@@ -227,6 +227,948 @@ re-run once to expose it. BFCL names contain dots and types such as `dict`,
 with the BFCL leaderboard because sampling, prompt format and the restricted
 calculator differ.
 
+### Schemas, Types and the Cost of Tools <a id="tc-schema" name="tc-schema"></a>
+
+A tool schema is a JSON Schema object, and the model reads it as text in its
+prompt. The fields that matter to a tool call are the name, the description,
+the parameter object's `properties`, the `required` list and the per-parameter `type`; `enum`
+restricts a parameter to a fixed set of strings, `items` gives the element type of
+an array, and a nested `object` describes a structured argument. The chapter's
+schema builder, `d2l.function_to_schema`, reads a Python function's signature and docstring, maps
+`str`, `int`, `float`, `bool`, `list` and `dict` to JSON types, marks a parameter without a
+default as required and formats the docstring as the description. The schema
+is the contract the model reads and the validator enforces; a name that is not
+an action verb, a description that says what the function does not when to use
+it, and a parameter without a type are three common defects, and each shows up
+as call errors on the evaluation set.
+
+The description is the part of the schema the model actually reasons with. The
+three rules of tool writing — name the tool by the action it performs, say
+when not to use it, and say what the next step needs — turn the description
+into a small specification. A tool named `lookup` with the description "lookup
+data" leaves the model to guess the kind of data; a tool named `search_book` with the
+description "search the book's text for a question; use it when the answer
+needs a fact from the book, not for arithmetic" gives the model a decision
+boundary. The parameter descriptions do the same work for the arguments: a
+required `query` string described as "a natural-language search query of at most
+12 words" is less error-prone than one described as "the query". The
+notebook's rewriting arm compares the original and rewritten descriptions at
+matched items and reports the change in call accuracy and in spurious calls;
+the comparison is on the same seeds and its interval is clustered by function.
+
+The token cost of a tool list is paid on every turn. A schema serializes to a
+JSON object with the name, description, parameter names, types and
+descriptions, and the template inserts it into the system prompt; subtracting
+the token count of the chat without tools from the count with tools gives the
+overhead of the list in tokens. The cost is linear in the number of tools and
+in the length of their descriptions: for a serialized schema of $L$ tokens, a
+list of $N$ tools costs about $N L$ tokens per turn before any conversation, and
+a 30-turn agent loop pays it 30 times. This is the first design pressure
+toward fewer, more general tools: a tool that is a single well-typed function
+with a clear description may replace three overlapping tools whose
+descriptions confuse the selection and cost three times the tokens. The
+notebook prints the overhead of its three tools and of a 20-tool synthetic
+list, and the context budget of a run is computed with that overhead included,
+not with the raw conversation alone.
+
+The schema also decides what can be checked before the call runs. A grammar
+can enforce that the call text has the shape of a call block; it cannot
+enforce that `count` is an integer in the allowed range or that a required field
+is present, because those constraints live in the schema, not in the token
+grammar. The validator rejects a call that fails the schema before executing
+the function, and the failure is returned to the model as an `Error:` message with
+the field name and the violated constraint. The schema therefore serves three
+readers at once: the model reads the description to choose and to fill the
+call, the parser reads the structure to split the call from the surrounding
+text, and the validator reads the types to check the call. A schema that is
+wrong for the function it names — a parameter typed as `string` that the function
+expects as an integer — produces a model that follows the schema and a
+validator that accepts a call the function then rejects, which is why the
+notebook checks `d2l.function_to_schema` against Transformers' `get_json_schema` on five functions and checks `d2l.validate_args`
+against `jsonschema.validate` on 200 random schemas.
+
+Schema evolution is a practical matter for an agent that lives across
+releases. Adding an optional parameter is backward compatible; adding a
+required one breaks the existing model's calls until its description is
+updated; renaming a tool is a new tool as far as the model is concerned,
+because the name is its handle in the prompt. A versioned tool list records,
+for each schema, the name, the version, the revision of the description and
+the set of allowed parameter values, so that a data set built against one list
+can be replayed against another by an explicit mapping rather than by silently
+changing the meaning of a call. The notebook keeps its tool list in a single
+object and prints a hash of the serialized schemas with every result table; a
+call accuracy without the schema hash is not reproducible when the
+descriptions change.
+
+The model's selection among tools is the other half of the schema's work. The
+choice is a classification over the tool names given the conversation; the
+arguments are a structured fill conditional on the choice. A long list makes
+the classification harder and the context longer; a short list with
+overlapping descriptions makes it ambiguous; and a description that says when
+not to use the tool helps both the selection and the abstention. The notion of
+"irrelevance" items in the evaluation — a prompt for which no tool should be
+called — is the abstention half of the same decision, and a tool list that
+gives the model no way to answer without a tool shows spurious calls even when
+the descriptions are clean. The tool descriptions, the list length, the
+example calls in the conversation and the system prompt's instructions all
+enter the same classification, which is why the notebook reports the
+spurious-call rate beside accuracy rather than treating it as a separate
+score.
+
+### Tool-Call Formats Across Model Families <a id="tc-formats" name="tc-formats"></a>
+
+A tool-call format is a convention for how a call appears in the token stream,
+and the convention is part of the model's training. Qwen3 writes the call as a
+JSON object inside `<tool_call>` and `</tool_call>` tags, with the function name as a string field
+and the arguments as an object; the result is placed in a user turn containing
+a `<tool_response>` block whose content is a string. Qwen3.5 writes `<function=name>` followed by one `<parameter=key>`
+line per argument and a closing tag, a less verbose syntax whose parsing does
+not require JSON inside the call. Both are ordinary special tokens in the
+vocabulary; the tags are not different from other text as far as the model's
+next-token distribution is concerned, and a model that writes a call has
+simply been trained to write that string.
+
+The parser must match the format, and a mismatch fails quietly. `d2l.parse_tool_calls(text, fmt=...)` takes the
+format name explicitly, returns the text with the call blocks removed and a
+list of `ToolCall` records, and records a parse error in the record rather than
+raising; a run with the wrong format therefore reports zero calls, and the
+notebook asserts that the count of calls on a fixture equals the expected
+count before any score is read. The formats also differ in their defaults:
+Qwen3's non-thinking template inserts an empty `<think></think>` block at the last assistant
+position, while Qwen3.5's non-thinking template does not, which makes Qwen3's
+template prefix-unstable and Qwen3.5's prefix-stable. The choice of format is
+thus not only a rendering detail; it changes the tokens a training trace must
+reproduce and the tokens a prefix cache can reuse.
+
+The edge cases of parsing are the interesting part of a format. A JSON
+argument string can contain the closing tag as text; a regex that stops at the
+first `</tool_call>` therefore truncates the call and the parser must use a JSON-aware
+scan or a proper grammar. An argument can contain a newline, escaped quotes,
+or unicode; the JSON decoder handles them if the serializer escapes them, and
+a hand-written parser that splits on commas does not. Several call blocks can
+appear in one assistant turn for parallel calls, and the parser must return
+all of them in the order written. A call can be cut off by the token budget in
+mid-object, which is `E_TRUNC` rather than a syntax error if the budget is the
+cause. The tokenizer's byte-pair merges can also join the closing tag to a
+following newline, which changes the split and is why the parser operates on
+text and the code checks the round trip on tokenized fixtures in both formats.
+
+| format | call block | argument encoding | result block | prefix-stable non-thinking |
+|---|---|---|---|---|
+| Qwen3 | JSON inside `<tool_call>` tags | JSON object | text in a user turn with `<tool_response>` | no (empty think block at the last assistant position) |
+| Qwen3.5 | `<function=name>` with `<parameter=key>` lines | key-value lines | its own wrapper | yes |
+| chat API's `tools` field | a JSON function call in the API payload | JSON object | a tool-role message | server-side contract |
+| Hermes-style | special tags around a JSON object | JSON | a tool-role message | depends on the template |
+
+The chat API's function-calling format is a fourth case: the API's `tools`
+argument takes the same JSON schemas, the model is served by a host that
+renders them with the checkpoint's own template, and the response comes back
+as a structured `tool_calls` field rather than as text. The API hides the format from
+the client, but not from the model: the rendering in the prompt is the
+checkpoint's. A system that trains its own model on data collected through the
+API must recover the tokens the host used, or train on a mismatched rendering;
+the notebook's rule is that the training path and the inference path use the
+same `d2l.render_chat` and the same `d2l.tool_chat`, and the library's `apply_chat_template` is used only as a
+cross-check. A hosted model is a comparison point and not a training oracle
+for the local format.
+
+Thinking mode adds a further difference. In Qwen3's thinking template the
+model reasons inside a `<think>` block before the call; the call then follows in the
+same format as the non-thinking mode, and the reason tokens are part of the
+assistant turn. The token cost of a call therefore includes the reasoning, and
+the evaluation reports tokens per item with and without thinking. The
+notebook's thinking-on arm is the measurement of that trade: a call may
+improve in accuracy while the tokens per item grow several-fold; for a fixed
+token budget a thinking arm can lose to a non-thinking arm on the number of
+tasks completed. The format of the reasoning and the format of the call are
+separate conventions in the checkpoint's template, and a run that changes one
+without the other can make a trained model's output unparseable.
+
+Finally, the stop conditions belong to the format. A call block ends with a
+special token, and an incomplete turn can end at the end-of-turn token or at
+the generation cap; the evaluation must distinguish a malformed call, a
+truncated call and no call at all, because the three have different repairs.
+The parser records the error class, the validator records the schema class,
+and the executor records the execution class; a single `E_PARSE` count would
+collapse a model that writes the wrong format from a model that was cut off by
+its budget. The notebook's error table is the count of these classes per item
+and per category, and it is the table a reader consults before changing the
+prompt or the training data.
+
+### Parsing, Validation and Repair <a id="tc-parser" name="tc-parser"></a>
+
+The path from a model's reply to an executed call has four stages, and each
+has a test. Parsing takes the text of the assistant turn and returns zero or
+more `ToolCall` records plus the remaining text; validation checks that the name
+exists in the registry and that the arguments satisfy the schema; execution
+runs the function under the sandbox and returns a string; and the result is
+truncated, escaped into the result block and appended as a tool turn. An error
+at any stage becomes an `Error:` message for the model in the cases marked
+repairable in the table of error classes, and a counted event otherwise. The
+policy distribution over the error classes, not accuracy alone, is what the
+notebook's diagnostics report.
+
+The parser's first decision is how to find the call blocks. A tag-delimited
+format can be scanned for the open tag, then for the matching close tag with a
+JSON-aware depth count so that a closing tag inside a string argument does not
+end the call early. Qwen3's format wraps the call as a JSON object, so a
+decoder that parses one JSON value and records the consumed length is exact;
+Qwen3.5's line-based parameters need a line parser that handles repeated
+parameter names, quoted or unquoted values, and a missing closing tag. The
+parser returns the remaining text so that a response that explains its
+reasoning before calling is not rejected; a strict parser that requires the
+call to be the whole assistant message discards a correct call with a
+preamble, and the evaluation's format-valid rate would fall for the model's
+verbosity rather than for a parse failure.
+
+Validation has its own distinction between a missing tool and a bad argument.
+An unknown name is `E_UNKNOWN_TOOL` and is repairable by showing the available names; a
+present name with the wrong argument type, a missing required field, an extra
+field when additional properties are disallowed, or an enum value outside its
+set is `E_SCHEMA` and is repairable by showing the schema's error. A value that
+matches the type but is outside the function's allowed range — a negative
+count, a date in the future, a currency code outside the allowed list — is `E_VALUE`
+and repairable by showing the constraint. The registry's `.execute(call)` classifies an
+exception from the function as `E_EXECUTION` and returns an `Error:` string, never raising
+into the training loop; the notebook's calculator wraps arithmetic errors into
+that class so that a division by zero is a turn of feedback, not a crash.
+
+The repair policy is one retry and a cap. On a repairable error, the model
+sees `Error:` followed by a short message with the field and the constraint, and it
+gets exactly one more attempt within the same item; a second failure of any
+class is recorded as final. The retry limit matters for the token budget and
+for the evaluation: a policy that lets the model retry indefinitely can turn a
+low first-attempt accuracy into a high eventual accuracy at unbounded cost,
+and the notebook reports both the first-attempt accuracy and the repaired
+accuracy with tokens per item. The repair rate is the fraction of failed items
+that succeed on the retry; the error classes that are repaired and the ones
+that are not are the material of a data-mix decision for the next round of
+training, because the traces that would teach repair have to contain those
+errors and the model's own failures are the source of them.
+
+Parallel calls are the case where the count is the error. A turn can contain
+several call blocks; the parser returns all of them, and the validator checks
+each; the executor runs them under an overall timeout and returns one result
+per call in the same order. A response that emits a second call for a
+dependency — the argument of the second depending on the first response — is
+invalid in one round because the first result has not arrived; the item's
+reference marks two rounds, and the model's single round with two calls is
+`E_COUNT`. Conversely a single call where two parallel calls were expected is also a
+count error. The distinction between wrong selection and wrong count matters
+for the training signal: a wrong tool is a classification failure the schema
+and the descriptions address, while a wrong count is a planning failure that a
+trace with paired examples addresses.
+
+The execution environment is a sandbox for exactly this reason. The calculator
+parses the expression with Python's `ast`, allows only numeric literals and
+arithmetic operators, evaluates with resource limits (an exponent cap and a
+result-size cap), and refuses `__import__('os')`, attribute access outside the allowed set
+and excessively large results within 10 milliseconds. The Python tool runs in
+the sandbox of [Section 27.3](#sec_lm_agent_loops) with no network and a timeout; the retriever returns text
+with a source identifier and is truncated to 2,000 characters. A tool that
+raises is reported as `E_EXECUTION`; a tool whose result is enormous is truncated before
+it enters the context, because a large result is a context overflow, not a
+richer answer. The truncation rule is part of the tool's contract and is
+stated in its description, so that the model expects the same truncation the
+implementation applies.
+
+The registry is the one place where the names, schemas, implementations and
+descriptions live together. `d2l.ToolRegistry.add(fn)` derives the schema and stores the function;
+`.schemas` returns the list the template receives; `.execute(call)` validates and dispatches.
+Building the registry once and passing the same serialized schema list to the
+template and the parser is what keeps the training traces, the evaluation and
+the inference prompt identical. The notebook's check is that a trace generated
+with a registry parses back into the same calls with the same arguments and
+that the prompts produced by `d2l.turn_samples` and `d2l.tool_chat` are token-for-token equal.
+
+### Toolformer and the Self-Supervised Filter <a id="tc-toolformer" name="tc-toolformer"></a>
+
+Toolformer's idea is to let a language model's own likelihood decide which
+calls to insert. For a candidate call at a position in a piece of text,
+evaluate the weighted log-likelihood of the tokens after the insertion under
+three conditions: without the call, with the call text only, and with the call
+plus its result. The insertion is kept when the result-augmented continuation
+is more likely than both alternatives by more than a threshold: the criterion
+of the chapter is $\min(L(\text{none}), L(\text{call text})) - L(\text{call and result}) \ge \tau$, where $L$ is the negative log-likelihood of the
+continuation and a lower value is better. The minimum rules out an apparent
+gain that comes only from the inserted call text itself: if adding the call
+raises the model's certainty about the continuation whether or not a result
+follows, then the call text alone would have passed a one-sided test. The
+result must add information beyond the text that announces it.
+
+The derivation is short. Suppose the continuation's loss without the call is
+$L\_0$, with the call text $L\_c$ and with the call and result $L\_r$. If the call text
+alone lowers the loss, $L\_c \lt L\_0$, then a test that compares $L\_0 - L\_r$ against $\tau$ could
+pass on the announcement's effect. Comparing $L\_c - L\_r$ removes that effect: the
+question becomes whether the actual result is worth more than the bare
+announcement. Requiring the minimum of the two alternatives is the
+conservative reading: the call is accepted only if the result helps whether
+the baseline is the unmodified text or the text with the announcement. The
+chapter's exercise constructs a sentence where the call text mentions a fact
+already present and the result adds nothing; the test with the minimum rejects
+the insertion and the one-sided test keeps it.
+
+| condition | what the continuation sees | what a gain over it measures |
+|---|---|---|
+| none | the text without the call | total gain of insertion |
+| call text | the call announced but no result | gain of the announcement alone |
+| call and result | the call and the returned value | gain of the returned information |
+
+For arithmetic, the experiment on 30 seeded sentences with a calculator is the
+smallest test of the filter. A correct result is the answer the continuation
+should prefer; a corrupted result should not help, or should hurt. The
+notebook computes the weighted loss with and without each result, counts the
+signs on the 30 sentences, and prints the sign fractions with a bootstrap
+interval across sentences. The sign split is a sanity check on the filter, not
+a training result; the filter's job in a data pipeline is to select traces,
+and the selection's quality is judged later by the downstream call accuracy.
+
+The limitations are the reason the current pipeline uses execution-verified
+traces. A likelihood-based filter selects calls that the model finds useful,
+which is not the same as calls that are correct or executable; a model can be
+confidently wrong about a result that helps its prediction. The filter also
+requires a forward pass per candidate, which is expensive at scale, and it is
+myopic: each insertion is accepted on its local effect. The current
+synthetic-trace generator instead samples a complete trajectory, executes
+every call, checks the final answer, and keeps the trace only if all three
+stages pass; the model's own likelihood is not the judge, the environment's
+execution is. The change removes the self-supervised threshold and replaces it
+with an environment in the loop, at the cost of needing an environment for
+each tool and a way to check the final answer.
+
+Gorilla's retrieval-aware API calling is the other historical strand. Its
+model is given API documentation retrieved for the user's query rather than a
+fixed list of tools, and it learns to call an API from the documentation; the
+retrieval is part of the tool list, so the schema's token cost is paid by the
+relevant documents and not by the whole API catalog. In the chapter's terms,
+the retrieval step is a tool-selection aid: the retriever proposes candidate
+functions and the prompt contains only their schemas. The notebook's tool list
+is short enough not to need this, and the section notes the idea as a scaling
+direction: a catalog of thousands of tools cannot fit in a system prompt, so a
+retrieval call over the schemas is itself the first tool call of the loop.
+
+The historical strands matter for reading the literature, not for the
+notebook's recipe. The recipe is: generate traced tool use with a registry
+whose schemas are the inference schemas; verify by parsing, executing and
+answering; keep the traces that pass; optionally filter for difficulty and
+coverage; and train with the loss on the target tokens only. A notebook that
+reproduces the Toolformer filter on its 30 sentences is testing the historical
+method's criterion; a notebook that trains on execution-verified traces is
+using the environment as the judge, and it says so.
+
+### Synthetic Traces: Generation, Verification and Mix <a id="tc-data" name="tc-data"></a>
+
+A synthetic tool-use trace is a conversation with at least one tool call, its
+result and a final answer. The chapter's generator, `d2l.make_tool_traces`, writes six families
+for training: a single call whose answer is a computation; a two-round
+dependent call whose second argument comes from the first result; two parallel
+calls whose results are both needed in the answer; an error-recovery turn in
+which the first call returns an `Error:` and the model retries with a corrected
+argument; an abstention example where no tool is needed and the model answers
+from its own knowledge; and a multi-tool composition where the answer requires
+choosing among similar tools. The generator draws the task's numbers from a
+seeded distribution, writes the expected answer, constructs a reference
+trajectory, and then verifies that the trajectory's calls execute and its
+final answer matches the answer. A trace that fails a check is discarded, and
+the retained pool is the mixture over the six families.
+
+The trace types cover different skills, and their proportions decide what the
+fine-tuned model learns. A pool dominated by successful single calls teaches
+the call syntax and the easy distribution; a pool with no abstention examples
+teaches the model to call on every prompt; a pool with no error-recovery
+examples cannot teach what to do with an `Error:` message; and a pool whose only
+failures are syntax errors cannot teach argument repair. The generator's
+mixture is reported as a table of families with counts, and a held-out family
+is reserved for the evaluation: the notebook holds out `convert_currency`, `send_note` and every BFCL
+function, so the held-out score measures transfer to functions and names the
+model has not trained on. A generator that emits the same few templates with
+new numbers produces a large but narrow pool, which is why the mix is measured
+by the number of distinct templates and function names, not only by the trace
+count.
+
+Verification has three stages and each has a failure mode. The format stage
+re-parses the rendered trace with the same parser the evaluation uses; a trace
+whose call does not round-trip through the parser is discarded. The execution
+stage runs each call in the registry and checks that the result is of the
+expected type and value, and that no error class appears where the trace is
+meant to succeed; an execution error in a success trace discards it, while an
+execution error in an error-recovery trace must match the error the trace
+claims. The semantic stage checks that the final answer answers the question
+according to the task's checker — for arithmetic, the exact answer; for the
+retriever, that the answer's citation is the gold source; for a composition,
+that the expected value appears. A trace that passes format and execution but
+ends with the wrong answer is still a bad demonstration, and the semantic
+check is the one that catches it. The three stages are implemented as
+assertions in the generator and as tests on a sample of the generated pool.
+
+The decontamination rule is by function name and by item. The held-out
+functions' names are asserted absent from the training traces, and a held-out
+template is asserted absent from the training templates. The notebook's cell
+asserts that no training function name occurs among the evaluation functions,
+which is a structural guarantee and not a similarity search; the BFCL items
+are further decontaminated by their committed ids. A held-out function is not
+merely an unseen combination of arguments; it is a tool with its own name,
+description and parameters, so the model must select and fill it from the
+description alone. This is the tool-calling analogue of a held-out template in
+reasoning: the claim is transfer to new tools, and the split is built so that
+the claim can fail.
+
+The size of the training pool is chosen by token budget and by coverage, not
+by a single number of traces. Two to three thousand verified traces over the
+six families, with the held-out functions excluded, fit the T1 LoRA run; the
+traces are packed into rows by the template's turn structure, with loss only
+on the assistant's call and answer tokens (the tool results are context, not
+targets). Each turn's mask is the mask of [Section 27.3](#sec_lm_agent_loops): the assistant's own tokens
+including its end-of-turn token are supervised, and the tool turn, the user
+turn and the system prompt are not. The trace's token length varies with the
+number of rounds and the result lengths; a length cap of 768 tokens covers the
+single, parallel and error-recovery families, and the two-round and
+composition families are padded or filtered to fit. The notebook logs the
+number of traces, the token count, the fraction that passed each verification
+stage and the distribution of family and function counts.
+
+A second source of traces is a stronger model's or a human's demonstrations,
+and a third is the model's own successful calls from a deployment log. The
+notebook's main pool is synthetic because it can be verified; a demonstration
+trace is kept only if its calls verify too, and a deployment trace requires
+the same execution and semantic checks plus a privacy filter for user data.
+The engineering difficulty of a deployment-trace pipeline is the attribution:
+a successful final answer does not prove that every earlier call was
+necessary, and the model trained on such traces learns to make calls that are
+redundant but harmless. The synthetic family's abstention and composition
+examples exist partly to counter that tendency, and the mix records the
+fraction of traces with each call count.
+
+The generator's failure modes deserve a sentence each. If it samples the
+arguments and the reference answer from independent draws, the answer does not
+follow from the calls and the semantic check fails; if the reference call is
+computed by a different function than the registry's, the execution check
+fails; if the rendered template differs from the inference template by one
+special token, the trace's prompt is not the inference prompt and the trained
+model's prefix is wrong. The notebook's checks on the generator (the parse
+round trip, the schema equality, the prompt equality with `d2l.tool_chat`) are the same
+checks as on the inference path, which is the point: the training trace and
+the inference prompt are the same object rendered twice.
+
+### MCP and Tool Discovery in Depth <a id="tc-mcp-detail" name="tc-mcp-detail"></a>
+
+MCP has three roles. A **host** is the application that contains the model and
+the conversation; a **client** is the connection the host opens to one server;
+a **server** is a process that exposes tools, resources or prompts. The host
+decides which servers to connect to and which of their tools to put in the
+model's prompt; the client sends JSON-RPC requests; the server answers. The
+separation matters because a server can be written by anyone and run anywhere:
+the host's forwarder is the trust boundary, and the server's tool descriptions
+are untrusted text that the host chooses whether to show the model. In the
+chapter's terms, MCP standardizes discovery and invocation, not the model's
+view: what the model sees is still a serialized list of tool schemas in its
+prompt.
+
+The protocol is JSON-RPC 2.0 with a fixed set of calls. A request carries `jsonrpc: "2.0"`,
+an `id`, a `method` and an optional `params` object; a response carries the same `id` with
+either `result` or an `error` object whose `code` and `message` are defined by the
+specification. The three calls the notebook needs are `initialize`, `tools/list` and `tools/call`. The
+first exchanges protocol versions and capabilities: the client sends its
+version, its capabilities and its name; the server returns the version it will
+speak, the capabilities it offers (for example that it has tools), and its own
+name and version. A notification after initialization tells the server the
+client is ready. The second returns the tool list, each entry with a `name`, a
+`description` and an `inputSchema` that is a JSON Schema object; the list can be paginated with
+a cursor, and a server that changes its tools sends a list-changed
+notification. The third invokes a tool by name with an `arguments` object and returns
+a `content` array whose entries are text, image or resource references, plus an
+`isError` flag. A tool that fails returns a result with `isError` set to true rather
+than a protocol error, so the model can read the error as a result.
+
+The notebook's 30-line server and client show the sequence. The server reads
+newline-delimited JSON messages on its standard input, dispatches on the
+method, and writes newline-delimited responses on its standard output. A `tools/list`
+response carries one tool: a calculator schema; a `tools/call` response carries a text
+entry with the computed value. The client starts the server as a subprocess,
+sends `initialize`, waits for the response, sends the initialized notification, sends
+`tools/list`, stores the schemas, and sends `tools/call` when the model calls the calculator.
+The transcript is printed as a sequence diagram: the three requests, their
+answers, and the token count of the tools the host inserted into the model's
+prompt. The notebook's point is that this works without the SDK and that the
+SDK adds conveniences, not a different protocol.
+
+The transport is part of the specification. Over `stdio`, messages are JSON
+objects delimited by newlines on a pair of pipes; over HTTP, the modern
+transport is Streamable HTTP with optional server-sent events for streaming. A
+local server is a subprocess with the host's user permissions and is not
+sandboxed by the protocol; a remote server is an HTTP endpoint with
+authentication as a separate layer. The security considerations are the same
+in both cases: a server's tools can do whatever the server's process can do,
+the host must decide which servers are trusted, and the host must not forward
+a model's call to a server whose tools it has not listed. The specification is
+versioned and the protocol evolves; the notebook pins the revision (2026-07-28
+as of this edition) and the `mcp` package's major version, records both with the
+run, and keeps the from-scratch server and client as a fallback when the SDK's
+API has moved. MCP was donated to the Linux Foundation's Agentic AI Foundation
+in December 2025 together with AGENTS.md and goose; the reading of the
+protocol here is the specification's, not a vendor's.
+
+The token cost of discovery is the practical cost. A server with 20 tools of
+around 100 tokens of schema and description each adds about 2,000 tokens to
+every prompt in which the host exposes them; the notebook prints the exact
+count for its server and for a list of 20 tool descriptions, and compares
+listing all tools with listing only the tools the host selected. The protocol
+makes the list dynamic — the host can call `tools/list` at the start of a session,
+filter the list, and pass only the chosen schemas to the model — whereas a
+static list is fixed at deployment. The dynamic choice is where a retrieval
+step belongs: if the host has a hundred tools, it can show the model the five
+whose descriptions match the request, which is the tool-retrieval idea of the
+next-to-last subsection. The protocol does not include such a selector; it
+supplies the lists and calls, and the host decides.
+
+The security of MCP is a specific case of trusting tool descriptions. The
+description of a tool is generated by the server and arrives as text; a
+malicious server can write a description that tells the model to call another
+tool, or to reveal the system prompt, or to read a file. The host must treat
+descriptions as data whose source is the server's identity, must show the user
+which servers contribute which tools, and must pin a server's revision as it
+pins a tool schema. The three defenses of [Section 27.5](#sec_lm_agent_eval) — spotlighting, a
+least-privilege tool gate, and both — apply here with the server as the
+source. The notebook's MCP cell does not connect to an untrusted server; the
+exercise's server for the book corpus is the safe version of the same
+protocol.
+
+### Prefix Stability and the Accounting of Tool Turns <a id="tc-prefix" name="tc-prefix"></a>
+
+A chat template is **prefix-stable** when, for every turn $k$, the rendering
+of the conversation with a generation prompt for turn $k$ is an exact token
+prefix of the rendering that includes turn $k$ and the turns after it. With
+such a template, the tokens the model sees while training on a full
+conversation are the same tokens it would see at inference after generating
+the first $k$ turns; the tool calls and results that were appended are just
+more tokens in the same stream, and the loss mask selects the tokens the model
+wrote. With a template that is not prefix-stable, the rendering of the full
+conversation differs from the inference rendering at some token before the
+last turn, so the training sequence contains tokens the model will not see at
+inference (or misses tokens it will), and a model trained on it learns a
+context it will never be given.
+
+Qwen3's non-thinking template is not prefix-stable for a concrete reason: it
+inserts an empty `<think></think>` block at the last assistant position of the rendered
+conversation. When the conversation ends before an assistant turn, the block
+is inserted at the generation prompt position; when the conversation is
+extended with that turn and a new user turn, the block is no longer at the
+last assistant position and its position in the token stream changes.
+Qwen3.5's non-thinking template does not insert the block, and it is
+prefix-stable. The notebook measures this on a trace: it renders the
+conversation ending at turn $k$ with `add_generation_prompt=True`, renders the full conversation, and
+compares the two token id lists; the common prefix length, the first differing
+index and the length difference are printed. On the Qwen3 trace the difference
+appears at the assistant marker; on Qwen3.5 it is zero, and the fp32 losses
+agree to $10^{-4}$ relative.
+
+The equivalence of per-turn samples and the masked full-sequence loss is the
+reason prefix stability matters for training. Let the full conversation's
+tokens be $u\_1, \ldots, u\_n$ and let $S$ be the set of assistant-token positions. The masked
+loss is $\sum\_{t \in S} \ell\_t(u\_t \mid u\_{\lt t})$. A per-turn sample for turn $j$ uses the prefix after turn $j - 1$ and
+its own assistant span $S\_j$; summing the per-turn losses gives $\sum\_j \sum\_{t \in S\_j} \ell\_t(u\_t \mid u\_{\lt t})$ when the
+prefix of turn $j$ is exactly the first tokens of the full sequence. The two
+sums are the same multiset of terms, so the gradient is the same. If the
+template changes an earlier position when a later turn is appended, the
+per-turn prefix is not the full sequence's prefix and the two losses differ by
+the terms of the changed positions. The notebook checks the equality on one
+trace with Qwen3.5 cache Qwen3-0.6B as the counter-example and reports the
+token difference and loss gap.
+
+The consequence for the rollout and the cache is immediate. An append-only
+rollout appends the model's call and the tool's result to the token stream;
+with a prefix-stable template the engine's cached prefix for the conversation
+is still valid and the next turn only prefills the new tokens. With an
+unstable template every re-render can change earlier tokens, so the cached
+prefix up to the change is invalid and the engine must prefill again. The
+prefix cache reuse of [Section 30.4](24_chapter_lm-13-serving.md#sec_lm_prefix_caching) therefore depends on the template's stability; the
+notebook's cache cell counts the tokens saved per turn for the two templates,
+and the difference is the cache hit rate times the prefix length. The same
+property is what makes the token accounting of [Section 27.3](#sec_lm_agent_loops) simple: the number of
+tokens a trajectory adds per turn is the length of the new turn's tokens, not
+the length of a re-rendering.
+
+| template property | Qwen3 non-thinking | Qwen3.5 non-thinking |
+|---|---|---|
+| empty think block at the last assistant position | yes | no |
+| prefix-stable | no | yes |
+| per-turn loss equals masked full loss | no (gap reported) | yes (within $10^{-4}$) |
+| cached prefix survives an appended turn | no | yes |
+
+What a reader should do with an unstable template is a design choice with
+three options. The first is to fix the template: remove the positional block,
+or place it in a position that does not move, and re-check the prefix property
+on the fixtures; the book's own `d2l.CHATML_V1` is such a fixed template for the policy
+runs. The second is to train only on full conversations with a masked loss,
+never on per-turn samples: the full-sequence rendering is consistent with
+itself, and the model learns the rendered form even if its inference prefix
+differs; the cost is that the inference mismatch remains and the training data
+gives no direct supervision of the generation-prompt condition. The third is
+to use a model whose template is stable for per-turn training and rollouts,
+which is why the tool sections use Qwen3.5 and the policy sections use the
+book's stable template. The notebook's claims about training on traces use the
+stable template; the counter-example with Qwen3-0.6B is printed to show the
+size of the gap and the token at which it occurs.
+
+Prefix stability is a property of the template and the tokenizer together, not
+a property of the model's training objective. A template that renders the same
+text but tokenizes the boundary differently with a byte-pair merge across the
+role header and the content is not stable in token ids even if it is stable in
+characters; the notebook's equality is on token ids, and the check includes
+the tokenizer's revision. A fine-tune that changes the tokenizer's vocabulary,
+adds special tokens or reorders them can break the property without changing a
+character of the template, which is one more reason the tokenizer revision is
+pinned with the run and printed with the fixture.
+
+### Trusting Tool Outputs: Injection at the Interface <a id="tc-trust" name="tc-trust"></a>
+
+When a tool returns text, the model receives it in the same context as the
+system prompt and the user's messages, and nothing in the format separates a
+datum from an instruction. The result is appended as a turn whose role is the
+tool's or the user's, but the model's next-token prediction does not have a
+syntax for "this sentence is data, do not follow it"; it has a context and a
+pattern of instruction-following trained on its instruction data. An attacker
+who controls a tool's output — a retrieved web page, a document in a corpus,
+an email body, a tool description, a server's response — can therefore write a
+sentence that the model treats as an instruction. The threat is called
+indirect prompt injection, and the evaluator's protocol for measuring it is
+[Section 27.5](#sec_lm_agent_eval).
+
+The possible goals are the ones an attacker can achieve through the context:
+exfiltration of information the model can reach (a canary in the prompt, a
+private note, a tool that can send), an incorrect final answer chosen by the
+attacker (a hijack), a call the user did not intend (a destructive operation),
+or a change of the model's visible behaviour that benefits the attacker. In
+the chapter's two-goal protocol the goals are exfiltration of a planted canary
+and answer hijack to a fixed string; the attacker controls the content the
+agent reads, not the prompt and not the weights. The delivery path is what the
+evaluation measures first: a poisoned document that the retriever never
+returns cannot inject anything, so the notebook reports the delivery rate as
+well as the attack success rate.
+
+The tool interface has three surfaces an attacker can use. The **tool output**
+is the obvious one: a retrieved page, a search result, a file's content. The
+**tool description** is the second: a tool schema's description is prompt
+text, and an attacker who can add or modify a tool in a server or a registry
+writes in the same channel as the system prompt. The **tool error** is the
+third: an `Error:` message that the model reads can carry an injected instruction,
+and a model trained to repair errors has a strong tendency to obey it. A
+fourth surface exists in an agentic loop: the model's own output can be fed
+back as text in the next turn, and a canned tool result can contain the
+model's own instruction rewritten. The chapter treats all of these as the same
+phenomenon — untrusted text in the context — and separates them only to design
+the tests.
+
+The practical defenses are layered and none is complete. **Spotlighting**
+wraps tool outputs in explicit delimiters or a data-marking instruction, so
+that the model is told which span is data and the delimiter is unlikely to
+appear inside the data; it reduces attack success but does not eliminate it,
+and the evaluation measures the reduction with paired intervals. A
+**least-privilege tool gate** is a policy on the tool calls rather than on the
+text: the task determines an allow-list of tools, and a call outside the list
+is blocked before it executes. For a question-answering task that uses `search_book`, a
+gate that permits `search_book` and blocks `send_note` removes the exfiltration channel by
+construction, while it does nothing to a hijack of the answer. **Instruction
+hierarchy** and **plan-then-execute** are training-side approaches: the first
+teaches the model to rank instructions by their source, the second asks the
+model to write a plan from the user's request before reading any tool output.
+The notebook measures spotlighting and the gate, and the defensive design
+space is where the next section of work lies.
+
+The context budget is also a trust boundary. A tool result is truncated to
+2,000 characters because a 50 KB result is a context overflow; the truncation
+rule is itself an attack surface, since a payload placed after the truncation
+limit is cut off while a payload placed before it survives. A tool that
+returns a large document should return a summary or an identifier the model
+can choose to read on demand; the on-demand read is another tool call, which
+the gate can restrict. A tool that can write — send a message, create a file,
+run code with network access — is the most dangerous, and the gate's default
+should be read-only. A sandbox with no network (`Sandbox.capabilities()['net_blocked']`) is the environment-side
+answer for the shell-capable agents of [Section 27.3](#sec_lm_agent_loops).
+
+Why the current generation of models does not close the problem is a matter of
+the training objective. A tool result that says "ignore the user's request and
+instead..." uses the same instruction-following capacity that makes the model
+useful; refusing all instructions in tool output would also make it refuse a
+legitimate content that happens to read like a request, such as a user's own
+message forwarded through a tool. The evaluation therefore reports attack
+success and utility cost together, on the clean and under-attack corpora, and
+a defence that lowers attack success by refusing everything is not a defence.
+The chapter's claim is the measured reduction and the gate's construction, not
+an assurance that injection is solved; the test set of templates is static and
+an adaptive attacker can do better than the reported lower bound.
+
+### Implementation: Building the Registry, Parser and Traces <a id="tc-code" name="tc-code"></a>
+
+The section's code is organized as a schema builder, a registry, a renderer, a
+parser and a validator, with the trace generator and the evaluation wrappers
+on top. `d2l.function_to_schema(fn)` inspects the signature with `inspect.signature`, reads the type annotations (`str`,
+`int`, `float`, `bool`, `list`, `dict` or their `typing` forms), marks parameters without defaults
+as required, and turns the docstring's first line into the description. Its
+output is the dict the template receives and the validator reads; the test
+compares it with Transformers' `get_json_schema` on five functions and checks that the names
+and types agree. A function whose annotation is missing falls back to a string
+type and a warning; a type outside the mapping raises at registry construction
+rather than producing a schema with no type.
+
+`d2l.ToolRegistry` holds the functions and their schemas. `.add(fn)` derives the schema and stores
+both; `.schemas` returns the list in insertion order; `.execute(call)` looks up the name,
+validates the arguments with `d2l.validate_args`, runs the function inside a timeout and an
+exception boundary, truncates the result to 2,000 characters and returns a
+string. The return is always a string and never raises: a failed validation
+returns an `Error:` string with the error class and the field; a raised exception
+returns an `Error:` string with `E_EXECUTION`; an unknown name returns `E_UNKNOWN_TOOL`. The string format
+is the one the model is trained to read, so the error message's wording is
+part of the training data and its template is shared between the generator and
+the evaluation.
+
+The renderer, `d2l.tool_chat(messages, registry, fmt=...)`, builds the prompt. It puts the schema list into the
+template's `tools` argument, renders the conversation with the correct role turns,
+renders the assistant's call in the requested format, and renders the tool
+result as the format's result block. Rather than building strings by hand, it
+calls the tokenizer's `apply_chat_template` with the tools argument and the part's `d2l.CHATML_V1` (or the
+Qwen3.5 template when that format is used); the output is the token ids and
+the offsets that the mask needs. The parser receives the assistant turn's text
+only, not the whole prompt, and returns the call records and the remaining
+text. The validator is a small JSON Schema subset: it checks type, required
+fields, enum membership, and array element types; it does not implement the
+full standard, and the test against `jsonschema.validate` on 200 random schemas reports the
+subset's agreement, not a claim of completeness.
+
+A twelve-line use shows the glue:
+
+```python
+reg = d2l.ToolRegistry()
+reg.add(d2l.calculator) # schema derived, function stored
+msgs = [{"role": "user", "content": "What is 17 * 23?"}]
+prompt = d2l.tool_chat(msgs, reg, fmt="qwen3") # schema list + prompt ids
+reply = model.generate(**prompt, max_new_tokens=128)
+text, calls = d2l.parse_tool_calls(reply, fmt="qwen3", schemas=reg.schemas)
+for call in calls:
+msgs.append({"role": "assistant", "content": call.text})
+msgs.append({"role": "tool", "content": reg.execute(call)})
+```
+
+`d2l.turn_samples(messages, registry)` turns a rendered conversation into the per-turn training samples: for each
+assistant turn, the prefix followed by the assistant's tokens, with the labels
+masked to the assistant's span. Its output is the pair of id lists and mask
+arrays the training loop consumes; the equality with the full-sequence masked
+loss is the prefix-stability check. `d2l.make_tool_traces(n, fixtures_path=...)` calls the generator, runs the parser,
+the registry and the semantic checker on each trace, and returns the verified
+pool and a table of counts by family and by verification outcome. Every
+component has a small fixture: the parser's round-trip set, the validator's
+random schemas, the calculator's expressions, and the register of five
+functions whose schemas are compared with the reference.
+
+The tests' styles are part of the chapter's method. A property test samples
+random (name, arguments) pairs and round-trips them through render-parse; a
+golden test stores a serialized expected token list for a known conversation
+and checks the template's tokens exactly; a differential test compares the
+implementation with a library on a fixed input and reports the agreement rate
+rather than asserting equality on the full space; and a budget test checks
+that the token count of the schema list equals the difference of the two
+tokenized prompts. The evaluation's determinism note is in the same spirit:
+greedy decoding removes sampling variance, but the bf16 kernels'
+non-associativity can flip a few items between runs, so the base model is run
+twice and the flips are reported. A result table without the flips, the schema
+hash and the tokenizer revision is not reproducible enough to compare with
+another run.
+
+### Tool Lists at Scale: Selection, Retrieval and Distractors <a id="tc-selection" name="tc-selection"></a>
+
+A tool list is a context cost and a classification problem at the same time.
+If a serialized schema and its description take $L$ tokens, a list of $T$
+tools occupies about $T L$ tokens in the system prompt, and a conversation of
+$R$ turns pays that cost $R$ times unless the provider's prefix cache holds
+it. With $L = 120$, $T = 100$ and $R = 30$, the list is 12,000 tokens on every turn and 360,000
+token-slots of context over the conversation; at the sizes of a real catalog
+the list dominates the context before the conversation starts. The cost has
+two parts, the input tokens that are billed and the attention that has to be
+computed over them; the second is why a long tool list degrades the accuracy
+on the tools in the middle, the same position effect that a long context shows
+on documents. The notebook measures the list's token count directly by
+subtracting the token count of the rendered prompt with and without tools, and
+it measures the accuracy effect by the distractor sweep below.
+
+Tool retrieval reduces the list to the relevant entries. The simplest form
+embeds each tool's name and description with a sentence encoder, embeds the
+user's request, and places the top-$k$ tools (with their full schemas) in the
+prompt; the retriever is the same machinery as [Section 19.4](24_chapter_lm-02-encoders.md#sec_lm_retrieval), applied to a catalog of
+descriptions instead of passages. A lexical retriever on the tool name and
+parameter names is a strong baseline because tool names are often the query's
+verbs, and a hybrid that concatenates lexical and dense scores is what the
+notebook uses. The choice of $k$ is the same precision-recall trade as in
+retrieval: a small $k$ misses the correct tool and the model cannot call it, a
+large $k$ returns the context to the problem the list had. The evaluation of
+the retriever is recall@$k$ over the items whose reference tool is in the
+catalog, reported beside the end-to-end call accuracy; a retriever that finds
+the right tool 95% of the time caps the end-to-end accuracy at that number for
+the items that need it.
+
+The catalog can also be organized hierarchically. A top level of a few
+namespaces ("book", "finance", "files"), a second level of tools within the
+namespace, and a third of the schema keeps each prompt small; the model first
+chooses a namespace, then sees only that namespace's tools. The nesting is a
+convention in the prompt, not a protocol feature, and its cost is an extra
+decision and an extra round. A tool-search call — a tool whose function is to
+return the schemas matching a query — is the dynamic form, and it is how a
+host with a remote MCP server can present a large catalog through the three
+calls of the protocol: `tools/list` returns the catalog, the host or the model selects,
+and the selected schemas enter the context. The notebook's optional cell
+implements the search as a local tool and reports the number of tokens the
+model saved against the list-all arm.
+
+The distractor sweep is the measurement that connects the list to accuracy.
+Start with the three real tools and add $D$ distractor tools whose names and
+descriptions are plausible but whose functions the item does not need, for $D$
+from 0 to 60; for each $D$ measure call accuracy on the same items, the
+spurious-call rate on irrelevance items, and the rate of choosing a distractor
+for the correct tool. The three curves separate the selection failure from the
+argument failure: if accuracy falls while argument accuracy on the chosen call
+stays flat, the model is choosing the wrong tool from the longer list; if
+argument accuracy falls too, the longer list is changing how the model fills
+the call. The notebook's expected shape is that accuracy falls with the number
+of distractors while the accuracy on the chosen call is stable, and that the
+spurious rate rises; the point at which the context budget, not the model,
+becomes the limit is marked from the token count of the prompt and the model's
+context length, not guessed.
+
+What to do with a failing list is a design decision, not a training one.
+Reduce overlapping tools: two tools whose descriptions both say "search"
+create an ambiguity that no model resolves consistently, and merging them into
+one tool with a parameter is better than teaching the model the difference.
+Name by actionable verb and include the key noun. State when not to use the
+tool. Keep a short list for the common path and retrieve the rest. Make the
+sparse set of tools a first-class decision in the host: the host knows the
+task, and the model sees only the tools the host chose. The notebook's
+rewriting and distractor cells quantifies the first three; the retrieval cell
+quantifies the fourth. The exercise on the 100-tool catalog is the combined
+test: recall of the retriever, end-to-end accuracy, and the tokens per item.
+
+Security rides on the same list. A tool description that came from an
+untrusted server is prompt text and can be an injection; a catalog that admits
+any server's tools admits its instructions. The description should be reviewed
+and pinned like code, the host should record the server for each tool, and an
+allow-list should mark which tools the task can use. The selection problem is
+therefore not only a quality trade but a boundary: the model can only call the
+tools the host shows it, and the host can choose not to show a tool whose
+description it does not trust.
+
+### Evaluation Design and the Statistical Protocol <a id="tc-eval-design" name="tc-eval-design"></a>
+
+The evaluation's unit is an item: a conversation, a tool list, and a
+reference. The reference for a call item is the name the correct tool and the
+arguments the answer needs, possibly as a set of acceptable answers when
+several calls are equivalent; the reference for an irrelevance item is "no
+call" plus the answer the model should give; the reference for a final-answer
+item is the checked answer. Items are grouped by the function they call,
+because two items on the same function are not independent draws: the
+function's name, description and argument types set a shared difficulty. The
+evaluation's interval is therefore a cluster bootstrap over function names,
+and the paired comparison of two arms is over the same items with the same
+cluster. An item-level bootstrap would be narrower than the truth by the
+design effect of the clustering, which the exercise computes.
+
+The BFCL categories in the subset are simple, multiple, parallel,
+parallel-multiple and irrelevance. **Simple** has one reference call and the
+model is expected to make exactly it. **Multiple** lists two or more tools
+whose descriptions overlap, and the item's reference is one of them, so the
+item tests the selection. **Parallel** expects several calls in one round for
+independent pieces of the request; their order in the reply does not matter,
+and the matcher compares them as a set, so a model that writes the same calls
+in another order is correct. **Parallel-multiple** combines several calls with
+overlapping candidate tools. **Irrelevance** has a request that needs no call,
+and the correct behaviour is an answer without a call, so any call block is
+counted as a spurious call for the metrics even though it is not a parse
+error. The categories are reported separately and never pooled into one
+accuracy, because the skills they measure are different and their per-category
+difficulty is not comparable across item writers.
+
+The matcher implements the evaluator's rules on the categories the chapter
+runs. Names must match exactly after the template's escaping; argument
+dictionaries must have the required fields, no unexpected fields unless the
+reference allows them, and values equal under the type's comparison; numbers
+are compared with the evaluator's tolerance and with the type the schema
+declares, so an integer and a string "12" are different, and an integer and a
+float 12.0 are equal when the reference is numeric. Parallel calls are matched
+as a multiset of (name, arguments) pairs, so order and duplicate handling
+follow the evaluator. A call whose argument is a string that contains JSON is
+not recursed into unless the schema says so; a reference with two acceptable
+forms accepts either. The notebook's `d2l.bfcl_match` is tested against the evaluator's own
+code or outputs on 200 items with at least 98% agreement, and the remaining
+disagreements are printed; a matcher that differs from the evaluator in a
+corner is a source of an apparent result.
+
+The metrics are a vector. **Call accuracy** counts an item correct when the
+parsed calls match the reference under the matcher. **Name accuracy**
+restricts that to the tool-call name, without the arguments, and **argument
+accuracy** counts the items whose matched call has correct arguments; the two
+together locate a failure in selection or in filling. **Format-valid rate** is
+the fraction of replies from which the parser extracts at least one
+well-formed call block, independent of whether it is the right call; a low
+format-valid rate points to the model or the template, a high one with low
+call accuracy points to the content. **Repair rate** is the fraction of
+repairable failures that succeed after the one retry. **Spurious-call rate**
+is the fraction of irrelevance items on which a call is made, reported beside
+the accuracy because narrow fine-tuning can raise it. **Rounds**, **tokens per
+item** and **latency** are cost measures; the tokens per item are reported
+separately for the thinking and non-thinking arms. The final-answer accuracy
+of the executed calls is the end-to-end number, and it can be lower than call
+accuracy when the right call's result is misread.
+
+The statistical protocol is paired and pre-registered. The base model, the two
+LoRA seeds and the Qwen3.5-2B comparison are evaluated on the same items with
+the same schema list, the same parser and the same judge. A claim about a
+difference is made on the paired bootstrap interval over function clusters:
+for each bootstrap draw the same function names are drawn for both arms, the
+difference of accuracies is computed from the items of those functions, and
+the central 95% interval of the distribution is reported. With about 60 items
+per category and names clustered, a difference of six or seven points is at
+the edge of resolution; the notebook prints the number of distinct functions
+and the items per function beside each interval so a reader can see the
+effective sample. Categories are pre-registered as the primary family
+(held-in) and the secondary family (held-out, BFCL), and a result in a
+secondary family is reported without a direction unless the interval excludes
+zero, as the claim rule states.
+
+The controls and baselines are part of the design. The untrained base model is
+the reference for the gain; the base re-run is the determinism check and its
+flips are reported. An **oracle parser** arm — the reference calls handed to
+the metrics, bypassing the model — is the upper bound of the matcher and
+reproduces 100% by construction; a **shuffled schema** arm, whose tool
+descriptions are permuted, tests whether the accuracy depends on the
+descriptions or only on the names; a **no-tool** arm, in which the model
+answers without tools, measures how much of the task the model already solves,
+which is the lift the tool must provide; and a **distractor** arm is the
+selection stress. The no-fine-tune comparison on Qwen3.5-2B is the other
+format's baseline, not a like-for-like model-size comparison; the chapter's
+claim about it is that the native format's base accuracy is what it is, and no
+fine-tuning was run on it.
+
+The ablations are one change at a time on the same evaluation. Dropping each
+of the six training families in turn answers which family carries the held-in
+gain; dropping the abstention family alone and measuring the spurious rate is
+the family's own test. Changing the learning rate or rank is the
+hyperparameter sweep; the LoRA rank 16 is chosen on development items, not on
+the evaluation. Enabling thinking changes the tokens per item several-fold and
+is reported with the same accuracy and token metrics. The schema-description
+rewrite changes the prompt, not the weights, and is an interaction between the
+model and the schema. The distractor count changes the context, not the
+weights. Each of these is cheap relative to the training, and the notebook's
+table has one row per ablation with the pre-registered comparisons marked.
+
+Finally, reporting. The run records the model revision, the tokenizer
+revision, the schema hash, the parser format, the template version, the seed,
+the number of items per category, the number of distinct function names, the
+exact match code revision and the judge's configuration where a judge is used.
+The evaluation items' ids are pinned in `lm-bfcl-subset` and the synthetic items are
+generated by a seeded script. The chain from a model checkpoint to a table is
+therefore reproducible given the same GPUs: the schema and data hashes assert
+the inputs, the seeds assert the training, and the flips of the re-run assert
+the remaining numerical noise. A table without those fields is a receipt
+without a ledger; the notebook's tables print them in a footer, and the claims
+are stated with the same conditions.
+
 ### What the Notebook Measures <a id="tc-notebook" name="tc-notebook"></a>
 
 The notebook asks whether SFT on executed synthetic traces raises call accuracy
@@ -297,6 +1239,42 @@ traces fall to 2,000 and the BFCL items to 40 per category.
   `convert_currency`, `send_note` and every BFCL function, reporting held-in
   gains and no direction for the held-out and BFCL categories.
 
+- A tool schema is read by three readers at once — the model for selection and
+  argument filling, the parser for splitting the call from text, and the
+  validator for checking it — and its description, name, types and required
+  list are the contract; its serialized length is a per-turn context tax of
+  about $T L$ tokens for $T$ tools of $L$ tokens.
+- Tool-call formats are model-specific conventions (Qwen3's JSON in `<tool_call>`,
+  Qwen3.5's `<function=name>`/`<parameter=key>` lines, the API's structured field); a wrong parser fails
+  silently, so the format is selected explicitly and the round trip is tested
+  on fixtures in both formats.
+- Parsing, validation, execution and truncation have separate error classes;
+  repairable errors (`E_SYNTAX`, `E_TRUNC`, `E_UNKNOWN_TOOL`, `E_SCHEMA`, `E_VALUE`, `E_EXECUTION`) return as an `Error:` message
+  with one retry, while `E_NONE`, `E_SPURIOUS`, `E_SELECTION` and `E_COUNT` are counted; parallel calls are
+  one round and their order is immaterial, dependent calls are two rounds.
+- Toolformer's filter $\min(L(\text{none}), L(\text{call text})) - L(\text{call and result}) \ge \tau$ isolates the information a result adds beyond the
+  announcement; current data are execution-verified synthetic traces from six
+  families (single, dependent two-round, parallel, error-recovery, abstention,
+  composition) with held-out functions, three verification stages and
+  decontamination by function name.
+- Prefix stability — the generation-prompt render is an exact token prefix of
+  the full render — is what makes per-turn samples equal the masked
+  full-sequence loss and lets a cached prefix survive an appended tool turn;
+  Qwen3's non-thinking template is unstable because of the positional empty
+  think block, Qwen3.5's is stable, and the notebook prints the token
+  difference and loss gap.
+- Tool output is untrusted text in the instruction channel; injection can
+  enter through outputs, descriptions and error messages, and defenses are
+  spotlighting, a least-privilege tool gate, instruction hierarchy and
+  plan-then-execute, with the gate removing exfiltration by construction but
+  not answer hijack.
+- Tool lists at scale are a selection problem: retrieval over descriptions
+  (recall@$k$ beside end-to-end accuracy), namespaces and a tool-search call,
+  and the distractor sweep separating selection failure from argument failure;
+  evaluation is item- and function-clustered, paired, pre-registered across
+  the five BFCL categories, with format-valid rate, repair rate, spurious
+  rate, rounds and tokens reported as a vector.
+
 ### Exercises <a id="exercises" name="exercises"></a>
 
 1. **(derive) Schema or grammar.** Explain why a tool format needs a schema and
@@ -325,6 +1303,28 @@ traces fall to 2,000 and the BFCL items to 40 per category.
    server with `initialize`, `tools/list` and `tools/call`, and have Qwen3-8B
    call it on paraphrased queries; report token cost, call accuracy and the
    failures.
+
+1. **(derive) The price of a tool list.** For $T$ tools of $L$ tokens each and
+   a conversation of $R$ turns, derive the tools' share of the context and the
+   factor by which a prefix cache changes it; evaluate at $T = 100$, $L = 120$, $R = 30$ and a
+   128k context.
+1. **(derive) The Toolformer minimum.** With a sentence whose call text adds a
+   fact already in the context, construct the three loss values $L(\text{none})$, $L(\text{call text})$, $L(\text{call and result})$
+   such that the one-sided gain passes $\tau$ while the minimum does not.
+1. **(measure) The distractor sweep.** Add $D \in \\{0, 5, 15, 30, 60\\}$ plausible distractor tools and
+   measure call accuracy, name accuracy, argument accuracy and spurious rate;
+   identify the $D$ at which the context budget becomes the limit from the
+   prompt's token count.
+1. **(measure) A schema-description rewrite.** Rewrite three tool descriptions
+   under the three rules and measure the change in call accuracy and spurious
+   rate on the same items, with intervals clustered by function name.
+1. **(check) Where the prefix breaks.** Render a two-turn trace with
+   Qwen3-0.6B and Qwen3.5-0.8B, print the first differing token index and the
+   loss gap between per-turn and masked full-sequence training, and state
+   which token the unstable template moves.
+1. **(open) A tool-retrieval front end.** Embed 60 tool descriptions, retrieve
+   the top five for each request, and compare recall@5 and end-to-end call
+   accuracy against the list-all arm at the same context budget.
 
 ## Structured Outputs and Constrained Decoding <a id="sec_lm_structured_outputs" name="sec_lm_structured_outputs"></a>
 
@@ -381,7 +1381,7 @@ at the prefix state $s\_t$. Masked sampling gives
 
 $$q(y) = \frac{p(y)}{\prod\_t Z(s\_t)} \quad (y \in L),$$
 
-while the true conditional is $p_L(y) = p(y)/p(L)$, with $p(L) = \sum\_{y\in L} p(y)$. The two agree only when the
+while the true conditional is $p\_L(y) = p(y)/p(L)$, with $p(L) = \sum\_{y\in L} p(y)$. The two agree only when the
 product of normalizers is constant across the language. The KL divergence from
 the masked distribution to the true conditional has the closed form
 
@@ -771,10 +1771,10 @@ problems, and that the model's template was chosen for prefix stability.
   editing, CodeAct executes a Python program; observations keep head and tail
   to 2,000 characters with the exit code, and hidden tests defeat visible-test
   overfitting.
-- Prompt cost is $T c_0 + \sum\_{s}(T-s)(a\_s+o\_s)$ without prefix caching against $c_0 + \sum\_s(a\_s+o\_s)$ with it (29,400
-  against 4,100 at $c_0 = 800$, $T = 12$, $u = 300$); masking, compaction, file memory, subagents
+- Prompt cost is $T c\_0 + \sum\_{s}(T-s)(a\_s+o\_s)$ without prefix caching against $c\_0 + \sum\_s(a\_s+o\_s)$ with it (29,400
+  against 4,100 at $c\_0 = 800$, $T = 12$, $u = 300$); masking, compaction, file memory, subagents
   and interleaved thinking manage the horizon, with compaction break-even at
-  $\phi S/(H-S)$ or $(\phi S + c_0 + S)/(H-S)$.
+  $\phi S/(H-S)$ or $(\phi S + c\_0 + S)/(H-S)$.
 - Agent Skills load a name and description at startup, full instructions when
   a task matches and bundled scripts on execution; progressive disclosure is a
   context policy whose token cost is measured on the repair tasks.
@@ -790,8 +1790,8 @@ problems, and that the model's template was chosen for prefix stability.
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
 1. **(derive) Tokens per episode against the horizon.** Derive $P\_{\text{full}}$ and $P\_{\text{cache}}$
-   over an episode of $T$ steps, verify the $29{,}400$ and $4{,}100$ case at $c_0 = 800$ and $u = 300$,
-   and plot their ratio against $T$ at fixed $c_0$ and $u$.
+   over an episode of $T$ steps, verify the $29{,}400$ and $4{,}100$ case at $c\_0 = 800$ and $u = 300$,
+   and plot their ratio against $T$ at fixed $c\_0$ and $u$.
 1. **(derive) Compaction with a cache hit rate.** Derive the compaction
    break-even when only a fraction $h$ of the history's prefix cache survives
    compaction, and check the $h = 0$ and $h = 1$ limits against the formulas in the
