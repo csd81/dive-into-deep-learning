@@ -280,38 +280,280 @@ decode with its overhead stated are reported instead.
 
 ## Activation Outliers and Equivalent Rescaling <a id="sec_lm_outliers" name="sec_lm_outliers"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "11.2 Activation Outliers and Equivalent Rescaling · T1").
-Blueprint: docs/llm/blueprints/ch11_compression.md section 11.2.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+In [Section 28.1](#sec_lm_quant_inference) eight-bit weights came out free and eight-bit activations with a
+per-tensor scale did not. The opening cell loads Qwen3-1.7B in BF16, evaluates
+it at W8A16, evaluates it again at W8A8 with one static activation scale per
+tensor, and prints the perplexity gap. It then hooks the input of one `down_proj` and
+prints the largest and the median per-channel absolute maximum and their
+ratio. The question of this section is why a per-tensor scale fails for
+activations when it works for weights; the closing question is whether the
+difficulty can be removed instead of moved. The rescaling identity below moves
+a per-channel range out of the activations and into the weights, and the
+weights are where a per-channel grid is cheap.
 
-**Idea:** A few activation channels carry most of the range, and because the product `a_j w_j` is unchanged by scaling one factor up and the other down, the range can be moved from activations into weights before either is quantized.
-**Opening:** The reader has 11.1's finding that eight-bit weights are free and eight-bit activations with a per-tensor scale are not. The opening cell runs Qwen3-1.7B at W8A16, then at W8A8 with one static activation scale per tensor, and prints the perplexity gap, followed by the largest and the median per-channel absolute maximum at one `down_proj` input and their ratio. The question is why a per-tensor scale fails for activations when it works for weights, and the closing question is whether the difficulty can be removed instead of moved.
-**Teaches:**
-- Where outliers live: a channel survey over the four linear-layer input sites (`qkv`, `o`, `gate` and `up`, `down`) across layers, with streaming statistics (`absmax`, root mean square, the fraction of tokens with a large entry per channel); channel outliers against token-specific massive activations and why the per-token against per-channel distinction decides which scale granularity can absorb them.
-- LLM.int8()'s mixed decomposition: outlier columns kept in 16 bits, the rest in INT8, exact in float; an accuracy tool whose two-kernel structure is not a speed recipe.
-- The rescaling identity `X Wᵀ = (X diag(s)⁻¹)(W diag(s))ᵀ` and SmoothQuant's balancing choice `s_j = a_j^α / w_j^(1−α)`; where `1/s` and `s` can be fused (into the preceding RMSNorm weight `γ` or into the producing linear layer) and where they cannot (a SiLU does not commute with a scale; a value projection shared by a GQA group must be scaled per group).
-- AWQ as the weight-only relative: the same identity, with `s` chosen by a grid search on activation statistics to protect salient weight channels at three and four bits; no gradients, a calibration set, and a clipping search.
-- Why the gain depends on granularity: per-token dynamic scales already absorb token-level magnitude, so SmoothQuant helps most for per-tensor static scales; smaller weight groups already isolate outliers, so AWQ helps most at per-channel.
-**Derivation:** The rescaling identity and the balancing choice. For every `s` the product of the per-tensor activation range and the per-tensor weight range is at least `max_j a_j w_j`; `α = 1/2` makes every channel's two ranges equal to `√(a_j w_j)` and attains the bound. Smallest case: two channels with `(a, w) = (64, 1)` and `(1, 1)`, where an INT8 per-tensor grid on the unscaled activations wastes six bits on the second channel, and the balanced scaling gives both factors the range 8. The AWQ error term for one group with one salient channel is derived in an exercise.
-**Notebook:**
-1. The question: how much of the W8A8 and W4 loss do rescaling and calibration recover, and does the answer depend on the scale granularity? Qwen3-1.7B BF16; the 11.1 calibration array; WikiText-2 windows and the 11.1 task suite.
-2. One statistics pass with forward hooks (`d2l.collect_input_stats`), committed as `lm-c11-act-stats-qwen3-1p7b`; the sorted channel ranges per site and layer are the first figure.
-3. The exactness check before any quantization: fuse the scales (`d2l.apply_smoothing`) and compare logits in float64 against the unscaled model; this cell must pass before any perplexity is reported.
-4. W8A8 arms with INT8 per-channel weights: activations per-tensor static, per-tensor dynamic, per-token dynamic; methods round-to-nearest, SmoothQuant at `α` in {0.5, 0.75}, LLM.int8()-style decomposition as the reference. W4A16 arms at per-channel and group 128: round-to-nearest, AWQ with a 20-point grid, AWQ with clipping. Fake quantization throughout (simulated; no speed claimed), with the INT8 per-token path cross-checked once against the real `d2l.W8A8Linear`.
-5. The `α` grid is searched on 64 calibration sequences and scored on the other 64; the calibration draw is repeated with seed 1 for the main rows.
-6. Claims that survive noise: an ordering between two methods is stated only if it holds in both calibration draws and the paired interval over windows excludes zero; the per-tensor static gap closes most, the per-token gap least (direction from the derivation; magnitude measured); AWQ's gain over round-to-nearest is larger at per-channel than at group 128 (direction; measured). Qwen3's QK-norm and RMSNorm layout may put the outliers at different sites from the papers' models, which is why the survey comes first and is reported as found.
-7. Reused pieces: `d2l.fake_quant`, `d2l.W8A8Linear`, `d2l.replace_linears`, `d2l.window_nll`, `d2l.calib_tokens`, `d2l.compression_row` (11.1); `d2l.paired_bootstrap` (1.5).
-**Figures:** `fig_lm_out_channels` (sorted channel absolute maxima per site, three layers each, before and after smoothing); `fig_lm_out_balance` (one layer's per-channel `a_j`, `w_j` before and the balanced pair after, the two curves meeting at `√(a_j w_j)`); (plot) perplexity against `α` for SmoothQuant and AWQ.
-**Restate / forward:** `sec_transformer-block` (RMSNorm's learnable scale is where a per-channel factor can be absorbed; the SwiGLU product has one linear branch); `subsec_kv-head-sharing` (a value channel feeds every query head of its group); 11.1's observation that a per-input-channel activation scale cannot sit in an integer epilogue. Forward: 11.4.
-**Exercises:** 6 to 8. Check: which of the four fusion sites can absorb a scale into the preceding normalization and which need an adjacent linear layer, and why scaling the gate branch is not equivalent. Check: with per-token INT8 activations, which tokens lose precision when one massive activation appears. Derive: the lower bound on the product of per-tensor ranges and that `α = 1/2` attains it. Derive: the optimal AWQ scale for a group with one salient channel and its error ratio against no scaling. Measure: sweep `α` from 0 to 1 per site type and predict from the channel survey which site wants the largest `α`. Measure: calibration-set size from 4 to 512 sequences against held-out layer error and perplexity (sets up 11.3's calibration discussion). Open: repeat the survey on Qwen3.5-2B's Gated DeltaNet layers and on gpt-oss-20b's attention inputs and test whether the fusion table still applies.
-**Writer notes:** The identity is exact in float and only redistributes rounding error; always re-check logits with quantization off after fusing. One shared `s` for `q`, `k` and `v` (they read the same normalized input); per-group scaling of `v_proj` under GQA; the SiLU branch cannot absorb a `down_proj` input scale, only the linear `up` branch can (blueprint ch11 11.2 has the site table `tab_lm_out_fuse`). The notation convention of the chapter is `Y = X Wᵀ` with `W` stored as `nn.Linear` does, so the identity scales columns of `W`; say so once. Outliers are read from activations, not weights (weight outliers are mild; in AWQ the activation statistics decide which weight channels are salient). Do not use `α = 0.5` as a law; sweep it. Calibrate on FineWeb-Edu, evaluate on WikiText-2, never the same text. A legitimate outcome is that Qwen3-1.7B's outliers are mostly token-specific massive activations, in which case per-token quantization is already adequate and SmoothQuant's gain is small; the text is written around "measure the sites first" and the synthetic two-channel cell carries the mechanism. Surgery is written on the book's `d2l.GPT` module tree (`d2l.load_qwen3`, names from `01_interfaces.md`: `W_q, W_k, W_v, W_o`, `W_g, W_1, W_2`, `norm1`, `norm2`); the Hugging Face model is used only for torchao timing, and the tests are written against both trees. The optional `llmcompressor` cross-check is gated by a try/except. AWQ's search cost (28 layers by 7 linears by 20 grid points) is bounded by sub-sampling 32 sequences for the search; reduce the grid to 10 if the 12-minute budget is exceeded. The `Qwen/Qwen3-8B-AWQ` configuration is fetched as text (group 128, zero point) with no weight download. Do not re-teach: the formats, 11.1's effective bits, the transformer block. Library additions: `d2l.collect_input_stats`, `d2l.SimQuantLinear` (reused by 11.4), `d2l.smooth_scales`, `d2l.apply_smoothing`, `d2l.awq_search`, `d2l.llm_int8_matmul`; artifact `lm-c11-act-stats-qwen3-1p7b` and the best scales per method. Blueprint ch11 11.2 has derivations D1 and D2, the fusion table, the pitfalls and the exercise sketches.
-**Sources:**
-- Papers: [LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale](https://arxiv.org/abs/2208.07339) (emergent outlier features and the mixed decomposition); [SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models](https://arxiv.org/abs/2211.10438) (the identity and the choice of `α`; read its granularity table); [AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration](https://arxiv.org/abs/2306.00978) (salience from activations and the scaling search); [Massive Activations in Large Language Models](https://arxiv.org/abs/2402.17762) (token-specific massive activations, the per-token against per-channel distinction).
-- Code and documentation: [smoothquant](https://github.com/mit-han-lab/smoothquant) and [llm-awq](https://github.com/mit-han-lab/llm-awq) (the reference implementations whose fusion sites the notebook reproduces); [llm-compressor](https://github.com/vllm-project/llm-compressor) (SmoothQuant and AWQ modifiers as the optional production cross-check); [bitsandbytes](https://github.com/bitsandbytes-foundation/bitsandbytes) (the LLM.int8() kernels, read only).
-- Courses, tutorials and blogs: [MIT 6.5940](https://hanlab.mit.edu/courses/2026-fall-65940) (the SmoothQuant and AWQ lectures, taught by their authors' group); Grootendorst, [A Visual Guide to Quantization](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization) (the outlier pictures); [EMNLP 2025 efficient inference tutorial](https://aclanthology.org/2025.emnlp-tutorials.1/) (where rescaling sits in the taxonomy).
--->
+### Where the Outliers Live <a id="out-sites" name="out-sites"></a>
+
+The survey comes first because the papers' models and Qwen3 need not have the
+outliers in the same places. Forward hooks on the module tree of `d2l.load_qwen3` (`W_q`,
+`W_k`, `W_v`, `W_o`, `W_g`, `W_1`, `W_2`, `norm1`, `norm2`) record the input of every linear layer
+at four sites: `qkv`, where the three projections read the output of `norm1`;
+`o`, where the output projection reads the attention context; `gate` and `up`,
+where the two SwiGLU branches read the output of `norm2`; and `down`, which reads
+the product $\mathrm{silu}(x W\_g^\top) \odot (x W\_1^\top)$. `d2l.collect_input_stats` streams, per input channel over the calibration tokens,
+the absolute maximum, the root mean square, and the fraction of tokens whose
+entry is above half the channel's running maximum. The committed `lm-c11-act-stats-qwen3-1p7b` holds
+the statistics for every layer, and the sorted channel maxima per site are the
+first figure.
+
+Two shapes of outlier appear and they call for different scales. A **channel
+outlier** is one input channel that is large in every token: a per-channel
+scale, constant over tokens, divides it out. A **massive activation** is one
+token whose entries are large in many channels at once: a per-token dynamic
+scale divides out that token's range, while every fixed per-channel scale sees
+it as a large value on many channels. A per-tensor static scale sees only the
+single global maximum and pays for it in every other token and channel; a
+per-token scale leaves a channel outlier untouched, and a per-channel scale
+leaves the massive token with a large range across all its channels. Which
+shape dominates is a property of the model and of the layer, so the survey
+reports three numbers per site: the ratio of the largest to the median channel
+maximum, the number of channels above a fixed multiple of the median, and the
+fraction of a channel's maximum that comes from its single largest token. The
+last is close to one for a massive activation and well below one for a channel
+that is large throughout. The outlier is read from the activations, not from
+the weights: weight outliers are mild, and in AWQ the activation statistics
+are what decide which weight channels are salient.
+
+### Mixed Decomposition <a id="out-mixed" name="out-mixed"></a>
+
+LLM.int8() keeps the outliers out of the eight-bit grid. Its authors found
+**emergent outlier features**: a handful of hidden dimensions whose magnitude
+in a few tokens is an order of magnitude above everything else, which no
+per-tensor scale can cover in eight bits. Their decomposition splits the
+matrix multiply by columns of $X$: columns whose absolute maximum exceeds a
+threshold, and the corresponding rows of $W$, are multiplied in 16 bits; the
+rest are multiplied in INT8; the two partial products are summed in float. The
+sum is exact in float, and with the outlier columns handled the INT8 part is
+accurate. It is an accuracy reference for the notebook, not a speed recipe:
+the two kernels and the float glue around them defeat the integer GEMM, which
+is why `d2l.llm_int8_matmul` is an arm of the accuracy table only and is not timed.
+
+### The Rescaling Identity <a id="out-identity" name="out-identity"></a>
+
+The chapter writes every linear layer as $Y = X W^\top$, with $W$ stored as `nn.Linear` stores
+it, shape (outputs, inputs), so a diagonal matrix multiplying $W$ from the
+right scales its input columns. For any positive vector $s$ with one entry per
+input channel,
+
+$$X W^\top = \left(X\mathrm{diag}(s)^{-1}\right)\left(W\mathrm{diag}(s)\right)^\top.$$
+
+The identity is exact in float and changes no output. What it changes is the
+pair of ranges the quantizers see. Let $a\_j = \max\_t \lvert X\_{tj} \rvert$ and $w\_j = \max\_o \lvert W\_{oj} \rvert$ be the per-channel ranges
+over tokens and outputs. After scaling, the activation range over channels is
+$A(s) = \max\_j a\_j / s\_j$ and the weight range is $W(s) = \max\_j w\_j s\_j$. For every $s$,
+
+$$A(s) W(s) = \left(\max\_j \frac{a\_j}{s\_j}\right)\left(\max\_k w\_k s\_k\right) \ge \max\_j a\_j w\_j,$$
+
+because the product of the maxima is at least the term $k = j$ for any $j$, and
+the two maxima can be made equal.
+
+SmoothQuant's choice is the one-parameter family $s\_j = a\_j^\alpha / w\_j^{1-\alpha}$ with $\alpha \in [0, 1]$. At $\alpha = 1/2$ every
+channel has $a\_j / s\_j = w\_j s\_j = \sqrt{a\_j w\_j}$, so $A = W = \max\_j \sqrt{a\_j w\_j}$ and the product attains the bound. $\alpha = 0$ is no smoothing
+and $\alpha = 1$ moves the whole range into the weights. The product of two ranges is a
+proxy for the error, not the error: a per-tensor grid's error depends on how
+the entries are distributed inside the range and on the token outliers the
+product never saw, so $\alpha = 1/2$ is the start of a sweep and not a law.
+
+The smallest case is two channels with $(a, w) = (64, 1)$ and $(1, 1)$. Unscaled, the activation
+range is 64 and an INT8 grid spanning $[-64, 64]$ has a step near 0.5, so the second
+channel, whose values stay inside $\pm 1$, reaches about two of the 256 grid
+points and wastes roughly six bits. The weight ranges are not the problem.
+Balancing gives $s = (\sqrt{64}, 1) = (8, 1)$: the activation ranges become $8$ and $1$, the weight
+ranges $8$ and $1$, and both per-tensor grids see range 8 instead of 64. The
+synthetic cell of the notebook is this example carried through `d2l.SimQuantLinear`.
+
+### Where the Scale Can Be Fused <a id="out-fuse" name="out-fuse"></a>
+
+The weight factor $s$ costs nothing, because it is folded into the weight
+before its quantization grid is chosen. The activation factor $1/s$ has to be
+applied somewhere, and a separate per-channel float multiply per token would
+give back part of what the integer kernel saves. So $1/s$ is absorbed into an
+operation adjacent to the site. Where an RMSNorm precedes the linear, the
+learnable scale $\gamma$ of [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block) is already a per-channel weight, and changing $\gamma\_j$
+to $\gamma\_j / s\_j$ multiplies the normalized output by $1/s$ at no cost. Where no
+normalization precedes the linear, the factor goes into the linear that
+produced the input. The fusion table (`tab_lm_out_fuse`) lists the four sites:
+
+| site | input | where $1/s$ fuses | notes |
+|---|---|---|---|
+| `q`, `k`, `v` | `norm1` output | `norm1` weight $\gamma\_j \leftarrow \gamma\_j / s\_j$ | one shared $s$, since the three projections read the same tensor |
+| `o` | attention context | output rows of $W\_v$ | no norm before it; under GQA the value vector is shared by the query heads of a group ([Shared Keys and Values](16_chapter_attention-01-queries-keys-and-values.md#subsec_kv-head-sharing)), so one $s$ per KV group |
+| `gate`, `up` | `norm2` output | `norm2` weight $\gamma\_j \leftarrow \gamma\_j / s\_j$ | one shared $s$ for the two branches |
+| `down` | SwiGLU product | output rows of the linear `up` branch $W\_1$ | the gate branch cannot absorb it: $\mathrm{silu}(u / s) \ne \mathrm{silu}(u) / s$ |
+
+The `down` row is the one that catches mistakes. The product is $\mathrm{silu}(u) \odot v$; scaling $v$
+by $1/s$ scales the product by $1/s$, but scaling $u$ does not, because SiLU is
+not homogeneous. Scaling the `o` row is also not free: with grouped queries
+the value projection feeds every query head of its group, so the scale has to
+be chosen per KV group and applied to the rows of $W\_v$, not to one head's
+slice. The observation of [Section 28.1](#sec_lm_quant_inference) that a per-input-channel activation scale cannot
+sit in an integer epilogue is why the activation scale here is static and
+fused upstream, while a per-token dynamic scale is applied by the kernel as it
+reads each row.
+
+Before any perplexity is reported, `d2l.apply_smoothing` applies the fused scales with
+quantization off and compares logits in float64 against the unscaled model.
+The identity is exact in float and only redistributes rounding error; this
+check is what catches a scale put at the wrong site, and it must pass before a
+quantized number is trusted.
+
+### AWQ and Weight-Only Rescaling <a id="out-awq" name="out-awq"></a>
+
+AWQ is the weight-only relative. The activations stay in BF16, so $1/s$ is exact
+and free, and the whole question is where to put $s$ on the weights before a
+three- or four-bit grid is chosen. It uses the same identity, and the choice
+of $s$ is driven by the calibration activations: a rounding error of a given
+size in an input channel with a large activation costs more in the output, so
+the salient channels are the ones the activations mark, and scaling them up
+gives them a finer relative grid. For a group of channels with quantization
+step $\Delta$ set by the largest scaled weight, the mean squared output error over
+a calibration token, with rounding errors uniform on $[-\Delta/2, \Delta/2]$ in the scaled units,
+is approximately $\sum\_j a\_j^2 \Delta^2 / (12 s\_j^2)$; the search minimizes this group-output error, or the
+equivalent layer error of the paper, over $s$. There are no gradients: a small
+grid of $s$ candidates derived from the activation statistics is tried (20
+points in the notebook), together with a clipping search that lowers the
+weight range to shrink $\Delta$ and pays for the clipped tails. The analytic case
+of one salient channel is Exercise 4: lifting it until its scaled weight meets
+the group maximum $W$ reduces its squared error to $(w\_1 / W)^2$ of its unscaled value, where $w\_1$ is its
+weight, and lifting it further only enlarges the step for the other channels.
+
+The published `Qwen/Qwen3-8B-AWQ` configuration is fetched as text to show what a shipped
+checkpoint stores (group 128, zero point) without downloading weights, and the
+optional `llmcompressor` cross-check is gated by a try/except. The search cost is 28
+layers by 7 linears by 20 grid points on a calibration set, which the notebook
+bounds by sub-sampling 32 sequences; if the 12-minute budget is exceeded, the
+grid is cut to 10 points and the reduction is stated.
+
+### Why Granularity Decides the Gain <a id="out-granularity" name="out-granularity"></a>
+
+A scale granularity corrects outliers along the axis it indexes, and rescaling
+changes the outliers before the grid is chosen, so its gain is largest where
+the grid was blind. For W8A8, a per-tensor static scale is blind to both
+channel and token outliers, so SmoothQuant helps most there; a per-tensor
+dynamic scale absorbs the token-level magnitude but keeps one range per token
+across channels, so the channel outliers remain and part of the gain remains;
+a per-token dynamic scale is already adequate for massive activations, so the
+remaining gain is small. On Qwen3 this may be the measured outcome, since its
+QK-norm and RMSNorm layout may put the outliers at different sites from the
+papers' models, which is why the survey is reported as found and the text does
+not promise a SmoothQuant gain in advance. For W4A16, a per-channel weight
+grid sets the range per output row from every input channel in that row, so
+one outlier column moves the whole row's step and AWQ has the most to gain; a
+group-128 grid sets the range from 128 input channels at a time, so the
+outlier is already isolated and AWQ's gain over round-to-nearest is smaller. A
+different answer to the same problem is to spread the outliers across channels
+with a rotation before quantizing, which is [Section 28.4](#sec_lm_rotations). The paired interval over
+held-out windows is what turns these directions into claims; an ordering
+between two methods is stated only if it holds in both calibration draws and
+the interval excludes zero.
+
+### What the Notebook Measures <a id="out-notebook" name="out-notebook"></a>
+
+The notebook asks how much of the W8A8 and W4 loss rescaling and calibration
+recover, and whether the answer depends on the scale granularity.
+
+The model is Qwen3-1.7B in BF16, the calibration array is the one of [Section 28.1](#sec_lm_quant_inference) (`lm-c11-calib-fineweb-128x2048`,
+FineWeb-Edu, seed 0), and evaluation uses WikiText-2 test windows with `d2l.window_nll` and
+the task suite of Section 28.1 (`d2l.EvalSuite(['arc_challenge', 'hellaswag', 'arc_easy', 'piqa'], n=500, seed=0)`); calibration and evaluation text are
+never the same. One statistics pass with forward hooks (`d2l.collect_input_stats`) produces the site
+survey and the committed `lm-c11-act-stats-qwen3-1p7b`. The exactness check comes before any
+quantization: `d2l.apply_smoothing` fuses the scales and compares float64 logits against the
+unscaled model, and no perplexity is reported until it passes. Surgery is
+written on the book's `d2l.GPT` module tree (`d2l.load_qwen3`; the names `W_q, W_k, W_v, W_o, W_g, W_1, W_2, norm1, norm2` of its interfaces),
+and the tests are written against both that tree and the Hugging Face model;
+the Hugging Face model is used only for the torchao timing.
+
+The arms are fake-quantized throughout, so no speed is claimed, and the INT8
+per-token path is cross-checked once against the real `d2l.W8A8Linear`:
+
+| arm | weights | activations | methods |
+|---|---|---|---|
+| W8A8 | INT8 per-channel | per-tensor static | round-to-nearest, SmoothQuant at $\alpha \in \\{0.5, 0.75\\}$, LLM.int8()-style decomposition as reference |
+| W8A8 | INT8 per-channel | per-tensor dynamic | round-to-nearest, SmoothQuant |
+| W8A8 | INT8 per-channel | per-token dynamic | round-to-nearest, SmoothQuant |
+| W4A16 | per-channel | BF16 | round-to-nearest, AWQ 20-point grid, AWQ with clipping |
+| W4A16 | group 128 | BF16 | round-to-nearest, AWQ 20-point grid, AWQ with clipping |
+
+The $\alpha$ grid is searched on 64 calibration sequences and scored on the other
+64, and the calibration draw is repeated with seed 1 for the main rows.
+
+The claims that survive the noise are three. The per-tensor static gap closes
+most and the per-token gap least; the direction comes from the derivation and
+the magnitude is measured, not assumed. AWQ's gain over round-to-nearest is
+larger at per-channel than at group 128, again stated as a measured direction.
+And an ordering between two methods is stated only if it holds in both
+calibration draws and the paired interval over windows excludes zero. Qwen3's
+QK-norm and RMSNorm layout may put the outliers at different sites from the
+papers' models, so the survey is reported first, as found.
+
+The reused pieces are `d2l.fake_quant`, `d2l.W8A8Linear`, `d2l.replace_linears`, `d2l.window_nll`, `d2l.calib_tokens` and `d2l.compression_row` from [Section 28.1](#sec_lm_quant_inference), and `d2l.paired_bootstrap` from
+[Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites). The additions are `d2l.collect_input_stats`, `d2l.SimQuantLinear` (reused by [Section 28.4](#sec_lm_rotations)), `d2l.smooth_scales`, `d2l.apply_smoothing`, `d2l.awq_search` and `d2l.llm_int8_matmul`;
+the artifacts are `lm-c11-act-stats-qwen3-1p7b` and the best scales per method. Every configuration
+appends one `d2l.compression_row` to `data/compression_report.jsonl`.
+
+<!-- Figure slot: fig_lm_out_channels: sorted channel absolute maxima per site, three layers each, before and after smoothing. -->
+<!-- Figure slot: fig_lm_out_balance: one layer's per-channel a_j and w_j before scaling and the balanced pair after, with the two curves meeting at sqrt(a_j w_j). -->
+<!-- Figure slot: fig_lm_out_alpha: perplexity against alpha for SmoothQuant and AWQ. -->
+
+### Summary <a id="summary-2" name="summary-2"></a>
+
+- Channel outliers ask for a per-channel scale and token-specific massive
+  activations for a per-token dynamic scale; a per-tensor static scale covers
+  neither. The survey (`d2l.collect_input_stats`) comes first and reports per site, as found.
+- LLM.int8() keeps outlier columns in 16 bits and the rest in INT8, exact in
+  float; it is an accuracy reference, not a speed recipe.
+- The rescaling identity $X W^\top = (X\mathrm{diag}(s)^{-1})(W\mathrm{diag}(s))^\top$ is exact in float; the product of the per-tensor
+  ranges is at least $\max\_j a\_j w\_j$, attained by $s\_j = \sqrt{a\_j / w\_j}$, the $\alpha = 1/2$ member of $s\_j = a\_j^\alpha / w\_j^{1-\alpha}$; the product
+  is a proxy and $\alpha$ is swept.
+- The $1/s$ factor fuses into `norm1` for `qkv`, `norm2` for `gate`/`up`, the output rows of
+  $W\_v$ (one scale per KV group) for `o`, and the linear `up` branch for `down`,
+  never the gate branch because SiLU is not homogeneous; the fused model is
+  checked in float64 before any perplexity.
+- AWQ is the weight-only relative: activation statistics mark the salient
+  channels, a grid search and clipping choose $s$ with no gradients, at three
+  and four bits.
+- The gain depends on granularity: SmoothQuant helps per-tensor static most
+  and per-token dynamic least; AWQ's gain over round-to-nearest is larger at
+  per-channel than at group 128; claims require both calibration draws and a
+  paired interval excluding zero.
+
+### Exercises <a id="exercises-2" name="exercises-2"></a>
+
+1. **(check) The four fusion sites.** For each site (`qkv`, `o`, `gate`/`up`, `down`)
+   say whether $1/s$ can be absorbed into the preceding normalization or needs
+   an adjacent linear layer, and why scaling the gate branch is not equivalent
+   to scaling the `up` branch.
+1. **(check) Massive activation under per-token scales.** With per-token INT8
+   activation scales, one token has a massive activation in one channel. Which
+   tokens lose precision, and which channels of the affected token? Explain
+   from the range of each token's scale.
+1. **(derive) The range product bound.** Show that for every positive $s$ the
+   product of the per-tensor activation and weight ranges is at least $\max\_j a\_j w\_j$, and
+   that $s\_j = \sqrt{a\_j / w\_j}$ attains it.
+1. **(derive) The optimal AWQ scale for one salient channel.** In a group
+   whose quantization step is set by the largest scaled weight, with one
+   salient channel ($a\_1$ large, $w\_1$ below the group maximum $W$) and mean
+   squared output error $\sum\_j a\_j^2 \Delta^2 / (12 s\_j^2)$, derive the scale that minimizes the error and the
+   ratio of the squared error to that of no scaling; show that it is $(w\_1 / W)^2$ when
+   the salient channel dominates.
+1. **(measure) Sweep alpha by site.** Sweep $\alpha$ from 0 to 1 for each site
+   type, predict from the site survey which site wants the largest $\alpha$, and
+   report the perplexity curve and the paired interval.
+1. **(measure) Calibration-set size.** Vary the calibration set from 4 to 512
+   sequences and plot held-out layer error and perplexity; this sets up the
+   calibration discussion of [Section 28.3](#sec_lm_gptq).
+1. **(open) Another architecture.** Repeat the survey on Qwen3.5-2B's Gated
+   DeltaNet layers and on gpt-oss-20b's attention inputs, and test whether the
+   fusion table still applies.
 
 ## Reconstruction-Based Quantization <a id="sec_lm_gptq" name="sec_lm_gptq"></a>
 
