@@ -224,7 +224,7 @@ The failures that matter in this section so far are bugs. The failures that domi
 
 $$P(\text{launch succeeds}) = (1 - q)^N,$$
 
-and for small `q` this is close to `e^{-qN}`. At `q = 0.1\%` (one node in a thousand), two nodes succeed with probability 0.998, sixty-four nodes with probability 0.938, and 2,048 nodes with probability 0.129: a job that spans the whole cluster fails to launch seven times out of eight if nothing is retried or excluded. The same arithmetic governs the time to the first failure during a run. If a node fails with rate `r_node` per hour, `N` nodes fail with rate `N r_node`, and the expected time to the first failure is
+and for small `q` this is close to `e^{-qN}`. At `q = 0.1\\%` (one node in a thousand), two nodes succeed with probability 0.998, sixty-four nodes with probability 0.938, and 2,048 nodes with probability 0.129: a job that spans the whole cluster fails to launch seven times out of eight if nothing is retried or excluded. The same arithmetic governs the time to the first failure during a run. If a node fails with rate `r_node` per hour, `N` nodes fail with rate `N r_node`, and the expected time to the first failure is
 
 $$\mathbb{E}[t\_{\text{failure}}] = \frac{1}{N r\_{\text{node}}}.$$
 
@@ -1279,174 +1279,1129 @@ and memory, not memory alone.
 
 ## Expert Parallelism <a id="sec_lm_expert_parallel" name="sec_lm_expert_parallel"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "6.6 Expert Parallelism · T3 (T1 gloo; T2 pair profile)").
-Blueprint: docs/llm/blueprints/ch06_parallelism.md section 6.6.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+The axes so far split a dense model: data parallelism repeats it, tensor
+parallelism cuts its matrices, pipeline parallelism cuts its layers, and context
+parallelism cuts the sequence. A mixture-of-experts model adds an axis of its
+own. A sparse feed-forward layer holds $E$ experts and sends each token to the
+top $k$ of them, so the weights of the layer are split by expert and each token
+needs only the experts it chose. When those experts live on different devices,
+the routes between them become an all-to-all, and the time of a layer is set by
+the busiest rank's traffic rather than by the average.
 
-**Idea:** When experts live on different devices, routing becomes an all-to-all whose cost is set by the busiest rank, not by the average.
-**Opening:** The reader built the mixture-of-experts layer of `sec_moe` with its capacity-buffer dispatch and saw routing collapse and its remedies. One concrete example: Qwen3-30B-A3B's 128 experts over eight GPUs, sixteen per device; each token's top-8 choice names on average several devices, so every layer sends most of its tokens away and brings them back. The open question: how many bytes a layer moves, which rank sets the layer's time when routing is skewed, and what changes across nodes.
-**Teaches:**
-- Dispatch and combine as two all-to-alls in forward and their adjoints in backward; the permutation that groups token copies by destination (`d2l.dispatch_plan`, a pure function testable on CPU), the per-destination counts and the inverse permutation.
-- Capacity factors with static buffers (no host synchronization, dropped overflow) against dropless execution with a counts exchange (one device-to-host synchronization per layer) and grouped matrix products; what the synchronization costs and what the padding costs.
-- Gradient groups: replicated parameters (router, attention, norms) reduce over all ranks, expert parameters over the replicas of the same shard only; loss normalization by the global token count so that the two groups scale alike.
-- Skew: the rank-load ratio under uniform multinomial routing is near one at realistic token counts, so skew, not sampling noise, is the problem; node-limited routing and per-node deduplication cut inter-node bytes; function-preserving upcycling of a dense FFN into experts with renormalized gates (an exercise with the cell's check).
-**Derivation:** All-to-all bytes and the ratio (blueprint ch06 6.6 D1). With n tokens per rank, top-k, hidden size d, element size e_b and e expert-parallel ranks under uniform routing, a fraction (e-1)/e of the n k copies leaves the rank, so wire bytes per rank per layer and step are 4 n k d e_b (e-1)/e (dispatch, combine and their adjoints); expert compute per token is 18 k d f FLOPs for SwiGLU experts of width f, so rho_EP = (2 e_b / 9)((e-1)/e)(eta F / (f beta)), independent of d and k, and fine-grained experts (small f) raise it. Smallest numeric case: d = 1,024, k = 2, e = 8, e_b = 2 gives 4 x 2 x 1,024 x 2 x 7/8 = 14,336 bytes per token per layer, and Qwen3-30B-A3B with f = 768 and d = 2,048 is printed against 5.6's `axis_ratio`. Node-limited routing (D2): with E experts over N nodes and k distinct choices, the expected number of distinct nodes a token visits is N (1 - C(E - E/N, k) / C(E, k)), which is 5.29 of 8 for E = 256, k = 8, against 7 remote copies without deduplication.
-**Notebook:**
-1. Question: does a small mixture trained with EP = 8 match one GPU's loss, and does the dispatch time per layer grow linearly with the rank-load ratio as the busiest-rank rule predicts?
-2. The oracle: `d2l.EPMoE.from_reference(layer, group)` sharding a `sec_moe` `MoELayer`'s experts on 4 gloo ranks in float64; per-parameter gradients with the two reductions against the single-process layer on the concatenated tokens; the wrong-scaling variant fails by exactly the factor e; `CommCounter` bytes equal to the formula under balanced routing.
-3. T3: the 1.7B-parameter mixture of the Qwen3 family (16 layers, 64 experts, top-4, named as the book's own configuration) trained with EP = 8 for 200 steps against one GPU: loss within the paired noise band; `comm_events` bytes per layer within 2%.
-4. The skew sweep: `d2l.sample_routing(n, E, k, skew)` with Zipf skew 0, 0.5, 1, 1.5, 2 and three dispatch variants (per-expert loop, grouped matmul, static capacity at 1.25); measured expert and all-to-all time per layer against the rank-load ratio (hypothesis: linear with the slope at ratio one, within 15%).
-5. The real router: hook Qwen3-30B-A3B's routers on the T2 pair over a fixed 64k-token sample; per-layer expert frequencies committed to `lm-qwen3-30b-a3b-expert-load`; the load ratio of the measured profile under contiguous and permuted expert placement.
-6. Reduced T1 configuration: 2 to 4 gloo ranks, float64, 8 experts, top-2, hidden 64, 2 layers; no timing.
-7. Claims that survive noise: the EP run's loss matches one GPU within the band; dispatch time tracks the busiest rank linearly; dropless execution pays a visible host synchronization per layer that static capacity removes at the price of dropped tokens, which the function-comparison cell shows.
-**Figures:** `fig_lm_par_ep_dispatch` (tokens leaving and returning to one rank through the two all-to-alls, the permutation and its inverse); `fig_lm_par_ep_skew` (plot: layer time against rank-load ratio for the three dispatch variants); `fig_lm_par_ep_nodes` (node-limited routing: experts across nodes, deduplicated sends).
-**Restate / forward:** `eq_moe-layer` and `sec_moe` (routing, gating, balancing and the capacity-factor exercise, recapped in one paragraph with its drop fraction); `tab_moe-experts` (fine-grained and shared experts); `tab_collectives` (all-to-all); 6.3's rule for replicated gradients; 5.5's bisection argument (expert parallelism needs the switch). Forward: 13.7 (expert-parallel inference across nodes).
-**Exercises:** 6 to 8. Derive the inter-node bytes under node-limited routing with M = 4 for E = 64 over 4 nodes (derive); derive the drop fraction at capacity factor 1 under Zipf skew 1 (derive); measure grouped matmul against the padded batched product at the crossover expert count (measure); measure the host-synchronization time hidden in `.tolist()` with a trace (measure); check that upcycling with raw-probability gates is not function-preserving and that renormalized gates are (check); open: upcycle Qwen3-0.6B's FFN into 8 experts and continue pretraining for 100 steps against the dense model.
-**Writer notes:** Pitfalls (blueprint 6.6): a host sync per layer hidden in `.tolist()` or `.item()`; expert gradients reduced over the wrong group or scaled wrong (D3); capacity dropping silently changes the function, compare outputs before trusting a throughput; balanced routing in a benchmark hides the skew of a trained router; counting only the all-to-all and forgetting the counts exchange and the sort; E not divisible by e; upcycling with raw-probability gating; "EP needs NVLink for correctness" (it needs it for speed; the node's bisection sets the all-to-all). Risks: DeepEP cannot run on A100 (its README requires Hopper or newer), so it is described as the production answer and the host-sync remedy is shown with static capacity; `torch._grouped_mm` is a private name and MegaBlocks may be unavailable (fallback: the per-expert loop, and the crossover exercise uses a padded `bmm`); no multi-node MoE run here (D2 is checked by Monte Carlo and prediction; 6.7's optional EP = 16 run supplies one measured point); the routing profile depends on the text mix, which the artifact records. Exports: `d2l.dispatch_plan`, `d2l.EPMoE`, `d2l.sample_routing`, `d2l.a2a_bytes` (consumed by 13.7 and 14.2), `d2l.ep_costs`; artifact `lm-qwen3-30b-a3b-expert-load`. Do not re-teach routing, balancing, the dense-against-MoE comparison. Pays moe.md:116 and :1136. Detail: blueprint ch06 6.6 (D1 to D6, the skew sweep, risks). The 1.7B mixture is trained from scratch for the loss-equality check; upcycling from Qwen3-0.6B stays an exercise.
-**Sources:**
-- Papers: [Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity](https://arxiv.org/abs/2101.03961) (capacity factors and expert placement); [MegaBlocks: Efficient Sparse Training with Mixture-of-Experts](https://arxiv.org/abs/2211.15841) (dropless execution with grouped products); [DeepSeek-V3 Technical Report](https://arxiv.org/abs/2412.19437) (node-limited routing in a training system); [Sparse Upcycling: Training Mixture-of-Experts from Dense Checkpoints](https://arxiv.org/abs/2212.05055) (the upcycling exercise); [Insights into DeepSeek-V3](https://arxiv.org/abs/2505.09343) (what wide expert parallelism asks of the network).
-- Code and documentation: [DeepEP](https://github.com/deepseek-ai/DeepEP) (GPU-initiated dispatch and combine; described, not run on A100); [Megatron Core developer guide](https://docs.nvidia.com/megatron-core/developer-guide/latest/index.html) (EP and the expert-data-parallel mesh); [PyTorch distributed](https://docs.pytorch.org/docs/stable/distributed.html) (`all_to_all_single` with split sizes).
-- Courses, tutorials and blogs: [Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook) (EP diagrams); [Scaling Book: sharding](https://jax-ml.github.io/scaling-book/sharding/) (expert sharding and the all-to-all); [CMU 11-868 LLM Systems](https://llmsystem.github.io/llmsystem2026spring/) (the MoE lecture).
--->
+The reader built the mixture layer of [Mixture of Experts](17_chapter_transformers-02-scaling-laws.md#sec_moe)
+with its capacity-buffer dispatch and saw routing collapse and its remedies.
+Qwen3-30B-A3B is a released mixture with 128 experts, eight of them chosen per
+token, placed over eight GPUs at sixteen per device. Each token's top-eight
+choice names on average several devices, so every layer sends most of its tokens
+to another GPU and brings the results back. The section answers three questions:
+how many bytes a layer moves, which rank sets the layer's time when the trained
+router is skewed, and what changes when the experts live on different nodes.
+
+### Dispatch and Combine <a id="ep-dispatch" name="ep-dispatch"></a>
+
+Put $e$ ranks on the expert axis, with $E/e$ experts on each. Every rank still
+holds the attention, the router and the norms, and processes its own local tokens;
+what is split is the set of expert matrices. For a layer's feed-forward block the
+forward pass is two all-to-alls around the local expert computation:
+
+1. **Dispatch.** Each rank computes the router's top-$k$ expert ids and gate
+   weights for its $n$ local tokens. For every (token, expert) pair whose expert
+   is on another rank it packs one copy of the token's hidden vector, of width
+   $d$ and $e\_b$ bytes per element, and sends it to that rank. Pairs whose expert
+   is local stay where they are.
+1. **Expert compute.** Each rank multiplies the copies it received, together
+   with its local ones, by the experts it owns: $k$ choices per token, one copy
+   per choice.
+1. **Combine.** Each rank sends every expert's output back to the rank that owns
+   the token, where the $k$ outputs are weighted by the gate probabilities and
+   summed into the token's feed-forward output.
+
+The backward pass is the adjoint of the same picture: the gradient with respect
+to each expert output is dispatched to its expert, the expert's gradients are
+computed locally, and the gradient with respect to each token is combined back.
+A token's copy and its gradient each cross the wire once in each direction, so
+the dispatch and combine traffic doubles in the backward pass.
+
+Grouping the copies is a deterministic permutation of the token copies, and the
+book keeps it as a pure function of the routing that can be tested on a CPU with
+no communication at all. `d2l.dispatch_plan(topk_ids, num_ranks,
+experts_per_rank)` takes the chosen expert ids, assigns each copy a destination
+rank, sorts the copies by destination, and returns the permutation, the count
+that each rank must receive and the inverse permutation that restores token
+order when the outputs return:
+
+```python
+def dispatch_plan(topk_ids, num_ranks, experts_per_rank):
+    """Group token copies by destination rank (pure, CPU-testable)."""
+    dest = topk_ids // experts_per_rank
+    order = torch.argsort(dest.flatten(), stable=True)
+    counts = torch.bincount(dest.flatten(), minlength=num_ranks)
+    inverse = torch.empty_like(order)
+    inverse[order] = torch.arange(order.numel())
+    return order, counts, inverse
+```
+
+Across ranks the dispatch announces `counts` with a tiny all-to-all and passes
+the sorted copies with `all_to_all_single` using those split sizes; the inverse
+permutation puts the returned outputs back under their tokens. The counts
+exchange and the sort are part of the layer's cost even though they carry almost
+no bytes, and a benchmark that counts only the second all-to-all misses them.
+
+Under uniform routing a fraction $(e - 1)/e$ of the $n k$ copies leaves each
+rank. Each copy is $d e\_b$ bytes, and the forward pass sends it to its expert
+once and brings one output back, which the backward pass repeats. The wire bytes
+per rank per layer per step are therefore
+
+$$B\_{\text{EP}} = 4 n k d e\_b \frac{e - 1}{e}.$$
+
+For $d = 1{,}024$, $k = 2$, $e = 8$ and bf16's $e\_b = 2$, this is
+$4 \cdot 2 \cdot 1{,}024 \cdot 2 \cdot 7/8 = 14{,}336$ bytes per token per layer.
+Expert compute for SwiGLU experts of width $f$ is $18 k d f$ FLOPs per token
+over forward and backward, three matrix products forward and their adjoints, so
+the communication-to-compute ratio at an achieved rate $\eta F$ and link rate
+$\beta$ is
+
+$$\rho\_{\text{EP}} = \frac{B\_{\text{EP}} / \beta}{18 n k d f / (\eta F)}
+= \frac{2 e\_b}{9} \frac{e - 1}{e} \frac{\eta F}{f \beta}.$$
+
+The width $d$ and the top-$k$ cancel. What remains is the chip's ridge
+$\eta F / \beta$ over the expert width: fine-grained experts, with small $f$,
+raise the ratio and make wider expert parallelism more exposed to the link, which
+is the pressure behind placing experts on the fast links of a node and behind
+latent-width dispatch in later architectures. The same formula with
+Qwen3-30B-A3B's $f = 768$ and $d = 2{,}048$ sits beside the link ratio of
+[Scale-Up Domains and Scale-Out Networks](24_chapter_lm-05-hardware.md#sec_lm_networks).
+
+### Capacity Buffers and Dropless Execution <a id="ep-capacity" name="ep-capacity"></a>
+
+The all-to-all needs to know how many copies each rank will receive before it can
+allocate receive buffers, and that number depends on the data. Two designs answer
+differently. With **static capacity**, every expert's buffer holds a fixed number
+of copies, the capacity factor times the expected load, and copies beyond it are
+dropped. Nothing is synchronized with the host, so the layer's schedule is fixed
+and shapes never change; but the function silently changes whenever a rank
+receives more than its capacity, and the drop fraction rises with routing skew.
+The capacity-factor exercise of [Mixture of Experts](17_chapter_transformers-02-scaling-laws.md#sec_moe)
+gave the expectation; here the drop is a correctness question, so the notebook
+compares the outputs of a capacity-one arm with the dense layer before it
+reports any throughput.
+
+**Dropless** execution instead exchanges the per-destination counts, pads each
+rank's received batch to the largest count, and runs the experts over the padded
+batch with a grouped matrix product that skips the padding. The counts all-to-all
+itself is tiny, but reading the counts on the host to size the receive buffer, a
+`.tolist()` or `.item()` in the middle of the layer, is one device-to-host
+synchronization per layer and appears as a stall on the timeline. Grouped matrix
+products hide the padding at the price of a kernel; the book's fallback is the
+per-expert loop, and `torch._grouped_mm` is a private name whose availability is
+checked at authoring, with a padded batched product as the second option. The
+trade is therefore explicit: static capacity removes the synchronization and may
+drop tokens; dropless execution keeps every token and pays a host synchronization
+unless a GPU-initiated dispatch kernel hides it. DeepEP is the production answer
+to that synchronization, but it requires Hopper or newer and is described here
+rather than run on an A100.
+
+### Gradients, Replication and Loss Scaling <a id="ep-gradients" name="ep-gradients"></a>
+
+Two kinds of parameter live in an expert-parallel layer, and they reduce over
+different groups. The router, the attention weights and the norms are replicated
+on every rank of the expert group; rank $r$'s tokens contribute a partial gradient
+for each of them, and the complete gradient is the sum over all ranks, one
+all-reduce over the expert-parallel group. The experts are not replicated; each
+rank owns a shard of them and sees copies of tokens from every rank, so its
+expert gradient is already the sum over the tokens routed to that expert. Only
+when data parallelism replicates the same expert shard on several replicas does
+the expert gradient reduce, and then only over the replica group of that shard,
+not over all ranks.
+
+The two groups scale alike only if the loss is normalized by the global token
+count. If each rank divides its local loss by its own $n$, a replicated
+parameter's gradient sums $e$ differently normalized pieces and is off by the
+factor $e$ relative to the single-process gradient, while an expert's gradient
+is summed over token copies from every rank and needs the same global
+denominator. The loss of the global batch is the sum over all tokens divided by
+their total count, and each rank's backward pass starts from its share of that
+sum. The float64 oracle runs this wrong-scaling variant on purpose and shows it
+failing by exactly the factor $e$, the same way the counter-example of
+[Tensor and Sequence Parallelism](#sec_lm_tensor_parallel) isolated the missing
+adjoint all-reduce. In a larger mesh the expert shards are themselves sharded by
+tensor parallelism, so the expert gradient reduces over the expert group and the
+tensor-parallel group in the order their replicas imply; the rule from 6.3 still
+applies: a replicated parameter reduces if and only if each rank's loss depends
+on it through a different part of the computation.
+
+### Skew and Node-Limited Routing <a id="ep-skew" name="ep-skew"></a>
+
+An all-to-all is synchronous: every rank waits for the last byte to arrive, so
+the layer's cost is set by the busiest destination, not by the mean traffic. With
+uniform multinomial routing the rank-load ratio is close to one at realistic
+token counts; the spread of a multinomial with $n k$ choices over $e$ ranks falls
+like the inverse square root of the load, and sampling noise is not the problem.
+The problem is the trained router, whose top choices concentrate on a few
+favourites. The skew sweep of the notebook replaces the router with
+`d2l.sample_routing(n, E, k, skew)`, a Zipf over experts with skew from $0$ to
+$2$, measures the rank-load ratio, and checks that the time of each dispatch
+variant grows linearly with it, with the slope calibrated at ratio one.
+
+Across nodes the same problem has a structural fix. Let $E$ experts sit over $N$
+nodes, and suppose a token's $k$ chosen experts are distinct. The expected number
+of distinct nodes a token must visit is
+
+$$N \left(1 - \frac{\binom{E - E/N}{k}}{\binom{E}{k}}\right).$$
+
+With $E = 256$, $k = 8$ and $N = 8$, this is $5.29$ of the eight nodes, against
+seven remote copies if the token were sent once per expert with no
+deduplication. Node-limited routing goes further: it groups the experts into
+nodes and lets a token choose experts from at most a few groups, as DeepSeek-V3
+chooses four of eight groups, so the set of destination nodes is capped rather
+than merely deduplicated. Each destination receives one copy per token, and its
+local experts read the copy they need. The exercise asks for the inter-node
+bytes under a node limit of four groups for $E = 64$ over four nodes; the answer
+is a product of the cap and the per-node copy size, and it is why expert
+parallelism wants a switch with full bisection budget ([Scale-Up Domains and
+Scale-Out Networks](24_chapter_lm-05-hardware.md#sec_lm_networks)).
+
+| dispatch variant | host synchronization | dropped tokens | note |
+|---|---|---|---|
+| per-expert loop | one per layer | none | reference, slow |
+| grouped matrix product | one per layer | none | padding skipped by the kernel |
+| static capacity, factor 1.25 | none | overflow only | silently changes the function |
+
+### What the Notebook Measures <a id="ep-notebook" name="ep-notebook"></a>
+
+The notebook asks two questions: does a small mixture trained with $e = 8$ match
+one GPU's loss, and does the time per layer grow linearly with the rank-load
+ratio as the busiest-rank rule predicts? The oracle is
+`d2l.EPMoE.from_reference(layer, group)`, which shards a mixture layer's experts
+on four gloo ranks in float64 and compares every parameter's gradient, with the
+two reduction groups, against the single-process layer on the concatenated
+tokens. The wrong-scaling variant fails by exactly the factor $e$, and
+`CommCounter` bytes equal $B\_{\text{EP}}$ under balanced routing.
+
+The node part trains the 1.7B-parameter mixture of the Qwen3 family, the book's
+own configuration of 16 layers, 64 experts and top-4, with $e = 8$ for 200 steps
+against one GPU; the loss must stay within the paired noise band and
+`comm_events` bytes per layer within 2% of the formula. The skew sweep then runs
+`d2l.sample_routing(n, E, k, skew)` at Zipf skew 0, 0.5, 1, 1.5 and 2 through the
+three dispatch variants of the table and plots per-layer time against the
+rank-load ratio, expecting a line through the ratio-one point within 15%. A pair
+of smaller machines records the real router: Qwen3-30B-A3B's routers are hooked
+over a fixed 64k-token sample, per-layer expert frequencies are committed as
+`lm-qwen3-30b-a3b-expert-load`, and the load ratio is computed under contiguous
+and permuted expert placement to show how much of the imbalance placement can
+remove. The reduced T1 configuration is two to four gloo ranks in float64 with
+eight experts, top-2, hidden size 64 and two layers, with no timing cells.
+
+The claims that survive the noise are three: the expert-parallel run's loss
+matches one GPU within the band; dispatch time tracks the busiest rank linearly;
+and dropless execution pays a visible host synchronization per layer that static
+capacity removes at the price of dropped tokens, which the function-comparison
+cell shows. The no-multi-node check is a prediction backed by the
+node-limited-routing count and by a Monte Carlo, not by a run; 6.7's optional
+expert-parallel run across nodes supplies one measured point.
+
+<!-- Figure slot: fig_lm_par_ep_dispatch: tokens leaving and returning to one rank through the two all-to-alls, the permutation and its inverse. -->
+<!-- Figure slot: fig_lm_par_ep_skew: layer time against rank-load ratio for the three dispatch variants. -->
+<!-- Figure slot: fig_lm_par_ep_nodes: node-limited routing: experts across nodes, deduplicated sends. -->
+
+### Summary <a id="summary-6" name="summary-6"></a>
+
+- Expert parallelism places the $E$ experts of a sparse layer on $e$ ranks and
+  turns the routes between them into two all-to-alls, dispatch and combine, with
+  their adjoints in the backward pass.
+- Dispatch groups copies by destination through a pure permutation with per-rank
+  counts and an inverse; under uniform routing a fraction $(e - 1)/e$ of the
+  copies leaves each rank.
+- Wire bytes per rank per layer per step are
+  $B\_{\text{EP}} = 4 n k d e\_b (e - 1)/e$, and the communication-to-compute
+  ratio is $\rho\_{\text{EP}} = \frac{2 e\_b}{9}\frac{e - 1}{e}\frac{\eta F}{f \beta}$,
+  independent of $d$ and $k$ and rising for fine-grained experts (small $f$).
+- Static capacity buffers need no host synchronization and drop overflow;
+  dropless execution keeps every token but exchanges counts and pays one
+  device-to-host synchronization per layer unless a GPU-initiated dispatch hides
+  it.
+- Replicated parameters (router, attention, norms) reduce over all ranks; expert
+  parameters reduce only over the replicas of the same shard; the loss divides
+  by the global token count so both groups scale alike. A local normalization is
+  wrong by the factor $e$.
+- The busiest rank sets the layer's time, and a trained router's skew, not
+  sampling noise, causes it. Node-limited routing caps a token's destination
+  nodes, whose expected count is
+  $N(1 - \binom{E - E/N}{k} / \binom{E}{k})$.
+- The notebook's oracle matches single-process gradients in float64, the 1.7B
+  mixture matches one GPU's loss, and dispatch time grows linearly with the
+  rank-load ratio.
+
+### Exercises <a id="exercises-6" name="exercises-6"></a>
+
+1. **(derive) Node-limited routing bytes.** For $E = 64$ experts over four nodes
+   with a node limit of $M = 4$ groups and top-$k$ routing, derive the expected
+   inter-node bytes per token per layer and compare with no node limit.
+1. **(derive) Drop fraction at capacity one.** With Zipf skew 1 over the experts
+   and capacity factor 1, derive the fraction of copies dropped and check it
+   against `d2l.sample_routing`.
+1. **(measure) Grouped product against a padded product.** Measure the grouped
+   matrix product against the padded batched product across the expert count,
+   and find the crossover at which grouping stops paying.
+1. **(measure) The hidden host synchronization.** Time a dropless layer with
+   and without the counts `.tolist()` on a trace, and report the stall's
+   duration and the fraction of layer time it accounts for.
+1. **(check) Upcycling must renormalize.** Show that upcycling a dense FFN into
+   experts with raw-probability gates is not function-preserving, and that
+   renormalized gates over the selected experts are, on a small layer.
+1. **(open) Upcycle and continue.** Upcycle Qwen3-0.6B's feed-forward layers
+   into eight experts with renormalized gates, continue pretraining for 100
+   steps against the dense model, and report loss, load imbalance and bytes.
 
 ## Composed Parallelism and Topology <a id="sec_lm_composing_parallelism" name="sec_lm_composing_parallelism"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "6.7 Composed Parallelism and Topology · T4 (T0 cost model; T1 gloo)").
-Blueprint: docs/llm/blueprints/ch06_parallelism.md section 6.7.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+Each of the five preceding sections gave one axis of parallelism, one memory
+formula and one byte count. A real training configuration uses several at once.
+A configuration is a mesh over the data, tensor, pipeline, context and expert
+axes, mapped onto the links of a cluster, and running every feasible
+configuration to find the fastest is not an option: on sixteen GPUs the world
+size $16$ already has $35$ ordered factorizations over four axes, most of them
+do not fit 40 GB per GPU, and among those that fit, some are three times slower
+than others. A cost model built from the formulas of the preceding sections can
+rank the feasible configurations before any of them runs. The question of this
+section is whether its ranking agrees with measurement, and where it is wrong.
 
-**Idea:** A configuration is a mesh over the data, tensor, pipeline, context and expert axes mapped onto the links of a cluster, and a cost model built from the five sections' formulas ranks the feasible configurations before any of them runs.
-**Opening:** The reader has one formula for memory and one for bytes per step from each of 6.2 to 6.6 and the link numbers of Chapter 5. One concrete example: Qwen3-8B on sixteen GPUs admits 35 ordered factorizations of the world size over four axes; most do not fit 40 GB, and among those that fit some are three times slower than others. The open question: whether a cost model composed from the parts predicts the measured order, and where it is wrong.
-**Teaches:**
-- The mesh: named axes, their order, which axis spans which link; placement by exposed volume (the axis with the largest exposed bytes on the fastest link); the common order (TP innermost, then CP, PP, data parallel outermost) as an outcome, not a law, and when it flips.
-- Feasibility: memory per GPU from the five `*_costs` functions, microbatch counts from the global batch, divisibility; `d2l.enumerate_configs` returns the feasible list and the rejected ones with reasons.
-- The step-time model: compute at a GEMM efficiency measured per shape, the pipeline bubble from 6.4's simulator, one exposed term per axis from the alpha-beta fits, hierarchical sharding across nodes; MFU as a product of factors, each a bar of a waterfall; weak against strong scaling and the largest useful GPU count at a fixed global batch.
-- The library landscape in two sentences with `tab_training_tools` linked; a TorchTitan recipe as the executable form of a configuration.
-**Derivation:** Placement and the MFU waterfall (blueprint ch06 6.7 D1, D3). For axes with exposed volumes U_1 >= U_2 and links beta_1 >= beta_2, assigning the larger volume to the faster link is better by (U_1 - U_2)(1/beta_2 - 1/beta_1) >= 0, and adjacent exchanges extend it to n axes (the rearrangement inequality). With executed FLOPs rho_r Phi (rho_r = 4/3 under full recomputation), mean GEMM efficiency eta, bubble fraction b and exposed time T_exp, T_step = rho_r Phi / (N F eta (1 - b)) + T_exp and MFU = (eta (1 - b) / rho_r) / (1 + T_exp / T_compute), so MFU is bounded by eta (1 - b) / rho_r before any communication. Smallest numeric case: the number of ordered factorizations of 2^a into four factors is C(a+3, 3), 35 for 16 GPUs and 56 for 32, which `enumerate_configs` returns exactly without constraints.
-**Notebook:**
-1. Question: does the cost model's ranking of Qwen3-8B's layouts on two nodes agree with measurement, and does the measured MFU decompose into the predicted factors?
-2. Calibration on one node (pre-registered before the two-node runs): the GEMM-efficiency table per shape (`lm-matmul-eff`), the overlap parameter from 6.2's sweep, the stage times from `lm-pp-calibration`; no parameter is tuned on the layouts it judges.
-3. T0: `enumerate_configs` for 16 GPUs at a global batch of 512 x 4,096 tokens; `ParallelCostModel.rank` with the NVSwitch row and the PCIe-pair row; the top three, one predicted-slow layout, and one cross-node TP layout as the control.
-4. T4 (committed bundles from one two-node allocation, about one hour): the chosen layouts run with TorchTitan (Qwen3-8B if the pinned recipe set supports TP, PP and CP for it, else the verified Llama-3-8B shape with the `ModelShape` printed), eight-minute runs; measured step time, MFU in both conventions, `exposed_comm`, per-rank timelines.
-5. The waterfall: for each run, eta from compute-only kernels, b from the PP timeline, T_exp from `exposed_comm`; the product against the reported MFU (within 5%; a larger gap is attributed to the unmodelled remainder, named).
-6. Optional: a four-node pass and one EP = 16 run of the 1.7B mixture (the one measured inter-node all-to-all point of 6.6).
-7. Reduced T1 configuration: the mesh and cost-model cells on CPU; a 2-rank gloo mesh test for group membership; the GEMM-efficiency calibration on the build box's single GPU as a method demonstration whose numbers are not used for A100 predictions.
-8. Claims that survive noise: the measured order of the top three is the predicted order; the predicted-slow layout is slower by at least the predicted factor; step times within 15% of prediction; the cross-node TP layout is slower by the factor 5.6's ratio predicts.
-**Figures:** `fig_lm_par_mesh_links` (the five axes on two nodes' links, with the group of one GPU highlighted); `fig_lm_par_layout_rank` (plot: predicted against measured step time for the layouts run); `fig_lm_par_mfu_waterfall` (plot: MFU factors as bars per run).
-**Restate / forward:** `eq_dp_cost` (weak against strong scaling); `eq_global_batch` (the global batch as device batch times ranks times accumulation; reused, not re-derived); `sec_batch_size` (the critical batch caps the useful global batch); `sec_scaling-laws` (6ND); `sec_training_systems` and `tab_training_tools` (linked); 5.6's `axis_ratio` and `layout_fit` (the first-order calculator this section refines); 5.7's hierarchical all-reduce. Forward: none.
-**Exercises:** 6 to 8. Derive memory per rank for DP 2 x TP 4 x PP 2 of Qwen3-8B (derive); derive the largest GPU count that keeps FSDP overlapped at a 2M-token batch for three (t, p, c) choices (derive); measure strong scaling from 8 to 16 GPUs at a fixed global batch and mark where the best layout's MFU falls (measure); measure hierarchical sharding against flat sharding across two nodes and compare bytes (measure); check the count of factorizations with a fifth axis (check); open: add EP = 16 for the mixture and re-rank; a second open: write the TorchTitan recipe for the top layout and compare its MFU convention with the book's.
-**Writer notes:** Pitfalls (blueprint 6.7): tuning the cost model on the layouts it is then judged on (hence pre-registration and one-node calibration); mixing MFU conventions (causal attention counted or not, recompute counted or not, embedding and head included or not); comparing layouts at different global batches; a layout needing more microbatches than the global batch provides; reading a layout's MFU from one run on different nodes; treating "TP at most 8" as a law; forgetting the optimizer step, data loading and checkpointing in timed regions; believing the best layout at one scale is best at another. Risks: TorchTitan API and recipe drift (pin a commit; the verified Llama-3-8B recipe as fallback; the cost model takes whichever `ModelShape`); allocation size (core is two nodes for about an hour; the four-node pass and EP = 16 are optional, shown from a previous release's bundle with its date or omitted); gated Llama tokenizer (prefer the Qwen3 path); the cross-node TP run may fail for memory (short step count and a timeout); overfitting the model to the cluster (publish the residuals); TorchTitan's MFU convention differs (print both). Exports: `d2l.ParallelConfig`, `d2l.make_mesh`, `d2l.enumerate_configs`, `d2l.ParallelCostModel`; artifacts `lm-matmul-eff`, `lm-mfu-table` (JSON: config id to model, GPUs, layout, tokens per second per GPU, MFU, convention, source log; consumed by 5.8). The reference global batch of 2.1M tokens applies to 6.7 only and is four times the reference model's step; no claim about the critical batch of any model run here. Detail: blueprint ch06 6.7 (D1 to D5, procedure, risks). The EP = 16 run is optional and outside the core allocation.
-**Sources:**
-- Papers: [Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM](https://arxiv.org/abs/2104.04473) (the composition and topology-aware placement); [TorchTitan: One-stop PyTorch native solution for production ready LLM pre-training](https://arxiv.org/abs/2410.06511) (the executable composition); [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) (the axis order of a frontier run and its MFU); [MegaScale](https://arxiv.org/abs/2402.15627) (MFU at ten thousand GPUs and the levers behind it).
-- Code and documentation: [TorchTitan](https://github.com/pytorch/torchtitan) (recipes, the multi-node SLURM script); [DeviceMesh tutorial](https://docs.pytorch.org/tutorials/recipes/distributed_device_mesh.html); [Megatron Core developer guide](https://docs.nvidia.com/megatron-core/developer-guide/latest/index.html) (the knobs the cost model names).
-- Courses, tutorials and blogs: [Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook) (the configuration sweep as qualitative ground truth); [Scaling Book: training](https://jax-ml.github.io/scaling-book/training/) (the analytical composition); [Berkeley Scalable AI syllabus](https://scalable-ai.eecs.berkeley.edu/assets/syllabus.pdf) (its parallelism assignment on one node).
--->
+### The Mesh and the Five Axes <a id="par-mesh" name="par-mesh"></a>
+
+Write a configuration as a mesh with named axes: the tensor-parallel degree $t$,
+pipeline stages $p$, context-parallel degree $c$, expert-parallel degree $e$ and
+data-parallel degree $k$, with world size $N = k t p c e$. `d2l.ParallelConfig`
+holds the five degrees and the model's shape, and `d2l.make_mesh` lays the world
+out as a row-major array with those name dimensions. Everything in the rest of
+the section reads its parameters from this object: the sharded state and the
+gather threshold of [Sharded Data Parallelism at Scale](#sec_lm_fsdp) depend on
+$k$, the ratio $\rho\_{\text{TP}}$ of [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel)
+on $t$, the bubble of [Pipeline Parallelism](#sec_lm_pipeline_parallel) on $p$,
+the ring threshold of [Context Parallelism](#sec_lm_context_parallel) on $c$, and
+the dispatch volume of [Expert Parallelism](#sec_lm_expert_parallel) on $e$.
+
+The mesh is also a statement about links. An axis's traffic runs over the links
+its groups span: the tensor-parallel all-reduces stay inside the NVLink domain
+of [Scale-Up Domains and Scale-Out Networks](24_chapter_lm-05-hardware.md#sec_lm_networks),
+data-parallel rings cross the network, pipeline transfers are small and latency-
+bound, context-parallel rings want bandwidth, and expert all-to-alls need a
+switch with full bisection. The placement problem is to assign axes to links.
+The first-order answer is the rearrangement inequality: if two axes have exposed
+volumes $U\_1 \ge U\_2$ and two links have rates $\beta\_1 \ge \beta\_2$, putting
+the larger volume on the faster link costs $U\_1/\beta\_1 + U\_2/\beta\_2$ while
+the swapped assignment costs $U\_1/\beta\_2 + U\_2/\beta\_1$, a difference of
+
+$$(U\_1 - U\_2)\left(\frac{1}{\beta\_2} - \frac{1}{\beta\_1}\right) \ge 0.$$
+
+An adjacent exchange sorts any number of axes, so the placement rule is the
+outcome of the volumes and the link rates, not a law about axis names. The
+common order seen in released runs — tensor parallelism innermost, then context,
+pipeline, and data parallelism outermost — is what this rule produces when the
+all-reduce volume is the largest exposed term and NVLink the fastest link. It
+flips when the volumes say so: a context-parallel ring whose sequence is long
+enough for attention bytes to exceed the tensor all-reduces belongs on the
+fastest link instead, and tensor parallelism taken across a NIC is the classic
+misplacement the ratio $\rho\_{\text{TP}}$ warns against.
+
+The size of the configuration space is a stars-and-bars count. The number of
+ordered factorizations of $2^a$ into four factors is
+
+$$\binom{a + 3}{3},$$
+
+which is $35$ for $a = 4$, the sixteen-GPU case, and $56$ for $a = 5$.
+`d2l.enumerate_configs` generates them without additional constraints, then
+removes the ones the divisibility and memory checks of the next subsection
+forbid.
+
+### Feasibility <a id="par-feasible" name="par-feasible"></a>
+
+A configuration is feasible when every GPU fits its share of the state and of
+the activations, the work divides, and the microbatches exist to fill the
+pipeline. Each of the five sections' cost functions returns a memory entry and a
+bytes entry; `d2l.enumerate_configs` evaluates them and returns the feasible
+configurations together with the rejected ones and the reason for each rejection,
+so that an infeasible layout is a named constraint rather than a missing line in
+a table. The constraints are concrete: the layer count must divide by the
+pipeline depth or the stages must be balanced by flexible grouping; each
+tensor-parallel degree must divide the head and feature counts and a Ulysses
+context degree must divide the heads; the expert count must be divisible by the
+expert-parallel degree; and the sequence length must divide by the
+context-parallel degree. Memory per GPU is the maximum over the axes: the
+sharded state and gather transients of 6.2, the shards and logits of 6.3, the
+stage activations of 6.4, the KV block of 6.5 and the experts and dispatch
+buffers of 6.6 must all fit at once.
+
+The batch is the other constraint. The global batch is the device batch times
+the number of data-parallel ranks times the accumulation steps
+([eq_global_batch](37_chapter_appendix-tools-for-deep-learning.md#eq_global_batch)),
+and a pipeline needs at least enough microbatches to fill its stages. The
+reference run of this section fixes a global batch of $512 \times 4{,}096 = 2{,}097{,}152$ tokens, four times the reference pretraining step, and holds it
+fixed across layouts so that the comparison is like for like. That is a
+convention of the experiment, not a claim about any model's critical batch: the
+critical batch of
+[Batch Size](15_chapter_optimization-03-batch-size.md#sec_batch_size) caps the
+useful global batch, and the largest useful GPU count at a fixed batch follows
+from it. Weak scaling grows the batch with the GPU count and keeps tokens per
+GPU constant; strong scaling keeps the total batch fixed and shrinks each
+device's share until the data-parallel gather threshold of 6.2 no longer hides
+the communication. The cost model reports both regimes rather than assuming
+that more GPUs always help.
+
+### Placement and the MFU Waterfall <a id="par-mfu" name="par-mfu"></a>
+
+The step-time model is the five axes' formulas composed through one identity.
+Let $\Phi$ be the nominal FLOPs of one step (six per parameter per token of the
+global batch), $\rho\_r$ the factor by which recomputation inflates them
+($\rho\_r = 4/3$ under full activation recomputation: one extra forward for
+each forward-backward pair), $\eta$ the mean GEMM efficiency measured for the
+shapes in use, $b$ the pipeline bubble fraction from the simulator of 6.4, $N$
+the GPU count and $F$ the peak FLOP/s of a GPU. The compute time is
+$\rho\_r \Phi / (N F \eta (1 - b))$; adding the total exposed communication
+$T\_{\text{exp}}$, one term per axis from the alpha-beta fits and the
+hierarchical all-reduce of the hardware chapter, gives
+
+$$T\_{\text{step}} = \frac{\rho\_r \Phi}{N F \eta (1 - b)} + T\_{\text{exp}},
+\qquad
+\text{MFU} = \frac{\eta (1 - b) / \rho\_r}{1 + T\_{\text{exp}} / T\_{\text{compute}}}.$$
+
+The second form is the waterfall the notebook plots. The model's FLOP/s
+utilization is the product of four factors: the achieved GEMM efficiency
+$\eta$, the fraction $1 - b$ of the step not spent in the pipeline bubble, the
+recomputation factor $1/\rho\_r$, and the exposed-communication factor
+$1/(1 + T\_{\text{exp}}/T\_{\text{compute}})$. Before any communication is
+counted, MFU is bounded by $\eta (1 - b)/\rho\_r$, and each axis can only lower
+the bound. Written this way, a gap between predicted and measured MFU is
+attributed to a named bar rather than to the model as a whole.
+
+The conventions must be printed next to every MFU number. Whether causal
+attention's FLOPs are counted, whether recomputation is included in $\Phi$ and
+whether the embedding and output head are in the parameter count change the
+reported figure without changing the run. TorchTitan's convention differs from
+the book's, so the notebook prints both beside each other in the artifact
+`lm-mfu-table`, which 5.8 consumes, and never compares two runs across
+conventions. Two mistakes are worth naming: tuning the cost model's parameters
+on the layouts it is then judged on, which is why the calibration is done on one
+node and pre-registered before the two-node runs exist; and believing that the
+best layout at one scale is the best at another, since the token count per GPU
+moves the gather threshold and the critical batch.
+
+### Tools and a Recipe <a id="par-tools" name="par-tools"></a>
+
+The library landscape is surveyed in [Distributed Model Training](37_chapter_appendix-tools-for-deep-learning.md#sec_training_systems)
+and its table `tab_training_tools`; the relevant fact here is that a library
+configuration is exactly this mesh written as a recipe. TorchTitan's recipe file
+names the parallel degrees, the model shape, the batch, the wrapping policy and
+the pipeline schedule, and its launcher starts the job; running that recipe is
+therefore the executable form of a configuration in the cost model. The notebook
+pins a TorchTitan commit and prints its `ModelShape`: Qwen3-8B if the pinned
+recipe set supports tensor, pipeline and context parallelism for it, and
+otherwise the verified Llama-3-8B shape, which is why the gated Llama tokenizer
+is a risk to check at authoring. TorchTitan's API and recipes drift between
+releases, so a recipe that fails is replaced by a short committed script that
+uses the same degrees, and the cost model takes whichever shape was run.
+
+### What the Notebook Measures <a id="par-notebook" name="par-notebook"></a>
+
+The notebook asks two questions: does the cost model's ranking of Qwen3-8B's
+layouts on two nodes agree with measurement, and does the measured MFU decompose
+into the predicted factors? It calibrates on one node first and pre-registers
+the calibration before the two-node runs exist: the GEMM-efficiency table per
+shape (`lm-matmul-eff`), the overlap parameter from the sweep of 6.2 and the
+stage times from `lm-pp-calibration`. No parameter is tuned on the layouts it
+judges.
+
+The T0 part runs `d2l.enumerate_configs` for sixteen GPUs at the global batch of
+$512 \times 4{,}096$ tokens and ranks the feasible layouts with
+`d2l.ParallelCostModel.rank`, once with the NVSwitch link row and once with the
+PCIe-pair row; it selects the top three, one layout predicted to be slow and one
+layout that puts tensor parallelism across the node boundary as a control. The
+committed two-node bundle (about one hour of allocation) runs the chosen layouts
+with TorchTitan for eight-minute windows and records measured step time, MFU in
+both conventions, `exposed_comm` and per-rank timelines. For each run the
+waterfall takes $\eta$ from compute-only kernels, $b$ from the pipeline timeline
+and $T\_{\text{exp}}$ from `exposed_comm`; the product must match the reported
+MFU within 5%, and a larger gap is attributed to the unmodelled remainder by
+name. An optional pass adds a four-node allocation and one $e = 16$ run of the
+1.7B mixture, the one measured inter-node all-to-all point of 6.6. The reduced
+T1 configuration runs the mesh and cost-model cells on CPU, a two-rank gloo mesh
+test for group membership, and the GEMM-efficiency calibration on the build
+box's single GPU as a method demonstration whose numbers are not used for A100
+predictions.
+
+The claims that survive the noise are four: the measured order of the top three
+layouts is the predicted order; the predicted-slow layout is slower by at least
+the predicted factor; step times fall within 15% of prediction; and the
+cross-node tensor-parallel layout is slower by the factor the link ratio of
+[Scale-Up Domains and Scale-Out Networks](24_chapter_lm-05-hardware.md#sec_lm_networks)
+predicts. The residuals are published; a model that fits the cluster it was
+measured on and nothing else is reported as overfit rather than as a result.
+
+<!-- Figure slot: fig_lm_par_mesh_links: the five axes on two nodes' links, with the group of one GPU highlighted. -->
+<!-- Figure slot: fig_lm_par_layout_rank: predicted against measured step time for the layouts run. -->
+<!-- Figure slot: fig_lm_par_mfu_waterfall: MFU factors as bars per run. -->
+
+### Summary <a id="summary-7" name="summary-7"></a>
+
+- A configuration is a mesh over the data, tensor, pipeline, context and expert
+  axes with world size $N = k t p c e$; a library recipe is that mesh written as
+  a file.
+- Placement by exposed volume follows the rearrangement inequality: the larger
+  volume goes on the faster link, so the usual order (tensor innermost, then
+  context, pipeline, data outermost) is an outcome and flips when the volumes
+  say so.
+- The count of ordered factorizations of $2^a$ into four factors is
+  $\binom{a + 3}{3}$: $35$ for sixteen GPUs and $56$ for thirty-two.
+- Feasibility checks memory per GPU from the five cost functions, the
+  divisibility constraints (layers by $p$, heads by $t$ and Ulysses's $c$,
+  experts by $e$, sequence by $c$) and the microbatch count; the global batch is
+  fixed at $512 \times 4{,}096$ tokens for the comparison.
+- The step-time model is
+  $T\_{\text{step}} = \rho\_r \Phi / (N F \eta (1 - b)) + T\_{\text{exp}}$, with
+  MFU the product of the GEMM, pipeline, recomputation and communication
+  factors; conventions must be printed with every number.
+- Strong scaling shrinks each device's share until the gather threshold is
+  crossed; weak scaling grows the batch; the largest useful GPU count follows
+  from the critical batch.
+- The notebook pre-registers a one-node calibration, predicts the order of the
+  layouts before the two-node runs, and checks the MFU waterfall within 5% and
+  step times within 15%.
+
+### Exercises <a id="exercises-7" name="exercises-7"></a>
+
+1. **(derive) Memory of a composed layout.** Derive the memory per GPU for the
+   layout data parallel 2, tensor parallel 4, pipeline parallel 2 of Qwen3-8B,
+   term by term from the formulas of 6.2, 6.3 and 6.4.
+1. **(derive) Largest useful GPU count.** At a fixed global batch of two
+   million tokens, derive the largest GPU count that keeps the FSDP gather
+   overlapped for three choices of $(t, p, c)$, using the threshold of 6.2.
+1. **(measure) Strong scaling.** Measure step time from eight to sixteen GPUs at
+   the fixed global batch, and mark where the best layout's MFU falls and which
+   axis accounts for the fall.
+1. **(measure) Hierarchical against flat sharding.** Measure bytes per rank per
+   step for hierarchical sharding across two nodes against flat sharding, and
+   compare with the collectives' formulas.
+1. **(check) A fifth axis in the count.** Derive the number of ordered
+   factorizations of $2^a$ into five factors and check it with
+   `d2l.enumerate_configs` without constraints.
+1. **(open) Expert parallelism in the ranking.** Add an $e = 16$ run of the
+   1.7B mixture and re-rank the layouts; say which term of the model moves.
+1. **(open) A TorchTitan recipe.** Write the TorchTitan recipe for the top
+   layout and compare its MFU convention with the book's on the same tokens.
 
 ## Profiling and Performance Debugging of Distributed Runs <a id="sec_lm_distributed_profiling" name="sec_lm_distributed_profiling"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "6.8 Profiling and Performance Debugging of Distributed Runs · T3 (T1 one GPU and committed traces)").
-Blueprint: none (the plan adds this section).
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+[Composed Parallelism and Topology](#sec_lm_composing_parallelism) left a
+residual: the cost model predicts the order of the layouts and most of their
+step times, and a layout still runs a few MFU points below its prediction. The
+reader has read one GPU's profile in the optimization chapter and climbed its
+ladder of host overhead and fusion; in a distributed step the GPU whose timeline
+one reads is rarely the one that lost the time. Rank 0 runs on time while seven
+other ranks wait at a collective for the last arrival, and rank 0's trace alone
+shows an idle gap that names no cause. An extra `.item()` per step on the loss,
+for instance, stalls the host for every rank, and the other seven ranks simply
+wait longer. This section reads all ranks' timelines together and asks how to
+find which rank, which stream and which call site lost the time without reading
+eight traces by hand.
 
-**Idea:** In a distributed step the time a GPU spends waiting is visible only when every rank's timeline is read together, and the critical path across ranks names the bottleneck.
-**Opening:** The reader read a single-GPU profile in `subsec_perf-profiler` and climbed the optimization ladder of `sec_fast_transformer`, and 6.7 left a residual: a layout runs ten MFU points below its prediction. One concrete example: an eight-GPU FSDP step with one extra `.item()` per step on the loss loses a measurable fraction of its throughput, and nothing in rank 0's trace alone says why the other seven wait. The open question: how to find which rank, which stream and which call site lost the time, without reading eight traces by hand.
-**Teaches:**
-- The multi-rank trace: per rank a compute stream, a communication stream, copy engines and the host thread; `torch.profiler` with CUDA activities, shapes and the collective-parameter events; the Chrome trace format and a viewer; clock alignment across ranks from 6.1's synchronization events.
-- The breakdown: for each rank the step is compute, exposed communication, and idle time classified as host wait (the launch queue empty), kernel wait (a kernel waiting on another stream or rank) and other; `d2l.trace_breakdown` reimplements this classification and is tested against Holistic Trace Analysis on a committed trace.
-- The critical path: ranks wait at collectives for the last arrival, so the per-rank compute time between collectives names the straggler; jitter alone costs a synchronous step the expected maximum over ranks; a persistent straggler costs every rank its excess; the robust z-score detector over per-rank compute times and its false-positive rate.
-- The catalogue of distributed performance bugs, each with its trace signature: a host synchronization (`.item()`, `.tolist()`, `nonzero`, dynamic shapes) as a gap on the compute stream with a host-side synchronize; launch-bound small kernels as a busy host thread and an idle GPU; a data-loading stall as a gap before the step with loader-worker events; an unfused optimizer as thousands of tiny kernels at the step's end; exposed communication as a collective kernel with no concurrent compute (wrong wrapping or prefetch); uneven work (a pipeline stage, a skewed expert rank, a contiguous context shard) as one rank's longer compute; communication kernels slowing concurrent compute (5.7's channels on SMs); allocator thrash as `cudaMalloc` and `cudaFree` during steps; thermal or power throttling as falling clocks in the NVML samples (5.8); profiling overhead itself, and the rule to profile a few ranks for a few steps.
-**Derivation:** The jitter tax and the straggler's cost (blueprint ch06 6.8 D5). A synchronous step takes max_r t_r; with independent per-rank noise of standard deviation sigma over n ranks the expected maximum is about mu + sigma sqrt(2 ln n), and one persistent straggler with excess s costs every rank s per step. Smallest numeric case: n = 64 ranks and sigma = 2% of the mean add 2% x sqrt(2 ln 64) = 5.8% to the step from jitter alone, and 16,384 ranks add 8.8%; the detector's per-step false-positive probability for one rank at threshold k is 1 - Phi(k), and for a run of c consecutive flags (1 - Phi(k))^c, which at k = 5, c = 5 is negligible.
-**Notebook:**
-1. Question: can the trace breakdown find four injected performance bugs in an eight-GPU FSDP step and attribute to each the time it costs, and does removing them recover the baseline within noise?
-2. Model and data: 6.2's FSDP recipe on the 12-layer Qwen3-8B-width shape (6.9's shape), synthetic tokens, 5 profiled steps on all 8 ranks after warm-up; traces downsampled to 3 steps and committed (`lm-par-traces`).
-3. Baseline breakdown per rank: compute, exposed communication, idle by class; the per-rank compute times between collectives and the detector's output (no flags).
-4. Four injections, one at a time: a per-step `.item()` on the loss (host synchronization); a loader with zero workers and CPU tokenization (data stall); a dummy matmul on rank 3 calibrated to 10% of a step (straggler); the whole model in one FSDP group (exposed communication). For each: the breakdown, the predicted category, the detector's flags.
-5. Removal: the baseline recovered within 3 x MAD of the step time; a table of predicted against measured time lost per bug.
-6. Reduced T1 configuration: the two single-GPU bugs (host synchronization, data stall) injected into the reference model's step on one GPU with the same breakdown; the two multi-rank bugs read from the committed eight-rank traces.
-7. Claims that survive noise: each bug's lost time lands in its predicted category within 20%; the detector flags rank 3 and no other; the one-group wrap raises the exposed fraction by the amount 6.2's threshold predicts.
-**Figures:** `fig_lm_par_multirank_trace` (eight ranks, compute and communication streams, a collective waiting for the last rank); `fig_lm_par_bug_signatures` (the four signatures side by side on one rank's timeline); `fig_lm_par_breakdown` (plot: time per category per injected bug, predicted and measured).
-**Restate / forward:** `subsec_perf-profiler` (reading a single-GPU trace); `sec_fast_transformer` (host overhead, fusion, the optimization ladder); `sec_performance-further-reading` "Device Timers and System Profilers" (Nsight Systems and Compute, named not run); `tab_perf_regimes`; 6.2's `exposed_comm` (generalized across ranks). Forward: 6.10 (persistent stragglers as a reliability problem).
-**Exercises:** 6 to 8. Derive the jitter tax at n = 8, 1,024 and 16,384 for sigma = 1% (derive); derive the detector's false-positive rate per hour at one step per second for k = 4 and c = 3 (derive); measure the profiling overhead as the profiled against unprofiled step time (measure); measure the allocator events with and without `expandable_segments` (measure); check that a `.item()` inside a CUDA-graph region is impossible and say what the graph does instead (check); open: an idle-time classifier for the Chrome trace of your own and its agreement with Holistic Trace Analysis.
-**Writer notes:** Holistic Trace Analysis is the reference implementation of the breakdown (temporal breakdown, idle-time classification, communication overlap, straggler analysis); the book's `d2l.trace_breakdown(traces) -> DataFrame` reimplements the three idle classes in about forty lines across cells and is tested against HTA's output on a committed trace (agreement within 5% per category is the test). Perfetto is the viewer (link only). `record_param_comms` events need the CUDA activity and `record_shapes=True`; `profile_memory` stays off at scale; traces for 8 ranks and 5 steps run to hundreds of megabytes, commit gzipped, downsampled files. Clock alignment uses 6.1's synchronization events; sub-millisecond Gantt charts across nodes may be too coarse, and the notebook says so. The straggler derivation and `d2l.StragglerDetector(window=50, k=5.0, consecutive=5)` belong to this section; 6.10 imports the detector and restates persistent stragglers in one sentence. Nsight Systems is named as the whole-process profiler (CPU threads, NCCL, kernels) and not run (it may be absent on the host). Not re-taught: the roofline, profiler basics, `torch.compile`, the optimization ladder of `sec_fast_transformer`. MegaScale's diagnosis section and FALCON are the production references for stragglers; the what-if paper is the source for "simulate removing the straggler and predict the gain". Exports: `d2l.trace_breakdown`, `d2l.critical_path` (per-rank compute between collectives and the last-arrival rank per collective), `d2l.StragglerDetector`; artifact `lm-par-traces`. Detail: the injection list and the breakdown categories are specified here (no blueprint section exists; blueprint ch06 6.8 D5 and 6.2's `exposed_comm` are the inputs). This section follows 6.7 as its diagnosis (6.7's residuals are the motivation); a fifth injection (an unfused optimizer) is an exercise.
-**Sources:**
-- Papers: [MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs](https://arxiv.org/abs/2402.15627) (diagnosing stragglers and slow hosts in production, the 0.7% MFU observation); [FALCON: Pinpointing and Mitigating Stragglers for Large-Scale Hybrid-Parallel Training](https://arxiv.org/abs/2410.12588) (straggler detection and mitigation at scale); [Understanding Stragglers in Large Model Training Using What-if Analysis](https://arxiv.org/abs/2505.05713) (what-if removal of a straggler); [PyTorch Distributed: Experiences on Accelerating Data Parallel Training](https://arxiv.org/abs/2006.15704) (overlap and bucketing as the reference for "exposed communication").
-- Code and documentation: [torch.profiler](https://docs.pytorch.org/docs/stable/profiler.html) (trace collection); [Holistic Trace Analysis](https://github.com/facebookresearch/HolisticTraceAnalysis) and its [documentation](https://hta.readthedocs.io/) (the breakdown reimplemented here); [Perfetto](https://ui.perfetto.dev/) (viewer); [Nsight Systems](https://docs.nvidia.com/nsight-systems/) (named); [Understanding GPU memory](https://docs.pytorch.org/docs/stable/torch_cuda_memory.html) (allocator events).
-- Courses, tutorials and blogs: [GPU MODE lectures](https://github.com/gpu-mode/lectures) (profiling lecture); Stas Bekman, [Machine Learning Engineering: debugging](https://github.com/stas00/ml-engineering/tree/master/debug) (performance debugging practice); [TorchTitan debugging notes](https://github.com/pytorch/torchtitan/blob/main/docs/debugging.md) (profiling flags in a production trainer).
--->
+### The Multi-Rank Trace <a id="prof-trace" name="prof-trace"></a>
+
+A trace records, for each rank, five things that matter: a compute stream of
+kernels, a communication stream of collective kernels, the copy engines, the
+CUDA API and the host thread that launches work. `torch.profiler` collects them
+with CUDA activities and `record_shapes=True`; collective events need the
+profiler's communication recording as well as the CUDA activity. The result is a
+Chrome trace file (JSON or gzipped JSON) that a viewer such as Perfetto draws as
+one row per stream across time. `profile_memory` stays off at scale: the memory
+events roughly double the trace size, and the test here asks about time.
+
+Two conventions make a multi-rank trace readable. The first is clock alignment.
+Each rank stamps its events with its own device and host clocks, and two ranks
+disagree by milliseconds at least; the synchronization events of [Multi-Node Jobs
+and Hang Diagnosis](#sec_lm_multinode_jobs) give the offsets, and
+`d2l.trace_breakdown` shifts each rank's timestamps into the reference rank's
+frame before drawing a chart or taking a maximum. Across nodes, even aligned
+sub-millisecond Gantt charts may be too coarse, and the notebook says so. The
+second is scale. Eight ranks for five steps after warm-up already produce traces
+of hundreds of megabytes; the notebook downsamples to three steps, commits them
+gzipped as `lm-par-traces`, and profiles only a few ranks and a few steps when
+the question is about the kernel mix rather than about a straggler. The
+profiler's own overhead is an injection in its own right, so every timing claim
+is checked against an unprofiled step.
+
+### The Breakdown and Its Idle Classes <a id="prof-breakdown" name="prof-breakdown"></a>
+
+For each rank the step's wall time partitions into three parts: time in compute
+kernels, time in communication kernels, and idle time. Idle time is not one
+thing, and the classification is what makes a trace diagnose rather than
+describe. The book separates three idle classes. **Host wait** is a gap with an
+empty launch queue: the GPU has nothing queued because the host thread is busy
+or blocked, and the trace contains a host-side synchronization (`.item()`, a
+dynamic shape, a Python loop between kernels, or the launch overhead itself).
+**Kernel wait** is a gap in which work exists but cannot run: a kernel is waiting
+on another stream or on another rank, which is what a collective or an event
+dependency shows. **Other** is the remainder, including the gaps at the start
+and end of a step that are not attributable to either.
+
+`d2l.trace_breakdown(traces)` returns a DataFrame with one row per rank and the
+seconds in each category. It reimplements in about forty lines what Holistic
+Trace Analysis does in production and is tested against HTA's output on a
+committed trace, agreeing within 5% per category. The notebook's baseline reads
+as a flat table: compute and exposed communication most of the step, idle
+small, and no host waits away from the boundaries. A different signature in the
+table is the first clue; the catalogue below maps signatures to causes.
+
+### The Critical Path and Stragglers <a id="prof-stragglers" name="prof-stragglers"></a>
+
+Collectives synchronize a group, so a rank's compute time between collectives is
+what the others wait for. `d2l.critical_path(traces)` returns, for each rank, the
+compute time between its collectives and, for each collective, the rank that
+arrived last; the last-arrival rank names the straggler of that collective. The
+asymmetry is worth separating into two effects. **Jitter** is per-step,
+independent noise around a common mean: one rank is slow this step and another
+the next, and a synchronous step must wait for the maximum, so jitter alone costs
+the step the expected maximum over ranks. With independent per-rank times $t\_r$
+of mean $\mu$ and standard deviation $\sigma$ over $n$ ranks, the expected
+maximum is approximately
+
+$$\mathbb{E}\left[\max\_r t\_r\right] \approx \mu + \sigma \sqrt{2 \ln n}.$$
+
+At $n = 64$ ranks and $\sigma = 2\\%$ of the mean, jitter adds
+$2\\% \cdot \sqrt{2 \ln 64} = 5.8\\%$ to the step; at $16{,}384$ ranks it adds
+$8.8\\%$. **A persistent straggler** is different: one rank is systematically
+slower by an excess $s$ every step, and every other rank pays $s$ on every step,
+not an occasional maximum. MegaScale's production report and FALCON's diagnosis
+are the large-scale references; the what-if paper removes a straggler from the
+recorded trace and predicts the step-time gain, which is the same calculation
+run backwards.
+
+`d2l.StragglerDetector(window=50, k=5.0, consecutive=5)` is the robust
+statistic. It standardises each rank's compute time against its own recent
+window with a median and a median absolute deviation and flags a rank whose
+z-score exceeds $k$ for `consecutive` steps. The false-positive probability for
+one rank in one step, when the noise is normal, is $1 - \Phi(k)$, and for a run
+of $c$ consecutive flags it is $(1 - \Phi(k))^c$; at $k = 5$ and $c = 5$ it is
+negligible, so a flag is worth reading. 6.10 imports the detector and treats a
+persistent straggler as a reliability problem; a temporary straggler is a
+performance question.
+
+### The Catalogue of Distributed Performance Bugs <a id="prof-bugs" name="prof-bugs"></a>
+
+The catalogue maps each bug a distributed run meets to its signature on the
+trace and the component it implicates. It is meant to be read before a trace is
+opened, not after.
+
+| bug | trace signature | where it lives |
+|---|---|---|
+| host synchronization | gap on the compute stream with a host-side synchronize | `.item()`, `.tolist()`, `nonzero`, dynamic shapes |
+| launch-bound small kernels | busy host thread, idle GPU, many tiny kernels | the loop itself, not the GPU |
+| data-loading stall | gap before the step with loader-worker events | the loader, CPU tokenization, zero workers |
+| unfused optimizer | thousands of tiny kernels at the step's end | optimizer step |
+| exposed communication | collective kernel with no concurrent compute | wrapping or prefetch |
+| uneven work | one rank's compute longer than the rest | pipeline stage, skewed expert, contiguous context shard |
+| communication slowing compute | compute kernels stretched while collectives run | channels occupying SMs |
+| allocator thrash | `cudaMalloc` and `cudaFree` during steps | allocator, dynamic sizes |
+| thermal or power throttling | falling clocks in the NVML samples | power limit or cooling |
+| profiling overhead | the profiled step slower than the unprofiled one | the profiler |
+
+### What the Notebook Measures <a id="prof-notebook" name="prof-notebook"></a>
+
+The notebook asks whether the trace breakdown can find four injected
+performance bugs in an eight-GPU FSDP step, attribute to each the time it costs,
+and whether removing them recovers the baseline within noise. It uses 6.2's
+FSDP recipe on the twelve-layer Qwen3-8B-width shape of 6.9, with synthetic
+tokens, and profiles five steps on all eight ranks after warm-up; the downsampled
+three-step traces are committed as `lm-par-traces`. The baseline cell prints the
+breakdown per rank, compute and exposed communication with idle by class, the
+per-rank compute times between collectives, and the detector's output, which
+should flag no rank.
+
+Four injections follow, one at a time: a per-step `.item()` on the loss for a
+host synchronization; a loader with zero workers and CPU tokenization for a data
+stall; a dummy matrix product on rank 3 calibrated to 10% of a step for a
+straggler; and the whole model in one FSDP group for exposed communication. Each
+prints its breakdown, the category that the bug should land in, and the
+detector's flags. The removal cell shows the baseline recovered within three
+median absolute deviations of the step time, and a table compares the predicted
+and measured time lost per bug. The reduced T1 configuration injects the two
+single-GPU bugs, the host synchronization and the data stall, into the reference
+model's step on one GPU with the same breakdown, and reads the two multi-rank
+bugs from the committed eight-rank traces; Nsight Systems is named as the
+whole-process profiler and not run, since it may be absent from the host.
+
+The claims that survive the noise are three: each bug's lost time lands in its
+predicted category within 20%; the detector flags rank 3 and no other rank; and
+the one-group wrap raises the exposed fraction by the amount the threshold of
+6.2 predicts. A fifth injection, an unfused optimizer, is an exercise.
+
+<!-- Figure slot: fig_lm_par_multirank_trace: eight ranks, compute and communication streams, a collective waiting for the last rank. -->
+<!-- Figure slot: fig_lm_par_bug_signatures: the four signatures side by side on one rank's timeline. -->
+<!-- Figure slot: fig_lm_par_breakdown: time per category per injected bug, predicted and measured. -->
+
+### Summary <a id="summary-8" name="summary-8"></a>
+
+- A distributed step is read from all ranks' traces together: per rank a compute
+  stream, a communication stream, copy engines, the CUDA API and the host
+  thread, aligned by the synchronization events of 6.1 and profiled on a few
+  ranks for a few steps.
+- The breakdown splits each rank's step into compute, exposed communication and
+  idle, and the idle into host wait (empty launch queue with a host-side
+  synchronize), kernel wait (work waiting on another stream or rank) and other;
+  `d2l.trace_breakdown` matches Holistic Trace Analysis within 5% per category.
+- Ranks wait at collectives for the last arrival, so `d2l.critical_path` names
+  the straggler from per-rank compute times between collectives.
+- Jitter costs a synchronous step the expected maximum, about
+  $\mu + \sigma\sqrt{2\ln n}$: 5.8% at 64 ranks and 2% noise, 8.8% at 16,384
+  ranks. A persistent straggler costs every rank its excess every step.
+- `d2l.StragglerDetector` flags a rank on a robust z-score over a window; one
+  rank's false-positive probability is $1 - \Phi(k)$ per step and
+  $(1 - \Phi(k))^c$ for $c$ consecutive flags.
+- The catalogue maps each bug (host synchronization, launch-bound kernels, data
+  stall, unfused optimizer, exposed communication, uneven work, communication on
+  SMs, allocator thrash, throttling, profiling overhead) to its signature.
+- The notebook injects four bugs into an eight-GPU FSDP step, attributes each
+  lost time to its predicted category within 20%, flags the straggler rank
+  alone, and recovers the baseline within $3\times\mathrm{MAD}$.
+
+### Exercises <a id="exercises-8" name="exercises-8"></a>
+
+1. **(derive) The jitter tax.** Derive the expected maximum approximation and
+   evaluate the added fraction for $n = 8$, $1{,}024$ and $16{,}384$ ranks at
+   $\sigma = 1\\%$ of the mean.
+1. **(derive) Detector false positives.** Derive the false-positive rate per
+   hour for one rank at one step per second with $k = 4$ and $c = 3$, and state
+   what window length makes the flag worth reading.
+1. **(measure) Profiling overhead.** Measure profiled against unprofiled step
+   time for the one-GPU and eight-GPU runs, and report what fraction of the
+   injected bug's cost is hidden by the profiler.
+1. **(measure) Allocator events.** Measure `cudaMalloc` and `cudaFree` during
+   steps with and without `expandable_segments`, and attribute the change to
+   the allocator rather than to the kernels.
+1. **(check) A host synchronization inside a graph.** Show that a `.item()`
+   cannot be captured in a CUDA graph, and say what the graph executes instead
+   of the scalar.
+1. **(measure) A fifth injection.** Inject an unfused optimizer into the
+   eight-GPU step and predict its trace signature from the catalogue before
+   reading the trace.
+1. **(open) An idle-time classifier.** Write an idle-time classifier for a
+   Chrome trace of your own and compare its categories with Holistic Trace
+   Analysis on the same step.
 
 ## Checkpoints at Scale <a id="sec_lm_checkpoints" name="sec_lm_checkpoints"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "6.9 Checkpoints at Scale · T3 (T1 gloo)").
-Blueprint: docs/llm/blueprints/ch06_parallelism.md section 6.8.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
 
-**Idea:** A checkpoint is a sharded copy of the training state whose write must hide behind training and whose layout must be loadable onto a different number of GPUs.
-**Opening:** The reader saved a state dict in `sec_read_write` and learned the atomic rename and the resume-parity check of `subsec_training_long_run`. One concrete example: Qwen3-8B's checkpointed state is about 98 GB at 12 bytes per parameter; written synchronously to a shared file system at 2 GB/s it stalls training for 50 seconds, and at one save every half hour that is three percent of the run, before a single failure. The open question: how often to save, how to make a save cost almost nothing, and how to load the result onto four GPUs when it was written by eight.
-**Teaches:**
-- What a checkpoint holds: fp32 master parameters and the two Adam moments (12 bytes per parameter against 16 in memory), scheduler, RNG, EMA, loss-scaler and the data cursor (4.1's `d2l.PackedStream.state_dict()`), never gradients or activations; sharded saves where each rank writes its shard, replicas deduplicated, a metadata file with chunk offsets, an atomic commit marker.
-- The cost of a save: synchronous, the stall is the write time S / (g beta_w) with the shared file system's aggregate bandwidth divided among ranks; asynchronous, the stall is the device-to-host staging copy S / (g beta_d2h) and the write proceeds in the background, with backpressure when the write outlasts the interval; pinned staging memory per rank; the measured slowdown while persisting.
-- The interval: Young's square-root rule from the stall and the time between failures, Daly's correction, and the flatness of the optimum; the failure rate is a parameter here (6.10 measures it).
-- Resharding: a tensor saved as chunks at offsets is loaded into any layout by reading the overlapping chunks; the data cursor as one global integer so that any world size replays the same sample multiset; validation before loading (commit marker, shard sizes, manifest checksums).
-**Derivation:** The Young-Daly interval (blueprint ch06 6.8 D2). Checkpoint every tau seconds of compute at cost delta, restart cost R, exponential failures with mean M: the expected wall time for T_s seconds of work is (T_s / tau) M e^{R/M} (e^{(tau + delta)/M} - 1), whose minimizer satisfies e^{(tau + delta)/M}(1 - tau/M) = 1; to first order tau* = sqrt(2 delta M) (Young 1974), with Daly's higher-order terms for delta < 2M; the optimal waste before restarts is about sqrt(2 delta / M). Smallest numeric case: delta = 60 s and M = 8 h give tau* about 1,859 s by Young and 1,819 s exact (a 31-minute interval, waste about 6.5%); an asynchronous save with delta = 10 s gives tau* about 759 s and waste about 2.6%. The stall model delta_sync = S / (g beta_eff) and delta_async = S / (g beta_d2h) plus backpressure is stated and checked by measurement within 30% (I/O stacks are noisy; the cell prints the ratio).
-**Notebook:**
-1. Question: how much training time does a checkpoint cost synchronously and asynchronously, and does a run killed on eight GPUs resume on four with the same losses and the same samples?
-2. Model and data: the 12-layer Qwen3-8B-width shape under 6.2's FSDP recipe (training state about 42.7 GB; 5.3 GB per GPU at k = 8, 10.7 GB at k = 4, so the resume fits 40 GB), synthetic tokens through `d2l.CursorSampler` or 4.1's stream.
-3. T3: `torch.distributed.checkpoint` saves to local NVMe and to the shared file system, synchronous and asynchronous (`async_save` with staging); stall per save, persistence time, slowdown while persisting; against the formula with 5.4's bandwidths; records committed as `ckpt_records.jsonl` in `lm-par-ckpt`.
-4. T0: `d2l.young_daly` and `d2l.expected_waste` against the exact root and a 10,000-run Monte Carlo (`d2l.simulate_run`) within 1%; the worked table over 64 to 131,072 GPUs with a stated M per size (6.10's rates) and the two measured deltas.
-5. The kill: rank 3 killed at step 150; restart on four ranks from the last checkpoint (`lm-ckpt-reshard`); loss trajectory against the uninterrupted reference within three times its own spread for 20 steps; the first ten global batches' sample ids equal to the reference's; the planner's read count for 8 to 4, 8 to 6 and 8 to 3 against the overlap arithmetic.
-6. The guard: an incomplete checkpoint (one shard truncated, no commit marker) is rejected by `d2l.validate_checkpoint`, never loaded as latest.
-7. Reduced T1 configuration: 2 gloo ranks with the reference model's 2.2 GB state, one killed, restart on 1; synchronous against asynchronous stall measured against the build-box NVMe.
-8. Claims that survive noise: the asynchronous stall is smaller than the synchronous one by the ratio of write to staging bandwidth (an order of magnitude; the number is printed); resuming on a different world size reproduces the sample order exactly and the loss within the band; the Monte Carlo matches the closed form within 1%.
-**Figures:** `fig_lm_par_ckpt_layout` (chunks with offsets written by eight ranks and read by four, the overlaps shaded); `fig_lm_par_ckpt_timeline` (synchronous and asynchronous saves on the step timeline: staging, persistence, backpressure); `fig_lm_par_yd` (plot: waste against interval for the two measured deltas, with tau* marked).
-**Restate / forward:** `subsec_training_long_run` (atomic rename via a temporary file, the resume-parity drill, "drill the recovery": kept and extended to sharded and asynchronous saves); `sec_read_write` (safetensors and state dicts); `sec_repro` (seeds, determinism limits); `subsec_mp-anatomy` (16 bytes in memory against 12 saved); 4.1's cursor; 5.4's tier bandwidths. Forward: 6.10 (the failure rate that sets M).
-**Exercises:** 6 to 8. Derive Daly's correction at delta / M = 0.05 and the error of Young's rule there (derive); derive the pinned host memory per rank for staging a 98 GB state at g = 8 (derive); measure persistence time against the number of writer threads (measure); measure the planner's read count for 8 to 6 against the overlap bound (measure); check that forgetting the scheduler state changes the learning rate after resume (check); open: a peer in-memory checkpoint in which each rank keeps its neighbour's shard in host memory, and its recovery time against the file-system path.
-**Writer notes:** Pitfalls (blueprint 6.8): an interval chosen by habit ("every 1,000 steps") rather than from delta and M, and the fact that halving delta helps only by 1/sqrt(2); counting the asynchronous save as free (staging blocks and persistence competes for bandwidth); a directory without an atomic commit, so a partial save is picked up as latest; a per-rank data cursor on resume with a different world size (duplicated or skipped samples); forgotten optimizer, scheduler, RNG, EMA and loss-scaler state; collective timeouts short enough to kill a run during a slow but legitimate save; the page cache making a save "finish" before it is durable (time `fsync`). API names at the pin: `save`, `load`, `async_save` returning `AsyncSaveResponse` with `staging_completion` and `upload_completion`, `FileSystemWriter`, `DefaultStager`, `Stateful`, `get_state_dict`, `set_state_dict`; drift is a risk (fallback: a thread-based writer of our own with the same stall measurement). Kill injection on SLURM can leave zombies; `launch` cleans the process group and the restart uses a fresh launch. Equality after resharding is non-bitwise; the band is three times the reference's spread. Interface placement against `01_interfaces.md`: `ckpt_records.jsonl` and `d2l.ckpt_stall` belong to this section and `lm-par-ckpt`; `d2l.young_daly`, `d2l.expected_waste`, `d2l.simulate_run`, `d2l.CursorSampler`, `d2l.validate_checkpoint` are exported here; `d2l.failure_rate` stays in 6.10 and is a parameter here. Not re-taught: atomic rename and resume parity beyond one paragraph, safetensors. Detail: blueprint ch06 6.8 (D2 to D4, the 12-layer shape and memory arithmetic, risks) and blueprint ch05 5.3 D4 (the stall model). An object-store target is an optional third destination, shown from a committed log.
-**Sources:**
-- Papers: [ByteCheckpoint: A Unified Checkpointing System for Large Foundation Model Development](https://arxiv.org/abs/2407.20143) (sharded, asynchronous and resharded checkpoints in production); [DataStates-LLM: Lazy Asynchronous Checkpointing for Large Language Models](https://arxiv.org/abs/2406.10707) (staging and lazy persistence); [Check-N-Run: A Checkpointing System for Training Deep Learning Recommendation Models](https://arxiv.org/abs/2010.08679) (differential and quantized checkpoints, one sentence); [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) (checkpoint storage at scale); Young, "A First Order Approximation to the Optimum Checkpoint Interval" (CACM 1974) and Daly, "A Higher Order Estimate of the Optimum Checkpoint Interval for Restart Dumps" (FGCS 2006; [DOI](https://doi.org/10.1016/j.future.2004.11.016)) (the interval).
-- Code and documentation: [PyTorch Distributed Checkpoint](https://docs.pytorch.org/docs/stable/distributed.checkpoint.html) (`save`, `load`, `async_save`, planners); the [DCP recipe](https://docs.pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html) (resharding walkthrough); [TorchTitan](https://github.com/pytorch/torchtitan) (checkpointing in a production trainer); [3FS](https://github.com/deepseek-ai/3FS) (a file system built for checkpoint bursts).
-- Courses, tutorials and blogs: Stas Bekman, [Machine Learning Engineering Open Book](https://github.com/stas00/ml-engineering) (checkpoint and storage practice); [Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook) (where checkpoints sit in a run); [CMU 11-968 LLM Systems syllabus](https://www.cmu.edu/online/welcome/pdfs/11968-llm-systems-syllabus-f25.pdf) (fault tolerance lecture).
--->
+A checkpoint is a sharded copy of the training state, small enough in bytes to
+move and large enough that writing it can stall a step. The reader saved a
+state dict in [Saving, Loading, and Pretrained Weights](10_chapter_builders-guide.md#sec_read_write)
+and learned there the atomic rename and the resume-parity check of
+[Fault Tolerance in Long Runs](37_chapter_appendix-tools-for-deep-learning.md#subsec_training_long_run).
+For Qwen3-8B the saved state is about $98$ GB, twelve bytes per parameter for
+the fp32 master weights and Adam's two moments. Written synchronously to a
+shared file system at 2 GB/s it stalls training for about 50 seconds; at one
+save every half hour that is three percent of the run before a single failure
+has happened. Long runs meet failures every few hours, so the questions are how
+often to save, how to make a save cost almost nothing, and how to load the
+result onto four GPUs when it was written by eight.
+
+### What a Checkpoint Holds <a id="ckpt-contents" name="ckpt-contents"></a>
+
+A checkpoint holds the fp32 master parameters and the two Adam moments, twelve
+bytes per parameter against the sixteen bytes per parameter of a training step
+that also holds the fp32 gradients ([Memory of a Training Step](19_chapter_computational-performance.md#subsec_mp-anatomy)).
+It holds no gradients and no activations. It also holds the things that make a
+resumed run the same run: the optimizer and scheduler state, the random number
+generator states, an exponential moving average if one is kept, the loss scaler,
+and the position of the data stream. The last is one global integer rather than
+one per rank; 4.1's `d2l.PackedStream.state_dict()` supplies it, and with it a
+resumed job at any world size replays the same sequence of samples.
+
+A sharded save lets every rank write its own shard instead of gathering the
+whole model on one rank. The write produces a metadata file that records each
+chunk's offset, shape and dtype, and it commits with an atomic marker: the
+shards are written under a temporary name, the manifest is written last, and a
+rename makes the whole directory visible as one step. Replicas of the same shard
+are written once, not once per replica. The directory is validated before any
+rank loads it, checking that the commit marker exists, that every shard has the
+expected size and that the manifest's checksums agree; a truncated shard or a
+missing marker is rejected rather than loaded as the latest checkpoint.
+
+### The Cost of a Save <a id="ckpt-cost" name="ckpt-cost"></a>
+
+Let $S$ be the bytes of the checkpoint and $g$ the ranks that write it. A
+synchronous save stalls the step for the time to write it, with the shared file
+system's aggregate bandwidth $\beta\_w$ divided among the ranks:
+
+$$\delta\_{\text{sync}} = \frac{S}{g \beta\_w}.$$
+
+For $S = 98$ GB, $g = 8$ and an aggregate 2 GB/s, each rank gets 0.25 GB/s and
+the stall is 49 seconds. An asynchronous save copies each rank's shard into
+pinned host memory, so the stall is only that device-to-host staging copy,
+
+$$\delta\_{\text{async}} = \frac{S}{g \beta\_{\text{d2h}}},$$
+
+and the write to the file system proceeds in the background. With pinned copies
+at 25 GB/s per GPU the staging of a 12.25 GB shard is about half a second, and
+the rest of the write overlaps the following steps. What the asynchronous save
+is not is free. The background write competes with the next checkpoint for the
+file system's bandwidth, and if the write outlasts the interval to the next
+save the next save waits, backpressure that shows as a rising stall; it also
+needs pinned staging memory of about $S/g$ bytes on every rank. The slowdown
+while persisting is measured against the formula within 30% because I/O stacks
+are noisy, and the cell prints the ratio rather than hiding it.
+
+One I/O detail decides whether a save is real: the page cache. A write returns
+when the bytes enter the kernel's cache, not when they reach the storage, so a
+test that clocks the write without `fsync` reports a save "finished" before it
+is durable. The notebook times `fsync`, and the same distinction is why a
+checkpoint may look cheap until the first failure finds the last one incomplete.
+
+### The Interval: Young, Daly and the Flat Optimum <a id="ckpt-interval" name="ckpt-interval"></a>
+
+How often to save is an optimization between two wastes. Saving costs $\delta$
+seconds of stall and losing the work since the previous save costs the rework
+after a failure; saving too rarely leaves more to redo, saving too often spends
+the run in stalls. With checkpoints every $\tau$ seconds of compute at cost
+$\delta$, restart cost $R$, exponential failures of mean time between failures
+$M$, and $T\_s$ seconds of useful work to do, the expected wall time is
+
+$$W = \frac{T\_s}{\tau} M e^{R/M} \left(e^{(\tau + \delta)/M} - 1\right).$$
+
+Its minimizer satisfies
+
+$$e^{(\tau + \delta)/M}\left(1 - \frac{\tau}{M}\right) = 1,$$
+
+and to first order gives Young's rule $\tau^\ast = \sqrt{2 \delta M}$, with
+Daly's higher-order terms for $\delta < 2M$. The waste fraction at the optimum
+is about $\sqrt{2\delta / M}$. The numbers are easy to read from the formula:
+with $\delta = 60$ s and $M = 8$ hours, Young gives
+$\sqrt{2 \cdot 60 \cdot 28{,}800} \approx 1{,}859$ s and the exact root is
+$1{,}819$ s, a 31-minute interval with about 6.5% waste; halving the stall to
+$\delta = 10$ s gives $\tau^\ast \approx 759$ s and about 2.6% waste. The
+optimum is flat, so halving $\delta$ helps the waste only by
+$1/\sqrt{2}$, and an interval chosen by habit ("every 1,000 steps") is a
+choice from neither $\delta$ nor $M$. Here the failure rate is a parameter;
+6.10 measures the rate $1/M$ on cluster traces and turns it into the expected
+time to first failure for a given GPU count.
+
+### Resharding and Validation <a id="ckpt-reshard" name="ckpt-reshard"></a>
+
+A checkpoint written by eight ranks must load on four, six or three, because
+the replacement allocation rarely has the world size of the failed job. Saving
+each tensor as chunks with offsets in the manifest makes this a matter of
+overlap arithmetic: every new rank's slice of a tensor overlaps some saved
+chunks, and the load reads only the overlapping pieces. The planner's read count
+is the number of chunks it touches, and the notebook measures it for 8 to 4, 8
+to 6 and 8 to 3 against the overlap bound. The data cursor is one global
+integer, not a per-rank position, so that any world size replays the same
+sample multiset; a per-rank cursor on resume duplicates or skips samples, which
+is the quietest resharding bug. Validation before loading checks the commit
+marker, shard sizes and manifest checksums, and a checkpoint that fails any
+check is never chosen as latest.
+
+Equality after resharding is not bitwise. The reloaded run is compared against
+an uninterrupted reference over the next 20 steps, with the loss trajectory
+inside three times the reference's own spread and the first ten global batches'
+sample ids equal to the reference's. The notebook kills rank 3 at step 150 and
+restarts on four ranks from the last checkpoint, committed as
+`lm-ckpt-reshard`; the restarted run must carry the same samples and the same
+loss within the band, and the scheduler and optimizer state must be present or
+the learning rate after the resume is the wrong schedule.
+
+### What the Notebook Measures <a id="ckpt-notebook" name="ckpt-notebook"></a>
+
+The notebook asks how much training time a checkpoint costs synchronously and
+asynchronously, and whether a run killed on eight GPUs resumes on four with the
+same losses and the same samples. The model is the twelve-layer Qwen3-8B-width
+shape under 6.2's FSDP recipe; its training state is about 42.7 GB, 5.3 GB per
+GPU at $k = 8$ and 10.7 GB at $k = 4$, so the four-rank resume fits a 40 GB
+card. Tokens are synthetic, drawn through `d2l.CursorSampler` or 4.1's stream.
+
+The node part runs `torch.distributed.checkpoint` saves to local NVMe and to
+the shared file system, synchronously and asynchronously with `async_save` and
+staging, and compares stall per save, persistence time and slowdown while
+persisting against the formulas with the tier bandwidths of the hardware
+chapter; the records are committed as `ckpt_records.jsonl` in `lm-par-ckpt`. The
+T0 part checks `d2l.young_daly` and `d2l.expected_waste` against the exact root
+and a 10,000-run Monte Carlo (`d2l.simulate_run`) within 1%, and builds the
+worked table over 64 to 131,072 GPUs with a stated $M$ per size from 6.10's
+rates and the two measured deltas. The kill test and the guard run as described
+above; an incomplete checkpoint, with one shard truncated and no commit marker,
+must be rejected by `d2l.validate_checkpoint`. The reduced T1 configuration
+runs two gloo ranks with the reference model's 2.2 GB state, kills one, restarts
+on one, and measures the synchronous against the asynchronous stall on the build
+box's NVMe.
+
+The claims that survive the noise are three: the asynchronous stall is smaller
+than the synchronous one by the ratio of write to staging bandwidth, an order of
+magnitude with the measured numbers printed; resuming on a different world size
+reproduces the sample order exactly and the loss within the band; and the Monte
+Carlo matches the closed form within 1%. API names drift between releases at the
+pin — `save`, `load`, `async_save` returning an `AsyncSaveResponse` with
+`staging_completion` and `upload_completion`, `FileSystemWriter`,
+`DefaultStager`, `Stateful` — so a fallback thread-based writer with the same
+stall measurement is kept, and killing a rank on SLURM can leave zombies that
+`d2l.launch` cleans before the fresh restart.
+
+<!-- Figure slot: fig_lm_par_ckpt_layout: chunks with offsets written by eight ranks and read by four, the overlaps shaded. -->
+<!-- Figure slot: fig_lm_par_ckpt_timeline: synchronous and asynchronous saves on the step timeline: staging, persistence, backpressure. -->
+<!-- Figure slot: fig_lm_par_yd: waste against interval for the two measured deltas, with tau* marked. -->
+
+### Summary <a id="summary-9" name="summary-9"></a>
+
+- A checkpoint holds the fp32 master weights and the two Adam moments, 12 bytes
+  per parameter against 16 in memory, plus scheduler, RNG, EMA, loss scaler and
+  the single global data cursor; never gradients or activations.
+- A sharded save writes each rank's shard once, records chunk offsets in a
+  manifest, and commits with an atomic marker; validation checks the marker,
+  sizes and checksums before loading.
+- A synchronous save stalls for $\delta\_{\text{sync}} = S / (g \beta\_w)$; an
+  asynchronous save stalls only for staging
+  $\delta\_{\text{async}} = S / (g \beta\_{\text{d2h}})$, keeps $\sim S/g$ bytes
+  of pinned host memory per rank, and pays backpressure when the write
+  outlasts the interval.
+- The checkpoint interval satisfies
+  $e^{(\tau + \delta)/M}(1 - \tau/M) = 1$, with Young's first-order rule
+  $\tau^\ast = \sqrt{2\delta M}$ and waste $\sqrt{2\delta/M}$: for
+  $\delta = 60$ s and $M = 8$ h, 1,859 s by Young and 1,819 s exact, about 6.5%
+  waste; halving $\delta$ helps only by $1/\sqrt{2}$.
+- Resharding reads the overlapping chunks into the new layout; the data cursor
+  as one global integer keeps the sample multiset for any world size; equality
+  after resharding is within the reference's spread, not bitwise.
+- The notebook measures both stalls against the formulas, verifies the
+  Young-Daly rule against a Monte Carlo within 1%, and kills rank 3 on eight
+  GPUs to resume on four with matching samples and loss.
+
+### Exercises <a id="exercises-9" name="exercises-9"></a>
+
+1. **(derive) Daly's correction.** Derive the next-order term of the interval
+   condition at $\delta / M = 0.05$ and the error of Young's rule there, and
+   compare the exact minimizer with $\sqrt{2\delta M}$.
+1. **(derive) Pinned staging memory.** Derive the pinned host memory per rank
+   needed to stage a 98 GB state at $g = 8$, and the rank count at which it
+   would exceed a host's memory.
+1. **(measure) Writer threads.** Measure persistence time against the number of
+   writer threads, and say where the shared file system's bandwidth or its
+   metadata service becomes the limit.
+1. **(measure) The planner's reads.** Measure the planner's read count for
+   8 to 6 as the world size changes and compare with the overlap bound.
+1. **(check) A forgotten scheduler.** Forget the scheduler's state on resume
+   and show that the learning rate after the restart follows the wrong
+   schedule; restore it and show the trajectory rejoin the reference.
+1. **(check) The flat optimum.** Halve the stall of the save and measure the
+   change in waste; compare with the $1/\sqrt{2}$ factor of Young's rule.
+1. **(open) A peer in-memory checkpoint.** Have each rank keep its neighbour's
+   shard in host memory as a checkpoint, measure its recovery time against the
+   file-system path, and say when it wins.
 
 ## Failures, Elasticity and Goodput <a id="sec_lm_long_runs" name="sec_lm_long_runs"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "6.10 Failures, Elasticity and Goodput · T3 and T4 logs (T0 ledger; T1 gloo)").
-Blueprint: docs/llm/blueprints/ch06_parallelism.md section 6.8.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
 
-**Idea:** On thousands of GPUs something fails every few hours, so a run is designed to detect, replace and continue, and goodput measures what the cluster-hours actually bought.
-**Opening:** The reader has the checkpoint interval of 6.9 with the time between failures as a parameter. One concrete example: a published 54-day run on 16,384 GPUs logged 419 unexpected interruptions, about one every three hours, most of them GPU-related, and every one of them stopped all 16,384 GPUs until a restart. The open question: what the failure rate is on a real cluster, whether every failure must stop everything, and what fraction of a cluster-hour becomes training progress.
-**Teaches:**
-- Failure statistics: the Poisson rate with its exact interval from an interruption count and an exposure, the job's time between failures as 1 / (N r_node), causes (GPU and HBM, NIC, host, software, silent data corruption), and `d2l.failure_rate(gpus, source)` with the three published rates and what their tables disagree on.
-- Detection: collective timeouts (6.1), health checks before launch, straggler monitors (6.8, one sentence), replica checksums for silent corruption and what they can and cannot catch (a corrupted stored state diverges at the next check; a corrupted gradient before the all-reduce is averaged into every replica identically).
-- Recovery designs: restart from checkpoint (every GPU idle for the restart and the rework); hot spares and automatic rescheduling; replica-group fault tolerance (a data-parallel replica drops out, the others continue, the replacement heals from a peer's weights); elastic world size with a global data cursor (6.9's `CursorSampler`, `torchrun --nnodes=min:max`); pipeline-template reconfiguration and preemptible-instance training in one sentence each.
-- Goodput: the ledger of a cluster-hour (checkpoint stalls, rework after failures, restart time, the jitter tax and stragglers, queueing and allocation), goodput as productive step time over wall time; the cluster level in one paragraph (gang scheduling, why an LLM job cannot be preempted cheaply, queueing delays and utilization in a published trace) with the term's origin in a scheduler that multiplies throughput by statistical efficiency.
-**Derivation:** Restart against replica recovery and the first-order goodput (blueprint ch06 6.8 D6 and ch05 5.6 D4). Under restart, a failure costs tau/2 + R on every GPU, so the effective training-time ratio is 1 - delta/tau - (tau/2 + R)/M; with G replica groups healed live, a failure costs the heal time T_heal = S_rg / beta on one group while the others continue at (1 - 1/G) capacity, so the ratio is about 1 - T_heal / (G M). The first-order goodput g is (1 - delta/tau)(1 - lambda (R + tau/2)) with lambda the job's failure rate. Smallest numeric case: M = 3.09 h (the published run's rate), delta = 60 s, R = 10 min: tau* = 1,155 s, waste about 10.4% from checkpoints and rework plus 5.4% from restarts, so about 84% of the time trains; with eight replica groups and a 16 GB shard over a 25 GB/s link the heal costs under a second per failure and the ratio stays within a percent of one, at the price of the lost group's share of throughput while it heals.
-**Notebook:**
-1. Question: how much of a run survives failures under restart-from-checkpoint and under replica-level recovery, and does the ledger of the book's committed multi-node runs account for their wall time?
-2. T0: fit rates and Garwood intervals from the transcribed tables (`lm-failure-tables`: the Llama 3 interruption table with its percentage discrepancy noted, the two research-cluster rates, the OPT-175B counts); reproduce the published projections at 16,384 and 131,072 GPUs.
-3. T0: Monte Carlo of a 30-day run at 64 to 131,072 GPUs under restart with 6.9's two deltas, against replica recovery with the heal time from Chapter 5's bandwidths; waste curves against GPU count.
-4. T3: the replica demonstration with torchft, two replica groups of four GPUs on the 12-layer shape, one rank killed at step 100; the survivors' steps continue in the rank logs while the replacement heals; lost GPU-seconds against the restart run of 6.9; optional, kept as a committed timeline if the installation fails.
-5. T3: silent-corruption injection: a flipped bit in one replica's stored optimizer moment is caught by `d2l.replica_checksum` at the next check; a flipped bit in a local gradient before the all-reduce is not, and shows only as a gradient-norm outlier on the offending rank.
-6. T0: the ledger of 6.7's two-node bundles and 6.9's kill run: wall time as steps times step time plus stalls, restart and rework, with the residual reported; goodput written to `lm-par-goodput` for 5.8.
-7. T0: the public cluster trace (queueing delay by job size, GPU-hours by job type) in one cell, and a FIFO-against-priority gang-scheduling simulation on it as the bridge to the exercise.
-8. Reduced T1 configuration: torchft on 2 x 2 gloo CPU ranks with the reference model (fallback: the committed timeline); every T0 cell as is.
-9. Claims that survive noise: the Monte Carlo matches the closed form within 1% at small lambda tau; replica recovery turns a failure's cost from a rework of every GPU into a heal of one group (orders of magnitude at scale, the number printed); the ledger's residual is under 5% of wall time; the checksum catches the stored-state corruption and misses the pre-reduce one, as derived.
-**Figures:** `fig_lm_par_failure_ladder` (plot: time between failures against GPU count for the three rates, with the published points); `fig_lm_par_recovery_schemes` (restart, replica healing and elastic resizing on one timeline); `fig_lm_par_goodput_ledger` (plot: where a cluster-hour went, for the committed runs).
-**Restate / forward:** `subsec_training_long_run` (alerts, the loss-spike playbook pointer, provenance: linked); 6.9's interval in one sentence; 6.8's detector in one sentence; 5.8's cost per token (goodput enters it as g); `sec_mdl-statistics` (the Poisson interval is stated, not derived). Forward: none.
-**Exercises:** 6 to 8. Derive the Garwood interval for 419 events in 110,592 node-days (derive); derive the heal time at which replica recovery stops beating restart for G = 8 (derive); measure the detection delay of the replica checksum for a flipped bit at different significance (measure); measure the queueing delay by job size in the public trace (measure); check that the launch of 4,096 nodes at q = 0.1% unhealthy succeeds with the probability of 6.1's rule (check); open: a 100,000-GPU failure budget: choose the interval, the spares and the checksum period that reach 90% goodput.
-**Writer notes:** This section hosts assignment A6b (`sec_lm_a6b`) at its end: the tensor- and pipeline-parallel blocks of 6.3 and 6.4, the schedule simulator, and the 6.9 kill-and-resume on a different world size (see the chapter block). The Llama 3 table discrepancy must be stated as in blueprint ch06 6.8 D1: the 18 counts sum to 419 only with Faulty GPU = 148, whose share is 35.3% while the table prints 30.1%, so the text gives both readings and the cell uses the counts. Default `failure_rate` source is Llama 3's 3.79 per 1,000 node-days (decided 2026-10-29), with the two research-cluster rates as `'rsc1'` and `'rsc2'` and a table showing all three; published rates transplanted across hardware generations are labelled as projections. torchft is optional: if installation fails the section keeps the derivation and the committed timeline; `torchrun` elastic flags per the elastic documentation. The public trace's licence is checked at authoring and only the fields used are sampled; the scheduling paragraph names gang scheduling and goodput-aware schedulers in one sentence each and goes no further (an exercise, not a section). Silent data corruption cites the fleet-scale paper and the LLM-training paper for what is caught by checksums and what by gradient-norm monitors. Exports: `d2l.failure_rate`, `d2l.replica_checksum`, `d2l.goodput_ledger(bundles) -> DataFrame`; imports `d2l.StragglerDetector` (6.8), `d2l.young_daly` and `d2l.CursorSampler` (6.9); artifacts `lm-failure-tables` (CSV with a source line per row), `lm-ckpt-reshard` (shared with 6.9), `lm-par-goodput` (consumed by 5.8). Not re-taught: Young-Daly (6.9), the alpha-beta model (Chapter 5), run hygiene (Tools, linked). Detail: blueprint ch06 6.8 (D1, D6, D7, risks) and blueprint ch05 5.6 D4. The trace cell uses a committed sample with the extraction script, not the full public trace; the elastic resize is demonstrated as the 6.9 kill run's restart on four ranks, with the elastic launcher flags shown in text.
-**Sources:**
-- Papers: [Revisiting Reliability in Large-Scale Machine Learning Research Clusters](https://arxiv.org/abs/2410.21680) (rates, causes, the projections reproduced); [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) (the 419-interruption table); [MegaScale](https://arxiv.org/abs/2402.15627) (health checks, automatic recovery and hot spares); [Characterization of Large Language Model Development in the Datacenter](https://arxiv.org/abs/2403.07648) (the public cluster trace: queueing, utilization, failures); [Oobleck: Resilient Distributed Training of Large Models Using Pipeline Templates](https://arxiv.org/abs/2309.08125) (reconfiguration without restart); [Bamboo: Making Preemptible Instances Resilient for Affordable Training of Large DNNs](https://arxiv.org/abs/2204.12013) (preemptible training, one sentence); [Pollux: Co-adaptive Cluster Scheduling for Goodput-Optimized Deep Learning](https://arxiv.org/abs/2008.12260) (the origin of goodput); [Silent Data Corruptions at Scale](https://arxiv.org/abs/2102.11245) and [Understanding Silent Data Corruption in LLM Training](https://arxiv.org/abs/2502.12340) (what checksums and norms catch); [OPT: Open Pre-trained Transformer Language Models](https://arxiv.org/abs/2205.01068) (a public logbook of failures).
-- Code and documentation: [torchft](https://github.com/pytorch/torchft) (replica-group fault tolerance); [torchrun](https://docs.pytorch.org/docs/stable/elastic/run.html), the [elastic agent](https://docs.pytorch.org/docs/stable/elastic/agent.html) and [error propagation](https://docs.pytorch.org/docs/stable/elastic/errors.html) (elastic world size and failure handling); [AcmeTrace](https://github.com/InternLM/AcmeTrace) (the public trace); [SLURM documentation](https://slurm.schedmd.com/documentation.html) (gang scheduling, requeue).
-- Courses, tutorials and blogs: Stas Bekman, [Machine Learning Engineering Open Book](https://github.com/stas00/ml-engineering) (fault tolerance in practice); [CMU 11-968 LLM Systems syllabus](https://www.cmu.edu/online/welcome/pdfs/11968-llm-systems-syllabus-f25.pdf) (fault tolerance lecture); [Berkeley Scalable AI syllabus](https://scalable-ai.eecs.berkeley.edu/assets/syllabus.pdf) (reproducible runs with pinned configurations and saved artifacts).
--->
+[Checkpoints at Scale](#sec_lm_checkpoints) left the time between failures as a
+parameter $M$. On a real cluster that parameter is small. A published 54-day
+run on 16,384 GPUs logged 419 unexpected interruptions, about one every three
+hours, most of them GPU-related, and every one of them stopped all 16,384 GPUs
+until a restart. A run that size cannot avoid failures; it can only decide what
+a failure costs. The questions of this section are what the failure rate is on
+a real cluster, whether every failure must stop everything, and what fraction of
+a cluster-hour actually becomes training progress.
+
+### Failure Statistics <a id="fail-rates" name="fail-rates"></a>
+
+A cluster's failures are counted as events over an exposure. With $c$
+interruptions over an exposure of $T$ node-days, the Poisson rate is
+$\hat{\lambda} = c/T$ per node-day, and its exact interval is the Garwood
+interval
+
+$$\left[\frac{\chi^2\_{2c, 0.025}}{2T},\ \frac{\chi^2\_{2(c+1), 0.975}}{2T}\right]$$
+
+for 95% confidence; the statistics chapter states the interval and does not
+derive it here. The published 54-day run's $419$ interruptions on $16{,}384$
+GPUs is $419 / (2{,}048 \times 54) = 3.79$ per thousand node-days for nodes of
+eight GPUs, which is the default rate of `d2l.failure_rate(gpus, source)`; two
+research-cluster rates are the alternatives `'rsc1'` and `'rsc2'`, and the
+notebook prints a table of all three. Transplanting a rate measured on one
+hardware generation to another is a projection, not a measurement, and is
+labelled as one. The paper's own table needs a note: its 18 cause counts sum to
+419 only with Faulty GPU $= 148$, whose share is 35.3% while the printed table
+says 30.1%; the text gives both readings and the cell uses the counts.
+
+The job's time between failures follows from the node rate. If each node is
+unhealthy independently with rate $r\_{\text{node}}$ per hour and the job spans
+$N$ nodes, the job fails with rate $N r\_{\text{node}}$ and its expected time to
+first failure is
+
+$$\mathbb{E}[t\_{\text{failure}}] = \frac{1}{N r\_{\text{node}}}.$$
+
+At 16,384 GPUs the rate is $7.76$ failures per day and the expected interval is
+3.09 hours, which is the $M$ that 6.9 used. Doubling the node count halves the
+interval; a job that spans the whole cluster meets a failure long before it
+finishes. The causes are not all alike: GPU and HBM failures dominate, then
+NICs, hosts and software, with silent data corruption rare but the hardest to
+see.
+
+### Detection <a id="fail-detection" name="fail-detection"></a>
+
+Detection sets how much work is lost before recovery starts. A collective
+timeout or abort ([Multi-Node Jobs and Hang Diagnosis](#sec_lm_multinode_jobs))
+catches a rank that has died or hung at the next collective; health checks
+before launch keep a known-bad node out of the job; the straggler detector of
+6.8 catches a rank that is slow rather than dead and can be treated as a
+failure once its excess exceeds the checkpoint interval. Silent corruption
+needs its own instrument. Each replica computes a checksum over its stored
+state at each checkpoint, and `d2l.replica_checksum` compares the checksums at
+the next check: a flipped bit in one replica's stored optimizer moment shows as
+a mismatch and triggers a heal from a peer's copy. What the checksum cannot
+catch is a corrupted gradient before the all-reduce: every replica averages the
+same wrong gradient into its state, so all checksums agree and the corruption
+is invisible to them. That failure shows only as a gradient-norm outlier on the
+offending rank, and only a norm monitor sees it.
+
+### Recovery Designs <a id="fail-recovery" name="fail-recovery"></a>
+
+Restart from the last checkpoint is the baseline. Every GPU stops for the
+restart and for the rework since the last save, so a failure costs
+$\tau/2 + R$ per GPU on average, and with the checkpoint stall $\delta$ every
+$\tau$ seconds, the fraction of time that trains is
+
+$$1 - \frac{\delta}{\tau} - \frac{\tau/2 + R}{M}.$$
+
+At $M = 3.09$ hours, $\delta = 60$ s and $R = 10$ minutes, the optimum of 6.9
+gives $\tau^\ast = 1{,}155$ s, a waste of 10.4% from checkpoints and rework plus
+5.4% from restarts, so about 84% of the wall time trains. Hot spares and
+automatic rescheduling shorten $R$ by having a replacement ready, and an
+elastic world size lets the job continue on fewer GPUs while a replacement is
+found: `torchrun` with a node range and 6.9's global `CursorSampler` restart a
+healthy subset on the same sample stream. Pipeline-template reconfiguration and
+training on preemptible instances are the same idea for the pipeline and the
+queue.
+
+Replica-group fault tolerance attacks the other term. Split the data-parallel
+ranks into $G$ replica groups. When one rank fails, only its group pauses; the
+other $G - 1$ groups continue at $(1 - 1/G)$ capacity, and the replacement
+heals its weights from a peer. A heal takes $T\_{\text{heal}} = S\_{\text{rg}} / \beta$ seconds for a
+replica shard of $S\_{\text{rg}}$ bytes over a link of rate $\beta$, so a failure costs the job roughly $T\_{\text{heal}} / (G M)$ of its
+time rather than the rework of every GPU. With $G = 8$ replica groups and a
+16 GB shard over a 25 GB/s link, the heal takes 0.64 seconds per failure and
+the time ratio stays within a percent of one, at the price of the failed
+group's share of throughput while it heals.
+
+### Goodput and the Cluster <a id="fail-goodput" name="fail-goodput"></a>
+
+Goodput turns these pieces into one number: productive step time divided by wall
+time. A cluster-hour ledger has five lines: the checkpoint stalls $\delta/\tau$,
+the rework and restart time after failures, the jitter tax and stragglers of
+6.8, queueing and allocation delay before the job starts, and the productive
+steps that remain. The first-order goodput is
+
+$$g = \left(1 - \frac{\delta}{\tau}\right)\left(1 - \lambda\left(R + \frac{\tau}{2}\right)\right),$$
+
+with $\lambda = 1/M$ the job's failure rate. The notebook closes the ledger of
+6.7's two-node bundles and 6.9's kill run: wall time equals steps times step
+time plus stalls, restart and rework, with a residual that must stay under 5% of
+wall time; the goodput is written to `lm-par-goodput` and consumed by 5.8,
+where goodput enters the cost per token as the factor $g$.
+
+At the cluster level one more term appears. A job of thousands of GPUs is
+scheduled gang-style, all of its nodes at once, because it cannot start on a
+part of the allocation and cannot be preempted cheaply — a preempted run must
+either keep its state on disk or lose its place in the schedule. Queueing
+delay therefore falls on the whole job, and the published cluster trace
+([Characterization of Large Language Model Development in the Datacenter](https://arxiv.org/abs/2403.07648))
+shows the delay by job size and the GPU-hours by job type. Pollux gives the
+term its origin, multiplying throughput by a statistical efficiency that
+accounts for the shape of the job and the contention for the cluster; the
+notebook runs a FIFO-against-priority gang-scheduling simulation on a sample of
+the trace as the bridge to the exercise.
+
+### What the Notebook Measures <a id="fail-notebook" name="fail-notebook"></a>
+
+The notebook asks how much of a run survives failures under restart from a
+checkpoint and under replica-level recovery, and whether the ledger of the
+book's committed multi-node runs accounts for their wall time. The T0 part fits
+rates and Garwood intervals from the transcribed tables (`lm-failure-tables`:
+the Llama 3 interruption table with its percentage discrepancy noted, the two
+research-cluster rates and the OPT-175B counts) and reproduces the published
+projections at 16,384 and 131,072 GPUs. A 30-day Monte Carlo at 64 to 131,072
+GPUs then compares restart from a checkpoint, with 6.9's two deltas, against
+replica recovery with the heal time from the hardware chapter's bandwidths, and
+plots the waste curves against GPU count.
+
+The T3 part is the replica demonstration with torchft: two replica groups of
+four GPUs on the twelve-layer shape, one rank killed at step 100, the survivors
+continuing in the rank logs while the replacement heals. Its lost GPU-seconds
+are compared with the restart run of 6.9; the demonstration is optional and is
+kept as a committed timeline if torchft cannot be installed. A second
+injection flips a bit in one replica's stored optimizer moment, which
+`d2l.replica_checksum` catches at the next check, and flips a bit in a local
+gradient before the all-reduce, which the checksum does not catch and which
+shows only as a gradient-norm outlier on the offending rank. The ledger and
+cluster-trace cells run at T0; the trace cell samples the public trace with a
+committed extraction script and simulates FIFO against priority gang
+scheduling on that sample. The reduced T1 configuration runs torchft on
+$2 \times 2$ gloo CPU ranks with the reference model, with the committed
+timeline as its fallback, and every T0 cell as it is.
+
+The claims that survive the noise are four: the Monte Carlo matches the closed
+form within 1% at small $\lambda \tau$; replica recovery turns a failure's cost
+from the rework of every GPU into the heal of one group, orders of magnitude
+apart at scale with the number printed; the ledger's residual is under 5% of
+wall time; and the checksum catches the stored-state corruption and misses the
+pre-reduce one, as the gradient argument says it must.
+
+<a id="sec_lm_a6b" name="sec_lm_a6b"></a>The chapter's assignment A6b lives at
+the end of this section: assemble the tensor-parallel and pipeline-parallel
+blocks of 6.3 and 6.4 and verify them against a single GPU, build a schedule
+simulator within ten percent of a measured bubble, and kill and resume a run
+across a change of world size as in 6.9.
+
+<!-- Figure slot: fig_lm_par_failure_ladder: time between failures against GPU count for the three rates, with the published points. -->
+<!-- Figure slot: fig_lm_par_recovery_schemes: restart, replica healing and elastic resizing on one timeline. -->
+<!-- Figure slot: fig_lm_par_goodput_ledger: where a cluster-hour went, for the committed runs. -->
+
+### Summary <a id="summary-10" name="summary-10"></a>
+
+- Failures are Poisson events over an exposure: with $c$ events in $T$
+  node-days the rate is $c/T$ with a Garwood interval, and the published
+  Llama 3 rate is 3.79 per thousand node-days; a job's time between failures is
+  $1/(N r\_{\text{node}})$, 3.09 hours at 16,384 GPUs.
+- Detection uses collective timeouts, launch health checks and straggler
+  monitors; replica checksums catch corrupted stored state at the next check
+  but not a corrupted pre-all-reduce gradient, which is averaged into every
+  replica and shows only as a gradient-norm outlier.
+- Restart from checkpoint costs $\tau/2 + R$ per GPU and gives training-time
+  fraction $1 - \delta/\tau - (\tau/2 + R)/M$; hot spares, elastic world size
+  with a global cursor, pipeline templates and preemptible training shorten
+  the restart.
+- Replica-group tolerance lets the other groups continue while one heals from a
+  peer, at a cost of $T\_{\text{heal}}/(G M)$ with
+  $T\_{\text{heal}} = S\_{\text{rg}}/\beta$; $G = 8$ and a 16 GB shard over
+  25 GB/s heal in under a second.
+- Goodput is productive step time over wall time, a ledger of checkpoint
+  stalls, rework and restart, jitter and stragglers, and queueing; the
+  first-order form is
+  $g = (1 - \delta/\tau)(1 - \lambda(R + \tau/2))$.
+- The notebook fits the rates and Garwood intervals, runs a 30-day Monte Carlo
+  from 64 to 131,072 GPUs, demonstrates replica recovery with torchft, and
+  closes the ledger within 5% of wall time.
+
+### Exercises <a id="exercises-10" name="exercises-10"></a>
+
+1. **(derive) The Garwood interval.** Compute the 95% Garwood interval for 419
+   events in 110,592 node-days and compare it with the point rate 3.79 per
+   thousand node-days; state how the interval widens when the exposure halves.
+1. **(derive) Where replica recovery stops winning.** Derive the heal time at
+   which replica recovery stops beating restart for $G = 8$, and the shard size
+   at which a 25 GB/s link reaches it.
+1. **(measure) Checksum detection delay.** Measure the detection delay of
+   `d2l.replica_checksum` for a flipped bit at different significance levels
+   and checkpoint periods.
+1. **(measure) Queueing by job size.** Measure the queueing delay by job size
+   in the public cluster trace and compare the delay of large jobs with the
+   small ones.
+1. **(check) The launch probability at scale.** Check that launching 4,096
+   nodes when each node is unhealthy with probability $q = 0.1\\%$ succeeds
+   with probability $(1 - q)^N$ from 6.1, and state how many retries or
+   exclusions make the first launch likely.
+1. **(open) A failure budget.** For a 100,000-GPU run, choose the checkpoint
+   interval, the number of spares and the checksum period that reach 90%
+   goodput, and defend each number from the formulas above.
+
