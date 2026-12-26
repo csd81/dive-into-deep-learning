@@ -1286,42 +1286,234 @@ and the zero-shot generative verifier.
 
 ## Sequential and Adaptive Test-Time Compute <a id="sec_lm_sequential_tts" name="sec_lm_sequential_tts"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "9.6 Sequential and Adaptive Test-Time Compute · T2 (T1 reduced)").
-Blueprint: docs/llm/blueprints/ch09_reasoning.md section 9.6; docs/llm/blueprints/ch09_reasoning.md section 9.7.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+DeepSeek-V4.1-Flash at low effort answers a `chain` problem in a few hundred
+tokens and at high effort in a few thousand, and on the easy problems the
+answers agree. One easy and one hard problem at the three effort levels, with
+their token counts and correctness, are the concrete example. A reasoning
+budget is a dial: it is set by an effort level at inference or by a length
+penalty at training, and the right setting is a frontier of accuracy against
+tokens by difficulty, not a single point. When is the long trace paying for
+anything, and can a model be trained to stop earlier without losing the hard
+problems? The closing points to a tool call in the middle of a trace, the
+interleaved thinking of [Section 27.3](24_chapter_lm-10-agents.md#sec_lm_agent_loops).
 
-**Idea:** A reasoning budget is a dial, set by an effort level at inference or by a length penalty at training, and the right setting is a frontier of accuracy against tokens, by difficulty, not a point.
-**Opening:** DeepSeek-V4.1-Flash at low effort answers a `chain` problem in a few hundred tokens and at high effort in a few thousand, and on the easy problems the answers agree. The concrete example is one easy and one hard problem at the three effort levels with their token counts and correctness. The open question: when is the long trace paying for anything, and can a model be trained to stop earlier without losing the hard problems? The closing points to a tool call in the middle of a trace.
-**Teaches:**
-- Effort levels as the deployed form of budget forcing: the API's `reasoning` field (a named level or a reasoning-token budget) on DeepSeek-V4.1-Flash, whose release encodes effort numerically in the prompt; gpt-oss's three levels set in the system prompt and Qwen3.8's `reasoning_effort` with `preserve_thinking` (earlier reasoning kept across turns) as two other deployed forms; budget forcing itself (truncate the thinking block at B tokens, or extend it by stripping the end-of-thinking marker and appending a wait token up to m times) as the mechanism underneath.
-- Adaptive allocation by difficulty: the marginal gain of one more sample, p_i(1 minus p_i)^n, is decreasing, so greedy allocation is optimal for a fixed total; small budgets fund the easiest problems first and nothing goes to p near zero; the practical rule uses a difficulty signal (agreement among four pilot samples, or their mean ORM score) fitted on validation and frozen before the test set, with the pilot tokens charged to every problem; a vote-lead stopping rule as the sequential form.
-- Overthinking: the first-correct-position of a trace and its tail fraction; length penalties in RL (R minus mu l) where mu is the exchange rate between accuracy and tokens, the slope of the frontier; a penalty on wrong answers rewards guessing, so the shipped schemes gate the penalty by correctness; the KL-regularized optimum tilts the policy by e^(minus mu l/beta).
-- Many samples from a small model against one answer from a larger one at equal FLOPs and at equal wall-clock (the size ladder 0.6B to 8B on the clean splits): the answer depends on difficulty and on the memory-bound decode of `sec_perf_model`.
-- One sentence: interleaved thinking (a tool result inside the trace) is the bridge to 10.3.
-**Derivation:** Allocation as a knapsack over problems: with a_i(n) equal to 1 minus (1 minus p_i)^n, the separable concave objective is maximized by spending where the marginal accuracy per token is highest; the continuous solution funds the set {p_i above lambda} with n_i equal to ln(lambda/p_i)/ln(1 minus p_i), and a uniform budget is optimal only when the p_i are equal. Smallest case: p equal to (0.05, 0.2, 0.5, 0.8) with a budget of 10 samples, where exhaustive search equals the greedy heap to 1e-12; 300 problems with p_i from Beta(0.5, 1) and a budget of 600 give greedy coverage 0.532 against 0.474 for two samples each (re-measure, seeded). The length-penalty case: with a_tau(l) equal to 1 minus e^(minus l/tau) and mu 0.004, the optimum l-star is tau ln(1/(mu tau)) for mu tau below 1 and zero otherwise, so tau in {10, 30, 100, 300} gives 32, 64, 92 and 0 tokens with accuracies 0.959, 0.882, 0.601 and 0: problems harder than 1/mu are abandoned. The vote-lead rule at p_A 0.8, p_B 0.2 and lead 3 errs with probability 0.0154 and stops after 4.85 samples on average.
-**Notebook:**
-1. Question: how do accuracy and tokens move with the effort dial by difficulty, and does a length penalty in training shift the frontier the dial traces?
-2. T1 arm (the reduced configuration): the effort dial is DeepSeek-V4.1-Flash-1017 through 1.7's `d2l.ChatAPI` at three effort settings on `chain` unseen and harder (500 each) and MATH-500 (public), with reasoning tokens, latency and correctness per item, recorded once (about 4,500 calls, `max_tokens` 16,384; see "Paid API calls") and replayed at T0 from `lm-effort-api-v1`; the committed thinking traces of Qwen3-1.7B (`lm-tts-budget-v1`: traces up to 6,144 thinking tokens with offsets, forced-answer completions at B in {256, 512, 1,024, 2,048, 4,096} and m in {0, 1, 2, 4} extensions) for the budget sweep; the allocation policy fitted on the 500-problem validation split and evaluated once on the 500-problem test split (`lm-alloc-policy-v1`, frozen); a live budget-forcing demonstration on 20 problems.
-3. T2 arm: a length-penalized continuation of 8.4's GRPO checkpoint (`lm-grpo-qwen3-1p7b-base`) with `d2l.length_reward(scheme='kimi')` for S steps (S set from 8.4's ledger so one arm costs a stated fraction of 8.4's training FLOPs), against a control continued for the same S steps without the penalty and against truncating the baseline with `d2l.budget_force` at B in {64, ..., 1,024}; a shortest-of-8 SFT arm and a concision self-distillation arm (the teacher is the same weights under `d2l.concise_prompt`, through 9.2's `OnPolicyDistiller`) are optional second measurements on committed logs.
-4. Checks: the `alloc-greedy`, `vote-lead` and `effic-penalty` cells above; `d2l.budget_force` on a stub engine emits exactly B thinking tokens when bound and at most B with two wait insertions; `d2l.length_reward` reproduces the paper's example (group lengths 100, 200, 300 give 0.5, 0, minus 0.5 for correct and 0, 0, minus 0.5 for wrong) and is permutation-invariant; the null test (a policy fitted on shuffled validation labels is no better than the best fixed configuration in at least 90% of 50 seeds); `d2l.match_budget` within 2%.
-5. Claim that survives noise: tokens rise with effort on every item while accuracy rises on hard items only, with paired intervals per item; the fitted policy beats the best fixed configuration at the same average cost on the test split, evaluated once per frozen policy, with five repeated validation splits reporting sign agreement; for the T2 arm, the penalized frontier dominates the truncated baseline on easy and medium strata and loses on the harder stratum, stated only if the matched-budget paired interval excludes zero and the T2 difference exceeds twice the T1 seed spread.
-6. Reused pieces: `d2l.load_tts_pool`, `d2l.answer_classes`, `d2l.majority_vote`, `d2l.accuracy_vs_cost` (9.5), `d2l.ProcessScorer` scores (9.4), `d2l.behavior_stats`, `d2l.eval_families`, `d2l.compute_matched_grid` (9.3), `d2l.grpo_train`, `d2l.verify_math` (8.4), `d2l.OnPolicyDistiller` (9.2), `d2l.Benchmark` for tokens per second, `d2l.ChatAPI` and `d2l.chat_batch` (1.7) for the effort dial, `d2l.paired_bootstrap`.
-7. The T1 reduction for the T2 arm (`scale='t1'`): the Qwen3-0.6B GRPO checkpoint (`lm-grpo-qwen3-0p6b`) with a LoRA continuation of 30 steps, 100 problems per stratum, three seeds (the yardstick for the T2 single seed); plots rebuilt from the committed T2 logs (`lm-effic-logs-v1`).
-**Figures:** `fig_lm_seq_budget` (accuracy and tokens against effort level and against forced budget, by difficulty stratum) (plot); `fig_lm_effic_frontier` (accuracy against tokens for the dial, the truncated baseline and the penalized arm, dominated points hollow, strata as panels) (plot); `fig_lm_seq_alloc_toy` (the greedy allocation on four problems, with the oracle dashed and labeled "needs correctness, not deployable"). Tables `tab_lm_seq_policy`, `tab_lm_seq_speed`, `tab_lm_effic_summary`.
-**Restate / forward:** 9.5's frontier and pools; 8.4's reward and trainer; 1.7's effort cell (tokens and latency only; accuracy against effort lives here); `sec_perf_model` and `sec_kv-cache` (FLOP-matched is not time-matched); `eq_kl_objective` and `eq_kl_optimum` from `sec_regularized` for the tilted optimum; `sec_mdl-constrained-optimization-duality` for mu as a multiplier; `subsec_rl_sequences_hacking` (a length reward on wrong answers is a loophole). Forward: 10.3 (interleaved thinking).
-**Exercises:** 9. Derive: the knapsack allocation and when a uniform budget is optimal (the Jensen second derivative n(1 minus p)^(n minus 2)((n plus 1)p minus 2)); the vote-lead error and stopping time at p_A 0.7, p_B 0.2, lead 2 (0.0755 and about 3.40); the abandoned-difficulty threshold at mu 0.004 (tau at least 250) and the longest funded trace 1/(e mu); the break-even query count Q-star equal to C_train/(2 N_ne Delta l), 1.19e5 queries at C_train 1e17, N_ne 1.4e9 and 300 tokens saved (arithmetic, not data). Measure: budget forcing against the effort dial on the same items; a flip-rate analysis of extension (answers that change from right to wrong and back); the size ladder at equal wall-clock. Check: the null test. Open: overthinking detection from the trace alone, without the gold answer.
-**Writer notes:**
-- Unlike the blueprint, budget forcing, allocation and efficient reasoning are one section ordered effort levels first, adaptive allocation second, length penalties third; no single named efficient-reasoning method is taught in prose; CRISP, L1 and Kimi k1.5 appear in Sources only as the current exemplars; the T2 notebook has two trained arms (control and penalized) with the shortest-of-8 SFT and concision arms as optional cells on committed logs.
-- The effort dial runs behind an API: pin DeepSeek-V4.1-Flash-1017 and one provider exactly as 1.7 does, and record the served id and provider per response. Count reasoning tokens from `usage` (they sit inside completion tokens and inside `max_tokens`, so a truncated trace is a missing answer, counted separately). The first-correct position and the overthinking statistics need the reasoning text: confirm at authoring that the pinned provider returns it, and otherwise compute them on the Qwen3-1.7B traces only. Latency through an API includes queueing, so the cost axis is tokens and latency is reported, not fitted. Confirm whether the release's numeric effort passes through the router; if only named levels do, use low, medium and high. The dial and the T2 arm are different models, so their frontiers are compared stratum by stratum, never read as one model's curve.
-- Budget forcing shifts the distribution: check for repeated n-gram loops after an extension; a truncated trace followed by a forced answer may still be empty, so count missing answers separately and charge the forced-answer prompt. Extension may not help a model that was not trained for it (s1's result is on a fine-tuned 32B model); a null result is then taught through the flip-rate exercise.
-- Evaluate a frozen policy once (`d2l.evaluate_policy` raises on reuse unless `force_reuse=True`, logged); the quiet version of test-set reuse is evaluating several variants on the test split, so use more validation splits instead. Charge the pilot samples that compute the difficulty signal to every problem. The `difficulty` field of `make_problems` is an oracle-like signal, reported but never selected by the fit.
-- Length penalties: a linear penalty on all answers rewards short wrong answers; `scheme='kimi'` and `scheme='correct_only'` gate by correctness; identical lengths in a group give reward 0.5 for all (guard). Measure length in tokens, never characters. Report accuracy on fixed-weight strata with non-attempts as failures; a single penalty weight is a product decision, so the deliverable is the frontier. Control for the extra training steps with the continued baseline. The 8.4 checkpoint may already be short; then the gain is small and the notebook says so, or the editor adds 9.3's SFT-then-RL checkpoint as a second baseline (editor's call).
-- The first-correct position depends on the extractor and on `Step` segmentation; the hand test fixes `chain` only; for free-form math report extractor agreement on 20 traces.
-- Library additions: `d2l.budget_force(engine, prompts, budget, extend=0, wait='Wait,', stop_note=None, answer_tokens=256, ledger=None)`, `d2l.vote_lead_stop(classes_stream, lead, min_n=2, max_n=64)`, `d2l.greedy_allocate(gain_fn, p, budget)`, `d2l.AllocationPolicy` (`.assign`, `.to_json`, `.from_json`, immutable after `freeze()`), `d2l.fit_allocation(val, configs, signal, n_bins, lam_grid, cost_cap=None)` (asserts no test id in `val`), `d2l.evaluate_policy(policy, test, charge_signal=True, n_boot=10000)`, `d2l.length_reward(correct, lengths, group_ids, scheme='kimi', mu=1.0, l_max=None)`, `d2l.first_correct_position`, `d2l.overthinking_stats`, `d2l.pareto_front(points, x='tokens', y='acc')` (10.5 builds `d2l.agent_pareto` on it), `d2l.match_budget`, `d2l.stratified_frontier`, `d2l.amortized_breakeven(c_train_flops, tokens_saved_per_query, n_ne)`, `d2l.concise_prompt`. The GRPO reward closure passes `group_ids` derived from prompt-major order (`idx // cfg.K`). Artifacts: `lm-tts-budget-v1`, `lm-alloc-policy-v1`, `lm-len-penalty-q17b`, `lm-effic-logs-v1`, the Qwen3-8B pool extension (fallback: drop 8B and use 4B as the larger model). Detail: blueprint ch09 §9.6 and §9.7.
-**Sources:**
-- Papers: [s1: Simple test-time scaling](https://arxiv.org/abs/2501.19393) (budget forcing; its result is on a fine-tuned 32B model); [Reasoning on a Budget: A Survey of Adaptive and Controllable Test-Time Compute in LLMs](https://arxiv.org/abs/2507.02076) (the survey that frames controllability and adaptiveness; the generic source for length control); [What If We Allocate Test-Time Compute Adaptively?](https://arxiv.org/abs/2602.01070) (verifier-guided adaptive allocation); [Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters](https://arxiv.org/abs/2408.03314) (compute-optimal allocation by difficulty; small model plus compute against a larger model); [Inference Scaling Laws](https://arxiv.org/abs/2408.00724) (compute-optimal inference); [Large Language Models Cannot Self-Correct Reasoning Yet](https://arxiv.org/abs/2310.01798) (revision without oracle feedback, the flip-rate caution); [Do NOT Think That Much for 2+3=?](https://arxiv.org/abs/2412.21187) (overthinking: redundant solution rounds on easy problems); [Kimi k1.5](https://arxiv.org/abs/2501.12599) (length rewards gated by correctness, long-to-short); [CRISP: Compressed Reasoning via Iterative Self-Policy Distillation](https://arxiv.org/abs/2603.05433) (the concision self-distillation arm's motivation; one current exemplar, not reproduced); [L1: Controlling How Long A Reasoning Model Thinks](https://arxiv.org/abs/2503.04697) (length-conditioned RL, the optional arm); [DeepSeek-V4.1 technical report](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf) (the effort dial's model); [gpt-oss-120b and gpt-oss-20b Model Card](https://arxiv.org/abs/2508.10925) (three named reasoning levels); [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388) (the thinking-budget mechanism; quote the passage).
-- Code and documentation: [s1 repository](https://github.com/simplescaling/s1) (generation and evaluation code, Apache-2.0, pin a commit); [DeepSeek-V4.1-Flash-1017 model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) (numeric reasoning effort in the prompt encoder); OpenRouter, [reasoning tokens](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens) (the `reasoning` field); [Qwen3.8 README](https://github.com/QwenLM/Qwen3.8) (`reasoning_effort` and `preserve_thinking`); [search-and-learn](https://github.com/huggingface/search-and-learn) (difficulty-stratified search); [Open R1](https://github.com/huggingface/open-r1) (length-reward recipes).
-- Courses, tutorials and blogs: Lilian Weng, [Why We Think](https://lilianweng.github.io/posts/2025-05-01-thinking/) (sequential revision and adaptive compute); Thinking Machines, [On-Policy Distillation](https://thinkingmachines.ai/blog/on-policy-distillation/) (the concision arm's mechanism); [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/) (reasoning lectures); [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) (test-time compute and reasoning models).
--->
+### Effort Levels and Budget Forcing <a id="seq-effort" name="seq-effort"></a>
+
+The deployed forms of the dial are effort levels. DeepSeek-V4.1-Flash takes a
+`reasoning` field through the API, a named level or a reasoning-token budget, and its
+release encodes effort numerically in the prompt; gpt-oss sets one of three
+levels in the system prompt; Qwen3.8 exposes `reasoning_effort` with `preserve_thinking`, which keeps earlier
+reasoning across turns. The mechanism underneath is **budget forcing**:
+truncate the thinking block at $B$ tokens and let the model answer, or extend
+it by stripping the end-of-thinking marker and appending a wait token up to
+$m$ times. The effort dial of the notebook runs through the `d2l.ChatAPI` of [Section 18.7](24_chapter_lm-01-pretrained.md#sec_lm_api), whose
+effort cell reports tokens and latency only; accuracy against effort lives
+here.
+
+Tokens are not all the cost. Reasoning tokens are counted from the API `usage`,
+and they sit inside the completion tokens and inside `max_tokens`, so a trace cut by
+the cap is a missing answer and is counted separately. Latency through an API
+includes queueing, so the cost axis is tokens and latency is reported, not
+fitted. Budget forcing shifts the distribution: an extended trace can fall
+into repeated n-gram loops, a truncated trace followed by a forced answer can
+still be empty, and extension may not help a model that was not trained for
+it; a null result is taught through the flip-rate exercise rather than hidden.
+
+### Adaptive Allocation by Difficulty <a id="seq-alloc" name="seq-alloc"></a>
+
+More samples help less as there are more of them. With $n$ samples already
+drawn for problem $i$, the marginal gain of one more is
+
+$$p\_i (1 - p\_i)^n,$$
+
+which is decreasing in $n$, so the objective is separable and concave and
+greedy allocation is optimal for a fixed total: at each step give the next
+sample to the problem with the largest marginal gain. Small budgets therefore
+fund the easiest problems first, and nothing goes to a problem whose $p\_i$ is
+near zero. The continuous solution spends on the set $p\_i \ge \lambda$ with
+
+$$n\_i = \frac{\ln(\lambda / p\_i)}{\ln(1 - p\_i)},$$
+
+and a uniform budget is optimal only when the $p\_i$ are equal. On four problems
+with $p = (0.05, 0.2, 0.5, 0.8)$ and a budget of 10 samples, exhaustive search equals the greedy heap
+to $10^{-12}$; with 300 problems whose $p\_i$ come from $\mathrm{Beta}(0.5, 1)$ and a budget of 600, greedy
+coverage is $0.532$ against $0.474$ for two samples each (seeded, to be re-measured).
+
+In practice $p\_i$ is unknown, so the rule uses a difficulty signal: agreement
+among four pilot samples, or their mean ORM score. The policy is fitted on the
+500-problem validation split, frozen, and evaluated once on the 500-problem
+test split; the pilot tokens that compute the signal are charged to every
+problem. `d2l.AllocationPolicy` is immutable after `freeze()`, with `to_json` and `from_json`; `d2l.fit_allocation` asserts that no
+test id is in the validation data; `d2l.evaluate_policy` raises on reuse unless `force_reuse=True`, and logs
+the reuse. The quiet version of test-set reuse is evaluating several variants
+on the test split, so the notebook uses repeated validation splits instead; a
+policy fitted on shuffled validation labels must be no better than the best
+fixed configuration in at least 90% of 50 seeds. The `difficulty` field of `d2l.make_problems` is an
+oracle-like signal, reported but never selected by the fit.
+
+The sequential form is a vote-lead rule: sample until one answer class leads
+by a fixed margin, then stop and return the leader. At $p\_A = 0.8$, $p\_B = 0.2$ and a lead of
+3, the rule errs with probability $0.0154$ and stops after $4.85$ samples on average;
+`d2l.vote_lead_stop` implements it. The greedy allocation on the four problems, with the oracle
+dashed and labelled "needs correctness, not deployable", is the toy of the
+section.
+
+### Overthinking and Length Penalties <a id="seq-overthinking" name="seq-overthinking"></a>
+
+A long trace can spend most of its tokens after the answer was already
+determined. The **first-correct-position** is where the answer first becomes
+correct, and the **tail fraction** is the share of the trace after it; `d2l.first_correct_position` and
+`d2l.overthinking_stats` compute both. The hand test fixes the segmentation for `chain`; for free-form
+math the extractor agreement is reported on 20 traces, and the position
+depends on the extractor and on the `Step` segmentation.
+
+Training can price length directly: add $-\mu l$ to the reward, where $\mu$ is the
+exchange rate between accuracy and tokens, the slope of the frontier. A linear
+penalty on all answers rewards short wrong answers, so the shipped schemes
+gate the penalty by correctness (`scheme='kimi'` and `scheme='correct_only'`), and identical lengths in a
+group give reward $0.5$ for all (a guard). Length is measured in tokens, never
+characters; accuracy is reported on fixed-weight strata with non-attempts
+counted as failures; a single penalty weight is a product decision, so the
+deliverable is the frontier, and the extra training steps are controlled by a
+continued baseline. The 8.4 checkpoint may already be short; then the gain is
+small and the notebook says so, or the editor adds the SFT-then-RL checkpoint
+of [Section 26.3](#sec_lm_reasoning_training) as a second baseline. A length reward on wrong answers is the
+reward-hacking loophole of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking). The KL-regularized optimum of [Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) and [Eq. 15.3.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_optimum)
+tilts the policy by $e^{-\mu l/\beta}$ beside the reward tilt, with $\mu$ acting as the
+multiplier of [Section 35.6](32_chapter_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality).
+
+The length-penalty case makes the abandoned tail concrete. With $a\_\tau(l) = 1 - e^{-l/\tau}$ and $\mu = 0.004$,
+the optimum of $a\_\tau(l) - \mu l$ is $l^\star = \tau\ln(1/(\mu\tau))$ when $\mu\tau \lt 1$ and $0$ otherwise; $\tau \in \\{10, 30, 100, 300\\}$ gives $32$, $64$, $92$
+and $0$ tokens with accuracies $0.959$, $0.882$, $0.601$ and $0$. Problems harder
+than $1/\mu$ are abandoned. `d2l.length_reward` reproduces the paper's example (group lengths
+100, 200, 300 give $0.5$, $0$, $-0.5$ for correct and $0$, $0$, $-0.5$ for
+wrong) and is permutation-invariant.
+
+### Many Samples from a Small Model against One Large Answer <a id="seq-ladder" name="seq-ladder"></a>
+
+A second frontier compares many samples from a small model with one answer
+from a larger one, at equal FLOPs and at equal wall-clock, along the size
+ladder from 0.6B to 8B on the clean splits. Whether the small model wins
+depends on difficulty and on the memory-bound decode of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model) and [Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache):
+FLOP-matched is not time-matched, because decode time is memory-bound rather
+than FLOP-proportional. The break-even query count for amortizing a training
+cost is $Q^\star = C\_{\text{train}}/(2 N\_{\text{ne}} \Delta l)$, which at $C\_{\text{train}} = 10^{17}$, $N\_{\text{ne}} = 1.4 \times 10^9$ and 300 tokens saved is $1.19 \times 10^5$ queries
+(arithmetic, not data); `d2l.amortized_breakeven` computes it. The Qwen3-8B pool extension is
+optional; its fallback drops 8B and uses 4B as the larger model. `d2l.match_budget` matches
+budgets within 2%, `d2l.stratified_frontier` builds the panels, and `d2l.pareto_front` marks dominated points
+hollow; the latter is the base on which 10.5 builds `d2l.agent_pareto`.
+
+### What the Notebook Measures <a id="seq-notebook" name="seq-notebook"></a>
+
+The notebook asks how accuracy and tokens move with the effort dial by
+difficulty, and whether a length penalty in training shifts the frontier the
+dial traces.
+
+The T1 arm is the effort dial: DeepSeek-V4.1-Flash-1017 through the `d2l.ChatAPI` of [Section 18.7](24_chapter_lm-01-pretrained.md#sec_lm_api)
+at three effort settings on `chain` unseen and harder (500 each) and MATH-500
+(public), with reasoning tokens, latency and correctness per item, recorded
+once (about 4,500 calls, `max_tokens` 16,384; see "Paid API calls") and replayed at T0
+from `lm-effort-api-v1`. The pinned model and one provider are recorded with the served id
+and provider per response; if the release's numeric effort does not pass
+through the router, low, medium and high are used. The budget sweep uses the
+committed thinking traces of Qwen3-1.7B (`lm-tts-budget-v1`): traces up to 6,144 thinking
+tokens with offsets, and forced-answer completions at $B \in \\{256, 512, 1024, 2048, 4096\\}$ and $m \in \\{0, 1, 2, 4\\}$ extensions.
+The allocation policy is fitted on the 500-problem validation split and
+evaluated once on the 500-problem test split (`lm-alloc-policy-v1`, frozen), and a live
+budget-forcing demonstration runs on 20 problems. `tab_lm_seq_policy` reports the frozen
+policy, `tab_lm_seq_speed` the tokens-per-second table of the generation paths, and the dial
+and the T2 arm are different models, so their frontiers are compared stratum
+by stratum, never read as one model's curve.
+
+The T2 arm is a length-penalized continuation of the GRPO checkpoint of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)
+(`lm-grpo-qwen3-1p7b-base`) with `d2l.length_reward(scheme='kimi')` for $S$ steps, with $S$ set from the ledger of Section 25.4 so
+that one arm costs a stated fraction of that training's FLOPs. It is compared
+with a control continued for the same $S$ steps without the penalty and with
+the truncated baseline produced by `d2l.budget_force` at $B \in \\{64, \ldots, 1024\\}$. A shortest-of-8 SFT arm and a
+concision self-distillation arm (the teacher is the same weights under `d2l.concise_prompt`,
+through the `d2l.OnPolicyDistiller` of [Section 26.2](#sec_lm_onpolicy_distillation)) are optional second measurements on committed logs.
+
+The checks are the allocation, vote-lead and length-penalty cells above; `d2l.budget_force`
+on a stub engine emitting exactly $B$ thinking tokens when bound and at most
+$B$ with two wait insertions; `d2l.length_reward` reproducing the paper's example and
+permutation-invariant; the shuffled-label null test; and `d2l.match_budget` within 2%. The
+claims that survive the noise are: tokens rise with effort on every item while
+accuracy rises on hard items only, with paired intervals per item; the fitted
+policy beats the best fixed configuration at the same average cost on the test
+split, evaluated once per frozen policy, with five repeated validation splits
+reporting sign agreement; and for the T2 arm the penalized frontier dominates
+the truncated baseline on the easy and medium strata and loses on the harder
+stratum, stated only if the matched-budget paired interval excludes zero and
+the T2 difference exceeds twice the T1 seed spread. `tab_lm_effic_summary` reports that
+matched-budget comparison.
+
+The reused pieces are `d2l.load_tts_pool`, `d2l.answer_classes`, `d2l.majority_vote` and `d2l.accuracy_vs_cost` from [Section 26.5](#sec_lm_parallel_tts), `d2l.ProcessScorer` scores from [Section 26.4](#sec_lm_verifiers),
+`d2l.behavior_stats`, `d2l.eval_families` and `d2l.compute_matched_grid` from [Section 26.3](#sec_lm_reasoning_training), `d2l.grpo_train` and `d2l.verify_math` from [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr), `d2l.OnPolicyDistiller` from [Section 26.2](#sec_lm_onpolicy_distillation), `d2l.Benchmark` for
+tokens per second, `d2l.ChatAPI` and `d2l.chat_batch` from [Section 18.7](24_chapter_lm-01-pretrained.md#sec_lm_api), and `d2l.paired_bootstrap`. The GRPO reward closure
+passes `group_ids` derived from prompt-major order (`idx // cfg.K`).
+
+The T1 reduction for the T2 arm (`scale='t1'`) is the Qwen3-0.6B GRPO checkpoint (`lm-grpo-qwen3-0p6b`)
+with a LoRA continuation of 30 steps, 100 problems per stratum and three
+seeds, the yardstick for the T2 single seed; the plots are rebuilt from the
+committed T2 logs (`lm-effic-logs-v1`).
+
+<!-- Figure slot: fig_lm_seq_budget: accuracy and tokens against effort level and against forced budget, by difficulty stratum. -->
+<!-- Figure slot: fig_lm_effic_frontier: accuracy against tokens for the dial, the truncated baseline and the penalized arm, dominated points hollow, strata as panels. -->
+<!-- Figure slot: fig_lm_seq_alloc_toy: the greedy allocation on four problems, with the oracle dashed and labelled "needs correctness, not deployable". -->
+
+### Summary <a id="summary-6" name="summary-6"></a>
+
+- Effort levels are the deployed form of budget forcing: the `reasoning` field of
+  DeepSeek-V4.1-Flash, the three gpt-oss levels, Qwen3.8's `reasoning_effort` with `preserve_thinking`;
+  budget forcing truncates the thinking block at $B$ tokens or extends it with
+  wait tokens up to $m$ times, and tokens rather than latency are the cost
+  axis.
+- Adaptive allocation is a concave knapsack: the marginal gain $p\_i(1-p\_i)^n$ is
+  decreasing, greedy is optimal, the continuous solution funds $p\_i \ge \lambda$ with $n\_i = \ln(\lambda/p\_i)/\ln(1-p\_i)$,
+  and a uniform budget is optimal only when the $p\_i$ are equal; the practical
+  policy uses a pilot difficulty signal, is frozen after validation and
+  charged the pilot tokens.
+- The vote-lead stopping rule at $p\_A = 0.8$, $p\_B = 0.2$ and lead 3 errs with probability $0.0154$
+  and stops after $4.85$ samples on average.
+- Overthinking is measured by first-correct-position and tail fraction; a
+  length penalty $R - \mu l$ gates by correctness because a linear penalty on wrong
+  answers rewards guessing, tilts the KL optimum by $e^{-\mu l/\beta}$, and with $a\_\tau(l)=1-e^{-l/\tau}$ and $\mu=0.004$
+  gives $l^\star = \tau\ln(1/(\mu\tau))$ for $\mu\tau \lt 1$ and $0$ otherwise.
+- Many samples from a small model against one large answer depend on
+  difficulty and on memory-bound decode: FLOP-matched is not time-matched, and
+  the break-even query count is $Q^\star = C\_{\text{train}}/(2 N\_{\text{ne}} \Delta l)$.
+- The notebook runs the API effort dial, the Qwen3-1.7B budget sweep, the
+  frozen allocation policy and the length-penalized GRPO continuation against
+  control and truncated baselines, with T1 reductions on Qwen3-0.6B and plots
+  rebuilt from committed logs.
+
+### Exercises <a id="exercises-6" name="exercises-6"></a>
+
+1. **(derive) The knapsack allocation.** Derive the greedy allocation from the
+   concavity of $a\_i(n) = 1 - (1 - p\_i)^n$ and the continuous solution $n\_i = \ln(\lambda/p\_i)/\ln(1-p\_i)$; show with the Jensen
+   second derivative $n(1-p)^{n-2}((n+1)p-2)$ when a uniform budget is optimal.
+1. **(derive) The vote-lead stopping rule.** At $p\_A = 0.7$, $p\_B = 0.2$ and a lead of 2,
+   derive the error probability and the expected stopping time; check the
+   values $0.0755$ and about $3.40$.
+1. **(derive) Abandoned difficulty.** With $\mu = 0.004$, find the $\tau$ at which a
+   problem is abandoned ($\tau \ge 250$) and the longest funded trace $1/(e\mu)$; check the
+   threshold of the length-penalty cases.
+1. **(derive) The break-even query count.** Show that $Q^\star = C\_{\text{train}}/(2 N\_{\text{ne}} \Delta l)$ and evaluate it at
+   $C\_{\text{train}} = 10^{17}$, $N\_{\text{ne}} = 1.4 \times 10^9$ and $\Delta l = 300$ tokens, checking $1.19 \times 10^5$; state why this is arithmetic, not
+   data.
+1. **(measure) Budget forcing against the effort dial.** On the same items,
+   compare `d2l.budget_force` at $B$ with the API effort levels; report accuracy, tokens,
+   missing answers and the flip rate after extension.
+1. **(measure) Flip-rate analysis of extension.** For extended traces, count
+   answers that change from right to wrong and back, and repeated n-gram
+   loops; say whether extension helps or hurts at each effort level.
+1. **(measure) The size ladder at equal wall-clock.** Compare 64 samples from
+   the 0.6B model with one answer from the 4B and 8B models at equal FLOPs and
+   at equal wall-clock; report the stratum where the ordering flips.
+1. **(check) The null test.** Fit the allocation policy on shuffled validation
+   labels and compare it with the best fixed configuration across 50 seeds;
+   confirm the null is no better in at least 90% of the seeds.
+1. **(open) Overthinking from the trace alone.** Detect redundant solution
+   rounds from the trace without the gold answer, using first-correct-position
+   and tail fraction on the committed traces; report precision and recall
+   against the gold labels and say what a deployed detector could use instead.
