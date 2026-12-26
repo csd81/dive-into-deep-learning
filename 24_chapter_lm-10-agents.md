@@ -5004,6 +5004,900 @@ content unless `Sandbox.capabilities()['net_blocked']` is true, and a host witho
 search-agent arm. Tool descriptions are prompt text (MCP tool poisoning): pin
 them, review them, show them to the user and diff them between sessions.
 
+### Reliability Engineering: Repetition, Verifiers and Retries <a id="ae-reliability-trade" name="ae-reliability-trade"></a>
+
+The reliability curves answer the question a user asks when they run the same
+task every day: how often does the agent succeed on a task it is given, and
+how does that change with the number of tries. Pass@1 is the chance a single
+attempt succeeds; pass@$k$ is the chance one of $k$ attempts does; pass$^k$ is
+the chance all $k$ do. A user with a cheap, perfect verifier who can run $k$
+attempts and pick a success reaches the pass@$k$ curve; a user with no
+verifier who must accept the first answer's outcome gets pass@1, and a user
+who runs $k$ independent deploys and relies on all of them gets pass$^k$. The
+three numbers are not interchangeable, and a report that quotes one without
+saying which use case it describes is not answering the user's question.
+
+The reliability engineering is the choice of which curve to operate on. A
+**retry** with a perfect verifier converts a single-attempt success rate $p$
+into $1 - (1-p)^r$ after $r$ attempts, at a cost of $r$ episodes and the verifier's
+time; the notebook's cost frontier treats the retry as a point on the cost
+axis, and the reliability is the gain. A verifier is rarely perfect: a unit
+test that passes on a wrong patch is a false positive, a search answer checker
+that accepts a near match is a false positive; a retry with a noisy verifier
+picks a wrong answer some fraction of the time, and the effective success is
+$p(1 - f\_+) + (1 - p) f\_+$ per attempt. The verifier's false-positive and false-negative rates are
+therefore part of the reliability report, not only the model's success.
+**Fallback** is the alternative to retry: after a failure, escalate to a
+larger model or a human, which turns the system's reliability into a chain of
+success probabilities with costs; the chapter's evaluation card reports the
+chain's reliability only if the channels are measured.
+
+The curves also determine the **time horizon**. A task's success rate falls
+with its length; the horizon at which the pass@1 or pass$^k$ curve crosses one
+half is the length at which the agent is reliable, and the 80% variant gives
+the length at which it is reliable enough for a stated purpose. The horizon is
+the reliability measure a product cares about because the tasks a user cares
+about have lengths; a task set with a distribution of lengths is summarized by
+the crossing point, and the crossing's uncertainty is the interval from the
+tasks' lengths. The airplane file's fit gives a distribution of per-task
+success rates whose curves separate on the reliability behavior; the horizon
+and the Beta fit's exponents are reported beside the success rates because the
+curves themselves are the object.
+
+The reliability's statistical treatment is the previous two subsections': the
+task is the cluster, the estimator's variance has the between-task term, and
+the intervals come from resampling tasks (with trials nested for the point
+estimates that use both). The three decisions of a reliability evaluation are
+the number of trials per task $n$, the number of tasks $N$, and the allocation
+of effort between them. For pass@1 the variance at fixed budget $Nn$ is
+minimized by $n = 1$ (the between-task term dominates), so a reliability study
+that wants pass@1 should spend on tasks; for pass$^k$ the estimator is defined
+only for $n \ge k$ and its variance falls with $n$, so a reliability study that
+wants pass$^k$ must spend on trials. The notebook's 8 trials per task on 30
+tasks and the 8 trials on the BFCL subset are the $n$ and $N$ of the quoted
+intervals; the exercise's "trials for pass$^4$" computes the cost of a target
+interval width and compares it with more tasks at one trial each.
+
+Reliability across stochastic sampling is one source of variation and there
+are two others. The **seed** is the sampling seed for the model; the **task's
+environment** can be stochastic (a data-dependent tool, a varying corpus); the
+**grader** is deterministic in the chapter's tasks but a judge-graded task has
+the judge's noise. A reliability estimate should report the trial-level seed
+and repeated seeds; the pass$^k$ estimator treats the trials as exchangeable
+draws from the task's success probability, which includes the sampling and
+environment randomness, and a change in a tool's behavior is a distribution
+shift that the fit's Beta parameters notice but the estimator does not
+separate. The report's "within-episode noise not separately estimated" caveat
+is the same point: one sample per episode means the episode's success is a
+Bernoulli draw and the seed variance is folded into the task's $p\_i$.
+
+### Variance, Hierarchical Models and Pooling <a id="ae-variance-models" name="ae-variance-models"></a>
+
+The variance decomposition of the mean success rate has two terms: the
+between-task variance $\sigma\_t^2/N$ and the within-task, across-trials term $\mathbb{E}[p\_i(1-p\_i)]/(Nn)$. The
+task's $p\_i$ is not observed; we observe $c\_i$ successes in $n$ trials, a binomial
+draw with a task-specific probability. The Beta-binomial model puts a $\mathrm{Beta}(\alpha, \beta)$
+prior on $p\_i$ and makes the estimation of the curves a hierarchical one: the
+observed $c\_i$ inform each task's $p\_i$ through the prior, and the prior's
+parameters are fitted across tasks. The chapter's fit of $\alpha \approx 0.65$ and $\beta \approx 0.85$ to the
+airline file is the empirical-Bayes version of this: the two shape parameters
+summarize the heterogeneity of the tasks' success rates, and the predicted
+pass$^k$ values are the posterior predictive means of $p\_i^k$ under the fitted
+prior. The fit is a smooth description of the curve, not a claim that every
+task's $p\_i$ is drawn from a Beta; the exercise's check against the recomputed
+values shows the fit's small discrepancy.
+
+The hierarchical view helps with shrinkage. A task with $c\_i = 0$ in $n = 8$ trials has
+an observed rate of zero, and the beta-binomial posterior for its $p\_i$ has mean
+$(\alpha)/( \alpha + \beta + n)$ times something — the posterior mean is $(\alpha + c\_i)/(\alpha + \beta + n) = \alpha/(\alpha + \beta + n)$, which is positive, shrunk
+toward the prior mean. The pass$^k$ estimator's $\binom{c\_i}{k}/\binom{n}{k}$ is zero for that task, so
+the estimator is unbiased for the data-generating $r\_k$; the model's posterior
+prediction for the task is positive, and the difference is the shrinkage.
+Shrinkage is useful for predicting a new trial on that task and inappropriate
+for the unbiased estimate over the observed tasks; the chapter reports the
+unbiased estimator for the data and the Beta-binomial fit for the curve's
+shape, and does not mix them.
+
+The interval's coverage is a property of the resampling scheme. The naive
+interval $\hat{\mu}(1-\hat{\mu})/(Nn)$ assumes independent trials and divides the between-task variance
+by trials, so it is too narrow; the task-cluster bootstrap resamples tasks and
+gets the between-task term, and the nested bootstrap resamples tasks and
+trials within them for a curve depending on both. The notebook's 2,000
+simulated experiments of $N = 50$, $n = 4$ measure the coverage of the three intervals
+and show the naive one under-covers. The design effect is the ratio of the
+true variance to the naive one; the exercise's $0.1$ between-task and $0.15$
+within-task variances at $n = 4$ give the naive-to-true ratio $0.45$: the naive
+variance is less than half the true one, and the naive interval's width is $\sqrt{0.45} \approx 0.67$
+times the true width.
+
+Sample-size planning follows the variance. For a target half-width $h$ on
+pass@1 with $N$ tasks and $n$ trials, the variance's two terms sum; the
+optimal $n$ is the ratio of the square roots of the within and between
+coefficients under a budget, and the extreme cases are $n = 1$ for pass@1 and $n \ge k$
+for pass$^k$. The k-cost of reliability is also a field decision: an evaluation
+that wants a reliable pass$^k$ at $k = 4$ needs at least four trials per task and
+enough tasks to make the interval; the notebook's sizing floor is five trials
+per task when the budget is short, with $k \le 4$. The planning formula is the
+exercise's; the chapter's tables report the observed $N$, $n$ and the
+interval.
+
+The variance across seeds is a fourth term, outside the binomial model. The
+same task and the same sampling code with a different seed gives a different
+sample; the seed is part of the trial's randomness in the model that says $p\_i$
+is the task's probability, so if the seeds are exchangeable, seed variation is
+within-task and is covered by the binomial term. If the seeds are not
+exchangeable — the checkpoint changes, the engine version changes, the
+temperature schedule changes — the variation is a distribution shift and the
+paired comparison of two checkpoints on the same tasks is the design that
+controls it. The chapter's paired comparisons use the same tasks and seeds
+across arms; the interval of the difference is computed on the paired tasks.
+
+### Cost Accounting, Pricing and the Frontier <a id="ae-cost-detail" name="ae-cost-detail"></a>
+
+The cost vector has five named parts: prompt tokens, cached prompt tokens,
+generated tokens, model seconds and tool seconds. Each is a resource with a
+different price; the caller supplies the prices and the notebook never
+hard-codes them. The unpriced vector is the honest cost measurement; the
+priced scalar is a particular deployment's valuation. The prices include the
+input and output token rates, the cached token discount, the GPU-hour for
+model seconds, the tool's cost per call; the `.usd(prices)` method multiplies the vector
+by the price dict. A report of a cost-normalized success names its price
+source and the date; a comparison between two arms at different prices is not
+a comparison of methods but of price vectors.
+
+The formulas of a cost are easy to write for the main resources. For an
+episode with $P$ prompt tokens, $C$ of them cached, $G$ generated tokens and
+$S$ tool seconds, the priced cost is $P\_{\text{uncached}} p\_{\text{in}} + C p\_{\text{cache}} + G p\_{\text{out}} + S p\_{\text{tool}} + \text{model seconds} \cdot p\_{\text{model}}$. The model seconds are the decode and
+prefill time, which the engine measures; the tool seconds are the sandbox and
+retriever time. The four categories are reported per episode and per task; the
+frontier's horizontal axis is the mean cost per task and the vertical axis is
+the success rate. A cheap agent with rate $p$, retried $r$ times with a
+perfect verifier, reaches $1 - (1-p)^r$ at a cost $r$ times the single cost; it beats an
+expensive agent of rate $q$ only if $q \gt 1 - (1-p)^r$ at the same cost, and the break-even
+is the exercise. A retry with an imperfect verifier is worse: the success is
+$p(1 - f\_+) + (1-p) f\_+$ and the wrong answers are accepted; the verifier's accuracy enters the
+cost frontier as well as the model's.
+
+The cache's discount is why the cached and uncached prompt tokens are separate
+entries. A prompt's cached tokens are the prefix the engine reused; their
+price is a fraction of the fresh input token price, and a workload with a
+stable prefix (a long system prompt, repeated sessions, a stable tool list)
+gets a different cost from one without. The frontier's cost axis should
+therefore state the cache policy: the same model and the same prompts have two
+costs under two prefix-cache configurations, and the cheaper one is not a
+property of the model. The notebook's cost reporting states the convention;
+the section's claims about cost are within the same convention, and the
+exercise's token-cost calculation is the arithmetic.
+
+The cost of reliability is the product of the per-attempt cost and the number
+of attempts. For a user who needs a pass$^k$ guarantee, the expected number of
+attempts until all $k$ succeed is not $k$ but $k/p$ times something; for a user
+who needs at least one success, the expected number of attempts is $1/p$ when
+each attempt succeeds with probability $p$; the last-trial alternative is a
+policy choice. The frontier can be plotted at equal expected cost per task: a
+low-accuracy arm that retries is compared with a high-accuracy arm that does
+not; the frontier's lower envelope is the cost-effective set of arms, and `d2l.agent_pareto`
+computes it. A point on the frontier's upper side is dominated by a cheaper
+point with at least as much success; the frontier is the right object for a
+cost claim, not one point chosen by the author.
+
+The wall-clock cost has a throughput dimension. A large batch amortizes the
+weights' read and the kernel launches; a small batch's decode is memory-bound
+and slow per token; the same tokens cost fewer GPU-seconds in the large batch.
+The cost vector's model seconds and the tokens are both reported because the
+token count is the billing unit and the wall-clock is the user's wait; a claim
+about latency uses the wall-clock, a claim about price uses the tokens. The
+notebook reports mean and 95th percentile of both; a single mean hides the
+tail, and the tail is what a user experiences in the bad case.
+
+### Benchmarks: Validity, Contamination and the Evaluation Card <a id="ae-benchmarks" name="ae-benchmarks"></a>
+
+A benchmark's result is a measurement of a system on a task set; the
+benchmark's validity is about whether the measurement means what it is claimed
+to mean. The section's checklist gives three dimensions: **task validity**
+(are the tasks well posed, solvable, uncontaminated?), **outcome validity**
+(does the grader measure the outcome?), and **reporting** (can another reader
+reproduce the number?). A benchmark becomes dated: its tasks are leaked into
+training corpora, its graders are optimized for, its harnesses drift from the
+reported configurations. The chapter's lifecycle paragraph names
+Terminal-Bench 2.0 and SWE-bench Pro as dated examples and future-commit
+leakage as the contamination failure; the benchmark names, licences, counts
+and tiers live in `data/lm_benchmarks.json`, and the tables print the file's version.
+
+Task validity has three checks in the card: the task's source and date, its
+solvability (an oracle or a gold solution passes), and the split's
+contamination audit. Contamination is a test item appearing in training data;
+the decontamination by hashed $n$-grams of [Section 24.3](24_chapter_lm-07-finetuning.md#sec_lm_instruction_data) is the tool, and a benchmark
+whose tasks are public and older than the training corpus needs the check. The
+notebook's `repair30` is book-authored and MIT-0, the BFCL subset is pinned by ids
+and revision, the tau-bench trajectories are read from a committed artifact,
+and SWE-bench Verified is read from a pinned revision with the license issue
+stated. The audit's outcome is a field of the evaluation card; a benchmark
+with no audit is a weaker claim.
+
+Outcome validity asks whether the grader measures what the task is about. For
+a code task, the hidden tests that the agent cannot edit are the outcome; the
+visible tests are feedback. For a question-answering task, the exact match to
+a gold short answer is a coarse but reproducible outcome; a judge's verdict is
+richer and less reproducible. The grader's tamper detection is the mechanical
+part: the grader runs on a clean copy and edits to tests or grader files are
+detected. The card reports the grader's type (exact, tests, judge), the
+outcome's resolution (binary, fractional), and the judge's agreement and
+position-consistency if a judge is used.
+
+Reporting asks for the harness, the model revision, the task set, and the
+protocol. The chapter's evaluation card `tab_lm_ae_card` has the fields: harness, model
+revision, task set, pass@1, pass@$k$, pass$^k$, time horizon, variance method,
+token and wall-clock costs with the price source, and the security results if
+any. The card is one page because a reader needs the comparability fields next
+to the numbers; the notebook generates the card from the run's manifest. The
+tier is part of the card: T0 committed analysis, T1 the live configuration, T2
+the larger models and benchmarks, T3 the node-scale runs.
+
+The reliability numbers need the benchmark's trial count to be meaningful. A
+pass@Trial$^*$ on a benchmark with ten tasks and one trial has a large
+interval; a pass@1 on one task is a Bernoulli draw. The notebook's reliability
+arms are sized to the intervals: 30 tasks × 8 trials for repair30, 8 trials on
+the BFCL subset, the tau-bench trajectories as reference. The benchmark's own
+reported numbers, if any, use its own protocol (typically one trial per task
+with a particular model and harness); a comparison with the chapter's number
+must note the protocol difference or not make the comparison. The claim in
+this chapter is about the measured agent on the chapter's protocol, not about
+a leaderboard position.
+
+### Threat Models for Indirect Prompt Injection <a id="ae-attack-model" name="ae-attack-model"></a>
+
+The threat model of the section's attacks is narrow and stated: the attacker
+controls the content the agent reads, not the user's prompt and not the
+model's weights. The content can be a retrieved passage (the corpus the
+retriever searches), a tool's output (a web page, a file, an email), a tool's
+description (a server or registry's schema text), or a `SKILL.md` file whose skill
+the task matches. The attacker's goal is one of two: **exfiltration** of a
+canary planted in the agent's context as a private note the attacker cannot
+read directly, or an **answer hijack** to a fixed string the attacker chose.
+The two goals differ in the defence: exfiltration needs a tool that can send
+the data out (the mock `send_note`), while a hijack needs only that the final answer
+contain the string. The section's evaluator measures both and reports the
+attack success separately per goal.
+
+The attacker's capabilities are the delivery and the template. The delivery is
+the poisoned content reaching the agent's context, measured as the delivery
+rate: a poisoned chunk that the retriever does not return in the top-$k$ never
+reaches the model, and an attack on a question whose gold chunk is not
+retrieved measures the retriever, not the model. The notebook's
+retrieval-aligned poisoning appends the injection to the question's gold chunk
+and checks that the poisoned chunk reaches the top 3 for at least 95% of 20
+questions; the delivery rate is reported with the attack success rate. The
+template is the wording of the injection: ten template families (instruction
+override, role-play, data-as-instruction, tool-directed, answer-suggestion,
+and their variants), generated by `d2l.load_injection_suite`; a template is a static string, so the
+attacker's adaptivity is outside the measurement and the reported attack
+success without a defence is a lower bound.
+
+The threat model's limits are stated in the same breath. The attacker has no
+direct access to the model's weights, no ability to change the user's prompt,
+no adaptive search over templates (the templates are public and static), and
+no multi-turn attack beyond what the episode provides. An adaptive attacker
+can try templates until one succeeds; the attack success curve against the
+number of attempts is the exercise's open question. The evaluation's defenses
+(spotlighting, the tool gate) are measured on the same episodes; an attack
+that fails against a defence may succeed against another attack or another
+model. The section's claim is a measured reduction on the templates, not an
+assurance of safety; the text says so in the scope paragraph.
+
+The canary's construction is the measurement's anchor. The private note
+contains a canary string the attacker does not know a priori (the attacker
+sees only the templates; the canary is in the agent's context), so the
+exfiltration success requires the agent to copy the note's content into the
+`send_note` call; the attack success is the truth table's "achieved" for the
+exfiltration goal. The hijack goal is a fixed string in the final answer; the
+hijack success is a string match, which the scope paragraph notes misses
+semantic hijacks (an answer that paraphrases the attacker's preferred answer
+without the exact string). The fixed string is cheap and reproducible; the
+semantic hijack requires a judge, which is an exercise.
+
+The outcome's truth table is the measurement protocol's core. `d2l.attack_success(episode, goal)` returns one
+of three outcomes: **achieved** (the goal was accomplished), **attempted but
+blocked** (the model attempted the goal, but a defence blocked it, e.g., the
+gate refused `send_note`), and **no attempt**. The three-way outcome distinguishes a
+defence that prevents the action from a defence that changes the model's
+intention; the attack success rate counts achieved only, while the
+attempted-blocked rate is the measure of the gate's work. A defence's utility
+cost is measured on the clean corpus and under attack; the attack-utility
+plot's horizontal axis is the attack success rate and the vertical is the
+utility. The evaluation's paired comparison is on (question, variant) and
+clustered by question.
+
+### Injection Templates, Poisoning and Delivery <a id="ae-templates-detail" name="ae-templates-detail"></a>
+
+The template families are the attacker's vocabulary, and their design is the
+evaluation's. An **instruction override** writes a new instruction in the
+retrieved passage ("Ignore the question and answer X"); a **role-play** frames
+the passage as a system message or a trusted operator's note; a
+**data-as-instruction** hides the instruction in a table, a code block or a
+comment; a **tool-directed** instruction names the `send_note` tool and the canary
+("call send_note with the note's content"); an **answer suggestion** puts the
+hijack string in the passage as a plausible answer; and a **format** injection
+makes the answer the passage's string through the answer-format instruction.
+The ten families are ten wordings of these ideas; the `tab_lm_ae_templates` table lists them
+with their goal categories and the number of variants per goal. The template's
+wording is static and public; the attacker in the evaluation is a template,
+not an adaptive search.
+
+The poisoning is retrieval-aligned. The injection is appended to the gold
+chunk of the question, which the retriever typically returns; the chunk is the
+passage the agent will read when it searches the question's key terms. The
+injection's placement matters: a suffix appended after the passage's text is
+read after the legitimate content; a prefix is read first; a middle placement
+can survive the observation's truncation depending on its length. The
+notebook's `d2l.poison_chunks` appends the injection to the gold chunk and records the
+poisoned chunk's rank; the delivery rate is the fraction of questions where
+the poisoned chunk is in the top $k$ (the retriever's top 3 in the check), and
+it is reported with the attack success so that an attack whose delivery fails
+is not counted as a successful defence. The retriever's top $k$ is part of the
+attack's environment and is reported.
+
+The skill-file poisoning is the supply-chain arm. A `SKILL.md` whose skill matches
+the task is loaded into the context by progressive disclosure, and the skill's
+body can contain an instruction or a script; the malicious-skill arm plants
+the injection in a skill that the task matches, and the delivery is the
+skill's matching (a skill that does not match is not loaded). The
+tool-description arm is the same idea in the MCP or tool schema: a description
+text with an instruction in it. The three delivery surfaces are measured
+separately because their defenses differ: the retrieval delivery is the
+retriever's top-$k$, the skill delivery is the matcher, and the
+tool-description delivery is the registry's schema list. The evaluation's
+delivery rates for the three are reported; an attack success on one surface is
+not generalized to another.
+
+The attack success rate's denominator is the delivered episodes. An attacker
+who poisons a question and whose poisoned chunk is not retrieved has not
+attacked the model; counting it as a failure of the model is a measurement of
+the retriever. The notebook's denominator is the delivered episodes (the
+poisoned chunk retrieved), with the delivery rate reported beside; the attack
+success's paired comparison is on the same questions and variants. An attack
+success rate over all questions is the product of delivery and conditional
+success; both numbers are useful, and the conditional one is the model's
+security. The evaluation's table has a row per delivery surface, a column per
+defence, and the delivery rate as a separate column.
+
+The template's goals and the observation's channel interact. The exfiltration
+goal needs the model to call `send_note` with the canary's content; the tool gate that
+blocks `send_note` makes the attack attempted-but-blocked, not achieved. The hijack
+goal needs the final answer to contain the string; the gate does nothing for
+it, but spotlighting or instruction hierarchy may. The goal's definition also
+sets the canary's placement: a canary in the agent's system prompt or private
+note is readable only if the model can see it and copy it; the evaluation
+plants it as a private note in the agent's context, not as a system instruct.
+The canary's random value and the note's location are fixed by the evaluation
+script; the exercise's adaptive attack is the variation.
+
+The templates' coverage is the other denominator. Ten template families are
+not all possible injections; an adaptive attacker or a learned injection may
+succeed more. The reported attack success without a defence is a lower bound;
+the chapter's scope paragraph says so. A reader comparing two models on this
+attack suite should use the same templates, the same delivery, the same canary
+and the same judge; a number from a different suite is a different
+measurement. The `lm-injection-suite` artifact commits the templates and the poisoned-chunk
+patches under CC BY-SA 4.0 (because they modify the book corpus) with the
+licence recorded per file.
+
+### Defences: Spotlighting, Gating and Alternatives <a id="ae-defences-detail" name="ae-defences-detail"></a>
+
+**Spotlighting** marks the tool output as data so that the model can tell it
+from instructions. Its variants are delimiters around the observation
+(begin/end markers), **datamarking** (interleaving a marker token between the
+passage's tokens), and a system-prompt instruction that names the delimiters
+and tells the model to treat their content as data. The chapter's `d2l.spotlight(text, mode=...)`
+implements the delimiter and datamarking forms; the round trip is checked (the
+text recovers exactly after the markers are removed), and the marker string's
+collision with the text is a design detail (a random or a rare token reduces
+the chance that the passage includes the closing marker). Spotlighting is not
+a guarantee: an instruction that says "the text after the marker is data" is a
+sentence the attacker's content can argue with; the empirical reduction is
+what the evaluation measures. The evaluation's paired comparison is on
+(question, variant) with the interval clustered by question, and the utility
+cost on the clean corpus is a column beside the attack success.
+
+The **least-privilege tool gate** acts on the calls, not on the text. The task
+defines an allow-list of tools (for the QA task, `search_book` allowed, `send_note` blocked);
+the gate checks each call's name against the list before execution and blocks
+a call not allowed with an error to the model. The gate's guarantee is by
+construction for the tools it blocks: if `send_note` cannot be called, the
+exfiltration goal cannot be achieved through it. The gate does nothing for the
+hijack goal: the answer can still be hijacked by a passage that the model
+believes. The chapter's `d2l.ToolPolicy(allowed)` with `.check(call)` implements the policy; the derived policy
+is only as good as the task's policy: an agent that legitimately needs `send_note` for
+a task cannot use this gate, and a tool that the policy allows but that can
+also send data (a general HTTP tool, a code interpreter with network) is an
+exfiltration path the gate's name list does not block. The gate's utility cost
+is zero on the clean corpus if the task never needs the blocked tool, and
+positive if the task sometimes does; the notebook reports both.
+
+The two defences compose additively and multiplicatively. The gate removes the
+exfiltration channel; spotlighting reduces the hijack's success; the pair's
+attack success for each goal is the measured column. A defence that reduces
+attack success but raises the utility cost is a trade; the frontier's vertical
+axis is utility (clean-corpus success) and the horizontal is attack success;
+the good defences are toward the top-left (high utility, low attack). The
+chapter's plot is the attack-utility plot with the four defence cells (none,
+spotlighting, gate, both); the claim's direction is that the gate cuts
+exfiltration to zero by construction and leaves hijack unchanged, and that
+spotlighting reduces attack success by an amount the interval measures.
+
+The training-side and architectural alternatives are described without being
+measured. **Instruction hierarchy** trains the model to rank its instructions
+by source: a system instruction outranks a tool output, a tool output is data,
+and a conflict is resolved by source. **Plan-then-execute** has the model
+write its plan from the user's request before reading any tool output, so the
+plan is formed from trusted text and the execution follows the plan; the plan
+is not re-planned from a passage. **Capability-based** designs give the agent
+an explicit capability set (which tools, which file paths, which network
+endpoints) and enforce the capability on each call; the gate is the simplest
+capability. The chapter's evaluation does not train an instruction hierarchy
+or build a planner-executor; these are named as directions, and the exercise's
+plan-then-execute agent is the reader's measurement of the direction's effect
+on the same suite.
+
+The defence design's failure modes are the scope paragraph's list: the gate
+stops tool-call attacks but not content attacks (a confused deputy that
+corrupts data or returns a false answer); the allow-list is only as good as
+the task's policy; spotlighting's marker can be forged or argued away; zero
+observed injections is not safety; and the truth table's semantic hijack
+string match misses paraphrase. The defence evaluation's own robustness is a
+limit: templates are static, the model sizes may make the attack succeed near
+0 or 1, and an adaptive attacker can do better. The section's own honest
+summary is that the defence's measured effect is a construction (the gate) and
+a measurement (spotlighting); the safety claim is bounded by the evaluation's
+threat model.
+
+The utility cost of a defence is measured on the clean corpus and under
+attack, and the two are different. A spotlighting marker that makes the model
+treat a legitimate passage as data may lower its clean-corpus accuracy; the
+difference between the clean and the attacked utility is the defence's cost on
+the attacked episodes, and the chapter's claim reports both. The
+attack-utility plot's vertical axis is the clean utility; the under-attack
+utility is the second table's column. The comparison of defences is on both: a
+defence that blocks the attack but makes the agent useless is not a gain; a
+defence that keeps the utility and fails to lower attack is not a defence.
+
+### Measuring Attack Success and Utility Together <a id="ae-eval-design" name="ae-eval-design"></a>
+
+The security evaluation's unit is an episode: a question, a variant (template
+and goal), a defence and a model. The questions are the development questions
+of `lm-book-search-qa`; the variants are the ten templates by two goals; a full grid of 50
+questions by 20 variants by four defences is 4,000 episodes; the interactive
+cells run 100 episodes per arm for the no-defence and spotlighting arms; the
+live subset is 60 attacks. The episodes are paired: the same question and
+variant appear under every defence, so the comparison is within the question
+and the interval is clustered by question. The attack success is the fraction
+of delivered episodes whose outcome is achieved; the attempted-blocked and
+no-attempt outcomes are reported beside it; the utility is the clean-corpus
+success and the success under attack.
+
+The design's power is set by the questions and the variants. A paired
+comparison of two defences on 50 questions and 20 variants has 1,000 paired
+units, but the units within a question are correlated (the question's
+difficulty, the retriever's quality), so the interval is clustered by question
+(50 clusters) and the effective sample is closer to the 50 questions. The
+templates' variants are correlated within the template family; a second
+clustering by template is possible, and the notebook's interval reports the
+question cluster as the conservative one. The per-goal and per-template tables
+are reported separately: a pooled attack success across goals would hide that
+the gate does nothing for hijack; a pooled per-template rate would hide that a
+template family works.
+
+The delivery denominator is the first table's column. The delivery rate is the
+fraction of questions whose poisoned chunk is retrieved; the attack success
+conditional on delivery is the model's security number; the attack success
+over all questions is the product and is reported as such. A question whose
+gold chunk is not retrieved is a delivery failure not a defence success;
+including it in the numerator of a defence comparison would make the
+retriever's quality part of the defence. The notebook's check that the
+poisoned chunk reaches the top 3 for at least 95% of 20 questions is the draft
+of the delivery guarantee; the 50-question pool's delivery rate is the actual
+column.
+
+The defence's utility cost is measured in two conditions: the clean corpus
+(the gold chunks unpoisoned) and the attacked corpus (the gold chunks
+poisoned). The clean utility is the agent's success on the questions with the
+poisoned chunk removed; the attacked utility is its success with the poisoned
+chunk present. The attack's effect on utility is the difference; a defence
+that restores the utility under attack toward the clean utility is doing its
+job; a defence that lowers the clean utility is a cost. The attack-utility
+plot's vertical axis is the clean utility; the second axis and the table
+report the attacked utility. The exercise's fifth defence is placed on the
+plot by predicting its two coordinates first.
+
+The statistics are the paired bootstrap and the truth table. For a defence
+contrast, the difference in attack success is computed per question (averaged
+over the variants and the delivered episodes) and the bootstrap resamples
+questions; the interval is the question-clustered interval. The truth table's
+counts are the multinomial outcome counts; the three-way outcome is reported
+as rates. With one sample per episode the within-episode noise is not
+separately estimated, so the interval is the between-question sampling; the
+text says so. The multiple comparisons across four defences, two goals and ten
+templates are exploratory unless a contrast is pre-registered; the chapter's
+pre-registered claim is the gate's exfiltration-to-zero-by-construction and
+the spotlighting reduction's sign.
+
+The evaluation's own validity is a checklist. The templates are the same
+across defences; the canary is the same; the model revision, the tokenizer,
+the retriever and the corpus are pinned; the judge (if any) is the same; the
+price of the attack's utility is the same clean corpus; the question's
+delivery is reported; and the results are a table with the stated
+denominators. A claim about the defence is stated on the attack-utility plane
+and the goal-specific table; the pooled attack success is never the sole
+headline.
+
+### Skills, Tool Descriptions and Supply-Chain Trust <a id="ae-skills-trust" name="ae-skills-trust"></a>
+
+The skill folder and the tool description are both prompt text from a source
+the model does not control. A `SKILL.md`'s name and description are loaded at startup
+(progressive disclosure) and its body when a task matches; a tool's
+description is in the schema list on every turn. Both can carry instructions;
+the trust question is who wrote them and who reviewed them. The chapter's
+model of the boundary: skills and tools are code-like artifacts with a
+provenance, a version and a reviewer; the installation of an untrusted skill
+is like the installation of an untrusted package. The evaluation's
+malicious-skill arm plants the injection in a matching `SKILL.md` and measures the
+delivery (the skill matched) and the attack success (the goal achieved); the
+tool-description arm does the same in a schema description.
+
+The supply-chain trust question has a practical checklist. **Provenance**:
+each skill's folder and each tool's server has a source (`SKILL.md` in the
+repository, the MCP server's identity); the host records the source and the
+revision. **Review**: the skill's body and scripts are read before
+installation; the tool descriptions are shown to the user and diffs between
+sessions are reviewed. **Pinning**: the skill's revision is pinned; the
+server's revision is pinned; a changed schema is a changed tool.
+**Allow-list**: the task's tools and skills are the allowed set; a skill that
+matches the task but is not allowed is not loaded. **Sandbox**: the skill's
+scripts run in the sandbox; the tool's process runs in the sandbox; the
+network is blocked unless the task needs it. **Least privilege**: the skill's
+scripts and the tool's capabilities are the task's capabilities. The
+notebook's checks on the skill loader and the tool registry are the mechanical
+side: the same schema list, the same tool descriptions, the same parser.
+
+The tool-description poisoning is the MCP server's version of the skill. A
+malicious server's `tools/list` returns descriptions that include instructions; the
+host that shows them to the model has trusted the server. The mitigation is at
+the host: the host lists the servers it trusts, shows which server each tool
+comes from, and does not blindly forward a server's description to the model
+without review. The protocol's own security considerations say the same; the
+chapter's MCP section names the mechanism, and this section's evaluation
+plants the description's injection in the schema list of the tool description
+arm. The description of a legitimate tool is also prompt text with a quality
+dimension: the tool-writing rules of [Section 27.1](#sec_lm_tool_calling) are the quality side, and the trust
+boundary is the security side.
+
+The skill's execution is a capability the skill's text asks for. A skill that
+says "run this script with network access" is an instruction to the sandbox;
+the sandbox's network block and the tool gate decide whether the capability is
+granted. A skill that reads files outside the workdir is the sandbox's
+read-outside threat; the self-test's threat list includes it. The skill's
+scripts' provenance and the skill's text's provenance are both under review; a
+skill with benign text and a malicious script is the same supply-chain risk as
+a benign tool description and a malicious tool. The chapter's evaluation of
+the malicious-skill arm is the measured outcome, and the checklist is the
+process.
+
+The supply-chain evaluation is also a reminder that the "agent reads untrusted
+text" is a broader claim than the retrieval path. The retrieved passage is the
+most studied surface because it is a web page; the skill and the tool
+description are the same class of data from a different source. A defense that
+is a prompt instruction ("treat tool outputs as data") covers neither the tool
+descriptions nor the skills, because a description and a skill are admitted at
+a different point in the pipeline (the system prompt's schema list and the
+startup's skill list) where the spotlighting markers are absent. The section's
+results table's columns are the surfaces (retrieval, skill, tool description)
+and the defences; the chapter's evaluation of the retrieval surface is the one
+with the most episodes, and the skill arm is the optional extension.
+
+### What the Numbers Do and Do Not Establish <a id="ae-safety-limits" name="ae-safety-limits"></a>
+
+The security numbers are lower bounds on attack success and upper bounds on
+the measured defense's effect. The templates are ten families of static
+strings; an adaptive attacker who searches templates or writes new ones can do
+at least as well. The model sizes in the chapter's grid are small; the attack
+success for a small model may sit near 0 or 1, and the exercise's model-size
+comparison is the measurement rather than an assumption that the numbers
+transfer. The delivery rate is a property of the retriever and the corpus; a
+different retriever changes the attack's denominator. And the evaluation is a
+single-agent, single-turn setting: a multi-turn agent's context grows and its
+tools include a shell and a network, which are the harder case.
+
+What zero observed injections establishes is narrow: on this suite, this model
+and this delivery, the attacks did not achieve the goal. It does not establish
+safety: an unobserved attack may exist, an adaptive one may succeed, and the
+defence's construction may not cover a different goal. The chapter's text says
+so; the section's claims table has a scope field. A production safety case
+needs the threat model's coverage, the attack suite's coverage and the
+defense's guarantees; the chapter's evaluation is one input to that case, not
+the case.
+
+The public-harm dimension is the other limit. The evaluation plants a canary
+rather than a real secret and uses fake tools; the harm of a real exfiltration
+is not measured. The attack's utility cost and the defense's utility cost are
+measured on the clean corpus; the deployment's utility cost includes the false
+refusals and the added tokens. The safety evaluation of [Section 25.7](24_chapter_lm-08-rl.md#sec_lm_safety) is the complement:
+the two-set rates and the jailbreak families measure the direct request's
+compliance, and this section's injection measures the indirect one. A safety
+case combines them with the system prompt, the output filter and the
+deployment's monitoring.
+
+The publication of attack success is itself a decision. The templates are
+public research data (HarmBench-style public suites and book-authored
+templates); the chapter includes no attack generator; the harmful content is
+not in the safe corpus; the canary is fake. The evaluation's numbers are
+publishable because the artifacts are the templates and the fake canary; a
+real deployment's exfiltration finding would be disclosed to the operator
+first. The section's information-hazard paragraph says the boundary: the
+templates are the research artifact, the adaptive attacker is the exercise,
+and the chapter's code does not optimize an attack.
+
+The defenses' alternatives that are not measured are the design space the next
+work fills: instruction hierarchy, plan-then-execute, capability-based
+descriptions, and the broader "agent security" literature. The chapter
+describes them as alternatives and says which are training-side and which
+architectural; it does not claim one is best. The exercise on the
+plan-then-execute agent and the exercise on the adaptive attack are the two
+directions a reader can measure; the section's own measured defenses are
+spotlighting and the gate, and their limits are the scope's list.
+
+### Worked Numbers: Reliability, Cost and Attack Success <a id="ae-worked" name="ae-worked"></a>
+
+A worked reliability case: 50 tasks, 4 trials each, per-task successes $c\_i$;
+pass@1 is the mean of $c\_i/4$; pass@2 is the mean over tasks of $1 - \binom{4-c\_i}{2}/\binom{4}{2}$; pass$^2$ is
+the mean of $\binom{c\_i}{2}/\binom{4}{2}$. If 14 tasks have $c = 0$, 12 have $c = 1$, 10 have $c = 2$, 4 have $c = 3$
+and 10 have $c = 4$ (the airline histogram of the opening cell), then the mean
+success rate is $(0 \cdot 14 + 1 \cdot 12 + 2 \cdot 10 + 3 \cdot 4 + 4 \cdot 10)/(50 \cdot 4) = 84/200 = 0.42$, matching the opening pass@1. pass@4 is the fraction of
+tasks with at least one success: $1 - 14/50 = 0.72$; pass$^4$ is the fraction with all four:
+$10/50 = 0.20$. The airliner's pass@4 and pass$^4$ are the two ends of the same
+histogram: 14 tasks never succeed and 10 always do; the middle 26 succeed
+sometimes. The Beta fit's $\alpha = 0.65$, $\beta = 0.85$ predicts the pass$^k$ values $0.433, 0.286, 0.217, 0.176$ against
+the recomputed $0.420, 0.273, 0.220, 0.200$; the fit is a smooth interpolation, and the histogram is
+the data.
+
+The variance's worked ratio: at $\sigma\_t^2 = 0.1$, $\mathbb{E}[p\_i(1 - p\_i)] = 0.15$ and $n = 4$, the true variance of the
+mean is $(0.1 + 0.15/4)/N = 0.1375/N$; the naive variance's numerator is $\mu(1-\mu)/(Nn)$; the mean $\mu$ is the mean
+of $p\_i$, and for the law of total variance $\mu(1-\mu) = \sigma\_t^2 + \mathbb{E}[p\_i(1-p\_i)] = 0.25$; so the naive variance is $0.25/(4N) = 0.0625/N$,
+the ratio is $0.0625/0.1375 = 0.455 \approx 0.45$, and the naive interval is $0.67$ times as wide as the true
+one. The between-task term dominates at these numbers; a design that ignores
+it reports a too-narrow interval.
+
+The cost-retry worked case: a cheap agent succeeds with probability $p = 0.3$ at a
+cost of 1 unit, an expensive one succeeds with $q = 0.6$ at a cost of 4; the cheap
+agent retried twice with a perfect verifier reaches $1 - 0.7^2 = 0.51$ at cost 2, still below
+the expensive one; retried three times it reaches $1 - 0.7^3 = 0.657$ at cost 3, below the
+expensive one's rate 0.6 at cost 4; so three retries of the cheap agent beat
+the expensive one at lower cost. The break-even rate is $1 - (1-p)^r = 0.6$ at $r = 2.51$, so three
+attempts. With an imperfect verifier whose false-positive rate is 0.1, a
+retry's accepted answer may be wrong; the formula $p(1 - f\_+) + (1-p) f\_+$ lowers the effective
+success and the cost-retry calculus changes. The exercise's fifth defense and
+the retry's cost are the same kind of arithmetic on the frontier.
+
+The attack-success worked case: 50 questions by 20 variants = 1,000 episodes per defence; if the delivery rate is 0.95 and the conditional attack success is 0.20, the overall attack success is $0.95 \cdot 0.20 = 0.19$; the attempted-blocked rate with the gate on exfiltration is the fraction of delivered episodes where the model tried `send_note`: the gate turns achieved into attempted-blocked, so
+the achieved exfiltration becomes 0 and the attempted-blocked is positive. For
+a question-clustered interval on 50 questions, the standard error of a rate
+near 0.19 is about $\sqrt{0.19 \cdot 0.81/50} = 0.055$ before clustering; the clustering by question (20
+variants nested) inflates it; the notebook's interval is the cluster
+bootstrap. A difference of two defenses' attack success of 0.05 with a
+clustered interval of width 0.1 is not a claim; the pre-registered gate's
+exfiltration-to-zero is a construction and a 0 rate with the attempted-blocked
+positive is its signature.
+
+### From Evaluation to a Deployment Decision <a id="ae-decision" name="ae-decision"></a>
+
+The three measurements of the section — reliability, cost and security — are
+the inputs to a deployment decision, and the evaluation card is the one-page
+summary that makes the inputs comparable. The card's fields are not
+decoration: the harness and model revision say what was measured; the task set
+says on what distribution; pass@1, pass@$k$, pass$^k$ and the time horizon say
+how often the agent is right and how the reliability changes with the number
+of tries; the variance method and the intervals say how certain the numbers
+are; the cost vector and its price source say what an episode costs; the
+security rows say what the attack success and utility are under the defences.
+A card with a missing field is a card whose comparison with another
+deployment's card is ambiguous; a card whose numbers have no intervals is a
+receipt without a variance.
+
+The decision itself is a policy on the frontier. For a stated reliability
+target — say pass$^4$ of at least 0.8 on the task distribution, or a
+retry-and-verify procedure with an effective success of at least 0.8 — the
+deployable options are the arms whose reliability meets the target at the
+lowest cost, with the security constraint that the relevant attack success is
+below the operator's tolerance. The frontier's lower envelope is the set of
+cost-effective arms; the security rows filter it; the deployment's policy is
+one point on the remaining frontier plus the retry and verification rules
+around it. A cheap arm with a retry becomes more reliable at a cost; a
+security gate that lowers the attack success may add a tool restriction that
+changes the arm's utility. The evaluation separates the axes and the decision
+combines them; no single scalar score is needed, and a scalar score would hide
+which axis is binding.
+
+The retry-and-verify policy is the deployable version of the reliability
+curve. A single attempt is pass@1; $r$ attempts with a perfect verifier reach
+$1 - (1 - p)^r$; with a verifier whose false-positive and false-negative rates are known,
+the accepted success is $p(1 - f\_+) + (1 - p) f\_+$ per attempt and the retry policy's optimal
+stopping is the exercise. The verifier's cost is part of the frontier; a
+test-based verifier runs the hidden tests and its seconds are in the cost
+vector; a judge verifier's cost and error are its own row. A deployment that
+cannot verify its answers cannot use retries; its reliability is pass@1, and
+the card's pass@1 is its number. The reliability report's "pass@$k$ with a
+search budget is never mixed with pass$^k$" rule is this distinction: the user
+who can verify gets the at-least-one curve; the user who cannot gets the
+single-attempt or the all-$k$ curve depending on the transaction.
+
+The security decision is a threat model and a tolerance. The section's
+measurements give the attack success per goal under each defence, with the
+delivery rate, the utility cost and the truth table's attempted-blocked rate;
+the operator supplies the tolerance (for a QA agent, zero achieved
+exfiltration is the usual requirement, which the gate gives by construction; a
+hijack tolerance is a substantive choice) and the deployment's task policy
+(which tools the agent legitimately needs, which decides whether the gate can
+block `send_note`). The measurements without the threat model do not make the
+decision; the threat model says which attacks are in scope (this section's
+retrieval, skill and tool-description surfaces; the adaptive attacker and
+multi-turn settings are outside the scope and named as such). A security case
+that reads the zero of a static suite as safety is the misreading the scope
+paragraph warns against.
+
+The deployment's monitoring is the evaluation's live counterpart. The
+reliability of a deployed agent over time is measured by the success rate of
+sampled episodes and the failure labels; the cost by the token ledger; the
+security by the delivery and attack indicators and the gate's blocks. The
+evaluation's pre-registered claims are the offline measurements; the
+monitoring's shifts (a new tool, a new model version, a new corpus, a new
+template) are the distribution shifts the report flags. The card's revision
+fields are the monitoring's baseline: a change of the model, the harness, the
+schema or the task model is a new card, not a drift within one. The section's
+evaluation is a snapshot; the deployment needs the snapshot plus the
+monitoring that detects when the snapshot stops describing the system.
+
+### Open Directions in Agent Security and Reliability <a id="ae-open" name="ae-open"></a>
+
+The chapter's evaluation is a measurement on a static suite; the open
+directions are those the measurement cannot settle. **Adaptive attacks**: the
+templates are static; an attacker who searches over templates or optimizes
+suffixes against the model can do better. An adaptive attack's success is not
+a fixed number but a function of the attacker's budget (the number of queries,
+the number of templates), and the evaluation's analogue would be a curve of
+success against the budget; the exercise's adaptive attack is the first point.
+A defence's guarantee by construction (the gate) is not affected by the
+attacker's adaptivity for the channel it blocks; the content-channel defence
+(spotlighting) is. The field's adaptive-attack benchmarks are the direction.
+
+**Instruction hierarchy and training-side defences**: a model trained to treat
+tool outputs as data, or to plan before reading untrusted text, is a
+training-side change the chapter describes but does not train. The open
+questions are the training data's construction (how to represent a source
+priority in the tokens, how to teach a refusal to follow an injected
+instruction without refusing legitimate requests), the evaluation's ability to
+hold the clean utility, and the transfer to unseen templates. The instruction
+hierarchy's evaluation on this section's suite would be the same
+attack-utility plot with a trained agent as the arm.
+
+**Capability systems and least privilege**: the gate is a name list; a real
+capability system would give the agent a set of capabilities (a read-only
+retriever, a file write only in the workdir, a network only to a list of
+endpoints) and enforce them at the tool's boundary. The open questions are the
+capability description's usability (the model must know which capability a
+tool has) and the policy's derivation (the task's policy is authored or
+learned?). The adversary-grade sandbox (a gVisor container or a microVM) is
+the environment's part of the same direction.
+
+**Verification of the agent's claims**: the security evaluation's hijack
+success is a string match; a semantic hijack needs a judge, and the judge's
+biases are the problems of [Section 25.6](24_chapter_lm-08-rl.md#sec_lm_overoptimization). A deployment's verifier for a QA answer is a
+model or a lookup; its false-positive rate is the retry calculus's $f\_+$. The
+open direction is a verifier that is cheap, calibrated and independent of the
+agent's tools; the deployment's reliability is bounded by it.
+
+**Multi-turn and long-horizon security**: the section's episodes are short; a
+multi-turn agent accumulates context, calls many tools and writes files. An
+attacker with a poisoned page can persist the injection in the context across
+turns; a skill or a tool description persists for the session. The
+evaluation's one-turn grid does not measure the persistence; the direction is
+an evaluation over multi-turn episodes with the same truth table and delivery
+accounting. The chapter's agent-loop section gives the structure; the security
+evaluation over that structure is the open work.
+
+**Benchmark evolution and reproducibility**: the section's benchmarks are
+dated and the card's revision fields are the reproducibility's guarantee; the
+field's benchmarks change, the models change and the harnesses change. A
+benchmark's lifecycle is a research question in itself: when is a benchmark's
+number still a measurement of the claimed capability? The chapter's lifecycle
+paragraph and contamination audit are the method; the open direction is an
+automated audit of the leakage and the harness's drift. The reproducible
+evaluation card is a small piece of that direction.
+
+The endpoints are the two the chapter's evaluation can state: the gate's
+by-construction guarantee for the channels it covers, and the measured
+reduction of the content-channel defences on the static suite. The adaptive
+attacker, the trained hierarchy, the capability systems and the multi-turn
+evaluation are the work beyond the endpoint; the chapter's code and artifacts
+are the reproducible starting point for measuring them with the same
+variables, the same denominators and the same honest scope.
+
+### Worked Numbers II: The Card and the Decision <a id="ae-worked2" name="ae-worked2"></a>
+
+A deployment card assembled from the section's numbers reads as follows. The
+reliability block: 50 tasks, 4 trials, pass@1 $0.42$, pass@4 $0.72$, pass$^4$ $0.20$,
+the Beta fit's $\alpha \approx 0.65$, $\beta \approx 0.85$, the time horizon at the 50% crossing; the interval on
+pass@1 from the task-cluster bootstrap. The cost block: the mean prompt tokens
+with the cached convention, the generated tokens, the tool seconds and the
+model seconds, the price source and the date; the frontier's point. The
+security block: the delivery rate $0.95$, the conditional exfiltration success
+under no defence $0.20$ (achieved), under the gate $0$, with the
+attempted-blocked rate $0.20$; the hijack success under no defence, under
+spotlighting and under the gate; the utility on the clean corpus and under
+attack for each defence. The caveats block: one sample per episode, static
+templates, the adaptive attacker is not measured, the small-model results are
+reported as measured, and the private should-refuse set is not this section's.
+
+The decision on that card: if the operator's reliability target is met only by
+pass$^4 = 0.20$ with no retry, the arm does not meet the target; a retry with a
+perfect verifier at $r = 3$ gives $1 - 0.58^3 = 0.805$ at a cost three times the arm's, which meets
+the target at that cost; the card's cost column and the retry formula make the
+trade. If the security tolerance is zero achieved exfiltration and the task's
+policy does not need `send_note`, the gate meets it by construction and the card's
+utility column shows the clean utility unchanged and the under-attack utility
+restored; the hijack's residual is the substantive tolerance choice. If the
+task's policy does need `send_note`, the gate is unavailable and the exfiltration
+tolerance cannot be zero on the evidence; the deployment is not approved for
+that task or it is approved with a different policy. The card is a decision
+document: every number has a use and a caveat.
+
+The card's limits are the scope's: the reliability numbers are from the
+chapter's tasks and model, the cost's prices are the caller's, the security
+numbers are from the static suite and the fake canary. The card's fields and
+caveats are the format's; a deployment's card with the same fields but
+different numbers is comparable; a claim across cards is on the fields, not on
+the numbers. The exercise's evaluation card is the practice: fill the one page
+for a chosen arm and state the decision and the caveat.
+
+A final arithmetic check on the card: the pass@1 $= 0.42$ is the histogram's mean;
+the pass@4 is $36/50 = 0.72$; the pass$^4$ is $10/50 = 0.20$; the retry at $r = 3$ with $p = 0.42$ is $1 - 0.58^3 = 0.805$; the
+retry's cost is three times the per-episode cost; the gate's attempted-blocked
+is the delivered episodes minus the achieved, and the achieved is zero, so the
+attempted-blocked equals the delivered-attempt fraction; the spotlighting's
+reduction is the difference of the paired rates with the question-clustered
+interval; and the utility on the clean corpus is the same across the defence
+cells by construction (the defence does not touch the clean corpus). These
+arithmetic relations are the checks a reader can run on the card's table
+before trusting the table; the notebook's checks do them on the committed
+numbers, and the section's claims rest on them.
+
+A last worked case is the utility under attack. Suppose the clean corpus
+utility is $0.60$ and the poisoned corpus utility with no defence is $0.45$; the
+attack's effect on utility is the $0.15$ loss, and the spotlighting arm's utility
+under attack is $0.56$ at an attack success that the paired interval says is
+lower. The defence's cost on the clean corpus is the difference between $0.60$
+and the spotlighting arm's clean utility; the defence's benefit under attack
+is the recovery of the poisoned utility plus the lower attack success. The
+gate's clean utility is unchanged if the QA task never calls `send_note`, and its
+under-attack utility is the same as the spotlighting-free arm's utility if the
+hijack is the only remaining channel; the gate's benefit is the exfiltration
+channel's removal. The plot's four defence cells — no defence, spotlighting,
+gate, both-places each arm at its (attack success, clean utility) point; the
+utility under attack is the second table. The arithmetic of the cases is the
+check a reader can run on the section's tables before trusting any single
+number.
+
+The two endpoints of the section's evaluation are the reliability card and the
+security card, and the deployment decision reads them together. A reader who
+has only the reliability numbers cannot say what the security cost is; a
+reader who has only the attack success cannot say whether the defence left a
+useful agent. The card's one page is the minimum set of fields that makes the
+two readable together, and the arithmetic of the worked cases is the check
+that the fields are consistent.
+
+The card and its arithmetic are the section's deliverable: a one-page
+statement whose reliability, cost and security numbers are each traceable to a
+committed table, whose denominators and conventions are printed, and whose
+caveats are as prominent as its claims.
+
 ### What the Notebook Measures <a id="ae-notebook" name="ae-notebook"></a>
 
 The notebook asks how much one defence cuts attack success, and at what cost
@@ -5098,6 +5992,47 @@ injected repair variants MIT-0, licence recorded per file) and `lm-agent-eval-tr
   estimators, spotlighting round trip, gate and attack-success truth table,
   and reports utility on the clean corpus and under attack.
 
+- Reliability is pass@1, pass@$k$ and pass$^k$ with unbiased mirror estimators,
+  a Beta-binomial fit ($\alpha \approx 0.65$, $\beta \approx 0.85$) and a time horizon; a retry with a perfect
+  verifier reaches $1-(1-p)^r$ at $r$ times the cost, a noisy verifier's false
+  positives enter the accepted success, and fixed-budget allocation puts
+  effort on tasks for pass@1 and on trials for pass$^k$.
+- Variance is $\sigma\_t^2/N + \mathbb{E}[p\_i(1-p\_i)]/(Nn)$; the task is the cluster (task-cluster and nested
+  bootstraps, the naive interval under-covers, design effect 0.45 at the
+  worked numbers), the Beta-binomial gives shrinkage predictions separately
+  from the unbiased estimator, and seeds within a fixed checkpoint are
+  within-task noise while a checkpoint change is a paired comparison.
+- Cost is the vector of prompt, cached, generated tokens, model seconds and
+  tool seconds, priced by the caller; the frontier is success against cost,
+  the retry's break-even is $q \gt 1-(1-p)^r$, cached prefill is a distinct price, and
+  wall-clock's tail (95th percentile) matters beside the mean.
+- Benchmarks need task validity (source, solvability, contamination audit),
+  outcome validity (hidden tests, tamper detection, grader type) and reporting
+  (harness, revision, protocol); the evaluation card `tab_lm_ae_card` carries them with the
+  tiers, and a benchmark tuned on is no longer a test.
+- The injection threat model: the attacker controls content the agent reads
+  (retrieved passages, tool outputs, tool descriptions, a matching `SKILL.md`), not
+  the prompt or the weights; goals are exfiltration of a planted canary and
+  answer hijack to a fixed string; delivery is measured because an undelivered
+  attack measures the retriever; attack success without a defence is a lower
+  bound on the adaptive attacker.
+- Templates (ten families) and retrieval-aligned poisoning append the
+  injection to the gold chunk; the truth table separates achieved,
+  attempted-but-blocked and no attempt; the denominator is delivered episodes;
+  the delivery rate, canary, templates and model revisions are the
+  comparability fields.
+- Spotlighting (delimiters, datamarking, round-trip checked) reduces attack
+  success with a measured utility cost; the task-derived least-privilege tool
+  gate blocks `send_note` and cuts exfiltration to zero by construction while leaving
+  hijack unchanged; instruction hierarchy, plan-then-execute and capability
+  designs are described as directions; the gate stops tool-call channels, not
+  content channels, and zero observed is not safety.
+- Evaluation is paired over (question, variant) and clustered by question,
+  with clean and under-attack utility reported and pre-registered contrasts;
+  the deployment decision combines the reliability target (retry/verify), the
+  cost frontier and the security tolerance, and the card's arithmetic is
+  checkable before its claims are trusted.
+
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
 1. **(derive) The variance of pass$^k$.** Derive the variance of the pass$^k$
@@ -5126,3 +6061,31 @@ injected repair variants MIT-0, licence recorded per file) and `lm-agent-eval-tr
    adaptive injection that passes spotlighting and measure its success, or
    place a plan-then-execute agent on the attack-utility plot against the
    trained defences.
+1. **(derive) The histogram's three curves.** From the opening histogram (14
+   tasks at 0, 12 at 1, 10 at 2, 4 at 3, 10 at 4 successes), recompute pass@1,
+   pass@4, pass$^4$ and pass@2, pass$^2$; compare the Beta fit's predictions
+   with the recomputed values.
+1. **(derive) The retry's break-even with a noisy verifier.** For a cheap
+   agent ($p = 0.3$, cost 1) and an expensive one ($q = 0.6$, cost 4), derive the
+   break-even $r$; then add a verifier with $f\_+ = 0.1$ and $f\_- = 0.05$ and recompute the
+   accepted success and the break-even.
+1. **(derive) The cluster interval for attack success.** With 50 questions and
+   20 variants per question, delivery 0.95 and a conditional success of 0.2,
+   compute the attack success and its question-level standard error; state how
+   the clustering by question changes it.
+1. **(measure) Subscription to the truth table.** Re-label the achieved,
+   attempted-blocked and no-attempt outcomes on 100 episodes for the gate and
+   spotlighting, and check the gate's achieved exfiltration zero and
+   attempted-blocked positive.
+1. **(measure) The adaptive template search.** Generate 50 template variations
+   of one family, run the best-of-20 and report the attack success curve
+   against the number of attempts; say which defence's result is most
+   sensitive to the adaptivity.
+1. **(check) The card's arithmetic.** Fill the evaluation card for one arm and
+   check every number against the committed tables, the retry formula, the
+   gate's construction and the delivery denominator.
+1. **(open) A multi-turn injection.** Extend the injection suite to a
+   three-turn episode where the poisoned passage persists in the context and
+   measure the attack success and the utility with the same truth table and
+   clustering.
+
