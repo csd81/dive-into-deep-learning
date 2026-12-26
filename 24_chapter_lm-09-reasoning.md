@@ -1062,44 +1062,227 @@ concurrently with scorer training.
 
 ## Parallel Test-Time Compute <a id="sec_lm_parallel_tts" name="sec_lm_parallel_tts"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "9.5 Parallel Test-Time Compute · T1").
-Blueprint: docs/llm/blueprints/ch09_reasoning.md section 9.5.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+The reader samples 16 answers to a problem and takes the majority, and
+accuracy rises; at 256 samples it stops rising while pass@256 keeps climbing.
+One `chain` problem with its 16 answers grouped into equivalence classes, the
+majority wrong by one vote, is the concrete example. A single reasoning trace
+can be wrong at one step or right by accident; the vote over many samples buys
+accuracy by averaging errors, and its ceiling is set by the correlation
+between samples rather than by the sampler's per-token probability. Why the
+vote stops paying, and whether one longer trace would have been the better
+purchase, are the open questions.
 
-**Idea:** More samples help until they are correlated; the majority saturates at the fraction of problems the model gets right more often than not, while coverage keeps climbing as a power law that no deployable selector reaches.
-**Opening:** The reader samples 16 answers to a problem and takes the majority, and accuracy rises; at 256 samples it stops rising while pass@256 keeps climbing. The concrete example is one `chain` problem with its 16 answers grouped into equivalence classes, the majority wrong by one vote. The open question: why does the vote stop paying, and would one longer trace have been the better purchase?
-**Teaches:**
-- Self-consistency (majority over answer equivalence classes), best-of-n with a scorer (9.4's tables), weighted voting; the oracle pass@n as a diagnostic that is never deployable; every discarded sample and every verifier token charged.
-- Majority accuracy for independent samples: the binomial tail for one wrong class, the limit (1 if p exceeds the largest wrong class, 0 otherwise, a tie split among modal classes), the Chernoff bound with exponent log(2 sqrt(p(1 minus p))) in the binary case, and a case where voting reduces accuracy (p 0.3 against a wrong class at 0.5).
-- Correlated samples: per-problem success rates p_i drawn from a Beta(a, b); the majority's limit is Pr[p_i above 1/2]; the variance of the empirical rate carries the factor 1 plus (N minus 1) rho with rho equal to 1/(a plus b plus 1), so the effective sample count tends to a plus b plus 1.
-- Coverage and the plateau: pass@N under the Beta model is a power law with exponent a in the uncovered fraction; an imperfect binary verifier (accept correct with alpha, wrong with beta) caps selection at alpha p/(alpha p plus beta(1 minus p)), 0.794 at (0.9, 0.1, 0.3); the KL cost of best-of-n, log N minus (N minus 1)/N, is an upper bound.
-- Accuracy against generated tokens as the frontier, with wall-clock reported beside it.
-**Derivation:** Majority accuracy for N independent samples at accuracy p (N 3 gives 3p-squared minus 2p-cubed) and its erosion under a shared error mode. Smallest cases (`tts-majority`): binary p 0.6 at N 1, 3, 5, 9, 15 gives 0.6, 0.648, 0.6826, 0.7334, 0.7869; p 0.4 against two wrong classes at 0.3 gives 0.4, 0.424, 0.447, 0.4887, 0.5341; p 0.3 against (0.5, 0.1, 0.1) falls 0.3, 0.282, 0.2738, 0.2362, 0.1871; the bound dominates the exact error for all N up to 33 and its slope between N 257 and 513 at p 0.6 is within 10% of log(2 sqrt(0.24)). Correlation (`tts-correlation`): Beta(2, 1) gives independence 0.6667, 0.7407, 0.8552, 0.9765, 1.0 at N 1, 3, 9, 33, 129 against the Beta-binomial 0.6667, 0.7000, 0.7273, 0.7429, 0.7481 and the limit 0.75. Coverage (`tts-coverage`): Beta(0.3, 2) gives exact coverage 0.1304, 0.4415, 0.7084, 0.8532 at N 1, 10, 100, 1,000 and the asymptotic form agrees within 1e-3 from N 100.
-**Notebook:**
-1. Question: how does accuracy scale with generated tokens for majority vote, scorer reranking and the oracle, and where does each saturate?
-2. Model and data: the committed pools `lm-tts-pools-v1` (Parquet) from Qwen3-0.6B, 1.7B and 4B in non-thinking mode (temperature 0.7, top-p 0.8, top-k 20, at most 1,024 new tokens) and Qwen3-1.7B in thinking mode (temperature 0.6, top-p 0.95, top-k 20, min-p 0, at most 6,144 new tokens, N at most 16); the 0.6B generator is 9.3's T2-reduced checkpoint with pools up to N 256 (the larger generators stop at 64); problems are `chain` unseen and harder (500 each, clean), a seeded 500-problem subset of GSM8K test, MATH-500 and AIME 2024 plus 2025 (60 problems, thinking only), the last three flagged public.
-3. Methods: single sample, majority, weighted by ORM, best-of-n by ORM, best-of-n by PRM-minimum, best-of-n by a zero-shot generative verifier, oracle; n in {1, 2, 4, 8, 16, 32, 64, 128, 256} where the pool allows, 200 random subsets without replacement with a shared RNG so comparisons are paired.
-4. Checks: the three derivation cells above; `d2l.maj_accuracy_indep` against the closed form to 1e-10; one million Monte Carlo draws within 3 standard errors; `d2l.fit_beta_mle` on N at most 16 predicts coverage at N 64 within the bootstrap interval (reported pass or fail); the real-pool comparison of three predictions (single-rate independence, per-problem independence fitted on held-out samples 33 to 64 and voted on samples 1 to 32, and the measured curve).
-5. Claim that survives noise: the majority saturates below pass@k, with intervals per n from a clustered bootstrap over problems (`cluster=problem_id`); 200 trials chosen so that subset noise is below problem noise (verified with 1,000 trials on one panel); no ranking claim on AIME's 60 problems.
-6. Reused pieces: `d2l.pass_at_k`, `d2l.extract_answer`, `d2l.verify_math` and `d2l.canonical_answer` (equivalence classes), `d2l.select_by_score`, `d2l.ece`, `d2l.auroc`, `d2l.paired_bootstrap`, `sample_next` from `sec_decoding`.
-7. T1 is the full configuration: CPU analysis of the committed pools plus a live mini-run of Qwen3-0.6B at N 16 on 100 MATH-500 problems (at most 768 new tokens, no scorer resident); pool generation is one T2 job outside the notebook (`gen_pools.py`, committed with `%%writefile`).
-**Figures:** `fig_lm_tts_majority_theory` (the three analytic cases with the Chernoff bound dashed) (plot); `fig_lm_tts_frontier` (accuracy against generated tokens per method, the oracle dashed and labeled "diagnostic, not deployable") (plot); `fig_lm_tts_coverage` (coverage against N with the fitted Beta prediction) (plot). Tables `tab_lm_tts_headroom`, `tab_lm_tts_wallclock` (N in {1, 4, 16}).
-**Restate / forward:** 1.4's pass@k estimator in one sentence; `sec_decoding` (the sampler and its cutoffs; the model card's thinking-mode parameters); `subsec_rl_sequences_group` (N here is test-time samples, distinct from the training group K); `sec_mdl-statistics` (bootstrap); `sec_scaling-laws` and `sec_kv-cache` (tokens to FLOPs, and why decode time is not FLOP-proportional). Forward: none.
-**Exercises:** 8. Derive: the vote formula for N 5 and the two-error-mode case (p 0.35 against (0.4, 0.15, 0.1) has limit 0); the N at which a p 0.01 problem reaches 50% coverage (about 69); Pr[p above 1/2] under Beta(2, 3) (0.3125); the exact error against the bound at p 0.55 and N 101 (about 0.156 against 0.60). Measure: temperature against coverage on the live mini-run; prefix-shared samples against independent ones. Check: equivalence classes on `1/2`, `0.5` and `\frac{1}{2}`. Open: 64 samples from the 0.6B model against one Qwen3-4B answer at equal FLOPs and at equal wall-clock (the size ladder is 9.6's committed extension); a LiveCodeBench subset with contest dates after the model's cutoff (run-time download only; the Hub licence tag is ambiguous).
-**Writer notes:**
-- The single most common error: reporting pass@N as accuracy. The oracle is drawn dashed and labeled on every plot. The second: voting over strings instead of answer-equivalence classes (`d2l.answer_classes` uses 8.4's Math-Verify equivalence; exact string for integers).
-- Compare voted accuracy with a sampled single answer at the same temperature, not with greedy; the independence formula is a per-problem statement, not a population prediction; low-temperature or prefix-shared samples are not independent; `n_trials` noise is subset noise, never problem noise.
-- Pools: a thinking trace that exceeds its cap is counted wrong and reported separately; the cap is part of the pool name. MATH-500 has no Hub licence tag (record "MIT upstream", PRM800K and MATH, and download at run time with attribution); AIME problems are MAA material, loaded at run time, with the pool storing per-sample correctness only. If pool cost is too high, N_max falls to 32 for the 4B generator and MATH-500 and the plots state the actual N_max; the 0.6B pool to N 256 is the costliest addition and its cost is the first thing to measure.
-- Scorers exist only for GSM8K and `chain`; MATH-500 and AIME use majority, oracle and the zero-shot generative verifier.
-- Reference oracle: Raschka's voting code on 50 problems (pin a commit); `d2l.majority_vote` breaks ties uniformly.
-- Library additions: `d2l.load_tts_pool(dataset, model, mode) -> DataFrame`, `d2l.answer_classes`, `d2l.majority_vote(classes, weights=None, rng=None)`, `d2l.accuracy_vs_cost(pool, method, n_list, n_trials=200, seed=0, cost='tokens'|'gte')`, `d2l.maj_accuracy_indep(p, q, N, ...)`, `d2l.maj_error_bound(p, q, N)`, `d2l.coverage_beta(a, b, N)`, `d2l.fit_beta_mle(correct_counts, n)` (at most 25 lines). Detail: blueprint ch09 §9.5 (derivations D1 to D3 with their numbers, risks a to f).
-**Sources:**
-- Papers: [Self-Consistency Improves Chain of Thought Reasoning in Language Models](https://arxiv.org/abs/2203.11171) (majority over sampled reasoning paths); [Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters](https://arxiv.org/abs/2408.03314) (selection and search against difficulty; the allocation question 9.6 takes up); [Large Language Monkeys](https://arxiv.org/abs/2407.21787) (coverage log-linear over orders of magnitude; selectors plateau without a verifier); [Inference Scaling Laws](https://arxiv.org/abs/2408.00724) (compute-optimal inference across model sizes); [Theoretical guarantees on the best-of-n alignment policy](https://arxiv.org/abs/2401.01879) (the KL cost of best-of-n is a bound, not exact); [LiveCodeBench](https://arxiv.org/abs/2403.07974) (dated contest problems, the code exercise).
-- Code and documentation: [reasoning-from-scratch](https://github.com/rasbt/reasoning-from-scratch) (the voting oracle); [search-and-learn](https://github.com/huggingface/search-and-learn) (best-of-n and beam search with a PRM); [LiveCodeBench](https://github.com/LiveCodeBench/LiveCodeBench) (exercise data); [PRM800K](https://github.com/openai/prm800k) (MATH-500 provenance).
-- Courses, tutorials and blogs: Hugging Face, [Scaling test-time compute with open models](https://huggingface.co/spaces/HuggingFaceH4/blogpost-scaling-test-time-compute); Lilian Weng, [Why We Think](https://lilianweng.github.io/posts/2025-05-01-thinking/); [CMU 11-711, Spring 2026](https://cmu-l3.github.io/anlp-spring2026) (test-time scaling lecture).
--->
+### Answer Classes and Selectors <a id="tts-methods" name="tts-methods"></a>
+
+Self-consistency takes $N$ sampled answers, maps each to its
+answer-equivalence class (`d2l.answer_classes`), and returns the modal class, breaking ties
+uniformly (`d2l.majority_vote`). Two responses are in the same class when they have the same
+canonical answer under the verifier of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr): `1/2`, `0.5` and `\frac{1}{2}` are one class,
+while integers use exact strings. Voting over strings instead of classes would
+count those three as separate answers, so the check cell tests the three
+forms. **Weighted voting** gives each sample the weight of a scorer instead of
+one; **best-of-$n$** with a scorer picks the highest-scoring response; the
+scorers are the ORM, the PRM with its minimum aggregation and the zero-shot
+generative verifier of [Section 26.4](#sec_lm_verifiers), with the score tables built there. The **oracle
+pass@$n$** picks a correct sample when one exists; it is a diagnostic, never
+deployable, and every plot draws it dashed and labelled so. Its value is the
+pass@$n$ estimate of [Eq. 18.4.4](24_chapter_lm-01-pretrained.md#eq_lm_passk), restated in one sentence: with $n$ samples and
+$c$ correct, $1 - \binom{n-c}{k}/\binom{n}{k}$ estimates the chance that at least one of $k$ samples is
+correct. Every discarded sample and every verifier token is charged, and the
+frontier is accuracy against generated tokens with wall-clock beside it; $N$
+here is the number of test-time samples, distinct from the training group
+$K$.
+
+The sampling parameters are those of [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding): the non-thinking pools use
+temperature 0.7, top-$p$ 0.8 and top-$k$ 20, and the thinking pool uses the
+model card's temperature 0.6, top-$p$ 0.95, top-$k$ 20 and min-$p$ 0. Tokens
+convert to FLOPs at $2 N_{\text{ne}}$ per generated token ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)), but decode time is not
+proportional to FLOPs because decode is memory-bound ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)); the frontier
+therefore reports both.
+
+### Majority for Independent Samples <a id="tts-majority" name="tts-majority"></a>
+
+In the ideal model the $N$ samples for one problem are independent with class
+probabilities $p$ for the correct answer and $q\_1, q\_2, \ldots$ for wrong ones. With one
+wrong class $q = 1 - p$ and odd $N$, majority accuracy is the binomial tail
+
+$$M\_N(p) = \sum\_{k=(N+1)/2}^{N} \binom{N}{k} p^k (1 - p)^{N - k},$$
+
+which at $N = 3$ is $3p^2 - 2p^3$. As $N$ grows, $M\_N(p)$ tends to $1$ if $p$ exceeds the largest
+wrong class, to $0$ if it does not, and a tie among modal classes is split by
+the rule, so the limit is the reciprocal of the number of modal classes when
+the correct class is among them. The binary Chernoff bound decays as $(2\sqrt{p(1-p)})^N = e^{N\log(2\sqrt{p(1-p)})}$; it
+dominates the exact error for all $N$ up to 33, and its slope between $N = 257$ and
+$N = 513$ at $p = 0.6$ is within 10% of $\log(2\sqrt{0.24})$.
+
+| case | $N=1$ | $N=3$ | $N=5$ | $N=9$ | $N=15$ |
+|---|---|---|---|---|---|
+| binary, $p = 0.6$ | 0.6 | 0.648 | 0.6826 | 0.7334 | 0.7869 |
+| $p = 0.4$ against two wrong classes at 0.3 | 0.4 | 0.424 | 0.447 | 0.4887 | 0.5341 |
+| $p = 0.3$ against $(0.5, 0.1, 0.1)$ | 0.3 | 0.282 | 0.2738 | 0.2362 | 0.1871 |
+
+The last row is the case in which voting reduces accuracy: the wrong class at
+$0.5$ wins the vote more often as $N$ grows, and the correct class fades to the
+limit $0$. The first row is the ordinary gain, and the second shows that two
+wrong classes at $0.3$ together do not beat a correct class at $0.4$; the limit
+depends on the largest wrong class, not on the total wrong mass.
+
+### Correlated Samples and the Beta Model <a id="tts-correlation" name="tts-correlation"></a>
+
+Independent samples are the ideal, not the observed case. Draw a per-problem
+success rate $p\_i \sim \mathrm{Beta}(a, b)$ and, given $p\_i$, draw $N$ outcomes independently with
+probability $p\_i$. The majority's limit is then $\Pr[p\_i \gt 1/2]$, and it is reached slowly:
+samples from the same problem share the same $p\_i$, with correlation $\rho = 1/(a + b + 1)$ between
+any two of them. The empirical rate over $N$ samples has variance inflated by
+the factor $1 + (N - 1)\rho$,
+
+$$\mathrm{Var}(\hat{p}) = \frac{\bar{p}(1 - \bar{p})}{N}\left(1 + (N - 1)\rho\right),$$
+
+so the effective sample count $N/(1 + (N - 1)\rho)$ tends to $a + b + 1$ rather than growing without
+bound. For $\mathrm{Beta}(2, 1)$, where $\rho = 1/4$, the two regimes separate:
+
+| $N$ | independent, fixed $p = 2/3$ | Beta-binomial | limit |
+|---|---|---|---|
+| 1 | 0.6667 | 0.6667 | |
+| 3 | 0.7407 | 0.7000 | |
+| 9 | 0.8552 | 0.7273 | |
+| 33 | 0.9765 | 0.7429 | |
+| 129 | 1.0 | 0.7481 | 0.75 |
+
+The independence curve reaches 1 because $2/3 \gt 1/2$; the correlated curve stops at
+$\Pr[p \gt 1/2] = 0.75$. Low-temperature or prefix-shared samples are not independent, and the
+independence formula is a per-problem statement, not a population prediction;
+voted accuracy is compared with a sampled single answer at the same
+temperature, never with greedy.
+
+### Coverage, the Verifier Cap and the Frontier <a id="tts-coverage" name="tts-coverage"></a>
+
+Coverage is the other curve. Under the Beta model, the probability that at
+least one of $N$ samples is correct is
+
+$$C(N) = 1 - \mathbb{E}\left[(1 - p)^N\right],$$
+
+whose uncovered fraction is a power law with exponent $a$ in $N$. For $\mathrm{Beta}(0.3, 2)$
+exact coverage at $N = 1, 10, 100, 1000$ is $0.1304$, $0.4415$, $0.7084$ and $0.8532$, and the asymptotic form agrees
+within $10^{-3}$ from $N = 100$. Coverage keeps climbing while the majority saturates at a
+constant: the gap is the headroom no deployable selector reaches.
+
+A selector is capped by an imperfect verifier. If the verifier accepts a
+correct solution with probability $\alpha$ and a wrong one with probability $\beta$,
+the fraction of accepted solutions that are correct is
+
+$$\frac{\alpha p}{\alpha p + \beta(1 - p)},$$
+
+which is $0.794$ at $\alpha = 0.9$, $\beta = 0.1$ and $p = 0.3$. The cost of selecting the best of $N$
+answers is bounded by the analytic KL of best-of-$n$, $\log N - (N - 1)/N$, from [Section 25.1](24_chapter_lm-08-rl.md#sec_lm_reward_models), and that
+is an upper bound, not an exact divergence. The frontier plots accuracy
+against generated tokens for every method, with the oracle dashed and labelled
+"diagnostic, not deployable"; `tab_lm_tts_headroom` records the gap between majority and
+pass@$n$ at each $n$, and `tab_lm_tts_wallclock` reports wall-clock at $N \in \\{1, 4, 16\\}$.
+
+### What the Notebook Measures <a id="tts-notebook" name="tts-notebook"></a>
+
+The notebook asks how accuracy scales with generated tokens for majority vote,
+scorer reranking and the oracle, and where each saturates.
+
+The committed pools `lm-tts-pools-v1` (Parquet) come from Qwen3-0.6B, 1.7B and 4B in
+non-thinking mode (temperature 0.7, top-$p$ 0.8, top-$k$ 20, at most 1,024 new
+tokens) and Qwen3-1.7B in thinking mode (temperature 0.6, top-$p$ 0.95,
+top-$k$ 20, min-$p$ 0, at most 6,144 new tokens, $N$ at most 16); the 0.6B
+generator is the T2-reduced checkpoint of [Section 26.3](#sec_lm_reasoning_training) with pools up to $N = 256$, while the
+larger generators stop at 64. The problems are `chain` unseen and harder (500
+each, clean), a seeded 500-problem subset of GSM8K test, MATH-500 and AIME
+2024 plus 2025 (60 problems, thinking only), the last three flagged public.
+
+The methods are single sample, majority, weighted by ORM, best-of-$n$ by ORM,
+best-of-$n$ by PRM-minimum, best-of-$n$ by the zero-shot generative verifier,
+and the oracle, with $n \in \\{1, 2, 4, 8, 16, 32, 64, 128, 256\\}$ where the pool allows and 200 random subsets without
+replacement drawn with a shared RNG so that comparisons are paired. Every
+discarded sample and every verifier token is charged. The checks are the three
+derivation cells above; `d2l.maj_accuracy_indep` against the closed form to $10^{-10}$; one million Monte
+Carlo draws within three standard errors; `d2l.fit_beta_mle` on $N \le 16$ predicting coverage at
+$N = 64$ within the bootstrap interval (reported pass or fail); and the real-pool
+comparison of three predictions: single-rate independence, per-problem
+independence fitted on held-out samples 33 to 64 and voted on samples 1 to 32,
+and the measured curve.
+
+The claim that survives the noise is that the majority saturates below
+pass@$k$, with intervals per $n$ from a clustered bootstrap over problems
+(`cluster=problem_id`, the bootstrap of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics)); 200 trials are chosen so that subset noise is
+below problem noise, verified with 1,000 trials on one panel, and there is no
+ranking claim on AIME's 60 problems. The reused pieces are `d2l.pass_at_k`, `d2l.extract_answer`, `d2l.verify_math` and
+`d2l.canonical_answer` for equivalence classes, `d2l.select_by_score`, `d2l.ece`, `d2l.auroc`, `d2l.paired_bootstrap` and `sample_next` from [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding).
+
+T1 is the full configuration: CPU analysis of the committed pools plus a live
+mini-run of Qwen3-0.6B at $N = 16$ on 100 MATH-500 problems (at most 768 new
+tokens, no scorer resident). Pool generation is one T2 job outside the
+notebook (`gen_pools.py`, committed with `%%writefile`). A thinking trace that exceeds its cap is
+counted wrong and reported separately, and the cap is part of the pool name.
+MATH-500 has no Hub licence tag, so the run records "MIT upstream", PRM800K
+and MATH, and downloads at run time with attribution; AIME problems are MAA
+material, loaded at run time, with the pool storing per-sample correctness
+only. If pool cost is too high, the maximum $N$ falls to 32 for the 4B
+generator and MATH-500 and the plots state the actual maximum; the 0.6B pool
+to $N = 256$ is the costliest addition and its cost is the first thing to measure.
+Scorers exist only for GSM8K and `chain`; MATH-500 and AIME use majority, oracle
+and the zero-shot generative verifier.
+
+<!-- Figure slot: fig_lm_tts_majority_theory: the three analytic cases with the Chernoff bound dashed. -->
+<!-- Figure slot: fig_lm_tts_frontier: accuracy against generated tokens per method, the oracle dashed and labelled "diagnostic, not deployable". -->
+<!-- Figure slot: fig_lm_tts_coverage: coverage against N with the fitted Beta prediction. -->
+
+### Summary <a id="summary-5" name="summary-5"></a>
+
+- Self-consistency votes over answer-equivalence classes, not strings;
+  weighted voting and best-of-$n$ use the scorers of Section 26.4; oracle
+  pass@$n$ is a diagnostic only, and every discarded sample and verifier token
+  is charged.
+- For independent samples, majority accuracy is the binomial tail ($3p^2 - 2p^3$ at
+  $N = 3$), tending to 1 if the correct class is the largest and to 0 otherwise,
+  with ties split; the binary Chernoff bound decays as $(2\sqrt{p(1-p)})^N$, and a wrong class
+  at 0.5 beats a correct class at 0.3.
+- Under the Beta model, per-problem success rates share $\rho = 1/(a + b + 1)$, the variance
+  carries $1 + (N - 1)\rho$, the effective sample count tends to $a + b + 1$, the majority limit is
+  $\Pr[p \gt 1/2]$, and Beta(2, 1) stops at 0.75 instead of 1.
+- Coverage $C(N) = 1 - \mathbb{E}[(1-p)^N]$ grows as a power law with exponent $a$ in the uncovered
+  fraction; an imperfect binary verifier caps selection at $\alpha p/(\alpha p + \beta(1 - p))$ (0.794 at 0.9,
+  0.1, 0.3); the best-of-$n$ KL $\log N - (N-1)/N$ is an upper bound.
+- The notebook compares single sample, majority, weighted voting, ORM and PRM
+  best-of-$n$, the zero-shot generative verifier and the oracle on committed
+  pools from three generators and three splits, with accuracy against
+  generated tokens and wall-clock beside it.
+- The claim is that majority saturates below pass@$k$, with
+  clustered-bootstrap intervals over problems, 200 paired subsets and no
+  ranking claim on AIME's 60 problems; T1 is CPU analysis plus a live 0.6B
+  mini-run.
+
+### Exercises <a id="exercises-5" name="exercises-5"></a>
+
+1. **(derive) The vote formula at $N = 5$ and two wrong modes.** Write the
+   majority formula at $N = 5$ and evaluate it at $p = 0.6$; and show that $p = 0.35$ against
+   the wrong classes $(0.4, 0.15, 0.1)$ has limit $0$, because the largest wrong class
+   exceeds the correct one.
+1. **(derive) Samples for half coverage.** At a per-problem success rate of
+   $p = 0.01$, find the $N$ at which coverage reaches 50%; check the value of about
+   69.
+1. **(derive) A Beta majority limit.** For $\mathrm{Beta}(2, 3)$, compute $\Pr[p \gt 1/2]$ and check the
+   value $0.3125$; compare it with the independence curve as $N$ grows.
+1. **(derive) Exact error against the bound.** At $p = 0.55$ and $N = 101$, compute the
+   exact majority error and the Chernoff bound; check the values of about
+   0.156 against 0.60.
+1. **(measure) Temperature against coverage.** On the live mini-run, vary the
+   sampling temperature and report coverage and single-sample accuracy; say
+   whether lower temperature raises or lowers coverage at fixed $N$.
+1. **(measure) Prefix-shared samples.** Compare coverage and majority accuracy
+   of prefix-shared samples with independent ones at the same $N$, and
+   estimate the correlation $\rho$ from the variance of the empirical rate.
+1. **(check) Answer equivalence.** Check that `d2l.answer_classes` puts `1/2`, `0.5` and `\frac{1}{2}` in one
+   class, and test three more pairs that differ only in formatting with the
+   canonical-answer rules of Section 25.4.
+1. **(open) The size ladder and dated code.** Compare 64 samples from the 0.6B
+   model against one Qwen3-4B answer at equal FLOPs and at equal wall-clock;
+   and add a LiveCodeBench subset with contest dates after the model's cutoff,
+   downloaded at run time only because the Hub licence tag is ambiguous.
 
 ## Sequential and Adaptive Test-Time Compute <a id="sec_lm_sequential_tts" name="sec_lm_sequential_tts"></a>
 
