@@ -10,43 +10,11 @@
 - [Parallel Test-Time Compute](#sec_lm_parallel_tts)
 - [Sequential and Adaptive Test-Time Compute](#sec_lm_sequential_tts)
 
+The reader has a 1.7B model that solves the arithmetic family after the reinforcement learning of [Chapter 25](24_chapter_lm-08-rl.md#chap_lm_rl), and a 0.6B model that does not. This chapter moves the capability into the smaller model, and then shows how to buy accuracy at the moment of answering with tokens instead of parameters.
 
-The reader has a 1.7B model that solves the arithmetic family after the reinforcement learning of [Preference Optimization and Reinforcement Learning](24_chapter_lm-08-rl.md#chap_lm_rl), and a 0.6B model that does not. This chapter moves the capability into the smaller model, and then shows how to buy accuracy at the moment of answering with tokens instead of parameters.
+The sections follow the route from distillation to inference-time compute. [Section 26.1](#sec_lm_distillation) asks what a student can learn from the teacher's distribution that samples never show; [Section 26.2](#sec_lm_onpolicy_distillation) scores the student's own samples with the teacher as a dense reward; [Section 26.3](#sec_lm_reasoning_training) compares SFT on traces, RL from a base model and distillation in a reasoning pipeline; [Section 26.4](#sec_lm_verifiers) turns an outcome scorer into a step-level one; [Section 26.5](#sec_lm_parallel_tts) samples many answers and finds where the majority vote saturates; and [Section 26.6](#sec_lm_sequential_tts) sets the reasoning budget with an effort dial or a length penalty. The reward models and the trainer come from [Chapter 25](24_chapter_lm-08-rl.md#chap_lm_rl), and tool calls inside a reasoning trace are [Section 27.3](24_chapter_lm-10-agents.md#sec_lm_agent_loops).
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "Chapter 9 Distillation and Reasoning").
-Blueprint: docs/llm/blueprints/ch09_reasoning.md.
-The plan is a specification, not book text; this comment is replaced
-when the chapter is written.
-
-**Label:** `chap_lm_reasoning` (6 sections, T1 to T3; no Further Reading notebook).
-**Hook:** The reader has a 1.7B model that solves the arithmetic family after the reinforcement learning of Chapter 8, and a 0.6B model that does not. This chapter moves the capability into the smaller model, and then shows how to buy accuracy at the moment of answering with tokens instead of parameters.
-**Route:** What can a student learn from the teacher's distribution that it cannot learn from the teacher's samples (9.1)? Why does scoring the student's own samples help (9.2)? What do supervised fine-tuning on traces, reinforcement learning from a base model and distillation each change in a reasoning model (9.3)? What does a step-level scorer see that an outcome scorer cannot (9.4)? Why do more samples stop helping (9.5)? How is a reasoning budget set at inference or trained in (9.6)?
-**Out of scope:** Tool calls inside a reasoning trace and interleaved thinking are `chap_lm_agents` (10.3). Chain-of-thought monitorability is the one paragraph in 1.6 (`sec_lm_interpretability`). Reward models for preferences and the GRPO trainer are Chapter 8 (`sec_lm_reward_models`, 8.4); reward hacking is restated from `subsec_rl_sequences_hacking`, not re-derived. No single named efficient-reasoning method is taught in prose (the field turns over in months); 9.6 teaches length penalties generically and cites one current exemplar in its Sources only. Technical reports are read in depth only in Chapter 14.
-**Writer notes:**
-- *Running models.* Students are Qwen3-0.6B-Base and Qwen3-1.7B-Base; teachers are Qwen3-1.7B (T1) and Qwen3-8B (T2 and T3), all Apache-2.0 and all on the Qwen3 tokenizer (vocabulary 151,936). The one cross-tokenizer example is Qwen3.5-2B (vocabulary 248,320), used only to show why logit distillation needs a shared vocabulary (9.1 exercise). The trace teacher of 9.3 is Qwen3.5-4B in thinking mode (the judge of 1.5 and the agent of 10.3; the blueprint's Qwen3-8B is not used): traces are text and are re-tokenized, so the vocabulary mismatch is harmless there and harmful only for logit matching. The effort-level model of 9.6 is DeepSeek-V4.1-Flash-1017 behind the API (1.7's client; recorded once and replayed at T0). Reading-only references at T1: Qwen3-1.7B in thinking mode, DeepSeek-R1-Distill-Qwen-1.5B (MIT).
-- *Shared artifacts and the compute unit.* 9.1 defines the chapter's compute unit, FLOPs counted from tokens by `d2l.ComputeLedger` (2 N_ne per token processed in a forward pass, generated or scored, and 6 N_ne per token trained, with N_ne the non-embedding parameter count of the model that processed the token, from `sec_scaling-laws`). Attention FLOPs are excluded and the exclusion is stated at every use. Every plot with a token or FLOP axis also reports wall-clock for the same run, because decode is memory-bound and prefill compute-bound (`sec_kv-cache`), and the text says when the two orderings disagree. When every model in a comparison is the same size the unit reduces to generated tokens, counting all generated tokens including discarded samples and thinking tokens. Teacher-trace and pool generation costs are reported as "amortized" and included in an "all-in" column.
-- *Problem generator.* 9.1 exports `d2l.make_problems(family, n, seed, split, difficulty=None)` with splits `train`, `test_seen_templates`, `test_unseen_templates`, `test_harder`; the `chain` family has 24 templates and 2 to 6 reasoning steps (templates 0 to 15 train; 16 to 23 unseen; `test_harder` is templates 0 to 15 with 7 or 8 steps). Items carry `question`, `prompt` and `answer` so they pass straight to `d2l.grpo_train` as `tasks`. Every training experiment in the chapter uses these generated families (the idea of GSM-Symbolic; the notebook builds its own generator and does not redistribute `apple/GSM-Symbolic`, whose card is CC-BY-NC-ND-4.0). Public sets (GSM8K test, MATH-500, AIME 2024 and 2025) appear only as "public, possibly seen" reality checks with paired, within-model comparisons; Qwen3 was trained after they were public.
-- *Formats and templates.* Both models in every pair render prompts with 7.2's `d2l_chatml_v1` (`d2l.render_chat`), so teacher and student see identical token ids; Qwen's own template is used only when a teacher generates offline samples, and those are stored without the empty `<think></think>` block that Qwen3's non-thinking template inserts. `<think>...</think>` is a response-text convention of this chapter (7.2 keeps think blocks out of `d2l_chatml_v1`); the answer format is `#### <integer>`, taught by a short SFT warm-up (9.2's S0) and checked by `d2l.format_reward` (9.3). `d2l.verify_math` (8.4) composes 1.4's `d2l.extract_answer(kind='boxed')` with `d2l.canonical_answer`.
-- *Library exports introduced here* (all `#@save`, signatures in the section entries): `d2l.nonembedding_params`, `d2l.ComputeLedger`, `d2l.make_problems`, `d2l.kd_loss`, `d2l.topk_compress`, `d2l.kd_topk_loss`, `d2l.uld_loss` (9.1); `d2l.opd_loss`, `d2l.OnPolicyDistiller`, `d2l.privileged_prompt` (9.2); `d2l.format_reward`, `d2l.grpo_train_with_reset`, `d2l.rejection_sample`, `d2l.behavior_stats`, `d2l.eval_families`, `d2l.compute_matched_grid` (9.3); `d2l.split_steps`, `d2l.mc_step_labels`, `d2l.ProcessScorer`, `d2l.scorer_loss`, `d2l.aggregate_prm`, `d2l.ece`, `d2l.auroc`, `d2l.select_by_score` (9.4); `d2l.load_tts_pool`, `d2l.answer_classes`, `d2l.majority_vote`, `d2l.accuracy_vs_cost`, `d2l.maj_accuracy_indep`, `d2l.maj_error_bound`, `d2l.coverage_beta`, `d2l.fit_beta_mle` (9.5); `d2l.budget_force`, `d2l.vote_lead_stop`, `d2l.greedy_allocate`, `d2l.AllocationPolicy`, `d2l.fit_allocation`, `d2l.evaluate_policy`, `d2l.length_reward`, `d2l.overthinking_stats`, `d2l.pareto_front`, `d2l.match_budget`, `d2l.amortized_breakeven` (9.6; `pareto_front` is consumed by 10.5 as `d2l.agent_pareto`'s base). Consumed from earlier chapters: `d2l.sft_train`, `d2l.render_chat`, `d2l.sft_collate` (7.2), `d2l.LoRALinear`, `d2l.add_lora` (7.4), `d2l.token_logprobs`, `d2l.RewardModel` (8.1), `d2l.grpo_train`, `d2l.group_advantages`, `d2l.sample_responses`, `d2l.verify_math`, `d2l.canonical_answer` (8.4), `d2l.sync_weights` (8.5), `d2l.pass_at_k`, `d2l.extract_answer`, `d2l.score_choices` (1.4), `d2l.EvalSuite`, `d2l.paired_bootstrap` (1.5), `d2l.launch` (6.1). Chapter 11's quantization-aware distillation imports `d2l.kd_loss(kind='fkl')`.
-- *Committed artifacts* (`DATA_HUB` keys): `lm-kd-qwen3-1p7b-samples-v1` and `lm-kd-qwen3-1p7b-topk32-v1` (9.1); `lm-reasoning-logs-v1` (one JSONL record per step with the ledger fields, shared by 9.2, 9.3, 9.6) and `lm-opd-student-sft0` (9.2); `lm-reason-traces-v1`, `lm-reason-sft-q17b`, `lm-reason-rl-q17b`, `lm-reason-sftrl-q17b` (9.3); `lm-prm-mc-labels-v1`, `lm-scorers-v1` (9.4); `lm-tts-pools-v1` (Parquet, one row per problem and sample with `model, mode, problem_id, sample_id, n_gen_tokens, think_tokens, answer, correct, orm_score, prm_scores, logprob_sum`; 9.5, generated by one T2 job of a few hours); `lm-tts-budget-v1`, `lm-alloc-policy-v1`, `lm-len-penalty-q17b`, `lm-effic-logs-v1` (9.6). A T2 or T3 notebook prints its own ledger; GPU-hours are not quoted beyond the tier budgets.
-- *Assignment.* The chapter hosts the optional distillation mini-assignment (`sec_lm_a9_mini`, blueprint ch09 "Assignment"): 9.2's T1 reduction, continuing from the reader's A7 part 1 SFT checkpoint (`sec_lm_a7_sft`) or the staff checkpoint `lm-sft-qwen3-0p6b`, graded on the correctness of the estimator code (`opd_loss` fixture to 1e-10, the two toy checks) and a written report, never on a gain threshold, because 40 online steps on a 0.6B model give an accuracy change that noise can swamp. Estimated 6 to 8 student hours, entirely T1.
-- *Compute notes.* T1 means two scheduler slots and at most 15 GiB: the 9.1 training cell never loads the teacher (it trains from the cached top-k file); 9.2's T1 teacher scoring fits only with rollout batches of at most 32 and responses of at most 256 tokens, which the config enforces. T2 is one A100 40 GB with a target of at most 38 GiB: 9.2's memory plan is a LoRA (rank 16) on a frozen bf16 1.7B student (3.44 GB) plus a second student copy in the rollout engine plus the 8B teacher (16.38 GB), about 23.3 GB resident, with teacher scoring in micro-batches of at most 8 sequences and a chunked log-softmax; full fine-tuning of the student does not fit beside the teacher. 9.3's T3 job runs once per release on one 8x A100 node (three arms on two GPUs each, one rollout GPU and one training GPU, the remaining two GPUs generating teacher traces beforehand), at most about 2 hours; full fine-tuning state of the 1.7B student is 27.5 GB, so gradient checkpointing, micro-batches of a few thousand tokens and 4.1's `d2l.chunked_lm_loss` are mandatory. No section uses T4.
-- *Noise discipline (chapter-wide).* Three seeds wherever a trained arm fits the tier; a difference is stated only if the paired-bootstrap 95% interval over problems (clustered by template on the unseen split) excludes zero and each arm's seed range is smaller than the gap; otherwise the table says "not resolved". T3 single-seed runs may be compared only if the difference exceeds twice the maximum seed spread measured at the T2 reduction. The `n_trials` subset noise of 9.5 is not problem-level noise and is never reported as such.
-- *Cross-chapter consistency.* Chapter 8 is cited by this plan's numbers: 8.1 reward models, 8.4 RL with verifiable rewards (GRPO, the verifier, the `lm-grpo-qwen3-0p6b` and `lm-grpo-qwen3-1p7b-base` checkpoints; the blueprint calls this 8.5), 8.5 RL systems (`d2l.sync_weights`; the blueprint's 8.6). `tab_rl_notation` (owner `sec_mdp`) is the notation table; `tab_rl_notation_contract` in the blueprints does not exist. GKD's mixing coefficient is written alpha (beta is the KL coefficient in this part); the distillation temperature is written kappa (T is the horizon). N denotes test-time samples and K the training group size, never interchanged.
-**Teaching sources:**
-- Thinking Machines, [On-Policy Distillation](https://thinkingmachines.ai/blog/on-policy-distillation/): the per-token reverse-KL reward and the cost comparison with RL; the design source for 9.2, whose objective the notebook derives rather than quotes.
-- Lilian Weng, [Why We Think](https://lilianweng.github.io/posts/2025-05-01-thinking/): the map of parallel and sequential test-time compute, process and outcome reward models; the vocabulary of 9.4 to 9.6 and outside reading, not a structure to copy.
-- Sebastian Raschka, [Reasoning from Scratch](https://github.com/rasbt/reasoning-from-scratch): from-scratch inference scaling, self-consistency and GRPO; a code reference for 9.3 and the test oracle for 9.5's voting code (pin a commit, verify the call signature).
-- Jay Alammar, [The Illustrated DeepSeek-R1](https://newsletter.languagemodels.co/p/the-illustrated-deepseek-r1): the picture of the R1 pipeline; the model for `fig_lm_reason_pipeline`.
-- Hugging Face, [Open R1](https://github.com/huggingface/open-r1): reproducible SFT and GRPO recipes on `open-r1/OpenR1-Math-220k`; the reference for 9.3.
-- Qwen team, [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388): the strong-to-weak distillation stages (off-policy then on-policy) used to build the small Qwen3 models, thinking and non-thinking fusion, and the thinking-budget mechanism; the one released family that documents the distillation this chapter teaches (quote its passage, the section number is unverified).
-- Hugging Face, [Scaling test-time compute with open models](https://huggingface.co/spaces/HuggingFaceH4/blogpost-scaling-test-time-compute) and its code [search-and-learn](https://github.com/huggingface/search-and-learn) (Apache-2.0): a worked open reproduction of Snell et al. with PRM-guided search; tutorial and code base for 9.4 to 9.6.
-- [TRL GKD trainer](https://huggingface.co/docs/trl/gkd_trainer) and [verl OPD documentation](https://github.com/verl-project/verl/blob/main/docs/algo/opd.md): production counterparts of 9.1 and 9.2, used as test oracles in one clause each (function names to verify in the pinned release).
-- Nathan Lambert, [RLHF Book](https://rlhfbook.com/): the post-training account that places distillation and reasoning RL next to Chapter 8's objectives.
-- Courses: [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/) (two reasoning lectures; the shape of a one-semester treatment), [Stanford CS336, Spring 2026](https://cs336.stanford.edu/) (assignment A5, SFT and RL on math, the model for the chapter's verifier-based experiments), [CMU 11-711, Spring 2026](https://cmu-l3.github.io/anlp-spring2026) (fine-tuning and distillation, test-time scaling lectures), [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) (test-time compute and reasoning models lecture).
-**Further Reading:** none.
--->
+Running examples use Qwen3-0.6B-Base and Qwen3-1.7B-Base as students and Qwen3-1.7B, Qwen3-8B and Qwen3.5-4B as teachers through `d2l.load_hf`: Qwen3-1.7B is the T1 teacher, Qwen3-8B the T2 and T3 teacher, and Qwen3.5-4B in thinking mode generates the traces of [Section 26.3](#sec_lm_reasoning_training). The effort dial of [Section 26.6](#sec_lm_sequential_tts) runs on DeepSeek-V4.1-Flash through the client of [Section 18.7](24_chapter_lm-01-pretrained.md#sec_lm_api), and the judge is the part's Qwen3.8-27B. Every notebook commits its logs, traces and pools to `DATA_HUB` so the analysis cells run without a GPU.
 
 ## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
 
@@ -64,20 +32,20 @@ no notebook of further reading.
 
 **Distillation**
 
-- Thinking Machines, [On-Policy Distillation](https://thinkingmachines.ai/blog/on-policy-distillation/), gives the per-token reverse-KL reward and the cost comparison with RL that [On-Policy Distillation](#sec_lm_onpolicy_distillation) derives.
-- The [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388) documents the strong-to-weak distillation stages and thinking-budget mechanism of a released family, and [TRL GKD trainer](https://huggingface.co/docs/trl/gkd_trainer) and [verl OPD documentation](https://github.com/verl-project/verl/blob/main/docs/algo/opd.md) are the production counterparts of [Knowledge Distillation](#sec_lm_distillation) and [On-Policy Distillation](#sec_lm_onpolicy_distillation).
-- The [RLHF Book](https://rlhfbook.com/) places distillation and reasoning RL next to the objectives of Chapter 8.
+- Thinking Machines, [On-Policy Distillation](https://thinkingmachines.ai/blog/on-policy-distillation/), gives the per-token reverse-KL reward and the cost comparison with RL that [Section 26.2](#sec_lm_onpolicy_distillation) derives.
+- The [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388) documents the strong-to-weak distillation stages and thinking-budget mechanism of a released family, and [TRL GKD trainer](https://huggingface.co/docs/trl/gkd_trainer) and [verl OPD documentation](https://github.com/verl-project/verl/blob/main/docs/algo/opd.md) are the production counterparts of [Section 26.1](#sec_lm_distillation) and [Section 26.2](#sec_lm_onpolicy_distillation).
+- The [RLHF Book](https://rlhfbook.com/) places distillation and reasoning RL next to the objectives of [Chapter 25](24_chapter_lm-08-rl.md#chap_lm_rl).
 
 **Reasoning and test-time compute**
 
-- Lilian Weng, [Why We Think](https://lilianweng.github.io/posts/2025-05-01-thinking/), maps parallel and sequential test-time compute and process and outcome reward models, the vocabulary of [Verifiers and Process Supervision](#sec_lm_verifiers) to [Sequential and Adaptive Test-Time Compute](#sec_lm_sequential_tts).
-- Sebastian Raschka, [Reasoning from Scratch](https://github.com/rasbt/reasoning-from-scratch), gives from-scratch inference scaling, self-consistency and GRPO, the code reference for [Training Reasoning Models](#sec_lm_reasoning_training) and the test oracle for the voting code of [Parallel Test-Time Compute](#sec_lm_parallel_tts).
-- Jay Alammar, [The Illustrated DeepSeek-R1](https://newsletter.languagemodels.co/p/the-illustrated-deepseek-r1), draws the R1 pipeline, and [Open R1](https://github.com/huggingface/open-r1) gives reproducible SFT and GRPO recipes on `open-r1/OpenR1-Math-220k` for [Training Reasoning Models](#sec_lm_reasoning_training).
-- Hugging Face, [Scaling test-time compute with open models](https://huggingface.co/spaces/HuggingFaceH4/blogpost-scaling-test-time-compute), and its code [search-and-learn](https://github.com/huggingface/search-and-learn) (Apache-2.0) are a worked open reproduction of verifier-guided search for [Verifiers and Process Supervision](#sec_lm_verifiers) through [Sequential and Adaptive Test-Time Compute](#sec_lm_sequential_tts).
+- Lilian Weng, [Why We Think](https://lilianweng.github.io/posts/2025-05-01-thinking/), maps parallel and sequential test-time compute and process and outcome reward models, the vocabulary of [Section 26.4](#sec_lm_verifiers) to [Section 26.6](#sec_lm_sequential_tts).
+- Sebastian Raschka, [Reasoning from Scratch](https://github.com/rasbt/reasoning-from-scratch), gives from-scratch inference scaling, self-consistency and GRPO, the code reference for [Section 26.3](#sec_lm_reasoning_training) and the test oracle for the voting code of [Section 26.5](#sec_lm_parallel_tts).
+- Jay Alammar, [The Illustrated DeepSeek-R1](https://newsletter.languagemodels.co/p/the-illustrated-deepseek-r1), draws the R1 pipeline, and [Open R1](https://github.com/huggingface/open-r1) gives reproducible SFT and GRPO recipes on `open-r1/OpenR1-Math-220k` for [Section 26.3](#sec_lm_reasoning_training).
+- Hugging Face, [Scaling test-time compute with open models](https://huggingface.co/spaces/HuggingFaceH4/blogpost-scaling-test-time-compute), and its code [search-and-learn](https://github.com/huggingface/search-and-learn) (Apache-2.0) are a worked open reproduction of verifier-guided search for [Section 26.4](#sec_lm_verifiers) through [Section 26.6](#sec_lm_sequential_tts).
 
 ## Knowledge Distillation <a id="sec_lm_distillation" name="sec_lm_distillation"></a>
 
-In Chapter 7 the reader fine-tuned a 0.6B model on the answers of a 1.7B
+In [Chapter 24](24_chapter_lm-07-finetuning.md#chap_lm_finetuning) the reader fine-tuned a 0.6B model on the answers of a 1.7B
 model and got a weaker copy of the teacher. A student trained on the teacher's
 answers sees one token per position: at each step the target is the single
 token the teacher happened to sample. The teacher's distribution at that
@@ -114,7 +82,7 @@ among divergences whose behavior is summarized in the table below.
 | divergence | behavior | one-sample view | used in |
 |---|---|---|---|
 | forward KL $D\_{\text{KL}}(P \Vert Q)$ | mass-covering | SFT on teacher samples; logit gradient $q - p$ at $\kappa = 1$ | SFT, token-level distillation, GKD |
-| reverse KL $D\_{\text{KL}}(Q \Vert P)$ | mode-seeking | score-function gradient on student samples | MiniLLM, on-policy distillation of 9.2 |
+| reverse KL $D\_{\text{KL}}(Q \Vert P)$ | mode-seeking | score-function gradient on student samples | MiniLLM, on-policy distillation of [Section 26.2](#sec_lm_onpolicy_distillation) |
 | generalized JSD, mixing $\alpha$ | interpolates the two | bounded, mass-covering at one limit | GKD |
 
 Temperature here is written $\kappa$, not $T$, since $T$ is the horizon in the
@@ -189,7 +157,7 @@ Every comparison in this chapter is made at equal tokens and converted to
 FLOPs through one ledger. `d2l.ComputeLedger` counts $2 N\_{\text{ne}}$ FLOPs
 per token generated or scored, where $N\_{\text{ne}}$ is the model's
 non-embedding parameter count from the scaling-laws chapter, and $6 N\_{\text{ne}}$ FLOPs per token trained, the forward-backward cost of
-[Scaling Laws](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws).
+[Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws).
 Attention FLOPs are excluded and the exclusion is stated at every use. The
 worked instance: scoring 1,000 teacher tokens on a 1.7B model, with
 $N\_{\text{ne}} \approx 1.4 \times 10^9$, costs
@@ -229,7 +197,7 @@ and JSD with $\alpha = 0.5$ on the top-32; full-vocabulary forward KL runs only
 on a T2 host with `full_ft=True`. Before any arm trains, a cell checks that the
 first 20 tokens of the teacher's and student's renderings agree: Qwen3's
 non-thinking template inserts an empty `<think></think>` block that the part's
-`d2l_chatml_v1` does not, and teacher samples are stored as text and re-rendered
+`d2l.CHATML_V1` does not, and teacher samples are stored as text and re-rendered
 by `d2l.render_chat`. `d2l.kd_loss` is checked against `F.kl_div(...,
 log_target=True)` to $10^{-6}$ in fp32, its forward-KL gradient at $\kappa = 1$
 equals $q - p$ to $10^{-6}$, and JSD at $\alpha = 10^{-3}$ divided by $\alpha$
@@ -307,7 +275,7 @@ only the full-vocabulary arm.
 
 ## On-Policy Distillation <a id="sec_lm_onpolicy_distillation" name="sec_lm_onpolicy_distillation"></a>
 
-The 9.1 student goes wrong at token 40 of a solution and never recovers; the
+The student of [Section 26.1](#sec_lm_distillation) goes wrong at token 40 of a solution and never recovers; the
 teacher's samples never show the way back, because the teacher never made that
 mistake. The per-position reverse KL of the student's own samples to the
 teacher is flat until the first bad token and jumps there (`fig_lm_opd_position_kl`), which is the
@@ -712,7 +680,7 @@ pass@1 against pass@64.
 The student is Qwen3-1.7B-Base at T3 and Qwen3-0.6B-Base at the T2 reduction
 (three seeds); the trace teacher is Qwen3.5-4B in thinking mode (temperature
 0.6, top-p 0.95, top-k 20, never greedy), loaded text-only, producing about
-4,000 verified traces (up to four per problem) re-rendered through `d2l_chatml_v1`. The
+4,000 verified traces (up to four per problem) re-rendered through `d2l.CHATML_V1`. The
 `chain` train split is streamed with prompts never repeated, and evaluation runs
 every $C/8$ FLOPs on 500 problems per split. Responses are at most 1,024 student
 tokens (2,048 for the teacher), and the optimizer is AdamW with bf16 weights
@@ -733,7 +701,7 @@ $1 - 0.7^8$ over 2,000 problems; the generator asserts that the (template, numbe
 pairs are disjoint between train and every test split and prints the result;
 the RFT gradient identity and the signal simulation match as described above.
 Templates are part of the arm: the SFT, SFT-then-RL, RFT and evaluation
-prompts use `d2l_chatml_v1`, while RL from the base uses the plain-text prompt "Show your
+prompts use `d2l.CHATML_V1`, while RL from the base uses the plain-text prompt "Show your
 reasoning in `<think>` tags, then write `#### answer`" with no chat template. The teacher uses
 Qwen's template with thinking enabled, and its traces are re-rendered. If the
 teacher yields too few verified traces at the T2 reduction, Qwen3-4B is the
@@ -794,8 +762,8 @@ of released reasoning models are not redistributed.
   and the $(K-1)/K$ shrinkage. The toy checks the RFT gradient identity to $10^{-12}$ and
   the shrinkage at $K = 2$.
 - Group baseline, leave-one-out, divisor and asymmetric clip are restatements
-  from Sections 14.8 and 15.8; SFT is behaviour cloning; distillation and the
-  compute ledger are those of Section 26.1.
+  from [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) and [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences); SFT is behaviour cloning; distillation and the
+  compute ledger are those of [Section 26.1](#sec_lm_distillation).
 - Prolonged RL plateaus while length grows and entropy falls; reference resets
   run through `d2l.grpo_train_with_reset`, and the SFT arm is plotted student-only and all-in because
   teacher tokens are part of the cost.
@@ -1234,7 +1202,7 @@ and the zero-shot generative verifier.
 ### Summary <a id="summary-5" name="summary-5"></a>
 
 - Self-consistency votes over answer-equivalence classes, not strings;
-  weighted voting and best-of-$n$ use the scorers of Section 26.4; oracle
+  weighted voting and best-of-$n$ use the scorers of [Section 26.4](#sec_lm_verifiers); oracle
   pass@$n$ is a diagnostic only, and every discarded sample and verifier token
   is charged.
 - For independent samples, majority accuracy is the binomial tail ($3p^2 - 2p^3$ at
@@ -1278,7 +1246,7 @@ and the zero-shot generative verifier.
    estimate the correlation $\rho$ from the variance of the empirical rate.
 1. **(check) Answer equivalence.** Check that `d2l.answer_classes` puts `1/2`, `0.5` and `\frac{1}{2}` in one
    class, and test three more pairs that differ only in formatting with the
-   canonical-answer rules of Section 25.4.
+   canonical-answer rules of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr).
 1. **(open) The size ladder and dated code.** Compare 64 samples from the 0.6B
    model against one Qwen3-4B answer at equal FLOPs and at equal wall-clock;
    and add a LiveCodeBench subset with contest dates after the model's cutoff,
@@ -1375,7 +1343,7 @@ group give reward $0.5$ for all (a guard). Length is measured in tokens, never
 characters; accuracy is reported on fixed-weight strata with non-attempts
 counted as failures; a single penalty weight is a product decision, so the
 deliverable is the frontier, and the extra training steps are controlled by a
-continued baseline. The 8.4 checkpoint may already be short; then the gain is
+continued baseline. The checkpoint of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) may already be short; then the gain is
 small and the notebook says so, or the editor adds the SFT-then-RL checkpoint
 of [Section 26.3](#sec_lm_reasoning_training) as a second baseline. A length reward on wrong answers is the
 reward-hacking loophole of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking). The KL-regularized optimum of [Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) and [Eq. 15.3.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_optimum)
@@ -1401,7 +1369,7 @@ cost is $Q^\star = C\_{\text{train}}/(2 N\_{\text{ne}} \Delta l)$, which at $C\_
 (arithmetic, not data); `d2l.amortized_breakeven` computes it. The Qwen3-8B pool extension is
 optional; its fallback drops 8B and uses 4B as the larger model. `d2l.match_budget` matches
 budgets within 2%, `d2l.stratified_frontier` builds the panels, and `d2l.pareto_front` marks dominated points
-hollow; the latter is the base on which 10.5 builds `d2l.agent_pareto`.
+hollow; the latter is the base on which [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval) builds `d2l.agent_pareto`.
 
 ### What the Notebook Measures <a id="seq-notebook" name="seq-notebook"></a>
 
@@ -1426,7 +1394,7 @@ and the T2 arm are different models, so their frontiers are compared stratum
 by stratum, never read as one model's curve.
 
 The T2 arm is a length-penalized continuation of the GRPO checkpoint of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)
-(`lm-grpo-qwen3-1p7b-base`) with `d2l.length_reward(scheme='kimi')` for $S$ steps, with $S$ set from the ledger of Section 25.4 so
+(`lm-grpo-qwen3-1p7b-base`) with `d2l.length_reward(scheme='kimi')` for $S$ steps, with $S$ set from the ledger of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) so
 that one arm costs a stated fraction of that training's FLOPs. It is compared
 with a control continued for the same $S$ steps without the penalty and with
 the truncated baseline produced by `d2l.budget_force` at $B \in \\{64, \ldots, 1024\\}$. A shortest-of-8 SFT arm and a

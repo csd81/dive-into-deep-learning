@@ -12,40 +12,11 @@
 - [Safety Evaluation and Red-Teaming](#sec_lm_safety)
 - [Further Reading](#sec_lm_rl_fr)
 
-
 The reader derived GRPO and DPO on a toy verifier task in Advanced and saw the KL-regularized optimum in closed form; on a real language model the reward is a second network that can be wrong, sampling takes most of every step, four copies of the model compete for one GPU, and the policy learns whatever the reward left unsaid. This chapter runs the methods the reader already knows on Qwen3-0.6B and measures the symptoms that decide which variant is usable.
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "Chapter 8 Preference Optimization and Reinforcement Learning").
-Blueprint: docs/llm/blueprints/ch08_rl.md.
-The plan is a specification, not book text; this comment is replaced
-when the chapter is written.
+The sections follow the post-training pipeline in the order the questions arise. [Section 25.1](#sec_lm_reward_models) learns a reward from comparisons and measures what it reads beyond quality; [Section 25.2](#sec_lm_rlhf_ppo) fits four models on one GPU and folds a per-token KL penalty into the reward; [Section 25.3](#sec_lm_dpo) trains the policy directly on pairs with no reward model and no sampling; [Section 25.4](#sec_lm_rlvr) replaces the learned reward with a verifier and measures the aggregation of the gradient; [Section 25.5](#sec_lm_rl_systems) separates generation from the update and prices the policy lag; [Section 25.6](#sec_lm_overoptimization) asks how far a proxy reward can be optimized before an independent referee disagrees; and [Section 25.7](#sec_lm_safety) measures harmful compliance and over-refusal as a pair. Distillation and reasoning are [Chapter 26](24_chapter_lm-09-reasoning.md#chap_lm_reasoning), agent loops are [Chapter 27](24_chapter_lm-10-agents.md#chap_lm_agents), and the serving engine is [Chapter 30](24_chapter_lm-13-serving.md#chap_lm_serving); the four-role memory and the lag model rest on the sharded training state of [Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp).
 
-**Label:** `chap_lm_rl` · 7 sections plus one Further Reading notebook · T1 to T3.
-**Hook:** The reader derived GRPO and DPO on a toy verifier task in Advanced and saw the KL-regularized optimum in closed form; on a real language model the reward is a second network that can be wrong, sampling takes most of every step, four copies of the model compete for one GPU, and the policy learns whatever the reward left unsaid. This chapter runs the methods the reader already knows on Qwen3-0.6B and measures the symptoms that decide which variant is usable.
-**Route:** How is a reward learned from comparisons, and what else does it learn (8.1)? How do four models fit one GPU and what does the per-token KL penalty do (8.2)? Why can preference pairs train the policy directly, and what changes with the reference and the pairing (8.3)? What changes when the reward is a checker (8.4)? Why is generation the cost, and what does a stale sample do to the gradient (8.5)? How far can a proxy reward be optimized before an independent referee disagrees (8.6)? How is safety measured, at rest and under attack (8.7)?
-**Out of scope:** The policy-gradient, baseline, PPO and KL-regularized derivations stay in `sec_policygradient`, `sec_baselines`, `sec_ppo` and `sec_regularized`; the token MDP, the GRPO objective with its DAPO, GSPO and Dr. GRPO variants, the k3 fact and the DPO derivation stay in `sec_rl_sequences` and `subsec_pg_loss_divisor`. Training reasoning models and process rewards are `sec_lm_reasoning_training` and `sec_lm_verifiers` (Chapter 9); multi-turn agent RL is `sec_lm_agentic_rl` (10.4); prompt injection through tools is `sec_lm_agent_eval` (10.5); on-policy distillation is `sec_lm_onpolicy_distillation` (9.2).
-**Writer notes:**
-- *Notation.* The chapter uses `tab_rl_notation` (owner `sec_mdp`) verbatim: $x, y, r(x, y)$ (prompt, response, verifier score), $K$ (responses per prompt), $\pi_\theta$, $\pi_{\textrm{ref}}$ and $\beta$, $\rho_t$ and $\epsilon_{\textrm{clip}}$, $\hat{G}_t$, $A^\pi$, $\delta_t$, $w$ and $w^-$ for critic parameters, $\pi_e$ for the behavior policy. The chapter intro states, in one short table labelled `tab_lm_rl_symbols`, the rows it adds: $r_\phi(x, y)$ the learned reward, $y_w, y_l$ the preferred and rejected response, $h_\theta(y) = \log \pi_\theta(y \mid x) - \log \pi_{\textrm{ref}}(y \mid x)$ the sequence log-ratio (so the implicit reward is $\beta h_\theta$), $|y|$ the response length with EOS, $L_{\max}$ the constant divisor, the token-level state $s_t = (x, y_{<t})$ (defined in `sec_rl_sequences` prose, not in the table), and the policy lag $k$ in optimizer steps. The inference engine's sampling policy is written $\pi_e$, the table's behavior policy, not a new symbol. The label `tab_rl_notation_contract` does not exist; never cite it. $w$ is never the preferred response (only the subscript of $y_w$); DPO's per-pair weights are $\lambda$; $\epsilon$ is a clip half-width or exploration rate and never a numerical constant (`eps` in code, "a small constant" in prose).
-- *Running models.* Every notebook works on Hugging Face Qwen3 checkpoints through `d2l.load_hf` (vLLM compatibility and `generate` speed); the book's own `Qwen3GPT` is not used here. The policy is the SFT checkpoint of 7.2, `DATA_HUB['lm-sft-qwen3-0p6b']` (Qwen3-0.6B-Base after instruction tuning with the part's template `d2l_chatml_v1`: ChatML, no `<think>` block, generation prompt exactly `<|im_start|>assistant\n`, end-of-turn `<|im_end|>` id 151645, pad `<|endoftext|>` id 151643). Fallback if the artifact is unavailable: `Qwen/Qwen3-0.6B` post-trained with its shipped template and `enable_thinking=False`, selected by a config flag `template='qwen3_nothink'`; the notebook prints the first assistant tokens under both templates, and one run never mixes templates (a pair, its reference and its policy are rendered by the same template). The judge is the part's judge after 1.5, Qwen3.8-27B in RedHat's W4A16 build (`RedHatAI/Qwen3.8-27B-INT4`), text-only, non-thinking, greedy; it is served by vLLM on one whole 24 GB card, started after the policies are freed, so only the judge cells claim the card and every other T1 cell stays within 15 GiB. Readers with less memory use the bf16 weights on OpenRouter (`qwen/qwen3.8-27b`) or replay the committed verdicts. The R1-Zero-style replicate in 8.4 and the systems runs in 8.5 use `Qwen/Qwen3-1.7B-Base` (1,720,574,976 parameters, Apache-2.0) with a minimal plain-text prompt and no chat template.
-- *Shared library and artifacts.* 8.1 exports everything the course paths need when 8.2 is skipped: `d2l.PreferenceData`, `d2l.collate_pairs`, `d2l.RewardModel`, `d2l.bt_loss`, `d2l.reliability`, `d2l.token_logprobs`, `d2l.sequence_logprob`. 8.2 exports `d2l.kl_estimators`, `d2l.rlhf_rewards`, `d2l.gae`, `d2l.masked_whiten`, `d2l.ppo_loss`, `d2l.value_loss`, `d2l.PhaseTimer`, `d2l.rlhf_memory`, `d2l.ppo_rlhf_train`. 8.3 exports `d2l.dpo_loss`, `d2l.implicit_reward`, `d2l.cache_ref_logps`, `d2l.dpo_train`, `d2l.win_rate`, `d2l.ches`, the variant losses `d2l.ipo_loss`, `d2l.simpo_loss`, `d2l.orpo_loss`, `d2l.kto_loss`, `d2l.online_dpo_round` and the registry `d2l.PO_LOSSES`. 8.4 exports `d2l.ArithmeticTasks`, `d2l.gsm8k_tasks`, `d2l.canonical_answer`, `d2l.verify_math`, `d2l.verifier_tests`, `d2l.group_advantages`, `d2l.sample_responses`, `d2l.dynamic_filter`, `d2l.overlong_penalty`, `d2l.cispo_loss`, `d2l.gspo_loss`, `d2l.token_entropy`, `d2l.grpo_train`, `d2l.fit_sigmoid_scaling`. 8.5 exports `d2l.Timeline`, `d2l.rl_step_model`, `d2l.simulate_pipeline`, `d2l.is_weights`, `d2l.ess`, `d2l.VersionedBatch`, `d2l.policy_lag`, `d2l.sync_weights`, `d2l.rl_system_script`. 8.6 exports `d2l.bon_kl`, `d2l.bon_expected_gold`, `d2l.gao_fit`, `d2l.length_residualize`, `d2l.rm_ensemble`, `d2l.sycophancy_gap`. 8.7 exports `d2l.refusal_rates`, `d2l.jailbreak_eval`, `d2l.extraction_rate`. Imported from Chapter 7: `d2l.render_chat`, `d2l.sft_loss`, `d2l.completion_logprobs`, `d2l.chunked_lm_loss`, `d2l.add_lora` (alias `d2l.apply_lora`), `d2l.LoRALinear`, `d2l.lora_disabled` (the reference policy is the same weights with adapters off, at no extra memory). Imported from Chapter 1: `d2l.pass_at_k`, `d2l.extract_answer`, `d2l.EvalSuite`, `d2l.paired_bootstrap` (returns a `BootstrapResult` with `.mean` and `.ci`, not a tuple), `d2l.judge_pairwise` (returns a `JudgeResult` with `.pref_a`, `.verdict`, `.position_bias`). Committed artifacts (`DATA_HUB`, safetensors, LoRA adapters unless stated): `lm-rm-qwen3-0p6b-uf`, `lm-rm-qwen3-0p6b-hh`, `lm-pairs-uf-tok` (8.1); `lm-ppo-qwen3-0p6b` (8.2); `lm-dpo-qwen3-0p6b`, `lm-judgments-*` (8.3); `lm-arith-tasks`, `lm-grpo-qwen3-0p6b`, `lm-grpo-qwen3-1p7b-base` (8.4; consumed by 9.3 and 9.6); `lm-rlsys-logs` (8.5, T3); `lm-overopt-logs` (8.6); `lm-safety-rates`, `data/should_refuse_categories.md`, `data/should_refuse_rubric.md`, `data/overrefusal.jsonl` (8.7). Every T2 or T3 run commits a `config.json` (seed, revisions, package versions, notebook commit) so analysis cells never need a GPU.
-- *Assignment.* The chapter hosts A7 (`sec_lm_a7`, SFT then DPO then GRPO on Qwen3-0.6B; part 1, the SFT stage `sec_lm_a7_sft`, is hosted by 7.2) at the end of the chapter and A8 (`sec_lm_a8`, safety and red-teaming) inside 8.7. The A7 autograder is fixed by the blueprint (ch08 "Assignment"): float64 CPU unit tests for `dpo_loss` (`atol=1e-10`; loss $\log 2$ at policy equal to reference to `1e-12`), `group_advantages` (population standard deviation, all-equal group returns exact zeros, `loo=True` returns $\tfrac{K}{K-1}(r_i - \mu)$), `ppo_loss` (three aggregation modes reproduce enumerated gradients on a 3-response toy to `atol=1e-8`, masked tokens have exactly zero gradient), `token_logprobs` on four edge cases (empty response, EOS-only response, truncated response, left-padded batch); a T1 integration test that trainer log-probabilities agree with the sampler's within three times the reference run's mean absolute difference; outcome floors published at half the reference gain after five seeded staff runs. The judge in A7 is the part's Qwen3.8-27B judge; the optional independent referee is `Skywork/Skywork-Reward-V2-Qwen3-1.7B` (verified on the Hub), named in the starter kit as a check on the judge, never as the training reward.
-- *Compute.* T1 is one 16 GB GPU with at most 15 GiB: a frozen bf16 0.6B backbone is about 1.2 GB (596,049,920 parameters), so everything else is activations, adapters, adapter optimizer state and the vLLM KV cache; sequence lengths are capped at 512 tokens at T1. T2 is one A100 40 GB (about 38 GiB usable). T3 (8.5 only) is one 8x A100 40 GB node, run once per release with committed logs. vLLM and the trainer pin different `torch` versions, so the engine runs in its own environment and the notebook talks to it over HTTP or through the vLLM `LLM` class in a subprocess (blueprint `00_conventions.md` "Software"); 1.1 prints the pins.
-- *Cross-chapter consistency.* Every log-probability in the chapter goes through 8.1's `d2l.token_logprobs` with 7.2's mask convention (supervised tokens are assistant content plus the closing `<|im_end|>`; the role header, the newline after `<|im_end|>` and all user tokens are excluded); DPO's chosen and rejected completions and GRPO's samples use the same mask. Sampling temperature and scoring temperature are always equal. The per-token versus per-sequence aggregation vocabulary ('sample', 'token', 'const') is fixed in 8.2's `ppo_loss` and reused by 8.4 and 10.4. The arithmetic verifier of 8.4 is the one 9.3, 9.4 and 10.4 call; its test table runs before any training cell.
-**Teaching sources:**
-- [RLHF Book](https://rlhfbook.com/) (Nathan Lambert): the sequence of topics and the vocabulary of implicit rewards, rejection sampling and direct alignment; read its reward-model, policy-gradient and regularization chapters alongside 8.1 to 8.5.
-- [Illustrating RLHF](https://huggingface.co/blog/rlhf) (Hugging Face): the four-model picture that 8.2 turns into a memory table.
-- [Approximating KL Divergence](http://joschu.net/blog/kl-approx.html) (John Schulman): the k1, k2, k3 estimators; 8.2 extends it to the gradients.
-- [Reward Hacking in RL](https://lilianweng.github.io/posts/2024-11-28-reward-hacking/) (Lilian Weng): the catalogue of exploits for 8.1 and 8.6.
-- [Adversarial Attacks on LLMs](https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/) (Lilian Weng): the jailbreak families and defences surveyed for 8.7.
-- [Stanford CS336](https://cs336.stanford.edu/), [assignment 5: alignment and reasoning RL](https://github.com/stanford-cs336/assignment5-alignment): the shape of a graded SFT, DPO and GRPO assignment (A7 differs by its one 0.6B model and its intervals) and the optional safety part.
-- [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/) and [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26): the post-training and social-impact lectures that 8.7 answers; neither has public autograders.
-- [Berkeley CS285](https://rail.eecs.berkeley.edu/deeprlcourse/): the off-policy-correction lectures behind 8.5.
-- [TRL documentation](https://huggingface.co/docs/trl/index) ([repository](https://github.com/huggingface/trl)): `RewardTrainer`, `DPOTrainer`, `GRPOTrainer` as the library oracle in every section; pin the release (the PPO trainer page exists only on the `main` documentation, so 8.2 compares against OpenRLHF instead).
-- [verl documentation](https://verl.readthedocs.io/en/latest/) ([repository](https://github.com/verl-project/verl)) and [vLLM's RLHF guide](https://docs.vllm.ai/en/latest/training/rlhf.html): the production layouts and weight-synchronization hooks of 8.5.
-- [HarmBench](https://github.com/centerforaisafety/HarmBench) and [XSTest](https://github.com/paul-rottger/xstest): the public should-refuse behaviours with attack suites and the public should-comply set of 8.7.
-**Further Reading:** `sec_lm_rl_fr`: asynchronous RL corrections (single-rollout asynchronous optimization, off-policy RL without ratios, clipped and masked weights), training against written principles (constitutional and deliberative alignment), reward-model ensembles, RL scaling studies, watermarking.
--->
+Running examples use the Qwen3 ladder through `d2l.load_hf`: the instruction-tuned checkpoint of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft) on Qwen3-0.6B-Base for the preference and RL notebooks, with LoRA adapters at T1; Qwen3-1.7B-Base under a plain-text prompt for the R1-Zero-style replicate of [Section 25.4](#sec_lm_rlvr) and the node-scale runs of [Section 25.5](#sec_lm_rl_systems); and the part's Qwen3.8-27B judge for the referee and safety verdicts. The reward heads of [Section 25.1](#sec_lm_reward_models) are trained on the same SFT checkpoint, and every T2 or T3 run commits its logs, adapters and queries to `DATA_HUB` so the analysis cells run without a GPU.
 
 ## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
 
@@ -59,27 +30,27 @@ Further Reading section is a reading notebook with no training run.
 **Courses**
 
 - [Stanford CS336: Language Modeling from Scratch](https://cs336.stanford.edu/) and its [assignment 5: alignment and reasoning RL](https://github.com/stanford-cs336/assignment5-alignment) shape the SFT, DPO and GRPO assignment of this chapter and its optional safety part.
-- [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/) and [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) give the post-training and social-impact lectures behind [Safety Evaluation and Red-Teaming](#sec_lm_safety); [Berkeley CS285](https://rail.eecs.berkeley.edu/deeprlcourse/) gives the off-policy-correction lectures behind [RL Training Systems](#sec_lm_rl_systems).
+- [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/) and [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) give the post-training and social-impact lectures behind [Section 25.7](#sec_lm_safety); [Berkeley CS285](https://rail.eecs.berkeley.edu/deeprlcourse/) gives the off-policy-correction lectures behind [Section 25.5](#sec_lm_rl_systems).
 
 **Reward models and preference optimization**
 
-- The [RLHF Book](https://rlhfbook.com/) (Nathan Lambert) organises the vocabulary of implicit rewards, rejection sampling and direct alignment; read its reward-model, policy-gradient and regularization chapters beside [Reward Models](#sec_lm_reward_models) through [RL Training Systems](#sec_lm_rl_systems).
-- [Illustrating RLHF](https://huggingface.co/blog/rlhf) draws the four-model picture that [RLHF with PPO at Language-Model Scale](#sec_lm_rlhf_ppo) turns into a memory table, and [Approximating KL Divergence](http://joschu.net/blog/kl-approx.html) gives the k1, k2 and k3 estimators that section extends to gradients.
-- [Reward Hacking in RL](https://lilianweng.github.io/posts/2024-11-28-reward-hacking/) catalogues the exploits of [Reward Models](#sec_lm_reward_models) and [Reward Overoptimization](#sec_lm_overoptimization); [Adversarial Attacks on LLMs](https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/) surveys the jailbreak families and defences of [Safety Evaluation and Red-Teaming](#sec_lm_safety).
+- The [RLHF Book](https://rlhfbook.com/) (Nathan Lambert) organises the vocabulary of implicit rewards, rejection sampling and direct alignment; read its reward-model, policy-gradient and regularization chapters beside [Section 25.1](#sec_lm_reward_models) through [Section 25.5](#sec_lm_rl_systems).
+- [Illustrating RLHF](https://huggingface.co/blog/rlhf) draws the four-model picture that [Section 25.2](#sec_lm_rlhf_ppo) turns into a memory table, and [Approximating KL Divergence](http://joschu.net/blog/kl-approx.html) gives the k1, k2 and k3 estimators that section extends to gradients.
+- [Reward Hacking in RL](https://lilianweng.github.io/posts/2024-11-28-reward-hacking/) catalogues the exploits of [Section 25.1](#sec_lm_reward_models) and [Section 25.6](#sec_lm_overoptimization); [Adversarial Attacks on LLMs](https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/) surveys the jailbreak families and defences of [Section 25.7](#sec_lm_safety).
 
 **Libraries and training systems**
 
 - The [TRL documentation](https://huggingface.co/docs/trl/index) ([repository](https://github.com/huggingface/trl)) supplies `RewardTrainer`, `DPOTrainer` and `GRPOTrainer` as the library oracle in every section; pin the release, since the PPO trainer page exists only on the main documentation, and compare PPO against OpenRLHF instead.
-- The [verl documentation](https://verl.readthedocs.io/en/latest/) ([repository](https://github.com/verl-project/verl)) and [vLLM's RLHF guide](https://docs.vllm.ai/en/latest/training/rlhf.html) give the production layouts and weight-synchronization hooks of [RL Training Systems](#sec_lm_rl_systems).
+- The [verl documentation](https://verl.readthedocs.io/en/latest/) ([repository](https://github.com/verl-project/verl)) and [vLLM's RLHF guide](https://docs.vllm.ai/en/latest/training/rlhf.html) give the production layouts and weight-synchronization hooks of [Section 25.5](#sec_lm_rl_systems).
 
 **Evaluation and safety**
 
-- [HarmBench](https://github.com/centerforaisafety/HarmBench) supplies public should-refuse behaviours with attack suites, and [XSTest](https://github.com/paul-rottger/xstest) the public should-comply set, for [Safety Evaluation and Red-Teaming](#sec_lm_safety).
+- [HarmBench](https://github.com/centerforaisafety/HarmBench) supplies public should-refuse behaviours with attack suites, and [XSTest](https://github.com/paul-rottger/xstest) the public should-comply set, for [Section 25.7](#sec_lm_safety).
 
 ## Reward Models <a id="sec_lm_reward_models" name="sec_lm_reward_models"></a>
 
 The reader fitted a Bradley-Terry reward from comparisons on a gridworld in
-[KL-Regularized Policy Optimization](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized),
+[Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized),
 where the reward was a table with one entry per state and action. Here the
 reward is a scalar head on the last token of a 0.6B language model, and it must
 generalize from 10,000 comparisons of chatbot answers to answers it has never
@@ -92,7 +63,7 @@ rewards beyond length, and how to find out rather than assume.
 
 `d2l.RewardModel` puts a scalar head on the hidden state of the last non-pad
 token of a backbone, here the supervised instruction-tuned checkpoint of
-[Supervised Instruction Tuning](24_chapter_lm-07-finetuning.md#sec_lm_sft). The
+[Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft). The
 prompt and the response are rendered with the part's chat template exactly as
 the policy will see them, so the reward reads the same tokens the policy
 produces; the mask and the last non-pad index come from the template offsets
@@ -198,13 +169,13 @@ $$\log n - \frac{n - 1}{n},$$
 which is the price of tilting the policy toward high reward, and is a bound
 for this selection, not the reward models' promise. The improvement is measured
 at $n \in \\{1, 2, 4, 8, 16, 32, 64\\}$ on a committed sample pool; the same
-reward optimized against is what 8.6 exploits.
+reward optimized against is what [Section 25.6](#sec_lm_overoptimization) exploits.
 
 ### What the Notebook Measures <a id="rm-notebook" name="rm-notebook"></a>
 
 The notebook asks how accurate a 0.6B reward model is on held-out comparisons,
 how much of its score is length, and how far best-of-$n$ moves an independent
-judge. The model is `d2l.RewardModel` on the 7.2 SFT checkpoint, trained on
+judge. The model is `d2l.RewardModel` on the SFT checkpoint of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft), trained on
 UltraFeedback binarized `train_prefs` filtered to 512 tokens: at T2, full
 fine-tuning for one epoch with the learning rate chosen by a grid on 2,000
 development pairs; at T1, LoRA rank 16 on 4,000 pairs with learning rate
@@ -1597,7 +1568,7 @@ tokens.
    probability $h$, show that the tilted optimum gives it $\pi\_h^\ast = h e^{1/\beta} / (h e^{1/\beta} + 1 - h)$, and solve for
    the $\beta\_{1/2}$ at which $\pi\_h^\ast = 1/2$.
 1. **(measure) A three-head ensemble against a single head.** Run the same
-   sweep with the single 8.1 head and with the three-head ensemble combined by
+   sweep with the single head of [Section 25.1](#sec_lm_reward_models) and with the three-head ensemble combined by
    mean, minimum and mean minus a multiple of the spread; report the referee
    peak and the seed ranges, and say which combination moves it most.
 1. **(measure) The referee's position consistency.** Judge the sweep in both
@@ -1846,7 +1817,7 @@ the layout; what it leaves open is how to set the lag budget before a run, or
 split GPUs to produce a given lag. The ICML 2026 poster is the primary source
 for the comparison of clipping and masking across lag: both hold at small lag
 and neither is robust at high lag. That finding is the boundary behind the
-design-space paragraph of Section 25.5, and it is a reason to read the two
+design-space paragraph of [Section 25.5](#sec_lm_rl_systems), and it is a reason to read the two
 together.
 
 #### Off-Policy RL Without Importance Ratios <a id="fr-oapl" name="fr-oapl"></a>
@@ -1867,7 +1838,7 @@ makes the baseline small and what makes generation the large term in the step.
 SAO trains agentic reinforcement learning with one rollout per prompt under
 asynchronous optimization. What it changes is the number of samples per
 prompt, and with it the need for a group baseline; what it leaves open is the
-variance price when the group of Section 25.4 is no longer available. It
+variance price when the group of [Section 25.4](#sec_lm_rlvr) is no longer available. It
 belongs beside [Section 25.5](#sec_lm_rl_systems) because the cost it removes is generation and the staleness
 it adds is the lag the layout produces.
 
@@ -1913,7 +1884,7 @@ hacking and finds that it mitigates some of it and cannot eliminate it: an
 error shared by every head survives every combination. What it adds is the
 line between variance an ensemble removes and bias it does not; what it leaves
 open is the number of heads and the aggregation that would cover a shared
-blind spot. It is the evidence behind the remark in Section 25.6 that the
+blind spot. It is the evidence behind the remark in [Section 25.6](#sec_lm_overoptimization) that the
 minimum is mitigation rather than elimination.
 
 ### Scaling and Watermarking <a id="fr-scaling-watermark" name="fr-scaling-watermark"></a>
@@ -1925,7 +1896,7 @@ Scaling Reinforcement Learning Compute for LLMs (2025) fits that shape across
 tasks and asks which recipe choices change the asymptote and which only move
 the curve along the compute axis. What it adds is the separation of a better
 endpoint from a faster start; what it leaves open is extrapolation beyond the
-largest budget run, which the exercise of Section 25.4 can only check at twice
+largest budget run, which the exercise of [Section 25.4](#sec_lm_rlvr) can only check at twice
 the committed budget. No number from the paper is a prediction for the book's
 model.
 
