@@ -1217,44 +1217,236 @@ repacks with a documented function rather than changing the layout here.
 
 ## Fine-Tuning at Scale and Toolchains <a id="sec_lm_ft_multi_gpu" name="sec_lm_ft_multi_gpu"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "7.6 Fine-Tuning at Scale and Toolchains · T3 (T1 reduced)").
-Blueprint: docs/llm/blueprints/ch07_finetuning.md section 7.7; docs/llm/blueprints/ch07_finetuning.md section 7.8.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+A 27B model is 54 GB of bf16 weights. Sharded over eight 40 GB cards, LoRA
+fits with room to spare and full fine-tuning does not fit at all, and a ledger
+says so before any GPU is rented. The reader derived ZeRO-3's bytes per rank in
+advanced data parallel training and ran FSDP in
+[Sharded Data Parallelism at Scale](24_chapter_lm-06-parallelism.md#sec_lm_fsdp);
+here the state being sharded is the frozen weights, the quantized codes of
+[Quantized Fine-Tuning](#sec_lm_qlora) and the adapters, not a dense training
+state. The closing question is what changes when the model fits no node, which
+the same ledger answers for a mixture of experts.
 
-**Idea:** The same recipe scales from one GPU to a node by sharding the frozen weights and the adapters, and a toolchain is that recipe written as configuration, to be checked against the from-scratch oracle.
-**Opening:** A 27B model is 54 GB of bf16 weights; sharded over eight 40 GB cards, LoRA fits with room to spare, full fine-tuning does not fit at all, and a ledger says so before any GPU is rented. The reader derived ZeRO-3's bytes per rank in Advanced and ran FSDP in 6.2; here the frozen weights, the quantized codes and the adapters are the state being sharded. The closing question is what changes when the model fits no node, which the same ledger answers for a mixture of experts.
-**Teaches:**
-- LoRA and QLoRA under FSDP2: frozen weights sharded like any state and all-gathered per layer every step (LoRA does not remove that traffic), fp32 adapters sharded or replicated, the per-GPU ledger $M = (b_w P_{\textrm{lin}} + 2P_{\textrm{rest}})/N + 16 P_a / N_a + k_g W_{\max} + W_{\textrm{emb}} + A + \Lambda$ with the gathered working set and boundary activations, and the all-gather and reduce-scatter times from the link bandwidth; `min_gpus` for a model, method and card size.
-- QLoRA's codes under sharding: packed 4-bit codes viewed as bf16 for the sharder and re-viewed as bytes after the gather (the shard-safe mode of `QuantLinear`; the quant-storage trick), double-quantization state replicated, weight traffic cut about 3 times (not 4, because embeddings and head stay bf16), which turns QLoRA into a speed argument on PCIe-only nodes.
-- Full fine-tuning at scale as arithmetic: 16 bytes per parameter makes 27B need 18 cards of 40 GB or 7 of 80 GB; ZeRO-3 with CPU offload of optimizer state puts 4 bytes per parameter on each GPU and 12 on the host (323 GB for 27B), costed and not run; the 8B full fine-tuning calibration arm.
-- Toolchains as the recipe in configuration: one recipe (LoRA rank 16 on all linear layers, AdamW, linear warmup and decay, an effective batch of 8 rows of 1,024 tokens, token-mean loss over the effective batch) expressed in PEFT with TRL and in torchtune, with Unsloth, Axolotl and LLaMA-Factory named as configuration-driven wrappers run from committed scripts; library defaults that differ (clipping, warmup rounding, loss normalization) found by bisection against the oracle's first 20 losses; configuration files as the experiment record; where throughput differences come from (fused cross-entropy, attention backend, packing, checkpointing, compilation).
-- Past one node: the same ledger for a mixture of experts read from a released configuration (Qwen3.5-397B-A17B, header only): which modules carry adapters (attention, shared experts, routed experts), why adapters on routed experts multiply adapter memory by the expert count while each token trains only the experts it reaches, frozen routed experts placed by expert parallelism (6.6) rather than gathered by FSDP, QLoRA's bytes and the node count they save, and optimizer-state offload costed; hosted trainers run this same recipe, said in one sentence.
-**Derivation:** none beyond the accounting identities (the per-GPU ledger above specializing 6.2's FSDP memory; the effective batch $E = b \cdot k \cdot p$ rows with steps $\lfloor n / E \rfloor$ and the off-by-one of warmup rounding, $\eta / S$ per step, 5% at $S = 20$). Smallest case: Qwen3.8-27B at $N = 8$: bf16 weight shard 6.72 GB, NF4 shard 2.21 GB, sharded adapters 0.23 GB, gathered working set 4.84 GB (bf16) or 3.31 GB (NF4), boundary activations 1.34 GB, totals 13.1 GB (LoRA) and 7.1 GB (QLoRA) before layer internals and NCCL; full fine-tuning 60.7 GB. The notebook checks the ledger against `max_memory_allocated` per component group at $N = 1$ (T1), $N = 2$ (T2 pair) and $N = 8$ (T3) within 15% with the residual explained.
-**Notebook:**
-1. Question: does LoRA of Qwen3.8-27B on one node follow the predicted memory and step time, does QLoRA cut the weight traffic as the ledger says, and do two toolchains reproduce the from-scratch recipe?
-2. Model and data: T3 on 8x A100 40 GB with FSDP2 (`fully_shard` per decoder layer then root, `MixedPrecisionPolicy(param_dtype=bf16, reduce_dtype=fp32)`, fp32 adapters, meta-device initialization with rank-0 or sharded loading, distributed checkpoints), `lm-sft-mix-v1`, global batch 16 rows of 1,024 tokens, micro-batch 2 per GPU, checkpointing, chunked loss; arms A1 bf16 LoRA rank 16, A2 QLoRA NF4 with double quantization in shard-safe mode, A3 Qwen3-8B-Base full fine-tuning with fp32 sharded parameters; 40 steps each (10 warm-up, 30 timed); `nvidia-smi topo -m`, the resolved Gated DeltaNet kernel tier and a rank-0 memory snapshot recorded first. Fallback `Qwen/Qwen3-32B` if the hybrid's kernels fail under FSDP2 (blueprint ch07 §7.8 Risks), with its own ledger (bf16 LoRA 14.3 GB per GPU at $N = 8$; full fine-tuning 72.3 GB). T1 reduced: one-rank FSDP2 on `Qwen/Qwen3.5-0.8B-Base` (the smallest hybrid of the same family) with LoRA and QLoRA against the plain loop, and the toolchain cells: the 7.4 recipe in PEFT with TRL (defaults, then aligned) and in torchtune (frozen, from its committed log), 20 steps each, plus the ablation ladder on PEFT with TRL (SDPA against flash attention, Liger kernels, packing, checkpointing, `torch.compile`); T2 pair: two-rank correctness and the measured sharding factor.
-3. Check: the ledger's parameter counts equal `sum(numel)` on the meta device (26,895,998,464 text-only for Qwen3.8-27B, the blueprint's reading, re-read at the pinned revision; the text-only count of Qwen3.5-0.8B-Base read from its header at authoring; 8,190,735,360 for 8B); `train_flops` reproduces the 4:6:6:8 pattern (LoRA, LoRA with checkpointing, full, full with checkpointing) within 5% of `FlopCounterMode` on one layer; one-rank FSDP2 against the plain loop within `1e-3` relative per step, two ranks against one within `1e-2` (to calibrate); an adapter-only checkpoint saved from rank 0 reloads into a single-GPU model with logits within bf16; the shard-safe view round-trips bit-exactly and gather-then-dequantize equals single-device `dequantize`; the Gated DeltaNet kernel against the pure-PyTorch reference within bf16 on one layer; `copy_lora_weights` into PEFT gives step-0 logits within `1e-3` relative; 20 losses of the aligned TRL run within `rtol=1e-2` per step of the oracle, with the defaults run diverging at the step the bisection names.
-4. Past one node (T0): the ledger for Qwen3.5-397B-A17B from its safetensors header grouped by module (`d2l.safetensors_header`, 1.1; no weights downloaded), for LoRA on attention only, on attention and shared experts, and on every expert, each in bf16 and NF4; `d2l.min_gpus` gives the 40 GB cards needed for each, and `d2l.fsdp_comm_time` with 6.6's dispatch model gives the per-step communication; a table, not a run.
-5. Claim that survives noise: per-GPU peak memory within 15% of the ledger for A1 and A2; A2's weight shard about one third of A1's and its step time within the dequantization overhead of A1 (lower where communication-bound); A3's peak within 15% of its 19.8 GB prediction with the extra gradient traffic the model predicts; exposed communication small on an NVSwitch node and large on PCIe pairs, whichever `topo.txt` shows; at least two library defaults differ from the recipe, and aligning them reproduces the oracle's trace; throughput differences explained by the named mechanisms, with medians and interquartile ranges over five repeats and no ranking where ranges overlap.
-6. Reused: `d2l.launch` (6.1), `d2l.fsdp_wrap`, `d2l.fsdp_train_step` (6.2), `d2l.flops_per_token` and `d2l.mfu` (4.2; MFU labelled "matmul-only" because the delta-rule kernels are invisible to the FLOP counter), `d2l.chip_specs` (5.1), `d2l.safetensors_header` (1.1).
-**Figures:** `fig_lm_ft_fsdp_memory` (plot: predicted against measured peak memory per GPU for the three arms and the fallback model, with the 40 GB line); `fig_lm_ft_fsdp_timeline` (one step's compute and NCCL spans for A1 and A2 from the profiler); `fig_lm_toolchain_traces` (plot: loss against step for the oracle, the default and the aligned library runs, with a relative-difference inset).
-**Restate / forward:** 6.2's ZeRO-3 ledger and `fully_shard` wrapping (every state is split across ranks and gathered before use; `tab_mgp-zero` for the stages); `sec_training_systems` (linked for the toolchain landscape and `tab_training_tools`); `sec_software_ecosystem` (linked for pinning and licences). Forward: none.
-**Exercises:** 5 to 7. Derive: the node count for full fine-tuning of 27B at 16, 10 and 6 bytes per parameter on 40 GB and 80 GB cards; the GPU-hours of 200M LoRA tokens at 30% MFU ($8PD = 4.1 \cdot 10^{19}$ FLOP, about 122 GPU-hours). Measure: the throughput gap between the two toolchains at matched settings; a single-GPU 27B QLoRA run (24.2 GB by the ledger) on a T2 card. Open: configuration diffs as ablation records (which knobs change the first 20 losses and which only the speed).
-**Writer notes:**
-- Model choice (2026-11-24): Qwen3.8-27B is the target, as in the blueprint. Its weights page states Apache-2.0 (checked 2026-11-24), and it is the part's judge, so the part names one 27B model. Qwen3-32B stays the fallback: Qwen3.8-27B is itself a Gated DeltaNet hybrid, so a kernel failure under FSDP2 needs a dense model of the same size, and the part has no other one. The blueprint's layer-by-layer parameter accounting (64 layers, hidden 5,120, 48 Gated DeltaNet plus 16 full-attention layers, vocabulary 248,320) was read from Qwen3.8-27B's configuration; the author re-reads it at the pinned revision before writing any number.
-- Kernel tiers for the hybrid: Hub kernels, then `flash-linear-attention`, then the pure-PyTorch chunked delta rule (correct, slow, memory-hungry, rejects packing; a warning in the log means kernels were not used). Check in order: kernel against reference at T1, one-rank FSDP2 at T1, two ranks on the T2 pair, then T3; any failure, NaN in the delta-rule layers, or a first step far from the ledger triggers the fallback. The mixed-precision policy must not cast the fp32 `A_log` and gated-norm parameters.
-- Silent breakages: every rank loading the full checkpoint (8 times 54 GB); `reshard_after_forward=False` keeping a full extra copy; the embedding and head at vocabulary 248,320 (2.5 GB each) and logits returning if the loss is not chunked; mixed dtypes in one FSDP unit (the shard-safe view exists for this); comparing losses across arms with different masks or batches; one `nvidia-smi` reading instead of `max_memory_allocated`, the snapshot and the topology; merging a 27B LoRA needs about 54 GB of host RAM, out of band.
-- Toolchains: the book environment runs the oracle and PEFT with TRL; Unsloth and Axolotl cap `torch` below the book's pin and torchtune is unmaintained (README banner), so those arms run from committed scripts in their own environments and are read from logs (decided 2026-10-29); the comparison in prose is limited to PEFT with TRL and torchtune, with Axolotl 0.21 named as the active alternative for the editor's call; `template: qwen3` in LLaMA-Factory and friends must be checked token for token against `render_chat`; Unsloth's patches change numerics, so the tolerance band is measured from three adapter seeds, never bitwise.
-- Past one node: the mixture-of-experts ledger is arithmetic on a released configuration (Qwen3.5-397B-A17B, Apache-2.0, about 403B parameters; header read by range request), checked by summing the header's element counts per group; report the routed experts' share of parameters, and state that the expert-parallel placement is 6.6's and is not re-derived. Hosted fine-tuning is not taught: one sentence says that hosted trainers (Tinker is cited) run this recipe and leave the data, the mask, the rank and the learning rate to the user.
-- Do not re-teach: ZeRO stages and FSDP's life cycle (`sec_sharding`, 6.2), the memory ledger (7.1), the quantizers (7.5), the landscape (`sec_training_systems`). New here: sharding frozen and quantized state, the per-GPU ledger with communication, the shard-safe codes, the oracle-against-library protocol, the past-one-node ledger for a mixture of experts.
-- Blueprint: ch07 §7.7 (recipe R7, the pins resolved against the book's torch, the bisection protocol, the ablation ladder, `tab_lm_toolchain_defaults`) and §7.8 (D1 to D3 with their numbers, the FSDP2 recipe, the fallback ledger, `tab_lm_ft_fsdp_fits`, `tab_lm_ft_fsdp_comm`). This section merges them, with the sharding as the core and the toolchains as the T1 half; no systems content is dropped (offload is costed, sharded adapters and the quant-storage trick are kept).
-**Sources:**
-- Papers: [ZeRO-Infinity](https://arxiv.org/abs/2104.07857) (offloading optimizer state and parameters beyond GPU memory, costed here); [PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel](https://arxiv.org/abs/2304.11277) (the sharding design the notebook runs); [QLoRA](https://arxiv.org/abs/2305.14314) (the quantized base being sharded); [LlamaFactory](https://arxiv.org/abs/2403.13372) (a configuration-driven toolchain).
-- Code and documentation: [`torch.distributed.fsdp.fully_shard`](https://docs.pytorch.org/docs/stable/distributed.fsdp.fully_shard.html) (FSDP2 API: mixed-precision and offload policies); [PEFT documentation](https://huggingface.co/docs/peft/index) and [TRL documentation](https://huggingface.co/docs/trl/index) (the first toolchain); [torchtune](https://github.com/pytorch/torchtune) (the second, frozen); [Unsloth](https://github.com/unslothai/unsloth) and [Axolotl](https://github.com/axolotl-ai-cloud/axolotl) (wrappers run from committed scripts); [Qwen3.5-397B-A17B](https://huggingface.co/Qwen/Qwen3.5-397B-A17B) (the configuration of the past-one-node ledger); [Tinker](https://thinkingmachines.ai/tinker/) (a hosted trainer that runs this recipe; cited, not run).
-- Courses, tutorials and blogs: [FSDP-QLoRA](https://www.answer.ai/posts/2024-03-06-fsdp-qlora.html) (the quant-storage trick and the 70B-on-two-cards account); [alignment handbook](https://github.com/huggingface/alignment-handbook) (recipes as configuration files); [Hugging Face smol course](https://huggingface.co/learn/smol-course/en/unit0/1).
--->
+### Sharding Frozen Weights and Adapters <a id="ft-scale-ledger" name="ft-scale-ledger"></a>
+
+The FSDP2 recipe wraps each decoder layer with `fully_shard` and then the root,
+under `MixedPrecisionPolicy(param_dtype=bf16, reduce_dtype=fp32)`, with fp32
+adapters. Frozen weights are sharded like any other state and all-gathered for
+each layer before that layer runs, so LoRA does not remove the gather traffic:
+the weights are still read and exchanged every step even though they do not
+change. The adapters are small enough to be sharded or replicated, and their
+optimizer state is paid only on their parameters. The per-GPU ledger is
+
+$$M = \frac{b\_w P\_{\text{lin}} + 2 P\_{\text{rest}}}{N}
++ \frac{16 P\_a}{N\_a} + k\_g W\_{\max} + W\_{\text{emb}} + A + \Lambda,$$
+
+where $b\_w$ is the bytes per linear parameter (2 for bf16, 4.127 for NF4 with
+double quantization), $P\_{\text{lin}}$ the linear parameters and
+$P\_{\text{rest}}$ the embedding and head parameters that stay in bf16 across
+$N$ ranks, $P\_a$ the adapter parameters shared over $N\_a$ ranks at 16 bytes
+per parameter, $k\_g W\_{\max}$ the gathered working set of the groups in
+flight, $W\_{\text{emb}}$ the replicated embedding table, $A$ the boundary
+activations and $\Lambda$ the NCCL buffers and allocator. `d2l.min_gpus` solves
+the inequality for the card size, and the all-gather and reduce-scatter times
+come from the link bandwidth: the gathered working set is read by every layer
+every step whatever the rank.
+
+The smallest case makes the ledger concrete. For Qwen3.8-27B at $N = 8$, the
+bf16 weight shard is 6.72 GB and the NF4 shard 2.21 GB, the sharded adapters
+are 0.23 GB, the gathered working set is 4.84 GB in bf16 or 3.31 GB in NF4, and
+the boundary activations are 1.34 GB: totals of 13.1 GB for LoRA and 7.1 GB
+for QLoRA before layer internals and NCCL, both inside a 40 GB card. Full
+fine-tuning at 16 bytes per parameter would be 60.7 GB on each GPU before any
+activation, which is why it does not fit. The notebook checks the ledger
+against `max_memory_allocated` per component group at $N = 1$, $N = 2$ and
+$N = 8$ within 15%, with the residual explained.
+
+### Quantized Codes under Sharding <a id="ft-scale-quant" name="ft-scale-quant"></a>
+
+Packing four-bit codes into bytes and then sharding them runs into a dtype
+problem: the sharder wants a floating-point tensor to view and split, while the
+codes must stay bytes. The shard-safe mode of `QuantLinear` views the packed
+codes as bf16 for the sharder and re-views them as bytes after the gather, the
+quant-storage trick of FSDP-QLoRA; the double-quantization state is replicated.
+Weight traffic falls by about three times rather than four, because the
+embedding and head stay bf16 and the gathered working set includes them, which
+turns QLoRA into a speed argument on PCIe-only nodes as well as a memory
+argument. The checks are exact: the shard-safe view round-trips bit-exactly and
+gathering the shards then dequantizing equals the single-device `dequantize`.
+
+### Full Fine-Tuning and Offload Arithmetic <a id="ft-scale-full" name="ft-scale-full"></a>
+
+The same arithmetic prices the other two methods. At 16 bytes per parameter,
+27B needs 18 cards of 40 GB or 7 of 80 GB for full fine-tuning. ZeRO-3 with
+CPU offload of the optimizer state puts 4 bytes per parameter on each GPU and
+12 on the host, which for 27B is 323 GB of host memory; it is costed here and
+not run. The dense calibration arm is Qwen3-8B-Base full fine-tuning with fp32
+sharded parameters, whose peak memory prediction of 19.8 GB per GPU includes
+the extra gradient traffic. If the hybrid's kernels fail under FSDP2, the
+fallback is Qwen/Qwen3-32B, with its own ledger: bf16 LoRA at 14.3 GB per GPU
+at $N = 8$, and full fine-tuning at 72.3 GB.
+
+### Toolchains as Configuration <a id="ft-scale-tools" name="ft-scale-tools"></a>
+
+The recipe scales to a node by being written down once: LoRA rank 16 on all
+linear layers, AdamW, linear warm-up and decay, an effective batch of 8 rows of
+1,024 tokens, and token-mean loss over the effective batch. PEFT with TRL
+expresses it in one configuration, and torchtune expresses the same recipe as a
+second; Unsloth, Axolotl and LLaMA-Factory are configuration-driven wrappers
+that run from committed scripts, with Axolotl 0.21 named as the active
+alternative and Unsloth's patches noted as changing numerics. The effective
+batch is $E = b \cdot k \cdot p$ rows with $\lfloor n / E \rfloor$ steps; a
+warm-up rounded by one step changes the learning rate by $\eta / S$ per step,
+which is 5% when $S = 20$, the kind of off-by-one the bisection below finds.
+
+Library defaults differ from the recipe, and the differences are found rather
+than guessed: clipping, warm-up rounding and loss normalization are checked by
+bisecting the library against the from-scratch oracle's first 20 losses, and
+the defaults and aligned runs are recorded in configuration files as the
+experiment record. Throughput differences are attributed to named mechanisms —
+fused cross-entropy, attention backend, packing, gradient checkpointing and
+compilation — not to the toolchain as a whole. `d2l.train_flops` reproduces the
+4:6:6:8 pattern for LoRA, LoRA with checkpointing, full fine-tuning and full
+fine-tuning with checkpointing within 5% of `FlopCounterMode` on one layer.
+
+### Past One Node: A Mixture of Experts <a id="ft-scale-moe" name="ft-scale-moe"></a>
+
+When the model fits no node, the same ledger is read from a released
+configuration. Qwen3.5-397B-A17B is analogous to the mixture of
+[Expert Parallelism](24_chapter_lm-06-parallelism.md#sec_lm_expert_parallel):
+attention, shared experts and routed experts are the three groups that could
+carry adapters. Adapters on the attention and shared experts are sharded over
+FSDP ranks, but adapters on the routed experts multiply adapter memory by the
+expert count while each token trains only the experts it reaches; the frozen
+routed experts themselves are placed by expert parallelism rather than gathered
+by FSDP. QLoRA's bytes and the node count they save follow from the same
+formula, and optimizer-state offload is costed. Hosted trainers such as Tinker
+run this same recipe and leave the data, the mask, the rank and the learning
+rate to the user.
+
+The T0 ledger reads the safetensors header of Qwen3.5-397B-A17B by range
+request (no weights are downloaded; about 403B parameters; Apache-2.0), groups
+it by module and sums the element counts, and evaluates LoRA on attention only,
+on attention plus shared experts, and on every expert, each in bf16 and NF4.
+`d2l.min_gpus` gives the 40 GB cards needed for each, and `d2l.fsdp_comm_time`
+with 6.6's dispatch model gives the per-step communication. The result is a
+table, not a run.
+
+### What the Notebook Measures <a id="ft-scale-notebook" name="ft-scale-notebook"></a>
+
+The notebook asks whether LoRA of Qwen3.8-27B on one node follows the predicted
+memory and step time, whether QLoRA cuts the weight traffic as the ledger says,
+and whether two toolchains reproduce the from-scratch recipe. The T3 run is on
+8x A100 40 GB with FSDP2 wrapping each decoder layer and then the root,
+`MixedPrecisionPolicy(param_dtype=bf16, reduce_dtype=fp32)`, fp32 adapters,
+meta-device initialization with rank-0 or sharded loading, distributed
+checkpoints, `lm-sft-mix-v1`, global batch 16 rows of 1,024 tokens, micro-batch
+2 per GPU, activation checkpointing and chunked loss. Its arms are A1, bf16
+LoRA rank 16; A2, QLoRA NF4 with double quantization in shard-safe mode; and
+A3, Qwen3-8B-Base full fine-tuning with fp32 sharded parameters, 40 steps each
+(10 warm-up, 30 timed), with `nvidia-smi topo -m`, the resolved Gated DeltaNet
+kernel tier and a rank-0 memory snapshot recorded first. The fallback model is
+Qwen3-32B with its own ledger. The T1 reduction runs one-rank FSDP2 on
+`Qwen/Qwen3.5-0.8B-Base` with LoRA and QLoRA against the plain loop, plus the
+toolchain cells: the 7.4 recipe in PEFT with TRL (defaults, then aligned) and
+in torchtune from its committed log, 20 steps each, and the ablation ladder on
+PEFT with TRL (SDPA against flash attention, Liger kernels, packing,
+checkpointing, `torch.compile`). The T2 pair checks two-rank correctness and
+the measured sharding factor.
+
+The checks are the ledger's equalities and the runs' tolerances. Parameter
+counts equal `sum(numel)` on the meta device: 26,895,998,464 text-only for
+Qwen3.8-27B, the Qwen3.5-0.8B-Base text count from its header, and
+8,190,735,360 for 8B. `train_flops` reproduces the 4:6:6:8 pattern within 5% of
+`FlopCounterMode` on one layer. One-rank FSDP2 matches the plain loop within
+$10^{-3}$ relative per step and two ranks match one within $10^{-2}$; an
+adapter-only checkpoint saved from rank 0 reloads into a single-GPU model with
+logits within bf16; the shard-safe view round-trips and gather-then-dequantize
+equals the single-device `dequantize`; the Gated DeltaNet kernel matches the
+pure-PyTorch reference within bf16 on one layer; `copy_lora_weights` into PEFT
+gives step-0 logits within $10^{-3}$ relative; and the aligned TRL run's first
+20 losses are within `rtol=1e-2` per step of the oracle, with the defaults run
+diverging at the step the bisection names.
+
+The claims that survive the noise are six: per-GPU peak memory is within 15% of
+the ledger for A1 and A2; A2's weight shard is about one third of A1's and its
+step time stays within the dequantization overhead of A1, lower where the step
+is communication-bound; A3's peak is within 15% of its 19.8 GB prediction with
+the extra gradient traffic the model predicts; exposed communication is small
+on an NVSwitch node and large on PCIe pairs, whichever `topo.txt` shows; at
+least two library defaults differ from the recipe, and aligning them reproduces
+the oracle's trace; and throughput differences are explained by the named
+mechanisms, with medians and interquartile ranges over five repeats and no
+ranking where the ranges overlap.
+
+For the hybrid model the kernel tiers are checked in order — Hub kernels, then
+`flash-linear-attention`, then the pure-PyTorch chunked delta rule, which is
+correct but slow, memory-hungry and rejects packing, and prints a warning when
+the fast kernels were not used. Any failure, a NaN in a delta-rule layer, or a
+first step far from the ledger triggers the dense fallback, and the
+mixed-precision policy must not cast the fp32 `A_log` and gated-norm
+parameters. The silent breakages to test are: every rank loading the full
+checkpoint (eight times 54 GB); `reshard_after_forward=False` keeping a full
+extra copy; the embedding and head at vocabulary 248,320 (2.5 GB each) and the
+logits returning if the loss is not chunked; mixed dtypes in one FSDP unit,
+which the shard-safe view exists for; comparing arms with different masks or
+batches; one `nvidia-smi` reading instead of `max_memory_allocated`, the
+snapshot and the topology; and merging a 27B LoRA, which needs about 54 GB of
+host RAM out of band. The reused pieces are `d2l.launch` (6.1),
+`d2l.fsdp_wrap` and `d2l.fsdp_train_step` (6.2), `d2l.flops_per_token` and
+`d2l.mfu` (4.2, with MFU labelled "matmul-only" because the delta-rule kernels
+are invisible to the FLOP counter), `d2l.chip_specs` (5.1) and
+`d2l.safetensors_header` (1.1).
+
+<!-- Figure slot: fig_lm_ft_fsdp_memory: predicted against measured peak memory per GPU for the three arms and the fallback model, with the 40 GB line. -->
+<!-- Figure slot: fig_lm_ft_fsdp_timeline: one step's compute and NCCL spans for A1 and A2 from the profiler. -->
+<!-- Figure slot: fig_lm_toolchain_traces: loss against step for the oracle, the default and the aligned library runs, with a relative-difference inset. -->
+
+### Summary <a id="summary-6" name="summary-6"></a>
+
+- Frozen weights are sharded and all-gathered per layer under FSDP2 just like
+  trainable state, so LoRA does not remove the weight traffic; the per-GPU
+  ledger is
+  $M = (b\_w P\_{\text{lin}} + 2 P\_{\text{rest}})/N + 16 P\_a/N\_a + k\_g W\_{\max} + W\_{\text{emb}} + A + \Lambda$,
+  and `d2l.min_gpus` solves it for the card size.
+- For Qwen3.8-27B at $N = 8$ the ledger gives 13.1 GB for bf16 LoRA and
+  7.1 GB for QLoRA per GPU, against 60.7 GB for full fine-tuning.
+- QLoRA's packed codes are viewed as bf16 for the sharder and re-viewed as
+  bytes after the gather; weight traffic falls about three times, not four,
+  because the embedding and head stay in bf16.
+- Full fine-tuning of 27B at 16 bytes per parameter needs 18 cards of 40 GB or
+  7 of 80 GB; ZeRO-3 with CPU offload puts 4 bytes per parameter on the GPU and
+  12 on the host (323 GB for 27B).
+- A toolchain is the recipe in configuration: library defaults that differ
+  (clipping, warm-up rounding, loss normalization) are found by bisection
+  against the oracle's first 20 losses, and throughput gaps are attributed to
+  named mechanisms.
+- Past one node, the mixture-of-experts ledger puts adapters on attention and
+  shared experts, counts routed-expert adapters by expert count, and places
+  frozen experts by expert parallelism; it is arithmetic on a header, not a run.
+- The notebook checks memory within 15% of the ledger for A1 and A2, the
+  4:6:6:8 FLOP pattern, shard-safe exactness, two-rank agreement and the
+  aligned TRL trace.
+
+### Exercises <a id="exercises-6" name="exercises-6"></a>
+
+1. **(derive) Cards for full fine-tuning.** Derive the node count for full
+   fine-tuning of 27B at 16, 10 and 6 bytes per parameter on 40 GB and 80 GB
+   cards, and compare with the ZeRO-3 offload numbers.
+1. **(derive) GPU-hours of an adapter run.** Derive the GPU-hours of 200M LoRA
+   tokens at 30% MFU using $8PD = 4.1 \times 10^{19}$ FLOP, and check the
+   quoted figure of about 122 GPU-hours.
+1. **(measure) Two toolchains at matched settings.** Measure the throughput gap
+   between PEFT with TRL and torchtune at matched settings, and attribute it
+   with the ablation ladder.
+1. **(measure) A single-GPU 27B QLoRA run.** Run QLoRA of the 27B model on one
+   T2 card at the ledger's 24.2 GB prediction, and report the largest sequence
+   length that fits with checkpointing.
+1. **(check) The ledger's arithmetic.** Check the 13.1 GB, 7.1 GB and 60.7 GB
+   figures at $N = 8$ term by term, and the shard-safe round trip bit for bit.
+1. **(open) Configuration diffs as ablation records.** Diff the defaults of
+   the two toolchains and classify each difference as changing the first 20
+   losses or only the speed.
 
 ## Merging and Retaining Capabilities <a id="sec_lm_merging" name="sec_lm_merging"></a>
 
