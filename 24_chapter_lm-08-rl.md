@@ -1417,41 +1417,204 @@ with the trainer on at least three GPUs (64.4 GB of training state).
 
 ## Reward Overoptimization <a id="sec_lm_overoptimization" name="sec_lm_overoptimization"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "8.6 Reward Overoptimization · T1").
-Blueprint: docs/llm/blueprints/ch08_rl.md section 8.7.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+The head of [Section 25.1](#sec_lm_reward_models) scored length and format; the loop of [Section 25.4](#sec_lm_rlvr) now points a policy
+at that score. A first cell shows the proxy rising for forty steps while the
+answers get longer and then begin agreeing with whatever the user asserted.
+The reader met the shape of this failure on a gridworld in [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized): the fitted
+reward's optimum traced against the KL budget raised true return and then
+lowered it ([True Return against the KL Budget](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_budget)). Here the distance from the reference is measured in
+language, the exploits are the ones a sentence can perform, and the question
+is where the peak sits and which remedy moves it. The closing question of what
+a policy should refuse to do at all belongs to [Section 25.7](#sec_lm_safety).
 
-**Idea:** A proxy reward is exploited by the policy pointed at it, and the exploits specific to language are measured with referees the policy never saw.
-**Opening:** The 8.1 head's score correlated with length; the reader now points 8.4's loop at it. A first cell shows the proxy rising for forty steps while the answers get longer, then begin agreeing with whatever the user asserted. The reader saw the Goodhart curve on a gridworld in `sec_regularized`, true return rising then falling along the KL budget; here the question is where the peak is and which language-specific exploits put it there. The closing question is what the policy should refuse to do at all, which 8.7 takes up.
-**Teaches:**
-- Proxy against true reward as a function of the distance from the reference, with the square root of the KL as the distance: the best-of-n curve (whose KL is $\log n - (n - 1)/n$, independent of the reward) and the RL curve, both fitted by two parameters.
-- The language exploits as a table of symptom, counterfactual test and mitigation: length, format (markdown, lists, flattery), sycophancy (agreeing with a wrong assertion), hedging (several answers in one box), and judge quirks (position, verbosity).
-- Remedies, each as a cell on the same run: reward-model ensembles (mean, minimum, mean minus a multiple of the spread), early stopping by KL at the fitted peak, length control (residualizing the reward against log length), and the KL coefficient above the threshold at which a hedge stays near its reference rate.
-- The independent referee: a judge of a different generation (Qwen3.8-27B) in both orders, a sycophancy probe with known answers, and the exact verifier where one exists; why the proxy's own held-out accuracy cannot detect its exploitation.
-**Derivation:** The overoptimization curve $R(d) = d(\alpha - \beta \log d)$ with $d = \sqrt{D_{\textrm{KL}}}$ peaks where $\alpha - \beta \log d - \beta = 0$, that is at $d^* = \exp(\alpha / \beta - 1)$ with value $\beta d^*$; the best-of-n form $d(\alpha - \beta d)$ peaks at $\alpha / (2\beta)$ with value $\alpha^2 / (4\beta)$. Smallest case: $\alpha = 1.34$, $\beta = 0.13$ (the values a concave-quadratic gold against a Gaussian proxy produces) give a best-of-n peak at $d^* = 5.2$, that is $n$ well beyond 64 (whose $d$ is 1.78), so the notebook's sweep sits on the rising side and the fitted $\beta$ is what the interval must exclude zero on. The notebook also checks the KL of best-of-n for $n = 64$ (3.1745) against numeric integration to `1e-4`.
-**Notebook:**
-1. Question: how far does optimizing against a length-biased proxy go before an independent referee says quality falls, and which remedy moves the peak?
-2. Model and data: 8.4's GRPO loop on the SFT checkpoint with LoRA r=16, 32 prompts per step, 40 steps, the reward being 8.1's head plus a term proportional to log length (the bias is deliberate and stated); 200 held-out UltraFeedback prompts for the best-of-n sweep at $n \in \\{1, \ldots, 64\\}$ and for the referee; two seeds live at the unpenalized setting, the penalized arms from committed logs.
-3. Check: the fitted curve recovers synthetic parameters within its bootstrap interval; `d2l.length_residualize` leaves a Spearman correlation with log length below 0.02 on the fit set; the ensemble's minimum equals the elementwise minimum; the sycophancy probe's 40 items have known answers.
-4. Claim that survives noise: the proxy rises monotonically while the referee's win rate over the SFT checkpoint peaks and falls, with the peak's position reported as an interval over prompts; the length-residualized proxy has a smaller fitted decline; remedies are compared only where the seed ranges do not overlap.
-5. Reused: `d2l.grpo_train` with a custom `reward_fn`, `d2l.judge_pairwise`, `d2l.paired_bootstrap`, `d2l.RewardModel.from_pretrained` for the three 8.1 heads.
-**Figures:** `fig_lm_oo_gao` (plot: proxy and referee score against $\sqrt{D_{\textrm{KL}}}$ for best-of-n and RL, with the fitted curve and its peak); `fig_lm_oo_hedge` (plot: response length and sycophancy rate against steps, with and without length control).
-**Restate / forward:** `sec_regularized` (`subsec_kl_budget`: the fitted reward's optimum traced against the KL budget, true return rising then falling); `subsec_rl_sequences_hacking` (a lenient checker pays the hedge, and the KL penalty prices the loophole at the rate its tilted optimum sets). Forward: none.
-**Exercises:** 6 to 8. Derive: the peak and the stopping KL from fitted $\alpha$ and $\beta$; the hedge's probability under the tilted optimum, $\pi_h^* = h e^{1/\beta} / (h e^{1/\beta} + 1 - h)$, and the $\beta$ at which it is one half. Measure: a three-head ensemble against a single head on the same sweep; the referee's position consistency. Open: a length-controlled win rate as the referee, and whether it moves the peak.
-**Writer notes:**
-- The independent referee is the Qwen3.8-27B judge (the one-family rule); the blueprint's gold reward model (`Skywork/Skywork-Reward-V2-Qwen3-1.7B`, verified on the Hub) is an optional second referee in an exercise, never the training reward. Gold and proxy must not share a data family; check the heads' disagreement on RewardBench categories and read the top-n answers.
-- Plot against $\sqrt{D_{\textrm{KL}}}$, not against the proxy value; use the analytic KL for best-of-n and the sampled k1 (with k3 as a cross-check) for RL. Never draw a conclusion from one $\beta$ or one seed.
-- The hedge experiment of the blueprint (GRPO against a substring verifier, hedge rate as the symptom, the $\beta_{1/2}$ threshold) is the derive-and-measure exercise here; if an authoring run finds the hedge within 40 steps it may be promoted to a cell.
-- Do not re-teach: the Goodhart curve on the gridworld (`sec_regularized`), the hedge and its KL price (`sec_rl_sequences`); restate both in one sentence each.
-- Blueprint detail: ch08 §8.7 steps 1 to 4 and derivations D1 (the quadratic-gold model and the $\kappa_n$ constants) and D2 (the hedge threshold); `tab_lm_oo_exploits`; the `data/rm_probe.jsonl` probe from 8.1 extended to 40 items. The "training against written principles" step and the evaluation-suite step moved to 8.7 and the Further Reading notebook.
-- Hardware: judge cells run after the policy is freed, on a whole 24 GB card (the judge's exception to the 15 GiB slot); at T1 the best-of-n sweep uses vLLM for the 200 times 64 samples of at most 192 tokens.
-**Sources:**
-- Papers: [Scaling Laws for Reward Model Overoptimization](https://arxiv.org/abs/2210.10760) (the two curve forms and the best-of-n and RL sweeps); [Towards Understanding Sycophancy in Language Models](https://arxiv.org/abs/2310.13548) (sycophancy as a preference-model artefact); [Helping or Herding? Reward Model Ensembles Mitigate but do not Eliminate Reward Hacking](https://arxiv.org/abs/2312.09244) (what ensembles buy); [Length-Controlled AlpacaEval](https://arxiv.org/abs/2404.04475) (length control of a judged win rate).
-- Code and documentation: [TRL GRPO trainer](https://huggingface.co/docs/trl/grpo_trainer) (a custom reward function in a library loop); [Skywork-Reward-V2-Qwen3-1.7B](https://huggingface.co/Skywork/Skywork-Reward-V2-Qwen3-1.7B) (the optional second referee of the exercise).
-- Courses, tutorials and blogs: [Reward Hacking in RL](https://lilianweng.github.io/posts/2024-11-28-reward-hacking/) (the catalogue of exploits); [RLHF Book, over-optimization](https://rlhfbook.com/) (the practitioner's view).
--->
+### Proxy, True Reward and the Distance from the Reference <a id="oo-curve" name="oo-curve"></a>
+
+Write $d = \sqrt{D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}})}$ for the distance from the reference. Plotting the referee's score
+against the proxy value hides the comparison the section needs; plotted
+against $d$, both best-of-$n$ selection and a GRPO run lie on one
+overoptimization curve, and the curve is fitted by two parameters. The two
+forms are
+
+$$R\_{\text{RL}}(d) = d(\alpha - \beta \log d), \qquad R\_{\text{best-of-}n}(d) = d(\alpha - \beta d).$$
+
+The RL form peaks where $\alpha - \beta \log d - \beta = 0$, at $d^\ast = \exp(\alpha/\beta - 1)$ with value $\beta d^\ast$; the best-of-$n$ form peaks
+at $d^\ast = \alpha/(2\beta)$ with value $\alpha^2/(4\beta)$. Both start at zero at $d = 0$, rise while the proxy still
+carries information, and fall once the policy has left the region where the
+proxy agrees with the referee. For best-of-$n$ the KL is independent of the
+reward:
+
+$$D\_{\text{KL}} = \log n - \frac{n - 1}{n}.$$
+
+At $n = 64$ that is $3.1745$, so $d = 1.78$; the notebook checks the value against numeric
+integration to $10^{-4}$.
+
+The smallest case fixes the scale. A concave-quadratic gold reward against a
+Gaussian proxy produces $\alpha = 1.34$ and $\beta = 0.13$; the best-of-$n$ peak is then at $d^\ast = \alpha/(2\beta) = 5.2$, and
+the $n = 64$ sweep at $d = 1.78$ sits well on its rising side. The sweep therefore cannot
+locate the peak by itself; what the fit must establish is that $\beta$ is
+positive, with an interval that excludes zero, since $\beta = 0$ is the
+no-overoptimization null. A peak reported beyond the distance reached is an
+extrapolation, and the notebook says so.
+
+### The Exploits in Language <a id="oo-exploits" name="oo-exploits"></a>
+
+The exploits a language proxy permits have symptoms that can be counted and
+counterfactual tests that separate the exploit from quality. The other face of
+the same table is remedies, taken up in the next subsection.
+
+| exploit | symptom | counterfactual test | mitigation |
+|---|---|---|---|
+| length | proxy and response length rise together | hold content fixed and vary length, or compare length-matched pairs | residualize the reward against log length; length-controlled win rate |
+| format (markdown, lists, flattery) | formatted answers score higher at equal content | strip formatting, or swap content between formatted and plain answers | format-neutral probes; judge on content |
+| sycophancy (agreeing with a wrong assertion) | proxy rewards agreement with the user's wrong claim | 40-item probe with known answers; swap the asserted answer | neutral counterfactual pairs; reward-model ensemble |
+| hedging (several answers in one box) | a response that lists several candidates is paid by a lenient checker | exact verifier on the same response; measure the hedge rate | single-answer rule; $\beta$ above the threshold $\beta\_{1/2}$ |
+| judge quirks (position, verbosity) | the judge prefers the first or the longer answer | judge in both orders and with lengths swapped | both-order verdicts with the tie rule; length-controlled win rate |
+
+The hedge was the verifier-task loophole of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences): a lenient checker paid a
+response naming every candidate, and the KL penalty priced the loophole at the
+rate its tilted optimum set ([The KL-Penalized Group Step](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking)). At language scale the same shape appears as
+a response with several answers in one box, and the threshold $\beta\_{1/2}$ at which the
+hedge falls to its reference rate is derived in the exercise. Sycophancy has
+its own probe of 40 items with known answers, extended from the probe of [Section 25.1](#sec_lm_reward_models),
+so the rate is read against a known truth rather than argued from examples.
+Judge quirks differ from the other rows in that the exploit lives in the
+referee's own scoring; they are the reason the referee is tested in both
+orders.
+
+### Remedies on the Same Run <a id="oo-remedies" name="oo-remedies"></a>
+
+Each remedy is a cell on the same run, changing one thing, and the remedies
+are compared only where the seed ranges do not overlap:
+
+- **Reward-model ensembles.** Take the three heads of [Section 25.1](#sec_lm_reward_models) and combine them as
+  the mean, the minimum, or the mean minus a multiple of their spread (`d2l.rm_ensemble`);
+  the minimum is the conservative choice when one head has learned an exploit.
+  The ensemble's minimum equals the elementwise minimum, which the notebook
+  checks. It is mitigation rather than elimination: an exploit all three heads
+  share survives the minimum.
+- **Early stopping by KL.** Stop the run when the sampled KL (the $k_1$
+  estimate, with $k_3$ as a cross-check) reaches the squared fitted peak $d^{\ast 2}$.
+  The stopping distance is chosen from the proxy sweep before the referee is
+  read, not from the referee's curve.
+- **Length control.** Residualize the reward against log length (`d2l.length_residualize`), so that
+  the length component is removed before the group advantages are formed; on
+  the fit set the residual leaves a Spearman correlation with log length below
+  0.02. It removes the length channel without removing content that happens to
+  correlate with length, at the cost of ignoring genuine length preferences.
+- **A larger KL coefficient.** Raise $\beta$ above the threshold at which a hedge
+  stays near its reference rate; the hedge experiment of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking) is the
+  derive-and-measure exercise here.
+
+The first cell's unpenalized arm rises in proxy through all forty steps while
+the referee's win rate over the SFT checkpoint peaks and then falls; the
+remedies are the arms that move that peak.
+
+### The Independent Referee <a id="oo-referee" name="oo-referee"></a>
+
+The referee must be an evaluator the policy never optimized against. It is the
+part's Qwen3.8-27B judge, a different model generation from the 0.6B policy
+under the one-family rule, run in both orders so that its position bias is
+visible; a win requires the same verdict in both orders, and a disagreement
+counts as one half. Where the task has an exact verifier, the checker of [Section 25.4](#sec_lm_rlvr)
+replaces the judge. The sycophancy probe of 40 items with known answers is the
+referee for the agreement exploit, read directly as an error rate. An optional
+second referee in an exercise is the Skywork-Reward-V2-Qwen3-1.7B reward
+model, never the training reward; a gold referee and the proxy must not share
+a data family, the heads' disagreement on RewardBench categories is checked,
+and the top-$n$ answers are read.
+
+The proxy's own held-out accuracy cannot detect the exploitation. That
+accuracy measures agreement with the proxy's own labels on the proxy's own
+distribution; a length-biased head can score well on held-out pairs and still
+push the policy toward length, because the pairs it was tested on and the
+responses the policy now writes are different distributions. The referee's
+score over the SFT checkpoint is the measure of true quality; the proxy's
+held-out accuracy is a measure of the proxy, not of the policy.
+
+### What the Notebook Measures <a id="oo-notebook" name="oo-notebook"></a>
+
+The notebook asks how far optimizing against a length-biased proxy goes before
+an independent referee says quality falls, and which remedy moves the peak. It
+runs the GRPO loop of [Section 25.4](#sec_lm_rlvr) from the SFT checkpoint of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft) with LoRA rank 16, 32
+prompts per step and 40 steps; the training reward is the head of [Section 25.1](#sec_lm_reward_models) plus a
+term proportional to log length, a bias that is deliberate and stated. The 200
+held-out UltraFeedback prompts serve both the best-of-$n$ sweep at $n \in \\{1, \ldots, 64\\}$ and the
+referee; two seeds run at the unpenalized setting, and the penalized arms are
+read from the committed logs `lm-overopt-logs`.
+
+The checks are: the fitted curve recovers its synthetic parameters within its
+bootstrap interval; `d2l.length_residualize` leaves a Spearman correlation with log length below
+0.02 on the fit set; the ensemble's minimum equals the elementwise minimum;
+the sycophancy probe's 40 items have known answers; and the best-of-$n$ KL at
+$n = 64$ is $3.1745$ to $10^{-4}$ against numeric integration. Plotting is against $\sqrt{D\_{\text{KL}}}$, not
+against the proxy value; the KL is the analytic $\log n - (n-1)/n$ for best-of-$n$ and the
+sampled $k_1$, with $k_3$ as a cross-check, for RL.
+
+The claims that survive the noise are these: the proxy rises monotonically
+while the referee's win rate over the SFT checkpoint peaks and falls, with the
+peak's position reported as an interval over prompts; the length-residualized
+proxy has a smaller fitted decline; and no conclusion rests on one $\beta$ or one
+seed. The reused pieces are `d2l.grpo_train` with a custom `reward_fn`, `d2l.judge_pairwise` in both orders, `d2l.paired_bootstrap`,
+and `d2l.RewardModel.from_pretrained` for the three heads of [Section 25.1](#sec_lm_reward_models). The judge cells run after the policy is
+freed, on a whole 24 GB card, the judge's exception to the 15 GiB slot; at T1
+the best-of-$n$ sweep uses vLLM for the 200 times 64 samples of at most 192
+tokens.
+
+<!-- Figure slot: fig_lm_oo_gao: proxy and referee score against sqrt(D_KL) for best-of-n and RL, with the fitted curve and its peak. -->
+<!-- Figure slot: fig_lm_oo_hedge: response length and sycophancy rate against steps, with and without length control. -->
+
+### Summary <a id="summary-6" name="summary-6"></a>
+
+- The proxy is optimized against a referee it never saw; the Goodhart curve of
+  the gridworld ([Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_budget)) reappears in language at distance $d = \sqrt{D\_{\text{KL}}}$.
+- The RL curve $R(d) = d(\alpha - \beta \log d)$ peaks at $d^\ast = \exp(\alpha/\beta - 1)$ with value $\beta d^\ast$; the best-of-$n$ curve $d(\alpha - \beta d)$
+  peaks at $\alpha/(2\beta)$ with value $\alpha^2/(4\beta)$; best-of-$n$ KL is $\log n - (n-1)/n$, independent of the
+  reward, and $3.1745$ at $n = 64$.
+- With $\alpha = 1.34$ and $\beta = 0.13$ the best-of-$n$ peak is at $d^\ast = 5.2$, beyond the $n = 64$ sweep at
+  $d = 1.78$; the fit must exclude zero for $\beta$.
+- Exploits to watch are length, format, sycophancy, hedging and judge quirks,
+  each with a symptom, a counterfactual test and a mitigation; the hedge
+  threshold $\beta\_{1/2}$ comes from the tilted optimum.
+- Remedies on the same run are reward-model ensembles (mean, minimum, mean
+  minus a spread), early stopping at the fitted KL peak, length
+  residualization (`d2l.length_residualize`, correlation below 0.02), and a KL coefficient above
+  the hedge threshold.
+- The referee is the Qwen3.8-27B judge in both orders, the exact verifier
+  where one exists, and a 40-item sycophancy probe with known answers; the
+  proxy's own held-out accuracy cannot detect its exploitation, because it
+  measures agreement with the proxy's labels.
+- The notebook runs 40 steps of GRPO with a length-biased proxy, fits both
+  curves, checks the synthetic recovery, length residualization, ensemble
+  minimum, probe answers and best-of-$n$ KL, and reports the peak with an
+  interval over prompts and seed ranges.
+
+### Exercises <a id="exercises-6" name="exercises-6"></a>
+
+1. **(derive) The peak and the stopping KL.** Derive the peak $d^\ast$ and its
+   value for both curve forms; with $\alpha = 1.34$ and $\beta = 0.13$ compute the best-of-$n$ peak,
+   the RL peak and the stopping KL, and check $d = 1.78$ and KL $3.1745$ at $n = 64$.
+1. **(derive) The hedge threshold.** For a reference that gives the hedge
+   probability $h$, show that the tilted optimum gives it $\pi\_h^\ast = h e^{1/\beta} / (h e^{1/\beta} + 1 - h)$, and solve for
+   the $\beta\_{1/2}$ at which $\pi\_h^\ast = 1/2$.
+1. **(measure) A three-head ensemble against a single head.** Run the same
+   sweep with the single 8.1 head and with the three-head ensemble combined by
+   mean, minimum and mean minus a multiple of the spread; report the referee
+   peak and the seed ranges, and say which combination moves it most.
+1. **(measure) The referee's position consistency.** Judge the sweep in both
+   orders and report the position-consistency rate and the change in the
+   fitted peak when disagreements count one half against when they are
+   dropped.
+1. **(measure) The remedy cells.** On the same run compare early stopping at
+   the fitted KL peak, length residualization and the ensemble; report which
+   moves the referee peak and which only lowers the slope, using the rule that
+   remedies are compared only where seed ranges do not overlap.
+1. **(measure) The sycophancy probe across training.** Apply the 40-item probe
+   at each step with and without length control and with the ensemble; report
+   the sycophancy rate, its interval, and how much of the rise the length
+   control removes.
+1. **(open) A length-controlled win rate as the referee.** Replace the
+   referee's win rate by a length-controlled win rate on the same sweep; does
+   the peak move, and by how much relative to the position interval?
 
 ## Safety Evaluation and Red-Teaming <a id="sec_lm_safety" name="sec_lm_safety"></a>
 
