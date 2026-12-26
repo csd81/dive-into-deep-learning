@@ -323,42 +323,207 @@ traces fall to 2,000 and the BFCL items to 40 per category.
 
 ## Structured Outputs and Constrained Decoding <a id="sec_lm_structured_outputs" name="sec_lm_structured_outputs"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "10.2 Structured Outputs and Constrained Decoding · T0").
-Blueprint: docs/llm/blueprints/ch10_agents.md section 10.2.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+Some of the calls of [Section 27.1](#sec_lm_tool_calling) fail to parse: 100 unconstrained samples at
+temperature 0.7 from Qwen3-0.6B on the calculator prompt are printed with
+their parse-failure and schema-violation rates, a minority but not zero. The
+reader wants a decoder that cannot emit an invalid string. The questions are
+what the guarantee costs in time, and what it costs in what the model would
+otherwise have said.
 
-**Idea:** A grammar over characters becomes an automaton over tokens, and masking the logits with it guarantees a parseable string while changing the distribution in a way that can be computed exactly.
-**Opening:** Some of 10.1's calls fail to parse: 100 unconstrained samples at temperature 0.7 from Qwen3-0.6B on the calculator prompt, with the parse-failure and schema-violation rates printed (a minority, not zero). The reader wants a decoder that cannot emit an invalid string. The open question: what does the guarantee cost, in time and in what the model would otherwise have said?
-**Teaches:**
-- A JSON schema as a regular language (required keys first, optional keys as groups, a whitespace policy of none, single or any) and the regular language as a byte-level automaton built by derivatives; a token is allowed in a state if its byte string reaches a live state, and the end-of-turn token exactly when the state is final.
-- Tokens that span several transitions or end mid-string: the token automaton tracks one state per token through a trie walk; non-canonical tokenizations are allowed because the automaton constrains strings, not tokenizations; logits have 151,936 columns while the tokenizer has 151,669 ids, so the padding ids are always masked.
-- Masking is not conditioning: token-by-token renormalization produces p(y)/prod Z(prefix), the true conditional is p(y)/p(L), the two agree only when the product of the normalizers is constant across the language; the KL between them has a closed form and a bound T log(1/(1 minus lambda)) over T constrained steps.
-- Triggered grammars (free text until `<tool_call>`), masking before temperature and top-p, jump-forward decoding in one paragraph; "valid syntax is not a correct answer" and constraining after thinking (the grammar starts when the think block closes).
-**Derivation:** The token automaton from the character automaton (acceptance is preserved; with all 256 single bytes in the vocabulary no live state becomes dead), and the distribution masked sampling produces. Smallest case: the language {ax, by} with p(a) 0.5, p(b) 0.4, p(other) 0.1, p(x given a) 0.01, p(y given b) 0.9. Then p(ax) is 0.005, p(by) 0.36, p(L) 0.365, the true conditionals 0.0137 and 0.9863; the normalizers are 0.9 at the first step and 0.01 or 0.9 at the second, so masked sampling gives 0.5556 and 0.4444, a ratio of 40.56 for ax and 0.45 for by, and a KL of 1.7028 nats. The exact fix weights each token by the probability of completing the language from that prefix, which is intractable in general. The case of vocabulary {a, ab} and language {ab} is the one-token illustration of a token spanning two transitions and appears first.
-**Notebook:**
-1. Question: does a tokenizer-aware masker keep 10.1's call accuracy at a 100% parse rate, and what does the whitespace policy and the trigger do to accuracy, spurious calls and time?
-2. Model and data: Qwen3-0.6B on CPU (Qwen3-1.7B behind `--gpu` on T1 with double the items), non-thinking, greedy; 30 items per BFCL category for simple, multiple, parallel and irrelevance from `lm-bfcl-subset` (120 items); 10.1's schemas through `d2l.tool_call_regex`.
-3. Arms: unconstrained; forced call with single whitespace; triggered grammar; forced call with no whitespace.
-4. Checks: the regex engine against `re.fullmatch` on 10 patterns by 200 strings; `d2l.schema_to_regex` on 8 schemas (100 valid instances match, 100 mutated fail both the regex and `d2l.validate_args`); the token automaton against `re` on decoded strings over 10 patterns by 200 random token paths, and no reachable state with an empty mask; the toy distribution cell reproduces 1.7028 nats and 200,000 samples match the masked distribution within 3 standard errors; a mask-for-mask comparison with XGrammar on 50 completions by 10 patterns (identical on ASCII patterns, every other difference explained: end tokens, special tokens, partial UTF-8, whitespace); the real-model cell enumerates a finite answer set of 12 to 20 multi-token city names with `d2l.exact_masked_distribution` and reports the KL, the largest ratio and the mass on non-canonical tokenizations.
-5. Claim that survives noise: schema validity is 100% for the constrained arms by construction (asserted); the forced arm calls on every irrelevance item and the triggered arm does not; accuracy effects are reported with paired intervals (cluster by function name, greedy so no sampling noise) and no direction is asserted. A 40-problem side probe compares free-form reasoning then `Answer: N`, a constrained `{"answer": N}`, and a constrained `{"reasoning": ..., "answer": N}` (no claim unless the interval excludes zero).
-6. Reused pieces: `sample_next` from `sec_decoding` with its logits step replaced, 10.1's `load_bfcl`, `bfcl_match`, `parse_tool_calls`, `validate_args`, `classify_call`, `d2l.paired_bootstrap`.
-7. T0 is the full configuration; no committed artifact (a mask-cache timing table is printed, not stored).
-**Figures:** `fig_lm_token_automaton` (the derivative automaton of `-?(0|[1-9][0-9]*)` with token edges overlaid); `fig_lm_so_distortion` (the toy bars and the real-model scatter of masked against conditional probability on log axes) (plot); `fig_lm_so_headline` (schema validity, accuracy and spurious calls by arm; histogram of the summed log normalizers for the two whitespace policies) (plot). Tables `tab_lm_so_engines` (measured mask seconds per step), `tab_lm_so_patterns` (state counts for an integer, a five-word enum, an ISO date, a calculator call).
-**Restate / forward:** `sec_decoding` (greedy, temperature, top-k, top-p and min-p are unchanged; only the logits step is replaced); `sec_text-sequence` (byte-level BPE in one paragraph; special tokens are single symbols). Forward: none.
-**Exercises:** 7. Derive: when the end token is allowed (nullable states); the completion weights for the toy (0.01 and 0.9) and the exact conditional they give; the KL bound at T 20 and lambda 0.05 (about 1.03 nats, larger than ln 2). Measure: the three whitespace policies on the same items; the reasoning-order probe at n 200 on Qwen3-1.7B. Check: the token set allowed in the `calc` state. Open: strict UTF-8, `$ref` and recursion, jump-forward decoding.
-**Writer notes:**
-- Mask before temperature and top-p, never after. Validity holds only at a final state: a generation cut by `max_new_tokens` is a valid prefix, not a valid output (check `is_final`). Bytes at or above 0x80 are admitted freely, so output can be invalid UTF-8 (the open exercise). Decoding a partial UTF-8 token does not give its bytes; work in bytes.
-- `ws='any'` can emit whitespace forever; bound it. A schema whose property order differs from the model's habit forces low-probability tokens; a grammar that cannot express "do not call" makes the model hallucinate a call (the triggered arm exists for this reason).
-- Reference implementation: XGrammar (`TokenizerInfo.from_huggingface(tokenizer, vocab_size=model.config.vocab_size)`, `GrammarCompiler`, `compile_regex`, `compile_json_schema(..., any_whitespace=False)`, `GrammarMatcher`, the bitmask functions; API as of 0.1 to 0.2, verify in the pinned release); Outlines (`outlines.from_transformers`); `llguidance` only if installed; vLLM `structured_outputs` for serving. Pin versions, smoke-test the first bitmask fill, and keep the `re` oracle if the production cells break. XGrammar supports rollback, which is what speculative verification needs (12.4).
-- Performance fallbacks: if the pure-Python trie walk exceeds 1 s per state, precompute visited states only, restrict the headline to 10.1's tools, and cache masks to disk keyed by pattern and tokenizer revision; if 120 items exceed 10 minutes on CPU, cut to 20 per category or require `--gpu`; cap exact enumeration at 500 paths.
-- Library additions: `d2l.parse_regex(pattern) -> Node` (literals, escapes, classes, groups, alternation, repetition, the `@{<tool_call>}` token for a special symbol); `d2l.schema_to_regex(schema, ws='single')`; `d2l.tool_call_regex(tools, fmt='qwen3', max_calls=3)`; `d2l.TokenFSM(pattern, tokenizer, vocab_size, trigger=None)` with `.start`, `.mask(state)`, `.step(state, token_id)`, `.is_final(state)`, `.n_states`, `.stats`; `d2l.constrained_generate(model, tokenizer, prompt_ids, fsm, max_new_tokens, temperature=0.0, top_p=1.0, seed=0)` (KV-cached, per-step log Z recorded); `d2l.enumerate_paths`, `d2l.exact_masked_distribution`. The XML format of Qwen3.5 is left to an exercise. Detail: blueprint ch10 §10.2.
-**Sources:**
-- Papers: [Efficient Guided Generation for Large Language Models](https://arxiv.org/abs/2307.09702) (Outlines; the index design); [XGrammar](https://arxiv.org/abs/2411.15100) (pushdown automaton and token-mask caching); [Grammar-Aligned Decoding](https://arxiv.org/abs/2405.21047) (exactly the derivation's distortion and an approximate fix); [Guiding LLMs The Right Way](https://arxiv.org/abs/2403.06988) (subword misalignment, minimal invasiveness); [Let Me Speak Freely?](https://arxiv.org/abs/2408.02442) (format restriction and reasoning; the side probe); [SGLang](https://arxiv.org/abs/2312.07104) (compressed automaton and jump-forward decoding in a serving runtime).
-- Code and documentation: [outlines](https://github.com/dottxt-ai/outlines) and its [documentation](https://dottxt-ai.github.io/outlines/latest/); [XGrammar](https://github.com/mlc-ai/xgrammar) and its [documentation](https://xgrammar.mlc.ai/docs/); [vLLM structured outputs](https://docs.vllm.ai/en/latest/features/structured_outputs/); [llguidance](https://github.com/guidance-ai/llguidance) and [guidance](https://github.com/guidance-ai/guidance).
-- Courses, tutorials and blogs: [CMU 11-711, Spring 2026](https://cmu-l3.github.io/anlp-spring2026) (decoding algorithms lecture, constrained decoding); [Hugging Face Agents Course](https://huggingface.co/learn/agents-course/unit0/introduction) (structured tool arguments in practice).
--->
+### From a Schema to a Byte Automaton <a id="so-automaton" name="so-automaton"></a>
+
+A JSON schema of the restricted shapes used for tool arguments is a regular
+language. Required keys come first, optional keys are optional groups, and
+whitespace follows a policy: none, a single space or newline, or any amount.
+`d2l.schema_to_regex` turns the schema into a regular expression, `d2l.parse_regex` parses the expression, and
+the language is represented as a byte-level automaton built by derivatives: a
+state is the derivative of the expression with respect to the bytes read so
+far, a byte moves to the derivative of the state, and a state is final when it
+is nullable, meaning an empty remainder matches. The end-of-turn token is
+allowed exactly at a final state. A byte string can always be extended from a
+live state, so acceptance of the token automaton is the acceptance of the byte
+automaton.
+
+The automaton over bytes does not know what a token is. A vocabulary token is
+a **byte string**, so a token is allowed in a state when walking its bytes
+from that state reaches a live state; a token can span several character
+transitions or end in the middle of the schema's next symbol. `d2l.TokenFSM` tracks one
+state per token through a trie walk of the vocabulary over the byte trie, and
+`mask(state)` turns the set into the boolean logit mask; `step(state, token_id)` advances by the token's
+bytes. Non-canonical tokenizations are allowed, because the automaton
+constrains the emitted string, not how the tokenizer split it. With all 256
+single bytes in the vocabulary no live state becomes dead; in the sparse byte
+case the trie walk still finds every token that reaches a live state. The
+logits have 151,936 columns while the tokenizer has 151,669 ids, so the
+padding ids are always masked, and the mask must be built for the model's `vocab_size`,
+not the tokenizer's length. The vocabulary `{a, ab}` with language `{ab}` is the
+one-token illustration: the token `ab` spans two transitions of the character
+automaton, and after `a` the state is live but not final, so no end token is
+allowed.
+
+The notebook measures the automaton's size for four patterns, an integer, a
+five-word enum, an ISO date and a calculator call (`tab_lm_so_patterns`), and the seconds per
+step spent filling masks for the engines it compares (`tab_lm_so_engines`). The pure-Python
+trie walk is a reference; the production oracles are XGrammar, Outlines and
+llguidance, and the `re` module is kept as the oracle over decoded strings.
+
+### Masking Is Not Conditioning <a id="so-distortion" name="so-distortion"></a>
+
+Masking the logits and renormalizing token by token is not the same as
+conditioning the model on the language. Let $p$ be the model's distribution
+over token sequences, $L$ the language and $Z(s\_t) = \sum\_{a \in A(s\_t)} p(a \mid s\_t)$ the sum of the allowed tokens
+at the prefix state $s\_t$. Masked sampling gives
+
+$$q(y) = \frac{p(y)}{\prod\_t Z(s\_t)} \quad (y \in L),$$
+
+while the true conditional is $p_L(y) = p(y)/p(L)$, with $p(L) = \sum\_{y\in L} p(y)$. The two agree only when the
+product of normalizers is constant across the language. The KL divergence from
+the masked distribution to the true conditional has the closed form
+
+$$D\_{\text{KL}}(q \Vert p\_L) = \log p(L) - \mathbb{E}\_{y\sim q}\left[\sum\_t \log Z(s\_t)\right],$$
+
+and if the mask removes at most mass $\lambda$ at any constrained step, so $Z(s\_t) \ge 1 - \lambda$, it
+is at most $T\log(1/(1 - \lambda))$ over $T$ constrained steps.
+
+The smallest case makes the distortion plain. Let the language be $\\{ax, by\\}$ with
+$p(a) = 0.5$, $p(b) = 0.4$, $p(\text{other}) = 0.1$, $p(x \mid a) = 0.01$ and $p(y \mid b) = 0.9$. Then $p(ax) = 0.005$, $p(by) = 0.36$, $p(L) = 0.365$, and the true conditional
+probabilities are $0.0137$ and $0.9863$. The normalizers are $0.9$ at the first step and
+$0.01$ or $0.9$ at the second, so masked sampling gives $0.5556$ and $0.4444$: a ratio of
+$40.56$ for $ax$ and $0.45$ for $by$, and a KL of $1.7028$ nats. The exact fix weights
+each token by the probability that the language can be completed from the
+resulting prefix; the completion weights here are $0.01$ and $0.9$, which give
+the true conditionals back, but they are intractable in general. Two hundred
+thousand samples of the masked sampler match the masked distribution within
+three standard errors, and the real-model cell enumerates a finite set of 12
+to 20 multi-token city names with `d2l.exact_masked_distribution` to report the KL, the largest ratio and
+the mass on non-canonical tokenizations.
+
+### Triggers, Whitespace and the Decoding Order <a id="so-policy" name="so-policy"></a>
+
+The guarantee is only as useful as the policy around it. **Mask before
+temperature and top-$p$, never after**: if the cutoffs run first, they can
+remove every allowed token or leave a masked token in the top set, and
+validity is no longer guaranteed. **Whitespace policy** matters: `ws='any'` can emit
+whitespace forever, so the generation budget bounds it, and a schema whose
+property order differs from the model's habit forces low-probability tokens. A
+grammar that cannot express "do not call" makes the model hallucinate a call
+on irrelevance items, which is why the **triggered grammar** exists: free text
+until `<tool_call>`, then the call grammar. For a thinking model the grammar starts when
+the think block closes, not at the turn's first token. **Jump-forward
+decoding** emits without sampling the runs of tokens the automaton forces,
+which leaves the masked distribution unchanged because the forced tokens have
+probability one.
+
+Validity holds only at a final state. A generation cut by `max_new_tokens` is a valid
+prefix, not a valid output, and `is_final` is checked before a string is accepted.
+Bytes at or above `0x80` are admitted freely, so the output can be invalid UTF-8
+unless the byte grammar enforces strict UTF-8; decoding a partial UTF-8 token
+does not give its bytes, so the implementation works in bytes. And valid
+syntax is not a correct answer: the constrained arm keeps the parse rate at
+100% by construction, while the accuracy effect of the grammar is a separate
+question for the notebook.
+
+### What the Notebook Measures <a id="so-notebook" name="so-notebook"></a>
+
+The notebook asks whether a tokenizer-aware masker keeps the call accuracy of
+[Section 27.1](#sec_lm_tool_calling) at a 100% parse rate, and what the whitespace policy and the trigger do to
+accuracy, spurious calls and time. The model is Qwen3-0.6B on CPU, with
+Qwen3-1.7B behind `--gpu` on T1 with double the items, non-thinking and greedy;
+the items are 30 per BFCL category for simple, multiple, parallel and
+irrelevance from `lm-bfcl-subset` (120 items), with the schemas of Section 27.1 through
+`d2l.tool_call_regex`.
+
+The arms are unconstrained, forced call with a single whitespace, triggered
+grammar, and forced call with no whitespace. The checks are: the regex engine
+against `re.fullmatch` on 10 patterns by 200 strings; `d2l.schema_to_regex` on 8 schemas, with 100 valid
+instances matching and 100 mutated instances failing both the regex and `d2l.validate_args`;
+the token automaton against `re` on decoded strings over 10 patterns by 200
+random token paths, with no reachable state having an empty mask; the toy
+distribution cell reproducing $1.7028$ nats and 200,000 samples within three
+standard errors of the masked distribution; a mask-for-mask comparison with
+XGrammar on 50 completions by 10 patterns, identical on ASCII patterns and
+every other difference explained by end tokens, special tokens, partial UTF-8
+or whitespace; and the real-model enumeration above.
+
+The claim that survives the noise is: schema validity is 100% for the
+constrained arms by construction (asserted), the forced arm calls on every
+irrelevance item while the triggered arm does not, and accuracy effects are
+reported with paired intervals clustered by function name (greedy, so no
+sampling noise) with no direction asserted. A 40-problem side probe compares
+free-form reasoning followed by `Answer: N`, a constrained `{"answer": N}`, and a constrained `{"reasoning": ..., "answer": N}`,
+with no claim unless the interval excludes zero. The reused pieces are `sample_next`
+from [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding), whose logits step is replaced; `d2l.load_bfcl`, `d2l.bfcl_match`, `d2l.parse_tool_calls`, `d2l.validate_args` and `d2l.classify_call` from [Section 27.1](#sec_lm_tool_calling);
+and `d2l.paired_bootstrap`. T0 is the full configuration; no artifact is committed, and the
+mask-cache timing table is printed, not stored.
+
+The reference implementations are XGrammar (`TokenizerInfo.from_huggingface(tokenizer, vocab_size=model.config.vocab_size)`, `GrammarCompiler`, `compile_regex`, `compile_json_schema(..., any_whitespace=False)`, `GrammarMatcher` and the
+bitmask functions; the API is as of 0.1 to 0.2 and is verified in the pinned
+release), Outlines (`outlines.from_transformers`), llguidance only if installed, and vLLM `structured_outputs` for
+serving. Versions are pinned, the first bitmask fill is smoke-tested, and the
+`re` oracle is kept if the production cells break; XGrammar supports the
+rollback that speculative verification needs. The performance fallbacks are
+those of the notebook: if the pure-Python trie walk exceeds 1 second per
+state, visited states only are precomputed, the headline is restricted to the
+tools of Section 27.1, and masks are cached to disk keyed by pattern and
+tokenizer revision; if 120 items exceed 10 minutes on CPU, the run cuts to 20
+per category or requires `--gpu`; and exact enumeration is capped at 500 paths.
+
+<!-- Figure slot: fig_lm_token_automaton: the derivative automaton of -?(0|[1-9][0-9]*) with token edges overlaid. -->
+<!-- Figure slot: fig_lm_so_distortion: the toy bars and the real-model scatter of masked against conditional probability on log axes. -->
+<!-- Figure slot: fig_lm_so_headline: schema validity, accuracy and spurious calls by arm; histogram of the summed log normalizers for the two whitespace policies. -->
+
+### Summary <a id="summary-2" name="summary-2"></a>
+
+- A JSON schema is a regular language; `d2l.schema_to_regex` and `d2l.parse_regex` give a byte-level
+  derivative automaton, a token is allowed when its byte string reaches a live
+  state, and the end-of-turn token is allowed exactly at a final state.
+- `d2l.TokenFSM` walks the vocabulary trie one state per token, so tokens may span
+  several transitions and non-canonical tokenizations are allowed; the mask
+  must use the model's 151,936 columns, not the tokenizer's 151,669 ids, and
+  padding ids are always masked.
+- Masked sampling gives $q(y) = p(y)/\prod\_t Z(s\_t)$, not the true conditional $p(y)/p(L)$; the two agree only
+  when the product of normalizers is constant, the KL has a closed form and is
+  at most $T\log(1/(1-\lambda))$, and the toy language $\\{ax, by\\}$ gives $40.56$ and $0.45$ as ratios and $1.7028$
+  nats.
+- The exact fix weights each token by the probability of completing the
+  language from the prefix, which is intractable in general; completion
+  weights in the toy are $0.01$ and $0.9$.
+- Mask before temperature and top-$p$; define the whitespace policy (any
+  amount can run forever); trigger the grammar after free text or before a
+  call; start it when the think block closes; jump-forward emits forced tokens
+  without sampling; a cut trace is a valid prefix, not a valid output, and
+  bytes above `0x80` can be invalid UTF-8.
+- The notebook compares unconstrained, forced with single whitespace,
+  triggered, and forced with no whitespace on BFCL items, checks regex,
+  schema, automaton, toy and XGrammar masks, and reports accuracy with paired
+  intervals and no direction asserted.
+
+### Exercises <a id="exercises-2" name="exercises-2"></a>
+
+1. **(derive) When the end token is allowed.** Show that the end-of-turn token
+   is allowed exactly at final (nullable) states of the derivative automaton,
+   and give a state that is live but not final in the language $\\{ab\\}$ with
+   vocabulary $\\{a, ab\\}$.
+1. **(derive) Completion weights for the toy.** For the language $\\{ax, by\\}$, compute
+   the completion weights $p(x \mid a)$ and $p(y \mid b)$, show that weighting the first-step
+   choice by them gives the exact conditional $0.0137$ and $0.9863$, and compare with
+   masked sampling's $0.5556$ and $0.4444$.
+1. **(derive) The KL bound.** At $T = 20$ constrained steps and $\lambda = 0.05$, evaluate $T\log(1/(1-\lambda))$
+   (about $1.03$ nats) and compare it with $\ln 2$.
+1. **(measure) The three whitespace policies.** On the same items, compare
+   none, single and any whitespace policies for accuracy, spurious calls,
+   missing answers and time; say which policy the model's habit prefers.
+1. **(measure) The reasoning-order probe.** At $n = 200$ on Qwen3-1.7B, compare
+   free-form reasoning followed by `Answer: N`, constrained `{"answer": N}`, and constrained `{"reasoning": ..., "answer": N}`,
+   with paired intervals; state whether the ordering changed the answer
+   quality.
+1. **(check) The token set in the calculator state.** For the calculator-call
+   schema, list the tokens allowed at the start state and after the call name,
+   and verify them against `re` on the decoded byte strings.
+1. **(open) Strict UTF-8, references and jump-forward.** Enforce strict UTF-8
+   in the byte grammar; add `$ref` and recursive schemas to `d2l.schema_to_regex`; and implement
+   jump-forward decoding for a single-choice state, reporting the sampling
+   steps saved and the distribution change.
 
 ## Agent Loops and Harnesses <a id="sec_lm_agent_loops" name="sec_lm_agent_loops"></a>
 
