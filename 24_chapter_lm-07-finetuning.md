@@ -584,43 +584,193 @@ allowed with a wider band.
 
 ## Instruction Data <a id="sec_lm_instruction_data" name="sec_lm_instruction_data"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "7.3 Instruction Data · T1").
-Blueprint: docs/llm/blueprints/ch07_finetuning.md section 7.3.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+A public mixture holds a million conversations, and a thousand chosen well can
+match it: that is the claim behind the LIMA-style curation this section tests,
+and the reader has seen it quoted. The opening cell samples 80,000
+conversations from the pool, scores each for quality and complexity with a
+small model, and shows the score correlating with length. The questions are
+whether a curated subset beats a random one at the same supervised-token
+budget, how much of the gap length alone explains, and whether the model can
+write its own training data — the last answered by the Magpie cell.
 
-**Idea:** A small curated set beats a large random one at an equal token budget, and the curation must be checked for length, contamination and licence.
-**Opening:** A public mixture holds a million conversations and a thousand chosen well can match it, a claim the reader has seen quoted. A cell samples 80,000 conversations, scores each for quality and complexity with a small model, and shows the score correlating with length. The open question is whether the model can write its own training data, which the Magpie cell answers.
-**Teaches:**
-- Sources as a taxonomy with licences: human-written, templated, model-generated (Self-Instruct from seed tasks; Magpie from the user-turn opener, where the generator continues `<|im_start|>user\n` and writes both sides); the licence audit as a live table from the Hub API, dataset-level licences against row-level terms, and generator-model terms stored with the data.
-- Selection by quality, difficulty and diversity: an expected rating from a scorer's digit-token probabilities, farthest-first selection within the high-quality tier (with its 2-approximation guarantee and its tendency to pick outliers), and the equal-token rule that makes "the same amount of data" mean something.
-- The length-matched control: quality scores proxy length, so a random subset matched to the curated set's length histogram is the comparison that isolates curation.
-- Decontamination of prompts, responses, validation and the prompt pool against the evaluation sets with hashed 8-grams, its detection probability under paraphrase, and the false comfort it gives.
-- The generator outside the judge's family (Qwen3-1.7B generates, Qwen3.5-2B scores, Qwen3.8-27B judges), so no model grades its own writing.
-**Derivation:** Detection probability of 8-gram contamination under token-preserving paraphrase: with $L$ tokens, $n$-grams and preservation rate $\rho$, the expected number of surviving $n$-grams is $(L - n + 1)\rho^n$ and detection probability is about $1 - \exp(-(L - n + 1)\rho^n)$. Smallest case: $L = 60$, $n = 8$ gives 22.8 expected survivors at $\rho = 0.9$ (certain detection), 3.05 at $\rho = 0.7$, 0.21 at $\rho = 0.5$ (about 19%). The notebook checks it by token-dropout paraphrases of 1,000 GSM8K training questions within a few percentage points at $\rho \le 0.7$, and measures false positives on the Chapter 1 development split.
-**Notebook:**
-1. Question: at an equal supervised-token budget, does a curated 5,000-example subset beat a random one, and how much of the gap does length explain?
-2. Model and data: Qwen3-0.6B-Base with the 7.2 recipe; the 80,000-conversation pool from smol-smoltalk scored offline (a T2 precompute of at most one hour; committed as `lm-ch07-instr-pool` with quality, complexity and a 256-dimensional embedding per item); arms R (random), R_len (random, length-matched), C (curated: quality times complexity, farthest-first among the top 30%); budget 3M supervised tokens, full fine-tuning, learning rate 1e-5, cosine, packed rows of 2,048, three seeds if time allows, else one seed with three evaluation resamples; optional arm M adds 3,000 Magpie pairs from Qwen3-1.7B, decontaminated, behind a flag.
-3. Check: a planted 8-gram in 3 of 1,000 texts is found with zero false positives on a shuffled control; `llm_rating` lies in $[1, 5]$ and is batch-size invariant to `1e-3`; the farthest-first radius against exhaustive search on 12 points; `budget_subset` within one item of the budget; the length-matched histogram within L1 distance 0.05; the same seed gives byte-identical manifests; `lm-evaluation-harness`'s decontamination flags the identical set at the same $n$.
-4. Claim that survives noise: C beats R on instruction following (IFEval prompt-level strict) outside the paired interval, R_len sits between, GSM8K is within noise; the decontamination flag rate on every arm is zero; because scorer and judge come from one model family (Qwen3.5-2B and Qwen3.8-27B), conclusions rest on IFEval and GSM8K and the 200-pair judged win rate is reported as supporting evidence only.
-5. Reused: `d2l.near_dedup` (3.3), `d2l.embed_texts` (2.3) or the Qwen3-Embedding-0.6B model truncated to 256 dimensions, `d2l.judge_pairwise`, `d2l.paired_bootstrap`. The curated mixture at the A7 budget becomes `lm-sft-mix-v1` with its `val` and `prompt_pool` splits re-screened.
-**Figures:** `fig_lm_instr_select` (the selection funnel: pool, decontaminated, deduplicated, top quality tier, farthest-first); `fig_lm_instr_arms` (plot: IFEval, GSM8K and win rate for the three arms with intervals); `fig_lm_ngram_detect` (plot: detection probability against preservation rate).
-**Restate / forward:** 3.3's near-duplicate detection (MinHash over shingles finds pairs above a Jaccard threshold); 3.5's collapse (training on a model's own outputs narrows the distribution); `subsec_mdl-paired-comparisons` (pairing by prompt removes prompt difficulty from the comparison). Forward: none.
-**Exercises:** 5 to 7. Derive: the expected test overlap at a given contamination rate and set size; the farthest-first bound. Measure: cluster count against accuracy at a fixed budget; a source-stratified variant of C. Open: a difficulty curriculum within the curated set.
-**Writer notes:**
-- "Equal data" needs a unit; the unit is supervised tokens, never example counts. Always include the length-matched control. Decontaminate prompts, responses, `val` and `prompt_pool`, not only training prompts. Do not tune anything on test-like data.
-- Magpie transfers the teacher's style and errors, not knowledge; its outputs carry Qwen3-1.7B's Apache-2.0 terms and are stored with the generator revision and sampling parameters. The generator stays Qwen3-1.7B by the conventions' rule (a different model from scorer and judge).
-- Licences in `tab_lm_instr_licenses` are read live from `huggingface.co/api/datasets/<id>` (smol-smoltalk Apache-2.0; the Tulu 3 mixture ODC-By with some non-commercial subsets; UltraChat MIT; Dolly CC-BY-SA; OASST1 Apache-2.0; No Robots CC-BY-NC); the prose says this is not legal advice. If a stricter commercial stance is wanted, the pool switches to UltraChat.
-- Reference implementations: `lm-evaluation-harness` decontamination as the oracle for flagged sets; the scorer against the Qwen3.8-27B judge on 500 items (Spearman) as an optional cell. The judge is the part's Qwen3.8-27B in RedHat's W4A16 build (`RedHatAI/Qwen3.8-27B-INT4`), on one 24 GB card.
-- Hardware: three runs of at most four minutes and a two-minute selection at T1; the pool scoring is a committed T2 precompute (fallback pool of 30,000).
-- Do not re-teach: MinHash deduplication (3.3), synthetic-data collapse (3.5), the bootstrap (`sec_mdl-statistics`). New here: the taxonomy with licences, rating and selection, the length control, n-gram decontamination, Magpie.
-- Blueprint: ch07 §7.3 (exports, D1 to D3, the arms, `tab_lm_instr_licenses`, `tab_lm_instr_contam`).
-**Sources:**
-- Papers: [Self-Instruct](https://arxiv.org/abs/2212.10560) (instructions bootstrapped from seed tasks); [LIMA](https://arxiv.org/abs/2305.11206) (a thousand curated examples, interpreted cautiously); [Magpie](https://arxiv.org/abs/2406.08464) (data from the user-turn opener); [Tulu 3](https://arxiv.org/abs/2411.15124) (open post-training data design with source annotations and decontamination).
-- Code and documentation: [Tulu 3 SFT mixture](https://huggingface.co/datasets/allenai/tulu-3-sft-mixture) (source labels and licences per subset); [smol-smoltalk](https://huggingface.co/datasets/HuggingFaceTB/smol-smoltalk) (the pool); [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness) (the decontamination oracle).
-- Courses, tutorials and blogs: [Hugging Face smol course](https://huggingface.co/learn/smol-course/en/unit0/1) (dataset handling for SFT); [alignment handbook](https://github.com/huggingface/alignment-handbook) (mixture recipes as files).
--->
+### Sources, Licences and Generators <a id="instr-sources" name="instr-sources"></a>
+
+Instruction data comes from four kinds of source, and the kind decides what
+claims about it are allowed. Human-written mixtures, such as the Tulu 3
+mixture, Dolly, OASST1 and No Robots, carry the terms of their authors.
+Templated data is generated from fixed patterns. Model-generated data comes from
+a generator: Self-Instruct bootstraps instructions from a small seed set of
+tasks, while Magpie takes the user-turn opener `<|im_start|>user\n` and lets
+the generator continue, writing both the instruction and the answer.
+
+The licence audit is a live table read from
+`huggingface.co/api/datasets/<id>`, not copied from a paper: smol-smoltalk is
+Apache-2.0; the Tulu 3 mixture is ODC-By with some non-commercial subsets;
+UltraChat is MIT; Dolly is CC-BY-SA; OASST1 is Apache-2.0; No Robots is
+CC-BY-NC. Dataset-level licences are checked against row-level terms, and for
+generated data the generator's own terms are stored with the rows, including
+the generator revision and sampling parameters. The table says this is not
+legal advice. If a stricter commercial stance is wanted, the pool switches to
+UltraChat. The model-generated arm uses Qwen3-1.7B (Apache-2.0) as its
+generator, Qwen3.5-2B as its scorer and Qwen3.8-27B as its judge, three
+different models, so no model grades its own writing; Magpie also transfers the
+teacher's style and errors rather than its knowledge.
+
+### Rating, Selection and the Length Control <a id="instr-select" name="instr-select"></a>
+
+Quality is scored by a small model that rates an example on a 1-to-5 scale;
+`d2l.llm_rating` turns the scorer's next-token distribution into an expected
+rating by summing the probabilities of the digit tokens weighted by their
+values. The expected rating lies in $[1, 5]$ and is checked to be invariant to
+batch size to $10^{-3}$. Complexity is scored the same way, and the selection
+score is quality times complexity. Selection keeps the top 30% quality tier and
+then chooses among it by farthest-first traversal: start from an arbitrary or
+medoid point, then repeatedly add the point whose distance to the selected set
+is largest. Farthest-first is a 2-approximation to the k-center problem, and it
+has the known tendency to pick outliers, which the embedding-space check makes
+visible. `d2l.select_diverse` implements the traversal, `d2l.budget_subset`
+truncates a selection to a supervised-token budget within one item, and the unit
+of "the same amount of data" is supervised tokens, never example counts.
+
+Quality scores proxy length, so a curated set that has been filtered for
+quality is also a set of longer examples. Comparing a curated arm with a random
+one would then measure length as much as curation. The length-matched control
+is a random subset drawn to match the curated set's supervised-token length
+histogram, checked to L1 distance 0.05 by
+`d2l.length_matched_sample`. It isolates curation; answering "how much of the
+gap does length explain" is the difference between the random and the
+length-matched arm.
+
+| arm | selection |
+|---|---|
+| R | random subset of the pool |
+| R\_len | random, matched to C's length histogram |
+| C | quality times complexity, farthest-first among the top 30% |
+| M (optional) | C plus 3,000 decontaminated Magpie pairs from Qwen3-1.7B |
+
+### Decontamination by Hashed n-grams <a id="instr-decontam" name="instr-decontam"></a>
+
+Contamination is a test item that appears in the training data, and the check
+covers prompts, responses, the validation split and the prompt pool against
+every evaluation set. `d2l.ngram_contamination` compares hashed 8-grams of
+candidate texts with those of the evaluation sets; its oracle is
+`lm-evaluation-harness`'s decontamination, which must flag an identical set at
+the same $n$. The detection probability under paraphrase is the number that
+says how much comfort the check gives. With $L$ tokens, $n$-grams and a
+token-preserving paraphrase that keeps each $n$-gram with probability $\rho$,
+the expected number of surviving $n$-grams is $(L - n + 1)\rho^n$, and
+
+$$P(\text{detect}) \approx 1 - \exp\left(-(L - n + 1)\rho^n\right).$$
+
+With $L = 60$ and $n = 8$, the expectation is $22.8$ survivors at $\rho = 0.9$
+(certain detection), $3.05$ at $\rho = 0.7$ and $0.21$ at $\rho = 0.5$ (about
+19% detection). The notebook checks the curve by token-dropout paraphrases of
+1,000 GSM8K training questions, within a few percentage points at
+$\rho \le 0.7$, and measures false positives on the Chapter 1 development
+split. An $n$-gram filter is a useful door, not a guarantee against
+paraphrase; the funnel figure shows what each stage removes.
+
+<!-- Figure slot: fig_lm_ngram_detect: detection probability against preservation rate. -->
+
+### Magpie and Model-Written Data <a id="instr-magpie" name="instr-magpie"></a>
+
+Magpie's construction is one prompt: start a conversation with the assistant
+template and the user header, and let the generator continue. The generator
+writes a plausible user instruction and then its answer; `d2l.magpie_sample`
+collects pairs this way from Qwen3-1.7B, and every pair is decontaminated like
+the human data. Training on a model's own outputs narrows the distribution —
+the collapse of 3.5 — so generated data is an optional arm M here, not the
+pool, and the generator's revision and sampling parameters are stored with the
+rows. The style and errors of Qwen3-1.7B are what Magpie transfers; the
+evaluation must show whether they help on instruction following, and the judge
+that helps decide is not the generator.
+
+### What the Notebook Measures <a id="instr-notebook" name="instr-notebook"></a>
+
+The notebook asks whether, at an equal supervised-token budget, a curated
+5,000-example subset beats a random one, and how much of the gap length
+explains. The student is Qwen3-0.6B-Base with the 7.2 recipe; the 80,000
+conversation pool comes from smol-smoltalk and is scored offline in a T2
+precompute of at most one hour, committed as `lm-ch07-instr-pool` with the
+quality, complexity and a 256-dimensional embedding per item. The arms are R
+(random), R_len (random, length-matched) and C (curated: quality times
+complexity, farthest-first among the top 30%), at a budget of three million
+supervised tokens, full fine-tuning, learning rate $10^{-5}$, cosine decay,
+packed rows of 2,048, with three seeds if time allows and otherwise one seed
+with three evaluation resamples; optional arm M adds 3,000 decontaminated
+Magpie pairs from Qwen3-1.7B behind a flag.
+
+The checks are exact where they can be: a planted 8-gram in 3 of 1,000 texts
+is found with zero false positives on a shuffled control; `llm_rating` lies in
+$[1, 5]$ and is batch-size invariant to $10^{-3}$; the farthest-first radius
+matches exhaustive search on 12 points; `budget_subset` is within one item of
+the budget; the length-matched histogram is within L1 distance 0.05 of the
+curated one; the same seed produces byte-identical manifests; and
+`lm-evaluation-harness`'s decontamination flags the identical set at the same
+$n$.
+
+The claims that survive the noise are: C beats R on instruction following
+(IFEval prompt-level strict) outside the paired interval, R_len sits between
+the two, and GSM8K is within noise; the decontamination flag rate is zero on
+every arm. Because the scorer and the judge come from one model family
+(Qwen3.5-2B and Qwen3.8-27B), the conclusions rest on IFEval and GSM8K, and the
+200-pair judged win rate is reported as supporting evidence only. The reused
+pieces are `d2l.near_dedup` (3.3), `d2l.embed_texts` (2.3) or the
+Qwen3-Embedding-0.6B model truncated to 256 dimensions, `d2l.judge_pairwise`
+and `d2l.paired_bootstrap`. The curated mixture at the A7 budget becomes
+`lm-sft-mix-v1`, with its `val` and `prompt_pool` splits re-screened for
+contamination.
+
+Three runs of at most four minutes and a two-minute selection fit at T1; the
+pool scoring is the committed T2 precompute, with a fallback pool of 30,000,
+and the judge is Qwen3.8-27B in RedHat's W4A16 build on one whole 24 GB card.
+
+<!-- Figure slot: fig_lm_instr_select: the selection funnel: pool, decontaminated, deduplicated, top quality tier, farthest-first. -->
+<!-- Figure slot: fig_lm_instr_arms: IFEval, GSM8K and win rate for the three arms with intervals. -->
+
+### Summary <a id="summary-3" name="summary-3"></a>
+
+- Instruction sources are human-written, templated or model-generated
+  (Self-Instruct from seed tasks, Magpie from the user-turn opener); licences
+  are read live from the Hub API, generator terms are stored with generated
+  rows, and the generator, scorer and judge come from different models.
+- `d2l.llm_rating` gives an expected rating in $[1, 5]$ from digit-token
+  probabilities; quality times complexity ranks examples, and farthest-first
+  selection within the top 30% is a 2-approximation with an outlier tendency.
+- "The same amount of data" means the same supervised-token budget, within one
+  item; the length-matched arm R_len controls for the correlation between
+  quality and length, so C against R_len isolates curation.
+- Decontamination hashes 8-grams of prompts, responses, validation and the
+  prompt pool; detection probability is
+  $1 - \exp(-(L - n + 1)\rho^n)$, about 19% at $L = 60$, $n = 8$, $\rho = 0.5$,
+  and certain at $\rho = 0.9$; it is useful but not a guarantee against
+  paraphrase.
+- Magpie generates pairs by letting Qwen3-1.7B continue the user-turn opener;
+  it is an optional arm and its style and errors transfer with it.
+- The notebook compares R, R_len and C at three million supervised tokens and
+  finds C ahead on IFEval with R_len between and GSM8K within noise; scorer and
+  judge sharing a family keeps the strong claims on IFEval and GSM8K.
+
+### Exercises <a id="exercises-3" name="exercises-3"></a>
+
+1. **(derive) Expected test overlap.** At a given contamination rate and
+   evaluation-set size, derive the expected number of test items that appear in
+   training, and state how the overlap scales with the set size.
+1. **(derive) The farthest-first bound.** Derive the 2-approximation guarantee
+   of farthest-first for k-center and construct a small example where it picks
+   an outlier.
+1. **(measure) Clusters against accuracy.** At a fixed supervised-token
+   budget, sweep the number of clusters used for diversity selection and
+   measure accuracy on IFEval and GSM8K.
+1. **(measure) A source-stratified variant of C.** Stratify the curated
+   selection by source and compare it with C at the same budget; report which
+   sources the unstratified choice over- and under-weights.
+1. **(check) The planted 8-gram and the false-positive control.** Plant an
+   8-gram in 3 of 1,000 texts and measure detection and false positives on the
+   shuffled control, then repeat at $\rho = 0.5$ under paraphrase.
+1. **(open) A difficulty curriculum.** Order the curated set by complexity and
+   train with a curriculum against uniform order at the same token budget, and
+   state whether the gain exceeds the seed spread.
 
 ## Low-Rank Adaptation <a id="sec_lm_lora" name="sec_lm_lora"></a>
 
