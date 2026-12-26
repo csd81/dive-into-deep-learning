@@ -823,43 +823,305 @@ are `d2l.token_logprobs`, `d2l.paired_bootstrap`, `d2l.cache_ref_logps`, `d2l.ch
 
 ## RL with Verifiable Rewards <a id="sec_lm_rlvr" name="sec_lm_rlvr"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "8.4 RL with Verifiable Rewards · T2").
-Blueprint: docs/llm/blueprints/ch08_rl.md section 8.5.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+An arithmetic problem has one checkable answer, so there is no reward model to
+fool: the reward is a program's verdict on a response. The program still has
+to find the answer inside a few hundred generated tokens, and a first cell
+samples eight answers per problem from the SFT checkpoint and counts the
+groups in which all eight agree. Those groups carry no signal, because their
+centred rewards are all zero; as the policy learns, its entropy falls and the
+groups agree more often, so the signal shrinks as the policy improves. This
+section builds the checker carefully, since a verifier bug is an optimization
+target, runs GRPO on multi-token responses with the aggregation choices that
+decide which responses dominate the gradient, and measures the entropy
+collapse and the compute curve the loop produces. Why sampling, not the
+update, sets the cost of every step is the question of [Section 25.5](#sec_lm_rl_systems).
 
-**Idea:** With a verifier the reward is exact, and the remaining choices are how to aggregate tokens into a gradient and how to keep the policy's entropy from collapsing.
-**Opening:** An arithmetic problem has one checkable answer, so there is no reward model to fool. The checker must still find the answer inside a few hundred generated tokens, and a first cell samples eight answers per problem from the SFT checkpoint and counts the groups where all eight agree, which carry no signal. As the policy learns, its entropy falls and the groups agree more often. The open question is why sampling, not the update, sets the cost of every step, which 8.5 takes up.
-**Teaches:**
-- Robust verification: canonical answers (fractions, `\frac`, units, thousands separators), the last boxed answer only, empty or multiple answers score zero, a test table of at least 20 adversarial responses run before any training; the GSM8K false-negative rate measured on reference solutions.
-- GRPO on multi-token responses with the token-level state $s_t = (x, y_{<t})$: group advantages, the sampling engine, minibatches, and the diagnostics panel (accuracy, mean length of correct and incorrect responses, entropy, clip fractions, fraction of zero-variance groups).
-- The aggregation choices restated and their consequence measured: the divisor per sample, per token or a constant, and the standard-deviation normalization, change which responses dominate the gradient and how length drifts.
-- New: overlong filtering (a soft penalty near the length cap), CISPO (clip the importance weight, not the token, and stop its gradient), entropy collapse and its first-order cause, and the predictable, sigmoid-shaped scaling of accuracy with RL compute.
-**Derivation:** The first-order entropy change under one policy step. For a softmax policy with logits $z$ and an update $\delta z$, $\delta H = -\textrm{Cov}_{a \sim \pi}(\log \pi(a), \delta z_a)$; a natural-gradient step $\delta z = \eta A$ gives $\delta H = -\eta \,\textrm{Cov}(\log \pi, A)$, so entropy falls fastest when high-probability tokens receive positive advantage. Smallest case: a 6-way softmax with $\pi = (0.5, 0.2, 0.1, 0.1, 0.05, 0.05)$ and advantages $(+1, 0, 0, 0, -1, 0)$ at $\eta = 10^{-4}$, where the formula and the recomputed entropy agree to relative `1e-3`. A second small case, in the exercises, is the standard-deviation weight $w_K(p) = \mathbb{E}[\hat\sigma_K] / (p(1 - p))$ for binary rewards: at $K = 8$ it is 2.33, 1.96 and 1.86 at $p = 0.1, 0.3, 0.5$, so normalization up-weights easy and hard prompts.
-**Notebook:**
-1. Question: does GRPO on Qwen3-0.6B solve unseen arithmetic templates, and how does one aggregation choice change length and entropy?
-2. Model and data: the 7.2 SFT checkpoint with LoRA r=16 on all linear layers; `d2l.ArithmeticTasks('mixed')` (2 to 4 operands, integers at most 99, exact division; train seed 0 with 20,000 items, development seed 1, evaluation seed 2026 with 500 items, disjoint by seed and by expression string); $K = 8$, 64 prompts per step, 100 steps, temperature 1, 256 new tokens, $\beta = 0$, $\epsilon_{\textrm{clip}} = 0.2$, two minibatches; T1: 32 prompts, 40 steps. Arms: A sample-mean divisor with standard-deviation normalization (GRPO) and D constant divisor without normalization (Dr. GRPO) live; B and C (token-mean, constant with normalization) from committed logs. A second cell on a committed artifact reads the Qwen3-1.7B-Base replicate trained from a plain-text prompt without any SFT.
-3. Check: `d2l.verifier_tests()` passes; `d2l.group_advantages` on a group of 8 with 3 successes gives $+\sqrt{5/3} = 1.2910$ and $-\sqrt{3/5} = -0.7746$ (population standard deviation) and exact zeros on an all-equal group; `d2l.ppo_loss` reproduces enumerated gradients on a 3-response toy to `atol=1e-8`; the sampler's and the trainer's log-probabilities on 32 responses agree within the measured bf16 gap; GSM8K verifier false negatives on 200 reference solutions are zero.
-4. Claim that survives noise: held-out accuracy rises above the SFT checkpoint's with a pass@k interval over 500 problems; the mean length of incorrect responses grows faster under arm A than under arm D, stated only if the difference exceeds each arm's two-seed range; a shuffled-reward control stays flat.
-5. Reused: `d2l.pass_at_k`, `d2l.extract_answer` (1.4), `d2l.ppo_loss` with its three modes (8.2), `d2l.sample_responses` over vLLM or `d2l.generate`.
-**Figures:** `fig_lm_grpo_loop` (sample, verify, normalize, update, with the engine and trainer as two boxes); `fig_lm_grpo_curves` (plot: accuracy, length of correct and incorrect responses, entropy against steps for arms A and D).
-**Restate / forward:** `sec_rl_sequences` (the GRPO objective with standardized group weights and the k3 penalty; the asymmetric clip band `subsec_ppo_asymmetric`; the sequence ratio `eq_seq_ratio` that GSPO clips once per response); `subsec_pg_loss_divisor` (dividing each episode by its own length reweights episodes and can change the direction of the gradient). Forward: 9.3 (the same loop with cold-start SFT and prolonged RL).
-**Exercises:** 7 to 9. Derive: the entropy formula and the fastest-collapse case; the expected gradient under each divisor on a two-response toy with lengths 2 and 6 (sample-mean optimizes reward per token; the constant divisor is parallel to the true gradient); the standard-deviation weight $w_K(p)$. Measure: a deliberately loose checker (substring match) as the training reward, evaluated by the exact one; the fraction of zero-variance groups across training. Open: fit the sigmoid scaling form on the committed logs and predict the accuracy at twice the budget.
-**Writer notes:**
-- `torch.std` is unbiased by default; the chapter uses the population standard deviation (they differ by $\sqrt{K/(K-1)}$), and the autograder fixture makes the choice observable. The group mean shrinks the gradient by $(K - 1)/K$; leave-one-out removes it.
-- A verifier bug is an optimization target: run the test table first; the rows include `\boxed{12.0}`, `\boxed{\frac{24}{2}}`, `1,000`, two boxed values, a hedge `\boxed{12 or 13}`, a unicode minus, text after the box, a boxed value quoted inside the reasoning, and truncation before the box. Format rewards are off by default.
-- Discarding zero-variance groups (DAPO's dynamic sampling) changes the prompt distribution; say so when it is on. Calibrate the task profile so the initial pass rate sits between 0.2 and 0.6, else most groups carry no signal (fallback: filter prompts by a 16-sample probe).
-- Reference implementations: TRL `GRPOTrainer` (number of generations, `epsilon`, `epsilon_high`, `beta`, loss type, truncated-completion masking, `use_vllm` colocate or server mode; the author tabulates the installed release's option names) and verl's advantage estimator and loss-aggregation options; compare the diagnostics panel on arms A and D, not final accuracies.
-- The 1.7B-Base replicate (R1-Zero-style, no chat template) is a committed T2 artifact (`lm-grpo-qwen3-1p7b-base`) that 9.3 and 9.6 reuse; LoRA r=16 keeps it under 38 GiB with vLLM at `gpu_memory_utilization` about 0.4 (full AdamW would be 27.5 GB of state alone).
-- Do not re-teach: clip-higher, GSPO's sequence ratio and Dr. GRPO's divisor are in `sec_rl_sequences`; the divisor comparison is in `subsec_pg_loss_divisor`; leave-one-out in `sec_baselines`. New here: real-model GRPO, robust verification, overlong filtering, CISPO, entropy collapse, RL scaling.
-- Hardware: T1 at 15 GiB needs vLLM for sampling (Hugging Face `generate` is the slow fallback at 128 tokens); the Qwen3-0.6B KV cache for 32 prompts times 8 samples at 512 tokens fits with the LoRA trainer in the same slot.
-- Blueprint detail: ch08 §8.5 (the four-arm design, D1's normalization-bias algebra with its enumeration checks, D3 on sequence-level ratios under routing noise, `tab_lm_grpo_recipes`, `tab_lm_verifier_tests`). The optional T3 exercise on Qwen3-30B-A3B (where sequence ratios matter for MoE routing noise) stays an exercise.
-**Sources:**
-- Papers: [DeepSeekMath](https://arxiv.org/abs/2402.03300) (GRPO introduced on mathematics); [Understanding R1-Zero-Like Training](https://arxiv.org/abs/2503.20783) (the Dr. GRPO analysis of divisors and normalization); [DAPO](https://arxiv.org/abs/2503.14476) (clip-higher, dynamic sampling, token-level loss, overlong filtering); [Group Sequence Policy Optimization](https://arxiv.org/abs/2507.18071) (sequence-level ratios); [MiniMax-M1](https://arxiv.org/abs/2506.13585) (CISPO); [The Entropy Mechanism of Reinforcement Learning for Reasoning Language Models](https://arxiv.org/abs/2505.22617) (the covariance form of entropy change); [The Art of Scaling Reinforcement Learning Compute for LLMs](https://arxiv.org/abs/2510.13786) (the sigmoid scaling form); [Back to Basics](https://arxiv.org/abs/2402.14740) (REINFORCE with leave-one-out as the critic-free alternative).
-- Code and documentation: [TRL GRPO trainer](https://huggingface.co/docs/trl/grpo_trainer) (the oracle's option names); [verl](https://github.com/verl-project/verl) (advantage estimators and loss aggregation as configuration); [GSM8K](https://huggingface.co/datasets/openai/gsm8k) (the natural-language evaluation set).
-- Courses, tutorials and blogs: [CS336 assignment 5](https://github.com/stanford-cs336/assignment5-alignment) (GRPO on mathematics as a graded assignment); [LoRA Without Regret](https://thinkingmachines.ai/blog/lora/) (why low rank suffices for RL updates); [RLHF Book, verifiable rewards](https://rlhfbook.com/) (the vocabulary of RLVR).
--->
+### Verification Is the Reward <a id="rlvr-verifier" name="rlvr-verifier"></a>
+
+The checker is a function from a response and the problem to a verdict in $\\{0, 1\\}$;
+`d2l.ArithmeticTasks` generates the problems, `d2l.canonical_answer` normalizes the extracted answer, and `d2l.verify_math`
+compares it with the exact value. The canonical form handles fractions such as
+`\boxed{\frac{24}{2}}` and `24/2`, decimals such as `\boxed{12.0}`, units, thousands separators such as `1,000`,
+and the unicode minus sign. The extractor reads the last `\boxed{...}` of the response;
+an empty answer, a hedge such as `\boxed{12 or 13}`, or several candidate values in the final
+box scores zero; text after the box is ignored, and a box quoted earlier in
+the reasoning is replaced by a later one.
+
+Every rule of the checker is tested before any training. `d2l.verifier_tests()` runs a table of
+at least 20 adversarial responses and raises on the first mismatch; the
+representative rows below come from that table.
+
+| response | extracted answer | rule exercised |
+|---|---|---|
+| `\boxed{12.0}` | $12$ | a trailing zero on a decimal |
+| `\boxed{\frac{24}{2}}` | $12$ | a LaTeX fraction |
+| `1,000` | $1000$ | a thousands separator |
+| `\boxed{12} ... \boxed{13}` | $13$ | two boxed values; the last wins |
+| `\boxed{12 or 13}` | wrong | a hedge in the final box |
+| `\boxed{−3}` | $-3$ | a unicode minus |
+| `\boxed{12} is the answer` | $12$ | text after the box |
+| `... \boxed{7} ...` then `\boxed{12}` | $12$ | a box quoted inside the reasoning |
+| `... so the sum is 12` (truncated) | wrong | no box before truncation |
+| `\boxed{12, 13}` | wrong | several values in the final box |
+| `\boxed{18 dollars}` | $18$ | a unit after the number |
+| `\boxed{}` | wrong | an empty box |
+
+A verifier bug is an optimization target, so the table is the section's first
+cell: a lenient rule such as matching the first number anywhere in the
+response is a loophole the policy learns to fill. Format rewards are off by
+default; the verifier scores the answer, not whether the response follows a
+requested format, because any additional term would be another reward to
+optimize. The natural-language evaluation set is GSM8K (`d2l.gsm8k_tasks`); the
+false-negative rate of the verifier on 200 reference solutions is measured and
+is zero, which is the check that a correct solution written in a different
+form is not marked wrong.
+
+### GRPO on Multi-Token Responses <a id="rlvr-grpo" name="rlvr-grpo"></a>
+
+[Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) built GRPO on one-token responses; at language-model scale a response is a
+trajectory with token-level state $s\_t = (x, y\_{\lt t})$, action $y\_t$ and end-of-turn token
+counted in $|y|$. Sample $K$ responses per prompt from $\pi\_{\theta\_{\text{old}}}$, give each a reward
+$r\_j$ from the checker, and let
+
+$$\hat{A}\_j = \frac{r\_j - \bar{r}}{\sigma\_r}, \qquad \bar{r} = \frac{1}{K}\sum\_{j=1}^K r\_j, \qquad \sigma\_r = \sqrt{\frac{1}{K}\sum\_{j=1}^K (r\_j - \bar{r})^2},$$
+
+be the standardized group weight shared by every token of response $j$. The
+objective restated from [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) is
+
+$$\mathcal{J}\_{\text{GRPO}}(\theta) = \frac{1}{K}\sum\_{j=1}^K \frac{1}{T\_j}\sum\_{t=1}^{T\_j}\left[\min\left(\rho\_{j,t}\hat{A}\_j,\ \mathrm{clip}\left(\rho\_{j,t}, 1-\epsilon\_{\text{clip}}, 1+\epsilon\_{\text{clip}}\right)\hat{A}\_j\right) - \beta k\_3(j,t)\right],$$
+
+where $\rho\_{j,t} = \pi\_\theta(y\_{j,t}\mid s\_{j,t}) / \pi\_{\theta\_{\text{old}}}(y\_{j,t}\mid s\_{j,t})$ is the token ratio and $k\_3$ is the penalty of [Section 25.2](#sec_lm_rlhf_ppo). The clip's upper
+bound may be raised alone as in the [asymmetric band](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_ppo_asymmetric) of that section, and GSPO replaces the
+per-token ratio by the sequence ratio $W = \prod\_t \rho\_{j,t}$, clipped once per response through
+its geometric mean $\bar\rho = W^{1/T\_j}$ of [Eq. 15.8.2](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#eq_seq_ratio). The notebook sets $\beta = 0$; the penalty remains in
+the objective for runs that use it.
+
+The weights use the population standard deviation ($\tfrac{1}{K}$, not $\tfrac{1}{K-1}$); `torch.std` defaults
+to the unbiased estimate, and the two differ by $\sqrt{K/(K-1)}$, which the autograder
+fixture makes observable. With binary rewards and $m$ successes in $K$, a
+success receives $\hat{A} = \sqrt{(K-m)/m}$ and a failure $-\sqrt{m/(K-m)}$: for $K = 8$ and $m = 3$ that is $+\sqrt{5/3} = 1.2910$ and $-\sqrt{3/5} = -0.7746$.
+The group mean baseline itself depends on the same group's rewards, and its
+use shrinks the expected gradient by $(K-1)/K$; the leave-one-out baseline of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines)
+removes the factor. When every response of a group has the same reward, $\sigma\_r = 0$
+and the advantages are set to exact zero.
+
+A zero-variance group carries no gradient, and its frequency grows with the
+group size and falls with the pass rate. For binary rewards with success
+probability $p$, a group of $K$ has zero variance with probability $p^K + (1-p)^K$: at $K = 8$
+that is $0.78\\%$ at $p = 0.5$ but $43\\%$ at $p = 0.1$. The task profile is therefore calibrated so
+that the initial pass rate sits between $0.2$ and $0.6$, with a prompt filter from
+a 16-sample probe as the fallback when it does not. Discarding zero-variance
+groups (DAPO's dynamic sampling, `d2l.dynamic_filter`) keeps every update informative, but it
+changes the distribution of prompts toward intermediate difficulty; a run that
+uses it says so.
+
+The diagnostics panel recorded at every step has five rows: accuracy, the mean
+length of correct and incorrect responses, the token entropy, the fraction of
+tokens whose ratio is clipped, and the fraction of zero-variance groups. The
+curve of incorrect-response length and the zero-variance fraction are what
+distinguish the two live arms below; final accuracy alone hides them.
+
+### Aggregation Choices <a id="rlvr-aggregation" name="rlvr-aggregation"></a>
+
+The double sum over responses and tokens must be divided by something. [The Loss Divisor](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#subsec_pg_loss_divisor) of
+[Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) compared the choices on one batch of episodes: dividing each episode by
+its own length reweights episodes and can change the direction of the
+gradient, while a constant changes only the scale, and the token-mean divisor
+rescales the batch by the reciprocal of its mean length. GRPO divides each
+response by its own length $T\_j$ and averages over the $K$ samples; DAPO divides
+by the total tokens $\sum\_j T\_j$; Dr. GRPO divides by a constant $L\_{\max}$; the
+standard-deviation normalization is a second, independent choice. The four
+arms of the notebook form one comparison:
+
+| arm | divisor | normalization | per-token coefficient (up to the $1/K$ factor) | source | effect to watch |
+|---|---|---|---|---|---|
+| A (GRPO) | per response $1/T\_j$ | population standard deviation | $1/T\_j$ | live | shorter responses get larger per-token weight |
+| B | token mean $1/\sum\_j T\_j$ | population standard deviation | $1/\sum\_j T\_j$ | committed logs | every token of the batch has equal weight |
+| C | constant $1/L\_{\max}$ | population standard deviation | $1/L\_{\max}$ | committed logs | longer responses contribute more tokens |
+| D (Dr. GRPO) | constant $1/L\_{\max}$ | none, $\hat{A}\_j = r\_j - \bar{r}$ | $1/L\_{\max}$ | live | length and standard-deviation normalization both removed |
+
+Normalization is not a neutral rescaling. With binary rewards and a success
+probability $p$, the expected sample standard deviation $\hat\sigma\_K$ is smaller than
+the true $\sqrt{p(1-p)}$, by a factor that depends on $K$ and $p$; the resulting weight
+$w\_K(p) = \mathbb{E}[\hat\sigma\_K] / (p(1-p))$ is $2.33$, $1.96$ and $1.86$ at $p = 0.1$, $0.3$ and $0.5$ for $K = 8$, so normalization
+up-weights easy and hard prompts relative to those near half. Arm D removes
+that weight, and with it the standard deviation of the advantage scale.
+
+The reference implementations are TRL's `GRPOTrainer`, whose options include the number
+of generations, `epsilon`, `epsilon_high`, `beta`, loss type, truncated-completion masking and `use_vllm`
+(colocate or server mode), and verl's advantage estimator and loss
+aggregation; the notebook tabulates the installed release's option names. The
+comparison between arms A and D is on the diagnostics panel, not on final
+accuracy.
+
+### Overlong Responses and CISPO <a id="rlvr-methods" name="rlvr-methods"></a>
+
+Two refinements change the token gradient without changing the group weight.
+**Overlong filtering** (`d2l.overlong_penalty`) adds a soft penalty to the reward of a response
+whose length approaches the generation cap, growing from zero at a threshold
+below the cap to a fixed penalty at truncation. A response cut at the cap then
+cannot be credited as a full success or blamed only for its answer; the
+penalty prices the tokens that ran past the cap, which is the policy's choice,
+rather than the checker's verdict on a truncated answer.
+
+**CISPO** (MiniMax-M1) clips the importance weight and stops its gradient
+instead of clipping the objective's minimum. The objective is
+
+$$\mathcal{J}\_{\text{CISPO}}(\theta) = \mathbb{E}\_{j,t}\left[\mathrm{sg}\left(\mathrm{clip}\left(\rho\_{j,t}, 1-\epsilon\_{\text{low}}, 1+\epsilon\_{\text{high}}\right)\right)\hat{A}\_j\log\pi\_\theta(y\_{j,t}\mid s\_{j,t})\right],$$
+
+where $\mathrm{sg}$ is a stop-gradient. The clipped ratio is a detached coefficient on
+the token's log-probability: every token keeps a gradient, clipped or not,
+while the coefficient bounds how large its step can be. The lower and upper
+bounds are separate, so a rare token can gain probability past the usual upper
+band. `d2l.cispo_loss` implements the objective.
+
+### Entropy Collapse <a id="rlvr-entropy" name="rlvr-entropy"></a>
+
+The entropy of a policy at a state is $H(\pi) = -\sum\_a \pi(a)\log\pi(a)$. For a softmax policy with logits
+$z$ and a small update $\delta z$, the first-order change is
+
+$$\delta H = -\mathrm{Cov}\_{a\sim\pi}\left(\log\pi(a), \delta z\_a\right),$$
+
+because $\partial H/\partial z\_a = -\pi(a)(\log\pi(a) + H)$ and the $H$ term cancels the mean. A natural-gradient step $\delta z = \eta A$
+therefore gives
+
+$$\delta H = -\eta\\,\mathrm{Cov}\_{a\sim\pi}\left(\log\pi(a), A\_a\right),$$
+
+so entropy falls fastest when high-probability tokens receive positive
+advantage: their log-probabilities are near zero, the covariance is large, and
+the update pushes the already likely tokens up. The notebook checks the
+formula against a recomputed entropy on the 6-way softmax with $\pi = (0.5, 0.2, 0.1, 0.1, 0.05, 0.05)$ and
+advantages $(+1, 0, 0, 0, -1, 0)$ at $\eta = 10^{-4}$ to relative $10^{-3}$.
+
+As the entropy falls, the policy's samples agree more often: the fraction of
+zero-variance groups rises, and with it the fraction of steps that carry no
+gradient. `d2l.token_entropy` supplies the panel's entropy row, and the asymmetric clip band
+of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_ppo_asymmetric) is the usual remedy, since raising the upper bound lets rare tokens
+gain probability while the usual bound stays on everything else. The
+covariance form says why: the fall comes from the high-probability tokens that
+receive the positive group advantage.
+
+### Scaling with RL Compute <a id="rlvr-scaling" name="rlvr-scaling"></a>
+
+Accuracy against RL compute follows a sigmoid in the logarithm of compute,
+with the same qualitative shape across tasks:
+
+$$A(C) = A\_0 + \frac{A\_\infty - A\_0}{1 + (C\_{\text{mid}}/C)^k},$$
+
+where $C$ is sampled tokens or GPU-hours, $A\_0$ is the accuracy of the SFT
+checkpoint before RL, $A\_\infty$ is the saturation accuracy, $C\_{\text{mid}}$ is the compute at
+half of the rise, and $k$ is the steepness. `d2l.fit_sigmoid_scaling` fits the four parameters from
+a set of budgets. The form separates a change of asymptote from a change of
+speed: a recipe that only moves the curve along the compute axis can look
+better at a small budget and meet the same saturation, while one that raises
+$A\_\infty$ changes where the curve ends. The committed logs of the notebook supply
+several budgets; the exercise fits the form and predicts the accuracy at twice
+the largest budget.
+
+### What the Notebook Measures <a id="rlvr-notebook" name="rlvr-notebook"></a>
+
+The notebook asks whether GRPO on Qwen3-0.6B solves unseen arithmetic
+templates, and how one aggregation choice changes length and entropy. The
+model is the SFT checkpoint of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft) with LoRA rank 16 on all linear layers; the
+tasks are `d2l.ArithmeticTasks('mixed')`, with two to four operands, integers at most 99 and exact
+division, a training seed 0 with 20,000 items, a development seed 1 and an
+evaluation seed 2026 with 500 items, disjoint by seed and by expression
+string. The run uses $K = 8$, 64 prompts per step, 100 steps, temperature 1, 256
+new tokens, $\beta = 0$, $\epsilon\_{\text{clip}} = 0.2$ and two minibatches; the T1 reduction is 32 prompts and
+40 steps. Arms A (sample-mean divisor with standard-deviation normalization,
+GRPO) and D (constant divisor without normalization, Dr. GRPO) run live; arms
+B and C are read from committed logs. A second cell reads the committed
+artifact `lm-grpo-qwen3-1p7b-base`, the Qwen3-1.7B-Base replicate trained from a plain-text prompt
+without any SFT; LoRA rank 16 keeps it under 38 GiB with vLLM at `gpu_memory_utilization` about
+0.4, where full AdamW would need 27.5 GB of optimizer state alone. At T1, vLLM
+is the sampling path at 15 GiB (Hugging Face `generate` is the slow fallback at 128
+tokens); the Qwen3-0.6B KV cache for 32 prompts times 8 samples at 512 tokens
+fits beside the LoRA trainer in the same slot.
+
+The checks precede training: `d2l.verifier_tests()` passes; `d2l.group_advantages` on a group of 8 with 3 successes
+gives $+\sqrt{5/3} = 1.2910$ and $-\sqrt{3/5} = -0.7746$ with the population standard deviation, and exact zeros on
+an all-equal group; `d2l.ppo_loss` reproduces enumerated gradients on a 3-response toy to
+`atol=1e-8`; the sampler's and trainer's log-probabilities on 32 responses agree
+within the measured bf16 gap; and GSM8K verifier false negatives on 200
+reference solutions are zero.
+
+The claims that survive the noise are three: held-out accuracy rises above the
+SFT checkpoint's, reported with a pass@k interval over 500 problems; the mean
+length of incorrect responses grows faster under arm A than under arm D,
+stated only if the difference exceeds each arm's two-seed range; and a
+shuffled-reward control, with the rewards permuted across each group, stays
+flat. The reused pieces are `d2l.pass_at_k` and `d2l.extract_answer` from [Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring), `d2l.ppo_loss` with its three modes
+from [Section 25.2](#sec_lm_rlhf_ppo) and `d2l.sample_responses` over vLLM or `d2l.generate`. The same loop with cold-start SFT and
+prolonged RL is [Section 26.3](24_chapter_lm-09-reasoning.md#sec_lm_reasoning_training).
+
+<!-- Figure slot: fig_lm_grpo_loop: sample, verify, normalize, update, with the engine and trainer as two boxes. -->
+<!-- Figure slot: fig_lm_grpo_curves: accuracy, length of correct and incorrect responses, and entropy against steps for arms A and D. -->
+
+### Summary <a id="summary-4" name="summary-4"></a>
+
+- With a verifier the reward is exact but the parser is part of the objective:
+  `d2l.canonical_answer` and `d2l.verify_math` normalize fractions, decimals, units, thousands separators and
+  the unicode minus, the last box wins, empty or multiple answers score zero,
+  and `d2l.verifier_tests()` runs at least 20 adversarial responses before any training; format
+  rewards are off.
+- GRPO on multi-token responses samples $K$ responses per prompt, standardizes
+  rewards within the group with the population standard deviation and applies
+  the clipped token ratio (or GSPO's sequence ratio) and the $k_3$ penalty when
+  $\beta \gt 0$; the group mean shrinks the gradient by $(K-1)/K$ and leave-one-out removes
+  the factor.
+- A zero-variance group has all-equal rewards and exact zero advantage; its
+  probability is $p^K + (1-p)^K$, so the initial pass rate is calibrated between 0.2 and
+  0.6 and dynamic sampling, which discards such groups, changes the prompt
+  distribution.
+- The aggregation arms differ by divisor (per response $T\_j$, token mean $\sum\_j T\_j$,
+  constant $L\_{\max}$) and by standard-deviation normalization; normalization
+  up-weights easy and hard prompts through $w\_K(p)$, with values 2.33, 1.96 and
+  1.86 at $p = 0.1, 0.3, 0.5$ for $K = 8$.
+- Overlong filtering adds a soft penalty near the length cap; CISPO clips a
+  detached importance weight and keeps the log-probability gradient on every
+  token.
+- Entropy falls by $\delta H = -\mathrm{Cov}\_{a\sim\pi}(\log\pi(a), \delta z\_a)$; for $\delta z = \eta A$ it is $-\eta\\,\mathrm{Cov}(\log\pi, A)$, fastest when high-probability
+  tokens get positive advantage, so zero-variance groups grow as entropy
+  falls.
+- Accuracy against RL compute fits a sigmoid $A(C) = A\_0 + (A\_\infty - A\_0)/(1 + (C\_{\text{mid}}/C)^k)$, separating asymptote from
+  speed; the notebook checks the verifier, the advantage fixture, the loss
+  gradients, the sampler-trainer gap and GSM8K false negatives, and compares
+  arms A and D on the diagnostics panel with a shuffled-reward control.
+
+### Exercises <a id="exercises-4" name="exercises-4"></a>
+
+1. **(derive) The entropy formula and the fastest collapse.** Derive $\delta H = -\mathrm{Cov}_{a\sim\pi}(\log\pi(a), \delta z\_a)$ from
+   $\partial H/\partial z\_a$; show the natural-gradient form and verify it on the 6-way example at
+   $\eta = 10^{-4}$. Which assignment of advantages to the five probability levels makes
+   entropy fall fastest?
+1. **(derive) Expected gradient under each divisor.** On a two-response toy
+   with lengths 2 and 6, compute the expected gradient under the sample-mean,
+   token-mean and constant divisors; show that the sample-mean divisor
+   optimizes reward per token, while the constant divisor is parallel to the
+   true gradient. Which divisor reweights the two responses by their lengths?
+1. **(derive) The standard-deviation weight.** For binary rewards with success
+   probability $p$ and $K = 8$, enumerate all groups with $m$ successes to compute
+   $\mathbb{E}[\hat\sigma\_K]$ and $w\_K(p) = \mathbb{E}[\hat\sigma\_K]/(p(1-p))$ at $p = 0.1$, $0.3$ and $0.5$; check the values 2.33, 1.96 and 1.86 and
+   say which prompts are up-weighted.
+1. **(measure) A deliberately loose checker.** Train the T1 configuration with
+   a substring-matching verifier as the reward and evaluate with the exact
+   verifier; report accuracy, length of incorrect responses, entropy and
+   zero-variance fraction, and name the loophole the policy learns.
+1. **(measure) Zero-variance groups across training.** Record the fraction of
+   zero-variance groups at every step for arms A and D, and compare it with
+   the predicted $p^K + (1-p)^K$ from the running accuracy; run the dynamic-filter arm and
+   report how the prompt distribution changes.
+1. **(measure) The overlong penalty.** Repeat the T1 run with and without `d2l.overlong_penalty`
+   at the same generation cap, and report truncation rate, mean response
+   length and accuracy.
+1. **(open) The scaling fit.** Fit the sigmoid form on the committed logs with
+   `d2l.fit_sigmoid_scaling`, report the four parameters with bootstrap intervals, and predict the
+   evaluation accuracy at twice the largest committed budget; state how wide
+   the interval on the prediction is.
+1. **(open) Sequence ratios under routing noise.** On a small
+   mixture-of-experts model (Qwen3-30B-A3B at T3, if available), compare
+   token-level clipping with GSPO's sequence ratio under routing noise; report
+   the clip fraction, entropy and accuracy of the two.
 
 ## RL Training Systems <a id="sec_lm_rl_systems" name="sec_lm_rl_systems"></a>
 
