@@ -2,6 +2,7 @@
 
 ## Table of Contents
 
+- [Resources and Further Reading](#resources-and-further-reading)
 - [Knowledge Distillation](#sec_lm_distillation)
 - [On-Policy Distillation](#sec_lm_onpolicy_distillation)
 - [Training Reasoning Models](#sec_lm_reasoning_training)
@@ -46,6 +47,33 @@ when the chapter is written.
 - Courses: [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/) (two reasoning lectures; the shape of a one-semester treatment), [Stanford CS336, Spring 2026](https://cs336.stanford.edu/) (assignment A5, SFT and RL on math, the model for the chapter's verifier-based experiments), [CMU 11-711, Spring 2026](https://cmu-l3.github.io/anlp-spring2026) (fine-tuning and distillation, test-time scaling lectures), [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) (test-time compute and reasoning models lecture).
 **Further Reading:** none.
 -->
+
+## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
+
+The resources below accompany the sections of this chapter, and each names
+the section it goes with. All are freely accessible online. If you read only
+three, read Thinking Machines' *On-Policy Distillation*, Lilian Weng's *Why We
+Think* and the Hugging Face *search-and-learn* code base. Between them they
+cover scoring a student's own samples with a teacher, the map of test-time
+compute, and a worked reproduction of verifier-guided search. The chapter has
+no notebook of further reading.
+
+**Courses**
+
+- [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/) gives two reasoning lectures, [Stanford CS336, Spring 2026](https://cs336.stanford.edu/) gives the assignment on SFT and RL on math behind the verifier experiments, [CMU 11-711, Spring 2026](https://cmu-l3.github.io/anlp-spring2026) covers fine-tuning, distillation and test-time scaling, and [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) gives the test-time compute and reasoning lecture.
+
+**Distillation**
+
+- Thinking Machines, [On-Policy Distillation](https://thinkingmachines.ai/blog/on-policy-distillation/), gives the per-token reverse-KL reward and the cost comparison with RL that [On-Policy Distillation](#sec_lm_onpolicy_distillation) derives.
+- The [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388) documents the strong-to-weak distillation stages and thinking-budget mechanism of a released family, and [TRL GKD trainer](https://huggingface.co/docs/trl/gkd_trainer) and [verl OPD documentation](https://github.com/verl-project/verl/blob/main/docs/algo/opd.md) are the production counterparts of [Knowledge Distillation](#sec_lm_distillation) and [On-Policy Distillation](#sec_lm_onpolicy_distillation).
+- The [RLHF Book](https://rlhfbook.com/) places distillation and reasoning RL next to the objectives of Chapter 8.
+
+**Reasoning and test-time compute**
+
+- Lilian Weng, [Why We Think](https://lilianweng.github.io/posts/2025-05-01-thinking/), maps parallel and sequential test-time compute and process and outcome reward models, the vocabulary of [Verifiers and Process Supervision](#sec_lm_verifiers) to [Sequential and Adaptive Test-Time Compute](#sec_lm_sequential_tts).
+- Sebastian Raschka, [Reasoning from Scratch](https://github.com/rasbt/reasoning-from-scratch), gives from-scratch inference scaling, self-consistency and GRPO, the code reference for [Training Reasoning Models](#sec_lm_reasoning_training) and the test oracle for the voting code of [Parallel Test-Time Compute](#sec_lm_parallel_tts).
+- Jay Alammar, [The Illustrated DeepSeek-R1](https://newsletter.languagemodels.co/p/the-illustrated-deepseek-r1), draws the R1 pipeline, and [Open R1](https://github.com/huggingface/open-r1) gives reproducible SFT and GRPO recipes on `open-r1/OpenR1-Math-220k` for [Training Reasoning Models](#sec_lm_reasoning_training).
+- Hugging Face, [Scaling test-time compute with open models](https://huggingface.co/spaces/HuggingFaceH4/blogpost-scaling-test-time-compute), and its code [search-and-learn](https://github.com/huggingface/search-and-learn) (Apache-2.0) are a worked open reproduction of verifier-guided search for [Verifiers and Process Supervision](#sec_lm_verifiers) through [Sequential and Adaptive Test-Time Compute](#sec_lm_sequential_tts).
 
 ## Knowledge Distillation <a id="sec_lm_distillation" name="sec_lm_distillation"></a>
 

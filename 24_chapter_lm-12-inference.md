@@ -2,6 +2,7 @@
 
 ## Table of Contents
 
+- [Resources and Further Reading](#resources-and-further-reading)
 - [A Fast Decoder on One GPU](#sec_lm_fast_decoder)
 - [Decode Attention Kernels](#sec_lm_decode_kernels)
 - [Deterministic and Batch-Invariant Inference](#sec_lm_deterministic_inference)
@@ -37,6 +38,27 @@ when the chapter is written.
 - Alex Smola, [Efficiency in LLMs](https://alex.smola.org/posts/45-mlss-efficiency/): the weight-against-cache accounting and the maximal-coupling picture of speculative sampling (12.4).
 **Further Reading:** none.
 -->
+
+## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
+
+The resources below accompany the sections of this chapter, and each names
+the section it goes with. All are freely accessible online. If you read only
+three, read PyTorch's *Accelerating Generative AI with PyTorch II: GPT, Fast*,
+*Flash-Decoding for long-context inference* and *Defeating Nondeterminism in
+LLM Inference*. Between them they cover the optimization ladder of one stream,
+the decode kernel for a long cache, and the batch-invariance argument. The
+chapter has no notebook of further reading.
+
+**Courses**
+
+- [Stanford CS336: Language Modeling from Scratch](https://cs336.stanford.edu/) gives the inference lecture and the Triton kernel of its systems assignment; [CMU 11-868 LLM Systems](https://llmsystem.github.io/llmsystem2026spring/) gives generation, speculative decoding, GPU acceleration and attention sinks; [MIT 6.5940](https://hanlab.mit.edu/courses/2026-fall-65940) gives the lab that deploys a quantized model on a laptop, the model for inference on CPUs and devices.
+
+**Decoding, kernels and determinism**
+
+- PyTorch's [Accelerating Generative AI with PyTorch II: GPT, Fast](https://pytorch.org/blog/accelerating-generative-ai-2/) is the template for the optimization sequence of [A Fast Decoder on One GPU](#sec_lm_fast_decoder), and Horace He's [Making Deep Learning Go Brrrr From First Principles](https://horace.io/brrr_intro.html) gives the compute, bandwidth and overhead taxonomy it applies.
+- PyTorch's [Flash-Decoding for long-context inference](https://pytorch.org/blog/flash-decoding/) gives the split-KV idea and measurements of [Decode Attention Kernels](#sec_lm_decode_kernels), and Thinking Machines' [Defeating Nondeterminism in LLM Inference](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) gives the batch-invariance argument and kernels of [Deterministic and Batch-Invariant Inference](#sec_lm_deterministic_inference).
+- Lilian Weng's [Large Transformer Model Inference Optimization](https://lilianweng.github.io/posts/2023-01-10-inference-optimization/) maps quantization, speculation and cache tricks, and the [ICML 2024 tutorial](https://icml.cc/virtual/2024/tutorial/35229) with the [EMNLP 2025 tutorial](https://aclanthology.org/2025.emnlp-tutorials.1/) frames algorithms against systems for [Speculative Decoding](#sec_lm_speculative) through [KV-Cache Eviction and Selective Reading](#sec_lm_kv_eviction).
+- Alex Smola's [Efficiency in LLMs](https://alex.smola.org/posts/45-mlss-efficiency/) gives the weight-against-cache accounting and the maximal-coupling picture of speculative sampling for [Speculative Decoding](#sec_lm_speculative).
 
 ## A Fast Decoder on One GPU <a id="sec_lm_fast_decoder" name="sec_lm_fast_decoder"></a>
 

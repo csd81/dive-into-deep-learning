@@ -2,6 +2,7 @@
 
 ## Table of Contents
 
+- [Resources and Further Reading](#resources-and-further-reading)
 - [Reward Models](#sec_lm_reward_models)
 - [RLHF with PPO at Language-Model Scale](#sec_lm_rlhf_ppo)
 - [Direct Preference Optimization and Its Variants](#sec_lm_dpo)
@@ -45,6 +46,35 @@ when the chapter is written.
 - [HarmBench](https://github.com/centerforaisafety/HarmBench) and [XSTest](https://github.com/paul-rottger/xstest): the public should-refuse behaviours with attack suites and the public should-comply set of 8.7.
 **Further Reading:** `sec_lm_rl_fr`: asynchronous RL corrections (single-rollout asynchronous optimization, off-policy RL without ratios, clipped and masked weights), training against written principles (constitutional and deliberative alignment), reward-model ensembles, RL scaling studies, watermarking.
 -->
+
+## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
+
+The resources below accompany the sections of this chapter, and each names
+the section it goes with. All are freely accessible online. If you read only
+three, read the *RLHF Book*, the TRL documentation and *Illustrating RLHF*.
+Between them they give the vocabulary of preference optimization, the library
+oracle for every trainer, and the four-model picture of the RLHF pipeline. The
+Further Reading section is a reading notebook with no training run.
+
+**Courses**
+
+- [Stanford CS336: Language Modeling from Scratch](https://cs336.stanford.edu/) and its [assignment 5: alignment and reasoning RL](https://github.com/stanford-cs336/assignment5-alignment) shape the SFT, DPO and GRPO assignment of this chapter and its optional safety part.
+- [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/) and [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) give the post-training and social-impact lectures behind [Safety Evaluation and Red-Teaming](#sec_lm_safety); [Berkeley CS285](https://rail.eecs.berkeley.edu/deeprlcourse/) gives the off-policy-correction lectures behind [RL Training Systems](#sec_lm_rl_systems).
+
+**Reward models and preference optimization**
+
+- The [RLHF Book](https://rlhfbook.com/) (Nathan Lambert) organises the vocabulary of implicit rewards, rejection sampling and direct alignment; read its reward-model, policy-gradient and regularization chapters beside [Reward Models](#sec_lm_reward_models) through [RL Training Systems](#sec_lm_rl_systems).
+- [Illustrating RLHF](https://huggingface.co/blog/rlhf) draws the four-model picture that [RLHF with PPO at Language-Model Scale](#sec_lm_rlhf_ppo) turns into a memory table, and [Approximating KL Divergence](http://joschu.net/blog/kl-approx.html) gives the k1, k2 and k3 estimators that section extends to gradients.
+- [Reward Hacking in RL](https://lilianweng.github.io/posts/2024-11-28-reward-hacking/) catalogues the exploits of [Reward Models](#sec_lm_reward_models) and [Reward Overoptimization](#sec_lm_overoptimization); [Adversarial Attacks on LLMs](https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/) surveys the jailbreak families and defences of [Safety Evaluation and Red-Teaming](#sec_lm_safety).
+
+**Libraries and training systems**
+
+- The [TRL documentation](https://huggingface.co/docs/trl/index) ([repository](https://github.com/huggingface/trl)) supplies `RewardTrainer`, `DPOTrainer` and `GRPOTrainer` as the library oracle in every section; pin the release, since the PPO trainer page exists only on the main documentation, and compare PPO against OpenRLHF instead.
+- The [verl documentation](https://verl.readthedocs.io/en/latest/) ([repository](https://github.com/verl-project/verl)) and [vLLM's RLHF guide](https://docs.vllm.ai/en/latest/training/rlhf.html) give the production layouts and weight-synchronization hooks of [RL Training Systems](#sec_lm_rl_systems).
+
+**Evaluation and safety**
+
+- [HarmBench](https://github.com/centerforaisafety/HarmBench) supplies public should-refuse behaviours with attack suites, and [XSTest](https://github.com/paul-rottger/xstest) the public should-comply set, for [Safety Evaluation and Red-Teaming](#sec_lm_safety).
 
 ## Reward Models <a id="sec_lm_reward_models" name="sec_lm_reward_models"></a>
 

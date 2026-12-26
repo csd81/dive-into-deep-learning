@@ -2,6 +2,7 @@
 
 ## Table of Contents
 
+- [Resources and Further Reading](#resources-and-further-reading)
 - [Full Fine-Tuning](#sec_lm_full_finetuning)
 - [Supervised Instruction Tuning](#sec_lm_sft)
 - [Instruction Data](#sec_lm_instruction_data)
@@ -44,6 +45,32 @@ when the chapter is written.
 - [Stanford CS336](https://cs336.stanford.edu/) with [assignment 5](https://github.com/stanford-cs336/assignment5-alignment), [CS224N Winter 2026](https://web.stanford.edu/class/cs224n/) and [CMU 11-711 Spring 2026](https://cmu-l3.github.io/anlp-spring2026): the SFT assignment pattern and the fine-tuning and PEFT lectures this chapter serves.
 **Further Reading:** none.
 -->
+
+## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
+
+The resources below accompany the sections of this chapter, and each names
+the section it goes with. All are freely accessible online. If you read only
+three, read the Hugging Face smol course, the PEFT documentation and its LoRA
+guide, and *LoRA Without Regret*. Between them they cover a library-first path
+through instruction tuning and adapters, the configuration reference, and the
+experimental protocol for comparing adapters with full fine-tuning. The chapter
+has no notebook of further reading.
+
+**Courses**
+
+- [Stanford CS336: Language Modeling from Scratch](https://cs336.stanford.edu/) with its [assignment 5](https://github.com/stanford-cs336/assignment5-alignment), [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/) and [CMU 11-711, Spring 2026](https://cmu-l3.github.io/anlp-spring2026): the SFT assignment pattern and the fine-tuning and PEFT lectures that the sections of this chapter serve.
+
+**Templates, data and recipes**
+
+- The [Hugging Face smol course](https://huggingface.co/learn/smol-course/en/unit0/1) is the gentlest SFT and LoRA path in TRL for a library-first reader; read it beside [Full Fine-Tuning](#sec_lm_full_finetuning) and [Supervised Instruction Tuning](#sec_lm_sft).
+- [Hugging Face chat templating](https://huggingface.co/docs/transformers/chat_templating) documents the serialization contract of [Supervised Instruction Tuning](#sec_lm_sft), and the [alignment handbook](https://github.com/huggingface/alignment-handbook) shows recipes as configuration files for [Fine-Tuning at Scale and Toolchains](#sec_lm_ft_multi_gpu).
+
+**Adapters and quantized fine-tuning**
+
+- The [PEFT documentation](https://huggingface.co/docs/peft/index), its [LoRA guide](https://huggingface.co/docs/peft/developer_guides/lora) and its [quantization guide](https://huggingface.co/docs/peft/developer_guides/quantization) are the configuration reference and oracle for [Low-Rank Adaptation](#sec_lm_lora) through [Fine-Tuning at Scale and Toolchains](#sec_lm_ft_multi_gpu).
+- [LoRA Without Regret](https://thinkingmachines.ai/blog/lora/) gives the experimental protocol for comparing adapters with full fine-tuning, and [Practical Tips for Finetuning LLMs Using LoRA](https://magazine.sebastianraschka.com/p/practical-tips-for-finetuning-llms) gives rank, alpha and seed-variance experiments; both accompany [Low-Rank Adaptation](#sec_lm_lora).
+- [Making LLMs even more accessible with bitsandbytes, 4-bit quantization and QLoRA](https://huggingface.co/blog/4bit-transformers-bitsandbytes) is the practitioner's account of NF4 and double quantization, and [FSDP-QLoRA](https://www.answer.ai/posts/2024-03-06-fsdp-qlora.html) the engineering account of sharding quantized frozen weights; read them with [Quantized Fine-Tuning](#sec_lm_qlora) and [Fine-Tuning at Scale and Toolchains](#sec_lm_ft_multi_gpu).
+- [torchtune](https://github.com/pytorch/torchtune) offers readable single-device and distributed recipes as a frozen, pinned reference; [Tinker](https://thinkingmachines.ai/tinker/) is a hosted trainer for models larger than a node, cited and not run.
 
 ## Full Fine-Tuning <a id="sec_lm_full_finetuning" name="sec_lm_full_finetuning"></a>
 

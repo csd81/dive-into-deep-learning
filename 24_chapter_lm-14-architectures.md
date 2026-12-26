@@ -2,6 +2,7 @@
 
 ## Table of Contents
 
+- [Resources and Further Reading](#resources-and-further-reading)
 - [Architecture Configurations](#sec_lm_reading_architectures)
 - [Mixture-of-Experts Design at Scale](#sec_lm_moe_design)
 - [Latent Attention and Cross-Layer KV Sharing](#sec_lm_mla)
@@ -44,6 +45,32 @@ when the chapter is written.
 - Courses: [Stanford CS336, Spring 2026](https://cs336.stanford.edu/) (architectures and hyperparameters, attention alternatives and MoE lectures; the scaling assignment as the style model for 14.2's fit and the capstone's pre-registration), [CMU 11-711, Spring 2026](https://cmu-l3.github.io/anlp-spring2026) (MoE and scaling-sequence-length lectures), [CMU 11-868, Spring 2026](https://llmsystem.github.io/llmsystem2026spring/) (MoE and attention-sink lectures from the systems side), [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) (advanced architectures lecture).
 **Further Reading:** `sec_lm_architectures_fr`: the open-weight release calendar, byte-level patching, diffusion language models, depth aggregation, zero-computation experts, test-time training and memory layers, and the design-under-a-budget checklist that hosts the capstone (entry below).
 -->
+
+## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
+
+The resources below accompany the sections of this chapter, and each names
+the section it goes with. All are freely accessible online. If you read only
+three, read Sebastian Raschka's *The Big LLM Architecture Comparison*, *How to
+Scale Your Model* and the Transformers modeling files as executable ground
+truth. Between them they give the "what changed relative to the previous
+model" frame, the analytic cost models, and the code that defines every row of
+the design table. The Further Reading section is a reading notebook that hosts
+the design-under-a-budget capstone, with no training run.
+
+**Courses**
+
+- [Stanford CS336, Spring 2026](https://cs336.stanford.edu/) gives the architectures and hyperparameters, attention alternatives and MoE lectures, and its scaling assignment is the style model for the mixture-of-experts fit and the capstone's pre-registration; [CMU 11-711, Spring 2026](https://cmu-l3.github.io/anlp-spring2026), [CMU 11-868, Spring 2026](https://llmsystem.github.io/llmsystem2026spring/) and [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) supply the MoE, attention-sink, scaling-sequence-length and advanced-architecture lectures.
+
+**Architecture surveys and training**
+
+- Sebastian Raschka's [The Big LLM Architecture Comparison](https://magazine.sebastianraschka.com/p/the-big-llm-architecture-comparison) and [From GPT-2 to gpt-oss](https://magazine.sebastianraschka.com/p/from-gpt-2-to-gpt-oss-analyzing-the) give the per-release framing behind [Architecture Configurations](#sec_lm_reading_architectures); their pages predate the 2026 releases and are templates for rows, not sources of facts.
+- The [Smol Training Playbook](https://huggingface.co/spaces/HuggingFaceTB/smol-training-playbook) gives small-scale architecture ablations and the noise-check discipline; the [Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook) and Andrej Karpathy's [nanochat](https://github.com/karpathy/nanochat) are the capstone's companions for budget reasoning and a complete small-model recipe.
+- [How to Scale Your Model](https://jax-ml.github.io/scaling-book/) gives the derive-then-measure style of the cost models transcribed into `config_stats`, and [Mixture of Experts Explained](https://huggingface.co/blog/moe) gives the router and capacity vocabulary of [Mixture-of-Experts Design at Scale](#sec_lm_moe_design).
+
+**Layer implementations and kernels**
+
+- Songlin Yang's [DeltaNet Explained](https://sustcsonglin.github.io/blog/2024/deltanet-1/) and [flash-linear-attention](https://github.com/fla-org/flash-linear-attention) give the derivation and Triton kernels behind the chunked form of [Hybrid Models at Scale](#sec_lm_hybrids_at_scale).
+- The Transformers modeling files are the executable ground truth for the rows of [Architecture Configurations](#sec_lm_reading_architectures): [`modeling_qwen3_5.py`](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modeling_qwen3_5.py), [`modeling_deepseek_v3.py`](https://github.com/huggingface/transformers/blob/main/src/transformers/models/deepseek_v3/modeling_deepseek_v3.py), [`modeling_gpt_oss.py`](https://github.com/huggingface/transformers/blob/main/src/transformers/models/gpt_oss/modeling_gpt_oss.py) and [`modeling_qwen3_moe.py`](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_moe/modeling_qwen3_moe.py).
 
 ## Architecture Configurations <a id="sec_lm_reading_architectures" name="sec_lm_reading_architectures"></a>
 

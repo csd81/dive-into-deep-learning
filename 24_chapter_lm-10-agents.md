@@ -2,6 +2,7 @@
 
 ## Table of Contents
 
+- [Resources and Further Reading](#resources-and-further-reading)
 - [Tool Calling](#sec_lm_tool_calling)
 - [Structured Outputs and Constrained Decoding](#sec_lm_structured_outputs)
 - [Agent Loops and Harnesses](#sec_lm_agent_loops)
@@ -45,6 +46,32 @@ when the chapter is written.
 - Code bases: [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) (a bash-only reference agent in about 100 lines, the external oracle of 10.3), [smolagents](https://github.com/huggingface/smolagents) (CodeAct), [Outlines](https://github.com/dottxt-ai/outlines) and [XGrammar](https://github.com/mlc-ai/xgrammar) (10.2 oracles), [verl](https://github.com/verl-project/verl) and [AReaL](https://github.com/inclusionAI/AReaL) (multi-turn RL at T3).
 **Further Reading:** none.
 -->
+
+## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
+
+The resources below accompany the sections of this chapter, and each names
+the section it goes with. All are freely accessible online. If you read only
+three, read Anthropic's *Building Effective Agents*, the Hugging Face *Agents
+Course* and the Berkeley *Advanced LLM Agents* course page. Between them they
+give the simplest-thing-that-works principle, runnable tool loops, and the
+course arc from tools through agentic RL to safety. The chapter has no
+notebook of further reading.
+
+**Courses**
+
+- [Berkeley LLM Agents (Fall 2024)](https://llmagents-learning.org/f24) and [Advanced LLM Agents (Spring 2025)](https://rdi.berkeley.edu/adv-llm-agents/sp25) follow the arc of tools, planning, code agents, agentic RL and safety.
+- The [Hugging Face Agents Course](https://huggingface.co/learn/agents-course/unit0/introduction) and [MCP Course](https://huggingface.co/learn/mcp-course/unit0/introduction) give runnable smolagents and MCP examples, the thought-action-observation cycle of [Agent Loops and Harnesses](#sec_lm_agent_loops) and the MCP walkthrough of [Tool Calling](#sec_lm_tool_calling).
+- [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/), [CMU 11-711, Spring 2026](https://cmu-l3.github.io/anlp-spring2026), [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26), [Princeton COS 484, Spring 2026](https://princeton-nlp.github.io/cos484) and [CMU 11-766, Spring 2026](https://www.beri.net/learning/cmu-11-766-llm-applications-spring-2026) cover agents, tool use, systems and safety, with Princeton's assignment A4 the closest published analogue of this chapter's A9.
+
+**Building and securing agents**
+
+- Anthropic's [Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents), [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), [Writing effective tools for AI agents](https://www.anthropic.com/engineering/writing-tools-for-agents) and [Equipping agents with Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) (with the [Agent Skills standard](https://agentskills.io/)) are the design principles behind the interfaces, tool descriptions and context policies of [Agent Loops and Harnesses](#sec_lm_agent_loops) and the attack surface of [Evaluating and Securing Agents](#sec_lm_agent_eval).
+- Lilian Weng, [LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/), gives the planning, memory and tool-use taxonomy, and Chip Huyen, [Agents](https://huyenchip.com/2025/01/07/agents.html), the failure modes of [Agent Loops and Harnesses](#sec_lm_agent_loops).
+
+**Models, parsers and code bases**
+
+- Qwen's [Function Calling](https://qwen.readthedocs.io/en/latest/framework/function_call.html) gives the template and parser conventions of [Tool Calling](#sec_lm_tool_calling).
+- [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) is the bash-only external oracle of [Agent Loops and Harnesses](#sec_lm_agent_loops), [smolagents](https://github.com/huggingface/smolagents) the CodeAct reference, [Outlines](https://github.com/dottxt-ai/outlines) and [XGrammar](https://github.com/mlc-ai/xgrammar) the oracles of [Structured Outputs and Constrained Decoding](#sec_lm_structured_outputs), and [verl](https://github.com/verl-project/verl) and [AReaL](https://github.com/inclusionAI/AReaL) the multi-turn RL references of [Training Agents with Reinforcement Learning](#sec_lm_agentic_rl).
 
 ## Tool Calling <a id="sec_lm_tool_calling" name="sec_lm_tool_calling"></a>
 
