@@ -268,6 +268,17 @@ $$\mathbb{E}[t\_{\text{failure}}] = \frac{1}{N r\_{\text{node}}}.$$
 
 Doubling the number of nodes halves the expected time to failure. At 2,048 nodes and one node failure per thousand node-hours, the first failure arrives after about half an hour on average, long before a language model finishes training. The rates in this paragraph are illustrative; [Section 23.10](#sec_lm_long_runs) refits $r\_{\text{node}}$ and $q$ from cluster traces, and [Section 23.9](#sec_lm_checkpoints) turns the mean time to failure into the checkpoint interval. The point of doing the arithmetic here is that fault tolerance is not an optimization for large jobs: it is the difference between a job that finishes and a job that keeps restarting.
 
+Retrying the launch turns the probability into a geometric trial. If each
+attempt draws a fresh set of nodes and costs a fixed launch time, $r$ attempts
+succeed with probability $1 - (1 - (1 - q)^N)^r$: at $q = 0.1$% and 2,048 nodes, three attempts raise
+the chance from 0.129 to 0.339 and ten to 0.748. A health check that names and
+drains a bad node before the job asks reduces $q$ for every later job, which
+is why cluster operators exclude a failed node for a few hours rather than
+merely restarting the job that met it; the probability arithmetic is what says
+how much a smaller $q$ is worth. The expression also assumes the attempts are
+independent; a node that fails its launch check twice is not a fresh draw, and
+a rack-level fault moves several nodes together.
+
 ### What the Notebook Measures <a id="notebook-61" name="notebook-61"></a>
 
 The notebook does the three things this section taught: it runs one data-parallel job on one node and on two, checks the mesh and log invariants on the result, and breaks the collective order on purpose to watch the two failure modes and read the diagnosis.
@@ -544,6 +555,22 @@ The weights that are not sharded are the shared norms (width $d$), the biases of
 
 Without sequence parallelism every rank holds the full sequence. The pre-attention and pre-FFN RMSNorm act on the same replicated input, and after the backward of the following $f$ every rank holds the same full $dX$; the norm weight's gradient is therefore complete and identical on every rank. No reduction is issued, and adding one makes the gradient $t$ times too large. Under sequence parallelism the norm sees only the rank's token shard, so each rank's loss depends on the norm weight through different tokens and the gradient is partial; the all-reduce over the tensor-parallel group is required, and forgetting it leaves the $t$ copies of the norm weight with different values after the optimizer step. A row-parallel layer's bias, added after the all-reduce, is the same complete gradient on every rank and needs no reduction; a bias added before the all-reduce on every rank would have both its value and its gradient multiplied by $t$. A replicated KV projection is the other case in which ranks see different parts of the computation, and its gradient is summed over its replica group as described above. Replicated parameters are small (a vector of width $d$ against $P\_L$ parameters per layer), so the pitfall is not the cost of a reduction but the correctness of omitting or adding one.
 
+The cases collect in one table, and each row is a choice between an
+unnecessary reduction and a missing one.
+
+| parameter | each rank's gradient | reduction |
+|---|---|---|
+| norm weight, no sequence parallelism | complete and identical | none; adding one multiplies by $t$ |
+| norm weight, with sequence parallelism | partial over the token shards | all-reduce over the tensor group |
+| row-parallel bias added after the all-reduce | complete and identical | none |
+| bias added before the all-reduce on every rank | value and gradient both multiplied by $t$ | the placement is the bug |
+| query-key projection replicated under grouped queries | partial over the replica group | all-reduce over the replica group |
+
+The table is also the test the float64 oracle runs: for each row it compares
+the backward with the single-process gradient with the reduction on and off,
+and the rows that need no reduction fail by exactly the factor $t$ when it is
+switched on.
+
 ### Sequence Parallelism <a id="tp-sequence" name="tp-sequence"></a>
 
 Tensor parallelism as described so far shrinks the feature and head dimensions inside the GEMMs but not the residual stream. After every $g$ all-reduce, each rank holds the full $(b, s, d)$ output and saves it for the backward pass; the pre-norms, the residual adds and the dropout operate on and store the full sequence on every rank, so part of the activation memory does not fall with $t$. *Sequence parallelism* (Korthikanti et al., 2022) shards those activations along the token dimension, so that between the tensor-parallel GEMMs rank $i$ holds only $b \times s/t$ tokens. Norms and residual adds act per token and commute with the split; dropout acts per token once each rank draws from its own random stream (a shared seed would apply the same mask pattern to different tokens), and the from-scratch block offsets its generator by rank.
@@ -717,6 +744,24 @@ simulator takes a fixed-latency term $\alpha$ per message. A pipeline combined w
 state of [Section 23.2](#sec_lm_fsdp) pays one more
 per-microbatch cost: each microbatch's forward re-gathers the stage's weights.
 
+The same number read the other way is the pipeline's efficiency: of the step,
+the fraction $m/(m + p - 1)$ is useful work on each device. It is $1/2$ at $m = p - 1$, approaches
+$2/3$ at $m = 2p$ and $10/11$ at $m = 10p$; spending an extra microbatch buys a percent of
+bubble for a while, then less and less, so the schedule is drawn for the
+microbatches the batch can supply.
+
+At a fixed batch the microbatch count has a cost the bubble formula does not
+show. Split a stage's forward time into a fixed part $c\_0$ (kernel launches, the
+hand-off latency) and a part proportional to the microbatch's tokens: $F(b) = c\_0 + f b$ with
+$b = B/m$, and take the backward alike. The step time is then $(m + p - 1)(c + c'/m)$ for constants $c$
+and $c'$, and its derivative vanishes at
+
+$$m^\ast = \sqrt{\frac{(p - 1) c'}{c}},$$
+
+so the best microbatch count grows with the square root of the fixed cost
+relative to the per-token cost, provided $m \ge p$. The sweep over $m$ at fixed
+batch in the simulator is the measured version of this rule.
+
 ### GPipe and 1F1B <a id="pp-schedules" name="pp-schedules"></a>
 
 GPipe's difficulty is memory. Its all-forwards-then-all-backwards order keeps the
@@ -753,6 +798,17 @@ pass per stage and does not change the bubble.
 | interleaved, $v$ chunks | about $(p - 1)(F + B)/v$ | about $v$ times 1F1B | $v$ times the boundary messages |
 | zero bubble | $(p - 1)(F + B\_i - W)$ as an envelope | at most $p - r$ | split backward, weight versions |
 
+The warm-up count also gives the activation bound without a picture. Before
+its first backward, stage $r$ has run $w\_r = \min(m, p - r - 1)$ forwards and holds their saved
+activations; each backward releases one microbatch's activations and the next
+forward adds one, so in steady state the count is $w\_r + 1 = p - r$ when $m \ge p - r - 1$. At $p = 4$ and $m = 8$
+the warm-up counts are 3, 2, 1 and 0 and the peaks are 4, 3, 2 and 1
+microbatches: the first stage holds four times the last, and it is the first
+stage's peak, not the average, that sizes the memory plan. GPipe's count is
+$m$ on every stage because no backward runs before all forwards are done.
+Recomputing activations lowers both peaks by the fraction kept and changes
+neither the schedule nor the bubble.
+
 ### Interleaved Stages <a id="pp-interleaved" name="pp-interleaved"></a>
 
 A device can own $v$ chunks of layers instead of one contiguous block. Chunk 0 of
@@ -774,6 +830,29 @@ chunks and stages. Megatron-LM's interleaved schedule assumes that even split;
 Llama 3's flexible grouping drops the divisibility requirement by letting a stage
 hold an uneven number of blocks and balancing the pipeline against measured
 per-stage times instead.
+
+The bubble formula follows from the same makespan argument with a smaller
+stage. A chunk costs $(F + B)/v$ per microbatch on its device, and chunk $i$ of every
+device forms a $p$-stage virtual pipeline with $m$ microbatches, whose bubble
+is $(p - 1)(F + B)/v$. The device's total work is $v \cdot m (F + B)/v = m(F + B)$, so its time is that work plus one
+virtual pipeline's bubble and the fraction is
+
+$$\frac{(p - 1)(F + B)/v}{m(F + B) + (p - 1)(F + B)/v} = \frac{p - 1}{v m + p - 1},$$
+
+the plain fraction with $m$ replaced by $v m$. The correspondence is exact only
+if every chunk costs the same and every microbatch is present in every virtual
+pipeline; a library that interleaves unequal chunks, or flushes one virtual
+pipeline before the next leaves it, departs from the formula, and the Gantt
+chart shows where.
+
+In the Megatron-LM layout device $r$ owns chunks $r, r + p, \ldots, r + (v - 1)p$ of the $p v$ chunks,
+numbered in layer order, so virtual pipeline $i$ is the chain of chunks $i p, \ldots, i p + p - 1$
+with one chunk per device. The assignment is balanced as long as the chunks
+are equal; for 36 blocks with $p = 4$ and $v = 2$ the eight chunks do not divide
+evenly (4.5 blocks each), so the interleaved schedule needs either a shape
+whose blocks divide or the uneven-chunk balancing of flexible grouping.
+Changing the assignment moves layers between devices but does not change the
+bubble, which depends only on $p$, $v$ and $m$.
 
 ### Zero-Bubble and Bidirectional Schedules <a id="pp-zero-bubble" name="pp-zero-bubble"></a>
 
@@ -815,6 +894,14 @@ two directions of activation buffers alive at once, and like the zero-bubble
 schedule it buys its overlap with weight-version bookkeeping. This section
 describes it and does not simulate it; the bidirectional variant is an exercise.
 
+The split is worth what an idle slot can hold. If the weight-gradient work $W$
+fits in the gaps, the saved idle work per device is $(p - 1)(F + B) - (p - 1)(F + B\_i - W) = 2(p - 1)W$, a fixed amount while
+the stage's work $m(F + B)$ grows with $m$; so the split pays at small $m$, where the
+bubble is large, and stops paying once $m$ is large enough that the idle slots
+are too short to hold $W$. If $W$ is larger than the gaps, the excess follows
+the last backward and the envelope is only a lower bound on what a
+dependency-respecting schedule reaches.
+
 ### Weighing the Stages <a id="pp-balance" name="pp-balance"></a>
 
 Until now every stage has had the same $F$ and $B$. A real model's stages do not.
@@ -843,6 +930,18 @@ bubble here depends on the microbatch count and disappears only as $m$ grows. A
 stage boundary carries activations, not weights, so pipeline parallelism is the
 cheaper axis to take across a slow link; composing the axes and placing them on a
 topology is the subject of [Section 23.7](#sec_lm_composing_parallelism).
+
+The block count reads as a partition. A block's forward is $2 P\_L$ FLOPs per token
+and its forward plus backward $4 P\_L$; the head's are $2 V d$ and $4 V d$, so the head
+adds $V d / P\_L$ block-equivalents to the stage that carries it, 3.22 for Qwen3-8B. An
+equal 9/9/9/9 split therefore loads the last stage with $9 + 3.22 = 12.22$ block-equivalents
+against nine on the others, a third of the step lost at the pipeline's end.
+Moving two blocks to the first stage gives 11, 9, 9 and $7 + 3.22 = 10.22$, lowering the
+slowest stage from 12.22 to 11; moving one more gives 11, 10, 9 and $6 + 3.22 = 9.22$ at
+best, still 11. The balanced integer partition is found by moving blocks from
+the heaviest stage to the lightest until no move lowers the maximum, the
+discrete form of `d2l.balance_stages`; the embedding on the first stage adds memory and lookup
+time rather than FLOPs and joins the same loop once its cost is included.
 
 ### A Schedule Simulator and an Executor <a id="pp-simulator" name="pp-simulator"></a>
 
@@ -890,6 +989,17 @@ bytes per interior stage per step, one activation and one gradient of $b s d e$
 bytes for each microbatch. Because `d2l.GPT` ties its embedding and head, the
 oracle builds an untied four-layer stack from `d2l.TransformerBlock` and its
 embedding and head modules.
+
+The action lists are also the test oracle. The runner records, for each slot,
+which microbatch each device ran; that record must equal the simulator's plan
+before any loss is compared, so a reordered send or a missing backward shows
+as a mismatch in the plan rather than as a wrong number at the end. The
+invariants the generator enforces are: a microbatch's forwards visit the
+stages in order 0 to $p - 1$; its backwards visit them in reverse order; a stage
+runs a microbatch's forward before its backward; and no two actions of one
+stage share a slot. GPipe's and 1F1B's plans differ only in the order of their
+backward slots, so one golden-schedule test checks both against the same
+rules.
 
 ### What the Notebook Measures <a id="pp-notebook" name="pp-notebook"></a>
 
@@ -1062,6 +1172,16 @@ $0.269$. The merge
 is what every variant below has in common: splitting attention is exact as long
 as the partial outputs are merged with their log-sum-exps.
 
+The merge's backward uses the same two weights. With an upstream gradient $dO$
+on the output and $dL$ on the log-sum-exp, the gradient on $O\_A$ is $w\_A dO$, and the
+gradient on $L\_A$ is $w\_A\left(dL + \langle dO, O\_A - O \rangle\right)$, with the pair for $B$ formed the same way from $w\_B$ and
+$O\_B$; this follows from $\partial O / \partial L\_A = w\_A (O\_A - O)$. The term $O\_A - O$ is the distance of the block's
+partial output from the merged one, so a block whose output agrees with the
+merged answer receives a log-sum-exp gradient close to $w\_A dL$ and one that
+disagrees receives a correction that would have moved it toward the merge. A
+from-scratch ring backward carries $(dO, dL)$ back along the same path as $(O, L)$, and
+the cell compares all three gradients against dense attention.
+
 ### Ring Attention <a id="cp-ring" name="cp-ring"></a>
 
 Put $c$ ranks on a ring. Rank $r$ owns query block $r$, of $n/c$ tokens, and
@@ -1113,6 +1233,20 @@ per rank on a 15 GB/s link and about $330$ on a 300 GB/s NVSwitch link: a ring
 on a fast link hides its messages almost at once, and across a slow link the
 messages are exposed until the local block is long.
 
+For Qwen3-8B at $n = 65{,}536$ and $c = 8$ the key-value width is $d\_{kv} = 8 \cdot 128 = 1{,}024$, so one block is $2 \cdot 8{,}192 \cdot 1{,}024 \cdot 2 = 33.6$
+MB, the forward moves $7/8$ of the sequence's keys and values around the ring,
+$235$ MB per rank per layer and $8.4$ GB over the 36 layers, and the backward
+roughly doubles it. The block held per rank per layer is $33.6$ MB against the
+unsharded layer's $256$ MiB, the factor $c$ saved and no more. Each step also
+pays the link's fixed latency $\alpha$, so the alpha-beta form of the overlap
+condition is
+
+$$\frac{4 (n/c)^2 d\_q}{\kappa \eta F} \ge \alpha + \frac{2 (n/c) d\_{kv} e}{\beta},$$
+
+a quadratic in $n/c$: at small blocks the constant $\alpha$ dominates and the hop is
+exposed, which is why a ring across nodes wants the largest local blocks
+memory allows.
+
 ### Causal Load Balance <a id="cp-zigzag" name="cp-zigzag"></a>
 
 Under a causal mask the blocks do not carry equal work. Number the $c$ query
@@ -1142,6 +1276,14 @@ Attention reaches the same balance by a different chunking, dealing the chunks
 round-robin rather than in mirrored pairs; the reason and the work count are the
 same.
 
+The total work anchors the ratio. Causal attention does $n^2/2$ key-value pairs,
+split over $c$ ranks at a balanced share of $n^2/(2c)$ each. The contiguous partition
+gives its last rank $(c - 1/2)(n/c)^2 = (c - 1/2) n^2 / c^2$ pairs, which is $(2c - 1)/c$ times the balanced share and tends
+to two as $c$ grows: the diagonal's tail sits on one rank, and adding ranks
+does not shrink its factor. Zigzag's two chunks of $n/(2c)$ tokens give every rank
+$2c (n/(2c))^2 = n^2/(2c)$ pairs exactly, so the same $n/c$ tokens per rank finish in the time of the
+balanced share.
+
 ### What Travels with a Shard <a id="cp-shards" name="cp-shards"></a>
 
 Three things besides the tokens must follow the shards, and each fails quietly
@@ -1158,6 +1300,17 @@ parameters are replicated across the context-parallel ranks; the gradients of
 each parameter are summed over the context-parallel group, so a job combining
 context parallelism with data or sharded data parallelism reduces over the
 combined mesh rather than over either axis alone.
+
+The loss is normalised by the global token count for the reason the expert
+layer gives in [Section 23.6](#sec_lm_expert_parallel): each rank sums its shard's supervised tokens, and dividing
+by the shard's count rather than the sequence's makes the replicated
+parameters' gradient $c$ times too large. Dropout masks must also match what a
+single-GPU run would draw: the same seed, advanced by global token position
+rather than reseeded from the rank or the local index, or the two runs compare
+different functions. The attention layer needs the block's allowed-key mask in
+global positions; a query at global index $t$ attends keys with index at most
+$t$, and on a zigzag shard the local triangle is not the global mask, so the
+mask is built from each token's global index.
 
 ### Variants and Their Bytes <a id="cp-variants" name="cp-variants"></a>
 
@@ -1200,6 +1353,16 @@ The replicated parameters' reduction over the context group is the one new term
 in the memory and byte ledger, and `d2l.cp_costs` returns it with the
 communication, memory and FLOPs entries each section of this chapter uses. How
 the axes are ranked and placed on a topology is the subject of [Section 23.7](#sec_lm_composing_parallelism).
+
+The Ulysses count comes from the same ledger. Before the first all-to-all a
+rank holds its $n/c$ tokens with every head; after it, all $n$ tokens with its
+$1/c$ share of the heads. Per rank the first all-to-all moves $n d\_q e / c$ bytes of
+queries and $2 n d\_{kv} e / c$ of keys and values, and the second moves $n d\_q e / c$ of outputs back,
+so the forward total is $2 n (d\_q + d\_{kv}) e / c$. Against the ring's $2 (c - 1) n d\_{kv} e / c$ the ratio is $(1 + d\_q/d\_{kv})/(c - 1)$, about
+$(1 + d\_q/d\_{kv})/c$ for large $c$: $2/c$ for MHA and $5/c$ for Qwen3-8B's four-to-one grouping.
+The two variants hold the same key-value memory, $2 n d\_{kv} e / c$, in different layouts,
+sequence-sharded for the ring and head-sharded for Ulysses; the all-gather is
+the one that holds $c$ times the sequence.
 
 ### What the Notebook Measures <a id="cp-notebook" name="cp-notebook"></a>
 
@@ -1406,6 +1569,16 @@ latent-width dispatch in later architectures. The same formula with
 Qwen3-30B-A3B's $f = 768$ and $d = 2{,}048$ sits beside the link ratio of
 [Section 22.6](24_chapter_lm-05-hardware.md#sec_lm_networks).
 
+For Qwen3-30B-A3B, with $d = 2{,}048$, $k = 8$, $e = 8$ and bf16, the wire bytes are $4 \cdot 2{,}048 \cdot 8 \cdot 2 \cdot 7/8 = 114{,}688$ bytes
+per token per layer over forward and backward, about 112 KiB. The copy is the
+hidden vector after the norm, of width $d$; the gate probability multiplies
+the expert's output at combine, and top-$k$ weights may be renormalized to sum
+to one. Copies that share a destination rank are the same vector, so a
+deduplicating prototype sends one copy per destination rather than one per
+expert, which cuts the bytes at the price of a permutation of the larger
+receive buffer; the formula above is the no-deduplication case, which is what
+the reference sends and what the counter measures.
+
 ### Capacity Buffers and Dropless Execution <a id="ep-capacity" name="ep-capacity"></a>
 
 The all-to-all needs to know how many copies each rank will receive before it can
@@ -1435,6 +1608,17 @@ unless a GPU-initiated dispatch kernel hides it. DeepEP is the production answer
 to that synchronization, but it requires Hopper or newer and is described here
 rather than run on an A100.
 
+Static capacity is one number per expert, $C = \lceil \text{factor} \cdot n k / E \rceil$ copies with the factor in the
+tens of percent (1.25 in the table). Under uniform routing a rank's load is
+binomial with $n k$ choices and probability $1/E$ per copy, mean $n k / E$ and standard
+deviation $\sqrt{n k (1 - 1/E)/E}$; the factor places $C$ several standard deviations above the
+mean. Copies past $C$ are dropped, so the drop fraction is the upper tail of
+that binomial, and a trained router's skew moves the tail. Dropless execution
+pads every receive buffer to the largest count and the grouped product skips
+the padding; the padding fraction is the padded over the real copy count, and
+it is the quantity that rises when one expert carries most of a layer's
+tokens.
+
 ### Gradients, Replication and Loss Scaling <a id="ep-gradients" name="ep-gradients"></a>
 
 Two kinds of parameter live in an expert-parallel layer, and they reduce over
@@ -1463,6 +1647,14 @@ tensor parallelism, so the expert gradient reduces over the expert group and the
 tensor-parallel group in the order their replicas imply; the rule from [Section 23.3](#sec_lm_tensor_parallel) still
 applies: a replicated parameter reduces if and only if each rank's loss depends
 on it through a different part of the computation.
+
+With $n$ local tokens on each of $e$ ranks, the correct gradient of a
+replicated parameter is $\frac{1}{e n}\sum\_r\sum\_{t \in r} \nabla \ell\_{rt}$. A rank that divides by its local $n$ contributes
+$\frac{1}{n}\sum\_{t \in r} \nabla \ell\_{rt}$, and the all-reduce sums these to $\frac{1}{n}\sum\_{r,t}\nabla \ell\_{rt}$, exactly $e$ times the correct
+value. An expert's gradient has the same factor: its copies come from all $e$
+ranks and each rank's loss was divided by its own $n$. The wrong-scaling cell
+therefore fails by the factor $e$ on every parameter, replicated or sharded,
+which is what makes it a clean unit test.
 
 ### Skew and Node-Limited Routing <a id="ep-skew" name="ep-skew"></a>
 
@@ -1499,6 +1691,41 @@ parallelism wants a switch with full bisection budget ([Section 22.6](24_chapter
 | per-expert loop | one per layer | none | reference, slow |
 | grouped matrix product | one per layer | none | padding skipped by the kernel |
 | static capacity, factor 1.25 | none | overflow only | silently changes the function |
+
+The expected-node count is the complement of a hypergeometric draw. Fix one
+node; the chance that all $k$ of a token's distinct experts fall among the $E(1 - 1/N)$
+experts outside it is $\binom{E - E/N}{k} / \binom{E}{k} = \prod\_{j=0}^{k-1}(E - E/N - j)/(E - j)$, about $0.338$ for $E = 256$, $k = 8$ and $N = 8$, so the expected
+number of distinct nodes visited is $8(1 - 0.338) = 5.29$. Deduplicated, each destination node
+receives one copy per token and returns one, forward and backward, so the
+inter-node bytes per token per layer are $4 d e\_b$ times the number of distinct
+nodes, and a node limit of $M$ groups replaces that number by its cap: with
+$M = 4$, at most $4 d e\_b M$ bytes per token per layer leave the node. A lower cap saves
+bytes and funnels more tokens through the fewer nodes, which concentrates load
+on those all-to-alls, the trade the exercise makes quantitative.
+
+### What Sets the Layer's Time <a id="ep-limits" name="ep-limits"></a>
+
+The formulas so far count bytes; the time of the layer is the larger of the
+expert compute and the busiest rank's transfer, and transfer has a latency
+floor. An all-to-all over $e$ ranks takes approximately $\alpha\_{\text{alltoall}} + \text{bytes}/\beta$ in the alpha-beta
+model, with a few microseconds of $\alpha$ for a node-sized group and milliseconds
+across nodes; at small batches the constant dominates and the layer is
+latency-bound. The per-rank traffic depends on the tokens per rank $n$ and on
+the factor $(e - 1)/e$, which is $7/8$ at $e = 8$ and $15/16$ at $e = 16$: doubling the
+expert-parallel degree doubles the expert capacity per rank but barely changes
+the fraction of a copy's bytes that crosses the wire, so the all-to-all spans
+more links rather than moving much more per rank.
+
+Two limits follow. At small tokens per rank the experts are under-used: a rank
+receives $n k / e$ copies on average and the grouped product loses efficiency when
+that count is small against the matrix width, which is why expert-parallel
+training wants global batches of millions of tokens and why serving, with a
+batch of tens of requests, rarely gains from expert parallelism alone. And the
+busiest rank sets the time, so the router's skew, the placement of experts and
+the capacity factor are all levers on the same quantity; the auxiliary
+load-balancing loss of [Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe) is the training-side lever, placement and capacity
+are the execution-side ones. The two ways a layer can be slow, bytes on the
+wire and idle experts, are reported together in the notebook's table.
 
 ### What the Notebook Measures <a id="ep-notebook" name="ep-notebook"></a>
 
@@ -1646,6 +1873,14 @@ which is $35$ for $a = 4$, the sixteen-GPU case, and $56$ for $a = 5$.
 removes the ones the divisibility and memory checks of the next subsection
 forbid.
 
+Stars and bars gives the count: writing the four degrees as powers of two,
+$k = 2^{a\_k}$, $t = 2^{a\_t}$ and so on, an ordered factorization is a non-negative solution of
+$a\_k + a\_t + a\_p + a\_c = a$, of which there are $\binom{a + 3}{3}$; a fifth axis replaces the 3 by 4 and gives $\binom{a + 4}{4}$,
+35 and 70 at $a = 4$. For the order data, tensor, pipeline, context, expert, a
+coordinate tuple $(i\_k, i\_t, i\_p, i\_c, i\_e)$ has the row-major rank $(((i\_k t + i\_t) p + i\_p) c + i\_c) e + i\_e$; the order fixes which ranks
+are neighbours and therefore which link each axis group spans, while the
+counts are unchanged.
+
 ### Feasibility <a id="par-feasible" name="par-feasible"></a>
 
 A configuration is feasible when every GPU fits its share of the state and of
@@ -1679,6 +1914,26 @@ GPU constant; strong scaling keeps the total batch fixed and shrinks each
 device's share until the data-parallel gather threshold of [Section 23.2](#sec_lm_fsdp) no longer hides
 the communication. The cost model reports both regimes rather than assuming
 that more GPUs always help.
+
+The constraints are worth listing as conditions before the enumeration.
+
+| constraint | condition | source |
+|---|---|---|
+| memory per GPU | state shards plus stage activations, KV block and dispatch buffers fit the card | [Section 23.2](#sec_lm_fsdp) to [Section 23.6](#sec_lm_expert_parallel) |
+| pipeline depth | $p$ divides the layer count, or flexible grouping balances the stages | [Section 23.4](#sec_lm_pipeline_parallel) |
+| tensor degree | $t$ divides the query heads and the feed-forward width, and the key-value heads or their replicas | [Section 23.3](#sec_lm_tensor_parallel) |
+| Ulysses degree | $c$ divides the query heads left after the tensor split | [Section 23.5](#sec_lm_context_parallel) |
+| expert degree | $e$ divides the expert count | [Section 23.6](#sec_lm_expert_parallel) |
+| context degree | $c$ divides the sequence length and leaves $n/c$ above the ring threshold | [Section 23.5](#sec_lm_context_parallel) |
+| microbatches | at least one per pipeline, and $m \ge p - 1$ for a small bubble | [Section 23.4](#sec_lm_pipeline_parallel) |
+
+The arithmetic of one feasible layout shows the terms. Data parallel 2, tensor
+parallel 4 and pipeline parallel 2 on sixteen GPUs divides the 128 GB of
+training state of Qwen3-8B by $k t p = 16$ to 8 GB per GPU for the sharded state alone;
+the stage activations, the gathered weights during a forward and the logits
+are added on top, and the card fits with room. A layout that puts the same
+four tensor ranks across the two nodes moves the all-reduces of [Section 23.3](#sec_lm_tensor_parallel) onto the
+slow link and is rejected by the time model rather than by the memory check.
 
 ### Placement and the MFU Waterfall <a id="par-mfu" name="par-mfu"></a>
 
@@ -1718,6 +1973,21 @@ node and pre-registered before the two-node runs exist; and believing that the
 best layout at one scale is the best at another, since the token count per GPU
 moves the gather threshold and the critical batch.
 
+A worked row makes the waterfall concrete. With $\eta = 0.55$, $b = 0.08$, $\rho\_r = 4/3$ and $T\_{\text{exp}} / T\_{\text{compute}} = 0.15$, the
+GEMM factor is 0.55, the pipeline factor 0.92, the recomputation factor 0.75
+and the communication factor 0.87, and their product is 0.33: a run at 33% of
+peak is the four bars multiplied, and the largest bar names the cheapest
+improvement. The numbers are illustrative; the measured values come from the
+calibration tables and the notebook prints the bars per run.
+
+Where the model fails is instructive. The terms it omits can be named: host
+launch overhead, collective algorithms that change with message size,
+allocator transients that change the memory check, and $\eta$ measured on square
+shapes while the layers are rectangles. The notebook's residual table lists
+the runs whose step time is off by more than 15% and attributes each to one of
+these; a model retuned until the residual vanished on those runs would be
+overfit, and the pre-registration is what prevents the retune.
+
 ### Tools and a Recipe <a id="par-tools" name="par-tools"></a>
 
 The library landscape is surveyed in [Section 39.6](37_chapter_appendix-tools-for-deep-learning.md#sec_training_systems)
@@ -1732,6 +2002,18 @@ otherwise the verified Llama-3-8B shape, which is why the gated Llama tokenizer
 is a risk to check at authoring. TorchTitan's API and recipes drift between
 releases, so a recipe that fails is replaced by a short committed script that
 uses the same degrees, and the cost model takes whichever shape was run.
+
+In the recipe file the fields fall into four groups: the model shape, the
+parallelism degrees named as the mesh axes, the batch in tokens and
+accumulation steps, and the pipeline schedule with the wrapping policy. Its
+launcher reads the recipe and the mesh, builds the process groups and runs the
+step; changing a degree changes only the file, which is why the cost model can
+be compared with it a term at a time. The recipe also records the conventions
+that move an MFU number: whether the head and embedding are counted, whether
+attention FLOPs are included, and whether recomputation is charged to the
+nominal FLOPs. Megatron-LM's arguments, DeepSpeed's configuration file and the
+book's `d2l.ParallelConfig` express the same five degrees under other names; the notebook
+prints the field mapping of whoever is run.
 
 ### What the Notebook Measures <a id="par-notebook" name="par-notebook"></a>
 
@@ -1860,6 +2142,16 @@ the question is about the kernel mix rather than about a straggler. The
 profiler's own overhead is an injection in its own right, so every timing claim
 is checked against an unprofiled step.
 
+A trace event is a record with a name, a start time, a duration, the process
+and thread that issued it, and an argument bag: kernels carry grid and block
+shapes, collectives carry the group and the algorithm, copies carry the number
+of bytes. The default compute stream, the NCCL stream and the copy engines
+appear as separate threads of one process, so a collective shows as a band on
+the NCCL row while compute kernels continue on their own row; an exposed
+communication is then precise: no compute kernel overlaps the collective's
+interval on that rank. A long gap between a kernel's launch on the host thread
+and the kernel's start on the device is a host-side cause, not a device one.
+
 ### The Breakdown and Its Idle Classes <a id="prof-breakdown" name="prof-breakdown"></a>
 
 For each rank the step's wall time partitions into three parts: time in compute
@@ -1881,6 +2173,16 @@ committed trace, agreeing within 5% per category. The notebook's baseline reads
 as a flat table: compute and exposed communication most of the step, idle
 small, and no host waits away from the boundaries. A different signature in the
 table is the first clue; the catalogue below maps signatures to causes.
+
+The classifier walks a rank's events in time order and applies three rules in
+a fixed priority: an interval of the compute stream with no kernel is idle; if
+a host-side synchronize sits in it or the launch queue is empty it is host
+wait; if a collective or event dependency is pending it is kernel wait; the
+remainder is other. The priority matters where a host gap and a collective
+wait coincide, and the notebook fixes it so that two implementations classify
+the same trace alike. Kernels overlapping on different streams are attributed
+once, to the stream that owns the interval; the table is per rank and per
+step, never a sum over overlapping streams.
 
 ### The Critical Path and Stragglers <a id="prof-stragglers" name="prof-stragglers"></a>
 
@@ -1916,6 +2218,11 @@ negligible, so a flag is worth reading. [Section 23.10](#sec_lm_long_runs) impor
 persistent straggler as a reliability problem; a temporary straggler is a
 performance question.
 
+The maximum formula is the extreme-value approximation for the expected
+largest of $n$ independent Gaussians: $u$ solves $n(1 - \Phi(u)) = 1$, the maximum sits near
+$\mu + \sigma u$, and $u \approx \sqrt{2 \ln n}$ for large $n$; at $n = 8$ and $\sigma = 1$% of the mean the formula gives
+2.0%, and a 10,000-draw simulation is the check in the notebook.
+
 ### The Catalogue of Distributed Performance Bugs <a id="prof-bugs" name="prof-bugs"></a>
 
 The catalogue maps each bug a distributed run meets to its signature on the
@@ -1934,6 +2241,43 @@ opened, not after.
 | allocator thrash | `cudaMalloc` and `cudaFree` during steps | allocator, dynamic sizes |
 | thermal or power throttling | falling clocks in the NVML samples | power limit or cooling |
 | profiling overhead | the profiled step slower than the unprofiled one | the profiler |
+| mismatched collective order | a collective waits forever at a sequence number another rank never reaches | rank that skipped or reordered a collective ([Section 23.1](#sec_lm_multinode_jobs)) |
+| message-size cliff | collective time jumps at one size | algorithm or channel count of the library |
+| host memory paging | host wait grows over the step, pinned allocations fail | pinned buffers, host offload |
+
+Two pairs of rows look alike and are told apart by which stream is busy.
+Exposed communication and communication that slows compute both show the
+collective; in the first the compute stream is empty during it, in the second
+compute kernels are present but stretched because the collective's channels
+share the SMs. Uneven work and a straggler agree that one rank is slow; the
+difference is whether the same rank is slow every step (persistent) or another
+each step (jitter), which `d2l.StragglerDetector` measures across a window.
+
+### From Signature to Fix <a id="prof-recipe" name="prof-recipe"></a>
+
+A trace is read in six steps. First, pick the step to read and check that it
+is not the profiled step's own overhead: compare the unprofiled step time with
+the trace's. Second, build the breakdown per rank and find the rank with the
+largest idle time, not the rank with the most kernels; the critical path
+starts where the idle sits. Third, align the ranks' clocks and mark, for each
+collective, which rank arrived last; a rank that is last every step is the
+straggler, a rank that is last once is jitter. Fourth, read the idle class on
+that rank: host wait sends the search to `.item()`, dynamic shapes, the data loader
+and Python between the launches; kernel wait sends it to the collective or
+event that the interval is waiting on. Fifth, check the communication: compare
+the exposed time with the alpha-beta bound of the hardware chapter, and check
+whether the collective's channels overlap compute kernels or stretch them.
+Sixth, change one thing, rerun the same step, and require the breakdown to
+move in the predicted category by the predicted amount; a fix that lowers the
+step time without moving the category it was aimed at has found something
+else.
+
+The order matters because the first cause found is rarely the largest. A host
+synchronization inside the step delays every rank, so its pause appears on
+rank 0's trace as opaque gaps that look like kernel waits; removing it
+first exposes the real communication cost beneath it. The notebook's
+injections are ordered for this reason: the host bug first, then the loader,
+then the straggler, then the wrapping, each removal showing the next.
 
 ### What the Notebook Measures <a id="prof-notebook" name="prof-notebook"></a>
 
@@ -2055,6 +2399,38 @@ rank loads it, checking that the commit marker exists, that every shard has the
 expected size and that the manifest's checksums agree; a truncated shard or a
 missing marker is rejected rather than loaded as the latest checkpoint.
 
+The fields are worth listing with their sizes, per parameter except for the
+scalars:
+
+| item | size | needed for |
+|---|---|---|
+| fp32 master weight | 4 bytes per parameter | the optimizer's copy |
+| Adam first moment | 4 bytes per parameter | optimizer state |
+| Adam second moment | 4 bytes per parameter | optimizer state |
+| bf16 weight, if kept | 2 bytes per parameter | the compute copy; otherwise cast from the master |
+| optimizer scalars | step, learning rate, loss scale | the schedule and the scaler |
+| RNG states | python, torch and cuda generators per rank | dropout and sampling masks |
+| scheduler | its own state | the learning-rate schedule |
+| data cursor | one integer | the sample stream |
+
+The 12 bytes per parameter of the first three rows are the $98$ GB of the
+opening example, and gradients and activations are recomputed, not stored. The
+manifest is the other half: `torch.distributed.checkpoint` writes a metadata file whose entries give each
+parameter's chunks, offsets, shapes and data types, and the loader reads it to
+find which chunks cover its slice.
+
+Two storage choices sit behind the manifest. A consolidated format writes one
+file per rank with a fixed header, easy to stream and to ship; a sharded
+directory writes one file per chunk with names the manifest maps, easy to
+write in parallel and to read partially. Tied weights are stored once, since
+the head and the embedding are the same tensor, and the manifest records the
+alias; a loader that writes both aliases into the state dict and then loads
+them into one tied parameter sees the same values twice, harmless, while a
+saver that writes the tensor twice doubles its share of the bytes. The state
+is redundant across data-parallel replicas, which is why replicas of the same
+shard are written by one rank: a checkpoint records the model, not the replica
+count.
+
 ### The Cost of a Save <a id="ckpt-cost" name="ckpt-cost"></a>
 
 Let $S$ be the bytes of the checkpoint and $g$ the ranks that write it. A
@@ -2085,6 +2461,14 @@ test that clocks the write without `fsync` reports a save "finished" before it
 is durable. The notebook times `fsync`, and the same distinction is why a
 checkpoint may look cheap until the first failure finds the last one incomplete.
 
+The staging stall and the background write have a condition to stay free. A
+background write of $S/g$ bytes at the file system's share of bandwidth takes
+$P = S/(g \beta\_w)$ seconds; if $P < \tau$ the next save finds the previous one done and stages at
+the pinned-copy rate, while if $P > \tau$ the next save waits $P - \tau$ and the measured
+stall rises toward the write time. Two staging buffers, not one, are the
+minimum for a background write that spans a save; with one buffer the staging
+of the second save waits for the first write to finish.
+
 ### The Interval: Young, Daly and the Flat Optimum <a id="ckpt-interval" name="ckpt-interval"></a>
 
 How often to save is an optimization between two wastes. Saving costs $\delta$
@@ -2113,6 +2497,13 @@ choice from neither $\delta$ nor $M$. Here the failure rate is a parameter;
 [Section 23.10](#sec_lm_long_runs) measures the rate $1/M$ on cluster traces and turns it into the expected
 time to first failure for a given GPU count.
 
+Young's rule is the second-order expansion of the exact condition. For $\tau \ll M$,
+$e^{(\tau + \delta)/M} \approx 1 + (\tau + \delta)/M + (\tau + \delta)^2/(2M^2)$ and $1/(1 - \tau/M) \approx 1 + \tau/M + \tau^2/M^2$; matching the two cancels the constant and linear terms and leaves
+$\delta/M \approx \tau^2/(2M^2)$, so $\tau^\ast = \sqrt{2\delta M}$; the next term is Daly's correction, of relative order $\delta/M$,
+irrelevant when $\delta$ is a minute and $M$ is hours. The same expansion gives the
+waste at the optimum: $\delta/\tau^\ast = \sqrt{\delta/(2M)}$ and the expected rework $\tau^\ast/(2M) = \sqrt{\delta/(2M)}$ add to $\sqrt{2\delta/M}$, which is
+6.5% for the worked numbers.
+
 ### Resharding and Validation <a id="ckpt-reshard" name="ckpt-reshard"></a>
 
 A checkpoint written by eight ranks must load on four, six or three, because
@@ -2136,6 +2527,26 @@ restarts on four ranks from the last checkpoint, committed as
 `lm-ckpt-reshard`; the restarted run must carry the same samples and the same
 loss within the band, and the scheduler and optimizer state must be present or
 the learning rate after the resume is the wrong schedule.
+
+The read count has a bound. A tensor of length $L$ written as $C$ chunks and
+read by $k$ new ranks, each owning an interval of length $L/k$, is covered by
+the chunks that overlap its interval; a chunk inside one interval is read
+once, and only the chunks crossing an interval boundary are read by two ranks.
+There are at most $k - 1$ boundaries, so the planner reads at most $C + k - 1$ chunk
+pieces, 11 for 8 to 4 and 13 for 8 to 6, provided the manifest keeps the
+chunks ordered. A shuffling planner that reads whole chunks and discards the
+overlap reads $C$ chunks per new rank, $k C$ in all, which is the naive
+comparison arm of the notebook.
+
+A checkpoint is usually resharded across the parallel axes and not only the
+world size: a run saved with tensor parallelism 4 and pipeline parallelism 2
+may resume with tensor parallelism 2 and pipeline parallelism 4 on the same
+sixteen GPUs. The chunk arithmetic is the same for every axis, since the
+manifest names tensors rather than ranks; what changes is which ranks read
+which chunks and in what order the pieces are gathered for a parameter. `torch.distributed.checkpoint`
+with `DTensor` states reads the stored shards into the new mesh through its own
+planner, and the notebook's from-scratch planner mirrors it for the flat
+layout so that the overlap count can be checked.
 
 ### What the Notebook Measures <a id="ckpt-notebook" name="ckpt-notebook"></a>
 
@@ -2268,6 +2679,15 @@ finishes. The causes are not all alike: GPU and HBM failures dominate, then
 NICs, hosts and software, with silent data corruption rare but the hardest to
 see.
 
+The two rates are one number in different units: dividing $0.00379$ per node-day by
+a node's eight GPUs gives $4.74 \times 10^{-4}$ per GPU-day, one interruption per 2,110
+GPU-days, and multiplying by the job's GPU count returns the job rate. The
+independence behind $N r\_{\text{node}}$ holds for a single node's failure taking its eight
+GPUs at once; a correlated cause such as a rack's power shelf or a switch
+breaks it and makes the job fail faster than the product predicts, which is
+why the notebook plots the empirical distribution of the 419 gaps beside the
+Poisson fit and not only the mean.
+
 ### Detection <a id="fail-detection" name="fail-detection"></a>
 
 Detection sets how much work is lost before recovery starts. A collective
@@ -2284,6 +2704,21 @@ catch is a corrupted gradient before the all-reduce: every replica averages the
 same wrong gradient into its state, so all checksums agree and the corruption
 is invisible to them. That failure shows only as a gradient-norm outlier on the
 offending rank, and only a norm monitor sees it.
+
+| mechanism | catches | detection delay | cost |
+|---|---|---|---|
+| collective timeout | a dead or hung rank | the next collective that waits on it | one timeout per hang |
+| launch health check | a known-bad node | before the job starts | a probe per node |
+| host heartbeat | a lost host or NIC | seconds to minutes | a background thread |
+| straggler detector | a slow rank | window times steps (default 50 by 5) | one statistic per rank |
+| replica checksum | corrupted stored state | the next checkpoint | a checksum pass |
+| gradient-norm monitor | a pre-reduce corruption | the step it enters | one norm per step |
+
+The timeout is a trade. Too short and a slow healthy step's rank is declared
+dead, which costs a restart; too long and the whole job waits on a hang. The
+rule is to set it at two to four times the slowest healthy step measured from
+the run's own trace, not at a fixed number of minutes, and to record the
+reason string so that a hang and a dead rank can be told apart in the log.
 
 ### Recovery Designs <a id="fail-recovery" name="fail-recovery"></a>
 
@@ -2314,6 +2749,15 @@ time rather than the rework of every GPU. With $G = 8$ replica groups and a
 the time ratio stays within a percent of one, at the price of the failed
 group's share of throughput while it heals.
 
+The training fraction is one minus two wastes, and its optimum is the
+checkpoint interval again. With $\delta/\tau$ of stalls and $(\tau/2 + R)/M$ of rework and restart,
+the derivative in $\tau$ gives $\tau^\ast = \sqrt{2\delta M}$, independent of $R$; the worked case follows:
+$\sqrt{2 \cdot 60 \cdot 11{,}124} = 1{,}155$ s, $\delta/\tau^\ast = 5.2$%, $\tau^\ast/(2M) = 5.2$% and $R/M = 5.4$%, so about 84% of the wall time trains. For replica
+recovery, when one group fails the job loses $1/G$ of its capacity for $T\_{\text{heal}}$, a
+cost of $T\_{\text{heal}}/G$ of GPU-time per failure; multiplied by the failure rate $1/M$ that
+is the fraction $T\_{\text{heal}}/(G M)$ of the job's time, a few parts per million for the
+0.64-second heal and $G = 8$.
+
 ### Goodput and the Cluster <a id="fail-goodput" name="fail-goodput"></a>
 
 Goodput turns these pieces into one number: productive step time divided by wall
@@ -2341,6 +2785,39 @@ term its origin, multiplying throughput by a statistical efficiency that
 accounts for the shape of the job and the contention for the cluster; the
 notebook runs a FIFO-against-priority gang-scheduling simulation on a sample of
 the trace as the bridge to the exercise.
+
+The product form is exact for independent fractions and first order in time:
+expanding $(1 - \delta/\tau)(1 - \lambda(R + \tau/2))$ gives $1 - \delta/\tau - \lambda(R + \tau/2) + (\delta/\tau)\lambda(R+\tau/2)$, where the cross term is the product of the two wastes
+and is small when each is a few percent. Queueing multiplies the whole by the
+fraction of wall time the job is running rather than waiting, so $g\_{\text{total}} = g \cdot T\_{\text{run}} / (T\_{\text{run}} + T\_{\text{queue}})$; this is
+the term that dominates for large jobs, because a gang allocation of thousands
+of GPUs waits for them to free at once.
+
+### Elasticity in Practice <a id="fail-elastic" name="fail-elastic"></a>
+
+An elastic job treats the world size as a variable. The launcher (`torchrun` with a
+node range) runs a rendezvous service; when a node joins or leaves, a new
+rendezvous forms a new world, and every process rebuilds its process groups,
+reads the last checkpoint into the new mesh, and continues from the global
+data cursor. Three costs follow. First, the checkpoint is resharded into the
+new layout: a job resized from 16 GPUs to 12 reads the same manifest into a
+mesh whose degrees no longer divide evenly, so one axis, usually the
+data-parallel degree, absorbs the remainder, and the loader picks the largest
+feasible configuration at the new size. Second, the process groups and the
+plan of every collective are rebuilt and any captured CUDA graphs are
+recaptured; the first step after a resize is slower than steady state by the
+recapture and re-warm-up, and that time is charged to recovery. Third, the
+throughput per step changes with the size, so the goodput ledger integrates
+the time spent at each world size rather than multiplying by one step time;
+the elastic run records the size at each step and sums the productive time per
+size.
+
+Elasticity pays when failures are frequent enough that waiting for a full
+allocation costs more than running slower on the survivors. It does not change
+the per-step efficiency of the smaller world, and a job resized many times in
+a day pays the reconfiguration each time: the optimal policy compares the cost
+of one more resize with the expected wait for a replacement, the same trade as
+the hot-spare choice above.
 
 ### What the Notebook Measures <a id="fail-notebook" name="fail-notebook"></a>
 
