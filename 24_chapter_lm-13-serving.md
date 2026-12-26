@@ -42,37 +42,236 @@ when the chapter is written.
 
 ## Workloads and Service Objectives <a id="sec_lm_serving_workloads" name="sec_lm_serving_workloads"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "13.1 Workloads and Service Objectives · T1").
-Blueprint: docs/llm/blueprints/ch13_serving.md section 13.1.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+The reader sends two requests to the decoder of
+[A Fast Decoder on One GPU](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)
+and the second waits; with ten clients the waiting dominates the time the GPU
+spends computing. The opening cell replays the same 200 requests against the
+same vLLM server three ways — one at a time, closed loop with 32 clients, and
+open loop at the trace's arrival rate — and prints three different "performance
+numbers" for one server. A serving system is judged not by a single number but
+by how many requests per second it serves within a latency contract, and by the
+shape of the curve as the offered load rises. The questions of this section are
+which number a service should promise and where the knee of the latency curve
+comes from; the closing question is how to keep the knee away.
 
-**Idea:** A serving system is judged by how many requests per second it serves within a latency contract, and a queueing model predicts where the latency curve turns up long before the GPU is busy.
-**Opening:** The reader sends two requests to 12.1's decoder and the second one waits; with ten clients the wait dominates. The opening cell replays the same 200 requests against the same vLLM server three ways (one at a time, closed loop with 32 clients, open loop at the trace's arrival rate) and prints three different "performance numbers" for one server. The question is which number a service should promise, and the closing question is how to keep the knee away.
-**Teaches:**
-- What a request experiences: arrival, queue, prefill, first token, decode steps, last token; time to first token, time per output token, inter-token latency, end-to-end latency, throughput; client-observed against server-measured timestamps; service objectives as a pair of limits and goodput as the rate at which at least 90% of requests meet both (restated from `sec_model_serving`'s metrics in one paragraph).
-- Workloads: arrival processes (Poisson, Gamma renewal with a coefficient of variation, trace-driven and rescaled traces that keep burstiness), prompt and output length distributions from real traces (conversation against code against agent), the prefill-to-decode token ratio as the number that decides which mechanism matters; open against closed loop and coordinated omission.
-- A load generator: open-loop asynchronous replay with intended send times, streaming timestamps per token, the null server that bounds client overhead, and a cross-check against the engines' own benchmark tools.
-- Little's law and the first queueing model: the mean wait of a single server, the batch server's formation wait and completion barrier, and a load-dependent birth-death model of iteration-level batching whose capacity grows with the batch until the ridge.
-- Energy and cost per token: the GPU's power during the sweep, joules per output token falling with load until the knee, and the cost per million tokens restated from the hardware chapter with a link to `sec_cloud_instances`; one paragraph on exported graphs (a compiled step is what an engine replays; `torch.export`, ONNX and TensorRT-LLM as the export path), which pays comp-perf/further-reading.md:202.
-**Derivation:** Little's law `L = λ W` (exact, assumption-free), then the Pollaczek-Khinchine mean wait `W_q = λ E[S²]/(2(1 − ρ))` from residual life, with the batch-server extension (service time the maximum of `B` exponential lengths, about `H_B E[S]`). Smallest case: `ρ = 0.8` with exponential service of mean one second gives a mean wait of four seconds, and deterministic service halves it.
-**Notebook:**
-1. The question: at what offered load does the 99th-percentile time to first token cross the objective, for static batching and for a reference server, and does the knee sit where the queueing model puts it? Qwen3-0.6B; the Azure 2023 conversation trace clipped to prompts of at most 2,048 and outputs of at most 128 tokens; `d2l.StaticBatchServer(batch_size=8)` over `FastGenerator` behind `d2l.serve_http`, and vLLM with prefix caching off and memory capped below 14 GiB.
-2. Workload cells: the length histograms of the traces (`tab_lm_serve_traces`), counts per ten-second bin for Poisson against the Azure trace at the same mean rate with the index of dispersion, the closed-loop law `N = X(R + Z)` and a `queue_sim` demonstration of coordinated omission.
-3. The queueing checks: simulated against predicted mean wait against `ρ` for exponential, deterministic and lognormal service; the birth-death model against a discrete-event simulation of iteration-level batching.
-4. The sweep: saturation rate of each system from a closed-loop probe; open-loop loads at 0.2 to 1.3 times vLLM's saturation; 30 seconds of arrivals plus a drain; three seeds (three trace windows); objectives scaled from idle measurements (`slo_ttft = max(0.25 s, 5 × idle)`, `slo_tpot = 3 × idle`), also reported at half and double scale; `d2l.latency_report` per row; GPU power sampled every 100 ms during each load when `nvidia-smi` shows no other process on the GPU, else the energy column is taken from the committed artifact.
-5. Claims that survive noise: both systems have a flat region and a knee near their predicted capacity (static `B/E[S_B]`; vLLM its measured maximum); static batching has the worse median time to first token at low load (formation wait) and saturates earlier by about `E[max_B n]/E[n]`; past the knee throughput stays high while goodput collapses; joules per output token fall with load until the knee and rise little after (measured); per-request paired differences between the two systems at equal seed and load are stated only when the interval excludes zero and exceeds the seed spread.
-6. Reused pieces: `d2l.FastGenerator` (12.1); `d2l.book_corpus` (2.4) for prompt text; `d2l.paired_bootstrap` (1.5); `d2l.ServingModel` and the cost-per-token arithmetic (hardware chapter).
-**Figures:** `fig_lm_serve_timeline` (one request's phases and a batch of overlapping requests, client against server clocks); (plot) 50th and 99th percentile time to first token against offered load for both systems with predicted knees, the achieved-throughput against tail-latency curve, and goodput against offered load; (plot) joules per output token against offered load.
-**Restate / forward:** `sec_model_serving` (`tab_serving_workloads`, the metric definitions, the client contract; linked, not absorbed); `subsec_kv-cache-prefill-decode` (prefill sets time to first token, decode sets time per token); `eq_hw_decode_bound` (the idle time per token the objectives scale from); the hardware chapter's cost per million tokens and `sec_cloud_instances` (prices). Forward: 13.2.
-**Exercises:** 6 to 8. Check: a release doubles throughput and doubles tail latency at the same load; two mechanisms consistent with both and the measurement that separates them. Check: 64 closed-loop clients, zero think time, 2,000 output tokens per second, 200-token outputs: the mean latency, again at 32 clients, and what an open-loop client at 12 requests per second sees. Derive: residual life `E[S²]/(2E[S])` by renewal reward and that deterministic service halves the exponential wait. Derive: the flat region of the load-dependent model and the load at which the batch limit is hit 1% of the time. Measure: Gamma arrivals at coefficients of variation 0.5 to 4 at the same mean, predicting the tail ordering from Kingman's approximation. Measure: stall the server for two seconds mid-run and compare open-loop against naive closed-loop tail latency. Open: for the code and conversation traces, search the engine's batch limit and token budget for the best goodput at a fixed objective and say whether the setting transfers.
-**Writer notes:** Percentiles with intervals, never means. Time from the intended send time (coordinated omission). Set the engines' stream interval to one token and say so; force `ignore_eos` and a minimum length so output lengths equal the trace. Discard and count warm-up requests. Keep vLLM's prefix cache off in 13.1 and 13.2 (synthetic windows must not repeat). Pin the client and server to different cores and bound client overhead with the null server. Objectives are scaled from idle measurements on the system under test at zero load, never from it at load. `StaticBatchServer` drives `prefill` and `decode_step` once per token to timestamp each token, so its per-step overhead is higher than `generate`'s and the baseline's overhead is measured and stated. vLLM and SGLang install in separate environments; SGLang's CUDA 13 wheels may not run on the build-box driver, in which case it stays in the committed cross-check. Trace licences: Azure is CC-BY (attribute); BurstGPT's licence is read before any excerpt is committed, with lengths only as the fallback; ShareGPT content is never redistributed. Energy: `nvidia-smi --query-gpu=power.draw` attributes power per GPU, so a co-tenant notebook on the shared build-box GPU contaminates it; measure only when the slot is alone, else use the committed A100 run; say that the host's power is not counted. The exported-graphs paragraph names the path and stops; usage is `sec_model_serving`. Do not re-teach: prefill against decode, the metric definitions, the four engine techniques (13.2 to 13.4 and Chapter 11 teach them). Library additions: `d2l.ServeRequest`, `d2l.arrival_times`, `d2l.load_trace`, `d2l.ServeBackend`, `d2l.OpenAIServer`, `d2l.replay`, `d2l.latency_report`, `d2l.goodput`, `d2l.StaticBatchServer`, `d2l.serve_http`, `d2l.mg1_wait`, `d2l.queue_sim`, `d2l.gpu_power_log`; artifacts: the trace excerpts (`lm-trace-*`), `lm-serving-curves-t1`, the objective file, the engine-version file. Blueprint ch13 13.1 has the metric table, the trace table, derivations D1 to D3 with the birth-death chain, the pilot statistics of the Azure traces (recompute; not authoritative) and the exercise sketches.
-**Sources:**
-- Papers: [DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving](https://arxiv.org/abs/2401.09670) (goodput and phase-specific objectives); [Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve](https://arxiv.org/abs/2403.02310) (the throughput-latency curve as the object of comparison); [BurstGPT: A Real-world Workload Dataset to Optimize LLM Serving Systems](https://arxiv.org/abs/2401.17644) (workload characterization, arrival and length models); [Splitwise: Efficient generative LLM inference using phase splitting](https://arxiv.org/abs/2311.18677) (source of the Azure 2023 traces and of per-phase power measurements); [From Words to Watts: Benchmarking the Energy Costs of Large Language Model Inference](https://arxiv.org/abs/2310.03003) (energy per token against batch and model size).
-- Code and documentation: [Azure public dataset](https://github.com/Azure/AzurePublicDataset) (the 2023 and 2024 LLM inference traces); [Mooncake traces](https://github.com/kvcache-ai/Mooncake) (FAST'25 release with block hash ids); vLLM, [vllm bench serve](https://docs.vllm.ai/en/latest/cli/bench/serve/) (the official load generator the notebook cross-checks against); the [ML.ENERGY Leaderboard](https://ml.energy/leaderboard) (energy per request across models and engines, read for orientation).
-- Courses, tutorials and blogs: Harchol-Balter, [Performance Modeling and Design of Computer Systems](https://www.cs.cmu.edu/~harchol/PerformanceModeling/book.html) (the queueing results); [Inside vLLM](https://blog.vllm.ai/2025/09/05/anatomy-of-vllm.html) (what the engine measures and exposes); [CMU 11-968 syllabus](https://www.cmu.edu/online/welcome/pdfs/11968-llm-systems-syllabus-f25.pdf) (the service-objective framing).
--->
+### What a Request Experiences <a id="serve-request" name="serve-request"></a>
+
+A request arrives, waits in a queue, runs its prefill, receives its first
+token, then decodes one token per step until the last token. Time to first
+token (TTFT) covers arrival through prefill; time per output token (TPOT), or
+inter-token latency, covers the decode steps; end-to-end latency is the sum of
+queueing, prefill and all the decode steps; throughput is completed requests
+per second. Client-observed timestamps include network and client overhead;
+server-measured timestamps do not, so the two differ and the difference is
+itself measured. The metric definitions are those of
+[Model Serving](37_chapter_appendix-tools-for-deep-learning.md#sec_model_serving)
+and are restated here in one paragraph.
+
+A service objective is a pair of limits, one on time to first token and one on
+time per output token, and **goodput** is the rate at which requests meet both.
+The chapter's goodput counts a request as good when it meets both limits; the
+headline objective requires at least 90% of requests to do so. Percentiles are
+reported with intervals over seeds and trace windows, never as bare means, and
+every latency is measured from the request's intended send time rather than
+from when the server happened to accept it — otherwise a stalled server looks
+fast because it never saw the requests it fell behind on.
+
+### Workloads and Arrival Processes <a id="serve-workloads" name="serve-workloads"></a>
+
+A server's curve depends on what arrives and in what shape. Arrivals are
+modelled as Poisson processes, where the count in a fixed window has variance
+equal to its mean, or as Gamma renewal processes, whose coefficient of
+variation between 0 and 1 sets the burstiness; a trace-driven stream rescaled
+to a different rate keeps the burstiness of the original. The length
+distributions of prompts and outputs come from real traces: conversation
+traffic has many short prompts and short outputs, code traffic has long prompts
+and short outputs, and agent traffic combines long prompts with repeated
+context. The ratio of prefill tokens to decode tokens is the number that
+decides which mechanism matters: a trace that is mostly prefill is a
+compute-bound problem, one that is mostly decode is bandwidth- and
+capacity-bound. The tables of the notebook carry the sources, sizes and mean
+lengths of the traces, and the Azure 2023 conversation trace is clipped to
+prompts of at most 2,048 tokens and outputs of at most 128.
+
+The difference between an open and a closed loop is the first trap of every
+serving measurement. An open-loop client sends each request at its intended
+time whether or not earlier requests have finished, so a slow server produces
+queueing delay; a closed-loop client has $N$ clients each sending its next
+request only after its previous one completes, so a slow server simply reduces
+the arrival rate and hides its own overload. Coordinated omission is the
+resulting lie: when the server stalls for two seconds, a naive closed loop
+sends nothing during the stall and computes percentiles from the requests that
+did get through. Open-loop replay with intended send times exposes the stall.
+
+### A Load Generator <a id="serve-client" name="serve-client"></a>
+
+The book's load generator is an open-loop asynchronous client. Requests are
+scheduled at their intended send times, streamed back one token at a time so
+each token's timestamp is recorded, and reported by `d2l.latency_report` per
+row of the sweep. A null server that returns immediately bounds what the client
+itself costs; if the client's overhead approaches the latencies being measured,
+the answer is to pin client and server to different cores, not to subtract a
+constant. The generator is cross-checked against vLLM's own `vllm bench serve`
+so that the numbers are not an artifact of one client. For a closed-loop
+comparison, Little's law in the form
+
+$$N = X(R + Z)$$
+
+relates the $N$ clients to throughput $X$, response time $R$ and think time $Z$.
+The engines' stream interval is set to one token, `ignore_eos` and a minimum
+length force outputs to match the trace, warm-up requests are discarded and
+counted, and prefix caching stays off while synthetic prompts would otherwise
+repeat.
+
+### Queueing Models and the Knee <a id="serve-queue" name="serve-queue"></a>
+
+Little's law, $L = \lambda W$, is exact and assumption-free: the mean number of
+requests in the system equals the arrival rate times the mean time in the
+system. It says where the queue is but not how it grows, which needs a service
+distribution. For a single server with arrival rate $\lambda$, mean service
+time $\mathbb{E}[S]$ and utilization $\rho = \lambda \mathbb{E}[S] < 1$, the
+Pollaczek-Khinchine formula gives the mean wait from residual life,
+
+$$W\_q = \frac{\lambda \mathbb{E}[S^2]}{2(1 - \rho)}.$$
+
+With exponential service of mean one second and $\rho = 0.8$, the mean wait is
+$0.8 / (2 \cdot 0.2) = 4$ seconds; deterministic service halves it to 2 seconds,
+because $\mathbb{E}[S^2]$ falls from $2$ to $1$ at the same mean. The wait
+diverges as $1/(1 - \rho)$: the knee is not where the GPU is busy, it is where
+the queue's utilization approaches one.
+
+A batch server adds formation wait and a completion barrier. Static batching
+waits until $B$ requests have arrived, then serves them together; the service
+time of a batch is the maximum of $B$ service times, about $H\_B \mathbb{E}[S]$
+for exponential lengths, where $H\_B$ is the $B$-th harmonic number. Its
+maximum throughput is $B / \mathbb{E}[S\_B]$, and the average request pays the
+formation wait even when the server is lightly loaded, which is why static
+batching has the worse median time to first token at low load and saturates
+earlier than a good engine by about $\mathbb{E}[\max\_B n]/\mathbb{E}[n]$. An
+iteration-level engine's capacity instead grows with the batch until the
+roofline's arithmetic term takes over; the load-dependent birth-death model of
+the notebook captures that growth, the flat region before the ridge, and the
+offered load at which the batch limit is hit 1% of the time. A discrete-event
+simulation of the same batching checks the model against simulated waits.
+
+### Energy and Cost per Token <a id="serve-energy" name="serve-energy"></a>
+
+The GPU's power is sampled every 100 ms during a load sweep when no other
+process shares the card, and energy per output token is power divided by token
+rate. It falls with load until the knee, because a busy GPU amortizes its own
+leakage and idle power over more tokens, and rises little after the knee; the
+sweep measures that shape rather than assuming it. The cost per million tokens
+is the hardware chapter's arithmetic with this energy and the rental or
+amortized price, linked to [Cloud Computing](37_chapter_appendix-tools-for-deep-learning.md#sec_cloud_instances);
+the host's power is not counted, and `nvidia-smi --query-gpu=power.draw` reports
+per GPU, so a co-tenant notebook contaminates the sample and the energy column
+falls back to a committed run when the slot is not alone.
+
+One paragraph on exported graphs belongs here because an engine's step is what
+it replays: a compiled graph exported through `torch.export`, ONNX or
+TensorRT-LLM is the artifact that the production engine runs, and it is the
+serving form of the graphs of 12.1. The usage of these tools is left to
+[Model Serving](37_chapter_appendix-tools-for-deep-learning.md#sec_model_serving).
+
+### What the Notebook Measures <a id="serve-notebook" name="serve-notebook"></a>
+
+The notebook asks at what offered load the 99th-percentile time to first token
+crosses the objective for static batching and for a reference server, and
+whether the knee sits where the queueing model puts it. The model is
+Qwen3-0.6B; the trace is the Azure 2023 conversation trace clipped to prompts
+of at most 2,048 tokens and outputs of at most 128. It compares
+`d2l.StaticBatchServer(batch_size=8)` over `FastGenerator` behind
+`d2l.serve_http` with vLLM, prefix caching off and memory capped below 14 GiB.
+`StaticBatchServer` drives prefill and `decode_step` once per token to
+timestamp each token, so its per-step overhead is higher than `generate`'s, and
+the notebook measures and states that overhead rather than letting it pass as a
+property of static batching.
+
+The workload cells print the length histograms of the traces and the counts per
+ten-second bin for a Poisson process against the Azure trace at the same mean
+rate, with the index of dispersion measuring the burstiness. The closed-loop
+law $N = X(R + Z)$ is checked on the same generator, and a `queue_sim`
+demonstration shows coordinated omission by stalling a closed loop. The
+queueing checks compare simulated mean wait against the predicted $W\_q$ over
+$\rho$ for exponential, deterministic and lognormal service, and check the
+birth-death model against a discrete-event simulation of iteration-level
+batching.
+
+The sweep finds each system's saturation rate with a closed-loop probe, then
+offers open-loop loads from 0.2 to 1.3 times vLLM's saturation for 30 seconds
+of arrivals plus a drain, with three seeds from three trace windows. The
+objectives are scaled from idle measurements on the system under test at zero
+load: `slo_ttft = max(0.25 s, 5 × idle)` and `slo_tpot = 3 × idle`, also
+reported at half and double that scale. GPU power is sampled during each load
+only when `nvidia-smi` shows no other process, otherwise the energy column
+comes from the committed artifact.
+
+The claims that survive the noise are five: both systems have a flat region and
+a knee near their predicted capacity, static at $B/\mathbb{E}[S\_B]$ and vLLM at
+its measured maximum; static batching has the worse median time to first token
+at low load from its formation wait and saturates earlier by about
+$\mathbb{E}[\max\_B n]/\mathbb{E}[n]$; past the knee throughput stays high
+while goodput collapses; joules per output token fall with load until the knee
+and rise little after, as measured; and per-request paired differences between
+the two systems at equal seed and load are stated only when the interval
+excludes zero and exceeds the seed spread.
+
+<!-- Figure slot: fig_lm_serve_timeline: one request's phases and a batch of overlapping requests, client against server clocks. -->
+<!-- Figure slot: fig_lm_serve_curves: 50th and 99th percentile time to first token against offered load, the throughput against tail-latency curve, and goodput against offered load. -->
+<!-- Figure slot: fig_lm_serve_energy: joules per output token against offered load. -->
+
+### Summary <a id="summary" name="summary"></a>
+
+- A request experiences arrival, queue, prefill, first token, decode and last
+  token; TTFT, TPOT, end-to-end latency and throughput are measured with
+  client-observed and server-measured timestamps, and service objectives are a
+  pair of limits whose goodput counts requests meeting both.
+- Workloads are modelled by Poisson or Gamma arrivals and by prompt and output
+  length distributions from real traces; the prefill-to-decode ratio decides
+  which mechanism matters, and an open loop exposes overload that a closed loop
+  hides.
+- The load generator replays requests at intended send times with per-token
+  streaming timestamps, bounds its own overhead with a null server and is
+  cross-checked against the engine's benchmark tool.
+- Little's law is $L = \lambda W$ and the Pollaczek-Khinchine mean wait is
+  $W\_q = \lambda \mathbb{E}[S^2]/(2(1 - \rho))$: 4 seconds at $\rho = 0.8$
+  with exponential service of mean one second, 2 seconds with deterministic
+  service.
+- A static batch's service time is the maximum of $B$ service times (about
+  $H\_B \mathbb{E}[S]$), giving formation wait at low load and saturation at
+  $B/\mathbb{E}[S\_B]$; an iteration-level engine's capacity grows until the
+  roofline's arithmetic term.
+- Energy per output token falls with load until the knee and rises little
+  after; cost per million tokens uses that energy with the hardware chapter's
+  prices.
+- The notebook sweeps both systems in open loop, reports percentiles with
+  intervals and goodput against load, and checks the knee against the queueing
+  model.
+
+### Exercises <a id="exercises" name="exercises"></a>
+
+1. **(check) Two mechanisms, one release note.** A release doubles throughput
+   and doubles tail latency at the same load. Give two mechanisms consistent
+   with both numbers and the measurement that separates them.
+1. **(check) Closed against open loop.** With 64 closed-loop clients, zero
+   think time, 2,000 output tokens per second and 200-token outputs, compute
+   the mean latency; repeat at 32 clients; then say what an open-loop client at
+   12 requests per second sees.
+1. **(derive) Residual life.** Derive the residual life
+   $\mathbb{E}[S^2]/(2\mathbb{E}[S])$ by renewal reward, and show that
+   deterministic service halves the exponential wait.
+1. **(derive) The flat region.** Derive the flat region of the load-dependent
+   birth-death model and the load at which the batch limit is hit 1% of the
+   time.
+1. **(measure) Bursty arrivals.** Run Gamma arrivals with coefficients of
+   variation 0.5 to 4 at the same mean rate, predict the tail ordering from
+   Kingman's approximation, and compare it with the measured percentiles.
+1. **(measure) Stall the server.** Stall the server for two seconds mid-run
+   and compare the open-loop tail latency with a naive closed loop's.
+1. **(open) Batch limit and token budget.** For the code and conversation
+   traces, search the engine's batch limit and token budget for the best
+   goodput at a fixed objective, and say whether the setting transfers between
+   the two traces.
 
 ## Continuous Batching and Chunked Prefill <a id="sec_lm_continuous_batching" name="sec_lm_continuous_batching"></a>
 

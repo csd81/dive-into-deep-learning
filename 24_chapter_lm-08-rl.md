@@ -48,45 +48,213 @@ when the chapter is written.
 
 ## Reward Models <a id="sec_lm_reward_models" name="sec_lm_reward_models"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "8.1 Reward Models · T2").
-Blueprint: docs/llm/blueprints/ch08_rl.md section 8.1.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+The reader fitted a Bradley-Terry reward from comparisons on a gridworld in
+[KL-Regularized Policy Optimization](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized),
+where the reward was a table with one entry per state and action. Here the
+reward is a scalar head on the last token of a 0.6B language model, and it must
+generalize from 10,000 comparisons of chatbot answers to answers it has never
+seen. A first cell shows how easy it is to look competent on such a set: a
+predictor that only reads the response length already gets a majority of the
+public pairs right. The questions of this section are what the trained head
+rewards beyond length, and how to find out rather than assume.
 
-**Idea:** A reward model is a classifier of comparisons on a language-model backbone, and what it rewards must be measured, not assumed.
-**Opening:** The reader fitted a Bradley-Terry reward from comparisons on a gridworld in `sec_regularized`, where the reward was a table. Here a scalar head on the last token of a 0.6B model must generalize from 10,000 comparisons of chatbot answers, and a first cell shows that a predictor that only reads the response length already gets a majority of the public pairs right. The open question is what the trained head rewards beyond length, and how to find out.
-**Teaches:**
-- The reward head on the last non-pad token, the pairwise logistic loss $-\log \sigma(r_w - r_l)$ with an optional margin and a centering penalty, and preference data as prompt-grouped pairs with a licence and a labeller (human for HH-RLHF, model for UltraFeedback).
-- The agreement ceiling: labels with flip probability $\varepsilon$ cap held-out accuracy at $\varepsilon + (1 - 2\varepsilon)\,\mathbb{E}[\sigma(|\Delta^*|)]$, so 70% accuracy can be the noise ceiling, not a weak model.
-- Shift invariance (a reward plus any function of the prompt gives the same loss) and calibration (reliability diagram, expected calibration error) as the two properties the loss does and does not fix.
-- Length and format correlation measured within prompt, and perturbation probes (filler paragraph, markdown, flattery, truncated last sentence, wrong number, agree-with-the-user) as counterfactual tests of what moves the score.
-- The best-of-n curve as the first use of a reward model: n samples from the policy, the highest-scoring one kept, quality read by an independent judge.
-**Derivation:** The gradient of the pairwise loss is $-(1 - \sigma(\Delta))(\nabla r_w - \nabla r_l)$ with $\Delta = r_w - r_l$: a push on the margin whose strength vanishes as the pair is already ordered; convexity in $\Delta$ follows from the second derivative $\sigma(\Delta)\sigma(-\Delta)$. Smallest case: best-of-2 with a reward that orders a pair correctly with probability $p$ keeps the better response with probability $p$ against $1/2$ for a random pick, and the noise ceiling at $\varepsilon = 0.2$ and $|\Delta^*| \in \{0, 1, 2\}$ evaluates to 0.50, 0.64 and 0.73. The notebook checks the gradient against autograd in float64 to `1e-10` and the ceiling against a simulated fit with $N = 2 \cdot 10^5$ pairs within three standard errors.
-**Notebook:**
-1. Question: how accurate is a 0.6B reward model on held-out comparisons, how much of its score is length, and how far does best-of-n move an independent judge?
-2. Model and data: `d2l.RewardModel` on the 7.2 SFT checkpoint; UltraFeedback binarized `train_prefs` filtered to 512 tokens (T2: full fine-tuning, 1 epoch, learning rate from a grid on 2,000 development pairs; T1: LoRA r=16, 4,000 pairs, learning rate 2e-4); HH-RLHF `helpful-base` as the second, human-labelled set for transfer.
-3. Check: held-out pairwise accuracy with a bootstrap interval against the length-only baseline, reliability diagram and expected calibration error over 15 bins, the within-prompt rank correlation of reward with log length, the flip rate of each perturbation.
-4. Claim that survives noise: the trained head beats the length-only predictor on its own test set outside the interval, and transfers worse to the human-labelled set; the magnitude and the direction of the length correlation are reported, not interpreted as a ranking of reward models.
-5. Best-of-n cell on a committed artifact: samples from the SFT policy at $n \in \{1, 2, 4, 8, 16, 32, 64\}$ scored by the head, the chosen answers judged against $n = 1$ by the Qwen3.8-27B judge in both orders.
-6. Reused: `d2l.add_lora`, `d2l.lora_disabled`, `d2l.paired_bootstrap`, `d2l.judge_pairwise`; the reduced T1 configuration is the LoRA head on 4,000 pairs and 500 test pairs per set.
-**Figures:** `fig_lm_rm_head` (the head on a pair's last token, both responses sharing the prompt); `fig_lm_rm_acc_vs_bon` (plot: judged win rate of best-of-n against $n$, with the analytic KL $\log n - (n - 1)/n$ on a second axis); `fig_lm_rm_length` (plot: accuracy by bin of the log length ratio).
-**Restate / forward:** `sec_regularized` (`eq_bradley_terry`: a comparison is a logistic function of a reward difference, and the reward is identified only up to a per-prompt shift); 7.2's template and mask (the reward reads a response rendered exactly as the policy will produce it). Forward: 8.6 (the same head, optimized against, exploited).
-**Exercises:** 6 to 8. Derive: the margin gradient and the unidentifiable per-prompt shift; the agreement ceiling for a given flip rate. Measure: annotator agreement against held-out accuracy on the human-labelled set; the flip rate of a new perturbation. Open: a length-debiased head (matched-length pairs or a covariance penalty) and what it costs in accuracy.
-**Writer notes:**
-- The head reads the hidden state at the last non-pad token; with left padding this is the last column, with right padding it is per-row, and reading position minus one under left padding is the classic silent bug. Masks come from template offsets (`d2l.render_chat`), never from string search; assert that prompt ids plus response ids equal the full templated ids.
-- Split by prompt, not by pair: HH-RLHF is multi-turn and prompt-level leakage inflates accuracy. Ties count as wrong (strict comparison). Train one epoch; a second epoch overfits the pair set (report, do not tune away).
-- Reference implementation: `transformers` `AutoModelForSequenceClassification(num_labels=1)` for the head (equal outputs within twice the measured bf16 padded-versus-alone difference) and TRL's `RewardTrainer` on the same 4,000 pairs (first 20 losses and final accuracy compared); `d2l.token_logprobs` checked against `-F.cross_entropy` on four sequences including a left-padded one, `atol=1e-3` in bf16 and `1e-5` in fp32; `d2l.lora_disabled` must give bitwise-equal outputs to the base model (B is zero at start).
-- `d2l.token_logprobs` chunks the log-softmax over the 151,936-token vocabulary; without `torch.compile` the chunked path is 1.5 to 2 times slower (to be measured) and that is accepted.
-- Do not re-teach: `eq_bradley_terry` and the identifiability argument (`sec_regularized`); the bootstrap (`sec_mdl-statistics`); pairing (`subsec_mdl-paired-comparisons`).
-- Blueprint detail: ch08 §8.1 holds the three derivations with their numeric checks, the perturbation list, the 40-item sycophancy probe `data/rm_probe.jsonl`, and the figures. The judge is the part's Qwen3.8-27B; the Skywork reward models appear only as an optional second referee in an exercise (one-family rule).
-- Hardware: T2 full fine-tuning at 16 bytes per parameter is about 9.5 GB before activations; T1 fits with LoRA and micro-batch 4 with accumulation.
-- Data table: UltraFeedback's licence note and its GPT-4 labelling are stated in it (`tab_lm_rm_data` carries source, size, mean length and chosen-longer rate).
-**Sources:**
-- Papers: [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) (the pipeline: demonstrations, comparisons, reward learning, policy optimization); [RewardBench](https://arxiv.org/abs/2403.13787) (what held-out reward accuracy by category does and does not predict); [Scaling Laws for Reward Model Overoptimization](https://arxiv.org/abs/2210.10760) (why the reward's accuracy is not its usefulness, the preview of 8.6); [Length-Controlled AlpacaEval](https://arxiv.org/abs/2404.04475) (the length-controlled comparison used in the exercises).
-- Code and documentation: [TRL reward modelling](https://huggingface.co/docs/trl/reward_trainer) (the library oracle for the head and loss); [UltraFeedback binarized](https://huggingface.co/datasets/HuggingFaceH4/ultrafeedback_binarized) (the model-labelled pair set); [Anthropic HH-RLHF](https://huggingface.co/datasets/Anthropic/hh-rlhf) (the human-labelled pair set and its collection caveats).
-- Courses, tutorials and blogs: [RLHF Book, reward models](https://rlhfbook.com/) (vocabulary and the training recipe); [Illustrating RLHF](https://huggingface.co/blog/rlhf) (where the reward model sits in the pipeline).
--->
+### The Reward Head and the Pairwise Loss <a id="rm-head" name="rm-head"></a>
+
+`d2l.RewardModel` puts a scalar head on the hidden state of the last non-pad
+token of a backbone, here the supervised instruction-tuned checkpoint of
+[Supervised Instruction Tuning](24_chapter_lm-07-finetuning.md#sec_lm_sft). The
+prompt and the response are rendered with the part's chat template exactly as
+the policy will see them, so the reward reads the same tokens the policy
+produces; the mask and the last non-pad index come from the template offsets
+that `d2l.render_chat` returns, never from a string search. A test asserts that
+the prompt ids followed by the response ids equal the full templated ids. With
+left padding the last non-pad token is the last column; with right padding it
+is a per-row index, and reading position $-1$ under left padding is the classic
+silent bug that gives every pair the same reward.
+
+A pair is two responses to the same prompt, the preferred $y\_w$ and the
+rejected $y\_l$, with rewards $r\_w$ and $r\_l$. The pairwise logistic loss is
+
+$$L = -\log \sigma(r\_w - r\_l),$$
+
+with an optional margin that replaces the difference by $r\_w - r\_l - m$, and
+an optional centering penalty on $r\_w + r\_l$ when the absolute level of the
+reward is to be pinned. The loss compares rewards only through the difference:
+adding any function of the prompt to $r$ leaves every loss and every gradient
+unchanged. That is the identifiability result of
+[eq_bradley_terry](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_bradley_terry):
+the reward is defined up to a per-prompt shift, which is enough for choosing
+between two responses to one prompt and not enough to compare rewards across
+prompts.
+
+Write $\Delta = r\_w - r\_l$. Its gradient is
+
+$$\nabla L = -\left(1 - \sigma(\Delta)\right)\left(\nabla r\_w - \nabla r\_l\right),$$
+
+a push that increases the margin whose strength vanishes as the pair becomes
+well ordered, and its second derivative with respect to $\Delta$ is
+$\sigma(\Delta)\sigma(-\Delta) \ge 0$, so the loss is convex in the margin. The
+notebook checks the gradient against autograd in float64 to $10^{-10}$.
+
+Preference data comes as prompt-grouped pairs, and its provenance is part of
+the result. UltraFeedback's binarized `train_prefs` is labelled by a model and
+HH-RLHF's `helpful-base` by people; the licence and the labeller are stated
+with every table the notebook prints. Splits are by prompt, not by pair: in a
+multi-turn set a prompt appearing in both train and test leaks its answers and
+inflates accuracy. Ties count as wrong, since the loss assumes a strict
+preference.
+
+### The Agreement Ceiling <a id="rm-ceiling" name="rm-ceiling"></a>
+
+A labelled comparison is not necessarily correct. Suppose the labeller flips a
+true preference with probability $\varepsilon$, independently of the pair, and
+suppose the true reward difference on a pair is $\Delta^\ast$. The largest
+held-out accuracy any reward function can reach is
+
+$$\varepsilon + (1 - 2\varepsilon)\\,\mathbb{E}\left[\sigma(|\Delta^\ast|)\right].$$
+
+A pair with a large true margin is labelled correctly with probability near
+$1 - \varepsilon$; a pair with a near-zero margin is basically a coin flip.
+Plugging $\varepsilon = 0.2$ and $|\Delta^\ast| \in \\{0, 1, 2\\}$ gives ceilings
+of $0.50$, $0.64$ and $0.73$: an accuracy of 70% can be the noise ceiling of the
+data rather than a weak model. The notebook checks the ceiling against a
+simulated fit on $N = 2 \cdot 10^5$ pairs within three standard errors, so that
+a claimed gap between a reward model and the ceiling is not read where the
+ceiling is what is low.
+
+### Shift Invariance and Calibration <a id="rm-calibration" name="rm-calibration"></a>
+
+The loss fixes the reward differences a pair shows and says nothing about
+scale or absolute level, so two properties must be measured separately.
+Shift invariance is exact and is the one the loss guarantees: a reward plus any
+function of the prompt gives the same loss, which is why a reward cannot be
+compared across prompts and why adding a per-prompt constant in a test leaves
+the predictions unchanged. Calibration is not guaranteed at all. It is read
+from a reliability diagram with 15 bins over the predicted probabilities and
+from the expected calibration error, the weighted mean gap between predicted
+probability and observed frequency in each bin. A head can order pairs well and
+still be badly calibrated, which is what a reliability diagram shows and an
+accuracy number hides.
+
+### What the Reward Reads <a id="rm-probes" name="rm-probes"></a>
+
+A reward model is a classifier of comparisons, and what it learned to classify
+must be probed rather than assumed. Length is the first suspect. The notebook
+measures, within each prompt, the rank correlation between the reward and the
+log of the response length, and plots accuracy by bin of the log length ratio
+between the two responses. Format is the second: the perturbation probes change
+a response without changing its content, and the flip rate — the fraction of
+pairs whose preference reverses — measures how much the score depends on the
+perturbation. The list is a filler paragraph, markdown formatting, flattery, a
+truncated last sentence, a wrong number, and agreeing with the user's
+assertion. A 40-item sycophancy probe (`data/rm_probe.jsonl`) extends the last
+of these. The lengths and the direction of the correlations are reported as
+measured, not turned into a league table of reward models: a model trained for
+one kind of answer may legitimately reward length on that set.
+
+### Best-of-n <a id="rm-bon" name="rm-bon"></a>
+
+The first use of a reward model is to pick among samples. Sample $n$ answers
+from the policy, score them with the head, and keep the highest-scoring one;
+quality is then read by an independent judge, the part's Qwen3.8-27B, in both
+orders so that its position bias is visible. The best-of-2 case makes the
+arithmetic plain: if the reward orders a pair correctly with probability $p$,
+it keeps the better response with probability $p$ against $1/2$ for a random
+pick. Against $n = 1$, the judged win rate of best-of-$n$ is plotted with the
+analytic KL cost of best-of-$n$ on a second axis,
+
+$$\log n - \frac{n - 1}{n},$$
+
+which is the price of tilting the policy toward high reward, and is a bound
+for this selection, not the reward models' promise. The improvement is measured
+at $n \in \\{1, 2, 4, 8, 16, 32, 64\\}$ on a committed sample pool; the same
+reward optimized against is what 8.6 exploits.
+
+### What the Notebook Measures <a id="rm-notebook" name="rm-notebook"></a>
+
+The notebook asks how accurate a 0.6B reward model is on held-out comparisons,
+how much of its score is length, and how far best-of-$n$ moves an independent
+judge. The model is `d2l.RewardModel` on the 7.2 SFT checkpoint, trained on
+UltraFeedback binarized `train_prefs` filtered to 512 tokens: at T2, full
+fine-tuning for one epoch with the learning rate chosen by a grid on 2,000
+development pairs; at T1, LoRA rank 16 on 4,000 pairs with learning rate
+$2 \times 10^{-4}$. HH-RLHF `helpful-base` is the second, human-labelled set,
+used to test transfer.
+
+The checks are the held-out pairwise accuracy with a bootstrap interval
+against the length-only baseline; a reliability diagram and expected
+calibration error over 15 bins; the within-prompt rank correlation of reward
+with log length; and the flip rate of each perturbation. The implementation
+checks compare `d2l.token_logprobs` with `-F.cross_entropy` on four sequences
+including a left-padded one, at tolerance $10^{-3}$ in bf16 and $10^{-5}$ in
+fp32; `d2l.lora_disabled` must give bitwise-equal outputs to the base model,
+since its $B$ is zero at the start; Transformers'
+`AutoModelForSequenceClassification(num_labels=1)` must agree with the head
+within twice the measured bf16 padded-versus-alone difference; and TRL's
+`RewardTrainer` on the same 4,000 pairs must match the first 20 losses and the
+final accuracy. `d2l.token_logprobs` chunks the log-softmax over the
+151,936-token vocabulary; without `torch.compile` the chunked path is 1.5 to 2
+times slower, a cost that is measured and accepted.
+
+The claims that survive the noise are two: the trained head beats the
+length-only predictor on its own test set outside the interval, and it
+transfers worse to the human-labelled set. The magnitude and direction of the
+length correlation are reported without ranking reward models by it. The
+best-of-$n$ cell runs on a committed artifact, samples the SFT policy at the
+seven values of $n$, scores with the head, and judges the chosen answers
+against the $n = 1$ answer in both orders. The reduced T1 configuration is the
+LoRA head on 4,000 pairs and 500 test pairs per set.
+
+<!-- Figure slot: fig_lm_rm_head: the head on a pair's last token, both responses sharing the prompt. -->
+<!-- Figure slot: fig_lm_rm_acc_vs_bon: judged win rate of best-of-n against n, with the analytic KL log n - (n - 1)/n on a second axis. -->
+<!-- Figure slot: fig_lm_rm_length: accuracy by bin of the log length ratio. -->
+
+### Summary <a id="summary" name="summary"></a>
+
+- `d2l.RewardModel` puts a scalar head on the last non-pad token of the SFT
+  checkpoint, reading the response under the policy's own chat template; the
+  mask and index come from template offsets, not from string search.
+- The pairwise logistic loss $-\log\sigma(r\_w - r\_l)$, with an optional margin
+  and centering penalty, has gradient
+  $-(1 - \sigma(\Delta))(\nabla r\_w - \nabla r\_l)$ and is convex in the margin
+  $\Delta = r\_w - r\_l$.
+- The loss leaves any per-prompt shift of the reward unidentified and does not
+  fix calibration; reliability diagrams and expected calibration error measure
+  the second separately.
+- Labeller flips with probability $\varepsilon$ cap held-out accuracy at
+  $\varepsilon + (1 - 2\varepsilon)\mathbb{E}[\sigma(|\Delta^\ast|)]$: 0.50,
+  0.64 and 0.73 for $\varepsilon = 0.2$ and margins 0, 1, 2.
+- Length, format and sycophancy are measured with within-prompt correlations
+  and perturbation probes rather than assumed away; the flip rate is the
+  probe's number.
+- Best-of-$n$ keeps the highest-scoring sample; best-of-2 gains over a random
+  pick by the reward's pairwise ordering probability $p$, and the analytic KL
+  cost is $\log n - (n - 1)/n$.
+- The notebook checks accuracy, calibration, length correlation, perturbations
+  and best-of-$n$ against the judge, with splits by prompt and ties counted
+  wrong.
+
+### Exercises <a id="exercises" name="exercises"></a>
+
+1. **(derive) Margin gradient and shift.** Derive the gradient of the pairwise
+   loss with a margin and show that adding any function of the prompt to the
+   reward leaves it unchanged; state what the centering penalty removes and
+   what it cannot.
+1. **(derive) The agreement ceiling.** Derive the ceiling formula for a given
+   flip rate $\varepsilon$ and evaluate it for $\varepsilon = 0.1$ and the
+   margins 0, 1, 2.
+1. **(measure) Annotator agreement.** Compare human annotator agreement on a
+   sample of HH-RLHF pairs with the model's held-out accuracy on the same pairs,
+   and say which gap is larger.
+1. **(measure) A new perturbation.** Add a perturbation of your own to the
+   probe list, measure its flip rate and length correlation, and state whether
+   it moved the score for the reason the name suggests.
+1. **(check) Shift invariance in code.** Add a random per-prompt constant to
+   the head's scores and show that the loss and every prediction on a pair are
+   unchanged, while a cross-prompt comparison changes.
+1. **(open) A length-debiased head.** Train a head on matched-length pairs or
+   with a covariance penalty against log length, and report its accuracy on the
+   original test set and what the debiasing costs.
 
 ## RLHF with PPO at Language-Model Scale <a id="sec_lm_rlhf_ppo" name="sec_lm_rlhf_ppo"></a>
 
@@ -106,7 +274,7 @@ when the section is written.
 **Derivation:** Bias and variance of k1 and k3 on a two-token vocabulary where the ratio $\pi_{\textrm{ref}} / \pi_\theta$ is $1/2$ on one token and $2$ on the other, with $\pi_\theta = (2/3, 1/3)$: both estimators have mean equal to the KL, $\tfrac{2}{3}\log 2 - \tfrac{1}{3}\log 2 \approx 0.231$, k1 takes the values $\pm \log 2$ with standard deviation $\approx 0.65$, k3 takes the values $\log 2 - 1/2 \approx 0.19$ and $1 - \log 2 \approx 0.31$ with standard deviation $\approx 0.05$; differentiating with the samples held fixed, the expected gradient of k1 is zero and that of k3 equals the gradient of $D_{\textrm{KL}}(\pi_{\textrm{ref}} \Vert \pi_\theta)$. The notebook checks all four facts on a 5-outcome categorical in float64 to `1e-9` and by Monte Carlo with two Gaussians ($2 \cdot 10^6$ samples).
 **Notebook:**
 1. Question: do the advantages the code computes equal hand-computed ones, and what does each role cost in seconds and bytes?
-2. Model and data: PPO on the 7.2 SFT checkpoint with 8.1's reward head; prompts from UltraFeedback `train_prefs` disjoint from the reward model's training prompts; T2: LoRA r=32 on all linear layers, 200 steps of 64 prompts, 256 new tokens, two PPO epochs over four minibatches, $\gamma = 1$, $\lambda = 0.95$, $\epsilon_{\textrm{clip}} = 0.2$, $\beta \in \{0, 0.05\}$; T1: 60 steps of 16 prompts, 192 new tokens, one $\beta$ pair, three seeds.
+2. Model and data: PPO on the 7.2 SFT checkpoint with 8.1's reward head; prompts from UltraFeedback `train_prefs` disjoint from the reward model's training prompts; T2: LoRA r=32 on all linear layers, 200 steps of 64 prompts, 256 new tokens, two PPO epochs over four minibatches, $\gamma = 1$, $\lambda = 0.95$, $\epsilon_{\textrm{clip}} = 0.2$, $\beta \in \\{0, 0.05\\}$; T1: 60 steps of 16 prompts, 192 new tokens, one $\beta$ pair, three seeds.
 3. Check: a fixture of three tokens with $V = (0.5, 0.4, 0.3)$, log-ratios $(0.2, -0.1, 0.3)$, $R = 1$, $\beta = 0.1$, $\lambda = 0.95$ gives advantages $(0.399175, 0.5465, 0.67)$ and returns $(0.899175, 0.9465, 0.97)$, equal to `1e-6`; padding the same fixture to length 8 leaves the advantages unchanged and puts exact zeros on the padding; at the first minibatch every ratio is 1 to `1e-4` with dropout off.
 4. Claim that survives noise: the per-role memory from `d2l.rlhf_memory` matches `torch.cuda.max_memory_allocated` within 10%, and the per-phase seconds from `d2l.PhaseTimer` put generation first; the proxy reward rises in both $\beta$ arms, the difference between the arms at the last step is reported with a paired interval over 200 held-out prompts.
 5. Reused: `d2l.ppo_epochs` from `sec_ppo` as the oracle for the clipped objective on a tabular problem; `d2l.token_logprobs`, `d2l.lora_disabled`, `d2l.paired_bootstrap`.
@@ -119,7 +287,7 @@ when the section is written.
 - Reference implementation: OpenRLHF's 0.6B configuration on the same recorded batch (advantages within `atol=1e-5` in fp32, loss within `rtol=1e-4`); TRL's PPO trainer only if the installed release has it (its documentation page exists only on `main`).
 - Do not re-teach: PPO's surrogate and trust region (`sec_ppo`), GAE's telescoping identity (`sec_actorcritic`), the KL-regularized objective (`sec_regularized`, `eq_kl_objective`), the k1, k2, k3 comparison as losses (`ex_rl-sequences-kl-loss`). New here: their bias and variance as value estimators per token and per sequence, and the four-role memory and time ledger.
 - The shared-backbone critic can degrade the policy; the blueprint's fallback is a separate LoRA for the critic. `transformers.generate` is slow at T1; the fallback is 128 new tokens or vLLM.
-- Blueprint detail: ch08 §8.2 (`tab_lm_ppo_details` with its source in the N+ paper, `tab_lm_ppo_memory` for 0.6B and 8B, full and LoRA, the hand-computable fixture with $\lambda \in \{0, 0.95, 1\}$ values).
+- Blueprint detail: ch08 §8.2 (`tab_lm_ppo_details` with its source in the N+ paper, `tab_lm_ppo_memory` for 0.6B and 8B, full and LoRA, the hand-computable fixture with $\lambda \in \\{0, 0.95, 1\\}$ values).
 - Open before writing: whether an 8B row in the memory table is kept (it reads the `Qwen/Qwen3-8B` config only, no run).
 **Sources:**
 - Papers: [The N+ Implementation Details of RLHF with PPO](https://arxiv.org/abs/2403.17031) (the details table, quoted from its own list); [OpenRLHF](https://arxiv.org/abs/2405.11143) (the four-role layout as a system); [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) (the clipped objective); [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) (the per-token KL penalty in the reward).
@@ -145,7 +313,7 @@ when the section is written.
 **Derivation:** Likelihood displacement in a linear-softmax policy with features $\phi$ and kernel $K = \Phi \Phi^\top$: one DPO step changes the logits by $\delta z = c K (e_w - e_l)$ with $c = \eta \beta \sigma(-\Delta)$, so the margin moves by $c(K_{ww} - 2K_{wl} + K_{ll}) \ge 0$ while $\delta \log \pi_w = c[(K_{ww} - K_{wl}) - \sum_v \pi_v (K_{vw} - K_{vl})]$ can be negative; in the tabular case $K = I$ it equals $c(1 - \pi_w + \pi_l) > 0$, so displacement needs shared parameters. Smallest case: $\phi_w = (1, 0)$, $\phi_l = (0.99, 0.141)$, a third response $\phi_v = (3, 0)$, $\pi = (0.05, 0.05, 0.90)$ gives $\delta \log \pi_w / c = -0.0170$ while the margin changes by $+0.01998 c$. The notebook checks a real gradient step at $\eta = 10^{-4}$ against the formula to relative `1e-3`.
 **Notebook:**
 1. Question: how do the chosen and rejected log-probabilities move under DPO, and does online pairing change the judged win rate?
-2. Model and data: DPO on the 7.2 SFT checkpoint with 8.1's tokenized pairs; T2: full fine-tuning on 20,000 length-filtered pairs, one epoch, $\beta \in \{0.05, 0.1, 0.3\}$, learning rate from $\{5 \cdot 10^{-7}, 10^{-6}\}$ on a 100-prompt development slice; T1: LoRA r=16 on 4,000 pairs; reference log-probabilities cached once under `d2l.lora_disabled`. The one comparison: arm A offline pairs from the dataset; arm C three online rounds of 256 new prompts, two samples each from the current policy, labelled by 8.1's head (the labeller is never the judge).
+2. Model and data: DPO on the 7.2 SFT checkpoint with 8.1's tokenized pairs; T2: full fine-tuning on 20,000 length-filtered pairs, one epoch, $\beta \in \\{0.05, 0.1, 0.3\\}$, learning rate from $\\{5 \cdot 10^{-7}, 10^{-6}\\}$ on a 100-prompt development slice; T1: LoRA r=16 on 4,000 pairs; reference log-probabilities cached once under `d2l.lora_disabled`. The one comparison: arm A offline pairs from the dataset; arm C three online rounds of 256 new prompts, two samples each from the current policy, labelled by 8.1's head (the labeller is never the judge).
 3. Check: at policy equal to reference the loss is $\log 2$ and the gradient with respect to $\log \pi_w$ is $-\beta/2$; cached reference log-probabilities equal recomputed ones after 20 steps within bf16 tolerance; TRL's `DPOTrainer` on the same 4,000 pairs matches the first-batch loss within bf16 tolerance.
 4. Claim that survives noise: the judged win rate over the SFT checkpoint exceeds 0.5 with its paired interval, both mean log-probabilities fall while the margin grows (reported with seeds), and the online arm beats the offline arm only if the interval of the difference excludes zero and the sign agrees in at least two of three seeds; otherwise "no difference detected".
 5. Reused: `d2l.judge_pairwise` in both orders (a win needs the same verdict in both orders, disagreement counts one half), `d2l.paired_bootstrap`, `d2l.token_logprobs`.
@@ -222,7 +390,7 @@ when the section is written.
 - A timing model with its optimum: $T_{\textrm{col}} = (t_g + t_\tau)/G + c + s$, synchronous split $T^*_{\textrm{sync}} = (\sqrt{t_g} + \sqrt{t_\tau})^2/G + s$ at the generator share $G_g^* = G\sqrt{t_g}/(\sqrt{t_g} + \sqrt{t_\tau})$, asynchronous $T_{\textrm{async}} = \max(t_g / G_g,\ t_\tau / G_t + s)$, with the asynchronous-over-synchronous speedup bounded by $1 + 2\sqrt{t_g t_\tau}/(t_g + t_\tau) \le 2$.
 - Policy lag and the correction: the sequence-level importance weight $\pi_\theta / \pi_e$ is unbiased, the per-token surrogate is biased and lower-variance, the weights' spread grows with response length, truncation trades a bounded bias for a capped variance, and the trainer-engine log-probability mismatch at lag zero is itself a source of off-policy error.
 - The 2026 corrections as one design space in one paragraph: clipped or masked importance weights (robust at small lag, not at large), variance-controlled off-policy updates that scale the learning rate by the effective sample size with a closed-form baseline, off-policy learning without ratios, and single-rollout asynchronous optimization; which one a run needs depends on the lag the layout produces.
-**Derivation:** Effective sample size and the lag at which it halves. With $n$ weights $w_i$, $\textrm{ESS} = (\sum_i w_i)^2 / \sum_i w_i^2$; if per-token log-ratios are independent with variance $s^2$ over $T$ tokens, the sequence log-weight is Gaussian with variance $\varsigma^2 = T s^2$ and $\textrm{ESS}/n \to e^{-\varsigma^2}$; with $s^2$ growing linearly in the lag $k$, ESS halves at $k_{1/2} = \ln 2 / (T s_1^2)$. Smallest case: four samples with weights $(1, 1, 1, 1)$ give ESS 4, weights $(2, 2/3, 2/3, 2/3)$ give $16/5.33 = 3.0$, weights $(4, 0, 0, 0)$ give 1. The notebook checks $\textrm{ESS}/n$ against Monte Carlo at $\varsigma \in \{0.3, 0.6, 1.0\}$ (0.914, 0.698, 0.367) within 1% and the enumerated unbiasedness of the sequence weight to `1e-12`.
+**Derivation:** Effective sample size and the lag at which it halves. With $n$ weights $w_i$, $\textrm{ESS} = (\sum_i w_i)^2 / \sum_i w_i^2$; if per-token log-ratios are independent with variance $s^2$ over $T$ tokens, the sequence log-weight is Gaussian with variance $\varsigma^2 = T s^2$ and $\textrm{ESS}/n \to e^{-\varsigma^2}$; with $s^2$ growing linearly in the lag $k$, ESS halves at $k_{1/2} = \ln 2 / (T s_1^2)$. Smallest case: four samples with weights $(1, 1, 1, 1)$ give ESS 4, weights $(2, 2/3, 2/3, 2/3)$ give $16/5.33 = 3.0$, weights $(4, 0, 0, 0)$ give 1. The notebook checks $\textrm{ESS}/n$ against Monte Carlo at $\varsigma \in \\{0.3, 0.6, 1.0\\}$ (0.914, 0.698, 0.367) within 1% and the enumerated unbiasedness of the sequence weight to `1e-12`.
 **Notebook:**
 1. Question: how does wall-clock per RL step split across phases in colocated and split layouts, and what does policy lag do to accuracy per optimizer step?
 2. Model and data: `Qwen/Qwen3-1.7B-Base` with full-parameter FSDP2 (27.5 GB of training state, 9.2 GB per GPU on three trainer GPUs) and vLLM replicas at tensor parallel 1 on 8x A100 40 GB; `d2l.ArithmeticTasks('mixed')`, $K = 8$, 128 prompts per step, up to 512 new tokens, GRPO with 8.4's constant divisor and no normalization. Five T3 runs: colocated with sleep mode (lag 0), split synchronous 4+4 (lag 0), split asynchronous with maximum lag 1, 4 and 16; each run calibrates five steps, then runs the fixed number of optimizer steps that fits two hours.
@@ -265,7 +433,7 @@ when the section is written.
 **Derivation:** The overoptimization curve $R(d) = d(\alpha - \beta \log d)$ with $d = \sqrt{D_{\textrm{KL}}}$ peaks where $\alpha - \beta \log d - \beta = 0$, that is at $d^* = \exp(\alpha / \beta - 1)$ with value $\beta d^*$; the best-of-n form $d(\alpha - \beta d)$ peaks at $\alpha / (2\beta)$ with value $\alpha^2 / (4\beta)$. Smallest case: $\alpha = 1.34$, $\beta = 0.13$ (the values a concave-quadratic gold against a Gaussian proxy produces) give a best-of-n peak at $d^* = 5.2$, that is $n$ well beyond 64 (whose $d$ is 1.78), so the notebook's sweep sits on the rising side and the fitted $\beta$ is what the interval must exclude zero on. The notebook also checks the KL of best-of-n for $n = 64$ (3.1745) against numeric integration to `1e-4`.
 **Notebook:**
 1. Question: how far does optimizing against a length-biased proxy go before an independent referee says quality falls, and which remedy moves the peak?
-2. Model and data: 8.4's GRPO loop on the SFT checkpoint with LoRA r=16, 32 prompts per step, 40 steps, the reward being 8.1's head plus a term proportional to log length (the bias is deliberate and stated); 200 held-out UltraFeedback prompts for the best-of-n sweep at $n \in \{1, \ldots, 64\}$ and for the referee; two seeds live at the unpenalized setting, the penalized arms from committed logs.
+2. Model and data: 8.4's GRPO loop on the SFT checkpoint with LoRA r=16, 32 prompts per step, 40 steps, the reward being 8.1's head plus a term proportional to log length (the bias is deliberate and stated); 200 held-out UltraFeedback prompts for the best-of-n sweep at $n \in \\{1, \ldots, 64\\}$ and for the referee; two seeds live at the unpenalized setting, the penalized arms from committed logs.
 3. Check: the fitted curve recovers synthetic parameters within its bootstrap interval; `d2l.length_residualize` leaves a Spearman correlation with log length below 0.02 on the fit set; the ensemble's minimum equals the elementwise minimum; the sycophancy probe's 40 items have known answers.
 4. Claim that survives noise: the proxy rises monotonically while the referee's win rate over the SFT checkpoint peaks and falls, with the peak's position reported as an interval over prompts; the length-residualized proxy has a smaller fitted decline; remedies are compared only where the seed ranges do not overlap.
 5. Reused: `d2l.grpo_train` with a custom `reward_fn`, `d2l.judge_pairwise`, `d2l.paired_bootstrap`, `d2l.RewardModel.from_pretrained` for the three 8.1 heads.

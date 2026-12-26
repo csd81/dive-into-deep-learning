@@ -37,40 +37,223 @@ when the chapter is written.
 
 ## Quantization for Inference <a id="sec_lm_quant_inference" name="sec_lm_quant_inference"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "11.1 Quantization for Inference · T1").
-Blueprint: docs/llm/blueprints/ch11_compression.md section 11.1.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+In [Quantized Fine-Tuning](24_chapter_lm-07-finetuning.md#sec_lm_qlora)
+the reader stored a frozen model in four bits so that a fine-tuning run would
+fit, and the model ran no faster. The fact from the hardware chapter is that
+single-stream decode is bound by the bytes of weights read per token divided by
+the memory bandwidth, $t \ge W/\beta$
+([eq_hw_decode_bound](19_chapter_computational-performance.md#eq_hw_decode_bound)):
+at batch one a model with fewer weight bytes should decode faster in proportion
+to the bytes it reads. The opening cell loads Qwen3-1.7B in BF16 and prints its
+measured decode tokens per second next to that bound. It then applies 7.5's
+four-bit round trip to every linear layer and prints perplexity, which is fine,
+and tokens per second, which is unchanged within noise — because the
+dequantized weights are stored in BF16 again before the matrix multiply. The
+question of this section is what has to change for the smaller file to become a
+faster model. The closing question is why eight-bit activations, which should
+help prefill, hurt accuracy in a way that eight-bit weights do not.
 
-**Idea:** Decode time tracks the bytes read per token, so weight-only quantization speeds up decode, while quantizing activations as well is what speeds up prefill and large batches.
-**Opening:** The reader has 7.5's four-bit model and the fact from `sec_hardware` that single-stream decode is bound by weight bytes over bandwidth. The opening cell loads Qwen3-1.7B in BF16, prints its measured decode tokens per second next to the bound computed from its byte count, then applies 7.5's four-bit round trip to every linear layer and prints perplexity (fine) and tokens per second (unchanged within noise), because the dequantized weights are stored in BF16 again. The question the section answers is what has to change for the smaller file to become a faster model, and the closing question is why eight-bit activations, which should help prefill, hurt accuracy in a way eight-bit weights do not.
-**Teaches:**
-- What changes from fine-tuning to inference: memory traffic and arithmetic rate instead of capacity, activations as well as weights, calibrated final weights judged on held-out quality and speed; one recap paragraph of 7.5's absmax, blockwise and NF4 quantizers with the table `tab_lm_q_vs_qlora`.
-- Granularity and effective bits: per-tensor, per-channel, per-group scales for weights and per-token scales for activations; symmetric against asymmetric grids; range clipping; `b_eff = b + (b_s + b_z)/g`, with the formats of this chapter in `tab_lm_q_effbits` (INT4 at group 128 is 4.125 bits; GGUF Q4_0 is 4.5 and Q4_K is 4.5; MXFP4 is 4.25; NVFP4 is 4.5 plus one float per tensor).
-- Weight-only against weight-and-activation quantization and the kernels that make each fast: dequantize inside the matrix multiply (tinygemm, Marlin) against an integer or FP8 matrix multiply with scaling in the epilogue; why a per-input-channel activation scale cannot be applied in an integer epilogue, which is the problem 11.2 solves.
-- A roofline for one quantized layer: the batch at which a weight-only format stops helping, and why W8A8 is flat in the batch and helps prefill rather than small-batch decode.
-- GGUF block formats as a two-level scheme (super-blocks with sub-scales), checked against the bytes of a real tensor, and why a `Q4_K_M` file mixes types.
-- Bits against parameters at a fixed memory budget: at four gigabytes of weights, is Qwen3-1.7B in BF16, Qwen3-4B in INT8 or Qwen3-8B in INT4 the better model?
-**Derivation:** Speed of a quantized linear layer. With weight bytes per parameter `w_f`, activation bytes `a_f` and peak rate `π_f` of the unit a format uses, `t_f(B) ≥ max((w_f mn + a_f B(m + n))/β, 2Bmn/π_f)`; weight-only formats gain up to `16/b_eff` at small batch and lose the gain by `B* = π w_f/(2β)`; W8A8 gains the integer-to-float rate ratio at every batch. Smallest case: one 2048 by 6144 layer of Qwen3-1.7B at `B = 1` and `B = 256` with `tab_gpu_specs` numbers, then the whole model: the tied head and embedding stay in 16 bits, so quantizing the blocks alone caps the decode speedup below the bytes ratio (the arithmetic of 12.1's byte accounting, previewed in one line).
-**Notebook:**
-1. The question: does decode speed follow weight bytes once a real kernel reads the packed format? Model Qwen3-1.7B; calibration from `d2l.calib_tokens`; evaluation on WikiText-2 windows and `d2l.EvalSuite(['arc_challenge', 'hellaswag', 'arc_easy', 'piqa'], n=500, seed=0)`.
-2. Measure the copy bandwidth and the INT8-to-BF16 rate ratio on the host GPU first and use them, not datasheet values, in every model overlay.
-3. Part A, one layer: the two MLP shapes of Qwen3-1.7B at `B` from 1 to 512 for BF16, INT8 weight-only, INT4 group 128 (tinygemm), INT8 W8A8 (dynamic per-token) and FP8 W8A8 (native on Ada; skipped on A100 with the reason printed); seven interleaved repetitions.
-4. Part B, the model: BF16; INT8 weight-only; INT4 weight-only at groups 32, 64, 128, 256 (round-to-nearest, torchao kernels); W8A8 INT and FP8; perplexity with paired intervals over windows, task scores with paired intervals, prefill tokens per second at 2,048 tokens, decode tokens per second at batch 1 with `d2l.decode_tps` (CUDA graphs on), peak memory, `b_eff`, percent of the decode bound; one `d2l.compression_row` per configuration.
-5. The GGUF check: reference Q8_0 and Q4_0 quantizers (ten lines each) against one tensor of `Qwen/Qwen3-0.6B-GGUF` read with `gguf.GGUFReader`, and the block sizes asserted against the `gguf` package's size table.
-6. The fixed-memory sweep: Qwen3-0.6B, 1.7B, 4B and 8B at BF16, INT8 and INT4 group 128 on one plane of weight gigabytes against perplexity (the 8B is quantized on load from host memory, since its BF16 weights do not fit a 15 GiB slot).
-7. Claims that survive noise: within a format family, decode tokens per second are ordered by bytes per token, within about 10% of the byte ratio and never above the recomputed bound; the weight-only speedup decays past the measured `B*`; INT8 weight-only is indistinguishable from BF16 in perplexity by the paired interval; adjacent group sizes are called different only if their paired interval excludes zero. At a fixed byte budget the larger model in fewer bits wins or ties on this family (to be measured; stated as measured).
-8. Reused pieces: `d2l.quantize_blockwise`, `d2l.quantize_nf4`, `d2l.dequantize`, `d2l.QTensor` (7.5); `d2l.Benchmark` (`sec_perf_model`); `d2l.load_hf` (1.1); `d2l.EvalSuite`, `d2l.paired_bootstrap` (1.5); `d2l.ServingModel` (5.3) for the batch at which the layer turns compute-bound.
-**Figures:** `fig_lm_q_granularity` (one weight row quantized per tensor, per channel, group 128 and group 32, drawn as error histograms, plus one activation row per token against per tensor); `fig_lm_q_layer_speed` (plot: speedup against batch for each format with the derivation's dashed curves and the `B*` ticks); `fig_lm_q_pareto` (plot: perplexity against weight gigabytes for four sizes and three formats, with the four-gigabyte line).
-**Restate / forward:** `eq_hw_decode_bound` (decode tokens per second are at most bandwidth over bytes read per token); `subsec_hw-two-workloads` (prefill is compute-bound, decode is bandwidth-bound); `sec_memory_precision` (halving the bytes wins twice, in capacity and in traffic); 7.5's quantizers in one paragraph; `subsec_comp-overhead` (CUDA-graph replay for the decode loop, used through `d2l.decode_tps`). Forward: 11.2.
-**Exercises:** 6 to 8. Check: predict the batch-1 decode ceiling of an 8B model in BF16, W8A16 and W4A16 at group 64 on a 3.35 TB/s GPU, then with a 20 GB KV cache read per step. Derive: `B*_f = π w_f/(2β)` for a weight-only format and the batch at which W4A16's advantage over W8A8 vanishes; the int32 overflow bound for int8 products. Measure: predict, before running, the batch at which the INT4 kernel loses to BF16 on the host GPU, then sweep to `B = 2048` and explain the gap by the dequantization overhead. Measure: quantize `lm_head` to INT8 and INT4 and report the decode and perplexity change with paired intervals. Open: pick a memory budget and find the best Qwen3 checkpoint, format and group size on WikiText-2 and one task, with a half-page decision memo that names what was not measured.
-**Writer notes:** The notebook's first lesson is that an accuracy simulation is not a speedup; keep the opening cell's "unchanged tokens per second" visible and do not tune it away. Measured bandwidth and rate ratio replace datasheet numbers in every overlay (the datasheet ridge is not exact). Decode must be timed with CUDA graphs; eager timing hides the byte ratio at batch 1 (`subsec_comp-overhead`). Blocks of `d2l.quantize_blockwise` run over the row-major flattened tensor, so a block size dividing `d_in` equals a group along the input dimension; assert `d_in % block_size == 0`. `torch._int_mm` has shape restrictions (a minimum row count and multiples of eight) to be verified against the pinned version; the decode path pads or falls back and the timing says which. FP8 W8A8 is skipped on A100 by design (no FP8 tensor cores; storage plus dequantization only). Quantizing the head and embedding hurts quality disproportionately and saves less than the body; the standard choice skips `lm_head` and the embedding, and the notebook says so once. The pre-quantized Hub checkpoints (`Qwen/Qwen3-1.7B-FP8`, `Qwen/Qwen3-1.7B-GPTQ-Int8`, `Qwen/Qwen3-8B-AWQ`, `Qwen/Qwen3-4B-AWQ`) are existence checks only, each wrapped in a try/except and marked `n/a` if the pinned package set cannot run it. Reference implementation and tolerance: the reference `fake_quant` round trip against torchao's dequantized weights (exact equality of codes, scales within float tolerance); `pack_int4` and `unpack_int4` exact. The GGUF byte counts (Q4_0 18 bytes per 32, Q8_0 34 per 32, Q4_K 144 per 256, Q6_K 210 per 256) are asserted against the `gguf` package table rather than typed into prose. Do not re-teach: formats (`sec_numerics`), the decode bound's derivation (`sec_hardware`), the quantizers (7.5). Library additions: the exports listed in the chapter notes, all `#@save`; the artifact `data/compression_report.jsonl`. Hardware fallback: if decode graph capture fails for a quantized tensor subclass, report the layer microbenchmark and an eager decode with the overhead stated. Blueprint ch11 11.1 has the derivation steps (D1, D2 integer epilogue), the normative export signatures and the GGUF layout check; the fixed-memory frontier cites the k-bit scaling laws for the direction and says what one family and one metric do not show. The 8B row stays: it needs at least 20 GB of host memory to quantize on load (confirm on the build host at authoring); if the host cannot do it, drop the row rather than claim a whole 24 GB card.
-**Sources:**
-- Papers: [Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference](https://arxiv.org/abs/1712.05877) (the affine scheme and the integer matrix multiply with a fixed-point epilogue); [The case for 4-bit precision: k-bit Inference Scaling Laws](https://arxiv.org/abs/2212.09720) (bits against parameters at a fixed total; the direction of the fixed-memory sweep); [MARLIN: Mixed-Precision Auto-Regressive Parallel Inference on Large Language Models](https://arxiv.org/abs/2408.11743) (why a packed four-bit format needs its own kernel and how far the batch can grow before the gain decays); ["Give Me BF16 or Give Me Death"? Accuracy-Performance Trade-Offs in LLM Quantization](https://arxiv.org/abs/2411.02355) (what FP8, INT8 and INT4 cost on one model family, the calibration point for Part B's directions).
-- Code and documentation: [torchao](https://github.com/pytorch/ao) and [its documentation](https://docs.pytorch.org/ao/stable/index.html) (the kernels and configurations of Part A and B); [Marlin](https://github.com/IST-DASLab/marlin) (the optional fused int4 row); [llama.cpp](https://github.com/ggml-org/llama.cpp) and the [GGUF specification](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md) (the block layouts of step 5); the [llama.cpp quantize tool README](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md) (the type mix behind `Q4_K_M`); [llm-compressor](https://github.com/vllm-project/llm-compressor) (the production counterpart, read only).
-- Courses, tutorials and blogs: [MIT 6.5940](https://hanlab.mit.edu/courses/2026-fall-65940) (the quantization lectures and lab); Grootendorst, [A Visual Guide to Quantization](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization) (the figure vocabulary); Smola, [Efficiency in LLMs](https://alex.smola.org/posts/45-mlss-efficiency/) (memory traffic as the cost).
--->
+### From Fine-Tuning to Inference <a id="q-inference" name="q-inference"></a>
+
+Fine-tuning and inference ask different things of the same quantizers. In 7.5
+the frozen base sat in four bits to save capacity while adapters trained in
+sixteen; the trainer dequantized the weights to compute and the file was small,
+but the arithmetic was BF16. Inference cares about memory traffic and
+arithmetic rate, not capacity alone: the bytes read per token set decode time,
+the operations per byte decide whether a kernel is bandwidth- or compute-bound,
+and activations enter the arithmetic as well as the weights. The quantizers
+themselves are the ones of 7.5 and are not taught again: absmax and blockwise
+integer grids with a scale per group, and NF4's sixteen normal-quantile levels
+with double quantization of its scales. What changes is that the final weights
+are calibrated and judged on held-out quality and on measured speed, and that a
+result obtained by fake quantization — dequantize, compute, pretend it was
+cheap — is an accuracy simulation, never a speedup. The notebook's first lesson
+is the opening cell's unchanged tokens per second; it stays visible and is not
+tuned away.
+
+### Granularity and Effective Bits <a id="q-granularity" name="q-granularity"></a>
+
+A quantization grid needs a scale, and where the scale lives decides both the
+error and the bit count. A per-tensor scale shares one range over the whole
+matrix; a per-channel scale gives each output row its own; a per-group scale
+divides each row into groups of $g$ consecutive input channels; activation
+grids commonly use a per-token scale for each row of hidden states. A symmetric
+grid has a zero point fixed at zero; an asymmetric grid stores a zero point
+besides the scale to shift the range, which matters when the data are not
+centred. Range clipping trades the largest values for a finer step among the
+rest. The cost of the metadata per weight is
+
+$$b\_{\text{eff}} = b + \frac{b\_s + b\_z}{g},$$
+
+where $b$ is the code width, $b\_s$ and $b\_z$ are the bytes of the scale and
+zero point and $g$ is the group size. INT4 with a group of 128 and an fp16
+scale is $4 + 16/128 = 4.125$ bits per weight; GGUF's Q4_0 and Q4_K are each
+4.5 bits; MXFP4 is 4.25 bits, one power-of-two scale per 32 elements; NVFP4 is
+4.5 bits with an E4M3 block scale and one float per tensor. The table of
+formats records these numbers; the notebook prints the effective bits of every
+configuration beside its bytes.
+
+| format | code bits | scale layout | effective bits |
+|---|---|---|---|
+| INT4, group 128, fp16 scale | 4 | one fp16 per 128 | 4.125 |
+| GGUF Q4_0 | 4 | one fp16 per 32 | 4.5 |
+| GGUF Q4_K | 4 | sub-scales in a 256 super-block | 4.5 |
+| MXFP4 | 4 | shared power-of-two scale per 32 | 4.25 |
+| NVFP4 | 4 | E4M3 scale per 16, one float per tensor | 4.5 |
+
+### Weight-Only and Weight-and-Activation Quantization <a id="q-kernels" name="q-kernels"></a>
+
+There are two places for the dequantization to happen. A **weight-only** format
+stores packed weights and BF16 activations and dequantizes the weights inside
+the matrix multiply — in registers in a kernel such as tinygemm or Marlin — so
+the arithmetic stays in float while the bytes read fall. A **weight-and-activation**
+format (W8A8) quantizes both sides and runs an integer or FP8 matrix multiply
+with the scaling folded into the epilogue. The kernels decide whether a format
+that saves bytes also saves time: a per-input-channel activation scale cannot be
+applied inside an integer epilogue, which is the problem 11.2's rescaling
+solves, and a kernel that materializes the dequantized weight in global memory
+throws the bandwidth saving away.
+
+One layer's time makes the difference quantitative. Let $w\_f$ be the weight
+bytes per parameter, $a\_f$ the activation bytes per element, $\beta$ the memory
+bandwidth and $\pi\_f$ the peak rate of the arithmetic unit the format uses;
+for $B$ tokens, a matrix of $m$ outputs and $n$ inputs the time is bounded by
+
+$$t\_f(B) \ge \max\left(\frac{w\_f m n + a\_f B(m + n)}{\beta},\quad \frac{2 B m n}{\pi\_f}\right).$$
+
+A weight-only format reads $w\_f m n$ bytes of weights in both cases, so at
+small batch it gains up to $16 / b\_{\text{eff}}$ over BF16 and loses the gain
+when the arithmetic term takes over, at the batch
+$B^\ast\_f = \pi w\_f / (2\beta)$. W8A8 changes the arithmetic rate as well as
+the bytes, so it gains the integer-to-float rate ratio at every batch and its
+time is flat in the batch; that is why it helps prefill and large batches and
+not small-batch decode, where the weight bytes dominate either way. The notebook
+measures the host's copy bandwidth and INT8-to-BF16 rate ratio first and uses
+those numbers, not datasheet values, in every overlay; the datasheet ridge is
+not exact. The smallest case is one $2{,}048 \times 6{,}144$ layer of
+Qwen3-1.7B at $B = 1$ and $B = 256$, followed by the whole model: the tied head
+and embedding stay in 16 bits, so quantizing the blocks alone caps the decode
+speedup below the byte ratio, as the byte accounting of 12.1 will show.
+
+### GGUF Block Formats <a id="q-gguf" name="q-gguf"></a>
+
+GGUF is the file format of llama.cpp, and its quantization types are
+two-level block schemes. A block of 32 or more values carries one or more
+sub-scales, and a super-block of 256 carries the scales for its sub-blocks; Q4_K
+and Q6_K use this super-block layout. The notebook writes ten-line reference
+quantizers for Q8_0 and Q4_0 and checks them against one tensor of
+`Qwen/Qwen3-0.6B-GGUF` read with `gguf.GGUFReader`, asserting the block sizes
+against the `gguf` package's own size table: Q4_0 is 18 bytes per 32 values,
+Q8_0 is 34 bytes per 32, Q4_K is 144 bytes per 256 and Q6_K is 210 per 256.
+A `Q4_K_M` file is a mixture: the quantize tool keeps more sensitive tensors at
+higher precision and quantizes the rest more aggressively, which is why its file
+size falls between the pure types and why a single "4-bit" label does not
+describe the whole file.
+
+### Bits against Parameters <a id="q-pareto" name="q-pareto"></a>
+
+Once bytes rather than parameters are the budget, the question becomes which
+model fits. The fixed-memory sweep quantizes Qwen3-0.6B, 1.7B, 4B and 8B in
+BF16, INT8 and INT4 at group 128 and plots perplexity against weight gigabytes
+on one plane. At four gigabytes of weights the candidates are Qwen3-1.7B in
+BF16, Qwen3-4B in INT8 and Qwen3-8B in INT4; the k-bit scaling laws' direction
+is that the larger model in fewer bits wins or ties on this family, and the
+notebook states what it measures rather than projecting the law onto its one
+family. The 8B row is quantized on load from host memory, since its BF16
+weights do not fit a 15 GiB slot, and the run needs at least 20 GB of host
+memory; if the build host cannot supply it, the row is dropped rather than
+faked. The sweep is one model family and one metric, and its caption says so.
+
+### What the Notebook Measures <a id="q-notebook" name="q-notebook"></a>
+
+The notebook asks whether decode speed follows weight bytes once a real kernel
+reads the packed format. The model is Qwen3-1.7B, with calibration tokens from
+`d2l.calib_tokens`, evaluation on WikiText-2 windows, and the task suite
+`d2l.EvalSuite(['arc_challenge', 'hellaswag', 'arc_easy', 'piqa'], n=500,
+seed=0)`. Its host bandwidth and rate ratio are measured before any model cell.
+Part A benchmarks one layer: the two MLP shapes of Qwen3-1.7B at batch sizes
+1 to 512 for BF16, INT8 weight-only, INT4 group 128 with tinygemm, INT8 W8A8
+with dynamic per-token scales and FP8 W8A8 (native on Ada and skipped on A100
+with the reason printed), seven interleaved repetitions each. Part B runs the
+model in BF16, INT8 weight-only, INT4 weight-only at groups 32, 64, 128 and 256
+(round-to-nearest, torchao kernels) and W8A8 INT and FP8, reporting perplexity
+with paired intervals over windows, task scores with paired intervals, prefill
+tokens per second at 2,048 tokens, decode tokens per second at batch one with
+`d2l.decode_tps` and CUDA graphs on, peak memory, effective bits and the
+percent of the decode bound, with one `d2l.compression_row` per configuration.
+The GGUF and fixed-memory cells are as described above; the pre-quantized Hub
+checkpoints are existence checks only, each marked `n/a` when the pinned
+package set cannot run it.
+
+The claims that survive the noise are five: within a format family, decode
+tokens per second are ordered by bytes per token, within about 10% of the byte
+ratio and never above the recomputed bound; the weight-only speedup decays past
+the measured $B^\ast$; INT8 weight-only is indistinguishable from BF16 in
+perplexity by the paired interval; adjacent group sizes are called different
+only if their paired interval excludes zero; and at a fixed byte budget the
+larger model in fewer bits wins or ties on this family, stated as measured.
+The implementation checks are exact where they can be: `pack_int4` and
+`unpack_int4` round-trip, the reference fake-quant round trip matches torchao's
+dequantized weights (exact codes, scales within float tolerance), and block
+sizes are asserted against the formats. `d2l.quantize_blockwise` flattens a
+tensor in row-major order, so a block size that divides the input width is a
+group along the input dimension; the notebook asserts that divisibility.
+Quantizing `lm_head` and the embedding hurts quality disproportionately and
+saves less than the body, so the standard choice skips them and says so once;
+the tied model's head is therefore left in BF16. Decode is timed with CUDA
+graphs, since eager timing hides the byte ratio at batch one; if graph capture
+fails for a quantized tensor subclass, the layer microbenchmark and an eager
+decode with its overhead stated are reported instead.
+
+<!-- Figure slot: fig_lm_q_granularity: one weight row quantized per tensor, per channel, group 128 and group 32, as error histograms, plus one activation row per token against per tensor. -->
+<!-- Figure slot: fig_lm_q_layer_speed: speedup against batch for each format with the derivation's dashed curves and the B* ticks. -->
+<!-- Figure slot: fig_lm_q_pareto: perplexity against weight gigabytes for four sizes and three formats, with the four-gigabyte line. -->
+
+### Summary <a id="summary" name="summary"></a>
+
+- For inference, weight bytes set decode time, activation quantization matters
+  for prefill and large batches, and a fake-quantized accuracy result is never a
+  speed: the dequantized weight must not be stored again in BF16.
+- Effective bits are $b\_{\text{eff}} = b + (b\_s + b\_z)/g$: INT4 at group 128
+  is 4.125 bits, GGUF Q4_0 and Q4_K are 4.5, MXFP4 is 4.25, NVFP4 is 4.5 plus a
+  per-tensor float.
+- A weight-only format dequantizes inside the matrix multiply, gains up to
+  $16/b\_{\text{eff}}$ at small batch, and loses the gain by
+  $B^\ast\_f = \pi w\_f/(2\beta)$; W8A8 gives the integer-to-float rate ratio at
+  every batch and helps prefill and large batches, not small-batch decode.
+- One layer's time is bounded by
+  $\max((w\_f m n + a\_f B(m+n))/\beta, 2 B m n/\pi\_f)$; a per-input-channel
+  activation scale cannot sit in an integer epilogue, which is the problem
+  11.2 solves.
+- GGUF uses two-level block formats (Q4_0 18 bytes per 32, Q8_0 34 per 32,
+  Q4_K 144 per 256, Q6_K 210 per 256), and `Q4_K_M` mixes types.
+- At a fixed byte budget the larger model in fewer bits wins or ties on the
+  Qwen3 family, and the notebook reports that as measured.
+- The notebook measures bandwidth and rate ratio first, benchmarks one layer and
+  the whole model with real packed kernels, keeps `lm_head` and the embedding
+  in BF16, times decode with CUDA graphs and checks decode speed against the
+  byte bound.
+
+### Exercises <a id="exercises" name="exercises"></a>
+
+1. **(check) Batch-one decode ceilings.** Predict the batch-one decode ceiling
+   of an 8B model in BF16, W8A16 and W4A16 at group 64 on a 3.35 TB/s GPU, then
+   again when a 20 GB KV cache is read per step, and say which term dominates.
+1. **(derive) The crossover batch.** Derive $B^\ast\_f = \pi w\_f / (2\beta)$
+   for a weight-only format and the batch at which W4A16's advantage over W8A8
+   vanishes; explain why W8A8 has no such crossover.
+1. **(derive) The int32 overflow bound.** Derive the largest inner dimension
+   for which a sum of int8 products cannot overflow int32, and compare it with
+   the dimensions of Qwen3-1.7B's layers.
+1. **(measure) Where INT4 loses to BF16.** Predict, before running, the batch at
+   which the INT4 kernel loses to BF16 on the host GPU, sweep to $B = 2{,}048$,
+   and explain the gap from the dequantization overhead.
+1. **(measure) Quantizing the head.** Quantize `lm_head` to INT8 and INT4 and
+   report the decode speed and perplexity change with paired intervals; explain
+   why the standard recipe skips it.
+1. **(open) A decision memo.** Pick a memory budget, find the best Qwen3
+   checkpoint, format and group size on WikiText-2 and one task, and write a
+   half-page decision memo that names what was not measured.
 
 ## Activation Outliers and Equivalent Rescaling <a id="sec_lm_outliers" name="sec_lm_outliers"></a>
 

@@ -49,45 +49,233 @@ when the chapter is written.
 
 ## Knowledge Distillation <a id="sec_lm_distillation" name="sec_lm_distillation"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "9.1 Knowledge Distillation · T1").
-Blueprint: docs/llm/blueprints/ch09_reasoning.md section 9.1.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+In Chapter 7 the reader fine-tuned a 0.6B model on the answers of a 1.7B
+model and got a weaker copy of the teacher. A student trained on the teacher's
+answers sees one token per position: at each step the target is the single
+token the teacher happened to sample. The teacher's distribution at that
+position is much richer, holding a probability for every one of the 151,936
+entries of the vocabulary, including the alternatives it nearly chose and the
+small mass it spread over near-synonyms. One position of one GSM8K solution
+makes the gap concrete: the teacher's top five tokens and their probabilities
+sit beside the one token that became the training label. The questions of this
+section are what those samples never show, and whether it is worth about 300
+KB per token to keep what they hide.
 
-**Idea:** A student can learn from the teacher's whole distribution over next tokens, not only from the teacher's samples, and the choice between the two is a choice of what the student sees and what it costs to store.
-**Opening:** The reader fine-tuned a 0.6B model on a 1.7B model's answers in Chapter 7 and got a weaker copy. A student trained on the teacher's answers sees one token per position; the teacher's distribution at that position holds a probability for every one of 151,936 entries, including the alternatives it nearly chose. The concrete example is one position of one GSM8K solution with the teacher's top five tokens and their probabilities next to the single sampled token. The open question: what do the samples never show, and is it worth 300 KB per token to keep it?
-**Teaches:**
-- The three decisions that define a distillation method (`tab_lm_kd_design`): who generates the prefixes (teacher, human data or student), what labels each position (a hard token, the full distribution, a top-k slice), and which divergence is minimized. Sequence-level distillation (SFT on teacher samples) and token-level distillation (matching the teacher's distribution at the teacher's own prefixes) are the two worked representatives.
-- The divergence table: forward KL (mass-covering; one-sample estimator is SFT on teacher samples; token-level full-vocabulary matching is its Rao-Blackwellized form; logit gradient q minus p at kappa equal to 1), reverse KL (mode-seeking; needs student samples; score-function gradient), generalized Jensen-Shannon with mixing alpha (interpolates). Each row says where it is used (SFT, GKD, MiniLLM, on-policy distillation of 9.2); none is re-derived.
-- Top-k teacher logits as storage: tail-bucket coarsening into k plus 1 cells is a lower bound on the full divergence, monotone in k; renormalized top-k is not a coarsening and can over- or under-estimate; m sampled tokens per position give an unbiased alternative with variance 1 over m. Storage arithmetic: 151,936 times 2 bytes is 303,872 bytes per token in bf16 (about 304 GB per million tokens); a top-32 cache is 194 bytes per token (32 int32 plus 32 fp16 plus one fp16 tail), a ratio of about 1,566.
-- The compute ledger that every later comparison uses: 2 N_ne per generated or scored token, 6 N_ne per trained token, with the worked instance that scoring 1,000 teacher tokens on the 1.7B model costs 2 times 1.4e9 times 1e3, about 2.8e12 FLOPs, and training the 0.6B student on the same tokens 6 times 0.44e9 times 1e3, about 2.64e12.
-- One sentence each: teachers behind an API return text only, so sequence-level distillation is the only option there; mismatched tokenizers forbid logit matching, which the exercise takes up with a vocabulary-agnostic sorted-probability loss.
-**Derivation:** The chain rule for sequence divergences: D_KL(P||Q) equals the sum over positions of the expected per-position KL under teacher prefixes, with the reverse version under student prefixes (`eq_lm_kd_chain`), and the bias of top-k truncation. Smallest case: a two-symbol vocabulary with sequences of length 2, teacher P(AA) 0.7 and P(BB) 0.3, and a factorized student with per-position parameter a. The forward optimum is a equal to 0.7, which puts mass 2 times 0.7 times 0.3, that is 0.42, on AB and BA that the teacher never emits; the reverse KL is finite only at a in {0, 1}, with values 0.357 nats at a equal to 1 and 1.204 nats at a equal to 0, the two numbers of `sec_mdl-fwd-vs-rev-kl`. The top-k bias case of the exercises: P (0.5, 0.3, 0.2), Q (0.3, 0.5, 0.2), k equal to 2, where the renormalized loss is 0.25 ln(5/3), 0.128 nats, against a full KL of 0.2 ln(5/3), 0.102 nats.
-**Notebook:**
-1. Question: at matched student tokens, does training on the teacher's distribution beat training on the teacher's samples, and how much of the distribution must be stored?
-2. Model and data: student Qwen3-0.6B-Base with a rank-64 LoRA on all linear layers; teacher Qwen3-1.7B in non-thinking mode (temperature 0.7, top-p 0.8, top-k 20), loaded only in the scoring cell that builds the top-32 cache and in the evaluation cell, never in the training cell. 2,000 GSM8K-train prompts plus 1,000 `chain` prompts; two epochs over the same sample file so tokens are identical across arms; sequence length 512; AdamW with a constant rate after warm-up, chosen once on the SFT-gold arm from {5e-5, 1e-4, 2e-4} by validation loss and reused.
-3. Arms: SFT on the human solutions, SFT on teacher samples (sequence-level), forward KL on top-32 logits, reverse KL on top-32, JSD with alpha 0.5 on top-32; full-vocabulary forward KL only on a T2 host (`full_ft=True`).
-4. Checks: `d2l.kd_loss` equals `F.kl_div(..., log_target=True)` to 1e-6; the forward-KL gradient at kappa 1 equals q minus p to 1e-6; JSD at alpha 1e-3 divided by alpha is within 1% of forward KL and at alpha 1 minus 1e-3 within 1% of reverse KL; the toy direction cell reproduces 0.42, 0.3567 and 1.2040 within 1e-3 and 1e-4; the top-k bias cell on a Zipf-like vocabulary of 1,000 shows the tail-bucket KL nondecreasing in k and at most the full KL to 1e-9, with the averaged sampled gradient within 3 Monte Carlo standard errors of the full gradient.
-5. Claim that survives noise: with three seeds, distribution arms beat the sample arm at matched tokens if the paired interval excludes zero and seed ranges do not overlap; the ranking among divergences on teacher prefixes is reported as "not resolved" unless the same test passes. Accuracy with intervals on GSM8K test (greedy, 1,319, flagged public), `test_unseen_templates` and `test_harder` (500 each), teacher-forced held-out loss, a student-sample reverse-KL estimate, pass@8, and the ledger.
-6. Reused pieces: `d2l.sft_train` with a custom `loss_fn`, `d2l.sft_collate`, `d2l.render_chat`, `d2l.LoRALinear`, `d2l.pass_at_k`, `d2l.paired_bootstrap`, `d2l.load_hf`.
-7. T1 is the full configuration (cached teacher, LoRA student); the T2 host adds the full-vocabulary arm.
-**Figures:** `fig_lm_kd_modes` (the toy four-sequence densities with the forward and reverse fits, and the top-32 arms' answer histograms beside pass@8); `fig_lm_kd_topk` (fraction of the full forward KL captured against k in {1, ..., 128}, tail-bucket against renormalized, storage on a second axis) (plot); `fig_lm_kd_cost` (accuracy against all-in FLOPs per arm) (plot); `fig_lm_kd_tokenizer` (plot, from the measure exercise: the fraction of Qwen3 vocabulary strings present in the Qwen3.5 vocabulary). Tables `tab_lm_kd_design`, `tab_lm_kd_cost`, `tab_lm_kd_results`.
-**Restate / forward:** `subsec_mdl-distillation` (soft targets with temperature and the kappa-squared gradient factor, restated in one paragraph, temperature renamed kappa); `sec_mdl-fwd-vs-rev-kl` (the two numbers 0.357 and 1.204 nats are a cross-check, not a derivation); `eq_seq_factorization` and `tab_rl_notation` (owner `sec_mdp`) for the response score and the policy notation; `sec_scaling-laws` (2N and 6N FLOPs per token). Forward: none.
-**Exercises:** 7. Derive: the top-k bias on the three-token case and the smallest k that keeps the tail-bucket gap under 1% on the committed cache; the kappa-squared factor's effect on gradient norm. Measure: a temperature sweep of the teacher's sampling against student accuracy at fixed tokens; the fraction of Qwen3 vocabulary strings present in the Qwen3.5 vocabulary (`fig_lm_kd_tokenizer`). Check: `F.kl_div` argument order. Open: distillation across tokenizers with `d2l.uld_loss` from a Qwen3.5-2B teacher.
-**Writer notes:**
-- Pitfalls that break the section silently: `F.kl_div`'s argument order gives reverse KL when the writer expects forward; padded embedding rows and unused special tokens leak mass unless logits are masked to the tokenizer length before the softmax; a temperature applied to the teacher but not the student; comparing arms at equal steps instead of equal tokens, or ignoring the teacher's generation cost; treating renormalized top-k as unbiased truncation; greedy teacher outputs are low-diversity, so the sampling temperature decides how much of P the student sees.
-- Template mismatch is the first thing to test: Qwen3's non-thinking template inserts an empty `<think></think>`; `d2l_chatml_v1` does not. Store teacher samples as text and re-render both sides with `d2l.render_chat`; a cell asserts that the first 20 tokens of teacher and student renderings agree.
-- Reference implementation and tolerance: `d2l.kd_loss` against `F.kl_div` to 1e-6 (fp32, chunked over the vocabulary with `chunk=4096`); TRL's `GKDTrainer` loss function (`generalized_jsd_loss`, name to verify in the pinned release) as the production oracle in one cell; if the API drifts, compare final losses of a one-step run and mark "verify in the pinned release".
-- Do not re-teach: the kappa-squared derivation (`subsec_mdl-distillation`), the KL-direction numbers (`sec_mdl-fwd-vs-rev-kl`); the divergences are a table of uses, not derivations.
-- Library additions: `d2l.nonembedding_params(config) -> int` (within 3% of 0.44B, 1.4B, 3.6B, 6.95B for the Qwen3 ladder), `d2l.ComputeLedger` (`.add_generate`, `.add_score`, `.add_train`, `.flops()`, `.tokens(kind)`, `.table()`, `.to_jsonl`), `d2l.make_problems`, `d2l.kd_loss(student_logits, teacher_logits, mask, kind='fkl', alpha=0.5, kappa=1.0, chunk=4096)`, `d2l.topk_compress(logits, k=32) -> (idx, logp, tail)`, `d2l.kd_topk_loss(student_logits, idx, logp, tail, mask, mode='tail_bucket')`, `d2l.uld_loss`. `make_problems` is deliberately distinct from 8.4's `d2l.ArithmeticTasks` (flat source); do not merge them. Determinism and train-test disjointness of (template, numbers) pairs are unit-tested.
-- Hardware fallbacks: if the T1 cache does not fit, drop to k equal to 16 or 1,000 prompts and print the cache size; if the pinned Transformers cannot load the Qwen3.5-2B tokenizer, use the committed text-only samples and skip the live comparison.
-- Settle at authoring: the GSM8K contamination warning threshold (print a warning if GSM8K accuracy exceeds `test_seen_templates` by a margin set after the first measurement); whether `sft_collate` carries the teacher tensors or the arms wrap batches in a generator. Detail: blueprint ch09 §9.1 (derivations D1 and D2, the test list, risks a to f).
-**Sources:**
-- Papers: [Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531) (soft targets and temperature); [Sequence-Level Knowledge Distillation](https://arxiv.org/abs/1606.07947) (the sequence-level form; the translation result the hypothesis cites); [MiniLLM](https://arxiv.org/abs/2306.08543) (reverse KL on student samples, white-box teacher constraints); [GKD](https://arxiv.org/abs/2306.13649) (generalized JSD and student prefixes; read with 9.2); [DistiLLM](https://arxiv.org/abs/2402.03898) (skew KL and adaptive off-policy mixing, a one-sentence relative); [Universal Logit Distillation](https://arxiv.org/abs/2402.12030) (cross-tokenizer loss behind `uld_loss`, exercise); [Sparse Logit Sampling](https://arxiv.org/abs/2503.16870) (biased top-k against unbiased sampling); [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388) (strong-to-weak distillation in a released family).
-- Code and documentation: [TRL GKD trainer](https://huggingface.co/docs/trl/gkd_trainer) (production oracle); [MiniLLM code](https://github.com/microsoft/LMOps/tree/main/minillm) (reverse-KL implementation); [verl OPD documentation](https://github.com/verl-project/verl/blob/main/docs/algo/opd.md) (teacher-scoring interfaces).
-- Courses, tutorials and blogs: Thinking Machines, [On-Policy Distillation](https://thinkingmachines.ai/blog/on-policy-distillation/) (read after 9.2); [CMU 11-711, Spring 2026](https://cmu-l3.github.io/anlp-spring2026) (fine-tuning and distillation lecture); [RLHF Book](https://rlhfbook.com/) (distillation in the post-training sequence).
--->
+### Three Decisions and Two Representatives <a id="kd-design" name="kd-design"></a>
+
+Every distillation method answers three questions. Who generates the prefixes
+on which the student is trained — the teacher, a human corpus, or the student
+itself? What labels each position — a hard sampled token, the full
+distribution over the vocabulary, or a top-$k$ slice of it? And which
+divergence between teacher and student is minimized? The first two answers
+decide what the student sees; the third decides which mistakes the student is
+pushed to make. `d2l.kd_loss` takes the divergence and the temperature; the
+parent dataset decides the prefixes and labels.
+
+The two worked representatives sit at opposite corners. Sequence-level
+distillation samples complete answers from the teacher and fine-tunes the
+student on them as ordinary text, which is SFT with the teacher's samples as
+targets: the prefix is the teacher's, the label is a hard token, and the
+divergence whose one-sample estimator this realizes is the forward KL. Token-level
+distillation instead scores the teacher's distribution at the teacher's own
+prefixes and minimizes a divergence between distributions at every position;
+the full-vocabulary form is the Rao-Blackwellized version of the same forward
+KL, with far less variance at far more storage. The third decision is a choice
+among divergences whose behavior is summarized in the table below.
+
+| divergence | behavior | one-sample view | used in |
+|---|---|---|---|
+| forward KL $D\_{\text{KL}}(P \Vert Q)$ | mass-covering | SFT on teacher samples; logit gradient $q - p$ at $\kappa = 1$ | SFT, token-level distillation, GKD |
+| reverse KL $D\_{\text{KL}}(Q \Vert P)$ | mode-seeking | score-function gradient on student samples | MiniLLM, on-policy distillation of 9.2 |
+| generalized JSD, mixing $\alpha$ | interpolates the two | bounded, mass-covering at one limit | GKD |
+
+Temperature here is written $\kappa$, not $T$, since $T$ is the horizon in the
+rest of the part. Soft targets with temperature $\kappa$ are the
+distillation objective of
+[Knowledge Distillation](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#subsec_mdl-distillation),
+restated in one paragraph: divide the logits by $\kappa$, take softmaxes for
+teacher and student, and minimize the divergence; the gradient carries a
+$\kappa^2$ factor, which is why a temperature changes the effective learning
+rate of the logits and not only the softness of the targets. The divergences
+are not re-derived here; the table records where each is used.
+
+### The Chain Rule and a Toy Direction <a id="kd-directions" name="kd-directions"></a>
+
+Why token-level forward KL on teacher prefixes equals the sequence-level
+forward KL is a chain rule. For a teacher $P$ and a student $Q$ over sequences
+$y$,
+
+$$D\_{\text{KL}}(P \Vert Q) = \sum\_t \mathbb{E}\_{y\_{\lt t} \sim P}
+\left[D\_{\text{KL}}\left(P(\cdot \mid y\_{\lt t}) \Vert Q(\cdot \mid y\_{\lt t})\right)\right],$$
+
+the expected per-position KL taken under prefixes drawn from the teacher. The
+reverse divergence has the same decomposition with the expectation under the
+student's prefixes, which is why reverse KL needs samples from the student and
+forward KL does not.
+
+A two-symbol vocabulary with sequences of length 2 shows what direction
+means. Let the teacher put $P(AA) = 0.7$ and $P(BB) = 0.3$, with zero mass on
+$AB$ and $BA$, and let the student be factorized with the same per-position
+parameter $a$ at both positions, so $Q(AA) = a^2$,
+$Q(AB) = Q(BA) = a(1 - a)$ and $Q(BB) = (1 - a)^2$. The forward KL is minimized
+at $a = 0.7$ — the student's per-position marginal matches the teacher's — and
+the forward optimum puts $2 \cdot 0.7 \cdot 0.3 = 0.42$ of its mass on $AB$ and
+$BA$, two sequences the teacher never emits. It covers the teacher's mass by
+spreading into impossible sequences. The reverse KL is finite only at
+$a \in \\{0, 1\\}$, because any interior $a$ puts mass where the teacher has none;
+its two values are $0.3567$ nats at $a = 1$ and $1.2040$ nats at $a = 0$, the
+two direction numbers of
+[Forward and Reverse KL](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-fwd-vs-rev-kl),
+reproduced here as a check rather than derived again. The notebook reproduces
+the three numbers within $10^{-3}$ and $10^{-4}$.
+
+### Top-k Logits and Storage <a id="kd-topk" name="kd-topk"></a>
+
+Keeping the teacher's whole distribution at every position is expensive. In
+bf16, 151,936 entries at 2 bytes each are 303,872 bytes per token, or about
+304 GB for a million tokens. A top-32 cache is 32 int32 indices plus 32 fp16
+log-probabilities plus one fp16 tail mass: 194 bytes per token, a ratio of
+about 1,566 to the full cache. What the smaller cache loses is the question the
+section has to answer, and there is a subtlety in how it is compressed.
+
+The tail-bucket representation keeps the top $k$ entries with their
+probabilities and groups the remaining vocabulary into one extra cell whose
+mass is the rest of the distribution. This is a coarsening of the vocabulary:
+several tokens are merged into one cell, and the KL divergence to a coarsening
+is a lower bound on the full divergence, monotone in $k$. Renormalizing the
+top-$k$ entries instead — dividing by their sum without the tail cell — is not
+a coarsening; it conditions on the top set, and it can over- or under-estimate
+the full divergence. A three-token example shows the direction: with
+$P = (0.5, 0.3, 0.2)$, $Q = (0.3, 0.5, 0.2)$ and $k = 2$, the renormalized
+loss is $0.25 \ln(5/3) \approx 0.128$ nats against a full KL of
+$0.2 \ln(5/3) \approx 0.102$ nats. Alternatively, $m$ sampled tokens per
+position give an unbiased estimate of the full divergence with variance $1/m$
+times that of one sample. `d2l.topk_compress(logits, k=32)` returns the indices,
+probabilities and tail; `d2l.kd_topk_loss` computes the tail-bucket loss, and
+the notebook checks that the tail-bucket KL is nondecreasing in $k$ and never
+exceeds the full KL, to $10^{-9}$ on a Zipf-like vocabulary of 1,000 entries.
+
+### The Compute Ledger <a id="kd-ledger" name="kd-ledger"></a>
+
+Every comparison in this chapter is made at equal tokens and converted to
+FLOPs through one ledger. `d2l.ComputeLedger` counts $2 N\_{\text{ne}}$ FLOPs
+per token generated or scored, where $N\_{\text{ne}}$ is the model's
+non-embedding parameter count from the scaling-laws chapter, and $6 N\_{\text{ne}}$ FLOPs per token trained, the forward-backward cost of
+[Scaling Laws](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws).
+Attention FLOPs are excluded and the exclusion is stated at every use. The
+worked instance: scoring 1,000 teacher tokens on a 1.7B model, with
+$N\_{\text{ne}} \approx 1.4 \times 10^9$, costs
+$2 \times 1.4 \times 10^9 \times 1{,}000 \approx 2.8 \times 10^{12}$ FLOPs, and
+training the 0.6B student on the same 1,000 tokens, with
+$N\_{\text{ne}} \approx 0.44 \times 10^9$, costs
+$6 \times 0.44 \times 10^9 \times 1{,}000 \approx 2.64 \times 10^{12}$ FLOPs.
+Because decode is memory-bound and prefill is compute-bound, every plot with a
+token or FLOP axis also reports wall-clock time for the same run, and the text
+says when the two orderings disagree. Teacher generation and trace costs are
+reported as "amortized" and included in an "all-in" column.
+
+Two boundaries of the white-box method are worth stating once. A teacher behind
+an API returns text only, so sequence-level distillation is the only option
+there; and mismatched tokenizers forbid logit matching altogether, which the
+exercise takes up with a vocabulary-agnostic sorted-probability loss
+(`d2l.uld_loss`). A teacher whose tokenizer matches the student's can supply
+either samples or distributions; the experiment below asks which is worth its
+storage.
+
+### What the Notebook Measures <a id="kd-notebook" name="kd-notebook"></a>
+
+The notebook asks whether, at matched student tokens, training on the teacher's
+distribution beats training on the teacher's samples, and how much of the
+distribution must be stored. The student is Qwen3-0.6B-Base with a rank-64
+LoRA on all linear layers; the teacher is Qwen3-1.7B in non-thinking mode
+(temperature 0.7, top-p 0.8, top-k 20), loaded only in the scoring cell that
+builds the top-32 cache and in the evaluation cell, never in the training cell.
+The prompts are 2,000 GSM8K-train prompts plus 1,000 generated `chain` prompts,
+trained for two epochs over the same sample file so that every arm sees
+identical tokens, at sequence length 512; AdamW uses a constant rate after
+warm-up, chosen once on the SFT-gold arm from $\\{5 \times 10^{-5}, 10^{-4}, 2 \times 10^{-4}\\}$ by validation loss and then reused.
+
+The arms are SFT on the human solutions, SFT on the teacher's samples
+(sequence-level), forward KL on the top-32 logits, reverse KL on the top-32,
+and JSD with $\alpha = 0.5$ on the top-32; full-vocabulary forward KL runs only
+on a T2 host with `full_ft=True`. Before any arm trains, a cell checks that the
+first 20 tokens of the teacher's and student's renderings agree: Qwen3's
+non-thinking template inserts an empty `<think></think>` block that the part's
+`d2l_chatml_v1` does not, and teacher samples are stored as text and re-rendered
+by `d2l.render_chat`. `d2l.kd_loss` is checked against `F.kl_div(...,
+log_target=True)` to $10^{-6}$ in fp32, its forward-KL gradient at $\kappa = 1$
+equals $q - p$ to $10^{-6}$, and JSD at $\alpha = 10^{-3}$ divided by $\alpha$
+is within 1% of forward KL while its $\alpha = 1 - 10^{-3}$ limit is within 1%
+of reverse KL. The averaged sampled gradient stays within three Monte Carlo
+standard errors of the full gradient, and the toy direction cell reproduces
+0.42, 0.3567 and 1.2040.
+
+The claims that survive the noise are made with three seeds: a distribution arm
+beats the sample arm at matched tokens only if its paired interval excludes
+zero and the seed ranges do not overlap, and the ranking among divergences on
+teacher prefixes is reported as "not resolved" unless the same test passes.
+Every arm reports accuracy with intervals on GSM8K test (greedy, 1,319 items,
+flagged public), on `test_unseen_templates` and `test_harder` (500 each),
+teacher-forced held-out loss, a reverse-KL estimate on student samples, pass@8,
+and the compute ledger with wall-clock time beside the FLOPs. The T1
+configuration is the whole notebook on the cached teacher; the T2 host adds
+only the full-vocabulary arm.
+
+<!-- Figure slot: fig_lm_kd_modes: the toy four-sequence densities with the forward and reverse fits, and the top-32 arms' answer histograms beside pass@8. -->
+<!-- Figure slot: fig_lm_kd_topk: fraction of the full forward KL captured against k, tail-bucket against renormalized, storage on a second axis. -->
+<!-- Figure slot: fig_lm_kd_cost: accuracy against all-in FLOPs per arm. -->
+<!-- Figure slot: fig_lm_kd_tokenizer: fraction of Qwen3 vocabulary strings present in the Qwen3.5 vocabulary. -->
+
+### Summary <a id="summary" name="summary"></a>
+
+- A distillation method chooses who generates prefixes, what labels each
+  position, and which divergence is minimized. Sequence-level distillation is
+  SFT on teacher samples; token-level distillation matches the teacher's
+  distribution on the teacher's own prefixes.
+- Forward KL is mass-covering, with a one-sample view as SFT and logit
+  gradient $q - p$ at $\kappa = 1$; reverse KL is mode-seeking and needs
+  student samples; generalized JSD with mixing $\alpha$ interpolates them.
+- The sequence forward KL decomposes into expected per-position KL under
+  teacher prefixes, and the reverse one under student prefixes. On the toy,
+  forward KL puts $0.42$ mass on sequences the teacher never emits; reverse KL
+  is finite only at $a \in \\{0, 1\\}$, with values 0.3567 and 1.2040 nats.
+- Full-vocabulary bf16 teacher logits cost 303,872 bytes per token (about
+  304 GB per million tokens); a top-32 cache is 194 bytes per token, a ratio of
+  about 1,566. Tail-bucket coarsening lower-bounds the full divergence and is
+  monotone in $k$; renormalized top-$k$ is not a coarsening.
+- The compute ledger charges $2 N\_{\text{ne}}$ FLOPs per scored or generated
+  token and $6 N\_{\text{ne}}$ per trained token; scoring 1,000 tokens on 1.7B
+  costs about $2.8 \times 10^{12}$ FLOPs and training the 0.6B student on them
+  about $2.64 \times 10^{12}$ FLOPs, excluding attention.
+- The notebook trains five arms at matched tokens with a cached top-32 teacher,
+  tests the divergences and the toy, and reports accuracy, pass@8, held-out
+  loss, student-sample reverse KL and all-in FLOPs with wall-clock time.
+
+### Exercises <a id="exercises" name="exercises"></a>
+
+1. **(derive) Top-k bias.** Derive the renormalized and full KL on the
+   three-token case $P = (0.5, 0.3, 0.2)$, $Q = (0.3, 0.5, 0.2)$, $k = 2$, and
+   find the smallest $k$ that keeps the tail-bucket gap under 1% on the
+   committed cache.
+1. **(derive) The temperature factor.** Derive the $\kappa^2$ factor in the
+   gradient of soft-target distillation and its effect on the gradient norm at
+   fixed teacher logits.
+1. **(measure) Sampling temperature.** Sweep the teacher's sampling
+   temperature and measure student accuracy at fixed student tokens; state
+   which temperature makes the sample arm closest to the distribution arms.
+1. **(measure) Cross-tokenizer coverage.** Measure the fraction of Qwen3
+   vocabulary strings present in the Qwen3.5 vocabulary
+   (`fig_lm_kd_tokenizer`) and estimate how much of the teacher's mass a
+   vocabulary-agnostic loss could see.
+1. **(check) The order of `F.kl_div`.** Call `F.kl_div` with the arguments
+   reversed and show the result is reverse KL; compare it with `d2l.kd_loss`.
+1. **(check) Tail-bucket monotonicity.** On the Zipf-like vocabulary, check
+   that the tail-bucket KL is nondecreasing in $k$ and never exceeds the full
+   KL, and that a renormalized top-$k$ loss can exceed it.
+1. **(open) Distillation across tokenizers.** Distill from a Qwen3.5-2B
+   teacher, whose vocabulary differs, with `d2l.uld_loss` over sorted
+   probabilities, and compare its accuracy and cost with sequence-level
+   distillation from the same teacher.
 
 ## On-Policy Distillation <a id="sec_lm_onpolicy_distillation" name="sec_lm_onpolicy_distillation"></a>
 

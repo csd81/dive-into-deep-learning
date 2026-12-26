@@ -48,45 +48,251 @@ when the chapter is written.
 
 ## Tool Calling <a id="sec_lm_tool_calling" name="sec_lm_tool_calling"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "10.1 Tool Calling · T1").
-Blueprint: docs/llm/blueprints/ch10_agents.md section 10.1.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+The chat model of [Working with Pretrained Language Models](24_chapter_lm-01-pretrained.md#chap_lm_pretrained)
+multiplies a three-digit number by a two-digit number and gets it wrong. Asked
+to use a calculator, it writes something no program can parse. A tool call is
+not a special faculty of the model: it is a structured assistant turn in the
+chat template, and the tool's answer is another turn. Calling a tool is
+therefore text generation, and its accuracy is measured like any other output.
+The opening cell sends 200 seeded products to Qwen3-1.7B with and without a
+calculator reachable through `d2l.tool_chat` and prints exact-match accuracy,
+the prompt-token overhead of the schema, and one rendered prompt. The questions
+of this section are how the call is represented, how a test measures it, and —
+once the call parses and the tool answers — how far the model should trust the
+text that comes back.
 
-**Idea:** A tool call is a structured assistant turn in the chat template and the tool's answer is another turn, so calling a tool is text generation and its accuracy is measured like any other output.
-**Opening:** The chat model of Chapter 1 multiplies a three-digit number by a two-digit number and gets it wrong, and when asked to use a calculator it writes something no program can parse. The concrete example is the opening cell: 200 seeded products, Qwen3-1.7B with and without a calculator reachable through `d2l.tool_chat`, exact-match accuracy, the prompt-token overhead of the schema, and one rendered prompt. The open question: once the call parses and the tool answers, how far should the model trust the text that comes back?
-**Teaches:**
-- The tool turn: a JSON schema per function rendered into the system prompt by the chat template (the `tools` argument of `apply_chat_template`), the call emitted as text inside `<tool_call>` (Qwen3) or as `<function=name>` with `<parameter=key>` lines (Qwen3.5), parsed by a parser that returns errors instead of raising, and the result returned as a tool turn; parallel calls as several blocks in one turn, dependent calls as two rounds; `tab_lm_tool_formats` with the two formats, their thinking defaults and their vocabularies.
-- The error taxonomy (`tab_lm_tool_errors`): no call, spurious call, syntax, truncation, unknown tool, schema, value, wrong selection, wrong count, execution; which errors the harness returns to the model as an `Error:` tool message with one retry.
-- Training data for tool use: synthetic traces kept only if they execute (three verification stages: format, execution, semantic), the trace mix (single call, parallel, dependent, abstention, error recovery); Toolformer's self-supervised insertion in one sentence and Gorilla's retrieval-aware API calling in one sentence (historical); the current signal is agentic RL (10.4) and synthetic traces at scale.
-- MCP as the protocol between models and tool servers: JSON-RPC 2.0 with `initialize`, `tools/list` and `tools/call`, a 30-line server and client, the printed token cost of 20 tool descriptions; one sentence on governance: MCP was donated to the Linux Foundation's Agentic AI Foundation in December 2025 together with AGENTS.md and goose.
-- Accuracy by name, by arguments and by execution, on a BFCL-style set with intervals clustered by function name.
-**Derivation:** none as a section result; two small ones with check cells. Toolformer's filter is a thresholded weighted log-likelihood ratio: keep a call if min(L(none), L(call text)) minus L(call and result) is at least a threshold, with the extra baseline ruling out gains from the call text alone; checked on 30 seeded arithmetic sentences with Qwen3-0.6B (a correct result gives positive gain, a corrupted one negative; sign fractions with a bootstrap interval). The per-turn SFT samples equal the masked full-sequence loss exactly when the template is prefix-stable; checked in fp32 on one trace with Qwen3.5-0.8B (agreement to 1e-4 relative, token equality of the two renderings) and shown to fail for Qwen3-0.6B (token sequences differ, loss gap printed).
-**Notebook:**
-1. Question: does SFT on executed synthetic traces raise call accuracy on held-in tool families, and what does it do to held-out families, to BFCL categories and to the abstention rate?
-2. Model and data: Qwen3-1.7B, non-thinking, greedy, at most 256 new tokens, batch 32; tools `calculator` (AST whitelist with exponent and result-size caps), `python` (10.3's sandbox) and `search_book` (2.4's retriever); 60 items per BFCL v3 category (simple, multiple, parallel, parallel-multiple, irrelevance; ids committed in `lm-bfcl-subset`, revision pinned, Apache-2.0) plus 100 held-in and 50 held-out synthetic items, about 450 in all; 2,000 to 3,000 verified traces from `d2l.make_tool_traces` over six training families, with `convert_currency`, `send_note` and every BFCL function held out (a cell asserts no training function name occurs in the subset).
-3. Fine-tune: LoRA rank 16, alpha 32, dropout 0.05, all linear layers, learning rate 2e-4 cosine with 3% warm-up, one epoch, batch 16, length 768, loss on target tokens only, seeds 0 and 1; Qwen3.5-2B in its native XML format as a no-fine-tune comparison.
-4. Checks: `d2l.function_to_schema` equals Transformers' `get_json_schema` on five functions; the parser round-trips 200 seeded (name, arguments) pairs in both formats (the documented counterexample: an argument containing `</tool_call>` breaks the non-greedy match); `d2l.validate_args` agrees with `jsonschema.validate` on 200 random schemas; the calculator agrees with `eval` on 1,000 seeded expressions and rejects `__import__('os')` and `9**9**9` within 10 ms; `d2l.bfcl_match` agrees with `bfcl-eval` on 200 outputs in at least 98%; `d2l.turn_samples` prompts equal `d2l.tool_chat`'s inference prompts token for token on 20 traces.
-5. Claim that survives noise: held-in families gain beyond the paired-bootstrap interval (cluster by function name) with the same sign for both seeds; BFCL categories and held-out families are reported with no direction asserted, and the base model is re-run once to expose bf16 batch nondeterminism (a few item flips are expected). Metrics: call accuracy, format-valid rate, error counts, rounds and tokens per item, repair rate after one retry.
-6. Reused pieces: `d2l.generate`, `d2l.BookRetriever.search` (a `Hit` NamedTuple with `chunk_id, score, rank, text, heading_path, scores`), `d2l.sft_train`, `d2l.paired_bootstrap`, `d2l.EvalResult`.
-7. T1 is the full configuration; if over budget cut traces to 2,000 and BFCL items to 40 per category.
-**Figures:** `fig_lm_tool_turn` (the annotated Qwen3 rendering of a tool turn: schema in the system prompt, call block, result as a user turn); `fig_lm_tc_accuracy` (grouped bars by category: base, with LoRA for both seeds, Qwen3.5-2B, 95% intervals) (plot); `fig_lm_tc_mcp` (sequence diagram of `initialize`, `tools/list`, `tools/call`). Tables `tab_lm_tool_formats`, `tab_lm_tool_errors`, `tab_lm_tc_trace_stats`.
-**Restate / forward:** `subsec_il_sft` (SFT as behaviour cloning, one sentence) and `subsec_il_error_bounds` (compounding error over turns, one sentence); `sec_rl_sequences` (the exercise on tool outputs in the trajectory, which 10.4 takes up); `sec_decoding` (sampling is unchanged). Forward: 10.2 (guaranteed parsing).
-**Exercises:** 7. Derive: why a format needs a schema and not only a grammar; the min() in Toolformer's filter; parallel calls as one turn against dependent calls as two rounds (turn counts). Measure: distractor tools (irrelevance accuracy as the tool list grows); rewriting one tool description by the three rules; `enable_thinking=True` on the same items. Check: fix a prefix-unstable template by hand and re-run the stability cell. Open: an MCP server for the book corpus, called by Qwen3-8B with paraphrased queries.
-**Writer notes:**
-- The model has no tool API, only a text convention; the schema's token cost is paid every turn, and a tool that returns 50 KB is a context bug. Results come back as user turns, so result text can be mistaken for instructions (10.5 owns the attack).
-- The wrong parser silently returns no calls; `tab_lm_tool_formats` and `d2l.parse_tool_calls(fmt=...)` make the choice explicit. BFCL names contain dots and types like `dict`, `float`, `tuple`; convert to JSON Schema (`object`, `number`, `array`).
-- Narrow tool fine-tuning can raise the spurious-call rate on irrelevance items (over-calling); report `E_SPURIOUS` next to accuracy. Greedy decoding hides sampling variance, not batch nondeterminism.
-- Reference implementations: Transformers `get_json_schema` and, where it exists in the pinned release, `tokenizer.parse_response` (skip with a printed note otherwise); vLLM's `--enable-auto-tool-choice --tool-call-parser hermes` for Qwen3 as the production parser, counting how many of the 450 generations it reads differently; `bfcl-eval` for scoring. Do not copy BFCL leaderboard numbers; the subset scores are not comparable (sampling, prompt format, AST-only).
-- MCP: pin the specification revision (2026-07-28 resolved on 28 October 2026) and the `mcp` package major version; the from-scratch server and client are the fallback if the SDK API moved. The governance sentence cites the AAIF announcement (primary); tool poisoning through descriptions is one sentence here and 10.5's subject.
-- Library additions (signatures): `d2l.parse_tool_calls(text, fmt='qwen3', schemas=None) -> (text, list[ToolCall])`; `d2l.ToolRegistry` with `.add(fn)`, `.schemas`, `.execute(call) -> str` (validates, runs, truncates to 2,000 characters, never raises), `.log`; `d2l.tool_chat(model, tokenizer, messages, registry, fmt='qwen3', max_rounds=4, enable_thinking=False, **sampling)`; `d2l.turn_samples(messages, tools, tokenizer, fmt)` (also 10.4's oracle); `d2l.load_bfcl(category, n=None, seed=0, revision=...)`; `d2l.make_tool_traces(n, seed, families=...)`. The BFCL v3 revision may be superseded by v4 (agentic categories); state that the v3 single-turn files are used and leave multi-turn to 10.5.
-- Settle at authoring: whether the production cell uses `peft` or `d2l.add_lora`; the blueprint says do not depend on `d2l.LoRALinear`'s constructor. Detail: blueprint ch10 §10.1.
-**Sources:**
-- Papers: [Toolformer](https://arxiv.org/abs/2302.04761) (self-supervised insertion; the filter of the derivation); [Gorilla](https://arxiv.org/abs/2305.15334) (retrieval-aware API calling; the origin of BFCL); [ToolACE](https://arxiv.org/abs/2409.00920) (verified synthetic function-calling data with complexity grading; the model for the trace generator); [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388) (tool use and the thinking switch).
-- Code and documentation: [Tool use in chat templates](https://huggingface.co/docs/transformers/chat_extras) (the `tools` argument and `get_json_schema`); [Model Context Protocol](https://modelcontextprotocol.io/) (the specification); [Qwen Function Calling](https://qwen.readthedocs.io/en/latest/framework/function_call.html) (parser conventions); [Gorilla repository](https://github.com/ShishirPatil/gorilla) (`bfcl-eval`); [BFCL leaderboard](https://gorilla.cs.berkeley.edu/leaderboard.html) and [BFCL v3 multi-turn post](https://gorilla.cs.berkeley.edu/blogs/13_bfcl_v3_multi_turn.html) (categories and AST scoring); Anthropic, [Donating the Model Context Protocol and establishing the Agentic AI Foundation](https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation) (the governance sentence).
-- Courses, tutorials and blogs: Anthropic, [Writing effective tools for AI agents](https://www.anthropic.com/engineering/writing-tools-for-agents); [Hugging Face MCP Course](https://huggingface.co/learn/mcp-course/unit0/introduction); [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/) (tool-use lecture).
--->
+### The Tool Turn <a id="tc-turn" name="tc-turn"></a>
+
+A tool is described by a JSON schema with a name, a description and typed
+parameters. The chat template renders that schema into the system prompt through
+its `tools` argument, and the model emits the call as ordinary text in the
+assistant turn. The format is model-specific. Qwen3 writes a JSON object inside
+`<tool_call>` tags; Qwen3.5 writes `<function=name>` with `<parameter=key>`
+lines. The two formats are not interchangeable, and the wrong parser does not
+raise: it returns no calls, and a run that ignores the count looks like a model
+that refuses to use tools. `d2l.parse_tool_calls(text, fmt='qwen3',
+schemas=...)` makes the choice explicit and returns the remaining text and a
+list of `ToolCall` records with errors instead of raising.
+
+The result comes back as a tool turn. Qwen3 renders it as a user turn with a
+`<tool_response>` block, Qwen3.5 in its own wrapper; either way the result is
+just text appended to the conversation. That has two consequences. The schema's
+token cost is paid on every turn, so a long list of tools is a permanent tax on
+the context; and a tool that returns 50 KB is a context bug, which is why
+`d2l.ToolRegistry.execute` truncates a result to 2,000 characters. The deeper
+consequence is that result text arrives in the same channel as instructions:
+the model cannot tell by syntax whether the tool returned data or an order, and
+prompt injection through a tool's output is the subject of
+[Evaluating and Securing Agents](#sec_lm_agent_eval). Parallel calls are
+several call blocks in one assistant turn; dependent calls need two rounds,
+since the second needs the first's result before it can be written.
+
+| format | call syntax | thinking default | parser |
+|---|---|---|---|
+| Qwen3 | JSON inside `<tool_call>` | non-thinking inserts an empty think block | `d2l.parse_tool_calls(fmt='qwen3')` |
+| Qwen3.5 | `<function=name>` with `<parameter=key>` lines | non-thinking template is prefix-stable | `d2l.parse_tool_calls(fmt='qwen35')` |
+
+`d2l.ToolRegistry` holds the callable functions and their schemas. `.add(fn)`
+derives the schema with `d2l.function_to_schema`; `.schemas` is what the
+template receives; `.execute(call)` validates the name and arguments, runs the
+function under the restricted environment, truncates the result and returns a
+string, never raising. Errors are classified so that they can be counted and,
+for the repairable ones, returned to the model.
+
+| error | meaning | goes back to the model? |
+|---|---|---|
+| `E_NONE` | no call when one was expected | no |
+| `E_SPURIOUS` | call on an item that needs none | no |
+| `E_SYNTAX` | malformed call block | yes, as `Error:` with one retry |
+| `E_TRUNC` | cut off by the token budget | yes, with one retry |
+| `E_UNKNOWN_TOOL` | name not in the schema | yes, with one retry |
+| `E_SCHEMA` | arguments do not match the schema | yes, with one retry |
+| `E_VALUE` | argument outside the allowed range | yes, with one retry |
+| `E_SELECTION` | wrong tool among the available ones | no |
+| `E_COUNT` | wrong number of calls | no |
+| `E_EXECUTION` | the tool raised or timed out | yes, with one retry |
+
+```python
+text, calls = d2l.parse_tool_calls(reply, fmt="qwen3", schemas=registry.schemas)
+for call in calls:                         # errors are recorded, never raised
+    result = registry.execute(call)        # validated, run, truncated to 2,000 chars
+    messages.append({"role": "tool", "content": result})
+```
+
+### Toolformer, Prefix Stableness and Training Data <a id="tc-training" name="tc-training"></a>
+
+Training data for tool use can be written by hand, searched in human text, or
+generated. Toolformer's self-supervised insertion is the historical form: it
+inserts a candidate call after a passage, computes the loss with and without the
+call and its result, and keeps the call when the gain exceeds a threshold. The
+filter is a thresholded weighted log-likelihood ratio,
+
+$$\min\left(L(\text{none}), L(\text{call text})\right) - L(\text{call and result}) \ge \tau,$$
+
+where the minimum rules out a gain that comes only from the call text appearing
+in the context. On 30 seeded arithmetic sentences with Qwen3-0.6B, a correct
+tool result gives a positive gain and a corrupted one a negative gain; the
+notebook reports the sign fractions with a bootstrap interval. Gorilla's
+retrieval-aware API calling is the other historical strand: retrieve the
+relevant API documentation before asking the model to call it.
+
+The current signal is different: synthetic traces at scale, kept only if they
+execute, and agentic reinforcement learning, which 10.4 takes up. A trace
+generator writes single calls, parallel calls, dependent two-round calls,
+abstentions where no tool should be called, and error-recovery turns. Every
+generated trace passes three verification stages before it can be used: format
+(it parses in the target format), execution (each call runs and returns the
+expected type of value), and semantic (the final answer answers the question).
+`d2l.make_tool_traces` generates traces over six training families, and a cell
+asserts that no training function name occurs among the held-out evaluation
+functions. The mix of trace types matters more than raw count: a generator that
+writes only successful single calls teaches over-calling on irrelevance items
+and cannot teach recovery from an `Error:` message.
+
+The per-turn samples used for training must be exact prefixes of the inference
+prompt. When a template is prefix-stable, rendering the full conversation and
+masking the completion loss per turn gives exactly the masked full-sequence
+loss; when it is not, re-rendering changes earlier tokens. Qwen3's non-thinking
+template inserts an empty `<think></think>` block at the last assistant position
+only, so it is not prefix-stable; Qwen3.5's non-thinking template is. The
+notebook checks the equality in fp32 on one trace with Qwen3.5-0.8B (agreement
+to $10^{-4}$ relative and token equality of the two renderings) and prints the
+token difference and loss gap for Qwen3-0.6B as the counter-example. The same
+fact shapes the token accounting of 10.3, the append-only rollouts of 10.4 and
+the prefix cache reuse of 13.4.
+
+### The Model Context Protocol <a id="tc-mcp" name="tc-mcp"></a>
+
+The Model Context Protocol (MCP) is the protocol between a model host and tool
+servers. It is JSON-RPC 2.0 with three calls that matter here: `initialize`
+negotiates capabilities, `tools/list` asks a server for its tool schemas, and
+`tools/call` invokes one. The notebook builds a 30-line server and client by
+hand, prints the token cost of 20 tool descriptions, and shows the sequence
+diagram of the three calls. The point is that the tool schemas still arrive as
+text in the prompt: MCP changes how tools are discovered and called by the
+host, not what the model sees. The specification revision is pinned
+(2026-07-28 as of this edition) and the `mcp` package's major version recorded;
+the from-scratch server and client are the fallback if the SDK API moved. MCP
+was donated to the Linux Foundation's Agentic AI Foundation in December 2025
+together with AGENTS.md and goose. Tools are described by text, so their
+descriptions are prompt text too: poisoning through a tool description is one
+sentence here and a subject of 10.5.
+
+### Accuracy, Errors and the Metrics <a id="tc-metrics" name="tc-metrics"></a>
+
+Tool calling is scored on three things that a single accuracy hides: the name
+of the function, the arguments it carries, and whether execution produces the
+right answer. `d2l.bfcl_match` compares a call with a reference the way the
+BFCL evaluator does, and a chart reports call accuracy, format-valid rate,
+error counts by class, rounds and tokens per item, and the repair rate after
+one retry. Intervals are clustered by function name, because items that call
+the same function share its difficulty and are not independent draws. Narrow
+fine-tuning on the training families can raise the spurious-call rate on
+irrelevance items, so `E_SPURIOUS` is printed next to accuracy rather than
+buried; greedy decoding removes sampling variance but not the bf16 batch
+nondeterminism that makes a few items flip between runs, so the base model is
+re-run once to expose it. BFCL names contain dots and types such as `dict`,
+`float` and `tuple`; they are converted to JSON Schema's `object`, `number` and
+`array` before the template sees them, and the subset scores are not comparable
+with the BFCL leaderboard because sampling, prompt format and the restricted
+calculator differ.
+
+### What the Notebook Measures <a id="tc-notebook" name="tc-notebook"></a>
+
+The notebook asks whether SFT on executed synthetic traces raises call accuracy
+on held-in tool families, and what it does to held-out families, BFCL
+categories and the abstention rate. The model is Qwen3-1.7B, non-thinking,
+greedy, at most 256 new tokens per call and batch size 32. The tools are
+`calculator` (an AST whitelist with exponent and result-size caps), `python`
+(10.3's sandbox) and `search_book` (2.4's retriever). Evaluation uses 60 items
+per BFCL v3 category — simple, multiple, parallel, parallel-multiple and
+irrelevance — with ids committed in `lm-bfcl-subset` at a pinned revision
+(Apache-2.0), plus 100 held-in and 50 held-out synthetic items, about 450 in
+all. Training uses 2,000 to 3,000 verified traces from `d2l.make_tool_traces`
+over six training families, holding out `convert_currency`, `send_note` and
+every BFCL function; a cell asserts that no training function name occurs in
+the evaluation subset. The LoRA has rank 16, alpha 32, dropout 0.05 on all
+linear layers, learning rate $2 \times 10^{-4}$ with cosine decay and 3%
+warm-up, one epoch, batch 16, length 768, loss on target tokens only, seeds 0
+and 1; Qwen3.5-2B in its native `<function=name>` format is the no-fine-tune
+comparison.
+
+The checks run before any score is read. `d2l.function_to_schema` must equal
+Transformers' `get_json_schema` on five functions; the parser must round-trip
+200 seeded (name, arguments) pairs in both formats, including the documented
+counterexample where an argument containing `</tool_call>` breaks a
+non-greedy match; `d2l.validate_args` must agree with `jsonschema.validate` on
+200 random schemas; the calculator must agree with `eval` on 1,000 seeded
+expressions and reject `__import__('os')` and `9**9**9` within 10 ms; and
+`d2l.bfcl_match` must agree with `bfcl-eval` on 200 outputs in at least 98% of
+cases. `d2l.turn_samples` is checked to produce prompts equal to
+`d2l.tool_chat`'s inference prompts token for token on 20 traces.
+
+The claims that survive the noise are narrow on purpose: the held-in families
+gain beyond the paired-bootstrap interval clustered by function name, with the
+same sign for both seeds; BFCL categories and held-out families are reported
+with no direction asserted; and the base model is re-run once to show its batch
+nondeterminism. The T1 configuration is the whole notebook; if over budget, the
+traces fall to 2,000 and the BFCL items to 40 per category.
+
+<!-- Figure slot: fig_lm_tool_turn: the annotated Qwen3 rendering of a tool turn: schema in the system prompt, call block, result as a user turn. -->
+<!-- Figure slot: fig_lm_tc_accuracy: grouped bars by category: base, with LoRA for both seeds, Qwen3.5-2B, 95% intervals. -->
+<!-- Figure slot: fig_lm_tc_mcp: sequence diagram of initialize, tools/list, tools/call. -->
+
+### Summary <a id="summary" name="summary"></a>
+
+- A tool call is a structured assistant turn in the chat template and the tool's
+  answer is a tool turn; calling a tool is text generation, measured like any
+  other output. Qwen3 writes JSON in `<tool_call>`, Qwen3.5 writes
+  `<function=name>` with `<parameter=key>` lines, and a wrong parser returns no
+  calls silently.
+- `d2l.ToolRegistry` validates, executes, truncates to 2,000 characters and
+  never raises; syntax, truncation, unknown-tool, schema, value and execution
+  errors go back as an `Error:` message with one retry, while no call, spurious
+  call, wrong selection and wrong count are counted.
+- Toolformer's filter keeps an insertion when
+  $\min(L(\text{none}), L(\text{call text})) - L(\text{call and result}) \ge \tau$;
+  current data are execution-verified synthetic traces and agentic RL.
+- Per-turn samples equal the masked full-sequence loss exactly when the
+  template is prefix-stable; Qwen3.5's is, Qwen3's non-thinking template is not.
+- MCP is JSON-RPC 2.0 with `initialize`, `tools/list` and `tools/call`; the
+  schemas still reach the model as text, and tool descriptions are prompt text
+  that can be poisoned.
+- Accuracy is reported by name, arguments and execution with intervals
+  clustered by function name, beside format-valid rate, error counts, rounds,
+  tokens and the repair rate after one retry.
+- The notebook fine-tunes Qwen3-1.7B with LoRA on verified traces and holds out
+  `convert_currency`, `send_note` and every BFCL function, reporting held-in
+  gains and no direction for the held-out and BFCL categories.
+
+### Exercises <a id="exercises" name="exercises"></a>
+
+1. **(derive) Schema or grammar.** Explain why a tool format needs a schema and
+   not only a grammar, using one argument type that a grammar would admit and
+   the schema rejects.
+1. **(derive) The minimum in Toolformer's filter.** Derive why the minimum of
+   $L(\text{none})$ and $L(\text{call text})$ rules out a gain that comes only
+   from the inserted text, and construct a sentence where dropping the minimum
+   keeps a useless call.
+1. **(derive) Rounds of calls.** Count the turns taken by three parallel calls
+   and by three dependent calls, and say how the difference changes the token
+   cost of a trajectory.
+1. **(measure) Distractor tools.** Measure irrelevance accuracy and the
+   spurious-call rate as the number of distractor tools in the schema grows;
+   state where the context budget, rather than the model, becomes the limit.
+1. **(measure) Rewriting a tool description.** Rewrite one tool description
+   under the three rules — name by action, say when not to use, return what the
+   next step needs — and measure the change in call accuracy on its items.
+1. **(measure) Thinking on.** Run the same items with `enable_thinking=True`,
+   and report call accuracy, tokens per item and the change in the abstention
+   rate.
+1. **(check) Fixing a prefix-unstable template.** Make a prefix-unstable
+   template stable by hand, rerun the stability cell and show the per-turn and
+   full-sequence losses agree; state which token changed before the fix.
+1. **(open) An MCP server for the book.** Expose the book corpus as an MCP
+   server with `initialize`, `tools/list` and `tools/call`, and have Qwen3-8B
+   call it on paraphrased queries; report token cost, call accuracy and the
+   failures.
 
 ## Structured Outputs and Constrained Decoding <a id="sec_lm_structured_outputs" name="sec_lm_structured_outputs"></a>
 
