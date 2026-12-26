@@ -1136,12 +1136,12 @@ The configuration fields printed above, their symbols in this section, and where
 |---|---|---|
 | `hidden_size` | $d$ | width of the residual stream ([Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block)) |
 | `num_hidden_layers` | $L$ | layers; `layer_types` gives the kind of each |
-| `num_attention_heads`, `num_key_value_heads`, `head_dim` | $H$, $H_\textrm{kv}$, $d_h$ | query heads, key--value heads and head width of grouped-query attention ([Shrinking the KV Cache](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache-reduction)) |
+| `num_attention_heads`, `num_key_value_heads`, `head_dim` | $H$, $H\_\textrm{kv}$, $d\_h$ | query heads, key--value heads and head width of grouped-query attention ([Shrinking the KV Cache](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache-reduction)) |
 | `attn_output_gate` | | a sigmoid gate on the output of each head, the remedy for attention sinks of [Axis 3: Sliding Windows and Attention Sinks](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-sinks) |
 | `sliding_window` | $w$ | positions that a sliding layer attends to |
-| `linear_num_key_heads`, `linear_key_head_dim` | $H_k$, $d_k$ | key heads of a recurrent layer and their width |
-| `linear_num_value_heads`, `linear_value_head_dim` | $H_v$, $d_v$ | value heads and their width; each head keeps a $d_k \times d_v$ state |
-| `linear_conv_kernel_dim` | $k_c$ | width of a recurrent layer's causal convolution over queries, keys and values |
+| `linear_num_key_heads`, `linear_key_head_dim` | $H\_k$, $d\_k$ | key heads of a recurrent layer and their width |
+| `linear_num_value_heads`, `linear_value_head_dim` | $H\_v$, $d\_v$ | value heads and their width; each head keeps a $d\_k \times d\_v$ state |
+| `linear_conv_kernel_dim` | $k\_c$ | width of a recurrent layer's causal convolution over queries, keys and values |
 | `mamba_ssm_dtype` | | dtype of the recurrent state |
 | `num_kv_shared_layers` | | last layers, which reuse earlier keys and values |
 | `use_double_wide_mlp` | | twice the MLP width on those layers |
@@ -1167,27 +1167,27 @@ family.
 #### Parameters of Qwen3.5-2B <a id="parameters-of-qwen3-5-2b" name="parameters-of-qwen3-5-2b"></a>
 
 Can we predict the 1,881,825,088 parameters of Qwen3.5-2B from these fields?
-Take $V$ embedding rows of width $d$ with a tied output layer, $L_f$
-full-attention layers and $L_l$ recurrent layers. Each layer has a part that
+Take $V$ embedding rows of width $d$ with a tied output layer, $L\_f$
+full-attention layers and $L\_l$ recurrent layers. Each layer has a part that
 moves information between positions, attention in the one kind and Gated
-DeltaNet in the other, with $A_f$ or $A_l$ parameters. It also has a gated
+DeltaNet in the other, with $A\_f$ or $A\_l$ parameters. It also has a gated
 MLP of three matrices between the widths $d$ and $f$, and two normalizations
 of $d$ weights each. With a final normalization, the model has
 
 $$
-P = Vd + L_f\\,(A_f + 3df + 2d) + L_l\\,(A_l + 3df + 2d) + d
+P = Vd + L\_f\\,(A\_f + 3df + 2d) + L\_l\\,(A\_l + 3df + 2d) + d
 $$
 
 <p align="right">(18.1.1)</p>
 
 <a id="eq_lm_hf_params" name="eq_lm_hf_params"></a>
 
-parameters. [Table: The parameters of the attention part of a full-attention layer and of…](#tab_lm_hf_mixer) counts $A_f$ and $A_l$ part by part,
+parameters. [Table: The parameters of the attention part of a full-attention layer and of…](#tab_lm_hf_mixer) counts $A\_f$ and $A\_l$ part by part,
 so that every line can be checked by hand. Two widths in it are new. A
-recurrent layer projects its input to queries and keys for $H_k$ heads of
-width $d_k$ and to values for $H_v$ heads of width $d_v$, which together
-have the width $C = 2 H_k d_k + H_v d_v = 6{,}144$. It also projects its
-input to an output gate as wide as the values, $U = H_v d_v = 2{,}048$.
+recurrent layer projects its input to queries and keys for $H\_k$ heads of
+width $d\_k$ and to values for $H\_v$ heads of width $d\_v$, which together
+have the width $C = 2 H\_k d\_k + H\_v d\_v = 6{,}144$. It also projects its
+input to an output gate as wide as the values, $U = H\_v d\_v = 2{,}048$.
 
 The parameters of the attention part of a full-attention layer and of the Gated DeltaNet part of a recurrent layer, in the symbols of [Table: The configuration fields printed above, their symbols in this…](#tab_lm_hf_config) and as numbers for Qwen3.5-2B.
 
@@ -1195,18 +1195,18 @@ The parameters of the attention part of a full-attention layer and of the Gated 
 
 | part | parameters | Qwen3.5-2B |
 |---|---|---|
-| query projection, with the output gate | $2\\,d H d_h$ | 8,388,608 |
-| key and value projections | $2\\,d H_\textrm{kv} d_h$ | 2,097,152 |
-| output projection | $H d_h d$ | 4,194,304 |
-| normalization of queries and of keys | $2 d_h$ | 512 |
-| **attention, $A_f$** | | **14,680,576** |
+| query projection, with the output gate | $2\\,d H d\_h$ | 8,388,608 |
+| key and value projections | $2\\,d H\_\textrm{kv} d\_h$ | 2,097,152 |
+| output projection | $H d\_h d$ | 4,194,304 |
+| normalization of queries and of keys | $2 d\_h$ | 512 |
+| **attention, $A\_f$** | | **14,680,576** |
 | projections to queries, keys and values | $d C$ | 12,582,912 |
 | projection to the output gate | $d U$ | 4,194,304 |
-| short convolution over queries, keys and values | $C k_c$ | 24,576 |
-| decay and write strength of each value head | $2\\,d H_v$ | 65,536 |
+| short convolution over queries, keys and values | $C k\_c$ | 24,576 |
+| decay and write strength of each value head | $2\\,d H\_v$ | 65,536 |
 | output projection | $U d$ | 4,194,304 |
-| two constants per head, one normalization | $2 H_v + d_v$ | 160 |
-| **Gated DeltaNet, $A_l$** | | **21,061,792** |
+| two constants per head, one normalization | $2 H\_v + d\_v$ | 160 |
+| **Gated DeltaNet, $A\_l$** | | **21,061,792** |
 
 One entry needs a word. The query projection of a full-attention layer is
 twice as wide as usual, because it also produces the output gate. Even so, a
@@ -1217,8 +1217,8 @@ $3 \cdot 2048 \cdot 6144 = 37{,}748{,}736$ parameters, which is 72% of the
 its MLPs.
 
 `config_params` is [Eq. 18.1.1](#eq_lm_hf_params) in code. The equation is the
-loop over `_hf_layers`: the inner function `attention` returns $A_f$, and
-the branch for `linear_attention` adds $A_l$. Everything else extends the
+loop over `_hf_layers`: the inner function `attention` returns $A\_f$, and
+the branch for `linear_attention` adds $A\_l$. Everything else extends the
 count to the fields of Gemma 4, to the head for multi-token prediction and
 to the vision tower, and can be skipped at a first reading. The function
 refuses a configuration whose layout it does not know, such as a mixture of
@@ -1469,21 +1469,21 @@ a window of 512 positions. Both models run in bf16, at two bytes per number.
 #### Weights, Caches and State <a id="weights-caches-and-state" name="weights-caches-and-state"></a>
 
 Each attention layer caches one key and one value vector of
-$H_\textrm{kv} d_h$ numbers per token ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)). The smallest
+$H\_\textrm{kv} d\_h$ numbers per token ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)). The smallest
 case is one full-attention layer of Qwen3.5-2B: 2 key--value heads of width
 256 at $b = 2$ bytes per number cache
 $2 \cdot 2 \cdot 256 \cdot 2 = 2{,}048$ bytes per token. A sliding layer
 caches by the same rule, but only for the positions in its window. A
-recurrent layer caches nothing per token. It keeps a state of $H_v d_k d_v$
+recurrent layer caches nothing per token. It keeps a state of $H\_v d\_k d\_v$
 numbers and the last inputs of its convolution. For $B$ sequences of $n$
 tokens the model then needs
 
 $$
 \begin{aligned}
-M(n, B) = bP &+ B \Big[ \sum_{\textrm{full}} 2 H_\textrm{kv} d_h\\, b\\, n
-+ \sum_{\textrm{sliding}} 2 H_\textrm{kv} d_h\\, b \min(n, w_c)
-+ L_l\\,(H_v d_k d_v\\, s + C k_c\\, b) \Big] \\
-&+ \textrm{Act}(n, B) + B\\, n_\textrm{out} V b
+M(n, B) = bP &+ B \Big[ \sum\_{\textrm{full}} 2 H\_\textrm{kv} d\_h\\, b\\, n
++ \sum\_{\textrm{sliding}} 2 H\_\textrm{kv} d\_h\\, b \min(n, w\_c)
++ L\_l\\,(H\_v d\_k d\_v\\, s + C k\_c\\, b) \Big] \\
+&+ \textrm{Act}(n, B) + B\\, n\_\textrm{out} V b
 \end{aligned}
 $$
 
@@ -1495,15 +1495,15 @@ bytes. The formula is long, and each of its terms is simple. The first term
 is the weights, $P$ parameters at $b$ bytes each. The bracket is the memory
 of one sequence, and it has three parts. The first two are the caches of the
 full and of the sliding layers that keep one. The third is what each of the
-$L_l$ recurrent layers remembers: its state, at $s$ bytes per number, and
-the last $k_c$ inputs of its convolution, each of the width $C$ of queries,
+$L\_l$ recurrent layers remembers: its state, at $s$ bytes per number, and
+the last $k\_c$ inputs of its convolution, each of the width $C$ of queries,
 keys and values together. $\textrm{Act}$ stands for the activations of a
-forward pass, and the last term for the logits of the $n_\textrm{out}$
+forward pass, and the last term for the logits of the $n\_\textrm{out}$
 positions that are kept, over a vocabulary of $V$ entries. Two constants
 follow the library, and both can be forgotten once they are in the formula.
 A window of $w = 512$ covers the current token and 511 earlier ones, so
-$w_c = w - 1$ positions are cached. And although a causal convolution of
-width 4 needs three earlier inputs, all $k_c = 4$ are kept.
+$w\_c = w - 1$ positions are cached. And although a causal convolution of
+width 4 needs three earlier inputs, all $k\_c = 4$ are kept.
 
 `config_memory` returns these terms one by one, with the bracket split into
 cache and state. Its loop over `_hf_layers` is the bracket of
@@ -2147,17 +2147,17 @@ cannot finish faster than the bandwidth $\beta$ delivers its bytes. One step
 of our models reads
 
 $$
-R(n) = b\\,(P - P_g) + \textrm{KV}_\textrm{read}(n) + 2S
+R(n) = b\\,(P - P\_g) + \textrm{KV}\_\textrm{read}(n) + 2S
 $$
 
 <p align="right">(18.1.3)</p>
 
 <a id="eq_lm_hf_decode_bytes" name="eq_lm_hf_decode_bytes"></a>
 
-bytes and takes at least $R(n) / \beta$. Here $P_g$ counts the parameters
+bytes and takes at least $R(n) / \beta$. Here $P\_g$ counts the parameters
 that are gathered, that is, looked up and not multiplied, which is Gemma's
 per-layer table. (The ordinary embedding is looked up as well, but it is
-read in full as the output layer.) $\textrm{KV}_\textrm{read}$ is the cache
+read in full as the output layer.) $\textrm{KV}\_\textrm{read}$ is the cache
 that the layers attend to. For Gemma it includes the 20 sharing layers,
 which read the caches of layers 13 and 14 again. $S$ is the recurrent state
 in bytes, read and written once per step. `bytes_read` evaluates the
@@ -2534,8 +2534,8 @@ thousands of kernel launches.
        and values with 8 heads of width 256 at $n = 4{,}096$, $8{,}192$ and
        $16{,}384$ positions, once with `is_causal=True` and once with the
        causal rule as a Boolean mask of shape $(n, n)$. Measure the peak
-       memory of each call and fit the difference to $c_2 n^2 + c_1 n$
-       bytes. Is $c_2$ the two bytes per pair of the text?
+       memory of each call and fit the difference to $c\_2 n^2 + c\_1 n$
+       bytes. Is $c\_2$ the two bytes per pair of the text?
     1. For a prefill of Gemma 4 E2B, the comparison in the text prints the
        reference's peak minus the fused one as 1.00 $n^2$ bytes at 16,384
        tokens and as 1.15 $n^2$ at 32,768. The text explains the step by
@@ -2743,8 +2743,8 @@ whether the output layer is tied to the embedding. Two can be learned only
 from the source code of the reference implementation: where QK-norm is
 applied, and which coordinates RoPE rotates together.
 [Table: Settings in which Qwen3-0.6B differs from `d2l.GPT` built at the same…](#tab_lm_qwen3_gaps) lists both kinds. Here $d$ is the width of the
-model, $H$ the number of query heads, $d_h$ the width of one head, and
-$\theta$ the base of the RoPE frequencies $\omega_i = \theta^{-2i/d_h}$.
+model, $H$ the number of query heads, $d\_h$ the width of one head, and
+$\theta$ the base of the RoPE frequencies $\omega\_i = \theta^{-2i/d\_h}$.
 
 Settings in which Qwen3-0.6B differs from `d2l.GPT` built at the same width, depth and number of heads. The last row differs within the Qwen3 family.
 
@@ -2752,12 +2752,12 @@ Settings in which Qwen3-0.6B differs from `d2l.GPT` built at the same width, dep
 
 | setting | `d2l.GPT` | Qwen3-0.6B |
 |:--|:--|:--|
-| head width $d_h$ | $d/H = 64$ | 128 |
-| query width $H d_h$ | 1,024 | 2,048 |
+| head width $d\_h$ | $d/H = 64$ | 128 |
+| query width $H d\_h$ | 1,024 | 2,048 |
 | projections | one fused `W_qkv` | `q_proj`, `k_proj`, `v_proj` |
 | QK-norm | none | RMSNorm per head, before RoPE |
 | RoPE base $\theta$ | $10^4$ | $10^6$ |
-| RoPE coordinate pairs | $(2i, 2i+1)$ | $(i, i + d_h/2)$ |
+| RoPE coordinate pairs | $(2i, 2i+1)$ | $(i, i + d\_h/2)$ |
 | feed-forward width | $\mathrm{round}(8d/3) = 2{,}731$ | 3,072 |
 | RMSNorm $\epsilon$ | $10^{-5}$ | $10^{-6}$ |
 | output layer | tied to the embedding | tied; untied in Qwen3-8B |
@@ -2775,11 +2775,11 @@ and hands the result to the fused attention kernel
 `F.scaled_dot_product_attention`, and it changes what `qkv` computes. The
 fourteen lines of `qkv` hold the idea of the port's model code, and the
 constructor around them is plumbing. Three matrices `W_q`, `W_k` and `W_v`
-produce $H$ query heads and $H_\textrm{kv}$ key and value heads of an
-explicit width `head_dim`, so the query width $H d_h$ need not equal the
+produce $H$ query heads and $H\_\textrm{kv}$ key and value heads of an
+explicit width `head_dim`, so the query width $H d\_h$ need not equal the
 width of the model. With `qk_norm`, the query and the key of each head pass
 through an RMSNorm before they are rotated, which keeps the attention logits
-from growing with the weights. One vector of $d_h$ gains serves all heads.
+from growing with the weights. One vector of $d\_h$ gains serves all heads.
 
 A second method, `forward_step`, serves generation with a KV cache as in
 [The Cached Forward Pass](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-cached-forward): it writes the keys and values of
@@ -2789,8 +2789,8 @@ stored so far.
 One function precedes the class, and it looks superfluous.
 `qwen3_rope_tables` is the port's table of rotation angles. It differs from
 the book's `d2l.rope_tables` in one expression: the frequencies are computed
-as $1/\theta^{2i/d_h}$, the way Transformers computes them, and not as the
-book's $\theta^{-2i/d_h}$. On paper the two are the same number, and to keep
+as $1/\theta^{2i/d\_h}$, the way Transformers computes them, and not as the
+book's $\theta^{-2i/d\_h}$. On paper the two are the same number, and to keep
 a second function for the sake of this difference looks like pedantry.
 [End-to-End Agreement](#subsec_lm_port_end_to_end) measures what the difference does in
 fp32.
@@ -3149,7 +3149,7 @@ Figure: The weight map from the checkpoint of Qwen3-0.6B (left) to… shows both
 renames. The four marked tensors are the hard part of the port, because
 getting them wrong produces no error message.
 
-![The weight map from the checkpoint of Qwen3-0.6B (left) to `d2l.Qwen3GPT` (right). Most tensors are renamed. The rows of `q_proj` and `k_proj` and the gains of `q_norm` and `k_norm` are also permuted within each head (P), because Transformers rotates the coordinate pairs $(i, i + d_h/2)$ and the book rotates the pairs $(2i, 2i+1)$. The inset shows the permutation for one head of width $d_h = 8$.](img/mdl-lm-pretrained-weight-map.svg)
+![The weight map from the checkpoint of Qwen3-0.6B (left) to `d2l.Qwen3GPT` (right). Most tensors are renamed. The rows of `q_proj` and `k_proj` and the gains of `q_norm` and `k_norm` are also permuted within each head (P), because Transformers rotates the coordinate pairs $(i, i + d\_h/2)$ and the book rotates the pairs $(2i, 2i+1)$. The inset shows the permutation for one head of width $d\_h = 8$.](img/mdl-lm-pretrained-weight-map.svg)
 
 <a id="fig_lm_weight_map" name="fig_lm_weight_map"></a>
 
@@ -3158,30 +3158,30 @@ getting them wrong produces no error message.
 RoPE rotates pairs of coordinates of each query and key by an angle
 proportional to the position ([Rotary Position Embeddings](16_chapter_attention-02-positional-information.md#subsec_pos-rope)). Which coordinates
 form a pair is a convention, and a model's weights are trained under one of
-them. The book pairs neighbors: its rotation $\mathbf{R}_t$ at position $t$
-turns the pair $(x_{2i}, x_{2i+1})$ by the angle $t\\,\omega_i$. Transformers
-pairs the two halves of the vector: its rotation $\mathbf{R}'_t$ turns
-$(x_i, x_{i+d_h/2})$ by the same angle. Weights trained under one convention
+them. The book pairs neighbors: its rotation $\mathbf{R}\_t$ at position $t$
+turns the pair $(x\_{2i}, x\_{2i+1})$ by the angle $t\\,\omega\_i$. Transformers
+pairs the two halves of the vector: its rotation $\mathbf{R}'\_t$ turns
+$(x\_i, x\_{i+d\_h/2})$ by the same angle. Weights trained under one convention
 and run under the other have the wrong coordinates rotated together, and
 every shape still fits.
 
 The remedy is to reorder the coordinates once, in the weights. Let
 $\mathbf{P}$ be the permutation that moves the two members of each
-Transformers pair next to each other, $(\mathbf{P}\mathbf{x})_{2i} = x_i$
-and $(\mathbf{P}\mathbf{x})_{2i+1} = x_{i+d_h/2}$. For $d_h = 4$ it sends
-$(x_0, x_1, x_2, x_3)$ to $(x_0, x_2, x_1, x_3)$: the Transformers pairs
-$(x_0, x_2)$ and $(x_1, x_3)$ now sit where the book expects its pairs.
+Transformers pair next to each other, $(\mathbf{P}\mathbf{x})\_{2i} = x\_i$
+and $(\mathbf{P}\mathbf{x})\_{2i+1} = x\_{i+d\_h/2}$. For $d\_h = 4$ it sends
+$(x\_0, x\_1, x\_2, x\_3)$ to $(x\_0, x\_2, x\_1, x\_3)$: the Transformers pairs
+$(x\_0, x\_2)$ and $(x\_1, x\_3)$ now sit where the book expects its pairs.
 Rotating in the book's way after the permutation is then the same as
 rotating in Transformers' way before it. Since a permutation matrix is
 orthogonal, the score of a query $\mathbf{q}$ at position $s$ and a key
 $\mathbf{k}$ at position $t$ is preserved:
 
 $$
-\mathbf{R}_t \mathbf{P} = \mathbf{P} \mathbf{R}'_t,
+\mathbf{R}\_t \mathbf{P} = \mathbf{P} \mathbf{R}'\_t,
 \qquad
-(\mathbf{R}_s \mathbf{P}\mathbf{q})^\top (\mathbf{R}_t \mathbf{P}\mathbf{k})
-= (\mathbf{R}'_s \mathbf{q})^\top \mathbf{P}^\top \mathbf{P}\\, \mathbf{R}'_t \mathbf{k}
-= (\mathbf{R}'_s \mathbf{q})^\top (\mathbf{R}'_t \mathbf{k}).
+(\mathbf{R}\_s \mathbf{P}\mathbf{q})^\top (\mathbf{R}\_t \mathbf{P}\mathbf{k})
+= (\mathbf{R}'\_s \mathbf{q})^\top \mathbf{P}^\top \mathbf{P}\\, \mathbf{R}'\_t \mathbf{k}
+= (\mathbf{R}'\_s \mathbf{q})^\top (\mathbf{R}'\_t \mathbf{k}).
 $$
 
 <p align="right">(18.2.1)</p>
@@ -3190,7 +3190,7 @@ $$
 
 Permuted queries and keys under the book's rotation thus give the attention
 scores that Transformers computes. Since
-$\mathbf{P}\mathbf{q} = (\mathbf{P}\mathbf{W}_q)\mathbf{x}$, we obtain them
+$\mathbf{P}\mathbf{q} = (\mathbf{P}\mathbf{W}\_q)\mathbf{x}$, we obtain them
 by permuting the rows of `q_proj` and `k_proj` within each head.
 
 One operation stands between the projection and the rotation, namely
@@ -3198,8 +3198,8 @@ QK-norm. RMSNorm divides its input by the root mean square of the
 coordinates, which no permutation changes, and multiplies each coordinate
 by its own gain. It commutes with $\mathbf{P}$ only if the gains
 $\boldsymbol{\gamma}$ move with their coordinates,
-$\mathbf{P}\\,\mathrm{RMSNorm}_{\boldsymbol{\gamma}}(\mathbf{x}) =
-\mathrm{RMSNorm}_{\mathbf{P}\boldsymbol{\gamma}}(\mathbf{P}\mathbf{x})$,
+$\mathbf{P}\\,\mathrm{RMSNorm}\_{\boldsymbol{\gamma}}(\mathbf{x}) =
+\mathrm{RMSNorm}\_{\mathbf{P}\boldsymbol{\gamma}}(\mathbf{P}\mathbf{x})$,
 so the gains of `q_norm` and `k_norm` must be permuted as well. Values are
 never rotated, and `v_proj` and `o_proj` stay as they are.
 
@@ -3491,11 +3491,11 @@ itself (subscript HF, for Hugging Face) is from them, and how far our port
 is:
 
 $$
-e^b_\textrm{HF} = \textrm{mean}\\,\bigl|\mathbf{L}^b_\textrm{HF} - \mathbf{L}^{64}\bigr|,
+e^b\_\textrm{HF} = \textrm{mean}\\,\bigl|\mathbf{L}^b\_\textrm{HF} - \mathbf{L}^{64}\bigr|,
 \qquad
-e^b_\textrm{ours} = \textrm{mean}\\,\bigl|\mathbf{L}^b_\textrm{ours} - \mathbf{L}^{64}\bigr|,
+e^b\_\textrm{ours} = \textrm{mean}\\,\bigl|\mathbf{L}^b\_\textrm{ours} - \mathbf{L}^{64}\bigr|,
 \qquad
-\textrm{accept if } e^b_\textrm{ours} \le 1.5\\, e^b_\textrm{HF}.
+\textrm{accept if } e^b\_\textrm{ours} \le 1.5\\, e^b\_\textrm{HF}.
 $$
 
 <p align="right">(18.2.2)</p>
@@ -3508,7 +3508,7 @@ Transformers is at the same precision, up to a factor. The factor 1.5 is a
 convention, as 5% is for significance tests.
 
 The 32 prompts are a sample, and other prompts would give another ratio
-$e^b_\textrm{ours} / e^b_\textrm{HF}$. How different could it be? We have no
+$e^b\_\textrm{ours} / e^b\_\textrm{HF}$. How different could it be? We have no
 second sample, so we draw new ones from the first: 32 of our prompts, with
 replacement, 2,000 times, each time taking the same prompts for both errors.
 The central 95% of the resulting ratios is our interval. The procedure is
@@ -3663,7 +3663,7 @@ ratio means little.
 #### Rotary Angles at Long Range <a id="rotary-angles-at-long-range" name="rotary-angles-at-long-range"></a>
 
 The port computes its rotary frequencies with Transformers' expression
-$1/\theta^{2i/d_h}$ and not with the book's $\theta^{-2i/d_h}$. We called
+$1/\theta^{2i/d\_h}$ and not with the book's $\theta^{-2i/d\_h}$. We called
 this pedantry and promised a measurement. In fp32 the two expressions need
 not round alike, and an angle is a frequency times a position, so a
 difference in the last bit of a frequency grows with the position. The
@@ -4289,8 +4289,8 @@ computed: the output of attention (`attn_out`), the residual stream once
 that output has been added (`resid_mid`), the output of the feed-forward
 network (`mlp_out`), and the stream after the block (`resid_post`).
 `collect_hiddens` captures them with forward hooks, and `layer_errors`
-computes the relative error $\\|\mathbf{A} - \mathbf{A}^{64}\\|_F /
-\\|\mathbf{A}^{64}\\|_F$ of each captured tensor $\mathbf{A}$ against the fp64
+computes the relative error $\\|\mathbf{A} - \mathbf{A}^{64}\\|\_F /
+\\|\mathbf{A}^{64}\\|\_F$ of each captured tensor $\mathbf{A}$ against the fp64
 reference $\mathbf{A}^{64}$, for every prompt, layer and capture point. The
 measure is relative because the stream grows by orders of magnitude from the
 first block to the last.
@@ -4811,19 +4811,19 @@ in fp32 against fp64, whatever precision it will run in.
        of the section accepts and that a test with real weights rejects.
        You need not have run the previous part to answer.
 
-1. **The permutation for a head of width 4.** Let $d_h = 4$ and let the
-   two frequencies be $\omega_0$ and $\omega_1$.
-    1. Write the book's rotation $\mathbf{R}_t$, Transformers' rotation
-       $\mathbf{R}'_t$, and the permutation $\mathbf{P}$ as $4 \times 4$
+1. **The permutation for a head of width 4.** Let $d\_h = 4$ and let the
+   two frequencies be $\omega\_0$ and $\omega\_1$.
+    1. Write the book's rotation $\mathbf{R}\_t$, Transformers' rotation
+       $\mathbf{R}'\_t$, and the permutation $\mathbf{P}$ as $4 \times 4$
        matrices, and verify
-       $\mathbf{R}_t \mathbf{P} = \mathbf{P} \mathbf{R}'_t$.
+       $\mathbf{R}\_t \mathbf{P} = \mathbf{P} \mathbf{R}'\_t$.
     1. Suppose the rows of `q_proj` are permuted and those of `k_proj` are
        not. Show that the score of a query $\mathbf{q}$ at position $s$
        and a key $\mathbf{k}$ at position $t$ still depends on the
        positions only through $t - s$, but equals
-       $\mathbf{q}^\top \mathbf{P}^\top \mathbf{R}_{t-s}\\, \mathbf{k}$
+       $\mathbf{q}^\top \mathbf{P}^\top \mathbf{R}\_{t-s}\\, \mathbf{k}$
        where the correct port computes
-       $\mathbf{q}^\top \mathbf{P}^\top \mathbf{R}_{t-s}\\, \mathbf{P}\mathbf{k}$.
+       $\mathbf{q}^\top \mathbf{P}^\top \mathbf{R}\_{t-s}\\, \mathbf{P}\mathbf{k}$.
        Already for $s = t$ the score is wrong. Which coordinates of the
        query and the key does it multiply together?
     1. Explain why `v_proj` and `o_proj` need no permutation, and why a
@@ -4854,7 +4854,7 @@ in fp32 against fp64, whatever precision it will run in.
        the correct port against the position. Explain why position 0 is
        exact.
     1. Describe how the error depends on the position beyond the first
-       few tokens. Use the largest frequency $\omega_0 = 1$ to explain why
+       few tokens. Use the largest frequency $\omega\_0 = 1$ to explain why
        a wrong pairing, unlike the differently rounded frequencies of the
        long-prompt experiment, needs no long range to do its damage.
 
@@ -5178,12 +5178,12 @@ forward pass already assigns a probability to every possible next token, and we
 can ask how that probability is divided among the label words. One forward pass
 then yields a number for every label, where a generated reply yields one word,
 and perhaps not one of ours. Let $x$ be the input to classify, a headline
-placed in some prompt, and let $t_y$ be the first token of the word for label
-$y$ as it would follow that prompt. With $z_t$ the logit of token $t$ at the
+placed in some prompt, and let $t\_y$ be the first token of the word for label
+$y$ as it would follow that prompt. With $z\_t$ the logit of token $t$ at the
 position after the prompt, we define
 
 $$
-p(y \mid x) = \frac{\exp(z_{t_y})}{\sum_{y'} \exp(z_{t_{y'}})},
+p(y \mid x) = \frac{\exp(z\_{t\_y})}{\sum\_{y'} \exp(z\_{t\_{y'}})},
 $$
 
 <p align="right">(18.3.1)</p>
@@ -5354,7 +5354,7 @@ def label_mass(model, tokenizer, texts, ids):
     return np.array(mass)
 ```
 
-Which token is $t_y$? Tokens of this vocabulary carry their leading space: in
+Which token is $t\_y$? Tokens of this vocabulary carry their leading space: in
 `Topic: Sports` the word is one token, and the space is part of it. A newline
 is a token of its own, and the word after it has no space. So the answer
 depends on what precedes the label, and this is the difference between the two
@@ -6668,15 +6668,15 @@ the prompt induces,
 $$\log p(y \mid x) = \log q(x \mid y) + \log \pi(y) - \log Z(x),$$
 
 where $q(x \mid y)$ measures how well the headline fits label $y$, and $Z(x)$
-normalizes. Now replace the headline by an input $x_0$ without content, such as
-`N/A`. If such an input fits every label equally well, $q(x_0 \mid y) = c$, the
+normalizes. Now replace the headline by an input $x\_0$ without content, such as
+`N/A`. If such an input fits every label equally well, $q(x\_0 \mid y) = c$, the
 read-out returns the prior,
-$\log p(y \mid x_0) = \log \pi(y) + \textrm{const}$. This is the bold step of
+$\log p(y \mid x\_0) = \log \pi(y) + \textrm{const}$. This is the bold step of
 the argument, and we will test it. Subtracting the prior from the first
 equation leaves
 
 $$
-\log p_\textrm{cal}(y \mid x) = \log p(y \mid x) - \log p(y \mid x_0) + \textrm{const},
+\log p\_\textrm{cal}(y \mid x) = \log p(y \mid x) - \log p(y \mid x\_0) + \textrm{const},
 $$
 
 <p align="right">(18.3.2)</p>
@@ -6684,7 +6684,7 @@ $$
 <a id="eq_lm_ctx_calibration" name="eq_lm_ctx_calibration"></a>
 
 which is the posterior under a uniform prior. Take two labels with
-$p(\cdot \mid x) = (0.6, 0.4)$ and $p(\cdot \mid x_0) = (0.8, 0.2)$. The ratios
+$p(\cdot \mid x) = (0.6, 0.4)$ and $p(\cdot \mid x\_0) = (0.8, 0.2)$. The ratios
 are $(0.75, 2)$, which normalize to $(0.27, 0.73)$. The prompt favored the
 first label so strongly that a probability of 0.6 for it is evidence for the
 second, and the prediction flips.
@@ -6804,7 +6804,7 @@ model the demonstrated label ends with 7 to 17% of the predictions, less than
 its fair quarter, in every draw. Here the bold step fails: the content-free
 input is not neutral. A model with nothing to read copies the one label it has
 seen more readily than it does when a real headline stands in front of it. So
-$q(x_0 \mid y)$ favors the demonstrated label, the prior that we subtract is
+$q(x\_0 \mid y)$ favors the demonstrated label, the prior that we subtract is
 too strong, and Exercise [Contextual calibration, examined](#ex_lm_prompting-calibration) works out what
 follows.
 
@@ -7116,7 +7116,7 @@ examples, at many times the tokens per query.
     1. Write the constant in [Eq. 18.3.2](#eq_lm_ctx_calibration) as a sum over
        the labels. Does it depend on $x$, and can it change a prediction?
     1. Suppose the content-free input carries evidence,
-       $q(x_0 \mid y) = c(y)$. Show that the calibrated distribution
+       $q(x\_0 \mid y) = c(y)$. Show that the calibrated distribution
        keeps a bias $-\log c(y)$. Which rows of the draw-by-draw table of
        [Contextual Calibration](#subsec_lm_calibration) look like such a bias?
     1. Calibration adds one constant per class to the logits. Show that
@@ -7605,11 +7605,11 @@ and 500 exam questions get theirs in [Rankings under Different Conventions](#sub
 #### Continuations and the Token Boundary <a id="continuations-and-the-token-boundary" name="continuations-and-the-token-boundary"></a>
 
 The score of a choice is the log-probability of its tokens given the prompt.
-If the choice $c$ adds the tokens $c_1, \ldots, c_m$ to the prompt $x$, the
+If the choice $c$ adds the tokens $c\_1, \ldots, c\_m$ to the prompt $x$, the
 chain rule gives
 
 $$
-\ell(c \mid x) = \log P(c \mid x) = \sum_{t=1}^{m} \log p(c_t \mid x, c_{\lt t}),
+\ell(c \mid x) = \log P(c \mid x) = \sum\_{t=1}^{m} \log p(c\_t \mid x, c\_{\lt t}),
 $$
 
 <p align="right">(18.4.1)</p>
@@ -7867,15 +7867,15 @@ fitting, the length of an answer should not count against it. The usual
 repair divides the sum by a length. Let us work out when that changes the
 prediction.
 
-Take two choices, $a$ with $l_a$ tokens and $b$ with fewer, $l_b \lt  l_a$, and
-let $m_a = \ell_a / l_a$ and $m_b = \ell_b / l_b$ be their mean
+Take two choices, $a$ with $l\_a$ tokens and $b$ with fewer, $l\_b \lt  l\_a$, and
+let $m\_a = \ell\_a / l\_a$ and $m\_b = \ell\_b / l\_b$ be their mean
 log-probabilities per token, both negative. The mean rule picks $a$ when
-$|m_a| \lt  |m_b|$. The sum rule picks $a$ when $l_a |m_a| \lt  l_b |m_b|$, which
+$|m\_a| \lt  |m\_b|$. The sum rule picks $a$ when $l\_a |m\_a| \lt  l\_b |m\_b|$, which
 asks for more, since $a$ is longer. The two rules disagree when the first
 condition holds and the second fails:
 
 $$
-1 \lt  \frac{|m_b|}{|m_a|} \lt  \frac{l_a}{l_b}.
+1 \lt  \frac{|m\_b|}{|m\_a|} \lt  \frac{l\_a}{l\_b}.
 $$
 
 <p align="right">(18.4.2)</p>
@@ -7893,7 +7893,7 @@ model gave each of the two tokens of `' carbon dioxide'` a log-probability of
 $-1.0$ nats, a sum of $-2.0$, and the single token of `' oxygen'` $-1.5$. The
 ratio 1.5 lies between 1 and 2, so the mean picks carbon dioxide and the sum
 picks oxygen. The correct answer loses for being two tokens long. In the
-plane of $|m_a|$ and $|m_b|$ the condition describes a wedge between two
+plane of $|m\_a|$ and $|m\_b|$ the condition describes a wedge between two
 lines through the origin, and the wedge opens as the lengths become more
 unequal. This gives us a prediction to test: the rules should disagree more
 often on items whose options differ more in length. When all choices have the
@@ -7963,7 +7963,7 @@ sum the two tokens of `' carbon dioxide'` come to $-7.8$ nats and the single
 token of `' oxygen'` to $-8.9$, so the longer answer leads by a nat in spite
 of its length. In the terms of [Eq. 18.4.2](#eq_lm_norm_flip) the means per
 token are $-3.9$ and $-8.9$. Their ratio is about 2.3, and the wedge ends at
-$l_a / l_b = 2$. The model prefers carbon dioxide by enough to make up for
+$l\_a / l\_b = 2$. The model prefers carbon dioxide by enough to make up for
 the second token, though not by much: had it found oxygen a little more than
 one nat more probable, the sum would have picked oxygen, as in our invented
 case.
@@ -8075,8 +8075,8 @@ the total surprisal by the number of bytes of the text. For a text of $B$
 bytes that a tokenizer splits into $T$ tokens,
 
 $$
-\textrm{bpb} = \frac{1}{B} \sum_{t=1}^{T} -\log_2 P(x_t \mid x_{\lt t})
-= \frac{T}{B} \log_2 \textrm{PPL},
+\textrm{bpb} = \frac{1}{B} \sum\_{t=1}^{T} -\log\_2 P(x\_t \mid x\_{\lt t})
+= \frac{T}{B} \log\_2 \textrm{PPL},
 $$
 
 <p align="right">(18.4.3)</p>
@@ -8084,7 +8084,7 @@ $$
 <a id="eq_lm_bpb" name="eq_lm_bpb"></a>
 
 where PPL is the perplexity per token. A model with a perplexity of 16 spends
-$\log_2 16 = 4$ bits on a token, and if its tokenizer makes one token of
+$\log\_2 16 = 4$ bits on a token, and if its tokenizer makes one token of
 every four bytes, $T/B = 0.25$, it spends 1 bit per byte. In that earlier
 section the tokenizers were our own. Here the matter is practical. The two
 model families have different tokenizers, with output layers of 151,936 and
@@ -8362,10 +8362,10 @@ all of its tokens. Each later window scores only its last `stride` tokens and
 uses the tokens before them as context, so that every token is scored once.
 
 A small case shows the pattern. Let the text have ten tokens
-$t_1, \ldots, t_{10}$ after the boundary token $t_0$, with `ctx_len` 4 and
-`stride` 2. The first window reads $t_0, \ldots, t_3$ and scores $t_1$ to
-$t_4$. The second reads $t_2, \ldots, t_5$ and scores $t_5$ and $t_6$, the
-third scores $t_7$ and $t_8$, and the fourth $t_9$ and $t_{10}$. Ten tokens
+$t\_1, \ldots, t\_{10}$ after the boundary token $t\_0$, with `ctx_len` 4 and
+`stride` 2. The first window reads $t\_0, \ldots, t\_3$ and scores $t\_1$ to
+$t\_4$. The second reads $t\_2, \ldots, t\_5$ and scores $t\_5$ and $t\_6$, the
+third scores $t\_7$ and $t\_8$, and the fourth $t\_9$ and $t\_{10}$. Ten tokens
 are scored once each, from four windows of four positions.
 
 In general the model processes about $T \cdot \texttt{ctx\\_len} /
@@ -8768,7 +8768,7 @@ smaller unless $k = 1$, $c = 0$ or $c = n$
 plug-in estimate describes drawing $k$ of our $n$ samples *with*
 replacement, where a draw can be wasted on a sample that we already hold.
 The estimator $\hat U$ draws without replacement. For computation the ratio
-is better written as $\prod_{i=n-c+1}^{n} (1 - k/i)$, a product of $c$
+is better written as $\prod\_{i=n-c+1}^{n} (1 - k/i)$, a product of $c$
 factors that never forms a large binomial coefficient, and this is how
 `d2l.pass_at_k` evaluates [Eq. 18.4.4](#eq_lm_passk).
 
@@ -8778,7 +8778,7 @@ How precise is $\hat U$ for one problem? The number of correct samples $c$
 is binomial, so the variance is a finite sum,
 
 $$
-\textrm{Var}[\hat U] = \sum_{c=0}^{n} \binom{n}{c} p^c (1-p)^{n-c}\\,
+\textrm{Var}[\hat U] = \sum\_{c=0}^{n} \binom{n}{c} p^c (1-p)^{n-c}\\,
 \hat U(n, c, k)^2 - \bigl(1 - (1-p)^k\bigr)^2,
 $$
 
@@ -8954,27 +8954,27 @@ ax.legend(loc='upper left', bbox_to_anchor=(1, 1), frameon=False);
 ##### Variance within and between Problems <a id="variance-within-and-between-problems" name="variance-within-and-between-problems"></a>
 
 The bands in the plot are wide, about eight points to either side. Would more
-samples per problem narrow them? The mean of $\hat U_i$ over $M$ problems is
-uncertain for two reasons. Each $\hat U_i$ rests on only $n$ samples of
+samples per problem narrow them? The mean of $\hat U\_i$ over $M$ problems is
+uncertain for two reasons. Each $\hat U\_i$ rests on only $n$ samples of
 problem $i$, and the problems differ in difficulty and we drew only $M$ of
-them. If $p_i$ is the probability that a sample solves problem $i$, the law
+them. If $p\_i$ is the probability that a sample solves problem $i$, the law
 of total variance ([Conditional Expectation](33_chapter_mdl-probability-statistics-02-joint-distributions-and-transformations.md#subsec_mdl-conditional-expectation)) separates
 the two:
 
 $$
-\textrm{Var}\Bigl[\frac{1}{M} \sum_{i=1}^{M} \hat U_i\Bigr]
-= \frac{1}{M} \Bigl( \mathbb{E}\bigl[\textrm{Var}[\hat U_i \mid p_i]\bigr]
-+ \textrm{Var}\bigl[1 - (1-p_i)^k\bigr] \Bigr).
+\textrm{Var}\Bigl[\frac{1}{M} \sum\_{i=1}^{M} \hat U\_i\Bigr]
+= \frac{1}{M} \Bigl( \mathbb{E}\bigl[\textrm{Var}[\hat U\_i \mid p\_i]\bigr]
++ \textrm{Var}\bigl[1 - (1-p\_i)^k\bigr] \Bigr).
 $$
 
 The first term is [Eq. 18.4.5](#eq_lm_passk_var) averaged over the problems. It is
 the variance *within* problems, and it shrinks as $n$ grows. The second is
 the variance *between* problems and does not depend on $n$ at all. The cell
-estimates the total from the spread of the $\hat U_i$ and the within part
-from the formula. For $k = 1$ the within variance of problem $i$ is $p_i
-(1-p_i)/n$. With $\hat p_i = c_i/n$ the quantity $\hat p_i (1 - \hat
-p_i)/(n-1)$ estimates it without bias, which is why the code divides by 7 and
-not by 8. For $k = 4$ the cell puts $\hat p_i$ in the place of $p_i$, which
+estimates the total from the spread of the $\hat U\_i$ and the within part
+from the formula. For $k = 1$ the within variance of problem $i$ is $p\_i
+(1-p\_i)/n$. With $\hat p\_i = c\_i/n$ the quantity $\hat p\_i (1 - \hat
+p\_i)/(n-1)$ estimates it without bias, which is why the code divides by 7 and
+not by 8. For $k = 4$ the cell puts $\hat p\_i$ in the place of $p\_i$, which
 is only approximately right.
 
 <a id="scoring-passk-variance-split" name="scoring-passk-variance-split"></a>
@@ -10026,8 +10026,8 @@ full.
 
 1. <a id="ex_lm_scoring-budget" name="ex_lm_scoring-budget"></a>**Samples or problems.** For pass@1 the variance of the mean over $M$
    problems with $n$ samples each is $(w/n + b)/M$, where
-   $w = \mathbb{E}[p_i (1 - p_i)]$ is the variance within problems and
-   $b = \textrm{Var}[p_i]$ the variance between them.
+   $w = \mathbb{E}[p\_i (1 - p\_i)]$ is the variance within problems and
+   $b = \textrm{Var}[p\_i]$ the variance between them.
     1. With a fixed budget of $nM$ samples and as many problems as we like,
        which $n$ minimizes the variance?
     1. Suppose that writing and checking a problem costs as much as $r$
@@ -10457,12 +10457,12 @@ percentile interval is unreliable.
 The stand-ins of the last two sections compared two models by resampling
 the differences of their scores item by item. Why the differences, and not
 each model's scores? Let
-$a_i$ and $b_i$ be the scores of two models on item $i$, with variances $v_a$
-and $v_b$ over the items and covariance $c$. The difference of the two mean
+$a\_i$ and $b\_i$ be the scores of two models on item $i$, with variances $v\_a$
+and $v\_b$ over the items and covariance $c$. The difference of the two mean
 scores has variance
 
 $$
-\textrm{Var}(\bar a - \bar b) = \frac{v_a + v_b - 2c}{n}.
+\textrm{Var}(\bar a - \bar b) = \frac{v\_a + v\_b - 2c}{n}.
 $$
 
 <p align="right">(18.5.1)</p>
@@ -10475,9 +10475,9 @@ one tends to be easy for the other, and this shared difficulty drops out of
 the difference. That is all there is to pairing, and it costs nothing but the
 discipline of keeping results per item. For scores of 0 and 1,
 [Paired Comparisons](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons) wrote the numerator in another form.
-If $\pi_{10}$ is the share of items that only the first model gets right and
-$\pi_{01}$ the share that only the second gets right, the variance per item of
-the difference is $\pi_{10} + \pi_{01} - (\pi_{10} - \pi_{01})^2$. Only the
+If $\pi\_{10}$ is the share of items that only the first model gets right and
+$\pi\_{01}$ the share that only the second gets right, the variance per item of
+the difference is $\pi\_{10} + \pi\_{01} - (\pi\_{10} - \pi\_{01})^2$. Only the
 *discordant* items, on which the two models disagree, contribute to it.
 
 For two models that were scored on the same items, `d2l.paired_bootstrap`
@@ -10516,7 +10516,7 @@ def paired_bootstrap(scores_a, scores_b, n_boot=10000, cluster=None, *,
 We compare Qwen3-1.7B with Qwen3-0.6B in three ways: each accuracy with its
 own interval, the difference as if the two samples were independent, and the
 paired difference. For independent samples the half-width is
-$1.96\sqrt{\textrm{se}_a^2 + \textrm{se}_b^2}$, since 1.96 standard errors to
+$1.96\sqrt{\textrm{se}\_a^2 + \textrm{se}\_b^2}$, since 1.96 standard errors to
 either side cover 95% of a normal distribution. The paired bootstrap runs
 twice with different seeds, which shows how much of its interval is Monte
 Carlo noise. The last line sets its p-value beside the sign-flip test of
@@ -10568,7 +10568,7 @@ width. The paired interval reaches from 0.06 to 0.14, a half-width of 4.4
 points against 5.9 for independent samples, three quarters as wide. Where
 does the quarter go? The two models disagree on 134 of the 500 items, 92
 against 42, so the variance per item of the difference is
-$\pi_{10} + \pi_{01} - (\pi_{10} - \pi_{01})^2 = 0.268 - 0.01 = 0.258$, where
+$\pi\_{10} + \pi\_{01} - (\pi\_{10} - \pi\_{01})^2 = 0.268 - 0.01 = 0.258$, where
 two independent samples have $0.42 \cdot 0.58 + 0.32 \cdot 0.68 = 0.461$. The
 number of items needed for a given width grows in proportion to this variance,
 so the unpaired design needs $0.461/0.258 \approx 1.8$ times as many questions
@@ -10654,25 +10654,25 @@ independent scores by the factor $1 + (m - 1)\rho$, called the *design
 effect*. Consider the smallest case, $G = 2$ problems with $m = 2$ samples
 each and $\rho = 1$. The design effect is 2, and four scores are worth two:
 two problems asked twice are two problems. We have met $\rho$ before under
-another name. If $p_i$ is the probability that a sample solves problem $i$
+another name. If $p\_i$ is the probability that a sample solves problem $i$
 and $\bar p$ is its mean over the problems, then
-$\rho = \textrm{Var}[p_i] / (\bar p(1 - \bar p))$, the share of a score's
+$\rho = \textrm{Var}[p\_i] / (\bar p(1 - \bar p))$, the share of a score's
 variance that lies between problems ([Sample Pools](#subsec_lm_passk)).
 
-The same argument applies to a comparison. Let $d_i = a_i - b_i$ be the
-differences per item, $s_d^2$ their variance and $\rho_d$ the correlation of
+The same argument applies to a comparison. Let $d\_i = a\_i - b\_i$ be the
+differences per item, $s\_d^2$ their variance and $\rho\_d$ the correlation of
 two differences in the same cluster. Then
 
 $$
-\textrm{Var}(\bar d) = \frac{s_d^2}{Gm}\bigl(1 + (m - 1)\rho_d\bigr),
+\textrm{Var}(\bar d) = \frac{s\_d^2}{Gm}\bigl(1 + (m - 1)\rho\_d\bigr),
 $$
 
 <p align="right">(18.5.2)</p>
 
 <a id="eq_lm_cluster_se" name="eq_lm_cluster_se"></a>
 
-so that $Gm$ paired scores are worth $Gm / (1 + (m-1)\rho_d)$ independent
-ones. Note that $\rho_d$ is not $\rho$. Most of what the samples of one
+so that $Gm$ paired scores are worth $Gm / (1 + (m-1)\rho\_d)$ independent
+ones. Note that $\rho\_d$ is not $\rho$. Most of what the samples of one
 problem have in common is the difficulty of the problem. Both models feel it,
 and it cancels in the difference. What stays correlated is whether this
 problem suits one model better than the other. We should therefore expect a
@@ -10682,10 +10682,10 @@ both.
 The remedy is to resample what is independent. The *cluster bootstrap* draws
 whole problems with replacement, each with all of its samples. This is the
 general case for which `d2l.bootstrap_ci` was written. With $G$ clusters,
-their summed scores $\mathbf{y}_\textrm{sum}$ and their sizes $\mathbf{m}$,
+their summed scores $\mathbf{y}\_\textrm{sum}$ and their sizes $\mathbf{m}$,
 the matrix $\mathbf{C}$ counts how often each cluster is drawn, and the
 replicate means are the ratios
-$(\mathbf{C}\mathbf{y}_\textrm{sum}) / (\mathbf{C}\mathbf{m})$ of two matrix
+$(\mathbf{C}\mathbf{y}\_\textrm{sum}) / (\mathbf{C}\mathbf{m})$ of two matrix
 products. The argument `cluster` names the cluster of every score.
 
 The function refuses to work with fewer than 30 clusters, and the smallest
@@ -10773,15 +10773,15 @@ level that goes with a 95% interval. Its *power* is the probability of
 finding a difference that does exist, and 0.8 is the customary demand.
 
 [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) computed the sample size that such a test needs.
-If $\delta$ is the true difference in units of the standard deviation $s_d$
-of the differences per item, it takes $n = (z_{0.975} + z_{0.8})^2/\delta^2$
+If $\delta$ is the true difference in units of the standard deviation $s\_d$
+of the differences per item, it takes $n = (z\_{0.975} + z\_{0.8})^2/\delta^2$
 items, with the normal quantiles
-$z_{0.975} + z_{0.8} \approx 1.96 + 0.84 = 2.80$. We turn the formula around
+$z\_{0.975} + z\_{0.8} \approx 1.96 + 0.84 = 2.80$. We turn the formula around
 and let the design effect account for clusters. The smallest difference that
 $n$ items detect with probability 0.8 is the *minimum detectable effect*
 
 $$
-\textrm{MDE}(n) = (z_{0.975} + z_{0.8})\\, s_d \sqrt{\frac{\textrm{DEFF}}{n}} \approx 2.80\\, s_d \sqrt{\frac{\textrm{DEFF}}{n}}.
+\textrm{MDE}(n) = (z\_{0.975} + z\_{0.8})\\, s\_d \sqrt{\frac{\textrm{DEFF}}{n}} \approx 2.80\\, s\_d \sqrt{\frac{\textrm{DEFF}}{n}}.
 $$
 
 <p align="right">(18.5.3)</p>
@@ -10796,7 +10796,7 @@ it. A true difference of 2.80 standard errors is detected in four experiments
 of five.
 
 Let us put in numbers. If two models disagree on 20% of 500 items and are
-nearly level, then $s_d^2 \approx 0.2$ and the MDE is
+nearly level, then $s\_d^2 \approx 0.2$ and the MDE is
 $2.80\sqrt{0.2/500} = 0.056$, or 5.6 points. Two independent samples at
 accuracies near one half have a variance of $0.25 + 0.25$ per pair of items
 and an MDE of $2.80\sqrt{0.5/500} = 0.089$.
@@ -10805,7 +10805,7 @@ The formula also answers a question that the previous section left behind.
 On 100 items its larger model gained 7 points from reasoning, 11 items in
 one direction and 4 in the other, and the interval ended at zero
 ([Reasoning and Direct Answers Compared](#subsec_lm_reasoning_direct)). Fifteen discordant items in 100
-give $s_d^2 = 0.15 - 0.07^2 \approx 0.145$, so that experiment had an MDE of
+give $s\_d^2 = 0.15 - 0.07^2 \approx 0.145$, so that experiment had an MDE of
 $2.80\sqrt{0.145/100} = 0.107$, about 11 points. To detect a true gain of 7
 points in four experiments of five it would have needed
 $2.80^2 \cdot 0.145 / 0.07^2 \approx 230$ items. The measured gain itself
@@ -11588,12 +11588,12 @@ name and the three numbers by variables, and one of its instances reads "Tomas
 buys 7 notebooks at 6 dollars each and a pen for 5 dollars. How much does he
 pay?"
 
-Let $o_g \in \\{0, 1\\}$ say whether the model solves the original of template
-$g$, and $v_{gj}$ whether it solves variant $j$ of $m$. We measure the
+Let $o\_g \in \\{0, 1\\}$ say whether the model solves the original of template
+$g$, and $v\_{gj}$ whether it solves variant $j$ of $m$. We measure the
 *contamination gap*
 
 $$
-\frac{1}{G}\sum_{g=1}^{G}\Bigl(o_g - \frac{1}{m}\sum_{j=1}^{m} v_{gj}\Bigr),
+\frac{1}{G}\sum\_{g=1}^{G}\Bigl(o\_g - \frac{1}{m}\sum\_{j=1}^{m} v\_{gj}\Bigr),
 $$
 
 <p align="right">(18.5.4)</p>
@@ -11882,13 +11882,13 @@ first slot is indistinguishable from a preference for the answer that happens
 to stand there. So we show each pair twice, in both orders, and model the two
 readings with the simplest assumption that could work. Let $\Delta$ be the
 judge's preference for answer $a$ over answer $b$ and $\beta$ its preference
-for the first slot, both as log-odds. With $l_1$ read when $a$ stands first
-and $l_2$ read when $b$ stands first,
+for the first slot, both as log-odds. With $l\_1$ read when $a$ stands first
+and $l\_2$ read when $b$ stands first,
 
 $$
-l_1 = \beta + \Delta, \qquad l_2 = \beta - \Delta,
+l\_1 = \beta + \Delta, \qquad l\_2 = \beta - \Delta,
 \qquad\textrm{and therefore}\qquad
-\Delta = \frac{l_1 - l_2}{2}, \qquad \beta = \frac{l_1 + l_2}{2}.
+\Delta = \frac{l\_1 - l\_2}{2}, \qquad \beta = \frac{l\_1 + l\_2}{2}.
 $$
 
 <p align="right">(18.5.5)</p>
@@ -11900,7 +11900,7 @@ removed, and half their sum is the *position bias*. With the logistic function
 $\sigma(u) = 1/(1 + e^{-u})$, the debiased probability that $a$ is the better
 answer is $\sigma(\Delta)$.
 
-Let us take $l_1 = 2$ and $l_2 = 1$. Read in the first order alone, the judge
+Let us take $l\_1 = 2$ and $l\_2 = 1$. Read in the first order alone, the judge
 declares $a$ the winner with probability $\sigma(2) = 0.88$. Read in the
 second order alone, it declares $b$ the winner with probability
 $\sigma(1) = 0.73$. Each reading names the answer that it saw first. Together
@@ -11914,12 +11914,12 @@ here favors $a$? We let the experts settle that in
 The additive model is an assumption, and a rather bold one: it says that the
 judge's taste for the first slot has nothing to do with how far apart the two
 answers are. It can be checked. Suppose instead that the judge spoke up more
-strongly in one order than in the other, $l_1 = \beta + c_1\Delta$ and
-$l_2 = \beta - c_2\Delta$ with $c_1 \neq c_2$. Half the sum of the two
-readings is then $\beta + (c_1 - c_2)\Delta/2$, a bias that changes with the
-preference. Now $l_1$ and $-l_2 = -\beta + c_2\Delta$ both measure the
+strongly in one order than in the other, $l\_1 = \beta + c\_1\Delta$ and
+$l\_2 = \beta - c\_2\Delta$ with $c\_1 \neq c\_2$. Half the sum of the two
+readings is then $\beta + (c\_1 - c\_2)\Delta/2$, a bias that changes with the
+preference. Now $l\_1$ and $-l\_2 = -\beta + c\_2\Delta$ both measure the
 advantage of $a$, and plotted against each other over many pairs they fall
-along a line of slope $c_2/c_1$. A slope of 1 supports the additive model.
+along a line of slope $c\_2/c\_1$. A slope of 1 supports the additive model.
 Any other slope means that $\Delta$ is a distorted summary of the pair. We
 will fit this slope.
 
@@ -12551,8 +12551,8 @@ second judge from the other family and a crossed design, which Exercise
 
 Six pairwise results are awkward to report, and nothing forces them to be
 transitive. The Bradley-Terry model of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) turns them
-into one number per model. It assigns each model $i$ a strength $\theta_i$ and
-assumes that $i$ beats $j$ with probability $\sigma(\theta_i - \theta_j)$,
+into one number per model. It assigns each model $i$ a strength $\theta\_i$ and
+assumes that $i$ beats $j$ with probability $\sigma(\theta\_i - \theta\_j)$,
 which is logistic regression on comparisons. In these terms the judge's
 $\Delta$ for a prompt is a noisy reading of a difference of strengths.
 `d2l.bradley_terry` maximizes the likelihood by Newton's method with a small
@@ -12923,19 +12923,19 @@ arrives at an answer.
        with the standard error of the difference.
     1. Instead of more questions you sample $m$ answers per question.
        Suppose that two differences on the same question have correlation
-       $\rho_d = 0.2$. Using [Eq. 18.5.2](#eq_lm_cluster_se), find the variance
+       $\rho\_d = 0.2$. Using [Eq. 18.5.2](#eq_lm_cluster_se), find the variance
        of the mean difference as $m \to \infty$, and conclude how many
        independent questions one question with many samples is worth at
        most. What does more sampling fix, and what does it leave? Which
        quantity of Exercise [Samples or problems](#ex_lm_scoring-budget) in
-       [Section 18.4](#sec_lm_scoring) plays the part of $\rho_d$?
+       [Section 18.4](#sec_lm_scoring) plays the part of $\rho\_d$?
 
 1. [code] **Clusters of unequal size.** The 2,000 MMLU questions of
    `report_v1` are clustered by subject, and the subjects differ in size.
-    1. Consider $G$ clusters with sizes $m_g$ and $N = \sum_g m_g$ items,
+    1. Consider $G$ clusters with sizes $m\_g$ and $N = \sum\_g m\_g$ items,
        each with variance $v$, with correlation $\rho$ inside a cluster
        and independence between clusters. Show that the mean over all
-       items has variance $(v/N)\bigl(1 + (\sum_g m_g^2/N - 1)\rho\bigr)$.
+       items has variance $(v/N)\bigl(1 + (\sum\_g m\_g^2/N - 1)\rho\bigr)$.
     1. Let $\bar m$ be the mean cluster size and $c$ the coefficient of
        variation of the sizes, their standard deviation divided by
        $\bar m$. Show that the design effect is
@@ -12950,22 +12950,22 @@ arrives at an answer.
        replicate for the accuracy over all items when the sizes differ?
 
 1. **A compressing judge.** Suppose that a judge reports its preferences
-   on a compressed scale: $l_1 = \beta + c\Delta$ and
-   $l_2 = \beta - c\Delta$ with $0 \lt  c \lt  1$.
-    1. Show that the estimate $(l_1 - l_2)/2$ is $c\Delta$, that the
+   on a compressed scale: $l\_1 = \beta + c\Delta$ and
+   $l\_2 = \beta - c\Delta$ with $0 \lt  c \lt  1$.
+    1. Show that the estimate $(l\_1 - l\_2)/2$ is $c\Delta$, that the
        estimate of the position bias is unaffected, and that the slope
        check of [Judging in Both Orders](#subsec_lm_judge_orders) cannot detect $c$.
     1. Suppose that strengths are fitted to the readings themselves, by
-       least squares with $\Delta \approx \theta_i - \theta_j$. Show that
+       least squares with $\Delta \approx \theta\_i - \theta\_j$. Show that
        they shrink by the factor $c$ and that the ranking is unchanged.
     1. The text fits the strengths to verdicts instead. Show that a
        verdict is consistent only if $c|\Delta| \gt  |\beta|$. Which pairs
        turn into ties under compression, and why is the shrinkage of the
        strengths then no longer $c$?
     1. Now let the compression differ between the two orders,
-       $l_1 = \beta + c_1\Delta$ and $l_2 = \beta - c_2\Delta$, the
+       $l\_1 = \beta + c\_1\Delta$ and $l\_2 = \beta - c\_2\Delta$, the
        alternative of the text. The mean position bias of
-       [Position and Length Biases](#subsec_lm_judge_biases) averages $(l_1 + l_2)/2$ over
+       [Position and Length Biases](#subsec_lm_judge_biases) averages $(l\_1 + l\_2)/2$ over
        pairs in which answer $a$ always comes from the model whose name
        sorts first. Under which condition on these pairs does the mean
        still estimate $\beta$?
@@ -13342,10 +13342,10 @@ $\mathbf{a}^{(\ell)}$ and $\mathbf{m}^{(\ell)}$ what the attention layer and
 the MLP of block $\ell$ add to it. ([Section 10.7](16_chapter_attention-02-positional-information.md#sec_what-attention-computes)
 counted blocks from 1 and wrote $\mathbf{h}^{(0)}$ for the embedding, so
 its index is ours plus one.) The final stream is then the embedding
-$\mathbf{e}_x$ of the input token $x$ plus 56 additions:
+$\mathbf{e}\_x$ of the input token $x$ plus 56 additions:
 
 $$
-\mathbf{h}^{(L-1)} = \mathbf{e}_x + \sum_{\ell=0}^{L-1} \left(\mathbf{a}^{(\ell)} + \mathbf{m}^{(\ell)}\right).
+\mathbf{h}^{(L-1)} = \mathbf{e}\_x + \sum\_{\ell=0}^{L-1} \left(\mathbf{a}^{(\ell)} + \mathbf{m}^{(\ell)}\right).
 $$
 
 <p align="right">(18.6.1)</p>
@@ -13361,7 +13361,7 @@ shows them, and its right half belongs to [Clean and Corrupted Runs](#subsec_lm_
 `resid_post` are the stream after each of them, so that `resid_post` of
 block $\ell$ is $\mathbf{h}^{(\ell)}$. These are the four tensors of
 [Localizing a Failing Port](#subsec_lm_port_layerwise). The fifth, `head_z`, is the input of
-the output projection $\mathbf{W}_o$ of the attention layer, where the
+the output projection $\mathbf{W}\_o$ of the attention layer, where the
 outputs of the individual heads still lie side by side. A site is written
 as a pair such as `('resid_post', 14)`. The text works with `resid_post`,
 `attn_out` and `mlp_out`, and the other two wait for the exercises.
@@ -13528,23 +13528,23 @@ The output layer of Qwen3-0.6B is an RMSNorm followed by the embedding
 matrix $\mathbf{E}$, which the model uses a second time as its output
 weights. RMSNorm ([RMSNorm](17_chapter_transformers-01-the-transformer-block.md#subsec_rmsnorm)) divides a vector
 $\mathbf{v} \in \mathbb{R}^d$ by its root mean square
-$\rho(\mathbf{v}) = \sqrt{\tfrac{1}{d} \sum_i v_i^2 + \epsilon}$ and
+$\rho(\mathbf{v}) = \sqrt{\tfrac{1}{d} \sum\_i v\_i^2 + \epsilon}$ and
 multiplies the result, coordinate by coordinate, with a learned gain
 $\boldsymbol{\gamma}$. The logit of token $t$ is therefore
 
 $$
-z_t = \frac{\mathbf{e}_t^\top (\boldsymbol{\gamma} \odot \mathbf{h}^{(L-1)})}{\rho(\mathbf{h}^{(L-1)})} = \sum_{\mathbf{p}} c_t(\mathbf{p}), \qquad c_t(\mathbf{p}) = \frac{\mathbf{e}_t^\top (\boldsymbol{\gamma} \odot \mathbf{p})}{\rho(\mathbf{h}^{(L-1)})},
+z\_t = \frac{\mathbf{e}\_t^\top (\boldsymbol{\gamma} \odot \mathbf{h}^{(L-1)})}{\rho(\mathbf{h}^{(L-1)})} = \sum\_{\mathbf{p}} c\_t(\mathbf{p}), \qquad c\_t(\mathbf{p}) = \frac{\mathbf{e}\_t^\top (\boldsymbol{\gamma} \odot \mathbf{p})}{\rho(\mathbf{h}^{(L-1)})},
 $$
 
 <p align="right">(18.6.2)</p>
 
 <a id="eq_lm_dla" name="eq_lm_dla"></a>
 
-where $\mathbf{e}_t$ is the row of $\mathbf{E}$ for token $t$ and the sum
+where $\mathbf{e}\_t$ is the row of $\mathbf{E}$ for token $t$ and the sum
 runs over the 57 parts $\mathbf{p}$ of [Eq. 18.6.1](#eq_lm_stream_sum): the
 embedding, 28 attention outputs and 28 MLP outputs. Once the denominator is
 fixed, the logit is linear in the stream. Each part then has a contribution
-$c_t(\mathbf{p})$ of its own, and the contributions add up to the logit
+$c\_t(\mathbf{p})$ of its own, and the contributions add up to the logit
 exactly.
 
 It is tempting to print the 57 contributions for " Paris" and to read off
@@ -13699,10 +13699,10 @@ block it learns an affine map, a *translator*, which is applied to the
 stream before the output layer,
 
 $$
-\mathbf{h}^{(\ell)} \mapsto \mathbf{h}^{(\ell)} + \mathbf{A}_\ell \mathbf{h}^{(\ell)} + \mathbf{b}_\ell,
+\mathbf{h}^{(\ell)} \mapsto \mathbf{h}^{(\ell)} + \mathbf{A}\_\ell \mathbf{h}^{(\ell)} + \mathbf{b}\_\ell,
 $$
 
-and it trains $\mathbf{A}_\ell$ and $\mathbf{b}_\ell$ on ordinary text so
+and it trains $\mathbf{A}\_\ell$ and $\mathbf{b}\_\ell$ on ordinary text so
 that the lens's distribution over the next token comes close, in KL
 divergence, to the final distribution of the model. Both start at zero, so
 training starts from the logit lens. A translator can correct the scale and
@@ -14138,20 +14138,20 @@ right). We measure the behavior by the *logit difference* at the final
 position,
 
 $$
-\mathrm{LD} = z_{\textrm{Paris}} - z_{\textrm{Rome}},
+\mathrm{LD} = z\_{\textrm{Paris}} - z\_{\textrm{Rome}},
 $$
 
 in which each city stands for its first token, and Rome is the city of the
 corrupted prompt. LD is large and positive in the clean run and large and
 negative in the corrupted run. Now we run the clean prompt again and, at
 one site $s$ and at some of the positions, overwrite the activation
-$\mathbf{v}_s$ with the value $\mathbf{v}_s^{\mathrm{x}}$ that it had in
+$\mathbf{v}\_s$ with the value $\mathbf{v}\_s^{\mathrm{x}}$ that it had in
 the corrupted run. The *patching effect* is the logit difference that is
 lost, and the *normalized effect* divides it by the whole distance between
 the two runs:
 
 $$
-\mathrm{PE}(s) = \mathrm{LD}(\textrm{clean}) - \mathrm{LD}(\textrm{clean},\ \mathbf{v}_s \leftarrow \mathbf{v}_s^{\mathrm{x}}), \qquad
+\mathrm{PE}(s) = \mathrm{LD}(\textrm{clean}) - \mathrm{LD}(\textrm{clean},\ \mathbf{v}\_s \leftarrow \mathbf{v}\_s^{\mathrm{x}}), \qquad
 \mathrm{NE}(s) = \frac{\mathrm{PE}(s)}{\mathrm{LD}(\textrm{clean}) - \mathrm{LD}(\textrm{corrupted})}.
 $$
 
@@ -14719,8 +14719,8 @@ $$
 \mathbf{x} \approx \mathbf{W} \mathbf{z} + \mathbf{b}, \qquad \mathbf{z} \geq 0 \textrm{ with few nonzero entries}.
 $$
 
-The columns $\mathbf{w}_j$ of $\mathbf{W} \in \mathbb{R}^{d \times m}$ are
-$m \gg d$ candidate directions of features, and the entry $z_j$ of the
+The columns $\mathbf{w}\_j$ of $\mathbf{W} \in \mathbb{R}^{d \times m}$ are
+$m \gg d$ candidate directions of features, and the entry $z\_j$ of the
 *code* $\mathbf{z}$ says how strongly feature $j$ is present. We say that
 a feature *fires* at a position where its entry is positive. The letter
 $\mathbf{z}$ follows the literature and our code. Logits, which had it
@@ -14729,7 +14729,7 @@ until now, do not occur in the rest of the section. A *sparse autoencoder*
 encoder, and is trained to reconstruct $\mathbf{x}$
 (Figure: A sparse autoencoder on the residual stream).
 
-![A sparse autoencoder on the residual stream. The encoder keeps the $k$ largest of many feature activations, and the decoder adds up the directions of these features. Splicing the reconstruction $\hat{\mathbf{x}}$ into the stream in place of $\mathbf{x}$ drops the error $\mathbf{x} - \hat{\mathbf{x}}$ (dotted) and shows what the dictionary loses. The figure also marks two interventions on a single feature, of which we use the second: setting $z_j$ to 0, and adding a multiple of the direction $\mathbf{w}_j$ to the stream.](img/mdl-lm-pretrained-sae-splice.svg)
+![A sparse autoencoder on the residual stream. The encoder keeps the $k$ largest of many feature activations, and the decoder adds up the directions of these features. Splicing the reconstruction $\hat{\mathbf{x}}$ into the stream in place of $\mathbf{x}$ drops the error $\mathbf{x} - \hat{\mathbf{x}}$ (dotted) and shows what the dictionary loses. The figure also marks two interventions on a single feature, of which we use the second: setting $z\_j$ to 0, and adding a multiple of the direction $\mathbf{w}\_j$ to the stream.](img/mdl-lm-pretrained-sae-splice.svg)
 
 <a id="fig_lm_sae_splice" name="fig_lm_sae_splice"></a>
 
@@ -14737,7 +14737,7 @@ How is the code made sparse? The classical choice is a penalty on its
 size. With the bias left out,
 
 $$
-\min_{\mathbf{W},\\, \mathbf{z} \geq 0}\ \tfrac{1}{2} \\|\mathbf{x} - \mathbf{W} \mathbf{z}\\|^2 + \lambda \\|\mathbf{z}\\|_1,
+\min\_{\mathbf{W},\\, \mathbf{z} \geq 0}\ \tfrac{1}{2} \\|\mathbf{x} - \mathbf{W} \mathbf{z}\\|^2 + \lambda \\|\mathbf{z}\\|\_1,
 $$
 
 <p align="right">(18.6.6)</p>
@@ -14747,18 +14747,18 @@ $$
 summed over the training vectors, each with a code of its own. Two
 properties of this objective explain the design of current SAEs.
 
-The first is a loophole. Multiply a column $\mathbf{w}_j$ by $c$ and divide
-$z_j$ by $c$: the reconstruction is unchanged and the penalty is $c$ times
+The first is a loophole. Multiply a column $\mathbf{w}\_j$ by $c$ and divide
+$z\_j$ by $c$: the reconstruction is unchanged and the penalty is $c$ times
 smaller. Without a bound on the columns the penalty can be scaled away, and
 the minimum is never attained. The columns are therefore held at unit norm.
 
 The second is a bias. Suppose that the columns are orthonormal. This
 requires $m \leq d$ and is not the case of interest, but it shows the
-mechanism. Write $y_j = \mathbf{w}_j^\top \mathbf{x}$. The objective then
+mechanism. Write $y\_j = \mathbf{w}\_j^\top \mathbf{x}$. The objective then
 separates into one problem per feature, with the solution
 
 $$
-z_j = \max(y_j - \lambda,\\, 0).
+z\_j = \max(y\_j - \lambda,\\, 0).
 $$
 
 <p align="right">(18.6.7)</p>
@@ -14767,15 +14767,15 @@ $$
 
 Features below the threshold $\lambda$ are switched off, which is the
 intent. Every active feature is also reported too small by $\lambda$, which
-is not. For $\mathbf{x} = 3 \mathbf{w}_1$ and $\lambda = 1$ the code is 2,
-and the reconstruction $2 \mathbf{w}_1$ misses the input by 1, although the
+is not. For $\mathbf{x} = 3 \mathbf{w}\_1$ and $\lambda = 1$ the code is 2,
+and the reconstruction $2 \mathbf{w}\_1$ misses the input by 1, although the
 dictionary holds the direction of the input exactly.
 
 *Top-$k$* autoencoders (Gao et al., 2025) do without
 the penalty. The encoder keeps the $k$ largest entries of $\mathbf{y}$ and
 sets all others to zero. Sparsity is then a setting, at most $k$ active
 features at every position, and nothing shrinks: the top-1 code of
-$3 \mathbf{w}_1$ is 3. All dictionaries of this section are of this kind.
+$3 \mathbf{w}\_1$ is 3. All dictionaries of this section are of this kind.
 They keep the unit norm, so that the activations of different features can
 be compared.
 
@@ -15100,7 +15100,7 @@ def load_qwen_scope_sae(repo_id, layer, revision=None, *, device=None,
 ```
 
 How good is a dictionary? `d2l.sae_metrics` computes three numbers on
-held-out text. $L_0$ is the mean number of active features per position.
+held-out text. $L\_0$ is the mean number of active features per position.
 The *fraction of variance unexplained* (FVU) is the squared reconstruction
 error divided by the squared deviation of the stream from its mean, so 0 is
 perfect and 1 is no better than a constant. The third number asks what the
@@ -15112,7 +15112,7 @@ and that of a model whose stream is replaced by its mean, which is called
 *mean ablation*. Then
 
 $$
-\textrm{loss recovered} = \frac{\mathrm{CE}_{\textrm{mean}} - \mathrm{CE}_{\textrm{splice}}}{\mathrm{CE}_{\textrm{mean}} - \mathrm{CE}_{\textrm{orig}}}
+\textrm{loss recovered} = \frac{\mathrm{CE}\_{\textrm{mean}} - \mathrm{CE}\_{\textrm{splice}}}{\mathrm{CE}\_{\textrm{mean}} - \mathrm{CE}\_{\textrm{orig}}}
 $$
 
 is 1 if the splice costs nothing and 0 if it is as bad as the mean.
@@ -15499,7 +15499,7 @@ and the damage, as functions of the strength.
 At block 14 we replace the stream at every position $i \geq 1$ by
 
 $$
-\mathbf{h}_i^{(14)} + \alpha\\, \bar{n}\\, \mathbf{u},
+\mathbf{h}\_i^{(14)} + \alpha\\, \bar{n}\\, \mathbf{u},
 $$
 
 <p align="right">(18.6.8)</p>
@@ -15987,7 +15987,7 @@ its cost and with a random direction as the floor.
        between the two tokens does the lens report, and which odds do the
        contributions imply? Why does the factor leave the rank of every
        token as it is?
-    1. Applied to the embedding $\mathbf{e}_x$ alone, the lens is a
+    1. Applied to the embedding $\mathbf{e}\_x$ alone, the lens is a
        function of the current token only. Which statistics of text can
        such a read-out reproduce at best?
     1. [code] Compute this read-out for the 1,000 most frequent tokens of
@@ -16028,7 +16028,7 @@ its cost and with a random direction as the floor.
 1. <a id="ex_lm_interp_atp" name="ex_lm_interp_atp"></a>**The error of attribution patching.**
     1. Derive [Eq. 18.6.5](#eq_lm_atp) from Taylor's theorem, and show that its
        error is at most
-       $\tfrac{1}{2} \sup_{t \in [0, 1]} |\boldsymbol{\delta}^\top \mathbf{H}(\mathbf{v}^{\mathrm{c}} + t \boldsymbol{\delta})\\, \boldsymbol{\delta}|$,
+       $\tfrac{1}{2} \sup\_{t \in [0, 1]} |\boldsymbol{\delta}^\top \mathbf{H}(\mathbf{v}^{\mathrm{c}} + t \boldsymbol{\delta})\\, \boldsymbol{\delta}|$,
        where $\boldsymbol{\delta} = \mathbf{v}^{\mathrm{x}} - \mathbf{v}^{\mathrm{c}}$
        and $\mathbf{H}$ is the Hessian of $g$. When is the estimate exact?
     1. For the gate of [Attribution Patching](#subsec_lm_atp) the estimate was too small.
@@ -16036,7 +16036,7 @@ its cost and with a random direction as the floor.
        0, and compute the effect and the estimate. Then find a clean and a
        corrupted value for which the estimate has the wrong sign.
     1. Show that
-       $\mathrm{PE} = -\boldsymbol{\delta}^\top \int_0^1 \nabla g(\mathbf{v}^{\mathrm{c}} + t \boldsymbol{\delta})\\, dt$
+       $\mathrm{PE} = -\boldsymbol{\delta}^\top \int\_0^1 \nabla g(\mathbf{v}^{\mathrm{c}} + t \boldsymbol{\delta})\\, dt$
        holds exactly.
     1. [code] Approximate the integral by the mean of the gradients at 8
        points of the segment, for `resid_post` at the two subject classes
@@ -16049,8 +16049,8 @@ its cost and with a random direction as the floor.
 
 1. **Shrinkage.** Let the columns of $\mathbf{W}$ be orthonormal.
     1. Derive [Eq. 18.6.7](#eq_lm_sae_shrink) from [Eq. 18.6.6](#eq_lm_sae).
-    1. Let $\mathbf{x} = \sum_{j \in S} y_j \mathbf{w}_j$ with $|S| = k$
-       and all $y_j \gt  \lambda$. Show that the squared reconstruction error
+    1. Let $\mathbf{x} = \sum\_{j \in S} y\_j \mathbf{w}\_j$ with $|S| = k$
+       and all $y\_j \gt  \lambda$. Show that the squared reconstruction error
        of the L1 code is $k \lambda^2$, and that the top-$k$ code
        reconstructs $\mathbf{x}$ exactly.
     1. Give an input for which the L1 code and the top-$k$ code have
@@ -16840,16 +16840,16 @@ and it does not make the service deterministic, as we shall see.
 
 The second idea is that cost is arithmetic on `usage`. A provider charges
 per token at up to three rates, in dollars per million tokens:
-$r_\textrm{in}$ for prompt tokens, $r_\textrm{out}$ for completion tokens,
-and the lower rate $r_\textrm{cache}$ for the prompt tokens of a prefix that
+$r\_\textrm{in}$ for prompt tokens, $r\_\textrm{out}$ for completion tokens,
+and the lower rate $r\_\textrm{cache}$ for the prompt tokens of a prefix that
 is still in its *prompt cache* from an earlier request. A response with
-$n_\textrm{in}$ prompt tokens, of which $n_\textrm{cache}$ were cached, and
-$n_\textrm{out}$ completion tokens costs
+$n\_\textrm{in}$ prompt tokens, of which $n\_\textrm{cache}$ were cached, and
+$n\_\textrm{out}$ completion tokens costs
 
 $$
-\frac{(n_\textrm{in} - n_\textrm{cache})\\, r_\textrm{in}
-+ n_\textrm{cache}\\, r_\textrm{cache}
-+ n_\textrm{out}\\, r_\textrm{out}}{10^6}
+\frac{(n\_\textrm{in} - n\_\textrm{cache})\\, r\_\textrm{in}
++ n\_\textrm{cache}\\, r\_\textrm{cache}
++ n\_\textrm{out}\\, r\_\textrm{out}}{10^6}
 $$
 
 <p align="right">(18.7.1)</p>
@@ -16857,7 +16857,7 @@ $$
 <a id="eq_lm_api_cost" name="eq_lm_api_cost"></a>
 
 dollars. Reasoning tokens need no term of their own, because they are part
-of $n_\textrm{out}$. For the first response of this section, with 36 prompt
+of $n\_\textrm{out}$. For the first response of this section, with 36 prompt
 tokens, none of them cached, and 118 completion tokens, Novita's rates of
 0.165 and 0.66 dollars per million tokens give 0.000084 dollars, the amount
 that the router billed.
@@ -16930,12 +16930,12 @@ should retry these failures, but not a malformed request or a bad key (the
 statuses 400 and 401), which would fail forever. How long should it wait?
 
 The standard answer is *exponential backoff*: after the failed attempt $a$,
-counted from 0, wait for the time $d_a = \min(d_{\max}, b\\,2^a)$, with a
-base $b$ and a cap $d_{\max}$. Every failure doubles the wait. But consider
-many clients that fail at the same moment. If each of them waits $d_a$,
+counted from 0, wait for the time $d\_a = \min(d\_{\max}, b\\,2^a)$, with a
+base $b$ and a cap $d\_{\max}$. Every failure doubles the wait. But consider
+many clients that fail at the same moment. If each of them waits $d\_a$,
 they all return together and fail together again. *Full jitter*
 (Brooker, 2015) breaks the tie: each client sleeps for a time drawn
-uniformly from $[0, d_a]$.
+uniformly from $[0, d\_a]$.
 
 <a id="api-backoff" name="api-backoff"></a>
 
@@ -16950,7 +16950,7 @@ def backoff_delay(attempt, base=1.0, cap=60.0, rng=None, retry_after=None):
     return max(retry_after or 0, rng.uniform(0, min(cap, base * 2**attempt)))
 ```
 
-A uniform draw from $[0, d_a]$ has mean $d_a/2$. Suppose that each attempt
+A uniform draw from $[0, d\_a]$ has mean $d\_a/2$. Suppose that each attempt
 fails independently with probability $p$. This is the bold assumption of the
 calculation, since a provider that has just rejected a request will probably
 reject the next one as well, and we shall drop it shortly. The client sleeps
@@ -16959,14 +16959,14 @@ probability $p^{a+1}$. With at most $K$ retries the expected total sleep is
 therefore
 
 $$
-\mathbb{E}[S] = \sum_{a=0}^{K-1} p^{a+1}\\, \frac{d_a}{2}.
+\mathbb{E}[S] = \sum\_{a=0}^{K-1} p^{a+1}\\, \frac{d\_a}{2}.
 $$
 
 <p align="right">(18.7.2)</p>
 
 <a id="eq_lm_backoff_wait" name="eq_lm_backoff_wait"></a>
 
-Take $b = 1$ s and $d_{\max} = 60$ s. A client that fails six times in a row
+Take $b = 1$ s and $d\_{\max} = 60$ s. A client that fails six times in a row
 sleeps $(1 + 2 + 4 + 8 + 16 + 32)/2 = 31.5$ s on average, against 63 s
 without jitter. With $p = 0.3$ and $K = 6$ the terms are
 $0.15, 0.09, 0.054, \ldots$, each 0.6 times the one before, and they sum to
@@ -17125,7 +17125,7 @@ is welcome, but that is not why it exists. The reason shows only when many
 clients fail together. Their failures are then anything but independent, so
 we leave the formula and simulate. In the last simulation 64 clients send at
 the same instant to a server that admits ten requests in any window of one
-second and rejects the rest, once with the fixed waits $d_a$ and once with
+second and rejects the rest, once with the fixed waits $d\_a$ and once with
 full jitter.
 
 <a id="api-retry-storm" name="api-retry-storm"></a>
@@ -17194,22 +17194,22 @@ new one the moment one returns, which is what `chat_batch` does with
 together the two quantities that we do measure, the throughput $X$ in
 requests per second and the latency $W$ in seconds: $XW = c$. A server has
 two regimes. Lightly loaded, it answers each request in its unloaded latency
-$W_0$, so that $X = c/W_0$ grows in proportion to $c$. But a server also has
-a capacity $X_{\max}$, and once the throughput has reached it, the law
-leaves the latency no choice: $W = c/X_{\max}$. Together,
+$W\_0$, so that $X = c/W\_0$ grows in proportion to $c$. But a server also has
+a capacity $X\_{\max}$, and once the throughput has reached it, the law
+leaves the latency no choice: $W = c/X\_{\max}$. Together,
 
 $$
-X(c) = \min\left(\frac{c}{W_0},\\, X_{\max}\right), \qquad
-W(c) = \max\left(W_0,\\, \frac{c}{X_{\max}}\right).
+X(c) = \min\left(\frac{c}{W\_0},\\, X\_{\max}\right), \qquad
+W(c) = \max\left(W\_0,\\, \frac{c}{X\_{\max}}\right).
 $$
 
 <p align="right">(18.7.3)</p>
 
 <a id="eq_lm_littles_law" name="eq_lm_littles_law"></a>
 
-The two regimes meet at the *knee* $c^\ast = X_{\max} W_0$. Below the knee,
+The two regimes meet at the *knee* $c^\ast = X\_{\max} W\_0$. Below the knee,
 more concurrency gives more throughput at the same latency. Beyond it, more
-concurrency gives only more latency. With $W_0 = 2$ s and $X_{\max} = 8$
+concurrency gives only more latency. With $W\_0 = 2$ s and $X\_{\max} = 8$
 requests per second the knee lies at $c^\ast = 16$. A client that keeps 32
 requests in flight receives the same 8 answers per second and waits 4 s for
 each.
@@ -17285,7 +17285,7 @@ def closed_loop_stats(results, c):
 ```
 
 We first point the instrument at a server whose answer we know. The fake
-server takes 0.1 s per request and serves 8 at a time, so $X_{\max} = 80$
+server takes 0.1 s per request and serves 8 at a time, so $X\_{\max} = 80$
 requests per second and $c^\ast = 8$. Up to 8 requests in flight the throughput
 should be about $10c$ per second. At 16 and 32 it should stay at 80, while
 the latency doubles to 0.2 s and again to 0.4 s.
@@ -17436,9 +17436,9 @@ each sequence by less than half, so batching had not stopped helping when
 the cache was full.
 
 It remains to fit the two parameters of [Eq. 18.7.3](#eq_lm_littles_law). For each
-pass we take $W_0$ as the latency at $c = 1$ and $X_{\max}$ as the largest
+pass we take $W\_0$ as the latency at $c = 1$ and $X\_{\max}$ as the largest
 throughput observed. As a check that does not rest on the model we also
-compute the *efficiency* $E(c) = X W_0 / c$, the fraction of the linear
+compute the *efficiency* $E(c) = X W\_0 / c$, the fraction of the linear
 speedup that level $c$ achieves. We say that a level is past the knee if $E$
 stays below 0.7 from that level on, and we claim a knee only if both passes
 put it at the same level. The threshold is a convention. In the model of
@@ -17486,7 +17486,7 @@ d2l.plot([t.c.to_numpy() for t in passes] + [grid],
          fmts=('o', 's', '-'), axes=axes[1])
 ```
 
-Both passes give $W_0 \approx 2.7$ s and $X_{\max} \approx 12.4$ requests
+Both passes give $W\_0 \approx 2.7$ s and $X\_{\max} \approx 12.4$ requests
 per second, so the two straight lines of [Eq. 18.7.3](#eq_lm_littles_law) meet at
 $c^\ast \approx 33$. The efficiency rule names $c = 64$, again in both passes.
 The two statements agree: the corner lies just above 32, and 64 is the first
@@ -18167,7 +18167,7 @@ cannot be done through it.
        it would return a wrong cache entry.
 
 1. [code] **Equal jitter.** Equal jitter sleeps for
-   $d_a/2 + U$ with $U$ uniform on $[0, d_a/2]$.
+   $d\_a/2 + U$ with $U$ uniform on $[0, d\_a/2]$.
     1. Derive the mean and the variance of this sleep and compare them
        with those of full jitter. Which schedule spreads clients that
        failed together more widely?
@@ -18177,7 +18177,7 @@ cannot be done through it.
 
 1. **The closed loop beyond the knee.** Consider the model of a closed
    loop in [Eq. 18.7.3](#eq_lm_littles_law).
-    1. Show that the efficiency $E(c) = X W_0 / c$ equals
+    1. Show that the efficiency $E(c) = X W\_0 / c$ equals
        $\min(1, c^\ast/c)$. At which $c$ does it cross 0.7? With levels at the
        powers of two and $c^\ast = 33$, which is the first level whose
        efficiency is below 0.7?
@@ -18187,8 +18187,8 @@ cannot be done through it.
     1. Our client keeps the number of requests in flight fixed. In an
        *open loop*, requests arrive at a rate $\lambda$ that does not
        depend on the server. What does Little's law say about the number
-       of requests inside the server when $\lambda \lt  X_{\max}$? What
-       happens when $\lambda \gt  X_{\max}$, and why can a closed loop never
+       of requests inside the server when $\lambda \lt  X\_{\max}$? What
+       happens when $\lambda \gt  X\_{\max}$, and why can a closed loop never
        show it?
 
 1. [code] **Chunks and tokens.** The caches of Experiment 1

@@ -41,43 +41,43 @@ from d2l import torch as d2l
 
 ### Attention as Differentiable Lookup <a id="attention-as-differentiable-lookup" name="attention-as-differentiable-lookup"></a>
 
-Let $\mathcal{D} \stackrel{\textrm{def}}{=} \\{(\mathbf{k}_1, \mathbf{v}_1),
-\ldots, (\mathbf{k}_m, \mathbf{v}_m)\\}$ be a database of $m$ key--value pairs
-with keys $\mathbf{k}_i \in \mathbb{R}^{d}$ and values $\mathbf{v}_i \in
-\mathbb{R}^{d_v}$. Given a query $\mathbf{q} \in \mathbb{R}^{d}$, *attention
+Let $\mathcal{D} \stackrel{\textrm{def}}{=} \\{(\mathbf{k}\_1, \mathbf{v}\_1),
+\ldots, (\mathbf{k}\_m, \mathbf{v}\_m)\\}$ be a database of $m$ key--value pairs
+with keys $\mathbf{k}\_i \in \mathbb{R}^{d}$ and values $\mathbf{v}\_i \in
+\mathbb{R}^{d\_v}$. Given a query $\mathbf{q} \in \mathbb{R}^{d}$, *attention
 pooling* returns a weighted sum of the values:
 
-$$\textrm{Attention}(\mathbf{q}, \mathcal{D}) \stackrel{\textrm{def}}{=} \sum_{i=1}^m \alpha(\mathbf{q}, \mathbf{k}_i) \mathbf{v}_i,$$
+$$\textrm{Attention}(\mathbf{q}, \mathcal{D}) \stackrel{\textrm{def}}{=} \sum\_{i=1}^m \alpha(\mathbf{q}, \mathbf{k}\_i) \mathbf{v}\_i,$$
 
 <p align="right">(10.1.1)</p>
 
 <a id="eq_attention_pooling" name="eq_attention_pooling"></a>
 
-where $\alpha(\mathbf{q},\mathbf{k}_i) \ge 0$ and $\sum_{i=1}^m
-\alpha(\mathbf{q},\mathbf{k}_i) = 1$. The output is therefore a convex
+where $\alpha(\mathbf{q},\mathbf{k}\_i) \ge 0$ and $\sum\_{i=1}^m
+\alpha(\mathbf{q},\mathbf{k}\_i) = 1$. The output is therefore a convex
 combination of the values, interpolating between exact lookup (a one-hot
 weight vector) and average pooling (uniform weights $1/m$).
 
 To map arbitrary real-valued compatibility scores $a(\mathbf{q},
-\mathbf{k}_i)$ to convex weights, we apply the softmax function
+\mathbf{k}\_i)$ to convex weights, we apply the softmax function
 ([Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax)):
 
-$$\alpha(\mathbf{q}, \mathbf{k}_i) = \frac{\exp(a(\mathbf{q}, \mathbf{k}_i))}{\sum_j \exp(a(\mathbf{q}, \mathbf{k}_j))}.$$
+$$\alpha(\mathbf{q}, \mathbf{k}\_i) = \frac{\exp(a(\mathbf{q}, \mathbf{k}\_i))}{\sum\_j \exp(a(\mathbf{q}, \mathbf{k}\_j))}.$$
 
 <p align="right">(10.1.2)</p>
 
 <a id="eq_softmax_attention" name="eq_softmax_attention"></a>
 
-Because $\alpha_i = 1 / \big(1 + \sum_{j \neq i} e^{a_j - a_i}\big)$, the
-weights depend only on score differences $a_j - a_i$ and are invariant to
+Because $\alpha\_i = 1 / \big(1 + \sum\_{j \neq i} e^{a\_j - a\_i}\big)$, the
+weights depend only on score differences $a\_j - a\_i$ and are invariant to
 adding a constant across all keys. Both the softmax and the linear
-combination are differentiable with respect to $\mathbf{q}$, $\mathbf{k}_i$,
-and $\mathbf{v}_i$.
+combination are differentiable with respect to $\mathbf{q}$, $\mathbf{k}\_i$,
+and $\mathbf{v}\_i$.
 
 As a concrete vector example, take $a(\mathbf{q}, \mathbf{k}) = -\\|\mathbf{q}
-- \mathbf{k}\\|^2$ with query $\mathbf{q} = (1, 1)$, keys $\mathbf{k}_1 = (1,
-1)$, $\mathbf{k}_2 = (2, 1)$, $\mathbf{k}_3 = (0, 0)$, and values
-$\mathbf{v}_1 = (1, 3)$, $\mathbf{v}_2 = (0, 0)$, $\mathbf{v}_3 = (4, 1)$.
+- \mathbf{k}\\|^2$ with query $\mathbf{q} = (1, 1)$, keys $\mathbf{k}\_1 = (1,
+1)$, $\mathbf{k}\_2 = (2, 1)$, $\mathbf{k}\_3 = (0, 0)$, and values
+$\mathbf{v}\_1 = (1, 3)$, $\mathbf{v}\_2 = (0, 0)$, $\mathbf{v}\_3 = (4, 1)$.
 The scores are $0$, $-1$, and $-2$, yielding softmax weights
 $(1, e^{-1}, e^{-2}) / (1 + e^{-1} + e^{-2}) \approx (0.67, 0.24, 0.09)$ and
 output
@@ -85,14 +85,14 @@ output
 $$\mathbf{o} = 0.67\\,(1, 3) + 0.24\\,(0, 0) + 0.09\\,(4, 1) \approx (1.0, 2.1).$$
 
 Notice two properties illustrated in Figure: Soft lookup of the query $\mathbf{q} = (1, 1)$ in three key--value…. First, even though
-$\mathbf{k}_1$ matches $\mathbf{q}$ exactly, it receives only two-thirds of
+$\mathbf{k}\_1$ matches $\mathbf{q}$ exactly, it receives only two-thirds of
 the weight; scaling the scores by a factor of $10$ (to $0, -10, -20$)
-concentrates $99.995\\%$ of the weight on $\mathbf{k}_1$. Thus the magnitude
+concentrates $99.995\\%$ of the weight on $\mathbf{k}\_1$. Thus the magnitude
 of the scores governs how sharply the softmax commits. Second, although
-$\mathbf{v}_2 = (0, 0)$ adds zero to the sum, its $0.24$ weight still pulls
+$\mathbf{v}\_2 = (0, 0)$ adds zero to the sum, its $0.24$ weight still pulls
 the output toward the origin by diluting the other values.
 
-![Soft lookup of the query $\mathbf{q} = (1, 1)$ in three key--value pairs, with keys $(1, 1)$, $(2, 1)$, $(0, 0)$ and values $(1, 3)$, $(0, 0)$, $(4, 1)$. The scores $s_i = -\\|\mathbf{q} - \mathbf{k}_i\\|^2$ become softmax weights $\alpha_i$ that sum to one (left), and the output $\mathbf{o} \approx (1.0, 2.1)$ is the weighted sum of the values, a point inside the triangle whose corners are the values (right).](img/mdl-attention-soft-lookup.svg)
+![Soft lookup of the query $\mathbf{q} = (1, 1)$ in three key--value pairs, with keys $(1, 1)$, $(2, 1)$, $(0, 0)$ and values $(1, 3)$, $(0, 0)$, $(4, 1)$. The scores $s\_i = -\\|\mathbf{q} - \mathbf{k}\_i\\|^2$ become softmax weights $\alpha\_i$ that sum to one (left), and the output $\mathbf{o} \approx (1.0, 2.1)$ is the weighted sum of the values, a point inside the triangle whose corners are the values (right).](img/mdl-attention-soft-lookup.svg)
 
 <a id="fig_qkv" name="fig_qkv"></a>
 
@@ -120,7 +120,7 @@ $$K(\mathbf{q}, \mathbf{k}) = \exp\left(-\frac{\\|\mathbf{q} - \mathbf{k}\\|^2}{
 
 normalizing across keys yields the *Nadaraya--Watson estimator*:
 
-$$f(\mathbf{q}) = \sum_i \mathbf{v}_i \frac{K(\mathbf{q}, \mathbf{k}_i)}{\sum_j K(\mathbf{q}, \mathbf{k}_j)}.$$
+$$f(\mathbf{q}) = \sum\_i \mathbf{v}\_i \frac{K(\mathbf{q}, \mathbf{k}\_i)}{\sum\_j K(\mathbf{q}, \mathbf{k}\_j)}.$$
 
 <p align="right">(10.1.3)</p>
 
@@ -224,7 +224,7 @@ Two caveats apply when inspecting attention heatmaps in deep networks:
 
 1. **Weights show where a layer looks, not what it transmits:** A key can
    receive a large attention weight even if its value vector is zero (as with
-   $\mathbf{v}_2 = (0, 0)$ in our vector example) or lies in the null space
+   $\mathbf{v}\_2 = (0, 0)$ in our vector example) or lies in the null space
    of downstream projections. Verifying a head's causal role requires
    interventional experiments ([Section 10.7](16_chapter_attention-02-positional-information.md#sec_what-attention-computes)).
 2. **Fixed kernels enforce a static similarity metric:** In
@@ -236,54 +236,54 @@ Two caveats apply when inspecting attention heatmaps in deep networks:
 
 ### Summary <a id="summary" name="summary"></a>
 
-Attention pooling computes a convex combination of value vectors $\sum_i \alpha(\mathbf{q}, \mathbf{k}_i)\mathbf{v}_i$, whose softmax weights $\alpha(\mathbf{q}, \mathbf{k}_i)$ interpolate smoothly between exact dictionary lookup and uniform average pooling. Unlike a fixed-size recurrent state, attention accesses all stored key–value pairs directly using a rule independent of the number of pairs $m$, while working memory grows linearly with $m$. Nadaraya–Watson kernel regression corresponds to attention pooling with a fixed Euclidean similarity kernel whose bandwidth $\sigma$ acts as a softmax temperature governing the bias–variance trade-off. Although attention heatmaps visualize query–key alignments, moving beyond fixed input-space distance requires trainable projections and learned scoring functions.
+Attention pooling computes a convex combination of value vectors $\sum\_i \alpha(\mathbf{q}, \mathbf{k}\_i)\mathbf{v}\_i$, whose softmax weights $\alpha(\mathbf{q}, \mathbf{k}\_i)$ interpolate smoothly between exact dictionary lookup and uniform average pooling. Unlike a fixed-size recurrent state, attention accesses all stored key–value pairs directly using a rule independent of the number of pairs $m$, while working memory grows linearly with $m$. Nadaraya–Watson kernel regression corresponds to attention pooling with a fixed Euclidean similarity kernel whose bandwidth $\sigma$ acts as a softmax temperature governing the bias–variance trade-off. Although attention heatmaps visualize query–key alignments, moving beyond fixed input-space distance requires trainable projections and learned scoring functions.
 
 ### Exercises <a id="exercises" name="exercises"></a>
 
-1. <a id="ex_queries-keys-values-average-two-values" name="ex_queries-keys-values-average-two-values"></a>**An average of two values.** Let the keys $\mathbf{k}_1, \ldots,
-   \mathbf{k}_m$ be orthonormal and let the score be $a(\mathbf{q},
+1. <a id="ex_queries-keys-values-average-two-values" name="ex_queries-keys-values-average-two-values"></a>**An average of two values.** Let the keys $\mathbf{k}\_1, \ldots,
+   \mathbf{k}\_m$ be orthonormal and let the score be $a(\mathbf{q},
    \mathbf{k}) = \mathbf{q}^\top \mathbf{k}$ with the weights
    of [Eq. 10.1.2](#eq_softmax_attention).
-    1. For the query $\mathbf{q} = c\\,(\mathbf{k}_a + \mathbf{k}_b)$ with
+    1. For the query $\mathbf{q} = c\\,(\mathbf{k}\_a + \mathbf{k}\_b)$ with
        $c \gt  0$, compute all $m$ weights and show that the output tends to
-       $\tfrac{1}{2}(\mathbf{v}_a + \mathbf{v}_b)$ as $c \to \infty$.
+       $\tfrac{1}{2}(\mathbf{v}\_a + \mathbf{v}\_b)$ as $c \to \infty$.
     1. How large must $c$ be for the two selected keys to receive at least
        99% of the total weight when $m = 10$?
-    1. Now let the keys be orthogonal with $\\|\mathbf{k}_b\\| =
-       2\\,\\|\mathbf{k}_a\\|$. Find a query that again averages
-       $\mathbf{v}_a$ and $\mathbf{v}_b$, and state what
-       $\mathbf{q} = c\\,(\mathbf{k}_a + \mathbf{k}_b)$ returns instead as
+    1. Now let the keys be orthogonal with $\\|\mathbf{k}\_b\\| =
+       2\\,\\|\mathbf{k}\_a\\|$. Find a query that again averages
+       $\mathbf{v}\_a$ and $\mathbf{v}\_b$, and state what
+       $\mathbf{q} = c\\,(\mathbf{k}\_a + \mathbf{k}\_b)$ returns instead as
        $c \to \infty$.
 
     *Adapted from Stanford CS224N,
     [Assignment 4](https://web.stanford.edu/class/cs224n/assignments_w25/a4.pdf),
     Problems 1(b) and 1(c).*
 
-1. [code] **Effective number of keys.** For the weights $\alpha_i(q)$ of
+1. [code] **Effective number of keys.** For the weights $\alpha\_i(q)$ of
    one query, define the effective number of keys
-   $n_{\textrm{eff}}(q) = 1 / \sum_i \alpha_i(q)^2$.
-    1. Let the values be $y_i = g(x_i) + \epsilon_i$ with independent noise
+   $n\_{\textrm{eff}}(q) = 1 / \sum\_i \alpha\_i(q)^2$.
+    1. Let the values be $y\_i = g(x\_i) + \epsilon\_i$ with independent noise
        of variance $s^2$, and hold the keys fixed. Show that the variance of
        the estimate [Eq. 10.1.3](#eq_nadaraya-watson) at $q$ is
-       $s^2 / n_{\textrm{eff}}(q)$.
-    1. Compute $n_{\textrm{eff}}$ at every query in `x_val` from the weights
+       $s^2 / n\_{\textrm{eff}}(q)$.
+    1. Compute $n\_{\textrm{eff}}$ at every query in `x_val` from the weights
        that `nadaraya_watson` returns, for each bandwidth in `sigmas`, and
        plot the three curves. Then redraw the noise in `y_train` 200 times
        with `x_train` fixed, and compare the standard deviation of the
-       estimate at each query with $1 / \sqrt{n_{\textrm{eff}}(q)}$.
+       estimate at each query with $1 / \sqrt{n\_{\textrm{eff}}(q)}$.
 
 1. [code] **The gradient of attention.** ● Suppose that $a(\mathbf{q},
-   \mathbf{k}_i) = \mathbf{q}^\top \mathbf{k}_i$ and that $\mathbf{k}_i =
-   \mathbf{v}_i$ for $i = 1, \ldots, m$. Denote by $p(\mathbf{k}_i;
+   \mathbf{k}\_i) = \mathbf{q}^\top \mathbf{k}\_i$ and that $\mathbf{k}\_i =
+   \mathbf{v}\_i$ for $i = 1, \ldots, m$. Denote by $p(\mathbf{k}\_i;
    \mathbf{q})$ the distribution over keys defined by the softmax
    normalization [Eq. 10.1.2](#eq_softmax_attention).
     1. Prove that
-       $$\nabla_{\mathbf{q}} \mathop{\textrm{Attention}}(\mathbf{q}, \mathcal{D}) = \textrm{Cov}_{p(\mathbf{k}_i; \mathbf{q})}[\mathbf{k}_i].$$
+       $$\nabla\_{\mathbf{q}} \mathop{\textrm{Attention}}(\mathbf{q}, \mathcal{D}) = \textrm{Cov}\_{p(\mathbf{k}\_i; \mathbf{q})}[\mathbf{k}\_i].$$
     1. Conclude that this Jacobian is positive semidefinite, and determine
        for which databases it is the zero matrix.
     1. Let $\mathbf{q} = c\\,\mathbf{u}$ for a fixed direction $\mathbf{u}$
        for which exactly one key attains the largest score
-       $\mathbf{u}^\top \mathbf{k}_i$. Find the limit of the Jacobian as
+       $\mathbf{u}^\top \mathbf{k}\_i$. Find the limit of the Jacobian as
        $c \to \infty$, and state what it implies for training the query by
        gradient descent.
     1. Verify the identity and the limit with automatic differentiation on
@@ -291,43 +291,43 @@ Attention pooling computes a convex combination of value vectors $\sum_i \alpha(
 
 1. [code] **Soft lookup as retrieval.** ● Build a database of $m$ keys
    drawn uniformly from the unit sphere in $\mathbb{R}^{16}$, with value
-   $\mathbf{v}_i$ the one-hot indicator of index $i$, and weight them with
+   $\mathbf{v}\_i$ the one-hot indicator of index $i$, and weight them with
    the Gaussian kernel of bandwidth $\sigma$ normalized as
    in [Eq. 10.1.3](#eq_nadaraya-watson), so that the output is the vector of
-   weights. Query with a noisy copy $\mathbf{q} = \mathbf{k}_i +
+   weights. Query with a noisy copy $\mathbf{q} = \mathbf{k}\_i +
    \boldsymbol{\epsilon}$ of a stored key, with $\boldsymbol{\epsilon} \sim
    \mathcal{N}(\mathbf{0}, \tau^2 \mathbf{I})$.
     1. Show that the largest weight goes to the key nearest the query for
        every $\sigma \gt  0$, so the bandwidth does not affect which index
        wins. It does affect how much of the weight the winner takes.
     1. Without noise, the weight on the correct key is
-       $$\alpha_i = \frac{1}{1 + \sum_{j \neq i} \exp\big(-\\|\mathbf{k}_i - \mathbf{k}_j\\|^2 / 2\sigma^2\big)}.$$
-       Approximate $\mathbf{k}_i^\top \mathbf{k}_j \approx 0$ for random
-       unit vectors, so that $\\|\mathbf{k}_i - \mathbf{k}_j\\|^2 \approx 2$,
-       and derive the bandwidth at which $\alpha_i$ falls to $0.9$ for
+       $$\alpha\_i = \frac{1}{1 + \sum\_{j \neq i} \exp\big(-\\|\mathbf{k}\_i - \mathbf{k}\_j\\|^2 / 2\sigma^2\big)}.$$
+       Approximate $\mathbf{k}\_i^\top \mathbf{k}\_j \approx 0$ for random
+       unit vectors, so that $\\|\mathbf{k}\_i - \mathbf{k}\_j\\|^2 \approx 2$,
+       and derive the bandwidth at which $\alpha\_i$ falls to $0.9$ for
        $m = 20$ and for $m = 200$. How must $\sigma$ shrink as $m$ grows?
     1. A lookup whose output the next layer can use needs most of the
        weight on one key, not merely the largest share. Call the query
-       retrieved when $\alpha_i \geq 0.5$. Sweep $\tau$ from $0$ to $1$ at
+       retrieved when $\alpha\_i \geq 0.5$. Sweep $\tau$ from $0$ to $1$ at
        $m = 20$ and $m = 200$, with the bandwidth from (b) for each $m$,
        and plot the retrieval accuracy against $\tau$. Compute the weights as the softmax
        [Eq. 10.1.2](#eq_softmax_attention) of the scores
-       $-\\|\mathbf{q} - \mathbf{k}_j\\|^2 / 2\sigma^2$. Explain why a larger
+       $-\\|\mathbf{q} - \mathbf{k}\_j\\|^2 / 2\sigma^2$. Explain why a larger
        $m$ lowers the accuracy at fixed $\tau$ although the distance from
        the query to the correct key is unchanged.
 
 1. <a id="ex_queries-keys-values-learned-metric" name="ex_queries-keys-values-learned-metric"></a>[extended] **A learned metric.** ● Kernel regression with a learned
    distance (Weinberger & Tesauro, 2007) replaces the fixed similarity
    of [Eq. 10.1.3](#eq_nadaraya-watson) by a learned one. Draw $n = 200$ inputs
-   $\mathbf{x}_i$ uniformly from $[0, 5]^5$ and labels $y_i =
-   2\sin(x_{i1}) + x_{i1} + \epsilon_i$ with standard Gaussian noise, so
+   $\mathbf{x}\_i$ uniformly from $[0, 5]^5$ and labels $y\_i =
+   2\sin(x\_{i1}) + x\_{i1} + \epsilon\_i$ with standard Gaussian noise, so
    that only the first coordinate matters. Score a query against a key by
-   $$a(\mathbf{q}, \mathbf{k}) = -\tfrac{1}{2} \\|\mathbf{W}(\mathbf{q} - \mathbf{k})\\|^2, \qquad \mathbf{W} = \textrm{diag}(w_1, \ldots, w_5),$$
+   $$a(\mathbf{q}, \mathbf{k}) = -\tfrac{1}{2} \\|\mathbf{W}(\mathbf{q} - \mathbf{k})\\|^2, \qquad \mathbf{W} = \textrm{diag}(w\_1, \ldots, w\_5),$$
    normalize as in [Eq. 10.1.2](#eq_softmax_attention), and fit $\mathbf{W}$ to
-   the leave-one-out error, in which the estimate at $\mathbf{x}_i$
-   excludes the pair $(\mathbf{x}_i, y_i)$. Measure the test error on
+   the leave-one-out error, in which the estimate at $\mathbf{x}\_i$
+   excludes the pair $(\mathbf{x}\_i, y\_i)$. Measure the test error on
    $1000$ fresh inputs against the noise-free function.
-    1. Fit the isotropic kernel $w_1 = \cdots = w_5 = 1/\sigma$ by a grid
+    1. Fit the isotropic kernel $w\_1 = \cdots = w\_5 = 1/\sigma$ by a grid
        search over $\sigma$.
     1. Starting from the isotropic solution, fit the five scales by gradient
        descent. Compare the learned scales with the relevance of each
@@ -340,7 +340,7 @@ Attention pooling computes a convex combination of value vectors $\sum_i \alpha(
        a finite sample?
     1. A full matrix $\mathbf{W} \in \mathbb{R}^{5 \times 5}$ maps queries
        and keys by the same linear map, whereas learned attention maps them
-       by separate matrices $\mathbf{W}_q$ and $\mathbf{W}_k$. State two
+       by separate matrices $\mathbf{W}\_q$ and $\mathbf{W}\_k$. State two
        properties of the score $a$ that the shared map guarantees and
        separate maps lose.
 
@@ -386,7 +386,7 @@ from [Attention Pooling with Fixed Kernels](#sec_attention-pooling) reveals an i
 norms:
 
 $$
-a(\mathbf{q}, \mathbf{k}_i) = -\frac{1}{2} \\|\mathbf{q} - \mathbf{k}_i\\|^2 = \mathbf{q}^\top \mathbf{k}_i -\frac{1}{2} \\|\mathbf{k}_i\\|^2 -\frac{1}{2} \\|\mathbf{q}\\|^2.
+a(\mathbf{q}, \mathbf{k}\_i) = -\frac{1}{2} \\|\mathbf{q} - \mathbf{k}\_i\\|^2 = \mathbf{q}^\top \mathbf{k}\_i -\frac{1}{2} \\|\mathbf{k}\_i\\|^2 -\frac{1}{2} \\|\mathbf{q}\\|^2.
 $$
 
 <p align="right">(10.2.1)</p>
@@ -395,25 +395,25 @@ $$
 
 Because $-\tfrac{1}{2}\\|\mathbf{q}\\|^2$ is constant across all keys $i$, the
 softmax normalization cancels it out. If all keys have equal norm,
-$-\tfrac{1}{2}\\|\mathbf{k}_i\\|^2$ cancels as well. Dropping both norm terms
+$-\tfrac{1}{2}\\|\mathbf{k}\_i\\|^2$ cancels as well. Dropping both norm terms
 even when key norms vary yields the *dot-product score* $\mathbf{q}^\top
-\mathbf{k}_i$. Unlike the Gaussian kernel, which penalizes large
-$\\|\mathbf{k}_i\\|$, the dot product allows a key's norm to act as a multiplicative
+\mathbf{k}\_i$. Unlike the Gaussian kernel, which penalizes large
+$\\|\mathbf{k}\_i\\|$, the dot product allows a key's norm to act as a multiplicative
 prior: a longer key attracts larger weight from every query aligned with it
 (Exercise [An average of two values](#ex_queries-keys-values-average-two-values)c).
 
 Early neural machine translation models instead used a one-hidden-layer MLP
 known as *additive attention* (Bahdanau et al., 2014):
 
-$$a(\mathbf{q}, \mathbf{k}) = \mathbf{w}_v^\top \tanh(\mathbf{W}_q \mathbf{q} + \mathbf{W}_k \mathbf{k}) \in \mathbb{R},$$
+$$a(\mathbf{q}, \mathbf{k}) = \mathbf{w}\_v^\top \tanh(\mathbf{W}\_q \mathbf{q} + \mathbf{W}\_k \mathbf{k}) \in \mathbb{R},$$
 
 <p align="right">(10.2.2)</p>
 
 <a id="eq_additive-attn" name="eq_additive-attn"></a>
 
-with learned matrices $\mathbf{W}_q \in \mathbb{R}^{r \times d_q}$,
-$\mathbf{W}_k \in \mathbb{R}^{r \times d_k}$, and weight vector
-$\mathbf{w}_v \in \mathbb{R}^{r}$. Although additive and dot-product scoring
+with learned matrices $\mathbf{W}\_q \in \mathbb{R}^{r \times d\_q}$,
+$\mathbf{W}\_k \in \mathbb{R}^{r \times d\_k}$, and weight vector
+$\mathbf{w}\_v \in \mathbb{R}^{r}$. Although additive and dot-product scoring
 have similar asymptotic operation counts ($O(nmr)$ versus $O(nmd)$ for $n$
 queries and $m$ keys), additive attention must materialize an $n \times m
 \times r$ tensor of hidden activations and apply $\tanh$ elementwise.
@@ -421,19 +421,19 @@ Dot-product attention computes all $n \times m$ scores in a single matrix
 multiplication $\mathbf{Q}\mathbf{K}^\top$. A bilinear score is less general
 than an MLP, but the loss is of no practical consequence when queries and keys
 are themselves produced by learned projections
-$(\mathbf{W}_q \mathbf{q})^\top (\mathbf{W}_k \mathbf{k})$ (see also Exercise
+$(\mathbf{W}\_q \mathbf{q})^\top (\mathbf{W}\_k \mathbf{k})$ (see also Exercise
 [Additive scores near zero](#ex_attention-scoring-additive-near-zero)).
 
 One crucial scaling factor remains. Suppose the coordinates of $\mathbf{q},
 \mathbf{k} \in \mathbb{R}^d$ are independent random variables with mean $0$
-and variance $1$. Then each term $q_j k_j$ has mean $0$ and variance $1$, so
+and variance $1$. Then each term $q\_j k\_j$ has mean $0$ and variance $1$, so
 the sum $\mathbf{q}^\top \mathbf{k}$ has mean $0$ and variance $d$ (standard
 deviation $8$ at $d = 64$). To prevent large dot products from pushing the
 softmax into regions of vanishing gradients at large $d$,
 Vaswani et al. (2017) divide by $\sqrt{d}$ to restore unit
 variance, giving the *scaled dot-product* score:
 
-$$a(\mathbf{q}, \mathbf{k}_i) = \mathbf{q}^\top \mathbf{k}_i / \sqrt{d}.$$
+$$a(\mathbf{q}, \mathbf{k}\_i) = \mathbf{q}^\top \mathbf{k}\_i / \sqrt{d}.$$
 
 <p align="right">(10.2.3)</p>
 
@@ -443,13 +443,13 @@ Here $1/\sqrt{d}$ plays the role of the inverse temperature $1/\sigma^2$ in
 [Attention Pooling with Fixed Kernels](#sec_attention-pooling), calibrated automatically to the vector width
 $d$. Softmax normalization then yields the attention weights
 
-$$\alpha(\mathbf{q}, \mathbf{k}_i) = \mathrm{softmax}(a(\mathbf{q}, \mathbf{k}_i)) = \frac{\exp(\mathbf{q}^\top \mathbf{k}_i / \sqrt{d})}{\sum_{j=1}^m \exp(\mathbf{q}^\top \mathbf{k}_j / \sqrt{d})},$$
+$$\alpha(\mathbf{q}, \mathbf{k}\_i) = \mathrm{softmax}(a(\mathbf{q}, \mathbf{k}\_i)) = \frac{\exp(\mathbf{q}^\top \mathbf{k}\_i / \sqrt{d})}{\sum\_{j=1}^m \exp(\mathbf{q}^\top \mathbf{k}\_j / \sqrt{d})},$$
 
 <p align="right">(10.2.4)</p>
 
 <a id="eq_attn-scoring-alpha" name="eq_attn-scoring-alpha"></a>
 
-and the output $\sum_{i=1}^m \alpha(\mathbf{q}, \mathbf{k}_i)\\, \mathbf{v}_i$.
+and the output $\sum\_{i=1}^m \alpha(\mathbf{q}, \mathbf{k}\_i)\\, \mathbf{v}\_i$.
 
 #### A Worked Example <a id="subsec_attention-worked-example" name="subsec_attention-worked-example"></a>
 
@@ -458,29 +458,29 @@ pairs:
 
 $$
 \begin{aligned}
-\mathbf{q}_1 &= (2, 2, 0, 0), & \mathbf{k}_1 &= (1, 1, 0, 0), & \mathbf{v}_1 &= (1, 0),\\
-\mathbf{q}_2 &= (0, 0, 2, 0), & \mathbf{k}_2 &= (0, 0, 1, 1), & \mathbf{v}_2 &= (0, 1),\\
-& & \mathbf{k}_3 &= (0, 0, 1, -1), & \mathbf{v}_3 &= (1, 1).
+\mathbf{q}\_1 &= (2, 2, 0, 0), & \mathbf{k}\_1 &= (1, 1, 0, 0), & \mathbf{v}\_1 &= (1, 0),\\
+\mathbf{q}\_2 &= (0, 0, 2, 0), & \mathbf{k}\_2 &= (0, 0, 1, 1), & \mathbf{v}\_2 &= (0, 1),\\
+& & \mathbf{k}\_3 &= (0, 0, 1, -1), & \mathbf{v}\_3 &= (1, 1).
 \end{aligned}
 $$
 
-1. *Scores:* $\mathbf{q}_1$ has raw dot products $(4, 0, 0)$ with the three
-   keys; $\mathbf{q}_2$ has $(0, 2, 2)$.
+1. *Scores:* $\mathbf{q}\_1$ has raw dot products $(4, 0, 0)$ with the three
+   keys; $\mathbf{q}\_2$ has $(0, 2, 2)$.
 2. *Scaling:* Dividing by $\sqrt{4} = 2$ gives $(2, 0, 0)$ and $(0, 1, 1)$.
-3. *Softmax:* $\mathbf{q}_1$ assigns weights
+3. *Softmax:* $\mathbf{q}\_1$ assigns weights
    $\big(e^2/(e^2 + 2),\\, 1/(e^2 + 2),\\, 1/(e^2 + 2)\big) \approx
-   (0.787, 0.107, 0.107)$; $\mathbf{q}_2$ assigns
+   (0.787, 0.107, 0.107)$; $\mathbf{q}\_2$ assigns
    $\big(1/(1 + 2e),\\, e/(1 + 2e),\\, e/(1 + 2e)\big) \approx
    (0.155, 0.422, 0.422)$.
-4. *Weighted sum:* $\mathbf{o}_1 = 0.787\\,\mathbf{v}_1 + 0.107\\,\mathbf{v}_2
-   + 0.107\\,\mathbf{v}_3 \approx (0.893, 0.213)$ and $\mathbf{o}_2 \approx
+4. *Weighted sum:* $\mathbf{o}\_1 = 0.787\\,\mathbf{v}\_1 + 0.107\\,\mathbf{v}\_2
+   + 0.107\\,\mathbf{v}\_3 \approx (0.893, 0.213)$ and $\mathbf{o}\_2 \approx
    (0.578, 0.845)$.
 
 Even an orthogonal key receives nonzero softmax weight ($0.107$), and keys
-that tie on the active coordinates of a query ($\mathbf{k}_2$ and
-$\mathbf{k}_3$ under $\mathbf{q}_2$) split the remaining weight equally.
-Omitting the $1/2$ scaling factor would sharpen $\mathbf{q}_1$'s weight on
-$\mathbf{k}_1$ from $0.787$ to $e^4/(e^4 + 2) \approx 0.96$.
+that tie on the active coordinates of a query ($\mathbf{k}\_2$ and
+$\mathbf{k}\_3$ under $\mathbf{q}\_2$) split the remaining weight equally.
+Omitting the $1/2$ scaling factor would sharpen $\mathbf{q}\_1$'s weight on
+$\mathbf{k}\_1$ from $0.787$ to $e^4/(e^4 + 2) \approx 0.96$.
 
 #### Score Variance and the $1/\sqrt{d}$ Factor <a id="score-variance-and-the-1-d-factor" name="score-variance-and-the-1-d-factor"></a>
 
@@ -729,11 +729,11 @@ d2l.show_heatmaps(packed.float()[None, None], xlabel='keys',
 
 Stacking $n$ queries into $\mathbf{Q} \in \mathbb{R}^{n \times d}$, $m$ keys
 into $\mathbf{K} \in \mathbb{R}^{m \times d}$, and $m$ values into
-$\mathbf{V} \in \mathbb{R}^{m \times d_v}$ expresses scaled dot-product
+$\mathbf{V} \in \mathbb{R}^{m \times d\_v}$ expresses scaled dot-product
 attention as two matrix multiplications and a row-wise softmax
 (Figure: Shapes in scaled dot-product attention):
 
-$$\mathrm{softmax}\left(\frac{\mathbf{Q} \mathbf{K}^\top}{\sqrt{d}}\right) \mathbf{V} \in \mathbb{R}^{n \times d_v}.$$
+$$\mathrm{softmax}\left(\frac{\mathbf{Q} \mathbf{K}^\top}{\sqrt{d}}\right) \mathbf{V} \in \mathbb{R}^{n \times d\_v}.$$
 
 <p align="right">(10.2.6)</p>
 
@@ -745,7 +745,7 @@ $$\mathrm{softmax}\left(\frac{\mathbf{Q} \mathbf{K}^\top}{\sqrt{d}}\right) \math
 
 For batched inputs with leading batch (and head) axes, the batched matrix
 product `@` operates over the last two dimensions and broadcasts leading axes
-automatically. For one head of GPT-2 small ($n = m = 1{,}024$, $d = d_v =
+automatically. For one head of GPT-2 small ($n = m = 1{,}024$, $d = d\_v =
 64$), the score matrix holds $1{,}048{,}576$ floats (4 MiB in fp32) and the
 two products require $4n^2 d \approx 0.27$ GFLOPs—both quadratic in $n$.
 
@@ -955,12 +955,12 @@ Scaled dot-product scoring $a(\mathbf{q}, \mathbf{k}) = \mathbf{q}^\top \mathbf{
        every key; multiplying the query and every key by one orthogonal
        matrix.
     1. Queries and keys are usually computed from inputs by affine maps,
-       $\mathbf{q} = \mathbf{W}_q \mathbf{x} + \mathbf{b}_q$ and
-       $\mathbf{k}_i = \mathbf{W}_k \mathbf{y}_i + \mathbf{b}_k$. Expand
-       $\mathbf{q}^\top \mathbf{k}_i$ into four terms and show that the
-       weights do not depend on $\mathbf{b}_k$. What is the gradient of the
-       loss with respect to $\mathbf{b}_k$?
-    1. Through which of the four terms does $\mathbf{b}_q$ affect the
+       $\mathbf{q} = \mathbf{W}\_q \mathbf{x} + \mathbf{b}\_q$ and
+       $\mathbf{k}\_i = \mathbf{W}\_k \mathbf{y}\_i + \mathbf{b}\_k$. Expand
+       $\mathbf{q}^\top \mathbf{k}\_i$ into four terms and show that the
+       weights do not depend on $\mathbf{b}\_k$. What is the gradient of the
+       loss with respect to $\mathbf{b}\_k$?
+    1. Through which of the four terms does $\mathbf{b}\_q$ affect the
        weights, and what preference over the keys can it express that the
        bias-free score cannot?
 
@@ -1020,13 +1020,13 @@ Scaled dot-product scoring $a(\mathbf{q}, \mathbf{k}) = \mathbf{q}^\top \mathbf{
    stays near $3.7$ nats, below the uniform value $\log 64 \approx 4.16$.
    Fix one query $\mathbf{q} \in \mathbb{R}^d$ and draw $m$ keys with
    independent standard normal coordinates, as `softmax_weights` does.
-    1. Show that the scaled scores $a_i = \mathbf{q}^\top \mathbf{k}_i /
+    1. Show that the scaled scores $a\_i = \mathbf{q}^\top \mathbf{k}\_i /
        \sqrt{d}$ are independent normal variables with mean $0$ and variance
        $s^2 = \\|\mathbf{q}\\|^2 / d$, and compute the expected value of $s^2$
        when $\mathbf{q}$ is drawn as in `softmax_weights`.
-    1. The entropy of the weights is $H = \log Z - \sum_i \alpha_i a_i$ with
-       $Z = \sum_j \exp(a_j)$. For large $m$, replace $Z/m$ and
-       $\sum_i \exp(a_i)\\, a_i / m$ by their expected values and derive
+    1. The entropy of the weights is $H = \log Z - \sum\_i \alpha\_i a\_i$ with
+       $Z = \sum\_j \exp(a\_j)$. For large $m$, replace $Z/m$ and
+       $\sum\_i \exp(a\_i)\\, a\_i / m$ by their expected values and derive
        $$H \approx \log m - \frac{s^2}{2}.$$
        Evaluate the approximation for $m = 64$ and $s = 1$.
     1. The approximation needs $Z$ to concentrate around its mean. Compute
@@ -1045,13 +1045,13 @@ Scaled dot-product scoring $a(\mathbf{q}, \mathbf{k}) = \mathbf{q}^\top \mathbf{
        then do not depend on the query.
     1. Expand $\tanh$ to third order around zero, identify the lowest-order
        terms through which the weights depend on the query, and state how
-       this dependence scales when $\mathbf{W}_q$ and $\mathbf{W}_k$ are
+       this dependence scales when $\mathbf{W}\_q$ and $\mathbf{W}\_k$ are
        both multiplied by a small factor $\epsilon$.
     1. Implement the additive score for $3$ queries and $6$ keys in
        $\mathbb{R}^8$ with standard normal entries and a hidden width
-       $r = 16$, drawing $\mathbf{W}_q$, $\mathbf{W}_k$, and $\mathbf{w}_v$
+       $r = 16$, drawing $\mathbf{W}\_q$, $\mathbf{W}\_k$, and $\mathbf{w}\_v$
        with standard normal entries divided by the square root of their
-       input width. Multiply $\mathbf{W}_q$ and $\mathbf{W}_k$ by
+       input width. Multiply $\mathbf{W}\_q$ and $\mathbf{W}\_k$ by
        $\epsilon \in \\{1, 0.3, 0.1, 0.03\\}$, measure the largest difference
        between the weight rows of the three queries, averaged over many
        draws, and check the scaling you derived. For which of these scales
@@ -1121,18 +1121,18 @@ from d2l import torch as d2l
 
 ### Self-Attention <a id="self-attention" name="self-attention"></a>
 
-In self-attention, each token representation $\mathbf{x}_i \in \mathbb{R}^d$
+In self-attention, each token representation $\mathbf{x}\_i \in \mathbb{R}^d$
 (row $i$ of $\mathbf{X} \in \mathbb{R}^{n \times d}$) plays three distinct
-roles via learned linear projections $\mathbf{W}_q, \mathbf{W}_k \in
-\mathbb{R}^{d \times d_h}$ and $\mathbf{W}_v \in \mathbb{R}^{d \times d_v}$:
-the *query* $\mathbf{x}_i\mathbf{W}_q$ specifies what the token seeks, the
-*key* $\mathbf{x}_i\mathbf{W}_k$ specifies what it offers to other queries,
-and the *value* $\mathbf{x}_i\mathbf{W}_v$ specifies the content returned
+roles via learned linear projections $\mathbf{W}\_q, \mathbf{W}\_k \in
+\mathbb{R}^{d \times d\_h}$ and $\mathbf{W}\_v \in \mathbb{R}^{d \times d\_v}$:
+the *query* $\mathbf{x}\_i\mathbf{W}\_q$ specifies what the token seeks, the
+*key* $\mathbf{x}\_i\mathbf{W}\_k$ specifies what it offers to other queries,
+and the *value* $\mathbf{x}\_i\mathbf{W}\_v$ specifies the content returned
 when selected. Applying scaled dot-product attention yields one attention
-*head* of width $d_h$:
+*head* of width $d\_h$:
 
 $$
-\mathrm{softmax}\left(\frac{(\mathbf{X}\mathbf{W}_q)(\mathbf{X}\mathbf{W}_k)^\top}{\sqrt{d_h}}\right)\mathbf{X}\mathbf{W}_v \in \mathbb{R}^{n \times d_v}.
+\mathrm{softmax}\left(\frac{(\mathbf{X}\mathbf{W}\_q)(\mathbf{X}\mathbf{W}\_k)^\top}{\sqrt{d\_h}}\right)\mathbf{X}\mathbf{W}\_v \in \mathbb{R}^{n \times d\_v}.
 $$
 
 <p align="right">(10.3.1)</p>
@@ -1144,8 +1144,8 @@ $$
 To trace [Eq. 10.3.1](#eq_self-attention) concretely, represent each word of
 *"Alice gave Bob the book"* by a 9-dimensional vector concatenating a 4D
 one-hot grammatical role (person, action, thing, or function word) and a 5D
-one-hot word identity. Set $\mathbf{W}_q$ and $\mathbf{W}_k$ to read only the
-4D role into $d_h = 2$ dimensions, and $\mathbf{W}_v$ to extract the 5D word
+one-hot word identity. Set $\mathbf{W}\_q$ and $\mathbf{W}\_k$ to read only the
+4D role into $d\_h = 2$ dimensions, and $\mathbf{W}\_v$ to extract the 5D word
 indicator:
 
 | role | query | key |
@@ -1179,7 +1179,7 @@ scores $1.41$ on each noun and $0$ elsewhere, which softmax converts into
 weights $e^{1.41}/(3e^{1.41} + 2) \approx 0.29$ per noun and $0.07$ on *gave*
 and *"the"* (Figure: One head of self-attention on "Alice gave Bob the book", with the…).
 
-![One head of self-attention on "Alice gave Bob the book", with the hand-set maps of the code above ($d_h = 2$). Every token emits a query, a key, and a value. The query of *gave*, $(1, 1)$, is scored against every key by $\mathbf{q} \cdot \mathbf{k}/\sqrt{2}$; the softmax turns the scores $1.41$ and $0$ into weights $0.29$ and $0.07$; the output of *gave* is the weighted sum of the values, which mark the five words.](img/mdl-attention-self-attention.svg)
+![One head of self-attention on "Alice gave Bob the book", with the hand-set maps of the code above ($d\_h = 2$). Every token emits a query, a key, and a value. The query of *gave*, $(1, 1)$, is scored against every key by $\mathbf{q} \cdot \mathbf{k}/\sqrt{2}$; the softmax turns the scores $1.41$ and $0$ into weights $0.29$ and $0.07$; the output of *gave* is the weighted sum of the values, which mark the five words.](img/mdl-attention-self-attention.svg)
 
 <a id="fig_self-attention" name="fig_self-attention"></a>
 
@@ -1210,13 +1210,13 @@ $(0.80, 0.20)$.
 
 #### Separate Maps for Queries and Keys <a id="separate-maps-for-queries-and-keys" name="separate-maps-for-queries-and-keys"></a>
 
-Why use separate matrices $\mathbf{W}_q$ and $\mathbf{W}_k$? If a single
-projection $\mathbf{u}_i = \mathbf{x}_i\mathbf{W}$ served as both query and
-key, the score matrix $s_{ij} = \mathbf{u}_i^\top \mathbf{u}_j / \sqrt{d_h}$
-would be symmetric and positive semidefinite, satisfying $s_{ij} \le
-\sqrt{s_{ii}\\, s_{jj}} \le \max(s_{ii}, s_{jj})$ by Cauchy--Schwarz. Two
+Why use separate matrices $\mathbf{W}\_q$ and $\mathbf{W}\_k$? If a single
+projection $\mathbf{u}\_i = \mathbf{x}\_i\mathbf{W}$ served as both query and
+key, the score matrix $s\_{ij} = \mathbf{u}\_i^\top \mathbf{u}\_j / \sqrt{d\_h}$
+would be symmetric and positive semidefinite, satisfying $s\_{ij} \le
+\sqrt{s\_{ii}\\, s\_{jj}} \le \max(s\_{ii}, s\_{jj})$ by Cauchy--Schwarz. Two
 things are then impossible. A verb could not seek a noun more strongly than
-the noun seeks the verb, since $s_{ij} = s_{ji}$. And two tokens could never
+the noun seeks the verb, since $s\_{ij} = s\_{ji}$. And two tokens could never
 each score the other above themselves: a verb can prefer nouns to itself only
 if nouns have the larger norm, and then nouns prefer themselves to the verb.
 Separate query, key,
@@ -1228,37 +1228,37 @@ is passed on*.
 In our five-word sentence, *gave* blended *Alice*, *Bob*, and *book* into a
 single weighted average. To quantify the bottleneck of having only one
 attention distribution per query, consider the *copy-both task*: two source
-positions hold independent standard Gaussian value vectors $\mathbf{v}_1,
-\mathbf{v}_2 \in \mathbb{R}^{d_v}$ with fixed position-only keys, and a
-single query must output their concatenation $\mathbf{t} = [\mathbf{v}_1;
-\mathbf{v}_2] \in \mathbb{R}^{2d_v}$ via a linear readout.
+positions hold independent standard Gaussian value vectors $\mathbf{v}\_1,
+\mathbf{v}\_2 \in \mathbb{R}^{d\_v}$ with fixed position-only keys, and a
+single query must output their concatenation $\mathbf{t} = [\mathbf{v}\_1;
+\mathbf{v}\_2] \in \mathbb{R}^{2d\_v}$ via a linear readout.
 
 Because the keys depend only on position, a single head assigns fixed softmax
-weights $(\alpha_1, \alpha_2)$ with $\alpha_1 + \alpha_2 = 1$ and passes a
-single mixture $\mathbf{m} = \alpha_1 \mathbf{v}_1 + \alpha_2 \mathbf{v}_2
-\in \mathbb{R}^{d_v}$ to the linear readout.
+weights $(\alpha\_1, \alpha\_2)$ with $\alpha\_1 + \alpha\_2 = 1$ and passes a
+single mixture $\mathbf{m} = \alpha\_1 \mathbf{v}\_1 + \alpha\_2 \mathbf{v}\_2
+\in \mathbb{R}^{d\_v}$ to the linear readout.
 
 **Proposition.** For one attention head with two fixed position-only keys,
-independent standard Gaussian values $\mathbf{v}_1, \mathbf{v}_2 \in
-\mathbb{R}^{d_v}$, and a linear readout, the minimum achievable relative
+independent standard Gaussian values $\mathbf{v}\_1, \mathbf{v}\_2 \in
+\mathbb{R}^{d\_v}$, and a linear readout, the minimum achievable relative
 squared error on the copy-both task is $1/2$ for every softmax pair
-$(\alpha_1, \alpha_2)$.
+$(\alpha\_1, \alpha\_2)$.
 
-**Proof.** Given $\mathbf{m} = \alpha_1 \mathbf{v}_1 + \alpha_2 \mathbf{v}_2$,
-the minimum mean-squared error estimator of $\mathbf{v}_1$ is the conditional
-expectation $\mathbb{E}[\mathbf{v}_1 \mid \mathbf{m}] =
-\tfrac{\alpha_1}{\alpha_1^2 + \alpha_2^2}\\, \mathbf{m}$, which is linear in
-$\mathbf{m}$ and leaves residual variance $1 - \tfrac{\alpha_1^2}{\alpha_1^2
-+ \alpha_2^2} = \tfrac{\alpha_2^2}{\alpha_1^2 + \alpha_2^2}$ per coordinate.
-By symmetry, estimating $\mathbf{v}_2$ leaves residual variance
-$\tfrac{\alpha_1^2}{\alpha_1^2 + \alpha_2^2}$ per coordinate. Their sum is
+**Proof.** Given $\mathbf{m} = \alpha\_1 \mathbf{v}\_1 + \alpha\_2 \mathbf{v}\_2$,
+the minimum mean-squared error estimator of $\mathbf{v}\_1$ is the conditional
+expectation $\mathbb{E}[\mathbf{v}\_1 \mid \mathbf{m}] =
+\tfrac{\alpha\_1}{\alpha\_1^2 + \alpha\_2^2}\\, \mathbf{m}$, which is linear in
+$\mathbf{m}$ and leaves residual variance $1 - \tfrac{\alpha\_1^2}{\alpha\_1^2
++ \alpha\_2^2} = \tfrac{\alpha\_2^2}{\alpha\_1^2 + \alpha\_2^2}$ per coordinate.
+By symmetry, estimating $\mathbf{v}\_2$ leaves residual variance
+$\tfrac{\alpha\_1^2}{\alpha\_1^2 + \alpha\_2^2}$ per coordinate. Their sum is
 $1$ per coordinate out of a total target variance of $2$ per coordinate,
-giving a relative squared error of $1/2$ regardless of $(\alpha_1, \alpha_2)$.
+giving a relative squared error of $1/2$ regardless of $(\alpha\_1, \alpha\_2)$.
 $\blacksquare$
 
 Solving the copy-both task requires two ingredients: (1) at least two
 linearly independent *weightings* over the keys, and (2) sufficient *output
-dimension* (room) to hold all $2d_v$ retrieved coordinates (Exercise
+dimension* (room) to hold all $2d\_v$ retrieved coordinates (Exercise
 [What the bound counts](#ex_multihead-what-the-bound-counts)). We verify the $\sqrt{1/2}
 \approx 0.707$ root-mean-square relative error bound for one head, and show
 that two heads with distinct weightings—even soft ones such as $(0.88, 0.12)$
@@ -1297,11 +1297,11 @@ for a in (1.0, 0.88):
 
 *Multi-head attention* (Vaswani et al., 2017) runs $H$
 independent attention heads in parallel, each with its own query, key, and
-value projections $\mathbf{W}_i^{(q)}, \mathbf{W}_i^{(k)}, \mathbf{W}_i^{(v)}
-\in \mathbb{R}^{d \times d_h}$:
+value projections $\mathbf{W}\_i^{(q)}, \mathbf{W}\_i^{(k)}, \mathbf{W}\_i^{(v)}
+\in \mathbb{R}^{d \times d\_h}$:
 
 $$
-\mathbf{Z}_i = \mathrm{softmax}\left(\frac{(\mathbf{X}\mathbf{W}_i^{(q)})(\mathbf{X}\mathbf{W}_i^{(k)})^\top}{\sqrt{d_h}}\right)\mathbf{X}\mathbf{W}_i^{(v)} \in \mathbb{R}^{n \times d_h}, \qquad i = 1, \ldots, H,
+\mathbf{Z}\_i = \mathrm{softmax}\left(\frac{(\mathbf{X}\mathbf{W}\_i^{(q)})(\mathbf{X}\mathbf{W}\_i^{(k)})^\top}{\sqrt{d\_h}}\right)\mathbf{X}\mathbf{W}\_i^{(v)} \in \mathbb{R}^{n \times d\_h}, \qquad i = 1, \ldots, H,
 $$
 
 <p align="right">(10.3.2)</p>
@@ -1309,10 +1309,10 @@ $$
 <a id="eq_multihead-head" name="eq_multihead-head"></a>
 
 and concatenates their outputs before applying a final linear projection
-$\mathbf{W}_o \in \mathbb{R}^{H d_h \times d}$ (Figure: Multi-head attention):
+$\mathbf{W}\_o \in \mathbb{R}^{H d\_h \times d}$ (Figure: Multi-head attention):
 
 $$
-[\mathbf{Z}_1, \ldots, \mathbf{Z}_H]\\, \mathbf{W}_o \in \mathbb{R}^{n \times d}.
+[\mathbf{Z}\_1, \ldots, \mathbf{Z}\_H]\\, \mathbf{W}\_o \in \mathbb{R}^{n \times d}.
 $$
 
 <p align="right">(10.3.3)</p>
@@ -1325,14 +1325,14 @@ $$
 
 #### Parameter and FLOP Counts <a id="parameter-and-flop-counts" name="parameter-and-flop-counts"></a>
 
-Setting the head width to $d_h = d/H$ keeps the total dimension across all
-heads equal to $H d_h = d$. Stacked side by side, the $H$ query projections
+Setting the head width to $d\_h = d/H$ keeps the total dimension across all
+heads equal to $H d\_h = d$. Stacked side by side, the $H$ query projections
 form a single $d \times d$ matrix, as do the key, value, and output
 projections. Counting one multiply--add as $2$ FLOPs, a multi-head
 self-attention layer over $n$ tokens requires
 
 $$
-\underbrace{8nd^2}_{\textrm{projections}} \\;+\\; \underbrace{4n^2 d}_{\textrm{scores and mixing}} \quad \textrm{FLOPs,} \qquad 4d^2 \ \textrm{parameters.}
+\underbrace{8nd^2}\_{\textrm{projections}} \\;+\\; \underbrace{4n^2 d}\_{\textrm{scores and mixing}} \quad \textrm{FLOPs,} \qquad 4d^2 \ \textrm{parameters.}
 $$
 
 <p align="right">(10.3.4)</p>
@@ -1344,10 +1344,10 @@ $4.8$ GFLOPs for projections, $3.2$ GFLOPs for scores and value mixing, and
 $2.4 \times 10^6$ parameters. Remarkably, neither the parameter count nor the
 leading FLOP count depends on the number of heads $H$: splitting $d$ into
 $H$ heads shrinks each head's inner product by $1/H$ while running $H$ of
-them (only the $O(Hn^2)$ softmax overhead scales with $H$). Conversely, $d_h$
-cannot be made arbitrarily small: at $d_h = 1$, scalar scores $q k_j$ are
-monotone in $k_j$, so a query can focus only on the extremal keys (Exercise
-[Narrow heads](#ex_multihead-narrow-heads)). In practice, $d_h \in \\{64, 128\\}$ is
+them (only the $O(Hn^2)$ softmax overhead scales with $H$). Conversely, $d\_h$
+cannot be made arbitrarily small: at $d\_h = 1$, scalar scores $q k\_j$ are
+monotone in $k\_j$, so a query can focus only on the extremal keys (Exercise
+[Narrow heads](#ex_multihead-narrow-heads)). In practice, $d\_h \in \\{64, 128\\}$ is
 standard.
 
 #### Comparison with Convolution and Recurrence <a id="comparison-with-convolution-and-recurrence" name="comparison-with-convolution-and-recurrence"></a>
@@ -1428,11 +1428,11 @@ class MultiHeadAttention(nn.Module):  #@save
         return self.attention.attention_weights
 ```
 
-![Heads as slices of one projection. The projected queries of $n$ tokens are cut into $H$ column slices of width $d_h = d/H$, which become a separate head axis; each head attends on its own, and the head outputs are placed side by side again before the output projection $\mathbf{W}_o$. Keys and values are split in the same way.](img/mdl-attention-head-split.svg)
+![Heads as slices of one projection. The projected queries of $n$ tokens are cut into $H$ column slices of width $d\_h = d/H$, which become a separate head axis; each head attends on its own, and the head outputs are placed side by side again before the output projection $\mathbf{W}\_o$. Keys and values are split in the same way.](img/mdl-attention-head-split.svg)
 
 <a id="fig_head-split" name="fig_head-split"></a>
 
-The two reshape-and-transpose helpers `split_heads` and `merge_heads` (Figure: Heads as slices of one projection) fold the last dimension $H d_h$ into an explicit head axis `(batch, num_heads, length, width)` before attention and re-concatenate the $H$ head outputs afterward:
+The two reshape-and-transpose helpers `split_heads` and `merge_heads` (Figure: Heads as slices of one projection) fold the last dimension $H d\_h$ into an explicit head axis `(batch, num_heads, length, width)` before attention and re-concatenate the $H$ head outputs afterward:
 
 <a id="multihead-attention-implementation-2" name="multihead-attention-implementation-2"></a>
 
@@ -1453,8 +1453,8 @@ def merge_heads(self, X):
 #### Learned Heads on the Copy-Both Task <a id="subsec_copy-both-learned" name="subsec_copy-both-learned"></a>
 
 We now test `MultiHeadAttention` of width $d = 16$ on the copy-both task
-($d_v = 8$, padded with zeros to width $16$; keys $\mathbf{e}_1,
-\mathbf{e}_2$ and query $\mathbf{e}_3$).
+($d\_v = 8$, padded with zeros to width $16$; keys $\mathbf{e}\_1,
+\mathbf{e}\_2$ and query $\mathbf{e}\_3$).
 
 <a id="multihead-attention-learned-heads-on-the-copy-both-task-1" name="multihead-attention-learned-heads-on-the-copy-both-task-1"></a>
 
@@ -1486,7 +1486,7 @@ def evaluate_copy_both(model, n=10000):
     return err.item(), model.attention_weights[0, :, 0, 0].tolist()
 ```
 
-Training two seeds at each head count $H \in \\{1, 2, 4\\}$ (all sharing the same total width $d = 16$ and parameter count $1{,}024$) compares their relative reconstruction error and the attention weight $\alpha_1$ that each head places on the first value vector $\mathbf{v}_1$:
+Training two seeds at each head count $H \in \\{1, 2, 4\\}$ (all sharing the same total width $d = 16$ and parameter count $1{,}024$) compares their relative reconstruction error and the attention weight $\alpha\_1$ that each head places on the first value vector $\mathbf{v}\_1$:
 
 <a id="multihead-attention-learned-heads-on-the-copy-both-task-2" name="multihead-attention-learned-heads-on-the-copy-both-task-2"></a>
 
@@ -1512,17 +1512,17 @@ so that each new token can attend to all previous positions without
 recomputing their projections ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)). *Grouped-query
 attention* (GQA)
 (Ainslie et al., 2023) reduces this cache by a factor of
-$H / H_\textrm{kv}$ by sharing each key--value head across a group of $H /
-H_\textrm{kv}$ query heads; setting $H_\textrm{kv} = 1$ gives *multi-query
+$H / H\_\textrm{kv}$ by sharing each key--value head across a group of $H /
+H\_\textrm{kv}$ query heads; setting $H\_\textrm{kv} = 1$ gives *multi-query
 attention* (MQA) (Shazeer, 2019).
 
-On the copy-both task, the shared value heads span at most $H_\textrm{kv}
-d_h$ coordinates per value, so recovering a $d_v$-dimensional value requires
-$H_\textrm{kv} d_h \ge d_v$ (Exercise
-[Sharing keys and values on the copy-both task](#ex_multihead-sharing-keys-and-values)). With $d = 16$ and $d_v = 8$,
-layouts $(H, H_\textrm{kv}) = (2, 1)$ and $(4, 2)$ have $H_\textrm{kv} d_h =
-8$ and solve the task to fp32 precision, whereas $(4, 1)$ has $H_\textrm{kv}
-d_h = 4$ and returns to the $0.71$ bottleneck despite learning distinct
+On the copy-both task, the shared value heads span at most $H\_\textrm{kv}
+d\_h$ coordinates per value, so recovering a $d\_v$-dimensional value requires
+$H\_\textrm{kv} d\_h \ge d\_v$ (Exercise
+[Sharing keys and values on the copy-both task](#ex_multihead-sharing-keys-and-values)). With $d = 16$ and $d\_v = 8$,
+layouts $(H, H\_\textrm{kv}) = (2, 1)$ and $(4, 2)$ have $H\_\textrm{kv} d\_h =
+8$ and solve the task to fp32 precision, whereas $(4, 1)$ has $H\_\textrm{kv}
+d\_h = 4$ and returns to the $0.71$ bottleneck despite learning distinct
 weightings across its four query heads:
 
 <a id="multihead-attention-sharing-keys-and-values" name="multihead-attention-sharing-keys-and-values"></a>
@@ -1555,21 +1555,21 @@ output at *gave* unchanged. Injecting sequence order is the subject of
 
 ### Summary <a id="summary-3" name="summary-3"></a>
 
-Self-attention projects each token of a sequence into a query, a key, and a value, connecting all pairs of positions in $O(1)$ sequential steps and $O(1)$ path length at $O(nd^2 + n^2d)$ FLOPs. Because a single head forms only one convex mixture of values per query, any single head incurs a relative squared error of at least $1/2$ when tasked with retrieving two independent values simultaneously. Multi-head attention overcomes this bottleneck by running $H$ subspace heads of width $d_h = d/H$ in parallel and combining their outputs through $\mathbf{W}_o$, requiring $4d^2$ parameters and $8nd^2 + 4n^2d$ FLOPs independent of $H$. Grouped-query and multi-query attention share $H_\textrm{kv} \lt  H$ key–value heads across query groups to shrink generation caches by a factor of $H/H_\textrm{kv}$, preserving retrieval capacity whenever the shared value width $H_\textrm{kv} d_h$ can accommodate the retrieved features.
+Self-attention projects each token of a sequence into a query, a key, and a value, connecting all pairs of positions in $O(1)$ sequential steps and $O(1)$ path length at $O(nd^2 + n^2d)$ FLOPs. Because a single head forms only one convex mixture of values per query, any single head incurs a relative squared error of at least $1/2$ when tasked with retrieving two independent values simultaneously. Multi-head attention overcomes this bottleneck by running $H$ subspace heads of width $d\_h = d/H$ in parallel and combining their outputs through $\mathbf{W}\_o$, requiring $4d^2$ parameters and $8nd^2 + 4n^2d$ FLOPs independent of $H$. Grouped-query and multi-query attention share $H\_\textrm{kv} \lt  H$ key–value heads across query groups to shrink generation caches by a factor of $H/H\_\textrm{kv}$, preserving retrieval capacity whenever the shared value width $H\_\textrm{kv} d\_h$ can accommodate the retrieved features.
 
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
-1. <a id="ex_multihead-narrow-heads" name="ex_multihead-narrow-heads"></a>[code] **Narrow heads.** With $d_h = d/H$, the leading count of
+1. <a id="ex_multihead-narrow-heads" name="ex_multihead-narrow-heads"></a>[code] **Narrow heads.** With $d\_h = d/H$, the leading count of
    [Eq. 10.3.4](#eq_multihead-flops) does not depend on $H$, so the number of heads
    looks free up to $H = d$. Consider one head with scores
-   $\mathbf{q}^\top \mathbf{k}_j / \sqrt{d_h}$ over keys $\mathbf{k}_1,
-   \ldots, \mathbf{k}_m \in \mathbb{R}^{d_h}$ and no mask. Call a query sharp
-   on key $j$ when its weights concentrate on $\mathbf{k}_j$ as the query
+   $\mathbf{q}^\top \mathbf{k}\_j / \sqrt{d\_h}$ over keys $\mathbf{k}\_1,
+   \ldots, \mathbf{k}\_m \in \mathbb{R}^{d\_h}$ and no mask. Call a query sharp
+   on key $j$ when its weights concentrate on $\mathbf{k}\_j$ as the query
    is scaled by a factor that grows without bound.
-    1. For $d_h = 1$ and distinct scalar keys, show that every query's weights
-       are monotone in $k_j$. Conclude that the queries of such a head can
+    1. For $d\_h = 1$ and distinct scalar keys, show that every query's weights
+       are monotone in $k\_j$. Conclude that the queries of such a head can
        be sharp only on the largest or the smallest key.
-    1. Show that for $d_h = 2$ the keys and queries can be chosen so that
+    1. Show that for $d\_h = 2$ the keys and queries can be chosen so that
        each of $n$ queries is sharp on a key of its own choosing, for every
        assignment of queries to keys.
     1. Use these two results to state which attention patterns a layer
@@ -1638,26 +1638,26 @@ Self-attention projects each token of a sequence into a query, a key, and a valu
 1. <a id="ex_multihead-what-the-bound-counts" name="ex_multihead-what-the-bound-counts"></a>**What the bound counts.** ● The proposition of
    [Limits of a Single Head](#subsec_one-mixture-bottleneck) fixes the softmax weights, but
    its error bound rests on a weaker fact: the readout receives a single
-   vector $\mathbf{m} \in \mathbb{R}^{d_v}$ and must produce the target
-   $\mathbf{t} \in \mathbb{R}^{2d_v}$.
-    1. Let $\mathbf{m} \in \mathbb{R}^{d_v}$ be any function of
-       $\mathbf{v}_1$ and $\mathbf{v}_2$, including a mixture whose weights
-       depend on the values, and let $\mathbf{W}_o \in \mathbb{R}^{d_v
-       \times 2d_v}$ be any matrix. Show that
-       $$\mathbb{E}\\,\\|\mathbf{m}\mathbf{W}_o - \mathbf{t}\\|^2 \geq \tfrac{1}{2}\\, \mathbb{E}\\,\\|\mathbf{t}\\|^2.$$
+   vector $\mathbf{m} \in \mathbb{R}^{d\_v}$ and must produce the target
+   $\mathbf{t} \in \mathbb{R}^{2d\_v}$.
+    1. Let $\mathbf{m} \in \mathbb{R}^{d\_v}$ be any function of
+       $\mathbf{v}\_1$ and $\mathbf{v}\_2$, including a mixture whose weights
+       depend on the values, and let $\mathbf{W}\_o \in \mathbb{R}^{d\_v
+       \times 2d\_v}$ be any matrix. Show that
+       $$\mathbb{E}\\,\\|\mathbf{m}\mathbf{W}\_o - \mathbf{t}\\|^2 \geq \tfrac{1}{2}\\, \mathbb{E}\\,\\|\mathbf{t}\\|^2.$$
        Conclude that content-dependent keys, more layers, or a residual
        connection leave the bound in place as long as the readout is linear
-       and receives $d_v$ numbers.
-    1. A layer of width $d$ with two heads of width $d_h = d/2$ receives the
-       values $\mathbf{v}_1, \mathbf{v}_2 \in \mathbb{R}^{d/2}$ padded with
+       and receives $d\_v$ numbers.
+    1. A layer of width $d$ with two heads of width $d\_h = d/2$ receives the
+       values $\mathbf{v}\_1, \mathbf{v}\_2 \in \mathbb{R}^{d/2}$ padded with
        zeros to width $d$. Give the attention weights of each head, value
-       projections $\mathbf{W}_i^{(v)}$, and an output projection
-       $\mathbf{W}_o$ that solve the task exactly. Compare your weights with
+       projections $\mathbf{W}\_i^{(v)}$, and an output projection
+       $\mathbf{W}\_o$ that solve the task exactly. Compare your weights with
        those printed in [Learned Heads on the Copy-Both Task](#subsec_copy-both-learned).
     1. Generalize the proposition to $k$ source positions with independent
-       standard Gaussian values $\mathbf{v}_1, \ldots, \mathbf{v}_k \in
-       \mathbb{R}^{d_v}$ and the target $[\mathbf{v}_1; \ldots;
-       \mathbf{v}_k]$. Each of $H$ heads applies fixed weights to the
+       standard Gaussian values $\mathbf{v}\_1, \ldots, \mathbf{v}\_k \in
+       \mathbb{R}^{d\_v}$ and the target $[\mathbf{v}\_1; \ldots;
+       \mathbf{v}\_k]$. Each of $H$ heads applies fixed weights to the
        values, the weights of head $i$ form row $i$ of a matrix
        $\mathbf{A} \in \mathbb{R}^{H \times k}$, and a linear readout sees
        all $H$ mixtures. Show that the best relative squared error is
@@ -1666,11 +1666,11 @@ Self-attention projects each token of a sequence into a query, a key, and a valu
        $\mathrm{rank}(\mathbf{A}) = \min(H, k)$.
 
 1. <a id="ex_multihead-sharing-keys-and-values" name="ex_multihead-sharing-keys-and-values"></a>[code] **Sharing keys and values on the copy-both task.** ● Let a layer
-   of width $d$ have $H$ query heads of width $d_h = d/H$ and
-   $H_\textrm{kv} \lt  H$ key--value heads.
+   of width $d$ have $H$ query heads of width $d\_h = d/H$ and
+   $H\_\textrm{kv} \lt  H$ key--value heads.
     1. Use the counting of Exercise
        [What the bound counts](#ex_multihead-what-the-bound-counts) to show that it can solve
-       the task only if $H_\textrm{kv} d_h \ge d_v$, and that this condition
+       the task only if $H\_\textrm{kv} d\_h \ge d\_v$, and that this condition
        suffices.
     1. Train a layer with `train_copy_both(2, 1)`, in which two query heads
        share one key--value head. Find the parameters that differ between

@@ -60,34 +60,34 @@ eigenvalues should stay close to those diagonal entries. The following theorem
 makes that intuition exact, and its proof takes only three lines.
 
 **Theorem (Gershgorin** (Gershgorin, 1931)**).** *Let
-$\mathbf{A}=(a_{ij})$ be any $n\times n$ matrix, and for each row $i$ let
-$r_i=\sum_{j\neq i}|a_{ij}|$ be the sum of the absolute values of its
-off-diagonal entries. Let $\mathcal{D}_i$ be the closed disc in the complex
-plane with centre $a_{ii}$ and radius $r_i$. Then every eigenvalue of
-$\mathbf{A}$ lies in the union $\bigcup_i\mathcal{D}_i$.*
+$\mathbf{A}=(a\_{ij})$ be any $n\times n$ matrix, and for each row $i$ let
+$r\_i=\sum\_{j\neq i}|a\_{ij}|$ be the sum of the absolute values of its
+off-diagonal entries. Let $\mathcal{D}\_i$ be the closed disc in the complex
+plane with centre $a\_{ii}$ and radius $r\_i$. Then every eigenvalue of
+$\mathbf{A}$ lies in the union $\bigcup\_i\mathcal{D}\_i$.*
 
 **Proof.** Suppose $\mathbf{A}\mathbf{v}=\lambda\mathbf{v}$ with
 $\mathbf{v}\neq\mathbf 0$, and pick an index $i$ where $\mathbf{v}$ has its
-largest entry in magnitude, so that $|v_i|\ge|v_j|$ for all $j$ and
-$v_i\neq0$. Reading off row $i$ of $\mathbf{A}\mathbf{v}=\lambda\mathbf{v}$
+largest entry in magnitude, so that $|v\_i|\ge|v\_j|$ for all $j$ and
+$v\_i\neq0$. Reading off row $i$ of $\mathbf{A}\mathbf{v}=\lambda\mathbf{v}$
 gives
 
 $$
-\sum_j a_{ij}v_j = \lambda v_i
+\sum\_j a\_{ij}v\_j = \lambda v\_i
 \quad\Longrightarrow\quad
-(\lambda - a_{ii})\\,v_i = \sum_{j\neq i} a_{ij} v_j .
+(\lambda - a\_{ii})\\,v\_i = \sum\_{j\neq i} a\_{ij} v\_j .
 $$
 
-Dividing both sides by $v_i$ and taking absolute values, we use the fact that
-$|v_j/v_i|\le 1$ for every $j$:
+Dividing both sides by $v\_i$ and taking absolute values, we use the fact that
+$|v\_j/v\_i|\le 1$ for every $j$:
 
 $$
-|\lambda - a_{ii}|
-  = \Bigl|\sum_{j\neq i} a_{ij}\\,\tfrac{v_j}{v_i}\Bigr|
-  \le \sum_{j\neq i} |a_{ij}| = r_i ,
+|\lambda - a\_{ii}|
+  = \Bigl|\sum\_{j\neq i} a\_{ij}\\,\tfrac{v\_j}{v\_i}\Bigr|
+  \le \sum\_{j\neq i} |a\_{ij}| = r\_i ,
 $$
 
-which says that $\lambda\in\mathcal{D}_i$. $\blacksquare$
+which says that $\lambda\in\mathcal{D}\_i$. $\blacksquare$
 
 Notice what the proof actually tells us: each eigenvalue falls into the disc
 of the row where its eigenvector is largest. Because we do not know that row
@@ -144,7 +144,7 @@ tight.
 
 One immediate corollary requires no computation at all. If $\mathbf{A}$ is
 *strictly diagonally dominant* with positive diagonal entries, meaning
-$a_{ii}\gt r_i$ for every $i$, then every disc lies strictly in the open right
+$a\_{ii}\gt r\_i$ for every $i$, then every disc lies strictly in the open right
 half-plane. Zero cannot be an eigenvalue, so $\mathbf{A}$ is automatically
 invertible. If $\mathbf{A}$ is also symmetric, its eigenvalues are real and
 strictly positive, which makes it positive definite.
@@ -154,41 +154,41 @@ strictly positive, which makes it positive definite.
 Gershgorin discs locate eigenvalues only roughly. What if we want an accurate
 eigenvalue of a matrix with a billion rows? Factoring such a matrix is out of
 the question, yet if it is sparse we can still multiply it by a vector cheaply.
-What happens if we start with a vector $\mathbf{v}_0$ and simply multiply by
+What happens if we start with a vector $\mathbf{v}\_0$ and simply multiply by
 $\mathbf{A}$ over and over again?
 
-The power expansion $\mathbf{A}^k\mathbf{x} = \sum_i c_i\lambda_i^k\mathbf{v}_i$
+The power expansion $\mathbf{A}^k\mathbf{x} = \sum\_i c\_i\lambda\_i^k\mathbf{v}\_i$
 of [Diagonalization](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#subsec_mdl-diagonalization) gives the answer.
-Suppose $\mathbf{A}$ is diagonalizable with eigenvectors $\mathbf{v}_i$,
+Suppose $\mathbf{A}$ is diagonalizable with eigenvectors $\mathbf{v}\_i$,
 ordered by the magnitude of their eigenvalues, and suppose the largest
 eigenvalue is *strictly dominant*, meaning
-$|\lambda_1|\gt |\lambda_2|\ge\cdots\ge|\lambda_n|$. (When $\mathbf{A}$ is real,
-strict dominance forces $\lambda_1$ to be real as well, because a complex
+$|\lambda\_1|\gt |\lambda\_2|\ge\cdots\ge|\lambda\_n|$. (When $\mathbf{A}$ is real,
+strict dominance forces $\lambda\_1$ to be real as well, because a complex
 eigenvalue would share its modulus with its complex conjugate.) Expanding
-$\mathbf{v}_0=\sum_i c_i\mathbf{v}_i$ and factoring out $\lambda_1^k$ yields
+$\mathbf{v}\_0=\sum\_i c\_i\mathbf{v}\_i$ and factoring out $\lambda\_1^k$ yields
 
 $$
-\mathbf{A}^k\mathbf{v}_0
-  = \sum_{i=1}^{n} c_i\lambda_i^k\mathbf{v}_i
-  = \lambda_1^k\Bigl(c_1\mathbf{v}_1
-       + \sum_{i\ge2} c_i\Bigl(\tfrac{\lambda_i}{\lambda_1}\Bigr)^{k}\mathbf{v}_i\Bigr).
+\mathbf{A}^k\mathbf{v}\_0
+  = \sum\_{i=1}^{n} c\_i\lambda\_i^k\mathbf{v}\_i
+  = \lambda\_1^k\Bigl(c\_1\mathbf{v}\_1
+       + \sum\_{i\ge2} c\_i\Bigl(\tfrac{\lambda\_i}{\lambda\_1}\Bigr)^{k}\mathbf{v}\_i\Bigr).
 $$
 
 <p align="right">(33.4.2)</p>
 
 <a id="eq_mdl-power-iter" name="eq_mdl-power-iter"></a>
 
-Every ratio $|\lambda_i/\lambda_1|$ for $i\ge 2$ is strictly less than $1$,
-so every trailing term vanishes as $k$ grows. Provided $c_1\neq 0$, the
-bracket converges to $c_1\mathbf{v}_1$. Thus the direction of
-$\mathbf{A}^k\mathbf{v}_0$ approaches the dominant eigenvector $\mathbf{v}_1$
-with an error decaying like $|\lambda_2/\lambda_1|^k$, while its length
-scales by a factor approaching $|\lambda_1|$ at each step. To keep the entries
+Every ratio $|\lambda\_i/\lambda\_1|$ for $i\ge 2$ is strictly less than $1$,
+so every trailing term vanishes as $k$ grows. Provided $c\_1\neq 0$, the
+bracket converges to $c\_1\mathbf{v}\_1$. Thus the direction of
+$\mathbf{A}^k\mathbf{v}\_0$ approaches the dominant eigenvector $\mathbf{v}\_1$
+with an error decaying like $|\lambda\_2/\lambda\_1|^k$, while its length
+scales by a factor approaching $|\lambda\_1|$ at each step. To keep the entries
 from overflowing or underflowing, we normalize the vector back to unit length
 after every multiplication; this simple loop is *power iteration*
 (Golub & Van-Loan, 1996). When $\mathbf{A}$ is symmetric, we can do even
 better for the eigenvalue itself: the Rayleigh quotient of the current iterate
-converges to $\lambda_1$ at the squared rate $|\lambda_2/\lambda_1|^{2k}$.
+converges to $\lambda\_1$ at the squared rate $|\lambda\_2/\lambda\_1|^{2k}$.
 Because the eigenvectors of a symmetric matrix are orthogonal, a directional
 misalignment of size $\delta$ shifts the Rayleigh quotient only by
 $O(\delta^2)$ (Exercise
@@ -197,38 +197,38 @@ $O(\delta^2)$ (Exercise
 We can see both rates in a concrete $2\times 2$ example. In
 [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra), we computed the iterates of
 $\mathbf{S}=\left(\begin{smallmatrix}2&1\\\\1&2\end{smallmatrix}\right)$
-starting from $\mathbf{e}_1$: $(2,1)$, $(5,4)$, $(14,13)$, and in general
+starting from $\mathbf{e}\_1$: $(2,1)$, $(5,4)$, $(14,13)$, and in general
 $\bigl((3^k+1)/2,\\,(3^k-1)/2\bigr)$. In terms of the unit eigenvectors
-$\mathbf{v}_1=(1,1)/\sqrt2$ and $\mathbf{v}_2=(1,-1)/\sqrt2$, we have
-$\mathbf{e}_1=(\mathbf{v}_1+\mathbf{v}_2)/\sqrt2$, so
+$\mathbf{v}\_1=(1,1)/\sqrt2$ and $\mathbf{v}\_2=(1,-1)/\sqrt2$, we have
+$\mathbf{e}\_1=(\mathbf{v}\_1+\mathbf{v}\_2)/\sqrt2$, so
 
 $$
-\mathbf S^k\mathbf e_1=\frac{3^k\mathbf v_1+\mathbf v_2}{\sqrt2},
+\mathbf S^k\mathbf e\_1=\frac{3^k\mathbf v\_1+\mathbf v\_2}{\sqrt2},
 \qquad
-\tan\angle(\mathbf S^k\mathbf e_1,\mathbf v_1)=3^{-k},
+\tan\angle(\mathbf S^k\mathbf e\_1,\mathbf v\_1)=3^{-k},
 \qquad
-3-R(\mathbf S^k\mathbf e_1)=\frac{2}{9^k+1}.
+3-R(\mathbf S^k\mathbf e\_1)=\frac{2}{9^k+1}.
 $$
 
-With $|\lambda_2/\lambda_1|=1/3$, the directional error drops by a factor of
-$3$ at every step: the sine of the angle to $\mathbf{v}_1$ is $0.316$,
+With $|\lambda\_2/\lambda\_1|=1/3$, the directional error drops by a factor of
+$3$ at every step: the sine of the angle to $\mathbf{v}\_1$ is $0.316$,
 $0.110$, and $0.037$ for $k=1,2,3$. Meanwhile the Rayleigh-quotient error
 drops by a factor of $9$ per step: $0.2$, $0.024$, and $0.0027$.
 Figure: Power iteration on… plots both curves on a logarithmic scale.
 
-![Power iteration on $\mathbf S=\left(\begin{smallmatrix}2&1\\\\1&2\end{smallmatrix}\right)$ starting from $\mathbf e_1$. The direction error drops by a factor of 3 per step, whereas the eigenvalue estimate improves by a factor of 9 per step, the squared rate that comes from orthogonal eigenvectors. Dashed lines show $3^{-k}$ and $2\cdot9^{-k}$.](img/mdl-la-power-iter.svg)
+![Power iteration on $\mathbf S=\left(\begin{smallmatrix}2&1\\\\1&2\end{smallmatrix}\right)$ starting from $\mathbf e\_1$. The direction error drops by a factor of 3 per step, whereas the eigenvalue estimate improves by a factor of 9 per step, the squared rate that comes from orthogonal eigenvectors. Dashed lines show $3^{-k}$ and $2\cdot9^{-k}$.](img/mdl-la-power-iter.svg)
 
 <a id="fig_mdl-la-power-iter" name="fig_mdl-la-power-iter"></a>
 
 When can power iteration fail? Two assumptions in [Eq. 33.4.2](#eq_mdl-power-iter)
 matter. First, the starting vector needs a nonzero component along
-$\mathbf{v}_1$ ($c_1\neq 0$); choosing $\mathbf{v}_0$ at random guarantees
+$\mathbf{v}\_1$ ($c\_1\neq 0$); choosing $\mathbf{v}\_0$ at random guarantees
 this with probability one. Second, the largest eigenvalue must be strictly
 dominant. If the largest modulus is shared by a complex conjugate pair, the
 dominant component of the iterate rotates indefinitely instead of settling on
 a single line. The ratio of consecutive norms then oscillates forever, just as
 it did for the running matrix of [Complex Eigenvalues](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#subsec_mdl-complex-rotation). Even
-in that case, however, the geometric average $\\|\mathbf A^k\mathbf v_0\\|^{1/k}$
+in that case, however, the geometric average $\\|\mathbf A^k\mathbf v\_0\\|^{1/k}$
 still converges to the largest modulus.
 
 Matrices with strictly positive entries avoid this trouble altogether: as we
@@ -255,7 +255,7 @@ print(f'|lambda_2| / |lambda_1|    = {mods[1] / mods[0]:.3f}')
 
 On every draw, the norm ratio matches the largest eigenvalue modulus to all
 printed digits. To see how typical this fast convergence is, let us compute
-the gap ratio $|\lambda_2/\lambda_1|$ across 10,000 such positive matrices.
+the gap ratio $|\lambda\_2/\lambda\_1|$ across 10,000 such positive matrices.
 For comparison, we also draw 10,000 matrices with standard Gaussian entries,
 which have no positivity guarantee, and measure how often their dominant
 eigenvalues form a complex conjugate pair.
@@ -284,7 +284,7 @@ For matrices with non-negative entries, the dominant eigenvector is often the
 very object we care about, and power iteration is how we compute it. To state
 when that eigenvector is unique and well behaved, call a non-negative matrix
 *irreducible* if, in the directed graph that places an edge $j\to i$ whenever
-$a_{ij}\gt 0$, every node can reach every other node. The *Perron--Frobenius
+$a\_{ij}\gt 0$, every node can reach every other node. The *Perron--Frobenius
 theorem* (Horn & Johnson, 2012) guarantees that any irreducible
 non-negative matrix has a real, positive eigenvalue equal to the largest
 modulus among all its eigenvalues, that this eigenvalue is simple, and that
@@ -308,8 +308,8 @@ $$
 In the long run, the fraction of time the surfer spends on each page is the
 stationary distribution $\boldsymbol{\pi}$ satisfying
 $\mathbf{P}\boldsymbol{\pi}=\boldsymbol{\pi}$. We can solve this by hand:
-rows $1$ and $3$ both give $\pi_1=\tfrac12\pi_2+\tfrac13\pi_3=\pi_3$, and
-substituting $\pi_1=\pi_3$ back into row $1$ gives $\pi_2=\tfrac43\pi_3$.
+rows $1$ and $3$ both give $\pi\_1=\tfrac12\pi\_2+\tfrac13\pi\_3=\pi\_3$, and
+substituting $\pi\_1=\pi\_3$ back into row $1$ gives $\pi\_2=\tfrac43\pi\_3$.
 Normalizing the entries to sum to $1$ yields
 $\boldsymbol{\pi}=(0.3,0.4,0.3)$. Page $2$ ranks first because page $1$ sends
 it all of its clicks, whereas page $2$ splits its clicks between pages $1$
@@ -324,8 +324,8 @@ of $\mathbf{P}^\top$, and therefore also of $\mathbf{P}$ (a matrix and its
 transpose share the same characteristic polynomial, because
 $\det\mathbf{X}^\top=\det\mathbf{X}$). Second, applying Gershgorin's theorem
 to $\mathbf{P}^\top$, whose rows are the columns of $\mathbf{P}$, places
-every eigenvalue inside a disc with centre $p_{ii}\ge 0$ and radius
-$1-p_{ii}$; every such disc sits inside the unit disc.
+every eigenvalue inside a disc with centre $p\_{ii}\ge 0$ and radius
+$1-p\_{ii}$; every such disc sits inside the unit disc.
 
 The real web, however, is messier than our three-page example: it contains
 link cycles and isolated pockets of pages from which a surfer cannot escape.
@@ -344,7 +344,7 @@ which describes a surfer who follows a random link with probability $0.85$
 and teleports to a uniformly random page with probability $0.15$. Because
 every entry of $\mathbf{G}$ is strictly positive, the Perron--Frobenius
 theorem applies by construction. Better still,
-Haveliwala & Kamvar (2003) show that $|\lambda_2(\mathbf{G})|\le\alpha$,
+Haveliwala & Kamvar (2003) show that $|\lambda\_2(\mathbf{G})|\le\alpha$,
 so the error of power iteration shrinks by at least a factor of $0.85$ at
 every step, no matter how tangled the link graph is. That single bound made
 web-scale PageRank practical: fifty sweeps cut the error by more than a
@@ -364,13 +364,13 @@ in the same way.
 #### The Spectral Radius <a id="subsec_mdl-spectral-radius" name="subsec_mdl-spectral-radius"></a>
 
 Power iteration singled out one number: the largest eigenvalue modulus. That
-number is called the *spectral radius*, $\rho(\mathbf{A})=\max_i|\lambda_i|$,
+number is called the *spectral radius*, $\rho(\mathbf{A})=\max\_i|\lambda\_i|$,
 and it governs the long-run growth rate of the powers of a single fixed
 matrix. Gelfand's formula makes this exact: for every square matrix
 $\mathbf{A}$ and every matrix norm,
 
 $$
-\lim_{k\to\infty}\\|\mathbf A^k\\|^{1/k}=\rho(\mathbf A).
+\lim\_{k\to\infty}\\|\mathbf A^k\\|^{1/k}=\rho(\mathbf A).
 $$
 
 The easier half of this statement, $\rho(\mathbf{A})\le\\|\mathbf{A}^k\\|^{1/k}$
@@ -384,7 +384,7 @@ $\mathbf{T}=\left(\begin{smallmatrix}1&1\\\\0&1\end{smallmatrix}\right)$ has
 $\rho(\mathbf{T})=1$, yet its powers
 $\mathbf{T}^k=\left(\begin{smallmatrix}1&k\\\\0&1\end{smallmatrix}\right)$ grow
 without bound, so $\rho\le 1$ does not even keep the iterates bounded. The
-Jordan block $\mathbf{J}_2(0.99)$ has $\rho\lt 1$ and must eventually decay to
+Jordan block $\mathbf{J}\_2(0.99)$ has $\rho\lt 1$ and must eventually decay to
 zero, yet its powers climb to norm $37$ before turning downward, so $\rho\lt 1$
 does not rule out large transient growth. When, then, do the eigenvalues
 control *every* step rather than only the distant limit?
@@ -401,7 +401,7 @@ A real matrix is called *normal* if it commutes with its transpose,
 $\mathbf{A}^\top\mathbf{A}=\mathbf{A}\mathbf{A}^\top$ (for a complex matrix,
 we replace the transpose by the conjugate transpose $\mathbf{A}^\ast$, requiring
 $\mathbf{A}^\ast\mathbf{A}=\mathbf{A}\mathbf{A}^\ast$). Symmetric matrices,
-orthogonal matrices, and the rotation--scaling blocks $r\mathbf{R}_\theta$ of
+orthogonal matrices, and the rotation--scaling blocks $r\mathbf{R}\_\theta$ of
 [Complex Eigenvalues](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#subsec_mdl-complex-rotation) are all normal. By contrast, our running
 example $\mathbf{A}=\left(\begin{smallmatrix}1&2\\\\-1&3\end{smallmatrix}\right)$
 is not normal:
@@ -420,15 +420,15 @@ inductive argument as the real spectral theorem in
 [The Spectral Theorem](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#subsec_mdl-spectral-theorem).
 
 To measure the worst-case amplification in a single step, write
-$\\|\mathbf{X}\\|_2=\max_{\\|\mathbf{x}\\|=1}\\|\mathbf{X}\mathbf{x}\\|$ for the
+$\\|\mathbf{X}\\|\_2=\max\_{\\|\mathbf{x}\\|=1}\\|\mathbf{X}\mathbf{x}\\|$ for the
 *spectral norm* of $\mathbf{X}$, the largest factor by which $\mathbf{X}$ can
 stretch a vector. Because a unitary change of basis preserves Euclidean
 lengths, every power of a normal matrix satisfies
 
 $$
-\\|\mathbf A^k\\|_2
-=\\|\mathbf U\boldsymbol\Lambda^k\mathbf U^\ast\\|_2
-=\max_i|\lambda_i|^k
+\\|\mathbf A^k\\|\_2
+=\\|\mathbf U\boldsymbol\Lambda^k\mathbf U^\ast\\|\_2
+=\max\_i|\lambda\_i|^k
 =\rho(\mathbf A)^k .
 $$
 
@@ -445,8 +445,8 @@ Now the eigenvector matrix $\mathbf{V}$ is no longer orthogonal, and
 submultiplicativity of the spectral norm gives only the upper bound
 
 $$
-\\|\mathbf A^k\\|_2
-\le \underbrace{\\|\mathbf V\\|_2\\|\mathbf V^{-1}\\|_2}_{\kappa_2(\mathbf V)}
+\\|\mathbf A^k\\|\_2
+\le \underbrace{\\|\mathbf V\\|\_2\\|\mathbf V^{-1}\\|\_2}\_{\kappa\_2(\mathbf V)}
    \rho(\mathbf A)^k .
 $$
 
@@ -454,7 +454,7 @@ $$
 
 <a id="eq_mdl-nonnormal-power-bound" name="eq_mdl-nonnormal-power-bound"></a>
 
-The prefactor $\kappa_2(\mathbf{V})$ is the condition number
+The prefactor $\kappa\_2(\mathbf{V})$ is the condition number
 ([The Condition Number](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-condition-number)) of the eigenvector matrix. It equals
 $1$ when the eigenvectors are orthogonal, and grows arbitrarily large when
 two eigenvectors point in nearly the same direction. The transient growth it
@@ -481,17 +481,17 @@ $$
 Its eigenvalues are its diagonal entries $0.9$ and $0.8$. Both lie safely
 inside the unit circle, and because they are distinct, $\mathbf{M}$ is
 diagonalizable. Let us compute its eigenvectors by hand and expand the unit
-vector $\mathbf{e}_2=(0,1)$ in them. For $\lambda=0.9$, the second row of
-$\mathbf{M}-0.9\mathbf{I}$ reads $-0.1v_2=0$, giving $\mathbf{v}_1=(1,0)$.
+vector $\mathbf{e}\_2=(0,1)$ in them. For $\lambda=0.9$, the second row of
+$\mathbf{M}-0.9\mathbf{I}$ reads $-0.1v\_2=0$, giving $\mathbf{v}\_1=(1,0)$.
 For $\lambda=0.8$, the first row of $\mathbf{M}-0.8\mathbf{I}$ reads
-$0.1v_1+4v_2=0$, giving $\mathbf{v}_2=(-40,1)$. Notice how close these two
+$0.1v\_1+4v\_2=0$, giving $\mathbf{v}\_2=(-40,1)$. Notice how close these two
 directions are: the angle between them is only
-$\arctan(1/40)\approx 1.4^\circ$. Expanding $\mathbf{e}_2$ in this nearly
-parallel basis gives $\mathbf{e}_2=40\mathbf{v}_1+\mathbf{v}_2$, and applying
+$\arctan(1/40)\approx 1.4^\circ$. Expanding $\mathbf{e}\_2$ in this nearly
+parallel basis gives $\mathbf{e}\_2=40\mathbf{v}\_1+\mathbf{v}\_2$, and applying
 the eigenvector power expansion ([Diagonalization](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#subsec_mdl-diagonalization)) yields
 
 $$
-\mathbf M^k\mathbf e_2=40\cdot0.9^k\\,\mathbf v_1+0.8^k\\,\mathbf v_2
+\mathbf M^k\mathbf e\_2=40\cdot0.9^k\\,\mathbf v\_1+0.8^k\\,\mathbf v\_2
 =\begin{pmatrix}40\\,(0.9^k-0.8^k)\\\\0.8^k\end{pmatrix}.
 $$
 
@@ -505,14 +505,14 @@ yet because $0.8^k$ falls faster than $0.9^k$, their cancellation unravels
 and the sum initially grows. The first coordinate $40(0.9^k-0.8^k)$ peaks
 where its derivative with respect to $k$ vanishes, namely where
 $(9/8)^k=\ln 0.8/\ln 0.9$, which occurs at $k\approx 6.4$ with a height of
-about $10.8$. Figure: Growth of $\mathbf M^k\mathbf e_2$ before decay illustrates the two
+about $10.8$. Figure: Growth of $\mathbf M^k\mathbf e\_2$ before decay illustrates the two
 components at $k=0$ and at $k=6$. For comparison, the general bound
 [Eq. 33.4.4](#eq_mdl-nonnormal-power-bound) with unit eigenvectors has
-$\kappa_2(\mathbf{V})=80$ and predicts
-$\\|\mathbf{M}^6\\|_2\le 80\cdot 0.9^6\approx 42.5$. The bound holds, though it
+$\kappa\_2(\mathbf{V})=80$ and predicts
+$\\|\mathbf{M}^6\\|\_2\le 80\cdot 0.9^6\approx 42.5$. The bound holds, though it
 is conservative by a factor of four compared with the true peak of $10.8$.
 
-![Growth of $\mathbf M^k\mathbf e_2$ before decay. Left: at $k=0$, the unit vector $\mathbf e_2$ is the difference of two eigen-components of length about 40 that nearly cancel. Right: six steps later the two components have decayed by $0.9^6$ and $0.8^6$, breaking the cancellation and producing a vector more than ten times longer. The vertical axis is stretched about 30-fold; drawn to scale, $\mathbf v_1$ and $\mathbf v_2$ are only $1.4^\circ$ apart.](img/mdl-la-transient-cancel.svg)
+![Growth of $\mathbf M^k\mathbf e\_2$ before decay. Left: at $k=0$, the unit vector $\mathbf e\_2$ is the difference of two eigen-components of length about 40 that nearly cancel. Right: six steps later the two components have decayed by $0.9^6$ and $0.8^6$, breaking the cancellation and producing a vector more than ten times longer. The vertical axis is stretched about 30-fold; drawn to scale, $\mathbf v\_1$ and $\mathbf v\_2$ are only $1.4^\circ$ apart.](img/mdl-la-transient-cancel.svg)
 
 <a id="fig_mdl-la-transient-cancel" name="fig_mdl-la-transient-cancel"></a>
 
@@ -538,18 +538,18 @@ print(f'max ||M^k|| = {norm_M[k_peak]:.3f} at k = {k_peak};  '
 print(f'kappa_2(V) = {np.linalg.cond(V):.1f}')
 ```
 
-Expressed in the unit eigenvectors, $\mathbf{e}_2$ carries two coefficients
-of magnitude about $40$, matching the lengths of $40\mathbf{v}_1$ and
-$\mathbf{v}_2$. The spectral norm $\\|\mathbf{M}^k\\|_2$ climbs to $10.8$ at
-$k=6$, whereas $\\|\boldsymbol{\Lambda}^k\\|_2$ never exceeds its starting
+Expressed in the unit eigenvectors, $\mathbf{e}\_2$ carries two coefficients
+of magnitude about $40$, matching the lengths of $40\mathbf{v}\_1$ and
+$\mathbf{v}\_2$. The spectral norm $\\|\mathbf{M}^k\\|\_2$ climbs to $10.8$ at
+$k=6$, whereas $\\|\boldsymbol{\Lambda}^k\\|\_2$ never exceeds its starting
 value of $1$. Even though both matrices share the same eigenvalues, the normal
 matrix contracts from the very first step while the non-normal matrix grows
 more than ten-fold before decaying. The left panel of
-Figure: Left: $\\|\mathbf M^k\\|_2$ and $\\|\boldsymbol\Lambda^k\\|_2$ for the… plots both trajectories on a logarithmic
+Figure: Left: $\\|\mathbf M^k\\|\_2$ and $\\|\boldsymbol\Lambda^k\\|\_2$ for the… plots both trajectories on a logarithmic
 scale; past the peak, both curves eventually descend with the same slope
 $\log 0.9$, just as Gelfand's formula guarantees.
 
-![Left: $\\|\mathbf M^k\\|_2$ and $\\|\boldsymbol\Lambda^k\\|_2$ for the same eigenvalues 0.9 and 0.8; $\mathbf M$ climbs to 10.8 at $k=6$ before both curves decay with slope $\log 0.9$. Right: the $\varepsilon$-pseudospectra for $\varepsilon=0.05,0.1,0.2,0.4$; around the normal matrix $\boldsymbol\Lambda$ they are simply discs of radius $\varepsilon$, whereas around $\mathbf M$ they bulge far past the unit circle.](img/mdl-la-transient-growth.svg)
+![Left: $\\|\mathbf M^k\\|\_2$ and $\\|\boldsymbol\Lambda^k\\|\_2$ for the same eigenvalues 0.9 and 0.8; $\mathbf M$ climbs to 10.8 at $k=6$ before both curves decay with slope $\log 0.9$. Right: the $\varepsilon$-pseudospectra for $\varepsilon=0.05,0.1,0.2,0.4$; around the normal matrix $\boldsymbol\Lambda$ they are simply discs of radius $\varepsilon$, whereas around $\mathbf M$ they bulge far past the unit circle.](img/mdl-la-transient-growth.svg)
 
 <a id="fig_mdl-la-transient-growth" name="fig_mdl-la-transient-growth"></a>
 
@@ -566,10 +566,10 @@ computed directly from the *resolvent* $(z\mathbf{I}-\mathbf{A})^{-1}$:
 
 $$
 \begin{aligned}
-\Lambda_\varepsilon(\mathbf A)
+\Lambda\_\varepsilon(\mathbf A)
 &=\\{z\in\mathbb C:z\text{ is an eigenvalue of }\mathbf A+\mathbf E
-       \text{ for some }\\|\mathbf E\\|_2\le\varepsilon\\} \\
-&=\\{z\in\mathbb C:\\|(z\mathbf I-\mathbf A)^{-1}\\|_2\ge1/\varepsilon\\},
+       \text{ for some }\\|\mathbf E\\|\_2\le\varepsilon\\} \\
+&=\\{z\in\mathbb C:\\|(z\mathbf I-\mathbf A)^{-1}\\|\_2\ge1/\varepsilon\\},
 \end{aligned}
 $$
 
@@ -582,7 +582,7 @@ $\mathbf{A}$ itself. Proving the equivalence of these two descriptions is
 Exercise [Pseudospectra and transient growth](#ex_mdl-eigendecomposition-pseudospectra-transient-growth).
 For a normal matrix, the resolvent norm at $z$ is simply the reciprocal of
 the distance from $z$ to the nearest eigenvalue, so
-$\Lambda_\varepsilon(\mathbf{A})$ is just the union of discs of radius
+$\Lambda\_\varepsilon(\mathbf{A})$ is just the union of discs of radius
 $\varepsilon$ around the eigenvalues. For a non-normal matrix like
 $\mathbf{M}$, the resolvent norm can be vastly larger, as we can check at
 $z=1$ on the unit circle.
@@ -600,7 +600,7 @@ distance $0.1$ from $1$ to the eigenvalue $0.9$. For $\mathbf{M}$ it jumps to
 $200.3$: a tiny perturbation of size $1/200.3\approx 0.005$ already pushes an
 eigenvalue of $\mathbf{M}$ onto the unit circle, whereas $\boldsymbol{\Lambda}$
 requires a perturbation twenty times larger, of size $0.1$ (right panel of
-Figure: Left: $\\|\mathbf M^k\\|_2$ and $\\|\boldsymbol\Lambda^k\\|_2$ for the…). Because floating-point rounding acts
+Figure: Left: $\\|\mathbf M^k\\|\_2$ and $\\|\boldsymbol\Lambda^k\\|\_2$ for the…). Because floating-point rounding acts
 like a small perturbation to the matrix entries, the numerically computed
 eigenvalues of a strongly non-normal matrix can be surprisingly inaccurate.
 [Further Reading](30_chapter_mdl-linear-algebra-07-singular-value-decomposition-and-low-rank-approx.md#sec_mdl-linear-algebra-further-reading) follows this thread further
@@ -611,19 +611,19 @@ with the Kreiss matrix theorem.
 So far we have multiplied a vector by the *same* matrix repeatedly. Recurrent
 neural networks ([Section 8.5](13_chapter_recurrent-neural-networks.md#sec_bptt)) break even that assumption. A recurrent
 layer updates its hidden state as
-$\mathbf{h}_t=\phi(\mathbf{W}\mathbf{h}_{t-1}+\cdots)$, using the same weight
+$\mathbf{h}\_t=\phi(\mathbf{W}\mathbf{h}\_{t-1}+\cdots)$, using the same weight
 matrix $\mathbf{W}$ at every step, yet backpropagation through time multiplies
 the gradient by the sequence of per-step Jacobians
-$\mathbf{D}_t=\partial\mathbf{h}_t/\partial\mathbf{h}_{t-1}$:
+$\mathbf{D}\_t=\partial\mathbf{h}\_t/\partial\mathbf{h}\_{t-1}$:
 
 $$
-\nabla_{\mathbf{h}_0}\mathcal{L}
-   = \mathbf{D}_1^\top\mathbf{D}_2^\top\cdots\mathbf{D}_T^\top
-   \\,\nabla_{\mathbf{h}_T}\mathcal{L}.
+\nabla\_{\mathbf{h}\_0}\mathcal{L}
+   = \mathbf{D}\_1^\top\mathbf{D}\_2^\top\cdots\mathbf{D}\_T^\top
+   \\,\nabla\_{\mathbf{h}\_T}\mathcal{L}.
 $$
 
 Because the nonlinearity $\phi$ is evaluated at a different hidden state at
-each time step, the Jacobians $\mathbf{D}_1,\ldots,\mathbf{D}_T$ are
+each time step, the Jacobians $\mathbf{D}\_1,\ldots,\mathbf{D}\_T$ are
 different matrices, and the theory of powers of a single matrix no longer
 applies.
 
@@ -631,28 +631,28 @@ In fact, the spectral radii of the individual factors tell us nothing at all
 about their product. Consider the two $2\times 2$ matrices
 
 $$
-\mathbf D_1=\begin{pmatrix}0&2\\\\0&0\end{pmatrix},
+\mathbf D\_1=\begin{pmatrix}0&2\\\\0&0\end{pmatrix},
 \qquad
-\mathbf D_2=\begin{pmatrix}0&0\\\\2&0\end{pmatrix},
+\mathbf D\_2=\begin{pmatrix}0&0\\\\2&0\end{pmatrix},
 \qquad
-\mathbf D_2\mathbf D_1=\begin{pmatrix}0&0\\\\0&4\end{pmatrix}.
+\mathbf D\_2\mathbf D\_1=\begin{pmatrix}0&0\\\\0&4\end{pmatrix}.
 $$
 
-Both $\mathbf{D}_1$ and $\mathbf{D}_2$ are nilpotent with $\rho=0$, so every
+Both $\mathbf{D}\_1$ and $\mathbf{D}\_2$ are nilpotent with $\rho=0$, so every
 power of either matrix vanishes by the second step. Yet their product has
-$\rho=4$: $\mathbf{D}_1$ copies the second coordinate into the first while
-doubling it, and $\mathbf{D}_2$ copies it straight back while doubling it
+$\rho=4$: $\mathbf{D}\_1$ copies the second coordinate into the first while
+doubling it, and $\mathbf{D}\_2$ copies it straight back while doubling it
 again.
 
 It is therefore helpful to keep three distinct quantities straight when
 studying iterated linear maps. The *spectral radius* gives the asymptotic
 growth rate of powers of one fixed matrix. The *spectral norm* bounds any
 finite product of changing matrices, because submultiplicativity gives
-$\\|\mathbf{D}_T\cdots\mathbf{D}_1\\|_2\le\prod_t\\|\mathbf{D}_t\\|_2$ (in our
+$\\|\mathbf{D}\_T\cdots\mathbf{D}\_1\\|\_2\le\prod\_t\\|\mathbf{D}\_t\\|\_2$ (in our
 example, $4\le 2\cdot 2$). Finally, the *top Lyapunov exponent*
 
 $$
-\mu=\lim_{T\to\infty}\frac1T\log\\|\mathbf D_T\cdots\mathbf D_1\mathbf x_0\\|
+\mu=\lim\_{T\to\infty}\frac1T\log\\|\mathbf D\_T\cdots\mathbf D\_1\mathbf x\_0\\|
 $$
 
 measures the average logarithmic growth rate per step along a long product of
@@ -688,11 +688,11 @@ theorem establishes that no outlier escapes the unit circle, so
 $\rho(\mathbf{A})/\sqrt{n}\to 1$ with probability one (Geman, 1986).
 
 The spectral norm behaves quite differently:
-$\\|\mathbf{A}\\|_2/\sqrt{n}\to 2$ (Yin et al., 1988). This is a
+$\\|\mathbf{A}\\|\_2/\sqrt{n}\to 2$ (Yin et al., 1988). This is a
 special case of the Marchenko--Pastur law
 ([Sample Covariance and the Marchenko--Pastur Law](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#subsec_mdl-sample-covariance-mp)) at aspect ratio $c=1$: the
 largest eigenvalue of $\tfrac1n\mathbf{A}^\top\mathbf{A}$ converges to the
-upper edge $(1+\sqrt{c})^2=4$, and $\\|\mathbf{A}\\|_2^2$ is simply $n$ times
+upper edge $(1+\sqrt{c})^2=4$, and $\\|\mathbf{A}\\|\_2^2$ is simply $n$ times
 that eigenvalue. Even at $n=1000$, a single random draw sits right next to
 both asymptotic limits.
 
@@ -734,7 +734,7 @@ of any shape, we turn next to the singular values of
 
 Even without factoring a matrix, Gershgorin discs locate its eigenvalues
 directly from its entries, and power iteration extracts the dominant
-eigenpair at the geometric rate $|\lambda_2/\lambda_1|$, the mechanism behind
+eigenpair at the geometric rate $|\lambda\_2/\lambda\_1|$, the mechanism behind
 PageRank. The spectral radius $\rho(\mathbf{A})$ governs the long-run rate
 of powers of a single fixed matrix and nothing more: a non-normal matrix can
 grow dramatically before it decays, and the eigenvalues of individual factors
@@ -750,36 +750,36 @@ $2\sqrt{n}$.
 1. <a id="ex_mdl-eigendecomposition-spectral-radius-norms" name="ex_mdl-eigendecomposition-spectral-radius-norms"></a>**Spectral radius and norms.** The spectral radius bounds every power of
    a matrix from below, and for normal matrices it also bounds them from
    above.
-    1. Show that $\rho(\mathbf{A})\le\\|\mathbf{A}^k\\|_2^{1/k}$ for every
+    1. Show that $\rho(\mathbf{A})\le\\|\mathbf{A}^k\\|\_2^{1/k}$ for every
        square matrix $\mathbf{A}$ and every $k\ge1$.
     1. The chain [Eq. 33.4.3](#eq_mdl-normal-power-norm) uses two facts without
-       proof. Show that $\\|\mathbf{U}\mathbf{X}\mathbf{U}^\ast\\|_2=\\|\mathbf{X}\\|_2$
+       proof. Show that $\\|\mathbf{U}\mathbf{X}\mathbf{U}^\ast\\|\_2=\\|\mathbf{X}\\|\_2$
        for every unitary $\mathbf{U}$ and every square $\mathbf{X}$, and that
        the spectral norm of a diagonal matrix is the largest modulus of its
        diagonal entries.
     1. Show that the converse of [Eq. 33.4.3](#eq_mdl-normal-power-norm) fails:
        find a $3\times3$ matrix that is not normal but satisfies
-       $\\|\mathbf{A}^k\\|_2=\rho(\mathbf{A})^k$ for every $k\ge1$.
+       $\\|\mathbf{A}^k\\|\_2=\rho(\mathbf{A})^k$ for every $k\ge1$.
     1. For a given $t\gt 0$, construct a diagonalizable $2\times2$ matrix
-       with spectral radius $1/2$ and $\\|\mathbf{A}\\|_2\gt t$.
+       with spectral radius $1/2$ and $\\|\mathbf{A}\\|\_2\gt t$.
 
 1. <a id="ex_mdl-eigendecomposition-power-iteration-rates" name="ex_mdl-eigendecomposition-power-iteration-rates"></a>[code] **Power-iteration rates.** Let $\mathbf{S}$ be the matrix
    of Figure: Power iteration on….
     1. By [Eq. 33.4.2](#eq_mdl-power-iter), the misalignment between the iterate and
-       $\mathbf{v}_1$ decays at the rate $|\lambda_2/\lambda_1|=1/3$. How many
+       $\mathbf{v}\_1$ decays at the rate $|\lambda\_2/\lambda\_1|=1/3$. How many
        iterations reduce it by a factor of $100$?
-    1. Let $\mathbf{A}$ be symmetric with unit eigenvector $\mathbf{v}_1$ for
-       $\lambda_1$, and let $\mathbf{x}=\mathbf{v}_1+\delta\mathbf{u}$ for a unit
-       vector $\mathbf{u}$ orthogonal to $\mathbf{v}_1$. Show that the Rayleigh
+    1. Let $\mathbf{A}$ be symmetric with unit eigenvector $\mathbf{v}\_1$ for
+       $\lambda\_1$, and let $\mathbf{x}=\mathbf{v}\_1+\delta\mathbf{u}$ for a unit
+       vector $\mathbf{u}$ orthogonal to $\mathbf{v}\_1$. Show that the Rayleigh
        quotient of [The Rayleigh Quotient](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#subsec_mdl-rayleigh) satisfies
-       $R(\mathbf{x})-\lambda_1=O(\delta^2)$, with no term linear in $\delta$.
+       $R(\mathbf{x})-\lambda\_1=O(\delta^2)$, with no term linear in $\delta$.
        At which rate does the Rayleigh quotient of the power iterates
-       therefore approach $\lambda_1$? Where does the argument use that
+       therefore approach $\lambda\_1$? Where does the argument use that
        $\mathbf A$ is symmetric?
     1. Repeat the experiment of Figure: Power iteration on… for
        $\left(\begin{smallmatrix}1&0.1\\\\0.1&1\end{smallmatrix}\right)$, which
        has the same eigenvectors as $\mathbf S$ and the eigenvalues 1.1 and
-       0.9, from a random start. Plot the sine of the angle to $\mathbf v_1$
+       0.9, from a random start. Plot the sine of the angle to $\mathbf v\_1$
        and the error of the Rayleigh quotient on a logarithmic scale for 30
        steps. Predict both slopes and the number of steps each error needs to
        shrink by a factor of 100, and explain why this matrix converges so much
@@ -790,31 +790,31 @@ $2\sqrt{n}$.
    $\boldsymbol\Lambda=\mathrm{diag}(0.9,0.8)$ the normal matrix with the
    same eigenvalues, as in [Transient Growth](#subsec_mdl-transient-growth).
     1. Prove the equality of the two sets in [Eq. 33.4.7](#eq_mdl-pseudospectrum).
-       First show that $\\|(z\mathbf I-\mathbf A)^{-1}\\|_2=1/\sigma_{\min}(z\mathbf I-\mathbf A)$,
-       where $\sigma_{\min}(\mathbf X)=\min_{\\|\mathbf x\\|=1}\\|\mathbf X\mathbf x\\|$.
+       First show that $\\|(z\mathbf I-\mathbf A)^{-1}\\|\_2=1/\sigma\_{\min}(z\mathbf I-\mathbf A)$,
+       where $\sigma\_{\min}(\mathbf X)=\min\_{\\|\mathbf x\\|=1}\\|\mathbf X\mathbf x\\|$.
        For one inclusion, take unit vectors $\mathbf u$, $\mathbf v$ with
        $(z\mathbf{I}-\mathbf{A})\mathbf{v}=\sigma\mathbf{u}$,
-       $\sigma=\sigma_{\min}(z\mathbf I-\mathbf A)$, and show that $z$ is an
+       $\sigma=\sigma\_{\min}(z\mathbf I-\mathbf A)$, and show that $z$ is an
        eigenvalue of $\mathbf{A}+\sigma\mathbf{u}\mathbf{v}^\ast$. For the other,
        apply $(z\mathbf I-\mathbf A)\mathbf x=\mathbf E\mathbf x$ to an
        eigenvector $\mathbf x$ of $\mathbf A+\mathbf E$. Using the resolvent
        norms printed in [Pseudospectra](#subsec_mdl-pseudospectra), how large a
        perturbation makes $z=1$ an eigenvalue of a perturbed $\mathbf{M}$, and
        how large for $\boldsymbol\Lambda$?
-    1. Suppose that $\\|\mathbf{A}^k\\|_2\le K_0$ for all $k\ge0$. Show that for
-       $|z|\gt 1$ the series $\sum_{k\ge0}\mathbf{A}^k/z^{k+1}$ converges to
+    1. Suppose that $\\|\mathbf{A}^k\\|\_2\le K\_0$ for all $k\ge0$. Show that for
+       $|z|\gt 1$ the series $\sum\_{k\ge0}\mathbf{A}^k/z^{k+1}$ converges to
        $(z\mathbf{I}-\mathbf{A})^{-1}$, and conclude that
 
        $$
-       \sup_{k\ge0}\\|\mathbf{A}^k\\|_2\\;\ge\\;K(\mathbf{A})=\sup_{|z|\gt 1}\\,(|z|-1)\\,\\|(z\mathbf{I}-\mathbf{A})^{-1}\\|_2 .
+       \sup\_{k\ge0}\\|\mathbf{A}^k\\|\_2\\;\ge\\;K(\mathbf{A})=\sup\_{|z|\gt 1}\\,(|z|-1)\\,\\|(z\mathbf{I}-\mathbf{A})^{-1}\\|\_2 .
        $$
 
        The quantity $K(\mathbf{A})$ is called the Kreiss constant. Restate the
-       bound in terms of pseudospectra: if $\Lambda_\varepsilon(\mathbf{A})$
+       bound in terms of pseudospectra: if $\Lambda\_\varepsilon(\mathbf{A})$
        contains a point at distance $\delta$ outside the unit circle, how
        large must some power of $\mathbf{A}$ be?
     1. Evaluate $K(\mathbf{M})$ numerically on a grid of points $z$ with
-       $|z|\gt 1$, and compare it with the largest $\\|\mathbf{M}^k\\|_2$ printed
+       $|z|\gt 1$, and compare it with the largest $\\|\mathbf{M}^k\\|\_2$ printed
        in [Transient Growth](#subsec_mdl-transient-growth). Find $K(\boldsymbol\Lambda)$
        by hand.
 
@@ -833,14 +833,14 @@ $2\sqrt{n}$.
        $\mathbf{x}$ of this eigenspace with $\mathbf{1}^\top\mathbf{x}=0$ form a
        subspace of dimension one less than the eigenspace. Conclude that for
        diagonalizable $\mathbf{P}$ the eigenvalues of $\mathbf{G}$ are $1$ and
-       $\alpha\lambda_2(\mathbf{P}),\ldots,\alpha\lambda_n(\mathbf{P})$, which
-       gives the bound $|\lambda_2(\mathbf{G})|\le\alpha$ of
+       $\alpha\lambda\_2(\mathbf{P}),\ldots,\alpha\lambda\_n(\mathbf{P})$, which
+       gives the bound $|\lambda\_2(\mathbf{G})|\le\alpha$ of
        Haveliwala & Kamvar (2003).
     1. Four pages link in a cycle, $1\to2\to3\to4\to1$. Find the eigenvalues
        of their link matrix $\mathbf{P}$. Why does undamped power iteration
        started at page $1$ never converge?
     1. With $\alpha=0.85$ and the cycle of (c), run power iteration on
-       $\mathbf{G}$ from page $1$, and count the iterations until the $\ell_1$
+       $\mathbf{G}$ from page $1$, and count the iterations until the $\ell\_1$
        distance to the stationary distribution falls below $10^{-8}$. Compare
        with the prediction $0.85^k\le10^{-8}$ from (b).
     1. Check numerically on the three-page example of
@@ -850,29 +850,29 @@ $2\sqrt{n}$.
        $(0.303,0.394,0.303)$. Why does damping move it toward uniform?
 
 1. <a id="ex_mdl-eigendecomposition-lyapunov-random-products" name="ex_mdl-eigendecomposition-lyapunov-random-products"></a>[code] **Lyapunov exponents of random products.** ●● Let
-   $\mathbf{D}_1,\mathbf{D}_2,\ldots$ be independent $n\times n$ matrices with
+   $\mathbf{D}\_1,\mathbf{D}\_2,\ldots$ be independent $n\times n$ matrices with
    independent $\mathcal{N}(0,1/n)$ entries, a linear model of the Jacobians
-   of a deep network at fan-in initialization, and let $\mathbf{x}_0$ be a
+   of a deep network at fan-in initialization, and let $\mathbf{x}\_0$ be a
    unit vector. By [Random Matrices at Initialization](#subsec_mdl-random-matrices), each factor has
    spectral radius close to $1$ for large $n$.
    [Products of Jacobians](#subsec_mdl-jacobian-products) summarizes the growth of the
    product by its top Lyapunov exponent
 
    $$
-   \mu=\lim_{T\to\infty}\frac1T\log\\|\mathbf{D}_T\cdots\mathbf{D}_1\mathbf{x}_0\\|,
+   \mu=\lim\_{T\to\infty}\frac1T\log\\|\mathbf{D}\_T\cdots\mathbf{D}\_1\mathbf{x}\_0\\|,
    $$
 
    which exists with probability one by the theorem of Furstenberg and Kesten.
     1. Show that $\mathbb{E}\\|\mathbf{D}\mathbf{x}\\|^2=\\|\mathbf{x}\\|^2$ for
        every fixed $\mathbf{x}$, so that this scaling preserves squared norms
        on average.
-    1. Let $\mathbf{u}_0=\mathbf{x}_0$ and
-       $\mathbf{u}_t=\mathbf{x}_t/\\|\mathbf{x}_t\\|$ for the iterates
-       $\mathbf{x}_t=\mathbf{D}_t\cdots\mathbf{D}_1\mathbf{x}_0$. Given
-       $\mathbf{D}_1,\ldots,\mathbf{D}_{t-1}$, what is the distribution of
-       $n\\|\mathbf{D}_t\mathbf{u}_{t-1}\\|^2$? Use the answer to write
-       $\log\\|\mathbf{D}_T\cdots\mathbf{D}_1\mathbf{x}_0\\|$ as a sum of
-       independent terms. With $\mathbb{E}\log\chi^2_n=\psi(n/2)+\log2$, where
+    1. Let $\mathbf{u}\_0=\mathbf{x}\_0$ and
+       $\mathbf{u}\_t=\mathbf{x}\_t/\\|\mathbf{x}\_t\\|$ for the iterates
+       $\mathbf{x}\_t=\mathbf{D}\_t\cdots\mathbf{D}\_1\mathbf{x}\_0$. Given
+       $\mathbf{D}\_1,\ldots,\mathbf{D}\_{t-1}$, what is the distribution of
+       $n\\|\mathbf{D}\_t\mathbf{u}\_{t-1}\\|^2$? Use the answer to write
+       $\log\\|\mathbf{D}\_T\cdots\mathbf{D}\_1\mathbf{x}\_0\\|$ as a sum of
+       independent terms. With $\mathbb{E}\log\chi^2\_n=\psi(n/2)+\log2$, where
        $\psi$ is the digamma function, derive the closed form of
        Cohen & Newman (1984)
 
@@ -881,8 +881,8 @@ $2\sqrt{n}$.
        $$
 
     1. Show that $\mu\lt 0$ for every $n$, although (a) holds. Evaluate $\mu$ in
-       closed form for $n=1$, using $\psi(1/2)=-\gamma_{\textrm{E}}-2\log2$
-       with Euler's constant $\gamma_{\textrm{E}}\approx0.5772$. Using
+       closed form for $n=1$, using $\psi(1/2)=-\gamma\_{\textrm{E}}-2\log2$
+       with Euler's constant $\gamma\_{\textrm{E}}\approx0.5772$. Using
        $\psi(x)=\log x-\tfrac1{2x}+O(x^{-2})$, show that $\mu\approx-1/(2n)$
        for large $n$.
     1. Simulate $T=10^4$ steps with renormalization for
@@ -925,15 +925,15 @@ are actually worth keeping.
 The key idea is to stop asking a single basis to serve for both the inputs and
 the outputs. If we allow one orthonormal basis for the input space and a separate
 orthonormal basis for the output space, then *every* matrix reduces to a list of
-independent non-negative stretches $\sigma_1\ge\sigma_2\ge\cdots\ge0$. From that
+independent non-negative stretches $\sigma\_1\ge\sigma\_2\ge\cdots\ge0$. From that
 single list we can read off a matrix's rank, its best low-rank approximation,
 principal component analysis, least-squares solutions, and how sensitive a linear
 system is to measurement error. Recall that [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra)
 introduced two ways to measure the size of a matrix: the Frobenius norm
-$\\|\mathbf{A}\\|_F$ (the square root of the sum of squared entries) and the
-spectral norm $\\|\mathbf{A}\\|_2$ (the largest factor by which $\mathbf{A}$ can
+$\\|\mathbf{A}\\|\_F$ (the square root of the sum of squared entries) and the
+spectral norm $\\|\mathbf{A}\\|\_2$ (the largest factor by which $\mathbf{A}$ can
 stretch a unit vector). In this section, both become simple functions of the
-singular values $\sigma_i$.
+singular values $\sigma\_i$.
 
 Two main results anchor what follows: the existence of the singular value
 decomposition for any matrix, and the Eckart--Young theorem, which guarantees
@@ -985,10 +985,10 @@ $$
 $\mathbf{V}\in\mathbb{R}^{n\times n}$ are orthogonal
 ($\mathbf{U}^\top\mathbf{U}=\mathbf{I}$, $\mathbf{V}^\top\mathbf{V}=\mathbf{I}$)
 and $\boldsymbol{\Sigma}\in\mathbb{R}^{m\times n}$ is zero except for the
-non-negative entries $\sigma_1\ge\sigma_2\ge\cdots\ge\sigma_{\min(m,n)}\ge0$ on
-its main diagonal.* The columns $\mathbf{v}_i$ of $\mathbf{V}$ are the *right
-singular vectors*, the columns $\mathbf{u}_i$ of $\mathbf{U}$ are the *left
-singular vectors*, and the diagonal entries $\sigma_i$ are the *singular
+non-negative entries $\sigma\_1\ge\sigma\_2\ge\cdots\ge\sigma\_{\min(m,n)}\ge0$ on
+its main diagonal.* The columns $\mathbf{v}\_i$ of $\mathbf{V}$ are the *right
+singular vectors*, the columns $\mathbf{u}\_i$ of $\mathbf{U}$ are the *left
+singular vectors*, and the diagonal entries $\sigma\_i$ are the *singular
 values*.
 
 In geometric terms, *every* matrix, regardless of its shape, is simply an
@@ -997,56 +997,56 @@ orthogonal transformation. Writing $\mathbf{A}\mathbf{V}=\mathbf{U}\boldsymbol{\
 and reading off column $i$ makes the action explicit one direction at a time:
 
 $$
-\mathbf{A}\mathbf{v}_i = \sigma_i\\,\mathbf{u}_i, \qquad i\le\min(m,n).
+\mathbf{A}\mathbf{v}\_i = \sigma\_i\\,\mathbf{u}\_i, \qquad i\le\min(m,n).
 $$
 
 <p align="right">(33.5.2)</p>
 
 <a id="eq_mdl-svd-action" name="eq_mdl-svd-action"></a>
 
-Each input direction $\mathbf{v}_i$ is sent to the corresponding output
-direction $\mathbf{u}_i$, stretched by $\sigma_i$; when $n\gt m$, the extra input
-directions $\mathbf{v}_{m+1},\ldots,\mathbf{v}_n$ are collapsed to zero.
+Each input direction $\mathbf{v}\_i$ is sent to the corresponding output
+direction $\mathbf{u}\_i$, stretched by $\sigma\_i$; when $n\gt m$, the extra input
+directions $\mathbf{v}\_{m+1},\ldots,\mathbf{v}\_n$ are collapsed to zero.
 Reading [Eq. 33.5.1](#eq_mdl-svd) from right to left, applying $\mathbf{A}$ to a vector
 $\mathbf{x}$ unfolds in three stages:
 
 1. $\mathbf{V}^\top$ rotates the input so that each right singular vector
-   $\mathbf{v}_i$ aligns with the coordinate axis $\mathbf{e}_i$;
-2. $\boldsymbol{\Sigma}$ stretches axis $i$ by $\sigma_i$ and, when $m\ne n$,
+   $\mathbf{v}\_i$ aligns with the coordinate axis $\mathbf{e}\_i$;
+2. $\boldsymbol{\Sigma}$ stretches axis $i$ by $\sigma\_i$ and, when $m\ne n$,
    either appends zero coordinates or drops excess ones to match the output
    dimension;
 3. $\mathbf{U}$ rotates the stretched axes so that axis $i$ points along
-   $\mathbf{u}_i$.
+   $\mathbf{u}\_i$.
 
 Here "rotation" is convenient shorthand for an orthogonal map, which may also
 include a reflection.
 
 Figure: The shear… illustrates these three stages for the shear
-$\mathbf{T}$. Its singular values are $\sigma_1=1.618$ and $\sigma_2=0.618$; the
-first right singular vector $\mathbf{v}_1$ points at $58.3^\circ$ above the
-$x$-axis, while its image direction $\mathbf{u}_1$ points at $31.7^\circ$. Because
+$\mathbf{T}$. Its singular values are $\sigma\_1=1.618$ and $\sigma\_2=0.618$; the
+first right singular vector $\mathbf{v}\_1$ points at $58.3^\circ$ above the
+$x$-axis, while its image direction $\mathbf{u}\_1$ points at $31.7^\circ$. Because
 the input and output frames differ, $\mathbf{U}\ne\mathbf{V}$. We will derive
 these exact numbers in [Existence](#subsec_mdl-svd-via-ata).
 
-![The shear $\mathbf{T}=\left(\begin{smallmatrix}1&1\\\\0&1\end{smallmatrix}\right)=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ acting on the unit circle, read left to right: $\mathbf{V}^\top$ rotates by $-58.3^\circ$, $\boldsymbol{\Sigma}$ stretches by $\varphi=1.618$ along $x$ and by $1/\varphi=0.618$ along $y$, and $\mathbf{U}$ rotates by $31.7^\circ$. The input frame $\\{\mathbf{v}_i\\}$ and the output frame $\\{\mathbf{u}_i\\}$ differ.](img/mdl-la-svd-action.svg)
+![The shear $\mathbf{T}=\left(\begin{smallmatrix}1&1\\\\0&1\end{smallmatrix}\right)=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ acting on the unit circle, read left to right: $\mathbf{V}^\top$ rotates by $-58.3^\circ$, $\boldsymbol{\Sigma}$ stretches by $\varphi=1.618$ along $x$ and by $1/\varphi=0.618$ along $y$, and $\mathbf{U}$ rotates by $31.7^\circ$. The input frame $\\{\mathbf{v}\_i\\}$ and the output frame $\\{\mathbf{u}\_i\\}$ differ.](img/mdl-la-svd-action.svg)
 
 <a id="fig_mdl-la-svd-action" name="fig_mdl-la-svd-action"></a>
 
 In $n$ dimensions, the same three stages deform the unit sphere into an
-ellipsoid whose semi-axes are the vectors $\sigma_i\mathbf{u}_i$. If only $r\lt n$
+ellipsoid whose semi-axes are the vectors $\sigma\_i\mathbf{u}\_i$. If only $r\lt n$
 of the input directions have positive singular values, the remaining $n-r$
 directions collapse to zero, and the image is a flat $r$-dimensional ellipsoid
-lying inside the span of $\mathbf{u}_1,\ldots,\mathbf{u}_r$.
+lying inside the span of $\mathbf{u}\_1,\ldots,\mathbf{u}\_r$.
 
 **Compact and thin forms.** Let $r$ be the number of positive singular values
 (in [The Four Fundamental Subspaces](#subsec_mdl-svd-subspaces) we will verify that $r$ is precisely the
 rank of $\mathbf{A}$). Every row and column of $\boldsymbol{\Sigma}$ beyond the
 first $r$ is zero, so the singular vectors paired with them contribute nothing to
 the product. Dropping those zero entries yields the *compact SVD*,
-$\mathbf{A}=\mathbf{U}_r\boldsymbol{\Sigma}_r\mathbf{V}_r^\top$, where
-$\mathbf{U}_r\in\mathbb{R}^{m\times r}$ and
-$\mathbf{V}_r\in\mathbb{R}^{n\times r}$ hold the first $r$ singular vectors and
-$\boldsymbol{\Sigma}_r=\mathrm{diag}(\sigma_1,\ldots,\sigma_r)$. Between
+$\mathbf{A}=\mathbf{U}\_r\boldsymbol{\Sigma}\_r\mathbf{V}\_r^\top$, where
+$\mathbf{U}\_r\in\mathbb{R}^{m\times r}$ and
+$\mathbf{V}\_r\in\mathbb{R}^{n\times r}$ hold the first $r$ singular vectors and
+$\boldsymbol{\Sigma}\_r=\mathrm{diag}(\sigma\_1,\ldots,\sigma\_r)$. Between
 the full and compact forms sits the *thin SVD*, the default reduced form that
 numerical libraries return on request, which keeps $\min(m,n)$ columns in
 $\mathbf{U}$ and $\mathbf{V}$ and still records any zero singular values when
@@ -1066,24 +1066,24 @@ rank 3, for which all three differ.
 $\mathbf{A}$ as a weighted sum of rank-one matrices, often called *dyads*:
 
 $$
-\mathbf{A} = \sum_{i=1}^{r} \sigma_i\\,\mathbf{u}_i\mathbf{v}_i^\top.
+\mathbf{A} = \sum\_{i=1}^{r} \sigma\_i\\,\mathbf{u}\_i\mathbf{v}\_i^\top.
 $$
 
 <p align="right">(33.5.3)</p>
 
 <a id="eq_mdl-svd-dyadic" name="eq_mdl-svd-dyadic"></a>
 
-Each term $\mathbf{u}_i\mathbf{v}_i^\top$ is the outer product of an output
+Each term $\mathbf{u}\_i\mathbf{v}\_i^\top$ is the outer product of an output
 direction and an input direction, scaled by its singular value, and the terms are
 already sorted from heaviest to lightest. For the shear,
-$\mathbf{T}=\varphi\\,\mathbf{u}_1\mathbf{v}_1^\top+\varphi^{-1}\\,\mathbf{u}_2\mathbf{v}_2^\top$,
+$\mathbf{T}=\varphi\\,\mathbf{u}\_1\mathbf{v}\_1^\top+\varphi^{-1}\\,\mathbf{u}\_2\mathbf{v}\_2^\top$,
 splitting the matrix into one piece of weight $1.618$ and a second of weight
 $0.618$. Keeping only the heaviest pieces is the idea behind low-rank
 approximation in [Best Low-Rank Approximation](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-eckart-young).
 
 #### Existence <a id="subsec_mdl-svd-via-ata" name="subsec_mdl-svd-via-ata"></a>
 
-Where do the $\sigma_i$, $\mathbf{v}_i$, and $\mathbf{u}_i$ come from, and why
+Where do the $\sigma\_i$, $\mathbf{v}\_i$, and $\mathbf{u}\_i$ come from, and why
 should the output directions come out orthonormal? The spectral theorem of
 [The Spectral Theorem](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#subsec_mdl-spectral-theorem) guarantees that every symmetric matrix has
 an orthonormal basis of eigenvectors with real eigenvalues. We can apply it to
@@ -1095,41 +1095,41 @@ for every vector $\mathbf{x}$.
 
 **Proof of [Eq. 33.5.1](#eq_mdl-svd) (existence).** By the spectral theorem,
 $\mathbf{A}^\top\mathbf{A}$ has an orthonormal basis of eigenvectors
-$\mathbf{v}_1,\ldots,\mathbf{v}_n$ with eigenvalues
-$\lambda_1\ge\cdots\ge\lambda_n$. Every eigenvalue is non-negative because
-$\lambda_i=\mathbf{v}_i^\top\mathbf{A}^\top\mathbf{A}\mathbf{v}_i=\\|\mathbf{A}\mathbf{v}_i\\|^2$.
+$\mathbf{v}\_1,\ldots,\mathbf{v}\_n$ with eigenvalues
+$\lambda\_1\ge\cdots\ge\lambda\_n$. Every eigenvalue is non-negative because
+$\lambda\_i=\mathbf{v}\_i^\top\mathbf{A}^\top\mathbf{A}\mathbf{v}\_i=\\|\mathbf{A}\mathbf{v}\_i\\|^2$.
 Define
 
 $$
-\sigma_i = \sqrt{\lambda_i}, \qquad r = \\#\\{i : \sigma_i \gt  0\\} .
+\sigma\_i = \sqrt{\lambda\_i}, \qquad r = \\#\\{i : \sigma\_i \gt  0\\} .
 $$
 
 Thus the singular values are the square roots of the eigenvalues of the Gram
 matrix, and $r$ counts the positive ones. For each $i\le r$, set
-$\mathbf{u}_i = \mathbf{A}\mathbf{v}_i/\sigma_i$. The crucial check is that
+$\mathbf{u}\_i = \mathbf{A}\mathbf{v}\_i/\sigma\_i$. The crucial check is that
 these pushed-through vectors are automatically orthonormal, which follows from
-$\mathbf{v}_j$ being an eigenvector of $\mathbf{A}^\top\mathbf{A}$ and the
-$\mathbf{v}_i$ being orthonormal:
+$\mathbf{v}\_j$ being an eigenvector of $\mathbf{A}^\top\mathbf{A}$ and the
+$\mathbf{v}\_i$ being orthonormal:
 
 $$
-\mathbf{u}_i^\top\mathbf{u}_j
-  = \frac{1}{\sigma_i\sigma_j}\\,\mathbf{v}_i^\top\mathbf{A}^\top\mathbf{A}\\,\mathbf{v}_j
-  = \frac{\lambda_j}{\sigma_i\sigma_j}\\,\mathbf{v}_i^\top\mathbf{v}_j
-  = \frac{\lambda_j}{\sigma_i\sigma_j}\\,\delta_{ij}
-  = \delta_{ij} .
+\mathbf{u}\_i^\top\mathbf{u}\_j
+  = \frac{1}{\sigma\_i\sigma\_j}\\,\mathbf{v}\_i^\top\mathbf{A}^\top\mathbf{A}\\,\mathbf{v}\_j
+  = \frac{\lambda\_j}{\sigma\_i\sigma\_j}\\,\mathbf{v}\_i^\top\mathbf{v}\_j
+  = \frac{\lambda\_j}{\sigma\_i\sigma\_j}\\,\delta\_{ij}
+  = \delta\_{ij} .
 $$
 
 Orthonormality of the input frame therefore passes directly through
 $\mathbf{A}^\top\mathbf{A}$ to the output frame. Next we check the dimensions.
-Since the $r$ orthonormal vectors $\mathbf{u}_1,\ldots,\mathbf{u}_r$ lie in
+Since the $r$ orthonormal vectors $\mathbf{u}\_1,\ldots,\mathbf{u}\_r$ lie in
 $\mathbb{R}^m$, we have $r\le m$, and since there are $n$ eigenvalues in total,
-$r\le n$; hence $r\le\min(m,n)$, and $\lambda_i=0$ for every $i\gt r$. Complete
-$\mathbf{u}_1,\ldots,\mathbf{u}_r$ to an orthonormal basis
-$\mathbf{u}_1,\ldots,\mathbf{u}_m$ of $\mathbb{R}^m$ (for example, by applying
+$r\le n$; hence $r\le\min(m,n)$, and $\lambda\_i=0$ for every $i\gt r$. Complete
+$\mathbf{u}\_1,\ldots,\mathbf{u}\_r$ to an orthonormal basis
+$\mathbf{u}\_1,\ldots,\mathbf{u}\_m$ of $\mathbb{R}^m$ (for example, by applying
 Gram--Schmidt to any completion). For $r\lt i\le n$,
-$\\|\mathbf{A}\mathbf{v}_i\\|^2=\lambda_i=0$, so $\mathbf{A}\mathbf{v}_i=\mathbf{0}$.
+$\\|\mathbf{A}\mathbf{v}\_i\\|^2=\lambda\_i=0$, so $\mathbf{A}\mathbf{v}\_i=\mathbf{0}$.
 Comparing $\mathbf{A}\mathbf{V}$ with $\mathbf{U}\boldsymbol{\Sigma}$ column by
-column, column $i$ of $\mathbf{U}\boldsymbol{\Sigma}$ is $\sigma_i\mathbf{u}_i$
+column, column $i$ of $\mathbf{U}\boldsymbol{\Sigma}$ is $\sigma\_i\mathbf{u}\_i$
 for $i\le\min(m,n)$ (which vanishes when $i\gt r$) and $\mathbf{0}$ for $i\gt m$
 (where $\boldsymbol{\Sigma}$ has no diagonal entry). In every case, column $i$
 of $\mathbf{A}\mathbf{V}$ matches column $i$ of $\mathbf{U}\boldsymbol{\Sigma}$.
@@ -1149,32 +1149,32 @@ It has trace 3 and determinant 1, so its characteristic polynomial is
 $\lambda^2-3\lambda+1$, giving eigenvalues $(3\pm\sqrt5)/2$. Introducing the
 golden ratio $\varphi=(1+\sqrt5)/2$, which satisfies $\varphi^2=\varphi+1$,
 these eigenvalues simplify neatly to $\varphi^2$ and $\varphi^{-2}$. The
-singular values are therefore $\sigma_1=\varphi\approx1.618$ and
-$\sigma_2=1/\varphi\approx0.618$, and their product is $1=|\det\mathbf{T}|$.
+singular values are therefore $\sigma\_1=\varphi\approx1.618$ and
+$\sigma\_2=1/\varphi\approx0.618$, and their product is $1=|\det\mathbf{T}|$.
 
 Now we find the singular vectors. For the first right singular vector $(x,y)$,
 the first row of
 $(\mathbf{T}^\top\mathbf{T}-\varphi^2\mathbf{I})(x,y)=\mathbf{0}$ reads
 $(1-\varphi^2)x+y=0$; using $\varphi^2-1=\varphi$ gives $y=\varphi x$, so
-$\mathbf{v}_1\propto(1,\varphi)$. Applying $\mathbf{T}$ yields
+$\mathbf{v}\_1\propto(1,\varphi)$. Applying $\mathbf{T}$ yields
 $\mathbf{T}(1,\varphi)=(1+\varphi,\varphi)=\varphi\\,(\varphi,1)$, so
-$\mathbf{u}_1\propto(\varphi,1)$. Both vectors have length
+$\mathbf{u}\_1\propto(\varphi,1)$. Both vectors have length
 $\sqrt{1+\varphi^2}=\sqrt{\varphi+2}$, giving
-$\mathbf{v}_1\approx(0.526,0.851)$ at angle $\arctan\varphi=58.3^\circ$ and
-$\mathbf{u}_1\approx(0.851,0.526)$ at $31.7^\circ$. The second pair follows by
-orthogonality, $\mathbf{v}_2=(-\varphi,1)/\sqrt{\varphi+2}$ and
-$\mathbf{u}_2=(-1,\varphi)/\sqrt{\varphi+2}$, and indeed
-$\mathbf{T}\mathbf{v}_2=(1-\varphi,1)/\sqrt{\varphi+2}=\varphi^{-1}\mathbf{u}_2$
+$\mathbf{v}\_1\approx(0.526,0.851)$ at angle $\arctan\varphi=58.3^\circ$ and
+$\mathbf{u}\_1\approx(0.851,0.526)$ at $31.7^\circ$. The second pair follows by
+orthogonality, $\mathbf{v}\_2=(-\varphi,1)/\sqrt{\varphi+2}$ and
+$\mathbf{u}\_2=(-1,\varphi)/\sqrt{\varphi+2}$, and indeed
+$\mathbf{T}\mathbf{v}\_2=(1-\varphi,1)/\sqrt{\varphi+2}=\varphi^{-1}\mathbf{u}\_2$
 since $(1-\varphi)\varphi=-1$. Both $\mathbf{V}$ and $\mathbf{U}$ are
 rotations
-$\mathbf{R}_\theta=\left(\begin{smallmatrix}\cos\theta&-\sin\theta\\\\\\sin\theta&\cos\theta\end{smallmatrix}\right)$,
+$\mathbf{R}\_\theta=\left(\begin{smallmatrix}\cos\theta&-\sin\theta\\\\\\sin\theta&\cos\theta\end{smallmatrix}\right)$,
 so the shear factors as
 
 $$
 \mathbf{T} = \begin{bmatrix} 1 & 1\\\\ 0 & 1\end{bmatrix}
-= \mathbf{R}_{31.7^\circ}
+= \mathbf{R}\_{31.7^\circ}
   \begin{bmatrix} \varphi & 0\\\\ 0 & 1/\varphi\end{bmatrix}
-  \mathbf{R}_{58.3^\circ}^\top .
+  \mathbf{R}\_{58.3^\circ}^\top .
 $$
 
 <p align="right">(33.5.4)</p>
@@ -1183,15 +1183,15 @@ $$
 
 Geometrically, the shear rotates the plane by $-58.3^\circ$, stretches it by
 $1.618$ along the $x$-axis and $0.618$ along the $y$-axis, and rotates it back
-by only $31.7^\circ$. The two angles sum to $90^\circ$ because $\mathbf{u}_1$
-is simply $\mathbf{v}_1$ with its coordinates swapped, reflecting the symmetry
+by only $31.7^\circ$. The two angles sum to $90^\circ$ because $\mathbf{u}\_1$
+is simply $\mathbf{v}\_1$ with its coordinates swapped, reflecting the symmetry
 $\mathbf{T}^\top=\mathbf{J}\mathbf{T}\mathbf{J}$ for the swap matrix
 $\mathbf{J}=\left(\begin{smallmatrix}0&1\\\\1&0\end{smallmatrix}\right)$.
 
 Does NumPy's `np.linalg.svd` agree with our hand calculation? Because singular
 vectors are only determined up to sign ([Uniqueness and the Largest Stretch](#subsec_mdl-svd-uniqueness)),
 the cell below stores the shear as `A` and first fixes signs so that
-$\mathbf{u}_1$ lies in the first quadrant and $\mathbf{U}$ is a proper rotation.
+$\mathbf{u}\_1$ lies in the first quadrant and $\mathbf{U}$ is a proper rotation.
 
 <a id="svd-defective-shear" name="svd-defective-shear"></a>
 
@@ -1219,7 +1219,7 @@ $3\times2$ matrix with rows $(3,1)$, $(1,3)$, and $(0,2)$. Its Gram matrix is
 $\left(\begin{smallmatrix}10&6\\\\6&14\end{smallmatrix}\right)$, with
 eigenvalues $12\pm\sqrt{40}$. The next cell carries out the proof's three steps
 directly (eigenvectors of $\mathbf{A}^\top\mathbf{A}$, square roots, and
-$\mathbf{u}_i=\mathbf{A}\mathbf{v}_i/\sigma_i$) and compares the result against
+$\mathbf{u}\_i=\mathbf{A}\mathbf{v}\_i/\sigma\_i$) and compares the result against
 `np.linalg.svd`.
 
 <a id="svd-verify" name="svd-verify"></a>
@@ -1237,9 +1237,9 @@ print('U orthonormal:', np.allclose(U.T @ U, np.eye(2)), '  same U, V up to sign
 print('rebuild error:', np.linalg.norm((U * sigma) @ V.T - A).round(12))
 ```
 
-Both routes yield $\sigma_1=\sqrt{12+\sqrt{40}}\approx4.281$ and
-$\sigma_2=\sqrt{12-\sqrt{40}}\approx2.382$. As the proof promised, the
-pushed-through vectors $\mathbf{u}_i$ come out orthonormal, and both $\mathbf{U}$
+Both routes yield $\sigma\_1=\sqrt{12+\sqrt{40}}\approx4.281$ and
+$\sigma\_2=\sqrt{12-\sqrt{40}}\approx2.382$. As the proof promised, the
+pushed-through vectors $\mathbf{u}\_i$ come out orthonormal, and both $\mathbf{U}$
 and $\mathbf{V}$ agree with the library's output up to sign.
 
 #### Uniqueness and the Largest Stretch <a id="subsec_mdl-svd-uniqueness" name="subsec_mdl-svd-uniqueness"></a>
@@ -1249,17 +1249,17 @@ they are the square roots of the eigenvalues of $\mathbf{A}^\top\mathbf{A}$,
 which $\mathbf{A}$ determines completely. The singular *vectors*, by contrast,
 have three kinds of freedom:
 
-* For a simple (unrepeated) $\sigma_i\gt 0$, the only choice is a joint sign flip
-  $(\mathbf{u}_i,\mathbf{v}_i)\to(-\mathbf{u}_i,-\mathbf{v}_i)$. Both vectors
+* For a simple (unrepeated) $\sigma\_i\gt 0$, the only choice is a joint sign flip
+  $(\mathbf{u}\_i,\mathbf{v}\_i)\to(-\mathbf{u}\_i,-\mathbf{v}\_i)$. Both vectors
   must flip together, because flipping only one side would violate
-  $\mathbf{A}\mathbf{v}_i=\sigma_i\mathbf{u}_i$.
+  $\mathbf{A}\mathbf{v}\_i=\sigma\_i\mathbf{u}\_i$.
 * For a repeated singular value $\sigma\gt 0$ with index set $\mathcal{I}$, the
-  columns $\mathbf{V}_{\mathcal I}$ may be rotated by any orthogonal matrix
-  $\mathbf{Q}$ of matching size, becoming $\mathbf{V}_{\mathcal I}\mathbf{Q}$,
-  provided $\mathbf{U}_{\mathcal I}$ is rotated by the *same* $\mathbf{Q}$ to
-  preserve $\mathbf{U}_{\mathcal I}=\mathbf{A}\mathbf{V}_{\mathcal I}/\sigma$.
-* For $\sigma=0$, the null-space vectors $\mathbf{v}_{r+1},\ldots,\mathbf{v}_n$
-  and left-null-space vectors $\mathbf{u}_{r+1},\ldots,\mathbf{u}_m$ can be
+  columns $\mathbf{V}\_{\mathcal I}$ may be rotated by any orthogonal matrix
+  $\mathbf{Q}$ of matching size, becoming $\mathbf{V}\_{\mathcal I}\mathbf{Q}$,
+  provided $\mathbf{U}\_{\mathcal I}$ is rotated by the *same* $\mathbf{Q}$ to
+  preserve $\mathbf{U}\_{\mathcal I}=\mathbf{A}\mathbf{V}\_{\mathcal I}/\sigma$.
+* For $\sigma=0$, the null-space vectors $\mathbf{v}\_{r+1},\ldots,\mathbf{v}\_n$
+  and left-null-space vectors $\mathbf{u}\_{r+1},\ldots,\mathbf{u}\_m$ can be
   rotated completely independently, since they do not appear in the dyadic
   sum [Eq. 33.5.3](#eq_mdl-svd-dyadic).
 
@@ -1272,7 +1272,7 @@ meaning: it is the largest factor by which $\mathbf{A}$ can stretch any unit
 vector,
 
 $$
-\sigma_1 = \max_{\\|\mathbf{x}\\|=1}\\|\mathbf{A}\mathbf{x}\\| = \\|\mathbf{A}\\|_2 .
+\sigma\_1 = \max\_{\\|\mathbf{x}\\|=1}\\|\mathbf{A}\mathbf{x}\\| = \\|\mathbf{A}\\|\_2 .
 $$
 
 <p align="right">(33.5.5)</p>
@@ -1285,13 +1285,13 @@ the quadratic form $\mathbf{x}^\top\mathbf{S}\mathbf{x}$ of a symmetric matrix
 $\mathbf{S}$ is maximized by its top eigenvector with value equal to its top
 eigenvalue. Taking $\mathbf{S}=\mathbf{A}^\top\mathbf{A}$, we see that
 $\\|\mathbf{A}\mathbf{x}\\|^2=\mathbf{x}^\top\mathbf{A}^\top\mathbf{A}\mathbf{x}$
-is maximized at $\mathbf{x}=\mathbf{v}_1$ with value $\lambda_1=\sigma_1^2$.
-Thus $\sigma_1$ is precisely the spectral norm $\\|\mathbf{A}\\|_2$ from
+is maximized at $\mathbf{x}=\mathbf{v}\_1$ with value $\lambda\_1=\sigma\_1^2$.
+Thus $\sigma\_1$ is precisely the spectral norm $\\|\mathbf{A}\\|\_2$ from
 [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra): for the shear, no unit vector is stretched by more
-than $\varphi=1.618$, and $\mathbf{v}_1$ achieves that stretch. The remaining
+than $\varphi=1.618$, and $\mathbf{v}\_1$ achieves that stretch. The remaining
 singular values solve the same maximization problem once the earlier right
 singular vectors are ruled out, a procedure called *deflation*:
-$\sigma_k=\max\\{\\|\mathbf{A}\mathbf{x}\\| : \\|\mathbf{x}\\|=1,\ \mathbf{x}\perp\mathbf{v}_1,\ldots,\mathbf{v}_{k-1}\\}$.
+$\sigma\_k=\max\\{\\|\mathbf{A}\mathbf{x}\\| : \\|\mathbf{x}\\|=1,\ \mathbf{x}\perp\mathbf{v}\_1,\ldots,\mathbf{v}\_{k-1}\\}$.
 In fact, Exercise [Norms and the maximum stretch](30_chapter_mdl-linear-algebra-07-singular-value-decomposition-and-low-rank-approx.md#ex_mdl-svd-low-rank-norms-singular-values)a reverses
 this logic and constructs the entire SVD from the maximum stretch alone, without
 invoking the spectral theorem.
@@ -1315,7 +1315,7 @@ $$
 Both expressions are symmetric eigendecompositions: the right singular vectors
 are the eigenvectors of $\mathbf{A}^\top\mathbf{A}$, the left singular vectors
 are the eigenvectors of $\mathbf{A}\mathbf{A}^\top$, and the squares
-$\sigma_i^2$ are the nonzero eigenvalues that the two Gram matrices share. When
+$\sigma\_i^2$ are the nonzero eigenvalues that the two Gram matrices share. When
 $\mathbf{A}$ is symmetric positive semidefinite, its SVD and eigendecomposition
 coincide, with $\mathbf{U}=\mathbf{V}$.
 
@@ -1326,18 +1326,18 @@ $\mathbf{A}=\left(\begin{smallmatrix}1&2\\\\-1&3\end{smallmatrix}\right)$, whose
 eigenvalues are $2\pm i$, both of modulus $\sqrt5\approx2.236$
 ([Section 33.3](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#sec_mdl-eigendecompositions)). Its Gram matrix
 $\mathbf{A}^\top\mathbf{A}=\left(\begin{smallmatrix}2&-1\\\\-1&13\end{smallmatrix}\right)$
-has trace 15 and determinant 25, yielding $\sigma_{1,2}^2=(15\pm5\sqrt5)/2$ and
-therefore $\sigma_{1,2}=(5\pm\sqrt5)/2\approx3.618,\\,1.382$, far from $2.236$.
+has trace 15 and determinant 25, yielding $\sigma\_{1,2}^2=(15\pm5\sqrt5)/2$ and
+therefore $\sigma\_{1,2}=(5\pm\sqrt5)/2\approx3.618,\\,1.382$, far from $2.236$.
 Still, one clean identity links the two lists for every square matrix:
 
 $$
-|\det\mathbf{A}| = \prod_i \sigma_i = \prod_i |\lambda_i| .
+|\det\mathbf{A}| = \prod\_i \sigma\_i = \prod\_i |\lambda\_i| .
 $$
 
 The first equality holds because orthogonal matrices have determinant $\pm1$,
 and the second because the determinant is the product of all eigenvalues. For a
 $2\times2$ matrix with a conjugate pair of eigenvalues of common modulus
-$|\lambda|$, this forces $|\lambda|=\sqrt{\sigma_1\sigma_2}$; here indeed
+$|\lambda|$, this forces $|\lambda|=\sqrt{\sigma\_1\sigma\_2}$; here indeed
 $\sqrt{3.618\cdot1.382}=\sqrt5$. The identity also recovers the volume
 interpretation of the determinant from [Section 33.2](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#sec_mdl-linear-maps): rotations
 preserve area, so the diagonal stretch $\boldsymbol{\Sigma}$ accounts for the
@@ -1364,7 +1364,7 @@ $\mathrm{rank}\mathbf{A}=\mathrm{rank}\boldsymbol{\Sigma}$, which
 is simply the count of nonzero diagonal entries:
 
 $$
-\mathrm{rank}\mathbf{A} = \\#\\{i : \sigma_i \gt  0\\} = r .
+\mathrm{rank}\mathbf{A} = \\#\\{i : \sigma\_i \gt  0\\} = r .
 $$
 
 <p align="right">(33.5.7)</p>
@@ -1376,7 +1376,7 @@ Paired with a rounding tolerance (below), counting singular values is the most
 numerically reliable way to determine rank. It costs more than Gaussian
 elimination, but it is far more stable: a perturbation $\mathbf{E}$, such as
 floating-point rounding error, shifts no singular value by more than
-$\\|\mathbf{E}\\|_2$ (Weyl's inequality in [Best Low-Rank Approximation](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-eckart-young)). A
+$\\|\mathbf{E}\\|\_2$ (Weyl's inequality in [Best Low-Rank Approximation](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-eckart-young)). A
 clear gap between large and tiny singular values can therefore be trusted.
 
 Even better, splitting the singular vectors at the index $r$ gives explicit
@@ -1384,30 +1384,30 @@ orthonormal bases for all four fundamental subspaces of $\mathbf{A}$ directly
 from the dyadic sum [Eq. 33.5.3](#eq_mdl-svd-dyadic):
 
 * The **column space** (range) of $\mathbf{A}$ is
-  $\mathrm{span}\\{\mathbf{u}_1,\ldots,\mathbf{u}_r\\}$, because every
+  $\mathrm{span}\\{\mathbf{u}\_1,\ldots,\mathbf{u}\_r\\}$, because every
   output
-  $\mathbf{A}\mathbf{x}=\sum_{i\le r}\sigma_i(\mathbf{v}_i^\top\mathbf{x})\mathbf{u}_i$
+  $\mathbf{A}\mathbf{x}=\sum\_{i\le r}\sigma\_i(\mathbf{v}\_i^\top\mathbf{x})\mathbf{u}\_i$
   is a linear combination of these vectors, and each one is attained via
-  $\mathbf{u}_i=\mathbf{A}(\mathbf{v}_i/\sigma_i)$.
+  $\mathbf{u}\_i=\mathbf{A}(\mathbf{v}\_i/\sigma\_i)$.
 * The **null space** of $\mathbf{A}$ is
-  $\mathrm{span}\\{\mathbf{v}_{r+1},\ldots,\mathbf{v}_n\\}$, because by the
+  $\mathrm{span}\\{\mathbf{v}\_{r+1},\ldots,\mathbf{v}\_n\\}$, because by the
   same formula $\mathbf{A}\mathbf{x}=\mathbf{0}$ holds if and only if
-  $\mathbf{v}_i^\top\mathbf{x}=0$ for every $i\le r$ (the $\mathbf{u}_i$ are
-  independent and the $\sigma_i$ are positive), meaning $\mathbf{x}$ is
-  orthogonal to $\mathbf{v}_1,\ldots,\mathbf{v}_r$.
+  $\mathbf{v}\_i^\top\mathbf{x}=0$ for every $i\le r$ (the $\mathbf{u}\_i$ are
+  independent and the $\sigma\_i$ are positive), meaning $\mathbf{x}$ is
+  orthogonal to $\mathbf{v}\_1,\ldots,\mathbf{v}\_r$.
 * The **row space** (column space of $\mathbf{A}^\top$) is
-  $\mathrm{span}\\{\mathbf{v}_1,\ldots,\mathbf{v}_r\\}$ and the **left null
+  $\mathrm{span}\\{\mathbf{v}\_1,\ldots,\mathbf{v}\_r\\}$ and the **left null
   space** (null space of $\mathbf{A}^\top$) is
-  $\mathrm{span}\\{\mathbf{u}_{r+1},\ldots,\mathbf{u}_m\\}$, by applying the
+  $\mathrm{span}\\{\mathbf{u}\_{r+1},\ldots,\mathbf{u}\_m\\}$, by applying the
   same two arguments to
   $\mathbf{A}^\top=\mathbf{V}\boldsymbol{\Sigma}^\top\mathbf{U}^\top$, which
-  simply swaps the roles of the $\mathbf{u}_i$ and $\mathbf{v}_i$.
+  simply swaps the roles of the $\mathbf{u}\_i$ and $\mathbf{v}\_i$.
 
 This gives a remarkably clean picture of any linear map. The input space splits
 into two orthogonal pieces: the $r$-dimensional row space and the
 $(n-r)$-dimensional null space. Likewise, the output space splits into the
 $r$-dimensional column space and the $(m-r)$-dimensional left null space. On the
-row space, $\mathbf{A}$ maps each $\mathbf{v}_i$ to $\sigma_i\mathbf{u}_i$, a
+row space, $\mathbf{A}$ maps each $\mathbf{v}\_i$ to $\sigma\_i\mathbf{u}\_i$, a
 one-to-one bijection onto the column space; everything in the null space is sent
 to zero.
 
@@ -1415,36 +1415,36 @@ To see this in the simplest nontrivial case, consider the singular matrix
 $\mathbf{B}=\left(\begin{smallmatrix}2&1\\\\4&2\end{smallmatrix}\right)$ from
 [Section 33.2](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#sec_mdl-linear-maps). Its Gram matrix
 $\left(\begin{smallmatrix}20&10\\\\10&5\end{smallmatrix}\right)$ has eigenvalues
-25 and 0, so $\sigma_1=5$, $\sigma_2=0$, and $r=1$. The four subspaces are the
+25 and 0, so $\sigma\_1=5$, $\sigma\_2=0$, and $r=1$. The four subspaces are the
 lines spanned by
 
 $$
-\mathbf{v}_1=\tfrac{1}{\sqrt5}(2,1),\quad
-\mathbf{v}_2=\tfrac{1}{\sqrt5}(-1,2),\quad
-\mathbf{u}_1=\tfrac{1}{\sqrt5}(1,2),\quad
-\mathbf{u}_2=\tfrac{1}{\sqrt5}(-2,1),
+\mathbf{v}\_1=\tfrac{1}{\sqrt5}(2,1),\quad
+\mathbf{v}\_2=\tfrac{1}{\sqrt5}(-1,2),\quad
+\mathbf{u}\_1=\tfrac{1}{\sqrt5}(1,2),\quad
+\mathbf{u}\_2=\tfrac{1}{\sqrt5}(-2,1),
 \qquad
-\mathbf{B} = 5\\,\mathbf{u}_1\mathbf{v}_1^\top .
+\mathbf{B} = 5\\,\mathbf{u}\_1\mathbf{v}\_1^\top .
 $$
 
-Here the column space is the line $y=2x$ along $\mathbf{u}_1$, and the left null
-space is the perpendicular line along $\mathbf{u}_2$. In the input plane, the
+Here the column space is the line $y=2x$ along $\mathbf{u}\_1$, and the left null
+space is the perpendicular line along $\mathbf{u}\_2$. In the input plane, the
 null space is the line along $(1,-2)$, perpendicular to the row $(2,1)$ that
 spans the row space. Figure: The four fundamental subspaces illustrates the general
 geometry; as we will see in [The Pseudoinverse and Least Squares](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-pseudoinverse), the
 pseudoinverse simply runs the bijection from the row space to the column space
 in reverse.
 
-![The four fundamental subspaces. $\mathbf{A}$ maps the row space $\mathrm{span}\\{\mathbf{v}_1,\dots,\mathbf{v}_r\\}$ one-to-one onto the column space $\mathrm{span}\\{\mathbf{u}_1,\dots,\mathbf{u}_r\\}$ by $\mathbf{v}_i\mapsto\sigma_i\mathbf{u}_i$, and maps the null space to zero. The pseudoinverse $\mathbf{A}^{+}$ (dashed) runs the map backwards, $\sigma_i\mathbf{u}_i\mapsto\mathbf{v}_i$, and sends the left null space to zero.](img/mdl-la-svd-subspaces.svg)
+![The four fundamental subspaces. $\mathbf{A}$ maps the row space $\mathrm{span}\\{\mathbf{v}\_1,\dots,\mathbf{v}\_r\\}$ one-to-one onto the column space $\mathrm{span}\\{\mathbf{u}\_1,\dots,\mathbf{u}\_r\\}$ by $\mathbf{v}\_i\mapsto\sigma\_i\mathbf{u}\_i$, and maps the null space to zero. The pseudoinverse $\mathbf{A}^{+}$ (dashed) runs the map backwards, $\sigma\_i\mathbf{u}\_i\mapsto\mathbf{v}\_i$, and sends the left null space to zero.](img/mdl-la-svd-subspaces.svg)
 
 <a id="fig_mdl-la-svd-subspaces" name="fig_mdl-la-svd-subspaces"></a>
 
 **Numerical rank.** In floating-point arithmetic, a matrix that is
 mathematically rank-deficient cannot be relied on to have singular values that
 are literally zero; rounding error typically leaves tiny values of order
-$\epsilon_{\text{mach}}\sigma_1$ instead. In practice, rank is therefore decided with a threshold. NumPy's
+$\epsilon\_{\text{mach}}\sigma\_1$ instead. In practice, rank is therefore decided with a threshold. NumPy's
 `np.linalg.matrix_rank` counts singular values above
-$\sigma_1\max(m,n)\\,\epsilon_{\text{mach}}$, a tolerance that scales naturally
+$\sigma\_1\max(m,n)\\,\epsilon\_{\text{mach}}$, a tolerance that scales naturally
 with both the largest singular value and the matrix dimensions. Let us see what
 the "zero" singular values of a $4\times4$ matrix of rank 2 actually look like.
 

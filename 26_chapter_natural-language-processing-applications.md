@@ -890,7 +890,7 @@ d2l.predict_sentiment(net, vocab, 'this movie is so bad')
 
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
-1. The PyTorch `TextCNN` applies the ReLU after max-over-time pooling, while the other implementations apply it to every convolution output before pooling. Show that $\max_t \sigma(x_t) = \sigma(\max_t x_t)$ for every nondecreasing function $\sigma$, so both orders produce the same `encoding`. Count the ReLU evaluations per review of 500 tokens in each order, and give a sequence $x_1, x_2$ for which the two orders differ when max-over-time pooling is replaced by average pooling.
+1. The PyTorch `TextCNN` applies the ReLU after max-over-time pooling, while the other implementations apply it to every convolution output before pooling. Show that $\max\_t \sigma(x\_t) = \sigma(\max\_t x\_t)$ for every nondecreasing function $\sigma$, so both orders produce the same `encoding`. Count the ReLU evaluations per review of 500 tokens in each order, and give a sequence $x\_1, x\_2$ for which the two orders differ when max-over-time pooling is replaced by average pooling.
 1. Count the multiply-accumulate operations that one review of $n = 500$ tokens requires in the convolutional layers of the section's `TextCNN` (200 input channels, kernel widths 3, 4, and 5 with 100 output channels each) and in the two bidirectional LSTM layers of the `BiRNN` in [Sentiment Analysis: Using Recurrent Neural Networks](#sec_sentiment_rnn) (100-dimensional embeddings, 100 hidden units). Ignore biases and elementwise operations. For each model, give the length of the longest chain of operations that must run one after another. Measure the time per training epoch of both models on your hardware, compare the ratio of the two times with the ratio of the two operation counts, and explain what limits the speed of each model.
 1. Tune hyperparameters and compare the two architectures for sentiment analysis in [Sentiment Analysis: Using Recurrent Neural Networks](#sec_sentiment_rnn) and in this section, such as in classification accuracy and computational efficiency.
 1. Can you further improve the classification accuracy of the model by using the methods introduced in the exercises of [Sentiment Analysis: Using Recurrent Neural Networks](#sec_sentiment_rnn)?
@@ -1193,13 +1193,13 @@ where ideally large weights are associated with the tokens to be aligned.
 For ease of demonstration, Figure: Natural language inference using attention mechanisms shows such alignment in a *hard* way.
 
 Now we describe the soft alignment using attention mechanisms in more detail.
-Denote by $\mathbf{A} = (\mathbf{a}_1, \ldots, \mathbf{a}_m)$
-and $\mathbf{B} = (\mathbf{b}_1, \ldots, \mathbf{b}_n)$ the premise and hypothesis,
+Denote by $\mathbf{A} = (\mathbf{a}\_1, \ldots, \mathbf{a}\_m)$
+and $\mathbf{B} = (\mathbf{b}\_1, \ldots, \mathbf{b}\_n)$ the premise and hypothesis,
 whose number of tokens are $m$ and $n$, respectively,
-where $\mathbf{a}_i, \mathbf{b}_j \in \mathbb{R}^{d}$ ($i = 1, \ldots, m, j = 1, \ldots, n$) is a $d$-dimensional word vector.
-For soft alignment, we compute the attention weights $e_{ij} \in \mathbb{R}$ as
+where $\mathbf{a}\_i, \mathbf{b}\_j \in \mathbb{R}^{d}$ ($i = 1, \ldots, m, j = 1, \ldots, n$) is a $d$-dimensional word vector.
+For soft alignment, we compute the attention weights $e\_{ij} \in \mathbb{R}$ as
 
-$$e_{ij} = f(\mathbf{a}_i)^\top f(\mathbf{b}_j),$$
+$$e\_{ij} = f(\mathbf{a}\_i)^\top f(\mathbf{b}\_j),$$
 
 <p align="right">(1)</p>
 
@@ -1227,7 +1227,7 @@ def mlp(num_inputs, num_hiddens, flatten):
 ```
 
 It should be highlighted that, in [Eq. 1](#eq_nli_e)
-$f$ takes inputs $\mathbf{a}_i$ and $\mathbf{b}_j$ separately rather than taking a pair of them together as input.
+$f$ takes inputs $\mathbf{a}\_i$ and $\mathbf{b}\_j$ separately rather than taking a pair of them together as input.
 This *decomposition* trick leads to only $m + n$ applications (linear complexity) of $f$ rather than $mn$ applications
 (quadratic complexity).
 
@@ -1236,13 +1236,13 @@ we compute the weighted average of all the token vectors in the hypothesis
 to obtain representation of the hypothesis that is softly aligned with the token indexed by $i$ in the premise:
 
 $$
-\boldsymbol{\beta}_i = \sum_{j=1}^{n}\frac{\exp(e_{ij})}{ \sum_{k=1}^{n} \exp(e_{ik})} \mathbf{b}_j.
+\boldsymbol{\beta}\_i = \sum\_{j=1}^{n}\frac{\exp(e\_{ij})}{ \sum\_{k=1}^{n} \exp(e\_{ik})} \mathbf{b}\_j.
 $$
 
 Likewise, we compute soft alignment of premise tokens for each token indexed by $j$ in the hypothesis:
 
 $$
-\boldsymbol{\alpha}_j = \sum_{i=1}^{m}\frac{\exp(e_{ij})}{ \sum_{k=1}^{m} \exp(e_{kj})} \mathbf{a}_i.
+\boldsymbol{\alpha}\_j = \sum\_{i=1}^{m}\frac{\exp(e\_{ij})}{ \sum\_{k=1}^{m} \exp(e\_{kj})} \mathbf{a}\_i.
 $$
 
 Below we define the `Attend` class to compute the soft alignment of hypotheses (`beta`) with input premises `A` and soft alignment of premises (`alpha`) with input hypotheses `B`.
@@ -1287,8 +1287,8 @@ In the comparing step, we feed the concatenation (operator $[\cdot, \cdot]$) of 
 
 $$
 \begin{aligned}
-\mathbf{v}_{A,i} &= g([\mathbf{a}_i, \boldsymbol{\beta}_i]), i = 1, \ldots, m\\
-\mathbf{v}_{B,j} &= g([\mathbf{b}_j, \boldsymbol{\alpha}_j]), j = 1, \ldots, n.
+\mathbf{v}\_{A,i} &= g([\mathbf{a}\_i, \boldsymbol{\beta}\_i]), i = 1, \ldots, m\\
+\mathbf{v}\_{B,j} &= g([\mathbf{b}\_j, \boldsymbol{\alpha}\_j]), j = 1, \ldots, n.
 \end{aligned}
 $$
 
@@ -1296,8 +1296,8 @@ $$
 
 <a id="eq_nli_v_ab" name="eq_nli_v_ab"></a>
 
-In [Eq. 2](#eq_nli_v_ab), $\mathbf{v}_{A,i}$ is the comparison between token $i$ in the premise and all the hypothesis tokens that are softly aligned with token $i$;
-while $\mathbf{v}_{B,j}$ is the comparison between token $j$ in the hypothesis and all the premise tokens that are softly aligned with token $j$.
+In [Eq. 2](#eq_nli_v_ab), $\mathbf{v}\_{A,i}$ is the comparison between token $i$ in the premise and all the hypothesis tokens that are softly aligned with token $i$;
+while $\mathbf{v}\_{B,j}$ is the comparison between token $j$ in the hypothesis and all the premise tokens that are softly aligned with token $j$.
 The following `Compare` class defines such a comparing step.
 
 <a id="natural-language-inference-attention-comparing" name="natural-language-inference-attention-comparing"></a>
@@ -1316,18 +1316,18 @@ class Compare(nn.Module):
 
 #### Aggregating <a id="aggregating" name="aggregating"></a>
 
-With two sets of comparison vectors $\mathbf{v}_{A,i}$ ($i = 1, \ldots, m$) and $\mathbf{v}_{B,j}$ ($j = 1, \ldots, n$) on hand,
+With two sets of comparison vectors $\mathbf{v}\_{A,i}$ ($i = 1, \ldots, m$) and $\mathbf{v}\_{B,j}$ ($j = 1, \ldots, n$) on hand,
 in the last step we will aggregate such information to infer the logical relationship.
 We begin by summing up both sets:
 
 $$
-\mathbf{v}_A = \sum_{i=1}^{m} \mathbf{v}_{A,i}, \quad \mathbf{v}_B = \sum_{j=1}^{n}\mathbf{v}_{B,j}.
+\mathbf{v}\_A = \sum\_{i=1}^{m} \mathbf{v}\_{A,i}, \quad \mathbf{v}\_B = \sum\_{j=1}^{n}\mathbf{v}\_{B,j}.
 $$
 
 Next we feed the concatenation of both summarization results into function $h$ (an MLP) to obtain the classification result of the logical relationship:
 
 $$
-\hat{\mathbf{y}} = h([\mathbf{v}_A, \mathbf{v}_B]).
+\hat{\mathbf{y}} = h([\mathbf{v}\_A, \mathbf{v}\_B]).
 $$
 
 The aggregation step is defined in the following `Aggregate` class.
@@ -1404,7 +1404,7 @@ train_iter, test_iter, vocab = d2l.load_data_snli(batch_size, num_steps)
 #### Creating the Model <a id="creating-the-model" name="creating-the-model"></a>
 
 We use the pretrained 100-dimensional GloVe embedding to represent the input tokens.
-Thus, we predefine the dimension of vectors $\mathbf{a}_i$ and $\mathbf{b}_j$ in [Eq. 1](#eq_nli_e) as 100.
+Thus, we predefine the dimension of vectors $\mathbf{a}\_i$ and $\mathbf{b}\_j$ in [Eq. 1](#eq_nli_e) as 100.
 The output dimension of functions $f$ in [Eq. 1](#eq_nli_e) and $g$ in [Eq. 2](#eq_nli_v_ab) is set to 200.
 Then we create a model instance, initialize its parameters,
 and load the GloVe embedding to initialize vectors of input tokens.
@@ -1627,12 +1627,12 @@ in the input of BERT.
 To predict the position of the start of the text span,
 the same additional fully connected layer will transform
 the BERT representation of any token from the passage of position $i$
-into a scalar score $s_i$.
+into a scalar score $s\_i$.
 Such scores of all the passage tokens
 are further transformed by the softmax operation
 into a probability distribution,
 so that each token position $i$ in the passage is assigned
-a probability $p_i$ of being the start of the text span.
+a probability $p\_i$ of being the start of the text span.
 Predicting the end of the text span
 is the same as above, except that
 parameters in its additional fully connected layer
@@ -1640,7 +1640,7 @@ are independent from those for predicting the start.
 When predicting the end,
 any passage token of position $i$
 is transformed by the same fully connected layer
-into a scalar score $e_i$.
+into a scalar score $e\_i$.
 Figure: Fine-tuning BERT for question answering
 depicts fine-tuning BERT for question answering.
 
@@ -1648,7 +1648,7 @@ For question answering,
 the supervised learning's training objective is as straightforward as
 maximizing the log-likelihoods of the ground-truth start and end positions.
 When predicting the span,
-we can compute the score $s_i + e_j$ for a valid span
+we can compute the score $s\_i + e\_j$ for a valid span
 from position $i$ to position $j$ ($i \leq j$),
 and output the span with the highest score.
 
@@ -1659,9 +1659,9 @@ and output the span with the highest score.
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
-1. Take BERT base, which has a hidden size of 768 and about 110 million parameters. For each of the following output layers, count the parameters that fine-tuning learns from scratch and give the count as a fraction of BERT base: a single fully connected layer on the “&lt;cls&gt;” representation for binary sentiment classification and for three-way natural language inference, a tagging layer for a tag set of 45 tags, and the start and end layers for question answering. Show that the biases of the start and end layers change neither the start probabilities $p_i$ nor the end probabilities, so that question answering needs only $2 \times 768$ new parameters.
-1. Question answering predicts the span from position $i$ to position $j$ with the largest score $s_i + e_j$ subject to $i \leq j$.
-    1. Let $p_i$ and $q_j$ be the softmax probabilities of start position $i$ and end position $j$ computed from the scores. Show that the predicted span maximizes $p_i q_j$ over all valid spans.
+1. Take BERT base, which has a hidden size of 768 and about 110 million parameters. For each of the following output layers, count the parameters that fine-tuning learns from scratch and give the count as a fraction of BERT base: a single fully connected layer on the “&lt;cls&gt;” representation for binary sentiment classification and for three-way natural language inference, a tagging layer for a tag set of 45 tags, and the start and end layers for question answering. Show that the biases of the start and end layers change neither the start probabilities $p\_i$ nor the end probabilities, so that question answering needs only $2 \times 768$ new parameters.
+1. Question answering predicts the span from position $i$ to position $j$ with the largest score $s\_i + e\_j$ subject to $i \leq j$.
+    1. Let $p\_i$ and $q\_j$ be the softmax probabilities of start position $i$ and end position $j$ computed from the scores. Show that the predicted span maximizes $p\_i q\_j$ over all valid spans.
     1. A passage of $n$ tokens has $n(n+1)/2$ valid spans. Give an algorithm that finds the best span in $O(n)$ time.
     1. Answers are usually short, so systems also require $j - i \lt  L$. Extend your algorithm to this constraint while keeping $O(n)$ time, and count the spans that a search over all valid spans evaluates for $n = 384$ and $L = 30$, with and without the constraint.
 1. Let's design a search engine algorithm for news articles. When the system receives a query (e.g., "oil industry during the coronavirus outbreak"), it should return a ranked list of news articles that are most relevant to the query. Suppose that we have a huge pool of news articles and a large number of queries. To simplify the problem, suppose that the most relevant article has been labeled for each query. How can we apply negative sampling (see [Negative Sampling](25_chapter_natural-language-processing-pretraining.md#subsec_negative-sampling)) and BERT in the algorithm design?

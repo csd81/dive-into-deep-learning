@@ -7,29 +7,29 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
 1. <a id="ex_mdl-svd-low-rank-norms-singular-values" name="ex_mdl-svd-low-rank-norms-singular-values"></a>**Norms and the maximum stretch.** The text obtained
    [Eq. 33.5.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#eq_mdl-sigma1-variational) from the spectral theorem. The maximum
    stretch can also build the SVD on its own.
-    1. Let $\sigma_1=\max_{\\|\mathbf{x}\\|=1}\\|\mathbf{A}\mathbf{x}\\|$, assume
-       $\sigma_1\gt 0$, and build an SVD without the spectral theorem. (i) Show
-       that the maximum is attained at some unit $\mathbf{v}_1$, and set
-       $\mathbf{u}_1=\mathbf{A}\mathbf{v}_1/\sigma_1$. (ii) For a unit
-       $\mathbf{w}\perp\mathbf{v}_1$, the function
-       $t\mapsto\\|\mathbf{A}(\mathbf{v}_1+t\mathbf{w})\\|^2/(1+t^2)$ has a
+    1. Let $\sigma\_1=\max\_{\\|\mathbf{x}\\|=1}\\|\mathbf{A}\mathbf{x}\\|$, assume
+       $\sigma\_1\gt 0$, and build an SVD without the spectral theorem. (i) Show
+       that the maximum is attained at some unit $\mathbf{v}\_1$, and set
+       $\mathbf{u}\_1=\mathbf{A}\mathbf{v}\_1/\sigma\_1$. (ii) For a unit
+       $\mathbf{w}\perp\mathbf{v}\_1$, the function
+       $t\mapsto\\|\mathbf{A}(\mathbf{v}\_1+t\mathbf{w})\\|^2/(1+t^2)$ has a
        maximum at $t=0$, so its derivative there vanishes. Deduce
-       $\mathbf{u}_1^\top\mathbf{A}\mathbf{w}=0$: $\mathbf{A}$ maps
-       $\mathbf{v}_1^\perp$ into $\mathbf{u}_1^\perp$. (iii) Recurse on the
-       restriction of $\mathbf{A}$ to $\mathbf{v}_1^\perp$. Where did
+       $\mathbf{u}\_1^\top\mathbf{A}\mathbf{w}=0$: $\mathbf{A}$ maps
+       $\mathbf{v}\_1^\perp$ into $\mathbf{u}\_1^\perp$. (iii) Recurse on the
+       restriction of $\mathbf{A}$ to $\mathbf{v}\_1^\perp$. Where did
        compactness of the unit sphere enter?
     1. Show that
-       $\\|\mathbf{A}\\|_2 \le \\|\mathbf{A}\\|_F \le \sqrt{r}\\,\\|\mathbf{A}\\|_2$
+       $\\|\mathbf{A}\\|\_2 \le \\|\mathbf{A}\\|\_F \le \sqrt{r}\\,\\|\mathbf{A}\\|\_2$
        with $r = \mathrm{rank}\mathbf{A}$. Which matrices attain
        equality on each side?
-    1. The ratio $\\|\mathbf{A}\\|_F^2/\\|\mathbf{A}\\|_2^2$ is called the *stable
+    1. The ratio $\\|\mathbf{A}\\|\_F^2/\\|\mathbf{A}\\|\_2^2$ is called the *stable
        rank* of $\mathbf{A}$; by (b) it lies between 1 and
        $\mathrm{rank}\mathbf{A}$. Compute it in closed form for the
-       decaying spectrum $\sigma_i=e^{-i/12}$, $i=0,\ldots,255$ (a geometric
+       decaying spectrum $\sigma\_i=e^{-i/12}$, $i=0,\ldots,255$ (a geometric
        series), and show that rank 18 is needed to hold 95% of the energy of
        this spectrum. Then estimate the stable rank of the $400\times500$ Gaussian
        matrix of [Measuring and Controlling the Spectrum](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-spectrum-control) from
-       $\\|\mathbf{G}\\|_F^2\approx mn$ and $\sigma_1\approx\sqrt m+\sqrt n$,
+       $\\|\mathbf{G}\\|\_F^2\approx mn$ and $\sigma\_1\approx\sqrt m+\sqrt n$,
        and compare it with the rank of about 270 that holds 95% of its
        energy. Why can the stable rank be far below the rank?
 
@@ -40,23 +40,23 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
    [Best Low-Rank Approximation](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-eckart-young), limits how far they move.
     1. Set $j = 1$ in [Eq. 33.5.11](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#eq_mdl-weyl-singular) and apply the inequality
        in both directions to derive
-       $|\sigma_i(\mathbf{W}+\boldsymbol{\Delta})-\sigma_i(\mathbf{W})|\le\sigma_1(\boldsymbol{\Delta})$
+       $|\sigma\_i(\mathbf{W}+\boldsymbol{\Delta})-\sigma\_i(\mathbf{W})|\le\sigma\_1(\boldsymbol{\Delta})$
        for every $i$.
     1. Take $\mathbf{W} = \mathrm{diag}(1, 2)$ and
        $\boldsymbol{\Delta} = 0.1\\,\mathbf{1}\mathbf{1}^\top$. Compute the
        singular values of $\mathbf{W}+\boldsymbol{\Delta}$ and compare each
-       change with $\sigma_1(\boldsymbol{\Delta})$.
+       change with $\sigma\_1(\boldsymbol{\Delta})$.
     1. Now let $\mathrm{rank}\boldsymbol{\Delta}\le k$. The Frobenius
        proof in [Best Low-Rank Approximation](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-eckart-young) applies
        [Eq. 33.5.11](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#eq_mdl-weyl-singular) with $j = k+1$ to a matrix of rank at
        most $k$. Apply the same step to $\boldsymbol{\Delta}$ to obtain the
        interlacing inequalities
-       $\sigma_{i+k}(\mathbf{W})\le\sigma_i(\mathbf{W}+\boldsymbol{\Delta})$ and
-       $\sigma_{i+k}(\mathbf{W}+\boldsymbol{\Delta})\le\sigma_i(\mathbf{W})$.
+       $\sigma\_{i+k}(\mathbf{W})\le\sigma\_i(\mathbf{W}+\boldsymbol{\Delta})$ and
+       $\sigma\_{i+k}(\mathbf{W}+\boldsymbol{\Delta})\le\sigma\_i(\mathbf{W})$.
        Use them to show that the ranks of $\mathbf{W}+\boldsymbol{\Delta}$ and
        $\mathbf{W}$ differ by at most $k$, and that at most $k$ singular values
-       of $\mathbf{W}+\boldsymbol{\Delta}$ exceed $\sigma_1(\mathbf{W})$,
-       however large $\sigma_1(\boldsymbol{\Delta})$ is. Why does the bound of
+       of $\mathbf{W}+\boldsymbol{\Delta}$ exceed $\sigma\_1(\mathbf{W})$,
+       however large $\sigma\_1(\boldsymbol{\Delta})$ is. Why does the bound of
        (a) not give these conclusions?
 
 1. <a id="ex_mdl-svd-low-rank-centering-pca" name="ex_mdl-svd-low-rank-centering-pca"></a>[code] **Centering in PCA, and Fashion-MNIST.** Let the rows of
@@ -71,11 +71,11 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        For each $c$, compute the top right singular vector of the
        *uncentered* data, its angle to the principal axis
        $(\cos\frac\pi5, \sin\frac\pi5)$, and the ratio
-       $\sigma_1^2/\sum_i\sigma_i^2$.
+       $\sigma\_1^2/\sum\_i\sigma\_i^2$.
     1. Use (a) to predict, from the eigenvalues of $\mathbf{C}$, the offset at
        which the top singular vector turns from the principal axis toward the
        mean.
-    1. Use (a) again to approximate the ratio $\sigma_1^2/\sum_i\sigma_i^2$
+    1. Use (a) again to approximate the ratio $\sigma\_1^2/\sum\_i\sigma\_i^2$
        for large $c$, and find its limit as $c\to\infty$. At $c = 10$ the
        ratio is close to the centered explained-variance ratio. Does this
        agreement reflect the data or the chosen offset?
@@ -85,9 +85,9 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        vectors of length 784, center them, and compute the top two right
        singular vectors. Plot the two classes in the plane of the first two
        principal components. What fraction of the variance do these two
-       directions hold? Compute the angle between $\mathbf{v}_1$ and the
+       directions hold? Compute the angle between $\mathbf{v}\_1$ and the
        difference of the class means
-       $\bar{\mathbf{x}}_{\text{trouser}}-\bar{\mathbf{x}}_{\text{t-shirt}}$,
+       $\bar{\mathbf{x}}\_{\text{trouser}}-\bar{\mathbf{x}}\_{\text{t-shirt}}$,
        and explain why the two directions are close but not equal. Finally,
        reconstruct one t-shirt from its first 5, 20 and 50 components and
        report the relative error of each.
@@ -102,42 +102,42 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        rank. Why does $(\mathbf{A}^\top\mathbf{A})^{-1}\mathbf{A}^\top$ not
        exist when $m\lt n$?
     1. Gradient descent on $\tfrac12\\|\mathbf{A}\mathbf{x}-\mathbf{b}\\|^2$
-       with step size $0 \lt  \eta \lt  2/\sigma_1^2$ updates
-       $\mathbf{x}_{t+1} = \mathbf{x}_t-\eta\\,\mathbf{A}^\top(\mathbf{A}\mathbf{x}_t-\mathbf{b})$.
-       Show that $\mathbf{x}_t-\mathbf{x}_0$ stays in the row space of
-       $\mathbf{A}$ and that $\mathbf{x}_t$ converges to
-       $\mathbf{A}^{+}\mathbf{b}+(\mathbf{I}-\mathbf{A}^{+}\mathbf{A})\mathbf{x}_0$.
-       Which solution does the initialization $\mathbf{x}_0 = \mathbf{0}$
+       with step size $0 \lt  \eta \lt  2/\sigma\_1^2$ updates
+       $\mathbf{x}\_{t+1} = \mathbf{x}\_t-\eta\\,\mathbf{A}^\top(\mathbf{A}\mathbf{x}\_t-\mathbf{b})$.
+       Show that $\mathbf{x}\_t-\mathbf{x}\_0$ stays in the row space of
+       $\mathbf{A}$ and that $\mathbf{x}\_t$ converges to
+       $\mathbf{A}^{+}\mathbf{b}+(\mathbf{I}-\mathbf{A}^{+}\mathbf{A})\mathbf{x}\_0$.
+       Which solution does the initialization $\mathbf{x}\_0 = \mathbf{0}$
        select?
     1. Check (a) and (b) for a $20\times50$ Gaussian $\mathbf{A}$ and a
-       Gaussian $\mathbf{b}$: run gradient descent from $\mathbf{x}_0 = \mathbf{0}$
-       and from a random $\mathbf{x}_0$, and compare both limits and their
+       Gaussian $\mathbf{b}$: run gradient descent from $\mathbf{x}\_0 = \mathbf{0}$
+       and from a random $\mathbf{x}\_0$, and compare both limits and their
        norms with $\mathbf{A}^{+}\mathbf{b}$.
 
 1. <a id="ex_mdl-svd-low-rank-newton-schulz-basin" name="ex_mdl-svd-low-rank-newton-schulz-basin"></a>[code] **Newton--Schulz basin.** The Newton--Schulz iteration
    $\mathbf{X}\leftarrow\tfrac12(3\mathbf{X}-\mathbf{X}\mathbf{X}^\top\mathbf{X})$
    of [Orthogonalized Updates](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-orthogonalized-updates) starts from
-   $\mathbf{X} = \mathbf{M}/\\|\mathbf{M}\\|_F$.
+   $\mathbf{X} = \mathbf{M}/\\|\mathbf{M}\\|\_F$.
     1. Let $\mathbf{X} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ be a
        thin SVD. Show directly, without [Eq. 33.5.18](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#eq_mdl-odd-polynomial), that
        one step produces $\mathbf{U}\\,p(\boldsymbol{\Sigma})\\,\mathbf{V}^\top$
        with $p(\sigma) = \tfrac12(3\sigma-\sigma^3)$ applied to every diagonal
        entry.
     1. Show that $(0,\sqrt3)$ is the immediate basin of 1: $p$ maps it into
-       $(0, 1]$, and the iterates $p(p(\cdots p(\sigma_0)))$ converge to 1
-       for every $\sigma_0\in(0,\sqrt3)$. Show that some starting values
+       $(0, 1]$, and the iterates $p(p(\cdots p(\sigma\_0)))$ converge to 1
+       for every $\sigma\_0\in(0,\sqrt3)$. Show that some starting values
        beyond $\sqrt3$ also reach 1 (try $2.15$) and others do not (try 2).
        Expand $p(1-e)$ in powers of $e$. How fast does the distance to 1
        shrink once it is small?
     1. For a $6\times4$ Gaussian $\mathbf{M}$, count the steps until
-       $\\|\mathbf{X}-\mathbf{U}\mathbf{V}^\top\\|_F \lt  10^{-6}$ when the
-       iteration starts from $\mathbf{M}/c$ with $c = \\|\mathbf{M}\\|_F$ and
-       with $c = \sigma_1(\mathbf{M})$. Compare both counts with
-       $\log_{3/2}(1/s_{\min})+4$, where $s_{\min}$ is the smallest singular
-       value after scaling. Why does Muon divide by $\\|\mathbf{M}\\|_F$
-       although $\sigma_1(\mathbf{M})$ saves a step?
+       $\\|\mathbf{X}-\mathbf{U}\mathbf{V}^\top\\|\_F \lt  10^{-6}$ when the
+       iteration starts from $\mathbf{M}/c$ with $c = \\|\mathbf{M}\\|\_F$ and
+       with $c = \sigma\_1(\mathbf{M})$. Compare both counts with
+       $\log\_{3/2}(1/s\_{\min})+4$, where $s\_{\min}$ is the smallest singular
+       value after scaling. Why does Muon divide by $\\|\mathbf{M}\\|\_F$
+       although $\sigma\_1(\mathbf{M})$ saves a step?
     1. Start the iteration from $\mathbf{M}/c$ with
-       $c = \sigma_1(\mathbf{M})/2$ and with $c = \sigma_1(\mathbf{M})/2.5$.
+       $c = \sigma\_1(\mathbf{M})/2$ and with $c = \sigma\_1(\mathbf{M})/2.5$.
        What does it converge to in each case? Explain both outcomes with the
        polynomial $p$ of (b).
 
@@ -155,14 +155,14 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        over orthogonal $\mathbf{R}$.
     1. Two embedding spaces that differ by a rotation can be aligned from
        paired points $\mathbf{X},\mathbf{Y}\in\mathbb{R}^{d\times N}$ by
-       minimizing $\\|\mathbf{R}\mathbf{X}-\mathbf{Y}\\|_F$ over orthogonal
+       minimizing $\\|\mathbf{R}\mathbf{X}-\mathbf{Y}\\|\_F$ over orthogonal
        $\mathbf{R}$. Use (b) to show that the minimizer is the polar factor of
        $\mathbf{Y}\mathbf{X}^\top$. Test it with $d = 50$, $N = 1000$, a random
        orthogonal $\mathbf{R}$ (the $\mathbf{Q}$ factor of a QR decomposition
        of a Gaussian matrix), Gaussian $\mathbf{X}$, and
        $\mathbf{Y} = \mathbf{R}\mathbf{X}+\mathbf{E}$, where $\mathbf{E}$ has
        i.i.d. $\mathcal{N}(0, s^2)$ entries for $s\in\\{0, 0.1, 1, 3\\}$.
-       Compare $\\|\hat{\mathbf{R}}-\mathbf{R}\\|_F/\sqrt d$ for this estimate
+       Compare $\\|\hat{\mathbf{R}}-\mathbf{R}\\|\_F/\sqrt d$ for this estimate
        and for the unconstrained least-squares estimate
        $\mathbf{Y}\mathbf{X}^{+}$.
 
@@ -172,11 +172,11 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
    $\mathbf{Y} = \mathbf{A}\boldsymbol\Omega$ into $\mathbf{Q}$, and
    truncates the SVD of $\mathbf{Q}^\top\mathbf{A}$ to rank $k$.
     1. Implement it. Build $\mathbf{A}\in\mathbb{R}^{1000\times500}$ as
-       $\mathbf{U}\mathrm{diag}(\sigma_1,\ldots,\sigma_{500})\mathbf{V}^\top$
+       $\mathbf{U}\mathrm{diag}(\sigma\_1,\ldots,\sigma\_{500})\mathbf{V}^\top$
        with random orthonormal $\mathbf{U}$ and $\mathbf{V}$, once with the
-       fast decay $\sigma_i = e^{-i/5}$ and once with the slow decay
-       $\sigma_i = 1/i$. For $k = 20$ and $p\in\\{0, 5, 10\\}$, divide the
-       spectral-norm error of the rank-$k$ result by $\sigma_{k+1}$, the
+       fast decay $\sigma\_i = e^{-i/5}$ and once with the slow decay
+       $\sigma\_i = 1/i$. For $k = 20$ and $p\in\\{0, 5, 10\\}$, divide the
+       spectral-norm error of the rank-$k$ result by $\sigma\_{k+1}$, the
        minimum of [Eq. 33.5.10](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#eq_mdl-eckart-young), and average over 10 draws of
        $\boldsymbol\Omega$. Why does oversampling alone suffice for one
        spectrum but not for the other?
@@ -188,21 +188,21 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        $\mathbf{A}$ or $\mathbf{A}^\top$ does each variant cost?
 
 1. <a id="ex_mdl-svd-low-rank-optimal-hard-threshold" name="ex_mdl-svd-low-rank-optimal-hard-threshold"></a>[code] **Optimal hard threshold.** ●● The threshold
-   $\tfrac{4}{\sqrt3}\sqrt n\\,\sigma_{\text{noise}}$ of
+   $\tfrac{4}{\sqrt3}\sqrt n\\,\sigma\_{\text{noise}}$ of
    Gavish & Donoho (2014) follows from the behavior of a single signal
    component. Let $\mathbf{A} = \theta\\,\mathbf{u}\mathbf{v}^\top+\mathbf{N}$
    be $n\times n$, with unit vectors $\mathbf{u},\mathbf{v}$, $\theta \gt  0$,
    and $\mathbf{N}$ with i.i.d. Gaussian entries
-   $\mathcal{N}(0, \sigma_{\text{noise}}^2)$. Write $x = \theta/(\sqrt n\\,\sigma_{\text{noise}})$
-   and let $(\sigma_1, \hat{\mathbf{u}}, \hat{\mathbf{v}})$ be the top singular
+   $\mathcal{N}(0, \sigma\_{\text{noise}}^2)$. Write $x = \theta/(\sqrt n\\,\sigma\_{\text{noise}})$
+   and let $(\sigma\_1, \hat{\mathbf{u}}, \hat{\mathbf{v}})$ be the top singular
    triple of $\mathbf{A}$, with the sign of the pair chosen so that
    $\mathbf{u}^\top\hat{\mathbf{u}}\ge0$. As $n\to\infty$,
-   Benaych-Georges & Nadakuditi (2012) show that $\sigma_1$ tends to the
-   bulk edge $2\sqrt n\\,\sigma_{\text{noise}}$ and the singular vectors become
+   Benaych-Georges & Nadakuditi (2012) show that $\sigma\_1$ tends to the
+   bulk edge $2\sqrt n\\,\sigma\_{\text{noise}}$ and the singular vectors become
    orthogonal to $\mathbf{u}$ and $\mathbf{v}$ when $x\le1$, and that for
    $x \gt  1$
 
-   $$\frac{\sigma_1}{\sqrt n\\,\sigma_{\text{noise}}}\to x+\frac1x,\qquad
+   $$\frac{\sigma\_1}{\sqrt n\\,\sigma\_{\text{noise}}}\to x+\frac1x,\qquad
    (\mathbf{u}^\top\hat{\mathbf{u}})^2\to1-\frac1{x^2},\qquad
    (\mathbf{v}^\top\hat{\mathbf{v}})^2\to1-\frac1{x^2}.$$
 
@@ -212,18 +212,18 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
    of [Section 33.3](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#sec_mdl-eigendecompositions).
 
     1. Two estimates of the signal $\theta\\,\mathbf{u}\mathbf{v}^\top$ are
-       the rank-one truncation $\sigma_1\hat{\mathbf{u}}\hat{\mathbf{v}}^\top$
+       the rank-one truncation $\sigma\_1\hat{\mathbf{u}}\hat{\mathbf{v}}^\top$
        and the zero matrix. Express the squared Frobenius error of each in
-       terms of $\theta$, $\sigma_1$, $\mathbf{u}^\top\hat{\mathbf{u}}$ and
+       terms of $\theta$, $\sigma\_1$, $\mathbf{u}^\top\hat{\mathbf{u}}$ and
        $\mathbf{v}^\top\hat{\mathbf{v}}$.
     1. Use the limits to show that the truncation has the smaller asymptotic
        error exactly when $x \gt  \sqrt3$, and that the singular value at
-       $x = \sqrt3$ is $\tfrac{4}{\sqrt3}\sqrt n\\,\sigma_{\text{noise}}$. Which
+       $x = \sqrt3$ is $\tfrac{4}{\sqrt3}\sqrt n\\,\sigma\_{\text{noise}}$. Which
        signal strengths produce a singular value above the noise edge that
        should nevertheless be discarded?
-    1. Check (a) and (b) for $n = 500$ and $\sigma_{\text{noise}} = 1/\sqrt n$,
+    1. Check (a) and (b) for $n = 500$ and $\sigma\_{\text{noise}} = 1/\sqrt n$,
        with $x\in\\{0.5, 1.2, 1.5, \sqrt3, 2, 3\\}$ and 10 draws each: compare
-       $\sigma_1$, the squared cosines, and both errors with their limits.
+       $\sigma\_1$, the squared cosines, and both errors with their limits.
 
 [Discussions](https://d2l.discourse.group/t/36826)
 
@@ -247,11 +247,11 @@ which forces the decision boundary to be a flat hyperplane. That simplicity
 breaks down whenever a class is curved or split into clusters, as happens when
 distinguishing t-shirts from shirts. Kernel methods keep the exact same
 geometric rule and change only the inner product: we replace
-$\mathbf{x}\cdot\mathbf{x}_i$ by a similarity function
-$k(\mathbf{x},\mathbf{x}_i)$ that corresponds to a genuine inner product in
+$\mathbf{x}\cdot\mathbf{x}\_i$ by a similarity function
+$k(\mathbf{x},\mathbf{x}\_i)$ that corresponds to a genuine inner product in
 some other, possibly infinite-dimensional, feature space. The class average
 becomes a mean in that hidden space, every training example votes with weight
-$k(\mathbf{x},\mathbf{x}_i)$, and the resulting boundary can bend freely in the
+$k(\mathbf{x},\mathbf{x}\_i)$, and the resulting boundary can bend freely in the
 original input space. Asking which training points actually need nonzero
 weights leads directly to the support vector machine.
 Scholkopf & Smola (2002) open their book with this very classifier and
@@ -312,7 +312,7 @@ and the `opt_einsum` package (Smith & Gray, 2018) automate.
 The idea of low-rank approximation also extends beyond matrices to higher-order
 tensors, though with a sobering catch. A three-way tensor can be written as a
 sum of rank-one outer products
-$\mathbf{a}_i\otimes\mathbf{b}_i\otimes\mathbf{c}_i$ (the CP decomposition), as
+$\mathbf{a}\_i\otimes\mathbf{b}\_i\otimes\mathbf{c}\_i$ (the CP decomposition), as
 a small core tensor multiplied by a factor matrix along each mode (the Tucker
 decomposition), or as a chain of three-way cores (the tensor train of
 Oseledets (2011)). Unfortunately, nothing as clean as the Eckart--Young
@@ -347,11 +347,11 @@ Golub & Van-Loan (1996) supply the production engineering details.
 
 In [Pseudospectra](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#subsec_mdl-pseudospectra), we saw that for a non-normal matrix,
 eigenvalues inside the unit disc do not prevent large transient growth in
-$\\|\mathbf{A}^k\\|_2$. The Kreiss matrix theorem turns the visual intuition of
+$\\|\mathbf{A}^k\\|\_2$. The Kreiss matrix theorem turns the visual intuition of
 pseudospectra into a quantitative bound. Defining the Kreiss constant as
-$K(\mathbf{A})=\sup_{|z|\gt 1}(|z|-1)\\|(z\mathbf{I}-\mathbf{A})^{-1}\\|_2$, the
+$K(\mathbf{A})=\sup\_{|z|\gt 1}(|z|-1)\\|(z\mathbf{I}-\mathbf{A})^{-1}\\|\_2$, the
 theorem brackets the worst-case power norm for any $n\times n$ matrix:
-$K(\mathbf{A})\le\sup_k\\|\mathbf{A}^k\\|_2\le e\\,n\\,K(\mathbf{A})$. You can
+$K(\mathbf{A})\le\sup\_k\\|\mathbf{A}^k\\|\_2\le e\\,n\\,K(\mathbf{A})$. You can
 prove the lower bound in an exercise in [Section 33.4](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-spectra-in-practice);
 the upper bound guarantees that a matrix whose pseudospectra hug the unit disc
 closely cannot experience unbounded transient growth.
@@ -364,15 +364,15 @@ every linearized eigenvalue is strictly stable.
 In the two-page Markov chain of [Section 33.3](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#sec_mdl-eigendecompositions), the
 distance to the stationary distribution shrinks by a factor of 4 at every click
 because the second eigenvalue is $1/4$. How many steps does a general Markov
-chain need to mix? For a reversible chain, let $\lambda_\star$ be the largest
+chain need to mix? For a reversible chain, let $\lambda\_\star$ be the largest
 modulus among all eigenvalues other than $1$. The number of steps required to
 come within total variation distance $\varepsilon$ of the stationary
 distribution is bounded both above and below by multiples of
-$1/(1-\lambda_\star)$, where the constants depend on $\varepsilon$ and on the
+$1/(1-\lambda\_\star)$, where the constants depend on $\varepsilon$ and on the
 smallest stationary probability. For a lazy chain—one that stays at its current
 state with probability at least $1/2$—all eigenvalues are nonnegative, so
-$\lambda_\star$ is simply the second eigenvalue $\lambda_2$. Cheeger's
-inequality then links the spectral gap $1-\lambda_2$ from both sides to the
+$\lambda\_\star$ is simply the second eigenvalue $\lambda\_2$. Cheeger's
+inequality then links the spectral gap $1-\lambda\_2$ from both sides to the
 chain's *conductance*, the smallest probability flow leaving any subset
 relative to its stationary mass. In other words, you can read the convergence
 rate directly from the bottlenecks of the graph. Levin & Peres (2017)
@@ -415,8 +415,8 @@ an empirical correlation rather than a proven theorem.
 A movie-ratings matrix might have only a few percent of its entries observed,
 whereas the Eckart--Young theorem ([Best Low-Rank Approximation](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-eckart-young)) requires
 knowing the entire matrix up front. Matrix completion bridges this gap by
-minimizing the *nuclear norm* $\\|\mathbf{Z}\\|_\ast=\sum_i\sigma_i$, which serves
-as a convex stand-in for matrix rank in the same way that the $\ell_1$ norm
+minimizing the *nuclear norm* $\\|\mathbf{Z}\\|\_\ast=\sum\_i\sigma\_i$, which serves
+as a convex stand-in for matrix rank in the same way that the $\ell\_1$ norm
 stands in for vector sparsity, subject to matching all observed entries.
 Candes & Recht (2009) prove that this convex optimization problem recovers
 an underlying low-rank matrix exactly, with high probability, from far fewer
@@ -485,7 +485,7 @@ the steepest-descent direction when step sizes are measured in the spectral
 norm rather than the Euclidean norm. Bernstein & Newhouse (2024) turn that
 observation into a unifying lens for deep-learning optimizers: with their
 moving averages turned off, Adam reduces to sign descent (steepest descent
-under the $\ell_\infty$ norm), while Shampoo reduces to steepest descent under
+under the $\ell\_\infty$ norm), while Shampoo reduces to steepest descent under
 the spectral norm. From this viewpoint, choosing the right norm for each layer
 is the core design decision, and the update rule follows automatically. The
 spectral-norm optimizer built on this idea is developed in [Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon).

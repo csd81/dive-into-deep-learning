@@ -44,56 +44,56 @@ We work on a sixteen-cell frozen lake, small enough that every quantity can be c
 
 The chapter uses the symbols of [Table: Symbols of the reinforcement-learning chapters](#tab_rl_notation). Those of this section are defined below; the others belong to later sections, which define each where it is first used.
 
-Symbols of the reinforcement-learning chapters. The rows from $V^\pi$ on belong to later sections, and those from $\lambda$ on to [Chapter 15](21_chapter_deep-reinforcement-learning.md#chap_deep_rl). The exploration rate $\epsilon$ and the per-step disagreement $\varepsilon$ are different symbols, and so are a response $y$ and a value target $y_t$. A $\mu$ with a subscript or argument other than 0 is a mean (an arm's, a Gaussian's).
+Symbols of the reinforcement-learning chapters. The rows from $V^\pi$ on belong to later sections, and those from $\lambda$ on to [Chapter 15](21_chapter_deep-reinforcement-learning.md#chap_deep_rl). The exploration rate $\epsilon$ and the per-step disagreement $\varepsilon$ are different symbols, and so are a response $y$ and a value target $y\_t$. A $\mu$ with a subscript or argument other than 0 is a mean (an arm's, a Gaussian's).
 
 <a id="tab_rl_notation" name="tab_rl_notation"></a>
 
 | Symbol | Meaning | Introduced in |
 |:--|:--|:--|
 | $\mathcal{S}$, $\mathcal{A}$ | the sets of states and actions | [Section 14.1](#sec_mdp) |
-| $s_t$, $a_t$, $r_t$ | the state, action and reward at step $t$ | [Section 14.1](#sec_mdp) |
+| $s\_t$, $a\_t$, $r\_t$ | the state, action and reward at step $t$ | [Section 14.1](#sec_mdp) |
 | $P(s' \mid s, a)$ | transition kernel: the probability of reaching $s'$ from $s$ under action $a$ | [Section 14.1](#sec_mdp) |
 | $r(s, a)$ | expected reward of action $a$ at state $s$ | [Section 14.1](#sec_mdp) |
-| $\mu_0$ | start-state distribution (for language models, the distribution of prompts) | [Section 14.1](#sec_mdp) |
-| $\tau$ | trajectory $(s_0, a_0, r_0, s_1, \ldots)$ | [Section 14.1](#sec_mdp) |
+| $\mu\_0$ | start-state distribution (for language models, the distribution of prompts) | [Section 14.1](#sec_mdp) |
+| $\tau$ | trajectory $(s\_0, a\_0, r\_0, s\_1, \ldots)$ | [Section 14.1](#sec_mdp) |
 | $\gamma$ | discount factor | [Section 14.1](#sec_mdp) |
-| $R(\tau)$ | return of a trajectory, $\sum_t \gamma^t r_t$ | [Section 14.1](#sec_mdp) |
+| $R(\tau)$ | return of a trajectory, $\sum\_t \gamma^t r\_t$ | [Section 14.1](#sec_mdp) |
 | $T$ | number of steps of an episode, or a time limit | [Section 14.1](#sec_mdp) |
 | $\pi(a \mid s)$, $\pi(s)$ | policy: probability of action $a$ at state $s$; the action of a deterministic policy | [Section 14.1](#sec_mdp), [Section 14.2](#sec_valueiter) |
 | $\ell(s)$ | Manhattan distance from cell $s$ to the goal | [Section 14.1](#sec_mdp) |
 | $\Phi(s)$ | potential of a shaping bonus | [Section 14.1](#sec_mdp) |
 | $x$, $y$, $r(x, y)$ | prompt, response, and the verifier's score of the response | [Section 14.1](#sec_mdp) |
-| $y_t$ | target of a value update: an estimate of the return from step $t$ | [Section 14.1](#sec_mdp), [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl) |
+| $y\_t$ | target of a value update: an estimate of the return from step $t$ | [Section 14.1](#sec_mdp), [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl) |
 | $V^\pi$, $Q^\pi$ | expected return under $\pi$ from a state, from a state-action pair | [Section 14.2](#sec_valueiter) |
 | $V^\ast$, $Q^\ast$ | the same under an optimal policy | [Section 14.2](#sec_valueiter) |
 | $\mathcal{T}$ | Bellman operator: one step of lookahead applied to a vector of values | [Section 14.2](#sec_valueiter) |
-| $\delta$, $\delta_t$ | temporal-difference error of one transition, of the transition at step $t$ | [Section 14.3](#sec_qlearning) |
+| $\delta$, $\delta\_t$ | temporal-difference error of one transition, of the transition at step $t$ | [Section 14.3](#sec_qlearning) |
 | $\alpha$ | step size of temporal-difference updates | [Section 14.3](#sec_qlearning) |
 | $\epsilon$ | exploration rate of $\epsilon$-greedy action selection | [Section 14.3](#sec_qlearning) |
-| $\pi_e$ | behavior policy, the one that chooses the actions while a method learns | [Section 14.3](#sec_qlearning) |
+| $\pi\_e$ | behavior policy, the one that chooses the actions while a method learns | [Section 14.3](#sec_qlearning) |
 | $\kappa$ | weight of the uncertainty bonus | [Section 14.4](20_chapter_reinforcement-learning-02-exploration.md#sec_exploration) |
 | $K$ | number of responses sampled per prompt | [Section 14.4](20_chapter_reinforcement-learning-02-exploration.md#sec_exploration) |
-| $\pi_\theta$, $\theta$ | policy with parameters $\theta$ | [Section 14.1](#sec_mdp) (the verifier's preference table), [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation) |
-| $d^\pi_t$, $d^\pi_\gamma$ | distribution of $s_t$ under $\pi$; its discounted average over $t$ | [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation), [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) |
+| $\pi\_\theta$, $\theta$ | policy with parameters $\theta$ | [Section 14.1](#sec_mdp) (the verifier's preference table), [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation) |
+| $d^\pi\_t$, $d^\pi\_\gamma$ | distribution of $s\_t$ under $\pi$; its discounted average over $t$ | [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation), [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) |
 | $\varepsilon$ | per-step probability that a cloned policy disagrees with the expert | [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation) |
-| $\mathbf{x}_t$, $\mathbf{u}_t$, $\mathbf{A}$, $\mathbf{B}$, $\mathbf{Q}$, $\mathbf{R}$ | continuous state and control; linear dynamics and quadratic cost matrices | [Section 14.6](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_optimal_control) |
-| $\mathbf{P}_t$, $\mathbf{K}_t$ | Riccati cost-to-go matrix and linear state-feedback gain matrix | [Section 14.6](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_optimal_control) |
-| $J(\theta)$ | expected return of $\pi_\theta$ | [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) |
+| $\mathbf{x}\_t$, $\mathbf{u}\_t$, $\mathbf{A}$, $\mathbf{B}$, $\mathbf{Q}$, $\mathbf{R}$ | continuous state and control; linear dynamics and quadratic cost matrices | [Section 14.6](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_optimal_control) |
+| $\mathbf{P}\_t$, $\mathbf{K}\_t$ | Riccati cost-to-go matrix and linear state-feedback gain matrix | [Section 14.6](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_optimal_control) |
+| $J(\theta)$ | expected return of $\pi\_\theta$ | [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) |
 | $\eta$ | step size of a policy update | [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) |
-| $\hat{G}_t$ | reward-to-go: the discounted sum of the rewards from step $t$ on | [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) |
+| $\hat{G}\_t$ | reward-to-go: the discounted sum of the rewards from step $t$ on | [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) |
 | $b$ | baseline subtracted from a return | [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) |
-| $\eta_V$ | step size of a value-baseline update | [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) |
+| $\eta\_V$ | step size of a value-baseline update | [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) |
 | $A^\pi$ | advantage $Q^\pi - V^\pi$ | [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) |
 | $\lambda$ | weight of the $\lambda$-return | [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic) |
 | $w$, $w^-$ | parameters of a value network; of its frozen or Polyak-averaged copy | [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic), [Section 15.4](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_dqn) |
 | $n$ | depth of an $n$-step target, or of a plan | [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic), [Section 15.6](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_model_based) |
-| $\rho_t$ | importance ratio $\pi_\theta(a_t \mid s_t) / \pi_{\theta_{\textrm{old}}}(a_t \mid s_t)$ at step $t$ | [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) |
-| $\epsilon_{\textrm{clip}}$ | half-width of the clip band of the ratio | [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) |
-| $\Delta_{\textrm{KL}}$ | a KL budget per update | [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) |
-| $\pi_{\textrm{ref}}$, $\beta$ | reference policy; weight of the KL penalty, and soft actor-critic's temperature | [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized), [Section 15.5](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_sac) |
+| $\rho\_t$ | importance ratio $\pi\_\theta(a\_t \mid s\_t) / \pi\_{\theta\_{\textrm{old}}}(a\_t \mid s\_t)$ at step $t$ | [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) |
+| $\epsilon\_{\textrm{clip}}$ | half-width of the clip band of the ratio | [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) |
+| $\Delta\_{\textrm{KL}}$ | a KL budget per update | [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) |
+| $\pi\_{\textrm{ref}}$, $\beta$ | reference policy; weight of the KL penalty, and soft actor-critic's temperature | [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized), [Section 15.5](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_sac) |
 | $\hat{r}$ | a fitted reward | [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized), [Section 15.6](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_model_based) |
 | $\nu$ | Polyak rate of a target network | [Section 15.5](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_sac) |
-| $\hat{f}_\phi$ | a learned transition model | [Section 15.6](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_model_based) |
+| $\hat{f}\_\phi$ | a learned transition model | [Section 15.6](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_model_based) |
 
 <a id="mdp-markov-decision-processes" name="mdp-markov-decision-processes"></a>
 
@@ -135,7 +135,7 @@ ARROWS = '<v>^'                        # one glyph per action, for printing
 env.unwrapped.P[9][DOWN]
 ```
 
-The output lists three outcomes, each of the form (probability, next state, reward, terminated). Commanded *down* from cell 9, the agent reaches 8, 13 or 10 with probability $1/3$ each, as in Figure: The lake. In symbols, this table is the *transition kernel* $P(s' \mid s, a)$, the probability of reaching state $s'$ from state $s$ under action $a$. For each pair $(s, a)$ the numbers $P(\cdot \mid s, a)$ form a distribution, so $\sum_{s' \in \mathcal{S}} P(s' \mid s, a) = 1$.
+The output lists three outcomes, each of the form (probability, next state, reward, terminated). Commanded *down* from cell 9, the agent reaches 8, 13 or 10 with probability $1/3$ each, as in Figure: The lake. In symbols, this table is the *transition kernel* $P(s' \mid s, a)$, the probability of reaching state $s'$ from state $s$ under action $a$. For each pair $(s, a)$ the numbers $P(\cdot \mid s, a)$ form a distribution, so $\sum\_{s' \in \mathcal{S}} P(s' \mid s, a) = 1$.
 
 The fourth ingredient is the *reward*. The simulator pays one for the step that enters the goal and zero for every other step, so the reward of a step depends on where the step lands. We work with its average over the landing cell, the *expected reward* $r(s, a)$ of action $a$ at state $s$; exercise [Expected rewards](#ex_mdp-expected-rewards) shows that the averaging changes no expected return. Together, the four objects form the MDP:
 
@@ -151,11 +151,11 @@ The first three describe the environment. The reward describes the task, and who
 
 ### Return, Discount and Horizon <a id="return-discount-and-horizon" name="return-discount-and-horizon"></a>
 
-The agent starts at a state $s_0$ drawn from a *start-state distribution* $\mu_0$, which for the lake puts all its mass on cell 0. At each step $t$ the agent is at state $s_t$, takes action $a_t$, receives reward $r_t$, and moves to a next state $s_{t+1} \sim P(\cdot \mid s_t, a_t)$. The sequence of these quantities is a *trajectory*,
+The agent starts at a state $s\_0$ drawn from a *start-state distribution* $\mu\_0$, which for the lake puts all its mass on cell 0. At each step $t$ the agent is at state $s\_t$, takes action $a\_t$, receives reward $r\_t$, and moves to a next state $s\_{t+1} \sim P(\cdot \mid s\_t, a\_t)$. The sequence of these quantities is a *trajectory*,
 
-$$\tau = (s_0, a_0, r_0, s_1, a_1, r_1, s_2, a_2, r_2, \ldots).$$
+$$\tau = (s\_0, a\_0, r\_0, s\_1, a\_1, r\_1, s\_2, a\_2, r\_2, \ldots).$$
 
-The reward $r_t$ in a trajectory is the realized one that the simulator pays; the expected reward $r(s_t, a_t)$ is its average given $s_t$ and $a_t$.
+The reward $r\_t$ in a trajectory is the realized one that the simulator pays; the expected reward $r(s\_t, a\_t)$ is its average given $s\_t$ and $a\_t$.
 
 A rule for choosing actions is called a *policy*; we write $\pi(a \mid s)$ for the probability that it picks action $a$ in state $s$. The simplest one picks each of the four commands with probability $1/4$, whatever the state. We run it once from cell 0 and print every step:
 
@@ -180,7 +180,7 @@ The transcript shows the kernel at work. At $t=0$ the agent commands *right* and
 
 Why not simply add the rewards? A trajectory can be infinitely long. The policy that always commands *up* never leaves the top row of the lake: *up* runs into the wall, and its two slips move along the row. With a positive reward on every step, the sum along such a trajectory grows without bound. A reward now is also usually worth more than the same reward later. Both concerns lead to a *discount factor* $0 \leq \gamma \lt  1$, which weights the reward of step $t$ by $\gamma^t$. The *return* of a trajectory is the discounted sum
 
-$$R(\tau) = r_0 + \gamma r_1 + \gamma^2 r_2 + \cdots = \sum_{t=0}^\infty \gamma^t r_t.$$
+$$R(\tau) = r\_0 + \gamma r\_1 + \gamma^2 r\_2 + \cdots = \sum\_{t=0}^\infty \gamma^t r\_t.$$
 
 <p align="right">(14.1.2)</p>
 
@@ -188,12 +188,12 @@ $$R(\tau) = r_0 + \gamma r_1 + \gamma^2 r_2 + \cdots = \sum_{t=0}^\infty \gamma^
 
 With $\gamma = 0.95$ a reward one step away counts $0.95$, and a reward twenty steps away counts about $0.36$. The goal is to act so that the return is as large as possible on average, over the draws of the kernel, the start state and the agent's own choices. We maximize this *expected return* because it is what many independent attempts collect on average. For a finite MDP with $\gamma \lt  1$ the problem has a definite answer (Puterman, 1994). There is one policy that is best from every start state at once, and it can be chosen deterministic and independent of time: one command per cell. So the best policy does not depend on where the agent starts, and a start-state distribution concentrated on one cell loses nothing.
 
-The discount also controls how far ahead the agent looks. If every reward satisfies $|r_t| \leq r_{\max}$, discounting keeps the return finite and bounds the part of it that lies beyond step $k$:
+The discount also controls how far ahead the agent looks. If every reward satisfies $|r\_t| \leq r\_{\max}$, discounting keeps the return finite and bounds the part of it that lies beyond step $k$:
 
 $$
 \begin{aligned}
-|R(\tau)| &\leq \frac{r_{\max}}{1 - \gamma}, \\
-\Big| \sum_{t \geq k} \gamma^t r_t \Big| &\leq \frac{\gamma^k \\, r_{\max}}{1 - \gamma}.
+|R(\tau)| &\leq \frac{r\_{\max}}{1 - \gamma}, \\
+\Big| \sum\_{t \geq k} \gamma^t r\_t \Big| &\leq \frac{\gamma^k \\, r\_{\max}}{1 - \gamma}.
 \end{aligned}
 $$
 
@@ -271,7 +271,7 @@ When every episode ends after finitely many steps, discounting is not needed to 
 
 Gymnasium separates two ways in which an episode can stop. `terminated=True` means that the process entered a terminal state: nothing more can happen, and the value of continuing is zero. `truncated=True` means that recording stopped, usually because of a time limit, while the agent stands in a state from which the process would go on. `gym.make` gives FrozenLake such a limit: after 100 steps the episode ends with `truncated=True`, even if the agent stands on frozen ice from where the goal can still be reached. Figure: Two ways an episode stops shows both cases. The sum of rewards of a truncated episode is therefore not its return, since it misses everything after the cut. A method that estimates the value of continuing from the last state must treat them differently: the value is zero after termination, and after truncation it is whatever the last state is worth, its *value* $V(s)$, the expected return from $s$ on, which [Section 14.2](#sec_valueiter) defines precisely. Every method in this chapter that estimates the value of continuing sets it to zero on `terminated` alone.
 
-![Two ways an episode stops. (a) Terminated: the episode enters the hole $s_8$, a terminal state. Nothing follows, so the value of continuing from it, $V(s_8)$, is zero, and the target for the last step, $y_7$, the return counted from that step, is the last reward $r_7$ alone. (b) Truncated: the 100-step time limit cuts the recording while the agent stands on frozen ice, from where the process would go on. The unrecorded future is worth $V(s_{100})$, the value of continuing from the last recorded state, which is not zero, so an estimate of the return from the last step, $y_{99} = r_{99} + \gamma V(s_{100})$, must include it.](img/mdl-rl-termination.svg)
+![Two ways an episode stops. (a) Terminated: the episode enters the hole $s\_8$, a terminal state. Nothing follows, so the value of continuing from it, $V(s\_8)$, is zero, and the target for the last step, $y\_7$, the return counted from that step, is the last reward $r\_7$ alone. (b) Truncated: the 100-step time limit cuts the recording while the agent stands on frozen ice, from where the process would go on. The unrecorded future is worth $V(s\_{100})$, the value of continuing from the last recorded state, which is not zero, so an estimate of the return from the last step, $y\_{99} = r\_{99} + \gamma V(s\_{100})$, must include it.](img/mdl-rl-termination.svg)
 
 <a id="fig_rl_termination" name="fig_rl_termination"></a>
 
@@ -281,9 +281,9 @@ The kernel $P(s' \mid s,a)$ conditions on the current state and action, and on n
 
 #### State Augmentation <a id="state-augmentation" name="state-augmentation"></a>
 
-Suppose the recorded state $s_t$ is a vehicle's location and the action $a_t$ is its acceleration. The next location also depends on the current velocity, which the current location alone does not reveal. Velocity can be inferred from two successive locations, so the next location depends on two past ones,
+Suppose the recorded state $s\_t$ is a vehicle's location and the action $a\_t$ is its acceleration. The next location also depends on the current velocity, which the current location alone does not reveal. Velocity can be inferred from two successive locations, so the next location depends on two past ones,
 
-$$s_{t+1} = f(s_t, a_t, s_{t-1}),$$
+$$s\_{t+1} = f(s\_t, a\_t, s\_{t-1}),$$
 
 and the location by itself is not Markov. Defining the state as the pair (location, velocity) resolves the problem: Newtonian dynamics determine the next location and velocity from the current pair and the applied acceleration. The Markov property is therefore a property of how we represent the state, not only of the physical system.
 
@@ -291,7 +291,7 @@ This construction is called *state augmentation*: the state is enlarged until it
 
 #### Partial Observability <a id="partial-observability" name="partial-observability"></a>
 
-Augmentation requires the added variables to be observable. A poker player cannot see the opponents' cards. When the agent receives an observation $o_t$ that reveals only part of the state, the problem is a *partially observable* MDP. An exact solution tracks the agent's *belief*, the posterior distribution of the hidden state given everything observed so far (exercise [Belief states](#ex_mdp-belief-states)). In practice agents approximate it with memory. Early Atari agents stacked the last few frames, since one frame shows positions but not velocities. Current agents carry a recurrent state or attend over their whole history, as a language model does over its context. The rest of this chapter assumes that the agent observes a Markov state.
+Augmentation requires the added variables to be observable. A poker player cannot see the opponents' cards. When the agent receives an observation $o\_t$ that reveals only part of the state, the problem is a *partially observable* MDP. An exact solution tracks the agent's *belief*, the posterior distribution of the hidden state given everything observed so far (exercise [Belief states](#ex_mdp-belief-states)). In practice agents approximate it with memory. Early Atari agents stacked the last few frames, since one frame shows positions but not velocities. Current agents carry a recurrent state or attend over their whole history, as a language model does over its context. The rest of this chapter assumes that the agent observes a Markov state.
 
 ### Reward Design <a id="reward-design" name="reward-design"></a>
 
@@ -327,13 +327,13 @@ Two kinds of MDP recur in this chapter, because each removes one difficulty of t
 
 A language model that writes a response one token at a time fits the MDP with simple dynamics. The state is the prompt together with the tokens written so far, the action is the next token, and the transition appends that token to the state with probability one. The reward arrives once, when the response is complete: a checker called a *verifier* compares the response with a known answer, or a learned model scores it. Two properties set this MDP apart from the lake. The transitions are deterministic, so all randomness comes from the policy. And the state is the whole prefix, so no state is ever visited twice, and the states form a tree rooted at the prompt.
 
-With deterministic transitions, a single reward at the end, and no revisits, the expected return depends only on the probability that the policy gives to each complete response. Nothing is lost by treating the whole response as one action chosen at the prompt. The MDP then collapses to one step: the prompt $x$, drawn from a distribution $\mu_0$ over prompts, is the state; a complete response $y$ is the action; and the verifier's score $r(x, y)$ is the reward. This is why methods for language models can score and update whole responses. [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) returns to the token-level view.
+With deterministic transitions, a single reward at the end, and no revisits, the expected return depends only on the probability that the policy gives to each complete response. Nothing is lost by treating the whole response as one action chosen at the prompt. The MDP then collapses to one step: the prompt $x$, drawn from a distribution $\mu\_0$ over prompts, is the state; a complete response $y$ is the action; and the verifier's score $r(x, y)$ is the reward. This is why methods for language models can score and update whole responses. [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) returns to the token-level view.
 
 #### The Verifier Task <a id="the-verifier-task" name="the-verifier-task"></a>
 
 We make the one-step view concrete with an instance small enough to compute exactly, the second running example of this chapter. It has four arithmetic prompts and nine candidate responses shared by all of them. The verifier pays one when a response equals the prompt's answer exactly, and zero otherwise. Two of the prompts, `8*8` and `9*9`, have no correct candidate, so no policy can score more than $0.5$ on average over the prompts. The ninth candidate, "one of 4, 12, 64 or 81", lists every answer at once. The exact-match verifier rejects this *hedge*, but a lenient checker that accepts any response containing the answer would pay it on every prompt, the problem of reward design in another form.
 
-The policy stands in for a pretrained language model. It is a table $\theta$ of preferences with one row per prompt and one column per response, turned into probabilities by a softmax over each row, $\pi(y \mid x) \propto \exp \theta_{xy}$, as in softmax regression. The reference table $\theta_{\textrm{ref}}$ is zero except for the hedge column, which is $-4$. A reference response is therefore one of the eight ordinary candidates with probability about $1/8$ each, and the hedge with probability about $0.2$ percent. The class `VerifierTask` collects these pieces. Its method `verify(x, y)` is the checker, and its attribute `R` holds the checker's rewards as a table, one row per prompt and one column per response. Its method `policy(theta)` applies the softmax to each row of a preference table. Its method `success(pi)` is the expected score of one sampled response, averaged over the four prompts: the expected return of this one-step MDP, with $\mu_0$ uniform over the prompts. An optional `reward` argument scores the policy under another checker instead. Training changes the table; here we only score the reference:
+The policy stands in for a pretrained language model. It is a table $\theta$ of preferences with one row per prompt and one column per response, turned into probabilities by a softmax over each row, $\pi(y \mid x) \propto \exp \theta\_{xy}$, as in softmax regression. The reference table $\theta\_{\textrm{ref}}$ is zero except for the hedge column, which is $-4$. A reference response is therefore one of the eight ordinary candidates with probability about $1/8$ each, and the hedge with probability about $0.2$ percent. The class `VerifierTask` collects these pieces. Its method `verify(x, y)` is the checker, and its attribute `R` holds the checker's rewards as a table, one row per prompt and one column per response. Its method `policy(theta)` applies the softmax to each row of a preference table. Its method `success(pi)` is the expected score of one sampled response, averaged over the four prompts: the expected return of this one-step MDP, with $\mu\_0$ uniform over the prompts. An optional `reward` argument scores the policy under another checker instead. Training changes the table; here we only score the reference:
 
 <a id="mdp-the-degenerate-mdp-deterministic-transitions-terminal-reward" name="mdp-the-degenerate-mdp-deterministic-transitions-terminal-reward"></a>
 
@@ -410,7 +410,7 @@ A Markov decision process writes a problem of acting over time as states, action
    `rng.integers(4)`. Under this policy $\pi$ the next state has the
    distribution
 
-   $$P_\pi(s' \mid s) = \frac{1}{4} \sum_{a \in \mathcal{A}} P(s' \mid s, a),$$
+   $$P\_\pi(s' \mid s) = \frac{1}{4} \sum\_{a \in \mathcal{A}} P(s' \mid s, a),$$
 
    which is `mdp.P.mean(axis=1)`.
     1. `from_gym` accumulates probabilities with `+=` because several of
@@ -419,28 +419,28 @@ A Markov decision process writes a problem of acting over time as states, action
        Figure: The lake why these pairs and no others. If the line
        that fills `P` assigned with `=` instead, which rows of `mdp.P` would
        no longer sum to one, and what would they sum to?
-    1. Let $d^\pi_t$ be the distribution of $s_t$, starting from
-       $d^\pi_0 = \mu_0$, the point mass on state 0, so that
-       $d^\pi_{t+1}(s') = \sum_{s} d^\pi_t(s) P_\pi(s' \mid s)$. Plot, for
+    1. Let $d^\pi\_t$ be the distribution of $s\_t$, starting from
+       $d^\pi\_0 = \mu\_0$, the point mass on state 0, so that
+       $d^\pi\_{t+1}(s') = \sum\_{s} d^\pi\_t(s) P\_\pi(s' \mid s)$. Plot, for
        $t \leq 30$, the probability that the agent has reached the goal, the
        probability that it has fallen into a hole, and the probability that
        its episode is still running. What are the limits as
        $t \to \infty$?
     1. Ignoring the time limit of `env`, show that the mean episode length
-       equals $\sum_{t \geq 0} \Pr(s_t \textrm{ is not terminal})$. Run
+       equals $\sum\_{t \geq 0} \Pr(s\_t \textrm{ is not terminal})$. Run
        10,000 episodes of `env` with the random policy, and compare the
        fraction of episodes that reach the goal and the mean episode length
-       with the values that $d^\pi_t$ predicts. The 100-step limit of
+       with the values that $d^\pi\_t$ predicts. The 100-step limit of
        `env` ends a random episode with probability below $10^{-8}$, so it
        does not affect the comparison.
 
 1. <a id="ex_mdp-expected-rewards" name="ex_mdp-expected-rewards"></a>**Expected rewards.** Gymnasium attaches its reward to the transition:
    entering the goal pays one. `from_gym` replaces this reward
    $\rho(s, a, s')$ by its expectation
-   $r(s, a) = \sum_{s'} P(s' \mid s, a)\\, \rho(s, a, s')$.
+   $r(s, a) = \sum\_{s'} P(s' \mid s, a)\\, \rho(s, a, s')$.
     1. Show that for every policy and every start state the expected
        discounted return is the same whether step $t$ pays
-       $\rho(s_t, a_t, s_{t+1})$ or $r(s_t, a_t)$. Extend the argument to a
+       $\rho(s\_t, a\_t, s\_{t+1})$ or $r(s\_t, a\_t)$. Extend the argument to a
        reward that is drawn at each visit of $(s, a)$, independently of
        everything else, from a distribution with mean $r(s, a)$.
     1. Under the convention $r(s, a)$, which FrozenLake episodes have a
@@ -486,7 +486,7 @@ A Markov decision process writes a problem of acting over time as states, action
     1. Suppose more generally that the kernel does not depend on the action,
        $P(s' \mid s, a) = P(s' \mid s)$ for all $a$. Show that for every
        $\gamma$ the policy that picks an action in
-       $\arg\max_a r(s, a)$ at every state maximizes the expected discounted
+       $\arg\max\_a r(s, a)$ at every state maximizes the expected discounted
        return from every start state.
     1. Construct an MDP with two states and two actions in which this
        greedy policy is optimal for small $\gamma$ and not for large
@@ -494,17 +494,17 @@ A Markov decision process writes a problem of acting over time as states, action
        changes.
 
 1. <a id="ex_mdp-belief-states" name="ex_mdp-belief-states"></a>**Belief states.** ● In a partially observable MDP the agent receives
-   an observation $o_t$, drawn with probability $O(o_t \mid s_t)$, instead
-   of the state $s_t$. Its *belief*
-   $\beta_t(s) = \Pr(s_t = s \mid o_0, a_0, \ldots, a_{t-1}, o_t)$ is the
+   an observation $o\_t$, drawn with probability $O(o\_t \mid s\_t)$, instead
+   of the state $s\_t$. Its *belief*
+   $\beta\_t(s) = \Pr(s\_t = s \mid o\_0, a\_0, \ldots, a\_{t-1}, o\_t)$ is the
    posterior over the hidden state given everything observed so far
    (Kaelbling et al., 1998).
     1. Using the Markov property of the hidden states, derive the update
 
-        $$\beta_{t+1}(s') \propto O(o_{t+1} \mid s') \sum_{s \in \mathcal{S}} P(s' \mid s, a_t)\\, \beta_t(s).$$
+        $$\beta\_{t+1}(s') \propto O(o\_{t+1} \mid s') \sum\_{s \in \mathcal{S}} P(s' \mid s, a\_t)\\, \beta\_t(s).$$
 
-    1. Show that the belief is a Markov state: given $\beta_t$ and $a_t$, the
-       distribution of $\beta_{t+1}$ and the expected reward do not depend on
+    1. Show that the belief is a Markov state: given $\beta\_t$ and $a\_t$, the
+       distribution of $\beta\_{t+1}$ and the expected reward do not depend on
        earlier observations. What are the state space and the kernel of the
        resulting MDP over beliefs?
     1. In a T-maze adapted from Bakker (2001), the agent observes a
@@ -523,14 +523,14 @@ A Markov decision process writes a problem of acting over time as states, action
    its policy with a smaller *planning discount* $\gamma'$.
    Jiang et al. (2015) found that when the model is
    estimated from data, $\gamma' \lt  \gamma$ can yield a better policy than
-   $\gamma' = \gamma$. Let $V^\pi_\gamma(s)$ be the expected discounted
+   $\gamma' = \gamma$. Let $V^\pi\_\gamma(s)$ be the expected discounted
    return from $s$ under policy $\pi$ and discount $\gamma$. Part (b) uses
    the value iteration and exact policy evaluation of [Section 14.2](#sec_valueiter)
    (`d2l.value_iteration` and `TabularMDP.policy_value`).
-    1. Let rewards lie in $[0, r_{\max}]$ and let $\gamma' \leq \gamma$.
+    1. Let rewards lie in $[0, r\_{\max}]$ and let $\gamma' \leq \gamma$.
        Show that for every policy $\pi$ and state $s$
 
-        $$0 \leq V^\pi_\gamma(s) - V^\pi_{\gamma'}(s) \leq \frac{(\gamma - \gamma')\\, r_{\max}}{(1 - \gamma)(1 - \gamma')},$$
+        $$0 \leq V^\pi\_\gamma(s) - V^\pi\_{\gamma'}(s) \leq \frac{(\gamma - \gamma')\\, r\_{\max}}{(1 - \gamma)(1 - \gamma')},$$
 
        and conclude that on the true model the policy that is optimal for
        $\gamma'$ loses at most this amount under $\gamma$.
@@ -544,8 +544,8 @@ A Markov decision process writes a problem of acting over time as states, action
        optimal policy of each estimated model for
        $\gamma' \in \\{0, 0.1, \ldots, 0.9, 0.99\\}$, evaluate it on the true
        model at $\gamma = 0.99$, and average the loss
-       $V^\ast_\gamma(s) - V^\pi_\gamma(s)$ over states, kernels and MDPs,
-       where $V^\ast_\gamma$ is the value of the optimal policy of the true
+       $V^\ast\_\gamma(s) - V^\pi\_\gamma(s)$ over states, kernels and MDPs,
+       where $V^\ast\_\gamma$ is the value of the optimal policy of the true
        model. Value iteration needs about $\log(10^{-8})/\log\gamma'$
        sweeps, about 2,000 at $\gamma' = 0.99$ and far fewer below; with
        that schedule the experiment takes a few minutes of CPU time. Plot
@@ -588,9 +588,9 @@ import gymnasium as gym
 
 [Section 14.1](#sec_mdp) called any rule for choosing actions a policy. In general a *policy* $\pi(a \mid s)$ is a conditional distribution over the actions $a \in \mathcal{A}$ given the state $s \in \mathcal{S}$: at some cell of the lake the probabilities of *left*, *down*, *right* and *up* might be $(0.4, 0.2, 0.1, 0.3)$. We write $\pi(\cdot \mid s)$ for the whole distribution at $s$. A *deterministic* policy puts all its probability on one action, which we write $\pi(s)$.
 
-Fix a policy. An agent that starts from $s_0$ draws $a_t \sim \pi(\cdot \mid s_t)$, moves to $s_{t+1} \sim P(\cdot \mid s_t, a_t)$, and collects the discounted return $\sum_t \gamma^t r(s_t, a_t)$ of [Section 14.1](#sec_mdp). Different runs give different trajectories, so we score the start state by the average return,
+Fix a policy. An agent that starts from $s\_0$ draws $a\_t \sim \pi(\cdot \mid s\_t)$, moves to $s\_{t+1} \sim P(\cdot \mid s\_t, a\_t)$, and collects the discounted return $\sum\_t \gamma^t r(s\_t, a\_t)$ of [Section 14.1](#sec_mdp). Different runs give different trajectories, so we score the start state by the average return,
 
-$$V^\pi(s_0) = \mathbb{E}_{a_t \sim \pi(\cdot \mid s_t),\ s_{t+1} \sim P(\cdot \mid s_t, a_t)} \Big[ \sum_{t=0}^\infty \gamma^t r(s_t, a_t) \Big].$$
+$$V^\pi(s\_0) = \mathbb{E}\_{a\_t \sim \pi(\cdot \mid s\_t),\ s\_{t+1} \sim P(\cdot \mid s\_t, a\_t)} \Big[ \sum\_{t=0}^\infty \gamma^t r(s\_t, a\_t) \Big].$$
 
 This is the *value function* of $\pi$. The start state is arbitrary, so $V^\pi$ assigns a number to every state: the reward an agent that follows $\pi$ from there can expect to collect. On the lake the only reward is the one for entering the goal, so $V^\pi(s)$ is the probability of reaching the goal from $s$, with each success weighted by $\gamma^t$ for the step $t$ on which it enters the goal.
 
@@ -598,32 +598,32 @@ The question at cell 9 compares commands, while $V^\pi$ averages over them. The 
 
 $$
 \begin{aligned}
-Q^\pi(s_0, a_0) &= r(s_0, a_0) \\
-&\quad + \mathbb{E}_{a_t \sim \pi(\cdot \mid s_t),\ s_{t+1} \sim P(\cdot \mid s_t, a_t)} \Big[ \sum_{t=1}^\infty \gamma^t r(s_t, a_t) \Big].
+Q^\pi(s\_0, a\_0) &= r(s\_0, a\_0) \\
+&\quad + \mathbb{E}\_{a\_t \sim \pi(\cdot \mid s\_t),\ s\_{t+1} \sim P(\cdot \mid s\_t, a\_t)} \Big[ \sum\_{t=1}^\infty \gamma^t r(s\_t, a\_t) \Big].
 \end{aligned}
 $$
 
-The sum starts at $t = 1$ because the first reward is fixed by $a_0$: take the given action for one step, then follow the policy forever. Averaging the action value over the policy's own first action gives back the value,
+The sum starts at $t = 1$ because the first reward is fixed by $a\_0$: take the given action for one step, then follow the policy forever. Averaging the action value over the policy's own first action gives back the value,
 
-$$V^\pi(s) = \sum_{a \in \mathcal{A}} \pi(a \mid s)\\, Q^\pi(s, a) \quad \textrm{for all } s \in \mathcal{S}.$$
+$$V^\pi(s) = \sum\_{a \in \mathcal{A}} \pi(a \mid s)\\, Q^\pi(s, a) \quad \textrm{for all } s \in \mathcal{S}.$$
 
-Thus $V^\pi(s)$ is a weighted average of the numbers $Q^\pi(s, \cdot)$ and never exceeds the largest of them: $\max_a Q^\pi(s, a) \geq V^\pi(s)$, with equality only if the policy puts all its probability on actions that attain the maximum. Every improvement step in this section starts from this inequality.
+Thus $V^\pi(s)$ is a weighted average of the numbers $Q^\pi(s, \cdot)$ and never exceeds the largest of them: $\max\_a Q^\pi(s, a) \geq V^\pi(s)$, with equality only if the policy puts all its probability on actions that attain the maximum. Every improvement step in this section starts from this inequality.
 
 #### The Expectation Form <a id="the-expectation-form" name="the-expectation-form"></a>
 
-The values are defined by infinite sums, but the Markov property ties each one to its neighbors. Split a trajectory after its first transition. The first part contains the action $a_0$, the reward $r(s_0, a_0)$ and the next state $s_1$; the rest is a trajectory that starts at $s_1$. By the Markov property the expected return of the rest depends on the past only through $s_1$, and it equals $V^\pi(s_1)$. The value at $s_0$ is therefore the expected immediate reward plus the discounted expected value of the next state:
+The values are defined by infinite sums, but the Markov property ties each one to its neighbors. Split a trajectory after its first transition. The first part contains the action $a\_0$, the reward $r(s\_0, a\_0)$ and the next state $s\_1$; the rest is a trajectory that starts at $s\_1$. By the Markov property the expected return of the rest depends on the past only through $s\_1$, and it equals $V^\pi(s\_1)$. The value at $s\_0$ is therefore the expected immediate reward plus the discounted expected value of the next state:
 
-$$V^\pi(s_0) = \mathbb{E}_{a_0 \sim \pi(\cdot \mid s_0)} \Big[ r(s_0, a_0) + \gamma\ \mathbb{E}_{s_1 \sim P(\cdot \mid s_0, a_0)} \Big[ V^\pi(s_1) \Big] \Big].$$
+$$V^\pi(s\_0) = \mathbb{E}\_{a\_0 \sim \pi(\cdot \mid s\_0)} \Big[ r(s\_0, a\_0) + \gamma\ \mathbb{E}\_{s\_1 \sim P(\cdot \mid s\_0, a\_0)} \Big[ V^\pi(s\_1) \Big] \Big].$$
 
 <p align="right">(14.2.1)</p>
 
 <a id="eq_dynamic_programming" name="eq_dynamic_programming"></a>
 
-The outer expectation averages over the policy's choice of $a_0$; the inner one averages over the environment's next state $s_1$ given that action. For finite state and action spaces, the expectations are sums:
+The outer expectation averages over the policy's choice of $a\_0$; the inner one averages over the environment's next state $s\_1$ given that action. For finite state and action spaces, the expectations are sums:
 
 $$
 \begin{aligned}
-V^\pi(s) &= \sum_{a \in \mathcal{A}} \pi(a \mid s) \Big[ r(s, a) + \gamma\ \sum_{s' \in \mathcal{S}} P(s' \mid s, a) V^\pi(s') \Big], \\
+V^\pi(s) &= \sum\_{a \in \mathcal{A}} \pi(a \mid s) \Big[ r(s, a) + \gamma\ \sum\_{s' \in \mathcal{S}} P(s' \mid s, a) V^\pi(s') \Big], \\
 &\quad \textrm{for all } s \in \mathcal{S}.
 \end{aligned}
 $$
@@ -636,7 +636,7 @@ Conditioning also on the first action gives the corresponding equation for the a
 
 $$
 \begin{aligned}
-Q^\pi(s, a) &= r(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a) \sum_{a' \in \mathcal{A}} \pi(a' \mid s')\ Q^\pi(s', a'), \\
+Q^\pi(s, a) &= r(s, a) + \gamma \sum\_{s' \in \mathcal{S}} P(s' \mid s, a) \sum\_{a' \in \mathcal{A}} \pi(a' \mid s')\ Q^\pi(s', a'), \\
 &\quad \textrm{for all } s \in \mathcal{S}, a \in \mathcal{A}.
 \end{aligned}
 $$
@@ -671,11 +671,11 @@ An *optimal* policy maximizes the value. In principle the best policy could depe
 
 **Proposition (a uniformly optimal policy exists).** *In a finite MDP with discount $0 \leq \gamma \lt  1$ there is a deterministic, stationary policy $\pi^\ast$ that is optimal at every state simultaneously: $V^{\pi^\ast}(s) \geq V^\pi(s)$ for all $s \in \mathcal{S}$ and all policies $\pi$, including stochastic policies and policies that depend on the history* (Puterman, 1994).
 
-The value of a policy that depends on the history is defined by the same expected return. We write $V^\ast \equiv V^{\pi^\ast}$ and $Q^\ast \equiv Q^{\pi^\ast}$, and ask which equation $V^\ast$ satisfies. Two comparisons give the answer. First, the expectation equation of $\pi^\ast$ says that $V^\ast(s)$ equals the bracket $r(s, a) + \gamma \sum_{s'} P(s' \mid s, a) V^\ast(s')$ of the action $a = \pi^\ast(s)$, so $V^\ast(s)$ cannot exceed the largest bracket. Second, a policy that takes some action $a$ at $s$ once and follows $\pi^\ast$ afterwards has value equal to the bracket of $a$; by the proposition no policy beats $\pi^\ast$, so no bracket exceeds $V^\ast(s)$. Together, the two comparisons say that $V^\ast(s)$ is the largest bracket:
+The value of a policy that depends on the history is defined by the same expected return. We write $V^\ast \equiv V^{\pi^\ast}$ and $Q^\ast \equiv Q^{\pi^\ast}$, and ask which equation $V^\ast$ satisfies. Two comparisons give the answer. First, the expectation equation of $\pi^\ast$ says that $V^\ast(s)$ equals the bracket $r(s, a) + \gamma \sum\_{s'} P(s' \mid s, a) V^\ast(s')$ of the action $a = \pi^\ast(s)$, so $V^\ast(s)$ cannot exceed the largest bracket. Second, a policy that takes some action $a$ at $s$ once and follows $\pi^\ast$ afterwards has value equal to the bracket of $a$; by the proposition no policy beats $\pi^\ast$, so no bracket exceeds $V^\ast(s)$. Together, the two comparisons say that $V^\ast(s)$ is the largest bracket:
 
 $$
 \begin{aligned}
-V^\ast(s) &= \max_{a \in \mathcal{A}} \Big[ r(s, a) + \gamma\ \sum_{s' \in \mathcal{S}} P(s' \mid s, a)\ V^\ast(s') \Big], \\
+V^\ast(s) &= \max\_{a \in \mathcal{A}} \Big[ r(s, a) + \gamma\ \sum\_{s' \in \mathcal{S}} P(s' \mid s, a)\ V^\ast(s') \Big], \\
 &\quad \textrm{for all } s \in \mathcal{S}.
 \end{aligned}
 $$
@@ -686,21 +686,21 @@ $$
 
 This is the *Bellman optimality equation* (BellmanDPPaper; BellmanDPBook). In words, the value of a state under optimal play is the value of the best first move followed by optimal play from wherever that move leads. Unlike the expectation form, the equation mentions no policy: it is an equation in the unknown table $V^\ast$, and it is nonlinear because of the maximum. The first comparison also shows that the action $\pi^\ast(s)$ attains the maximum. Given $V^\ast$, an optimal action is therefore found by one look-ahead with the model:
 
-$$\pi^\ast(s) = \underset{a \in \mathcal{A}}{\mathrm{argmax}} \Big[ r(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a)\ V^\ast(s') \Big].$$
+$$\pi^\ast(s) = \underset{a \in \mathcal{A}}{\mathrm{argmax}} \Big[ r(s, a) + \gamma \sum\_{s' \in \mathcal{S}} P(s' \mid s, a)\ V^\ast(s') \Big].$$
 
 <p align="right">(14.2.5)</p>
 
 <a id="eq_optimal_policy" name="eq_optimal_policy"></a>
 
-The action-value version of [Eq. 14.2.4](#eq_bellman_optimality) follows by inserting $V^\ast(s') = \max_{a'} Q^\ast(s', a')$ into the bracket:
+The action-value version of [Eq. 14.2.4](#eq_bellman_optimality) follows by inserting $V^\ast(s') = \max\_{a'} Q^\ast(s', a')$ into the bracket:
 
-$$Q^\ast(s, a) = r(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a) \max_{a' \in \mathcal{A}} Q^\ast(s', a').$$
+$$Q^\ast(s, a) = r(s, a) + \gamma \sum\_{s' \in \mathcal{S}} P(s' \mid s, a) \max\_{a' \in \mathcal{A}} Q^\ast(s', a').$$
 
 <p align="right">(14.2.6)</p>
 
 <a id="eq_bellman_optimality_q" name="eq_bellman_optimality_q"></a>
 
-The two forms differ in what extraction needs. From $Q^\ast$ the optimal action is $\pi^\ast(s) = \mathrm{argmax}_a Q^\ast(s, a)$, with no model, whereas extraction from $V^\ast$ through [Eq. 14.2.5](#eq_optimal_policy) needs $P$ and $r$. The difference matters as soon as the model is unknown. When the model is known, the one-step look-ahead of [Eq. 14.2.5](#eq_optimal_policy) can also be extended to many steps. Programs that play board games search many moves ahead, with the rules of the game as the model (Silver et al., 2018) or with a model they learn (Schrittwieser et al., 2020).
+The two forms differ in what extraction needs. From $Q^\ast$ the optimal action is $\pi^\ast(s) = \mathrm{argmax}\_a Q^\ast(s, a)$, with no model, whereas extraction from $V^\ast$ through [Eq. 14.2.5](#eq_optimal_policy) needs $P$ and $r$. The difference matters as soon as the model is unknown. When the model is known, the one-step look-ahead of [Eq. 14.2.5](#eq_optimal_policy) can also be extended to many steps. Programs that play board games search many moves ahead, with the rules of the game as the model (Silver et al., 2018) or with a model they learn (Schrittwieser et al., 2020).
 
 #### Backup Diagrams <a id="backup-diagrams" name="backup-diagrams"></a>
 
@@ -727,17 +727,17 @@ mdp = d2l.TabularMDP.from_gym(env, gamma)
 
 The optimality equation defines $V^\ast$ only implicitly. To compute it, read the right-hand side of [Eq. 14.2.4](#eq_bellman_optimality) as a map: the *Bellman optimality operator* $\mathcal{T}$ takes any table $V: \mathcal{S} \to \mathbb{R}$ and returns the table of best brackets,
 
-$$(\mathcal{T}V)(s) = \max_{a \in \mathcal{A}} \Big[ r(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a)\ V(s') \Big].$$
+$$(\mathcal{T}V)(s) = \max\_{a \in \mathcal{A}} \Big[ r(s, a) + \gamma \sum\_{s' \in \mathcal{S}} P(s' \mid s, a)\ V(s') \Big].$$
 
 <p align="right">(14.2.7)</p>
 
 <a id="eq_bellman_operator" name="eq_bellman_operator"></a>
 
-The optimality equation says $V^\ast = \mathcal{T}V^\ast$: the optimal value function is a *fixed point* of $\mathcal{T}$. The simplest way to look for a fixed point is to apply the map over and over. Start from $V_0 = 0$ and sweep
+The optimality equation says $V^\ast = \mathcal{T}V^\ast$: the optimal value function is a *fixed point* of $\mathcal{T}$. The simplest way to look for a fixed point is to apply the map over and over. Start from $V\_0 = 0$ and sweep
 
 $$
 \begin{aligned}
-V_{k+1}(s) &= \max_{a \in \mathcal{A}} \Big[ r(s, a) + \gamma\ \sum_{s' \in \mathcal{S}} P(s' \mid s, a)\ V_k(s') \Big], \\
+V\_{k+1}(s) &= \max\_{a \in \mathcal{A}} \Big[ r(s, a) + \gamma\ \sum\_{s' \in \mathcal{S}} P(s' \mid s, a)\ V\_k(s') \Big], \\
 &\quad \textrm{for all } s \in \mathcal{S},
 \end{aligned}
 $$
@@ -746,7 +746,7 @@ $$
 
 <a id="eq_value_iteration" name="eq_value_iteration"></a>
 
-that is, $V_{k+1} = \mathcal{T}V_k$. This is *value iteration* (BellmanDPBook). Each sweep performs one backup per state-action pair and keeps the best one per state. In code the sweep is one line, because `backup` computes all the brackets at once. The function returns every iterate, so that we can watch the values move:
+that is, $V\_{k+1} = \mathcal{T}V\_k$. This is *value iteration* (BellmanDPBook). Each sweep performs one backup per state-action pair and keeps the best one per state. In code the sweep is one line, because `backup` computes all the brackets at once. The function returns every iterate, so that we can watch the values move:
 
 <a id="value-iter-value-iteration-1" name="value-iter-value-iteration-1"></a>
 
@@ -760,11 +760,11 @@ def value_iteration(mdp, num_iters):  #@save
     return np.array(history)
 ```
 
-The iterates are more than stepping stones on the way to $V^\ast$. Each one answers a question of its own. Suppose that the agent has only $k$ steps left to act, and that nothing is paid afterwards. With no steps left it can collect nothing, which is $V_0 = 0$. With one step left the best it can do is the largest expected immediate reward, $\mathcal{T}V_0$, and by induction $V_k = \mathcal{T}V_{k-1}$ is the best expected return over $k$ steps. This is *finite-horizon* dynamic programming. A problem that ends after $H$ steps is solved backward from its end: if $V_t$ denotes the best return from step $t$ on, then $V_H = 0$, or the terminal reward if one is paid, and $V_t = \mathcal{T}V_{t+1}$. One thing changes against the stationary case. The value depends on the time as well as on the state, and so does the best action: a safe detour that is optimal in the long run may not be worth taking when few steps remain. [Section 14.6](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_optimal_control) solves its control problems in this backward form.
+The iterates are more than stepping stones on the way to $V^\ast$. Each one answers a question of its own. Suppose that the agent has only $k$ steps left to act, and that nothing is paid afterwards. With no steps left it can collect nothing, which is $V\_0 = 0$. With one step left the best it can do is the largest expected immediate reward, $\mathcal{T}V\_0$, and by induction $V\_k = \mathcal{T}V\_{k-1}$ is the best expected return over $k$ steps. This is *finite-horizon* dynamic programming. A problem that ends after $H$ steps is solved backward from its end: if $V\_t$ denotes the best return from step $t$ on, then $V\_H = 0$, or the terminal reward if one is paid, and $V\_t = \mathcal{T}V\_{t+1}$. One thing changes against the stationary case. The value depends on the time as well as on the state, and so does the best action: a safe detour that is optimal in the long run may not be worth taking when few steps remain. [Section 14.6](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_optimal_control) solves its control problems in this backward form.
 
 #### Calm Ice <a id="calm-ice" name="calm-ice"></a>
 
-The smallest case is the lake without slips, where every command does what it says. The goal's reward is paid on the move into the goal, so a cell one move from the goal has value 1. A cell two moves away has value $\gamma$, because its best move reaches a cell of value 1 one step later. In general a cell whose shortest route around the holes takes $j$ moves has value $V^\ast(s) = \gamma^{j-1}$. Value iteration from $V_0 = 0$ finds these values one ring at a time. After sweep $k$, the cells within $k$ moves of the goal have nonzero values, each already final, and the others are still zero. Figure: Value iteration on calm FrozenLake, whose values have a closed form shows the first six sweeps.
+The smallest case is the lake without slips, where every command does what it says. The goal's reward is paid on the move into the goal, so a cell one move from the goal has value 1. A cell two moves away has value $\gamma$, because its best move reaches a cell of value 1 one step later. In general a cell whose shortest route around the holes takes $j$ moves has value $V^\ast(s) = \gamma^{j-1}$. Value iteration from $V\_0 = 0$ finds these values one ring at a time. After sweep $k$, the cells within $k$ moves of the goal have nonzero values, each already final, and the others are still zero. Figure: Value iteration on calm FrozenLake, whose values have a closed form shows the first six sweeps.
 
 ![Value iteration on calm FrozenLake, whose values have a closed form. Sweep $k$ reaches the cells within $k$ moves of the goal, the orange outline marking the newly reached ones, and a cell $j$ moves from the goal has value $\gamma^{j-1}$. The start cell is six moves away, so its estimate stays at zero for five sweeps and equals $\gamma^5 = 0.774$ from the sixth on.](img/mdl-rl-value-wavefront.svg)
 
@@ -791,31 +791,31 @@ Slips change one thing. A slip can carry the agent back to a cell it came from, 
 
 #### Convergence via Contraction <a id="subsec_vi_contraction" name="subsec_vi_contraction"></a>
 
-All three answers rest on one property of $\mathcal{T}$: it brings any two tables closer together. We measure the distance between tables in the sup norm $\\|V\\|_\infty = \max_{s} |V(s)|$, the largest disagreement at any state.
+All three answers rest on one property of $\mathcal{T}$: it brings any two tables closer together. We measure the distance between tables in the sup norm $\\|V\\|\_\infty = \max\_{s} |V(s)|$, the largest disagreement at any state.
 
 **Proposition (the Bellman operator is a $\gamma$-contraction).** *For any two tables $V, V': \mathcal{S} \to \mathbb{R}$,*
 
-$$\\|\mathcal{T}V - \mathcal{T}V'\\|_\infty \leq \gamma\\, \\|V - V'\\|_\infty.$$
+$$\\|\mathcal{T}V - \mathcal{T}V'\\|\_\infty \leq \gamma\\, \\|V - V'\\|\_\infty.$$
 
-**Proof.** Fix $s$ and write $f(a)$ and $g(a)$ for the bracketed terms in $(\mathcal{T}V)(s)$ and $(\mathcal{T}V')(s)$. For every $a$, $|f(a) - g(a)| = \gamma\\, |\sum_{s'} P(s' \mid s, a)(V(s') - V'(s'))| \leq \gamma \\|V - V'\\|_\infty$, because the probabilities are nonnegative and sum to one. The difference between two maxima is bounded by the largest difference of their inputs, $|\max_a f(a) - \max_a g(a)| \leq \max_a |f(a) - g(a)|$, so $|(\mathcal{T}V)(s) - (\mathcal{T}V')(s)| \leq \gamma \\|V - V'\\|_\infty$ for every $s$. $\blacksquare$
+**Proof.** Fix $s$ and write $f(a)$ and $g(a)$ for the bracketed terms in $(\mathcal{T}V)(s)$ and $(\mathcal{T}V')(s)$. For every $a$, $|f(a) - g(a)| = \gamma\\, |\sum\_{s'} P(s' \mid s, a)(V(s') - V'(s'))| \leq \gamma \\|V - V'\\|\_\infty$, because the probabilities are nonnegative and sum to one. The difference between two maxima is bounded by the largest difference of their inputs, $|\max\_a f(a) - \max\_a g(a)| \leq \max\_a |f(a) - g(a)|$, so $|(\mathcal{T}V)(s) - (\mathcal{T}V')(s)| \leq \gamma \\|V - V'\\|\_\infty$ for every $s$. $\blacksquare$
 
-Thus one sweep shrinks the largest disagreement between any two tables by at least the factor $\gamma$, whatever the tables are. Applied to $V_k$ and to $V^\ast$, which $\mathcal{T}$ leaves in place, it says that every sweep shrinks the error of value iteration by at least $\gamma$. Figure: Value iteration converges because the Bellman operator $\mathcal T$… shows this on an MDP with two states, where a table is a point in the plane.
+Thus one sweep shrinks the largest disagreement between any two tables by at least the factor $\gamma$, whatever the tables are. Applied to $V\_k$ and to $V^\ast$, which $\mathcal{T}$ leaves in place, it says that every sweep shrinks the error of value iteration by at least $\gamma$. Figure: Value iteration converges because the Bellman operator $\mathcal T$… shows this on an MDP with two states, where a table is a point in the plane.
 
-![Value iteration converges because the Bellman operator $\mathcal T$ is a contraction in the sup norm. The MDP has two states; in each the agent may stay or switch, staying in $s_1$ pays 1, every other choice pays 0, and $\gamma = 0.8$, so $V^\ast = (5, 4)$. The squares are the sup-norm balls of radius $\gamma^k r_0$ around $V^\ast$, where $r_0 = \\|V_0 - V^\ast\\|_\infty = 7$ for the start $V_0 = (-2, 3)$, and sweep $k$ lands inside the $k$-th square.](img/mdl-rl-contraction.svg)
+![Value iteration converges because the Bellman operator $\mathcal T$ is a contraction in the sup norm. The MDP has two states; in each the agent may stay or switch, staying in $s\_1$ pays 1, every other choice pays 0, and $\gamma = 0.8$, so $V^\ast = (5, 4)$. The squares are the sup-norm balls of radius $\gamma^k r\_0$ around $V^\ast$, where $r\_0 = \\|V\_0 - V^\ast\\|\_\infty = 7$ for the start $V\_0 = (-2, 3)$, and sweep $k$ lands inside the $k$-th square.](img/mdl-rl-contraction.svg)
 
 <a id="fig_rl_contraction" name="fig_rl_contraction"></a>
 
-Four consequences follow. The first is that the fixed point is unique. If $V$ and $V'$ are both fixed points, then $\\|V - V'\\|_\infty = \\|\mathcal{T}V - \mathcal{T}V'\\|_\infty \leq \gamma \\|V - V'\\|_\infty$, which for $\gamma \lt  1$ forces $V = V'$. So $V^\ast$ is the only solution of the optimality equation.
+Four consequences follow. The first is that the fixed point is unique. If $V$ and $V'$ are both fixed points, then $\\|V - V'\\|\_\infty = \\|\mathcal{T}V - \mathcal{T}V'\\|\_\infty \leq \gamma \\|V - V'\\|\_\infty$, which for $\gamma \lt  1$ forces $V = V'$. So $V^\ast$ is the only solution of the optimality equation.
 
-The second is that value iteration converges from any start at a geometric rate. Write $e_k = \\|V_k - V^\ast\\|_\infty$ for the error after $k$ sweeps. Then
+The second is that value iteration converges from any start at a geometric rate. Write $e\_k = \\|V\_k - V^\ast\\|\_\infty$ for the error after $k$ sweeps. Then
 
-$$e_k = \\|\mathcal{T}V_{k-1} - \mathcal{T}V^\ast\\|_\infty \leq \gamma\\, e_{k-1} \leq \cdots \leq \gamma^k e_0,$$
+$$e\_k = \\|\mathcal{T}V\_{k-1} - \mathcal{T}V^\ast\\|\_\infty \leq \gamma\\, e\_{k-1} \leq \cdots \leq \gamma^k e\_0,$$
 
-so the error falls below $10^{-6}$ after at most $\log(e_0/10^{-6})/\log(1/\gamma)$ sweeps. For $\gamma$ near one the denominator is about $1-\gamma$, and the sweep count grows in proportion to the effective horizon $1/(1-\gamma)$ of [Section 14.1](#sec_mdp).
+so the error falls below $10^{-6}$ after at most $\log(e\_0/10^{-6})/\log(1/\gamma)$ sweeps. For $\gamma$ near one the denominator is about $1-\gamma$, and the sweep count grows in proportion to the effective horizon $1/(1-\gamma)$ of [Section 14.1](#sec_mdp).
 
-The third is that the iterates certify their own accuracy. The error $e_k$ cannot be observed, since $V^\ast$ is what we are computing, but the change between consecutive iterates can, and it bounds the error (exercise [Stopping certificate](#ex_value-iter-certificate) derives the bound):
+The third is that the iterates certify their own accuracy. The error $e\_k$ cannot be observed, since $V^\ast$ is what we are computing, but the change between consecutive iterates can, and it bounds the error (exercise [Stopping certificate](#ex_value-iter-certificate) derives the bound):
 
-$$\\|V_k - V^\ast\\|_\infty \leq \frac{\gamma}{1 - \gamma}\\, \\|V_k - V_{k-1}\\|_\infty.$$
+$$\\|V\_k - V^\ast\\|\_\infty \leq \frac{\gamma}{1 - \gamma}\\, \\|V\_k - V\_{k-1}\\|\_\infty.$$
 
 <p align="right">(14.2.9)</p>
 
@@ -829,7 +829,7 @@ All four consequences need $\gamma \lt  1$. At $\gamma = 1$ the proof shows only
 
 #### Slippery Ice <a id="slippery-ice" name="slippery-ice"></a>
 
-We now run value iteration on the slippery lake. After 1,000 sweeps the guarantee $\gamma^{1000} e_0$ is below $10^{-22}$, so we take the last iterate as $V^\ast$ and extract its greedy policy $\pi^\ast$ by [Eq. 14.2.5](#eq_optimal_policy). The cell checks the equation of cell 14 with the computed values, prints the action values $Q^\ast(9, \cdot)$ of the question in cell 9, and draws the values and greedy commands of both lakes:
+We now run value iteration on the slippery lake. After 1,000 sweeps the guarantee $\gamma^{1000} e\_0$ is below $10^{-22}$, so we take the last iterate as $V^\ast$ and extract its greedy policy $\pi^\ast$ by [Eq. 14.2.5](#eq_optimal_policy). The cell checks the equation of cell 14 with the computed values, prints the action values $Q^\ast(9, \cdot)$ of the question in cell 9, and draws the values and greedy commands of both lakes:
 
 <a id="value-iter-value-iteration-2" name="value-iter-value-iteration-2"></a>
 
@@ -848,7 +848,7 @@ d2l.show_grid(env.unwrapped.desc, [V_calm, V_star], [shortest, pi_star],
 
 The equation of cell 14 holds with $V^\ast(13) = 0.509$: $\tfrac13 + 0.95\\,(0.509 + 0.724)/3 = 0.724$, the same number on both sides. The question of cell 9 has its answer. Commanding *down* is worth $0.375$, against $0.289$ for *right*, the better of the commands that risk the hole: the safety of *down* is worth the sideways slips. Compared with calm ice, the slips lower every value. The start cell falls from $0.774$ to $0.180$, and even cell 14, beside the goal, is worth $0.724$ rather than $1$. The commands change as well. In four cells the slippery optimum points away from the goal, and in several others into a wall; [The Optimal Policy on Slippery Ice](#subsec_vi_slippery_ice) explains each of them.
 
-How fast did the sweeps converge? The cell below plots the error $e_k$ of the first 170 sweeps against the guarantee $\gamma^k e_0$, with the tolerance $10^{-6}$ as a dashed line, and asserts that the guarantee is never violated:
+How fast did the sweeps converge? The cell below plots the error $e\_k$ of the first 170 sweeps against the guarantee $\gamma^k e\_0$, with the tolerance $10^{-6}$ as a dashed line, and asserts that the guarantee is never violated:
 
 <a id="value-iter-value-iteration-3" name="value-iter-value-iteration-3"></a>
 
@@ -863,11 +863,11 @@ d2l.plot_curves({'value iteration': err[k],
                 yscale='log', reference=1e-6)
 ```
 
-On a logarithmic scale a geometric decay is a straight line. The guarantee falls by $\gamma = 0.95$ per sweep; from $e_0 = V^\ast(14) = 0.724$ it reaches $10^{-6}$ at sweep 264. The measured error falls faster, by about $0.92$ per sweep, and crosses the dashed line at sweep 158. The guarantee holds for every MDP with this discount, so neither the number of cells nor their distance from the goal enters it (exercise [Measured contraction rate](#ex_value-iter-contraction-rate) explains the faster rate).
+On a logarithmic scale a geometric decay is a straight line. The guarantee falls by $\gamma = 0.95$ per sweep; from $e\_0 = V^\ast(14) = 0.724$ it reaches $10^{-6}$ at sweep 264. The measured error falls faster, by about $0.92$ per sweep, and crosses the dashed line at sweep 158. The guarantee holds for every MDP with this discount, so neither the number of cells nor their distance from the goal enters it (exercise [Measured contraction rate](#ex_value-iter-contraction-rate) explains the faster rate).
 
 #### Stopping Rules <a id="stopping-rules" name="stopping-rules"></a>
 
-An implementation cannot watch the true error, since it does not know $V^\ast$. It must stop on something it can see. The cell compares two observable rules with the truth: stop when the sweep-to-sweep change $\\|V_k - V_{k-1}\\|_\infty$ falls below $10^{-6}$, or when the certificate [Eq. 14.2.9](#eq_vi_certificate) does:
+An implementation cannot watch the true error, since it does not know $V^\ast$. It must stop on something it can see. The cell compares two observable rules with the truth: stop when the sweep-to-sweep change $\\|V\_k - V\_{k-1}\\|\_\infty$ falls below $10^{-6}$, or when the certificate [Eq. 14.2.9](#eq_vi_certificate) does:
 
 <a id="value-iter-value-iteration-4" name="value-iter-value-iteration-4"></a>
 
@@ -897,7 +897,7 @@ Replace the maximum in the sweep by the policy's own average, that is, apply $\m
 
 $$
 \begin{aligned}
-V^\pi_{k+1}(s) &= \sum_{a \in \mathcal{A}} \pi(a \mid s) \Big[ r(s, a) + \gamma\ \sum_{s' \in \mathcal{S}} P(s' \mid s, a)\ V^\pi_k(s') \Big], \\
+V^\pi\_{k+1}(s) &= \sum\_{a \in \mathcal{A}} \pi(a \mid s) \Big[ r(s, a) + \gamma\ \sum\_{s' \in \mathcal{S}} P(s' \mid s, a)\ V^\pi\_k(s') \Big], \\
 &\quad \textrm{for all } s \in \mathcal{S}.
 \end{aligned}
 $$
@@ -926,15 +926,15 @@ print(f'V(s0) for the uniformly random policy: '
 
 The uniformly random policy has start value $0.0078$, about four percent of the optimum $0.180$: a walker that picks its commands at random rarely reaches the goal, and late when it does.
 
-Without the maximum the equations are linear, and a table admits a direct solution. Write $P_\pi(s' \mid s) = \sum_a \pi(a \mid s) P(s' \mid s, a)$ for the kernel under $\pi$, the probability of moving from $s$ to $s'$ in one step when the action is drawn from $\pi$, and $r_\pi(s) = \sum_a \pi(a \mid s) r(s, a)$ for its expected reward. Then [Eq. 14.2.2](#eq_dynamic_programming_val) reads $V^\pi = r_\pi + \gamma P_\pi V^\pi$, whose solution is
+Without the maximum the equations are linear, and a table admits a direct solution. Write $P\_\pi(s' \mid s) = \sum\_a \pi(a \mid s) P(s' \mid s, a)$ for the kernel under $\pi$, the probability of moving from $s$ to $s'$ in one step when the action is drawn from $\pi$, and $r\_\pi(s) = \sum\_a \pi(a \mid s) r(s, a)$ for its expected reward. Then [Eq. 14.2.2](#eq_dynamic_programming_val) reads $V^\pi = r\_\pi + \gamma P\_\pi V^\pi$, whose solution is
 
-$$V^\pi = (I - \gamma P_\pi)^{-1} r_\pi.$$
+$$V^\pi = (I - \gamma P\_\pi)^{-1} r\_\pi.$$
 
 <p align="right">(14.2.11)</p>
 
 <a id="eq_policy_value_solve" name="eq_policy_value_solve"></a>
 
-The matrix $I - \gamma P_\pi$ is invertible for $\gamma \lt  1$, because $\gamma P_\pi$ shrinks every vector in the sup norm; exercise [Policy evaluation as a linear system](#ex_value-iter-linear-system) reads its inverse as discounted visit counts. For a table, one linear solve gives $V^\pi$ exactly. The sweeps do the same work one contraction at a time, and they are the form that extends to problems too large to solve directly. We add the solve to `TabularMDP`:
+The matrix $I - \gamma P\_\pi$ is invertible for $\gamma \lt  1$, because $\gamma P\_\pi$ shrinks every vector in the sup norm; exercise [Policy evaluation as a linear system](#ex_value-iter-linear-system) reads its inverse as discounted visit counts. For a table, one linear solve gives $V^\pi$ exactly. The sweeps do the same work one contraction at a time, and they are the form that extends to problems too large to solve directly. We add the solve to `TabularMDP`:
 
 <a id="value-iter-policy-evaluation-1" name="value-iter-policy-evaluation-1"></a>
 
@@ -953,13 +953,13 @@ print(f'V(s0) for the uniformly random policy, solved exactly: '
       f'{mdp.policy_value(uniform)[0]:.4f}')
 ```
 
-Both methods give $0.0078$. The `einsum` forms $P_\pi$ by averaging the kernel's rows over the actions with the policy's probabilities. The solve needs $\gamma \lt  1$ on these arrays: `from_gym` stores each terminal state as a state whose actions lead back to itself, so at $\gamma = 1$ the matrix $I - P_\pi$ has a zero row there and is singular. Quantities at $\gamma = 1$, such as probabilities of reaching the goal, therefore use the sweeps.
+Both methods give $0.0078$. The `einsum` forms $P\_\pi$ by averaging the kernel's rows over the actions with the policy's probabilities. The solve needs $\gamma \lt  1$ on these arrays: `from_gym` stores each terminal state as a state whose actions lead back to itself, so at $\gamma = 1$ the matrix $I - P\_\pi$ has a zero row there and is singular. Quantities at $\gamma = 1$, such as probabilities of reaching the goal, therefore use the sweeps.
 
 #### Policy Iteration and Generalized Policy Iteration <a id="subsec_vi_policy_iteration" name="subsec_vi_policy_iteration"></a>
 
-Evaluation and the greedy step together suggest a different algorithm, due to Howard (1960): evaluate the current policy exactly, act greedily with respect to its values, and repeat. The greedy step rests on the inequality $\max_a Q^\pi(s, a) \geq V^\pi(s)$ from the start of the section, applied at every state at once.
+Evaluation and the greedy step together suggest a different algorithm, due to Howard (1960): evaluate the current policy exactly, act greedily with respect to its values, and repeat. The greedy step rests on the inequality $\max\_a Q^\pi(s, a) \geq V^\pi(s)$ from the start of the section, applied at every state at once.
 
-**Proposition (policy improvement).** *Let $\pi$ be any policy and let $\pi'$ be greedy with respect to $V^\pi$, that is, $\pi'(s) = \mathrm{argmax}_a \big[ r(s, a) + \gamma \sum_{s'} P(s' \mid s, a) V^\pi(s') \big]$. Then $V^{\pi'}(s) \geq V^\pi(s)$ at every state, and if equality holds everywhere, then both policies are optimal.*
+**Proposition (policy improvement).** *Let $\pi$ be any policy and let $\pi'$ be greedy with respect to $V^\pi$, that is, $\pi'(s) = \mathrm{argmax}\_a \big[ r(s, a) + \gamma \sum\_{s'} P(s' \mid s, a) V^\pi(s') \big]$. Then $V^{\pi'}(s) \geq V^\pi(s)$ at every state, and if equality holds everywhere, then both policies are optimal.*
 
 **Proof.** Greediness says that one step of $\pi'$ followed by the values of $\pi$ is at least as good as one step of $\pi$: $\mathcal{T}^{\pi'} V^\pi = \mathcal{T} V^\pi \geq \mathcal{T}^\pi V^\pi = V^\pi$. The operator $\mathcal{T}^{\pi'}$ is monotone, since its coefficients are probabilities: $V \leq U$ at every state implies $\mathcal{T}^{\pi'} V \leq \mathcal{T}^{\pi'} U$. Applying it repeatedly gives $V^\pi \leq \mathcal{T}^{\pi'} V^\pi \leq (\mathcal{T}^{\pi'})^2 V^\pi \leq \cdots$, and the sequence converges to the unique fixed point of $\mathcal{T}^{\pi'}$, which is $V^{\pi'}$. If $V^{\pi'} = V^\pi$, the first line reads $\mathcal{T}V^\pi = V^\pi$, so $V^\pi$ solves the optimality equation; its only solution is $V^\ast$, so $\pi$ is optimal. $\blacksquare$
 
@@ -1034,7 +1034,7 @@ The variable `discount` holds $\gamma^t$ for the current step, and an episode en
 
 #### Success Rates <a id="success-rates" name="success-rates"></a>
 
-The same probability can be computed from the model. At $\gamma = 1$, $k$ sweeps of policy evaluation from $V_0 = 0$ add up the expected rewards of the first $k$ steps. The only reward is the one for entering the goal, so the $k$-th iterate at $s_0$ is the probability of reaching the goal within $k$ steps, and $k = 100$ matches the simulator's limit. We build the model with $\gamma = 1$ as `lake1` and compute the probability for $\pi^\ast$, for `shortest` and for the uniform policy, each with a 2,000-episode Monte Carlo estimate beside it:
+The same probability can be computed from the model. At $\gamma = 1$, $k$ sweeps of policy evaluation from $V\_0 = 0$ add up the expected rewards of the first $k$ steps. The only reward is the one for entering the goal, so the $k$-th iterate at $s\_0$ is the probability of reaching the goal within $k$ steps, and $k = 100$ matches the simulator's limit. We build the model with $\gamma = 1$ as `lake1` and compute the probability for $\pi^\ast$, for `shortest` and for the uniform policy, each with a 2,000-episode Monte Carlo estimate beside it:
 
 <a id="value-iter-what-the-optimal-policy-looks-like-on-ice-2" name="value-iter-what-the-optimal-policy-looks-like-on-ice-2"></a>
 
@@ -1056,7 +1056,7 @@ The optimal policy reaches the goal within 100 steps with probability $0.730$, t
 
 #### Commands That Turn Away from the Goal <a id="commands-that-turn-away-from-the-goal" name="commands-that-turn-away-from-the-goal"></a>
 
-Why does the shortest path fail so badly? We look at each of the eleven frozen cells where the agent acts and ask two things: where the command of $\pi^\ast$ points, and how likely each policy's command is to move the agent into a hole on the next step. The direction is read from the calm-ice values: a command moves toward the goal if its calm-ice successor has a larger value `V_calm`, into a wall if the successor is the cell itself, and away from the goal otherwise; a move into a hole or the goal counts as away, since both have value zero on calm ice. The array `risk[s, a]` holds the one-step hole probability $\sum_{s' \textrm{ a hole}} P(s' \mid s, a)$:
+Why does the shortest path fail so badly? We look at each of the eleven frozen cells where the agent acts and ask two things: where the command of $\pi^\ast$ points, and how likely each policy's command is to move the agent into a hole on the next step. The direction is read from the calm-ice values: a command moves toward the goal if its calm-ice successor has a larger value `V_calm`, into a wall if the successor is the cell itself, and away from the goal otherwise; a move into a hole or the goal counts as away, since both have value zero on calm ice. The array `risk[s, a]` holds the one-step hole probability $\sum\_{s' \textrm{ a hole}} P(s' \mid s, a)$:
 
 <a id="value-iter-what-the-optimal-policy-looks-like-on-ice-3" name="value-iter-what-the-optimal-policy-looks-like-on-ice-3"></a>
 
@@ -1077,7 +1077,7 @@ The optimal policy moves toward the goal in only two cells, 9 and 13. In five ce
 
 In four cells, 2, 6, 8 and 10, the optimal policy points away from the goal. At cells 8 and 10 the commands toward the goal can lead into a hole, 12 below cell 8 and 11 beside cell 10; *up* at 8 and *left* at 10 cannot, and *left* at 10 still slides the agent down to cell 14 one time in three. At cell 6 every command risks a hole, since holes lie on both sides. *Left* and *right* risk one third, *up* and *down* two thirds, and $\pi^\ast$ takes one of the two least risky commands, which tie; `argmax` picks *left*, and *right* would point toward the goal. It commands the move into hole 5, which happens one time in three, because both of its slips land on safe cells, while both slips of *up* and *down* land in holes. At cell 2 no command risks a hole, and *left* wins because it cannot slip the agent into the corner cell 3, the least valuable cell of the top row, from which every route passes back through cell 2.
 
-Over all eleven cells the risk of the optimal command is the least available, and it is zero everywhere except at cell 6. The shortest-path policy takes a risk of one third at cells 1, 3, 4, 8 and 10 and of two thirds at cell 6. These one-step risks do not yet say where episodes end, because that also depends on how often each cell is visited. For a deterministic policy $\pi$, let $P_\pi$ be the kernel under $\pi$ with the rows of the terminal states set to zero, so that the process stops there. Both policies studied here end every episode with probability one, so $I - P_\pi$ is invertible, and the expected numbers of visits to the states, starting from $s_0 = 0$, form the row of $(I - P_\pi)^{-1}$ that belongs to $s_0$, which the function `falls` obtains by solving the transposed system. Visits times the hole risk of the command in each cell give the probability that the episode ends in a hole from that cell:
+Over all eleven cells the risk of the optimal command is the least available, and it is zero everywhere except at cell 6. The shortest-path policy takes a risk of one third at cells 1, 3, 4, 8 and 10 and of two thirds at cell 6. These one-step risks do not yet say where episodes end, because that also depends on how often each cell is visited. For a deterministic policy $\pi$, let $P\_\pi$ be the kernel under $\pi$ with the rows of the terminal states set to zero, so that the process stops there. Both policies studied here end every episode with probability one, so $I - P\_\pi$ is invertible, and the expected numbers of visits to the states, starting from $s\_0 = 0$, form the row of $(I - P\_\pi)^{-1}$ that belongs to $s\_0$, which the function `falls` obtains by solving the transposed system. Visits times the hole risk of the command in each cell give the probability that the episode ends in a hole from that cell:
 
 <a id="value-iter-the-optimal-policy-on-slippery-ice-1" name="value-iter-the-optimal-policy-on-slippery-ice-1"></a>
 
@@ -1106,7 +1106,7 @@ Without a time limit the optimal policy falls into a hole with probability $0.22
 
 Averaged over the next state, the bonus adds $0.3$ times the probability of moving closer to the expected reward:
 
-$$\tilde r(s, a) = r(s, a) + 0.3 \sum_{s'} P(s' \mid s, a)\\, \mathbf{1}\big(\ell(s') \lt  \ell(s)\big).$$
+$$\tilde r(s, a) = r(s, a) + 0.3 \sum\_{s'} P(s' \mid s, a)\\, \mathbf{1}\big(\ell(s') \lt  \ell(s)\big).$$
 
 The cell builds this reward for bonuses of $0.3$, $0.1$ and $0$, finds the optimal policy of each shaped MDP by value iteration, and evaluates that policy under the original reward with `policy_value`. The row with bonus $0$ is the original problem:
 
@@ -1146,15 +1146,15 @@ $$\tilde V^\pi(s) = V^\pi(s) - \Phi(s), \qquad \tilde Q^\pi(s, a) = Q^\pi(s, a) 
 
 **Proof.** Along any trajectory the shaping terms of the first $T$ steps telescope:
 
-$$\sum_{t=0}^{T-1} \gamma^t \big( \gamma \Phi(s_{t+1}) - \Phi(s_t) \big) = \gamma^T \Phi(s_T) - \Phi(s_0).$$
+$$\sum\_{t=0}^{T-1} \gamma^t \big( \gamma \Phi(s\_{t+1}) - \Phi(s\_t) \big) = \gamma^T \Phi(s\_T) - \Phi(s\_0).$$
 
-As $T \to \infty$ the first term vanishes, because $\Phi$ is bounded and $\gamma \lt  1$. The shaped return of every trajectory is therefore its original return minus $\Phi(s_0)$. Taking expectations under $\pi$ from $s$ gives the first identity, and from $(s, a)$ the second. At each state the shift $\Phi(s)$ is the same for every policy and every action, so the ordering of policies and the maximizing actions of $Q^\ast(s, \cdot)$ are unchanged. $\blacksquare$
+As $T \to \infty$ the first term vanishes, because $\Phi$ is bounded and $\gamma \lt  1$. The shaped return of every trajectory is therefore its original return minus $\Phi(s\_0)$. Taking expectations under $\pi$ from $s$ gives the first identity, and from $(s, a)$ the second. At each state the shift $\Phi(s)$ is the same for every policy and every action, so the ordering of policies and the maximizing actions of $Q^\ast(s, \cdot)$ are unchanged. $\blacksquare$
 
 Thus a potential changes every value, but every policy feels the change equally, and the comparison between policies, which is all that optimization uses, stays the same. Exercise [Potential-based shaping](#ex_mdp-reward-design-its-failure)c checks $\tilde V^\ast = V^\ast - \Phi$ on the lake. Ng et al. (1999) also proved a converse. If an added term $F(s, a, s')$ is not a difference of potentials, then there are a kernel and a reward on the same states and actions for which no optimal policy of the shaped MDP is optimal for the original one. The approach bonus is such a term, and the slippery lake is such an MDP.
 
 If a potential cannot change the optimal policy, why use one? For exact planning there is no reason, since value iteration finds the same policy with or without it. The purpose is a learner that sees only sampled transitions. A potential that rises toward the goal, such as $\Phi = -0.3\\,\ell$, spreads the goal's reward over the route, so that a learner receives a signal on every move instead of only on the last one.
 
-The proof used one property of `TabularMDP`: its terminal states are absorbing, so trajectories continue forever and the term $\gamma^T \Phi(s_T)$ vanishes in the limit. A simulator stops at the first terminal state instead. If that happens after $T$ steps, the shaped return of the episode is its original return plus $\gamma^T \Phi(s_T) - \Phi(s_0)$. The term $\gamma^T \Phi(s_T)$ depends on which terminal state the episode ends in, and when, so it can change which policy is best, unless $\Phi$ is zero at every terminal state. This is the condition that [Section 14.1](#sec_mdp) stated in words. The potential $\Phi = -0.3\\,\ell$ is zero at the goal but negative at the holes. In a simulator it would therefore charge the agent for falling in, more for an early fall than for a late one, a penalty the original task does not contain.
+The proof used one property of `TabularMDP`: its terminal states are absorbing, so trajectories continue forever and the term $\gamma^T \Phi(s\_T)$ vanishes in the limit. A simulator stops at the first terminal state instead. If that happens after $T$ steps, the shaped return of the episode is its original return plus $\gamma^T \Phi(s\_T) - \Phi(s\_0)$. The term $\gamma^T \Phi(s\_T)$ depends on which terminal state the episode ends in, and when, so it can change which policy is best, unless $\Phi$ is zero at every terminal state. This is the condition that [Section 14.1](#sec_mdp) stated in words. The potential $\Phi = -0.3\\,\ell$ is zero at the goal but negative at the holes. In a simulator it would therefore charge the agent for falling in, more for an early fall than for a late one, a penalty the original task does not contain.
 
 Everything in this section read the table $P$: every backup averaged over the next states with their exact probabilities. We can now compute the value of every state and every command of a known finite MDP, find an optimal policy with a certificate, and check what a change of reward does to it. A learning agent is rarely given the table. It sees one transition at a time, the one its own action produced. [Section 14.3](#sec_qlearning) asks whether values and an optimal policy can be learned from such samples alone.
 
@@ -1165,35 +1165,35 @@ Dynamic programming computes the best policy of a known MDP from the values of i
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
 1. <a id="ex_value-iter-linear-system" name="ex_value-iter-linear-system"></a>[code] **Policy evaluation as a linear system.** By
-   [Eq. 14.2.11](#eq_policy_value_solve), $V^\pi = M_\pi r_\pi$ with
-   $M_\pi = (I - \gamma P_\pi)^{-1}$.
-    1. Show that $I - \gamma P_\pi$ is invertible for $0 \leq \gamma \lt  1$ and
-       that $M_\pi = \sum_{t \geq 0} \gamma^t P_\pi^t$.
-    1. Interpret the entry $M_\pi(s, s')$ in terms of the visits to $s'$ by an
+   [Eq. 14.2.11](#eq_policy_value_solve), $V^\pi = M\_\pi r\_\pi$ with
+   $M\_\pi = (I - \gamma P\_\pi)^{-1}$.
+    1. Show that $I - \gamma P\_\pi$ is invertible for $0 \leq \gamma \lt  1$ and
+       that $M\_\pi = \sum\_{t \geq 0} \gamma^t P\_\pi^t$.
+    1. Interpret the entry $M\_\pi(s, s')$ in terms of the visits to $s'$ by an
        agent that starts at $s$ and follows $\pi$ in the terminating process
        of problem [Discount as termination](#ex_mdp-discount-as-termination)b
-       of [Section 14.1](#sec_mdp). Conclude that every row of $M_\pi$ sums to
-       $1/(1-\gamma)$, so that $(1 - \gamma) M_\pi(s, \cdot)$ is a
+       of [Section 14.1](#sec_mdp). Conclude that every row of $M\_\pi$ sums to
+       $1/(1-\gamma)$, so that $(1 - \gamma) M\_\pi(s, \cdot)$ is a
        distribution over states, the *discounted state-visitation
        distribution* of $\pi$ from $s$. Write $V^\pi(s)$ as $1/(1-\gamma)$
-       times the expectation of $r_\pi$ under this distribution.
-    1. Compute $M_\pi$ for the policy `uniform` on the slippery lake and check
-       that $M_\pi r_\pi$ reproduces the start-state value $0.0078$ printed by
+       times the expectation of $r\_\pi$ under this distribution.
+    1. Compute $M\_\pi$ for the policy `uniform` on the slippery lake and check
+       that $M\_\pi r\_\pi$ reproduces the start-state value $0.0078$ printed by
        `policy_evaluation`. Episodes of this policy last fewer than eight steps
        on average, yet the row of the start state sums to $20$. Where does the
        rest of the mass sit?
 1. <a id="ex_value-iter-certificate" name="ex_value-iter-certificate"></a>**Stopping certificate.** The certificate [Eq. 14.2.9](#eq_vi_certificate) bounds
-   the unobservable error $\\|V_k - V^\ast\\|_\infty$ by the observable change
-   $\\|V_k - V_{k-1}\\|_\infty$.
+   the unobservable error $\\|V\_k - V^\ast\\|\_\infty$ by the observable change
+   $\\|V\_k - V\_{k-1}\\|\_\infty$.
     1. Derive it from the contraction proposition of
        [Convergence via Contraction](#subsec_vi_contraction) by bounding the tail
-       $\sum_{j \geq k} \\|V_{j+1} - V_j\\|_\infty$ of a telescoping sum. How
+       $\sum\_{j \geq k} \\|V\_{j+1} - V\_j\\|\_\infty$ of a telescoping sum. How
        small must the sweep-to-sweep change be to guarantee an error below a
        given tolerance?
     1. Derive an a priori bound that fixes the number of sweeps before value
        iteration starts and uses only $\gamma$, the tolerance and
-       $\\|V_1 - V_0\\|_\infty$. Evaluate it for the slippery lake with
-       $V_0 = 0$ and a tolerance of $10^{-6}$, and compare it with the $164$
+       $\\|V\_1 - V\_0\\|\_\infty$. Evaluate it for the slippery lake with
+       $V\_0 = 0$ and a tolerance of $10^{-6}$, and compare it with the $164$
        sweeps that the certificate needed in the value iteration of
        [Value Iteration](#subsec_vi_value_iteration) on this lake.
 1. <a id="ex_value-iter-undiscounted-lake" name="ex_value-iter-undiscounted-lake"></a>**The undiscounted lake.** The contraction proposition of
@@ -1205,14 +1205,14 @@ Dynamic programming computes the best policy of a known MDP from the values of i
        still show? Then show that whenever the operator $\mathcal{T}$ of
        [Eq. 14.2.7](#eq_bellman_operator) has a fixed point at $\gamma = 1$, it has
        infinitely many.
-    1. Show that value iteration from $V_0 = 0$ at $\gamma = 1$ produces a
-       nondecreasing sequence $V_0 \leq V_1 \leq V_2 \leq \cdots$ that is
-       bounded by one, so that it converges. What does $V_k(s)$ measure?
-    1. Construct a two-state MDP with a single action on which $V_k$ grows
+    1. Show that value iteration from $V\_0 = 0$ at $\gamma = 1$ produces a
+       nondecreasing sequence $V\_0 \leq V\_1 \leq V\_2 \leq \cdots$ that is
+       bounded by one, so that it converges. What does $V\_k(s)$ measure?
+    1. Construct a two-state MDP with a single action on which $V\_k$ grows
        without bound at $\gamma = 1$. Which property of FrozenLake used in
        part b does it lack?
-1. [code] **In-place sweeps.** ● `value_iteration` computes all of $V_{k+1}$
-   from $V_k$. An *in-place* sweep instead visits the states in a fixed order
+1. [code] **In-place sweeps.** ● `value_iteration` computes all of $V\_{k+1}$
+   from $V\_k$. An *in-place* sweep instead visits the states in a fixed order
    and overwrites $V(s)$ immediately, so that states later in the same sweep
    already use the new values.
     1. Show that an in-place sweep is a $\gamma$-contraction in the sup norm
@@ -1235,18 +1235,18 @@ Dynamic programming computes the best policy of a known MDP from the values of i
    $\gamma = 0.95$. From sweep 14 on, the greedy
    policy of every iterate is `pi_star`.
     1. Show that from then on the error obeys the linear recursion
-       $V_{k+1} - V^\ast = \gamma P_{\pi^\ast} (V_k - V^\ast)$, with $P_{\pi^\ast}$ the
+       $V\_{k+1} - V^\ast = \gamma P\_{\pi^\ast} (V\_k - V^\ast)$, with $P\_{\pi^\ast}$ the
        kernel under $\pi^\ast$ of [Eq. 14.2.11](#eq_policy_value_solve), and that the
        error is zero at the holes and the goal. Conclude that the asymptotic
-       rate is the spectral radius $\rho$ of $\gamma P_{\pi^\ast}$ restricted to
+       rate is the spectral radius $\rho$ of $\gamma P\_{\pi^\ast}$ restricted to
        the nonterminal states, and compute $\rho$.
     1. Compute $\rho$ at $\gamma = 0.999$, using the optimal policy at that
        discount, and predict the number of sweeps that value iteration needs
        to reach an error of $10^{-6}$. The guarantee
-       $\gamma^k \\|V_0 - V^\ast\\|_\infty$ needs more than $13{,}000$ sweeps. Check
+       $\gamma^k \\|V\_0 - V^\ast\\|\_\infty$ needs more than $13{,}000$ sweeps. Check
        the prediction with `value_iteration`. Which property of FrozenLake makes
        $\rho$ smaller than $\gamma$?
-    1. The rule $\\|V_k - V_{k-1}\\|_\infty \leq 10^{-6}$ of
+    1. The rule $\\|V\_k - V\_{k-1}\\|\_\infty \leq 10^{-6}$ of
        [Value Iteration](#subsec_vi_value_iteration) stops at sweep 128. There the true
        error was $11.7$ times the sweep-to-sweep change, well below
        the certificate's factor $\gamma/(1-\gamma) = 19$. Show that an error
@@ -1259,13 +1259,13 @@ Dynamic programming computes the best policy of a known MDP from the values of i
    performance-difference lemma (Kakade & Langford, 2002), measures the
    gain. For a policy $\pi'$, let $\mathcal{T}^{\pi'}$ be the
    policy-evaluation operator of [Eq. 14.2.10](#eq_policy_eval) for $\pi'$, and let
-   $M_{\pi'}$ be the matrix of problem [Policy evaluation as a linear system](#ex_value-iter-linear-system).
+   $M\_{\pi'}$ be the matrix of problem [Policy evaluation as a linear system](#ex_value-iter-linear-system).
     1. Show that for any two policies $\pi$ and $\pi'$
 
-       $$V^{\pi'} - V^\pi = M_{\pi'} \big( \mathcal{T}^{\pi'} V^\pi - V^\pi \big),$$
+       $$V^{\pi'} - V^\pi = M\_{\pi'} \big( \mathcal{T}^{\pi'} V^\pi - V^\pi \big),$$
 
        and that
-       $(\mathcal{T}^{\pi'} V^\pi - V^\pi)(s) = \sum_a \pi'(a \mid s)\\, \big[ Q^\pi(s, a) - V^\pi(s) \big]$.
+       $(\mathcal{T}^{\pi'} V^\pi - V^\pi)(s) = \sum\_a \pi'(a \mid s)\\, \big[ Q^\pi(s, a) - V^\pi(s) \big]$.
     1. Use the identity to reprove the policy-improvement proposition. Show
        that the improvement is strict at every state $s$ with
        $Q^\pi(s, \pi'(s)) \gt  V^\pi(s)$.
@@ -1296,7 +1296,7 @@ Dynamic programming computes the best policy of a known MDP from the values of i
        `dist`, and average the shaped reward over the next state, which gives
        at every state
 
-        $$\tilde r(s, a) = r(s, a) + \sum_{s'} P(s' \mid s, a)\\,[\gamma \Phi(s') - \Phi(s)].$$
+        $$\tilde r(s, a) = r(s, a) + \sum\_{s'} P(s' \mid s, a)\\,[\gamma \Phi(s') - \Phi(s)].$$
 
        Check that the values $\tilde V$ that `value_iteration` returns
        satisfy $\tilde V(s) = V^\ast(s) - \Phi(s)$ at every state, and that the
@@ -1319,21 +1319,21 @@ Dynamic programming computes the best policy of a known MDP from the values of i
    value-iteration sweep costs $|\mathcal{S}||\mathcal{A}|$ backups and an
    evaluation sweep of a deterministic policy costs $|\mathcal{S}|$.
    *Modified policy iteration* (Puterman, 1994) interpolates between
-   the two algorithms. It starts from $U_0 = 0$. Round $k$ performs one
-   value-iteration sweep, which also yields the greedy policy $\pi_k$ of
-   $U_k$, followed by $m$ sweeps of [Eq. 14.2.10](#eq_policy_eval) for $\pi_k$ that
-   start from the current table. With the operator $\mathcal{T}^{\pi_k}$ of
+   the two algorithms. It starts from $U\_0 = 0$. Round $k$ performs one
+   value-iteration sweep, which also yields the greedy policy $\pi\_k$ of
+   $U\_k$, followed by $m$ sweeps of [Eq. 14.2.10](#eq_policy_eval) for $\pi\_k$ that
+   start from the current table. With the operator $\mathcal{T}^{\pi\_k}$ of
    [Eq. 14.2.10](#eq_policy_eval), a round reads
-   $U_{k+1} = (\mathcal{T}^{\pi_k})^{m+1} U_k$. With $m = 0$ it is value
+   $U\_{k+1} = (\mathcal{T}^{\pi\_k})^{m+1} U\_k$. With $m = 0$ it is value
    iteration, and as $m \to \infty$ it becomes policy iteration.
-    1. Let $V_k = \mathcal{T}^k U_0$ be the iterates of value iteration. Show
-       that $\mathcal{T} U_0 \geq U_0$ implies
-       $V_k \leq U_k \leq U_{k+1} \leq V^\ast$ for every $k$ and every $m$, and
+    1. Let $V\_k = \mathcal{T}^k U\_0$ be the iterates of value iteration. Show
+       that $\mathcal{T} U\_0 \geq U\_0$ implies
+       $V\_k \leq U\_k \leq U\_{k+1} \leq V^\ast$ for every $k$ and every $m$, and
        check that the premise holds on FrozenLake. Conclude that after the
        same number of rounds, modified policy iteration is never further from
        $V^\ast$ than value iteration.
     1. Implement modified policy iteration and plot the error
-       $\\|U - V^\ast\\|_\infty$ of the current table $U$ after every sweep
+       $\\|U - V^\ast\\|\_\infty$ of the current table $U$ after every sweep
        against the cumulative number of backups for
        $m \in \\{0, 1, 5, 20, 100\\}$ on the slippery $4 \times 4$ and
        $8 \times 8$ maps at $\gamma = 0.95$.
@@ -1379,7 +1379,7 @@ Value iteration in [Section 14.2](#sec_valueiter) repeated one operation, the Be
 
 $$
 \begin{aligned}
-(\mathcal{T}Q)(s, a) &= r(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a) \max_{a' \in \mathcal{A}} Q(s', a'), \\
+(\mathcal{T}Q)(s, a) &= r(s, a) + \gamma \sum\_{s' \in \mathcal{S}} P(s' \mid s, a) \max\_{a' \in \mathcal{A}} Q(s', a'), \\
 &\quad \textrm{for all } s \in \mathcal{S},\ a \in \mathcal{A}.
 \end{aligned}
 $$
@@ -1390,13 +1390,13 @@ $$
 
 Each entry of $\mathcal{T}Q$ is the expected immediate reward plus the discounted value of acting greedily on $Q$ from wherever the agent lands. Its fixed point is $Q^\ast$, and repeated application converges to $Q^\ast$ from any table, because $\mathcal{T}$ shrinks the largest difference between two tables by the factor $\gamma$, the contraction argument of [Section 14.2](#sec_valueiter) applied to action values.
 
-The model enters the backup in one place, the average over the successor $s'$. An average can be estimated from samples. Suppose the agent stands at $s$, commands $a$, receives reward $r$ and lands in $s'$. The number $r + \gamma \max_{a'} Q(s', a')$ is random. On the lake the reward, too, depends on where the agent lands. Averaged over the successor and the reward, the number equals $(\mathcal{T}Q)(s, a)$. One transition is therefore an unbiased one-sample estimate of one entry of the backup.
+The model enters the backup in one place, the average over the successor $s'$. An average can be estimated from samples. Suppose the agent stands at $s$, commands $a$, receives reward $r$ and lands in $s'$. The number $r + \gamma \max\_{a'} Q(s', a')$ is random. On the lake the reward, too, depends on where the agent lands. Averaged over the successor and the reward, the number equals $(\mathcal{T}Q)(s, a)$. One transition is therefore an unbiased one-sample estimate of one entry of the backup.
 
-This is why model-free control learns $Q$ rather than $V$. The state-value backup $V(s) \leftarrow \max_a [r(s, a) + \gamma \sum_{s'} P(s' \mid s, a) V(s')]$ puts the maximum outside the average over $s'$. One transition shows what one action did and says nothing about the brackets of the other actions, so it cannot estimate their maximum. In the $Q$ form each action has its own entry, the average sits inside that entry, and the maximum acts only on numbers the table already holds. The same form makes the greedy policy $\mathrm{argmax}_a Q(s, a)$ a lookup in one row of the table, again without the model.
+This is why model-free control learns $Q$ rather than $V$. The state-value backup $V(s) \leftarrow \max\_a [r(s, a) + \gamma \sum\_{s'} P(s' \mid s, a) V(s')]$ puts the maximum outside the average over $s'$. One transition shows what one action did and says nothing about the brackets of the other actions, so it cannot estimate their maximum. In the $Q$ form each action has its own entry, the average sits inside that entry, and the maximum acts only on numbers the table already holds. The same form makes the greedy policy $\mathrm{argmax}\_a Q(s, a)$ a lookup in one row of the table, again without the model.
 
 Q-learning moves the visited entry a fraction $\alpha$ of the way toward the sample, which is called its *target*:
 
-$$Q(s, a) \leftarrow (1 - \alpha)\\, Q(s, a) + \alpha \big( r + \gamma \max_{a'} Q(s', a') \big).$$
+$$Q(s, a) \leftarrow (1 - \alpha)\\, Q(s, a) + \alpha \big( r + \gamma \max\_{a'} Q(s', a') \big).$$
 
 <p align="right">(14.3.2)</p>
 
@@ -1404,7 +1404,7 @@ $$Q(s, a) \leftarrow (1 - \alpha)\\, Q(s, a) + \alpha \big( r + \gamma \max_{a'}
 
 The step size $\alpha \in (0, 1]$ says how far to move: $\alpha = 1$ replaces the entry by the target, and a small $\alpha$ averages many targets. Because the target is built from the table's own estimate at the next state, the update is said to *bootstrap*. Rearranged, the change is proportional to a single number,
 
-$$\delta = r + \gamma \max_{a'} Q(s', a') - Q(s, a), \qquad Q(s, a) \leftarrow Q(s, a) + \alpha\\, \delta.$$
+$$\delta = r + \gamma \max\_{a'} Q(s', a') - Q(s, a), \qquad Q(s, a) \leftarrow Q(s, a) + \alpha\\, \delta.$$
 
 <p align="right">(14.3.3)</p>
 
@@ -1412,7 +1412,7 @@ $$\delta = r + \gamma \max_{a'} Q(s', a') - Q(s, a), \qquad Q(s, a) \leftarrow Q
 
 The number $\delta$ is the *temporal-difference error* (Sutton, 1988): what the pair appears to be worth one step later, minus what the table said before the step. Panel (d) of Figure: Backup diagrams draws the substitution. The exact backup sums over every successor; the sampled one follows the single observed transition and keeps the maximum at the next state.
 
-Bootstrapping is a choice. *Monte Carlo* estimation waits until the episode ends and uses the realized return as the target for $Q(s_t, a_t)$. That target is unbiased for the value of the policy that generated the episode, but it carries the randomness of every later transition. A *temporal-difference* target looks one step ahead and trusts the table for the rest. It is biased while the table is inaccurate and usually far less variable (Sutton, 1988; Sutton & Barto, 2018). Q-learning adds the maximum to the one-step target, and with it estimates $Q^\ast$ instead of the value of the data-collecting policy.
+Bootstrapping is a choice. *Monte Carlo* estimation waits until the episode ends and uses the realized return as the target for $Q(s\_t, a\_t)$. That target is unbiased for the value of the policy that generated the episode, but it carries the randomness of every later transition. A *temporal-difference* target looks one step ahead and trusts the table for the rest. It is biased while the table is inaccurate and usually far less variable (Sutton, 1988; Sutton & Barto, 2018). Q-learning adds the maximum to the one-step target, and with it estimates $Q^\ast$ instead of the value of the data-collecting policy.
 
 #### One Transition by Hand <a id="one-transition-by-hand" name="one-transition-by-hand"></a>
 
@@ -1420,7 +1420,7 @@ Start from a table of zeros on the slippery lake, with $\gamma = 0.95$ and, for 
 
 $$Q(14, \textrm{right}) \leftarrow 0.5 \cdot 0 + 0.5 \cdot 1 = 0.5.$$
 
-Nothing else in the table changes. Later the agent stands on cell $13$, commands *right*, and slides to $14$. Its target is $0 + 0.95 \cdot \max_{a'} Q(14, a') = 0.95 \cdot 0.5 = 0.475$, so $Q(13, \textrm{right}) \leftarrow 0.5 \cdot 0.475 \approx 0.24$. Before the update at $14$, the same transition from $13$ would have taught the agent nothing. Value thus flows backward from the goal one cell per visit, along the transitions the agent happens to make. Value iteration moved it one cell per sweep, along all transitions at once.
+Nothing else in the table changes. Later the agent stands on cell $13$, commands *right*, and slides to $14$. Its target is $0 + 0.95 \cdot \max\_{a'} Q(14, a') = 0.95 \cdot 0.5 = 0.475$, so $Q(13, \textrm{right}) \leftarrow 0.5 \cdot 0.475 \approx 0.24$. Before the update at $14$, the same transition from $13$ would have taught the agent nothing. Value thus flows backward from the goal one cell per visit, along the transitions the agent happens to make. Value iteration moved it one cell per sweep, along all transitions at once.
 
 The targets are noisy. If the agent next commands *right* on $14$ and slips up to cell $10$, whose entries are still zero, the target is $0$ and $Q(14, \textrm{right}) \leftarrow 0.25$. The entry jumps between targets of $1$ and $0$, and later between values bootstrapped from cells $10$ and $14$. Only the average of these targets is the backup, and how fast the step should shrink to form that average is the subject of the step sizes below.
 
@@ -1432,22 +1432,22 @@ $$\mathbb{E}[\delta \mid s, a] = (\mathcal{T}Q)(s, a) - Q(s, a).$$
 
 The expected update, $Q(s, a) \leftarrow Q(s, a) + \alpha \big((\mathcal{T}Q)(s, a) - Q(s, a)\big)$, is a damped step of value iteration on that one entry. Q-learning is value iteration executed one sampled entry at a time, each step perturbed by noise of mean zero.
 
-A reader who has fit regression models will object that the natural way to fit a table to targets is least squares. Given $N$ recorded transitions $(s_i, a_i, r_i, s_i')$, we could minimize the squared temporal-difference error by gradient descent,
+A reader who has fit regression models will object that the natural way to fit a table to targets is least squares. Given $N$ recorded transitions $(s\_i, a\_i, r\_i, s\_i')$, we could minimize the squared temporal-difference error by gradient descent,
 
-$$\ell(Q) = \frac{1}{N} \sum_{i=1}^{N} \Big( Q(s_i, a_i) - r_i - \gamma \max_{a'} Q(s_i', a') \Big)^2.$$
+$$\ell(Q) = \frac{1}{N} \sum\_{i=1}^{N} \Big( Q(s\_i, a\_i) - r\_i - \gamma \max\_{a'} Q(s\_i', a') \Big)^2.$$
 
 <p align="right">(14.3.4)</p>
 
 <a id="q_learning_optimization_problem" name="q_learning_optimization_problem"></a>
 
-The gradient of one term has two parts: one through $Q(s_i, a_i)$, and one through the maximum inside the target. The update [Eq. 14.3.3](#eq_td_error) keeps the first and drops the second, holding the target fixed. It is therefore called a *semi-gradient* step, and it is not gradient descent on $\ell$.
+The gradient of one term has two parts: one through $Q(s\_i, a\_i)$, and one through the maximum inside the target. The update [Eq. 14.3.3](#eq_td_error) keeps the first and drops the second, holding the target fixed. It is therefore called a *semi-gradient* step, and it is not gradient descent on $\ell$.
 
 Dropping the second part is what makes Q-learning correct. Suppose the data contain each pair $(s, a)$ with frequency $d(s, a)$, the visitation distribution of the data-collecting policy, and that there are infinitely many of them. Conditioning on $(s, a)$ splits each expected squared term into the square of its mean and the variance of the target:
 
 $$
 \begin{aligned}
-L(Q) &= \mathbb{E}_{(s, a) \sim d} \Big[ \big( Q(s, a) - (\mathcal{T}Q)(s, a) \big)^2 \Big] \\
-&\quad + \mathbb{E}_{(s, a) \sim d} \Big[ \textrm{Var} \big( r + \gamma \max_{a'} Q(s', a') \bigm| s, a \big) \Big].
+L(Q) &= \mathbb{E}\_{(s, a) \sim d} \Big[ \big( Q(s, a) - (\mathcal{T}Q)(s, a) \big)^2 \Big] \\
+&\quad + \mathbb{E}\_{(s, a) \sim d} \Big[ \textrm{Var} \big( r + \gamma \max\_{a'} Q(s', a') \bigm| s, a \big) \Big].
 \end{aligned}
 $$
 
@@ -1455,21 +1455,21 @@ $$
 
 <a id="eq_double_sampling" name="eq_double_sampling"></a>
 
-The first term is the squared Bellman residual and is zero at $Q^\ast$. The second is the variance of the target over the successor and the reward, and it depends on $Q$ whenever transitions are random. Minimizing $L$ trades a small residual against a less variable target, so its minimizer need not be $Q^\ast$. Three states show the direction of the distortion. From $s$, the only action leads with probability $1/2$ each to $u_1$, which pays $1$ and terminates, or to $u_2$, which pays $0$ and terminates; so $Q^\ast(u_1) = 1$, $Q^\ast(u_2) = 0$ and $Q^\ast(s) = \gamma/2$. The variance of the target at $s$ is $\gamma^2 (Q(u_1) - Q(u_2))^2/4$, and the minimizer of $L$ lowers it by pulling the two successor values toward each other, away from $1$ and $0$. Exercise [The double-sampling counterexample](#ex_qlearning-double-sampling-counterexample) computes how far.
+The first term is the squared Bellman residual and is zero at $Q^\ast$. The second is the variance of the target over the successor and the reward, and it depends on $Q$ whenever transitions are random. Minimizing $L$ trades a small residual against a less variable target, so its minimizer need not be $Q^\ast$. Three states show the direction of the distortion. From $s$, the only action leads with probability $1/2$ each to $u\_1$, which pays $1$ and terminates, or to $u\_2$, which pays $0$ and terminates; so $Q^\ast(u\_1) = 1$, $Q^\ast(u\_2) = 0$ and $Q^\ast(s) = \gamma/2$. The variance of the target at $s$ is $\gamma^2 (Q(u\_1) - Q(u\_2))^2/4$, and the minimizer of $L$ lowers it by pulling the two successor values toward each other, away from $1$ and $0$. Exercise [The double-sampling counterexample](#ex_qlearning-double-sampling-counterexample) computes how far.
 
 Residual-gradient methods descend the full gradient of the squared residual, and they meet the same difficulty (Baird, 1995). An unbiased estimate of that gradient needs two independent successors of the same pair, one for the target and one for the derivative, and an agent living through one trajectory sees one. This is the *double-sampling problem*. With deterministic transitions and rewards the variance term vanishes and the two approaches agree. Holding the target fixed returns with networks as a second, slowly updated copy of the network that computes the targets, the target network of [Section 15.4](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_dqn).
 
 #### Step Sizes and Convergence <a id="step-sizes-and-convergence" name="step-sizes-and-convergence"></a>
 
-The worked transition showed one entry receiving a stream of noisy targets $y_1, y_2, \ldots$. The plainest way to combine them is to average. With the step size $\alpha_n = 1/n$ at the $n$-th visit of the pair, the update reads $Q_n = Q_{n-1} + (y_n - Q_{n-1})/n = \big((n-1) Q_{n-1} + y_n\big)/n$, and by induction
+The worked transition showed one entry receiving a stream of noisy targets $y\_1, y\_2, \ldots$. The plainest way to combine them is to average. With the step size $\alpha\_n = 1/n$ at the $n$-th visit of the pair, the update reads $Q\_n = Q\_{n-1} + (y\_n - Q\_{n-1})/n = \big((n-1) Q\_{n-1} + y\_n\big)/n$, and by induction
 
-$$Q_n = \frac{1}{n} \sum_{k=1}^{n} y_k,$$
+$$Q\_n = \frac{1}{n} \sum\_{k=1}^{n} y\_k,$$
 
 the sample mean of the targets, whatever the initial value. If the targets were independent draws with a fixed mean, the entry would converge to that mean by the law of large numbers. Robbins and Monro gave conditions under which a decreasing step size has this effect in general (Robbins & Monro, 1951):
 
-$$\sum_{n=1}^{\infty} \alpha_n = \infty, \qquad \sum_{n=1}^{\infty} \alpha_n^2 \lt  \infty.$$
+$$\sum\_{n=1}^{\infty} \alpha\_n = \infty, \qquad \sum\_{n=1}^{\infty} \alpha\_n^2 \lt  \infty.$$
 
-The first condition lets the steps travel any distance, so the initial value is forgotten. The second makes the accumulated noise finite. The sample mean $\alpha_n = 1/n$ satisfies both. A constant step size violates the second, and its entry keeps fluctuating around the mean with a variance of order $\alpha$ for small $\alpha$.
+The first condition lets the steps travel any distance, so the initial value is forgotten. The second makes the accumulated noise finite. The sample mean $\alpha\_n = 1/n$ satisfies both. A constant step size violates the second, and its entry keeps fluctuating around the mean with a variance of order $\alpha$ for small $\alpha$.
 
 **Proposition (convergence of tabular Q-learning).** *Let the state and action sets be finite, the rewards bounded and $\gamma \lt  1$. If every pair $(s, a)$ is updated infinitely often and its step sizes satisfy the Robbins–Monro conditions, then $Q$ converges to $Q^\ast$ with probability one* (Watkins & Dayan, 1992; Jaakkola et al., 1994; Tsitsiklis, 1994).
 
@@ -1477,7 +1477,7 @@ Averaging alone does not prove this, because the targets are computed from the t
 
 On calm ice, where every command moves where it says, each pair has one successor and the target carries no transition noise. The update with a constant $\alpha$ is then a damped backup, $Q(s, a) \leftarrow (1 - \alpha) Q(s, a) + \alpha (\mathcal{T}Q)(s, a)$, which applied to all entries contracts with modulus $(1 - \alpha) + \alpha \gamma \lt  1$. A step as large as $\alpha = 0.9$ is then safe.
 
-The conditions concern the limit, not a finite budget. The sample mean gives every target the same weight, including the early ones computed from a table that was still mostly zero, which on the lake are far too small. With $\alpha_n = 1/n$ the number of updates Q-learning needs can grow exponentially in $1/(1 - \gamma)$, here $20$; with $\alpha_n = 1/n^\omega$ for $1/2 \lt  \omega \lt  1$ it grows only polynomially (EvenDar & Mansour, 2003). Below we test $\alpha_n = 1/(1 + n)$, the sample mean with the zero initial value counted as one more target. Our default, $\alpha_n = 1/(1 + 0.1\\, n)$, also satisfies both conditions, and its step approaches ten times that of the sample mean. It weights later targets more heavily, the $k$-th one in proportion to about $k^9$ (exercise [Step sizes under a finite budget](#ex_qlearning-step-sizes)), so the estimate follows the improving targets.
+The conditions concern the limit, not a finite budget. The sample mean gives every target the same weight, including the early ones computed from a table that was still mostly zero, which on the lake are far too small. With $\alpha\_n = 1/n$ the number of updates Q-learning needs can grow exponentially in $1/(1 - \gamma)$, here $20$; with $\alpha\_n = 1/n^\omega$ for $1/2 \lt  \omega \lt  1$ it grows only polynomially (EvenDar & Mansour, 2003). Below we test $\alpha\_n = 1/(1 + n)$, the sample mean with the zero initial value counted as one more target. Our default, $\alpha\_n = 1/(1 + 0.1\\, n)$, also satisfies both conditions, and its step approaches ten times that of the sample mean. It weights later targets more heavily, the $k$-th one in proportion to about $k^9$ (exercise [Step sizes under a finite budget](#ex_qlearning-step-sizes)), so the estimate follows the improving targets.
 
 #### Terminal Masking <a id="terminal-masking" name="terminal-masking"></a>
 
@@ -1486,7 +1486,7 @@ On an episodic task the target needs one correction. A terminal state, here a ho
 $$
 \begin{aligned}
 Q(s, a) &\leftarrow Q(s, a) \\
-&\quad + \alpha \Big( r + \gamma\\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big) \max_{a' \in \mathcal{A}} Q(s', a') - Q(s, a) \Big).
+&\quad + \alpha \Big( r + \gamma\\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big) \max\_{a' \in \mathcal{A}} Q(s', a') - Q(s, a) \Big).
 \end{aligned}
 $$
 
@@ -1509,9 +1509,9 @@ pi_star = Q_star.argmax(axis=1)
 
 #### The Behavior Policy <a id="the-behavior-policy" name="the-behavior-policy"></a>
 
-Q-learning needs a rule for choosing actions while it learns, its *behavior policy* $\pi_e$. Acting greedily on the current table fails in two ways. On a table of zeros every row is a four-way tie, and `np.argmax` returns the first index, so a greedy agent would always command *left* and never find the goal. And an action whose entry is currently low is never tried, so its entry is never updated, and the underestimate is permanent. The simplest repair acts at random with a small probability $\epsilon$:
+Q-learning needs a rule for choosing actions while it learns, its *behavior policy* $\pi\_e$. Acting greedily on the current table fails in two ways. On a table of zeros every row is a four-way tie, and `np.argmax` returns the first index, so a greedy agent would always command *left* and never find the goal. And an action whose entry is currently low is never tried, so its entry is never updated, and the underestimate is permanent. The simplest repair acts at random with a small probability $\epsilon$:
 
-$$\pi_e(a \mid s) = \begin{cases} 1 - \epsilon + \epsilon/|\mathcal{A}| & a = \mathrm{argmax}_{a'} Q(s, a'), \\\\ \epsilon/|\mathcal{A}| & \textrm{otherwise}. \end{cases}$$
+$$\pi\_e(a \mid s) = \begin{cases} 1 - \epsilon + \epsilon/|\mathcal{A}| & a = \mathrm{argmax}\_{a'} Q(s, a'), \\\\ \epsilon/|\mathcal{A}| & \textrm{otherwise}. \end{cases}$$
 
 <p align="right">(14.3.6)</p>
 
@@ -1649,7 +1649,7 @@ print(f'calm ice, 512 episodes ({calm_visits.sum():,.0f} steps), alpha = 0.9: '
       f'{d2l.evaluate(calm, lambda s, rng: int(table[s].argmax()), 100):.0%}')
 ```
 
-The calm-ice run takes about $3{,}500$ environment steps, against about $96{,}000$ for a run on slippery ice. In the rare run that fails, the agent has reached the goal too seldom for its value to flow back to the start, an exploration failure that [Section 14.4](20_chapter_reinforcement-learning-02-exploration.md#sec_exploration) studies. Transition noise, not the learning rule, sets most of the cost. On slippery ice the step size matters. We compare three schedules on the same seeds by tracking one entry, $Q(s_0, \textrm{left})$, whose exact value $0.180$ is the value of the start under $\pi^\ast$. The plot shows the median over seeds with a band from the smallest to the largest:
+The calm-ice run takes about $3{,}500$ environment steps, against about $96{,}000$ for a run on slippery ice. In the rare run that fails, the agent has reached the goal too seldom for its value to flow back to the start, an exploration failure that [Section 14.4](20_chapter_reinforcement-learning-02-exploration.md#sec_exploration) studies. Transition noise, not the learning rule, sets most of the cost. On slippery ice the step size matters. We compare three schedules on the same seeds by tracking one entry, $Q(s\_0, \textrm{left})$, whose exact value $0.180$ is the value of the start under $\pi^\ast$. The plot shows the median over seeds with a band from the smallest to the largest:
 
 <a id="qlearning-reading-the-curve-honestly-4" name="qlearning-reading-the-curve-honestly-4"></a>
 
@@ -1686,7 +1686,7 @@ The maximum in the target makes Q-learning learn about one policy while followin
 
 #### The Off-Policy Target and SARSA <a id="the-off-policy-target-and-sarsa" name="the-off-policy-target-and-sarsa"></a>
 
-The $\max_{a'}$ in [Eq. 14.3.3](#eq_td_error) evaluates a greedy continuation regardless of the action the behavior policy takes next at $s'$. Q-learning is therefore *off-policy*: it estimates the values of the greedy policy while the data come from the exploring policy $\pi_e$. The on-policy alternative bootstraps from the action $a'$ that the behavior policy actually selects at $s'$,
+The $\max\_{a'}$ in [Eq. 14.3.3](#eq_td_error) evaluates a greedy continuation regardless of the action the behavior policy takes next at $s'$. Q-learning is therefore *off-policy*: it estimates the values of the greedy policy while the data come from the exploring policy $\pi\_e$. The on-policy alternative bootstraps from the action $a'$ that the behavior policy actually selects at $s'$,
 
 $$\delta = r + \gamma\\, Q(s', a') - Q(s, a).$$
 
@@ -1694,22 +1694,22 @@ $$\delta = r + \gamma\\, Q(s', a') - Q(s, a).$$
 
 <a id="eq_qlearning_sarsa" name="eq_qlearning_sarsa"></a>
 
-The method is called *SARSA*, after the tuple $(s, a, r, s', a')$ that each update uses (Rummery & Niranjan, 1994; Sutton & Barto, 2018). For a fixed behavior policy, the expected SARSA update has the Bellman expectation equation of $\pi_e$ as its fixed point, so SARSA learns $Q^{\pi_e}$, the values of the exploring policy with its random actions included. On the slippery lake, a SARSA agent that keeps $\epsilon = 0.05$ would value the cells next to holes below what $\pi^\ast$ achieves there, because its own random steps sometimes fall in. Q-learning can explore persistently and still report a greedy policy that agrees with $\pi^\ast$, as it did above. The same property lets it learn from older experience, from another agent or from a fixed log, as long as the data cover the pairs the greedy policy needs. With networks in place of the table this flexibility can make learning unstable, as the next chapter shows.
+The method is called *SARSA*, after the tuple $(s, a, r, s', a')$ that each update uses (Rummery & Niranjan, 1994; Sutton & Barto, 2018). For a fixed behavior policy, the expected SARSA update has the Bellman expectation equation of $\pi\_e$ as its fixed point, so SARSA learns $Q^{\pi\_e}$, the values of the exploring policy with its random actions included. On the slippery lake, a SARSA agent that keeps $\epsilon = 0.05$ would value the cells next to holes below what $\pi^\ast$ achieves there, because its own random steps sometimes fall in. Q-learning can explore persistently and still report a greedy policy that agrees with $\pi^\ast$, as it did above. The same property lets it learn from older experience, from another agent or from a fixed log, as long as the data cover the pairs the greedy policy needs. With networks in place of the table this flexibility can make learning unstable, as the next chapter shows.
 
 #### Maximization Bias <a id="maximization-bias" name="maximization-bias"></a>
 
-The maximum of noisy estimates tends to exceed the maximum of their means, because the maximum picks out the entries whose errors happen to be positive. Since the maximum is convex, $\mathbb{E}[\max_{a'} \hat{Q}(s', a')] \geq \max_{a'} \mathbb{E}[\hat{Q}(s', a')]$, and every target that bootstraps from a noisy row inherits this *maximization bias*. The step-size traces above show it. Under the default schedule, the estimate of $Q(s_0, \textrm{left})$ first climbs above $0.180$ and only then settles. Without noise the estimate could not do this. From a table of zeros, with rewards that are never negative, every exact backup can only raise the values toward $Q^\ast$, so value iteration approaches $0.180$ from below. The median trace instead sits at about $0.22$ or above from episode $500$ to episode $1{,}500$; noise, passed through the maximum, has pushed it up. The peaks of the printed runs lie between about $0.2$ and $0.33$, and over twelve seeds most runs overshoot in this way, by a few hundredths to more than a tenth. The constant step, whose estimates are noisier, overshoots further, to about $0.5$ for much of the first thousand episodes.
+The maximum of noisy estimates tends to exceed the maximum of their means, because the maximum picks out the entries whose errors happen to be positive. Since the maximum is convex, $\mathbb{E}[\max\_{a'} \hat{Q}(s', a')] \geq \max\_{a'} \mathbb{E}[\hat{Q}(s', a')]$, and every target that bootstraps from a noisy row inherits this *maximization bias*. The step-size traces above show it. Under the default schedule, the estimate of $Q(s\_0, \textrm{left})$ first climbs above $0.180$ and only then settles. Without noise the estimate could not do this. From a table of zeros, with rewards that are never negative, every exact backup can only raise the values toward $Q^\ast$, so value iteration approaches $0.180$ from below. The median trace instead sits at about $0.22$ or above from episode $500$ to episode $1{,}500$; noise, passed through the maximum, has pushed it up. The peaks of the printed runs lie between about $0.2$ and $0.33$, and over twelve seeds most runs overshoot in this way, by a few hundredths to more than a tenth. The constant step, whose estimates are noisier, overshoots further, to about $0.5$ for much of the first thousand episodes.
 
 The bias shrinks as the tabular estimates converge, but it can persist under function approximation, where the noise does not vanish. Double Q-learning keeps two estimators, uses one to select the maximizing action and the other to evaluate it, and so removes the upward bias, although its estimates can be low (vanHasselt, 2010). Exercise [Maximization bias in a two-state task](#ex_qlearning-maximization-bias) builds it on a task where the bias misleads the agent.
 
 ### Planning in a Learned Model <a id="planning-in-a-learned-model" name="planning-in-a-learned-model"></a>
 
-Q-learning uses each transition once. It moves one entry and discards the sample, and the next time the goal's value changes, the old transition is not there to carry the change backward. The same transitions can instead be counted. Let $N(s, a, s')$ count the observed transitions from $s$ under $a$ to $s'$, and $N(s, a) = \sum_{s'} N(s, a, s')$. The counts give an estimated model,
+Q-learning uses each transition once. It moves one entry and discards the sample, and the next time the goal's value changes, the old transition is not there to carry the change backward. The same transitions can instead be counted. Let $N(s, a, s')$ count the observed transitions from $s$ under $a$ to $s'$, and $N(s, a) = \sum\_{s'} N(s, a, s')$. The counts give an estimated model,
 
 $$
 \begin{aligned}
 \hat{P}(s' \mid s, a) &= \frac{N(s, a, s')}{N(s, a)}, \\
-\hat{r}(s, a) &= \frac{1}{N(s, a)} \sum_{\textrm{visits of } (s, a)} r,
+\hat{r}(s, a) &= \frac{1}{N(s, a)} \sum\_{\textrm{visits of } (s, a)} r,
 \end{aligned}
 $$
 
@@ -1842,9 +1842,9 @@ Q-learning replaces the expectation in the Bellman backup by one observed transi
 
 1. <a id="ex_qlearning-double-sampling-counterexample" name="ex_qlearning-double-sampling-counterexample"></a>[code] **The double-sampling counterexample.** ● Build a three-state
    MDP with one action per state. From state $s$, the action gives reward
-   $0$ and moves to $u_1$ or $u_2$ with probability $1/2$ each. From $u_1$,
-   it gives reward $1$ and terminates; from $u_2$, it gives reward $0$ and
-   terminates. Write $Q(s)$, $Q(u_1)$ and $Q(u_2)$ for the three entries.
+   $0$ and moves to $u\_1$ or $u\_2$ with probability $1/2$ each. From $u\_1$,
+   it gives reward $1$ and terminates; from $u\_2$, it gives reward $0$ and
+   terminates. Write $Q(s)$, $Q(u\_1)$ and $Q(u\_2)$ for the three entries.
     1. Differentiate one term of the sampled objective
        [Eq. 14.3.4](#q_learning_optimization_problem) with respect to the table.
        Which entries have nonzero derivatives, and which of these
@@ -1873,7 +1873,7 @@ Q-learning replaces the expectation in the Bellman backup by one observed transi
    $\sigma^2$.
     1. For a constant $\alpha$, find the variance of the estimate after
        many updates. Evaluate it at $\alpha = 0.9$ for
-       $Q(s_0, \textrm{left})$, taking as targets $r + \gamma V^\ast(s')$ with
+       $Q(s\_0, \textrm{left})$, taking as targets $r + \gamma V^\ast(s')$ with
        $s'$ drawn from `mdp.P[0, a0]` and `V_star` from the section, and
        compare the resulting standard deviation with the spread of the
        final constant-step estimates that the section prints around the
@@ -1889,16 +1889,16 @@ Q-learning replaces the expectation in the Bellman backup by one observed transi
        computed from the early, inaccurate table?
     1. Sweep $c \in \\{0.01, 0.03, 0.1, 0.3, 1\\}$ on the slippery lake,
        five seeds each, and plot against $c$ both the final error
-       $|\hat{Q}(s_0, \textrm{left}) - Q^\ast(s_0, \textrm{left})|$ and the
-       sup-norm error $\\|\hat{Q} - Q^\ast\\|_\infty$ over all entries. Explain
+       $|\hat{Q}(s\_0, \textrm{left}) - Q^\ast(s\_0, \textrm{left})|$ and the
+       sup-norm error $\\|\hat{Q} - Q^\ast\\|\_\infty$ over all entries. Explain
        the shape of the curves with parts (a) and (c). Do the two error
        measures select the same $c$?
 
 1. <a id="ex_qlearning-samples-backups" name="ex_qlearning-samples-backups"></a>[code] **Samples against backups.** ● Take `Q_star` as ground truth.
-    1. Record $\\|\hat{Q} - Q^\ast\\|_\infty$ after every episode of
+    1. Record $\\|\hat{Q} - Q^\ast\\|\_\infty$ after every episode of
        `q_learning` on the slippery lake and plot it against the number of
        environment steps, which the `visits` ledger counts. On the same
-       axes, plot the error of value iteration, with $Q_k$ = `mdp.backup`
+       axes, plot the error of value iteration, with $Q\_k$ = `mdp.backup`
        of the $k$-th iterate of `d2l.value_iteration`, against the number
        of Bellman backups at $64$ per sweep. How many backups does value
        iteration need to reach the error that Q-learning reaches after
@@ -1920,24 +1920,24 @@ Q-learning replaces the expectation in the Bellman backup by one observed transi
        kernel?
 
 1. <a id="ex_qlearning-maximization-bias" name="ex_qlearning-maximization-bias"></a>[code] **Maximization bias in a two-state task.** ● Every episode
-   starts in state $s_0$, which offers two actions: *right* terminates with
-   reward $0$, and *left* moves to state $s_1$ with reward $0$. In $s_1$,
+   starts in state $s\_0$, which offers two actions: *right* terminates with
+   reward $0$, and *left* moves to state $s\_1$ with reward $0$. In $s\_1$,
    each of $m$ actions terminates with a reward drawn from
    $\mathcal{N}(-0.1, 1)$, so *left* is a mistake. Use $\gamma = 1$, the
    constant step size $\alpha = 0.1$, zero initial values, and
    `epsilon_greedy` with $\epsilon = 0.1$.
     1. Implement tabular Q-learning for $m = 10$, and plot against the
-       episode index the fraction of runs that take *left* in $s_0$,
+       episode index the fraction of runs that take *left* in $s\_0$,
        averaged over $1000$ runs of $300$ episodes. What fraction would an
        $\epsilon$-greedy agent acting on $Q^\ast$ show?
-    1. Double Q-learning (vanHasselt, 2010) keeps two tables $Q_1$
-       and $Q_2$, acts $\epsilon$-greedily on $Q_1 + Q_2$, and flips a fair
+    1. Double Q-learning (vanHasselt, 2010) keeps two tables $Q\_1$
+       and $Q\_2$, acts $\epsilon$-greedily on $Q\_1 + Q\_2$, and flips a fair
        coin at each transition. On heads it updates
-       $$Q_1(s, a) \leftarrow Q_1(s, a) + \alpha \big( r + \gamma\\, Q_2(s', \mathrm{argmax}_{a'} Q_1(s', a')) - Q_1(s, a) \big),$$
+       $$Q\_1(s, a) \leftarrow Q\_1(s, a) + \alpha \big( r + \gamma\\, Q\_2(s', \mathrm{argmax}\_{a'} Q\_1(s', a')) - Q\_1(s, a) \big),$$
        and on tails it applies the same update with the two tables
        exchanged. Add its curve to the plot.
     1. Every reward reachable through *left* has a negative mean. Explain
-       how Q-learning's estimate of $Q(s_0, \textrm{left})$ nevertheless
+       how Q-learning's estimate of $Q(s\_0, \textrm{left})$ nevertheless
        becomes positive. Predict how the Q-learning curve changes for
        $m = 1$ and for $m = 100$, and check. Which part of the effect at
        $m = 100$ comes from noisy estimates, and which from actions that

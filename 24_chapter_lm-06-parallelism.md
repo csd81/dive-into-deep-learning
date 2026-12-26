@@ -123,7 +123,7 @@ assigns rank `r` the coordinates `(r // 8, r % 8)`: the `dp` axis has size 2 and
 
 Whether a group stays inside one node decides which links its collectives use: ranks in one node talk over NVLink or PCIe, ranks in different nodes talk over the network. Rank numbers assigned by the launcher run over the nodes first, so a group is intra-node when all its ranks fall in the same block of `gpus_per_node` consecutive ranks. For a mesh of shape `(d_1, ..., d_k)`, row-major order gives axis `a` the stride `s_a = d_{a+1} * ... * d_k`: the members of a group along axis `a` differ from one another by multiples of `s_a`, and the smallest offset of a member within its group is one of `0, ..., s_a - 1` depending on the coordinates of the other axes. A group fits inside one node when its last member, at worst `(s_a - 1) + (d_a - 1) * s_a = d_a * s_a - 1`, is still in the first node; that is the condition
 
-$$s_a \cdot d_a \le \text{gpus\\_per\\_node}.$$
+$$s\_a \cdot d\_a \le \text{gpus\\_per\\_node}.$$
 
 The condition is the product of an axis's stride and its size, and it says what intuition misses: an axis whose size is small can still span nodes when its stride is large, and an axis whose stride is small can still span nodes when its size exceeds the GPUs on a node.
 
@@ -162,7 +162,7 @@ The two clocks answer different questions. A duration measured with `t_mono` is 
 
 Alignment uses a synchronization event to tie the clocks together. At the start of the job and again every few minutes, all ranks execute a barrier on a small side communicator and record both timestamps as a log line. Let `M_r` be rank `r`'s monotonic time and `W_r` its wall time at the same event, and let rank 0's monotonic clock be the reference. The offset of rank `r`'s monotonic clock is estimated by
 
-$$\hat{o}_r = \mathrm{median}_{\text{sync}} \left( M_r - M_0 \right), \qquad \hat{o}_0 = 0,$$
+$$\hat{o}\_r = \mathrm{median}\_{\text{sync}} \left( M\_r - M\_0 \right), \qquad \hat{o}\_0 = 0,$$
 
 and every later monotonic timestamp of rank `r` is reported as `t_mono - ô_r`, a time in rank 0's frame. The median runs over the synchronization events seen so far, so one slow barrier does not move the estimate. The error in `ô_r` is the spread of the barrier's arrival times across ranks, microseconds on a fast fabric and a few milliseconds on a slow one, which is smaller than the step times this chapter measures. Between synchronization events the two clocks' crystals drift relative to each other, so a long run re-synchronizes rather than trusting one estimate for an hour; the wall-clock difference `W_r - W_0` at the same events is reported beside the monotonic offset as a check, because it is what shows a stepped wall clock and what grows when the time service is not keeping the nodes together.
 
@@ -226,7 +226,7 @@ $$P(\text{launch succeeds}) = (1 - q)^N,$$
 
 and for small `q` this is close to `e^{-qN}`. At `q = 0.1\%` (one node in a thousand), two nodes succeed with probability 0.998, sixty-four nodes with probability 0.938, and 2,048 nodes with probability 0.129: a job that spans the whole cluster fails to launch seven times out of eight if nothing is retried or excluded. The same arithmetic governs the time to the first failure during a run. If a node fails with rate `r_node` per hour, `N` nodes fail with rate `N r_node`, and the expected time to the first failure is
 
-$$\mathbb{E}[t_{\text{failure}}] = \frac{1}{N r_{\text{node}}}.$$
+$$\mathbb{E}[t\_{\text{failure}}] = \frac{1}{N r\_{\text{node}}}.$$
 
 Doubling the number of nodes halves the expected time to failure. At 2,048 nodes and one node failure per thousand node-hours, the first failure arrives after about half an hour on average, long before a language model finishes training. The rates in this paragraph are illustrative; [Failures, Elasticity and Goodput](#sec_lm_long_runs) refits `r_node` and `q` from cluster traces, and [Checkpoints at Scale](#sec_lm_checkpoints) turns the mean time to failure into the checkpoint interval. The point of doing the arithmetic here is that fault tolerance is not an optimization for large jobs: it is the difference between a job that finishes and a job that keeps restarting.
 
@@ -358,13 +358,13 @@ Two practical warnings come from the flat view. First, a flat parameter mixes pa
 
 The persistent state of a model with `P` parameters sharded over `k` data-parallel ranks is
 
-$$M_{\text{state}} = \frac{16P}{k}\ \text{bytes},$$
+$$M\_{\text{state}} = \frac{16P}{k}\ \text{bytes},$$
 
 the 16 bytes being the fp32 master weight (4), the fp32 gradient (4) and Adam's two moments (8) for each parameter, as counted in [Memory of a Training Step](19_chapter_computational-performance.md#subsec_mp-anatomy). For Qwen3-8B (`P = 8.19` billion) at `k = 8` this is `16 × 8.19e9 / 8 = 16.4` GB per rank. That number alone is the one people quote, and it is the one that undercounts a real step. A rank also holds, at some moment during the step, the gathered weights and gradients of the groups it is running, the root group's unsharded weights, the activations it produced and the logits its head produced.
 
 Write `P_L` for the number of parameters in one wrapped group (193 million for a block of Qwen3-8B) and let `u_f` and `u_b` be the bytes per parameter of transient state a group needs during its forward and backward pass. Then the peak memory of a rank is
 
-$$M_{\text{peak}} \approx \frac{16P}{k} + (u_f + u_b)\\,P_L + M_{\text{root}} + M_{\text{act}} + M_{\text{logits}} + M_{\text{other}}.$$
+$$M\_{\text{peak}} \approx \frac{16P}{k} + (u\_f + u\_b)\\,P\_L + M\_{\text{root}} + M\_{\text{act}} + M\_{\text{logits}} + M\_{\text{other}}.$$
 
 The transient coefficients are small integers with concrete meanings. In the forward pass with prefetch, `u_f = 4`: two bytes for the bf16 gathered weights and two for the buffers that the casting and the prefetch keep beside them. In the backward pass, `u_b` is at most 14: two bytes of bf16 weights, four bytes of fp32 gradient for the group being differentiated, and the gathered weights and gradients of the next group being prefetched. A group whose weights are retained with `reshard_after_forward=False` moves its forward cost into the persistent row: it does not pay the second gather, and it pays `2P_L` bytes of bf16 weights through the whole step. A whole-model wrap has `P_L = P`, so `(u_f + u_b) P_L` is the largest term in the sum and the state saving is the only saving.
 
@@ -385,7 +385,7 @@ The sum of the first four rows is about 22.4 GB before activations and the root 
 
 The communication bytes follow from the same life cycle. In one step each group's weights are all-gathered twice when `reshard_after_forward=True`, once when it is retained; each rank receives `(k - 1)/k` of the gathered parameter bytes because its own shard is already local. The group's gradients are reduce-scattered once in fp32; each rank sends `(k - 1)/k` of the fp32 gradient bytes and keeps its own shard. With `b_p` bytes per gathered parameter and `b_r` bytes per reduced parameter, and with `r = 1` when the group is resharded after forward and `r = 0` otherwise, the bytes one rank receives or sends per parameter per step are
 
-$$B_{\text{FSDP}} = \frac{k-1}{k}\left(b_p P (1 + r) + b_r P\right).$$
+$$B\_{\text{FSDP}} = \frac{k-1}{k}\left(b\_p P (1 + r) + b\_r P\right).$$
 
 For bf16 gathers and fp32 reductions (`b_p = 2`, `b_r = 4`) with resharding (`r = 1`) this is `8P (k-1)/k` bytes per rank per step: for Qwen3-8B at `k = 8`, `8 × 8.19e9 × 7/8 = 57.3` GB per rank per step, some 338 MB of received weights for the forward gather of each block alone. The all-gather of one block is `b_p P_L (k-1)/k = 2 × 193e6 × 7/8 = 338` MB received per rank, on top of the 386 MB the block would occupy as a full bf16 tensor. Compare this with the ring all-reduce of data parallelism, which moves `2 (k-1)/k` times the size of the fp32 gradient per rank: `2 × 4P × 7/8 = 57.3` GB as well. Mixed-precision FSDP with fp32 reductions therefore moves about the same number of bytes per step as fp32 DDP while keeping only `1/k` of the state; with fp32 gathers both its gathers double and the total is `1.5` times DDP's, the `1.5x` noted in [Section 13.7](19_chapter_computational-performance.md#sec_sharding). The equality of the first two numbers is the fact that makes FSDP affordable: what changes is not the wire volume per step but the fact that the volume is spread over 36 smaller gathers that can hide behind compute, and the memory.
 
@@ -393,7 +393,7 @@ For bf16 gathers and fp32 reductions (`b_p = 2`, `b_r = 4`) with resharding (`r 
 
 Whether the gathers hide is a comparison of two times. The forward all-gather of the next block can overlap the forward compute of the current block; if the gather finishes before the compute it is invisible, and if it does not, the difference is exposed on every step. Write the compute of one block on `T` tokens per GPU as `2 (1 + ε_a) P_L T` FLOPs, where the factor two counts a multiply and an add per parameter per token, `ε_a` is the extra share of attention relative to the linear layers, and the achieved throughput is `η F` FLOP/s (`F` the peak of the GPU and `η` the fraction the run achieves). The time to gather the next block's weights over a link of bandwidth `β` bytes per second is `b_p P_L (k - 1) / (β k)`. Setting the two equal gives the forward threshold
 
-$$T_f^\ast = \frac{\eta F\\, b_p (k-1)}{2 (1 + \varepsilon_a)\\, \beta\\, k}.$$
+$$T\_f^\ast = \frac{\eta F\\, b\_p (k-1)}{2 (1 + \varepsilon\_a)\\, \beta\\, k}.$$
 
 The block size `P_L` has cancelled. So has the number of blocks `L` and the total model size `P`: both compute and gather scale with the parameters of one block, so the token count above which the gather hides does not depend on how big the model is, only on the GPU's achieved throughput, the link's bandwidth and the size of the data-parallel group. This is the most useful single fact in the section. Larger models are harder to fit, not harder to hide; faster links and faster GPUs move the threshold in opposite directions, and `k` moves it in the numerator.
 
@@ -512,7 +512,7 @@ Tensor parallelism as described so far shrinks the feature and head dimensions i
 
 The collectives change shape but not volume. In the forward pass of a sublayer, a token shard is all-gathered along the sequence dimension into the full `(b, s, d)` tensor that the column-parallel GEMMs expect; the rank computes its heads or features on the full sequence, the row-parallel output is a partial `(b, s, d)` tensor, and a reduce-scatter over the sequence dimension sums the partials across ranks and returns each rank's token shard. The forward all-reduce `g` therefore becomes a reduce-scatter after the row-parallel output and an all-gather before the next column-parallel input, each moving half its volume. In the backward pass the adjoint of the forward all-gather is a reduce-scatter and the adjoint of the reduce-scatter is an all-gather, so the input-gradient `f` all-reduce splits the same way. Each sublayer has one all-gather and one reduce-scatter in each direction, four per sublayer and eight per layer; each moves `(t-1)/t` of the `b s d e` message where a ring all-reduce moves `2(t-1)/t`, so the per-layer bytes are
 
-$$B_{\text{SP}} = 8\frac{t-1}{t}\\, b s d e,$$
+$$B\_{\text{SP}} = 8\frac{t-1}{t}\\, b s d e,$$
 
 The bytes are unchanged and the activation memory falls in the regions between the GEMMs. Megatron-LM's itemized count is `34 b s d` bytes per layer without sequence parallelism and `(10 + 24/t) b s d` bytes per layer with it (Korthikanti et al., 2022); for Qwen3-8B at `d = 4,096` and `t = 8`, that is 139 KB against 53 KB per token per layer, with the gated MLP of [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block) adding the gate activations on top of the GPT-3 count at the same dependence on `t`. The `t` divides the `24` term and leaves the `10` term fixed. Full activation recomputation composes with the split: it stores only each layer's input (`2 d` bytes per token in bf16, or `4 d` in fp32) and recomputes the layer in the backward pass, at one extra forward pass of compute as [Activation Checkpointing](19_chapter_computational-performance.md#subsec_mp-checkpointing) counts it. Attention still computes its `s × s` scores for each local head over the full sequence, so sequence parallelism does not shorten the attention term; that term belongs to [Context Parallelism](#sec_lm_context_parallel).
 
@@ -544,17 +544,17 @@ A `ColwiseParallel` entry given `Shard(1)` input redistributes the sequence shar
 
 The bytes of one layer follow from its four all-reduces. A ring all-reduce of a message of `M` bytes moves `2(t-1)M/t` bytes per rank ([Ring Allreduce](19_chapter_computational-performance.md#subsec_mg-ring)); with `M = b s d e` and four collectives, and with sequence parallelism splitting each into two halves of the same total, the bytes per rank per layer per microbatch are
 
-$$B_{\text{TP}} = 4 \cdot 2\frac{t-1}{t}\\, b s d e = 8\frac{t-1}{t}\\, b s d e.$$
+$$B\_{\text{TP}} = 4 \cdot 2\frac{t-1}{t}\\, b s d e = 8\frac{t-1}{t}\\, b s d e.$$
 
 The arithmetic of one layer per rank is `6 b s P_L / t` FLOPs, six for each parameter and token over the forward and backward passes ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)), with each rank holding and computing `1/t` of the layer's parameters. On a link of `β` bytes per second in one direction and an achieved rate `η F`, the communication time is `B_TP / β`, the compute time is `6 b s P_L / (t η F)`, and their ratio is
 
-$$\rho_{\text{TP}} = \frac{8\frac{t-1}{t}\\, b s d e / \beta}{6 b s P_L / (t\\, \eta F)} = \frac{4}{3}(t-1)\frac{d e\\, \eta F}{P_L\\, \beta}.$$
+$$\rho\_{\text{TP}} = \frac{8\frac{t-1}{t}\\, b s d e / \beta}{6 b s P\_L / (t\\, \eta F)} = \frac{4}{3}(t-1)\frac{d e\\, \eta F}{P\_L\\, \beta}.$$
 
 The token count cancels: neither `b` nor `s` remains. The ratio grows with `t - 1`, because every added rank shrinks the per-rank arithmetic while the activation message stays `b s d e`; it falls with `P_L`, hence roughly as `1/d`, so a wide model is easier to split than a narrow one; it rises with the chip's achieved rate and falls with the link's bandwidth. Attention's own FLOPs add to the arithmetic and lower the ratio by `1/(1 + ε_a)` (about 7 percent at 4,096 tokens in [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout)), and communication that overlaps with compute counts only for its exposed part, a factor `1 - f`, which the same section sets to `0` for tensor parallelism because the next matrix product waits for the sum.
 
 Evaluate the ratio for Qwen3-8B with `P_L = 193` million, `d = 4,096`, `e = 2`, `η F = 200` TFLOP/s and the NVSwitch row's `β = 300` GB/s per direction, the A100 node of [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware):
 
-$$\rho_{\text{TP}} = \frac{4}{3} \cdot 7 \cdot \frac{4,096 \cdot 2}{1.93 \cdot 10^8} \cdot \frac{200 \cdot 10^{12}}{300 \cdot 10^9} \approx 0.26.$$
+$$\rho\_{\text{TP}} = \frac{4}{3} \cdot 7 \cdot \frac{4,096 \cdot 2}{1.93 \cdot 10^8} \cdot \frac{200 \cdot 10^{12}}{300 \cdot 10^9} \approx 0.26.$$
 
 The `axis_ratio` function of [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout) returns the same number for the same `P_eff = η F` and `β`; its table used an A100 at 125 TFLOP/s and printed `0.16`, which is this value with the achieved rate lowered by that factor. The same formula across the degrees and across a NIC twenty times slower (15 GB/s) gives the rows below.
 

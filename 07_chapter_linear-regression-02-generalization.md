@@ -25,7 +25,7 @@ In supervised learning, we assume that both our training examples and the future
 
 Given a finite training dataset $\mathcal{D} = \\{(\mathbf{x}^{(1)}, y^{(1)}), \ldots, (\mathbf{x}^{(n)}, y^{(n)})\\}$ of $n$ examples drawn i.i.d. from $P$, the *training error* (or *empirical risk*) of a predictor $f$ under loss $l$ is the sample average over $\mathcal{D}$:
 
-$$R_{\textrm{emp}}[f] = \frac{1}{n} \sum_{i=1}^n l\left(\mathbf{x}^{(i)}, y^{(i)}, f(\mathbf{x}^{(i)})\right).$$
+$$R\_{\textrm{emp}}[f] = \frac{1}{n} \sum\_{i=1}^n l\left(\mathbf{x}^{(i)}, y^{(i)}, f(\mathbf{x}^{(i)})\right).$$
 
 <p align="right">(2.6.1)</p>
 
@@ -33,22 +33,22 @@ $$R_{\textrm{emp}}[f] = \frac{1}{n} \sum_{i=1}^n l\left(\mathbf{x}^{(i)}, y^{(i)
 
 By contrast, the *generalization error* (or *true risk* / *population risk*) is the expected loss on a fresh example $(\mathbf{x}, y)$ drawn from $P$:
 
-$$R[f] = \mathbb{E}_{(\mathbf{x}, y) \sim P}\Big[l\big(\mathbf{x}, y, f(\mathbf{x})\big)\Big] = \int l\big(\mathbf{x}, y, f(\mathbf{x})\big)\\, dP(\mathbf{x}, y).$$
+$$R[f] = \mathbb{E}\_{(\mathbf{x}, y) \sim P}\Big[l\big(\mathbf{x}, y, f(\mathbf{x})\big)\Big] = \int l\big(\mathbf{x}, y, f(\mathbf{x})\big)\\, dP(\mathbf{x}, y).$$
 
 <p align="right">(2.6.2)</p>
 
 <a id="eq_true-risk" name="eq_true-risk"></a>
 
-We want to find a function $f$ that minimizes the true risk $R[f]$, yet we never have direct access to the distribution $P$: we only observe the finite sample $\mathcal{D}$, so our training algorithm minimizes $R_{\textrm{emp}}[f]$ instead (*empirical risk minimization*).
+We want to find a function $f$ that minimizes the true risk $R[f]$, yet we never have direct access to the distribution $P$: we only observe the finite sample $\mathcal{D}$, so our training algorithm minimizes $R\_{\textrm{emp}}[f]$ instead (*empirical risk minimization*).
 
-Why can $R_{\textrm{emp}}[\hat{f}]$ underestimate $R[\hat{f}]$ so severely? If we picked a *fixed* function $f$ in advance, before looking at $\mathcal{D}$, then by the law of large numbers $R_{\textrm{emp}}[f]$ would be an unbiased estimate of $R[f]$ with fluctuations of order $1/\sqrt{n}$. However, our trained model $\hat{f}$ is *not* fixed independent of $\mathcal{D}$: it was specifically selected from an entire model class $\mathcal{F}$ to minimize error on $\mathcal{D}$. Whenever $\mathcal{F}$ is flexible enough to latch onto accidental noise quirks in $\mathcal{D}$, the training error $R_{\textrm{emp}}[\hat{f}]$ becomes optimistically biased downward relative to the true risk $R[\hat{f}]$ (Exercise [Optimism of the training error](#ex_generalization-optimism)). To measure $R[\hat{f}]$ honestly, we must evaluate $\hat{f}$ on an independent held-out *test set* (or *validation set*) $\mathcal{D}'$ that played no role in fitting its parameters.
+Why can $R\_{\textrm{emp}}[\hat{f}]$ underestimate $R[\hat{f}]$ so severely? If we picked a *fixed* function $f$ in advance, before looking at $\mathcal{D}$, then by the law of large numbers $R\_{\textrm{emp}}[f]$ would be an unbiased estimate of $R[f]$ with fluctuations of order $1/\sqrt{n}$. However, our trained model $\hat{f}$ is *not* fixed independent of $\mathcal{D}$: it was specifically selected from an entire model class $\mathcal{F}$ to minimize error on $\mathcal{D}$. Whenever $\mathcal{F}$ is flexible enough to latch onto accidental noise quirks in $\mathcal{D}$, the training error $R\_{\textrm{emp}}[\hat{f}]$ becomes optimistically biased downward relative to the true risk $R[\hat{f}]$ (Exercise [Optimism of the training error](#ex_generalization-optimism)). To measure $R[\hat{f}]$ honestly, we must evaluate $\hat{f}$ on an independent held-out *test set* (or *validation set*) $\mathcal{D}'$ that played no role in fitting its parameters.
 
 ### Underfitting and Overfitting <a id="underfitting-and-overfitting" name="underfitting-and-overfitting"></a>
 
 Comparing training error against validation error diagnoses two opposite failure modes:
 
 - **Underfitting (high bias):** The model is too rigid to capture the true underlying trend in the data, so *both* training error and validation error remain high and close together.
-- **Overfitting (high variance):** The model is so flexible relative to the dataset size that it fits the random noise in the training examples in addition to the signal; training error becomes tiny while validation error climbs much higher, opening a large *generalization gap* $R[\hat{f}] - R_{\textrm{emp}}[\hat{f}]$.
+- **Overfitting (high variance):** The model is so flexible relative to the dataset size that it fits the random noise in the training examples in addition to the signal; training error becomes tiny while validation error climbs much higher, opening a large *generalization gap* $R[\hat{f}] - R\_{\textrm{emp}}[\hat{f}]$.
 
 #### Polynomial Curve Fitting <a id="subsec_polynomial-curve-fitting" name="subsec_polynomial-curve-fitting"></a>
 
@@ -60,9 +60,9 @@ with $\sigma = 0.1$. Note that the irreducible population noise floor for the sq
 
 To fit a curved function using linear regression, we map the scalar input $x$ to a vector of monomial *polynomial features* $(1, x, x^2, \ldots, x^k)^\top \in \mathbb{R}^{k+1}$. A degree-$k$ polynomial
 
-$$\hat{y} = \sum_{j=0}^k w_j x^j$$
+$$\hat{y} = \sum\_{j=0}^k w\_j x^j$$
 
-is nonlinear in $x$, yet **linear in the weights $\mathbf{w} = (w_0, \ldots, w_k)^\top$**. Thus we can fit any degree-$k$ polynomial on $n$ training points by constructing the Vandermonde design matrix $\mathbf{X} \in \mathbb{R}^{n \times (k+1)}$ with entries $X_{ij} = (x^{(i)})^j$ and calling `lstsq` (just as we did in [The Normal Equations](07_chapter_linear-regression-01-linear-regression.md#subsec_linear-regression-analytic-solution)). Let us generate $n = 20$ training points and $1{,}000$ test points (enough to estimate test error accurately), and then compare three degrees: $k = 1$ (a straight line), $k = 3$ (a cubic), and $k = 19$ (a degree-19 polynomial with $20$ parameters for $20$ points):
+is nonlinear in $x$, yet **linear in the weights $\mathbf{w} = (w\_0, \ldots, w\_k)^\top$**. Thus we can fit any degree-$k$ polynomial on $n$ training points by constructing the Vandermonde design matrix $\mathbf{X} \in \mathbb{R}^{n \times (k+1)}$ with entries $X\_{ij} = (x^{(i)})^j$ and calling `lstsq` (just as we did in [The Normal Equations](07_chapter_linear-regression-01-linear-regression.md#subsec_linear-regression-analytic-solution)). Let us generate $n = 20$ training points and $1{,}000$ test points (enough to estimate test error accurately), and then compare three degrees: $k = 1$ (a straight line), $k = 3$ (a cubic), and $k = 19$ (a degree-19 polynomial with $20$ parameters for $20$ points):
 
 <a id="generalization-polynomial-curve-fitting-2" name="generalization-polynomial-curve-fitting-2"></a>
 
@@ -126,7 +126,7 @@ supervised learning:
 - **Degree $k = 3$ (well matched):** A cubic has exactly the flexibility of $f^\ast$; its fit is nearly indistinguishable from the true curve.
 - **Degree $k = 19$ (overfitting):** With $k + 1 = 20$ parameters and $n = 20$ distinct training points, the polynomial has enough degrees of freedom to interpolate every single training point (Exercise [Exact polynomial regression](#ex_generalization-exact-polynomial)). Between the data points, however, the curve oscillates wildly, sending the test error soaring by orders of magnitude.
 
-What happens to the learned weights $w_j$ themselves when the polynomial overfits? Let us print the training error, the test error, and the largest weight magnitude $\max_j |\hat{w}_j|$ for each of the three degrees:
+What happens to the learned weights $w\_j$ themselves when the polynomial overfits? Let us print the training error, the test error, and the largest weight magnitude $\max\_j |\hat{w}\_j|$ for each of the three degrees:
 
 <a id="generalization-polynomial-curve-fitting-4" name="generalization-polynomial-curve-fitting-4"></a>
 
@@ -167,12 +167,12 @@ As $k$ increases, the training error decreases monotonically (since adding $x^{k
 
 #### Bias and Variance <a id="bias-and-variance" name="bias-and-variance"></a>
 
-Why does model complexity produce a U-shaped generalization curve? Let us decompose the expected squared error of a model $\hat{f}_{\mathcal{D}}$ trained on a random dataset $\mathcal{D}$ at a test point $x$ where $y = f^\ast(x) + \epsilon$ (with $\mathbb{E}[\epsilon] = 0$, $\mathrm{Var}(\epsilon) = \sigma^2$, and $\epsilon$ independent of $\mathcal{D}$). Write $\bar{f}(x) = \mathbb{E}_{\mathcal{D}}[\hat{f}_{\mathcal{D}}(x)]$ for the average predictor across all possible training sets of size $n$. Adding and subtracting $f^\ast(x)$ and $\bar{f}(x)$ inside $\mathbb{E}_{\mathcal{D}, \epsilon}[(\hat{f}_{\mathcal{D}}(x) - y)^2]$ and noting that the cross terms vanish yields the famous *bias--variance decomposition*:
+Why does model complexity produce a U-shaped generalization curve? Let us decompose the expected squared error of a model $\hat{f}\_{\mathcal{D}}$ trained on a random dataset $\mathcal{D}$ at a test point $x$ where $y = f^\ast(x) + \epsilon$ (with $\mathbb{E}[\epsilon] = 0$, $\mathrm{Var}(\epsilon) = \sigma^2$, and $\epsilon$ independent of $\mathcal{D}$). Write $\bar{f}(x) = \mathbb{E}\_{\mathcal{D}}[\hat{f}\_{\mathcal{D}}(x)]$ for the average predictor across all possible training sets of size $n$. Adding and subtracting $f^\ast(x)$ and $\bar{f}(x)$ inside $\mathbb{E}\_{\mathcal{D}, \epsilon}[(\hat{f}\_{\mathcal{D}}(x) - y)^2]$ and noting that the cross terms vanish yields the famous *bias--variance decomposition*:
 
 $$
 \begin{aligned}
-\mathbb{E}_{\mathcal{D}, \epsilon}\\!\left[\big(\hat{f}_{\mathcal{D}}(x) - y\big)^2\right] &= \underbrace{\big(\bar{f}(x) - f^\ast(x)\big)^2}_{\textrm{bias}^2(x)} \\
-&\quad + \underbrace{\mathbb{E}_{\mathcal{D}}\\!\left[\big(\hat{f}_{\mathcal{D}}(x) - \bar{f}(x)\big)^2\right]}_{\textrm{variance}(x)} + \underbrace{\sigma^2}_{\textrm{noise}}.
+\mathbb{E}\_{\mathcal{D}, \epsilon}\\!\left[\big(\hat{f}\_{\mathcal{D}}(x) - y\big)^2\right] &= \underbrace{\big(\bar{f}(x) - f^\ast(x)\big)^2}\_{\textrm{bias}^2(x)} \\
+&\quad + \underbrace{\mathbb{E}\_{\mathcal{D}}\\!\left[\big(\hat{f}\_{\mathcal{D}}(x) - \bar{f}(x)\big)^2\right]}\_{\textrm{variance}(x)} + \underbrace{\sigma^2}\_{\textrm{noise}}.
 \end{aligned}
 $$
 
@@ -183,7 +183,7 @@ $$
 Every model's expected test error is the sum of three nonnegative pieces:
 
 1. **Squared bias $(\bar{f}(x) - f^\ast(x))^2$:** How far the *average* fitted model (even averaged over infinitely many training datasets) sits from the true function $f^\ast(x)$. Rigid models (like a straight line $k = 1$ on a cubic) have high bias.
-2. **Variance $\mathbb{E}_{\mathcal{D}}[(\hat{f}_{\mathcal{D}}(x) - \bar{f}(x))^2]$:** How sensitively the fitted model fluctuates from one random training sample $\mathcal{D}$ to the next. Overly flexible models ($k = 12$) swing wildly with every new draw of 20 points, suffering huge variance.
+2. **Variance $\mathbb{E}\_{\mathcal{D}}[(\hat{f}\_{\mathcal{D}}(x) - \bar{f}(x))^2]$:** How sensitively the fitted model fluctuates from one random training sample $\mathcal{D}$ to the next. Overly flexible models ($k = 12$) swing wildly with every new draw of 20 points, suffering huge variance.
 3. **Irreducible noise $\sigma^2$:** The variance of the label $y$ around $f^\ast(x)$ itself, which no predictor can ever beat.
 
 In our polynomial experiment we can measure all three terms directly. Let us keep the $20$ training inputs fixed and redraw only their label noise. Because the least-squares weights depend linearly on $\mathbf{y}$ and the noise has mean zero, the average fit $\bar{f}$ is simply the fit to the noiseless labels $f^\ast(x^{(i)})$, which gives the squared bias exactly; refitting across $200$ independent draws of the training noise estimates the variance at every test point:
@@ -262,7 +262,7 @@ We can never choose hyperparameters by minimizing training error, because traini
 
 #### Cross-Validation <a id="cross-validation" name="cross-validation"></a>
 
-When a dataset is small (say, $n = 20$ or $n = 100$ clinical records), carving off a fixed 20% validation set leaves too few examples to train on and too few to validate reliably. *$K$-fold cross-validation* (Figure: In $K$-fold cross-validation ($K = 5$ shown), the dataset is…) makes every example do double duty. We partition the dataset randomly into $K$ equal-sized disjoint subsets (*folds*) $\mathcal{D}_1, \ldots, \mathcal{D}_K$ (typically $K = 5$ or $K = 10$). In round $i \in \\{1, \ldots, K\\}$, we train the model from scratch on the $K - 1$ folds $\mathcal{D} \setminus \mathcal{D}_i$ and evaluate its validation loss on the held-out fold $\mathcal{D}_i$. Averaging the $K$ held-out losses gives the $K$-fold cross-validation score, and once the winning hyperparameter is chosen, we retrain the model on all $n$ examples. (In the extreme case $K = n$, called *leave-one-out cross-validation*, each fold is a single data point; for linear least squares, a remarkable algebraic identity computes all $n$ leave-one-out residuals from a *single* fit without retraining $n$ times—see Exercise [Leave-one-out shortcut](#ex_generalization-leave-one-out-shortcut).)
+When a dataset is small (say, $n = 20$ or $n = 100$ clinical records), carving off a fixed 20% validation set leaves too few examples to train on and too few to validate reliably. *$K$-fold cross-validation* (Figure: In $K$-fold cross-validation ($K = 5$ shown), the dataset is…) makes every example do double duty. We partition the dataset randomly into $K$ equal-sized disjoint subsets (*folds*) $\mathcal{D}\_1, \ldots, \mathcal{D}\_K$ (typically $K = 5$ or $K = 10$). In round $i \in \\{1, \ldots, K\\}$, we train the model from scratch on the $K - 1$ folds $\mathcal{D} \setminus \mathcal{D}\_i$ and evaluate its validation loss on the held-out fold $\mathcal{D}\_i$. Averaging the $K$ held-out losses gives the $K$-fold cross-validation score, and once the winning hyperparameter is chosen, we retrain the model on all $n$ examples. (In the extreme case $K = n$, called *leave-one-out cross-validation*, each fold is a single data point; for linear least squares, a remarkable algebraic identity computes all $n$ leave-one-out residuals from a *single* fit without retraining $n$ times—see Exercise [Leave-one-out shortcut](#ex_generalization-leave-one-out-shortcut).)
 
 ![In $K$-fold cross-validation ($K = 5$ shown), the dataset is partitioned into $K$ folds; each round holds out one fold for validation (orange) and trains on the remaining $K - 1$ folds.](img/mdl-mlp-kfold.svg)
 
@@ -374,7 +374,7 @@ Selecting a discrete polynomial degree worked here because our features came in 
 
 ### Summary <a id="summary-6" name="summary-6"></a>
 
-Supervised learning minimizes empirical risk $R_{\textrm{emp}}[f]$ on a finite training sample while aiming for low population risk $R[f] = \mathbb{E}[l(f(\mathbf{x}), y)]$ on unseen data. Because optimization chooses $\hat{f}$ specifically to fit the training set, $R_{\textrm{emp}}[\hat{f}]$ is optimistically biased downward whenever the model class is flexible enough to absorb label noise. Expected squared test error decomposes into squared bias, estimation variance, and irreducible noise $\sigma^2$: rigid models underfit with high bias, overly flexible models on small samples overfit with high variance, and collecting more training data shrinks variance as $1/n$ without reducing bias. Because training error always favors memorization and repeated queries contaminate the final test set, hyperparameters must be chosen on a held-out validation split or via $K$-fold cross-validation.
+Supervised learning minimizes empirical risk $R\_{\textrm{emp}}[f]$ on a finite training sample while aiming for low population risk $R[f] = \mathbb{E}[l(f(\mathbf{x}), y)]$ on unseen data. Because optimization chooses $\hat{f}$ specifically to fit the training set, $R\_{\textrm{emp}}[\hat{f}]$ is optimistically biased downward whenever the model class is flexible enough to absorb label noise. Expected squared test error decomposes into squared bias, estimation variance, and irreducible noise $\sigma^2$: rigid models underfit with high bias, overly flexible models on small samples overfit with high variance, and collecting more training data shrinks variance as $1/n$ without reducing bias. Because training error always favors memorization and repeated queries contaminate the final test set, hyperparameters must be chosen on a held-out validation split or via $K$-fold cross-validation.
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
@@ -392,7 +392,7 @@ Supervised learning minimizes empirical risk $R_{\textrm{emp}}[f]$ on a finite t
 1. <a id="ex_generalization-chebyshev-basis" name="ex_generalization-chebyshev-basis"></a>[code] **A better basis for degree 19.** The high powers $x^{17}$ and
    $x^{19}$ differ by less than 0.05 anywhere on $[-1, 1]$, so the columns
    of `features(x, 19)` are nearly parallel. The Chebyshev polynomials
-   $T_0, \ldots, T_{19}$ span the same functions but stay between $-1$
+   $T\_0, \ldots, T\_{19}$ span the same functions but stay between $-1$
    and $1$ on the interval.
     1. Predict first: if we fit degree 19 to the 20 training points in the
        Chebyshev basis, which of the training error, the test error, and
@@ -435,11 +435,11 @@ Supervised learning minimizes empirical risk $R_{\textrm{emp}}[f]$ on a finite t
 
 1. <a id="ex_generalization-fold-cross-validation" name="ex_generalization-fold-cross-validation"></a>**$K$-fold cross-validation.**
     1. Suppose that a model trained on $m$ examples has expected
-       generalization error $R(m) = R_\infty + c/m$ with $c \gt  0$. Each
+       generalization error $R(m) = R\_\infty + c/m$ with $c \gt  0$. Each
        fold's model trains on $(K-1)n/K$ examples. Compute the bias of the
        $K$-fold estimate relative to $R(n)$, the error of the model trained
        on all $n$ examples. Express the bias as a fraction of
-       $R(n) - R_\infty$ and evaluate this fraction for $K = 2$, $5$, $10$,
+       $R(n) - R\_\infty$ and evaluate this fraction for $K = 2$, $5$, $10$,
        and $n$.
     1. After selecting a hyperparameter by cross-validation, the final
        model is retrained on all $n$ examples. Explain why a hyperparameter
@@ -454,14 +454,14 @@ Supervised learning minimizes empirical risk $R_{\textrm{emp}}[f]$ on a finite t
    $\hat{y}^{(i)}$ be the prediction at $\mathbf{x}^{(i)}$ of the fit on
    all $n$ examples, let $\hat{y}^{(-i)}$ be the prediction at
    $\mathbf{x}^{(i)}$ of the fit that omits example $i$, and let
-   $h_i = \mathbf{x}^{(i)\top}\mathbf{A}^{-1}\mathbf{x}^{(i)}$. Use the
+   $h\_i = \mathbf{x}^{(i)\top}\mathbf{A}^{-1}\mathbf{x}^{(i)}$. Use the
    Sherman--Morrison identity ([Section 33.2](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#sec_mdl-linear-maps))
 
    $$(\mathbf{A} - \mathbf{u}\mathbf{u}^\top)^{-1} = \mathbf{A}^{-1} + \frac{\mathbf{A}^{-1}\mathbf{u}\mathbf{u}^\top\mathbf{A}^{-1}}{1 - \mathbf{u}^\top\mathbf{A}^{-1}\mathbf{u}}$$
 
    with $\mathbf{u} = \mathbf{x}^{(i)}$ to show that
 
-   $$y^{(i)} - \hat{y}^{(-i)} = \frac{y^{(i)} - \hat{y}^{(i)}}{1 - h_i}.$$
+   $$y^{(i)} - \hat{y}^{(-i)} = \frac{y^{(i)} - \hat{y}^{(i)}}{1 - h\_i}.$$
 
    State what leave-one-out cross-validation then costs for least
    squares compared with a single fit.
@@ -470,16 +470,16 @@ Supervised learning minimizes empirical risk $R_{\textrm{emp}}[f]$ on a finite t
 
 ## Weight Decay <a id="sec_weight_decay" name="sec_weight_decay"></a>
 
-In [Section 2.6](#sec_generalization_basics), we controlled model complexity in the bluntest way possible: by changing the discrete number of polynomial features $k + 1$. Yet discrete feature selection quickly hits a wall. In high-dimensional problems with hundreds or thousands of features, there are $2^d$ possible feature subsets, and worse still, we saw that when a polynomial overfits, its weights $w_j$ explode into the millions and beyond to cancel almost-collinear features against one another.
+In [Section 2.6](#sec_generalization_basics), we controlled model complexity in the bluntest way possible: by changing the discrete number of polynomial features $k + 1$. Yet discrete feature selection quickly hits a wall. In high-dimensional problems with hundreds or thousands of features, there are $2^d$ possible feature subsets, and worse still, we saw that when a polynomial overfits, its weights $w\_j$ explode into the millions and beyond to cancel almost-collinear features against one another.
 
-To see the core pathology in its simplest two-feature form, imagine predicting room temperature from two noisy thermometers placed side by side, $x_1$ and $x_2$, each reading the true temperature plus a tiny independent noise wiggle. Consider two linear models whose weights sum to $2$:
+To see the core pathology in its simplest two-feature form, imagine predicting room temperature from two noisy thermometers placed side by side, $x\_1$ and $x\_2$, each reading the true temperature plus a tiny independent noise wiggle. Consider two linear models whose weights sum to $2$:
 
 - **Model A** sets $\mathbf{w} = (1, 1)^\top$, averaging the two sensors and cutting the sensor noise variance in half.
-- **Model B** sets $\mathbf{w} = (501, -499)^\top$. Whenever the two thermometers agree, $501 x_1 - 499 x_2 = 2 x_1$ gives the same average, yet any tiny discrepancy $x_1 - x_2$ between the two sensors gets amplified by $500$.
+- **Model B** sets $\mathbf{w} = (501, -499)^\top$. Whenever the two thermometers agree, $501 x\_1 - 499 x\_2 = 2 x\_1$ gives the same average, yet any tiny discrepancy $x\_1 - x\_2$ between the two sensors gets amplified by $500$.
 
-On a small training sample where $x_1 - x_2$ happened by chance to correlate slightly with the label noise, unregularized least squares will choose $(501, -499)^\top$ to shave a sliver off the training error, only to fail badly on new readings. How can we keep all $d$ features in the model while preventing the weights from blowing up along poorly determined directions?
+On a small training sample where $x\_1 - x\_2$ happened by chance to correlate slightly with the label noise, unregularized least squares will choose $(501, -499)^\top$ to shave a sliver off the training error, only to fail badly on new readings. How can we keep all $d$ features in the model while preventing the weights from blowing up along poorly determined directions?
 
-The classic remedy, known as *ridge regression* or *Tikhonov regularization* in statistics (Hoerl & Kennard, 1970; Tikhonov, 1977) and *weight decay* in deep learning, adds a smooth penalty on the squared Euclidean norm $\\|\mathbf{w}\\|_2^2$ directly to the loss function. In this section, we derive weight decay from four complementary perspectives (penalized optimization, per-step multiplicative decay in SGD, Bayesian Gaussian priors, and spectral shrinkage along eigenvectors of $\mathbf{X}^\top\mathbf{X}$) and implement it both from scratch and concisely in all four frameworks.
+The classic remedy, known as *ridge regression* or *Tikhonov regularization* in statistics (Hoerl & Kennard, 1970; Tikhonov, 1977) and *weight decay* in deep learning, adds a smooth penalty on the squared Euclidean norm $\\|\mathbf{w}\\|\_2^2$ directly to the loss function. In this section, we derive weight decay from four complementary perspectives (penalized optimization, per-step multiplicative decay in SGD, Bayesian Gaussian priors, and spectral shrinkage along eigenvectors of $\mathbf{X}^\top\mathbf{X}$) and implement it both from scratch and concisely in all four frameworks.
 
 <a id="weight-decay" name="weight-decay"></a>
 
@@ -496,25 +496,25 @@ from d2l import torch as d2l
 
 #### The Penalized Loss <a id="the-penalized-loss" name="the-penalized-loss"></a>
 
-Rather than restricting the number of features, we control a linear model's effective capacity by penalizing the squared $\ell_2$ norm of its weight vector $\\|\mathbf{w}\\|_2^2 = \sum_{j=1}^d w_j^2$. Adding this penalty to the mean squared error loss $L(\mathbf{w}, b)$ with a nonnegative *regularization constant* $\lambda \geq 0$ yields the regularized objective:
+Rather than restricting the number of features, we control a linear model's effective capacity by penalizing the squared $\ell\_2$ norm of its weight vector $\\|\mathbf{w}\\|\_2^2 = \sum\_{j=1}^d w\_j^2$. Adding this penalty to the mean squared error loss $L(\mathbf{w}, b)$ with a nonnegative *regularization constant* $\lambda \geq 0$ yields the regularized objective:
 
-$$L(\mathbf{w}, b) + \frac{\lambda}{2} \\|\mathbf{w}\\|_2^2.$$
+$$L(\mathbf{w}, b) + \frac{\lambda}{2} \\|\mathbf{w}\\|\_2^2.$$
 
 <p align="right">(2.7.1)</p>
 
 <a id="eq_wd-objective" name="eq_wd-objective"></a>
 
-Once again, the factor of $\frac{1}{2}$ cancels the $2$ when we differentiate $\\|\mathbf{w}\\|_2^2$. Notice three basic properties of [Eq. 2.7.1](#eq_wd-objective):
+Once again, the factor of $\frac{1}{2}$ cancels the $2$ when we differentiate $\\|\mathbf{w}\\|\_2^2$. Notice three basic properties of [Eq. 2.7.1](#eq_wd-objective):
 
 1. **Trade-off via $\lambda$:** Setting $\lambda = 0$ recovers unregularized least squares; increasing $\lambda$ places a steeper tax on large weights, pulling $\mathbf{w}$ toward $\mathbf{0}$ (and driving $\mathbf{w} \to \mathbf{0}$ as $\lambda \to \infty$).
 2. **Why we leave the bias $b$ unpenalized:** The bias $b$ simply shifts the average output level to match the mean of the target $y$; shrinking $b$ toward zero would bias every prediction toward zero if $y$ were measured in, say, Kelvin instead of Celsius, without reducing the model's sensitivity to input perturbations at all.
-3. **Feature scaling matters:** Because $\sum_j w_j^2$ sums raw squared coefficients across coordinates, re-expressing one feature in millimeters instead of meters divides its weight $w_j$ by $1{,}000$ and cuts its penalty contribution by $10^6$. In practice, one standardizes features to comparable scales (zero mean, unit variance) before applying an isotropic $\\|\mathbf{w}\\|_2^2$ penalty.
+3. **Feature scaling matters:** Because $\sum\_j w\_j^2$ sums raw squared coefficients across coordinates, re-expressing one feature in millimeters instead of meters divides its weight $w\_j$ by $1{,}000$ and cuts its penalty contribution by $10^6$. In practice, one standardizes features to comparable scales (zero mean, unit variance) before applying an isotropic $\\|\mathbf{w}\\|\_2^2$ penalty.
 
-Why penalize the squared $\ell_2$ norm? In our two-thermometer example, $(1, 1)^\top$ has $\\|\mathbf{w}\\|_2^2 = 2$, whereas $(501, -499)^\top$ has $\\|\mathbf{w}\\|_2^2 = 500{,}002$, so even a tiny $\lambda \gt  0$ strongly prefers averaging the two sensors over subtracting them.
+Why penalize the squared $\ell\_2$ norm? In our two-thermometer example, $(1, 1)^\top$ has $\\|\mathbf{w}\\|\_2^2 = 2$, whereas $(501, -499)^\top$ has $\\|\mathbf{w}\\|\_2^2 = 500{,}002$, so even a tiny $\lambda \gt  0$ strongly prefers averaging the two sensors over subtracting them.
 
 #### Weight Decay in the Gradient Step <a id="weight-decay-in-the-gradient-step" name="weight-decay-in-the-gradient-step"></a>
 
-How does the penalty $\frac{\lambda}{2}\\|\mathbf{w}\\|_2^2$ change our minibatch SGD update rule? Since $\nabla_{\mathbf{w}}\left(\frac{\lambda}{2}\\|\mathbf{w}\\|_2^2\right) = \lambda \mathbf{w}$, the penalized gradient step is
+How does the penalty $\frac{\lambda}{2}\\|\mathbf{w}\\|\_2^2$ change our minibatch SGD update rule? Since $\nabla\_{\mathbf{w}}\left(\frac{\lambda}{2}\\|\mathbf{w}\\|\_2^2\right) = \lambda \mathbf{w}$, the penalized gradient step is
 
 $$\mathbf{w} \leftarrow \mathbf{w} - \eta \left(\frac{\partial L}{\partial \mathbf{w}} + \lambda \mathbf{w}\right) = (1 - \eta \lambda) \mathbf{w} - \eta \frac{\partial L}{\partial \mathbf{w}}.$$
 
@@ -522,31 +522,31 @@ $$\mathbf{w} \leftarrow \mathbf{w} - \eta \left(\frac{\partial L}{\partial \math
 
 <a id="eq_wd-update" name="eq_wd-update"></a>
 
-Look at the first term on the right: **before taking the usual data-driven gradient step $-\eta\\,\partial L / \partial \mathbf{w}$, we multiply the weight vector by $(1 - \eta\lambda) \lt  1$, shrinking ("decaying") it slightly toward zero on every update.** That multiplicative shrinkage factor $(1 - \eta\lambda)$ is why deep learning practitioners call $\ell_2$ regularization *weight decay*. (For plain SGD, adding $\frac{\lambda}{2}\\|\mathbf{w}\\|_2^2$ to the loss and decaying weights by $(1 - \eta\lambda)$ are algebraically identical; for adaptive optimizers like Adam in [Chapter 9](15_chapter_optimization.md#chap_optimization), decoupling multiplicative weight decay into *AdamW* makes an important difference.)
+Look at the first term on the right: **before taking the usual data-driven gradient step $-\eta\\,\partial L / \partial \mathbf{w}$, we multiply the weight vector by $(1 - \eta\lambda) \lt  1$, shrinking ("decaying") it slightly toward zero on every update.** That multiplicative shrinkage factor $(1 - \eta\lambda)$ is why deep learning practitioners call $\ell\_2$ regularization *weight decay*. (For plain SGD, adding $\frac{\lambda}{2}\\|\mathbf{w}\\|\_2^2$ to the loss and decaying weights by $(1 - \eta\lambda)$ are algebraically identical; for adaptive optimizers like Adam in [Chapter 9](15_chapter_optimization.md#chap_optimization), decoupling multiplicative weight decay into *AdamW* makes an important difference.)
 
-#### The $\ell_1$ Penalty and Sparsity <a id="the-1-penalty-and-sparsity" name="the-1-penalty-and-sparsity"></a>
+#### The $\ell\_1$ Penalty and Sparsity <a id="the-1-penalty-and-sparsity" name="the-1-penalty-and-sparsity"></a>
 
-What if we replaced the squared $\ell_2$ norm $\\|\mathbf{w}\\|_2^2 = \sum_j w_j^2$ with the $\ell_1$ norm $\\|\mathbf{w}\\|_1 = \sum_j |w_j|$, a method known in statistics as the *Lasso* (Tibshirani, 1996)? Comparing the geometry of their constraint sets (Figure: Constraint geometry of $\ell_2$ ridge regression (left) vs) reveals a striking difference. Minimizing the data loss $L(\mathbf{w})$ subject to $\\|\mathbf{w}\\|_2^2 \leq r^2$ searches inside a smooth round disk (or sphere in $\mathbb{R}^d$), where the elliptical loss contours almost always touch the boundary at a point where *every* coordinate $w_j$ is small but nonzero. Minimizing $L(\mathbf{w})$ subject to $\\|\mathbf{w}\\|_1 \leq r$, by contrast, searches inside a sharp-cornered diamond (cross-polytope) whose vertices lie directly on the coordinate axes. Elliptical loss contours frequently collide with one of those sharp corners first, setting many coordinates $w_j$ to *exact zero* and performing automatic feature selection (*sparsity*).
+What if we replaced the squared $\ell\_2$ norm $\\|\mathbf{w}\\|\_2^2 = \sum\_j w\_j^2$ with the $\ell\_1$ norm $\\|\mathbf{w}\\|\_1 = \sum\_j |w\_j|$, a method known in statistics as the *Lasso* (Tibshirani, 1996)? Comparing the geometry of their constraint sets (Figure: Constraint geometry of $\ell\_2$ ridge regression (left) vs) reveals a striking difference. Minimizing the data loss $L(\mathbf{w})$ subject to $\\|\mathbf{w}\\|\_2^2 \leq r^2$ searches inside a smooth round disk (or sphere in $\mathbb{R}^d$), where the elliptical loss contours almost always touch the boundary at a point where *every* coordinate $w\_j$ is small but nonzero. Minimizing $L(\mathbf{w})$ subject to $\\|\mathbf{w}\\|\_1 \leq r$, by contrast, searches inside a sharp-cornered diamond (cross-polytope) whose vertices lie directly on the coordinate axes. Elliptical loss contours frequently collide with one of those sharp corners first, setting many coordinates $w\_j$ to *exact zero* and performing automatic feature selection (*sparsity*).
 
-![Constraint geometry of $\ell_2$ ridge regression (left) vs. $\ell_1$ Lasso regression (right). Elliptical contours of the data loss $L(\mathbf{w})$ expanding from the unregularized minimum $\hat{\mathbf{w}}$ typically meet the smooth $\ell_2$ circle away from the axes (keeping both weights nonzero), whereas they often hit a sharp corner of the $\ell_1$ diamond right on an axis (setting $w_2 = 0$).](img/mdl-linreg-ridge-geometry.svg)
+![Constraint geometry of $\ell\_2$ ridge regression (left) vs. $\ell\_1$ Lasso regression (right). Elliptical contours of the data loss $L(\mathbf{w})$ expanding from the unregularized minimum $\hat{\mathbf{w}}$ typically meet the smooth $\ell\_2$ circle away from the axes (keeping both weights nonzero), whereas they often hit a sharp corner of the $\ell\_1$ diamond right on an axis (setting $w\_2 = 0$).](img/mdl-linreg-ridge-geometry.svg)
 
 <a id="fig_ridge_geometry" name="fig_ridge_geometry"></a>
 
 #### A Gaussian Prior on the Weights <a id="a-gaussian-prior-on-the-weights" name="a-gaussian-prior-on-the-weights"></a>
 
-Just as maximum likelihood under Gaussian observation noise gave us the squared data loss in [Squared Loss and Gaussian Noise](07_chapter_linear-regression-01-linear-regression.md#subsec_normal_distribution_and_squared_loss), Bayesian statistics gives weight decay an equally clean probabilistic interpretation. Suppose that before observing any data, we place an isotropic zero-mean Gaussian *prior distribution* on the weights, $w_j \sim \mathcal{N}(0, \tau^2)$ independently, so $p(\mathbf{w}) \propto \exp(-\\|\mathbf{w}\\|_2^2 / (2\tau^2))$, while the labels follow $y \mid \mathbf{x}, \mathbf{w}, b \sim \mathcal{N}(\mathbf{w}^\top\mathbf{x} + b, \sigma^2)$.
+Just as maximum likelihood under Gaussian observation noise gave us the squared data loss in [Squared Loss and Gaussian Noise](07_chapter_linear-regression-01-linear-regression.md#subsec_normal_distribution_and_squared_loss), Bayesian statistics gives weight decay an equally clean probabilistic interpretation. Suppose that before observing any data, we place an isotropic zero-mean Gaussian *prior distribution* on the weights, $w\_j \sim \mathcal{N}(0, \tau^2)$ independently, so $p(\mathbf{w}) \propto \exp(-\\|\mathbf{w}\\|\_2^2 / (2\tau^2))$, while the labels follow $y \mid \mathbf{x}, \mathbf{w}, b \sim \mathcal{N}(\mathbf{w}^\top\mathbf{x} + b, \sigma^2)$.
 
 By Bayes' theorem, the *posterior density* $p(\mathbf{w} \mid \mathbf{X}, \mathbf{y}) \propto p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}, b)\\,p(\mathbf{w})$ is maximized by minimizing its negative logarithm (*maximum a posteriori* or MAP estimation):
 
-$$\frac{1}{2\sigma^2} \sum_{i=1}^n \left(y^{(i)} - \mathbf{w}^\top \mathbf{x}^{(i)} - b\right)^2 + \frac{1}{2\tau^2} \\|\mathbf{w}\\|_2^2.$$
+$$\frac{1}{2\sigma^2} \sum\_{i=1}^n \left(y^{(i)} - \mathbf{w}^\top \mathbf{x}^{(i)} - b\right)^2 + \frac{1}{2\tau^2} \\|\mathbf{w}\\|\_2^2.$$
 
 Dividing through by $n / \sigma^2$ recovers our weight-decay objective [Eq. 2.7.1](#eq_wd-objective) with $\lambda = \sigma^2 / (n\tau^2)$. Notice how sensible that ratio is: stronger prior belief that weights are small (smaller $\tau^2$) or noisier observations (larger $\sigma^2$) calls for stronger regularization $\lambda$, whereas as the sample size $n \to \infty$, the penalty $\lambda = \sigma^2 / (n\tau^2) \to 0$ because abundant data eventually speak for themselves.
 
 ### Weight Decay from Scratch <a id="weight-decay-from-scratch" name="weight-decay-from-scratch"></a>
 
-To see weight decay rescue a model with nearly as many weights as training examples, let us construct a high-dimensional synthetic regression problem where the dimension $d = 200$ comes close to the training sample size $n_{\textrm{train}} = 300$. Specifically, we draw inputs $\mathbf{x} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_{200})$ and generate labels from
+To see weight decay rescue a model with nearly as many weights as training examples, let us construct a high-dimensional synthetic regression problem where the dimension $d = 200$ comes close to the training sample size $n\_{\textrm{train}} = 300$. Specifically, we draw inputs $\mathbf{x} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}\_{200})$ and generate labels from
 
-$$y = 0.05 + \sum_{j=1}^{200} 0.1\\, x_j + \epsilon, \qquad \epsilon \sim \mathcal{N}(0, 1),$$
+$$y = 0.05 + \sum\_{j=1}^{200} 0.1\\, x\_j + \epsilon, \qquad \epsilon \sim \mathcal{N}(0, 1),$$
 
 with $300$ training examples (in minibatches of 20) and $1{,}000$ validation examples, using `SyntheticRegressionData` from [Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design). The true weights $\mathbf{w}^\ast = (0.1, \ldots, 0.1)^\top$ have coordinate scale $\tau = 0.1$, and the noise is substantial: its standard deviation $\sigma = 1$ is comparable to that of the noise-free signal, $\\|\mathbf{w}^\ast\\| = \sqrt{2} \approx 1.4$. While 300 examples are technically enough to identify all 200 weights, we will soon see that many linear combinations of them are pinned down only weakly.
 
@@ -560,7 +560,7 @@ data = d2l.SyntheticRegressionData(w=d2l.ones(200) * tau, b=0.05,
 ```
 
 Before training anything, let us set two benchmarks for the validation loss.
-For independent standard normal inputs $\mathbf{x} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_d)$ and noise $\epsilon \sim \mathcal{N}(0, \sigma^2)$, the expected loss at $(\mathbf{w}, b^\ast)$ equals $\frac{1}{2}\\|\mathbf{w} - \mathbf{w}^\ast\\|_2^2 + \frac{1}{2}\sigma^2$ ([Section 2.3](07_chapter_linear-regression-01-linear-regression.md#sec_linear_scratch)). A trivial constant model that ignores all 200 inputs and
+For independent standard normal inputs $\mathbf{x} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}\_d)$ and noise $\epsilon \sim \mathcal{N}(0, \sigma^2)$, the expected loss at $(\mathbf{w}, b^\ast)$ equals $\frac{1}{2}\\|\mathbf{w} - \mathbf{w}^\ast\\|\_2^2 + \frac{1}{2}\sigma^2$ ([Section 2.3](07_chapter_linear-regression-01-linear-regression.md#sec_linear_scratch)). A trivial constant model that ignores all 200 inputs and
 predicts $b^\ast$ everywhere therefore incurs an expected loss of
 $\frac{1}{2}(\\|\mathbf{w}^\ast\\|^2 + \sigma^2) = \frac{1}{2}(2 + 1) = 1.5$,
 while the oracle parameters $(\mathbf{w}^\ast, b^\ast)$ achieve
@@ -569,7 +569,7 @@ justify its 200 weights.
 
 #### The Penalized Model <a id="the-penalized-model" name="the-penalized-model"></a>
 
-We define `l2_penalty(w)` to return $\frac{1}{2}\\|\mathbf{w}\\|_2^2$:
+We define `l2_penalty(w)` to return $\frac{1}{2}\\|\mathbf{w}\\|\_2^2$:
 
 <a id="weight-decay-defining-ell-2-norm-penalty" name="weight-decay-defining-ell-2-norm-penalty"></a>
 
@@ -602,7 +602,7 @@ class WeightDecayScratch(d2l.LinearRegressionScratch):
 
 #### Training with and without the Penalty <a id="training-with-and-without-the-penalty" name="training-with-and-without-the-penalty"></a>
 
-Let us write `train_scratch(lambd, data)` to train `WeightDecayScratch` for 50 epochs at learning rate $\eta = 0.05$ (750 SGD steps) while plotting the training and validation curves, and to return the fitted model, the per-epoch validation losses, and the learned weight norm $\\|\mathbf{w}\\|_2$ (for comparison, the true weight vector $\mathbf{w}^\ast = (0.1, \ldots, 0.1)^\top \in \mathbb{R}^{200}$ has $\\|\mathbf{w}^\ast\\|_2 = \sqrt{200 \times 0.1^2} \approx 1.4$):
+Let us write `train_scratch(lambd, data)` to train `WeightDecayScratch` for 50 epochs at learning rate $\eta = 0.05$ (750 SGD steps) while plotting the training and validation curves, and to return the fitted model, the per-epoch validation losses, and the learned weight norm $\\|\mathbf{w}\\|\_2$ (for comparison, the true weight vector $\mathbf{w}^\ast = (0.1, \ldots, 0.1)^\top \in \mathbb{R}^{200}$ has $\\|\mathbf{w}^\ast\\|\_2 = \sqrt{200 \times 0.1^2} \approx 1.4$):
 
 <a id="weight-decay-defining-the-model-2" name="weight-decay-defining-the-model-2"></a>
 
@@ -681,20 +681,20 @@ weight vector and ask which components the penalty actually removed.
 
 ### Shrinkage Along Eigenvectors <a id="subsec_wd-shrinkage" name="subsec_wd-shrinkage"></a>
 
-Why does adding $\frac{\lambda}{2}\\|\mathbf{w}\\|_2^2$ improve validation error so dramatically instead of just scaling every weight down blindly? We can answer that question in closed form by looking at the exact minimizer of the ridge objective in the eigenbasis of the feature covariance matrix.
+Why does adding $\frac{\lambda}{2}\\|\mathbf{w}\\|\_2^2$ improve validation error so dramatically instead of just scaling every weight down blindly? We can answer that question in closed form by looking at the exact minimizer of the ridge objective in the eigenbasis of the feature covariance matrix.
 
 #### The Ridge Estimator <a id="the-ridge-estimator" name="the-ridge-estimator"></a>
 
 Suppose the features and labels are centered so $b = 0$, and write the ridge objective [Eq. 2.7.1](#eq_wd-objective) in matrix form:
 
-$$L_{\lambda}(\mathbf{w}) = \frac{1}{2n}\\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|_2^2 + \frac{\lambda}{2}\\|\mathbf{w}\\|_2^2.$$
+$$L\_{\lambda}(\mathbf{w}) = \frac{1}{2n}\\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|\_2^2 + \frac{\lambda}{2}\\|\mathbf{w}\\|\_2^2.$$
 
-Setting the gradient $\nabla_{\mathbf{w}} L_{\lambda}(\mathbf{w}) = \frac{1}{n}\mathbf{X}^\top(\mathbf{X}\mathbf{w} - \mathbf{y}) + \lambda \mathbf{w} = \mathbf{0}$ gives the regularized normal equations:
+Setting the gradient $\nabla\_{\mathbf{w}} L\_{\lambda}(\mathbf{w}) = \frac{1}{n}\mathbf{X}^\top(\mathbf{X}\mathbf{w} - \mathbf{y}) + \lambda \mathbf{w} = \mathbf{0}$ gives the regularized normal equations:
 
 $$
 \begin{aligned}
-\left(\frac{1}{n}\mathbf{X}^\top\mathbf{X} + \lambda \mathbf{I}\right) \hat{\mathbf{w}}_{\lambda} &= \frac{1}{n}\mathbf{X}^\top\mathbf{y}, \\
-\hat{\mathbf{w}}_{\lambda} &= \left(\mathbf{X}^\top\mathbf{X} + n\lambda \mathbf{I}\right)^{-1}\mathbf{X}^\top\mathbf{y}.
+\left(\frac{1}{n}\mathbf{X}^\top\mathbf{X} + \lambda \mathbf{I}\right) \hat{\mathbf{w}}\_{\lambda} &= \frac{1}{n}\mathbf{X}^\top\mathbf{y}, \\
+\hat{\mathbf{w}}\_{\lambda} &= \left(\mathbf{X}^\top\mathbf{X} + n\lambda \mathbf{I}\right)^{-1}\mathbf{X}^\top\mathbf{y}.
 \end{aligned}
 $$
 
@@ -706,20 +706,20 @@ Notice the immediate algebraic consequence: even when $\mathbf{X}^\top\mathbf{X}
 
 #### Shrinkage Factors <a id="shrinkage-factors" name="shrinkage-factors"></a>
 
-To see how [Eq. 2.7.3](#eq_wd-ridge-normal) acts along each direction in feature space, let $\mathbf{S} = \frac{1}{n}\mathbf{X}^\top\mathbf{X}$ be the $d \times d$ sample second-moment (covariance) matrix of the features. Since $\mathbf{S}$ is symmetric and positive semidefinite ([Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra)), it admits an orthonormal eigendecomposition $\mathbf{S} = \sum_{j=1}^d \mu_j \mathbf{v}_j \mathbf{v}_j^\top$ with eigenvalues $\mu_1 \geq \mu_2 \geq \cdots \geq \mu_d \geq 0$ and orthonormal eigenvectors $\mathbf{v}_1, \ldots, \mathbf{v}_d$. Here $\mu_j = \frac{1}{n}\\|\mathbf{X}\mathbf{v}_j\\|_2^2$ measures the empirical variance (spread) of the training inputs along direction $\mathbf{v}_j$.
+To see how [Eq. 2.7.3](#eq_wd-ridge-normal) acts along each direction in feature space, let $\mathbf{S} = \frac{1}{n}\mathbf{X}^\top\mathbf{X}$ be the $d \times d$ sample second-moment (covariance) matrix of the features. Since $\mathbf{S}$ is symmetric and positive semidefinite ([Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra)), it admits an orthonormal eigendecomposition $\mathbf{S} = \sum\_{j=1}^d \mu\_j \mathbf{v}\_j \mathbf{v}\_j^\top$ with eigenvalues $\mu\_1 \geq \mu\_2 \geq \cdots \geq \mu\_d \geq 0$ and orthonormal eigenvectors $\mathbf{v}\_1, \ldots, \mathbf{v}\_d$. Here $\mu\_j = \frac{1}{n}\\|\mathbf{X}\mathbf{v}\_j\\|\_2^2$ measures the empirical variance (spread) of the training inputs along direction $\mathbf{v}\_j$.
 
-In this eigenbasis, $\mathbf{S}$ acts on $\mathbf{v}_j$ by multiplying it by $\mu_j$, while $(\mathbf{S} + \lambda\mathbf{I})^{-1}$ acts on $\mathbf{v}_j$ by dividing by $\mu_j + \lambda$. Whenever $\mu_j \gt  0$, comparing the ridge component $\mathbf{v}_j^\top \hat{\mathbf{w}}_{\lambda}$ against the unregularized least-squares component $\mathbf{v}_j^\top \hat{\mathbf{w}}_0$ yields
+In this eigenbasis, $\mathbf{S}$ acts on $\mathbf{v}\_j$ by multiplying it by $\mu\_j$, while $(\mathbf{S} + \lambda\mathbf{I})^{-1}$ acts on $\mathbf{v}\_j$ by dividing by $\mu\_j + \lambda$. Whenever $\mu\_j \gt  0$, comparing the ridge component $\mathbf{v}\_j^\top \hat{\mathbf{w}}\_{\lambda}$ against the unregularized least-squares component $\mathbf{v}\_j^\top \hat{\mathbf{w}}\_0$ yields
 
 $$
 \begin{aligned}
-\mathbf{v}_j^\top \hat{\mathbf{w}}_{\lambda} &= \frac{\mu_j}{\mu_j + \lambda}\\, \left(\mathbf{v}_j^\top \hat{\mathbf{w}}_0\right), \\
-\mathbf{v}_j^\top \hat{\mathbf{w}}_{\lambda} &= 0 \quad \textrm{whenever } \mu_j = 0.
+\mathbf{v}\_j^\top \hat{\mathbf{w}}\_{\lambda} &= \frac{\mu\_j}{\mu\_j + \lambda}\\, \left(\mathbf{v}\_j^\top \hat{\mathbf{w}}\_0\right), \\
+\mathbf{v}\_j^\top \hat{\mathbf{w}}\_{\lambda} &= 0 \quad \textrm{whenever } \mu\_j = 0.
 \end{aligned}
 $$
 
-Each eigendirection $\mathbf{v}_j$ is multiplied by its own *shrinkage factor* (Figure: The ridge shrinkage factor $\mu / (\mu + \lambda)$ along an…):
+Each eigendirection $\mathbf{v}\_j$ is multiplied by its own *shrinkage factor* (Figure: The ridge shrinkage factor $\mu / (\mu + \lambda)$ along an…):
 
-$$\frac{\mu_j}{\mu_j + \lambda} \in [0, 1).$$
+$$\frac{\mu\_j}{\mu\_j + \lambda} \in [0, 1).$$
 
 ![The ridge shrinkage factor $\mu / (\mu + \lambda)$ along an eigenvector with eigenvalue $\mu$, against the regularization constant $\lambda$ (log scale). A direction well determined by the data is kept nearly untouched while $\lambda \ll \mu$ and is strongly shrunk toward zero once $\lambda \gg \mu$; the factor is $\frac{1}{2}$ at $\lambda = \mu$ (dots). Directions with $\mu = 0$ are set to zero for every $\lambda \gt  0$ (dashed).](img/mdl-linreg-ridge-shrinkage.svg)
 
@@ -727,13 +727,13 @@ $$\frac{\mu_j}{\mu_j + \lambda} \in [0, 1).$$
 
 Here lies the secret of ridge regression: **weight decay is not uniform shrinkage; it is variance-adaptive directional filtering.**
 
-- Along **well-determined directions** where the data vary richly ($\mu_j \gg \lambda$), the slope is tightly pinned down by observations, and the shrinkage factor $\mu_j / (\mu_j + \lambda) \approx 1$ leaves the least-squares estimate nearly untouched.
-- Along **poorly determined directions** where the data barely vary ($\mu_j \ll \lambda$), such as the difference $x_1 - x_2$ between our two almost-identical thermometers, unregularized least squares divides noise by a tiny $\mu_j$ and blows up (with coefficient variance $\sigma^2 / (n \mu_j)$), whereas ridge regression multiplies by $\mu_j / (\mu_j + \lambda) \approx \mu_j / \lambda \ll 1$ and damps the noisy component.
-- Along **unobserved null-space directions** ($\mu_j = 0$), ridge regression sets the weight component identically to $0$.
+- Along **well-determined directions** where the data vary richly ($\mu\_j \gg \lambda$), the slope is tightly pinned down by observations, and the shrinkage factor $\mu\_j / (\mu\_j + \lambda) \approx 1$ leaves the least-squares estimate nearly untouched.
+- Along **poorly determined directions** where the data barely vary ($\mu\_j \ll \lambda$), such as the difference $x\_1 - x\_2$ between our two almost-identical thermometers, unregularized least squares divides noise by a tiny $\mu\_j$ and blows up (with coefficient variance $\sigma^2 / (n \mu\_j)$), whereas ridge regression multiplies by $\mu\_j / (\mu\_j + \lambda) \approx \mu\_j / \lambda \ll 1$ and damps the noisy component.
+- Along **unobserved null-space directions** ($\mu\_j = 0$), ridge regression sets the weight component identically to $0$.
 
 #### The Directions Our Data Determine <a id="the-directions-our-data-determine" name="the-directions-our-data-determine"></a>
 
-Let us verify this spectral picture on our $d = 200$ dataset `data`. First, we compute the eigenvalues $\mu_j$ of $\mathbf{S} = \frac{1}{n}\mathbf{X}^\top\mathbf{X}$ for the 300 training inputs (uncentered, which scarcely alters the spectrum) along with the shrinkage factors at $\lambda = \frac{1}{3}$. As in [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra), `eigh` returns the eigenvalues in ascending order with the eigenvectors as the columns of its second output. We also count how many eigenvalues fall below $\lambda$, marking the poorly determined directions where ridge removes more than half of the least-squares coordinate:
+Let us verify this spectral picture on our $d = 200$ dataset `data`. First, we compute the eigenvalues $\mu\_j$ of $\mathbf{S} = \frac{1}{n}\mathbf{X}^\top\mathbf{X}$ for the 300 training inputs (uncentered, which scarcely alters the spectrum) along with the shrinkage factors at $\lambda = \frac{1}{3}$. As in [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra), `eigh` returns the eigenvalues in ascending order with the eigenvectors as the columns of its second output. We also count how many eigenvalues fall below $\lambda$, marking the poorly determined directions where ridge removes more than half of the least-squares coordinate:
 
 <a id="weight-decay-why-shrinkage-helps-the-spectral-view" name="weight-decay-why-shrinkage-helps-the-spectral-view"></a>
 
@@ -755,24 +755,24 @@ from a few hundredths up to about 3.2, with roughly a quarter of them (50 to
 60 directions) lying below $\lambda = \frac{1}{3}$. The corresponding
 shrinkage factors range from about 0.1 to 0.9. Their sum defines the
 *effective number of parameters*
-$\textrm{df}(\lambda) = \sum_j \mu_j/(\mu_j + \lambda)$, and here
+$\textrm{df}(\lambda) = \sum\_j \mu\_j/(\mu\_j + \lambda)$, and here
 $\textrm{df}(\frac{1}{3}) \approx 127$: out of 200 raw weights, the
 regularized model behaves as though it has roughly 127 effective parameters.
 
 Just how much damage does a tiny eigenvalue inflict on least squares? Along
-eigenvector $\mathbf{v}_j$, label noise injects
-$\frac{1}{n}(\mathbf{X}\mathbf{v}_j)^\top\boldsymbol{\epsilon}$ into
-$\frac{1}{n}\mathbf{v}_j^\top\mathbf{X}^\top\mathbf{y}$, a random
-perturbation with standard deviation $\sigma\sqrt{\mu_j/n}$
-(because $\\|\mathbf{X}\mathbf{v}_j\\|^2 = n\mu_j$). Least squares divides
-by $\mu_j$, which shifts its coordinate $\mathbf{v}_j^\top\hat{\mathbf{w}}_0$ by roughly
-$\sigma/\sqrt{n\mu_j}$: about 0.06 when $\mu_j = 1$, but a whopping 0.3
-when $\mu_j = 0.04$. Since the true coordinates are only around
+eigenvector $\mathbf{v}\_j$, label noise injects
+$\frac{1}{n}(\mathbf{X}\mathbf{v}\_j)^\top\boldsymbol{\epsilon}$ into
+$\frac{1}{n}\mathbf{v}\_j^\top\mathbf{X}^\top\mathbf{y}$, a random
+perturbation with standard deviation $\sigma\sqrt{\mu\_j/n}$
+(because $\\|\mathbf{X}\mathbf{v}\_j\\|^2 = n\mu\_j$). Least squares divides
+by $\mu\_j$, which shifts its coordinate $\mathbf{v}\_j^\top\hat{\mathbf{w}}\_0$ by roughly
+$\sigma/\sqrt{n\mu\_j}$: about 0.06 when $\mu\_j = 1$, but a whopping 0.3
+when $\mu\_j = 0.04$. Since the true coordinates are only around
 $\\|\mathbf{w}^\ast\\|/\sqrt{200} = 0.1$ in magnitude, least squares along the
 smallest-eigenvalue directions is swamped by noise. Meanwhile, validation
-inputs are isotropic standard normal, so orthogonal invariance of $\\|\mathbf{w} - \mathbf{w}^\ast\\|_2^2 = \sum_j c_j^2$ means that an error $c_j$ along
-$\mathbf{v}_j$ inflates the expected validation loss by $c_j^2/2$,
-regardless of $\mu_j$. Let us verify this directly by projecting the
+inputs are isotropic standard normal, so orthogonal invariance of $\\|\mathbf{w} - \mathbf{w}^\ast\\|\_2^2 = \sum\_j c\_j^2$ means that an error $c\_j$ along
+$\mathbf{v}\_j$ inflates the expected validation loss by $c\_j^2/2$,
+regardless of $\mu\_j$. Let us verify this directly by projecting the
 parameter error $\mathbf{w} - \mathbf{w}^\ast$ of both trained models onto the
 eigenvectors (`V.T @ (w - w_star)`) and comparing the total squared error
 accumulated in the $k$ poorly determined directions versus the remaining
@@ -801,24 +801,24 @@ than signal. As a quick sanity check, half the total squared parameter
 error plus $\sigma^2/2 = 0.5$ roughly matches the validation loss we
 observed for both runs. In effect, weight decay performed across some
 fifty ill-conditioned directions simultaneously the same selective damping it
-performs on the difference direction $x_1 - x_2$ of our two thermometers.
+performs on the difference direction $x\_1 - x\_2$ of our two thermometers.
 
 This spectral lens also solves the mystery we left hanging earlier: why did
 the unpenalized run hit its lowest validation loss after just two or three
 epochs? On the unpenalized loss, each gradient step contracts the gap
-between the current coordinate along $\mathbf{v}_j$ and its least-squares
-solution by a factor of $1 - \eta\mu_j$. After a single epoch of 15 steps at
-$\eta = 0.05$, a large-eigenvalue direction ($\mu_j = 3.2$) has already
+between the current coordinate along $\mathbf{v}\_j$ and its least-squares
+solution by a factor of $1 - \eta\mu\_j$. After a single epoch of 15 steps at
+$\eta = 0.05$, a large-eigenvalue direction ($\mu\_j = 3.2$) has already
 closed $1 - 0.84^{15} \approx 93\\%$ of its gap, whereas a small-eigenvalue
-direction ($\mu_j = 0.04$) has closed a mere $1 - 0.998^{15} \approx 3\\%$.
+direction ($\mu\_j = 0.04$) has closed a mere $1 - 0.998^{15} \approx 3\\%$.
 After two epochs, gradient descent has essentially converged along the
 well-determined directions while barely moving along the noisy ones—closely
 mimicking the ridge estimator. The resemblance can be made quantitative.
 Starting from weights near zero, $t$ steps build up the fraction
-$1 - (1 - \eta\mu_j)^t$ of the least-squares coordinate along $\mathbf{v}_j$,
-and this is close to the ridge factor $\mu_j/(\mu_j + \lambda)$ with
-$\lambda \approx 1/(\eta t)$: both are nearly $1$ when $\mu_j \gg 1/(\eta t)$
-and nearly $\eta t \mu_j$ when $\mu_j \ll 1/(\eta t)$. Our best stopping point
+$1 - (1 - \eta\mu\_j)^t$ of the least-squares coordinate along $\mathbf{v}\_j$,
+and this is close to the ridge factor $\mu\_j/(\mu\_j + \lambda)$ with
+$\lambda \approx 1/(\eta t)$: both are nearly $1$ when $\mu\_j \gg 1/(\eta t)$
+and nearly $\eta t \mu\_j$ when $\mu\_j \ll 1/(\eta t)$. Our best stopping point
 of 30 to 45 steps at $\eta = 0.05$ gives $1/(\eta t)$ between $0.45$ and
 $0.67$, the same order as the $\lambda = \frac{1}{3}$ that the prior
 prescribed. Keep training, however, and those poorly
@@ -914,25 +914,25 @@ in modern deep learning.
 
 ### Summary <a id="summary-7" name="summary-7"></a>
 
-Adding a squared $\ell_2$ penalty $\frac{\lambda}{2}\\|\mathbf{w}\\|_2^2$ to the training objective (while leaving the bias $b$ unpenalized) keeps high-dimensional models from amplifying noise along nearly collinear feature combinations. In minibatch SGD, this penalty multiplies $\mathbf{w}$ by $(1 - \eta\lambda)$ before each gradient step—hence the name *weight decay*—and corresponds to maximum a posteriori estimation under an isotropic Gaussian prior $w_j \sim \mathcal{N}(0, \tau^2)$ with $\lambda = \sigma^2/(n\tau^2)$. Whereas the sharp corners of an $\ell_1$ penalty drive weights to exact zero, the smooth $\ell_2$ penalty acts as a directional filter in the eigenbasis of $\frac{1}{n}\mathbf{X}^\top\mathbf{X}$: multiplying each least-squares component by $\mu_j/(\mu_j + \lambda)$ preserves directions well determined by the data ($\mu_j \gg \lambda$), strongly damps noisy directions ($\mu_j \ll \lambda$), and zeroes unobserved null-space directions ($\mu_j = 0$).
+Adding a squared $\ell\_2$ penalty $\frac{\lambda}{2}\\|\mathbf{w}\\|\_2^2$ to the training objective (while leaving the bias $b$ unpenalized) keeps high-dimensional models from amplifying noise along nearly collinear feature combinations. In minibatch SGD, this penalty multiplies $\mathbf{w}$ by $(1 - \eta\lambda)$ before each gradient step—hence the name *weight decay*—and corresponds to maximum a posteriori estimation under an isotropic Gaussian prior $w\_j \sim \mathcal{N}(0, \tau^2)$ with $\lambda = \sigma^2/(n\tau^2)$. Whereas the sharp corners of an $\ell\_1$ penalty drive weights to exact zero, the smooth $\ell\_2$ penalty acts as a directional filter in the eigenbasis of $\frac{1}{n}\mathbf{X}^\top\mathbf{X}$: multiplying each least-squares component by $\mu\_j/(\mu\_j + \lambda)$ preserves directions well determined by the data ($\mu\_j \gg \lambda$), strongly damps noisy directions ($\mu\_j \ll \lambda$), and zeroes unobserved null-space directions ($\mu\_j = 0$).
 
 ### Exercises <a id="exercises-7" name="exercises-7"></a>
 
-1. **The $\ell_1$ update.** Replace the penalty
-   $\frac{\lambda}{2}\\|\mathbf{w}\\|^2$ by $\lambda \sum_j |w_j|$.
+1. **The $\ell\_1$ update.** Replace the penalty
+   $\frac{\lambda}{2}\\|\mathbf{w}\\|^2$ by $\lambda \sum\_j |w\_j|$.
     1. Derive the minibatch SGD update for $\mathbf{w}$, using the
-       subgradient $\mathrm{sign}(w_j)$ of exercise
+       subgradient $\mathrm{sign}(w\_j)$ of exercise
        [Laplace noise](07_chapter_linear-regression-01-linear-regression.md#ex_linear-regression-laplace-noise) in place of the
-       derivative of $|w_j|$.
-    1. Compare the change that the penalty alone makes to $w_j$ in one step
+       derivative of $|w\_j|$.
+    1. Compare the change that the penalty alone makes to $w\_j$ in one step
        of this update with the change it makes in the update
-       [Eq. 2.7.2](#eq_wd-update), once for large and once for small $|w_j|$.
-    1. The update of (a) almost never sets $w_j$ exactly to zero. Split it
+       [Eq. 2.7.2](#eq_wd-update), once for large and once for small $|w\_j|$.
+    1. The update of (a) almost never sets $w\_j$ exactly to zero. Split it
        into a gradient step on $L$ followed by the penalty step, and modify
-       the penalty step so that it sets $w_j$ to zero whenever it would
-       change the sign of $w_j$. Relate the result to the feature selection
+       the penalty step so that it sets $w\_j$ to zero whenever it would
+       change the sign of $w\_j$. Relate the result to the feature selection
        that lasso performs. The modified step is *soft-thresholding*, the
-       proximal step of the $\ell_1$ norm
+       proximal step of the $\ell\_1$ norm
        ([Soft-Thresholding and the Proximal Operator](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-proximal-operators)).
 
 1. <a id="ex_weight-decay-shrinkage-vs-penalty" name="ex_weight-decay-shrinkage-vs-penalty"></a>**Shrinkage versus penalty.** Weight decay can be applied by shrinking
@@ -943,17 +943,17 @@ Adding a squared $\ell_2$ penalty $\frac{\lambda}{2}\\|\mathbf{w}\\|_2^2$ to the
        identical to a gradient step on the penalized loss
        $L + \frac{\lambda}{2}\\|\mathbf{w}\\|^2$.
     1. Suppose that the gradient is rescaled coordinate-wise by fixed
-       constants $a_j \gt  0$ before the step. Shrinking and then stepping
+       constants $a\_j \gt  0$ before the step. Shrinking and then stepping
        gives the first update below, and stepping on the penalized gradient
        gives the second:
 
-       $$w_j \leftarrow (1-\eta\lambda)\\, w_j - \eta a_j \\,\partial_{w_j} L
+       $$w\_j \leftarrow (1-\eta\lambda)\\, w\_j - \eta a\_j \\,\partial\_{w\_j} L
        \qquad \textrm{and} \qquad
-       w_j \leftarrow w_j - \eta a_j \left(\partial_{w_j} L + \lambda w_j\right).$$
+       w\_j \leftarrow w\_j - \eta a\_j \left(\partial\_{w\_j} L + \lambda w\_j\right).$$
 
-       Determine for which $a_j$ the two coincide, and the factor by which
-       the second update shrinks $w_j$ in a step with
-       $\partial_{w_j} L = 0$. Many optimizers used in deep learning
+       Determine for which $a\_j$ the two coincide, and the factor by which
+       the second update shrinks $w\_j$ in a step with
+       $\partial\_{w\_j} L = 0$. Many optimizers used in deep learning
        rescale the gradient in this way. Which of the two updates keeps
        $\lambda$ a rate of decay that is the same for every weight?
 
@@ -999,13 +999,13 @@ Adding a squared $\ell_2$ penalty $\frac{\lambda}{2}\\|\mathbf{w}\\|_2^2$ to the
    section reaches its lowest validation loss after two or three epochs,
    about as low as the run with $\lambda = \frac{1}{3}$ ends.
     1. From weights near zero, gradient descent on the unpenalized loss
-       multiplies the gap between the coordinate along $\mathbf{v}_j$ and
-       its least-squares value by $1 - \eta\mu_j$ per step, so after $t$
-       steps it has built up the fraction $1 - (1 - \eta\mu_j)^t$ of that
-       coordinate. Plot this factor against $\mu_j$ for the eigenvalues of
+       multiplies the gap between the coordinate along $\mathbf{v}\_j$ and
+       its least-squares value by $1 - \eta\mu\_j$ per step, so after $t$
+       steps it has built up the fraction $1 - (1 - \eta\mu\_j)^t$ of that
+       coordinate. Plot this factor against $\mu\_j$ for the eigenvalues of
        [Shrinkage Along Eigenvectors](#subsec_wd-shrinkage), with $t$ equal to one, two, and fifty
        epochs of 15 steps at $\eta = 0.05$, next to the ridge factor
-       $\mu_j/(\mu_j + \lambda)$ at $\lambda = \frac{1}{3}$. Which $t$ comes
+       $\mu\_j/(\mu\_j + \lambda)$ at $\lambda = \frac{1}{3}$. Which $t$ comes
        closest to ridge?
     1. Train `WeightDecayScratch` with $\lambda = 0$ for two epochs and
        split its error along the eigenvectors as

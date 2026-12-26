@@ -422,9 +422,9 @@ def split_and_load_ml100k(split_mode='seq-aware', feedback='explicit',
 1. Before training any model, compute the test RMSE of three predictors in both
    split modes: the global mean $\mu$ of the training ratings; the training mean
    of each item, with $\mu$ for items without training ratings; and the
-   additive baseline $\mu + b_u + b_i$, where $b_i$ is the mean of the item's
-   training residuals $r_{ui}-\mu$ and $b_u$ the mean of the user's residuals
-   $r_{ui}-\mu-b_i$. Which protocol is harder, and by how much? These values
+   additive baseline $\mu + b\_u + b\_i$, where $b\_i$ is the mean of the item's
+   training residuals $r\_{ui}-\mu$ and $b\_u$ the mean of the user's residuals
+   $r\_{ui}-\mu-b\_i$. Which protocol is harder, and by how much? These values
    are the reference that a learned rating model has to beat.
 
 [Discussions](https://d2l.discourse.group/t/399)
@@ -447,7 +447,7 @@ $\hat{\mathbf R}=\mathbf P\mathbf Q^\top$, where
 $\mathbf P\in\mathbb R^{m\times k}$ contains user embeddings and
 $\mathbf Q\in\mathbb R^{n\times k}$ contains item embeddings, with $k\ll\min(m,n)$.
 
-The row $\mathbf p_u$ represents user $u$, and $\mathbf q_i$ represents item
+The row $\mathbf p\_u$ represents user $u$, and $\mathbf q\_i$ represents item
 $i$. Their inner product is large when the two embeddings align. Individual
 coordinates should not usually be read as fixed semantic attributes: rotating
 both embedding spaces by the same orthogonal matrix leaves every prediction
@@ -461,23 +461,23 @@ than others, and some items receive higher ratings across users. User and item
 biases model these effects,
 
 $$
-\hat{\mathbf{R}}_{ui} = \mathbf{p}_u\mathbf{q}^\top_i + b_u + b_i
+\hat{\mathbf{R}}\_{ui} = \mathbf{p}\_u\mathbf{q}^\top\_i + b\_u + b\_i
 $$
 
 We fit the model only on the observed set $\mathcal K$ and regularize all learned parameters:
 
 $$
 \underset{\mathbf P,\mathbf Q,\mathbf b^{(u)},\mathbf b^{(i)}}{\mathrm{argmin}}
-\sum_{(u,i)\in\mathcal K}(R_{ui}-\hat R_{ui})^2
-+\lambda\left(\\|\mathbf P\\|_F^2+\\|\mathbf Q\\|_F^2
-+\\|\mathbf b^{(u)}\\|_2^2+\\|\mathbf b^{(i)}\\|_2^2\right).
+\sum\_{(u,i)\in\mathcal K}(R\_{ui}-\hat R\_{ui})^2
++\lambda\left(\\|\mathbf P\\|\_F^2+\\|\mathbf Q\\|\_F^2
++\\|\mathbf b^{(u)}\\|\_2^2+\\|\mathbf b^{(i)}\\|\_2^2\right).
 $$
 
 The loss does not treat missing entries as zero ratings. The coefficient
 $\lambda$ penalizes embedding and bias magnitudes, and the parameters can be
 fitted with stochastic gradient methods.
 
-![Matrix factorization looks up a user embedding $\mathbf p_u$ and an item embedding $\mathbf q_i$. Their inner product, together with user and item biases, predicts $R_{ui}$; the parameters share information across the sparse interaction matrix.](img/rec-mf.svg)
+![Matrix factorization looks up a user embedding $\mathbf p\_u$ and an item embedding $\mathbf q\_i$. Their inner product, together with user and item biases, predicts $R\_{ui}$; the parameters share information across the sparse interaction matrix.](img/rec-mf.svg)
 
 <a id="mf-the-matrix-factorization-model" name="mf-the-matrix-factorization-model"></a>
 
@@ -525,7 +525,7 @@ class MF(nn.Module):
 We then implement the RMSE (root-mean-square error) measure, which is commonly used to measure the differences between rating scores predicted by the model and the actually observed ratings (ground truth) (Gunawardana & Shani, 2015). RMSE is defined as:
 
 $$
-\textrm{RMSE} = \sqrt{\frac{1}{|\mathcal{T}|}\sum_{(u, i) \in \mathcal{T}}(\mathbf{R}_{ui} -\hat{\mathbf{R}}_{ui})^2}
+\textrm{RMSE} = \sqrt{\frac{1}{|\mathcal{T}|}\sum\_{(u, i) \in \mathcal{T}}(\mathbf{R}\_{ui} -\hat{\mathbf{R}}\_{ui})^2}
 $$
 
 where $\mathcal{T}$ is the set consisting of pairs of users and items that you want to evaluate on. $|\mathcal{T}|$ is the size of this set.
@@ -551,7 +551,7 @@ def evaluator(net, test_iter, devices):
 
 ### Training and Evaluating the Model <a id="training-and-evaluating-the-model" name="training-and-evaluating-the-model"></a>
 
-In the training function, we adopt the $\ell_2$ loss with weight decay. The weight decay mechanism has the same effect as the $\ell_2$ regularization.
+In the training function, we adopt the $\ell\_2$ loss with weight decay. The weight decay mechanism has the same effect as the $\ell\_2$ regularization.
 
 <a id="mf-training-and-evaluating-the-model-1" name="mf-training-and-evaluating-the-model-1"></a>
 
@@ -630,7 +630,7 @@ scores
    difference by what each test set asks the model to predict.
 1. `MF` has no global offset, so its bias tables, initialized at zero, must
    absorb the mean rating of about 3.5. Add a learned global offset $\mu$, and
-   write a second variant that keeps only $\mu + b_u + b_i$. Train both with
+   write a second variant that keeps only $\mu + b\_u + b\_i$. Train both with
    the settings above and compare their test RMSEs with that of `MF` and with
    that of the constant prediction $\mu$ set to the training mean. How much of
    the improvement of `MF` over the constant comes from the biases?
@@ -638,11 +638,11 @@ scores
    $\lambda\boldsymbol\theta$ to the gradient of every parameter at every
    step, including the embedding rows of users who do not occur in the
    minibatch. Many SGD implementations instead minimize
-   $\sum_{(u,i)\in\mathcal K}\big[(R_{ui}-\hat R_{ui})^2
-   +\lambda(\\|\mathbf p_u\\|^2+\\|\mathbf q_i\\|^2)\big]$. For a user with $n_u$
-   training ratings, count per epoch how often $\mathbf p_u$ is pulled toward
+   $\sum\_{(u,i)\in\mathcal K}\big[(R\_{ui}-\hat R\_{ui})^2
+   +\lambda(\\|\mathbf p\_u\\|^2+\\|\mathbf q\_i\\|^2)\big]$. For a user with $n\_u$
+   training ratings, count per epoch how often $\mathbf p\_u$ is pulled toward
    zero under each scheme and under the objective of the text, which penalizes
-   $\\|\mathbf P\\|_F^2$ once. Which scheme regularizes frequent users more
+   $\\|\mathbf P\\|\_F^2$ once. Which scheme regularizes frequent users more
    strongly than rare ones?
 1. Train `MF` with $k \in \\{1, 5, 30, 100\\}$ and weight decay
    $\in \\{0, 10^{-5}, 10^{-3}\\}$, and tabulate the final training loss and the
@@ -652,16 +652,16 @@ scores
 1. Show that replacing $\mathbf P$ by $\mathbf P\mathbf A$ and $\mathbf Q$ by
    $\mathbf Q\mathbf A^{-\top}$ leaves every prediction unchanged for any
    invertible $\mathbf A$, and that the regularizer
-   $\\|\mathbf P\\|_F^2+\\|\mathbf Q\\|_F^2$ is unchanged only for orthogonal
+   $\\|\mathbf P\\|\_F^2+\\|\mathbf Q\\|\_F^2$ is unchanged only for orthogonal
    $\mathbf A$. Then prove that
-   $\min\\{\tfrac12(\\|\mathbf P\\|_F^2+\\|\mathbf Q\\|_F^2) :
-   \mathbf P\mathbf Q^\top=\mathbf X\\}=\\|\mathbf X\\|_\ast$, the sum of the
+   $\min\\{\tfrac12(\\|\mathbf P\\|\_F^2+\\|\mathbf Q\\|\_F^2) :
+   \mathbf P\mathbf Q^\top=\mathbf X\\}=\\|\mathbf X\\|\_\ast$, the sum of the
    singular values of $\mathbf X$ ([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)). For the
    upper bound, split the singular values evenly between the factors of the
    SVD $\mathbf X=\mathbf U\boldsymbol\Sigma\mathbf V^\top$. For the lower
-   bound, write $\\|\mathbf X\\|_\ast=\mathrm{tr}(\mathbf U^\top\mathbf X
+   bound, write $\\|\mathbf X\\|\_\ast=\mathrm{tr}(\mathbf U^\top\mathbf X
    \mathbf V)$ and apply the Cauchy--Schwarz inequality to
-   $\langle\mathbf U^\top\mathbf P,\mathbf V^\top\mathbf Q\rangle_F$. What
+   $\langle\mathbf U^\top\mathbf P,\mathbf V^\top\mathbf Q\rangle\_F$. What
    does this say about the rank of the matrices that the regularized objective
    prefers?
 
@@ -691,15 +691,15 @@ version.
 ### Model <a id="model" name="model"></a>
 
 Let $\mathbf R\in\mathbb R^{m\times n}$ contain ratings from $m$ users for
-$n$ items, and let $M_{ui}=1$ when $R_{ui}$ is observed and $0$ otherwise.
+$n$ items, and let $M\_{ui}=1$ when $R\_{ui}$ is observed and $0$ otherwise.
 For item $i$, the network input is the filled vector
-$\mathbf x_i=\mathbf M_{\asti}\odot\mathbf R_{\asti}\in\mathbb R^m$. Zero is only a
+$\mathbf x\_i=\mathbf M\_{\asti}\odot\mathbf R\_{\asti}\in\mathbb R^m$. Zero is only a
 computational filler; $\mathbf M$ determines which entries are missing. With a
 hidden width $h$, item-based AutoRec computes
 
 $$
-h_\theta(\mathbf x_i)
-=f\\!\left(\mathbf Wg(\mathbf V\mathbf x_i+\boldsymbol\mu)+\mathbf b\right),
+h\_\theta(\mathbf x\_i)
+=f\\!\left(\mathbf Wg(\mathbf V\mathbf x\_i+\boldsymbol\mu)+\mathbf b\right),
 $$
 
 where $\mathbf V\in\mathbb R^{h\times m}$,
@@ -711,9 +711,9 @@ The observation mask is applied to the output error:
 
 $$
 \underset{\theta}{\mathrm{minimize}}\quad
-\sum_{i=1}^n\sum_{u=1}^m
-M_{ui}\big(R_{ui}-h_\theta(\mathbf x_i)_u\big)^2
-+\lambda\big(\\|\mathbf W\\|_F^2+\\|\mathbf V\\|_F^2\big).
+\sum\_{i=1}^n\sum\_{u=1}^m
+M\_{ui}\big(R\_{ui}-h\_\theta(\mathbf x\_i)\_u\big)^2
++\lambda\big(\\|\mathbf W\\|\_F^2+\\|\mathbf V\\|\_F^2\big).
 $$
 
 Masking removes loss terms for unobserved *outputs*. It does not restrict an
@@ -908,32 +908,32 @@ Let $D$ denote the collection of such triples. The posterior factorizes into a
 pairwise likelihood and a parameter prior,
 
 $$
-p(\Theta \mid \gt _u )  \propto  p(\gt _u \mid \Theta) p(\Theta)
+p(\Theta \mid \gt \_u )  \propto  p(\gt \_u \mid \Theta) p(\Theta)
 $$
 
-Here $\Theta$ contains the recommender parameters and $\gt _u$ denotes the latent
+Here $\Theta$ contains the recommender parameters and $\gt \_u$ denotes the latent
 ordering for user $u$. With a logistic likelihood for each observed ordering
 constraint, the log posterior is
 
 $$
 \begin{aligned}
-\textrm{BPR-OPT} : &= \ln p(\Theta \mid \gt _u) \\
-         & \propto \ln p(\gt _u \mid \Theta) p(\Theta) \\
-         &= \ln \prod_{(u, i, j) \in D} \sigma(\hat{y}_{ui} - \hat{y}_{uj}) p(\Theta) \\
-         &= \sum_{(u, i, j) \in D} \ln \sigma(\hat{y}_{ui} - \hat{y}_{uj}) + \ln p(\Theta) \\
-         &= \sum_{(u, i, j) \in D} \ln \sigma(\hat{y}_{ui} - \hat{y}_{uj}) - \lambda_\Theta \\|\Theta \\|^2
+\textrm{BPR-OPT} : &= \ln p(\Theta \mid \gt \_u) \\
+         & \propto \ln p(\gt \_u \mid \Theta) p(\Theta) \\
+         &= \ln \prod\_{(u, i, j) \in D} \sigma(\hat{y}\_{ui} - \hat{y}\_{uj}) p(\Theta) \\
+         &= \sum\_{(u, i, j) \in D} \ln \sigma(\hat{y}\_{ui} - \hat{y}\_{uj}) + \ln p(\Theta) \\
+         &= \sum\_{(u, i, j) \in D} \ln \sigma(\hat{y}\_{ui} - \hat{y}\_{uj}) - \lambda\_\Theta \\|\Theta \\|^2
 \end{aligned}
 $$
 
-Here $I_u^+$ is the set of observed positive items, $I$ is the item catalog,
-and $j$ is sampled from $I\setminus I_u^+$. The scores $\hat y_{ui}$ and
-$\hat y_{uj}$ come from any differentiable recommender. We use a zero-mean
-isotropic Gaussian prior with precision $2\lambda_\Theta$, equivalently
-$p(\Theta)\propto\exp(-\lambda_\Theta\\|\Theta\\|^2)$. If
-$\lambda_\Theta$ instead denoted the prior variance, the regularization
+Here $I\_u^+$ is the set of observed positive items, $I$ is the item catalog,
+and $j$ is sampled from $I\setminus I\_u^+$. The scores $\hat y\_{ui}$ and
+$\hat y\_{uj}$ come from any differentiable recommender. We use a zero-mean
+isotropic Gaussian prior with precision $2\lambda\_\Theta$, equivalently
+$p(\Theta)\propto\exp(-\lambda\_\Theta\\|\Theta\\|^2)$. If
+$\lambda\_\Theta$ instead denoted the prior variance, the regularization
 coefficient would be its inverse, up to a factor of $1/2$.
 
-![BPR compares an observed item $i$ with a sampled unobserved item $j$ for the same user $u$. The score difference $\hat y_{ui}-\hat y_{uj}$ enters a logistic pairwise loss; the comparison is a sampling assumption, not an observed dislike of $j$.](img/rec-ranking.svg)
+![BPR compares an observed item $i$ with a sampled unobserved item $j$ for the same user $u$. The score difference $\hat y\_{ui}-\hat y\_{uj}$ enters a logistic pairwise loss; the comparison is a sampling assumption, not an observed dislike of $j$.](img/rec-ranking.svg)
 
 We will subclass `nn.Module` and implement the BPR loss in its `forward` method.
 
@@ -966,7 +966,7 @@ class BPRLoss(nn.Module):
 The Hinge loss for ranking has a different form from the standard hinge loss that is often used in classifiers such as SVMs.  The loss used for ranking in recommender systems has the following form.
 
 $$
- \sum_{(u, i, j) \in D} \max( m - \hat{y}_{ui} + \hat{y}_{uj}, 0)
+ \sum\_{(u, i, j) \in D} \max( m - \hat{y}\_{ui} + \hat{y}\_{uj}, 0)
 $$
 
 where $m\gt 0$ is the required score margin. For each sampled triple, the loss is
@@ -1002,7 +1002,7 @@ fixed margin and zero gradient once that margin is satisfied.
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
 1. Differentiate the BPR and hinge losses with respect to the score difference
-   $d=\hat y_{ui}-\hat y_{uj}$. Compare their gradients as $d\to-\infty$, at
+   $d=\hat y\_{ui}-\hat y\_{uj}$. Compare their gradients as $d\to-\infty$, at
    $d=0$, and after the hinge margin is satisfied.
 2. `BPRLoss` takes the logarithm of a sigmoid. Evaluate the loss and its
    gradient with respect to $d$ in 32-bit floats for
@@ -1012,8 +1012,8 @@ fixed margin and zero gradient once that margin is satisfied.
    and check that the two versions agree for moderate $d$.
 3. For one user, let $I^+$ be the observed items and $I^-$ the unobserved
    ones, and define the AUC as the fraction of pairs
-   $(i,j)\in I^+\times I^-$ with $\hat y_{ui}\gt \hat y_{uj}$. Show that
-   $\mathbf 1\\{d\le 0\\}\le-\log_2\sigma(d)$ for every $d$. Conclude that the
+   $(i,j)\in I^+\times I^-$ with $\hat y\_{ui}\gt \hat y\_{uj}$. Show that
+   $\mathbf 1\\{d\le 0\\}\le-\log\_2\sigma(d)$ for every $d$. Conclude that the
    BPR loss summed over all such pairs and divided by $|I^+|\\,|I^-|\ln 2$ is
    an upper bound on $1-\textrm{AUC}$. For which score differences is the
    bound tight?
@@ -1034,32 +1034,32 @@ Clicks, purchases, and viewing events are easier to record than explicit ratings
 
 ### The NeuMF model <a id="the-neumf-model" name="the-neumf-model"></a>
 
-The generalized matrix factorization (GMF) branch associates user $u$ and item $i$ with vectors $\mathbf{p}_u,\mathbf{q}_i\in\mathbb{R}^k$ and forms
+The generalized matrix factorization (GMF) branch associates user $u$ and item $i$ with vectors $\mathbf{p}\_u,\mathbf{q}\_i\in\mathbb{R}^k$ and forms
 
 $$
 \begin{aligned}
-\mathbf{x}_{\mathrm{GMF}} = \mathbf{p}_u \odot \mathbf{q}_i,
+\mathbf{x}\_{\mathrm{GMF}} = \mathbf{p}\_u \odot \mathbf{q}\_i,
 \end{aligned}
 $$
 
-where $\odot$ denotes elementwise multiplication. Unlike the dot product $\mathbf{p}_u^\top\mathbf{q}_i$, this operation retains all $k$ coordinatewise products for the final prediction layer.
+where $\odot$ denotes elementwise multiplication. Unlike the dot product $\mathbf{p}\_u^\top\mathbf{q}\_i$, this operation retains all $k$ coordinatewise products for the final prediction layer.
 
-The multilayer perceptron (MLP) branch uses separate embeddings $\mathbf{U}_u$ and $\mathbf{V}_i$. Starting from their concatenation, it computes
+The multilayer perceptron (MLP) branch uses separate embeddings $\mathbf{U}\_u$ and $\mathbf{V}\_i$. Starting from their concatenation, it computes
 
 $$
 \begin{aligned}
-\mathbf{z}^{(1)} &= [\mathbf{U}_u;\mathbf{V}_i], \\
-\mathbf{z}^{(\ell)} &= \alpha_\ell\\!\left(\mathbf{W}^{(\ell)}\mathbf{z}^{(\ell-1)}+\mathbf{b}^{(\ell)}\right), \qquad \ell=2,\ldots,L,
+\mathbf{z}^{(1)} &= [\mathbf{U}\_u;\mathbf{V}\_i], \\
+\mathbf{z}^{(\ell)} &= \alpha\_\ell\\!\left(\mathbf{W}^{(\ell)}\mathbf{z}^{(\ell-1)}+\mathbf{b}^{(\ell)}\right), \qquad \ell=2,\ldots,L,
 \end{aligned}
 $$
 
-where $[\cdot;\cdot]$ denotes concatenation and $\alpha_\ell$ is the activation at layer $\ell$. Separate embeddings allow the two branches to represent users and items in coordinate systems suited to their respective computations.
+where $[\cdot;\cdot]$ denotes concatenation and $\alpha\_\ell$ is the activation at layer $\ell$. Separate embeddings allow the two branches to represent users and items in coordinate systems suited to their respective computations.
 
 NeuMF concatenates the two feature vectors and applies a learned linear
 readout. Because BPR depends only on score differences, the implementation
 returns the raw score
 $$
-s_{ui} = \mathbf{h}^\top[\mathbf{x}_{\mathrm{GMF}};\mathbf{z}^{(L)}].
+s\_{ui} = \mathbf{h}^\top[\mathbf{x}\_{\mathrm{GMF}};\mathbf{z}^{(L)}].
 $$
 A sigmoid may convert this logit to a pointwise probability in a separately
 calibrated model, but it should not be inserted before the BPR score
@@ -1161,16 +1161,16 @@ class PRDataset(torch.utils.data.Dataset):
 
 ### Evaluation on a Chronological Holdout <a id="evaluation-on-a-chronological-holdout" name="evaluation-on-a-chronological-holdout"></a>
 
-For each user $u$, the final observed item $g_u$ is held out and ranked within an evaluation candidate set $C_u$ that contains $g_u$ and items not observed in the training history. The candidate set is part of the protocol: ranking against every item and ranking against a sampled subset generally produce different values. The hit rate at cutoff $\ell$ is
+For each user $u$, the final observed item $g\_u$ is held out and ranked within an evaluation candidate set $C\_u$ that contains $g\_u$ and items not observed in the training history. The candidate set is part of the protocol: ranking against every item and ranking against a sampled subset generally produce different values. The hit rate at cutoff $\ell$ is
 
 $$
-\mathrm{Hit}@\ell = \frac{1}{|\mathcal{U}|}\sum_{u\in\mathcal{U}}\mathbf{1}\\{\mathrm{rank}_u(g_u)\leq\ell\\}.
+\mathrm{Hit}@\ell = \frac{1}{|\mathcal{U}|}\sum\_{u\in\mathcal{U}}\mathbf{1}\\{\mathrm{rank}\_u(g\_u)\leq\ell\\}.
 $$
 
 It records whether the held-out item appears among the first $\ell$ candidates, then averages over users. The corresponding per-user AUC is the fraction of other candidates scored below the held-out item:
 
 $$
-\mathrm{AUC}=\frac{1}{|\mathcal{U}|}\sum_{u\in\mathcal{U}}\frac{1}{|C_u|-1}\sum_{j\in C_u\setminus\\{g_u\\}}\mathbf{1}\\{\hat y_{u g_u}\gt \hat y_{uj}\\}.
+\mathrm{AUC}=\frac{1}{|\mathcal{U}|}\sum\_{u\in\mathcal{U}}\frac{1}{|C\_u|-1}\sum\_{j\in C\_u\setminus\\{g\_u\\}}\mathbf{1}\\{\hat y\_{u g\_u}\gt \hat y\_{uj}\\}.
 $$
 
 The formula assigns no credit to ties; a protocol that awards half credit must say so explicitly. Hit rate and AUC answer different questions, and neither corrects for the fact that a held-out click reflects both exposure and preference.
@@ -1326,7 +1326,7 @@ train_ranking(net, train_iter, test_iter, loss, optimizer, None, num_users,
    the user. Report its hit rate and AUC next to those of NeuMF. How much of
    NeuMF's AUC above 0.5 does popularity alone account for?
 1. Show that the GMF branch alone, with readout $\mathbf h$, computes
-   $\mathbf p_u^\top\mathrm{diag}(\mathbf h)\\,\mathbf q_i$ and therefore
+   $\mathbf p\_u^\top\mathrm{diag}(\mathbf h)\\,\mathbf q\_i$ and therefore
    represents exactly the scores of a dot-product model with $k$ factors.
    Then show that if the MLP branch has no activation functions, its
    contribution to the score has the form $f(u)+g(i)$, and that $f(u)$
@@ -1359,27 +1359,27 @@ Caser (Tang & Wang, 2018) represents the last $L$ items as a matrix and applies 
 
 ### Model Architectures <a id="model-architectures" name="model-architectures"></a>
 
-Let $S^u=(S_1^u,\ldots,S_{|S^u|}^u)$ be user $u$'s interactions in chronological order. To score the item at time $t$, Caser embeds the preceding $L$ items as the rows of
+Let $S^u=(S\_1^u,\ldots,S\_{|S^u|}^u)$ be user $u$'s interactions in chronological order. To score the item at time $t$, Caser embeds the preceding $L$ items as the rows of
 
 $$
-\mathbf{E}^{(u, t)} = \begin{bmatrix} \mathbf{q}_{S_{t-L}^u} \\\\ \vdots \\\\ \mathbf{q}_{S_{t-2}^u} \\\\ \mathbf{q}_{S_{t-1}^u} \end{bmatrix},
+\mathbf{E}^{(u, t)} = \begin{bmatrix} \mathbf{q}\_{S\_{t-L}^u} \\\\ \vdots \\\\ \mathbf{q}\_{S\_{t-2}^u} \\\\ \mathbf{q}\_{S\_{t-1}^u} \end{bmatrix},
 $$
 
-where $\mathbf{Q}\in\mathbb{R}^{n\times k}$ is the item-embedding matrix and $\mathbf{q}_i$ is its $i$th row. Thus $\mathbf{E}^{(u,t)}\in\mathbb{R}^{L\times k}$ has time along its rows and embedding coordinates along its columns. The image analogy is useful only for specifying the filter shapes; neither axis is spatial.
+where $\mathbf{Q}\in\mathbb{R}^{n\times k}$ is the item-embedding matrix and $\mathbf{q}\_i$ is its $i$th row. Thus $\mathbf{E}^{(u,t)}\in\mathbb{R}^{L\times k}$ has time along its rows and embedding coordinates along its columns. The image analogy is useful only for specifying the filter shapes; neither axis is spatial.
 
-For horizontal filter $j$, choose a height $h_j\in\\{1,\ldots,L\\}$ and weights $\mathbf{F}^j\in\mathbb{R}^{h_j\times k}$. The filter scores each consecutive block of $h_j$ items, and max pooling retains its strongest response:
+For horizontal filter $j$, choose a height $h\_j\in\\{1,\ldots,L\\}$ and weights $\mathbf{F}^j\in\mathbb{R}^{h\_j\times k}$. The filter scores each consecutive block of $h\_j$ items, and max pooling retains its strongest response:
 
 $$
 \begin{aligned}
-c_{j,s} &= \rho\\!\left(\langle\mathbf{F}^j,\mathbf{E}^{(u,t)}_{s:s+h_j-1,:}\rangle+a_j\right),\\
-o_j &= \max_s c_{j,s}, \qquad j=1,\ldots,d,
+c\_{j,s} &= \rho\\!\left(\langle\mathbf{F}^j,\mathbf{E}^{(u,t)}\_{s:s+h\_j-1,:}\rangle+a\_j\right),\\
+o\_j &= \max\_s c\_{j,s}, \qquad j=1,\ldots,d,
 \end{aligned}
 $$
 
 Here $\rho$ is an activation function and $\langle\cdot,\cdot\rangle$ is the Frobenius inner product. The $d$ pooled responses form $\mathbf{o}\in\mathbb{R}^d$. A vertical filter $\mathbf{G}^j\in\mathbb{R}^{L\times1}$ instead combines all $L$ time steps separately for each embedding coordinate. Concatenating the outputs of $d'$ such filters gives
 
 $$
-\mathbf{o}'=[\rho((\mathbf{E}^{(u,t)})^\top\mathbf{G}^1+a'_1);\ldots;\rho((\mathbf{E}^{(u,t)})^\top\mathbf{G}^{d'}+a'_{d'})]\in\mathbb{R}^{kd'}.
+\mathbf{o}'=[\rho((\mathbf{E}^{(u,t)})^\top\mathbf{G}^1+a'\_1);\ldots;\rho((\mathbf{E}^{(u,t)})^\top\mathbf{G}^{d'}+a'\_{d'})]\in\mathbb{R}^{kd'}.
 $$
 
 The two branches are concatenated and mapped to a $k$-dimensional representation:
@@ -1390,13 +1390,13 @@ $$
 
 where $\mathbf{W}\in\mathbb{R}^{k\times(d+kd')}$ and $\mathbf{b}\in\mathbb{R}^k$. The vector $\mathbf{z}\in\mathbb{R}^k$ summarizes the recent window.
 
-To retain information beyond the recent window, the final score also includes a user embedding $\mathbf{p}_u\in\mathbb{R}^k$:
+To retain information beyond the recent window, the final score also includes a user embedding $\mathbf{p}\_u\in\mathbb{R}^k$:
 
 $$
-\hat{y}_{uit} = \mathbf{v}_i^\top[\mathbf{z};\mathbf{p}_u] + b'_i.
+\hat{y}\_{uit} = \mathbf{v}\_i^\top[\mathbf{z};\mathbf{p}\_u] + b'\_i.
 $$
 
-Here $\mathbf{v}_i\in\mathbb{R}^{2k}$ and $b'_i$ are item-specific output parameters. The score can be trained with the BPR loss or a pairwise hinge loss; in either case, the negative items are sampled training comparisons rather than observed dislikes.
+Here $\mathbf{v}\_i\in\mathbb{R}^{2k}$ and $b'\_i$ are item-specific output parameters. The score can be trained with the BPR loss or a pairwise hinge loss; in either case, the negative items are sampled training comparisons rather than observed dislikes.
 
 ![Caser embeds the last $L$ interactions as a matrix. Horizontal filters detect patterns across consecutive items, vertical filters aggregate an embedding coordinate across the window, and a user embedding supplies longer-term information to the item score.](img/rec-caser.svg)
 
@@ -1618,8 +1618,8 @@ d2l.train_ranking(net, train_iter, test_iter, loss, trainer,
 1. Session-based recommendation (Hidasi et al., 2015)
    predicts the next item within an anonymous browsing session, without a
    user identifier. List the inputs of Caser that are unavailable in this
-   setting, state what the score $\hat y_{uit}$ reduces to without
-   $\mathbf p_u$, and describe a train/test split for session data that plays
+   setting, state what the score $\hat y\_{uit}$ reduces to without
+   $\mathbf p\_u$, and describe a train/test split for session data that plays
    the role of the `seq-aware` mode.
 1. Show that the vertical branch with one filter and the identity activation
    computes a weighted sum of the $L$ item embeddings, and that with equal
@@ -1794,22 +1794,22 @@ A linear model assigns a separate weight to every feature but cannot change the 
 For an input $\mathbf{x}\in\mathbb{R}^d$, a second-order FM has score
 
 $$
-\hat{y}(\mathbf{x}) = w_0 + \sum_{i=1}^d w_i x_i + \sum_{i=1}^d\sum_{j=i+1}^d \langle\mathbf{v}_i, \mathbf{v}_j\rangle x_i x_j.
+\hat{y}(\mathbf{x}) = w\_0 + \sum\_{i=1}^d w\_i x\_i + \sum\_{i=1}^d\sum\_{j=i+1}^d \langle\mathbf{v}\_i, \mathbf{v}\_j\rangle x\_i x\_j.
 $$
 
-Here $w_0\in\mathbb{R}$ is an intercept, $\mathbf{w}\in\mathbb{R}^d$ contains the linear coefficients, and the rows $\mathbf{v}_i\in\mathbb{R}^k$ of $\mathbf{V}\in\mathbb{R}^{d\times k}$ determine the pairwise coefficients. The coefficient for $x_ix_j$ is not free: it must equal $\langle\mathbf{v}_i,\mathbf{v}_j\rangle$. For one-hot user and item features, this pairwise term contains the matrix-factorization score as a special case. Higher-order FMs require additional parameterizations; they do not follow from the second-order equation merely by increasing $k$.
+Here $w\_0\in\mathbb{R}$ is an intercept, $\mathbf{w}\in\mathbb{R}^d$ contains the linear coefficients, and the rows $\mathbf{v}\_i\in\mathbb{R}^k$ of $\mathbf{V}\in\mathbb{R}^{d\times k}$ determine the pairwise coefficients. The coefficient for $x\_ix\_j$ is not free: it must equal $\langle\mathbf{v}\_i,\mathbf{v}\_j\rangle$. For one-hot user and item features, this pairwise term contains the matrix-factorization score as a special case. Higher-order FMs require additional parameterizations; they do not follow from the second-order equation merely by increasing $k$.
 
 ### An Efficient Optimization Criterion <a id="an-efficient-optimization-criterion" name="an-efficient-optimization-criterion"></a>
 
-Directly summing all feature pairs costs $O(kd^2)$ for a dense input. For latent coordinate $l$, expand $(\sum_i v_{i,l}x_i)^2$: its cross terms count every unordered pair twice, while $\sum_i v_{i,l}^2x_i^2$ contains the diagonal terms. Subtracting the diagonal and dividing by two gives
+Directly summing all feature pairs costs $O(kd^2)$ for a dense input. For latent coordinate $l$, expand $(\sum\_i v\_{i,l}x\_i)^2$: its cross terms count every unordered pair twice, while $\sum\_i v\_{i,l}^2x\_i^2$ contains the diagonal terms. Subtracting the diagonal and dividing by two gives
 
 $$
 \begin{aligned}
-&\sum_{i=1}^d \sum_{j=i+1}^d \langle\mathbf{v}_i, \mathbf{v}_j\rangle x_i x_j \\
- &= \frac{1}{2} \sum_{i=1}^d \sum_{j=1}^d\langle\mathbf{v}_i, \mathbf{v}_j\rangle x_i x_j - \frac{1}{2}\sum_{i=1}^d \langle\mathbf{v}_i, \mathbf{v}_i\rangle x_i x_i \\
- &= \frac{1}{2} \big (\sum_{i=1}^d \sum_{j=1}^d \sum_{l=1}^k\mathbf{v}_{i, l} \mathbf{v}_{j, l} x_i x_j - \sum_{i=1}^d \sum_{l=1}^k \mathbf{v}_{i, l} \mathbf{v}_{i, l} x_i x_i \big)\\
- &=  \frac{1}{2} \sum_{l=1}^k \big ((\sum_{i=1}^d \mathbf{v}_{i, l} x_i) (\sum_{j=1}^d \mathbf{v}_{j, l}x_j) - \sum_{i=1}^d \mathbf{v}_{i, l}^2 x_i^2 \big ) \\
- &= \frac{1}{2} \sum_{l=1}^k \big ((\sum_{i=1}^d \mathbf{v}_{i, l} x_i)^2 - \sum_{i=1}^d \mathbf{v}_{i, l}^2 x_i^2 \big )
+&\sum\_{i=1}^d \sum\_{j=i+1}^d \langle\mathbf{v}\_i, \mathbf{v}\_j\rangle x\_i x\_j \\
+ &= \frac{1}{2} \sum\_{i=1}^d \sum\_{j=1}^d\langle\mathbf{v}\_i, \mathbf{v}\_j\rangle x\_i x\_j - \frac{1}{2}\sum\_{i=1}^d \langle\mathbf{v}\_i, \mathbf{v}\_i\rangle x\_i x\_i \\
+ &= \frac{1}{2} \big (\sum\_{i=1}^d \sum\_{j=1}^d \sum\_{l=1}^k\mathbf{v}\_{i, l} \mathbf{v}\_{j, l} x\_i x\_j - \sum\_{i=1}^d \sum\_{l=1}^k \mathbf{v}\_{i, l} \mathbf{v}\_{i, l} x\_i x\_i \big)\\
+ &=  \frac{1}{2} \sum\_{l=1}^k \big ((\sum\_{i=1}^d \mathbf{v}\_{i, l} x\_i) (\sum\_{j=1}^d \mathbf{v}\_{j, l}x\_j) - \sum\_{i=1}^d \mathbf{v}\_{i, l}^2 x\_i^2 \big ) \\
+ &= \frac{1}{2} \sum\_{l=1}^k \big ((\sum\_{i=1}^d \mathbf{v}\_{i, l} x\_i)^2 - \sum\_{i=1}^d \mathbf{v}\_{i, l}^2 x\_i^2 \big )
  \end{aligned}
 $$
 
@@ -1908,14 +1908,14 @@ d2l.train_ch13(net, train_iter, test_iter, loss, optimizer, num_epochs, devices)
 ### Exercises <a id="exercises-9" name="exercises-9"></a>
 
 1. For an input with a one-hot user field and a one-hot item field, show that
-   the FM score is $w_0+w_u+w_i+\langle\mathbf v_u,\mathbf v_i\rangle$, matrix
+   the FM score is $w\_0+w\_u+w\_i+\langle\mathbf v\_u,\mathbf v\_i\rangle$, matrix
    factorization with biases and a global offset. Add a third one-hot field
    for the hour of the day, write out the pairwise terms, and count the
    parameters of the FM with $k=20$ for field sizes 943, 1,682, and 24. Compare
    with a model that has a free weight for every pair of features from
    different fields.
-1. Show that the derivative of the pairwise term with respect to $v_{i,l}$ is
-   $x_i\sum_j v_{j,l}x_j-v_{i,l}x_i^2$. Explain how the sums computed in the
+1. Show that the derivative of the pairwise term with respect to $v\_{i,l}$ is
+   $x\_i\sum\_j v\_{j,l}x\_j-v\_{i,l}x\_i^2$. Explain how the sums computed in the
    forward pass give the gradient for all $k\\,\mathrm{nnz}(\mathbf x)$ active
    embedding coordinates in $O(k\\,\mathrm{nnz}(\mathbf x))$ time.
 1. `train_ch13` reports accuracy only. Record the training and test log loss
@@ -1930,12 +1930,12 @@ d2l.train_ch13(net, train_iter, test_iter, loss, optimizer, num_epochs, devices)
    first problem to explain why the two values should be close. Which
    additional field derived from the MovieLens data could make them differ?
 1. Show that no second-order FM, for any $k$, represents the three-way
-   interaction $x_1x_2x_3$ of three binary features exactly on all eight
+   interaction $x\_1x\_2x\_3$ of three binary features exactly on all eight
    inputs. A third-order term
-   $\sum_{i\lt j\lt l}\sum_{f=1}^k v_{i,f}v_{j,f}v_{l,f}\\,x_ix_jx_l$ fixes this.
-   Using the identity $e_3=(p_1^3-3p_1p_2+2p_3)/6$ for the third elementary
-   symmetric polynomial of numbers $a_1,\ldots,a_d$, where
-   $p_m=\sum_i a_i^m$, compute this term in $O(k\\,\mathrm{nnz}(\mathbf x))$
+   $\sum\_{i\lt j\lt l}\sum\_{f=1}^k v\_{i,f}v\_{j,f}v\_{l,f}\\,x\_ix\_jx\_l$ fixes this.
+   Using the identity $e\_3=(p\_1^3-3p\_1p\_2+2p\_3)/6$ for the third elementary
+   symmetric polynomial of numbers $a\_1,\ldots,a\_d$, where
+   $p\_m=\sum\_i a\_i^m$, compute this term in $O(k\\,\mathrm{nnz}(\mathbf x))$
    time.
 
 [Discussions](https://d2l.discourse.group/t/406)
@@ -1948,18 +1948,18 @@ The distinction is architectural, not a guarantee that one branch learns only â€
 
 ### Model Architectures <a id="model-architectures-2" name="model-architectures-2"></a>
 
-Suppose an example contains one categorical value from each of $f$ fields. A shared lookup table maps those values to embeddings $\mathbf{e}_1,\ldots,\mathbf{e}_f\in\mathbb{R}^k$. The FM branch uses the embeddings in its pairwise inner products. In parallel, the deep branch concatenates them:
+Suppose an example contains one categorical value from each of $f$ fields. A shared lookup table maps those values to embeddings $\mathbf{e}\_1,\ldots,\mathbf{e}\_f\in\mathbb{R}^k$. The FM branch uses the embeddings in its pairwise inner products. In parallel, the deep branch concatenates them:
 
-$$\mathbf{z}^{(0)}=[\mathbf{e}_1;\mathbf{e}_2;\cdots;\mathbf{e}_f]\in\mathbb{R}^{fk}.$$
-
-$$
-\mathbf{z}^{(\ell)}=\alpha_\ell\\!\left(\mathbf{W}^{(\ell)}\mathbf{z}^{(\ell-1)}+\mathbf{b}^{(\ell)}\right), \qquad \ell=1,\ldots,L.
-$$
-
-Let $s_{\mathrm{FM}}$ be the FM logit and $s_{\mathrm{DNN}}=\mathbf{a}^\top\mathbf{z}^{(L)}+b$ the deep-branch logit. Their sum determines the click probability:
+$$\mathbf{z}^{(0)}=[\mathbf{e}\_1;\mathbf{e}\_2;\cdots;\mathbf{e}\_f]\in\mathbb{R}^{fk}.$$
 
 $$
-\hat p(y=1\mid\mathbf{x})=\sigma(s_{\mathrm{FM}}+s_{\mathrm{DNN}}).
+\mathbf{z}^{(\ell)}=\alpha\_\ell\\!\left(\mathbf{W}^{(\ell)}\mathbf{z}^{(\ell-1)}+\mathbf{b}^{(\ell)}\right), \qquad \ell=1,\ldots,L.
+$$
+
+Let $s\_{\mathrm{FM}}$ be the FM logit and $s\_{\mathrm{DNN}}=\mathbf{a}^\top\mathbf{z}^{(L)}+b$ the deep-branch logit. Their sum determines the click probability:
+
+$$
+\hat p(y=1\mid\mathbf{x})=\sigma(s\_{\mathrm{FM}}+s\_{\mathrm{DNN}}).
 $$
 
 ![DeepFM uses one field-embedding table in two branches. The FM branch computes linear and pairwise terms; the MLP branch transforms the concatenated embeddings. Adding their logits before the sigmoid produces the click probability.](img/rec-deepfm.svg)
@@ -2062,7 +2062,7 @@ On this particular split and optimization setting, the plotted DeepFM run reache
 ### Exercises <a id="exercises-10" name="exercises-10"></a>
 
 1. Write the FM pairwise term
-   $\sum_{a\lt b}\langle\mathbf e_a,\mathbf e_b\rangle$ as a quadratic form
+   $\sum\_{a\lt b}\langle\mathbf e\_a,\mathbf e\_b\rangle$ as a quadratic form
    $\mathbf z^{(0)\top}\mathbf A\\,\mathbf z^{(0)}$ in the concatenated
    embeddings and give $\mathbf A$. A ReLU MLP computes a piecewise linear
    function of $\mathbf z^{(0)}$. Show that the largest error of any such

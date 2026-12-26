@@ -25,27 +25,27 @@ from d2l import torch as d2l
 
 To isolate the effect of uneven curvature, consider the two-dimensional quadratic objective
 
-$$f(\mathbf{x}) = 0.1 x_1^2 + 2 x_2^2,$$
+$$f(\mathbf{x}) = 0.1 x\_1^2 + 2 x\_2^2,$$
 
 <p align="right">(9.1.1)</p>
 
 <a id="eq_opt-intro-valley" name="eq_opt-intro-valley"></a>
 
-whose unique minimum lies at the origin. The second derivative (curvature) is $\lambda_1 = 0.2$ along the flat axis $x_1$ and $\lambda_2 = 4$ along the steep axis $x_2$, producing elongated elliptical level sets that form a narrow valley.
+whose unique minimum lies at the origin. The second derivative (curvature) is $\lambda\_1 = 0.2$ along the flat axis $x\_1$ and $\lambda\_2 = 4$ along the steep axis $x\_2$, producing elongated elliptical level sets that form a narrow valley.
 
-Gradient descent with learning rate $\eta \gt  0$ updates the iterate via $\mathbf{x} \leftarrow \mathbf{x} - \eta \nabla f(\mathbf{x})$. Because $\nabla f(\mathbf{x}) = (0.2 x_1, 4 x_2)$, the two coordinates decouple and evolve multiplicatively on each step:
+Gradient descent with learning rate $\eta \gt  0$ updates the iterate via $\mathbf{x} \leftarrow \mathbf{x} - \eta \nabla f(\mathbf{x})$. Because $\nabla f(\mathbf{x}) = (0.2 x\_1, 4 x\_2)$, the two coordinates decouple and evolve multiplicatively on each step:
 
 $$
 \begin{aligned}
-x_1 &\leftarrow (1 - 0.2\eta)\\, x_1, \\
-x_2 &\leftarrow (1 - 4\eta)\\, x_2.
+x\_1 &\leftarrow (1 - 0.2\eta)\\, x\_1, \\
+x\_2 &\leftarrow (1 - 4\eta)\\, x\_2.
 \end{aligned}
 $$
 
 Each coordinate places a competing constraint on $\eta$:
 
-* **Stability ceiling (steep direction):** The steep coordinate $x_2$ contracts if and only if $|1 - 4\eta| \lt  1$, which imposes the hard stability ceiling $\eta \lt  0.5$.
-* **Convergence pace (flat direction):** For any stable step size $\eta \lt  0.5$, the flat contraction factor satisfies $1 - 0.2\eta \gt  0.9$, meaning that each step removes less than $10\\%$ of the remaining error along $x_1$.
+* **Stability ceiling (steep direction):** The steep coordinate $x\_2$ contracts if and only if $|1 - 4\eta| \lt  1$, which imposes the hard stability ceiling $\eta \lt  0.5$.
+* **Convergence pace (flat direction):** For any stable step size $\eta \lt  0.5$, the flat contraction factor satisfies $1 - 0.2\eta \gt  0.9$, meaning that each step removes less than $10\\%$ of the remaining error along $x\_1$.
 
 We save the valley objective `f_valley`, its gradient `valley_grad`, a two-dimensional trajectory runner `train_2d` starting from $(-5, -2)$, and the plain gradient descent step `gd_2d` in `d2l` so that subsequent sections can benchmark every optimizer on the exact same surface.
 
@@ -82,7 +82,7 @@ def gd_2d(x1, x2, s1, s2, f_grad, eta):  #@save
     return x1 - eta * g1, x2 - eta * g2, 0, 0
 ```
 
-At $\eta = 0.45$, just below the stability ceiling, the steep multiplier is $1 - 4(0.45) = -0.8$, so $x_2$ overshoots the valley floor and flips sign on every step while shrinking by $20\\%$ in magnitude. Meanwhile, the flat multiplier is $1 - 0.2(0.45) = 0.91$, so after $30$ steps from $(-5, -2)$ the flat coordinate still remains near $-5 \times 0.91^{30} \approx -0.3$.
+At $\eta = 0.45$, just below the stability ceiling, the steep multiplier is $1 - 4(0.45) = -0.8$, so $x\_2$ overshoots the valley floor and flips sign on every step while shrinking by $20\\%$ in magnitude. Meanwhile, the flat multiplier is $1 - 0.2(0.45) = 0.91$, so after $30$ steps from $(-5, -2)$ the flat coordinate still remains near $-5 \times 0.91^{30} \approx -0.3$.
 
 <a id="optimization-intro-an-ill-conditioned-valley" name="optimization-intro-an-ill-conditioned-valley"></a>
 
@@ -117,19 +117,19 @@ for eta in [0.1, 0.2, 0.3, 0.4, 0.45, 2 / 4.2, 0.49, 0.5]:
 
 The optimal step size equates the magnitudes of the flat and steep multipliers, $1 - 0.2\eta = -(1 - 4\eta)$, yielding $\eta^\star = 2 / 4.2 \approx 0.476$, where both factors have magnitude $0.905$ and convergence to $1\\%$ takes $47$ steps. Notice the sharp asymmetry near the stability threshold: dropping slightly below $\eta^\star$ to $\eta = 0.45$ costs only two extra steps ($49$), whereas pushing slightly above to $\eta = 0.49$ more than doubles the step count ($113$).
 
-This analysis extends immediately to any $d$-dimensional positive-definite quadratic $f(\mathbf{x}) = \frac{1}{2} \mathbf{x}^\top \mathbf{H} \mathbf{x}$ with symmetric Hessian $\mathbf{H} \succ \mathbf{0}$. Expanding $\mathbf{x} = \sum_{i=1}^d c_i \mathbf{v}_i$ in the orthonormal eigenbasis of $\mathbf{H}$ (where $\mathbf{H}\mathbf{v}_i = \lambda_i \mathbf{v}_i$ and $0 \lt  \lambda_{\min} = \lambda_1 \le \cdots \le \lambda_d = \lambda_{\max}$) decouples the gradient descent step along each eigenvector:
+This analysis extends immediately to any $d$-dimensional positive-definite quadratic $f(\mathbf{x}) = \frac{1}{2} \mathbf{x}^\top \mathbf{H} \mathbf{x}$ with symmetric Hessian $\mathbf{H} \succ \mathbf{0}$. Expanding $\mathbf{x} = \sum\_{i=1}^d c\_i \mathbf{v}\_i$ in the orthonormal eigenbasis of $\mathbf{H}$ (where $\mathbf{H}\mathbf{v}\_i = \lambda\_i \mathbf{v}\_i$ and $0 \lt  \lambda\_{\min} = \lambda\_1 \le \cdots \le \lambda\_d = \lambda\_{\max}$) decouples the gradient descent step along each eigenvector:
 
-$$(\mathbf{I} - \eta\mathbf{H}) \sum_{i=1}^d c_i \mathbf{v}_i = \sum_{i=1}^d (1 - \eta\lambda_i)\\, c_i \mathbf{v}_i.$$
+$$(\mathbf{I} - \eta\mathbf{H}) \sum\_{i=1}^d c\_i \mathbf{v}\_i = \sum\_{i=1}^d (1 - \eta\lambda\_i)\\, c\_i \mathbf{v}\_i.$$
 
-Stability requires $|1 - \eta\lambda_i| \lt  1$ for all $i$, which is governed by the largest eigenvalue:
+Stability requires $|1 - \eta\lambda\_i| \lt  1$ for all $i$, which is governed by the largest eigenvalue:
 
-$$\eta \lt  \frac{2}{\lambda_{\max}}.$$
+$$\eta \lt  \frac{2}{\lambda\_{\max}}.$$
 
-Subject to this ceiling, progress along the flattest eigenvector $\mathbf{v}_1$ depends only on the **condition number**
+Subject to this ceiling, progress along the flattest eigenvector $\mathbf{v}\_1$ depends only on the **condition number**
 
-$$\kappa = \frac{\lambda_{\max}}{\lambda_{\min}}.$$
+$$\kappa = \frac{\lambda\_{\max}}{\lambda\_{\min}}.$$
 
-Rescaling the objective $f$ by a constant $c \gt  0$ multiplies all eigenvalues by $c$ and divides the stable learning rate by $c$, leaving the trajectory invariant; the dimensionless ratio $\kappa$ captures the intrinsic geometric difficulty of the surface. Balancing the extreme contraction factors $1 - \eta\lambda_{\min} = -(1 - \eta\lambda_{\max})$ gives the optimal constant learning rate $\eta^\star = 2 / (\lambda_{\min} + \lambda_{\max})$ and worst-case per-step contraction factor $(\kappa - 1)/(\kappa + 1) \approx 1 - 2/\kappa$ ([The Quadratic Model and the Condition Number](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-quadratic-model)). Reducing the error by a factor $\epsilon$ therefore requires
+Rescaling the objective $f$ by a constant $c \gt  0$ multiplies all eigenvalues by $c$ and divides the stable learning rate by $c$, leaving the trajectory invariant; the dimensionless ratio $\kappa$ captures the intrinsic geometric difficulty of the surface. Balancing the extreme contraction factors $1 - \eta\lambda\_{\min} = -(1 - \eta\lambda\_{\max})$ gives the optimal constant learning rate $\eta^\star = 2 / (\lambda\_{\min} + \lambda\_{\max})$ and worst-case per-step contraction factor $(\kappa - 1)/(\kappa + 1) \approx 1 - 2/\kappa$ ([The Quadratic Model and the Condition Number](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-quadratic-model)). Reducing the error by a factor $\epsilon$ therefore requires
 
 $$t \approx \frac{\kappa}{2} \log \frac{1}{\epsilon}$$
 
@@ -158,22 +158,22 @@ Crucially, **strict saddle points** (critical points with at least one negative 
 
 By contrast, **plateaus** arise without any critical point when activation derivatives saturate, as in $f(x) = \tanh(x)$ at $x = 4$ (Figure: Minimizing $f(x)=\tanh x$ from $x=4$ stalls on an activation plateau…), where $f'(4) = 1 - \tanh^2(4) \approx 0.0013$ causes gradient descent with $\eta = 1$ to spend $370$ steps creeping from $x = 4$ to $x = 2$. In deep networks, such vanishing gradients ([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)) are eliminated primarily by architectural design: non-saturating activations ([Activation Functions](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_activation-functions)), normalization layers ([Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm)), and residual connections ([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)), leaving ill-conditioning as the central challenge for the optimizer.
 
-Even though a neural network loss is globally non-convex (for instance, permuting the $d$ hidden units of a layer yields $d!$ distinct parameter vectors with identical loss whose average collapses to a single-unit network of higher loss; Exercise [Permutation-symmetric minima and non-convexity](#ex_optimization-intro-permutation-symmetric-minima)), its local geometry around any iterate is governed by its Hessian spectrum. Empirical spectra of deep networks exhibit a massive bulk of eigenvalues near zero alongside a few large positive outlier eigenvalues (Ghorbani et al., 2019). The largest eigenvalue, called the **sharpness** $\lambda_{\max}$, caps the stable learning rate, while the flat bulk progresses at rate $\eta\lambda_i \ll 1$, reproducing the narrow-valley bottleneck in high dimensions.
+Even though a neural network loss is globally non-convex (for instance, permuting the $d$ hidden units of a layer yields $d!$ distinct parameter vectors with identical loss whose average collapses to a single-unit network of higher loss; Exercise [Permutation-symmetric minima and non-convexity](#ex_optimization-intro-permutation-symmetric-minima)), its local geometry around any iterate is governed by its Hessian spectrum. Empirical spectra of deep networks exhibit a massive bulk of eigenvalues near zero alongside a few large positive outlier eigenvalues (Ghorbani et al., 2019). The largest eigenvalue, called the **sharpness** $\lambda\_{\max}$, caps the stable learning rate, while the flat bulk progresses at rate $\eta\lambda\_i \ll 1$, reproducing the narrow-valley bottleneck in high dimensions.
 
 ### The Descent Guarantee and Stability of Minima <a id="subsec_gd-local-minima" name="subsec_gd-local-minima"></a>
 
-On a non-quadratic objective, curvature varies from point to point. Why does the $2/\lambda_{\max}$ rule still govern step-size stability?
+On a non-quadratic objective, curvature varies from point to point. Why does the $2/\lambda\_{\max}$ rule still govern step-size stability?
 
 By a first-order Taylor expansion $f(\mathbf{x} + \boldsymbol{\epsilon}) \approx f(\mathbf{x}) + \boldsymbol{\epsilon}^\top \nabla f(\mathbf{x})$ and the Cauchy–Schwarz inequality, the negative gradient $-\nabla f(\mathbf{x})$ is the direction of steepest local descent. To guarantee that a finite step $\mathbf{x} - \eta \nabla f(\mathbf{x})$ actually decreases $f$, suppose $f$ is **$L$-smooth**, meaning its gradient is $L$-Lipschitz continuous (in one variable, $|f'(y) - f'(x)| \le L|y - x|$, or $|f''(x)| \le L$). Integrating the slope difference along a step $\epsilon$ bounds $f$ above by a touching parabola of curvature $L$:
 
 $$
 \begin{aligned}
-f(x + \epsilon) - f(x) - \epsilon f'(x) &= \int_0^\epsilon \big(f'(x + s) - f'(x)\big)\\, ds \\
-&\leq \int_0^\epsilon L s \\, ds = \frac{L}{2} \epsilon^2.
+f(x + \epsilon) - f(x) - \epsilon f'(x) &= \int\_0^\epsilon \big(f'(x + s) - f'(x)\big)\\, ds \\
+&\leq \int\_0^\epsilon L s \\, ds = \frac{L}{2} \epsilon^2.
 \end{aligned}
 $$
 
-Substituting the gradient step $\epsilon = -\eta f'(x)$ (or $\boldsymbol{\epsilon} = -\eta \nabla f(\mathbf{x})$ in $d$ dimensions, where $\\|\nabla^2 f(\mathbf{x})\\|_2 \le L$; [Descent Directions and Smoothness](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-gd-smoothness)) yields the **descent lemma**:
+Substituting the gradient step $\epsilon = -\eta f'(x)$ (or $\boldsymbol{\epsilon} = -\eta \nabla f(\mathbf{x})$ in $d$ dimensions, where $\\|\nabla^2 f(\mathbf{x})\\|\_2 \le L$; [Descent Directions and Smoothness](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-gd-smoothness)) yields the **descent lemma**:
 
 $$f(\mathbf{x} - \eta \nabla f(\mathbf{x})) \leq f(\mathbf{x}) - \eta \Big(1 - \frac{\eta L}{2}\Big) \\|\nabla f(\mathbf{x})\\|^2.$$
 
@@ -188,7 +188,7 @@ Now invert this perspective: fix the learning rate $\eta$ on a loss surface with
 * If $\lambda \lt  2/\eta$, then $|1 - \eta\lambda| \lt  1$ and the minimum is **linearly stable** (attracting nearby iterates).
 * If $\lambda \gt  2/\eta$, then $1 - \eta\lambda \lt  -1$ and the minimum is **unstable** (repelling any iterate that does not land on $x^\star$ exactly).
 
-Thus, the learning rate $\eta$ filters local minima by their **sharpness** rather than their depth: gradient descent can only converge to minima whose sharpness satisfies $\lambda_{\max} \le 2/\eta$. We can observe this selection directly on $f(x) = x\cos(0.15\pi x)$, which has a deep, sharper minimum near $x = 7.27$ ($f'' \approx 1.81$) and a shallower, flatter minimum near $x = -1.83$ ($f'' \approx 0.98$), as summarized in [Table: Local curvature $f''$ and per-step displacement multiplier…](#tab_gd-minima-factors).
+Thus, the learning rate $\eta$ filters local minima by their **sharpness** rather than their depth: gradient descent can only converge to minima whose sharpness satisfies $\lambda\_{\max} \le 2/\eta$. We can observe this selection directly on $f(x) = x\cos(0.15\pi x)$, which has a deep, sharper minimum near $x = 7.27$ ($f'' \approx 1.81$) and a shallower, flatter minimum near $x = -1.83$ ($f'' \approx 0.98$), as summarized in [Table: Local curvature $f''$ and per-step displacement multiplier…](#tab_gd-minima-factors).
 
 Local curvature $f''$ and per-step displacement multiplier $1 - \eta f''$ at the two minima of $f(x) = x \cos(0.15\pi x)$.
 
@@ -256,9 +256,9 @@ Starting from $x = 10$, the run with $\eta = 0.5$ ($2/\eta = 4 \gt  1.81$) conve
 
 ### The Edge of Stability <a id="subsec_gd-edge-of-stability" name="subsec_gd-edge-of-stability"></a>
 
-In neural network training, the relationship between sharpness $\lambda_{\max}$ and the stability limit $2/\eta$ becomes dynamic. Cohen et al. (2021) demonstrated that under full-batch gradient descent, the Hessian sharpness $\lambda_{\max}(\nabla^2 f(\mathbf{x}_t))$ steadily increases as the loss falls (**progressive sharpening**) until it reaches the stability threshold $2/\eta$. Instead of diverging, the sharpness then hovers near $2/\eta$ for the remainder of training while the loss continues to decrease non-monotonically. This operating regime is known as the **edge of stability**.
+In neural network training, the relationship between sharpness $\lambda\_{\max}$ and the stability limit $2/\eta$ becomes dynamic. Cohen et al. (2021) demonstrated that under full-batch gradient descent, the Hessian sharpness $\lambda\_{\max}(\nabla^2 f(\mathbf{x}\_t))$ steadily increases as the loss falls (**progressive sharpening**) until it reaches the stability threshold $2/\eta$. Instead of diverging, the sharpness then hovers near $2/\eta$ for the remainder of training while the loss continues to decrease non-monotonically. This operating regime is known as the **edge of stability**.
 
-We can measure this phenomenon directly on a 25-parameter single-hidden-layer $\tanh$ network fitting $16$ points of $y = \sin(3x)$ on $[-2, 2]$. Because $d = 25$, we can compute the exact $25 \times 25$ Hessian and its largest eigenvalue $\lambda_{\max}$ every $500$ steps across $10$ random initializations for $\eta = 0.4$ ($2/\eta = 5$) and $\eta = 0.25$ ($2/\eta = 8$).
+We can measure this phenomenon directly on a 25-parameter single-hidden-layer $\tanh$ network fitting $16$ points of $y = \sin(3x)$ on $[-2, 2]$. Because $d = 25$, we can compute the exact $25 \times 25$ Hessian and its largest eigenvalue $\lambda\_{\max}$ every $500$ steps across $10$ random initializations for $\eta = 0.4$ ($2/\eta = 5$) and $\eta = 0.25$ ($2/\eta = 8$).
 
 <a id="optimization-intro-the-edge-of-stability-1" name="optimization-intro-the-edge-of-stability-1"></a>
 
@@ -309,7 +309,7 @@ for i in range(len(P0)):
                      f'{float(r[i]):6.0%} ' for s, l, r in runs.values()))
 ```
 
-Plotting the sharpness normalized by the stability threshold, $\lambda_{\max} / (2/\eta)$, over all $20{,}000$ steps shows the sharpness rising toward the edge of stability at $1$ for both learning rates:
+Plotting the sharpness normalized by the stability threshold, $\lambda\_{\max} / (2/\eta)$, over all $20{,}000$ steps shows the sharpness rising toward the edge of stability at $1$ for both learning rates:
 
 <a id="gd-the-edge-of-stability-1" name="gd-the-edge-of-stability-1"></a>
 
@@ -319,15 +319,15 @@ d2l.plot_curves(curves, 'step', r'sharpness$\,/\,(2/\eta)$',
                 x=np.arange(0, 20001, 500), reference=1)
 ```
 
-From the exact same initializations, the normalized sharpness $\lambda_{\max} / (2/\eta)$ climbs to $1$ and plateaus there: runs with $\eta = 0.4$ arrest at sharpness $\lambda_{\max} \approx 5.0$, while most runs with $\eta = 0.25$ climb to $\lambda_{\max} \approx 8.0$. Not every run gets there: at $\eta = 0.25$ a few starts fit the data before the sharpness reaches $8$, stay just below the threshold, and descend with hardly a rising step. For the runs at the threshold $2/\eta$, the loss typically rises on roughly $50\\%$ of steps as the iterate oscillates along the sharpest eigenvector ($1 - \eta\lambda_{\max} \approx -1$) while continuing to descend along the remaining $24$ flatter directions. Whenever $\lambda_{\max}$ momentarily exceeds $2/\eta$, the growing oscillation along the sharpest eigenvector couples with the third-order derivatives of the loss to induce a restoring drift toward flatter regions, stabilizing $\lambda_{\max}$ at $2/\eta$ (Damian et al., 2023). This self-stabilization also explains why gradually ramping up $\eta$ at the start of training (*learning-rate warmup*, [Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler)) steers the network into a region flat enough to tolerate the peak learning rate (Kalra & Barkeshli, 2024).
+From the exact same initializations, the normalized sharpness $\lambda\_{\max} / (2/\eta)$ climbs to $1$ and plateaus there: runs with $\eta = 0.4$ arrest at sharpness $\lambda\_{\max} \approx 5.0$, while most runs with $\eta = 0.25$ climb to $\lambda\_{\max} \approx 8.0$. Not every run gets there: at $\eta = 0.25$ a few starts fit the data before the sharpness reaches $8$, stay just below the threshold, and descend with hardly a rising step. For the runs at the threshold $2/\eta$, the loss typically rises on roughly $50\\%$ of steps as the iterate oscillates along the sharpest eigenvector ($1 - \eta\lambda\_{\max} \approx -1$) while continuing to descend along the remaining $24$ flatter directions. Whenever $\lambda\_{\max}$ momentarily exceeds $2/\eta$, the growing oscillation along the sharpest eigenvector couples with the third-order derivatives of the loss to induce a restoring drift toward flatter regions, stabilizing $\lambda\_{\max}$ at $2/\eta$ (Damian et al., 2023). This self-stabilization also explains why gradually ramping up $\eta$ at the start of training (*learning-rate warmup*, [Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler)) steers the network into a region flat enough to tolerate the peak learning rate (Kalra & Barkeshli, 2024).
 
-This experiment used full-batch gradient descent, whereas the rest of the chapter trains with momentum, Adam, and minibatches. The edge of stability survives all three, with a different threshold in each. Heavy-ball momentum with coefficient $\beta$ ([Section 9.4](#sec_momentum)) raises the stability limit from $\eta\lambda_{\max} \lt  2$ to $\eta\lambda_{\max} \lt  2(1 + \beta)$, and the sharpness settles at $2(1 + \beta)/\eta$ accordingly (Cohen et al., 2021). Adam ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)) divides every coordinate of the step by its own gradient scale, so the quantity that settles is the sharpness of the Hessian after the same rescaling, the *preconditioned sharpness*. With Adam's usual momentum coefficient $\beta_1 = 0.9$, its threshold is about $38/\eta$ (Cohen et al., 2022). With minibatch gradients the sharpness stops rising below $2/\eta$, and the smaller the batch, the earlier it stops. In every case a larger learning rate means a lower ceiling on the sharpness, so the warmup argument carries over to the optimizers we use from here on.
+This experiment used full-batch gradient descent, whereas the rest of the chapter trains with momentum, Adam, and minibatches. The edge of stability survives all three, with a different threshold in each. Heavy-ball momentum with coefficient $\beta$ ([Section 9.4](#sec_momentum)) raises the stability limit from $\eta\lambda\_{\max} \lt  2$ to $\eta\lambda\_{\max} \lt  2(1 + \beta)$, and the sharpness settles at $2(1 + \beta)/\eta$ accordingly (Cohen et al., 2021). Adam ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)) divides every coordinate of the step by its own gradient scale, so the quantity that settles is the sharpness of the Hessian after the same rescaling, the *preconditioned sharpness*. With Adam's usual momentum coefficient $\beta\_1 = 0.9$, its threshold is about $38/\eta$ (Cohen et al., 2022). With minibatch gradients the sharpness stops rising below $2/\eta$, and the smaller the batch, the earlier it stops. In every case a larger learning rate means a lower ceiling on the sharpness, so the warmup argument carries over to the optimizers we use from here on.
 
 ### Newton's Method and Preconditioning <a id="subsec_gd-preconditioning" name="subsec_gd-preconditioning"></a>
 
 #### Second-Order Steps and Newton's Method <a id="subsec_gd-newton" name="subsec_gd-newton"></a>
 
-Why does gradient descent struggle on the valley [Eq. 9.1.1](#eq_opt-intro-valley)? At $(-5, -2)$, the negative gradient $(1, 8)$ points almost directly across the steep wall rather than toward the origin $(0, 0)$. The steep coordinate $x_2$ requires $\eta = 1/4 = 0.25$ to reach the valley floor in one step, whereas the flat coordinate $x_1$ requires $\eta = 1/0.2 = 5$.
+Why does gradient descent struggle on the valley [Eq. 9.1.1](#eq_opt-intro-valley)? At $(-5, -2)$, the negative gradient $(1, 8)$ points almost directly across the steep wall rather than toward the origin $(0, 0)$. The steep coordinate $x\_2$ requires $\eta = 1/4 = 0.25$ to reach the valley floor in one step, whereas the flat coordinate $x\_1$ requires $\eta = 1/0.2 = 5$.
 
 **Newton's method** supplies each direction with the inverse of its own local curvature by minimizing the second-order Taylor approximation around $\mathbf{x}$:
 
@@ -381,7 +381,7 @@ In deep networks, we are not given $\mathrm{diag}(\mathbf{H})$ directly, nor are
 
 ### Summary <a id="summary" name="summary"></a>
 
-On a positive-definite quadratic with Hessian eigenvalues $\lambda_{\min} \le \cdots \le \lambda_{\max}$, gradient descent is stable if and only if $\eta \lt  2/\lambda_{\max}$, and reaching relative accuracy $\epsilon$ at the optimal constant step size $\eta^\star = 2/(\lambda_{\min} + \lambda_{\max})$ requires $t \approx (\kappa/2)\log(1/\epsilon)$ steps, where $\kappa = \lambda_{\max}/\lambda_{\min}$ is the condition number. In high-dimensional non-convex landscapes, critical points at elevated loss are predominantly strict saddle points that gradient descent escapes along negative-curvature eigenvectors, while activation plateaus are largely prevented by modern activations, normalization layers, and residual connections. For any $L$-smooth objective, the descent lemma guarantees monotonic decrease whenever $0 \lt  \eta \lt  2/L$; conversely, a fixed learning rate $\eta$ destabilizes any minimum sharper than $2/\eta$, and full-batch neural network training sharpens progressively until $\lambda_{\max}$ hovers near this *edge of stability* $2/\eta$. Rescaling the gradient by a curvature preconditioner reduces the effective condition number, and diagonal preconditioning eliminates axis-aligned ill-conditioning in $O(d)$ memory, motivating the adaptive coordinate-wise methods of [Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam).
+On a positive-definite quadratic with Hessian eigenvalues $\lambda\_{\min} \le \cdots \le \lambda\_{\max}$, gradient descent is stable if and only if $\eta \lt  2/\lambda\_{\max}$, and reaching relative accuracy $\epsilon$ at the optimal constant step size $\eta^\star = 2/(\lambda\_{\min} + \lambda\_{\max})$ requires $t \approx (\kappa/2)\log(1/\epsilon)$ steps, where $\kappa = \lambda\_{\max}/\lambda\_{\min}$ is the condition number. In high-dimensional non-convex landscapes, critical points at elevated loss are predominantly strict saddle points that gradient descent escapes along negative-curvature eigenvectors, while activation plateaus are largely prevented by modern activations, normalization layers, and residual connections. For any $L$-smooth objective, the descent lemma guarantees monotonic decrease whenever $0 \lt  \eta \lt  2/L$; conversely, a fixed learning rate $\eta$ destabilizes any minimum sharper than $2/\eta$, and full-batch neural network training sharpens progressively until $\lambda\_{\max}$ hovers near this *edge of stability* $2/\eta$. Rescaling the gradient by a curvature preconditioner reduces the effective condition number, and diagonal preconditioning eliminates axis-aligned ill-conditioning in $O(d)$ memory, motivating the adaptive coordinate-wise methods of [Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam).
 
 ### Exercises <a id="exercises" name="exercises"></a>
 
@@ -390,19 +390,19 @@ On a positive-definite quadratic with Hessian eigenvalues $\lambda_{\min} \le \c
     1. Set $\mu = 1$ and $\delta = 0$, add zero-mean Gaussian noise of standard deviation $\sigma \in \\{10^{-3}, 10^{-1}\\}$ to each gradient evaluation, and measure the escape time. Reconcile your findings with the measure-zero stable manifold result of [Critical Points, Saddle Points, and Plateaus](#subsec_opt-intro-saddles).
 
 1. <a id="ex_optimization-intro-learning-rate-sharpness" name="ex_optimization-intro-learning-rate-sharpness"></a>[code] **Learning rate and sharpness.** A two-layer scalar linear network predicts $ab$ on input $1$ with squared loss $\ell(a, b) = \frac{1}{2}(ab - 1)^2$, so every point on the hyperbola $ab = 1$ is a global minimizer.
-    1. Show that the Hessian at a minimizer $(a, b)$ on $ab = 1$ has largest eigenvalue $\lambda_{\max} = a^2 + b^2$. Which minimizers are flattest?
-    1. Run $200$ steps of gradient descent from $(a, b) = (4, 0.1)$ at $\eta \in \\{0.05, 0.1, 0.15, 0.2\\}$, and compare the final sharpness $\lambda_{\max}$ against the stability threshold $2/\eta$.
+    1. Show that the Hessian at a minimizer $(a, b)$ on $ab = 1$ has largest eigenvalue $\lambda\_{\max} = a^2 + b^2$. Which minimizers are flattest?
+    1. Run $200$ steps of gradient descent from $(a, b) = (4, 0.1)$ at $\eta \in \\{0.05, 0.1, 0.15, 0.2\\}$, and compare the final sharpness $\lambda\_{\max}$ against the stability threshold $2/\eta$.
 
 1. <a id="ex_optimization-intro-permutation-symmetric-minima" name="ex_optimization-intro-permutation-symmetric-minima"></a>**Permutation-symmetric minima and non-convexity.** ● Let $\boldsymbol{\theta}^\star$ be a local minimum of a single-hidden-layer MLP with $d \ge 2$ hidden units at which no two hidden units share identical incoming weights.
     1. Show that permuting the hidden units yields $d!$ distinct parameter vectors with identical loss, and prove that if the loss were convex, their average would also be a global minimizer equivalent to a single-hidden-unit network.
     1. For a $\tanh$ activation, identify the sign-flip symmetry of each hidden unit and state the resulting number of equivalent minima.
 
-1. <a id="ex_optimization-intro-eigenvalues-symmetric-random-matrices" name="ex_optimization-intro-eigenvalues-symmetric-random-matrices"></a>**Eigenvalues of symmetric random matrices.** ● Let $\mathbf{M}$ be a symmetric $k \times k$ random matrix with independent entries $M_{ij} = M_{ji}$ ($i \le j$) drawn from symmetric distributions $p_{ij}(x) = p_{ij}(-x)$ (Wigner, 1958).
+1. <a id="ex_optimization-intro-eigenvalues-symmetric-random-matrices" name="ex_optimization-intro-eigenvalues-symmetric-random-matrices"></a>**Eigenvalues of symmetric random matrices.** ● Let $\mathbf{M}$ be a symmetric $k \times k$ random matrix with independent entries $M\_{ij} = M\_{ji}$ ($i \le j$) drawn from symmetric distributions $p\_{ij}(x) = p\_{ij}(-x)$ (Wigner, 1958).
     1. Prove that a uniformly chosen eigenvalue $\lambda$ of $\mathbf{M}$ satisfies $P(\lambda \gt  0) = P(\lambda \lt  0)$, and use Wigner's semicircle law on $[-2\sigma, 2\sigma]$ to state the limiting fraction of negative eigenvalues in a single large realization of $\mathbf{M}/\sqrt{k}$.
-    1. For $k = 2$ with $M_{ii} \sim \mathcal{N}(0, 1)$ and $M_{12} \sim \mathcal{N}(0, 1/2)$, compute the exact probability that both eigenvalues are positive and compare it with the independent coin-flip estimate $2^{-2}$.
+    1. For $k = 2$ with $M\_{ii} \sim \mathcal{N}(0, 1)$ and $M\_{12} \sim \mathcal{N}(0, 1/2)$, compute the exact probability that both eigenvalues are positive and compare it with the independent coin-flip estimate $2^{-2}$.
 
-1. <a id="ex_gd-guarantee-long-run" name="ex_gd-guarantee-long-run"></a>**The descent guarantee over many steps.** Let $f$ be $L$-smooth and bounded below by $f^\star$, and run gradient descent at $\eta = 1/L$ from $\mathbf{x}_0$.
-    1. Sum [Eq. 9.1.2](#gd-guarantee) over $T$ steps to show that $\min_{0 \le t \lt  T} \\|\nabla f(\mathbf{x}_t)\\|^2 \le 2L\\,(f(\mathbf{x}_0) - f^\star)/T$. Does this bound require convexity?
+1. <a id="ex_gd-guarantee-long-run" name="ex_gd-guarantee-long-run"></a>**The descent guarantee over many steps.** Let $f$ be $L$-smooth and bounded below by $f^\star$, and run gradient descent at $\eta = 1/L$ from $\mathbf{x}\_0$.
+    1. Sum [Eq. 9.1.2](#gd-guarantee) over $T$ steps to show that $\min\_{0 \le t \lt  T} \\|\nabla f(\mathbf{x}\_t)\\|^2 \le 2L\\,(f(\mathbf{x}\_0) - f^\star)/T$. Does this bound require convexity?
     1. On the valley from $(-5, -2)$ at $T = 100$, compare this upper bound with the actual squared gradient norm reached by the iterate.
 
 1. [code] **Minima within reach and operating below the edge.**
@@ -410,8 +410,8 @@ On a positive-definite quadratic with Hessian eigenvalues $\lambda_{\min} \le \c
     1. <a id="ex_gd-below-the-edge" name="ex_gd-below-the-edge"></a>On the 25-parameter network of [The Edge of Stability](#subsec_gd-edge-of-stability), predict the final sharpness of `gd_sharpness(0.5, P0)` before running it, then test $\eta = 0.1$ for $50{,}000$ steps ($2/\eta = 20$) and explain why runs that fit the data before reaching $2/\eta$ remain monotonic (`rising = 0%`).
 
 1. [code] **Diagonal preconditioning under rotation and Newton's convergence order.** ●
-    1. <a id="ex_gd-diagonal-preconditioning" name="ex_gd-diagonal-preconditioning"></a>Rotate the valley by angle $\theta$ via $\mathbf{H}_\theta = \mathbf{R}_\theta \mathrm{diag}(0.2, 4)\mathbf{R}_\theta^\top$. Compute the condition number of the diagonally preconditioned Hessian $\mathbf{D}^{-1/2}\mathbf{H}_\theta\mathbf{D}^{-1/2}$ (where $\mathbf{D} = \mathrm{diag}(\mathbf{H}_\theta)$) as a function of $\theta$, and verify numerically at $\theta = 45^\circ$ that diagonal preconditioning reduces to a scalar learning-rate change with $\kappa = 20$.
-    1. <a id="ex_gd-newton-order" name="ex_gd-newton-order"></a>Run 1D Newton's method $x_{t+1} = x_t - f'(x_t)/f''(x_t)$ on $f(x) = \cosh(0.5x)$ from $x_0 = 10$, estimate the local convergence order $p$ in $|x_{t+1}| \approx C|x_t|^p$ near $0$, and derive $p = 3$ from the Taylor expansion of $x - 2\tanh(0.5x)$.
+    1. <a id="ex_gd-diagonal-preconditioning" name="ex_gd-diagonal-preconditioning"></a>Rotate the valley by angle $\theta$ via $\mathbf{H}\_\theta = \mathbf{R}\_\theta \mathrm{diag}(0.2, 4)\mathbf{R}\_\theta^\top$. Compute the condition number of the diagonally preconditioned Hessian $\mathbf{D}^{-1/2}\mathbf{H}\_\theta\mathbf{D}^{-1/2}$ (where $\mathbf{D} = \mathrm{diag}(\mathbf{H}\_\theta)$) as a function of $\theta$, and verify numerically at $\theta = 45^\circ$ that diagonal preconditioning reduces to a scalar learning-rate change with $\kappa = 20$.
+    1. <a id="ex_gd-newton-order" name="ex_gd-newton-order"></a>Run 1D Newton's method $x\_{t+1} = x\_t - f'(x\_t)/f''(x\_t)$ on $f(x) = \cosh(0.5x)$ from $x\_0 = 10$, estimate the local convergence order $p$ in $|x\_{t+1}| \approx C|x\_t|^p$ near $0$, and derive $p = 3$ from the Taylor expansion of $x - 2\tanh(0.5x)$.
 
 [Discussions](https://d2l.discourse.group/t/351)
 
@@ -438,15 +438,15 @@ from d2l import torch as d2l
 
 #### Sampled Gradients and the Valley <a id="sampled-gradients-and-the-valley" name="sampled-gradients-and-the-valley"></a>
 
-For an empirical risk $f(\mathbf{x}) = \frac{1}{n} \sum_{i=1}^n f_i(\mathbf{x})$ over $n$ training examples, the exact gradient is the average of the per-example gradients:
+For an empirical risk $f(\mathbf{x}) = \frac{1}{n} \sum\_{i=1}^n f\_i(\mathbf{x})$ over $n$ training examples, the exact gradient is the average of the per-example gradients:
 
-$$\nabla f(\mathbf{x}) = \frac{1}{n} \sum_{i = 1}^n \nabla f_i(\mathbf{x}).$$
+$$\nabla f(\mathbf{x}) = \frac{1}{n} \sum\_{i = 1}^n \nabla f\_i(\mathbf{x}).$$
 
 Single-example SGD draws an index $i \in \\{1, \ldots, n\\}$ uniformly at random at each step and updates
 
-$$\mathbf{x} \leftarrow \mathbf{x} - \eta \nabla f_i(\mathbf{x}).$$
+$$\mathbf{x} \leftarrow \mathbf{x} - \eta \nabla f\_i(\mathbf{x}).$$
 
-Because $\mathbb{E}_i[\nabla f_i(\mathbf{x})] = \nabla f(\mathbf{x})$, the stochastic gradient can be decomposed as $\nabla f_i(\mathbf{x}) = \nabla f(\mathbf{x}) + \boldsymbol{\xi}$, where the gradient noise $\boldsymbol{\xi}$ has mean zero.
+Because $\mathbb{E}\_i[\nabla f\_i(\mathbf{x})] = \nabla f(\mathbf{x})$, the stochastic gradient can be decomposed as $\nabla f\_i(\mathbf{x}) = \nabla f(\mathbf{x}) + \boldsymbol{\xi}$, where the gradient noise $\boldsymbol{\xi}$ has mean zero.
 
 To see how $\boldsymbol{\xi}$ interacts with curvature, we first define `sgd_2d` to add independent zero-mean, unit-variance Gaussian noise to both gradient coordinates:
 
@@ -459,7 +459,7 @@ def sgd_2d(x1, x2, s1, s2, f_grad, eta, rng):
     return x1 - eta * (g1 + n1), x2 - eta * (g2 + n2), 0, 0
 ```
 
-We then run $300$ steps of `sgd_2d` on the valley $f(\mathbf{x}) = 0.1 x_1^2 + 2 x_2^2$ ([Optimization Landscapes and the Condition Number](#sec_optimization-intro)) at $\eta = 0.1$ from $(-5, -2)$:
+We then run $300$ steps of `sgd_2d` on the valley $f(\mathbf{x}) = 0.1 x\_1^2 + 2 x\_2^2$ ([Optimization Landscapes and the Condition Number](#sec_optimization-intro)) at $\eta = 0.1$ from $(-5, -2)$:
 
 <a id="sgd-stochastic-gradient-updates-3" name="sgd-stochastic-gradient-updates-3"></a>
 
@@ -469,21 +469,21 @@ trace = d2l.train_2d(sgd_2d, d2l.valley_grad, steps=300, eta=0.1, rng=rng)
 d2l.show_trace_2d(d2l.f_valley, trace)
 ```
 
-During the first $\sim 100$ steps, the deterministic gradient dominates and the iterate approaches the origin. Once near the origin, $\\|\nabla f(\mathbf{x})\\|$ becomes small while the noise amplitude remains constant, trapping the iterate in an elongated cloud stretched along the flat axis $x_1$.
+During the first $\sim 100$ steps, the deterministic gradient dominates and the iterate approaches the origin. Once near the origin, $\\|\nabla f(\mathbf{x})\\|$ becomes small while the noise amplitude remains constant, trapping the iterate in an elongated cloud stretched along the flat axis $x\_1$.
 
 #### The Noise Ball <a id="the-noise-ball" name="the-noise-ball"></a>
 
-We can compute the dimensions of this cloud analytically. Along an eigenvector with curvature $\lambda \gt  0$ and independent zero-mean gradient noise $\xi_t$ of variance $\sigma^2$, a single SGD step evolves according to
+We can compute the dimensions of this cloud analytically. Along an eigenvector with curvature $\lambda \gt  0$ and independent zero-mean gradient noise $\xi\_t$ of variance $\sigma^2$, a single SGD step evolves according to
 
-$$x_{t+1} = x_t - \eta\\, (\lambda x_t + \xi_t) = (1 - \eta\lambda)\\, x_t - \eta\\, \xi_t.$$
+$$x\_{t+1} = x\_t - \eta\\, (\lambda x\_t + \xi\_t) = (1 - \eta\lambda)\\, x\_t - \eta\\, \xi\_t.$$
 
-Squaring both sides and taking expectations (using $\mathbb{E}[x_t \xi_t] = 0$) gives the second-moment recursion
+Squaring both sides and taking expectations (using $\mathbb{E}[x\_t \xi\_t] = 0$) gives the second-moment recursion
 
-$$\mathbb{E}\big[x_{t+1}^2\big] = (1 - \eta\lambda)^2\\, \mathbb{E}\big[x_t^2\big] + \eta^2 \sigma^2.$$
+$$\mathbb{E}\big[x\_{t+1}^2\big] = (1 - \eta\lambda)^2\\, \mathbb{E}\big[x\_t^2\big] + \eta^2 \sigma^2.$$
 
-For any stable step size $0 \lt  \eta \lt  2/\lambda$, the mean $\mathbb{E}[x_t]$ decays to zero and the second moment converges to the stationary variance where deterministic contraction balances noise injection, $\mathbb{E}[x_\infty^2] = (1 - \eta\lambda)^2 \mathbb{E}[x_\infty^2] + \eta^2 \sigma^2$:
+For any stable step size $0 \lt  \eta \lt  2/\lambda$, the mean $\mathbb{E}[x\_t]$ decays to zero and the second moment converges to the stationary variance where deterministic contraction balances noise injection, $\mathbb{E}[x\_\infty^2] = (1 - \eta\lambda)^2 \mathbb{E}[x\_\infty^2] + \eta^2 \sigma^2$:
 
-$$\mathbb{E}\big[x_\infty^2\big] = \frac{\eta\\, \sigma^2}{\lambda\\, (2 - \eta\lambda)} \approx \frac{\eta\\, \sigma^2}{2\lambda} \quad \textrm{for } \eta\lambda \ll 1.$$
+$$\mathbb{E}\big[x\_\infty^2\big] = \frac{\eta\\, \sigma^2}{\lambda\\, (2 - \eta\lambda)} \approx \frac{\eta\\, \sigma^2}{2\lambda} \quad \textrm{for } \eta\lambda \ll 1.$$
 
 <p align="right">(9.2.1)</p>
 
@@ -492,7 +492,7 @@ $$\mathbb{E}\big[x_\infty^2\big] = \frac{\eta\\, \sigma^2}{\lambda\\, (2 - \eta\
 Equation [Eq. 9.2.1](#eq_sgd-noise-ball) characterizes the **noise ball** ([Minibatch Gradients](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-stochastic-gradients) derives the full finite-time trajectory):
 
 1. **Stability ceiling preserved:** As $\eta \to 2/\lambda$, the denominator $(2 - \eta\lambda) \to 0$ and the variance diverges.
-2. **Inverse curvature scaling:** The stationary variance is inversely proportional to curvature $\lambda$. On the valley at $\eta = 0.1$ with $\sigma^2 = 1$, the stationary variance is $0.1 / (0.2 \times 1.98) \approx 0.2525$ along the flat coordinate $x_1$ ($\text{std} \approx 0.50$) and $0.1 / (4 \times 1.6) \approx 0.0156$ along the steep coordinate $x_2$ ($\text{std} \approx 0.125$). Flat directions suffer twice: they converge slowly during the transient phase and fluctuate widely at steady state.
+2. **Inverse curvature scaling:** The stationary variance is inversely proportional to curvature $\lambda$. On the valley at $\eta = 0.1$ with $\sigma^2 = 1$, the stationary variance is $0.1 / (0.2 \times 1.98) \approx 0.2525$ along the flat coordinate $x\_1$ ($\text{std} \approx 0.50$) and $0.1 / (4 \times 1.6) \approx 0.0156$ along the steep coordinate $x\_2$ ($\text{std} \approx 0.125$). Flat directions suffer twice: they converge slowly during the transient phase and fluctuate widely at steady state.
 3. **Linear step-size scaling:** For $\eta\lambda \ll 1$, halving the learning rate $\eta$ halves the stationary variance along every direction, as confirmed by simulating $10{,}000$ independent trajectories:
 
 <a id="sgd-the-noise-ball" name="sgd-the-noise-ball"></a>
@@ -514,27 +514,27 @@ for eta in (0.1, 0.05):
 
 #### Decreasing Learning Rates <a id="decreasing-learning-rates" name="decreasing-learning-rates"></a>
 
-Constant-step SGD faces a fundamental trade-off: a smaller learning rate $\eta$ shrinks the noise ball $\propto \eta$ but slows down initial convergence by reducing the per-step contraction rate $\eta\lambda$. Eliminating the noise floor requires decaying the learning rate $\eta_t$ over time. Robbins & Monro (1951) established that for smooth, strongly convex objectives with bounded gradient variance, SGD converges to the exact minimizer if the step sizes satisfy
+Constant-step SGD faces a fundamental trade-off: a smaller learning rate $\eta$ shrinks the noise ball $\propto \eta$ but slows down initial convergence by reducing the per-step contraction rate $\eta\lambda$. Eliminating the noise floor requires decaying the learning rate $\eta\_t$ over time. Robbins & Monro (1951) established that for smooth, strongly convex objectives with bounded gradient variance, SGD converges to the exact minimizer if the step sizes satisfy
 
-$$\sum_{t=1}^{\infty} \eta_t = \infty \qquad \textrm{and} \qquad \sum_{t=1}^{\infty} \eta_t^2 \lt  \infty.$$
+$$\sum\_{t=1}^{\infty} \eta\_t = \infty \qquad \textrm{and} \qquad \sum\_{t=1}^{\infty} \eta\_t^2 \lt  \infty.$$
 
 <p align="right">(9.2.2)</p>
 
 <a id="eq_sgd-robbins-monro" name="eq_sgd-robbins-monro"></a>
 
-The first condition ensures that the cumulative step budget is infinite so the iterate can reach the optimum from any initialization, while the second ensures that the cumulative injected noise variance $\propto \sum_t \eta_t^2$ remains finite. Polynomial schedules such as $\eta_t = c / (t + t_0)$ with $c \gt  1/(2\lambda_{\min})$ satisfy both conditions and reduce the expected squared error at rate $\mathbb{E}[\\|\mathbf{x}_t - \mathbf{x}^\star\\|^2] = O(1/t)$ ([Step-Size Decay](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-step-size-decay); Exercise [The constant of a $1/t$ schedule](#ex_sgd-one-over-t)). On a fixed training budget of $T$ steps, practical deep learning replaces asymptotic $1/t$ schedules with cosine, linear, or warmup–stable–decay schedules ([Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler)).
+The first condition ensures that the cumulative step budget is infinite so the iterate can reach the optimum from any initialization, while the second ensures that the cumulative injected noise variance $\propto \sum\_t \eta\_t^2$ remains finite. Polynomial schedules such as $\eta\_t = c / (t + t\_0)$ with $c \gt  1/(2\lambda\_{\min})$ satisfy both conditions and reduce the expected squared error at rate $\mathbb{E}[\\|\mathbf{x}\_t - \mathbf{x}^\star\\|^2] = O(1/t)$ ([Step-Size Decay](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-step-size-decay); Exercise [The constant of a $1/t$ schedule](#ex_sgd-one-over-t)). On a fixed training budget of $T$ steps, practical deep learning replaces asymptotic $1/t$ schedules with cosine, linear, or warmup–stable–decay schedules ([Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler)).
 
 ### Minibatches <a id="sec_minibatch_sgd" name="sec_minibatch_sgd"></a>
 
 #### Gradient Variance and Batch Size <a id="subsec_sgd-variance" name="subsec_sgd-variance"></a>
 
-Instead of a single example, minibatch SGD averages the gradient over a random subset $\mathcal{B}_t$ of $b$ examples:
+Instead of a single example, minibatch SGD averages the gradient over a random subset $\mathcal{B}\_t$ of $b$ examples:
 
-$$\mathbf{g}_t = \frac{1}{b} \sum_{i \in \mathcal{B}_t} \nabla f_i(\mathbf{x}_t).$$
+$$\mathbf{g}\_t = \frac{1}{b} \sum\_{i \in \mathcal{B}\_t} \nabla f\_i(\mathbf{x}\_t).$$
 
-Let $\boldsymbol{\Sigma}(\mathbf{x}) = \mathbb{E}_i\big[(\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x}))(\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x}))^\top\big]$ denote the per-example gradient covariance matrix, whose trace $\mathrm{tr}\boldsymbol{\Sigma} = \mathbb{E}_i\\|\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x})\\|^2$ is the total per-example gradient variance. For $b$ examples drawn independently with replacement, averaging divides the covariance by $b$:
+Let $\boldsymbol{\Sigma}(\mathbf{x}) = \mathbb{E}\_i\big[(\nabla f\_i(\mathbf{x}) - \nabla f(\mathbf{x}))(\nabla f\_i(\mathbf{x}) - \nabla f(\mathbf{x}))^\top\big]$ denote the per-example gradient covariance matrix, whose trace $\mathrm{tr}\boldsymbol{\Sigma} = \mathbb{E}\_i\\|\nabla f\_i(\mathbf{x}) - \nabla f(\mathbf{x})\\|^2$ is the total per-example gradient variance. For $b$ examples drawn independently with replacement, averaging divides the covariance by $b$:
 
-$$\mathbb{E} \big\\|\mathbf{g}_t - \nabla f(\mathbf{x}_t)\big\\|^2 = \frac{\mathrm{tr} \boldsymbol{\Sigma}}{b}.$$
+$$\mathbb{E} \big\\|\mathbf{g}\_t - \nabla f(\mathbf{x}\_t)\big\\|^2 = \frac{\mathrm{tr} \boldsymbol{\Sigma}}{b}.$$
 
 <p align="right">(9.2.3)</p>
 
@@ -542,19 +542,19 @@ $$\mathbb{E} \big\\|\mathbf{g}_t - \nabla f(\mathbf{x}_t)\big\\|^2 = \frac{\math
 
 Substituting $\sigma^2 \leftarrow \sigma^2 / b$ into [Eq. 9.2.1](#eq_sgd-noise-ball) gives the minibatch stationary variance along curvature $\lambda$:
 
-$$\mathbb{E}\big[x_\infty^2\big] = \frac{\eta\\, \sigma^2}{b\\,\lambda\\, (2 - \eta\lambda)} \approx \frac{\eta}{b} \cdot \frac{\sigma^2}{2\lambda} \quad \textrm{for } \eta\lambda \ll 1.$$
+$$\mathbb{E}\big[x\_\infty^2\big] = \frac{\eta\\, \sigma^2}{b\\,\lambda\\, (2 - \eta\lambda)} \approx \frac{\eta}{b} \cdot \frac{\sigma^2}{2\lambda} \quad \textrm{for } \eta\lambda \ll 1.$$
 
 In the small-step regime $\eta\lambda \ll 1$, the learning rate and batch size govern the stationary noise ball solely through their ratio **$\eta / b$**: doubling the batch size $b$ has the same effect on the noise floor as halving the learning rate $\eta$.
 
 #### The Excess Loss on Data <a id="subsec_sgd-where-stops" name="subsec_sgd-where-stops"></a>
 
-How much does fluctuation inside the noise ball raise the training loss above its minimum $f(\mathbf{x}^\star)$? Along the $k$-th eigenvector of the Hessian $\mathbf{H}$ (with eigenvalue $\lambda_k$ and per-example gradient variance $\sigma_k^2$), a stationary displacement of variance $v_k \approx \frac{\eta \sigma_k^2}{2 \lambda_k b}$ contributes $\frac{1}{2}\lambda_k v_k$ to the expected quadratic loss:
+How much does fluctuation inside the noise ball raise the training loss above its minimum $f(\mathbf{x}^\star)$? Along the $k$-th eigenvector of the Hessian $\mathbf{H}$ (with eigenvalue $\lambda\_k$ and per-example gradient variance $\sigma\_k^2$), a stationary displacement of variance $v\_k \approx \frac{\eta \sigma\_k^2}{2 \lambda\_k b}$ contributes $\frac{1}{2}\lambda\_k v\_k$ to the expected quadratic loss:
 
-$$\frac{1}{2} \lambda_k \left(\frac{\eta\\, \sigma_k^2}{2 \lambda_k b}\right) = \frac{\eta\\, \sigma_k^2}{4b}.$$
+$$\frac{1}{2} \lambda\_k \left(\frac{\eta\\, \sigma\_k^2}{2 \lambda\_k b}\right) = \frac{\eta\\, \sigma\_k^2}{4b}.$$
 
-Notice that the curvature $\lambda_k$ cancels: flat directions fluctuate across a wider radius ($\propto 1/\lambda_k$), but a unit displacement along a flat direction raises the loss less ($\propto \lambda_k$). Summing across all $d$ orthogonal eigenvectors ($\sum_{k=1}^d \sigma_k^2 = \mathrm{tr}\boldsymbol{\Sigma}$) yields the stationary **excess loss**:
+Notice that the curvature $\lambda\_k$ cancels: flat directions fluctuate across a wider radius ($\propto 1/\lambda\_k$), but a unit displacement along a flat direction raises the loss less ($\propto \lambda\_k$). Summing across all $d$ orthogonal eigenvectors ($\sum\_{k=1}^d \sigma\_k^2 = \mathrm{tr}\boldsymbol{\Sigma}$) yields the stationary **excess loss**:
 
-$$\mathbb{E}\big[f(\mathbf{x}_\infty)\big] - f(\mathbf{x}^\star) \approx \frac{\eta \mathrm{tr} \boldsymbol{\Sigma}(\mathbf{x}^\star)}{4b}.$$
+$$\mathbb{E}\big[f(\mathbf{x}\_\infty)\big] - f(\mathbf{x}^\star) \approx \frac{\eta \mathrm{tr} \boldsymbol{\Sigma}(\mathbf{x}^\star)}{4b}.$$
 
 <p align="right">(9.2.4)</p>
 
@@ -584,7 +584,7 @@ def get_airfoil(batch_size=10, n=1500):
     return data_iter, data.shape[1]-1
 ```
 
-For linear regression with squared loss (representing the bias as a $6$th weight on a constant feature), we compute the exact Hessian $\mathbf{H} = \frac{1}{n}\mathbf{X}^\top\mathbf{X}$, the closed-form minimizer $\mathbf{w}^\star$, the largest curvature $L = \lambda_{\max}(\mathbf{H}) \approx 2.10$, and the per-example gradient variance $\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{w}^\star) \approx 3.24$:
+For linear regression with squared loss (representing the bias as a $6$th weight on a constant feature), we compute the exact Hessian $\mathbf{H} = \frac{1}{n}\mathbf{X}^\top\mathbf{X}$, the closed-form minimizer $\mathbf{w}^\star$, the largest curvature $L = \lambda\_{\max}(\mathbf{H}) \approx 2.10$, and the per-example gradient variance $\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{w}^\star) \approx 3.24$:
 
 <a id="sgd-where-the-model-stops-1" name="sgd-where-the-model-stops-1"></a>
 
@@ -633,13 +633,13 @@ for eta in (0.05, 0.025):  # b = 10, three epochs of 150 steps from w_star
           f'predicted {eta * tr_Sigma / (4 * 10):.4f}')
 ```
 
-At $b = 10$, the measured excess losses (about $0.004$ at $\eta = 0.05$ and $0.002$ at $\eta = 0.025$) closely match the prediction $\eta\mathrm{tr}\boldsymbol{\Sigma}/(4b)$. Notice what happens in the **interpolating regime**, where a model has enough capacity to fit every training example exactly so that $\nabla f_i(\mathbf{x}^\star) = \mathbf{0}$ for all $i$: in that limit, $\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{x}^\star) = 0$, the noise ball vanishes as the iterate approaches $\mathbf{x}^\star$, and constant-step SGD converges geometrically to the exact minimizer. Overparameterized classifiers trained for many epochs approach this interpolating regime, whereas large language models trained for a single pass over massive corpora remain in the noise-limited regime where $\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{x}^\star) \gt  0$.
+At $b = 10$, the measured excess losses (about $0.004$ at $\eta = 0.05$ and $0.002$ at $\eta = 0.025$) closely match the prediction $\eta\mathrm{tr}\boldsymbol{\Sigma}/(4b)$. Notice what happens in the **interpolating regime**, where a model has enough capacity to fit every training example exactly so that $\nabla f\_i(\mathbf{x}^\star) = \mathbf{0}$ for all $i$: in that limit, $\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{x}^\star) = 0$, the noise ball vanishes as the iterate approaches $\mathbf{x}^\star$, and constant-step SGD converges geometrically to the exact minimizer. Overparameterized classifiers trained for many epochs approach this interpolating regime, whereas large language models trained for a single pass over massive corpora remain in the noise-limited regime where $\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{x}^\star) \gt  0$.
 
 #### Sampling without Replacement <a id="sampling-without-replacement" name="sampling-without-replacement"></a>
 
-In practice, data loaders do not sample minibatches independently with replacement; instead, they randomly permute the dataset at the start of each epoch and partition it into disjoint minibatches of size $b$. Sampling $b$ distinct examples without replacement from a finite population of size $n$ introduces a negative correlation between per-example gradient errors (since $\sum_{i=1}^n (\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x})) = \mathbf{0}$), multiplying the minibatch gradient variance [Eq. 9.2.3](#eq_sgd-variance) by the finite-population correction factor (Exercise [The finite-population factor and reshuffling](#ex_sgd-finite-population)):
+In practice, data loaders do not sample minibatches independently with replacement; instead, they randomly permute the dataset at the start of each epoch and partition it into disjoint minibatches of size $b$. Sampling $b$ distinct examples without replacement from a finite population of size $n$ introduces a negative correlation between per-example gradient errors (since $\sum\_{i=1}^n (\nabla f\_i(\mathbf{x}) - \nabla f(\mathbf{x})) = \mathbf{0}$), multiplying the minibatch gradient variance [Eq. 9.2.3](#eq_sgd-variance) by the finite-population correction factor (Exercise [The finite-population factor and reshuffling](#ex_sgd-finite-population)):
 
-$$\mathbb{E} \big\\|\mathbf{g}_t - \nabla f(\mathbf{x}_t)\big\\|^2 = \frac{\mathrm{tr} \boldsymbol{\Sigma}}{b} \cdot \frac{n - b}{n - 1}.$$
+$$\mathbb{E} \big\\|\mathbf{g}\_t - \nabla f(\mathbf{x}\_t)\big\\|^2 = \frac{\mathrm{tr} \boldsymbol{\Sigma}}{b} \cdot \frac{n - b}{n - 1}.$$
 
 <p align="right">(9.2.5)</p>
 
@@ -710,19 +710,19 @@ An update on $b = 100$ examples takes roughly the same wall-clock time as an upd
 
 ### Summary <a id="summary-2" name="summary-2"></a>
 
-Minibatch SGD estimates the gradient from $b$ examples, reducing the sampling variance to $\mathrm{tr}(\boldsymbol{\Sigma})/b$ (times $(n-b)/(n-1)$ when sampling without replacement) while amortizing per-step dispatch and memory-bandwidth costs across the minibatch. Under a constant learning rate $\eta$, iterates converge to a stationary **noise ball** whose coordinate variance along curvature $\lambda$ is $\frac{\eta\sigma^2}{b\lambda(2 - \eta\lambda)} \approx \frac{\eta\sigma^2}{2\lambda b}$, widest along the flattest directions. Summing quadratic loss contributions across all modes cancels $\lambda$, leaving an expected stationary **excess loss** of $\mathbb{E}[f(\mathbf{x}_\infty)] - f(\mathbf{x}^\star) \approx \frac{\eta\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{x}^\star)}{4b}$ that vanishes only when the model interpolates every training example at the optimum. Whenever $\eta L \ll 1$, both transient progress per example and the stationary noise floor depend on $\eta$ and $b$ only through their ratio $\eta/b$, until increasing $b$ with $\eta \propto b$ approaches the deterministic curvature ceiling $\eta \lt  2/L$.
+Minibatch SGD estimates the gradient from $b$ examples, reducing the sampling variance to $\mathrm{tr}(\boldsymbol{\Sigma})/b$ (times $(n-b)/(n-1)$ when sampling without replacement) while amortizing per-step dispatch and memory-bandwidth costs across the minibatch. Under a constant learning rate $\eta$, iterates converge to a stationary **noise ball** whose coordinate variance along curvature $\lambda$ is $\frac{\eta\sigma^2}{b\lambda(2 - \eta\lambda)} \approx \frac{\eta\sigma^2}{2\lambda b}$, widest along the flattest directions. Summing quadratic loss contributions across all modes cancels $\lambda$, leaving an expected stationary **excess loss** of $\mathbb{E}[f(\mathbf{x}\_\infty)] - f(\mathbf{x}^\star) \approx \frac{\eta\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{x}^\star)}{4b}$ that vanishes only when the model interpolates every training example at the optimum. Whenever $\eta L \ll 1$, both transient progress per example and the stationary noise floor depend on $\eta$ and $b$ only through their ratio $\eta/b$, until increasing $b$ with $\eta \propto b$ approaches the deterministic curvature ceiling $\eta \lt  2/L$.
 
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
-1. <a id="ex_sgd-noise-dataset" name="ex_sgd-noise-dataset"></a>**Noise as a random dataset.** Show that `sgd_2d` on $f(\mathbf{x}) = 0.1 x_1^2 + 2x_2^2$ with unit-variance Gaussian gradient noise is equivalent to single-example SGD on $f(\mathbf{x}, \mathbf{w}) = 0.1 (x_1 - w_1)^2 + 2 (x_2 - w_2)^2$ with $\mathbf{w} \sim \mathcal{N}(\mathbf{0}, \mathbf{C})$, and determine the covariance $\mathbf{C}$.
+1. <a id="ex_sgd-noise-dataset" name="ex_sgd-noise-dataset"></a>**Noise as a random dataset.** Show that `sgd_2d` on $f(\mathbf{x}) = 0.1 x\_1^2 + 2x\_2^2$ with unit-variance Gaussian gradient noise is equivalent to single-example SGD on $f(\mathbf{x}, \mathbf{w}) = 0.1 (x\_1 - w\_1)^2 + 2 (x\_2 - w\_2)^2$ with $\mathbf{w} \sim \mathcal{N}(\mathbf{0}, \mathbf{C})$, and determine the covariance $\mathbf{C}$.
 
-1. <a id="ex_sgd-one-over-t" name="ex_sgd-one-over-t"></a>[code] **The constant of a $1/t$ schedule.** ● For a 1D quadratic of curvature $\lambda$ under gradient noise of variance $\sigma^2$ and learning rate $\eta_t = c / (t + t_0)$:
-    1. Write the exact recursion for $e_t = \mathbb{E}[x_t^2]$ and substitute the asymptotic ansatz $e_t \approx A/t$ to show that $A = c^2 \sigma^2 / (2 c \lambda - 1)$ whenever $c \gt  1/(2\lambda)$. Which value of $c$ minimizes $A$?
-    1. Iterate the deterministic recursion for $e_t$ on $\lambda = 0.2, \sigma = 1$ from $e_0 = 25$ with $t_0 = 20$ and $c \in \\{1, 2.5, 5, 10\\}$ up to $t = 10^6$, plotting $t\\,e_t$ versus $t$ on log–log axes, and explain why no single $c$ is simultaneously optimal for both $\lambda_1 = 0.2$ and $\lambda_2 = 4$.
+1. <a id="ex_sgd-one-over-t" name="ex_sgd-one-over-t"></a>[code] **The constant of a $1/t$ schedule.** ● For a 1D quadratic of curvature $\lambda$ under gradient noise of variance $\sigma^2$ and learning rate $\eta\_t = c / (t + t\_0)$:
+    1. Write the exact recursion for $e\_t = \mathbb{E}[x\_t^2]$ and substitute the asymptotic ansatz $e\_t \approx A/t$ to show that $A = c^2 \sigma^2 / (2 c \lambda - 1)$ whenever $c \gt  1/(2\lambda)$. Which value of $c$ minimizes $A$?
+    1. Iterate the deterministic recursion for $e\_t$ on $\lambda = 0.2, \sigma = 1$ from $e\_0 = 25$ with $t\_0 = 20$ and $c \in \\{1, 2.5, 5, 10\\}$ up to $t = 10^6$, plotting $t\\,e\_t$ versus $t$ on log–log axes, and explain why no single $c$ is simultaneously optimal for both $\lambda\_1 = 0.2$ and $\lambda\_2 = 4$.
 
 1. [code] **The finite-population factor and reshuffling.**
-    1. <a id="ex_sgd-finite-population" name="ex_sgd-finite-population"></a>Let $\mathbf{e}_i = \nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x})$. Using $\sum_{i=1}^n \mathbf{e}_i = \mathbf{0}$, show that $\mathbb{E}_{i \neq j}[\mathbf{e}_i^\top \mathbf{e}_j] = -\mathrm{tr}\boldsymbol{\Sigma}/(n - 1)$ and derive [Eq. 9.2.5](#eq_sgd-finite-population). Verify the formula empirically on the per-example gradients `G` of the airfoil dataset for $b \in \\{10, 100, 500, 1000\\}$ drawn with and without replacement.
-    1. <a id="ex_sgd-reshuffling" name="ex_sgd-reshuffling"></a>Draw $n = 100$ vectors $\mathbf{w}_i$ from the distribution of Exercise [Noise as a random dataset](#ex_sgd-noise-dataset) and compare 20-epoch SGD trajectories sampled with replacement versus per-epoch reshuffling at $\eta \in \\{0.1, 0.01\\}$.
+    1. <a id="ex_sgd-finite-population" name="ex_sgd-finite-population"></a>Let $\mathbf{e}\_i = \nabla f\_i(\mathbf{x}) - \nabla f(\mathbf{x})$. Using $\sum\_{i=1}^n \mathbf{e}\_i = \mathbf{0}$, show that $\mathbb{E}\_{i \neq j}[\mathbf{e}\_i^\top \mathbf{e}\_j] = -\mathrm{tr}\boldsymbol{\Sigma}/(n - 1)$ and derive [Eq. 9.2.5](#eq_sgd-finite-population). Verify the formula empirically on the per-example gradients `G` of the airfoil dataset for $b \in \\{10, 100, 500, 1000\\}$ drawn with and without replacement.
+    1. <a id="ex_sgd-reshuffling" name="ex_sgd-reshuffling"></a>Draw $n = 100$ vectors $\mathbf{w}\_i$ from the distribution of Exercise [Noise as a random dataset](#ex_sgd-noise-dataset) and compare 20-epoch SGD trajectories sampled with replacement versus per-epoch reshuffling at $\eta \in \\{0.1, 0.01\\}$.
 
 1. <a id="ex_sgd-variance-training" name="ex_sgd-variance-training"></a>[code] **Gradient variance during training.** ●
     1. On the airfoil linear model, compare $\mathrm{tr}\boldsymbol{\Sigma}$ at $\mathbf{w} = \mathbf{0}$ versus $\mathbf{w} = \mathbf{w}^\star$.
@@ -817,7 +817,7 @@ print('\n'.join(textwrap.fill(line, 72) for line in text.splitlines()))
 
 #### Architecture and Parameter Groups <a id="architecture-and-parameter-groups" name="architecture-and-parameter-groups"></a>
 
-`TinyLM` is a two-block decoder-only Transformer ([Chapter 11](17_chapter_transformers.md#chap_transformers)) with embedding width $d_{\text{model}} = 128$, $2$ causal attention heads, and a two-layer GELU MLP of hidden width $4 d_{\text{model}} = 512$ per block. Each sublayer is preceded by LayerNorm ([Layer Normalization](12_chapter_convolutional-modern.md#subsec_layer-normalization-in-bn)) and wrapped in a residual connection, followed by a final LayerNorm and linear output head projecting to $256$ byte logits. Embedding rows are initialized from $\mathcal{N}(0, 1)$, and all linear weights and biases are drawn uniformly from $[-1/\sqrt{\text{fan-in}}, 1/\sqrt{\text{fan-in}}]$.
+`TinyLM` is a two-block decoder-only Transformer ([Chapter 11](17_chapter_transformers.md#chap_transformers)) with embedding width $d\_{\text{model}} = 128$, $2$ causal attention heads, and a two-layer GELU MLP of hidden width $4 d\_{\text{model}} = 512$ per block. Each sublayer is preceded by LayerNorm ([Layer Normalization](12_chapter_convolutional-modern.md#subsec_layer-normalization-in-bn)) and wrapped in a residual connection, followed by a final LayerNorm and linear output head projecting to $256$ byte logits. Embedding rows are initialized from $\mathcal{N}(0, 1)$, and all linear weights and biases are drawn uniformly from $[-1/\sqrt{\text{fan-in}}, 1/\sqrt{\text{fan-in}}]$.
 
 <a id="adam-a-tiny-language-model-2" name="adam-a-tiny-language-model-2"></a>
 
@@ -1113,7 +1113,7 @@ Our empirical comparisons pair two complementary neural network benchmarks: `Tin
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
 1. <a id="ex_test-models-initial-loss" name="ex_test-models-initial-loss"></a>**Initial loss before training.**
-    1. If logits $z_1, \ldots, z_V$ are drawn i.i.d. from $\mathcal{N}(0, s^2)$ independently of the target, use $\sum_{i=1}^V e^{z_i} \approx V \mathbb{E}[e^{z_i}] = V e^{s^2/2}$ to show that the expected initial cross-entropy is approximately $\ln V + s^2 / 2$.
+    1. If logits $z\_1, \ldots, z\_V$ are drawn i.i.d. from $\mathcal{N}(0, s^2)$ independently of the target, use $\sum\_{i=1}^V e^{z\_i} \approx V \mathbb{E}[e^{z\_i}] = V e^{s^2/2}$ to show that the expected initial cross-entropy is approximately $\ln V + s^2 / 2$.
     1. Given LayerNorm outputs of mean $0$ and variance $1$ and head weights/biases drawn from $\mathcal{U}(-1/\sqrt{128}, 1/\sqrt{128})$, show that $s^2 = 129/384 \approx 1/3$ and $\ln 256 + 1/6 \approx 5.71$ nats, matching the step-$1$ loss of `TinyLM`. What is the initial loss if the head weights and bias are initialized to zero?
 
 1. <a id="ex_test-models-diagnosis" name="ex_test-models-diagnosis"></a>[code] **Diagnosing loss curves on `FashionCNN`.** Train `FashionCNN` with plain SGD across $\eta \in \\{0.003, 0.03, 0.3, 1.0\\}$ and plot the step losses on a logarithmic step axis against the uniform baseline $\ln 10 \approx 2.3026$. For the run that stalls near $\ln 10$, inspect the fraction of dead ReLU activations across a minibatch to explain why gradients vanish.
@@ -1132,7 +1132,7 @@ Our empirical comparisons pair two complementary neural network benchmarks: `Tin
 
 ## Momentum <a id="sec_momentum" name="sec_momentum"></a>
 
-In [Section 9.1](#sec_gd), we saw why plain gradient descent struggles on an ill-conditioned valley: the steepest curvature $\lambda_{\max}$ imposes the stability ceiling $\eta \lt  2/\lambda_{\max}$, forcing the flattest direction $\lambda_{\min}$ to contract by at most $O(1/\kappa)$ per step, where $\kappa = \lambda_{\max}/\lambda_{\min}$ is the condition number. Plain gradient descent is slow because each step relies solely on the instantaneous gradient $\mathbf{g}_t$. Yet the history of recent gradients carries clear geometric information: along the valley floor, successive gradients point consistently in the same direction, whereas across the steep walls they alternate in sign as the iterate overshoots from side to side.
+In [Section 9.1](#sec_gd), we saw why plain gradient descent struggles on an ill-conditioned valley: the steepest curvature $\lambda\_{\max}$ imposes the stability ceiling $\eta \lt  2/\lambda\_{\max}$, forcing the flattest direction $\lambda\_{\min}$ to contract by at most $O(1/\kappa)$ per step, where $\kappa = \lambda\_{\max}/\lambda\_{\min}$ is the condition number. Plain gradient descent is slow because each step relies solely on the instantaneous gradient $\mathbf{g}\_t$. Yet the history of recent gradients carries clear geometric information: along the valley floor, successive gradients point consistently in the same direction, whereas across the steep walls they alternate in sign as the iterate overshoots from side to side.
 
 Polyak (1964) proposed stepping along an exponentially weighted sum of past gradients, called the **velocity**, so that persistent components along flat directions accumulate while oscillating components across steep directions cancel. Analogous to a heavy ball rolling down a trough against friction, **heavy-ball momentum** reduces the worst-case iteration count on a quadratic bowl from $O(\kappa)$ to $O(\sqrt{\kappa})$ at the cost of storing a single velocity buffer per parameter.
 
@@ -1159,12 +1159,12 @@ import random
 
 #### Velocity and Effective Step Size <a id="velocity-and-effective-step-size" name="velocity-and-effective-step-size"></a>
 
-Given gradient $\mathbf{g}_t$ at step $t$ (exact or minibatch), heavy-ball momentum maintains a velocity vector $\mathbf{v}_t$ initialized at $\mathbf{v}_0 = \mathbf{0}$ and updates:
+Given gradient $\mathbf{g}\_t$ at step $t$ (exact or minibatch), heavy-ball momentum maintains a velocity vector $\mathbf{v}\_t$ initialized at $\mathbf{v}\_0 = \mathbf{0}$ and updates:
 
 $$
 \begin{aligned}
-\mathbf{v}_t &= \beta\\, \mathbf{v}_{t-1} + \mathbf{g}_t, \\
-\mathbf{x}_{t+1} &= \mathbf{x}_t - \eta\\, \mathbf{v}_t,
+\mathbf{v}\_t &= \beta\\, \mathbf{v}\_{t-1} + \mathbf{g}\_t, \\
+\mathbf{x}\_{t+1} &= \mathbf{x}\_t - \eta\\, \mathbf{v}\_t,
 \end{aligned}
 $$
 
@@ -1174,9 +1174,9 @@ $$
 
 where $\beta \in [0, 1)$ is the momentum coefficient ($\beta = 0$ recovers gradient descent). Unrolling the recursion expresses the velocity as an exponentially weighted sum of all past gradients:
 
-$$\mathbf{v}_t = \sum_{k=0}^{t-1} \beta^k \mathbf{g}_{t-k} = \mathbf{g}_t + \beta\\, \mathbf{g}_{t-1} + \beta^2\\, \mathbf{g}_{t-2} + \cdots + \beta^{t-1}\\, \mathbf{g}_1.$$
+$$\mathbf{v}\_t = \sum\_{k=0}^{t-1} \beta^k \mathbf{g}\_{t-k} = \mathbf{g}\_t + \beta\\, \mathbf{g}\_{t-1} + \beta^2\\, \mathbf{g}\_{t-2} + \cdots + \beta^{t-1}\\, \mathbf{g}\_1.$$
 
-Consider what this weighted sum does to the two coordinates of the valley $f(\mathbf{x}) = 0.1 x_1^2 + 2 x_2^2$ ($\lambda_1 = 0.2, \lambda_2 = 4$) at $\eta = 0.6$—above the plain gradient descent stability limit $2/\lambda_2 = 0.5$, where plain gradient descent diverges along $x_2$ by factor $1 - 4(0.6) = -1.4$ per step. Adding momentum $\beta = 0.5$ stabilizes the trajectory and brings both coordinates within $0.01$ of the origin in $20$ steps:
+Consider what this weighted sum does to the two coordinates of the valley $f(\mathbf{x}) = 0.1 x\_1^2 + 2 x\_2^2$ ($\lambda\_1 = 0.2, \lambda\_2 = 4$) at $\eta = 0.6$—above the plain gradient descent stability limit $2/\lambda\_2 = 0.5$, where plain gradient descent diverges along $x\_2$ by factor $1 - 4(0.6) = -1.4$ per step. Adding momentum $\beta = 0.5$ stabilizes the trajectory and brings both coordinates within $0.01$ of the origin in $20$ steps:
 
 <a id="momentum-the-momentum-method-1" name="momentum-the-momentum-method-1"></a>
 
@@ -1195,17 +1195,17 @@ d2l.show_trace_2d(f_valley, d2l.train_2d(momentum_2d, valley_grad, eta=0.6,
 
 Two limiting cases explain why momentum simultaneously accelerates the flat coordinate and stabilizes the steep one:
 
-* **Persistent gradients (flat floor):** When successive gradients remain nearly constant ($\mathbf{g}_{t-k} \approx \mathbf{g}$), the velocity builds up to $\mathbf{v}_t \approx (1 + \beta + \beta^2 + \cdots)\mathbf{g} = \frac{1}{1-\beta}\mathbf{g}$, yielding the **effective step size**
-  $$\eta_\textrm{eff} = \frac{\eta}{1-\beta}.$$
-* **Alternating gradients (steep walls):** When successive gradients alternate in sign ($\mathbf{g}_{t-k} \approx (-1)^k \mathbf{g}$), the geometric series sums to $1 - \beta + \beta^2 - \cdots = \frac{1}{1+\beta}$, damped to an effective step size of $\frac{\eta}{1+\beta}$.
+* **Persistent gradients (flat floor):** When successive gradients remain nearly constant ($\mathbf{g}\_{t-k} \approx \mathbf{g}$), the velocity builds up to $\mathbf{v}\_t \approx (1 + \beta + \beta^2 + \cdots)\mathbf{g} = \frac{1}{1-\beta}\mathbf{g}$, yielding the **effective step size**
+  $$\eta\_\textrm{eff} = \frac{\eta}{1-\beta}.$$
+* **Alternating gradients (steep walls):** When successive gradients alternate in sign ($\mathbf{g}\_{t-k} \approx (-1)^k \mathbf{g}$), the geometric series sums to $1 - \beta + \beta^2 - \cdots = \frac{1}{1+\beta}$, damped to an effective step size of $\frac{\eta}{1+\beta}$.
 
-Figure: The velocity $v_t = \beta v_{t-1} + g_t$ (blue) for unit gradients… shows both cases for gradients of unit size.
+Figure: The velocity $v\_t = \beta v\_{t-1} + g\_t$ (blue) for unit gradients… shows both cases for gradients of unit size.
 
-![The velocity $v_t = \beta v_{t-1} + g_t$ (blue) for unit gradients $g_t$ (gray bars) at $\beta = 0.5$. Left: gradients of the same sign add up, and $v_t$ approaches $1/(1-\beta) = 2$. Right: gradients of alternating sign largely cancel, and $v_t$ settles into an oscillation of amplitude $1/(1+\beta) = 2/3$.](img/mdl-opt-momentum-gain.svg)
+![The velocity $v\_t = \beta v\_{t-1} + g\_t$ (blue) for unit gradients $g\_t$ (gray bars) at $\beta = 0.5$. Left: gradients of the same sign add up, and $v\_t$ approaches $1/(1-\beta) = 2$. Right: gradients of alternating sign largely cancel, and $v\_t$ settles into an oscillation of amplitude $1/(1+\beta) = 2/3$.](img/mdl-opt-momentum-gain.svg)
 
 <a id="fig_opt_momentum_gain" name="fig_opt_momentum_gain"></a>
 
-At $\eta = 0.6$ and $\beta = 0.5$, momentum amplifies progress along the valley floor to $\eta_{\text{eff}} = 0.6 / 0.5 = 1.2$ while damping oscillations across the steep wall to $0.6 / 1.5 = 0.4 \lt  0.5$. Consequently, the stability ceiling for curvature $\lambda$ rises from $\eta\lambda \lt  2$ to $\eta\lambda \lt  2(1 + \beta)$ (Exercise [Equivalent forms of Nesterov momentum and stability](#ex_momentum-stability)).
+At $\eta = 0.6$ and $\beta = 0.5$, momentum amplifies progress along the valley floor to $\eta\_{\text{eff}} = 0.6 / 0.5 = 1.2$ while damping oscillations across the steep wall to $0.6 / 1.5 = 0.4 \lt  0.5$. Consequently, the stability ceiling for curvature $\lambda$ rises from $\eta\lambda \lt  2$ to $\eta\lambda \lt  2(1 + \beta)$ (Exercise [Equivalent forms of Nesterov momentum and stability](#ex_momentum-stability)).
 
 #### The Timescale of $\beta$ and Minibatch Noise <a id="subsec_momentum-timescale" name="subsec_momentum-timescale"></a>
 
@@ -1222,16 +1222,16 @@ for beta in [0.5, 0.9, 0.99]:
     print(f'{beta:4}   {window:6.0f}   {half_life:9.1f}   {inside:24.2f}')
 ```
 
-Increasing $\beta$ from $0.9$ to $0.99$ expands both the memory horizon and the effective step size $\eta_{\text{eff}} = \eta/(1-\beta)$ tenfold (from $10$ steps to $100$ steps).
+Increasing $\beta$ from $0.9$ to $0.99$ expands both the memory horizon and the effective step size $\eta\_{\text{eff}} = \eta/(1-\beta)$ tenfold (from $10$ steps to $100$ steps).
 
-Under stochastic gradients $\mathbf{g}_t = \nabla f(\mathbf{x}_t) + \boldsymbol{\xi}_t$, does averaging over $1/(1-\beta)$ steps shrink the stationary noise ball of [Section 9.2](#sec_sgd)? No: each noise perturbation $\boldsymbol{\xi}_t$ enters $\mathbf{v}_t$ with weight $1$ and decays as $\beta^k$ over subsequent steps, contributing a cumulative displacement of $\eta(1 + \beta + \beta^2 + \cdots)\boldsymbol{\xi}_t = \eta_{\text{eff}}\boldsymbol{\xi}_t$. Thus, at matched effective step size $\eta_{\text{eff}} = \eta/(1-\beta)$, SGD with and without momentum settle into stationary noise balls of nearly identical variance (Exercise [Momentum under minibatch noise across batch sizes](#ex_momentum-momentum-under-minibatch-noise)). When increasing $\beta$ in a noise-limited run, $\eta$ should therefore be scaled proportional to $1 - \beta$ to hold $\eta_{\text{eff}}$ constant.
+Under stochastic gradients $\mathbf{g}\_t = \nabla f(\mathbf{x}\_t) + \boldsymbol{\xi}\_t$, does averaging over $1/(1-\beta)$ steps shrink the stationary noise ball of [Section 9.2](#sec_sgd)? No: each noise perturbation $\boldsymbol{\xi}\_t$ enters $\mathbf{v}\_t$ with weight $1$ and decays as $\beta^k$ over subsequent steps, contributing a cumulative displacement of $\eta(1 + \beta + \beta^2 + \cdots)\boldsymbol{\xi}\_t = \eta\_{\text{eff}}\boldsymbol{\xi}\_t$. Thus, at matched effective step size $\eta\_{\text{eff}} = \eta/(1-\beta)$, SGD with and without momentum settle into stationary noise balls of nearly identical variance (Exercise [Momentum under minibatch noise across batch sizes](#ex_momentum-momentum-under-minibatch-noise)). When increasing $\beta$ in a noise-limited run, $\eta$ should therefore be scaled proportional to $1 - \beta$ to hold $\eta\_{\text{eff}}$ constant.
 
 ### Acceleration and Critical Damping <a id="subsec_momentum_acceleration" name="subsec_momentum_acceleration"></a>
 
-What choice of $(\eta, \beta)$ is optimal on a quadratic with eigenvalues $\lambda_{\min} \le \cdots \le \lambda_{\max}$ and condition number $\kappa = \lambda_{\max}/\lambda_{\min}$? Polyak (1964) proved that setting
+What choice of $(\eta, \beta)$ is optimal on a quadratic with eigenvalues $\lambda\_{\min} \le \cdots \le \lambda\_{\max}$ and condition number $\kappa = \lambda\_{\max}/\lambda\_{\min}$? Polyak (1964) proved that setting
 
 $$
-\eta^\star = \frac{4}{\left(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}}\right)^2},
+\eta^\star = \frac{4}{\left(\sqrt{\lambda\_{\max}} + \sqrt{\lambda\_{\min}}\right)^2},
 \qquad
 \beta^\star = \left(\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^{2}
 $$
@@ -1246,21 +1246,21 @@ $$\rho^\star = \sqrt{\beta^\star} = \frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1} 
 
 reducing the steps needed to reach relative accuracy $\epsilon$ from $\frac{\kappa}{2}\log(1/\epsilon)$ to $\frac{\sqrt{\kappa}}{2}\log(1/\epsilon)$ ([Momentum and Acceleration](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-momentum-acceleration)).
 
-To see why the contraction factor equals $\sqrt{\beta^\star}$, substitute $\eta v_t = x_t - x_{t+1}$ into the 1D velocity update along an eigenvector of curvature $\lambda$ to obtain the second-order linear recurrence
+To see why the contraction factor equals $\sqrt{\beta^\star}$, substitute $\eta v\_t = x\_t - x\_{t+1}$ into the 1D velocity update along an eigenvector of curvature $\lambda$ to obtain the second-order linear recurrence
 
-$$x_{t+1} = (1 + \beta - \eta\lambda)\\, x_t - \beta\\, x_{t-1},$$
+$$x\_{t+1} = (1 + \beta - \eta\lambda)\\, x\_t - \beta\\, x\_{t-1},$$
 
 <p align="right">(9.4.3)</p>
 
 <a id="eq_momentum-recurrence" name="eq_momentum-recurrence"></a>
 
-whose characteristic polynomial is $z^2 - (1 + \beta - \eta\lambda)z + \beta = 0$. By Vieta's formulas, the product of the two roots is $z_1 z_2 = \beta$. Whenever the discriminant $\Delta = (1 + \beta - \eta\lambda)^2 - 4\beta$ is non-positive (which occurs for all $\beta \ge \beta_{\text{c}}(\lambda) = (1 - \sqrt{\eta\lambda})^2$), the roots form a complex-conjugate pair of identical modulus $|z_1| = |z_2| = \sqrt{\beta}$, independent of the curvature $\lambda$ (Figure: Per-step contraction factor of heavy-ball momentum along curvature…).
+whose characteristic polynomial is $z^2 - (1 + \beta - \eta\lambda)z + \beta = 0$. By Vieta's formulas, the product of the two roots is $z\_1 z\_2 = \beta$. Whenever the discriminant $\Delta = (1 + \beta - \eta\lambda)^2 - 4\beta$ is non-positive (which occurs for all $\beta \ge \beta\_{\text{c}}(\lambda) = (1 - \sqrt{\eta\lambda})^2$), the roots form a complex-conjugate pair of identical modulus $|z\_1| = |z\_2| = \sqrt{\beta}$, independent of the curvature $\lambda$ (Figure: Per-step contraction factor of heavy-ball momentum along curvature…).
 
-![Per-step contraction factor of heavy-ball momentum along curvature $\lambda$ as a function of $\beta$. Convergence is fastest at the critical damping threshold $\beta_\textrm{c} = (1 - \sqrt{\eta\lambda})^2$; below $\beta_\textrm{c}$ the mode is overdamped, while above $\beta_\textrm{c}$ it oscillates with modulus $\sqrt{\beta}$.](img/mdl-opt-critical-damping.svg)
+![Per-step contraction factor of heavy-ball momentum along curvature $\lambda$ as a function of $\beta$. Convergence is fastest at the critical damping threshold $\beta\_\textrm{c} = (1 - \sqrt{\eta\lambda})^2$; below $\beta\_\textrm{c}$ the mode is overdamped, while above $\beta\_\textrm{c}$ it oscillates with modulus $\sqrt{\beta}$.](img/mdl-opt-critical-damping.svg)
 
 <a id="fig_opt_critical_damping" name="fig_opt_critical_damping"></a>
 
-The optimal parameters [Eq. 9.4.2](#eq_momentum-optimal) equate the critical damping thresholds of the flattest and steepest eigenvalues, $(1 - \sqrt{\eta^\star\lambda_{\min}})^2 = (\sqrt{\eta^\star\lambda_{\max}} - 1)^2 = \beta^\star$, critically damping both extreme modes while ensuring that every intermediate eigenvalue $\lambda \in [\lambda_{\min}, \lambda_{\max}]$ lies in the underdamped complex-root regime and contracts at rate $\sqrt{\beta^\star}$.
+The optimal parameters [Eq. 9.4.2](#eq_momentum-optimal) equate the critical damping thresholds of the flattest and steepest eigenvalues, $(1 - \sqrt{\eta^\star\lambda\_{\min}})^2 = (\sqrt{\eta^\star\lambda\_{\max}} - 1)^2 = \beta^\star$, critically damping both extreme modes while ensuring that every intermediate eigenvalue $\lambda \in [\lambda\_{\min}, \lambda\_{\max}]$ lies in the underdamped complex-root regime and contracts at rate $\sqrt{\beta^\star}$.
 
 On our valley ($\kappa = 20$), [Eq. 9.4.2](#eq_momentum-optimal) yields $\eta^\star \approx 0.668, \beta^\star \approx 0.403$, reducing the asymptotic contraction factor from $0.905$ to $\sqrt{\beta^\star} \approx 0.635$ and cutting the steps to reach $10^{-6}$ relative error from $139$ down to $40$:
 
@@ -1289,7 +1289,7 @@ for eta, beta in [(2 / (h1 + h2), 0), (0.6, 0.5), (eta_opt, beta_opt),
           f'{steps_to(1e-2, eta, beta):12d}  {steps_to(1e-6, eta, beta):14d}')
 ```
 
-Notice the fourth row ($\eta = 0.3, \beta = 0.8$): choosing $\beta$ well above the critical threshold $\beta_{\text{c}}$ leaves both coordinates underdamped with modulus $\sqrt{0.8} \approx 0.894$, causing the trajectory to overshoot and ring around the origin:
+Notice the fourth row ($\eta = 0.3, \beta = 0.8$): choosing $\beta$ well above the critical threshold $\beta\_{\text{c}}$ leaves both coordinates underdamped with modulus $\sqrt{0.8} \approx 0.894$, causing the trajectory to overshoot and ring around the origin:
 
 <a id="momentum-acceleration-and-damping" name="momentum-acceleration-and-damping"></a>
 
@@ -1302,8 +1302,8 @@ d2l.show_trace_2d(f_valley, d2l.train_2d(momentum_2d, valley_grad, eta=0.3,
 
 Our analysis predicts two distinct regimes when training on data:
 
-1. **Curvature-limited regime (accurate gradients, large $\kappa$):** Momentum permits a larger effective step $\eta_{\text{eff}}$ and reduces the required iteration count by a large factor.
-2. **Noise-limited regime (small minibatches):** The stationary noise floor is governed by $\eta_{\text{eff}} = \eta/(1-\beta)$, so adding $\beta = 0.9$ shifts the optimal learning rate down by a factor of $1 - \beta = 0.1$ while achieving comparable convergence speed.
+1. **Curvature-limited regime (accurate gradients, large $\kappa$):** Momentum permits a larger effective step $\eta\_{\text{eff}}$ and reduces the required iteration count by a large factor.
+2. **Noise-limited regime (small minibatches):** The stationary noise floor is governed by $\eta\_{\text{eff}} = \eta/(1-\beta)$, so adding $\beta = 0.9$ shifts the optimal learning rate down by a factor of $1 - \beta = 0.1$ while achieving comparable convergence speed.
 
 We verify both regimes on Fashion-MNIST by comparing $\beta = 0$ and $\beta = 0.9$ on (1) full-batch softmax regression ($b = 60{,}000$, exact gradients, ill-conditioned due to non-negative pixel intensities) and (2) `FashionCNN` ([The Image Classifier FashionCNN](#subsec_fashioncnn)) with small minibatches ($b = 32$). First we preload the normalized Fashion-MNIST tensors onto the accelerator inside an in-memory `Batches` loader:
 
@@ -1368,17 +1368,17 @@ for (name, beta), lrs in grids.items():
 
 Both predictions hold quantitatively:
 
-* On full-batch **softmax regression**, adding momentum $\beta = 0.9$ increases the optimal learning rate from $\eta = 0.125$ to $\eta = 0.4$ ($\eta_{\text{eff}} = 4.0$, a $32\times$ larger effective step), cutting the steps needed to reach loss $0.5$ by more than $6\times$ ($625 \to 100$ steps) and lowering the final loss from $0.472$ to $0.365$.
-* On small-batch **`FashionCNN`** ($b = 32$), the run is noise-limited: the optimal learning rate drops from $\eta \approx 0.1$–$0.2$ at $\beta = 0$ to $\eta \approx 0.02$–$0.04$ at $\beta = 0.9$ (a factor of $5$–$10$ that keeps the effective step $\eta_{\text{eff}}$ within one step of the factor-of-two grid of its $\beta = 0$ value), and both configurations reach loss $0.3$ and final losses of $0.26$–$0.30$ within the single-seed variation of [Section 9.3](#sec_test_models).
+* On full-batch **softmax regression**, adding momentum $\beta = 0.9$ increases the optimal learning rate from $\eta = 0.125$ to $\eta = 0.4$ ($\eta\_{\text{eff}} = 4.0$, a $32\times$ larger effective step), cutting the steps needed to reach loss $0.5$ by more than $6\times$ ($625 \to 100$ steps) and lowering the final loss from $0.472$ to $0.365$.
+* On small-batch **`FashionCNN`** ($b = 32$), the run is noise-limited: the optimal learning rate drops from $\eta \approx 0.1$–$0.2$ at $\beta = 0$ to $\eta \approx 0.02$–$0.04$ at $\beta = 0.9$ (a factor of $5$–$10$ that keeps the effective step $\eta\_{\text{eff}}$ within one step of the factor-of-two grid of its $\beta = 0$ value), and both configurations reach loss $0.3$ and final losses of $0.26$–$0.30$ within the single-seed variation of [Section 9.3](#sec_test_models).
 
 ### Nesterov Momentum <a id="nesterov-momentum" name="nesterov-momentum"></a>
 
-In the underdamped run ($\eta = 0.3, \beta = 0.8$), heavy-ball momentum overshot the minimum because it evaluated the gradient at the current position $\mathbf{x}_t$ rather than at the point where the velocity was about to carry it. Nesterov (1983) proposed evaluating the gradient at the **look-ahead point** $\mathbf{x}_t - \eta\beta\mathbf{v}_{t-1}$ (Figure: One step of heavy-ball versus Nesterov momentum from the same iterate…):
+In the underdamped run ($\eta = 0.3, \beta = 0.8$), heavy-ball momentum overshot the minimum because it evaluated the gradient at the current position $\mathbf{x}\_t$ rather than at the point where the velocity was about to carry it. Nesterov (1983) proposed evaluating the gradient at the **look-ahead point** $\mathbf{x}\_t - \eta\beta\mathbf{v}\_{t-1}$ (Figure: One step of heavy-ball versus Nesterov momentum from the same iterate…):
 
 $$
 \begin{aligned}
-\mathbf{v}_t &= \beta\\, \mathbf{v}_{t-1} + \nabla f(\mathbf{x}_t - \eta \beta\\, \mathbf{v}_{t-1}), \\
-\mathbf{x}_{t+1} &= \mathbf{x}_t - \eta\\, \mathbf{v}_t.
+\mathbf{v}\_t &= \beta\\, \mathbf{v}\_{t-1} + \nabla f(\mathbf{x}\_t - \eta \beta\\, \mathbf{v}\_{t-1}), \\
+\mathbf{x}\_{t+1} &= \mathbf{x}\_t - \eta\\, \mathbf{v}\_t.
 \end{aligned}
 $$
 
@@ -1386,11 +1386,11 @@ $$
 
 <a id="eq_nesterov" name="eq_nesterov"></a>
 
-![One step of heavy-ball versus Nesterov momentum from the same iterate and velocity. Heavy-ball evaluates the gradient at $\mathbf{x}_t$ and overshoots; Nesterov evaluates the gradient at the look-ahead point $\mathbf{x}_t - \eta\beta\mathbf{v}_{t-1}$, applying an immediate restoring correction.](img/mdl-opt-nesterov-lookahead.svg)
+![One step of heavy-ball versus Nesterov momentum from the same iterate and velocity. Heavy-ball evaluates the gradient at $\mathbf{x}\_t$ and overshoots; Nesterov evaluates the gradient at the look-ahead point $\mathbf{x}\_t - \eta\beta\mathbf{v}\_{t-1}$, applying an immediate restoring correction.](img/mdl-opt-nesterov-lookahead.svg)
 
 <a id="fig_opt_nesterov_lookahead" name="fig_opt_nesterov_lookahead"></a>
 
-Evaluating the gradient at the look-ahead point introduces anticipatory damping that suppresses steep-direction oscillations. The guarantees are also broader than those of heavy-ball momentum. With the constant $\beta = (\sqrt{\kappa} - 1)/(\sqrt{\kappa} + 1)$, Nesterov momentum attains the $\sqrt{\kappa}$ rate on every smooth, strongly convex function, not only on quadratics. With the increasing schedule $\beta_t = (t-1)/(t+2)$, it achieves the optimal $O(1/t^2)$ convergence rate on general smooth convex objectives (Nesterov, 2018) ([Momentum and Acceleration](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-momentum-acceleration)). We use a constant $\beta$ here:
+Evaluating the gradient at the look-ahead point introduces anticipatory damping that suppresses steep-direction oscillations. The guarantees are also broader than those of heavy-ball momentum. With the constant $\beta = (\sqrt{\kappa} - 1)/(\sqrt{\kappa} + 1)$, Nesterov momentum attains the $\sqrt{\kappa}$ rate on every smooth, strongly convex function, not only on quadratics. With the increasing schedule $\beta\_t = (t-1)/(t+2)$, it achieves the optimal $O(1/t^2)$ convergence rate on general smooth convex objectives (Nesterov, 2018) ([Momentum and Acceleration](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-momentum-acceleration)). We use a constant $\beta$ here:
 
 <a id="momentum-nesterov-momentum-1" name="momentum-nesterov-momentum-1"></a>
 
@@ -1405,26 +1405,26 @@ d2l.show_trace_2d(f_valley, d2l.train_2d(nesterov_2d, valley_grad, eta=0.3,
                                          beta=0.8))
 ```
 
-In practice, $\beta = 0.9$ is a robust default across most architectures, with the learning rate tuned via the effective step $\eta_{\text{eff}} = \eta/(1-\beta)$. However, momentum still applies a single scalar step size to all coordinates. When gradient scales differ by orders of magnitude across layers, as in Transformers, we need per-coordinate adaptive scaling ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)).
+In practice, $\beta = 0.9$ is a robust default across most architectures, with the learning rate tuned via the effective step $\eta\_{\text{eff}} = \eta/(1-\beta)$. However, momentum still applies a single scalar step size to all coordinates. When gradient scales differ by orders of magnitude across layers, as in Transformers, we need per-coordinate adaptive scaling ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)).
 
 ### Summary <a id="summary-4" name="summary-4"></a>
 
-Heavy-ball momentum updates parameters along an exponentially decaying velocity $\mathbf{v}_t = \beta\mathbf{v}_{t-1} + \mathbf{g}_t$ with memory horizon $1/(1-\beta)$, amplifying persistent gradient directions to an effective step $\eta_{\text{eff}} = \eta/(1-\beta)$ while damping sign-alternating directions to $\eta/(1+\beta)$ and raising the stability ceiling to $\eta\lambda \lt  2(1+\beta)$. On a quadratic bowl with condition number $\kappa$, critically damping the extreme eigenvalues at $(\eta^\star, \beta^\star)$ lowers the iteration complexity from $O(\kappa)$ to $O(\sqrt{\kappa})$. Nesterov momentum evaluates the gradient at the look-ahead point $\mathbf{x}_t - \eta\beta\mathbf{v}_{t-1}$, providing anticipatory damping that suppresses underdamped ringing and extends acceleration to general smooth convex functions. Under minibatch noise, momentum preserves the stationary noise ball at matched effective step $\eta_{\text{eff}} = \eta/(1-\beta)$, yielding large speedups in curvature-limited regimes while requiring $\eta \propto 1 - \beta$ in noise-limited regimes.
+Heavy-ball momentum updates parameters along an exponentially decaying velocity $\mathbf{v}\_t = \beta\mathbf{v}\_{t-1} + \mathbf{g}\_t$ with memory horizon $1/(1-\beta)$, amplifying persistent gradient directions to an effective step $\eta\_{\text{eff}} = \eta/(1-\beta)$ while damping sign-alternating directions to $\eta/(1+\beta)$ and raising the stability ceiling to $\eta\lambda \lt  2(1+\beta)$. On a quadratic bowl with condition number $\kappa$, critically damping the extreme eigenvalues at $(\eta^\star, \beta^\star)$ lowers the iteration complexity from $O(\kappa)$ to $O(\sqrt{\kappa})$. Nesterov momentum evaluates the gradient at the look-ahead point $\mathbf{x}\_t - \eta\beta\mathbf{v}\_{t-1}$, providing anticipatory damping that suppresses underdamped ringing and extends acceleration to general smooth convex functions. Under minibatch noise, momentum preserves the stationary noise ball at matched effective step $\eta\_{\text{eff}} = \eta/(1-\beta)$, yielding large speedups in curvature-limited regimes while requiring $\eta \propto 1 - \beta$ in noise-limited regimes.
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
-1. <a id="ex_momentum-momentum-learning-rate-together" name="ex_momentum-momentum-learning-rate-together"></a>[code] **Momentum and learning rate grid.** Run `momentum_2d` on `f_valley` across $\beta \in \\{0, 0.25, 0.5, 0.8\\}$ and $\eta \in \\{0.1, 0.3, 0.6, 1.0\\}$ for up to $1{,}000$ steps. Tabulate the steps required to reach $\\|\mathbf{x}_t\\| \le 10^{-3}$ (or divergence) and compare the empirical optimum at each $\eta$ against $\beta^\star$ [Eq. 9.4.2](#eq_momentum-optimal) and $\beta_{\text{c}}(\lambda) = (1 - \sqrt{\eta\lambda})^2$.
+1. <a id="ex_momentum-momentum-learning-rate-together" name="ex_momentum-momentum-learning-rate-together"></a>[code] **Momentum and learning rate grid.** Run `momentum_2d` on `f_valley` across $\beta \in \\{0, 0.25, 0.5, 0.8\\}$ and $\eta \in \\{0.1, 0.3, 0.6, 1.0\\}$ for up to $1{,}000$ steps. Tabulate the steps required to reach $\\|\mathbf{x}\_t\\| \le 10^{-3}$ (or divergence) and compare the empirical optimum at each $\eta$ against $\beta^\star$ [Eq. 9.4.2](#eq_momentum-optimal) and $\beta\_{\text{c}}(\lambda) = (1 - \sqrt{\eta\lambda})^2$.
 
-1. <a id="ex_momentum-velocity-noise" name="ex_momentum-velocity-noise"></a>**Velocity noise-to-signal ratio.** For $\mathbf{g}_t = \mathbf{g} + \boldsymbol{\xi}_t$ with i.i.d. zero-mean noise of variance $\sigma^2$ per coordinate, show that $\mathbf{v}_t$ in [Eq. 9.4.1](#eq_momentum) has stationary mean $\mathbf{g}/(1-\beta)$ and stationary variance $\sigma^2/(1-\beta^2)$, reducing the velocity's noise-to-signal ratio by $\sqrt{(1-\beta)/(1+\beta)}$.
+1. <a id="ex_momentum-velocity-noise" name="ex_momentum-velocity-noise"></a>**Velocity noise-to-signal ratio.** For $\mathbf{g}\_t = \mathbf{g} + \boldsymbol{\xi}\_t$ with i.i.d. zero-mean noise of variance $\sigma^2$ per coordinate, show that $\mathbf{v}\_t$ in [Eq. 9.4.1](#eq_momentum) has stationary mean $\mathbf{g}/(1-\beta)$ and stationary variance $\sigma^2/(1-\beta^2)$, reducing the velocity's noise-to-signal ratio by $\sqrt{(1-\beta)/(1+\beta)}$.
 
 1. **Equivalent forms of Nesterov momentum and stability.**
-    1. <a id="ex_momentum-two-forms-nesterov-momentum" name="ex_momentum-two-forms-nesterov-momentum"></a>Show by induction that the library form $\mathbf{v}_t = \beta\mathbf{v}_{t-1} + \nabla f(\mathbf{y}_t)$, $\mathbf{y}_{t+1} = \mathbf{y}_t - \eta(\nabla f(\mathbf{y}_t) + \beta\mathbf{v}_t)$ produces the exact same velocities as [Eq. 9.4.4](#eq_nesterov) with $\mathbf{y}_t = \mathbf{x}_t - \eta\beta\mathbf{v}_{t-1}$.
+    1. <a id="ex_momentum-two-forms-nesterov-momentum" name="ex_momentum-two-forms-nesterov-momentum"></a>Show by induction that the library form $\mathbf{v}\_t = \beta\mathbf{v}\_{t-1} + \nabla f(\mathbf{y}\_t)$, $\mathbf{y}\_{t+1} = \mathbf{y}\_t - \eta(\nabla f(\mathbf{y}\_t) + \beta\mathbf{v}\_t)$ produces the exact same velocities as [Eq. 9.4.4](#eq_nesterov) with $\mathbf{y}\_t = \mathbf{x}\_t - \eta\beta\mathbf{v}\_{t-1}$.
     1. <a id="ex_momentum-stability" name="ex_momentum-stability"></a>Prove from [Eq. 9.4.3](#eq_momentum-recurrence) that both roots of $z^2 - (1 + \beta - \eta\lambda)z + \beta = 0$ lie strictly inside the unit circle for $0 \le \beta \lt  1$ if and only if $0 \lt  \eta\lambda \lt  2(1+\beta)$.
 
-1. <a id="ex_momentum-averaged-form" name="ex_momentum-averaged-form"></a>**The exponentially averaged momentum form.** Compare [Eq. 9.4.1](#eq_momentum) against the normalized EMA form $\mathbf{m}_t = \beta\mathbf{m}_{t-1} + (1-\beta)\mathbf{g}_t$, $\mathbf{x}_{t+1} = \mathbf{x}_t - \alpha\mathbf{m}_t$ used in Adam ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)). Show that $\mathbf{m}_t = (1-\beta)\mathbf{v}_t$, so both trajectories coincide when $\alpha = \eta/(1-\beta) = \eta_{\text{eff}}$.
+1. <a id="ex_momentum-averaged-form" name="ex_momentum-averaged-form"></a>**The exponentially averaged momentum form.** Compare [Eq. 9.4.1](#eq_momentum) against the normalized EMA form $\mathbf{m}\_t = \beta\mathbf{m}\_{t-1} + (1-\beta)\mathbf{g}\_t$, $\mathbf{x}\_{t+1} = \mathbf{x}\_t - \alpha\mathbf{m}\_t$ used in Adam ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)). Show that $\mathbf{m}\_t = (1-\beta)\mathbf{v}\_t$, so both trajectories coincide when $\alpha = \eta/(1-\beta) = \eta\_{\text{eff}}$.
 
 1. <a id="ex_momentum-momentum-under-minibatch-noise" name="ex_momentum-momentum-under-minibatch-noise"></a>[code] **Momentum under minibatch noise across batch sizes.** ●
-    1. On $f(x) = \frac{\lambda}{2}x^2$ with noisy gradient $g_t = \lambda x_t + \xi_t$, compare the stationary iterate variance of plain SGD at step size $\alpha$ against momentum ($\beta = 0.9$) at $\eta = (1-\beta)\alpha$ for $\alpha\lambda \in \\{0.05, 0.2\\}$.
+    1. On $f(x) = \frac{\lambda}{2}x^2$ with noisy gradient $g\_t = \lambda x\_t + \xi\_t$, compare the stationary iterate variance of plain SGD at step size $\alpha$ against momentum ($\beta = 0.9$) at $\eta = (1-\beta)\alpha$ for $\alpha\lambda \in \\{0.05, 0.2\\}$.
     1. Train `d2l.FashionCNN` for $1{,}000$ steps at batch sizes $b \in \\{32, 500, 6000\\}$ with $\beta \in \\{0, 0.9\\}$ at matched effective step $\eta/(1-\beta) = 0.2$, then sweep $\eta$ at $b = 6000$ to verify that momentum accelerates training once the batch size is large enough to enter the curvature-limited regime.
 
 [Discussions](https://d2l.discourse.group/t/1070)

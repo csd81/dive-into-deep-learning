@@ -4,7 +4,7 @@ Part 2 of 2 of [Deep Reinforcement Learning](21_chapter_deep-reinforcement-learn
 
 ## Deep Q-Networks <a id="sec_dqn" name="sec_dqn"></a>
 
-In [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning) an agent learned a table of action values one transition at a time, from transitions that any behavior could have produced. In [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl) we replaced a policy table by a network and trained it on CartPole. Doing the same for Q-learning looks like a one-line change: let a network output the two action values and keep the update. For the policy gradient the swap cost nothing, because nothing in its derivation used the table. For Q-learning the table sits inside the target, $r + \gamma \max_{a'} Q(s', a')$. Once the table is a network, every update moves the target together with the prediction, one update changes the values of states it never visited, and the contraction argument that made the tabular method converge no longer applies. Can a network keep the table's licence to learn from any transition?
+In [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning) an agent learned a table of action values one transition at a time, from transitions that any behavior could have produced. In [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl) we replaced a policy table by a network and trained it on CartPole. Doing the same for Q-learning looks like a one-line change: let a network output the two action values and keep the update. For the policy gradient the swap cost nothing, because nothing in its derivation used the table. For Q-learning the table sits inside the target, $r + \gamma \max\_{a'} Q(s', a')$. Once the table is a network, every update moves the target together with the prediction, one update changes the values of states it never visited, and the contraction argument that made the tabular method converge no longer applies. Can a network keep the table's licence to learn from any transition?
 
 In 2013 a group at DeepMind made the swap work: a network learned to play seven Atari games from the screen pixels, training on a store of past transitions (Mnih, 2013). They called it a Deep Q-Network (DQN). By 2015 the same network and hyperparameters, now with a frozen copy of the network to compute targets from, played 49 games, more than half of them about as well as a human tester (Mnih, 2015). The two devices that kept it stable, the store of transitions and the frozen copy, have been part of almost every off-policy deep method since. They also give the agent what the preceding sections could not: actor-critic used each batch once and PPO for a few epochs, while DQN trains on every transition it has stored, many times over.
 
@@ -71,11 +71,11 @@ def make_qnet(seed, copies=1):
 
 #### The Semi-Gradient Update <a id="the-semi-gradient-update" name="the-semi-gradient-update"></a>
 
-Replace the table of [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning) by a network $Q_w$ with parameters $w$, and the update stays what it was, a semi-gradient step toward the bootstrapped target. Sample a transition $(s, a, r, s')$, form the target
+Replace the table of [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning) by a network $Q\_w$ with parameters $w$, and the update stays what it was, a semi-gradient step toward the bootstrapped target. Sample a transition $(s, a, r, s')$, form the target
 
-$$y = r + \gamma\\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big) \max_{a'} Q_w(s', a'),$$
+$$y = r + \gamma\\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big) \max\_{a'} Q\_w(s', a'),$$
 
-hold $y$ fixed, and take one optimizer step that moves $Q_w(s, a)$ toward $y$. The indicator removes the bootstrap when $s'$ ends the episode. Each step is a step of ordinary regression toward a fixed number. The sequence of steps is not descent on any fixed objective, though, because the number moves with $w$, which [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl) observed for every bootstrapped target. A falling loss therefore shows that the network fits its current targets, not that the targets are right.
+hold $y$ fixed, and take one optimizer step that moves $Q\_w(s, a)$ toward $y$. The indicator removes the bootstrap when $s'$ ends the episode. Each step is a step of ordinary regression toward a fixed number. The sequence of steps is not descent on any fixed objective, though, because the number moves with $w$, which [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl) observed for every bootstrapped target. A falling loss therefore shows that the network fits its current targets, not that the targets are right.
 
 For a table, the expected update is a damped step of value iteration, and the Bellman backup is a contraction ([Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter)): it shrinks the largest error over all states by the factor $\gamma$. A network cannot represent every backed-up function, so each regression returns the function in its class closest to the targets. "Closest" is measured by least squares over the training data, in which the error at a state counts in proportion to how often the data visit it; for linear features this fit is a projection. The backup shrinks the largest error, while the fit shrinks a visitation-weighted average error. The two measures disagree, and a fit that reduces the weighted error can enlarge the error at a rarely visited state, which the next backup carries into the targets of the states that lead there. When the data come from the policy being evaluated, the two measures agree well enough for linear features to converge (Tsitsiklis & VanRoy, 1997). With data from another policy, even linear features can diverge.
 
@@ -83,7 +83,7 @@ For a table, the expected update is a damped step of value iteration, and the Be
 
 Two couplings make the network case harder in practice than the table case. The first is in the data. Consecutive transitions of one episode are nearly identical, since the cart and pole move only slightly from one step to the next, so training on the stream as it arrives updates a narrow region of the state space many times in a row. A table changes only the visited entry, so correlation only slows it down. A network changes its predictions at many states with every step (Figure: What one value update touches), so a run of similar updates can overwrite what it learned elsewhere.
 
-The second coupling is in the targets. The target $y$ contains $Q_w$, so every optimizer step changes both the prediction and the number it is regressed toward. The critic of [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic) had the same coupling, but it was refitted on fresh transitions of the current policy after every update, so an error at the states the policy visits was soon exposed and corrected.
+The second coupling is in the targets. The target $y$ contains $Q\_w$, so every optimizer step changes both the prediction and the number it is regressed toward. The critic of [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic) had the same coupling, but it was refitted on fresh transitions of the current policy after every update, so an error at the states the policy visits was soon exposed and corrected.
 
 #### The Deadly Triad and Baird's Counterexample <a id="subsec_dqn-deadly-triad" name="subsec_dqn-deadly-triad"></a>
 
@@ -171,9 +171,9 @@ The capacity in this section is $200{,}000$ transitions, larger than the $50{,}0
 
 #### The Target Network <a id="the-target-network" name="the-target-network"></a>
 
-The remedy for moving targets is the *target network* (Mnih, 2015). A frozen copy $Q_{w^-}$ of the online network computes every bootstrap,
+The remedy for moving targets is the *target network* (Mnih, 2015). A frozen copy $Q\_{w^-}$ of the online network computes every bootstrap,
 
-$$y = r + \gamma\\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big) \max_{a'} Q_{w^-}(s', a'),$$
+$$y = r + \gamma\\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big) \max\_{a'} Q\_{w^-}(s', a'),$$
 
 <p align="right">(15.4.1)</p>
 
@@ -181,7 +181,7 @@ $$y = r + \gamma\\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big) \max_{a'} Q_
 
 and the copy is synchronized with the online weights, $w^- \leftarrow w$, every $C$ environment steps, here 250. Between synchronizations the targets stand still, and the online network solves an ordinary regression problem. Predictions feed back into targets once per synchronization instead of once per gradient step. The critic of [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic) bootstrapped from its newest weights, because each batch was fresh; replay removes that freshness, and DQN accepts targets a few hundred steps old in exchange for a regression problem that changes slowly.
 
-Two further controls bound the size of a step. The Huber loss is quadratic for residuals below 1 and linear above, so its derivative with respect to the prediction never exceeds 1. The full gradient also contains $\nabla_w Q_w(s, a)$, which the Huber loss does not bound, so the update clips the norm of the parameter gradient at 10, the default of Stable-Baselines3 rather than of the original paper (Raffin et al., 2021). In code, `q_values` runs the network on a NumPy state without recording gradients, `fit_q` takes one clipped Huber step of $Q_w(s, a)$ toward fixed targets $y$, and `q_step` is the DQN update: the targets are `batch.td_target` with the bootstrap $\max_{a'} Q_{w^-}(s', a')$ of the frozen copy.
+Two further controls bound the size of a step. The Huber loss is quadratic for residuals below 1 and linear above, so its derivative with respect to the prediction never exceeds 1. The full gradient also contains $\nabla\_w Q\_w(s, a)$, which the Huber loss does not bound, so the update clips the norm of the parameter gradient at 10, the default of Stable-Baselines3 rather than of the original paper (Raffin et al., 2021). In code, `q_values` runs the network on a NumPy state without recording gradients, `fit_q` takes one clipped Huber step of $Q\_w(s, a)$ toward fixed targets $y$, and `q_step` is the DQN update: the targets are `batch.td_target` with the bootstrap $\max\_{a'} Q\_{w^-}(s', a')$ of the frozen copy.
 
 <a id="dqn-the-target-network-1" name="dqn-the-target-network-1"></a>
 
@@ -223,7 +223,7 @@ def make_learner(qnet, step):
     return update, sync
 ```
 
-The loop acts $\epsilon$-greedily with `epsilon_greedy` of [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning), which takes a random action with probability $\epsilon$ and the argmax otherwise, stores every transition, and after the warm-up of 1,000 steps calls `update` on a sampled minibatch every second step. One switch sets up the experiment of this section. With `use_target=True` the copy is refreshed every `sync_every` steps. With `use_target=False` it is refreshed after every step, so the target is computed by the online network itself, the naive recipe without a target network. The argument `step` selects the update rule, and `copies` the number of copies of each action. At the end of every episode the generator yields the step count, the episode's return, and the network's estimate $\max_a Q_w(s_0, a)$ at the centered start state $s_0 = \mathbf{0}$.
+The loop acts $\epsilon$-greedily with `epsilon_greedy` of [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning), which takes a random action with probability $\epsilon$ and the argmax otherwise, stores every transition, and after the warm-up of 1,000 steps calls `update` on a sampled minibatch every second step. One switch sets up the experiment of this section. With `use_target=True` the copy is refreshed every `sync_every` steps. With `use_target=False` it is refreshed after every step, so the target is computed by the online network itself, the naive recipe without a target network. The argument `step` selects the update rule, and `copies` the number of copies of each action. At the end of every episode the generator yields the step count, the episode's return, and the network's estimate $\max\_a Q\_w(s\_0, a)$ at the centered start state $s\_0 = \mathbf{0}$.
 
 <a id="dqn-the-training-loop-1" name="dqn-the-training-loop-1"></a>
 
@@ -252,7 +252,7 @@ The buffer stores `terminated`, never `truncated`. A CartPole episode cut off at
 
 #### The Target-Network Ablation <a id="subsec_dqn-ablation" name="subsec_dqn-ablation"></a>
 
-Is the frozen copy needed? We train three seeds of each arm, identical except for the switch. Statements below about how often something happens across seeds were checked over twenty seeds per arm. The networks are built outside the training loop so that later cells can evaluate the trained agents. `train_checked` wraps `train_dqn`. It collects the per-episode records and, at the first episode end past every multiple of 5,000 environment steps, runs the *greedy policy*, which always takes $\mathrm{argmax}_a Q_w(s, a)$, for ten episodes on a separate copy of the environment, and once more at the end of the budget; `d2l.evaluate` is the Monte Carlo evaluation of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter), which averages the returns of a policy over a number of episodes, and `greedy` turns a Q-network into such a policy. These checks do not change training; we read them once the value estimates are understood.
+Is the frozen copy needed? We train three seeds of each arm, identical except for the switch. Statements below about how often something happens across seeds were checked over twenty seeds per arm. The networks are built outside the training loop so that later cells can evaluate the trained agents. `train_checked` wraps `train_dqn`. It collects the per-episode records and, at the first episode end past every multiple of 5,000 environment steps, runs the *greedy policy*, which always takes $\mathrm{argmax}\_a Q\_w(s, a)$, for ten episodes on a separate copy of the environment, and once more at the end of the budget; `d2l.evaluate` is the Monte Carlo evaluation of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter), which averages the returns of a policy over a number of episodes, and `greedy` turns a Q-network into such a policy. These checks do not change training; we read them once the value estimates are understood.
 
 <a id="dqn-the-ablation-1" name="dqn-the-ablation-1"></a>
 
@@ -304,7 +304,7 @@ d2l.plot_curves({arm: d2l.on_grid(runs[arm], grid, 1) for arm in runs},
 
 With a target network every seed improves from the random policy's return of about 20 to returns in the hundreds, although the curves stay ragged. The behavior return understates the policy, because the final exploration rate $\epsilon = 0.05$ still forces a random action on one step in twenty. Without a target network the return never rises above the random policy's and soon falls to about 9, the length of an episode in which the cart is pushed the same way at every step.
 
-The value estimates show what went wrong. The training loop records $\max_a Q_w(s_0, a)$ at the centered start state, and we can say in advance where it should end. The buffer masks the bootstrap only on `terminated`, so the update keeps bootstrapping across the 500-step limit, and the state contains no clock. The network therefore learns the value of a continuing task, in which the time limit stops data collection but not the process. A policy that balances the pole forever earns $\sum_t \gamma^t = 1/(1-\gamma) = 100$ from the start, and no policy earns more, because every step pays 1. The dashed line marks this ceiling:
+The value estimates show what went wrong. The training loop records $\max\_a Q\_w(s\_0, a)$ at the centered start state, and we can say in advance where it should end. The buffer masks the bootstrap only on `terminated`, so the update keeps bootstrapping across the 500-step limit, and the state contains no clock. The network therefore learns the value of a continuing task, in which the time limit stops data collection but not the process. A policy that balances the pole forever earns $\sum\_t \gamma^t = 1/(1-\gamma) = 100$ from the start, and no policy earns more, because every step pays 1. The dashed line marks this ceiling:
 
 <a id="dqn-the-ablation-5" name="dqn-the-ablation-5"></a>
 
@@ -319,15 +319,15 @@ print(f'continuing-task ceiling: {ceiling:.0f}; the no-target arm ends at ' +
                 runs['no target network']))
 ```
 
-DQN's estimate climbs toward the ceiling, while the estimate without a target network passes $10^8$. The runaway goes up rather than in an arbitrary direction because CartPole pays 1 at every step. Every target of a transition that does not end the episode is $1 + \gamma \max_{a'} Q_w(s', a')$, one more than a discounted output of the network itself, and the shared parameters that lift $Q_w(s, a)$ toward it also lift $Q_w(s', \cdot)$, because $s'$ is close to $s$. The target stays ahead of the prediction at every step, and nothing stops the climb. Figure: Q-learning without a target network, on CartPole draws the cycle, and the one edge of it that a frozen copy cuts.
+DQN's estimate climbs toward the ceiling, while the estimate without a target network passes $10^8$. The runaway goes up rather than in an arbitrary direction because CartPole pays 1 at every step. Every target of a transition that does not end the episode is $1 + \gamma \max\_{a'} Q\_w(s', a')$, one more than a discounted output of the network itself, and the shared parameters that lift $Q\_w(s, a)$ toward it also lift $Q\_w(s', \cdot)$, because $s'$ is close to $s$. The target stays ahead of the prediction at every step, and nothing stops the climb. Figure: Q-learning without a target network, on CartPole draws the cycle, and the one edge of it that a frozen copy cuts.
 
-![Q-learning without a target network, on CartPole. A gradient step lifts $Q_w(s, a)$ toward its target $y$; the shared weights lift $Q_w(s', \cdot)$ as well; the next target is computed from $Q_w(s', \cdot)$ and rises with it, and the next step follows the higher target. A frozen copy $Q_{w^-}$ computes the target instead and so cuts the marked edge until the next synchronization.](img/mdl-rl-target-feedback.svg)
+![Q-learning without a target network, on CartPole. A gradient step lifts $Q\_w(s, a)$ toward its target $y$; the shared weights lift $Q\_w(s', \cdot)$ as well; the next target is computed from $Q\_w(s', \cdot)$ and rises with it, and the next step follows the higher target. A frozen copy $Q\_{w^-}$ computes the target instead and so cuts the marked edge until the next synchronization.](img/mdl-rl-target-feedback.svg)
 
 <a id="fig_rl_target_feedback" name="fig_rl_target_feedback"></a>
 
 A frozen copy holds the target still for 125 gradient steps, so values can climb only one synchronization at a time. Suppose every value starts at zero and the online network fits its targets exactly between two synchronizations. Then after $n$ synchronizations no value exceeds
 
-$$\sum_{k=0}^{n-1} \gamma^k = \frac{1 - \gamma^n}{1 - \gamma},$$
+$$\sum\_{k=0}^{n-1} \gamma^k = \frac{1 - \gamma^n}{1 - \gamma},$$
 
 the discounted return of $n$ steps of reward 1. The budget holds about 196 synchronizations after the first gradient step, which bounds the start-state value by about 86. The plotted estimate follows this bound closely, a few points above it from about 10,000 steps on, and ends above 86 on every seed, because a network generalizes: a step that lifts the value of one state lifts its neighbors too, so value spreads faster than one backup per synchronization (exercise [The sync period](#ex_dqn-sync-period)).
 
@@ -348,7 +348,7 @@ for arm in arms:
 
 Checked this way, DQN's greedy policy sits mostly at a return of about 50 to 250 for the first 30,000 steps, with an occasional early check at 500, and then reaches 500 on most seeds between 35,000 and 45,000 steps. A good check is not final: some seeds later fall back by hundreds of points, as one seed of the printout does, and about half of the twenty did. Without a target network the greedy policy never lasts more than about 10 steps at any check, so training longer does not rescue it. Although DQN trains on each stored transition many times, it needs more environment steps to balance the pole for the full episode than PPO with four epochs per batch needed in [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo).
 
-A greedy return says how good the policy is, not whether the network knows how good it is. Hasselt et al. (2016) test a value estimate against the discounted return that the greedy policy actually earns, which is the quantity the estimate claims to predict. `audit` computes three numbers for a trained network: the greedy return over 100 episodes, the greedy policy's discounted return over 20 episodes (`d2l.evaluate` with `gamma`), and the estimate $\max_a Q_w(s_0, a)$. Episodes start close to the centered state, so the discounted return measures the value of $s_0$. Under the 500-step limit even a perfect policy earns only $(1 - \gamma^{500})/(1 - \gamma) \approx 99.3$, slightly less than the ceiling of the continuing task.
+A greedy return says how good the policy is, not whether the network knows how good it is. Hasselt et al. (2016) test a value estimate against the discounted return that the greedy policy actually earns, which is the quantity the estimate claims to predict. `audit` computes three numbers for a trained network: the greedy return over 100 episodes, the greedy policy's discounted return over 20 episodes (`d2l.evaluate` with `gamma`), and the estimate $\max\_a Q\_w(s\_0, a)$. Episodes start close to the centered state, so the discounted return measures the value of $s\_0$. Under the 500-step limit even a perfect policy earns only $(1 - \gamma^{500})/(1 - \gamma) \approx 99.3$, slightly less than the ceiling of the continuing task.
 
 <a id="dqn-the-ablation-4" name="dqn-the-ablation-4"></a>
 
@@ -377,7 +377,7 @@ Where the greedy policy balances the pole, the estimate sits within about eight 
 
 #### The Maximization Bias in Numbers <a id="subsec_dqn-max-bias" name="subsec_dqn-max-bias"></a>
 
-The target [Eq. 15.4.1](#eq_dqn_target) maximizes estimated action values. For noisy estimates, $\mathbb{E}[\max_{a'}\hat{Q}(s',a')]\geq\max_{a'}\mathbb{E}[\hat{Q}(s',a')]$, with strict inequality when the noise can change which action is largest. [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning) demonstrated this bias in a table, and [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) showed that the hard maximum is the $\beta\to0$ limit of the soft backup with a uniform reference. With function approximation, the bias at one state feeds into the targets of the states that lead to it (Thrun & Schwartz, 1993).
+The target [Eq. 15.4.1](#eq_dqn_target) maximizes estimated action values. For noisy estimates, $\mathbb{E}[\max\_{a'}\hat{Q}(s',a')]\geq\max\_{a'}\mathbb{E}[\hat{Q}(s',a')]$, with strict inequality when the noise can change which action is largest. [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning) demonstrated this bias in a table, and [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) showed that the hard maximum is the $\beta\to0$ limit of the soft backup with a uniform reference. With function approximation, the bias at one state feeds into the targets of the states that lead to it (Thrun & Schwartz, 1993).
 
 The following simulation gives four actions the same true value of zero and adds independent unit noise to each estimate. The single estimator selects and evaluates an action with the same noisy values. The double estimator selects with one set of noisy values and evaluates with an independent second set (vanHasselt, 2010):
 
@@ -403,7 +403,7 @@ The maximum of four unit-noise estimates has an upward bias of about one unit. W
 
 The double estimator needs two value estimates, and DQN already has two networks. Double DQN (Hasselt et al., 2016) selects the action with the online network and evaluates it with the target network:
 
-$$y = r + \gamma\\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big)\ Q_{w^-}\big(s',\ \underset{a'}{\mathrm{argmax}}\ Q_w(s', a')\big).$$
+$$y = r + \gamma\\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big)\ Q\_{w^-}\big(s',\ \underset{a'}{\mathrm{argmax}}\ Q\_w(s', a')\big).$$
 
 <p align="right">(15.4.2)</p>
 
@@ -495,7 +495,7 @@ A network in place of the Q-table combines function approximation, bootstrapping
        iteration with this weighting. To which weights and which state values
        does it converge, and how do these values compare with the true
        values?
-    1. Mix the two weightings, $\mathbf{d} = (1 - p)\\,\mathbf{1}/7 + p\\,\mathbf{e}_7$,
+    1. Mix the two weightings, $\mathbf{d} = (1 - p)\\,\mathbf{1}/7 + p\\,\mathbf{e}\_7$,
        and find by bisection the smallest $p$ for which no eigenvalue of $A$
        has a positive real part, for $\gamma \in \\{0.9, 0.95, 0.99\\}$.
        How does the amount of off-policy weight that the iteration tolerates depend on the
@@ -524,22 +524,22 @@ A network in place of the Q-table combines function approximation, bootstrapping
        indicate?
 
 1. <a id="ex_dqn-max-bias-closed-form" name="ex_dqn-max-bias-closed-form"></a>[code] **Maximization bias in closed form.** Let the estimates
-   $X_1, \ldots, X_m$ of $m$ actions with the same true value $0$ be jointly
+   $X\_1, \ldots, X\_m$ of $m$ actions with the same true value $0$ be jointly
    normal with variance $\sigma^2$ each.
     1. For $m = 2$ and independent estimates, show that
-       $\mathbb{E}[\max(X_1, X_2)] = \sigma/\sqrt{\pi}$, using
+       $\mathbb{E}[\max(X\_1, X\_2)] = \sigma/\sqrt{\pi}$, using
        $\max(x, y) = (x + y)/2 + |x - y|/2$.
     1. The outputs of one network share its hidden layers, so their errors
-       are correlated. For $m = 2$ and correlation $c$ between $X_1$ and
-       $X_2$, show that the bias becomes $\sigma \sqrt{(1 - c)/\pi}$.
+       are correlated. For $m = 2$ and correlation $c$ between $X\_1$ and
+       $X\_2$, show that the bias becomes $\sigma \sqrt{(1 - c)/\pi}$.
     1. In Double DQN, the target network evaluates the action that the online
        network selects, and the errors of the two networks are correlated.
        Model the evaluating estimate of action $a$ as
-       $Y_a = \rho X_a + \sqrt{1 - \rho^2}\\, Z_a$, where $Z_1, \ldots, Z_m$
+       $Y\_a = \rho X\_a + \sqrt{1 - \rho^2}\\, Z\_a$, where $Z\_1, \ldots, Z\_m$
        have mean zero and variance $\sigma^2$ each and are independent of
-       $X_1, \ldots, X_m$, so that $Y_a$ has variance $\sigma^2$ and
-       correlation $\rho$ with $X_a$. Show that the bias of
-       $Y_{\mathrm{argmax}_a X_a}$ is $\rho\\, \mathbb{E}[\max_a X_a]$.
+       $X\_1, \ldots, X\_m$, so that $Y\_a$ has variance $\sigma^2$ and
+       correlation $\rho$ with $X\_a$. Show that the bias of
+       $Y\_{\mathrm{argmax}\_a X\_a}$ is $\rho\\, \mathbb{E}[\max\_a X\_a]$.
     1. Check parts (a) and (c) by modifying the simulation of
        [The Maximization Bias in Numbers](#subsec_dqn-max-bias): use two actions, and draw the second
        estimate as `rho * est + np.sqrt(1 - rho**2) * noise` with fresh
@@ -550,9 +550,9 @@ A network in place of the Q-table combines function approximation, bootstrapping
    `batch_size` $= 128$ uniformly sampled transitions every `train_freq`
    $= 2$ environment steps. With the default capacity, no transition is
    evicted.
-    1. Show that a transition stored at step $t_0 \geq 1000$ is sampled about
-       $64 \ln(50{,}000/t_0)$ times in expectation over the run, and evaluate
-       this for $t_0 \in \\{1000, 25{,}000, 49{,}000\\}$. Data from which phase
+    1. Show that a transition stored at step $t\_0 \geq 1000$ is sampled about
+       $64 \ln(50{,}000/t\_0)$ times in expectation over the run, and evaluate
+       this for $t\_0 \in \\{1000, 25{,}000, 49{,}000\\}$. Data from which phase
        of training dominate the updates?
     1. With a capacity of 500 transitions, how often is a transition sampled
        in expectation while it stays in the full buffer? Compare this with
@@ -584,7 +584,7 @@ A network in place of the Q-table combines function approximation, bootstrapping
        can reach?
     1. The bound assumes that every value starts at zero and that the online
        network fits its targets exactly between synchronizations. With
-       `sync_every` $= 250$, record $\max_a Q_w(s_0, a)$ just before each of
+       `sync_every` $= 250$, record $\max\_a Q\_w(s\_0, a)$ just before each of
        the first 40 synchronizations of one seed and plot it against the
        bound. Where does the run first cross the bound, and which of the two
        assumptions does the crossing violate?
@@ -593,19 +593,19 @@ A network in place of the Q-table combines function approximation, bootstrapping
    one-step target [Eq. 15.4.1](#eq_dqn_target) by an $n$-step target, the
    $n$-step return of [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic) with a maximum at its end,
 
-   $$y^{(n)}_t = \sum_{i=0}^{n-1} \gamma^i r_{t+i} + \gamma^n \max_{a'} Q_{w^-}(s_{t+n}, a'),$$
+   $$y^{(n)}\_t = \sum\_{i=0}^{n-1} \gamma^i r\_{t+i} + \gamma^n \max\_{a'} Q\_{w^-}(s\_{t+n}, a'),$$
 
    written here for an episode that continues past step $t + n$.
     1. `ReplayBuffer.sample` returns isolated transitions. What must the
        buffer store, and how must `sample` choose its indices, so that
-       $y^{(n)}_t$ can be formed?
-    1. Write $y^{(n)}_t$ for an episode that terminates at step $t + j$ with
+       $y^{(n)}\_t$ can be formed?
+    1. Write $y^{(n)}\_t$ for an episode that terminates at step $t + j$ with
        $j \lt  n$. How does it change when the episode is truncated at step
        $t + j$ instead?
-    1. The actions $a_{t+1}, \ldots, a_{t+n-1}$ were chosen by the
+    1. The actions $a\_{t+1}, \ldots, a\_{t+n-1}$ were chosen by the
        $\epsilon$-greedy behavior policy of an older network. For $n = 2$ and
-       $Q_{w^-} = Q^\ast$, write $\mathbb{E}[y^{(2)}_t \mid s_t, a_t]$ and show that it
-       equals the one-step target of $Q^\ast$ only if $a_{t+1}$ is greedy for
+       $Q\_{w^-} = Q^\ast$, write $\mathbb{E}[y^{(2)}\_t \mid s\_t, a\_t]$ and show that it
+       equals the one-step target of $Q^\ast$ only if $a\_{t+1}$ is greedy for
        $Q^\ast$ with probability one. Which policy's value does the $n$-step
        target estimate?
     1. The $n$-step returns of [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic) did not raise the
@@ -618,7 +618,7 @@ A network in place of the Q-table combines function approximation, bootstrapping
    `w_target = w.copy()` every $k$ sweeps.
     1. Run $100{,}000$ sweeps for $k \in \\{1, 10, 30, 100, 300, 1000\\}$ and
        plot both the sup norm of $\mathbf{w}$ and the largest value error
-       $\max_i |(\Phi \mathbf{w})_i|$. For which $k$ does the iteration
+       $\max\_i |(\Phi \mathbf{w})\_i|$. For which $k$ does the iteration
        converge, and how does its speed depend on $k$? Why does the sup norm
        of $\mathbf{w}$ not approach zero where the values do?
     1. Show that the seven rows of `Phi` are linearly independent, so that
@@ -632,8 +632,8 @@ A network in place of the Q-table combines function approximation, bootstrapping
        zero. The first state moves to the second, and the second stays where
        it is with probability $1 - \xi$ and terminates otherwise. Weight both
        states equally. Show that exact least-squares regression to the targets
-       of a frozen weight $w_k$ gives
-       $w_{k+1} = \gamma (6 - 4\xi)\\, w_k / 5$, and that the semi-gradient
+       of a frozen weight $w\_k$ gives
+       $w\_{k+1} = \gamma (6 - 4\xi)\\, w\_k / 5$, and that the semi-gradient
        iteration without a target network diverges under the same condition
        on $\gamma$ and $\xi$.
     1. Both examples contain all three ingredients of the triad. Which
@@ -646,7 +646,7 @@ A network in place of the Q-table combines function approximation, bootstrapping
 
 1. <a id="ex_dqn-layernorm" name="ex_dqn-layernorm"></a>[extended] **LayerNorm instead of a target network.** ●●
    Gallici et al. (2025) prove that a sufficiently wide
-   Q-network with LayerNorm, trained with an $\ell_2$ penalty on its
+   Q-network with LayerNorm, trained with an $\ell\_2$ penalty on its
    final-layer weights, satisfies a stability condition for
    temporal-difference learning without a target network, even on off-policy
    data. In their experiments, LayerNorm alone sufficed in every environment
@@ -657,7 +657,7 @@ A network in place of the Q-table combines function approximation, bootstrapping
        with both arms of [The Target-Network Ablation](#subsec_dqn-ablation).
     1. Add the same layers to the DQN arm, which keeps its target network.
        What does LayerNorm change there?
-    1. If a seed of part (a) still diverges, add an $\ell_2$ penalty on the
+    1. If a seed of part (a) still diverges, add an $\ell\_2$ penalty on the
        weights of the last linear layer and find the smallest coefficient
        that prevents divergence. What does a large coefficient do to the
        learned values?
@@ -712,10 +712,10 @@ num_env_steps, num_seeds, c = 20_000, 3, 2.0
 
 #### Entropy as Reward <a id="entropy-as-reward" name="entropy-as-reward"></a>
 
-[Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) kept a policy near a fixed reference policy $\pi_{\textrm{ref}}$ by subtracting $\beta\\, D_{\textrm{KL}}(\pi \Vert \pi_{\textrm{ref}})$ from the expected reward, where $\beta \gt  0$ weighs divergence against reward. When the reference is uniform over $|\mathcal{A}|$ actions, $D_{\textrm{KL}}(\pi \Vert \textrm{uniform}) = \log|\mathcal{A}| - H(\pi)$, with $H(\pi) = -\mathbb{E}_{a \sim \pi}[\log \pi(a)]$ the entropy of the policy. The penalty is then an entropy bonus plus a constant that no policy can change. The same holds for Pendulum's interval of torques: the uniform density on $[-2, 2]$ has entropy $\log 4 \approx 1.39$ nats, the largest of any density on that interval, and $\log 4$ takes the place of $\log|\mathcal{A}|$. SAC applies the bonus at every step:
+[Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) kept a policy near a fixed reference policy $\pi\_{\textrm{ref}}$ by subtracting $\beta\\, D\_{\textrm{KL}}(\pi \Vert \pi\_{\textrm{ref}})$ from the expected reward, where $\beta \gt  0$ weighs divergence against reward. When the reference is uniform over $|\mathcal{A}|$ actions, $D\_{\textrm{KL}}(\pi \Vert \textrm{uniform}) = \log|\mathcal{A}| - H(\pi)$, with $H(\pi) = -\mathbb{E}\_{a \sim \pi}[\log \pi(a)]$ the entropy of the policy. The penalty is then an entropy bonus plus a constant that no policy can change. The same holds for Pendulum's interval of torques: the uniform density on $[-2, 2]$ has entropy $\log 4 \approx 1.39$ nats, the largest of any density on that interval, and $\log 4$ takes the place of $\log|\mathcal{A}|$. SAC applies the bonus at every step:
 
 $$
-J(\pi) = \mathbb{E}_{\pi}\Big[ \sum_t \gamma^t \big( r_t + \beta\\, H(\pi(\cdot \mid s_t)) \big) \Big].
+J(\pi) = \mathbb{E}\_{\pi}\Big[ \sum\_t \gamma^t \big( r\_t + \beta\\, H(\pi(\cdot \mid s\_t)) \big) \Big].
 $$
 
 <p align="right">(15.5.1)</p>
@@ -734,12 +734,12 @@ Take one state with two actions whose values are $Q = (1, 0)$, and let $\beta = 
 
 $$
 \begin{aligned}
-\pi^\star(a) &= \frac{e^{Q(a)/\beta}}{Z}, \qquad Z = \sum_a e^{Q(a)/\beta}, \\
-\max_\pi \big(\mathbb{E}_\pi[Q] + \beta H(\pi)\big) &= \beta \log Z.
+\pi^\star(a) &= \frac{e^{Q(a)/\beta}}{Z}, \qquad Z = \sum\_a e^{Q(a)/\beta}, \\
+\max\_\pi \big(\mathbb{E}\_\pi[Q] + \beta H(\pi)\big) &= \beta \log Z.
 \end{aligned}
 $$
 
-Here $\pi^\star = (e^2, 1)/(e^2 + 1) = (0.88, 0.12)$. Its entropy is $0.37$ nats and $\mathbb{E}_{\pi^\star}[Q] = 0.88$, so the soft value is $0.88 + 0.5 \cdot 0.37 = 1.06$, which equals $0.5 \log(e^2 + 1)$. The soft value exceeds the hard maximum $1$: the tilted policy gives up $0.12$ of expected value and gains $0.18$ in entropy bonus. A second fact matters for what follows. The bracket $Q(a) - \beta \log \pi^\star(a)$ takes the same value for both actions, $1 + 0.5 \cdot 0.13$ and $0 + 0.5 \cdot 2.13$, both $1.06$. At the optimum, one sampled action gives the soft value without error. The following cell compares $\pi^\star$ with the uniform policy and with a nearly greedy one:
+Here $\pi^\star = (e^2, 1)/(e^2 + 1) = (0.88, 0.12)$. Its entropy is $0.37$ nats and $\mathbb{E}\_{\pi^\star}[Q] = 0.88$, so the soft value is $0.88 + 0.5 \cdot 0.37 = 1.06$, which equals $0.5 \log(e^2 + 1)$. The soft value exceeds the hard maximum $1$: the tilted policy gives up $0.12$ of expected value and gains $0.18$ in entropy bonus. A second fact matters for what follows. The bracket $Q(a) - \beta \log \pi^\star(a)$ takes the same value for both actions, $1 + 0.5 \cdot 0.13$ and $0 + 0.5 \cdot 2.13$, both $1.06$. At the optimum, one sampled action gives the soft value without error. The following cell compares $\pi^\star$ with the uniform policy and with a nearly greedy one:
 
 <a id="sac-soft-evaluation-one-new-term-in-the-target" name="sac-soft-evaluation-one-new-term-in-the-target"></a>
 
@@ -758,12 +758,12 @@ The tilted policy attains $\beta \log Z = 1.063$, and both other policies fall s
 
 #### Soft Policy Evaluation <a id="subsec_sac-soft-evaluation" name="subsec_sac-soft-evaluation"></a>
 
-The soft value of a state counts the entropy collected there along with the future reward, $V^\pi(s) = \mathbb{E}_{a \sim \pi}\big[Q^\pi(s, a) - \beta \log \pi(a \mid s)\big]$, where $Q^\pi(s, a)$ includes the entropy bonuses of all later states but not that of $s$ itself. The critic of [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic) regressed onto the one-step target $r + \gamma V(s')$, cut to $r$ at a terminal state. SAC's critic learns $Q$, so it needs the value of the next state in terms of $Q$, and it gets it from the identity above with one sampled action. Let $Q_{w^-}$ be a slowly changing copy of the critic $Q_w$, the target network of [Section 15.4](#sec_dqn), which keeps the regression target from moving with every update. The target is
+The soft value of a state counts the entropy collected there along with the future reward, $V^\pi(s) = \mathbb{E}\_{a \sim \pi}\big[Q^\pi(s, a) - \beta \log \pi(a \mid s)\big]$, where $Q^\pi(s, a)$ includes the entropy bonuses of all later states but not that of $s$ itself. The critic of [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic) regressed onto the one-step target $r + \gamma V(s')$, cut to $r$ at a terminal state. SAC's critic learns $Q$, so it needs the value of the next state in terms of $Q$, and it gets it from the identity above with one sampled action. Let $Q\_{w^-}$ be a slowly changing copy of the critic $Q\_w$, the target network of [Section 15.4](#sec_dqn), which keeps the regression target from moving with every update. The target is
 
 $$
 \begin{aligned}
-y &= r + \gamma\\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big) \Big( Q_{w^-}(s', \tilde{a}') - \beta \log \pi_\theta(\tilde{a}' \mid s') \Big), \\
-\tilde{a}' &\sim \pi_\theta(\cdot \mid s').
+y &= r + \gamma\\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big) \Big( Q\_{w^-}(s', \tilde{a}') - \beta \log \pi\_\theta(\tilde{a}' \mid s') \Big), \\
+\tilde{a}' &\sim \pi\_\theta(\cdot \mid s').
 \end{aligned}
 $$
 
@@ -771,7 +771,7 @@ $$
 
 <a id="eq_sac_target" name="eq_sac_target"></a>
 
-The one new term, $-\beta \log \pi_\theta(\tilde{a}' \mid s')$, is the entropy bonus at $s'$, estimated through the action just drawn. The transition $(s, a, r, s')$ comes from the replay buffer, but $\tilde{a}'$ is drawn fresh from the current policy, because $V^\pi$ is an expectation under the policy being evaluated. The buffer supplies what happened; the policy supplies what it would do next.
+The one new term, $-\beta \log \pi\_\theta(\tilde{a}' \mid s')$, is the entropy bonus at $s'$, estimated through the action just drawn. The transition $(s, a, r, s')$ comes from the replay buffer, but $\tilde{a}'$ is drawn fresh from the current policy, because $V^\pi$ is an expectation under the policy being evaluated. The buffer supplies what happened; the policy supplies what it would do next.
 
 A single draw estimates the soft value of the current policy, so this step is soft policy evaluation. It is not the log-sum-exp backup of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized), which computes the value of the tilted optimum. The two agree only when the current policy is that optimum, where the bracket is the same for every action, as in the two-action case. Soft evaluation is ordinary policy evaluation for a reward augmented by the entropy bonus, so the argument of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter) applies: each application of the evaluation operator shrinks the largest error by the factor $\gamma$, and repeated application converges to $Q^\pi$. The argument needs bounded augmented rewards, so the entropies must be bounded as well as the rewards. That holds for finitely many actions, and for continuous policies whose density stays bounded, which we assume.
 
@@ -780,19 +780,19 @@ A single draw estimates the soft value of the current policy, so this step is so
 The improvement step also comes from [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized), which showed that the regularized objective of any policy falls short of the optimum's value by a KL divergence:
 
 $$
-\mathbb{E}_{\pi}[r] - \beta\\, D_{\textrm{KL}}(\pi \Vert \pi_{\textrm{ref}}) = \beta \log Z - \beta\\, D_{\textrm{KL}}(\pi \Vert \pi^\star),
+\mathbb{E}\_{\pi}[r] - \beta\\, D\_{\textrm{KL}}(\pi \Vert \pi\_{\textrm{ref}}) = \beta \log Z - \beta\\, D\_{\textrm{KL}}(\pi \Vert \pi^\star),
 $$
 
 <p align="right">(15.5.3)</p>
 
 <a id="eq_sac_kl_identity" name="eq_sac_kl_identity"></a>
 
-where $\pi^\star \propto \pi_{\textrm{ref}}\\, e^{r/\beta}$ is the tilted optimum. With $r$ replaced by $Q(s, \cdot)$ and a uniform reference, maximizing $\mathbb{E}_\pi[Q] + \beta H(\pi)$ at a state is the same as minimizing $D_{\textrm{KL}}\big(\pi \Vert e^{Q/\beta}/Z\big)$, since the two differ by $\beta \log Z$, which does not depend on $\pi$. A network policy usually cannot represent the tilted distribution, so SAC moves it toward the member of its family closest in this divergence, the *reverse-KL projection*. In this direction the divergence penalizes any mass the policy puts where $e^{Q/\beta}$ is small, so when the tilted distribution has two separated peaks a Gaussian settles on one of them instead of spreading over both ([The Direction of the Divergence](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_direction)). Writing the action as a differentiable function of noise gives the actor loss
+where $\pi^\star \propto \pi\_{\textrm{ref}}\\, e^{r/\beta}$ is the tilted optimum. With $r$ replaced by $Q(s, \cdot)$ and a uniform reference, maximizing $\mathbb{E}\_\pi[Q] + \beta H(\pi)$ at a state is the same as minimizing $D\_{\textrm{KL}}\big(\pi \Vert e^{Q/\beta}/Z\big)$, since the two differ by $\beta \log Z$, which does not depend on $\pi$. A network policy usually cannot represent the tilted distribution, so SAC moves it toward the member of its family closest in this divergence, the *reverse-KL projection*. In this direction the divergence penalizes any mass the policy puts where $e^{Q/\beta}$ is small, so when the tilted distribution has two separated peaks a Gaussian settles on one of them instead of spreading over both ([The Direction of the Divergence](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_direction)). Writing the action as a differentiable function of noise gives the actor loss
 
 $$
 \begin{aligned}
-L_{\pi}(\theta) &= \mathbb{E}_{s \sim \mathcal{D},\\, z}\Big[ \beta \log \pi_\theta\big(\tilde{a}_\theta(s, z) \mid s\big) - Q_{w}\big(s, \tilde{a}_\theta(s, z)\big) \Big], \\
-\tilde{a}_\theta(s, z) &= c \tanh\big(\mu_\theta(s) + \sigma_\theta(s)\\, z\big),
+L\_{\pi}(\theta) &= \mathbb{E}\_{s \sim \mathcal{D},\\, z}\Big[ \beta \log \pi\_\theta\big(\tilde{a}\_\theta(s, z) \mid s\big) - Q\_{w}\big(s, \tilde{a}\_\theta(s, z)\big) \Big], \\
+\tilde{a}\_\theta(s, z) &= c \tanh\big(\mu\_\theta(s) + \sigma\_\theta(s)\\, z\big),
 \end{aligned}
 $$
 
@@ -800,22 +800,22 @@ $$
 
 <a id="eq_sac_actor" name="eq_sac_actor"></a>
 
-with $z \sim \mathcal{N}(0, I)$ and states drawn from the replay buffer $\mathcal{D}$. The loss is the negative soft value of a fresh action, so lowering it raises the critic's value and the entropy together; the squash $c \tanh$, which keeps the action in range, is the subject of the next part. Its gradient is the pathwise gradient of [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl). For a Gaussian action $a = \mu + \sigma z$, that gradient is $\nabla_\mu \mathbb{E}[Q(a)] = \mathbb{E}[Q'(\mu + \sigma z)]$: it differentiates through the action instead of weighting a score, and on that section's example its single-sample variance was $1.0$, against $21.75$ for the score function. It needs a critic that is differentiable in the action. With discrete actions one sums the expectation over the actions instead.
+with $z \sim \mathcal{N}(0, I)$ and states drawn from the replay buffer $\mathcal{D}$. The loss is the negative soft value of a fresh action, so lowering it raises the critic's value and the entropy together; the squash $c \tanh$, which keeps the action in range, is the subject of the next part. Its gradient is the pathwise gradient of [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl). For a Gaussian action $a = \mu + \sigma z$, that gradient is $\nabla\_\mu \mathbb{E}[Q(a)] = \mathbb{E}[Q'(\mu + \sigma z)]$: it differentiates through the action instead of weighting a score, and on that section's example its single-sample variance was $1.0$, against $21.75$ for the score function. It needs a critic that is differentiable in the action. With discrete actions one sums the expectation over the actions instead.
 
 If each state's maximization were exact, the improvement step would raise the soft value everywhere.
 
-**Proposition.** Let rewards and entropies be bounded, and let the family $\Pi$ contain $\pi_{\textrm{old}}$ and allow the policy at each state to be chosen independently, as a table does. If $\pi_{\textrm{new}}(\cdot \mid s)$ maximizes $\mathbb{E}_{a \sim \pi}\big[ Q^{\pi_{\textrm{old}}}(s, a) \big] + \beta H(\pi(\cdot \mid s))$ over $\Pi$ at every $s$, then $V^{\pi_{\textrm{new}}} \geq V^{\pi_{\textrm{old}}}$ everywhere.
+**Proposition.** Let rewards and entropies be bounded, and let the family $\Pi$ contain $\pi\_{\textrm{old}}$ and allow the policy at each state to be chosen independently, as a table does. If $\pi\_{\textrm{new}}(\cdot \mid s)$ maximizes $\mathbb{E}\_{a \sim \pi}\big[ Q^{\pi\_{\textrm{old}}}(s, a) \big] + \beta H(\pi(\cdot \mid s))$ over $\Pi$ at every $s$, then $V^{\pi\_{\textrm{new}}} \geq V^{\pi\_{\textrm{old}}}$ everywhere.
 
-**Proof.** Write $H_t$ for the entropy of $\pi_{\textrm{new}}$ at $s_t$. Because $\pi_{\textrm{old}} \in \Pi$, optimality at $s_0 = s$, followed by $Q^{\pi_{\textrm{old}}}(s, a) = r(s, a) + \gamma\\, \mathbb{E}[V^{\pi_{\textrm{old}}}(s_1)]$, gives
+**Proof.** Write $H\_t$ for the entropy of $\pi\_{\textrm{new}}$ at $s\_t$. Because $\pi\_{\textrm{old}} \in \Pi$, optimality at $s\_0 = s$, followed by $Q^{\pi\_{\textrm{old}}}(s, a) = r(s, a) + \gamma\\, \mathbb{E}[V^{\pi\_{\textrm{old}}}(s\_1)]$, gives
 
 $$
 \begin{aligned}
-V^{\pi_{\textrm{old}}}(s) &\leq \mathbb{E}_{a \sim \pi_{\textrm{new}}}\big[ Q^{\pi_{\textrm{old}}}(s, a) - \beta \log \pi_{\textrm{new}}(a \mid s) \big] \\
-&= \mathbb{E}_{\pi_{\textrm{new}}}\big[ r_0 + \beta H_0 + \gamma\\, V^{\pi_{\textrm{old}}}(s_1) \big].
+V^{\pi\_{\textrm{old}}}(s) &\leq \mathbb{E}\_{a \sim \pi\_{\textrm{new}}}\big[ Q^{\pi\_{\textrm{old}}}(s, a) - \beta \log \pi\_{\textrm{new}}(a \mid s) \big] \\
+&= \mathbb{E}\_{\pi\_{\textrm{new}}}\big[ r\_0 + \beta H\_0 + \gamma\\, V^{\pi\_{\textrm{old}}}(s\_1) \big].
 \end{aligned}
 $$
 
-Applying the same inequality to $V^{\pi_{\textrm{old}}}(s_1)$, then to $V^{\pi_{\textrm{old}}}(s_2)$, and so on $n$ times, gives $V^{\pi_{\textrm{old}}}(s) \leq \mathbb{E}_{\pi_{\textrm{new}}}\big[ \sum_{t \lt  n} \gamma^t (r_t + \beta H_t) \big] + \gamma^n\\, \mathbb{E}\big[V^{\pi_{\textrm{old}}}(s_n)\big]$. Values are bounded, so the last term vanishes as $n \to \infty$, and the sum tends to $V^{\pi_{\textrm{new}}}(s)$. $\blacksquare$
+Applying the same inequality to $V^{\pi\_{\textrm{old}}}(s\_1)$, then to $V^{\pi\_{\textrm{old}}}(s\_2)$, and so on $n$ times, gives $V^{\pi\_{\textrm{old}}}(s) \leq \mathbb{E}\_{\pi\_{\textrm{new}}}\big[ \sum\_{t \lt  n} \gamma^t (r\_t + \beta H\_t) \big] + \gamma^n\\, \mathbb{E}\big[V^{\pi\_{\textrm{old}}}(s\_n)\big]$. Values are bounded, so the last term vanishes as $n \to \infty$, and the sum tends to $V^{\pi\_{\textrm{new}}}(s)$. $\blacksquare$
 
 SAC takes one gradient step on each loss while the critic is still learning, so the proposition describes the exact algorithm, not the loop we run; Haarnoja et al. (2018) give the full argument in their Appendix B.
 
@@ -831,10 +831,10 @@ The Gaussian policy of [Section 14.9](20_chapter_reinforcement-learning-04-basel
 
 #### The Tanh Change of Variables <a id="the-tanh-change-of-variables" name="the-tanh-change-of-variables"></a>
 
-Draw $u \sim \mathcal{N}\big(\mu_\theta(s), \sigma_\theta(s)^2\big)$ and squash it, $a = c \tanh u$. The map is smooth and increasing, so a short interval around $u$ and its image around $a$ have the same probability, and the image is shorter by the factor $da/du = c\\,(1 - \tanh^2 u)$. The density of $a$ is therefore the Gaussian density divided by this factor, coordinate by coordinate:
+Draw $u \sim \mathcal{N}\big(\mu\_\theta(s), \sigma\_\theta(s)^2\big)$ and squash it, $a = c \tanh u$. The map is smooth and increasing, so a short interval around $u$ and its image around $a$ have the same probability, and the image is shorter by the factor $da/du = c\\,(1 - \tanh^2 u)$. The density of $a$ is therefore the Gaussian density divided by this factor, coordinate by coordinate:
 
 $$
-\log \pi(a \mid s) = \sum_i \Big[ \log \mathcal{N}\big(u_i;\\, \mu_i, \sigma_i\big) - \log\big(1 - \tanh^2 u_i\big) - \log c \Big].
+\log \pi(a \mid s) = \sum\_i \Big[ \log \mathcal{N}\big(u\_i;\\, \mu\_i, \sigma\_i\big) - \log\big(1 - \tanh^2 u\_i\big) - \log c \Big].
 $$
 
 <p align="right">(15.5.5)</p>
@@ -849,9 +849,9 @@ Each term of the sum corrects the Gaussian log-density for the compression of on
 
 The $\log c$ term does not change the actor's gradient, but it shifts every log-density, and with it the reported entropy and the term $\beta \log \pi$ of the target, by $\log 2 \approx 0.69$ nats. We keep it, so that the reported entropies are those of the actual torque distribution.
 
-The policy network is the `GaussianHead` of [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl). A *trunk* computes features, a linear layer maps them to the mean $\mu_\theta(s)$, and with `state_std=True` a second linear layer gives $\log \sigma_\theta(s)$, clamped to $[-5, 2]$. SAC needs a spread that depends on the state, because its entropy bonus is paid at every state: a pendulum balancing at the top needs a narrow policy, while one being swung up can use a wide one, and a single shared $\sigma$ cannot provide both. For the trunk we use two ReLU layers of 64 units, the shape of the critics below, in place of the single tanh layer of [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl); published SAC implementations use the same shape with 256 units. The clamp never binds in our runs, where $\log \sigma$ stays above about $-3.5$, and removing it does not change their outcome. We keep it as a guard: it keeps $\sigma$ away from zero, so that $\log\pi$ in the target cannot blow up through a collapsing spread. It does not bound the entropy of the squashed action, which a mean far past the squash still drives down. Common implementations clamp to $[-20, 2]$.
+The policy network is the `GaussianHead` of [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl). A *trunk* computes features, a linear layer maps them to the mean $\mu\_\theta(s)$, and with `state_std=True` a second linear layer gives $\log \sigma\_\theta(s)$, clamped to $[-5, 2]$. SAC needs a spread that depends on the state, because its entropy bonus is paid at every state: a pendulum balancing at the top needs a narrow policy, while one being swung up can use a wide one, and a single shared $\sigma$ cannot provide both. For the trunk we use two ReLU layers of 64 units, the shape of the critics below, in place of the single tanh layer of [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl); published SAC implementations use the same shape with 256 units. The clamp never binds in our runs, where $\log \sigma$ stays above about $-3.5$, and removing it does not change their outcome. We keep it as a guard: it keeps $\sigma$ away from zero, so that $\log\pi$ in the target cannot blow up through a collapsing spread. It does not bound the entropy of the squashed action, which a mean far past the squash still drives down. Common implementations clamp to $[-20, 2]$.
 
-`SquashedGaussianPolicy` wraps the head. `sample` draws $u = \mu + \sigma z$ and returns the squashed action with its log-probability, both differentiable, for the losses. `log_prob_u` evaluates [Eq. 15.5.5](#eq_tanh_logdet) from the pre-squash $u$ that the sampler keeps, so no inverse hyperbolic tangent appears on the differentiable path. `act` draws a NumPy action for the environment, `act_logp` returns such an action with its log-probability, for the measurements at the end of this section, and both take their sample $u$ from `_draw`; `act_greedy` returns the squashed mean $c \tanh \mu_\theta(s)$. The class is saved to the library because the next section reuses it.
+`SquashedGaussianPolicy` wraps the head. `sample` draws $u = \mu + \sigma z$ and returns the squashed action with its log-probability, both differentiable, for the losses. `log_prob_u` evaluates [Eq. 15.5.5](#eq_tanh_logdet) from the pre-squash $u$ that the sampler keeps, so no inverse hyperbolic tangent appears on the differentiable path. `act` draws a NumPy action for the environment, `act_logp` returns such an action with its log-probability, for the measurements at the end of this section, and both take their sample $u$ from `_draw`; `act_greedy` returns the squashed mean $c \tanh \mu\_\theta(s)$. The class is saved to the library because the next section reuses it.
 
 <a id="sac-the-change-of-variables" name="sac-the-change-of-variables"></a>
 
@@ -967,25 +967,25 @@ With the correction the density integrates to $1.000000$ at both settings; witho
 
 #### Twin Critics and Polyak Targets <a id="twin-critics-and-polyak-targets" name="twin-critics-and-polyak-targets"></a>
 
-The maximum of noisy estimates is biased upward ([The Maximization Bias in Numbers](#subsec_dqn-max-bias)): two independent estimates of the same value, each off by zero-mean noise of standard deviation $\sigma$, have a maximum that exceeds the value by about $0.56\sigma$ on average. An actor that climbs its critic's gradient does the same thing continuously. It moves toward actions whose value the critic happens to overestimate, and the bootstrap carries the error into the next target. Following TD3, SAC trains two critics $Q_{w_1}$ and $Q_{w_2}$ from different initializations and uses their pointwise minimum in the target,
+The maximum of noisy estimates is biased upward ([The Maximization Bias in Numbers](#subsec_dqn-max-bias)): two independent estimates of the same value, each off by zero-mean noise of standard deviation $\sigma$, have a maximum that exceeds the value by about $0.56\sigma$ on average. An actor that climbs its critic's gradient does the same thing continuously. It moves toward actions whose value the critic happens to overestimate, and the bootstrap carries the error into the next target. Following TD3, SAC trains two critics $Q\_{w\_1}$ and $Q\_{w\_2}$ from different initializations and uses their pointwise minimum in the target,
 
 $$
-y = r + \gamma\\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big) \Big( \min_{j=1,2} Q_{w_j^-}(s', \tilde{a}') - \beta \log \pi_\theta(\tilde{a}' \mid s') \Big),
+y = r + \gamma\\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big) \Big( \min\_{j=1,2} Q\_{w\_j^-}(s', \tilde{a}') - \beta \log \pi\_\theta(\tilde{a}' \mid s') \Big),
 $$
 
 <p align="right">(15.5.7)</p>
 
 <a id="eq_sac_target_twin" name="eq_sac_target_twin"></a>
 
-and in the actor loss [Eq. 15.5.4](#eq_sac_actor), where $\min_j Q_{w_j}$ replaces $Q_w$. Both critics regress onto the same target $y$. Where they disagree, the minimum believes the lower one, so it is a deliberately pessimistic estimate. At the end of this section we measure what this pessimism costs and what it prevents.
+and in the actor loss [Eq. 15.5.4](#eq_sac_actor), where $\min\_j Q\_{w\_j}$ replaces $Q\_w$. Both critics regress onto the same target $y$. Where they disagree, the minimum believes the lower one, so it is a deliberately pessimistic estimate. At the end of this section we measure what this pessimism costs and what it prevents.
 
-Each critic has a target copy $w_j^-$, as in DQN, but the copy is not overwritten every 250 environment steps as in [Section 15.4](#sec_dqn). After every update it moves a small fraction $\nu$ of the way toward the online weights:
+Each critic has a target copy $w\_j^-$, as in DQN, but the copy is not overwritten every 250 environment steps as in [Section 15.4](#sec_dqn). After every update it moves a small fraction $\nu$ of the way toward the online weights:
 
-$$w_j^- \leftarrow \nu\\, w_j + (1 - \nu)\\, w_j^-, \qquad \nu = 0.005.$$
+$$w\_j^- \leftarrow \nu\\, w\_j + (1 - \nu)\\, w\_j^-, \qquad \nu = 0.005.$$
 
 This *Polyak averaging* is an exponential moving average with a half-life of $\ln 2/\nu \approx 139$ updates, so the regression target drifts slowly instead of standing still and then jumping. Only the critics have copies. The action $\tilde{a}'$ in the target comes from the current policy, and the target needs no extra smoothing of that action, because a stochastic policy averages its own targets over its spread. Figure: One SAC update shows how the pieces of one update connect.
 
-![One SAC update. Top row: the soft target $y$, computed by the target critics at a fresh action $\tilde a'$ drawn from the current actor at $s'$ (the minimum of the two, less $\beta \log \pi_\theta(\tilde a' \mid s')$). Middle row: the critics regress $Q_{w_j}(s, a)$ onto $y$. Bottom row: the actor loss reaches the actor through the critics and the fresh action $\tilde a$ (red, the pathwise gradient), and the temperature has a loss of its own on the same log-probability; the dashed orange arrow is the Polyak update, the only edge that writes into the target critics.](img/mdl-rl-sac-update.svg)
+![One SAC update. Top row: the soft target $y$, computed by the target critics at a fresh action $\tilde a'$ drawn from the current actor at $s'$ (the minimum of the two, less $\beta \log \pi\_\theta(\tilde a' \mid s')$). Middle row: the critics regress $Q\_{w\_j}(s, a)$ onto $y$. Bottom row: the actor loss reaches the actor through the critics and the fresh action $\tilde a$ (red, the pathwise gradient), and the temperature has a loss of its own on the same log-probability; the dashed orange arrow is the Polyak update, the only edge that writes into the target critics.](img/mdl-rl-sac-update.svg)
 
 <a id="fig_rl_sac_update" name="fig_rl_sac_update"></a>
 
@@ -993,13 +993,13 @@ This *Polyak averaging* is an exponential moving average with a half-life of $\l
 
 A fixed $\beta$ fixes an exchange rate between reward and entropy, and the right rate depends on the units of the reward. Multiplying every reward by $10$ has the same effect on the optimal policy as dividing $\beta$ by $10$ (exercise [Quadratic critic](#ex_sac-quadratic-critic)), so a temperature tuned for one task is wrong for the same task measured in other units. The second SAC paper (Haarnoja et al., 2018) fixes the entropy instead. It asks for the best policy whose entropy at the visited states is at least a target $\bar H$,
 
-$$\max_\pi \\; \mathbb{E}_\pi\Big[\sum_t \gamma^t r_t\Big] \quad \textrm{subject to} \quad \mathbb{E}_{s}\big[H(\pi(\cdot \mid s))\big] \geq \bar H,$$
+$$\max\_\pi \\; \mathbb{E}\_\pi\Big[\sum\_t \gamma^t r\_t\Big] \quad \textrm{subject to} \quad \mathbb{E}\_{s}\big[H(\pi(\cdot \mid s))\big] \geq \bar H,$$
 
 and treats $\beta$ as the Lagrange multiplier of the constraint. The common choice is $\bar H = -\dim \mathcal{A}$, here $-1$ nat. The multiplier is learned by gradient descent on
 
-$$J(\beta) = -\log\beta \\; \mathbb{E}_{s \sim \mathcal{D},\\, a \sim \pi_\theta}\big[\log \pi_\theta(a \mid s) + \bar H\big],$$
+$$J(\beta) = -\log\beta \\; \mathbb{E}\_{s \sim \mathcal{D},\\, a \sim \pi\_\theta}\big[\log \pi\_\theta(a \mid s) + \bar H\big],$$
 
-whose derivative with respect to $\log\beta$ is $\hat H - \bar H$, the excess of the batch's entropy estimate $\hat H = -\mathbb{E}[\log \pi_\theta]$ over the target. A step therefore lowers $\beta$ while the policy is more random than the target, which makes randomness cheaper to give up, and raises $\beta$ while it is less random. We learn $\log\beta$ so that $\beta$ stays positive, start from $\beta = 1$, the default of common implementations, and use Adam at the learning rate of the networks, $3 \times 10^{-4}$. Adam moves a parameter by about its learning rate per step while the gradient keeps its sign, so as long as the entropy stays above the target, $\log \beta$ falls by about $3 \times 10^{-4}$ per update. After 6,000 updates that predicts $\beta \approx e^{-1.8} \approx 0.17$, which we will compare with the measured trace.
+whose derivative with respect to $\log\beta$ is $\hat H - \bar H$, the excess of the batch's entropy estimate $\hat H = -\mathbb{E}[\log \pi\_\theta]$ over the target. A step therefore lowers $\beta$ while the policy is more random than the target, which makes randomness cheaper to give up, and raises $\beta$ while it is less random. We learn $\log\beta$ so that $\beta$ stays positive, start from $\beta = 1$, the default of common implementations, and use Adam at the learning rate of the networks, $3 \times 10^{-4}$. Adam moves a parameter by about its learning rate per step while the gradient keeps its sign, so as long as the entropy stays above the target, $\log \beta$ falls by about $3 \times 10^{-4}$ per update. After 6,000 updates that predicts $\beta \approx e^{-1.8} \approx 0.17$, which we will compare with the measured trace.
 
 The first SAC paper already trained two critics, together with a separate network for the state value. The algorithm built here has no value network and learns its temperature, as in the second paper; it is the version common implementations use.
 
@@ -1100,7 +1100,7 @@ def actor_loss(actor, min_q, obs, beta):
     return (beta * logp - min_q(obs, a)).mean(), logp
 ```
 
-`sac_step` performs the update. The critics take one step on `critic_loss`, then the actor takes one step on `actor_loss`. If the agent learns $\beta$, the temperature takes one step on $J(\beta)$ with the actor's log-probabilities. Finally the target critics move by $\nu$, called `polyak` in the code. The step returns the batch mean of $\log\pi_\theta$, whose negative estimates the policy's entropy, and leaves it on the device, so that the training loop does not wait for every update.
+`sac_step` performs the update. The critics take one step on `critic_loss`, then the actor takes one step on `actor_loss`. If the agent learns $\beta$, the temperature takes one step on $J(\beta)$ with the actor's log-probabilities. Finally the target critics move by $\nu$, called `polyak` in the code. The step returns the batch mean of $\log\pi\_\theta$, whose negative estimates the policy's entropy, and leaves it on the device, so that the training loop does not wait for every update.
 
 <a id="sac-one-update-1" name="sac-one-update-1"></a>
 
@@ -1133,7 +1133,7 @@ def sac_step(agent, obs, act, rew, next_obs, term, gamma, polyak,
 
 `descend` takes one optimizer step on a loss; `lerp_` moves each target weight a fraction `polyak` of the way toward its critic's.
 
-`train_sac` runs one agent on Pendulum. The first `warmup` steps take uniformly random torques; after that the actor acts, and every environment step is followed by `utd` updates. This *update-to-data ratio* is the number of gradient steps taken per environment step. The loop stores `terminated`, not `truncated`. Pendulum never terminates and its episodes end only at the 200-step time limit, so the stored flag is always zero and the critic bootstraps across the cut, as a time limit requires ([Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl)). At the end of each episode the loop yields the step count, the episode's return, the mean of $-\log\pi_\theta$ over the episode's updates as an estimate of the entropy, and the current $\beta$. The update ratio and the buffer are arguments so that every experiment below uses this one loop, which is the off-policy loop of `train_dqn` in [Section 15.4](#sec_dqn) with continuous actions. `make_update` binds `sac_step` to the agent and turns a sampled `d2l.Batch` into arrays. It also seeds the run's sampling noise, so a run gives the same result whether it runs alone or after others.
+`train_sac` runs one agent on Pendulum. The first `warmup` steps take uniformly random torques; after that the actor acts, and every environment step is followed by `utd` updates. This *update-to-data ratio* is the number of gradient steps taken per environment step. The loop stores `terminated`, not `truncated`. Pendulum never terminates and its episodes end only at the 200-step time limit, so the stored flag is always zero and the critic bootstraps across the cut, as a time limit requires ([Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl)). At the end of each episode the loop yields the step count, the episode's return, the mean of $-\log\pi\_\theta$ over the episode's updates as an estimate of the entropy, and the current $\beta$. The update ratio and the buffer are arguments so that every experiment below uses this one loop, which is the off-policy loop of `train_dqn` in [Section 15.4](#sec_dqn) with continuous actions. `make_update` binds `sac_step` to the agent and turns a sampled `d2l.Batch` into arrays. It also seeds the run's sampling noise, so a run gives the same result whether it runs alone or after others.
 
 <a id="sac-one-update-2" name="sac-one-update-2"></a>
 
@@ -1248,7 +1248,7 @@ policies = {'zero torque': lambda obs, rng: np.zeros(1, np.float32),
             'damp': lambda obs, rng: -2 * np.tanh(2 * obs[2:])}
 ```
 
-We compare them with each seed's actor after 2,000 steps, in the middle of the dip, and with a trained agent. Because every run sets its own seed, training a seed again for 2,000 steps retraces the start of its run above. We measure the actor's mean action $c \tanh \mu_\theta(s)$:
+We compare them with each seed's actor after 2,000 steps, in the middle of the dip, and with a trained agent. Because every run sets its own seed, training a seed again for 2,000 steps retraces the start of its run above. We measure the actor's mean action $c \tanh \mu\_\theta(s)$:
 
 <a id="sac-return-against-environment-steps-2" name="sac-return-against-environment-steps-2"></a>
 
@@ -1312,7 +1312,7 @@ print('learned beta, median over seeds at 2k, 7k and 20k steps:',
 
 Until about 10,000 steps the learned $\beta$ falls from $1$ along a straight line on the logarithmic scale: Adam's step of about the learning rate per update, taken while the entropy exceeds its target. It is near $0.2$ when the runs cross $-200$, close to the prediction of $0.17$ after 6,000 updates. Once the entropy reaches the target the fall slows, and $\beta$ ends at a few hundredths. By lowering $\beta$ as the critic flattens, the learned temperature removes the dip and the rebound of the entropy; it does not change how fast the pendulum is learned.
 
-Training returns come from the stochastic policy, because entropy is part of what that policy maximizes. We also evaluate the mean action $c\tanh\mu_\theta(s)$ of every trained agent, on twenty episodes each:
+Training returns come from the stochastic policy, because entropy is part of what that policy maximizes. We also evaluate the mean action $c\tanh\mu\_\theta(s)$ of every trained agent, on twenty episodes each:
 
 <a id="sac-the-entropy-the-policy-keeps-2" name="sac-the-entropy-the-policy-keeps-2"></a>
 
@@ -1336,7 +1336,7 @@ Every agent's mean action returns between about $-120$ and $-190$, and sampling 
 
 #### Critic Calibration <a id="subsec_sac-calibration" name="subsec_sac-calibration"></a>
 
-The actor climbs its critic, so the critic's errors become the actor's. To see whether the minimum of two critics does what it was built for, we compare the prediction at the first state of an episode with what the policy then collects. For each agent we run twenty stochastic episodes and record $\min_j Q_{w_j}(s_0, a_0)$ beside the realized discounted soft return, $r_0 + \sum_{t \geq 1} \gamma^t \big(r_t - \beta \log \pi_\theta(a_t \mid s_t)\big)$, which is what a soft critic predicts. The realized return also counts $-\beta \log \pi_\theta(a_0 \mid s_0)$, whose mean is $\beta$ times the entropy at $s_0$, below $0.1$ in size for these agents. It stops at step 200, while the critic bootstraps across the time limit and predicts a return without end; the missing tail is $\gamma^{200} \approx 0.13$ times the value at step 200, which is near zero for a balanced pendulum.
+The actor climbs its critic, so the critic's errors become the actor's. To see whether the minimum of two critics does what it was built for, we compare the prediction at the first state of an episode with what the policy then collects. For each agent we run twenty stochastic episodes and record $\min\_j Q\_{w\_j}(s\_0, a\_0)$ beside the realized discounted soft return, $r\_0 + \sum\_{t \geq 1} \gamma^t \big(r\_t - \beta \log \pi\_\theta(a\_t \mid s\_t)\big)$, which is what a soft critic predicts. The realized return also counts $-\beta \log \pi\_\theta(a\_0 \mid s\_0)$, whose mean is $\beta$ times the entropy at $s\_0$, below $0.1$ in size for these agents. It stops at step 200, while the critic bootstraps across the time limit and predicts a return without end; the missing tail is $\gamma^{200} \approx 0.13$ times the value at step 200, which is near zero for a balanced pendulum.
 
 For a critic without the minimum we train single-critic agents at ten updates per environment step, the setting in which the twin critics above learned fastest:
 
@@ -1392,19 +1392,19 @@ SAC maximizes reward plus entropy with an off-policy actor-critic. Soft policy e
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
-1. <a id="ex_sac-entropy-in-target" name="ex_sac-entropy-in-target"></a>**Entropy in the target.** The term $-\beta \log \pi_\theta$ in
+1. <a id="ex_sac-entropy-in-target" name="ex_sac-entropy-in-target"></a>**Entropy in the target.** The term $-\beta \log \pi\_\theta$ in
    [Eq. 15.5.2](#eq_sac_target) makes the critic value entropy collected at later
    states, whereas the entropy bonus of [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) acts only in the
-   actor loss. Consider a start state $s_0$ with two actions, L and R, both
-   with reward $0$. Action L leads to a state $s_L$ with a single available
-   action, and action R leads to a state $s_R$ with $n$ available actions.
-   Every action at $s_L$ and at $s_R$ has reward $0$ and ends the episode.
+   actor loss. Consider a start state $s\_0$ with two actions, L and R, both
+   with reward $0$. Action L leads to a state $s\_L$ with a single available
+   action, and action R leads to a state $s\_R$ with $n$ available actions.
+   Every action at $s\_L$ and at $s\_R$ has reward $0$ and ends the episode.
     1. Under [Eq. 15.5.1](#eq_maxent_objective), compute the optimal soft values of
-       $s_L$ and $s_R$ and the optimal probability of R at $s_0$. Evaluate the
+       $s\_L$ and $s\_R$ and the optimal probability of R at $s\_0$. Evaluate the
        probability for $n = 10$ and $\gamma = 0.99$. How does it depend on
        $\beta$?
-    1. Suppose that the critic target omits $-\beta \log \pi_\theta$ while
-       the actor loss keeps $\beta \log \pi_\theta$. Which probability of R
+    1. Suppose that the critic target omits $-\beta \log \pi\_\theta$ while
+       the actor loss keeps $\beta \log \pi\_\theta$. Which probability of R
        does the actor converge to, and which objective does this variant
        optimize?
     1. The KL penalty of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) with a reference that is
@@ -1418,12 +1418,12 @@ SAC maximizes reward plus entropy with an off-policy actor-critic. Soft policy e
    $Q(s, a) = Q(s, a^\star) - \frac{h}{2} (a - a^\star)^2$ with
    curvature $h \gt  0$, and let the policy be the unsquashed Gaussian
    $\mathcal{N}(\mu, \sigma^2)$.
-    1. Maximize $\mathbb{E}_{a \sim \pi}[Q(s, a)] + \beta H(\pi)$ over $\mu$ and
+    1. Maximize $\mathbb{E}\_{a \sim \pi}[Q(s, a)] + \beta H(\pi)$ over $\mu$ and
        $\sigma$. Show that the maximizer is the tilted distribution
        $e^{Q(s, \cdot)/\beta}/Z$, so that the reverse-KL projection of
        [Soft Policy Improvement](#subsec_sac-soft-improvement) is exact for this family.
     1. Show that the optimal policy loses
-       $Q(s, a^\star) - \mathbb{E}_{a \sim \pi}[Q(s, a)] = \beta/2$ for every
+       $Q(s, a^\star) - \mathbb{E}\_{a \sim \pi}[Q(s, a)] = \beta/2$ for every
        $h$.
     1. Exercise [Identifiability and scale](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#ex_regularized-identifiability)c of
        [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) showed for a single decision that scaling
@@ -1433,8 +1433,8 @@ SAC maximizes reward plus entropy with an off-policy actor-critic. Soft policy e
        [Eq. 15.5.1](#eq_maxent_objective) as dividing $\beta$ by $k$. Why must
        a fixed $\beta$ be retuned when the units of the reward change?
     1. Let $\beta \to 0$. What happens to $\sigma$? At $\beta = 0$ and
-       $\sigma_\theta = 0$, the loss [Eq. 15.5.4](#eq_sac_actor) becomes
-       $-Q_w\big(s, c \tanh \mu_\theta(s)\big)$, the loss of the deterministic
+       $\sigma\_\theta = 0$, the loss [Eq. 15.5.4](#eq_sac_actor) becomes
+       $-Q\_w\big(s, c \tanh \mu\_\theta(s)\big)$, the loss of the deterministic
        actor of DDPG (Lillicrap et al., 2016). Where must the
        exploration of such an agent come from? How does this limit relate to
        problem [Gaussian score](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#ex_deep-rl-gaussian-score)b of [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl)?
@@ -1451,7 +1451,7 @@ SAC maximizes reward plus entropy with an off-policy actor-critic. Soft policy e
    in `SquashedGaussianPolicy`.
     1. Use [Eq. 15.5.5](#eq_tanh_logdet) to show that
 
-       $$H(\pi) = \tfrac{1}{2} \log(2 \pi e \sigma^2) + \mathbb{E}_u\big[\log(1 - \tanh^2 u)\big] + \log c.$$
+       $$H(\pi) = \tfrac{1}{2} \log(2 \pi e \sigma^2) + \mathbb{E}\_u\big[\log(1 - \tanh^2 u)\big] + \log c.$$
 
        At $\mu = 0$, which term grows with $\sigma$, and which one shrinks?
     1. Evaluate $H$ at $\mu = 0$ for $\sigma \in \\{0.1, 0.3, 1, 3\\}$ as an
@@ -1465,7 +1465,7 @@ SAC maximizes reward plus entropy with an off-policy actor-critic. Soft policy e
        the warm-up of `train_sac`. How close does the estimate come to the
        value of part b at $\mu = 0$ and $\sigma = 1$? Which outputs of the
        fresh network on these states explain any difference? If the actor
-       loss kept only its term $\beta \log \pi_\theta$, which value would
+       loss kept only its term $\beta \log \pi\_\theta$, which value would
        the entropy trace of [Entropy and Temperature](#subsec_sac-entropy) approach?
 
     *Adapted from Berkeley CS 285,
@@ -1479,7 +1479,7 @@ SAC maximizes reward plus entropy with an off-policy actor-critic. Soft policy e
     1. A variant of `sac_step` replaces $\tilde{a}'$ by the action that the
        collecting policy took next, at $s'$. Which policy's value does the
        critic then estimate, and what does the term
-       $-\beta \log \pi_\theta(a' \mid s')$ measure at such an action? Which
+       $-\beta \log \pi\_\theta(a' \mid s')$ measure at such an action? Which
        ratio would correct the target, and why can it not be computed from
        this buffer?
     1. Both losses average over states drawn from the buffer rather than from
@@ -1490,9 +1490,9 @@ SAC maximizes reward plus entropy with an off-policy actor-critic. Soft policy e
        limited capacity?
 
 1. <a id="ex_sac-jacobian-force" name="ex_sac-jacobian-force"></a>[code] **Restoring force of the Jacobian.** ● In the actor loss
-   [Eq. 15.5.4](#eq_sac_actor), the term $\beta \log \pi_\theta$ contains
+   [Eq. 15.5.4](#eq_sac_actor), the term $\beta \log \pi\_\theta$ contains
    $-\beta \log(1 - \tanh^2 u)$ for each action coordinate, with
-   $u = \mu_\theta(s) + \sigma_\theta(s) z$.
+   $u = \mu\_\theta(s) + \sigma\_\theta(s) z$.
     1. Use [Eq. 15.5.6](#eq_tanh_logdet_stable) to show that this term contributes
        $2 \beta \tanh(u)\\, \partial u / \partial \theta$ to the gradient of
        the loss. In which direction does it move $u$, and how strong can this
@@ -1527,7 +1527,7 @@ SAC maximizes reward plus entropy with an off-policy actor-critic. Soft policy e
        exchange can go?
 
 1. <a id="ex_sac-discrete" name="ex_sac-discrete"></a>[extended] **Discrete soft actor-critic.** ● With a finite action set,
-   the policy network outputs the probabilities $\pi_\theta(\cdot \mid s)$
+   the policy network outputs the probabilities $\pi\_\theta(\cdot \mid s)$
    through a softmax, and each critic outputs one value per action, as the
    Q-network of [Section 15.4](#sec_dqn) does (Christodoulou, 2019).
     1. Write the critic target and the actor loss with the expectations over
@@ -1582,14 +1582,14 @@ torch.set_num_threads(1)
 
 Pendulum (`Pendulum-v1`) is the continuous-control benchmark introduced with known physics in [Section 14.6](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_optimal_control) and tackled model-free in [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl) and [Section 15.5](#sec_sac). A pendulum hangs from a motorized pivot; the state is $s = (\cos\vartheta, \sin\vartheta, \dot\vartheta)$, where $\vartheta$ is the angle from upright, and the action is a torque $a \in [-2, 2]$. Each step gives the reward $-(\vartheta^2 + 0.1\\,\dot\vartheta^2 + 0.001\\,a^2)$ with $\vartheta$ wrapped to $[-\pi, \pi]$, and an episode lasts 200 steps. A pendulum hanging still at the bottom loses $\pi^2 \approx 9.9$ per step, about $2{,}000$ per episode; random torques lose about $900$ to $1{,}700$; a controller that swings the pendulum up and balances it crosses the $-200$ bar of [Section 14.6](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_optimal_control) and [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl), losing between zero and a few hundred depending on where it starts.
 
-A *model* of the environment predicts what the environment does. We write $\hat f_\phi$ for a network with parameters $\phi$ that maps a state and an action to a predicted next state and reward,
+A *model* of the environment predicts what the environment does. We write $\hat f\_\phi$ for a network with parameters $\phi$ that maps a state and an action to a predicted next state and reward,
 
-$$(\hat s', \hat r) = \hat f_\phi(s, a).$$
+$$(\hat s', \hat r) = \hat f\_\phi(s, a).$$
 
-On the lake the model was a table of frequencies, and every entry was estimated only from the visits to its own state-action pair. A network shares its parameters across states, so a transition at one angle also teaches the model about nearby angles. We fit it by least squares on the stored transitions $(s_i, a_i, r_i, s'_i)$,
+On the lake the model was a table of frequencies, and every entry was estimated only from the visits to its own state-action pair. A network shares its parameters across states, so a transition at one angle also teaches the model about nearby angles. We fit it by least squares on the stored transitions $(s\_i, a\_i, r\_i, s'\_i)$,
 
 $$
-\min_\phi \sum_i \big\\| \hat f_\phi(s_i, a_i) - (s'_i, r_i) \big\\|^2.
+\min\_\phi \sum\_i \big\\| \hat f\_\phi(s\_i, a\_i) - (s'\_i, r\_i) \big\\|^2.
 $$
 
 <p align="right">(15.6.1)</p>
@@ -1826,11 +1826,11 @@ for a, ret in zip(A[0], r_hat[0].sum(-1)):
 
 Hanging still for 25 steps would lose about $25 \times 9.9 \approx 247$, and the five predictions lie well above that and within a few points of each other. The last column replays the same five sequences in the real environment from the same state. They lose between 223 and 242: rocking the pendulum a little away from the bottom saves between 5 and 24 points against hanging still, not the 60 to 80 points the model predicts. The model is too optimistic by 40 to 70 points on every sequence. The likely cause is coverage. In the random episode the pendulum swept through the bottom fast, so the model never saw it hanging nearly still there, and its rewards for that state are too high. Even so, the sequence with the highest predicted return is also the best of the five in the real environment, and choosing among candidates needs only their ranking, not their values. Of the five we would pick that sequence and apply its first torque. How far the model can be trusted is already the question in this smallest case: here its values are wrong, and its choice is right.
 
-That is *random shooting*: draw many candidate sequences $(a_0^{(j)}, \ldots, a_{n-1}^{(j)})$, predict their returns
+That is *random shooting*: draw many candidate sequences $(a\_0^{(j)}, \ldots, a\_{n-1}^{(j)})$, predict their returns
 
-$$\hat G^{(j)} = \sum_{t=0}^{n-1} \hat r_t^{(j)},$$
+$$\hat G^{(j)} = \sum\_{t=0}^{n-1} \hat r\_t^{(j)},$$
 
-where $\hat r_t^{(j)}$ is the model's reward for step $t$ of candidate $j$, and keep the best. The sum is undiscounted, since over 25 steps with $\gamma = 0.99$ a discount would change the weights by about a fifth at most. Only the first torque of the best sequence is executed. At the next step the agent observes the real state and plans again from there. This is the receding-horizon *model-predictive control* (MPC) of [Section 14.6](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_optimal_control), which planned with the pendulum's known equations of motion; here the search runs inside the learned model $\hat f_\phi$. Replanning at every step keeps the model's errors from accumulating along the executed trajectory, because the next real observation replaces the prediction before its errors can compound; the errors over the later steps of a plan still shape which first torque wins.
+where $\hat r\_t^{(j)}$ is the model's reward for step $t$ of candidate $j$, and keep the best. The sum is undiscounted, since over 25 steps with $\gamma = 0.99$ a discount would change the weights by about a fifth at most. Only the first torque of the best sequence is executed. At the next step the agent observes the real state and plans again from there. This is the receding-horizon *model-predictive control* (MPC) of [Section 14.6](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_optimal_control), which planned with the pendulum's known equations of motion; here the search runs inside the learned model $\hat f\_\phi$. Replanning at every step keeps the model's errors from accumulating along the executed trajectory, because the next real observation replaces the prediction before its errors can compound; the errors over the later steps of a plan still shape which first torque wins.
 
 `plan` carries this out for a batch of $B$ states at once. It perturbs a given plan for each state with Gaussian noise into 500 candidates, keeps the given plan itself as one of them, clips the torques to $[-c, c]$, rolls all candidates out with `rollout_model`, and returns each state's best sequence with its predicted return. Because the given plan is one of the candidates, the returned plan never has a lower predicted return than the plan it started from. One action costs $500 \times 25 = 12{,}500$ evaluations of the model.
 
@@ -1857,7 +1857,7 @@ def plan(model, obs, init, rng, noise=c, num_cand=num_cand, scale=c):
 
 Which plan should the search start from? Without any knowledge it would draw fresh random sequences at every step. That throws away the plan found one step earlier, which was presumably good, and forces the search to find a swing-up among 500 random sequences again at every step. Consecutive torques then come from unrelated plans. A *warm start* reuses the previous plan: its first torque has just been executed, so the remaining 24 are shifted forward by one step, a zero torque is appended, and the search perturbs this shifted plan. A good plan is then found once and refined from step to step. Figure: Planning in a learned model by random shooting with a warm start shows one step of this search.
 
-![Planning in a learned model by random shooting with a warm start. (a) At state $s_t$, candidate action sequences drawn around the previous plan shifted by one step (dashed) are rolled out through $\hat f_\phi$ for 25 steps and scored by the sum of predicted rewards (numbers at the right); only the first action of the best sequence (blue) is executed. (b) The real next state differs a little from the predicted one (open circle), and the planner starts again from it, around the best plan of (a) shifted by one step. (c) The model's open-loop error grows with the horizon, one reason to replan at every step. The vertical axis and the scores come from a schematic one-dimensional model, not from Pendulum; a score adds the rewards of every step, including speed and torque costs, so the sequence that ends nearest upright need not score best.](img/mdl-rl-model-planning.svg)
+![Planning in a learned model by random shooting with a warm start. (a) At state $s\_t$, candidate action sequences drawn around the previous plan shifted by one step (dashed) are rolled out through $\hat f\_\phi$ for 25 steps and scored by the sum of predicted rewards (numbers at the right); only the first action of the best sequence (blue) is executed. (b) The real next state differs a little from the predicted one (open circle), and the planner starts again from it, around the best plan of (a) shifted by one step. (c) The model's open-loop error grows with the horizon, one reason to replan at every step. The vertical axis and the scores come from a schematic one-dimensional model, not from Pendulum; a score adds the rewards of every step, including speed and torque costs, so the sequence that ends nearest upright need not score best.](img/mdl-rl-model-planning.svg)
 
 <a id="fig_rl_model_planning" name="fig_rl_model_planning"></a>
 
@@ -1950,7 +1950,7 @@ The other axis is computation. Every action of the planner is a search: 12,500 e
 
 The planner has no policy. Every action requires a full search, and nothing it finds is remembered except through the model and the shifted plan of the last step. A policy network would act with one forward pass and generalize across states, but it must be trained, and [Section 15.5](#sec_sac) needed thousands of steps to train one through a critic. Can the search train the policy instead?
 
-Start the search from the policy's own plan. Let the actor be a network that maps a state to a torque, $\bar a_\theta(s)$. In the model, the actor's plan from state $s$ is the sequence of torques it chooses along its own predicted trajectory: $a_0 = \bar a_\theta(s)$, $\hat s_1$ from $\hat f_\phi(s, a_0)$, $a_1 = \bar a_\theta(\hat s_1)$, and so on for $n$ steps. `actor_plan` computes it for a batch of states. `improve` hands this plan to `plan` in place of the shifted previous plan, with the same 500 candidates and the same perturbation, and returns the first torque of the best candidate.
+Start the search from the policy's own plan. Let the actor be a network that maps a state to a torque, $\bar a\_\theta(s)$. In the model, the actor's plan from state $s$ is the sequence of torques it chooses along its own predicted trajectory: $a\_0 = \bar a\_\theta(s)$, $\hat s\_1$ from $\hat f\_\phi(s, a\_0)$, $a\_1 = \bar a\_\theta(\hat s\_1)$, and so on for $n$ steps. `actor_plan` computes it for a batch of states. `improve` hands this plan to `plan` in place of the shifted previous plan, with the same 500 candidates and the same perturbation, and returns the first torque of the best candidate.
 
 <a id="model-based-search-seeded-by-the-actor" name="model-based-search-seeded-by-the-actor"></a>
 
@@ -1973,7 +1973,7 @@ Since the actor's own plan is one of the candidates, the search returns an actio
 
 #### Distillation into the Actor <a id="distillation-into-the-actor" name="distillation-into-the-actor"></a>
 
-If the search improves on the actor, we can train the actor to imitate the search. This is the behavior cloning of [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation) with the search as the expert: label states with `improve` and regress the actor's torque onto the labels with a squared error, since the torque is continuous. The actor is `d2l.SquashedGaussianPolicy` from [Section 15.5](#sec_sac), a two-layer network whose Gaussian mean is squashed by $c \tanh$ into the torque range; we train only its squashed mean $\bar a_\theta(s) = c \tanh \mu_\theta(s)$, with $\mu_\theta$ the Gaussian mean as there, which is what its `act_greedy` returns. `make_actor` builds the actor with its Adam optimizer, and `distill` takes 1,000 Adam steps of this regression.
+If the search improves on the actor, we can train the actor to imitate the search. This is the behavior cloning of [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation) with the search as the expert: label states with `improve` and regress the actor's torque onto the labels with a squared error, since the torque is continuous. The actor is `d2l.SquashedGaussianPolicy` from [Section 15.5](#sec_sac), a two-layer network whose Gaussian mean is squashed by $c \tanh$ into the torque range; we train only its squashed mean $\bar a\_\theta(s) = c \tanh \mu\_\theta(s)$, with $\mu\_\theta$ the Gaussian mean as there, which is what its `act_greedy` returns. `make_actor` builds the actor with its Adam optimizer, and `distill` takes 1,000 Adam steps of this regression.
 
 <a id="model-based-distillation-into-the-actor-1" name="model-based-distillation-into-the-actor-1"></a>
 
@@ -2062,7 +2062,7 @@ We can now fit a model of the dynamics from a few hundred steps, plan through it
 
 ### Summary <a id="summary-6" name="summary-6"></a>
 
-A transition records how the environment moves, and a network fitted to transitions by least squares, $\hat f_\phi(s, a) \to (\hat s', \hat r)$, extends the counted model of the lake to continuous states. Its one-step errors are small, but they compound along a rollout, and they are large wherever the data never went. Model-predictive control searches torque sequences in the model, executes the first torque and plans again at the next step; with a warm start, a planner built from one to three episodes swings the pendulum up after a few hundred real steps, where soft actor-critic needed thousands, and each of its actions needs thousands of model evaluations. A search seeded by a policy never predicts a lower return than the policy, so it improves the policy, and regressing the actor onto the search's actions transfers part of that improvement; acting alone, the actor lags behind. Its labels lie mostly on the search's states, are few per round, and are noisy, and these runs do not say which of the three matters most. Imagined transitions as training data did not reduce the real steps of soft actor-critic at a matched number of updates per step.
+A transition records how the environment moves, and a network fitted to transitions by least squares, $\hat f\_\phi(s, a) \to (\hat s', \hat r)$, extends the counted model of the lake to continuous states. Its one-step errors are small, but they compound along a rollout, and they are large wherever the data never went. Model-predictive control searches torque sequences in the model, executes the first torque and plans again at the next step; with a warm start, a planner built from one to three episodes swings the pendulum up after a few hundred real steps, where soft actor-critic needed thousands, and each of its actions needs thousands of model evaluations. A search seeded by a policy never predicts a lower return than the policy, so it improves the policy, and regressing the actor onto the search's actions transfers part of that improvement; acting alone, the actor lags behind. Its labels lie mostly on the search's states, are few per round, and are noisy, and these runs do not say which of the three matters most. Imagined transitions as training data did not reduce the real steps of soft actor-critic at a matched number of updates per step.
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
@@ -2158,8 +2158,8 @@ A transition records how the environment moves, and a network fitted to transiti
        5,000 transitions of random actions; let the pole's angle and the cart's
        position decide termination by CartPole's known rule.
     1. Train the DQN of [Section 15.4](#sec_dqn) for 10,000 steps and act greedily in
-       two ways: by $\mathrm{argmax}_a Q(s, a)$, and by the one-step
-       lookahead $\mathrm{argmax}_a \big[\hat r(s, a) + \gamma \max_{a'} Q(\hat s'(s, a), a')\big]$.
+       two ways: by $\mathrm{argmax}\_a Q(s, a)$, and by the one-step
+       lookahead $\mathrm{argmax}\_a \big[\hat r(s, a) + \gamma \max\_{a'} Q(\hat s'(s, a), a')\big]$.
        Compare the returns over 20 episodes for five seeds.
     1. Repeat after 40,000 steps of training. When does the lookahead help,
        and when do the model's errors outweigh what it adds?
@@ -2170,7 +2170,7 @@ A transition records how the environment moves, and a network fitted to transiti
 
 Every method in this chapter so far could try things out. When Q-learning overestimated an action, the agent eventually took it, saw what happened, and corrected its table; the planner of [Section 15.6](#sec_model_based) trusted its learned model only near the states its own episodes had visited, and gathered more episodes when it needed them. Now suppose there are no more episodes. A hospital has years of treatment records but will not experiment on its patients. A company has the logs of the recommender it deployed last year. A robotics lab has hours of teleoperated demonstrations. Can a policy be learned from such a fixed record alone, and how good can it be?
 
-The record was collected by some *behavior policy* $\pi_e$, and Q-learning's target does not depend on who chose the action, so we can run Q-learning over the logged transitions. The difficulty comes next. To do better than the behavior policy, the learned policy must prefer actions that the behavior policy took rarely, and those are the actions whose values rest on the fewest samples. The maximum in the target picks the largest estimates, the largest estimates are often the luckiest ones, and no new trial will ever test them. The remedy, called *pessimism*, distrusts an estimate in proportion to how little data it rests on. It is the mirror image of the optimism that drove exploration in [Section 14.4](20_chapter_reinforcement-learning-02-exploration.md#sec_exploration).
+The record was collected by some *behavior policy* $\pi\_e$, and Q-learning's target does not depend on who chose the action, so we can run Q-learning over the logged transitions. The difficulty comes next. To do better than the behavior policy, the learned policy must prefer actions that the behavior policy took rarely, and those are the actions whose values rest on the fewest samples. The maximum in the target picks the largest estimates, the largest estimates are often the luckiest ones, and no new trial will ever test them. The remedy, called *pessimism*, distrusts an estimate in proportion to how little data it rests on. It is the mirror image of the optimism that drove exploration in [Section 14.4](20_chapter_reinforcement-learning-02-exploration.md#sec_exploration).
 
 We work on the slippery lake of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter), where the exact optimum is known, so that every value a learned table predicts can be checked against the truth. We first ask which update rules can use another policy's data at all. We then learn from two fixed logs, measure how far the predictions exceed what any policy can earn, and see what pessimism repairs and when it is unnecessary.
 
@@ -2195,7 +2195,7 @@ import gymnasium as gym
 
 #### Targets That Can Use Another Policy's Data <a id="targets-that-can-use-another-policy-s-data" name="targets-that-can-use-another-policy-s-data"></a>
 
-The update rules of the last two chapters fall into two families. A policy gradient is an expectation over the current policy's own trajectories, so samples from another policy estimate a different quantity. REINFORCE and actor-critic are therefore *on-policy*, and PPO stretches one batch over a few epochs only by correcting each action's probability with a ratio. The Q-learning target $r + \gamma \max_{a'} \hat{Q}(s', a')$ depends on how the environment responded to $(s, a)$, but not on the policy that chose $a$. A transition collected by an earlier policy, by another agent, or by a fixed log is therefore a valid sample of the same backup, and Q-learning is *off-policy*. Figure: Three data regimes shows the three ways of using data side by side.
+The update rules of the last two chapters fall into two families. A policy gradient is an expectation over the current policy's own trajectories, so samples from another policy estimate a different quantity. REINFORCE and actor-critic are therefore *on-policy*, and PPO stretches one batch over a few epochs only by correcting each action's probability with a ratio. The Q-learning target $r + \gamma \max\_{a'} \hat{Q}(s', a')$ depends on how the environment responded to $(s, a)$, but not on the policy that chose $a$. A transition collected by an earlier policy, by another agent, or by a fixed log is therefore a valid sample of the same backup, and Q-learning is *off-policy*. Figure: Three data regimes shows the three ways of using data side by side.
 
 ![Three data regimes. (a) On-policy: each batch comes from the current policy and is stale after the update; PPO's ratios allow a few epochs of reuse. (b) Off-policy: a buffer keeps older transitions, because the Bellman target does not depend on the policy that collected them. (c) Offline: a fixed dataset is swept repeatedly, and no new transition tests the actions the deployed policy chooses.](img/mdl-rl-data-rules.svg)
 
@@ -2203,13 +2203,13 @@ The update rules of the last two chapters fall into two families. A policy gradi
 
 SARSA, the on-policy relative of Q-learning from [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning), bootstraps on the action $a'$ that the behavior policy actually took at $s'$ instead of the best one. We restate its temporal-difference error from [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning):
 
-$$\delta_{\textrm{SARSA}} = r + \gamma\\, Q(s', a') - Q(s, a).$$
+$$\delta\_{\textrm{SARSA}} = r + \gamma\\, Q(s', a') - Q(s, a).$$
 
 <p align="right">(15.7.1)</p>
 
 <a id="eq_sarsa" name="eq_sarsa"></a>
 
-Averaged over $a' \sim \pi_e(\cdot \mid s')$, this target is the Bellman expectation backup of $\pi_e$, so SARSA learns $Q^{\pi_e}$, the values of the policy that collected the data. A log from someone else teaches SARSA only about that someone else. Q-learning learns $Q^\ast$ from any log, and exercise [SARSA and Q-learning on the cliff](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#ex_qlearning-cliff-walking) of [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning) shows the two side by side on the cliff.
+Averaged over $a' \sim \pi\_e(\cdot \mid s')$, this target is the Bellman expectation backup of $\pi\_e$, so SARSA learns $Q^{\pi\_e}$, the values of the policy that collected the data. A log from someone else teaches SARSA only about that someone else. Q-learning learns $Q^\ast$ from any log, and exercise [SARSA and Q-learning on the cliff](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#ex_qlearning-cliff-walking) of [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning) shows the two side by side on the cliff.
 
 Off-policy does not mean that any data will do. An entry of Q-learning's table is only as good as the transitions behind it, so the pairs that the greedy policy chooses, at every state it reaches, must have been tried, and tried often enough to be estimated. This requirement is called the *coverage condition*. Online, an agent repairs poor coverage by going where its estimates are uncertain. In *offline reinforcement learning* the agent receives a fixed dataset and nothing else (Levine et al., 2020), so the coverage of the log is all there is.
 
@@ -2225,7 +2225,7 @@ env = gym.make('FrozenLake-v1', is_slippery=True)
 mdp = d2l.TabularMDP.from_gym(env, gamma)
 ```
 
-Value iteration from [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter) on the true model gives the yardstick: no policy can earn more than $V^\ast(s_0)$ from the start cell. `greedy` turns a table of action values into its greedy policy, written as a table of action probabilities, and splits ties evenly, as `d2l.epsilon_greedy` does; a rule that sent every tie to the first action would walk left from every row of zeros. `mdp.policy_value` evaluates such a table exactly, by solving the linear Bellman equations $V^\pi = (I - \gamma P_\pi)^{-1} r_\pi$ of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter). Every value below that a policy *earns* is computed this way, without rollouts.
+Value iteration from [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter) on the true model gives the yardstick: no policy can earn more than $V^\ast(s\_0)$ from the start cell. `greedy` turns a table of action values into its greedy policy, written as a table of action probabilities, and splits ties evenly, as `d2l.epsilon_greedy` does; a rule that sent every tie to the first action would walk left from every row of zeros. `mdp.policy_value` evaluates such a table exactly, by solving the linear Bellman equations $V^\pi = (I - \gamma P\_\pi)^{-1} r\_\pi$ of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter). Every value below that a policy *earns* is computed this way, without rollouts.
 
 <a id="offline-rl-the-experiment-with-a-behavior-cloning-bar-3" name="offline-rl-the-experiment-with-a-behavior-cloning-bar-3"></a>
 
@@ -2467,13 +2467,13 @@ $$b(a) = \sqrt{\frac{\log(2K/q)}{2\\, n(a)}}$$
 
 for $K$ arms and a failure probability $q$: with probability at least $1 - q$, every arm's true mean lies within $b(a)$ of its empirical mean. With $K = 2$ and $q = 0.1$, $b(1) = \sqrt{\log 40 / 200} \approx 0.136$ and $b(2) = \sqrt{\log 40 / 2} \approx 1.358$. The lower bounds are $0.5 - 0.136 = 0.364$ for arm 1 and $1 - 1.358 = -0.358$ for arm 2, so the rule picks arm 1 (Rashidinejad et al., 2021). Averaged over what the single pull might have paid, the empirical best arm earns $\frac34 \cdot 0.5 + \frac14 \cdot 0.25 \approx 0.44$, and the lower-bound rule earns $0.5$ every time.
 
-Pessimism has a cost. If arm 2 paid $0.7$ on average and its empirical mean were $0.7$, the rule would keep refusing it until $0.7 - \sqrt{\log 40 / (2 n_2)}$ exceeds $0.364$, which first happens at $n_2 = 17$ pulls. A pessimistic learner gives up good actions until the data vouch for them.
+Pessimism has a cost. If arm 2 paid $0.7$ on average and its empirical mean were $0.7$, the rule would keep refusing it until $0.7 - \sqrt{\log 40 / (2 n\_2)}$ exceeds $0.364$, which first happens at $n\_2 = 17$ pulls. A pessimistic learner gives up good actions until the data vouch for them.
 
 #### The Penalty as One Line <a id="the-penalty-as-one-line" name="the-penalty-as-one-line"></a>
 
 The lake learner gets the same treatment. Each entry of the naive table averages $n(s, a)$ noisy targets, so its sampling error shrinks like $1/\sqrt{n(s, a)}$. With $\kappa \gt  0$, `offline_q` subtracts $\kappa/\sqrt{n(s, a)}$ inside every backup and clips the result at zero,
 
-$$Q(s, a) \leftarrow \max\Big( \hat{r}(s, a) + \gamma \sum_{s'} \hat{P}(s' \mid s, a) \max_{a'} Q(s', a') - \frac{\kappa}{\sqrt{n(s, a)}},\ 0 \Big).$$
+$$Q(s, a) \leftarrow \max\Big( \hat{r}(s, a) + \gamma \sum\_{s'} \hat{P}(s' \mid s, a) \max\_{a'} Q(s', a') - \frac{\kappa}{\sqrt{n(s, a)}},\ 0 \Big).$$
 
 <p align="right">(15.7.2)</p>
 
@@ -2522,7 +2522,7 @@ for name in logs:
           f'worse on {worse}')
 ```
 
-At $\kappa = 0.3$ the start value is driven to zero on nearly every log, and the policy loses to the naive table on 36 of the 40 narrow logs and on all 40 uniform ones. The reason is that the penalty is charged at every backup, and a value is a discounted sum over a path. Along a path whose pairs have about $n$ samples each, the charges add up to at most about $\kappa / (\sqrt{n}\\,(1 - \gamma))$, twenty times the per-step charge at $\gamma = 0.95$; episodes end at the goal or in a hole, so the charges actually collected along a path are fewer. Even the bound stays below $V^\ast(s_0) = 0.18$ at $\kappa = 0.3$ once every pair along the path has over a thousand samples, while the 100-episode logs hold several hundred samples at the start cell and far fewer further on. With five times as much data from the same operator the per-step charge shrinks by $\sqrt{5}$. Most pairs along the optimal path then hold a few hundred samples, short of the thousand the bound asks for, and still, as exercise [How much pessimism](#ex_offline-rl-how-much-pessimism) shows, $\kappa = 0.3$ does little harm there: the charge actually collected is already small enough. The penalty has to match the amount of data, so choosing $\kappa$ is a model-selection problem.
+At $\kappa = 0.3$ the start value is driven to zero on nearly every log, and the policy loses to the naive table on 36 of the 40 narrow logs and on all 40 uniform ones. The reason is that the penalty is charged at every backup, and a value is a discounted sum over a path. Along a path whose pairs have about $n$ samples each, the charges add up to at most about $\kappa / (\sqrt{n}\\,(1 - \gamma))$, twenty times the per-step charge at $\gamma = 0.95$; episodes end at the goal or in a hole, so the charges actually collected along a path are fewer. Even the bound stays below $V^\ast(s\_0) = 0.18$ at $\kappa = 0.3$ once every pair along the path has over a thousand samples, while the 100-episode logs hold several hundred samples at the start cell and far fewer further on. With five times as much data from the same operator the per-step charge shrinks by $\sqrt{5}$. Most pairs along the optimal path then hold a few hundred samples, short of the thousand the bound asks for, and still, as exercise [How much pessimism](#ex_offline-rl-how-much-pessimism) shows, $\kappa = 0.3$ does little harm there: the charge actually collected is already small enough. The penalty has to match the amount of data, so choosing $\kappa$ is a model-selection problem.
 
 #### Calibration and Model Selection <a id="calibration-and-model-selection" name="calibration-and-model-selection"></a>
 
@@ -2534,13 +2534,13 @@ Every comparison above used the experimenter's exact model of the lake, which no
 
 With continuous states and actions there are no counts, but the two responses of this section remain: keep the policy close to the actions the log supports, or push down the values of the actions it does not. The first is the KL-regularized objective of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) with the behavior policy as the reference. At each state the policy maximizes
 
-$$\mathbb{E}_{a \sim \pi(\cdot \mid s)}\big[\hat{Q}(s, a)\big] - \beta\\, D_{\textrm{KL}}\big(\pi(\cdot \mid s) \\,\Vert\\, \pi_e(\cdot \mid s)\big),$$
+$$\mathbb{E}\_{a \sim \pi(\cdot \mid s)}\big[\hat{Q}(s, a)\big] - \beta\\, D\_{\textrm{KL}}\big(\pi(\cdot \mid s) \\,\Vert\\, \pi\_e(\cdot \mid s)\big),$$
 
-and an action the log never took carries an infinite penalty. In practice $\pi_e$ is unknown and is replaced by the log. TD3+BC, for instance, adds to the actor's objective the squared distance between the policy's action and the logged one (Fujimoto & Gu, 2021). Up to a constant, the squared distance is the negative log-likelihood of the logged action under a Gaussian centered at the policy's action, so the term is a sample estimate of the divergence in the other direction, $D_{\textrm{KL}}(\pi_e \Vert \pi)$. Direct preference optimization, which closes the next section, learns from a fixed dataset of preferences between pairs of responses under the same constraint, with a reference policy in the role of $\pi_e$.
+and an action the log never took carries an infinite penalty. In practice $\pi\_e$ is unknown and is replaced by the log. TD3+BC, for instance, adds to the actor's objective the squared distance between the policy's action and the logged one (Fujimoto & Gu, 2021). Up to a constant, the squared distance is the negative log-likelihood of the logged action under a Gaussian centered at the policy's action, so the term is a sample estimate of the divergence in the other direction, $D\_{\textrm{KL}}(\pi\_e \Vert \pi)$. Direct preference optimization, which closes the next section, learns from a fixed dataset of preferences between pairs of responses under the same constraint, with a reference policy in the role of $\pi\_e$.
 
-The second response replaces $\kappa/\sqrt{n}$, which needs counts, with a penalty that needs only the network's outputs. Conservative Q-learning (CQL) adds to the temporal-difference loss a term that lowers the values of all actions at a logged state and raises the value of the logged action; with discrete actions the term is $\alpha_{\textrm{c}}\big(\log\sum_{a'} e^{Q(s, a')} - Q(s, a)\big)$ (Kumar et al., 2020). The first part of the term is a soft maximum over the actions, so its gradient lowers every value in proportion to its softmax weight: the actions that look best are lowered most, whether the log supports them or not, and only the logged action is raised (Figure: The conservative penalty at one logged state, with six actions of…). [Table: Two families of offline methods, and their counterparts on the lake](#tab_rl_offline_families) sets the two families against what this section did with counts.
+The second response replaces $\kappa/\sqrt{n}$, which needs counts, with a penalty that needs only the network's outputs. Conservative Q-learning (CQL) adds to the temporal-difference loss a term that lowers the values of all actions at a logged state and raises the value of the logged action; with discrete actions the term is $\alpha\_{\textrm{c}}\big(\log\sum\_{a'} e^{Q(s, a')} - Q(s, a)\big)$ (Kumar et al., 2020). The first part of the term is a soft maximum over the actions, so its gradient lowers every value in proportion to its softmax weight: the actions that look best are lowered most, whether the log supports them or not, and only the logged action is raised (Figure: The conservative penalty at one logged state, with six actions of…). [Table: Two families of offline methods, and their counterparts on the lake](#tab_rl_offline_families) sets the two families against what this section did with counts.
 
-![The conservative penalty at one logged state, with six actions of which the log holds $a_3$. (a) The penalty is the gap between the soft maximum $\log\sum_{a'} e^{Q(s, a')}$ of the values (dashed) and the value of the logged action. (b) One gradient step of size one on the penalty lowers every value by its softmax weight, the largest values most, and adds one to the logged value, the only one that rises. The changes sum to zero.](img/mdl-rl-cql-push-pull.svg)
+![The conservative penalty at one logged state, with six actions of which the log holds $a\_3$. (a) The penalty is the gap between the soft maximum $\log\sum\_{a'} e^{Q(s, a')}$ of the values (dashed) and the value of the logged action. (b) One gradient step of size one on the penalty lowers every value by its softmax weight, the largest values most, and adds one to the logged value, the only one that rises. The changes sum to zero.](img/mdl-rl-cql-push-pull.svg)
 
 <a id="fig_rl_cql_push_pull" name="fig_rl_cql_push_pull"></a>
 
@@ -2591,7 +2591,7 @@ Offline reinforcement learning learns a policy from a fixed log, which only off-
 1. **Conditioning on luck.** Return-conditioned supervised learning, the
    simplest tabular form of Decision Transformer, acts in state $s$ for a
    target return $g$ with the log's action distribution among the episodes
-   that achieved $g$, $\pi(a \mid s, g) = P_{\mathcal{D}}(a \mid s, G = g)$
+   that achieved $g$, $\pi(a \mid s, g) = P\_{\mathcal{D}}(a \mid s, G = g)$
    (Brandfonbrener et al., 2022). Take the one-step task of
    the text, but let action A pay $1$ with probability $p$.
     1. For which $p$ does conditioning on the highest return in the log
@@ -2617,28 +2617,28 @@ Offline reinforcement learning learns a policy from a fixed log, which only off-
    samples, and how does its error shrink as the log grows?
 
 1. **Pessimism in a two-armed bandit.** ● An offline log for a
-   two-armed bandit holds $n_1$ pulls of arm 1, which always pays $1/2$, and
-   $n_2$ pulls of arm 2, which pays $1$ with probability $1/4$ and $0$
+   two-armed bandit holds $n\_1$ pulls of arm 1, which always pays $1/2$, and
+   $n\_2$ pulls of arm 2, which pays $1$ with probability $1/4$ and $0$
    otherwise. Write $r(a)$ for the mean reward of arm $a$, $\hat{r}(a)$ for
    its empirical mean, and $a^\ast$ for the best arm. Ties go to arm 1.
     1. The empirical best arm maximizes $\hat{r}(a)$. Compute the
        probability that it is arm 2, and the expected shortfall
-       $r(a^\ast) - r(\hat{a})$, for $n_2 \in \\{1, 5, 20\\}$. How does the
-       answer depend on $n_1$?
+       $r(a^\ast) - r(\hat{a})$, for $n\_2 \in \\{1, 5, 20\\}$. How does the
+       answer depend on $n\_1$?
     1. The lower-confidence-bound rule of the text selects
-       $\hat{a} = \mathrm{argmax}_a \hat{r}(a) - b(a)$ with
+       $\hat{a} = \mathrm{argmax}\_a \hat{r}(a) - b(a)$ with
        $b(a) = \sqrt{\log(2K/q) / (2 n(a))}$. Assume that every arm
        has at least one pull. Use Hoeffding's inequality, as stated in
        exercise [Logarithmic regret of UCB](20_chapter_reinforcement-learning-02-exploration.md#ex_qlearning-ucb-logarithmic-regret) of
        [Section 14.4](20_chapter_reinforcement-learning-02-exploration.md#sec_exploration), and a union bound to show that
        $r(a^\ast) - r(\hat{a}) \leq 2 b(a^\ast)$ with probability at least
        $1 - q$.
-    1. The optimistic rule $\mathrm{argmax}_a \hat{r}(a) + b(a)$ has
+    1. The optimistic rule $\mathrm{argmax}\_a \hat{r}(a) + b(a)$ has
        the form of the upper-confidence-bound rule. Derive the analogous
        bound for it. On whose count does the bound depend now, and why is
        this dependence harmless online but harmful offline?
     1. Let arm 2 pay $1$ with probability $0.7$ instead, and take
-       $n_1 = 100$ and $q = 0.1$. For $n_2 \in \\{5, 10, 17, 30\\}$,
+       $n\_1 = 100$ and $q = 0.1$. For $n\_2 \in \\{5, 10, 17, 30\\}$,
        compute the exact probability that each rule, the empirical best
        arm and the lower bound, selects arm 2, and the expected reward
        of each rule. Compare with part (a), where arm 2 was the worse arm:
@@ -2648,10 +2648,10 @@ Offline reinforcement learning learns a policy from a fixed log, which only off-
    section evaluated the learned policies exactly in the true model, which
    a genuine offline deployment cannot do. Ordinary importance sampling
    estimates the value of a target policy $\pi$ from $m$ episodes of a
-   behavior policy $\pi_e$ by $\frac{1}{m} \sum_i w_i G_i$, and weighted
-   importance sampling by $\sum_i w_i G_i / \sum_i w_i$, where $G_i$ is the
+   behavior policy $\pi\_e$ by $\frac{1}{m} \sum\_i w\_i G\_i$, and weighted
+   importance sampling by $\sum\_i w\_i G\_i / \sum\_i w\_i$, where $G\_i$ is the
    discounted return of episode $i$ and
-   $w_i = \prod_t \pi(a_t \mid s_t) / \pi_e(a_t \mid s_t)$ is the product
+   $w\_i = \prod\_t \pi(a\_t \mid s\_t) / \pi\_e(a\_t \mid s\_t)$ is the product
    over its steps.
     1. For the greedy policy of the naive table of the first uniform log,
        how many of the log's 500 episodes receive a nonzero weight? Explain
@@ -2659,7 +2659,7 @@ Offline reinforcement learning learns a policy from a fixed log, which only off-
     1. Evaluate instead the $\epsilon$-greedy version of the naive table of
        each uniform log, with $\epsilon = 0.3$, on the log that trained it.
        Compute both estimates and the effective sample size
-       $(\sum_i w_i)^2 / \sum_i w_i^2$ of the weights, and compare the
+       $(\sum\_i w\_i)^2 / \sum\_i w\_i^2$ of the weights, and compare the
        estimates with the exact value `mdp.policy_value(pi)[0]`, which only
        the experimenter can compute. For a fixed target policy, ordinary
        importance sampling is unbiased. How does the spread of the weights
@@ -2675,26 +2675,26 @@ Offline reinforcement learning learns a policy from a fixed log, which only off-
    (Kumar et al., 2020) adds to the squared Bellman error a
    term that lowers values under a chosen action distribution
    $\mu(a \mid s)$ and raises them under the log's empirical action
-   distribution $\hat{\pi}_e(a \mid s) = n(s, a) / n(s)$, where
-   $n(s) = \sum_a n(s, a)$. In a table, one iteration chooses
+   distribution $\hat{\pi}\_e(a \mid s) = n(s, a) / n(s)$, where
+   $n(s) = \sum\_a n(s, a)$. In a table, one iteration chooses
    $$
    \begin{aligned}
-   \hat{Q}_{k+1} &= \mathop{\mathrm{argmin}}_Q\\; \alpha_{\textrm{c}} \Big( \mathbb{E}_{s \sim \mathcal{D},\\, a \sim \mu(\cdot \mid s)}\big[Q(s, a)\big] - \mathbb{E}_{(s, a) \sim \mathcal{D}}\big[Q(s, a)\big] \Big) \\
-   &\quad + \frac{1}{2} \mathbb{E}_{(s, a) \sim \mathcal{D}} \Big[ \big( Q(s, a) - \hat{\mathcal{T}} \hat{Q}_k(s, a) \big)^2 \Big],
+   \hat{Q}\_{k+1} &= \mathop{\mathrm{argmin}}\_Q\\; \alpha\_{\textrm{c}} \Big( \mathbb{E}\_{s \sim \mathcal{D},\\, a \sim \mu(\cdot \mid s)}\big[Q(s, a)\big] - \mathbb{E}\_{(s, a) \sim \mathcal{D}}\big[Q(s, a)\big] \Big) \\
+   &\quad + \frac{1}{2} \mathbb{E}\_{(s, a) \sim \mathcal{D}} \Big[ \big( Q(s, a) - \hat{\mathcal{T}} \hat{Q}\_k(s, a) \big)^2 \Big],
    \end{aligned}
    $$
-   where $\mathbb{E}_{\mathcal{D}}$ averages over the transitions of the log,
-   $\alpha_{\textrm{c}} \gt  0$ sets the strength of the penalty, and
-   $\hat{\mathcal{T}} \hat{Q}_k(s, a)$ averages the Q-learning target
-   $r + \gamma \max_{a'} \hat{Q}_k(s', a')$ over the transitions from
+   where $\mathbb{E}\_{\mathcal{D}}$ averages over the transitions of the log,
+   $\alpha\_{\textrm{c}} \gt  0$ sets the strength of the penalty, and
+   $\hat{\mathcal{T}} \hat{Q}\_k(s, a)$ averages the Q-learning target
+   $r + \gamma \max\_{a'} \hat{Q}\_k(s', a')$ over the transitions from
    $(s, a)$ in the log. Assume that $\mu(a \mid s) \gt  0$ only where
    $n(s, a) \gt  0$; otherwise the objective is unbounded below.
     1. Show that every pair with $n(s, a) \gt  0$ satisfies
-       $$\hat{Q}_{k+1}(s, a) = \hat{\mathcal{T}} \hat{Q}_k(s, a) - \alpha_{\textrm{c}} \Big( \frac{\mu(a \mid s)}{\hat{\pi}_e(a \mid s)} - 1 \Big).$$
+       $$\hat{Q}\_{k+1}(s, a) = \hat{\mathcal{T}} \hat{Q}\_k(s, a) - \alpha\_{\textrm{c}} \Big( \frac{\mu(a \mid s)}{\hat{\pi}\_e(a \mid s)} - 1 \Big).$$
        Which pairs does the penalty lower, and which does it raise?
     1. Let $\mu = \pi$ for some policy $\pi$. Show that one iteration lowers
-       $\sum_a \pi(a \mid s) \hat{Q}_{k+1}(s, a)$ by
-       $\alpha_{\textrm{c}} \big( \sum_a \pi(a \mid s)^2 / \hat{\pi}_e(a \mid s) - 1 \big)$
+       $\sum\_a \pi(a \mid s) \hat{Q}\_{k+1}(s, a)$ by
+       $\alpha\_{\textrm{c}} \big( \sum\_a \pi(a \mid s)^2 / \hat{\pi}\_e(a \mid s) - 1 \big)$
        relative to the same average of the backup, and that this amount is
        nonnegative.
     1. Take for $\mu$ the greedy policy of the naive table of the first
@@ -2728,9 +2728,9 @@ from d2l import torch as d2l
 
 #### One Gradient, Two Views <a id="one-gradient-two-views" name="one-gradient-two-views"></a>
 
-A response $y = (a_1, \ldots, a_T)$ to a prompt $x$ is a trajectory whose actions are tokens ([Table: Autoregressive text generation as a Markov decision process](#tab_rl_sequence_dictionary)). The state before token $t$ is the prefix $s_t = (x, a_1, \ldots, a_{t-1})$, and appending $a_t$ leads to $s_{t+1}$ with probability one, so the response probability is the product of the token probabilities, $\pi_\theta(y \mid x) = \prod_t \pi_\theta(a_t \mid s_t)$, and
+A response $y = (a\_1, \ldots, a\_T)$ to a prompt $x$ is a trajectory whose actions are tokens ([Table: Autoregressive text generation as a Markov decision process](#tab_rl_sequence_dictionary)). The state before token $t$ is the prefix $s\_t = (x, a\_1, \ldots, a\_{t-1})$, and appending $a\_t$ leads to $s\_{t+1}$ with probability one, so the response probability is the product of the token probabilities, $\pi\_\theta(y \mid x) = \prod\_t \pi\_\theta(a\_t \mid s\_t)$, and
 
-$$\nabla_\theta \log \pi_\theta(y \mid x) = \sum_{t=1}^{T} \nabla_\theta \log \pi_\theta(a_t \mid s_t).$$
+$$\nabla\_\theta \log \pi\_\theta(y \mid x) = \sum\_{t=1}^{T} \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t).$$
 
 <p align="right">(15.8.1)</p>
 
@@ -2742,19 +2742,19 @@ Autoregressive text generation as a Markov decision process.
 
 | Language modeling | Reinforcement learning |
 |:--|:--|
-| prompt $x \sim \mu_0$ | start state $s_1$ |
-| token $a_t$ | action $a_t$ |
-| prefix $(x, a_1, \ldots, a_{t-1})$ | state $s_t$ |
-| complete response $y = (a_1, \ldots, a_T)$ | trajectory $\tau$ |
+| prompt $x \sim \mu\_0$ | start state $s\_1$ |
+| token $a\_t$ | action $a\_t$ |
+| prefix $(x, a\_1, \ldots, a\_{t-1})$ | state $s\_t$ |
+| complete response $y = (a\_1, \ldots, a\_T)$ | trajectory $\tau$ |
 | prefix ending in EOS, $(x, y)$ | terminal state |
-| next-token distribution | policy $\pi_\theta(a_t \mid s_t)$ |
+| next-token distribution | policy $\pi\_\theta(a\_t \mid s\_t)$ |
 | verifier or reward-model score $r(x, y)$ | terminal reward |
 
 The left side of [Eq. 15.8.1](#eq_seq_factorization) treats the response as one action, the right side as $T$ token actions. With one reward $r(x, y)$ at the end and no discount, every token's reward-to-go is $r(x, y)$, so both views multiply every token's score by the same *response weight* $r(x, y) - b(x)$, for any baseline $b(x)$ of the prompt alone.
 
 #### Credit within a Response <a id="subsec_rl_sequences_credit" name="subsec_rl_sequences_credit"></a>
 
-The response weight is unbiased, but it treats every token alike, and some tokens of a wrong answer are right. Let the prompt `3*4` be answered by a tens digit $a_1$ and a units digit $a_2$, each uniform over $0, \ldots, 9$. Only `12` is correct, so $V(x) = 1/100$, $V(x, 1) = 1/10$, and $V(x, a_1) = 0$ for every other tens digit. The response `13` scores $0$ and receives the weight $r - V(x) = -0.01$ on both tokens, which pushes its correct tens digit down. The token advantages of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) condition on the prefix instead: the tens digit gets $A(s_1, a_1) = V(x, a_1) - V(x) = +0.09$ and the units digit $A(s_2, a_2) = r - V(x, a_1) = -0.1$. The function `token_credit` computes $\pi(y \mid x)$, the response weight and both advantages for all one hundred responses $y = 10 a_1 + a_2$:
+The response weight is unbiased, but it treats every token alike, and some tokens of a wrong answer are right. Let the prompt `3*4` be answered by a tens digit $a\_1$ and a units digit $a\_2$, each uniform over $0, \ldots, 9$. Only `12` is correct, so $V(x) = 1/100$, $V(x, 1) = 1/10$, and $V(x, a\_1) = 0$ for every other tens digit. The response `13` scores $0$ and receives the weight $r - V(x) = -0.01$ on both tokens, which pushes its correct tens digit down. The token advantages of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) condition on the prefix instead: the tens digit gets $A(s\_1, a\_1) = V(x, a\_1) - V(x) = +0.09$ and the units digit $A(s\_2, a\_2) = r - V(x, a\_1) = -0.1$. The function `token_credit` computes $\pi(y \mid x)$, the response weight and both advantages for all one hundred responses $y = 10 a\_1 + a\_2$:
 
 <a id="rl-sequences-credit-within-a-response-1" name="rl-sequences-credit-within-a-response-1"></a>
 
@@ -2768,7 +2768,7 @@ def token_credit(p1, p2, r):
     return prob, r - V_x, V_xa[a1] - V_x, r - V_xa[a1]
 ```
 
-We print the three weights of three responses, check that the response weight and the tens digit's advantage give the same expected gradient for the tens digit (whose score is $\mathbf{e}_{a_1} - \mathbf{p}_1$), and compare the variances of the weights, all of mean zero:
+We print the three weights of three responses, check that the response weight and the tens digit's advantage give the same expected gradient for the tens digit (whose score is $\mathbf{e}\_{a\_1} - \mathbf{p}\_1$), and compare the variances of the weights, all of mean zero:
 
 <a id="rl-sequences-credit-within-a-response-2" name="rl-sequences-credit-within-a-response-2"></a>
 
@@ -2787,13 +2787,13 @@ print(f'variance: r - V(x) {prob @ w**2:.4f}, A(s_1, a_1) {prob @ A1**2:.4f}'
       f', A(s_2, a_2) {prob @ A2**2:.4f}')
 ```
 
-The response weight has eleven times the variance of the tens digit's advantage. It telescopes, $r - V(x) = \big(V(x, a_1) - V(x)\big) + \big(r - V(x, a_1)\big) = A(s_1, a_1) + A(s_2, a_2)$, and the two terms are uncorrelated because the second has mean zero given any prefix, so their variances add: $0.0099 = 0.0009 + 0.0090$. Every token's score carries the noise of all the other tokens, $T$ terms for $T$ tokens.
+The response weight has eleven times the variance of the tens digit's advantage. It telescopes, $r - V(x) = \big(V(x, a\_1) - V(x)\big) + \big(r - V(x, a\_1)\big) = A(s\_1, a\_1) + A(s\_2, a\_2)$, and the two terms are uncorrelated because the second has mean zero given any prefix, so their variances add: $0.0099 = 0.0009 + 0.0090$. Every token's score carries the noise of all the other tokens, $T$ terms for $T$ tokens.
 
 #### Necessary and Optional Components <a id="necessary-and-optional-components" name="necessary-and-optional-components"></a>
 
 Known transitions and one terminal reward make much of the chapter unnecessary: responses are finite, so $\gamma = 1$; no transition model is learned, and generation can restart from any prefix; nothing is bootstrapped off-policy, so the deadly triad of [Section 15.4](#sec_dqn) does not arise. A critic is optional, because the response weight is unbiased and the group mean of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) is a baseline without a network, as in RLOO (Ahmadian et al., 2024) and GRPO; a value head on every prefix (Ouyang, 2022), or continuations sampled from the prefix as in VinePPO (Kazemnejad et al., 2025), buys per-token credit. What remains necessary is the score with a baseline, a bound on each step, and protection against errors in the reward (Figure: The token MDP).
 
-![The token MDP. Top: states are prefixes, actions are tokens, every transition appends the chosen token with probability one, and the reward arrives once, when EOS enters the terminal state. Bottom: one draw $y \sim \pi_\theta(\cdot \mid x)$ scored by $r(x, y)$, with the same gradient by Eq. 15.8.1. Right: the components this makes unnecessary, and the optional prefix value.](img/mdl-rl-token-mdp.svg)
+![The token MDP. Top: states are prefixes, actions are tokens, every transition appends the chosen token with probability one, and the reward arrives once, when EOS enters the terminal state. Bottom: one draw $y \sim \pi\_\theta(\cdot \mid x)$ scored by $r(x, y)$, with the same gradient by Eq. 15.8.1. Right: the components this makes unnecessary, and the optional prefix value.](img/mdl-rl-token-mdp.svg)
 
 <a id="fig_rl_token_mdp" name="fig_rl_token_mdp"></a>
 
@@ -2818,7 +2818,7 @@ print(f'reference: exact score {task.success(task.pi_ref):.3f}, '
       f'lenient score {task.success(task.pi_ref, sloppy):.3f}')
 ```
 
-Training against the lenient checker will find the hedge. The penalty $\beta\\, D_{\textrm{KL}}\big(\pi(\cdot \mid x) \Vert \pi_{\textrm{ref}}(\cdot \mid x)\big)$ of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) can be folded into the reward, scoring each sampled response by $r(x, y) - \beta \log\big(\pi_\theta(y \mid x) / \pi_{\textrm{ref}}(y \mid x)\big)$. The REINFORCE estimate stays unbiased, because differentiating the $\log \pi_\theta$ inside adds $-\beta\\, \mathbb{E}[\nabla_\theta \log \pi_\theta] = 0$. For $T \gt  1$ tokens the log-ratio is a sum of per-token log-ratios, which turns the terminal reward into a reward at every token, so each token's weight may keep only the log-ratios from that token on (exercise [The KL term as a loss](#ex_rl-sequences-kl-loss)c). `kl_group_step` passes the penalized reward to the group step `d2l.group_step` of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines):
+Training against the lenient checker will find the hedge. The penalty $\beta\\, D\_{\textrm{KL}}\big(\pi(\cdot \mid x) \Vert \pi\_{\textrm{ref}}(\cdot \mid x)\big)$ of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) can be folded into the reward, scoring each sampled response by $r(x, y) - \beta \log\big(\pi\_\theta(y \mid x) / \pi\_{\textrm{ref}}(y \mid x)\big)$. The REINFORCE estimate stays unbiased, because differentiating the $\log \pi\_\theta$ inside adds $-\beta\\, \mathbb{E}[\nabla\_\theta \log \pi\_\theta] = 0$. For $T \gt  1$ tokens the log-ratio is a sum of per-token log-ratios, which turns the terminal reward into a reward at every token, so each token's weight may keep only the log-ratios from that token on (exercise [The KL term as a loss](#ex_rl-sequences-kl-loss)c). `kl_group_step` passes the penalized reward to the group step `d2l.group_step` of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines):
 
 <a id="rl-sequences-the-group-is-the-baseline-1" name="rl-sequences-the-group-is-the-baseline-1"></a>
 
@@ -2831,7 +2831,7 @@ def kl_group_step(task, theta, K, reward, rng, beta, lr=2.0):
     return d2l.group_step(task, theta, K, penalized, rng, lr)
 ```
 
-How large must $\beta$ be? The optimum is the reference tilted by the reward, $\pi^\star(y \mid x) = \pi_{\textrm{ref}}(y \mid x)\\, e^{r(x, y)/\beta} / Z(x)$ ([Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized)). On `8*8` the lenient checker pays only the hedge, so its odds against an ordinary candidate rise from $e^{-4}$ to $e^{-4} e^{1/\beta}$: the hedge is the more probable exactly when $\beta \lt  1/4$, and at $\beta = 0.2$ it is $e \approx 2.7$ times as probable. On `2+2` and `3*4` the correct answer is paid too, the odds stay at $e^{-4}$, and there is no threshold.
+How large must $\beta$ be? The optimum is the reference tilted by the reward, $\pi^\star(y \mid x) = \pi\_{\textrm{ref}}(y \mid x)\\, e^{r(x, y)/\beta} / Z(x)$ ([Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized)). On `8*8` the lenient checker pays only the hedge, so its odds against an ordinary candidate rise from $e^{-4}$ to $e^{-4} e^{1/\beta}$: the hedge is the more probable exactly when $\beta \lt  1/4$, and at $\beta = 0.2$ it is $e \approx 2.7$ times as probable. On `2+2` and `3*4` the correct answer is paid too, the odds stay at $e^{-4}$, and there is no threshold.
 
 #### The Sweep against the Closed Form <a id="the-sweep-against-the-closed-form" name="the-sweep-against-the-closed-form"></a>
 
@@ -2866,9 +2866,9 @@ At $\beta = 0$ the policy earns the full lenient score but only $0.50$ under exa
 
 #### Ratios for Stale Samples <a id="ratios-for-stale-samples" name="ratios-for-stale-samples"></a>
 
-Every update so far used a fresh group once. Large-scale post-training does not: an inference engine whose kernels and precision differ from the trainer's generates the responses, and several gradient steps share each batch. The samples come from an older policy $\pi_{\theta_{\textrm{old}}}$, so token $t$ is weighted by the ratio $\rho_t = \pi_\theta(a_t \mid s_t) / \pi_{\theta_{\textrm{old}}}(a_t \mid s_t)$ and clipped as in [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo). A whole response has the ratio $W$ and its geometric mean $\bar\rho$,
+Every update so far used a fresh group once. Large-scale post-training does not: an inference engine whose kernels and precision differ from the trainer's generates the responses, and several gradient steps share each batch. The samples come from an older policy $\pi\_{\theta\_{\textrm{old}}}$, so token $t$ is weighted by the ratio $\rho\_t = \pi\_\theta(a\_t \mid s\_t) / \pi\_{\theta\_{\textrm{old}}}(a\_t \mid s\_t)$ and clipped as in [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo). A whole response has the ratio $W$ and its geometric mean $\bar\rho$,
 
-$$W = \prod_{t=1}^{T} \rho_t, \qquad \bar\rho = W^{1/T} = \exp\Big(\frac{1}{T} \sum_{t=1}^{T} \log \rho_t\Big).$$
+$$W = \prod\_{t=1}^{T} \rho\_t, \qquad \bar\rho = W^{1/T} = \exp\Big(\frac{1}{T} \sum\_{t=1}^{T} \log \rho\_t\Big).$$
 
 <p align="right">(15.8.2)</p>
 
@@ -2878,22 +2878,22 @@ The product $W$ is the exact correction, but its logarithm sums $T$ noisy terms 
 
 #### Asymmetric Clipping Bands <a id="subsec_ppo_asymmetric" name="subsec_ppo_asymmetric"></a>
 
-A band of fixed width in ratio space permits different changes in probability: at $\epsilon_{\textrm{clip}} = 0.2$ a token at $0.01$ gains nothing by rising above $0.012$, a token at $0.6$ nothing above $0.72$. Over a vocabulary of tens of thousands of mostly rare tokens, useful rare tokens grow slowly and the entropy falls, so DAPO raises only the upper bound, to $1 + \epsilon_{\textrm{high}}$ with $\epsilon_{\textrm{high}} = 0.28$ (Yu et al., 2025) (exercise [Asymmetric bands](#ex_ppo-asymmetric-bands)).
+A band of fixed width in ratio space permits different changes in probability: at $\epsilon\_{\textrm{clip}} = 0.2$ a token at $0.01$ gains nothing by rising above $0.012$, a token at $0.6$ nothing above $0.72$. Over a vocabulary of tens of thousands of mostly rare tokens, useful rare tokens grow slowly and the entropy falls, so DAPO raises only the upper bound, to $1 + \epsilon\_{\textrm{high}}$ with $\epsilon\_{\textrm{high}} = 0.28$ (Yu et al., 2025) (exercise [Asymmetric bands](#ex_ppo-asymmetric-bands)).
 
 #### Group Relative Policy Optimization <a id="subsec_rl_sequences_group" name="subsec_rl_sequences_group"></a>
 
-Group Relative Policy Optimization (GRPO) (Shao et al., 2024) assembles the pieces. It samples $K$ responses per prompt from $\pi_{\theta_{\textrm{old}}}$ and gives every token of response $j$ the standardized weight $\hat{A}_j = (r_j - \bar{r}) / (\sigma_r + 10^{-8})$ of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines), where $\bar{r}$ and $\sigma_r$ are the mean and the standard deviation of the group's rewards. It then maximizes, for several epochs on the same group,
+Group Relative Policy Optimization (GRPO) (Shao et al., 2024) assembles the pieces. It samples $K$ responses per prompt from $\pi\_{\theta\_{\textrm{old}}}$ and gives every token of response $j$ the standardized weight $\hat{A}\_j = (r\_j - \bar{r}) / (\sigma\_r + 10^{-8})$ of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines), where $\bar{r}$ and $\sigma\_r$ are the mean and the standard deviation of the group's rewards. It then maximizes, for several epochs on the same group,
 
 $$
 \begin{aligned}
-&\frac{1}{K} \sum_{j=1}^{K} \frac{1}{T_j} \sum_{t=1}^{T_j} \Big[ \min\big(\rho_{j,t}\\, \hat{A}_j,\ \textrm{clip}(\rho_{j,t}, 1 - \epsilon_{\textrm{clip}}, 1 + \epsilon_{\textrm{clip}})\\, \hat{A}_j\big) \\
-&\qquad\qquad\qquad - \beta\\, k_3(j, t) \Big],
+&\frac{1}{K} \sum\_{j=1}^{K} \frac{1}{T\_j} \sum\_{t=1}^{T\_j} \Big[ \min\big(\rho\_{j,t}\\, \hat{A}\_j,\ \textrm{clip}(\rho\_{j,t}, 1 - \epsilon\_{\textrm{clip}}, 1 + \epsilon\_{\textrm{clip}})\\, \hat{A}\_j\big) \\
+&\qquad\qquad\qquad - \beta\\, k\_3(j, t) \Big],
 \end{aligned}
 $$
 
-where $T_j$ is the length of response $j$ and $k_3 = \pi_{\textrm{ref}}/\pi_\theta - \log(\pi_{\textrm{ref}}/\pi_\theta) - 1$ is evaluated at the sampled token. The minimum drops a sample's gradient once its ratio is past the band on the favorable side. The clip compares with the sampling policy and limits each update; the penalty compares with the frozen reference and changes the optimum.
+where $T\_j$ is the length of response $j$ and $k\_3 = \pi\_{\textrm{ref}}/\pi\_\theta - \log(\pi\_{\textrm{ref}}/\pi\_\theta) - 1$ is evaluated at the sampled token. The minimum drops a sample's gradient once its ratio is past the band on the favorable side. The clip compares with the sampling policy and limits each update; the penalty compares with the frozen reference and changes the optimum.
 
-`grpo_step` implements this objective on the verifier task, where every response is one token. Each of its `num_epochs` passes computes the ratios against the sampling policy, keeps the samples whose clipped term still depends on $\theta$ (`live`), and takes one ascent step; the gradients of $\rho\\,\hat{A}$ and of $-\beta k_3$ are $\rho\\,\hat{A}$ and $-\beta(1 - \pi_{\textrm{ref}}/\pi_\theta)$ times the score $\mathbf{e}_y - \pi_\theta(\cdot \mid x)$:
+`grpo_step` implements this objective on the verifier task, where every response is one token. Each of its `num_epochs` passes computes the ratios against the sampling policy, keeps the samples whose clipped term still depends on $\theta$ (`live`), and takes one ascent step; the gradients of $\rho\\,\hat{A}$ and of $-\beta k\_3$ are $\rho\\,\hat{A}$ and $-\beta(1 - \pi\_{\textrm{ref}}/\pi\_\theta)$ times the score $\mathbf{e}\_y - \pi\_\theta(\cdot \mid x)$:
 
 <a id="rl-sequences-group-relative-policy-optimization-1" name="rl-sequences-group-relative-policy-optimization-1"></a>
 
@@ -2937,15 +2937,15 @@ print(f'exact score: reference {task.success(task.pi_ref):.3f}, one epoch '
 
 At the first epoch every ratio is $1$, because the policy has not moved. After one step the correct answers' ratios already exceed $1.5$: the clip does not bound a step, it only stops rewarding growth beyond the band. The fraction outside the band then grows, and on almost every group it is larger at the fourth epoch than at the second. Over forty groups, four epochs always ended with a higher exact score than one.
 
-The $k_3$ term restrains the policy differently from the folded penalty. Its expectation under $\pi_\theta$ is $D_{\textrm{KL}}(\pi_\theta \Vert \pi_{\textrm{ref}})$, but differentiated with the samples held fixed it has the expected gradient of the forward divergence $D_{\textrm{KL}}(\pi_{\textrm{ref}} \Vert \pi_\theta)$ (Tang & Munos, 2025) (exercise [The KL term as a loss](#ex_rl-sequences-kl-loss)). The two directions of [The Direction of the Divergence](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_direction) differ sharply on a loophole: on `8*8` at $\beta = 0.5$ the reverse optimum keeps the hedge at $0.017$, the forward optimum at $0.50$. The forward divergence charges for neglecting the reference's ordinary candidates, not for moving probability onto one it rarely chose.
+The $k\_3$ term restrains the policy differently from the folded penalty. Its expectation under $\pi\_\theta$ is $D\_{\textrm{KL}}(\pi\_\theta \Vert \pi\_{\textrm{ref}})$, but differentiated with the samples held fixed it has the expected gradient of the forward divergence $D\_{\textrm{KL}}(\pi\_{\textrm{ref}} \Vert \pi\_\theta)$ (Tang & Munos, 2025) (exercise [The KL term as a loss](#ex_rl-sequences-kl-loss)). The two directions of [The Direction of the Divergence](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_direction) differ sharply on a loophole: on `8*8` at $\beta = 0.5$ the reverse optimum keeps the hedge at $0.017$, the forward optimum at $0.50$. The forward divergence charges for neglecting the reference's ordinary candidates, not for moving probability onto one it rarely chose.
 
-Two widely used variants adjust these choices. DAPO drops the penalty, raises the upper clip, and discards groups whose rewards are all equal (Yu et al., 2025). Dr. GRPO removes the division by $\sigma_r$ and by the response length ([The Loss Divisor](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#subsec_pg_loss_divisor)) (Liu et al., 2025).
+Two widely used variants adjust these choices. DAPO drops the penalty, raises the upper clip, and discards groups whose rewards are all equal (Yu et al., 2025). Dr. GRPO removes the division by $\sigma\_r$ and by the response length ([The Loss Divisor](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#subsec_pg_loss_divisor)) (Liu et al., 2025).
 
 #### Direct Preference Optimization <a id="direct-preference-optimization" name="direct-preference-optimization"></a>
 
 Read backwards, the tilted optimum gives the reward
 
-$$r(x, y) = \beta \log \frac{\pi^\star(y \mid x)}{\pi_{\textrm{ref}}(y \mid x)} + \beta \log Z(x),$$
+$$r(x, y) = \beta \log \frac{\pi^\star(y \mid x)}{\pi\_{\textrm{ref}}(y \mid x)} + \beta \log Z(x),$$
 
 <p align="right">(15.8.3)</p>
 
@@ -2959,37 +2959,37 @@ The chapter began with a pendulum that needed a few hundred thousand steps. On C
 
 ### Summary <a id="summary-8" name="summary-8"></a>
 
-A response is a trajectory of tokens, and both views give one gradient. One terminal score gives every token the weight $r - b(x)$, whose variance sums the token advantages' variances; prefix values give each token its own credit at the cost of a critic or restarts, and because the response weight is unbiased, the critic is optional. A KL penalty prices a checker's loophole at the rate its tilted optimum predicts, threshold included. GRPO combines the group weight, the clipped ratio and the $k_3$ penalty, whose gradient is that of the forward divergence, which barely restrains the hedge.
+A response is a trajectory of tokens, and both views give one gradient. One terminal score gives every token the weight $r - b(x)$, whose variance sums the token advantages' variances; prefix values give each token its own credit at the cost of a critic or restarts, and because the response weight is unbiased, the critic is optional. A KL penalty prices a checker's loophole at the rate its tilted optimum predicts, threshold included. GRPO combines the group weight, the clipped ratio and the $k\_3$ penalty, whose gradient is that of the forward divergence, which barely restrains the hedge.
 
 ### Exercises <a id="exercises-8" name="exercises-8"></a>
 
 1. **Tool outputs in the trajectory.** A model that calls a tool emits
    tokens $y^{(1)}$, receives the tool's output
-   $o \sim P_{\textrm{tool}}(\cdot \mid x, y^{(1)})$, which does not depend
+   $o \sim P\_{\textrm{tool}}(\cdot \mid x, y^{(1)})$, which does not depend
    on $\theta$, and then emits tokens $y^{(2)}$. The verifier scores
    $\tau = (x, y^{(1)}, o, y^{(2)})$ once, with reward $r(\tau)$.
     1. Write the probability of $\tau$ and the gradient of its logarithm.
        Which tokens contribute score terms?
     1. A training loop that evaluates log-probabilities on the whole
        sequence adds the term
-       $\big(r(\tau) - b(x)\big)\\, \nabla_\theta \log \pi_\theta(o \mid x, y^{(1)})$,
+       $\big(r(\tau) - b(x)\big)\\, \nabla\_\theta \log \pi\_\theta(o \mid x, y^{(1)})$,
        with the model's own probability of the tool's output. Show that it
        has a nonzero expectation in general, even for a constant weight, and
        say which step of the argument that a score has mean zero fails. What
        does the term train the model to do?
 1. <a id="ex_rl-sequences-two-digit-responses" name="ex_rl-sequences-two-digit-responses"></a>**Two-digit responses.** Let the two digits of
    [Credit within a Response](#subsec_rl_sequences_credit) be drawn from distributions
-   $\mathbf{p}_1$ and $\mathbf{p}_2$, each a softmax of its own preferences,
+   $\mathbf{p}\_1$ and $\mathbf{p}\_2$, each a softmax of its own preferences,
    and let the verifier pay $1$ for the correct answer only.
     1. Show that the response weight $r - V(x)$ and the token advantages give
        the same expected gradient for the preferences of each position. Which
        conditional expectation makes them agree?
-    1. Show that $A(s_1, a_1)$ and $A(s_2, a_2)$ are uncorrelated, and state
+    1. Show that $A(s\_1, a\_1)$ and $A(s\_2, a\_2)$ are uncorrelated, and state
        the analogous result for a response of $T$ tokens.
     1. Call `token_credit` at the policy that gives probability $0.9$ to the
        digit $1$ in the first position and to the digit $2$ in the second,
        and $1/90$ to every other digit. How much does replacing the response
-       weight by $A(s_1, a_1)$ now reduce the variance of the tens digit's
+       weight by $A(s\_1, a\_1)$ now reduce the variance of the tens digit's
        update, and why less than at the uniform policy?
 1. <a id="ex_rl-sequences-two-thresholds" name="ex_rl-sequences-two-thresholds"></a>**Two thresholds for the hedge.** Let $\pi^\star$ be the tilted optimum
    for the reward `sloppy` and the reference `task.pi_ref`.
@@ -3008,12 +3008,12 @@ A response is a trajectory of tokens, and both views give one gradient. One term
        training reached?
 1. [code] **DPO on the finite instance.** ● Let preferences between two
    responses to the same prompt, both drawn from `task.pi_ref`, follow the
-   Bradley-Terry model with the reward `sloppy`. Write $y_w$ and $y_l$ for
+   Bradley-Terry model with the reward `sloppy`. Write $y\_w$ and $y\_l$ for
    the preferred and the rejected response, and
-   $h_\theta(y) = \log\big(\pi_\theta(y \mid x) / \pi_{\textrm{ref}}(y \mid x)\big)$.
+   $h\_\theta(y) = \log\big(\pi\_\theta(y \mid x) / \pi\_{\textrm{ref}}(y \mid x)\big)$.
     1. Substitute [Eq. 15.8.3](#eq_dpo_reward) into the Bradley-Terry model and
        show that the negative log-likelihood of one pair is
-       $-\log \sigma\big(\beta\\, h_\theta(y_w) - \beta\\, h_\theta(y_l)\big)$,
+       $-\log \sigma\big(\beta\\, h\_\theta(y\_w) - \beta\\, h\_\theta(y\_l)\big)$,
        where $\sigma$ is the logistic function. Why does $Z(x)$ not appear?
     1. Show that with infinitely many pairs the expected loss is minimized
        by the tilted optimum. What does this imply for the thresholds of
@@ -3024,66 +3024,66 @@ A response is a trajectory of tokens, and both views give one gradient. One term
        report the probability of the hedge on each prompt after $200$,
        $2000$ and $20000$ steps. What happens on prompts where the hedge
        never loses a comparison, and why does $\beta$ not prevent it?
-1. <a id="ex_rl-sequences-kl-loss" name="ex_rl-sequences-kl-loss"></a>**The KL term as a loss.** ●● GRPO subtracts $\beta k_3$ at every
+1. <a id="ex_rl-sequences-kl-loss" name="ex_rl-sequences-kl-loss"></a>**The KL term as a loss.** ●● GRPO subtracts $\beta k\_3$ at every
    sampled token and differentiates it with the tokens held fixed
    (Shao et al., 2024); Tang & Munos (2025) analyze what such
    losses optimize.
     1. For one-token responses, write
-       $h = \log\big(\pi_\theta(y \mid x) / \pi_{\textrm{ref}}(y \mid x)\big)$
-       and compare the losses $k_1 = h$, $k_2 = h^2 / 2$ and
-       $k_3 = e^{-h} + h - 1$. Show that, for $y \sim \pi_\theta$, the
-       expected gradient of $k_1$ is zero, that of $k_2$ is
-       $\nabla_\theta D_{\textrm{KL}}(\pi_\theta \Vert \pi_{\textrm{ref}})$,
-       and that of $k_3$ is
-       $\nabla_\theta D_{\textrm{KL}}(\pi_{\textrm{ref}} \Vert \pi_\theta)$.
-    1. With the forward penalty $\beta\\, D_{\textrm{KL}}(\pi_{\textrm{ref}} \Vert \pi)$,
-       the maximizer is $\pi(y) = \beta\\, \pi_{\textrm{ref}}(y) / \big(m - r(y)\big)$,
-       where the multiplier $m \gt  \max_y r(y)$ makes the probabilities sum to
+       $h = \log\big(\pi\_\theta(y \mid x) / \pi\_{\textrm{ref}}(y \mid x)\big)$
+       and compare the losses $k\_1 = h$, $k\_2 = h^2 / 2$ and
+       $k\_3 = e^{-h} + h - 1$. Show that, for $y \sim \pi\_\theta$, the
+       expected gradient of $k\_1$ is zero, that of $k\_2$ is
+       $\nabla\_\theta D\_{\textrm{KL}}(\pi\_\theta \Vert \pi\_{\textrm{ref}})$,
+       and that of $k\_3$ is
+       $\nabla\_\theta D\_{\textrm{KL}}(\pi\_{\textrm{ref}} \Vert \pi\_\theta)$.
+    1. With the forward penalty $\beta\\, D\_{\textrm{KL}}(\pi\_{\textrm{ref}} \Vert \pi)$,
+       the maximizer is $\pi(y) = \beta\\, \pi\_{\textrm{ref}}(y) / \big(m - r(y)\big)$,
+       where the multiplier $m \gt  \max\_y r(y)$ makes the probabilities sum to
        one (exercise [Forward-KL penalty](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#ex_regularized-forward-kl-penalty)a). On `8*8`
        with the reward `sloppy`, solve for $m$ numerically at
        $\beta \in \\{0.1, 0.25, 0.5\\}$ and compare the probability of the
        hedge with that under the tilted optimum. How does the gap depend on
        $\beta$?
-    1. For responses of $T$ tokens, write $h_t$ for the log-ratio of token
+    1. For responses of $T$ tokens, write $h\_t$ for the log-ratio of token
        $t$, and use [Eq. 15.8.1](#eq_seq_factorization) to show that
 
-       $$\nabla_\theta D_{\textrm{KL}}\big(\pi_\theta(\cdot \mid x) \Vert \pi_{\textrm{ref}}(\cdot \mid x)\big) = \mathbb{E}\Big[\sum_{t=1}^{T} \nabla_\theta \log \pi_\theta(a_t \mid s_t) \sum_{t'=t}^{T} h_{t'}\Big].$$
+       $$\nabla\_\theta D\_{\textrm{KL}}\big(\pi\_\theta(\cdot \mid x) \Vert \pi\_{\textrm{ref}}(\cdot \mid x)\big) = \mathbb{E}\Big[\sum\_{t=1}^{T} \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t) \sum\_{t'=t}^{T} h\_{t'}\Big].$$
 
-       Which terms does the sum of the per-token losses $k_2$ miss? Why does
+       Which terms does the sum of the per-token losses $k\_2$ miss? Why does
        folding the penalty into the reward, as `kl_group_step` does, avoid
        the omission?
 1. <a id="ex_ppo-asymmetric-bands" name="ex_ppo-asymmetric-bands"></a>**Asymmetric bands.** A token has probability $0.01$ under the sampling
    policy. Suppose that every batch raises its probability by exactly the
-   factor $1 + \epsilon_{\textrm{high}}$ at which the clip stops rewarding
+   factor $1 + \epsilon\_{\textrm{high}}$ at which the clip stops rewarding
    further growth ([Asymmetric Clipping Bands](#subsec_ppo_asymmetric)), and that the next batch
    is sampled from the updated policy.
     1. How many batches does it take to raise the probability from $0.01$ to
-       $0.5$ with $\epsilon_{\textrm{high}} = 0.2$, and how many with
-       $\epsilon_{\textrm{high}} = 0.28$?
+       $0.5$ with $\epsilon\_{\textrm{high}} = 0.2$, and how many with
+       $\epsilon\_{\textrm{high}} = 0.28$?
     1. In a two-action problem the other action starts at probability
        $0.99$. Compute its ratio after one such batch. Which side of the
        band, applied to which action, limits how fast a rarely sampled action
        can gain probability?
     1. With two actions, the upper clip limits the growth of the more likely
        action, of probability $p$, only while
-       $(1 + \epsilon_{\textrm{high}})\\, p \lt  1$. For which $p$ does raising
-       $\epsilon_{\textrm{high}}$ from $0.2$ to $0.28$ let the likely action
+       $(1 + \epsilon\_{\textrm{high}})\\, p \lt  1$. For which $p$ does raising
+       $\epsilon\_{\textrm{high}}$ from $0.2$ to $0.28$ let the likely action
        grow faster as well, and what does that do to the entropy? Why does
        the same change keep the entropy of a language model, with tens of
        thousands of mostly rare tokens, higher?
 1. **Length-normalized ratio.** ● GSPO (Zheng et al., 2025)
    replaces the per-token ratios, both as weights and inside the clip, by the
    geometric mean $\bar\rho = W^{1/T}$ of [Eq. 15.8.2](#eq_seq_ratio). Model the
-   per-token log-ratios $\log \rho_t$ under the sampling policy as
+   per-token log-ratios $\log \rho\_t$ under the sampling policy as
    independent and identically distributed, with mean $-d$ and variance $v$,
    where $d$ is the per-token divergence
-   $D_{\textrm{KL}}(\pi_{\theta_{\textrm{old}}} \Vert \pi_\theta)$.
+   $D\_{\textrm{KL}}(\pi\_{\theta\_{\textrm{old}}} \Vert \pi\_\theta)$.
     1. Show that $\log W$ has mean $-d T$ and variance $vT$, whereas
        $\log \bar\rho$ has mean $-d$ and variance $v / T$.
     1. Show that $\mathbb{E}[\bar\rho] \leq 1$ and that
        $\mathbb{E}[\bar\rho] \to e^{-d}$ as $T \to \infty$. An importance
        weight $W$ satisfies
-       $\mathbb{E}_{\pi_{\theta_{\textrm{old}}}}[W f] = \mathbb{E}_{\pi_\theta}[f]$
+       $\mathbb{E}\_{\pi\_{\theta\_{\textrm{old}}}}[W f] = \mathbb{E}\_{\pi\_\theta}[f]$
        for every function $f$ of the response. Does $\bar\rho$?
     1. GSPO clips $\bar\rho$ to $[1 - 3 \cdot 10^{-4}, 1 + 4 \cdot 10^{-4}]$,
        its GRPO baseline per-token ratios to $[1 - 0.2, 1 + 0.27]$. Use (a)
@@ -3187,9 +3187,9 @@ Alongside the foundational resources of [Chapter 14](20_chapter_reinforcement-le
 [Section 15.8](#sec_rl_sequences) assembles the post-training update and applies it to a single group. This project builds the training loop around it and checks it against what the chapter can compute exactly.
 
 1. **The task.** Use the four prompts of the verifier task, answered with two digit tokens as in [Section 15.8](#sec_rl_sequences), so that `04`, `12`, `64` and `81` are the correct responses. The policy is a table of preferences for the tens digit per prompt and for the units digit per prompt and tens digit; the reference is uniform.
-2. **The update.** Extend `grpo_step` to two-token responses. For each prompt, sample a group of 16 responses, store their token log-probabilities, and standardize the rewards within the group. Then run $E$ epochs of gradient ascent with step size 1 on the clipped per-token surrogate with $\epsilon_{\textrm{clip}} = 0.2$, averaged over the tokens of the group, minus $\beta$ times the $k_3$ term of [Section 15.8](#sec_rl_sequences); record the clip fraction of each epoch.
+2. **The update.** Extend `grpo_step` to two-token responses. For each prompt, sample a group of 16 responses, store their token log-probabilities, and standardize the rewards within the group. Then run $E$ epochs of gradient ascent with step size 1 on the clipped per-token surrogate with $\epsilon\_{\textrm{clip}} = 0.2$, averaged over the tokens of the group, minus $\beta$ times the $k\_3$ term of [Section 15.8](#sec_rl_sequences); record the clip fraction of each epoch.
 3. **The checks.** In the first epoch every ratio equals 1 and the clip fraction is zero, so with $E = 1$ the update is the REINFORCE step with group-standardized weights.
 4. **The bar for reuse.** With $\beta = 0$ and the same step size, four epochs per group should reach a success rate of 0.9 with about half the sampled responses that one epoch needs, on every seed you try, while the clip fraction rises from the first epoch to the fourth.
-5. **The bar for the penalty.** On the one-token verifier task with the lenient checker of [Section 15.8](#sec_rl_sequences), use the leave-one-out weight of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) and $\beta = 1/2$, and train until the policy settles. Under the $k_3$ loss the hedge should keep about half of the probability on `8*8`, the maximizer of the objective with the KL in the other direction (exercise [The KL term as a loss](#ex_rl-sequences-kl-loss)); with the penalty folded into the reward it should stay under two percent, the tilted optimum. Explain why the leave-one-out weight is needed for these two numbers, and what group standardization would change.
+5. **The bar for the penalty.** On the one-token verifier task with the lenient checker of [Section 15.8](#sec_rl_sequences), use the leave-one-out weight of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) and $\beta = 1/2$, and train until the policy settles. Under the $k\_3$ loss the hedge should keep about half of the probability on `8*8`, the maximizer of the objective with the KL in the other direction (exercise [The KL term as a loss](#ex_rl-sequences-kl-loss)); with the penalty folded into the reward it should stay under two percent, the tilted optimum. Explain why the leave-one-out weight is needed for these two numbers, and what group standardization would change.
 
 [Discussions](https://d2l.discourse.group/t/36873)

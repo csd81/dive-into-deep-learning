@@ -16,41 +16,41 @@ Notation for the dynamics chapter.
 | Symbol | Meaning | First used in |
 |----------|----------------|------|
 | $\mathbf x(t)\in\mathbb R^d$, $\dot{\mathbf x}$ | state, its time derivative | [Section 38.1](#sec_mdl-odes-solvers) |
-| $\mathbf x_0$ | state at $t=0$: the start of a trajectory; for a noising process, a data point | [Section 38.1](#sec_mdl-odes-solvers) |
+| $\mathbf x\_0$ | state at $t=0$: the start of a trajectory; for a noising process, a data point | [Section 38.1](#sec_mdl-odes-solvers) |
 | $\mathbf f(\mathbf x,t)$ | vector field of an ODE; drift of an SDE | [Section 38.1](#sec_mdl-odes-solvers); [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
-| $\Phi_t$; $\Phi_{s\to t}$ | flow map, $\Phi_t(\mathbf x_0)=\mathbf x(t)$; the map from the state at time $s$ to the state at time $t$ | [Section 38.1](#sec_mdl-odes-solvers) |
+| $\Phi\_t$; $\Phi\_{s\to t}$ | flow map, $\Phi\_t(\mathbf x\_0)=\mathbf x(t)$; the map from the state at time $s$ to the state at time $t$ | [Section 38.1](#sec_mdl-odes-solvers) |
 | $L$ | Lipschitz constant of $\mathbf f$ | [Section 38.1](#sec_mdl-odes-solvers) |
 | $T$ | final time (horizon) | [Section 38.1](#sec_mdl-odes-solvers) |
-| $\mathbf A$; $\lambda_j=a_j+\mathrm i\\,b_j$; $\mathbf V$, $\boldsymbol\Lambda$ | matrix of a linear field $\dot{\mathbf x}=\mathbf A\mathbf x$; its eigenvalues; matrix of eigenvectors, diagonal matrix of eigenvalues | [Section 38.1](#sec_mdl-odes-solvers) |
+| $\mathbf A$; $\lambda\_j=a\_j+\mathrm i\\,b\_j$; $\mathbf V$, $\boldsymbol\Lambda$ | matrix of a linear field $\dot{\mathbf x}=\mathbf A\mathbf x$; its eigenvalues; matrix of eigenvectors, diagonal matrix of eigenvalues | [Section 38.1](#sec_mdl-odes-solvers) |
 | $\lambda$ | an eigenvalue of $\mathbf A$ or of a Jacobian; for the reverse-time samplers, the multiple $\lambda g$ of the noise amplitude that they inject | [Section 38.1](#sec_mdl-odes-solvers); [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow) |
 | $\mathbf K$ | matrix $\left(\begin{smallmatrix}0&-1\\\\1&0\end{smallmatrix}\right)$ of the rotation $\dot{\mathbf x}=\mathbf K\mathbf x$ | [Section 38.1](#sec_mdl-odes-solvers) |
 | $\mathbf J$ | Jacobian of $\mathbf f$ | [Section 38.1](#sec_mdl-odes-solvers) |
 | $\mathbf x^\star$ | fixed point of a field, $\mathbf f(\mathbf x^\star)=\mathbf 0$; for a gradient flow, a critical point of the loss | [Section 38.1](#sec_mdl-odes-solvers) |
 | $\mathbf u(t)$, $\mathbf B$ | an input and its matrix, in $\dot{\mathbf x}=\mathbf A\mathbf x+\mathbf B\mathbf u(t)$ | [Section 38.1](#sec_mdl-odes-solvers) |
-| $h$, $t_n=nh$, $\mathbf x_n$ | step size (written $\Delta t$ in [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) and [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow)), time grid, state at $t_n$ (exact, or a solver's iterate) | [Section 38.1](#sec_mdl-odes-solvers); [Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta) |
-| $\bar{\mathbf A}$, $\bar{\mathbf B}$ | exact step with the input held over $h$, $\mathbf x_{n+1}=\bar{\mathbf A}\mathbf x_n+\bar{\mathbf B}\mathbf u_n$ | [Section 38.1](#sec_mdl-odes-solvers) |
+| $h$, $t\_n=nh$, $\mathbf x\_n$ | step size (written $\Delta t$ in [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) and [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow)), time grid, state at $t\_n$ (exact, or a solver's iterate) | [Section 38.1](#sec_mdl-odes-solvers); [Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta) |
+| $\bar{\mathbf A}$, $\bar{\mathbf B}$ | exact step with the input held over $h$, $\mathbf x\_{n+1}=\bar{\mathbf A}\mathbf x\_n+\bar{\mathbf B}\mathbf u\_n$ | [Section 38.1](#sec_mdl-odes-solvers) |
 | $R(z)$, $z=h\lambda$ | stability function of a solver | [Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta) |
-| $\varepsilon_n$ | global error $\lVert\mathbf x_n-\mathbf x(t_n)\rVert$ | [Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta) |
+| $\varepsilon\_n$ | global error $\lVert\mathbf x\_n-\mathbf x(t\_n)\rVert$ | [Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta) |
 | $\mathcal L$, $\eta$, $\mathbf H$ | loss, learning rate, Hessian | [Section 38.1](#sec_mdl-odes-solvers); [Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta) |
 | $N$ | number of steps to the final time: solver steps $n=1,\ldots,N$ with $Nh=T$ (the first two sections write $n$ for this number as well); in [Section 38.6](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-matching-diffusion-flow) also the noise levels $t=1,\ldots,N$ of DDPM | [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf) |
 | $\boldsymbol\theta$ | network parameters | [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf) |
 | $\mathbf a(t)$ | adjoint state | [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf) |
-| $p_t$ | density of the state at time $t$ | [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf) |
-| $\boldsymbol\epsilon$ | in [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf), the random probe of the trace estimator; from [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) on, standard Gaussian noise, as in $\mathbf x_t=\alpha_t\mathbf x_0+\sigma_t\boldsymbol\epsilon$, which [Section 38.7](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching-transport) also writes $\mathbf x_1$, the noise endpoint | [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf); [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
-| $\mathbf X_t$ ($X_t$ in one dimension) | state of a stochastic process at time $t$, a random variable; $\mathbf x$ is a value it takes | [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
-| $\mathbf W_t$ | Brownian motion | [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
+| $p\_t$ | density of the state at time $t$ | [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf) |
+| $\boldsymbol\epsilon$ | in [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf), the random probe of the trace estimator; from [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) on, standard Gaussian noise, as in $\mathbf x\_t=\alpha\_t\mathbf x\_0+\sigma\_t\boldsymbol\epsilon$, which [Section 38.7](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching-transport) also writes $\mathbf x\_1$, the noise endpoint | [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf); [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
+| $\mathbf X\_t$ ($X\_t$ in one dimension) | state of a stochastic process at time $t$, a random variable; $\mathbf x$ is a value it takes | [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
+| $\mathbf W\_t$ | Brownian motion | [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
 | $g$, $g(t)$; $\mathbf G$ | noise amplitude of an SDE (its diffusion coefficient), constant or varying in time; noise matrix | [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
 | $\theta$ | rate of the OU process $dX=-\theta X\\,dt+g\\,dW$; in the scalar example of [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf), the parameter of $\dot x=\theta x$ | [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf); [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
-| $\alpha_t$, $\sigma_t$ | mean factor and standard deviation of $\mathbf X_t$ given $\mathbf X_0$; $\sigma_t$ is the noise level | [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
+| $\alpha\_t$, $\sigma\_t$ | mean factor and standard deviation of $\mathbf X\_t$ given $\mathbf X\_0$; $\sigma\_t$ is the noise level | [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
 | $\phi$ | a smooth function of the state: the function in Itô's lemma and the test function behind the Fokker--Planck equation (elsewhere an angle) | [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
 | $\psi$ | a smooth scalar field, in the vector-calculus preliminaries | [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow) |
-| $\mathbf s_t=\nabla\log p_t$; $\mathbf s_{\boldsymbol\theta}$ | score; learned score | [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow); [Section 38.6](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-matching-diffusion-flow) |
-| $\mathbf u_t$; $\mathbf u_{\boldsymbol\theta}$ | velocity that transports $p_t$ (the probability-flow velocity), unrelated to the input $\mathbf u(t)$; learned velocity | [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow); [Section 38.7](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching-transport) |
+| $\mathbf s\_t=\nabla\log p\_t$; $\mathbf s\_{\boldsymbol\theta}$ | score; learned score | [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow); [Section 38.6](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-matching-diffusion-flow) |
+| $\mathbf u\_t$; $\mathbf u\_{\boldsymbol\theta}$ | velocity that transports $p\_t$ (the probability-flow velocity), unrelated to the input $\mathbf u(t)$; learned velocity | [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow); [Section 38.7](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching-transport) |
 | $\mathbf j$ | probability current | [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow) |
 | $\bar t=T-t$ | reversed clock | [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow) |
-| $w_k$, $r_k(\mathbf x)$, $v_k$ | mixture weights, responsibilities, component variances | [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow) |
-| $\beta(t)$; $\beta_t$, $\bar\alpha_t$ | rate of the variance-preserving SDE; noise schedule of DDPM, about $\beta(t)$ times the step (written $\beta_k$ in [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes)), and its running product $\bar\alpha_t=\prod_{s\le t}(1-\beta_s)$, which is our $\alpha_t^2$ | [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes); [Section 38.6](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-matching-diffusion-flow) |
-| $\bar{\mathbf x}_t$, $\bar\sigma_t$ | DDIM coordinates: the rescaled point $\mathbf x_t/\sqrt{\bar\alpha_t}$ and its ratio of noise to signal $\sqrt{(1-\bar\alpha_t)/\bar\alpha_t}$ | [Section 38.6](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-matching-diffusion-flow) |
+| $w\_k$, $r\_k(\mathbf x)$, $v\_k$ | mixture weights, responsibilities, component variances | [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow) |
+| $\beta(t)$; $\beta\_t$, $\bar\alpha\_t$ | rate of the variance-preserving SDE; noise schedule of DDPM, about $\beta(t)$ times the step (written $\beta\_k$ in [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes)), and its running product $\bar\alpha\_t=\prod\_{s\le t}(1-\beta\_s)$, which is our $\alpha\_t^2$ | [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes); [Section 38.6](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-matching-diffusion-flow) |
+| $\bar{\mathbf x}\_t$, $\bar\sigma\_t$ | DDIM coordinates: the rescaled point $\mathbf x\_t/\sqrt{\bar\alpha\_t}$ and its ratio of noise to signal $\sqrt{(1-\bar\alpha\_t)/\bar\alpha\_t}$ | [Section 38.6](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-matching-diffusion-flow) |
 | $w(t)$; $\gamma$ | weight of noise level $t$ in the loss; guidance scale | [Section 38.6](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-matching-diffusion-flow) |
 | $\pi$ | coupling: a joint law of pairs of data and noise, also called a pairing | [Section 38.7](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching-transport) |
 | $\mathrm i$, $\mathbf I$ | imaginary unit (upright), identity matrix | throughout |
@@ -106,13 +106,13 @@ from d2l import torch as d2l
 
 The simplest motion is *decay*. The rule "move toward zero at a speed
 proportional to the distance" is the equation $\dot x=-x$, where the dot is
-the derivative in time. Its solution from $x(0)=x_0$ is
+the derivative in time. Its solution from $x(0)=x\_0$ is
 
 $$
-x(t)=e^{-t}x_0,
+x(t)=e^{-t}x\_0,
 $$
 
-as differentiating shows: $\dot x=-e^{-t}x_0=-x$. Each unit of time
+as differentiating shows: $\dot x=-e^{-t}x\_0=-x$. Each unit of time
 multiplies the distance to the origin by $e^{-1}\approx0.37$.
 
 Next comes *rotation*. In the plane, let the velocity be the position
@@ -124,8 +124,8 @@ $$
 \mathbf K=\begin{pmatrix}0&-1\\\\1&0\end{pmatrix},
 $$
 
-that is $\dot x_1=-x_2$ and $\dot x_2=x_1$. The velocity is perpendicular to
-the position, because $\mathbf x^\top\mathbf K\mathbf x=-x_1x_2+x_2x_1=0$, so
+that is $\dot x\_1=-x\_2$ and $\dot x\_2=x\_1$. The velocity is perpendicular to
+the position, because $\mathbf x^\top\mathbf K\mathbf x=-x\_1x\_2+x\_2x\_1=0$, so
 the length of $\mathbf x$ never changes:
 
 $$
@@ -150,8 +150,8 @@ $$
 The rotation part does not change the length and the decay part shrinks it:
 $\tfrac{d}{dt}\\|\mathbf x\\|^2=2\mathbf x^\top\mathbf A\mathbf x
 =-\\|\mathbf x\\|^2$. This is the decay equation again, now for the squared
-length, so $\\|\mathbf x(t)\\|^2=e^{-t}\\|\mathbf x_0\\|^2$ and
-$\\|\mathbf x(t)\\|=e^{-t/2}\\|\mathbf x_0\\|$. A point loses length at rate
+length, so $\\|\mathbf x(t)\\|^2=e^{-t}\\|\mathbf x\_0\\|^2$ and
+$\\|\mathbf x(t)\\|=e^{-t/2}\\|\mathbf x\_0\\|$. A point loses length at rate
 $\tfrac12$ while it turns at unit speed: it spirals into the origin
 (Figure: An ODE as a velocity field). The eigenvalues of $\mathbf A$ are
 $-0.5\pm\mathrm i$. Their real part, $-\tfrac12$, gives the decay and their
@@ -170,7 +170,7 @@ The general problem gives a velocity rule and a starting point:
 
 $$
 \dot{\mathbf{x}}(t) = \mathbf{f}(\mathbf{x}(t), t),
-\qquad \mathbf{x}(0) = \mathbf{x}_0 .
+\qquad \mathbf{x}(0) = \mathbf{x}\_0 .
 $$
 
 <p align="right">(38.1.1)</p>
@@ -183,7 +183,7 @@ it attaches an arrow to every point at every time. A **trajectory** is a
 differentiable path whose tangent at each instant is the arrow at its current
 position.
 
-The vector $\mathbf x_0$ is the **initial value**, and [Eq. 38.1.1](#eq_mdl-ode-ivp)
+The vector $\mathbf x\_0$ is the **initial value**, and [Eq. 38.1.1](#eq_mdl-ode-ivp)
 is called an **initial-value problem**. When $\mathbf f$ does not depend on
 $t$, the system is **autonomous**: the arrows stay fixed and only the state
 moves. Decay, rotation and the spiral are the autonomous fields
@@ -195,7 +195,7 @@ Integrating both sides from $0$ to $t$ ([Section 34.6](31_chapter_mdl-calculus-0
 gives the equivalent **integral form**
 
 $$
-\mathbf{x}(t) = \mathbf{x}_0 + \int_0^t \mathbf{f}(\mathbf{x}(s), s)\\,ds .
+\mathbf{x}(t) = \mathbf{x}\_0 + \int\_0^t \mathbf{f}(\mathbf{x}(s), s)\\,ds .
 $$
 
 <p align="right">(38.1.2)</p>
@@ -209,25 +209,25 @@ the existence proof below works with it.
 #### Existence and Uniqueness <a id="sec_mdl-ode-existence-uniqueness" name="sec_mdl-ode-existence-uniqueness"></a>
 
 Does an initial-value problem have a solution, and only one? Not always.
-Consider $\dot x=\sqrt{|x|}$ from $x_0=0$. The constant path $x\equiv0$
+Consider $\dot x=\sqrt{|x|}$ from $x\_0=0$. The constant path $x\equiv0$
 solves it. So does, for every waiting time $c\ge0$,
 
 $$
-x_c(t) =
+x\_c(t) =
 \begin{cases}
 0, & t \le c, \\
 (t - c)^2/4, & t \gt  c,
 \end{cases}
 $$
 
-since $\dot x_c=(t-c)/2=\sqrt{x_c}$ for $t\gt c$. A particle at rest may leave
+since $\dot x\_c=(t-c)/2=\sqrt{x\_c}$ for $t\gt c$. A particle at rest may leave
 at any time. The solutions fan out from the axis, one for each departure
 time (panel (a) of Figure: Two fields that the theorem below does not cover), and we shall call
 this picture the *fan*. A model defined by this field would not assign one
 output to its input. The cause is the slope of $\sqrt{|x|}$, which is unbounded at $0$: a
 small displacement $x$ produces the much larger velocity $\sqrt{|x|}$.
 
-![Two fields that the theorem below does not cover. (a) Solutions of $\dot{x} = \sqrt{|x|}$ through $x(0) = 0$: the constant solution $x \equiv 0$ and a parabolic solution $x_c(t) = (t-c)^2/4$ for every departure time $c$. The slope of $\sqrt{|x|}$ is unbounded at the origin, so no constant bounds how fast the velocity changes there (the Lipschitz condition of the theorem fails), and the solution is not unique. (b) Solutions of $\dot x = x^2$ from $x_0 = 2$, $1$ and $1/2$ (dots). Here the slope of the field is bounded near every point but not by one constant for all $x$, and each solution, $x_0/(1 - x_0 t)$, exists only up to the time $t = 1/x_0$ (dashed), where it reaches infinity.](img/mdl-dyn-uniqueness-fan.svg)
+![Two fields that the theorem below does not cover. (a) Solutions of $\dot{x} = \sqrt{|x|}$ through $x(0) = 0$: the constant solution $x \equiv 0$ and a parabolic solution $x\_c(t) = (t-c)^2/4$ for every departure time $c$. The slope of $\sqrt{|x|}$ is unbounded at the origin, so no constant bounds how fast the velocity changes there (the Lipschitz condition of the theorem fails), and the solution is not unique. (b) Solutions of $\dot x = x^2$ from $x\_0 = 2$, $1$ and $1/2$ (dots). Here the slope of the field is bounded near every point but not by one constant for all $x$, and each solution, $x\_0/(1 - x\_0 t)$, exists only up to the time $t = 1/x\_0$ (dashed), where it reaches infinity.](img/mdl-dyn-uniqueness-fan.svg)
 
 <a id="fig_mdl-dyn-uniqueness-fan" name="fig_mdl-dyn-uniqueness-fan"></a>
 
@@ -235,15 +235,15 @@ For a well-behaved field a solution can be built by iterating the integral
 form [Eq. 38.1.2](#eq_mdl-ode-integral-form): guess a path, read off the velocities
 that the field prescribes along it, add them up from the start to obtain a
 new path, and repeat. This is **Picard iteration**. For
-$\dot x=x$ with $x_0=1$, start from the constant path $\varphi_0\equiv1$ and
-set $\varphi_{k+1}(t)=1+\int_0^t\varphi_k(s)\\,ds$:
+$\dot x=x$ with $x\_0=1$, start from the constant path $\varphi\_0\equiv1$ and
+set $\varphi\_{k+1}(t)=1+\int\_0^t\varphi\_k(s)\\,ds$:
 
 $$
-\varphi_1(t) = 1 + t,
+\varphi\_1(t) = 1 + t,
 \qquad
-\varphi_2(t) = 1 + t + \tfrac{t^2}{2},
+\varphi\_2(t) = 1 + t + \tfrac{t^2}{2},
 \qquad
-\varphi_3(t) = 1 + t + \tfrac{t^2}{2} + \tfrac{t^3}{6} .
+\varphi\_3(t) = 1 + t + \tfrac{t^2}{2} + \tfrac{t^3}{6} .
 $$
 
 The iterates converge to the solution $e^t$. Here each iteration adds one
@@ -261,7 +261,7 @@ $$
 $$
 
 *Then the initial-value problem [Eq. 38.1.1](#eq_mdl-ode-ivp) has exactly one
-solution on $[0, T]$, for every $\mathbf{x}_0$ and every $T\gt 0$*
+solution on $[0, T]$, for every $\mathbf{x}\_0$ and every $T\gt 0$*
 (Coddington & Levinson, 1955).
 
 This is the theorem that allows a model to be defined by a field. The
@@ -277,7 +277,7 @@ iterates converge, and that they converge to the only solution.
 problem if and only if it is a fixed point of the **Picard operator**
 
 $$
-(P\boldsymbol{\varphi})(t) = \mathbf{x}_0 + \int_0^t \mathbf{f}(\boldsymbol{\varphi}(s), s)\\,ds .
+(P\boldsymbol{\varphi})(t) = \mathbf{x}\_0 + \int\_0^t \mathbf{f}(\boldsymbol{\varphi}(s), s)\\,ds .
 $$
 
 In words, $P$ is one round of Picard iteration: it reads the velocities along
@@ -288,27 +288,27 @@ start.)
 
 The step that is not routine pulls the Lipschitz bound through the
 integral. For two paths on $[0,\delta]$, write
-$d(\boldsymbol\varphi,\boldsymbol\psi)=\max_{t\le\delta}\\|\boldsymbol\varphi(t)-\boldsymbol\psi(t)\\|$.
+$d(\boldsymbol\varphi,\boldsymbol\psi)=\max\_{t\le\delta}\\|\boldsymbol\varphi(t)-\boldsymbol\psi(t)\\|$.
 Then for $t\le\delta$,
 
 $$
 \\|(P\boldsymbol{\varphi})(t) - (P\boldsymbol{\psi})(t)\\|
-\le \int_0^t L\\,\\|\boldsymbol{\varphi}(s) - \boldsymbol{\psi}(s)\\|\\,ds
+\le \int\_0^t L\\,\\|\boldsymbol{\varphi}(s) - \boldsymbol{\psi}(s)\\|\\,ds
 \le L\\,\delta\\; d(\boldsymbol\varphi,\boldsymbol\psi) .
 $$
 
 With $\delta=1/(2L)$, every application of $P$ halves the distance between
 two candidate paths.
 
-Start from the constant path $\boldsymbol\varphi_0\equiv\mathbf x_0$ and set
-$\boldsymbol\varphi_{k+1}=P\boldsymbol\varphi_k$. Consecutive iterates then
-differ by at most $2^{-k}d(\boldsymbol\varphi_1,\boldsymbol\varphi_0)$, and
+Start from the constant path $\boldsymbol\varphi\_0\equiv\mathbf x\_0$ and set
+$\boldsymbol\varphi\_{k+1}=P\boldsymbol\varphi\_k$. Consecutive iterates then
+differ by at most $2^{-k}d(\boldsymbol\varphi\_1,\boldsymbol\varphi\_0)$, and
 these differences add up like a geometric series. So the iterates converge
 in the distance $d$, that is, uniformly on $[0,\delta]$, to a path
 $\boldsymbol\varphi$. We take one fact from analysis on trust here: a uniform
 limit of continuous paths is continuous. Since
-$d(P\boldsymbol\varphi_k,P\boldsymbol\varphi)\le\tfrac12d(\boldsymbol\varphi_k,\boldsymbol\varphi)\to0$,
-the paths $P\boldsymbol\varphi_k=\boldsymbol\varphi_{k+1}$ converge to
+$d(P\boldsymbol\varphi\_k,P\boldsymbol\varphi)\le\tfrac12d(\boldsymbol\varphi\_k,\boldsymbol\varphi)\to0$,
+the paths $P\boldsymbol\varphi\_k=\boldsymbol\varphi\_{k+1}$ converge to
 $P\boldsymbol\varphi$ as well as to $\boldsymbol\varphi$. Hence
 $\boldsymbol\varphi=P\boldsymbol\varphi$: the limit is a solution. Two
 solutions $\boldsymbol\varphi,\boldsymbol\psi$ would satisfy
@@ -325,13 +325,13 @@ and each requirement rules out a different failure. The fan shows what happens
 without a Lipschitz bound. Without the global bound, the solution can blow up.
 The field $\dot x=x^2$ is smooth, and we can solve it. Since
 $\tfrac{d}{dt}(-1/x)=\dot x/x^2=1$, the quantity $-1/x$ grows at unit rate:
-$-1/x(t)=t-1/x_0$, and so
+$-1/x(t)=t-1/x\_0$, and so
 
 $$
-x(t) = \frac{x_0}{1 - x_0 t},
+x(t) = \frac{x\_0}{1 - x\_0 t},
 $$
 
-which from a start $x_0\gt 0$ reaches infinity at the finite time $t=1/x_0$
+which from a start $x\_0\gt 0$ reaches infinity at the finite time $t=1/x\_0$
 (panel (b) of Figure: Two fields that the theorem below does not cover). The last step of the
 proof shows why the theorem does not cover it. On the interval
 $|x|\le\rho$ the field is Lipschitz with $L=2\rho$, since
@@ -348,22 +348,22 @@ that does not change in time; the wind returns at the end of the subsection.
 For an autonomous, globally Lipschitz field, write
 
 $$
-\Phi_t(\mathbf x_0)=\mathbf x(t)
+\Phi\_t(\mathbf x\_0)=\mathbf x(t)
 $$
 
-for the state at time $t$ of the one trajectory started at $\mathbf x_0$.
-This **flow map** $\Phi_t:\mathbb R^d\to\mathbb R^d$ moves all of space
+for the state at time $t$ of the one trajectory started at $\mathbf x\_0$.
+This **flow map** $\Phi\_t:\mathbb R^d\to\mathbb R^d$ moves all of space
 forward by $t$ along the arrows.
 
-For decay the flow map is $\Phi_t(x)=e^{-t}x$. Flowing for $s$ and then for
-$t$ gives $\Phi_t(\Phi_s(x))=e^{-t}e^{-s}x=e^{-(t+s)}x=\Phi_{t+s}(x)$, and
-$\Phi_{-t}(x)=e^{t}x$ undoes $\Phi_t$. The same law holds for every
+For decay the flow map is $\Phi\_t(x)=e^{-t}x$. Flowing for $s$ and then for
+$t$ gives $\Phi\_t(\Phi\_s(x))=e^{-t}e^{-s}x=e^{-(t+s)}x=\Phi\_{t+s}(x)$, and
+$\Phi\_{-t}(x)=e^{t}x$ undoes $\Phi\_t$. The same law holds for every
 autonomous field:
 
 $$
-\Phi_0 = \mathrm{id},
+\Phi\_0 = \mathrm{id},
 \qquad
-\Phi_{t+s} = \Phi_t \circ \Phi_s .
+\Phi\_{t+s} = \Phi\_t \circ \Phi\_s .
 $$
 
 <p align="right">(38.1.3)</p>
@@ -371,16 +371,16 @@ $$
 <a id="eq_mdl-ode-flow-group" name="eq_mdl-ode-flow-group"></a>
 
 The reason is that the arrows do not change with time: the path
-$\tau\mapsto\mathbf x(s+\tau)$ starts at $\Phi_s(\mathbf x_0)$ and follows
+$\tau\mapsto\mathbf x(s+\tau)$ starts at $\Phi\_s(\mathbf x\_0)$ and follows
 the same arrows, so by uniqueness it is the trajectory from that point. The
 decay example suggests that the law also holds for negative times. It does,
 because running a field backward is the same theorem applied to a second
 field.
 
 **Corollary (the flow map is a bijection).** *Let $\mathbf f(\mathbf x)$ be
-autonomous and globally Lipschitz. Then $\Phi_t$ exists for every
-$t\in\mathbb R$, and each $\Phi_t$ is a bijection of $\mathbb R^d$ with
-inverse $\Phi_{-t}$. If instead $\mathbf f(\mathbf x,t)$ depends on time and
+autonomous and globally Lipschitz. Then $\Phi\_t$ exists for every
+$t\in\mathbb R$, and each $\Phi\_t$ is a bijection of $\mathbb R^d$ with
+inverse $\Phi\_{-t}$. If instead $\mathbf f(\mathbf x,t)$ depends on time and
 satisfies the hypotheses of the theorem, then for every $T\gt 0$ the map that
 carries the state at time $0$ to the state at time $T$ is a bijection of
 $\mathbb R^d$.*
@@ -391,10 +391,10 @@ $[-T,0]$ if and only if $\mathbf y(s)=\mathbf x(-s)$ solves
 $\dot{\mathbf y}=\mathbf g$ on $[0,T]$, since
 $\dot{\mathbf y}(s)=-\dot{\mathbf x}(-s)=-\mathbf f(\mathbf y(s))$. The
 theorem applied to $\mathbf g$ gives a unique solution backward in time for
-every start, so $\Phi_t$ is defined for all real $t$. The composition law
+every start, so $\Phi\_t$ is defined for all real $t$. The composition law
 [Eq. 38.1.3](#eq_mdl-ode-flow-group), whose argument did not use the sign of $s$ or
 $t$, then gives
-$\Phi_{-t}\circ\Phi_t=\Phi_t\circ\Phi_{-t}=\Phi_0=\mathrm{id}$.
+$\Phi\_{-t}\circ\Phi\_t=\Phi\_t\circ\Phi\_{-t}=\Phi\_0=\mathrm{id}$.
 
 The reversal did not need the arrows to stand still. For a field that
 depends on time, play the film backward from time $T$: a path $\mathbf x(t)$
@@ -409,28 +409,28 @@ comes from exactly one start. $\blacksquare$
 A field that changes in time loses the law [Eq. 38.1.3](#eq_mdl-ode-flow-group)
 in this form only. An hour of wind from noon and an hour from midnight are
 different maps, so the map depends on the starting time as well as on the
-duration. Write $\Phi_{s\to t}(\mathbf x)$ for the state at time $t$ of the
+duration. Write $\Phi\_{s\to t}(\mathbf x)$ for the state at time $t$ of the
 trajectory that is at $\mathbf x$ at time $s$. Travelling from $s$ to $r$ and
 on from $r$ to $t$ is travelling from $s$ to $t$, by the same uniqueness
 argument as before:
 
 $$
-\Phi_{s\to s} = \mathrm{id},
+\Phi\_{s\to s} = \mathrm{id},
 \qquad
-\Phi_{r\to t}\circ\Phi_{s\to r} = \Phi_{s\to t} .
+\Phi\_{r\to t}\circ\Phi\_{s\to r} = \Phi\_{s\to t} .
 $$
 
 <p align="right">(38.1.4)</p>
 
 <a id="eq_mdl-ode-two-time-flow" name="eq_mdl-ode-two-time-flow"></a>
 
-The three times may come in any order, so $\Phi_{t\to s}$ inverts
-$\Phi_{s\to t}$. For an autonomous field $\Phi_{s\to t}=\Phi_{t-s}$, and
-[Eq. 38.1.4](#eq_mdl-ode-two-time-flow) is the old law. We keep the symbol $\Phi_t$
-for a field that depends on time, as short for $\Phi_{0\to t}$. The
+The three times may come in any order, so $\Phi\_{t\to s}$ inverts
+$\Phi\_{s\to t}$. For an autonomous field $\Phi\_{s\to t}=\Phi\_{t-s}$, and
+[Eq. 38.1.4](#eq_mdl-ode-two-time-flow) is the old law. We keep the symbol $\Phi\_t$
+for a field that depends on time, as short for $\Phi\_{0\to t}$. The
 two-time law is not a formality: the few-step samplers of
 [Section 17.8](23_chapter_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-few-step) train a network to imitate
-$\Phi_{s\to t}$ itself, and some of them take the law as their training
+$\Phi\_{s\to t}$ itself, and some of them take the law as their training
 signal: two short jumps of the network must make its long one.
 
 One consequence is that two different trajectories are never at the same
@@ -443,9 +443,9 @@ hour ago.
 An invertible map from noise to data whose inverse can be computed is what a
 generative flow needs, and the fields of many neural networks qualify. A
 field built from linear maps and Lipschitz activations, such as
-$\mathbf f(\mathbf x)=\mathbf W_2\tanh(\mathbf W_1\mathbf x+\mathbf b_1)+\mathbf b_2$,
+$\mathbf f(\mathbf x)=\mathbf W\_2\tanh(\mathbf W\_1\mathbf x+\mathbf b\_1)+\mathbf b\_2$,
 is globally Lipschitz, with $L$ at most the product of the weight norms and
-the activations' constants ($\\|\mathbf W_2\\|\\,\\|\mathbf W_1\\|$ here). The
+the activations' constants ($\\|\mathbf W\_2\\|\\,\\|\mathbf W\_1\\|$ here). The
 model of [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf), whose field may also depend on
 time, is therefore well-posed, and by the corollary its map from input to
 output is a bijection.
@@ -458,13 +458,13 @@ describe most other fields near a point where the field vanishes.
 
 #### The Matrix Exponential <a id="the-matrix-exponential" name="the-matrix-exponential"></a>
 
-The scalar equation $\dot x=ax$ is solved by $x(t)=e^{at}x_0$. For a linear
+The scalar equation $\dot x=ax$ is solved by $x(t)=e^{at}x\_0$. For a linear
 system
 
 $$
 \dot{\mathbf{x}} = \mathbf A\mathbf{x},
 \qquad
-\mathbf{x}(0) = \mathbf{x}_0,
+\mathbf{x}(0) = \mathbf{x}\_0,
 \qquad \mathbf A \in \mathbb{R}^{d \times d},
 $$
 
@@ -473,7 +473,7 @@ matrix $\mathbf C$, define the **matrix exponential** by the power series that
 defines $e^z$:
 
 $$
-e^{\mathbf C} = \sum_{k=0}^{\infty} \frac{\mathbf C^k}{k!}
+e^{\mathbf C} = \sum\_{k=0}^{\infty} \frac{\mathbf C^k}{k!}
 = \mathbf I + \mathbf C + \frac{\mathbf C^2}{2} + \frac{\mathbf C^3}{6} + \cdots .
 $$
 
@@ -488,8 +488,8 @@ $\\|\mathbf C^k\\| \le \\|\mathbf C\\|^k$, and term by term the series is
 dominated by the scalar series for $e^{\\|\mathbf C\\|}$, which converges.
 
 **Proposition (the matrix exponential solves linear ODEs).**
-*$\mathbf{x}(t) = e^{\mathbf At}\mathbf{x}_0$ is the unique solution of
-$\dot{\mathbf{x}} = \mathbf A\mathbf{x}$, $\mathbf{x}(0) = \mathbf{x}_0$.*
+*$\mathbf{x}(t) = e^{\mathbf At}\mathbf{x}\_0$ is the unique solution of
+$\dot{\mathbf{x}} = \mathbf A\mathbf{x}$, $\mathbf{x}(0) = \mathbf{x}\_0$.*
 
 **Proof.** Differentiate the series [Eq. 38.1.5](#eq_mdl-ode-matrix-exp-series) with
 $\mathbf C = \mathbf At$ term by term (legitimate: on any bounded $t$-interval
@@ -497,23 +497,23 @@ the differentiated series still converges uniformly, by the same domination):
 
 $$
 \frac{d}{dt} e^{\mathbf At}
-= \sum_{k=1}^{\infty} \frac{\mathbf A^k\\, t^{k-1}}{(k-1)!}
-= \mathbf A \sum_{j=0}^{\infty} \frac{(\mathbf At)^j}{j!}
+= \sum\_{k=1}^{\infty} \frac{\mathbf A^k\\, t^{k-1}}{(k-1)!}
+= \mathbf A \sum\_{j=0}^{\infty} \frac{(\mathbf At)^j}{j!}
 = \mathbf A\\, e^{\mathbf At}.
 $$
 
-So $\mathbf{x}(t) = e^{\mathbf At}\mathbf{x}_0$ satisfies the ODE, and at
-$t = 0$ the series collapses to $\mathbf I$, so $\mathbf{x}(0) = \mathbf{x}_0$.
+So $\mathbf{x}(t) = e^{\mathbf At}\mathbf{x}\_0$ satisfies the ODE, and at
+$t = 0$ the series collapses to $\mathbf I$, so $\mathbf{x}(0) = \mathbf{x}\_0$.
 Uniqueness is Picard--Lindelöf: the field $\mathbf{x} \mapsto \mathbf A\mathbf{x}$
 is Lipschitz with $L = \\|\mathbf A\\|$. $\blacksquare$
 
 An infinite series of matrix powers is not yet a formula we can read. The
 eigendecomposition turns it into $d$ scalar exponentials. Recall from
 [Section 33.3](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#sec_mdl-eigendecompositions) that if $\mathbf A$ has $d$
-independent eigenvectors $\mathbf v_j$,
-$\mathbf A\mathbf v_j=\lambda_j\mathbf v_j$, then with
-$\mathbf V=(\mathbf v_1,\ldots,\mathbf v_d)$ and
-$\boldsymbol\Lambda=\mathrm{diag}(\lambda_1,\ldots,\lambda_d)$ we have
+independent eigenvectors $\mathbf v\_j$,
+$\mathbf A\mathbf v\_j=\lambda\_j\mathbf v\_j$, then with
+$\mathbf V=(\mathbf v\_1,\ldots,\mathbf v\_d)$ and
+$\boldsymbol\Lambda=\mathrm{diag}(\lambda\_1,\ldots,\lambda\_d)$ we have
 $\mathbf A=\mathbf V\boldsymbol\Lambda\mathbf V^{-1}$.
 
 Powers then telescope,
@@ -524,7 +524,7 @@ each adjacent $\mathbf V^{-1} \mathbf V$ cancels, and summing the series
 $$
 e^{\mathbf At} = \mathbf V e^{\boldsymbol\Lambda t} \mathbf V^{-1},
 \qquad
-e^{\boldsymbol\Lambda t} = \mathrm{diag}\\!\left(e^{\lambda_1 t}, \ldots, e^{\lambda_d t}\right).
+e^{\boldsymbol\Lambda t} = \mathrm{diag}\\!\left(e^{\lambda\_1 t}, \ldots, e^{\lambda\_d t}\right).
 $$
 
 <p align="right">(38.1.6)</p>
@@ -533,15 +533,15 @@ $$
 
 The eigenvalue section quoted this formula and left its development to us.
 It says that the system decouples. Expand the start in the eigenbasis,
-$\mathbf{x}_0 = \sum_j c_j \mathbf{v}_j$; then
+$\mathbf{x}\_0 = \sum\_j c\_j \mathbf{v}\_j$; then
 
 $$
-\mathbf{x}(t) = \sum_{j=1}^{d} c_j\\, e^{\lambda_j t}\\, \mathbf{v}_j .
+\mathbf{x}(t) = \sum\_{j=1}^{d} c\_j\\, e^{\lambda\_j t}\\, \mathbf{v}\_j .
 $$
 
 Along each eigendirection the system is the scalar equation
-$\dot{x} = \lambda_j x$, evolving independently of the others.
-Each term $c_je^{\lambda_jt}\mathbf v_j$ is called a **mode** of the system.
+$\dot{x} = \lambda\_j x$, evolving independently of the others.
+Each term $c\_je^{\lambda\_jt}\mathbf v\_j$ is called a **mode** of the system.
 
 For the spiral we can do better than the general formula. Its matrix is a
 sum, $\mathbf A=-\tfrac12\mathbf I+\mathbf K$, and we would like to split
@@ -563,7 +563,7 @@ e^{\mathbf At}
 $$
 
 The flow shrinks by $e^{-t/2}$ and turns by $t$ radians, as we found from the
-field itself. From $\mathbf x_0=(2,0)$ at $t=2$ the state is
+field itself. From $\mathbf x\_0=(2,0)$ at $t=2$ the state is
 $e^{-1}(2\cos2,\\,2\sin2)=(-0.306,\\,0.669)$, with length $2e^{-1}=0.736$. For this $\mathbf A$ the eigenvectors and eigenvalues
 $-0.5\pm\mathrm i$ are complex, but the product
 $\mathbf Ve^{\boldsymbol\Lambda t}\mathbf V^{-1}$ is real.
@@ -580,7 +580,7 @@ There is a third route to $e^{\mathbf At}$, which needs neither a series nor
 eigenvectors: the compound-interest limit $(\mathbf I+t\mathbf A/n)^n$ as
 $n\to\infty$. Each factor moves the state along the field for the short time
 $t/n$. How fast does the limit arrive? In the eigenbasis the product is
-$\mathbf V\\,\mathrm{diag}\bigl((1+\lambda_jt/n)^n\bigr)\mathbf V^{-1}$, so
+$\mathbf V\\,\mathrm{diag}\bigl((1+\lambda\_jt/n)^n\bigr)\mathbf V^{-1}$, so
 it is enough to ask one eigenvalue. Since $\log(1+z)=z-z^2/2+\cdots$,
 
 $$
@@ -589,8 +589,8 @@ $$
 \approx e^{\lambda t}\left(1-\frac{(\lambda t)^2}{2n}\right),
 $$
 
-so each $(1+\lambda_jt/n)^n$ tends to $e^{\lambda_jt}$ and misses it by the
-fraction $|\lambda_jt|^2/(2n)$ of its size. For the spiral at $t=2$ this
+so each $(1+\lambda\_jt/n)^n$ tends to $e^{\lambda\_jt}$ and misses it by the
+fraction $|\lambda\_jt|^2/(2n)$ of its size. For the spiral at $t=2$ this
 fraction is $2.5/n$ for both eigenvalues, and $|e^{\lambda t}|=e^{-1}$, which
 predicts an error of about $0.9/n$. The cell computes $e^{\mathbf At}$ from
 the eigendecomposition and compares the compounding with it at three values
@@ -622,20 +622,20 @@ $5\times10^{-8}$.
 #### Stability from Eigenvalues <a id="stability-from-eigenvalues" name="stability-from-eigenvalues"></a>
 
 The decoupled form tells us at a glance whether a linear system settles down.
-Write each eigenvalue as $\lambda_j = a_j + \mathrm i\\, b_j$. Its mode has
-magnitude $|e^{\lambda_j t}| = e^{a_j t}$, since
-$e^{\mathrm i b_jt}=\cos b_jt+\mathrm i\sin b_jt$ has modulus one. The real
+Write each eigenvalue as $\lambda\_j = a\_j + \mathrm i\\, b\_j$. Its mode has
+magnitude $|e^{\lambda\_j t}| = e^{a\_j t}$, since
+$e^{\mathrm i b\_jt}=\cos b\_jt+\mathrm i\sin b\_jt$ has modulus one. The real
 part sets growth or decay; the imaginary part sets rotation. For a
 diagonalizable $\mathbf A$ this gives the following classification.
 
-* If $\mathrm{Re}\lambda_j \lt  0$ for all $j$, every mode decays, and
+* If $\mathrm{Re}\lambda\_j \lt  0$ for all $j$, every mode decays, and
   $\mathbf{x}(t) \to \mathbf{0}$ from every start: the origin is
   **asymptotically stable**. The slowest mode sets the decay rate
-  $-\max_j \mathrm{Re}\lambda_j$.
-* If $\mathrm{Re}\lambda_j \gt  0$ for some $j$, that mode grows
-  exponentially, and every start with a component along $\mathbf v_j$
+  $-\max\_j \mathrm{Re}\lambda\_j$.
+* If $\mathrm{Re}\lambda\_j \gt  0$ for some $j$, that mode grows
+  exponentially, and every start with a component along $\mathbf v\_j$
   escapes: the origin is **unstable**.
-* In between, a mode with $\mathrm{Re}\lambda_j=0$ neither grows nor
+* In between, a mode with $\mathrm{Re}\lambda\_j=0$ neither grows nor
   decays. It stands still or circles forever, as the rotation did.
 
 A complex pair $a\pm\mathrm ib$ is the spiral with general rates: a rotation
@@ -696,12 +696,12 @@ an input $\mathbf u(t)$, which enters the state through a matrix $\mathbf B$:
 
 $$
 \dot{\mathbf x}=\mathbf A\mathbf x+\mathbf B\mathbf u(t),
-\qquad \mathbf x(0)=\mathbf x_0 .
+\qquad \mathbf x(0)=\mathbf x\_0 .
 $$
 
 The matrix exponential solves this equation as well, and one observation
 finds the solution. Without the input, the quantity
-$e^{-\mathbf At}\mathbf x(t)$ stands still at $\mathbf x_0$: it is the state
+$e^{-\mathbf At}\mathbf x(t)$ stands still at $\mathbf x\_0$: it is the state
 carried back to time $0$ along the free motion. With the input it can move
 only as fast as the input pushes it. Indeed, since
 $\tfrac{d}{dt}e^{-\mathbf At}=-e^{-\mathbf At}\mathbf A$, the product rule
@@ -713,8 +713,8 @@ and the right-hand side no longer contains $\mathbf x$. Integrating from $0$
 to $t$ and multiplying by $e^{\mathbf At}$ yields
 
 $$
-\mathbf x(t)=e^{\mathbf At}\mathbf x_0
-+\int_0^t e^{\mathbf A(t-s)}\\,\mathbf B\mathbf u(s)\\,ds .
+\mathbf x(t)=e^{\mathbf At}\mathbf x\_0
++\int\_0^t e^{\mathbf A(t-s)}\\,\mathbf B\mathbf u(s)\\,ds .
 $$
 
 <p align="right">(38.1.7)</p>
@@ -722,27 +722,27 @@ $$
 <a id="eq_mdl-ode-variation-of-constants" name="eq_mdl-ode-variation-of-constants"></a>
 
 This is the **variation of constants** formula, so called because the
-constant $\mathbf x_0$ of the free solution $e^{\mathbf At}\mathbf x_0$ has
+constant $\mathbf x\_0$ of the free solution $e^{\mathbf At}\mathbf x\_0$ has
 been allowed to vary in time. The state is the decayed start plus every past
 input, each decayed for the time since it arrived.
 
 A sequence model receives its input one sample per step, not at every
-instant. So cut time into steps of length $h$, with grid times $t_n=nh$ and
-grid states $\mathbf x_n=\mathbf x(t_n)$, and suppose that the input is constant during
-each step, $\mathbf u(s)=\mathbf u_n$ for $s\in[t_n,t_n+h)$. This is called
+instant. So cut time into steps of length $h$, with grid times $t\_n=nh$ and
+grid states $\mathbf x\_n=\mathbf x(t\_n)$, and suppose that the input is constant during
+each step, $\mathbf u(s)=\mathbf u\_n$ for $s\in[t\_n,t\_n+h)$. This is called
 a *zero-order hold*. Apply [Eq. 38.1.7](#eq_mdl-ode-variation-of-constants) to one
-step, which starts from $\mathbf x_n$ at time $t_n$. The constant
-$\mathbf u_n$ comes out of the integral, and with $\tau=t_{n+1}-s$ what
-remains is $\int_0^he^{\mathbf A\tau}d\tau$, the same matrix for every
+step, which starts from $\mathbf x\_n$ at time $t\_n$. The constant
+$\mathbf u\_n$ comes out of the integral, and with $\tau=t\_{n+1}-s$ what
+remains is $\int\_0^he^{\mathbf A\tau}d\tau$, the same matrix for every
 step. The grid states therefore obey a linear recurrence, without any
 approximation:
 
 $$
-\mathbf x_{n+1}=\bar{\mathbf A}\\,\mathbf x_n+\bar{\mathbf B}\\,\mathbf u_n,
+\mathbf x\_{n+1}=\bar{\mathbf A}\\,\mathbf x\_n+\bar{\mathbf B}\\,\mathbf u\_n,
 \qquad
 \bar{\mathbf A}=e^{\mathbf Ah},
 \qquad
-\bar{\mathbf B}=\int_0^h e^{\mathbf A\tau}\\,d\tau\\;\mathbf B
+\bar{\mathbf B}=\int\_0^h e^{\mathbf A\tau}\\,d\tau\\;\mathbf B
 =\mathbf A^{-1}\bigl(e^{\mathbf Ah}-\mathbf I\bigr)\mathbf B ,
 $$
 
@@ -819,34 +819,34 @@ decrease on the way. A triangular matrix shows it:
 
 $$
 \dot{\mathbf x}=\begin{pmatrix}-1&10\\\\0&-2\end{pmatrix}\mathbf x,
-\qquad \mathbf x_0=(0,1),
+\qquad \mathbf x\_0=(0,1),
 $$
 
 with eigenvalues $-1$ and $-2$, both negative. The second row involves only
-$x_2$, so $x_2(t)=e^{-2t}$. The first row is then $\dot x_1=-x_1+10e^{-2t}$,
+$x\_2$, so $x\_2(t)=e^{-2t}$. The first row is then $\dot x\_1=-x\_1+10e^{-2t}$,
 a decay equation with an input, and [Eq. 38.1.7](#eq_mdl-ode-variation-of-constants)
 gives
 
 $$
-x_1(t)=10\int_0^te^{-(t-s)}e^{-2s}\\,ds=10\left(e^{-t}-e^{-2t}\right).
+x\_1(t)=10\int\_0^te^{-(t-s)}e^{-2s}\\,ds=10\left(e^{-t}-e^{-2t}\right).
 $$
 
 The first coordinate starts at $0$ and rises until its derivative
 $10(2e^{-2t}-e^{-t})$ vanishes, at $e^{-t}=\tfrac12$. There, at
 $t=\log2\approx0.69$, it equals $10(\tfrac12-\tfrac14)=2.5$, and
-$x_2=\tfrac14$, so a state that started with length $1$ now has length
-$\sqrt{2.5^2+0.25^2}\approx2.51$. From then on $x_1$ decays, in the long run
+$x\_2=\tfrac14$, so a state that started with length $1$ now has length
+$\sqrt{2.5^2+0.25^2}\approx2.51$. From then on $x\_1$ decays, in the long run
 like $10e^{-t}$, the rate of the slower mode
 (Figure: The length $\\|\mathbf x(t)\\|$ of the state of the triangular system…).
 
-![The length $\\|\mathbf x(t)\\|$ of the state of the triangular system, started at $\mathbf x_0=(0,1)$, on a logarithmic axis. It rises to $2.51$ at $t=\log 2$ before it decays like $10e^{-t}$. Dashed: $\\|e^{\boldsymbol\Lambda t}\\|_2=e^{-t}$ for $\boldsymbol\Lambda=\mathrm{diag}(-1,-2)$, the greatest length that a unit start can have at time $t$ under the diagonal matrix with the same eigenvalues. The two curves end with the same slope, which is all that the eigenvalues determine.](img/mdl-dyn-nonnormal-transient.svg)
+![The length $\\|\mathbf x(t)\\|$ of the state of the triangular system, started at $\mathbf x\_0=(0,1)$, on a logarithmic axis. It rises to $2.51$ at $t=\log 2$ before it decays like $10e^{-t}$. Dashed: $\\|e^{\boldsymbol\Lambda t}\\|\_2=e^{-t}$ for $\boldsymbol\Lambda=\mathrm{diag}(-1,-2)$, the greatest length that a unit start can have at time $t$ under the diagonal matrix with the same eigenvalues. The two curves end with the same slope, which is all that the eigenvalues determine.](img/mdl-dyn-nonnormal-transient.svg)
 
 <a id="fig_mdl-dyn-nonnormal-transient" name="fig_mdl-dyn-nonnormal-transient"></a>
 
 The reason is the one of [Transient Growth](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#subsec_mdl-transient-growth), which treats
-the discrete-time case in full: the eigenvectors $\mathbf v_1=(1,0)$ and
-$\mathbf v_2=(0.995,\\,-0.0995)$ span lines only $5.7^\circ$ apart, so the
-short vector $\mathbf x_0=10.0\\,\mathbf v_1-10.05\\,\mathbf v_2$ is the
+the discrete-time case in full: the eigenvectors $\mathbf v\_1=(1,0)$ and
+$\mathbf v\_2=(0.995,\\,-0.0995)$ span lines only $5.7^\circ$ apart, so the
+short vector $\mathbf x\_0=10.0\\,\mathbf v\_1-10.05\\,\mathbf v\_2$ is the
 difference of two long ones. They decay at different rates, and the
 cancellation stops before both have died away. Eigenvalues give the
 asymptotic rate of decay, not the size of the transient. This is worth
@@ -922,8 +922,8 @@ points of any smooth field, with one exception. When no eigenvalue has
 positive real part but one lies on the imaginary axis, the linearization
 does not decide stability. The fields $\dot x=-x^3$ and $\dot x=x^3$ both
 have Jacobian $0$ at the origin. The first is stable, with
-$x(t)=x_0/\sqrt{1+2x_0^2t}\to0$; the second escapes to infinity at
-$t=1/(2x_0^2)$.
+$x(t)=x\_0/\sqrt{1+2x\_0^2t}\to0$; the second escapes to infinity at
+$t=1/(2x\_0^2)$.
 
 We could tell the two apart only because we could solve them. Lyapunov's
 idea, from 1892, decides such cases without a solution: find a quantity that
@@ -1001,7 +1001,7 @@ trajectory when no formula exists.
        point?
     1. For $\alpha=1$ the theorem applies. What is $L$, and what is the
        solution from $x(0)=0$?
-    1. For $\alpha\gt 1$ and $x_0\gt 0$, solve the equation as the text solved
+    1. For $\alpha\gt 1$ and $x\_0\gt 0$, solve the equation as the text solved
        $\dot x=x^2$ (differentiate $x^{1-\alpha}$) and find the time at which
        the solution reaches infinity. Which hypothesis fails now? Show that
        the solution from $x(0)=0$ is unique all the same. (Two solutions both
@@ -1016,11 +1016,11 @@ trajectory when no formula exists.
        which statement of the corollary on the flow map fails?
 
 1. <a id="ex_mdl-odes-solvers-trajectory-separation" name="ex_mdl-odes-solvers-trajectory-separation"></a>**Separation of trajectories.** Consider a field of the form
-   $\mathbf{f}(\mathbf{x}) = \mathbf W_2 \tanh(\mathbf W_1\mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2$,
+   $\mathbf{f}(\mathbf{x}) = \mathbf W\_2 \tanh(\mathbf W\_1\mathbf{x} + \mathbf{b}\_1) + \mathbf{b}\_2$,
    the kind of field that a Neural ODE integrates
    ([Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf)).
     1. Show that $\mathbf{f}$ is Lipschitz with constant
-       $L = \\|\mathbf W_2\\|\\,\\|\mathbf W_1\\|$ in the spectral norm. Which
+       $L = \\|\mathbf W\_2\\|\\,\\|\mathbf W\_1\\|$ in the spectral norm. Which
        property of $\tanh$ does the proof use? Does the bound change when
        $\tanh$ is replaced by ReLU?
     1. Let $\mathbf{x}(t)$ and $\mathbf{y}(t)$ be two trajectories of an
@@ -1035,7 +1035,7 @@ trajectory when no formula exists.
 
        What does the lower bound imply for two trajectories that start at
        distinct points? What do the two bounds imply for the Lipschitz
-       constants of $\Phi_T$ and of its inverse?
+       constants of $\Phi\_T$ and of its inverse?
 
 1. <a id="ex_mdl-odes-solvers-repeated-eigenvalue" name="ex_mdl-odes-solvers-repeated-eigenvalue"></a>**A repeated eigenvalue.** The matrix
    $\mathbf A=\left(\begin{smallmatrix}\lambda&1\\\\0&\lambda\end{smallmatrix}\right)$
@@ -1045,14 +1045,14 @@ trajectory when no formula exists.
        $\mathbf N^2=\mathbf 0$ to show that
        $e^{\mathbf At}=e^{\lambda t}\left(\begin{smallmatrix}1&t\\\\0&1\end{smallmatrix}\right)$.
        Why may the exponential be split here?
-    1. From $\mathbf x_0=(0,1)$ the first coordinate is $te^{\lambda t}$. For
+    1. From $\mathbf x\_0=(0,1)$ the first coordinate is $te^{\lambda t}$. For
        $\lambda\lt 0$, find its peak and the time at which it occurs. For which
        $\lambda$ does the factor $t$ change the verdict that the sign of
        $\lambda$ alone would give?
     1. Let the two eigenvalues of the matrix of
        [Transient Growth](#subsec_mdl-ode-transient-growth) approach each other. For
        $\left(\begin{smallmatrix}-1&10\\\\0&-1-\varepsilon\end{smallmatrix}\right)$
-       and $\mathbf x_0=(0,1)$, compute $x_1(t)$ and its limit as
+       and $\mathbf x\_0=(0,1)$, compute $x\_1(t)$ and its limit as
        $\varepsilon\to0$. What happens to the angle between the two
        eigendirections in this limit, and what does that say about a matrix
        that cannot be diagonalized?
@@ -1065,37 +1065,37 @@ trajectory when no formula exists.
        $\bar a=e^{h\lambda}$ and $\bar b=(e^{h\lambda}-1)\\,b/\lambda$, and
        find the limit of $\bar b$ as $\lambda\to0$. Show that for a constant
        input the recurrence and the equation settle at the same value.
-    1. On the samples $u(t_n)$ of a moving input, the recurrence solves the
+    1. On the samples $u(t\_n)$ of a moving input, the recurrence solves the
        equation driven by a staircase. Argue that the staircase is, on
        average, the input delayed by $h/2$, and conclude that to first order
        in $h$ the error at time $T$ has size
-       $\tfrac h2\bigl|\int_0^Te^{\lambda(T-s)}\\,b\\,u'(s)\\,ds\bigr|$.
+       $\tfrac h2\bigl|\int\_0^Te^{\lambda(T-s)}\\,b\\,u'(s)\\,ds\bigr|$.
        Evaluate this for $\lambda=-1$, $b=1$, $u=\sin$ and $T=2$. How close
        is it to the three errors that the cell of
        [Linear Systems with an Input](#subsec_mdl-ode-driven-linear) prints for $\lambda=-1$?
     1. Change the cell of that subsection so that it samples the input at
-       the middle of each step, $u(t_n+h/2)$. How does the error for
+       the middle of each step, $u(t\_n+h/2)$. How does the error for
        $\lambda=-1$ fall with $h$ now, and why?
 
 1. <a id="ex_mdl-odes-solvers-transient-growth" name="ex_mdl-odes-solvers-transient-growth"></a>[code] **Transient growth and nonnormality.** ● The text shows one matrix
    with transient growth. This exercise finds how the growth depends on the
    angle between the eigenvectors, and meets it again in momentum.
-    1. For $\mathbf A_\nu=\left(\begin{smallmatrix}-1&\nu\\\\0&-2\end{smallmatrix}\right)$
-       and $\mathbf x_0=(0,1)$, show that $x_1(t)=\nu(e^{-t}-e^{-2t})$ and find
-       the peak of $x_1$ and the time at which it occurs. Find numerically the
+    1. For $\mathbf A\_\nu=\left(\begin{smallmatrix}-1&\nu\\\\0&-2\end{smallmatrix}\right)$
+       and $\mathbf x\_0=(0,1)$, show that $x\_1(t)=\nu(e^{-t}-e^{-2t})$ and find
+       the peak of $x\_1$ and the time at which it occurs. Find numerically the
        smallest $\nu$ for which $\\|\mathbf x(t)\\|$ ever exceeds
-       $\\|\mathbf x_0\\|$.
-    1. Compute the angle between the two eigenvectors of $\mathbf A_\nu$ as a
-       function of $\nu$, express $\mathbf x_0$ in the eigenbasis, and explain
+       $\\|\mathbf x\_0\\|$.
+    1. Compute the angle between the two eigenvectors of $\mathbf A\_\nu$ as a
+       function of $\nu$, express $\mathbf x\_0$ in the eigenbasis, and explain
        the growth as the cancellation of two large components.
-    1. Compute $\max_t\\|e^{\mathbf A_\nu t}\\|_2$ for $\nu=1,5,10,20$ numerically
+    1. Compute $\max\_t\\|e^{\mathbf A\_\nu t}\\|\_2$ for $\nu=1,5,10,20$ numerically
        and compare it with the peak of the trajectory from $(0,1)$. Why can
        the first never be smaller than the second?
     1. Heavy-ball momentum on $\mathcal L(x)=\tfrac\lambda2x^2$ is the
-       recurrence $x_{k+1}=(1+\beta-\eta\lambda)x_k-\beta x_{k-1}$, which
+       recurrence $x\_{k+1}=(1+\beta-\eta\lambda)x\_k-\beta x\_{k-1}$, which
        Exercise [Heavy ball as a discretized ODE](35_chapter_mdl-dynamics-02-numerical-solvers.md#ex_mdl-odes-solvers-heavy-ball-ode) of
        [Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta) derives from a damped oscillator.
-       It is the linear map $(x_{k+1},x_k)=\mathbf M(x_k,x_{k-1})$ with
+       It is the linear map $(x\_{k+1},x\_k)=\mathbf M(x\_k,x\_{k-1})$ with
        $\mathbf M=\left(\begin{smallmatrix}1+\beta-\eta\lambda&-\beta\\\\1&0\end{smallmatrix}\right)$.
        Show that $\mathbf M$ is not normal, that is,
        $\mathbf M\mathbf M^\top\ne\mathbf M^\top\mathbf M$ (normal matrices
@@ -1103,7 +1103,7 @@ trajectory when no formula exists.
        [Transient Growth](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#subsec_mdl-transient-growth)). For $\beta=0.9$, compute its
        eigenvalues at $\eta\lambda=0.1$ and at $\eta\lambda=3$, and check
        that their modulus is $\sqrt\beta\approx0.95$ in both cases. Run both
-       from rest, $x_0=x_{-1}=1$. In which run does $\\|(x_{k+1},x_k)\\|$ grow
+       from rest, $x\_0=x\_{-1}=1$. In which run does $\\|(x\_{k+1},x\_k)\\|$ grow
        before it decays, for how many steps and to what peak, and what
        happens to the loss in its first step? What does this say about
        reading the first iterations of a momentum run as divergence?
@@ -1116,13 +1116,13 @@ trajectory when no formula exists.
        Conclude that no trajectory returns to a point it has left, so that a
        gradient flow has no closed orbit and no center.
     1. Integrate the identity from $0$ to $T$ and show that
-       $\min_{t\le T}\\|\nabla\mathcal L(\mathbf x(t))\\|^2\le(\mathcal L(\mathbf x_0)-\inf\mathcal L)/T$.
+       $\min\_{t\le T}\\|\nabla\mathcal L(\mathbf x(t))\\|^2\le(\mathcal L(\mathbf x\_0)-\inf\mathcal L)/T$.
        Which assumptions on the loss did this bound not need?
-    1. The game $\min_{x_1}\max_{x_2}x_1x_2$, in which $x_1$ descends and
-       $x_2$ ascends the value $x_1x_2$, has the field $\dot x_1=-x_2$,
-       $\dot x_2=x_1$: the rotation $\mathbf K$. Show that this field is not
+    1. The game $\min\_{x\_1}\max\_{x\_2}x\_1x\_2$, in which $x\_1$ descends and
+       $x\_2$ ascends the value $x\_1x\_2$, has the field $\dot x\_1=-x\_2$,
+       $\dot x\_2=x\_1$: the rotation $\mathbf K$. Show that this field is not
        the negative gradient of any function. (Compare
-       $\partial f_1/\partial x_2$ with $\partial f_2/\partial x_1$.) What
+       $\partial f\_1/\partial x\_2$ with $\partial f\_2/\partial x\_1$.) What
        does part (a) then say about the difference between training one loss
        and training two players against each other?
 
@@ -1130,20 +1130,20 @@ trajectory when no formula exists.
     1. The field $\dot x=x^2$ has Jacobian $0$ at the origin, like the two
        cubic fields of the text. Its solution in
        [Existence and Uniqueness](#sec_mdl-ode-existence-uniqueness) holds for every start
-       $x_0$. Find the starts from which the state approaches the origin. Is
+       $x\_0$. Find the starts from which the state approaches the origin. Is
        the origin stable, unstable, or stable from one side only? What does
        the Hartman--Grobman theorem say about the three fields?
     1. For the damped pendulum, find the damping $c$ at which the bottom rest
        point changes from a spiral to a node. Sketch the portrait near the
        bottom for $c=0.5$, $c=2$ and $c=4$, and describe how a released
        pendulum moves in each case.
-    1. The loss $\mathcal L(w_1,w_2)=\tfrac12(w_1w_2-1)^2$ is that of the
+    1. The loss $\mathcal L(w\_1,w\_2)=\tfrac12(w\_1w\_2-1)^2$ is that of the
        smallest deep linear network, a product of two weights fitted to the
        target $1$. Write down its gradient flow
        $\dot{\mathbf w}=-\nabla\mathcal L(\mathbf w)$, find all fixed points,
        and classify the origin. Show that at every point of the curve
-       $w_1w_2=1$ the Jacobian has the eigenvalues $0$ and
-       $-(w_1^2+w_2^2)$. Why can no point of a curve of fixed points be
+       $w\_1w\_2=1$ the Jacobian has the eigenvalues $0$ and
+       $-(w\_1^2+w\_2^2)$. Why can no point of a curve of fixed points be
        hyperbolic, and what does the negative eigenvalue still tell you?
 
 [Discussions](https://d2l.discourse.group/t/36837)

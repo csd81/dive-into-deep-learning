@@ -16,18 +16,18 @@ numbers, but it does not explain them.
 A random walk between two web pages is the smallest version of this question.
 Suppose a surfer on page 1 stays on page 1 or clicks to page 2 with
 probability $1/2$ each; from page 2 she stays with probability $3/4$ and
-returns to page 1 with probability $1/4$. Let $\mathbf p_k$ hold the
+returns to page 1 with probability $1/4$. Let $\mathbf p\_k$ hold the
 probabilities of being on each page after $k$ clicks. Each click multiplies
 this vector by a fixed matrix,
 
 $$
-\mathbf p_{k+1}=\mathbf P\mathbf p_k,
+\mathbf p\_{k+1}=\mathbf P\mathbf p\_k,
 \qquad
 \mathbf P=\begin{pmatrix}1/2&1/4\\\\1/2&3/4\end{pmatrix},
 $$
 
 whose columns record the click probabilities from each page and therefore sum
-to one. Starting on page 1 with $\mathbf p_0=(1,0)$, the first few
+to one. Starting on page 1 with $\mathbf p\_0=(1,0)$, the first few
 distributions are $(0.5,0.5)$, $(0.375,0.625)$, $(0.344,0.656)$, and
 $(0.336,0.664)$. The changes shrink with every click, as if the walk were
 settling onto a fixed distribution. Where is the surfer after 50 clicks, and
@@ -43,7 +43,7 @@ In [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-alg
 that a matrix only stretches: the symmetric matrix
 $\mathbf S=\left(\begin{smallmatrix}2&1\\\\1&2\end{smallmatrix}\right)$
 stretches $(1,1)$ by 3 and $(1,-1)$ by 1, and for any symmetric matrix we had
-$\mathbf A^k\mathbf x=\sum_i c_i\lambda_i^k\mathbf v_i$. Here we drop the
+$\mathbf A^k\mathbf x=\sum\_i c\_i\lambda\_i^k\mathbf v\_i$. Here we drop the
 symmetry requirement. We learn how to find the eigenvalues of an arbitrary
 square matrix, see when a full set of eigenvectors exists and what replaces it
 when one does not, and then prove why symmetry guarantees so much more.
@@ -159,9 +159,9 @@ $$
 The roots are $1$ and $1/4$, matching the two scaling factors we noticed
 earlier. Because $\mathbf P-\lambda\mathbf I$ is singular at each root, a
 single row suffices to find the eigenvector. For $\lambda=1$, the first row of
-$\mathbf P-\mathbf I$ gives $-\tfrac12v_1+\tfrac14v_2=0$, so $v_2=2v_1$ and we
+$\mathbf P-\mathbf I$ gives $-\tfrac12v\_1+\tfrac14v\_2=0$, so $v\_2=2v\_1$ and we
 may choose $\mathbf v=(1,2)$. For $\lambda=\tfrac14$, the first row of
-$\mathbf P-\tfrac14\mathbf I$ gives $\tfrac14v_1+\tfrac14v_2=0$, yielding
+$\mathbf P-\tfrac14\mathbf I$ gives $\tfrac14v\_1+\tfrac14v\_2=0$, yielding
 $\mathbf v=(1,-1)$. Keep in mind that every eigenvector is determined only up
 to a nonzero scalar factor: if $\mathbf v$ is an eigenvector, then so is
 $c\mathbf v$ for any $c\neq0$, since both sides of [Eq. 33.3.1](#eq_mdl-eigpair)
@@ -201,7 +201,7 @@ dominant eigenvalues using only matrix--vector products.
 
 #### Diagonalization <a id="subsec_mdl-diagonalization" name="subsec_mdl-diagonalization"></a>
 
-We can now answer our opening question about $\mathbf P^{50}\mathbf p_0$.
+We can now answer our opening question about $\mathbf P^{50}\mathbf p\_0$.
 Collect the two eigenvectors of $\mathbf P$ as the columns of a matrix
 $\mathbf V$, and place their eigenvalues on the diagonal of
 $\boldsymbol\Lambda$:
@@ -213,7 +213,7 @@ $$
 $$
 
 Written side by side as columns, the two eigenvector equations
-$\mathbf P\mathbf v_i=\lambda_i\mathbf v_i$ compactly read
+$\mathbf P\mathbf v\_i=\lambda\_i\mathbf v\_i$ compactly read
 $\mathbf P\mathbf V=\mathbf V\boldsymbol\Lambda$. Because
 $\det\mathbf V=-1-2=-3\neq0$, the matrix $\mathbf V$ is invertible, with
 $\mathbf V^{-1}=\tfrac13\left(\begin{smallmatrix}1&1\\\\2&-1\end{smallmatrix}\right)$.
@@ -248,11 +248,11 @@ $$
 Powers of a diagonalizable matrix thus reduce to powers of scalars. Applying
 $\mathbf A^k$ to a vector $\mathbf x$, and writing
 $\mathbf c=\mathbf V^{-1}\mathbf x$ for the coordinates of $\mathbf x$ in the
-eigenbasis (so that $\mathbf x=\sum_i c_i\mathbf v_i$), we obtain
+eigenbasis (so that $\mathbf x=\sum\_i c\_i\mathbf v\_i$), we obtain
 
 $$
 \mathbf A^k\mathbf x=\mathbf V\boldsymbol\Lambda^k\mathbf c
-=\sum_{i=1}^n c_i\lambda_i^k\mathbf v_i .
+=\sum\_{i=1}^n c\_i\lambda\_i^k\mathbf v\_i .
 $$
 
 <p align="right">(33.3.4)</p>
@@ -260,12 +260,12 @@ $$
 <a id="eq_mdl-eig-power-expansion" name="eq_mdl-eig-power-expansion"></a>
 
 Each eigen-coordinate evolves independently as the geometric sequence
-$c_i\lambda_i^k$. For the surfer starting on page 1,
-$\mathbf c=\mathbf V^{-1}\mathbf p_0=\tfrac13(1,2)=(\tfrac13,\tfrac23)$, which
+$c\_i\lambda\_i^k$. For the surfer starting on page 1,
+$\mathbf c=\mathbf V^{-1}\mathbf p\_0=\tfrac13(1,2)=(\tfrac13,\tfrac23)$, which
 gives the closed-form distribution after any number of clicks $k$:
 
 $$
-\mathbf p_k=\mathbf P^k\mathbf p_0
+\mathbf p\_k=\mathbf P^k\mathbf p\_0
 =\frac13\begin{pmatrix}1\\\\2\end{pmatrix}
 +\frac23\Bigl(\frac14\Bigr)^k\begin{pmatrix}1\\\\-1\end{pmatrix}.
 $$
@@ -283,16 +283,16 @@ it has dropped to $6\times10^{-7}$, and after 50 clicks it is below $10^{-30}$.
 As a sanity check, setting $k=3$ gives
 $(\tfrac13+\tfrac1{96},\ \tfrac23-\tfrac1{96})=(0.34375,0.65625)$, matching
 the third iterate we computed at the start.
-Figure: The surfer's distributions $\mathbf p_k$ slide along $x+y=1$ toward… illustrates the geometry: because the
-entries of every $\mathbf p_k$ sum to one, the iterates slide along the line
+Figure: The surfer's distributions $\mathbf p\_k$ slide along $x+y=1$ toward… illustrates the geometry: because the
+entries of every $\mathbf p\_k$ sum to one, the iterates slide along the line
 $x+y=1$ toward the point where the eigenvector of $\lambda=1$ intersects it.
 
-![The surfer's distributions $\mathbf p_k$ slide along $x+y=1$ toward $\boldsymbol\pi=(1/3,2/3)$, where the eigenvector $(1,2)$ of $\lambda=1$ meets the line. The error points along the eigenvector $(1,-1)$ of $\lambda=1/4$ and shrinks by a factor of 4 per click.](img/mdl-la-markov-iterates.svg)
+![The surfer's distributions $\mathbf p\_k$ slide along $x+y=1$ toward $\boldsymbol\pi=(1/3,2/3)$, where the eigenvector $(1,2)$ of $\lambda=1$ meets the line. The error points along the eigenvector $(1,-1)$ of $\lambda=1/4$ and shrinks by a factor of 4 per click.](img/mdl-la-markov-iterates.svg)
 
 <a id="fig_mdl-la-markov-iterates" name="fig_mdl-la-markov-iterates"></a>
 
 Let us verify that fifty matrix multiplications and the two-term
-eigen-expansion produce the same $\mathbf p_{50}$, and check the ratio of
+eigen-expansion produce the same $\mathbf p\_{50}$, and check the ratio of
 consecutive errors.
 
 <a id="mdl-eigendecomposition-diagonalization" name="mdl-eigendecomposition-diagonalization"></a>
@@ -309,7 +309,7 @@ print('error ratios:', np.round(errs[1:] / errs[:-1], 4))
 ```
 
 The two computations agree, and every consecutive error ratio is $0.25$. The
-eigenvalue $1$ governs the part of $\mathbf p_0$ that survives, while the
+eigenvalue $1$ governs the part of $\mathbf p\_0$ that survives, while the
 eigenvalue $1/4$ governs the part that dies out.
 
 The same recipe applies to other functions of a diagonalizable matrix. When no
@@ -362,7 +362,7 @@ $$
 \det(\mathbf{A}) = \det(\mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1})
   = \det(\mathbf{V})\det(\boldsymbol{\Lambda})\det(\mathbf{V}^{-1})
   = \det(\boldsymbol{\Lambda})
-  = \lambda_1 \lambda_2 \cdots \lambda_n .
+  = \lambda\_1 \lambda\_2 \cdots \lambda\_n .
 $$
 
 <p align="right">(33.3.7)</p>
@@ -387,7 +387,7 @@ $$
   = \mathrm{tr}(\mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1})
   = \mathrm{tr}(\boldsymbol{\Lambda}\mathbf{V}^{-1}\mathbf{V})
   = \mathrm{tr}(\boldsymbol{\Lambda})
-  = \lambda_1+\cdots+\lambda_n .
+  = \lambda\_1+\cdots+\lambda\_n .
 $$
 
 <p align="right">(33.3.8)</p>
@@ -407,15 +407,15 @@ roots. By the *fundamental theorem of algebra* (which we take as given), every
 degree-$n$ polynomial factors completely over $\mathbb C$:
 
 $$
-\det(\mathbf A-\lambda\mathbf I)=\prod_{i=1}^n(\lambda_i-\lambda).
+\det(\mathbf A-\lambda\mathbf I)=\prod\_{i=1}^n(\lambda\_i-\lambda).
 $$
 
-Setting $\lambda=0$ immediately yields $\det\mathbf A=\prod_i\lambda_i$. For
+Setting $\lambda=0$ immediately yields $\det\mathbf A=\prod\_i\lambda\_i$. For
 the trace, compare the coefficients of $\lambda^{n-1}$ on both sides. On the
-right-hand side the coefficient is $(-1)^{n-1}\sum_i\lambda_i$. On the
+right-hand side the coefficient is $(-1)^{n-1}\sum\_i\lambda\_i$. On the
 left-hand side, only the product of the diagonal entries of
 $\mathbf A-\lambda\mathbf I$ reaches degree $n-1$, giving
-$(-1)^{n-1}\sum_i a_{ii}$. Hence $\mathrm{tr}\mathbf A=\sum_i\lambda_i$.
+$(-1)^{n-1}\sum\_i a\_{ii}$. Hence $\mathrm{tr}\mathbf A=\sum\_i\lambda\_i$.
 Because any non-real eigenvalues of a real matrix come in complex conjugate
 pairs, both the sum and the product remain real.
 
@@ -438,23 +438,23 @@ particular, any $n\times n$ matrix with $n$ distinct eigenvalues is
 diagonalizable.*
 
 **Proof.** Suppose, for the sake of contradiction, that some eigenvectors
-$\mathbf{v}_1,\ldots,\mathbf{v}_m$ with distinct eigenvalues
-$\lambda_1,\ldots,\lambda_m$ are linearly dependent. Among all nontrivial
+$\mathbf{v}\_1,\ldots,\mathbf{v}\_m$ with distinct eigenvalues
+$\lambda\_1,\ldots,\lambda\_m$ are linearly dependent. Among all nontrivial
 dependence relations, choose one with the fewest nonzero coefficients,
-$\sum_{i=1}^{m} c_i\mathbf{v}_i = \mathbf 0$, and relabel if needed so that
-$c_m\neq0$. Such a relation must have at least two nonzero coefficients, since
-$c_m\mathbf{v}_m=\mathbf 0$ alone would force $\mathbf{v}_m=\mathbf 0$. Now
-apply $\mathbf{A}$ to the relation and subtract $\lambda_m$ times the original
+$\sum\_{i=1}^{m} c\_i\mathbf{v}\_i = \mathbf 0$, and relabel if needed so that
+$c\_m\neq0$. Such a relation must have at least two nonzero coefficients, since
+$c\_m\mathbf{v}\_m=\mathbf 0$ alone would force $\mathbf{v}\_m=\mathbf 0$. Now
+apply $\mathbf{A}$ to the relation and subtract $\lambda\_m$ times the original
 relation:
 
 $$
-\mathbf 0 = \mathbf{A}\\!\sum_i c_i\mathbf{v}_i - \lambda_m\\!\sum_i c_i\mathbf{v}_i
-   = \sum_{i=1}^{m-1} c_i(\lambda_i-\lambda_m)\\,\mathbf{v}_i .
+\mathbf 0 = \mathbf{A}\\!\sum\_i c\_i\mathbf{v}\_i - \lambda\_m\\!\sum\_i c\_i\mathbf{v}\_i
+   = \sum\_{i=1}^{m-1} c\_i(\lambda\_i-\lambda\_m)\\,\mathbf{v}\_i .
 $$
 
-The $\mathbf{v}_m$ term drops out, leaving a shorter relation. Yet it is still
-nontrivial: any other nonzero coefficient $c_i$ ($i\lt m$) survives as
-$c_i(\lambda_i-\lambda_m)\neq0$ because the eigenvalues are distinct. This
+The $\mathbf{v}\_m$ term drops out, leaving a shorter relation. Yet it is still
+nontrivial: any other nonzero coefficient $c\_i$ ($i\lt m$) survives as
+$c\_i(\lambda\_i-\lambda\_m)\neq0$ because the eigenvalues are distinct. This
 contradicts the minimality of our chosen relation. When $\mathbf A$ has $n$
 distinct eigenvalues, its $n$ independent eigenvectors form a basis of
 $\mathbb C^n$ (or of $\mathbb R^n$ when all eigenvalues are real), so
@@ -471,21 +471,21 @@ $1\le g(\lambda)\le a(\lambda)$.*
 
 **Proof.** Because $\mathbf A-\lambda\mathbf I$ is singular, its null space is
 nontrivial, which gives $g\ge1$. For the upper bound, pick a basis
-$\mathbf v_1,\ldots,\mathbf v_g$ of the eigenspace, extend it to a basis of
+$\mathbf v\_1,\ldots,\mathbf v\_g$ of the eigenspace, extend it to a basis of
 $\mathbb C^n$, and place these basis vectors as the columns of $\mathbf B$.
 The first $g$ columns of $\mathbf A\mathbf B$ are simply
-$\lambda\mathbf v_1,\ldots,\lambda\mathbf v_g$, so in this new basis the matrix
+$\lambda\mathbf v\_1,\ldots,\lambda\mathbf v\_g$, so in this new basis the matrix
 takes a block upper-triangular form:
 
 $$
-\mathbf B^{-1}\mathbf A\mathbf B=\begin{pmatrix}\lambda\mathbf I_g&\mathbf X\\\\\\mathbf 0&\mathbf Y\end{pmatrix}.
+\mathbf B^{-1}\mathbf A\mathbf B=\begin{pmatrix}\lambda\mathbf I\_g&\mathbf X\\\\\\mathbf 0&\mathbf Y\end{pmatrix}.
 $$
 
 By [Eq. 33.3.6](#eq_mdl-similar-charpoly), this matrix has the same characteristic
 polynomial $p$ as $\mathbf A$. Let us write the polynomial variable as $t$,
 since $\lambda$ now stands for our fixed eigenvalue. Subtracting $t\mathbf I$
 preserves the block upper-triangular structure, with diagonal blocks
-$(\lambda-t)\mathbf I_g$ and $\mathbf Y-t\mathbf I$. Because the determinant
+$(\lambda-t)\mathbf I\_g$ and $\mathbf Y-t\mathbf I$. Because the determinant
 of a block upper-triangular matrix is the product of the determinants of its
 diagonal blocks ([The Determinant in General](30_chapter_mdl-linear-algebra-03-matrices-as-linear-maps.md#subsec_mdl-determinant-general)), we get
 $p(t)=(\lambda-t)^g\det(\mathbf Y-t\mathbf I)$. Thus $(\lambda-t)^g$ divides
@@ -497,7 +497,7 @@ eigenspace and pool all the chosen vectors together. They are jointly
 independent: if a linear combination of them equals zero, group the terms by
 eigenvalue; each group is either zero or an eigenvector, and the proposition on
 distinct eigenvalues forces every group to vanish. A matrix therefore possesses
-at most $\sum_\lambda g(\lambda)$ linearly independent eigenvectors. Over
+at most $\sum\_\lambda g(\lambda)$ linearly independent eigenvectors. Over
 $\mathbb C$, the algebraic multiplicities sum to $n$ and $g(\lambda)\le a(\lambda)$
 for every $\lambda$, which gives a crisp criterion: *the eigenvectors of
 $\mathbf A$ span $\mathbb C^n$ if and only if $g(\lambda)=a(\lambda)$ for every
@@ -505,7 +505,7 @@ complex eigenvalue $\lambda$*.
 
 For a real matrix to have a basis of *real* eigenvectors, all of its
 eigenvalues must also be real. The $90^\circ$ rotation
-$\mathbf R_{90}=\left(\begin{smallmatrix}0&-1\\\\1&0\end{smallmatrix}\right)$
+$\mathbf R\_{90}=\left(\begin{smallmatrix}0&-1\\\\1&0\end{smallmatrix}\right)$
 shows why that extra requirement is essential: its eigenvalues $\pm i$ each
 satisfy $g=a=1$, so it has a full complex eigenbasis, yet no real eigenvector
 at all.
@@ -527,7 +527,7 @@ $$
 Its characteristic polynomial is $(1-\lambda)^2$, so $\lambda=1$ has algebraic
 multiplicity $2$. Yet $(\mathbf{T}-\mathbf{I})\mathbf{v}=\mathbf 0$ becomes
 $\left(\begin{smallmatrix}0&1\\\\0&0\end{smallmatrix}\right)\mathbf v=\mathbf 0$,
-which forces $v_2=0$. The eigenspace is only the line spanned by $(1,0)$, so
+which forces $v\_2=0$. The eigenspace is only the line spanned by $(1,0)$, so
 the geometric multiplicity is $1$. There is no eigenbasis, and the shear is not
 diagonalizable. Any matrix with $g(\lambda)\lt a(\lambda)$ for some eigenvalue is
 called *defective*. Figure: The defective shear acting on the plane makes the shortage
@@ -537,13 +537,13 @@ keeps its direction. (By contrast, a diagonalizable $2\times2$ matrix with a
 repeated eigenvalue $\lambda$ would have to be $\lambda\mathbf I$, which
 preserves every direction.)
 
-![The defective shear acting on the plane. Every horizontal line slides to the right by an amount proportional to its height, tilting the grid, while the $x$-axis (green) maps to itself: $\mathbf{T}\mathbf{e}_1=\mathbf{e}_1$ is the only eigendirection, with $\lambda=1$. The other basis vector picks up a horizontal component, $\mathbf{T}\mathbf{e}_2=(1,1)$, so no second direction is preserved: geometric multiplicity 1 against algebraic multiplicity 2.](img/mdl-la-defective-shear.svg)
+![The defective shear acting on the plane. Every horizontal line slides to the right by an amount proportional to its height, tilting the grid, while the $x$-axis (green) maps to itself: $\mathbf{T}\mathbf{e}\_1=\mathbf{e}\_1$ is the only eigendirection, with $\lambda=1$. The other basis vector picks up a horizontal component, $\mathbf{T}\mathbf{e}\_2=(1,1)$, so no second direction is preserved: geometric multiplicity 1 against algebraic multiplicity 2.](img/mdl-la-defective-shear.svg)
 
 <a id="fig_mdl-la-defective-shear" name="fig_mdl-la-defective-shear"></a>
 
 Iterating the shear shows how defectiveness changes the behavior of matrix
 powers: $\mathbf T^k=\left(\begin{smallmatrix}1&k\\\\0&1\end{smallmatrix}\right)$,
-so $\mathbf T^k\mathbf e_2=(k,1)$ grows without bound even though the only
+so $\mathbf T^k\mathbf e\_2=(k,1)$ grows without bound even though the only
 eigenvalue is $1$. No pure eigen-expansion can produce that linear factor $k$.
 The next subsection explains where it comes from.
 
@@ -556,7 +556,7 @@ complex numbers, every square matrix is similar to a block-diagonal matrix
 built from *Jordan blocks*
 
 $$
-\mathbf{J}_m(\lambda) =
+\mathbf{J}\_m(\lambda) =
 \begin{pmatrix}
 \lambda & 1      &        &        \\
         & \lambda& \ddots &        \\
@@ -576,10 +576,10 @@ vector. The geometric multiplicity of $\lambda$ is therefore the number of
 blocks carrying $\lambda$, while its algebraic multiplicity is the sum of
 their sizes. In particular, a matrix is diagonalizable if and only if every
 Jordan block has size $1\times1$. The shear $\mathbf T$ of
-[Eq. 33.3.9](#eq_mdl-defective-shear) is the single block $\mathbf{J}_2(1)$.
+[Eq. 33.3.9](#eq_mdl-defective-shear) is the single block $\mathbf{J}\_2(1)$.
 
 Under repeated application, a Jordan block does more than simply scale. Write
-$\mathbf{J}_m(\lambda)=\lambda\mathbf{I}+\mathbf{N}$, where $\mathbf{N}$ has
+$\mathbf{J}\_m(\lambda)=\lambda\mathbf{I}+\mathbf{N}$, where $\mathbf{N}$ has
 $1$s just above the diagonal and zeros everywhere else. Geometrically,
 $\mathbf N$ acts as a shift, sending each basis vector to the previous one, so
 $\mathbf N^m=\mathbf 0$ (any matrix with a vanishing power is called
@@ -588,7 +588,7 @@ powers with the binomial theorem. For $m=2$, every term beyond the first two
 contains $\mathbf{N}^2=\mathbf 0$, leaving
 
 $$
-\mathbf{J}_2(\lambda)^k = (\lambda\mathbf{I}+\mathbf{N})^k
+\mathbf{J}\_2(\lambda)^k = (\lambda\mathbf{I}+\mathbf{N})^k
   = \lambda^k\mathbf{I} + k\lambda^{k-1}\mathbf{N}.
 $$
 
@@ -629,15 +629,15 @@ Consider the planar rotation by an angle $\theta$
 ([Orthogonal Matrices](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#subsec_mdl-orthogonal-matrices)),
 
 $$
-\mathbf{R}_\theta = \begin{pmatrix}\cos\theta & -\sin\theta\\
+\mathbf{R}\_\theta = \begin{pmatrix}\cos\theta & -\sin\theta\\
                             \sin\theta & \hspace{0.5em}\cos\theta\end{pmatrix}.
 $$
 
-Whenever $\theta$ is not a multiple of $\pi$, $\mathbf{R}_\theta$ turns every
+Whenever $\theta$ is not a multiple of $\pi$, $\mathbf{R}\_\theta$ turns every
 nonzero real vector, leaving no real eigenvector. Its characteristic polynomial
 $\lambda^2-2\cos\theta\\,\lambda+1$ has the complex conjugate roots
 $\lambda=\cos\theta\pm i\sin\theta=e^{\pm i\theta}$. Here the modulus
-$|\lambda|=1$ reflects that $\mathbf{R}_\theta$ preserves lengths, while the
+$|\lambda|=1$ reflects that $\mathbf{R}\_\theta$ preserves lengths, while the
 argument $\pm\theta$ records the rotation angle.
 
 Now look at the chapter's running $2\times2$ matrix, which shows no obvious
@@ -652,12 +652,12 @@ Its characteristic polynomial is $\lambda^2-4\lambda+5$, whose roots are
 $\lambda=2\pm i=\sqrt5\\,e^{\pm i\theta}$ with
 $\theta=\arctan\tfrac12\approx26.6^\circ$. To find an eigenvector for $2+i$,
 read off the second row of $\mathbf A-(2+i)\mathbf I$, which gives
-$-w_1+(1-i)w_2=0$. Setting $w_2=1$ yields
+$-w\_1+(1-i)w\_2=0$. Setting $w\_2=1$ yields
 
 $$
 \mathbf w=\begin{pmatrix}1-i\\\\1\end{pmatrix}
-=\underbrace{\begin{pmatrix}1\\\\1\end{pmatrix}}_{\mathbf u}
-+i\underbrace{\begin{pmatrix}-1\\\\0\end{pmatrix}}_{\mathbf v}.
+=\underbrace{\begin{pmatrix}1\\\\1\end{pmatrix}}\_{\mathbf u}
++i\underbrace{\begin{pmatrix}-1\\\\0\end{pmatrix}}\_{\mathbf v}.
 $$
 
 Where is the rotation hiding? Take any real matrix $\mathbf{A}$ with a complex
@@ -688,7 +688,7 @@ or equivalently,
 $$
 \mathbf{B}^{-1}\mathbf{A}\mathbf{B}
 = \begin{pmatrix} a & -b\\\\ b & \hspace{0.5em}a \end{pmatrix}
-= \underbrace{\sqrt{a^2+b^2}}_{r}\\,
+= \underbrace{\sqrt{a^2+b^2}}\_{r}\\,
   \begin{pmatrix} \cos\theta & -\sin\theta\\\\ \sin\theta & \hspace{0.5em}\cos\theta \end{pmatrix},
 \qquad \theta=\arg(a+ib).
 $$
@@ -698,7 +698,7 @@ $$
 <a id="eq_mdl-rotation-scaling-block" name="eq_mdl-rotation-scaling-block"></a>
 
 In the basis $(\mathbf v,\mathbf u)$ of its invariant plane, $\mathbf{A}$ acts
-as a rotation--scaling block $r\mathbf R_\theta$: it scales by the modulus $r$
+as a rotation--scaling block $r\mathbf R\_\theta$: it scales by the modulus $r$
 and rotates by the argument $\theta$. Because the derivation used only
 $\mathbf A\mathbf w=\lambda\mathbf w$, this block is independent of how
 $\mathbf w$ is scaled or rotated in phase. The connection also works in
@@ -766,9 +766,9 @@ $(1,1)/\sqrt2$ and $(1,-1)/\sqrt2$ are perpendicular, giving
 
 $$
 \mathbf S=\begin{pmatrix}2&1\\\\1&2\end{pmatrix}
-=\underbrace{\frac1{\sqrt2}\begin{pmatrix}1&1\\\\1&-1\end{pmatrix}}_{\mathbf V}
+=\underbrace{\frac1{\sqrt2}\begin{pmatrix}1&1\\\\1&-1\end{pmatrix}}\_{\mathbf V}
 \begin{pmatrix}3&0\\\\0&1\end{pmatrix}
-\underbrace{\frac1{\sqrt2}\begin{pmatrix}1&1\\\\1&-1\end{pmatrix}}_{\mathbf V^\top}.
+\underbrace{\frac1{\sqrt2}\begin{pmatrix}1&1\\\\1&-1\end{pmatrix}}\_{\mathbf V^\top}.
 $$
 
 Because the eigenvector matrix $\mathbf V$ is orthogonal
@@ -788,7 +788,7 @@ $$
 
 <a id="eq_mdl-spectral" name="eq_mdl-spectral"></a>
 
-*where $\boldsymbol{\Lambda}=\mathrm{diag}(\lambda_1,\ldots,\lambda_n)$
+*where $\boldsymbol{\Lambda}=\mathrm{diag}(\lambda\_1,\ldots,\lambda\_n)$
 is real and $\mathbf{V}$ is orthogonal.*
 
 We prove this in three steps: first, every eigenvalue is real; second,
@@ -839,14 +839,14 @@ $\blacksquare$
 
 **Proof, part (iii): an orthonormal eigenbasis.** We argue by induction on $n$;
 for $n=1$ the claim is immediate. For $n\gt 1$, part (i) supplies a real
-eigenpair $(\lambda_1,\mathbf{v}_1)$ with $\\|\mathbf{v}_1\\|=1$. Consider the
-$(n-1)$-dimensional orthogonal complement $U=\mathbf{v}_1^{\perp}$. Symmetry
+eigenpair $(\lambda\_1,\mathbf{v}\_1)$ with $\\|\mathbf{v}\_1\\|=1$. Consider the
+$(n-1)$-dimensional orthogonal complement $U=\mathbf{v}\_1^{\perp}$. Symmetry
 ensures that $\mathbf{A}$ maps $U$ back into itself: for any $\mathbf{x}\in U$,
 
 $$
-\langle\mathbf{A}\mathbf{x},\mathbf{v}_1\rangle
-  = \langle\mathbf{x},\mathbf{A}\mathbf{v}_1\rangle
-  = \lambda_1\langle\mathbf{x},\mathbf{v}_1\rangle = 0 .
+\langle\mathbf{A}\mathbf{x},\mathbf{v}\_1\rangle
+  = \langle\mathbf{x},\mathbf{A}\mathbf{v}\_1\rangle
+  = \lambda\_1\langle\mathbf{x},\mathbf{v}\_1\rangle = 0 .
 $$
 
 Choose an orthonormal basis of $U$ and assemble its vectors as the columns of
@@ -861,11 +861,11 @@ $\mathbf C=\mathbf V'\boldsymbol\Lambda'\mathbf V'^\top$ for an orthogonal
 matrix $\mathbf V'$. Now look at the columns of $\mathbf Q\mathbf V'$: they
 are orthonormal because
 $(\mathbf Q\mathbf V')^\top\mathbf Q\mathbf V'=\mathbf V'^\top\mathbf V'=\mathbf I$;
-they lie in $U$, so they are orthogonal to $\mathbf v_1$; and they are
+they lie in $U$, so they are orthogonal to $\mathbf v\_1$; and they are
 eigenvectors of $\mathbf A$, because
 $\mathbf A\mathbf Q\mathbf V'=\mathbf Q\mathbf C\mathbf V'=\mathbf Q\mathbf V'\boldsymbol\Lambda'$.
-Appending them to $\mathbf v_1$ gives the orthogonal matrix
-$\mathbf V=[\mathbf v_1\\;\mathbf Q\mathbf V']$ satisfying
+Appending them to $\mathbf v\_1$ gives the orthogonal matrix
+$\mathbf V=[\mathbf v\_1\\;\mathbf Q\mathbf V']$ satisfying
 $\mathbf A\mathbf V=\mathbf V\boldsymbol\Lambda$. $\blacksquare$
 
 Geometrically, [Eq. 33.3.11](#eq_mdl-spectral) breaks any symmetric linear map into
@@ -896,19 +896,19 @@ $$
 
 and *positive definite* (PD), written $\mathbf{A}\succ0$, if the inequality
 is strict for every nonzero $\mathbf{x}$. For instance,
-$\mathbf x^\top\mathbf S\mathbf x=2x_1^2+2x_1x_2+2x_2^2=x_1^2+x_2^2+(x_1+x_2)^2$
+$\mathbf x^\top\mathbf S\mathbf x=2x\_1^2+2x\_1x\_2+2x\_2^2=x\_1^2+x\_2^2+(x\_1+x\_2)^2$
 is strictly positive whenever $\mathbf x\neq\mathbf 0$, so $\mathbf S\succ0$,
 whereas $\left(\begin{smallmatrix}1&0\\\\0&-1\end{smallmatrix}\right)$ is
-neither PD nor PSD because $\mathbf e_2$ gives $-1$. Completing the square by
+neither PD nor PSD because $\mathbf e\_2$ gives $-1$. Completing the square by
 hand quickly becomes impractical in higher dimensions, but the eigenvalues
 settle the question cleanly for any symmetric matrix.
 
 **Proposition (definiteness from eigenvalues).** *For symmetric $\mathbf{A}$,*
 
 $$
-\mathbf{A}\succeq0 \iff \lambda_i\ge0\ \textrm{for all } i,
+\mathbf{A}\succeq0 \iff \lambda\_i\ge0\ \textrm{for all } i,
 \qquad
-\mathbf{A}\succ0 \iff \lambda_i\gt 0\ \textrm{for all } i .
+\mathbf{A}\succ0 \iff \lambda\_i\gt 0\ \textrm{for all } i .
 $$
 
 **Proof.** Apply the spectral theorem to write
@@ -920,8 +920,8 @@ $$
 \mathbf{x}^\top\mathbf{A}\mathbf{x}
   = \mathbf{x}^\top\mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^\top\mathbf{x}
   = \mathbf{y}^\top\boldsymbol{\Lambda}\mathbf{y}
-  = \sum_{i=1}^{n}\lambda_i\\,y_i^2
-  = \sum_{i=1}^{n}\lambda_i\\,(\mathbf{v}_i^\top\mathbf{x})^2 .
+  = \sum\_{i=1}^{n}\lambda\_i\\,y\_i^2
+  = \sum\_{i=1}^{n}\lambda\_i\\,(\mathbf{v}\_i^\top\mathbf{x})^2 .
 $$
 
 <p align="right">(33.3.12)</p>
@@ -929,18 +929,18 @@ $$
 <a id="eq_mdl-quadform" name="eq_mdl-quadform"></a>
 
 In eigenvector coordinates, the quadratic form is simply a weighted sum of
-squares whose weights are the eigenvalues. If every $\lambda_i\ge0$, this sum
-is clearly non-negative. Conversely, plugging in $\mathbf{x}=\mathbf{v}_j$
-gives $\mathbf y=\mathbf e_j$ and
-$\mathbf{v}_j^\top\mathbf{A}\mathbf{v}_j=\lambda_j$, forcing $\lambda_j\ge0$.
+squares whose weights are the eigenvalues. If every $\lambda\_i\ge0$, this sum
+is clearly non-negative. Conversely, plugging in $\mathbf{x}=\mathbf{v}\_j$
+gives $\mathbf y=\mathbf e\_j$ and
+$\mathbf{v}\_j^\top\mathbf{A}\mathbf{v}\_j=\lambda\_j$, forcing $\lambda\_j\ge0$.
 The positive definite case follows by the same argument with strict
 inequalities, since $\mathbf y\neq\mathbf 0$ whenever $\mathbf x\neq\mathbf 0$.
 $\blacksquare$
 
-Let us check [Eq. 33.3.12](#eq_mdl-quadform) on $\mathbf S$ with $\mathbf x=\mathbf e_1$:
-the eigen-coordinates are $\mathbf y=\mathbf V^\top\mathbf e_1=(1/\sqrt2,1/\sqrt2)$,
+Let us check [Eq. 33.3.12](#eq_mdl-quadform) on $\mathbf S$ with $\mathbf x=\mathbf e\_1$:
+the eigen-coordinates are $\mathbf y=\mathbf V^\top\mathbf e\_1=(1/\sqrt2,1/\sqrt2)$,
 and the weighted sum gives $3\cdot\tfrac12+1\cdot\tfrac12=2$, matching
-$\mathbf e_1^\top\mathbf S\mathbf e_1=s_{11}$. Three consequences account for
+$\mathbf e\_1^\top\mathbf S\mathbf e\_1=s\_{11}$. Three consequences account for
 most appearances of positive definiteness in deep learning:
 
 * **PD implies invertible.** If $\mathbf{A}\succ0$ and
@@ -959,7 +959,7 @@ most appearances of positive definiteness in deep learning:
   Taylor expansion ([The Second-Order Taylor Approximation](31_chapter_mdl-calculus-02-multivariable-calculus.md#subsec_mdl-second-order-taylor)) reads
   $f(\mathbf x^\ast+\boldsymbol\delta)=f(\mathbf x^\ast)+\tfrac12\boldsymbol\delta^\top\nabla^2 f(\mathbf x^\ast)\boldsymbol\delta+o(\\|\boldsymbol\delta\\|^2)$.
   By [Eq. 33.3.12](#eq_mdl-quadform), the quadratic term is at least
-  $\tfrac12\lambda_{\min}\\|\boldsymbol\delta\\|^2\gt 0$, so $\mathbf x^\ast$ is a
+  $\tfrac12\lambda\_{\min}\\|\boldsymbol\delta\\|^2\gt 0$, so $\mathbf x^\ast$ is a
   strict local minimum. Note that this condition is sufficient rather than
   necessary: $f(x)=x^4$ has a strict minimum at $0$ even though its second
   derivative there is $0$.
@@ -981,7 +981,7 @@ $z=\mathbf{x}^\top\mathbf{A}\mathbf{x}$ (Figure: The quadratic-form surface $z=\
 all eigenvalues are positive, a trough that is flat along any zero-eigenvalue
 direction, and a saddle when signs are mixed.
 
-![The quadratic-form surface $z=\mathbf{x}^\top\mathbf{A}\mathbf{x}$ for three diagonal matrices takes its shape from the eigenvalue signs: a bowl when all $\lambda_i\gt 0$ (positive definite), a trough when one $\lambda_i=0$ (positive semidefinite), and a saddle for mixed signs (indefinite).](img/mdl-la-psd.svg)
+![The quadratic-form surface $z=\mathbf{x}^\top\mathbf{A}\mathbf{x}$ for three diagonal matrices takes its shape from the eigenvalue signs: a bowl when all $\lambda\_i\gt 0$ (positive definite), a trough when one $\lambda\_i=0$ (positive semidefinite), and a saddle for mixed signs (indefinite).](img/mdl-la-psd.svg)
 
 <a id="fig_mdl-la-psd" name="fig_mdl-la-psd"></a>
 
@@ -1019,15 +1019,15 @@ $$
 This measures the quadratic form per unit squared length, and whenever
 $\mathbf{x}$ is an eigenvector, $R(\mathbf{x})$ equals its eigenvalue.
 Throughout this subsection we order the eigenvalues by their signed values,
-$\lambda_1\ge\cdots\ge\lambda_n$, rather than by magnitude.
+$\lambda\_1\ge\cdots\ge\lambda\_n$, rather than by magnitude.
 
 **Proposition (Rayleigh).** *For symmetric $\mathbf{A}$ with eigenvalues
-$\lambda_1\ge\cdots\ge\lambda_n$,*
+$\lambda\_1\ge\cdots\ge\lambda\_n$,*
 
 $$
-\lambda_1 = \max_{\mathbf{x}\neq\mathbf 0} R(\mathbf{x}),
+\lambda\_1 = \max\_{\mathbf{x}\neq\mathbf 0} R(\mathbf{x}),
 \qquad
-\lambda_n = \min_{\mathbf{x}\neq\mathbf 0} R(\mathbf{x}),
+\lambda\_n = \min\_{\mathbf{x}\neq\mathbf 0} R(\mathbf{x}),
 $$
 
 *with the maximum and minimum attained at the corresponding eigenvectors.*
@@ -1035,11 +1035,11 @@ $$
 **Proof.** Rescaling $\mathbf{x}$ leaves $R(\mathbf{x})$ unchanged, so we may
 restrict attention to unit vectors. Setting $\mathbf{y}=\mathbf{V}^\top\mathbf{x}$
 preserves the norm ($\\|\mathbf y\\|=\\|\mathbf x\\|=1$) and turns
-[Eq. 33.3.12](#eq_mdl-quadform) into $R(\mathbf x)=\sum_i\lambda_i y_i^2$. This is a
-weighted average of the eigenvalues with non-negative weights $y_i^2$ summing
+[Eq. 33.3.12](#eq_mdl-quadform) into $R(\mathbf x)=\sum\_i\lambda\_i y\_i^2$. This is a
+weighted average of the eigenvalues with non-negative weights $y\_i^2$ summing
 to $1$. Every average lies between its smallest and largest values, so
-$\lambda_n\le R(\mathbf x)\le\lambda_1$. Putting all the weight onto a single
-coordinate, at $\mathbf x=\mathbf v_1$ or $\mathbf x=\mathbf v_n$, attains the
+$\lambda\_n\le R(\mathbf x)\le\lambda\_1$. Putting all the weight onto a single
+coordinate, at $\mathbf x=\mathbf v\_1$ or $\mathbf x=\mathbf v\_n$, attains the
 two bounds. $\blacksquare$
 
 For our running symmetric matrix $\mathbf S$, this tells us that $R(\mathbf x)$
@@ -1050,7 +1050,7 @@ eigen-coordinates.
 
 Maximizing over subspaces recovers all intermediate eigenvalues as well: the
 *Courant--Fischer theorem* states that
-$\lambda_j=\max_{\dim U=j}\ \min_{\mathbf 0\neq\mathbf x\in U}R(\mathbf x)$,
+$\lambda\_j=\max\_{\dim U=j}\ \min\_{\mathbf 0\neq\mathbf x\in U}R(\mathbf x)$,
 the highest guaranteed Rayleigh quotient across all $j$-dimensional subspaces
 $U$ (Exercise [Accuracy of computed eigenvalues](#ex_mdl-eigendecomposition-computed-eigenvalue-accuracy)d
 guides you through the proof).
@@ -1058,20 +1058,20 @@ guides you through the proof).
 Two applications of the extreme eigenvalues recur throughout this book. First,
 for any matrix $\mathbf A$, the largest Rayleigh quotient of
 $\mathbf A^\top\mathbf A$ is
-$\max_{\mathbf x\neq\mathbf 0}\\|\mathbf A\mathbf x\\|^2/\\|\mathbf x\\|^2$, the
+$\max\_{\mathbf x\neq\mathbf 0}\\|\mathbf A\mathbf x\\|^2/\\|\mathbf x\\|^2$, the
 square of the largest factor by which $\mathbf A$ can stretch a vector.
 Second, consider gradient descent on a convex quadratic
 $f(\mathbf x)=\tfrac12\mathbf x^\top\mathbf A\mathbf x$ with
 $\mathbf A\succ0$, whose update is
 $\mathbf x\leftarrow(\mathbf I-\eta\mathbf A)\mathbf x$. By
 [Eq. 33.3.4](#eq_mdl-eig-power-expansion), each eigen-coordinate is multiplied by
-$1-\eta\lambda_i$ at every step, so the iteration converges from every starting
-point if and only if $|1-\eta\lambda_i|\lt 1$ for all $i$—that is,
-$0\lt \eta\lt 2/\lambda_{\max}$. The largest eigenvalue thus caps the step size (it
+$1-\eta\lambda\_i$ at every step, so the iteration converges from every starting
+point if and only if $|1-\eta\lambda\_i|\lt 1$ for all $i$—that is,
+$0\lt \eta\lt 2/\lambda\_{\max}$. The largest eigenvalue thus caps the step size (it
 is the smoothness constant $L$ of [Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization)),
-and for step sizes $\eta\le1/\lambda_{\max}$ the smallest eigenvalue dictates
-the slowest contraction rate, $1-\eta\lambda_{\min}$. Their ratio
-$\lambda_{\max}/\lambda_{\min}$ is the condition number of $\mathbf A$, which
+and for step sizes $\eta\le1/\lambda\_{\max}$ the smallest eigenvalue dictates
+the slowest contraction rate, $1-\eta\lambda\_{\min}$. Their ratio
+$\lambda\_{\max}/\lambda\_{\min}$ is the condition number of $\mathbf A$, which
 [The Condition Number](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-condition-number) generalizes to arbitrary matrices.
 
 #### Sample Covariance and the Marchenko--Pastur Law <a id="subsec_mdl-sample-covariance-mp" name="subsec_mdl-sample-covariance-mp"></a>
@@ -1137,7 +1137,7 @@ matrices and for matrices far from symmetric, neither assumption is safe.
 ### Summary <a id="summary-3" name="summary-3"></a>
 
 In eigenvector coordinates, a diagonalizable matrix acts as a list of scalars,
-$\mathbf A^k\mathbf x=\sum_i c_i\lambda_i^k\mathbf v_i$, explaining repeated
+$\mathbf A^k\mathbf x=\sum\_i c\_i\lambda\_i^k\mathbf v\_i$, explaining repeated
 application in Markov chains, deep linear networks, and gradient descent on
 quadratics. A full eigenbasis exists over $\mathbb C$ if and only if every
 eigenvalue's geometric multiplicity matches its algebraic multiplicity;
@@ -1187,17 +1187,17 @@ above the upper bulk edge signal real structure.
        $\mathbf{N}=\left(\begin{smallmatrix}0&1\\\\0&0\end{smallmatrix}\right)$.
        Which step of the argument for diagonalizable matrices fails for
        $\mathbf{N}$?
-    1. Let $g_0$ be the geometric multiplicity of the eigenvalue $0$ of an
-       $n\times n$ matrix $\mathbf{A}$, with $g_0=0$ when $0$ is not an
-       eigenvalue. Show that $\mathrm{rank}\mathbf{A}=n-g_0$ for every
+    1. Let $g\_0$ be the geometric multiplicity of the eigenvalue $0$ of an
+       $n\times n$ matrix $\mathbf{A}$, with $g\_0=0$ when $0$ is not an
+       eigenvalue. Show that $\mathrm{rank}\mathbf{A}=n-g\_0$ for every
        square matrix. Conclude that the rank is at least the number of nonzero
        eigenvalues counted with algebraic multiplicity, with equality if and
        only if the eigenvalue $0$ is not defective.
     1. The *singular values* of a matrix are
-       $\sigma_i=\sqrt{\lambda_i(\mathbf{A}^\top\mathbf{A})}$, the square roots
+       $\sigma\_i=\sqrt{\lambda\_i(\mathbf{A}^\top\mathbf{A})}$, the square roots
        of the eigenvalues of the PSD matrix $\mathbf A^\top\mathbf A$. Find the
        singular values of $\mathbf{N}$ and of the Jordan block
-       $\mathbf{J}_m(0)$ of [The Jordan Normal Form](#subsec_mdl-jordan). Compare the number of
+       $\mathbf{J}\_m(0)$ of [The Jordan Normal Form](#subsec_mdl-jordan). Compare the number of
        nonzero singular values with the rank and with the number of nonzero
        eigenvalues.
 
@@ -1206,7 +1206,7 @@ above the upper bulk edge signal real structure.
     1. Show that $n\mathbf{I}-\mathbf{1}\mathbf{1}^\top$ is positive
        semidefinite by writing
        $\mathbf{x}^\top(n\mathbf{I}-\mathbf{1}\mathbf{1}^\top)\mathbf{x}$ as a
-       sum of squares of the differences $x_i-x_j$. Then find all eigenvalues
+       sum of squares of the differences $x\_i-x\_j$. Then find all eigenvalues
        of $n\mathbf{I}-\mathbf{1}\mathbf{1}^\top$ and their eigenvectors.
     1. Show that $\mathbf{H}$ is symmetric with $\mathbf{H}^2=\mathbf{H}$, and
        deduce its eigenvalues and its rank from (a).
@@ -1227,37 +1227,37 @@ above the upper bulk edge signal real structure.
 
 1. <a id="ex_mdl-eigendecomposition-computed-eigenvalue-accuracy" name="ex_mdl-eigendecomposition-computed-eigenvalue-accuracy"></a>[code] **Accuracy of computed eigenvalues.** ● The algorithm behind
    `np.linalg.eigvals` is backward stable: it returns the exact eigenvalues of
-   a matrix $\mathbf{A}+\mathbf{E}$ with $\\|\mathbf{E}\\|_2$ of the order of
-   $\epsilon_{\textrm{mach}}\\|\mathbf{A}\\|_2$, where
-   $\epsilon_{\textrm{mach}}\approx2.2\times10^{-16}$ in double precision
+   a matrix $\mathbf{A}+\mathbf{E}$ with $\\|\mathbf{E}\\|\_2$ of the order of
+   $\epsilon\_{\textrm{mach}}\\|\mathbf{A}\\|\_2$, where
+   $\epsilon\_{\textrm{mach}}\approx2.2\times10^{-16}$ in double precision
    (Golub & Van-Loan, 1996). A small perturbation can move a defective
    eigenvalue by a fractional power of $\varepsilon$.
-    1. Let $\mathbf{e}_1,\ldots,\mathbf{e}_m$ be the standard basis vectors.
-       Show that $\mathbf{J}_m(\lambda)+\varepsilon\\,\mathbf{e}_m\mathbf{e}_1^\top$,
+    1. Let $\mathbf{e}\_1,\ldots,\mathbf{e}\_m$ be the standard basis vectors.
+       Show that $\mathbf{J}\_m(\lambda)+\varepsilon\\,\mathbf{e}\_m\mathbf{e}\_1^\top$,
        which places $\varepsilon$ in the lower-left corner of the Jordan
        block, has the eigenvalues $\lambda+\varepsilon^{1/m}\omega$, where
        $\omega$ ranges over the $m$-th roots of unity.
-    1. For $m=1,\ldots,4$, form $\mathbf{Q}\mathbf{J}_m(2)\mathbf{Q}^\top$ with
+    1. For $m=1,\ldots,4$, form $\mathbf{Q}\mathbf{J}\_m(2)\mathbf{Q}^\top$ with
        an orthogonal $\mathbf{Q}$ taken from the QR factorization of a
        Gaussian matrix, and record the median over $20$ draws of
-       $\max_i|\hat\lambda_i-2|$ for the computed eigenvalues
-       $\hat\lambda_i$. Compare with $\epsilon_{\textrm{mach}}^{1/m}$. Repeat
+       $\max\_i|\hat\lambda\_i-2|$ for the computed eigenvalues
+       $\hat\lambda\_i$. Compare with $\epsilon\_{\textrm{mach}}^{1/m}$. Repeat
        with the symmetric matrix $\mathbf{Q}(2\mathbf{I})\mathbf{Q}^\top$.
     1. Let $\mathbf{A}$ and $\mathbf{E}$ be symmetric. Use the Rayleigh
        proposition of [The Rayleigh Quotient](#subsec_mdl-rayleigh) to show that
-       $\lambda_{\max}(\mathbf{A}+\mathbf{E})\le\lambda_{\max}(\mathbf{A})+\\|\mathbf{E}\\|_2$
+       $\lambda\_{\max}(\mathbf{A}+\mathbf{E})\le\lambda\_{\max}(\mathbf{A})+\\|\mathbf{E}\\|\_2$
        and
-       $\lambda_{\min}(\mathbf{A}+\mathbf{E})\ge\lambda_{\min}(\mathbf{A})-\\|\mathbf{E}\\|_2$.
+       $\lambda\_{\min}(\mathbf{A}+\mathbf{E})\ge\lambda\_{\min}(\mathbf{A})-\\|\mathbf{E}\\|\_2$.
        How does this explain the symmetric result of (b)?
     1. Prove the Courant--Fischer theorem
-       $\lambda_j=\max_{\dim U=j}\ \min_{\mathbf 0\neq\mathbf x\in U}R(\mathbf x)$
-       for symmetric $\mathbf A$ with $\lambda_1\ge\cdots\ge\lambda_n$. For the
+       $\lambda\_j=\max\_{\dim U=j}\ \min\_{\mathbf 0\neq\mathbf x\in U}R(\mathbf x)$
+       for symmetric $\mathbf A$ with $\lambda\_1\ge\cdots\ge\lambda\_n$. For the
        upper bound, intersect $U$ with
-       $\mathrm{span}(\mathbf v_j,\ldots,\mathbf v_n)$, which has
+       $\mathrm{span}(\mathbf v\_j,\ldots,\mathbf v\_n)$, which has
        dimension $n-j+1$, so the intersection is at least a line; for the
-       lower bound take $U=\mathrm{span}(\mathbf v_1,\ldots,\mathbf v_j)$.
+       lower bound take $U=\mathrm{span}(\mathbf v\_1,\ldots,\mathbf v\_j)$.
        Deduce Weyl's inequality
-       $|\lambda_j(\mathbf A+\mathbf E)-\lambda_j(\mathbf A)|\le\\|\mathbf E\\|_2$
+       $|\lambda\_j(\mathbf A+\mathbf E)-\lambda\_j(\mathbf A)|\le\\|\mathbf E\\|\_2$
        for every $j$, which extends (c) to all eigenvalues.
 
 1. <a id="ex_mdl-eigendecomposition-spiked-covariance" name="ex_mdl-eigendecomposition-spiked-covariance"></a>[code] **Spikes above the bulk.** ●
@@ -1270,7 +1270,7 @@ above the upper bulk edge signal real structure.
    converges to
 
    $$
-   \lambda_{\max}\to\begin{cases}(1+\sqrt c)^2, & \beta\le\sqrt c,\\
+   \lambda\_{\max}\to\begin{cases}(1+\sqrt c)^2, & \beta\le\sqrt c,\\
    (1+\beta)\left(1+c/\beta\right), & \beta\gt \sqrt c.\end{cases}
    $$
 

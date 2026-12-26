@@ -462,7 +462,7 @@ train_with_data_aug(train_augs, test_augs, net)
 1. Combine multiple different image augmentation methods in model training on the CIFAR-10 dataset. Does it improve test accuracy? 
 1. Refer to the online documentation of the deep learning framework. What other image augmentation methods does it also provide?
 1. Augmentation changes the objective that training minimizes. Consider a linear model $f(\mathbf{x}) = \mathbf{w}^\top \mathbf{x} + b$ trained on augmented inputs.
-    1. For additive noise $\mathbf{x}' = \mathbf{x} + \boldsymbol{\epsilon}$ with $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$ and squared loss, show that $\mathbb{E}_{\boldsymbol{\epsilon}}[(f(\mathbf{x}') - y)^2] = (f(\mathbf{x}) - y)^2 + \sigma^2 \\|\mathbf{w}\\|^2$. Training with noise is therefore weight decay ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)) with coefficient $\sigma^2$ (Bishop, 1995).
+    1. For additive noise $\mathbf{x}' = \mathbf{x} + \boldsymbol{\epsilon}$ with $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$ and squared loss, show that $\mathbb{E}\_{\boldsymbol{\epsilon}}[(f(\mathbf{x}') - y)^2] = (f(\mathbf{x}) - y)^2 + \sigma^2 \\|\mathbf{w}\\|^2$. Training with noise is therefore weight decay ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)) with coefficient $\sigma^2$ (Bishop, 1995).
     1. Let $\mathbf{P}$ be the permutation matrix that flips an image left to right, and let $L(\mathbf{w})$, the loss averaged over every training image and its mirror image, be convex in $\mathbf{w}$. Show that if $\mathbf{w}^\ast$ minimizes $L$, then so do $\mathbf{P}\mathbf{w}^\ast$ and $(\mathbf{w}^\ast + \mathbf{P}\mathbf{w}^\ast)/2$. What does the last minimizer predict for an image and its mirror image?
 1. Augmentation teaches a network only the invariances that it is shown. Use the network trained above with random left-right flips and the network trained without augmentation in problem 1.
     1. Evaluate both networks on the CIFAR-10 test set with every image flipped left to right, with every image flipped upside down, with random brightness changes (`brightness=0.5`), and with random hue changes (`hue=0.5`). Report a table of the five test accuracies of each network, including the unmodified test set. Which accuracy drops does flip augmentation reduce, and which does it leave unchanged?
@@ -746,7 +746,7 @@ hotdog_w.shape
 
 5. `train_augs` applies `RandomResizedCrop(224)`, which by default draws the crop area as a fraction $s$ of the image area uniformly from $[0.08, 1]$ and resizes the crop to $224 \times 224$ pixels, while `test_augs` resizes the image to $256 \times 256$ pixels and keeps the central $224 \times 224$ pixels. Ignore the random aspect ratio of the crop and let the image be a square of side $L$.
     1. Show that an object of side $\ell$ in the original image appears with side $224\ell/(\sqrt{s}L)$ during training and with side $256\ell/L$ during testing.
-    1. Compute the expected ratio of the training-time to the test-time object size, $\mathbb{E}_s[224/(256\sqrt{s})]$. Do objects look larger or smaller to the network during training, and by what factor?
+    1. Compute the expected ratio of the training-time to the test-time object size, $\mathbb{E}\_s[224/(256\sqrt{s})]$. Do objects look larger or smaller to the network during training, and by what factor?
     1. To what side $R$ would you resize the test images to remove this mismatch on average? Explain why ResNet accepts the larger input without any change to the network.
     1. Suppose `train_augs` instead cropped a random $224 \times 224$ window from the image resized to $256 \times 256$ pixels. Would it have the same mismatch? What would it give up in exchange?
 
@@ -912,9 +912,9 @@ fig.axes.add_patch(bbox_to_rect(cat_bbox, 'red'));
 1. Find another image and try to label a bounding box that contains the object. Compare labeling bounding boxes and categories: which usually takes longer?
 1. Why is the innermost dimension of the input argument `boxes` of `box_corner_to_center` and `box_center_to_corner` always 4?
 1. Data augmentation for object detection must transform the boxes together with the image. Let the image have width $W$ and height $H$.
-    1. Show that flipping the image left to right maps the box $(x_1, y_1, x_2, y_2)$ to $(W - x_2, y_1, W - x_1, y_2)$, and that rotating it by 90 degrees counterclockwise maps the box to $(y_1, W - x_2, y_2, W - x_1)$ in an image of width $H$ and height $W$. Why do the corners have to be reordered?
+    1. Show that flipping the image left to right maps the box $(x\_1, y\_1, x\_2, y\_2)$ to $(W - x\_2, y\_1, W - x\_1, y\_2)$, and that rotating it by 90 degrees counterclockwise maps the box to $(y\_1, W - x\_2, y\_2, W - x\_1)$ in an image of width $H$ and height $W$. Why do the corners have to be reordered?
     1. Implement both maps for a tensor `boxes` of shape ($n$, 4). Apply them to `dog_bbox` and `cat_bbox`, and draw the results with `bbox_to_rect` on the flipped image `img[:, ::-1]` and on the rotated image `img.transpose(1, 0, 2)[::-1]` to check them.
-1. Suppose that an annotator places each of the four corner coordinates $x_1, y_1, x_2, y_2$ with an independent error of standard deviation $\sigma$ pixels. Write `box_corner_to_center` as a $4 \times 4$ matrix acting on $(x_1, y_1, x_2, y_2)^\top$, and use it to show that the center coordinates have standard deviation $\sigma/\sqrt{2}$, the width and height have standard deviation $\sqrt{2}\sigma$, and the center is uncorrelated with the width and height. For the cat box and $\sigma = 5$ pixels, estimate to first order the relative standard deviation of the box area.
+1. Suppose that an annotator places each of the four corner coordinates $x\_1, y\_1, x\_2, y\_2$ with an independent error of standard deviation $\sigma$ pixels. Write `box_corner_to_center` as a $4 \times 4$ matrix acting on $(x\_1, y\_1, x\_2, y\_2)^\top$, and use it to show that the center coordinates have standard deviation $\sigma/\sqrt{2}$, the width and height have standard deviation $\sqrt{2}\sigma$, and the center is uncorrelated with the width and height. For the cat box and $\sigma = 5$ pixels, estimate to first order the relative standard deviation of the box area.
 1. An axis-aligned box describes a rotated object only loosely. Show that a rectangular object of width $a$ and height $b$, rotated by an angle $\theta \in [0, \pi/2]$, has a bounding box of width $a\cos\theta + b\sin\theta$ and height $a\sin\theta + b\cos\theta$. Show that the fraction of the box area covered by the object is smallest at $\theta = \pi/4$, where it equals $2ab/(a+b)^2$. Evaluate this for an elongated object such as a pen with $a = 4b$: what fraction of its box is background?
 
 [Discussions](https://d2l.discourse.group/t/1527)
@@ -966,16 +966,16 @@ Note that when the center position is given, an anchor box with known width and 
 
 To generate multiple anchor boxes with different shapes,
 let's set a series of scales
-$s_1,\ldots, s_n$ and 
-a series of aspect ratios $r_1,\ldots, r_m$.
+$s\_1,\ldots, s\_n$ and
+a series of aspect ratios $r\_1,\ldots, r\_m$.
 When using all the combinations of these scales and aspect ratios with each pixel as the center,
 the input image will have a total of $whnm$ anchor boxes. Although these anchor boxes may cover all the
 ground-truth bounding boxes, the computational complexity is easily too high.
 In practice,
 we can only consider those combinations
-containing $s_1$ or $r_1$:
+containing $s\_1$ or $r\_1$:
 
-$$(s_1, r_1), (s_1, r_2), \ldots, (s_1, r_m), (s_2, r_1), (s_3, r_1), \ldots, (s_n, r_1).$$
+$$(s\_1, r\_1), (s\_1, r\_2), \ldots, (s\_1, r\_m), (s\_2, r\_1), (s\_3, r\_1), \ldots, (s\_n, r\_1).$$
 
 That is to say, the number of anchor boxes centered on the same pixel is $n+m-1$. For the entire input image, we will generate a total of $wh(n+m-1)$ anchor boxes.
 
@@ -1181,22 +1181,22 @@ closest ground-truth bounding boxes to anchor boxes.
 #### Assigning Ground-Truth Bounding Boxes to Anchor Boxes <a id="assigning-ground-truth-bounding-boxes-to-anchor-boxes" name="assigning-ground-truth-bounding-boxes-to-anchor-boxes"></a>
 
 Given an image,
-suppose that the anchor boxes are $A_1, A_2, \ldots, A_{n_a}$ and the ground-truth bounding boxes are $B_1, B_2, \ldots, B_{n_b}$, where $n_a \geq n_b$.
-Let's define a matrix $\mathbf{X} \in \mathbb{R}^{n_a \times n_b}$, whose element $x_{ij}$ in the $i^\textrm{th}$ row and $j^\textrm{th}$ column is the IoU of the anchor box $A_i$ and the ground-truth bounding box $B_j$. The algorithm consists of the following steps:
+suppose that the anchor boxes are $A\_1, A\_2, \ldots, A\_{n\_a}$ and the ground-truth bounding boxes are $B\_1, B\_2, \ldots, B\_{n\_b}$, where $n\_a \geq n\_b$.
+Let's define a matrix $\mathbf{X} \in \mathbb{R}^{n\_a \times n\_b}$, whose element $x\_{ij}$ in the $i^\textrm{th}$ row and $j^\textrm{th}$ column is the IoU of the anchor box $A\_i$ and the ground-truth bounding box $B\_j$. The algorithm consists of the following steps:
 
-1. Find the largest element in matrix $\mathbf{X}$ and denote its row and column indices as $i_1$ and $j_1$, respectively. Then the ground-truth bounding box $B_{j_1}$ is assigned to the anchor box $A_{i_1}$. This is quite intuitive because $A_{i_1}$ and $B_{j_1}$ are the closest among all the pairs of anchor boxes and ground-truth bounding boxes. After the first assignment, discard all the elements in the ${i_1}^\textrm{th}$ row and the ${j_1}^\textrm{th}$ column in matrix $\mathbf{X}$. 
-1. Find the largest of the remaining elements in matrix $\mathbf{X}$ and denote its row and column indices as $i_2$ and $j_2$, respectively. We assign ground-truth bounding box $B_{j_2}$ to anchor box $A_{i_2}$ and discard all the elements in the ${i_2}^\textrm{th}$ row and the ${j_2}^\textrm{th}$ column in matrix $\mathbf{X}$.
-1. At this point, elements in two rows and two columns in  matrix $\mathbf{X}$ have been discarded. We proceed until all elements in $n_b$ columns in matrix $\mathbf{X}$ are discarded. At this time, we have assigned a ground-truth bounding box to each of $n_b$ anchor boxes.
-1. Only traverse through the remaining $n_a - n_b$ anchor boxes. For example, given any anchor box $A_i$, find the ground-truth bounding box $B_j$ with the largest IoU with $A_i$ throughout the $i^\textrm{th}$ row of matrix $\mathbf{X}$, and assign $B_j$ to $A_i$ only if this IoU is greater than a predefined threshold.
+1. Find the largest element in matrix $\mathbf{X}$ and denote its row and column indices as $i\_1$ and $j\_1$, respectively. Then the ground-truth bounding box $B\_{j\_1}$ is assigned to the anchor box $A\_{i\_1}$. This is quite intuitive because $A\_{i\_1}$ and $B\_{j\_1}$ are the closest among all the pairs of anchor boxes and ground-truth bounding boxes. After the first assignment, discard all the elements in the ${i\_1}^\textrm{th}$ row and the ${j\_1}^\textrm{th}$ column in matrix $\mathbf{X}$.
+1. Find the largest of the remaining elements in matrix $\mathbf{X}$ and denote its row and column indices as $i\_2$ and $j\_2$, respectively. We assign ground-truth bounding box $B\_{j\_2}$ to anchor box $A\_{i\_2}$ and discard all the elements in the ${i\_2}^\textrm{th}$ row and the ${j\_2}^\textrm{th}$ column in matrix $\mathbf{X}$.
+1. At this point, elements in two rows and two columns in  matrix $\mathbf{X}$ have been discarded. We proceed until all elements in $n\_b$ columns in matrix $\mathbf{X}$ are discarded. At this time, we have assigned a ground-truth bounding box to each of $n\_b$ anchor boxes.
+1. Only traverse through the remaining $n\_a - n\_b$ anchor boxes. For example, given any anchor box $A\_i$, find the ground-truth bounding box $B\_j$ with the largest IoU with $A\_i$ throughout the $i^\textrm{th}$ row of matrix $\mathbf{X}$, and assign $B\_j$ to $A\_i$ only if this IoU is greater than a predefined threshold.
 
 Let's illustrate the above algorithm using a concrete
 example.
-As shown in Figure: Assigning ground-truth bounding boxes to anchor boxes (left), assuming that the maximum value in matrix $\mathbf{X}$ is $x_{23}$, we assign the ground-truth bounding box $B_3$ to the anchor box $A_2$.
-Then, we discard all the elements in row 2 and column 3 of the matrix, find the largest $x_{71}$ in the remaining  elements (shaded area), and assign the ground-truth bounding box $B_1$ to the anchor box $A_7$. 
-Next, as shown in Figure: Assigning ground-truth bounding boxes to anchor boxes (middle), discard all the elements in row 7 and column 1 of the matrix, find the largest $x_{54}$ in the remaining  elements (shaded area), and assign the ground-truth bounding box $B_4$ to the anchor box $A_5$.
-Finally, as shown in Figure: Assigning ground-truth bounding boxes to anchor boxes (right), discard all the elements in row 5 and column 4 of the matrix, find the largest $x_{92}$ in the remaining elements (shaded area), and assign the ground-truth bounding box $B_2$ to the anchor box $A_9$.
+As shown in Figure: Assigning ground-truth bounding boxes to anchor boxes (left), assuming that the maximum value in matrix $\mathbf{X}$ is $x\_{23}$, we assign the ground-truth bounding box $B\_3$ to the anchor box $A\_2$.
+Then, we discard all the elements in row 2 and column 3 of the matrix, find the largest $x\_{71}$ in the remaining  elements (shaded area), and assign the ground-truth bounding box $B\_1$ to the anchor box $A\_7$.
+Next, as shown in Figure: Assigning ground-truth bounding boxes to anchor boxes (middle), discard all the elements in row 7 and column 1 of the matrix, find the largest $x\_{54}$ in the remaining  elements (shaded area), and assign the ground-truth bounding box $B\_4$ to the anchor box $A\_5$.
+Finally, as shown in Figure: Assigning ground-truth bounding boxes to anchor boxes (right), discard all the elements in row 5 and column 4 of the matrix, find the largest $x\_{92}$ in the remaining elements (shaded area), and assign the ground-truth bounding box $B\_2$ to the anchor box $A\_9$.
 After that, we only need to traverse through
-the remaining anchor boxes $A_1, A_3, A_4, A_6, A_8$ and determine whether to assign them ground-truth bounding boxes according to the threshold.
+the remaining anchor boxes $A\_1, A\_3, A\_4, A\_6, A\_8$ and determine whether to assign them ground-truth bounding boxes according to the threshold.
 
 ![Assigning ground-truth bounding boxes to anchor boxes.](img/anchor-label.svg)
 
@@ -1259,17 +1259,17 @@ that may lead to
 more uniformly distributed offsets
 that are easier to fit.
 Here we describe a common transformation.
-Given the central coordinates of $A$ and $B$ as $(x_a, y_a)$ and $(x_b, y_b)$, 
-their widths as $w_a$ and $w_b$, 
-and their heights as $h_a$ and $h_b$, respectively. 
+Given the central coordinates of $A$ and $B$ as $(x\_a, y\_a)$ and $(x\_b, y\_b)$,
+their widths as $w\_a$ and $w\_b$,
+and their heights as $h\_a$ and $h\_b$, respectively.
 We may label the offset of $A$ as
 
-$$\left( \frac{ \frac{x_b - x_a}{w_a} - \mu_x }{\sigma_x},
-\frac{ \frac{y_b - y_a}{h_a} - \mu_y }{\sigma_y},
-\frac{ \log \frac{w_b}{w_a} - \mu_w }{\sigma_w},
-\frac{ \log \frac{h_b}{h_a} - \mu_h }{\sigma_h}\right),$$
+$$\left( \frac{ \frac{x\_b - x\_a}{w\_a} - \mu\_x }{\sigma\_x},
+\frac{ \frac{y\_b - y\_a}{h\_a} - \mu\_y }{\sigma\_y},
+\frac{ \log \frac{w\_b}{w\_a} - \mu\_w }{\sigma\_w},
+\frac{ \log \frac{h\_b}{h\_a} - \mu\_h }{\sigma\_h}\right),$$
 
-where default values of the constants are $\mu_x = \mu_y = \mu_w = \mu_h = 0, \sigma_x=\sigma_y=0.1$, and $\sigma_w=\sigma_h=0.2$.
+where default values of the constants are $\mu\_x = \mu\_y = \mu\_w = \mu\_h = 0, \sigma\_x=\sigma\_y=0.1$, and $\sigma\_w=\sigma\_h=0.2$.
 This transformation is implemented below in the `offset_boxes` function.
 
 <a id="anchor-labeling-classes-and-offsets-1" name="anchor-labeling-classes-and-offsets-1"></a>
@@ -1344,7 +1344,7 @@ at the upper-left corner and the lower-right corner
 We also construct five anchor boxes to be labeled
 using the coordinates of
 the upper-left corner and the lower-right corner:
-$A_0, \ldots, A_4$ (the index starts from 0).
+$A\_0, \ldots, A\_4$ (the index starts from 0).
 Then we plot these ground-truth bounding boxes 
 and anchor boxes 
 in the image.
@@ -1386,20 +1386,20 @@ Let's analyze the returned class labels below based on
 anchor box and ground-truth bounding box positions in the image.
 First, among all the pairs of anchor boxes
 and ground-truth bounding boxes,
-the IoU of the anchor box $A_4$ and the ground-truth bounding box of the cat is the largest. 
-Thus, the class of $A_4$ is labeled as the cat.
+the IoU of the anchor box $A\_4$ and the ground-truth bounding box of the cat is the largest.
+Thus, the class of $A\_4$ is labeled as the cat.
 Taking out 
-pairs containing $A_4$ or the ground-truth bounding box of the cat, among the rest 
-the pair of the anchor box $A_1$ and the ground-truth bounding box of the dog has the largest IoU.
-So the class of $A_1$ is labeled as the dog.
-Next, we need to traverse through the remaining three unlabeled anchor boxes: $A_0$, $A_2$, and $A_3$.
-For $A_0$,
+pairs containing $A\_4$ or the ground-truth bounding box of the cat, among the rest
+the pair of the anchor box $A\_1$ and the ground-truth bounding box of the dog has the largest IoU.
+So the class of $A\_1$ is labeled as the dog.
+Next, we need to traverse through the remaining three unlabeled anchor boxes: $A\_0$, $A\_2$, and $A\_3$.
+For $A\_0$,
 the class of the ground-truth bounding box with the largest IoU is the dog,
 but the IoU is below the predefined threshold (0.5),
 so the class is labeled as background;
-for $A_2$,
+for $A\_2$,
 the class of the ground-truth bounding box with the largest IoU is the cat and the IoU exceeds the threshold, so the class is labeled as the cat;
-for $A_3$,
+for $A\_3$,
 the class of the ground-truth bounding box with the largest IoU is the cat, but the value is below the threshold, so the class is labeled as background.
 
 <a id="anchor-an-example-3" name="anchor-an-example-3"></a>
@@ -1478,8 +1478,8 @@ are sorted by confidence in descending order
 to generate a list $L$.
 Then we manipulate the sorted list $L$ in the following steps:
 
-1. Select the predicted bounding box $B_1$ with the highest confidence from $L$ as a basis and remove all non-basis predicted bounding boxes whose IoU with $B_1$ exceeds a predefined threshold $\epsilon$ from $L$. At this point, $L$ keeps the predicted bounding box with the highest confidence but drops others that are too similar to it. In a nutshell, those with *non-maximum* confidence scores are *suppressed*.
-1. Select the predicted bounding box $B_2$ with the second highest confidence from $L$ as another basis and remove all non-basis predicted bounding boxes whose IoU with $B_2$ exceeds $\epsilon$ from $L$.
+1. Select the predicted bounding box $B\_1$ with the highest confidence from $L$ as a basis and remove all non-basis predicted bounding boxes whose IoU with $B\_1$ exceeds a predefined threshold $\epsilon$ from $L$. At this point, $L$ keeps the predicted bounding box with the highest confidence but drops others that are too similar to it. In a nutshell, those with *non-maximum* confidence scores are *suppressed*.
+1. Select the predicted bounding box $B\_2$ with the second highest confidence from $L$ as another basis and remove all non-basis predicted bounding boxes whose IoU with $B\_2$ exceeds $\epsilon$ from $L$.
 1. Repeat the above process until all the predicted bounding boxes in $L$ have been used as a basis. At this time, the IoU of any pair of predicted bounding boxes in $L$ is below the threshold $\epsilon$; thus, no pair is too similar with each other. 
 1. Output all the predicted bounding boxes in the list $L$.
 
@@ -2554,7 +2554,7 @@ however,
 here we do not use the squared loss
 described in [Squared Loss and Gaussian Noise](07_chapter_linear-regression-01-linear-regression.md#subsec_normal_distribution_and_squared_loss).
 Instead,
-we use the $\ell_1$ norm loss,
+we use the $\ell\_1$ norm loss,
 the absolute value of the difference between
 the prediction and the ground-truth.
 The mask variable `bbox_masks` filters out
@@ -2581,7 +2581,7 @@ def calc_loss(cls_preds, cls_labels, bbox_preds, bbox_labels, bbox_masks):
 ```
 
 We can use accuracy to evaluate the classification results.
-Due to the used $\ell_1$ norm loss for the offsets,
+Due to the used $\ell\_1$ norm loss for the offsets,
 we use the *mean absolute error* to evaluate the
 predicted bounding boxes.
 These prediction results are obtained
@@ -2719,7 +2719,7 @@ display(img, output.cpu(), threshold=0.9)
 
 ### Exercises <a id="exercises-7" name="exercises-7"></a>
 
-1. Can you improve the single-shot multibox detection by improving the loss function? For example, replace $\ell_1$ norm loss with smooth $\ell_1$ norm loss for the predicted offsets. This loss function uses a square function around zero for smoothness, which is controlled by the hyperparameter $\sigma$:
+1. Can you improve the single-shot multibox detection by improving the loss function? For example, replace $\ell\_1$ norm loss with smooth $\ell\_1$ norm loss for the predicted offsets. This loss function uses a square function around zero for smoothness, which is controlled by the hyperparameter $\sigma$:
 
 $$
 f(x) =
@@ -2729,7 +2729,7 @@ f(x) =
     \end{cases}
 $$
 
-When $\sigma$ is very large, this loss is similar to the $\ell_1$ norm loss. When its value is smaller, the loss function is smoother.
+When $\sigma$ is very large, this loss is similar to the $\ell\_1$ norm loss. When its value is smaller, the loss function is smoother.
 
 <a id="ssd-exercises-1" name="ssd-exercises-1"></a>
 
@@ -2755,15 +2755,15 @@ d2l.plt.legend();
 ```
 
 Besides, in the experiment we used cross-entropy loss for class prediction:
-denoting by $p_j$ the predicted probability for the ground-truth class $j$, the cross-entropy loss is $-\log p_j$. We can also use the focal loss
+denoting by $p\_j$ the predicted probability for the ground-truth class $j$, the cross-entropy loss is $-\log p\_j$. We can also use the focal loss
 (Lin et al., 2017): given hyperparameters $\gamma \gt  0$
 and $\alpha \gt  0$, this loss is defined as:
 
-$$ - \alpha (1-p_j)^{\gamma} \log p_j.$$
+$$ - \alpha (1-p\_j)^{\gamma} \log p\_j.$$
 
 As we can see, increasing $\gamma$
 can effectively reduce the relative loss
-for well-classified examples (e.g., $p_j \gt  0.5$)
+for well-classified examples (e.g., $p\_j \gt  0.5$)
 so the training
 can focus more on those difficult examples that are misclassified.
 
@@ -2869,8 +2869,8 @@ the entire image (Girshick, 2015).
 
 Figure: The fast R-CNN model describes the fast R-CNN model. Its major computations are as follows:
 
-1. Compared with the R-CNN, in the fast R-CNN the input of the CNN for feature extraction is the entire image, rather than individual region proposals. Moreover, this CNN is trainable. Given an input image, let the shape of the CNN output be $1 \times c \times h_1 \times w_1$.
-1. Suppose that selective search generates $n$ region proposals. These region proposals (of different shapes) mark regions of interest (of different shapes) on the CNN output. Then these regions of interest further extract features of the same shape (say height $h_2$ and width $w_2$ are specified) in order to be easily concatenated. To achieve this, the fast R-CNN introduces the *region of interest (RoI) pooling* layer: the CNN output and region proposals are input into this layer, outputting concatenated features of shape $n \times c \times h_2 \times w_2$ that are further extracted for all the region proposals.
+1. Compared with the R-CNN, in the fast R-CNN the input of the CNN for feature extraction is the entire image, rather than individual region proposals. Moreover, this CNN is trainable. Given an input image, let the shape of the CNN output be $1 \times c \times h\_1 \times w\_1$.
+1. Suppose that selective search generates $n$ region proposals. These region proposals (of different shapes) mark regions of interest (of different shapes) on the CNN output. Then these regions of interest further extract features of the same shape (say height $h\_2$ and width $w\_2$ are specified) in order to be easily concatenated. To achieve this, the fast R-CNN introduces the *region of interest (RoI) pooling* layer: the CNN output and region proposals are input into this layer, outputting concatenated features of shape $n \times c \times h\_2 \times w\_2$ that are further extracted for all the region proposals.
 1. Using a fully connected layer, transform the concatenated features into an output of shape $n \times d$, where $d$ depends on the model design.
 1. Predict the class and bounding box for each of the $n$ region proposals. More concretely, in class and bounding box prediction, transform the fully connected layer output into an output of shape $n \times q$ ($q$ is the number of classes) and an output of shape $n \times 4$, respectively. The class prediction uses softmax regression.
 
@@ -2885,13 +2885,13 @@ in the region of interest pooling layer.
 
 For example, let's specify
 the output height and width
-for each region as $h_2$ and $w_2$, respectively.
+for each region as $h\_2$ and $w\_2$, respectively.
 For any region of interest window
 of shape $h \times w$,
-this window is divided into a $h_2 \times w_2$ grid
+this window is divided into a $h\_2 \times w\_2$ grid
 of subwindows,
 where the shape of each subwindow is approximately
-$(h/h_2) \times (w/w_2)$.
+$(h/h\_2) \times (w/w\_2)$.
 In practice,
 the height and width of any subwindow shall be rounded up, and the largest element shall be used as output of the subwindow.
 Therefore, the region of interest pooling layer can extract features of the same shape
@@ -3047,7 +3047,7 @@ in subsequent sections of this chapter.
 
 1. Work through region of interest pooling by hand for the two regions `X[:, :, 0:3, 0:3]` and `X[:, :, 1:4, 0:4]` named in the text.
     1. Using the rule that subwindow heights and widths are rounded up, list the elements of the four subwindows of each region and write down the two $2\times 2$ outputs. Compare them with the output of the section's code.
-    1. Let $L$ be the sum of the eight pooled values. List the entries of `X` whose partial derivative $\partial L/\partial x_{ij}$ is nonzero, together with the values of these derivatives. Explain why one entry receives a derivative of 2, and check your answer with automatic differentiation.
+    1. Let $L$ be the sum of the eight pooled values. List the entries of `X` whose partial derivative $\partial L/\partial x\_{ij}$ is nonzero, together with the values of these derivatives. Explain why one entry receives a derivative of 2, and check your answer with automatic differentiation.
 1. Estimate the cost of the R-CNN family on one $600\times 1000$ image with 2000 region proposals. Assume that the backbone CNN costs about 300 multiply-adds per input pixel, regardless of the image size (roughly the cost of VGG-16), that the R-CNN resizes every proposal to $224\times 224$ before running the backbone on it, and that the fast R-CNN pools each region to a $512\times 7\times 7$ feature and then applies two fully connected layers with 4096 outputs each, as in the VGG networks of [VGG: Blocks as the Unit of Design](12_chapter_convolutional-modern.md#sec_vgg).
     1. Compute the ratio of the backbone cost of the R-CNN to that of the fast R-CNN.
     1. Count the multiply-adds of the two fully connected layers for one region and for all 2000 regions, and compare the total with the backbone cost of the fast R-CNN.
@@ -3055,7 +3055,7 @@ in subsequent sections of this chapter.
 1. Can we frame object detection as a single regression problem, such as predicting bounding boxes and class probabilities? You may refer to the design of the YOLO model (Redmon et al., 2016).
 1. Compare single shot multibox detection with the methods introduced in this section. What are their major differences? You may refer to Figure 2 of Zhao et al. (2019).
 1. The region of interest alignment layer of the mask R-CNN does not round coordinates. Implement a function `roi_align(X, rois, pooled_size, spatial_scale)` that scales each region to real-valued coordinates on the feature map, divides it into a grid of equal subwindows, and outputs the bilinear interpolation of `X` at the center of each subwindow, treating `X[0, 0, i, j]` as the value at the point $(x, y) = (j, i)$.
-    1. Apply it to `X` and `rois` of this section and report the two $2\times 2$ outputs. The entries of `X` satisfy $x_{ij} = 4i + j$; check that each output equals $4y + x$ at the center $(x, y)$ of its subwindow, and explain why bilinear interpolation gives this value exactly.
+    1. Apply it to `X` and `rois` of this section and report the two $2\times 2$ outputs. The entries of `X` satisfy $x\_{ij} = 4i + j$; check that each output equals $4y + x$ at the center $(x, y)$ of its subwindow, and explain why bilinear interpolation gives this value exactly.
     1. Shift the first region proposal to the right by 2, 4, 6, and 8 pixels in the input image, that is, by 0.2 to 0.8 cells of `X`. Tabulate the outputs of region of interest pooling and of your `roi_align` for each shift. State which of the two changes continuously with the shift, and explain why this matters for predicting pixel-level masks.
 
 [Discussions](https://d2l.discourse.group/t/1409)
@@ -3459,20 +3459,20 @@ the basic transposed convolution operation
 with stride of 1 and no padding.
 Suppose that
 we are given a 
-$n_h \times n_w$ input tensor
-and a $k_h \times k_w$ kernel.
+$n\_h \times n\_w$ input tensor
+and a $k\_h \times k\_w$ kernel.
 Sliding the kernel window with stride of 1
-for $n_w$ times in each row
-and $n_h$ times in each column
+for $n\_w$ times in each row
+and $n\_h$ times in each column
 yields 
-a total of $n_h n_w$ intermediate results.
+a total of $n\_h n\_w$ intermediate results.
 Each intermediate result is
-a $(n_h + k_h - 1) \times (n_w + k_w - 1)$
+a $(n\_h + k\_h - 1) \times (n\_w + k\_w - 1)$
 tensor that are initialized as zeros.
 To compute each intermediate tensor,
 each element in the input tensor
 is multiplied by the kernel
-so that the resulting $k_h \times k_w$ tensor
+so that the resulting $k\_h \times k\_w$ tensor
 replaces a portion in
 each intermediate tensor.
 Note that
@@ -3583,13 +3583,13 @@ For multiple input and output channels,
 the transposed convolution
 works in the same way as the regular convolution.
 Suppose that
-the input has $c_i$ channels,
+the input has $c\_i$ channels,
 and that the transposed convolution
-assigns a $k_h\times k_w$ kernel tensor
+assigns a $k\_h\times k\_w$ kernel tensor
 to each input channel.
 When multiple output channels 
 are specified,
-we will have a $c_i\times k_h\times k_w$ kernel for each output channel.
+we will have a $c\_i\times k\_h\times k\_w$ kernel for each output channel.
 
 As in all, if we feed $\mathsf{X}$ into a convolutional layer $f$ to output $\mathsf{Y}=f(\mathsf{X})$ and create a transposed convolutional layer $g$ with the same hyperparameters as $f$ except 
 for the number of output channels 
@@ -3687,7 +3687,7 @@ and outputting a vector
 $\mathbf{y}=\mathbf{W}\mathbf{x}$.
 Since backpropagation
 follows the chain rule
-and $\nabla_{\mathbf{x}}\mathbf{y}=\mathbf{W}^\top$,
+and $\nabla\_{\mathbf{x}}\mathbf{y}=\mathbf{W}^\top$,
 the backpropagation function of the convolution
 can be implemented
 by multiplying its input with the 
@@ -4346,11 +4346,11 @@ we can transform this output into
 matrix $\mathbf{X}$ with $c$ rows and $hw$ columns.
 This matrix can be thought of as
 the concatenation of
-$c$ vectors $\mathbf{x}_1, \ldots, \mathbf{x}_c$,
+$c$ vectors $\mathbf{x}\_1, \ldots, \mathbf{x}\_c$,
 each of which has a length of $hw$.
-Here, vector $\mathbf{x}_i$ represents the style feature of channel $i$.
+Here, vector $\mathbf{x}\_i$ represents the style feature of channel $i$.
 
-In the *Gram matrix* of these vectors $\mathbf{X}\mathbf{X}^\top \in \mathbb{R}^{c \times c}$, element $x_{ij}$ in row $i$ and column $j$ is the dot product of vectors $\mathbf{x}_i$ and $\mathbf{x}_j$.
+In the *Gram matrix* of these vectors $\mathbf{X}\mathbf{X}^\top \in \mathbb{R}^{c \times c}$, element $x\_{ij}$ in row $i$ and column $j$ is the dot product of vectors $\mathbf{x}\_i$ and $\mathbf{x}\_j$.
 It represents the correlation of the style features of channels $i$ and $j$.
 We use this Gram matrix to represent the style output of any style layer.
 Note that when the value of $hw$ is larger,
@@ -4390,10 +4390,10 @@ has a lot of high-frequency noise,
 i.e., particularly bright or dark pixels.
 One common noise reduction method is
 *total variation denoising*.
-Denote by $x_{i, j}$ the pixel value at coordinate $(i, j)$.
+Denote by $x\_{i, j}$ the pixel value at coordinate $(i, j)$.
 Reducing total variation loss
 
-$$\sum_{i, j} \left|x_{i, j} - x_{i+1, j}\right| + \left|x_{i, j} - x_{i, j+1}\right|$$
+$$\sum\_{i, j} \left|x\_{i, j} - x\_{i+1, j}\right| + \left|x\_{i, j} - x\_{i, j+1}\right|$$
 
 makes values of neighboring pixels on the synthesized image closer.
 

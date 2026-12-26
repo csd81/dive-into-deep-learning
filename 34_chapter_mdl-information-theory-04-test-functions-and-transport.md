@@ -19,7 +19,7 @@ To answer the first question with numbers, let the data distribution be
 $P = \mathcal{N}(0, 1)$ and the model be $Q = \mathcal{N}(d, 1)$, the same
 bell curve shifted by $d$ standard deviations, where $d$ is the model's single
 parameter. Below, after importing the libraries we need, we evaluate the five
-comparisons from [Table: Five comparisons of the point masses $\delta_0$ and $\delta_d$](34_chapter_mdl-information-theory-03-f-divergences.md#tab_mdl-point-mass-table) on this pair along with
+comparisons from [Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$](34_chapter_mdl-information-theory-03-f-divergences.md#tab_mdl-point-mass-table) on this pair along with
 their slopes in $d$, which are the gradients the model would receive during
 training. The formulas used in the code are derived in the previous section
 and this one; for now, focus only on the printed numbers, which we will refer
@@ -77,13 +77,13 @@ positive density to every data point; an implicit generator whose samples lie
 on a low-dimensional surface has no such density. That leaves the two
 distances that remained informative for point masses. $\textrm{MMD}^2$ grows
 initially but stalls by $d = 8$, reaching $1.155$ with a slope below
-$10^{-4}$. Only $W_1$ stays linear, equaling $d$ with a slope of $1$ at every
+$10^{-4}$. Only $W\_1$ stays linear, equaling $d$ with a slope of $1$ at every
 separation.
 
-Neither MMD nor $W_1$ relies on the density ratio $p/q$. Instead, MMD compares
+Neither MMD nor $W\_1$ relies on the density ratio $p/q$. Instead, MMD compares
 how $P$ and $Q$ *average* a class of functions: averages can be estimated
 directly from samples, and the choice of function class governs how far apart
-two distributions can be and still produce a useful signal. $W_1$ begins from a geometric question: how far must probability mass travel
+two distributions can be and still produce a useful signal. $W\_1$ begins from a geometric question: how far must probability mass travel
 to reshape one distribution into the other? Surprisingly, it turns out to be a
 comparison of averages as well. Two results organize the rest of this section. Over a fixed
 set of features, the comparison of averages admits a closed form with no
@@ -101,7 +101,7 @@ Total variation is a proper metric, yet it still flattened out in the opening
 table. Its variational form explains both why that happened and how to fix it:
 total variation is the largest disagreement between $P$ and $Q$ over the
 probability of any event $A$ ([Total Variation, Pinsker's Inequality, and Data Processing](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-tv-pinsker)), namely
-$\textrm{TV}(P, Q) = \sup_A |P(A) - Q(A)|$. Since the probability of an event
+$\textrm{TV}(P, Q) = \sup\_A |P(A) - Q(A)|$. Since the probability of an event
 is simply the expectation of its indicator function, total variation is a
 supremum, taken over a class of functions, of the difference between two
 averages. Nothing forces us to restrict ourselves to indicator functions.
@@ -109,8 +109,8 @@ Given any class $\mathcal{G}$ of *test functions* $g$, the **integral
 probability metric** (IPM) (Muller, 1997) is defined as
 
 $$
-\textrm{IPM}_{\mathcal{G}}(P, Q)
-= \sup_{g \in \mathcal{G}} \\,\big( \mathbb{E}_{x \sim P}[g(x)] - \mathbb{E}_{x \sim Q}[g(x)] \big).
+\textrm{IPM}\_{\mathcal{G}}(P, Q)
+= \sup\_{g \in \mathcal{G}} \\,\big( \mathbb{E}\_{x \sim P}[g(x)] - \mathbb{E}\_{x \sim Q}[g(x)] \big).
 $$
 
 <p align="right">(37.4.1)</p>
@@ -126,7 +126,7 @@ the word "metric" promises, depends on whether $\mathcal{G}$ is rich enough to
 distinguish any two distinct distributions. The critic of
 [The Fenchel Conjugate and the Critic Bound](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-gan-dual) played a similar auditing role, but with a crucial
 difference: in the variational bound
-$D_f(P\\|Q) \geq \mathbb{E}_P[T] - \mathbb{E}_Q[f^\ast(T)]$, the convex conjugate
+$D\_f(P\\|Q) \geq \mathbb{E}\_P[T] - \mathbb{E}\_Q[f^\ast(T)]$, the convex conjugate
 $f^\ast$ automatically keeps an unconstrained critic $T$ in check. In an IPM, $g$
 is averaged directly under both $P$ and $Q$, so nothing constrains $g$ except
 membership in $\mathcal{G}$. Everything therefore hinges on choosing the right
@@ -178,23 +178,23 @@ mean but differ in variance.
 
 Start with the simplest choice, linear test functions $g(x) = w\\, x$ with
 $|w| \leq 1$. Here
-$\mathbb{E}_P g - \mathbb{E}_Q g = w\\,(\mathbb{E}_P X - \mathbb{E}_Q X)$, so
-taking the supremum over $|w| \leq 1$ gives $|\mathbb{E}_P X - \mathbb{E}_Q X|$,
+$\mathbb{E}\_P g - \mathbb{E}\_Q g = w\\,(\mathbb{E}\_P X - \mathbb{E}\_Q X)$, so
+taking the supremum over $|w| \leq 1$ gives $|\mathbb{E}\_P X - \mathbb{E}\_Q X|$,
 the distance between the two means. That panel is blind to variance, and on
 our test pair it reports $0$.
 
 To see spread as well as location, add a second feature. Define the feature
 map $\boldsymbol{\varphi}(x) = (x, x^2)$ and take linear combinations
 $g(x) = \mathbf{w}^\top \boldsymbol{\varphi}(x)$ with $\\|\mathbf{w}\\| \leq 1$.
-Writing $\mathbf{m}_P = \mathbb{E}_P[\boldsymbol{\varphi}(x)]$ for the *mean
-feature* of $P$ (and similarly $\mathbf{m}_Q$ for $Q$), the gap in averages is
-$\mathbb{E}_P g - \mathbb{E}_Q g = \mathbf{w}^\top(\mathbf{m}_P - \mathbf{m}_Q)$.
+Writing $\mathbf{m}\_P = \mathbb{E}\_P[\boldsymbol{\varphi}(x)]$ for the *mean
+feature* of $P$ (and similarly $\mathbf{m}\_Q$ for $Q$), the gap in averages is
+$\mathbb{E}\_P g - \mathbb{E}\_Q g = \mathbf{w}^\top(\mathbf{m}\_P - \mathbf{m}\_Q)$.
 By the Cauchy--Schwarz inequality, the maximum of a linear function over the
 unit ball is simply the Euclidean norm of its coefficient vector:
 
 $$
-\textrm{MMD}(P, Q) = \sup_{\\|\mathbf{w}\\| \leq 1} \mathbf{w}^\top(\mathbf{m}_P - \mathbf{m}_Q)
-= \\|\mathbf{m}_P - \mathbf{m}_Q\\|.
+\textrm{MMD}(P, Q) = \sup\_{\\|\mathbf{w}\\| \leq 1} \mathbf{w}^\top(\mathbf{m}\_P - \mathbf{m}\_Q)
+= \\|\mathbf{m}\_P - \mathbf{m}\_Q\\|.
 $$
 
 <p align="right">(37.4.2)</p>
@@ -203,16 +203,16 @@ $$
 
 Thus MMD is the distance between the mean feature vectors of $P$ and $Q$, and
 the supremum has disappeared altogether. On our test pair, the mean features
-are $\mathbf{m}_P = (0, 1)$ and $\mathbf{m}_Q = (0, 4)$, giving
+are $\mathbf{m}\_P = (0, 1)$ and $\mathbf{m}\_Q = (0, 4)$, giving
 $\textrm{MMD}^2 = 0^2 + 3^2 = 9$: the comparison now detects differences in
 both means and second moments.
 
 Next, expand the squared norm. Because the product of two expectations equals
 the expectation of a product over independent draws, we can write
-$\\|\mathbf{m}_P\\|^2 = \mathbb{E}\langle\boldsymbol{\varphi}(x), \boldsymbol{\varphi}(x')\rangle$
+$\\|\mathbf{m}\_P\\|^2 = \mathbb{E}\langle\boldsymbol{\varphi}(x), \boldsymbol{\varphi}(x')\rangle$
 for independent $x, x' \sim P$. Doing the same for independent $y, y' \sim Q$
 and the cross term gives
-$\\|\mathbf{m}_P - \mathbf{m}_Q\\|^2 =
+$\\|\mathbf{m}\_P - \mathbf{m}\_Q\\|^2 =
 \mathbb{E}\langle\boldsymbol{\varphi}(x), \boldsymbol{\varphi}(x')\rangle +
 \mathbb{E}\langle\boldsymbol{\varphi}(y), \boldsymbol{\varphi}(y')\rangle -
 2\\,\mathbb{E}\langle\boldsymbol{\varphi}(x), \boldsymbol{\varphi}(y)\rangle$.
@@ -223,8 +223,8 @@ we obtain
 
 $$
 \textrm{MMD}^2(P, Q)
-= \mathbb{E}_{x, x' \sim P}[k(x, x')] + \mathbb{E}_{y, y' \sim Q}[k(y, y')]
-- 2\\, \mathbb{E}_{x \sim P, y \sim Q}[k(x, y)].
+= \mathbb{E}\_{x, x' \sim P}[k(x, x')] + \mathbb{E}\_{y, y' \sim Q}[k(y, y')]
+- 2\\, \mathbb{E}\_{x \sim P, y \sim Q}[k(x, y)].
 $$
 
 <p align="right">(37.4.3)</p>
@@ -249,7 +249,7 @@ other. Although we chose it directly, it is still an inner product of
 features: factoring it as
 $e^{-x^2/(2\ell^2)}\\, e^{-x'^2/(2\ell^2)}\\, e^{x x'/\ell^2}$ and expanding the
 last factor as a power series reveals an inner product over infinitely many
-features $\varphi_j(x) = x^j e^{-x^2/(2\ell^2)} / (\ell^j \sqrt{j!})$ for
+features $\varphi\_j(x) = x^j e^{-x^2/(2\ell^2)} / (\ell^j \sqrt{j!})$ for
 $j = 0, 1, 2, \ldots$, which are damped monomials of every order with rapidly
 decaying weights. Our panel now contains infinitely many auditors, yet
 evaluating its verdict still requires only the three averages in
@@ -282,7 +282,7 @@ $\textrm{MMD}^2 = 3^{-1/2} + 9^{-1/2} - 2 \cdot 6^{-1/2} \approx 0.094$. For
 the two shifted Gaussians of the opening table, the same integral gives
 $\tfrac{2}{\sqrt{3}}\big(1 - e^{-d^2/6}\big)$ (Exercise
 [MMD in closed form](#ex_mdl-divergences-distances-q-mathcaln-delta)a). For the point masses
-of [Table: Five comparisons of the point masses $\delta_0$ and $\delta_d$](34_chapter_mdl-information-theory-03-f-divergences.md#tab_mdl-point-mass-table), there is no averaging to do at all, and
+of [Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$](34_chapter_mdl-information-theory-03-f-divergences.md#tab_mdl-point-mass-table), there is no averaging to do at all, and
 [Eq. 37.4.3](#eq_mdl-mmd2) immediately gives $1 + 1 - 2k(0, d) = 2 - 2e^{-d^2/2}$,
 matching the fourth row of that table. In both cases, only the cross term
 depends on $d$, and it decays rapidly once $d$ exceeds a few length scales.
@@ -366,17 +366,17 @@ single density.
 Because an IPM is defined as a supremum, it is natural to ask which test
 function actually achieved the maximum gap. For MMD, the supremum in
 [Eq. 37.4.2](#eq_mdl-mmd-features) is attained by
-$\mathbf{w}^\star \propto \mathbf{m}_P - \mathbf{m}_Q$. The resulting test
+$\mathbf{w}^\star \propto \mathbf{m}\_P - \mathbf{m}\_Q$. The resulting test
 function, known as the **witness**, is
-$g^\star(x) \propto \langle \mathbf{m}_P - \mathbf{m}_Q, \boldsymbol{\varphi}(x)\rangle = \mathbb{E}_P[k(x, X)] - \mathbb{E}_Q[k(x, Y)]$,
+$g^\star(x) \propto \langle \mathbf{m}\_P - \mathbf{m}\_Q, \boldsymbol{\varphi}(x)\rangle = \mathbb{E}\_P[k(x, X)] - \mathbb{E}\_Q[k(x, Y)]$,
 which again requires only kernel evaluations. For our shifted Gaussians
 $\mathcal{N}(0, 1)$ and $\mathcal{N}(0.5, 1)$, the two densities are mirror
 images across $x = 0.25$, so the population witness changes sign right at
 $0.25$. Below, we estimate the witness from our samples on a grid and plot it
-alongside the two densities. We also print $\mathbb{E}_P g - \mathbb{E}_Q g$
+alongside the two densities. We also print $\mathbb{E}\_P g - \mathbb{E}\_Q g$
 for the unscaled witness
-$g = \langle \mathbf{m}_P - \mathbf{m}_Q, \boldsymbol{\varphi}\rangle$, which
-equals $\\|\mathbf{m}_P - \mathbf{m}_Q\\|^2 = \textrm{MMD}^2$, estimated here
+$g = \langle \mathbf{m}\_P - \mathbf{m}\_Q, \boldsymbol{\varphi}\rangle$, which
+equals $\\|\mathbf{m}\_P - \mathbf{m}\_Q\\|^2 = \textrm{MMD}^2$, estimated here
 with the self-pairs included.
 
 <a id="mdl-divergences-distances-integral-probability-metrics-and-mmd-1" name="mdl-divergences-distances-integral-probability-metrics-and-mmd-1"></a>
@@ -401,7 +401,7 @@ printed gap matches the unbiased estimate from the previous cell to within
 about $0.001$, with the small discrepancy coming from the self-pairs.
 
 The tails of the witness plot reveal something even more important than the
-crossing. To shrink the gap $\mathbb{E}_P[g] - \mathbb{E}_Q[g]$, a generative
+crossing. To shrink the gap $\mathbb{E}\_P[g] - \mathbb{E}\_Q[g]$, a generative
 model must push each of its samples uphill along $g$, so the slope of the
 witness at a model sample is the gradient signal that sample receives. Between
 the two bell curves, the witness is steep and provides a strong pull toward
@@ -425,10 +425,10 @@ when training a GAN *generator* with MMD in [Section 16.2](22_chapter_generative
 
 ### Optimal Transport and the Wasserstein Distance <a id="sec_mdl-optimal-transport" name="sec_mdl-optimal-transport"></a>
 
-One column of the opening table never flattened out. $W_1$ kept a constant
+One column of the opening table never flattened out. $W\_1$ kept a constant
 slope of $1$ because it incorporates the geometry of the underlying space,
 which f-divergences ignore and a fixed kernel sees only locally. Under
-$W_1$, the point mass $\delta_{0.01}$ is close to $\delta_0$ simply because
+$W\_1$, the point mass $\delta\_{0.01}$ is close to $\delta\_0$ simply because
 its mass need only travel a distance of $0.01$. The idea goes back to 1781,
 when Gaspard Monge asked how to move a pile of earth into a pit of equal
 volume with the least total work. That minimum work is a natural measure of
@@ -451,7 +451,7 @@ for the set of all couplings of $P$ and $Q$ on $\mathbb{R}^n$ with finite
 first moments,
 
 $$
-W_1(P, Q) = \inf_{\gamma \in \Pi(P, Q)} \mathbb{E}_{(x, y) \sim \gamma}\big[ \\|x - y\\| \big].
+W\_1(P, Q) = \inf\_{\gamma \in \Pi(P, Q)} \mathbb{E}\_{(x, y) \sim \gamma}\big[ \\|x - y\\| \big].
 $$
 
 <p align="right">(37.4.5)</p>
@@ -459,16 +459,16 @@ $$
 <a id="eq_mdl-w1-primal" name="eq_mdl-w1-primal"></a>
 
 The subscript $1$ refers to the first power of the distance; we will meet the
-squared-distance version $W_2$ shortly. Between two point masses $\delta_0$
-and $\delta_d$, there is only one possible plan, moving all mass from $0$ to
-$d$, so $W_1(\delta_0, \delta_d) = |d|$, with gradient $\pm 1$ for $d \neq 0$.
+squared-distance version $W\_2$ shortly. Between two point masses $\delta\_0$
+and $\delta\_d$, there is only one possible plan, moving all mass from $0$ to
+$d$, so $W\_1(\delta\_0, \delta\_d) = |d|$, with gradient $\pm 1$ for $d \neq 0$.
 For the two shifted Gaussians of the opening table, translating every point by
 $d$ is a valid plan of cost $d$, and no plan can do better because
-$\mathbb{E}_\gamma|x - y| \geq |\mathbb{E}_\gamma[x - y]| = d$ for every
-coupling $\gamma$. In both cases, $W_1$ recovers the separation $d$ itself,
+$\mathbb{E}\_\gamma|x - y| \geq |\mathbb{E}\_\gamma[x - y]| = d$ for every
+coupling $\gamma$. In both cases, $W\_1$ recovers the separation $d$ itself,
 providing the clean gradient signal that f-divergences lack.
 
-![Transport on the line. Top left: a transport plan between two distributions on six points; each ribbon carries mass from a point of $P$ (top) to a point of $Q$ (bottom), with width proportional to the mass moved. Bottom left: the CDFs of $P$ and $Q$; the shaded area between them is $1.7$. Right: for two point masses separated by $d$, the Jensen--Shannon divergence (in nats) stays flat at $\log 2$, whereas $W_1$ (in units of $x$) grows linearly with $d$.](img/mdl-it-ot-transport-plan.svg)
+![Transport on the line. Top left: a transport plan between two distributions on six points; each ribbon carries mass from a point of $P$ (top) to a point of $Q$ (bottom), with width proportional to the mass moved. Bottom left: the CDFs of $P$ and $Q$; the shaded area between them is $1.7$. Right: for two point masses separated by $d$, the Jensen--Shannon divergence (in nats) stays flat at $\log 2$, whereas $W\_1$ (in units of $x$) grows linearly with $d$.](img/mdl-it-ot-transport-plan.svg)
 
 <a id="fig_mdl-ot-transport-plan" name="fig_mdl-ot-transport-plan"></a>
 
@@ -483,14 +483,14 @@ those entries. Every linear program has a *dual* problem that maximizes over
 multipliers for its constraints ([The Dual Problem](32_chapter_mdl-optimization-07-duality.md#subsec_mdl-dual-problem)). For
 optimal transport, the dual replaces the search over joint distributions with
 a maximization over a single function, and that reformulation is what makes
-$W_1$ practical in deep learning.
+$W\_1$ practical in deep learning.
 
 **Proposition (Kantorovich--Rubinstein duality).** *For distributions $P$ and
 $Q$ on $\mathbb{R}^n$ with finite first moments,*
 
 $$
-W_1(P, Q) = \sup_{\\|g\\|_{\textrm{Lip}} \leq 1}
-\big( \mathbb{E}_{x \sim P}[g(x)] - \mathbb{E}_{y \sim Q}[g(y)] \big),
+W\_1(P, Q) = \sup\_{\\|g\\|\_{\textrm{Lip}} \leq 1}
+\big( \mathbb{E}\_{x \sim P}[g(x)] - \mathbb{E}\_{y \sim Q}[g(y)] \big),
 $$
 
 <p align="right">(37.4.6)</p>
@@ -501,14 +501,14 @@ $$
 $|g(x) - g(y)| \leq \\|x - y\\|$ for all $x, y$.*
 
 An infimum over couplings has turned into a supremum over a single test
-function: $W_1$ is precisely the IPM [Eq. 37.4.1](#eq_mdl-ipm-def) over functions
+function: $W\_1$ is precisely the IPM [Eq. 37.4.1](#eq_mdl-ipm-def) over functions
 with slope at most $1$, the third class we promised earlier. A 1-Lipschitz
 auditor cannot make sudden jumps, so it cannot memorize individual sample
 points the way an indicator function does. Yet unlike bounded functions or RBF
 kernels, it can grow without limit, satisfying our second requirement. On the
 two shifted Gaussians of the opening table, for example, $g(x) = -x$ is
 1-Lipschitz and has expectations $0$ under $P$ and $-d$ under $Q$, achieving a
-gap of $d = W_1(P, Q)$. Better still, its gradient points toward the data with
+gap of $d = W\_1(P, Q)$. Better still, its gradient points toward the data with
 magnitude $1$ everywhere, no matter how far a model sample lies from the data.
 
 Because a neural network can approximate such a test function, the **WGAN**
@@ -523,7 +523,7 @@ that already matches the data, while one centered at zero only keeps the
 critic's gradient small at the samples and enforces no Lipschitz constraint.
 Keep in mind that when a critic is only
 approximately Lipschitz and restricted to a neural architecture, the score it
-reports is no longer exact $W_1$.
+reports is no longer exact $W\_1$.
 
 #### Transport on the Line <a id="transport-on-the-line" name="transport-on-the-line"></a>
 
@@ -531,20 +531,20 @@ We prove Kantorovich--Rubinstein duality in one dimension, where the argument
 also delivers a closed-form formula requiring no optimization at all;
 Peyre & Cuturi (2019) give the proof in higher dimensions. The intuition
 is simply to count how much mass crosses each point $t \in \mathbb{R}$. To the
-left of $t$ (including $t$), $P$ holds mass $F_P(t)$ and $Q$ holds mass
-$F_Q(t)$, so any valid transport plan must move at least $|F_P(t) - F_Q(t)|$
+left of $t$ (including $t$), $P$ holds mass $F\_P(t)$ and $Q$ holds mass
+$F\_Q(t)$, so any valid transport plan must move at least $|F\_P(t) - F\_Q(t)|$
 of mass across $t$. Moreover, a parcel moved from $x$ to $y$ crosses every $t$
 between $x$ and $y$, so its distance $|x - y|$ equals the length of the
 interval of points it crosses. Summing over all parcels, the total transport
 cost is the integral over $t$ of the total mass crossing $t$.
 
-**Proposition ($W_1$ on the line).** *For distributions $P$ and $Q$ on
-$\mathbb{R}$ with CDFs $F_P$, $F_Q$ and finite first moments,*
+**Proposition ($W\_1$ on the line).** *For distributions $P$ and $Q$ on
+$\mathbb{R}$ with CDFs $F\_P$, $F\_Q$ and finite first moments,*
 
 $$
-W_1(P, Q) = \int_{-\infty}^{\infty} \lvert F_P(t) - F_Q(t) \rvert \\, dt
-= \sup_{\\|g\\|_{\textrm{Lip}} \leq 1}
-\big( \mathbb{E}_P[g] - \mathbb{E}_Q[g] \big),
+W\_1(P, Q) = \int\_{-\infty}^{\infty} \lvert F\_P(t) - F\_Q(t) \rvert \\, dt
+= \sup\_{\\|g\\|\_{\textrm{Lip}} \leq 1}
+\big( \mathbb{E}\_P[g] - \mathbb{E}\_Q[g] \big),
 $$
 
 <p align="right">(37.4.7)</p>
@@ -561,7 +561,7 @@ integration:
 
 $$
 \begin{aligned}
-\mathbb{E}_\gamma|X - Y|
+\mathbb{E}\_\gamma|X - Y|
 &= \int \Big( \gamma(X \leq t \lt  Y) + \gamma(Y \leq t \lt  X) \Big)\\, dt \\
 &\geq \int \big| \gamma(X \leq t \lt  Y) - \gamma(Y \leq t \lt  X) \big|\\, dt.
 \end{aligned}
@@ -569,21 +569,21 @@ $$
 
 The key step is simplifying the difference inside the last integral. Adding
 and subtracting $\gamma(X \leq t, Y \leq t)$ gives
-$\gamma(X \leq t \lt  Y) - \gamma(Y \leq t \lt  X) = \gamma(X \leq t) - \gamma(Y \leq t) = F_P(t) - F_Q(t)$,
+$\gamma(X \leq t \lt  Y) - \gamma(Y \leq t \lt  X) = \gamma(X \leq t) - \gamma(Y \leq t) = F\_P(t) - F\_Q(t)$,
 since $\gamma$ has marginals $P$ and $Q$. Thus every transport plan costs at
-least $\int |F_P - F_Q|$.
+least $\int |F\_P - F\_Q|$.
 
 *Step 2: One plan achieves this lower bound.* Match quantiles directly: send
 the lowest tenth of $P$ to the lowest tenth of $Q$, and so on up the line.
-Formally, let $U$ be uniform on $(0, 1)$ and set $X = F_P^{-1}(U)$ and
-$Y = F_Q^{-1}(U)$, where the quantile function
+Formally, let $U$ be uniform on $(0, 1)$ and set $X = F\_P^{-1}(U)$ and
+$Y = F\_Q^{-1}(U)$, where the quantile function
 $F^{-1}(\lambda) = \inf\\{x : F(x) \geq \lambda\\}$ for $\lambda \in (0, 1)$
 satisfies $F^{-1}(\lambda) \leq t$ if and only if $\lambda \leq F(t)$. This
-defines a valid coupling because $\Pr(X \leq t) = \Pr(U \leq F_P(t)) = F_P(t)$
+defines a valid coupling because $\Pr(X \leq t) = \Pr(U \leq F\_P(t)) = F\_P(t)$
 and similarly for $Y$. We call it the *monotone plan*, since $X$ and $Y$
 increase together. Under this coupling,
-$\gamma(X \leq t \lt  Y) = \Pr\big(F_Q(t) \lt  U \leq F_P(t)\big)$ and
-$\gamma(Y \leq t \lt  X) = \Pr\big(F_P(t) \lt  U \leq F_Q(t)\big)$. At every $t$, at
+$\gamma(X \leq t \lt  Y) = \Pr\big(F\_Q(t) \lt  U \leq F\_P(t)\big)$ and
+$\gamma(Y \leq t \lt  X) = \Pr\big(F\_P(t) \lt  U \leq F\_Q(t)\big)$. At every $t$, at
 least one of these two probabilities is zero, meaning the monotone plan never
 sends mass in both directions across the same point. The inequality in Step 1
 therefore holds with equality, so the minimum transport cost equals the area
@@ -593,29 +593,29 @@ between the CDFs.
 argument holds in every dimension. For any 1-Lipschitz function $g$ and any
 coupling $\gamma$, we have $g(x) - g(y) \leq \\|x - y\\|$ pointwise; taking the
 expectation under $\gamma$ immediately gives
-$\mathbb{E}_P[g] - \mathbb{E}_Q[g] \leq \mathbb{E}_\gamma\\|x - y\\|$ (compare
+$\mathbb{E}\_P[g] - \mathbb{E}\_Q[g] \leq \mathbb{E}\_\gamma\\|x - y\\|$ (compare
 the weak duality of [The Dual Problem](32_chapter_mdl-optimization-07-duality.md#subsec_mdl-dual-problem)).
 
 *Step 4: One 1-Lipschitz test function achieves the area.* It suffices to
-consider functions of the form $g(x) = g(0) + \int_0^x g'(t)\\, dt$ with
+consider functions of the form $g(x) = g(0) + \int\_0^x g'(t)\\, dt$ with
 $|g'| \leq 1$: every such $g$ is 1-Lipschitz, and Step 3 already bounds all
-others. The constant $g(0)$ cancels in $\mathbb{E}_P[g] - \mathbb{E}_Q[g]$.
+others. The constant $g(0)$ cancels in $\mathbb{E}\_P[g] - \mathbb{E}\_Q[g]$.
 Rewriting
-$\int_0^X g'(t)\\,dt = \int_0^{\infty} g'(t)\\, \mathbf{1}(X \gt  t)\\, dt - \int_{-\infty}^0 g'(t)\\, \mathbf{1}(X \leq t)\\, dt$
+$\int\_0^X g'(t)\\,dt = \int\_0^{\infty} g'(t)\\, \mathbf{1}(X \gt  t)\\, dt - \int\_{-\infty}^0 g'(t)\\, \mathbf{1}(X \leq t)\\, dt$
 and exchanging expectation and integration (justified by Fubini's theorem from
 [Section 34.6](31_chapter_mdl-calculus-04-integral-calculus.md#sec_mdl-integral_calculus), given the finite first moments) yields
 
 $$
-\mathbb{E}_P[g] - \mathbb{E}_Q[g] = \int_{-\infty}^{\infty} g'(t)\\, \big( F_Q(t) - F_P(t) \big)\\, dt.
+\mathbb{E}\_P[g] - \mathbb{E}\_Q[g] = \int\_{-\infty}^{\infty} g'(t)\\, \big( F\_Q(t) - F\_P(t) \big)\\, dt.
 $$
 
-Choosing $g'(t) = \textrm{sign}\big(F_Q(t) - F_P(t)\big)$ turns the right-hand
-side into $\int |F_P(t) - F_Q(t)|\\, dt$. Combining all four steps, the
+Choosing $g'(t) = \textrm{sign}\big(F\_Q(t) - F\_P(t)\big)$ turns the right-hand
+side into $\int |F\_P(t) - F\_Q(t)|\\, dt$. Combining all four steps, the
 supremum over 1-Lipschitz functions is at least the area (Step 4) and at most
 the minimum plan cost (Step 3), which equals the area (Steps 1 and 2).
 $\blacksquare$
 
-On the real line, then, $W_1$ is simply the area between the two CDFs, and for
+On the real line, then, $W\_1$ is simply the area between the two CDFs, and for
 two equal-sized samples it reduces to the mean absolute difference of the
 sorted values (Exercise
 [One-dimensional transport](#ex_mdl-divergences-distances-eqref-eq-mdl-w1)a). It is remarkable that
@@ -623,7 +623,7 @@ a full linear program collapses so cleanly. Let us verify this collapse on the
 six-point example from Figure: Transport on the line. Across the five
 intervals between adjacent atoms, the CDF gaps are $0.25$, $0.35$, $0.5$,
 $0.35$, and $0.25$, summing to $1.7$, the shaded area in the figure. The code
-below computes $W_1$ in three ways: by summing the five CDF gaps, by solving
+below computes $W\_1$ in three ways: by summing the five CDF gaps, by solving
 the $36$-variable linear program over $6 \times 6$ transport matrices with row
 sums $p$ and column sums $q$, and by constructing the monotone plan of Step 2
 (where each route carries the overlap of the corresponding quantile intervals)
@@ -661,14 +661,14 @@ print(f'LP plan = monotone plan  : {np.allclose(plan_lp, mono)}, '
       f'mass the LP plan moves leftward: {np.tril(plan_lp, -1).sum():.2f}')
 ```
 
-All three methods agree on $W_1 = 1.7$: summing five CDF gaps gives the exact
+All three methods agree on $W\_1 = 1.7$: summing five CDF gaps gives the exact
 same answer as solving a $36$-variable linear program. The last line, however,
 holds a small surprise: the linear program did not return the monotone plan.
 Instead, it found a different plan with the exact same cost, which likewise
 moves zero mass to the left.
 
-The optimal $W_1$ plan is therefore not unique here, and the reason is easy to
-spot. Because $F_P \geq F_Q$ everywhere, no mass ever needs to move leftward.
+The optimal $W\_1$ plan is therefore not unique here, and the reason is easy to
+spot. Because $F\_P \geq F\_Q$ everywhere, no mass ever needs to move leftward.
 For *any* plan that moves mass strictly rightward ($y \geq x$), we have
 $|x - y| = y - x$, so its total cost equals the difference of the two means,
 $3.35 - 1.65 = 1.7$, regardless of how the routes cross. The monotone plan
@@ -680,15 +680,15 @@ its square: the Fréchet inception distance for evaluating image generators
 pairs noise with data by minimizing squared distance
 ([Section 38.7](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching-transport)). The **Wasserstein-2 distance**
 averages the squared distance and takes the square root afterwards:
-$W_2(P, Q) = \big(\inf_{\gamma} \mathbb{E}_\gamma \\|x - y\\|^2\big)^{1/2}$.
+$W\_2(P, Q) = \big(\inf\_{\gamma} \mathbb{E}\_\gamma \\|x - y\\|^2\big)^{1/2}$.
 Under a squared cost, crossing two transport ribbons always costs strictly
 more than uncrossing them, so on the line the monotone plan becomes the
 *unique* optimum (Exercise
 [One-dimensional transport](#ex_mdl-divergences-distances-eqref-eq-mdl-w1)d). Between two
-one-dimensional Gaussians with means $\mu_1, \mu_2$ and standard deviations
-$\sigma_1, \sigma_2$, it evaluates cleanly to
-$W_2^2 = (\mu_1 - \mu_2)^2 + (\sigma_1 - \sigma_2)^2$ (Exercise
-[$W_2$ between Gaussians and the Fréchet distance](#ex_mdl-test-functions-transport-w2-gaussians)a). The Fréchet inception
+one-dimensional Gaussians with means $\mu\_1, \mu\_2$ and standard deviations
+$\sigma\_1, \sigma\_2$, it evaluates cleanly to
+$W\_2^2 = (\mu\_1 - \mu\_2)^2 + (\sigma\_1 - \sigma\_2)^2$ (Exercise
+[$W\_2$ between Gaussians and the Fréchet distance](#ex_mdl-test-functions-transport-w2-gaussians)a). The Fréchet inception
 distance is the multivariate counterpart of this formula applied to Gaussians
 fitted to image features, with covariance matrices replacing the variances.
 
@@ -700,9 +700,9 @@ points on each side has $N^2$ variables. The standard way to make optimal
 transport fast and differentiable is **entropic regularization**
 (Cuturi, 2013): given a cost matrix $\mathbf{C}$ and a regularization
 strength $\varepsilon \gt  0$, we add
-$\varepsilon \sum_{ij} \gamma_{ij} (\log \gamma_{ij} - 1)$ to the transport
-cost $\sum_{ij} \gamma_{ij} C_{ij}$. Because any valid plan satisfies
-$\sum_{ij}\gamma_{ij} = 1$, this extra term equals $-\varepsilon$ times the
+$\varepsilon \sum\_{ij} \gamma\_{ij} (\log \gamma\_{ij} - 1)$ to the transport
+cost $\sum\_{ij} \gamma\_{ij} C\_{ij}$. Because any valid plan satisfies
+$\sum\_{ij}\gamma\_{ij} = 1$, this extra term equals $-\varepsilon$ times the
 entropy of $\gamma$ plus a constant; it discourages plans that concentrate all
 their mass on a few sharp routes. Entropic regularization is what turned
 optimal transport into a practical loss function for deep learning, enabling
@@ -710,17 +710,17 @@ generative models to be trained directly on regularized transport costs
 (Genevay et al., 2018).
 
 Remarkably, the regularized problem solves almost in closed form. Forming the
-Lagrangian ([The Dual Problem](32_chapter_mdl-optimization-07-duality.md#subsec_mdl-dual-problem)) with a multiplier $\xi_i$ for
-each row-sum constraint $\sum_j \gamma_{ij} = p_i$ and a multiplier $\zeta_j$
-for each column-sum constraint $\sum_i \gamma_{ij} = q_j$, and setting the
-derivative with respect to $\gamma_{ij}$ to zero, we obtain
-$C_{ij} + \varepsilon \log \gamma_{ij} - \xi_i - \zeta_j = 0$, or
-$\gamma_{ij} = e^{-(C_{ij} - \xi_i - \zeta_j)/\varepsilon}$. Each route
-carries mass decaying exponentially in how far its cost $C_{ij}$ exceeds
-$\xi_i + \zeta_j$, measured in units of $\varepsilon$. In matrix form,
+Lagrangian ([The Dual Problem](32_chapter_mdl-optimization-07-duality.md#subsec_mdl-dual-problem)) with a multiplier $\xi\_i$ for
+each row-sum constraint $\sum\_j \gamma\_{ij} = p\_i$ and a multiplier $\zeta\_j$
+for each column-sum constraint $\sum\_i \gamma\_{ij} = q\_j$, and setting the
+derivative with respect to $\gamma\_{ij}$ to zero, we obtain
+$C\_{ij} + \varepsilon \log \gamma\_{ij} - \xi\_i - \zeta\_j = 0$, or
+$\gamma\_{ij} = e^{-(C\_{ij} - \xi\_i - \zeta\_j)/\varepsilon}$. Each route
+carries mass decaying exponentially in how far its cost $C\_{ij}$ exceeds
+$\xi\_i + \zeta\_j$, measured in units of $\varepsilon$. In matrix form,
 
 $$
-\boldsymbol{\gamma}_\varepsilon = \textrm{diag}(\mathbf{a})\\, \mathbf{K}\\, \textrm{diag}(\mathbf{b}),
+\boldsymbol{\gamma}\_\varepsilon = \textrm{diag}(\mathbf{a})\\, \mathbf{K}\\, \textrm{diag}(\mathbf{b}),
 \qquad \mathbf{K} = e^{-\mathbf{C}/\varepsilon} \textrm{ (entrywise)},
 $$
 
@@ -745,7 +745,7 @@ update the row sums are exact, so we stop once the column sums match
 $\mathbf{q}$ within $10^{-9}$. Every step requires only two matrix-vector
 products, making the algorithm fast on GPUs and trivial to differentiate
 through. Below we report the *entropic cost*, meaning the transport cost
-$\sum_{ij} (\gamma_\varepsilon)_{ij} C_{ij}$ of the regularized plan (without
+$\sum\_{ij} (\gamma\_\varepsilon)\_{ij} C\_{ij}$ of the regularized plan (without
 the entropy penalty). As $\varepsilon \to 0$, this cost approaches the exact
 unregularized optimum, but convergence slows dramatically
 (Peyre & Cuturi, 2019) and the entries of $\mathbf{K}$ can underflow;
@@ -755,9 +755,9 @@ and $\log \mathbf{b}$ (Exercise
 
 To see how small $\varepsilon$ must be, and how expensive a small
 $\varepsilon$ becomes, we apply Sinkhorn to the six-point example with the
-squared cost $C_{ij} = (x_i - x_j)^2$, where the monotone plan of
+squared cost $C\_{ij} = (x\_i - x\_j)^2$, where the monotone plan of
 Figure: Transport on the line is the unique optimum and its ten active
-routes cost $W_2^2 = 3.5$. The cell below verifies this optimum with a linear
+routes cost $W\_2^2 = 3.5$. The cell below verifies this optimum with a linear
 program and runs Sinkhorn at three values of $\varepsilon$, reporting the
 iteration count, entropic cost, and number of routes carrying mass above
 $10^{-3}$.
@@ -793,7 +793,7 @@ d2l.show_heatmaps(d2l.tensor(np.stack(plans)[None]), 'destination j',
                   figsize=(9, 2.8), cmap='Blues')
 ```
 
-The linear program confirms $W_2^2 = 3.5$. At $\varepsilon = 2$, the
+The linear program confirms $W\_2^2 = 3.5$. At $\varepsilon = 2$, the
 regularized plan smears each source's mass across many destinations ($25$ of
 the $36$ routes carry more than $10^{-3}$), pushing the cost up to $4.06$. At
 $\varepsilon = 0.5$, the plan tightens to $14$ active routes with cost $3.57$.
@@ -814,7 +814,7 @@ growth quantitatively).
 
 ### Fixed Kernels and Trained Critics <a id="fixed-kernels-and-trained-critics" name="fixed-kernels-and-trained-critics"></a>
 
-MMD and $W_1$ split our two requirements right down the middle. A fixed kernel
+MMD and $W\_1$ split our two requirements right down the middle. A fixed kernel
 defines a small, smooth function class: MMD reduces to three sample averages,
 and its estimation error from $N$ points decays as $O(N^{-1/2})$ in *any*
 dimension (Gretton et al., 2012). Kernels do not escape the
@@ -828,10 +828,10 @@ contrast, 1-Lipschitz functions provide a
 steady gradient at every separation, which is exactly what a model far from
 its data needs. However, even though they cannot jump like indicators, the
 class of all 1-Lipschitz functions is still enormous in high dimensions: for
-two samples in dimension $n \gt  2$, the empirical $W_1$ error decays only as
+two samples in dimension $n \gt  2$, the empirical $W\_1$ error decays only as
 $O(N^{-1/n})$ (Weed & Bach, 2019). In $100$ dimensions, halving that
 estimation error would require $2^{100}$ times as much data. Nobody estimates
-$W_1$ directly from high-dimensional samples that way. Instead, a WGAN critic
+$W\_1$ directly from high-dimensional samples that way. Instead, a WGAN critic
 searches over a much smaller class of neural networks, while Sinkhorn
 iterations handle smaller discrete matching problems.
 
@@ -851,9 +851,9 @@ metric can see. Test functions linear in fixed features yield MMD, the
 distance between mean feature vectors: it evaluates in closed form as three
 kernel averages with no critic to train, and estimates at rate $O(N^{-1/2})$
 regardless of dimension, though the MMD itself tends to shrink as the
-dimension grows and an RBF kernel goes blind beyond a few length scales. Functions of slope at most one yield $W_1$, the minimum mass-times-distance
+dimension grows and an RBF kernel goes blind beyond a few length scales. Functions of slope at most one yield $W\_1$, the minimum mass-times-distance
 cost of transporting $P$ into $Q$, which maintains slope one at every
-separation and underpins the Wasserstein GAN critic. In one dimension, $W_1$
+separation and underpins the Wasserstein GAN critic. In one dimension, $W\_1$
 collapses to the area between the two CDFs; in higher dimensions, it requires
 either a trained critic or, on small discrete problems, Sinkhorn iterations
 with entropic regularization.
@@ -873,28 +873,28 @@ with entropic regularization.
        What do the three values say about the length scale for a model that
        starts far from its data?
 
-1. <a id="ex_mdl-divergences-distances-eqref-eq-mdl-w1" name="ex_mdl-divergences-distances-eqref-eq-mdl-w1"></a>[code] **One-dimensional transport.** ● On the real line, $W_1$ is the
+1. <a id="ex_mdl-divergences-distances-eqref-eq-mdl-w1" name="ex_mdl-divergences-distances-eqref-eq-mdl-w1"></a>[code] **One-dimensional transport.** ● On the real line, $W\_1$ is the
    area between the CDFs [Eq. 37.4.7](#eq_mdl-w1-cdf).
-    1. For two empirical distributions on samples $x_1, \ldots, x_N$ and
-       $y_1, \ldots, y_N$ of equal size, use the monotone plan of the proof
-       to show that $W_1 = \tfrac{1}{N} \sum_i |x_{(i)} - y_{(i)}|$, the mean
+    1. For two empirical distributions on samples $x\_1, \ldots, x\_N$ and
+       $y\_1, \ldots, y\_N$ of equal size, use the monotone plan of the proof
+       to show that $W\_1 = \tfrac{1}{N} \sum\_i |x\_{(i)} - y\_{(i)}|$, the mean
        absolute difference of the sorted values. Check this against the
        linear program of the six-point example on two random samples of
        size $7$.
-    1. Compute the sorted-sample $W_1$ between `x_p` and `y_shift` and
+    1. Compute the sorted-sample $W\_1$ between `x_p` and `y_shift` and
        between `x_p` and `y_same` of the MMD experiment. Then average it
        over $20$ pairs of independent samples of size $N$ from
        $\mathcal{N}(0, 1)$, for $N \in \\{10^2, 10^3, 10^4\\}$, and find the
        rate at which it decreases. The estimate is never negative. Why does
        this rule out unbiasedness when $P = Q$?
     1. Change `q_w` to $(0.40, 0.05, 0.05, 0.10, 0.10, 0.30)$, so that the
-       two CDFs cross, and rerun the cell that computes $W_1$. Build the test
+       two CDFs cross, and rerun the cell that computes $W\_1$. Build the test
        function $g$ with $g(0) = 0$ and slope
-       $\textrm{sign}\big(F_Q(t) - F_P(t)\big)$ between neighboring atoms, as
+       $\textrm{sign}\big(F\_Q(t) - F\_P(t)\big)$ between neighboring atoms, as
        in Step 4 of the proof, and check that
-       $\mathbb{E}_P[g] - \mathbb{E}_Q[g]$ equals the LP value. For every
+       $\mathbb{E}\_P[g] - \mathbb{E}\_Q[g]$ equals the LP value. For every
        route $(i, j)$ that carries mass in the LP solution `plan_lp`, compare
-       $g(x_i) - g(x_j)$ with $|x_i - x_j|$. Why must the two agree on every
+       $g(x\_i) - g(x\_j)$ with $|x\_i - x\_j|$. Why must the two agree on every
        such route for any optimal plan and any optimal test function?
     1. *Uniqueness under the squared cost.* Suppose a plan moves mass from
        $x$ to $y'$ and from $x'$ to $y$, with $x \lt  x'$ and $y \lt  y'$, so that
@@ -908,22 +908,22 @@ with entropic regularization.
 
 1. <a id="ex_mdl-test-functions-transport-optimal-critics" name="ex_mdl-test-functions-transport-optimal-critics"></a>**Optimal critics on the line.** Step 4 of the proof of
    [Eq. 37.4.7](#eq_mdl-w1-cdf) shows that a test function with slope
-   $g'(t) = \textrm{sign}\big(F_Q(t) - F_P(t)\big)$ attains $W_1$.
+   $g'(t) = \textrm{sign}\big(F\_Q(t) - F\_P(t)\big)$ attains $W\_1$.
     1. For $P = \mathcal{N}(0, 1)$ and $Q = \mathcal{N}(d, 1)$ with $d \gt  0$,
-       show that $F_P \gt  F_Q$ everywhere, so that Step 4 returns
+       show that $F\_P \gt  F\_Q$ everywhere, so that Step 4 returns
        $g(x) = -x$, the critic that the text found by inspection.
     1. For $P = \mathcal{N}(0, 1)$ and $Q = \mathcal{N}(0, 4)$, show that
        the two CDFs cross only at $0$, that $g(x) = -|x|$ is optimal, and
-       that $W_1 = \sqrt{2/\pi} \approx 0.80$. (For
+       that $W\_1 = \sqrt{2/\pi} \approx 0.80$. (For
        $X \sim \mathcal{N}(0, \sigma^2)$, $\mathbb{E}|X| = \sigma\sqrt{2/\pi}$.)
        The linear kernel reported $0$ on this pair. Which way does the
        critic move the samples of $Q$?
-    1. Let $P = \tfrac12 \delta_0 + \tfrac12 \delta_3$ and
-       $Q = \tfrac12 \delta_1 + \tfrac12 \delta_3$. Find $W_1(P, Q)$ and
+    1. Let $P = \tfrac12 \delta\_0 + \tfrac12 \delta\_3$ and
+       $Q = \tfrac12 \delta\_1 + \tfrac12 \delta\_3$. Find $W\_1(P, Q)$ and
        describe every optimal critic of the form used in Step 4. Then show
        in general that such a critic is optimal if and only if
-       $g'(t) = \textrm{sign}\big(F_Q(t) - F_P(t)\big)$ at almost every $t$
-       with $F_P(t) \neq F_Q(t)$, the points that mass has to cross, while
+       $g'(t) = \textrm{sign}\big(F\_Q(t) - F\_P(t)\big)$ at almost every $t$
+       with $F\_P(t) \neq F\_Q(t)$, the points that mass has to cross, while
        its slope elsewhere is free.
     1. A WGAN critic is often trained with a penalty on
        $(|g'(x)| - 1)^2$ at points $x$ between the data and the generated
@@ -932,25 +932,25 @@ with entropic regularization.
        the penalty prefer? [Section 16.4](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_convergence) shows what follows
        for training.
 
-1. <a id="ex_mdl-test-functions-transport-w2-gaussians" name="ex_mdl-test-functions-transport-w2-gaussians"></a>[code] **$W_2$ between Gaussians and the Fréchet distance.** On the
-   line the monotone plan $X = F_P^{-1}(U)$, $Y = F_Q^{-1}(U)$ is optimal
+1. <a id="ex_mdl-test-functions-transport-w2-gaussians" name="ex_mdl-test-functions-transport-w2-gaussians"></a>[code] **$W\_2$ between Gaussians and the Fréchet distance.** On the
+   line the monotone plan $X = F\_P^{-1}(U)$, $Y = F\_Q^{-1}(U)$ is optimal
    for the squared cost.
-    1. Show that for $P = \mathcal{N}(\mu_1, \sigma_1^2)$ and
-       $Q = \mathcal{N}(\mu_2, \sigma_2^2)$ the monotone plan is
-       $Y = \mu_2 + (\sigma_2/\sigma_1)(X - \mu_1)$, and deduce that
-       $W_2^2(P, Q) = (\mu_1 - \mu_2)^2 + (\sigma_1 - \sigma_2)^2$. With the
-       same plan, recover $W_1 = |\mu_1 - \mu_2|$ for equal variances, the
-       $W_1$ column of the opening table.
+    1. Show that for $P = \mathcal{N}(\mu\_1, \sigma\_1^2)$ and
+       $Q = \mathcal{N}(\mu\_2, \sigma\_2^2)$ the monotone plan is
+       $Y = \mu\_2 + (\sigma\_2/\sigma\_1)(X - \mu\_1)$, and deduce that
+       $W\_2^2(P, Q) = (\mu\_1 - \mu\_2)^2 + (\sigma\_1 - \sigma\_2)^2$. With the
+       same plan, recover $W\_1 = |\mu\_1 - \mu\_2|$ for equal variances, the
+       $W\_1$ column of the opening table.
     1. Let both standard deviations be $\sigma$ and the means $d$ apart. Then
-       $W_2^2 = d^2$ for every $\sigma$, while the KL divergence between the
+       $W\_2^2 = d^2$ for every $\sigma$, while the KL divergence between the
        two Gaussians is $d^2/(2\sigma^2)$. What do the two report as
        $\sigma \to 0$, when the Gaussians become the point masses of
-       [Table: Five comparisons of the point masses $\delta_0$ and $\delta_d$](34_chapter_mdl-information-theory-03-f-divergences.md#tab_mdl-point-mass-table)?
-    1. In $\mathbb{R}^n$ the squared $W_2$ between
-       $\mathcal{N}(\boldsymbol{\mu}_1, \boldsymbol{\Sigma}_1)$ and
-       $\mathcal{N}(\boldsymbol{\mu}_2, \boldsymbol{\Sigma}_2)$ is the
+       [Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$](34_chapter_mdl-information-theory-03-f-divergences.md#tab_mdl-point-mass-table)?
+    1. In $\mathbb{R}^n$ the squared $W\_2$ between
+       $\mathcal{N}(\boldsymbol{\mu}\_1, \boldsymbol{\Sigma}\_1)$ and
+       $\mathcal{N}(\boldsymbol{\mu}\_2, \boldsymbol{\Sigma}\_2)$ is the
        squared *Fréchet distance*
-       $\\|\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2\\|^2 + \textrm{tr}\big(\boldsymbol{\Sigma}_1 + \boldsymbol{\Sigma}_2 - 2\\,(\boldsymbol{\Sigma}_1^{1/2} \boldsymbol{\Sigma}_2 \boldsymbol{\Sigma}_1^{1/2})^{1/2}\big)$
+       $\\|\boldsymbol{\mu}\_1 - \boldsymbol{\mu}\_2\\|^2 + \textrm{tr}\big(\boldsymbol{\Sigma}\_1 + \boldsymbol{\Sigma}\_2 - 2\\,(\boldsymbol{\Sigma}\_1^{1/2} \boldsymbol{\Sigma}\_2 \boldsymbol{\Sigma}\_1^{1/2})^{1/2}\big)$
        (Dowson & Landau, 1982). Check that it reduces to (a) for $n = 1$
        and, for diagonal covariance matrices, to the sum of (a) over the
        coordinates. Prove the diagonal case directly: the squared cost is a
@@ -963,7 +963,7 @@ with entropic regularization.
        $0.7\\,\mathcal{N}(-2, 0.6^2) + 0.3\\,\mathcal{N}(2, 0.6^2)$ and
        $Q = \mathcal{N}(-0.8, 3.72)$, which has the same mean and variance.
        What is the Fréchet distance between the two fits? Estimate
-       $W_2^2(P, Q)$ from $10^5$ sorted draws of each (you should find about
+       $W\_2^2(P, Q)$ from $10^5$ sorted draws of each (you should find about
        $0.63$). What does a Fréchet distance of zero certify, and what does
        it not?
 
@@ -972,35 +972,35 @@ with entropic regularization.
    independent plan,
 
    $$
-   \textrm{OT}_\varepsilon(P, Q) = \min_{\gamma}\\, \sum_{i, j} \gamma_{ij} C_{ij}
-   + \varepsilon\\, D_{\textrm{KL}}\big(\gamma \\,\\|\\, p\\, q^\top\big),
+   \textrm{OT}\_\varepsilon(P, Q) = \min\_{\gamma}\\, \sum\_{i, j} \gamma\_{ij} C\_{ij}
+   + \varepsilon\\, D\_{\textrm{KL}}\big(\gamma \\,\\|\\, p\\, q^\top\big),
    $$
 
    where $\gamma$ ranges over the plans with row sums $p$ and column sums
    $q$.
     1. Show that
-       $D_{\textrm{KL}}(\gamma \\,\\|\\, p\\, q^\top) = -H(\gamma) + H(P) + H(Q)$
+       $D\_{\textrm{KL}}(\gamma \\,\\|\\, p\\, q^\top) = -H(\gamma) + H(P) + H(Q)$
        for every such plan, where $H$ denotes the entropy, so that `sinkhorn`
        returns the minimizer. Show that
-       $\textrm{OT}_\varepsilon(P, Q) \to \sum_{i, j} p_i q_j C_{ij}$
+       $\textrm{OT}\_\varepsilon(P, Q) \to \sum\_{i, j} p\_i q\_j C\_{ij}$
        as $\varepsilon \to \infty$, and that
-       $\textrm{OT}_\varepsilon(P, P) \gt  0$ for every $\varepsilon \gt  0$
-       unless $P$ is a point mass. With $C_{ij} = |x_i - x_j|$, show that
+       $\textrm{OT}\_\varepsilon(P, P) \gt  0$ for every $\varepsilon \gt  0$
+       unless $P$ is a point mass. With $C\_{ij} = |x\_i - x\_j|$, show that
        the distributions $P$ on the atoms that minimize the limit
-       $\sum_{i, j} p_i q_j C_{ij}$ put all their mass on medians of $Q$,
+       $\sum\_{i, j} p\_i q\_j C\_{ij}$ put all their mass on medians of $Q$,
        for `q_w` the atoms $3$ and $4$. What would a model trained on
-       $\textrm{OT}_\varepsilon$ with a large $\varepsilon$ learn?
+       $\textrm{OT}\_\varepsilon$ with a large $\varepsilon$ learn?
     1. The Sinkhorn divergence
-       $S_\varepsilon(P, Q) = \textrm{OT}_\varepsilon(P, Q)
-       - \tfrac{1}{2} \textrm{OT}_\varepsilon(P, P)
-       - \tfrac{1}{2} \textrm{OT}_\varepsilon(Q, Q)$ removes this bias
+       $S\_\varepsilon(P, Q) = \textrm{OT}\_\varepsilon(P, Q)
+       - \tfrac{1}{2} \textrm{OT}\_\varepsilon(P, P)
+       - \tfrac{1}{2} \textrm{OT}\_\varepsilon(Q, Q)$ removes this bias
        (Genevay et al., 2018; Feydy et al., 2019).
-       Compute $S_\varepsilon(P, Q)$ for `p_w` and `q_w` with the absolute
+       Compute $S\_\varepsilon(P, Q)$ for `p_w` and `q_w` with the absolute
        cost `C` at $\varepsilon \in \\{10^{-3}, 10^{-2}, \ldots, 10^3\\}$. At
        $\varepsilon = 10^{-3}$ the entries of $\mathbf{K}$ underflow, so
        carry out the Sinkhorn updates on $\log \mathbf{a}$ and
        $\log \mathbf{b}$ there, with `scipy.special.logsumexp`. Check that
-       $S_\varepsilon$ approaches $W_1$ as $\varepsilon \to 0$ and
+       $S\_\varepsilon$ approaches $W\_1$ as $\varepsilon \to 0$ and
        $\tfrac{1}{2} \mathcal{E}(P, Q)$ as $\varepsilon \to \infty$, where
        $\mathcal{E}(P, Q) = 2\mathbb{E}|X - Y| - \mathbb{E}|X - X'| - \mathbb{E}|Y - Y'|$
        is the energy distance (Szekely & Rizzo, 2013), the expression
@@ -1025,7 +1025,7 @@ with entropic regularization.
     1. *Ties.* Under the absolute cost `C` every plan that moves mass only
        rightward is optimal for `p_w` and `q_w`. Run `sinkhorn` with `C` at
        $\varepsilon = 0.1$ and $0.02$. How many routes carry mass? Show that
-       the limit plan has the form $\gamma_{ij} = a_i b_j$ for $j \geq i$
+       the limit plan has the form $\gamma\_{ij} = a\_i b\_j$ for $j \geq i$
        and $0$ otherwise. On plans the regularizer is $-\varepsilon$ times
        the entropy plus a constant. Use this to explain why the limit is the
        plan of largest entropy among the optimal plans.
@@ -1070,7 +1070,7 @@ measure just how blind it is.
 
 As in the previous sections, $P$ denotes the data distribution, which we observe
 only through samples, and $Q$ denotes the model, which we now know only through
-its score $s_Q$. We ask two central questions: what does a difference of slopes
+its score $s\_Q$. We ask two central questions: what does a difference of slopes
 tell us about two distributions (and what does it miss), and how can we compare
 slopes at all when the data, a finite set of points, have no slope?
 [Learning the Score](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-matching) builds directly on these two answers. We also
@@ -1132,7 +1132,7 @@ distribution $P$ with a differentiable density $p$, the **score** is the
 gradient of the log-density *with respect to the data point*:
 
 $$
-s_P(\mathbf{x}) = \nabla_{\mathbf{x}} \log p(\mathbf{x}).
+s\_P(\mathbf{x}) = \nabla\_{\mathbf{x}} \log p(\mathbf{x}).
 $$
 
 <p align="right">(37.5.1)</p>
@@ -1150,8 +1150,8 @@ s(x) = -\frac{x - \mu}{\sigma^2},
 $$
 
 which acts like a spring pulling $x$ back toward the mean $\mu$ with stiffness
-$1/\sigma^2$. For a mixture $p = \sum_k w_k\\, p_k$, applying the chain rule
-gives $s(x) = \sum_k r_k(x)\\, s_k(x)$, where $r_k(x) = w_k p_k(x) / p(x)$ is
+$1/\sigma^2$. For a mixture $p = \sum\_k w\_k\\, p\_k$, applying the chain rule
+gives $s(x) = \sum\_k r\_k(x)\\, s\_k(x)$, where $r\_k(x) = w\_k p\_k(x) / p(x)$ is
 the posterior probability, or *responsibility*, that $x$ came from component $k$.
 Each point therefore feels a weighted combination of the component springs.
 Near any mode, that mode's responsibility is close to $1$, so the point feels
@@ -1177,10 +1177,10 @@ What makes the score so useful for energy-based models is that it ignores any
 normalizing constant. If $q(\mathbf{x}) = \tilde{q}(\mathbf{x}) / Z$, then
 
 $$
-\nabla_{\mathbf{x}} \log q(\mathbf{x})
-= \nabla_{\mathbf{x}} \log \tilde{q}(\mathbf{x})
-- \nabla_{\mathbf{x}} \log Z
-= \nabla_{\mathbf{x}} \log \tilde{q}(\mathbf{x}),
+\nabla\_{\mathbf{x}} \log q(\mathbf{x})
+= \nabla\_{\mathbf{x}} \log \tilde{q}(\mathbf{x})
+- \nabla\_{\mathbf{x}} \log Z
+= \nabla\_{\mathbf{x}} \log \tilde{q}(\mathbf{x}),
 $$
 
 because $Z$ does not depend on $\mathbf{x}$. For example, the unnormalized
@@ -1195,15 +1195,15 @@ between the two score fields averaged under the data, known as the **Fisher
 divergence**:
 
 $$
-D_{\textrm{F}}(P\\|Q) = \frac{1}{2}\\, \mathbb{E}_{\mathbf{x} \sim P}\\!\left[
-\big\\| s_P(\mathbf{x}) - s_Q(\mathbf{x}) \big\\|^2 \right].
+D\_{\textrm{F}}(P\\|Q) = \frac{1}{2}\\, \mathbb{E}\_{\mathbf{x} \sim P}\\!\left[
+\big\\| s\_P(\mathbf{x}) - s\_Q(\mathbf{x}) \big\\|^2 \right].
 $$
 
 <p align="right">(37.5.2)</p>
 
 <a id="eq_mdl-fisher-div-def" name="eq_mdl-fisher-div-def"></a>
 
-Clearly $D_{\textrm{F}}(P\\|Q) \geq 0$, and it is a genuine divergence, zero if
+Clearly $D\_{\textrm{F}}(P\\|Q) \geq 0$, and it is a genuine divergence, zero if
 and only if $P = Q$ ([Divergences and Metrics](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-what-is-a-divergence)), provided both
 densities are strictly positive on the same connected region. On a connected
 region, matching scores force $\log p - \log q$ to be constant, and because
@@ -1215,9 +1215,9 @@ $\sigma^2$ and their means are a distance $\Delta$ apart, their scores differ
 by the constant $\Delta/\sigma^2$ at every $x$, so
 
 $$
-D_{\textrm{F}} = \frac{\Delta^2}{2\sigma^4}
+D\_{\textrm{F}} = \frac{\Delta^2}{2\sigma^4}
 \qquad \textrm{whereas} \qquad
-D_{\textrm{KL}} = \frac{\Delta^2}{2\sigma^2},
+D\_{\textrm{KL}} = \frac{\Delta^2}{2\sigma^2},
 $$
 
 using the Gaussian KL formula from [Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory). When
@@ -1241,7 +1241,7 @@ mixtures built from the exact same Gaussian components, but with swapped
 mixing weights:
 
 $$
-P_w = w\\,\mathcal{N}(-m, 1) + (1 - w)\\,\mathcal{N}(m, 1),
+P\_w = w\\,\mathcal{N}(-m, 1) + (1 - w)\\,\mathcal{N}(m, 1),
 \qquad w = 0.7 \textrm{ against } w = 0.3.
 $$
 
@@ -1254,14 +1254,14 @@ large $m$ becomes.
 Their scores, however, barely differ at all. Near either mode, that mode's
 responsibility is close to $1$ in *both* mixtures, so both score fields reduce
 to that mode's spring. Explicitly (as derived in Exercise
-[Score blindness to mixing weights](#ex_mdl-divergences-distances-score-blindness)b), the score of $P_w$ is
+[Score blindness to mixing weights](#ex_mdl-divergences-distances-score-blindness)b), the score of $P\_w$ is
 
 $$
-s_w(x) = -x + m \tanh(m x - c_w), \qquad c_w = \tfrac{1}{2} \log\frac{w}{1 - w}.
+s\_w(x) = -x + m \tanh(m x - c\_w), \qquad c\_w = \tfrac{1}{2} \log\frac{w}{1 - w}.
 $$
 
 This expression behaves like the spring $-(x + m)$ far to the left, the spring
-$-(x - m)$ far to the right, and transitions between them near $x = c_w/m$.
+$-(x - m)$ far to the right, and transitions between them near $x = c\_w/m$.
 Notice that the mixing weight $w$ enters *only* through the location of that
 transition. At $m = 5$, the transition sits at $x = 0.085$ for $w = 0.7$ and at
 $x = -0.085$ for $w = 0.3$, right in the middle of the empty valley between the
@@ -1311,13 +1311,13 @@ exact blind spot on trained neural networks.
 ### Stein's Identity <a id="sec_mdl-stein-discrepancy" name="sec_mdl-stein-discrepancy"></a>
 
 The Fisher divergence suffers from a second, even more immediate obstacle: it
-depends on $s_P$, the score of the data distribution, yet we only observe data
-as samples. A finite set of points has no slope. To see where $s_P$ enters, let
+depends on $s\_P$, the score of the data distribution, yet we only observe data
+as samples. A finite set of points has no slope. To see where $s\_P$ enters, let
 us expand the square in one dimension:
 
 $$
-D_{\textrm{F}}(P\\|Q) = \tfrac{1}{2}\\, \mathbb{E}_P\big[s_P^2\big]
-- \mathbb{E}_P\big[s_P\\, s_Q\big] + \tfrac{1}{2}\\, \mathbb{E}_P\big[s_Q^2\big].
+D\_{\textrm{F}}(P\\|Q) = \tfrac{1}{2}\\, \mathbb{E}\_P\big[s\_P^2\big]
+- \mathbb{E}\_P\big[s\_P\\, s\_Q\big] + \tfrac{1}{2}\\, \mathbb{E}\_P\big[s\_Q^2\big].
 $$
 
 <p align="right">(37.5.3)</p>
@@ -1336,11 +1336,11 @@ distribution to test whether a sample came from $Q$.
 
 **Proposition (Stein's identity).** *Let $p \gt  0$ be a differentiable density
 on $\mathbb{R}$ with score $s = (\log p)'$, and let $g$ be differentiable with
-$g(x)\\, p(x) \to 0$ as $x \to \pm\infty$, $\mathbb{E}_p|g'| \lt  \infty$, and
-$\mathbb{E}_p|g\\, s| \lt  \infty$. Then*
+$g(x)\\, p(x) \to 0$ as $x \to \pm\infty$, $\mathbb{E}\_p|g'| \lt  \infty$, and
+$\mathbb{E}\_p|g\\, s| \lt  \infty$. Then*
 
 $$
-\mathbb{E}_{x \sim p}\big[ g'(x) + g(x)\\, s(x) \big] = 0.
+\mathbb{E}\_{x \sim p}\big[ g'(x) + g(x)\\, s(x) \big] = 0.
 $$
 
 <p align="right">(37.5.4)</p>
@@ -1351,7 +1351,7 @@ $$
 ([Integration by Parts](31_chapter_mdl-calculus-04-integral-calculus.md#subsec_mdl-integration-by-parts)) gives
 
 $$
-\int g'\\, p\\, dx = \big[ g\\, p \big]_{-\infty}^{\infty} - \int g\\, p'\\, dx
+\int g'\\, p\\, dx = \big[ g\\, p \big]\_{-\infty}^{\infty} - \int g\\, p'\\, dx
 = -\int g\\, s\\, p\\, dx,
 $$
 
@@ -1369,15 +1369,15 @@ estimate.
 #### Score Matching <a id="score-matching" name="score-matching"></a>
 
 Suppose the data distribution $P$ has a smooth density, even though we only see
-samples from it. Applying Stein's identity to $P$ (with $s = s_P$) and choosing
-the model's score as the test function ($g = s_Q$) gives
-$\mathbb{E}_P[s_Q' + s_Q\\, s_P] = 0$. The cross term in
-[Eq. 37.5.3](#eq_mdl-fisher-expanded) therefore becomes $-\mathbb{E}_P[s_Q']$,
-eliminating $s_P$ entirely:
+samples from it. Applying Stein's identity to $P$ (with $s = s\_P$) and choosing
+the model's score as the test function ($g = s\_Q$) gives
+$\mathbb{E}\_P[s\_Q' + s\_Q\\, s\_P] = 0$. The cross term in
+[Eq. 37.5.3](#eq_mdl-fisher-expanded) therefore becomes $-\mathbb{E}\_P[s\_Q']$,
+eliminating $s\_P$ entirely:
 
 $$
-D_{\textrm{F}}(P\\|Q) = \mathbb{E}_{x \sim P}\Big[ \tfrac{1}{2}\\, s_Q(x)^2 + s_Q'(x) \Big]
-+ \tfrac{1}{2}\\, \mathbb{E}_P\big[s_P^2\big].
+D\_{\textrm{F}}(P\\|Q) = \mathbb{E}\_{x \sim P}\Big[ \tfrac{1}{2}\\, s\_Q(x)^2 + s\_Q'(x) \Big]
++ \tfrac{1}{2}\\, \mathbb{E}\_P\big[s\_P^2\big].
 $$
 
 <p align="right">(37.5.5)</p>
@@ -1385,22 +1385,22 @@ $$
 <a id="eq_mdl-score-matching-line" name="eq_mdl-score-matching-line"></a>
 
 Integration by parts has shifted the derivative off the data, which have none,
-and onto the model. Since the trailing term $\tfrac{1}{2}\mathbb{E}_P[s_P^2]$
+and onto the model. Since the trailing term $\tfrac{1}{2}\mathbb{E}\_P[s\_P^2]$
 is the same for every model, minimizing the Fisher divergence is equivalent to
 minimizing the first expectation: an average over data points of quantities the
-model itself supplies, requiring neither $Z$ nor $s_P$. This procedure is
+model itself supplies, requiring neither $Z$ nor $s\_P$. This procedure is
 called *score matching*; Hyvarinen (2005) introduced it specifically to
 fit unnormalized models, demonstrating it on natural image patches.
 
 Our unnormalized quartic from [The Score and the Fisher Divergence](#sec_mdl-fisher-divergence) shows how
 cleanly this works in practice. Introduce a scale parameter $\theta \gt  0$ via
-$\tilde{q}_\theta(x) = e^{-\theta x^4/4}$, which gives $s_Q(x) = -\theta x^3$
-and $s_Q'(x) = -3\theta x^2$. Writing a bar for the sample average over the
+$\tilde{q}\_\theta(x) = e^{-\theta x^4/4}$, which gives $s\_Q(x) = -\theta x^3$
+and $s\_Q'(x) = -3\theta x^2$. Writing a bar for the sample average over the
 data, the model-dependent part of [Eq. 37.5.5](#eq_mdl-score-matching-line) is
 estimated by a simple quadratic in $\theta$:
 
 $$
-\overline{\tfrac{1}{2}\\, s_Q^2 + s_Q'}
+\overline{\tfrac{1}{2}\\, s\_Q^2 + s\_Q'}
 = \tfrac{1}{2}\\, \theta^2\\, \overline{x^6} - 3\\, \theta\\, \overline{x^2},
 \qquad \textrm{which is minimized at} \qquad
 \hat\theta = \frac{3\\, \overline{x^2}}{\overline{x^6}}.
@@ -1412,7 +1412,7 @@ different estimator (Exercise [An unnormalized quartic](#ex_mdl-scores-unnormali
 though for a Gaussian model the two estimators coincide (Exercise
 [Score matching for a Gaussian model](#ex_mdl-scores-gaussian-score-matching)).
 
-In one dimension, $s_Q'$ is just a single extra derivative. In $\mathbb{R}^n$,
+In one dimension, $s\_Q'$ is just a single extra derivative. In $\mathbb{R}^n$,
 however, it becomes the trace of the Jacobian, a sum of $n$ second derivatives
 (one per coordinate), turning the single backward pass that computed the score
 into $n$ backward passes, which is far too expensive for images.
@@ -1424,9 +1424,9 @@ and derives the training loss of diffusion models from the result.
 
 Stein's identity also works in the opposite direction: to test whether a given
 sample came from a model $Q$. Applied to the model itself, the identity states
-that for every valid test function $g$, the quantity $g' + g\\, s_Q$ has mean
-zero under $Q$. The linear operator mapping $g$ to $g' + g\\, s_Q$ is called
-the *Stein operator* of $Q$. If the sample average of $g' + g\\, s_Q$ is far
+that for every valid test function $g$, the quantity $g' + g\\, s\_Q$ has mean
+zero under $Q$. The linear operator mapping $g$ to $g' + g\\, s\_Q$ is called
+the *Stein operator* of $Q$. If the sample average of $g' + g\\, s\_Q$ is far
 from zero for some $g$, we have evidence that the sample was not drawn from
 $Q$. Notice what this check needs: only the model's score evaluated at the
 sample points, with no normalizing constant $Z$ and no samples from the model.
@@ -1474,11 +1474,11 @@ aspect.
 
 To see why $g = 1$ catches the shift but misses the variance, note that any
 smooth data distribution $P$ satisfies its own Stein identity,
-$\mathbb{E}_P[g'] = -\mathbb{E}_P[g\\, s_P]$. Substituting this into the model's
+$\mathbb{E}\_P[g'] = -\mathbb{E}\_P[g\\, s\_P]$. Substituting this into the model's
 Stein expectation gives
 
 $$
-\mathbb{E}_P\big[ g' + g\\, s_Q \big] = \mathbb{E}_P\big[ (s_Q - s_P)\\, g \big].
+\mathbb{E}\_P\big[ g' + g\\, s\_Q \big] = \mathbb{E}\_P\big[ (s\_Q - s\_P)\\, g \big].
 $$
 
 <p align="right">(37.5.6)</p>
@@ -1501,20 +1501,20 @@ ball of a reproducing kernel feature space, and take the largest violation.
 Remarkably, this supremum over infinitely many test functions once again
 reduces to a closed form built from kernel evaluations on pairs of data points.
 
-Let $\mathcal{A}_Q$ denote the Stein operator of $Q$, defined by
-$(\mathcal{A}_Q g)(x) = g'(x) + s_Q(x)\\, g(x)$. Stein's identity states that
-$\mathbb{E}_Q[\mathcal{A}_Q g] = 0$, so we measure how badly $P$ violates the
-model's identity by $\sup_g \mathbb{E}_P[\mathcal{A}_Q g]$.
+Let $\mathcal{A}\_Q$ denote the Stein operator of $Q$, defined by
+$(\mathcal{A}\_Q g)(x) = g'(x) + s\_Q(x)\\, g(x)$. Stein's identity states that
+$\mathbb{E}\_Q[\mathcal{A}\_Q g] = 0$, so we measure how badly $P$ violates the
+model's identity by $\sup\_g \mathbb{E}\_P[\mathcal{A}\_Q g]$.
 
 Consider test functions of the form
 $g(x) = \langle \mathbf{w}, \boldsymbol{\varphi}(x) \rangle$ with feature map
 $\boldsymbol{\varphi}$ and $\\|\mathbf{w}\\| \leq 1$. By linearity, the Stein
 operator acts directly on the features:
-$(\mathcal{A}_Q g)(x) = \langle \mathbf{w}, \boldsymbol{\psi}(x) \rangle$,
-where $\boldsymbol{\psi} = \boldsymbol{\varphi}' + s_Q\\, \boldsymbol{\varphi}$.
+$(\mathcal{A}\_Q g)(x) = \langle \mathbf{w}, \boldsymbol{\psi}(x) \rangle$,
+where $\boldsymbol{\psi} = \boldsymbol{\varphi}' + s\_Q\\, \boldsymbol{\varphi}$.
 By the Cauchy--Schwarz inequality, the supremum of
-$\langle \mathbf{w}, \mathbb{E}_P[\boldsymbol{\psi}] \rangle$ over the unit
-ball is simply $\big\\| \mathbb{E}_P[\boldsymbol{\psi}] \big\\|$. Squaring this
+$\langle \mathbf{w}, \mathbb{E}\_P[\boldsymbol{\psi}] \rangle$ over the unit
+ball is simply $\big\\| \mathbb{E}\_P[\boldsymbol{\psi}] \big\\|$. Squaring this
 norm gives $\mathbb{E}\langle \boldsymbol{\psi}(x), \boldsymbol{\psi}(x') \rangle$
 for two independent draws $x, x' \sim P$. Expanding the inner product produces
 four terms, each expressed in terms of the kernel
@@ -1523,9 +1523,9 @@ and its partial derivatives:
 
 $$
 \begin{aligned}
-\langle \boldsymbol{\varphi}'(x), \boldsymbol{\varphi}(x') \rangle &= \partial_x k, \qquad
-\langle \boldsymbol{\varphi}(x), \boldsymbol{\varphi}'(x') \rangle = \partial_{x'} k, \\
-\langle \boldsymbol{\varphi}'(x), \boldsymbol{\varphi}'(x') \rangle &= \partial_x \partial_{x'} k.
+\langle \boldsymbol{\varphi}'(x), \boldsymbol{\varphi}(x') \rangle &= \partial\_x k, \qquad
+\langle \boldsymbol{\varphi}(x), \boldsymbol{\varphi}'(x') \rangle = \partial\_{x'} k, \\
+\langle \boldsymbol{\varphi}'(x), \boldsymbol{\varphi}'(x') \rangle &= \partial\_x \partial\_{x'} k.
 \end{aligned}
 $$
 
@@ -1534,8 +1534,8 @@ of $Q$:
 
 $$
 \begin{aligned}
-k_Q(x, x') &= s_Q(x)\\, s_Q(x')\\, k(x, x') + s_Q(x)\\, \partial_{x'} k(x, x') \\
-&\quad + \partial_x k(x, x')\\, s_Q(x') + \partial_x \partial_{x'} k(x, x').
+k\_Q(x, x') &= s\_Q(x)\\, s\_Q(x')\\, k(x, x') + s\_Q(x)\\, \partial\_{x'} k(x, x') \\
+&\quad + \partial\_x k(x, x')\\, s\_Q(x') + \partial\_x \partial\_{x'} k(x, x').
 \end{aligned}
 $$
 
@@ -1547,18 +1547,18 @@ The squared **kernel Stein discrepancy** (KSD) is then the expectation of the
 Stein kernel over two independent draws from the data:
 
 $$
-\mathrm{KSD}^2(P, Q) = \mathbb{E}_{x, x' \sim P}\big[ k_Q(x, x') \big].
+\mathrm{KSD}^2(P, Q) = \mathbb{E}\_{x, x' \sim P}\big[ k\_Q(x, x') \big].
 $$
 
 <p align="right">(37.5.8)</p>
 
 <a id="eq_mdl-ksd-def" name="eq_mdl-ksd-def"></a>
 
-Because this expectation depends only on $P$, a sample $x_1, \ldots, x_N$ from
+Because this expectation depends only on $P$, a sample $x\_1, \ldots, x\_N$ from
 $P$ yields the unbiased estimator
 
 $$
-\widehat{\mathrm{KSD}}^2 = \frac{1}{N(N-1)} \sum_{i \neq j} k_Q(x_i, x_j),
+\widehat{\mathrm{KSD}}^2 = \frac{1}{N(N-1)} \sum\_{i \neq j} k\_Q(x\_i, x\_j),
 $$
 
 the same off-diagonal pairwise average used for MMD. In statistics, an average
@@ -1567,11 +1567,11 @@ name `ksd2_ustat` below.
 
 To understand what KSD actually measures, apply [Eq. 37.5.6](#eq_mdl-stein-score-diff)
 to each coordinate of $\boldsymbol{\varphi}$. This yields
-$\mathbb{E}_P[\boldsymbol{\psi}] = \mathbb{E}_P[(s_Q - s_P)\\, \boldsymbol{\varphi}]$,
+$\mathbb{E}\_P[\boldsymbol{\psi}] = \mathbb{E}\_P[(s\_Q - s\_P)\\, \boldsymbol{\varphi}]$,
 and squaring the norm gives
 
 $$
-\mathrm{KSD}^2(P, Q) = \mathbb{E}_{x, x' \sim P}\big[ (s_Q - s_P)(x)\\, k(x, x')\\, (s_Q - s_P)(x') \big].
+\mathrm{KSD}^2(P, Q) = \mathbb{E}\_{x, x' \sim P}\big[ (s\_Q - s\_P)(x)\\, k(x, x')\\, (s\_Q - s\_P)(x') \big].
 $$
 
 <p align="right">(37.5.9)</p>
@@ -1579,7 +1579,7 @@ $$
 <a id="eq_mdl-ksd-score-diff" name="eq_mdl-ksd-score-diff"></a>
 
 Thus KSD is a kernel-smoothed cousin of the Fisher divergence
-$D_{\textrm{F}}(P\\|Q)$: instead of squaring the score gap at each point
+$D\_{\textrm{F}}(P\\|Q)$: instead of squaring the score gap at each point
 individually, it multiplies the score gap across pairs of data points weighted
 by $k(x, x')$. Unfortunately, this means KSD inherits the mode-weight blind
 spot, and makes it even worse. For the separated mixtures of
@@ -1609,11 +1609,11 @@ here only because we know the true data density for our synthetic benchmark).
 
 For the one-dimensional RBF kernel, the derivatives in
 [Eq. 37.5.7](#eq_mdl-stein-kernel) are
-$\partial_{x'} k = \frac{x - x'}{\ell^2}\\, k$,
-$\partial_x k = -\frac{x - x'}{\ell^2}\\, k$, and
-$\partial_x \partial_{x'} k = \big(\frac{1}{\ell^2} - \frac{(x - x')^2}{\ell^4}\big)\\, k$.
+$\partial\_{x'} k = \frac{x - x'}{\ell^2}\\, k$,
+$\partial\_x k = -\frac{x - x'}{\ell^2}\\, k$, and
+$\partial\_x \partial\_{x'} k = \big(\frac{1}{\ell^2} - \frac{(x - x')^2}{\ell^4}\big)\\, k$.
 In the code below, `dk_dy` is the derivative with respect to the second
-argument and `kappa` stores the matrix of values $k_Q(x_i, x_j)$. We test a
+argument and `kappa` stores the matrix of values $k\_Q(x\_i, x\_j)$. We test a
 single sample of $2{,}000$ points from $\mathcal{N}(0, 1)$ against all three
 models, passing `ksd2_ustat` nothing more than each model's score function.
 
@@ -1670,9 +1670,9 @@ the value from being astronomically small for distributions that are
 far apart.
 
 Extending KSD to $\mathbb{R}^n$ changes only the notation: $g$ becomes a vector
-field, the Stein operator becomes $s_Q^\top g + \nabla \cdot g$, the scalar
+field, the Stein operator becomes $s\_Q^\top g + \nabla \cdot g$, the scalar
 products in [Eq. 37.5.7](#eq_mdl-stein-kernel) become vector inner products, and the
-last term becomes $\sum_i \partial_{x_i} \partial_{x'_i} k$. In practice, KSD
+last term becomes $\sum\_i \partial\_{x\_i} \partial\_{x'\_i} k$. In practice, KSD
 serves as a goodness-of-fit test for unnormalized models and as a diagnostic
 for MCMC samplers. Applying the Stein operator to the kernel itself also gives
 a deterministic update direction that nudges particles toward $Q$, an algorithm
@@ -1689,7 +1689,7 @@ three families, as well as KSD: although KSD has the form of an integral
 probability metric (a supremum over test functions), its test class depends on
 the model's score and therefore changes with $Q$.
 
-![The ratio, test-function, and transport families and their shared members. f-divergences average a convex function of the density ratio, integral probability metrics maximize mean differences over a class of test functions, and optimal-transport distances measure the minimum cost of moving mass. Total variation belongs to the first two families and Wasserstein-1 to the last two. (Total variation is also a transport cost that charges 1 for moving mass by any nonzero distance, omitted from the diagram for clarity.) Boxed names are metrics; JS and the squared Hellinger divergence $d_{\mathrm{H}}^2$ are squares of metrics.](img/mdl-it-divergence-taxonomy.svg)
+![The ratio, test-function, and transport families and their shared members. f-divergences average a convex function of the density ratio, integral probability metrics maximize mean differences over a class of test functions, and optimal-transport distances measure the minimum cost of moving mass. Total variation belongs to the first two families and Wasserstein-1 to the last two. (Total variation is also a transport cost that charges 1 for moving mass by any nonzero distance, omitted from the diagram for clarity.) Boxed names are metrics; JS and the squared Hellinger divergence $d\_{\mathrm{H}}^2$ are squares of metrics.](img/mdl-it-divergence-taxonomy.svg)
 
 <a id="fig_mdl-divergence-taxonomy" name="fig_mdl-divergence-taxonomy"></a>
 
@@ -1700,11 +1700,11 @@ limit of exact expectations and, for adversarial objectives, an optimal critic
 (the auxiliary network trained to tell real and generated samples apart in
 [The Fenchel Conjugate and the Critic Bound](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-gan-dual)). The fourth column revisits the diagnostic test
 case that opened [Section 37.3](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-divergences-distances): data concentrated at
-a single point $P = \delta_0$ and model samples at $Q = \delta_d$ a distance
+a single point $P = \delta\_0$ and model samples at $Q = \delta\_d$ a distance
 $d$ away. Any comparison that stays constant as $d$ varies leaves such a model
 with no gradient pointing toward the data.
 
-Training objectives, ordered by what they need, and the divergences they minimize when averages are exact and the critic is optimal. The column on point masses is the value for $\delta_0$ against $\delta_d$ with $d \neq 0$; $f(0)$ and $f'(\infty)$ are the limits of $f(u)$ at $0$ and of $f(u)/u$ at infinity, and the MMD entry uses the RBF kernel with length scale $\ell$.
+Training objectives, ordered by what they need, and the divergences they minimize when averages are exact and the critic is optimal. The column on point masses is the value for $\delta\_0$ against $\delta\_d$ with $d \neq 0$; $f(0)$ and $f'(\infty)$ are the limits of $f(u)$ at $0$ and of $f(u)/u$ at infinity, and the MMD entry uses the RBF kernel with length scale $\ell$.
 
 <a id="tab_mdl-divergence-objectives" name="tab_mdl-divergence-objectives"></a>
 
@@ -1712,9 +1712,9 @@ Training objectives, ordered by what they need, and the divergences they minimiz
 |:----|:----|:----|:----|:----|
 | model density at data points | maximum likelihood (autoregressive models, flows) | forward KL | $\infty$ | [Forward and Reverse KL](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-fwd-vs-rev-kl) |
 | samples of both, through a critic | original GAN | Jensen--Shannon | $\log 2$, constant | [The Fenchel Conjugate and the Critic Bound](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-gan-dual) |
-| samples of both, through a critic | f-GAN | the chosen $D_f$ | $f(0) + f'(\infty)$, constant | [The Fenchel Conjugate and the Critic Bound](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-gan-dual) |
+| samples of both, through a critic | f-GAN | the chosen $D\_f$ | $f(0) + f'(\infty)$, constant | [The Fenchel Conjugate and the Critic Bound](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-gan-dual) |
 | samples of both, no critic for a fixed kernel | moment matching, two-sample tests | MMD | $\textrm{MMD}^2 = 2 - 2e^{-d^2/(2\ell^2)}$, flat beyond a few $\ell$ | [Integral Probability Metrics and MMD](#sec_mdl-ipm-mmd) |
-| samples of both, a 1-Lipschitz critic | WGAN | $W_1$ | $d$ | [Optimal Transport and the Wasserstein Distance](#sec_mdl-optimal-transport) |
+| samples of both, a 1-Lipschitz critic | WGAN | $W\_1$ | $d$ | [Optimal Transport and the Wasserstein Distance](#sec_mdl-optimal-transport) |
 | model samples, the model's density at them, the unnormalized target | variational inference, VAE posterior | reverse KL | $\infty$ | [Forward and Reverse KL](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-fwd-vs-rev-kl) |
 | model score, data samples | score matching, diffusion models | Fisher | undefined (a point mass has no score) | [The Score and the Fisher Divergence](#sec_mdl-fisher-divergence) |
 | model score, data samples | goodness-of-fit tests, sampler quality | KSD | undefined (a point mass has no score) | [The Kernel Stein Discrepancy](#sec_mdl-ksd) |
@@ -1732,10 +1732,10 @@ one-step generators distilled from diffusion models and the decoders of latent
 autoencoders. The drawbacks of a learned critic are that the estimated
 divergence is biased downward and flattens out when the model is far
 from the data ([The Fenchel Conjugate and the Critic Bound](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-gan-dual)). The optimal 1-Lipschitz critic
-has no such flat stretch, because $W_1$ keeps a constant slope at every
+has no such flat stretch, because $W\_1$ keeps a constant slope at every
 distance. Trained critics need not behave like their optimal versions, though:
 in the experiment of [Trained Critics from a Separated Start](22_chapter_generative-adversarial-networks-01-notation.md#subsec_gan_objectives_separated_start) a trained
-logistic critic still slopes at far generated samples, and a $W_1$ critic held
+logistic critic still slopes at far generated samples, and a $W\_1$ critic held
 near unit slope by the usual two-sided gradient penalty carries its generator
 to the data and then past it. A fixed
 kernel avoids training a second network altogether and achieves $O(N^{-1/2})$
@@ -1784,9 +1784,9 @@ samples, or a score.
 1. <a id="ex_mdl-divergences-distances-fisher-stein" name="ex_mdl-divergences-distances-fisher-stein"></a>**Fisher divergence and Stein moments.** Recall that the score of
    $\mathcal{N}(\mu, \sigma^2)$ is $-(x - \mu)/\sigma^2$.
     1. Compute the Fisher divergence [Eq. 37.5.2](#eq_mdl-fisher-div-def) between
-       $\mathcal{N}(\mu_1, \sigma_1^2)$ and $\mathcal{N}(\mu_2, \sigma_2^2)$
+       $\mathcal{N}(\mu\_1, \sigma\_1^2)$ and $\mathcal{N}(\mu\_2, \sigma\_2^2)$
        in closed form, and verify that it reduces to
-       $(\mu_1 - \mu_2)^2 / (2\sigma^4)$ when the variances are equal. Is the
+       $(\mu\_1 - \mu\_2)^2 / (2\sigma^4)$ when the variances are equal. Is the
        Fisher divergence symmetric?
     1. Apply Stein's identity [Eq. 37.5.4](#eq_mdl-stein-identity) for
        $\mathcal{N}(0, 1)$ to $g(x) = x^k$ to derive the recursion
@@ -1794,7 +1794,7 @@ samples, or a score.
        $\mathbb{E}[X^4]$ and $\mathbb{E}[X^6]$. What does $g(x) = 1$ yield for
        any density satisfying the conditions of the identity?
     1. Suppose a distribution $P$ on $\mathbb{R}$ has finite moments of all
-       orders and satisfies $\mathbb{E}_P[g'(X) - X g(X)] = 0$ for every
+       orders and satisfies $\mathbb{E}\_P[g'(X) - X g(X)] = 0$ for every
        polynomial $g$. Using the fact that the normal distribution is uniquely
        determined by its moments, explain why $P = \mathcal{N}(0, 1)$. Now let
        $P(X = 1) = P(X = -1) = \tfrac{1}{2}$, and show that it satisfies the
@@ -1803,15 +1803,15 @@ samples, or a score.
        checks Stein's identity only on polynomials up to a fixed degree?
 
 1. <a id="ex_mdl-divergences-distances-score-blindness" name="ex_mdl-divergences-distances-score-blindness"></a>[code] **Score blindness to mixing weights.** ● Let
-   $P_w = w\\, \mathcal{N}(-m, 1) + (1 - w)\\, \mathcal{N}(m, 1)$.
-    1. The text computes $D_{\textrm{F}}(P_{0.7}\\|P_{0.3})$ and
-       $D_{\textrm{KL}}(P_{0.7}\\|P_{0.3})$ for $m \in \\{1, 3, 5\\}$. Extend the
+   $P\_w = w\\, \mathcal{N}(-m, 1) + (1 - w)\\, \mathcal{N}(m, 1)$.
+    1. The text computes $D\_{\textrm{F}}(P\_{0.7}\\|P\_{0.3})$ and
+       $D\_{\textrm{KL}}(P\_{0.7}\\|P\_{0.3})$ for $m \in \\{1, 3, 5\\}$. Extend the
        computation to $m \in \\{1, \ldots, 6\\}$. Show that the KL divergence
        approaches $0.4 \log\tfrac{7}{3} \approx 0.339$, and determine the decay
-       rate of the Fisher divergence by fitting $\log D_{\textrm{F}}$ against
+       rate of the Fisher divergence by fitting $\log D\_{\textrm{F}}$ against
        $m^2$.
-    1. Derive the score formula $s_w(x) = -x + m \tanh(m x - c_w)$ from the
-       component responsibilities. Show that $s_{0.7}$ and $s_{0.3}$ differ
+    1. Derive the score formula $s\_w(x) = -x + m \tanh(m x - c\_w)$ from the
+       component responsibilities. Show that $s\_{0.7}$ and $s\_{0.3}$ differ
        most at $x = 0$, by $0.8\\,m$, and substitute $u = m x$ into the Fisher
        divergence integral to show that it scales as $C\\, m\\, e^{-m^2/2}$ for
        large $m$, where $C$ depends only on the weights. Compare this with your
@@ -1824,15 +1824,15 @@ samples, or a score.
        blurs each mode's shape, whereas light noise does the reverse. Why can a
        model that matches scores across multiple noise levels recover both
        (Song, 2019)?
-    1. Let $P_t$ and $Q_t$ denote two distributions after adding independent
+    1. Let $P\_t$ and $Q\_t$ denote two distributions after adding independent
        $\mathcal{N}(0, t)$ noise to both. For two Gaussians of equal variance
        $\sigma^2$ (raised to $\sigma^2 + t$ by the noise), verify from the
        closed forms in the text that
-       $\frac{d}{dt} D_{\textrm{KL}}(P_t\\|Q_t) = -D_{\textrm{F}}(P_t\\|Q_t)$.
+       $\frac{d}{dt} D\_{\textrm{KL}}(P\_t\\|Q\_t) = -D\_{\textrm{F}}(P\_t\\|Q\_t)$.
        This identity holds for every pair of smooth densities. Confirm it using
        a finite difference for the two mixtures at $m = 5$ and
        $t \in \\{1, 4, 9\\}$, and conclude that
-       $D_{\textrm{KL}}(P\\|Q) = \int_0^\infty D_{\textrm{F}}(P_t\\|Q_t)\\, dt$.
+       $D\_{\textrm{KL}}(P\\|Q) = \int\_0^\infty D\_{\textrm{F}}(P\_t\\|Q\_t)\\, dt$.
        At which noise level is the Fisher divergence largest? What does this
        integral tell us about matching scores at a single noise level versus
        across all noise levels (Song et al., 2021)?
@@ -1841,14 +1841,14 @@ samples, or a score.
        grid, using the RBF kernel with $\ell = 1$ and $m \in \\{1, 3, 5\\}$, and
        compare with the Fisher divergences in the text (at $m = 5$ you should
        find roughly $10^{-11}$). Adapt `ksd2_population` from the text,
-       replacing $\mathcal{N}(0, 1)$ with $P_{0.7}$ as the data distribution.
+       replacing $\mathcal{N}(0, 1)$ with $P\_{0.7}$ as the data distribution.
        Where must both points of a pair fall to contribute, and how wide is
        that region relative to $\ell$? Conclude that $\mathrm{KSD}^2$ decays
        like $e^{-m^2}$. Would choosing a smaller length scale help?
 
 1. <a id="ex_mdl-scores-gaussian-score-matching" name="ex_mdl-scores-gaussian-score-matching"></a>**Score matching for a Gaussian model.** Let the data distribution $P$ have
    mean $a$ and variance $v$, take the model $Q = \mathcal{N}(\mu, \sigma^2)$,
-   and write $J = \mathbb{E}_P\big[\tfrac{1}{2} s_Q^2 + s_Q'\big]$ for the
+   and write $J = \mathbb{E}\_P\big[\tfrac{1}{2} s\_Q^2 + s\_Q'\big]$ for the
    model-dependent part of [Eq. 37.5.5](#eq_mdl-score-matching-line).
     1. Show that $J = \big(v + (a - \mu)^2\big)/(2\sigma^4) - 1/\sigma^2$, and
        verify that it is minimized at $\mu = a$ and $\sigma^2 = v$, regardless
@@ -1856,21 +1856,21 @@ samples, or a score.
        forward KL divergence ([Forward and Reverse KL](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-fwd-vs-rev-kl)).
     1. At the minimum, $J = -1/(2v)$, so the Fisher divergence from $P$ to its
        best Gaussian approximation is
-       $\tfrac{1}{2}\big(\mathbb{E}_P[s_P^2] - 1/v\big)$. Apply Stein's
+       $\tfrac{1}{2}\big(\mathbb{E}\_P[s\_P^2] - 1/v\big)$. Apply Stein's
        identity for $P$ to $g(x) = x - a$, followed by the Cauchy--Schwarz
-       inequality, to prove that $\mathbb{E}_P[s_P^2] \geq 1/v$, with equality
+       inequality, to prove that $\mathbb{E}\_P[s\_P^2] \geq 1/v$, with equality
        if and only if $P$ is Gaussian. Which density of a given variance has
        the smallest mean squared score?
     1. Reparameterize the model as
-       $\tilde{q}_{\boldsymbol{\theta}}(x) = \exp(\theta_1 x + \theta_2 x^2)$.
+       $\tilde{q}\_{\boldsymbol{\theta}}(x) = \exp(\theta\_1 x + \theta\_2 x^2)$.
        Show that $J$ is a quadratic function of $\boldsymbol{\theta}$, so score
        matching reduces to solving two linear equations in the data moments.
        Show that the same holds for any exponential-family model
-       $\tilde{q}_{\boldsymbol{\theta}}(x) = \exp\big(\boldsymbol{\theta}^\top \boldsymbol{\phi}(x)\big)$.
+       $\tilde{q}\_{\boldsymbol{\theta}}(x) = \exp\big(\boldsymbol{\theta}^\top \boldsymbol{\phi}(x)\big)$.
        What would maximum likelihood need to compute instead?
 
 1. <a id="ex_mdl-scores-unnormalized-quartic" name="ex_mdl-scores-unnormalized-quartic"></a>[code] **An unnormalized quartic.** Let
-   $\tilde{q}_\theta(x) = e^{-\theta x^4/4}$ with $\theta \gt  0$.
+   $\tilde{q}\_\theta(x) = e^{-\theta x^4/4}$ with $\theta \gt  0$.
     1. Compute the score. Apply Stein's identity with $g(x) = x$ and with
        $g(x) = x^3$ to show that under the model $\mathbb{E}[X^4] = 1/\theta$
        and $\mathbb{E}[X^6] = (3/\theta)\\, \mathbb{E}[X^2]$, without computing
@@ -1885,7 +1885,7 @@ samples, or a score.
        model, even though they are different functions of the data.
     1. If $U$ follows a Gamma distribution with shape $\tfrac{1}{4}$ and scale
        $1$, then $(4U/\theta)^{1/4}$ with a random sign has density
-       $\tilde{q}_\theta / Z(\theta)$. Draw $1{,}000$ points at $\theta = 1$,
+       $\tilde{q}\_\theta / Z(\theta)$. Draw $1{,}000$ points at $\theta = 1$,
        compute both estimates, and repeat $2{,}000$ times. Which estimator has
        the smaller standard deviation, and by what factor? What does score
        matching trade away in exchange for avoiding $Z$?
@@ -1903,7 +1903,7 @@ samples, or a score.
     1. For the model $\mathcal{N}(\mu, 1)$, use [Eq. 37.5.9](#eq_mdl-ksd-score-diff)
        to show that $\mathrm{KSD}^2 = \mu^2\\, (1 + 2/\ell^2)^{-1/2}$. What is
        its limit as $\ell \to \infty$? Which single test function $g$ produces
-       that same limit as the square of $\mathbb{E}_P[g' + g\\, s_Q]$?
+       that same limit as the square of $\mathbb{E}\_P[g' + g\\, s\_Q]$?
     1. For the model $\mathcal{N}(0, 4)$, whose score is $-x/4$, show that
        $\mathrm{KSD}^2 = \tfrac{9}{16}\\, \ell\\, (\ell^2 + 2)^{-3/2}$.
        (Hint: rewrite $X X'$ in terms of the independent variables $X + X'$ and

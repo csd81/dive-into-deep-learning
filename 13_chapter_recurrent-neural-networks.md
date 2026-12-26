@@ -174,8 +174,8 @@ from d2l import torch as d2l
 ### Sequential Data <a id="sequential-data" name="sequential-data"></a>
 
 A *sequence* is an ordered list of feature vectors
-$\mathbf{x}_1, \ldots, \mathbf{x}_T$, or in the scalar case, values
-$x_1, \ldots, x_T$, where the index $t \in \mathbb{Z}^+$ denotes the *time
+$\mathbf{x}\_1, \ldots, \mathbf{x}\_T$, or in the scalar case, values
+$x\_1, \ldots, x\_T$, where the index $t \in \mathbb{Z}^+$ denotes the *time
 step* and the length $T$ may vary from one sequence to the next. Familiar
 examples abound: text is a sequence of characters, subwords, or words; audio
 (whether speech or music) is a sequence of waveform samples or spectrogram
@@ -201,7 +201,7 @@ of a movie review), generate a sequence from a fixed input (such as captioning
 an image), or map an input sequence to an output sequence (such as translating
 a sentence or transcribing speech). Before tackling supervised targets of any
 kind, however, it is instructive to model the sequence itself by estimating
-its joint probability $P(x_1, \ldots, x_T)$. Estimating this distribution
+its joint probability $P(x\_1, \ldots, x\_T)$. Estimating this distribution
 requires no external labels, because every entry naturally serves as the
 target for the entries preceding it. Moreover, a model that assigns
 probabilities to sequences can both generate new sequences and rank competing
@@ -215,18 +215,18 @@ record. A forecaster deciding how to act on the next measurement is primarily
 interested in the conditional distribution of the upcoming value given all
 observations seen so far:
 
-$$P(x_t \mid x_1, \ldots, x_{t-1}).$$
+$$P(x\_t \mid x\_1, \ldots, x\_{t-1}).$$
 
-Because the prefix $x_1, \ldots, x_{t-1}$ appears throughout this chapter, we
-abbreviate it as $x_{\lt t}$. Even when estimating the full conditional
+Because the prefix $x\_1, \ldots, x\_{t-1}$ appears throughout this chapter, we
+abbreviate it as $x\_{\lt t}$. Even when estimating the full conditional
 distribution is difficult, its conditional expectation
-$\mathbb{E}[x_t \mid x_{\lt t}]$ is already a useful summary—one we might attempt
+$\mathbb{E}[x\_t \mid x\_{\lt t}]$ is already a useful summary—one we might attempt
 to fit with linear regression ([Section 2.1](07_chapter_linear-regression-01-linear-regression.md#sec_linear_regression)). Any model
 that regresses a signal on its own past values is called an *autoregressive
 model*, since both the features and the target come from the same series.
 
 There is, however, an immediate snag: the number of conditioning inputs in
-$x_{\lt t}$ grows with $t$, meaning that each time step presents a different
+$x\_{\lt t}$ grows with $t$, meaning that each time step presents a different
 number of features and cannot be fed directly into a fixed-input model. Two
 general strategies resolve this mismatch by compressing the history into a
 fixed-size representation (Figure: Two ways to give a sequence model a fixed-size input). Both remain
@@ -235,7 +235,7 @@ autoregressive, differing only in how much of the past they retain.
 #### Fixed Windows <a id="fixed-windows" name="fixed-windows"></a>
 
 The first strategy conditions only on the $m$ most recent observations,
-$x_{t-m}, \ldots, x_{t-1}$, and discards all earlier history. For every
+$x\_{t-m}, \ldots, x\_{t-1}$, and discards all earlier history. For every
 $t \gt  m$, each training example has exactly $m$ features, so any fixed-input
 architecture—linear or deep—applies directly. This is the classical form of
 autoregression, with $m$ called the *window length*. Fixed windows are simple
@@ -246,12 +246,12 @@ invisible to the model.
 
 #### Latent Summaries <a id="latent-summaries" name="latent-summaries"></a>
 
-The second strategy maintains a fixed-size running summary $\mathbf{h}_t$ of
-all observations $x_1, \ldots, x_t$, updating it recursively as each new value
-arrives via $\mathbf{h}_t = g(\mathbf{h}_{t-1}, x_t)$ and predicting the next
-entry from that summary via $\hat{x}_{t+1} = f(\mathbf{h}_t)$. Because
-$\mathbf{h}_t$ is never observed directly, such a model is called a *latent
-autoregressive model*. The state vector $\mathbf{h}_t$ occupies the same
+The second strategy maintains a fixed-size running summary $\mathbf{h}\_t$ of
+all observations $x\_1, \ldots, x\_t$, updating it recursively as each new value
+arrives via $\mathbf{h}\_t = g(\mathbf{h}\_{t-1}, x\_t)$ and predicting the next
+entry from that summary via $\hat{x}\_{t+1} = f(\mathbf{h}\_t)$. Because
+$\mathbf{h}\_t$ is never observed directly, such a model is called a *latent
+autoregressive model*. The state vector $\mathbf{h}\_t$ occupies the same
 fixed amount of memory regardless of how long the sequence becomes, allowing
 the model to summarize an arbitrarily long history in bounded space. Recurrent
 neural networks ([Section 8.4](#sec_rnn)) are latent autoregressive models with a
@@ -259,7 +259,7 @@ learned transition function $g$, as are the state space models of
 [Chapter 12](18_chapter_recurrent-modern.md#chap_modern_rnn). Deciding what the hidden state should remember and
 how to update it reliably are the central design questions of those chapters.
 
-![Two ways to give a sequence model a fixed-size input. (left) A fixed window conditions on the last $m$ observations and discards the rest. (right) A latent summary carries a state $\mathbf{h}_t$ that summarizes the whole past in fixed size.](img/mdl-rnn-ar-vs-latent.svg)
+![Two ways to give a sequence model a fixed-size input. (left) A fixed window conditions on the last $m$ observations and discards the rest. (right) A latent summary carries a state $\mathbf{h}\_t$ that summarizes the whole past in fixed size.](img/mdl-rnn-ar-vs-latent.svg)
 
 <a id="fig_ar-vs-latent" name="fig_ar-vs-latent"></a>
 
@@ -270,14 +270,14 @@ completely specify a probability model over the entire sequence. By the
 *chain rule of probability*, any joint distribution factors into a product of
 conditionals, one per time step, each conditioned on all preceding entries:
 
-$$P(x_1, \ldots, x_T) = \prod_{t=1}^T P(x_t \mid x_{\lt t}).$$
+$$P(x\_1, \ldots, x\_T) = \prod\_{t=1}^T P(x\_t \mid x\_{\lt t}).$$
 
 <p align="right">(8.1.1)</p>
 
 <a id="eq_chain_rule" name="eq_chain_rule"></a>
 
-For $t = 1$, the prefix $x_{\lt 1}$ is empty and the first factor is simply
-$P(x_1)$. Because this identity is exact for every joint distribution over
+For $t = 1$, the prefix $x\_{\lt 1}$ is empty and the first factor is simply
+$P(x\_1)$. Because this identity is exact for every joint distribution over
 sequences, modeling the next entry is mathematically equivalent to modeling
 the entire sequence. For a three-word phrase, for example,
 
@@ -289,8 +289,8 @@ so if a model assigns probabilities $0.05$, $0.01$, and $0.2$ to those three
 factors, the sentence receives joint probability $10^{-4}$. In practice, we
 score a sequence by summing the logarithms of its conditionals rather than
 multiplying them directly, avoiding numerical underflow on long sequences. To
-generate a new sequence, we reverse the process: sample $x_1$, then sample
-$x_2$ given $x_1$, and continue feeding each newly drawn value into the next
+generate a new sequence, we reverse the process: sample $x\_1$, then sample
+$x\_2$ given $x\_1$, and continue feeding each newly drawn value into the next
 conditional distribution.
 
 Notice that [Eq. 8.1.1](#eq_chain_rule) makes an implicit choice of ordering: we
@@ -303,7 +303,7 @@ from the past is also what we want in practice, we factor sequences left to
 right throughout this chapter.
 
 When the sequence entries are discrete tokens, each conditional distribution
-is a classifier over the vocabulary, and estimating $P(x_1, \ldots, x_T)$ is
+is a classifier over the vocabulary, and estimating $P(x\_1, \ldots, x\_T)$ is
 known as *language modeling* ([Section 8.3](#sec_language-model)). For the remainder
 of this section, we stay with continuous values so that we can focus directly
 on the mechanics of autoregressive prediction.
@@ -326,7 +326,7 @@ $m^{\textrm{th}}$-order Markov model. Under the first-order condition, each
 factor in [Eq. 8.1.1](#eq_chain_rule) depends solely on its immediate predecessor,
 and the joint probability simplifies to a product over adjacent pairs:
 
-$$P(x_1, \ldots, x_T) = P(x_1) \prod_{t=2}^T P(x_t \mid x_{t-1}).$$
+$$P(x\_1, \ldots, x\_T) = P(x\_1) \prod\_{t=2}^T P(x\_t \mid x\_{t-1}).$$
 
 Real-world sequences rarely obey a Markov condition exactly. In natural text,
 extending the context continues to yield useful information, albeit with
@@ -335,7 +335,7 @@ $m^{\textrm{th}}$-order Markov condition is often a practical necessity,
 because it keeps the model tractable to compute and estimate from finite data;
 even modern large language models operate over a bounded context window rather
 than an infinite history. For discrete sequences, the simplest Markov model
-estimates $P(x_t \mid x_{t-1})$ directly by counting how often each successor
+estimates $P(x\_t \mid x\_{t-1})$ directly by counting how often each successor
 follows each context—the exact principle behind the $n$-gram language models
 we build in [Section 8.3](#sec_language-model).
 
@@ -347,7 +347,7 @@ not change over time. Processes with time-invariant dynamics are called
 *time-homogeneous*—or, more loosely and far more commonly in machine learning,
 *stationary*. The observed values themselves may still fluctuate widely; what
 remains constant is the conditional distribution
-$P(x_t \mid x_{t-m}, \ldots, x_{t-1})$. Crucially, a fixed transition rule
+$P(x\_t \mid x\_{t-m}, \ldots, x\_{t-1})$. Crucially, a fixed transition rule
 does not force the entries to be identically distributed: the end of a
 document still behaves differently from its beginning because the same rule is
 evaluated on a different context. Stationarity is what justifies pooling
@@ -363,8 +363,8 @@ one-step-ahead forecasting against multistep rollouts.
 #### Data and Model <a id="data-and-model" name="data-and-model"></a>
 
 We generate a series of $T = 1000$ time steps from a noisy sine wave,
-$x_t = \sin(0.01\\, t) + \epsilon_t$, where the additive noise
-$\epsilon_t \sim \mathcal{N}(0, 0.2^2)$ is drawn independently at every step.
+$x\_t = \sin(0.01\\, t) + \epsilon\_t$, where the additive noise
+$\epsilon\_t \sim \mathcal{N}(0, 0.2^2)$ is drawn independently at every step.
 At this frequency, one full period spans $2\pi / 0.01 \approx 628$ steps.
 
 <a id="sequence-training-1" name="sequence-training-1"></a>
@@ -389,7 +389,7 @@ d2l.plot(data.time, data.x, 'time', 'x', xlim=[1, 1000], figsize=(6, 3))
 
 To turn this series into supervised training examples, we apply the
 fixed-window strategy with window length $m$: each example pairs the feature
-vector $(x_{t-m}, \ldots, x_{t-1})$ with the target label $y = x_t$. This
+vector $(x\_{t-m}, \ldots, x\_{t-1})$ with the target label $y = x\_t$. This
 yields $T - m$ examples in total, since the first $m$ entries lack sufficient
 history and are simply dropped (zero-padding is a common alternative). The
 `lag_features` method builds the entire feature matrix at once, with one
@@ -397,7 +397,7 @@ column per lag, and the data loader uses the first 600 examples—just under
 one full period of the sine wave—for training. Figure: Lag features and labels for $m = 4$ and $T = 1000$ shows
 the resulting table for our setting of $m = 4$ and $T = 1000$.
 
-![Lag features and labels for $m = 4$ and $T = 1000$. Row $i$ pairs the four values $(x_i, \ldots, x_{i+3})$ with the label $x_{i+4}$, so the 996 rows end at $x_{1000}$. The first 600 rows are used for training and the remaining 396 for validation.](img/mdl-rnn-lag-matrix.svg)
+![Lag features and labels for $m = 4$ and $T = 1000$. Row $i$ pairs the four values $(x\_i, \ldots, x\_{i+3})$ with the label $x\_{i+4}$, so the 996 rows end at $x\_{1000}$. The first 600 rows are used for training and the remaining 396 for validation.](img/mdl-rnn-lag-matrix.svg)
 
 <a id="fig_lag-matrix" name="fig_lag-matrix"></a>
 
@@ -429,7 +429,7 @@ trainer.fit(model, data)
 
 #### One-Step-Ahead Prediction <a id="one-step-ahead-prediction" name="one-step-ahead-prediction"></a>
 
-We begin with the easy case: predicting $\hat{x}_t$ from the *observed*
+We begin with the easy case: predicting $\hat{x}\_t$ from the *observed*
 preceding $m$ values at every time step $t \gt  m$.
 
 <a id="sequence-prediction-1" name="sequence-prediction-1"></a>
@@ -457,23 +457,23 @@ The one-step predictions track the underlying wave closely, even beyond step
 
 Forecasting multiple steps into the future is considerably more challenging.
 Suppose observations stop at time step $t$ and we wish to forecast
-$\hat{x}_{t+5}$. We cannot evaluate the one-step predictor directly, because
-$x_{t+1}, \ldots, x_{t+4}$ have not been observed. Instead, we feed the
+$\hat{x}\_{t+5}$. We cannot evaluate the one-step predictor directly, because
+$x\_{t+1}, \ldots, x\_{t+4}$ have not been observed. Instead, we feed the
 model's own predictions back in as if they were true observations, stepping
 forward one time step at a time:
 
 $$
 \begin{aligned}
-\hat{x}_{t+1} &= f(x_{t-3}, x_{t-2}, x_{t-1}, x_{t}), \\
-\hat{x}_{t+2} &= f(x_{t-2}, x_{t-1}, x_{t}, \hat{x}_{t+1}), \\
-\hat{x}_{t+3} &= f(x_{t-1}, x_{t}, \hat{x}_{t+1}, \hat{x}_{t+2}),\\
-\hat{x}_{t+4} &= f(x_{t}, \hat{x}_{t+1}, \hat{x}_{t+2}, \hat{x}_{t+3}),\\
-\hat{x}_{t+5} &= f(\hat{x}_{t+1}, \hat{x}_{t+2}, \hat{x}_{t+3}, \hat{x}_{t+4}).
+\hat{x}\_{t+1} &= f(x\_{t-3}, x\_{t-2}, x\_{t-1}, x\_{t}), \\
+\hat{x}\_{t+2} &= f(x\_{t-2}, x\_{t-1}, x\_{t}, \hat{x}\_{t+1}), \\
+\hat{x}\_{t+3} &= f(x\_{t-1}, x\_{t}, \hat{x}\_{t+1}, \hat{x}\_{t+2}),\\
+\hat{x}\_{t+4} &= f(x\_{t}, \hat{x}\_{t+1}, \hat{x}\_{t+2}, \hat{x}\_{t+3}),\\
+\hat{x}\_{t+5} &= f(\hat{x}\_{t+1}, \hat{x}\_{t+2}, \hat{x}\_{t+3}, \hat{x}\_{t+4}).
 \end{aligned}
 $$
 
 From the fifth step onward, the model relies exclusively on its own prior
-predictions. We refer to $\hat{x}_{t+k}$ as a *$k$-step-ahead prediction*,
+predictions. We refer to $\hat{x}\_{t+k}$ as a *$k$-step-ahead prediction*,
 and to the process of chaining one-step predictions forward as a *rollout*.
 The code below rolls the linear model forward from $t = 604$—the last value
 used by the training split—through the end of the series.
@@ -523,13 +523,13 @@ Averaging four noisy measurements cuts the noise variance by a factor of four
 or two introduces negligible bias. Yet when fed its own outputs, a moving
 average can only perpetuate its current level—and because the weights sum to
 slightly less than one, that level slowly decays toward the rollout's fixed
-point $b / (1 - \sum_i w_i)$, where $b$ is the bias (a ratio of two small
+point $b / (1 - \sum\_i w\_i)$, where $b$ is the bias (a ratio of two small
 numbers, so the exact asymptote varies from run to run). The model never
 learned the curvature of the sine wave because the one-step objective barely
 rewarded doing so, and over long horizons that omission dominates the error.
 Importantly, linearity itself is not the culprit. Without noise, a sine wave
 satisfies the exact second-order recurrence
-$x_t = 2\cos(0.01)\\, x_{t-1} - x_{t-2}$, so just two lags with weights near
+$x\_t = 2\cos(0.01)\\, x\_{t-1} - x\_{t-2}$, so just two lags with weights near
 $2$ and $-1$ would reproduce the oscillation indefinitely. In the presence of
 noise, however, those weights would amplify the noise variance fivefold, so
 minimizing one-step squared error pushes the fit toward averaging instead
@@ -606,7 +606,7 @@ reproduces the level of the series $k$ steps earlier, its additional error
 equals how much the sine wave moves over $k$ steps. Averaged over the phase
 $a$ of the wave, that squared change is
 
-$$\frac{1}{2\pi}\int_0^{2\pi} \bigl(\sin(a + 0.01\\,k) - \sin a\bigr)^2 \\, da
+$$\frac{1}{2\pi}\int\_0^{2\pi} \bigl(\sin(a + 0.01\\,k) - \sin a\bigr)^2 \\, da
 = 1 - \cos(0.01\\,k),$$
 
 which evaluates to $0.001$ for $k = 4$, $0.013$ for $k = 16$, and $0.20$ for
@@ -688,8 +688,8 @@ during rollouts.
 
 1. [code] **Dilated and averaged lags.** ● Keep four features for
    `d2l.LinearRegression` but let them reach further back: once as the
-   lags $x_{t-1}, x_{t-2}, x_{t-4}, x_{t-8}$, and once as the four block
-   means $\frac{1}{4}\sum_{i=0}^{3} x_{t-4j+i}$ for $j = 1, \ldots, 4$.
+   lags $x\_{t-1}, x\_{t-2}, x\_{t-4}, x\_{t-8}$, and once as the four block
+   means $\frac{1}{4}\sum\_{i=0}^{3} x\_{t-4j+i}$ for $j = 1, \ldots, 4$.
    Compare their validation errors with those for $m = 4$ and
    $m = 16$. Which construction helps, and why?
 
@@ -712,7 +712,7 @@ that the synthetic numerical series of [Section 8.1](#sec_sequence) did not: neu
 networks operate on vectors of numbers, whereas text arrives as a raw string of
 characters. Before we can train any language model, we must decide how to
 segment a string into *tokens* (the atomic units treated as observations
-$x_t$) and how to map each token to a numerical index. This seemingly mundane
+$x\_t$) and how to map each token to a numerical index. This seemingly mundane
 preprocessing choice has far-reaching consequences: it determines the size of
 the model's embedding and output layers, the sequence length of every document
 the model reads, and even how hard tasks such as arithmetic turn out to be.
@@ -1672,18 +1672,18 @@ reflects how plausible a passage of text is. Because those two phrases sound
 nearly identical, acoustics alone cannot tell them apart; what resolves the
 ambiguity is knowing that the first is idiomatic English while the second is
 outlandish. A *language model* provides this judgment: given a sequence of
-tokens $x_1, \ldots, x_T$ drawn from a vocabulary $\mathcal{V}$, such as the
+tokens $x\_1, \ldots, x\_T$ drawn from a vocabulary $\mathcal{V}$, such as the
 BPE tokens constructed in [Section 8.2](#sec_text-sequence), it estimates the joint
-probability $P(x_1, \ldots, x_T)$.
+probability $P(x\_1, \ldots, x\_T)$.
 
 At first glance, assigning a probability to every possible sequence appears
 hopeless: even with our modest 1,024-token vocabulary, there are already
 $1024^{10} \approx 10^{30}$ sequences of length ten. Fortunately, the chain
 rule of probability ([Section 8.1](#sec_sequence)) converts this intractable joint
 distribution without approximation into a product of next-token conditionals,
-each conditioned on the preceding prefix $x_{\lt t} = x_1, \ldots, x_{t-1}$:
+each conditioned on the preceding prefix $x\_{\lt t} = x\_1, \ldots, x\_{t-1}$:
 
-$$P(x_1, \ldots, x_T) = \prod_{t=1}^T P(x_t \mid x_{\lt t}).$$
+$$P(x\_1, \ldots, x\_T) = \prod\_{t=1}^T P(x\_t \mid x\_{\lt t}).$$
 
 <p align="right">(8.3.1)</p>
 
@@ -1692,7 +1692,7 @@ $$P(x_1, \ldots, x_T) = \prod_{t=1}^T P(x_t \mid x_{\lt t}).$$
 A language model is therefore fundamentally a next-token predictor. The same
 conditional distributions let us both *score* an existing sequence (by
 multiplying them, or adding their logarithms) and *generate* new text (by
-sampling $x_1$, then sampling $x_2$ given $x_1$, and continuing step by step).
+sampling $x\_1$, then sampling $x\_2$ given $x\_1$, and continuing step by step).
 Remarkably, a wide range of tasks can be framed directly as text continuation:
 completing the prompt "The novella The Time Machine was written by" answers a
 factual question, which is precisely the paradigm behind modern large language
@@ -1730,11 +1730,11 @@ import re
 #### Markov Models and Counting <a id="markov-models-and-counting" name="markov-models-and-counting"></a>
 
 Because each factor in [Eq. 8.3.1](#eq_lm_factorization) conditions on the entire
-prefix $x_{\lt t}$, the number of distinct contexts grows without bound as $t$
+prefix $x\_{\lt t}$, the number of distinct contexts grows without bound as $t$
 increases. Invoking the Markov condition ([The Markov Condition](#subsec_markov-models))
 truncates the context to the $n-1$ most recent tokens:
 
-$$P(x_t \mid x_{\lt t}) \approx P(x_t \mid x_{t-n+1}, \ldots, x_{t-1}).$$
+$$P(x\_t \mid x\_{\lt t}) \approx P(x\_t \mid x\_{t-n+1}, \ldots, x\_{t-1}).$$
 
 Although this assumption is undeniably crude (a sentence hardly forgets its
 subject after two words), it reduces the set of possible contexts to a finite
@@ -1745,14 +1745,14 @@ likelihood estimation, each conditional probability is simply a ratio of
 corpus counts. Writing $N(\cdot)$ for the number of times a token tuple
 appears in the training corpus, we obtain
 
-$$\hat{P}(x_t \mid x_{t-n+1}, \ldots, x_{t-1}) = \frac{N(x_{t-n+1}, \ldots, x_{t})}{N(x_{t-n+1}, \ldots, x_{t-1})},$$
+$$\hat{P}(x\_t \mid x\_{t-n+1}, \ldots, x\_{t-1}) = \frac{N(x\_{t-n+1}, \ldots, x\_{t})}{N(x\_{t-n+1}, \ldots, x\_{t-1})},$$
 
 <p align="right">(8.3.2)</p>
 
 <a id="eq_ngram_mle" name="eq_ngram_mle"></a>
 
-the empirical fraction of times the context $(x_{t-n+1}, \ldots, x_{t-1})$ was
-followed by $x_t$. An $n$-gram language model is nothing more than a lookup
+the empirical fraction of times the context $(x\_{t-n+1}, \ldots, x\_{t-1})$ was
+followed by $x\_t$. An $n$-gram language model is nothing more than a lookup
 table of these conditional relative frequencies.
 
 Let us estimate unigram, bigram, and trigram tables on *The Time Machine*.
@@ -1936,10 +1936,10 @@ Victorian novel would produce a nearly identical list. What is striking is how
 steeply frequencies drop off: the tenth most common word is already less than
 one-fifth as frequent as the first. Plotted on log–log axes, frequency versus
 rank closely follows a straight line beyond the top few ranks, which is the
-signature of a power law. Specifically, the frequency $n_i$ of the
+signature of a power law. Specifically, the frequency $n\_i$ of the
 $i^\textrm{th}$ most common word obeys *Zipf's law*:
 
-$$n_i \propto \frac{1}{i^s}, \quad \textrm{equivalently} \quad \log n_i = -s \log i + c,$$
+$$n\_i \propto \frac{1}{i^s}, \quad \textrm{equivalently} \quad \log n\_i = -s \log i + c,$$
 
 <p align="right">(8.3.3)</p>
 
@@ -2025,19 +2025,19 @@ logarithm of the probability assigned to it. Since a language model is a
 next-token classifier at every position, we evaluate it by its average
 surprisal across all $T$ tokens of the sequence:
 
-$$\frac{1}{T} \sum_{t=1}^T -\log P(x_t \mid x_{\lt t}),$$
+$$\frac{1}{T} \sum\_{t=1}^T -\log P(x\_t \mid x\_{\lt t}),$$
 
 <p align="right">(8.3.4)</p>
 
 <a id="eq_avg_ce_for_lm" name="eq_avg_ce_for_lm"></a>
 
-where $P$ is the model's predictive distribution and $x_t$ is the actual token
+where $P$ is the model's predictive distribution and $x\_t$ is the actual token
 at step $t$. Because this average normalizes by length, documents of different
 lengths become comparable. In natural language processing, it is customary to
 report the exponential of [Eq. 8.3.4](#eq_avg_ce_for_lm), known as *perplexity*
 (Jelinek et al., 1977):
 
-$$\textrm{PPL} = \exp\left(-\frac{1}{T} \sum_{t=1}^T \log P(x_t \mid x_{\lt t})\right).$$
+$$\textrm{PPL} = \exp\left(-\frac{1}{T} \sum\_{t=1}^T \log P(x\_t \mid x\_{\lt t})\right).$$
 
 Equivalently, perplexity is the geometric mean of the inverse probability
 assigned to each observed token. A model that assigns probability $1/4$ to
@@ -2067,7 +2067,7 @@ smoothing), which adds a positive constant $\alpha \gt  0$ to every count and
 $\alpha |\mathcal{V}|$ to the denominator so that the resulting distribution
 remains normalized:
 
-$$\hat{P}(x_t \mid x_{t-n+1}, \ldots, x_{t-1}) = \frac{N(x_{t-n+1}, \ldots, x_{t}) + \alpha}{N(x_{t-n+1}, \ldots, x_{t-1}) + \alpha |\mathcal{V}|}.$$
+$$\hat{P}(x\_t \mid x\_{t-n+1}, \ldots, x\_{t-1}) = \frac{N(x\_{t-n+1}, \ldots, x\_{t}) + \alpha}{N(x\_{t-n+1}, \ldots, x\_{t-1}) + \alpha |\mathcal{V}|}.$$
 
 <p align="right">(8.3.5)</p>
 
@@ -2147,11 +2147,11 @@ where $S(u)$ is the number of distinct token types observed immediately after
 $u$ in training.
 
 The second idea is *interpolation*: rather than spreading the discounted mass
-uniformly, we allocate it to the next-lower-order estimate $P_\textrm{KN}(w \mid u')$,
+uniformly, we allocate it to the next-lower-order estimate $P\_\textrm{KN}(w \mid u')$,
 which is defined recursively in the exact same way down to the uniform floor
 $1/|\mathcal{V}|$:
 
-$$P_\textrm{KN}(w \mid u) = \frac{\max(N(u, w) - D, 0)}{N(u)} + \frac{D\\,S(u)}{N(u)}\\, P_\textrm{KN}(w \mid u').$$
+$$P\_\textrm{KN}(w \mid u) = \frac{\max(N(u, w) - D, 0)}{N(u)} + \frac{D\\,S(u)}{N(u)}\\, P\_\textrm{KN}(w \mid u').$$
 
 <p align="right">(8.3.6)</p>
 
@@ -2162,7 +2162,7 @@ empirical counts, whereas a context observed with many diverse successors
 shifts more weight to the shorter context—reflecting the intuition that a
 context with many past continuations is also more likely to admit novel ones.
 If a context $u$ was never observed in training at all, all probability mass
-passes directly down: $P_\textrm{KN}(w \mid u) = P_\textrm{KN}(w \mid u')$.
+passes directly down: $P\_\textrm{KN}(w \mid u) = P\_\textrm{KN}(w \mid u')$.
 
 The third idea changes *what* the lower orders count. Because the lower-order
 distribution is invoked primarily to score words that have not appeared in the
@@ -2180,8 +2180,8 @@ count*, the number of distinct tokens that precede $(u, w)$ in training, with
 $N(u)$ and $S(u)$ computed analogously from those continuation counts.
 
 Better still, the discount parameter $D$ has a clean closed-form estimate
-derived by Ney et al. (1994): $D = c_1 / (c_1 + 2 c_2)$ at each
-order, where $c_1$ and $c_2$ are the numbers of distinct $n$-grams at that
+derived by Ney et al. (1994): $D = c\_1 / (c\_1 + 2 c\_2)$ at each
+order, where $c\_1$ and $c\_2$ are the numbers of distinct $n$-grams at that
 order occurring exactly once and twice, respectively (using continuation
 counts below the highest order).
 
@@ -2292,7 +2292,7 @@ tokens, we divide by the number of *bytes* in the evaluated text, a quantity
 determined solely by the text itself. Measuring surprisal in bits (base-2
 logarithms) gives *bits per byte* (bpb):
 
-$$\textrm{bpb} = \frac{1}{B} \sum_{t=1}^T -\log_2 P(x_t \mid x_{\lt t}),$$
+$$\textrm{bpb} = \frac{1}{B} \sum\_{t=1}^T -\log\_2 P(x\_t \mid x\_{\lt t}),$$
 
 <p align="right">(8.3.7)</p>
 
@@ -2311,7 +2311,7 @@ from [Section 8.2](#sec_text-sequence)). One subtlety is required to keep the
 comparison honest: whenever the word model predicts `<unk>`, it has not yet
 specified *which* out-of-vocabulary word occurred. To encode the held-out text
 losslessly, the word model must still spell each unknown word out, so we add
-$\log_2 27$ bits per letter plus the trailing space—the cost of coding each
+$\log\_2 27$ bits per letter plus the trailing space—the cost of coding each
 character uniformly from the 27 normalized symbols.
 
 <a id="language-model-bits-per-byte" name="language-model-bits-per-byte"></a>
@@ -2372,9 +2372,9 @@ fixed-length BPE token subsequences produced by the tokenizer from
 [Section 8.2](#sec_text-sequence). Let us assemble that data pipeline now.
 
 Picture the tokenized corpus as a single contiguous stream of token ids
-$x_1, x_2, x_3, \ldots$. An input window of length $T$ starting at index $t$
-contains $x_t, \ldots, x_{t+T-1}$, and its paired target is the same window
-shifted one token to the right, $x_{t+1}, \ldots, x_{t+T}$. As the model steps
+$x\_1, x\_2, x\_3, \ldots$. An input window of length $T$ starting at index $t$
+contains $x\_t, \ldots, x\_{t+T-1}$, and its paired target is the same window
+shifted one token to the right, $x\_{t+1}, \ldots, x\_{t+T}$. As the model steps
 through the input window, it predicts the next token at every position, so
 each window supplies $T$ supervised next-token targets. Every starting offset
 in the corpus except the final $T$ tokens defines a valid window, with
@@ -2586,10 +2586,10 @@ with $m$.
 
 In [Section 8.1](#sec_sequence), we introduced a fundamentally different approach: a
 *latent* autoregressive model that compresses the entire history into a
-fixed-size *hidden state* vector $\mathbf{h}_{t-1}$ and predicts the next token
+fixed-size *hidden state* vector $\mathbf{h}\_{t-1}$ and predicts the next token
 from that summary,
 
-$$P(x_t \mid x_{\lt t}) \approx P(x_t \mid \mathbf{h}_{t-1}), \qquad \mathbf{h}_t = g(\mathbf{h}_{t-1}, x_t).$$
+$$P(x\_t \mid x\_{\lt t}) \approx P(x\_t \mid \mathbf{h}\_{t-1}), \qquad \mathbf{h}\_t = g(\mathbf{h}\_{t-1}, x\_t).$$
 
 <p align="right">(8.4.1)</p>
 
@@ -2624,28 +2624,28 @@ $b$ examples with $d$ features each, $\mathbf{X} \in \mathbb{R}^{b \times d}$
 (we use $b$ for batch size throughout this chapter because $n$ denotes $n$-gram
 order), an ordinary hidden layer with activation function $\phi$ computes
 
-$$\mathbf{H} = \phi(\mathbf{X} \mathbf{W}_{\textrm{xh}} + \mathbf{b}_\textrm{h}),$$
+$$\mathbf{H} = \phi(\mathbf{X} \mathbf{W}\_{\textrm{xh}} + \mathbf{b}\_\textrm{h}),$$
 
 <p align="right">(8.4.2)</p>
 
 <a id="rnn_h_without_state" name="rnn_h_without_state"></a>
 
-with $\mathbf{W}_{\textrm{xh}} \in \mathbb{R}^{d \times h}$ and
-$\mathbf{b}_\textrm{h} \in \mathbb{R}^{1 \times h}$, followed by an output
-projection $\mathbf{O} = \mathbf{H} \mathbf{W}_{\textrm{hq}} +
-\mathbf{b}_\textrm{q}$ into $q$ logits.
+with $\mathbf{W}\_{\textrm{xh}} \in \mathbb{R}^{d \times h}$ and
+$\mathbf{b}\_\textrm{h} \in \mathbb{R}^{1 \times h}$, followed by an output
+projection $\mathbf{O} = \mathbf{H} \mathbf{W}\_{\textrm{hq}} +
+\mathbf{b}\_\textrm{q}$ into $q$ logits.
 
 Now suppose we receive a sequence of minibatch inputs
-$\mathbf{X}_t \in \mathbb{R}^{b \times d}$ indexed by time step $t$. To let the
+$\mathbf{X}\_t \in \mathbb{R}^{b \times d}$ indexed by time step $t$. To let the
 hidden representation remember earlier steps, we feed the previous hidden state
-$\mathbf{H}_{t-1} \in \mathbb{R}^{b \times h}$ back into the layer via a
+$\mathbf{H}\_{t-1} \in \mathbb{R}^{b \times h}$ back into the layer via a
 recurrent weight matrix
-$\mathbf{W}_{\textrm{hh}} \in \mathbb{R}^{h \times h}$:
+$\mathbf{W}\_{\textrm{hh}} \in \mathbb{R}^{h \times h}$:
 
 $$
 \begin{aligned}
-\mathbf{H}_t &= \phi(\mathbf{X}_t \mathbf{W}_{\textrm{xh}} + \mathbf{H}_{t-1} \mathbf{W}_{\textrm{hh}} + \mathbf{b}_\textrm{h}), \\
-\mathbf{O}_t &= \mathbf{H}_t \mathbf{W}_{\textrm{hq}} + \mathbf{b}_\textrm{q}.
+\mathbf{H}\_t &= \phi(\mathbf{X}\_t \mathbf{W}\_{\textrm{xh}} + \mathbf{H}\_{t-1} \mathbf{W}\_{\textrm{hh}} + \mathbf{b}\_\textrm{h}), \\
+\mathbf{O}\_t &= \mathbf{H}\_t \mathbf{W}\_{\textrm{hq}} + \mathbf{b}\_\textrm{q}.
 \end{aligned}
 $$
 
@@ -2653,10 +2653,10 @@ $$
 
 <a id="rnn_h_with_state" name="rnn_h_with_state"></a>
 
-Because the same five parameter tensors ($\mathbf{W}_{\textrm{xh}}$,
-$\mathbf{W}_{\textrm{hh}}$, $\mathbf{b}_\textrm{h}$ in the recurrent layer and
-$\mathbf{W}_{\textrm{hq}}$, $\mathbf{b}_\textrm{q}$ in the output layer) are
-reused at every step (starting from $\mathbf{H}_0 = \mathbf{0}$), the parameter
+Because the same five parameter tensors ($\mathbf{W}\_{\textrm{xh}}$,
+$\mathbf{W}\_{\textrm{hh}}$, $\mathbf{b}\_\textrm{h}$ in the recurrent layer and
+$\mathbf{W}\_{\textrm{hq}}$, $\mathbf{b}\_\textrm{q}$ in the output layer) are
+reused at every step (starting from $\mathbf{H}\_0 = \mathbf{0}$), the parameter
 count is completely independent of sequence length (Figure: An RNN with a hidden state, unrolled across three adjacent time steps). Viewed
 in unrolled form, an RNN running over $T$ steps is a $T$-layer feedforward
 network whose layers all share the same weights.
@@ -2669,11 +2669,11 @@ Notice that the two matrix products in [Eq. 8.4.3](#rnn_h_with_state) equal a si
 product of the horizontally concatenated inputs with the vertically stacked
 weights:
 
-$$[\mathbf{X}_t, \mathbf{H}_{t-1}] \begin{bmatrix} \mathbf{W}_{\textrm{xh}} \\\\ \mathbf{W}_{\textrm{hh}} \end{bmatrix} = \mathbf{X}_t \mathbf{W}_{\textrm{xh}} + \mathbf{H}_{t-1} \mathbf{W}_{\textrm{hh}}.$$
+$$[\mathbf{X}\_t, \mathbf{H}\_{t-1}] \begin{bmatrix} \mathbf{W}\_{\textrm{xh}} \\\\ \mathbf{W}\_{\textrm{hh}} \end{bmatrix} = \mathbf{X}\_t \mathbf{W}\_{\textrm{xh}} + \mathbf{H}\_{t-1} \mathbf{W}\_{\textrm{hh}}.$$
 
 Libraries nevertheless keep the two products separate because during training
-all inputs $\mathbf{X}_1, \ldots, \mathbf{X}_T$ are known up front, allowing
-$\mathbf{X}_t \mathbf{W}_{\textrm{xh}}$ across all $T$ steps to be batched
+all inputs $\mathbf{X}\_1, \ldots, \mathbf{X}\_T$ are known up front, allowing
+$\mathbf{X}\_t \mathbf{W}\_{\textrm{xh}}$ across all $T$ steps to be batched
 outside the sequential time loop (exercise [Separating the input product](#ex_rnn-input-product)).
 
 Furthermore, a recurrent state can solve tasks that are impossible for *any*
@@ -2685,8 +2685,8 @@ lengths.
 
 #### Constant Memory per Step <a id="subsec_rnn-constant-memory" name="subsec_rnn-constant-memory"></a>
 
-Because computing $\mathbf{H}_t$ requires only $\mathbf{H}_{t-1}$ and
-$\mathbf{X}_t$, both memory and computation per step remain constant regardless
+Because computing $\mathbf{H}\_t$ requires only $\mathbf{H}\_{t-1}$ and
+$\mathbf{X}\_t$, both memory and computation per step remain constant regardless
 of sequence length: with $h = 128$ `float32` hidden units, the state of a
 sequence occupies just 512 bytes whether the model has read ten tokens or a
 million. That constant footprint is also an inherent *lossy* bottleneck—every
@@ -2701,12 +2701,12 @@ distribution over the next token across all $q = |\mathcal{V}|$ vocabulary
 entries (Figure: An RNN language model trained by teacher forcing over BPE tokens of…). At step $t$, the $b$ token ids in the
 minibatch look up their corresponding rows in a learned embedding table
 $\mathbf{E} \in \mathbb{R}^{|\mathcal{V}| \times d}$ to form
-$\mathbf{X}_t \in \mathbb{R}^{b \times d}$ (mathematically identical to
+$\mathbf{X}\_t \in \mathbb{R}^{b \times d}$ (mathematically identical to
 multiplying a $b \times |\mathcal{V}|$ one-hot matrix by $\mathbf{E}$, without
 materializing or multiplying by zeros). The recurrent layer updates
-$\mathbf{H}_t$, and $\textrm{softmax}(\mathbf{O}_t)$ defines
-$P(x_{t+1} \mid x_{\leq t})$ in the chain-rule factorization
-$P(x_1, \ldots, x_T) = \prod_{t=1}^T P(x_t \mid x_{\lt t})$
+$\mathbf{H}\_t$, and $\textrm{softmax}(\mathbf{O}\_t)$ defines
+$P(x\_{t+1} \mid x\_{\leq t})$ in the chain-rule factorization
+$P(x\_1, \ldots, x\_T) = \prod\_{t=1}^T P(x\_t \mid x\_{\lt t})$
 ([Section 8.3](#sec_language-model)).
 
 ![An RNN language model trained by teacher forcing over BPE tokens of *The Time Machine*. The target sequence is the input shifted forward by one token, so each step is trained to predict the next token.](img/mdl-rnn-lm-shift.svg)
@@ -2720,11 +2720,11 @@ embedding width $d = 64$, and hidden size $h = 128$:
 | part | shape | parameters |
 |---|---|--:|
 | embedding table $\mathbf{E}$ | $1{,}027 \times 64$ | 65,728 |
-| input weight $\mathbf{W}_\textrm{xh}$ | $64 \times 128$ | 8,192 |
-| recurrent weight $\mathbf{W}_\textrm{hh}$ | $128 \times 128$ | 16,384 |
-| hidden bias $\mathbf{b}_\textrm{h}$ | $128$ | 128 |
-| output weight $\mathbf{W}_\textrm{hq}$ | $128 \times 1{,}027$ | 131,456 |
-| output bias $\mathbf{b}_\textrm{q}$ | $1{,}027$ | 1,027 |
+| input weight $\mathbf{W}\_\textrm{xh}$ | $64 \times 128$ | 8,192 |
+| recurrent weight $\mathbf{W}\_\textrm{hh}$ | $128 \times 128$ | 16,384 |
+| hidden bias $\mathbf{b}\_\textrm{h}$ | $128$ | 128 |
+| output weight $\mathbf{W}\_\textrm{hq}$ | $128 \times 1{,}027$ | 131,456 |
+| output bias $\mathbf{b}\_\textrm{q}$ | $1{,}027$ | 1,027 |
 | total | | 222,915 |
 
 The recurrent layer accounts for just 24,704 parameters (11% of the model) and
@@ -2749,10 +2749,10 @@ cell, the embedding lookup, and the output layer) from scratch.
 #### The Recurrent Cell <a id="the-recurrent-cell" name="the-recurrent-cell"></a>
 
 The `RNNScratch` class stores the parameters of [Eq. 8.4.3](#rnn_h_with_state) with
-$\phi = \tanh$. We draw $\mathbf{W}_{\textrm{xh}}$ and
-$\mathbf{W}_{\textrm{hh}}$ from $\mathcal{N}(0, \sigma^2)$ with $\sigma = 0.01$
-and initialize $\mathbf{b}_\textrm{h}$ to zero. At this scale, the spectral
-radius of $\mathbf{W}_{\textrm{hh}}$ is roughly $\sigma\sqrt{h} \approx 0.11$,
+$\phi = \tanh$. We draw $\mathbf{W}\_{\textrm{xh}}$ and
+$\mathbf{W}\_{\textrm{hh}}$ from $\mathcal{N}(0, \sigma^2)$ with $\sigma = 0.01$
+and initialize $\mathbf{b}\_\textrm{h}$ to zero. At this scale, the spectral
+radius of $\mathbf{W}\_{\textrm{hh}}$ is roughly $\sigma\sqrt{h} \approx 0.11$,
 so an untrained cell decays its past state rapidly and leaves training to grow
 recurrent weights where needed.
 
@@ -2952,7 +2952,7 @@ def clip_gradients(self, grad_clip_val, model):
 of the novella and yields minibatches of $T = 32$ overlapping windows—50,000
 for training and 5,000 for validation, separated by a 32-window gap so no
 validation token appears as a training target. Because each window starts from
-$\mathbf{H}_0 = \mathbf{0}$, backpropagation is *truncated* to 32 steps
+$\mathbf{H}\_0 = \mathbf{0}$, backpropagation is *truncated* to 32 steps
 ([Section 8.5](#sec_bptt)).
 
 <a id="rnn-implementation-training-1" name="rnn-implementation-training-1"></a>
@@ -3063,7 +3063,7 @@ Without clipping, gradient spikes send validation perplexity
 jumping violently, sometimes far above the untrained baseline of 1,027, and most
 runs finish at more than twice the clipped model's perplexity. Converting our
 clipped validation perplexity to bits per byte ([Bits per Byte](#subsec_bits-per-byte)) divides
-$\log_2 \textrm{ppl}$ by the average UTF-8 bytes per BPE token ($\approx 2.8$):
+$\log\_2 \textrm{ppl}$ by the average UTF-8 bytes per BPE token ($\approx 2.8$):
 
 <a id="rnn-implementation-training-5" name="rnn-implementation-training-5"></a>
 
@@ -3103,7 +3103,7 @@ uniform SGD learning rate, leaving $\mathbf{E}$ almost frozen. While adaptive
 optimizers like Adam ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)) rescale per-coordinate step sizes to
 move embeddings much further (explored in the exercises), we can also address
 this directly within SGD: widening the embedding from $d = 64$ to $d = 512$
-gives the densely updated input matrix $\mathbf{W}_{\textrm{xh}}$ a far richer
+gives the densely updated input matrix $\mathbf{W}\_{\textrm{xh}}$ a far richer
 random feature basis, while adding dropout (0.1 on embeddings, 0.5 on hidden
 states) curbs overfitting.
 
@@ -3194,7 +3194,7 @@ with torch.inference_mode():  # Log-probability of every target
 The RNN and the trigram arrive at nearly the same average. Do they also make
 the same predictions? The last column of `logp` scores the same tokens
 `val[32:]` as `lp_kn`, so we can compare the two models token by token. We
-also score their equal mixture $0.5\\, P_\textrm{RNN} + 0.5\\, P_\textrm{KN}$,
+also score their equal mixture $0.5\\, P\_\textrm{RNN} + 0.5\\, P\_\textrm{KN}$,
 the usual way of combining a neural language model with a count-based one
 (Mikolov et al., 2011).
 
@@ -3308,7 +3308,7 @@ initialization of `RNNScratch`, and `RNNLM` subclasses `RNNLMScratch` by
 swapping in built-in embedding and linear layers.
 
 `nn.RNN` keeps two bias vectors, one for the input term and one for the
-recurrent term. Their sum plays the role of $\mathbf{b}_\textrm{h}$, and
+recurrent term. Their sum plays the role of $\mathbf{b}\_\textrm{h}$, and
 both start at zero.
 
 <a id="rnn-implementation-concise-implementation-1" name="rnn-implementation-concise-implementation-1"></a>
@@ -3402,18 +3402,18 @@ its gradients reach.
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
 1. <a id="ex_rnn-input-product" name="ex_rnn-input-product"></a>**Separating the input product.** Let
-   $\mathbf{X}_t \in \mathbb{R}^{b \times d}$ and
-   $\mathbf{H}_{t-1} \in \mathbb{R}^{b \times h}$ be the input and
+   $\mathbf{X}\_t \in \mathbb{R}^{b \times d}$ and
+   $\mathbf{H}\_{t-1} \in \mathbb{R}^{b \times h}$ be the input and
    the state in [Eq. 8.4.3](#rnn_h_with_state).
-    1. During training, the inputs $\mathbf{X}_1, \ldots, \mathbf{X}_T$
+    1. During training, the inputs $\mathbf{X}\_1, \ldots, \mathbf{X}\_T$
        of a window are all known before the first time step is computed.
-       Which of the two products $\mathbf{X}_t \mathbf{W}_{\textrm{xh}}$
-       and $\mathbf{H}_{t-1} \mathbf{W}_{\textrm{hh}}$ can be computed for
+       Which of the two products $\mathbf{X}\_t \mathbf{W}\_{\textrm{xh}}$
+       and $\mathbf{H}\_{t-1} \mathbf{W}\_{\textrm{hh}}$ can be computed for
        all $T$ steps in a single matrix multiplication, and what are the
        shapes of its factors? Which product must stay inside the
        sequential loop over time steps, and why?
     1. Compare the work per step left inside the loop with the work per
-       step of the concatenated form $[\mathbf{X}_t, \mathbf{H}_{t-1}]$.
+       step of the concatenated form $[\mathbf{X}\_t, \mathbf{H}\_{t-1}]$.
        During generation, the input at step $t$ is the token generated at
        step $t-1$. Does the advantage of the separate form survive there?
 
@@ -3436,16 +3436,16 @@ its gradients reach.
 
 1. **A window inside a recurrence.** The neural $n$-gram reads a fixed
    window of the last $m$ input embeddings. Take $\phi$ to be the identity
-   and $\mathbf{b}_\textrm{h} = \mathbf{0}$ in [Eq. 8.4.3](#rnn_h_with_state),
+   and $\mathbf{b}\_\textrm{h} = \mathbf{0}$ in [Eq. 8.4.3](#rnn_h_with_state),
    and give the state $h = md$ units.
-    1. Choose $\mathbf{W}_{\textrm{xh}}$ and $\mathbf{W}_{\textrm{hh}}$ so
-       that, starting from $\mathbf{H}_0 = \mathbf{0}$, the state is the
+    1. Choose $\mathbf{W}\_{\textrm{xh}}$ and $\mathbf{W}\_{\textrm{hh}}$ so
+       that, starting from $\mathbf{H}\_0 = \mathbf{0}$, the state is the
        concatenation
-       $\mathbf{H}_t = [\mathbf{X}_t, \mathbf{X}_{t-1}, \ldots, \mathbf{X}_{t-m+1}]$
+       $\mathbf{H}\_t = [\mathbf{X}\_t, \mathbf{X}\_{t-1}, \ldots, \mathbf{X}\_{t-m+1}]$
        for every $t \geq m$.
-    1. Show that $\mathbf{W}_{\textrm{hh}}^m = \mathbf{0}$, and explain why
+    1. Show that $\mathbf{W}\_{\textrm{hh}}^m = \mathbf{0}$, and explain why
        this means that no input older than $m$ steps affects
-       $\mathbf{H}_t$.
+       $\mathbf{H}\_t$.
     1. For $d = 256$ and $m = 20$, how many state units does this
        construction need? Explain what an RNN whose state has only 256
        units must do instead of storing the window.
@@ -3467,9 +3467,9 @@ its gradients reach.
        $|\mathcal{V}| = 10^4$ and $b = 256$ ids drawn uniformly at random,
        estimate the fraction of rows that receive a nonzero gradient.
 
-1. **Parity beyond any window.** ● Let $x_1, x_2, \ldots$ be a sequence of
+1. **Parity beyond any window.** ● Let $x\_1, x\_2, \ldots$ be a sequence of
    bits, and let the desired output at step $t$ be the parity of
-   $x_1 + \cdots + x_t$.
+   $x\_1 + \cdots + x\_t$.
     1. Show that no model that reads only the last $m$ inputs can produce
        the correct output at every step of a sequence longer than $m$,
        whatever the finite $m$.
@@ -3477,7 +3477,7 @@ its gradients reach.
        [Eq. 8.4.3](#rnn_h_with_state) with two hidden units whose output
        equals the parity at every step, for any sequence length. Give
        the weights, and show that one hidden unit does not suffice.
-    1. How many bits of information about $x_1, \ldots, x_t$ must the
+    1. How many bits of information about $x\_1, \ldots, x\_t$ must the
        hidden state retain for the outputs at all later steps to be
        correct? Relate this to the description of the state as a lossy
        fixed-size summary in [Constant Memory per Step](#subsec_rnn-constant-memory).
@@ -3546,12 +3546,12 @@ its gradients reach.
     1. Evaluate the model on held-out text of its own novel and on *The
        Time Machine*, encoding both with the new novel's tokenizer.
        Report perplexity and bits per byte for both.
-    1. Write $s = \log_2(\textrm{ppl})$ for the per-token surprisal and
+    1. Write $s = \log\_2(\textrm{ppl})$ for the per-token surprisal and
        $b$ for the bytes per token of an evaluated text, so that bits per
        byte is $s / b$. The ratio of bits per byte on *The Time Machine*
        (TM) to bits per byte on the held-out text of the new novel (own)
        factors as
-       $$\frac{s_\textrm{TM}}{s_\textrm{own}} \cdot \frac{b_\textrm{own}}{b_\textrm{TM}}.$$
+       $$\frac{s\_\textrm{TM}}{s\_\textrm{own}} \cdot \frac{b\_\textrm{own}}{b\_\textrm{TM}}.$$
        The first factor reflects the model's predictions and the second
        the tokenizer's compression. Measure both factors. Which lies
        further from one?
@@ -3570,11 +3570,11 @@ gradient propagating backward through a sequence is multiplied by a state
 Jacobian at each step. Over many steps these factors compound, much like
 compound interest, causing the gradient to grow or shrink geometrically.
 
-Even a scalar recurrence $h_t = w_\textrm{h} h_{t-1} + x_t$ shows why:
-unrolling gives $h_t = \sum_{s \leq t} w_\textrm{h}^{t-s} x_s$, so
-$\partial h_t / \partial h_{t-k} = w_\textrm{h}^k$. Over forty steps,
-$w_\textrm{h} = 0.9$ shrinks a gradient to $0.9^{40} \approx 0.015$, whereas
-$w_\textrm{h} = 1.1$ inflates it to $1.1^{40} \approx 45$. Exploding gradients
+Even a scalar recurrence $h\_t = w\_\textrm{h} h\_{t-1} + x\_t$ shows why:
+unrolling gives $h\_t = \sum\_{s \leq t} w\_\textrm{h}^{t-s} x\_s$, so
+$\partial h\_t / \partial h\_{t-k} = w\_\textrm{h}^k$. Over forty steps,
+$w\_\textrm{h} = 0.9$ shrinks a gradient to $0.9^{40} \approx 0.015$, whereas
+$w\_\textrm{h} = 1.1$ inflates it to $1.1^{40} \approx 45$. Exploding gradients
 destabilize optimization immediately, forcing us to clip updates; vanishing
 gradients are quieter yet more insidious, attenuating error signals from
 distant tokens until the model cannot learn long-range dependencies.
@@ -3601,18 +3601,18 @@ from d2l import torch as d2l
 ### Vanishing and Exploding Gradients <a id="subsec_bptt_analysis" name="subsec_bptt_analysis"></a>
 
 Consider an RNN unrolled across $T$ steps with shared recurrent parameters and
-average sequence loss $L = \frac{1}{T}\sum_{t=1}^T l(\mathbf{y}_t,
-\mathbf{o}_t)$. Backpropagation handles weight sharing by summing the local
+average sequence loss $L = \frac{1}{T}\sum\_{t=1}^T l(\mathbf{y}\_t,
+\mathbf{o}\_t)$. Backpropagation handles weight sharing by summing the local
 gradient contributions from every time step where a weight matrix appears. To
 see the structure of the backward pass transparently, take the RNN of
 [Section 8.4](#sec_rnn) and temporarily omit biases and the $\tanh$ nonlinearity (we
 restore $\tanh$ immediately afterward). For a minibatch of $b$ sequences with
-step inputs $\mathbf{X}_t \in \mathbb{R}^{b\times d}$, the linear RNN computes
+step inputs $\mathbf{X}\_t \in \mathbb{R}^{b\times d}$, the linear RNN computes
 
 $$
 \begin{aligned}
-\mathbf{H}_t &= \mathbf{X}_t \mathbf{W}_\textrm{xh} + \mathbf{H}_{t-1}\mathbf{W}_\textrm{hh}, \\
-\mathbf{O}_t &= \mathbf{H}_t \mathbf{W}_\textrm{hq},
+\mathbf{H}\_t &= \mathbf{X}\_t \mathbf{W}\_\textrm{xh} + \mathbf{H}\_{t-1}\mathbf{W}\_\textrm{hh}, \\
+\mathbf{O}\_t &= \mathbf{H}\_t \mathbf{W}\_\textrm{hq},
 \end{aligned}
 $$
 
@@ -3620,27 +3620,27 @@ $$
 
 <a id="eq_bptt_linear_rnn" name="eq_bptt_linear_rnn"></a>
 
-with $\mathbf{W}_\textrm{xh}\in\mathbb{R}^{d\times h}$,
-$\mathbf{W}_\textrm{hh}\in\mathbb{R}^{h\times h}$, and
-$\mathbf{W}_\textrm{hq}\in\mathbb{R}^{h\times q}$. Figure: Forward pass (grey) and backward pass (red) of a linear RNN unrolled…
+with $\mathbf{W}\_\textrm{xh}\in\mathbb{R}^{d\times h}$,
+$\mathbf{W}\_\textrm{hh}\in\mathbb{R}^{h\times h}$, and
+$\mathbf{W}\_\textrm{hq}\in\mathbb{R}^{h\times q}$. Figure: Forward pass (grey) and backward pass (red) of a linear RNN unrolled…
 depicts three unrolled time steps of this network, showing the forward pass in
 grey and the backward pass in red.
 
-![Forward pass (grey) and backward pass (red) of a linear RNN unrolled over three time steps. The gradient that reaches each hidden state except the last is the sum of two red arrows: one from its own output, through $\mathbf{W}_\textrm{hq}^\top$, and one from the next state, through $\mathbf{W}_\textrm{hh}^\top$.](img/mdl-rnn-bptt.svg)
+![Forward pass (grey) and backward pass (red) of a linear RNN unrolled over three time steps. The gradient that reaches each hidden state except the last is the sum of two red arrows: one from its own output, through $\mathbf{W}\_\textrm{hq}^\top$, and one from the next state, through $\mathbf{W}\_\textrm{hh}^\top$.](img/mdl-rnn-bptt.svg)
 
 <a id="fig_rnn_bptt" name="fig_rnn_bptt"></a>
 
-Let $\mathbf{G}_t = \partial L/\partial \mathbf{H}_t$ denote the gradient of
-the total loss with respect to $\mathbf{H}_t$. Because $\mathbf{H}_t$ feeds
-into both its immediate output $\mathbf{O}_t$ and the next hidden state
-$\mathbf{H}_{t+1}$, and backpropagating through a right-multiplication
+Let $\mathbf{G}\_t = \partial L/\partial \mathbf{H}\_t$ denote the gradient of
+the total loss with respect to $\mathbf{H}\_t$. Because $\mathbf{H}\_t$ feeds
+into both its immediate output $\mathbf{O}\_t$ and the next hidden state
+$\mathbf{H}\_{t+1}$, and backpropagating through a right-multiplication
 multiplies by the transposed weight matrix ([Section 4.3](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop)),
-$\mathbf{G}_t$ obeys the backward recursion
+$\mathbf{G}\_t$ obeys the backward recursion
 
 $$
 \begin{aligned}
-\mathbf{G}_t &= \frac{\partial L}{\partial \mathbf{O}_t}\mathbf{W}_\textrm{hq}^\top + \mathbf{G}_{t+1}\mathbf{W}_\textrm{hh}^\top, \\
-\mathbf{G}_{T+1} &= \mathbf{0},
+\mathbf{G}\_t &= \frac{\partial L}{\partial \mathbf{O}\_t}\mathbf{W}\_\textrm{hq}^\top + \mathbf{G}\_{t+1}\mathbf{W}\_\textrm{hh}^\top, \\
+\mathbf{G}\_{T+1} &= \mathbf{0},
 \end{aligned}
 $$
 
@@ -3650,11 +3650,11 @@ $$
 
 corresponding to the two incoming red arrows at each hidden state in
 Figure: Forward pass (grey) and backward pass (red) of a linear RNN unrolled…. Unrolling [Eq. 8.5.2](#eq_bptt_partial_L_ht_recur) backward
-from $\mathbf{G}_T$ down to $\mathbf{G}_t$ yields
+from $\mathbf{G}\_T$ down to $\mathbf{G}\_t$ yields
 
 $$
-\mathbf{G}_t = \sum_{j=t}^{T} \frac{\partial L}{\partial \mathbf{O}_j}\\,
-\mathbf{W}_\textrm{hq}^\top\big(\mathbf{W}_\textrm{hh}^\top\big)^{j-t}.
+\mathbf{G}\_t = \sum\_{j=t}^{T} \frac{\partial L}{\partial \mathbf{O}\_j}\\,
+\mathbf{W}\_\textrm{hq}^\top\big(\mathbf{W}\_\textrm{hh}^\top\big)^{j-t}.
 $$
 
 <p align="right">(8.5.3)</p>
@@ -3663,17 +3663,17 @@ $$
 
 Thus, the loss at future step $j$ communicates back to the state $k = j - t$
 steps earlier through the $k^\textrm{th}$ power of
-$\mathbf{W}_\textrm{hh}^\top$ (for a general nonlinear transition
-$\mathbf{H}_t = g(\mathbf{H}_{t-1}, \mathbf{X}_t, \mathbf{W}_\textrm{hh})$,
+$\mathbf{W}\_\textrm{hh}^\top$ (for a general nonlinear transition
+$\mathbf{H}\_t = g(\mathbf{H}\_{t-1}, \mathbf{X}\_t, \mathbf{W}\_\textrm{hh})$,
 this matrix power is replaced by the product of the $j - t$ intermediate state
-Jacobians $\prod_{i=t+1}^j \partial \mathbf{H}_i / \partial \mathbf{H}_{i-1}$).
-Once $\mathbf{G}_1, \ldots, \mathbf{G}_T$ are computed in a single backward
+Jacobians $\prod\_{i=t+1}^j \partial \mathbf{H}\_i / \partial \mathbf{H}\_{i-1}$).
+Once $\mathbf{G}\_1, \ldots, \mathbf{G}\_T$ are computed in a single backward
 sweep, the parameter gradients simply sum one outer product per step:
 
 $$
 \begin{aligned}
-\frac{\partial L}{\partial \mathbf{W}_\textrm{hh}} &= \sum_{t=1}^{T} \mathbf{H}_{t-1}^\top \mathbf{G}_t, \\
-\frac{\partial L}{\partial \mathbf{W}_\textrm{xh}} &= \sum_{t=1}^{T} \mathbf{X}_t^\top \mathbf{G}_t.
+\frac{\partial L}{\partial \mathbf{W}\_\textrm{hh}} &= \sum\_{t=1}^{T} \mathbf{H}\_{t-1}^\top \mathbf{G}\_t, \\
+\frac{\partial L}{\partial \mathbf{W}\_\textrm{xh}} &= \sum\_{t=1}^{T} \mathbf{X}\_t^\top \mathbf{G}\_t.
 \end{aligned}
 $$
 
@@ -3684,16 +3684,16 @@ $$
 As we saw in [Eigenvectors and Eigenvalues](06_chapter_preliminaries-01-data-manipulation.md#subsec_lin-alg-eigenvalues) and
 [Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability), raising a matrix to the $k^\textrm{th}$
 power scales each eigenvector by $\lambda^k$. Letting $\rho$ denote the
-*spectral radius* (largest $|\lambda|$) of $\mathbf{W}_\textrm{hh}$, the norm
-of $(\mathbf{W}_\textrm{hh}^\top)^k$ scales asymptotically as $\rho^k$: when
+*spectral radius* (largest $|\lambda|$) of $\mathbf{W}\_\textrm{hh}$, the norm
+of $(\mathbf{W}\_\textrm{hh}^\top)^k$ scales asymptotically as $\rho^k$: when
 $\rho \lt  1$, contributions from distant steps vanish exponentially; when
 $\rho \gt  1$, they explode exponentially. Reintroducing the $\tanh$ activation
 multiplies each step's backward gradient entrywise by its local derivative
-$1 - \mathbf{H}_t^2 \in (0, 1]$ before multiplying by
-$\mathbf{W}_\textrm{hh}^\top$. Because $1 - h^2 \leq 1$, $\tanh$ never
+$1 - \mathbf{H}\_t^2 \in (0, 1]$ before multiplying by
+$\mathbf{W}\_\textrm{hh}^\top$. Because $1 - h^2 \leq 1$, $\tanh$ never
 amplifies a gradient and pulls strongly toward vanishing whenever hidden units
 saturate near $\pm 1$, while still permitting explosion if
-$\mathbf{W}_\textrm{hh}$ is large and activations stay near zero.
+$\mathbf{W}\_\textrm{hh}$ is large and activations stay near zero.
 
 Let us measure what actually happens inside our trained language model from
 [An RNN Language Model from Scratch](#sec_rnn-scratch). We first load the `TimeMachine` dataset with
@@ -3755,11 +3755,11 @@ H, logits = d2l.numpy(d2l.stack(states, 0)), d2l.numpy(logits)
 W_hh, W_hq = d2l.numpy(model.rnn.W_hh), d2l.numpy(model.W_hq)
 ```
 
-Starting from the final-step loss gradient $\partial L_L / \partial
-\mathbf{O}_L = \textrm{softmax}(\mathbf{O}_L) - \mathbf{Y}_L$, we step backward
-through time via $\mathbf{G}_{t-1} = (\mathbf{G}_t \odot (1 -
-\mathbf{H}_t^2))\mathbf{W}_\textrm{hh}^\top$ and plot the geometric mean of
-the relative gradient norm $\\|\mathbf{G}_{L-k}\\| / \\|\mathbf{G}_L\\|$ as a
+Starting from the final-step loss gradient $\partial L\_L / \partial
+\mathbf{O}\_L = \textrm{softmax}(\mathbf{O}\_L) - \mathbf{Y}\_L$, we step backward
+through time via $\mathbf{G}\_{t-1} = (\mathbf{G}\_t \odot (1 -
+\mathbf{H}\_t^2))\mathbf{W}\_\textrm{hh}^\top$ and plot the geometric mean of
+the relative gradient norm $\\|\mathbf{G}\_{L-k}\\| / \\|\mathbf{G}\_L\\|$ as a
 function of the lag $k$.
 
 <a id="bptt-vanishing-and-exploding-gradients-6" name="bptt-vanishing-and-exploding-gradients-6"></a>
@@ -3782,7 +3782,7 @@ d2l.plot(np.arange(L), rel, 'lag $k$', 'relative gradient norm',
          yscale='log', figsize=(4.5, 3))
 ```
 
-Even though the trained $\mathbf{W}_\textrm{hh}$ has a spectral radius near
+Even though the trained $\mathbf{W}\_\textrm{hh}$ has a spectral radius near
 $1.8$, which would explode in a purely linear recurrence, the actual gradient
 vanishes rapidly: it drops below 1% of its initial norm within roughly eight
 steps and shrinks to a few billionths across 32 tokens. Each backward step
@@ -3819,18 +3819,18 @@ Evaluating [Eq. 8.5.2](#eq_bptt_partial_L_ht_recur) across an entire corpus of $
 tokens requires retaining all $T$ forward hidden states in memory and
 traversing all $T$ steps for a single parameter update. *Truncated
 backpropagation through time* caps both memory and compute per update by
-slicing long streams into fixed-length segments of length $T_0$ and halting
+slicing long streams into fixed-length segments of length $T\_0$ and halting
 backpropagation at each segment boundary (Figure: Full and truncated backpropagation through time over a token sequence).
 
 ![Full and truncated backpropagation through time over a token sequence. Both run the same forward pass (grey). Full backpropagation sends the gradient (red) back along the entire sequence. Truncation cuts the sequence into segments of four tokens and detaches the state at each boundary: its value crosses into the next segment, but no gradient flows back across.](img/mdl-rnn-truncated-bptt.svg)
 
 <a id="fig_truncated_bptt" name="fig_truncated_bptt"></a>
 
-Whether each window resets $\mathbf{H}_0 = \mathbf{0}$ (as in
+Whether each window resets $\mathbf{H}\_0 = \mathbf{0}$ (as in
 [An RNN Language Model from Scratch](#sec_rnn-scratch)) or carries the previous segment's final state
 forward while *detaching* it from the computational graph (as in
 Figure: Full and truncated backpropagation through time over a token sequence), no gradient ever crosses a segment boundary,
-imposing a hard learning horizon of at most $T_0$ steps (Jaeger, 2002). In
+imposing a hard learning horizon of at most $T\_0$ steps (Jaeger, 2002). In
 a vanilla RNN, however, vanishing gradients already choke off the backward
 signal after roughly eight steps, well inside our 32-token window, so lengthening
 the window alone cannot extend the model's effective memory.
@@ -3842,9 +3842,9 @@ RNN, propagating loss sensitivities backward via
 [Eq. 8.5.2](#eq_bptt_partial_L_ht_recur) and summing parameter gradients across time
 steps ([Eq. 8.5.4](#eq_bptt_param_grads)). Because a gradient traveling back $k$
 steps multiplies $k$ state Jacobians, which reduces in a linear RNN to
-$(\mathbf{W}_\textrm{hh}^\top)^k \sim \rho^k$, gradients explode when $\rho \gt  1$
+$(\mathbf{W}\_\textrm{hh}^\top)^k \sim \rho^k$, gradients explode when $\rho \gt  1$
 and vanish when $\rho \lt  1$. Including $\tanh$ multiplies each step by
-$1 - \mathbf{H}_t^2 \in (0, 1]$, causing gradients in our trained RNN to fall
+$1 - \mathbf{H}\_t^2 \in (0, 1]$, causing gradients in our trained RNN to fall
 below 1% within roughly eight steps despite $\rho \approx 1.8$. Gradient
 clipping contains exploding spikes, truncated BPTT bounds memory and compute
 per update, and architectural innovations ([Chapter 12](18_chapter_recurrent-modern.md#chap_modern_rnn)) are
@@ -3854,19 +3854,19 @@ required to preserve gradients over long horizons.
 
 1. <a id="ex_bptt-backward-pass-hand" name="ex_bptt-backward-pass-hand"></a>**Backward pass by hand.** One step of
    `RNNScratch` ([An RNN Language Model from Scratch](#sec_rnn-scratch)) computes
-   $$\mathbf{H}_t = \tanh(\mathbf{X}_t \mathbf{W}_{\textrm{xh}} + \mathbf{H}_{t-1} \mathbf{W}_{\textrm{hh}} + \mathbf{b}_\textrm{h}).$$
-   Let $\mathbf{G}_t = \partial L / \partial \mathbf{H}_t$ be the gradient
+   $$\mathbf{H}\_t = \tanh(\mathbf{X}\_t \mathbf{W}\_{\textrm{xh}} + \mathbf{H}\_{t-1} \mathbf{W}\_{\textrm{hh}} + \mathbf{b}\_\textrm{h}).$$
+   Let $\mathbf{G}\_t = \partial L / \partial \mathbf{H}\_t$ be the gradient
    arriving from later steps and from the output at step $t$.
     1. Derive the contributions of this step to
-       $\partial L / \partial \mathbf{W}_{\textrm{xh}}$,
-       $\partial L / \partial \mathbf{W}_{\textrm{hh}}$,
-       $\partial L / \partial \mathbf{b}_\textrm{h}$, and
-       $\partial L / \partial \mathbf{H}_{t-1}$ as functions of
-       $\mathbf{G}_t$, $\mathbf{X}_t$, $\mathbf{H}_t$, $\mathbf{H}_{t-1}$,
-       and $\mathbf{W}_{\textrm{hh}}$.
+       $\partial L / \partial \mathbf{W}\_{\textrm{xh}}$,
+       $\partial L / \partial \mathbf{W}\_{\textrm{hh}}$,
+       $\partial L / \partial \mathbf{b}\_\textrm{h}$, and
+       $\partial L / \partial \mathbf{H}\_{t-1}$ as functions of
+       $\mathbf{G}\_t$, $\mathbf{X}\_t$, $\mathbf{H}\_t$, $\mathbf{H}\_{t-1}$,
+       and $\mathbf{W}\_{\textrm{hh}}$.
     1. Adding the output contribution at step $t-1$ to the contribution
-       to $\partial L / \partial \mathbf{H}_{t-1}$ gives a recursion for
-       $\mathbf{G}_{t-1}$. Show that it reduces to
+       to $\partial L / \partial \mathbf{H}\_{t-1}$ gives a recursion for
+       $\mathbf{G}\_{t-1}$. Show that it reduces to
        [Eq. 8.5.2](#eq_bptt_partial_L_ht_recur) when the $\tanh$ and the bias
        are dropped, and name the factor that the $\tanh$ adds at every step.
        Explain also how the parameter gradients accumulate over the $T$
@@ -3877,13 +3877,13 @@ required to preserve gradients over long horizons.
 
 1. **Power iteration and alignment.** Let
    $\mathbf{M} \in \mathbb{R}^{h \times h}$ be symmetric with eigenvalues
-   $\lambda_i$ and eigenvectors $\mathbf{v}_i$ for $i = 1, \ldots, h$,
-   ordered so that $|\lambda_i| \geq |\lambda_{i+1}|$.
-    1. Show that $\mathbf{M}^k$ has eigenvalues $\lambda_i^k$ with the
+   $\lambda\_i$ and eigenvectors $\mathbf{v}\_i$ for $i = 1, \ldots, h$,
+   ordered so that $|\lambda\_i| \geq |\lambda\_{i+1}|$.
+    1. Show that $\mathbf{M}^k$ has eigenvalues $\lambda\_i^k$ with the
        same eigenvectors.
     1. Show that for a random vector $\mathbf{x} \in \mathbb{R}^h$ with
        independent standard normal entries, $\mathbf{M}^k \mathbf{x}$
-       becomes aligned with $\mathbf{v}_1$ as $k$ grows. State the
+       becomes aligned with $\mathbf{v}\_1$ as $k$ grows. State the
        condition on the eigenvalues that this requires and the sense in
        which the alignment holds.
     1. What does this imply for the gradient [Eq. 8.5.3](#eq_bptt_partial_L_ht)
@@ -3909,23 +3909,23 @@ required to preserve gradients over long horizons.
    straight lines, as the eigenvalues predict. Then leave the symmetric
    linear case.
     1. Replace the symmetric matrix by a general, nonsymmetric
-       $\mathbf{W}_\textrm{hh}$ rescaled to each radius, and plot
+       $\mathbf{W}\_\textrm{hh}$ rescaled to each radius, and plot
        $\\|\mathbf{J}^k\\|$ against $k$. Report the largest value of
        $\\|\mathbf{J}^k\\|$ at $\rho = 0.9$ and the lag at which it occurs.
        Explain why the ratio $\\|\mathbf{J}^k\\| / \rho^k$ can exceed one
        and why it stays bounded as $k$ grows (a random matrix is
        diagonalizable with probability one).
-    1. Return to the symmetric $\mathbf{W}_\textrm{hh}$ and run the
+    1. Return to the symmetric $\mathbf{W}\_\textrm{hh}$ and run the
        $\tanh$ RNN
-       $$\mathbf{H}_t = \tanh(\mathbf{H}_{t-1}\mathbf{W}_\textrm{hh} + \mathbf{X}_t), \qquad \mathbf{H}_0 = \mathbf{0},$$
-       for a single sequence ($\mathbf{H}_t \in \mathbb{R}^{1 \times h}$)
-       with inputs $\mathbf{X}_t$ whose entries are drawn independently
+       $$\mathbf{H}\_t = \tanh(\mathbf{H}\_{t-1}\mathbf{W}\_\textrm{hh} + \mathbf{X}\_t), \qquad \mathbf{H}\_0 = \mathbf{0},$$
+       for a single sequence ($\mathbf{H}\_t \in \mathbb{R}^{1 \times h}$)
+       with inputs $\mathbf{X}\_t$ whose entries are drawn independently
        from $\mathcal{N}(0, s^2)$.
        Plot the norm of the product of the Jacobians
-       $\partial \mathbf{H}_j / \partial \mathbf{H}_{j-1}$ along the
+       $\partial \mathbf{H}\_j / \partial \mathbf{H}\_{j-1}$ along the
        trajectory for $s = 0.1$ and $s = 1$. How do the nonlinearity and
        the input scale change the growth of the norm, and why?
-    1. Explain why a largest singular value of $\mathbf{W}_\textrm{hh}$
+    1. Explain why a largest singular value of $\mathbf{W}\_\textrm{hh}$
        below one is sufficient for the product to shrink, whereas a
        largest singular value above one is necessary but not sufficient
        for it to grow (Bengio, 1994; Pascanu et al., 2013).
@@ -3985,10 +3985,10 @@ from d2l import torch as d2l
 ### The Decoding Problem <a id="the-decoding-problem" name="the-decoding-problem"></a>
 
 A trained language model supplies next-token conditional distributions: given
-any prefix $x_{\lt t} = x_1, \ldots, x_{t-1}$, it outputs $P(x_t \mid x_{\lt t})$,
+any prefix $x\_{\lt t} = x\_1, \ldots, x\_{t-1}$, it outputs $P(x\_t \mid x\_{\lt t})$,
 and by the chain rule of probability ([Section 8.1](#sec_sequence)), these
 conditionals define the joint probability of any complete sequence via
-$P(x_1, \ldots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_{\lt t})$.
+$P(x\_1, \ldots, x\_T) = \prod\_{t=1}^{T} P(x\_t \mid x\_{\lt t})$.
 
 Decoding poses the inverse problem: given those conditionals, which sequence
 should we emit? At first glance, finding the *most probable* sequence seems
@@ -4087,7 +4087,7 @@ section.
 The simplest possible decoder commits at every step to the single token with
 highest conditional probability:
 
-$$x_t = \mathop{\mathrm{argmax}}_{x \in \mathcal{V}} P(x \mid x_{\lt t}).$$
+$$x\_t = \mathop{\mathrm{argmax}}\_{x \in \mathcal{V}} P(x \mid x\_{\lt t}).$$
 
 Score the prefix, pick the argmax, append it, and repeat. Greedy decoding
 requires just one model evaluation per generated token and is completely
@@ -4180,9 +4180,9 @@ Because every token log-probability is non-positive, raw cumulative
 log-probability monotonically decreases as a sequence grows, unfairly favoring
 short hypotheses. The standard remedy is *length normalization*
 (Wu et al., 2016), scoring a candidate that adds $T$ tokens to
-a prefix of length $t_0$ by
+a prefix of length $t\_0$ by
 
-$$\frac{1}{T^\beta} \sum_{t=t_0+1}^{t_0+T} \log P(x_t \mid x_{\lt t}),$$
+$$\frac{1}{T^\beta} \sum\_{t=t\_0+1}^{t\_0+T} \log P(x\_t \mid x\_{\lt t}),$$
 
 <p align="right">(8.6.1)</p>
 
@@ -4261,7 +4261,7 @@ remains the standard decoder
 
 If our model has learned a reasonable distribution over continuations, the
 most natural alternative to maximization is direct *ancestral sampling*: draw
-$x_t \sim P(x_t \mid x_{\lt t})$, append it, and repeat. Sampling restores the
+$x\_t \sim P(x\_t \mid x\_{\lt t})$, append it, and repeat. Sampling restores the
 rich variety that maximization suppresses, but raw sampling runs straight into
 a tail problem. Because the softmax assigns nonzero probability to every entry
 in the vocabulary (a thousand tokens here, and over a hundred thousand in
@@ -4275,10 +4275,10 @@ calibrated near the head of the distribution, yet noisy far down the tail. The
 practical remedy is to reshape or truncate the distribution before sampling,
 and four widely used controls accomplish this in distinct ways.
 
-**Temperature scaling** divides every logit $o_x$ by a positive scalar
+**Temperature scaling** divides every logit $o\_x$ by a positive scalar
 $\tau \gt  0$ prior to the softmax:
 
-$$P_\tau(x \mid x_{\lt t}) = \frac{\exp(o_x / \tau)}{\sum_{x' \in \mathcal{V}} \exp(o_{x'} / \tau)} \propto P(x \mid x_{\lt t})^{1/\tau}.$$
+$$P\_\tau(x \mid x\_{\lt t}) = \frac{\exp(o\_x / \tau)}{\sum\_{x' \in \mathcal{V}} \exp(o\_{x'} / \tau)} \propto P(x \mid x\_{\lt t})^{1/\tau}.$$
 
 <p align="right">(8.6.2)</p>
 
@@ -4307,8 +4307,8 @@ $0.95$ under $p = 0.9$, excluding a solid runner-up).
 
 **Min-$p$ sampling** sets the threshold relative to the model's top
 probability (Nguyen et al., 2025), retaining every token whose
-probability is at least $p_{\min}$ times that of the single most likely token
-(for instance, $p_{\min} = 0.05$). When the model is confident, the cutoff
+probability is at least $p\_{\min}$ times that of the single most likely token
+(for instance, $p\_{\min} = 0.05$). When the model is confident, the cutoff
 rises automatically and admits only strong contenders; when the model is
 uncertain, the cutoff lowers to allow broader exploration.
 Nguyen et al. (2025) show that this relative threshold degrades
@@ -4320,7 +4320,7 @@ mass threshold sweeps in much of the flattened tail.
 Because temperature, top-$k$, top-$p$, and min-$p$ all operate on the exact
 same next-token distribution, a single compact function handles every
 combination. Below, `sample_next` returns the greedy argmax when
-`temperature == 0`, and otherwise forms $P_\tau$ via [Eq. 8.6.2](#eq_temperature),
+`temperature == 0`, and otherwise forms $P\_\tau$ via [Eq. 8.6.2](#eq_temperature),
 sorts tokens in descending probability order, computes how many leading tokens
 each active cutoff permits, keeps the tightest bound, renormalizes, and draws
 one token using a NumPy random generator `rng`.
@@ -4372,7 +4372,7 @@ def generate(step_fn, prefix, num_tokens, eos_id=None, **strategy):
 A five-token toy distribution with probabilities $0.45, 0.25, 0.15, 0.10$, and
 $0.05$ lets us verify each cutoff directly: top-$k$ with $k = 2$ retains only
 tokens 0 and 1; top-$p$ with $p = 0.8$ retains tokens 0, 1, and 2 (whose
-cumulative mass reaches $0.85$); and min-$p$ with $p_{\min} = 0.5$ retains
+cumulative mass reaches $0.85$); and min-$p$ with $p\_{\min} = 0.5$ retains
 tokens with probability at least $0.5 \times 0.45 = 0.225$, again tokens 0
 and 1. Drawing 1,000 samples under each rule confirms the exact support.
 
@@ -4396,7 +4396,7 @@ RNN's sorted next-token distribution following `"The Time Traveller"` on
 log–log axes. Viewed this way, each truncation rule has a clean geometric
 interpretation: top-$k$ draws a fixed vertical line at rank $k$ regardless of
 the curve's shape; top-$p$ draws a vertical line at whichever rank accumulates
-probability mass $p$; and min-$p$ draws a *horizontal* line at $p_{\min}$
+probability mass $p$; and min-$p$ draws a *horizontal* line at $p\_{\min}$
 times the top probability, rising and falling with the model's confidence.
 Everything to the right of a vertical cutoff, or beneath the horizontal cutoff,
 is pruned away.
@@ -4649,17 +4649,17 @@ recomputation of naive stateless decoding.
    of the winning candidates, and explain the trend using [Eq. 8.6.1](#eq_beam-search-score).
 
 1. **Truncation under temperature.** `sample_next` applies every
-   cutoff to the temperature-scaled distribution $P_\tau$
+   cutoff to the temperature-scaled distribution $P\_\tau$
    of [Eq. 8.6.2](#eq_temperature). Write the min-$p$ condition
-   $P_\tau(x \mid x_{\lt t}) \geq p_{\min} \max_{x'} P_\tau(x' \mid x_{\lt t})$ as
+   $P\_\tau(x \mid x\_{\lt t}) \geq p\_{\min} \max\_{x'} P\_\tau(x' \mid x\_{\lt t})$ as
    a condition on the untempered probabilities. For the five-token
    distribution 0.45, 0.25, 0.15, 0.10, 0.05, compute the sets that
    top-$k$ with $k = 2$, top-$p$ with $p = 0.85$, and min-$p$ with
-   $p_{\min} = 0.5$ keep at $\tau = 2$. Which of the three rules keeps the
+   $p\_{\min} = 0.5$ keep at $\tau = 2$. Which of the three rules keeps the
    same set at every temperature?
 
 1. [code] **Top-$p$ versus min-$p$.** ● At $\tau = 1.5$, sweep $p$ for
-   top-$p$ and $p_{\min}$ for min-$p$ over a grid of values. For each
+   top-$p$ and $p\_{\min}$ for min-$p$ over a grid of values. For each
    setting, generate 50-token continuations of five prefixes of your
    choice and record two averages over the generated tokens: the number
    of tokens the rule keeps, and the log-probability of the drawn token

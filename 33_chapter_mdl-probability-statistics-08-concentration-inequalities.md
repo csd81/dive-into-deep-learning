@@ -186,7 +186,7 @@ P(X \geq t)
  = P\bigl(e^{\lambda X} \geq e^{\lambda t}\bigr)
  \leq e^{-\lambda t}\\,\mathbb{E}\bigl[e^{\lambda X}\bigr],
 \qquad\textrm{hence}\qquad
-P(X \geq t) \leq \inf_{\lambda \gt  0}\\, e^{-\lambda t}\\,
+P(X \geq t) \leq \inf\_{\lambda \gt  0}\\, e^{-\lambda t}\\,
 \mathbb{E}\bigl[e^{\lambda X}\bigr].
 $$
 
@@ -198,13 +198,13 @@ Every choice of $\lambda\gt 0$ yields a valid upper bound; taking the infimum
 simply keeps the tightest one. This two-step recipe is the *Chernoff method*.
 
 There is a second, equally decisive reason why the exponential is the right
-majorant. When $S=X_1+\cdots+X_n$ is a sum of independent random variables,
-$e^{\lambda S}=\prod_{i=1}^n e^{\lambda X_i}$ becomes a product of independent
+majorant. When $S=X\_1+\cdots+X\_n$ is a sum of independent random variables,
+$e^{\lambda S}=\prod\_{i=1}^n e^{\lambda X\_i}$ becomes a product of independent
 factors, and the expectation of a product of independent variables is the
 product of their expectations:
 
 $$
-\mathbb{E}\bigl[e^{\lambda S}\bigr]=\prod_{i=1}^n\mathbb{E}\bigl[e^{\lambda X_i}\bigr].
+\mathbb{E}\bigl[e^{\lambda S}\bigr]=\prod\_{i=1}^n\mathbb{E}\bigl[e^{\lambda X\_i}\bigr].
 $$
 
 Thus the moment generating function of a sum factorizes into the product of the
@@ -222,8 +222,8 @@ is $\mathbb{E}[e^{\lambda Z}]=\cosh(\lambda/2)$. Comparing the Taylor series of
 $\cosh u$ and $e^{u^2/2}$ term by term gives
 
 $$
-\cosh u=\sum_{k\geq0}\frac{u^{2k}}{(2k)!}
-\leq\sum_{k\geq0}\frac{(u^2/2)^k}{k!}=e^{u^2/2},
+\cosh u=\sum\_{k\geq0}\frac{u^{2k}}{(2k)!}
+\leq\sum\_{k\geq0}\frac{(u^2/2)^k}{k!}=e^{u^2/2},
 $$
 
 because $(2k)!\geq2\cdot4\cdots(2k)=2^kk!$: the even factors of $(2k)!$ alone
@@ -236,12 +236,12 @@ square in the integral), so a centered coin's MGF is never larger than that of a
 Gaussian with standard deviation $\tfrac12$.
 
 Now consider $n$ independent flips. The event $\hat p-\tfrac12\geq t$ is the
-same as $\sum_{i=1}^n Z_i\geq nt$, so the Chernoff method and the product rule
+same as $\sum\_{i=1}^n Z\_i\geq nt$, so the Chernoff method and the product rule
 give
 
 $$
 P\bigl(\hat p-\tfrac12\geq t\bigr)
-\leq e^{-\lambda nt}\prod_{i=1}^n\mathbb{E}\bigl[e^{\lambda Z_i}\bigr]
+\leq e^{-\lambda nt}\prod\_{i=1}^n\mathbb{E}\bigl[e^{\lambda Z\_i}\bigr]
 \leq\exp\Bigl(-\lambda nt+\frac{n\lambda^2}{8}\Bigr).
 $$
 
@@ -332,19 +332,19 @@ $$
 
 Just as for the log-partition function of an exponential family
 ([Section 36.4](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#sec_mdl-exponential-family)), the second derivative of $\psi$ is a
-variance. Define the *tilted* distribution $q_\lambda$ by reweighting the
-distribution of $X$ by $e^{\lambda x}$ and normalizing. Under $q_\lambda$,
+variance. Define the *tilted* distribution $q\_\lambda$ by reweighting the
+distribution of $X$ by $e^{\lambda x}$ and normalizing. Under $q\_\lambda$,
 $\psi'(\lambda)$ is the mean of $X$, and differentiating once more gives
 
 $$
 \psi''(\lambda)
  = \frac{\mathbb{E}[X^2 e^{\lambda X}]}{\mathbb{E}[e^{\lambda X}]}
  - \left(\frac{\mathbb{E}[X e^{\lambda X}]}{\mathbb{E}[e^{\lambda X}]}\right)^{\\!2}
- = \textrm{Var}_{q_\lambda}(X).
+ = \textrm{Var}\_{q\_\lambda}(X).
 $$
 
 Crucially, exponential tilting only reweights points; it never moves mass
-outside $[a,b]$. Our variance bound therefore holds for $q_\lambda$ at every
+outside $[a,b]$. Our variance bound therefore holds for $q\_\lambda$ at every
 $\lambda$, giving $\psi''(\lambda)\leq(b-a)^2/4$. Taylor's theorem with the
 Lagrange remainder now finishes the proof: for some $\xi$ between $0$ and
 $\lambda$,
@@ -365,9 +365,9 @@ $\cosh(\lambda/2)\leq e^{\lambda^2/8}$ that we proved by Taylor series. With
 that single ingredient in place, our coin proof carries over verbatim to any
 average of independent bounded variables.
 
-**Proposition (Hoeffding's inequality).** *Let $X_1,\ldots,X_n$ be
-independent random variables with $X_i\in[a,b]$, and let
-$\bar X = \frac1n\sum_i X_i$. Then for every $t\gt 0$,*
+**Proposition (Hoeffding's inequality).** *Let $X\_1,\ldots,X\_n$ be
+independent random variables with $X\_i\in[a,b]$, and let
+$\bar X = \frac1n\sum\_i X\_i$. Then for every $t\gt 0$,*
 
 $$
 P\bigl(|\bar X - \mathbb{E}[\bar X]| \geq t\bigr)
@@ -378,7 +378,7 @@ $$
 
 <a id="eq_mdl-hoeffding" name="eq_mdl-hoeffding"></a>
 
-**Proof.** Let $Z_i = X_i - \mathbb{E}[X_i]$. Each $Z_i$ has mean zero and lies
+**Proof.** Let $Z\_i = X\_i - \mathbb{E}[X\_i]$. Each $Z\_i$ has mean zero and lies
 in an interval of length $b-a$, so Hoeffding's lemma applies to every term. For
 any $\lambda\gt 0$, the Chernoff method [Eq. 36.9.1](#eq_mdl-chernoff) and the product
 rule give
@@ -386,15 +386,15 @@ rule give
 $$
 \begin{aligned}
 P(\bar X - \mathbb{E}[\bar X] \geq t)
- &= P\Bigl(\sum_i Z_i \geq nt\Bigr)
- \leq e^{-\lambda n t} \prod_{i=1}^n \mathbb{E}\bigl[e^{\lambda Z_i}\bigr] \\
+ &= P\Bigl(\sum\_i Z\_i \geq nt\Bigr)
+ \leq e^{-\lambda n t} \prod\_{i=1}^n \mathbb{E}\bigl[e^{\lambda Z\_i}\bigr] \\
  &\leq \exp\\!\left(-\lambda n t + \frac{n\lambda^2 (b-a)^2}{8}\right).
 \end{aligned}
 $$
 
 This is the same parabola we minimized for the coin, with $(b-a)^2$ in place of
 $1$. Its minimum occurs at $\lambda = 4t/(b-a)^2$, where the exponent equals
-$-2nt^2/(b-a)^2$. Applying the same argument to $-Z_i$ bounds the lower tail by
+$-2nt^2/(b-a)^2$. Applying the same argument to $-Z\_i$ bounds the lower tail by
 the same quantity, and adding the two tails produces the factor of $2$.
 $\blacksquare$
 
@@ -408,12 +408,12 @@ the correlated samples of a Markov chain.
 
 Look back at the proof and you will notice we never actually needed all the
 intervals to have the same length. If the independent centered variables satisfy
-$Y_i\in[a_i,b_i]$, the product of Hoeffding's lemma bounds replaces $n(b-a)^2$
-by $\sum_i(b_i-a_i)^2$, and the same quadratic minimization gives
+$Y\_i\in[a\_i,b\_i]$, the product of Hoeffding's lemma bounds replaces $n(b-a)^2$
+by $\sum\_i(b\_i-a\_i)^2$, and the same quadratic minimization gives
 
 $$
-P\Bigl(\Bigl|\sum_iY_i\Bigr|\geq s\Bigr)
-\leq2\exp\Bigl(-\frac{2s^2}{\sum_i(b_i-a_i)^2}\Bigr).
+P\Bigl(\Bigl|\sum\_iY\_i\Bigr|\geq s\Bigr)
+\leq2\exp\Bigl(-\frac{2s^2}{\sum\_i(b\_i-a\_i)^2}\Bigr).
 $$
 
 <p align="right">(36.9.4)</p>
@@ -495,7 +495,7 @@ On the logarithmic plot, the exact tail and Hoeffding's bound trace nearly
 parallel straight lines. The logarithm of Hoeffding's bound drops by
 $2t^2=0.02$ per flip, while the exact tail drops by roughly $0.0201$ per flip.
 That sharper slope is the Kullback–Leibler divergence
-$D_{\textrm{KL}}(0.6\\|0.5)=0.6\log1.2+0.4\log0.8$ between a biased coin with
+$D\_{\textrm{KL}}(0.6\\|0.5)=0.6\log1.2+0.4\log0.8$ between a biased coin with
 probability $0.6$ and a fair coin ([Section 37.3](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-divergences-distances)).
 Applying the Chernoff method with the exact MGF of a Bernoulli variable recovers
 this exact rate (Exercise [Chernoff bound for coins](#ex_mdl-concentration-generalization-chernoff-coins)).
@@ -513,9 +513,9 @@ Hoeffding's interval for our 8.3% classifier was 2.5 times wider than the
 Gaussian interval because it knows only the range of a 0/1 loss and ignores its
 small variance. *Bernstein's inequality* incorporates both.
 
-**Proposition (Bernstein's inequality).** *Let $X_1,\ldots,X_n$ be
-independent with $\textrm{Var}(X_i)\leq\sigma^2$ and
-$|X_i-\mathbb{E}[X_i]|\leq M$. Then for every $t\gt 0$,*
+**Proposition (Bernstein's inequality).** *Let $X\_1,\ldots,X\_n$ be
+independent with $\textrm{Var}(X\_i)\leq\sigma^2$ and
+$|X\_i-\mathbb{E}[X\_i]|\leq M$. Then for every $t\gt 0$,*
 
 $$
 P\bigl(|\bar X - \mathbb{E}[\bar X]| \geq t\bigr)
@@ -624,7 +624,7 @@ has proxy $\sigma^2$ with equality; any variable on $[a,b]$ has proxy
 $(b-a)^2/4$ by Hoeffding's lemma; and a uniform random sign $\xi\in\\{-1,+1\\}$
 has proxy $1$, since $\mathbb{E}[e^{\lambda\xi}]=\cosh\lambda\leq e^{\lambda^2/2}$
 by our earlier series comparison. Best of all, sub-Gaussianity is preserved by
-averaging: if $X_1,\ldots,X_n$ are independent with proxy $\sigma^2$, the
+averaging: if $X\_1,\ldots,X\_n$ are independent with proxy $\sigma^2$, the
 product rule gives $\bar X$ the proxy $\sigma^2/n$, and therefore
 $P(|\bar X-\mathbb{E}\bar X|\geq t)\leq2e^{-nt^2/(2\sigma^2)}$.
 
@@ -664,7 +664,7 @@ method to an average of sub-exponential variables, the optimization naturally
 splits at the boundary of this window. You may skip the proof on a first
 reading; the next subsection uses only the statement.
 
-**Proposition (sub-exponential tail bound).** *Let $X_1,\ldots,X_n$ be
+**Proposition (sub-exponential tail bound).** *Let $X\_1,\ldots,X\_n$ be
 independent and $(\nu,\alpha)$-sub-exponential. Then for every $t\gt 0$,*
 
 $$
@@ -708,7 +708,7 @@ Hoeffding bound [Eq. 36.9.4](#eq_mdl-hoeffding-unequal) for inner products.
 #### The Thin Shell <a id="subsec_mdl-thin-shell" name="subsec_mdl-thin-shell"></a>
 
 Draw a standard Gaussian vector $\mathbf x\sim\mathcal N(\mathbf 0,\mathbf
-I_{784})$, which has as many coordinates as a $28\times28$ image. Its
+I\_{784})$, which has as many coordinates as a $28\times28$ image. Its
 probability density is highest at the origin. Surprisingly, however, the
 probability that $\mathbf x$ lands within distance 14 of the origin (half its
 typical length) is roughly $10^{-110}$, the chance that a sum of 784 squared
@@ -716,13 +716,13 @@ standard Gaussians is at most 196. No sample you could ever draw on a computer
 will contain a point anywhere near the mode. Instead, a typical draw has norm
 $28.0\pm0.7$.
 
-The explanation is that $\\|\mathbf x\\|^2=\sum_{i=1}^d x_i^2$ is a sum of $d$
+The explanation is that $\\|\mathbf x\\|^2=\sum\_{i=1}^d x\_i^2$ is a sum of $d$
 independent terms, each with mean $1$, so $\\|\mathbf x\\|^2/d$ is simply a sample
-mean. Because $x_i^2$ is unbounded, Hoeffding's inequality does not apply, but
+mean. Because $x\_i^2$ is unbounded, Hoeffding's inequality does not apply, but
 our sub-exponential bound handles it cleanly.
 
 **Proposition (norm concentration).** *Let
-$\mathbf x\sim\mathcal N(\mathbf 0,\mathbf I_d)$. For every
+$\mathbf x\sim\mathcal N(\mathbf 0,\mathbf I\_d)$. For every
 $0\lt \varepsilon\leq 1$,*
 
 $$
@@ -740,7 +740,7 @@ shows that the MGF of a centered square, $e^{-\lambda}/\sqrt{1-2\lambda}$,
 satisfies
 
 $$
-\mathbb{E}\bigl[e^{\lambda (x_i^2 - 1)}\bigr] \leq e^{2\lambda^2}
+\mathbb{E}\bigl[e^{\lambda (x\_i^2 - 1)}\bigr] \leq e^{2\lambda^2}
 \qquad\textrm{for } |\lambda| \leq \tfrac14 .
 $$
 
@@ -748,7 +748,7 @@ $$
 
 <a id="eq_mdl-chi2-mgf" name="eq_mdl-chi2-mgf"></a>
 
-In the terminology of [Eq. 36.9.8](#eq_mdl-subexponential), $x_i^2$ is sub-exponential
+In the terminology of [Eq. 36.9.8](#eq_mdl-subexponential), $x\_i^2$ is sub-exponential
 with $\nu=2$ and $\alpha=4$. Second, applying the sub-exponential tail bound
 [Eq. 36.9.9](#eq_mdl-subexponential-tail) with $n=d$ and $t=\varepsilon$ gives
 
@@ -803,7 +803,7 @@ Panel (b) displays the exact density of
 $\\|\mathbf x\\|$ from $d=2$ to $d=512$: the peaks march outward like $\sqrt d$
 while their widths stay pinned near $1/\sqrt2$.
 
-![The thin shell. (a) At $d=20$ the Gaussian density $e^{-r^2/2}$ falls with the radius $r$, the volume $r^{d-1}$ of the shell at radius $r$ grows, and their product, the density of $\\|\mathbf{x}\\|$, peaks at $\sqrt{d-1}$, far from the origin where the density is largest; each curve is scaled to maximum 1. (b) The exact density of $\\|\mathbf{x}\\|$ for $\mathbf{x}\sim\mathcal{N}(\mathbf{0},\mathbf{I}_d)$ and $d=2,8,32,128,512$. The centers move out like $\sqrt{d}$; the widths stay near $1/\sqrt{2}$.](img/mdl-prob-conc-shell.svg)
+![The thin shell. (a) At $d=20$ the Gaussian density $e^{-r^2/2}$ falls with the radius $r$, the volume $r^{d-1}$ of the shell at radius $r$ grows, and their product, the density of $\\|\mathbf{x}\\|$, peaks at $\sqrt{d-1}$, far from the origin where the density is largest; each curve is scaled to maximum 1. (b) The exact density of $\\|\mathbf{x}\\|$ for $\mathbf{x}\sim\mathcal{N}(\mathbf{0},\mathbf{I}\_d)$ and $d=2,8,32,128,512$. The centers move out like $\sqrt{d}$; the widths stay near $1/\sqrt{2}$.](img/mdl-prob-conc-shell.svg)
 
 <a id="fig_mdl-conc-shell" name="fig_mdl-conc-shell"></a>
 
@@ -824,11 +824,11 @@ which in turn lets us count how many random directions can be simultaneously
 nearly orthogonal.
 
 Random sign vectors provide the cleanest calculation. Fix any unit vector
-$\mathbf u$ and draw independent uniform signs $x_i\in\\{-1,+1\\}$. Each term
-$u_ix_i$ of the inner product $\langle\mathbf x,\mathbf u\rangle$ has mean zero
-and lies in $[-|u_i|,|u_i|]$, an interval of length $2|u_i|$. Substituting these
+$\mathbf u$ and draw independent uniform signs $x\_i\in\\{-1,+1\\}$. Each term
+$u\_ix\_i$ of the inner product $\langle\mathbf x,\mathbf u\rangle$ has mean zero
+and lies in $[-|u\_i|,|u\_i|]$, an interval of length $2|u\_i|$. Substituting these
 ranges into our unequal-range Hoeffding bound [Eq. 36.9.4](#eq_mdl-hoeffding-unequal),
-the denominator becomes $4\sum_i u_i^2=4$, leaving
+the denominator becomes $4\sum\_i u\_i^2=4$, leaving
 
 $$
 P\bigl(|\langle\mathbf x,\mathbf u\rangle| \geq s\bigr)
@@ -840,7 +840,7 @@ $$
 <a id="eq_mdl-inner-product-tail" name="eq_mdl-inner-product-tail"></a>
 
 The inner product of a random sign vector with any fixed unit vector stays of
-order one with a Gaussian tail, because the $\pm|u_i|$ contributions largely
+order one with a Gaussian tail, because the $\pm|u\_i|$ contributions largely
 cancel. Meanwhile, the norm of $\mathbf x$ is $\sqrt d$. Setting
 $s=\varepsilon\sqrt d$ immediately gives
 $P(|\cos(\mathbf x,\mathbf u)|\geq\varepsilon)\leq2e^{-d\varepsilon^2/2}$. For a
@@ -909,7 +909,7 @@ Two follow-up questions make the geometry even more vivid. First, what fraction
 of the probability mass lies within 10% of the typical norm, inside the shell
 $(1\pm0.1)\sqrt d$? Second, do Euclidean distances still separate nearby points
 from distant ones? To measure separation, we compute the *contrast* of a query
-point, $(d_{\max}-d_{\min})/d_{\min}$ across its distances to 200 random points,
+point, $(d\_{\max}-d\_{\min})/d\_{\min}$ across its distances to 200 random points,
 and report the median contrast over 100 queries.
 
 <a id="mdl-concentration-generalization-measuring-the-shell" name="mdl-concentration-generalization-measuring-the-shell"></a>
@@ -954,12 +954,12 @@ train a *single* network, not an average over infinitely many. Concentration
 tells us when that expectation actually describes our one draw.
 
 For a single He-initialized ReLU layer of width $d$, the ratio
-$\rho=\\|\mathbf h_k\\|^2/\\|\mathbf h_{k-1}\\|^2$ of squared activation norms has
+$\rho=\\|\mathbf h\_k\\|^2/\\|\mathbf h\_{k-1}\\|^2$ of squared activation norms has
 mean $1$ and variance $5/d$ (Exercise
 [Activation norms through depth](#ex_mdl-concentration-generalization-depth-norms)), so one layer perturbs
 the squared norm by roughly $\sqrt{5/d}$, or about 10% at $d=512$. Across $K$
 layers, these multiplicative fluctuations add on a logarithmic scale, giving
-$\log(\\|\mathbf h_K\\|^2/\\|\mathbf h_0\\|^2)$ a variance of roughly $5K/d$. The
+$\log(\\|\mathbf h\_K\\|^2/\\|\mathbf h\_0\\|^2)$ a variance of roughly $5K/d$. The
 expected-variance heuristic therefore describes a typical network only while
 $K\ll d$. At $K=50$ and $d=512$, the log-variance reaches about $0.5$, meaning
 the squared norm of a typical initialized network is already off by a factor of
@@ -983,7 +983,7 @@ $k$ is of order $\log n$, regardless of the ambient dimension (Exercise
 [Random projections preserve distances](#ex_mdl-concentration-generalization-johnson-lindenstrauss)).
 
 **Latent codes.** A generative decoder trained on latent codes
-$\mathbf z\sim\mathcal N(\mathbf 0,\mathbf I_d)$ almost exclusively sees inputs
+$\mathbf z\sim\mathcal N(\mathbf 0,\mathbf I\_d)$ almost exclusively sees inputs
 whose norm is close to $\sqrt d$. Both the prior mean (norm $0$) and the
 midpoint of the straight chord connecting two independent codes (norm close to
 $\sqrt{d/2}$) lie deep in the empty interior where the decoder was never
@@ -992,7 +992,7 @@ codes along a spherical arc rather than a straight line, as
 Figure: Two ways to interpolate between latent codes… illustrates (Exercise
 [Latent interpolation](#ex_mdl-concentration-generalization-latent-interpolation)).
 
-![Two ways to interpolate between latent codes $\mathbf{z}_1,\mathbf{z}_2\sim\mathcal{N}(\mathbf{0},\mathbf{I}_d)$. (a) Both codes lie in the thin shell of radius $\sqrt d$ (shaded) and are nearly orthogonal. The straight chord (lerp) cuts through the interior, and its midpoint has norm about $\sqrt{d/2}$; the spherical arc (slerp) stays in the shell. (b) The norm along each path, divided by $\sqrt d$, for one random pair at $d=512$.](img/mdl-prob-conc-slerp-vs-lerp.svg)
+![Two ways to interpolate between latent codes $\mathbf{z}\_1,\mathbf{z}\_2\sim\mathcal{N}(\mathbf{0},\mathbf{I}\_d)$. (a) Both codes lie in the thin shell of radius $\sqrt d$ (shaded) and are nearly orthogonal. The straight chord (lerp) cuts through the interior, and its midpoint has norm about $\sqrt{d/2}$; the spherical arc (slerp) stays in the shell. (b) The norm along each path, divided by $\sqrt d$, for one random pair at $d=512$.](img/mdl-prob-conc-slerp-vs-lerp.svg)
 
 <a id="fig_mdl-conc-slerp-vs-lerp" name="fig_mdl-conc-slerp-vs-lerp"></a>
 
@@ -1039,9 +1039,9 @@ embeddings.
        bounded variables.
 
 1. <a id="ex_mdl-concentration-generalization-latent-interpolation" name="ex_mdl-concentration-generalization-latent-interpolation"></a>**Latent interpolation.** A generative model decodes latent codes
-   $\mathbf z\sim\mathcal N(\mathbf 0,\mathbf I_d)$ with $d=512$. Let
-   $\mathbf z_1,\mathbf z_2$ be two independent codes and
-   $\mathbf z(\gamma)=(1-\gamma)\mathbf z_1+\gamma\mathbf z_2$ for
+   $\mathbf z\sim\mathcal N(\mathbf 0,\mathbf I\_d)$ with $d=512$. Let
+   $\mathbf z\_1,\mathbf z\_2$ be two independent codes and
+   $\mathbf z(\gamma)=(1-\gamma)\mathbf z\_1+\gamma\mathbf z\_2$ for
    $\gamma\in[0,1]$ their linear interpolation.
     1. Find the distribution of $\mathbf z(\gamma)$ and the approximate
        value of $\\|\mathbf z(\gamma)\\|$. At which $\gamma$ is the norm
@@ -1050,31 +1050,31 @@ embeddings.
        the midpoint $\mathbf z(\tfrac12)$ has norm at least $0.9\sqrt d$,
        that is, reaches the shell $(1\pm 0.1)\sqrt d$ in which typical codes
        lie. Then compute the exact probability, which is
-       $P(\chi^2_{512}\geq 2\cdot0.81\cdot512)$ for a chi-square variable
+       $P(\chi^2\_{512}\geq 2\cdot0.81\cdot512)$ for a chi-square variable
        with 512 degrees of freedom (`scipy.stats.chi2.sf`). By how many
        orders of magnitude is the bound loose?
     1. Spherical interpolation (White, 2016) replaces the chord by the
        arc
 
-       $$\tilde{\mathbf z}(\gamma)=\frac{\sin((1-\gamma)\theta)}{\sin\theta}\\,\mathbf z_1+\frac{\sin(\gamma\theta)}{\sin\theta}\\,\mathbf z_2,$$
+       $$\tilde{\mathbf z}(\gamma)=\frac{\sin((1-\gamma)\theta)}{\sin\theta}\\,\mathbf z\_1+\frac{\sin(\gamma\theta)}{\sin\theta}\\,\mathbf z\_2,$$
 
-       where $\theta$ is the angle between $\mathbf z_1$ and $\mathbf z_2$.
+       where $\theta$ is the angle between $\mathbf z\_1$ and $\mathbf z\_2$.
        Show that $\\|\tilde{\mathbf z}(\gamma)\\|=r$ for all $\gamma$ when
-       $\\|\mathbf z_1\\|=\\|\mathbf z_2\\|=r$. Which value does $\theta$ take
+       $\\|\mathbf z\_1\\|=\\|\mathbf z\_2\\|=r$. Which value does $\theta$ take
        approximately for $d=512$, and why?
 
 1. <a id="ex_mdl-concentration-generalization-chernoff-coins" name="ex_mdl-concentration-generalization-chernoff-coins"></a>[code] **Chernoff bound for coins.** ● Let $\hat p$ be the fraction of
    heads in $n$ independent flips of a coin with bias $p$, and let $a\gt p$.
     1. Apply the Chernoff method [Eq. 36.9.1](#eq_mdl-chernoff) to $n\hat p$, whose
        moment generating function is $(1-p+pe^\lambda)^n$. Optimize over
-       $\lambda$ and show that $P(\hat p\geq a)\leq e^{-n\\,D_{\textrm{KL}}(a\\|p)}$,
+       $\lambda$ and show that $P(\hat p\geq a)\leq e^{-n\\,D\_{\textrm{KL}}(a\\|p)}$,
        where
-       $D_{\textrm{KL}}(a\\|p)=a\log\frac ap+(1-a)\log\frac{1-a}{1-p}$.
-    1. Show that $D_{\textrm{KL}}(a\\|p)\geq 2(a-p)^2$ by examining the
+       $D\_{\textrm{KL}}(a\\|p)=a\log\frac ap+(1-a)\log\frac{1-a}{1-p}$.
+    1. Show that $D\_{\textrm{KL}}(a\\|p)\geq 2(a-p)^2$ by examining the
        second derivative in $a$, so that the bound of (a) is never weaker
        than one side of Hoeffding's bound. Evaluate both exponents for
        $p=\tfrac12$ and $a=0.6$.
-    1. Add the two-sided bound $2e^{-n\\,D_{\textrm{KL}}(0.6\\|0.5)}$ as a
+    1. Add the two-sided bound $2e^{-n\\,D\_{\textrm{KL}}(0.6\\|0.5)}$ as a
        column to the table of [The Fair Coin in Numbers](#subsec_mdl-tail-bounds-numerical),
        for $n\in\\{10,100,1000,5000\\}$. The ratio of the exact tail to this
        bound still decreases with $n$. How does it scale with $n$, and what
@@ -1100,28 +1100,28 @@ embeddings.
 
 1. <a id="ex_mdl-concentration-generalization-depth-norms" name="ex_mdl-concentration-generalization-depth-norms"></a>[code] **Activation norms through depth.** ● Consider a ReLU network of
    width $d$ and depth $K$ without biases,
-   $\mathbf h_k=\mathrm{ReLU}(\mathbf W_k\mathbf h_{k-1})$, whose weights are
+   $\mathbf h\_k=\mathrm{ReLU}(\mathbf W\_k\mathbf h\_{k-1})$, whose weights are
    independent draws from $\mathcal N(0,2/d)$ (He
    initialization, [Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)). Let
-   $\rho_k=\\|\mathbf h_k\\|^2/\\|\mathbf h_{k-1}\\|^2$. How such norms fluctuate
+   $\rho\_k=\\|\mathbf h\_k\\|^2/\\|\mathbf h\_{k-1}\\|^2$. How such norms fluctuate
    with depth and width was analyzed by Hanin & Nica (2020).
-    1. Show that, given $\mathbf h_{k-1}\ne\mathbf 0$, the ratio $\rho_k$ is
-       distributed as $\frac2d\sum_{j=1}^d\mathrm{ReLU}(g_j)^2$ with
-       independent $g_j\sim\mathcal N(0,1)$, whatever the direction of
-       $\mathbf h_{k-1}$. Conclude that $\mathbb{E}[\rho_k]=1$ and
-       $\textrm{Var}(\rho_k)=5/d$, using $\mathbb{E}[g^2]=1$ and
+    1. Show that, given $\mathbf h\_{k-1}\ne\mathbf 0$, the ratio $\rho\_k$ is
+       distributed as $\frac2d\sum\_{j=1}^d\mathrm{ReLU}(g\_j)^2$ with
+       independent $g\_j\sim\mathcal N(0,1)$, whatever the direction of
+       $\mathbf h\_{k-1}$. Conclude that $\mathbb{E}[\rho\_k]=1$ and
+       $\textrm{Var}(\rho\_k)=5/d$, using $\mathbb{E}[g^2]=1$ and
        $\mathbb{E}[g^4]=3$.
-    1. Write $\log(\\|\mathbf h_K\\|^2/\\|\mathbf h_0\\|^2)$ as a sum of $K$
-       independent terms ($\rho_k=0$ has probability $2^{-d}$ per layer;
+    1. Write $\log(\\|\mathbf h\_K\\|^2/\\|\mathbf h\_0\\|^2)$ as a sum of $K$
+       independent terms ($\rho\_k=0$ has probability $2^{-d}$ per layer;
        ignore it). Expand $\log\rho$ to second order around $1$ and predict
        the mean and variance of this sum in terms of $K/d$.
     1. Simulate $1{,}000$ networks for each width $d\in\\{32,128\\}$ and depth
        $K\in\\{1,10,50\\}$, each with a fresh standard Gaussian input. Compare
-       the mean and variance of $\log(\\|\mathbf h_K\\|^2/\\|\mathbf h_0\\|^2)$
+       the mean and variance of $\log(\\|\mathbf h\_K\\|^2/\\|\mathbf h\_0\\|^2)$
        with (b), and report the mean and the median of the ratio
-       $\\|\mathbf h_K\\|^2/\\|\mathbf h_0\\|^2$ itself. The variance calculation
+       $\\|\mathbf h\_K\\|^2/\\|\mathbf h\_0\\|^2$ itself. The variance calculation
        of [Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability) gives
-       $\mathbb{E}[\\|\mathbf h_K\\|^2/\\|\mathbf h_0\\|^2]=1$ at every depth.
+       $\mathbb{E}[\\|\mathbf h\_K\\|^2/\\|\mathbf h\_0\\|^2]=1$ at every depth.
        Repeat the run at $K=50$ and $d=32$ several times. Why does the
        sample mean over $1{,}000$ networks scatter so widely around $1$? Why
        does the expectation not describe a typical network there?
@@ -1131,7 +1131,7 @@ embeddings.
    entries.
     1. Show that for a fixed $\mathbf v\neq\mathbf 0$ the ratio
        $\\|\mathbf A\mathbf v\\|^2/\\|\mathbf v\\|^2$ has the distribution of
-       $\\|\mathbf g\\|^2/k$ with $\mathbf g\sim\mathcal N(\mathbf 0,\mathbf I_k)$,
+       $\\|\mathbf g\\|^2/k$ with $\mathbf g\sim\mathcal N(\mathbf 0,\mathbf I\_k)$,
        so that by [Eq. 36.9.10](#eq_mdl-norm-concentration)
        $P(|\\|\mathbf A\mathbf v\\|/\\|\mathbf v\\|-1|\geq\varepsilon)\leq
        2e^{-k\varepsilon^2/8}$. Hint: rotate so that $\mathbf v$ lies
@@ -1144,11 +1144,11 @@ embeddings.
        for $n=1{,}000$, $\varepsilon=0.3$ and $\delta=0.05$.
     1. Verify it on $1{,}000$ standard Gaussian points in $d=2{,}000$.
        Project to $k\in\\{50,200,800\\}$ and report the largest distortion
-       $|\\|\mathbf A(\mathbf x_i-\mathbf x_j)\\|/\\|\mathbf x_i-\mathbf x_j\\|-1|$
+       $|\\|\mathbf A(\mathbf x\_i-\mathbf x\_j)\\|/\\|\mathbf x\_i-\mathbf x\_j\\|-1|$
        over all pairs, together with the typical fluctuation
        $1/\sqrt{2k}$. Compute the pairwise distances from the Gram matrix,
-       $\\|\mathbf x_i-\mathbf x_j\\|^2=\\|\mathbf x_i\\|^2+\\|\mathbf x_j\\|^2-2\\,
-       \mathbf x_i^\top\mathbf x_j$, not by broadcasting a
+       $\\|\mathbf x\_i-\mathbf x\_j\\|^2=\\|\mathbf x\_i\\|^2+\\|\mathbf x\_j\\|^2-2\\,
+       \mathbf x\_i^\top\mathbf x\_j$, not by broadcasting a
        $1{,}000\times1{,}000\times2{,}000$ array. Explain the ratio between
        the two numbers from the number of pairs. Already at $k=200$ the
        largest distortion is below $\varepsilon=0.3$, while (b) asked for a

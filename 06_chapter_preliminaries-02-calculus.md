@@ -53,7 +53,7 @@ for h in 10.0 ** -np.arange(1, 6):
 
 Expanding $L(1+h) = 1 + 2h + 3h^2$ shows that $\frac{L(1+h) - L(1)}{h} = 2 + 3h \to 2$ as $h \to 0$. Formally, for $f: \mathbb{R} \rightarrow \mathbb{R}$, the *derivative* of $f$ at $x$ is the limit
 
-$$f'(x) = \lim_{h \rightarrow 0} \frac{f(x+h) - f(x)}{h}.$$
+$$f'(x) = \lim\_{h \rightarrow 0} \frac{f(x+h) - f(x)}{h}.$$
 
 <p align="right">(1.4.1)</p>
 
@@ -121,21 +121,21 @@ d2l.plot(w, [loss(w), 2 * w - 1], 'w', 'L(w)',
 
 #### Partial Derivatives <a id="partial-derivatives" name="partial-derivatives"></a>
 
-Now give our three-example problem scalar inputs $0$, $1$, and $2$ paired with labels $1$, $1$, and $0$, and fit an affine line $w_1 + w_2 \cdot \textrm{input}$:
+Now give our three-example problem scalar inputs $0$, $1$, and $2$ paired with labels $1$, $1$, and $0$, and fit an affine line $w\_1 + w\_2 \cdot \textrm{input}$:
 
-$$L(w_1, w_2) = (w_1 - 1)^2 + (w_1 + w_2 - 1)^2 + (w_1 + 2 w_2 - 0)^2.$$
+$$L(w\_1, w\_2) = (w\_1 - 1)^2 + (w\_1 + w\_2 - 1)^2 + (w\_1 + 2 w\_2 - 0)^2.$$
 
-For a multivariate function $y = f(x_1, \ldots, x_n)$, the *partial derivative* with respect to $x_i$ perturbs only coordinate $i$ while holding all other variables fixed:
+For a multivariate function $y = f(x\_1, \ldots, x\_n)$, the *partial derivative* with respect to $x\_i$ perturbs only coordinate $i$ while holding all other variables fixed:
 
-$$\frac{\partial f}{\partial x_i} = \lim_{h \rightarrow 0} \frac{f(x_1, \ldots, x_i + h, \ldots, x_n) - f(x_1, \ldots, x_i, \ldots, x_n)}{h}.$$
+$$\frac{\partial f}{\partial x\_i} = \lim\_{h \rightarrow 0} \frac{f(x\_1, \ldots, x\_i + h, \ldots, x\_n) - f(x\_1, \ldots, x\_i, \ldots, x\_n)}{h}.$$
 
-At $(w_1, w_2) = (1, 0)$, holding $w_2 = 0$ fixed gives $L(w_1, 0) = 3w_1^2 - 4w_1 + 2$, so $\frac{\partial L}{\partial w_1}(1, 0) = 2$; holding $w_1 = 1$ fixed gives $L(1, w_2) = 5w_2^2 + 4w_2 + 1$, with derivative $10w_2 + 4$, so $\frac{\partial L}{\partial w_2}(1, 0) = 4$ (Figure: The loss $L(w_1, w_2)$ of the line model near $\mathbf{w} = (1, 0)$…).
+At $(w\_1, w\_2) = (1, 0)$, holding $w\_2 = 0$ fixed gives $L(w\_1, 0) = 3w\_1^2 - 4w\_1 + 2$, so $\frac{\partial L}{\partial w\_1}(1, 0) = 2$; holding $w\_1 = 1$ fixed gives $L(1, w\_2) = 5w\_2^2 + 4w\_2 + 1$, with derivative $10w\_2 + 4$, so $\frac{\partial L}{\partial w\_2}(1, 0) = 4$ (Figure: The loss $L(w\_1, w\_2)$ of the line model near $\mathbf{w} = (1, 0)$…).
 
-![The loss $L(w_1, w_2)$ of the line model near $\mathbf{w} = (1, 0)$ (black dot). Holding $w_2 = 0$ cuts out the orange curve, the loss of the constant model; holding $w_1 = 1$ cuts out the green curve. Their tangents at the dot (dashed) have slopes $\partial L / \partial w_1 = 2$ and $\partial L / \partial w_2 = 4$.](img/calculus-partial-slices.svg)
+![The loss $L(w\_1, w\_2)$ of the line model near $\mathbf{w} = (1, 0)$ (black dot). Holding $w\_2 = 0$ cuts out the orange curve, the loss of the constant model; holding $w\_1 = 1$ cuts out the green curve. Their tangents at the dot (dashed) have slopes $\partial L / \partial w\_1 = 2$ and $\partial L / \partial w\_2 = 4$.](img/calculus-partial-slices.svg)
 
 <a id="fig_calc_partial_slices" name="fig_calc_partial_slices"></a>
 
-In matrix--vector form ([Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra)), writing each example as a row $(1, \textrm{input}_i)$ of $\mathbf{X}$ gives
+In matrix--vector form ([Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra)), writing each example as a row $(1, \textrm{input}\_i)$ of $\mathbf{X}$ gives
 
 $$\mathbf{X} = \begin{bmatrix} 1 & 0 \\\\ 1 & 1 \\\\ 1 & 2 \end{bmatrix}, \quad \mathbf{y} = \begin{bmatrix} 1 \\\\ 1 \\\\ 0 \end{bmatrix}, \quad L(\mathbf{w}) = \\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2.$$
 
@@ -209,7 +209,7 @@ Balancing $3h \approx \epsilon / h$ puts the optimal step at $h^\ast \approx \sq
 
 #### The Gradient and Steepest Descent <a id="the-gradient-and-steepest-descent" name="the-gradient-and-steepest-descent"></a>
 
-Concatenating all $n$ partial derivatives of $f: \mathbb{R}^n \to \mathbb{R}$ forms the *gradient* vector $\nabla_{\mathbf{x}} f(\mathbf{x}) = (\frac{\partial f}{\partial x_1}, \ldots, \frac{\partial f}{\partial x_n})^\top$ (matching the shape of $\mathbf{x}$), which generalizes [Eq. 1.4.2](#eq_calculus-linear-1d) to simultaneous perturbations $\mathbf{h} \in \mathbb{R}^n$:
+Concatenating all $n$ partial derivatives of $f: \mathbb{R}^n \to \mathbb{R}$ forms the *gradient* vector $\nabla\_{\mathbf{x}} f(\mathbf{x}) = (\frac{\partial f}{\partial x\_1}, \ldots, \frac{\partial f}{\partial x\_n})^\top$ (matching the shape of $\mathbf{x}$), which generalizes [Eq. 1.4.2](#eq_calculus-linear-1d) to simultaneous perturbations $\mathbf{h} \in \mathbb{R}^n$:
 
 $$f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x})^\top \mathbf{h}.$$
 
@@ -217,13 +217,13 @@ $$f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x})^\top \
 
 <a id="eq_calculus-linear" name="eq_calculus-linear"></a>
 
-For a step $\mathbf{h} = t\mathbf{d}$ of length $t \gt  0$ along unit vector $\mathbf{d}$ ($\\|\mathbf{d}\\|_2 = 1$), [Eq. 1.3.4](06_chapter_preliminaries-01-data-manipulation.md#eq_dot_cos) gives $f(\mathbf{x} + t\mathbf{d}) - f(\mathbf{x}) \approx t\\,\\|\nabla f(\mathbf{x})\\|\cos\theta$. Thus $\nabla f(\mathbf{x})$ points in the direction of *steepest ascent* ($\theta = 0^\circ$), $-\nabla f(\mathbf{x})$ points in the direction of *steepest descent* ($\theta = 180^\circ$), and $\nabla f(\mathbf{x})$ is perpendicular to the level set passing through $\mathbf{x}$ ($\theta = 90^\circ$) (Figure: Level sets of the loss $L(w_1, w_2)$ of the line model).
+For a step $\mathbf{h} = t\mathbf{d}$ of length $t \gt  0$ along unit vector $\mathbf{d}$ ($\\|\mathbf{d}\\|\_2 = 1$), [Eq. 1.3.4](06_chapter_preliminaries-01-data-manipulation.md#eq_dot_cos) gives $f(\mathbf{x} + t\mathbf{d}) - f(\mathbf{x}) \approx t\\,\\|\nabla f(\mathbf{x})\\|\cos\theta$. Thus $\nabla f(\mathbf{x})$ points in the direction of *steepest ascent* ($\theta = 0^\circ$), $-\nabla f(\mathbf{x})$ points in the direction of *steepest descent* ($\theta = 180^\circ$), and $\nabla f(\mathbf{x})$ is perpendicular to the level set passing through $\mathbf{x}$ ($\theta = 90^\circ$) (Figure: Level sets of the loss $L(w\_1, w\_2)$ of the line model).
 
-![Level sets of the loss $L(w_1, w_2)$ of the line model. The gradients (red) are perpendicular to the level set through their base points and point uphill. From $\mathbf{w} = (1, 0)$ (black dot), gradient descent with $\eta = 0.1$ (orange) starts along $-\nabla L$, which does not point at the minimum, and zigzags toward it.](img/calculus-gradient-field.svg)
+![Level sets of the loss $L(w\_1, w\_2)$ of the line model. The gradients (red) are perpendicular to the level set through their base points and point uphill. From $\mathbf{w} = (1, 0)$ (black dot), gradient descent with $\eta = 0.1$ (orange) starts along $-\nabla L$, which does not point at the minimum, and zigzags toward it.](img/calculus-gradient-field.svg)
 
 <a id="fig_calc_gradient_field" name="fig_calc_gradient_field"></a>
 
-This motivates *gradient descent*, $\mathbf{w} \leftarrow \mathbf{w} - \eta \nabla L(\mathbf{w})$: from $\mathbf{w} = (1, 0)$ with learning rate $\eta = 0.1$, one step moves to $(1, 0) - 0.1(2, 4) = (0.8, -0.4)$, cutting the loss from $1.0$ to $0.4$. Why does steepest descent zigzag across the valley in Figure: Level sets of the loss $L(w_1, w_2)$ of the line model instead of pointing straight at the global minimum $\mathbf{w}^\ast = (7/6, -1/2)$? Because "steepest" is measured per unit of Euclidean step length $\\|\mathbf{h}\\|_2$, which depends on the units of each coordinate: stretching one feature axis flattens its contours and tilts $-\nabla L$ away from the minimum, which is why standardizing features ([Section 1.2](06_chapter_preliminaries-01-data-manipulation.md#sec_pandas)) and preconditioning curvature ([Chapter 9](15_chapter_optimization.md#chap_optimization)) matter so much in practice.
+This motivates *gradient descent*, $\mathbf{w} \leftarrow \mathbf{w} - \eta \nabla L(\mathbf{w})$: from $\mathbf{w} = (1, 0)$ with learning rate $\eta = 0.1$, one step moves to $(1, 0) - 0.1(2, 4) = (0.8, -0.4)$, cutting the loss from $1.0$ to $0.4$. Why does steepest descent zigzag across the valley in Figure: Level sets of the loss $L(w\_1, w\_2)$ of the line model instead of pointing straight at the global minimum $\mathbf{w}^\ast = (7/6, -1/2)$? Because "steepest" is measured per unit of Euclidean step length $\\|\mathbf{h}\\|\_2$, which depends on the units of each coordinate: stretching one feature axis flattens its contours and tilts $-\nabla L$ away from the minimum, which is why standardizing features ([Section 1.2](06_chapter_preliminaries-01-data-manipulation.md#sec_pandas)) and preconditioning curvature ([Chapter 9](15_chapter_optimization.md#chap_optimization)) matter so much in practice.
 
 #### Matrix Calculus Identities <a id="matrix-calculus-identities" name="matrix-calculus-identities"></a>
 
@@ -231,9 +231,9 @@ Three vector gradient identities ([Section 34.4](31_chapter_mdl-calculus-03-matr
 
 $$
 \begin{aligned}
-\nabla_{\mathbf{x}}\\, (\mathbf{a}^\top \mathbf{x}) &= \mathbf{a}, \qquad
-\nabla_{\mathbf{x}}\\, (\mathbf{x}^\top \mathbf{A} \mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top)\mathbf{x}, \\
-\nabla_{\mathbf{x}} \\|\mathbf{x}\\|^2 &= 2\mathbf{x}.
+\nabla\_{\mathbf{x}}\\, (\mathbf{a}^\top \mathbf{x}) &= \mathbf{a}, \qquad
+\nabla\_{\mathbf{x}}\\, (\mathbf{x}^\top \mathbf{A} \mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top)\mathbf{x}, \\
+\nabla\_{\mathbf{x}} \\|\mathbf{x}\\|^2 &= 2\mathbf{x}.
 \end{aligned}
 $$
 
@@ -249,21 +249,21 @@ In words, each component of the gradient is twice the dot product of the corresp
 
 ### The Chain Rule <a id="subsec_calculus-chain-rule" name="subsec_calculus-chain-rule"></a>
 
-Deep networks compose many nested layers $y = f_L(f_{L-1}(\cdots f_1(\mathbf{x})\cdots))$; differentiating compositions without expanding them relies on the *chain rule*.
+Deep networks compose many nested layers $y = f\_L(f\_{L-1}(\cdots f\_1(\mathbf{x})\cdots))$; differentiating compositions without expanding them relies on the *chain rule*.
 
-For scalar functions $z = f(u)$ and $u = g(x)$, rates of change multiply: $\frac{dz}{dx} = \frac{dz}{du}\frac{du}{dx}$. More generally, if $z = f(u_1, \ldots, u_m)$ where each $u_j = g_j(x_1, \ldots, x_n)$, rates multiply along each path $x_i \to u_j \to z$ and sum across all parallel paths:
+For scalar functions $z = f(u)$ and $u = g(x)$, rates of change multiply: $\frac{dz}{dx} = \frac{dz}{du}\frac{du}{dx}$. More generally, if $z = f(u\_1, \ldots, u\_m)$ where each $u\_j = g\_j(x\_1, \ldots, x\_n)$, rates multiply along each path $x\_i \to u\_j \to z$ and sum across all parallel paths:
 
-$$\frac{\partial z}{\partial x_i} = \sum_{j=1}^m \frac{\partial z}{\partial u_j} \frac{\partial u_j}{\partial x_i} \quad \Longrightarrow \quad \nabla_{\mathbf{x}} z = \mathbf{J}^\top \nabla_{\mathbf{u}} z,$$
+$$\frac{\partial z}{\partial x\_i} = \sum\_{j=1}^m \frac{\partial z}{\partial u\_j} \frac{\partial u\_j}{\partial x\_i} \quad \Longrightarrow \quad \nabla\_{\mathbf{x}} z = \mathbf{J}^\top \nabla\_{\mathbf{u}} z,$$
 
-where $\mathbf{J} \in \mathbb{R}^{m \times n}$ is the *Jacobian matrix* of $\mathbf{u}$ with respect to $\mathbf{x}$, with entries $J_{ji} = \frac{\partial u_j}{\partial x_i}$. For an affine map $\mathbf{u} = \mathbf{A}\mathbf{x} - \mathbf{y}$, the Jacobian is simply $\mathbf{J} = \mathbf{A}$.
+where $\mathbf{J} \in \mathbb{R}^{m \times n}$ is the *Jacobian matrix* of $\mathbf{u}$ with respect to $\mathbf{x}$, with entries $J\_{ji} = \frac{\partial u\_j}{\partial x\_i}$. For an affine map $\mathbf{u} = \mathbf{A}\mathbf{x} - \mathbf{y}$, the Jacobian is simply $\mathbf{J} = \mathbf{A}$.
 
-A small case is worth working by hand. Let $z = u^2 + v$ with $u = x_1 x_2$ and $v = x_2^2$, evaluated at $(x_1, x_2) = (1, 2)$. The input $x_2$ reaches $z$ along two paths, one through $u$ and one through $v$ (Figure: The chain rule for $z = u^2 + v$ with $u = x_1 x_2$ and $v = x_2^2$…). Each path contributes the product of its local derivatives, and the two contributions add: $\partial z / \partial x_2 = 4 \cdot 1 + 1 \cdot 4 = 8$.
+A small case is worth working by hand. Let $z = u^2 + v$ with $u = x\_1 x\_2$ and $v = x\_2^2$, evaluated at $(x\_1, x\_2) = (1, 2)$. The input $x\_2$ reaches $z$ along two paths, one through $u$ and one through $v$ (Figure: The chain rule for $z = u^2 + v$ with $u = x\_1 x\_2$ and $v = x\_2^2$…). Each path contributes the product of its local derivatives, and the two contributions add: $\partial z / \partial x\_2 = 4 \cdot 1 + 1 \cdot 4 = 8$.
 
-![The chain rule for $z = u^2 + v$ with $u = x_1 x_2$ and $v = x_2^2$ at $(x_1, x_2) = (1, 2)$. Each box shows the value of a variable (black) and the derivative of $z$ with respect to it (red), and each red arrow carries a local derivative. Derivatives multiply along a path and add where two paths meet, as they do at $x_2$.](img/calculus-parallel-dag.svg)
+![The chain rule for $z = u^2 + v$ with $u = x\_1 x\_2$ and $v = x\_2^2$ at $(x\_1, x\_2) = (1, 2)$. Each box shows the value of a variable (black) and the derivative of $z$ with respect to it (red), and each red arrow carries a local derivative. Derivatives multiply along a path and add where two paths meet, as they do at $x\_2$.](img/calculus-parallel-dag.svg)
 
 <a id="fig_calc_chain_paths" name="fig_calc_chain_paths"></a>
 
-Decomposing our line loss $L(\mathbf{w}) = \\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2$ into two stages, namely (1) inner residuals $\mathbf{r} = \mathbf{X}\mathbf{w} - \mathbf{y}$ with Jacobian $\mathbf{J} = \mathbf{X}$ and (2) outer squared norm $L = \\|\mathbf{r}\\|^2$ with gradient $\nabla_{\mathbf{r}} L = 2\mathbf{r}$, the multivariate chain rule recovers $\nabla_{\mathbf{w}} L = \mathbf{X}^\top(2\mathbf{r})$ in two passes:
+Decomposing our line loss $L(\mathbf{w}) = \\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2$ into two stages, namely (1) inner residuals $\mathbf{r} = \mathbf{X}\mathbf{w} - \mathbf{y}$ with Jacobian $\mathbf{J} = \mathbf{X}$ and (2) outer squared norm $L = \\|\mathbf{r}\\|^2$ with gradient $\nabla\_{\mathbf{r}} L = 2\mathbf{r}$, the multivariate chain rule recovers $\nabla\_{\mathbf{w}} L = \mathbf{X}^\top(2\mathbf{r})$ in two passes:
 
 <a id="calculus-functions-of-many-variables" name="calculus-functions-of-many-variables"></a>
 
@@ -277,7 +277,7 @@ The *forward pass* computes $\mathbf{r} = \mathbf{X}\mathbf{w} - \mathbf{y}$ and
 
 ### Summary <a id="summary-4" name="summary-4"></a>
 
-The derivative $f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$ gives the slope of the tangent line and the local linear approximation $f(x+h) \approx f(x) + f'(x)h$. For $f: \mathbb{R}^n \to \mathbb{R}$, the gradient $\nabla_{\mathbf{x}} f(\mathbf{x})$ collects all partial derivatives, satisfies $f(\mathbf{x}+\mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x})^\top \mathbf{h}$, and points in the direction of steepest ascent (perpendicular to level sets), motivating gradient descent $\mathbf{w} \leftarrow \mathbf{w} - \eta \nabla L(\mathbf{w})$. Unlike finite differences, which cost $O(n)$ evaluations and lose precision to catastrophic cancellation ($\sim \sqrt{\epsilon}$), the multivariate chain rule $\nabla_{\mathbf{x}} z = \mathbf{J}^\top \nabla_{\mathbf{u}} z$ propagates exact gradients backward from the loss to all parameters in a single backward pass (*backpropagation*).
+The derivative $f'(x) = \lim\_{h \to 0} \frac{f(x+h) - f(x)}{h}$ gives the slope of the tangent line and the local linear approximation $f(x+h) \approx f(x) + f'(x)h$. For $f: \mathbb{R}^n \to \mathbb{R}$, the gradient $\nabla\_{\mathbf{x}} f(\mathbf{x})$ collects all partial derivatives, satisfies $f(\mathbf{x}+\mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x})^\top \mathbf{h}$, and points in the direction of steepest ascent (perpendicular to level sets), motivating gradient descent $\mathbf{w} \leftarrow \mathbf{w} - \eta \nabla L(\mathbf{w})$. Unlike finite differences, which cost $O(n)$ evaluations and lose precision to catastrophic cancellation ($\sim \sqrt{\epsilon}$), the multivariate chain rule $\nabla\_{\mathbf{x}} z = \mathbf{J}^\top \nabla\_{\mathbf{u}} z$ propagates exact gradients backward from the loss to all parameters in a single backward pass (*backpropagation*).
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
@@ -285,17 +285,17 @@ The derivative $f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$ gives the slope 
     1. Explain why applying the power rule alone (treating the exponent as constant to get $x \cdot x^{x-1} = x^x$) and applying the exponential rule alone (treating the base as constant to get $x^x \log x$) are both incorrect.
     1. Rewrite $x^x = e^{x \log x}$ and apply the chain rule and product rule to find $f'(x)$. Notice that the true derivative is the *sum* of the two naive answers from Part 1; explain why this happens using the two-variable chain rule applied to $g(u, v) = u^v$ along $u = x, v = x$.
 
-1. **Why squared error yields the mean and absolute error yields the median.** Suppose a single-parameter model predicts the constant value $w \in \mathbb{R}$ for $n$ training examples with scalar labels $y_1, \ldots, y_n$.
-    1. Differentiate the sum of squared errors $L_2(w) = \sum_{i=1}^n (w - y_i)^2$ with respect to $w$, set the derivative to zero, and prove that the unique minimizer is the sample *mean* $w^\ast = \frac{1}{n}\sum_{i=1}^n y_i$.
-    1. Now consider the sum of absolute errors $L_1(w) = \sum_{i=1}^n |w - y_i|$. Show that at any point $w$ not equal to one of the labels $y_i$, the derivative $L_1'(w)$ equals the number of labels strictly less than $w$ minus the number of labels strictly greater than $w$. At which values of $w$ does $L_1'(w)$ fail to exist? Conclude that $L_1(w)$ is minimized by any sample *median* of $\\{y_1, \ldots, y_n\\}$.
-    1. For the four labels $\\{1, 1, 0, 10\\}$, compute the $L_2$ minimizer (mean) and the $L_1$ minimizer (median). What happens to each minimizer if the outlier label $10$ is corrupted to $100$?
+1. **Why squared error yields the mean and absolute error yields the median.** Suppose a single-parameter model predicts the constant value $w \in \mathbb{R}$ for $n$ training examples with scalar labels $y\_1, \ldots, y\_n$.
+    1. Differentiate the sum of squared errors $L\_2(w) = \sum\_{i=1}^n (w - y\_i)^2$ with respect to $w$, set the derivative to zero, and prove that the unique minimizer is the sample *mean* $w^\ast = \frac{1}{n}\sum\_{i=1}^n y\_i$.
+    1. Now consider the sum of absolute errors $L\_1(w) = \sum\_{i=1}^n |w - y\_i|$. Show that at any point $w$ not equal to one of the labels $y\_i$, the derivative $L\_1'(w)$ equals the number of labels strictly less than $w$ minus the number of labels strictly greater than $w$. At which values of $w$ does $L\_1'(w)$ fail to exist? Conclude that $L\_1(w)$ is minimized by any sample *median* of $\\{y\_1, \ldots, y\_n\\}$.
+    1. For the four labels $\\{1, 1, 0, 10\\}$, compute the $L\_2$ minimizer (mean) and the $L\_1$ minimizer (median). What happens to each minimizer if the outlier label $10$ is corrupted to $100$?
 
-1. **Gradient of the Euclidean norm.** Compute the gradient $\nabla_{\mathbf{x}} f(\mathbf{x})$ of the unsquared Euclidean norm $f(\mathbf{x}) = \\|\mathbf{x}\\|_2 = \sqrt{\sum_{i=1}^n x_i^2}$ for any nonzero vector $\mathbf{x} \neq \mathbf{0}$, and verify that $\\|\nabla_{\mathbf{x}} f(\mathbf{x})\\|_2 = 1$ everywhere it exists. What happens to the gradient at the origin $\mathbf{x} = \mathbf{0}$, and why?
+1. **Gradient of the Euclidean norm.** Compute the gradient $\nabla\_{\mathbf{x}} f(\mathbf{x})$ of the unsquared Euclidean norm $f(\mathbf{x}) = \\|\mathbf{x}\\|\_2 = \sqrt{\sum\_{i=1}^n x\_i^2}$ for any nonzero vector $\mathbf{x} \neq \mathbf{0}$, and verify that $\\|\nabla\_{\mathbf{x}} f(\mathbf{x})\\|\_2 = 1$ everywhere it exists. What happens to the gradient at the origin $\mathbf{x} = \mathbf{0}$, and why?
 
-1. **Step-size stability of gradient descent.** Consider minimizing the isotropic quadratic bowl $f(\mathbf{x}) = \\|\mathbf{x}\\|_2^2$ via the gradient descent update $\mathbf{x}_{k+1} = \mathbf{x}_k - \eta \nabla f(\mathbf{x}_k)$ with learning rate $\eta \gt  0$.
-    1. Starting from $\mathbf{x}_0 = (1, 1)^\top$, compute $\mathbf{x}_1$ and the new objective value $f(\mathbf{x}_1)$ after a single step for three choices of learning rate: $\eta = 0.1$, $\eta = 1.0$, and $\eta = 2.0$.
-    1. Write $\mathbf{x}_{k+1}$ in closed form in terms of $\mathbf{x}_k$ and $\eta$. For what range of learning rates $\eta \gt  0$ does a gradient descent step strictly decrease $f(\mathbf{x})$ from any nonzero starting point $\mathbf{x}_k \neq \mathbf{0}$? Which special value of $\eta$ jumps directly to the global minimum $\mathbf{x}^\ast = \mathbf{0}$ in a single step, and what happens when $\eta \gt  1$?
-    1. Characterize the stationary points $\mathbf{x}$ at which a gradient descent step leaves the parameter vector unchanged ($\mathbf{x}_{k+1} = \mathbf{x}_k$), both for $f(\mathbf{x}) = \\|\mathbf{x}\\|_2^2$ and for a general differentiable objective $f$.
+1. **Step-size stability of gradient descent.** Consider minimizing the isotropic quadratic bowl $f(\mathbf{x}) = \\|\mathbf{x}\\|\_2^2$ via the gradient descent update $\mathbf{x}\_{k+1} = \mathbf{x}\_k - \eta \nabla f(\mathbf{x}\_k)$ with learning rate $\eta \gt  0$.
+    1. Starting from $\mathbf{x}\_0 = (1, 1)^\top$, compute $\mathbf{x}\_1$ and the new objective value $f(\mathbf{x}\_1)$ after a single step for three choices of learning rate: $\eta = 0.1$, $\eta = 1.0$, and $\eta = 2.0$.
+    1. Write $\mathbf{x}\_{k+1}$ in closed form in terms of $\mathbf{x}\_k$ and $\eta$. For what range of learning rates $\eta \gt  0$ does a gradient descent step strictly decrease $f(\mathbf{x})$ from any nonzero starting point $\mathbf{x}\_k \neq \mathbf{0}$? Which special value of $\eta$ jumps directly to the global minimum $\mathbf{x}^\ast = \mathbf{0}$ in a single step, and what happens when $\eta \gt  1$?
+    1. Characterize the stationary points $\mathbf{x}$ at which a gradient descent step leaves the parameter vector unchanged ($\mathbf{x}\_{k+1} = \mathbf{x}\_k$), both for $f(\mathbf{x}) = \\|\mathbf{x}\\|\_2^2$ and for a general differentiable objective $f$.
 
 1. [code] **Central differences versus forward differences.** ● The one-sided *forward difference* $\frac{f(x+h) - f(x)}{h}$ analyzed in this section has truncation error $O(h)$. The symmetric *central difference*
 
@@ -306,7 +306,7 @@ The derivative $f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$ gives the slope 
     1. Now repeat the comparison on a non-quadratic function, $f(x) = e^x$ at $x = 0$ (where $f'(0) = 1$). Compare the slope of the large-$h$ truncation branch of the central-difference curve against the slope-$1$ forward-difference branch, identify the optimal step size $h^\ast$ and minimum achievable error for each method, and explain both using the Taylor expansion $e^{\pm h} = 1 \pm h + \frac{h^2}{2} \pm \frac{h^3}{6} + \cdots$.
 
 1. [code] **Gradient checking in `float64` versus `float32`.** ● Although finite differences are far too slow for training, central finite differences are the gold standard for unit-testing hand-derived or custom-kernel gradients.
-    1. Write a function `central_gradient(f, x, h=1e-5)` that estimates $\nabla f(\mathbf{x})$ for $f: \mathbb{R}^n \to \mathbb{R}$ via central differences. Use it in `float64` to test the quadratic-form gradient identity $\nabla_{\mathbf{x}}(\mathbf{x}^\top \mathbf{A} \mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top)\mathbf{x}$ on a random *non-symmetric* $5 \times 5$ matrix $\mathbf{A}$ at a random vector $\mathbf{x} \in \mathbb{R}^5$, and report the maximum relative error across the five coordinates.
+    1. Write a function `central_gradient(f, x, h=1e-5)` that estimates $\nabla f(\mathbf{x})$ for $f: \mathbb{R}^n \to \mathbb{R}$ via central differences. Use it in `float64` to test the quadratic-form gradient identity $\nabla\_{\mathbf{x}}(\mathbf{x}^\top \mathbf{A} \mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top)\mathbf{x}$ on a random *non-symmetric* $5 \times 5$ matrix $\mathbf{A}$ at a random vector $\mathbf{x} \in \mathbb{R}^5$, and report the maximum relative error across the five coordinates.
     1. Now run the same check against the *buggy* formula $2\mathbf{A}\mathbf{x}$ (a common mistake made when forgetting that $\mathbf{A}$ is not symmetric). How large is the relative error now?
     1. Finally, repeat the check of the correct formula $(\mathbf{A} + \mathbf{A}^\top)\mathbf{x}$ in 32-bit `float32` using framework tensors across $h \in \\{10^{-1}, 10^{-2}, \ldots, 10^{-6}\\}$. Which $h$ achieves the smallest relative error in `float32`, why does it differ from the forward-difference optimum $h^\ast \approx 10^{-4}$, and what relative-error threshold cleanly separates a correct gradient implementation from a buggy one in `float32`?
 
@@ -314,7 +314,7 @@ The derivative $f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$ gives the slope 
 
 ## Automatic Differentiation <a id="sec_autograd" name="sec_autograd"></a>
 
-In [Section 1.4](#sec_calculus), deriving the gradient $\nabla_{\mathbf{w}} L = \mathbf{X}^\top (2\mathbf{r}) = (2, 4)$ of our two-parameter line model by hand was straightforward, whereas doing so across dozens of layers and billions of parameters would be hopeless. Modern deep learning frameworks automate this via *automatic differentiation* (*autograd*): as a program evaluates a scalar loss, the framework traces the elementary operations into a *computational graph* and traverses that graph in reverse (*backpropagation*) to apply the chain rule mechanically. Remarkably, whether a model has two parameters or a billion, a single backward sweep computes the exact gradient with respect to *all* of them at only a small constant multiple of the forward-pass cost.
+In [Section 1.4](#sec_calculus), deriving the gradient $\nabla\_{\mathbf{w}} L = \mathbf{X}^\top (2\mathbf{r}) = (2, 4)$ of our two-parameter line model by hand was straightforward, whereas doing so across dozens of layers and billions of parameters would be hopeless. Modern deep learning frameworks automate this via *automatic differentiation* (*autograd*): as a program evaluates a scalar loss, the framework traces the elementary operations into a *computational graph* and traverses that graph in reverse (*backpropagation*) to apply the chain rule mechanically. Remarkably, whether a model has two parameters or a billion, a single backward sweep computes the exact gradient with respect to *all* of them at only a small constant multiple of the forward-pass cost.
 
 <a id="autograd-automatic-differentiation" name="autograd-automatic-differentiation"></a>
 
@@ -360,7 +360,7 @@ L
 
 Notice `grad_fn=<SumBackward0>` on `L`, recording the final operation in the computational graph.
 
-The recorded trace forms the *computational graph* shown in Figure: The computational graph of…, breaking the loss into four primitive operations: $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}$, $\mathbf{r} = \hat{\mathbf{y}} - \mathbf{y}$, $\mathbf{s} = \mathbf{r} \odot \mathbf{r}$, and $L = \sum_i s_i$.
+The recorded trace forms the *computational graph* shown in Figure: The computational graph of…, breaking the loss into four primitive operations: $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}$, $\mathbf{r} = \hat{\mathbf{y}} - \mathbf{y}$, $\mathbf{s} = \mathbf{r} \odot \mathbf{r}$, and $L = \sum\_i s\_i$.
 
 ![The computational graph of $L = \\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2$ at $\mathbf{w} = (1, 0)$, with one node for $\mathbf{w}$ and for each value computed from it; the constants $\mathbf{X}$ and $\mathbf{y}$ are not drawn, and $\mathbf{r} \odot \mathbf{r}$ is the elementwise square. Each node shows its value (black) and the gradient of $L$ with respect to it (red). The forward pass (blue) runs from left to right; the backward pass (red) starts from $1$ at $L$ and applies the local rule of each operation, from right to left.](img/autograd-comp-graph.svg)
 
@@ -370,7 +370,7 @@ The recorded trace forms the *computational graph* shown in Figure: The computat
 
 Triggering the backward pass propagates sensitivities from $\partial L/\partial L = 1$ at the output back to $\mathbf{w}$ through each node's local derivative rule,
 
-$$\nabla_{\mathbf{s}} L = \mathbf{1} \to \nabla_{\mathbf{r}} L = 2\mathbf{r} \to \nabla_{\hat{\mathbf{y}}} L = 2\mathbf{r} \to \nabla_{\mathbf{w}} L = \mathbf{X}^\top(2\mathbf{r}),$$
+$$\nabla\_{\mathbf{s}} L = \mathbf{1} \to \nabla\_{\mathbf{r}} L = 2\mathbf{r} \to \nabla\_{\hat{\mathbf{y}}} L = 2\mathbf{r} \to \nabla\_{\mathbf{w}} L = \mathbf{X}^\top(2\mathbf{r}),$$
 
 reproducing $(2, 4)$:
 
@@ -385,7 +385,7 @@ w.grad
 
 Because local backward rules require intermediate activations from the forward pass (such as $\mathbf{r}$ and $\mathbf{X}$), training consumes substantially more memory than inference (Figure: Memory during a forward pass through four layers with outputs…).
 
-![Memory during a forward pass through four layers with outputs $\mathbf{h}_1, \ldots, \mathbf{h}_4$. (a) When gradients are tracked, every output is kept, because the backward pass (red) will need it. (b) When they are not, as during inference, an output can be freed as soon as the next layer has used it.](img/autograd-activation-memory.svg)
+![Memory during a forward pass through four layers with outputs $\mathbf{h}\_1, \ldots, \mathbf{h}\_4$. (a) When gradients are tracked, every output is kept, because the backward pass (red) will need it. (b) When they are not, as during inference, an output can be freed as soon as the next layer has used it.](img/autograd-activation-memory.svg)
 
 <a id="fig_autograd_memory" name="fig_autograd_memory"></a>
 
@@ -405,7 +405,7 @@ In PyTorch, `w.grad` becomes `(4, 8)` because PyTorch *adds* each new gradient i
 
 #### Vector-Valued Functions <a id="vector-valued-functions" name="vector-valued-functions"></a>
 
-When an operation produces a vector of $m$ outputs $\mathbf{u} \in \mathbb{R}^m$ from $n$ inputs $\mathbf{x} \in \mathbb{R}^n$ with $m \times n$ Jacobian $\mathbf{J}$, a backward pass seeded with a weight vector $\mathbf{v} \in \mathbb{R}^m$ computes the transposed *vector--Jacobian product* $\mathbf{J}^\top \mathbf{v} = \nabla_{\mathbf{x}}(\mathbf{v}^\top \mathbf{u})$ without materializing $\mathbf{J}$. Passing $\mathbf{v} = \mathbf{1}$ on the per-example squared errors $(r_1^2, r_2^2, r_3^2)$ differentiates their sum:
+When an operation produces a vector of $m$ outputs $\mathbf{u} \in \mathbb{R}^m$ from $n$ inputs $\mathbf{x} \in \mathbb{R}^n$ with $m \times n$ Jacobian $\mathbf{J}$, a backward pass seeded with a weight vector $\mathbf{v} \in \mathbb{R}^m$ computes the transposed *vector--Jacobian product* $\mathbf{J}^\top \mathbf{v} = \nabla\_{\mathbf{x}}(\mathbf{v}^\top \mathbf{u})$ without materializing $\mathbf{J}$. Passing $\mathbf{v} = \mathbf{1}$ on the per-example squared errors $(r\_1^2, r\_2^2, r\_3^2)$ differentiates their sum:
 
 Calling `backward()` on a non-scalar tensor requires passing $\mathbf{v}$ explicitly via `gradient=torch.ones(3)` (equivalent to `losses.sum().backward()`).
 
@@ -512,8 +512,8 @@ Keep in mind that autograd differentiates the *executed trace* rather than the a
 
 For a mapping $\mathbf{f} : \mathbb{R}^n \to \mathbb{R}^m$ with $m \times n$ Jacobian $\mathbf{J}$, the chain rule can be traversed in either direction (Figure: Two ways to fill the $m \times n$ Jacobian $\mathbf{J}$ of a function…; see Wengert (1964); Linnainmaa (1970) and [Section 34.5](31_chapter_mdl-calculus-03-matrix-calculus.md#sec_mdl-matrix-calculus-autodiff)):
 
-* **Reverse mode (vector--Jacobian product, VJP):** A reverse sweep seeded with $\mathbf{v} \in \mathbb{R}^m$ at the outputs computes $\mathbf{J}^\top \mathbf{v}$; seeding with the $j^\textrm{th}$ standard basis vector $\mathbf{v} = \mathbf{e}_j$ extracts row $j$ of $\mathbf{J}$ ($m$ sweeps for the full Jacobian).
-* **Forward mode (Jacobian--vector product, JVP):** A forward sweep seeded with a tangent $\mathbf{d} \in \mathbb{R}^n$ at the inputs propagates derivatives forward alongside values to compute $\mathbf{J}\mathbf{d}$; seeding with $\mathbf{d} = \mathbf{e}_i$ extracts column $i$ of $\mathbf{J}$ ($n$ sweeps for the full Jacobian, with constant $2\times$ memory overhead).
+* **Reverse mode (vector--Jacobian product, VJP):** A reverse sweep seeded with $\mathbf{v} \in \mathbb{R}^m$ at the outputs computes $\mathbf{J}^\top \mathbf{v}$; seeding with the $j^\textrm{th}$ standard basis vector $\mathbf{v} = \mathbf{e}\_j$ extracts row $j$ of $\mathbf{J}$ ($m$ sweeps for the full Jacobian).
+* **Forward mode (Jacobian--vector product, JVP):** A forward sweep seeded with a tangent $\mathbf{d} \in \mathbb{R}^n$ at the inputs propagates derivatives forward alongside values to compute $\mathbf{J}\mathbf{d}$; seeding with $\mathbf{d} = \mathbf{e}\_i$ extracts column $i$ of $\mathbf{J}$ ($n$ sweeps for the full Jacobian, with constant $2\times$ memory overhead).
 
 ![Two ways to fill the $m \times n$ Jacobian $\mathbf{J}$ of a function with $n$ inputs and $m$ outputs: (a) forward mode, $n$ sweeps in all; (b) reverse mode, $m$ sweeps in all.](img/autograd-fwd-vs-rev.svg)
 
@@ -521,11 +521,11 @@ For a mapping $\mathbf{f} : \mathbb{R}^n \to \mathbb{R}^m$ with $m \times n$ Jac
 
 PyTorch provides `torch.func.vjp`, `torch.func.jvp`, `torch.func.jacrev`, and `torch.func.jacfwd`.
 
-A scalar loss function has $m = 1$ output and $n$ parameters, so its Jacobian is a single row $\nabla_{\mathbf{w}} L^\top$. Reverse mode (*backpropagation*) computes all $n$ components of the gradient in *one sweep*, whereas forward mode would require $n$ sweeps, which explains why reverse mode is universal for training deep networks.
+A scalar loss function has $m = 1$ output and $n$ parameters, so its Jacobian is a single row $\nabla\_{\mathbf{w}} L^\top$. Reverse mode (*backpropagation*) computes all $n$ components of the gradient in *one sweep*, whereas forward mode would require $n$ sweeps, which explains why reverse mode is universal for training deep networks.
 
 ### Summary <a id="summary-5" name="summary-5"></a>
 
-Automatic differentiation traces the elementary operations of a forward pass into a computational graph and applies local derivative rules in reverse to compute exact gradients, reproducing $\nabla_{\mathbf{w}} L = (2, 4)$ on our line model without hand-written derivative code. Detaching an intermediate value severs its history so backpropagation treats it as a constant, while disabling gradient tracking keeps parameter updates and inference evaluations off the graph and avoids caching forward activations. Because the graph records the operations that actually executed on a given input, autograd differentiates seamlessly through Python loops and conditionals. Finally, one forward-mode sweep computes a Jacobian--vector product $\mathbf{J}\mathbf{d}$ (one column per basis seed) whereas one reverse-mode sweep computes a vector--Jacobian product $\mathbf{J}^\top\mathbf{v}$ (one row per basis seed), so for a scalar loss ($m = 1$) a single reverse sweep yields the entire $n$-parameter gradient.
+Automatic differentiation traces the elementary operations of a forward pass into a computational graph and applies local derivative rules in reverse to compute exact gradients, reproducing $\nabla\_{\mathbf{w}} L = (2, 4)$ on our line model without hand-written derivative code. Detaching an intermediate value severs its history so backpropagation treats it as a constant, while disabling gradient tracking keeps parameter updates and inference evaluations off the graph and avoids caching forward activations. Because the graph records the operations that actually executed on a given input, autograd differentiates seamlessly through Python loops and conditionals. Finally, one forward-mode sweep computes a Jacobian--vector product $\mathbf{J}\mathbf{d}$ (one column per basis seed) whereas one reverse-mode sweep computes a vector--Jacobian product $\mathbf{J}^\top\mathbf{v}$ (one row per basis seed), so for a scalar loss ($m = 1$) a single reverse sweep yields the entire $n$-parameter gradient.
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
@@ -665,7 +665,7 @@ The set of all possible outcomes of a random experiment is its *sample space* $\
 
 * **Nonnegativity:** $P(\mathcal{A}) \geq 0$;
 * **Normalization:** $P(\mathcal{S}) = 1$;
-* **Countable additivity:** for mutually exclusive events $\mathcal{A}_1, \mathcal{A}_2, \ldots$ ($\mathcal{A}_i \cap \mathcal{A}_j = \emptyset$ for $i \neq j$), $P(\bigcup_i \mathcal{A}_i) = \sum_i P(\mathcal{A}_i)$.
+* **Countable additivity:** for mutually exclusive events $\mathcal{A}\_1, \mathcal{A}\_2, \ldots$ ($\mathcal{A}\_i \cap \mathcal{A}\_j = \emptyset$ for $i \neq j$), $P(\bigcup\_i \mathcal{A}\_i) = \sum\_i P(\mathcal{A}\_i)$.
 
 From these axioms follow the complement rule $P(\mathcal{A}') = 1 - P(\mathcal{A})$, $P(\emptyset) = 0$, and the inclusion--exclusion formula (Figure: Two events $\mathcal{A}$ and $\mathcal{B}$ in a sample space…):
 
@@ -677,7 +677,7 @@ $$P(\mathcal{A} \cup \mathcal{B}) = P(\mathcal{A}) + P(\mathcal{B}) - P(\mathcal
 
 #### Random Variables and Distributions <a id="random-variables-and-distributions" name="random-variables-and-distributions"></a>
 
-A *random variable* $X$ maps outcomes in $\mathcal{S}$ to numerical values (for example, the number of heads in $100$ coin tosses maps $2^{100}$ sequences to $\\{0, \ldots, 100\\}$). A *discrete* random variable assigns probability mass $P(X = v)$ to each value $v$ (its *distribution* $P(X)$). A *continuous* random variable (such as a person's exact height) is described instead by a *probability density* $p(x)$ (Figure: A discrete random variable puts probability on individual values…), where the probability of landing in $[a, b]$ is the area under the density curve, $P(a \leq X \leq b) = \int_a^b p(x)\\,dx$ ([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)).
+A *random variable* $X$ maps outcomes in $\mathcal{S}$ to numerical values (for example, the number of heads in $100$ coin tosses maps $2^{100}$ sequences to $\\{0, \ldots, 100\\}$). A *discrete* random variable assigns probability mass $P(X = v)$ to each value $v$ (its *distribution* $P(X)$). A *continuous* random variable (such as a person's exact height) is described instead by a *probability density* $p(x)$ (Figure: A discrete random variable puts probability on individual values…), where the probability of landing in $[a, b]$ is the area under the density curve, $P(a \leq X \leq b) = \int\_a^b p(x)\\,dx$ ([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)).
 
 ![A discrete random variable puts probability on individual values (left). A continuous random variable has a density, and the probability of an interval is the area under the density (right).](img/probability-density.svg)
 
@@ -694,11 +694,11 @@ The *joint distribution* $P(X = x, Y = y)$ of two random variables gives the pro
 
 Summing out one variable recovers the *marginal distribution* of the other (*marginalization*, Figure: A joint distribution $P(X, Y)$ as a table):
 
-$$P(X = x) = \sum_y P(X = x, Y = y),$$
+$$P(X = x) = \sum\_y P(X = x, Y = y),$$
 
 so $P(\textrm{rain}) = 0.25 + 0.05 = 0.30$ and $P(\textrm{umbrella}) = 0.25 + 0.10 = 0.35$.
 
-![A joint distribution $P(X, Y)$ as a table. Summing a row or a column gives a marginal distribution. Dividing a row by its sum gives a conditional distribution, here $P(Y \mid X = x_2)$.](img/probability-joint-grid.svg)
+![A joint distribution $P(X, Y)$ as a table. Summing a row or a column gives a marginal distribution. Dividing a row by its sum gives a conditional distribution, here $P(Y \mid X = x\_2)$.](img/probability-joint-grid.svg)
 
 <a id="fig_prob_joint" name="fig_prob_joint"></a>
 
@@ -714,11 +714,11 @@ Successive coin tosses are independent, whereas rain and umbrellas are not ($0.2
 
 The *expectation* (or *mean*) of a discrete random variable $X$ is its probability-weighted average:
 
-$$\mathbb{E}[X] = \sum_x x \\, P(X = x),$$
+$$\mathbb{E}[X] = \sum\_x x \\, P(X = x),$$
 
-and for any function $f$, $\mathbb{E}[f(X)] = \sum_x f(x)\\,P(X = x)$. For an investment returning $0\times$ with probability $0.5$, $2\times$ with probability $0.4$, and $10\times$ with probability $0.1$, $\mathbb{E}[X] = 0.5(0) + 0.4(2) + 0.1(10) = 1.8$. For a coin-toss indicator $X = \mathbf{1}(\textrm{heads}) \in \\{0, 1\\}$, $\mathbb{E}[X] = 1\cdot p + 0\cdot(1-p) = p$.
+and for any function $f$, $\mathbb{E}[f(X)] = \sum\_x f(x)\\,P(X = x)$. For an investment returning $0\times$ with probability $0.5$, $2\times$ with probability $0.4$, and $10\times$ with probability $0.1$, $\mathbb{E}[X] = 0.5(0) + 0.4(2) + 0.1(10) = 1.8$. For a coin-toss indicator $X = \mathbf{1}(\textrm{heads}) \in \\{0, 1\\}$, $\mathbb{E}[X] = 1\cdot p + 0\cdot(1-p) = p$.
 
-Expectation is always *linear*: $\mathbb{E}[aX + bY] = a\\,\mathbb{E}[X] + b\\,\mathbb{E}[Y]$ holds whether or not $X$ and $Y$ are independent. Consequently, the sample frequency $\hat{p} = \frac{1}{n}\sum_{i=1}^n X_i$ satisfies $\mathbb{E}[\hat{p}] = \frac{1}{n}\sum_{i=1}^n \mathbb{E}[X_i] = p$, making $\hat{p}$ an *unbiased* estimator of $p$.
+Expectation is always *linear*: $\mathbb{E}[aX + bY] = a\\,\mathbb{E}[X] + b\\,\mathbb{E}[Y]$ holds whether or not $X$ and $Y$ are independent. Consequently, the sample frequency $\hat{p} = \frac{1}{n}\sum\_{i=1}^n X\_i$ satisfies $\mathbb{E}[\hat{p}] = \frac{1}{n}\sum\_{i=1}^n \mathbb{E}[X\_i] = p$, making $\hat{p}$ an *unbiased* estimator of $p$.
 
 #### Variance and Sums of Independent Variables <a id="variance-and-sums-of-independent-variables" name="variance-and-sums-of-independent-variables"></a>
 
@@ -728,22 +728,22 @@ $$\textrm{Var}(X) = \mathbb{E}\left[(X - \mu)^2\right] = \mathbb{E}[X^2] - \mu^2
 
 For our investment, $\mathbb{E}[X^2] = 0.5(0) + 0.4(4) + 0.1(100) = 11.6$, so $\textrm{Var}(X) = 11.6 - 1.8^2 = 8.36$ ($\sigma \approx 2.9$). For a single coin-toss indicator $X \in \\{0, 1\\}$, $X^2 = X$, so $\textrm{Var}(X) = p - p^2 = p(1 - p)$, which reaches its maximum $1/4$ at $p = 0.5$. When estimating variance from $n$ observations around their sample mean as in [Section 1.2](06_chapter_preliminaries-01-data-manipulation.md#sec_pandas), dividing by $n - 1$ (*Bessel's correction*) compensates for the slight downward bias of dividing by $n$.
 
-For a sum of two random variables, expanding $\mathbb{E}[(X - \mu_X + Y - \mu_Y)^2]$ gives
+For a sum of two random variables, expanding $\mathbb{E}[(X - \mu\_X + Y - \mu\_Y)^2]$ gives
 
 $$
 \begin{aligned}
 \textrm{Var}(X + Y) &= \textrm{Var}(X) + \textrm{Var}(Y) + 2\\,\textrm{Cov}(X, Y), \\
-\textrm{Cov}(X, Y) &= \mathbb{E}\left[(X - \mu_X)(Y - \mu_Y)\right],
+\textrm{Cov}(X, Y) &= \mathbb{E}\left[(X - \mu\_X)(Y - \mu\_Y)\right],
 \end{aligned}
 $$
 
-where the *covariance* $\textrm{Cov}(X, Y)$ and dimensionless *correlation* $\rho = \textrm{Cov}(X, Y)/(\sigma_X\sigma_Y) \in [-1, 1]$ measure linear co-movement (Figure: Samples of three pairs of random variables, with positive, near-zero…). More generally, for a random vector $\mathbf{x} \in \mathbb{R}^d$ with mean $\boldsymbol{\mu} = \mathbb{E}[\mathbf{x}]$, collecting all pairwise covariances $\Sigma_{ij} = \textrm{Cov}(x_i, x_j)$ forms the symmetric $d \times d$ *covariance matrix* $\boldsymbol{\Sigma} = \mathbb{E}[(\mathbf{x}-\boldsymbol{\mu})(\mathbf{x}-\boldsymbol{\mu})^\top]$, and any linear combination $\mathbf{v}^\top\mathbf{x}$ has variance $\textrm{Var}(\mathbf{v}^\top\mathbf{x}) = \mathbf{v}^\top\boldsymbol{\Sigma}\mathbf{v}$.
+where the *covariance* $\textrm{Cov}(X, Y)$ and dimensionless *correlation* $\rho = \textrm{Cov}(X, Y)/(\sigma\_X\sigma\_Y) \in [-1, 1]$ measure linear co-movement (Figure: Samples of three pairs of random variables, with positive, near-zero…). More generally, for a random vector $\mathbf{x} \in \mathbb{R}^d$ with mean $\boldsymbol{\mu} = \mathbb{E}[\mathbf{x}]$, collecting all pairwise covariances $\Sigma\_{ij} = \textrm{Cov}(x\_i, x\_j)$ forms the symmetric $d \times d$ *covariance matrix* $\boldsymbol{\Sigma} = \mathbb{E}[(\mathbf{x}-\boldsymbol{\mu})(\mathbf{x}-\boldsymbol{\mu})^\top]$, and any linear combination $\mathbf{v}^\top\mathbf{x}$ has variance $\textrm{Var}(\mathbf{v}^\top\mathbf{x}) = \mathbf{v}^\top\boldsymbol{\Sigma}\mathbf{v}$.
 
 ![Samples of three pairs of random variables, with positive, near-zero, and negative covariance.](img/probability-covariance.svg)
 
 <a id="fig_prob_covariance" name="fig_prob_covariance"></a>
 
-When $X$ and $Y$ are *independent*, their expectation factorizes so $\textrm{Cov}(X, Y) = \mathbb{E}[X - \mu_X]\mathbb{E}[Y - \mu_Y] = 0$, and **variances of independent variables add**:
+When $X$ and $Y$ are *independent*, their expectation factorizes so $\textrm{Cov}(X, Y) = \mathbb{E}[X - \mu\_X]\mathbb{E}[Y - \mu\_Y] = 0$, and **variances of independent variables add**:
 
 $$\textrm{Var}(X + Y) = \textrm{Var}(X) + \textrm{Var}(Y).$$
 
@@ -802,7 +802,7 @@ Restricting attention to outcomes where $X = x$ ($P(X = x) \gt  0$) and renormal
 
 $$P(Y = y \mid X = x) = \frac{P(X = x, Y = y)}{P(X = x)} \quad \Longrightarrow \quad P(X, Y) = P(Y \mid X) P(X).$$
 
-In our weather table, conditioning on rain rescales the rain row $(0.25, 0.05)$ by $0.30$ to give $P(\textrm{umbrella} \mid \textrm{rain}) = 0.25/0.30 \approx 0.83$ (versus $0.35$ unconditionally). Writing the joint probability in both orders, $P(X, Y) = P(Y \mid X)P(X) = P(X \mid Y)P(Y)$, and dividing by $P(Y) = \sum_x P(Y \mid X = x)P(X = x)$ yields *Bayes' theorem* (Bayes, 1763):
+In our weather table, conditioning on rain rescales the rain row $(0.25, 0.05)$ by $0.30$ to give $P(\textrm{umbrella} \mid \textrm{rain}) = 0.25/0.30 \approx 0.83$ (versus $0.35$ unconditionally). Writing the joint probability in both orders, $P(X, Y) = P(Y \mid X)P(X) = P(X \mid Y)P(Y)$, and dividing by $P(Y) = \sum\_x P(Y \mid X = x)P(X = x)$ yields *Bayes' theorem* (Bayes, 1763):
 
 $$P(X \mid Y) = \frac{P(Y \mid X) P(X)}{P(Y)}.$$
 
@@ -816,16 +816,16 @@ Two variables $X$ and $Y$ are *conditionally independent* given $Z$ ($X \perp Y 
 
 #### Example: Diagnostic Testing <a id="subsec_probability_hiv_app" name="subsec_probability_hiv_app"></a>
 
-Suppose a patient takes an HIV screening test $D_1 \in \\{0, 1\\}$ with true HIV status $H \in \\{0, 1\\}$. The test has $100\\%$ sensitivity and a $1\\%$ false-positive rate:
+Suppose a patient takes an HIV screening test $D\_1 \in \\{0, 1\\}$ with true HIV status $H \in \\{0, 1\\}$. The test has $100\\%$ sensitivity and a $1\\%$ false-positive rate:
 
-| $P(D_1 \mid H)$ | $H=1$ (HIV) | $H=0$ (healthy) |
+| $P(D\_1 \mid H)$ | $H=1$ (HIV) | $H=0$ (healthy) |
 |:--|--:|--:|
-| test positive, $D_1 = 1$ | 1.00 | 0.01 |
-| test negative, $D_1 = 0$ | 0.00 | 0.99 |
+| test positive, $D\_1 = 1$ | 1.00 | 0.01 |
+| test negative, $D\_1 = 0$ | 0.00 | 0.99 |
 
-If the population prevalence is $P(H = 1) = 0.0015$ ($P(H = 0) = 0.9985$) and the patient tests positive ($D_1 = 1$), marginalizing gives $P(D_1 = 1) = 0.01(0.9985) + 1(0.0015) = 0.011485$, and Bayes' theorem gives
+If the population prevalence is $P(H = 1) = 0.0015$ ($P(H = 0) = 0.9985$) and the patient tests positive ($D\_1 = 1$), marginalizing gives $P(D\_1 = 1) = 0.01(0.9985) + 1(0.0015) = 0.011485$, and Bayes' theorem gives
 
-$$P(H = 1 \mid D_1 = 1) = \frac{P(D_1=1 \mid H=1) P(H=1)}{P(D_1=1)} = \frac{0.0015}{0.011485} = 0.1306.$$
+$$P(H = 1 \mid D\_1 = 1) = \frac{P(D\_1=1 \mid H=1) P(H=1)}{P(D\_1=1)} = \frac{0.0015}{0.011485} = 0.1306.$$
 
 Out of $10{,}000$ people (Figure: The HIV test applied to 10,000 people), all $15$ infected people test positive, but so do $1\\%$ of the $9{,}985$ healthy people ($\approx 100$ false alarms), leaving only $15 / 115 \approx 13\\%$ of positive tests truly infected.
 
@@ -833,9 +833,9 @@ Out of $10{,}000$ people (Figure: The HIV test applied to 10,000 people), all $1
 
 <a id="fig_prob_natural_freq" name="fig_prob_natural_freq"></a>
 
-Now suppose a follow-up test $D_2$ (with $P(D_2 = 1 \mid H = 1) = 0.98$ and false-positive rate $P(D_2 = 1 \mid H = 0) = 0.03$) also comes back positive. Assuming $D_1$ and $D_2$ are conditionally independent given $H$, the joint false-positive rate drops to $0.01 \cdot 0.03 = 0.0003$ while sensitivity is $1 \cdot 0.98 = 0.98$. Marginalizing gives $P(D_1 = 1, D_2 = 1) = 0.0003(0.9985) + 0.98(0.0015) = 0.00176955$, and Bayes' theorem raises the posterior probability of infection (Figure: The probability that the patient has HIV: the prior, after one…) to
+Now suppose a follow-up test $D\_2$ (with $P(D\_2 = 1 \mid H = 1) = 0.98$ and false-positive rate $P(D\_2 = 1 \mid H = 0) = 0.03$) also comes back positive. Assuming $D\_1$ and $D\_2$ are conditionally independent given $H$, the joint false-positive rate drops to $0.01 \cdot 0.03 = 0.0003$ while sensitivity is $1 \cdot 0.98 = 0.98$. Marginalizing gives $P(D\_1 = 1, D\_2 = 1) = 0.0003(0.9985) + 0.98(0.0015) = 0.00176955$, and Bayes' theorem raises the posterior probability of infection (Figure: The probability that the patient has HIV: the prior, after one…) to
 
-$$P(H = 1 \mid D_1 = 1, D_2 = 1) = \frac{0.98 \cdot 0.0015}{0.00176955} = 0.8307.$$
+$$P(H = 1 \mid D\_1 = 1, D\_2 = 1) = \frac{0.98 \cdot 0.0015}{0.00176955} = 0.8307.$$
 
 Simulating two million virtual patients yields an empirical fraction around $0.82\text{--}0.83$, within two $\pm 0.006$ standard errors ($\sqrt{0.83 \cdot 0.17 / 3500}$) of the exact value $0.8307$ across the $\approx 3{,}500$ double-positive patients:
 
@@ -862,13 +862,13 @@ Probability reasons forward from a model to the likelihood of outcomes, whereas 
 1. **Portfolio return and risk.** Assume that you manage a portfolio of
    $n$ stocks whose returns $\mathbf{s} \in \mathbb{R}^n$ are random with
    mean $\boldsymbol{\mu} = \mathbb{E}[\mathbf{s}]$ and covariance matrix
-   $\boldsymbol{\Sigma}$. You invest a fraction $\alpha_i \geq 0$ of your
-   capital in stock $i$, with $\sum_i \alpha_i = 1$.
+   $\boldsymbol{\Sigma}$. You invest a fraction $\alpha\_i \geq 0$ of your
+   capital in stock $i$, with $\sum\_i \alpha\_i = 1$.
     1. Compute the expected return and the variance of the return of the
        portfolio $\boldsymbol{\alpha}$.
     1. Assume that every stock has variance $\sigma^2$ and that every pair
        of distinct stocks has correlation $\rho \geq 0$. Compute the
-       variance of the equally weighted portfolio $\alpha_i = 1/n$ and its
+       variance of the equally weighted portfolio $\alpha\_i = 1/n$ and its
        limit as $n \to \infty$. Compare the case $\rho = 0$
        with [Eq. 1.6.1](#eq_prob_var_phat).
     1. (Optional.) Formulate an optimization problem that maximizes the
@@ -902,9 +902,9 @@ Probability reasons forward from a model to the likelihood of outcomes, whereas 
     1. The two accuracies are measured on the same images, so they are not
        independent. Suppose that the classifiers disagree on 300 images,
        A being correct on 175 of them and B on 125. For image $i$, let
-       $Z_i = 1$ if only A is correct, $Z_i = -1$ if only B is correct, and
-       $Z_i = 0$ otherwise, so that the difference in accuracy is the average
-       of the $Z_i$. Compute the standard error of this average and compare
+       $Z\_i = 1$ if only A is correct, $Z\_i = -1$ if only B is correct, and
+       $Z\_i = 0$ otherwise, so that the difference in accuracy is the average
+       of the $Z\_i$. Compute the standard error of this average and compare
        it with your answer to the previous part.
     1. Use $\textrm{Var}(X - Y) = \textrm{Var}(X) + \textrm{Var}(Y) - 2\\,\textrm{Cov}(X, Y)$
        to explain the difference. What sign does the covariance between the
@@ -915,9 +915,9 @@ Probability reasons forward from a model to the likelihood of outcomes, whereas 
    of Figure: Conditioning changes dependence.
     1. Write the joint probability $P(X, Y, Z)$ as a product of factors that
        each involve at most two of the variables.
-    1. Generalize to a sequence $X_1, \ldots, X_T$ in which each $X_t$
-       depends on the earlier variables only through $X_{t-1}$. How many
-       numbers specify the joint distribution if every $X_t$ takes $k$
+    1. Generalize to a sequence $X\_1, \ldots, X\_T$ in which each $X\_t$
+       depends on the earlier variables only through $X\_{t-1}$. How many
+       numbers specify the joint distribution if every $X\_t$ takes $k$
        values, compared with an arbitrary joint distribution of $T$ such
        variables?
 
@@ -935,14 +935,14 @@ Probability reasons forward from a model to the likelihood of outcomes, whereas 
    healthy patients. Either test on its own has a false positive rate of
    10% and a false negative rate of 1%:
 
-   $$P(D_i = 1 \mid H = 0) = 0.1, \quad P(D_i = 0 \mid H = 1) = 0.01 \quad \textrm{for } i = 1, 2.$$
+   $$P(D\_i = 1 \mid H = 0) = 0.1, \quad P(D\_i = 0 \mid H = 1) = 0.01 \quad \textrm{for } i = 1, 2.$$
 
    For $H = 1$, the joint distribution factorizes as
-   $P(D_1, D_2 \mid H = 1) = P(D_1 \mid H = 1)\\, P(D_2 \mid H = 1)$. For
+   $P(D\_1, D\_2 \mid H = 1) = P(D\_1 \mid H = 1)\\, P(D\_2 \mid H = 1)$. For
    $H = 0$, the outcomes are coupled through
-   $P(D_1 = D_2 = 1 \mid H = 0) = 0.02$. The baseline probability is
+   $P(D\_1 = D\_2 = 1 \mid H = 0) = 0.02$. The baseline probability is
    $P(H = 1) = 0.0015$ as before.
-    1. Work out the joint probability table for $D_1$ and $D_2$ given
+    1. Work out the joint probability table for $D\_1$ and $D\_2$ given
        $H = 0$.
     1. Derive the probability that the patient has HIV after the first
        test returns positive, before the second test is run.

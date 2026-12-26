@@ -22,29 +22,29 @@ import torch
 
 To estimate a house's sale price from its area (in square meters) and age (in years), we collect a *training dataset* of historical sales. Each house in that record is an *example* (or *data point*, *sample*, or *instance*). The quantity we aim to predict, here the price, is the *label* (or *target*), while the measurable attributes on which we base the prediction (area and age) are the *features* (or *covariates*).
 
-Suppose our dataset contains $n$ examples. We index them by $i \in \\{1, \ldots, n\\}$, writing $\mathbf{x}^{(i)} = (x_1^{(i)}, x_2^{(i)})^\top \in \mathbb{R}^2$ for the feature vector of the $i^{\textrm{th}}$ house and $y^{(i)} \in \mathbb{R}$ for its observed sale price. More generally, when each example is described by $d$ features, $\mathbf{x}^{(i)} \in \mathbb{R}^d$, and the full dataset is the collection of pairs $\\{(\mathbf{x}^{(1)}, y^{(1)}), \ldots, (\mathbf{x}^{(n)}, y^{(n)})\\}$.
+Suppose our dataset contains $n$ examples. We index them by $i \in \\{1, \ldots, n\\}$, writing $\mathbf{x}^{(i)} = (x\_1^{(i)}, x\_2^{(i)})^\top \in \mathbb{R}^2$ for the feature vector of the $i^{\textrm{th}}$ house and $y^{(i)} \in \mathbb{R}$ for its observed sale price. More generally, when each example is described by $d$ features, $\mathbf{x}^{(i)} \in \mathbb{R}^d$, and the full dataset is the collection of pairs $\\{(\mathbf{x}^{(1)}, y^{(1)}), \ldots, (\mathbf{x}^{(n)}, y^{(n)})\\}$.
 
 #### The Linear Model <a id="subsec_linear_model" name="subsec_linear_model"></a>
 
 Every supervised learning method starts with a *model class*: a parameterized family of functions mapping features to predictions. The linear assumption posits that the target can be approximated by a weighted sum of the features plus an offset:
 
-$$\textrm{price} = w_{\textrm{area}} \cdot \textrm{area} + w_{\textrm{age}} \cdot \textrm{age} + b.$$
+$$\textrm{price} = w\_{\textrm{area}} \cdot \textrm{area} + w\_{\textrm{age}} \cdot \textrm{age} + b.$$
 
 <p align="right">(2.1.1)</p>
 
 <a id="eq_price-area" name="eq_price-area"></a>
 
-Here $w_{\textrm{area}}$ and $w_{\textrm{age}}$ are the *weights*, and $b$ is the *bias* (also called the *offset* or *intercept*). Each weight sets the marginal influence of its feature—how much the predicted price changes per extra square meter of floor space, holding age fixed—while the bias $b$ anchors the prediction when all features are zero. Even if no real house has zero area, keeping $b$ is essential: without it, the fitted plane is forced to pass through the origin, severely restricting the functions our model can express. Strictly speaking, [Eq. 2.1.1](#eq_price-area) is an *affine* function of the features (a linear map plus a constant translation), though machine learning universally refers to it as a linear model.
+Here $w\_{\textrm{area}}$ and $w\_{\textrm{age}}$ are the *weights*, and $b$ is the *bias* (also called the *offset* or *intercept*). Each weight sets the marginal influence of its feature—how much the predicted price changes per extra square meter of floor space, holding age fixed—while the bias $b$ anchors the prediction when all features are zero. Even if no real house has zero area, keeping $b$ is essential: without it, the fitted plane is forced to pass through the origin, severely restricting the functions our model can express. Strictly speaking, [Eq. 2.1.1](#eq_price-area) is an *affine* function of the features (a linear map plus a constant translation), though machine learning universally refers to it as a linear model.
 
 With $d$ features, the model's prediction $\hat{y}$ (where the hat distinguishes an estimate from the observed label $y$) takes the form
 
-$$\hat{y} = w_1 x_1 + \cdots + w_d x_d + b = \mathbf{w}^\top \mathbf{x} + b,$$
+$$\hat{y} = w\_1 x\_1 + \cdots + w\_d x\_d + b = \mathbf{w}^\top \mathbf{x} + b,$$
 
 <p align="right">(2.1.2)</p>
 
 <a id="eq_linreg-y" name="eq_linreg-y"></a>
 
-where $\mathbf{w} = (w_1, \ldots, w_d)^\top \in \mathbb{R}^d$ collects the weights into a single column vector. Whenever we evaluate the model across all $n$ examples at once, we stack the feature vectors $\mathbf{x}^{(i)}$ as the rows of the *design matrix* $\mathbf{X} \in \mathbb{R}^{n \times d}$ and the predictions $\hat{y}^{(i)}$ into the column vector $\hat{\mathbf{y}} \in \mathbb{R}^n$:
+where $\mathbf{w} = (w\_1, \ldots, w\_d)^\top \in \mathbb{R}^d$ collects the weights into a single column vector. Whenever we evaluate the model across all $n$ examples at once, we stack the feature vectors $\mathbf{x}^{(i)}$ as the rows of the *design matrix* $\mathbf{X} \in \mathbb{R}^{n \times d}$ and the predictions $\hat{y}^{(i)}$ into the column vector $\hat{\mathbf{y}} \in \mathbb{R}^n$:
 
 $$\hat{\mathbf{y}} = \mathbf{X} \mathbf{w} + b,$$
 
@@ -78,16 +78,16 @@ To score $(\mathbf{w}, b)$ across the entire training set of $n$ examples, we av
 
 $$
 \begin{aligned}
-L(\mathbf{w}, b) &= \frac{1}{n} \sum_{i=1}^n l^{(i)}(\mathbf{w}, b) = \frac{1}{n} \sum_{i=1}^n \frac{1}{2}\left(\mathbf{w}^\top \mathbf{x}^{(i)} + b - y^{(i)}\right)^2 \\
-&= \frac{1}{2n} \\|\mathbf{X}\mathbf{w} + b - \mathbf{y}\\|_2^2.
+L(\mathbf{w}, b) &= \frac{1}{n} \sum\_{i=1}^n l^{(i)}(\mathbf{w}, b) = \frac{1}{n} \sum\_{i=1}^n \frac{1}{2}\left(\mathbf{w}^\top \mathbf{x}^{(i)} + b - y^{(i)}\right)^2 \\
+&= \frac{1}{2n} \\|\mathbf{X}\mathbf{w} + b - \mathbf{y}\\|\_2^2.
 \end{aligned}
 $$
 
 Dividing by $n$ puts the objective on a per-example scale, so that doubling the dataset size does not double the numerical magnitude of the loss or its gradients. Training the model means solving the optimization problem
 
-$$\mathbf{w}^\ast, b^\ast = \mathop{\mathrm{argmin}}_{\mathbf{w},\\, b}\  L(\mathbf{w}, b).$$
+$$\mathbf{w}^\ast, b^\ast = \mathop{\mathrm{argmin}}\_{\mathbf{w},\\, b}\  L(\mathbf{w}, b).$$
 
-Because errors are squared, a prediction off by $10$ incurs a hundred times the penalty of a prediction off by $1$, so a single corrupted label can dominate the fit. To see how severely, let us place twenty points on the line $y = 2x$, corrupt a single label to $y^{(6)} = 10{,}000$ (as a data-entry typo might), and fit a line through the origin $\hat{y} = wx$ in two ways: first by the closed-form squared-loss minimizer $w = \sum_i x^{(i)} y^{(i)} / \sum_i (x^{(i)})^2$, and second by minimizing the *mean absolute error* $\frac{1}{n}\sum_i |w x^{(i)} - y^{(i)}|$ over a fine grid of candidate slopes:
+Because errors are squared, a prediction off by $10$ incurs a hundred times the penalty of a prediction off by $1$, so a single corrupted label can dominate the fit. To see how severely, let us place twenty points on the line $y = 2x$, corrupt a single label to $y^{(6)} = 10{,}000$ (as a data-entry typo might), and fit a line through the origin $\hat{y} = wx$ in two ways: first by the closed-form squared-loss minimizer $w = \sum\_i x^{(i)} y^{(i)} / \sum\_i (x^{(i)})^2$, and second by minimizing the *mean absolute error* $\frac{1}{n}\sum\_i |w x^{(i)} - y^{(i)}|$ over a fine grid of candidate slopes:
 
 <a id="linear-regression-loss-function" name="linear-regression-loss-function"></a>
 
@@ -119,15 +119,15 @@ How do we find $(\mathbf{w}^\ast, b^\ast)$ when there are $d$ features and $n$ e
 
 First, we can absorb the scalar bias $b$ into the weight vector by appending a constant column of $1$s to the design matrix: each input becomes $(\mathbf{x}^{(i)}, 1)^\top \in \mathbb{R}^{d+1}$ and the parameter vector becomes $(\mathbf{w}, b)^\top \in \mathbb{R}^{d+1}$ (or equivalently, we can center both $\mathbf{X}$ and $\mathbf{y}$ by their sample means; see Exercise [Intercept and centering](#ex_linear-regression-centering)). Writing $\mathbf{X}$ and $\mathbf{w}$ in this augmented notation, the loss is simply
 
-$$L(\mathbf{w}) = \frac{1}{2n} \\|\mathbf{y} - \mathbf{X}\mathbf{w}\\|_2^2.$$
+$$L(\mathbf{w}) = \frac{1}{2n} \\|\mathbf{y} - \mathbf{X}\mathbf{w}\\|\_2^2.$$
 
 We can find its global minimum by pure algebra, completing the square without taking a derivative, whenever $\mathbf{X}^\top\mathbf{X}$ is invertible (which holds if and only if the columns of $\mathbf{X}$ are linearly independent, requiring $n \geq d$). Define $\hat{\mathbf{w}} = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}$, so that $\mathbf{X}^\top\mathbf{X}\hat{\mathbf{w}} = \mathbf{X}^\top\mathbf{y}$. Adding and subtracting $\mathbf{X}\hat{\mathbf{w}}$ inside the norm and expanding the square yields
 
 $$
 \begin{aligned}
-\\|\mathbf{y} - \mathbf{X}\mathbf{w}\\|_2^2
-&= \\|(\mathbf{y} - \mathbf{X}\hat{\mathbf{w}}) + \mathbf{X}(\hat{\mathbf{w}} - \mathbf{w})\\|_2^2 \\
-&= \\|\mathbf{y} - \mathbf{X}\hat{\mathbf{w}}\\|_2^2 + \\|\mathbf{X}(\hat{\mathbf{w}} - \mathbf{w})\\|_2^2 + 2(\mathbf{y} - \mathbf{X}\hat{\mathbf{w}})^\top\mathbf{X}(\hat{\mathbf{w}} - \mathbf{w}).
+\\|\mathbf{y} - \mathbf{X}\mathbf{w}\\|\_2^2
+&= \\|(\mathbf{y} - \mathbf{X}\hat{\mathbf{w}}) + \mathbf{X}(\hat{\mathbf{w}} - \mathbf{w})\\|\_2^2 \\
+&= \\|\mathbf{y} - \mathbf{X}\hat{\mathbf{w}}\\|\_2^2 + \\|\mathbf{X}(\hat{\mathbf{w}} - \mathbf{w})\\|\_2^2 + 2(\mathbf{y} - \mathbf{X}\hat{\mathbf{w}})^\top\mathbf{X}(\hat{\mathbf{w}} - \mathbf{w}).
 \end{aligned}
 $$
 
@@ -139,13 +139,13 @@ Look at the cross term at the end:
 
 $$(\mathbf{y} - \mathbf{X}\hat{\mathbf{w}})^\top\mathbf{X} = (\mathbf{X}^\top\mathbf{y} - \mathbf{X}^\top\mathbf{X}\hat{\mathbf{w}})^\top = \mathbf{0}^\top.$$
 
-It vanishes identically for *every* $\mathbf{w}$. What remains is a sum of two nonnegative squared norms. The first term, $\\|\mathbf{y} - \mathbf{X}\hat{\mathbf{w}}\\|_2^2$, does not depend on $\mathbf{w}$ at all; the second term, $\\|\mathbf{X}(\hat{\mathbf{w}} - \mathbf{w})\\|_2^2$, is zero if and only if $\mathbf{w} = \hat{\mathbf{w}}$ (since $\mathbf{X}$ has full column rank). Thus $\hat{\mathbf{w}}$ is the unique global minimizer. We could reach the same equation via calculus by setting the gradient $\nabla_{\mathbf{w}} L(\mathbf{w}) = -\frac{1}{n}\mathbf{X}^\top(\mathbf{y} - \mathbf{X}\mathbf{w})$ to zero, producing the classic *normal equations*:
+It vanishes identically for *every* $\mathbf{w}$. What remains is a sum of two nonnegative squared norms. The first term, $\\|\mathbf{y} - \mathbf{X}\hat{\mathbf{w}}\\|\_2^2$, does not depend on $\mathbf{w}$ at all; the second term, $\\|\mathbf{X}(\hat{\mathbf{w}} - \mathbf{w})\\|\_2^2$, is zero if and only if $\mathbf{w} = \hat{\mathbf{w}}$ (since $\mathbf{X}$ has full column rank). Thus $\hat{\mathbf{w}}$ is the unique global minimizer. We could reach the same equation via calculus by setting the gradient $\nabla\_{\mathbf{w}} L(\mathbf{w}) = -\frac{1}{n}\mathbf{X}^\top(\mathbf{y} - \mathbf{X}\mathbf{w})$ to zero, producing the classic *normal equations*:
 
 $$\mathbf{X}^\top \mathbf{X}\\, \mathbf{w}^\ast = \mathbf{X}^\top \mathbf{y}, \qquad \textrm{or} \qquad \mathbf{w}^\ast = (\mathbf{X}^\top \mathbf{X})^{-1}\mathbf{X}^\top \mathbf{y}.$$
 
 When the columns of $\mathbf{X}$ are linearly dependent (for instance, when two features are redundant or when $d \gt  n$), $\mathbf{X}^\top\mathbf{X}$ is singular: a least-squares minimizer still exists, but infinitely many weight vectors achieve the same minimum loss (Exercise [Singular design matrix](#ex_linear-regression-singular-design-matrix)).
 
-In code, you should almost never form $(\mathbf{X}^\top\mathbf{X})^{-1}$ explicitly; dedicated least-squares solvers (`lstsq`) use QR or SVD factorizations that are far more numerically stable at a similar cost. Let us verify the normal equations on the three-point line model from [Section 1.4](06_chapter_preliminaries-02-calculus.md#sec_calculus) with inputs $0, 1, 2$, labels $1, 1, 0$, and augmented rows $(1, \textrm{input})$, so that $\hat{\mathbf{w}} = (w_1, w_2)^\top = (7/6, -1/2)^\top$ holds the intercept first and the slope second. We also check that the residual vector $\mathbf{r} = \mathbf{X}\hat{\mathbf{w}} - \mathbf{y} = (1/6, -1/3, 1/6)^\top$ satisfies $\mathbf{X}^\top\mathbf{r} = \mathbf{0}$ up to `float32` precision:
+In code, you should almost never form $(\mathbf{X}^\top\mathbf{X})^{-1}$ explicitly; dedicated least-squares solvers (`lstsq`) use QR or SVD factorizations that are far more numerically stable at a similar cost. Let us verify the normal equations on the three-point line model from [Section 1.4](06_chapter_preliminaries-02-calculus.md#sec_calculus) with inputs $0, 1, 2$, labels $1, 1, 0$, and augmented rows $(1, \textrm{input})$, so that $\hat{\mathbf{w}} = (w\_1, w\_2)^\top = (7/6, -1/2)^\top$ holds the intercept first and the slope second. We also check that the residual vector $\mathbf{r} = \mathbf{X}\hat{\mathbf{w}} - \mathbf{y} = (1/6, -1/3, 1/6)^\top$ satisfies $\mathbf{X}^\top\mathbf{r} = \mathbf{0}$ up to `float32` precision:
 
 <a id="linear-regression-the-normal-equations" name="linear-regression-the-normal-equations"></a>
 
@@ -167,7 +167,7 @@ Why are these called the *normal* equations? The identity [Eq. 2.1.5](#eq_linreg
 
 <a id="fig_linreg_projection" name="fig_linreg_projection"></a>
 
-Minimizing $\\|\mathbf{y} - \mathbf{X}\mathbf{w}\\|_2^2$ means finding the point $\hat{\mathbf{y}} = \mathbf{X}\hat{\mathbf{w}}$ in the column space of $\mathbf{X}$ that lies closest to $\mathbf{y}$ in Euclidean distance. By elementary geometry, the closest point in a flat subspace is the *orthogonal projection* of $\mathbf{y}$ onto that subspace: the unique point whose difference vector $\mathbf{y} - \mathbf{X}\hat{\mathbf{w}}$ is perpendicular (*normal*) to every column of $\mathbf{X}$. Requiring $\mathbf{y} - \mathbf{X}\hat{\mathbf{w}}$ to be orthogonal to all columns of $\mathbf{X}$ is written $\mathbf{X}^\top(\mathbf{y} - \mathbf{X}\hat{\mathbf{w}}) = \mathbf{0}$, which is none other than the normal equations.
+Minimizing $\\|\mathbf{y} - \mathbf{X}\mathbf{w}\\|\_2^2$ means finding the point $\hat{\mathbf{y}} = \mathbf{X}\hat{\mathbf{w}}$ in the column space of $\mathbf{X}$ that lies closest to $\mathbf{y}$ in Euclidean distance. By elementary geometry, the closest point in a flat subspace is the *orthogonal projection* of $\mathbf{y}$ onto that subspace: the unique point whose difference vector $\mathbf{y} - \mathbf{X}\hat{\mathbf{w}}$ is perpendicular (*normal*) to every column of $\mathbf{X}$. Requiring $\mathbf{y} - \mathbf{X}\hat{\mathbf{w}}$ to be orthogonal to all columns of $\mathbf{X}$ is written $\mathbf{X}^\top(\mathbf{y} - \mathbf{X}\hat{\mathbf{w}}) = \mathbf{0}$, which is none other than the normal equations.
 
 #### Minibatch Stochastic Gradient Descent <a id="subsec_linear-regression-minibatch-sgd" name="subsec_linear-regression-minibatch-sgd"></a>
 
@@ -176,18 +176,18 @@ If linear regression has a one-line analytic solution, why not stop here? Two ob
 1. **Computational scaling:** Forming $\mathbf{X}^\top\mathbf{X} \in \mathbb{R}^{d \times d}$ costs $O(nd^2)$ operations and solving the $d \times d$ system costs $O(d^3)$. When a dataset has millions of examples and a model has millions or billions of parameters, storing or inverting a $d \times d$ matrix is completely out of the question.
 2. **Nonlinearity:** As soon as we replace the squared loss with another objective (like cross-entropy in [Chapter 3](08_chapter_linear-classification.md#chap_classification)) or stack nonlinear hidden layers ([Chapter 4](09_chapter_multilayer-perceptrons.md#chap_perceptrons)), no closed-form solution exists at all.
 
-Instead, we train almost every deep learning model iteratively using *gradient descent* and its stochastic variants. Recall from [Section 1.4](06_chapter_preliminaries-02-calculus.md#sec_calculus) that the gradient $\nabla L(\mathbf{w}, b)$ points in the direction of steepest ascent of the loss. Stepping in the *opposite* direction reduces the loss, yet evaluating the full gradient $\nabla L(\mathbf{w}, b) = \frac{1}{n}\sum_{i=1}^n \nabla l^{(i)}(\mathbf{w}, b)$ requires a pass over all $n$ training examples just to take a single parameter step. When $n = 10^7$, full-batch gradient descent is glacially slow and statistically wasteful, because the average gradient over 100 randomly chosen examples is already a usable estimate of the average over 10 million. How accurate that estimate is depends on the size of the sample, not on the size of the dataset it was drawn from.
+Instead, we train almost every deep learning model iteratively using *gradient descent* and its stochastic variants. Recall from [Section 1.4](06_chapter_preliminaries-02-calculus.md#sec_calculus) that the gradient $\nabla L(\mathbf{w}, b)$ points in the direction of steepest ascent of the loss. Stepping in the *opposite* direction reduces the loss, yet evaluating the full gradient $\nabla L(\mathbf{w}, b) = \frac{1}{n}\sum\_{i=1}^n \nabla l^{(i)}(\mathbf{w}, b)$ requires a pass over all $n$ training examples just to take a single parameter step. When $n = 10^7$, full-batch gradient descent is glacially slow and statistically wasteful, because the average gradient over 100 randomly chosen examples is already a usable estimate of the average over 10 million. How accurate that estimate is depends on the size of the sample, not on the size of the dataset it was drawn from.
 
-*Minibatch stochastic gradient descent* (minibatch SGD) exploits this statistical redundancy. At each step $t$, we draw a small random *minibatch* $\mathcal{B}_t \subset \\{1, \ldots, n\\}$ of $|\mathcal{B}|$ examples, average the loss gradients over $\mathcal{B}_t$ alone, and update the parameters with a positive *learning rate* (step size) $\eta \gt  0$:
+*Minibatch stochastic gradient descent* (minibatch SGD) exploits this statistical redundancy. At each step $t$, we draw a small random *minibatch* $\mathcal{B}\_t \subset \\{1, \ldots, n\\}$ of $|\mathcal{B}|$ examples, average the loss gradients over $\mathcal{B}\_t$ alone, and update the parameters with a positive *learning rate* (step size) $\eta \gt  0$:
 
-$$(\mathbf{w}, b) \leftarrow (\mathbf{w}, b) - \frac{\eta}{|\mathcal{B}|} \sum_{i \in \mathcal{B}_t} \partial_{(\mathbf{w}, b)}\\, l^{(i)}(\mathbf{w}, b).$$
+$$(\mathbf{w}, b) \leftarrow (\mathbf{w}, b) - \frac{\eta}{|\mathcal{B}|} \sum\_{i \in \mathcal{B}\_t} \partial\_{(\mathbf{w}, b)}\\, l^{(i)}(\mathbf{w}, b).$$
 
-Because $\mathcal{B}_t$ is sampled uniformly from the training set, the minibatch gradient is an *unbiased estimator* of the true full-batch gradient, with standard error decaying as $1/\sqrt{|\mathcal{B}|}$. For linear regression under the squared loss [Eq. 2.1.4](#eq_mse), differentiating $l^{(i)} = \frac{1}{2}(\mathbf{w}^\top\mathbf{x}^{(i)} + b - y^{(i)})^2$ explicitly gives the update rule
+Because $\mathcal{B}\_t$ is sampled uniformly from the training set, the minibatch gradient is an *unbiased estimator* of the true full-batch gradient, with standard error decaying as $1/\sqrt{|\mathcal{B}|}$. For linear regression under the squared loss [Eq. 2.1.4](#eq_mse), differentiating $l^{(i)} = \frac{1}{2}(\mathbf{w}^\top\mathbf{x}^{(i)} + b - y^{(i)})^2$ explicitly gives the update rule
 
 $$
 \begin{aligned}
-\mathbf{w} &\leftarrow \mathbf{w} - \frac{\eta}{|\mathcal{B}|} \sum_{i \in \mathcal{B}_t} \mathbf{x}^{(i)} \left(\mathbf{w}^\top \mathbf{x}^{(i)} + b - y^{(i)}\right),\\
-b &\leftarrow b - \frac{\eta}{|\mathcal{B}|} \sum_{i \in \mathcal{B}_t} \left(\mathbf{w}^\top \mathbf{x}^{(i)} + b - y^{(i)}\right).
+\mathbf{w} &\leftarrow \mathbf{w} - \frac{\eta}{|\mathcal{B}|} \sum\_{i \in \mathcal{B}\_t} \mathbf{x}^{(i)} \left(\mathbf{w}^\top \mathbf{x}^{(i)} + b - y^{(i)}\right),\\
+b &\leftarrow b - \frac{\eta}{|\mathcal{B}|} \sum\_{i \in \mathcal{B}\_t} \left(\mathbf{w}^\top \mathbf{x}^{(i)} + b - y^{(i)}\right).
 \end{aligned}
 $$
 
@@ -201,7 +201,7 @@ Look at what each term does: the scalar $\mathbf{w}^\top\mathbf{x}^{(i)} + b - y
 
 How does the trajectory of minibatch SGD compare with full-batch gradient descent? Consider the contours of the empirical loss $L(\mathbf{w})$ around the least-squares solution $\hat{\mathbf{w}}$ (Figure: Full-batch gradient descent (black) marches smoothly along the…). Full-batch gradient descent computes the gradient of $L$ over all $n$ examples at every step, marching smoothly across the elliptic contours into the minimum $\hat{\mathbf{w}}$ (provided $\eta$ is not so large that it overshoots and diverges).
 
-Minibatch SGD follows a different path. Even at the global minimum $\hat{\mathbf{w}}$, where the average gradient across all $n$ examples is zero, individual noisy examples still have nonzero residuals $\hat{y}^{(i)} - y^{(i)} \neq 0$. A random minibatch $\mathcal{B}_t$ almost never has its per-example gradients cancel out to zero. Consequently, at constant learning rate $\eta$, minibatch SGD quickly descends into a small neighborhood of $\hat{\mathbf{w}}$ and then fluctuates perpetually inside a *noise ball* around $\hat{\mathbf{w}}$ whose squared radius scales as $\eta / |\mathcal{B}|$.
+Minibatch SGD follows a different path. Even at the global minimum $\hat{\mathbf{w}}$, where the average gradient across all $n$ examples is zero, individual noisy examples still have nonzero residuals $\hat{y}^{(i)} - y^{(i)} \neq 0$. A random minibatch $\mathcal{B}\_t$ almost never has its per-example gradients cancel out to zero. Consequently, at constant learning rate $\eta$, minibatch SGD quickly descends into a small neighborhood of $\hat{\mathbf{w}}$ and then fluctuates perpetually inside a *noise ball* around $\hat{\mathbf{w}}$ whose squared radius scales as $\eta / |\mathcal{B}|$.
 
 ![Full-batch gradient descent (black) marches smoothly along the gradient of $L$ to the minimum $\hat{\mathbf{w}}$, taking one pass over all $n$ examples per step. Minibatch SGD (color) takes $n/|\mathcal{B}|$ inexpensive steps per pass using noisy gradient estimates, descending rapidly to a small noise ball around $\hat{\mathbf{w}}$; quartering the learning rate (right) shrinks the ball.](img/mdl-linreg-gd-sgd.svg)
 
@@ -211,7 +211,7 @@ Halving $\eta$ or doubling $|\mathcal{B}|$ shrinks that terminal noise ball, and
 
 #### Vectorization for Speed <a id="vectorization-for-speed" name="vectorization-for-speed"></a>
 
-When implementing minibatch updates [Eq. 2.1.6](#eq_linreg_batch_update), you should never loop over the examples $i \in \mathcal{B}_t$ one by one in Python. Instead, we *vectorize* the computation, expressing the entire minibatch forward pass and gradient step as array and matrix operations dispatched to C++/CUDA libraries that run in parallel across SIMD vector units or GPU cores.
+When implementing minibatch updates [Eq. 2.1.6](#eq_linreg_batch_update), you should never loop over the examples $i \in \mathcal{B}\_t$ one by one in Python. Instead, we *vectorize* the computation, expressing the entire minibatch forward pass and gradient step as array and matrix operations dispatched to C++/CUDA libraries that run in parallel across SIMD vector units or GPU cores.
 
 To see the difference firsthand, let us benchmark predicting the labels of $n = 1{,}000$ examples with weights $\mathbf{w} = (2, -3.4)^\top$ and bias $b = 4.2$: first one example at a time in a Python `for` loop, and then for all $1{,}000$ examples at once with a single matrix product `X @ w + b`:
 
@@ -296,9 +296,9 @@ Under this additive Gaussian noise model, given features $\mathbf{x}$, the condi
 
 $$P(y \mid \mathbf{x}) = \frac{1}{\sqrt{2 \pi \sigma^2}} \exp\left(-\frac{1}{2 \sigma^2} (y - \mathbf{w}^\top \mathbf{x} - b)^2\right).$$
 
-According to the principle of *maximum likelihood*, we should choose $(\mathbf{w}, b)$ to maximize the conditional probability density of observing the entire dataset $\\{y^{(1)}, \ldots, y^{(n)}\\}$ given $\\{\mathbf{x}^{(1)}, \ldots, \mathbf{x}^{(n)}\\}$. Assuming the examples are drawn independently, the dataset likelihood factors into the product $\prod_{i=1}^n P(y^{(i)} \mid \mathbf{x}^{(i)})$. Maximizing a positive product is equivalent to minimizing its negative logarithm, the *negative log-likelihood*:
+According to the principle of *maximum likelihood*, we should choose $(\mathbf{w}, b)$ to maximize the conditional probability density of observing the entire dataset $\\{y^{(1)}, \ldots, y^{(n)}\\}$ given $\\{\mathbf{x}^{(1)}, \ldots, \mathbf{x}^{(n)}\\}$. Assuming the examples are drawn independently, the dataset likelihood factors into the product $\prod\_{i=1}^n P(y^{(i)} \mid \mathbf{x}^{(i)})$. Maximizing a positive product is equivalent to minimizing its negative logarithm, the *negative log-likelihood*:
 
-$$-\log P(\mathbf{y} \mid \mathbf{X}) = \sum_{i=1}^n \frac{1}{2} \log(2 \pi \sigma^2) + \frac{1}{2 \sigma^2} \sum_{i=1}^n \left(y^{(i)} - \mathbf{w}^\top \mathbf{x}^{(i)} - b\right)^2.$$
+$$-\log P(\mathbf{y} \mid \mathbf{X}) = \sum\_{i=1}^n \frac{1}{2} \log(2 \pi \sigma^2) + \frac{1}{2 \sigma^2} \sum\_{i=1}^n \left(y^{(i)} - \mathbf{w}^\top \mathbf{x}^{(i)} - b\right)^2.$$
 
 Look closely at the two terms on the right. The first term, $\frac{n}{2}\log(2\pi\sigma^2)$, does not depend on $\mathbf{w}$ or $b$ at all. The second term is simply $\frac{n}{\sigma^2} L(\mathbf{w}, b)$, our mean squared error loss scaled by the positive constant $n/\sigma^2$. Therefore, minimizing the squared error loss produces the *maximum-likelihood estimator* of $(\mathbf{w}, b)$ under independent homoscedastic Gaussian noise, regardless of the value of $\sigma^2$.
 
@@ -315,7 +315,7 @@ The maximum-likelihood connection adds a principled recipe for designing loss fu
 | positive, multiplicative fluctuations (prices) | Gaussian on $\log y$ | squared error on $\log y$ (exercise [Beyond Gaussian noise](#ex_linear-regression-beyond-gaussian-noise)) | mean of $\log y$ |
 | counts (sales, arrivals) | Poisson | $\nu(\mathbf{x}) - y \log \nu(\mathbf{x})$ (exercise [Counting apples](#ex_linear-regression-counting-apples)) | mean of $y$ |
 
-- **Heavy-tailed outliers (Laplace noise $\rightarrow$ $\ell_1$ loss):** If occasional corrupted measurements produce wild outliers, the quadratic growth of $(\hat{y} - y)^2$ lets a single bad data point yank the fitted line toward itself. Modeling the noise with heavier exponential tails via the Laplace distribution $p(\epsilon) = \frac{1}{2\tau}\exp(-|\epsilon|/\tau)$ turns the negative log-likelihood into the *absolute error* ($\ell_1$) loss $|\hat{y} - y|$ (Exercise [Laplace noise](#ex_linear-regression-laplace-noise)), whose gradient has constant magnitude $\pm 1$ no matter how far an outlier sits.
+- **Heavy-tailed outliers (Laplace noise $\rightarrow$ $\ell\_1$ loss):** If occasional corrupted measurements produce wild outliers, the quadratic growth of $(\hat{y} - y)^2$ lets a single bad data point yank the fitted line toward itself. Modeling the noise with heavier exponential tails via the Laplace distribution $p(\epsilon) = \frac{1}{2\tau}\exp(-|\epsilon|/\tau)$ turns the negative log-likelihood into the *absolute error* ($\ell\_1$) loss $|\hat{y} - y|$ (Exercise [Laplace noise](#ex_linear-regression-laplace-noise)), whose gradient has constant magnitude $\pm 1$ no matter how far an outlier sits.
 - **Combining smooth optima with outlier robustness (Huber loss):** Because $|\hat{y} - y|$ has a sharp corner at zero where its derivative jumps between $-1$ and $+1$, practitioners often use the *Huber loss*, which splices a quadratic bowl for small residuals ($|\hat{y} - y| \leq \delta$) onto linear slopes for large residuals ($|\hat{y} - y| \gt  \delta$).
 - **Count data (Poisson noise):** When the target $y \in \\{0, 1, 2, \ldots\\}$ is a discrete count (such as daily customer arrivals), a Poisson likelihood leads to its own convex negative log-likelihood (Exercise [Counting apples](#ex_linear-regression-counting-apples)).
 
@@ -325,7 +325,7 @@ The maximum-likelihood connection adds a principled recipe for designing loss fu
 
 ### Linear Regression as a Neural Network <a id="linear-regression-as-a-neural-network" name="linear-regression-as-a-neural-network"></a>
 
-To connect linear regression to the deep architectures of later chapters, we can draw it as a single-layer neural network (Figure: Linear regression is a single-layer neural network (a single…). The diagram shows the input features $x_1, \ldots, x_d$ as nodes in the *input layer*, each wired with its own synaptic weight $w_1, \ldots, w_d$ into a single computing unit $o_1$ in the *output layer*, which sums the weighted inputs, adds the bias $b$, and emits $\hat{y} = o_1$.
+To connect linear regression to the deep architectures of later chapters, we can draw it as a single-layer neural network (Figure: Linear regression is a single-layer neural network (a single…). The diagram shows the input features $x\_1, \ldots, x\_d$ as nodes in the *input layer*, each wired with its own synaptic weight $w\_1, \ldots, w\_d$ into a single computing unit $o\_1$ in the *output layer*, which sums the weighted inputs, adds the bias $b$, and emits $\hat{y} = o\_1$.
 
 ![Linear regression is a single-layer neural network (a single artificial neuron).](img/singleneuron.svg)
 
@@ -335,7 +335,7 @@ By convention, we count only layers that hold tunable parameters, so linear regr
 
 ### Summary <a id="summary" name="summary"></a>
 
-Linear regression predicts a continuous target via an affine combination of the features, $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w} + b$, and scores misfit by the mean squared error $L(\mathbf{w}, b) = \frac{1}{2n}\\|\mathbf{X}\mathbf{w} + b - \mathbf{y}\\|_2^2$. Geometrically, the closed-form normal equations $\mathbf{X}^\top\mathbf{X}\mathbf{w}^\ast = \mathbf{X}^\top\mathbf{y}$ project $\mathbf{y}$ orthogonally onto the column space of $\mathbf{X}$, but forming and solving that $d \times d$ system costs $O(nd^2 + d^3)$ operations and does not generalize to nonlinear networks. Minibatch stochastic gradient descent instead updates the parameters with vectorized matrix operations on small random batches $\mathcal{B}_t$, descending rapidly in $O(|\mathcal{B}|d)$ work per step to a small noise ball around the optimum. Statistically, minimizing squared error is maximum-likelihood estimation under additive Gaussian noise; replacing the Gaussian model with heavier-tailed or discrete distributions yields alternative losses such as absolute error and the Poisson negative log-likelihood.
+Linear regression predicts a continuous target via an affine combination of the features, $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w} + b$, and scores misfit by the mean squared error $L(\mathbf{w}, b) = \frac{1}{2n}\\|\mathbf{X}\mathbf{w} + b - \mathbf{y}\\|\_2^2$. Geometrically, the closed-form normal equations $\mathbf{X}^\top\mathbf{X}\mathbf{w}^\ast = \mathbf{X}^\top\mathbf{y}$ project $\mathbf{y}$ orthogonally onto the column space of $\mathbf{X}$, but forming and solving that $d \times d$ system costs $O(nd^2 + d^3)$ operations and does not generalize to nonlinear networks. Minibatch stochastic gradient descent instead updates the parameters with vectorized matrix operations on small random batches $\mathcal{B}\_t$, descending rapidly in $O(|\mathcal{B}|d)$ work per step to a small noise ball around the optimum. Statistically, minimizing squared error is maximum-likelihood estimation under additive Gaussian noise; replacing the Gaussian model with heavier-tailed or discrete distributions yields alternative losses such as absolute error and the Poisson negative log-likelihood.
 
 ### Exercises <a id="exercises" name="exercises"></a>
 
@@ -472,7 +472,7 @@ from d2l import torch as d2l
 
 ### Generating the Data <a id="generating-the-data" name="generating-the-data"></a>
 
-To keep visualization effortless while exercising multi-feature matrix algebra, we generate $n = 1{,}000$ training examples with $d = 2$ features. We draw the design matrix $\mathbf{X} \in \mathbb{R}^{1000 \times 2}$ with independent standard normal entries $X_{ij} \sim \mathcal{N}(0, 1)$, and generate the labels from the linear model
+To keep visualization effortless while exercising multi-feature matrix algebra, we generate $n = 1{,}000$ training examples with $d = 2$ features. We draw the design matrix $\mathbf{X} \in \mathbb{R}^{1000 \times 2}$ with independent standard normal entries $X\_{ij} \sim \mathcal{N}(0, 1)$, and generate the labels from the linear model
 
 $$\mathbf{y} = \mathbf{X} \mathbf{w}^\ast + b^\ast + \boldsymbol{\epsilon},$$
 
@@ -520,11 +520,11 @@ print(f'features: ({float(x[0]):.4f}, {float(x[1]):.4f})')
 print(f'label: {float(label):.4f}, noise: {float(eps):.4f}')
 ```
 
-For our first example, verify the math by hand: $2 x_1^{(1)} - 3.4 x_2^{(1)} + 4.2$ matches $y^{(1)}$ up to the tiny $\mathcal{N}(0, 0.01^2)$ perturbation.
+For our first example, verify the math by hand: $2 x\_1^{(1)} - 3.4 x\_2^{(1)} + 4.2$ matches $y^{(1)}$ up to the tiny $\mathcal{N}(0, 0.01^2)$ perturbation.
 
 ### Inspecting the Data <a id="inspecting-the-data" name="inspecting-the-data"></a>
 
-Before fitting any model, let us plot the label $y$ against each feature $x_1$ and $x_2$ individually:
+Before fitting any model, let us plot the label $y$ against each feature $x\_1$ and $x\_2$ individually:
 
 <a id="synthetic-regression-data-inspecting-the-data" name="synthetic-regression-data-inspecting-the-data"></a>
 
@@ -537,7 +537,7 @@ for j, ax in enumerate(axes):
     ax.set_ylabel('$y$' if j == 0 else '')
 ```
 
-Each scatter plot reveals a clear linear trend with the expected sign: $y$ climbs with $x_1$ (slope $+2$) and falls more steeply with $x_2$ (slope $-3.4$). Why does each 2D scatter plot look like a thick band rather than a razor-thin line when $\sigma = 0.01$ is so tiny? Because plotting $y$ against $x_2$ alone ignores each point's variation in $x_1$: the unplotted term $2 x_1$ has standard deviation $2$, which spreads the vertical position of the points across a band several units wide. Viewing marginal 2D projections of a multivariate relationship always folds the unplotted coordinates into apparent vertical scatter.
+Each scatter plot reveals a clear linear trend with the expected sign: $y$ climbs with $x\_1$ (slope $+2$) and falls more steeply with $x\_2$ (slope $-3.4$). Why does each 2D scatter plot look like a thick band rather than a razor-thin line when $\sigma = 0.01$ is so tiny? Because plotting $y$ against $x\_2$ alone ignores each point's variation in $x\_1$: the unplotted term $2 x\_1$ has standard deviation $2$, which spreads the vertical position of the points across a band several units wide. Viewing marginal 2D projections of a multivariate relationship always folds the unplotted coordinates into apparent vertical scatter.
 
 ### Recovering the Parameters <a id="subsec_synthetic-regression-data-recovery" name="subsec_synthetic-regression-data-recovery"></a>
 
@@ -567,14 +567,14 @@ Even with `lstsq` solving the empirical loss to machine precision, $(\hat{\mathb
 
 ### Summary <a id="summary-2" name="summary-2"></a>
 
-Generating synthetic data from a known linear model $\mathbf{y} = \mathbf{X}\mathbf{w}^\ast + b^\ast + \boldsymbol{\epsilon}$ with $\mathbf{w}^\ast = (2, -3.4)^\top$, $b^\ast = 4.2$, and $\sigma = 0.01$ gives us two quantitative checks that real data lack: an irreducible loss floor of $\frac{1}{2}\sigma^2 = 5 \times 10^{-5}$ and known ground-truth parameters. Plotting $y$ against a single coordinate $x_j$ folds the variation of the unplotted features into the vertical spread, turning a nearly noiseless plane into a wide 2D band. Even an exact least-squares solver deviates from $(\mathbf{w}^\ast, b^\ast)$ by statistical estimation error of order $\sigma/\sqrt{n}$ ($\approx 3 \times 10^{-4}$ for $n = 1{,}000$), setting the accuracy target for iterative optimization in the next section.
+Generating synthetic data from a known linear model $\mathbf{y} = \mathbf{X}\mathbf{w}^\ast + b^\ast + \boldsymbol{\epsilon}$ with $\mathbf{w}^\ast = (2, -3.4)^\top$, $b^\ast = 4.2$, and $\sigma = 0.01$ gives us two quantitative checks that real data lack: an irreducible loss floor of $\frac{1}{2}\sigma^2 = 5 \times 10^{-5}$ and known ground-truth parameters. Plotting $y$ against a single coordinate $x\_j$ folds the variation of the unplotted features into the vertical spread, turning a nearly noiseless plane into a wide 2D band. Even an exact least-squares solver deviates from $(\mathbf{w}^\ast, b^\ast)$ by statistical estimation error of order $\sigma/\sqrt{n}$ ($\approx 3 \times 10^{-4}$ for $n = 1{,}000$), setting the accuracy target for iterative optimization in the next section.
 
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
 1. <a id="ex_synthetic-regression-data-recovery-under-noise" name="ex_synthetic-regression-data-recovery-under-noise"></a>[code] **Recovery under noise.** ● Repeat the least-squares fit of
    [Recovering the Parameters](#subsec_synthetic-regression-data-recovery) on 1,000 independent
    datasets for each setting below, and measure the standard deviation of
-   the estimation error $\hat{w}_1 - w_1^\ast$ of the first weight.
+   the estimation error $\hat{w}\_1 - w\_1^\ast$ of the first weight.
     1. Vary `noise` over $\\{0.001, 0.01, 0.1, 1\\}$ with 1,000 training
        examples, and the number $n$ of training examples over
        $\\{10, 100, 1{,}000, 10{,}000\\}$ with `noise=0.01`. Plot both measurements against the prediction
@@ -589,19 +589,19 @@ Generating synthetic data from a known linear model $\mathbf{y} = \mathbf{X}\mat
        $\hat{\tilde{\mathbf{w}}} - \tilde{\mathbf{w}}^\ast = (\tilde{\mathbf{X}}^\top\tilde{\mathbf{X}})^{-1}\tilde{\mathbf{X}}^\top\boldsymbol{\epsilon}$,
        and derive $\textrm{Cov}(\hat{\tilde{\mathbf{w}}}) = \sigma^2(\tilde{\mathbf{X}}^\top\tilde{\mathbf{X}})^{-1}$
        from it. Then generate correlated features
-       $x_2 = \rho x_1 + \sqrt{1 - \rho^2}\\, z$, with $x_1$ and $z$
+       $x\_2 = \rho x\_1 + \sqrt{1 - \rho^2}\\, z$, with $x\_1$ and $z$
        independent and standard normal, for $\rho \in \\{0, 0.9, 0.99\\}$.
-       Predict the standard error of $\hat{w}_1$ from this formula, check
+       Predict the standard error of $\hat{w}\_1$ from this formula, check
        it numerically, and explain why the predictions
        $\hat{\tilde{\mathbf{w}}}^\top \tilde{\mathbf{x}}$, with $\tilde{\mathbf{x}} = (\mathbf{x}, 1)$, on new examples drawn from the same
        distribution remain accurate when the weights do not.
 
-1. <a id="ex_synthetic-regression-data-misspecified" name="ex_synthetic-regression-data-misspecified"></a>[code] **A model that does not fit.** ● Add the term $c\\,x_1^2$ with
+1. <a id="ex_synthetic-regression-data-misspecified" name="ex_synthetic-regression-data-misspecified"></a>[code] **A model that does not fit.** ● Add the term $c\\,x\_1^2$ with
    $c = 0.5$ to every label, so that the labels no longer follow a linear
    function of the features, and fit the linear model by least squares as
    in this section.
-    1. Using $\mathbb{E}[x_1^2] = 1$ and $\mathbb{E}[x_1^3] = 0$, predict
-       which of $\hat{w}_1$, $\hat{w}_2$, and $\hat{b}$ end up away from
+    1. Using $\mathbb{E}[x\_1^2] = 1$ and $\mathbb{E}[x\_1^3] = 0$, predict
+       which of $\hat{w}\_1$, $\hat{w}\_2$, and $\hat{b}$ end up away from
        the true values, and by about how much.
     1. Check the prediction for $n \in \\{100, 1{,}000, 10{,}000\\}$
        training examples. Which estimation errors shrink as $n$ grows, which
@@ -688,7 +688,7 @@ def linreg(X, w, b):
 
 #### The Loss <a id="the-loss" name="the-loss"></a>
 
-Next we implement the mean squared error $L(\mathbf{w}, b) = \frac{1}{2|\mathcal{B}|}\sum_{i \in \mathcal{B}} (\hat{y}^{(i)} - y^{(i)})^2$. We reshape `y` into a column vector `(-1, 1)` to match `y_hat`: if one tensor had shape `(n, 1)` and the other `(n,)`, subtracting them would silently broadcast into an `(n, n)` matrix of all pairwise differences. What makes this bug treacherous is that training does not fail. The mean over all $n^2$ squared differences is smallest when every prediction equals the average label, so SGD drives $\mathbf{w}$ to $\mathbf{0}$ and $b$ to $\bar{y}$, and the loss falls smoothly to half the variance of the labels, $\frac{1}{2}(2^2 + 3.4^2) \approx 7.8$ for our data. A falling loss curve is therefore weak evidence that the code is right. Later in this section we check the loss against the value it should reach, and the parameters against the truth.
+Next we implement the mean squared error $L(\mathbf{w}, b) = \frac{1}{2|\mathcal{B}|}\sum\_{i \in \mathcal{B}} (\hat{y}^{(i)} - y^{(i)})^2$. We reshape `y` into a column vector `(-1, 1)` to match `y_hat`: if one tensor had shape `(n, 1)` and the other `(n,)`, subtracting them would silently broadcast into an `(n, n)` matrix of all pairwise differences. What makes this bug treacherous is that training does not fail. The mean over all $n^2$ squared differences is smallest when every prediction equals the average label, so SGD drives $\mathbf{w}$ to $\mathbf{0}$ and $b$ to $\bar{y}$, and the loss falls smoothly to half the variance of the labels, $\frac{1}{2}(2^2 + 3.4^2) \approx 7.8$ for our data. A falling loss curve is therefore weak evidence that the code is right. Later in this section we check the loss against the value it should reach, and the parameters against the truth.
 
 <a id="linear-regression-scratch-the-loss" name="linear-regression-scratch-the-loss"></a>
 
@@ -702,7 +702,7 @@ def squared_loss(y_hat, y):
 
 Before letting automatic differentiation take over, let us check on a single minibatch of 32 examples that automatic differentiation produces the same gradients as our hand-derived formulas from [Minibatch Stochastic Gradient Descent](#subsec_linear-regression-minibatch-sgd):
 
-$$\frac{\partial L}{\partial \mathbf{w}} = \frac{1}{|\mathcal{B}|} \mathbf{X}^\top (\hat{\mathbf{y}} - \mathbf{y}), \qquad \frac{\partial L}{\partial b} = \frac{1}{|\mathcal{B}|} \sum_{i \in \mathcal{B}} (\hat{y}^{(i)} - y^{(i)}).$$
+$$\frac{\partial L}{\partial \mathbf{w}} = \frac{1}{|\mathcal{B}|} \mathbf{X}^\top (\hat{\mathbf{y}} - \mathbf{y}), \qquad \frac{\partial L}{\partial b} = \frac{1}{|\mathcal{B}|} \sum\_{i \in \mathcal{B}} (\hat{y}^{(i)} - y^{(i)}).$$
 
 <p align="right">(2.3.1)</p>
 
@@ -737,7 +737,7 @@ gradient we expect. From here on, we let the framework differentiate our forward
 
 #### The Update <a id="the-update" name="the-update"></a>
 
-At each step, we update the parameters in the direction opposite their gradients, $(\mathbf{w}, b) \leftarrow (\mathbf{w}, b) - \eta\\,(\nabla_{\mathbf{w}} L, \nabla_b L)$, taking care not to record the parameter update itself inside the computational graph.
+At each step, we update the parameters in the direction opposite their gradients, $(\mathbf{w}, b) \leftarrow (\mathbf{w}, b) - \eta\\,(\nabla\_{\mathbf{w}} L, \nabla\_b L)$, taking care not to record the parameter update itself inside the computational graph.
 
 #### Minibatches <a id="minibatches" name="minibatches"></a>
 
@@ -813,9 +813,9 @@ How small should the loss become when training succeeds? Even at the true parame
 
 $$\mathbb{E}\left[L(\mathbf{w}^\ast, b^\ast)\right] = \frac{1}{2}\\,\mathbb{E}\left[\epsilon^2\right] = \frac{1}{2}\sigma^2 = \frac{1}{2}(0.01)^2 = 0.00005.$$
 
-At initialization ($\mathbf{w} \approx \mathbf{0}, b = 0$), by contrast, the residual is $-y = -(\mathbf{x}^\top\mathbf{w}^\ast + b^\ast + \epsilon)$, which has mean $-b^\ast = -4.2$ and variance $\\|\mathbf{w}^\ast\\|_2^2 + \sigma^2 = 2^2 + (-3.4)^2 + 0.01^2 = 15.5601$. Thus the expected initial loss is
+At initialization ($\mathbf{w} \approx \mathbf{0}, b = 0$), by contrast, the residual is $-y = -(\mathbf{x}^\top\mathbf{w}^\ast + b^\ast + \epsilon)$, which has mean $-b^\ast = -4.2$ and variance $\\|\mathbf{w}^\ast\\|\_2^2 + \sigma^2 = 2^2 + (-3.4)^2 + 0.01^2 = 15.5601$. Thus the expected initial loss is
 
-$$\mathbb{E}\left[L(\mathbf{0}, 0)\right] = \frac{1}{2}\left((b^\ast)^2 + \\|\mathbf{w}^\ast\\|_2^2 + \sigma^2\right) = \frac{1}{2}(17.64 + 15.5601) \approx 16.6.$$
+$$\mathbb{E}\left[L(\mathbf{0}, 0)\right] = \frac{1}{2}\left((b^\ast)^2 + \\|\mathbf{w}^\ast\\|\_2^2 + \sigma^2\right) = \frac{1}{2}(17.64 + 15.5601) \approx 16.6.$$
 
 Over the course of training, we therefore expect the loss to plunge by five orders of magnitude, from roughly $16.6$ down to the noise floor $0.00005$.
 
@@ -825,7 +825,7 @@ $r = \mathbf{x}^\top(\mathbf{w} - \mathbf{w}^\ast) + (b - b^\ast) - \epsilon$. B
 the two features are independent standard normal variables and the noise is
 independent of both, every cross term has expectation zero, and
 
-$$\mathbb{E}\left[L(\mathbf{w}, b)\right] = \tfrac{1}{2}\\|\mathbf{w} - \mathbf{w}^\ast\\|_2^2 + \tfrac{1}{2}(b - b^\ast)^2 + \tfrac{1}{2}\sigma^2.$$
+$$\mathbb{E}\left[L(\mathbf{w}, b)\right] = \tfrac{1}{2}\\|\mathbf{w} - \mathbf{w}^\ast\\|\_2^2 + \tfrac{1}{2}(b - b^\ast)^2 + \tfrac{1}{2}\sigma^2.$$
 
 <p align="right">(2.3.2)</p>
 
@@ -872,7 +872,7 @@ Measured and predicted excess losses track each other tightly over the early
 epochs and gradually drift apart, by at most a modest factor of 3 or 4 by
 epoch 7. Why the slight drift? Our idealized prediction assumed the sample
 covariance matrix
-$\mathbf{H} = \frac{1}{n}\sum_i \tilde{\mathbf{x}}^{(i)}(\tilde{\mathbf{x}}^{(i)})^\top$
+$\mathbf{H} = \frac{1}{n}\sum\_i \tilde{\mathbf{x}}^{(i)}(\tilde{\mathbf{x}}^{(i)})^\top$
 (see exercise [Stability and minibatch size](#ex_linear-regression-scratch-stability)) equals the exact
 identity matrix. On a finite sample of $1{,}000$ examples, its eigenvalues sit
 within roughly $10\\%$ of $1$, and over several epochs these small deviations
@@ -925,7 +925,7 @@ our hand-written tensors, loss, and updater for ready-made framework components.
 
 ### Summary <a id="summary-3" name="summary-3"></a>
 
-A complete training loop requires only four primitives: a parameterized forward pass $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w} + b$, a scalar loss $\frac{1}{2|\mathcal{B}|}\\|\hat{\mathbf{y}} - \mathbf{y}\\|_2^2$, reverse-mode automatic differentiation, and a minibatch SGD update run outside gradient recording. Because a falling loss curve alone does not prove that code is bug-free (a silent shape mismatch can still lower loss toward half the label variance), we verify our implementation quantitatively on synthetic data: the validation loss decays exponentially at the predicted rate $(1 - \eta)^{64}$ per epoch to the noise floor $\frac{1}{2}\sigma^2 = 5 \times 10^{-5}$, and the learned parameters match $(\mathbf{w}^\ast, b^\ast)$ within $O(\sigma/\sqrt{n})$. Across learning rates, small step sizes crawl slowly, moderate step sizes reach the noise floor quickly, and step sizes exceeding $2/\mu_{\max}$ overshoot the quadratic bowl and diverge.
+A complete training loop requires only four primitives: a parameterized forward pass $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w} + b$, a scalar loss $\frac{1}{2|\mathcal{B}|}\\|\hat{\mathbf{y}} - \mathbf{y}\\|\_2^2$, reverse-mode automatic differentiation, and a minibatch SGD update run outside gradient recording. Because a falling loss curve alone does not prove that code is bug-free (a silent shape mismatch can still lower loss toward half the label variance), we verify our implementation quantitatively on synthetic data: the validation loss decays exponentially at the predicted rate $(1 - \eta)^{64}$ per epoch to the noise floor $\frac{1}{2}\sigma^2 = 5 \times 10^{-5}$, and the learned parameters match $(\mathbf{w}^\ast, b^\ast)$ within $O(\sigma/\sqrt{n})$. Across learning rates, small step sizes crawl slowly, moderate step sizes reach the noise floor quickly, and step sizes exceeding $2/\mu\_{\max}$ overshoot the quadratic bowl and diverge.
 
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
@@ -983,13 +983,13 @@ A complete training loop requires only four primitives: a parameterized forward 
     1. On the corrupted data, replace the loss with the minibatch average of
        the Huber loss
 
-        $$l_\delta(y, y') = \begin{cases}\frac{1}{2}(y-y')^2 & \textrm{ if } |y-y'| \leq \delta \\\\ \delta \left(|y-y'| - \frac{\delta}{2}\right) & \textrm{ otherwise,}\end{cases}$$
+        $$l\_\delta(y, y') = \begin{cases}\frac{1}{2}(y-y')^2 & \textrm{ if } |y-y'| \leq \delta \\\\ \delta \left(|y-y'| - \frac{\delta}{2}\right) & \textrm{ otherwise,}\end{cases}$$
 
         whose quadratic part matches the squared loss of this section.
         Train for $\delta \in \\{1, 10, 10^2, 10^3, 10^4\\}$, and plot the
         distance $|\hat{b} - b^\ast|$ of the learned bias from the generating
         bias $b^\ast = 4.2$ against $\delta$ on logarithmic axes. Explain the
-        shape of the curve from the derivative of $l_\delta$ with respect
+        shape of the curve from the derivative of $l\_\delta$ with respect
         to $y'$, and relate the result to the penalty curves
         of Figure: Three regression loss functions (right) and the noise densities….
 
@@ -1754,7 +1754,7 @@ Using high-level framework APIs, linear regression reduces to a single dense lay
 1. [code] **Several outputs.** Change the output width of the layer in
    `LinearRegression` from 1 to 2. After constructing `data`, append to
    `data.y` a second label column
-   $y_2 = \mathbf{x}^\top \mathbf{w}_2^\ast + b_2^\ast + \epsilon_2$, computed
+   $y\_2 = \mathbf{x}^\top \mathbf{w}\_2^\ast + b\_2^\ast + \epsilon\_2$, computed
    from `data.X` with generating parameters of your choice and noise of
    the same size.
     1. Show that the squared loss summed over the two outputs splits into
@@ -1773,8 +1773,8 @@ Using high-level framework APIs, linear regression reduces to a single dense lay
    `data.X` by 100 after constructing `data`, leaving `data.y` unchanged,
    so that the generating weight of that feature becomes $0.02$. Recall
    from exercise [Stability and minibatch size](#ex_linear-regression-scratch-stability) that
-   gradient descent diverges once $\eta$ exceeds $2/\mu_{\max}$, where
-   $\mu_{\max}$ is the largest eigenvalue of the Hessian $\mathbf{H}$ of
+   gradient descent diverges once $\eta$ exceeds $2/\mu\_{\max}$, where
+   $\mu\_{\max}$ is the largest eigenvalue of the Hessian $\mathbf{H}$ of
    the loss.
     1. Compute $\mathbf{H}$ for `LinearRegression.loss` and estimate its
        eigenvalues before and after the rescaling.
@@ -1791,7 +1791,7 @@ Using high-level framework APIs, linear regression reduces to a single dense lay
    `LinearRegression` with `lr=0.015` and `max_epochs=10` on
    `SyntheticRegressionData` with `num_train` set to each of
    $5, 50, 500, 5{,}000$ and `batch_size=min(32, num_train)`. For each run,
-   compare the distance $\\|\hat{\mathbf{w}} - \mathbf{w}^\ast\\|_2$ of the
+   compare the distance $\\|\hat{\mathbf{w}} - \mathbf{w}^\ast\\|\_2$ of the
    trained weights from the generating weights $\mathbf{w}^\ast$, stored in
    `data.w`, with the same distance for the least-squares solution on the
    same training data, computed as in the recovery subsection

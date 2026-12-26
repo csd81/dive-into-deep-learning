@@ -80,17 +80,17 @@ test questions arrived.
 
 #### Estimators and the Sample Proportion <a id="estimators-and-the-sample-proportion" name="estimators-and-the-sample-proportion"></a>
 
-An *estimator* is any rule that turns a sample $x_1,\ldots,x_n$ into a number
-$\hat\theta_n$ intended to approximate an unknown parameter $\theta$. The
+An *estimator* is any rule that turns a sample $x\_1,\ldots,x\_n$ into a number
+$\hat\theta\_n$ intended to approximate an unknown parameter $\theta$. The
 sample mean, the sample median, and the fraction of correct answers on a test
-set are all estimators. Because the data are random, $\hat\theta_n$ is random
+set are all estimators. Because the data are random, $\hat\theta\_n$ is random
 too, and its distribution across repeated samples of size $n$ is its
 *sampling distribution*.
 
-To model our classifier's test accuracy, let $x_i=1$ if the model answers
-question $i$ correctly and $x_i=0$ otherwise. Assuming the test questions are
+To model our classifier's test accuracy, let $x\_i=1$ if the model answers
+question $i$ correctly and $x\_i=0$ otherwise. Assuming the test questions are
 drawn independently from a large pool on which the classifier's true accuracy
-is $\theta$, the indicators $x_i$ are i.i.d. Bernoulli random variables with
+is $\theta$, the indicators $x\_i$ are i.i.d. Bernoulli random variables with
 mean $\theta$. Our estimate is the sample proportion $\hat\theta$ of correct
 answers among the $n$ questions. By linearity of expectation,
 $\mathbb{E}[\hat\theta]=\theta$, and as in [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob), its variance
@@ -136,11 +136,11 @@ comparison becomes once we take advantage of that shared test set.
 
 An estimator can miss the truth in two distinct ways: it can aim off center on
 average, or it can scatter widely around its own average. The *bias* of
-$\hat\theta_n$ measures the first kind of error, the systematic offset between
+$\hat\theta\_n$ measures the first kind of error, the systematic offset between
 the estimator's average value and the true parameter,
 
 $$
-\textrm{Bias}(\hat\theta_n) = \mathbb{E}[\hat\theta_n] - \theta ,
+\textrm{Bias}(\hat\theta\_n) = \mathbb{E}[\hat\theta\_n] - \theta ,
 $$
 
 <p align="right">(36.5.1)</p>
@@ -150,13 +150,13 @@ $$
 where the expectation is taken over the random draw of the sample. When the
 bias is zero for every possible value of $\theta$, we call the estimator
 *unbiased*. The *variance* measures the second kind of error, how widely
-$\hat\theta_n$ fluctuates around its own center, and its square root is the
+$\hat\theta\_n$ fluctuates around its own center, and its square root is the
 *standard error*,
 
 $$
-\textrm{Var}(\hat\theta_n) = \mathbb{E}\bigl[(\hat\theta_n - \mathbb{E}[\hat\theta_n])^2\bigr],
+\textrm{Var}(\hat\theta\_n) = \mathbb{E}\bigl[(\hat\theta\_n - \mathbb{E}[\hat\theta\_n])^2\bigr],
 \qquad
-\textrm{se}(\hat\theta_n) = \sqrt{\textrm{Var}(\hat\theta_n)} .
+\textrm{se}(\hat\theta\_n) = \sqrt{\textrm{Var}(\hat\theta\_n)} .
 $$
 
 <p align="right">(36.5.2)</p>
@@ -180,34 +180,34 @@ estimated from the same sample. The most natural choice is the *plug-in
 variance*, the average squared deviation from the sample mean $\bar x$,
 
 $$
-s_0^2 = \frac1n\sum_{i=1}^n (x_i-\bar x)^2 .
+s\_0^2 = \frac1n\sum\_{i=1}^n (x\_i-\bar x)^2 .
 $$
 
-Surprisingly, $s_0^2$ is systematically too small. Why? Because $\bar x$ is the
+Surprisingly, $s\_0^2$ is systematically too small. Why? Because $\bar x$ is the
 unique point that minimizes the sum of squared deviations for *this* particular
 sample. Measuring deviations from the true mean $\mu$, a different point, always
 yields a larger sum, so replacing $\mu$ by $\bar x$ shrinks the numerator.
 
 The smallest nontrivial sample, $n=2$, makes the size of this shrinkage
-obvious. Here the sample mean is simply the midpoint of $x_1$ and $x_2$, so
-both deviations equal $\pm(x_1-x_2)/2$, giving
+obvious. Here the sample mean is simply the midpoint of $x\_1$ and $x\_2$, so
+both deviations equal $\pm(x\_1-x\_2)/2$, giving
 
 $$
-\sum_{i=1}^2 (x_i-\bar x)^2 = \frac{(x_1-x_2)^2}{2} .
+\sum\_{i=1}^2 (x\_i-\bar x)^2 = \frac{(x\_1-x\_2)^2}{2} .
 $$
 
-Because $x_1$ and $x_2$ are independent with mean $\mu$ and variance
-$\sigma^2$, their difference $x_1-x_2$ has mean $0$ and variance $2\sigma^2$.
+Because $x\_1$ and $x\_2$ are independent with mean $\mu$ and variance
+$\sigma^2$, their difference $x\_1-x\_2$ has mean $0$ and variance $2\sigma^2$.
 The right-hand side therefore has expectation $\sigma^2$. If we divide by
 $n=2$, we get $\sigma^2/2$ on average, only half the true variance. Dividing by
 $n-1=1$ instead recovers $\sigma^2$ on average. Remarkably, the exact same
 $n-1$ correction removes the bias for every sample size $n$.
 
-**Proposition (unbiased sample variance).** *Let $x_1,\ldots,x_n$ be i.i.d.
+**Proposition (unbiased sample variance).** *Let $x\_1,\ldots,x\_n$ be i.i.d.
 with mean $\mu$ and finite variance $\sigma^2$, and let $n\ge2$. Then*
 
 $$
-s^2 = \frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)^2
+s^2 = \frac{1}{n-1}\sum\_{i=1}^n (x\_i-\bar x)^2
 \qquad\textrm{satisfies}\qquad
 \mathbb{E}[s^2] = \sigma^2 .
 $$
@@ -217,29 +217,29 @@ $$
 <a id="eq_mdl-unbiased-var" name="eq_mdl-unbiased-var"></a>
 
 **Proof.** To compare the deviations around $\bar x$ with those around $\mu$,
-write $x_i-\bar x=(x_i-\mu)-(\bar x-\mu)$ and expand the square. Using
-$\sum_i(x_i-\mu)=n(\bar x-\mu)$ to simplify the cross term gives
+write $x\_i-\bar x=(x\_i-\mu)-(\bar x-\mu)$ and expand the square. Using
+$\sum\_i(x\_i-\mu)=n(\bar x-\mu)$ to simplify the cross term gives
 
 $$
 \begin{aligned}
-\sum_{i=1}^n (x_i-\bar x)^2
- &= \sum_{i=1}^n (x_i-\mu)^2 - 2(\bar x-\mu)\cdot n(\bar x-\mu) + n(\bar x-\mu)^2 \\
- &= \sum_{i=1}^n (x_i-\mu)^2 - n(\bar x-\mu)^2 .
+\sum\_{i=1}^n (x\_i-\bar x)^2
+ &= \sum\_{i=1}^n (x\_i-\mu)^2 - 2(\bar x-\mu)\cdot n(\bar x-\mu) + n(\bar x-\mu)^2 \\
+ &= \sum\_{i=1}^n (x\_i-\mu)^2 - n(\bar x-\mu)^2 .
 \end{aligned}
 $$
 
 The cross term is twice the final term with the opposite sign, so centering at
 $\bar x$ instead of $\mu$ subtracts $n(\bar x-\mu)^2$ from the sum of squares.
-Now take expectations of both sides. Each term $\mathbb{E}[(x_i-\mu)^2]$ equals
+Now take expectations of both sides. Each term $\mathbb{E}[(x\_i-\mu)^2]$ equals
 $\sigma^2$, so the first sum has expectation $n\sigma^2$. Meanwhile, the sample
 mean has variance $\sigma^2/n$, so $\mathbb{E}[n(\bar x-\mu)^2]=\sigma^2$. The
 sum of squared deviations therefore has expectation $(n-1)\sigma^2$, and
 dividing by $n-1$ yields $\mathbb{E}[s^2]=\sigma^2$. $\blacksquare$
 
 A helpful way to remember this factor is through *degrees of freedom*. The $n$
-deviations $x_i-\bar x$ are constrained to sum to zero, so only $n-1$ of them
+deviations $x\_i-\bar x$ are constrained to sum to zero, so only $n-1$ of them
 can vary freely: estimating $\bar x$ from the data uses up one degree of
-freedom. The plug-in variance $s_0^2$ has bias
+freedom. The plug-in variance $s\_0^2$ has bias
 $\frac{n-1}{n}\sigma^2-\sigma^2=-\sigma^2/n$, which matters at small $n$ and
 vanishes as the sample grows.
 
@@ -247,7 +247,7 @@ One caveat is worth noting: unbiasedness does not survive nonlinear
 transformations. By Jensen's inequality applied to the concave square-root
 function, $\mathbb{E}[s]\le\sqrt{\mathbb{E}[s^2]}=\sigma$, with strict
 inequality whenever $s$ is not constant. For Gaussian data at $n=2$, the sample
-standard deviation is $s=|x_1-x_2|/\sqrt2$, whose expectation is
+standard deviation is $s=|x\_1-x\_2|/\sqrt2$, whose expectation is
 $\mathbb{E}[s]=\sigma\sqrt{2/\pi}\approx0.80\\,\sigma$. Thus, taking the square
 root of an unbiased variance estimate still underestimates the standard
 deviation by 20% on average.
@@ -260,7 +260,7 @@ In numerical libraries, you choose between these two denominators with a
 
 To see bias and variance interact, let us construct an estimator that
 deliberately trades one for the other. Suppose we observe $n=30$ noisy
-measurements $x_i\sim\mathcal N(\theta,\sigma^2)$ with $\theta=1$ and
+measurements $x\_i\sim\mathcal N(\theta,\sigma^2)$ with $\theta=1$ and
 $\sigma=4$. The ordinary sample mean $\bar x$ is unbiased, with variance
 $\sigma^2/n=16/30\approx0.533$ (standard error $0.73$). Now consider the
 *shrunk mean* $c\\,\bar x$ for a factor $0\lt c\lt 1$, which pulls the sample mean
@@ -281,7 +281,7 @@ single score that accounts for both errors at once. The *mean squared error*
 (MSE) is the average squared distance from the estimator to the true parameter,
 
 $$
-\textrm{MSE}(\hat\theta_n) = \mathbb{E}\bigl[(\hat\theta_n-\theta)^2\bigr] .
+\textrm{MSE}(\hat\theta\_n) = \mathbb{E}\bigl[(\hat\theta\_n-\theta)^2\bigr] .
 $$
 
 <p align="right">(36.5.4)</p>
@@ -291,36 +291,36 @@ $$
 Conveniently, the MSE decomposes cleanly into the two quantities we just
 defined.
 
-**Proposition (bias–variance decomposition).** *If $\hat\theta_n$ has finite
+**Proposition (bias–variance decomposition).** *If $\hat\theta\_n$ has finite
 variance, then*
 
 $$
-\textrm{MSE}(\hat\theta_n) = \textrm{Bias}(\hat\theta_n)^2 + \textrm{Var}(\hat\theta_n) .
+\textrm{MSE}(\hat\theta\_n) = \textrm{Bias}(\hat\theta\_n)^2 + \textrm{Var}(\hat\theta\_n) .
 $$
 
 <p align="right">(36.5.5)</p>
 
 <a id="eq_mdl-bias-variance" name="eq_mdl-bias-variance"></a>
 
-**Proof.** Let $m=\mathbb{E}[\hat\theta_n]$ be the center of the estimator,
+**Proof.** Let $m=\mathbb{E}[\hat\theta\_n]$ be the center of the estimator,
 and add and subtract $m$ inside the square:
 
 $$
-(\hat\theta_n-\theta)^2 = (\hat\theta_n-m)^2 + 2(\hat\theta_n-m)(m-\theta) + (m-\theta)^2 .
+(\hat\theta\_n-\theta)^2 = (\hat\theta\_n-m)^2 + 2(\hat\theta\_n-m)(m-\theta) + (m-\theta)^2 .
 $$
 
 Now take expectations term by term. The first term gives
-$\textrm{Var}(\hat\theta_n)$, and the third is the constant
-$\textrm{Bias}(\hat\theta_n)^2$. The cross term vanishes because $m-\theta$ is
-a constant and $\mathbb{E}[\hat\theta_n-m]=0$ by definition of $m$.
+$\textrm{Var}(\hat\theta\_n)$, and the third is the constant
+$\textrm{Bias}(\hat\theta\_n)^2$. The cross term vanishes because $m-\theta$ is
+a constant and $\mathbb{E}[\hat\theta\_n-m]=0$ by definition of $m$.
 $\blacksquare$
 
 There is a nice geometric way to picture this identity: it is Pythagoras'
 theorem in disguise. If we treat random variables as vectors equipped with the
 inner product $\langle U,V\rangle=\mathbb{E}[UV]$, then the zero-mean
-fluctuation $\hat\theta_n-m$ is orthogonal to every constant $a$, since
-$\langle\hat\theta_n-m,\\,a\rangle=a\\,\mathbb{E}[\hat\theta_n-m]=0$. Writing the
-total error $\hat\theta_n-\theta$ as the sum of this fluctuation and the
+fluctuation $\hat\theta\_n-m$ is orthogonal to every constant $a$, since
+$\langle\hat\theta\_n-m,\\,a\rangle=a\\,\mathbb{E}[\hat\theta\_n-m]=0$. Writing the
+total error $\hat\theta\_n-\theta$ as the sum of this fluctuation and the
 constant bias $m-\theta$ therefore breaks it into two perpendicular legs of
 lengths $\textrm{se}$ and $|\textrm{Bias}|$, whose squared lengths sum to the
 squared hypotenuse $\textrm{MSE}$. From this viewpoint, $\mathbb{E}[X]$ is the
@@ -438,35 +438,35 @@ model fits its training data exactly, test error can descend a second time
 
 Bias and variance evaluate an estimator at a fixed sample size $n$. A separate
 question is what happens as we gather more and more data: does the estimate
-eventually lock onto the truth? We say that an estimator $\hat\theta_n$ is
+eventually lock onto the truth? We say that an estimator $\hat\theta\_n$ is
 *consistent* if it *converges in probability* to $\theta$, meaning
 
 $$
-P\bigl(|\hat\theta_n-\theta|\gt \varepsilon\bigr)\to 0
+P\bigl(|\hat\theta\_n-\theta|\gt \varepsilon\bigr)\to 0
 \quad\textrm{as } n\to\infty,\ \textrm{for every } \varepsilon\gt 0 ,
 $$
 
-written $\hat\theta_n\xrightarrow{P}\theta$. Intuitively, for any tolerance
+written $\hat\theta\_n\xrightarrow{P}\theta$. Intuitively, for any tolerance
 $\varepsilon\gt 0$, the probability of missing $\theta$ by more than $\varepsilon$
 shrinks to zero as the sample grows.
 
 The bias–variance decomposition gives us a quick way to check consistency.
 Applying Markov's inequality ([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)) to the nonnegative random
-variable $(\hat\theta_n-\theta)^2$ with threshold $\varepsilon^2$ bounds the
+variable $(\hat\theta\_n-\theta)^2$ with threshold $\varepsilon^2$ bounds the
 probability of a large error directly by the MSE:
 
 $$
-P\bigl(|\hat\theta_n-\theta|\gt \varepsilon\bigr)
-\le \frac{\textrm{MSE}(\hat\theta_n)}{\varepsilon^2}
-= \frac{\textrm{Bias}(\hat\theta_n)^2+\textrm{Var}(\hat\theta_n)}{\varepsilon^2} .
+P\bigl(|\hat\theta\_n-\theta|\gt \varepsilon\bigr)
+\le \frac{\textrm{MSE}(\hat\theta\_n)}{\varepsilon^2}
+= \frac{\textrm{Bias}(\hat\theta\_n)^2+\textrm{Var}(\hat\theta\_n)}{\varepsilon^2} .
 $$
 
 Consequently, if both the bias and the variance vanish as $n\to\infty$, the
 estimator is guaranteed to be consistent. Neither condition is enough on its
-own. Keeping only the first observation, $\hat\theta_n=x_1$, is unbiased for
+own. Keeping only the first observation, $\hat\theta\_n=x\_1$, is unbiased for
 every $n$, yet its variance stays stuck at $\sigma^2$ so it never converges.
 Conversely, $\bar x+1$ has variance $\sigma^2/n\to0$, yet it converges to the
-wrong value. The plug-in variance $s_0^2$ illustrates the happy middle ground:
+wrong value. The plug-in variance $s\_0^2$ illustrates the happy middle ground:
 even though it is biased at every finite $n$, its bias $-\sigma^2/n$ and
 variance (assuming a finite fourth moment) both vanish as $n$ grows, so it is
 consistent.
@@ -474,29 +474,29 @@ consistent.
 Applying this bound to the sample mean yields the foundational result that
 makes averaging work.
 
-**Proposition (weak law of large numbers).** *If $x_1,\ldots,x_n$ are i.i.d.
+**Proposition (weak law of large numbers).** *If $x\_1,\ldots,x\_n$ are i.i.d.
 with mean $\mu$ and finite variance $\sigma^2$, then the sample mean
-$\bar x_n=\frac1n\sum_{i=1}^n x_i$ satisfies*
+$\bar x\_n=\frac1n\sum\_{i=1}^n x\_i$ satisfies*
 
 $$
-P\bigl(|\bar x_n - \mu| \gt  \varepsilon\bigr) \le \frac{\sigma^2}{n\\,\varepsilon^2}
+P\bigl(|\bar x\_n - \mu| \gt  \varepsilon\bigr) \le \frac{\sigma^2}{n\\,\varepsilon^2}
 \quad\textrm{for every } \varepsilon \gt  0,
 \qquad\textrm{so}\qquad
-\bar x_n \xrightarrow{P} \mu .
+\bar x\_n \xrightarrow{P} \mu .
 $$
 
 <p align="right">(36.5.6)</p>
 
 <a id="eq_mdl-lln" name="eq_mdl-lln"></a>
 
-**Proof.** By linearity of expectation, $\mathbb{E}[\bar x_n]=\mu$, so the bias
+**Proof.** By linearity of expectation, $\mathbb{E}[\bar x\_n]=\mu$, so the bias
 is zero. Because the variables are independent, the variance of their sum is
-the sum of their variances, giving $\textrm{Var}(\bar x_n)=n\sigma^2/n^2=\sigma^2/n$.
+the sum of their variances, giving $\textrm{Var}(\bar x\_n)=n\sigma^2/n^2=\sigma^2/n$.
 Substituting $\textrm{MSE}=\sigma^2/n$ into the Markov bound above produces the
 inequality, whose right-hand side tends to zero as $n\to\infty$. $\blacksquare$
 
 In fact, the law holds under the weaker assumption of a finite mean
-$\mathbb{E}|x_1|\lt \infty$, though the proof is longer (Wasserman, 2013).
+$\mathbb{E}|x\_1|\lt \infty$, though the proof is longer (Wasserman, 2013).
 This simple theorem underpins much of machine learning: it explains why a Monte
 Carlo estimate of an integral converges, why accuracy on a large test set
 reflects true accuracy, and why average training loss tracks expected loss.
@@ -533,11 +533,11 @@ closed form, often spanning thousands of dimensions where numerical grids are
 hopelessly expensive. Even when we cannot build a grid, we can usually draw
 samples. The idea goes back to the earliest electronic computers
 (Metropolis & Ulam, 1949): to approximate $\mathbb{E}[g(X)]$ for a random
-variable $X$ with density $p$, draw independent samples $x_1,\dots,x_n$ from
+variable $X$ with density $p$, draw independent samples $x\_1,\dots,x\_n$ from
 $p$ and average the function values,
 
 $$
-\mathbb{E}[g(X)] \approx \frac{1}{n}\sum_{i=1}^n g(x_i).
+\mathbb{E}[g(X)] \approx \frac{1}{n}\sum\_{i=1}^n g(x\_i).
 $$
 
 <p align="right">(36.5.7)</p>
@@ -549,11 +549,11 @@ points are chosen at random with equal weight $1/n$, automatically placing more
 points where the density $p$ is high. By the law of large numbers
 [Eq. 36.5.6](#eq_mdl-lln), this average is unbiased and converges to
 $\mathbb{E}[g(X)]$ as $n\to\infty$. Its convergence rate is governed by its
-variance: if $X_1,\dots,X_n$ are i.i.d. with density $p$ and
+variance: if $X\_1,\dots,X\_n$ are i.i.d. with density $p$ and
 $\sigma^2=\textrm{Var}(g(X))$ is finite, then
 
 $$
-\textrm{Var}\Bigl(\frac1n\sum_{i=1}^ng(X_i)\Bigr)=\frac{\sigma^2}{n}.
+\textrm{Var}\Bigl(\frac1n\sum\_{i=1}^ng(X\_i)\Bigr)=\frac{\sigma^2}{n}.
 $$
 
 <p align="right">(36.5.8)</p>
@@ -561,8 +561,8 @@ $$
 <a id="eq_mdl-mc-variance" name="eq_mdl-mc-variance"></a>
 
 There is nothing mathematically new here: this is just the $\sigma^2/n$
-variance of a sample mean from the law of large numbers, with $g(X_i)$ playing
-the role of $x_i$ ([Section 36.2](33_chapter_mdl-probability-statistics-02-joint-distributions-and-transformations.md#sec_mdl-joint-distributions)). What is remarkable is the consequence.
+variance of a sample mean from the law of large numbers, with $g(X\_i)$ playing
+the role of $x\_i$ ([Section 36.2](33_chapter_mdl-probability-statistics-02-joint-distributions-and-transformations.md#sec_mdl-joint-distributions)). What is remarkable is the consequence.
 The root-mean-square error shrinks as $\sigma/\sqrt n$. On the face of it, that
 is slow: gaining one extra decimal digit of accuracy requires 100 times as many
 samples. Yet the dimension of $x$ never appears in the exponent, and that
@@ -584,7 +584,7 @@ exponent never degrades (exercise
 [Grids against Monte Carlo](#ex_mdl-integral-calculus-grids-monte-carlo)).
 
 Let us see this $1/\sqrt n$ rate in action on a concrete integral:
-$\int_0^1e^{-x^2}dx=\mathbb{E}[e^{-U^2}]$ for $U$ uniform on $[0,1]$. Its exact
+$\int\_0^1e^{-x^2}dx=\mathbb{E}[e^{-U^2}]$ for $U$ uniform on $[0,1]$. Its exact
 value is $\tfrac{\sqrt\pi}2\mathrm{erf}(1)=0.746824$. Below, we track the
 running average across powers of ten, comparing the actual error against the
 predicted scale $\sigma/\sqrt n$, where $\sigma=\mathrm{sd}(e^{-U^2})\approx0.2$
@@ -656,20 +656,20 @@ is the difference between the two mean accuracies, which will serve as our
 *test statistic*.
 
 Every hypothesis test begins by formulating the skeptical claim it tries to
-overturn. Here, the *null hypothesis* $H_0$ asserts that both lists of
+overturn. Here, the *null hypothesis* $H\_0$ asserts that both lists of
 accuracies come from the same distribution, so the two models perform equally
-well on average. The *alternative hypothesis* $H_A$ asserts that their
-distributions differ. We then ask: if $H_0$ were true, how surprising would it
+well on average. The *alternative hypothesis* $H\_A$ asserts that their
+distributions differ. We then ask: if $H\_0$ were true, how surprising would it
 be to see a gap at least as large as ours? If the gap would be very unlikely
-under chance alone, we *reject* $H_0$; otherwise, we *fail to reject* it. That
-asymmetric phrasing is deliberate: failing to reject $H_0$ does not prove the
+under chance alone, we *reject* $H\_0$; otherwise, we *fail to reject* it. That
+asymmetric phrasing is deliberate: failing to reject $H\_0$ does not prove the
 models are equal, just as a verdict of "not guilty" in court does not prove
 innocence.
 
 #### The Permutation Test <a id="subsec_mdl-permutation-test" name="subsec_mdl-permutation-test"></a>
 
-To judge whether an observed gap is surprising under $H_0$, we need to know its
-distribution when $H_0$ holds, called the *null distribution*. Remarkably, we
+To judge whether an observed gap is surprising under $H\_0$, we need to know its
+distribution when $H\_0$ holds, called the *null distribution*. Remarkably, we
 can construct this distribution directly from the data without assuming
 Gaussianity or any other parametric form, using a *permutation test*
 (Fisher, 1935). The logic is simple: if both lists truly came from the
@@ -698,18 +698,18 @@ Including the observed labeling as one of the $R+1$ shuffles yields the
 *$p$-value*,
 
 $$
-p = \frac{1+\\#\\{r:\ |\textrm{gap}_r|\ge|\textrm{gap}_{\textrm{obs}}|\\}}{R+1} ,
+p = \frac{1+\\#\\{r:\ |\textrm{gap}\_r|\ge|\textrm{gap}\_{\textrm{obs}}|\\}}{R+1} ,
 $$
 
-which estimates the probability, under $H_0$, of observing a gap at least as
+which estimates the probability, under $H\_0$, of observing a gap at least as
 extreme as the one we actually saw. A tiny $p$-value means that such a large
 gap would rarely occur if the labels were meaningless. Notice that this
-$p$-value is *two-sided*: large gaps in either direction count against $H_0$.
+$p$-value is *two-sided*: large gaps in either direction count against $H\_0$.
 (If we asked only whether B beats A, a one-sided test would count only shuffled
 gaps at least as large as the observed positive gap.)
 
 Before looking at the data, we commit to a *significance level* $\alpha$,
-conventionally $\alpha=0.05$, and agree to reject $H_0$ whenever $p\le\alpha$.
+conventionally $\alpha=0.05$, and agree to reject $H\_0$ whenever $p\le\alpha$.
 Let us run one simulated experiment with the numbers above to see the test in
 action.
 
@@ -726,7 +726,7 @@ print(f'observed gap {observed:.4f}, permutation p-value {p:.3f}')
 
 Because each experiment draws fresh seeds, the observed gap fluctuates around
 the true $0.008$ from run to run. In most runs, $p$ drops below $0.05$ and the
-test rejects $H_0$, yet in a noticeable minority of runs it fails to reject, as
+test rejects $H\_0$, yet in a noticeable minority of runs it fails to reject, as
 may happen here. With a full percentage point of seed noise, 20 seeds per model
 are not always enough to catch a 0.8-point gain. Shortly, we will measure
 precisely how often this happens and see that it reflects the experiment's
@@ -753,40 +753,40 @@ observed gap typically landing out in one tail. Best of all, this exact same
 recipe works for *any* two-group summary statistic: a difference of medians,
 error rates, or validation losses. (When comparing means in closed form, its
 classical counterpart is Welch's $t$-test.) Every hypothesis test follows the
-same discipline: state $H_0$ and $H_A$, fix $\alpha$ and choose a sample size
+same discipline: state $H\_0$ and $H\_A$, fix $\alpha$ and choose a sample size
 large enough to detect a meaningful effect, and only then collect the data,
-compute the $p$-value, and reject $H_0$ if $p\le\alpha$.
+compute the $p$-value, and reject $H\_0$ if $p\le\alpha$.
 
 #### The $z$-Test <a id="the-z-test" name="the-z-test"></a>
 
 While shuffling builds the null distribution empirically, assuming Gaussian
 data with a known variance gives us closed-form formulas for both the $p$-value
-and the detection rate. Suppose $x_1,\ldots,x_n$ are i.i.d.
+and the detection rate. Suppose $x\_1,\ldots,x\_n$ are i.i.d.
 $\mathcal N(\mu,\sigma^2)$ with $\sigma$ known, and we wish to test
-$H_0\\!:\mu=0$. We standardize the sample mean by its standard error to form the
+$H\_0\\!:\mu=0$. We standardize the sample mean by its standard error to form the
 test statistic
 
 $$
 T = \frac{\sqrt n\\,\bar x}{\sigma} .
 $$
 
-Under $H_0$, $\bar x\sim\mathcal N(0,\sigma^2/n)$, so $T$ follows a standard
-normal distribution. Write $\Phi$ for the standard normal c.d.f. and $z_q$ for
-its $q$-quantile, defined by $\Phi(z_q)=q$ (for instance,
-$z_{0.975}\approx1.96$). The two-sided $p$-value is $2(1-\Phi(|T|))$, so the
-condition $p\le\alpha$ is equivalent to $|T|\ge z_{1-\alpha/2}$. At
-$\alpha=0.05$, we reject $H_0$ whenever the sample mean lands more than $1.96$
+Under $H\_0$, $\bar x\sim\mathcal N(0,\sigma^2/n)$, so $T$ follows a standard
+normal distribution. Write $\Phi$ for the standard normal c.d.f. and $z\_q$ for
+its $q$-quantile, defined by $\Phi(z\_q)=q$ (for instance,
+$z\_{0.975}\approx1.96$). The two-sided $p$-value is $2(1-\Phi(|T|))$, so the
+condition $p\le\alpha$ is equivalent to $|T|\ge z\_{1-\alpha/2}$. At
+$\alpha=0.05$, we reject $H\_0$ whenever the sample mean lands more than $1.96$
 standard errors away from $0$. Figure: Rejection region of the two-sided $z$-test at $\alpha=0.05$
 highlights these two rejection tails.
 
-![Rejection region of the two-sided $z$-test at $\alpha=0.05$. Under $H_0$, the standardized statistic follows a standard normal distribution: the central region holds probability $1-\alpha=0.95$, while the two tails beyond $\pm1.96$ together hold $\alpha$. Observing a statistic in either tail would be rare under $H_0$, so we reject $H_0$.](img/mdl-prob-significance.svg)
+![Rejection region of the two-sided $z$-test at $\alpha=0.05$. Under $H\_0$, the standardized statistic follows a standard normal distribution: the central region holds probability $1-\alpha=0.95$, while the two tails beyond $\pm1.96$ together hold $\alpha$. Observing a statistic in either tail would be rare under $H\_0$, so we reject $H\_0$.](img/mdl-prob-significance.svg)
 
 <a id="fig_mdl-statistical_significance" name="fig_mdl-statistical_significance"></a>
 
 Our two-model comparison has a direct two-sample version of this test. With $k$
 independent seeds per model and per-seed standard deviation $\sigma$, the mean
-gap $\bar x_B-\bar x_A$ has variance $2\sigma^2/k$, so
-$T=(\bar x_B-\bar x_A)/(\sigma\sqrt{2/k})$ is standard normal under $H_0$.
+gap $\bar x\_B-\bar x\_A$ has variance $2\sigma^2/k$, so
+$T=(\bar x\_B-\bar x\_A)/(\sigma\sqrt{2/k})$ is standard normal under $H\_0$.
 Plugging in $\sigma=0.01$ and $k=20$ yields a standard error of $0.0032$ for the
 gap. A true improvement of $0.008$ therefore sits $2.5$ standard errors above
 zero, past the $1.96$ threshold, though not by a comfortable margin.
@@ -795,14 +795,14 @@ zero, past the $1.96$ threshold, though not by a comfortable margin.
 
 Any hypothesis test can misfire in two ways, and good experimental design keeps
 both under control. A *type I error* (or false positive) occurs when we reject
-a true $H_0$, claiming an improvement that does not exist. A *type II error*
-(or false negative) occurs when we fail to reject a false $H_0$, missing a
+a true $H\_0$, claiming an improvement that does not exist. A *type II error*
+(or false negative) occurs when we fail to reject a false $H\_0$, missing a
 genuine improvement. Their probabilities are
 
 $$
-\alpha = P(\textrm{reject } H_0 \mid H_0 \textrm{ true}),
+\alpha = P(\textrm{reject } H\_0 \mid H\_0 \textrm{ true}),
 \qquad
-\beta = P(\textrm{fail to reject } H_0 \mid H_0 \textrm{ false}),
+\beta = P(\textrm{fail to reject } H\_0 \mid H\_0 \textrm{ false}),
 $$
 
 where $\beta$ is evaluated at a specific alternative, such as a true gap of 0.8
@@ -815,36 +815,36 @@ Figure: The $2\times 2$ decision matrix of a hypothesis test, showing correct…
 <a id="fig_mdl-type-i-ii-matrix" name="fig_mdl-type-i-ii-matrix"></a>
 
 Why does the simple rule "reject when $p\le\alpha$" guarantee a type I error
-rate of exactly $\alpha$? Because under $H_0$, the $p$-value is uniformly
+rate of exactly $\alpha$? Because under $H\_0$, the $p$-value is uniformly
 distributed on $[0,1]$. This fact is worth proving: not only does it explain
 what a significance level means, it is also the key to understanding multiple
 testing later on.
 
 **Proposition ($p$-values are uniform under the null).** *Let the test
-statistic $T$ have a continuous c.d.f. $F$ under $H_0$, and let $p=1-F(T)$
+statistic $T$ have a continuous c.d.f. $F$ under $H\_0$, and let $p=1-F(T)$
 (one-sided) or $p=2\min\\{F(T),1-F(T)\\}$ (two-sided). Then
-$P_{H_0}(p\le\alpha)=\alpha$ for every $\alpha\in[0,1]$.*
+$P\_{H\_0}(p\le\alpha)=\alpha$ for every $\alpha\in[0,1]$.*
 
 **Proof.** We first show that $U=F(T)$ is uniform on $[0,1]$. For any
-$u\in(0,1)$, let $t_u$ be the largest value of $t$ satisfying $F(t)=u$; such a
+$u\in(0,1)$, let $t\_u$ be the largest value of $t$ satisfying $F(t)=u$; such a
 value exists because $F$ is continuous and runs from $0$ to $1$. Since $F$ is
-nondecreasing, $F(T)\le u$ holds if and only if $T\le t_u$, which gives
-$P(U\le u)=F(t_u)=u$. For the one-sided $p$-value, it follows immediately that
+nondecreasing, $F(T)\le u$ holds if and only if $T\le t\_u$, which gives
+$P(U\le u)=F(t\_u)=u$. For the one-sided $p$-value, it follows immediately that
 $P(1-U\le\alpha)=P(U\ge1-\alpha)=\alpha$. For the two-sided $p$-value, the
 event $2\min\\{U,1-U\\}\le\alpha$ means either $U\le\alpha/2$ or
 $U\ge1-\alpha/2$; these two disjoint events each have probability $\alpha/2$,
 so their union has probability $\alpha$. $\blacksquare$
 
 For the permutation $p$-value, an even simpler counting argument gives the same
-guarantee. Under $H_0$, the observed labeling and the $R$ random shuffles are
+guarantee. Under $H\_0$, the observed labeling and the $R$ random shuffles are
 completely exchangeable, so the observed gap is equally likely to fall at any
 of the $R+1$ ranks. Consequently, $p\le\alpha$ happens only when the observed
 gap ranks among the $\lfloor\alpha(R+1)\rfloor$ largest in magnitude, yielding
-$P_{H_0}(p\le\alpha)\le\alpha$ (ties can only increase $p$). That is why the
+$P\_{H\_0}(p\le\alpha)\le\alpha$ (ties can only increase $p$). That is why the
 $+1$ in the numerator and denominator matters: it ensures that a level-$\alpha$
 test rejects a true null at most a fraction $\alpha$ of the time.
 
-What happens to the distribution of $p$-values when $H_0$ is false? To see the
+What happens to the distribution of $p$-values when $H\_0$ is false? To see the
 contrast, let us simulate 2,000 two-sample $z$-tests with 20 seeds per model,
 first with no true gap and then with our true gap of $0.008$, and histogram the
 resulting $p$-values into ten equal bins.
@@ -863,7 +863,7 @@ for gap in (0.0, 0.008):
           f'  p <= 0.05: {np.mean(p <= 0.05):.2f}')
 ```
 
-When $H_0$ holds (gap $0.000$), the histogram is flat: roughly one-tenth of
+When $H\_0$ holds (gap $0.000$), the histogram is flat: roughly one-tenth of
 the $p$-values fall in each bin, and about 5% land at or below $0.05$. When
 there is a real gap of $0.008$, the $p$-values pile up sharply near zero:
 about 80% fall below $0.1$, and 70% to 74% fall at or below $0.05$. That
@@ -872,9 +872,9 @@ below predicts to be $0.72$.
 
 Before deriving that formula, it is worth guarding against two classic
 misreadings of a $p$-value (Wasserstein & Lazar, 2016). First, a $p$-value
-is the probability of seeing data at least this extreme *assuming $H_0$ is
-true*; it is *not* the probability that $H_0$ is true (which would require a
-prior and Bayes' rule). Second, a large $p$-value does not prove that $H_0$
+is the probability of seeing data at least this extreme *assuming $H\_0$ is
+true*; it is *not* the probability that $H\_0$ is true (which would require a
+prior and Bayes' rule). Second, a large $p$-value does not prove that $H\_0$
 holds; it only tells us that the experiment failed to detect an effect,
 perhaps because it lacked the power to do so.
 
@@ -882,13 +882,13 @@ Let us compute that power explicitly for the one-sample $z$-test. When the true
 mean is $\mu\ne0$, the statistic $T$ is normal with mean $\sqrt n\\,\mu/\sigma$
 and variance 1. Defining the *standardized effect* $\delta=|\mu|/\sigma$ (the
 effect size measured in units of the noise), the test rejects whenever
-$|T|\ge z_{1-\alpha/2}$, which happens with probability
+$|T|\ge z\_{1-\alpha/2}$, which happens with probability
 
 $$
-1-\beta \approx \Phi\bigl(\delta\sqrt n - z_{1-\alpha/2}\bigr) ,
+1-\beta \approx \Phi\bigl(\delta\sqrt n - z\_{1-\alpha/2}\bigr) ,
 $$
 
-after dropping the negligible opposite tail $\Phi(-\delta\sqrt n-z_{1-\alpha/2})$.
+after dropping the negligible opposite tail $\Phi(-\delta\sqrt n-z\_{1-\alpha/2})$.
 Thus power rises with the effect size $\delta$ and with $\sqrt n$. For a large
 effect $\delta=1$, even $n=8$ observations give power
 $\Phi(2.83-1.96)\approx0.81$.
@@ -931,12 +931,12 @@ power of at least $0.8$.
 
 Rather than discovering after the fact that an experiment was underpowered, we
 can plan the sample size up front. Setting the power formula equal to
-$1-\beta$ gives $\delta\sqrt n-z_{1-\alpha/2}=z_{1-\beta}$, and solving for
+$1-\beta$ gives $\delta\sqrt n-z\_{1-\alpha/2}=z\_{1-\beta}$, and solving for
 $n$ yields the sample size needed to detect a standardized effect $\delta$ at
 significance level $\alpha$ with power $1-\beta$:
 
 $$
-n = \frac{\bigl(z_{1-\alpha/2} + z_{1-\beta}\bigr)^{2}}{\delta^{2}} .
+n = \frac{\bigl(z\_{1-\alpha/2} + z\_{1-\beta}\bigr)^{2}}{\delta^{2}} .
 $$
 
 <p align="right">(36.5.9)</p>
@@ -945,7 +945,7 @@ $$
 
 Notice the steep $1/\delta^2$ scaling: cutting the target effect size in half
 requires four times as much data. For the standard benchmark of $\alpha=0.05$
-and power $0.8$, we have $z_{0.975}\approx1.960$ and $z_{0.8}\approx0.842$,
+and power $0.8$, we have $z\_{0.975}\approx1.960$ and $z\_{0.8}\approx0.842$,
 which simplifies to the handy rule of thumb $n\approx7.85/\delta^2$.
 Figure: Power of the two-sided $z$-test at $\alpha=0.05$ versus sample size… plots the resulting power curves across effect sizes.
 
@@ -955,12 +955,12 @@ Figure: Power of the two-sided $z$-test at $\alpha=0.05$ versus sample size… p
 
 When comparing two independent groups of $k$ observations each with common
 standard deviation $\sigma$, the variance of the difference doubles to
-$\textrm{Var}(\bar x_B-\bar x_A)=2\sigma^2/k$. Accordingly, the required
+$\textrm{Var}(\bar x\_B-\bar x\_A)=2\sigma^2/k$. Accordingly, the required
 sample size per group doubles as well:
 
 $$
-k = \frac{2\bigl(z_{1-\alpha/2} + z_{1-\beta}\bigr)^{2}}{\delta^{2}},
-\qquad \delta = \frac{|\mu_B-\mu_A|}{\sigma} .
+k = \frac{2\bigl(z\_{1-\alpha/2} + z\_{1-\beta}\bigr)^{2}}{\delta^{2}},
+\qquad \delta = \frac{|\mu\_B-\mu\_A|}{\sigma} .
 $$
 
 <p align="right">(36.5.10)</p>
@@ -981,13 +981,13 @@ hard for both, and an unpaired analysis lumps all of that shared question
 difficulty into the noise.
 
 A *paired* comparison strips out that shared variation by working directly with
-the per-question differences $d_i\in\\{-1,0,1\\}$, defined as model B's
+the per-question differences $d\_i\in\\{-1,0,1\\}$, defined as model B's
 correctness minus model A's on question $i$. Whenever both models agree,
-$d_i=0$. Suppose they disagree on 41 questions: model B alone is right on 25,
+$d\_i=0$. Suppose they disagree on 41 questions: model B alone is right on 25,
 and model A alone is right on 16, giving the net lead of $+9$ (0.9 percentage
 points). Under the null hypothesis that the two models are interchangeable,
 each disagreement is like a fair coin flip, equally likely to favor A or B. The
-appropriate null simulation therefore flips the sign of each nonzero $d_i$ at
+appropriate null simulation therefore flips the sign of each nonzero $d\_i$ at
 random, a procedure known as the *sign-flip permutation test*. Let us run it
 on these 41 disagreements.
 
@@ -1013,8 +1013,8 @@ a 1,000-question test does not establish that model B is better.
 
 Pairing matters most when you design an evaluation from scratch.
 Suppose two models have true accuracies of 90% and 91% and disagree on 4% of
-questions (B alone right on 2.5%, A alone on 1.5%). Then $d_i$ has mean $0.01$
-and variance $\mathbb{E}[d_i^2]-0.01^2=0.04-0.0001=0.0399$, giving a
+questions (B alone right on 2.5%, A alone on 1.5%). Then $d\_i$ has mean $0.01$
+and variance $\mathbb{E}[d\_i^2]-0.01^2=0.04-0.0001=0.0399$, giving a
 standardized effect of $\delta=0.01/\sqrt{0.0399}\approx0.050$. By
 [Eq. 36.5.9](#eq_mdl-power-sample-size), a paired test reaches 80% power with about
 $7.85\cdot0.0399/0.01^2\approx3{,}100$ questions. By contrast, evaluating the
@@ -1032,7 +1032,7 @@ differences (exercise [Paired comparisons](#ex_mdl-statistics-paired-comparisons
 
 #### Multiple Testing <a id="multiple-testing" name="multiple-testing"></a>
 
-Every significance guarantee so far, $P(\textrm{reject}\mid H_0)=\alpha$,
+Every significance guarantee so far, $P(\textrm{reject}\mid H\_0)=\alpha$,
 assumes we run a *single* test chosen in advance. In machine learning, however,
 hyperparameter sweeps routinely run dozens of comparisons at once. Suppose you
 compare 20 new configurations against a baseline when none of them is actually
@@ -1044,11 +1044,11 @@ noise into publishable-looking gains.
 
 The simplest safeguard is the *Bonferroni correction* (Bonferroni, 1936):
 when running $m$ tests, lower each individual threshold to $\alpha/m$. Writing
-$A_j$ for the event that test $j$ falsely rejects a true null, the union bound
+$A\_j$ for the event that test $j$ falsely rejects a true null, the union bound
 gives
 
 $$
-P\Bigl(\bigcup_{j=1}^m A_j\Bigr) \le \sum_{j=1}^m P(A_j) = m\cdot\frac{\alpha}{m} = \alpha .
+P\Bigl(\bigcup\_{j=1}^m A\_j\Bigr) \le \sum\_{j=1}^m P(A\_j) = m\cdot\frac{\alpha}{m} = \alpha .
 $$
 
 Notice how remarkably general this bound is: it caps the probability of making
@@ -1078,19 +1078,19 @@ estimate.
 A *confidence interval* is produced by a rule guaranteed to capture the fixed,
 unknown parameter in a specified fraction of repeated experiments
 (Neyman, 1937). Formally, a $1-\alpha$ confidence interval is a random
-interval $C_n$, computed from the data, satisfying
+interval $C\_n$, computed from the data, satisfying
 
 $$
-P_\theta(C_n \ni \theta) \ge 1 - \alpha \quad \textrm{for every } \theta .
+P\_\theta(C\_n \ni \theta) \ge 1 - \alpha \quad \textrm{for every } \theta .
 $$
 
 <p align="right">(36.5.11)</p>
 
 <a id="eq_mdl-confidence" name="eq_mdl-confidence"></a>
 
-We deliberately write $C_n\ni\theta$ rather than $\theta\in C_n$ to emphasize
+We deliberately write $C\_n\ni\theta$ rather than $\theta\in C\_n$ to emphasize
 where the randomness sits: $\theta$ is a fixed number, while the interval
-$C_n$ shifts from one data set to the next. The probability $1-\alpha$ is a
+$C\_n$ shifts from one data set to the next. The probability $1-\alpha$ is a
 property of the *procedure*. Across many independent experiments, at least 95%
 of the resulting 95% confidence intervals will cover $\theta$. Any single
 interval you compute either contains $\theta$ or misses it, and the interval
@@ -1098,7 +1098,7 @@ itself carries no hint of which happened. Figure: One hundred 95% confidence int
 illustrates this with 100 intervals drawn from 100 independent samples. Many
 intervals used in practice satisfy this guarantee only in the large-sample
 limit: an *asymptotic* $1-\alpha$ interval satisfies
-$\liminf_{n\to\infty}P_\theta(C_n\ni\theta)\ge1-\alpha$ for every $\theta$.
+$\liminf\_{n\to\infty}P\_\theta(C\_n\ni\theta)\ge1-\alpha$ for every $\theta$.
 
 ![One hundred 95% confidence intervals, each constructed from its own independent sample, plotted against the fixed true mean (dashed line). Most intervals cover the truth while the orange ones miss. The 95% guarantee describes the long-run hit rate of the procedure; an individual interval gives no sign of whether it succeeded.](img/mdl-prob-coverage.svg)
 
@@ -1107,9 +1107,9 @@ $\liminf_{n\to\infty}P_\theta(C_n\ni\theta)\ge1-\alpha$ for every $\theta$.
 #### The Gaussian Interval <a id="the-gaussian-interval" name="the-gaussian-interval"></a>
 
 Let us start with the cleanest case, where every step is exact. Suppose
-$x_1,\ldots,x_n$ are i.i.d. $\mathcal N(\mu,\sigma^2)$ with $\sigma$ known.
+$x\_1,\ldots,x\_n$ are i.i.d. $\mathcal N(\mu,\sigma^2)$ with $\sigma$ known.
 Because $\bar x\sim\mathcal N(\mu,\sigma^2/n)$, setting the half-width to
-$h=z_{1-\alpha/2}\\,\sigma/\sqrt n$ ensures that $\bar x$ lands within $h$ of
+$h=z\_{1-\alpha/2}\\,\sigma/\sqrt n$ ensures that $\bar x$ lands within $h$ of
 $\mu$ with probability $1-\alpha$. Now flip that inequality around so it reads
 as a statement about $\mu$:
 
@@ -1119,7 +1119,7 @@ $$
 \mu\in[\bar x-h,\ \bar x+h] .
 $$
 
-Hence $P_\mu(\mu\in[\bar x-h,\bar x+h])=1-\alpha$ for every $\mu$. That
+Hence $P\_\mu(\mu\in[\bar x-h,\bar x+h])=1-\alpha$ for every $\mu$. That
 simple algebraic reversal is the entire idea behind a confidence interval. At
 $\alpha=0.05$, the interval is $\bar x\pm1.96\\,\sigma/\sqrt n$.
 
@@ -1130,11 +1130,11 @@ normal. For Gaussian data, it follows Student's $t$ distribution with $n-1$
 degrees of freedom (Student, 1908), which has heavier tails than the
 normal distribution to account for the extra randomness in $s$. (We take this
 distribution on faith here; exercise [The Student-$t$ as a Gamma scale mixture](33_chapter_mdl-probability-statistics-03-distributions.md#ex_mdl-distributions-student-t)
-derives it as a Gaussian with random precision.) Replacing $z_{1-\alpha/2}$ by
-the $t$-quantile $t_{n-1,1-\alpha/2}$ yields
+derives it as a Gaussian with random precision.) Replacing $z\_{1-\alpha/2}$ by
+the $t$-quantile $t\_{n-1,1-\alpha/2}$ yields
 
 $$
-\left[\bar x - t_{n-1,1-\alpha/2}\\,\frac{s}{\sqrt n},\\; \bar x + t_{n-1,1-\alpha/2}\\,\frac{s}{\sqrt n}\right] ,
+\left[\bar x - t\_{n-1,1-\alpha/2}\\,\frac{s}{\sqrt n},\\; \bar x + t\_{n-1,1-\alpha/2}\\,\frac{s}{\sqrt n}\right] ,
 $$
 
 <p align="right">(36.5.12)</p>
@@ -1142,7 +1142,7 @@ $$
 <a id="eq_mdl-t-interval" name="eq_mdl-t-interval"></a>
 
 which achieves coverage $1-\alpha$ for Gaussian data at every $n\ge2$. At small
-sample sizes, this distinction matters enormously: $t_{n-1,0.975}$ is $12.71$
+sample sizes, this distinction matters enormously: $t\_{n-1,0.975}$ is $12.71$
 for $n=2$, $2.776$ for $n=5$, and $1.984$ for $n=100$, converging toward $1.96$
 as $n$ grows. The workhorse interval used throughout applied work simply plugs
 in the large-sample limit,
@@ -1156,7 +1156,7 @@ $$
 <a id="eq_mdl-gauss_confidence" name="eq_mdl-gauss_confidence"></a>
 
 an asymptotic 95% interval that is slightly too narrow at every finite $n$. For
-Gaussian data, its actual coverage is $P(|t_{n-1}|\le1.96)$, which is close to
+Gaussian data, its actual coverage is $P(|t\_{n-1}|\le1.96)$, which is close to
 nominal at $n=100$ ($0.947$) but drops to $0.878$ at $n=5$.
 
 What if the data are not Gaussian? By the central limit theorem
@@ -1231,8 +1231,8 @@ print(f'{hits.sum()} of {trials} intervals contain the true mean '
 The first interval covers $0$ in about 95% of runs, and the total hit count
 centers around 947 (typically within $\pm14$) rather than 950. That three-hit
 shortfall is not random noise. At $n=100$, the exact $t$-quantile is
-$t_{99,0.975}=1.984$ instead of $1.96$, so the true coverage of the 1.96
-interval is $P(|t_{99}|\le1.96)=0.947$. The $\pm14$ scatter around 947 is
+$t\_{99,0.975}=1.984$ instead of $1.96$, so the true coverage of the 1.96
+interval is $P(|t\_{99}|\le1.96)=0.947$. The $\pm14$ scatter around 947 is
 simply two binomial standard deviations,
 $2\sqrt{1000\cdot0.947\cdot0.053}\approx14$. This same recipe gives the error
 bar on a mean accuracy across $k$ training seeds: take the seed-to-seed
@@ -1247,18 +1247,18 @@ Gaussian confidence interval. That is no coincidence; tests and confidence
 intervals are two sides of the exact same coin.
 
 Consider Gaussian data with known $\sigma$. A two-sided $z$-test of
-$H_0\\!:\mu=\mu_0$ fails to reject $H_0$ precisely when
-$|T|\le z_{1-\alpha/2}$, where $T=\sqrt n(\bar x-\mu_0)/\sigma$. Rearranging
-that inequality gives $|\bar x-\mu_0|\le h$ with
-$h=z_{1-\alpha/2}\\,\sigma/\sqrt n$, which simply states that
-$\mu_0\in[\bar x-h,\\,\bar x+h]$. In short, *a 95% confidence interval is the
+$H\_0\\!:\mu=\mu\_0$ fails to reject $H\_0$ precisely when
+$|T|\le z\_{1-\alpha/2}$, where $T=\sqrt n(\bar x-\mu\_0)/\sigma$. Rearranging
+that inequality gives $|\bar x-\mu\_0|\le h$ with
+$h=z\_{1-\alpha/2}\\,\sigma/\sqrt n$, which simply states that
+$\mu\_0\in[\bar x-h,\\,\bar x+h]$. In short, *a 95% confidence interval is the
 set of null values that a 5% hypothesis test keeps*. Its coverage guarantee
 follows immediately from the test's type I error rate: for every $\mu$,
-$P_\mu(\mu\in[\bar x-h,\bar x+h])=1-P_\mu(\textrm{the test of }H_0\\!:\mu\textrm{ rejects})=1-\alpha$.
+$P\_\mu(\mu\in[\bar x-h,\bar x+h])=1-P\_\mu(\textrm{the test of }H\_0\\!:\mu\textrm{ rejects})=1-\alpha$.
 
 What makes this duality so useful is that it works for *any* family of
-hypothesis tests. If for every candidate $\theta_0$ we have a level-$\alpha$
-test of $H_0\\!:\theta=\theta_0$, then collecting all values $\theta_0$ that the
+hypothesis tests. If for every candidate $\theta\_0$ we have a level-$\alpha$
+test of $H\_0\\!:\theta=\theta\_0$, then collecting all values $\theta\_0$ that the
 test does not reject automatically forms a $1-\alpha$ confidence set by the
 same one-line argument. Whenever an explicit formula fails or misbehaves, we
 can invert a test instead. For example, if a model answers 29 of 30 questions
@@ -1268,7 +1268,7 @@ inverting an exact binomial test produces a valid interval inside $[0,1]$
 
 This duality also suggests a better habit when comparing two models: report a
 confidence interval for the difference, such as
-$\bar x_B-\bar x_A\pm1.96\\,\sigma\sqrt{2/k}$ across $k$ seeds. It excludes $0$
+$\bar x\_B-\bar x\_A\pm1.96\\,\sigma\sqrt{2/k}$ across $k$ seeds. It excludes $0$
 if and only if the hypothesis test rejects, while also showing you how large
 the improvement might actually be.
 
@@ -1335,16 +1335,16 @@ If we knew the true data-generating distribution $F$, finding the sampling
 distribution of *any* statistic would be effortless: just draw thousands of
 fresh data sets from $F$ and recompute the statistic on each. Of course, we do
 not know $F$. The *bootstrap* (Efron, 1979) makes one bold substitution:
-it replaces the unknown $F$ with the *empirical distribution* $\hat F_n$, which
+it replaces the unknown $F$ with the *empirical distribution* $\hat F\_n$, which
 places probability $1/n$ on each of the $n$ observed data points. Drawing a
-new sample of size $n$ from $\hat F_n$ is simply sampling $n$ points from our
+new sample of size $n$ from $\hat F\_n$ is simply sampling $n$ points from our
 data *with replacement*. The entire algorithm takes three steps:
 
 1. Draw $n$ points from the observed sample with replacement to create a
    *bootstrap resample* (some original points appear multiple times, others not
    at all).
 2. Recompute the statistic $\hat\theta^\ast$ on that resample.
-3. Repeat $R$ times to collect replicates $\hat\theta^\ast_1,\ldots,\hat\theta^\ast_R$.
+3. Repeat $R$ times to collect replicates $\hat\theta^\ast\_1,\ldots,\hat\theta^\ast\_R$.
 
 The standard deviation of those $R$ replicates estimates
 $\textrm{se}(\hat\theta)$, and their $\alpha/2$ and $1-\alpha/2$ quantiles form
@@ -1416,8 +1416,8 @@ assumptions, smoothness and independence, can fail in practice.
 
 First, the bootstrap fails when a statistic depends too sharply on extreme data
 points. The classic counterexample is the sample maximum. Let
-$x_1,\ldots,x_n$ be i.i.d. uniform on $[0,\theta]$, with estimator
-$\hat\theta=\max_i x_i$. Any bootstrap resample achieves the exact same maximum
+$x\_1,\ldots,x\_n$ be i.i.d. uniform on $[0,\theta]$, with estimator
+$\hat\theta=\max\_i x\_i$. Any bootstrap resample achieves the exact same maximum
 $\hat\theta$ unless all $n$ draws happen to miss the single largest
 observation, which gives
 
@@ -1486,7 +1486,7 @@ for clustered test sets.
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
 1. <a id="ex_mdl-statistics-shrinking-mean" name="ex_mdl-statistics-shrinking-mean"></a>[code] **Shrinking the sample mean.** The text found that the shrunk mean
-   $c\\,\bar x$ of $x_1,\ldots,x_n$ i.i.d. $\mathcal N(\theta,\sigma^2)$ has
+   $c\\,\bar x$ of $x\_1,\ldots,x\_n$ i.i.d. $\mathcal N(\theta,\sigma^2)$ has
    the smallest MSE at $c^\star=\theta^2/(\theta^2+\sigma^2/n)$.
     1. Extend the text's simulation of the sample mean, the shrunk mean
        and the median to a grid of factors $c\in[0,1]$ at
@@ -1517,10 +1517,10 @@ for clustered test sets.
        Bonferroni correction holds the probability of at least one false
        positive at or below $\alpha$ even when the tests are dependent.
     1. The Benjamini–Hochberg procedure (Benjamini & Hochberg, 1995)
-       sorts the $m$ $p$-values, $p_{(1)}\le\cdots\le p_{(m)}$, finds the
-       largest $k$ with $p_{(k)}\le k\alpha/m$, and rejects the $k$
+       sorts the $m$ $p$-values, $p\_{(1)}\le\cdots\le p\_{(m)}$, finds the
+       largest $k$ with $p\_{(k)}\le k\alpha/m$, and rejects the $k$
        hypotheses with the smallest $p$-values. Simulate a sweep of $m=200$
-       configurations, of which $m_0=180$ have no effect. Draw the
+       configurations, of which $m\_0=180$ have no effect. Draw the
        $z$-statistics from $\mathcal N(0,1)$ for these and from
        $\mathcal N(3,1)$ for the other $20$, and compute the two-sided
        $p$-values `2 * norm.sf(np.abs(z))`. Over $1{,}000$ repetitions,
@@ -1529,7 +1529,7 @@ for clustered test sets.
        are false, or $0$ without rejections) for the uncorrected threshold
        $0.05$, for Bonferroni and for Benjamini–Hochberg. For independent
        tests, Benjamini–Hochberg guarantees an expected false-discovery
-       proportion of at most $\alpha m_0/m$. Does the simulation agree?
+       proportion of at most $\alpha m\_0/m$. Does the simulation agree?
 
 1. <a id="ex_mdl-statistics-coverage-small-n" name="ex_mdl-statistics-coverage-small-n"></a>[code] **Coverage at small $n$.** The interval
    [Eq. 36.5.13](#eq_mdl-gauss_confidence) uses the Gaussian quantile $1.96$ in
@@ -1573,10 +1573,10 @@ for clustered test sets.
     1. A benchmark has 30 questions, and a model answers 29 of them
        correctly. Compute the Wald interval
        $\hat\theta\pm1.96\sqrt{\hat\theta(1-\hat\theta)/30}$ and note where
-       it ends. Then invert a test: for each $\theta_0$ on a fine grid of
-       $[0.5,1]$, compute the exact two-sided $p$-value of $H_0\\!:\theta=\theta_0$,
-       $\min\\{1,\\,2\min\\{P_{\theta_0}(K\le29),\\,P_{\theta_0}(K\ge29)\\}\\}$ with
-       $K\sim\mathrm{Binomial}(30,\theta_0)$, and collect the $\theta_0$ that
+       it ends. Then invert a test: for each $\theta\_0$ on a fine grid of
+       $[0.5,1]$, compute the exact two-sided $p$-value of $H\_0\\!:\theta=\theta\_0$,
+       $\min\\{1,\\,2\min\\{P\_{\theta\_0}(K\le29),\\,P\_{\theta\_0}(K\ge29)\\}\\}$ with
+       $K\sim\mathrm{Binomial}(30,\theta\_0)$, and collect the $\theta\_0$ that
        it keeps at $\alpha=0.05$. Compare the two intervals, and their
        coverage at $\theta=0.95$ over $100{,}000$ simulated benchmarks.
 
@@ -1584,7 +1584,7 @@ for clustered test sets.
    examples or the same seeds share part of their noise, and a paired test
    removes it.
     1. In the text the two models disagree on 41 questions, 25 to 16. Under
-       $H_0$ the number of questions that only B gets right is
+       $H\_0$ the number of questions that only B gets right is
        $\mathrm{Binomial}(41,\tfrac12)$. Compute the exact two-sided
        $p$-value and compare it with the Monte Carlo value of the
        sign-flip cell in [Paired Comparisons](#subsec_mdl-paired-comparisons). Then fix
@@ -1592,9 +1592,9 @@ for clustered test sets.
        for 9 to 0, 17 to 8, 25 to 16 and 55 to 46. What decides the
        verdict, the gap or the number of disagreements?
     1. Model the per-seed accuracies with a seed effect that both models
-       share: for seed $s$, the accuracies are $0.850+u_s+e_{A,s}$ and
-       $0.858+u_s+e_{B,s}$, where $u_s\sim\mathcal N(0,0.01^2)$ and
-       $e_{A,s},e_{B,s}\sim\mathcal N(0,0.003^2)$ are independent. Implement
+       share: for seed $s$, the accuracies are $0.850+u\_s+e\_{A,s}$ and
+       $0.858+u\_s+e\_{B,s}$, where $u\_s\sim\mathcal N(0,0.01^2)$ and
+       $e\_{A,s},e\_{B,s}\sim\mathcal N(0,0.003^2)$ are independent. Implement
        the sign-flip test on the per-seed differences as an exact test:
        with $k$ seeds, enumerate all $2^k$ sign patterns instead of drawing
        random ones. Over $1{,}000$ experiments with $10$ seeds, compare its
@@ -1605,11 +1605,11 @@ for clustered test sets.
        patterns, as `perm_p` draws random shuffles, rejects in a few
        percent of these experiments. Why?
 
-1. <a id="ex_mdl-statistics-median-se" name="ex_mdl-statistics-median-se"></a>**Standard error of the median.** ● Let $x_1,\ldots,x_n$ be i.i.d. with
+1. <a id="ex_mdl-statistics-median-se" name="ex_mdl-statistics-median-se"></a>**Standard error of the median.** ● Let $x\_1,\ldots,x\_n$ be i.i.d. with
    c.d.f. $F$, median $m$, and density $f(m)\gt 0$ at the median. The sample
    median $\hat m$ is at most $m+t$ exactly when at least half of the
    observations are at most $m+t$.
-    1. The empirical c.d.f. $\hat F_n(m+t)$ has mean $F(m+t)$ and variance
+    1. The empirical c.d.f. $\hat F\_n(m+t)$ has mean $F(m+t)$ and variance
        $F(m+t)\bigl(1-F(m+t)\bigr)/n$. Use the central limit theorem to show
        that $P(\hat m\le m+t)\approx\Phi\bigl(2\sqrt n\\,f(m)\\,t\bigr)$ for
        small $t$, and conclude that
@@ -1668,8 +1668,8 @@ for clustered test sets.
        variance
        $$\textrm{Var}(\hat\theta)=\frac{\theta(1-\theta)}{Gm}\bigl(1+(m-1)\rho\bigr).$$
     1. Simulate $G=100$ and $m=20$, drawing a cluster accuracy
-       $\theta_g\sim\mathrm{Beta}(6.3,2.7)$ for each cluster and
-       conditionally independent items given $\theta_g$. These choices give
+       $\theta\_g\sim\mathrm{Beta}(6.3,2.7)$ for each cluster and
+       conditionally independent items given $\theta\_g$. These choices give
        $\theta=0.7$ and $\rho=1/(6.3+2.7+1)=0.1$. Over $300$ test sets,
        compare the standard deviation of $\hat\theta$ with the average
        i.i.d. bootstrap standard error, which resamples items as in the
@@ -1680,12 +1680,12 @@ for clustered test sets.
        the prediction of (a).
 
 1. <a id="ex_mdl-statistics-stein" name="ex_mdl-statistics-stein"></a>[code] **Stein's paradox.** ●● Observe $\mathbf x\sim\mathcal
-   N(\boldsymbol\theta,\mathbf I_d)$ and measure an estimator by its risk
+   N(\boldsymbol\theta,\mathbf I\_d)$ and measure an estimator by its risk
    $\mathbb{E}\\|\hat{\boldsymbol\theta}-\boldsymbol\theta\\|^2$, the MSE with
    squares replaced by squared norms. The estimator $\mathbf x$ has risk $d$
    for every $\boldsymbol\theta$. James & Stein (1961) showed that for
    $d\ge3$ the estimator
-   $$\hat{\boldsymbol\theta}_{\textrm{JS}}=\left(1-\frac{d-2}{\\|\mathbf x\\|^2}\right)\mathbf x$$
+   $$\hat{\boldsymbol\theta}\_{\textrm{JS}}=\left(1-\frac{d-2}{\\|\mathbf x\\|^2}\right)\mathbf x$$
    has smaller risk for every $\boldsymbol\theta$.
     1. Prove Stein's lemma (Stein, 1981): if $z\sim\mathcal N(\theta,1)$
        and $h$ is differentiable with $\mathbb{E}|h'(z)|\lt \infty$, then
@@ -1694,47 +1694,47 @@ for clustered test sets.
        weakly differentiable (here: differentiable away from the origin,
        with $\mathbb{E}\\|\mathbf g(\mathbf x)\\|^2\lt \infty$), show that its
        risk is
-       $$d+\mathbb{E}\\|\mathbf g(\mathbf x)\\|^2+2\sum_{i=1}^d\mathbb{E}\left[\frac{\partial g_i}{\partial x_i}(\mathbf x)\right].$$
+       $$d+\mathbb{E}\\|\mathbf g(\mathbf x)\\|^2+2\sum\_{i=1}^d\mathbb{E}\left[\frac{\partial g\_i}{\partial x\_i}(\mathbf x)\right].$$
        Use this identity to show that
-       $\hat{\boldsymbol\theta}_{\textrm{JS}}$ has risk
+       $\hat{\boldsymbol\theta}\_{\textrm{JS}}$ has risk
        $d-(d-2)^2\\,\mathbb{E}\bigl[1/\\|\mathbf x\\|^2\bigr]$. Where does the
        argument need $d\ge3$?
     1. Simulate the risks of $\mathbf x$, of
-       $\hat{\boldsymbol\theta}_{\textrm{JS}}$, and of the positive-part
+       $\hat{\boldsymbol\theta}\_{\textrm{JS}}$, and of the positive-part
        estimator $\max\bigl(0,1-(d-2)/\\|\mathbf x\\|^2\bigr)\mathbf x$ for
        $d=10$ and $\\|\boldsymbol\theta\\|\in\\{0,1,2,5,10,20\\}$, and plot them
        against $\\|\boldsymbol\theta\\|$.
     1. Write the optimal factor $c^\star$ for $c\\,\mathbf x$ in $d$
        dimensions, the analogue of the text's $c^\star$. Which function of
        the data replaces the unknown quantity in
-       $\hat{\boldsymbol\theta}_{\textrm{JS}}$, and why does this substitute
+       $\hat{\boldsymbol\theta}\_{\textrm{JS}}$, and why does this substitute
        become accurate as $d$ grows? Compare with exercise
        [Shrinking the sample mean](#ex_mdl-statistics-shrinking-mean)c.
 
 1. <a id="ex_mdl-statistics-peeking" name="ex_mdl-statistics-peeking"></a>[extended] **Peeking at a running test.** ●● An A/B test, or an
    evaluation during training, is often watched while the data arrive and
    stopped as soon as the result looks significant
-   (Johari et al., 2017). Let $x_1,x_2,\ldots$ be i.i.d.
-   $\mathcal N(\mu,1)$, let $H_0\\!:\mu=0$, and let $S_n=\sum_{i\le n}x_i$.
-   The $z$-test at time $n$ rejects when $|S_n|/\sqrt n\ge1.96$.
-    1. Simulate $4{,}000$ runs of length $N=10{,}000$ under $H_0$. Estimate
+   (Johari et al., 2017). Let $x\_1,x\_2,\ldots$ be i.i.d.
+   $\mathcal N(\mu,1)$, let $H\_0\\!:\mu=0$, and let $S\_n=\sum\_{i\le n}x\_i$.
+   The $z$-test at time $n$ rejects when $|S\_n|/\sqrt n\ge1.96$.
+    1. Simulate $4{,}000$ runs of length $N=10{,}000$ under $H\_0$. Estimate
        the probability that at least one of $K$ equally spaced looks rejects,
        for $K\in\\{1,2,5,10,100,1000,10000\\}$. The law of the iterated
        logarithm implies that this probability tends to one as monitoring
        continues indefinitely. How fast does it grow in your table?
     1. Put the prior $\mathcal N(0,\tau^2)$ on $\mu$ and define the mixture
        likelihood ratio
-       $$\Lambda_n=\int\prod_{i=1}^n\frac{p(x_i\mid\mu)}{p(x_i\mid0)}\\,\mathcal N(\mu;0,\tau^2)\\,d\mu.$$
+       $$\Lambda\_n=\int\prod\_{i=1}^n\frac{p(x\_i\mid\mu)}{p(x\_i\mid0)}\\,\mathcal N(\mu;0,\tau^2)\\,d\mu.$$
        Show that
-       $\Lambda_n=(1+n\tau^2)^{-1/2}\exp\bigl(\tau^2S_n^2/(2(1+n\tau^2))\bigr)$,
-       and that under $H_0$ it is a martingale:
-       $\mathbb{E}[\Lambda_{n+1}\mid x_1,\ldots,x_n]=\Lambda_n$.
+       $\Lambda\_n=(1+n\tau^2)^{-1/2}\exp\bigl(\tau^2S\_n^2/(2(1+n\tau^2))\bigr)$,
+       and that under $H\_0$ it is a martingale:
+       $\mathbb{E}[\Lambda\_{n+1}\mid x\_1,\ldots,x\_n]=\Lambda\_n$.
     1. Ville's inequality, which we take on faith, states that a nonnegative
-       martingale with $\Lambda_0=1$ satisfies
-       $P(\sup_n\Lambda_n\ge1/\alpha)\le\alpha$. Conclude that rejecting at
-       the first $n$ with $\Lambda_n\ge1/\alpha$ has type I error at most
+       martingale with $\Lambda\_0=1$ satisfies
+       $P(\sup\_n\Lambda\_n\ge1/\alpha)\le\alpha$. Conclude that rejecting at
+       the first $n$ with $\Lambda\_n\ge1/\alpha$ has type I error at most
        $\alpha$, however often the data are inspected. Derive the rejection
-       boundary for $|S_n|$, and compare its growth in $n$ with that of the
+       boundary for $|S\_n|$, and compare its growth in $n$ with that of the
        fixed boundary $1.96\sqrt n$.
     1. Check the type I error of the sequential test by simulation for
        $\tau^2\in\\{0.01,0.1,1\\}$. Then set $\mu=0.2$, and take the

@@ -1639,7 +1639,7 @@ Two rules make a manifest checkable. First, every stage balances: each
 document that enters either leaves or is charged to exactly one reason for
 dropping it,
 
-$$n_\textrm{in} = n_\textrm{out} + \sum_r \textrm{drops}_r,$$
+$$n\_\textrm{in} = n\_\textrm{out} + \sum\_r \textrm{drops}\_r,$$
 
 and a document that several rules would drop is charged to the first of them
 in the stage's order. The order is therefore a parameter of the stage, since
@@ -2071,15 +2071,15 @@ removable row by row.
    NFKC, give one text in which it changes the meaning.
 
 1. <a id="ex_lm_crawl-rule-order" name="ex_lm_crawl-rule-order"></a>**The order of the rules.** A stage drops documents by the ordered rules
-   $R_1, \ldots, R_m$, and a document is charged to the first rule that
-   fires. Rule $R_j$ fires on a document with probability $p_j$,
-   independently of the others, and costs $c_j$ to evaluate; evaluation stops
+   $R\_1, \ldots, R\_m$, and a document is charged to the first rule that
+   fires. Rule $R\_j$ fires on a document with probability $p\_j$,
+   independently of the others, and costs $c\_j$ to evaluate; evaluation stops
    at the first rule that fires.
-    1. Show that the expected fraction charged to $R_j$ is
-       $p_j \prod_{i\lt j}(1 - p_i)$, so the drop counts of the manifest depend
-       on the order, while $n_\textrm{out}$ does not.
+    1. Show that the expected fraction charged to $R\_j$ is
+       $p\_j \prod\_{i\lt j}(1 - p\_i)$, so the drop counts of the manifest depend
+       on the order, while $n\_\textrm{out}$ does not.
     1. Show that the expected cost per document is smallest when the rules
-       are sorted by increasing $c_j / p_j$. (Hint: swap two adjacent rules.)
+       are sorted by increasing $c\_j / p\_j$. (Hint: swap two adjacent rules.)
     1. [code] The `lang_id` stage charges `not_en` (the top label is not
        English) before `low_score` (the top label's score is below 0.65,
        whatever the label). Write the two counts of the other order in
@@ -2087,21 +2087,21 @@ removable row by row.
        does not give. Name that number and compute it from the c0 rows of
        `pages`, which record every page's top label and score.
 
-1. <a id="ex_lm_crawl-lid-threshold" name="ex_lm_crawl-lid-threshold"></a>**A threshold for purity.** ● A corpus holds $N_\ell$ documents in each
+1. <a id="ex_lm_crawl-lid-threshold" name="ex_lm_crawl-lid-threshold"></a>**A threshold for purity.** ● A corpus holds $N\_\ell$ documents in each
    language $\ell$. An identifier gives an English document the label `en`
-   with probability $a$ and a score at least $t$ with probability $F_1(t)$,
+   with probability $a$ and a score at least $t$ with probability $F\_1(t)$,
    decreasing in $t$; a document in language $\ell \neq$ English is labelled
-   `en` with probability $e_\ell$ and then scores at least $t$ with
-   probability $F_\ell(t)$.
+   `en` with probability $e\_\ell$ and then scores at least $t$ with
+   probability $F\_\ell(t)$.
     1. Write the expected numbers of English and non-English documents kept
        at threshold $t$, and the purity of the kept set.
     1. Find the threshold that keeps the most English documents subject to a
        purity of at least $1 - \epsilon$, and show that it is the smallest
        $t$ at which the purity constraint holds when the purity increases
        with $t$.
-    1. Take $N_\textrm{en} = 3{,}800$ and 5,500 other documents, $a = 0.97$,
-       $e_\ell = 0.01$ for all other languages, $F_1(t) = 1 - t^4$ and
-       $F_\ell(t) = 1 - t$. Compute the best threshold for $\epsilon = 0.01$
+    1. Take $N\_\textrm{en} = 3{,}800$ and 5,500 other documents, $a = 0.97$,
+       $e\_\ell = 0.01$ for all other languages, $F\_1(t) = 1 - t^4$ and
+       $F\_\ell(t) = 1 - t$. Compute the best threshold for $\epsilon = 0.01$
        and compare it with 0.65.
 
 1. <a id="ex_lm_crawl-docs-hash" name="ex_lm_crawl-docs-hash"></a>**What the document hash detects.** `docs_hash` hashes the sorted pairs
@@ -2987,7 +2987,7 @@ is the slow part, and parsing them is fragile, so we skip it.
 `edu_label_scores` starts the model's answer with the text
 `Educational score: ` and reads, from one forward pass, the probabilities of
 the six digits as the next token. The label is the most probable digit, and
-the *expected score* $\sum_d d\\,p(d) / \sum_d p(d)$ keeps the model's
+the *expected score* $\sum\_d d\\,p(d) / \sum\_d p(d)$ keeps the model's
 uncertainty as a number between 0 and 5. One detail matters more than it
 looks. The released format puts two spaces before the digit, so a model may
 write a second space and then the digit. With `extra_space` the probability
@@ -3752,9 +3752,9 @@ positive label, so its precision against the labels is $1 - \eta$. Its recall
 is the share of positive labels that belong to true positives:
 
 $$
-R_{\max} = \frac{\pi^\ast(1-\eta)}{\pi^\ast(1-\eta) + (1-\pi^\ast)\\,\eta},
+R\_{\max} = \frac{\pi^\ast(1-\eta)}{\pi^\ast(1-\eta) + (1-\pi^\ast)\\,\eta},
 \qquad
-\textrm{F1}_{\max} = \frac{2\\,(1-\eta)\\,R_{\max}}{(1-\eta) + R_{\max}}.
+\textrm{F1}\_{\max} = \frac{2\\,(1-\eta)\\,R\_{\max}}{(1-\eta) + R\_{\max}}.
 $$
 
 <p align="right">(20.2.2)</p>
@@ -4578,14 +4578,14 @@ general corpus would keep.
        part is in the labels?
 
 1. <a id="ex_lm_quality-asymmetric" name="ex_lm_quality-asymmetric"></a>**Asymmetric noise.** ● The labeller misses a true positive with
-   probability $\eta_1$ and invents a positive from a true negative with
-   probability $\eta_0$.
+   probability $\eta\_1$ and invents a positive from a true negative with
+   probability $\eta\_0$.
     1. Derive the precision, recall and F1 against the labels of a perfect
        classifier of the true label.
-    1. With $\pi^\ast = 0.0926$ and $\eta_1 = 0.02$, find the $\eta_0$ at which
+    1. With $\pi^\ast = 0.0926$ and $\eta\_1 = 0.02$, find the $\eta\_0$ at which
        this ceiling equals the symmetric ceiling at $\eta = 0.05$.
     1. Our two protocols disagree on 19 test rows, 17 of them in one
-       direction. Can $\eta_0$ and $\eta_1$ of each protocol be estimated
+       direction. Can $\eta\_0$ and $\eta\_1$ of each protocol be estimated
        from two annotations alone? What would a third annotation add?
 
 1. <a id="ex_lm_quality-two-labellers" name="ex_lm_quality-two-labellers"></a>[code] **Two labellers, two filters.** Train a second regression head on
@@ -5094,12 +5094,12 @@ and the work worth saving is the work of looking at those pairs at all.
 #### MinHash <a id="subsec_lm_dedup_minhash" name="subsec_lm_dedup_minhash"></a>
 
 Let us start with a thought experiment that is too expensive to run. Put all
-possible shingles in a random order $\pi$, and let $h_\pi(A)$ be the shingle
+possible shingles in a random order $\pi$, and let $h\_\pi(A)$ be the shingle
 of $A$ that comes first in this order, the *minimum* of $A$ under $\pi$. Two
 documents agree in this one value with a probability that we can compute.
 
 **Proposition.** *For a uniformly random order $\pi$ and non-empty sets $A$
-and $B$, $\Pr[h_\pi(A) = h_\pi(B)] = J(A, B)$.*
+and $B$, $\Pr[h\_\pi(A) = h\_\pi(B)] = J(A, B)$.*
 
 **Proof.** Let $x^\ast$ be the element of $A \cup B$ that comes first under
 $\pi$. The order is uniform, so every element of the union is equally likely
@@ -5120,8 +5120,8 @@ trials ([Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob)), the es
 write down:
 
 $$
-\hat J = \frac{1}{k}\sum_{i=1}^{k}
-\mathbf{1}\bigl[h_{\pi_i}(A) = h_{\pi_i}(B)\bigr],
+\hat J = \frac{1}{k}\sum\_{i=1}^{k}
+\mathbf{1}\bigl[h\_{\pi\_i}(A) = h\_{\pi\_i}(B)\bigr],
 \qquad
 \mathbb{E}[\hat J] = J,
 \qquad
@@ -5141,7 +5141,7 @@ so pairs at 0.75 and at 0.85 are not reliably told apart.
 A random order of all possible shingles cannot be stored, so implementations
 use hash functions instead. Each shingle is hashed to a number $x$ below the
 prime $p = 2^{61} - 1$, and position $i$ of the signature is the minimum of
-$(a_i x + c_i) \bmod p$ over the document's shingles. For $a_i \neq 0$ this
+$(a\_i x + c\_i) \bmod p$ over the document's shingles. For $a\_i \neq 0$ this
 map is a bijection of $\\{0, \ldots, p - 1\\}$, so it does order the shingles,
 but it is one of about $p^2$ such maps rather than a uniform choice among all
 orders, and the proposition holds only approximately. Whether that matters is
@@ -5150,9 +5150,9 @@ a question for measurement. The specification fixes every remaining choice:
 1. NFC, lower case, `\w+` words, shingles of five words joined by one space;
 2. each shingle hashed by blake2b with an 8-byte digest, read as a
    little-endian integer and reduced modulo $p$;
-3. $(a_i, c_i)$ for $i = 1, \ldots, 128$ drawn from
+3. $(a\_i, c\_i)$ for $i = 1, \ldots, 128$ drawn from
    `numpy.random.default_rng(0xD2)` as integers in $[1, p)$;
-4. the product $a_i x$ computed exactly.
+4. the product $a\_i x$ computed exactly.
 
 The last point hides a trap. Both factors are below $2^{61}$, so their product
 needs up to 122 bits, and NumPy's `uint64` arithmetic silently discards
@@ -5305,8 +5305,8 @@ curve right of $\tau$ counts duplicates that are missed, and two weights say
 what each error costs:
 
 $$
-E(b, r) = w_{\textrm{fp}} \int_0^{\tau} P(s)\\, ds
-+ w_{\textrm{fn}} \int_{\tau}^{1} \bigl(1 - P(s)\bigr)\\, ds.
+E(b, r) = w\_{\textrm{fp}} \int\_0^{\tau} P(s)\\, ds
++ w\_{\textrm{fn}} \int\_{\tau}^{1} \bigl(1 - P(s)\bigr)\\, ds.
 $$
 
 <p align="right">(20.3.3)</p>
@@ -5606,14 +5606,14 @@ $0.63$, not one. Truncation is the case of containment: a copy cut to a share
 $f$ of its words has $J \approx f$, so only copies that keep at least 80% of
 the page are labelled duplicates.
 
-The derivation predicts that a pair of exact similarity $J_i$ becomes a
-candidate with probability $P(J_i)$, and the pairs let us test this. We test
+The derivation predicts that a pair of exact similarity $J\_i$ becomes a
+candidate with probability $P(J\_i)$, and the pairs let us test this. We test
 13 settings, the 12 splits of 128 positions with $r$ from 4 to 16 and
 FineWeb's $(14, 8)$ on the first 112 positions, with three hash seeds each. In
 every bin of $J$ of width 0.05, the number of candidates is a sum of
 independent trials with different probabilities, a *Poisson-binomial* count,
 whose exact distribution gives a 95% interval around the expected count
-$\sum_i P(J_i)$. The curve at the bin's centre would not do: at $(9, 13)$ it
+$\sum\_i P(J\_i)$. The curve at the bin's centre would not do: at $(9, 13)$ it
 rises from 0.40 to 0.69 between 0.80 and 0.85. A hash that behaves as derived
 leaves about 5% of the (setting, bin, seed) cells outside their intervals, or
 fewer; a flawed one leaves many more.
@@ -5721,7 +5721,7 @@ the margin to the bound is wide. The sketch does what the derivation says.
 Now we choose $(b, r)$ like a hyperparameter. On the training pairs we count
 false positives and false negatives of each setting, averaged over the three
 seeds, and take the setting with the fewest errors when a miss weighs
-$w_{\textrm{fn}} = 1$ and when it weighs 5. On the test pairs we report
+$w\_{\textrm{fn}} = 1$ and when it weighs 5. On the test pairs we report
 precision, recall and F1, and we compare the chosen setting with its
 neighbours on the grid and with the optimum of [Eq. 20.3.3](#eq_lm_dedup_br) by a
 bootstrap that resamples base documents, since a document and its copies move
@@ -5840,8 +5840,8 @@ ax = d2l.plot_intervals(
 _ = ax.legend(loc='center left', bbox_to_anchor=(1.02, 0.5))  # beside
 ```
 
-With $w_{\textrm{fn}} = 1$ the training pairs choose $(11, 11)$, and with
-$w_{\textrm{fn}} = 5$ they choose $(14, 9)$: a heavier weight on misses moves
+With $w\_{\textrm{fn}} = 1$ the training pairs choose $(11, 11)$, and with
+$w\_{\textrm{fn}} = 5$ they choose $(14, 9)$: a heavier weight on misses moves
 the choice to fewer rows per band, as the derivation suggests. On the test
 pairs $(11, 11)$ reaches precision 0.86, recall 0.89 and F1 0.87, ahead of the
 equal-weight optimum $(9, 13)$ by $+0.04$ $[+0.03, +0.05]$ in F1. Its lead
@@ -5856,8 +5856,8 @@ blame; the measurement above showed that. The integral weighs every similarity
 between 0 and 1 equally, and the pairs do not: most negatives sit at $J = 0$,
 where every setting is right, and the copies crowd around the threshold.
 Replace the uniform weight by the pairs' own similarities, so that the
-expected weighted error is $\sum_i [P(J_i)(1 - y_i) + w_{\textrm{fn}}(1 -
-P(J_i))\\, y_i]$, and its minimum lies at $(11, 11)$ and at $(14, 9)$,
+expected weighted error is $\sum\_i [P(J\_i)(1 - y\_i) + w\_{\textrm{fn}}(1 -
+P(J\_i))\\, y\_i]$, and its minimum lies at $(11, 11)$ and at $(14, 9)$,
 the two settings that the hashed decisions chose; the cell asserts it. The
 derivation is right about the curve and wrong about the data. A deployment
 should tune $(b, r)$ on the similarities of the pairs it will actually decide,
@@ -5865,7 +5865,7 @@ and labelled pairs, even synthetic ones, are the cheapest way to see them.
 
 A threshold that looks right on labelled pairs can still fail at scale. By
 linearity of expectation, the expected number of candidates among $N$
-documents is $\sum_{i \lt  j} P(s_{ij})$, the number of pairs times the mean of
+documents is $\sum\_{i \lt  j} P(s\_{ij})$, the number of pairs times the mean of
 $P$ over their similarities. Nearly all pairs are dissimilar, so the total is
 decided far below the threshold, by $P(0.3)$ and $P(0.5)$, and every candidate
 from that bulk costs a lookup and a union like a true one. The count can also
@@ -7165,14 +7165,14 @@ for name, keys in (('this section', MIX_KEYS), ('upstream', UPSTREAM)):
 ### Mixture Weights as Hyperparameters <a id="subsec_lm_mix_weights" name="subsec_lm_mix_weights"></a>
 
 A *mixture* over $m$ domains is a vector of weights $\mathbf{w}$ on the
-simplex, $w_i \geq 0$ and $\sum_i w_i = 1$. Each training sequence is drawn
-from domain $i$ with probability $w_i$; our sampler allocates the sequences so
+simplex, $w\_i \geq 0$ and $\sum\_i w\_i = 1$. Each training sequence is drawn
+from domain $i$ with probability $w\_i$; our sampler allocates the sequences so
 that every domain stays within one sequence of its share at every step, which
-removes the sampling noise of the shares themselves. Write $b_i(\mathbf{w})$
+removes the sampling noise of the shares themselves. Write $b\_i(\mathbf{w})$
 for the loss on held-out text of domain $i$ of a model trained on mixture
 $\mathbf{w}$. We will judge mixtures by two objectives: the average
-$\frac{1}{m}\sum_i b_i(\mathbf{w})$, which is the target-weighted loss
-$\sum_i t_i b_i(\mathbf{w})$ with $\mathbf{t}$ set to `t_avg`, and the same
+$\frac{1}{m}\sum\_i b\_i(\mathbf{w})$, which is the target-weighted loss
+$\sum\_i t\_i b\_i(\mathbf{w})$ with $\mathbf{t}$ set to `t_avg`, and the same
 sum with $\mathbf{t}$ set to `t_dep`.
 
 The losses must be comparable across domains, and losses per token are not.
@@ -7354,22 +7354,22 @@ Before training anything, it is worth asking what a mixture costs in data.
 When the sources differ greatly in size, as languages do, sampling in
 proportion to size starves the small ones, and sampling uniformly reads the
 small ones over and over. *Temperature sampling* interpolates between the
-two. Source $i$ with $n_i$ documents (or tokens) is sampled with probability
+two. Source $i$ with $n\_i$ documents (or tokens) is sampled with probability
 
 $$
-p_i = \frac{n_i^{\alpha}}{\sum_j n_j^{\alpha}},
+p\_i = \frac{n\_i^{\alpha}}{\sum\_j n\_j^{\alpha}},
 \qquad
-e_i = \frac{p_i D}{n_i} = \frac{D\\, n_i^{\alpha - 1}}{\sum_j n_j^{\alpha}},
+e\_i = \frac{p\_i D}{n\_i} = \frac{D\\, n\_i^{\alpha - 1}}{\sum\_j n\_j^{\alpha}},
 $$
 
 <p align="right">(20.4.1)</p>
 
 <a id="eq_lm_mix_epochs" name="eq_lm_mix_epochs"></a>
 
-where $D$ is the number drawn in all and $e_i$ the number of epochs of source
+where $D$ is the number drawn in all and $e\_i$ the number of epochs of source
 $i$. At $\alpha = 1$ the sampling is proportional and every source is read
-equally often, $e_i = D / \sum_j n_j$. At $\alpha = 0$ it is uniform. For any
-$\alpha \lt  1$ the factor $n_i^{\alpha - 1}$ decreases with $n_i$, so the
+equally often, $e\_i = D / \sum\_j n\_j$. At $\alpha = 0$ it is uniform. For any
+$\alpha \lt  1$ the factor $n\_i^{\alpha - 1}$ decreases with $n\_i$, so the
 smallest sources are repeated most. Multilingual BERT sampled languages with
 $\alpha = 0.7$, and XLM-R and mT5 with $\alpha = 0.3$.
 
@@ -7976,7 +7976,7 @@ RegMix's learner. The third is the *exponential mixing law* of Ye and
 colleagues, one curve per domain $i$:
 
 $$
-b_i(\mathbf{w}) = c_i + k_i \exp\Bigl(\sum_j t_{ij} w_j\Bigr),
+b\_i(\mathbf{w}) = c\_i + k\_i \exp\Bigl(\sum\_j t\_{ij} w\_j\Bigr),
 $$
 
 <p align="right">(20.4.3)</p>
@@ -7984,9 +7984,9 @@ $$
 <a id="eq_lm_mix_law" name="eq_lm_mix_law"></a>
 
 with five parameters per domain, fitted by least squares
-from several random starts. A negative $t_{ii}$ lets the loss on domain $i$
-fall as its own weight rises and level off at $c_i$; the cross terms
-$t_{ij}$ say how much the other domains help or hurt. `choose_mixture`
+from several random starts. A negative $t\_{ii}$ lets the loss on domain $i$
+fall as its own weight rises and level off at $c\_i$; the cross terms
+$t\_{ij}$ say how much the other domains help or hurt. `choose_mixture`
 minimizes a fitted target loss over 5,000 random mixtures, polishes the best
 one by Nelder-Mead with the weights written as a softmax, and stays inside the
 convex hull of the training mixtures, where the regression was fitted. The
@@ -8099,8 +8099,8 @@ $$
 = \sigma^2 \bigl(1 + \mathbf{x}^\top (\mathbf{X}^\top \mathbf{X})^{-1}
 \mathbf{x}\bigr),
 \qquad
-\frac{1}{n} \sum_{k=1}^{n} \mathbf{x}_k^\top (\mathbf{X}^\top
-\mathbf{X})^{-1} \mathbf{x}_k = \frac{p}{n}.
+\frac{1}{n} \sum\_{k=1}^{n} \mathbf{x}\_k^\top (\mathbf{X}^\top
+\mathbf{X})^{-1} \mathbf{x}\_k = \frac{p}{n}.
 $$
 
 <p align="right">(20.4.4)</p>
@@ -8377,18 +8377,18 @@ a default mixture. It then trains a proxy whose loss weights
 $\boldsymbol\alpha$ over domains are adjusted during training to maximize the
 proxy's *excess* loss over the reference, so that the proxy works hardest on
 the domains where it lags the reference most. This is a minimax game,
-$\min_\theta \max_{\boldsymbol\alpha \in \Delta} \sum_i \alpha_i
-(\ell_i(\theta) - \ell_{\textrm{ref},i})$, and the step on the weights has a
-closed form. With $g_{t,i}$ the excess loss of domain $i$ at step $t$,
+$\min\_\theta \max\_{\boldsymbol\alpha \in \Delta} \sum\_i \alpha\_i
+(\ell\_i(\theta) - \ell\_{\textrm{ref},i})$, and the step on the weights has a
+closed form. With $g\_{t,i}$ the excess loss of domain $i$ at step $t$,
 
 $$
-\boldsymbol\alpha_{t+1}
-= \mathop{\mathrm{argmax}}_{\boldsymbol\alpha \in \Delta}
-\langle \boldsymbol\alpha, \mathbf{g}_t \rangle
-- \frac{1}{\eta} \textrm{KL}(\boldsymbol\alpha \\,\\|\\, \boldsymbol\alpha_t)
+\boldsymbol\alpha\_{t+1}
+= \mathop{\mathrm{argmax}}\_{\boldsymbol\alpha \in \Delta}
+\langle \boldsymbol\alpha, \mathbf{g}\_t \rangle
+- \frac{1}{\eta} \textrm{KL}(\boldsymbol\alpha \\,\\|\\, \boldsymbol\alpha\_t)
 \quad\Longrightarrow\quad
-\alpha_{t+1,i} = \frac{\alpha_{t,i}\\, e^{\eta g_{t,i}}}
-{\sum_j \alpha_{t,j}\\, e^{\eta g_{t,j}}},
+\alpha\_{t+1,i} = \frac{\alpha\_{t,i}\\, e^{\eta g\_{t,i}}}
+{\sum\_j \alpha\_{t,j}\\, e^{\eta g\_{t,j}}},
 $$
 
 <p align="right">(20.4.5)</p>
@@ -8396,7 +8396,7 @@ $$
 <a id="eq_lm_mix_doremi" name="eq_lm_mix_doremi"></a>
 
 which follows from setting the derivative of the Lagrangian to zero: the
-stationarity condition gives $\log(\alpha_i / \alpha_{t,i}) = \eta g_i$ plus a
+stationarity condition gives $\log(\alpha\_i / \alpha\_{t,i}) = \eta g\_i$ plus a
 constant, and normalization fixes the constant. The weights are then mixed
 with a little of the uniform distribution and averaged over all steps, and
 the average is the mixture that a larger model is trained on. The excess loss
@@ -8905,8 +8905,8 @@ may be capability or recency.
        for example of a code corpus against a web crawl, that you would
        expect to change $R^\ast$, and say in which direction.
 
-1. <a id="ex_lm_mix-temperature" name="ex_lm_mix-temperature"></a>**The temperature for a target share.** Three languages have $n_1 = 1000$,
-   $n_2 = 100$ and $n_3 = 10$ documents.
+1. <a id="ex_lm_mix-temperature" name="ex_lm_mix-temperature"></a>**The temperature for a target share.** Three languages have $n\_1 = 1000$,
+   $n\_2 = 100$ and $n\_3 = 10$ documents.
     1. For two languages, derive in closed form the $\alpha$ that gives the
        smaller one a share $s$ of the samples. When does no
        $\alpha \in [0, 1]$ work?
@@ -8917,10 +8917,10 @@ may be capability or recency.
 
 1. <a id="ex_lm_mix-doremi" name="ex_lm_mix-doremi"></a>**What DoReMi's step does.** Use the update [Eq. 20.4.5](#eq_lm_mix_doremi)
    before smoothing.
-    1. Show that $\alpha_{t+1,i} \geq \alpha_{t,i}$ exactly when
-       $g_{t,i} \geq \frac{1}{\eta} \log \sum_j \alpha_{t,j} e^{\eta g_{t,j}}$,
+    1. Show that $\alpha\_{t+1,i} \geq \alpha\_{t,i}$ exactly when
+       $g\_{t,i} \geq \frac{1}{\eta} \log \sum\_j \alpha\_{t,j} e^{\eta g\_{t,j}}$,
        and that this threshold lies above the weighted mean
-       $\sum_j \alpha_{t,j} g_{t,j}$ by Jensen's inequality. Conclude that a
+       $\sum\_j \alpha\_{t,j} g\_{t,j}$ by Jensen's inequality. Conclude that a
        domain whose excess loss is at or below the weighted mean never gains
        weight.
     1. Which weights are fixed points of the update? Why is the average of
@@ -8928,7 +8928,7 @@ may be capability or recency.
        game?
     1. Because the excess loss is clipped at zero per token, a domain on
        which the proxy is better than the reference on average can still have
-       $g_{t,i} \gt  0$. Construct a batch with this property and say whether the
+       $g\_{t,i} \gt  0$. Construct a batch with this property and say whether the
        behaviour is desirable.
 
 1. <a id="ex_lm_mix-corners" name="ex_lm_mix-corners"></a>**Why ridge picks corners.**
@@ -8943,7 +8943,7 @@ may be capability or recency.
 1. <a id="ex_lm_mix-code-law" name="ex_lm_mix-code-law"></a>[code] **A law for code.** Plot the measured code loss of the training
    runs against the code weight. Propose a law that follows the steep drop
    near zero weight, for example
-   $c + k (w_{\textrm{code}} + \epsilon)^{-\beta}$ for the code domain with the
+   $c + k (w\_{\textrm{code}} + \epsilon)^{-\beta}$ for the code domain with the
    other domains' weights as a linear correction, and fit it on the same
    training runs. Compare its held-out error per domain with the mixing law's
    and with the floor. Does its choice for `t_dep` move?
@@ -10267,7 +10267,7 @@ worth A's eight epochs of $U$. If they were as good as fresh text, B would be
 worth two sources of size $U$ read four times each. So
 
 $$
-D'(U, 8) \le D'_B \le D'(2U, 4).
+D'(U, 8) \le D'\_B \le D'(2U, 4).
 $$
 
 <p align="right">(20.5.1)</p>
@@ -10611,15 +10611,15 @@ started from.
 
 The smallest model of the process is a Gaussian. Generation 0 is the true
 distribution $\mathcal{N}(\mu, \sigma^2)$. Fit $t$ draws $n$ points from fit
-$t - 1$ and estimates their mean $\hat\mu_t$ and variance $\hat\sigma_t^2$
+$t - 1$ and estimates their mean $\hat\mu\_t$ and variance $\hat\sigma\_t^2$
 by maximum likelihood. In *replace* mode it uses only those $n$ points; in
 *accumulate* mode it uses all points drawn so far. With $q = (n - 1)/n$, the
 two modes give
 
 $$
 \begin{aligned}
-\textrm{replace:}\quad & \mathbb{E}[\hat\sigma_T^2] = q^T \sigma^2, \qquad \mathrm{Var}(\hat\mu_T) = \sigma^2 (1 - q^T),\\
-\textrm{accumulate:}\quad & \mathrm{Var}(\hat\mu_T) \approx \frac{\sigma^2}{n} \sum_{t=1}^{T} \frac{1}{t^2} \lt  \frac{\pi^2}{6}\\,\frac{\sigma^2}{n}.
+\textrm{replace:}\quad & \mathbb{E}[\hat\sigma\_T^2] = q^T \sigma^2, \qquad \mathrm{Var}(\hat\mu\_T) = \sigma^2 (1 - q^T),\\
+\textrm{accumulate:}\quad & \mathrm{Var}(\hat\mu\_T) \approx \frac{\sigma^2}{n} \sum\_{t=1}^{T} \frac{1}{t^2} \lt  \frac{\pi^2}{6}\\,\frac{\sigma^2}{n}.
 \end{aligned}
 $$
 
@@ -10629,15 +10629,15 @@ $$
 
 The derivation takes three steps. First, the maximum-likelihood variance of
 $n$ points is biased low by the factor $q$,
-$\mathbb{E}[\hat\sigma_t^2 \mid \hat\sigma_{t-1}^2] = q\\, \hat\sigma_{t-1}^2$,
+$\mathbb{E}[\hat\sigma\_t^2 \mid \hat\sigma\_{t-1}^2] = q\\, \hat\sigma\_{t-1}^2$,
 and the factors multiply over the generations. Second, the mean takes a
 random step at each generation,
-$\hat\mu_t = \hat\mu_{t-1} + \hat\sigma_{t-1} z_t / \sqrt{n}$ with $z_t$
+$\hat\mu\_t = \hat\mu\_{t-1} + \hat\sigma\_{t-1} z\_t / \sqrt{n}$ with $z\_t$
 standard normal and independent of the past, so its variance is the sum of
-the step variances, $\sum_{t=1}^{T} q^{t-1} \sigma^2 / n = \sigma^2 (1 - q^T)$.
+the step variances, $\sum\_{t=1}^{T} q^{t-1} \sigma^2 / n = \sigma^2 (1 - q^T)$.
 Third, under accumulation the $n$ new points are only a share $1/t$ of the
 $nt$ points behind fit $t$, so the step shrinks to
-$\hat\sigma_{t-1} z_t / (t \sqrt{n})$; with $\hat\sigma_{t-1} \approx \sigma$
+$\hat\sigma\_{t-1} z\_t / (t \sqrt{n})$; with $\hat\sigma\_{t-1} \approx \sigma$
 the step variances $\sigma^2 / (n t^2)$ have a finite sum.
 
 The formulas describe two different fates. Under replacement the fitted
@@ -10931,13 +10931,13 @@ and its generator.
    that the token files decode to the kept texts. Which of these properties
    would a change of chat template break first?
 
-1. <a id="ex_lm_synth-budget" name="ex_lm_synth-budget"></a>**The rephrasing budget.** A generator of $N_g$ parameters rewrites a
-   chunk of $L$ tokens into about $L$ tokens, and a student of $N_s$
+1. <a id="ex_lm_synth-budget" name="ex_lm_synth-budget"></a>**The rephrasing budget.** A generator of $N\_g$ parameters rewrites a
+   chunk of $L$ tokens into about $L$ tokens, and a student of $N\_s$
    parameters trains on the rewrite.
     1. Count the forward FLOPs of the generation (the prefill of the prompt
-       and the decoding of the reply, at about $2N_g$ per token each) and the
-       training FLOPs of one pass over the rewrite (about $6N_s$ per token).
-       At which ratio $N_g / N_s$ do the two costs match?
+       and the decoding of the reply, at about $2N\_g$ per token each) and the
+       training FLOPs of one pass over the rewrite (about $6N\_s$ per token).
+       At which ratio $N\_g / N\_s$ do the two costs match?
     1. Evaluate the ratio for this section (Qwen3.5-2B, about 1.9 billion
        parameters in its language model, and the 8.1-million-parameter
        proxy) and for a 1.7-billion-parameter generator writing data for a
@@ -10948,15 +10948,15 @@ and its generator.
 
 1. <a id="ex_lm_synth-collapse-rate" name="ex_lm_synth-collapse-rate"></a>**How fast replacement collapses.** In replace mode with $n$ points per
    generation:
-    1. Show that $\log \hat\sigma_t^2$ is a random walk whose steps have
+    1. Show that $\log \hat\sigma\_t^2$ is a random walk whose steps have
        negative mean, and conclude that
-       $P(\hat\sigma_T^2 \lt  \epsilon \sigma^2) \to 1$ as $T \to \infty$ for
+       $P(\hat\sigma\_T^2 \lt  \epsilon \sigma^2) \to 1$ as $T \to \infty$ for
        every $\epsilon \gt  0$.
     1. Find the number of generations after which
-       $\mathbb{E}[\hat\sigma_T^2] = \sigma^2/2$ for $n = 100$, and compare
-       it with the median of $\hat\sigma_T^2$ in a simulation (extend
+       $\mathbb{E}[\hat\sigma\_T^2] = \sigma^2/2$ for $n = 100$, and compare
+       it with the median of $\hat\sigma\_T^2$ in a simulation (extend
        `collapse_sim` to return it). Why do the two differ?
-    1. Show that $\mathrm{Var}(\hat\mu_T) \to \sigma^2$. What is the
+    1. Show that $\mathrm{Var}(\hat\mu\_T) \to \sigma^2$. What is the
        limiting model, and how much does it know about the original
        distribution?
 
@@ -11005,7 +11005,7 @@ and its generator.
 1. <a id="ex_lm_synth-fresh" name="ex_lm_synth-fresh"></a>[code] **Fresh data against collapse.** Extend `collapse_sim` so that a
    fraction $\phi$ of the $n$ points of each generation is drawn from the
    true distribution and the rest from the previous fit, in replace mode.
-   Find the smallest $\phi$ for which $\mathbb{E}[\hat\sigma_T^2]$ stays
+   Find the smallest $\phi$ for which $\mathbb{E}[\hat\sigma\_T^2]$ stays
    above $0.9\\,\sigma^2$ for all $T$, first by simulation and then from the
    recursion for the expected variance. Do the same for the bigram toy, and
    find the fraction at which the rarest tenth of the types stops
@@ -11407,12 +11407,12 @@ the vocabulary a probability $p(x)$, treats the pieces of a segmentation as
 independent draws, and prefers the most probable segmentation. Training
 chooses the vocabulary and the probabilities to make the corpus likely.
 
-Let us make this precise. A segmentation $\mathbf{s} = (x_1, \ldots, x_k)$
-of a word $w$ has probability $P(\mathbf{s}) = \prod_{m=1}^k p(x_m)$, and
-the word has probability $P(w) = \sum_{\mathbf{s}} P(\mathbf{s})$, summed
+Let us make this precise. A segmentation $\mathbf{s} = (x\_1, \ldots, x\_k)$
+of a word $w$ has probability $P(\mathbf{s}) = \prod\_{m=1}^k p(x\_m)$, and
+the word has probability $P(w) = \sum\_{\mathbf{s}} P(\mathbf{s})$, summed
 over all its segmentations. There can be exponentially many, but they have
 a simple structure. Write the word's characters at positions $0$ to $n$
-and draw an edge from $i$ to $j$ whenever the substring $w_{i:j}$ is a
+and draw an edge from $i$ to $j$ whenever the substring $w\_{i:j}$ is a
 piece. This is the word's *lattice*. Every path from $0$ to $n$ is a
 segmentation, and its probability is the product of the edge
 probabilities along it. For the word *sports* (written `▁sports`, with
@@ -11420,34 +11420,34 @@ SentencePiece's mark of a word start) the lattice of a trained vocabulary
 contains the paths `▁s|port|s` and `▁sp|ort|s`, among others.
 
 Sums over all paths of a lattice are computed by dynamic programming. The
-forward sum $f_j$ collects the probability of every path from $0$ to $j$,
-and the backward sum $g_i$ that of every path from $i$ to $n$:
+forward sum $f\_j$ collects the probability of every path from $0$ to $j$,
+and the backward sum $g\_i$ that of every path from $i$ to $n$:
 
 $$
-f_0 = 1, \quad f_j = \sum_{i \lt  j} f_i\\, p(w_{i:j}), \qquad
-g_n = 1, \quad g_i = \sum_{j \gt  i} p(w_{i:j})\\, g_j,
+f\_0 = 1, \quad f\_j = \sum\_{i \lt  j} f\_i\\, p(w\_{i:j}), \qquad
+g\_n = 1, \quad g\_i = \sum\_{j \gt  i} p(w\_{i:j})\\, g\_j,
 $$
 
-where a term is zero when $w_{i:j}$ is not a piece. Then $P(w) = f_n$, and
+where a term is zero when $w\_{i:j}$ is not a piece. Then $P(w) = f\_n$, and
 the probability that a segmentation of $w$ uses the edge from $i$ to $j$
-is the share of all paths through it, $f_i\\, p(w_{i:j})\\, g_j / P(w)$.
+is the share of all paths through it, $f\_i\\, p(w\_{i:j})\\, g\_j / P(w)$.
 
 Training maximizes the log-likelihood of a corpus in which word $w$ occurs
-$c_w$ times, $\sum_w c_w \log P(w)$. The segmentations are hidden, so we
+$c\_w$ times, $\sum\_w c\_w \log P(w)$. The segmentations are hidden, so we
 use expectation-maximization. The E-step computes the expected number of
-times $N_x$ that piece $x$ is used, summing the edge probabilities over
+times $N\_x$ that piece $x$ is used, summing the edge probabilities over
 every edge labelled $x$ in every word. The M-step chooses new probabilities
-that maximize $\sum_x N_x \log p(x)$ subject to $\sum_x p(x) = 1$. With a
+that maximize $\sum\_x N\_x \log p(x)$ subject to $\sum\_x p(x) = 1$. With a
 Lagrange multiplier $\lambda$, setting the derivative of
-$\sum_x N_x \log p(x) - \lambda (\sum_x p(x) - 1)$ to zero gives
-$N_x / p(x) = \lambda$, so the probabilities are the expected counts,
+$\sum\_x N\_x \log p(x) - \lambda (\sum\_x p(x) - 1)$ to zero gives
+$N\_x / p(x) = \lambda$, so the probabilities are the expected counts,
 normalized:
 
 $$
-N_x = \sum_w c_w \sum_{(i, j):\\, w_{i:j} = x}
-\frac{f_i\\, p(w_{i:j})\\, g_j}{P(w)},
+N\_x = \sum\_w c\_w \sum\_{(i, j):\\, w\_{i:j} = x}
+\frac{f\_i\\, p(w\_{i:j})\\, g\_j}{P(w)},
 \qquad
-p_{\textrm{new}}(x) = \frac{N_x}{\sum_y N_y}.
+p\_{\textrm{new}}(x) = \frac{N\_x}{\sum\_y N\_y}.
 $$
 
 <p align="right">(20.6.1)</p>
@@ -11887,7 +11887,7 @@ tokens. Released tokenizers are usually trained on a sample of the model's
 pretraining data, in which English dominates, so the premium of the
 opening is partly a choice of training text. We can test this directly
 with the temperature weighting of [Temperature Sampling and Repetition](#subsec_lm_mix_temperature),
-which samples a source with $n_i$ documents in proportion to $n_i^\alpha$:
+which samples a source with $n\_i$ documents in proportion to $n\_i^\alpha$:
 at $\alpha = 1$ in proportion to size, at $\alpha = 0$ uniformly. We train
 three byte-level BPEs of 16,384 pieces on the ten-language slice, with the
 languages weighted at $\alpha = 1$, $0.3$ and $0$ according to FineWeb-2's
@@ -13851,8 +13851,8 @@ the next chapter trains on.
        change?
 
 1. <a id="ex_lm_tok-em" name="ex_lm_tok-em"></a>**EM never lowers the likelihood.** Show that a round of
-   [Eq. 20.6.1](#eq_lm_tok_em) never decreases $\sum_w c_w \log P(w)$. Write
-   $\log P(w)$ as $\log \sum_{\mathbf{s}} q(\mathbf{s}) P(\mathbf{s}) /
+   [Eq. 20.6.1](#eq_lm_tok_em) never decreases $\sum\_w c\_w \log P(w)$. Write
+   $\log P(w)$ as $\log \sum\_{\mathbf{s}} q(\mathbf{s}) P(\mathbf{s}) /
    q(\mathbf{s})$ with $q$ the posterior over segmentations under the old
    probabilities, apply Jensen's inequality, and show that the M-step
    maximizes the resulting lower bound, which equals the old

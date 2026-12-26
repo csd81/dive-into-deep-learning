@@ -25,70 +25,70 @@ from d2l import torch as d2l
 
 #### Vanishing Gradients <a id="vanishing-gradients" name="vanishing-gradients"></a>
 
-Recall from [Vanishing and Exploding Gradients](13_chapter_recurrent-neural-networks.md#subsec_bptt_analysis) how gradients propagate through a plain RNN with hidden state $\mathbf{h}_t \in \mathbb{R}^d$:
+Recall from [Vanishing and Exploding Gradients](13_chapter_recurrent-neural-networks.md#subsec_bptt_analysis) how gradients propagate through a plain RNN with hidden state $\mathbf{h}\_t \in \mathbb{R}^d$:
 
-$$\mathbf{h}_t = \tanh(\mathbf{W}_\textrm{hh} \mathbf{h}_{t-1} +
-\mathbf{W}_\textrm{xh} \mathbf{x}_t + \mathbf{b}_\textrm{h}).$$
+$$\mathbf{h}\_t = \tanh(\mathbf{W}\_\textrm{hh} \mathbf{h}\_{t-1} +
+\mathbf{W}\_\textrm{xh} \mathbf{x}\_t + \mathbf{b}\_\textrm{h}).$$
 
-A perturbation to $\mathbf{h}_{t-k}$ reaches $\mathbf{h}_t$ multiplied by a chain of $k$ step Jacobians $\mathbf{J}_s = \textrm{diag}(1 - \mathbf{h}_s^2)\\,\mathbf{W}_\textrm{hh}$:
+A perturbation to $\mathbf{h}\_{t-k}$ reaches $\mathbf{h}\_t$ multiplied by a chain of $k$ step Jacobians $\mathbf{J}\_s = \textrm{diag}(1 - \mathbf{h}\_s^2)\\,\mathbf{W}\_\textrm{hh}$:
 
 $$
-\frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_{t-k}} = \mathbf{J}_t
-\mathbf{J}_{t-1} \cdots \mathbf{J}_{t-k+1}.
+\frac{\partial \mathbf{h}\_t}{\partial \mathbf{h}\_{t-k}} = \mathbf{J}\_t
+\mathbf{J}\_{t-1} \cdots \mathbf{J}\_{t-k+1}.
 $$
 
 <p align="right">(12.1.1)</p>
 
 <a id="eq_lstm-jacobian-product" name="eq_lstm-jacobian-product"></a>
 
-For a single scalar unit, each factor is $w(1 - h_s^2)$ of magnitude at most $|w|$. When $|w| \lt  1$, the product shrinks at least as fast as $|w|^k$ (at $w = 0.9$, to about $4\\%$ over 30 steps and $\le 0.003\\%$ over 100 steps).
+For a single scalar unit, each factor is $w(1 - h\_s^2)$ of magnitude at most $|w|$. When $|w| \lt  1$, the product shrinks at least as fast as $|w|^k$ (at $w = 0.9$, to about $4\\%$ over 30 steps and $\le 0.003\\%$ over 100 steps).
 
-For a matrix $\mathbf{W}_\textrm{hh}$, if its largest singular value is below $1$, every factor contracts every vector and the product must vanish. Over many steps, matrix powers scale as $\rho^k$, where the *spectral radius* $\rho$ (the largest eigenvalue magnitude) satisfies $\rho \le \\|\mathbf{W}_\textrm{hh}\\|_2$. If $\rho \approx 1$ and the state remains small so $\tanh$ is nearly linear, components along the leading eigenvectors can survive for many steps—a borderline regime we will observe in our experiments below. Away from $\rho \approx 1$, gradients either explode (which gradient clipping can cap) or vanish (which no post-hoc rescaling can recover).
+For a matrix $\mathbf{W}\_\textrm{hh}$, if its largest singular value is below $1$, every factor contracts every vector and the product must vanish. Over many steps, matrix powers scale as $\rho^k$, where the *spectral radius* $\rho$ (the largest eigenvalue magnitude) satisfies $\rho \le \\|\mathbf{W}\_\textrm{hh}\\|\_2$. If $\rho \approx 1$ and the state remains small so $\tanh$ is nearly linear, components along the leading eigenvectors can survive for many steps—a borderline regime we will observe in our experiments below. Away from $\rho \approx 1$, gradients either explode (which gradient clipping can cap) or vanish (which no post-hoc rescaling can recover).
 
 #### An Additive Memory <a id="an-additive-memory" name="an-additive-memory"></a>
 
-The simplest recurrence with unit Jacobian is a pure running sum, $c_t = c_{t-1} + x_t$, for which $\partial c_t / \partial c_{t-k} = 1$ at every lag $k$. However, an unweighted sum never forgets: every past input remains superposed with equal weight, and the state's variance grows with sequence length.
+The simplest recurrence with unit Jacobian is a pure running sum, $c\_t = c\_{t-1} + x\_t$, for which $\partial c\_t / \partial c\_{t-k} = 1$ at every lag $k$. However, an unweighted sum never forgets: every past input remains superposed with equal weight, and the state's variance grows with sequence length.
 
 #### Gates as Learned Decay <a id="gates-as-learned-decay" name="gates-as-learned-decay"></a>
 
-To retain relevant inputs while discarding irrelevant ones, we let the network choose at each step a retention fraction $f_t \in (0, 1)$ and an input fraction $i_t \in (0, 1)$ multiplying new candidate content $\tilde{c}_t$:
+To retain relevant inputs while discarding irrelevant ones, we let the network choose at each step a retention fraction $f\_t \in (0, 1)$ and an input fraction $i\_t \in (0, 1)$ multiplying new candidate content $\tilde{c}\_t$:
 
-$$c_t = f_t\\, c_{t-1} + i_t\\, \tilde{c}_t.$$
+$$c\_t = f\_t\\, c\_{t-1} + i\_t\\, \tilde{c}\_t.$$
 
 <p align="right">(12.1.2)</p>
 
 <a id="eq_lstm-gated-sum" name="eq_lstm-gated-sum"></a>
 
-Along the direct memory path, the $k$-step derivative is the product of the kept fractions, $\partial c_t / \partial c_{t-k} = \prod_{s=t-k+1}^t f_s$. At a constant keep fraction $f$, a stored value decays as $f^k$ with a *half-life* of $\ln 2 / \ln(1/f)$ steps: roughly 7 steps at $f = 0.9$, 69 at $f = 0.99$, and 693 at $f = 0.999$. Setting $f_t \to 1$ preserves a value and its gradient indefinitely; setting $f_t \to 0$ flushes the cell in a single step.
+Along the direct memory path, the $k$-step derivative is the product of the kept fractions, $\partial c\_t / \partial c\_{t-k} = \prod\_{s=t-k+1}^t f\_s$. At a constant keep fraction $f$, a stored value decays as $f^k$ with a *half-life* of $\ln 2 / \ln(1/f)$ steps: roughly 7 steps at $f = 0.9$, 69 at $f = 0.99$, and 693 at $f = 0.999$. Setting $f\_t \to 1$ preserves a value and its gradient indefinitely; setting $f\_t \to 0$ flushes the cell in a single step.
 
-In a layer of width $d$, the memory becomes a vector $\mathbf{c}_t \in \mathbb{R}^d$ accompanied by an exposed hidden state $\mathbf{h}_t \in \mathbb{R}^d$. Each *gate* computes a vector in $(0, 1)^d$ via a sigmoid layer reading the current input $\mathbf{x}_t$ and previous output $\mathbf{h}_{t-1}$:
+In a layer of width $d$, the memory becomes a vector $\mathbf{c}\_t \in \mathbb{R}^d$ accompanied by an exposed hidden state $\mathbf{h}\_t \in \mathbb{R}^d$. Each *gate* computes a vector in $(0, 1)^d$ via a sigmoid layer reading the current input $\mathbf{x}\_t$ and previous output $\mathbf{h}\_{t-1}$:
 
 $$
-\mathbf{f}_t = \sigma(\mathbf{W}_\textrm{xf} \mathbf{x}_t +
-\mathbf{W}_\textrm{hf} \mathbf{h}_{t-1} + \mathbf{b}_\textrm{f}).
+\mathbf{f}\_t = \sigma(\mathbf{W}\_\textrm{xf} \mathbf{x}\_t +
+\mathbf{W}\_\textrm{hf} \mathbf{h}\_{t-1} + \mathbf{b}\_\textrm{f}).
 $$
 
 <p align="right">(12.1.3)</p>
 
 <a id="eq_gate" name="eq_gate"></a>
 
-Unlike a plain RNN, which multiplies the entire state by a dense matrix $\mathbf{W}_\textrm{hh}$ and applies $\tanh$ at every step, the gated memory updates each coordinate by elementwise multiplication with its own learned factor $f_{t,j} \in (0, 1)$. Because $f_{t,j} \le 1$, gradients along the direct memory path cannot explode, and holding $f_{t,j}$ near $1$ prevents them from vanishing.
+Unlike a plain RNN, which multiplies the entire state by a dense matrix $\mathbf{W}\_\textrm{hh}$ and applies $\tanh$ at every step, the gated memory updates each coordinate by elementwise multiplication with its own learned factor $f\_{t,j} \in (0, 1)$. Because $f\_{t,j} \le 1$, gradients along the direct memory path cannot explode, and holding $f\_{t,j}$ near $1$ prevents them from vanishing.
 
-Two practical details remain. First, while $f_t \approx 1$, repeated writes can still cause the stored value $c_t$ to grow, so the LSTM applies a $\tanh$ when reading $\mathbf{c}_t$ out to $\mathbf{h}_t$. Second, under zero bias initialization, sigmoid gates start near $\sigma(0) = 1/2$ (a half-life of a single step), so a gated network can represent long memories but does not start with them by default.
+Two practical details remain. First, while $f\_t \approx 1$, repeated writes can still cause the stored value $c\_t$ to grow, so the LSTM applies a $\tanh$ when reading $\mathbf{c}\_t$ out to $\mathbf{h}\_t$. Second, under zero bias initialization, sigmoid gates start near $\sigma(0) = 1/2$ (a half-life of a single step), so a gated network can represent long memories but does not start with them by default.
 
 ### Long Short-Term Memory <a id="long-short-term-memory" name="long-short-term-memory"></a>
 
 #### The Memory Cell <a id="the-memory-cell" name="the-memory-cell"></a>
 
-The *long short-term memory* (LSTM) of Hochreiter & Schmidhuber (1997), augmented with the forget gate of Gers et al. (2000), builds a recurrent layer around [Eq. 12.1.2](#eq_lstm-gated-sum). It maintains two vectors of width $d$: an internal *memory cell* $\mathbf{c}_t$ evolved purely by elementwise gating and addition, and an exposed *hidden state* $\mathbf{h}_t$ that provides a gated, squashed view of $\mathbf{c}_t$ to subsequent layers and to the next step's gates.
+The *long short-term memory* (LSTM) of Hochreiter & Schmidhuber (1997), augmented with the forget gate of Gers et al. (2000), builds a recurrent layer around [Eq. 12.1.2](#eq_lstm-gated-sum). It maintains two vectors of width $d$: an internal *memory cell* $\mathbf{c}\_t$ evolved purely by elementwise gating and addition, and an exposed *hidden state* $\mathbf{h}\_t$ that provides a gated, squashed view of $\mathbf{c}\_t$ to subsequent layers and to the next step's gates.
 
-Three sigmoid gates, the *input gate* $\mathbf{i}_t$, *forget gate* $\mathbf{f}_t$, and *output gate* $\mathbf{o}_t$, control access to the cell:
+Three sigmoid gates, the *input gate* $\mathbf{i}\_t$, *forget gate* $\mathbf{f}\_t$, and *output gate* $\mathbf{o}\_t$, control access to the cell:
 
 $$
 \begin{aligned}
-\mathbf{i}_t &= \sigma(\mathbf{W}_\textrm{xi} \mathbf{x}_t + \mathbf{W}_\textrm{hi} \mathbf{h}_{t-1} + \mathbf{b}_\textrm{i}),\\
-\mathbf{f}_t &= \sigma(\mathbf{W}_\textrm{xf} \mathbf{x}_t + \mathbf{W}_\textrm{hf} \mathbf{h}_{t-1} + \mathbf{b}_\textrm{f}),\\
-\mathbf{o}_t &= \sigma(\mathbf{W}_\textrm{xo} \mathbf{x}_t + \mathbf{W}_\textrm{ho} \mathbf{h}_{t-1} + \mathbf{b}_\textrm{o}).
+\mathbf{i}\_t &= \sigma(\mathbf{W}\_\textrm{xi} \mathbf{x}\_t + \mathbf{W}\_\textrm{hi} \mathbf{h}\_{t-1} + \mathbf{b}\_\textrm{i}),\\
+\mathbf{f}\_t &= \sigma(\mathbf{W}\_\textrm{xf} \mathbf{x}\_t + \mathbf{W}\_\textrm{hf} \mathbf{h}\_{t-1} + \mathbf{b}\_\textrm{f}),\\
+\mathbf{o}\_t &= \sigma(\mathbf{W}\_\textrm{xo} \mathbf{x}\_t + \mathbf{W}\_\textrm{ho} \mathbf{h}\_{t-1} + \mathbf{b}\_\textrm{o}).
 \end{aligned}
 $$
 
@@ -96,29 +96,29 @@ $$
 
 <a id="lstm_gates" name="lstm_gates"></a>
 
-A fourth projection with $\tanh$ activation proposes the candidate *input node* $\tilde{\mathbf{c}}_t = \tanh(\mathbf{W}_\textrm{xc} \mathbf{x}_t + \mathbf{W}_\textrm{hc} \mathbf{h}_{t-1} + \mathbf{b}_\textrm{c})$. The cell and hidden state then update via elementwise multiplication ($\odot$):
+A fourth projection with $\tanh$ activation proposes the candidate *input node* $\tilde{\mathbf{c}}\_t = \tanh(\mathbf{W}\_\textrm{xc} \mathbf{x}\_t + \mathbf{W}\_\textrm{hc} \mathbf{h}\_{t-1} + \mathbf{b}\_\textrm{c})$. The cell and hidden state then update via elementwise multiplication ($\odot$):
 
 $$
-\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot
-\tilde{\mathbf{c}}_t, \qquad \mathbf{h}_t = \mathbf{o}_t \odot
-\tanh(\mathbf{c}_t).
+\mathbf{c}\_t = \mathbf{f}\_t \odot \mathbf{c}\_{t-1} + \mathbf{i}\_t \odot
+\tilde{\mathbf{c}}\_t, \qquad \mathbf{h}\_t = \mathbf{o}\_t \odot
+\tanh(\mathbf{c}\_t).
 $$
 
 <p align="right">(12.1.5)</p>
 
 <a id="lstm_update" name="lstm_update"></a>
 
-Separating $\mathbf{c}_t$ from $\mathbf{h}_t$ lets a unit hold information silently until it is needed: for instance, if $c_{t-1} = 0.8$ with $f_t = 0.95$, $i_t = 0.1$, $\tilde{c}_t = -0.5$, and $o_t = 0.2$, the cell stays at $c_t = 0.71$ while exposing only $h_t = 0.2\tanh(0.71) = 0.12$ (Figure: The LSTM memory cell).
+Separating $\mathbf{c}\_t$ from $\mathbf{h}\_t$ lets a unit hold information silently until it is needed: for instance, if $c\_{t-1} = 0.8$ with $f\_t = 0.95$, $i\_t = 0.1$, $\tilde{c}\_t = -0.5$, and $o\_t = 0.2$, the cell stays at $c\_t = 0.71$ while exposing only $h\_t = 0.2\tanh(0.71) = 0.12$ (Figure: The LSTM memory cell).
 
-![The LSTM memory cell. The previous output $\mathbf{h}_{t-1}$ and the input $\mathbf{x}_t$ feed four layers: three sigmoid gates and a $\tanh$ input node. The cell $\mathbf{c}_t$ is updated additively, scaled by the forget gate, and the output gate controls what the rest of the network sees.](img/mdl-modernrnn-lstm-cell.svg)
+![The LSTM memory cell. The previous output $\mathbf{h}\_{t-1}$ and the input $\mathbf{x}\_t$ feed four layers: three sigmoid gates and a $\tanh$ input node. The cell $\mathbf{c}\_t$ is updated additively, scaled by the forget gate, and the output gate controls what the rest of the network sees.](img/mdl-modernrnn-lstm-cell.svg)
 
 <a id="fig_lstm_cell" name="fig_lstm_cell"></a>
 
-With the gates treated as fixed, the direct cell-to-cell Jacobian $\partial \mathbf{c}_t / \partial \mathbf{c}_{t-1}$ is simply $\textrm{diag}(\mathbf{f}_t)$ (the top rail in Figure: The LSTM memory cell). The full derivative also includes indirect terms through $\mathbf{h}_{t-1}$ and the gates, but the cell rail provides an unattenuated highway whenever $\mathbf{f}_t$ stays near $1$.
+With the gates treated as fixed, the direct cell-to-cell Jacobian $\partial \mathbf{c}\_t / \partial \mathbf{c}\_{t-1}$ is simply $\textrm{diag}(\mathbf{f}\_t)$ (the top rail in Figure: The LSTM memory cell). The full derivative also includes indirect terms through $\mathbf{h}\_{t-1}$ and the gates, but the cell rail provides an unattenuated highway whenever $\mathbf{f}\_t$ stays near $1$.
 
 #### Implementation <a id="implementation" name="implementation"></a>
 
-Because $\mathbf{i}_t$, $\mathbf{f}_t$, $\tilde{\mathbf{c}}_t$, and $\mathbf{o}_t$ all read $(\mathbf{x}_t, \mathbf{h}_{t-1})$, we stack their weights into two matrices $\mathbf{W}_\textrm{x} \in \mathbb{R}^{d_\textrm{in} \times 4d}$ and $\mathbf{W}_\textrm{h} \in \mathbb{R}^{d \times 4d}$, compute a single matrix multiplication per input, and split the result into four chunks.
+Because $\mathbf{i}\_t$, $\mathbf{f}\_t$, $\tilde{\mathbf{c}}\_t$, and $\mathbf{o}\_t$ all read $(\mathbf{x}\_t, \mathbf{h}\_{t-1})$, we stack their weights into two matrices $\mathbf{W}\_\textrm{x} \in \mathbb{R}^{d\_\textrm{in} \times 4d}$ and $\mathbf{W}\_\textrm{h} \in \mathbb{R}^{d \times 4d}$, compute a single matrix multiplication per input, and split the result into four chunks.
 
 <a id="lstm-implementation-1" name="lstm-implementation-1"></a>
 
@@ -168,45 +168,45 @@ The outputs agree to float32 rounding error ($\sim 10^{-7}$), so we use the fast
 
 ### Gated Recurrent Units <a id="sec_gru" name="sec_gru"></a>
 
-Does a gated layer really need two state vectors and three gates? The *gated recurrent unit* (GRU) of Cho et al. (2014) merges the cell and hidden state into a single vector $\mathbf{h}_t$ controlled by just two gates (a *reset gate* $\mathbf{r}_t$ and an *update gate* $\mathbf{z}_t$) while matching the LSTM on many sequence tasks (Chung et al., 2014):
+Does a gated layer really need two state vectors and three gates? The *gated recurrent unit* (GRU) of Cho et al. (2014) merges the cell and hidden state into a single vector $\mathbf{h}\_t$ controlled by just two gates (a *reset gate* $\mathbf{r}\_t$ and an *update gate* $\mathbf{z}\_t$) while matching the LSTM on many sequence tasks (Chung et al., 2014):
 
 $$
-\mathbf{r}_t = \sigma(\mathbf{W}_\textrm{xr} \mathbf{x}_t +
-\mathbf{W}_\textrm{hr} \mathbf{h}_{t-1} + \mathbf{b}_\textrm{r}), \qquad
-\mathbf{z}_t = \sigma(\mathbf{W}_\textrm{xz} \mathbf{x}_t +
-\mathbf{W}_\textrm{hz} \mathbf{h}_{t-1} + \mathbf{b}_\textrm{z}).
+\mathbf{r}\_t = \sigma(\mathbf{W}\_\textrm{xr} \mathbf{x}\_t +
+\mathbf{W}\_\textrm{hr} \mathbf{h}\_{t-1} + \mathbf{b}\_\textrm{r}), \qquad
+\mathbf{z}\_t = \sigma(\mathbf{W}\_\textrm{xz} \mathbf{x}\_t +
+\mathbf{W}\_\textrm{hz} \mathbf{h}\_{t-1} + \mathbf{b}\_\textrm{z}).
 $$
 
 <p align="right">(12.1.6)</p>
 
 <a id="gru_gates" name="gru_gates"></a>
 
-The reset gate filters how much of $\mathbf{h}_{t-1}$ enters the proposed *candidate state*:
+The reset gate filters how much of $\mathbf{h}\_{t-1}$ enters the proposed *candidate state*:
 
 $$
-\tilde{\mathbf{h}}_t = \tanh\big(\mathbf{W}_\textrm{xh} \mathbf{x}_t +
-\mathbf{W}_\textrm{hh} (\mathbf{r}_t \odot \mathbf{h}_{t-1}) +
-\mathbf{b}_\textrm{h}\big).
+\tilde{\mathbf{h}}\_t = \tanh\big(\mathbf{W}\_\textrm{xh} \mathbf{x}\_t +
+\mathbf{W}\_\textrm{hh} (\mathbf{r}\_t \odot \mathbf{h}\_{t-1}) +
+\mathbf{b}\_\textrm{h}\big).
 $$
 
 <p align="right">(12.1.7)</p>
 
 <a id="gru_tilde_H" name="gru_tilde_H"></a>
 
-The update gate $\mathbf{z}_t$ then interpolates convexly between the old state and the candidate:
+The update gate $\mathbf{z}\_t$ then interpolates convexly between the old state and the candidate:
 
 $$
-\mathbf{h}_t = \mathbf{z}_t \odot \mathbf{h}_{t-1} + (1 - \mathbf{z}_t)
-\odot \tilde{\mathbf{h}}_t.
+\mathbf{h}\_t = \mathbf{z}\_t \odot \mathbf{h}\_{t-1} + (1 - \mathbf{z}\_t)
+\odot \tilde{\mathbf{h}}\_t.
 $$
 
 <p align="right">(12.1.8)</p>
 
 <a id="gru_H" name="gru_H"></a>
 
-Equation [Eq. 12.1.8](#gru_H) is the gated sum [Eq. 12.1.2](#eq_lstm-gated-sum) with coupled forget and input gates ($f_t = z_t, i_t = 1 - z_t$). Because each coordinate convexly blends two values in $[-1, 1]$, $\mathbf{h}_t$ stays bounded in $[-1, 1]$ without an extra output $\tanh$ (Figure: The GRU cell), and a GRU layer requires $6d^2$ recurrent/input weights compared to an LSTM's $8d^2$. (Fused library GRUs apply $\mathbf{r}_t$ *after* multiplying by $\mathbf{W}_\textrm{hh}$ so all recurrent matrix products can be batched into one call; see the exercises.)
+Equation [Eq. 12.1.8](#gru_H) is the gated sum [Eq. 12.1.2](#eq_lstm-gated-sum) with coupled forget and input gates ($f\_t = z\_t, i\_t = 1 - z\_t$). Because each coordinate convexly blends two values in $[-1, 1]$, $\mathbf{h}\_t$ stays bounded in $[-1, 1]$ without an extra output $\tanh$ (Figure: The GRU cell), and a GRU layer requires $6d^2$ recurrent/input weights compared to an LSTM's $8d^2$. (Fused library GRUs apply $\mathbf{r}\_t$ *after* multiplying by $\mathbf{W}\_\textrm{hh}$ so all recurrent matrix products can be batched into one call; see the exercises.)
 
-![The GRU cell. The reset gate filters the previous state inside the candidate $\tilde{\mathbf{h}}_t$; the update gate blends the old state and the candidate.](img/mdl-modernrnn-gru-cell.svg)
+![The GRU cell. The reset gate filters the previous state inside the candidate $\tilde{\mathbf{h}}\_t$; the update gate blends the old state and the candidate.](img/mdl-modernrnn-gru-cell.svg)
 
 <a id="fig_gru_cell" name="fig_gru_cell"></a>
 
@@ -233,7 +233,7 @@ X, Y = delayed_recall(np.random.default_rng(0), 2, 6)
 print(X, Y)
 ```
 
-Our evaluation model (`RecallModel`) embeds tokens into 32 dimensions, runs a single recurrent layer of width 64, and applies a linear classifier at the final step. Throughout this chapter, we initialize all linear, convolutional, and recurrent weight matrices with LeCun normal initialization (variance $1 / n_\textrm{in}$) and zero biases ([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)).
+Our evaluation model (`RecallModel`) embeds tokens into 32 dimensions, runs a single recurrent layer of width 64, and applies a linear classifier at the final step. Throughout this chapter, we initialize all linear, convolutional, and recurrent weight matrices with LeCun normal initialization (variance $1 / n\_\textrm{in}$) and zero biases ([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)).
 
 `init_lecun` applies LeCun normal weights and zero biases across linear, convolutional, and recurrent modules, and `Recurrent` wraps PyTorch recurrent modules to return only the output sequence tensor.
 
@@ -271,7 +271,7 @@ We compare six recurrent configurations in three pairs:
 
 1. **Plain RNNs:** one with LeCun normal recurrent weights ($\sigma = 1/\sqrt{64} = 1/8$) and a control with uniform weights on $[-1/8, 1/8]$ (variance $1/3$ of LeCun normal).
 2. **Default LSTM and GRU:** zero gate biases, so all gates start near $\sigma(0) = 1/2$ (half-life 1 step).
-3. **Keep-gate LSTM and GRU (`init_keep_gate`):** the LSTM forget-gate bias and GRU update-gate bias are initialized to $+5$ ($\sigma(5) = 0.993$, half-life $\approx 100$ steps), and the LSTM input-gate bias is set to $-5$ ($\sigma(-5) = 1 - \sigma(5) = 0.007$). Pairing $b_\textrm{i} = -b_\textrm{f}$ bounds the LSTM cell magnitude by $\sigma(-5)/(1 - \sigma(5)) = 1$ across long filler runs so the output $\tanh$ never saturates, matching the GRU's built-in $1 - \mathbf{z}_t$ coupling (see Jozefowicz et al. (2015) and the *chrono initialization* of Tallec & Ollivier (2018)).
+3. **Keep-gate LSTM and GRU (`init_keep_gate`):** the LSTM forget-gate bias and GRU update-gate bias are initialized to $+5$ ($\sigma(5) = 0.993$, half-life $\approx 100$ steps), and the LSTM input-gate bias is set to $-5$ ($\sigma(-5) = 1 - \sigma(5) = 0.007$). Pairing $b\_\textrm{i} = -b\_\textrm{f}$ bounds the LSTM cell magnitude by $\sigma(-5)/(1 - \sigma(5)) = 1$ across long filler runs so the output $\tanh$ never saturates, matching the GRU's built-in $1 - \mathbf{z}\_t$ coupling (see Jozefowicz et al. (2015) and the *chrono initialization* of Tallec & Ollivier (2018)).
 
 The uniform control matches PyTorch's default `nn.RNN` initialization.
 
@@ -549,11 +549,11 @@ Three findings stand out from the table:
 
 1. **Residual stacking + gating:** Simply placing 4 narrow $\tanh$ RNN layers inside a pre-norm residual + MLP backbone reaches $\sim 1.35$ nats/byte—already matching the 6-block SwiGLU GPT of [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt). Replacing the plain RNN mixer with an LSTM or GRU lowers validation loss by a further $0.05$ nats/byte (to $\sim 1.30$), whereas widening the plain RNN to match the GRU's parameter count (`RNN, d=302`) closes less than a third of that gap (about $1.33$).
 2. **Short-context utilization:** Across all models in this 1,000-step, 128-byte regime, loss drops sharply from band `0-15` to `16-63` and changes by less than $0.005$ beyond byte 16. Here the gates earn their lead by managing short-range byte context more effectively rather than by carrying 100-step memories; the attention stack (about $1.38$) trails the recurrent mixers already in the first 16 bytes at this small training budget.
-3. **Step cost:** Despite fused library loops, the LSTM and GRU take $1.4\times$–$3\times$ longer per training step than the plain RNN. The cause is the work inside each step: three or four gate products where the plain RNN computes one. It is not the sequential evaluation, because the plain RNN waits for the previous step's hidden state $\mathbf{h}_{t-1}$ in the same way. At 128 steps that dependence is not yet the dominant cost, so this table cannot show it. The length sweep of [Cost against Attention](#subsec_linear-recurrence-cost) isolates it: there the GRU's step time grows more than fifteenfold between 512 and 16,384 tokens.
+3. **Step cost:** Despite fused library loops, the LSTM and GRU take $1.4\times$–$3\times$ longer per training step than the plain RNN. The cause is the work inside each step: three or four gate products where the plain RNN computes one. It is not the sequential evaluation, because the plain RNN waits for the previous step's hidden state $\mathbf{h}\_{t-1}$ in the same way. At 128 steps that dependence is not yet the dominant cost, so this table cannot show it. The length sweep of [Cost against Attention](#subsec_linear-recurrence-cost) isolates it: there the GRU's step time grows more than fifteenfold between 512 and 16,384 tokens.
 
 ### Summary <a id="summary" name="summary"></a>
 
-In a plain recurrent network, signals and gradients pass through a product of step Jacobians governed by a single shared matrix $\mathbf{W}_\textrm{hh}$, surviving over long horizons only when its spectral radius sits near $1$. Gated recurrent networks introduce an elementwise additive memory path $c_t = f_t c_{t-1} + i_t \tilde{c}_t$ controlled by learned sigmoid gates. The LSTM separates an internal memory cell $\mathbf{c}_t$ (guarded by input, forget, and output gates) from the exposed state $\mathbf{h}_t$, while the GRU couples the forget and input gates ($1 - \mathbf{z}_t$) and filters the recurrent state via a reset gate $\mathbf{r}_t$ on a single state vector. On synthetic delayed recall, initializing forget/update gates near $1$ (`init_keep_gate`) is decisive, turning chance accuracy at $T \ge 50$ into $100\\%$ recall at $T = 200$. On byte-level WikiText-103 inside a residual backbone (`SeqLM`), LSTM and GRU mixers outperform both equal-width and parameter-matched plain RNNs by $0.03$–$0.05$ nats/byte, but their dependence on $\mathbf{h}_{t-1}$ inside the gates still forces $T$ sequential steps during training.
+In a plain recurrent network, signals and gradients pass through a product of step Jacobians governed by a single shared matrix $\mathbf{W}\_\textrm{hh}$, surviving over long horizons only when its spectral radius sits near $1$. Gated recurrent networks introduce an elementwise additive memory path $c\_t = f\_t c\_{t-1} + i\_t \tilde{c}\_t$ controlled by learned sigmoid gates. The LSTM separates an internal memory cell $\mathbf{c}\_t$ (guarded by input, forget, and output gates) from the exposed state $\mathbf{h}\_t$, while the GRU couples the forget and input gates ($1 - \mathbf{z}\_t$) and filters the recurrent state via a reset gate $\mathbf{r}\_t$ on a single state vector. On synthetic delayed recall, initializing forget/update gates near $1$ (`init_keep_gate`) is decisive, turning chance accuracy at $T \ge 50$ into $100\\%$ recall at $T = 200$. On byte-level WikiText-103 inside a residual backbone (`SeqLM`), LSTM and GRU mixers outperform both equal-width and parameter-matched plain RNNs by $0.03$–$0.05$ nats/byte, but their dependence on $\mathbf{h}\_{t-1}$ inside the gates still forces $T$ sequential steps during training.
 
 ### Exercises <a id="exercises" name="exercises"></a>
 
@@ -574,35 +574,35 @@ In a plain recurrent network, signals and gradients pass through a product of st
        $T$ a stored value decays by a factor of about $e$ over $T$ steps.
        The *chrono initialization* of Tallec & Ollivier (2018) draws
        the forget-gate bias of each unit as $\log u$, with $u$ uniform on
-       $[1, T_\textrm{max} - 1]$, and sets $\mathbf{b}_\textrm{i} =
-       -\mathbf{b}_\textrm{f}$. Show that with zero weights this makes
-       $\mathbf{f}_t + \mathbf{i}_t = 1$, and compare the resulting cell
+       $[1, T\_\textrm{max} - 1]$, and sets $\mathbf{b}\_\textrm{i} =
+       -\mathbf{b}\_\textrm{f}$. Show that with zero weights this makes
+       $\mathbf{f}\_t + \mathbf{i}\_t = 1$, and compare the resulting cell
        update with [Eq. 12.1.8](#gru_H).
 
-1. **Output squashing.** The input node $\tilde{\mathbf{c}}_t$ is already
+1. **Output squashing.** The input node $\tilde{\mathbf{c}}\_t$ is already
    squashed by a $\tanh$, yet [Eq. 12.1.5](#lstm_update) applies $\tanh$ to
-   $\mathbf{c}_t$ again before the output gate.
-    1. Starting from $\mathbf{c}_0 = \mathbf{0}$, show that every entry of
-       $\mathbf{c}_t$ is smaller than $t$ in magnitude. Show further that if
-       every forget-gate value is at most $f_\textrm{max} \lt  1$ and every
-       input-gate value at most $i_\textrm{max}$, every entry stays below
-       $i_\textrm{max} / (1 - f_\textrm{max})$ in magnitude, whatever $t$
+   $\mathbf{c}\_t$ again before the output gate.
+    1. Starting from $\mathbf{c}\_0 = \mathbf{0}$, show that every entry of
+       $\mathbf{c}\_t$ is smaller than $t$ in magnitude. Show further that if
+       every forget-gate value is at most $f\_\textrm{max} \lt  1$ and every
+       input-gate value at most $i\_\textrm{max}$, every entry stays below
+       $i\_\textrm{max} / (1 - f\_\textrm{max})$ in magnitude, whatever $t$
        is.
-    1. Suppose that the output were $\mathbf{h}_t = \mathbf{o}_t \odot
-       \mathbf{c}_t$ instead. After many steps of accumulation, what happens
+    1. Suppose that the output were $\mathbf{h}\_t = \mathbf{o}\_t \odot
+       \mathbf{c}\_t$ instead. After many steps of accumulation, what happens
        to the gate pre-activations at the next step, and what does that do
        to the gradients that flow through the gates?
 
 1. **Reset before or after.** The fused GRU layers of deep learning
    frameworks apply the reset gate after the recurrent matrix product. Apart
    from the placement of the bias terms, they compute the candidate
-   $$\tilde{\mathbf{h}}_t = \tanh(\mathbf{W}_\textrm{xh} \mathbf{x}_t + \mathbf{r}_t \odot (\mathbf{W}_\textrm{hh} \mathbf{h}_{t-1}) + \mathbf{b}_\textrm{h})$$
+   $$\tilde{\mathbf{h}}\_t = \tanh(\mathbf{W}\_\textrm{xh} \mathbf{x}\_t + \mathbf{r}\_t \odot (\mathbf{W}\_\textrm{hh} \mathbf{h}\_{t-1}) + \mathbf{b}\_\textrm{h})$$
    in place of [Eq. 12.1.7](#gru_tilde_H).
-    1. Show that the two candidates agree for every $\mathbf{r}_t$ and
-       $\mathbf{h}_{t-1}$ if and only if $\mathbf{W}_\textrm{hh}$ is
-       diagonal. For a general $\mathbf{W}_\textrm{hh}$, which reset-gate
+    1. Show that the two candidates agree for every $\mathbf{r}\_t$ and
+       $\mathbf{h}\_{t-1}$ if and only if $\mathbf{W}\_\textrm{hh}$ is
+       diagonal. For a general $\mathbf{W}\_\textrm{hh}$, which reset-gate
        values still make them agree?
-    1. The input products $\mathbf{W}_{\textrm{x}\cdot} \mathbf{x}_t$ of all
+    1. The input products $\mathbf{W}\_{\textrm{x}\cdot} \mathbf{x}\_t$ of all
        steps can be computed as one large product before the recurrence
        starts. Under each form of the candidate, how many matrix products
        involving the previous state must each step perform one after the
@@ -611,37 +611,37 @@ In a plain recurrent network, signals and gradients pass through a product of st
 4. [code] **GRU from scratch.** Write a class `GRUScratch` by editing
    `LSTMScratch`: three heads following [Eq. 12.1.6](#gru_gates) and
    [Eq. 12.1.7](#gru_tilde_H), the update [Eq. 12.1.8](#gru_H), and a state that
-   consists of $\mathbf{h}_t$ alone.
+   consists of $\mathbf{h}\_t$ alone.
     1. Copy the weights of the library GRU layer into your layer, as we did
        for the LSTM, and compare the outputs. They will not agree. Use the
        previous exercise to change one line of your layer so that they do.
        (Also keep the last third of `bias_hh_l0`, the recurrent
        bias of the candidate, as a separate vector inside the reset gate,
        or zero it before copying.)
-    1. Remove the reset gate by fixing $\mathbf{r}_t = \mathbf{1}$, and in
-       a second layer remove the update gate by fixing $\mathbf{z}_t =
+    1. Remove the reset gate by fixing $\mathbf{r}\_t = \mathbf{1}$, and in
+       a second layer remove the update gate by fixing $\mathbf{z}\_t =
        \mathbf{0}$. Before training, predict from [Eq. 12.1.8](#gru_H) which
        removal hurts delayed recall more. Then run the experiment of
        [Delayed Recall](#subsec_delayed-recall) and check your prediction.
 
 5. [code] **The cell's other paths.** ● Consider an LSTM with one input and
    one hidden unit, so that every quantity in [Eq. 12.1.4](#lstm_gates) and
-   [Eq. 12.1.5](#lstm_update) is a scalar, and write $w_\textrm{hf}$,
-   $w_\textrm{hi}$, and $w_\textrm{hc}$ for the recurrent weights of the
+   [Eq. 12.1.5](#lstm_update) is a scalar, and write $w\_\textrm{hf}$,
+   $w\_\textrm{hi}$, and $w\_\textrm{hc}$ for the recurrent weights of the
    forget gate, the input gate, and the input node.
-    1. The output gate $o_{t-1}$ depends on $h_{t-2}$ but not on $c_{t-1}$.
-       Using $h_{t-1} = o_{t-1} \tanh(c_{t-1})$, derive the total derivative
-       $\textrm{d}c_t / \textrm{d}c_{t-1}$. Write it as the direct-path value
-       $f_t$ plus a correction, and factor the correction into a term from
-       step $t$ and the derivative $\textrm{d}h_{t-1} / \textrm{d}c_{t-1}$.
-    1. For which values of the gates, of $\tilde{c}_t$, and of $c_{t-1}$
+    1. The output gate $o\_{t-1}$ depends on $h\_{t-2}$ but not on $c\_{t-1}$.
+       Using $h\_{t-1} = o\_{t-1} \tanh(c\_{t-1})$, derive the total derivative
+       $\textrm{d}c\_t / \textrm{d}c\_{t-1}$. Write it as the direct-path value
+       $f\_t$ plus a correction, and factor the correction into a term from
+       step $t$ and the derivative $\textrm{d}h\_{t-1} / \textrm{d}c\_{t-1}$.
+    1. For which values of the gates, of $\tilde{c}\_t$, and of $c\_{t-1}$
        does the correction vanish? Which of these conditions can the network
        set through its gates while the cell is storing a value?
     1. Train an LSTM on delayed recall at a delay where it succeeds. For one
        test sequence, compute the norm of the gradient of the loss with
-       respect to the cell $\mathbf{c}_{T-k}$ for every $k$, by automatic
+       respect to the cell $\mathbf{c}\_{T-k}$ for every $k$, by automatic
        differentiation, and compare it with the gradient carried by the
-       direct path alone, which multiplies the gradient at $\mathbf{c}_T$
+       direct path alone, which multiplies the gradient at $\mathbf{c}\_T$
        elementwise by the product of the forget-gate values over the last
        $k$ steps. Where do the two curves part, and which is larger?
 
@@ -662,9 +662,9 @@ In a plain recurrent network, signals and gradients pass through a product of st
        which input does the backward layer read at position $t$? What
        could the model do at generation time, when the following bytes do
        not exist yet?
-    1. A leak-free bidirectional predictor of the byte $x_t$ combines the
+    1. A leak-free bidirectional predictor of the byte $x\_t$ combines the
        forward state after step $t-1$ with the backward state after step
-       $t+1$, so it models the probability of $x_t$ given all other bytes
+       $t+1$, so it models the probability of $x\_t$ given all other bytes
        of the window. Show with a sequence of two binary tokens that the
        product of these conditionals over $t$ need not sum to one over all
        sequences. What does this imply for using the product to score
@@ -703,9 +703,9 @@ Mapping one sequence to another of variable length (*sequence-to-sequence learni
 
 <a id="fig_encoder_decoder" name="fig_encoder_decoder"></a>
 
-Given a source $x_1, \ldots, x_T$ and a target $y_1, \ldots, y_{T'}$ (where $T'$ need not equal $T$), the decoder factorizes the conditional probability autoregressively just like a language model ([Section 8.3](13_chapter_recurrent-neural-networks.md#sec_language-model)), except that every factor is conditioned on the encoder state $\mathbf{c}$:
+Given a source $x\_1, \ldots, x\_T$ and a target $y\_1, \ldots, y\_{T'}$ (where $T'$ need not equal $T$), the decoder factorizes the conditional probability autoregressively just like a language model ([Section 8.3](13_chapter_recurrent-neural-networks.md#sec_language-model)), except that every factor is conditioned on the encoder state $\mathbf{c}$:
 
-$$P(y_1, \ldots, y_{T'} \mid x_1, \ldots, x_T) = \prod_{t'=1}^{T'} P(y_{t'} \mid y_1, \ldots, y_{t'-1}, \mathbf{c}).$$
+$$P(y\_1, \ldots, y\_{T'} \mid x\_1, \ldots, x\_T) = \prod\_{t'=1}^{T'} P(y\_{t'} \mid y\_1, \ldots, y\_{t'-1}, \mathbf{c}).$$
 
 <p align="right">(12.2.1)</p>
 
@@ -721,9 +721,9 @@ While recurrent encoders and decoders were later superseded by Transformers (suc
 
 Because human evaluation is too slow to run inside a training loop, machine translation models are scored by lexical $n$-gram overlap against a reference translation. The 2014 papers reported BLEU; modern evaluation benchmarks recommend character-level chrF in its place (Popovic, 2015; Kocmi et al., 2021). We implement both here.
 
-**chrF** compares character $n$-grams (with spaces stripped) for orders $n = 1, \ldots, 6$, avoiding tokenization sensitivity and granting partial credit for shared stems or near-miss inflections. For each order $n$, precision is the fraction of candidate $n$-grams present in the reference, and recall is the fraction of reference $n$-grams present in the candidate (using multiset intersection `p & r` so repeated $n$-grams are clipped at their reference count). Averaging precision and recall across the six orders to obtain $P$ and $R$, chrF computes the $F_\beta$-score:
+**chrF** compares character $n$-grams (with spaces stripped) for orders $n = 1, \ldots, 6$, avoiding tokenization sensitivity and granting partial credit for shared stems or near-miss inflections. For each order $n$, precision is the fraction of candidate $n$-grams present in the reference, and recall is the fraction of reference $n$-grams present in the candidate (using multiset intersection `p & r` so repeated $n$-grams are clipped at their reference count). Averaging precision and recall across the six orders to obtain $P$ and $R$, chrF computes the $F\_\beta$-score:
 
-$$F_\beta = \frac{(1 + \beta^2)\\, P R}{\beta^2 P + R}.$$
+$$F\_\beta = \frac{(1 + \beta^2)\\, P R}{\beta^2 P + R}.$$
 
 With $\beta = 2$, recall weighs more heavily than precision.
 
@@ -748,15 +748,15 @@ def chrf(pred, label, n=6, beta=2):  #@save
     return (1 + beta**2) * prec * rec / (beta**2 * prec + rec)
 ```
 
-**BLEU** (Papineni et al., 2002) measures clipped word $n$-gram precisions $p_n$ ($n = 1, \ldots, k$) and multiplies their weighted geometric mean by a *brevity penalty* so short, high-precision fragments cannot game the score:
+**BLEU** (Papineni et al., 2002) measures clipped word $n$-gram precisions $p\_n$ ($n = 1, \ldots, k$) and multiplies their weighted geometric mean by a *brevity penalty* so short, high-precision fragments cannot game the score:
 
-$$\text{BLEU} = \exp\\!\left(\min\\!\left(0, 1 - \frac{\text{len}_{\text{label}}}{\text{len}_{\text{pred}}}\right)\right) \prod_{n=1}^{k} p_n^{1/2^n}.$$
+$$\text{BLEU} = \exp\\!\left(\min\\!\left(0, 1 - \frac{\text{len}\_{\text{label}}}{\text{len}\_{\text{pred}}}\right)\right) \prod\_{n=1}^{k} p\_n^{1/2^n}.$$
 
 <p align="right">(12.2.2)</p>
 
 <a id="eq_bleu" name="eq_bleu"></a>
 
-Because it is a product, a single zero precision $p_n = 0$ at any order $n \le k$ drives sentence-level BLEU to $0$. (Standard corpus-level BLEU weights orders $n \le 4$ equally by $1/4$ and pools counts across an entire test set, where zero counts are rare.)
+Because it is a product, a single zero precision $p\_n = 0$ at any order $n \le k$ drives sentence-level BLEU to $0$. (Standard corpus-level BLEU weights orders $n \le 4$ equally by $1/4$ and pools counts across an entire test set, where zero counts are rare.)
 
 <a id="seq2seq-bleu" name="seq2seq-bleu"></a>
 
@@ -778,7 +778,7 @@ def bleu(pred_seq, label_seq, k):  #@save
     return score
 ```
 
-To see how the two metrics diverge on a single sentence, we score an exact copy, a near miss with one wrong inflection on the third of six words, and a valid paraphrase. Because every 4-gram in a six-word sentence touches the third word, $p_4 = 0$ on the near miss, driving BLEU with $k = 4$ to zero while chrF loses only the character $n$-grams overlapping the stray *s*.
+To see how the two metrics diverge on a single sentence, we score an exact copy, a near miss with one wrong inflection on the third of six words, and a valid paraphrase. Because every 4-gram in a six-word sentence touches the third word, $p\_4 = 0$ on the near miss, driving BLEU with $k = 4$ to zero while chrF loses only the character $n$-grams overlapping the stray *s*.
 
 <a id="seq2seq-scoring-translations-1" name="seq2seq-scoring-translations-1"></a>
 
@@ -822,11 +822,11 @@ class Reversal:
             yield self.batch(self.batch_size)
 ```
 
-In raw bit count, each of the 16 equiprobable letters carries $\log_2 16 = 4$ bits, so a length-$T$ string carries $4T$ bits (32 bits at $T = 8$; 256 bits at $T = 64$). In principle, 64 single-precision floats occupy 2,048 bits—room for 512 letters. How many letters can a trained GRU actually pack and unpack through 64 or 256 floats?
+In raw bit count, each of the 16 equiprobable letters carries $\log\_2 16 = 4$ bits, so a length-$T$ string carries $4T$ bits (32 bits at $T = 8$; 256 bits at $T = 64$). In principle, 64 single-precision floats occupy 2,048 bits—room for 512 letters. How many letters can a trained GRU actually pack and unpack through 64 or 256 floats?
 
-Following Figure: A GRU encoder--decoder on reversal, unrolled and Cho et al. (2014), the GRU encoder's final state $\mathbf{c}$ both initializes the GRU decoder ($\mathbf{s}_0 = \mathbf{c}$) and is concatenated to the input embedding at every decoding step:
+Following Figure: A GRU encoder--decoder on reversal, unrolled and Cho et al. (2014), the GRU encoder's final state $\mathbf{c}$ both initializes the GRU decoder ($\mathbf{s}\_0 = \mathbf{c}$) and is concatenated to the input embedding at every decoding step:
 
-$$\mathbf{s}_{t'} = g(y_{t'-1}, \mathbf{c}, \mathbf{s}_{t'-1}).$$
+$$\mathbf{s}\_{t'} = g(y\_{t'-1}, \mathbf{c}, \mathbf{s}\_{t'-1}).$$
 
 <p align="right">(12.2.3)</p>
 
@@ -914,8 +914,8 @@ The encoder--decoder architecture maps a variable-length source sequence to a va
        this section with the correct previous letters as input. Use Fano's
        inequality ([Fano's Inequality](34_chapter_mdl-information-theory-05-mutual-information.md#subsec_mdl-fano)) and the chain rule of mutual
        information to show that at least
-       $T\\,(4 - H_\textrm{b}(1 - p) - (1 - p)\log_2 15)$ bits about the
-       string came through $\mathbf{c}$, where $H_\textrm{b}$ is the binary
+       $T\\,(4 - H\_\textrm{b}(1 - p) - (1 - p)\log\_2 15)$ bits about the
+       string came through $\mathbf{c}$, where $H\_\textrm{b}$ is the binary
        entropy in bits.
     1. Evaluate this bound for each entry of the table and compare it with
        $32N$. How many bits per number does the trained encoder use, and
@@ -945,9 +945,9 @@ The encoder--decoder architecture maps a variable-length source sequence to a va
 
 ## Linear Recurrences and Parallel Scans <a id="sec_linear-recurrence" name="sec_linear-recurrence"></a>
 
-The gated networks of [Section 12.1](#sec_lstm) can retain information over hundreds of steps, yet they still process a sequence one token after another because each step's gates and candidate depend on the previous state $\mathbf{h}_{t-1}$. On a sequence of $4{,}096$ tokens, a GRU executes $4{,}096$ sequential updates, leaving most of a GPU idle during training while a Transformer processes all positions in parallel via large matrix multiplications. Can a recurrent network retain $O(1)$-state autoregressive generation while training across all positions in parallel?
+The gated networks of [Section 12.1](#sec_lstm) can retain information over hundreds of steps, yet they still process a sequence one token after another because each step's gates and candidate depend on the previous state $\mathbf{h}\_{t-1}$. On a sequence of $4{,}096$ tokens, a GRU executes $4{,}096$ sequential updates, leaving most of a GPU idle during training while a Transformer processes all positions in parallel via large matrix multiplications. Can a recurrent network retain $O(1)$-state autoregressive generation while training across all positions in parallel?
 
-Yes—as soon as the gates and candidate depend only on the current input $\mathbf{x}_t$, making the recurrence *linear* (or more precisely, *affine*) in $\mathbf{h}_{t-1}$. Affine updates can be composed associatively just like prefix sums (Hillis & Steele, 1986), evaluating all $T$ states in $\lceil \log_2 T \rceil$ parallel rounds. Below we progress from a scalar decay to the minimal GRU (`MinGRU`) of Feng et al. (2024), implement the parallel associative scan, evaluate `MinGRU` on byte-level WikiText-103, and benchmark wall-clock scaling against both sequential GRUs and causal attention up to $16{,}384$ tokens.
+Yes—as soon as the gates and candidate depend only on the current input $\mathbf{x}\_t$, making the recurrence *linear* (or more precisely, *affine*) in $\mathbf{h}\_{t-1}$. Affine updates can be composed associatively just like prefix sums (Hillis & Steele, 1986), evaluating all $T$ states in $\lceil \log\_2 T \rceil$ parallel rounds. Below we progress from a scalar decay to the minimal GRU (`MinGRU`) of Feng et al. (2024), implement the parallel associative scan, evaluate `MinGRU` on byte-level WikiText-103, and benchmark wall-clock scaling against both sequential GRUs and causal attention up to $16{,}384$ tokens.
 
 <a id="linear-recurrence-linear-recurrences-and-parallel-scans" name="linear-recurrence-linear-recurrences-and-parallel-scans"></a>
 
@@ -964,32 +964,32 @@ from d2l import torch as d2l
 
 #### A Single Decaying Number <a id="a-single-decaying-number" name="a-single-decaying-number"></a>
 
-Start with a scalar state $h_t$ that retains a fixed fraction $a \in (0, 1)$ of its previous value and adds the input $x_t$:
+Start with a scalar state $h\_t$ that retains a fixed fraction $a \in (0, 1)$ of its previous value and adds the input $x\_t$:
 
-$$h_t = a\\, h_{t-1} + x_t, \qquad h_0 = 0.$$
+$$h\_t = a\\, h\_{t-1} + x\_t, \qquad h\_0 = 0.$$
 
 <p align="right">(12.3.1)</p>
 
 <a id="eq_lr-scalar" name="eq_lr-scalar"></a>
 
-Unrolling [Eq. 12.3.1](#eq_lr-scalar) expresses $h_t$ directly in terms of past inputs:
+Unrolling [Eq. 12.3.1](#eq_lr-scalar) expresses $h\_t$ directly in terms of past inputs:
 
-$$h_t = \sum_{s=1}^{t} a^{t-s} x_s.$$
+$$h\_t = \sum\_{s=1}^{t} a^{t-s} x\_s.$$
 
 <p align="right">(12.3.2)</p>
 
 <a id="eq_lr-unrolled" name="eq_lr-unrolled"></a>
 
-Every $h_t$ is an exponentially weighted moving average of past inputs with half-life $\ln 2 / \ln(1/a)$ steps ($\approx 7$ steps at $a = 0.9$; $\approx 693$ steps at $a = 0.999$), and the gradient $\partial h_t / \partial x_s = a^{t-s}$ decays at the exact same rate.
+Every $h\_t$ is an exponentially weighted moving average of past inputs with half-life $\ln 2 / \ln(1/a)$ steps ($\approx 7$ steps at $a = 0.9$; $\approx 693$ steps at $a = 0.999$), and the gradient $\partial h\_t / \partial x\_s = a^{t-s}$ decays at the exact same rate.
 
 #### Input-Dependent Decay <a id="input-dependent-decay" name="input-dependent-decay"></a>
 
-Generalizing to a vector state $\mathbf{h}_t \in \mathbb{R}^d$ with input-dependent elementwise decay $\mathbf{a}_t \in (0, 1)^d$ and *write* vector $\mathbf{b}_t \in \mathbb{R}^d$ yields the affine recurrence:
+Generalizing to a vector state $\mathbf{h}\_t \in \mathbb{R}^d$ with input-dependent elementwise decay $\mathbf{a}\_t \in (0, 1)^d$ and *write* vector $\mathbf{b}\_t \in \mathbb{R}^d$ yields the affine recurrence:
 
 $$
-\mathbf{h}_t = \mathbf{a}_t \odot \mathbf{h}_{t-1} + \mathbf{b}_t,
-\qquad \mathbf{a}_t = \mathbf{a}(\mathbf{x}_t), \quad
-\mathbf{b}_t = \mathbf{b}(\mathbf{x}_t).
+\mathbf{h}\_t = \mathbf{a}\_t \odot \mathbf{h}\_{t-1} + \mathbf{b}\_t,
+\qquad \mathbf{a}\_t = \mathbf{a}(\mathbf{x}\_t), \quad
+\mathbf{b}\_t = \mathbf{b}(\mathbf{x}\_t).
 $$
 
 <p align="right">(12.3.3)</p>
@@ -999,35 +999,35 @@ $$
 Unrolling [Eq. 12.3.3](#eq_affine_recurrence) replaces the power $a^{t-s}$ by the cumulative product of intermediate decays:
 
 $$
-\mathbf{h}_t = \sum_{s=1}^{t} \Big( \prod_{r=s+1}^{t} \mathbf{a}_r \Big)
-\odot \mathbf{b}_s.
+\mathbf{h}\_t = \sum\_{s=1}^{t} \Big( \prod\_{r=s+1}^{t} \mathbf{a}\_r \Big)
+\odot \mathbf{b}\_s.
 $$
 
 <p align="right">(12.3.4)</p>
 
 <a id="eq_lr-unrolled-gated" name="eq_lr-unrolled-gated"></a>
 
-Because $\mathbf{a}_t$ and $\mathbf{b}_t$ depend only on $\mathbf{x}_t$, all $T$ decay and write vectors can be computed in parallel across the entire sequence before the recurrence runs. And because each $\mathbf{a}_r \in (0, 1)^d$, past writes can be selectively preserved ($\mathbf{a}_r \approx \mathbf{1}$) or flushed ($\mathbf{a}_r \approx \mathbf{0}$) without ever exploding.
+Because $\mathbf{a}\_t$ and $\mathbf{b}\_t$ depend only on $\mathbf{x}\_t$, all $T$ decay and write vectors can be computed in parallel across the entire sequence before the recurrence runs. And because each $\mathbf{a}\_r \in (0, 1)^d$, past writes can be selectively preserved ($\mathbf{a}\_r \approx \mathbf{1}$) or flushed ($\mathbf{a}\_r \approx \mathbf{0}$) without ever exploding.
 
 #### The Minimal GRU <a id="subsec_mingru" name="subsec_mingru"></a>
 
-Look at the three places where the previous state $\mathbf{h}_{t-1}$ enters the standard GRU of [Gated Recurrent Units](#sec_gru):
+Look at the three places where the previous state $\mathbf{h}\_{t-1}$ enters the standard GRU of [Gated Recurrent Units](#sec_gru):
 
 $$
 \begin{aligned}
-\mathbf{z}_t &= \sigma(\mathbf{W}_{\textrm{xz}} \mathbf{x}_t + \underbrace{\mathbf{W}_{\textrm{hz}} \mathbf{h}_{t-1}}_{\textrm{(1)}} + \mathbf{b}_\textrm{z}),\\
-\mathbf{r}_t &= \sigma(\mathbf{W}_{\textrm{xr}} \mathbf{x}_t + \underbrace{\mathbf{W}_{\textrm{hr}} \mathbf{h}_{t-1}}_{\textrm{(2)}} + \mathbf{b}_\textrm{r}),\\
-\tilde{\mathbf{h}}_t &= \tanh\big(\mathbf{W}_{\textrm{xh}} \mathbf{x}_t + \underbrace{\mathbf{W}_{\textrm{hh}} (\mathbf{r}_t \odot \mathbf{h}_{t-1})}_{\textrm{(3)}} + \mathbf{b}_\textrm{h}\big),
+\mathbf{z}\_t &= \sigma(\mathbf{W}\_{\textrm{xz}} \mathbf{x}\_t + \underbrace{\mathbf{W}\_{\textrm{hz}} \mathbf{h}\_{t-1}}\_{\textrm{(1)}} + \mathbf{b}\_\textrm{z}),\\
+\mathbf{r}\_t &= \sigma(\mathbf{W}\_{\textrm{xr}} \mathbf{x}\_t + \underbrace{\mathbf{W}\_{\textrm{hr}} \mathbf{h}\_{t-1}}\_{\textrm{(2)}} + \mathbf{b}\_\textrm{r}),\\
+\tilde{\mathbf{h}}\_t &= \tanh\big(\mathbf{W}\_{\textrm{xh}} \mathbf{x}\_t + \underbrace{\mathbf{W}\_{\textrm{hh}} (\mathbf{r}\_t \odot \mathbf{h}\_{t-1})}\_{\textrm{(3)}} + \mathbf{b}\_\textrm{h}\big),
 \end{aligned}
 $$
 
-followed by $\mathbf{h}_t = \mathbf{z}_t \odot \mathbf{h}_{t-1} + (1 - \mathbf{z}_t) \odot \tilde{\mathbf{h}}_t$. Dropping the three marked recurrent dependencies (which eliminates the reset gate $\mathbf{r}_t$ altogether) yields the *minimal GRU* (*minGRU*) of Feng et al. (2024):
+followed by $\mathbf{h}\_t = \mathbf{z}\_t \odot \mathbf{h}\_{t-1} + (1 - \mathbf{z}\_t) \odot \tilde{\mathbf{h}}\_t$. Dropping the three marked recurrent dependencies (which eliminates the reset gate $\mathbf{r}\_t$ altogether) yields the *minimal GRU* (*minGRU*) of Feng et al. (2024):
 
 $$
 \begin{aligned}
-\mathbf{z}_t &= \sigma(\mathbf{W}_\textrm{z} \mathbf{x}_t + \mathbf{b}_\textrm{z}), \qquad
-\tilde{\mathbf{h}}_t = \tanh(\mathbf{W}_\textrm{h} \mathbf{x}_t + \mathbf{b}_\textrm{h}), \\
-\mathbf{h}_t &= \mathbf{z}_t \odot \mathbf{h}_{t-1} + (1 - \mathbf{z}_t) \odot \tilde{\mathbf{h}}_t.
+\mathbf{z}\_t &= \sigma(\mathbf{W}\_\textrm{z} \mathbf{x}\_t + \mathbf{b}\_\textrm{z}), \qquad
+\tilde{\mathbf{h}}\_t = \tanh(\mathbf{W}\_\textrm{h} \mathbf{x}\_t + \mathbf{b}\_\textrm{h}), \\
+\mathbf{h}\_t &= \mathbf{z}\_t \odot \mathbf{h}\_{t-1} + (1 - \mathbf{z}\_t) \odot \tilde{\mathbf{h}}\_t.
 \end{aligned}
 $$
 
@@ -1035,46 +1035,46 @@ $$
 
 <a id="eq_mingru" name="eq_mingru"></a>
 
-This is an affine recurrence [Eq. 12.3.3](#eq_affine_recurrence) with decay $\mathbf{a}_t = \mathbf{z}_t$ and write $\mathbf{b}_t = (1 - \mathbf{z}_t) \odot \tilde{\mathbf{h}}_t$, cutting the layer's parameter count from $6d^2$ to $2d^2$. While a single minGRU layer cannot condition its gate on what is already in $\mathbf{h}_{t-1}$, stacking multiple minGRU blocks with positionwise MLPs recovers part of that ability without sacrificing parallel evaluation across time: the gates of each layer see the states of the layer below. This gives one round of state-dependent gating per layer, where a GRU has one at every step. [State Tracking](18_chapter_recurrent-modern-02-selective-state-space-models.md#subsec_dn-state-tracking) measures what a fixed number of rounds cannot do.
+This is an affine recurrence [Eq. 12.3.3](#eq_affine_recurrence) with decay $\mathbf{a}\_t = \mathbf{z}\_t$ and write $\mathbf{b}\_t = (1 - \mathbf{z}\_t) \odot \tilde{\mathbf{h}}\_t$, cutting the layer's parameter count from $6d^2$ to $2d^2$. While a single minGRU layer cannot condition its gate on what is already in $\mathbf{h}\_{t-1}$, stacking multiple minGRU blocks with positionwise MLPs recovers part of that ability without sacrificing parallel evaluation across time: the gates of each layer see the states of the layer below. This gives one round of state-dependent gating per layer, where a GRU has one at every step. [State Tracking](18_chapter_recurrent-modern-02-selective-state-space-models.md#subsec_dn-state-tracking) measures what a fixed number of rounds cannot do.
 
 ### Parallel Scans <a id="subsec_parallel-scans" name="subsec_parallel-scans"></a>
 
 #### Composing Affine Steps <a id="composing-affine-steps" name="composing-affine-steps"></a>
 
-Evaluating the unrolled sum [Eq. 12.3.4](#eq_lr-unrolled-gated) naively for all $t = 1, \ldots, T$ would take $O(T^2)$ operations. Instead, we exploit the associativity of function composition. Represent step $t$'s affine map $\mathbf{h} \mapsto \mathbf{a}_t \odot \mathbf{h} + \mathbf{b}_t$ by the pair $(\mathbf{a}_t, \mathbf{b}_t)$. Applying step 1 followed by step 2 yields $\mathbf{a}_2 \odot (\mathbf{a}_1 \odot \mathbf{h} + \mathbf{b}_1) + \mathbf{b}_2$, which is another affine map with coefficients:
+Evaluating the unrolled sum [Eq. 12.3.4](#eq_lr-unrolled-gated) naively for all $t = 1, \ldots, T$ would take $O(T^2)$ operations. Instead, we exploit the associativity of function composition. Represent step $t$'s affine map $\mathbf{h} \mapsto \mathbf{a}\_t \odot \mathbf{h} + \mathbf{b}\_t$ by the pair $(\mathbf{a}\_t, \mathbf{b}\_t)$. Applying step 1 followed by step 2 yields $\mathbf{a}\_2 \odot (\mathbf{a}\_1 \odot \mathbf{h} + \mathbf{b}\_1) + \mathbf{b}\_2$, which is another affine map with coefficients:
 
 $$
-(\mathbf{a}_1, \mathbf{b}_1) \bullet (\mathbf{a}_2, \mathbf{b}_2) =
-(\mathbf{a}_1 \odot \mathbf{a}_2,\ \mathbf{a}_2 \odot \mathbf{b}_1 +
-\mathbf{b}_2).
+(\mathbf{a}\_1, \mathbf{b}\_1) \bullet (\mathbf{a}\_2, \mathbf{b}\_2) =
+(\mathbf{a}\_1 \odot \mathbf{a}\_2,\ \mathbf{a}\_2 \odot \mathbf{b}\_1 +
+\mathbf{b}\_2).
 $$
 
 <p align="right">(12.3.6)</p>
 
 <a id="eq_scan_combine" name="eq_scan_combine"></a>
 
-Because function composition is associative and the composite of any block of steps is still a single $(\mathbf{a}, \mathbf{b})$ pair of the same size, computing $\mathbf{h}_1, \ldots, \mathbf{h}_T$ from $\mathbf{h}_0 = \mathbf{0}$ reduces to an associative prefix *scan* under $\bullet$ (with $\mathbf{h}_t$ read from the second component of the $t$-th prefix).
+Because function composition is associative and the composite of any block of steps is still a single $(\mathbf{a}, \mathbf{b})$ pair of the same size, computing $\mathbf{h}\_1, \ldots, \mathbf{h}\_T$ from $\mathbf{h}\_0 = \mathbf{0}$ reduces to an associative prefix *scan* under $\bullet$ (with $\mathbf{h}\_t$ read from the second component of the $t$-th prefix).
 
 #### The Doubling Schedule <a id="the-doubling-schedule" name="the-doubling-schedule"></a>
 
-Figure: A parallel scan on eight steps illustrates the parallel doubling schedule of Hillis & Steele (1986) on $T = 8$ steps. In round $r = 0, 1, \ldots, \lceil \log_2 T \rceil - 1$, every position combines with the position at stride $2^r$ behind it. After $\lceil \log_2 T \rceil$ rounds, every position holds its complete prefix.
+Figure: A parallel scan on eight steps illustrates the parallel doubling schedule of Hillis & Steele (1986) on $T = 8$ steps. In round $r = 0, 1, \ldots, \lceil \log\_2 T \rceil - 1$, every position combines with the position at stride $2^r$ behind it. After $\lceil \log\_2 T \rceil$ rounds, every position holds its complete prefix.
 
 ![A parallel scan on eight steps. Each box shows which steps its value
 combines, $(1{:}4)$ meaning steps 1 to 4. In every round each position
 combines with the position a fixed stride back (blue arrows), and the stride
 doubles from round to round; dashed arrows copy a value unchanged. Teal
-boxes hold complete prefixes. After $\log_2 8 = 3$ rounds every position
+boxes hold complete prefixes. After $\log\_2 8 = 3$ rounds every position
 does.](img/mdl-modernrnn-scan-tree.svg)
 
 <a id="fig_scan_tree" name="fig_scan_tree"></a>
 
-The Hillis–Steele doubling schedule performs $O(T \log_2 T)$ combines across $\lceil \log_2 T \rceil$ parallel rounds, whereas the *work-efficient* up-sweep/down-sweep tree schedule of Blelloch (1990) performs $\sim 2T$ combines across $2\lceil \log_2 T \rceil$ shrinking rounds.
+The Hillis–Steele doubling schedule performs $O(T \log\_2 T)$ combines across $\lceil \log\_2 T \rceil$ parallel rounds, whereas the *work-efficient* up-sweep/down-sweep tree schedule of Blelloch (1990) performs $\sim 2T$ combines across $2\lceil \log\_2 T \rceil$ shrinking rounds.
 
 We write the concise doubling schedule as `associative_scan`.
 
 #### Implementation <a id="implementation-2" name="implementation-2"></a>
 
-`linear_scan` computes all states $\mathbf{h}_1, \ldots, \mathbf{h}_T$ of [Eq. 12.3.3](#eq_affine_recurrence) along the time axis (axis 1), folding an optional initial state $\mathbf{h}_0$ into the first write $\mathbf{b}_1 \leftarrow \mathbf{a}_1 \odot \mathbf{h}_0 + \mathbf{b}_1$.
+`linear_scan` computes all states $\mathbf{h}\_1, \ldots, \mathbf{h}\_T$ of [Eq. 12.3.3](#eq_affine_recurrence) along the time axis (axis 1), folding an optional initial state $\mathbf{h}\_0$ into the first write $\mathbf{b}\_1 \leftarrow \mathbf{a}\_1 \odot \mathbf{h}\_0 + \mathbf{b}\_1$.
 
 <a id="ssm-implementation-1" name="ssm-implementation-1"></a>
 
@@ -1125,7 +1125,7 @@ The parallel scan and sequential loop agree to float32 rounding tolerance ($\lt 
 
 #### The minGRU on Text <a id="the-mingru-on-text" name="the-mingru-on-text"></a>
 
-Wrapping `linear_scan` around two linear projections ($\mathbf{W}_\textrm{z}$ and $\mathbf{W}_\textrm{h}$) implements `MinGRU` [Eq. 12.3.5](#eq_mingru) as a drop-in sequence mixer for `d2l.SeqLM`.
+Wrapping `linear_scan` around two linear projections ($\mathbf{W}\_\textrm{z}$ and $\mathbf{W}\_\textrm{h}$) implements `MinGRU` [Eq. 12.3.5](#eq_mingru) as a drop-in sequence mixer for `d2l.SeqLM`.
 
 <a id="ssm-a-linear-recurrent-language-model-1" name="ssm-a-linear-recurrent-language-model-1"></a>
 
@@ -1147,7 +1147,7 @@ class MinGRU(nn.Module):  #@save
         return linear_scan(*self.coefficients(X))
 ```
 
-How much modeling quality does dropping $\mathbf{h}_{t-1}$ from the gates cost on byte-level WikiText-103? Using the exact setup of [Gated Networks on Text](#subsec_deep-rnn) (4 blocks of `d2l.SeqLM`, 128-byte windows, 1,000 steps), we first define `text_model` and the three comparison `arms`: `GRU` ($d = 256$, $3.81\textrm{M}$ parameters), `minGRU` at equal width ($d = 256$, $2.76\textrm{M}$ parameters), and `minGRU` widened to equal parameter count (`minGRU, d=302`, $3.81\textrm{M}$ parameters):
+How much modeling quality does dropping $\mathbf{h}\_{t-1}$ from the gates cost on byte-level WikiText-103? Using the exact setup of [Gated Networks on Text](#subsec_deep-rnn) (4 blocks of `d2l.SeqLM`, 128-byte windows, 1,000 steps), we first define `text_model` and the three comparison `arms`: `GRU` ($d = 256$, $3.81\textrm{M}$ parameters), `minGRU` at equal width ($d = 256$, $2.76\textrm{M}$ parameters), and `minGRU` widened to equal parameter count (`minGRU, d=302`, $3.81\textrm{M}$ parameters):
 
 <a id="linear-recurrence-a-linear-recurrent-language-model-1" name="linear-recurrence-a-linear-recurrent-language-model-1"></a>
 
@@ -1177,7 +1177,7 @@ At equal width ($d = 256$), `minGRU` finishes $\sim 0.05$ nats/byte behind `GRU`
 
 #### Inside the Trained Model <a id="inside-the-trained-model" name="inside-the-trained-model"></a>
 
-To check how much `minGRU` relies on its recurrent state, we evaluate the trained $d = 256$ model with its state zeroed before every step (`StateReset`, so $\mathbf{h}_t = \mathbf{b}_t$ depends only on the current byte).
+To check how much `minGRU` relies on its recurrent state, we evaluate the trained $d = 256$ model with its state zeroed before every step (`StateReset`, so $\mathbf{h}\_t = \mathbf{b}\_t$ depends only on the current byte).
 
 <a id="ssm-a-linear-recurrent-language-model-4" name="ssm-a-linear-recurrent-language-model-4"></a>
 
@@ -1202,7 +1202,7 @@ print(f'validation loss: {loss:.3f} nats per byte, '
 
 Zeroing the state raises validation loss from $1.35$ to $2.48$ nats/byte (essentially the $2.45$ nats/byte empirical byte-bigram baseline of [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt)), confirming that over $1.1$ nats/byte comes from context carried in the state.
 
-We can also inspect the distribution of update-gate decays $\mathbf{z}_t$ in the first block before and after training. Adding `first_mixer_input` to `d2l.SeqLM` lets us extract the normalized token embeddings fed to the first mixer.
+We can also inspect the distribution of update-gate decays $\mathbf{z}\_t$ in the first block before and after training. Adding `first_mixer_input` to `d2l.SeqLM` lets us extract the normalized token embeddings fed to the first mixer.
 
 <a id="ssm-a-linear-recurrent-language-model-5" name="ssm-a-linear-recurrent-language-model-5"></a>
 
@@ -1248,11 +1248,11 @@ Cost of one layer of width $d$ on $T$ tokens, up to constant factors.
 | Layer | Training work | Steps in a row | Memory at generation |
 | :-- | :-- | :-- | :-- |
 | GRU, one step at a time | $T d^2$ | $T$ | $d$ |
-| minGRU, doubling scan | $T d^2 + T d \log_2 T$ | $\log_2 T$ | $d$ |
-| minGRU, work-efficient scan | $T d^2 + T d$ | $2 \log_2 T$ | $d$ |
+| minGRU, doubling scan | $T d^2 + T d \log\_2 T$ | $\log\_2 T$ | $d$ |
+| minGRU, work-efficient scan | $T d^2 + T d$ | $2 \log\_2 T$ | $d$ |
 | Causal attention | $T d^2 + T^2 d$ | a few matrix products | $2 T d$ |
 
-Both `GRU` and `minGRU` perform $O(Td^2)$ projection work and carry an $O(d)$ state vector during decoding, but `minGRU` reduces sequential training depth from $T$ matrix-vector steps to $O(\log_2 T)$ elementwise scan rounds. Causal attention has $O(1)$ sequential depth during training, but its attention score and mixing work grows quadratically as $O(T^2 d)$ (crossing its $8Td^2$ projection FLOPs around $T \approx 4d$) and its inference KV cache grows linearly as $2Td$.
+Both `GRU` and `minGRU` perform $O(Td^2)$ projection work and carry an $O(d)$ state vector during decoding, but `minGRU` reduces sequential training depth from $T$ matrix-vector steps to $O(\log\_2 T)$ elementwise scan rounds. Causal attention has $O(1)$ sequential depth during training, but its attention score and mixing work grows quadratically as $O(T^2 d)$ (crossing its $8Td^2$ projection FLOPs around $T \approx 4d$) and its inference KV cache grows linearly as $2Td$.
 
 #### Measured Cost <a id="measured-cost" name="measured-cost"></a>
 
@@ -1306,7 +1306,7 @@ What `minGRU` still lacks is a structured way to initialize and control multi-ti
 
 ### Summary <a id="summary-3" name="summary-3"></a>
 
-Removing the previous state $\mathbf{h}_{t-1}$ from a recurrent layer's gates yields an affine recurrence $\mathbf{h}_t = \mathbf{a}_t \odot \mathbf{h}_{t-1} + \mathbf{b}_t$ whose steps compose associatively via $(\mathbf{a}_1, \mathbf{b}_1) \bullet (\mathbf{a}_2, \mathbf{b}_2) = (\mathbf{a}_1 \odot \mathbf{a}_2, \mathbf{a}_2 \odot \mathbf{b}_1 + \mathbf{b}_2)$. An associative scan evaluates all $T$ states in $O(\log_2 T)$ parallel rounds during training while preserving $O(1)$-state sequential updates during decoding. Applied to the GRU, this simplification produces `MinGRU`, which matches a parameter-matched plain RNN on byte-level WikiText-103 (about $0.03$ nats/byte behind a full GRU) while training at nearly constant per-token time up to $16{,}384$ tokens—over an order of magnitude faster than a sequential GRU and several times faster than quadratic attention at long contexts.
+Removing the previous state $\mathbf{h}\_{t-1}$ from a recurrent layer's gates yields an affine recurrence $\mathbf{h}\_t = \mathbf{a}\_t \odot \mathbf{h}\_{t-1} + \mathbf{b}\_t$ whose steps compose associatively via $(\mathbf{a}\_1, \mathbf{b}\_1) \bullet (\mathbf{a}\_2, \mathbf{b}\_2) = (\mathbf{a}\_1 \odot \mathbf{a}\_2, \mathbf{a}\_2 \odot \mathbf{b}\_1 + \mathbf{b}\_2)$. An associative scan evaluates all $T$ states in $O(\log\_2 T)$ parallel rounds during training while preserving $O(1)$-state sequential updates during decoding. Applied to the GRU, this simplification produces `MinGRU`, which matches a parameter-matched plain RNN on byte-level WikiText-103 (about $0.03$ nats/byte behind a full GRU) while training at nearly constant per-token time up to $16{,}384$ tokens—over an order of magnitude faster than a sequential GRU and several times faster than quadratic attention at long contexts.
 
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
@@ -1314,22 +1314,22 @@ Removing the previous state $\mathbf{h}_{t-1}$ from a recurrent layer's gates yi
    associativity: the composite of any run of steps must be described by as
    many numbers as a single step, so that every combine costs the same.
     1. Generalize [Eq. 12.3.6](#eq_scan_combine) to the recurrence
-       $\mathbf{h}_t = \mathbf{A}_t \mathbf{h}_{t-1} + \mathbf{b}_t$ with
-       dense matrices $\mathbf{A}_t \in \mathbb{R}^{d \times d}$, keeping
+       $\mathbf{h}\_t = \mathbf{A}\_t \mathbf{h}\_{t-1} + \mathbf{b}\_t$ with
+       dense matrices $\mathbf{A}\_t \in \mathbb{R}^{d \times d}$, keeping
        the factors of each product in the right order. Count the
        multiply-adds of one combine and of one sequential step. Compare the
-       total work of the doubling scan, about $T \log_2 T$ combines, with
+       total work of the doubling scan, about $T \log\_2 T$ combines, with
        that of the loop at $T = 4096$ and $d = 64$. What does the
        comparison suggest about dense transition matrices?
-    1. For the scalar step $h \mapsto \tanh(w_t h + c_t)$, show that the
-       composite of two steps with $w_1, w_2 \neq 0$ is not of the form
+    1. For the scalar step $h \mapsto \tanh(w\_t h + c\_t)$, show that the
+       composite of two steps with $w\_1, w\_2 \neq 0$ is not of the form
        $h \mapsto \tanh(w h + c)$ for any $w$ and $c$. What would a scan
        have to store to represent the composite of $k$ steps?
 
 1. [code] **The direct route.** For scalar decays, the unrolled sum
    [Eq. 12.3.4](#eq_lr-unrolled-gated) can be evaluated without a scan, from
-   cumulative products $P_t = a_1 a_2 \cdots a_t$ and one cumulative sum.
-    1. Show that $h_t = P_t \sum_{s=1}^{t} b_s / P_s$. Implement it with a
+   cumulative products $P\_t = a\_1 a\_2 \cdots a\_t$ and one cumulative sum.
+    1. Show that $h\_t = P\_t \sum\_{s=1}^{t} b\_s / P\_s$. Implement it with a
        library `cumprod` and `cumsum` and compare it with `linear_scan` in
        32-bit floats on decays drawn near 0.9. At what length does it fail,
        and why does the scan not fail there?
@@ -1339,13 +1339,13 @@ Removing the previous state $\mathbf{h}_{t-1}$ from a recurrent layer's gates yi
        of the signs of the writes, and how do the authors arrange it?
 
 1. [code] **Candidate nonlinearity.** `MinGRU` keeps a $\tanh$ on the
-   candidate $\tilde{\mathbf{h}}_t$, whereas
+   candidate $\tilde{\mathbf{h}}\_t$, whereas
    Feng et al. (2024) use a linear candidate.
-    1. Starting from $\mathbf{h}_0 = \mathbf{0}$, write each coordinate of
-       $\mathbf{h}_t$ as a weighted sum of the candidates
-       $\tilde{\mathbf{h}}_1, \ldots, \tilde{\mathbf{h}}_t$. Show that the
+    1. Starting from $\mathbf{h}\_0 = \mathbf{0}$, write each coordinate of
+       $\mathbf{h}\_t$ as a weighted sum of the candidates
+       $\tilde{\mathbf{h}}\_1, \ldots, \tilde{\mathbf{h}}\_t$. Show that the
        weights are nonnegative and sum to at most one, and derive a bound on
-       $|\mathbf{h}_t|$ that holds at every length, with and without the
+       $|\mathbf{h}\_t|$ that holds at every length, with and without the
        $\tanh$.
     1. Remove the $\tanh$, train the language model of this section twice
        with `d2l.train_text`, and compare its validation loss with the two
@@ -1425,17 +1425,17 @@ $$
 
 where $\mathbf{B} \in \mathbb{R}^N$ projects the input into the state, the *state matrix* $\mathbf{A} \in \mathbb{R}^{N \times N}$ evolves the state, $\mathbf{C} \in \mathbb{R}^{1 \times N}$ reads it out, and $D \in \mathbb{R}$ is a direct skip connection.
 
-We restrict $\mathbf{A} = \textrm{diag}(\lambda_1, \ldots, \lambda_N)$ to be diagonal, reducing [Eq. 12.4.2](#eq_ssm_cont) to $N$ independent copies of [Eq. 12.4.1](#eq_ssm_scalar) evolving at rates $\lambda_1, \ldots, \lambda_N$ and linearly combined by $\mathbf{C}$. While a dense $\mathbf{A}$ costs $O(N^2)$ per step and $O(N^3)$ per associative scan combine, a diagonal $\mathbf{A}$ costs $O(N)$ scalar operations. Over the complex numbers, almost every matrix is diagonalizable and $\mathbf{B}, \mathbf{C}$ absorb the eigenvector change of basis, so diagonal structure sacrifices almost no expressive power (Gu et al., 2022). Using *real* rates $\lambda_n \lt  0$ drops oscillatory modes ($\lambda = -\alpha + i\omega$, explored in the exercises) in exchange for purely real arithmetic.
+We restrict $\mathbf{A} = \textrm{diag}(\lambda\_1, \ldots, \lambda\_N)$ to be diagonal, reducing [Eq. 12.4.2](#eq_ssm_cont) to $N$ independent copies of [Eq. 12.4.1](#eq_ssm_scalar) evolving at rates $\lambda\_1, \ldots, \lambda\_N$ and linearly combined by $\mathbf{C}$. While a dense $\mathbf{A}$ costs $O(N^2)$ per step and $O(N^3)$ per associative scan combine, a diagonal $\mathbf{A}$ costs $O(N)$ scalar operations. Over the complex numbers, almost every matrix is diagonalizable and $\mathbf{B}, \mathbf{C}$ absorb the eigenvector change of basis, so diagonal structure sacrifices almost no expressive power (Gu et al., 2022). Using *real* rates $\lambda\_n \lt  0$ drops oscillatory modes ($\lambda = -\alpha + i\omega$, explored in the exercises) in exchange for purely real arithmetic.
 
 An SSM layer processes a $d$-dimensional input sequence by running one such $N$-state system independently per coordinate (*channel*), giving a total layer state of $d \times N$ numbers—$N$ times larger than a minGRU of width $d$.
 
 #### Discretization <a id="subsec_zoh" name="subsec_zoh"></a>
 
-To apply [Eq. 12.4.2](#eq_ssm_cont) to a discrete token sequence, we sample the system at intervals of step size $\Delta$, so step $t$ corresponds to continuous time $t\Delta$. Holding the input constant at $x_t$ over the interval $((t-1)\Delta, t\Delta]$ (the *zero-order hold*, or ZOH, assumption) allows us to integrate [Eq. 12.4.1](#eq_ssm_scalar) exactly. Since $\frac{\textrm{d}}{\textrm{d}t}(h + x_t/\lambda) = \lambda(h + x_t/\lambda)$, the shifted state $h + x_t/\lambda$ decays by $e^{\Delta\lambda}$ over one step: $h_t + x_t/\lambda = e^{\Delta\lambda}(h_{t-1} + x_t/\lambda)$. Rearranging yields the exact discrete linear recurrence:
+To apply [Eq. 12.4.2](#eq_ssm_cont) to a discrete token sequence, we sample the system at intervals of step size $\Delta$, so step $t$ corresponds to continuous time $t\Delta$. Holding the input constant at $x\_t$ over the interval $((t-1)\Delta, t\Delta]$ (the *zero-order hold*, or ZOH, assumption) allows us to integrate [Eq. 12.4.1](#eq_ssm_scalar) exactly. Since $\frac{\textrm{d}}{\textrm{d}t}(h + x\_t/\lambda) = \lambda(h + x\_t/\lambda)$, the shifted state $h + x\_t/\lambda$ decays by $e^{\Delta\lambda}$ over one step: $h\_t + x\_t/\lambda = e^{\Delta\lambda}(h\_{t-1} + x\_t/\lambda)$. Rearranging yields the exact discrete linear recurrence:
 
 $$
 \begin{aligned}
-h_t &= \bar{a}\\, h_{t-1} + \bar{b}\\, x_t, \\
+h\_t &= \bar{a}\\, h\_{t-1} + \bar{b}\\, x\_t, \\
 \bar{a} &= e^{\Delta \lambda}, \qquad
 \bar{b} = \frac{e^{\Delta \lambda} - 1}{\lambda}.
 \end{aligned}
@@ -1445,26 +1445,26 @@ $$
 
 <a id="eq_zoh" name="eq_zoh"></a>
 
-When $\lambda = -1$, we have $\bar{b} = 1 - \bar{a}$, so [Eq. 12.4.3](#eq_zoh) becomes the convex combination $h_t = \bar{a}\\, h_{t-1} + (1 - \bar{a})\\, x_t$, identical to the minimal GRU update ([The Minimal GRU](#subsec_mingru)) with $\bar{a} = e^{-\Delta}$ acting as the update gate. The step size $\Delta$ directly controls memory length: at $\lambda = -1$, $\Delta = 0.01$ gives $\bar{a} = 0.990$ (half-life 69 steps), $\Delta = 0.1$ gives $\bar{a} = 0.905$ (half-life 7 steps), and $\Delta = 1$ gives $\bar{a} = 0.37$.
+When $\lambda = -1$, we have $\bar{b} = 1 - \bar{a}$, so [Eq. 12.4.3](#eq_zoh) becomes the convex combination $h\_t = \bar{a}\\, h\_{t-1} + (1 - \bar{a})\\, x\_t$, identical to the minimal GRU update ([The Minimal GRU](#subsec_mingru)) with $\bar{a} = e^{-\Delta}$ acting as the update gate. The step size $\Delta$ directly controls memory length: at $\lambda = -1$, $\Delta = 0.01$ gives $\bar{a} = 0.990$ (half-life 69 steps), $\Delta = 0.1$ gives $\bar{a} = 0.905$ (half-life 7 steps), and $\Delta = 1$ gives $\bar{a} = 0.37$.
 
-Parameterizing $\lambda = -e^\theta \lt  0$ and $\Delta \gt  0$ guarantees $\bar{a} = e^{\Delta\lambda} \in (0, 1)$, just like a sigmoid gate. What is new is the factored structure of the half-life $\ln 2 / (\Delta|\lambda|)$ (Figure: Zero-order hold turns a real rate $\lambda \lt  0$ into a decay per step…): the $N$ rates $\lambda_1, \ldots, \lambda_N$ spread the states of a channel across distinct relative timescales, while the single channel step size $\Delta$ dilates or compresses all $N$ timescales together.
+Parameterizing $\lambda = -e^\theta \lt  0$ and $\Delta \gt  0$ guarantees $\bar{a} = e^{\Delta\lambda} \in (0, 1)$, just like a sigmoid gate. What is new is the factored structure of the half-life $\ln 2 / (\Delta|\lambda|)$ (Figure: Zero-order hold turns a real rate $\lambda \lt  0$ into a decay per step…): the $N$ rates $\lambda\_1, \ldots, \lambda\_N$ spread the states of a channel across distinct relative timescales, while the single channel step size $\Delta$ dilates or compresses all $N$ timescales together.
 
 ![Zero-order hold turns a real rate $\lambda \lt  0$ into a decay per step $\bar{a} = e^{-\Delta|\lambda|}$, which depends only on the product $\Delta|\lambda|$. The labels give the half-life in steps, $\ln 2 / (\Delta|\lambda|)$. The shaded band is the range that the S4D initialization covers, with $\Delta$ between 0.001 and 0.1 and $|\lambda|$ between 1 and 16.](img/mdl-modernrnn-discretization.svg)
 
 <a id="fig_ssm_discretization" name="fig_ssm_discretization"></a>
 
-For a diagonal $\mathbf{A}$, ZOH applies elementwise: $\bar{a}_n = e^{\Delta \lambda_n}$ and $\bar{b}_n = (e^{\Delta \lambda_n} - 1) b_n / \lambda_n$ (computed via `expm1` to avoid catastrophic cancellation when $\Delta\lambda_n$ is small; for the dense matrix exponential $\bar{\mathbf{A}} = e^{\Delta\mathbf{A}}$, see [Linear Systems with an Input](35_chapter_mdl-dynamics-01-notation.md#subsec_mdl-ode-driven-linear)).
+For a diagonal $\mathbf{A}$, ZOH applies elementwise: $\bar{a}\_n = e^{\Delta \lambda\_n}$ and $\bar{b}\_n = (e^{\Delta \lambda\_n} - 1) b\_n / \lambda\_n$ (computed via `expm1` to avoid catastrophic cancellation when $\Delta\lambda\_n$ is small; for the dense matrix exponential $\bar{\mathbf{A}} = e^{\Delta\mathbf{A}}$, see [Linear Systems with an Input](35_chapter_mdl-dynamics-01-notation.md#subsec_mdl-ode-driven-linear)).
 
-Real-valued S4D initializes $\lambda_n = -n$ for $n = 1, \ldots, N$ (the diagonal of the HiPPO legendre projection matrix (Gu et al., 2020)) and draws each channel's step size $\Delta$ log-uniformly from $[0.001, 0.1]$. With $N = 16$, initial half-lives span from under half a step ($\Delta = 0.1, \lambda = -16$) to 693 steps ($\Delta = 0.001, \lambda = -1$), covering the shaded band of Figure: Zero-order hold turns a real rate $\lambda \lt  0$ into a decay per step… before a single gradient step is taken.
+Real-valued S4D initializes $\lambda\_n = -n$ for $n = 1, \ldots, N$ (the diagonal of the HiPPO legendre projection matrix (Gu et al., 2020)) and draws each channel's step size $\Delta$ log-uniformly from $[0.001, 0.1]$. With $N = 16$, initial half-lives span from under half a step ($\Delta = 0.1, \lambda = -16$) to 693 steps ($\Delta = 0.001, \lambda = -1$), covering the shaded band of Figure: Zero-order hold turns a real rate $\lambda \lt  0$ into a decay per step… before a single gradient step is taken.
 
 #### The Convolutional Form <a id="subsec_ssm-conv" name="subsec_ssm-conv"></a>
 
-When $\bar{a}_n$, $\bar{b}_n$, and $\mathbf{C}$ do not vary with token position $t$, the system is *linear time-invariant* (LTI). Unrolling [Eq. 12.4.3](#eq_zoh) from $\mathbf{h}_0 = \mathbf{0}$ shows that state $n$ accumulates $\sum_{k \ge 0} \bar{a}_n^k \bar{b}_n x_{t-k}$, and the readout $\mathbf{C}$ sums the $N$ states into a single *causal convolution*:
+When $\bar{a}\_n$, $\bar{b}\_n$, and $\mathbf{C}$ do not vary with token position $t$, the system is *linear time-invariant* (LTI). Unrolling [Eq. 12.4.3](#eq_zoh) from $\mathbf{h}\_0 = \mathbf{0}$ shows that state $n$ accumulates $\sum\_{k \ge 0} \bar{a}\_n^k \bar{b}\_n x\_{t-k}$, and the readout $\mathbf{C}$ sums the $N$ states into a single *causal convolution*:
 
 $$
 \begin{aligned}
-y_t &= \sum_{k=0}^{t-1} K_k\\, x_{t-k} + D x_t, \\
-K_k &= \sum_{n=1}^{N} c_n \bar{a}_n^k \bar{b}_n.
+y\_t &= \sum\_{k=0}^{t-1} K\_k\\, x\_{t-k} + D x\_t, \\
+K\_k &= \sum\_{n=1}^{N} c\_n \bar{a}\_n^k \bar{b}\_n.
 \end{aligned}
 $$
 
@@ -1472,7 +1472,7 @@ $$
 
 <a id="eq_ssm_kernel" name="eq_ssm_kernel"></a>
 
-Each channel's impulse response $\mathbf{K} = (K_0, K_1, \ldots)$ is a linear combination of $N$ decaying exponentials. A time-invariant SSM therefore admits three equivalent views (Figure: Three forms of one state space model):
+Each channel's impulse response $\mathbf{K} = (K\_0, K\_1, \ldots)$ is a linear combination of $N$ decaying exponentials. A time-invariant SSM therefore admits three equivalent views (Figure: Three forms of one state space model):
 
 1. **Continuous-time ODE**, where parameters specify rates and step sizes;
 2. **Discrete recurrence**, used during autoregressive generation in $O(1)$ time and state per token;
@@ -1484,9 +1484,9 @@ Each channel's impulse response $\mathbf{K} = (K_0, K_1, \ldots)$ is a linear co
 
 #### Timescales and Learned Kernels <a id="timescales-and-learned-kernels" name="timescales-and-learned-kernels"></a>
 
-What does a multi-state diagonal SSM add beyond setting a minGRU's initial gate biases to match S4D's decays? First, the single step size $\Delta$ per channel scales all $N$ timescales together, which [Section 12.5](18_chapter_recurrent-modern-02-selective-state-space-models.md#sec_mamba) will make input-dependent. Second, combining $N$ states via the readout $\mathbf{C}$ lets each channel shape a convolutional kernel $K_k = \sum_{n=1}^N c_n \bar{a}_n^k \bar{b}_n$ that is a sum of $N$ exponentials rather than a single monotone decay.
+What does a multi-state diagonal SSM add beyond setting a minGRU's initial gate biases to match S4D's decays? First, the single step size $\Delta$ per channel scales all $N$ timescales together, which [Section 12.5](18_chapter_recurrent-modern-02-selective-state-space-models.md#sec_mamba) will make input-dependent. Second, combining $N$ states via the readout $\mathbf{C}$ lets each channel shape a convolutional kernel $K\_k = \sum\_{n=1}^N c\_n \bar{a}\_n^k \bar{b}\_n$ that is a sum of $N$ exponentials rather than a single monotone decay.
 
-How closely can $N$ real exponentials approximate a non-monotone delay kernel? Suppose a channel needs to read the input from 20 steps back: either a sharp spike ($K_{20} = 1$, zero elsewhere) or a smooth Gaussian bump around lag 20. A single state ($N = 1$) always peaks at lag $0$. Below we fit the readout weights $\mathbf{c}$ of $N \in \\{1, 4, 16\\}$ states (at S4D rates $\lambda_n = -n$ and fixed $\Delta = 0.05$) by least squares and inspect both the relative residual error $\\|\mathbf{K} - \textrm{target}\\| / \\|\textrm{target}\\|$ and the magnitude of the required readout weights $|\mathbf{c}|_\infty$.
+How closely can $N$ real exponentials approximate a non-monotone delay kernel? Suppose a channel needs to read the input from 20 steps back: either a sharp spike ($K\_{20} = 1$, zero elsewhere) or a smooth Gaussian bump around lag 20. A single state ($N = 1$) always peaks at lag $0$. Below we fit the readout weights $\mathbf{c}$ of $N \in \\{1, 4, 16\\}$ states (at S4D rates $\lambda\_n = -n$ and fixed $\Delta = 0.05$) by least squares and inspect both the relative residual error $\\|\mathbf{K} - \textrm{target}\\| / \\|\textrm{target}\\|$ and the magnitude of the required readout weights $|\mathbf{c}|\_\infty$.
 
 <a id="ssm-what-the-continuous-time-view-adds" name="ssm-what-the-continuous-time-view-adds"></a>
 
@@ -1518,7 +1518,7 @@ With $N = 1$, the kernel peaks at lag 0 and misses both targets. With $N = 16$, 
 
 #### The S4D Layer <a id="the-s4d-layer" name="the-s4d-layer"></a>
 
-The `S4D` layer maintains $N$ real states for each of its $d$ channels. It parameterizes rates as $\lambda_n = -e^{\theta_n} \lt  0$ (`log_neg_rate`) and step sizes via `log_dt`, fixes $\mathbf{B} = \mathbf{1}$ (since only the product $b_n c_n$ enters [Eq. 12.4.4](#eq_ssm_kernel) and $\mathbf{C}$ is learned), and computes $(\bar{\mathbf{a}}, \bar{\mathbf{b}})$ in `discretize` via [Eq. 12.4.3](#eq_zoh).
+The `S4D` layer maintains $N$ real states for each of its $d$ channels. It parameterizes rates as $\lambda\_n = -e^{\theta\_n} \lt  0$ (`log_neg_rate`) and step sizes via `log_dt`, fixes $\mathbf{B} = \mathbf{1}$ (since only the product $b\_n c\_n$ enters [Eq. 12.4.4](#eq_ssm_kernel) and $\mathbf{C}$ is learned), and computes $(\bar{\mathbf{a}}, \bar{\mathbf{b}})$ in `discretize` via [Eq. 12.4.3](#eq_zoh).
 
 <a id="ssm-the-s4d-layer-1" name="ssm-the-s4d-layer-1"></a>
 
@@ -1622,7 +1622,7 @@ def init_timescales(layer, dt_min=1e-3, dt_max=1e-1):  #@save
     return layer
 ```
 
-We train two seeds of each model via `d2l.train_delayed_recall` (1,500 steps of Adam at learning rate $3 \times 10^{-3}$) and also print the slowest half-life $\ln 2 / \min_{d,n}(\Delta|\lambda_n|)$ after training for the two S4D variants.
+We train two seeds of each model via `d2l.train_delayed_recall` (1,500 steps of Adam at learning rate $3 \times 10^{-3}$) and also print the slowest half-life $\ln 2 / \min\_{d,n}(\Delta|\lambda\_n|)$ after training for the two S4D variants.
 
 <a id="ssm-long-range-recall-2" name="ssm-long-range-recall-2"></a>
 
@@ -1660,11 +1660,11 @@ for name in ['S4D', 'S4D, short timescales']:
 
 The outcome tracks initial timescales rather than layer class: at $T = 1{,}000$, both `S4D` and `minGRU, S4D timescales` achieve 100% accuracy across all runs, whereas default `minGRU` and `S4D, short timescales` remain stuck at chance ($0.12$). Notice why `S4D, short timescales` still succeeds at $T = 100$: even though its slowest initial half-life is 7 steps, the attenuation over 99 steps is $e^{-0.1 \times 99} \approx 5 \times 10^{-5}$, which remains above float32 precision and supplies enough gradient signal for Adam to stretch the slowest half-life to 100–200 steps. Over 999 steps, however, $e^{-100} \approx 10^{-44}$ vanishes below machine precision, leaving the slowest half-life frozen near 7 steps.
 
-Yet time-invariant dynamics have a fundamental blind spot: every token at lag $k$ receives the exact same weight $K_k$, regardless of whether that token was a crucial symbol or an uninformative filler. In [Section 12.5](18_chapter_recurrent-modern-02-selective-state-space-models.md#sec_mamba), we combine S4D's multi-timescale state bank with input-dependent selection by letting each token choose its own step size $\Delta_t$.
+Yet time-invariant dynamics have a fundamental blind spot: every token at lag $k$ receives the exact same weight $K\_k$, regardless of whether that token was a crucial symbol or an uninformative filler. In [Section 12.5](18_chapter_recurrent-modern-02-selective-state-space-models.md#sec_mamba), we combine S4D's multi-timescale state bank with input-dependent selection by letting each token choose its own step size $\Delta\_t$.
 
 ### Summary <a id="summary-4" name="summary-4"></a>
 
-Discretizing a continuous-time diagonal state space model $\mathbf{h}'(t) = \mathbf{A}\mathbf{h}(t) + \mathbf{B}x(t)$ with rates $\lambda_n \lt  0$ under zero-order hold at step size $\Delta$ yields a linear recurrence with decays $\bar{a}_n = e^{\Delta\lambda_n}$ and half-lives $\ln 2 / (\Delta|\lambda_n|)$. Initializing $\lambda_n = -n$ and drawing $\Delta$ log-uniformly across $[0.001, 0.1]$ equips each channel of `S4D` with $N$ exponentially decaying states spanning half-lives from under 1 step to nearly 700 steps. Because its parameters are time-invariant, `S4D` can be evaluated equivalently as an $O(1)$-state recurrence at inference time or as a causal convolution via the FFT during training. On 1,000-step delayed recall, starting with long-timescale decays (whether in `S4D` or transferred to `minGRU` gate biases) is the decisive factor that enables learning, though fixed dynamics still cannot selectively ignore irrelevant inputs.
+Discretizing a continuous-time diagonal state space model $\mathbf{h}'(t) = \mathbf{A}\mathbf{h}(t) + \mathbf{B}x(t)$ with rates $\lambda\_n \lt  0$ under zero-order hold at step size $\Delta$ yields a linear recurrence with decays $\bar{a}\_n = e^{\Delta\lambda\_n}$ and half-lives $\ln 2 / (\Delta|\lambda\_n|)$. Initializing $\lambda\_n = -n$ and drawing $\Delta$ log-uniformly across $[0.001, 0.1]$ equips each channel of `S4D` with $N$ exponentially decaying states spanning half-lives from under 1 step to nearly 700 steps. Because its parameters are time-invariant, `S4D` can be evaluated equivalently as an $O(1)$-state recurrence at inference time or as a causal convolution via the FFT during training. On 1,000-step delayed recall, starting with long-timescale decays (whether in `S4D` or transferred to `minGRU` gate biases) is the decisive factor that enables learning, though fixed dynamics still cannot selectively ignore irrelevant inputs.
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
@@ -1678,8 +1678,8 @@ Discretizing a continuous-time diagonal state space model $\mathbf{h}'(t) = \mat
     1. For each rule, find the step sizes $\Delta$ for which every
        $\lambda \lt  0$ gives $|\bar{a}| \lt  1$. Which rule can make a stable
        continuous system unstable?
-    1. Show that backward Euler with $\lambda = -1$ gives the update $h_t =
-       z h_{t-1} + (1 - z) x_t$ with $z = \sigma(-\log\Delta)$, the blend of
+    1. Show that backward Euler with $\lambda = -1$ gives the update $h\_t =
+       z h\_{t-1} + (1 - z) x\_t$ with $z = \sigma(-\log\Delta)$, the blend of
        a GRU whose update gate has the negative logarithm of the step size as
        its pre-activation.
     1. Simulate the response of each rule to a unit step input for
@@ -1704,13 +1704,13 @@ Discretizing a continuous-time diagonal state space model $\mathbf{h}'(t) = \mat
    -\alpha + i\omega$, $\alpha \gt  0$, decays while it rotates.
     1. Show that the zero-order hold gives $\bar{a} = e^{-\alpha\Delta}
        e^{i\omega\Delta}$, and that two states with conjugate rates, input
-       weights, and readout weights contribute a real kernel $K_k = r\\,
+       weights, and readout weights contribute a real kernel $K\_k = r\\,
        e^{-\alpha\Delta k} \cos(\omega\Delta k + \varphi)$ for some $r \ge 0$
        and $\varphi$. How many real parameters does such a pair have, and
        how many does a pair of real states have?
     1. Which kernels can such pairs represent that real rates cannot? Think
        of an input that repeats with a fixed period.
-    1. Change `fit_kernel` to use the complex rates $\lambda_m = -1/2 + i\pi
+    1. Change `fit_kernel` to use the complex rates $\lambda\_m = -1/2 + i\pi
        m$ for $m = 0, \ldots, N-1$ (the S4D-Lin initialization of
        Gu et al. (2022)) and to fit the real part of the
        kernel. For the spike at delay 20, compare the error and the size of

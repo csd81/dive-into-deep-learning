@@ -88,14 +88,14 @@ with standard normal $\boldsymbol\xi$, and the decoder maps $\mathbf{z}$ to
 a reconstruction $\hat{\mathbf{x}}$. The loss adds to the reconstruction
 error a term that pulls each latent number toward a standard normal:
 
-$$\mathcal{L}(\mathbf{x}) = \frac{1}{784}\\,\\|\mathbf{x} - \hat{\mathbf{x}}\\|^2 + \frac{\beta}{196} \sum_{j=1}^{196} \tfrac{1}{2}\left(\mu_j^2 + s_j^2 - 1 - \log s_j^2\right).$$
+$$\mathcal{L}(\mathbf{x}) = \frac{1}{784}\\,\\|\mathbf{x} - \hat{\mathbf{x}}\\|^2 + \frac{\beta}{196} \sum\_{j=1}^{196} \tfrac{1}{2}\left(\mu\_j^2 + s\_j^2 - 1 - \log s\_j^2\right).$$
 
 The sum is the Kullback–Leibler divergence
-$D_{\mathrm{KL}}\big(\mathcal{N}(\boldsymbol\mu, \mathrm{diag}(\mathbf{s}^2))
+$D\_{\mathrm{KL}}\big(\mathcal{N}(\boldsymbol\mu, \mathrm{diag}(\mathbf{s}^2))
 \\,\\|\\, \mathcal{N}(\mathbf{0}, \mathbf{I})\big)$, the term of the evidence
 lower bound ([Section 36.7](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo)), and $\beta$ is its weight
-(not the schedule's $\beta_k$). Read against the three needs, the loss does
-two things. Pulling each $\mu_j$ toward zero and each $s_j$ toward one fixes
+(not the schedule's $\beta\_k$). Read against the three needs, the loss does
+two things. Pulling each $\mu\_j$ toward zero and each $s\_j$ toward one fixes
 the scale and punishes outliers. Drawing $\mathbf{z}$ with noise of size
 $\mathbf{s}$ during training shows the decoder codes that wander by about
 $\mathbf{s}$, so it learns to decode them alike, which is the third need.
@@ -276,12 +276,12 @@ plausible images, is the one this weak KL term does not supply.
 
 With the autoencoder fixed, nothing changes but the data, which is the
 attraction of the scheme: everything the earlier sections built carries
-over. Each batch draws the latents of 128 training images, $\mathbf{z}_0 =
+over. Each batch draws the latents of 128 training images, $\mathbf{z}\_0 =
 c\\,(\boldsymbol\mu + \mathbf{s} \odot \boldsymbol\xi)$, fresh from the
 encoder's distribution as Rombach et al. (2022) do. We
 train on the linear path of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths): we form
-$\mathbf{z}_t = (1 - t)\\,\mathbf{z}_0 + t\\,\boldsymbol\epsilon$ and regress
-the network's output onto the velocity $\boldsymbol\epsilon - \mathbf{z}_0$.
+$\mathbf{z}\_t = (1 - t)\\,\mathbf{z}\_0 + t\\,\boldsymbol\epsilon$ and regress
+the network's output onto the velocity $\boldsymbol\epsilon - \mathbf{z}\_0$.
 
 The scale factor matters because the path mixes the data with noise of unit
 variance. Latents with a standard deviation of five would shift the
@@ -581,8 +581,8 @@ each sublayer's output. One block computes
 
 $$
 \begin{aligned}
-\mathbf{X} &\leftarrow \mathbf{X} + \mathbf{g}_1 \odot \mathrm{Attention}\big(\mathrm{LN}(\mathbf{X}) \odot (1 + \mathbf{a}_1) + \mathbf{b}_1\big),\\
-\mathbf{X} &\leftarrow \mathbf{X} + \mathbf{g}_2 \odot \mathrm{MLP}\big(\mathrm{LN}(\mathbf{X}) \odot (1 + \mathbf{a}_2) + \mathbf{b}_2\big),
+\mathbf{X} &\leftarrow \mathbf{X} + \mathbf{g}\_1 \odot \mathrm{Attention}\big(\mathrm{LN}(\mathbf{X}) \odot (1 + \mathbf{a}\_1) + \mathbf{b}\_1\big),\\
+\mathbf{X} &\leftarrow \mathbf{X} + \mathbf{g}\_2 \odot \mathrm{MLP}\big(\mathrm{LN}(\mathbf{X}) \odot (1 + \mathbf{a}\_2) + \mathbf{b}\_2\big),
 \end{aligned}
 $$
 
@@ -924,9 +924,9 @@ Latent diffusion compresses images via a KL-regularized autoencoder into a lower
 1. <a id="ex_latent-cross-attention" name="ex_latent-cross-attention"></a>**Cross-attention as a lookup.** Image tokens
    $\mathbf{Y} \in \mathbb{R}^{m \times d}$ query caption tokens
    $\mathbf{X} \in \mathbb{R}^{n \times d}$: the queries are
-   $\mathbf{Q} = \mathbf{Y}\mathbf{W}_q$, the keys
-   $\mathbf{K} = \mathbf{X}\mathbf{W}_k$ and the values
-   $\mathbf{V} = \mathbf{X}\mathbf{W}_v$, and the layer outputs
+   $\mathbf{Q} = \mathbf{Y}\mathbf{W}\_q$, the keys
+   $\mathbf{K} = \mathbf{X}\mathbf{W}\_k$ and the values
+   $\mathbf{V} = \mathbf{X}\mathbf{W}\_v$, and the layer outputs
    $\mathrm{softmax}(\mathbf{Q}\mathbf{K}^\top / \sqrt{d})\\,\mathbf{V}$.
     1. Show that each image position receives a convex combination of the
        caption's value vectors. With an empty caption of one token, show that
@@ -934,10 +934,10 @@ Latent diffusion compresses images via a KL-regularized autoencoder into a lower
        prediction of guidance sees cross-attention as a learned constant
        shift.
     1. Suppose that the values were computed from the image instead,
-       $\mathbf{V} = \mathbf{Y}\mathbf{W}_v$. What goes wrong with the shapes
+       $\mathbf{V} = \mathbf{Y}\mathbf{W}\_v$. What goes wrong with the shapes
        when $m \neq n$, and what would such a layer compute when $m = n$?
     1. In cross-attention the caption's keys and values do not depend on
-       $\mathbf{x}_t$; in a multimodal DiT the caption tokens are updated by
+       $\mathbf{x}\_t$; in a multimodal DiT the caption tokens are updated by
        the image tokens in every block. For a caption of 77 tokens, 1,024
        image tokens and 50 steps with guidance, which caption-side
        computations can a cross-attention model do once per sample, and
@@ -952,8 +952,8 @@ Latent diffusion compresses images via a KL-regularized autoencoder into a lower
    pixel values, at width 32 with one head and at width 256, for 10,000
    updates each. Give each width two output parameterizations under the
    same velocity loss: the network outputs the velocity, or it outputs
-   $\hat{\mathbf{x}}_0$ and the velocity is formed as
-   $(\mathbf{x}_t - \hat{\mathbf{x}}_0)/t$, with $t$ clamped below at
+   $\hat{\mathbf{x}}\_0$ and the velocity is formed as
+   $(\mathbf{x}\_t - \hat{\mathbf{x}}\_0)/t$, with $t$ clamped below at
    $0.05$.
     1. Report the FD of the four models in a $2 \times 2$ table.
     1. Does the clean-image output help at width 32, where a token carries
@@ -1098,57 +1098,57 @@ it arrives.
 
 #### The Integral of the Velocity <a id="the-integral-of-the-velocity" name="the-integral-of-the-velocity"></a>
 
-Run the probability-flow ODE $d\mathbf{x}_\tau / d\tau =
-\mathbf{u}_\tau(\mathbf{x}_\tau)$ from a point $\mathbf{x}$ at time $t$
+Run the probability-flow ODE $d\mathbf{x}\_\tau / d\tau =
+\mathbf{u}\_\tau(\mathbf{x}\_\tau)$ from a point $\mathbf{x}$ at time $t$
 back to an earlier time $s \leq t$. The point where it arrives is the
-*flow map* $\Phi_{t \to s}(\mathbf{x})$. For a field that is Lipschitz in
+*flow map* $\Phi\_{t \to s}(\mathbf{x})$. For a field that is Lipschitz in
 $\mathbf{x}$ the exact flow map is a bijection
 ([Vector Fields and Flows](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-vector-fields-trajectories)), and the sampler we want is
-$\Phi_{1 \to 0}$.
+$\Phi\_{1 \to 0}$.
 
-Integrating the ODE along the trajectory $\mathbf{x}_\tau$ through
-$\mathbf{x}_t$ writes the flow map as a displacement,
+Integrating the ODE along the trajectory $\mathbf{x}\_\tau$ through
+$\mathbf{x}\_t$ writes the flow map as a displacement,
 
-$$\Phi_{t \to s}(\mathbf{x}_t) = \mathbf{x}_t - \int_s^t \mathbf{u}_\tau(\mathbf{x}_\tau)\\, d\tau = \mathbf{x}_t - (t - s)\\, \bar{\mathbf{u}}(\mathbf{x}_t, s, t),$$
+$$\Phi\_{t \to s}(\mathbf{x}\_t) = \mathbf{x}\_t - \int\_s^t \mathbf{u}\_\tau(\mathbf{x}\_\tau)\\, d\tau = \mathbf{x}\_t - (t - s)\\, \bar{\mathbf{u}}(\mathbf{x}\_t, s, t),$$
 
 <p align="right">(17.8.1)</p>
 
 <a id="eq_diffusion-flow-map" name="eq_diffusion-flow-map"></a>
 
-where $\bar{\mathbf{u}}(\mathbf{x}_t, s, t)$ is the *average velocity* along
+where $\bar{\mathbf{u}}(\mathbf{x}\_t, s, t)$ is the *average velocity* along
 the trajectory between the two times. Euler's method replaces it by the
-velocity at the start, $\mathbf{u}_t(\mathbf{x}_t)$, with an error that
+velocity at the start, $\mathbf{u}\_t(\mathbf{x}\_t)$, with an error that
 grows with the step ([Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta)). Over an interval
 of length zero the two agree, $\bar{\mathbf{u}}(\mathbf{x}, t, t) =
-\mathbf{u}_t(\mathbf{x})$, so a network for $\bar{\mathbf{u}}$ is a velocity
+\mathbf{u}\_t(\mathbf{x})$, so a network for $\bar{\mathbf{u}}$ is a velocity
 model with one more input, the end time.
 
 The smallest case shows what the average velocity knows that the velocity
 does not. Let the data be one-dimensional and Gaussian with mean $m$ and
-standard deviation $\varsigma$. Then $x_t$ is Gaussian with mean $(1 - t)\\,
-m$ and standard deviation $k_t = \sqrt{(1 - t)^2 \varsigma^2 + t^2}$. In
+standard deviation $\varsigma$. Then $x\_t$ is Gaussian with mean $(1 - t)\\,
+m$ and standard deviation $k\_t = \sqrt{(1 - t)^2 \varsigma^2 + t^2}$. In
 one dimension trajectories cannot pass each other, so the flow keeps each
 point's quantile, and for a Gaussian the quantile is fixed by the
-standardized position $(x - (1 - t) m) / k_t$. The flow map is therefore
+standardized position $(x - (1 - t) m) / k\_t$. The flow map is therefore
 affine:
 
-$$\Phi_{t \to s}(x) = (1 - s)\\, m + \frac{k_s}{k_t} \big(x - (1 - t)\\, m\big).$$
+$$\Phi\_{t \to s}(x) = (1 - s)\\, m + \frac{k\_s}{k\_t} \big(x - (1 - t)\\, m\big).$$
 
-With $m = 2$ and $\varsigma = 0.5$ the full jump $\Phi_{1 \to 0}(x) = 2 +
+With $m = 2$ and $\varsigma = 0.5$ the full jump $\Phi\_{1 \to 0}(x) = 2 +
 0.5\\, x$ sends standard Gaussian noise to the data $\mathcal{N}(2, 0.5^2)$,
 with average velocity $\bar{u}(x, 0, 1) = 0.5\\, x - 2$. The velocity at the
-start is $u_1(x) = x - 2$, and its Euler step returns 2 for every $x$. The
+start is $u\_1(x) = x - 2$, and its Euler step returns 2 for every $x$. The
 average velocity removes only half of the noise, because half of the
 noise's spread must survive as the spread of the data.
 
 How can a network learn $\Phi$ when nobody can tell it the values? Through
 an identity that only the true flow map satisfies, turned into a loss.
 There is one identity for each way of moving the two times along a
-trajectory (Figure: The flow map). Let $\mathbf{x}_\tau$ be the
+trajectory (Figure: The flow map). Let $\mathbf{x}\_\tau$ be the
 trajectory through $\mathbf{x}$ at time $t$, and $s \leq r \leq t$.
 
 The *compositional* identity says that two jumps make one,
-$\Phi_{r \to s}(\Phi_{t \to r}(\mathbf{x})) = \Phi_{t \to s}(\mathbf{x})$.
+$\Phi\_{r \to s}(\Phi\_{t \to r}(\mathbf{x})) = \Phi\_{t \to s}(\mathbf{x})$.
 A loss built on it needs no derivative, only the model at an intermediate
 time, and its target is as accurate as the shorter jumps it is built from.
 Progressive distillation (Salimans & Ho, 2022) and shortcut models
@@ -1156,16 +1156,16 @@ Progressive distillation (Salimans & Ho, 2022) and shortcut models
 
 The *Lagrangian* identity fixes the start and moves the end. The mapped
 point then moves with the field, like a particle,
-$\partial_s \Phi_{t \to s}(\mathbf{x}) = \mathbf{u}_s(\Phi_{t \to s}(\mathbf{x}))$.
+$\partial\_s \Phi\_{t \to s}(\mathbf{x}) = \mathbf{u}\_s(\Phi\_{t \to s}(\mathbf{x}))$.
 A loss built on it needs the velocity at the point where the jump lands. A
 training example gives its conditional velocity only at its own
-$\mathbf{x}_t$, so a teacher must supply the velocity there, or the flow
+$\mathbf{x}\_t$, so a teacher must supply the velocity there, or the flow
 map itself (Exercise [The Lagrangian loss](#ex_few-step-lagrangian)).
 
 The *Eulerian* identity fixes the end and slides the start along the
 trajectory: every point of one trajectory maps to the same place,
 
-$$\frac{d}{dt} \Phi_{t \to s}(\mathbf{x}_t) = \partial_t \Phi_{t \to s}(\mathbf{x}_t) + \nabla_{\mathbf{x}} \Phi_{t \to s}(\mathbf{x}_t)\\, \mathbf{u}_t(\mathbf{x}_t) = \mathbf{0}.$$
+$$\frac{d}{dt} \Phi\_{t \to s}(\mathbf{x}\_t) = \partial\_t \Phi\_{t \to s}(\mathbf{x}\_t) + \nabla\_{\mathbf{x}} \Phi\_{t \to s}(\mathbf{x}\_t)\\, \mathbf{u}\_t(\mathbf{x}\_t) = \mathbf{0}.$$
 
 <p align="right">(17.8.2)</p>
 
@@ -1176,11 +1176,11 @@ the start, where the training example has one, and its target involves a
 single pair of times, with no intermediate time and no step size.
 
 In the Gaussian example all three can be checked by hand: the ratios
-$k_s / k_t$ compose; the point $\Phi_{t \to s}(x)$, followed as $s$ varies,
+$k\_s / k\_t$ compose; the point $\Phi\_{t \to s}(x)$, followed as $s$ varies,
 keeps its standardized position and so moves as a point of the flow does;
 and the standardized position is constant along a trajectory.
 
-![The flow map. Left: trajectories of the probability-flow ODE for a one-dimensional mixture of two Gaussians, from the noise at $t = 1$ (top) to the data at $t = 0$ (bottom); the chord from $(\mathbf{x}_t, t)$ to $(\mathbf{x}_s, s)$ is one jump of the flow map. Right, on one trajectory: two jumps through $r$ make one (compositional); the start fixed at $t$ and the end moving (Lagrangian); the end fixed at $s$ and the start moving (Eulerian).](img/mdl-diffusion-flow-map.svg)
+![The flow map. Left: trajectories of the probability-flow ODE for a one-dimensional mixture of two Gaussians, from the noise at $t = 1$ (top) to the data at $t = 0$ (bottom); the chord from $(\mathbf{x}\_t, t)$ to $(\mathbf{x}\_s, s)$ is one jump of the flow map. Right, on one trajectory: two jumps through $r$ make one (compositional); the start fixed at $t$ and the end moving (Lagrangian); the end fixed at $s$ and the start moving (Eulerian).](img/mdl-diffusion-flow-map.svg)
 
 <a id="fig_diffusion-flow-map" name="fig_diffusion-flow-map"></a>
 
@@ -1197,9 +1197,9 @@ few-step methods by the identity they enforce.
 
 The first flow-map method kept only the jump to the data. A *consistency
 model* (Song et al., 2023) is a network $f(\mathbf{x}, t)$
-trained to output $\Phi_{t \to 0}(\mathbf{x})$ at every time. Its training
+trained to output $\Phi\_{t \to 0}(\mathbf{x})$ at every time. Its training
 condition is that the output does not change as the input moves along a
-trajectory, $\frac{d}{dt} f(\mathbf{x}_t, t) = \mathbf{0}$ with
+trajectory, $\frac{d}{dt} f(\mathbf{x}\_t, t) = \mathbf{0}$ with
 $f(\mathbf{x}, 0) = \mathbf{x}$, the Eulerian identity
 [Eq. 17.8.2](#eq_diffusion-eulerian) at $s = 0$.
 
@@ -1210,13 +1210,13 @@ a moving average of the student's weights. As the grid is refined the
 difference, divided by the step, becomes the derivative above, which
 Lu & Song (2025) use directly. *Consistency training* needs no
 teacher: it replaces the teacher's velocity by the velocity
-$\boldsymbol\epsilon - \mathbf{x}_0$ of each training example's straight
+$\boldsymbol\epsilon - \mathbf{x}\_0$ of each training example's straight
 segment, the conditional velocity of flow matching.
 
 One evaluation of a consistency model gives a sample. A second cannot jump
 from $t = 1$ to $t = 0.5$, because the model knows only where trajectories
 end. It *re-noises* instead: the sample is moved back to $t = 0.5$ with
-fresh noise, $\mathbf{x}_{0.5} = 0.5\\, \mathbf{x}_0 + 0.5\\,
+fresh noise, $\mathbf{x}\_{0.5} = 0.5\\, \mathbf{x}\_0 + 0.5\\,
 \boldsymbol\epsilon'$, and mapped to the data again, from a point where
 trajectories bend less. A flow map with both times needs no re-noising:
 two evaluations are two jumps along one trajectory, and the sample still
@@ -1230,12 +1230,12 @@ regression target. Multiply the average velocity by the length of its
 interval, which gives the integral of the velocity, and differentiate in
 $t$ along the trajectory with $s$ held fixed:
 
-$$\frac{d}{dt} \Big[(t - s)\\, \bar{\mathbf{u}}(\mathbf{x}_t, s, t)\Big] = \frac{d}{dt} \int_s^t \mathbf{u}_\tau(\mathbf{x}_\tau)\\, d\tau = \mathbf{u}_t(\mathbf{x}_t).$$
+$$\frac{d}{dt} \Big[(t - s)\\, \bar{\mathbf{u}}(\mathbf{x}\_t, s, t)\Big] = \frac{d}{dt} \int\_s^t \mathbf{u}\_\tau(\mathbf{x}\_\tau)\\, d\tau = \mathbf{u}\_t(\mathbf{x}\_t).$$
 
 The product rule on the left gives the *MeanFlow identity* of
 Geng et al. (2025),
 
-$$\bar{\mathbf{u}}(\mathbf{x}_t, s, t) = \mathbf{u}_t(\mathbf{x}_t) - (t - s)\\, \frac{d}{dt} \bar{\mathbf{u}}(\mathbf{x}_t, s, t).$$
+$$\bar{\mathbf{u}}(\mathbf{x}\_t, s, t) = \mathbf{u}\_t(\mathbf{x}\_t) - (t - s)\\, \frac{d}{dt} \bar{\mathbf{u}}(\mathbf{x}\_t, s, t).$$
 
 <p align="right">(17.8.3)</p>
 
@@ -1245,31 +1245,31 @@ The average velocity is the velocity at the start, corrected by how fast
 the average changes as the start slides along the trajectory. Substituting
 [Eq. 17.8.1](#eq_diffusion-flow-map) into [Eq. 17.8.2](#eq_diffusion-eulerian) shows
 that the two identities are the same. The total derivative is
-$\partial_t \bar{\mathbf{u}} + (\nabla_{\mathbf{x}} \bar{\mathbf{u}})\\,
-\mathbf{u}_t$, the Jacobian-vector product of the network $(\mathbf{x}, t)
+$\partial\_t \bar{\mathbf{u}} + (\nabla\_{\mathbf{x}} \bar{\mathbf{u}})\\,
+\mathbf{u}\_t$, the Jacobian-vector product of the network $(\mathbf{x}, t)
 \mapsto \bar{\mathbf{u}}(\mathbf{x}, s, t)$ with the tangent
-$(\mathbf{u}_t, 1)$, which forward-mode differentiation computes together
+$(\mathbf{u}\_t, 1)$, which forward-mode differentiation computes together
 with the output at about the cost of a backward pass. A training step
 thus costs about one backward pass more than a step of a velocity model,
 plus one evaluation of the teacher when there is a teacher.
 
 The identity becomes a loss by regressing the network onto its right-hand
 side, computed from the network itself and held fixed. The marginal
-velocity $\mathbf{u}_t$ is not available, but two substitutes are. A
+velocity $\mathbf{u}\_t$ is not available, but two substitutes are. A
 teacher provides its estimate $\hat{\mathbf{u}}$ of
-$\mathbf{u}_t(\mathbf{x}_t)$. Without one, the conditional velocity
-$\boldsymbol\epsilon - \mathbf{x}_0$ of the training example serves, for
+$\mathbf{u}\_t(\mathbf{x}\_t)$. Without one, the conditional velocity
+$\boldsymbol\epsilon - \mathbf{x}\_0$ of the training example serves, for
 the reason that made flow matching work. The target is affine in the
 velocity, directly and through the tangent of the Jacobian-vector product.
-Averaged over the examples that could have produced $\mathbf{x}_t$, it is
-therefore the target with $\mathbf{u}_t(\mathbf{x}_t)$ in place of the
+Averaged over the examples that could have produced $\mathbf{x}\_t$, it is
+therefore the target with $\mathbf{u}\_t(\mathbf{x}\_t)$ in place of the
 conditional velocity, and squared error is minimized by that average.
-Writing $\mathbf{u}_{\textrm{ref}}$ for the velocity we use, the *reference
+Writing $\mathbf{u}\_{\textrm{ref}}$ for the velocity we use, the *reference
 velocity*, the loss at a training point is
 
 $$
 \begin{aligned}
-\Big\\| \bar{\mathbf{u}}_{\boldsymbol\theta}(\mathbf{x}_t, s, t) - \mathrm{sg}\Big[\mathbf{u}_{\textrm{ref}} - (t - s)\\, \frac{d}{dt} \bar{\mathbf{u}}_{\boldsymbol\theta}(\mathbf{x}_t, s, t)\Big] \Big\\|^2,
+\Big\\| \bar{\mathbf{u}}\_{\boldsymbol\theta}(\mathbf{x}\_t, s, t) - \mathrm{sg}\Big[\mathbf{u}\_{\textrm{ref}} - (t - s)\\, \frac{d}{dt} \bar{\mathbf{u}}\_{\boldsymbol\theta}(\mathbf{x}\_t, s, t)\Big] \Big\\|^2,
 \end{aligned}
 $$
 
@@ -1290,16 +1290,16 @@ stop-gradient call.
 
 The call is `.detach()`.
 
-The loss leaves two choices: where $\mathbf{u}_{\textrm{ref}}$ comes from,
+The loss leaves two choices: where $\mathbf{u}\_{\textrm{ref}}$ comes from,
 and whether the end time $s$ is free or fixed at zero. The main methods
 fall into the four combinations, although some enforce the identity by
 other means than this loss, and each adds details of its own that
 [Further Reading](#sec_diffusion-further-reading) describes.
 
-| velocity $\mathbf{u}_{\textrm{ref}}$ | one time, $s = 0$ | two times, $s \leq t$ |
+| velocity $\mathbf{u}\_{\textrm{ref}}$ | one time, $s = 0$ | two times, $s \leq t$ |
 |---|---|---|
 | a teacher's $\hat{\mathbf{u}}$ | consistency distillation | flow-map distillation (Kim et al., 2024) |
-| the example's $\boldsymbol\epsilon - \mathbf{x}_0$ | consistency training | MeanFlow |
+| the example's $\boldsymbol\epsilon - \mathbf{x}\_0$ | consistency training | MeanFlow |
 
 <a id="tab_diffusion-flow-map-methods" name="tab_diffusion-flow-map-methods"></a>
 
@@ -1341,8 +1341,8 @@ into the derivative (code that embeds $1000\\, t$ multiplies it by up to a
 thousand), a source of instability that Lu & Song (2025) report for
 consistency models.
 
-A flow map takes $\mathbf{x}_t$ to $\mathbf{x}_s$ in one jump,
-$\mathbf{x}_s = \mathbf{x}_t - (t - s)\\, \bar{\mathbf{u}}(\mathbf{x}_t, s,
+A flow map takes $\mathbf{x}\_t$ to $\mathbf{x}\_s$ in one jump,
+$\mathbf{x}\_s = \mathbf{x}\_t - (t - s)\\, \bar{\mathbf{u}}(\mathbf{x}\_t, s,
 t)$, so a few-step sampler cuts $[0, 1]$ into equal intervals and jumps
 across each.
 
@@ -1358,7 +1358,7 @@ def flow_map_sample(u, x, steps, t_start=1.0):  #@save
     return x
 ```
 
-With the velocity $\mathbf{u}_t$ in place of $\bar{\mathbf{u}}$, the same
+With the velocity $\mathbf{u}\_t$ in place of $\bar{\mathbf{u}}$, the same
 function is Euler's method, so one sampler serves the teacher and the
 student. The jumps go one way only: every loss of this section draws
 $s \leq t$, so inverting a sample, as [Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers)
@@ -1423,7 +1423,7 @@ time and the example's velocity, are each tested by another student.
 What losses should we expect? A distilled student's target is a function
 of the point and the times, so its loss can approach zero. MeanFlow's
 target contains each example's own velocity twice, once as
-$\mathbf{u}_{\textrm{ref}}$ and once as the direction of the tangent, and
+$\mathbf{u}\_{\textrm{ref}}$ and once as the direction of the tangent, and
 its loss cannot fall below the variation of that target between examples
 at the same point and times.
 
@@ -1719,7 +1719,7 @@ well it learns the exact field, which on the mixture fell short in the
 spread.
 
 The other route trains a one-step generator
-$g_{\boldsymbol\theta}(\mathbf{z})$ to match a distribution instead of a
+$g\_{\boldsymbol\theta}(\mathbf{z})$ to match a distribution instead of a
 trajectory. Fitted by squared error to a teacher's samples, such a
 generator draws averages: a network that cannot reproduce the teacher's
 long computation in one pass sees several noise vectors as alike, and
@@ -1727,15 +1727,15 @@ squared error rewards the mean of their images ([Section 16.7](22_chapter_genera
 That section also gave two remedies: a critic against real images
 (Sauer et al., 2023), and distribution matching
 distillation (Yin et al., 2024), which needs no critic. The
-latter noises the generator's samples, $\mathbf{x}_t = (1 - t)\\,
-g_{\boldsymbol\theta}(\mathbf{z}) + t\\, \boldsymbol\epsilon$, and lowers
-the Kullback-Leibler divergence of their law $q_{\boldsymbol\theta, t}$
-from the noised data $p_t$. Its gradient is
+latter noises the generator's samples, $\mathbf{x}\_t = (1 - t)\\,
+g\_{\boldsymbol\theta}(\mathbf{z}) + t\\, \boldsymbol\epsilon$, and lowers
+the Kullback-Leibler divergence of their law $q\_{\boldsymbol\theta, t}$
+from the noised data $p\_t$. Its gradient is
 
 $$
 \begin{aligned}
-&\nabla_{\boldsymbol\theta} D_{\textrm{KL}}(q_{\boldsymbol\theta, t} \\,\\|\\, p_t) \\
-&\qquad = \mathbb{E}\Big[\big(\nabla \log q_{\boldsymbol\theta, t}(\mathbf{x}_t) - \nabla \log p_t(\mathbf{x}_t)\big)^\top \frac{\partial \mathbf{x}_t}{\partial \boldsymbol\theta}\Big].
+&\nabla\_{\boldsymbol\theta} D\_{\textrm{KL}}(q\_{\boldsymbol\theta, t} \\,\\|\\, p\_t) \\
+&\qquad = \mathbb{E}\Big[\big(\nabla \log q\_{\boldsymbol\theta, t}(\mathbf{x}\_t) - \nabla \log p\_t(\mathbf{x}\_t)\big)^\top \frac{\partial \mathbf{x}\_t}{\partial \boldsymbol\theta}\Big].
 \end{aligned}
 $$
 
@@ -1745,11 +1745,11 @@ $$
 
 The gradient is the student's score minus the teacher's, so a descent step
 moves each noised sample toward where the data have more mass than the
-student puts there. The teacher supplies $\nabla \log p_t$, since on the
+student puts there. The teacher supplies $\nabla \log p\_t$, since on the
 linear path the score is an affine function of the velocity
 ([Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths)), and a second diffusion model,
 trained alongside on the student's own samples, supplies
-$\nabla \log q_{\boldsymbol\theta, t}$
+$\nabla \log q\_{\boldsymbol\theta, t}$
 (Figure: Distribution matching distillation). Such a student is bounded by
 its teacher's distribution rather than its trajectories; only a loss with
 real images in it, a critic as in adversarial distillation or added to
@@ -1759,7 +1759,7 @@ is trained along trajectories of the ODE, so the generator's sample for a
 given noise vector need not be the teacher's, and inversion and editing
 through the ODE no longer apply.
 
-![Distribution matching distillation. The student maps noise $\mathbf{z}$ to a sample in one step, and the sample is noised to a time $t$. The frozen teacher supplies the score $\nabla \log p_t$ of the noised data at $\mathbf{x}_t$. A second diffusion model, trained alongside on the student's samples (orange), supplies the score $\nabla \log q_{\boldsymbol\theta, t}$ of the noised samples. The difference of the two scores is the gradient that reaches the student (red).](img/mdl-diffusion-dmd.svg)
+![Distribution matching distillation. The student maps noise $\mathbf{z}$ to a sample in one step, and the sample is noised to a time $t$. The frozen teacher supplies the score $\nabla \log p\_t$ of the noised data at $\mathbf{x}\_t$. A second diffusion model, trained alongside on the student's samples (orange), supplies the score $\nabla \log q\_{\boldsymbol\theta, t}$ of the noised samples. The difference of the two scores is the gradient that reaches the student (red).](img/mdl-diffusion-dmd.svg)
 
 <a id="fig_diffusion-dmd" name="fig_diffusion-dmd"></a>
 
@@ -1780,27 +1780,27 @@ sequence of tokens, the subject of [Section 17.9](#sec_diffusion-discrete).
 
 ### Summary <a id="summary-8" name="summary-8"></a>
 
-A single Euler step of the probability-flow ODE from $t = 1$ to $t = 0$ collapses every starting point onto the data mean $\mathbb{E}[\mathbf{x}_0]$ because it follows the initial tangent of a curved trajectory. A flow map $\Phi_{t \to s}(\mathbf{x}_t) = \mathbf{x}_t - (t - s)\\, \bar{\mathbf{u}}(\mathbf{x}_t, s, t)$ instead predicts the integrated displacement along the ODE trajectory via the average velocity $\bar{\mathbf{u}}$, and differentiating in $t$ yields the Eulerian or MeanFlow identity $\bar{\mathbf{u}} = \mathbf{u}_t - (t - s)\\, \frac{d}{dt}\bar{\mathbf{u}}$, which can be trained with a single forward-mode Jacobian-vector product and a stop-gradient target. Pairing the choice of reference velocity $\mathbf{u}_{\textrm{ref}}$ (a pretrained teacher $\hat{\mathbf{u}}$ versus the conditional velocity $\boldsymbol\epsilon - \mathbf{x}_0$) with the time domain ($s = 0$ versus $s \le t$) unifies consistency distillation, consistency training, flow-map distillation, and MeanFlow. On the three-mode mixture and Fashion-MNIST, flow-map distillation from a teacher preserves within-mode spread and matches 10–20 teacher Euler steps in 2–4 student jumps, whereas teacher-free MeanFlow trained with plain squared error on noisy per-example velocities contracts the modes of the mixture.
+A single Euler step of the probability-flow ODE from $t = 1$ to $t = 0$ collapses every starting point onto the data mean $\mathbb{E}[\mathbf{x}\_0]$ because it follows the initial tangent of a curved trajectory. A flow map $\Phi\_{t \to s}(\mathbf{x}\_t) = \mathbf{x}\_t - (t - s)\\, \bar{\mathbf{u}}(\mathbf{x}\_t, s, t)$ instead predicts the integrated displacement along the ODE trajectory via the average velocity $\bar{\mathbf{u}}$, and differentiating in $t$ yields the Eulerian or MeanFlow identity $\bar{\mathbf{u}} = \mathbf{u}\_t - (t - s)\\, \frac{d}{dt}\bar{\mathbf{u}}$, which can be trained with a single forward-mode Jacobian-vector product and a stop-gradient target. Pairing the choice of reference velocity $\mathbf{u}\_{\textrm{ref}}$ (a pretrained teacher $\hat{\mathbf{u}}$ versus the conditional velocity $\boldsymbol\epsilon - \mathbf{x}\_0$) with the time domain ($s = 0$ versus $s \le t$) unifies consistency distillation, consistency training, flow-map distillation, and MeanFlow. On the three-mode mixture and Fashion-MNIST, flow-map distillation from a teacher preserves within-mode spread and matches 10–20 teacher Euler steps in 2–4 student jumps, whereas teacher-free MeanFlow trained with plain squared error on noisy per-example velocities contracts the modes of the mixture.
 
 ### Exercises <a id="exercises-8" name="exercises-8"></a>
 
 1. <a id="ex_few-step-one-step-mean" name="ex_few-step-one-step-mean"></a>**One and two Euler steps.**
     1. A single step of the deterministic sampler from pure noise to $t = 0$
-       returns $\mathbb{E}[\mathbf{x}_0]$ from every start, whatever the
+       returns $\mathbb{E}[\mathbf{x}\_0]$ from every start, whatever the
        path ([Section 17.3](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-integration)). Does the same hold for
-       one Euler step in $t$, $\mathbf{x} - \mathbf{u}_1(\mathbf{x})$, on the
-       cosine path $\alpha_t = \cos\frac{\pi t}{2}$,
-       $\sigma_t = \sin\frac{\pi t}{2}$? What does that step return, and
+       one Euler step in $t$, $\mathbf{x} - \mathbf{u}\_1(\mathbf{x})$, on the
+       cosine path $\alpha\_t = \cos\frac{\pi t}{2}$,
+       $\sigma\_t = \sin\frac{\pi t}{2}$? What does that step return, and
        why does an Euler step in $t$ depend on the path when a step in
        $\bar\sigma$ does not?
     1. Let the data be the two points $\pm a$ in one dimension, with equal
        probability, on the linear path. Show that
-       $\mathbb{E}[x_0 \mid x_t = x] = a \tanh\big(a (1 - t) x / t^2\big)$
+       $\mathbb{E}[x\_0 \mid x\_t = x] = a \tanh\big(a (1 - t) x / t^2\big)$
        and that two Euler steps of length $\tfrac12$ map a start $x$ to
        $a \tanh(a x)$. [Example: Two Points in One Dimension](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#subsec_mdl-fm-two-point) has the exact flow
        of this example.
     1. For $a = 2$, what fraction of the two-step samples lies within $0.1$
-       of a data point? Where does the exact flow map $\Phi_{1 \to 0}$ send
+       of a data point? Where does the exact flow map $\Phi\_{1 \to 0}$ send
        $x$?
 1. <a id="ex_few-step-reflow" name="ex_few-step-reflow"></a>[code] **Reflow on the mixture.** ● Reflow (Liu et al., 2022)
    retrains a velocity model on pairs of a noise vector and the sample that
@@ -1815,11 +1815,11 @@ A single Euler step of the probability-flow ODE from $t = 1$ to $t = 0$ collapse
        inherit, and which does it add? What would a second round do to each?
 1. <a id="ex_few-step-lagrangian" name="ex_few-step-lagrangian"></a>**The Lagrangian loss.** ● Boffi et al. (2025)
    train flow maps with the Lagrangian identity.
-    1. Substitute [Eq. 17.8.1](#eq_diffusion-flow-map) into $\partial_s
-       \Phi_{t \to s}(\mathbf{x}) = \mathbf{u}_s(\Phi_{t \to s}(\mathbf{x}))$
+    1. Substitute [Eq. 17.8.1](#eq_diffusion-flow-map) into $\partial\_s
+       \Phi\_{t \to s}(\mathbf{x}) = \mathbf{u}\_s(\Phi\_{t \to s}(\mathbf{x}))$
        and derive an identity for $\bar{\mathbf{u}}$ that involves the
        velocity at the output of the jump.
-    1. Why can the conditional velocity $\boldsymbol\epsilon - \mathbf{x}_0$
+    1. Why can the conditional velocity $\boldsymbol\epsilon - \mathbf{x}\_0$
        not serve in this identity, so that a velocity model is needed? Show
        that the flow map's own velocity $\bar{\mathbf{u}}(\cdot, s, s)$ can
        serve, so that one network trains itself.
@@ -1855,7 +1855,7 @@ A single Euler step of the probability-flow ODE from $t = 1$ to $t = 0$ collapse
    of steps is reduced. Train the class-conditional U-Net of
    [Section 17.4](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-images) with `time_freqs=slow`, as this section's
    image teacher was trained, and distill it into a two-time student whose reference
-   velocity $\mathbf{u}_{\textrm{ref}}$ is the guided velocity
+   velocity $\mathbf{u}\_{\textrm{ref}}$ is the guided velocity
    $\tilde{\mathbf{u}}$, `d2l.cfg(teacher, c, 2.0)`, for random labels $c$,
    with the label as an input of the student.
     1. Compare the FD and the agreement of the predicted class with the
@@ -1867,19 +1867,19 @@ A single Euler step of the probability-flow ODE from $t = 1$ to $t = 0$ collapse
        student then offer that a student distilled at $\gamma = 2$ does not?
 1. <a id="ex_few-step-matching-noised" name="ex_few-step-matching-noised"></a>**Matching noised distributions.** ● Distribution matching distillation
    (Yin et al., 2024) trains a one-step generator
-   $\mathbf{x} = g_{\boldsymbol\theta}(\mathbf{z})$ along the gradient
-   [Eq. 17.8.5](#eq_diffusion-dmd-gradient), where $q_{\boldsymbol\theta, t}$ is
-   the law of the noised samples $\mathbf{x}_t$.
+   $\mathbf{x} = g\_{\boldsymbol\theta}(\mathbf{z})$ along the gradient
+   [Eq. 17.8.5](#eq_diffusion-dmd-gradient), where $q\_{\boldsymbol\theta, t}$ is
+   the law of the noised samples $\mathbf{x}\_t$.
     1. Derive [Eq. 17.8.5](#eq_diffusion-dmd-gradient). Why does the term from
-       the dependence of $q_{\boldsymbol\theta, t}$ itself on
+       the dependence of $q\_{\boldsymbol\theta, t}$ itself on
        $\boldsymbol\theta$ vanish?
     1. In one dimension, let the generator be $m + b z$ with $b \gt  0$ and
        the data $\mathcal{N}(\mu, v)$. Write
-       $D_{\textrm{KL}}(q_t \\,\\|\\, p_t)$ on the linear path in closed form,
+       $D\_{\textrm{KL}}(q\_t \\,\\|\\, p\_t)$ on the linear path in closed form,
        and show that $m = \mu$, $b^2 = v$ is its only minimizer at every
        $t \lt  1$.
     1. Let the data be $\tfrac12 \mathcal{N}(-2, 0.25) + \tfrac12 \mathcal{N}(2, 0.25)$.
-       Evaluate $D_{\textrm{KL}}(q_t \\,\\|\\, p_t)$ by quadrature on a grid of
+       Evaluate $D\_{\textrm{KL}}(q\_t \\,\\|\\, p\_t)$ by quadrature on a grid of
        $(m, b)$ at $t \in \\{0.1, 0.3, 0.5, 0.9\\}$, and locate the minimizer
        at each $t$. Why is the minimum near $\log 2$ at small $t$? Relate the
        result to mode dropping in GANs ([Mode Dropping](22_chapter_generative-adversarial-networks-01-notation.md#subsec_gan_mode_dropping))
@@ -1894,7 +1894,7 @@ A single Euler step of the probability-flow ODE from $t = 1$ to $t = 0$ collapse
 
 Every model in the preceding sections relied on adding Gaussian noise to continuous vectors: points in $\mathbb{R}^2$, pixel intensities, or autoencoder latents. Discrete sequences such as text tokens, source code, or quantized image tokens cannot be perturbed by small additive real numbers. While autoregressive models ([Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt)) generate $L$ tokens in $L$ sequential forward passes from left to right, discrete diffusion models generate multiple tokens in parallel per network evaluation with bidirectional context.
 
-To define diffusion on a finite vocabulary, Hoogeboom et al. (2021) and Austin et al. (2021) replaced Gaussian perturbation with a discrete-state Markov chain governed by transition matrices $\mathbf{Q}_t$. On text and discrete codes, the most effective corruption process is the *absorbing (masking) kernel*, which independently replaces tokens with a mask symbol $[\textrm{M}]$ until the sequence is completely erased. Under this absorbing chain, the variational lower bound of [Section 17.6](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-design-space) simplifies to a weighted masked cross-entropy objective (Sahoo et al., 2024; Shi et al., 2024). In this section we derive the absorbing Markov chain and its variational bound, analyze the independence error incurred when unmasking multiple tokens in parallel on a quantized two-token version of the three-mode mixture and on binary Fashion-MNIST images, and connect masked diffusion to autoregressive and masked language models ([Section 11.4](17_chapter_transformers-01-the-transformer-block.md#sec_transformer) and [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt)).
+To define diffusion on a finite vocabulary, Hoogeboom et al. (2021) and Austin et al. (2021) replaced Gaussian perturbation with a discrete-state Markov chain governed by transition matrices $\mathbf{Q}\_t$. On text and discrete codes, the most effective corruption process is the *absorbing (masking) kernel*, which independently replaces tokens with a mask symbol $[\textrm{M}]$ until the sequence is completely erased. Under this absorbing chain, the variational lower bound of [Section 17.6](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-design-space) simplifies to a weighted masked cross-entropy objective (Sahoo et al., 2024; Shi et al., 2024). In this section we derive the absorbing Markov chain and its variational bound, analyze the independence error incurred when unmasking multiple tokens in parallel on a quantized two-token version of the three-mode mixture and on binary Fashion-MNIST images, and connect masked diffusion to autoregressive and masked language models ([Section 11.4](17_chapter_transformers-01-the-transformer-block.md#sec_transformer) and [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt)).
 
 <a id="discrete-diffusion" name="discrete-diffusion"></a>
 
@@ -1935,15 +1935,15 @@ on the chapter's clock.
 
 Let a token take one of $K$ values, written as a one-hot row vector
 $\mathbf{x} \in \\{0, 1\\}^K$. Noise for a token is a random change of its
-value, given by *transition matrices* $\mathbf{Q}_t \in [0, 1]^{K \times K}$
-whose rows sum to one: $[\mathbf{Q}_t]_{ij}$ is the probability of moving
+value, given by *transition matrices* $\mathbf{Q}\_t \in [0, 1]^{K \times K}$
+whose rows sum to one: $[\mathbf{Q}\_t]\_{ij}$ is the probability of moving
 from value $i$ to value $j$ at step $t$. These are
 the row-stochastic matrices of Markov chain Monte Carlo
 ([Markov Chain Monte Carlo](33_chapter_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayes-mcmc)): a distribution is a row vector, multiplied
-by $\mathbf{Q}_t$ from the right. Hence
+by $\mathbf{Q}\_t$ from the right. Hence
 
 $$
-q(\mathbf{x}_t \mid \mathbf{x}_{t-1}) = \mathrm{Cat}(\mathbf{x}_t;\ \mathbf{x}_{t-1} \mathbf{Q}_t),
+q(\mathbf{x}\_t \mid \mathbf{x}\_{t-1}) = \mathrm{Cat}(\mathbf{x}\_t;\ \mathbf{x}\_{t-1} \mathbf{Q}\_t),
 $$
 
 <p align="right">(17.9.1)</p>
@@ -1952,14 +1952,14 @@ $$
 
 where $\mathrm{Cat}(\mathbf{x}; \mathbf{p})$ is the categorical
 distribution with probability vector $\mathbf{p}$, here the row of
-$\mathbf{Q}_t$ selected by the current value. A sequence of $L$ tokens is
+$\mathbf{Q}\_t$ selected by the current value. A sequence of $L$ tokens is
 corrupted by running the chain at every position independently. Composing
 two transitions multiplies their matrices, so by induction on $t$ the
 marginal after $t$ steps is
 
 $$
-q(\mathbf{x}_t \mid \mathbf{x}_0) = \mathrm{Cat}(\mathbf{x}_t;\ \mathbf{x}_0 \bar{\mathbf{Q}}_t),
-\qquad \bar{\mathbf{Q}}_t = \mathbf{Q}_1 \mathbf{Q}_2 \cdots \mathbf{Q}_t.
+q(\mathbf{x}\_t \mid \mathbf{x}\_0) = \mathrm{Cat}(\mathbf{x}\_t;\ \mathbf{x}\_0 \bar{\mathbf{Q}}\_t),
+\qquad \bar{\mathbf{Q}}\_t = \mathbf{Q}\_1 \mathbf{Q}\_2 \cdots \mathbf{Q}\_t.
 $$
 
 <p align="right">(17.9.2)</p>
@@ -1971,9 +1971,9 @@ and the Markov property,
 
 $$
 \begin{aligned}
-q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0)
-&= \frac{q(\mathbf{x}_t \mid \mathbf{x}_{t-1})\\, q(\mathbf{x}_{t-1} \mid \mathbf{x}_0)}{q(\mathbf{x}_t \mid \mathbf{x}_0)} \\
-&= \mathrm{Cat}\\!\left(\mathbf{x}_{t-1};\ \frac{\mathbf{x}_t \mathbf{Q}_t^\top \odot \mathbf{x}_0 \bar{\mathbf{Q}}_{t-1}}{\mathbf{x}_0 \bar{\mathbf{Q}}_t \mathbf{x}_t^\top}\right),
+q(\mathbf{x}\_{t-1} \mid \mathbf{x}\_t, \mathbf{x}\_0)
+&= \frac{q(\mathbf{x}\_t \mid \mathbf{x}\_{t-1})\\, q(\mathbf{x}\_{t-1} \mid \mathbf{x}\_0)}{q(\mathbf{x}\_t \mid \mathbf{x}\_0)} \\
+&= \mathrm{Cat}\\!\left(\mathbf{x}\_{t-1};\ \frac{\mathbf{x}\_t \mathbf{Q}\_t^\top \odot \mathbf{x}\_0 \bar{\mathbf{Q}}\_{t-1}}{\mathbf{x}\_0 \bar{\mathbf{Q}}\_t \mathbf{x}\_t^\top}\right),
 \end{aligned}
 $$
 
@@ -1983,55 +1983,55 @@ $$
 
 where $\odot$ is the elementwise product: each possible predecessor is
 weighted by its probability given the start and by its probability of
-leading to the observed $\mathbf{x}_t$.
+leading to the observed $\mathbf{x}\_t$.
 
 A binary token that flips with probability $0.1$ at every step shows the
 posterior at work. Here
-$\mathbf{Q}_1 = \mathbf{Q}_2 = \left(\begin{smallmatrix} 0.9 & 0.1 \\\\ 0.1 & 0.9 \end{smallmatrix}\right)$.
-Start from the first value, $\mathbf{x}_0 = (1, 0)$, and suppose that
-after two steps the token shows the second value, $\mathbf{x}_2 = (0, 1)$.
+$\mathbf{Q}\_1 = \mathbf{Q}\_2 = \left(\begin{smallmatrix} 0.9 & 0.1 \\\\ 0.1 & 0.9 \end{smallmatrix}\right)$.
+Start from the first value, $\mathbf{x}\_0 = (1, 0)$, and suppose that
+after two steps the token shows the second value, $\mathbf{x}\_2 = (0, 1)$.
 This happens with probability $0.9 \cdot 0.1 + 0.1 \cdot 0.9 = 0.18$, the
 denominator. For the middle state,
-$\mathbf{x}_2 \mathbf{Q}_2^\top = (0.1, 0.9)$ and
-$\mathbf{x}_0 \bar{\mathbf{Q}}_1 = (0.9, 0.1)$. Their elementwise product
+$\mathbf{x}\_2 \mathbf{Q}\_2^\top = (0.1, 0.9)$ and
+$\mathbf{x}\_0 \bar{\mathbf{Q}}\_1 = (0.9, 0.1)$. Their elementwise product
 is $(0.09, 0.09)$, and dividing by $0.18$ gives $(1/2, 1/2)$. The token
 flipped once, and given both ends the flip is equally likely to have
 happened at the first step or at the second.
 
 #### The Absorbing Kernel <a id="the-absorbing-kernel" name="the-absorbing-kernel"></a>
 
-The bound needs a closed form for $\bar{\mathbf{Q}}_t$, and the sampler a
+The bound needs a closed form for $\bar{\mathbf{Q}}\_t$, and the sampler a
 known starting state. The *absorbing kernel* of
 Austin et al. (2021) provides both. It enlarges the vocabulary by
 one value, the *mask* $[\textrm{M}]$, and moves each token there with
-probability $\beta_t$ at step $t$; a masked token stays masked:
+probability $\beta\_t$ at step $t$; a masked token stays masked:
 
 $$
-\mathbf{Q}_t = (1 - \beta_t)\\, \mathbf{I} + \beta_t\\, \mathbf{1} \mathbf{e}_{\textrm{M}}^\top,
+\mathbf{Q}\_t = (1 - \beta\_t)\\, \mathbf{I} + \beta\_t\\, \mathbf{1} \mathbf{e}\_{\textrm{M}}^\top,
 $$
 
 <p align="right">(17.9.4)</p>
 
 <a id="eq_diffusion-absorbing-kernel" name="eq_diffusion-absorbing-kernel"></a>
 
-with $\mathbf{1}$ the all-ones column vector and $\mathbf{e}_{\textrm{M}}$
+with $\mathbf{1}$ the all-ones column vector and $\mathbf{e}\_{\textrm{M}}$
 the one-hot column vector of the mask, so that every row of
-$\mathbf{1} \mathbf{e}_{\textrm{M}}^\top$ puts all its mass on the mask.
+$\mathbf{1} \mathbf{e}\_{\textrm{M}}^\top$ puts all its mass on the mask.
 
 Products of such matrices collapse. Write
-$\mathbf{P} = \mathbf{1} \mathbf{e}_{\textrm{M}}^\top$. Since
-$\mathbf{e}_{\textrm{M}}^\top \mathbf{1} = 1$, we have
+$\mathbf{P} = \mathbf{1} \mathbf{e}\_{\textrm{M}}^\top$. Since
+$\mathbf{e}\_{\textrm{M}}^\top \mathbf{1} = 1$, we have
 $\mathbf{P}^2 = \mathbf{P}$, and therefore
 $(a\mathbf{I} + b\mathbf{P})(c\mathbf{I} + d\mathbf{P}) = ac\\, \mathbf{I} + (ad + bc + bd)\\, \mathbf{P}$.
 When $a + b = c + d = 1$ the second coefficient equals $1 - ac$, so the
 coefficient of $\mathbf{I}$ multiplies along the chain. Let
-$\bar{\alpha}_t = \prod_{s \leq t} (1 - \beta_s)$, the same product as for
+$\bar{\alpha}\_t = \prod\_{s \leq t} (1 - \beta\_s)$, the same product as for
 the Gaussian chain of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths). There it was
 the squared weight of the clean point; here it has a more direct meaning,
 the probability that a token survives $t$ steps without being masked. Then
 
 $$
-\bar{\mathbf{Q}}_t = \bar{\alpha}_t\\, \mathbf{I} + (1 - \bar{\alpha}_t)\\, \mathbf{1}\mathbf{e}_{\textrm{M}}^\top.
+\bar{\mathbf{Q}}\_t = \bar{\alpha}\_t\\, \mathbf{I} + (1 - \bar{\alpha}\_t)\\, \mathbf{1}\mathbf{e}\_{\textrm{M}}^\top.
 $$
 
 <p align="right">(17.9.5)</p>
@@ -2039,14 +2039,14 @@ $$
 <a id="eq_diffusion-discrete-qbar" name="eq_diffusion-discrete-qbar"></a>
 
 The chain never confuses one token with another; it only erases. A
-schedule with $\bar{\alpha}_T = 0$ ends at the fully masked sequence
+schedule with $\bar{\alpha}\_T = 0$ ends at the fully masked sequence
 (Figure: The absorbing chain on nine tokens), which carries no information about the
 data, as the Gaussian chain ends at pure noise. The other common choice, the
 *uniform kernel*, resamples a token uniformly from the vocabulary
 (Hoogeboom et al., 2021) (Exercise
 [The uniform kernel](#ex_discrete-diffusion-uniform-kernel)).
 
-![The absorbing chain on nine tokens. Forward, each token is independently replaced by the mask (drawn as ?) with probability $\beta_t$ per step and stays masked; after $T$ steps every token is masked. Reverse, the model predicts masked tokens from the partially masked sequence, and a revealed token is never changed.](img/mdl-diffusion-masking.svg)
+![The absorbing chain on nine tokens. Forward, each token is independently replaced by the mask (drawn as ?) with probability $\beta\_t$ per step and stays masked; after $T$ steps every token is masked. Reverse, the model predicts masked tokens from the partially masked sequence, and a revealed token is never changed.](img/mdl-diffusion-masking.svg)
 
 <a id="fig_diffusion-masking" name="fig_diffusion-masking"></a>
 
@@ -2067,16 +2067,16 @@ To train a reverse chain we need a loss, and the variational bound of
 #### The Same Bound, a Different Target <a id="the-same-bound-a-different-target" name="the-same-bound-a-different-target"></a>
 
 The reverse model is a Markov chain
-$p_{\boldsymbol{\theta}}(\mathbf{x}_{t-1} \mid \mathbf{x}_t)$, started from
+$p\_{\boldsymbol{\theta}}(\mathbf{x}\_{t-1} \mid \mathbf{x}\_t)$, started from
 the all-mask sequence. [Section 17.6](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-design-space) bounded the
 negative log-likelihood of such a chain by
 
 $$
 \begin{aligned}
--\log p_{\boldsymbol{\theta}}(\mathbf{x}_0) \leq L_{\textrm{VLB}}
-&= D_{\textrm{KL}}\big(q(\mathbf{x}_T \mid \mathbf{x}_0)\\, \\|\\, p(\mathbf{x}_T)\big) \\
-&\quad + \sum_{t=2}^{T} \mathbb{E}_q\Big[D_{\textrm{KL}}\big(q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0)\\, \\|\\, p_{\boldsymbol{\theta}}(\mathbf{x}_{t-1} \mid \mathbf{x}_t)\big)\Big] \\
-&\quad + \mathbb{E}_q\big[-\log p_{\boldsymbol{\theta}}(\mathbf{x}_0 \mid \mathbf{x}_1)\big].
+-\log p\_{\boldsymbol{\theta}}(\mathbf{x}\_0) \leq L\_{\textrm{VLB}}
+&= D\_{\textrm{KL}}\big(q(\mathbf{x}\_T \mid \mathbf{x}\_0)\\, \\|\\, p(\mathbf{x}\_T)\big) \\
+&\quad + \sum\_{t=2}^{T} \mathbb{E}\_q\Big[D\_{\textrm{KL}}\big(q(\mathbf{x}\_{t-1} \mid \mathbf{x}\_t, \mathbf{x}\_0)\\, \\|\\, p\_{\boldsymbol{\theta}}(\mathbf{x}\_{t-1} \mid \mathbf{x}\_t)\big)\Big] \\
+&\quad + \mathbb{E}\_q\big[-\log p\_{\boldsymbol{\theta}}(\mathbf{x}\_0 \mid \mathbf{x}\_1)\big].
 \end{aligned}
 $$
 
@@ -2086,20 +2086,20 @@ variational distribution. Its derivation used only the Markov property and Bayes
 
 What changes is the target. For Gaussian noise the network predicted the
 noise, the velocity or the clean point, each an affine function of one
-posterior mean $\mathbb{E}[\mathbf{x}_0 \mid \mathbf{x}_t]$
+posterior mean $\mathbb{E}[\mathbf{x}\_0 \mid \mathbf{x}\_t]$
 ([Section 17.1](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-denoising)). For a one-hot token that posterior
 mean is the vector of probabilities of the values the clean token might
 have, so predicting that distribution is the discrete form of the
 denoiser the chapter started from. Following
 Austin et al. (2021), the network outputs, for each position
 $i$, a distribution
-$p_{\boldsymbol{\theta}}(\mathbf{x}_0^i \mid \mathbf{x}_t)$ over the clean
+$p\_{\boldsymbol{\theta}}(\mathbf{x}\_0^i \mid \mathbf{x}\_t)$ over the clean
 values given the whole corrupted sequence, and the reverse transition
 averages the true posterior over this prediction,
 
 $$
-p_{\boldsymbol{\theta}}(\mathbf{x}_{t-1} \mid \mathbf{x}_t)
-= \sum_{\hat{\mathbf{x}}_0} q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \hat{\mathbf{x}}_0)\\, p_{\boldsymbol{\theta}}(\hat{\mathbf{x}}_0 \mid \mathbf{x}_t),
+p\_{\boldsymbol{\theta}}(\mathbf{x}\_{t-1} \mid \mathbf{x}\_t)
+= \sum\_{\hat{\mathbf{x}}\_0} q(\mathbf{x}\_{t-1} \mid \mathbf{x}\_t, \hat{\mathbf{x}}\_0)\\, p\_{\boldsymbol{\theta}}(\hat{\mathbf{x}}\_0 \mid \mathbf{x}\_t),
 $$
 
 <p align="right">(17.9.6)</p>
@@ -2117,15 +2117,15 @@ them jointly. Much of this section is about what that shortfall costs.
 #### The Posterior of the Absorbing Chain <a id="the-posterior-of-the-absorbing-chain" name="the-posterior-of-the-absorbing-chain"></a>
 
 **Proposition (posterior of the absorbing chain).** *Under the absorbing
-kernel with $\beta_1 \gt  0$, so that $\bar{\alpha}_t \lt  1$ for every
-$t \geq 1$, consider one position with clean value $\mathbf{x}_0 \neq [\textrm{M}]$.
-If $\mathbf{x}_t = \mathbf{x}_0$, then $\mathbf{x}_{t-1} = \mathbf{x}_0$
-with probability one. If $\mathbf{x}_t = [\textrm{M}]$, then*
+kernel with $\beta\_1 \gt  0$, so that $\bar{\alpha}\_t \lt  1$ for every
+$t \geq 1$, consider one position with clean value $\mathbf{x}\_0 \neq [\textrm{M}]$.
+If $\mathbf{x}\_t = \mathbf{x}\_0$, then $\mathbf{x}\_{t-1} = \mathbf{x}\_0$
+with probability one. If $\mathbf{x}\_t = [\textrm{M}]$, then*
 
 $$
 \begin{aligned}
-q(\mathbf{x}_{t-1} = \mathbf{x}_0 \mid \mathbf{x}_t = [\textrm{M}], \mathbf{x}_0) &= \frac{\bar{\alpha}_{t-1} - \bar{\alpha}_t}{1 - \bar{\alpha}_t}, \\
-q(\mathbf{x}_{t-1} = [\textrm{M}] \mid \mathbf{x}_t = [\textrm{M}], \mathbf{x}_0) &= \frac{1 - \bar{\alpha}_{t-1}}{1 - \bar{\alpha}_t},
+q(\mathbf{x}\_{t-1} = \mathbf{x}\_0 \mid \mathbf{x}\_t = [\textrm{M}], \mathbf{x}\_0) &= \frac{\bar{\alpha}\_{t-1} - \bar{\alpha}\_t}{1 - \bar{\alpha}\_t}, \\
+q(\mathbf{x}\_{t-1} = [\textrm{M}] \mid \mathbf{x}\_t = [\textrm{M}], \mathbf{x}\_0) &= \frac{1 - \bar{\alpha}\_{t-1}}{1 - \bar{\alpha}\_t},
 \end{aligned}
 $$
 
@@ -2138,25 +2138,25 @@ $$
 **Proof.** Evaluate [Eq. 17.9.3](#eq_diffusion-discrete-posterior) with
 [Eq. 17.9.4](#eq_diffusion-absorbing-kernel) and
 [Eq. 17.9.5](#eq_diffusion-discrete-qbar). The vector
-$\mathbf{x}_0 \bar{\mathbf{Q}}_{t-1}$ puts mass $\bar{\alpha}_{t-1}$ on
-$\mathbf{x}_0$ and $1 - \bar{\alpha}_{t-1}$ on the mask, so only these two
-predecessors are possible. If $\mathbf{x}_t = \mathbf{x}_0$, the vector
-$\mathbf{x}_t \mathbf{Q}_t^\top$ has the entry $1 - \beta_t$ at
-$\mathbf{x}_0$ and the entry $0$ at the mask, because a mask never returns
+$\mathbf{x}\_0 \bar{\mathbf{Q}}\_{t-1}$ puts mass $\bar{\alpha}\_{t-1}$ on
+$\mathbf{x}\_0$ and $1 - \bar{\alpha}\_{t-1}$ on the mask, so only these two
+predecessors are possible. If $\mathbf{x}\_t = \mathbf{x}\_0$, the vector
+$\mathbf{x}\_t \mathbf{Q}\_t^\top$ has the entry $1 - \beta\_t$ at
+$\mathbf{x}\_0$ and the entry $0$ at the mask, because a mask never returns
 to a token, and the posterior is a point mass. If
-$\mathbf{x}_t = [\textrm{M}]$, the entries are $\beta_t$ at
-$\mathbf{x}_0$ and $1$ at the mask, so the unnormalized posterior is
-$\bar{\alpha}_{t-1}\beta_t$ on $\mathbf{x}_0$ and $1 - \bar{\alpha}_{t-1}$
-on the mask. Their sum, $1 - \bar{\alpha}_{t-1}(1 - \beta_t) = 1 - \bar{\alpha}_t$,
-is the denominator $q(\mathbf{x}_t = [\textrm{M}] \mid \mathbf{x}_0)$, and
-$\bar{\alpha}_{t-1}\beta_t = \bar{\alpha}_{t-1} - \bar{\alpha}_t$.
+$\mathbf{x}\_t = [\textrm{M}]$, the entries are $\beta\_t$ at
+$\mathbf{x}\_0$ and $1$ at the mask, so the unnormalized posterior is
+$\bar{\alpha}\_{t-1}\beta\_t$ on $\mathbf{x}\_0$ and $1 - \bar{\alpha}\_{t-1}$
+on the mask. Their sum, $1 - \bar{\alpha}\_{t-1}(1 - \beta\_t) = 1 - \bar{\alpha}\_t$,
+is the denominator $q(\mathbf{x}\_t = [\textrm{M}] \mid \mathbf{x}\_0)$, and
+$\bar{\alpha}\_{t-1}\beta\_t = \bar{\alpha}\_{t-1} - \bar{\alpha}\_t$.
 $\blacksquare$
 
 One step back, a masked token either stays masked or reverts to its clean
 value. The reverse model [Eq. 17.9.6](#eq_diffusion-x0-parameterization)
-therefore copies the unmasked positions of $\mathbf{x}_t$ and replaces each
+therefore copies the unmasked positions of $\mathbf{x}\_t$ and replaces each
 masked one, independently, by a draw from
-$p_{\boldsymbol{\theta}}(\mathbf{x}_0^i \mid \mathbf{x}_t)$ with the
+$p\_{\boldsymbol{\theta}}(\mathbf{x}\_0^i \mid \mathbf{x}\_t)$ with the
 probability of reverting.
 
 #### A Weighted Cross-Entropy <a id="subsec_diffusion-masked-ce" name="subsec_diffusion-masked-ce"></a>
@@ -2168,14 +2168,14 @@ Shi et al. (2024), is the central one of the section: what
 they cost is a cross-entropy.
 
 **Proposition (masked diffusion bound).** *For the absorbing kernel with
-$\bar{\alpha}_0 = 1$, $\bar{\alpha}_t \lt  1$ for $t \geq 1$, and
-$\bar{\alpha}_T = 0$, and the reverse model just described,*
+$\bar{\alpha}\_0 = 1$, $\bar{\alpha}\_t \lt  1$ for $t \geq 1$, and
+$\bar{\alpha}\_T = 0$, and the reverse model just described,*
 
 $$
 \begin{aligned}
-L_{\textrm{VLB}}
-&= \sum_{t=1}^{T} \frac{\bar{\alpha}_{t-1} - \bar{\alpha}_t}{1 - \bar{\alpha}_t}\\;
-\mathbb{E}_{q(\mathbf{x}_t \mid \mathbf{x}_0)}\Big[ \sum_{i \\,:\\, \mathbf{x}_t^i = [\textrm{M}]} -\log p_{\boldsymbol{\theta}}(\mathbf{x}_0^i \mid \mathbf{x}_t) \Big].
+L\_{\textrm{VLB}}
+&= \sum\_{t=1}^{T} \frac{\bar{\alpha}\_{t-1} - \bar{\alpha}\_t}{1 - \bar{\alpha}\_t}\\;
+\mathbb{E}\_{q(\mathbf{x}\_t \mid \mathbf{x}\_0)}\Big[ \sum\_{i \\,:\\, \mathbf{x}\_t^i = [\textrm{M}]} -\log p\_{\boldsymbol{\theta}}(\mathbf{x}\_0^i \mid \mathbf{x}\_t) \Big].
 \end{aligned}
 $$
 
@@ -2183,36 +2183,36 @@ $$
 
 <a id="eq_diffusion-masked-loss" name="eq_diffusion-masked-loss"></a>
 
-**Proof.** The prior term vanishes: $\bar{\alpha}_T = 0$ makes
-$q(\mathbf{x}_T \mid \mathbf{x}_0)$ the point mass on the all-mask
-sequence, which is also $p(\mathbf{x}_T)$. Both
-$q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0)$ and
-$p_{\boldsymbol{\theta}}(\mathbf{x}_{t-1} \mid \mathbf{x}_t)$ factorize
+**Proof.** The prior term vanishes: $\bar{\alpha}\_T = 0$ makes
+$q(\mathbf{x}\_T \mid \mathbf{x}\_0)$ the point mass on the all-mask
+sequence, which is also $p(\mathbf{x}\_T)$. Both
+$q(\mathbf{x}\_{t-1} \mid \mathbf{x}\_t, \mathbf{x}\_0)$ and
+$p\_{\boldsymbol{\theta}}(\mathbf{x}\_{t-1} \mid \mathbf{x}\_t)$ factorize
 over positions, so each divergence is a sum of per-position divergences.
 At an unmasked position both distributions are the same point mass and
 the divergence is zero. At a masked position write
-$w_t = (\bar{\alpha}_{t-1} - \bar{\alpha}_t) / (1 - \bar{\alpha}_t)$. The
-true posterior puts $1 - w_t$ on the mask and $w_t$ on $\mathbf{x}_0^i$;
-the model puts $1 - w_t$ on the mask and
-$w_t\\, p_{\boldsymbol{\theta}}(\cdot \mid \mathbf{x}_t)$ on the tokens;
+$w\_t = (\bar{\alpha}\_{t-1} - \bar{\alpha}\_t) / (1 - \bar{\alpha}\_t)$. The
+true posterior puts $1 - w\_t$ on the mask and $w\_t$ on $\mathbf{x}\_0^i$;
+the model puts $1 - w\_t$ on the mask and
+$w\_t\\, p\_{\boldsymbol{\theta}}(\cdot \mid \mathbf{x}\_t)$ on the tokens;
 hence
 
 $$
 \begin{aligned}
-D_{\textrm{KL}}
-&= (1 - w_t) \log \frac{1 - w_t}{1 - w_t}
-+ w_t \log \frac{w_t}{w_t\\, p_{\boldsymbol{\theta}}(\mathbf{x}_0^i \mid \mathbf{x}_t)} \\
-&= -w_t \log p_{\boldsymbol{\theta}}(\mathbf{x}_0^i \mid \mathbf{x}_t).
+D\_{\textrm{KL}}
+&= (1 - w\_t) \log \frac{1 - w\_t}{1 - w\_t}
++ w\_t \log \frac{w\_t}{w\_t\\, p\_{\boldsymbol{\theta}}(\mathbf{x}\_0^i \mid \mathbf{x}\_t)} \\
+&= -w\_t \log p\_{\boldsymbol{\theta}}(\mathbf{x}\_0^i \mid \mathbf{x}\_t).
 \end{aligned}
 $$
 
 This accounts for $t = 2, \ldots, T$. The reconstruction term is
-$\mathbb{E}[-\log p_{\boldsymbol{\theta}}(\mathbf{x}_0 \mid \mathbf{x}_1)]$.
-Since $w_1 = (1 - \bar{\alpha}_1)/(1 - \bar{\alpha}_1) = 1$, the model
+$\mathbb{E}[-\log p\_{\boldsymbol{\theta}}(\mathbf{x}\_0 \mid \mathbf{x}\_1)]$.
+Since $w\_1 = (1 - \bar{\alpha}\_1)/(1 - \bar{\alpha}\_1) = 1$, the model
 replaces every position masked at step $1$ by a draw from
-$p_{\boldsymbol{\theta}}(\cdot \mid \mathbf{x}_1)$ and copies the rest, so
+$p\_{\boldsymbol{\theta}}(\cdot \mid \mathbf{x}\_1)$ and copies the rest, so
 this term equals the sum of
-$-\log p_{\boldsymbol{\theta}}(\mathbf{x}_0^i \mid \mathbf{x}_1)$ over the
+$-\log p\_{\boldsymbol{\theta}}(\mathbf{x}\_0^i \mid \mathbf{x}\_1)$ over the
 masked positions, which is the $t = 1$ term of the sum. $\blacksquare$
 
 This is the loss of a masked language model with two changes: the
@@ -2222,8 +2222,8 @@ $\log 2$ and the number of tokens, the bound is a code length in bits per
 token ([Section 37.2](34_chapter_mdl-information-theory-02-codes-compression-and-perplexity.md#sec_mdl-coding-compression)), the unit in which we will
 read it on images.
 
-Under the *linear schedule* $\bar{\alpha}_t = 1 - t/T$, a fraction $t/T$
-of the tokens is masked at step $t$, and $w_t = (1/T)/(t/T) = 1/t$. An
+Under the *linear schedule* $\bar{\alpha}\_t = 1 - t/T$, a fraction $t/T$
+of the tokens is masked at step $t$, and $w\_t = (1/T)/(t/T) = 1/t$. An
 error on a heavily masked sequence counts less than the same error on a
 lightly masked one. Since the number of masked positions grows in
 proportion to $t$, every step carries the same expected weighted count of
@@ -2231,17 +2231,17 @@ masked positions, $L/T$ for $L$ tokens; the steps differ only in how hard
 their masked tokens are to predict.
 
 The sum is also a Riemann sum. Write
-$\ell(\mathbf{x}_0, \mathbf{x})$ for the cross-entropy on the masked
+$\ell(\mathbf{x}\_0, \mathbf{x})$ for the cross-entropy on the masked
 positions of $\mathbf{x}$, the inner sum of
 [Eq. 17.9.8](#eq_diffusion-masked-loss), and let $T \to \infty$ with
-$\bar{\alpha}_t = \bar{\alpha}(t/T)$ for a decreasing function on the
+$\bar{\alpha}\_t = \bar{\alpha}(t/T)$ for a decreasing function on the
 chapter's clock, data at time $0$ and the all-mask sequence at time $1$.
 Since $t$ now counts steps, we write $\tau = t/T$ for the time. Then
-$w_t \approx -\bar{\alpha}'(\tau)/(T(1 - \bar{\alpha}(\tau)))$. Its factor
+$w\_t \approx -\bar{\alpha}'(\tau)/(T(1 - \bar{\alpha}(\tau)))$. Its factor
 $1/T$ is the width $d\tau$ of one step, so the bound tends to
 
 $$
-\int_0^1 \frac{-\bar{\alpha}'(\tau)}{1 - \bar{\alpha}(\tau)}\\, \mathbb{E}\big[\ell(\mathbf{x}_0, \mathbf{x}_\tau)\big]\\, d\tau .
+\int\_0^1 \frac{-\bar{\alpha}'(\tau)}{1 - \bar{\alpha}(\tau)}\\, \mathbb{E}\big[\ell(\mathbf{x}\_0, \mathbf{x}\_\tau)\big]\\, d\tau .
 $$
 
 Now substitute the masking probability $u = 1 - \bar{\alpha}(\tau)$ (in
@@ -2249,10 +2249,10 @@ this section $u$ is a probability, not a velocity). Since
 $du = -\bar{\alpha}'(\tau)\\, d\tau$, the integral becomes
 
 $$
-\int_0^1 \frac{1}{u}\\, \mathbb{E}_u\big[\ell(\mathbf{x}_0, \mathbf{x})\big]\\, du,
+\int\_0^1 \frac{1}{u}\\, \mathbb{E}\_u\big[\ell(\mathbf{x}\_0, \mathbf{x})\big]\\, du,
 $$
 
-where $\mathbb{E}_u$ masks each token independently with probability $u$.
+where $\mathbb{E}\_u$ masks each token independently with probability $u$.
 For a network told the masking probability rather than the time, the
 limit does not depend on the schedule, the discrete counterpart of the
 schedule invariance of the Gaussian bound
@@ -2278,7 +2278,7 @@ known function of time times the clean conditional our network predicts
 
 The function `masked_loss` estimates the bound with one step $t$ per
 sequence, given the schedule `alpha_bar` (the values
-$\bar{\alpha}_0, \ldots, \bar{\alpha}_T$) and the index `mask_id` of the mask; the
+$\bar{\alpha}\_0, \ldots, \bar{\alpha}\_T$) and the index `mask_id` of the mask; the
 factor $T$ makes a uniformly drawn step unbiased for the sum over steps.
 The sum runs over every axis after the first, so pairs of tokens and
 images share the function. Our networks still receive $t/T$, to keep the
@@ -2308,27 +2308,27 @@ Generation must decide which positions to fill, and when.
 #### Parallel Reveals and the Independence Error <a id="parallel-reveals-and-the-independence-error" name="parallel-reveals-and-the-independence-error"></a>
 
 Generation starts from the all-mask sequence. At step $t$, one forward
-pass yields $p_{\boldsymbol{\theta}}(\cdot \mid \mathbf{x}_t)$ at every
+pass yields $p\_{\boldsymbol{\theta}}(\cdot \mid \mathbf{x}\_t)$ at every
 masked position; each masked position draws a candidate token and accepts
-it with probability $w_t$. As with the Gaussian samplers of
+it with probability $w\_t$. As with the Gaussian samplers of
 [Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers), we would rather not spend $T$ network
-evaluations, so we choose levels $T = t_0 \gt  t_1 \gt  \cdots \gt  t_S = 0$ and
+evaluations, so we choose levels $T = t\_0 \gt  t\_1 \gt  \cdots \gt  t\_S = 0$ and
 jump between them. Skipping levels composes kernels, and by the collapse
 shown above a product of absorbing kernels is again absorbing. The coarser
 chain therefore has the marginals [Eq. 17.9.5](#eq_diffusion-discrete-qbar) at
 its levels, and the proposition applies to it unchanged: the function
-`unmask` jumps from $t_k$ to $t_{k+1}$ by revealing each masked token
+`unmask` jumps from $t\_k$ to $t\_{k+1}$ by revealing each masked token
 with probability
-$(\bar{\alpha}_{t_{k+1}} - \bar{\alpha}_{t_k}) / (1 - \bar{\alpha}_{t_k})$.
+$(\bar{\alpha}\_{t\_{k+1}} - \bar{\alpha}\_{t\_k}) / (1 - \bar{\alpha}\_{t\_k})$.
 
 The reveal decisions never look at the network, so we can say in advance
 when each token appears. The probabilities of staying masked,
-$(1 - \bar{\alpha}_{t_{k+1}})/(1 - \bar{\alpha}_{t_k})$, multiply along
-the jumps and telescope: a token is still masked at level $t_k$ with
-probability $1 - \bar{\alpha}_{t_k}$, as under the forward chain. It is
+$(1 - \bar{\alpha}\_{t\_{k+1}})/(1 - \bar{\alpha}\_{t\_k})$, multiply along
+the jumps and telescope: a token is still masked at level $t\_k$ with
+probability $1 - \bar{\alpha}\_{t\_k}$, as under the forward chain. It is
 therefore revealed in jump $k$, for $k = 0, \ldots, S - 1$, with
 probability
-$\Delta_k = \bar{\alpha}_{t_{k+1}} - \bar{\alpha}_{t_k}$, independently of
+$\Delta\_k = \bar{\alpha}\_{t\_{k+1}} - \bar{\alpha}\_{t\_k}$, independently of
 the other positions.
 
 <a id="discrete-diffusion-parallel-reveals-and-the-independence-error" name="discrete-diffusion-parallel-reveals-and-the-independence-error"></a>
@@ -2371,7 +2371,7 @@ data lie.
 
 Now take an *exact* network, whose prediction at each masked position is
 the true conditional of that token given the unmasked ones. With $S$
-equal jumps under the linear schedule, $\Delta_k = 1/S$ for every jump,
+equal jumps under the linear schedule, $\Delta\_k = 1/S$ for every jump,
 so both tokens are revealed in the same jump with probability
 $S \cdot (1/S)^2 = 1/S$, and in that event the pair comes from
 $p^1 \otimes p^2$. Otherwise one token is drawn from its marginal and the
@@ -2534,16 +2534,16 @@ _, pair_model, _ = d2l.train_regression(MaskedMLP(K), loss_fn, batch_fn,
 With two positions, the expectation in the bound can be computed exactly.
 At each step there are three mask patterns with at least one mask. A
 pattern with $m$ masks has probability $u^m (1 - u)^{2 - m}$, where
-$u = 1 - \bar{\alpha}_t$, and the 1,024 pairs are weighted by the table.
+$u = 1 - \bar{\alpha}\_t$, and the 1,024 pairs are weighted by the table.
 This average cannot fall below the entropy of the table, the smallest
 average negative log-likelihood any model attains
 ([Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory)). How close can a network come?
 
 Let us work it out for an exact network, writing $X^1$ and $X^2$ for the
 two tokens of a pair drawn from the table. The bound scores each token at
-the step in which the reverse chain reveals it: the weight $w_t$ times the
-probability $1 - \bar{\alpha}_t$ that the token is masked at step $t$ is
-$\bar{\alpha}_{t-1} - \bar{\alpha}_t$, the probability that the reverse
+the step in which the reverse chain reveals it: the weight $w\_t$ times the
+probability $1 - \bar{\alpha}\_t$ that the token is masked at step $t$ is
+$\bar{\alpha}\_{t-1} - \bar{\alpha}\_t$, the probability that the reverse
 chain reveals it at step $t$. When the tokens are revealed in different
 steps, the first is predicted from its marginal and
 the second from its conditional given the first; together they cost
@@ -2600,7 +2600,7 @@ bound and the sampler agree about what is lost.
 
 Does the trained sampler lose the same? With two tokens its output table
 can be summed instead of sampled. Each token is revealed in jump $k$ with
-probability $\Delta_k$ (`pi` in the code), independently of the other.
+probability $\Delta\_k$ (`pi` in the code), independently of the other.
 Tokens revealed together are drawn from the network's two marginals at
 that level, and a token revealed later from its
 conditional given the first. `conditionals` reads these predictions from a
@@ -2958,24 +2958,24 @@ decided by experiments far larger than any in this book.
 
 ### Summary <a id="summary-9" name="summary-9"></a>
 
-Discrete diffusion corrupts categorical tokens via row-stochastic transition matrices $\mathbf{Q}_t$; under the absorbing kernel, each token survives $t$ steps with probability $\bar\alpha_t = \prod_{s \le t}(1 - \beta_s)$ and is otherwise replaced by $[\textrm{M}]$. Its variational bound on the negative log-likelihood simplifies to a weighted sum of masked-token cross-entropies with weight $w_t = (\bar\alpha_{t-1} - \bar\alpha_t)/(1 - \bar\alpha_t)$ ($1/t$ under a linear schedule) and continuous-time limit $\int_0^1 \frac{1}{u}\\, \mathbb{E}_u[\ell]\\, du$, where independent masking renders the optimal clean-token distribution at a masked position time-agnostic. Because the reverse model factorizes across positions within each step, unmasking multiple tokens simultaneously incurs an independence error: on a two-token distribution $p$, $S$ equal linear jumps sample from $(1 - 1/S)p + (1/S)p^1 \otimes p^2$ with total variation error proportional to $1/S$, and the $T$-step bound floor exceeds the entropy $H(X^1, X^2)$ by $I(X^1; X^2)/T$. Viewed across unmasking schedules, masked diffusion connects classical sequence models: revealing one token per step left to right recovers autoregressive modeling ([Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt)), revealing one token per step in a random order recovers order-agnostic autoregression, and training at a single masking rate $u = 0.15$ recovers BERT ([Section 11.4](17_chapter_transformers-01-the-transformer-block.md#sec_transformer)).
+Discrete diffusion corrupts categorical tokens via row-stochastic transition matrices $\mathbf{Q}\_t$; under the absorbing kernel, each token survives $t$ steps with probability $\bar\alpha\_t = \prod\_{s \le t}(1 - \beta\_s)$ and is otherwise replaced by $[\textrm{M}]$. Its variational bound on the negative log-likelihood simplifies to a weighted sum of masked-token cross-entropies with weight $w\_t = (\bar\alpha\_{t-1} - \bar\alpha\_t)/(1 - \bar\alpha\_t)$ ($1/t$ under a linear schedule) and continuous-time limit $\int\_0^1 \frac{1}{u}\\, \mathbb{E}\_u[\ell]\\, du$, where independent masking renders the optimal clean-token distribution at a masked position time-agnostic. Because the reverse model factorizes across positions within each step, unmasking multiple tokens simultaneously incurs an independence error: on a two-token distribution $p$, $S$ equal linear jumps sample from $(1 - 1/S)p + (1/S)p^1 \otimes p^2$ with total variation error proportional to $1/S$, and the $T$-step bound floor exceeds the entropy $H(X^1, X^2)$ by $I(X^1; X^2)/T$. Viewed across unmasking schedules, masked diffusion connects classical sequence models: revealing one token per step left to right recovers autoregressive modeling ([Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt)), revealing one token per step in a random order recovers order-agnostic autoregression, and training at a single masking rate $u = 0.15$ recovers BERT ([Section 11.4](17_chapter_transformers-01-the-transformer-block.md#sec_transformer)).
 
 ### Exercises <a id="exercises-9" name="exercises-9"></a>
 
 1. <a id="ex_discrete-diffusion-uniform-kernel" name="ex_discrete-diffusion-uniform-kernel"></a>**The uniform kernel.** Let the forward chain use the uniform kernel
-   $\mathbf{Q}_t = (1 - \beta_t)\\, \mathbf{I} + \beta_t\\, \tfrac{1}{K}\mathbf{1}\mathbf{1}^\top$
-   with $\beta_t \gt  0$ at every step.
+   $\mathbf{Q}\_t = (1 - \beta\_t)\\, \mathbf{I} + \beta\_t\\, \tfrac{1}{K}\mathbf{1}\mathbf{1}^\top$
+   with $\beta\_t \gt  0$ at every step.
     1. Show that
-       $\bar{\mathbf{Q}}_t = \bar{\alpha}_t\\, \mathbf{I} + (1 - \bar{\alpha}_t)\\, \tfrac{1}{K}\mathbf{1}\mathbf{1}^\top$
-       and that $\mathbf{x}_t = \mathbf{x}_0$ with probability
-       $\bar{\alpha}_t + (1 - \bar{\alpha}_t)/K$. A token that shows a
+       $\bar{\mathbf{Q}}\_t = \bar{\alpha}\_t\\, \mathbf{I} + (1 - \bar{\alpha}\_t)\\, \tfrac{1}{K}\mathbf{1}\mathbf{1}^\top$
+       and that $\mathbf{x}\_t = \mathbf{x}\_0$ with probability
+       $\bar{\alpha}\_t + (1 - \bar{\alpha}\_t)/K$. A token that shows a
        value at step $t$ may therefore have been resampled. Which question
        about every position does a network have to answer under this
        kernel but not under the absorbing kernel?
     1. Derive the posterior
-       $q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0)$ from
+       $q(\mathbf{x}\_{t-1} \mid \mathbf{x}\_t, \mathbf{x}\_0)$ from
        [Eq. 17.9.3](#eq_diffusion-discrete-posterior), treating the cases
-       $\mathbf{x}_t = \mathbf{x}_0$ and $\mathbf{x}_t \neq \mathbf{x}_0$
+       $\mathbf{x}\_t = \mathbf{x}\_0$ and $\mathbf{x}\_t \neq \mathbf{x}\_0$
        separately. Show that for $t \geq 2$ every one of the $K$ values
        has positive probability, unlike under the two-point
        posterior [Eq. 17.9.7](#eq_diffusion-masked-posterior).
@@ -2984,16 +2984,16 @@ Discrete diffusion corrupts categorical tokens via row-stochastic transition mat
        evaluate than the summand of [Eq. 17.9.8](#eq_diffusion-masked-loss)?
 
 1. <a id="ex_discrete-diffusion-pairs-revealed" name="ex_discrete-diffusion-pairs-revealed"></a>[code] **Pairs revealed together.** Let the sampler use the levels
-   $T = t_0 \gt  t_1 \gt  \cdots \gt  t_S = 0$ under a schedule with
-   $\bar{\alpha}_0 = 1$ and $\bar{\alpha}_T = 0$, and write
-   $\Delta_k = \bar{\alpha}_{t_{k+1}} - \bar{\alpha}_{t_k}$ for the
+   $T = t\_0 \gt  t\_1 \gt  \cdots \gt  t\_S = 0$ under a schedule with
+   $\bar{\alpha}\_0 = 1$ and $\bar{\alpha}\_T = 0$, and write
+   $\Delta\_k = \bar{\alpha}\_{t\_{k+1}} - \bar{\alpha}\_{t\_k}$ for the
    increase of $\bar{\alpha}$ in jump $k$, where $k = 0, \ldots, S - 1$.
-    1. In the coarser chain on the levels $t_k$, a token is
-       revealed in jump $k$ with probability $\Delta_k$, independently of
+    1. In the coarser chain on the levels $t\_k$, a token is
+       revealed in jump $k$ with probability $\Delta\_k$, independently of
        the other positions. Show that two tokens are revealed in the same
-       jump with probability $\rho = \sum_k \Delta_k^2$, and that, among
+       jump with probability $\rho = \sum\_k \Delta\_k^2$, and that, among
        all $S$ increments that sum to one, equal increments
-       $\Delta_k = 1/S$ minimize $\rho$.
+       $\Delta\_k = 1/S$ minimize $\rho$.
     1. Show that with an exact network the sampler draws the two tokens
        of the quantized mixture from
        $(1 - \rho)\\, p + \rho\\, p^1 \otimes p^2$.
@@ -3024,21 +3024,21 @@ Discrete diffusion corrupts categorical tokens via row-stochastic transition mat
    the network's prediction. Austin et al. (2021) instead
    set
 
-   $$p_{\boldsymbol{\theta}}(\mathbf{x}_{t-1} \mid \mathbf{x}_t) \propto \sum_{\hat{\mathbf{x}}_0} q(\mathbf{x}_{t-1}, \mathbf{x}_t \mid \hat{\mathbf{x}}_0)\\, \tilde{p}_{\boldsymbol{\theta}}(\hat{\mathbf{x}}_0 \mid \mathbf{x}_t)$$
+   $$p\_{\boldsymbol{\theta}}(\mathbf{x}\_{t-1} \mid \mathbf{x}\_t) \propto \sum\_{\hat{\mathbf{x}}\_0} q(\mathbf{x}\_{t-1}, \mathbf{x}\_t \mid \hat{\mathbf{x}}\_0)\\, \tilde{p}\_{\boldsymbol{\theta}}(\hat{\mathbf{x}}\_0 \mid \mathbf{x}\_t)$$
 
-   for a network output $\tilde{p}_{\boldsymbol{\theta}}$, which
-   reweights each candidate by $q(\mathbf{x}_t \mid \hat{\mathbf{x}}_0)$.
+   for a network output $\tilde{p}\_{\boldsymbol{\theta}}$, which
+   reweights each candidate by $q(\mathbf{x}\_t \mid \hat{\mathbf{x}}\_0)$.
    For most kernels the two forms differ.
-   Let $q(\mathbf{x}_0 \mid \mathbf{x}_t)$ and
-   $q(\mathbf{x}_{t-1} \mid \mathbf{x}_t)$ denote the conditionals of the
+   Let $q(\mathbf{x}\_0 \mid \mathbf{x}\_t)$ and
+   $q(\mathbf{x}\_{t-1} \mid \mathbf{x}\_t)$ denote the conditionals of the
    forward process started from the data.
     1. Take a single token. Show that if the prediction in
        [Eq. 17.9.6](#eq_diffusion-x0-parameterization) equals
-       $q(\mathbf{x}_0 \mid \mathbf{x}_t)$, the reverse model is the true
-       reverse transition $q(\mathbf{x}_{t-1} \mid \mathbf{x}_t)$, for
+       $q(\mathbf{x}\_0 \mid \mathbf{x}\_t)$, the reverse model is the true
+       reverse transition $q(\mathbf{x}\_{t-1} \mid \mathbf{x}\_t)$, for
        every kernel.
     1. Show that under the absorbing kernel the weight
-       $q(\mathbf{x}_t \mid \hat{\mathbf{x}}_0)$ is the same for every
+       $q(\mathbf{x}\_t \mid \hat{\mathbf{x}}\_0)$ is the same for every
        candidate at a masked position, so that the two forms agree.
 
 1. <a id="ex_discrete-diffusion-time-agnostic" name="ex_discrete-diffusion-time-agnostic"></a>[code] **Time-agnostic predictions.** ● This section argued that under
@@ -3068,19 +3068,19 @@ Discrete diffusion corrupts categorical tokens via row-stochastic transition mat
        input?
 
 1. <a id="ex_discrete-diffusion-revealed-together" name="ex_discrete-diffusion-revealed-together"></a>[code] **Floor of an exact network.** ● Let a schedule with
-   $\bar{\alpha}_0 = 1$ and $\bar{\alpha}_T = 0$ have the increments
-   $\Delta_t = \bar{\alpha}_{t-1} - \bar{\alpha}_t$, and consider the two
+   $\bar{\alpha}\_0 = 1$ and $\bar{\alpha}\_T = 0$ have the increments
+   $\Delta\_t = \bar{\alpha}\_{t-1} - \bar{\alpha}\_t$, and consider the two
    tokens of the quantized mixture.
     1. Show that the bound [Eq. 17.9.8](#eq_diffusion-masked-loss) of an exact
        network, averaged over the true table, is
 
-       $$H(X^1, X^2) + I(X^1; X^2) \sum_{t=1}^{T} \Delta_t^2.$$
+       $$H(X^1, X^2) + I(X^1; X^2) \sum\_{t=1}^{T} \Delta\_t^2.$$
 
        Write the term of step $t$ with the three mask patterns and their
-       probabilities; a telescoping sum of $(1 - \bar{\alpha}_t)^2$
+       probabilities; a telescoping sum of $(1 - \bar{\alpha}\_t)^2$
        evaluates the sum over $t$. Check that the linear schedule gives
        $H(X^1, X^2) + I(X^1; X^2)/T$.
-    1. Evaluate the sum for the schedule $\bar{\alpha}_t = 1 - (t/T)^2$ in
+    1. Evaluate the sum for the schedule $\bar{\alpha}\_t = 1 - (t/T)^2$ in
        closed form and at $T = 32$, and compare the floor with that of the
        linear schedule. Why does the choice of schedule cease to matter as
        $T \to \infty$?
@@ -3096,7 +3096,7 @@ Discrete diffusion corrupts categorical tokens via row-stochastic transition mat
 1. <a id="ex_discrete-diffusion-order-agnostic" name="ex_discrete-diffusion-order-agnostic"></a>**The order-agnostic bound.** ● Let a network ignore the time, as the
    exact network does by Exercise
    [Time-agnostic predictions](#ex_discrete-diffusion-time-agnostic)a, and write
-   $\ell(i, U) = -\log p_{\boldsymbol{\theta}}(\mathbf{x}_0^i \mid \mathbf{x}_0^U)$
+   $\ell(i, U) = -\log p\_{\boldsymbol{\theta}}(\mathbf{x}\_0^i \mid \mathbf{x}\_0^U)$
    for its loss at position $i$ when exactly the positions in the set $U$
    are unmasked. The continuous-time limit of the bound in
    [A Weighted Cross-Entropy](#subsec_diffusion-masked-ce), written as an integral over the
@@ -3106,12 +3106,12 @@ Discrete diffusion corrupts categorical tokens via row-stochastic transition mat
    Ou et al. (2025) show that it equals the expected negative log-likelihood of an order-agnostic
    autoregressive model (Uria et al., 2014),
 
-   $$\mathbb{E}_{\sigma} \Big[ \sum_{k=1}^{L} -\log p_{\boldsymbol{\theta}}\big(\mathbf{x}_0^{\sigma(k)} \mid \mathbf{x}_0^{\sigma(1)}, \ldots, \mathbf{x}_0^{\sigma(k-1)}\big) \Big],$$
+   $$\mathbb{E}\_{\sigma} \Big[ \sum\_{k=1}^{L} -\log p\_{\boldsymbol{\theta}}\big(\mathbf{x}\_0^{\sigma(k)} \mid \mathbf{x}\_0^{\sigma(1)}, \ldots, \mathbf{x}\_0^{\sigma(k-1)}\big) \Big],$$
 
    where $\sigma$ is a uniformly random permutation of the $L$ positions.
     1. Find the weight of $\ell(i, U)$ in the integral when
        $|U| = L - m$. The Beta integral
-       $\int_0^1 u^{m-1} (1 - u)^{L-m}\\, du = (m-1)!\\, (L-m)! / L!$
+       $\int\_0^1 u^{m-1} (1 - u)^{L-m}\\, du = (m-1)!\\, (L-m)! / L!$
        evaluates it.
     1. Find the probability that a random order reveals the positions of
        $U$ first and position $i$ next, and conclude that the two
@@ -3217,13 +3217,13 @@ Five primary papers are particularly foundational: Karras et al. (2022) (EDM) di
 
 **Exact inversion.** Because DDIM inversion ([Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers)) accumulates discretization error under classifier-free guidance, null-text inversion (Mokady et al., 2023) optimizes the unconditional embedding around an unguided trajectory, while EDICT (Wallace et al., 2023) uses coupled affine transformations for exact invertibility.
 
-**Inverse problems without retraining.** For linear inverse problems such as deblurring or super-resolution, Diffusion Posterior Sampling (DPS) (Chung et al., 2023) approximates the measurement likelihood gradient at the posterior mean $\hat{\mathbf{x}}_0(\mathbf{x}_t)$, and DDRM (Kawar et al., 2022) operates in the spectral domain of the measurement operator.
+**Inverse problems without retraining.** For linear inverse problems such as deblurring or super-resolution, Diffusion Posterior Sampling (DPS) (Chung et al., 2023) approximates the measurement likelihood gradient at the posterior mean $\hat{\mathbf{x}}\_0(\mathbf{x}\_t)$, and DDRM (Kawar et al., 2022) operates in the spectral domain of the measurement operator.
 
 ### Schedules, Weighting and Likelihood <a id="schedules-weighting-and-likelihood" name="schedules-weighting-and-likelihood"></a>
 
-**Learned reverse variances.** Alongside the cosine schedule ([Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths)), Nichol & Dhariwal (2021) parameterize the reverse variance as a learned interpolation between $\tilde\beta_k$ and $\beta_k$ trained on the variational bound.
+**Learned reverse variances.** Alongside the cosine schedule ([Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths)), Nichol & Dhariwal (2021) parameterize the reverse variance as a learned interpolation between $\tilde\beta\_k$ and $\beta\_k$ trained on the variational bound.
 
-**Min-SNR weighting.** Hang et al. (2023) weight the clean-image squared error by $\min(\mathrm{SNR}_t, \gamma)$ (equivalently weighting the noise error by $\min(1, \gamma e^{-\lambda})$), preventing low-noise steps from dominating gradient updates.
+**Min-SNR weighting.** Hang et al. (2023) weight the clean-image squared error by $\min(\mathrm{SNR}\_t, \gamma)$ (equivalently weighting the noise error by $\min(1, \gamma e^{-\lambda})$), preventing low-noise steps from dominating gradient updates.
 
 **Likelihood optimization.** Variational diffusion models (VDM) (Kingma et al., 2021) optimize the noise schedule to minimize the variance of the ELBO estimator; Song et al. (2021) derive the likelihood-weighting schedule for continuous-time score matching; and Zheng et al. (2023) improve exact likelihood training and evaluation for the probability-flow ODE.
 

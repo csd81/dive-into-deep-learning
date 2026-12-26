@@ -8,8 +8,8 @@ Part 3 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
 
 By what factor does a matrix scale areas? Look back at
 Figure: The running matrix…: our running matrix $\mathbf{A}$ sends the
-unit square (edges $\mathbf{e}_1$ and $\mathbf{e}_2$, area $1$) to the
-parallelogram with edges $\mathbf{a}_1 = (1, -1)$ and $\mathbf{a}_2 = (2, 3)$
+unit square (edges $\mathbf{e}\_1$ and $\mathbf{e}\_2$, area $1$) to the
+parallelogram with edges $\mathbf{a}\_1 = (1, -1)$ and $\mathbf{a}\_2 = (2, 3)$
 and corners $(0, 0)$, $(1, -1)$, $(3, 2)$, and $(2, 3)$. That parallelogram
 sits snugly inside the bounding box $[0, 3] \times [-1, 3]$ of area $12$. The
 unused portion of the box consists of four right triangles with legs $1$ and
@@ -18,7 +18,7 @@ $\tfrac12 + 3 + \tfrac12 + 3 = 7$. Subtracting leaves an area of
 $12 - 7 = 5$ (Figure: The image of the unit square under $\mathbf{A}$ has area $5$, panel (a)). The matrix
 $\mathbf{A}$ multiplies the area of the unit square by $5$.
 
-![The image of the unit square under $\mathbf{A}$ has area $5$. (a) Bounding-box method: the box $[0, 3] \times [-1, 3]$ of area $12$ minus four right triangles of total area $7$. (b) Base times height: the base $\mathbf{a}_1 = (1, -1)$ has length $\sqrt{2}$, the unit normal $\mathbf{n} = (1, 1)/\sqrt{2}$ is perpendicular to it, and the height of $\mathbf{a}_2 = (2, 3)$ above the base line is $\mathbf{a}_2\cdot\mathbf{n} = 5/\sqrt{2}$.](img/mdl-la-parallelogram-area.svg)
+![The image of the unit square under $\mathbf{A}$ has area $5$. (a) Bounding-box method: the box $[0, 3] \times [-1, 3]$ of area $12$ minus four right triangles of total area $7$. (b) Base times height: the base $\mathbf{a}\_1 = (1, -1)$ has length $\sqrt{2}$, the unit normal $\mathbf{n} = (1, 1)/\sqrt{2}$ is perpendicular to it, and the height of $\mathbf{a}\_2 = (2, 3)$ above the base line is $\mathbf{a}\_2\cdot\mathbf{n} = 5/\sqrt{2}$.](img/mdl-la-parallelogram-area.svg)
 
 <a id="fig_mdl-la-parallelogram-area" name="fig_mdl-la-parallelogram-area"></a>
 
@@ -27,7 +27,7 @@ corners would need a new diagram. Base times height handles every case in one
 stroke. Let the parallelogram have edges $\mathbf{u} = (p, r)$ and
 $\mathbf{w} = (q, s)$, the two columns of a general $2 \times 2$ matrix. Its
 base has length $\\|\mathbf{u}\\|$. Rotating $\mathbf{u}$ counter-clockwise by
-$90^\circ$ gives $\mathbf{R}_{90}\mathbf{u} = (-r, p)$, so
+$90^\circ$ gives $\mathbf{R}\_{90}\mathbf{u} = (-r, p)$, so
 
 $$
 \mathbf{n} = \frac{(-r, p)}{\\|\mathbf{u}\\|}
@@ -51,8 +51,8 @@ Conveniently, the lengths $\\|\mathbf{u}\\|$ cancel out, leaving a clean
 polynomial in the four matrix entries with no sign cases to split. For our
 running matrix, $\\|\mathbf{u}\\| = \sqrt{2}$, $\mathbf{n} = (1, 1)/\sqrt{2}$,
 and $\mathbf{w}\cdot\mathbf{n} = 5/\sqrt{2}$, giving a signed area of $5$
-(panel (b)), positive because $\mathbf{a}_2$ lies counter-clockwise from
-$\mathbf{a}_1$.
+(panel (b)), positive because $\mathbf{a}\_2$ lies counter-clockwise from
+$\mathbf{a}\_1$.
 
 We define the *determinant* of a $2 \times 2$ matrix to be this signed area of
 the image of the unit square:
@@ -66,7 +66,7 @@ $$
 <a id="eq_mdl-det-2x2" name="eq_mdl-det-2x2"></a>
 
 Its magnitude $|\det\mathbf{A}|$ is the factor by which the map scales area,
-and its sign records whether the images of $\mathbf{e}_1$ and $\mathbf{e}_2$
+and its sign records whether the images of $\mathbf{e}\_1$ and $\mathbf{e}\_2$
 preserve their counter-clockwise orientation. For $\mathbf{A}$, we get
 $1 \cdot 3 - 2 \cdot (-1) = 5$. Swapping the two columns of $\mathbf{A}$
 produces $\left(\begin{smallmatrix}2 & 1\\\\ 3 & -1\end{smallmatrix}\right)$,
@@ -94,7 +94,7 @@ $\mathbb{R}^n$? Rather than trying to compute high-dimensional volumes by
 chopping up shapes, we take a cleaner route: we write down the three
 geometric properties any signed volume must satisfy, and let those properties
 uniquely determine the formula. Viewed as a function of the columns
-$\mathbf{a}_1, \ldots, \mathbf{a}_n$ of an $n \times n$ matrix, the
+$\mathbf{a}\_1, \ldots, \mathbf{a}\_n$ of an $n \times n$ matrix, the
 determinant is:
 
 1. **Multilinear**: linear in each column separately while the other columns
@@ -137,26 +137,26 @@ Exchanging two edges of the box reverses its orientation, just as we saw in
 panel (b) of Figure: The determinant as signed area for our three $2 \times 2$ examples.
 
 Second, the three properties completely determine a formula. Expand each
-column in the standard basis as $\mathbf{a}_j = \sum_i a_{ij}\\,\mathbf{e}_i$
+column in the standard basis as $\mathbf{a}\_j = \sum\_i a\_{ij}\\,\mathbf{e}\_i$
 and apply multilinearity column by column. This turns $\det\mathbf{A}$ into a
 large sum of terms
-$a_{i_1 1} a_{i_2 2} \cdots a_{i_n n}\\, \det(\mathbf{e}_{i_1}, \ldots,
-\mathbf{e}_{i_n})$, one for every choice of a row index $i_j$ in each column
+$a\_{i\_1 1} a\_{i\_2 2} \cdots a\_{i\_n n}\\, \det(\mathbf{e}\_{i\_1}, \ldots,
+\mathbf{e}\_{i\_n})$, one for every choice of a row index $i\_j$ in each column
 $j$. Whenever two chosen row indices are equal, the term vanishes by the
 alternating property. When all $n$ row indices are distinct, the list
-$\mathbf{e}_{i_1}, \ldots, \mathbf{e}_{i_n}$ is just a reordering of the
+$\mathbf{e}\_{i\_1}, \ldots, \mathbf{e}\_{i\_n}$ is just a reordering of the
 columns of $\mathbf{I}$, so repeated column swaps reduce
-$\det(\mathbf{e}_{i_1}, \ldots, \mathbf{e}_{i_n})$ to $\pm 1$.
+$\det(\mathbf{e}\_{i\_1}, \ldots, \mathbf{e}\_{i\_n})$ to $\pm 1$.
 
-In the $2 \times 2$ case, with columns $\mathbf{a}_1 = p\\,\mathbf{e}_1 +
-r\\,\mathbf{e}_2$ and $\mathbf{a}_2 = q\\,\mathbf{e}_1 + s\\,\mathbf{e}_2$, the
+In the $2 \times 2$ case, with columns $\mathbf{a}\_1 = p\\,\mathbf{e}\_1 +
+r\\,\mathbf{e}\_2$ and $\mathbf{a}\_2 = q\\,\mathbf{e}\_1 + s\\,\mathbf{e}\_2$, the
 expansion has four terms. The two with a repeated basis vector drop out,
 leaving
 
 $$
-\det(\mathbf{a}_1, \mathbf{a}_2)
- = ps\\,\det(\mathbf{e}_1, \mathbf{e}_2)
- + rq\\,\det(\mathbf{e}_2, \mathbf{e}_1)
+\det(\mathbf{a}\_1, \mathbf{a}\_2)
+ = ps\\,\det(\mathbf{e}\_1, \mathbf{e}\_2)
+ + rq\\,\det(\mathbf{e}\_2, \mathbf{e}\_1)
  = ps - qr,
 $$
 
@@ -166,7 +166,7 @@ column. Writing $\sigma(j)$ for the row chosen in column $j$, we obtain the
 *permutation formula*:
 
 $$
-\det\mathbf{A} = \sum_{\sigma} \mathrm{sgn}(\sigma)\\, a_{\sigma(1)1}\\, a_{\sigma(2)2} \cdots a_{\sigma(n)n},
+\det\mathbf{A} = \sum\_{\sigma} \mathrm{sgn}(\sigma)\\, a\_{\sigma(1)1}\\, a\_{\sigma(2)2} \cdots a\_{\sigma(n)n},
 $$
 
 <p align="right">(33.2.7)</p>
@@ -174,8 +174,8 @@ $$
 <a id="eq_mdl-det-permutation" name="eq_mdl-det-permutation"></a>
 
 where $\sigma$ ranges over all $n!$ permutations of $\\{1, \ldots, n\\}$, and
-$\mathrm{sgn}(\sigma) = \det(\mathbf{e}_{\sigma(1)}, \ldots,
-\mathbf{e}_{\sigma(n)})$ is $+1$ if $\sigma$ requires an even number of swaps
+$\mathrm{sgn}(\sigma) = \det(\mathbf{e}\_{\sigma(1)}, \ldots,
+\mathbf{e}\_{\sigma(n)})$ is $+1$ if $\sigma$ requires an even number of swaps
 and $-1$ if it requires an odd number. Because any function satisfying the
 three axioms must equal this formula, there can be at most one determinant.
 
@@ -192,7 +192,7 @@ Notice that normalization entered only at the very end of the derivation. That
 observation gives us a sharper tool that we will use in the next subsection:
 if $f$ is *any* multilinear and alternating function of the columns, the same
 swap rule and expansion apply, turning every factor
-$f(\mathbf{e}_{\sigma(1)}, \ldots, \mathbf{e}_{\sigma(n)})$ into
+$f(\mathbf{e}\_{\sigma(1)}, \ldots, \mathbf{e}\_{\sigma(n)})$ into
 $\mathrm{sgn}(\sigma)\\,f(\mathbf{I})$. Consequently,
 
 $$
@@ -204,7 +204,7 @@ scalar multiple of the determinant.
 
 For small hand calculations, grouping the terms of
 [Eq. 33.2.7](#eq_mdl-det-permutation) by the row picked in column $1$ produces the
-*cofactor expansion*: each entry $a_{i1}$ multiplies the determinant of the
+*cofactor expansion*: each entry $a\_{i1}$ multiplies the determinant of the
 $(n-1) \times (n-1)$ submatrix formed by deleting row $i$ and column $1$,
 weighted by the alternating sign $(-1)^{i+1}$. For the $3 \times 3$ matrix
 
@@ -237,7 +237,7 @@ Thus $\mathbf{M}$ maps the unit cube in $\mathbb{R}^3$ to a box of volume $8$.
 For a triangular matrix, the determinant simplifies dramatically: it is just
 the product of the diagonal entries. Of all the rules for computing
 determinants, this is the one to remember. Suppose $\mathbf{U}$ is upper
-triangular, so $u_{ij} = 0$ whenever $i \gt  j$. In the permutation formula, a
+triangular, so $u\_{ij} = 0$ whenever $i \gt  j$. In the permutation formula, a
 nonzero term must pick one entry from every column, all in distinct rows.
 From column $1$, the only nonzero entry sits in row $1$. From column $2$, row
 $1$ is already taken and rows $3, \ldots, n$ are zero, forcing us to pick row
@@ -245,31 +245,31 @@ $2$. Continuing across the columns, only the diagonal permutation survives,
 and it requires zero swaps, so
 
 $$
-\det \mathbf{U} = u_{11} u_{22} \cdots u_{nn}.
+\det \mathbf{U} = u\_{11} u\_{22} \cdots u\_{nn}.
 $$
 
 Running the same argument backwards from column $n$ covers lower triangular
 matrices. Better still, it extends to blocks. Consider a *block upper
-triangular* matrix $\left(\begin{smallmatrix}\mathbf{D}_1 & \ast\\\\ \mathbf{0} &
-\mathbf{D}_2\end{smallmatrix}\right)$ whose square diagonal blocks
-$\mathbf{D}_1$ and $\mathbf{D}_2$ need not be triangular themselves. Any
+triangular* matrix $\left(\begin{smallmatrix}\mathbf{D}\_1 & \ast\\\\ \mathbf{0} &
+\mathbf{D}\_2\end{smallmatrix}\right)$ whose square diagonal blocks
+$\mathbf{D}\_1$ and $\mathbf{D}\_2$ need not be triangular themselves. Any
 nonzero permutation term must pick its entries in the columns of
-$\mathbf{D}_1$ from the rows of $\mathbf{D}_1$, because everything underneath
-is zero. That consumes all rows of $\mathbf{D}_1$, forcing the remaining
-columns to pick from the rows of $\mathbf{D}_2$; the off-diagonal block $\ast$
+$\mathbf{D}\_1$ from the rows of $\mathbf{D}\_1$, because everything underneath
+is zero. That consumes all rows of $\mathbf{D}\_1$, forcing the remaining
+columns to pick from the rows of $\mathbf{D}\_2$; the off-diagonal block $\ast$
 never contributes at all. Every surviving permutation splits into a pair of
 independent permutations on the two blocks, their signs multiply, and the sum
 factors cleanly:
 
 $$
-\det\begin{bmatrix}\mathbf{D}_1 & \ast\\\\ \mathbf{0} & \mathbf{D}_2\end{bmatrix}
- = \det\mathbf{D}_1\\,\det\mathbf{D}_2 .
+\det\begin{bmatrix}\mathbf{D}\_1 & \ast\\\\ \mathbf{0} & \mathbf{D}\_2\end{bmatrix}
+ = \det\mathbf{D}\_1\\,\det\mathbf{D}\_2 .
 $$
 
 Figure: Entries that enter the determinant marks the entries that survive in each
 case.
 
-![Entries that enter the determinant. (a) In an upper triangular matrix, the zeros below the diagonal rule out every permutation except the diagonal one, so the determinant is the product of the diagonal entries. (b) In a block upper triangular matrix, the zero block confines every surviving permutation to the diagonal blocks $\mathbf{D}_1$ and $\mathbf{D}_2$. The entries marked $\ast$ never enter.](img/mdl-la-triangular-det.svg)
+![Entries that enter the determinant. (a) In an upper triangular matrix, the zeros below the diagonal rule out every permutation except the diagonal one, so the determinant is the product of the diagonal entries. (b) In a block upper triangular matrix, the zero block confines every surviving permutation to the diagonal blocks $\mathbf{D}\_1$ and $\mathbf{D}\_2$. The entries marked $\ast$ never enter.](img/mdl-la-triangular-det.svg)
 
 <a id="fig_mdl-la-triangular-det" name="fig_mdl-la-triangular-det"></a>
 
@@ -286,8 +286,8 @@ roughly $n^3/3$ multiply--adds required for a general matrix.
 Another useful symmetry is that transposing leaves the determinant unchanged:
 $\det\mathbf{A}^\top = \det\mathbf{A}$. In the permutation formula for
 $\mathbf{A}^\top$, each term is
-$\mathrm{sgn}(\sigma)\prod_j a_{j\sigma(j)}$. Setting
-$j = \sigma^{-1}(i)$ rewrites the product as $\prod_i a_{\sigma^{-1}(i)\\, i}$,
+$\mathrm{sgn}(\sigma)\prod\_j a\_{j\sigma(j)}$. Setting
+$j = \sigma^{-1}(i)$ rewrites the product as $\prod\_i a\_{\sigma^{-1}(i)\\, i}$,
 which is the term for $\mathbf{A}$ corresponding to the inverse permutation
 $\sigma^{-1}$. Since undoing a sequence of swaps takes the exact same number
 of swaps, $\mathrm{sgn}(\sigma^{-1}) = \mathrm{sgn}(\sigma)$.
@@ -308,8 +308,8 @@ should scale areas by the product of the two factors. Let us check two
 examples. For our running matrix, $\mathbf{A}^2 =
 \left(\begin{smallmatrix}-1 & 8\\\\ -4 & 7\end{smallmatrix}\right)$, which has
 $\det\mathbf{A}^2 = -7 + 32 = 25 = 5^2$. For the composite of
-[Composition](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#subsec_mdl-composition), $\det(\mathbf{R}_{90}\mathbf{T}) = 0 \cdot
-1 - (-1) \cdot 1 = 1$, matching $\det\mathbf{R}_{90} \cdot \det\mathbf{T} =
+[Composition](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#subsec_mdl-composition), $\det(\mathbf{R}\_{90}\mathbf{T}) = 0 \cdot
+1 - (-1) \cdot 1 = 1$, matching $\det\mathbf{R}\_{90} \cdot \det\mathbf{T} =
 1 \cdot 1$.
 
 A simple tiling picture explains why this should hold in general. Cover any
@@ -339,7 +339,7 @@ $$
 **Proof.** Fix $\mathbf{A}$ and treat
 $D(\mathbf{B}) = \det(\mathbf{A}\mathbf{B})$ as a function of the columns of
 $\mathbf{B}$. By [Composition](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#subsec_mdl-composition), column $j$ of
-$\mathbf{A}\mathbf{B}$ is $\mathbf{A}\mathbf{b}_j$. Because $\mathbf{A}$ is
+$\mathbf{A}\mathbf{B}$ is $\mathbf{A}\mathbf{b}\_j$. Because $\mathbf{A}$ is
 linear and $\det$ is multilinear, $D$ is multilinear in the columns of
 $\mathbf{B}$. If two columns of $\mathbf{B}$ coincide, the matching columns
 of $\mathbf{A}\mathbf{B}$ coincide too, so $D(\mathbf{B}) = 0$ and $D$ is
@@ -359,7 +359,7 @@ throughout the rest of this chapter:
    ordinary scalars, $\det(\mathbf{A}\mathbf{B}) =
    \det\mathbf{A}\\,\det\mathbf{B} = \det\mathbf{B}\\,\det\mathbf{A} =
    \det(\mathbf{B}\mathbf{A})$. For our rotation and shear,
-   $\mathbf{R}_{90}\mathbf{T} \neq \mathbf{T}\mathbf{R}_{90}$, yet both
+   $\mathbf{R}\_{90}\mathbf{T} \neq \mathbf{T}\mathbf{R}\_{90}$, yet both
    products have determinant $1$.
 2. *Similarity invariance.* For any invertible matrix $\mathbf{V}$, applying
    consequence 1 to the factors $\mathbf{V}\mathbf{A}$ and $\mathbf{V}^{-1}$
@@ -408,10 +408,10 @@ multiplicativity, so $\det\mathbf{A} \neq 0$. Conversely, suppose
 $\mathbf{A}$ is not invertible. By the proposition in
 [Inverses](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#subsec_mdl-inverses), its columns are linearly dependent, so some
 column is a combination of the others:
-$\mathbf{a}_j = \sum_{i \neq j} c_i\mathbf{a}_i$. Expanding column $j$ by
+$\mathbf{a}\_j = \sum\_{i \neq j} c\_i\mathbf{a}\_i$. Expanding column $j$ by
 multilinearity gives
-$\det\mathbf{A} = \sum_{i \neq j} c_i\det(\ldots, \mathbf{a}_i, \ldots)$,
-where $\mathbf{a}_i$ now appears both in slot $i$ and in slot $j$. Every term
+$\det\mathbf{A} = \sum\_{i \neq j} c\_i\det(\ldots, \mathbf{a}\_i, \ldots)$,
+where $\mathbf{a}\_i$ now appears both in slot $i$ and in slot $j$. Every term
 has two identical columns and therefore vanishes by the alternating property.
 $\blacksquare$
 
@@ -426,19 +426,19 @@ to compute numerically ([Limits of the Determinant](#subsec_mdl-det-limits)).
 Often we already know the inverse of a part of a matrix: of one block, or of
 the matrix as it was before a small change. Can we reuse it? The answer comes
 from a single step of elimination, carried out on blocks instead of numbers.
-Split a square matrix $\mathbf{M}$ into four blocks $\mathbf{M}_{11}$,
-$\mathbf{M}_{12}$, $\mathbf{M}_{21}$, and $\mathbf{M}_{22}$, with
-$\mathbf{M}_{11}$ square and invertible. Subtracting
-$\mathbf{M}_{21}\mathbf{M}_{11}^{-1}$ times the first block row from the
+Split a square matrix $\mathbf{M}$ into four blocks $\mathbf{M}\_{11}$,
+$\mathbf{M}\_{12}$, $\mathbf{M}\_{21}$, and $\mathbf{M}\_{22}$, with
+$\mathbf{M}\_{11}$ square and invertible. Subtracting
+$\mathbf{M}\_{21}\mathbf{M}\_{11}^{-1}$ times the first block row from the
 second clears the lower-left block, and the same step on the columns clears
 the upper-right one. Written as a product, this reads
 
 $$
-\begin{bmatrix}\mathbf{M}_{11} & \mathbf{M}_{12}\\\\ \mathbf{M}_{21} & \mathbf{M}_{22}\end{bmatrix}
- = \begin{bmatrix}\mathbf{I} & \mathbf{0}\\\\ \mathbf{M}_{21}\mathbf{M}_{11}^{-1} & \mathbf{I}\end{bmatrix}
-   \begin{bmatrix}\mathbf{M}_{11} & \mathbf{0}\\\\ \mathbf{0} & \mathbf{S}\end{bmatrix}
-   \begin{bmatrix}\mathbf{I} & \mathbf{M}_{11}^{-1}\mathbf{M}_{12}\\\\ \mathbf{0} & \mathbf{I}\end{bmatrix},
- \qquad \mathbf{S} = \mathbf{M}_{22} - \mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12},
+\begin{bmatrix}\mathbf{M}\_{11} & \mathbf{M}\_{12}\\\\ \mathbf{M}\_{21} & \mathbf{M}\_{22}\end{bmatrix}
+ = \begin{bmatrix}\mathbf{I} & \mathbf{0}\\\\ \mathbf{M}\_{21}\mathbf{M}\_{11}^{-1} & \mathbf{I}\end{bmatrix}
+   \begin{bmatrix}\mathbf{M}\_{11} & \mathbf{0}\\\\ \mathbf{0} & \mathbf{S}\end{bmatrix}
+   \begin{bmatrix}\mathbf{I} & \mathbf{M}\_{11}^{-1}\mathbf{M}\_{12}\\\\ \mathbf{0} & \mathbf{I}\end{bmatrix},
+ \qquad \mathbf{S} = \mathbf{M}\_{22} - \mathbf{M}\_{21}\mathbf{M}\_{11}^{-1}\mathbf{M}\_{12},
 $$
 
 <p align="right">(33.2.10)</p>
@@ -446,23 +446,23 @@ $$
 <a id="eq_mdl-block-ldu" name="eq_mdl-block-ldu"></a>
 
 as multiplying out the three factors confirms. The matrix $\mathbf{S}$ is the
-*Schur complement* of $\mathbf{M}_{11}$: it is what remains of
-$\mathbf{M}_{22}$ once the first block has been eliminated. For our running
+*Schur complement* of $\mathbf{M}\_{11}$: it is what remains of
+$\mathbf{M}\_{22}$ once the first block has been eliminated. For our running
 matrix with $1 \times 1$ blocks, $\mathbf{S} = 3 - (-1) \cdot 1^{-1} \cdot 2
 = 5$.
 
 Both outer factors are triangular with ones on the diagonal, so each has
 determinant $1$. Multiplicativity and the block rule then give
-$\det\mathbf{M} = \det\mathbf{M}_{11}\\,\det\mathbf{S}$ (in the example,
+$\det\mathbf{M} = \det\mathbf{M}\_{11}\\,\det\mathbf{S}$ (in the example,
 $1 \cdot 5$), and $\mathbf{M}$ is invertible if and only if $\mathbf{S}$ is.
 An outer factor is inverted by flipping the sign of its off-diagonal block.
 Inverting the three factors in reverse order therefore yields
 
 $$
 \mathbf{M}^{-1}
- = \begin{bmatrix}\mathbf{I} & -\mathbf{M}_{11}^{-1}\mathbf{M}_{12}\\\\ \mathbf{0} & \mathbf{I}\end{bmatrix}
-   \begin{bmatrix}\mathbf{M}_{11}^{-1} & \mathbf{0}\\\\ \mathbf{0} & \mathbf{S}^{-1}\end{bmatrix}
-   \begin{bmatrix}\mathbf{I} & \mathbf{0}\\\\ -\mathbf{M}_{21}\mathbf{M}_{11}^{-1} & \mathbf{I}\end{bmatrix}.
+ = \begin{bmatrix}\mathbf{I} & -\mathbf{M}\_{11}^{-1}\mathbf{M}\_{12}\\\\ \mathbf{0} & \mathbf{I}\end{bmatrix}
+   \begin{bmatrix}\mathbf{M}\_{11}^{-1} & \mathbf{0}\\\\ \mathbf{0} & \mathbf{S}^{-1}\end{bmatrix}
+   \begin{bmatrix}\mathbf{I} & \mathbf{0}\\\\ -\mathbf{M}\_{21}\mathbf{M}\_{11}^{-1} & \mathbf{I}\end{bmatrix}.
 $$
 
 <p align="right">(33.2.11)</p>
@@ -470,13 +470,13 @@ $$
 <a id="eq_mdl-block-inverse" name="eq_mdl-block-inverse"></a>
 
 The lower-right block of $\mathbf{M}^{-1}$ is simply $\mathbf{S}^{-1}$, and
-the upper-left block is $\mathbf{M}_{11}^{-1} +
-\mathbf{M}_{11}^{-1}\mathbf{M}_{12}\mathbf{S}^{-1}\mathbf{M}_{21}\mathbf{M}_{11}^{-1}$.
+the upper-left block is $\mathbf{M}\_{11}^{-1} +
+\mathbf{M}\_{11}^{-1}\mathbf{M}\_{12}\mathbf{S}^{-1}\mathbf{M}\_{21}\mathbf{M}\_{11}^{-1}$.
 Nothing forces us to start in the upper-left corner, however. Eliminating
-$\mathbf{M}_{22}$ first exchanges the roles of the blocks, and the upper-left
+$\mathbf{M}\_{22}$ first exchanges the roles of the blocks, and the upper-left
 block of $\mathbf{M}^{-1}$ then appears as the inverse of the other Schur
-complement, $\mathbf{M}_{11} -
-\mathbf{M}_{12}\mathbf{M}_{22}^{-1}\mathbf{M}_{21}$. That matrix returns as
+complement, $\mathbf{M}\_{11} -
+\mathbf{M}\_{12}\mathbf{M}\_{22}^{-1}\mathbf{M}\_{21}$. That matrix returns as
 the conditional covariance of a Gaussian in
 [Conditioning](33_chapter_mdl-probability-statistics-03-distributions.md#subsec_mdl-mvn-conditioning).
 
@@ -485,17 +485,17 @@ surprisingly useful. Suppose that we know $\mathbf{A}^{-1}$ for an
 $n \times n$ matrix $\mathbf{A}$, and that $\mathbf{A}$ then changes by a
 matrix of rank $k$, which we write as $\mathbf{U}\mathbf{W}^\top$ with
 $\mathbf{U}, \mathbf{W} \in \mathbb{R}^{n \times k}$. Choose the blocks
-$\mathbf{M}_{11} = \mathbf{A}$, $\mathbf{M}_{12} = -\mathbf{U}$,
-$\mathbf{M}_{21} = \mathbf{W}^\top$, and $\mathbf{M}_{22} = \mathbf{I}_k$.
+$\mathbf{M}\_{11} = \mathbf{A}$, $\mathbf{M}\_{12} = -\mathbf{U}$,
+$\mathbf{M}\_{21} = \mathbf{W}^\top$, and $\mathbf{M}\_{22} = \mathbf{I}\_k$.
 One Schur complement is then $\mathbf{A} + \mathbf{U}\mathbf{W}^\top$, and the
-other is the $k \times k$ matrix $\mathbf{I}_k +
+other is the $k \times k$ matrix $\mathbf{I}\_k +
 \mathbf{W}^\top\mathbf{A}^{-1}\mathbf{U}$. Equating the two upper-left blocks
 gives the *Woodbury identity*
 
 $$
 (\mathbf{A} + \mathbf{U}\mathbf{W}^\top)^{-1}
  = \mathbf{A}^{-1} - \mathbf{A}^{-1}\mathbf{U}\\,
-   (\mathbf{I}_k + \mathbf{W}^\top\mathbf{A}^{-1}\mathbf{U})^{-1}\\,
+   (\mathbf{I}\_k + \mathbf{W}^\top\mathbf{A}^{-1}\mathbf{U})^{-1}\\,
    \mathbf{W}^\top\mathbf{A}^{-1}.
 $$
 
@@ -510,7 +510,7 @@ multiply--adds instead of the $n^3$ of a fresh inversion. When $\mathbf{A}$ is
 diagonal, solving a system with $\mathbf{A} + \mathbf{U}\mathbf{W}^\top$ costs
 only on the order of $nk^2$. The two eliminations also give two expressions
 for $\det\mathbf{M}$, and hence $\det(\mathbf{A} + \mathbf{U}\mathbf{W}^\top)
-= \det\mathbf{A}\\,\det(\mathbf{I}_k +
+= \det\mathbf{A}\\,\det(\mathbf{I}\_k +
 \mathbf{W}^\top\mathbf{A}^{-1}\mathbf{U})$. For $k = 1$ the inner inverse is a
 division, and the identity is known as the *Sherman--Morrison formula*:
 
@@ -534,8 +534,8 @@ applies both the determinant and the inverse to a normalizing flow.
 Knowing that $\det\mathbf{A} \neq 0$ tells us a matrix can be inverted, but
 it says nothing about how *close* the matrix is to collapsing space, or along
 which directions. Two stark examples make the point from opposite extremes.
-First, the scaled identity $0.1\\,\mathbf{I}_{400}$ is as well-behaved as a
-matrix can be, with inverse $10\\,\mathbf{I}_{400}$, yet its
+First, the scaled identity $0.1\\,\mathbf{I}\_{400}$ is as well-behaved as a
+matrix can be, with inverse $10\\,\mathbf{I}\_{400}$, yet its
 determinant $10^{-400}$ is so tiny that it underflows beneath the smallest
 positive double-precision floating-point number. Second, the extreme shear
 $\left(\begin{smallmatrix}1 & 10^8\\\\ 0 & 1\end{smallmatrix}\right)$ has
@@ -559,7 +559,7 @@ shear[1, 0] = 1e-8
 print(np.linalg.det(shear), np.linalg.matrix_rank(shear))
 ```
 
-As expected, `det` on $0.1\\,\mathbf{I}_{400}$ underflows to `0.0`, while
+As expected, `det` on $0.1\\,\mathbf{I}\_{400}$ underflows to `0.0`, while
 `slogdet` computes $400 \ln 0.1 \approx -921.03$ effortlessly. The unchanged
 shear has determinant $1$, and the perturbed shear has determinant $0$ up to
 rounding, yet `matrix_rank` reports rank $1$ for *both*. In exact arithmetic
@@ -614,13 +614,13 @@ directly to eigenvalues and singular values.
    orthogonal matrix leaves all cosine similarities unchanged. This problem
    finds every linear map with that property.
     1. Find the condition on the columns of a square matrix $\mathbf{A}$
-       under which $\mathbf{A}\mathbf{e}_1$ and $\mathbf{A}\mathbf{e}_2$ are
+       under which $\mathbf{A}\mathbf{e}\_1$ and $\mathbf{A}\mathbf{e}\_2$ are
        orthogonal. Show that $\mathbf{A} = \mathrm{diag}(1, 10)$
        satisfies it but changes the angle between $(1, 1)$ and $(1, -1)$.
     1. Suppose that an invertible $\mathbf{A}$ preserves the angle between
        every pair of nonzero vectors. Apply this to the pairs
-       $\mathbf{e}_i, \mathbf{e}_j$ and
-       $\mathbf{e}_i + \mathbf{e}_j, \mathbf{e}_i - \mathbf{e}_j$ for
+       $\mathbf{e}\_i, \mathbf{e}\_j$ and
+       $\mathbf{e}\_i + \mathbf{e}\_j, \mathbf{e}\_i - \mathbf{e}\_j$ for
        $i \neq j$ to show that $\mathbf{A}^\top\mathbf{A} = c^2\mathbf{I}$ for
        some $c \gt  0$, so that $\mathbf{A} = c\mathbf{Q}$ with $\mathbf{Q}$
        orthogonal. Conversely, show that every such matrix preserves all
@@ -632,9 +632,9 @@ directly to eigenvalues and singular values.
 
 1. <a id="ex_mdl-geometry-linear-algebraic-ops-rank-of-product" name="ex_mdl-geometry-linear-algebraic-ops-rank-of-product"></a>**Rank of a product.** A linear autoencoder sends a $d$-dimensional input
    through a hidden layer of width $k \lt  d$,
-   $\mathbf{x} \mapsto \mathbf{W}_2\mathbf{W}_1\mathbf{x}$ with
-   $\mathbf{W}_1 \in \mathbb{R}^{k \times d}$ and
-   $\mathbf{W}_2 \in \mathbb{R}^{d \times k}$.
+   $\mathbf{x} \mapsto \mathbf{W}\_2\mathbf{W}\_1\mathbf{x}$ with
+   $\mathbf{W}\_1 \in \mathbb{R}^{k \times d}$ and
+   $\mathbf{W}\_2 \in \mathbb{R}^{d \times k}$.
     1. Let $\mathbf{A}$ be an $m \times n$ matrix and $\mathbf{B}$ an
        $n \times p$ matrix. Show that the column space of
        $\mathbf{A}\mathbf{B}$ lies in the column space of $\mathbf{A}$, and
@@ -643,7 +643,7 @@ directly to eigenvalues and singular values.
        and rank--nullity with the second, to prove
        $\mathrm{rank}(\mathbf{A}\mathbf{B}) \le
        \min(\mathrm{rank}\mathbf{A}, \mathrm{rank}\mathbf{B})$.
-    1. Conclude that $\mathbf{W}_2\mathbf{W}_1$ has rank at most $k$. What
+    1. Conclude that $\mathbf{W}\_2\mathbf{W}\_1$ has rank at most $k$. What
        is the smallest possible dimension of its null space? What is the
        largest dimension of a subspace on which the autoencoder reconstructs
        every input exactly?
@@ -651,21 +651,21 @@ directly to eigenvalues and singular values.
        rank two, whose $2 \times 2$ product has rank one.
 
 1. <a id="ex_mdl-linear-maps-commute-rotation" name="ex_mdl-linear-maps-commute-rotation"></a>**Matrices that commute with a rotation.** Matrix products do not commute
-   in general. This problem finds the exceptions for $\mathbf{R}_{90}$.
+   in general. This problem finds the exceptions for $\mathbf{R}\_{90}$.
     1. Find all $2 \times 2$ matrices $\mathbf{X}$ with
-       $\mathbf{X}\mathbf{R}_{90} = \mathbf{R}_{90}\mathbf{X}$, and show that
+       $\mathbf{X}\mathbf{R}\_{90} = \mathbf{R}\_{90}\mathbf{X}$, and show that
        they are $\left(\begin{smallmatrix}p & -q\\\\ q & p\end{smallmatrix}\right)
-       = p\mathbf{I} + q\mathbf{R}_{90}$.
-    1. Using $\mathbf{R}_{90}^2 = -\mathbf{I}$, show that
-       $(p\mathbf{I} + q\mathbf{R}_{90})(r\mathbf{I} + s\mathbf{R}_{90}) =
-       (pr - qs)\\,\mathbf{I} + (ps + qr)\\,\mathbf{R}_{90}$, so these matrices
+       = p\mathbf{I} + q\mathbf{R}\_{90}$.
+    1. Using $\mathbf{R}\_{90}^2 = -\mathbf{I}$, show that
+       $(p\mathbf{I} + q\mathbf{R}\_{90})(r\mathbf{I} + s\mathbf{R}\_{90}) =
+       (pr - qs)\\,\mathbf{I} + (ps + qr)\\,\mathbf{R}\_{90}$, so these matrices
        multiply like the complex numbers $p + qi$.
-    1. For $(p, q) \neq (0, 0)$, show that $p\mathbf{I} + q\mathbf{R}_{90} =
-       \sqrt{p^2 + q^2}\\,\mathbf{R}_\phi$ for the angle $\phi$ with
+    1. For $(p, q) \neq (0, 0)$, show that $p\mathbf{I} + q\mathbf{R}\_{90} =
+       \sqrt{p^2 + q^2}\\,\mathbf{R}\_\phi$ for the angle $\phi$ with
        $(\cos\phi, \sin\phi) = (p, q)/\sqrt{p^2 + q^2}$, a scaled rotation.
        Compute its determinant, and conclude that it is invertible unless
        $p = q = 0$.
-    1. Does the running matrix $\mathbf{A}$ commute with $\mathbf{R}_{90}$?
+    1. Does the running matrix $\mathbf{A}$ commute with $\mathbf{R}\_{90}$?
        Compute both products.
 
 1. <a id="ex_mdl-linear-maps-householder" name="ex_mdl-linear-maps-householder"></a>**Householder reflections.** Let $\mathbf{u}$ be a unit vector in
@@ -682,7 +682,7 @@ directly to eigenvalues and singular values.
        $\mathbf{x}$ along $\mathbf{u}$?
     1. Prove $\det\mathbf{H} = -1$. Extend $\mathbf{u}$ to an orthonormal
        basis, the columns of an orthogonal matrix $\mathbf{Q} = [\mathbf{u}\
-       \mathbf{q}_2 \cdots \mathbf{q}_n]$, compute
+       \mathbf{q}\_2 \cdots \mathbf{q}\_n]$, compute
        $\mathbf{Q}^\top\mathbf{H}\mathbf{Q}$, and use multiplicativity.
     1. Find the unit vector $\mathbf{u}$ whose reflection sends $(3, 4)$ to
        $(5, 0)$ (hint: $\mathbf{u}$ is parallel to $(3, 4) - (5, 0)$), write
@@ -725,7 +725,7 @@ directly to eigenvalues and singular values.
     1. Verify the two factorizations
        $$\begin{aligned}\begin{bmatrix}\mathbf{I} & -\mathbf{u}\\\\ \mathbf{w}^\top & 1\end{bmatrix} &= \begin{bmatrix}\mathbf{I} & \mathbf{0}\\\\ \mathbf{w}^\top & 1\end{bmatrix}\begin{bmatrix}\mathbf{I} & -\mathbf{u}\\\\ \mathbf{0}^\top & 1 + \mathbf{w}\cdot\mathbf{u}\end{bmatrix} \\\\ &= \begin{bmatrix}\mathbf{I} & -\mathbf{u}\\\\ \mathbf{0}^\top & 1\end{bmatrix}\begin{bmatrix}\mathbf{I} + \mathbf{u}\mathbf{w}^\top & \mathbf{0}\\\\ \mathbf{w}^\top & 1\end{bmatrix}.\end{aligned}$$
        Use the permutation formula [Eq. 33.2.7](#eq_mdl-det-permutation) to show
-       that a matrix whose last column is $\mathbf{e}_{n+1}$ has the
+       that a matrix whose last column is $\mathbf{e}\_{n+1}$ has the
        determinant of its upper-left $n \times n$ block. Deduce
        $\det(\mathbf{I} + \mathbf{u}\mathbf{w}^\top) = 1 + \mathbf{w}\cdot\mathbf{u}$
        from [Eq. 33.2.9](#eq_mdl-det-multiplicative) and the triangular rule.
@@ -745,19 +745,19 @@ directly to eigenvalues and singular values.
        scalar equation for $\mathbf{w}\cdot\mathbf{z}$.
 
 1. <a id="ex_mdl-linear-maps-einsum-attention" name="ex_mdl-linear-maps-einsum-attention"></a>[code] **Einstein summation for attention.** Let the query, key and value
-   tensors have the shapes $(n_b, n_h, n_q, d_h)$, $(n_b, n_h, n_k, d_h)$ and
-   $(n_b, n_h, n_k, d_h)$.
-    1. Write the `einsum` strings for the scores $s_{bhit} = \sum_j
-       q_{bhij}k_{bhtj}$ and for the weighted sum of values $o_{bhij} =
-       \sum_t p_{bhit}\\,v_{bhtj}$, where $p_{bhit}$ are the attention weights,
+   tensors have the shapes $(n\_b, n\_h, n\_q, d\_h)$, $(n\_b, n\_h, n\_k, d\_h)$ and
+   $(n\_b, n\_h, n\_k, d\_h)$.
+    1. Write the `einsum` strings for the scores $s\_{bhit} = \sum\_j
+       q\_{bhij}k\_{bhtj}$ and for the weighted sum of values $o\_{bhij} =
+       \sum\_t p\_{bhit}\\,v\_{bhtj}$, where $p\_{bhit}$ are the attention weights,
        and check both against `@` with `swapaxes`.
     1. Count the multiply--adds of each contraction as a product of the
        sizes. Compare them with the multiply--adds of applying one
-       $d_h \times d_h$ linear map to every query, and find the number of
-       keys $n_k$ beyond which the scores cost more.
+       $d\_h \times d\_h$ linear map to every query, and find the number of
+       keys $n\_k$ beyond which the scores cost more.
     1. Write $\mathrm{tr}(\mathbf{A}^\top\mathbf{A})$,
-       $\mathrm{tr}(\mathbf{A}\mathbf{A}^\top)$ and $\sum_{ij}
-       a_{ij}^2$ as one `einsum` each for a random $3 \times 5$ matrix, and
+       $\mathrm{tr}(\mathbf{A}\mathbf{A}^\top)$ and $\sum\_{ij}
+       a\_{ij}^2$ as one `einsum` each for a random $3 \times 5$ matrix, and
        check that they agree. Which of the two equalities is an instance of
        [Eq. 33.2.2](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#eq_mdl-trace-cyclic), and why does the other one hold?
 

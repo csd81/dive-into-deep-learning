@@ -12,7 +12,7 @@ To distinguish word order, positional information must be injected into the
 representation or the scoring rule.
 
 Positional schemes fall into three main families: adding a position vector
-$\mathbf{p}_i$ to each token embedding, rotating queries and keys by
+$\mathbf{p}\_i$ to each token embedding, rotating queries and keys by
 position-dependent angles (*rotary position embeddings*, RoPE), or
 subtracting a distance penalty from the attention scores (*ALiBi*). While all
 three distinguish positions within the training context length, they behave
@@ -35,8 +35,8 @@ from d2l import torch as d2l
 ### Permutation Equivariance <a id="subsec_pos-ignores-order" name="subsec_pos-ignores-order"></a>
 
 Let $\mathbf{X} \in \mathbb{R}^{n \times d}$ hold $n$ token vectors and let
-$f(\mathbf{X}) = \mathrm{softmax}(\mathbf{S})\\,\mathbf{X}\mathbf{W}_v$ with
-$\mathbf{S} = \mathbf{X}\mathbf{W}_q(\mathbf{X}\mathbf{W}_k)^\top/\sqrt{d_h}$
+$f(\mathbf{X}) = \mathrm{softmax}(\mathbf{S})\\,\mathbf{X}\mathbf{W}\_v$ with
+$\mathbf{S} = \mathbf{X}\mathbf{W}\_q(\mathbf{X}\mathbf{W}\_k)^\top/\sqrt{d\_h}$
 denote unmasked self-attention ([Section 10.3](16_chapter_attention-01-queries-keys-and-values.md#sec_multihead-attention)) with dropout
 disabled. Reordering the $n$ tokens corresponds to multiplying $\mathbf{X}$
 from the left by an $n \times n$ permutation matrix $\boldsymbol{\Pi}$.
@@ -47,15 +47,15 @@ f(\mathbf{X})$.
 
 **Proof.** Because linear projections act row-wise,
 $(\boldsymbol{\Pi}\mathbf{X})\mathbf{W} = \boldsymbol{\Pi}(\mathbf{X}\mathbf{W})$
-for $\mathbf{W}_q, \mathbf{W}_k, \mathbf{W}_v$. The score matrix becomes
+for $\mathbf{W}\_q, \mathbf{W}\_k, \mathbf{W}\_v$. The score matrix becomes
 $\boldsymbol{\Pi} \mathbf{S} \boldsymbol{\Pi}^\top$. Because row-wise softmax
 commutes with row and column permutations,
 $\mathrm{softmax}(\boldsymbol{\Pi} \mathbf{S} \boldsymbol{\Pi}^\top) =
 \boldsymbol{\Pi}\\, \mathrm{softmax}(\mathbf{S})\\, \boldsymbol{\Pi}^\top$.
-Multiplying by the permuted values $\boldsymbol{\Pi}\mathbf{X}\mathbf{W}_v$
+Multiplying by the permuted values $\boldsymbol{\Pi}\mathbf{X}\mathbf{W}\_v$
 and using $\boldsymbol{\Pi}^\top \boldsymbol{\Pi} = \mathbf{I}$ yields
 $\boldsymbol{\Pi} f(\mathbf{X})$. Concatenating heads and applying
-$\mathbf{W}_o$ row-wise preserves equivariance. $\blacksquare$
+$\mathbf{W}\_o$ row-wise preserves equivariance. $\blacksquare$
 
 We verify permutation equivariance numerically on a four-head
 `MultiHeadAttention` layer:
@@ -78,18 +78,18 @@ $i$ attends over $i+1$ predecessors—an asymmetry exploited by *NoPE* below.
 ### Absolute Position Embeddings <a id="absolute-position-embeddings" name="absolute-position-embeddings"></a>
 
 The original Transformer (Vaswani et al., 2017) breaks
-permutation symmetry at the input by adding a position vector $\mathbf{p}_i
+permutation symmetry at the input by adding a position vector $\mathbf{p}\_i
 \in \mathbb{R}^d$ (row $i$ of $\mathbf{P}$) to each token embedding
-$\mathbf{x}_i$: shuffling tokens maps $\mathbf{X} + \mathbf{P}$ to
+$\mathbf{x}\_i$: shuffling tokens maps $\mathbf{X} + \mathbf{P}$ to
 $\boldsymbol{\Pi}\mathbf{X} + \mathbf{P} \neq
 \boldsymbol{\Pi}(\mathbf{X} + \mathbf{P})$.
 
 #### Learned Positions <a id="learned-positions" name="learned-positions"></a>
 
 Models such as BERT (Devlin et al., 2018) and GPT-2
-(Radford et al., 2019) treat $\mathbf{P} \in \mathbb{R}^{L_{\max}
+(Radford et al., 2019) treat $\mathbf{P} \in \mathbb{R}^{L\_{\max}
 \times d}$ as a trainable embedding table with one parameter row per position
-up to a fixed maximum length $L_{\max}$. Because rows beyond the training
+up to a fixed maximum length $L\_{\max}$. Because rows beyond the training
 context length never receive gradients, a learned table cannot extrapolate to
 unseen positions.
 
@@ -97,18 +97,18 @@ unseen positions.
 
 To define position vectors for arbitrary lengths without learned parameters,
 Vaswani et al. (2017) populate row $i$ of $\mathbf{P}$ with
-sines and cosines at $d/2$ geometrically spaced frequencies $\omega_m =
+sines and cosines at $d/2$ geometrically spaced frequencies $\omega\_m =
 10000^{-2m/d}$:
 
 $$
-p_{i, 2m} = \sin\left(\frac{i}{10000^{2m/d}}\right), \qquad p_{i, 2m+1} = \cos\left(\frac{i}{10000^{2m/d}}\right).
+p\_{i, 2m} = \sin\left(\frac{i}{10000^{2m/d}}\right), \qquad p\_{i, 2m+1} = \cos\left(\frac{i}{10000^{2m/d}}\right).
 $$
 
 <p align="right">(10.4.1)</p>
 
 <a id="eq_sinusoidal-def" name="eq_sinusoidal-def"></a>
 
-As $\omega_m$ decreases from $1$ radian per token ($m = 0$) toward $10^{-4}$
+As $\omega\_m$ decreases from $1$ radian per token ($m = 0$) toward $10^{-4}$
 ($m = d/2 - 1$), the column pairs act as a continuous analog of a binary
 counter: low-index columns oscillate rapidly to separate neighboring
 positions, while high-index columns vary slowly across broad regions.
@@ -144,27 +144,27 @@ offset $\delta$ applies a $2 \times 2$ rotation depending only on $\delta$ to
 each frequency pair $(2m, 2m+1)$:
 
 $$
-\begin{bmatrix} \cos(\delta \omega_m) & \sin(\delta \omega_m) \\\\ -\sin(\delta \omega_m) & \cos(\delta \omega_m) \end{bmatrix}
-\begin{bmatrix} p_{i, 2m} \\\\ p_{i, 2m+1} \end{bmatrix}
-= \begin{bmatrix} \sin\left((i+\delta) \omega_m\right) \\\\ \cos\left((i+\delta) \omega_m\right) \end{bmatrix}
-= \begin{bmatrix} p_{i+\delta, 2m} \\\\ p_{i+\delta, 2m+1} \end{bmatrix}.
+\begin{bmatrix} \cos(\delta \omega\_m) & \sin(\delta \omega\_m) \\\\ -\sin(\delta \omega\_m) & \cos(\delta \omega\_m) \end{bmatrix}
+\begin{bmatrix} p\_{i, 2m} \\\\ p\_{i, 2m+1} \end{bmatrix}
+= \begin{bmatrix} \sin\left((i+\delta) \omega\_m\right) \\\\ \cos\left((i+\delta) \omega\_m\right) \end{bmatrix}
+= \begin{bmatrix} p\_{i+\delta, 2m} \\\\ p\_{i+\delta, 2m+1} \end{bmatrix}.
 $$
 
 <p align="right">(10.4.2)</p>
 
 <a id="eq_sinusoidal-rotation" name="eq_sinusoidal-rotation"></a>
 
-However, because $\mathbf{p}_i$ is *added* to $\mathbf{x}_i$, the bilinear
-attention score with $\mathbf{A} = \mathbf{W}_q \mathbf{W}_k^\top /
-\sqrt{d_h}$ expands into four terms:
+However, because $\mathbf{p}\_i$ is *added* to $\mathbf{x}\_i$, the bilinear
+attention score with $\mathbf{A} = \mathbf{W}\_q \mathbf{W}\_k^\top /
+\sqrt{d\_h}$ expands into four terms:
 
 $$
 \begin{aligned}
-(\mathbf{x}_i + \mathbf{p}_i)^\top \mathbf{A}\\, (\mathbf{x}_j + \mathbf{p}_j)
-&= \underbrace{\mathbf{x}_i^\top \mathbf{A}\\, \mathbf{x}_j}_{\textrm{content--content}}
-+ \underbrace{\mathbf{x}_i^\top \mathbf{A}\\, \mathbf{p}_j}_{\textrm{content--position}} \\
-&\quad + \underbrace{\mathbf{p}_i^\top \mathbf{A}\\, \mathbf{x}_j}_{\textrm{position--content}}
-+ \underbrace{\mathbf{p}_i^\top \mathbf{A}\\, \mathbf{p}_j}_{\textrm{position--position}}.
+(\mathbf{x}\_i + \mathbf{p}\_i)^\top \mathbf{A}\\, (\mathbf{x}\_j + \mathbf{p}\_j)
+&= \underbrace{\mathbf{x}\_i^\top \mathbf{A}\\, \mathbf{x}\_j}\_{\textrm{content--content}}
++ \underbrace{\mathbf{x}\_i^\top \mathbf{A}\\, \mathbf{p}\_j}\_{\textrm{content--position}} \\
+&\quad + \underbrace{\mathbf{p}\_i^\top \mathbf{A}\\, \mathbf{x}\_j}\_{\textrm{position--content}}
++ \underbrace{\mathbf{p}\_i^\top \mathbf{A}\\, \mathbf{p}\_j}\_{\textrm{position--position}}.
 \end{aligned}
 $$
 
@@ -173,8 +173,8 @@ $$
 <a id="eq_pos-four-terms" name="eq_pos-four-terms"></a>
 
 The two cross terms couple content with *absolute* position (varying when $i$
-and $j$ shift together), and even $\mathbf{p}_i^\top \mathbf{A}\\,
-\mathbf{p}_j$ depends purely on $j - i$ only if $\mathbf{A}$ is block-diagonal
+and $j$ shift together), and even $\mathbf{p}\_i^\top \mathbf{A}\\,
+\mathbf{p}\_j$ depends purely on $j - i$ only if $\mathbf{A}$ is block-diagonal
 with $2 \times 2$ scaled-rotation blocks (Exercise
 [Additive codes in the score](#ex_positional-information-additive-codes)).
 
@@ -185,27 +185,27 @@ transformations *multiplicatively* to queries and keys so that every score
 depends only on the relative offset $j - i$:
 
 $$
-(\mathbf{R}_i \mathbf{q})^\top (\mathbf{R}_j \mathbf{k}) = \mathbf{q}^\top \mathbf{R}_i^\top \mathbf{R}_j \mathbf{k} = \mathbf{q}^\top \mathbf{R}_{j-i} \mathbf{k} \quad \textrm{for all } i, j.
+(\mathbf{R}\_i \mathbf{q})^\top (\mathbf{R}\_j \mathbf{k}) = \mathbf{q}^\top \mathbf{R}\_i^\top \mathbf{R}\_j \mathbf{k} = \mathbf{q}^\top \mathbf{R}\_{j-i} \mathbf{k} \quad \textrm{for all } i, j.
 $$
 
 <p align="right">(10.4.4)</p>
 
 <a id="eq_rope-goal" name="eq_rope-goal"></a>
 
-Requiring $\mathbf{R}_i^\top \mathbf{R}_j = \mathbf{R}_{j-i}$ with full-rank
-$\mathbf{R}_0$ implies: (1) $\mathbf{R}_0 = \mathbf{I}$ (from $\mathbf{R}_0^\top
-\mathbf{R}_0 = \mathbf{R}_0$); (2) $\mathbf{R}_i^\top \mathbf{R}_i =
-\mathbf{I}$, so every $\mathbf{R}_i$ is orthogonal and norm-preserving; and
-(3) $\mathbf{R}_{i+j} = \mathbf{R}_i \mathbf{R}_j$, so $\mathbf{R}_i =
-\mathbf{R}_1^i$. In an appropriate orthonormal basis (absorbable into
-$\mathbf{W}_q, \mathbf{W}_k$), any orthogonal matrix $\mathbf{R}_1$ decomposes
-into $2 \times 2$ planar rotations. RoPE partitions the $d_h$ coordinates of
-each query and key into $d_h/2$ pairs and rotates pair $m$ at position $i$ by
-$i\omega_m$ with $\omega_m = 10000^{-2m/d_h}$ (Figure: Rotary embeddings rotate each two-dimensional feature pair of the…):
+Requiring $\mathbf{R}\_i^\top \mathbf{R}\_j = \mathbf{R}\_{j-i}$ with full-rank
+$\mathbf{R}\_0$ implies: (1) $\mathbf{R}\_0 = \mathbf{I}$ (from $\mathbf{R}\_0^\top
+\mathbf{R}\_0 = \mathbf{R}\_0$); (2) $\mathbf{R}\_i^\top \mathbf{R}\_i =
+\mathbf{I}$, so every $\mathbf{R}\_i$ is orthogonal and norm-preserving; and
+(3) $\mathbf{R}\_{i+j} = \mathbf{R}\_i \mathbf{R}\_j$, so $\mathbf{R}\_i =
+\mathbf{R}\_1^i$. In an appropriate orthonormal basis (absorbable into
+$\mathbf{W}\_q, \mathbf{W}\_k$), any orthogonal matrix $\mathbf{R}\_1$ decomposes
+into $2 \times 2$ planar rotations. RoPE partitions the $d\_h$ coordinates of
+each query and key into $d\_h/2$ pairs and rotates pair $m$ at position $i$ by
+$i\omega\_m$ with $\omega\_m = 10000^{-2m/d\_h}$ (Figure: Rotary embeddings rotate each two-dimensional feature pair of the…):
 
 $$
 \begin{aligned}
-\mathbf{R}_i &= \begin{bmatrix} R(i\omega_0) & & \\\\ & \ddots & \\\\ & & R(i\omega_{d_h/2-1}) \end{bmatrix}, \\
+\mathbf{R}\_i &= \begin{bmatrix} R(i\omega\_0) & & \\\\ & \ddots & \\\\ & & R(i\omega\_{d\_h/2-1}) \end{bmatrix}, \\
 R(\alpha) &= \begin{bmatrix} \cos\alpha & -\sin\alpha \\\\ \sin\alpha & \cos\alpha \end{bmatrix}.
 \end{aligned}
 $$
@@ -218,7 +218,7 @@ Values are not rotated, ensuring that the layer's output remains invariant to
 global position shifts. RoPE is the standard positional encoding in modern
 open-weights language models.
 
-![Rotary embeddings rotate each two-dimensional feature pair of the query and the key by an angle proportional to position. Shifting both positions by the same amount, here by 3, rotates both vectors together and leaves the angle between them ($2\theta + \varphi$ in both panels), and hence the attention score, unchanged. Here $\theta = \omega_m$ is the angle by which pair $m$ turns per position, and $\varphi$ is the angle between the unrotated query and key.](img/mdl-attention-rope-rotation.svg)
+![Rotary embeddings rotate each two-dimensional feature pair of the query and the key by an angle proportional to position. Shifting both positions by the same amount, here by 3, rotates both vectors together and leaves the angle between them ($2\theta + \varphi$ in both panels), and hence the attention score, unchanged. Here $\theta = \omega\_m$ is the angle by which pair $m$ turns per position, and $\varphi$ is the angle between the unrotated query and key.](img/mdl-attention-rope-rotation.svg)
 
 <a id="fig_rope-rotation" name="fig_rope-rotation"></a>
 
@@ -278,14 +278,14 @@ Two additional schemes leave token, query, and key vectors untouched:
   scores in head $h \in \\{1, \ldots, H\\}$:
 
   $$
-  \mathrm{score}_{ij} = \frac{\mathbf{q}_i^\top \mathbf{k}_j}{\sqrt{d_h}} - m_h\\,(i - j), \qquad m_h = 2^{-8h/H}.
+  \mathrm{score}\_{ij} = \frac{\mathbf{q}\_i^\top \mathbf{k}\_j}{\sqrt{d\_h}} - m\_h\\,(i - j), \qquad m\_h = 2^{-8h/H}.
   $$
 
   <p align="right">(10.4.6)</p>
 
 <a id="eq_alibi-def" name="eq_alibi-def"></a>
 
-  The geometric slopes $m_h$ (e.g., $1/4, 1/16, 1/64, 1/256$ for $H = 4$)
+  The geometric slopes $m\_h$ (e.g., $1/4, 1/16, 1/64, 1/256$ for $H = 4$)
   equip different heads with different recency horizons and require no fixed
   table size.
 * **NoPE** (*No Positional Encoding*,
@@ -302,7 +302,7 @@ evaluate perplexity at lengths $128$, $256$, and $512$.
 #### The Language Model TinyCharLM <a id="subsec_tinycharlm" name="subsec_tinycharlm"></a>
 
 `TinyCharLM` embeds 256 byte values into width $d = 128$, applies two causal
-self-attention blocks ($H = 4$ heads of width $d_h = 32$, with no MLP or
+self-attention blocks ($H = 4$ heads of width $d\_h = 32$, with no MLP or
 normalization layers so position enters exclusively through `pos`), and
 projects back to byte logits via tied embedding weights
 (Press & Wolf, 2017).
@@ -370,7 +370,7 @@ def embed(self, X):
 ```
 
 In `attend`, RoPE rotates queries and keys, whereas ALiBi adds the distance
-bias $-m_h(i - j)$ to the pre-softmax scores:
+bias $-m\_h(i - j)$ to the pre-softmax scores:
 
 <a id="positional-information-an-attention-only-language-model-2" name="positional-information-an-attention-only-language-model-2"></a>
 
@@ -549,8 +549,8 @@ keys, not necessarily that it extracts long-range information from them.
 #### Extending a Trained Model's Context <a id="subsec_pos-context-extension" name="subsec_pos-context-extension"></a>
 
 Why does RoPE break beyond the training length $L = 128$, and how can we
-repair it? For head width $d_h = 32$, the $16$ coordinate pairs have periods
-$2\pi / \omega_m = 2\pi \cdot 10000^{m/16}$. The first $6$ *fast* pairs have
+repair it? For head width $d\_h = 32$, the $16$ coordinate pairs have periods
+$2\pi / \omega\_m = 2\pi \cdot 10000^{m/16}$. The first $6$ *fast* pairs have
 periods $\le 112 \lt  128$ and already complete full rotations within the
 training window; the remaining $10$ *slow* pairs have periods from $199$ to
 $35{,}000$ and rotate into unseen angular regions at $n = 512$.
@@ -561,7 +561,7 @@ $[0, 128)$. However, scaling the fast pairs without fine-tuning destroys the
 local phase differences used to distinguish neighboring bytes. Leaving the
 fast pairs untouched and scaling *only* the slow pairs—the core idea behind
 *YaRN* (Peng et al., 2024) and *NTK-aware scaling* (which
-increases the base $b \mapsto b\\, s^{d_h/(d_h - 2)}$)—recovers most of the
+increases the base $b \mapsto b\\, s^{d\_h/(d\_h - 2)}$)—recovers most of the
 extrapolation perplexity at zero training cost:
 
 <a id="positional-information-extending-a-trained-model-s-context" name="positional-information-extending-a-trained-model-s-context"></a>
@@ -596,26 +596,26 @@ length eliminates the remaining gap (Exercise
 
 ### Summary <a id="summary-4" name="summary-4"></a>
 
-Unmasked self-attention is permutation equivariant, satisfying $f(\boldsymbol{\Pi} \mathbf{X}) = \boldsymbol{\Pi} f(\mathbf{X})$ for every token permutation $\boldsymbol{\Pi}$. Additive position embeddings (learned or sinusoidal) break this symmetry at the input, but introduce content–position cross terms tied to absolute indices and degrade beyond the training length. Requiring attention scores to depend solely on the relative offset $j - i$ forces orthogonal planar rotations on queries and keys (*RoPE*), whereas *ALiBi* subtracts a per-head linear distance penalty $-m_h(i - j)$. Beyond the training window, RoPE degrades specifically in low-frequency coordinate pairs whose wavelengths exceed the training length, and selectively interpolating those slow pairs while leaving high-frequency pairs intact restores long-context performance.
+Unmasked self-attention is permutation equivariant, satisfying $f(\boldsymbol{\Pi} \mathbf{X}) = \boldsymbol{\Pi} f(\mathbf{X})$ for every token permutation $\boldsymbol{\Pi}$. Additive position embeddings (learned or sinusoidal) break this symmetry at the input, but introduce content–position cross terms tied to absolute indices and degrade beyond the training length. Requiring attention scores to depend solely on the relative offset $j - i$ forces orthogonal planar rotations on queries and keys (*RoPE*), whereas *ALiBi* subtracts a per-head linear distance penalty $-m\_h(i - j)$. Beyond the training window, RoPE degrades specifically in low-frequency coordinate pairs whose wavelengths exceed the training length, and selectively interpolating those slow pairs while leaving high-frequency pairs intact restores long-context performance.
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
-1. <a id="ex_positional-information-distinct-positions-distinct-codes" name="ex_positional-information-distinct-positions-distinct-codes"></a>**Distinct positions, distinct codes.** Let $\mathbf{p}_i$ be row $i$ of
+1. <a id="ex_positional-information-distinct-positions-distinct-codes" name="ex_positional-information-distinct-positions-distinct-codes"></a>**Distinct positions, distinct codes.** Let $\mathbf{p}\_i$ be row $i$ of
    the sinusoidal table [Eq. 10.4.1](#eq_sinusoidal-def) of width $d$, with the
-   frequencies $\omega_m = 1/10000^{2m/d}$.
+   frequencies $\omega\_m = 1/10000^{2m/d}$.
     1. Show that
-       $$\mathbf{p}_i^\top \mathbf{p}_{i+\delta} = \sum_{m=0}^{d/2-1} \cos(\delta\\,\omega_m),$$
-       derive $\\|\mathbf{p}_i - \mathbf{p}_{i+\delta}\\|^2$ from it, and
+       $$\mathbf{p}\_i^\top \mathbf{p}\_{i+\delta} = \sum\_{m=0}^{d/2-1} \cos(\delta\\,\omega\_m),$$
+       derive $\\|\mathbf{p}\_i - \mathbf{p}\_{i+\delta}\\|^2$ from it, and
        conclude that both quantities depend on the offset $\delta$ alone.
-    1. Conclude that $\mathbf{p}_i = \mathbf{p}_{i'}$ only if
-       $(i - i')\\,\omega_m$ is a multiple of $2\pi$ for every $m$, and that
+    1. Conclude that $\mathbf{p}\_i = \mathbf{p}\_{i'}$ only if
+       $(i - i')\\,\omega\_m$ is a multiple of $2\pi$ for every $m$, and that
        no two distinct integer positions share a row, whatever the value of
        `max_len`.
     1. The fastest pair has period $2\pi$, so it nearly repeats at integer
        offsets close to multiples of $2\pi$. Find the offset $\delta \lt  512$
        at which its angle comes closest to a multiple of $2\pi$, and give
        the residual angle. For $d = 32$, compare
-       $\\|\mathbf{p}_i - \mathbf{p}_{i+\delta}\\|$ at this offset with its
+       $\\|\mathbf{p}\_i - \mathbf{p}\_{i+\delta}\\|$ at this offset with its
        value at $\delta = 1$, say which pairs keep the two positions of the
        near repeat apart, and relate the answer to the binary counting
        of [Sinusoidal Encodings](#subsec_pos-sinusoidal).
@@ -623,17 +623,17 @@ Unmasked self-attention is permutation equivariant, satisfying $f(\boldsymbol{\P
 1. <a id="ex_positional-information-additive-codes" name="ex_positional-information-additive-codes"></a>**Additive codes in the score.** With the additive encoding of
    [Sinusoidal Encodings](#subsec_pos-sinusoidal), a first-layer head scores the inputs at
    positions $i$ and $j$ by the four terms of [Eq. 10.4.3](#eq_pos-four-terms),
-   with $\mathbf{A} = \mathbf{W}_q \mathbf{W}_k^\top / \sqrt{d_h}$.
+   with $\mathbf{A} = \mathbf{W}\_q \mathbf{W}\_k^\top / \sqrt{d\_h}$.
     1. Let $\mathbf{J}$ be the rotation of the plane by $\pi/2$. Using
        [Eq. 10.4.2](#eq_sinusoidal-rotation), show that the position--position
-       term $\mathbf{p}_i^\top \mathbf{A}\\, \mathbf{p}_j$ depends only on
+       term $\mathbf{p}\_i^\top \mathbf{A}\\, \mathbf{p}\_j$ depends only on
        $j - i$ when $\mathbf{A}$ is block diagonal with $2 \times 2$ blocks
-       $a_m \mathbf{I} + b_m \mathbf{J}$, one per frequency pair. Exercise [Distinct positions, distinct codes](#ex_positional-information-distinct-positions-distinct-codes)
+       $a\_m \mathbf{I} + b\_m \mathbf{J}$, one per frequency pair. Exercise [Distinct positions, distinct codes](#ex_positional-information-distinct-positions-distinct-codes)
        treats $\mathbf{A} = \mathbf{I}$. Then show that a single nonzero
        entry of $\mathbf{A}$ that couples two different frequency pairs
        destroys this property.
     1. Determine when the content--position term
-       $\mathbf{x}_i^\top \mathbf{A}\\, \mathbf{p}_j$ is unchanged for every
+       $\mathbf{x}\_i^\top \mathbf{A}\\, \mathbf{p}\_j$ is unchanged for every
        shift of $j$. Use the answer to explain the score change of the
        additive encoding in the shift test of [Rotary Position Embeddings](#subsec_pos-rope),
        and why RoPE has no content--position term.
@@ -663,7 +663,7 @@ Unmasked self-attention is permutation equivariant, satisfying $f(\boldsymbol{\P
    $\mathbf{B} \in \mathbb{R}^{n \times n}$ is added to the score matrix
    $\mathbf{S}$ of the proof before the softmax, so that the self-attention
    layer ([Section 10.3](16_chapter_attention-01-queries-keys-and-values.md#sec_multihead-attention)) computes
-   $\mathrm{softmax}(\mathbf{S} + \mathbf{B})\\, \mathbf{X}\mathbf{W}_v$.
+   $\mathrm{softmax}(\mathbf{S} + \mathbf{B})\\, \mathbf{X}\mathbf{W}\_v$.
     1. Show that the proposition still holds for every permutation matrix
        $\boldsymbol{\Pi}$ with $\boldsymbol{\Pi}^\top \mathbf{B}
        \boldsymbol{\Pi} = \mathbf{B}$.
@@ -671,32 +671,32 @@ Unmasked self-attention is permutation equivariant, satisfying $f(\boldsymbol{\P
        permutation, and describe how each of them changes the attention
        weights.
     1. Without the causal mask, the ALiBi bias of [Eq. 10.4.6](#eq_alibi-def)
-       extends symmetrically to $B_{ij} = -m_h\\,|i - j|$. Determine the
+       extends symmetrically to $B\_{ij} = -m\_h\\,|i - j|$. Determine the
        permutations that preserve this matrix, and state what the result
        implies for an unmasked layer that receives this bias and no other
        positional signal. Explain why the causal ALiBi of
        [Eq. 10.4.6](#eq_alibi-def) does not share this symmetry.
 
 1. <a id="ex_positional-information-offset-preference-rope" name="ex_positional-information-offset-preference-rope"></a>**Offset preference in RoPE.** ● Split a query $\mathbf{q}$ and a key
-   $\mathbf{k}$ into the $d_h/2$ two-dimensional pairs $\mathbf{q}^{(m)},
+   $\mathbf{k}$ into the $d\_h/2$ two-dimensional pairs $\mathbf{q}^{(m)},
    \mathbf{k}^{(m)} \in \mathbb{R}^2$ on which [Eq. 10.4.5](#eq_rope-def) acts,
    and let $\delta = j - i$ be the offset of the key position $j$ from the
    query position $i$.
     1. Show that the RoPE score [Eq. 10.4.4](#eq_rope-goal) equals
-       $$\sum_{m=0}^{d_h/2-1} \\|\mathbf{q}^{(m)}\\|\\, \\|\mathbf{k}^{(m)}\\| \cos(\delta\\,\omega_m - \psi_m),$$
-       where $\psi_m$ is the angle from $\mathbf{k}^{(m)}$ to
+       $$\sum\_{m=0}^{d\_h/2-1} \\|\mathbf{q}^{(m)}\\|\\, \\|\mathbf{k}^{(m)}\\| \cos(\delta\\,\omega\_m - \psi\_m),$$
+       where $\psi\_m$ is the angle from $\mathbf{k}^{(m)}$ to
        $\mathbf{q}^{(m)}$ (the $\varphi$ of Figure: Rotary embeddings rotate each two-dimensional feature pair of the…
        with the opposite sign).
-    1. Choose the angles $\psi_m$ so that every pair contributes its
+    1. Choose the angles $\psi\_m$ so that every pair contributes its
        maximum at the offset $\delta = -1$, the previous token. With all
        products $\\|\mathbf{q}^{(m)}\\|\\, \\|\mathbf{k}^{(m)}\\|$ equal to $c$,
        show that the score, as a function of $\delta$, is $c$ times a
-       shifted copy of the dot product $\mathbf{p}_i^\top
-       \mathbf{p}_{i+\delta}$ of Exercise [Distinct positions, distinct codes](#ex_positional-information-distinct-positions-distinct-codes) for a sinusoidal table of width
-       $d_h$.
-    1. Take $d_h = 32$ and the query at position 127, which attends to the
+       shifted copy of the dot product $\mathbf{p}\_i^\top
+       \mathbf{p}\_{i+\delta}$ of Exercise [Distinct positions, distinct codes](#ex_positional-information-distinct-positions-distinct-codes) for a sinusoidal table of width
+       $d\_h$.
+    1. Take $d\_h = 32$ and the query at position 127, which attends to the
        offsets $\delta = -127, \ldots, 0$. Let the attention logits equal
-       these scores, with the factor $1/\sqrt{d_h}$ absorbed into $c$. Find
+       these scores, with the factor $1/\sqrt{d\_h}$ absorbed into $c$. Find
        the $c$ at which the offset $-1$ receives half of the softmax
        weight, and identify the offsets that compete most with it. Which
        pairs set the gap between the score at $-1$ and the scores at its
@@ -708,16 +708,16 @@ Unmasked self-attention is permutation equivariant, satisfying $f(\boldsymbol{\P
    result, adds the base change of NTK-aware scaling, and completes the
    recipe with a fine-tune.
     1. Show that a pair that completes a full rotation within the training
-       offsets 0 to 127 has already met, to within $\omega_m/2$ modulo
+       offsets 0 to 127 has already met, to within $\omega\_m/2$ modulo
        $2\pi$, every angle that a longer offset produces. Compute the gap
        of Exercise [Offset preference in RoPE](#ex_positional-information-offset-preference-rope)
        between the score at offset $-1$ and the scores at its neighbors for
-       $d_h = 32$, before the rescaling, after the uniform rescaling by
+       $d\_h = 32$, before the rescaling, after the uniform rescaling by
        $128/512$, and after the rescaling of only the pairs whose period
        exceeds 128 positions. Relate the result to the perplexities at
        context 128 in the cell.
-    1. Show that the base $b' = b\\, s^{d_h/(d_h-2)}$ leaves $\omega_0$
-       unchanged and divides $\omega_{d_h/2-1}$ by $s$. Set `rope_base` of
+    1. Show that the base $b' = b\\, s^{d\_h/(d\_h-2)}$ leaves $\omega\_0$
+       unchanged and divides $\omega\_{d\_h/2-1}$ by $s$. Set `rope_base` of
        `models['rope']` to this base for $s = 4$, evaluate at 128, 256,
        and 512 without training, and compare with the two rescalings of
        the cell.
@@ -773,13 +773,13 @@ from torch.nn.attention import SDPBackend, sdpa_kernel
 #### Counting FLOPs <a id="counting-flops" name="counting-flops"></a>
 
 For a multi-head self-attention layer of width $d$ with $H$ heads of width
-$d_h = d/H$ over $n$ tokens, the multi-head complexity count
+$d\_h = d/H$ over $n$ tokens, the multi-head complexity count
 ([Section 10.3](16_chapter_attention-01-queries-keys-and-values.md#sec_multihead-attention)) together with the
 row-wise softmax gives
 
 $$
-\underbrace{8 n d^2}_{\textrm{projections}} \\;+\\;
-\underbrace{4 n^2 d}_{\textrm{scores and mixing}} \\;+\\; O(Hn^2)
+\underbrace{8 n d^2}\_{\textrm{projections}} \\;+\\;
+\underbrace{4 n^2 d}\_{\textrm{scores and mixing}} \\;+\\; O(Hn^2)
 \quad \textrm{FLOPs}.
 $$
 
@@ -787,8 +787,8 @@ $$
 
 <a id="eq_attn-layer-flops" name="eq_attn-layer-flops"></a>
 
-The quadratic $4n^2 d$ term ($2n^2 d_h$ for $\mathbf{Q}\mathbf{K}^\top$ and
-$2n^2 d_h$ for $\mathbf{A}\mathbf{V}$ across $H$ heads) overtakes the linear
+The quadratic $4n^2 d$ term ($2n^2 d\_h$ for $\mathbf{Q}\mathbf{K}^\top$ and
+$2n^2 d\_h$ for $\mathbf{A}\mathbf{V}$ across $H$ heads) overtakes the linear
 $8nd^2$ projection term once $n \gt  2d$. For GPT-2 small ($d = 768$, $n =
 1{,}024$), projections still dominate; for a model with $d = 4{,}096$ at
 $n = 131{,}072$, $n / (2d) = 16$, so scoring and mixing require $16\times$ as
@@ -803,14 +803,14 @@ At long contexts, memory often becomes the bottleneck before arithmetic. A
 naive implementation materializes both the $n \times n$ score matrix and its
 $n \times n$ softmax weight matrix, consuming $8n^2$ bytes per head and
 sequence in float32 (versus $O(nd)$ for projections). For one head of width
-$d_h = 64$ at $n = 8{,}192$, $\mathbf{Q}, \mathbf{K}, \mathbf{V}$ occupy just
+$d\_h = 64$ at $n = 8{,}192$, $\mathbf{Q}, \mathbf{K}, \mathbf{V}$ occupy just
 6 MiB together while the two $n \times n$ buffers consume 512 MiB; at $n =
 131{,}072$, a single float32 attention matrix would require 64 GiB. During
 training, saving attention weights across all 12 layers and 12 heads of GPT-2
 small at $n = 8{,}192$ would require $144 \times 256\textrm{ MiB} = 36\textrm{
 GiB}$ per sequence.
 
-We verify the $8n^2$-byte scratch footprint on one float32 head ($d_h = 64$)
+We verify the $8n^2$-byte scratch footprint on one float32 head ($d\_h = 64$)
 using `d2l.peak_memory` ([Section 5.7](10_chapter_builders-guide.md#sec_use_gpu)):
 
 <a id="attention-at-scale-counting-memory-1" name="attention-at-scale-counting-memory-1"></a>
@@ -853,25 +853,25 @@ for n in [2048, 4096, 8192, 16384]:
 
 #### Blockwise Online Softmax <a id="blockwise-online-softmax" name="blockwise-online-softmax"></a>
 
-At first glance, the softmax denominator $\sum_{j'} \exp(a_{j'})$ and the
-numerical-stability row maximum $\max_{j'} a_{j'}$
+At first glance, the softmax denominator $\sum\_{j'} \exp(a\_{j'})$ and the
+numerical-stability row maximum $\max\_{j'} a\_{j'}$
 ([A Stable Cross-Entropy Loss](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax-implementation-revisited)) appear to require all $n$
 scores before any value can be weighted. *Online softmax*
 (Milakov & Gimelshein, 2018) avoids this two-pass requirement by
 processing keys in blocks of size $c$ and maintaining three running statistics
 per query: the running maximum score $m$, the running denominator sum $s =
-\sum_j e^{a_j - m}$, and the unnormalized output accumulator $\mathbf{o} =
-\sum_j e^{a_j - m} \mathbf{v}_j$.
+\sum\_j e^{a\_j - m}$, and the unnormalized output accumulator $\mathbf{o} =
+\sum\_j e^{a\_j - m} \mathbf{v}\_j$.
 
-When a new block of scores $\\{a_j\\}$ and values $\\{\mathbf{v}_j\\}$ arrives,
-updating the running maximum to $m' = \max(m, \max_j a_j)$ requires rescaling
+When a new block of scores $\\{a\_j\\}$ and values $\\{\mathbf{v}\_j\\}$ arrives,
+updating the running maximum to $m' = \max(m, \max\_j a\_j)$ requires rescaling
 the previously accumulated sum $s$ and output $\mathbf{o}$ by $e^{m - m'}$:
 
 $$
 \begin{aligned}
-m' &= \max\big(m, \max_j a_j\big), \\
-s' &= s\\, e^{m - m'} + \sum\nolimits_j e^{a_j - m'}, \\
-\mathbf{o}' &= \mathbf{o}\\, e^{m - m'} + \sum\nolimits_j e^{a_j - m'}\\, \mathbf{v}_j.
+m' &= \max\big(m, \max\_j a\_j\big), \\
+s' &= s\\, e^{m - m'} + \sum\nolimits\_j e^{a\_j - m'}, \\
+\mathbf{o}' &= \mathbf{o}\\, e^{m - m'} + \sum\nolimits\_j e^{a\_j - m'}\\, \mathbf{v}\_j.
 \end{aligned}
 $$
 
@@ -989,7 +989,7 @@ backpropagation.
 
 We benchmark the framework-provided fused FlashAttention kernel
 against `causal_attention` on $B = 2$
-sequences, $H = 8$ heads, $d_h = 64$, and $n = 8{,}192$ in float16. Including
+sequences, $H = 8$ heads, $d\_h = 64$, and $n = 8{,}192$ in float16. Including
 an unmasked fused run separates the $O(n^2)$ HBM-traffic speedup from the
 $\sim 1.5\times$ speedup of skipping upper-triangular causal tiles:
 
@@ -1037,14 +1037,14 @@ Dense self-attention requires $8nd^2 + 4n^2d$ FLOPs per layer, so its quadratic 
     1. Compute the four softmax weights directly, and check that they give
        the same output.
     1. After the last block, form $\ell = m + \log s$ and recompute each of
-       the four weights as $e^{a_j - \ell}$ from its score alone. Check that
+       the four weights as $e^{a\_j - \ell}$ from its score alone. Check that
        they agree with the weights of the previous part and sum to one, and
        explain why a fused kernel's backward pass can keep $\ell$ instead of
        $m$ and $s$.
 
 1. <a id="ex_attention-at-scale-running-maximum" name="ex_attention-at-scale-running-maximum"></a>[code] **The running maximum.** Remove the running maximum from
    `chunked_attention`, so that the state accumulates plain sums of
-   $e^{a_j}$. Run the result with $\mathbf{Q}$, $\mathbf{K}$, $\mathbf{V}$
+   $e^{a\_j}$. Run the result with $\mathbf{Q}$, $\mathbf{K}$, $\mathbf{V}$
    and the state $s$, $\mathbf{O}$ in float16, on queries scaled up by a
    factor of $10$.
     1. Before running, compute the largest exponent $x$ for which $e^x$ is
@@ -1054,7 +1054,7 @@ Dense self-attention requires $8nd^2 + 4n^2d$ FLOPs per layer, so its quadratic 
     1. Run the modified function, and report at which operation the first
        infinite or undefined value appears.
     1. Explain why carrying $m$ bounds every exponent by zero. A term
-       $e^{a_j - m'}$ that is smaller than the smallest positive float16
+       $e^{a\_j - m'}$ that is smaller than the smallest positive float16
        number rounds to zero. Bound the total contribution of such terms to
        $s$, relative to the term of the largest score, for a row of $n$
        keys.
@@ -1066,10 +1066,10 @@ Dense self-attention requires $8nd^2 + 4n^2d$ FLOPs per layer, so its quadratic 
        $\mathbf{O}$ for that query through both iterations, and show that
        the final output is still exact.
 
-1. **Merging partial states.** Fix one query with scores $a_j$ and values
-   $\mathbf{v}_j$. For a set $B$ of keys, call the triple $(m_B, s_B,
-   \mathbf{o}_B)$ that [Eq. 10.5.2](#eq_online-softmax) produces from the keys in
-   $B$ alone the partial state of $B$, so that $\mathbf{o}_B / s_B$ is the
+1. **Merging partial states.** Fix one query with scores $a\_j$ and values
+   $\mathbf{v}\_j$. For a set $B$ of keys, call the triple $(m\_B, s\_B,
+   \mathbf{o}\_B)$ that [Eq. 10.5.2](#eq_online-softmax) produces from the keys in
+   $B$ alone the partial state of $B$, so that $\mathbf{o}\_B / s\_B$ is the
    attention output restricted to $B$.
     1. Derive the partial state of $B \cup B'$ for disjoint sets $B$ and
        $B'$ from the two partial states, and show that
@@ -1077,21 +1077,21 @@ Dense self-attention requires $8nd^2 + 4n^2d$ FLOPs per layer, so its quadratic 
        single block.
     1. Show that this merge is associative and commutative. Conclude that
        the key blocks can be processed in any order, or in parallel and
-       merged in a tree of depth $\lceil \log_2 (n/c) \rceil$ for blocks of
+       merged in a tree of depth $\lceil \log\_2 (n/c) \rceil$ for blocks of
        $c$ keys, and explain why this matters when a single query attends
        to a long cache during generation.
-    1. Replace the pair $(m_B, s_B)$ by the single number $\ell_B = m_B +
-       \log s_B$ and the triple by $(\ell_B, \bar{\mathbf{o}}_B)$ with
-       $\bar{\mathbf{o}}_B = \mathbf{o}_B / s_B$. Express the merged
+    1. Replace the pair $(m\_B, s\_B)$ by the single number $\ell\_B = m\_B +
+       \log s\_B$ and the triple by $(\ell\_B, \bar{\mathbf{o}}\_B)$ with
+       $\bar{\mathbf{o}}\_B = \mathbf{o}\_B / s\_B$. Express the merged
        $\ell$ and $\bar{\mathbf{o}}$ in these terms, and show that
        $\bar{\mathbf{o}}$ is a convex combination of
-       $\bar{\mathbf{o}}_B$ and $\bar{\mathbf{o}}_{B'}$ whose weights
-       depend only on $\ell_B$ and $\ell_{B'}$.
+       $\bar{\mathbf{o}}\_B$ and $\bar{\mathbf{o}}\_{B'}$ whose weights
+       depend only on $\ell\_B$ and $\ell\_{B'}$.
 
 1. <a id="ex_attention-at-scale-arithmetic-intensity" name="ex_attention-at-scale-arithmetic-intensity"></a>**Arithmetic intensity of attention.** Consider one head with $n$
-   queries and keys of width $d_h$ and values of width $d_v$. Its two matrix
+   queries and keys of width $d\_h$ and values of width $d\_v$. Its two matrix
    products, $\mathbf{Q}\mathbf{K}^\top$ and the product of the weights with
-   $\mathbf{V}$, cost $2n^2 d_h$ and $2n^2 d_v$ floating-point operations,
+   $\mathbf{V}$, cost $2n^2 d\_h$ and $2n^2 d\_v$ floating-point operations,
    and the softmax costs a few operations per score.
     1. Suppose that the score matrix is written to memory once and read
        once by the softmax, whose output is written once and read once by
@@ -1099,13 +1099,13 @@ Dense self-attention requires $8nd^2 + 4n^2d$ FLOPs per layer, so its quadratic 
        these four passes, and by reading $\mathbf{Q}$, $\mathbf{K}$,
        $\mathbf{V}$ and writing the output.
     1. Neglecting the softmax arithmetic, form the ratio of operations to
-       bytes and let $n \to \infty$ at fixed $d_h$ and $d_v$. Show that the
-       limit is $(d_h + d_v)/8$, and state how the softmax arithmetic
+       bytes and let $n \to \infty$ at fixed $d\_h$ and $d\_v$. Show that the
+       limit is $(d\_h + d\_v)/8$, and state how the softmax arithmetic
        changes it.
     1. Redo the limit for inputs and scores in a 16-bit format. Take the
        16-bit throughput and the memory bandwidth of an H100 or a B200 from
        [Table: Four widely deployed GPUs](19_chapter_computational-performance.md#tab_gpu_specs), compute the ratio of operations per byte,
-       and decide whether attention with $d_h = d_v = 64$ is limited by
+       and decide whether attention with $d\_h = d\_v = 64$ is limited by
        arithmetic or by memory traffic on it.
 
 1. <a id="ex_attention-at-scale-tiled-traffic" name="ex_attention-at-scale-tiled-traffic"></a>**Traffic of a tiled schedule.** ● By Exercise
@@ -1116,22 +1116,22 @@ Dense self-attention requires $8nd^2 + 4n^2d$ FLOPs per layer, so its quadratic 
    in $n$.
     1. Suppose that `chunked_attention` runs one operation at a time, each
        reading its inputs from main memory and writing its output back.
-       Count, as functions of $n$, $c$, and $d_h$, the floats moved for the
+       Count, as functions of $n$, $c$, and $d\_h$, the floats moved for the
        score stripes, the floats moved for $\mathbf{Q}$ and the accumulator
        $\mathbf{O}$, and the number of operations launched. Which of these
        quantities does chunking reduce relative to the naive layer?
     1. A fused kernel instead holds a tile of $b$ queries, their output
        accumulator, and one tile each of $b$ keys and $b$ values in a fast
-       memory of $M$ floats, so that $4bd_h \leq M$; the scores of a tile
+       memory of $M$ floats, so that $4bd\_h \leq M$; the scores of a tile
        and the running $m$ and $s$ stay in fast memory as well. It loads
        each query tile once, streams
        all key and value tiles past it, and writes each output tile once.
-       Show that its traffic beyond the linear terms is $2n^2 d_h / b$
+       Show that its traffic beyond the linear terms is $2n^2 d\_h / b$
        floats and that the largest admissible tile gives
-       $\Theta(n^2 d_h^2 / M)$, the bound that
+       $\Theta(n^2 d\_h^2 / M)$, the bound that
        Dao et al. (2022) prove for FlashAttention.
     1. Compute the ratio of the fused traffic to the naive traffic for
-       $d_h \in \\{64, 128, 256\\}$ with $M = 2^{16}$, and state how the head
+       $d\_h \in \\{64, 128, 256\\}$ with $M = 2^{16}$, and state how the head
        width limits the benefit of tiling.
 
 [Discussions](https://d2l.discourse.group/t/36772)
@@ -1151,9 +1151,9 @@ $O(n)$:
    restricts each query to its $w$ most recent keys, reducing per-layer work
    to $O(nw)$ and bounding the key--value cache at $w$ tokens.
 2. **Linear attention** (Katharopoulos et al., 2020) replaces
-   the softmax kernel $\exp(\mathbf{q}^\top\mathbf{k}/\sqrt{d_h})$ with a
+   the softmax kernel $\exp(\mathbf{q}^\top\mathbf{k}/\sqrt{d\_h})$ with a
    factorized kernel $\phi(\mathbf{q})^\top \phi(\mathbf{k})$, allowing keys
-   and values to be accumulated into a fixed-size $d_h \times d_v$ recurrent
+   and values to be accumulated into a fixed-size $d\_h \times d\_v$ recurrent
    state matrix.
 
 Both approaches compute a different function from dense softmax attention.
@@ -1322,7 +1322,7 @@ With $T = n / 128$ tile rows, the ratio of active causal tiles to active
 windowed tiles ($w = b = 128$) is $T(T + 1) / (2(2T - 1)) \approx T/4$,
 predicting a $64\times$ theoretical tile reduction at $n = 32{,}768$ ($T =
 256$). We benchmark both masks inside the same fused bfloat16 kernel across
-$n \in [512, 32{,}768]$ ($H = 32$ heads, $d_h = 64$):
+$n \in [512, 32{,}768]$ ($H = 32$ heads, $d\_h = 64$):
 
 <a id="attention-at-scale-the-price-of-attention-measured" name="attention-at-scale-the-price-of-attention-measured"></a>
 
@@ -1363,10 +1363,10 @@ whereas the interior tiles of the causal triangle run unmasked.
 
 Rather than restricting which pairs are scored, *linear attention*
 (Katharopoulos et al., 2020) replaces the exponential similarity
-$\exp(\mathbf{q}^\top\mathbf{k}/\sqrt{d_h})$ with a factorized kernel
+$\exp(\mathbf{q}^\top\mathbf{k}/\sqrt{d\_h})$ with a factorized kernel
 $K(\mathbf{q}, \mathbf{k}) = \phi(\mathbf{q})^\top \phi(\mathbf{k})$ using a
-nonnegative elementwise feature map $\phi: \mathbb{R}^{d_h} \to
-\mathbb{R}_+^{d_h}$. By the associativity of matrix multiplication,
+nonnegative elementwise feature map $\phi: \mathbb{R}^{d\_h} \to
+\mathbb{R}\_+^{d\_h}$. By the associativity of matrix multiplication,
 
 $$
 \bigl(\phi(\mathbf{Q})\\,\phi(\mathbf{K})^\top\bigr)\\,\mathbf{V}
@@ -1374,21 +1374,21 @@ $$
 $$
 
 avoiding the $n \times n$ matrix $\phi(\mathbf{Q})\phi(\mathbf{K})^\top$ in
-favor of a $d_h \times d_v$ summary matrix. Under a causal mask ($s \le t$),
-factoring $\phi(\mathbf{q}_t)^\top$ out of the numerator and denominator sums
+favor of a $d\_h \times d\_v$ summary matrix. Under a causal mask ($s \le t$),
+factoring $\phi(\mathbf{q}\_t)^\top$ out of the numerator and denominator sums
 yields
 
 $$
 \begin{aligned}
-\mathbf{o}_t^\top
-&= \frac{\sum_{s \leq t} \phi(\mathbf{q}_t)^\top \phi(\mathbf{k}_s)\\,
-        \mathbf{v}_s^\top}
-       {\sum_{s \leq t} \phi(\mathbf{q}_t)^\top \phi(\mathbf{k}_s)}
-= \frac{\phi(\mathbf{q}_t)^\top \mathbf{S}_t}
-       {\phi(\mathbf{q}_t)^\top \mathbf{z}_t}, \\
-\mathbf{S}_t &= \sum_{s \leq t} \phi(\mathbf{k}_s) \mathbf{v}_s^\top,
+\mathbf{o}\_t^\top
+&= \frac{\sum\_{s \leq t} \phi(\mathbf{q}\_t)^\top \phi(\mathbf{k}\_s)\\,
+        \mathbf{v}\_s^\top}
+       {\sum\_{s \leq t} \phi(\mathbf{q}\_t)^\top \phi(\mathbf{k}\_s)}
+= \frac{\phi(\mathbf{q}\_t)^\top \mathbf{S}\_t}
+       {\phi(\mathbf{q}\_t)^\top \mathbf{z}\_t}, \\
+\mathbf{S}\_t &= \sum\_{s \leq t} \phi(\mathbf{k}\_s) \mathbf{v}\_s^\top,
 \qquad
-\mathbf{z}_t = \sum_{s \leq t} \phi(\mathbf{k}_s).
+\mathbf{z}\_t = \sum\_{s \leq t} \phi(\mathbf{k}\_s).
 \end{aligned}
 $$
 
@@ -1398,13 +1398,13 @@ $$
 
 Following Katharopoulos et al. (2020), we choose $\phi(x) =
 \mathrm{elu}(x) + 1 \gt  0$ elementwise (with a small $\epsilon = 10^{-6}$ in
-the denominator against float32 underflow). The prefix sums $(\mathbf{S}_t,
-\mathbf{z}_t)$ satisfy the linear recurrence
+the denominator against float32 underflow). The prefix sums $(\mathbf{S}\_t,
+\mathbf{z}\_t)$ satisfy the linear recurrence
 
 $$
 \begin{aligned}
-\mathbf{S}_t &= \mathbf{S}_{t-1} + \phi(\mathbf{k}_t)\\, \mathbf{v}_t^\top, \\
-\mathbf{z}_t &= \mathbf{z}_{t-1} + \phi(\mathbf{k}_t),
+\mathbf{S}\_t &= \mathbf{S}\_{t-1} + \phi(\mathbf{k}\_t)\\, \mathbf{v}\_t^\top, \\
+\mathbf{z}\_t &= \mathbf{z}\_{t-1} + \phi(\mathbf{k}\_t),
 \end{aligned}
 $$
 
@@ -1412,11 +1412,11 @@ $$
 
 <a id="eq_linear-attn-recurrence" name="eq_linear-attn-recurrence"></a>
 
-turning causal attention into an RNN whose hidden state is a $d_h \times d_v$
+turning causal attention into an RNN whose hidden state is a $d\_h \times d\_v$
 associative memory matrix updated by outer products (a *fast weight
 programmer*, (Schlag et al., 2021)). We can evaluate
 [Eq. 10.6.1](#eq_linear-attn) either in parallel via cumulative sums (`cumsum`) or
-recurrently step by step in $O(d_h d_v)$ memory:
+recurrently step by step in $O(d\_h d\_v)$ memory:
 
 <a id="attention-at-scale-kernelizing-the-score-1" name="attention-at-scale-kernelizing-the-score-1"></a>
 
@@ -1448,19 +1448,19 @@ def linear_attention_recurrent(Q, K, V, eps=1e-6):
 #### Chunked Computation <a id="chunked-computation" name="chunked-computation"></a>
 
 During training on GPUs, materializing all $n$ intermediate matrices
-$\mathbf{S}_t \in \mathbb{R}^{d_h \times d_v}$ in `linear_attention_parallel`
-consumes $O(n d_h d_v)$ memory (256 MiB per head at $n = 16{,}384, d_h = d_v
+$\mathbf{S}\_t \in \mathbb{R}^{d\_h \times d\_v}$ in `linear_attention_parallel`
+consumes $O(n d\_h d\_v)$ memory (256 MiB per head at $n = 16{,}384, d\_h = d\_v
 = 64$), whereas `linear_attention_recurrent` executes $n$ sequential vector
 steps that underutilize GPU matrix cores. Partitioning the sequence into
 chunks of length $c$ (Yang et al., 2024) combines both: for a
-chunk starting at $t_0$ with pre-chunk state $(\mathbf{S}, \mathbf{z})$,
+chunk starting at $t\_0$ with pre-chunk state $(\mathbf{S}, \mathbf{z})$,
 
 $$
-\mathbf{o}_t^\top = \frac{\phi(\mathbf{q}_t)^\top \mathbf{S}
-  + \sum_{t_0 \le s \le t} \phi(\mathbf{q}_t)^\top\phi(\mathbf{k}_s)\\,
-    \mathbf{v}_s^\top}
-  {\phi(\mathbf{q}_t)^\top \mathbf{z}
-  + \sum_{t_0 \le s \le t} \phi(\mathbf{q}_t)^\top\phi(\mathbf{k}_s)},
+\mathbf{o}\_t^\top = \frac{\phi(\mathbf{q}\_t)^\top \mathbf{S}
+  + \sum\_{t\_0 \le s \le t} \phi(\mathbf{q}\_t)^\top\phi(\mathbf{k}\_s)\\,
+    \mathbf{v}\_s^\top}
+  {\phi(\mathbf{q}\_t)^\top \mathbf{z}
+  + \sum\_{t\_0 \le s \le t} \phi(\mathbf{q}\_t)^\top\phi(\mathbf{k}\_s)},
 $$
 
 <p align="right">(10.6.3)</p>
@@ -1468,7 +1468,7 @@ $$
 <a id="eq_linear-attn-chunked" name="eq_linear-attn-chunked"></a>
 
 so both intra-chunk attention ($c \times c$) and inter-chunk state propagation
-use dense matrix multiplications in $O(nc(d_h + d_v) + n d_h d_v)$ FLOPs and
+use dense matrix multiplications in $O(nc(d\_h + d\_v) + n d\_h d\_v)$ FLOPs and
 store only $n/c$ chunk states:
 
 <a id="attention-at-scale-chunked-computation-1" name="attention-at-scale-chunked-computation-1"></a>
@@ -1511,13 +1511,13 @@ print(f'recurrent state: {d_h}x{d_h} + {d_h} floats '
 
 #### Capacity and Sharpness <a id="capacity-and-sharpness" name="capacity-and-sharpness"></a>
 
-Compressing an arbitrary number of key--value pairs into a $d_h \times d_v$
+Compressing an arbitrary number of key--value pairs into a $d\_h \times d\_v$
 state matrix incurs two fundamental costs:
 
-1. **Finite associative capacity:** Because $\phi(\mathbf{k}_s) \in
-   \mathbb{R}_+^{d_h}$ is nonnegative, a query can isolate a single stored
+1. **Finite associative capacity:** Because $\phi(\mathbf{k}\_s) \in
+   \mathbb{R}\_+^{d\_h}$ is nonnegative, a query can isolate a single stored
    value without cross-talk only if key feature vectors are nearly orthogonal
-   (nearly disjoint supports), limiting exact retrieval to at most $d_h$
+   (nearly disjoint supports), limiting exact retrieval to at most $d\_h$
    keys.
 2. **Lack of temperature sharpening:** In softmax attention, scaling a query
    by $\beta \gt  1$ exponentiates score differences ($e^{\beta \Delta}$),
@@ -1544,15 +1544,15 @@ for beta in (1, 4, 16):  # Scale the queries up; 8 keys: uniform is 0.125
 #### Recall Under Each Mechanism <a id="recall-under-each-mechanism" name="recall-under-each-mechanism"></a>
 
 Both limits, and the limit of a window, appear in the simplest lookup we can
-pose. We store $N$ random key--value pairs of width $d_h = 64$, query with one
+pose. We store $N$ random key--value pairs of width $d\_h = 64$, query with one
 of the stored keys, and count a hit when the output has a larger inner product
 with the right value than with any other stored value. Four mechanisms answer
 the query: dense softmax attention; a window that sees only the last $w = 16$
 pairs; linear attention with the elu+1 feature map; and the *outer-product
-state* $\mathbf{q}^\top \sum_i \mathbf{k}_i \mathbf{v}_i^\top$, which is
+state* $\mathbf{q}^\top \sum\_i \mathbf{k}\_i \mathbf{v}\_i^\top$, which is
 linear attention with the identity feature map and no normalizer. The last
-one sets the feature map aside, so that it shows the capacity of a $d_h
-\times d_v$ state by itself:
+one sets the feature map aside, so that it shows the capacity of a $d\_h
+\times d\_v$ state by itself:
 
 <a id="windowed-linear-attention-recall-under-each-mechanism" name="windowed-linear-attention-recall-under-each-mechanism"></a>
 
@@ -1589,13 +1589,13 @@ cannot sharpen, so the output is close to the average of all stored values,
 and the right one barely stands out.
 
 The outer-product state does much better, and it shows the capacity limit
-cleanly. For the query $\mathbf{q} = \mathbf{k}_j$ its output is
-$\\|\mathbf{k}_j\\|^2\\, \mathbf{v}_j \approx d_h \mathbf{v}_j$ plus crosstalk
-$\sum_{i \ne j} (\mathbf{k}_j^\top \mathbf{k}_i)\\, \mathbf{v}_i$ from the
-other pairs. Each crosstalk coefficient has size about $\sqrt{d_h}$, so the
-noise relative to the signal is about $\sqrt{(N - 1)/d_h}$. Recall is nearly
-perfect up to $N \approx d_h$, drops to about two thirds at $N = 4 d_h$, and
-has collapsed at $N = 16 d_h$. Softmax attention keeps all $N$ pairs and
+cleanly. For the query $\mathbf{q} = \mathbf{k}\_j$ its output is
+$\\|\mathbf{k}\_j\\|^2\\, \mathbf{v}\_j \approx d\_h \mathbf{v}\_j$ plus crosstalk
+$\sum\_{i \ne j} (\mathbf{k}\_j^\top \mathbf{k}\_i)\\, \mathbf{v}\_i$ from the
+other pairs. Each crosstalk coefficient has size about $\sqrt{d\_h}$, so the
+noise relative to the signal is about $\sqrt{(N - 1)/d\_h}$. Recall is nearly
+perfect up to $N \approx d\_h$, drops to about two thirds at $N = 4 d\_h$, and
+has collapsed at $N = 16 d\_h$. Softmax attention keeps all $N$ pairs and
 recalls at every $N$; a state of fixed size recalls only while $N$ stays near
 its width.
 
@@ -1615,7 +1615,7 @@ its width.
 
 ### Summary <a id="summary-6" name="summary-6"></a>
 
-Sliding-window attention restricts each query to the $w$ most recent keys, reducing arithmetic to $O(nw)$ and cache memory to $O(w)$ while expanding its effective receptive field to $1 + L(w - 1)$ tokens across $L$ layers; modern long-context models interleave these local layers with periodic global attention layers to preserve single-hop retrieval. On GPUs, tiled kernels realize this speedup by skipping completely masked $b \times b$ score tiles, up to boundary masking overhead. Linear attention takes an algebraic route instead, replacing the exponential score with a factorized similarity kernel $\phi(\mathbf{q})^\top \phi(\mathbf{k})$ that collapses causal attention into an $O(n)$ recurrence over a fixed $d_h \times d_v$ matrix state trainable in parallel chunks. Because a fixed-size state with nonnegative features cannot sharpen weights via query scaling or store more than $O(d_h)$ orthogonal keys without cross-talk, practical linear-attention architectures incorporate data-dependent decay gates and hybrid softmax layers.
+Sliding-window attention restricts each query to the $w$ most recent keys, reducing arithmetic to $O(nw)$ and cache memory to $O(w)$ while expanding its effective receptive field to $1 + L(w - 1)$ tokens across $L$ layers; modern long-context models interleave these local layers with periodic global attention layers to preserve single-hop retrieval. On GPUs, tiled kernels realize this speedup by skipping completely masked $b \times b$ score tiles, up to boundary masking overhead. Linear attention takes an algebraic route instead, replacing the exponential score with a factorized similarity kernel $\phi(\mathbf{q})^\top \phi(\mathbf{k})$ that collapses causal attention into an $O(n)$ recurrence over a fixed $d\_h \times d\_v$ matrix state trainable in parallel chunks. Because a fixed-size state with nonnegative features cannot sharpen weights via query scaling or store more than $O(d\_h)$ orthogonal keys without cross-talk, practical linear-attention architectures incorporate data-dependent decay gates and hybrid softmax layers.
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
@@ -1640,12 +1640,12 @@ Sliding-window attention restricts each query to the $w$ most recent keys, reduc
    elementwise, on $n = 512$ random queries and keys of width `d_h`.
     1. For each map, compute the causal linear-attention weight matrix
        with entries
-       $$\frac{\phi(\mathbf{q}_t)^\top \phi(\mathbf{k}_s)}{\sum_{s' \leq t} \phi(\mathbf{q}_t)^\top \phi(\mathbf{k}_{s'})}, \qquad s \leq t,$$
+       $$\frac{\phi(\mathbf{q}\_t)^\top \phi(\mathbf{k}\_s)}{\sum\_{s' \leq t} \phi(\mathbf{q}\_t)^\top \phi(\mathbf{k}\_{s'})}, \qquad s \leq t,$$
        and measure its maximum absolute difference from the causal softmax
        weight matrix `d2l.masked_softmax(Q @ K.T / math.sqrt(d_h),
        d2l.causal_mask(n))`, and the mean entropy of its rows.
-    1. Under which condition on $\mathbf{q}_t$ and the keys
-       $\mathbf{k}_1, \ldots, \mathbf{k}_t$ does the ReLU map produce an
+    1. Under which condition on $\mathbf{q}\_t$ and the keys
+       $\mathbf{k}\_1, \ldots, \mathbf{k}\_t$ does the ReLU map produce an
        undefined row? Derive the probability of this event for row $t$
        when all entries are independent standard normal, and evaluate it
        for $t = 1$ at width $64$ and at width $4$.
@@ -1657,30 +1657,30 @@ Sliding-window attention restricts each query to the $w$ most recent keys, reduc
        where softmax does.
 
 1. **An exact feature map.** ● The softmax kernel $K(\mathbf{q},
-   \mathbf{k}) = \exp(\mathbf{q}^\top \mathbf{k} / \sqrt{d_h})$ also
+   \mathbf{k}) = \exp(\mathbf{q}^\top \mathbf{k} / \sqrt{d\_h})$ also
    factorizes, but only with infinitely many features.
     1. Expand $K$ in its Taylor series, and show that the degree-$p$
-       term equals $\phi_p(\mathbf{q})^\top \phi_p(\mathbf{k})$ for a
-       feature map $\phi_p$ of dimension $d_h^p$ built from the $p$-fold
+       term equals $\phi\_p(\mathbf{q})^\top \phi\_p(\mathbf{k})$ for a
+       feature map $\phi\_p$ of dimension $d\_h^p$ built from the $p$-fold
        tensor product of its argument.
     1. Truncate the series after degree $2$. Show that the truncated kernel
        is positive for every pair of $\mathbf{q}$ and $\mathbf{k}$, so the
        normalizer of [Eq. 10.6.1](#eq_linear-attn) cannot vanish, and give the
-       dimension of the feature map that concatenates $\phi_0$, $\phi_1$,
-       and $\phi_2$. For $d_h = 64$ and values of width $64$, compute the
+       dimension of the feature map that concatenates $\phi\_0$, $\phi\_1$,
+       and $\phi\_2$. For $d\_h = 64$ and values of width $64$, compute the
        size of the state $(\mathbf{S}, \mathbf{z})$ in single precision and
        the length $n$ at which the key--value cache of a softmax head
        reaches the same size. A truncation of this kind is the feature map
        of Based (Arora et al., 2024).
     1. Take as given that the $n \times n$ matrix with entries
-       $K(\mathbf{x}_i, \mathbf{x}_j)$ is positive definite for
-       distinct $\mathbf{x}_1, \ldots, \mathbf{x}_n$. Show that no feature
+       $K(\mathbf{x}\_i, \mathbf{x}\_j)$ is positive definite for
+       distinct $\mathbf{x}\_1, \ldots, \mathbf{x}\_n$. Show that no feature
        map of dimension $D \lt  n$ reproduces $K$ exactly on these points
        when queries and keys coincide.
 
 1. <a id="ex_attention-at-scale-decaying-state" name="ex_attention-at-scale-decaying-state"></a>[code] **A decaying state.** ● Give the state of
    [Eq. 10.6.2](#eq_linear-attn-recurrence) a scalar decay $\gamma \in (0, 1)$,
-   $$\mathbf{S}_t = \gamma\\, \mathbf{S}_{t-1} + \phi(\mathbf{k}_t)\\,\mathbf{v}_t^\top, \qquad \mathbf{z}_t = \gamma\\, \mathbf{z}_{t-1} + \phi(\mathbf{k}_t).$$
+   $$\mathbf{S}\_t = \gamma\\, \mathbf{S}\_{t-1} + \phi(\mathbf{k}\_t)\\,\mathbf{v}\_t^\top, \qquad \mathbf{z}\_t = \gamma\\, \mathbf{z}\_{t-1} + \phi(\mathbf{k}\_t).$$
     1. Show that the parallel form now weights the contribution of position
        $s$ to the output at $t$ by $\gamma^{t-s}$, and implement it by
        rescaling the cumulative sums of `linear_attention_parallel` with
@@ -1716,7 +1716,7 @@ subspace feature, or contribute a negligible vector.
 To understand what trained attention heads compute, we adopt the mechanistic
 circuit formulation of Elhage et al. (2021) on the
 attention-only language model `TinyCharLM` ([Section 10.4](#sec_positional-information)).
-Each head factors into two rank-$d_h$ bilinear/linear operators on the
+Each head factors into two rank-$d\_h$ bilinear/linear operators on the
 *residual stream*: a *QK circuit* that determines which positions are
 attended to, and an *OV circuit* that determines how attended vectors alter
 output logits. Using this decomposition, we show why a one-layer model can
@@ -1749,70 +1749,70 @@ import copy
 #### QK and OV Circuits <a id="qk-and-ov-circuits" name="qk-and-ov-circuits"></a>
 
 In `TinyCharLM` ([The Language Model TinyCharLM](#subsec_tinycharlm)), token embeddings
-$\mathbf{e}_{x_i} \in \mathbb{R}^d$ ($d = 128$) pass through $N$ residual
-blocks, each consisting of $H = 4$ causal attention heads of width $d_h =
+$\mathbf{e}\_{x\_i} \in \mathbb{R}^d$ ($d = 128$) pass through $N$ residual
+blocks, each consisting of $H = 4$ causal attention heads of width $d\_h =
 d/H = 32$ with no MLP, normalization, or bias terms, followed by a tied
 unembedding projection $\mathbf{E} \in \mathbb{R}^{|\mathcal{V}| \times d}$.
 
-Writing token vectors as column vectors $\mathbf{h}_j \in \mathbb{R}^d$, each
-head projects $\mathbf{h}_j$ via $\mathbf{W}_v \in \mathbb{R}^{d_h \times d}$
-and forms the weighted sum $\sum_{j \le i} \alpha_{ij} \mathbf{W}_v
-\mathbf{h}_j$. Partitioning the block's output matrix into $H$ column slices
-$\mathbf{W}_o \in \mathbb{R}^{d \times d_h}$ (one per head) expresses the
+Writing token vectors as column vectors $\mathbf{h}\_j \in \mathbb{R}^d$, each
+head projects $\mathbf{h}\_j$ via $\mathbf{W}\_v \in \mathbb{R}^{d\_h \times d}$
+and forms the weighted sum $\sum\_{j \le i} \alpha\_{ij} \mathbf{W}\_v
+\mathbf{h}\_j$. Partitioning the block's output matrix into $H$ column slices
+$\mathbf{W}\_o \in \mathbb{R}^{d \times d\_h}$ (one per head) expresses the
 concatenation-and-projection step as a sum of independent head contributions:
 
 $$
-\mathbf{W}_o \sum_{j \leq i} \alpha_{ij}\\, \mathbf{W}_v \mathbf{h}_j = \sum_{j \leq i} \alpha_{ij}\\, \mathbf{W}_o \mathbf{W}_v\\, \mathbf{h}_j.
+\mathbf{W}\_o \sum\_{j \leq i} \alpha\_{ij}\\, \mathbf{W}\_v \mathbf{h}\_j = \sum\_{j \leq i} \alpha\_{ij}\\, \mathbf{W}\_o \mathbf{W}\_v\\, \mathbf{h}\_j.
 $$
 
 Similarly, the pre-softmax score between query position $i$ and key position
-$j$ is $(\mathbf{W}_q \mathbf{h}_i)^\top (\mathbf{W}_k \mathbf{h}_j) /
-\sqrt{d_h}$ with $\mathbf{W}_q, \mathbf{W}_k \in \mathbb{R}^{d_h \times d}$.
+$j$ is $(\mathbf{W}\_q \mathbf{h}\_i)^\top (\mathbf{W}\_k \mathbf{h}\_j) /
+\sqrt{d\_h}$ with $\mathbf{W}\_q, \mathbf{W}\_k \in \mathbb{R}^{d\_h \times d}$.
 Each head is therefore completely characterized by two $d \times d$ matrices
-of rank at most $d_h$ (Elhage et al., 2021):
+of rank at most $d\_h$ (Elhage et al., 2021):
 
 $$
-s_{ij} = \frac{\mathbf{h}_i^\top \mathbf{W}_{\mathrm{QK}}\\, \mathbf{h}_j}{\sqrt{d_h}}, \qquad \mathbf{W}_{\mathrm{QK}} = \mathbf{W}_q^\top \mathbf{W}_k, \qquad \mathbf{W}_{\mathrm{OV}} = \mathbf{W}_o \mathbf{W}_v.
+s\_{ij} = \frac{\mathbf{h}\_i^\top \mathbf{W}\_{\mathrm{QK}}\\, \mathbf{h}\_j}{\sqrt{d\_h}}, \qquad \mathbf{W}\_{\mathrm{QK}} = \mathbf{W}\_q^\top \mathbf{W}\_k, \qquad \mathbf{W}\_{\mathrm{OV}} = \mathbf{W}\_o \mathbf{W}\_v.
 $$
 
 <p align="right">(10.7.1)</p>
 
 <a id="eq_qkov" name="eq_qkov"></a>
 
-* The **QK circuit** $\mathbf{W}_{\mathrm{QK}}$ (or $\mathbf{W}_q^\top
-  \mathbf{R}_{j-i} \mathbf{W}_k$ under RoPE, [Rotary Position Embeddings](#subsec_pos-rope))
+* The **QK circuit** $\mathbf{W}\_{\mathrm{QK}}$ (or $\mathbf{W}\_q^\top
+  \mathbf{R}\_{j-i} \mathbf{W}\_k$ under RoPE, [Rotary Position Embeddings](#subsec_pos-rope))
   governs *where* the head attends.
-* The **OV circuit** $\mathbf{W}_{\mathrm{OV}}$ governs *what* vector the
+* The **OV circuit** $\mathbf{W}\_{\mathrm{OV}}$ governs *what* vector the
   head writes into the destination position when a source position is
   attended to.
 
-Studying the products $\mathbf{W}_{\mathrm{QK}}$ and
-$\mathbf{W}_{\mathrm{OV}}$ rather than the individual factors eliminates
-gauge freedom ($\mathbf{W}_o \mathbf{G}^{-1}$ and $\mathbf{G}\mathbf{W}_v$
-yield the exact same $\mathbf{W}_{\mathrm{OV}}$ for any invertible
-$\mathbf{G} \in \mathbb{R}^{d_h \times d_h}$) and makes the rank-$d_h$
+Studying the products $\mathbf{W}\_{\mathrm{QK}}$ and
+$\mathbf{W}\_{\mathrm{OV}}$ rather than the individual factors eliminates
+gauge freedom ($\mathbf{W}\_o \mathbf{G}^{-1}$ and $\mathbf{G}\mathbf{W}\_v$
+yield the exact same $\mathbf{W}\_{\mathrm{OV}}$ for any invertible
+$\mathbf{G} \in \mathbb{R}^{d\_h \times d\_h}$) and makes the rank-$d\_h$
 subspace bottleneck explicit.
 
 #### Residual Representations Across Layers <a id="residual-representations-across-layers" name="residual-representations-across-layers"></a>
 
-Setting $\mathbf{h}_i^{(0)} = \mathbf{e}_{x_i}$, block $\ell \in \\{1, \ldots,
+Setting $\mathbf{h}\_i^{(0)} = \mathbf{e}\_{x\_i}$, block $\ell \in \\{1, \ldots,
 N\\}$ updates the representation at position $i$ additively:
 
 $$
-\mathbf{h}_i^{(\ell)} = \mathbf{h}_i^{(\ell-1)} + \sum_{m=1}^{H} \sum_{j \leq i} \alpha_{ij}^{\ell m}\\, \mathbf{W}_{\mathrm{OV}}^{\ell m}\\, \mathbf{h}_j^{(\ell-1)},
+\mathbf{h}\_i^{(\ell)} = \mathbf{h}\_i^{(\ell-1)} + \sum\_{m=1}^{H} \sum\_{j \leq i} \alpha\_{ij}^{\ell m}\\, \mathbf{W}\_{\mathrm{OV}}^{\ell m}\\, \mathbf{h}\_j^{(\ell-1)},
 $$
 
 <p align="right">(10.7.2)</p>
 
 <a id="eq_stream-update" name="eq_stream-update"></a>
 
-and the tied output head produces logits $\mathbf{z}_i = \mathbf{E}\\,
-\mathbf{h}_i^{(N)}$. The sequence $\mathbf{h}_i^{(0)}, \ldots,
-\mathbf{h}_i^{(N)}$ is the *residual stream* at position $i$
+and the tied output head produces logits $\mathbf{z}\_i = \mathbf{E}\\,
+\mathbf{h}\_i^{(N)}$. The sequence $\mathbf{h}\_i^{(0)}, \ldots,
+\mathbf{h}\_i^{(N)}$ is the *residual stream* at position $i$
 (Figure: The residual stream): a shared communication channel into which
 every head reads and writes additively.
 
-![The residual stream. Each position carries a vector from its embedding to the output logits. The QK circuit determines the attention weights $\alpha_{3j}$, and the OV circuit determines the contribution of each attended vector to the destination stream.](img/mdl-attention-residual-stream.svg)
+![The residual stream. Each position carries a vector from its embedding to the output logits. The QK circuit determines the attention weights $\alpha\_{3j}$, and the OV circuit determines the contribution of each attended vector to the destination stream.](img/mdl-attention-residual-stream.svg)
 
 <a id="fig_residual-stream" name="fig_residual-stream"></a>
 
@@ -1821,37 +1821,37 @@ every head reads and writes additively.
 Expanding [Eq. 10.7.2](#eq_stream-update) by depth reveals what functions $N$
 attention layers can express:
 
-* **Zero blocks ($N = 0$):** $\mathbf{z}_i = \mathbf{E}\\,\mathbf{e}_{x_i}$,
+* **Zero blocks ($N = 0$):** $\mathbf{z}\_i = \mathbf{E}\\,\mathbf{e}\_{x\_i}$,
   modeling only constrained token-bigram logits via the symmetric, positive
   semidefinite Gram matrix $\mathbf{E}\mathbf{E}^\top$ (Exercise [Tied bigrams](#ex_what-attention-computes-tied-bigrams)).
 * **One block ($N = 1$):**
 
   $$
-  \mathbf{z}_i = \mathbf{E}\\,\mathbf{e}_{x_i} + \sum_{m=1}^{H} \sum_{j \leq i} \alpha_{ij}^{m}\\; \mathbf{E}\\,\mathbf{W}_{\mathrm{OV}}^{m}\\,\mathbf{e}_{x_j}.
+  \mathbf{z}\_i = \mathbf{E}\\,\mathbf{e}\_{x\_i} + \sum\_{m=1}^{H} \sum\_{j \leq i} \alpha\_{ij}^{m}\\; \mathbf{E}\\,\mathbf{W}\_{\mathrm{OV}}^{m}\\,\mathbf{e}\_{x\_j}.
   $$
 
   <p align="right">(10.7.3)</p>
 
 <a id="eq_one-layer-paths" name="eq_one-layer-paths"></a>
 
-  Each head term implements a *skip-trigram* rule of the form $x_j \ldots
-  x_i \to x_{\textrm{next}}$ (e.g., attending from *"in"* to an earlier
-  *"keep"* and boosting *"mind"*, or *copying* by boosting $x_j$ itself).
+  Each head term implements a *skip-trigram* rule of the form $x\_j \ldots
+  x\_i \to x\_{\textrm{next}}$ (e.g., attending from *"in"* to an earlier
+  *"keep"* and boosting *"mind"*, or *copying* by boosting $x\_j$ itself).
 * **Two blocks ($N = 2$) and the induction head:** Suppose a context contains
   $[\mathrm{A}][\mathrm{B}] \ldots [\mathrm{A}]$ and the model must predict
   $[\mathrm{B}]$ by in-context lookup. A one-block model cannot do this by
   content matching: to copy $[\mathrm{B}]$ from position $j$, a head must
   attend to position $j$, but in [Eq. 10.7.3](#eq_one-layer-paths) the key at
-  position $j$ depends only on $\mathbf{e}_{x_j} = \mathbf{e}_{[\mathrm{B}]}$
-  and knows nothing about its predecessor $x_{j-1} = [\mathrm{A}]$.
+  position $j$ depends only on $\mathbf{e}\_{x\_j} = \mathbf{e}\_{[\mathrm{B}]}$
+  and knows nothing about its predecessor $x\_{j-1} = [\mathrm{A}]$.
 
   Two blocks solve this via *K-composition* (Figure: The induction circuit spans two layers,
   Exercise [Paths through two blocks](#ex_what-attention-computes-paths)): in block 1, a
-  *previous-token head* attends to offset $-1$ and writes $x_{j-1} =
-  [\mathrm{A}]$ into the residual stream $\mathbf{h}_j^{(1)}$ at position $j$;
+  *previous-token head* attends to offset $-1$ and writes $x\_{j-1} =
+  [\mathrm{A}]$ into the residual stream $\mathbf{h}\_j^{(1)}$ at position $j$;
   in block 2, an *induction head* matches its query $[\mathrm{A}]$ against
-  that key feature in $\mathbf{h}_j^{(1)}$ and uses its OV circuit to copy
-  $x_j = [\mathrm{B}]$ into the prediction logits.
+  that key feature in $\mathbf{h}\_j^{(1)}$ and uses its OV circuit to copy
+  $x\_j = [\mathrm{B}]$ into the prediction logits.
 
 ![The induction circuit spans two layers. In layer 1 a previous-token head writes each token's predecessor into its stream, so the key at B's position can announce "follows A". In layer 2 the induction head's QK circuit matches the current A against that announcement, and its OV circuit copies B into the prediction.](img/mdl-attention-induction-circuit.svg)
 
@@ -1863,7 +1863,7 @@ attention layers can express:
 
 To test whether gradient descent discovers this two-layer circuit, we train on
 synthetic sequences of *repeated random tokens*: each sequence draws a random
-pattern of length $L \in [L_{\min}, L_{\max}]$ uniformly from a vocabulary of
+pattern of length $L \in [L\_{\min}, L\_{\max}]$ uniformly from a vocabulary of
 size $64$ and tiles it to length $64$. Because every pattern is drawn fresh,
 the first copy ($t \lt  L$) is unpredictable (chance cross-entropy $\log 64
 \approx 4.16$ nats). So is the token at position $t = L$, where the pattern
@@ -2081,11 +2081,11 @@ while block-2 heads concentrate attention on the induction target $j = i + 1
 
 #### The Copy Matrix <a id="the-copy-matrix" name="the-copy-matrix"></a>
 
-Attending to position $j$ predicts $x_j$ only if block 2's OV circuit boosts
-the logit of token $x_j$. Let
+Attending to position $j$ predicts $x\_j$ only if block 2's OV circuit boosts
+the logit of token $x\_j$. Let
 
 $$
-C_{ab} = \mathbf{e}_b^\top \mathbf{W}_{\mathrm{OV}}\\, \bar{\mathbf{h}}_a
+C\_{ab} = \mathbf{e}\_b^\top \mathbf{W}\_{\mathrm{OV}}\\, \bar{\mathbf{h}}\_a
 $$
 
 <p align="right">(10.7.4)</p>
@@ -2093,8 +2093,8 @@ $$
 <a id="eq_copy-matrix" name="eq_copy-matrix"></a>
 
 denote the logit boost assigned to token $b$ when the summed OV circuit of a
-block reads the mean residual-stream vector $\bar{\mathbf{h}}_a$ at positions
-holding token $a$ (or the raw embedding $\mathbf{e}_a$). A copying OV circuit
+block reads the mean residual-stream vector $\bar{\mathbf{h}}\_a$ at positions
+holding token $a$ (or the raw embedding $\mathbf{e}\_a$). A copying OV circuit
 has its row maximum on the diagonal ($b = a$) across nearly all $64$ rows
 (versus $1/64 \approx 0.02$ by chance):
 
@@ -2132,7 +2132,7 @@ def diagonal_share(C):
     return float((C.argmax(-1) == rows).float().mean())
 ```
 
-Evaluating `diagonal_share(copy_matrix(...))` across all three two-block training runs (both on the mean block-1 residual stream $\bar{\mathbf{h}}_a$ and on raw token embeddings $\mathbf{e}_a$) as well as on the one-block control model shows that the OV circuit forms a near-diagonal copying matrix:
+Evaluating `diagonal_share(copy_matrix(...))` across all three two-block training runs (both on the mean block-1 residual stream $\bar{\mathbf{h}}\_a$ and on raw token embeddings $\mathbf{e}\_a$) as well as on the one-block control model shows that the OV circuit forms a near-diagonal copying matrix:
 
 <a id="what-attention-computes-the-circuit-is-in-the-weights" name="what-attention-computes-the-circuit-is-in-the-weights"></a>
 
@@ -2155,14 +2155,14 @@ Notice two instructive subtleties: (1) the one-block control *also* learns a
 diagonal OV copy matrix, showing that OV copying without QK K-composition
 does not retrieve in-context successors (see Exercise
 [K-composition in the weights](#ex_what-attention-computes-k-composition)); and (2) block 2 copies
-more reliably from the block-1 stream $\bar{\mathbf{h}}_a$ than from raw
-embeddings $\mathbf{e}_a$ alone, where the diagonal share varies widely from
+more reliably from the block-1 stream $\bar{\mathbf{h}}\_a$ than from raw
+embeddings $\mathbf{e}\_a$ alone, where the diagonal share varies widely from
 run to run.
 
 #### Head Ablation <a id="subsec_head-ablation" name="subsec_head-ablation"></a>
 
 To test causal necessity, `ablate` zeroes out the output-projection slice
-$\mathbf{W}_o^m$ of selected heads in a block. We compare removing block 1's
+$\mathbf{W}\_o^m$ of selected heads in a block. We compare removing block 1's
 previous-token heads (score $\gt  0.2$), removing block 1's remaining heads, and
 cumulatively removing block 2's induction heads from strongest to weakest:
 
@@ -2330,46 +2330,46 @@ Evidence for the induction-head interpretation, by level.
 
 ### Summary <a id="summary-7" name="summary-7"></a>
 
-Each attention head acts on the residual stream through two matrices of rank at most $d_h$: a **QK circuit** $\mathbf{W}_q^\top \mathbf{W}_k$ governing where it attends and an **OV circuit** $\mathbf{W}_o \mathbf{W}_v$ governing what vector it writes to the destination position. A single attention layer can represent bigrams and skip-trigrams (including single-token copying), whereas completing novel in-context patterns $[\mathrm{A}][\mathrm{B}] \ldots [\mathrm{A}] \to [\mathrm{B}]$ requires at least two layers so that a **previous-token head** and a match-and-copy **induction head** can compose through the residual stream. Trained on repeated random patterns of variable period, a two-block model undergoes a sharp phase transition to more than $90\\%$ in-context accuracy, whereas a fixed period allows a one-block model to exploit a brittle positional shortcut. Establishing what a head computes in practice therefore requires combining attention-pattern probes, OV weight inspection, and causal head ablations.
+Each attention head acts on the residual stream through two matrices of rank at most $d\_h$: a **QK circuit** $\mathbf{W}\_q^\top \mathbf{W}\_k$ governing where it attends and an **OV circuit** $\mathbf{W}\_o \mathbf{W}\_v$ governing what vector it writes to the destination position. A single attention layer can represent bigrams and skip-trigrams (including single-token copying), whereas completing novel in-context patterns $[\mathrm{A}][\mathrm{B}] \ldots [\mathrm{A}] \to [\mathrm{B}]$ requires at least two layers so that a **previous-token head** and a match-and-copy **induction head** can compose through the residual stream. Trained on repeated random patterns of variable period, a two-block model undergoes a sharp phase transition to more than $90\\%$ in-context accuracy, whereas a fixed period allows a one-block model to exploit a brittle positional shortcut. Establishing what a head computes in practice therefore requires combining attention-pattern probes, OV weight inspection, and causal head ablations.
 
 ### Exercises <a id="exercises-7" name="exercises-7"></a>
 
 1. <a id="ex_what-attention-computes-tied-bigrams" name="ex_what-attention-computes-tied-bigrams"></a>**Tied bigrams.** With zero blocks, the logit of token $b$ after token
-   $a$ is $\mathbf{e}_b^\top \mathbf{e}_a$, so the geometry of the
+   $a$ is $\mathbf{e}\_b^\top \mathbf{e}\_a$, so the geometry of the
    embeddings alone fixes which successor the model prefers. Call $b$ the
-   *top successor* of $a$ when $\mathbf{e}_b^\top \mathbf{e}_a$ is the
+   *top successor* of $a$ when $\mathbf{e}\_b^\top \mathbf{e}\_a$ is the
    largest logit of that row, and assume that there are no ties.
     1. Show that if all embeddings have the same norm, the top successor of
        every token is the token itself.
     1. Drop the equal-norm assumption. Show that a token $b \neq a$ can be
-       the top successor of $a$ only if $\\|\mathbf{e}_b\\| \gt
-       \\|\mathbf{e}_a\\|$, and conclude that the top successors cannot form a
-       cycle $a_1 \to a_2 \to \cdots \to a_k \to a_1$ with $k \geq 2$.
+       the top successor of $a$ only if $\\|\mathbf{e}\_b\\| \gt
+       \\|\mathbf{e}\_a\\|$, and conclude that the top successors cannot form a
+       cycle $a\_1 \to a\_2 \to \cdots \to a\_k \to a\_1$ with $k \geq 2$.
     1. Suppose that in a corpus the most frequent successor of the
        character `t` is `h`, that of `h` is `e`, that of `e` is the space,
        and that of the space is `t`. Show that no zero-block model
        reproduces all four as top successors, however long it is trained.
     1. In a one-block model, every head at the first position attends only
        to that position. Write the logits there as $\mathbf{E}\mathbf{M}
-       \mathbf{e}_{x_0}$ for a matrix $\mathbf{M}$ built from the OV
+       \mathbf{e}\_{x\_0}$ for a matrix $\mathbf{M}$ built from the OV
        circuits, and explain why neither constraint of the previous parts
        applies to $\mathbf{E}\mathbf{M}\mathbf{E}^\top$.
 
 1. <a id="ex_what-attention-computes-paths" name="ex_what-attention-computes-paths"></a>**Paths through two blocks.** Fix the attention patterns of a model with
    $N$ blocks of $H$ heads on a sequence of $T$ tokens, and write
    $\mathbf{A}^{\ell m}$ for the $T \times T$ matrix with entries
-   $\alpha_{ij}^{\ell m}$.
+   $\alpha\_{ij}^{\ell m}$.
     1. Expand the logits of [Eq. 10.7.2](#eq_stream-update) for $N = 2$ into a
        sum of path terms. Show that the path through head $m$ of block 1 and
        head $m'$ of block 2 acts like a single head with pattern
        $\mathbf{A}^{2m'}\mathbf{A}^{1m}$ and OV circuit
-       $\mathbf{W}_{\mathrm{OV}}^{2m'}\mathbf{W}_{\mathrm{OV}}^{1m}$, and
+       $\mathbf{W}\_{\mathrm{OV}}^{2m'}\mathbf{W}\_{\mathrm{OV}}^{1m}$, and
        bound the rank of that circuit.
     1. Count the path terms for $N$ blocks, and evaluate the count for
        `model_two`.
     1. In a trained model the patterns of block 2 are not fixed: they depend
        on $\mathbf{h}^{(1)}$ through the QK circuit of block 2. Substitute
-       $\mathbf{h}_i^{(1)}$ and $\mathbf{h}_j^{(1)}$ into the score of
+       $\mathbf{h}\_i^{(1)}$ and $\mathbf{h}\_j^{(1)}$ into the score of
        [Eq. 10.7.1](#eq_qkov) and sort the terms by whether the query side, the
        key side, or both contain the output of a block-1 head. These terms
        are called *Q-composition* and *K-composition*, and the path of the
@@ -2377,7 +2377,7 @@ Each attention head acts on the residual stream through two matrices of rank at 
        Which kind of term does the induction circuit of
        Figure: The induction circuit spans two layers rely on?
     1. Show that two blocks can match on the two-token prefix
-       $(x_{i-1}, x_i)$ when block 1 contains heads that attend to offsets
+       $(x\_{i-1}, x\_i)$ when block 1 contains heads that attend to offsets
        $-1$ and $-2$, and name the composition term that carries each half
        of the match.
 
@@ -2385,7 +2385,7 @@ Each attention head acts on the residual stream through two matrices of rank at 
    [A Fixed-Offset Solution](#subsec_fixed-offset-shortcut) has projection biases.
     1. Let a head's query and key before rotation be the same constant
        vectors $\mathbf{q}$ and $\mathbf{k}$ at every position. Show with
-       $\mathbf{R}_i^\top \mathbf{R}_j = \mathbf{R}_{j-i}$ that the score
+       $\mathbf{R}\_i^\top \mathbf{R}\_j = \mathbf{R}\_{j-i}$ that the score
        depends only on the offset $j - i$, and explain how $\mathbf{q}$ and $\mathbf{k}$ can be chosen
        so that the score is largest at offset $-31$.
     1. Without biases, every query and key is a linear function of the
@@ -2397,16 +2397,16 @@ Each attention head acts on the residual stream through two matrices of rank at 
        does it survive the period-24 probe?
 
 1. **Weights that change nothing.** The output of a head at query $i$ is
-   $\mathbf{W}_{\mathrm{OV}} \sum_j \alpha_{ij}\\, \mathbf{h}_j$ by
+   $\mathbf{W}\_{\mathrm{OV}} \sum\_j \alpha\_{ij}\\, \mathbf{h}\_j$ by
    [Eq. 10.7.2](#eq_stream-update), and the softmax makes every weight
-   $\alpha_{ij}$ on an unmasked key positive. Jain & Wallace (2019)
+   $\alpha\_{ij}$ on an unmasked key positive. Jain & Wallace (2019)
    found that in trained text classifiers quite different attention
    distributions often leave the prediction unchanged, and concluded that
    attention weights do not explain predictions.
     1. Show that the attention distributions over $n$ keys that give the
-       same head output as $\boldsymbol{\alpha}_i$ contain, around
-       $\boldsymbol{\alpha}_i$, a piece of an affine subspace of dimension
-       at least $n - 1 - d_h$. Evaluate the bound for the last query of a
+       same head output as $\boldsymbol{\alpha}\_i$ contain, around
+       $\boldsymbol{\alpha}\_i$, a piece of an affine subspace of dimension
+       at least $n - 1 - d\_h$. Evaluate the bound for the last query of a
        63-token input to `model_two`.
     1. The alternatives of the first part are constructed for one input at
        a time, as are those of Jain & Wallace (2019).
@@ -2425,12 +2425,12 @@ Each attention head acts on the residual stream through two matrices of rank at 
        change?
     1. A head's output is never zero in training, so zeroing moves the
        stream to states the model has not seen. *Mean ablation* replaces
-       the output $\mathbf{o}_m$ of head $m$ by its average
-       $\bar{\mathbf{o}}_m$ over positions and sequences instead. Implement
+       the output $\mathbf{o}\_m$ of head $m$ by its average
+       $\bar{\mathbf{o}}\_m$ over positions and sequences instead. Implement
        it: build a `TinyCharLM` with `bias=True`, copy the weights of
        `model_two` into it with zero `qkv` biases, zero head $m$'s columns
        of `proj`, and set the bias of `proj` to the product of these
-       columns, before zeroing, with $\bar{\mathbf{o}}_m$. Repeat the
+       columns, before zeroing, with $\bar{\mathbf{o}}\_m$. Repeat the
        ablations of the text. Does removing the heads of block 1 that are
        not previous-token heads still break retrieval, and which of the
        two readings of [Head Ablation](#subsec_head-ablation) does the answer
@@ -2447,50 +2447,50 @@ Each attention head acts on the residual stream through two matrices of rank at 
    of block 1 wrote into the stream.
     1. For every pair of head $m$ of block 1 and head $m'$ of block 2 of
        `model_two`, compute the $64 \times 64$ matrix
-       $$\mathbf{E}\\, \mathbf{W}_{\mathrm{QK}}^{2m'}\\, \mathbf{W}_{\mathrm{OV}}^{1m}\\, \mathbf{E}^\top,$$
+       $$\mathbf{E}\\, \mathbf{W}\_{\mathrm{QK}}^{2m'}\\, \mathbf{W}\_{\mathrm{OV}}^{1m}\\, \mathbf{E}^\top,$$
        whose entry $(a, b)$ scores a query token $a$ against a key whose
        predecessor was $b$. Measure the fraction of rows whose largest
        entry lies on the diagonal, as the copy test of
        [Eq. 10.7.4](#eq_copy-matrix) does for copying.
     1. Compare with the direct path $\mathbf{E}\\,
-       \mathbf{W}_{\mathrm{QK}}^{2m'}\\, \mathbf{E}^\top$ of the same block-2
+       \mathbf{W}\_{\mathrm{QK}}^{2m'}\\, \mathbf{E}^\top$ of the same block-2
        heads. Which pairs of heads carry the match, and do they agree with
        the attention-based scores of `head_scores`?
     1. The computation ignores the rotation that RoPE applies inside the QK
-       circuit. Include the relative rotation $\mathbf{R}_{j-i}$ for a
+       circuit. Include the relative rotation $\mathbf{R}\_{j-i}$ for a
        fixed offset, and check whether doing so at offset $-23$ changes
        the ranking of the pairs.
 
 1. <a id="ex_what-attention-computes-in-context-regression" name="ex_what-attention-computes-in-context-regression"></a>[code] **A head that takes a gradient step.** ● Induction heads learn
    from the context by copying. A model can also infer a rule from labeled
-   examples in its context. Let a sequence hold pairs $(\mathbf{x}_i,
-   y_i)$, $i = 1, \ldots, n$, with standard normal $\mathbf{x}_i \in
-   \mathbb{R}^p$ and $y_i = \mathbf{w}^\top \mathbf{x}_i$ for a vector
+   examples in its context. Let a sequence hold pairs $(\mathbf{x}\_i,
+   y\_i)$, $i = 1, \ldots, n$, with standard normal $\mathbf{x}\_i \in
+   \mathbb{R}^p$ and $y\_i = \mathbf{w}^\top \mathbf{x}\_i$ for a vector
    $\mathbf{w}$ drawn afresh for every sequence, followed by a query
-   $\mathbf{x}_q$ whose label is to be predicted.
-    1. Show that one step of gradient descent on $\frac{1}{2}\sum_i (y_i -
-       \mathbf{w}^\top \mathbf{x}_i)^2$, started at $\mathbf{w} =
-       \mathbf{0}$ with learning rate $\eta$, predicts $\hat{y}_q = \eta
-       \sum_i y_i\\, \mathbf{x}_i^\top \mathbf{x}_q$. Read this as
+   $\mathbf{x}\_q$ whose label is to be predicted.
+    1. Show that one step of gradient descent on $\frac{1}{2}\sum\_i (y\_i -
+       \mathbf{w}^\top \mathbf{x}\_i)^2$, started at $\mathbf{w} =
+       \mathbf{0}$ with learning rate $\eta$, predicts $\hat{y}\_q = \eta
+       \sum\_i y\_i\\, \mathbf{x}\_i^\top \mathbf{x}\_q$. Read this as
        attention without a softmax: what plays the query, the keys, and the
        values? Compare it with the linear attention of
        [Section 10.6](#sec_windowed-linear-attention) with feature map
        $\phi(\mathbf{x}) = \mathbf{x}$.
-    1. Give each example the token $\mathbf{z}_i = [\mathbf{x}_i; y_i] \in
-       \mathbb{R}^{p+1}$ and the query the token $\mathbf{z}_q =
-       [\mathbf{x}_q; 0]$. Choose the query, key, and value maps of one
+    1. Give each example the token $\mathbf{z}\_i = [\mathbf{x}\_i; y\_i] \in
+       \mathbb{R}^{p+1}$ and the query the token $\mathbf{z}\_q =
+       [\mathbf{x}\_q; 0]$. Choose the query, key, and value maps of one
        head without a softmax so that its output at the query token is
-       $\hat{y}_q$. Why does it not matter that the query token also
+       $\hat{y}\_q$. Why does it not matter that the query token also
        attends to itself? Implement the head and check it against the
        gradient step. Do the head's weights depend on $\mathbf{w}$?
-    1. With $\eta = 1/n$, show that the step gives $\mathbf{w}_1 =
-       \big(\frac{1}{n}\sum_i \mathbf{x}_i \mathbf{x}_i^\top\big)
-       \mathbf{w}$ and that $\mathbb{E}\\,\\|\mathbf{w}_1 - \mathbf{w}\\|^2 =
+    1. With $\eta = 1/n$, show that the step gives $\mathbf{w}\_1 =
+       \big(\frac{1}{n}\sum\_i \mathbf{x}\_i \mathbf{x}\_i^\top\big)
+       \mathbf{w}$ and that $\mathbb{E}\\,\\|\mathbf{w}\_1 - \mathbf{w}\\|^2 =
        \frac{p+1}{n}\\|\mathbf{w}\\|^2$. Hint: for a standard normal
        $\mathbf{x}$, $\mathbb{E}[(\mathbf{x}^\top \mathbf{w})^2
        \\|\mathbf{x}\\|^2] = (p+2)\\|\mathbf{w}\\|^2$. Conclude that the
-       expected squared error of $\hat{y}_q$, relative to the variance of
-       $y_q$, is $(p+1)/n$.
+       expected squared error of $\hat{y}\_q$, relative to the variance of
+       $y\_q$, is $(p+1)/n$.
     1. For $p = 8$, measure the relative error over 500 sequences at $n =
        10$, 100, and 1000 and compare it with the prediction $9/n$. At $n =
        10$, how does the head compare with always predicting zero?
@@ -2694,7 +2694,7 @@ via incoherent orthogonal pre-rotations. *FlexAttention*
 (Dong et al., 2025) compiles arbitrary score-modification
 closures and block masks into fused Triton kernels, while parallel KV-cache
 decoding kernels split the key axis and
-reduce partial $(m_B, s_B, \mathbf{o}_B)$ states via online softmax.
+reduce partial $(m\_B, s\_B, \mathbf{o}\_B)$ states via online softmax.
 
 #### Gated Recurrences and Hybrids <a id="subsec_attention-fr-gated" name="subsec_attention-fr-gated"></a>
 

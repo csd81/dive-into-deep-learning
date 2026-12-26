@@ -6,7 +6,7 @@ Part 4 of 4 of [Reinforcement Learning](20_chapter_reinforcement-learning.md).
 
 In the previous section we trained a policy by raising the log-probability of every sampled action in proportion to the return of its trajectory,
 
-$$\hat{u} = \frac{1}{n} \sum_{i=1}^n R(\tau_i) \sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t^i \mid s_t^i).$$
+$$\hat{u} = \frac{1}{n} \sum\_{i=1}^n R(\tau\_i) \sum\_{t=0}^{T-1} \nabla\_\theta \log \pi\_\theta(a\_t^i \mid s\_t^i).$$
 
 On average this estimate is the gradient of the expected return $J(\theta)$. In a single draw it is not: with four episodes per update, a single estimate at a partly trained policy was typically off by more than three times the gradient's length, and a batch without a success gave no update at all. The weights explain much of this. On the calm lake every return is either zero or $\gamma^{T-1}$, so an action is either ignored or rewarded. A detour on a successful episode is pushed up, and the step into a hole on a failed one is never pushed down.
 
@@ -49,56 +49,56 @@ Every method in this section changes the weight of a score and must leave the me
 
 For the softmax table, the score of action $a$ at state $s$ has one nonzero block, at the preferences of state $s$:
 
-$$\frac{\partial \log \pi_\theta(a \mid s)}{\partial \theta_{s,a'}} = \mathbf{1}(a' = a) - \pi_\theta(a' \mid s).$$
+$$\frac{\partial \log \pi\_\theta(a \mid s)}{\partial \theta\_{s,a'}} = \mathbf{1}(a' = a) - \pi\_\theta(a' \mid s).$$
 
-Averaged over the policy's own action at $s$, the indicator averages to $\pi_\theta(a' \mid s)$ and cancels the second term. The cancellation holds for every differentiable policy.
+Averaged over the policy's own action at $s$, the indicator averages to $\pi\_\theta(a' \mid s)$ and cancels the second term. The cancellation holds for every differentiable policy.
 
-**Lemma.** For every state $s$, $\ \sum_{a \in \mathcal{A}} \pi_\theta(a \mid s)\ \nabla_\theta \log \pi_\theta(a \mid s) = 0$.
+**Lemma.** For every state $s$, $\ \sum\_{a \in \mathcal{A}} \pi\_\theta(a \mid s)\ \nabla\_\theta \log \pi\_\theta(a \mid s) = 0$.
 
-**Proof.** $\sum_a \pi_\theta(a \mid s) \nabla_\theta \log \pi_\theta(a \mid s) = \sum_a \nabla_\theta\\, \pi_\theta(a \mid s) = \nabla_\theta \sum_a \pi_\theta(a \mid s) = \nabla_\theta 1 = 0.$ $\blacksquare$
+**Proof.** $\sum\_a \pi\_\theta(a \mid s) \nabla\_\theta \log \pi\_\theta(a \mid s) = \sum\_a \nabla\_\theta\\, \pi\_\theta(a \mid s) = \nabla\_\theta \sum\_a \pi\_\theta(a \mid s) = \nabla\_\theta 1 = 0.$ $\blacksquare$
 
 In words: at any state, the score of the sampled action has mean zero. Probability mass that one action gains, the others lose.
 
 #### The Conditional Identity <a id="the-conditional-identity" name="the-conditional-identity"></a>
 
-The useful consequence is slightly stronger. Suppose $c$ is any quantity that is already determined by the time the agent stands at state $s_t$: a reward collected earlier in the trajectory, a constant, or a function of $s_t$ itself. Conditioned on the trajectory prefix $(s_0, a_0, r_0, \ldots, s_t)$, the value $c$ is fixed while the action $a_t$ is still random, and since the policy consults only $s_t$, the inner expectation is the one the lemma covers:
+The useful consequence is slightly stronger. Suppose $c$ is any quantity that is already determined by the time the agent stands at state $s\_t$: a reward collected earlier in the trajectory, a constant, or a function of $s\_t$ itself. Conditioned on the trajectory prefix $(s\_0, a\_0, r\_0, \ldots, s\_t)$, the value $c$ is fixed while the action $a\_t$ is still random, and since the policy consults only $s\_t$, the inner expectation is the one the lemma covers:
 
 $$
 \begin{aligned}
-\mathbb{E}\big[ c\ \nabla_\theta \log \pi_\theta(a_t \mid s_t) \big] &= \mathbb{E}\Big[ c\ \underbrace{\mathbb{E}\big[ \nabla_\theta \log \pi_\theta(a_t \mid s_t) \mid s_0, a_0, \ldots, s_t \big]}_{=\\,0 \textrm{ by the lemma}} \Big] \\
+\mathbb{E}\big[ c\ \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t) \big] &= \mathbb{E}\Big[ c\ \underbrace{\mathbb{E}\big[ \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t) \mid s\_0, a\_0, \ldots, s\_t \big]}\_{=\\,0 \textrm{ by the lemma}} \Big] \\
 &= 0.
 \end{aligned}
 $$
 
-We can therefore multiply any score in the REINFORCE estimator by such a quantity, or subtract such a quantity from its weight, without moving the average. The condition is about the prefix: a quantity that depends on $a_t$ or on anything that happens after it is not covered.
+We can therefore multiply any score in the REINFORCE estimator by such a quantity, or subtract such a quantity from its weight, without moving the average. The condition is about the prefix: a quantity that depends on $a\_t$ or on anything that happens after it is not covered.
 
 ### Reward-to-Go, Baselines, and Control Variates <a id="reward-to-go-baselines-and-control-variates" name="reward-to-go-baselines-and-control-variates"></a>
 
-The identity licenses two operations on the weight at step $t$: dropping terms fixed before $a_t$, and subtracting a quantity fixed before $a_t$. Neither moves the mean. Whether either reduces the variance is a separate question.
+The identity licenses two operations on the weight at step $t$: dropping terms fixed before $a\_t$, and subtracting a quantity fixed before $a\_t$. Neither moves the mean. Whether either reduces the variance is a separate question.
 
 #### Reward-to-Go and Causality <a id="reward-to-go-and-causality" name="reward-to-go-and-causality"></a>
 
-In the REINFORCE estimator, the score at step $t$ is multiplied by the return $R(\tau_i)$ of the whole trajectory, including rewards collected before action $a_t^i$ was drawn. Those rewards are fixed by the prefix, so by the conditional identity their product with the score at step $t$ has mean zero. Removing them leaves
+In the REINFORCE estimator, the score at step $t$ is multiplied by the return $R(\tau\_i)$ of the whole trajectory, including rewards collected before action $a\_t^i$ was drawn. Those rewards are fixed by the prefix, so by the conditional identity their product with the score at step $t$ has mean zero. Removing them leaves
 
-$$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim P(\cdot;\\, \theta)} \Big[ \sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t \mid s_t)\ \sum_{t'=t}^{T-1} \gamma^{t'} r_{t'} \Big].$$
+$$\nabla\_\theta J(\theta) = \mathbb{E}\_{\tau \sim P(\cdot;\\, \theta)} \Big[ \sum\_{t=0}^{T-1} \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t)\ \sum\_{t'=t}^{T-1} \gamma^{t'} r\_{t'} \Big].$$
 
-This is *causality*: an action can affect the future, not the past. The inner sum equals $\gamma^t \hat{G}_t$, where
+This is *causality*: an action can affect the future, not the past. The inner sum equals $\gamma^t \hat{G}\_t$, where
 
-$$\hat{G}_t = \sum_{t'=t}^{T-1} \gamma^{t'-t}\\, r_{t'}$$
+$$\hat{G}\_t = \sum\_{t'=t}^{T-1} \gamma^{t'-t}\\, r\_{t'}$$
 
 is the *reward-to-go* from step $t$, the discounted return of the rest of the episode. The plain estimator multiplies a sum of $T$ scores by a return that is itself a sum over $T$ steps, so its variance grows quickly with the length of the episode when rewards arrive at every step; removing the earlier rewards shortens the sum that multiplies each score. Removing a term of mean zero does not by itself lower the variance, though, because the removed term may be correlated with what remains; the measurements below show both outcomes.
 
-Implementations, ours included, also drop the factor $\gamma^t$ and weight the score at step $t$ by $\hat{G}_t$ alone:
+Implementations, ours included, also drop the factor $\gamma^t$ and weight the score at step $t$ by $\hat{G}\_t$ alone:
 
-$$\hat{u} = \frac{1}{n} \sum_{i=1}^n \sum_{t=0}^{T-1} \hat{G}_t^i\ \nabla_\theta \log \pi_\theta(a_t^i \mid s_t^i).$$
+$$\hat{u} = \frac{1}{n} \sum\_{i=1}^n \sum\_{t=0}^{T-1} \hat{G}\_t^i\ \nabla\_\theta \log \pi\_\theta(a\_t^i \mid s\_t^i).$$
 
 <p align="right">(14.8.1)</p>
 
 <a id="eq_rtg" name="eq_rtg"></a>
 
-Dropping $\gamma^t$ is not licensed by the identity. It counts a late visit to a state as heavily as an early one, so for $\gamma \lt  1$ the mean of [Eq. 14.8.1](#eq_rtg) tilts away from $\nabla_\theta J$. Thomas (2014) identified this bias in actor-critic algorithms, and Nota & Thomas (2020) showed that the update is the gradient of no objective at all. At the policy studied below the tilt is about eight degrees (a cosine of $0.991$) and the mean is about $1.4$ times longer (exercise [Reward-to-go, taken apart](#ex_baselines-reward-to-go-taken-apart)). We keep the convention, which the methods built on this estimator share, and measure both versions.
+Dropping $\gamma^t$ is not licensed by the identity. It counts a late visit to a state as heavily as an early one, so for $\gamma \lt  1$ the mean of [Eq. 14.8.1](#eq_rtg) tilts away from $\nabla\_\theta J$. Thomas (2014) identified this bias in actor-critic algorithms, and Nota & Thomas (2020) showed that the update is the gradient of no objective at all. At the policy studied below the tilt is about eight degrees (a cosine of $0.991$) and the mean is about $1.4$ times longer (exercise [Reward-to-go, taken apart](#ex_baselines-reward-to-go-taken-apart)). We keep the convention, which the methods built on this estimator share, and measure both versions.
 
-The reward-to-go of every step follows from one backward pass per episode, $\hat{G}_t = r_t + \gamma \hat{G}_{t+1}$, starting from zero after the last step. `backward_scan` runs this recursion for any vector and factor (later sections scan other quantities with other factors) over each episode that `Batch.episodes` of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) reports, and `reward_to_go` applies it to the rewards with factor $\gamma$:
+The reward-to-go of every step follows from one backward pass per episode, $\hat{G}\_t = r\_t + \gamma \hat{G}\_{t+1}$, starting from zero after the last step. `backward_scan` runs this recursion for any vector and factor (later sections scan other quantities with other factors) over each episode that `Batch.episodes` of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) reports, and `reward_to_go` applies it to the rewards with factor $\gamma$:
 
 <a id="baselines-reward-to-go-and-causality" name="baselines-reward-to-go-and-causality"></a>
 
@@ -122,31 +122,31 @@ def reward_to_go(self, gamma):
 
 #### Baselines <a id="baselines" name="baselines"></a>
 
-The second operation is subtraction. Any quantity $b$ that is determined by the trajectory prefix up to $s_t$, whether a constant or a function $b(s_t)$ of the current state, can be subtracted from the reward-to-go:
+The second operation is subtraction. Any quantity $b$ that is determined by the trajectory prefix up to $s\_t$, whether a constant or a function $b(s\_t)$ of the current state, can be subtracted from the reward-to-go:
 
-$$\hat{u} = \frac{1}{n} \sum_{i=1}^n \sum_{t=0}^{T-1} \big( \hat{G}_t^i - b(s_t^i) \big)\ \nabla_\theta \log \pi_\theta(a_t^i \mid s_t^i).$$
+$$\hat{u} = \frac{1}{n} \sum\_{i=1}^n \sum\_{t=0}^{T-1} \big( \hat{G}\_t^i - b(s\_t^i) \big)\ \nabla\_\theta \log \pi\_\theta(a\_t^i \mid s\_t^i).$$
 
 <p align="right">(14.8.2)</p>
 
 <a id="eq_pg_baseline" name="eq_pg_baseline"></a>
 
-Such a $b$ is called a *baseline*. The extra term is $b(s_t)$ times the score, which has mean zero by the conditional identity, so [Eq. 14.8.2](#eq_pg_baseline) and [Eq. 14.8.1](#eq_rtg) have the same mean.
+Such a $b$ is called a *baseline*. The extra term is $b(s\_t)$ times the score, which has mean zero by the conditional identity, so [Eq. 14.8.2](#eq_pg_baseline) and [Eq. 14.8.1](#eq_rtg) have the same mean.
 
-On the lake no reward-to-go is negative, so without a baseline no sampled action is ever pushed down. Subtracting a value near the typical reward-to-go gives positive weights to continuations that did better than typical and negative weights to those that did worse. If the mean is unchanged, how can learning change? Through the variance, which the next subsection computes. And why not subtract an estimate of $Q(s_t, a_t)$, the best predictor of the weight? It depends on $a_t$, so the identity no longer applies and the mean moves (exercise [Admissible baselines](#ex_baselines-admissible)).
+On the lake no reward-to-go is negative, so without a baseline no sampled action is ever pushed down. Subtracting a value near the typical reward-to-go gives positive weights to continuations that did better than typical and negative weights to those that did worse. If the mean is unchanged, how can learning change? Through the variance, which the next subsection computes. And why not subtract an estimate of $Q(s\_t, a\_t)$, the best predictor of the weight? It depends on $a\_t$, so the identity no longer applies and the mean moves (exercise [Admissible baselines](#ex_baselines-admissible)).
 
 #### Control Variates <a id="control-variates" name="control-variates"></a>
 
 Baseline subtraction is an instance of a general method for Monte Carlo estimation. Suppose we want $\mathbb{E}[X]$, and each sample also contains a correlated quantity $Y$ whose expectation is known. For any scalar $c$, define
 
-$$X_c = X - c\\, \big( Y - \mathbb{E}[Y] \big).$$
+$$X\_c = X - c\\, \big( Y - \mathbb{E}[Y] \big).$$
 
 <p align="right">(14.8.3)</p>
 
 <a id="eq_control_variate" name="eq_control_variate"></a>
 
-Since $\mathbb{E}[Y-\mathbb{E}[Y]]=0$, the estimator $X_c$ has the same expectation as $X$ for every $c$. Its variance is
+Since $\mathbb{E}[Y-\mathbb{E}[Y]]=0$, the estimator $X\_c$ has the same expectation as $X$ for every $c$. Its variance is
 
-$$\textrm{Var}(X_c) = \textrm{Var}(X) - 2c\\, \textrm{Cov}(X, Y) + c^2\\, \textrm{Var}(Y),$$
+$$\textrm{Var}(X\_c) = \textrm{Var}(X) - 2c\\, \textrm{Cov}(X, Y) + c^2\\, \textrm{Var}(Y),$$
 
 a quadratic in $c$, minimized at
 
@@ -154,43 +154,43 @@ $$c^\ast = \frac{\textrm{Cov}(X, Y)}{\textrm{Var}(Y)}.$$
 
 Substituting $c^\ast$ back in leaves the variance at $(1 - \mathrm{corr}^2)\\, \textrm{Var}(X)$, where $\mathrm{corr}$ is the correlation between $X$ and $Y$. Strong correlation permits a large reduction: at $\mathrm{corr}=0.9$ the variance falls by a factor of about five, whereas at $\mathrm{corr}=0$ it is unchanged. The quantity $Y$ is called a *control variate* for $X$.
 
-For a policy gradient, take $X = \hat{G}_t\\, \nabla_\theta \log \pi_\theta(a_t \mid s_t)$ and $Y = \nabla_\theta \log \pi_\theta(a_t \mid s_t)$. By the lemma $\mathbb{E}[Y\mid s_t]=0$, and $c=b(s_t)$ recovers [Eq. 14.8.2](#eq_pg_baseline): a baseline is a control variate built from the score. The best coefficient is $c^\ast$, computed separately for each state; for a vector-valued score, inner products replace the products and give the optimal baseline $b^\ast$ of exercise [Optimal constant baseline](#ex_baselines-optimal-constant-baseline). Greensmith et al. (2004) develop this analysis for policy gradients.
+For a policy gradient, take $X = \hat{G}\_t\\, \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t)$ and $Y = \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t)$. By the lemma $\mathbb{E}[Y\mid s\_t]=0$, and $c=b(s\_t)$ recovers [Eq. 14.8.2](#eq_pg_baseline): a baseline is a control variate built from the score. The best coefficient is $c^\ast$, computed separately for each state; for a vector-valued score, inner products replace the products and give the optimal baseline $b^\ast$ of exercise [Optimal constant baseline](#ex_baselines-optimal-constant-baseline). Greensmith et al. (2004) develop this analysis for policy gradients.
 
 The smallest case shows the size of the effect. Take the one-step problem of Figure: One REINFORCE step on a one-step problem: one action $a$ drawn from the normal distribution $\mathcal{N}(a; \mu, 1)$ at $\mu = 0$, and the reward $R(a)=0.4+2e^{-(a-2)^2/2}$. The expected reward is $J = \mathbb{E}[R] = 0.92$, the score with respect to $\mu$ is $a - \mu = a$, and the exact gradient is $\mathrm{d}J/\mathrm{d}\mu = 0.52$. A single-sample estimate $R(a)\\,a$ has this mean and a standard deviation of $1.34$, more than two and a half times the quantity it estimates. Subtracting the mean reward, $(R(a) - 0.92)\\,a$, cuts the standard deviation to $0.69$. The best constant is $b^\ast = \mathbb{E}[R(a)\\,a^2] / \mathbb{E}[a^2] = 1.18$, above the mean reward because actions far from zero have large scores and, here, large rewards; it leaves $1-\mathrm{corr}^2 = 0.23$ of the variance without a baseline (Figure: Two ways to quiet the score-function estimator).
 
-![Two ways to quiet the score-function estimator. (a) In a multi-step episode, rewards collected before an action have zero expected product with its score, so only the reward-to-go $\hat G_3$ remains. (b) On the one-step problem of Figure: One REINFORCE step on a one-step problem, subtracting the mean reward cuts the standard deviation of a single-sample estimate from $1.34$ to $0.69$; both histograms are clipped at their 1st and 95th percentiles. (c) The variance as a function of a constant baseline $b$ is a parabola, smallest at $b^\ast = 1.18$, where $0.23$ of the variance at $b = 0$ remains.](img/mdl-rl-variance-reduction.svg)
+![Two ways to quiet the score-function estimator. (a) In a multi-step episode, rewards collected before an action have zero expected product with its score, so only the reward-to-go $\hat G\_3$ remains. (b) On the one-step problem of Figure: One REINFORCE step on a one-step problem, subtracting the mean reward cuts the standard deviation of a single-sample estimate from $1.34$ to $0.69$; both histograms are clipped at their 1st and 95th percentiles. (c) The variance as a function of a constant baseline $b$ is a parabola, smallest at $b^\ast = 1.18$, where $0.23$ of the variance at $b = 0$ remains.](img/mdl-rl-variance-reduction.svg)
 
 <a id="fig_rl_variance_reduction" name="fig_rl_variance_reduction"></a>
 
 #### The Advantage and the Learned Baseline <a id="the-advantage-and-the-learned-baseline" name="the-advantage-and-the-learned-baseline"></a>
 
-On the lake one constant cannot fit every state: a cell next to the goal has a much higher expected reward-to-go than the start. The natural state-dependent baseline is the value of the state. By [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter), $V^\pi(s) = \sum_a \pi(a \mid s)\\, Q^\pi(s, a)$, the policy's average over the values of its actions. The *advantage* of an action measures how much better it is than that average,
+On the lake one constant cannot fit every state: a cell next to the goal has a much higher expected reward-to-go than the start. The natural state-dependent baseline is the value of the state. By [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter), $V^\pi(s) = \sum\_a \pi(a \mid s)\\, Q^\pi(s, a)$, the policy's average over the values of its actions. The *advantage* of an action measures how much better it is than that average,
 
 $$
-A^\pi(s, a) = Q^\pi(s, a) - V^\pi(s), \qquad \mathbb{E}_{a \sim \pi(\cdot \mid s)} \big[ A^\pi(s, a) \big] = 0.
+A^\pi(s, a) = Q^\pi(s, a) - V^\pi(s), \qquad \mathbb{E}\_{a \sim \pi(\cdot \mid s)} \big[ A^\pi(s, a) \big] = 0.
 $$
 
 <p align="right">(14.8.4)</p>
 
 <a id="eq_advantage" name="eq_advantage"></a>
 
-The mean is zero by the relation just stated. A positive advantage marks an action that beats the policy's average at $s$. Since $\mathbb{E}[\hat{G}_t \mid s_t, a_t] = Q^{\pi_\theta}(s_t, a_t)$, the weight $\hat G_t - V^{\pi_\theta}(s_t)$ is a sample of the advantage of the action taken, so the update raises the actions that beat the state's average and lowers the rest.
+The mean is zero by the relation just stated. A positive advantage marks an action that beats the policy's average at $s$. Since $\mathbb{E}[\hat{G}\_t \mid s\_t, a\_t] = Q^{\pi\_\theta}(s\_t, a\_t)$, the weight $\hat G\_t - V^{\pi\_\theta}(s\_t)$ is a sample of the advantage of the action taken, so the update raises the actions that beat the state's average and lowers the rest.
 
-We do not know $V^{\pi_\theta}$, but we can estimate it from the same batches. Keep a table $\hat{V}(s)$, and after each batch move the entry of every visited state toward the reward-to-go observed there,
+We do not know $V^{\pi\_\theta}$, but we can estimate it from the same batches. Keep a table $\hat{V}(s)$, and after each batch move the entry of every visited state toward the reward-to-go observed there,
 
-$$\hat{V}(s_t) \leftarrow \hat{V}(s_t) + \eta_V \big( \hat{G}_t - \hat{V}(s_t) \big),$$
+$$\hat{V}(s\_t) \leftarrow \hat{V}(s\_t) + \eta\_V \big( \hat{G}\_t - \hat{V}(s\_t) \big),$$
 
 <p align="right">(14.8.5)</p>
 
 <a id="eq_value_baseline" name="eq_value_baseline"></a>
 
-with a step size $\eta_V$. This is REINFORCE with a baseline (Williams, 1992). The table is fitted by regression on Monte Carlo returns, the reward-to-go values of complete episodes. Targets built from $\hat{V}$'s own predictions one step later give the actor-critic methods of [Chapter 15](21_chapter_deep-reinforcement-learning.md#chap_deep_rl), whose advantage estimate reduces to $\hat{G}_t - \hat{V}(s_t)$ when it does not bootstrap at all.
+with a step size $\eta\_V$. This is REINFORCE with a baseline (Williams, 1992). The table is fitted by regression on Monte Carlo returns, the reward-to-go values of complete episodes. Targets built from $\hat{V}$'s own predictions one step later give the actor-critic methods of [Chapter 15](21_chapter_deep-reinforcement-learning.md#chap_deep_rl), whose advantage estimate reduces to $\hat{G}\_t - \hat{V}(s\_t)$ when it does not bootstrap at all.
 
 ### Centering, Scaling, and Normalization <a id="centering-scaling-and-normalization" name="centering-scaling-and-normalization"></a>
 
 Practitioners often standardize the weights of each batch or compare the samples of a group with one another, and every implementation must decide what to divide a summed loss by. Each choice changes either the estimator or only its scale, and the two are easy to confuse. Telling them apart needs a fixed policy whose exact gradient we know.
 
-We rebuild `probe` exactly as in [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient), with `d2l.train_reinforce_tabular` and the same sixteen updates of sixteen episodes. Its value $J(\theta)=V^{\pi_\theta}(s_0)$ is the first entry of the solution of the linear system $V = r_\pi + \gamma P_\pi V$ of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter), with $P_\pi(s' \mid s) = \sum_a \pi_\theta(a \mid s)\\, P(s' \mid s, a)$ and $r_\pi(s) = \sum_a \pi_\theta(a \mid s)\\, r(s, a)$. `probe.probs` reads $\pi_\theta$ off the probe, and `mdp.policy_value(pi_np)` solves this system in NumPy and returns $V^{\pi_\theta}$ at every state, the exact state baseline:
+We rebuild `probe` exactly as in [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient), with `d2l.train_reinforce_tabular` and the same sixteen updates of sixteen episodes. Its value $J(\theta)=V^{\pi\_\theta}(s\_0)$ is the first entry of the solution of the linear system $V = r\_\pi + \gamma P\_\pi V$ of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter), with $P\_\pi(s' \mid s) = \sum\_a \pi\_\theta(a \mid s)\\, P(s' \mid s, a)$ and $r\_\pi(s) = \sum\_a \pi\_\theta(a \mid s)\\, r(s, a)$. `probe.probs` reads $\pi\_\theta$ off the probe, and `mdp.policy_value(pi_np)` solves this system in NumPy and returns $V^{\pi\_\theta}$ at every state, the exact state baseline:
 
 <a id="baselines-centering-scaling-and-normalization-1" name="baselines-centering-scaling-and-normalization-1"></a>
 
@@ -222,17 +222,17 @@ The printed $J(\theta) = 0.313$, against a best possible $\gamma^5 \approx 0.77$
 
 #### Batch Centering versus Variance Scaling <a id="batch-centering-versus-variance-scaling" name="batch-centering-versus-variance-scaling"></a>
 
-A common variant standardizes the reward-to-go values within each batch. Collect every $\hat{G}_t^i$ in the current batch, compute their mean $\bar{R}$ and standard deviation $\sigma$, and use
+A common variant standardizes the reward-to-go values within each batch. Collect every $\hat{G}\_t^i$ in the current batch, compute their mean $\bar{R}$ and standard deviation $\sigma$, and use
 
-$$\tilde{G}_t^i = \frac{\hat{G}_t^i - \bar{R}}{\sigma + 10^{-8}}$$
+$$\tilde{G}\_t^i = \frac{\hat{G}\_t^i - \bar{R}}{\sigma + 10^{-8}}$$
 
 <p align="right">(14.8.6)</p>
 
 <a id="eq_pg_normalized" name="eq_pg_normalized"></a>
 
-in place of $\hat{G}_t^i$, where the constant $10^{-8}$ avoids dividing by zero. Subtracting $\bar{R}$ is a baseline: it changes the relative weights of the samples and can change the direction of the estimate. Because $\bar{R}$ comes from the same batch, it depends weakly on the sampled actions; the next subsection computes the resulting bias for per-trajectory weights, and exercise [Bias of batch centering](#ex_baselines-batch-centering) for the step-level weights used here.
+in place of $\hat{G}\_t^i$, where the constant $10^{-8}$ avoids dividing by zero. Subtracting $\bar{R}$ is a baseline: it changes the relative weights of the samples and can change the direction of the estimate. Because $\bar{R}$ comes from the same batch, it depends weakly on the sampled actions; the next subsection computes the resulting bias for per-trajectory weights, and exercise [Bias of batch centering](#ex_baselines-batch-centering) for the step-level weights used here.
 
-Dividing by $\sigma + 10^{-8}$ multiplies the whole batch estimate by one positive number, so within a batch it acts as a step size that adapts to the spread of the rewards, not as a baseline. Across batches the factor is random and correlated with the batch, so the expected update tilts as well; exercise [The $\sigma$-normalized objective](#ex_baselines-sigma-objective) works out the related effect of a $\sigma$ that differs across prompts. On the lake $0\leq\hat{G}_t\leq1$ implies $\sigma\leq1/2$, so at a fixed step size normalization takes steps at least twice as long as centering; below we measure about three times. `standardize` implements [Eq. 14.8.6](#eq_pg_normalized):
+Dividing by $\sigma + 10^{-8}$ multiplies the whole batch estimate by one positive number, so within a batch it acts as a step size that adapts to the spread of the rewards, not as a baseline. Across batches the factor is random and correlated with the batch, so the expected update tilts as well; exercise [The $\sigma$-normalized objective](#ex_baselines-sigma-objective) works out the related effect of a $\sigma$ that differs across prompts. On the lake $0\leq\hat{G}\_t\leq1$ implies $\sigma\leq1/2$, so at a fixed step size normalization takes steps at least twice as long as centering; below we measure about three times. `standardize` implements [Eq. 14.8.6](#eq_pg_normalized):
 
 <a id="baselines-centering-is-a-baseline-dividing-by-sigma-is-a-step-size-rescaling" name="baselines-centering-is-a-baseline-dividing-by-sigma-is-a-step-size-rescaling"></a>
 
@@ -247,13 +247,13 @@ def standardize(x, eps=1e-8):  #@save
 
 The batch mean includes the sample it is subtracted from. Leave-one-out centering removes this self-dependence by giving each trajectory the mean of the *other* trajectories as its baseline,
 
-$$b_i = \frac{1}{n-1} \sum_{j \neq i} R(\tau_j).$$
+$$b\_i = \frac{1}{n-1} \sum\_{j \neq i} R(\tau\_j).$$
 
-Trajectories are drawn independently, so $b_i$ is independent of trajectory $i$, and the conditional zero-mean identity applies with no correction: the estimator is unbiased at every batch size. Its weights are those of centering by $\bar{R}$, scaled,
+Trajectories are drawn independently, so $b\_i$ is independent of trajectory $i$, and the conditional zero-mean identity applies with no correction: the estimator is unbiased at every batch size. Its weights are those of centering by $\bar{R}$, scaled,
 
-$$R_i-b_i=\frac{n}{n-1}(R_i-\bar{R}),$$
+$$R\_i-b\_i=\frac{n}{n-1}(R\_i-\bar{R}),$$
 
-so plain centering with per-trajectory weights multiplies the mean of the estimator by $(n-1)/n$, one half at $n = 2$. We verify both statements on a problem small enough to enumerate: two states visited in order, two actions at each, rewards from a table. `leave_one_out` computes the weights $R_i - b_i$ of one batch:
+so plain centering with per-trajectory weights multiplies the mean of the estimator by $(n-1)/n$, one half at $n = 2$. We verify both statements on a problem small enough to enumerate: two states visited in order, two actions at each, rewards from a table. `leave_one_out` computes the weights $R\_i - b\_i$ of one batch:
 
 <a id="baselines-leave-one-out" name="baselines-leave-one-out"></a>
 
@@ -296,7 +296,7 @@ Both identities hold to machine precision. Kool et al. (2019) proposed the leave
 
 #### The Group as the Batch <a id="subsec_baselines_group" name="subsec_baselines_group"></a>
 
-On the lake every episode starts in the same cell, so one batch mean serves all of them. The verifier task of [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp) is different: four arithmetic prompts, nine shared candidate responses, and a verifier that pays one for the correct answer; the reference policy succeeds with probability $0.062$, and no policy can exceed $0.5$ because two prompts have no correct candidate. Each prompt is its own start state with its own success rate, so the baseline must be per prompt. `verifier_step` of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) samples $K$ responses to each prompt and weights the score $\mathbf{e}_y - \pi(\cdot \mid x)$ of each response $y$ by a function of the $K$ rewards. The $K$ responses to one prompt, the *group*, supply the baseline.
+On the lake every episode starts in the same cell, so one batch mean serves all of them. The verifier task of [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp) is different: four arithmetic prompts, nine shared candidate responses, and a verifier that pays one for the correct answer; the reference policy succeeds with probability $0.062$, and no policy can exceed $0.5$ because two prompts have no correct candidate. Each prompt is its own start state with its own success rate, so the baseline must be per prompt. `verifier_step` of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) samples $K$ responses to each prompt and weights the score $\mathbf{e}\_y - \pi(\cdot \mid x)$ of each response $y$ by a function of the $K$ rewards. The $K$ responses to one prompt, the *group*, supply the baseline.
 
 With rewards of zero and one, centering by the group mean has a simple form. If $k$ of the $K$ responses are correct, the group mean is $k/K$, so a correct response receives the weight $1 - k/K$ and an incorrect one $-k/K$. Without the baseline an incorrect response had weight zero; now it is pushed down, and harder the more often the policy already succeeds on that prompt. Dividing by the group's standard deviation $\sqrt{\hat p(1 - \hat p)}$, with $\hat p = k/K$, turns the two weights into
 
@@ -306,7 +306,7 @@ With $K = 16$ and two correct answers, each correct response gets about $+2.65$ 
 
 The standardized weight of response $j$ in its group is
 
-$$\hat{A}_j = \frac{r_j - \bar{R}}{\sigma + 10^{-8}},$$
+$$\hat{A}\_j = \frac{r\_j - \bar{R}}{\sigma + 10^{-8}},$$
 
 where $\bar{R}$ and $\sigma$ are the mean and standard deviation of the $K$ rewards of the group. It is the per-trajectory form of [Eq. 14.8.6](#eq_pg_normalized), with the prompt as the start state and the group as the batch: one reward per response is standardized, not one reward-to-go per step. It is the weight of Group Relative Policy Optimization (GRPO) (Shao et al., 2024), and `group_step` is `verifier_step` with `standardize` as the weighting:
 
@@ -319,7 +319,7 @@ def group_step(task, theta, K, reward, rng, lr=2.0):  #@save
     return d2l.verifier_step(task, theta, K, reward, rng, standardize, lr)
 ```
 
-The group mean includes the response's own reward, so by the leave-one-out calculation the expected group-centered update is $(K-1)/K$ times the gradient. We check this exactly for groups of two, without the division by $\sigma$. The cell computes the score of every response (`Sv`), the exact gradient of each prompt's success as the nine-term sum $\sum_y \pi(y \mid x)\\, r(x, y)\\, (\mathbf{e}_y - \pi(\cdot \mid x))$ (`gv`), and the exact mean of the centered update over all ordered pairs of responses (`u`):
+The group mean includes the response's own reward, so by the leave-one-out calculation the expected group-centered update is $(K-1)/K$ times the gradient. We check this exactly for groups of two, without the division by $\sigma$. The cell computes the score of every response (`Sv`), the exact gradient of each prompt's success as the nine-term sum $\sum\_y \pi(y \mid x)\\, r(x, y)\\, (\mathbf{e}\_y - \pi(\cdot \mid x))$ (`gv`), and the exact mean of the centered update over all ordered pairs of responses (`u`):
 
 <a id="rl-sequences-the-group-is-the-baseline-3" name="rl-sequences-the-group-is-the-baseline-3"></a>
 
@@ -390,14 +390,14 @@ We now have five weightings for the score at step $t$. Which of them reduce the 
 The five weightings are:
 
 1. **Trajectory return** $R(\tau)$, the unbiased REINFORCE estimator displayed at the start of this section.
-2. **Reward-to-go** $\hat{G}_t$ as in [Eq. 14.8.1](#eq_rtg), with the factor $\gamma^t$ dropped.
-3. **Centered** reward-to-go $\hat{G}_t - \bar{R}$, with $\bar{R}$ the mean over the steps of the batch.
+2. **Reward-to-go** $\hat{G}\_t$ as in [Eq. 14.8.1](#eq_rtg), with the factor $\gamma^t$ dropped.
+3. **Centered** reward-to-go $\hat{G}\_t - \bar{R}$, with $\bar{R}$ the mean over the steps of the batch.
 4. **Normalized** reward-to-go [Eq. 14.8.6](#eq_pg_normalized).
-5. **Value baseline** $\hat{G}_t - V(s_t)$: at the fixed policy the exact $V^{\pi_\theta}$ from the linear solve, which we can afford here; in training the learned table $\hat{V}$ of [Eq. 14.8.5](#eq_value_baseline).
+5. **Value baseline** $\hat{G}\_t - V(s\_t)$: at the fixed policy the exact $V^{\pi\_\theta}$ from the linear solve, which we can afford here; in training the learned table $\hat{V}$ of [Eq. 14.8.5](#eq_value_baseline).
 
-A sixth row, **causal**, weights the score at step $t$ by $\gamma^t \hat{G}_t$, the unbiased estimator of the causality argument; it separates dropping past rewards from dropping $\gamma^t$.
+A sixth row, **causal**, weights the score at step $t$ by $\gamma^t \hat{G}\_t$, the unbiased estimator of the causality argument; it separates dropping past rewards from dropping $\gamma^t$.
 
-Holding the probe fixed, we draw $2{,}000$ batches of four episodes and compute every estimator on each. `estimate` sums the weighted scores of a batch with `d2l.tabular_score` and divides by the number of episodes, as in [Eq. 14.8.1](#eq_rtg); `discounted` multiplies each reward-to-go by $\gamma^t$, counting $t$ from the start of its episode; `weightings` maps each name to a function of the batch, its reward-to-go and a value table (`per_step` repeats each episode's return over its steps). `stats` computes the three printed columns. `|mean|/|grad J|` and `cos` give the scale and direction of the estimator's mean: the length of the mean of the draws relative to $\nabla_\theta J$, and the cosine between them. The column `noise` is the relative variance, the trace of the covariance of the draws divided by the squared length of their own mean. It is measured against each estimator's own mean because normalized weights are centered weights divided by $\sigma$, and a rescaled estimator should not be charged for its scale.
+Holding the probe fixed, we draw $2{,}000$ batches of four episodes and compute every estimator on each. `estimate` sums the weighted scores of a batch with `d2l.tabular_score` and divides by the number of episodes, as in [Eq. 14.8.1](#eq_rtg); `discounted` multiplies each reward-to-go by $\gamma^t$, counting $t$ from the start of its episode; `weightings` maps each name to a function of the batch, its reward-to-go and a value table (`per_step` repeats each episode's return over its steps). `stats` computes the three printed columns. `|mean|/|grad J|` and `cos` give the scale and direction of the estimator's mean: the length of the mean of the draws relative to $\nabla\_\theta J$, and the cosine between them. The column `noise` is the relative variance, the trace of the covariance of the draws divided by the squared length of their own mean. It is measured against each estimator's own mean because normalized weights are centered weights divided by $\sigma$, and a rescaled estimator should not be charged for its scale.
 
 <a id="baselines-estimators-at-a-frozen-policy-1" name="baselines-estimators-at-a-frozen-policy-1"></a>
 
@@ -452,13 +452,13 @@ for case, (c, g, V) in cases.items():
               f'cos = {cos:.3f}, noise = {noise:5.1f}')
 ```
 
-On the lake the return and causal rows agree draw for draw: with one reward at the end of a successful episode, $\gamma^t \hat{G}_t = \gamma^{T-1}$ is the return itself at every step. Reward-to-go differs from them only by the dropped $\gamma^t$, with a mean about $1.4$ times longer and a slightly lower cosine. An unbiased estimator averaged over $2{,}000$ draws has a cosine near $0.997$, so that column shows this tilt and little else. The noise column gives the ordering that holds when the draws are repeated with other seeds: the value baseline is quietest, centered and normalized come next and agree with each other, and return and reward-to-go are noisiest. Centering removes about 40 percent of the noise of reward-to-go, and the value baseline about half. Centering also shortens the mean to about 0.8 of that of reward-to-go, near the factor $(n-1)/n = 3/4$ of per-trajectory centering. Dividing by $\sigma$ lengthens the mean about threefold and leaves the noise where centering put it, as a step size should.
+On the lake the return and causal rows agree draw for draw: with one reward at the end of a successful episode, $\gamma^t \hat{G}\_t = \gamma^{T-1}$ is the return itself at every step. Reward-to-go differs from them only by the dropped $\gamma^t$, with a mean about $1.4$ times longer and a slightly lower cosine. An unbiased estimator averaged over $2{,}000$ draws has a cosine near $0.997$, so that column shows this tilt and little else. The noise column gives the ordering that holds when the draws are repeated with other seeds: the value baseline is quietest, centered and normalized come next and agree with each other, and return and reward-to-go are noisiest. Centering removes about 40 percent of the noise of reward-to-go, and the value baseline about half. Centering also shortens the mean to about 0.8 of that of reward-to-go, near the factor $(n-1)/n = 3/4$ of per-trajectory centering. Dividing by $\sigma$ lengthens the mean about threefold and leaves the noise where centering put it, as a step size should.
 
 With the charge per move, dropping past rewards cuts the noise of the return about threefold here. It need not. The dropped terms have mean zero but are correlated with the rest, and $\textrm{Var}(X+Y) = \textrm{Var}(X) + \textrm{Var}(Y) + 2\\,\textrm{Cov}(X, Y)$ can be smaller than $\textrm{Var}(X)$: at a charge of $0.01$ per move, dropping them raises the noise by about a sixth (exercise [Reward-to-go, taken apart](#ex_baselines-reward-to-go-taken-apart)). The ordering of the other rows also belongs to this policy; at the uniform policy centering does not help (exercise [Variance ordering across policies](#ex_baselines-variance-ordering)).
 
 #### Step Size and Variance in Training <a id="step-size-and-variance-in-training" name="step-size-and-variance-in-training"></a>
 
-Training compounds many steps, and the step size enters. The arms below use the same seeds and differ only in the weight passed to `policy_step`. They update by plain SGD with step size $\eta$, because Adam rescales each coordinate and would partly undo the differences in scale under study. Every run updates $\hat{V}$ by [Eq. 14.8.5](#eq_value_baseline), though only the value-baseline arm uses it. `entropy` averages the entropy $-\sum_a \pi(a \mid s) \log \pi(a \mid s)$, in nats, over the states of a batch, so each state counts as often as the agent visits it:
+Training compounds many steps, and the step size enters. The arms below use the same seeds and differ only in the weight passed to `policy_step`. They update by plain SGD with step size $\eta$, because Adam rescales each coordinate and would partly undo the differences in scale under study. Every run updates $\hat{V}$ by [Eq. 14.8.5](#eq_value_baseline), though only the value-baseline arm uses it. `entropy` averages the entropy $-\sum\_a \pi(a \mid s) \log \pi(a \mid s)$, in nats, over the states of a batch, so each state counts as often as the agent visits it:
 
 <a id="baselines-step-size-and-variance-in-training-1" name="baselines-step-size-and-variance-in-training-1"></a>
 
@@ -469,7 +469,7 @@ def entropy(theta, obs):
     return float(-(np.exp(logp) * logp).sum(axis=1)[obs].mean())
 ```
 
-`train` is REINFORCE by plain SGD with one of the `weightings` and a step size `eta`. Its other arguments are the environment and the settings fixed at the start of the section. `policy_step` averages over the $N$ steps of a batch, while the frozen table averaged over its $n$ episodes; multiplying every weight by $N/n$ turns the first average into the second, so each arm runs the estimator the table measured. Without the factor the effective step would be $\eta\\, n/N$, which grows as episodes shorten. Given the MDP as `exact`, `train` replaces the learned table by the exact $V^{\pi_\theta}$ of the policy about to be updated, solved afresh before every update as at the frozen policy; we call this arm the *exact baseline*. Each update records the batch's success rate, the length of the parameter step and the entropy along the batch.
+`train` is REINFORCE by plain SGD with one of the `weightings` and a step size `eta`. Its other arguments are the environment and the settings fixed at the start of the section. `policy_step` averages over the $N$ steps of a batch, while the frozen table averaged over its $n$ episodes; multiplying every weight by $N/n$ turns the first average into the second, so each arm runs the estimator the table measured. Without the factor the effective step would be $\eta\\, n/N$, which grows as episodes shorten. Given the MDP as `exact`, `train` replaces the learned table by the exact $V^{\pi\_\theta}$ of the policy about to be updated, solved afresh before every update as at the frozen policy; we call this arm the *exact baseline*. Each update records the batch's success rate, the length of the parameter step and the entropy along the batch.
 
 `table` copies the preference table out of the policy, `d2l.plain_sgd` ([Section 39.9](37_chapter_appendix-tools-for-deep-learning.md#sec_utils)) replaces the policy's Adam optimizer by plain SGD, and `d2l.run_seeds` ([Section 39.9](37_chapter_appendix-tools-for-deep-learning.md#sec_utils)) calls `train` once per seed and stacks the results:
 
@@ -514,7 +514,7 @@ def train(seed, weighting, eta, env, gamma, num_updates, batch_episodes,
                entropy(before, batch.obs))
 ```
 
-The weightings have different scales, so a shared $\eta$ gives them steps of different lengths, and step length alone changes how fast a run learns. Matching the average step length does not remove this. A step's length includes its noise, and the steps of an arm with a baseline shrink once its policy succeeds, while an arm without one keeps pushing up the actions it already takes; arms matched on average therefore still take steps of different lengths while they learn. The clean test holds the expected update fixed instead. The exact $V^{\pi_\theta}$ is fixed before the batch is drawn, and so is the learned $\hat{V}$, which was fitted on earlier batches only. By the conditional identity, reward-to-go, the value baseline and the exact baseline therefore have the same expected update at every $\theta$, and at one $\eta$ they differ only in their noise. We run all six arms at $\eta = 2$ (`shared`) and these three again at $\eta = 16$ on `num_seeds_large` seeds (`large`). `setup` collects the settings every run shares, and each arm's runs are stacked into an array of shape (seeds, updates, 3):
+The weightings have different scales, so a shared $\eta$ gives them steps of different lengths, and step length alone changes how fast a run learns. Matching the average step length does not remove this. A step's length includes its noise, and the steps of an arm with a baseline shrink once its policy succeeds, while an arm without one keeps pushing up the actions it already takes; arms matched on average therefore still take steps of different lengths while they learn. The clean test holds the expected update fixed instead. The exact $V^{\pi\_\theta}$ is fixed before the batch is drawn, and so is the learned $\hat{V}$, which was fitted on earlier batches only. By the conditional identity, reward-to-go, the value baseline and the exact baseline therefore have the same expected update at every $\theta$, and at one $\eta$ they differ only in their noise. We run all six arms at $\eta = 2$ (`shared`) and these three again at $\eta = 16$ on `num_seeds_large` seeds (`large`). `setup` collects the settings every run shares, and each arm's runs are stacked into an array of shape (seeds, updates, 3):
 
 <a id="baselines-five-estimators-4" name="baselines-five-estimators-4"></a>
 
@@ -590,22 +590,22 @@ The score of a policy's own action has zero mean, and so does its product with a
 ### Exercises <a id="exercises-8" name="exercises-8"></a>
 
 1. <a id="ex_baselines-admissible" name="ex_baselines-admissible"></a>**Admissible baselines.** The conditional zero-mean identity allows any
-   quantity that is already determined when the agent stands at $s_t$ to be
-   subtracted from $\hat{G}_t$. For each candidate below, decide whether
+   quantity that is already determined when the agent stands at $s\_t$ to be
+   subtracted from $\hat{G}\_t$. For each candidate below, decide whether
    subtracting it in [Eq. 14.8.2](#eq_pg_baseline) leaves the expected gradient
    unchanged, and justify the answer with that condition:
     1. the time index $t$;
-    1. the sum $r_0 + \cdots + r_{t-1}$ of the rewards collected before
+    1. the sum $r\_0 + \cdots + r\_{t-1}$ of the rewards collected before
        step $t$;
     1. the number $T - t$ of steps that remain in the episode;
-    1. a function of the next state $s_{t+1}$;
-    1. an action-value estimate $\hat{Q}(s_t, a_t)$.
+    1. a function of the next state $s\_{t+1}$;
+    1. an action-value estimate $\hat{Q}(s\_t, a\_t)$.
 
-   For the last candidate with $\hat{Q} = Q^{\pi_\theta}$, compute the
+   For the last candidate with $\hat{Q} = Q^{\pi\_\theta}$, compute the
    expected contribution of step $t$ after the subtraction. What does the
    result say about baselines that depend on the action?
 1. <a id="ex_baselines-optimal-constant-baseline" name="ex_baselines-optimal-constant-baseline"></a>**Optimal constant baseline.** Fix a state $s$, write
-   $\boldsymbol{\psi} = \nabla_\theta \log \pi_\theta(a \mid s)$ for the
+   $\boldsymbol{\psi} = \nabla\_\theta \log \pi\_\theta(a \mid s)$ for the
    score of the sampled action, and consider the single-step estimator
    $(\hat{G} - b)\\, \boldsymbol{\psi}$ with a constant $b$. Its mean does not
    depend on $b$, so we measure its noise by the trace of its covariance,
@@ -630,19 +630,19 @@ The score of a policy's own action has zero mean, and so does its product with a
 1. <a id="ex_baselines-batch-centering" name="ex_baselines-batch-centering"></a>[code] **Bias of batch centering.** ● [The Leave-One-Out Baseline](#subsec_leave_one_out)
    obtains the factor $(n-1)/n$ by which per-trajectory batch centering
    shrinks the expected gradient from the leave-one-out identity
-   $R_i - b_i = \frac{n}{n-1}(R_i - \bar{R})$. That argument applies only to
+   $R\_i - b\_i = \frac{n}{n-1}(R\_i - \bar{R})$. That argument applies only to
    per-trajectory weights.
     1. Derive the factor directly, without the leave-one-out baseline. Write
        the centered estimate as
-       $\frac{1}{n}\sum_{i=1}^n \big(R(\tau_i) - \bar{R}\big)\\, \mathbf{S}_i$,
-       where $\mathbf{S}_i$ is the summed score of trajectory $i$ and $\bar{R}$
-       the mean return of the batch, expand $\mathbb{E}[\bar{R}\\, \mathbf{S}_i]$ into its
+       $\frac{1}{n}\sum\_{i=1}^n \big(R(\tau\_i) - \bar{R}\big)\\, \mathbf{S}\_i$,
+       where $\mathbf{S}\_i$ is the summed score of trajectory $i$ and $\bar{R}$
+       the mean return of the batch, expand $\mathbb{E}[\bar{R}\\, \mathbf{S}\_i]$ into its
        $n$ terms, and use the independence of the trajectories. Which of the
        terms have a nonzero expectation?
     1. The centered arm of `train` instead subtracts the mean of all
        reward-to-go values in the batch, step by step. Extend the
        enumeration to this weighting. Each trajectory of the two-state
-       problem has $\hat{G}_0 = r_0 + r_1$ and $\hat{G}_1 = r_1$, since the
+       problem has $\hat{G}\_0 = r\_0 + r\_1$ and $\hat{G}\_1 = r\_1$, since the
        enumeration uses no discount, and row $s$ of `S[i]` is the score of
        the step taken at state $s$. Compute the expected estimate for
        $n \in \\{2, 4, 8\\}$ and compare it with `g` through the ratio of the
@@ -654,26 +654,26 @@ The score of a policy's own action has zero mean, and so does its product with a
    rewards of each group by their standard deviation $\sigma$, a choice
    that Liu et al. (2025) analyze. Consider a
    prompt $x$ with binary reward, $r = 1$ for a correct response and $r = 0$
-   otherwise, on which the current policy succeeds with probability $p_x$.
+   otherwise, on which the current policy succeeds with probability $p\_x$.
    Take the group so large that $\bar{R}$ and $\sigma$ equal their
-   population values $p_x$ and $\sqrt{p_x (1 - p_x)}$.
-    1. Compute $\sigma$ for $p_x = 0.5$ and for $p_x = 0.9$. By what factor
+   population values $p\_x$ and $\sqrt{p\_x (1 - p\_x)}$.
+    1. Compute $\sigma$ for $p\_x = 0.5$ and for $p\_x = 0.9$. By what factor
        does the division amplify the update of the second prompt relative to
        the first?
     1. Let $y$ denote the sampled response. Show that
 
-       $$\mathbb{E}\big[(r - p_x)\\, \nabla_\theta \log \pi_\theta(y \mid x)\big] = \nabla_\theta\\, p_x.$$
+       $$\mathbb{E}\big[(r - p\_x)\\, \nabla\_\theta \log \pi\_\theta(y \mid x)\big] = \nabla\_\theta\\, p\_x.$$
 
        Conclude that the $\sigma$-normalized update ascends
-       $\sum_x h(p_x)$ for a function $h$ with $h'(p) = 1/\sqrt{p(1-p)}$,
+       $\sum\_x h(p\_x)$ for a function $h$ with $h'(p) = 1/\sqrt{p(1-p)}$,
        and find $h$.
-    1. Compare $h$ with the objective $\sum_x p_x$ of the unnormalized
+    1. Compare $h$ with the objective $\sum\_x p\_x$ of the unnormalized
        update. Which prompts gain weight relative to it? Is that the
        weighting a practitioner wants when most prompts of a training set
        are either nearly always or nearly never solved?
     1. With a finite group of $K$ responses, a prompt contributes no
        gradient when all $K$ rewards agree. Compute the probability of this
-       event for $p_x = 0.9$ and $K = 8$, and explain how it limits the
+       event for $p\_x = 0.9$ and $K = 8$, and explain how it limits the
        amplification of prompts with small $\sigma$.
 1. <a id="ex_baselines-variance-ordering" name="ex_baselines-variance-ordering"></a>[code] **Variance ordering across policies.** ● The frozen-policy
    comparison of [Estimators at a Frozen Policy](#subsec_five_estimators) probes one policy,
@@ -723,11 +723,11 @@ The score of a policy's own action has zero mean, and so does its product with a
    `estimate`.
     1. Show from the softmax score that
 
-       $$\\|\nabla_\theta \log \pi_\theta(a \mid s)\\|^2 = 1 - 2\pi_\theta(a \mid s) + \sum_{a'} \pi_\theta(a' \mid s)^2.$$
+       $$\\|\nabla\_\theta \log \pi\_\theta(a \mid s)\\|^2 = 1 - 2\pi\_\theta(a \mid s) + \sum\_{a'} \pi\_\theta(a' \mid s)^2.$$
 
-       Use $\mathbb{E}[\hat{G}_t \mid s_t = s, a_t = a] = Q^{\pi_\theta}(s, a)$ to
+       Use $\mathbb{E}[\hat{G}\_t \mid s\_t = s, a\_t = a] = Q^{\pi\_\theta}(s, a)$ to
        write the optimal baseline $b^\ast(s)$ in terms of
-       $\pi_\theta(\cdot \mid s)$ and $Q^{\pi_\theta}(s, \cdot)$.
+       $\pi\_\theta(\cdot \mid s)$ and $Q^{\pi\_\theta}(s, \cdot)$.
     1. The estimate of one episode sums the weighted scores of all its
        steps. Show that in the tabular parameterization the scores of two
        steps at different states are orthogonal, so that the squared norm of
@@ -735,15 +735,15 @@ The score of a policy's own action has zero mean, and so does its product with a
        visits to the same state. Under which condition on the episodes does
        $b^\ast(s)$ minimize the trace of the covariance of `estimate` exactly?
        Does FrozenLake meet it?
-    1. Compute $b^\ast(s)$ at `probe`, with $Q^{\pi_\theta}$ given by
+    1. Compute $b^\ast(s)$ at `probe`, with $Q^{\pi\_\theta}$ given by
        `mdp.backup(V_pi)`, and add the weighting `G - b_star[b.obs]` to
        `weightings` in [Estimators at a Frozen Policy](#subsec_five_estimators) as
        `lambda b, G, V: G - b_star[b.obs]`. Compare its noise with that of
        the exact baseline, at `probe` and at
        the policy after 64 probe updates.
-    1. At which states does $b^\ast(s)$ differ most from $V^{\pi_\theta}(s)$?
+    1. At which states does $b^\ast(s)$ differ most from $V^{\pi\_\theta}(s)$?
        Explain with the weights
-       $\\|\nabla_\theta \log \pi_\theta(a \mid s)\\|^2$ why a nearly
+       $\\|\nabla\_\theta \log \pi\_\theta(a \mid s)\\|^2$ why a nearly
        deterministic state pulls $b^\ast(s)$ toward the action values of its
        rarely chosen actions, and relate the gap between the two baselines
        to the excess variance found in
@@ -752,17 +752,17 @@ The score of a policy's own action has zero mean, and so does its product with a
    [Eq. 14.8.1](#eq_rtg) makes two changes to the trajectory return: it drops the
    rewards collected before each action, which the conditional identity
    allows, and it drops the factor $\gamma^t$, which it does not.
-    1. Let $\rho(s) = \mathbb{E}\big[\sum_t \mathbf{1}(s_t = s)\big]$ be the
+    1. Let $\rho(s) = \mathbb{E}\big[\sum\_t \mathbf{1}(s\_t = s)\big]$ be the
        expected number of visits to $s$ in one episode. As in problem
        [The dropped discount](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#ex_policy-gradient-discount-that-implementations-drop)a, the
        mean of [Eq. 14.8.1](#eq_rtg) is
-       $\sum_s \rho(s) \sum_a \nabla_\theta \pi_\theta(a \mid s)\\,
-       Q^{\pi_\theta}(s, a)$, while the policy gradient weights the states by
-       $\sum_t \gamma^t \Pr(s_t = s)$ instead. For which $\gamma$ do the two
+       $\sum\_s \rho(s) \sum\_a \nabla\_\theta \pi\_\theta(a \mid s)\\,
+       Q^{\pi\_\theta}(s, a)$, while the policy gradient weights the states by
+       $\sum\_t \gamma^t \Pr(s\_t = s)$ instead. For which $\gamma$ do the two
        agree?
     1. At `probe`, compute $\rho$ by solving
-       $\rho = \mathbf{e}_{s_0} + P_\pi^\top \rho$ over the eleven cells that
-       are neither holes nor the goal, take $Q^{\pi_\theta}$ from
+       $\rho = \mathbf{e}\_{s\_0} + P\_\pi^\top \rho$ over the eleven cells that
+       are neither holes nor the goal, take $Q^{\pi\_\theta}$ from
        `mdp.backup(V_pi)`, and evaluate the mean of [Eq. 14.8.1](#eq_rtg) exactly.
        Compare its cosine with `g_exact` and its length relative to
        `g_exact` with the reward-to-go row of the frozen-policy table.
@@ -783,7 +783,7 @@ Apart from the planners of [Section 14.6](20_chapter_reinforcement-learning-03-o
 
 The problem is as old as the field. Bellman named the growth of tables with the number of state variables the *curse of dimensionality* (BellmanDPBook), and in 1959 Arthur Samuel's checkers program already scored board positions by a weighted sum of features instead of looking them up (Samuel, 1959). Replacing a table by a parameterized function is called *function approximation*. With neural networks as the functions, it carried reinforcement learning to backgammon (Tesauro, 1995), to Atari games (Mnih, 2015) and to Go (Silver et al., 2016).
 
-For policy gradients the step is short, because nothing in the derivations of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) and [Section 14.8](#sec_baselines) used the table. REINFORCE needs only the score $\nabla_\theta \log \pi_\theta(a \mid s)$, and a network supplies it as readily as a table row. What changes is that one update now moves the estimate at every state. This sharing makes learning on continuous states possible, and it is also a new way for learning to go wrong. We make the step on two small control tasks, a cart with a pole and a pendulum driven by a continuous torque, measure how far one update spreads, and end with what the resulting agent still cannot do.
+For policy gradients the step is short, because nothing in the derivations of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) and [Section 14.8](#sec_baselines) used the table. REINFORCE needs only the score $\nabla\_\theta \log \pi\_\theta(a \mid s)$, and a network supplies it as readily as a table row. What changes is that one update now moves the estimate at every state. This sharing makes learning on continuous states possible, and it is also a new way for learning to go wrong. We make the step on two small control tasks, a cart with a pole and a pendulum driven by a continuous torque, measure how far one update spreads, and end with what the resulting agent still cannot do.
 
 <a id="deep-rl-from-tables-to-networks" name="deep-rl-from-tables-to-networks"></a>
 
@@ -808,21 +808,21 @@ The tables of the earlier sections become networks in two places: the policy, an
 
 #### Tables as Linear Networks on One-Hot States <a id="tables-as-linear-networks-on-one-hot-states" name="tables-as-linear-networks-on-one-hot-states"></a>
 
-`Policy.tabular` of [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation) stores its preferences in a $16 \times 4$ embedding table $\theta$, and the preferences at state $s$ are row $s$ of that table. Row $s$ equals $\theta^\top \mathbf{e}_s$, where $\mathbf{e}_s$ is the one-hot vector of state $s$. A table is therefore a linear network whose input features are fixed one-hot vectors. The classic remedy for continuous states has the same form: it cuts the state space into boxes and lets $\mathbf{e}_s$ be the one-hot vector of the box that contains $s$. An early learning controller for the cart and pole below used 162 such boxes, a partition designed by hand (Barto et al., 1983). A network with one hidden layer keeps this form and replaces the fixed features by learned ones: the preferences become $\mathbf{W}_2 \tanh(\mathbf{W}_1 \mathbf{s} + \mathbf{b}_1) + \mathbf{b}_2$, where $\mathbf{s}$ is now the vector of real-valued observations itself.
+`Policy.tabular` of [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation) stores its preferences in a $16 \times 4$ embedding table $\theta$, and the preferences at state $s$ are row $s$ of that table. Row $s$ equals $\theta^\top \mathbf{e}\_s$, where $\mathbf{e}\_s$ is the one-hot vector of state $s$. A table is therefore a linear network whose input features are fixed one-hot vectors. The classic remedy for continuous states has the same form: it cuts the state space into boxes and lets $\mathbf{e}\_s$ be the one-hot vector of the box that contains $s$. An early learning controller for the cart and pole below used 162 such boxes, a partition designed by hand (Barto et al., 1983). A network with one hidden layer keeps this form and replaces the fixed features by learned ones: the preferences become $\mathbf{W}\_2 \tanh(\mathbf{W}\_1 \mathbf{s} + \mathbf{b}\_1) + \mathbf{b}\_2$, where $\mathbf{s}$ is now the vector of real-valued observations itself.
 
-The two forms differ in what one update does. Take a value estimate $\hat{V}_w$ with parameters $w$ and one gradient step of size $\eta_V$ on $\frac{1}{2}\big(y - \hat{V}_w(s_0)\big)^2$, which moves the estimate at a single state $s_0$ toward a target $y$. To first order in $\eta_V$, the estimate at any state $s$ changes by
+The two forms differ in what one update does. Take a value estimate $\hat{V}\_w$ with parameters $w$ and one gradient step of size $\eta\_V$ on $\frac{1}{2}\big(y - \hat{V}\_w(s\_0)\big)^2$, which moves the estimate at a single state $s\_0$ toward a target $y$. To first order in $\eta\_V$, the estimate at any state $s$ changes by
 
-$$\Delta \hat{V}(s) = \eta_V \big(y - \hat{V}(s_0)\big)\\, k(s, s_0), \qquad k(s, s_0) = \nabla_w \hat{V}(s)^\top \nabla_w \hat{V}(s_0).$$
+$$\Delta \hat{V}(s) = \eta\_V \big(y - \hat{V}(s\_0)\big)\\, k(s, s\_0), \qquad k(s, s\_0) = \nabla\_w \hat{V}(s)^\top \nabla\_w \hat{V}(s\_0).$$
 
 <p align="right">(14.9.1)</p>
 
 <a id="eq_deeprl_kernel" name="eq_deeprl_kernel"></a>
 
-Thus the change at $s$ is the change requested at $s_0$, scaled by how much the gradients at the two states overlap. For a table, $\nabla_w \hat{V}(s) = \mathbf{e}_s$, so $k(s, s_0)$ is $1$ when $s = s_0$ and $0$ otherwise: a gradient step at one state leaves every other entry where it was. (Adam, the default optimizer of `Policy`, can still move an entry whose gradient is zero in the current batch, through its stored momentum, so the statement holds for gradients rather than for every optimizer step.) For a network, $k$ is a smooth function of the two states, which is the *tangent kernel* of the network (Jacot et al., 2018). A step at $s_0$ then moves the estimates at similar states along with it. Exercise [Tangent kernel](#ex_deep-rl-tangent-kernel) derives [Eq. 14.9.1](#eq_deeprl_kernel), and [A Probe of State Coupling](#subsec_deeprl_coupling) measures the shape of $k$ for the network we train.
+Thus the change at $s$ is the change requested at $s\_0$, scaled by how much the gradients at the two states overlap. For a table, $\nabla\_w \hat{V}(s) = \mathbf{e}\_s$, so $k(s, s\_0)$ is $1$ when $s = s\_0$ and $0$ otherwise: a gradient step at one state leaves every other entry where it was. (Adam, the default optimizer of `Policy`, can still move an entry whose gradient is zero in the current batch, through its stored momentum, so the statement holds for gradients rather than for every optimizer step.) For a network, $k$ is a smooth function of the two states, which is the *tangent kernel* of the network (Jacot et al., 2018). A step at $s\_0$ then moves the estimates at similar states along with it. Exercise [Tangent kernel](#ex_deep-rl-tangent-kernel) derives [Eq. 14.9.1](#eq_deeprl_kernel), and [A Probe of State Coupling](#subsec_deeprl_coupling) measures the shape of $k$ for the network we train.
 
 #### The Policy and Value Networks <a id="the-policy-and-value-networks" name="the-policy-and-value-networks"></a>
 
-The `Policy` container of [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation) holds a policy network and its optimizer. In [Section 14.8](#sec_baselines) the learned baseline was a separate NumPy table: after each batch it moved $\hat{V}(s_t)$ a step $\eta_V$ toward the reward-to-go $\hat{G}_t$ observed at every visited state. Here the baseline becomes a network too, and it moves into the container. `ActorCritic` subclasses `Policy` and adds a value module `value` with its own Adam optimizer `opt_v`. `V` returns the values as a framework array, the form a loss differentiates, and `value_np` takes and returns NumPy arrays, like the boundary methods of `Policy`. The name refers to the two parts: the policy is often called the *actor* and the value estimate the *critic*. Its `tabular` constructor builds both as zero-initialized tables, so that a table can stand in for either network, as in the measurement at the end of this section:
+The `Policy` container of [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation) holds a policy network and its optimizer. In [Section 14.8](#sec_baselines) the learned baseline was a separate NumPy table: after each batch it moved $\hat{V}(s\_t)$ a step $\eta\_V$ toward the reward-to-go $\hat{G}\_t$ observed at every visited state. Here the baseline becomes a network too, and it moves into the container. `ActorCritic` subclasses `Policy` and adds a value module `value` with its own Adam optimizer `opt_v`. `V` returns the values as a framework array, the form a loss differentiates, and `value_np` takes and returns NumPy arrays, like the boundary methods of `Policy`. The name refers to the two parts: the policy is often called the *actor* and the value estimate the *critic*. Its `tabular` constructor builds both as zero-initialized tables, so that a table can stand in for either network, as in the measurement at the end of this section:
 
 <a id="deep-rl-replacing-the-table-with-a-network-1" name="deep-rl-replacing-the-table-with-a-network-1"></a>
 
@@ -853,7 +853,7 @@ class ActorCritic(d2l.Policy):  #@save
         return cls(policy, value, lr)
 ```
 
-The constructor `mlp` supplies networks instead of tables, each built by `tanh_mlp`: a policy network with `obs_dim` inputs and one preference per action, and a value network of the same shape with one output. Each has one hidden layer of 64 units, a common width for tasks this small, with tanh, the activation that a large study of on-policy methods found to work best for policy networks (Andrychowicz et al., 2021). The softmax of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient), $\pi_\theta(a \mid s) \propto \exp(\textrm{preference}_a)$, acts on the network outputs as it did on a table row. The score now includes the hidden layer, and automatic differentiation applies the extra chain rule:
+The constructor `mlp` supplies networks instead of tables, each built by `tanh_mlp`: a policy network with `obs_dim` inputs and one preference per action, and a value network of the same shape with one output. Each has one hidden layer of 64 units, a common width for tasks this small, with tanh, the activation that a large study of on-policy methods found to work best for policy networks (Andrychowicz et al., 2021). The softmax of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient), $\pi\_\theta(a \mid s) \propto \exp(\textrm{preference}\_a)$, acts on the network outputs as it did on a table row. The score now includes the hidden layer, and automatic differentiation applies the extra chain rule:
 
 <a id="deep-rl-the-swap-as-a-three-line-diff-1" name="deep-rl-the-swap-as-a-three-line-diff-1"></a>
 
@@ -875,9 +875,9 @@ def mlp(cls, obs_dim, num_actions, hidden=64, lr=1e-2, seed=None):
 
 #### Value Regression <a id="value-regression" name="value-regression"></a>
 
-For a table, the update of the learned baseline moved one entry toward one observed target. For a network, the counterpart is regression: optimizer steps on the mean squared error between $\hat{V}(s_t)$ and the targets of the whole batch. `fit_value` takes `num_steps` such steps toward a fixed target vector, on the value network `ac.value` of the `ActorCritic` above.
+For a table, the update of the learned baseline moved one entry toward one observed target. For a network, the counterpart is regression: optimizer steps on the mean squared error between $\hat{V}(s\_t)$ and the targets of the whole batch. `fit_value` takes `num_steps` such steps toward a fixed target vector, on the value network `ac.value` of the `ActorCritic` above.
 
-How many steps does the baseline need per batch? The targets are discounted returns of order $100$ in size on both tasks below, while an Adam step moves each parameter by roughly its learning rate, $0.01$. With one step per batch, the baseline lags behind its targets. On the pendulum task below, the fraction of the targets' variance that the baseline accounts for, $1 - \textrm{Var}(\hat{G} - \hat{V}) / \textrm{Var}(\hat{G})$, then climbs only to between $0.4$ and $0.8$ by the end of a run on most seeds, and stays lower on some. The rest of the weight $\hat{G}_t - \hat{V}(s_t)$ is noise that a good baseline would remove. Forty steps per batch raise this fraction to about $0.99$, and forty is what the training loop below uses.
+How many steps does the baseline need per batch? The targets are discounted returns of order $100$ in size on both tasks below, while an Adam step moves each parameter by roughly its learning rate, $0.01$. With one step per batch, the baseline lags behind its targets. On the pendulum task below, the fraction of the targets' variance that the baseline accounts for, $1 - \textrm{Var}(\hat{G} - \hat{V}) / \textrm{Var}(\hat{G})$, then climbs only to between $0.4$ and $0.8$ by the end of a run on most seeds, and stays lower on some. The rest of the weight $\hat{G}\_t - \hat{V}(s\_t)$ is noise that a good baseline would remove. Forty steps per batch raise this fraction to about $0.99$, and forty is what the training loop below uses.
 
 <a id="deep-rl-the-swap-as-a-three-line-diff-2" name="deep-rl-the-swap-as-a-three-line-diff-2"></a>
 
@@ -895,13 +895,13 @@ def fit_value(ac, obs, target, num_steps=1):  #@save
 
 #### Time Limits <a id="time-limits" name="time-limits"></a>
 
-Both tasks of this section stop episodes by a clock: CartPole after 500 steps, Pendulum after 200. [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp) drew the consequence: the sum of rewards of an episode cut by a time limit is not its return, because the process would have gone on. Reward-to-go treats the cut as the end. Consider a CartPole episode that balances the pole until the limit. Near the cut its reward-to-go shrinks toward $1$, while the value network sees a balanced pole like any other and predicts about what it predicts at upright states early in an episode. The weights $\hat{G}_t - \hat{V}(s_t)$ of the last steps are then strongly negative, and the update pushes down the very actions that kept the pole up. Take $\gamma = 0.99$, $T = 500$ and a value network that predicts $1/(1-\gamma) = 100$, the value of balancing forever. At $t = 490$ the reward-to-go is $\hat{G}_t = (1 - 0.99^{10})/0.01 \approx 9.6$, a weight near $-90$. Exercise [Discounting at the time limit](#ex_deep-rl-time-limit) computes these weights along the whole episode.
+Both tasks of this section stop episodes by a clock: CartPole after 500 steps, Pendulum after 200. [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp) drew the consequence: the sum of rewards of an episode cut by a time limit is not its return, because the process would have gone on. Reward-to-go treats the cut as the end. Consider a CartPole episode that balances the pole until the limit. Near the cut its reward-to-go shrinks toward $1$, while the value network sees a balanced pole like any other and predicts about what it predicts at upright states early in an episode. The weights $\hat{G}\_t - \hat{V}(s\_t)$ of the last steps are then strongly negative, and the update pushes down the very actions that kept the pole up. Take $\gamma = 0.99$, $T = 500$ and a value network that predicts $1/(1-\gamma) = 100$, the value of balancing forever. At $t = 490$ the reward-to-go is $\hat{G}\_t = (1 - 0.99^{10})/0.01 \approx 9.6$, a weight near $-90$. Exercise [Discounting at the time limit](#ex_deep-rl-time-limit) computes these weights along the whole episode.
 
-The correction adds back the value of the future that the cut hid (Pardo et al., 2018). This treats the limit as a convenience of training, not as part of the task; if the limit were part of the task, the remaining time would belong in the state ([Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp)). Let an episode have steps $t = 0, \ldots, T-1$, let $s_T$ be the state its last action reached, and let $\mathrm{term} \in \\{0, 1\\}$ record whether that state is terminal. The target of step $t$ becomes
+The correction adds back the value of the future that the cut hid (Pardo et al., 2018). This treats the limit as a convenience of training, not as part of the task; if the limit were part of the task, the remaining time would belong in the state ([Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp)). Let an episode have steps $t = 0, \ldots, T-1$, let $s\_T$ be the state its last action reached, and let $\mathrm{term} \in \\{0, 1\\}$ record whether that state is terminal. The target of step $t$ becomes
 
-$$y_t = \hat{G}_t + (1 - \mathrm{term})\\, \gamma^{T-t}\\, \hat{V}(s_T).$$
+$$y\_t = \hat{G}\_t + (1 - \mathrm{term})\\, \gamma^{T-t}\\, \hat{V}(s\_T).$$
 
-For an episode that terminated nothing is added. For a truncated one, every step receives the discounted value of the state where recording stopped, as if the episode had continued from there. At $t = 490$ above the correction adds $0.99^{10} \cdot 100 \approx 90.4$, so $y_t \approx 100$ and the weight returns to about $0$. The `Batch` of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) already records what this needs: `next_obs` holds $s_{t+1}$ for every step, and `term` records termination and never truncation, the rule of [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp). `truncation_bootstrap` builds a vector that is zero except at the last step of each episode, where it holds $\gamma (1 - \mathrm{term}) \hat{V}(s_T)$, and runs the backward scan $x_t + \gamma x_{t+1} + \gamma^2 x_{t+2} + \cdots$ of [Section 14.8](#sec_baselines) over it, which carries that value back to every earlier step with the factor $\gamma^{T-t}$:
+For an episode that terminated nothing is added. For a truncated one, every step receives the discounted value of the state where recording stopped, as if the episode had continued from there. At $t = 490$ above the correction adds $0.99^{10} \cdot 100 \approx 90.4$, so $y\_t \approx 100$ and the weight returns to about $0$. The `Batch` of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) already records what this needs: `next_obs` holds $s\_{t+1}$ for every step, and `term` records termination and never truncation, the rule of [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp). `truncation_bootstrap` builds a vector that is zero except at the last step of each episode, where it holds $\gamma (1 - \mathrm{term}) \hat{V}(s\_T)$, and runs the backward scan $x\_t + \gamma x\_{t+1} + \gamma^2 x\_{t+2} + \cdots$ of [Section 14.8](#sec_baselines) over it, which carries that value back to every earlier step with the factor $\gamma^{T-t}$:
 
 <a id="deep-rl-replacing-the-table-with-a-network-2" name="deep-rl-replacing-the-table-with-a-network-2"></a>
 
@@ -923,15 +923,15 @@ With the policy network, the value network and the targets in place, we assemble
 
 #### The Training Loop <a id="the-training-loop" name="the-training-loop"></a>
 
-`train_reinforce` is REINFORCE with a learned baseline for any policy object: `make_agent(seed)` builds the agent and `env_name` names the environment. Each update collects eight episodes with `rollout`, computes the targets $y_t$, takes one policy step with weights computed from $y_t - \hat{V}(s_t)$, and then fits $\hat{V}$ to the targets with forty regression steps. Apart from the networks, four things differ from the learned-baseline runs of [Section 14.8](#sec_baselines). The optimizer is Adam, the one each `Policy` owns, instead of plain SGD. The weights pass through `d2l.standardize`, which subtracts their batch mean and divides by their batch standard deviation. The baseline is fitted by regression instead of entry by entry. Truncated episodes are bootstrapped.
+`train_reinforce` is REINFORCE with a learned baseline for any policy object: `make_agent(seed)` builds the agent and `env_name` names the environment. Each update collects eight episodes with `rollout`, computes the targets $y\_t$, takes one policy step with weights computed from $y\_t - \hat{V}(s\_t)$, and then fits $\hat{V}$ to the targets with forty regression steps. Apart from the networks, four things differ from the learned-baseline runs of [Section 14.8](#sec_baselines). The optimizer is Adam, the one each `Policy` owns, instead of plain SGD. The weights pass through `d2l.standardize`, which subtracts their batch mean and divides by their batch standard deviation. The baseline is fitted by regression instead of entry by entry. Truncated episodes are bootstrapped.
 
 Under Adam, dividing every weight by one positive number barely changes the step, because Adam divides each coordinate by a running estimate of its own scale (exercise [Normalization under Adam](#ex_deep-rl-normalization-adam) makes this precise). Normalization still does two things. Its centering acts as a second baseline, computed from the batch itself. Its division keeps the scale of the weights steady while the returns grow over a run, a drift that Adam's slowly decaying average follows only with a lag.
 
-The update that results is not the gradient of the objective $J(\theta)$. With $N$ steps in the batch and normalized weights $\tilde{w}_t$, the policy step follows
+The update that results is not the gradient of the objective $J(\theta)$. With $N$ steps in the batch and normalized weights $\tilde{w}\_t$, the policy step follows
 
-$$\hat{g} = \frac{1}{N} \sum_{t} \tilde{w}_t\\, \nabla_\theta \log \pi_\theta(a_t \mid s_t), \qquad \tilde{w} = \mathrm{standardize}\big(y - \hat{V}(s)\big).$$
+$$\hat{g} = \frac{1}{N} \sum\_{t} \tilde{w}\_t\\, \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t), \qquad \tilde{w} = \mathrm{standardize}\big(y - \hat{V}(s)\big).$$
 
-Four things separate $\hat{g}$ from $\nabla_\theta J$. The factor $\gamma^t$ is dropped, so the score at a late step counts as much as at an early one; this is the reward-to-go estimator of [Section 14.8](#sec_baselines), which in general is not the gradient of any objective (Nota & Thomas, 2020). The targets $y_t$ of a truncated episode contain $\hat{V}(s_T)$, so the critic's error at the cut enters the weights as bias. The centering uses the batch's own mean, which depends weakly on the sampled actions. Dividing by $N$ and by the batch's standard deviation rescales each batch by its own data, after which Adam takes a step of roughly fixed size. No stochastic-approximation theorem applies to this combination directly, so the evidence that the loop works comes from runs, not from a convergence proof.
+Four things separate $\hat{g}$ from $\nabla\_\theta J$. The factor $\gamma^t$ is dropped, so the score at a late step counts as much as at an early one; this is the reward-to-go estimator of [Section 14.8](#sec_baselines), which in general is not the gradient of any objective (Nota & Thomas, 2020). The targets $y\_t$ of a truncated episode contain $\hat{V}(s\_T)$, so the critic's error at the cut enters the weights as bias. The centering uses the batch's own mean, which depends weakly on the sampled actions. Dividing by $N$ and by the batch's standard deviation rescales each batch by its own data, after which Adam takes a step of roughly fixed size. No stochastic-approximation theorem applies to this combination directly, so the evidence that the loop works comes from runs, not from a convergence proof.
 
 <a id="deep-rl-the-swap-as-a-three-line-diff-3" name="deep-rl-the-swap-as-a-three-line-diff-3"></a>
 
@@ -975,13 +975,13 @@ The untrained policy balances the pole for about 20 steps. Every seed's batch me
 
 `train_reinforce` yields a second number at every update, the value `L` of the surrogate loss that `policy_step` minimizes ([Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient)). Deep learning frameworks express updates through scalar losses, so instead of assembling $\hat{g}$ explicitly, `policy_step` minimizes
 
-$$L(\theta) = -\frac{1}{N} \sum_{t} \tilde{w}_t\\, \log \pi_\theta(a_t \mid s_t),$$
+$$L(\theta) = -\frac{1}{N} \sum\_{t} \tilde{w}\_t\\, \log \pi\_\theta(a\_t \mid s\_t),$$
 
 <p align="right">(14.9.2)</p>
 
 <a id="eq_pg_surrogate_loss" name="eq_pg_surrogate_loss"></a>
 
-with the weights $\tilde{w}_t$ held fixed. They arrive as a NumPy array and carry no gradient graph. The gradient of $L$ is $-\hat{g}$, so a descent step on $L$ is a step along $\hat{g}$. The value of $L$, however, does not estimate how well the policy performs. $L$ is built to have the right derivative at the current parameters, and nothing more, so a decrease in $L$ need not mean an increase in return. The CartPole runs recorded both:
+with the weights $\tilde{w}\_t$ held fixed. They arrive as a NumPy array and carry no gradient graph. The gradient of $L$ is $-\hat{g}$, so a descent step on $L$ is a step along $\hat{g}$. The value of $L$, however, does not estimate how well the policy performs. $L$ is built to have the right derivative at the current parameters, and nothing more, so a decrease in $L$ need not mean an increase in return. The CartPole runs recorded both:
 
 <a id="deep-rl-the-estimator-written-as-a-loss" name="deep-rl-the-estimator-written-as-a-loss"></a>
 
@@ -994,13 +994,13 @@ While the return rises from 20 to 500, $L$ stays small, below $0.1$ in size, and
 
 ### Continuous Actions <a id="continuous-actions" name="continuous-actions"></a>
 
-A softmax needs a finite list of actions. Many control problems have a real-valued action instead, a torque or a steering angle. The score-function derivation of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) never used the finiteness of the action set; it needs only that $\log \pi_\theta(a \mid s)$ can be differentiated in $\theta$. So a policy whose density over real actions has that property can be trained by the same loop.
+A softmax needs a finite list of actions. Many control problems have a real-valued action instead, a torque or a steering angle. The score-function derivation of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) never used the finiteness of the action set; it needs only that $\log \pi\_\theta(a \mid s)$ can be differentiated in $\theta$. So a policy whose density over real actions has that property can be trained by the same loop.
 
 #### The Gaussian Policy <a id="the-gaussian-policy" name="the-gaussian-policy"></a>
 
 We return to the pendulum of [Section 14.6](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_optimal_control) (`Pendulum-v1`). A pendulum hangs from a motorized pivot, and the action is a torque $u \in [-2, 2]$. We write $\vartheta$ for the angle of the pendulum from upright, keeping $\theta$ for the policy parameters. The planners of [Section 14.6](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_optimal_control) knew the equations of motion and differentiated them. The policy-gradient agent knows nothing of them: it sees only the observation $(\cos\vartheta, \sin\vartheta, \dot{\vartheta})$ and, at each step, the reward $-(\vartheta^2 + 0.1\\,\dot{\vartheta}^2 + 0.001\\,u^2)$ with $\vartheta$ wrapped to $[-\pi, \pi]$, so the cost is lowest when the pendulum stands still at the top. Every episode starts at a random angle and is truncated after 200 steps. An uncontrolled pendulum collects a return near $-1200$, and a controller that swings it up and balances it collects about $-200$ or better.
 
-We use a Gaussian policy $\pi_\theta(a \mid s) = \mathcal{N}\big(a; \mu_\theta(s), \sigma^2\big)$, whose network produces the mean action. `GaussianHead` is that network. A *trunk* computes hidden features, one tanh layer by default; the `trunk` argument replaces it by any module with `hidden` outputs. A linear layer maps the features to the mean $\mu_\theta(s)$; with `zero_mean=True` its weights and bias start at zero, which the Pendulum runs below use. The log standard deviation $\log \sigma$ is one learned vector by default, so $\sigma$ is the same at every state. With `state_std=True` it becomes a second linear layer on the features, clamped to $[-5, 2]$, so that $\sigma$ depends on the state; exercise [Gaussian score](#ex_deep-rl-gaussian-score) uses this option. Because $\log \sigma$ belongs to the policy module, the policy step updates it along with the mean:
+We use a Gaussian policy $\pi\_\theta(a \mid s) = \mathcal{N}\big(a; \mu\_\theta(s), \sigma^2\big)$, whose network produces the mean action. `GaussianHead` is that network. A *trunk* computes hidden features, one tanh layer by default; the `trunk` argument replaces it by any module with `hidden` outputs. A linear layer maps the features to the mean $\mu\_\theta(s)$; with `zero_mean=True` its weights and bias start at zero, which the Pendulum runs below use. The log standard deviation $\log \sigma$ is one learned vector by default, so $\sigma$ is the same at every state. With `state_std=True` it becomes a second linear layer on the features, clamped to $[-5, 2]$, so that $\sigma$ depends on the state; exercise [Gaussian score](#ex_deep-rl-gaussian-score) uses this option. Because $\log \sigma$ belongs to the policy module, the policy step updates it along with the mean:
 
 <a id="deep-rl-the-gaussian-policy-1" name="deep-rl-the-gaussian-policy-1"></a>
 
@@ -1118,7 +1118,7 @@ A continuous action also allows a second way to differentiate an expected reward
 
 $$
 \begin{aligned}
-\nabla_\mu\\, \mathbb{E}\big[ Q(a) \big] &= \mathbb{E}\Big[ Q(a)\\, \frac{a - \mu}{\sigma^2} \Big] = \mathbb{E}\big[ Q'(\mu + \sigma z) \big], \\
+\nabla\_\mu\\, \mathbb{E}\big[ Q(a) \big] &= \mathbb{E}\Big[ Q(a)\\, \frac{a - \mu}{\sigma^2} \Big] = \mathbb{E}\big[ Q'(\mu + \sigma z) \big], \\
 z &\sim \mathcal{N}(0, 1).
 \end{aligned}
 $$
@@ -1147,13 +1147,13 @@ print(f'score variance if Q gains a constant +10: '
       f'{((Q(a) + 10) * a / sigma ** 2).var():.0f}; pathwise is unchanged')
 ```
 
-Both sample means are close to $2$. The exact single-sample variances are $21.75$ for the score function and $1.0$ for the pathwise estimator, a ratio of about twenty, and adding the constant $10$ to $Q$ raises the score-function variance to $281.75$, because $Q$ multiplies the score. The pathwise estimator depends only on $Q'$, so a constant does not change it. Exercise [Score versus pathwise variance](#ex_deep-rl-score-pathwise-variance) derives these variances; the ratio depends on $Q$, on $\sigma$ and on the offset. The price of the lower variance is access to $Q$ as a differentiable function of the action. In practice $Q$ is a learned critic $Q_w$, and then the error of its action gradient $\partial Q_w / \partial a$ becomes bias in the policy gradient.
+Both sample means are close to $2$. The exact single-sample variances are $21.75$ for the score function and $1.0$ for the pathwise estimator, a ratio of about twenty, and adding the constant $10$ to $Q$ raises the score-function variance to $281.75$, because $Q$ multiplies the score. The pathwise estimator depends only on $Q'$, so a constant does not change it. Exercise [Score versus pathwise variance](#ex_deep-rl-score-pathwise-variance) derives these variances; the ratio depends on $Q$, on $\sigma$ and on the offset. The price of the lower variance is access to $Q$ as a differentiable function of the action. In practice $Q$ is a learned critic $Q\_w$, and then the error of its action gradient $\partial Q\_w / \partial a$ becomes bias in the policy gradient.
 
-![Two estimators of the same gradient. (a) The score-function estimator uses the environment only through the returned reward, so the environment need not be differentiable. (b) The pathwise estimator writes the sample as $a = \mu_\theta(s) + \sigma_\theta z$, here with a single learned $\sigma_\theta$, and differentiates through $\partial Q_w / \partial a$ and $\partial a / \partial \theta$. The critic $Q_w$ must be differentiable in the action. It can be trained by regression on replayed data, and its error in $\partial Q_w / \partial a$ becomes bias in the gradient.](img/mdl-rl-score-vs-pathwise.svg)
+![Two estimators of the same gradient. (a) The score-function estimator uses the environment only through the returned reward, so the environment need not be differentiable. (b) The pathwise estimator writes the sample as $a = \mu\_\theta(s) + \sigma\_\theta z$, here with a single learned $\sigma\_\theta$, and differentiates through $\partial Q\_w / \partial a$ and $\partial a / \partial \theta$. The critic $Q\_w$ must be differentiable in the action. It can be trained by regression on replayed data, and its error in $\partial Q\_w / \partial a$ becomes bias in the gradient.](img/mdl-rl-score-vs-pathwise.svg)
 
 <a id="fig_rl_score_vs_pathwise" name="fig_rl_score_vs_pathwise"></a>
 
-The pathwise form is also how continuous control avoids a maximization over actions. A value-based method acts by computing $\max_a Q(s, a)$, a lookup among four actions on the lake but an optimization problem for $a \in \mathbb{R}^d$ at every step. The deterministic policy gradient instead trains an actor network to output a high-value action, following $\partial Q_w / \partial a$ through a learned critic (Silver et al., 2014).
+The pathwise form is also how continuous control avoids a maximization over actions. A value-based method acts by computing $\max\_a Q(s, a)$, a lookup among four actions on the lake but an optimization problem for $a \in \mathbb{R}^d$ at every step. The deterministic policy gradient instead trains an actor network to output a high-value action, following $\partial Q\_w / \partial a$ through a learned critic (Silver et al., 2014).
 
 ### Generalization across States <a id="generalization-across-states" name="generalization-across-states"></a>
 
@@ -1187,7 +1187,7 @@ print(f'table:   nudged entry {dV_t[0]:+.2f}; '
 
 The nudged state rises, and the ten probes nearest to it rise almost as much, by more than 80 percent of its change. The change falls off with distance, and at the farthest probes it is near zero or slightly negative: some probes move the other way. The table moves the nudged entry by $+0.50$ and no other entry at all. How far down the farthest probes move, and how many probes move down, depends on the random initialization of the network; the shape does not. Figure: What one value update touches draws the same contrast on a one-dimensional state.
 
-![What one value update touches. A value estimate over a one-dimensional state is fitted as a sixteen-entry table and as a network with 64 tanh units, and each takes one gradient step toward a target one unit above its estimate at the marked state $x_0$, with the step size $\eta_V$ of each chosen so that $x_0$ moves by $+0.50$. (a) The table moves one entry and nothing else. (b) The network moves its whole curve, because every state's estimate shares parameters with $x_0$'s. (c) The two changes side by side. To first order the network's change is $\eta_V\\,\big(y - \hat{V}(x_0)\big)\\,k(x, x_0)$ for the target $y$, where $k$ is the inner product of the parameter gradients at $x$ and $x_0$: a bump around $x_0$ that turns negative beyond $x \approx 0.7$ and reaches $-0.20$ at the far end.](img/mdl-rl-table-vs-network.svg)
+![What one value update touches. A value estimate over a one-dimensional state is fitted as a sixteen-entry table and as a network with 64 tanh units, and each takes one gradient step toward a target one unit above its estimate at the marked state $x\_0$, with the step size $\eta\_V$ of each chosen so that $x\_0$ moves by $+0.50$. (a) The table moves one entry and nothing else. (b) The network moves its whole curve, because every state's estimate shares parameters with $x\_0$'s. (c) The two changes side by side. To first order the network's change is $\eta\_V\\,\big(y - \hat{V}(x\_0)\big)\\,k(x, x\_0)$ for the target $y$, where $k$ is the inner product of the parameter gradients at $x$ and $x\_0$: a bump around $x\_0$ that turns negative beyond $x \approx 0.7$ and reaches $-0.20$ at the far end.](img/mdl-rl-table-vs-network.svg)
 
 <a id="fig_rl_table_vs_network" name="fig_rl_table_vs_network"></a>
 
@@ -1195,7 +1195,7 @@ The positive bump is generalization: experience at one state informs the estimat
 
 #### Limits of the Monte Carlo Agent <a id="limits-of-the-monte-carlo-agent" name="limits-of-the-monte-carlo-agent"></a>
 
-The value network of this section is fitted to observed returns, except at a time-limit cut, where the target contains its own estimate $\hat{V}(s_T)$. Away from the cut, fitting it is ordinary regression. Methods that *bootstrap* at every step, putting the estimate at the next state into every target, lose this property. Their target moves with every update, the update is no longer the gradient of a fixed objective, and with nonlinear approximators or data from another policy the iteration can diverge (Tsitsiklis & VanRoy, 1997).
+The value network of this section is fitted to observed returns, except at a time-limit cut, where the target contains its own estimate $\hat{V}(s\_T)$. Away from the cut, fitting it is ordinary regression. Methods that *bootstrap* at every step, putting the estimate at the next state into every target, lose this property. Their target moves with every update, the update is no longer the gradient of a fixed objective, and with nonlinear approximators or data from another policy the iteration can diverge (Tsitsiklis & VanRoy, 1997).
 
 We can now train a policy network on continuous states and continuous actions with the REINFORCE estimator, a fitted baseline and the time-limit correction. The agent still has three limits. It waits for every episode to end, because its targets are whole returns; [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic) bootstraps to learn sooner. It uses each batch for one step and discards it; [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) reuses a batch for a few controlled steps, and [Section 15.4](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_dqn) replays old transitions. It does not limit how far one update moves the policy, although a large move can spoil both the current return and the data collected next. [Chapter 15](21_chapter_deep-reinforcement-learning.md#chap_deep_rl) takes up all three, and with them the gap between a few hundred thousand steps here and ten thousand for soft actor-critic.
 
@@ -1218,17 +1218,17 @@ The algorithm map of these two chapters. "Named in" marks methods this book desc
 | value iteration, policy iteration | $V^\ast$ exactly, by sweeping the Bellman operator; $V^\pi$ by policy evaluation | none: it consumes the kernel $P$ and reward $r$ | [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter) |
 | behavior cloning | $\pi(a \mid s)$ by cross-entropy on demonstrations | a fixed expert dataset | [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation) |
 | DAgger | the same fit | the learner's own states, relabeled by an expert on call | [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation) |
-| LQR, iLQR, receding-horizon MPC | exact quadratic cost-to-go $V_t(\mathbf{x}) = \mathbf{x}^\top\mathbf{P}_t\mathbf{x}$ and linear feedback $\mathbf{u}_t^\ast = -\mathbf{K}_t\mathbf{x}_t$ via the Riccati recursion | none: it differentiates the known dynamics $f(\mathbf{x}, \mathbf{u})$ and quadratic cost | [Section 14.6](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_optimal_control) |
+| LQR, iLQR, receding-horizon MPC | exact quadratic cost-to-go $V\_t(\mathbf{x}) = \mathbf{x}^\top\mathbf{P}\_t\mathbf{x}$ and linear feedback $\mathbf{u}\_t^\ast = -\mathbf{K}\_t\mathbf{x}\_t$ via the Riccati recursion | none: it differentiates the known dynamics $f(\mathbf{x}, \mathbf{u})$ and quadratic cost | [Section 14.6](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_optimal_control) |
 | Q-learning (tabular) | $Q^\ast$ from sampled backups | any behavior's transitions (off-policy) | [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning) |
 | SARSA | the behavior's own $Q$, exploration included | its own transitions (on-policy) | [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning) |
 | certainty-equivalent planning | $Q^\ast$ of the model counted from samples | any behavior's transitions, counted | [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning) |
 | UCB, Thompson sampling | arm means plus their uncertainty | its own pulls (the bandit) | [Section 14.4](20_chapter_reinforcement-learning-02-exploration.md#sec_exploration) |
-| REINFORCE | $\nabla_\theta J$ by the score function | fresh trajectories from the current policy only | [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) |
+| REINFORCE | $\nabla\_\theta J$ by the score function | fresh trajectories from the current policy only | [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) |
 | REINFORCE with baselines, RLOO | the same gradient at lower variance | fresh trajectories from the current policy | [Section 14.8](#sec_baselines) |
 | GRPO | group-normalized advantages, no value network | fresh groups per prompt, each reused for a few clipped steps | weights in [Section 14.8](#sec_baselines); machinery in [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) |
-| REINFORCE with a learned baseline, on networks | $\pi_\theta$ and $\hat{V}$ as networks | fresh trajectories from the current policy | [Section 14.9](#sec_deeprl) |
-| actor-critic (A2C) | $\pi_\theta$ plus a bootstrapped critic | fresh, near-current trajectories | [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic) |
-| PPO | $\pi_\theta$ under a clipped probability ratio | one batch, reused for a few steps | [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) |
+| REINFORCE with a learned baseline, on networks | $\pi\_\theta$ and $\hat{V}$ as networks | fresh trajectories from the current policy | [Section 14.9](#sec_deeprl) |
+| actor-critic (A2C) | $\pi\_\theta$ plus a bootstrapped critic | fresh, near-current trajectories | [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic) |
+| PPO | $\pi\_\theta$ under a clipped probability ratio | one batch, reused for a few steps | [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) |
 | KL-regularized policy optimization (the objective behind RLHF) | a policy tilted from a reference by reward | rollouts scored by a learned reward | [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized); RLHF at scale is left to the Language Models part, which takes it up in more depth |
 | DQN, Double DQN | $Q$ as a network | a replay buffer of stale experience | [Section 15.4](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_dqn) |
 | Rainbow | DQN plus its measured components | a replay buffer | named in [Further Reading](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_deep_rl-further-reading) |
@@ -1258,14 +1258,14 @@ A table over continuous states would need a row for every visit, so the policy a
        return and the discounted return rank episodes identically. By what
        factor does each grow when an episode lengthens from 200 to 500 steps?
     1. Without the time-limit correction, compute the reward-to-go
-       $\hat{G}_t$ at $t \in \\{0, 400, 450, 490\\}$ of an episode that reaches
+       $\hat{G}\_t$ at $t \in \\{0, 400, 450, 490\\}$ of an episode that reaches
        the limit. The value network sees only the state, and the states late
        in a successful episode resemble those early in it. Which sign do the
        weights of the last steps of a successful episode tend to have, and
        what does the policy update do to the actions taken at those steps?
     1. `train_reinforce` adds `batch.truncation_bootstrap(gamma, ac.value_np)`
        to these targets. Suppose that $\hat{V}$ predicts $1/(1 - \gamma)$ at
-       every state with the pole up. Show that the target $y_t$ of every step
+       every state with the pole up. Show that the target $y\_t$ of every step
        of a truncated episode is then $1/(1 - \gamma)$, whatever its distance
        from the limit. Why does the target of an episode that ends with the
        pole falling still shrink toward its end, and why is that correct?
@@ -1303,20 +1303,20 @@ A table over continuous states would need a row for every visit, so the policy a
    [Eq. 14.9.3](#eq_score_vs_pathwise) differentiates through $Q$. Take $\mu = 0$
    and $\sigma = 0.5$, as in the computation of `g_score` and `g_path`, and
    the threshold reward $Q(a) = 1$ for $a \gt  1$ and $Q(a) = 0$ otherwise.
-    1. Compute the exact gradient $\nabla_\mu \mathbb{E}[Q(a)]$. What does the
+    1. Compute the exact gradient $\nabla\_\mu \mathbb{E}[Q(a)]$. What does the
        pathwise estimator return for every sample? Which step of the
        derivation of the second equality fails?
     1. Replace `Q` in that computation by the smooth step
-       $Q_k(a) = 1 / \big(1 + e^{-k(a - 1)}\big)$ for
+       $Q\_k(a) = 1 / \big(1 + e^{-k(a - 1)}\big)$ for
        $k \in \\{1, 10, 100, 1000\\}$, and record the mean and the variance of
        `g_score` and of `g_path`. The samples are single precision, so for
        $k \geq 100$ the factor $e^{-k(a - 1)}$ overflows at the smallest
        samples and the derivative of the formula as written is NaN there;
-       implement $Q_k$ with a numerically stable sigmoid. Plot both variances
+       implement $Q\_k$ with a numerically stable sigmoid. Plot both variances
        against $k$. Which estimator has the lower variance at large $k$?
        Explain how the variance of `g_path` depends on $k$ through the
-       height and the width of $Q_k'$, and how the variance of `g_score`
-       depends on $k$ through $Q_k$.
+       height and the width of $Q\_k'$, and how the variance of `g_score`
+       depends on $k$ through $Q\_k$.
     1. Pendulum clips each sampled torque to $[-2, 2]$. What does a pathwise
        estimate through the clipped torque return at samples outside this
        interval? Why does the score-function estimate of problem
@@ -1327,7 +1327,7 @@ A table over continuous states would need a row for every visit, so the policy a
    just collected. The weights from `d2l.standardize` have mean $0$ and
    standard deviation $1$ over the $N$ steps of the batch.
     1. Show that $L(\theta) = -s\\, c$, where $s$ is the standard deviation
-       of $\log \pi_\theta(a_t \mid s_t)$ over the batch and $c$ is the
+       of $\log \pi\_\theta(a\_t \mid s\_t)$ over the batch and $c$ is the
        correlation coefficient between the weights and these
        log-probabilities. Conclude that $|L(\theta)| \leq s$.
     1. For `GaussianPolicy` with one action dimension, show that
@@ -1342,14 +1342,14 @@ A table over continuous states would need a row for every visit, so the policy a
    (exercise [The step-size confound](#ex_baselines-step-size-confound-quantified)
    of [Section 14.8](#sec_baselines)). `train_reinforce` updates with Adam instead.
    Its step for each coordinate is
-   $-\eta\\, \hat{m}_t / (\sqrt{\hat{v}_t} + \epsilon_0)$, where $\hat{m}_t$ and
-   $\hat{v}_t$ are bias-corrected moving averages of the gradient $g_t$ and
-   of $g_t^2$ with decay rates $\beta_1 = 0.9$ and $\beta_2 = 0.999$.
-    1. Show that for $\epsilon_0 = 0$, multiplying every gradient by the same
+   $-\eta\\, \hat{m}\_t / (\sqrt{\hat{v}\_t} + \epsilon\_0)$, where $\hat{m}\_t$ and
+   $\hat{v}\_t$ are bias-corrected moving averages of the gradient $g\_t$ and
+   of $g\_t^2$ with decay rates $\beta\_1 = 0.9$ and $\beta\_2 = 0.999$.
+    1. Show that for $\epsilon\_0 = 0$, multiplying every gradient by the same
        constant $c \gt  0$ leaves every Adam step unchanged.
     1. Show that
 
-       $$\hat{v}_t = \frac{1 - \beta_2}{1 - \beta_2^t} \sum_{i=1}^{t} \beta_2^{t-i} g_i^2.$$
+       $$\hat{v}\_t = \frac{1 - \beta\_2}{1 - \beta\_2^t} \sum\_{i=1}^{t} \beta\_2^{t-i} g\_i^2.$$
 
        By what factor do the weights of the oldest and the newest squared
        gradient differ at $t = 300$, the length of the Pendulum runs?
@@ -1389,22 +1389,22 @@ A table over continuous states would need a row for every visit, so the policy a
    at one probe state with one plain SGD step of `fit_value`. Write $w$ for
    the parameters of the value network and
 
-   $$k(s, s') = \nabla_w \hat{V}(s)^\top \nabla_w \hat{V}(s')$$
+   $$k(s, s') = \nabla\_w \hat{V}(s)^\top \nabla\_w \hat{V}(s')$$
 
    for its tangent kernel, as in [Eq. 14.9.1](#eq_deeprl_kernel).
     1. Show that one gradient step of size $\eta$ on
-       $\frac{1}{2}\big(y - \hat{V}(s_0)\big)^2$ changes the estimate at $s$
-       by $\eta\\, \big(y - \hat{V}(s_0)\big)\\, k(s_0, s) + O(\eta^2)$.
-       `fit_value` minimizes $\big(y - \hat{V}(s_0)\big)^2$ instead; how does
+       $\frac{1}{2}\big(y - \hat{V}(s\_0)\big)^2$ changes the estimate at $s$
+       by $\eta\\, \big(y - \hat{V}(s\_0)\big)\\, k(s\_0, s) + O(\eta^2)$.
+       `fit_value` minimizes $\big(y - \hat{V}(s\_0)\big)^2$ instead; how does
        the prediction change?
     1. For a freshly constructed `net_probe`, compute the gradients
-       $\nabla_w \hat{V}$ at the 256 probe states `S`
-       and the kernel values $k(s_0, s)$ for $s_0$ = `S[0]`. Take one plain
-       gradient step with $\eta = 10^{-3}$ toward $y = \hat{V}(s_0) + 1$,
+       $\nabla\_w \hat{V}$ at the 256 probe states `S`
+       and the kernel values $k(s\_0, s)$ for $s\_0$ = `S[0]`. Take one plain
+       gradient step with $\eta = 10^{-3}$ toward $y = \hat{V}(s\_0) + 1$,
        without Adam, and compare the measured change at every probe with the
        prediction.
-    1. Plot $k(s_0, s) / k(s_0, s_0)$ against the distance
-       $\\|s - s_0\\|$. How many probes have a negative kernel value, and how
+    1. Plot $k(s\_0, s) / k(s\_0, s\_0)$ against the distance
+       $\\|s - s\_0\\|$. How many probes have a negative kernel value, and how
        does that count compare with the number of probes that the cell
        reported moving down?
     1. A CartPole policy that balances well collects batches of mostly

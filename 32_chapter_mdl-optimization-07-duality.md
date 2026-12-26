@@ -17,10 +17,10 @@ multipliers of the KKT conditions actually measure.
 
 To see the difficulty concretely, return to the clipping problem of
 [Inequality Constraints and the KKT Conditions](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-kkt-conditions). There we minimized the squared distance
-$\tfrac12\\|\mathbf{x} - \mathbf{x}_0\\|^2$ to the target $\mathbf{x}_0 = (3, 4)$
+$\tfrac12\\|\mathbf{x} - \mathbf{x}\_0\\|^2$ to the target $\mathbf{x}\_0 = (3, 4)$
 over the unit disk $\\|\mathbf{x}\\| \le 1$, finding the optimum
 $\mathbf{x}^\star = (0.6, 0.8)$ with optimal value $8$. (We write
-$\mathbf{x}_0$ here instead of $\mathbf{y}$, reserving $\mathbf{y}$ for labels
+$\mathbf{x}\_0$ here instead of $\mathbf{y}$, reserving $\mathbf{y}$ for labels
 and for the argument of the convex conjugate later.) Now imagine an iterative
 solver stops at $\mathbf{x} = (0.55, 0.835)$. This point is feasible, since
 $\\|\mathbf{x}\\|^2 = 0.9997 \le 1$, and achieves an objective value of $8.01$.
@@ -76,12 +76,12 @@ feasible point, every inequality constraint function is nonpositive.
 #### A Lower Bound from One Multiplier <a id="a-lower-bound-from-one-multiplier" name="a-lower-bound-from-one-multiplier"></a>
 
 Recall the clipping problem: minimize
-$f(\mathbf{x}) = \tfrac12\\|\mathbf{x} - \mathbf{x}_0\\|^2$ with
-$\mathbf{x}_0 = (3, 4)$, subject to
+$f(\mathbf{x}) = \tfrac12\\|\mathbf{x} - \mathbf{x}\_0\\|^2$ with
+$\mathbf{x}\_0 = (3, 4)$, subject to
 $g(\mathbf{x}) = \tfrac12(\\|\mathbf{x}\\|^2 - 1) \le 0$. Including the factor of
 $\tfrac12$ in $g$ simply makes its gradient equal to $\mathbf{x}$. From the KKT
 conditions we already know the solution:
-$\mathbf{x}^\star = \mathbf{x}_0 / \\|\mathbf{x}_0\\| = (0.6, 0.8)$ with optimal
+$\mathbf{x}^\star = \mathbf{x}\_0 / \\|\mathbf{x}\_0\\| = (0.6, 0.8)$ with optimal
 value $p^\star = \tfrac12(5 - 1)^2 = 8$, and optimal multiplier
 $\lambda^\star = 4$, determined by the stationarity condition
 $\nabla f(\mathbf{x}^\star) + \lambda^\star \mathbf{x}^\star = (-2.4, -3.2) + 4\\,(0.6, 0.8) = \mathbf{0}$.
@@ -95,23 +95,23 @@ that unconstrained minimum is at most $f(\mathbf{x})$. Since this holds for
 every feasible $\mathbf{x}$, it also holds for the best feasible $\mathbf{x}$:
 
 $$
-\min_{\mathbf{x} \in \mathbb{R}^2} \bigl[ f(\mathbf{x}) + \lambda g(\mathbf{x}) \bigr]
-\\;\le\\; \min_{\\|\mathbf{x}\\| \le 1} f(\mathbf{x}) \\;=\\; p^\star
+\min\_{\mathbf{x} \in \mathbb{R}^2} \bigl[ f(\mathbf{x}) + \lambda g(\mathbf{x}) \bigr]
+\\;\le\\; \min\_{\\|\mathbf{x}\\| \le 1} f(\mathbf{x}) \\;=\\; p^\star
 \qquad \textrm{for every } \lambda \ge 0 .
 $$
 
 Let us evaluate the left-hand side explicitly. The function being minimized is
 the Lagrangian
-$\mathcal{L}(\mathbf{x}, \lambda) = \tfrac12\\|\mathbf{x} - \mathbf{x}_0\\|^2 + \tfrac\lambda2(\\|\mathbf{x}\\|^2 - 1)$.
+$\mathcal{L}(\mathbf{x}, \lambda) = \tfrac12\\|\mathbf{x} - \mathbf{x}\_0\\|^2 + \tfrac\lambda2(\\|\mathbf{x}\\|^2 - 1)$.
 For any $\lambda \ge 0$, this is a convex quadratic in $\mathbf{x}$ with
 Hessian $(1 + \lambda)\mathbf{I}$, so its unique minimizer occurs where the
-gradient $(\mathbf{x} - \mathbf{x}_0) + \lambda \mathbf{x}$ vanishes:
-$\mathbf{x}(\lambda) = \mathbf{x}_0 / (1 + \lambda)$. Increasing $\lambda$
-shrinks $\mathbf{x}_0$ more strongly toward the origin. Substituting
+gradient $(\mathbf{x} - \mathbf{x}\_0) + \lambda \mathbf{x}$ vanishes:
+$\mathbf{x}(\lambda) = \mathbf{x}\_0 / (1 + \lambda)$. Increasing $\lambda$
+shrinks $\mathbf{x}\_0$ more strongly toward the origin. Substituting
 $\mathbf{x}(\lambda)$ back into the Lagrangian—using
-$\mathbf{x}(\lambda) - \mathbf{x}_0 = -\lambda\mathbf{x}_0 / (1 + \lambda)$ and
-$\\|\mathbf{x}_0\\|^2 = 25$—gives
-$\tfrac12\\|\mathbf{x}(\lambda) - \mathbf{x}_0\\|^2 = \tfrac{25}{2}\lambda^2/(1+\lambda)^2$
+$\mathbf{x}(\lambda) - \mathbf{x}\_0 = -\lambda\mathbf{x}\_0 / (1 + \lambda)$ and
+$\\|\mathbf{x}\_0\\|^2 = 25$—gives
+$\tfrac12\\|\mathbf{x}(\lambda) - \mathbf{x}\_0\\|^2 = \tfrac{25}{2}\lambda^2/(1+\lambda)^2$
 and $\tfrac\lambda2\\|\mathbf{x}(\lambda)\\|^2 = \tfrac{25}{2}\lambda/(1+\lambda)^2$.
 Combining these two fractions cancels a factor of $(1 + \lambda)$, leaving the
 minimum value as a simple function of $\lambda$:
@@ -185,8 +185,8 @@ apply the same construction to the general constrained problem from
 [Inequality Constraints and the KKT Conditions](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-kkt-conditions),
 
 $$
-\min_{\mathbf{x} \in \mathcal{D}}\\; f(\mathbf{x}) \quad \textrm{subject to} \quad
-g_i(\mathbf{x}) \le 0,\\; i = 1, \ldots, m, \qquad h_j(\mathbf{x}) = 0,\\; j = 1, \ldots, p,
+\min\_{\mathbf{x} \in \mathcal{D}}\\; f(\mathbf{x}) \quad \textrm{subject to} \quad
+g\_i(\mathbf{x}) \le 0,\\; i = 1, \ldots, m, \qquad h\_j(\mathbf{x}) = 0,\\; j = 1, \ldots, p,
 $$
 
 with optimal value $p^\star$, defined as the infimum of $f$ over all feasible
@@ -198,19 +198,19 @@ section. The Lagrangian introduces one multiplier per constraint,
 
 $$
 \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu})
-= f(\mathbf{x}) + \sum_{i=1}^m \lambda_i\\, g_i(\mathbf{x}) + \sum_{j=1}^p \nu_j\\, h_j(\mathbf{x}),
+= f(\mathbf{x}) + \sum\_{i=1}^m \lambda\_i\\, g\_i(\mathbf{x}) + \sum\_{j=1}^p \nu\_j\\, h\_j(\mathbf{x}),
 $$
 
-with $\lambda_i \ge 0$ for inequalities and $\nu_j \in \mathbb{R}$ unconstrained
+with $\lambda\_i \ge 0$ for inequalities and $\nu\_j \in \mathbb{R}$ unconstrained
 in sign for equalities. We write $\boldsymbol{\lambda} \succeq 0$ to mean
-$\lambda_i \ge 0$ for every coordinate $i$.
+$\lambda\_i \ge 0$ for every coordinate $i$.
 
 Minimizing the Lagrangian over $\mathbf{x}$ for fixed multipliers turns our
 lower-bound construction into a function of $(\boldsymbol{\lambda}, \boldsymbol{\nu})$.
 The **Lagrange dual function** is
 
 $$
-q(\boldsymbol{\lambda}, \boldsymbol{\nu}) = \inf_{\mathbf{x} \in \mathcal{D}}\\; \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu}).
+q(\boldsymbol{\lambda}, \boldsymbol{\nu}) = \inf\_{\mathbf{x} \in \mathcal{D}}\\; \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu}).
 $$
 
 <p align="right">(35.7.2)</p>
@@ -231,7 +231,7 @@ dual below, this implicit domain restriction will surface as an explicit
 equality constraint.
 
 Two fundamental properties of $q$ hold with no assumptions whatsoever on $f$,
-$g_i$, or $h_j$—not even convexity or differentiability.
+$g\_i$, or $h\_j$—not even convexity or differentiability.
 
 **Proposition (the dual function is concave).** *For any primal problem,
 $q(\boldsymbol{\lambda}, \boldsymbol{\nu})$ in [Eq. 35.7.2](#eq_mdl-opt-dual-function)
@@ -253,7 +253,7 @@ objective of the clipping problem happens to be convex, but the argument never
 used that: a lower envelope of lines is concave whatever shape $f$ and $g$
 have.
 
-![The dual function of the clipping problem as a lower envelope. Each fixed $\mathbf{x}$ contributes one line $\lambda \mapsto \mathcal{L}(\mathbf{x}, \lambda)$ (dashed), and $q(\lambda)$ is the lowest value that any of these lines takes at $\lambda$. The lines drawn belong to the minimizers $\mathbf{x}(\lambda) = \mathbf{x}_0/(1+\lambda)$ for several values of $\lambda$, and each touches $q$ at its own $\lambda$ (dots). The line of $\mathbf{x}^\star = \mathbf{x}(4)$ is flat because $g(\mathbf{x}^\star) = 0$; it touches $q$ at the maximum $d^\star = q(4) = p^\star = 8$.](img/mdl-opt-dual-envelope.svg)
+![The dual function of the clipping problem as a lower envelope. Each fixed $\mathbf{x}$ contributes one line $\lambda \mapsto \mathcal{L}(\mathbf{x}, \lambda)$ (dashed), and $q(\lambda)$ is the lowest value that any of these lines takes at $\lambda$. The lines drawn belong to the minimizers $\mathbf{x}(\lambda) = \mathbf{x}\_0/(1+\lambda)$ for several values of $\lambda$, and each touches $q$ at its own $\lambda$ (dots). The line of $\mathbf{x}^\star = \mathbf{x}(4)$ is flat because $g(\mathbf{x}^\star) = 0$; it touches $q$ at the maximum $d^\star = q(4) = p^\star = 8$.](img/mdl-opt-dual-envelope.svg)
 
 <a id="fig_mdl-opt-dual-envelope" name="fig_mdl-opt-dual-envelope"></a>
 
@@ -262,8 +262,8 @@ $\boldsymbol{\lambda} \succeq 0$, then
 $q(\boldsymbol{\lambda}, \boldsymbol{\nu}) \le f(\mathbf{x})$. Consequently,*
 
 $$
-d^\star \\;=\\; \sup_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} q(\boldsymbol{\lambda}, \boldsymbol{\nu})
-\\;\le\\; \inf_{\mathbf{x}\ \textrm{feasible}} f(\mathbf{x}) \\;=\\; p^\star.
+d^\star \\;=\\; \sup\_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} q(\boldsymbol{\lambda}, \boldsymbol{\nu})
+\\;\le\\; \inf\_{\mathbf{x}\ \textrm{feasible}} f(\mathbf{x}) \\;=\\; p^\star.
 $$
 
 <p align="right">(35.7.3)</p>
@@ -271,13 +271,13 @@ $$
 <a id="eq_mdl-opt-weak-duality" name="eq_mdl-opt-weak-duality"></a>
 
 **Proof.** For any feasible $\mathbf{x}$ and any $\boldsymbol{\lambda} \succeq 0$,
-we have $\lambda_i g_i(\mathbf{x}) \le 0$ (since $\lambda_i \ge 0$ and
-$g_i(\mathbf{x}) \le 0$) and $\nu_j h_j(\mathbf{x}) = 0$. Therefore,
+we have $\lambda\_i g\_i(\mathbf{x}) \le 0$ (since $\lambda\_i \ge 0$ and
+$g\_i(\mathbf{x}) \le 0$) and $\nu\_j h\_j(\mathbf{x}) = 0$. Therefore,
 
 $$
 q(\boldsymbol{\lambda}, \boldsymbol{\nu})
 \\;\le\\; \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu})
-\\;=\\; f(\mathbf{x}) + \sum_i \lambda_i g_i(\mathbf{x}) + \sum_j \nu_j h_j(\mathbf{x})
+\\;=\\; f(\mathbf{x}) + \sum\_i \lambda\_i g\_i(\mathbf{x}) + \sum\_j \nu\_j h\_j(\mathbf{x})
 \\;\le\\; f(\mathbf{x}).
 $$
 
@@ -315,10 +315,10 @@ why both are needed.
 #### Slater's Condition <a id="slater-s-condition" name="slater-s-condition"></a>
 
 **Proposition (Slater's condition implies strong duality).** *Suppose the
-problem is convex ($f$ and every $g_i$ convex, every $h_j$ affine) and
+problem is convex ($f$ and every $g\_i$ convex, every $h\_j$ affine) and
 satisfies Slater's condition ([Constraint Qualifications and Sufficiency](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-constraint-qualifications)): there exists a
 feasible point $\bar{\mathbf{x}}$ in the relative interior of $\mathcal{D}$
-such that $g_i(\bar{\mathbf{x}}) \lt  0$ for every inequality constraint $g_i$
+such that $g\_i(\bar{\mathbf{x}}) \lt  0$ for every inequality constraint $g\_i$
 that is not affine. Then $d^\star = p^\star$, and whenever $p^\star$ is finite,
 the dual optimum is attained.*
 
@@ -347,7 +347,7 @@ optimum $p^\star$ is simply the lowest height $t$ that $\mathcal{A}$ reaches on
 the vertical axis $u = 0$. Now fix $\lambda \ge 0$. Over all $(u, t)$
 contributed by a given $\mathbf{x}$, the linear function $t + \lambda u$ is
 minimized at $(g(\mathbf{x}), f(\mathbf{x}))$, so
-$q(\lambda) = \inf_{(u, t) \in \mathcal{A}} (t + \lambda u)$. Geometrically, we
+$q(\lambda) = \inf\_{(u, t) \in \mathcal{A}} (t + \lambda u)$. Geometrically, we
 take a line $t + \lambda u = c$ of slope $-\lambda$ and push it upward from
 below until it just supports $\mathcal{A}$; its intercept on the vertical axis
 $u = 0$ is $q(\lambda)$. Because the entire set $\mathcal{A}$ lies on or above
@@ -362,13 +362,13 @@ With this geometry in place, the proof of strong duality for a single
 inequality constraint becomes transparent.
 
 **Proof (one inequality constraint with $g(\bar{\mathbf{x}}) \lt  0$, $p^\star$ finite).**
-First, $\mathcal{A}$ is convex. Take any two points $(u_1, t_1)$ and
-$(u_2, t_2)$ in $\mathcal{A}$, contributed by $\mathbf{x}_1$ and $\mathbf{x}_2$,
+First, $\mathcal{A}$ is convex. Take any two points $(u\_1, t\_1)$ and
+$(u\_2, t\_2)$ in $\mathcal{A}$, contributed by $\mathbf{x}\_1$ and $\mathbf{x}\_2$,
 and any $\theta \in [0, 1]$. By convexity of $g$, the midpoint
-$\mathbf{x}_\theta = \theta\mathbf{x}_1 + (1 - \theta)\mathbf{x}_2$ satisfies
-$g(\mathbf{x}_\theta) \le \theta g(\mathbf{x}_1) + (1 - \theta) g(\mathbf{x}_2) \le \theta u_1 + (1 - \theta) u_2$,
+$\mathbf{x}\_\theta = \theta\mathbf{x}\_1 + (1 - \theta)\mathbf{x}\_2$ satisfies
+$g(\mathbf{x}\_\theta) \le \theta g(\mathbf{x}\_1) + (1 - \theta) g(\mathbf{x}\_2) \le \theta u\_1 + (1 - \theta) u\_2$,
 and the same inequality holds for $f$. Hence the convex combination of
-$(u_1, t_1)$ and $(u_2, t_2)$ belongs to $\mathcal{A}$.
+$(u\_1, t\_1)$ and $(u\_2, t\_2)$ belongs to $\mathcal{A}$.
 
 Second, $(0, p^\star)$ lies on the boundary of $\mathcal{A}$: it is a limit of
 points in $\mathcal{A}$, whereas $(0, p^\star - \varepsilon) \notin \mathcal{A}$
@@ -409,17 +409,17 @@ even mentioning the dual function. Observe that we can rewrite the primal
 problem as a min--max problem: for any $\mathbf{x} \in \mathcal{D}$,
 
 $$
-\sup_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu})
+\sup\_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu})
 = \begin{cases} f(\mathbf{x}) & \textrm{if } \mathbf{x} \textrm{ is feasible}, \\\\ +\infty & \textrm{otherwise}. \end{cases}
 $$
 
 If $\mathbf{x}$ violates any constraint, we can scale the corresponding
 multiplier to drive $\mathcal{L}$ to $+\infty$; if $\mathbf{x}$ is feasible,
-the best the multipliers can do is set $\lambda_i = 0$ on every slack
+the best the multipliers can do is set $\lambda\_i = 0$ on every slack
 constraint, leaving $f(\mathbf{x})$. Consequently,
-$p^\star = \inf_{\mathbf{x}} \sup_{\boldsymbol{\lambda} \succeq 0, \boldsymbol{\nu}} \mathcal{L}$,
+$p^\star = \inf\_{\mathbf{x}} \sup\_{\boldsymbol{\lambda} \succeq 0, \boldsymbol{\nu}} \mathcal{L}$,
 while by definition
-$d^\star = \sup_{\boldsymbol{\lambda} \succeq 0, \boldsymbol{\nu}} \inf_{\mathbf{x}} \mathcal{L}$.
+$d^\star = \sup\_{\boldsymbol{\lambda} \succeq 0, \boldsymbol{\nu}} \inf\_{\mathbf{x}} \mathcal{L}$.
 Weak duality is simply the universal inequality $\sup \inf \le \inf \sup$,
 which holds for any function of two variables. Strong duality says that we can
 swap the order of minimization and maximization without changing the value.
@@ -452,23 +452,23 @@ closes the duality gap, with saddle value $p^\star = d^\star$.*
 $$
 d^\star
 = q(\boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)
-= \inf_{\mathbf{x}} \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)
+= \inf\_{\mathbf{x}} \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)
 \\;\le\\; \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)
 \\;\le\\; f(\mathbf{x}^\star)
 = p^\star,
 $$
 
-where the final inequality holds because $\lambda_i^\star \ge 0$ and
-$g_i(\mathbf{x}^\star) \le 0$ make every penalty term nonpositive. Strong
+where the final inequality holds because $\lambda\_i^\star \ge 0$ and
+$g\_i(\mathbf{x}^\star) \le 0$ make every penalty term nonpositive. Strong
 duality ($d^\star = p^\star$) forces every inequality in this chain to be an
 equality. Equality on the left means $\mathbf{x}^\star$ minimizes
 $\mathcal{L}(\cdot, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)$,
 giving the right-hand inequality of [Eq. 35.7.4](#eq_mdl-opt-saddle-point). Equality
-on the right forces $\sum_i \lambda_i^\star g_i(\mathbf{x}^\star) = 0$, which
+on the right forces $\sum\_i \lambda\_i^\star g\_i(\mathbf{x}^\star) = 0$, which
 is complementary slackness. Hence, for any $\boldsymbol{\lambda} \succeq 0$ and
 $\boldsymbol{\nu}$,
 $\mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}, \boldsymbol{\nu})
-= f(\mathbf{x}^\star) + \sum_i \lambda_i g_i(\mathbf{x}^\star)
+= f(\mathbf{x}^\star) + \sum\_i \lambda\_i g\_i(\mathbf{x}^\star)
 \le f(\mathbf{x}^\star)
 = \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)$,
 giving the left-hand inequality of [Eq. 35.7.4](#eq_mdl-opt-saddle-point).
@@ -478,11 +478,11 @@ is a saddle point, then
 
 $$
 \begin{aligned}
-\inf_{\mathbf{x}} \sup_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} \mathcal{L}
-&\le \sup_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}, \boldsymbol{\nu})
+\inf\_{\mathbf{x}} \sup\_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} \mathcal{L}
+&\le \sup\_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}, \boldsymbol{\nu})
 = \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star) \\
-&= \inf_{\mathbf{x}} \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)
-\le \sup_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} \inf_{\mathbf{x}} \mathcal{L},
+&= \inf\_{\mathbf{x}} \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)
+\le \sup\_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} \inf\_{\mathbf{x}} \mathcal{L},
 \end{aligned}
 $$
 
@@ -512,7 +512,7 @@ Strong duality brings three practical benefits:
   minimizers of $\mathcal{L}(\cdot, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)$.
   When that minimizer is unique (for instance, when $f$ is strictly convex), it
   immediately gives $\mathbf{x}^\star$, as in the clipping problem where
-  $\mathbf{x}(4) = \mathbf{x}_0 / 5 = \mathbf{x}^\star$. When the minimizer is
+  $\mathbf{x}(4) = \mathbf{x}\_0 / 5 = \mathbf{x}^\star$. When the minimizer is
   not unique, feasibility and complementary slackness pick $\mathbf{x}^\star$
   out of the minimizer set. In a linear program,
   $\mathcal{L}(\cdot, \boldsymbol{\lambda}^\star)$ is flat in $\mathbf{x}$; in
@@ -521,13 +521,13 @@ Strong duality brings three practical benefits:
 
 The saddle-point proposition also settles the necessity of the KKT conditions,
 which [Inequality Constraints and the KKT Conditions](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-kkt-conditions) established as sufficient for convex
-problems. Suppose a convex problem with differentiable $f$, $g_i$, and $h_j$ on
+problems. Suppose a convex problem with differentiable $f$, $g\_i$, and $h\_j$ on
 $\mathcal{D} = \mathbb{R}^n$ satisfies Slater's condition and attains its
 optimum at $\mathbf{x}^\star$. Then strong duality holds with an attained dual
 optimum $(\boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)$. Because
 $\mathbf{x}^\star$ minimizes
 $\mathcal{L}(\cdot, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)$ over
-all of $\mathbb{R}^n$, its gradient $\nabla_{\mathbf{x}} \mathcal{L}$ vanishes
+all of $\mathbb{R}^n$, its gradient $\nabla\_{\mathbf{x}} \mathcal{L}$ vanishes
 there, and as we just saw, complementary slackness holds as well. Combined with
 primal and dual feasibility, these are precisely the four KKT conditions: under
 Slater's condition, they are both necessary and sufficient.
@@ -535,7 +535,7 @@ Slater's condition, they are both necessary and sufficient.
 Finally, the min--max structure appears even in deep learning problems that have
 no explicit constraints. Generative adversarial networks
 ([Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan)) and adversarial training are formulated directly as
-$\min_{\boldsymbol{\theta}} \max_{\boldsymbol{\phi}}$ games
+$\min\_{\boldsymbol{\theta}} \max\_{\boldsymbol{\phi}}$ games
 (Goodfellow et al., 2014; Madry et al., 2018).
 Without a saddle point, a gap can separate their $\min\max$ and $\max\min$
 values. Even when a saddle point does exist, taking simultaneous gradient
@@ -548,7 +548,7 @@ every positive step size
 ### Multipliers as Prices <a id="subsec_mdl-shadow-prices" name="subsec_mdl-shadow-prices"></a>
 
 What is a constraint worth? In the clipping problem, if we slightly enlarge the
-unit disk, how much closer to $\mathbf{x}_0$ can we get? The optimal Lagrange
+unit disk, how much closer to $\mathbf{x}\_0$ can we get? The optimal Lagrange
 multiplier answers that question directly. Even better, the same sensitivity
 argument reveals that for a convex loss, weight decay and a norm constraint on
 the weights trace out the exact same family of solutions.
@@ -561,11 +561,11 @@ $\mathbf{u} \in \mathbb{R}^m$ and $\mathbf{v} \in \mathbb{R}^p$, define the
 perturbed optimal value
 
 $$
-p^\star(\mathbf{u}, \mathbf{v}) = \inf\\,\\{ f(\mathbf{x}) : g_i(\mathbf{x}) \le u_i,\\; h_j(\mathbf{x}) = v_j \\}.
+p^\star(\mathbf{u}, \mathbf{v}) = \inf\\,\\{ f(\mathbf{x}) : g\_i(\mathbf{x}) \le u\_i,\\; h\_j(\mathbf{x}) = v\_j \\}.
 $$
 
 At $(\mathbf{0}, \mathbf{0})$ we recover the original optimum
-$p^\star(\mathbf{0}, \mathbf{0})$, while taking $u_i \gt  0$ relaxes the $i$-th
+$p^\star(\mathbf{0}, \mathbf{0})$, while taking $u\_i \gt  0$ relaxes the $i$-th
 inequality constraint. We have already seen this function geometrically: for a
 single inequality constraint, $p^\star(u)$ is the lowest height $t$ that the
 set $\mathcal{A}$ in Figure: The supporting-line geometry of duality reaches at
@@ -587,18 +587,18 @@ $$
 <a id="eq_mdl-opt-shadow-price" name="eq_mdl-opt-shadow-price"></a>
 
 *and if $p^\star$ is differentiable at $(\mathbf{0}, \mathbf{0})$, then
-$\nabla_{\mathbf{u}} p^\star = -\boldsymbol{\lambda}^\star$ and
-$\nabla_{\mathbf{v}} p^\star = -\boldsymbol{\nu}^\star$ there.*
+$\nabla\_{\mathbf{u}} p^\star = -\boldsymbol{\lambda}^\star$ and
+$\nabla\_{\mathbf{v}} p^\star = -\boldsymbol{\nu}^\star$ there.*
 
 **Proof.** Let $\mathbf{x}$ be any point feasible for the perturbed problem, so
-$g_i(\mathbf{x}) \le u_i$ and $h_j(\mathbf{x}) = v_j$. Using strong duality,
-the definition of $q$ as an infimum, $\lambda_i^\star \ge 0$, and the perturbed
+$g\_i(\mathbf{x}) \le u\_i$ and $h\_j(\mathbf{x}) = v\_j$. Using strong duality,
+the definition of $q$ as an infimum, $\lambda\_i^\star \ge 0$, and the perturbed
 constraints, we obtain
 
 $$
 \begin{aligned}
 p^\star(\mathbf{0}, \mathbf{0}) &= q(\boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)
-\le f(\mathbf{x}) + \sum_i \lambda_i^\star g_i(\mathbf{x}) + \sum_j \nu_j^\star h_j(\mathbf{x}) \\
+\le f(\mathbf{x}) + \sum\_i \lambda\_i^\star g\_i(\mathbf{x}) + \sum\_j \nu\_j^\star h\_j(\mathbf{x}) \\
 &\le f(\mathbf{x}) + \boldsymbol{\lambda}^{\star\top}\mathbf{u} + \boldsymbol{\nu}^{\star\top}\mathbf{v}.
 \end{aligned}
 $$
@@ -610,14 +610,14 @@ $p^\star(\mathbf{u}, \mathbf{v}) - p^\star(\mathbf{0}, \mathbf{0}) + \boldsymbol
 attains its global minimum of $0$ at $(\mathbf{0}, \mathbf{0})$, so its
 gradient must vanish there. $\blacksquare$
 
-The optimal multiplier $\lambda_i^\star$ is called the **shadow price** of
+The optimal multiplier $\lambda\_i^\star$ is called the **shadow price** of
 constraint $i$: it measures the rate at which the optimal value improves as the
 constraint is relaxed. Notice that [Eq. 35.7.5](#eq_mdl-opt-shadow-price) is global,
-holding for perturbations of *any* size. Relaxing constraint $i$ by $u_i \gt  0$
-can lower the optimal value by at most $\lambda_i^\star u_i$, whereas
+holding for perturbations of *any* size. Relaxing constraint $i$ by $u\_i \gt  0$
+can lower the optimal value by at most $\lambda\_i^\star u\_i$, whereas
 tightening it by the same amount raises the optimal value by at least
-$\lambda_i^\star u_i$; to first order, when $p^\star$ is differentiable, the
-change is $-\lambda_i^\star u_i$. A slack constraint has $\lambda_i^\star = 0$
+$\lambda\_i^\star u\_i$; to first order, when $p^\star$ is differentiable, the
+change is $-\lambda\_i^\star u\_i$. A slack constraint has $\lambda\_i^\star = 0$
 by complementary slackness, matching intuition: loosening a constraint that is
 not binding cannot improve the optimum.
 
@@ -658,9 +658,9 @@ imposing a hard norm constraint on the weights. Using the book's convention,
 these two problems are
 
 $$
-\min_{\mathbf{w}}\\; \ell(\mathbf{w}) + \frac{\lambda}{2} \\|\mathbf{w}\\|^2
+\min\_{\mathbf{w}}\\; \ell(\mathbf{w}) + \frac{\lambda}{2} \\|\mathbf{w}\\|^2
 \qquad \textrm{and} \qquad
-\min_{\mathbf{w}}\\; \ell(\mathbf{w}) \quad \textrm{subject to} \quad \tfrac12\\|\mathbf{w}\\|^2 \le \tfrac12 r^2 .
+\min\_{\mathbf{w}}\\; \ell(\mathbf{w}) \quad \textrm{subject to} \quad \tfrac12\\|\mathbf{w}\\|^2 \le \tfrac12 r^2 .
 $$
 
 At a stationary point of the penalized problem,
@@ -672,12 +672,12 @@ the very same equation, with the weight-decay coefficient playing the role of
 the Lagrange multiplier.
 
 When the loss $\ell$ is *convex*, this equivalence works in both directions.
-Going from penalty to constraint, let $\mathbf{w}_\lambda$ minimize the
-penalized objective and choose the norm budget $r = \\|\mathbf{w}_\lambda\\|$.
-Then $\mathbf{w}_\lambda$ is feasible, the constraint is active (satisfying
+Going from penalty to constraint, let $\mathbf{w}\_\lambda$ minimize the
+penalized objective and choose the norm budget $r = \\|\mathbf{w}\_\lambda\\|$.
+Then $\mathbf{w}\_\lambda$ is feasible, the constraint is active (satisfying
 complementary slackness), and KKT stationarity holds automatically. Because the
 KKT conditions are sufficient for convex problems
-([Inequality Constraints and the KKT Conditions](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-kkt-conditions)), $\mathbf{w}_\lambda$ solves the
+([Inequality Constraints and the KKT Conditions](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-kkt-conditions)), $\mathbf{w}\_\lambda$ solves the
 constrained problem.
 
 Going from constraint to penalty, take any budget $r \gt  0$. The origin
@@ -693,14 +693,14 @@ $\lambda^\star(r) = -\partial p^\star / \partial(\tfrac12 r^2)$: the
 weight-decay coefficient is the marginal reduction in training loss per unit of
 half squared norm.
 
-In fact, neither direction depends on the $\ell_2$ norm specifically. Replace
+In fact, neither direction depends on the $\ell\_2$ norm specifically. Replace
 $\tfrac12\\|\mathbf{w}\\|^2$ by any convex penalty $\Omega(\mathbf{w})$, such as
-the $\ell_1$ norm $\\|\mathbf{w}\\|_1$ used in the lasso
-([Soft-Thresholding and the Proximal Operator](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-proximal-operators)). Any minimizer $\mathbf{w}_\lambda$
+the $\ell\_1$ norm $\\|\mathbf{w}\\|\_1$ used in the lasso
+([Soft-Thresholding and the Proximal Operator](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-proximal-operators)). Any minimizer $\mathbf{w}\_\lambda$
 of $\ell + \lambda\Omega$ solves the constrained problem with budget
-$\Omega(\mathbf{w}) \le \Omega(\mathbf{w}_\lambda)$, since every $\mathbf{w}$
+$\Omega(\mathbf{w}) \le \Omega(\mathbf{w}\_\lambda)$, since every $\mathbf{w}$
 within that budget satisfies
-$\ell(\mathbf{w}) \ge \ell(\mathbf{w}_\lambda) + \lambda\\,(\Omega(\mathbf{w}_\lambda) - \Omega(\mathbf{w})) \ge \ell(\mathbf{w}_\lambda)$.
+$\ell(\mathbf{w}) \ge \ell(\mathbf{w}\_\lambda) + \lambda\\,(\Omega(\mathbf{w}\_\lambda) - \Omega(\mathbf{w})) \ge \ell(\mathbf{w}\_\lambda)$.
 Conversely, for convex $\ell$ and any budget strictly above $\inf \Omega$,
 Slater's condition holds, and the saddle-point proposition ensures that any
 constrained minimizer also minimizes $\ell + \lambda^\star\Omega$.
@@ -724,8 +724,8 @@ Let us verify this equivalence numerically. For the convex least-squares loss
 $\ell(\mathbf{w}) = \tfrac12\\|\mathbf{A}\mathbf{w} - \mathbf{b}\\|^2$ on random
 data, we solve the penalized problem in closed form via
 $(\mathbf{A}^\top\mathbf{A} + \lambda\mathbf{I})\mathbf{w} = \mathbf{A}^\top\mathbf{b}$,
-set $r = \\|\mathbf{w}_\lambda\\|$, and then solve the constrained problem using
-projected gradient descent with step size $1/\lambda_{\max}(\mathbf{A}^\top\mathbf{A})$,
+set $r = \\|\mathbf{w}\_\lambda\\|$, and then solve the constrained problem using
+projected gradient descent with step size $1/\lambda\_{\max}(\mathbf{A}^\top\mathbf{A})$,
 projecting onto the $r$-ball by clipping. Does the constrained solver recover
 the same weights, and does the multiplier computed from stationarity—taking the
 inner product of $\nabla\ell(\mathbf{w}) + \lambda\mathbf{w} = \mathbf{0}$ with
@@ -768,13 +768,13 @@ $f(\mathbf{x}) + \boldsymbol{\lambda}^\top(\mathbf{A}\mathbf{x} - \mathbf{b})$,
 so
 
 $$
-q(\boldsymbol{\lambda}) = \inf_{\mathbf{x}} \bigl[ f(\mathbf{x}) + (\mathbf{A}^\top\boldsymbol{\lambda})^\top \mathbf{x} \bigr] - \mathbf{b}^\top \boldsymbol{\lambda}.
+q(\boldsymbol{\lambda}) = \inf\_{\mathbf{x}} \bigl[ f(\mathbf{x}) + (\mathbf{A}^\top\boldsymbol{\lambda})^\top \mathbf{x} \bigr] - \mathbf{b}^\top \boldsymbol{\lambda}.
 $$
 
 Notice that the infimum depends on $f$ and on the single vector
 $\mathbf{A}^\top\boldsymbol{\lambda}$, not on $\mathbf{A}$ or $\mathbf{b}$
 separately. If we compute, once for each common objective $f$, the value of
-$\inf_{\mathbf{x}} [f(\mathbf{x}) - \mathbf{y}^\top\mathbf{x}]$ as a function
+$\inf\_{\mathbf{x}} [f(\mathbf{x}) - \mathbf{y}^\top\mathbf{x}]$ as a function
 of $\mathbf{y}$, then the dual of *any* linearly constrained problem with
 objective $f$ can be read straight off a lookup table. That lookup table is
 the convex conjugate.
@@ -784,11 +784,11 @@ the convex conjugate.
 Start in one dimension with $f(x) = \tfrac12 x^2$ and pick a slope $y = 2$.
 Which lines $t = 2x + c$ of slope $2$ stay everywhere on or below the parabola?
 We need $2x + c \le \tfrac12 x^2$ for all $x$, meaning
-$c \le \min_x (\tfrac12 x^2 - 2x) = -2$, attained at $x = 2$. The highest such
+$c \le \min\_x (\tfrac12 x^2 - 2x) = -2$, attained at $x = 2$. The highest such
 line, $t = 2x - 2$, touches the parabola tangentially at $(2, 2)$, where
 $f'(2) = 2$. Lowering a line of slope $2$ until it touches the graph lands its
 vertical intercept at $-2$, and the number
-$\max_x (2x - \tfrac12 x^2) = 2$ is minus that intercept, as shown in
+$\max\_x (2x - \tfrac12 x^2) = 2$ is minus that intercept, as shown in
 Figure: The convex conjugate as a supporting line(a).
 
 ![The convex conjugate as a supporting line. (a) For $f(x)=\tfrac12x^2$ and slope $2$, lowering the dashed line of slope $2$ until it touches the graph lands at $x=2$ with intercept $-2$, giving $f^\ast(2)=2$. (b) For $f(x)=|x|$, a line of slope $\tfrac12$ supports the graph at the origin with intercept $0$, whereas a line of slope $2$ climbs faster than $|x|$ for every intercept, giving $f^\ast(\tfrac12)=0$ and $f^\ast(2)=+\infty$. Thus the conjugate is finite precisely for the slopes that admit a supporting line below the graph.](img/mdl-opt-conjugate-intercept.svg)
@@ -801,7 +801,7 @@ negated intercept for every slope vector $\mathbf{y}$ (we use an asterisk $\ast$
 for conjugates and a star $\star$ for optima):
 
 $$
-f^\ast(\mathbf{y}) \\;=\\; \sup_{\mathbf{x}} \\;\left( \mathbf{y}^\top \mathbf{x} - f(\mathbf{x}) \right).
+f^\ast(\mathbf{y}) \\;=\\; \sup\_{\mathbf{x}} \\;\left( \mathbf{y}^\top \mathbf{x} - f(\mathbf{x}) \right).
 $$
 
 <p align="right">(35.7.6)</p>
@@ -856,8 +856,8 @@ Equality holds if and only if $\mathbf{x}$ attains the supremum in
 happens precisely when $\mathbf{y} = \nabla f(\mathbf{x})$, since
 $\mathbf{x} \mapsto \mathbf{y}^\top\mathbf{x} - f(\mathbf{x})$ is then concave
 and maximized where its gradient vanishes. Convexity matters here: the
-nonconvex double well $\phi_0(x) = (x^2 - 1)^2$ has $\phi_0'(0) = 0$, yet
-$\phi_0^\ast(0) = -\min \phi_0 = 0$ and $\phi_0(0) + \phi_0^\ast(0) = 1 \gt  0$,
+nonconvex double well $\phi\_0(x) = (x^2 - 1)^2$ has $\phi\_0'(0) = 0$, yet
+$\phi\_0^\ast(0) = -\min \phi\_0 = 0$ and $\phi\_0(0) + \phi\_0^\ast(0) = 1 \gt  0$,
 because $x = 0$ is a local maximum rather than a point where a horizontal line
 supports the graph from below. For the self-conjugate pair
 $\tfrac12\\|\mathbf{x}\\|^2$, Fenchel--Young reduces to the familiar inequality
@@ -882,8 +882,8 @@ Here are the four conjugate pairs we use in this section and its exercises:
 - $e^x$ and $y \log y - y$ for $y \gt  0$, taking the value $0$ at $y = 0$ and
   $+\infty$ for $y \lt  0$ (attained at $x = \log y$, so for instance
   $f^\ast(1) = -1$ and $f^\ast(e) = 0$);
-- $\lambda\\|\mathbf{x}\\|_1$ and the indicator of the box
-  $\\{\mathbf{y} : \\|\mathbf{y}\\|_\infty \le \lambda\\}$, the vector version of
+- $\lambda\\|\mathbf{x}\\|\_1$ and the indicator of the box
+  $\\{\mathbf{y} : \\|\mathbf{y}\\|\_\infty \le \lambda\\}$, the vector version of
   the absolute value above.
 
 #### Duals of Linearly Constrained Problems <a id="duals-of-linearly-constrained-problems" name="duals-of-linearly-constrained-problems"></a>
@@ -896,8 +896,8 @@ defining $f^\ast$:
 $$
 \begin{aligned}
 q(\boldsymbol{\lambda})
-&= \inf_{\mathbf{x}} \left[ f(\mathbf{x}) + (\mathbf{A}^\top\boldsymbol{\lambda})^\top\mathbf{x} \right] - \mathbf{b}^\top\boldsymbol{\lambda} \\
-&= -\sup_{\mathbf{x}} \left[ (-\mathbf{A}^\top\boldsymbol{\lambda})^\top\mathbf{x} - f(\mathbf{x}) \right] - \mathbf{b}^\top\boldsymbol{\lambda} \\
+&= \inf\_{\mathbf{x}} \left[ f(\mathbf{x}) + (\mathbf{A}^\top\boldsymbol{\lambda})^\top\mathbf{x} \right] - \mathbf{b}^\top\boldsymbol{\lambda} \\
+&= -\sup\_{\mathbf{x}} \left[ (-\mathbf{A}^\top\boldsymbol{\lambda})^\top\mathbf{x} - f(\mathbf{x}) \right] - \mathbf{b}^\top\boldsymbol{\lambda} \\
 &= -f^\ast(-\mathbf{A}^\top\boldsymbol{\lambda}) - \mathbf{b}^\top\boldsymbol{\lambda}.
 \end{aligned}
 $$
@@ -915,7 +915,7 @@ $\boldsymbol{\lambda}$, and the minus sign flips convexity to concavity.
 
 Let us try [Eq. 35.7.8](#eq_mdl-opt-dual-conjugate) on the smallest possible example:
 finding the point closest to the origin in a half-plane,
-$\min_{\mathbf{x}} \tfrac12\\|\mathbf{x}\\|^2$ subject to
+$\min\_{\mathbf{x}} \tfrac12\\|\mathbf{x}\\|^2$ subject to
 $\mathbf{a}^\top\mathbf{x} \le b$, with $\mathbf{a} = (1, 2)$ and $b = -1$.
 Since the origin violates the constraint ($\mathbf{a}^\top\mathbf{0} = 0 \gt  -1$),
 the constraint must bind at the optimum. Plugging
@@ -942,15 +942,15 @@ where the primal had two variables, the dual had one and fell in a single line.
 Throughout deep learning, softmax converts raw scores into probabilities by
 exponentiating and normalizing. Why exponentials, rather than some other
 positive function? The conjugate of the log-sum-exp function,
-$\mathrm{lse}(\mathbf{x}) = \log \sum_i e^{x_i}$, gives a clean answer. Let
+$\mathrm{lse}(\mathbf{x}) = \log \sum\_i e^{x\_i}$, gives a clean answer. Let
 $\Delta = \\{\mathbf{p} : \mathbf{p} \succeq 0,\ \mathbf{1}^\top\mathbf{p} = 1\\}$
-denote the probability simplex and $H(\mathbf{p}) = -\sum_i p_i \log p_i$ the
+denote the probability simplex and $H(\mathbf{p}) = -\sum\_i p\_i \log p\_i$ the
 Shannon entropy.
 
 To compute
-$\mathrm{lse}^\ast(\mathbf{p}) = \sup_{\mathbf{x}} \bigl(\mathbf{p}^\top\mathbf{x} - \mathrm{lse}(\mathbf{x})\bigr)$,
-first check when the supremum can be finite. If any coordinate $p_i$ is
-negative, sending $x_i \to -\infty$ drives $\mathbf{p}^\top\mathbf{x}$ to
+$\mathrm{lse}^\ast(\mathbf{p}) = \sup\_{\mathbf{x}} \bigl(\mathbf{p}^\top\mathbf{x} - \mathrm{lse}(\mathbf{x})\bigr)$,
+first check when the supremum can be finite. If any coordinate $p\_i$ is
+negative, sending $x\_i \to -\infty$ drives $\mathbf{p}^\top\mathbf{x}$ to
 $+\infty$ while $\mathrm{lse}(\mathbf{x})$ stays bounded, so the supremum is
 $+\infty$. If $\mathbf{1}^\top\mathbf{p} \neq 1$, shifting all coordinates by a
 constant $\mathbf{x} = c\mathbf{1}$ gives
@@ -959,13 +959,13 @@ $\mathrm{lse}(c\mathbf{1}) = c + \log n$), which again blows up as
 $c \to \pm\infty$. Hence $\mathrm{lse}^\ast(\mathbf{p})$ is finite only on the
 probability simplex $\Delta$.
 
-For $\mathbf{p}$ in the interior of $\Delta$ (all $p_i \gt  0$), setting the
+For $\mathbf{p}$ in the interior of $\Delta$ (all $p\_i \gt  0$), setting the
 gradient with respect to $\mathbf{x}$ to zero gives
 $\mathrm{softmax}(\mathbf{x}) = \mathbf{p}$, which is solved by
 $\mathbf{x} = \log\mathbf{p}$ (up to an additive constant), yielding the value
-$\sum_i p_i \log p_i$. If $\mathbf{p}$ lies on the boundary of $\Delta$ with
-some $p_i = 0$, no finite maximizer exists because softmax outputs are always
-strictly positive; nevertheless, sending those coordinates $x_i \to -\infty$
+$\sum\_i p\_i \log p\_i$. If $\mathbf{p}$ lies on the boundary of $\Delta$ with
+some $p\_i = 0$, no finite maximizer exists because softmax outputs are always
+strictly positive; nevertheless, sending those coordinates $x\_i \to -\infty$
 approaches the same value, so the formula extends continuously to all of
 $\Delta$ under the standard convention $0 \log 0 = 0$. Because $\mathrm{lse}$
 is convex and finite everywhere, $\mathrm{lse}^{\ast\ast} = \mathrm{lse}$, giving the
@@ -975,10 +975,10 @@ $$
 \begin{aligned}
 \mathrm{lse}^\ast(\mathbf{p}) &=
 \begin{cases}
-\sum_i p_i \log p_i = -H(\mathbf{p}), & \mathbf{p} \in \Delta, \\
+\sum\_i p\_i \log p\_i = -H(\mathbf{p}), & \mathbf{p} \in \Delta, \\
 +\infty, & \textrm{otherwise,}
 \end{cases} \\
-\mathrm{lse}(\mathbf{x}) &= \max_{\mathbf{p} \in \Delta} \left( \mathbf{p}^\top \mathbf{x} + H(\mathbf{p}) \right) \quad \textrm{(dually)}.
+\mathrm{lse}(\mathbf{x}) &= \max\_{\mathbf{p} \in \Delta} \left( \mathbf{p}^\top \mathbf{x} + H(\mathbf{p}) \right) \quad \textrm{(dually)}.
 \end{aligned}
 $$
 
@@ -991,7 +991,7 @@ is the maximum of an expected score $\mathbf{p}^\top\mathbf{x}$ plus an entropy
 bonus $H(\mathbf{p})$ over all distributions on $n$ outcomes. Which
 distribution achieves this maximum? By the equality condition of Fenchel--Young,
 it is $\mathbf{p} = \nabla\mathrm{lse}(\mathbf{x})$, whose $i$-th entry is
-$\partial\\,\mathrm{lse}/\partial x_i = e^{x_i} / \sum_j e^{x_j}$—precisely the
+$\partial\\,\mathrm{lse}/\partial x\_i = e^{x\_i} / \sum\_j e^{x\_j}$—precisely the
 softmax (whose Hessian we computed in [Section 35.3](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#sec_mdl-convexity)). Put another
 way, among all distributions achieving the same expected score
 $\mathbf{p}^\top\mathbf{x}$, softmax is the one with the largest entropy,
@@ -999,7 +999,7 @@ matching the maximum-entropy derivation in
 [Maximum Entropy](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-max-entropy-derivation) (and
 Exercise [Maximum entropy and temperature](32_chapter_mdl-optimization-08-duality.md#ex_mdl-lagrangian-duality-max-entropy) derives softmax from
 that constraint side). Without the entropy term, maximizing
-$\mathbf{p}^\top\mathbf{x}$ over $\Delta$ puts all mass on $\arg\max_i x_i$;
+$\mathbf{p}^\top\mathbf{x}$ over $\Delta$ puts all mass on $\arg\max\_i x\_i$;
 adding entropy softens that hard selection into a smooth probability
 distribution. The very same conjugacy construction, applied to the convex
 generator of an $f$-divergence, produces the variational bounds used to train

@@ -210,15 +210,15 @@ has two $d$-dimensional-vector representations
 for calculating conditional probabilities.
 More concretely,
 for any word with index $i$ in the dictionary,
-denote by $\mathbf{v}_i\in\mathbb{R}^d$
-and $\mathbf{u}_i\in\mathbb{R}^d$
+denote by $\mathbf{v}\_i\in\mathbb{R}^d$
+and $\mathbf{u}\_i\in\mathbb{R}^d$
 its two vectors
 when used as a *center* word and a *context* word, respectively.
 The conditional probability of generating any
-context word $w_o$ (with index $o$ in the dictionary) given the center word $w_c$ (with index $c$ in the dictionary) can be modeled by
+context word $w\_o$ (with index $o$ in the dictionary) given the center word $w\_c$ (with index $c$ in the dictionary) can be modeled by
 a softmax operation on vector dot products:
 
-$$P(w_o \mid w_c) = \frac{\exp(\mathbf{u}_o^\top \mathbf{v}_c)}{ \sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)},$$
+$$P(w\_o \mid w\_c) = \frac{\exp(\mathbf{u}\_o^\top \mathbf{v}\_c)}{ \sum\_{i \in \mathcal{V}} \exp(\mathbf{u}\_i^\top \mathbf{v}\_c)},$$
 
 <p align="right">(1)</p>
 
@@ -234,7 +234,7 @@ the likelihood function of the skip-gram model
 is the probability of generating all context words
 given any center word:
 
-$$ \prod_{t=1}^{T} \prod_{-m \leq j \leq m,\ j \neq 0} P(w^{(t+j)} \mid w^{(t)}),$$
+$$ \prod\_{t=1}^{T} \prod\_{-m \leq j \leq m,\ j \neq 0} P(w^{(t+j)} \mid w^{(t)}),$$
 
 where any time step that is less than $1$ or greater than $T$ can be omitted.
 
@@ -243,7 +243,7 @@ where any time step that is less than $1$ or greater than $T$ can be omitted.
 The skip-gram model parameters are the center word vector and context word vector for each word in the vocabulary.
 In training, we learn the model parameters by maximizing the likelihood function (i.e., maximum likelihood estimation). This is equivalent to minimizing the following loss function:
 
-$$ - \sum_{t=1}^{T} \sum_{-m \leq j \leq m,\ j \neq 0} \log P(w^{(t+j)} \mid w^{(t)}).$$
+$$ - \sum\_{t=1}^{T} \sum\_{-m \leq j \leq m,\ j \neq 0} \log P(w^{(t+j)} \mid w^{(t)}).$$
 
 When using stochastic gradient descent to minimize the loss,
 in each iteration
@@ -255,29 +255,29 @@ the gradients of
 the log conditional probability with respect to the center word vector and the context word vector.
 In general, according to [Eq. 1](#eq_skip-gram-softmax)
 the log conditional probability
-involving any pair of the center word $w_c$ and
-the context word $w_o$ is
+involving any pair of the center word $w\_c$ and
+the context word $w\_o$ is
 
-$$\log P(w_o \mid w_c) =\mathbf{u}_o^\top \mathbf{v}_c - \log\left(\sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)\right).$$
+$$\log P(w\_o \mid w\_c) =\mathbf{u}\_o^\top \mathbf{v}\_c - \log\left(\sum\_{i \in \mathcal{V}} \exp(\mathbf{u}\_i^\top \mathbf{v}\_c)\right).$$
 
 <p align="right">(2)</p>
 
 <a id="eq_skip-gram-log" name="eq_skip-gram-log"></a>
 
 Through differentiation, we can obtain its gradient
-with respect to the center word vector $\mathbf{v}_c$ as
+with respect to the center word vector $\mathbf{v}\_c$ as
 
-$$\begin{aligned}\frac{\partial \log P(w_o \mid w_c)}{\partial \mathbf{v}_c}&= \mathbf{u}_o - \frac{\sum_{j \in \mathcal{V}} \exp(\mathbf{u}_j^\top \mathbf{v}_c)\mathbf{u}_j}{\sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)}\\\\&= \mathbf{u}_o - \sum_{j \in \mathcal{V}} \left(\frac{\exp(\mathbf{u}_j^\top \mathbf{v}_c)}{ \sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)}\right) \mathbf{u}_j\\\\&= \mathbf{u}_o - \sum_{j \in \mathcal{V}} P(w_j \mid w_c) \mathbf{u}_j.\end{aligned}$$
+$$\begin{aligned}\frac{\partial \log P(w\_o \mid w\_c)}{\partial \mathbf{v}\_c}&= \mathbf{u}\_o - \frac{\sum\_{j \in \mathcal{V}} \exp(\mathbf{u}\_j^\top \mathbf{v}\_c)\mathbf{u}\_j}{\sum\_{i \in \mathcal{V}} \exp(\mathbf{u}\_i^\top \mathbf{v}\_c)}\\\\&= \mathbf{u}\_o - \sum\_{j \in \mathcal{V}} \left(\frac{\exp(\mathbf{u}\_j^\top \mathbf{v}\_c)}{ \sum\_{i \in \mathcal{V}} \exp(\mathbf{u}\_i^\top \mathbf{v}\_c)}\right) \mathbf{u}\_j\\\\&= \mathbf{u}\_o - \sum\_{j \in \mathcal{V}} P(w\_j \mid w\_c) \mathbf{u}\_j.\end{aligned}$$
 
 <p align="right">(3)</p>
 
 <a id="eq_skip-gram-grad" name="eq_skip-gram-grad"></a>
 
-Note that the calculation in [Eq. 3](#eq_skip-gram-grad) requires the conditional probabilities of all words in the dictionary with $w_c$ as the center word.
+Note that the calculation in [Eq. 3](#eq_skip-gram-grad) requires the conditional probabilities of all words in the dictionary with $w\_c$ as the center word.
 The gradients for the other word vectors can be obtained in the same way.
 
 After training, for any word with index $i$ in the dictionary, we obtain both word vectors
-$\mathbf{v}_i$ (as the center word) and $\mathbf{u}_i$ (as the context word).
+$\mathbf{v}\_i$ (as the center word) and $\mathbf{u}\_i$ (as the context word).
 In natural language processing applications, the center word vectors of the skip-gram model are typically
 used as the word representations.
 
@@ -307,23 +307,23 @@ these context word vectors are averaged
 in the calculation of the conditional probability.
 Specifically,
 for any word with index $i$ in the dictionary,
-denote by $\mathbf{v}_i\in\mathbb{R}^d$
-and $\mathbf{u}_i\in\mathbb{R}^d$
+denote by $\mathbf{v}\_i\in\mathbb{R}^d$
+and $\mathbf{u}\_i\in\mathbb{R}^d$
 its two vectors
 when used as a *context* word and a *center* word
 (meanings are switched in the skip-gram model), respectively.
 The conditional probability of generating any
-center word $w_c$ (with index $c$ in the dictionary) given its surrounding context words $w_{o_1}, \ldots, w_{o_{2m}}$ (with index $o_1, \ldots, o_{2m}$ in the dictionary) can be modeled by
+center word $w\_c$ (with index $c$ in the dictionary) given its surrounding context words $w\_{o\_1}, \ldots, w\_{o\_{2m}}$ (with index $o\_1, \ldots, o\_{2m}$ in the dictionary) can be modeled by
 
-$$P(w_c \mid w_{o_1}, \ldots, w_{o_{2m}}) = \frac{\exp\left(\frac{1}{2m}\mathbf{u}_c^\top (\mathbf{v}_{o_1} + \ldots + \mathbf{v}_{o_{2m}}) \right)}{ \sum_{i \in \mathcal{V}} \exp\left(\frac{1}{2m}\mathbf{u}_i^\top (\mathbf{v}_{o_1} + \ldots + \mathbf{v}_{o_{2m}}) \right)}.$$
+$$P(w\_c \mid w\_{o\_1}, \ldots, w\_{o\_{2m}}) = \frac{\exp\left(\frac{1}{2m}\mathbf{u}\_c^\top (\mathbf{v}\_{o\_1} + \ldots + \mathbf{v}\_{o\_{2m}}) \right)}{ \sum\_{i \in \mathcal{V}} \exp\left(\frac{1}{2m}\mathbf{u}\_i^\top (\mathbf{v}\_{o\_1} + \ldots + \mathbf{v}\_{o\_{2m}}) \right)}.$$
 
 <p align="right">(4)</p>
 
 <a id="eq_cbow-full" name="eq_cbow-full"></a>
 
-For brevity, let $\mathcal{W}_o= \\{w_{o_1}, \ldots, w_{o_{2m}}\\}$ and $\bar{\mathbf{v}}_o = \left(\mathbf{v}_{o_1} + \ldots + \mathbf{v}_{o_{2m}} \right)/(2m)$. Then [Eq. 4](#eq_cbow-full) can be simplified as
+For brevity, let $\mathcal{W}\_o= \\{w\_{o\_1}, \ldots, w\_{o\_{2m}}\\}$ and $\bar{\mathbf{v}}\_o = \left(\mathbf{v}\_{o\_1} + \ldots + \mathbf{v}\_{o\_{2m}} \right)/(2m)$. Then [Eq. 4](#eq_cbow-full) can be simplified as
 
-$$P(w_c \mid \mathcal{W}_o) = \frac{\exp\left(\mathbf{u}_c^\top \bar{\mathbf{v}}_o\right)}{\sum_{i \in \mathcal{V}} \exp\left(\mathbf{u}_i^\top \bar{\mathbf{v}}_o\right)}.$$
+$$P(w\_c \mid \mathcal{W}\_o) = \frac{\exp\left(\mathbf{u}\_c^\top \bar{\mathbf{v}}\_o\right)}{\sum\_{i \in \mathcal{V}} \exp\left(\mathbf{u}\_i^\top \bar{\mathbf{v}}\_o\right)}.$$
 
 Given a text sequence of length $T$, where the word at time step $t$ is denoted as $w^{(t)}$,
 for context window size $m$,
@@ -331,7 +331,7 @@ the likelihood function of the continuous bag of words model
 is the probability of generating all center words
 given their context words:
 
-$$ \prod_{t=1}^{T}  P(w^{(t)} \mid  w^{(t-m)}, \ldots, w^{(t-1)}, w^{(t+1)}, \ldots, w^{(t+m)}).$$
+$$ \prod\_{t=1}^{T}  P(w^{(t)} \mid  w^{(t-m)}, \ldots, w^{(t-1)}, w^{(t+1)}, \ldots, w^{(t+m)}).$$
 
 #### Training <a id="training-2" name="training-2"></a>
 
@@ -341,21 +341,21 @@ training skip-gram models.
 The maximum likelihood estimation of the
 continuous bag of words model is equivalent to minimizing the following loss function:
 
-$$  -\sum_{t=1}^T \log P(w^{(t)} \mid  w^{(t-m)}, \ldots, w^{(t-1)}, w^{(t+1)}, \ldots, w^{(t+m)}).$$
+$$  -\sum\_{t=1}^T \log P(w^{(t)} \mid  w^{(t-m)}, \ldots, w^{(t-1)}, w^{(t+1)}, \ldots, w^{(t+m)}).$$
 
 Notice that
 
-$$\log\\,P(w_c \mid \mathcal{W}_o) = \mathbf{u}_c^\top \bar{\mathbf{v}}_o - \log\\,\left(\sum_{i \in \mathcal{V}} \exp\left(\mathbf{u}_i^\top \bar{\mathbf{v}}_o\right)\right).$$
+$$\log\\,P(w\_c \mid \mathcal{W}\_o) = \mathbf{u}\_c^\top \bar{\mathbf{v}}\_o - \log\\,\left(\sum\_{i \in \mathcal{V}} \exp\left(\mathbf{u}\_i^\top \bar{\mathbf{v}}\_o\right)\right).$$
 
 Through differentiation, we can obtain its gradient
-with respect to any context word vector $\mathbf{v}_{o_i}$($i = 1, \ldots, 2m$)
+with respect to any context word vector $\mathbf{v}\_{o\_i}$($i = 1, \ldots, 2m$)
 as
 
 $$
 \begin{aligned}
-\frac{\partial \log\\, P(w_c \mid \mathcal{W}_o)}{\partial \mathbf{v}_{o_i}}
-&= \frac{1}{2m} \left(\mathbf{u}_c - \sum_{j \in \mathcal{V}} \frac{\exp(\mathbf{u}_j^\top \bar{\mathbf{v}}_o)\mathbf{u}_j}{ \sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \bar{\mathbf{v}}_o)} \right) \\
-&= \frac{1}{2m}\left(\mathbf{u}_c - \sum_{j \in \mathcal{V}} P(w_j \mid \mathcal{W}_o) \mathbf{u}_j \right).
+\frac{\partial \log\\, P(w\_c \mid \mathcal{W}\_o)}{\partial \mathbf{v}\_{o\_i}}
+&= \frac{1}{2m} \left(\mathbf{u}\_c - \sum\_{j \in \mathcal{V}} \frac{\exp(\mathbf{u}\_j^\top \bar{\mathbf{v}}\_o)\mathbf{u}\_j}{ \sum\_{i \in \mathcal{V}} \exp(\mathbf{u}\_i^\top \bar{\mathbf{v}}\_o)} \right) \\
+&= \frac{1}{2m}\left(\mathbf{u}\_c - \sum\_{j \in \mathcal{V}} P(w\_j \mid \mathcal{W}\_o) \mathbf{u}\_j \right).
 \end{aligned}
 $$
 
@@ -400,19 +400,19 @@ uses context word vectors as the word representations.
        assuming that each conditional probability can be approximated at a
        cost that does not grow with $|\mathcal{V}|$ (the next section shows
        how).
-1. Write $\mathbf{y}$ for the one-hot vector of the context word $w_o$ and
-   $\hat{\mathbf{y}}$ for the vector of probabilities $P(w_j \mid w_c)$,
+1. Write $\mathbf{y}$ for the one-hot vector of the context word $w\_o$ and
+   $\hat{\mathbf{y}}$ for the vector of probabilities $P(w\_j \mid w\_c)$,
    $j \in \mathcal{V}$, given by [Eq. 1](#eq_skip-gram-softmax).
-    1. Derive $\partial \log P(w_o \mid w_c) / \partial \mathbf{u}_j$ for
+    1. Derive $\partial \log P(w\_o \mid w\_c) / \partial \mathbf{u}\_j$ for
        $j = o$ and for $j \neq o$, and write both cases as one expression in
-       $\mathbf{y}$, $\hat{\mathbf{y}}$, and $\mathbf{v}_c$.
+       $\mathbf{y}$, $\hat{\mathbf{y}}$, and $\mathbf{v}\_c$.
     1. How many context word vectors receive a nonzero gradient from one
        (center word, context word) pair, and how many center word vectors?
     1. Show that the gradients with respect to all the context word vectors
        sum to zero. What does this imply for the mean of the context word
        vectors during stochastic gradient descent?
     1. Show that [Eq. 1](#eq_skip-gram-softmax) is unchanged when the same
-       vector $\mathbf{a}$ is added to every $\mathbf{u}_i$. Which property
+       vector $\mathbf{a}$ is added to every $\mathbf{u}\_i$. Which property
        of the trained context word vectors is therefore not determined by
        the training data?
 
@@ -428,8 +428,8 @@ Recall our discussions in [Word Embedding (word2vec)](#sec_word2vec).
 The main idea of the skip-gram model is
 using softmax operations to calculate
 the conditional probability of
-generating a context word $w_o$
-based on the given center word $w_c$
+generating a context word $w\_o$
+based on the given center word $w\_c$
 in [Eq. 1](#eq_skip-gram-softmax),
 whose corresponding logarithmic loss is given by
 the opposite of [Eq. 2](#eq_skip-gram-log).
@@ -469,13 +469,13 @@ to describe these two approximate training methods.
 ### Negative Sampling <a id="subsec_negative-sampling" name="subsec_negative-sampling"></a>
 
 Negative sampling modifies the original objective function.
-Given the context window of a center word $w_c$,
-the fact that any (context) word $w_o$
+Given the context window of a center word $w\_c$,
+the fact that any (context) word $w\_o$
 comes from this context window
 is considered as an event with the probability
 modeled by
 
-$$P(D=1\mid w_c, w_o) = \sigma(\mathbf{u}_o^\top \mathbf{v}_c),$$
+$$P(D=1\mid w\_c, w\_o) = \sigma(\mathbf{u}\_o^\top \mathbf{v}\_c),$$
 
 where $\sigma$ uses the definition of the sigmoid activation function:
 
@@ -495,7 +495,7 @@ denote by $w^{(t)}$ the word at time step $t$
 and let the context window size be $m$,
 consider maximizing the joint probability
 
-$$ \prod_{t=1}^{T} \prod_{-m \leq j \leq m,\ j \neq 0} P(D=1\mid w^{(t)}, w^{(t+j)}).$$
+$$ \prod\_{t=1}^{T} \prod\_{-m \leq j \leq m,\ j \neq 0} P(D=1\mid w^{(t)}, w^{(t+j)}).$$
 
 <p align="right">(7)</p>
 
@@ -520,43 +520,43 @@ from a predefined distribution.
 
 Denote by $S$
 the event that
-a context word $w_o$ comes from
-the context window of a center word $w_c$.
-For this event involving $w_o$,
+a context word $w\_o$ comes from
+the context window of a center word $w\_c$.
+For this event involving $w\_o$,
 from a predefined distribution $P(w)$
 sample $K$ *noise words*
 that are not from this context window.
-Denote by $N_k$
+Denote by $N\_k$
 the event that
-a noise word $w_k$ ($k=1, \ldots, K$)
+a noise word $w\_k$ ($k=1, \ldots, K$)
 does not come from
-the context window of $w_c$.
+the context window of $w\_c$.
 Assume that
 these events involving
 both the positive example and negative examples
-$S, N_1, \ldots, N_K$ are mutually independent.
+$S, N\_1, \ldots, N\_K$ are mutually independent.
 Negative sampling
 rewrites the joint probability (involving only positive examples)
 in [Eq. 7](#eq-negative-sample-pos)
 as
 
-$$ \prod_{t=1}^{T} \prod_{-m \leq j \leq m,\ j \neq 0} P(w^{(t+j)} \mid w^{(t)}),$$
+$$ \prod\_{t=1}^{T} \prod\_{-m \leq j \leq m,\ j \neq 0} P(w^{(t+j)} \mid w^{(t)}),$$
 
 where the conditional probability is approximated through
-events $S, N_1, \ldots, N_K$:
+events $S, N\_1, \ldots, N\_K$:
 
-$$ P(w^{(t+j)} \mid w^{(t)}) =P(D=1\mid w^{(t)}, w^{(t+j)})\prod_{k=1,\ w_k \sim P(w)}^K P(D=0\mid w^{(t)}, w_k).$$
+$$ P(w^{(t+j)} \mid w^{(t)}) =P(D=1\mid w^{(t)}, w^{(t+j)})\prod\_{k=1,\ w\_k \sim P(w)}^K P(D=0\mid w^{(t)}, w\_k).$$
 
 <p align="right">(8)</p>
 
 <a id="eq-negative-sample-conditional-prob" name="eq-negative-sample-conditional-prob"></a>
 
 Denote by
-$i_t$ and $h_k$
+$i\_t$ and $h\_k$
 the indices of
 a word $w^{(t)}$ at time step $t$
 of a text sequence
-and a noise word $w_k$,
+and a noise word $w\_k$,
 respectively.
 The logarithmic loss with respect to the conditional probabilities in [Eq. 8](#eq-negative-sample-conditional-prob) is
 
@@ -564,9 +564,9 @@ $$
 \begin{aligned}
 -\log P(w^{(t+j)} \mid w^{(t)})
 =& -\log P(D=1\mid w^{(t)}, w^{(t+j)}) \\
-&\quad - \sum_{k=1,\ w_k \sim P(w)}^K \log P(D=0\mid w^{(t)}, w_k)\\
-=&-  \log\\, \sigma\left(\mathbf{u}_{i_{t+j}}^\top \mathbf{v}_{i_t}\right) - \sum_{k=1,\ w_k \sim P(w)}^K \log\left(1-\sigma\left(\mathbf{u}_{h_k}^\top \mathbf{v}_{i_t}\right)\right)\\
-=&-  \log\\, \sigma\left(\mathbf{u}_{i_{t+j}}^\top \mathbf{v}_{i_t}\right) - \sum_{k=1,\ w_k \sim P(w)}^K \log\sigma\left(-\mathbf{u}_{h_k}^\top \mathbf{v}_{i_t}\right).
+&\quad - \sum\_{k=1,\ w\_k \sim P(w)}^K \log P(D=0\mid w^{(t)}, w\_k)\\
+=&-  \log\\, \sigma\left(\mathbf{u}\_{i\_{t+j}}^\top \mathbf{v}\_{i\_t}\right) - \sum\_{k=1,\ w\_k \sim P(w)}^K \log\left(1-\sigma\left(\mathbf{u}\_{h\_k}^\top \mathbf{v}\_{i\_t}\right)\right)\\
+=&-  \log\\, \sigma\left(\mathbf{u}\_{i\_{t+j}}^\top \mathbf{v}\_{i\_t}\right) - \sum\_{k=1,\ w\_k \sim P(w)}^K \log\sigma\left(-\mathbf{u}\_{h\_k}^\top \mathbf{v}\_{i\_t}\right).
 \end{aligned}
 $$
 
@@ -603,12 +603,12 @@ from the root node to the leaf node representing word $w$
 in the binary tree.
 Let $n(w,j)$ be the $j^\textrm{th}$ node on this path,
 with its context word vector being
-$\mathbf{u}_{n(w, j)}$.
+$\mathbf{u}\_{n(w, j)}$.
 For example,
-$L(w_3) = 4$ in Figure: Hierarchical softmax for approximate training, where each leaf node….
+$L(w\_3) = 4$ in Figure: Hierarchical softmax for approximate training, where each leaf node….
 Hierarchical softmax approximates the conditional probability in [Eq. 1](#eq_skip-gram-softmax) as
 
-$$P(w_o \mid w_c) = \prod_{j=1}^{L(w_o)-1} \sigma\left( [\\![  n(w_o, j+1) = \textrm{leftChild}(n(w_o, j)) ]\\!] \cdot \mathbf{u}_{n(w_o, j)}^\top \mathbf{v}_c\right),$$
+$$P(w\_o \mid w\_c) = \prod\_{j=1}^{L(w\_o)-1} \sigma\left( [\\![  n(w\_o, j+1) = \textrm{leftChild}(n(w\_o, j)) ]\\!] \cdot \mathbf{u}\_{n(w\_o, j)}^\top \mathbf{v}\_c\right),$$
 
 where function $\sigma$
 is defined in Eq. 6,
@@ -617,33 +617,33 @@ and $\textrm{leftChild}(n)$ is the left child node of node $n$: if $x$ is true, 
 To illustrate,
 let's calculate
 the conditional probability
-of generating word $w_3$
-given word $w_c$ in Figure: Hierarchical softmax for approximate training, where each leaf node….
+of generating word $w\_3$
+given word $w\_c$ in Figure: Hierarchical softmax for approximate training, where each leaf node….
 This requires dot products
 between the word vector
-$\mathbf{v}_c$ of $w_c$
+$\mathbf{v}\_c$ of $w\_c$
 and
 non-leaf node vectors
-on the path (the path in bold in Figure: Hierarchical softmax for approximate training, where each leaf node…) from the root to $w_3$,
+on the path (the path in bold in Figure: Hierarchical softmax for approximate training, where each leaf node…) from the root to $w\_3$,
 which is traversed left, right, then left:
 
-$$P(w_3 \mid w_c) = \sigma(\mathbf{u}_{n(w_3, 1)}^\top \mathbf{v}_c) \cdot \sigma(-\mathbf{u}_{n(w_3, 2)}^\top \mathbf{v}_c) \cdot \sigma(\mathbf{u}_{n(w_3, 3)}^\top \mathbf{v}_c).$$
+$$P(w\_3 \mid w\_c) = \sigma(\mathbf{u}\_{n(w\_3, 1)}^\top \mathbf{v}\_c) \cdot \sigma(-\mathbf{u}\_{n(w\_3, 2)}^\top \mathbf{v}\_c) \cdot \sigma(\mathbf{u}\_{n(w\_3, 3)}^\top \mathbf{v}\_c).$$
 
 Since $\sigma(x)+\sigma(-x) = 1$,
 it holds that
 the conditional probabilities of
 generating all the words in
 dictionary $\mathcal{V}$
-based on any word $w_c$
+based on any word $w\_c$
 sum up to one:
 
-$$\sum_{w \in \mathcal{V}} P(w \mid w_c) = 1.$$
+$$\sum\_{w \in \mathcal{V}} P(w \mid w\_c) = 1.$$
 
 <p align="right">(9)</p>
 
 <a id="eq_hi-softmax-sum-one" name="eq_hi-softmax-sum-one"></a>
 
-Fortunately, since $L(w_o)-1$ is on the order of $O(\textrm{log}_2|\mathcal{V}|)$ due to the binary tree structure,
+Fortunately, since $L(w\_o)-1$ is on the order of $O(\textrm{log}\_2|\mathcal{V}|)$ due to the binary tree structure,
 when the dictionary size $\mathcal{V}$ is huge,
 the computational cost for each training step using hierarchical softmax
 is significantly reduced compared with that
@@ -659,37 +659,37 @@ without approximate training.
 1. How can we sample noise words in negative sampling?
 1. Verify that Eq. 9 holds.
 1. How to train the continuous bag of words model using negative sampling and hierarchical softmax, respectively?
-1. For a center word $w_c$, a context word $w_o$, and noise words
-   $w_{h_1}, \ldots, w_{h_K}$, the negative sampling loss is
-   $\ell = -\log \sigma(\mathbf{u}_o^\top \mathbf{v}_c) - \sum_{k=1}^K \log \sigma(-\mathbf{u}_{h_k}^\top \mathbf{v}_c)$.
+1. For a center word $w\_c$, a context word $w\_o$, and noise words
+   $w\_{h\_1}, \ldots, w\_{h\_K}$, the negative sampling loss is
+   $\ell = -\log \sigma(\mathbf{u}\_o^\top \mathbf{v}\_c) - \sum\_{k=1}^K \log \sigma(-\mathbf{u}\_{h\_k}^\top \mathbf{v}\_c)$.
     1. Show that $\sigma'(x) = \sigma(x)(1 - \sigma(x))$ and that the
        derivative of $\log \sigma(x)$ is $1 - \sigma(x)$.
-    1. Assume that the $K$ noise words are distinct and differ from $w_o$.
-       Derive $\partial \ell / \partial \mathbf{v}_c$,
-       $\partial \ell / \partial \mathbf{u}_o$, and
-       $\partial \ell / \partial \mathbf{u}_{h_k}$. How many word vectors
+    1. Assume that the $K$ noise words are distinct and differ from $w\_o$.
+       Derive $\partial \ell / \partial \mathbf{v}\_c$,
+       $\partial \ell / \partial \mathbf{u}\_o$, and
+       $\partial \ell / \partial \mathbf{u}\_{h\_k}$. How many word vectors
        receive a nonzero gradient, and how many operations does computing
        all of these gradients take, in terms of $K$ and the dimension $d$?
     1. Now let a word $w$ be drawn several times among the noise words.
-       Derive $\partial \ell / \partial \mathbf{u}_w$.
+       Derive $\partial \ell / \partial \mathbf{u}\_w$.
 
    *Adapted from Stanford CS224N,
    [Assignment 2](https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1214/assignments/a2.pdf),
    Problems 1(e)–1(g).*
 1. Negative sampling does not fit the probabilities
-   of [Eq. 1](#eq_skip-gram-softmax). To find what it fits instead, let $n_{co}$
-   be the number of times word $w_o$ occurs in a context window of center
-   word $w_c$ in the corpus, let $n_c = \sum_o n_{co}$ and
-   $n_o = \sum_c n_{co}$, and let $D = \sum_{c, o} n_{co}$ be the number of
-   (center word, context word) pairs. Treat $x = \mathbf{u}_o^\top \mathbf{v}_c$
+   of [Eq. 1](#eq_skip-gram-softmax). To find what it fits instead, let $n\_{co}$
+   be the number of times word $w\_o$ occurs in a context window of center
+   word $w\_c$ in the corpus, let $n\_c = \sum\_o n\_{co}$ and
+   $n\_o = \sum\_c n\_{co}$, and let $D = \sum\_{c, o} n\_{co}$ be the number of
+   (center word, context word) pairs. Treat $x = \mathbf{u}\_o^\top \mathbf{v}\_c$
    as a free parameter for every pair of words.
     1. Show that the terms of the expected loss over the corpus that depend
-       on $x$ are $n_{co} \log(1 + e^{-x}) + K n_c P(w_o) \log(1 + e^{x})$,
+       on $x$ are $n\_{co} \log(1 + e^{-x}) + K n\_c P(w\_o) \log(1 + e^{x})$,
        and that they are minimized at
-       $x^\star = \log \left(n_{co} / (K n_c P(w_o))\right)$.
-    1. Let the noise distribution be $P(w_o) = n_o / D$. Show that
+       $x^\star = \log \left(n\_{co} / (K n\_c P(w\_o))\right)$.
+    1. Let the noise distribution be $P(w\_o) = n\_o / D$. Show that
        $x^\star$ is the pointwise mutual information
-       $\log \left(n_{co} D / (n_c n_o)\right)$ minus $\log K$
+       $\log \left(n\_{co} D / (n\_c n\_o)\right)$ minus $\log K$
        (Levy & Goldberg, 2014).
     1. What is $x^\star$ for two words that never co-occur? Explain why the
        trained dot products stay finite nonetheless.
@@ -802,19 +802,19 @@ is slow.
 Thus, when training word embedding models, 
 high-frequency words can be *subsampled* (Mikolov et al., 2013).
 Specifically, 
-each indexed word $w_i$ 
+each indexed word $w\_i$
 in the dataset will be discarded with probability
 
-$$ P(w_i) = \max\left(1 - \sqrt{\frac{t}{f(w_i)}}, 0\right),$$
+$$ P(w\_i) = \max\left(1 - \sqrt{\frac{t}{f(w\_i)}}, 0\right),$$
 
-where $f(w_i)$ is the ratio of 
-the number of words $w_i$
+where $f(w\_i)$ is the ratio of
+the number of words $w\_i$
 to the total number of words in the dataset, 
 and the constant $t$ is a hyperparameter
 ($10^{-4}$ in the experiment). 
 We can see that only when
 the relative frequency
-$f(w_i) \gt  t$  can the (high-frequency) word $w_i$ be discarded,
+$f(w\_i) \gt  t$  can the (high-frequency) word $w\_i$ be discarded,
 and the higher the relative frequency of the word, 
 the greater the probability of being discarded.
 
@@ -1042,15 +1042,15 @@ during training.
 
 In a minibatch,
 the $i^\textrm{th}$ example includes a center word
-and its $n_i$ context words and $m_i$ noise words. 
+and its $n\_i$ context words and $m\_i$ noise words.
 Due to varying context window sizes,
-$n_i+m_i$ varies for different $i$.
+$n\_i+m\_i$ varies for different $i$.
 Thus,
 for each example
 we concatenate its context words and noise words in 
 the `contexts_negatives` variable,
 and pad zeros until the concatenation length
-reaches $\max_i n_i+m_i$ (`max_len`).
+reaches $\max\_i n\_i+m\_i$ (`max_len`).
 To exclude paddings
 in the calculation of the loss,
 we define a mask variable `masks`.
@@ -1508,8 +1508,8 @@ get_similar_tokens('chip', 3, net[0])
 
 1. Using the trained model, find semantically similar words for other input words. Can you improve the results by tuning hyperparameters?
 1. The loss that `train` reports is the binary cross-entropy averaged over
-   the non-padded positions of each example. Example $i$ has $n_i$ context
-   words and $K n_i$ noise words, where $K$ is `num_noise_words`.
+   the non-padded positions of each example. Example $i$ has $n\_i$ context
+   words and $K n\_i$ noise words, where $K$ is `num_noise_words`.
     1. At initialization all dot products are close to zero. Show that the
        loss is then close to $\log 2 \approx 0.693$.
     1. Consider a predictor that outputs the same logit $b$ for every pair
@@ -1522,15 +1522,15 @@ get_similar_tokens('chip', 3, net[0])
        already achieve?
 1. The training loop multiplies the masked loss of each example by
    `mask.shape[1] / mask.sum(axis=1)`, so that each center word contributes
-   the mean of the losses at its $(K + 1) n_i$ non-padded positions, where
-   $n_i$ is its number of context words and $K$ the number of noise words
+   the mean of the losses at its $(K + 1) n\_i$ non-padded positions, where
+   $n\_i$ is its number of context words and $K$ the number of noise words
    per context word.
     1. Show that the negative sampling objective
        of [Approximate Training](#sec_approx_train), a sum over all (center word, context
        word) pairs, instead gives every non-padded position the same weight.
     1. Relative to that objective, by what factor does the training loop
        weight the loss of one (center word, context word) pair, as a
-       function of $n_i$? Which pairs does it weight up: those of center
+       function of $n\_i$? Which pairs does it weight up: those of center
        words near either end of a sentence or with a small sampled window,
        or the others?
 1. `get_similar_tokens` compares center word vectors, the rows of `net[0]`
@@ -1539,10 +1539,10 @@ get_similar_tokens('chip', 3, net[0])
        compare the neighbors of "chip" and of two query words of your choice
        with those from the center word table.
     1. Write a variant that ranks every word $w$ by the cosine similarity
-       between the center word vector $\mathbf{v}_q$ of the query word $q$
-       and the context word vector $\mathbf{u}_w$, and report its five
+       between the center word vector $\mathbf{v}\_q$ of the query word $q$
+       and the context word vector $\mathbf{u}\_w$, and report its five
        nearest words for "bank", "stock", and "president".
-    1. Training increases $\mathbf{u}_w^\top \mathbf{v}_q$ for words $w$
+    1. Training increases $\mathbf{u}\_w^\top \mathbf{v}\_q$ for words $w$
        that occur near $q$. Explain why the variant of the previous part
        tends to return words that occur next to the query word, whereas the
        center word table tends to return words that occur in contexts
@@ -1580,92 +1580,92 @@ such as co-occurrence counts.
 
 ### Skip-Gram with Global Corpus Statistics <a id="subsec_skipgram-global" name="subsec_skipgram-global"></a>
 
-Denoting by $q_{ij}$
+Denoting by $q\_{ij}$
 the conditional probability
-$P(w_j\mid w_i)$
-of word $w_j$ given word $w_i$
+$P(w\_j\mid w\_i)$
+of word $w\_j$ given word $w\_i$
 in the skip-gram model,
 we have
 
-$$q_{ij}=\frac{\exp(\mathbf{u}_j^\top \mathbf{v}_i)}{ \sum_{k \in \mathcal{V}} \exp(\mathbf{u}_k^\top \mathbf{v}_i)},$$
+$$q\_{ij}=\frac{\exp(\mathbf{u}\_j^\top \mathbf{v}\_i)}{ \sum\_{k \in \mathcal{V}} \exp(\mathbf{u}\_k^\top \mathbf{v}\_i)},$$
 
 where
 for any index $i$
-vectors $\mathbf{v}_i$ and $\mathbf{u}_i$
-represent word $w_i$
+vectors $\mathbf{v}\_i$ and $\mathbf{u}\_i$
+represent word $w\_i$
 as the center word and context word,
 respectively, and $\mathcal{V} = \\{0, 1, \ldots, |\mathcal{V}|-1\\}$
 is the index set of the vocabulary.
 
-Consider word $w_i$
+Consider word $w\_i$
 that may occur multiple times
 in the corpus.
 In the entire corpus,
 all the context words
-wherever $w_i$ is taken as their center word
-form a *multiset* $\mathcal{C}_i$
+wherever $w\_i$ is taken as their center word
+form a *multiset* $\mathcal{C}\_i$
 of word indices
 that *allows for multiple instances of the same element*.
 For any element,
 its number of instances is called its *multiplicity*.
 To illustrate with an example,
-suppose that word $w_i$ occurs twice in the corpus
+suppose that word $w\_i$ occurs twice in the corpus
 and indices of the context words
-that take $w_i$ as their center word
+that take $w\_i$ as their center word
 in the two context windows
 are
 $k, j, m, k$ and $k, l, k, j$.
-Thus, multiset $\mathcal{C}_i = \\{j, j, k, k, k, k, l, m\\}$, where
+Thus, multiset $\mathcal{C}\_i = \\{j, j, k, k, k, k, l, m\\}$, where
 multiplicities of elements $j, k, l, m$
 are 2, 4, 1, 1, respectively.
 
 Now let's denote the multiplicity of element $j$ in
-multiset $\mathcal{C}_i$ as $x_{ij}$.
+multiset $\mathcal{C}\_i$ as $x\_{ij}$.
 This is the global co-occurrence count
-of word $w_j$ (as the context word)
-and word $w_i$ (as the center word)
+of word $w\_j$ (as the context word)
+and word $w\_i$ (as the center word)
 in the same context window
 in the entire corpus.
 Using such global corpus statistics,
 the loss function of the skip-gram model
 is equivalent to
 
-$$-\sum_{i\in\mathcal{V}}\sum_{j\in\mathcal{V}} x_{ij} \log\\,q_{ij}.$$
+$$-\sum\_{i\in\mathcal{V}}\sum\_{j\in\mathcal{V}} x\_{ij} \log\\,q\_{ij}.$$
 
 <p align="right">(10)</p>
 
 <a id="eq_skipgram-x_ij" name="eq_skipgram-x_ij"></a>
 
 We further denote by
-$x_i$
+$x\_i$
 the number of all the context words
 in the context windows
-where $w_i$ occurs as their center word,
-which is equivalent to $|\mathcal{C}_i|$.
-Letting $p_{ij}$
+where $w\_i$ occurs as their center word,
+which is equivalent to $|\mathcal{C}\_i|$.
+Letting $p\_{ij}$
 be the conditional probability
-$x_{ij}/x_i$ for generating
-context word $w_j$ given center word $w_i$,
+$x\_{ij}/x\_i$ for generating
+context word $w\_j$ given center word $w\_i$,
 [Eq. 10](#eq_skipgram-x_ij)
 can be rewritten as
 
-$$-\sum_{i\in\mathcal{V}} x_i \sum_{j\in\mathcal{V}} p_{ij} \log\\,q_{ij}.$$
+$$-\sum\_{i\in\mathcal{V}} x\_i \sum\_{j\in\mathcal{V}} p\_{ij} \log\\,q\_{ij}.$$
 
 <p align="right">(11)</p>
 
 <a id="eq_skipgram-p_ij" name="eq_skipgram-p_ij"></a>
 
-In [Eq. 11](#eq_skipgram-p_ij), $-\sum_{j\in\mathcal{V}} p_{ij} \log\\,q_{ij}$ calculates
+In [Eq. 11](#eq_skipgram-p_ij), $-\sum\_{j\in\mathcal{V}} p\_{ij} \log\\,q\_{ij}$ calculates
 the cross-entropy
 of
-the conditional distribution $p_{ij}$
+the conditional distribution $p\_{ij}$
 of global corpus statistics
 and
 the
-conditional distribution $q_{ij}$
+conditional distribution $q\_{ij}$
 of model predictions.
 This loss
-is also weighted by $x_i$ as explained above.
+is also weighted by $x\_i$ as explained above.
 Minimizing the loss function in
 [Eq. 11](#eq_skipgram-p_ij)
 will allow
@@ -1679,7 +1679,7 @@ for measuring the distance
 between probability distributions,
 the cross-entropy loss function may not be a good choice here.
 On the one hand, as we mentioned in [Approximate Training](#sec_approx_train),
-the cost of properly normalizing $q_{ij}$
+the cost of properly normalizing $q\_{ij}$
 results in the sum over the entire vocabulary,
 which can be computationally expensive.
 On the other hand,
@@ -1695,15 +1695,15 @@ In view of this,
 the *GloVe* model makes three changes
 to the skip-gram model based on squared loss (Pennington et al., 2014):
 
-1. Use variables $p'_{ij}=x_{ij}$ and $q'_{ij}=\exp(\mathbf{u}_j^\top \mathbf{v}_i)$
+1. Use variables $p'\_{ij}=x\_{ij}$ and $q'\_{ij}=\exp(\mathbf{u}\_j^\top \mathbf{v}\_i)$
 that are not probability distributions
-and take the logarithm of both, so the squared loss term is $\left(\log\\,p'_{ij} - \log\\,q'_{ij}\right)^2 = \left(\mathbf{u}_j^\top \mathbf{v}_i - \log\\,x_{ij}\right)^2$.
-2. Add two scalar model parameters for each word $w_i$: the center word bias $b_i$ and the context word bias $c_i$.
-3. Replace the weight of each loss term with the weight function $h(x_{ij})$, where $h(x)$ is increasing in the interval of $[0, 1]$.
+and take the logarithm of both, so the squared loss term is $\left(\log\\,p'\_{ij} - \log\\,q'\_{ij}\right)^2 = \left(\mathbf{u}\_j^\top \mathbf{v}\_i - \log\\,x\_{ij}\right)^2$.
+2. Add two scalar model parameters for each word $w\_i$: the center word bias $b\_i$ and the context word bias $c\_i$.
+3. Replace the weight of each loss term with the weight function $h(x\_{ij})$, where $h(x)$ is increasing in the interval of $[0, 1]$.
 
 Putting all things together, training GloVe is to minimize the following loss function:
 
-$$\sum_{i\in\mathcal{V}} \sum_{j\in\mathcal{V}} h(x_{ij}) \left(\mathbf{u}_j^\top \mathbf{v}_i + b_i + c_j - \log\\,x_{ij}\right)^2.$$
+$$\sum\_{i\in\mathcal{V}} \sum\_{j\in\mathcal{V}} h(x\_{ij}) \left(\mathbf{u}\_j^\top \mathbf{v}\_i + b\_i + c\_j - \log\\,x\_{ij}\right)^2.$$
 
 <p align="right">(12)</p>
 
@@ -1713,27 +1713,27 @@ For the weight function, a suggested choice is:
 $h(x) = (x/c) ^\alpha$ (e.g $\alpha = 0.75$) if $x \lt  c$ (e.g., $c = 100$); otherwise $h(x) = 1$.
 In this case,
 because $h(0)=0$,
-the squared loss term for any $x_{ij}=0$ can be omitted
+the squared loss term for any $x\_{ij}=0$ can be omitted
 for computational efficiency.
 For example,
 when using minibatch stochastic gradient descent for training,
 at each iteration
-we randomly sample a minibatch of *non-zero* $x_{ij}$
+we randomly sample a minibatch of *non-zero* $x\_{ij}$
 to calculate gradients
 and update the model parameters.
-Note that these non-zero $x_{ij}$ are precomputed
+Note that these non-zero $x\_{ij}$ are precomputed
 global corpus statistics;
 thus, the model is called GloVe
 for *Global Vectors*.
 
 It should be emphasized that
-if word $w_i$ appears in the context window of
-word $w_j$, then *vice versa*.
-Therefore, $x_{ij}=x_{ji}$.
+if word $w\_i$ appears in the context window of
+word $w\_j$, then *vice versa*.
+Therefore, $x\_{ij}=x\_{ji}$.
 Unlike word2vec
 that fits the asymmetric conditional probability
-$p_{ij}$,
-GloVe fits the symmetric $\log \\, x_{ij}$.
+$p\_{ij}$,
+GloVe fits the symmetric $\log \\, x\_{ij}$.
 Therefore, the center word vector and
 the context word vector of any word are mathematically equivalent in the GloVe model.
 However in practice, owing to different initialization values,
@@ -1746,11 +1746,11 @@ GloVe sums them up as the output vector.
 We can also interpret the GloVe model from another perspective.
 Using the same notation in
 [Skip-Gram with Global Corpus Statistics](#subsec_skipgram-global),
-let $p_{ij} \stackrel{\textrm{def}}{=} P(w_j \mid w_i)$ be the conditional probability of generating the context word $w_j$ given $w_i$ as the center word in the corpus.
+let $p\_{ij} \stackrel{\textrm{def}}{=} P(w\_j \mid w\_i)$ be the conditional probability of generating the context word $w\_j$ given $w\_i$ as the center word in the corpus.
 Throughout this section, the *first* index of $p$ denotes the
 conditioning *center* word and the *second* index the *context* word
-being generated; thus $p_{ji}$ below means "probability of context $w_i$
-given center $w_j$".
+being generated; thus $p\_{ji}$ below means "probability of context $w\_i$
+given center $w\_j$".
 [Table: Word-word co-occurrence probabilities and their ratios from a large…](#tab_glove)
 lists several co-occurrence probabilities
 given words "ice" and "steam"
@@ -1760,18 +1760,18 @@ Word-word co-occurrence probabilities and their ratios from a large corpus (adap
 
 <a id="tab_glove" name="tab_glove"></a>
 
-|$w_k$=|solid|gas|water|fashion|
+|$w\_k$=|solid|gas|water|fashion|
 |:--|:-|:-|:-|:-|
-|$p_1=P(w_k\mid \textrm{ice})$|0.00019|0.000066|0.003|0.000017|
-|$p_2=P(w_k\mid\textrm{steam})$|0.000022|0.00078|0.0022|0.000018|
-|$p_1/p_2$|8.9|0.085|1.36|0.96|
+|$p\_1=P(w\_k\mid \textrm{ice})$|0.00019|0.000066|0.003|0.000017|
+|$p\_2=P(w\_k\mid\textrm{steam})$|0.000022|0.00078|0.0022|0.000018|
+|$p\_1/p\_2$|8.9|0.085|1.36|0.96|
 
 We can observe the following from [Table: Word-word co-occurrence probabilities and their ratios from a large…](#tab_glove):
 
-* For a word $w_k$ that is related to "ice" but unrelated to "steam", such as $w_k=\textrm{solid}$, we expect a larger ratio of co-occurrence probabilities, such as 8.9.
-* For a word $w_k$ that is related to "steam" but unrelated to "ice", such as $w_k=\textrm{gas}$, we expect a smaller ratio of co-occurrence probabilities, such as 0.085.
-* For a word $w_k$ that is related to both "ice" and "steam", such as $w_k=\textrm{water}$, we expect a ratio of co-occurrence probabilities that is close to 1, such as 1.36.
-* For a word $w_k$ that is unrelated to both "ice" and "steam", such as $w_k=\textrm{fashion}$, we expect a ratio of co-occurrence probabilities that is close to 1, such as 0.96.
+* For a word $w\_k$ that is related to "ice" but unrelated to "steam", such as $w\_k=\textrm{solid}$, we expect a larger ratio of co-occurrence probabilities, such as 8.9.
+* For a word $w\_k$ that is related to "steam" but unrelated to "ice", such as $w\_k=\textrm{gas}$, we expect a smaller ratio of co-occurrence probabilities, such as 0.085.
+* For a word $w\_k$ that is related to both "ice" and "steam", such as $w\_k=\textrm{water}$, we expect a ratio of co-occurrence probabilities that is close to 1, such as 1.36.
+* For a word $w\_k$ that is unrelated to both "ice" and "steam", such as $w\_k=\textrm{fashion}$, we expect a ratio of co-occurrence probabilities that is close to 1, such as 0.96.
 
 It can be seen that the ratio
 of co-occurrence probabilities
@@ -1781,14 +1781,14 @@ Thus, we can design a function
 of three word vectors
 to fit this ratio.
 For the ratio of co-occurrence probabilities
-${p_{ji}}/{p_{ki}}$
-with $w_j$ and $w_k$ being the center words
+${p\_{ji}}/{p\_{ki}}$
+with $w\_j$ and $w\_k$ being the center words
 (played by "ice" and "steam" in [Table: Word-word co-occurrence probabilities and their ratios from a large…](#tab_glove))
-and $w_i$ being the shared context word,
+and $w\_i$ being the shared context word,
 we want to fit this ratio
 using some function $f$:
 
-$$f(\mathbf{v}_j, \mathbf{v}_k, \mathbf{u}_i) \approx \frac{p_{ji}}{p_{ki}}.$$
+$$f(\mathbf{v}\_j, \mathbf{v}\_k, \mathbf{u}\_i) \approx \frac{p\_{ji}}{p\_{ki}}.$$
 
 <p align="right">(13)</p>
 
@@ -1800,7 +1800,7 @@ Since the ratio of co-occurrence probabilities
 is a scalar,
 we require that
 $f$ be a scalar function, such as
-$f(\mathbf{v}_j, \mathbf{v}_k, \mathbf{u}_i) = f\left((\mathbf{v}_j - \mathbf{v}_k)^\top \mathbf{u}_i\right)$.
+$f(\mathbf{v}\_j, \mathbf{v}\_k, \mathbf{u}\_i) = f\left((\mathbf{v}\_j - \mathbf{v}\_k)^\top \mathbf{u}\_i\right)$.
 Switching word indices
 $j$ and $k$ in [Eq. 13](#eq_glove-f),
 it must hold that
@@ -1808,15 +1808,15 @@ $f(x)f(-x)=1$,
 so one possibility is $f(x)=\exp(x)$,
 i.e.,
 
-$$f(\mathbf{v}_j, \mathbf{v}_k, \mathbf{u}_i) = \frac{\exp\left(\mathbf{v}_j^\top \mathbf{u}_i\right)}{\exp\left(\mathbf{v}_k^\top \mathbf{u}_i\right)} \approx \frac{p_{ji}}{p_{ki}}.$$
+$$f(\mathbf{v}\_j, \mathbf{v}\_k, \mathbf{u}\_i) = \frac{\exp\left(\mathbf{v}\_j^\top \mathbf{u}\_i\right)}{\exp\left(\mathbf{v}\_k^\top \mathbf{u}\_i\right)} \approx \frac{p\_{ji}}{p\_{ki}}.$$
 
 Now let's pick
-$\exp\left(\mathbf{v}_j^\top \mathbf{u}_i\right) \approx \alpha p_{ji}$,
+$\exp\left(\mathbf{v}\_j^\top \mathbf{u}\_i\right) \approx \alpha p\_{ji}$,
 where $\alpha$ is a constant.
-Since $p_{ji}=x_{ji}/x_j$, after taking the logarithm on both sides we get $\mathbf{v}_j^\top \mathbf{u}_i \approx \log\\,\alpha + \log\\,x_{ji} - \log\\,x_j$.
-Renaming $j \to i$ and $i \to j$ so that the final relation is stated in the conventional form (center word $w_i$, context word $w_j$) and absorbing $-\log\alpha + \log x_i$ into bias terms ($b_i$ for the center word and $c_j$ for the context word), we obtain
+Since $p\_{ji}=x\_{ji}/x\_j$, after taking the logarithm on both sides we get $\mathbf{v}\_j^\top \mathbf{u}\_i \approx \log\\,\alpha + \log\\,x\_{ji} - \log\\,x\_j$.
+Renaming $j \to i$ and $i \to j$ so that the final relation is stated in the conventional form (center word $w\_i$, context word $w\_j$) and absorbing $-\log\alpha + \log x\_i$ into bias terms ($b\_i$ for the center word and $c\_j$ for the context word), we obtain
 
-$$\mathbf{u}_j^\top \mathbf{v}_i + b_i + c_j \approx \log\\, x_{ij}.$$
+$$\mathbf{u}\_j^\top \mathbf{v}\_i + b\_i + c\_j \approx \log\\, x\_{ij}.$$
 
 <p align="right">(14)</p>
 
@@ -1836,24 +1836,24 @@ the GloVe loss function in
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
-1. If words $w_i$ and $w_j$ co-occur in the same context window, how can we use their distance in the text sequence to redesign the method for calculating the conditional probability $p_{ij}$? Hint: see Section 4.2 of the GloVe paper (Pennington et al., 2014).
+1. If words $w\_i$ and $w\_j$ co-occur in the same context window, how can we use their distance in the text sequence to redesign the method for calculating the conditional probability $p\_{ij}$? Hint: see Section 4.2 of the GloVe paper (Pennington et al., 2014).
 1. For any word, are its center word bias and context word bias mathematically equivalent in GloVe? Why?
-1. Let $X = \sum_{i, j} x_{ij}$, and define the pointwise mutual information
-   $\textrm{PMI}_{ij} = \log \left(x_{ij} X / (x_i x_j)\right)$, where
-   $x_j = \sum_i x_{ji}$ as in the text.
+1. Let $X = \sum\_{i, j} x\_{ij}$, and define the pointwise mutual information
+   $\textrm{PMI}\_{ij} = \log \left(x\_{ij} X / (x\_i x\_j)\right)$, where
+   $x\_j = \sum\_i x\_{ji}$ as in the text.
     1. Show that with the biases fixed to
-       $b_i = \log x_i - \frac{1}{2} \log X$ and
-       $c_j = \log x_j - \frac{1}{2} \log X$, the relation
+       $b\_i = \log x\_i - \frac{1}{2} \log X$ and
+       $c\_j = \log x\_j - \frac{1}{2} \log X$, the relation
        [Eq. 14](#eq_glove-square) becomes
-       $\mathbf{u}_j^\top \mathbf{v}_i \approx \textrm{PMI}_{ij}$.
+       $\mathbf{u}\_j^\top \mathbf{v}\_i \approx \textrm{PMI}\_{ij}$.
     1. Suppose that a word becomes twice as frequent while the words it
        co-occurs with stay the same, so that every count in its row and
-       column doubles. Which of $\log x_{ij}$ and $\textrm{PMI}_{ij}$ stays
+       column doubles. Which of $\log x\_{ij}$ and $\textrm{PMI}\_{ij}$ stays
        approximately unchanged? What do the biases therefore absorb?
-    1. What is $\textrm{PMI}_{ij}$ for two words that never co-occur, and
+    1. What is $\textrm{PMI}\_{ij}$ for two words that never co-occur, and
        how does $h(0) = 0$ avoid the problem? Compare with skip-gram with
        negative sampling, whose dot products approximate
-       $\textrm{PMI}_{ij} - \log K$ for $K$ noise words
+       $\textrm{PMI}\_{ij} - \log K$ for $K$ noise words
        (Levy & Goldberg, 2014).
 1. The derivation of [Eq. 14](#eq_glove-square) requires $f(x) f(-x) = 1$
    and then picks $f(x) = \exp(x)$.
@@ -1861,19 +1861,19 @@ the GloVe loss function in
        function $g$, so that the condition alone does not single out the
        exponential function.
     1. The next step uses a stronger property: it writes
-       $f\left((\mathbf{v}_j - \mathbf{v}_k)^\top \mathbf{u}_i\right)$ as
-       $f(\mathbf{v}_j^\top \mathbf{u}_i) / f(\mathbf{v}_k^\top \mathbf{u}_i)$
+       $f\left((\mathbf{v}\_j - \mathbf{v}\_k)^\top \mathbf{u}\_i\right)$ as
+       $f(\mathbf{v}\_j^\top \mathbf{u}\_i) / f(\mathbf{v}\_k^\top \mathbf{u}\_i)$
        for all vectors, that is, $f(a - b) = f(a) / f(b)$ for all real $a$
        and $b$. Show that every continuous $f \gt  0$ with this property is
        $f(x) = \exp(\lambda x)$ for some constant $\lambda$.
     1. Explain why the value of $\lambda$ does not matter for the model.
 1. Let $\mathbf{A}$ be an invertible $d \times d$ matrix.
     1. Show that the loss [Eq. 12](#eq_glove-loss) does not change when every
-       $\mathbf{v}_i$ is replaced by $\mathbf{A} \mathbf{v}_i$ and every
-       $\mathbf{u}_j$ by $\mathbf{A}^{-\top} \mathbf{u}_j$.
-    1. Which of the quantities $\mathbf{u}_j^\top \mathbf{v}_i$,
-       $\mathbf{v}_i^\top \mathbf{v}_k$, and the cosine similarity of
-       $\mathbf{v}_i$ and $\mathbf{v}_k$ are unchanged for every invertible
+       $\mathbf{v}\_i$ is replaced by $\mathbf{A} \mathbf{v}\_i$ and every
+       $\mathbf{u}\_j$ by $\mathbf{A}^{-\top} \mathbf{u}\_j$.
+    1. Which of the quantities $\mathbf{u}\_j^\top \mathbf{v}\_i$,
+       $\mathbf{v}\_i^\top \mathbf{v}\_k$, and the cosine similarity of
+       $\mathbf{v}\_i$ and $\mathbf{v}\_k$ are unchanged for every invertible
        $\mathbf{A}$, and which only for orthogonal $\mathbf{A}$?
     1. The loss cannot prefer one $\mathbf{A}$ over another. What then
        determines the cosine similarities of the trained vectors, and what
@@ -1937,19 +1937,19 @@ For example, when $n=3$,
 we obtain all subwords of length 3: "&lt;wh", "whe", "her", "ere", "re&gt;", and the special subword "&lt;where&gt;".
 
 In fastText, for any word $w$,
-denote by $\mathcal{G}_w$
+denote by $\mathcal{G}\_w$
 the union of all its subwords of length between 3 and 6
 and its special subword.
 The vocabulary 
 is the union of the subwords of all words.
-Letting $\mathbf{z}_g$
+Letting $\mathbf{z}\_g$
 be the vector of subword $g$ in the dictionary,
-the vector $\mathbf{v}_w$ for 
+the vector $\mathbf{v}\_w$ for
 word $w$ as a center word
 in the skip-gram model
 is the sum of its subword vectors:
 
-$$\mathbf{v}_w = \sum_{g\in\mathcal{G}_w} \mathbf{z}_g.$$
+$$\mathbf{v}\_w = \sum\_{g\in\mathcal{G}\_w} \mathbf{z}\_g.$$
 
 The rest of fastText is the same as the skip-gram model. Compared with the skip-gram model, 
 the vocabulary in fastText is larger,
@@ -2456,7 +2456,7 @@ get_analogy('do', 'did', 'go', glove_6b50d)
    "man":"doctor"::"woman":? and for "woman":"nurse"::"man":?. Find one more
    analogy in `glove_6b50d` that reproduces a social stereotype, for
    example about professions or nationalities. Explain how the
-   co-occurrence counts $x_{ij}$ of [Word Embedding with Global Vectors (GloVe)](#sec_glove) produce such
+   co-occurrence counts $x\_{ij}$ of [Word Embedding with Global Vectors (GloVe)](#sec_glove) produce such
    associations, and describe one way in which they can harm a downstream
    system that uses these vectors as input features.
 
@@ -2607,9 +2607,9 @@ from other types of "sequences".
 For instance, one *BERT input sequence* may include either one *text sequence* or two *text sequences*.
 
 To distinguish text pairs,
-the learned segment embeddings $\mathbf{e}_A$ and $\mathbf{e}_B$
+the learned segment embeddings $\mathbf{e}\_A$ and $\mathbf{e}\_B$
 are added to the token embeddings of the first sequence and the second sequence, respectively.
-For single text inputs, only $\mathbf{e}_A$ is used.
+For single text inputs, only $\mathbf{e}\_A$ is used.
 
 The following `get_tokens_and_segments` takes either one sentence or two sentences
 as input, then returns tokens of the BERT input sequence
@@ -2949,16 +2949,16 @@ class BERTModel(nn.Module):
     1. Explain why the result does not depend on the parameter values, so
        that no training is needed to confirm the claim.
 1. Suppose that, instead of corrupting the input, we train `BERTEncoder` to
-   predict every input token $x_t$ from the encoding at position $t$, and
+   predict every input token $x\_t$ from the encoding at position $t$, and
    prevent each query from attending to its own key, so that position $t$
-   cannot read $x_t$ through attention.
-    1. Show that $x_t$ still reaches the encoding at position $t$ within a
+   cannot read $x\_t$ through attention.
+    1. Show that $x\_t$ still reaches the encoding at position $t$ within a
        single `d2l.TransformerEncoderBlock`. Which component carries it?
-    1. Remove that component as well. Show that with two blocks $x_t$
+    1. Remove that component as well. Show that with two blocks $x\_t$
        reaches the encoding at position $t$ again, and give the path.
-    1. Explain why replacing $x_t$ by `<mask>` in the input blocks every
+    1. Explain why replacing $x\_t$ by `<mask>` in the input blocks every
        such path, and why the causal mask of GPT blocks them when position
-       $t$ predicts $x_{t+1}$.
+       $t$ predicts $x\_{t+1}$.
 
 [Discussions](https://d2l.discourse.group/t/1490)
 
@@ -3381,9 +3381,9 @@ train_iter, vocab = d2l.load_data_wiki(batch_size, max_len)
 ### Pretraining BERT <a id="pretraining-bert" name="pretraining-bert"></a>
 
 The original BERT has two versions of different model sizes (Devlin et al., 2018).
-The base model ($\textrm{BERT}_{\textrm{BASE}}$) uses 12 layers (Transformer encoder blocks)
+The base model ($\textrm{BERT}\_{\textrm{BASE}}$) uses 12 layers (Transformer encoder blocks)
 with 768 hidden units (hidden size) and 12 self-attention heads.
-The large model ($\textrm{BERT}_{\textrm{LARGE}}$) uses 24 layers
+The large model ($\textrm{BERT}\_{\textrm{LARGE}}$) uses 24 layers
 with 1024 hidden units and 16 self-attention heads.
 Notably, the former has 110 million parameters while the latter has 340 million parameters.
 For demonstration with ease,
@@ -3564,10 +3564,10 @@ for downstream natural language processing applications.
 ### Exercises <a id="exercises-10" name="exercises-10"></a>
 
 1. In the experiment, we can see that the masked language modeling loss is significantly higher than the next sentence prediction loss. Why?
-1. Set the maximum length of a BERT input sequence to be 512 (same as the original BERT model). Use the configurations of the original BERT model such as $\textrm{BERT}_{\textrm{LARGE}}$. Do you encounter any error when running this section? Why?
+1. Set the maximum length of a BERT input sequence to be 512 (same as the original BERT model). Use the configurations of the original BERT model such as $\textrm{BERT}\_{\textrm{LARGE}}$. Do you encounter any error when running this section? Why?
 1. The text quotes 110 million parameters for
-   $\textrm{BERT}_{\textrm{BASE}}$ and 340 million for
-   $\textrm{BERT}_{\textrm{LARGE}}$.
+   $\textrm{BERT}\_{\textrm{BASE}}$ and 340 million for
+   $\textrm{BERT}\_{\textrm{LARGE}}$.
     1. Write the number of parameters of `BERTEncoder` as a function of the
        vocabulary size $V$, the hidden size $H$, the hidden size $F$ of the
        positionwise feed-forward network, the number of blocks $L$, and

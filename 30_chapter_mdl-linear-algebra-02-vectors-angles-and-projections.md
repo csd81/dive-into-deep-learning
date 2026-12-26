@@ -22,8 +22,8 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
 
 1. <a id="ex_mdl-geometry-linear-algebraic-ops-nearest-centroid" name="ex_mdl-geometry-linear-algebraic-ops-nearest-centroid"></a>**Nearest means and invariance.** The nearest-mean rule assigns
    $\mathbf{x}$ to class $1$ when $\mathbf{w}\cdot\mathbf{x} + b \gt  0$, where
-   $\mathbf{w} = \bar{\mathbf{x}}_1 - \bar{\mathbf{x}}_0$ and
-   $b = -\mathbf{w}\cdot\tfrac12(\bar{\mathbf{x}}_0 + \bar{\mathbf{x}}_1)$.
+   $\mathbf{w} = \bar{\mathbf{x}}\_1 - \bar{\mathbf{x}}\_0$ and
+   $b = -\mathbf{w}\cdot\tfrac12(\bar{\mathbf{x}}\_0 + \bar{\mathbf{x}}\_1)$.
     1. Suppose every training and test image undergoes the same transformation
        $\mathbf{x} \mapsto c\mathbf{Q}\mathbf{x} + \mathbf{z}$, where $c \gt  0$,
        $\mathbf{Q}$ is square with $\mathbf{Q}^\top\mathbf{Q} = \mathbf{I}$,
@@ -36,10 +36,10 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        predicted class flips under such a $\mathbf{D}$.
     1. With $q$ classes under the nearest-mean rule, show that the region
        assigned to class $i$ is the intersection of the $q - 1$ half-spaces
-       $(\bar{\mathbf{x}}_i - \bar{\mathbf{x}}_j)\cdot\mathbf{x} + b_{ij} \gt  0$
-       for $j \neq i$, and find $b_{ij}$. Compare this with the pairwise
+       $(\bar{\mathbf{x}}\_i - \bar{\mathbf{x}}\_j)\cdot\mathbf{x} + b\_{ij} \gt  0$
+       for $j \neq i$, and find $b\_{ij}$. Compare this with the pairwise
        boundaries
-       $(\mathbf{w}_i - \mathbf{w}_j)\cdot\mathbf{x} + (b_i - b_j) = 0$ of a
+       $(\mathbf{w}\_i - \mathbf{w}\_j)\cdot\mathbf{x} + (b\_i - b\_j) = 0$ of a
        softmax layer: which choice of weights and biases makes a softmax layer
        reproduce the nearest-mean classifier?
 
@@ -50,13 +50,13 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        $\mathbf{x} - \mathbf{P}\mathbf{x}$ is orthogonal to it. Deduce via
        Pythagoras' theorem that $\mathbf{P}\mathbf{x}$ is the closest point in
        the column space, without invoking an orthonormal basis.
-    1. The matrix $\mathbf{P}_{\mathrm{o}} = \left(\begin{smallmatrix}1&1\\\\0&0\end{smallmatrix}\right)$
-       satisfies $\mathbf{P}_{\mathrm{o}}^2 = \mathbf{P}_{\mathrm{o}}$ but is
+    1. The matrix $\mathbf{P}\_{\mathrm{o}} = \left(\begin{smallmatrix}1&1\\\\0&0\end{smallmatrix}\right)$
+       satisfies $\mathbf{P}\_{\mathrm{o}}^2 = \mathbf{P}\_{\mathrm{o}}$ but is
        not symmetric. For $\mathbf{x} = (1, 1)$, compute
-       $\mathbf{P}_{\mathrm{o}}\mathbf{x}$ and the orthogonal projection of
+       $\mathbf{P}\_{\mathrm{o}}\mathbf{x}$ and the orthogonal projection of
        $\mathbf{x}$ onto the same column space (the first coordinate axis),
        along with the distance of each from $\mathbf{x}$. Along what direction
-       does $\mathbf{P}_{\mathrm{o}}$ project points?
+       does $\mathbf{P}\_{\mathrm{o}}$ project points?
     1. Show that any matrix $\mathbf{P}$ with $\mathbf{P}^2 = \mathbf{P}$
        decomposes every $\mathbf{x}$ as
        $\mathbf{P}\mathbf{x} + (\mathbf{x} - \mathbf{P}\mathbf{x})$, with the
@@ -66,7 +66,7 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        $\mathbf{P}^\top = \mathbf{P}$.
 
 1. <a id="ex_mdl-geometry-linear-algebraic-ops-fisher-direction" name="ex_mdl-geometry-linear-algebraic-ops-fisher-direction"></a>[code] **Tilting the boundary.** ● The mean-difference normal
-   $\boldsymbol{\Delta} = \bar{\mathbf{x}}_1 - \bar{\mathbf{x}}_0$ ignores how
+   $\boldsymbol{\Delta} = \bar{\mathbf{x}}\_1 - \bar{\mathbf{x}}\_0$ ignores how
    the images in each class spread around their mean. Let $\mathbf{C}$ be the
    average of the two within-class covariance matrices on the training set.
    Fisher's linear discriminant (Fisher, 1936) selects the normal
@@ -94,37 +94,37 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        $10^9$ because some border pixels are nearly constant. For
        $\gamma \in \\{10^{-4}, 10^{-2}, 1, 10^{2}, 10^{4}\\}$, form the
        regularized normal
-       $\mathbf{w}_\gamma = (\mathbf{C} + \gamma\bar s^2\mathbf{I})^{-1}\boldsymbol{\Delta}$,
+       $\mathbf{w}\_\gamma = (\mathbf{C} + \gamma\bar s^2\mathbf{I})^{-1}\boldsymbol{\Delta}$,
        place the boundary at the midpoint of the two means, and evaluate both
        training and test accuracy. Next, hold out $1{,}000$ training images per
        class, recompute $\mathbf{C}$ and the class means on the remaining
        images, select $\gamma$ by validation accuracy on the held-out set, and
-       replot the signed-distance histogram using that $\mathbf{w}_\gamma$.
-    1. Why does $\mathbf{w}_\gamma$ align with $\boldsymbol{\Delta}$ as
+       replot the signed-distance histogram using that $\mathbf{w}\_\gamma$.
+    1. Why does $\mathbf{w}\_\gamma$ align with $\boldsymbol{\Delta}$ as
        $\gamma \to \infty$? Why scale the regularizer by $\bar s^2$ instead of
        adding a fixed multiple of $\mathbf{I}$?
 
 1. <a id="ex_mdl-geometry-linear-algebraic-ops-gram-schmidt" name="ex_mdl-geometry-linear-algebraic-ops-gram-schmidt"></a>[code] **Gram–Schmidt in floating point.** ● The Gram–Schmidt process can be
    executed in two algebraically equivalent orders. Classical Gram–Schmidt
-   (CGS) computes $\mathbf{q}_j$ by normalizing
-   $\mathbf{a}_j - \sum_{i\lt j}(\mathbf{q}_i\cdot\mathbf{a}_j)\\,\mathbf{q}_i$, as
+   (CGS) computes $\mathbf{q}\_j$ by normalizing
+   $\mathbf{a}\_j - \sum\_{i\lt j}(\mathbf{q}\_i\cdot\mathbf{a}\_j)\\,\mathbf{q}\_i$, as
    in our two-vector example. Modified Gram–Schmidt (MGS) initializes
-   $\mathbf{v} = \mathbf{a}_j$, updates
-   $\mathbf{v} \leftarrow \mathbf{v} - (\mathbf{q}_i\cdot\mathbf{v})\\,\mathbf{q}_i$
+   $\mathbf{v} = \mathbf{a}\_j$, updates
+   $\mathbf{v} \leftarrow \mathbf{v} - (\mathbf{q}\_i\cdot\mathbf{v})\\,\mathbf{q}\_i$
    sequentially for $i = 1, \ldots, j-1$, and then normalizes $\mathbf{v}$.
     1. Show that CGS and MGS produce identical vectors in exact arithmetic.
     1. Implement both algorithms and run them on the Hilbert matrices
-       $\mathbf{H}_n$ with entries $1/(i + j - 1)$ for $n = 4, 6, 8, 10, 12$,
+       $\mathbf{H}\_n$ with entries $1/(i + j - 1)$ for $n = 4, 6, 8, 10, 12$,
        whose columns are nearly linearly dependent. Plot the Frobenius norm
-       $\\|\mathbf{Q}^\top\mathbf{Q} - \mathbf{I}\\|_F$ against $n$ for CGS, MGS,
+       $\\|\mathbf{Q}^\top\mathbf{Q} - \mathbf{I}\\|\_F$ against $n$ for CGS, MGS,
        and `np.linalg.qr`. For each method, at what $n$ does
        $\mathbf{P} = \mathbf{Q}\mathbf{Q}^\top$ fail to act as a projector, as
-       measured by $\\|\mathbf{P}^2 - \mathbf{P}\\|_F$?
+       measured by $\\|\mathbf{P}^2 - \mathbf{P}\\|\_F$?
     1. Apply the CGS subtraction step twice to each column, running the second
        pass on the vector left by the first. How close to orthonormal are the
        resulting columns compared with a single pass of CGS and with MGS?
        Explain the improvement by comparing the size of the components along
-       $\mathbf{q}_1, \ldots, \mathbf{q}_{j-1}$ entering the first pass versus
+       $\mathbf{q}\_1, \ldots, \mathbf{q}\_{j-1}$ entering the first pass versus
        those entering the second.
 
 1. <a id="ex_mdl-geometry-linear-algebraic-ops-packing-directions" name="ex_mdl-geometry-linear-algebraic-ops-packing-directions"></a>[extended] **Packing nearly orthogonal directions.** ●● Although
@@ -134,17 +134,17 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
    of width $d$ can represent more than $d$ features in *superposition* as
    nearly orthogonal directions. Their features are *sparse*: each activates on
    only a small fraction of inputs, so only a few need to be read out at once.
-   Let $\mathbf{u}_1, \ldots, \mathbf{u}_n$ be unit vectors in $\mathbb{R}^d$,
+   Let $\mathbf{u}\_1, \ldots, \mathbf{u}\_n$ be unit vectors in $\mathbb{R}^d$,
    stacked as the rows of $\mathbf{U} \in \mathbb{R}^{n \times d}$, and let
-   $\mu = \max_{i \neq j}|\mathbf{u}_i\cdot\mathbf{u}_j|$ denote their worst
+   $\mu = \max\_{i \neq j}|\mathbf{u}\_i\cdot\mathbf{u}\_j|$ denote their worst
    pairwise interference.
-    1. Expand $\sum_{i,j}(\mathbf{u}_i\cdot\mathbf{u}_j)^2$ in coordinates and
-       show that it equals $\sum_{k,l}\bigl(\sum_i u_{ik}u_{il}\bigr)^2$, the
+    1. Expand $\sum\_{i,j}(\mathbf{u}\_i\cdot\mathbf{u}\_j)^2$ in coordinates and
+       show that it equals $\sum\_{k,l}\bigl(\sum\_i u\_{ik}u\_{il}\bigr)^2$, the
        sum of squared entries of the $d \times d$ matrix
        $\mathbf{U}^\top\mathbf{U}$. Bound this sum below using its $d$ diagonal
        terms together with Cauchy–Schwarz in the form
-       $\sum_{k=1}^d a_k^2 \ge \bigl(\sum_k a_k\bigr)^2/d$, noting that
-       $\sum_k (\mathbf{U}^\top\mathbf{U})_{kk} = n$. Bound the original sum
+       $\sum\_{k=1}^d a\_k^2 \ge \bigl(\sum\_k a\_k\bigr)^2/d$, noting that
+       $\sum\_k (\mathbf{U}^\top\mathbf{U})\_{kk} = n$. Bound the original sum
        above by $n + n(n-1)\mu^2$ to derive the *Welch bound*
        (Welch, 1974):
 
@@ -159,7 +159,7 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        For $d = 32$ and $n \in \\{64, 128, 256, 512\\}$, compute $\mu$ for random
        unit vectors and compare it against the Welch bound.
     1. Reduce $\mu$ directly by optimization: minimize
-       $\sum_{i \neq j}(\mathbf{u}_i\cdot\mathbf{u}_j)^{p}$ for an even power
+       $\sum\_{i \neq j}(\mathbf{u}\_i\cdot\mathbf{u}\_j)^{p}$ for an even power
        such as $p = 10$ via gradient steps on $\mathbf{U}$, renormalizing every
        row after each step. For $d \in \\{16, 32, 48, 64\\}$ and
        $n \in \\{d, 2d, 4d, 8d, 16d\\}$, plot $\mu$ against $n$ for random
@@ -241,19 +241,19 @@ $$
 \mathbf{A}\mathbf{x} = \begin{bmatrix}p & q \\\\ r & s\end{bmatrix}\begin{bmatrix}x \\\\ y\end{bmatrix}
  = \begin{bmatrix}px+qy\\\\ rx+sy\end{bmatrix}
  = x\begin{bmatrix}p \\\\ r\end{bmatrix} + y\begin{bmatrix}q \\\\s\end{bmatrix}
- = x\\,\mathbf{A}\mathbf{e}_1 + y\\,\mathbf{A}\mathbf{e}_2.
+ = x\\,\mathbf{A}\mathbf{e}\_1 + y\\,\mathbf{A}\mathbf{e}\_2.
 $$
 
 Thus $\mathbf{A}\mathbf{x}$ is simply a weighted sum of the two columns of
 $\mathbf{A}$, using the coordinates of $\mathbf{x}$ as weights. Because
-$\mathbf{A}\mathbf{e}_1 = (p, r)$ and $\mathbf{A}\mathbf{e}_2 = (q, s)$, the
-columns are the images of the standard basis vectors $\mathbf{e}_1 = (1, 0)$
-and $\mathbf{e}_2 = (0, 1)$. Once we know where those two axes land, the image
+$\mathbf{A}\mathbf{e}\_1 = (p, r)$ and $\mathbf{A}\mathbf{e}\_2 = (q, s)$, the
+columns are the images of the standard basis vectors $\mathbf{e}\_1 = (1, 0)$
+and $\mathbf{e}\_2 = (0, 1)$. Once we know where those two axes land, the image
 of every other vector in the plane is completely determined.
 
 For our running matrix ($p = 1$, $q = 2$, $r = -1$, $s = 3$), the two axes go
-to $\mathbf{A}\mathbf{e}_1 = (1, -1)$ and $\mathbf{A}\mathbf{e}_2 = (2, 3)$.
-Since the input $\mathbf{v} = (2, -1)$ is $2\mathbf{e}_1 - \mathbf{e}_2$, its
+to $\mathbf{A}\mathbf{e}\_1 = (1, -1)$ and $\mathbf{A}\mathbf{e}\_2 = (2, 3)$.
+Since the input $\mathbf{v} = (2, -1)$ is $2\mathbf{e}\_1 - \mathbf{e}\_2$, its
 image is the exact same combination of the columns:
 
 $$
@@ -264,11 +264,11 @@ Checking by rows confirms the result: $(1, 2)\cdot(2, -1) = 0$ and
 $(-1, 3)\cdot(2, -1) = -5$. Both views compute the same product, but the column
 view lets us see what $\mathbf{A}$ does to the entire plane at once.
 Figure: The running matrix… illustrates this geometry: the unit square
-spanned by $\mathbf{e}_1$ and $\mathbf{e}_2$ is carried to the parallelogram
+spanned by $\mathbf{e}\_1$ and $\mathbf{e}\_2$ is carried to the parallelogram
 spanned by the two columns, and the grid point $\mathbf{v}$ lands on the
 corresponding point $\mathbf{A}\mathbf{v}$ of the transformed grid.
 
-![The running matrix $\mathbf{A} = \left(\begin{smallmatrix}1 & 2\\\\ -1 & 3\end{smallmatrix}\right)$ acting on the plane. (a) The input grid, shaded unit square, basis vectors, and input $\mathbf{v} = (2, -1)$. (b) Its image: $\mathbf{e}_1$ goes to $(1, -1)$, $\mathbf{e}_2$ to $(2, 3)$, and $\mathbf{v}$ to $(0, -5)$. Lines remain lines, the origin stays fixed, and equally spaced points stay equally spaced. The shaded square maps to the shaded parallelogram, whose area leads to the determinant. Panel (b) is drawn at one-third the scale of (a).](img/mdl-la-linear-map.svg)
+![The running matrix $\mathbf{A} = \left(\begin{smallmatrix}1 & 2\\\\ -1 & 3\end{smallmatrix}\right)$ acting on the plane. (a) The input grid, shaded unit square, basis vectors, and input $\mathbf{v} = (2, -1)$. (b) Its image: $\mathbf{e}\_1$ goes to $(1, -1)$, $\mathbf{e}\_2$ to $(2, 3)$, and $\mathbf{v}$ to $(0, -5)$. Lines remain lines, the origin stays fixed, and equally spaced points stay equally spaced. The shaded square maps to the shaded parallelogram, whose area leads to the determinant. Panel (b) is drawn at one-third the scale of (a).](img/mdl-la-linear-map.svg)
 
 <a id="fig_mdl-la-linear-map" name="fig_mdl-la-linear-map"></a>
 
@@ -281,12 +281,12 @@ $$
 $$
 
 In words, the image of a weighted sum is the same weighted sum of the images.
-Writing any input as $\mathbf{x} = \sum_j x_j \mathbf{e}_j$ gives
-$\mathbf{A}\mathbf{x} = \sum_j x_j\\,\mathbf{A}\mathbf{e}_j$, where multiplying
-by $\mathbf{e}_j$ picks out column $j$. Conversely, every map
+Writing any input as $\mathbf{x} = \sum\_j x\_j \mathbf{e}\_j$ gives
+$\mathbf{A}\mathbf{x} = \sum\_j x\_j\\,\mathbf{A}\mathbf{e}\_j$, where multiplying
+by $\mathbf{e}\_j$ picks out column $j$. Conversely, every map
 $f : \mathbb{R}^n \to \mathbb{R}^m$ that satisfies this linearity rule can be
-written as a matrix whose $j$-th column is $f(\mathbf{e}_j)$, because
-$f(\mathbf{x}) = f(\sum_j x_j\mathbf{e}_j) = \sum_j x_j f(\mathbf{e}_j)$.
+written as a matrix whose $j$-th column is $f(\mathbf{e}\_j)$, because
+$f(\mathbf{x}) = f(\sum\_j x\_j\mathbf{e}\_j) = \sum\_j x\_j f(\mathbf{e}\_j)$.
 Linear maps from $\mathbb{R}^n$ to $\mathbb{R}^m$ and $m \times n$ matrices
 are therefore two ways of describing the same object.
 
@@ -307,14 +307,14 @@ and a nonlinearity.
 
 To build visual intuition, Figure: Six ways a $2 \times 2$ matrix can transform the unit square (dashed) displays six
 $2 \times 2$ matrices through their effect on the unit square. A $90^\circ$
-counter-clockwise rotation sends $\mathbf{e}_1$ to $\mathbf{e}_2$ and
-$\mathbf{e}_2$ to $-\mathbf{e}_1$, so its columns are $(0, 1)$ and $(-1, 0)$.
-A horizontal shear leaves $\mathbf{e}_1$ untouched and tilts $\mathbf{e}_2$ to
+counter-clockwise rotation sends $\mathbf{e}\_1$ to $\mathbf{e}\_2$ and
+$\mathbf{e}\_2$ to $-\mathbf{e}\_1$, so its columns are $(0, 1)$ and $(-1, 0)$.
+A horizontal shear leaves $\mathbf{e}\_1$ untouched and tilts $\mathbf{e}\_2$ to
 $(1, 1)$, sliding every horizontal line sideways in proportion to its height.
 The last two panels are qualitatively different: they lose a dimension,
 flattening the entire square, and with it the entire plane, onto a single line.
 
-![Six ways a $2 \times 2$ matrix can transform the unit square (dashed). In each panel, the arrows show the columns, which are the images of $\mathbf{e}_1$ (blue) and $\mathbf{e}_2$ (orange), and the shaded region is the image of the square. Panels (e) and (f) collapse the plane onto a line; in (f) both columns are $(1, 1)$.](img/mdl-la-map-gallery.svg)
+![Six ways a $2 \times 2$ matrix can transform the unit square (dashed). In each panel, the arrows show the columns, which are the images of $\mathbf{e}\_1$ (blue) and $\mathbf{e}\_2$ (orange), and the shaded region is the image of the square. Panels (e) and (f) collapse the plane onto a line; in (f) both columns are $(1, 1)$.](img/mdl-la-map-gallery.svg)
 
 <a id="fig_mdl-la-map-gallery" name="fig_mdl-la-map-gallery"></a>
 
@@ -329,22 +329,22 @@ map followed by a translation.
 Two linear layers placed back to back, with no nonlinearity between them,
 collapse into a single linear map. Which matrix represents that combined map?
 Let us test this on two concrete maps from Figure: Six ways a $2 \times 2$ matrix can transform the unit square (dashed):
-the $90^\circ$ rotation $\mathbf{R}_{90}$ and the shear $\mathbf{T}$ (named
+the $90^\circ$ rotation $\mathbf{R}\_{90}$ and the shear $\mathbf{T}$ (named
 for how it tilts the vertical axis),
 
 $$
-\mathbf{R}_{90} = \begin{bmatrix}0 & -1\\\\ 1 & 0\end{bmatrix},
+\mathbf{R}\_{90} = \begin{bmatrix}0 & -1\\\\ 1 & 0\end{bmatrix},
 \qquad
 \mathbf{T} = \begin{bmatrix}1 & 1\\\\ 0 & 1\end{bmatrix}.
 $$
 
 Both matrices will reappear throughout the chapter. Let us track where the
-standard basis vectors go under each ordering. If we shear first, $\mathbf{e}_1$
+standard basis vectors go under each ordering. If we shear first, $\mathbf{e}\_1$
 stays at $(1, 0)$ and the rotation sends it to $(0, 1)$; meanwhile
-$\mathbf{e}_2$ shears to $(1, 1)$ and rotates to $(-1, 1)$. Thus "shear, then
+$\mathbf{e}\_2$ shears to $(1, 1)$ and rotates to $(-1, 1)$. Thus "shear, then
 rotate" has columns $(0, 1)$ and $(-1, 1)$. In the opposite order, rotating
-sends $\mathbf{e}_1$ to $(0, 1)$, which the shear moves to $(1, 1)$, and sends
-$\mathbf{e}_2$ to $(-1, 0)$, which the shear leaves unchanged. The two
+sends $\mathbf{e}\_1$ to $(0, 1)$, which the shear moves to $(1, 1)$, and sends
+$\mathbf{e}\_2$ to $(-1, 0)$, which the shear leaves unchanged. The two
 composites are therefore
 
 $$
@@ -355,7 +355,7 @@ $$
 
 They are not the same map, as Figure: The order of composition matters makes clear.
 
-![The order of composition matters. (a) Applying the shear $\mathbf{T}$ (dotted outline) followed by the rotation $\mathbf{R}_{90}$ produces $\mathbf{R}_{90}\mathbf{T}$. (b) Applying the rotation (dotted outline) followed by the shear produces $\mathbf{T}\mathbf{R}_{90}$. The labels show the final images of $\mathbf{e}_1$ (blue) and $\mathbf{e}_2$ (orange). Matrix products are always read from right to left.](img/mdl-la-composition.svg)
+![The order of composition matters. (a) Applying the shear $\mathbf{T}$ (dotted outline) followed by the rotation $\mathbf{R}\_{90}$ produces $\mathbf{R}\_{90}\mathbf{T}$. (b) Applying the rotation (dotted outline) followed by the shear produces $\mathbf{T}\mathbf{R}\_{90}$. The labels show the final images of $\mathbf{e}\_1$ (blue) and $\mathbf{e}\_2$ (orange). Matrix products are always read from right to left.](img/mdl-la-composition.svg)
 
 <a id="fig_mdl-la-composition" name="fig_mdl-la-composition"></a>
 
@@ -365,11 +365,11 @@ $\mathbf{B}$ to $\mathbf{v}$, then $\mathbf{A}$ to the result, and inspect
 entry $i$:
 
 $$
-\bigl(\mathbf{A}(\mathbf{B}\mathbf{v})\bigr)_i
- = \sum_j a_{ij} (\mathbf{B}\mathbf{v})_j
- = \sum_j \sum_k a_{ij} b_{jk} v_k
- = \sum_k \Bigl(\sum_j a_{ij} b_{jk}\Bigr) v_k
- = \bigl((\mathbf{A}\mathbf{B})\mathbf{v}\bigr)_i.
+\bigl(\mathbf{A}(\mathbf{B}\mathbf{v})\bigr)\_i
+ = \sum\_j a\_{ij} (\mathbf{B}\mathbf{v})\_j
+ = \sum\_j \sum\_k a\_{ij} b\_{jk} v\_k
+ = \sum\_k \Bigl(\sum\_j a\_{ij} b\_{jk}\Bigr) v\_k
+ = \bigl((\mathbf{A}\mathbf{B})\mathbf{v}\bigr)\_i.
 $$
 
 <p align="right">(33.2.1)</p>
@@ -381,8 +381,8 @@ $\mathbf{A}\mathbf{B}$, whose $(i, k)$ entry is the dot product of row $i$ of
 $\mathbf{A}$ with column $k$ of $\mathbf{B}$. Notice the order: the product
 $\mathbf{A}\mathbf{B}$ means "apply $\mathbf{B}$ first, then $\mathbf{A}$,"
 read from right to left just like function composition $f(g(x))$. Setting
-$\mathbf{v} = \mathbf{e}_j$ in [Eq. 33.2.1](#eq_mdl-composition) also gives a useful
-column rule: column $j$ of $\mathbf{A}\mathbf{B}$ is $\mathbf{A}\mathbf{b}_j$,
+$\mathbf{v} = \mathbf{e}\_j$ in [Eq. 33.2.1](#eq_mdl-composition) also gives a useful
+column rule: column $j$ of $\mathbf{A}\mathbf{B}$ is $\mathbf{A}\mathbf{b}\_j$,
 the image under $\mathbf{A}$ of column $j$ of $\mathbf{B}$. We will lean on
 this fact when we study the determinant.
 
@@ -412,25 +412,25 @@ commute, since rotating by $\phi$ and then by $\psi$ yields a rotation by
 $\phi + \psi$ in either order. Two diagonal matrices commute as well, since
 each scales the coordinate axes independently. Exercise
 [Matrices that commute with a rotation](30_chapter_mdl-linear-algebra-03-matrices-as-linear-maps.md#ex_mdl-linear-maps-commute-rotation) characterizes every $2 \times 2$
-matrix that commutes with $\mathbf{R}_{90}$.
+matrix that commutes with $\mathbf{R}\_{90}$.
 
 #### Orthogonal Matrices <a id="subsec_mdl-orthogonal-matrices" name="subsec_mdl-orthogonal-matrices"></a>
 
 Some linear maps move space rigidly, leaving every length and every angle
 untouched. Which matrices have this property? Consider a counter-clockwise
-rotation by an angle $\phi$ in the plane. It sends $\mathbf{e}_1$ to
-$(\cos\phi, \sin\phi)$ and $\mathbf{e}_2$ to $(-\sin\phi, \cos\phi)$, so its
+rotation by an angle $\phi$ in the plane. It sends $\mathbf{e}\_1$ to
+$(\cos\phi, \sin\phi)$ and $\mathbf{e}\_2$ to $(-\sin\phi, \cos\phi)$, so its
 matrix is
 
 $$
-\mathbf{R}_\phi = \begin{bmatrix}\cos\phi & -\sin\phi\\\\ \sin\phi & \cos\phi\end{bmatrix}.
+\mathbf{R}\_\phi = \begin{bmatrix}\cos\phi & -\sin\phi\\\\ \sin\phi & \cos\phi\end{bmatrix}.
 $$
 
 Its columns have unit length, $\sqrt{\cos^2\phi + \sin^2\phi} = 1$, and zero
 dot product, $-\cos\phi\sin\phi + \sin\phi\cos\phi = 0$. They are orthonormal,
 a condition we wrote in [Section 33.1](30_chapter_mdl-linear-algebra-01-vectors-angles-and-projections.md#sec_mdl-geometry-linear-algebraic-ops) as
-$\mathbf{R}_\phi^\top\mathbf{R}_\phi = \mathbf{I}$. Setting $\phi = 90^\circ$
-recovers $\mathbf{R}_{90}$, which sends $(3, 2)$ to $(-2, 3)$; both vectors
+$\mathbf{R}\_\phi^\top\mathbf{R}\_\phi = \mathbf{I}$. Setting $\phi = 90^\circ$
+recovers $\mathbf{R}\_{90}$, which sends $(3, 2)$ to $(-2, 3)$; both vectors
 have length $\sqrt{13}$. The reflection $\mathrm{diag}(1, -1)$ across
 the $x$-axis has orthonormal columns as well.
 
@@ -481,8 +481,8 @@ In two dimensions, rotations and reflections are the only orthogonal matrices.
 The first column must be a unit vector $(\cos\phi, \sin\phi)$, which leaves
 only two unit vectors perpendicular to it for the second column:
 $\pm(-\sin\phi, \cos\phi)$. The plus sign gives the rotation
-$\mathbf{R}_\phi$. The minus sign gives
-$\mathbf{R}_\phi\mathrm{diag}(1, -1)$, a reflection across the $x$-axis
+$\mathbf{R}\_\phi$. The minus sign gives
+$\mathbf{R}\_\phi\mathrm{diag}(1, -1)$, a reflection across the $x$-axis
 followed by a rotation, which is itself a reflection across a line through the
 origin. Later, the sign of the determinant will separate rotations from
 reflections at a glance ([Multiplicativity](30_chapter_mdl-linear-algebra-03-matrices-as-linear-maps.md#subsec_mdl-multiplicativity)).
@@ -495,10 +495,10 @@ the head by $h$, the query position by $i$, the key position by $t$, and the
 feature dimension within a head by $j$, the attention scores are
 
 $$
-s_{bhit} = \sum_j q_{bhij}\\, k_{bhtj},
+s\_{bhit} = \sum\_j q\_{bhij}\\, k\_{bhtj},
 $$
 
-where $q_{bhij}$ and $k_{bhtj}$ are entries of the four-axis query and key
+where $q\_{bhij}$ and $k\_{bhtj}$ are entries of the four-axis query and key
 tensors ([Section 1.1](06_chapter_preliminaries-01-data-manipulation.md#sec_ndarray)). Each score is a dot product along the feature
 axis $j$, evaluated for every combination of the other four indices. Standard
 matrix notation has no clean way to write this four-index contraction; calling
@@ -511,13 +511,13 @@ and the *trace* $\mathrm{tr}(\mathbf{A})$ (the sum of the diagonal
 entries of a square matrix) all read
 
 $$
-\mathbf{v} \cdot \mathbf{w} = \sum_i v_i w_i,
+\mathbf{v} \cdot \mathbf{w} = \sum\_i v\_i w\_i,
 \qquad
-(\mathbf{A}\mathbf{v})_i = \sum_j a_{ij} v_j,
+(\mathbf{A}\mathbf{v})\_i = \sum\_j a\_{ij} v\_j,
 \qquad
-(\mathbf{A}\mathbf{B})_{ik} = \sum_j a_{ij} b_{jk},
+(\mathbf{A}\mathbf{B})\_{ik} = \sum\_j a\_{ij} b\_{jk},
 \qquad
-\mathrm{tr}(\mathbf{A}) = \sum_i a_{ii}.
+\mathrm{tr}(\mathbf{A}) = \sum\_i a\_{ii}.
 $$
 
 The trace is new here and will return in [Section 33.3](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#sec_mdl-eigendecompositions)
@@ -525,8 +525,8 @@ as the sum of a matrix's eigenvalues. Each of these four formulas multiplies
 entries together and sums over an index that appears twice. *Einstein
 notation* turns that pattern into a convention: drop the summation sign and
 automatically sum over every repeated index. Under this rule,
-$\mathbf{v}\cdot\mathbf{w} = v_i w_i$ and
-$(\mathbf{A}\mathbf{B})_{ik} = a_{ij}b_{jk}$.
+$\mathbf{v}\cdot\mathbf{w} = v\_i w\_i$ and
+$(\mathbf{A}\mathbf{B})\_{ik} = a\_{ij}b\_{jk}$.
 
 The attention scores reveal where the classical convention falls short: the
 batch and head indices $b$ and $h$ appear in both factors, yet we want to keep
@@ -575,7 +575,7 @@ $\mathbf{B} \in \mathbb{R}^{n \times m}$, both $\mathbf{A}\mathbf{B}$ and
 $\mathbf{B}\mathbf{A}$ are square, and their traces satisfy
 
 $$
-\mathrm{tr}(\mathbf{A}\mathbf{B}) = a_{ij} b_{ji} = b_{ji} a_{ij}
+\mathrm{tr}(\mathbf{A}\mathbf{B}) = a\_{ij} b\_{ji} = b\_{ji} a\_{ij}
  = \mathrm{tr}(\mathbf{B}\mathbf{A}).
 $$
 
@@ -615,13 +615,13 @@ $$
 \mathbf{B} = \begin{bmatrix} 2 & 1 \\\\ 4 & 2 \end{bmatrix}.
 $$
 
-Its columns are $\mathbf{b}_1 = (2, 4)$ and $\mathbf{b}_2 = (1, 2)$, so one
-is simply twice the other: $\mathbf{b}_1 = 2\mathbf{b}_2$. Because every
+Its columns are $\mathbf{b}\_1 = (2, 4)$ and $\mathbf{b}\_2 = (1, 2)$, so one
+is simply twice the other: $\mathbf{b}\_1 = 2\mathbf{b}\_2$. Because every
 output of $\mathbf{B}$ is a weighted sum of its columns, every output
-collapses to a scalar multiple of $\mathbf{b}_2$:
+collapses to a scalar multiple of $\mathbf{b}\_2$:
 
 $$
-a_1\mathbf{b}_1 + a_2\mathbf{b}_2 = (2a_1 + a_2)\\,\mathbf{b}_2.
+a\_1\mathbf{b}\_1 + a\_2\mathbf{b}\_2 = (2a\_1 + a\_2)\\,\mathbf{b}\_2.
 $$
 
 Thus $\mathbf{B}$ sends the entire two-dimensional plane onto the single line
@@ -633,7 +633,7 @@ both rows of $\mathbf{B}$, $(2, 1)$ and $(4, 2)$, are perpendicular to
 $(1, -2)$, so both hyperplane tests return zero.
 Figure: The matrix… shows both lines side by side.
 
-![The matrix $\mathbf{B} = \left(\begin{smallmatrix}2 & 1\\\\ 4 & 2\end{smallmatrix}\right)$ collapsing the plane. (a) In the input plane, the dashed null-space line through $(1, -2)$ is perpendicular to the row direction $(2, 1)$; three inputs are marked: $\mathbf{x}_1 = (1, 1)$, $\mathbf{x}_2 = (0, 3)$, and $\mathbf{x}_3 = (1, -2)$ on the null-space line. (b) In the output plane (same scale), every output lands on the column space, the line $y = 2x$ spanned by $\mathbf{b}_1$ and $\mathbf{b}_2$; both $\mathbf{x}_1$ and $\mathbf{x}_2$ map to $(3, 6)$, while $\mathbf{x}_3$ collapses to the origin. Because distinct inputs share the same image, no inverse can exist.](img/mdl-la-null-collapse.svg)
+![The matrix $\mathbf{B} = \left(\begin{smallmatrix}2 & 1\\\\ 4 & 2\end{smallmatrix}\right)$ collapsing the plane. (a) In the input plane, the dashed null-space line through $(1, -2)$ is perpendicular to the row direction $(2, 1)$; three inputs are marked: $\mathbf{x}\_1 = (1, 1)$, $\mathbf{x}\_2 = (0, 3)$, and $\mathbf{x}\_3 = (1, -2)$ on the null-space line. (b) In the output plane (same scale), every output lands on the column space, the line $y = 2x$ spanned by $\mathbf{b}\_1$ and $\mathbf{b}\_2$; both $\mathbf{x}\_1$ and $\mathbf{x}\_2$ map to $(3, 6)$, while $\mathbf{x}\_3$ collapses to the origin. Because distinct inputs share the same image, no inverse can exist.](img/mdl-la-null-collapse.svg)
 
 <a id="fig_mdl-la-null-collapse" name="fig_mdl-la-null-collapse"></a>
 
@@ -641,7 +641,7 @@ This example illustrates two fundamental subspaces attached to every
 $m \times n$ matrix $\mathbf{A}$. The *column space*, written
 $\mathrm{col}\mathbf{A}$, is the span of the columns of $\mathbf{A}$.
 Since $\mathbf{A}\mathbf{x}$ is a weighted combination of the columns with
-weights $x_1, \ldots, x_n$, the column space is precisely the set of all
+weights $x\_1, \ldots, x\_n$, the column space is precisely the set of all
 reachable outputs. The *null space*, also called the *kernel* and written
 $\ker\mathbf{A}$, is the set of all inputs that $\mathbf{A}$ sends to zero:
 
@@ -661,15 +661,15 @@ accident of $\mathbf{B}$ being square; in general, $\ker\mathbf{A} \subseteq
 Three general facts carry straight over from this example:
 
 1. *The null space consists of all inputs perpendicular to every row.* In the
-   row view, $(\mathbf{A}\mathbf{x})_i$ is the dot product of row $i$ with
+   row view, $(\mathbf{A}\mathbf{x})\_i$ is the dot product of row $i$ with
    $\mathbf{x}$, so all entries of $\mathbf{A}\mathbf{x}$ vanish if and only
    if $\mathbf{x}$ is orthogonal to every row.
 2. *The columns are linearly dependent if and only if the null space contains
    a nonzero vector.* A nontrivial dependence
-   $\sum_j x_j\mathbf{a}_j = \mathbf{0}$ among the columns $\mathbf{a}_j$
+   $\sum\_j x\_j\mathbf{a}\_j = \mathbf{0}$ among the columns $\mathbf{a}\_j$
    simply says $\mathbf{A}\mathbf{x} = \mathbf{0}$ for a nonzero vector
    $\mathbf{x}$, and reading the equation backwards gives the converse. For
-   $\mathbf{B}$, the relation $\mathbf{b}_1 - 2\mathbf{b}_2 = \mathbf{0}$
+   $\mathbf{B}$, the relation $\mathbf{b}\_1 - 2\mathbf{b}\_2 = \mathbf{0}$
    yields the null vector $(1, -2)$.
 3. *Two inputs produce the same output if and only if they differ by a null
    vector.* Indeed, $\mathbf{A}\mathbf{x} = \mathbf{A}\mathbf{y}$ is
@@ -717,26 +717,26 @@ $$
 
 <a id="eq_mdl-rank-nullity" name="eq_mdl-rank-nullity"></a>
 
-**Proof.** Pick a basis $\mathbf{w}_1, \ldots, \mathbf{w}_k$ of
-$\ker\mathbf{A}$ and extend it to a basis $\mathbf{w}_1, \ldots,
-\mathbf{w}_k, \mathbf{u}_1, \ldots, \mathbf{u}_{n-k}$ of $\mathbb{R}^n$.
+**Proof.** Pick a basis $\mathbf{w}\_1, \ldots, \mathbf{w}\_k$ of
+$\ker\mathbf{A}$ and extend it to a basis $\mathbf{w}\_1, \ldots,
+\mathbf{w}\_k, \mathbf{u}\_1, \ldots, \mathbf{u}\_{n-k}$ of $\mathbb{R}^n$.
 (That any linearly independent list can be extended to a basis, and that all
 bases of a subspace have the same size, are standard facts we use without
-proof.) The images $\mathbf{A}\mathbf{u}_1, \ldots,
-\mathbf{A}\mathbf{u}_{n-k}$ span $\mathrm{col}\mathbf{A}$, because any
+proof.) The images $\mathbf{A}\mathbf{u}\_1, \ldots,
+\mathbf{A}\mathbf{u}\_{n-k}$ span $\mathrm{col}\mathbf{A}$, because any
 input $\mathbf{x} \in \mathbb{R}^n$ is a combination of the full basis and
-the $\mathbf{w}_j$ vanish under $\mathbf{A}$. They are also linearly
-independent: if $\sum_i c_i \mathbf{A}\mathbf{u}_i = \mathbf{0}$, then
-$\sum_i c_i \mathbf{u}_i$ lies in $\ker\mathbf{A}$ and can therefore be
-written as a combination of $\mathbf{w}_1, \ldots, \mathbf{w}_k$. Within a
-basis, that is impossible unless every $c_i = 0$. Hence
+the $\mathbf{w}\_j$ vanish under $\mathbf{A}$. They are also linearly
+independent: if $\sum\_i c\_i \mathbf{A}\mathbf{u}\_i = \mathbf{0}$, then
+$\sum\_i c\_i \mathbf{u}\_i$ lies in $\ker\mathbf{A}$ and can therefore be
+written as a combination of $\mathbf{w}\_1, \ldots, \mathbf{w}\_k$. Within a
+basis, that is impossible unless every $c\_i = 0$. Hence
 $\mathrm{col}\mathbf{A}$ has dimension $n - k$. $\blacksquare$
 
 Figure: The basis in the proof of rank--nullity shows the basis that the proof builds. Each
 of its $n$ vectors either vanishes under $\mathbf{A}$ or contributes one
 dimension to the column space, and no vector does both.
 
-![The basis in the proof of rank--nullity. The $k$ vectors $\mathbf{w}_1, \ldots, \mathbf{w}_k$ span $\ker\mathbf{A}$ and are sent to $\mathbf{0}$. The $n-k$ vectors $\mathbf{u}_1, \ldots, \mathbf{u}_{n-k}$ complete them to a basis of $\mathbb{R}^n$, and their images form a basis of $\mathrm{col}\mathbf{A}$.](img/mdl-la-rank-nullity.svg)
+![The basis in the proof of rank--nullity. The $k$ vectors $\mathbf{w}\_1, \ldots, \mathbf{w}\_k$ span $\ker\mathbf{A}$ and are sent to $\mathbf{0}$. The $n-k$ vectors $\mathbf{u}\_1, \ldots, \mathbf{u}\_{n-k}$ complete them to a basis of $\mathbb{R}^n$, and their images form a basis of $\mathrm{col}\mathbf{A}$.](img/mdl-la-rank-nullity.svg)
 
 <a id="fig_mdl-la-rank-nullity" name="fig_mdl-la-rank-nullity"></a>
 
@@ -792,7 +792,7 @@ $$
 <a id="eq_mdl-row-rank" name="eq_mdl-row-rank"></a>
 
 Now read the same product by rows. Row $i$ of $\mathbf{A}$ is
-$\sum_k g_{ik}\\,(\textrm{row } k \textrm{ of } \mathbf{H})$, so every row of
+$\sum\_k g\_{ik}\\,(\textrm{row } k \textrm{ of } \mathbf{H})$, so every row of
 $\mathbf{A}$ lies in the span of the $r$ rows of $\mathbf{H}$. Thus the row
 rank of $\mathbf{A}$ is at most $r$. Repeating the argument for
 $\mathbf{A}^\top$, whose columns are the rows of $\mathbf{A}$, shows that the
@@ -893,7 +893,7 @@ independent vectors in $\mathbb{R}^n$, which is impossible. Thus every target
 vector in $\mathbb{R}^n$ is reached. By (iii) and fact 3, no two inputs map
 to the same output. We can therefore define column $j$ of a matrix
 $\mathbf{X}$ to be the unique solution of $\mathbf{A}\mathbf{x} =
-\mathbf{e}_j$. By construction, $\mathbf{A}\mathbf{X} = \mathbf{I}$. To see
+\mathbf{e}\_j$. By construction, $\mathbf{A}\mathbf{X} = \mathbf{I}$. To see
 that $\mathbf{X}$ also works on the left, take any $\mathbf{x} \in
 \mathbb{R}^n$: since
 $\mathbf{A}(\mathbf{X}\mathbf{A}\mathbf{x}) =
@@ -945,12 +945,12 @@ singular ([The Condition Number](30_chapter_mdl-linear-algebra-06-singular-value
 
 How close a matrix sits to singularity is a property of the problem itself,
 not of the algorithm. In double precision (roughly sixteen decimal digits),
-both methods can lose up to about $\log_{10}\kappa(\mathbf{A})$ digits of
+both methods can lose up to about $\log\_{10}\kappa(\mathbf{A})$ digits of
 accuracy in the solution $\mathbf{x}$. That is a worst-case bound rather than
 an exact prediction for any single right-hand side, so let us see how close a
 notorious example comes to it. The *Hilbert matrix*, with entries
-$h_{ij} = 1/(i + j - 1)$, is a classic test case of a nearly singular matrix.
-We take $\mathbf{x}_{\textrm{true}} = \mathbf{1}$, form
+$h\_{ij} = 1/(i + j - 1)$, is a classic test case of a nearly singular matrix.
+We take $\mathbf{x}\_{\textrm{true}} = \mathbf{1}$, form
 $\mathbf{b} = \mathbf{H}\mathbf{1}$ for the $10 \times 10$ Hilbert matrix
 $\mathbf{H}$, and attempt to recover $\mathbf{x}$ both ways.
 

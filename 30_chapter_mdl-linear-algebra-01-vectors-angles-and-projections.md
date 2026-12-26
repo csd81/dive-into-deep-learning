@@ -93,7 +93,7 @@ product* introduced in [Section 1.3](06_chapter_preliminaries-01-data-manipulati
 $\mathbf{u}, \mathbf{v} \in \mathbb{R}^d$, it multiplies their corresponding
 entries and sums the results:
 
-$$\mathbf{u}^\top\mathbf{v} = \sum_{i=1}^d u_i v_i.$$
+$$\mathbf{u}^\top\mathbf{v} = \sum\_{i=1}^d u\_i v\_i.$$
 
 <p align="right">(33.1.1)</p>
 
@@ -133,7 +133,7 @@ This pattern holds in every dimension.
 The multiple of $\mathbf{w}$ closest to $\mathbf{v}$ is*
 
 $$
-\mathrm{proj}_{\mathbf{w}}\mathbf{v}
+\mathrm{proj}\_{\mathbf{w}}\mathbf{v}
  = \frac{\mathbf{v}\cdot\mathbf{w}}{\mathbf{w}\cdot\mathbf{w}}\\,\mathbf{w},
 $$
 
@@ -141,7 +141,7 @@ $$
 
 <a id="eq_mdl-projection" name="eq_mdl-projection"></a>
 
-*and the residual $\mathbf{r} = \mathbf{v} - \mathrm{proj}_{\mathbf{w}}\mathbf{v}$
+*and the residual $\mathbf{r} = \mathbf{v} - \mathrm{proj}\_{\mathbf{w}}\mathbf{v}$
 satisfies $\mathbf{r}\cdot\mathbf{w} = 0$.*
 
 **Proof.** We minimize the squared error as a function of $t$. Expanding the
@@ -164,7 +164,7 @@ $\blacksquare$
 
 For our example, $q(t) = 5t^2 - 10t + 10$, which reaches its minimum value of
 $5$ at $t^\star = 5/5 = 1$, confirming our trial values. We call
-$\mathrm{proj}_{\mathbf{w}}\mathbf{v}$ the *projection*, or *shadow*, of
+$\mathrm{proj}\_{\mathbf{w}}\mathbf{v}$ the *projection*, or *shadow*, of
 $\mathbf{v}$ onto $\mathbf{w}$. The projection captures the part of
 $\mathbf{v}$ aligned with $\mathbf{w}$, while the residual captures the part at
 right angles to it. Notice why we required $\mathbf{w} \neq \mathbf{0}$: the
@@ -188,8 +188,8 @@ $$
 
 In any dimension, orthogonal components add in squared length with no cross
 term. Applying this to the decomposition
-$\mathbf{v} = \mathrm{proj}_{\mathbf{w}}\mathbf{v} + \mathbf{r}$ gives
-$\\|\mathbf{v}\\|^2 = \\|\mathrm{proj}_{\mathbf{w}}\mathbf{v}\\|^2 + \\|\mathbf{r}\\|^2$,
+$\mathbf{v} = \mathrm{proj}\_{\mathbf{w}}\mathbf{v} + \mathbf{r}$ gives
+$\\|\mathbf{v}\\|^2 = \\|\mathrm{proj}\_{\mathbf{w}}\mathbf{v}\\|^2 + \\|\mathbf{r}\\|^2$,
 which is $10 = 5 + 5$ in our example.
 
 We will also need the length of the shadow together with a sign indicating
@@ -243,8 +243,8 @@ and its orthogonal residual $\mathbf{r}$. By Pythagoras' theorem
 
 $$
 \\|\mathbf{v}\\|^2
- = \\|\mathrm{proj}_{\mathbf{w}}\mathbf{v}\\|^2 + \\|\mathbf{r}\\|^2
- \ge \\|\mathrm{proj}_{\mathbf{w}}\mathbf{v}\\|^2
+ = \\|\mathrm{proj}\_{\mathbf{w}}\mathbf{v}\\|^2 + \\|\mathbf{r}\\|^2
+ \ge \\|\mathrm{proj}\_{\mathbf{w}}\mathbf{v}\\|^2
  = \frac{(\mathbf{v}\cdot\mathbf{w})^2}{\\|\mathbf{w}\\|^2}.
 $$
 
@@ -294,8 +294,8 @@ A natural objection arises: does this algebraic definition agree with the angle
 a protractor would actually measure? It does. Any two vectors lie inside a
 single plane (or a line, if they are collinear), and inside that plane ordinary
 geometry applies. Projection gives us rectangular coordinates for that plane:
-set $\mathbf{q}_1 = \mathbf{w}/\\|\mathbf{w}\\|$ and, provided
-$\mathbf{r} \neq \mathbf{0}$, set $\mathbf{q}_2 = \mathbf{r}/\\|\mathbf{r}\\|$.
+set $\mathbf{q}\_1 = \mathbf{w}/\\|\mathbf{w}\\|$ and, provided
+$\mathbf{r} \neq \mathbf{0}$, set $\mathbf{q}\_2 = \mathbf{r}/\\|\mathbf{r}\\|$.
 These two vectors have unit length and are orthogonal, so dot products of their
 combinations behave just like dot products in $\mathbb{R}^2$. In this
 coordinate system, $\mathbf{w} = (\\|\mathbf{w}\\|, 0)$ and
@@ -365,14 +365,14 @@ a small set of standard terms. Readers already comfortable with span, bases,
 and subspaces can skip straight to the next subsection, where we finish the
 line fit.
 
-A weighted sum $a_1\mathbf{v}_1 + \cdots + a_k\mathbf{v}_k$ is called a *linear
-combination* of $\mathbf{v}_1, \ldots, \mathbf{v}_k$. The collection of all
+A weighted sum $a\_1\mathbf{v}\_1 + \cdots + a\_k\mathbf{v}\_k$ is called a *linear
+combination* of $\mathbf{v}\_1, \ldots, \mathbf{v}\_k$. The collection of all
 such combinations is their *span*,
 
 $$
-\mathrm{span}(\mathbf{v}_1, \ldots, \mathbf{v}_k)
- = \bigl\lbrace  a_1\mathbf{v}_1 + \cdots + a_k\mathbf{v}_k
-   : a_1, \ldots, a_k \in \mathbb{R} \bigr\rbrace .
+\mathrm{span}(\mathbf{v}\_1, \ldots, \mathbf{v}\_k)
+ = \bigl\lbrace  a\_1\mathbf{v}\_1 + \cdots + a\_k\mathbf{v}\_k
+   : a\_1, \ldots, a\_k \in \mathbb{R} \bigr\rbrace .
 $$
 
 In $\mathbb{R}^2$ (Figure: Left: the span of a single nonzero vector $\mathbf{v}$ is the set of…), the span of a single nonzero
@@ -398,35 +398,35 @@ A list of vectors that spans a subspace can contain redundancies. Whenever one
 vector already lies in the span of the others, we can drop it without shrinking
 the span. A list of vectors is *linearly independent* when no such redundancy
 exists, meaning that the only linear combination
-$a_1\mathbf{v}_1 + \cdots + a_k\mathbf{v}_k$ equal to $\mathbf{0}$ is the
-trivial one with every $a_i = 0$. Our vectors $\mathbf{1}$ and $\mathbf{t}$ are
+$a\_1\mathbf{v}\_1 + \cdots + a\_k\mathbf{v}\_k$ equal to $\mathbf{0}$ is the
+trivial one with every $a\_i = 0$. Our vectors $\mathbf{1}$ and $\mathbf{t}$ are
 linearly independent:
-$a_1\mathbf{1} + a_2\mathbf{t} = (a_1,\\, a_1 + a_2,\\, a_1 + 2a_2)$ vanishes
-only when $a_1 = a_2 = 0$.
+$a\_1\mathbf{1} + a\_2\mathbf{t} = (a\_1,\\, a\_1 + a\_2,\\, a\_1 + 2a\_2)$ vanishes
+only when $a\_1 = a\_2 = 0$.
 
 A *basis* of a subspace is a linearly independent list of vectors that spans
-it. The familiar vectors $\mathbf{e}_1 = (1, 0)$ and $\mathbf{e}_2 = (0, 1)$
+it. The familiar vectors $\mathbf{e}\_1 = (1, 0)$ and $\mathbf{e}\_2 = (0, 1)$
 form the *standard basis* of $\mathbb{R}^2$, though the slanted pair in
 Figure: Left: the span of a single nonzero vector $\mathbf{v}$ is the set of… is an equally good basis. A fundamental theorem of
 linear algebra (which we use without proof) states that every basis of a given
 subspace has the same number of vectors; that shared count is the subspace's
 *dimension*. This gives a crisp meaning to the $d$ in "$d$-dimensional space":
-$\mathbb{R}^d$ has dimension $d$ because $\mathbf{e}_1, \ldots, \mathbf{e}_d$
+$\mathbb{R}^d$ has dimension $d$ because $\mathbf{e}\_1, \ldots, \mathbf{e}\_d$
 is a basis. Likewise, our candidate line fits form a two-dimensional subspace
 of $\mathbb{R}^3$.
 
 Linear independence is what gives every point in a subspace unique coordinates.
-If $\mathbf{v}_1, \ldots, \mathbf{v}_k$ is a basis of a subspace $S$, then
+If $\mathbf{v}\_1, \ldots, \mathbf{v}\_k$ is a basis of a subspace $S$, then
 every $\mathbf{x} \in S$ can be written as
-$\mathbf{x} = a_1\mathbf{v}_1 + \cdots + a_k\mathbf{v}_k$ in only one way. At
+$\mathbf{x} = a\_1\mathbf{v}\_1 + \cdots + a\_k\mathbf{v}\_k$ in only one way. At
 least one representation exists because the basis spans $S$. If two
-representations existed with coefficients $a_i$ and $b_i$, subtracting them
-would give $\sum_i (a_i - b_i)\\,\mathbf{v}_i = \mathbf{0}$, and independence
-forces $a_i = b_i$ for every $i$.
+representations existed with coefficients $a\_i$ and $b\_i$, subtracting them
+would give $\sum\_i (a\_i - b\_i)\\,\mathbf{v}\_i = \mathbf{0}$, and independence
+forces $a\_i = b\_i$ for every $i$.
 
 Once we fix a basis, a $k$-dimensional subspace behaves just like
 $\mathbb{R}^k$: each point is uniquely named by its coefficient tuple
-$(a_1, \ldots, a_k)$. For our line fit, those coordinates are simply the
+$(a\_1, \ldots, a\_k)$. For our line fit, those coordinates are simply the
 intercept $C$ and the slope $D$.
 
 #### Projection onto a Subspace <a id="projection-onto-a-subspace" name="projection-onto-a-subspace"></a>
@@ -466,15 +466,15 @@ Figure: Least squares as projection: the measurements $\mathbf{y}=(6, 0, 0)$… 
 
 To state and prove the general result cleanly, it helps to choose a basis whose
 vectors are mutually orthogonal and have unit length. A basis
-$\mathbf{q}_1, \ldots, \mathbf{q}_k$ of a subspace $S \subseteq \mathbb{R}^n$
-is *orthonormal* when every vector satisfies $\\|\mathbf{q}_i\\| = 1$ and
-distinct vectors satisfy $\mathbf{q}_i\cdot\mathbf{q}_j = 0$. Every finite
+$\mathbf{q}\_1, \ldots, \mathbf{q}\_k$ of a subspace $S \subseteq \mathbb{R}^n$
+is *orthonormal* when every vector satisfies $\\|\mathbf{q}\_i\\| = 1$ and
+distinct vectors satisfy $\mathbf{q}\_i\cdot\mathbf{q}\_j = 0$. Every finite
 spanning list admits such a basis: [Gram–Schmidt and QR](#subsec_mdl-gram-schmidt) constructs
 one using nothing more than projection onto a line. If we place these basis
 vectors as the columns of an $n \times k$ matrix $\mathbf{Q}$, orthonormality
-takes the compact form $\mathbf{Q}^\top\mathbf{Q} = \mathbf{I}_k$, because
+takes the compact form $\mathbf{Q}^\top\mathbf{Q} = \mathbf{I}\_k$, because
 entry $(i, j)$ of $\mathbf{Q}^\top\mathbf{Q}$ is
-$\mathbf{q}_i\cdot\mathbf{q}_j$. Throughout this chapter, we reserve the letter
+$\mathbf{q}\_i\cdot\mathbf{q}\_j$. Throughout this chapter, we reserve the letter
 $\mathbf{Q}$ for a matrix with orthonormal columns. The following proposition
 is the workhorse result that the rest of the chapter draws on most.
 
@@ -497,7 +497,7 @@ $$
  = \mathbf{0},
 $$
 
-so the residual is orthogonal to every column $\mathbf{q}_i$, and therefore to
+so the residual is orthogonal to every column $\mathbf{q}\_i$, and therefore to
 every linear combination of them. For (ii), take any $\mathbf{s} \in S$ and
 write
 $\mathbf{x} - \mathbf{s} = (\mathbf{x} - \mathbf{P}\mathbf{x}) + (\mathbf{P}\mathbf{x} - \mathbf{s})$.
@@ -546,7 +546,7 @@ targets. Least squares seeks the coefficient vector $\mathbf{x}$ that minimizes
 the squared error:
 
 $$
-\min_{\mathbf{x}} \\|\mathbf{A}\mathbf{x} - \mathbf{y}\\|^2 .
+\min\_{\mathbf{x}} \\|\mathbf{A}\mathbf{x} - \mathbf{y}\\|^2 .
 $$
 
 <p align="right">(33.1.8)</p>
@@ -619,37 +619,37 @@ two linearly independent vectors, keep the direction of the first and subtract
 from the second its shadow along the first. By our projection proposition,
 whatever remains is orthogonal to the first vector.
 
-Let us carry this out on $\mathbf{a}_1 = (3, 4)$ and $\mathbf{a}_2 = (1, 0)$.
-Normalizing $\mathbf{a}_1$ gives $\mathbf{q}_1 = \mathbf{a}_1/5 = (0.6, 0.8)$.
-The shadow of $\mathbf{a}_2$ onto $\mathbf{q}_1$ is
-$(\mathbf{q}_1\cdot\mathbf{a}_2)\\,\mathbf{q}_1 = 0.6\\,(0.6, 0.8) = (0.36, 0.48)$.
+Let us carry this out on $\mathbf{a}\_1 = (3, 4)$ and $\mathbf{a}\_2 = (1, 0)$.
+Normalizing $\mathbf{a}\_1$ gives $\mathbf{q}\_1 = \mathbf{a}\_1/5 = (0.6, 0.8)$.
+The shadow of $\mathbf{a}\_2$ onto $\mathbf{q}\_1$ is
+$(\mathbf{q}\_1\cdot\mathbf{a}\_2)\\,\mathbf{q}\_1 = 0.6\\,(0.6, 0.8) = (0.36, 0.48)$.
 Subtracting it leaves $(1, 0) - (0.36, 0.48) = (0.64, -0.48)$, a vector of
-length $0.8$ that is indeed orthogonal to $\mathbf{q}_1$
+length $0.8$ that is indeed orthogonal to $\mathbf{q}\_1$
 ($0.384 - 0.384 = 0$). Normalizing this remainder gives
-$\mathbf{q}_2 = (0.8, -0.6)$. Reading the steps in reverse writes each original
+$\mathbf{q}\_2 = (0.8, -0.6)$. Reading the steps in reverse writes each original
 vector in terms of the new orthonormal basis:
 
 $$
-\mathbf{a}_1 = 5\\,\mathbf{q}_1,
+\mathbf{a}\_1 = 5\\,\mathbf{q}\_1,
 \qquad
-\mathbf{a}_2 = 0.6\\,\mathbf{q}_1 + 0.8\\,\mathbf{q}_2 .
+\mathbf{a}\_2 = 0.6\\,\mathbf{q}\_1 + 0.8\\,\mathbf{q}\_2 .
 $$
 
 In matrix notation, this is $\mathbf{A} = \mathbf{Q}\mathbf{R}$, where
-$\mathbf{A} = [\mathbf{a}_1\ \mathbf{a}_2]$,
-$\mathbf{Q} = [\mathbf{q}_1\ \mathbf{q}_2]$, and
+$\mathbf{A} = [\mathbf{a}\_1\ \mathbf{a}\_2]$,
+$\mathbf{Q} = [\mathbf{q}\_1\ \mathbf{q}\_2]$, and
 $\mathbf{R} = \left(\begin{smallmatrix}5&0.6\\\\0&0.8\end{smallmatrix}\right)$
-collects the dot products $\mathbf{q}_i\cdot\mathbf{a}_j$. Notice why
-$\mathbf{R}$ is upper triangular: by construction, each $\mathbf{a}_j$ depends
-only on $\mathbf{q}_1, \ldots, \mathbf{q}_j$.
+collects the dot products $\mathbf{q}\_i\cdot\mathbf{a}\_j$. Notice why
+$\mathbf{R}$ is upper triangular: by construction, each $\mathbf{a}\_j$ depends
+only on $\mathbf{q}\_1, \ldots, \mathbf{q}\_j$.
 
 Extending this idea to any linearly independent list
-$\mathbf{a}_1, \ldots, \mathbf{a}_k$ gives the *Gram–Schmidt process*. We
-process the vectors in order: for each $\mathbf{a}_j$, subtract its projections
-[Eq. 33.1.2](#eq_mdl-projection) onto the unit vectors $\mathbf{q}_1, \ldots, \mathbf{q}_{j-1}$
-already constructed, and normalize the remainder to obtain $\mathbf{q}_j$. The
+$\mathbf{a}\_1, \ldots, \mathbf{a}\_k$ gives the *Gram–Schmidt process*. We
+process the vectors in order: for each $\mathbf{a}\_j$, subtract its projections
+[Eq. 33.1.2](#eq_mdl-projection) onto the unit vectors $\mathbf{q}\_1, \ldots, \mathbf{q}\_{j-1}$
+already constructed, and normalize the remainder to obtain $\mathbf{q}\_j$. The
 result is both an orthonormal basis for
-$\mathrm{span}(\mathbf{a}_1, \ldots, \mathbf{a}_k)$ and the *QR
+$\mathrm{span}(\mathbf{a}\_1, \ldots, \mathbf{a}\_k)$ and the *QR
 factorization* $\mathbf{A} = \mathbf{Q}\mathbf{R}$, where $\mathbf{Q}$ has
 orthonormal columns and $\mathbf{R}$ is upper triangular with positive diagonal
 entries. Linear independence is essential for the factorization, because a
@@ -761,13 +761,13 @@ $$
 $$
 
 **Proof.** Because the uniform distribution on the sphere is invariant under
-rotations, we may rotate coordinates so that $\mathbf{u} = \mathbf{e}_1$; then
-$\cos\theta = v_1$. The distribution is also unchanged by sign reversal
-$\mathbf{v} \mapsto -\mathbf{v}$, so $\mathbb{E}[v_1] = 0$. By symmetry, every
-coordinate has the same second moment $\mathbb{E}[v_i^2]$. Since
-$\sum_{i=1}^d v_i^2 = \\|\mathbf{v}\\|^2 = 1$, taking expectations yields
-$d\\,\mathbb{E}[v_1^2] = \mathbb{E}\bigl[\sum_{i=1}^d v_i^2\bigr] = 1$, and
-therefore $\textrm{Var}(\cos\theta) = \mathbb{E}[v_1^2] = 1/d$. The tail bound
+rotations, we may rotate coordinates so that $\mathbf{u} = \mathbf{e}\_1$; then
+$\cos\theta = v\_1$. The distribution is also unchanged by sign reversal
+$\mathbf{v} \mapsto -\mathbf{v}$, so $\mathbb{E}[v\_1] = 0$. By symmetry, every
+coordinate has the same second moment $\mathbb{E}[v\_i^2]$. Since
+$\sum\_{i=1}^d v\_i^2 = \\|\mathbf{v}\\|^2 = 1$, taking expectations yields
+$d\\,\mathbb{E}[v\_1^2] = \mathbb{E}\bigl[\sum\_{i=1}^d v\_i^2\bigr] = 1$, and
+therefore $\textrm{Var}(\cos\theta) = \mathbb{E}[v\_1^2] = 1/d$. The tail bound
 follows immediately from Chebyshev's inequality,
 $\Pr(|X - \mathbb{E}[X]| \ge \varepsilon) \le \textrm{Var}(X)/\varepsilon^2$
 ([Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob)).
@@ -860,20 +860,20 @@ pairs above that background.
 
 Dot-product attention ([Section 10.2](16_chapter_attention-01-queries-keys-and-values.md#sec_attention-scoring-functions)) scores a
 query $\mathbf{q} \in \mathbb{R}^d$ against keys
-$\mathbf{k}_1, \mathbf{k}_2, \ldots$ using
-$\mathbf{q}\cdot\mathbf{k}_j/\sqrt{d}$ and passes those scores through a
+$\mathbf{k}\_1, \mathbf{k}\_2, \ldots$ using
+$\mathbf{q}\cdot\mathbf{k}\_j/\sqrt{d}$ and passes those scores through a
 softmax (Vaswani et al., 2017). A brief variance calculation
 explains where the $\sqrt{d}$ comes from. Suppose all $2d$ entries of
 $\mathbf{q}$ and $\mathbf{k}$ are mutually independent with mean $0$ and
-variance $1$. Each product $q_i k_i$ then has mean $0$ and variance
-$\mathbb{E}[q_i^2]\\,\mathbb{E}[k_i^2] = 1$, and distinct terms are uncorrelated
+variance $1$. Each product $q\_i k\_i$ then has mean $0$ and variance
+$\mathbb{E}[q\_i^2]\\,\mathbb{E}[k\_i^2] = 1$, and distinct terms are uncorrelated
 because
-$\mathbb{E}[(q_i k_i)(q_j k_j)] = \mathbb{E}[q_i]\\,\mathbb{E}[k_i]\\,\mathbb{E}[q_j]\\,\mathbb{E}[k_j] = 0$
+$\mathbb{E}[(q\_i k\_i)(q\_j k\_j)] = \mathbb{E}[q\_i]\\,\mathbb{E}[k\_i]\\,\mathbb{E}[q\_j]\\,\mathbb{E}[k\_j] = 0$
 for $i \neq j$. The variances of the $d$ terms therefore add:
 
 $$
 \textrm{Var}(\mathbf{q}\cdot\mathbf{k})
- = \sum_{i=1}^d \textrm{Var}(q_i k_i) = d.
+ = \sum\_{i=1}^d \textrm{Var}(q\_i k\_i) = d.
 $$
 
 Thus the raw dot products have standard deviation $\sqrt{d}$, which grows with
@@ -932,13 +932,13 @@ Adjusting $b$ translates the hyperplane parallel to itself along $\mathbf{w}$
 without tilting it.
 
 How far is an arbitrary point $\mathbf{x}$ from the hyperplane? Pick any point
-$\mathbf{x}_0$ lying on the hyperplane, so $\mathbf{w}\cdot\mathbf{x}_0 = -b$.
+$\mathbf{x}\_0$ lying on the hyperplane, so $\mathbf{w}\cdot\mathbf{x}\_0 = -b$.
 The distance from $\mathbf{x}$ to the hyperplane is the signed length of the
-shadow of the displacement $\mathbf{x} - \mathbf{x}_0$ onto the normal
+shadow of the displacement $\mathbf{x} - \mathbf{x}\_0$ onto the normal
 $\mathbf{w}$, giving the *signed distance*
 
 $$
-\frac{\mathbf{w}\cdot(\mathbf{x} - \mathbf{x}_0)}{\\|\mathbf{w}\\|}
+\frac{\mathbf{w}\cdot(\mathbf{x} - \mathbf{x}\_0)}{\\|\mathbf{w}\\|}
  = \frac{\mathbf{w}\cdot\mathbf{x} + b}{\\|\mathbf{w}\\|}.
 $$
 
@@ -946,7 +946,7 @@ $$
 
 <a id="eq_mdl-signed-distance" name="eq_mdl-signed-distance"></a>
 
-Notice that $\mathbf{x}_0$ drops out completely: the signed distance depends
+Notice that $\mathbf{x}\_0$ drops out completely: the signed distance depends
 only on $\mathbf{x}$, $\mathbf{w}$, and $b$. It is positive on the side
 $\mathbf{w}$ points toward, negative on the opposite side, and zero on the
 hyperplane itself. In our planar example, the origin sits at signed distance
@@ -975,17 +975,17 @@ that maximizes the raw score must therefore constrain the scale of $\mathbf{w}$.
 Which hyperplane should we pick to separate two classes? The simplest rule
 requires no iterative training at all: assign $\mathbf{x}$ to the class whose
 mean lies closer. Remarkably, this rule is itself a single hyperplane. Let
-$\bar{\mathbf{x}}_0$ and $\bar{\mathbf{x}}_1$ denote the two class means.
+$\bar{\mathbf{x}}\_0$ and $\bar{\mathbf{x}}\_1$ denote the two class means.
 Expanding both squared distances, the quadratic term $\\|\mathbf{x}\\|^2$ cancels
 on both sides:
 
 $$
 \begin{aligned}
-\\|\mathbf{x} - \bar{\mathbf{x}}_1\\|^2 \lt  \\|\mathbf{x} - \bar{\mathbf{x}}_0\\|^2
-&\iff -2\\,\mathbf{x}\cdot\bar{\mathbf{x}}_1 + \\|\bar{\mathbf{x}}_1\\|^2
-      \lt  -2\\,\mathbf{x}\cdot\bar{\mathbf{x}}_0 + \\|\bar{\mathbf{x}}_0\\|^2 \\
-&\iff (\bar{\mathbf{x}}_1 - \bar{\mathbf{x}}_0)\cdot\mathbf{x}
-      - \tfrac12\bigl(\\|\bar{\mathbf{x}}_1\\|^2 - \\|\bar{\mathbf{x}}_0\\|^2\bigr) \gt  0.
+\\|\mathbf{x} - \bar{\mathbf{x}}\_1\\|^2 \lt  \\|\mathbf{x} - \bar{\mathbf{x}}\_0\\|^2
+&\iff -2\\,\mathbf{x}\cdot\bar{\mathbf{x}}\_1 + \\|\bar{\mathbf{x}}\_1\\|^2
+      \lt  -2\\,\mathbf{x}\cdot\bar{\mathbf{x}}\_0 + \\|\bar{\mathbf{x}}\_0\\|^2 \\
+&\iff (\bar{\mathbf{x}}\_1 - \bar{\mathbf{x}}\_0)\cdot\mathbf{x}
+      - \tfrac12\bigl(\\|\bar{\mathbf{x}}\_1\\|^2 - \\|\bar{\mathbf{x}}\_0\\|^2\bigr) \gt  0.
 \end{aligned}
 $$
 
@@ -994,9 +994,9 @@ $\\|\mathbf{a}\\|^2 - \\|\mathbf{c}\\|^2 = (\mathbf{a} - \mathbf{c})\cdot(\mathb
 the final inequality becomes $\mathbf{w}\cdot\mathbf{x} + b \gt  0$ with
 
 $$
-\mathbf{w} = \bar{\mathbf{x}}_1 - \bar{\mathbf{x}}_0,
+\mathbf{w} = \bar{\mathbf{x}}\_1 - \bar{\mathbf{x}}\_0,
 \qquad
-b = -\mathbf{w}\cdot\tfrac12\left(\bar{\mathbf{x}}_0 + \bar{\mathbf{x}}_1\right).
+b = -\mathbf{w}\cdot\tfrac12\left(\bar{\mathbf{x}}\_0 + \bar{\mathbf{x}}\_1\right).
 $$
 
 So "nearest mean" is just the perpendicular bisector hyperplane: its normal
@@ -1121,14 +1121,14 @@ hyperplane.
 
 A linear neural network layer runs many hyperplane tests in parallel. Entry $i$
 of the matrix-vector product $\mathbf{A}\mathbf{x}$ is the dot product of row
-$i$ of $\mathbf{A}$ with $\mathbf{x}$, a score $\mathbf{a}_i\cdot\mathbf{x}$
-against the normal $\mathbf{a}_i$, and adding a bias vector turns each entry
+$i$ of $\mathbf{A}$ with $\mathbf{x}$, a score $\mathbf{a}\_i\cdot\mathbf{x}$
+against the normal $\mathbf{a}\_i$, and adding a bias vector turns each entry
 into a hyperplane score. For instance, the ten-class softmax layer of
 [Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax) on Fashion-MNIST stores ten normals
-$\mathbf{w}_1, \ldots, \mathbf{w}_{10}$ and ten offsets. Because it predicts
+$\mathbf{w}\_1, \ldots, \mathbf{w}\_{10}$ and ten offsets. Because it predicts
 the class with the highest score, the decision boundary separating classes $i$
 and $j$ is the hyperplane
-$(\mathbf{w}_i - \mathbf{w}_j)\cdot\mathbf{x} + (b_i - b_j) = 0$ where their
+$(\mathbf{w}\_i - \mathbf{w}\_j)\cdot\mathbf{x} + (b\_i - b\_j) = 0$ where their
 two scores tie.
 
 To see this concretely, take our chapter's running matrix

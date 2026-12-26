@@ -1241,7 +1241,7 @@ Most of the book's notebooks require less than 8 GB of GPU memory and every sing
    and BF16 gradients, so that $S = 2N$ bytes enter the communication time
    ([Section 13.5](19_chapter_computational-performance.md#sec_multi_gpu)). Each GPU processes $b$ tokens per step, which
    costs $6Nb$ FLOPs ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)). Take the bus bandwidth
-   $1/\beta_\textrm{link}$ as the nominal per-direction rate, 450 GB/s for
+   $1/\beta\_\textrm{link}$ as the nominal per-direction rate, 450 GB/s for
    NVLink and 64 GB/s for PCIe, and let both nodes sustain 40% of the
    H100's 989 TFLOPS of dense BF16 compute. Assume that communication does
    not overlap with computation.
@@ -1253,7 +1253,7 @@ Most of the book's notebooks require less than 8 GB of GPU memory and every sing
        it ([Section 13.2](19_chapter_computational-performance.md#sec_hardware)). On each node, find the number of tokens per
        GPU and step at which communication takes as long as computation.
     1. Gradient accumulation ([Gradient Accumulation](19_chapter_computational-performance.md#subsec_mp-accumulation)) communicates
-       once every $N_{\textrm{accumulation}}$ microbatches. How does it
+       once every $N\_{\textrm{accumulation}}$ microbatches. How does it
        change the threshold you found, and what does it change about
        training?
 
@@ -1265,7 +1265,7 @@ Most of the book's notebooks require less than 8 GB of GPU memory and every sing
    billed too. Interruptions do not strike while a replacement starts, and
    the expected wall-clock time to finish is
 
-   $$\mathbb{E}[T_{\textrm{wall}}] = \left(e^{T/M} - 1\right)(M + R).$$
+   $$\mathbb{E}[T\_{\textrm{wall}}] = \left(e^{T/M} - 1\right)(M + R).$$
 
    Problem [Checkpoint interval](#ex_hosted-notebooks-checkpoint-interval)b of
    [Section 39.2](#sec_hosted_notebooks) derives the corresponding formula for a
@@ -1281,7 +1281,7 @@ Most of the book's notebooks require less than 8 GB of GPU memory and every sing
        problem [Checkpoint interval](#ex_hosted-notebooks-checkpoint-interval)a, where each
        write takes $\delta$ hours. An interruption loses only the work since
        the last checkpoint. Apply the formula for
-       $\mathbb{E}[T_{\textrm{wall}}]$ to one segment of length
+       $\mathbb{E}[T\_{\textrm{wall}}]$ to one segment of length
        $\tau + \delta$, and find the largest $q$ at which
        spot capacity is cheaper in expectation for $\delta = 2$ min,
        $R = 0.25$ h and $M = 24$, $8$, $4$, $2$ and $1$ h.
@@ -1573,8 +1573,8 @@ Hardware selection starts from the binding physical constraint: memory capacity 
    all earlier tokens as well as the weights, which is why the code that
    defines `bandwidth_gbs` charges an 8B model at 4 bits
    `active_gb = 4.5` GB per token. A model with $L$ layers and
-   $H_\textrm{kv}$ key-value heads of dimension $d_h$ stores
-   $2 L H_\textrm{kv} d_h$ values per token of context, one key and one
+   $H\_\textrm{kv}$ key-value heads of dimension $d\_h$ stores
+   $2 L H\_\textrm{kv} d\_h$ values per token of context, one key and one
    value per head and layer ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)). Llama 3.1 8B
    (Grattafiori et al., 2024) has 32 layers and 8
    key-value heads of dimension 128, and it keeps its cache in bf16.
@@ -1690,10 +1690,10 @@ Hardware selection starts from the binding physical constraint: memory capacity 
        configuration reads per token from its parameter counts and format,
        and plot the measured rates against the bound.
     1. Fit the model
-       $1/\textrm{rate} = t_0 + \textrm{bytes}/(\eta \beta)$, with $\beta$
+       $1/\textrm{rate} = t\_0 + \textrm{bytes}/(\eta \beta)$, with $\beta$
        the bandwidth of the first sub-problem, to estimate the fraction
        $\eta$ of the bandwidth that decoding achieves and a fixed time
-       $t_0$ per token. Which configurations deviate most from the fit,
+       $t\_0$ per token. Which configurations deviate most from the fit,
        and why?
     1. Predict the decode rate of one configuration that the fit did not
        use, and of one configuration at a context of 16K tokens, adding
@@ -1945,12 +1945,12 @@ prefer safetensors, review remote code, and record its license and parent.
    of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) to pairwise votes
    (Chiang et al., 2024) and reports the scores on the Elo
    scale. Ignoring ties, model A then beats model B with probability
-   $$P(A \succ B) = \frac{1}{1 + 10^{-(R_A - R_B)/400}},$$
-   where $R_A$ and $R_B$ are the reported scores.
-    1. Compute this probability for score gaps $R_A - R_B$ of 10, 20, 50,
+   $$P(A \succ B) = \frac{1}{1 + 10^{-(R\_A - R\_B)/400}},$$
+   where $R\_A$ and $R\_B$ are the reported scores.
+    1. Compute this probability for score gaps $R\_A - R\_B$ of 10, 20, 50,
        and 100 points.
-    1. Linearize $P(A \succ B)$ around $R_A = R_B$, and show that a gap
-       $R_A - R_B$ estimated from $v$ independent votes between two models
+    1. Linearize $P(A \succ B)$ around $R\_A = R\_B$, and show that a gap
+       $R\_A - R\_B$ estimated from $v$ independent votes between two models
        of similar strength has a standard error of about $347/\sqrt{v}$
        points. How many votes are needed before a 20-point gap lies two
        standard errors from zero?
@@ -2129,7 +2129,7 @@ to the fastest links.
 One identity holds on every rung. The batch size that the optimizer sees is
 
 $$
-B_{\textrm{global}} = B_{\textrm{device}} \cdot N_{\textrm{ranks}} \cdot N_{\textrm{accumulation}},
+B\_{\textrm{global}} = B\_{\textrm{device}} \cdot N\_{\textrm{ranks}} \cdot N\_{\textrm{accumulation}},
 $$
 
 <p align="right">(39.6.1)</p>
@@ -2321,27 +2321,27 @@ Distributed training partitions the batch, the training state, the layers, or th
    tokens and a global batch of $2^{22} \approx 4.2$ million tokens, that
    is, 1,024 sequences per optimizer step. Each GPU holds at most 4
    sequences per microbatch.
-    1. For $N_{\textrm{ranks}} \in \\{32, 64, 128, 256\\}$, choose
-       $B_{\textrm{device}}$ and $N_{\textrm{accumulation}}$ in
+    1. For $N\_{\textrm{ranks}} \in \\{32, 64, 128, 256\\}$, choose
+       $B\_{\textrm{device}}$ and $N\_{\textrm{accumulation}}$ in
        [Eq. 39.6.1](#eq_global_batch) so that the global batch stays at 1,024
        sequences with as few accumulation steps as possible. What is the
        largest world size that can train with this global batch under data
        parallelism alone?
-    1. Let a microbatch of 4 sequences take time $t_{\textrm{mb}}$, and let
+    1. Let a microbatch of 4 sequences take time $t\_{\textrm{mb}}$, and let
        the gradient all-reduce at the end of each optimizer step take time
-       $t_{\textrm{ar}}$, without overlap. Write the time per optimizer step
+       $t\_{\textrm{ar}}$, without overlap. Write the time per optimizer step
        and the tokens per second per GPU as functions of
-       $N_{\textrm{ranks}}$. For $t_{\textrm{ar}} = 2t_{\textrm{mb}}$, by
+       $N\_{\textrm{ranks}}$. For $t\_{\textrm{ar}} = 2t\_{\textrm{mb}}$, by
        what factor does the time to train on a fixed number of tokens
        shrink when the world size doubles from 32 to 64, and from 128 to
        256? What limits the speedup as the world size grows?
     1. A colleague moves the job from 64 to 128 GPUs and keeps
-       $B_{\textrm{device}}$ and $N_{\textrm{accumulation}}$. How do the
+       $B\_{\textrm{device}}$ and $N\_{\textrm{accumulation}}$. How do the
        global batch and the number of optimizer steps for a fixed number of
        tokens change? For adaptive methods such as Adam,
        [Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size) scales the learning rate with the square
-       root of the batch, $\eta(b) = \sqrt{b/b_0}\\,\eta_0$, where $\eta_0$
-       is tuned at batch size $b_0$. Which learning rate does this rule
+       root of the batch, $\eta(b) = \sqrt{b/b\_0}\\,\eta\_0$, where $\eta\_0$
+       is tuned at batch size $b\_0$. Which learning rate does this rule
        suggest if the larger batch is kept, and what happens to a warmup
        that is specified in steps?
 
@@ -2415,7 +2415,7 @@ Distributed training partitions the batch, the training state, the layers, or th
        the optimization?
 
 1. <a id="ex_training-systems-elastic-resume" name="ex_training-systems-elastic-resume"></a>**Resumption on fewer workers.** ● A job trains with FSDP on 64 ranks with
-   $B_{\textrm{device}} = 4$ sequences and $N_{\textrm{accumulation}} = 4$,
+   $B\_{\textrm{device}} = 4$ sequences and $N\_{\textrm{accumulation}} = 4$,
    writes sharded checkpoints, and must resume on 48 ranks after losing two
    nodes.
     1. Sort the contents of a resumable checkpoint, as listed in
@@ -2423,8 +2423,8 @@ Distributed training partitions the batch, the training state, the layers, or th
        every rank and state that differs between ranks. For each per-rank
        item, state what the restore must do when the number of ranks
        changes.
-    1. Show that no choice of $B_{\textrm{device}}$ and
-       $N_{\textrm{accumulation}}$ on 48 ranks reproduces the global batch
+    1. Show that no choice of $B\_{\textrm{device}}$ and
+       $N\_{\textrm{accumulation}}$ on 48 ranks reproduces the global batch
        of 1,024 sequences. Compare two remedies, a different global batch
        and unequal microbatches across the ranks, by what each changes
        about the optimization and what each requires of the loss
@@ -2435,8 +2435,8 @@ Distributed training partitions the batch, the training state, the layers, or th
 
 1. <a id="ex_training-systems-pipeline-schedules" name="ex_training-systems-pipeline-schedules"></a>[extended] **Pipeline schedules.** ●● A pipeline of $p$ stages trains on
    $m$ microbatches per optimizer step. The forward pass of one microbatch
-   through one stage takes time $t_f$, and its backward pass takes
-   $t_b = 2t_f$. A stage can run the forward pass of microbatch $j$ once the
+   through one stage takes time $t\_f$, and its backward pass takes
+   $t\_b = 2t\_f$. A stage can run the forward pass of microbatch $j$ once the
    previous stage has finished it, and the backward pass of $j$ once the
    next stage has finished its backward pass of $j$. A stage holds the
    activations of $j$ from its forward pass until its backward pass. GPipe
@@ -2445,7 +2445,7 @@ Distributed training partitions the batch, the training state, the layers, or th
    Narayanan et al. (2021) runs a few warm-up forward
    passes and then alternates one forward and one backward pass. The
    bubble fraction of a schedule is its step time minus the ideal time
-   $m(t_f + t_b)$, divided by the ideal time.
+   $m(t\_f + t\_b)$, divided by the ideal time.
     1. Write a simulator that takes the order of the operations on each
        stage, runs each operation as soon as its stage is free and its
        inputs are ready, and returns the step time and, for each stage, the
@@ -2697,8 +2697,8 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
 ### Exercises <a id="exercises-7" name="exercises-7"></a>
 
 1. <a id="ex_model-serving-batch-limits" name="ex_model-serving-batch-limits"></a>**Batch size limits.** The command `vllm serve Qwen/Qwen3-8B` serves a
-   model with $L = 36$ layers and $H_\textrm{kv} = 8$ key--value heads of
-   dimension $d_h = 128$, whose bf16 weights occupy $B_w = 16.4$ GB. Its
+   model with $L = 36$ layers and $H\_\textrm{kv} = 8$ key--value heads of
+   dimension $d\_h = 128$, whose bf16 weights occupy $B\_w = 16.4$ GB. Its
    cache is stored in bf16 as well. Serve it on an H100 SXM, whose memory bandwidth is $\beta = 3.35$ TB/s and whose dense
    bf16 rate is 989 TFLOP/s ([Table: Four widely deployed GPUs](19_chapter_computational-performance.md#tab_gpu_specs)).
    A decode step reads the weights once for the whole batch and the cache
@@ -2706,13 +2706,13 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
    tokens, the step, and hence the time per output token of every
    sequence, takes about
 
-   $$t(b) = \frac{B_w + b\\, n\\, B_\textrm{kv}}{\beta},$$
+   $$t(b) = \frac{B\_w + b\\, n\\, B\_\textrm{kv}}{\beta},$$
 
-   where $B_\textrm{kv}$ is the cache size per token.
+   where $B\_\textrm{kv}$ is the cache size per token.
     1. Every layer stores one key and one value vector per key--value head
-       and token, so $B_\textrm{kv} = 2 \cdot L \cdot H_\textrm{kv} \cdot
-       d_h \cdot (\textrm{bytes per element})$ ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)).
-       Compute $B_\textrm{kv}$. Evaluate the TPOT and the throughput
+       and token, so $B\_\textrm{kv} = 2 \cdot L \cdot H\_\textrm{kv} \cdot
+       d\_h \cdot (\textrm{bytes per element})$ ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)).
+       Compute $B\_\textrm{kv}$. Evaluate the TPOT and the throughput
        $b / t(b)$ at $n = 2048$ for
        $b \in \\{1, 8, 64, 256\\}$. Which value does the throughput approach
        as $b$ grows, and which term of $t(b)$ sets it? Count 2 FLOPs per
@@ -2786,12 +2786,12 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
 
 1. <a id="ex_model-serving-arrivals" name="ex_model-serving-arrivals"></a>[code] **Arrivals and a memory budget.** ● Extend the cell that builds
    `timeline` into a simulator in which time advances in decode steps.
-   Request $i$ arrives at step $a_i$, has a prompt of $P_i$ tokens, and
-   generates $T_i$ tokens, one per step from the step of its admission on.
+   Request $i$ arrives at step $a\_i$, has a prompt of $P\_i$ tokens, and
+   generates $T\_i$ tokens, one per step from the step of its admission on.
    The server runs at most 64 sequences and holds at most 32,768 tokens of
    cache, and a sequence holds its prompt plus the tokens generated so far.
    Draw the arrivals from a Poisson process with $\lambda$ requests per
-   step, draw $P_i$ uniformly from 100 to 1,000, and let $T_i$ be one plus
+   step, draw $P\_i$ uniformly from 100 to 1,000, and let $T\_i$ be one plus
    an exponential variable with mean 200, rounded down and capped at
    `max_tokens = 1024`. Measure the time to first token in steps, from the
    arrival to the first generated token.
@@ -2813,7 +2813,7 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
        and run both admission rules at $\lambda = 0.2$. Compare this order
        with first come, first served on the p95 TTFT of all requests and on
        that of the 5% of requests with the longest outputs.
-    1. A server knows `max_tokens` but not $T_i$. What could it order the
+    1. A server knows `max_tokens` but not $T\_i$. What could it order the
        queue by instead, and how much of the gain of the third sub-problem
        would you expect it to keep?
 
@@ -2824,11 +2824,11 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
    $\min(1, p(x) / q(x))$. After a rejection, the token is drawn instead
    from the residual distribution
 
-   $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum_{x'} \max(0, p(x') - q(x'))}.$$
+   $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum\_{x'} \max(0, p(x') - q(x'))}.$$
 
     1. Show that the emitted token is distributed according to $p$, and
        that the probability of acceptance is
-       $\beta = \sum_x \min(p(x), q(x))$.
+       $\beta = \sum\_x \min(p(x), q(x))$.
     1. In every round, the draft proposes $\gamma$ tokens one after
        another, and one pass of the target scores all of them. The target
        emits the accepted tokens up to the first rejection and then one
@@ -2860,7 +2860,7 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
    and the notation of exercise [Batch size limits](#ex_model-serving-batch-limits),
    the step takes
 
-   $$t_\textrm{step} = \max\left(\frac{2N(p + b)}{F}, \frac{B_w + K B_\textrm{kv}}{\beta}\right),$$
+   $$t\_\textrm{step} = \max\left(\frac{2N(p + b)}{F}, \frac{B\_w + K B\_\textrm{kv}}{\beta}\right),$$
 
    which ignores the FLOPs of the attention scores. Requests arrive as a
    Poisson process at $\lambda$ requests per second, with prompts uniform
@@ -2869,7 +2869,7 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
    request counts toward goodput when its TTFT is at most 1 s and its
    TPOT, the mean time between its output tokens, is at most 50 ms.
     1. Prefill every admitted prompt in full within one step. Estimate the
-       saturation rate from $t_\textrm{step}$ before you simulate. Then
+       saturation rate from $t\_\textrm{step}$ before you simulate. Then
        sweep $\lambda$ from light load to well beyond saturation, and plot
        the throughput and the goodput in requests per second. At which rate
        does goodput peak, and how does it compare with your estimate?
@@ -3220,13 +3220,13 @@ A single Markdown source per section generates the website, PDFs, per-framework 
        and the error rate with (b).
     1. Treat one run as a channel from $\\{\text{good}, \text{bad}\\}$ to
        $\\{\text{pass}, \text{fail}\\}$ and compute its capacity
-       $C = \max_{p(x)} I(X; Y)$, the largest mutual information between
+       $C = \max\_{p(x)} I(X; Y)$, the largest mutual information between
        input and output over all input distributions
        ([Section 37.6](34_chapter_mdl-information-theory-05-mutual-information.md#sec_mdl-mutual-information)). Each run reveals at most
        $C$ bits about $k$, even when the tests are chosen adaptively.
        Fano's inequality states that an estimate $\hat k$ computed from the
-       runs, with error probability $P_e = P(\hat k \neq k)$, satisfies
-       $H_b(P_e) + P_e \log_2 63 \geq H(k \mid \text{runs})$, where $H_b$ is
+       runs, with error probability $P\_e = P(\hat k \neq k)$, satisfies
+       $H\_b(P\_e) + P\_e \log\_2 63 \geq H(k \mid \text{runs})$, where $H\_b$ is
        the binary entropy. Use it to bound from below the mean number of
        runs of any strategy that names $k$ with probability at least 0.95.
        How close does (c) come?

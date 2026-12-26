@@ -191,7 +191,7 @@ Optimization theory ties each question to the geometry of the objective. The
 steepest curvature sets the largest safe step size; the ratio of the steepest
 curvature to the flattest sets the iteration count; and convexity decides
 whether a stationary point is globally optimal. Throughout this chapter, we
-return to the narrow bowl $\tfrac12(x_1^2 + 1000\\,x_2^2)$, which is a thousand
+return to the narrow bowl $\tfrac12(x\_1^2 + 1000\\,x\_2^2)$, which is a thousand
 times steeper in one direction than in the other: a step size that stays safe
 along the steep wall barely nudges the iterate along the flat valley. While
 [Chapter 9](15_chapter_optimization.md#chap_optimization) focuses on practice and measurement, this chapter

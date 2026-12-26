@@ -36,14 +36,14 @@ import itertools
 Given an independent pair $(x, x')$ with $x \sim p$ and $x' \sim q$, the *relativistic pairing* objective (RpGAN, Jolicoeur-Martineau (2019); Jolicoeur-Martineau (2020)) models the probability that $x$ is more realistic than $x'$ via the Bradley–Terry likelihood $\sigma(D(x) - D(x'))$ (Bradley & Terry, 1952):
 
 $$
-\Phi(D) \\;=\\; \mathbb{E}_{x \sim p,\\; x' \sim q}\big[\log \sigma\big(D(x) - D(x')\big)\big].
+\Phi(D) \\;=\\; \mathbb{E}\_{x \sim p,\\; x' \sim q}\big[\log \sigma\big(D(x) - D(x')\big)\big].
 $$
 
 <p align="right">(16.3.1)</p>
 
 <a id="eq_gan_rp" name="eq_gan_rp"></a>
 
-The critic maximizes $\Phi(D)$ (minimizes $-\Phi(D)$). On a minibatch, `rpgan_loss_D` averages $-\log \sigma(D(x_i) - D(x'_i)) = \mathrm{softplus}(D(x'_i) - D(x_i))$ over aligned pairs $(x_i, x'_i)$, while `rpgan_loss_G` implements the non-saturating generator loss by swapping the arguments:
+The critic maximizes $\Phi(D)$ (minimizes $-\Phi(D)$). On a minibatch, `rpgan_loss_D` averages $-\log \sigma(D(x\_i) - D(x'\_i)) = \mathrm{softplus}(D(x'\_i) - D(x\_i))$ over aligned pairs $(x\_i, x'\_i)$, while `rpgan_loss_G` implements the non-saturating generator loss by swapping the arguments:
 
 <a id="relativistic-the-bradley-terry-critic" name="relativistic-the-bradley-terry-critic"></a>
 
@@ -76,8 +76,8 @@ In the single-sample log-loss objective, maximizing $V(D)$ decoupled pointwise a
 $$
 \begin{aligned}
 \frac{\delta \Phi}{\delta D(t)}
-&= p(t)\\, \mathbb{E}_{x' \sim q}\big[\sigma(D(x') - D(t))\big] \\
-&\quad - q(t)\\, \mathbb{E}_{x \sim p}\big[\sigma(D(t) - D(x))\big].
+&= p(t)\\, \mathbb{E}\_{x' \sim q}\big[\sigma(D(x') - D(t))\big] \\
+&\quad - q(t)\\, \mathbb{E}\_{x \sim p}\big[\sigma(D(t) - D(x))\big].
 \end{aligned}
 $$
 
@@ -91,14 +91,14 @@ Evaluating at $D = \lambda = \log \rho$ (where $\rho = p/q$) gives $\sigma(\lamb
 
 #### A Two-State Example <a id="a-two-state-example" name="a-two-state-example"></a>
 
-To see how the optimal value of $\Phi(D)$ relates to the Jensen–Shannon divergence, consider a two-state space $\\{0, 1\\}$ with $p = (0.8, 0.2)$ and $q = (0.2, 0.8)$. An ordered pair $(a_1, a_2)$ drawn with the real sample first follows the product distribution $P(a_1, a_2) = p(a_1)q(a_2)$, whereas a pair with the real sample second follows $Q(a_1, a_2) = q(a_1)p(a_2)$:
+To see how the optimal value of $\Phi(D)$ relates to the Jensen–Shannon divergence, consider a two-state space $\\{0, 1\\}$ with $p = (0.8, 0.2)$ and $q = (0.2, 0.8)$. An ordered pair $(a\_1, a\_2)$ drawn with the real sample first follows the product distribution $P(a\_1, a\_2) = p(a\_1)q(a\_2)$, whereas a pair with the real sample second follows $Q(a\_1, a\_2) = q(a\_1)p(a\_2)$:
 
-| pair $(a_1, a_2)$ | $(0, 0)$ | $(1, 1)$ | $(0, 1)$ | $(1, 0)$ |
+| pair $(a\_1, a\_2)$ | $(0, 0)$ | $(1, 1)$ | $(0, 1)$ | $(1, 0)$ |
 |:--|:--|:--|:--|:--|
 | $P = p \otimes q$ (real first) | 0.16 | 0.16 | 0.64 | 0.04 |
 | $Q = q \otimes p$ (real second) | 0.16 | 0.16 | 0.04 | 0.64 |
 
-Tied pairs $(0, 0)$ and $(1, 1)$ carry no information about which element is real, while mixed pairs $(0, 1)$ and $(1, 0)$ identify the real element with posterior probability $0.64/(0.64 + 0.04) = 16/17 \approx 0.94$ (compared to $0.80$ from observing a single sample). At the optimal score difference $d = D^\star(0) - D^\star(1) = \lambda(0) - \lambda(1) = \log 16$, the gain over random guessing ($\Phi(0) = -\log 2$) is $\sup_D \Phi(D) + \log 2 = 0.68\big(\log 2 - H_b(\tfrac{1}{17})\big) \approx 0.319$ nats—which is $1.66\times$ larger than $\mathrm{JS}(p, q) = \log 2 - H_b(0.8) \approx 0.193$ nats, and exactly equal to $\mathrm{JS}(P, Q)$ between the two pair distributions $P$ and $Q$:
+Tied pairs $(0, 0)$ and $(1, 1)$ carry no information about which element is real, while mixed pairs $(0, 1)$ and $(1, 0)$ identify the real element with posterior probability $0.64/(0.64 + 0.04) = 16/17 \approx 0.94$ (compared to $0.80$ from observing a single sample). At the optimal score difference $d = D^\star(0) - D^\star(1) = \lambda(0) - \lambda(1) = \log 16$, the gain over random guessing ($\Phi(0) = -\log 2$) is $\sup\_D \Phi(D) + \log 2 = 0.68\big(\log 2 - H\_b(\tfrac{1}{17})\big) \approx 0.319$ nats—which is $1.66\times$ larger than $\mathrm{JS}(p, q) = \log 2 - H\_b(0.8) \approx 0.193$ nats, and exactly equal to $\mathrm{JS}(P, Q)$ between the two pair distributions $P$ and $Q$:
 
 <a id="relativistic-two-atoms-by-hand" name="relativistic-two-atoms-by-hand"></a>
 
@@ -121,31 +121,31 @@ print(f'JS(p, q) = {js(p, q):.3f}   JS(P, Q) = {js(P.ravel(), Q.ravel()):.3f}   
 
 #### Lifting to Product Measures <a id="lifting-to-product-measures" name="lifting-to-product-measures"></a>
 
-We can prove this equivalence in general by viewing the ordered pair $(a_1, a_2) \in \mathcal{X} \times \mathcal{X}$ as a single observation drawn either from $P = p \otimes q$ (real first) or from $Q = q \otimes p$ (real second), and considering the standard log-loss objective of [Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan) on $\mathcal{X} \times \mathcal{X}$ with a pair critic $\mathcal{D}(a_1, a_2)$:
+We can prove this equivalence in general by viewing the ordered pair $(a\_1, a\_2) \in \mathcal{X} \times \mathcal{X}$ as a single observation drawn either from $P = p \otimes q$ (real first) or from $Q = q \otimes p$ (real second), and considering the standard log-loss objective of [Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan) on $\mathcal{X} \times \mathcal{X}$ with a pair critic $\mathcal{D}(a\_1, a\_2)$:
 
 $$
 \begin{aligned}
-V_{P,Q}(\mathcal{D})
-&= \mathbb{E}_{(a_1, a_2) \sim P}\big[\log \sigma(\mathcal{D}(a_1, a_2))\big] \\
-&\quad + \mathbb{E}_{(a_1, a_2) \sim Q}\big[\log \sigma(-\mathcal{D}(a_1, a_2))\big].
+V\_{P,Q}(\mathcal{D})
+&= \mathbb{E}\_{(a\_1, a\_2) \sim P}\big[\log \sigma(\mathcal{D}(a\_1, a\_2))\big] \\
+&\quad + \mathbb{E}\_{(a\_1, a\_2) \sim Q}\big[\log \sigma(-\mathcal{D}(a\_1, a\_2))\big].
 \end{aligned}
 $$
 
 **Lemma (Lifting to Product Space).** *Let $P = p \otimes q$ and $Q = q \otimes p$. Then:*
 
-1. *The log density ratio on the product space separates additively: $\log \frac{dP}{dQ}(a_1, a_2) = \lambda(a_1) - \lambda(a_2)$.*
-2. *Every antisymmetric difference critic $\mathcal{D}(a_1, a_2) = D(a_1) - D(a_2)$ satisfies $V_{P,Q}(\mathcal{D}) = 2\\,\Phi(D)$.*
-3. *Restricting $\mathcal{D}$ to difference critics $D(a_1) - D(a_2)$ does not reduce the supremum: $\sup_{\mathcal{D}} V_{P,Q}(\mathcal{D}) = \sup_{D} V_{P,Q}\big(D(a_1) - D(a_2)\big)$.*
+1. *The log density ratio on the product space separates additively: $\log \frac{dP}{dQ}(a\_1, a\_2) = \lambda(a\_1) - \lambda(a\_2)$.*
+2. *Every antisymmetric difference critic $\mathcal{D}(a\_1, a\_2) = D(a\_1) - D(a\_2)$ satisfies $V\_{P,Q}(\mathcal{D}) = 2\\,\Phi(D)$.*
+3. *Restricting $\mathcal{D}$ to difference critics $D(a\_1) - D(a\_2)$ does not reduce the supremum: $\sup\_{\mathcal{D}} V\_{P,Q}(\mathcal{D}) = \sup\_{D} V\_{P,Q}\big(D(a\_1) - D(a\_2)\big)$.*
 
-**Proof.** (1) follows immediately from $\frac{dP}{dQ}(a_1, a_2) = \frac{p(a_1)q(a_2)}{q(a_1)p(a_2)} = \frac{\rho(a_1)}{\rho(a_2)}$. For (2), under $Q$ we have $(a_1, a_2) \sim q \otimes p$ and $-\mathcal{D}(a_1, a_2) = D(a_2) - D(a_1)$, so both expectations in $V_{P,Q}(\mathcal{D})$ equal $\Phi(D)$. For (3), the unconstrained maximizer of $V_{P,Q}(\mathcal{D})$ is $\mathcal{D}^\star(a_1, a_2) = \log \frac{dP}{dQ}(a_1, a_2)$, which by (1) already has the difference form $\lambda(a_1) - \lambda(a_2)$. $\blacksquare$
+**Proof.** (1) follows immediately from $\frac{dP}{dQ}(a\_1, a\_2) = \frac{p(a\_1)q(a\_2)}{q(a\_1)p(a\_2)} = \frac{\rho(a\_1)}{\rho(a\_2)}$. For (2), under $Q$ we have $(a\_1, a\_2) \sim q \otimes p$ and $-\mathcal{D}(a\_1, a\_2) = D(a\_2) - D(a\_1)$, so both expectations in $V\_{P,Q}(\mathcal{D})$ equal $\Phi(D)$. For (3), the unconstrained maximizer of $V\_{P,Q}(\mathcal{D})$ is $\mathcal{D}^\star(a\_1, a\_2) = \log \frac{dP}{dQ}(a\_1, a\_2)$, which by (1) already has the difference form $\lambda(a\_1) - \lambda(a\_2)$. $\blacksquare$
 
-(Note that Property 3 relies specifically on the logarithmic link of the logistic payoff; for other payoffs such as least squares, the optimal pair critic is a nonlinear function of $\lambda(a_1) - \lambda(a_2)$ that is not additively separable; see Exercise [Separability of the pair critic](#ex_relativistic-separability-choice-loss-replace).)
+(Note that Property 3 relies specifically on the logarithmic link of the logistic payoff; for other payoffs such as least squares, the optimal pair critic is a nonlinear function of $\lambda(a\_1) - \lambda(a\_2)$ that is not additively separable; see Exercise [Separability of the pair critic](#ex_relativistic-separability-choice-loss-replace).)
 
-**Theorem.** *The calibrated pairing divergence $d_{\mathrm{Rp}}(p, q) := \sup_D \Phi(D) + \log 2$ satisfies*
+**Theorem.** *The calibrated pairing divergence $d\_{\mathrm{Rp}}(p, q) := \sup\_D \Phi(D) + \log 2$ satisfies*
 
 $$
 \begin{aligned}
-d_{\mathrm{Rp}}(p, q)
+d\_{\mathrm{Rp}}(p, q)
 &= \mathrm{JS}\big(p \otimes q,\\; q \otimes p\big) \\
 &= H\Big(\tfrac{1}{2}\big(p \otimes q + q \otimes p\big)\Big) - H(p) - H(q).
 \end{aligned}
@@ -155,14 +155,14 @@ $$
 
 <a id="eq_gan_rp_value" name="eq_gan_rp_value"></a>
 
-**Proof.** Combining Parts 2 and 3 of the Lifting Lemma with the Jensen–Shannon minimax identity $\sup_{\mathcal{D}} V_{P,Q}(\mathcal{D}) = 2\\,\mathrm{JS}(P, Q) - 2\log 2$ ([Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan)) gives $2\sup_D \Phi(D) = \sup_{\mathcal{D}} V_{P,Q}(\mathcal{D}) = 2\\,\mathrm{JS}(P, Q) - 2\log 2$, proving the first equality. Applying the entropy-gap identity $\mathrm{JS}(P, Q) = H(\tfrac{1}{2}(P + Q)) - \tfrac{1}{2}(H(P) + H(Q))$ ([Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan)) and using $H(p \otimes q) = H(q \otimes p) = H(p) + H(q)$ yields the second equality. $\blacksquare$
+**Proof.** Combining Parts 2 and 3 of the Lifting Lemma with the Jensen–Shannon minimax identity $\sup\_{\mathcal{D}} V\_{P,Q}(\mathcal{D}) = 2\\,\mathrm{JS}(P, Q) - 2\log 2$ ([Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan)) gives $2\sup\_D \Phi(D) = \sup\_{\mathcal{D}} V\_{P,Q}(\mathcal{D}) = 2\\,\mathrm{JS}(P, Q) - 2\log 2$, proving the first equality. Applying the entropy-gap identity $\mathrm{JS}(P, Q) = H(\tfrac{1}{2}(P + Q)) - \tfrac{1}{2}(H(P) + H(Q))$ ([Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan)) and using $H(p \otimes q) = H(q \otimes p) = H(p) + H(q)$ yields the second equality. $\blacksquare$
 
 Substituting $D^\star = \lambda$ directly into [Eq. 16.3.1](#eq_gan_rp) also yields the explicit expectation form:
 
 $$
 \begin{aligned}
-d_{\mathrm{Rp}}(p, q)
-&= \log 2 - \mathbb{E}_{x \sim p,\\; x' \sim q}\Big[\log\Big(1 + \frac{q(x)\\, p(x')}{p(x)\\, q(x')}\Big)\Big],
+d\_{\mathrm{Rp}}(p, q)
+&= \log 2 - \mathbb{E}\_{x \sim p,\\; x' \sim q}\Big[\log\Big(1 + \frac{q(x)\\, p(x')}{p(x)\\, q(x')}\Big)\Big],
 \end{aligned}
 $$
 
@@ -170,11 +170,11 @@ $$
 
 <a id="eq_gan_rp_explicit" name="eq_gan_rp_explicit"></a>
 
-and the mutual-information identity $\mathrm{JS}(P, Q) = I((a_1, a_2); y)$ ([Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan)) on the pair space shows that for a randomly ordered pair $(a_1, a_2)$ with ordering label $y \in \\{0, 1\\}$,
+and the mutual-information identity $\mathrm{JS}(P, Q) = I((a\_1, a\_2); y)$ ([Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan)) on the pair space shows that for a randomly ordered pair $(a\_1, a\_2)$ with ordering label $y \in \\{0, 1\\}$,
 
 $$
 \begin{aligned}
-d_{\mathrm{Rp}}(p, q) &= I\big((a_1, a_2);\\, y\big) = \log 2 - H\big(y \mid a_1, a_2\big).
+d\_{\mathrm{Rp}}(p, q) &= I\big((a\_1, a\_2);\\, y\big) = \log 2 - H\big(y \mid a\_1, a\_2\big).
 \end{aligned}
 $$
 
@@ -184,25 +184,25 @@ $$
 
 #### Information Bounds <a id="subsec_gan_rp_bounds" name="subsec_gan_rp_bounds"></a>
 
-Using [Eq. 16.3.5](#eq_gan_rp_mi), we can relate $d_{\mathrm{Rp}}(p, q)$ directly to $\mathrm{JS}(p, q)$. Each marginal element $a_k$ of the randomly ordered pair has distribution $m = (p+q)/2$ and carries $I(a_k; y) = \mathrm{JS}(p, q)$ nats about the ordering label $y$, while $a_1$ and $a_2$ are conditionally independent given $y$ ($H(a_2 \mid a_1, y) = H(a_2 \mid y)$). By the chain rule of mutual information:
+Using [Eq. 16.3.5](#eq_gan_rp_mi), we can relate $d\_{\mathrm{Rp}}(p, q)$ directly to $\mathrm{JS}(p, q)$. Each marginal element $a\_k$ of the randomly ordered pair has distribution $m = (p+q)/2$ and carries $I(a\_k; y) = \mathrm{JS}(p, q)$ nats about the ordering label $y$, while $a\_1$ and $a\_2$ are conditionally independent given $y$ ($H(a\_2 \mid a\_1, y) = H(a\_2 \mid y)$). By the chain rule of mutual information:
 
 $$
 \begin{aligned}
-d_{\mathrm{Rp}}(p, q) &= I(a_1; y) + I(a_2; y \mid a_1) \\
-&= I(a_1; y) + I(a_2; y) - I(a_1; a_2) \\
-&= 2\\, \mathrm{JS}(p, q) - I(a_1; a_2).
+d\_{\mathrm{Rp}}(p, q) &= I(a\_1; y) + I(a\_2; y \mid a\_1) \\
+&= I(a\_1; y) + I(a\_2; y) - I(a\_1; a\_2) \\
+&= 2\\, \mathrm{JS}(p, q) - I(a\_1; a\_2).
 \end{aligned}
 $$
 
-Because $I(a_2; y \mid a_1) \geq 0$, $I(a_1; a_2) \geq 0$, and $d_{\mathrm{Rp}}(p, q) \leq \log 2$, we obtain the tight sandwich bounds:
+Because $I(a\_2; y \mid a\_1) \geq 0$, $I(a\_1; a\_2) \geq 0$, and $d\_{\mathrm{Rp}}(p, q) \leq \log 2$, we obtain the tight sandwich bounds:
 
 $$
 \begin{aligned}
-\mathrm{JS}(p, q) &\leq d_{\mathrm{Rp}}(p, q) \leq \min\big(2\\,\mathrm{JS}(p, q),\\, \log 2\big).
+\mathrm{JS}(p, q) &\leq d\_{\mathrm{Rp}}(p, q) \leq \min\big(2\\,\mathrm{JS}(p, q),\\, \log 2\big).
 \end{aligned}
 $$
 
-Near equilibrium ($q \to p$), $I(a_1; a_2)$ is fourth-order in $p - q$ while $\mathrm{JS}(p, q)$ is second-order, so $d_{\mathrm{Rp}}(p, q) \approx 2\\,\mathrm{JS}(p, q)$ (Exercise [Gap between $d_{\mathrm{Rp}}$ and $2\\,\mathrm{JS}(p, q)$](#ex_relativistic-gap-twice-js)). When $p$ and $q$ have disjoint supports, both $\mathrm{JS}(p, q)$ and $d_{\mathrm{Rp}}(p, q)$ saturate at $\log 2$.
+Near equilibrium ($q \to p$), $I(a\_1; a\_2)$ is fourth-order in $p - q$ while $\mathrm{JS}(p, q)$ is second-order, so $d\_{\mathrm{Rp}}(p, q) \approx 2\\,\mathrm{JS}(p, q)$ (Exercise [Gap between $d\_{\mathrm{Rp}}$ and $2\\,\mathrm{JS}(p, q)$](#ex_relativistic-gap-twice-js)). When $p$ and $q$ have disjoint supports, both $\mathrm{JS}(p, q)$ and $d\_{\mathrm{Rp}}(p, q)$ saturate at $\log 2$.
 
 ### Ranking and Mode Coverage <a id="ranking-and-mode-coverage" name="ranking-and-mode-coverage"></a>
 
@@ -212,8 +212,8 @@ Differentiating $\Phi(D)$ with respect to the generator parameters $\theta$ thro
 
 $$
 \begin{aligned}
-\nabla_\theta \Phi &= -\\,\mathbb{E}_{z}\big[w_{\textrm{Rp}}(G(z))\\, \nabla_\theta D(G(z))\big], \\
-w_{\textrm{Rp}}(x') &= \mathbb{E}_{x \sim p}\big[\sigma\big(D(x') - D(x)\big)\big].
+\nabla\_\theta \Phi &= -\\,\mathbb{E}\_{z}\big[w\_{\textrm{Rp}}(G(z))\\, \nabla\_\theta D(G(z))\big], \\
+w\_{\textrm{Rp}}(x') &= \mathbb{E}\_{x \sim p}\big[\sigma\big(D(x') - D(x)\big)\big].
 \end{aligned}
 $$
 
@@ -221,17 +221,17 @@ $$
 
 <a id="eq_gan_rp_weights" name="eq_gan_rp_weights"></a>
 
-In the saturating zero-sum formulation (minimizing $\Phi$), each generated sample is pushed along $\nabla_\theta D(G(z))$ with weight $w_{\textrm{Rp}}(x')$—the softened probability that $x'$ outranks a randomly drawn real sample $x \sim p$. In the non-saturating formulation (`rpgan_loss_G`, minimizing $-\mathbb{E}[\log \sigma(D(x') - D(x))]$), the weight becomes $1 - w_{\textrm{Rp}}(x') = \mathbb{E}_{x \sim p}[\sigma(D(x) - D(x'))]$. Unlike the single-sample weights $\sigma(\pm D(x'))$, which compare $D(x')$ only against zero, the relativistic weight compares $D(x')$ against the distribution of real scores $D(x)$ and is invariant to constant shifts of $D$.
+In the saturating zero-sum formulation (minimizing $\Phi$), each generated sample is pushed along $\nabla\_\theta D(G(z))$ with weight $w\_{\textrm{Rp}}(x')$—the softened probability that $x'$ outranks a randomly drawn real sample $x \sim p$. In the non-saturating formulation (`rpgan_loss_G`, minimizing $-\mathbb{E}[\log \sigma(D(x') - D(x))]$), the weight becomes $1 - w\_{\textrm{Rp}}(x') = \mathbb{E}\_{x \sim p}[\sigma(D(x) - D(x'))]$. Unlike the single-sample weights $\sigma(\pm D(x'))$, which compare $D(x')$ only against zero, the relativistic weight compares $D(x')$ against the distribution of real scores $D(x)$ and is invariant to constant shifts of $D$.
 
 #### Fixed-Pairing versus All-Pairs Landscapes <a id="subsec_gan_rp_landscapes" name="subsec_gan_rp_landscapes"></a>
 
-Does pairwise ranking eliminate mode-dropping local minima? Sun et al. (2020) analyzed the discrete setting of $n$ distinct real points $x_1, \ldots, x_n$ and $n$ freely movable generated points $x'_1, \ldots, x'_n$ evaluated at the exact best-response critic $D$:
+Does pairwise ranking eliminate mode-dropping local minima? Sun et al. (2020) analyzed the discrete setting of $n$ distinct real points $x\_1, \ldots, x\_n$ and $n$ freely movable generated points $x'\_1, \ldots, x'\_n$ evaluated at the exact best-response critic $D$:
 
 $$
 \begin{aligned}
-\mathcal{E}_{\mathrm{GAN}} &= \sup_D \tfrac{1}{2n} \textstyle\sum_{i} \big[\log \sigma(D(x_i)) + \log \sigma(-D(x'_i))\big],\\
-\mathcal{E}_{\mathrm{diag}} &= \sup_D \tfrac{1}{n} \textstyle\sum_{i} \log \sigma\big(D(x_i) - D(x'_i)\big),\\
-\mathcal{E}_{\mathrm{all}} &= \sup_D \tfrac{1}{n^2} \textstyle\sum_{i, j} \log \sigma\big(D(x_i) - D(x'_j)\big).
+\mathcal{E}\_{\mathrm{GAN}} &= \sup\_D \tfrac{1}{2n} \textstyle\sum\_{i} \big[\log \sigma(D(x\_i)) + \log \sigma(-D(x'\_i))\big],\\
+\mathcal{E}\_{\mathrm{diag}} &= \sup\_D \tfrac{1}{n} \textstyle\sum\_{i} \log \sigma\big(D(x\_i) - D(x'\_i)\big),\\
+\mathcal{E}\_{\mathrm{all}} &= \sup\_D \tfrac{1}{n^2} \textstyle\sum\_{i, j} \log \sigma\big(D(x\_i) - D(x'\_j)\big).
 \end{aligned}
 $$
 
@@ -239,9 +239,9 @@ $$
 
 <a id="eq_gan_rp_landscape" name="eq_gan_rp_landscape"></a>
 
-Here $\mathcal{E}_{\mathrm{GAN}}$ is the classic single-sample objective, $\mathcal{E}_{\mathrm{diag}}$ is the *fixed-pairing* objective (where real point $x_i$ is permanently paired with generated point $x'_i$), and $\mathcal{E}_{\mathrm{all}}$ averages over all $n^2$ real–generated pairs. A configuration where all $x'_i$ land on real points but at least two coincide (leaving some real point uncovered) is called a *collision*. Sun et al. (2020) proved that every collision ($n^n - n!$ of them) is a strict local minimum of $\mathcal{E}_{\mathrm{GAN}}$, whereas $\mathcal{E}_{\mathrm{diag}}$ has a non-increasing escape path from every collision to the global minimum $-\log 2$.
+Here $\mathcal{E}\_{\mathrm{GAN}}$ is the classic single-sample objective, $\mathcal{E}\_{\mathrm{diag}}$ is the *fixed-pairing* objective (where real point $x\_i$ is permanently paired with generated point $x'\_i$), and $\mathcal{E}\_{\mathrm{all}}$ averages over all $n^2$ real–generated pairs. A configuration where all $x'\_i$ land on real points but at least two coincide (leaving some real point uncovered) is called a *collision*. Sun et al. (2020) proved that every collision ($n^n - n!$ of them) is a strict local minimum of $\mathcal{E}\_{\mathrm{GAN}}$, whereas $\mathcal{E}\_{\mathrm{diag}}$ has a non-increasing escape path from every collision to the global minimum $-\log 2$.
 
-We can verify this directly for $n = 2$ and $n = 3$. With empirical distributions $\hat p$ and $\hat q$, $\mathcal{E}_{\mathrm{GAN}} = \mathrm{JS}(\hat p, \hat q) - \log 2$ and $\mathcal{E}_{\mathrm{all}} = \mathrm{JS}(\hat p \otimes \hat q, \hat q \otimes \hat p) - \log 2$, while $\mathcal{E}_{\mathrm{diag}}$ equals $-\log 2$ times the fraction of directed edges $i \to \text{gen}[i]$ that lie on a cycle (Exercise [Fixed coupling versus random re-pairing](#ex_relativistic-random-repairing)).
+We can verify this directly for $n = 2$ and $n = 3$. With empirical distributions $\hat p$ and $\hat q$, $\mathcal{E}\_{\mathrm{GAN}} = \mathrm{JS}(\hat p, \hat q) - \log 2$ and $\mathcal{E}\_{\mathrm{all}} = \mathrm{JS}(\hat p \otimes \hat q, \hat q \otimes \hat p) - \log 2$, while $\mathcal{E}\_{\mathrm{diag}}$ equals $-\log 2$ times the fraction of directed edges $i \to \text{gen}[i]$ that lie on a cycle (Exercise [Fixed coupling versus random re-pairing](#ex_relativistic-random-repairing)).
 
 <a id="relativistic-paired-landscapes-1" name="relativistic-paired-landscapes-1"></a>
 
@@ -273,7 +273,7 @@ for gen in ([0, 0], [0, 0.1]):   # both on x_1; then x'_2 steps off it
     print(f'{str(gen):12s}{np.round(value, 3)}  {np.round(value / np.log(2), 2)}')
 ```
 
-Moving $x'_2$ from $0$ to $0.1$ raises the classical and all-pairs losses
+Moving $x'\_2$ from $0$ to $0.1$ raises the classical and all-pairs losses
 (confirming that the collision `[0, 0]` is a strict local minimum for both)
 while leaving the fixed-pairing loss unchanged at $-\frac{1}{2}\log 2$. To
 check all $n^n$ configurations systematically, `count_bad_minima(n)` tests
@@ -313,7 +313,7 @@ for n in (2, 3):
           f'n^n - n! = {n**n - math.factorial(n)}')
 ```
 
-Crucially, the enumeration shows that while the fixed-coupling loss $\mathcal{E}_{\mathrm{diag}}$ has zero collision minima, the all-pairs loss $\mathcal{E}_{\mathrm{all}}$ has all $n^n - n!$ collision minima—just like $\mathcal{E}_{\mathrm{GAN}}$. Because standard minibatch training resamples independent real and generated minibatches at every step, its expected objective over random pairings is $\mathcal{E}_{\mathrm{all}}$, not $\mathcal{E}_{\mathrm{diag}}$ (Exercise [Fixed coupling versus random re-pairing](#ex_relativistic-random-repairing)). Thus, the landscape theorem of Sun et al. (2020) applies only to a fixed one-to-one coupling, and any mode-coverage benefit of minibatch RpGAN must be tested empirically ([Section 16.4](#sec_gan_convergence)).
+Crucially, the enumeration shows that while the fixed-coupling loss $\mathcal{E}\_{\mathrm{diag}}$ has zero collision minima, the all-pairs loss $\mathcal{E}\_{\mathrm{all}}$ has all $n^n - n!$ collision minima—just like $\mathcal{E}\_{\mathrm{GAN}}$. Because standard minibatch training resamples independent real and generated minibatches at every step, its expected objective over random pairings is $\mathcal{E}\_{\mathrm{all}}$, not $\mathcal{E}\_{\mathrm{diag}}$ (Exercise [Fixed coupling versus random re-pairing](#ex_relativistic-random-repairing)). Thus, the landscape theorem of Sun et al. (2020) applies only to a fixed one-to-one coupling, and any mode-coverage benefit of minibatch RpGAN must be tested empirically ([Section 16.4](#sec_gan_convergence)).
 
 #### Saturating versus Non-Saturating Pairing in Training <a id="subsec_gan_rp_trained" name="subsec_gan_rp_trained"></a>
 
@@ -342,7 +342,7 @@ for name, (critic_loss, gen_loss) in arms.items():
 
 Both arms fit, to a few thousandths of a nat or less. The non-saturating runs cross 0.01 nats between steps 2,200 and 2,600, as the logistic loss of [Section 16.2](22_chapter_generative-adversarial-networks-01-notation.md#sec_gan_objectives) did, so pairing loses nothing in fit, and the saturating ones, whose weight is not small near the data, cross first, at step 1,800 in every run.
 
-However, when the generator starts far from the data ($\theta_0 = 6$ in `d2l.train_shift` from [Trained Critics from a Separated Start](22_chapter_generative-adversarial-networks-01-notation.md#subsec_gan_objectives_separated_start)), every generated sample is ranked far below every real sample ($D(x') \ll D(x)$), driving the saturating rank weight $w_{\textrm{Rp}}(x')$ to zero:
+However, when the generator starts far from the data ($\theta\_0 = 6$ in `d2l.train_shift` from [Trained Critics from a Separated Start](22_chapter_generative-adversarial-networks-01-notation.md#subsec_gan_objectives_separated_start)), every generated sample is ranked far below every real sample ($D(x') \ll D(x)$), driving the saturating rank weight $w\_{\textrm{Rp}}(x')$ to zero:
 
 <a id="relativistic-pairing-on-the-separated-start" name="relativistic-pairing-on-the-separated-start"></a>
 
@@ -358,40 +358,40 @@ for name, (critic_loss, gen_loss) in arms.items():
               + (f'{hit[0]:5d}' if len(hit) else 'not reached'))
 ```
 
-From $\theta_0 = 6$, the saturating pairing generator has a median gradient below $5 \times 10^{-4}$ and remains stuck at $\theta \approx 6.00$ after 1,500 steps, whereas the non-saturating pairing generator (`rpgan_loss_G`) receives gradients of $\sim 3$ and reaches $|\theta| \lt  0.5$ around step 330 across all seeds. We therefore use the non-saturating pairing loss throughout the rest of the chapter.
+From $\theta\_0 = 6$, the saturating pairing generator has a median gradient below $5 \times 10^{-4}$ and remains stuck at $\theta \approx 6.00$ after 1,500 steps, whereas the non-saturating pairing generator (`rpgan_loss_G`) receives gradients of $\sim 3$ and reaches $|\theta| \lt  0.5$ around step 330 across all seeds. We therefore use the non-saturating pairing loss throughout the rest of the chapter.
 
 ### Summary <a id="summary-3" name="summary-3"></a>
 
-The relativistic pairing objective (RpGAN) maximizes the Bradley–Terry log-likelihood $\Phi(D) = \mathbb{E}_{x \sim p, x' \sim q}[\log \sigma(D(x) - D(x'))]$ of ranking a real sample above a generated sample, recovering the log density ratio $D^\star(x) = \lambda(x) = \log(p(x)/q(x))$ up to an additive constant. Lifting $(a_1, a_2)$ to the product space $\mathcal{X} \times \mathcal{X}$ shows that the calibrated optimal value $d_{\mathrm{Rp}}(p, q) = \sup_D \Phi(D) + \log 2$ equals $\mathrm{JS}(p \otimes q, q \otimes p) = 2\\,\mathrm{JS}(p, q) - I(a_1; a_2)$, which satisfies $\mathrm{JS}(p, q) \leq d_{\mathrm{Rp}}(p, q) \leq \min(2\\,\mathrm{JS}(p, q), \log 2)$. Although a permanent one-to-one coupling $\mathcal{E}_{\mathrm{diag}}$ eliminates discrete mode-dropping collision minima at the best-response critic, independent minibatch resampling averages back to the all-pairs objective $\mathcal{E}_{\mathrm{all}}$ and retains those minima. Finally, when generated samples lie far from the data, the saturating rank weight $w_{\textrm{Rp}}(x') = \mathbb{E}_{x \sim p}[\sigma(D(x') - D(x))]$ vanishes, whereas the non-saturating weight $1 - w_{\textrm{Rp}}(x')$ stays near $1$ and preserves the generator gradient.
+The relativistic pairing objective (RpGAN) maximizes the Bradley–Terry log-likelihood $\Phi(D) = \mathbb{E}\_{x \sim p, x' \sim q}[\log \sigma(D(x) - D(x'))]$ of ranking a real sample above a generated sample, recovering the log density ratio $D^\star(x) = \lambda(x) = \log(p(x)/q(x))$ up to an additive constant. Lifting $(a\_1, a\_2)$ to the product space $\mathcal{X} \times \mathcal{X}$ shows that the calibrated optimal value $d\_{\mathrm{Rp}}(p, q) = \sup\_D \Phi(D) + \log 2$ equals $\mathrm{JS}(p \otimes q, q \otimes p) = 2\\,\mathrm{JS}(p, q) - I(a\_1; a\_2)$, which satisfies $\mathrm{JS}(p, q) \leq d\_{\mathrm{Rp}}(p, q) \leq \min(2\\,\mathrm{JS}(p, q), \log 2)$. Although a permanent one-to-one coupling $\mathcal{E}\_{\mathrm{diag}}$ eliminates discrete mode-dropping collision minima at the best-response critic, independent minibatch resampling averages back to the all-pairs objective $\mathcal{E}\_{\mathrm{all}}$ and retains those minima. Finally, when generated samples lie far from the data, the saturating rank weight $w\_{\textrm{Rp}}(x') = \mathbb{E}\_{x \sim p}[\sigma(D(x') - D(x))]$ vanishes, whereas the non-saturating weight $1 - w\_{\textrm{Rp}}(x')$ stays near $1$ and preserves the generator gradient.
 
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
 1. <a id="ex_relativistic-zero-sum-weights" name="ex_relativistic-zero-sum-weights"></a>[code] **Saturating and non-saturating rank weights.** Consider a 5-state discrete space with data distribution $p = (0.35, 0.25, 0.20, 0.12, 0.08)$ and generator distribution $q = (0.02, 0.05, 0.13, 0.30, 0.50)$.
-    1. Using `js` from the two-state cell, compute $\mathrm{JS}(p, q)$ and $d_{\mathrm{Rp}}(p, q)$, verifying that $\mathrm{JS}(P, Q)$ on the 25 pair states matches $\sup_D \Phi(D) + \log 2$ at $D = \lambda$ ($\approx 0.234$ and $0.377$).
-    1. Evaluate the saturating weight $w_{\mathrm{Rp}}$ ([Eq. 16.3.6](#eq_gan_rp_weights)) and non-saturating weight $1 - w_{\mathrm{Rp}}$ at each state under $D = \lambda$, and compare their $q$-expectations.
-    1. At $D = \lambda$, show that $\mathbb{E}_{x' \sim q}[w_{\mathrm{Rp}}(x')] = \iint \frac{P Q}{P + Q}\\, da_1\\, da_2 \leq \tfrac12$, with equality if and only if $q = p$, and that it vanishes as the supports of $p$ and $q$ separate.
+    1. Using `js` from the two-state cell, compute $\mathrm{JS}(p, q)$ and $d\_{\mathrm{Rp}}(p, q)$, verifying that $\mathrm{JS}(P, Q)$ on the 25 pair states matches $\sup\_D \Phi(D) + \log 2$ at $D = \lambda$ ($\approx 0.234$ and $0.377$).
+    1. Evaluate the saturating weight $w\_{\mathrm{Rp}}$ ([Eq. 16.3.6](#eq_gan_rp_weights)) and non-saturating weight $1 - w\_{\mathrm{Rp}}$ at each state under $D = \lambda$, and compare their $q$-expectations.
+    1. At $D = \lambda$, show that $\mathbb{E}\_{x' \sim q}[w\_{\mathrm{Rp}}(x')] = \iint \frac{P Q}{P + Q}\\, da\_1\\, da\_2 \leq \tfrac12$, with equality if and only if $q = p$, and that it vanishes as the supports of $p$ and $q$ separate.
     1. Run `d2l.train_shift` with the pairing critic and both generator losses from initial offsets `theta0` $\in \\{1, 2, 3, 4\\}$ (three seeds each) to find the separation at which the saturating generator stalls.
 
-1. <a id="ex_relativistic-gap-twice-js" name="ex_relativistic-gap-twice-js"></a>**Gap between $d_{\mathrm{Rp}}$ and $2\\,\mathrm{JS}(p, q)$.** ● Consider the randomly ordered pair $(a_1, a_2)$ and its ordering label $y$ from [Eq. 16.3.5](#eq_gan_rp_mi).
-    1. Show that $a_1$ and $a_2$ are conditionally independent given $y$ and that $I(a_k; y) = \mathrm{JS}(p, q)$ for $k \in \\{1, 2\\}$.
-    1. When $p$ and $q$ have disjoint supports, compute $I(a_1; a_2)$ directly from the pair mixture $\tfrac12(P + Q)$ and verify that $I(a_1; a_2) = \mathrm{JS}(p, q) = \log 2$.
-    1. For a local perturbation $q = p\\,(1 + \epsilon v)$ with $\mathbb{E}_p[v] = 0$, show that $\mathrm{JS}(p, q) = \Theta(\epsilon^2)$ whereas $I(a_1; a_2) = \Theta(\epsilon^4)$, so $d_{\mathrm{Rp}}(p, q) / \mathrm{JS}(p, q) \to 2$ as $\epsilon \to 0$.
-    1. Verify $d_{\mathrm{Rp}}(p, q) = 2\\,\mathrm{JS}(p, q) - I(a_1; a_2)$ numerically on the 5-state distribution of Exercise [Saturating and non-saturating rank weights](#ex_relativistic-zero-sum-weights).
+1. <a id="ex_relativistic-gap-twice-js" name="ex_relativistic-gap-twice-js"></a>**Gap between $d\_{\mathrm{Rp}}$ and $2\\,\mathrm{JS}(p, q)$.** ● Consider the randomly ordered pair $(a\_1, a\_2)$ and its ordering label $y$ from [Eq. 16.3.5](#eq_gan_rp_mi).
+    1. Show that $a\_1$ and $a\_2$ are conditionally independent given $y$ and that $I(a\_k; y) = \mathrm{JS}(p, q)$ for $k \in \\{1, 2\\}$.
+    1. When $p$ and $q$ have disjoint supports, compute $I(a\_1; a\_2)$ directly from the pair mixture $\tfrac12(P + Q)$ and verify that $I(a\_1; a\_2) = \mathrm{JS}(p, q) = \log 2$.
+    1. For a local perturbation $q = p\\,(1 + \epsilon v)$ with $\mathbb{E}\_p[v] = 0$, show that $\mathrm{JS}(p, q) = \Theta(\epsilon^2)$ whereas $I(a\_1; a\_2) = \Theta(\epsilon^4)$, so $d\_{\mathrm{Rp}}(p, q) / \mathrm{JS}(p, q) \to 2$ as $\epsilon \to 0$.
+    1. Verify $d\_{\mathrm{Rp}}(p, q) = 2\\,\mathrm{JS}(p, q) - I(a\_1; a\_2)$ numerically on the 5-state distribution of Exercise [Saturating and non-saturating rank weights](#ex_relativistic-zero-sum-weights).
 
-1. <a id="ex_relativistic-two-gaussians" name="ex_relativistic-two-gaussians"></a>**Two Gaussians.** Let $p = \mathcal{N}(0, I_d)$ and $q = \mathcal{N}(\mu, I_d)$ on $\mathbb{R}^d$.
+1. <a id="ex_relativistic-two-gaussians" name="ex_relativistic-two-gaussians"></a>**Two Gaussians.** Let $p = \mathcal{N}(0, I\_d)$ and $q = \mathcal{N}(\mu, I\_d)$ on $\mathbb{R}^d$.
     1. Show that $\lambda(x)$ is affine in $x$ and that $u = \lambda(x') - \lambda(x)$ in [Eq. 16.3.4](#eq_gan_rp_explicit) is Gaussian; find its mean and variance.
-    1. Express $\mathrm{JS}(p, q)$ in the same form and find the scaling constant $c$ for which $\mathrm{JS}\big(p, \mathcal{N}(c\mu, I_d)\big) = d_{\mathrm{Rp}}(p, q)$ for all $\mu$.
-    1. Evaluate $d_{\mathrm{Rp}}(p, q)$ and $\mathrm{JS}(p, q)$ by 1D quadrature for $\\|\mu\\| \in \\{0.1, 1, 2, 4\\}$ and compare their ratio against the local and large-separation limits.
+    1. Express $\mathrm{JS}(p, q)$ in the same form and find the scaling constant $c$ for which $\mathrm{JS}\big(p, \mathcal{N}(c\mu, I\_d)\big) = d\_{\mathrm{Rp}}(p, q)$ for all $\mu$.
+    1. Evaluate $d\_{\mathrm{Rp}}(p, q)$ and $\mathrm{JS}(p, q)$ by 1D quadrature for $\\|\mu\\| \in \\{0.1, 1, 2, 4\\}$ and compare their ratio against the local and large-separation limits.
 
-1. <a id="ex_relativistic-separability-choice-loss-replace" name="ex_relativistic-separability-choice-loss-replace"></a>**Separability of the pair critic.** ● Replace $\log \sigma$ in [Eq. 16.3.1](#eq_gan_rp) with a general concave payoff $\ell$, giving $\Phi_\ell(D) = \mathbb{E}_{x \sim p, x' \sim q}[\ell(D(x) - D(x'))]$.
-    1. For the least-squares payoff $\ell(t) = -(1 - t)^2$, show that the unconstrained optimal pair critic on $\mathcal{X} \times \mathcal{X}$ is $2\eta - 1 = \tanh\big(\tfrac{\lambda(a_1) - \lambda(a_2)}{2}\big)$ with $\eta = P/(P + Q)$, which is not additively separable as $D(a_1) - D(a_2)$.
-    1. On the 5-state example of Exercise [Saturating and non-saturating rank weights](#ex_relativistic-zero-sum-weights), compute the gap between the unconstrained pair optimum and $\sup_{D \in \mathbb{R}^5} 2\\,\Phi_\ell(D)$.
-    1. Under the logistic payoff with unbalanced ordering prior $\alpha \neq \tfrac12$, derive the Bayes-optimal pair critic and show how the difference class $D(a_1) - D(a_2)$ must be augmented to attain it.
+1. <a id="ex_relativistic-separability-choice-loss-replace" name="ex_relativistic-separability-choice-loss-replace"></a>**Separability of the pair critic.** ● Replace $\log \sigma$ in [Eq. 16.3.1](#eq_gan_rp) with a general concave payoff $\ell$, giving $\Phi\_\ell(D) = \mathbb{E}\_{x \sim p, x' \sim q}[\ell(D(x) - D(x'))]$.
+    1. For the least-squares payoff $\ell(t) = -(1 - t)^2$, show that the unconstrained optimal pair critic on $\mathcal{X} \times \mathcal{X}$ is $2\eta - 1 = \tanh\big(\tfrac{\lambda(a\_1) - \lambda(a\_2)}{2}\big)$ with $\eta = P/(P + Q)$, which is not additively separable as $D(a\_1) - D(a\_2)$.
+    1. On the 5-state example of Exercise [Saturating and non-saturating rank weights](#ex_relativistic-zero-sum-weights), compute the gap between the unconstrained pair optimum and $\sup\_{D \in \mathbb{R}^5} 2\\,\Phi\_\ell(D)$.
+    1. Under the logistic payoff with unbalanced ordering prior $\alpha \neq \tfrac12$, derive the Bayes-optimal pair critic and show how the difference class $D(a\_1) - D(a\_2)$ must be augmented to attain it.
 
 1. <a id="ex_relativistic-random-repairing" name="ex_relativistic-random-repairing"></a>[code] **Fixed coupling versus random re-pairing.** ●●
-    1. Prove the cycle rule used in `losses` for $\mathcal{E}_{\mathrm{diag}}$: on any directed acyclic edge, the critic can make $D(x_i) - D(x'_i) \to +\infty$ so its loss vanishes, whereas around a $k$-cycle the differences sum to zero and concavity of $\log \sigma$ gives a maximum of $-k\log 2$ at equal scores.
-    1. Extend `count_bad_minima` to $n = 4$ (256 configurations) and verify the counts for $\mathcal{E}_{\mathrm{GAN}}$, $\mathcal{E}_{\mathrm{all}}$, and $\mathcal{E}_{\mathrm{diag}}$.
-    1. Define the permutation-averaged best-response objective $\frac{1}{n!} \sum_\pi \sup_D \frac{1}{n} \sum_i \log \sigma(D(x_i) - D(x'_{\pi(i)}))$ and count its strict suboptimal local minima for $n = 3$. Compare this regime with a critic that adapts slowly across many random-pairing minibatches (which faces $\mathcal{E}_{\mathrm{all}}$).
+    1. Prove the cycle rule used in `losses` for $\mathcal{E}\_{\mathrm{diag}}$: on any directed acyclic edge, the critic can make $D(x\_i) - D(x'\_i) \to +\infty$ so its loss vanishes, whereas around a $k$-cycle the differences sum to zero and concavity of $\log \sigma$ gives a maximum of $-k\log 2$ at equal scores.
+    1. Extend `count_bad_minima` to $n = 4$ (256 configurations) and verify the counts for $\mathcal{E}\_{\mathrm{GAN}}$, $\mathcal{E}\_{\mathrm{all}}$, and $\mathcal{E}\_{\mathrm{diag}}$.
+    1. Define the permutation-averaged best-response objective $\frac{1}{n!} \sum\_\pi \sup\_D \frac{1}{n} \sum\_i \log \sigma(D(x\_i) - D(x'\_{\pi(i)}))$ and count its strict suboptimal local minima for $n = 3$. Compare this regime with a critic that adapts slowly across many random-pairing minibatches (which faces $\mathcal{E}\_{\mathrm{all}}$).
 
 [Discussions](https://d2l.discourse.group/t/36810)
 
@@ -399,7 +399,7 @@ The relativistic pairing objective (RpGAN) maximizes the Bradley–Terry log-lik
 
 In the Fashion-MNIST experiment of [Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan), neither the discriminator loss nor the generator loss settled to its theoretical equilibrium value. Does alternating gradient descent converge slowly, or can it orbit an equilibrium indefinitely without reaching it? The population divergence analyses of [Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan)–[Section 16.3](#sec_gan_relativistic) characterize the minimax objective when the critic is at its exact optimum $D^\star$, but in practice both networks take small simultaneous or alternating gradient steps, with each update shifting the other network's objective.
 
-To analyze the dynamics of gradient training directly, Mescheder et al. (2018) introduced the *Dirac-GAN*—a minimal two-parameter problem consisting of a point-mass data distribution, a point-mass generator, and a linear critic. Even on this two-parameter system, unregularized gradient descent fails to converge, whereas penalizing the squared norm of the critic's input gradient ($R_1$ and $R_2$) makes the equilibrium locally asymptotically stable. Combining these zero-centered gradient penalties with the relativistic pairing objective of [Section 16.3](#sec_gan_relativistic) yields the R3GAN recipe (Huang et al., 2024) used across the remainder of this chapter.
+To analyze the dynamics of gradient training directly, Mescheder et al. (2018) introduced the *Dirac-GAN*—a minimal two-parameter problem consisting of a point-mass data distribution, a point-mass generator, and a linear critic. Even on this two-parameter system, unregularized gradient descent fails to converge, whereas penalizing the squared norm of the critic's input gradient ($R\_1$ and $R\_2$) makes the equilibrium locally asymptotically stable. Combining these zero-centered gradient penalties with the relativistic pairing objective of [Section 16.3](#sec_gan_relativistic) yields the R3GAN recipe (Huang et al., 2024) used across the remainder of this chapter.
 
 <a id="convergence-gradient-penalties-and-convergence" name="convergence-gradient-penalties-and-convergence"></a>
 
@@ -416,11 +416,11 @@ from d2l import torch as d2l
 
 #### A Two-Parameter Minimax System <a id="a-two-parameter-minimax-system" name="a-two-parameter-minimax-system"></a>
 
-Let the data distribution be a point mass at the origin, $p = \delta_0$, let the generator place a point mass at $\theta \in \mathbb{R}$, $q_\theta = \delta_\theta$ (so $q_\theta = p$ if and only if $\theta = 0$), and let the critic be linear without bias, $D_\psi(x) = \psi x$. Under the symmetric margin objective $V_\ell(D) = \mathbb{E}_{x \sim p}[\ell(D(x))] + \mathbb{E}_{x' \sim q}[\ell(-D(x'))]$ ([Section 16.2](22_chapter_generative-adversarial-networks-01-notation.md#sec_gan_objectives)), both expectations reduce to single evaluations:
+Let the data distribution be a point mass at the origin, $p = \delta\_0$, let the generator place a point mass at $\theta \in \mathbb{R}$, $q\_\theta = \delta\_\theta$ (so $q\_\theta = p$ if and only if $\theta = 0$), and let the critic be linear without bias, $D\_\psi(x) = \psi x$. Under the symmetric margin objective $V\_\ell(D) = \mathbb{E}\_{x \sim p}[\ell(D(x))] + \mathbb{E}\_{x' \sim q}[\ell(-D(x'))]$ ([Section 16.2](22_chapter_generative-adversarial-networks-01-notation.md#sec_gan_objectives)), both expectations reduce to single evaluations:
 
 $$
 \begin{aligned}
-V(\theta, \psi) &= \ell\big(D_\psi(0)\big) + \ell\big({-D_\psi(\theta)}\big) \\
+V(\theta, \psi) &= \ell\big(D\_\psi(0)\big) + \ell\big({-D\_\psi(\theta)}\big) \\
 &= \ell(0) + \ell(-\psi\theta).
 \end{aligned}
 $$
@@ -431,16 +431,16 @@ $$
 
 We take the logistic payoff $\ell(t) = \log \sigma(t)$, which satisfies $\ell'(t) = \sigma(-t) \gt  0$ and $\ell''(t) = -\sigma(t)\sigma(-t) \lt  0$, with $\ell'(0) = \tfrac12$ and $\ell''(0) = -\tfrac14$.
 
-For any $\theta \neq 0$, the supports of $p$ and $q_\theta$ are disjoint: maximizing $V(\theta, \psi)$ over $\psi$ sends $\psi\theta \to -\infty$, yielding the constant $\sup_\psi V(\theta, \psi) = \ell(0)$ for all $\theta \neq 0$, which provides zero gradient with respect to $\theta$.
+For any $\theta \neq 0$, the supports of $p$ and $q\_\theta$ are disjoint: maximizing $V(\theta, \psi)$ over $\psi$ sends $\psi\theta \to -\infty$, yielding the constant $\sup\_\psi V(\theta, \psi) = \ell(0)$ for all $\theta \neq 0$, which provides zero gradient with respect to $\theta$.
 
 #### Undamped Oscillations in Continuous Time <a id="undamped-oscillations-in-continuous-time" name="undamped-oscillations-in-continuous-time"></a>
 
-Instead of solving for $\sup_\psi V(\theta, \psi)$, gradient training updates $\theta$ and $\psi$ incrementally from their current values. The unique stationary point of [Eq. 16.4.1](#eq_gan_dirac_value) is the equilibrium $(\theta, \psi) = (0, 0)$. Under simultaneous continuous-time gradient flow ($\dot\theta = -\partial_\theta V$, $\dot\psi = +\partial_\psi V$),
+Instead of solving for $\sup\_\psi V(\theta, \psi)$, gradient training updates $\theta$ and $\psi$ incrementally from their current values. The unique stationary point of [Eq. 16.4.1](#eq_gan_dirac_value) is the equilibrium $(\theta, \psi) = (0, 0)$. Under simultaneous continuous-time gradient flow ($\dot\theta = -\partial\_\theta V$, $\dot\psi = +\partial\_\psi V$),
 
 $$
 \begin{aligned}
-\dot\theta &= -\partial_\theta V = \psi\\, \ell'(-\psi\theta), \\
-\dot\psi &= +\partial_\psi V = -\theta\\, \ell'(-\psi\theta).
+\dot\theta &= -\partial\_\theta V = \psi\\, \ell'(-\psi\theta), \\
+\dot\psi &= +\partial\_\psi V = -\theta\\, \ell'(-\psi\theta).
 \end{aligned}
 $$
 
@@ -464,14 +464,14 @@ Linearizing [Eq. 16.4.2](#eq_gan_dirac_flow) around $(\theta, \psi) = (0, 0)$ ([
 $$
 J = \begin{pmatrix} 0 & \ell'(0) \\\\ -\ell'(0) & 0 \end{pmatrix},
 \qquad
-\nu_{1,2} = \pm\\, i\\, \ell'(0).
+\nu\_{1,2} = \pm\\, i\\, \ell'(0).
 $$
 
 <p align="right">(16.4.3)</p>
 
 <a id="eq_gan_dirac_eigs" name="eq_gan_dirac_eigs"></a>
 
-Purely imaginary eigenvalues correspond to a linear *center* (the bilinear saddle problem $\min_\theta \max_\psi \theta\psi$, Daskalakis et al. (2018)). Notice that the scalar factor $\ell'(-\psi\theta) = \sigma(D_\psi(\theta)) = w_{\textrm{sat}}$ multiplies both components simultaneously and therefore only rescales angular velocity along the circle.
+Purely imaginary eigenvalues correspond to a linear *center* (the bilinear saddle problem $\min\_\theta \max\_\psi \theta\psi$, Daskalakis et al. (2018)). Notice that the scalar factor $\ell'(-\psi\theta) = \sigma(D\_\psi(\theta)) = w\_{\textrm{sat}}$ multiplies both components simultaneously and therefore only rescales angular velocity along the circle.
 
 #### Outward Spirals and Limit Cycles in Discrete Time <a id="outward-spirals-and-limit-cycles-in-discrete-time" name="outward-spirals-and-limit-cycles-in-discrete-time"></a>
 
@@ -486,18 +486,18 @@ $$
 
 Thus, every simultaneous discrete step strictly *increases* the distance from the equilibrium for any $h \gt  0$, causing the iterates to spiral outward (Exercise [Discrete-time stability of the Dirac-GAN](#ex_convergence-discrete-simultaneous-update-dirac)).
 
-Alternating gradient updates (updating $\psi$ first, then $\theta$ using the updated $\psi$) fare slightly better: near $(0, 0)$, each half-step is an area-preserving linear shear, so the composite Jacobian has determinant $1$. For $h\\,\ell'(0) \leq 2$, both eigenvalues lie on the unit circle (Mescheder et al., 2018), so alternating iterates orbit within a bounded band around the origin without converging (Exercise [Alternating updates on the Dirac-GAN](#ex_convergence-alternating-updates)). Neither the non-saturating generator loss (which shares the same linearization $J$ at the origin) nor the relativistic pairing loss ($\ell(D_\psi(0) - D_\psi(\theta)) = \ell(-\psi\theta)$, which has the identical gradient field) alters these local eigenvalues.
+Alternating gradient updates (updating $\psi$ first, then $\theta$ using the updated $\psi$) fare slightly better: near $(0, 0)$, each half-step is an area-preserving linear shear, so the composite Jacobian has determinant $1$. For $h\\,\ell'(0) \leq 2$, both eigenvalues lie on the unit circle (Mescheder et al., 2018), so alternating iterates orbit within a bounded band around the origin without converging (Exercise [Alternating updates on the Dirac-GAN](#ex_convergence-alternating-updates)). Neither the non-saturating generator loss (which shares the same linearization $J$ at the origin) nor the relativistic pairing loss ($\ell(D\_\psi(0) - D\_\psi(\theta)) = \ell(-\psi\theta)$, which has the identical gradient field) alters these local eigenvalues.
 
 ### Zero-Centered Gradient Penalties <a id="zero-centered-gradient-penalties" name="zero-centered-gradient-penalties"></a>
 
-To make the equilibrium $(\theta, \psi) = (0, 0)$ locally asymptotically stable, we must shift the eigenvalues of the Jacobian from the imaginary axis into the open left half-plane $\mathrm{Re}(\nu) \lt  0$. Because the equilibrium critic must be flat ($\nabla_x D^\star(x) = 0$ when $q = p$), penalizing the squared norm of the critic's input gradient adds damping to the critic without shifting the equilibrium $q = p$.
+To make the equilibrium $(\theta, \psi) = (0, 0)$ locally asymptotically stable, we must shift the eigenvalues of the Jacobian from the imaginary axis into the open left half-plane $\mathrm{Re}(\nu) \lt  0$. Because the equilibrium critic must be flat ($\nabla\_x D^\star(x) = 0$ when $q = p$), penalizing the squared norm of the critic's input gradient adds damping to the critic without shifting the equilibrium $q = p$.
 
-Mescheder et al. (2018) define the two *zero-centered gradient penalties* $R_1$ (evaluated on real data $x \sim p$) and $R_2$ (evaluated on generated samples $x' \sim q$):
+Mescheder et al. (2018) define the two *zero-centered gradient penalties* $R\_1$ (evaluated on real data $x \sim p$) and $R\_2$ (evaluated on generated samples $x' \sim q$):
 
 $$
 \begin{aligned}
-R_1 &= \frac{\gamma}{2}\\, \mathbb{E}_{x \sim p}\Big[ \big\\| \nabla_x D(x) \big\\|^2 \Big], \\
-R_2 &= \frac{\gamma}{2}\\, \mathbb{E}_{x' \sim q}\Big[ \big\\| \nabla_{x'} D(x') \big\\|^2 \Big],
+R\_1 &= \frac{\gamma}{2}\\, \mathbb{E}\_{x \sim p}\Big[ \big\\| \nabla\_x D(x) \big\\|^2 \Big], \\
+R\_2 &= \frac{\gamma}{2}\\, \mathbb{E}\_{x' \sim q}\Big[ \big\\| \nabla\_{x'} D(x') \big\\|^2 \Big],
 \end{aligned}
 $$
 
@@ -505,11 +505,11 @@ $$
 
 <a id="eq_gan_r1r2" name="eq_gan_r1r2"></a>
 
-with penalty weight $\gamma \gt  0$. The critic maximizes $V_\ell(D) - R_1 - R_2$, while the generator objective is unchanged. Writing $m = (p + q)/2$, their sum is the expected squared gradient norm under the mixture distribution:
+with penalty weight $\gamma \gt  0$. The critic maximizes $V\_\ell(D) - R\_1 - R\_2$, while the generator objective is unchanged. Writing $m = (p + q)/2$, their sum is the expected squared gradient norm under the mixture distribution:
 
 $$
 \begin{aligned}
-R_1 + R_2 &= \gamma\\, \mathbb{E}_{x \sim m}\Big[ \big\\| \nabla_x D(x) \big\\|^2 \Big],
+R\_1 + R\_2 &= \gamma\\, \mathbb{E}\_{x \sim m}\Big[ \big\\| \nabla\_x D(x) \big\\|^2 \Big],
 \qquad m = \frac{p + q}{2}.
 \end{aligned}
 $$
@@ -520,7 +520,7 @@ $$
 
 #### Damping the Dirac-GAN <a id="damping-the-dirac-gan" name="damping-the-dirac-gan"></a>
 
-For the linear critic $D_\psi(x) = \psi x$, we have $\nabla_x D_\psi(x) = \psi$ everywhere, so $R_1 = R_2 = \tfrac{\gamma}{2}\psi^2$. Subtracting $\tfrac{\gamma}{2}\psi^2$ from the critic objective adds a linear damping term $-\gamma\psi$ to $\dot\psi$ (or $-2\gamma\psi$ if both $R_1$ and $R_2$ are included):
+For the linear critic $D\_\psi(x) = \psi x$, we have $\nabla\_x D\_\psi(x) = \psi$ everywhere, so $R\_1 = R\_2 = \tfrac{\gamma}{2}\psi^2$. Subtracting $\tfrac{\gamma}{2}\psi^2$ from the critic objective adds a linear damping term $-\gamma\psi$ to $\dot\psi$ (or $-2\gamma\psi$ if both $R\_1$ and $R\_2$ are included):
 
 $$
 \dot\theta = \psi\\,\ell'(-\psi\theta),
@@ -531,16 +531,16 @@ $$
 The Jacobian at $(0, 0)$ and its eigenvalues become:
 
 $$
-J_\gamma = \begin{pmatrix} 0 & \ell'(0) \\\\ -\ell'(0) & -\gamma \end{pmatrix},
+J\_\gamma = \begin{pmatrix} 0 & \ell'(0) \\\\ -\ell'(0) & -\gamma \end{pmatrix},
 \qquad
-\nu_{1,2} \\;=\\; -\frac{\gamma}{2} \pm \sqrt{ \frac{\gamma^2}{4} - \ell'(0)^2 } .
+\nu\_{1,2} \\;=\\; -\frac{\gamma}{2} \pm \sqrt{ \frac{\gamma^2}{4} - \ell'(0)^2 } .
 $$
 
 <p align="right">(16.4.6)</p>
 
 <a id="eq_gan_dirac_pen" name="eq_gan_dirac_pen"></a>
 
-For every $\gamma \gt  0$, both eigenvalues have strictly negative real part ($\mathrm{Re}(\nu_{1,2}) \lt  0$), so the equilibrium $(0, 0)$ is locally exponentially stable. The characteristic polynomial $\nu^2 + \gamma\nu + \ell'(0)^2 = 0$ is identical to that of a damped harmonic oscillator ([Linearization at Fixed Points](35_chapter_mdl-dynamics-01-notation.md#subsec_mdl-ode-linearization)) with three regimes:
+For every $\gamma \gt  0$, both eigenvalues have strictly negative real part ($\mathrm{Re}(\nu\_{1,2}) \lt  0$), so the equilibrium $(0, 0)$ is locally exponentially stable. The characteristic polynomial $\nu^2 + \gamma\nu + \ell'(0)^2 = 0$ is identical to that of a damped harmonic oscillator ([Linearization at Fixed Points](35_chapter_mdl-dynamics-01-notation.md#subsec_mdl-ode-linearization)) with three regimes:
 
 1. *Underdamped* ($\gamma \lt  2\ell'(0)$): complex-conjugate eigenvalues with real part $-\gamma/2$; trajectories spiral inward (converging under simultaneous Euler steps when $h \lt  \gamma / \ell'(0)^2$, Exercise [Discrete-time stability of the Dirac-GAN](#ex_convergence-discrete-simultaneous-update-dirac)).
 2. *Critically damped* ($\gamma = 2\ell'(0)$, i.e., $\gamma = 1$ for the logistic loss): repeated real eigenvalue $\nu = -\ell'(0)$, yielding the fastest non-oscillatory decay.
@@ -548,7 +548,7 @@ For every $\gamma \gt  0$, both eigenvalues have strictly negative real part ($\
 
 #### Phase Portraits <a id="phase-portraits" name="phase-portraits"></a>
 
-We verify these four regimes by integrating [Eq. 16.4.2](#eq_gan_dirac_flow) from $(\theta_0, \psi_0) = (1, 1)$ (initial radius $\sqrt{2} \approx 1.41$) using fourth-order Runge–Kutta (`rk4_step`), simultaneous forward Euler (`euler_step`), and alternating gradient updates (`alt_step`).
+We verify these four regimes by integrating [Eq. 16.4.2](#eq_gan_dirac_flow) from $(\theta\_0, \psi\_0) = (1, 1)$ (initial radius $\sqrt{2} \approx 1.41$) using fourth-order Runge–Kutta (`rk4_step`), simultaneous forward Euler (`euler_step`), and alternating gradient updates (`alt_step`).
 
 <a id="convergence-phase-portraits" name="convergence-phase-portraits"></a>
 
@@ -615,28 +615,28 @@ The phase portraits confirm all four predictions: the continuous flow (`RK4`) or
 
 #### Local Convergence for General Networks and Comparison of Penalties <a id="local-convergence-for-general-networks-and-comparison-of-penalties" name="local-convergence-for-general-networks-and-comparison-of-penalties"></a>
 
-Mescheder et al. (2018) extended this local stability analysis from the two-parameter Dirac-GAN to general neural networks: near an equilibrium where the generator represents the data distribution $p$ and the critic is flat on $\mathrm{supp}(p)$, simultaneous and alternating gradient updates with $R_1$ or $R_2$ (and a strictly concave loss satisfying $\ell'(0) \neq 0, \ell''(0) \lt  0$) converge exponentially to the equilibrium manifold, provided the critic has sufficient local capacity to detect first-order generator perturbations (Huang et al. (2024) establish an analogous local theorem for the relativistic pairing objective).
+Mescheder et al. (2018) extended this local stability analysis from the two-parameter Dirac-GAN to general neural networks: near an equilibrium where the generator represents the data distribution $p$ and the critic is flat on $\mathrm{supp}(p)$, simultaneous and alternating gradient updates with $R\_1$ or $R\_2$ (and a strictly concave loss satisfying $\ell'(0) \neq 0, \ell''(0) \lt  0$) converge exponentially to the equilibrium manifold, provided the critic has sufficient local capacity to detect first-order generator perturbations (Huang et al. (2024) establish an analogous local theorem for the relativistic pairing objective).
 
 This analysis also explains two practical design choices:
 
-- **Zero-centered ($R_1, R_2$) vs. one-centered (WGAN-GP) penalties:** WGAN-GP penalizes $(\\|\nabla_x D\\| - 1)^2$, forcing the critic to maintain unit slope even when $q = p$. On the Dirac-GAN with linear payoff $\ell(t) = t$, the one-centered penalty prevents convergence to $\theta = 0$. For $\gamma \geq 2$ it parks the generator at $|\theta| = \gamma$, where the Wasserstein gradient balances the penalty; for smaller $\gamma$ the generator overshoots this point and keeps cycling (Exercise [One-centered penalty dynamics on the Dirac-GAN](#ex_convergence-one-centered-dynamics)).
-- **Using both $R_1$ and $R_2$ vs. $R_1$ alone:** Near $q = p$, $R_1$ and $R_2$ are equivalent. Far from equilibrium, however, $R_1$ penalizes the critic's slope only at real data points $x \sim p$, leaving its slope at generated points $x' \sim q$ unconstrained (for example, $D_c(x) = -cx^2$ has zero slope at $p = \delta_0$ so $R_1 = 0$, allowing $c \to \infty$ and exploding generator gradients at $x' = 1$; Exercise [Penalizing $R_1$ alone versus $R_1 + R_2$](#ex_convergence-one-sided-penalty)). Adding $R_2$ bounds the critic's gradient at generated samples as well.
+- **Zero-centered ($R\_1, R\_2$) vs. one-centered (WGAN-GP) penalties:** WGAN-GP penalizes $(\\|\nabla\_x D\\| - 1)^2$, forcing the critic to maintain unit slope even when $q = p$. On the Dirac-GAN with linear payoff $\ell(t) = t$, the one-centered penalty prevents convergence to $\theta = 0$. For $\gamma \geq 2$ it parks the generator at $|\theta| = \gamma$, where the Wasserstein gradient balances the penalty; for smaller $\gamma$ the generator overshoots this point and keeps cycling (Exercise [One-centered penalty dynamics on the Dirac-GAN](#ex_convergence-one-centered-dynamics)).
+- **Using both $R\_1$ and $R\_2$ vs. $R\_1$ alone:** Near $q = p$, $R\_1$ and $R\_2$ are equivalent. Far from equilibrium, however, $R\_1$ penalizes the critic's slope only at real data points $x \sim p$, leaving its slope at generated points $x' \sim q$ unconstrained (for example, $D\_c(x) = -cx^2$ has zero slope at $p = \delta\_0$ so $R\_1 = 0$, allowing $c \to \infty$ and exploding generator gradients at $x' = 1$; Exercise [Penalizing $R\_1$ alone versus $R\_1 + R\_2$](#ex_convergence-one-sided-penalty)). Adding $R\_2$ bounds the critic's gradient at generated samples as well.
 
 ### Effect of Gradient Penalties on the Value Function <a id="effect-of-gradient-penalties-on-the-value-function" name="effect-of-gradient-penalties-on-the-value-function"></a>
 
-How do the zero-centered penalties $R_1 + R_2 = \gamma\\,\mathbb{E}_m[\\|\nabla_x D\\|^2]$ modify the divergence that the generator minimizes near equilibrium?
+How do the zero-centered penalties $R\_1 + R\_2 = \gamma\\,\mathbb{E}\_m[\\|\nabla\_x D\\|^2]$ modify the divergence that the generator minimizes near equilibrium?
 
 #### Local Quadratic Approximation and Gaussian Shift <a id="local-quadratic-approximation-and-gaussian-shift" name="local-quadratic-approximation-and-gaussian-shift"></a>
 
-Near $q = p$, the optimal critic $D$ is small. Expanding $\ell(t) \approx \ell(0) + \ell'(0)t - \tfrac12|\ell''(0)|t^2$ to second order in $D$ inside $V_\ell(D)$ gives:
+Near $q = p$, the optimal critic $D$ is small. Expanding $\ell(t) \approx \ell(0) + \ell'(0)t - \tfrac12|\ell''(0)|t^2$ to second order in $D$ inside $V\_\ell(D)$ gives:
 
 $$
 \begin{aligned}
-V_\ell(D) &\approx 2\ell(0) + \ell'(0)\\, \langle p - q,\\, D \rangle - |\ell''(0)| \int m\\, D^2 ,
+V\_\ell(D) &\approx 2\ell(0) + \ell'(0)\\, \langle p - q,\\, D \rangle - |\ell''(0)| \int m\\, D^2 ,
 \end{aligned}
 $$
 
-where $\langle p - q, D \rangle = \mathbb{E}_p[D] - \mathbb{E}_q[D]$. Consider two unit-variance Gaussians $p = \mathcal{N}(0, 1)$ and $q = \mathcal{N}(\mu, 1)$ separated by a small shift $\mu$, and a linear critic $D(x) = cx$. To leading order in $\mu$, $\langle p - q, D \rangle = -c\mu$, $\int m\\,D^2 \approx c^2$, and the penalty is $\gamma\int m\\,\\|\nabla_x D\\|^2 = \gamma c^2$. Maximizing the concave quadratic $-\ell'(0)\mu c - (|\ell''(0)| + \gamma)c^2$ over $c$ yields the optimal slope $c^\star = -\frac{\ell'(0)\mu}{2(|\ell''(0)| + \gamma)}$ and value:
+where $\langle p - q, D \rangle = \mathbb{E}\_p[D] - \mathbb{E}\_q[D]$. Consider two unit-variance Gaussians $p = \mathcal{N}(0, 1)$ and $q = \mathcal{N}(\mu, 1)$ separated by a small shift $\mu$, and a linear critic $D(x) = cx$. To leading order in $\mu$, $\langle p - q, D \rangle = -c\mu$, $\int m\\,D^2 \approx c^2$, and the penalty is $\gamma\int m\\,\\|\nabla\_x D\\|^2 = \gamma c^2$. Maximizing the concave quadratic $-\ell'(0)\mu c - (|\ell''(0)| + \gamma)c^2$ over $c$ yields the optimal slope $c^\star = -\frac{\ell'(0)\mu}{2(|\ell''(0)| + \gamma)}$ and value:
 
 $$
 \begin{aligned}
@@ -645,7 +645,7 @@ $$
 \end{aligned}
 $$
 
-Thus, the penalty shrinks both the critic's slope and the local value by the factor $1 + 4\gamma$. At $\gamma = 0$, we recover $\mu^2/4 \approx 2\\,\mathrm{JS}(p, q)$; for large $\gamma$, the value scales as $\mu^2/(16\gamma) = \tfrac{\ell'(0)^2}{4\gamma} W_2(p, q)^2$. Below, we verify this closed-form approximation against the exact penalized optimum computed via Newton's method on a 1D grid.
+Thus, the penalty shrinks both the critic's slope and the local value by the factor $1 + 4\gamma$. At $\gamma = 0$, we recover $\mu^2/4 \approx 2\\,\mathrm{JS}(p, q)$; for large $\gamma$, the value scales as $\mu^2/(16\gamma) = \tfrac{\ell'(0)^2}{4\gamma} W\_2(p, q)^2$. Below, we verify this closed-form approximation against the exact penalized optimum computed via Newton's method on a 1D grid.
 
 <a id="convergence-a-gaussian-shift" name="convergence-a-gaussian-shift"></a>
 
@@ -680,12 +680,12 @@ For small shifts ($\mu = 0.2$), the quadratic formula $\mu^2/(4 + 16\gamma)$ mat
 
 #### Dual Sobolev Norm and Low-Pass Filtering <a id="dual-sobolev-norm-and-low-pass-filtering" name="dual-sobolev-norm-and-low-pass-filtering"></a>
 
-For general distributions $p$ and $q$ near equilibrium, integrating by parts writes the gradient penalty as $\int m\\,\\|\nabla_x D\\|^2 = \langle D, \mathcal{L}_m D \rangle$, where $\mathcal{L}_m D = -\nabla \cdot (m \nabla D)$ is the $m$-weighted Laplacian. Maximizing the local quadratic approximation over all functions $D$ yields (Exercise [Local quadratic value and low-pass filtering](#ex_convergence-prove-eqref-eq-gan)):
+For general distributions $p$ and $q$ near equilibrium, integrating by parts writes the gradient penalty as $\int m\\,\\|\nabla\_x D\\|^2 = \langle D, \mathcal{L}\_m D \rangle$, where $\mathcal{L}\_m D = -\nabla \cdot (m \nabla D)$ is the $m$-weighted Laplacian. Maximizing the local quadratic approximation over all functions $D$ yields (Exercise [Local quadratic value and low-pass filtering](#ex_convergence-prove-eqref-eq-gan)):
 
 $$
 \begin{aligned}
-&\sup_{D} \Bigl\lbrace  \ell'(0)\\, \langle p - q,\\, D \rangle - |\ell''(0)| \int m\\, D^2 - \gamma \int m\\, \\| \nabla_x D \\|^2 \Bigr\rbrace  \\
-&\qquad = \frac{\ell'(0)^2}{4}\\, \big\langle p - q,\\, \big(|\ell''(0)|\\, m + \gamma \mathcal{L}_m\big)^{-1} (p - q) \big\rangle .
+&\sup\_{D} \Bigl\lbrace  \ell'(0)\\, \langle p - q,\\, D \rangle - |\ell''(0)| \int m\\, D^2 - \gamma \int m\\, \\| \nabla\_x D \\|^2 \Bigr\rbrace  \\
+&\qquad = \frac{\ell'(0)^2}{4}\\, \big\langle p - q,\\, \big(|\ell''(0)|\\, m + \gamma \mathcal{L}\_m\big)^{-1} (p - q) \big\rangle .
 \end{aligned}
 $$
 
@@ -697,8 +697,8 @@ As $\gamma \to 0$, this reduces to $\tfrac{\ell'(0)^2}{4|\ell''(0)|} \int (p - q
 
 $$
 \begin{aligned}
-&\frac{\ell'(0)^2}{4\gamma}\\, \big\\| p - q \big\\|^2_{\dot H^{-1}(m)}, \\
-&\\|v\\|_{\dot H^{-1}(m)} = \sup\Bigl\lbrace  \langle v, D\rangle : \int m \\|\nabla_x D\\|^2 \leq 1 \Bigr\rbrace .
+&\frac{\ell'(0)^2}{4\gamma}\\, \big\\| p - q \big\\|^2\_{\dot H^{-1}(m)}, \\
+&\\|v\\|\_{\dot H^{-1}(m)} = \sup\Bigl\lbrace  \langle v, D\rangle : \int m \\|\nabla\_x D\\|^2 \leq 1 \Bigr\rbrace .
 \end{aligned}
 $$
 
@@ -706,11 +706,11 @@ $$
 
 <a id="eq_gan_sobolev" name="eq_gan_sobolev"></a>
 
-In regions where $m$ is approximately uniform, $\mathcal{L}_m$ multiplies a Fourier mode of wavenumber $\omega$ by $m\omega^2$, weighting that mode by $(|\ell''(0)| + \gamma\omega^2)^{-1}$ instead of $|\ell''(0)|^{-1}$. Thus, $R_1 + R_2$ acts as a spatial *low-pass filter* on $p - q$ with cutoff length scale $\sqrt{\gamma / |\ell''(0)|}$ ($2\sqrt{\gamma}$ for the logistic loss). Because $\nabla_x D$ has units of inverse length, $\gamma$ has units of squared length and scales with data resolution and norm. Note also that $R_1 + R_2$ penalizes $\nabla_x D$ only on the support of $m = (p+q)/2$; across empty space between disjoint supports, the gradient still relies on the smoothness of the neural network critic (Exercise [Penalized best response on the Dirac-GAN](#ex_convergence-penalized-best-response)).
+In regions where $m$ is approximately uniform, $\mathcal{L}\_m$ multiplies a Fourier mode of wavenumber $\omega$ by $m\omega^2$, weighting that mode by $(|\ell''(0)| + \gamma\omega^2)^{-1}$ instead of $|\ell''(0)|^{-1}$. Thus, $R\_1 + R\_2$ acts as a spatial *low-pass filter* on $p - q$ with cutoff length scale $\sqrt{\gamma / |\ell''(0)|}$ ($2\sqrt{\gamma}$ for the logistic loss). Because $\nabla\_x D$ has units of inverse length, $\gamma$ has units of squared length and scales with data resolution and norm. Note also that $R\_1 + R\_2$ penalizes $\nabla\_x D$ only on the support of $m = (p+q)/2$; across empty space between disjoint supports, the gradient still relies on the smoothness of the neural network critic (Exercise [Penalized best response on the Dirac-GAN](#ex_convergence-penalized-best-response)).
 
 ### The R3GAN Recipe <a id="the-r3gan-recipe" name="the-r3gan-recipe"></a>
 
-R3GAN (Huang et al., 2024) combines the relativistic pairing loss (`d2l.rpgan_loss_D` and `d2l.rpgan_loss_G` from [Section 16.3](#sec_gan_relativistic)) with both zero-centered gradient penalties $R_1$ and $R_2$.
+R3GAN (Huang et al., 2024) combines the relativistic pairing loss (`d2l.rpgan_loss_D` and `d2l.rpgan_loss_G` from [Section 16.3](#sec_gan_relativistic)) with both zero-centered gradient penalties $R\_1$ and $R\_2$.
 
 #### Implementation of the Losses and Penalties <a id="implementation-of-the-losses-and-penalties" name="implementation-of-the-losses-and-penalties"></a>
 
@@ -751,7 +751,7 @@ def r1_r2_penalty(critic, real, fake):
 
 #### The Training Steps <a id="the-training-steps" name="the-training-steps"></a>
 
-A training loop alternates one step of each player. `critic_step` takes one optimizer step on the critic loss plus $\gamma/2$ times both penalties, with the generated batch held fixed, and returns the loss and the batch means of the squared input gradients at real and generated samples ($R_1$ and $R_2$ before the factor $\gamma/2$), so that a loop can log the critic's steepness. `generator_step` then takes one step on the generator loss against the updated critic. The optional labels `y` serve the conditional critic of [Section 16.6](#sec_gan_conditional).
+A training loop alternates one step of each player. `critic_step` takes one optimizer step on the critic loss plus $\gamma/2$ times both penalties, with the generated batch held fixed, and returns the loss and the batch means of the squared input gradients at real and generated samples ($R\_1$ and $R\_2$ before the factor $\gamma/2$), so that a loop can log the critic's steepness. `generator_step` then takes one step on the generator loss against the updated critic. The optional labels `y` serve the conditional critic of [Section 16.6](#sec_gan_conditional).
 
 <a id="convergence-the-loss-in-code-1" name="convergence-the-loss-in-code-1"></a>
 
@@ -782,12 +782,12 @@ def generator_step(net_G, opt_G, loss_G, net_D, real, z, y=None):
 
 #### Mode Coverage on a 25-Gaussian Grid <a id="subsec_gan_25_gaussians" name="subsec_gan_25_gaussians"></a>
 
-To test how $R_1 + R_2$ and pairwise ranking affect mode coverage in neural networks, we train a 3-layer MLP generator (64D latent, two hidden layers of 256 ReLU units) and a 3-layer leaky-ReLU MLP critic on a $5 \times 5$ grid of 2D Gaussians (spacing $2.0$, standard deviation $\sigma = 0.05$). We evaluate 10,000 generated samples by four metrics:
+To test how $R\_1 + R\_2$ and pairwise ranking affect mode coverage in neural networks, we train a 3-layer MLP generator (64D latent, two hidden layers of 256 ReLU units) and a 3-layer leaky-ReLU MLP critic on a $5 \times 5$ grid of 2D Gaussians (spacing $2.0$, standard deviation $\sigma = 0.05$). We evaluate 10,000 generated samples by four metrics:
 
 1. *Covered modes*: number of modes receiving at least $1/5$ of an equal share ($1/25$) of on-mode samples.
 2. *On-mode fraction*: fraction of samples within $3\sigma = 0.15$ of the nearest mode center ($98.9\\%$ for the true distribution).
 3. *Mean distance* to the nearest center ($\approx 0.06$ for the true distribution).
-4. *Critic steepness* $\mathbb{E}_q[\\|\nabla_x D(x')\\|^2]$ at generated samples.
+4. *Critic steepness* $\mathbb{E}\_q[\\|\nabla\_x D(x')\\|^2]$ at generated samples.
 
 <a id="convergence-mode-coverage-on-25-gaussians-1" name="convergence-mode-coverage-on-25-gaussians-1"></a>
 
@@ -821,7 +821,7 @@ def mode_stats(x, centers, width=0.05):
     return covered, on.mean(), near.mean()
 ```
 
-`train_grid` alternates `critic_step` and `generator_step` for 10,000 steps (batch size 1,024) using Adam with $\beta_1 = 0$ (following R3GAN, since positive first-moment momentum in a rotating vector field can reduce the stability region) and cosine learning-rate decay from $2 \times 10^{-3}$ to $2 \times 10^{-4}$.
+`train_grid` alternates `critic_step` and `generator_step` for 10,000 steps (batch size 1,024) using Adam with $\beta\_1 = 0$ (following R3GAN, since positive first-moment momentum in a rotating vector field can reduce the stability region) and cosine learning-rate decay from $2 \times 10^{-3}$ to $2 \times 10^{-4}$.
 
 <a id="convergence-mode-coverage-on-25-gaussians-3" name="convergence-mode-coverage-on-25-gaussians-3"></a>
 
@@ -867,7 +867,7 @@ def train_grid(centers, loss_D, loss_G, gamma, steps=10000, lr=2e-3,
     return net_G, trace
 ```
 
-We run a $2 \times 2$ factorial experiment crossing the two objectives (classic non-saturating `NS` vs. `pairing`) with $\gamma = 0$ (unpenalized) and $\gamma = 1$ ($R_1 + R_2$), over three seeds each, plus an overdamped run at $\gamma = 10$.
+We run a $2 \times 2$ factorial experiment crossing the two objectives (classic non-saturating `NS` vs. `pairing`) with $\gamma = 0$ (unpenalized) and $\gamma = 1$ ($R\_1 + R\_2$), over three seeds each, plus an overdamped run at $\gamma = 10$.
 
 <a id="convergence-mode-coverage-on-25-gaussians-4" name="convergence-mode-coverage-on-25-gaussians-4"></a>
 
@@ -890,7 +890,7 @@ grid = centers.cpu().numpy()
 
 We now tabulate `mode_stats` on the 10,000 generated samples from each run
 alongside the critic's final squared gradient norm
-$\mathbb{E}_q[\\|\nabla_x D(x')\\|^2]$:
+$\mathbb{E}\_q[\\|\nabla\_x D(x')\\|^2]$:
 
 <a id="convergence-mode-coverage-on-25-gaussians-2" name="convergence-mode-coverage-on-25-gaussians-2"></a>
 
@@ -922,7 +922,7 @@ fig.tight_layout()
 
 The results isolate the roles of the gradient penalties and the pairing loss:
 
-- **Gradient penalties drive mode coverage:** Without penalties ($\gamma = 0$), critic gradients remain steep ($\mathbb{E}_q\\|\nabla_x D\\|^2 \in [0.7, 17]$) and mode coverage is unreliable (dropping to 12–25 modes depending on the seed). With $R_1 + R_2$ at $\gamma = 1$, critic gradients are damped by three orders of magnitude ($\sim 10^{-3}$) and every run covers all 25 modes under both `NS` and `pairing`.
+- **Gradient penalties drive mode coverage:** Without penalties ($\gamma = 0$), critic gradients remain steep ($\mathbb{E}\_q\\|\nabla\_x D\\|^2 \in [0.7, 17]$) and mode coverage is unreliable (dropping to 12–25 modes depending on the seed). With $R\_1 + R\_2$ at $\gamma = 1$, critic gradients are damped by three orders of magnitude ($\sim 10^{-3}$) and every run covers all 25 modes under both `NS` and `pairing`.
 - **Overdamping at large $\gamma$:** Increasing $\gamma$ to $10$ over-flattens the critic ($\sim 10^{-4}$), slowing convergence so that only 20–30% of samples land within $3\sigma$ of a mode after 10,000 steps.
 
 Finally, inspecting the checkpoint traces shows why a calm critic loss curve must be interpreted with care:
@@ -941,33 +941,33 @@ In the penalized runs, the critic loss sits near its equilibrium value ($2\log 2
 
 ### Summary <a id="summary-4" name="summary-4"></a>
 
-On the two-parameter Dirac-GAN ($p = \delta_0, q_\theta = \delta_\theta, D_\psi(x) = \psi x$), continuous-time gradient flow orbits on circles of constant radius, simultaneous discrete steps spiral outward, and alternating discrete steps remain trapped in a bounded band. Subtracting the zero-centered gradient penalties $R_1 = \frac{\gamma}{2}\mathbb{E}_p[\\|\nabla_x D(x)\\|^2]$ and $R_2 = \frac{\gamma}{2}\mathbb{E}_q[\\|\nabla_{x'} D(x')\\|^2]$ shifts the Jacobian eigenvalues into the open left half-plane ($\mathrm{Re}(\nu_{1,2}) \lt  0$) for every $\gamma \gt  0$, rendering the equilibrium locally exponentially stable. Near equilibrium, $R_1 + R_2$ acts as a spatial low-pass filter on $p - q$ with cutoff length scale $2\sqrt{\gamma}$ under the logistic loss, interpolating between $2\\,\mathrm{JS}(p, q)$ at large scales and the squared dual Sobolev norm $\\|p - q\\|_{\dot H^{-1}(m)}^2$ at fine scales. Empirically, on the 25-Gaussian grid, $R_1 + R_2$ at $\gamma = 1$ damps critic steepness by three orders of magnitude and yields full mode coverage under both classic logistic and relativistic pairing objectives.
+On the two-parameter Dirac-GAN ($p = \delta\_0, q\_\theta = \delta\_\theta, D\_\psi(x) = \psi x$), continuous-time gradient flow orbits on circles of constant radius, simultaneous discrete steps spiral outward, and alternating discrete steps remain trapped in a bounded band. Subtracting the zero-centered gradient penalties $R\_1 = \frac{\gamma}{2}\mathbb{E}\_p[\\|\nabla\_x D(x)\\|^2]$ and $R\_2 = \frac{\gamma}{2}\mathbb{E}\_q[\\|\nabla\_{x'} D(x')\\|^2]$ shifts the Jacobian eigenvalues into the open left half-plane ($\mathrm{Re}(\nu\_{1,2}) \lt  0$) for every $\gamma \gt  0$, rendering the equilibrium locally exponentially stable. Near equilibrium, $R\_1 + R\_2$ acts as a spatial low-pass filter on $p - q$ with cutoff length scale $2\sqrt{\gamma}$ under the logistic loss, interpolating between $2\\,\mathrm{JS}(p, q)$ at large scales and the squared dual Sobolev norm $\\|p - q\\|\_{\dot H^{-1}(m)}^2$ at fine scales. Empirically, on the 25-Gaussian grid, $R\_1 + R\_2$ at $\gamma = 1$ damps critic steepness by three orders of magnitude and yields full mode coverage under both classic logistic and relativistic pairing objectives.
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
 1. <a id="ex_convergence-discrete-simultaneous-update-dirac" name="ex_convergence-discrete-simultaneous-update-dirac"></a>[code] **Discrete-time stability of the Dirac-GAN.** Simultaneous gradient descent with step size $h$ maps $(\theta, \psi) \mapsto (\theta, \psi) + h\\,\mathbf{u}(\theta, \psi)$.
     1. Show that at $\gamma = 0$, the Jacobian of the discrete update at $(0, 0)$ has eigenvalues $1 \pm i\\,h\\,\ell'(0)$, which have modulus $\sqrt{1 + h^2\ell'(0)^2} \gt  1$ for every $h \gt  0$.
-    1. For $\gamma \gt  0$, the eigenvalues are $1 + h\nu_{1,2}$ with $\nu_{1,2}$ from [Eq. 16.4.6](#eq_gan_dirac_pen). Show that in the underdamped regime $\gamma \lt  2\ell'(0)$, the discrete update is locally stable ($|1 + h\nu_{1,2}| \lt  1$) if and only if $h \lt  \gamma / \ell'(0)^2$.
+    1. For $\gamma \gt  0$, the eigenvalues are $1 + h\nu\_{1,2}$ with $\nu\_{1,2}$ from [Eq. 16.4.6](#eq_gan_dirac_pen). Show that in the underdamped regime $\gamma \lt  2\ell'(0)$, the discrete update is locally stable ($|1 + h\nu\_{1,2}| \lt  1$) if and only if $h \lt  \gamma / \ell'(0)^2$.
     1. Verify this threshold at $\gamma = 0.3$ ($\ell'(0) = \tfrac12$, threshold $h = 1.2$) by running `trajectory(euler_step, (0.1, 0.1), h, 3000, gamma=0.3)` at $h = 1.1$ and $h = 1.3$.
 
-1. <a id="ex_convergence-penalized-best-response" name="ex_convergence-penalized-best-response"></a>**Penalized best response on the Dirac-GAN.** Consider $V_\gamma(\theta) = \sup_\psi \\{V(\theta, \psi) - \gamma\psi^2\\}$ on the Dirac-GAN with $\ell = \log \sigma$.
-    1. Show that for small $\theta$, the maximizing slope is $\psi^\star \approx -\ell'(0)\theta / (2\gamma)$ and $V_\gamma(\theta) = 2\ell(0) + \frac{\ell'(0)^2}{4\gamma}\theta^2 + O(\theta^4)$, matching [Eq. 16.4.8](#eq_gan_sobolev) with $W_2(\delta_0, \delta_\theta) = |\theta|$.
-    1. Now let $D$ range over all differentiable functions penalized by $\gamma\int m\\,\\|\nabla_x D\\|^2$. Show that for point masses $p = \delta_0$ and $q_\theta = \delta_\theta$ ($\theta \neq 0$), $\sup_D \\{V_\ell(D) - R_1 - R_2\\} = 2\sup_t \ell(t)$ is independent of $\theta$. Why does a finite neural network critic still provide a nonzero gradient across the gap?
+1. <a id="ex_convergence-penalized-best-response" name="ex_convergence-penalized-best-response"></a>**Penalized best response on the Dirac-GAN.** Consider $V\_\gamma(\theta) = \sup\_\psi \\{V(\theta, \psi) - \gamma\psi^2\\}$ on the Dirac-GAN with $\ell = \log \sigma$.
+    1. Show that for small $\theta$, the maximizing slope is $\psi^\star \approx -\ell'(0)\theta / (2\gamma)$ and $V\_\gamma(\theta) = 2\ell(0) + \frac{\ell'(0)^2}{4\gamma}\theta^2 + O(\theta^4)$, matching [Eq. 16.4.8](#eq_gan_sobolev) with $W\_2(\delta\_0, \delta\_\theta) = |\theta|$.
+    1. Now let $D$ range over all differentiable functions penalized by $\gamma\int m\\,\\|\nabla\_x D\\|^2$. Show that for point masses $p = \delta\_0$ and $q\_\theta = \delta\_\theta$ ($\theta \neq 0$), $\sup\_D \\{V\_\ell(D) - R\_1 - R\_2\\} = 2\sup\_t \ell(t)$ is independent of $\theta$. Why does a finite neural network critic still provide a nonzero gradient across the gap?
 
-1. <a id="ex_convergence-one-sided-penalty" name="ex_convergence-one-sided-penalty"></a>**Penalizing $R_1$ alone versus $R_1 + R_2$.** Let $p = \delta_0$, $q = \delta_1$, $\ell = \log \sigma$, and consider the quadratic critics $D_c(x) = -cx^2$ ($c \geq 0$).
-    1. Evaluate $R_1$ and $R_2$ for $D_c$, and show that $V_\ell(D_c) - R_1$ is strictly increasing in $c$, so it has no finite maximizer.
-    1. Show that under the non-saturating generator loss $-\log \sigma(D_c(x'))$, the generator gradient magnitude at $x' = 1$ grows unboundedly with $c$, whereas subtracting $R_1 + R_2$ yields a finite maximizer $c^\star \lt  1/(8\gamma)$.
+1. <a id="ex_convergence-one-sided-penalty" name="ex_convergence-one-sided-penalty"></a>**Penalizing $R\_1$ alone versus $R\_1 + R\_2$.** Let $p = \delta\_0$, $q = \delta\_1$, $\ell = \log \sigma$, and consider the quadratic critics $D\_c(x) = -cx^2$ ($c \geq 0$).
+    1. Evaluate $R\_1$ and $R\_2$ for $D\_c$, and show that $V\_\ell(D\_c) - R\_1$ is strictly increasing in $c$, so it has no finite maximizer.
+    1. Show that under the non-saturating generator loss $-\log \sigma(D\_c(x'))$, the generator gradient magnitude at $x' = 1$ grows unboundedly with $c$, whereas subtracting $R\_1 + R\_2$ yields a finite maximizer $c^\star \lt  1/(8\gamma)$.
 
-1. <a id="ex_convergence-alternating-updates" name="ex_convergence-alternating-updates"></a>[code] **Alternating updates on the Dirac-GAN.** ● Alternating updates apply $\psi_{k+1} = \psi_k + h\\,u_\psi(\theta_k, \psi_k)$ followed by $\theta_{k+1} = \theta_k + h\\,u_\theta(\theta_k, \psi_{k+1})$.
+1. <a id="ex_convergence-alternating-updates" name="ex_convergence-alternating-updates"></a>[code] **Alternating updates on the Dirac-GAN.** ● Alternating updates apply $\psi\_{k+1} = \psi\_k + h\\,u\_\psi(\theta\_k, \psi\_k)$ followed by $\theta\_{k+1} = \theta\_k + h\\,u\_\theta(\theta\_k, \psi\_{k+1})$.
     1. Linearize the combined update at $(0, 0)$ for $\gamma = 0$ and show that its Jacobian has determinant $1$, with eigenvalues on the unit circle if and only if $h\\,\ell'(0) \leq 2$.
     1. Run `trajectory(alt_step, (0.1, 0.1), h, 10**5)` at $\gamma = 0$ for $h \in \\{0.2, 1, 3, 5\\}$, record the minimum and maximum radius over the final $10^4$ steps, and compare with $\gamma = 0.3$ at $h = 0.2$.
 
-1. <a id="ex_convergence-prove-eqref-eq-gan" name="ex_convergence-prove-eqref-eq-gan"></a>[code] **Local quadratic value and low-pass filtering.** ● Write $\mathcal{A} = |\ell''(0)|\\,m + \gamma\mathcal{L}_m$ with $\mathcal{L}_m D = -\nabla \cdot (m \nabla D)$.
+1. <a id="ex_convergence-prove-eqref-eq-gan" name="ex_convergence-prove-eqref-eq-gan"></a>[code] **Local quadratic value and low-pass filtering.** ● Write $\mathcal{A} = |\ell''(0)|\\,m + \gamma\mathcal{L}\_m$ with $\mathcal{L}\_m D = -\nabla \cdot (m \nabla D)$.
     1. Using integration by parts, show that
 
-       $$|\ell''(0)|\int m\\,D^2 + \gamma\int m\\,\\|\nabla_x D\\|^2 = \langle D, \mathcal{A}D \rangle$$
+       $$|\ell''(0)|\int m\\,D^2 + \gamma\int m\\,\\|\nabla\_x D\\|^2 = \langle D, \mathcal{A}D \rangle$$
 
-       and derive [Eq. 16.4.7](#eq_gan_local_value) by maximizing along rays $t D_0$ and applying Cauchy–Schwarz.
+       and derive [Eq. 16.4.7](#eq_gan_local_value) by maximizing along rays $t D\_0$ and applying Cauchy–Schwarz.
     1. Let $p = \mathcal{N}(0, 1)$ and $q(x) = p(x)(1 + 0.1\sin(\omega x))$. Using `penalized_value`, compute the ratio of the penalized value at $\gamma \in \\{0.01, 0.1, 1\\}$ to the unpenalized value at $\gamma = 0$ for $\omega \in \\{0.5, 2, 8\\}$, and compare against the uniform-$m$ Fourier attenuation factor $(1 + 4\gamma\omega^2)^{-1}$.
 
 1. <a id="ex_convergence-one-centered-dynamics" name="ex_convergence-one-centered-dynamics"></a>[code] **One-centered penalty dynamics on the Dirac-GAN.** ● Consider the WGAN linear payoff $\ell(t) = t$ ($\ell'(0) = 1$) with the one-centered penalty $\frac{\gamma}{2}(|\psi| - 1)^2$ subtracted from the critic objective.
@@ -985,7 +985,7 @@ The multilayer perceptron in [Section 16.1](22_chapter_generative-adversarial-ne
 
 Convolutional generators and discriminators first scaled GANs to natural images with the Deep Convolutional GAN (DCGAN) of Radford et al. (2015). While diffusion models ([Chapter 17](23_chapter_diffusion-models.md#chap_diffusion)) have since become the primary method for general-purpose image synthesis, convolutional discriminators and feature-space evaluation metrics remain central to modern image tokenizers and one-step distilled generators ([Section 16.7](22_chapter_generative-adversarial-networks-03-adversarial-losses-beyond-gans.md#sec_gan_beyond)).
 
-In this section, we train on a dataset of 40,597 $64 \times 64$ Pokémon sprites. We first implement the classic 2015 DCGAN architecture, and then construct a minimalist normalization-free convolutional backbone inspired by R3GAN (Huang et al., 2024). By training this normalization-free backbone under three objectives (unpenalized classic logistic loss, classic logistic loss with $R_1 + R_2$ penalties, and relativistic pairing loss with $R_1 + R_2$ penalties), we test whether zero-centered gradient penalties ([Section 16.4](#sec_gan_convergence)) replace batch normalization and other architectural heuristics. We then implement the standard feature-space evaluation metrics, namely Fréchet Distance (FID), Kernel Inception Distance (KID), and $k$-NN precision and recall, and examine latent space interpolation and discriminator overfitting.
+In this section, we train on a dataset of 40,597 $64 \times 64$ Pokémon sprites. We first implement the classic 2015 DCGAN architecture, and then construct a minimalist normalization-free convolutional backbone inspired by R3GAN (Huang et al., 2024). By training this normalization-free backbone under three objectives (unpenalized classic logistic loss, classic logistic loss with $R\_1 + R\_2$ penalties, and relativistic pairing loss with $R\_1 + R\_2$ penalties), we test whether zero-centered gradient penalties ([Section 16.4](#sec_gan_convergence)) replace batch normalization and other architectural heuristics. We then implement the standard feature-space evaluation metrics, namely Fréchet Distance (FID), Kernel Inception Distance (KID), and $k$-NN precision and recall, and examine latent space interpolation and discriminator overfitting.
 
 <a id="dcgan-adversarial-image-generation" name="dcgan-adversarial-image-generation"></a>
 
@@ -1011,7 +1011,7 @@ DCGAN (Radford et al., 2015) retains the classic non-saturating logistic objecti
 - Spatial upsampling in the generator uses *transposed convolutions* (fractional-strided convolutions), while downsampling in the discriminator uses strided convolutions instead of pooling layers.
 - *Batch normalization* is applied after every convolution except the generator output layer and the discriminator input layer.
 - The generator uses ReLU hidden activations and a $\tanh$ output activation (matching pixel values in $[-1, 1]$), whereas the discriminator uses leaky ReLU ($\text{slope} = 0.2$) throughout to prevent zero-gradient dead zones.
-- Weights are initialized from $\mathcal{N}(0, 0.02^2)$, and Adam uses reduced momentum $\beta_1 = 0.5$.
+- Weights are initialized from $\mathcal{N}(0, 0.02^2)$, and Adam uses reduced momentum $\beta\_1 = 0.5$.
 
 #### The Pokémon Sprite Dataset <a id="the-pokemon-sprite-dataset" name="the-pokemon-sprite-dataset"></a>
 
@@ -1112,7 +1112,7 @@ print(X.shape, net_D(X).shape)
 
 #### Training with the Classic Loss <a id="training-with-the-classic-loss" name="training-with-the-classic-loss"></a>
 
-The loop `d2l.train_gan` of [Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan), which alternates a logistic-regression step of the critic with a non-saturating step of the generator, applies to images unchanged. We use the DCGAN settings with a larger minibatch, 256 images instead of the paper's 128: learning rate $2 \cdot 10^{-4}$, $\beta_1 = 0.5$, and convolution kernels drawn from $\mathcal{N}(0, 0.02^2)$. Batch-normalization scales start from $\mathcal{N}(1, 0.02^2)$ and offsets at zero, as in the authors' released code.
+The loop `d2l.train_gan` of [Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan), which alternates a logistic-regression step of the critic with a non-saturating step of the generator, applies to images unchanged. We use the DCGAN settings with a larger minibatch, 256 images instead of the paper's 128: learning rate $2 \cdot 10^{-4}$, $\beta\_1 = 0.5$, and convolution kernels drawn from $\mathcal{N}(0, 0.02^2)$. Batch-normalization scales start from $\mathcal{N}(1, 0.02^2)$ and offsets at zero, as in the authors' released code.
 
 <a id="dcgan-training-with-the-classic-loss-1" name="dcgan-training-with-the-classic-loss-1"></a>
 
@@ -1137,9 +1137,9 @@ data_iter = torch.utils.data.DataLoader(dataset, sampler=sampler,
 
 We sample from an average of the generator's recent weights rather than from its last ones. `EMA` keeps an exponential moving average of the parameters, updated after every step as
 
-$$\bar\theta \leftarrow \beta\\, \bar\theta + (1 - \beta)\\, \theta, \qquad \beta = 2^{-1/n_{1/2}},$$
+$$\bar\theta \leftarrow \beta\\, \bar\theta + (1 - \beta)\\, \theta, \qquad \beta = 2^{-1/n\_{1/2}},$$
 
-so that the weight of a past step halves every $n_{1/2}$ steps, the *half-life*. The iterates of the game rotate around the equilibrium ([Section 16.4](#sec_gan_convergence)), so their average sits closer to it than they do. Batch-normalization statistics are not parameters, and the average copies them from the live network. The copies belong to the live weights, not to the averaged ones, so after training we re-estimate them.
+so that the weight of a past step halves every $n\_{1/2}$ steps, the *half-life*. The iterates of the game rotate around the equilibrium ([Section 16.4](#sec_gan_convergence)), so their average sits closer to it than they do. Batch-normalization statistics are not parameters, and the average copies them from the live network. The copies belong to the live weights, not to the averaged ones, so after training we re-estimate them.
 
 <a id="dcgan-training-with-the-classic-loss-4" name="dcgan-training-with-the-classic-loss-4"></a>
 
@@ -1204,7 +1204,7 @@ The generated sprites show diverse silhouettes and color palettes on white backg
 
 ### A Normalization-Free Backbone <a id="subsec_gan_r3gan_principles" name="subsec_gan_r3gan_principles"></a>
 
-Over the years following DCGAN, large-scale image GANs accumulated numerous architectural stabilizers (StyleGAN2 (Karras et al., 2020) combined ten distinct techniques). R3GAN (Huang et al., 2024) demonstrated that once the objective is regularized with $R_1 + R_2$ gradient penalties and the relativistic pairing loss, those ad-hoc architectural devices can be removed. In particular, omitting batch normalization from the discriminator is essential when using $R_1$ and $R_2$, because batch normalization couples samples across a minibatch and invalidates per-sample input-gradient computation.
+Over the years following DCGAN, large-scale image GANs accumulated numerous architectural stabilizers (StyleGAN2 (Karras et al., 2020) combined ten distinct techniques). R3GAN (Huang et al., 2024) demonstrated that once the objective is regularized with $R\_1 + R\_2$ gradient penalties and the relativistic pairing loss, those ad-hoc architectural devices can be removed. In particular, omitting batch normalization from the discriminator is essential when using $R\_1$ and $R\_2$, because batch normalization couples samples across a minibatch and invalidates per-sample input-gradient computation.
 
 #### Architecture and Fan-In Initialization <a id="architecture-and-fan-in-initialization" name="architecture-and-fan-in-initialization"></a>
 
@@ -1212,7 +1212,7 @@ We build a minimalist convolutional backbone (Figure: The normalization-free con
 
 - The generator concatenates a learned $4 \times 4 \times 128$ constant tensor with a linear projection of $z$ ($4 \times 4 \times 100$, plus optional extra channels used for class conditioning in [Section 16.6](#sec_gan_conditional)) and upsamples four times ($4 \to 8 \to 16 \to 32 \to 64$) via bilinear interpolation followed by a $3 \times 3$ convolution and leaky ReLU ($\text{slope} = 0.2$). Bilinear upsampling followed by a $3 \times 3$ convolution avoids the checkerboard artifacts caused by uneven transposed-convolution overlap (Figure: Overlap counts of a transposed convolution with stride 2) (Odena et al., 2016).
 - The critic mirrors this structure with $3 \times 3$ convolutions, leaky ReLU, and bilinear downsampling down to a $4 \times 4$ feature map $\phi(x)$ followed by a linear head.
-- To preserve activation variance across layers without batch normalization, all weights use He fan-in initialization (He et al., 2015) scaled for leaky ReLU of slope $0.2$: variance $2 / ((1 + 0.2^2)\\,n_{\mathrm{in}})$.
+- To preserve activation variance across layers without batch normalization, all weights use He fan-in initialization (He et al., 2015) scaled for leaky ReLU of slope $0.2$: variance $2 / ((1 + 0.2^2)\\,n\_{\mathrm{in}})$.
 
 ![The normalization-free convolutional backbone. The generator combines a learned $4 \times 4 \times 128$ constant with a projected latent vector, then applies four stages of bilinear upsampling, $3 \times 3$ convolution, and leaky ReLU. The critic mirrors this hierarchy with bilinear downsampling to a linear head.](img/mdl-gan-backbone.svg)
 
@@ -1306,9 +1306,9 @@ The generator has $\sim 2.8\text{M}$ parameters and the critic $\sim 1.6\text{M}
 
 #### Three Experimental Arms <a id="three-experimental-arms" name="three-experimental-arms"></a>
 
-We train the normalization-free backbone three times from identical initial weights using Adam ($\beta_1 = 0, \beta_2 = 0.99, \text{lr} = 2 \times 10^{-4}$), batch size 64, random horizontal flips, and EMA ($\text{half-life} = 500$ steps), varying only the training objective:
+We train the normalization-free backbone three times from identical initial weights using Adam ($\beta\_1 = 0, \beta\_2 = 0.99, \text{lr} = 2 \times 10^{-4}$), batch size 64, random horizontal flips, and EMA ($\text{half-life} = 500$ steps), varying only the training objective:
 
-$$L(D) + \frac{\gamma}{2}\Big(\mathbb{E}_x\big[\\|\nabla_x D(x)\\|^2\big] + \mathbb{E}_{x'}\big[\\|\nabla_{x'} D(x')\\|^2\big]\Big),$$
+$$L(D) + \frac{\gamma}{2}\Big(\mathbb{E}\_x\big[\\|\nabla\_x D(x)\\|^2\big] + \mathbb{E}\_{x'}\big[\\|\nabla\_{x'} D(x')\\|^2\big]\Big),$$
 
 where $L(D)$ is either the classic logistic loss (`d2l.gan_loss_D`) or the relativistic pairing loss (`d2l.rpgan_loss_D`), and the generator uses the corresponding non-saturating loss:
 
@@ -1318,7 +1318,7 @@ where $L(D)$ is either the classic logistic loss (`d2l.gan_loss_D`) or the relat
 | `NS + R1 + R2` | classic logistic | $\gamma = 10$ | 12,000 |
 | `RpGAN + R1 + R2` | relativistic pairing | $\gamma = 10$ | 12,000 |
 
-Comparing the first two arms isolates the effect of the $R_1 + R_2$ gradient penalty (the unpenalized arm is stopped at 6,000 steps because it collapses well before then); comparing the second and third arms isolates the effect of pairwise ranking (Exercise [Gradient penalty weight and image resolution](#ex_dcgan-penalty-weight-resolution) analyzes how $\gamma$ scales with image resolution). Two saved helpers support the training loop: `sample_real` draws random minibatches with horizontal flips, and `pair_stats` computes pairwise ranking accuracy $\hat P(D(x) \gt  D(x'))$ and the mean relativistic rank weight $w_{\mathrm{Rp}} = \mathbb{E}[\sigma(D(x') - D(x))]$.
+Comparing the first two arms isolates the effect of the $R\_1 + R\_2$ gradient penalty (the unpenalized arm is stopped at 6,000 steps because it collapses well before then); comparing the second and third arms isolates the effect of pairwise ranking (Exercise [Gradient penalty weight and image resolution](#ex_dcgan-penalty-weight-resolution) analyzes how $\gamma$ scales with image resolution). Two saved helpers support the training loop: `sample_real` draws random minibatches with horizontal flips, and `pair_stats` computes pairwise ranking accuracy $\hat P(D(x) \gt  D(x'))$ and the mean relativistic rank weight $w\_{\mathrm{Rp}} = \mathbb{E}[\sigma(D(x') - D(x))]$.
 
 <a id="dcgan-a-modern-minimal-backbone-3" name="dcgan-a-modern-minimal-backbone-3"></a>
 
@@ -1344,7 +1344,7 @@ def pair_stats(net_D, real, fake, y=None):
     return float((diff < 0).float().mean()), float(torch.sigmoid(diff).mean())
 ```
 
-The saved loop `train_r3gan` alternates `d2l.critic_step` and `d2l.generator_step` of [Section 16.4](#sec_gan_convergence) on flipped real batches and updates the EMA generator after every step. The critic step returns the batch means of $R_1$ and $R_2$, so the critic's steepness on real images, $\mathbb{E}_x\\|\nabla_x D(x)\\|^2$, is logged in every arm (with weight $\gamma = 0$ in the first). Every 250 steps the loop also applies `pair_stats` to 256 fresh pairs:
+The saved loop `train_r3gan` alternates `d2l.critic_step` and `d2l.generator_step` of [Section 16.4](#sec_gan_convergence) on flipped real batches and updates the EMA generator after every step. The critic step returns the batch means of $R\_1$ and $R\_2$, so the critic's steepness on real images, $\mathbb{E}\_x\\|\nabla\_x D(x)\\|^2$, is logged in every arm (with weight $\gamma = 0$ in the first). Every 250 steps the loop also applies `pair_stats` to 256 fresh pairs:
 
 <a id="dcgan-loss-a-b-on-one-backbone-1" name="dcgan-loss-a-b-on-one-backbone-1"></a>
 
@@ -1430,7 +1430,7 @@ Both penalized critics settle moderately below their equilibrium values ($1.04$ 
 
 #### Training Traces and Generated Samples <a id="training-traces-and-generated-samples" name="training-traces-and-generated-samples"></a>
 
-Plotting the critic's squared input gradient $\mathbb{E}_x[\\|\nabla_x D(x)\\|^2]$, the pairwise ranking accuracy $\hat P(D(x) \gt  D(x'))$, and the relativistic rank weight $w_{\mathrm{Rp}} = \mathbb{E}[\sigma(D(x') - D(x))]$ every 250 steps shows how the gradient penalty stabilizes training:
+Plotting the critic's squared input gradient $\mathbb{E}\_x[\\|\nabla\_x D(x)\\|^2]$, the pairwise ranking accuracy $\hat P(D(x) \gt  D(x'))$, and the relativistic rank weight $w\_{\mathrm{Rp}} = \mathbb{E}[\sigma(D(x') - D(x))]$ every 250 steps shows how the gradient penalty stabilizes training:
 
 <a id="dcgan-loss-a-b-on-one-backbone-4" name="dcgan-loss-a-b-on-one-backbone-4"></a>
 
@@ -1448,7 +1448,7 @@ axes[0].legend(list(runs), loc='center right')
 fig.tight_layout()
 ```
 
-Without $R_1 + R_2$, the critic's squared gradient norm climbs by two orders of magnitude (reaching $1\text{--}8$ vs. $\sim 0.01$ for the penalized critics). While all three critics order $\gt  90\\%$ of pairs correctly, the penalized critics maintain a small score margin ($w_{\mathrm{Rp}} \in [0.25, 0.40]$, corresponding to a median logit difference around $0.7$), whereas the unpenalized critic drives $w_{\mathrm{Rp}}$ below $0.15$.
+Without $R\_1 + R\_2$, the critic's squared gradient norm climbs by two orders of magnitude (reaching $1\text{--}8$ vs. $\sim 0.01$ for the penalized critics). While all three critics order $\gt  90\\%$ of pairs correctly, the penalized critics maintain a small score margin ($w\_{\mathrm{Rp}} \in [0.25, 0.40]$, corresponding to a median logit difference around $0.7$), whereas the unpenalized critic drives $w\_{\mathrm{Rp}}$ below $0.15$.
 
 To compare sample quality visually, we first define a helper `tile_images` that
 arranges a batch of images in $[-1, 1]$ into a single $[0, 1]$ grid:
@@ -1483,7 +1483,7 @@ with torch.no_grad():
 d2l.show_images(grids, 1, 4, titles=list(gens), scale=3.4);
 ```
 
-Without batch normalization or gradient penalties, the `NS` arm suffers complete mode collapse (producing a uniform gray texture across all 64 latent codes; see Exercise [Weight initialization and mode collapse](#ex_dcgan-rerun-arm-classic-loss)). Adding $R_1 + R_2$ (`NS + R1 + R2` and `RpGAN + R1 + R2`) prevents collapse and produces diverse, centered sprite silhouettes on clean white backgrounds.
+Without batch normalization or gradient penalties, the `NS` arm suffers complete mode collapse (producing a uniform gray texture across all 64 latent codes; see Exercise [Weight initialization and mode collapse](#ex_dcgan-rerun-arm-classic-loss)). Adding $R\_1 + R\_2$ (`NS + R1 + R2` and `RpGAN + R1 + R2`) prevents collapse and produces diverse, centered sprite silhouettes on clean white backgrounds.
 
 ### Quantitative Evaluation Metrics <a id="quantitative-evaluation-metrics" name="quantitative-evaluation-metrics"></a>
 
@@ -1491,14 +1491,14 @@ Visual inspection easily spots catastrophic collapse, but comparing two working 
 
 #### FID and KID <a id="fid-and-kid" name="fid-and-kid"></a>
 
-1. **Fréchet Inception Distance (FID)** (Heusel et al., 2017) fits multivariate Gaussians $\mathcal{N}(\mu_p, \Sigma_p)$ and $\mathcal{N}(\mu_q, \Sigma_q)$ to the real and generated feature clouds and computes the squared Wasserstein-2 distance between them (Dowson & Landau, 1982; Givens & Shortt, 1984):
+1. **Fréchet Inception Distance (FID)** (Heusel et al., 2017) fits multivariate Gaussians $\mathcal{N}(\mu\_p, \Sigma\_p)$ and $\mathcal{N}(\mu\_q, \Sigma\_q)$ to the real and generated feature clouds and computes the squared Wasserstein-2 distance between them (Dowson & Landau, 1982; Givens & Shortt, 1984):
 
    $$
    \begin{aligned}
    \mathrm{FID}
-   &= \big\\| \mu_p - \mu_q \big\\|^2 \\
-   &\quad + \mathrm{tr}\\!\Big( \Sigma_p + \Sigma_q
-   - 2 \big( \Sigma_p^{1/2}\\, \Sigma_q\\, \Sigma_p^{1/2} \big)^{1/2} \Big).
+   &= \big\\| \mu\_p - \mu\_q \big\\|^2 \\
+   &\quad + \mathrm{tr}\\!\Big( \Sigma\_p + \Sigma\_q
+   - 2 \big( \Sigma\_p^{1/2}\\, \Sigma\_q\\, \Sigma\_p^{1/2} \big)^{1/2} \Big).
    \end{aligned}
    $$
 
@@ -1513,9 +1513,9 @@ Visual inspection easily spots catastrophic collapse, but comparing two working 
    $$
    \begin{aligned}
    \widehat{\mathrm{MMD}}^2
-   &= \frac{1}{n_p(n_p-1)} \sum_{i \neq i'} k\big(\phi(x_i), \phi(x_{i'})\big) \\
-   &\quad + \frac{1}{n_q(n_q-1)} \sum_{j \neq j'} k\big(\phi(x'_j), \phi(x'_{j'})\big) \\
-   &\quad - \frac{2}{n_p n_q} \sum_{i,j} k\big(\phi(x_i), \phi(x'_j)\big).
+   &= \frac{1}{n\_p(n\_p-1)} \sum\_{i \neq i'} k\big(\phi(x\_i), \phi(x\_{i'})\big) \\
+   &\quad + \frac{1}{n\_q(n\_q-1)} \sum\_{j \neq j'} k\big(\phi(x'\_j), \phi(x'\_{j'})\big) \\
+   &\quad - \frac{2}{n\_p n\_q} \sum\_{i,j} k\big(\phi(x\_i), \phi(x'\_j)\big).
    \end{aligned}
    $$
 
@@ -1581,16 +1581,16 @@ print(f'CIFAR-10 test accuracy: {float((pred == test_y).float().mean()):.3f}')
 
 #### Precision and Recall <a id="subsec_gan_precision_recall" name="subsec_gan_precision_recall"></a>
 
-A single distance like FID or KID conflates two distinct failure modes: *poor fidelity* (generating unrealistic images outside the support of $p$) and *poor coverage* (mode dropping, failing to cover parts of $p$). Kynkaanniemi et al. (2019) separate them using $K$-nearest-neighbor balls in feature space. Around each real feature $\phi(x_i)$, let $B(\phi(x_i), r_i)$ be the Euclidean ball reaching its $K$-th nearest real neighbor; define $B(\phi(x'_j), r'_j)$ analogously among the generated features (we use $K = 3$). Then:
+A single distance like FID or KID conflates two distinct failure modes: *poor fidelity* (generating unrealistic images outside the support of $p$) and *poor coverage* (mode dropping, failing to cover parts of $p$). Kynkaanniemi et al. (2019) separate them using $K$-nearest-neighbor balls in feature space. Around each real feature $\phi(x\_i)$, let $B(\phi(x\_i), r\_i)$ be the Euclidean ball reaching its $K$-th nearest real neighbor; define $B(\phi(x'\_j), r'\_j)$ analogously among the generated features (we use $K = 3$). Then:
 
 $$
 \begin{aligned}
-\mathrm{precision} &= \frac{1}{n_q} \sum_{j=1}^{n_q} \mathbb{1}\Big[\phi(x'_j) \in \textstyle\bigcup_i B\big(\phi(x_i), r_i\big)\Big], \\
-\mathrm{recall} &= \frac{1}{n_p} \sum_{i=1}^{n_p} \mathbb{1}\Big[\phi(x_i) \in \textstyle\bigcup_j B\big(\phi(x'_j), r'_j\big)\Big].
+\mathrm{precision} &= \frac{1}{n\_q} \sum\_{j=1}^{n\_q} \mathbb{1}\Big[\phi(x'\_j) \in \textstyle\bigcup\_i B\big(\phi(x\_i), r\_i\big)\Big], \\
+\mathrm{recall} &= \frac{1}{n\_p} \sum\_{i=1}^{n\_p} \mathbb{1}\Big[\phi(x\_i) \in \textstyle\bigcup\_j B\big(\phi(x'\_j), r'\_j\big)\Big].
 \end{aligned}
 $$
 
-*Precision* is the fraction of generated samples that fall within the estimated real feature support, while *recall* is the fraction of real samples covered by the estimated generated feature support. When a generator collapses to a single output, its $K$-NN radii $r'_j$ shrink to zero, driving recall to $0$.
+*Precision* is the fraction of generated samples that fall within the estimated real feature support, while *recall* is the fraction of real samples covered by the estimated generated feature support. When a generator collapses to a single output, its $K$-NN radii $r'\_j$ shrink to zero, driving recall to $0$.
 
 <a id="dcgan-precision-and-recall" name="dcgan-precision-and-recall"></a>
 
@@ -1664,14 +1664,14 @@ print(f'real pixel values equal to +1: {white:.0%}')
 The table highlights several key lessons:
 
 1. **Real-versus-real baseline floor:** Two disjoint sets of $4{,}059$ real sprites score $\text{FD} \approx 0.2$ (due to finite-sample covariance bias), $\widehat{\mathrm{MMD}}^2 \approx 0.000$, and precision/recall of $0.95$. Evaluating a second draw of latent codes changes FD by $\leq 0.2$.
-2. **Collapse vs. penalized training:** The collapsed unpenalized `NS` arm scores $\text{FD} \approx 64\text{--}72$ with $\text{recall} = 0.00$ and $\text{precision} \leq 0.07$. Adding $R_1 + R_2$ reduces FD by an order of magnitude ($\sim 3.5\text{--}5.5$) and raises precision to $\sim 0.35\text{--}0.4$ and recall to $\sim 0.4$.
+2. **Collapse vs. penalized training:** The collapsed unpenalized `NS` arm scores $\text{FD} \approx 64\text{--}72$ with $\text{recall} = 0.00$ and $\text{precision} \leq 0.07$. Adding $R\_1 + R\_2$ reduces FD by an order of magnitude ($\sim 3.5\text{--}5.5$) and raises precision to $\sim 0.35\text{--}0.4$ and recall to $\sim 0.4$.
 3. **Feature-space sensitivity (DCGAN vs. penalized backbone):** Even though the penalized backbone produces cleaner visual outlines and white backgrounds at $64 \times 64$, the 2015 DCGAN achieves a lower FD ($\sim 2$) and $\widehat{\mathrm{MMD}}^2$ in our $32 \times 32$ CIFAR-10 classifier features, where $2 \times 2$ downsampling smooths out DCGAN's high-frequency blotches. Feature-space metrics always reflect the invariance and resolution of their underlying feature network.
 
 ### Latent Interpolation and Critic Overfitting <a id="latent-interpolation-and-critic-overfitting" name="latent-interpolation-and-critic-overfitting"></a>
 
 #### Latent Space Interpolation <a id="latent-space-interpolation" name="latent-space-interpolation"></a>
 
-To check that the generator has learned a smooth mapping from latent codes to images rather than memorizing discrete templates, we linearly interpolate between 64 pairs of latent vectors, $z_t = (1 - t)z_0 + t z_1$ for $t \in [0, 1]$, and compare the generated images $G(z_t)$ against pixelwise cross-fades $(1 - t)G(z_0) + t G(z_1)$.
+To check that the generator has learned a smooth mapping from latent codes to images rather than memorizing discrete templates, we linearly interpolate between 64 pairs of latent vectors, $z\_t = (1 - t)z\_0 + t z\_1$ for $t \in [0, 1]$, and compare the generated images $G(z\_t)$ against pixelwise cross-fades $(1 - t)G(z\_0) + t G(z\_1)$.
 
 <a id="dcgan-latent-interpolation" name="dcgan-latent-interpolation"></a>
 
@@ -1700,11 +1700,11 @@ With $1.6\text{M}$ parameters and $36{,}538$ training sprites, the critic sees e
 
 ### Summary <a id="summary-5" name="summary-5"></a>
 
-DCGAN stabilizes convolutional adversarial training under the classic logistic loss through transposed and strided convolutions, batch normalization, small weight initialization ($\sigma = 0.02$), and Adam with $\beta_1 = 0.5$. Removing batch normalization and architectural stabilizers causes the unpenalized logistic loss to collapse completely, whereas adding zero-centered gradient penalties ($R_1 + R_2$) damps critic gradients by two orders of magnitude and allows a minimalist bilinear-resampling backbone to train reliably. Exponential moving averaging of the generator weights damps minimax oscillations further, provided batch-normalization running statistics are recalibrated when present. Finally, quantitative image evaluation compares real and generated feature clouds via Fréchet Distance ([Eq. 16.5.1](#eq_gan_fid)), Kernel Inception Distance ([Eq. 16.5.2](#eq_gan_kid)), and $K$-NN precision and recall, always calibrated against a real-versus-real finite-sample floor.
+DCGAN stabilizes convolutional adversarial training under the classic logistic loss through transposed and strided convolutions, batch normalization, small weight initialization ($\sigma = 0.02$), and Adam with $\beta\_1 = 0.5$. Removing batch normalization and architectural stabilizers causes the unpenalized logistic loss to collapse completely, whereas adding zero-centered gradient penalties ($R\_1 + R\_2$) damps critic gradients by two orders of magnitude and allows a minimalist bilinear-resampling backbone to train reliably. Exponential moving averaging of the generator weights damps minimax oscillations further, provided batch-normalization running statistics are recalibrated when present. Finally, quantitative image evaluation compares real and generated feature clouds via Fréchet Distance ([Eq. 16.5.1](#eq_gan_fid)), Kernel Inception Distance ([Eq. 16.5.2](#eq_gan_kid)), and $K$-NN precision and recall, always calibrated against a real-versus-real finite-sample floor.
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
-1. <a id="ex_dcgan-penalty-weight-resolution" name="ex_dcgan-penalty-weight-resolution"></a>**Gradient penalty weight and image resolution.** Because $\nabla_x D(x)$ has units of inverse length, the penalty weight $\gamma$ depends on image resolution and pixel scaling.
+1. <a id="ex_dcgan-penalty-weight-resolution" name="ex_dcgan-penalty-weight-resolution"></a>**Gradient penalty weight and image resolution.** Because $\nabla\_x D(x)$ has units of inverse length, the penalty weight $\gamma$ depends on image resolution and pixel scaling.
     1. Let $U$ upsample a $64 \times 64$ image $x$ to $128 \times 128$ by replicating each pixel into a $2 \times 2$ block, and let $A$ average each $2 \times 2$ block so that $D' = D \circ A$ satisfies $D'(Ux) = D(x)$. Express $\\|\nabla D'(Ux)\\|^2$ in terms of $\\|\nabla D(x)\\|^2$, and find the penalty weight $\gamma'$ that makes the $128 \times 128$ penalty equal to the $64 \times 64$ penalty.
     1. How must $\gamma$ be rescaled if pixel values are normalized to $[0, 1]$ instead of $[-1, 1]$?
     1. Relate your result in (a) to the heuristic $\gamma \propto r^2 / B$ (for resolution $r$ and batch size $B$) used in StyleGAN2-ADA (Karras et al., 2020).
@@ -1713,14 +1713,14 @@ DCGAN stabilizes convolutional adversarial training under the classic logistic l
 
    $$
    \begin{aligned}
-   r_v &= \frac{\mathbb{E}[D_{\textrm{train}}] - \mathbb{E}[D_{\textrm{holdout}}]}{\mathbb{E}[D_{\textrm{train}}] - \mathbb{E}[D_{\textrm{generated}}]}, \\
-   r_t &= \mathbb{E}\big[\mathrm{sign}(D_{\textrm{train}})\big].
+   r\_v &= \frac{\mathbb{E}[D\_{\textrm{train}}] - \mathbb{E}[D\_{\textrm{holdout}}]}{\mathbb{E}[D\_{\textrm{train}}] - \mathbb{E}[D\_{\textrm{generated}}]}, \\
+   r\_t &= \mathbb{E}\big[\mathrm{sign}(D\_{\textrm{train}})\big].
    \end{aligned}
    $$
 
-    1. Show that $r_v$ is invariant to positive affine transformations $D \mapsto aD + c$ ($a \gt  0$), whereas the raw gap $\mathbb{E}[D_{\textrm{train}}] - \mathbb{E}[D_{\textrm{holdout}}]$ scales with $a$ and $r_t$ depends on the shift $c$.
-    1. For a shift-invariant pairing critic, under what transformations of $D$ is $\mathbb{E}[\mathrm{sign}(D_{\textrm{train}} - D_{\textrm{holdout}})]$ invariant, and what value does it take when training and held-out scores have identical distributions?
-    1. Modify `train_arm` to return `net_D` and compute $r_v$ and $\mathbb{E}[\mathrm{sign}(D_{\textrm{train}} - D_{\textrm{holdout}})]$ across 1,024 images for each of the three arms.
+    1. Show that $r\_v$ is invariant to positive affine transformations $D \mapsto aD + c$ ($a \gt  0$), whereas the raw gap $\mathbb{E}[D\_{\textrm{train}}] - \mathbb{E}[D\_{\textrm{holdout}}]$ scales with $a$ and $r\_t$ depends on the shift $c$.
+    1. For a shift-invariant pairing critic, under what transformations of $D$ is $\mathbb{E}[\mathrm{sign}(D\_{\textrm{train}} - D\_{\textrm{holdout}})]$ invariant, and what value does it take when training and held-out scores have identical distributions?
+    1. Modify `train_arm` to return `net_D` and compute $r\_v$ and $\mathbb{E}[\mathrm{sign}(D\_{\textrm{train}} - D\_{\textrm{holdout}})]$ across 1,024 images for each of the three arms.
 
 1. <a id="ex_dcgan-measure-finite-sample-bias" name="ex_dcgan-measure-finite-sample-bias"></a>[code] **Finite-sample bias of FID versus KID.**
     1. Compute the real-versus-real FD and $\widehat{\mathrm{MMD}}^2$ between two disjoint sets of $n$ training sprites for $n \in \\{250, 500, 1000, 2000, 4059\\}$ across five random splits each.
@@ -1728,20 +1728,20 @@ DCGAN stabilizes convolutional adversarial training under the classic logistic l
     1. Repeat the $1/n$ linear fit for the `RpGAN + R1 + R2` generator against held-out sprites. Because the $1/n$ slope depends on the generator's feature covariance, explain how finite-sample bias at small $n$ can reverse the ranking of two generators.
 
 1. <a id="ex_dcgan-rerun-arm-classic-loss" name="ex_dcgan-rerun-arm-classic-loss"></a>[code] **Weight initialization and mode collapse.** ● Define sample diversity as the mean pairwise feature distance of generated images on `z_show` divided by the mean pairwise feature distance of 64 held-out sprites.
-    1. Log sample diversity and $\mathbb{E}_x[\\|\nabla_x D(x)\\|^2]$ every 500 steps over 5,000 steps for the unpenalized `NS` arm under He fan-in initialization and under $\mathcal{N}(0, \sigma^2)$ initialization with $\sigma \in \\{0.01, 0.02, 0.05\\}$. Does the spike in critic gradient norm precede the drop in diversity?
+    1. Log sample diversity and $\mathbb{E}\_x[\\|\nabla\_x D(x)\\|^2]$ every 500 steps over 5,000 steps for the unpenalized `NS` arm under He fan-in initialization and under $\mathcal{N}(0, \sigma^2)$ initialization with $\sigma \in \\{0.01, 0.02, 0.05\\}$. Does the spike in critic gradient norm precede the drop in diversity?
     1. Repeat the fan-in run across three seeds and measure how much the collapse step varies from seed to seed.
 
 1. <a id="ex_dcgan-moments-fid-kid" name="ex_dcgan-moments-fid-kid"></a>**Moments captured by FID and KID.** ●
     1. Expand the cubic KID kernel $k(u, v) = (u^\top v / d + 1)^3$ via the binomial theorem to show that the population $\mathrm{MMD}^2(p, q)$ equals
 
-       $$\sum_{j=1}^{3} \binom{3}{j} d^{-j}\\, \big\\| \mathbb{E}_p[u^{\otimes j}] - \mathbb{E}_q[u^{\otimes j}] \big\\|_F^2,$$
+       $$\sum\_{j=1}^{3} \binom{3}{j} d^{-j}\\, \big\\| \mathbb{E}\_p[u^{\otimes j}] - \mathbb{E}\_q[u^{\otimes j}] \big\\|\_F^2,$$
 
        and thus compares the first three moments of the feature distribution.
     1. In 1D ($d = 1$), compute the population FID and cubic-kernel $\mathrm{MMD}^2$ between $p = \mathcal{N}(0, 1)$ and (i) a shifted exponential distribution $X - 1$ with $X \sim \textrm{Exp}(1)$ (mean $0$, variance $1$, skewness $2$), and (ii) the symmetric mixture $\tfrac12\mathcal{N}(-a, 1 - a^2) + \tfrac12\mathcal{N}(a, 1 - a^2)$ ($0 \lt  a \lt  1$).
 
-1. <a id="ex_dcgan-augmentation-leaks" name="ex_dcgan-augmentation-leaks"></a>**Non-leaking data augmentations.** ● Let $F$ be the horizontal flip operator and $T_\rho r = (1 - \rho)r + \rho\\,F_\\# r$ be the distribution obtained by flipping samples from $r$ with probability $\rho$.
-    1. When only real images are flipped with $\rho = \tfrac12$ (as in `sample_real`), the generator is trained toward $T_{1/2} p$. If a fraction $\alpha$ of true sprites face left without a right-facing counterpart, what fraction of samples from an optimal generator will face right?
-    1. When $T_\rho$ is applied to both real and generated images inside the critic, use $F^2 = I$ to show that $T_\rho q = T_\rho p \implies q = p$ whenever $\rho \neq \tfrac12$ (*non-leaking*, Karras et al. (2020)), whereas at $\rho = \tfrac12$ any distribution sharing the flip-symmetrized density of $p$ is indistinguishable from $p$.
+1. <a id="ex_dcgan-augmentation-leaks" name="ex_dcgan-augmentation-leaks"></a>**Non-leaking data augmentations.** ● Let $F$ be the horizontal flip operator and $T\_\rho r = (1 - \rho)r + \rho\\,F\_\\# r$ be the distribution obtained by flipping samples from $r$ with probability $\rho$.
+    1. When only real images are flipped with $\rho = \tfrac12$ (as in `sample_real`), the generator is trained toward $T\_{1/2} p$. If a fraction $\alpha$ of true sprites face left without a right-facing counterpart, what fraction of samples from an optimal generator will face right?
+    1. When $T\_\rho$ is applied to both real and generated images inside the critic, use $F^2 = I$ to show that $T\_\rho q = T\_\rho p \implies q = p$ whenever $\rho \neq \tfrac12$ (*non-leaking*, Karras et al. (2020)), whereas at $\rho = \tfrac12$ any distribution sharing the flip-symmetrized density of $p$ is indistinguishable from $p$.
 
 [Discussions](https://d2l.discourse.group/t/36812)
 
@@ -1776,8 +1776,8 @@ Let data–condition pairs $(x, c) \sim p(x, c)$ be drawn from the joint data di
 
 $$
 \begin{aligned}
-V(D) &= \mathbb{E}_{(x, c) \sim p}\big[\log \sigma(D(x, c))\big] \\
-&\quad + \mathbb{E}_{c \sim p(c),\\; x' \sim q(\cdot \mid c)}\big[\log \sigma(-D(x', c))\big].
+V(D) &= \mathbb{E}\_{(x, c) \sim p}\big[\log \sigma(D(x, c))\big] \\
+&\quad + \mathbb{E}\_{c \sim p(c),\\; x' \sim q(\cdot \mid c)}\big[\log \sigma(-D(x', c))\big].
 \end{aligned}
 $$
 
@@ -1804,8 +1804,8 @@ Thus, for each condition $c$, the optimal critic computes the log density ratio 
 
 $$
 \begin{aligned}
-\max_D V(D)
-&= \mathbb{E}_{c \sim p(c)}\Big[\\, 2\\, \mathrm{JS}\big(p(\cdot \mid c),\\, q(\cdot \mid c)\big) \Big] - 2 \log 2 .
+\max\_D V(D)
+&= \mathbb{E}\_{c \sim p(c)}\Big[\\, 2\\, \mathrm{JS}\big(p(\cdot \mid c),\\, q(\cdot \mid c)\big) \Big] - 2 \log 2 .
 \end{aligned}
 $$
 
@@ -1827,11 +1827,11 @@ Conversely, note that each condition $c$ is weighted by its prior frequency $p(c
 
 Figure: Three conditioning mechanisms for GANs illustrates the three primary ways to feed a condition $c$ into a generator or discriminator:
 
-1. *Concatenation* (Mirza & Osindero, 2014) embeds $c$ into a vector $e_c$ and concatenates it with the latent vector $z$ (or broadcasts and concatenates it with spatial feature maps).
+1. *Concatenation* (Mirza & Osindero, 2014) embeds $c$ into a vector $e\_c$ and concatenates it with the latent vector $z$ (or broadcasts and concatenates it with spatial feature maps).
 2. *Feature modulation* scales and shifts each channel of an intermediate feature map $h$ via learned functions of $c$: $a(c) \odot h + b(c)$. When $h$ is normalized first, this is *conditional batch normalization* (De-Vries et al., 2017; Brock et al., 2019) (or AdaIN / FiLM), injecting the condition at every resolution of the generator.
-3. *Projection discriminator head* (Miyato & Koyama, 2018) takes the inner product of a class embedding $e_c$ with the discriminator's pooled feature vector $\phi(x)$ and adds an unconditional score $\psi_0(x)$.
+3. *Projection discriminator head* (Miyato & Koyama, 2018) takes the inner product of a class embedding $e\_c$ with the discriminator's pooled feature vector $\phi(x)$ and adds an unconditional score $\psi\_0(x)$.
 
-![Three conditioning mechanisms for GANs. Left: concatenation appends an embedding $e_c$ to the input or feature map. Middle: feature modulation applies a condition-dependent channelwise scale and shift $a(c) \odot h + b(c)$. Right: the projection discriminator head computes $e_c^\top \phi(x) + \psi_0(x)$.](img/mdl-gan-conditioning.svg)
+![Three conditioning mechanisms for GANs. Left: concatenation appends an embedding $e\_c$ to the input or feature map. Middle: feature modulation applies a condition-dependent channelwise scale and shift $a(c) \odot h + b(c)$. Right: the projection discriminator head computes $e\_c^\top \phi(x) + \psi\_0(x)$.](img/mdl-gan-conditioning.svg)
 
 <a id="fig_gan_conditioning" name="fig_gan_conditioning"></a>
 
@@ -1887,10 +1887,10 @@ $$
 
 <a id="eq_gan_cond_bayes" name="eq_gan_cond_bayes"></a>
 
-The first term measures *class alignment* (the log ratio of the real and generated class posteriors at $x$), while the second measures *unconditional sample realism*. If we model both class posteriors as softmax classifiers over a shared feature representation $\phi(x)$, namely $p(c \mid x) \propto \exp(u_c^\top \phi(x))$ and $q(c \mid x) \propto \exp(w_c^\top \phi(x))$, their log ratio is $(u_c - w_c)^\top \phi(x)$ plus a $c$-independent log-partition difference. Absorbing the log-partition difference and $\log(p(x)/q(x))$ into a single scalar head $\psi_0(x)$ and setting $e_c = u_c - w_c$ yields the *projection discriminator* of Miyato & Koyama (2018) (Exercise [Expressiveness of the projection discriminator head](#ex_conditional-projection-derivation-modeled-both); compare with the auxiliary classifier GAN in Exercise [Auxiliary Classifier GAN (AC-GAN) bias](#ex_conditional-auxiliary-classifier-bias)):
+The first term measures *class alignment* (the log ratio of the real and generated class posteriors at $x$), while the second measures *unconditional sample realism*. If we model both class posteriors as softmax classifiers over a shared feature representation $\phi(x)$, namely $p(c \mid x) \propto \exp(u\_c^\top \phi(x))$ and $q(c \mid x) \propto \exp(w\_c^\top \phi(x))$, their log ratio is $(u\_c - w\_c)^\top \phi(x)$ plus a $c$-independent log-partition difference. Absorbing the log-partition difference and $\log(p(x)/q(x))$ into a single scalar head $\psi\_0(x)$ and setting $e\_c = u\_c - w\_c$ yields the *projection discriminator* of Miyato & Koyama (2018) (Exercise [Expressiveness of the projection discriminator head](#ex_conditional-projection-derivation-modeled-both); compare with the auxiliary classifier GAN in Exercise [Auxiliary Classifier GAN (AC-GAN) bias](#ex_conditional-auxiliary-classifier-bias)):
 
 $$
-D(x, c) \\;=\\; e_c^\top \phi(x) + \psi_0(x).
+D(x, c) \\;=\\; e\_c^\top \phi(x) + \psi\_0(x).
 $$
 
 <p align="right">(16.6.5)</p>
@@ -1918,7 +1918,7 @@ d2l.show_images(train_X[first].cpu().permute(0, 2, 3, 1) / 2 + 0.5,
 We extend `d2l.Generator` and `d2l.Discriminator` ([Section 16.5](#sec_dcgan)) at $32 \times 32$ resolution:
 
 - `CondGenerator` passes a 64D unit-variance class embedding broadcast to $4 \times 4 \times 64$ into the generator's `extra` input slot (Exercise [Modulated generator versus input concatenation](#ex_conditional-modulated-generator) compares this input concatenation with per-block `Modulate` layers).
-- `ProjectionCritic` sums the $4 \times 4$ feature map `self.phi(x)` spatially to obtain $\phi(x)$ and evaluates $e_c^\top \phi(x) + \psi_0(\phi(x))$ ([Eq. 16.6.5](#eq_gan_cond_projection)), initializing $e_c = 0$ so the critic starts as an unconditional discriminator.
+- `ProjectionCritic` sums the $4 \times 4$ feature map `self.phi(x)` spatially to obtain $\phi(x)$ and evaluates $e\_c^\top \phi(x) + \psi\_0(\phi(x))$ ([Eq. 16.6.5](#eq_gan_cond_projection)), initializing $e\_c = 0$ so the critic starts as an unconditional discriminator.
 
 <a id="conditional-a-conditional-backbone-at-32-by-32-1" name="conditional-a-conditional-backbone-at-32-by-32-1"></a>
 
@@ -1935,7 +1935,7 @@ class CondGenerator(d2l.Generator):
         return super().forward(z, ec)
 ```
 
-`ProjectionCritic` implements [Eq. 16.6.5](#eq_gan_cond_projection). The base class's `phi` returns the $4 \times 4$ feature map after the mixing convolution; summing it over positions gives $\phi(x)$. A linear head on $\phi(x)$ gives $\psi_0(x)$ and replaces the base head, which reads the flattened map, and a table holds one embedding $e_c$ per class. The table starts at zero, so the critic begins as an unconditional critic and learns the label term from the data.
+`ProjectionCritic` implements [Eq. 16.6.5](#eq_gan_cond_projection). The base class's `phi` returns the $4 \times 4$ feature map after the mixing convolution; summing it over positions gives $\phi(x)$. A linear head on $\phi(x)$ gives $\psi\_0(x)$ and replaces the base head, which reads the flattened map, and a table holds one embedding $e\_c$ per class. The table starts at zero, so the critic begins as an unconditional critic and learns the label term from the data.
 
 <a id="conditional-a-conditional-backbone-at-32-by-32-2" name="conditional-a-conditional-backbone-at-32-by-32-2"></a>
 
@@ -1962,7 +1962,7 @@ print(net_D(torch.zeros(2, 3, 32, 32),
 
 #### Training with Same-Class Pairs <a id="training-with-same-class-pairs" name="training-with-same-class-pairs"></a>
 
-We train with `d2l.train_r3gan` ([Section 16.5](#sec_dcgan)) for 15,000 steps using batch size 128 and gradient penalty weight $\gamma = 0.5$. In each minibatch, the generated images are conditioned on the exact class labels $y$ of the real minibatch, so the relativistic pairing loss $\log \sigma(D(x, c) - D(x', c))$ always compares a real image and a generated image of the *same* class $c$. Note that because comparisons are purely within-class, $D(x, c)$ is shift-invariant up to an independent additive constant $\zeta_c$ per class (Exercise [Using the projection critic as a classifier](#ex_conditional-critic-classifier)); the logged held-out pairwise ranking accuracy $\hat P(D(x, c) \gt  D(x', c))$ on 512 test pairs is invariant to these per-class shifts.
+We train with `d2l.train_r3gan` ([Section 16.5](#sec_dcgan)) for 15,000 steps using batch size 128 and gradient penalty weight $\gamma = 0.5$. In each minibatch, the generated images are conditioned on the exact class labels $y$ of the real minibatch, so the relativistic pairing loss $\log \sigma(D(x, c) - D(x', c))$ always compares a real image and a generated image of the *same* class $c$. Note that because comparisons are purely within-class, $D(x, c)$ is shift-invariant up to an independent additive constant $\zeta\_c$ per class (Exercise [Using the projection critic as a classifier](#ex_conditional-critic-classifier)); the logged held-out pairwise ranking accuracy $\hat P(D(x, c) \gt  D(x', c))$ on 512 test pairs is invariant to these per-class shifts.
 
 <a id="conditional-training-with-the-chapter-s-loss-2" name="conditional-training-with-the-chapter-s-loss-2"></a>
 
@@ -2198,7 +2198,7 @@ As predicted in [Table: Sensitivity of evaluation metrics to conditional generat
 
 ### Summary <a id="summary-6" name="summary-6"></a>
 
-Conditioning both the generator $G(z, c)$ and critic $D(x, c)$ on $c \sim p(c)$ yields the optimal slice-wise critic $D^\star(x, c) = \log(p(x \mid c)/q(x \mid c))$ and minimizes the expected conditional divergence $\mathbb{E}_{c \sim p(c)}[2\\,\mathrm{JS}(p(\cdot \mid c), q(\cdot \mid c))] - 2\log 2$. Applying Bayes' rule decomposes $D^\star(x, c)$ into a class-alignment term $\log(p(c \mid x)/q(c \mid x))$ and an unconditional realism term $\log(p(x)/q(x))$, motivating the projection discriminator head $D(x, c) = e_c^\top \phi(x) + \psi_0(x)$ (Miyato & Koyama, 2018). Evaluating a conditional generator requires separating condition alignment (via an independent referee classifier), sample fidelity (per-class precision), and within-class diversity (per-class recall and feature distances). Without a recall metric, a generator that emits only canonical class prototypes can achieve high classifier alignment and high precision while collapsing intra-class diversity.
+Conditioning both the generator $G(z, c)$ and critic $D(x, c)$ on $c \sim p(c)$ yields the optimal slice-wise critic $D^\star(x, c) = \log(p(x \mid c)/q(x \mid c))$ and minimizes the expected conditional divergence $\mathbb{E}\_{c \sim p(c)}[2\\,\mathrm{JS}(p(\cdot \mid c), q(\cdot \mid c))] - 2\log 2$. Applying Bayes' rule decomposes $D^\star(x, c)$ into a class-alignment term $\log(p(c \mid x)/q(c \mid x))$ and an unconditional realism term $\log(p(x)/q(x))$, motivating the projection discriminator head $D(x, c) = e\_c^\top \phi(x) + \psi\_0(x)$ (Miyato & Koyama, 2018). Evaluating a conditional generator requires separating condition alignment (via an independent referee classifier), sample fidelity (per-class precision), and within-class diversity (per-class recall and feature distances). Without a recall metric, a generator that emits only canonical class prototypes can achieve high classifier alignment and high precision while collapsing intra-class diversity.
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
@@ -2208,12 +2208,12 @@ Conditioning both the generator $G(z, c)$ and critic $D(x, c)$ on $c \sim p(c)$ 
     1. Now suppose the generator swaps the two classes: $q(\cdot \mid 1) = \mathcal{N}(2, 1)$ and $q(\cdot \mid 2) = \mathcal{N}(-2, 1)$. Compute both the conditional value [Eq. 16.6.3](#eq_gan_cond_value) and the marginal unconditional value (ignoring $c$), and verify by training.
 
 1. <a id="ex_conditional-projection-derivation-modeled-both" name="ex_conditional-projection-derivation-modeled-both"></a>**Expressiveness of the projection discriminator head.** The derivation of [Eq. 16.6.5](#eq_gan_cond_projection) assumed a shared feature map $\phi(x)$ for both $p(c \mid x)$ and $q(c \mid x)$.
-    1. If $p(c \mid x) \propto \exp(u_c^\top \phi_p(x))$ and $q(c \mid x) \propto \exp(w_c^\top \phi_q(x))$ use distinct feature maps, show that the resulting optimal critic still has the projection form [Eq. 16.6.5](#eq_gan_cond_projection) over the concatenated feature vector $(\phi_p(x), \phi_q(x))$.
-    1. For $K$ discrete classes, show that *any* function $D(x, c)$ can be written in the form $e_c^\top \phi(x) + \psi_0(x)$ whenever $\dim(\phi(x)) \geq K$.
+    1. If $p(c \mid x) \propto \exp(u\_c^\top \phi\_p(x))$ and $q(c \mid x) \propto \exp(w\_c^\top \phi\_q(x))$ use distinct feature maps, show that the resulting optimal critic still has the projection form [Eq. 16.6.5](#eq_gan_cond_projection) over the concatenated feature vector $(\phi\_p(x), \phi\_q(x))$.
+    1. For $K$ discrete classes, show that *any* function $D(x, c)$ can be written in the form $e\_c^\top \phi(x) + \psi\_0(x)$ whenever $\dim(\phi(x)) \geq K$.
 
-1. <a id="ex_conditional-critic-classifier" name="ex_conditional-critic-classifier"></a>[short-code] **Using the projection critic as a classifier.** The trained projection critic `net_D` assigns ten scores $S_{ic} = D(x_i, c)$ to each image $x_i$.
-    1. Use [Eq. 16.6.4](#eq_gan_cond_bayes) to express $D^\star(x, c) - D^\star(x, c')$ in terms of $p(c \mid x)$ and $q(c \mid x)$. Why does $\arg\max_c D^\star(x, c)$ differ from the Bayes classifier $\arg\max_c p(c \mid x)$?
-    1. Because same-class pairing leaves an arbitrary per-class shift $\zeta_c$ in $D(x, c)$, estimate $\hat\zeta_c$ as the mean critic score on generated images of class $c$, and compare the classification accuracy on `test_X` of raw $\arg\max_c S_{ic}$ versus shift-corrected $\arg\max_c (S_{ic} - \hat\zeta_c)$.
+1. <a id="ex_conditional-critic-classifier" name="ex_conditional-critic-classifier"></a>[short-code] **Using the projection critic as a classifier.** The trained projection critic `net_D` assigns ten scores $S\_{ic} = D(x\_i, c)$ to each image $x\_i$.
+    1. Use [Eq. 16.6.4](#eq_gan_cond_bayes) to express $D^\star(x, c) - D^\star(x, c')$ in terms of $p(c \mid x)$ and $q(c \mid x)$. Why does $\arg\max\_c D^\star(x, c)$ differ from the Bayes classifier $\arg\max\_c p(c \mid x)$?
+    1. Because same-class pairing leaves an arbitrary per-class shift $\zeta\_c$ in $D(x, c)$, estimate $\hat\zeta\_c$ as the mean critic score on generated images of class $c$, and compare the classification accuracy on `test_X` of raw $\arg\max\_c S\_{ic}$ versus shift-corrected $\arg\max\_c (S\_{ic} - \hat\zeta\_c)$.
     1. Why must the shift-corrected critic accuracy approach random guessing ($1/10$) as $q(\cdot \mid c) \to p(\cdot \mid c)$?
 
 1. <a id="ex_conditional-modulated-generator" name="ex_conditional-modulated-generator"></a>[code] **Modulated generator versus input concatenation.** ● Build a conditional generator in which class information enters via a `Modulate` layer after every convolution block rather than input concatenation.
@@ -2226,10 +2226,10 @@ Conditioning both the generator $G(z, c)$ and critic $D(x, c)$ on $c \sim p(c)$ 
 
    *Adapted from Simon Prince, [Understanding Deep Learning](https://udlbook.github.io/udlbook/), Problem 15.6.*
 
-1. <a id="ex_conditional-auxiliary-classifier-bias" name="ex_conditional-auxiliary-classifier-bias"></a>**Auxiliary Classifier GAN (AC-GAN) bias.** ● An AC-GAN (Odena et al., 2017) trains an auxiliary classifier $C(c \mid x)$ and adds the cross-entropy $-\mathbb{E}_{c \sim p(c), x \sim q(\cdot \mid c)}[\log C(c \mid x)]$ to the generator loss.
+1. <a id="ex_conditional-auxiliary-classifier-bias" name="ex_conditional-auxiliary-classifier-bias"></a>**Auxiliary Classifier GAN (AC-GAN) bias.** ● An AC-GAN (Odena et al., 2017) trains an auxiliary classifier $C(c \mid x)$ and adds the cross-entropy $-\mathbb{E}\_{c \sim p(c), x \sim q(\cdot \mid c)}[\log C(c \mid x)]$ to the generator loss.
     1. Show that this auxiliary generator loss equals
 
-       $$\mathbb{E}_{x \sim q}\Big[H\big(q(\cdot \mid x)\big) + D_{\textrm{KL}}\big(q(\cdot \mid x) \\,\\|\\, C(\cdot \mid x)\big)\Big].$$
+       $$\mathbb{E}\_{x \sim q}\Big[H\big(q(\cdot \mid x)\big) + D\_{\textrm{KL}}\big(q(\cdot \mid x) \\,\\|\\, C(\cdot \mid x)\big)\Big].$$
 
     1. When $C(c \mid x) = p(c \mid x)$ and classes overlap ($H(p(\cdot \mid x)) \gt  0$), explain why minimizing this term encourages the generator to avoid overlapping regions of the data distribution, reducing within-class diversity compared to the projection discriminator ([Eq. 16.6.4](#eq_gan_cond_bayes)).
 

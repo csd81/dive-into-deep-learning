@@ -259,7 +259,7 @@ y = torch.tensor([2.0, 2, 2, 2])
 x + y, x - y, x * y, x / y, x ** y
 ```
 
-Unary mathematical functions such as `exp` likewise apply elementwise, computing $e^{x_i}$ for each entry of `x`:
+Unary mathematical functions such as `exp` likewise apply elementwise, computing $e^{x\_i}$ for each entry of `x`:
 
 <a id="ndarray-operations-1" name="ndarray-operations-1"></a>
 
@@ -323,7 +323,7 @@ b = torch.arange(2).reshape(1, 2)
 a, b
 ```
 
-Adding `a + b` virtually replicates `a` across two columns and `b` across three rows to produce the $3 \times 2$ matrix of all pairwise sums $a_{i0} + b_{0j}$:
+Adding `a + b` virtually replicates `a` across two columns and `b` across three rows to produce the $3 \times 2$ matrix of all pairwise sums $a\_{i0} + b\_{0j}$:
 
 <a id="ndarray-broadcasting-2" name="ndarray-broadcasting-2"></a>
 
@@ -465,7 +465,7 @@ Tensors store inputs, parameters, activations, and gradients as $n$-dimensional 
 
     *Adapted from Nicolas P. Rougier, [100 numpy exercises](https://github.com/rougier/numpy-100/blob/master/100_Numpy_exercises.md), problem 35.*
 
-5. [code] **Python loops versus broadcasting.** ● Given a 1D vector `a` of $200$ elements and a 1D vector `b` of $300$ elements, we want to compute the $200 \times 300$ pairwise absolute-difference matrix $D$ with entries $d_{ij} = |a_i - b_j|$.
+5. [code] **Python loops versus broadcasting.** ● Given a 1D vector `a` of $200$ elements and a 1D vector `b` of $300$ elements, we want to compute the $200 \times 300$ pairwise absolute-difference matrix $D$ with entries $d\_{ij} = |a\_i - b\_j|$.
     1. Compute $D$ first using two nested Python `for` loops, and then using a single broadcasted subtraction after reshaping `a` to `(200, 1)` and `b` to `(1, 300)`. Verify that both matrices agree numerically, measure the wall-clock execution time of each method, and report the speedup factor.
     1. Even though broadcasting avoids copying the inputs `a` and `b`, the output matrix $D$ must still be materialized in memory. How many megabytes does $D$ occupy in `float32` if `a` and `b` each contain $10{,}000$ elements? What lesson does this teach about the peak memory footprint of broadcasted outer operations?
 
@@ -634,7 +634,7 @@ Although every column in `inputs` is now numerical, `NumRooms` and `Area` live o
 
 $$\frac{x - \mu}{\sigma},$$
 
-where $\mu$ is the column's sample mean and $\sigma = \sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i - \mu)^2}$ is its sample standard deviation (Bessel's $n - 1$ denominator is derived in [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob)). Every standardized column has mean $0$ and standard deviation $1$, measuring observations in unitless standard deviations regardless of whether area was recorded in square feet or square meters. Because our one-hot indicators already lie in $\\{0, 1\\}$, we standardize only `['NumRooms', 'Area']`:
+where $\mu$ is the column's sample mean and $\sigma = \sqrt{\frac{1}{n-1}\sum\_{i=1}^n (x\_i - \mu)^2}$ is its sample standard deviation (Bessel's $n - 1$ denominator is derived in [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob)). Every standardized column has mean $0$ and standard deviation $1$, measuring observations in unitless standard deviations regardless of whether area was recorded in square feet or square meters. Because our one-hot indicators already lie in $\\{0, 1\\}$, we standardize only `['NumRooms', 'Area']`:
 
 <a id="pandas-numerical-features-1" name="pandas-numerical-features-1"></a>
 
@@ -711,7 +711,7 @@ $$\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b},$$
 
 where $\mathbf{b}$ is added to every row via broadcasting (Figure: The scores of a linear classifier for a minibatch of 256 images and…).
 
-![The scores of a linear classifier for a minibatch of 256 images and 10 categories. Row $i$ of $\mathbf{X}$ holds image $i$, column $j$ of $\mathbf{W}$ holds the weights of category $j$, and the two meet in the score $o_{ij}$.](img/linear-algebra-matmul.svg)
+![The scores of a linear classifier for a minibatch of 256 images and 10 categories. Row $i$ of $\mathbf{X}$ holds image $i$, column $j$ of $\mathbf{W}$ holds the weights of category $j$, and the two meet in the score $o\_{ij}$.](img/linear-algebra-matmul.svg)
 
 <a id="fig_la_matmul" name="fig_la_matmul"></a>
 
@@ -742,13 +742,13 @@ x, x.shape
 
 A *vector* is a fixed-length 1D array of scalars (its *elements* or *components*), denoted by bold lowercase letters ($\mathbf{x}, \mathbf{y}, \mathbf{w}$). We write $\mathbf{x} \in \mathbb{R}^n$ for an $n$-dimensional real vector, treated by default as a *column vector*:
 
-$$\mathbf{x} =\begin{bmatrix}x_{1} \\\\ \vdots \\\\ x_{n}\end{bmatrix},$$
+$$\mathbf{x} =\begin{bmatrix}x\_{1} \\\\ \vdots \\\\ x\_{n}\end{bmatrix},$$
 
 <p align="right">(1.3.1)</p>
 
 <a id="eq_vec_def" name="eq_vec_def"></a>
 
-or written inline as $\mathbf{x} = (x_1, \ldots, x_n)$. In code, a vector is a $1^\textrm{st}$-order tensor:
+or written inline as $\mathbf{x} = (x\_1, \ldots, x\_n)$. In code, a vector is a $1^\textrm{st}$-order tensor:
 
 <a id="linear-algebra-vectors-1" name="linear-algebra-vectors-1"></a>
 
@@ -757,7 +757,7 @@ x = torch.arange(3, dtype=torch.float32)
 x
 ```
 
-Whereas mathematical notation uses 1-based indexing ($x_1, \ldots, x_n$), Python uses 0-based indexing, so the third component $x_3$ is accessed via `x[2]`:
+Whereas mathematical notation uses 1-based indexing ($x\_1, \ldots, x\_n$), Python uses 0-based indexing, so the third component $x\_3$ is accessed via `x[2]`:
 
 <a id="linear-algebra-vectors-2" name="linear-algebra-vectors-2"></a>
 
@@ -777,9 +777,9 @@ To prevent confusion when "dimension" is used informally, we reserve *order* (`n
 
 #### Matrices <a id="matrices" name="matrices"></a>
 
-*Matrices* are $2^\textrm{nd}$-order tensors, denoted by bold uppercase letters ($\mathbf{A}, \mathbf{X}, \mathbf{W}$). Writing $\mathbf{A} \in \mathbb{R}^{m \times n}$ indicates $m$ rows and $n$ columns (when $m = n$, $\mathbf{A}$ is *square*), with entry $a_{ij}$ in row $i$ and column $j$:
+*Matrices* are $2^\textrm{nd}$-order tensors, denoted by bold uppercase letters ($\mathbf{A}, \mathbf{X}, \mathbf{W}$). Writing $\mathbf{A} \in \mathbb{R}^{m \times n}$ indicates $m$ rows and $n$ columns (when $m = n$, $\mathbf{A}$ is *square*), with entry $a\_{ij}$ in row $i$ and column $j$:
 
-$$\mathbf{A}=\begin{bmatrix} a_{11} & a_{12} & \cdots & a_{1n} \\\\ a_{21} & a_{22} & \cdots & a_{2n} \\\\ \vdots & \vdots & \ddots & \vdots \\\\ a_{m1} & a_{m2} & \cdots & a_{mn} \\\\ \end{bmatrix}.$$
+$$\mathbf{A}=\begin{bmatrix} a\_{11} & a\_{12} & \cdots & a\_{1n} \\\\ a\_{21} & a\_{22} & \cdots & a\_{2n} \\\\ \vdots & \vdots & \ddots & \vdots \\\\ a\_{m1} & a\_{m2} & \cdots & a\_{mn} \\\\ \end{bmatrix}.$$
 
 <p align="right">(1.3.2)</p>
 
@@ -794,7 +794,7 @@ A = torch.arange(6, dtype=torch.float32).reshape(2, 3)
 A
 ```
 
-Exchanging a matrix's rows and columns yields its *transpose* $\mathbf{A}^\top \in \mathbb{R}^{n \times m}$, with $[\mathbf{A}^\top]_{ij} = a_{ji}$, accessed in code via `.T`:
+Exchanging a matrix's rows and columns yields its *transpose* $\mathbf{A}^\top \in \mathbb{R}^{n \times m}$, with $[\mathbf{A}^\top]\_{ij} = a\_{ji}$, accessed in code via `.T`:
 
 <a id="linear-algebra-matrices-2" name="linear-algebra-matrices-2"></a>
 
@@ -802,7 +802,7 @@ Exchanging a matrix's rows and columns yields its *transpose* $\mathbf{A}^\top \
 A.T
 ```
 
-A square matrix is *symmetric* if $\mathbf{S} = \mathbf{S}^\top$ ($s_{ij} = s_{ji}$ for all $i, j$):
+A square matrix is *symmetric* if $\mathbf{S} = \mathbf{S}^\top$ ($s\_{ij} = s\_{ji}$ for all $i, j$):
 
 <a id="linear-algebra-matrices-3" name="linear-algebra-matrices-3"></a>
 
@@ -827,7 +827,7 @@ images.shape, X.shape
 
 #### Elementwise Operations and the Hadamard Product <a id="elementwise-operations-and-the-hadamard-product" name="elementwise-operations-and-the-hadamard-product"></a>
 
-The elementwise product of two identically shaped matrices $\mathbf{A}, \mathbf{B} \in \mathbb{R}^{m \times n}$ is their *Hadamard product* $\mathbf{A} \odot \mathbf{B}$, with entries $[\mathbf{A} \odot \mathbf{B}]_{ij} = a_{ij} b_{ij}$, computed in code with `*`:
+The elementwise product of two identically shaped matrices $\mathbf{A}, \mathbf{B} \in \mathbb{R}^{m \times n}$ is their *Hadamard product* $\mathbf{A} \odot \mathbf{B}$, with entries $[\mathbf{A} \odot \mathbf{B}]\_{ij} = a\_{ij} b\_{ij}$, computed in code with `*`:
 
 <a id="linear-algebra-basic-properties-of-tensor-arithmetic-1" name="linear-algebra-basic-properties-of-tensor-arithmetic-1"></a>
 
@@ -837,7 +837,7 @@ A * A
 
 #### Reductions Along Axes <a id="subsec_lin-alg-reduction" name="subsec_lin-alg-reduction"></a>
 
-Passing `axis=0` to `.sum()` sums over rows to produce a vector of column sums ($\sum_{i=1}^m a_{ij}$), whereas `axis=1` sums over columns to produce a vector of row sums ($\sum_{j=1}^n a_{ij}$); omitting `axis` sums all entries (Figure: Reductions of a $2 \times 3$ matrix):
+Passing `axis=0` to `.sum()` sums over rows to produce a vector of column sums ($\sum\_{i=1}^m a\_{ij}$), whereas `axis=1` sums over columns to produce a vector of row sums ($\sum\_{j=1}^n a\_{ij}$); omitting `axis` sums all entries (Figure: Reductions of a $2 \times 3$ matrix):
 
 ![Reductions of a $2 \times 3$ matrix. Summing over axis 0 leaves one sum per column, and summing over axis 1 leaves one sum per row; the reduced axis disappears from the shape. With `keepdims=True`, the row sums keep the shape $(2, 1)$, so broadcasting stretches them across the three columns and the division `A / sum_A` scales every row to sum to 1.](img/linear-algebra-reduce-axes.svg)
 
@@ -888,7 +888,7 @@ Beware: if $\mathbf{X}$ happens to be square ($784 \times 784$), omitting `keepd
 
 Given two vectors $\mathbf{x}, \mathbf{y} \in \mathbb{R}^d$, their *dot product* (or *inner product*) $\mathbf{x}^\top \mathbf{y}$ (also written $\langle \mathbf{x}, \mathbf{y} \rangle$) sums the products of corresponding entries:
 
-$$\mathbf{x}^\top \mathbf{y} = \sum_{i=1}^{d} x_i y_i.$$
+$$\mathbf{x}^\top \mathbf{y} = \sum\_{i=1}^{d} x\_i y\_i.$$
 
 In code, we compute the dot product of two 1D vectors `x` and `y` directly with the framework's `dot` function:
 
@@ -899,7 +899,7 @@ y = torch.ones(3)
 x, y, torch.dot(x, y)
 ```
 
-Equivalently, we can multiply `x * y` elementwise and sum the resulting products with `sum` (returning $\sum_i x_i = 0 + 1 + 2 = 3$ when $\mathbf{y} = \mathbf{1}$):
+Equivalently, we can multiply `x * y` elementwise and sum the resulting products with `sum` (returning $\sum\_i x\_i = 0 + 1 + 2 = 3$ when $\mathbf{y} = \mathbf{1}$):
 
 <a id="linear-algebra-dot-products-2" name="linear-algebra-dot-products-2"></a>
 
@@ -909,19 +909,19 @@ torch.sum(x * y)
 
 #### Matrix--Vector Products <a id="matrix-vector-products" name="matrix-vector-products"></a>
 
-Partitioning $\mathbf{A} \in \mathbb{R}^{m \times n}$ into its $m$ row vectors $\mathbf{a}_1^\top, \ldots, \mathbf{a}_m^\top \in \mathbb{R}^n$, the *matrix--vector product* $\mathbf{A}\mathbf{x}$ with $\mathbf{x} \in \mathbb{R}^n$ is the $m$-vector of row dot products (Figure: The matrix--vector product $\mathbf{A}\mathbf{x}$ takes one dot…):
+Partitioning $\mathbf{A} \in \mathbb{R}^{m \times n}$ into its $m$ row vectors $\mathbf{a}\_1^\top, \ldots, \mathbf{a}\_m^\top \in \mathbb{R}^n$, the *matrix--vector product* $\mathbf{A}\mathbf{x}$ with $\mathbf{x} \in \mathbb{R}^n$ is the $m$-vector of row dot products (Figure: The matrix--vector product $\mathbf{A}\mathbf{x}$ takes one dot…):
 
 $$
 \mathbf{A}\mathbf{x}
 = \begin{bmatrix}
-\mathbf{a}^\top_{1} \\
+\mathbf{a}^\top\_{1} \\
 \vdots \\
-\mathbf{a}^\top_m \\
+\mathbf{a}^\top\_m \\
 \end{bmatrix}\mathbf{x}
 = \begin{bmatrix}
- \mathbf{a}^\top_{1} \mathbf{x}  \\
+ \mathbf{a}^\top\_{1} \mathbf{x}  \\
 \vdots\\
- \mathbf{a}^\top_{m} \mathbf{x}\\
+ \mathbf{a}^\top\_{m} \mathbf{x}\\
 \end{bmatrix} \in \mathbb{R}^m.
 $$
 
@@ -937,9 +937,9 @@ In Python, the infix operator `@` computes both matrix--vector and matrix--matri
 A.shape, x.shape, A @ x
 ```
 
-Viewed column by column, $\mathbf{A}\mathbf{x} = \sum_{j=1}^n x_j (\mathbf{A}\mathbf{e}_j)$ is a linear combination of the columns of $\mathbf{A}$, where the $j^\textrm{th}$ column $\mathbf{A}\mathbf{e}_j$ is the image of the $j^\textrm{th}$ standard basis vector $\mathbf{e}_j$. In $\mathbb{R}^2$, a $2 \times 2$ matrix maps the unit square spanned by $\mathbf{e}_1, \mathbf{e}_2$ onto the parallelogram spanned by its columns (Figure: A $2 \times 2$ matrix maps the unit square (dashed) to the…).
+Viewed column by column, $\mathbf{A}\mathbf{x} = \sum\_{j=1}^n x\_j (\mathbf{A}\mathbf{e}\_j)$ is a linear combination of the columns of $\mathbf{A}$, where the $j^\textrm{th}$ column $\mathbf{A}\mathbf{e}\_j$ is the image of the $j^\textrm{th}$ standard basis vector $\mathbf{e}\_j$. In $\mathbb{R}^2$, a $2 \times 2$ matrix maps the unit square spanned by $\mathbf{e}\_1, \mathbf{e}\_2$ onto the parallelogram spanned by its columns (Figure: A $2 \times 2$ matrix maps the unit square (dashed) to the…).
 
-![A $2 \times 2$ matrix maps the unit square (dashed) to the parallelogram spanned by its columns $\mathbf{A}\mathbf{e}_1$ and $\mathbf{A}\mathbf{e}_2$. From left to right: a rotation by $90^\circ$, a scaling by 2 along $\mathbf{e}_1$ and by $1/2$ along $\mathbf{e}_2$, and a shear.](img/mdl-prelim-linear-maps.svg)
+![A $2 \times 2$ matrix maps the unit square (dashed) to the parallelogram spanned by its columns $\mathbf{A}\mathbf{e}\_1$ and $\mathbf{A}\mathbf{e}\_2$. From left to right: a rotation by $90^\circ$, a scaling by 2 along $\mathbf{e}\_1$ and by $1/2$ along $\mathbf{e}\_2$, and a shear.](img/mdl-prelim-linear-maps.svg)
 
 <a id="fig_la_maps" name="fig_la_maps"></a>
 
@@ -947,7 +947,7 @@ Viewed column by column, $\mathbf{A}\mathbf{x} = \sum_{j=1}^n x_j (\mathbf{A}\ma
 
 Given $\mathbf{A} \in \mathbb{R}^{m \times k}$ and $\mathbf{B} \in \mathbb{R}^{k \times n}$, their matrix product $\mathbf{C} = \mathbf{A}\mathbf{B} \in \mathbb{R}^{m \times n}$ has $(i, j)$ entry equal to the dot product of row $i$ of $\mathbf{A}$ with column $j$ of $\mathbf{B}$:
 
-$$c_{ij} = \sum_{l=1}^{k} a_{il}\\, b_{lj}.$$
+$$c\_{ij} = \sum\_{l=1}^{k} a\_{il}\\, b\_{lj}.$$
 
 <p align="right">(1.3.3)</p>
 
@@ -991,9 +991,9 @@ The result holds three $2 \times 4$ products, one per matrix in the stack, and `
 
 #### Euclidean Length and Angle <a id="euclidean-length-and-angle" name="euclidean-length-and-angle"></a>
 
-The *$\ell_2$ norm* (or *Euclidean norm*) of $\mathbf{x} \in \mathbb{R}^n$ is
+The *$\ell\_2$ norm* (or *Euclidean norm*) of $\mathbf{x} \in \mathbb{R}^n$ is
 
-$$\\|\mathbf{x}\\|_2 = \sqrt{\mathbf{x}^\top \mathbf{x}} = \sqrt{\sum_{i=1}^n x_i^2},$$
+$$\\|\mathbf{x}\\|\_2 = \sqrt{\mathbf{x}^\top \mathbf{x}} = \sqrt{\sum\_{i=1}^n x\_i^2},$$
 
 often abbreviated $\\|\mathbf{x}\\|$. For two planar vectors $\mathbf{x}, \mathbf{y}$ separated by angle $\theta$, equating the law of cosines $\\|\mathbf{x} - \mathbf{y}\\|^2 = \\|\mathbf{x}\\|^2 + \\|\mathbf{y}\\|^2 - 2\\|\mathbf{x}\\|\\|\mathbf{y}\\|\cos\theta$ with the bilinear expansion $(\mathbf{x} - \mathbf{y})^\top(\mathbf{x} - \mathbf{y}) = \\|\mathbf{x}\\|^2 - 2\mathbf{x}^\top\mathbf{y} + \\|\mathbf{y}\\|^2$ yields (Figure: The dot product…)
 
@@ -1034,13 +1034,13 @@ x, y = torch.tensor([1.0, 1, 1, 1]), torch.tensor([1.0, 1, 1, -1])
 cosine(x, y), cosine(2 * x, y), torch.acos(cosine(x, y))
 ```
 
-#### The $\ell_1$, $\ell_p$, and Frobenius Norms <a id="the-1-p-and-frobenius-norms" name="the-1-p-and-frobenius-norms"></a>
+#### The $\ell\_1$, $\ell\_p$, and Frobenius Norms <a id="the-1-p-and-frobenius-norms" name="the-1-p-and-frobenius-norms"></a>
 
-The *$\ell_1$ norm* (or *Manhattan distance*) sums the absolute values of the components (Figure: The $\ell_2$ norm of $\mathbf{x}$ is the length of the straight path…):
+The *$\ell\_1$ norm* (or *Manhattan distance*) sums the absolute values of the components (Figure: The $\ell\_2$ norm of $\mathbf{x}$ is the length of the straight path…):
 
-$$\\|\mathbf{x}\\|_1 = \sum_{i=1}^n |x_i|.$$
+$$\\|\mathbf{x}\\|\_1 = \sum\_{i=1}^n |x\_i|.$$
 
-![The $\ell_2$ norm of $\mathbf{x}$ is the length of the straight path to $\mathbf{x}$; the $\ell_1$ norm is the length of the path along the grid.](img/linear-algebra-norms.svg)
+![The $\ell\_2$ norm of $\mathbf{x}$ is the length of the straight path to $\mathbf{x}$; the $\ell\_1$ norm is the length of the path along the grid.](img/linear-algebra-norms.svg)
 
 <a id="fig_la_norms" name="fig_la_norms"></a>
 
@@ -1051,11 +1051,11 @@ x = torch.tensor([3.0, -4.0])
 torch.linalg.vector_norm(x), torch.abs(x).sum()
 ```
 
-Because $\ell_2$ squares components while $\ell_1$ does not, $\ell_1$ loss is more robust to large outlier errors, and $\ell_1$ weight penalties drive weights to exact zero (sparsity). Both belong to the family of *$\ell_p$ norms* $\\|\mathbf{x}\\|_p = (\sum_{i=1}^n |x_i|^p)^{1/p}$ ($p \geq 1$), with $\\|\mathbf{x}\\|_\infty = \max_i |x_i|$ as $p \to \infty$. Any valid norm satisfies (i) absolute homogeneity $\\|\alpha\mathbf{x}\\| = |\alpha|\\|\mathbf{x}\\|$, (ii) the triangle inequality $\\|\mathbf{x} + \mathbf{y}\\| \leq \\|\mathbf{x}\\| + \\|\mathbf{y}\\|$, and (iii) positive definiteness ($\\|\mathbf{x}\\| \gt  0$ for $\mathbf{x} \neq \mathbf{0}$).
+Because $\ell\_2$ squares components while $\ell\_1$ does not, $\ell\_1$ loss is more robust to large outlier errors, and $\ell\_1$ weight penalties drive weights to exact zero (sparsity). Both belong to the family of *$\ell\_p$ norms* $\\|\mathbf{x}\\|\_p = (\sum\_{i=1}^n |x\_i|^p)^{1/p}$ ($p \geq 1$), with $\\|\mathbf{x}\\|\_\infty = \max\_i |x\_i|$ as $p \to \infty$. Any valid norm satisfies (i) absolute homogeneity $\\|\alpha\mathbf{x}\\| = |\alpha|\\|\mathbf{x}\\|$, (ii) the triangle inequality $\\|\mathbf{x} + \mathbf{y}\\| \leq \\|\mathbf{x}\\| + \\|\mathbf{y}\\|$, and (iii) positive definiteness ($\\|\mathbf{x}\\| \gt  0$ for $\mathbf{x} \neq \mathbf{0}$).
 
-For an $m \times n$ matrix $\mathbf{A}$, the *Frobenius norm* computes the $\ell_2$ norm of its $mn$ entries:
+For an $m \times n$ matrix $\mathbf{A}$, the *Frobenius norm* computes the $\ell\_2$ norm of its $mn$ entries:
 
-$$\\|\mathbf{A}\\|_\textrm{F} = \sqrt{\sum_{i=1}^m \sum_{j=1}^n a_{ij}^2}.$$
+$$\\|\mathbf{A}\\|\_\textrm{F} = \sqrt{\sum\_{i=1}^m \sum\_{j=1}^n a\_{ij}^2}.$$
 
 <a id="linear-algebra-norms-3" name="linear-algebra-norms-3"></a>
 
@@ -1073,7 +1073,7 @@ $$\mathbf{A}\mathbf{v} = \lambda \mathbf{v} \quad \Longrightarrow \quad \mathbf{
 
 For our symmetric matrix $\mathbf{S} = \left[\begin{smallmatrix} 2 & 1 \\\\ 1 & 2 \end{smallmatrix}\right]$, $(1, 1)$ is an eigenvector with $\lambda = 3$ and $(-1, 1)$ is an eigenvector with $\lambda = 1$ (Figure: Left: $\mathbf{S}$ maps the unit circle (dashed) to an ellipse whose…).
 
-![Left: $\mathbf{S}$ maps the unit circle (dashed) to an ellipse whose axes are its eigenvectors, stretched by $\lambda = 3$ and $\lambda = 1$, while $\mathbf{e}_1$ is turned to $\mathbf{S}\mathbf{e}_1 = (2, 1)$. Right: the directions of $\mathbf{S}^k\mathbf{e}_1$ for $k = 0, \ldots, 4$ approach the eigenvector $(1, 1)$ of the largest eigenvalue.](img/mdl-prelim-eigen.svg)
+![Left: $\mathbf{S}$ maps the unit circle (dashed) to an ellipse whose axes are its eigenvectors, stretched by $\lambda = 3$ and $\lambda = 1$, while $\mathbf{e}\_1$ is turned to $\mathbf{S}\mathbf{e}\_1 = (2, 1)$. Right: the directions of $\mathbf{S}^k\mathbf{e}\_1$ for $k = 0, \ldots, 4$ approach the eigenvector $(1, 1)$ of the largest eigenvalue.](img/mdl-prelim-eigen.svg)
 
 <a id="fig_la_eigen" name="fig_la_eigen"></a>
 
@@ -1087,15 +1087,15 @@ eigenvalues, eigenvectors = torch.linalg.eigh(S)
 eigenvalues, eigenvectors
 ```
 
-By the *spectral theorem* ([Section 33.3](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#sec_mdl-eigendecompositions)), every real symmetric $n \times n$ matrix $\mathbf{A}$ has $n$ real eigenvalues and a complete orthonormal basis of eigenvectors $\mathbf{v}_1, \ldots, \mathbf{v}_n$. Expanding any vector $\mathbf{x} = \sum_{i=1}^n c_i \mathbf{v}_i$ (with $c_i = \mathbf{v}_i^\top \mathbf{x}$) gives
+By the *spectral theorem* ([Section 33.3](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#sec_mdl-eigendecompositions)), every real symmetric $n \times n$ matrix $\mathbf{A}$ has $n$ real eigenvalues and a complete orthonormal basis of eigenvectors $\mathbf{v}\_1, \ldots, \mathbf{v}\_n$. Expanding any vector $\mathbf{x} = \sum\_{i=1}^n c\_i \mathbf{v}\_i$ (with $c\_i = \mathbf{v}\_i^\top \mathbf{x}$) gives
 
-$$\mathbf{A}^k \mathbf{x} = \sum_{i=1}^n c_i \lambda_i^k \mathbf{v}_i.$$
+$$\mathbf{A}^k \mathbf{x} = \sum\_{i=1}^n c\_i \lambda\_i^k \mathbf{v}\_i.$$
 
 <p align="right">(1.3.6)</p>
 
 <a id="eq_matrix_power" name="eq_matrix_power"></a>
 
-As $k$ grows, the term with the largest $|\lambda_i|$ dominates: $\mathbf{A}^k\mathbf{x}$ aligns with the dominant eigenvector and grows by $\max_i |\lambda_i|$ per step (*power iteration*). For a symmetric matrix this growth rate is also the largest factor by which the matrix can stretch any vector, its *spectral norm* $\\|\mathbf{A}\\|_2 = \max_{\mathbf{x}\neq\mathbf{0}} \\|\mathbf{A}\mathbf{x}\\|/\\|\mathbf{x}\\|$.
+As $k$ grows, the term with the largest $|\lambda\_i|$ dominates: $\mathbf{A}^k\mathbf{x}$ aligns with the dominant eigenvector and grows by $\max\_i |\lambda\_i|$ per step (*power iteration*). For a symmetric matrix this growth rate is also the largest factor by which the matrix can stretch any vector, its *spectral norm* $\\|\mathbf{A}\\|\_2 = \max\_{\mathbf{x}\neq\mathbf{0}} \\|\mathbf{A}\mathbf{x}\\|/\\|\mathbf{x}\\|$.
 
 <a id="linear-algebra-eigenvalues-2" name="linear-algebra-eigenvalues-2"></a>
 
@@ -1108,7 +1108,7 @@ growth = norm(v) / norm(v_prev)
 growth, v / norm(v)
 ```
 
-Returning to our 50-layer thought experiment: for $\mathbf{M} = \left[\begin{smallmatrix} 1 & 0.1 \\\\ 0.1 & 1 \end{smallmatrix}\right]$, whose eigenvalues $\lambda_1 = 1.1$ and $\lambda_2 = 0.9$ differ from $1$ by just $10\\%$, multiplying its two unit eigenvectors by $\mathbf{M}$ $50$ times amplifies the first by $1.1^{50} \approx 117.4$ and shrinks the second to $0.9^{50} \approx 0.0052$:
+Returning to our 50-layer thought experiment: for $\mathbf{M} = \left[\begin{smallmatrix} 1 & 0.1 \\\\ 0.1 & 1 \end{smallmatrix}\right]$, whose eigenvalues $\lambda\_1 = 1.1$ and $\lambda\_2 = 0.9$ differ from $1$ by just $10\\%$, multiplying its two unit eigenvectors by $\mathbf{M}$ $50$ times amplifies the first by $1.1^{50} \approx 117.4$ and shrinks the second to $0.9^{50} \approx 0.0052$:
 
 <a id="linear-algebra-powers-of-a-matrix-1" name="linear-algebra-powers-of-a-matrix-1"></a>
 
@@ -1121,7 +1121,7 @@ for _ in range(50):  # 50 "layers"
 torch.linalg.vector_norm(V, dim=0)
 ```
 
-The weight matrices of a network are not symmetric, and most are not even square. Do eigenvalues still tell us how far such a matrix stretches a vector? They do not. Both eigenvalues of $\mathbf{A} = \left[\begin{smallmatrix} 0 & 2 \\\\ 0 & 0 \end{smallmatrix}\right]$ are $0$, and $\mathbf{A}^2 = \mathbf{0}$, yet $\mathbf{A}$ maps $\mathbf{e}_2$ to $2\mathbf{e}_1$ and so doubles its length. Since $\\|\mathbf{A}\mathbf{x}\\|_2^2 = \mathbf{x}^\top\mathbf{A}^\top\mathbf{A}\mathbf{x}$, stretching is governed by the symmetric matrix $\mathbf{A}^\top\mathbf{A}$. The square roots of its eigenvalues, $\sigma_i = \sqrt{\lambda_i(\mathbf{A}^\top\mathbf{A})}$, are the *singular values* of $\mathbf{A}$, and they exist for every matrix, square or not. We compute them for $\mathbf{S}$ and for $\mathbf{A}$:
+The weight matrices of a network are not symmetric, and most are not even square. Do eigenvalues still tell us how far such a matrix stretches a vector? They do not. Both eigenvalues of $\mathbf{A} = \left[\begin{smallmatrix} 0 & 2 \\\\ 0 & 0 \end{smallmatrix}\right]$ are $0$, and $\mathbf{A}^2 = \mathbf{0}$, yet $\mathbf{A}$ maps $\mathbf{e}\_2$ to $2\mathbf{e}\_1$ and so doubles its length. Since $\\|\mathbf{A}\mathbf{x}\\|\_2^2 = \mathbf{x}^\top\mathbf{A}^\top\mathbf{A}\mathbf{x}$, stretching is governed by the symmetric matrix $\mathbf{A}^\top\mathbf{A}$. The square roots of its eigenvalues, $\sigma\_i = \sqrt{\lambda\_i(\mathbf{A}^\top\mathbf{A})}$, are the *singular values* of $\mathbf{A}$, and they exist for every matrix, square or not. We compute them for $\mathbf{S}$ and for $\mathbf{A}$:
 
 <a id="linear-algebra-eigenvectors-and-eigenvalues-1" name="linear-algebra-eigenvectors-and-eigenvalues-1"></a>
 
@@ -1138,7 +1138,7 @@ Unless each layer's weight matrix keeps vector lengths close to $1$ on average, 
 
 ### Summary <a id="summary-3" name="summary-3"></a>
 
-Linear algebra expresses whole-minibatch models compactly: stacking $256$ flattened images as $\mathbf{X} \in \mathbb{R}^{256 \times 784}$ computes all $2{,}560$ category scores via $\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b}$. Reductions aggregate along specified axes (`keepdims=True` retains the axis as length $1$ for broadcasting). Dot products $\mathbf{x}^\top\mathbf{y} = \sum_i x_i y_i$ build matrix--vector products $\mathbf{A}\mathbf{x}$ and matrix--matrix products $\mathbf{A}\mathbf{B}$ (costing $\approx 2mkn$ FLOPs). Norms ($\ell_2$, $\ell_1$, $\ell_p$, Frobenius, and spectral) measure vector and matrix magnitudes, normalized dot products give cosine similarity $\cos\theta = \mathbf{x}^\top\mathbf{y}/(\\|\mathbf{x}\\|\\|\mathbf{y}\\|)$, and eigenvectors ($\mathbf{A}\mathbf{v} = \lambda\mathbf{v}$) explain why repeated matrix multiplication scales components as $\lambda^k$. For a matrix that is not symmetric, the singular values measure the stretching, and the largest of them is the spectral norm.
+Linear algebra expresses whole-minibatch models compactly: stacking $256$ flattened images as $\mathbf{X} \in \mathbb{R}^{256 \times 784}$ computes all $2{,}560$ category scores via $\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b}$. Reductions aggregate along specified axes (`keepdims=True` retains the axis as length $1$ for broadcasting). Dot products $\mathbf{x}^\top\mathbf{y} = \sum\_i x\_i y\_i$ build matrix--vector products $\mathbf{A}\mathbf{x}$ and matrix--matrix products $\mathbf{A}\mathbf{B}$ (costing $\approx 2mkn$ FLOPs). Norms ($\ell\_2$, $\ell\_1$, $\ell\_p$, Frobenius, and spectral) measure vector and matrix magnitudes, normalized dot products give cosine similarity $\cos\theta = \mathbf{x}^\top\mathbf{y}/(\\|\mathbf{x}\\|\\|\mathbf{y}\\|)$, and eigenvectors ($\mathbf{A}\mathbf{v} = \lambda\mathbf{v}$) explain why repeated matrix multiplication scales components as $\lambda^k$. For a matrix that is not symmetric, the singular values measure the stretching, and the largest of them is the spectral norm.
 
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
@@ -1153,30 +1153,30 @@ Linear algebra expresses whole-minibatch models compactly: stacking $256$ flatte
 
 3. **How mutually obtuse can a set of vectors be?** The following questions explore how negative all pairwise dot products among $k$ vectors can simultaneously be.
     1. Can three vectors $\mathbf{u}, \mathbf{v}, \mathbf{w} \in \mathbb{R}^2$ in the plane satisfy $\mathbf{u}^\top\mathbf{v} \lt  0$, $\mathbf{v}^\top\mathbf{w} \lt  0$, and $\mathbf{u}^\top\mathbf{w} \lt  0$ simultaneously? Provide a concrete numerical example, or prove that none exists.
-    1. Suppose $k \geq 2$ unit vectors $\mathbf{u}_1, \ldots, \mathbf{u}_k \in \mathbb{R}^d$ ($d \geq k - 1$) are arranged symmetrically so that every distinct pair has the exact same dot product $\mathbf{u}_i^\top\mathbf{u}_j = c$ for all $i \neq j$. By expanding $0 \leq \\|\mathbf{u}_1 + \cdots + \mathbf{u}_k\\|_2^2$, prove that $c \geq -\frac{1}{k - 1}$. What does this bound imply about the pairwise cosine similarity of $10$ unit-length class templates in a 10-class classifier when all $10$ templates are separated by equal angles?
+    1. Suppose $k \geq 2$ unit vectors $\mathbf{u}\_1, \ldots, \mathbf{u}\_k \in \mathbb{R}^d$ ($d \geq k - 1$) are arranged symmetrically so that every distinct pair has the exact same dot product $\mathbf{u}\_i^\top\mathbf{u}\_j = c$ for all $i \neq j$. By expanding $0 \leq \\|\mathbf{u}\_1 + \cdots + \mathbf{u}\_k\\|\_2^2$, prove that $c \geq -\frac{1}{k - 1}$. What does this bound imply about the pairwise cosine similarity of $10$ unit-length class templates in a 10-class classifier when all $10$ templates are separated by equal angles?
 
     *Adapted from MIT 18.06, [Problem Set 1](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/22297c2a6dcf06d82e93ee4af115e91a_MIT18_06S10_pset1_s10_soln.pdf), Section 1.2, Problem 28.*
 
 1. [code] **Norms across multiple parameter tensors.** The vector-norm routines introduced in this section can also be applied to higher-order tensors.
     1. Evaluate the vector norm with default arguments on a 3D tensor of shape $(2, 3, 4)$, state in words what mathematical formula it computes, and confirm your answer by squaring, summing, and taking the square root of the entries manually.
-    1. A deep neural network stores its learnable parameters across a list of weight and bias tensors of varying orders and shapes. When monitoring training or clipping gradients ([An RNN Language Model from Scratch](13_chapter_recurrent-neural-networks.md#sec_rnn-scratch)), we often need the single global $\ell_2$ norm of all parameters concatenated into one giant vector. Express this global $\ell_2$ norm in terms of the individual tensor norms without flattening or concatenating the tensors, and verify your formula in code on three tensors of shapes $(3, 4)$, $(4,)$, and $(2, 3, 5)$.
+    1. A deep neural network stores its learnable parameters across a list of weight and bias tensors of varying orders and shapes. When monitoring training or clipping gradients ([An RNN Language Model from Scratch](13_chapter_recurrent-neural-networks.md#sec_rnn-scratch)), we often need the single global $\ell\_2$ norm of all parameters concatenated into one giant vector. Express this global $\ell\_2$ norm in terms of the individual tensor norms without flattening or concatenating the tensors, and verify your formula in code on three tensors of shapes $(3, 4)$, $(4,)$, and $(2, 3, 5)$.
 
 1. **Associativity of matrix multiplication and computational cost.** Although matrix multiplication is associative, meaning $(\mathbf{A}\mathbf{B})\mathbf{C} = \mathbf{A}(\mathbf{B}\mathbf{C})$ mathematically, the order in which you parenthesize a chain of matrix products can change its computational cost by orders of magnitude. Given $\mathbf{A} \in \mathbb{R}^{1000 \times 50000}$, $\mathbf{B} \in \mathbb{R}^{50000 \times 20}$, and $\mathbf{C} \in \mathbb{R}^{20 \times 10000}$, calculate the total FLOP count and the number of entries in the intermediate product matrix under both $(\mathbf{A}\mathbf{B})\mathbf{C}$ and $\mathbf{A}(\mathbf{B}\mathbf{C})$. By what factors do the two evaluation orders differ in arithmetic work and intermediate memory?
 
-1. [code] **All-pairs Euclidean distance matrix without loops.** ● Given two collections of $50$ vectors in $\mathbb{R}^8$ stacked as the rows of $\mathbf{X} \in \mathbb{R}^{50 \times 8}$ and $\mathbf{Y} \in \mathbb{R}^{50 \times 8}$, we want to compute the $50 \times 50$ matrix $\mathbf{D}$ of squared Euclidean distances $D_{ij} = \\|\mathbf{x}_i - \mathbf{y}_j\\|_2^2$ without Python loops:
-    1. Compute $\mathbf{D}$ first via 3D broadcasting: reshape $\mathbf{X}$ to $(50, 1, 8)$ and $\mathbf{Y}$ to $(1, 50, 8)$, subtract, square, and sum along the last axis. Second, compute $\mathbf{D}$ via the quadratic expansion $\\|\mathbf{x}_i - \mathbf{y}_j\\|_2^2 = \\|\mathbf{x}_i\\|_2^2 + \\|\mathbf{y}_j\\|_2^2 - 2\mathbf{x}_i^\top\mathbf{y}_j$, which requires only row-norm reductions, 2D broadcasting, and a single matrix multiplication $\mathbf{X}\mathbf{Y}^\top$. Verify that both results match to floating-point precision.
+1. [code] **All-pairs Euclidean distance matrix without loops.** ● Given two collections of $50$ vectors in $\mathbb{R}^8$ stacked as the rows of $\mathbf{X} \in \mathbb{R}^{50 \times 8}$ and $\mathbf{Y} \in \mathbb{R}^{50 \times 8}$, we want to compute the $50 \times 50$ matrix $\mathbf{D}$ of squared Euclidean distances $D\_{ij} = \\|\mathbf{x}\_i - \mathbf{y}\_j\\|\_2^2$ without Python loops:
+    1. Compute $\mathbf{D}$ first via 3D broadcasting: reshape $\mathbf{X}$ to $(50, 1, 8)$ and $\mathbf{Y}$ to $(1, 50, 8)$, subtract, square, and sum along the last axis. Second, compute $\mathbf{D}$ via the quadratic expansion $\\|\mathbf{x}\_i - \mathbf{y}\_j\\|\_2^2 = \\|\mathbf{x}\_i\\|\_2^2 + \\|\mathbf{y}\_j\\|\_2^2 - 2\mathbf{x}\_i^\top\mathbf{y}\_j$, which requires only row-norm reductions, 2D broadcasting, and a single matrix multiplication $\mathbf{X}\mathbf{Y}^\top$. Verify that both results match to floating-point precision.
     1. When $\mathbf{X}$ and $\mathbf{Y}$ each contain $10{,}000$ vectors in $\mathbb{R}^{128}$, how many intermediate floating-point numbers must the 3D-broadcasting method allocate compared with the matrix-product method? Which method should you use at scale?
-    1. Explain why floating-point rounding in $\\|\mathbf{x}_i\\|_2^2 + \\|\mathbf{y}_j\\|_2^2 - 2\mathbf{x}_i^\top\mathbf{y}_j$ can occasionally produce tiny negative numbers (such as $-10^{-7}$) when $\mathbf{x}_i = \mathbf{y}_j$, and show how to clamp the output before taking a square root.
+    1. Explain why floating-point rounding in $\\|\mathbf{x}\_i\\|\_2^2 + \\|\mathbf{y}\_j\\|\_2^2 - 2\mathbf{x}\_i^\top\mathbf{y}\_j$ can occasionally produce tiny negative numbers (such as $-10^{-7}$) when $\mathbf{x}\_i = \mathbf{y}\_j$, and show how to clamp the output before taking a square root.
 
     *Adapted from Stanford CS231n, [Assignment 1](https://cs231n.github.io/assignments2026/assignment1/) ($k$-nearest-neighbor distances), and fast.ai, [Deep Learning from the Foundations](https://github.com/fastai/course-v3/blob/master/files/dl-2019/notes/notes-2-8.md), Lesson 8.*
 
-1. [code] **Power iteration and convergence rate.** ● Implement normalized power iteration, repeatedly updating $\mathbf{v}_{k+1} = \mathbf{A}\mathbf{v}_k / \\|\mathbf{A}\mathbf{v}_k\\|_2$ from a random unit vector $\mathbf{v}_0$, on the $3 \times 3$ symmetric matrix
+1. [code] **Power iteration and convergence rate.** ● Implement normalized power iteration, repeatedly updating $\mathbf{v}\_{k+1} = \mathbf{A}\mathbf{v}\_k / \\|\mathbf{A}\mathbf{v}\_k\\|\_2$ from a random unit vector $\mathbf{v}\_0$, on the $3 \times 3$ symmetric matrix
 
    $$\mathbf{A} = \begin{bmatrix} 1 & 2 & 3 \\\\ 2 & 0 & 4 \\\\ 3 & 4 & 5 \end{bmatrix}.$$
 
-    1. Record the first iteration $k$ at which the absolute cosine similarity $|\mathbf{v}_k^\top \mathbf{v}_{k-1}|$ between consecutive iterates exceeds $0.999$. Compare your converged vector $\mathbf{v}_k$ against the dominant eigenvector returned by `eigh(A)`, and explain why the two vectors may differ by an overall sign $\pm 1$.
-    1. At each step, measure the sine of the angle between $\mathbf{v}_k$ and the true dominant eigenvector $\mathbf{u}_{\max}$, $\sin\theta_k = \sqrt{1 - (\mathbf{v}_k^\top \mathbf{u}_{\max})^2}$, and compute the per-step shrinkage ratio $\sin\theta_{k+1} / \sin\theta_k$. Express this asymptotic ratio in terms of the eigenvalues of $\mathbf{A}$ using [Eq. 1.3.6](#eq_matrix_power), and use it to explain why power iteration converged in so few steps.
-    1. Now run power iteration on the shifted matrix $\mathbf{B} = \mathbf{A} - 9\mathbf{I}$. Which eigenvalue and eigenvector of $\mathbf{A}$ does power iteration converge to now, what happens to the sign of consecutive iterates $\mathbf{v}_k$ and $\mathbf{v}_{k+1}$, and why?
+    1. Record the first iteration $k$ at which the absolute cosine similarity $|\mathbf{v}\_k^\top \mathbf{v}\_{k-1}|$ between consecutive iterates exceeds $0.999$. Compare your converged vector $\mathbf{v}\_k$ against the dominant eigenvector returned by `eigh(A)`, and explain why the two vectors may differ by an overall sign $\pm 1$.
+    1. At each step, measure the sine of the angle between $\mathbf{v}\_k$ and the true dominant eigenvector $\mathbf{u}\_{\max}$, $\sin\theta\_k = \sqrt{1 - (\mathbf{v}\_k^\top \mathbf{u}\_{\max})^2}$, and compute the per-step shrinkage ratio $\sin\theta\_{k+1} / \sin\theta\_k$. Express this asymptotic ratio in terms of the eigenvalues of $\mathbf{A}$ using [Eq. 1.3.6](#eq_matrix_power), and use it to explain why power iteration converged in so few steps.
+    1. Now run power iteration on the shifted matrix $\mathbf{B} = \mathbf{A} - 9\mathbf{I}$. Which eigenvalue and eigenvector of $\mathbf{A}$ does power iteration converge to now, what happens to the sign of consecutive iterates $\mathbf{v}\_k$ and $\mathbf{v}\_{k+1}$, and why?
 
     *Adapted from MIT 18.06, [Problem Set 1](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/22297c2a6dcf06d82e93ee4af115e91a_MIT18_06S10_pset1_s10_soln.pdf), Section 2.1, Problems 29–30.*
 

@@ -14,39 +14,39 @@ Suppose an online retailer wants to sort product photos into ten apparel categor
 
 #### Class Labels <a id="subsec_classification-problem" name="subsec_classification-problem"></a>
 
-Let us start with a concrete $2 \times 2$ grayscale image classification problem with four scalar pixel features $x_1, x_2, x_3, x_4$ and three categories: cat ($1$), chicken ($2$), and dog ($3$). In general, with $q$ classes, an example's label is an integer $y \in \\{1, \ldots, q\\}$.
+Let us start with a concrete $2 \times 2$ grayscale image classification problem with four scalar pixel features $x\_1, x\_2, x\_3, x\_4$ and three categories: cat ($1$), chicken ($2$), and dog ($3$). In general, with $q$ classes, an example's label is an integer $y \in \\{1, \ldots, q\\}$.
 
-To represent unordered categories without imposing a false numerical ordering, statisticians use a *one-hot encoding*: a vector $\mathbf{y} \in \\{0, 1\\}^q$ with a $1$ in the coordinate of the true class ($y_y = 1$) and $0$ everywhere else. In our three-class example, a cat is $(1, 0, 0)$, a chicken is $(0, 1, 0)$, and a dog is $(0, 0, 1)$. Every pair of distinct classes now sits at the same Euclidean distance $\sqrt{2}$, and $\mathbf{y}$ is itself a valid probability distribution—the degenerate distribution placing all of its mass on the true class—which we can compare directly against our model's predicted distribution $\hat{\mathbf{y}}$. (In equations we use $1$-based class index $y$ and one-hot vector $\mathbf{y}$; in Python code we store the $0$-based integer index directly.)
+To represent unordered categories without imposing a false numerical ordering, statisticians use a *one-hot encoding*: a vector $\mathbf{y} \in \\{0, 1\\}^q$ with a $1$ in the coordinate of the true class ($y\_y = 1$) and $0$ everywhere else. In our three-class example, a cat is $(1, 0, 0)$, a chicken is $(0, 1, 0)$, and a dog is $(0, 0, 1)$. Every pair of distinct classes now sits at the same Euclidean distance $\sqrt{2}$, and $\mathbf{y}$ is itself a valid probability distribution—the degenerate distribution placing all of its mass on the true class—which we can compare directly against our model's predicted distribution $\hat{\mathbf{y}}$. (In equations we use $1$-based class index $y$ and one-hot vector $\mathbf{y}$; in Python code we store the $0$-based integer index directly.)
 
 #### Linear Scores <a id="linear-scores" name="linear-scores"></a>
 
-To score all $q$ classes simultaneously, softmax regression assigns each class $j \in \\{1, \ldots, q\\}$ its own affine function of the input features. Writing $w_{kj}$ for the weight connecting feature $k$ to class $j$ and $b_j$ for class $j$'s bias, our $2 \times 2$ image classifier computes three unnormalized scores (*logits*):
+To score all $q$ classes simultaneously, softmax regression assigns each class $j \in \\{1, \ldots, q\\}$ its own affine function of the input features. Writing $w\_{kj}$ for the weight connecting feature $k$ to class $j$ and $b\_j$ for class $j$'s bias, our $2 \times 2$ image classifier computes three unnormalized scores (*logits*):
 
 $$
 \begin{aligned}
-o_1 &= x_1 w_{11} + x_2 w_{21} + x_3 w_{31} + x_4 w_{41} + b_1,\\
-o_2 &= x_1 w_{12} + x_2 w_{22} + x_3 w_{32} + x_4 w_{42} + b_2,\\
-o_3 &= x_1 w_{13} + x_2 w_{23} + x_3 w_{33} + x_4 w_{43} + b_3.
+o\_1 &= x\_1 w\_{11} + x\_2 w\_{21} + x\_3 w\_{31} + x\_4 w\_{41} + b\_1,\\
+o\_2 &= x\_1 w\_{12} + x\_2 w\_{22} + x\_3 w\_{32} + x\_4 w\_{42} + b\_2,\\
+o\_3 &= x\_1 w\_{13} + x\_2 w\_{23} + x\_3 w\_{33} + x\_4 w\_{43} + b\_3.
 \end{aligned}
 $$
 
 Viewed as a neural network (Figure: Softmax regression as a single-layer fully connected neural network), softmax regression is a single-layer fully connected network with $d$ inputs and $q$ output units ($d \cdot q$ weights and $q$ biases).
 
-![Softmax regression as a single-layer fully connected neural network. Each input $x_k$ connects to each output logit $o_j$ through weight $w_{kj}$.](img/softmaxreg.svg)
+![Softmax regression as a single-layer fully connected neural network. Each input $x\_k$ connects to each output logit $o\_j$ through weight $w\_{kj}$.](img/softmaxreg.svg)
 
 <a id="fig_softmaxreg" name="fig_softmaxreg"></a>
 
-Collecting the weights into a matrix $\mathbf{W} \in \mathbb{R}^{d \times q}$ (one row per feature, one column $\mathbf{w}_j \in \mathbb{R}^d$ per class) and the biases into $\mathbf{b} \in \mathbb{R}^q$, the logit vector for an input $\mathbf{x} \in \mathbb{R}^d$ is compactly written
+Collecting the weights into a matrix $\mathbf{W} \in \mathbb{R}^{d \times q}$ (one row per feature, one column $\mathbf{w}\_j \in \mathbb{R}^d$ per class) and the biases into $\mathbf{b} \in \mathbb{R}^q$, the logit vector for an input $\mathbf{x} \in \mathbb{R}^d$ is compactly written
 
 $$\mathbf{o} = \mathbf{W}^\top \mathbf{x} + \mathbf{b},$$
 
-where $o_j = \mathbf{w}_j^\top \mathbf{x} + b_j$. On the $28 \times 28$ Fashion-MNIST clothing images we classify in [Section 3.2](#sec_fashion_mnist), $d = 784$ and $q = 10$, giving $7{,}840$ weights and $10$ biases.
+where $o\_j = \mathbf{w}\_j^\top \mathbf{x} + b\_j$. On the $28 \times 28$ Fashion-MNIST clothing images we classify in [Section 3.2](#sec_fashion_mnist), $d = 784$ and $q = 10$, giving $7{,}840$ weights and $10$ biases.
 
 #### The Softmax <a id="subsec_softmax_operation" name="subsec_softmax_operation"></a>
 
 Suppose our linear layer outputs the logits $\mathbf{o} = (1.0, 2.2, 0.3)$ for cat, chicken, and dog. The chicken has the highest score, yet raw logits are not probabilities: they sum to $3.5$ rather than $1$, and nothing stops an affine score from turning negative or exceeding $1$. To convert any real vector $\mathbf{o} \in \mathbb{R}^q$ into a valid probability distribution $\hat{\mathbf{y}}$ ($q$ positive numbers summing to $1$) while preserving the ranking of the scores, the *softmax* function exponentiates each logit and divides by their sum:
 
-$$\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{o}) \quad \textrm{where} \quad \hat{y}_j = \frac{\exp(o_j)}{\sum_{k=1}^q \exp(o_k)}.$$
+$$\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{o}) \quad \textrm{where} \quad \hat{y}\_j = \frac{\exp(o\_j)}{\sum\_{k=1}^q \exp(o\_k)}.$$
 
 <p align="right">(3.1.1)</p>
 
@@ -54,23 +54,23 @@ $$\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{o}) \quad \textrm{where} \quad \ha
 
 For $\mathbf{o} = (1.0, 2.2, 0.3)$, the exponentials are $(2.72, 9.03, 1.35)$ with sum $13.09$, giving $\hat{\mathbf{y}} = (0.21, 0.69, 0.10)$: a $69\\%$ predicted probability for chicken. Because $\exp$ is strictly increasing, softmax preserves the order of the logits, so the most probable class is always the class with the largest logit:
 
-$$\mathop{\mathrm{argmax}}_j \hat{y}_j = \mathop{\mathrm{argmax}}_j o_j.$$
+$$\mathop{\mathrm{argmax}}\_j \hat{y}\_j = \mathop{\mathrm{argmax}}\_j o\_j.$$
 
-At inference time, if we only need the top predicted category, we can skip the exponentials altogether and take $\mathrm{argmax}_j o_j$.
+At inference time, if we only need the top predicted category, we can skip the exponentials altogether and take $\mathrm{argmax}\_j o\_j$.
 
 Why use the exponential rather than some other positive increasing function? Because exponentials turn addition into multiplication, endowing the softmax with three foundational properties:
 
 1. **Shift invariance (only differences between logits matter):** Adding any scalar constant $c$ to every entry of $\mathbf{o}$ multiplies both numerator and denominator of [Eq. 3.1.1](#eq_softmax_y_and_o) by $\exp(c)$, leaving the probabilities unchanged: $\mathrm{softmax}(\mathbf{o} + c\mathbf{1}) = \mathrm{softmax}(\mathbf{o})$. Equivalently, the difference between any two logits is the log-odds ratio of their predicted probabilities:
-   $$o_i - o_j = \log \frac{\hat{y}_i}{\hat{y}_j}.$$
-   In our example, $o_2 - o_1 = 1.2$, so chicken is $e^{1.2} \approx 3.3$ times as probable as cat ($0.69 / 0.21$). This shift invariance also gives us a critical numerical safeguard ([Section 3.3](#sec_softmax_scratch)): subtracting $o_{\max} = \max_k o_k$ before exponentiating prevents floating-point overflow without changing the result.
-2. **Reduction to logistic regression for $q = 2$:** With two classes, the probabilities depend solely on the single difference $o = o_1 - o_2$:
-   $$\hat{y}_1 = \frac{\exp(o_1)}{\exp(o_1) + \exp(o_2)} = \frac{1}{1 + \exp(-o)} = \sigma(o),$$
+   $$o\_i - o\_j = \log \frac{\hat{y}\_i}{\hat{y}\_j}.$$
+   In our example, $o\_2 - o\_1 = 1.2$, so chicken is $e^{1.2} \approx 3.3$ times as probable as cat ($0.69 / 0.21$). This shift invariance also gives us a critical numerical safeguard ([Section 3.3](#sec_softmax_scratch)): subtracting $o\_{\max} = \max\_k o\_k$ before exponentiating prevents floating-point overflow without changing the result.
+2. **Reduction to logistic regression for $q = 2$:** With two classes, the probabilities depend solely on the single difference $o = o\_1 - o\_2$:
+   $$\hat{y}\_1 = \frac{\exp(o\_1)}{\exp(o\_1) + \exp(o\_2)} = \frac{1}{1 + \exp(-o)} = \sigma(o),$$
 
    <p align="right">(3.1.2)</p>
 
 <a id="eq_softmax_to_sigmoid" name="eq_softmax_to_sigmoid"></a>
 
-   where $\sigma(o)$ is the *logistic sigmoid*. Two-class softmax regression is thus identical to classic *logistic regression*, and $o = \log(\hat{y}_1 / \hat{y}_2)$ is the log-odds—the historical origin of the word *logit*.
+   where $\sigma(o)$ is the *logistic sigmoid*. Two-class softmax regression is thus identical to classic *logistic regression*, and $o = \log(\hat{y}\_1 / \hat{y}\_2)$ is the log-odds—the historical origin of the word *logit*.
 3. **Clean gradients under maximum likelihood:** As we show below, the exponential in the softmax pairs with the logarithm in the likelihood so that the gradient of the loss collapses to the residual $\hat{\mathbf{y}} - \mathbf{y}$.
 
 #### Minibatches <a id="subsec_softmax_vectorization" name="subsec_softmax_vectorization"></a>
@@ -92,9 +92,9 @@ where $\mathbf{b}$ broadcasts across the $n$ rows of $\mathbf{O} \in \mathbb{R}^
 
 #### Decision Regions <a id="decision-regions" name="decision-regions"></a>
 
-Because softmax preserves the ordering of the affine logits $o_j = \mathbf{w}_j^\top\mathbf{x} + b_j$, softmax regression partitions the input space $\mathbb{R}^d$ into flat-sided convex polyhedra (Figure: Decision regions of softmax regression in $\mathbb{R}^2$). Class $j$ wins wherever $o_j \geq o_k$ for all $k \neq j$, which is the intersection of $q - 1$ halfspaces $(\mathbf{w}_j - \mathbf{w}_k)^\top\mathbf{x} + (b_j - b_k) \geq 0$, and neighboring classes meet along the hyperplane where their two logits tie. Just as in linear regression, boundaries between classes are always *flat* hyperplanes; carving curved or non-convex decision regions requires hidden layers ([Chapter 4](09_chapter_multilayer-perceptrons.md#chap_perceptrons)).
+Because softmax preserves the ordering of the affine logits $o\_j = \mathbf{w}\_j^\top\mathbf{x} + b\_j$, softmax regression partitions the input space $\mathbb{R}^d$ into flat-sided convex polyhedra (Figure: Decision regions of softmax regression in $\mathbb{R}^2$). Class $j$ wins wherever $o\_j \geq o\_k$ for all $k \neq j$, which is the intersection of $q - 1$ halfspaces $(\mathbf{w}\_j - \mathbf{w}\_k)^\top\mathbf{x} + (b\_j - b\_k) \geq 0$, and neighboring classes meet along the hyperplane where their two logits tie. Just as in linear regression, boundaries between classes are always *flat* hyperplanes; carving curved or non-convex decision regions requires hidden layers ([Chapter 4](09_chapter_multilayer-perceptrons.md#chap_perceptrons)).
 
-![Decision regions of softmax regression in $\mathbb{R}^2$. Left: with three classes, the plane splits into three convex regions meeting along the lines where pairs of logits tie. Right: with two classes, contours of constant probability $\hat{y}_1 = \sigma(o)$ are parallel lines perpendicular to $\mathbf{w}_1 - \mathbf{w}_2$, with the decision boundary at $\hat{y}_1 = 1/2$.](img/mdl-clf-decision-regions.svg)
+![Decision regions of softmax regression in $\mathbb{R}^2$. Left: with three classes, the plane splits into three convex regions meeting along the lines where pairs of logits tie. Right: with two classes, contours of constant probability $\hat{y}\_1 = \sigma(o)$ are parallel lines perpendicular to $\mathbf{w}\_1 - \mathbf{w}\_2$, with the decision boundary at $\hat{y}\_1 = 1/2$.](img/mdl-clf-decision-regions.svg)
 
 <a id="fig_mdl-clf-decision-regions" name="fig_mdl-clf-decision-regions"></a>
 
@@ -104,16 +104,16 @@ Keep in mind our core structural assumption: each example belongs to *exactly on
 
 #### Maximum Likelihood <a id="maximum-likelihood" name="maximum-likelihood"></a>
 
-How should we measure the discrepancy between our predicted probability distribution $\hat{\mathbf{y}}$ and the observed label $y$? Following the maximum-likelihood principle of [Section 2.1](07_chapter_linear-regression-01-linear-regression.md#sec_linear_regression), we interpret $\hat{y}_j = P(y = j \mid \mathbf{x})$ as the conditional probability of class $j$. Using the one-hot vector $\mathbf{y} \in \\{0, 1\\}^q$, we can write the probability assigned to the observed class $y$ as
+How should we measure the discrepancy between our predicted probability distribution $\hat{\mathbf{y}}$ and the observed label $y$? Following the maximum-likelihood principle of [Section 2.1](07_chapter_linear-regression-01-linear-regression.md#sec_linear_regression), we interpret $\hat{y}\_j = P(y = j \mid \mathbf{x})$ as the conditional probability of class $j$. Using the one-hot vector $\mathbf{y} \in \\{0, 1\\}^q$, we can write the probability assigned to the observed class $y$ as
 
-$$P(y \mid \mathbf{x}) = \hat{y}_y = \prod_{j=1}^q \hat{y}_j^{y_j}.$$
+$$P(y \mid \mathbf{x}) = \hat{y}\_y = \prod\_{j=1}^q \hat{y}\_j^{y\_j}.$$
 
 Across $n$ independent training examples, the negative log-likelihood is the sum of per-example losses:
 
 $$
 \begin{aligned}
--\log \prod_{i=1}^n P(y^{(i)} \mid \mathbf{x}^{(i)}) &= \sum_{i=1}^n l(\mathbf{y}^{(i)}, \hat{\mathbf{y}}^{(i)}), \\
-\textrm{where} \quad l(\mathbf{y}, \hat{\mathbf{y}}) &= -\sum_{j=1}^q y_j \log \hat{y}_j = -\log \hat{y}_y.
+-\log \prod\_{i=1}^n P(y^{(i)} \mid \mathbf{x}^{(i)}) &= \sum\_{i=1}^n l(\mathbf{y}^{(i)}, \hat{\mathbf{y}}^{(i)}), \\
+\textrm{where} \quad l(\mathbf{y}, \hat{\mathbf{y}}) &= -\sum\_{j=1}^q y\_j \log \hat{y}\_j = -\log \hat{y}\_y.
 \end{aligned}
 $$
 
@@ -123,51 +123,51 @@ $$
 
 This objective is the *cross-entropy loss*. Notice how it behaves:
 
-- Because $\hat{y}_y \in (0, 1)$, $l(\mathbf{y}, \hat{\mathbf{y}}) \gt  0$ always. It approaches $0$ as $\hat{y}_y \to 1$ and diverges to $+\infty$ as $\hat{y}_y \to 0$ (heavily penalizing confident mistakes).
+- Because $\hat{y}\_y \in (0, 1)$, $l(\mathbf{y}, \hat{\mathbf{y}}) \gt  0$ always. It approaches $0$ as $\hat{y}\_y \to 1$ and diverges to $+\infty$ as $\hat{y}\_y \to 0$ (heavily penalizing confident mistakes).
 - On our image with logits $(1.0, 2.2, 0.3)$ and probabilities $(0.21, 0.69, 0.10)$, if the true label is chicken ($y = 2$), the loss is $-\log 0.69 \approx 0.37$ nats; if the image is actually a dog ($y = 3$), the loss jumps sixfold to $-\log 0.10 \approx 2.30$ nats.
 
 #### The Gradient <a id="subsec_softmax_and_derivatives" name="subsec_softmax_and_derivatives"></a>
 
-Let us differentiate the cross-entropy loss with respect to the logits $\mathbf{o}$. Substituting [Eq. 3.1.1](#eq_softmax_y_and_o) into [Eq. 3.1.4](#eq_l_cross_entropy) and using $\sum_{j=1}^q y_j = 1$ expresses the loss directly in terms of $\mathbf{o}$:
+Let us differentiate the cross-entropy loss with respect to the logits $\mathbf{o}$. Substituting [Eq. 3.1.1](#eq_softmax_y_and_o) into [Eq. 3.1.4](#eq_l_cross_entropy) and using $\sum\_{j=1}^q y\_j = 1$ expresses the loss directly in terms of $\mathbf{o}$:
 
 $$
 \begin{aligned}
-l(\mathbf{y}, \hat{\mathbf{y}}) &= -\sum_{j=1}^q y_j \log \frac{\exp(o_j)}{\sum_{k=1}^q \exp(o_k)} \\
-&= \sum_{j=1}^q y_j \log \sum_{k=1}^q \exp(o_k) - \sum_{j=1}^q y_j o_j \\
-&= \log \sum_{k=1}^q \exp(o_k) - o_y.
+l(\mathbf{y}, \hat{\mathbf{y}}) &= -\sum\_{j=1}^q y\_j \log \frac{\exp(o\_j)}{\sum\_{k=1}^q \exp(o\_k)} \\
+&= \sum\_{j=1}^q y\_j \log \sum\_{k=1}^q \exp(o\_k) - \sum\_{j=1}^q y\_j o\_j \\
+&= \log \sum\_{k=1}^q \exp(o\_k) - o\_y.
 \end{aligned}
 $$
 
-The first term, $\log \sum_{k=1}^q \exp(o_k)$, is the *log-sum-exp* function—a smooth convex upper bound on $\max_k o_k$ that exceeds $\max_k o_k$ by at most $\log q$ (Exercise [Log-sum-exp](#ex_softmax-regression-realsoftmax)). Differentiating with respect to $o_j$ gives
+The first term, $\log \sum\_{k=1}^q \exp(o\_k)$, is the *log-sum-exp* function—a smooth convex upper bound on $\max\_k o\_k$ that exceeds $\max\_k o\_k$ by at most $\log q$ (Exercise [Log-sum-exp](#ex_softmax-regression-realsoftmax)). Differentiating with respect to $o\_j$ gives
 
 $$
 \begin{aligned}
-\frac{\partial l}{\partial o_j} &= \frac{\exp(o_j)}{\sum_{k=1}^q \exp(o_k)} - y_j = \mathrm{softmax}(\mathbf{o})_j - y_j, \\
-\textrm{or} \quad \nabla_{\mathbf{o}}\\, l &= \hat{\mathbf{y}} - \mathbf{y}.
+\frac{\partial l}{\partial o\_j} &= \frac{\exp(o\_j)}{\sum\_{k=1}^q \exp(o\_k)} - y\_j = \mathrm{softmax}(\mathbf{o})\_j - y\_j, \\
+\textrm{or} \quad \nabla\_{\mathbf{o}}\\, l &= \hat{\mathbf{y}} - \mathbf{y}.
 \end{aligned}
 $$
 
-Just as in linear regression under squared loss, **the gradient with respect to the natural parameters $\mathbf{o}$ is simply prediction minus observation, $\hat{\mathbf{y}} - \mathbf{y}$** (a universal property of exponential-family generalized linear models; see [Generalized Linear Models](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-glm)). On our chicken image ($\mathbf{y} = (0, 1, 0)$), $\nabla_{\mathbf{o}}\\, l = (0.21, -0.31, 0.10)$: one gradient descent step boosts the chicken's logit while pushing down the cat and dog logits in exact proportion to the probability mass each rival wrongly claimed. By the chain rule through $\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b}$, the minibatch gradient with respect to $\mathbf{W}$ is $\frac{1}{n}\mathbf{X}^\top(\hat{\mathbf{Y}} - \mathbf{Y})$, and the loss is globally *convex* in $(\mathbf{W}, \mathbf{b})$ (its Hessian with respect to $\mathbf{o}$ is the covariance matrix of a categorical draw from $\hat{\mathbf{y}}$; see Exercise [Softmax Hessian](#ex_softmax-regression-hessian)).
+Just as in linear regression under squared loss, **the gradient with respect to the natural parameters $\mathbf{o}$ is simply prediction minus observation, $\hat{\mathbf{y}} - \mathbf{y}$** (a universal property of exponential-family generalized linear models; see [Generalized Linear Models](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-glm)). On our chicken image ($\mathbf{y} = (0, 1, 0)$), $\nabla\_{\mathbf{o}}\\, l = (0.21, -0.31, 0.10)$: one gradient descent step boosts the chicken's logit while pushing down the cat and dog logits in exact proportion to the probability mass each rival wrongly claimed. By the chain rule through $\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b}$, the minibatch gradient with respect to $\mathbf{W}$ is $\frac{1}{n}\mathbf{X}^\top(\hat{\mathbf{Y}} - \mathbf{Y})$, and the loss is globally *convex* in $(\mathbf{W}, \mathbf{b})$ (its Hessian with respect to $\mathbf{o}$ is the covariance matrix of a categorical draw from $\hat{\mathbf{y}}$; see Exercise [Softmax Hessian](#ex_softmax-regression-hessian)).
 
 | | Linear regression | Softmax regression |
 |:--|--|--|
 | **Target** | continuous $y \in \mathbb{R}$ | class $y \in \\{1, \ldots, q\\}$, one-hot $\mathbf{y}$ |
 | **Prediction** | $\hat{y} = \mathbf{w}^\top \mathbf{x} + b$ | $\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{W}^\top \mathbf{x} + \mathbf{b})$ |
 | **Probabilistic model** | Gaussian $\mathcal{N}(\hat{y}, \sigma^2)$ | categorical $\mathrm{Cat}(\hat{\mathbf{y}})$ |
-| **Loss (NLL)** | $\frac{1}{2}(\hat{y} - y)^2$ | $-\sum_{j=1}^q y_j \log \hat{y}_j = -\log \hat{y}_y$ |
+| **Loss (NLL)** | $\frac{1}{2}(\hat{y} - y)^2$ | $-\sum\_{j=1}^q y\_j \log \hat{y}\_j = -\log \hat{y}\_y$ |
 | **Gradient** | $\hat{y} - y$ (w.r.t. $\hat{y}$) | $\hat{\mathbf{y}} - \mathbf{y}$ (w.r.t. $\mathbf{o}$) |
 
 #### Entropy and Cross-Entropy <a id="subsec_info_theory_basics" name="subsec_info_theory_basics"></a>
 
-The name *cross-entropy* comes from Claude Shannon's information theory ([Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory)). When an outcome with probability $p$ occurs, Shannon defined its *surprisal* (information content) as $-\log p$ (measured in *nats* when using natural logarithms, or *bits* when using $\log_2$, with $1\textrm{ nat} = 1/\log 2 \approx 1.44\textrm{ bits}$). For a true distribution $\mathbf{p} = (p_1, \ldots, p_q)$ over $q$ classes, the expected surprisal is its *entropy*:
+The name *cross-entropy* comes from Claude Shannon's information theory ([Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory)). When an outcome with probability $p$ occurs, Shannon defined its *surprisal* (information content) as $-\log p$ (measured in *nats* when using natural logarithms, or *bits* when using $\log\_2$, with $1\textrm{ nat} = 1/\log 2 \approx 1.44\textrm{ bits}$). For a true distribution $\mathbf{p} = (p\_1, \ldots, p\_q)$ over $q$ classes, the expected surprisal is its *entropy*:
 
-$$H(\mathbf{p}) = -\sum_{j=1}^q p_j \log p_j,$$
+$$H(\mathbf{p}) = -\sum\_{j=1}^q p\_j \log p\_j,$$
 
 which ranges from $0$ (when one outcome is certain) to $\log q$ (when all $q$ outcomes are equally likely). If an observer instead encodes outcomes drawn from $\mathbf{p}$ using a code optimized for a model distribution $\hat{\mathbf{p}}$, their average code length (expected surprisal) is the *cross-entropy*:
 
-$$H(\mathbf{p}, \hat{\mathbf{p}}) = -\sum_{j=1}^q p_j \log \hat{p}_j.$$
+$$H(\mathbf{p}, \hat{\mathbf{p}}) = -\sum\_{j=1}^q p\_j \log \hat{p}\_j.$$
 
-By *Gibbs' inequality*, $H(\mathbf{p}, \hat{\mathbf{p}}) \geq H(\mathbf{p})$ with equality if and only if $\hat{\mathbf{p}} = \mathbf{p}$ (their gap is the Kullback--Leibler divergence $D_{\mathrm{KL}}(\mathbf{p} \\,\\|\\, \hat{\mathbf{p}}) = H(\mathbf{p}, \hat{\mathbf{p}}) - H(\mathbf{p}) \geq 0$). Comparing $H(\mathbf{p}, \hat{\mathbf{p}})$ with [Eq. 3.1.4](#eq_l_cross_entropy), our per-example loss $l(\mathbf{y}, \hat{\mathbf{y}}) = H(\mathbf{y}, \hat{\mathbf{y}})$ is literally the cross-entropy between the empirical label distribution $\mathbf{y}$ and the predicted distribution $\hat{\mathbf{y}}$. Better still, when an input is inherently ambiguous, say a blurry photo that is $60\\%$ likely to be a shirt and $40\\%$ likely to be a T-shirt, Gibbs' inequality guarantees that the expected cross-entropy loss is uniquely minimized when the model reports the true calibrated probabilities $(0.6, 0.4)$ rather than an overconfident guess.
+By *Gibbs' inequality*, $H(\mathbf{p}, \hat{\mathbf{p}}) \geq H(\mathbf{p})$ with equality if and only if $\hat{\mathbf{p}} = \mathbf{p}$ (their gap is the Kullback--Leibler divergence $D\_{\mathrm{KL}}(\mathbf{p} \\,\\|\\, \hat{\mathbf{p}}) = H(\mathbf{p}, \hat{\mathbf{p}}) - H(\mathbf{p}) \geq 0$). Comparing $H(\mathbf{p}, \hat{\mathbf{p}})$ with [Eq. 3.1.4](#eq_l_cross_entropy), our per-example loss $l(\mathbf{y}, \hat{\mathbf{y}}) = H(\mathbf{y}, \hat{\mathbf{y}})$ is literally the cross-entropy between the empirical label distribution $\mathbf{y}$ and the predicted distribution $\hat{\mathbf{y}}$. Better still, when an input is inherently ambiguous, say a blurry photo that is $60\\%$ likely to be a shirt and $40\\%$ likely to be a T-shirt, Gibbs' inequality guarantees that the expected cross-entropy loss is uniquely minimized when the model reports the true calibrated probabilities $(0.6, 0.4)$ rather than an overconfident guess.
 
 ### Accuracy and Confidence <a id="accuracy-and-confidence" name="accuracy-and-confidence"></a>
 
@@ -175,11 +175,11 @@ By *Gibbs' inequality*, $H(\mathbf{p}, \hat{\mathbf{p}}) \geq H(\mathbf{p})$ wit
 
 Although we evaluate classifiers by *accuracy* (or *error rate* $= 1 - \textrm{accuracy}$), we cannot train by differentiating the zero-one error directly. Define the *margin* of an example as its true class's logit minus the highest competing logit:
 
-$$m = o_y - \max_{j \neq y} o_j.$$
+$$m = o\_y - \max\_{j \neq y} o\_j.$$
 
 The classifier makes an error ($m \lt  0$) or a correct prediction ($m \gt  0$) according to a discontinuous step function of $m$ (Figure: Zero-one classification error and two-class cross-entropy loss (in…) whose derivative is zero everywhere it exists, starving gradient descent of any learning signal. Cross-entropy replaces that flat step with a smooth, strictly decreasing convex surrogate ($\log(1 + e^{-m})$ for $q = 2$) that upper-bounds the zero-one error (when measured in bits by dividing by $\log 2$) and supplies a nonzero gradient for every example.
 
-![Zero-one classification error and two-class cross-entropy loss (in bits, $\log_2(1 + e^{-m})$) as functions of the margin $m = o_y - \max_{j \neq y} o_j$.](img/mdl-clf-margin-losses.svg)
+![Zero-one classification error and two-class cross-entropy loss (in bits, $\log\_2(1 + e^{-m})$) as functions of the margin $m = o\_y - \max\_{j \neq y} o\_j$.](img/mdl-clf-margin-losses.svg)
 
 <a id="fig_mdl-clf-margin-losses" name="fig_mdl-clf-margin-losses"></a>
 
@@ -199,22 +199,22 @@ sharpens the distribution toward a one-hot argmax as $T \to 0$ and flattens it t
 
 ### Summary <a id="summary" name="summary"></a>
 
-Softmax regression predicts unordered discrete categories by computing one affine logit per class, $\mathbf{o} = \mathbf{W}^\top\mathbf{x} + \mathbf{b}$, and normalizing them into probabilities $\hat{y}_j = \exp(o_j)/\sum_k \exp(o_k)$, partitioning input space into convex polyhedral decision regions bounded by hyperplanes. Because the softmax operator depends only on pairwise logit differences $o_i - o_j = \log(\hat{y}_i/\hat{y}_j)$, it is invariant to uniform shifts of $\mathbf{o}$ and reduces to binary logistic regression when $q = 2$. Maximizing the categorical likelihood of one-hot targets $\mathbf{y}$ yields the convex cross-entropy loss $l(\mathbf{y}, \hat{\mathbf{y}}) = -\log \hat{y}_y = \log\sum_k \exp(o_k) - o_y$, a smooth upper bound on zero-one classification error whose gradient with respect to the logits collapses to the residual $\hat{\mathbf{y}} - \mathbf{y}$. Dividing the logits by a temperature $T \gt  0$ tunes prediction confidence between a deterministic argmax and a uniform distribution without altering class rankings or accuracy.
+Softmax regression predicts unordered discrete categories by computing one affine logit per class, $\mathbf{o} = \mathbf{W}^\top\mathbf{x} + \mathbf{b}$, and normalizing them into probabilities $\hat{y}\_j = \exp(o\_j)/\sum\_k \exp(o\_k)$, partitioning input space into convex polyhedral decision regions bounded by hyperplanes. Because the softmax operator depends only on pairwise logit differences $o\_i - o\_j = \log(\hat{y}\_i/\hat{y}\_j)$, it is invariant to uniform shifts of $\mathbf{o}$ and reduces to binary logistic regression when $q = 2$. Maximizing the categorical likelihood of one-hot targets $\mathbf{y}$ yields the convex cross-entropy loss $l(\mathbf{y}, \hat{\mathbf{y}}) = -\log \hat{y}\_y = \log\sum\_k \exp(o\_k) - o\_y$, a smooth upper bound on zero-one classification error whose gradient with respect to the logits collapses to the residual $\hat{\mathbf{y}} - \mathbf{y}$. Dividing the logits by a temperature $T \gt  0$ tunes prediction confidence between a deterministic argmax and a uniform distribution without altering class rankings or accuracy.
 
 ### Exercises <a id="exercises" name="exercises"></a>
 
 1. **Softmax and sigmoid.** By [Eq. 3.1.2](#eq_softmax_to_sigmoid), logistic
    regression is softmax regression with two classes and one redundant
    logit removed. A colleague hands you a fitted logistic model
-   $P(y = 1 \mid x) = \sigma(\hat\beta_0 + \hat\beta_1 x)$ with
-   $\hat\beta_0 = 2$ and $\hat\beta_1 = -1$.
-    1. Characterize all two-class softmax coefficients $(w_1, b_1)$ and
-       $(w_2, b_2)$ whose predictions coincide with the logistic model for
-       every $x$, and identify the pair with $o_2 \equiv 0$.
+   $P(y = 1 \mid x) = \sigma(\hat\beta\_0 + \hat\beta\_1 x)$ with
+   $\hat\beta\_0 = 2$ and $\hat\beta\_1 = -1$.
+    1. Characterize all two-class softmax coefficients $(w\_1, b\_1)$ and
+       $(w\_2, b\_2)$ whose predictions coincide with the logistic model for
+       every $x$, and identify the pair with $o\_2 \equiv 0$.
     1. Show that gradient descent on the cross-entropy loss of the
-       two-class softmax model never changes $w_1 + w_2$ or $b_1 + b_2$.
+       two-class softmax model never changes $w\_1 + w\_2$ or $b\_1 + b\_2$.
        Suppose that gradient descent starts from
-       $w_1 = w_2 = b_1 = b_2 = 0$ on the colleague's training data and
+       $w\_1 = w\_2 = b\_1 = b\_2 = 0$ on the colleague's training data and
        converges to coefficients that reproduce the logistic model.
        Determine which pair it reaches.
 
@@ -225,12 +225,12 @@ Softmax regression predicts unordered discrete categories by computing one affin
 1. <a id="ex_softmax-regression-hessian" name="ex_softmax-regression-hessian"></a>**Softmax Hessian.** As in [The Gradient](#subsec_softmax_and_derivatives),
    write the cross-entropy loss as a function of the logits,
    $l(\mathbf{y}, \mathbf{o}) = g(\mathbf{o}) - \mathbf{y}^\top \mathbf{o}$
-   with $g(\mathbf{o}) = \log \sum_k \exp(o_k)$.
-    1. Compute the Hessian $\partial^2_{\mathbf{o}}\\, l(\mathbf{y}, \mathbf{o})$
+   with $g(\mathbf{o}) = \log \sum\_k \exp(o\_k)$.
+    1. Compute the Hessian $\partial^2\_{\mathbf{o}}\\, l(\mathbf{y}, \mathbf{o})$
        and show that it does not depend on $\mathbf{y}$.
-    1. Let $\mathbf{e}_Y$ be the one-hot vector of a class $Y$ drawn from
+    1. Let $\mathbf{e}\_Y$ be the one-hot vector of a class $Y$ drawn from
        $\mathrm{softmax}(\mathbf{o})$. Compute the covariance matrix of
-       $\mathbf{e}_Y$ and show that it equals the Hessian from the previous
+       $\mathbf{e}\_Y$ and show that it equals the Hessian from the previous
        step.
     1. Conclude that $g$ is convex and that the cross-entropy loss is convex
        in the logits.
@@ -239,11 +239,11 @@ Softmax regression predicts unordered discrete categories by computing one affin
    [Bradley--Terry model](https://en.wikipedia.org/wiki/Bradley%E2%80%93Terry_model)
    (Bradley & Terry, 1952) uses a logistic model to capture preferences.
    A user who chooses between apples and oranges picks each item with the
-   probability given by the softmax of two scores, $o_{\textrm{apple}}$ and
-   $o_{\textrm{orange}}$. Now add a default option of choosing neither,
-   with a fixed score $o_{\textrm{none}} = 0$.
-    1. Determine whether adding the same constant to $o_{\textrm{apple}}$
-       and $o_{\textrm{orange}}$ changes the choice probabilities, first
+   probability given by the softmax of two scores, $o\_{\textrm{apple}}$ and
+   $o\_{\textrm{orange}}$. Now add a default option of choosing neither,
+   with a fixed score $o\_{\textrm{none}} = 0$.
+    1. Determine whether adding the same constant to $o\_{\textrm{apple}}$
+       and $o\_{\textrm{orange}}$ changes the choice probabilities, first
        without and then with the default option. Conclude which scores the
        observed choices can determine in each model.
     1. Compare the ratio $P(\textrm{apple}) / P(\textrm{orange})$ with and
@@ -265,7 +265,7 @@ Softmax regression predicts unordered discrete categories by computing one affin
        as $\lambda \to \infty$.
     1. Construct an analogous smooth minimum.
     1. Extend the definition and both bounds to $q$ numbers, showing that
-       the gap to $\max_i a_i$ is at most $\log q$.
+       the gap to $\max\_i a\_i$ is at most $\log q$.
 
 1. <a id="ex_softmax-regression-temperature" name="ex_softmax-regression-temperature"></a>**Temperature.** Let $P = \mathrm{softmax}(\mathbf{o})$, and let the
    distribution at temperature $T$ be $\mathrm{softmax}(\mathbf{o}/T)$.
@@ -275,9 +275,9 @@ Softmax regression predicts unordered discrete categories by computing one affin
        Which choice corresponds to halving it?
     1. Suppose that exactly $s$ of the $q$ logits attain the largest value.
        Find the limit of $\mathrm{softmax}(\mathbf{o}/T)$ as $T \to 0$.
-    1. Let $\bar{o} = \frac{1}{q}\sum_j o_j$ be the mean logit. Show that
+    1. Let $\bar{o} = \frac{1}{q}\sum\_j o\_j$ be the mean logit. Show that
        for large $T$
-       $$\mathrm{softmax}(\mathbf{o}/T)_i = \frac{1}{q} + \frac{o_i - \bar{o}}{qT} + O(T^{-2}).$$
+       $$\mathrm{softmax}(\mathbf{o}/T)\_i = \frac{1}{q} + \frac{o\_i - \bar{o}}{qT} + O(T^{-2}).$$
     1. Temperature scaling fits a single $T$ by minimizing the
        cross-entropy on a held-out set with the logits of the classifier
        held fixed. Show that this cross-entropy is a convex function of
@@ -305,7 +305,7 @@ Softmax regression predicts unordered discrete categories by computing one affin
    fit the predicted probabilities to the one-hot label with the squared
    loss $\frac{1}{2}\\|\hat{\mathbf{y}} - \mathbf{y}\\|^2$.
     1. Show that the derivatives of the softmax are
-       $\partial \hat{y}_k / \partial o_j = \hat{y}_k(\mathbf{1}(j = k) - \hat{y}_j)$,
+       $\partial \hat{y}\_k / \partial o\_j = \hat{y}\_k(\mathbf{1}(j = k) - \hat{y}\_j)$,
        and use them to compute the gradient of the squared loss with
        respect to the logits.
     1. For two classes, write both losses as functions of the margin $m$
@@ -319,22 +319,22 @@ Softmax regression predicts unordered discrete categories by computing one affin
 1. <a id="ex_softmax-regression-gumbel-max-trick" name="ex_softmax-regression-gumbel-max-trick"></a>[code] **Gumbel-max trick.** ● Suppose that a label is generated by
    perturbing every logit with independent noise and reporting the class
    with the largest perturbed score,
-   $y = \mathop{\mathrm{argmax}}_i \\, (o_i + \gamma_i)$. Gaussian noise gives
+   $y = \mathop{\mathrm{argmax}}\_i \\, (o\_i + \gamma\_i)$. Gaussian noise gives
    the probit model, whose class probabilities have no closed form; one
    other noise distribution reproduces the softmax probabilities exactly.
-   Let $\gamma_1, \ldots, \gamma_q$ be i.i.d. draws from the standard
+   Let $\gamma\_1, \ldots, \gamma\_q$ be i.i.d. draws from the standard
    [Gumbel distribution](https://en.wikipedia.org/wiki/Gumbel_distribution),
    whose CDF is $P(\gamma \leq z) = \exp(-\exp(-z))$.
-    1. Show that $P(o_k + \gamma_k \leq z) = \exp(-\exp(o_k)\exp(-z))$.
+    1. Show that $P(o\_k + \gamma\_k \leq z) = \exp(-\exp(o\_k)\exp(-z))$.
     1. Show that
-       $P\left(\mathrm{argmax}_i \\, (o_i + \gamma_i) = k\right) = \mathrm{softmax}(\mathbf{o})_k$.
-       Hint: condition on the value of $o_k + \gamma_k$ and use the
+       $P\left(\mathrm{argmax}\_i \\, (o\_i + \gamma\_i) = k\right) = \mathrm{softmax}(\mathbf{o})\_k$.
+       Hint: condition on the value of $o\_k + \gamma\_k$ and use the
        substitution $u = \exp(-z)$.
-    1. Conclude that scaling the noise, $\gamma_i \mapsto T\gamma_i$,
+    1. Conclude that scaling the noise, $\gamma\_i \mapsto T\gamma\_i$,
        samples from $\mathrm{softmax}(\mathbf{o}/T)$.
     1. Verify your result numerically: for $\mathbf{o} = (1.0, 2.2, 0.3)$
        and $T \in \\{0.25, 1, 4\\}$, draw $10^5$ samples of
-       $\mathrm{argmax}_i (o_i + T\gamma_i)$ and confirm that the
+       $\mathrm{argmax}\_i (o\_i + T\gamma\_i)$ and confirm that the
        label frequencies match $\mathrm{softmax}(\mathbf{o}/T)$ up to Monte
        Carlo error.
 
@@ -578,7 +578,7 @@ from d2l import torch as d2l
 
 For a minibatch of $n$ examples, the logits form an $n \times q$ matrix $\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b}$ ([Minibatches](#subsec_softmax_vectorization)). Softmax normalizes each row independently:
 
-$$\mathrm{softmax}(\mathbf{O})_{ij} = \frac{\exp(O_{ij})}{\sum_{k=1}^q \exp(O_{ik})}.$$
+$$\mathrm{softmax}(\mathbf{O})\_{ij} = \frac{\exp(O\_{ij})}{\sum\_{k=1}^q \exp(O\_{ik})}.$$
 
 In code, we exponentiate `O`, sum across columns (`axis=1`) with `keepdims=True` so the row sums keep shape `(n, 1)`, and divide via broadcasting:
 
@@ -606,7 +606,7 @@ Y_hat, d2l.reduce_sum(Y_hat, 1)
 
 Why should you never deploy this three-line `softmax` formula in production? Because in 32-bit floating point (`float32`), numbers top out near $3.4 \times 10^{38}$, so $\exp(o)$ overflows to `inf` as soon as $o \gt  88.7$. Feed `softmax` the logits $(1000, 0, 0)$ and $\infty / \infty$ evaluates to `NaN`, even though the true probability distribution is $(1, 0, 0)$ to machine precision.
 
-As we proved in [Section 3.1](#sec_softmax), softmax is invariant to shifting every logit in a row by the same constant. Subtracting the row maximum $o_{\max} = \max_k o_k$ before exponentiating ensures every exponent $o_j - o_{\max}$ is $\leq 0$ (and the largest is $0$), making overflow impossible. Every framework's built-in softmax applies this shift internally:
+As we proved in [Section 3.1](#sec_softmax), softmax is invariant to shifting every logit in a row by the same constant. Subtracting the row maximum $o\_{\max} = \max\_k o\_k$ before exponentiating ensures every exponent $o\_j - o\_{\max}$ is $\leq 0$ (and the largest is $0$), making overflow impossible. Every framework's built-in softmax applies this shift internally:
 
 <a id="softmax-regression-scratch-the-softmax-overflow" name="softmax-regression-scratch-the-softmax-overflow"></a>
 
@@ -624,7 +624,7 @@ For our Fashion-MNIST scratch run below, pixel values lie in $[0, 1]$ and weight
 
 While gradient descent optimizes the smooth cross-entropy loss, humans judge a classifier by its *accuracy*—the fraction of examples where the top-scoring class matches the true label $y^{(i)}$:
 
-$$\textrm{accuracy} = \frac{1}{n} \sum_{i=1}^n \mathbf{1}\\!\Big(\mathop{\mathrm{argmax}}_j o^{(i)}_j = y^{(i)}\Big).$$
+$$\textrm{accuracy} = \frac{1}{n} \sum\_{i=1}^n \mathbf{1}\\!\Big(\mathop{\mathrm{argmax}}\_j o^{(i)}\_j = y^{(i)}\Big).$$
 
 <p align="right">(3.3.1)</p>
 
@@ -632,7 +632,7 @@ $$\textrm{accuracy} = \frac{1}{n} \sum_{i=1}^n \mathbf{1}\\!\Big(\mathop{\mathrm
 
 Both metrics flow from the exact same logit vector (Figure: Training (top) maps logits through softmax to the smooth…), and tracking both during validation is essential: if a model becomes overconfident on a few mistakes, its validation cross-entropy loss can rise even while its validation accuracy is still climbing.
 
-![Training (top) maps logits through softmax to the smooth cross-entropy loss; evaluation (bottom) compares $\mathrm{argmax}_j o_j$ against the label $y$ to compute discrete accuracy.](img/mdl-clf-loss-accuracy.svg)
+![Training (top) maps logits through softmax to the smooth cross-entropy loss; evaluation (bottom) compares $\mathrm{argmax}\_j o\_j$ against the label $y$ to compute discrete accuracy.](img/mdl-clf-loss-accuracy.svg)
 
 <a id="fig_mdl-clf-loss-accuracy" name="fig_mdl-clf-loss-accuracy"></a>
 
@@ -679,7 +679,7 @@ def configure_optimizers(self):
 
 #### The Parameters and Forward Pass <a id="the-parameters-and-forward-pass" name="the-parameters-and-forward-pass"></a>
 
-Flattening each $28 \times 28$ Fashion-MNIST image yields $d = 784$ input features for $q = 10$ classes, so `SoftmaxRegressionScratch` allocates $\mathbf{W} \in \mathbb{R}^{784 \times 10}$ (initialized from $\mathcal{N}(0, 0.01^2)$) and $\mathbf{b} \in \mathbb{R}^{10}$ (initialized to $0$), totaling $7{,}850$ parameters. Notice a quick sanity check: near-zero initial weights produce near-zero logits, so the untrained model starts close to a uniform prediction ($\hat{y}_j \approx 0.1$) with initial cross-entropy loss near $-\log(0.1) = \log 10 \approx 2.30$:
+Flattening each $28 \times 28$ Fashion-MNIST image yields $d = 784$ input features for $q = 10$ classes, so `SoftmaxRegressionScratch` allocates $\mathbf{W} \in \mathbb{R}^{784 \times 10}$ (initialized from $\mathcal{N}(0, 0.01^2)$) and $\mathbf{b} \in \mathbb{R}^{10}$ (initialized to $0$), totaling $7{,}850$ parameters. Notice a quick sanity check: near-zero initial weights produce near-zero logits, so the untrained model starts close to a uniform prediction ($\hat{y}\_j \approx 0.1$) with initial cross-entropy loss near $-\log(0.1) = \log 10 \approx 2.30$:
 
 <a id="softmax-regression-scratch-the-model-1" name="softmax-regression-scratch-the-model-1"></a>
 
@@ -706,7 +706,7 @@ def forward(self, X):
 
 #### The Cross-Entropy Loss <a id="the-cross-entropy-loss" name="the-cross-entropy-loss"></a>
 
-Recall from [The Cross-Entropy Loss](#subsec_softmax-regression-loss-func) that $l(\mathbf{y}, \hat{\mathbf{y}}) = -\log \hat{y}_y$. Instead of materializing one-hot matrices and taking inner products, we pluck out the true-class probability $\hat{y}^{(i)}_{y^{(i)}}$ for every row $i$ in one vectorized indexing step:
+Recall from [The Cross-Entropy Loss](#subsec_softmax-regression-loss-func) that $l(\mathbf{y}, \hat{\mathbf{y}}) = -\log \hat{y}\_y$. Instead of materializing one-hot matrices and taking inner products, we pluck out the true-class probability $\hat{y}^{(i)}\_{y^{(i)}}$ for every row $i$ in one vectorized indexing step:
 
 <a id="softmax-regression-scratch-the-cross-entropy-loss-1" name="softmax-regression-scratch-the-cross-entropy-loss-1"></a>
 
@@ -824,9 +824,9 @@ data.visualize([X[wrong], y[wrong]], labels=labels)
 
 #### The Confusion Matrix <a id="the-confusion-matrix" name="the-confusion-matrix"></a>
 
-To summarize the error pattern across all $10{,}000$ validation images, we tally the $10 \times 10$ *confusion matrix* $\mathbf{N} \in \mathbb{R}^{q \times q}$, where rows index the predicted class $\hat{c}^{(m)} = \mathrm{argmax}_j o^{(m)}_j$ and columns index the true class $y^{(m)}$:
+To summarize the error pattern across all $10{,}000$ validation images, we tally the $10 \times 10$ *confusion matrix* $\mathbf{N} \in \mathbb{R}^{q \times q}$, where rows index the predicted class $\hat{c}^{(m)} = \mathrm{argmax}\_j o^{(m)}\_j$ and columns index the true class $y^{(m)}$:
 
-$$N_{ij} = \sum_{m=1}^n \mathbf{1}\big(\hat{c}^{(m)} = i\big)\\, \mathbf{1}\big(y^{(m)} = j\big).$$
+$$N\_{ij} = \sum\_{m=1}^n \mathbf{1}\big(\hat{c}^{(m)} = i\big)\\, \mathbf{1}\big(y^{(m)} = j\big).$$
 
 <p align="right">(3.3.2)</p>
 
@@ -851,7 +851,7 @@ int(d2l.reduce_sum(N))
 
 All 10,000 validation images are accounted for. Because raw counts depend
 on class frequency, we normalize each column of $\mathbf{N}$ by its sum to
-obtain $C_{ij} = N_{ij} / \sum_{i'} N_{i'j}$, an empirical estimate of the
+obtain $C\_{ij} = N\_{ij} / \sum\_{i'} N\_{i'j}$, an empirical estimate of the
 conditional probability $P(\hat{c} = i \mid y = j)$. Each column shows
 where examples of true class $j$ land, while the diagonal gives per-class
 recognition rates. Let us render $\mathbf{C}$ as a heatmap via
@@ -883,7 +883,7 @@ The confusion matrix confirms what our visual inspection in [Section 3.2](#sec_f
 
 #### The Learned Templates <a id="the-learned-templates" name="the-learned-templates"></a>
 
-Because each logit $o_j = \mathbf{w}_j^\top\mathbf{x} + b_j$ is an inner product between the flattened image $\mathbf{x}$ and column $j$ of $\mathbf{W}$, reshaping each 784-element column $\mathbf{w}_j$ back to $28 \times 28$ lets us view the entire classifier as ten visual *templates* (red = positive weights, blue = negative weights):
+Because each logit $o\_j = \mathbf{w}\_j^\top\mathbf{x} + b\_j$ is an inner product between the flattened image $\mathbf{x}$ and column $j$ of $\mathbf{W}$, reshaping each 784-element column $\mathbf{w}\_j$ back to $28 \times 28$ lets us view the entire classifier as ten visual *templates* (red = positive weights, blue = negative weights):
 
 <a id="softmax-regression-scratch-what-the-model-learned" name="softmax-regression-scratch-what-the-model-learned"></a>
 
@@ -927,20 +927,20 @@ class SoftmaxRegression(d2l.Classifier):  #@save
 
 #### A Stable Cross-Entropy Loss <a id="subsec_softmax-implementation-revisited" name="subsec_softmax-implementation-revisited"></a>
 
-Why does `SoftmaxRegression.forward` stop at the logits instead of returning probabilities? Recall the twin floating-point hazards of computing $\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{o})$ first and $-\log \hat{y}_y$ second in `float32`:
+Why does `SoftmaxRegression.forward` stop at the logits instead of returning probabilities? Recall the twin floating-point hazards of computing $\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{o})$ first and $-\log \hat{y}\_y$ second in `float32`:
 
-1. **Overflow:** $\exp(o)$ overflows to `inf` for $o \gt  88.7$. Subtracting $o_{\max} = \max_k o_k$ from every logit fixes overflow because every shifted exponent $o_k - o_{\max}$ is $\leq 0$.
-2. **Underflow:** Even after shifting by $o_{\max}$, any class whose logit sits more than $104$ below $o_{\max}$ (such as the second class, label 1 in code, in $\mathbf{o} = (0, -200, 0)$) has $\exp(o_y - o_{\max})$ underflow to exact `0.0` in float32. Taking $\log(0.0)$ then produces `-inf` (or, with our scratch `1e-12` clamp, caps the loss at $27.6$ and **zeroes out the gradient**, leaving the model unable to learn from a confident blunder).
+1. **Overflow:** $\exp(o)$ overflows to `inf` for $o \gt  88.7$. Subtracting $o\_{\max} = \max\_k o\_k$ from every logit fixes overflow because every shifted exponent $o\_k - o\_{\max}$ is $\leq 0$.
+2. **Underflow:** Even after shifting by $o\_{\max}$, any class whose logit sits more than $104$ below $o\_{\max}$ (such as the second class, label 1 in code, in $\mathbf{o} = (0, -200, 0)$) has $\exp(o\_y - o\_{\max})$ underflow to exact `0.0` in float32. Taking $\log(0.0)$ then produces `-inf` (or, with our scratch `1e-12` clamp, caps the loss at $27.6$ and **zeroes out the gradient**, leaving the model unable to learn from a confident blunder).
 
 We avoid both overflow and underflow by *never materializing intermediate probabilities at all*. Combining the logarithm and the shifted softmax algebraically via the *LogSumExp trick* turns the division into a subtraction:
 
-$$l(y, \mathbf{o}) = \log \sum_{k=1}^q \exp(o_k) - o_y = o_{\max} + \log \sum_{k=1}^q \exp(o_k - o_{\max}) - o_y.$$
+$$l(y, \mathbf{o}) = \log \sum\_{k=1}^q \exp(o\_k) - o\_y = o\_{\max} + \log \sum\_{k=1}^q \exp(o\_k - o\_{\max}) - o\_y.$$
 
 <p align="right">(3.3.3)</p>
 
 <a id="eq_softmax-concise-lse-loss" name="eq_softmax-concise-lse-loss"></a>
 
-Because every shifted exponent $o_k - o_{\max}$ is $\leq 0$ and at least one equals $0$, the sum inside the logarithm lies in $[1, q]$, and its logarithm in $[0, \log q]$. Neither overflow nor $\log 0$ can occur, and automatic differentiation yields the finite gradient $\mathrm{softmax}(\mathbf{o}) - \mathbf{y}$.
+Because every shifted exponent $o\_k - o\_{\max}$ is $\leq 0$ and at least one equals $0$, the sum inside the logarithm lies in $[1, q]$, and its logarithm in $[0, \log q]$. Neither overflow nor $\log 0$ can occur, and automatic differentiation yields the finite gradient $\mathrm{softmax}(\mathbf{o}) - \mathbf{y}$.
 
 Every framework provides this fused log-sum-exp cross-entropy. We install it once on `d2l.Classifier.loss` so every classifier in the rest of the book inherits it:
 
@@ -982,13 +982,13 @@ trainer.fit(model, data)
 
 ### Summary <a id="summary-3" name="summary-3"></a>
 
-Implementing softmax regression from scratch introduces the reusable `Classifier` base class, which pairs smooth cross-entropy optimization during training with discrete $\mathrm{argmax}$ accuracy during validation, reaching roughly $83\\%$ validation accuracy on Fashion-MNIST in ten epochs. Accumulating one-hot products $\mathbf{P}^\top\mathbf{Y}$ builds the $10 \times 10$ confusion matrix and reveals that linear errors concentrate among the four upper-body garments whose learned $28 \times 28$ weight templates overlap strongly. Because computing `softmax` and `log` separately overflows for large positive logits and underflows to $\log 0$ for large negative logits, our concise implementation returns raw logits from `forward` and evaluates the shifted log-sum-exp cross-entropy $o_{\max} + \log\sum_k \exp(o_k - o_{\max}) - o_y$, guaranteeing finite values and intact gradients across all logit magnitudes.
+Implementing softmax regression from scratch introduces the reusable `Classifier` base class, which pairs smooth cross-entropy optimization during training with discrete $\mathrm{argmax}$ accuracy during validation, reaching roughly $83\\%$ validation accuracy on Fashion-MNIST in ten epochs. Accumulating one-hot products $\mathbf{P}^\top\mathbf{Y}$ builds the $10 \times 10$ confusion matrix and reveals that linear errors concentrate among the four upper-body garments whose learned $28 \times 28$ weight templates overlap strongly. Because computing `softmax` and `log` separately overflows for large positive logits and underflows to $\log 0$ for large negative logits, our concise implementation returns raw logits from `forward` and evaluates the shifted log-sum-exp cross-entropy $o\_{\max} + \log\sum\_k \exp(o\_k - o\_{\max}) - o\_y$, guaranteeing finite values and intact gradients across all logit magnitudes.
 
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
 1. [code] **Cross-entropy from one-hot labels.** The `cross_entropy` of this
    section selects the correct-class probability by indexing. Implement an
-   alternative that follows the definition $-\sum_j y_j \log \hat{y}_j$
+   alternative that follows the definition $-\sum\_j y\_j \log \hat{y}\_j$
    literally, by converting `y` to a one-hot matrix and taking row-wise
    inner products.
     1. Use it as the `loss` of `SoftmaxRegressionScratch` and confirm that
@@ -1016,7 +1016,7 @@ Implementing softmax regression from scratch introduces the reusable `Classifier
        and the templates with those of the text.
     1. Show that after one SGD step from zero weights, column $j$ of
        $\mathbf{W}$ is proportional to
-       $\sum_i \big(y^{(i)}_j - \tfrac{1}{10}\big)\\, \mathbf{x}^{(i)}$ over
+       $\sum\_i \big(y^{(i)}\_j - \tfrac{1}{10}\big)\\, \mathbf{x}^{(i)}$ over
        the first minibatch: the sum of the images of class $j$ minus a
        tenth of the sum of all images.
     1. Compute the mean image of each class over the training set and
@@ -1028,7 +1028,7 @@ Implementing softmax regression from scratch introduces the reusable `Classifier
 1. <a id="ex_softmax-double-softmax" name="ex_softmax-double-softmax"></a>[code] **Double softmax.** The `loss` of this section expects logits.
    Suppose that a model's `forward` mistakenly ends with a softmax. The
    loss then receives a probability vector $\mathbf{p}$ in place of the
-   logits and evaluates $-\log \mathrm{softmax}(\mathbf{p})_y$.
+   logits and evaluates $-\log \mathrm{softmax}(\mathbf{p})\_y$.
     1. Find the smallest value this loss can take over all probability
        vectors $\mathbf{p}$ and labels $y$, as a function of the number of
        classes $q$. Evaluate it for $q = 10$.
@@ -1128,17 +1128,17 @@ Notice what changes and what stays fixed: recall and false-alarm rate are proper
 
 #### Asymmetric Costs <a id="asymmetric-costs" name="asymmetric-costs"></a>
 
-Suppose missing a sick patient costs $\kappa_{\textrm{FN}} = 100$ whereas a false alarm costs $\kappa_{\textrm{FP}} = 1$ (and correct calls cost $0$). Weighted by these penalties, the "always-healthy" rule incurs an expected cost of $100 \times 1{,}000 / 100{,}000 = 1.00$ per person, whereas our screening test costs $(100 \times 100 + 1 \times 4{,}950) / 100{,}000 \approx 0.15$ per person, nearly seven times lower.
+Suppose missing a sick patient costs $\kappa\_{\textrm{FN}} = 100$ whereas a false alarm costs $\kappa\_{\textrm{FP}} = 1$ (and correct calls cost $0$). Weighted by these penalties, the "always-healthy" rule incurs an expected cost of $100 \times 1{,}000 / 100{,}000 = 1.00$ per person, whereas our screening test costs $(100 \times 100 + 1 \times 4{,}950) / 100{,}000 \approx 0.15$ per person, nearly seven times lower.
 
-More generally, if a classifier estimates probability $p = P(\textrm{sick} \mid \mathbf{x})$ for an individual, predicting *healthy* has expected cost $p\\,\kappa_{\textrm{FN}}$ and predicting *sick* has expected cost $(1 - p)\\,\kappa_{\textrm{FP}}$. Predicting *sick* minimizes expected cost whenever
+More generally, if a classifier estimates probability $p = P(\textrm{sick} \mid \mathbf{x})$ for an individual, predicting *healthy* has expected cost $p\\,\kappa\_{\textrm{FN}}$ and predicting *sick* has expected cost $(1 - p)\\,\kappa\_{\textrm{FP}}$. Predicting *sick* minimizes expected cost whenever
 
-$$p \\, \kappa_\textrm{FN} \gt  (1 - p)\\, \kappa_\textrm{FP}, \quad \textrm{that is,} \quad p \gt  \frac{\kappa_\textrm{FP}}{\kappa_\textrm{FP} + \kappa_\textrm{FN}}.$$
+$$p \\, \kappa\_\textrm{FN} \gt  (1 - p)\\, \kappa\_\textrm{FP}, \quad \textrm{that is,} \quad p \gt  \frac{\kappa\_\textrm{FP}}{\kappa\_\textrm{FP} + \kappa\_\textrm{FN}}.$$
 
 <p align="right">(3.4.1)</p>
 
 <a id="eq_cost-threshold" name="eq_cost-threshold"></a>
 
-Equal costs ($\kappa_{\textrm{FN}} = \kappa_{\textrm{FP}}$) recover the familiar $1/2$ threshold (argmax classification). With $\kappa_{\textrm{FN}} = 100$ and $\kappa_{\textrm{FP}} = 1$, however, the optimal threshold drops to $1/101 \approx 0.01$: even a $2\\%$ predicted risk warrants flagging the patient. Lowering the threshold raises recall at the expense of precision (when costs are unspecified, practitioners often summarize the trade-off via the harmonic mean of precision and recall, the *F1 score* $= 2\\,\textrm{precision}\cdot\textrm{recall}/(\textrm{precision} + \textrm{recall})$, or sweep all thresholds via ROC and precision--recall curves; see Exercises [ROC curves](#ex_classification-roc-curves) and [Exercise: AUC as ranking probability](#ex_classification-auc-ranking-probability)).
+Equal costs ($\kappa\_{\textrm{FN}} = \kappa\_{\textrm{FP}}$) recover the familiar $1/2$ threshold (argmax classification). With $\kappa\_{\textrm{FN}} = 100$ and $\kappa\_{\textrm{FP}} = 1$, however, the optimal threshold drops to $1/101 \approx 0.01$: even a $2\\%$ predicted risk warrants flagging the patient. Lowering the threshold raises recall at the expense of precision (when costs are unspecified, practitioners often summarize the trade-off via the harmonic mean of precision and recall, the *F1 score* $= 2\\,\textrm{precision}\cdot\textrm{recall}/(\textrm{precision} + \textrm{recall})$, or sweep all thresholds via ROC and precision--recall curves; see Exercises [ROC curves](#ex_classification-roc-curves) and [Exercise: AUC as ranking probability](#ex_classification-auc-ranking-probability)).
 
 ### Calibration <a id="calibration" name="calibration"></a>
 
@@ -1146,9 +1146,9 @@ Equal costs ($\kappa_{\textrm{FN}} = \kappa_{\textrm{FP}}$) recover the familiar
 
 Cost-sensitive decision rules like [Eq. 3.4.1](#eq_cost-threshold) act directly on the numerical value of $p$, which means they rely on the classifier being *calibrated*: among all examples where the classifier predicts confidence $\hat{p} \approx 0.80$, roughly $80\\%$ should actually be correct.
 
-In a $q$-class problem, we check top-class calibration by recording each validation prediction's *confidence* $\hat{p}^{(i)} = \max_j \hat{y}^{(i)}_j$ and correctness indicator $c^{(i)} = \mathbf{1}(\mathrm{argmax}_j \hat{y}^{(i)}_j = y^{(i)})$, partitioning the examples into confidence bins $[0, 0.1), [0.1, 0.2), \ldots, [0.9, 1.0]$, and comparing each bin's mean confidence $\bar{p}_b$ against its empirical accuracy $a_b$. Plotting $a_b$ against $\bar{p}_b$ gives a *reliability diagram* (where a perfectly calibrated model lies along the diagonal $a_b = \bar{p}_b$), and their sample-weighted average gap defines the *expected calibration error* (ECE):
+In a $q$-class problem, we check top-class calibration by recording each validation prediction's *confidence* $\hat{p}^{(i)} = \max\_j \hat{y}^{(i)}\_j$ and correctness indicator $c^{(i)} = \mathbf{1}(\mathrm{argmax}\_j \hat{y}^{(i)}\_j = y^{(i)})$, partitioning the examples into confidence bins $[0, 0.1), [0.1, 0.2), \ldots, [0.9, 1.0]$, and comparing each bin's mean confidence $\bar{p}\_b$ against its empirical accuracy $a\_b$. Plotting $a\_b$ against $\bar{p}\_b$ gives a *reliability diagram* (where a perfectly calibrated model lies along the diagonal $a\_b = \bar{p}\_b$), and their sample-weighted average gap defines the *expected calibration error* (ECE):
 
-$$\textrm{ECE} = \sum_b \frac{n_b}{n} \left| a_b - \bar{p}_b \right|.$$
+$$\textrm{ECE} = \sum\_b \frac{n\_b}{n} \left| a\_b - \bar{p}\_b \right|.$$
 
 Let us train our concise `SoftmaxRegression` model on Fashion-MNIST, collect its validation logits `O` and labels `y`, and compute its per-bin reliability statistics, ECE, and reliability diagram:
 
@@ -1215,7 +1215,7 @@ d2l.plot([mean_conf[used], [0, 1]], [acc[used], [0, 1]], 'mean confidence',
          fmts=('o-', 'k:'), figsize=(3.5, 3.5))
 ```
 
-Across all well-populated bins ($n_b \geq 100$), empirical accuracy tracks mean confidence within eight percentage points, sitting slightly *above* the diagonal (average confidence $\sim 81\\%$ vs. accuracy $\sim 83\\%$, for an ECE below $0.03$). Unlike deep overparameterized networks, which frequently become severely overconfident, shallow softmax regression on Fashion-MNIST is already well calibrated (slightly underconfident).
+Across all well-populated bins ($n\_b \geq 100$), empirical accuracy tracks mean confidence within eight percentage points, sitting slightly *above* the diagonal (average confidence $\sim 81\\%$ vs. accuracy $\sim 83\\%$, for an ECE below $0.03$). Unlike deep overparameterized networks, which frequently become severely overconfident, shallow softmax regression on Fashion-MNIST is already well calibrated (slightly underconfident).
 
 #### Temperature Scaling <a id="temperature-scaling" name="temperature-scaling"></a>
 
@@ -1243,23 +1243,23 @@ Consistent with our slightly underconfident reliability curve, the fitted temper
 
 ### Summary <a id="summary-4" name="summary-4"></a>
 
-Raw accuracy is an adequate figure of merit only when classes are balanced and all errors cost the same. When positive examples are rare, true negatives dominate overall accuracy, so we separate positive detection into *recall* ($\textrm{TP}/(\textrm{TP}+\textrm{FN})$, an intrinsic property of the classifier) and *precision* ($\textrm{TP}/(\textrm{TP}+\textrm{FP})$, which scales with population prevalence via Bayes' theorem). When false negatives and false positives carry unequal costs $\kappa_{\textrm{FN}}$ and $\kappa_{\textrm{FP}}$, expected cost is minimized by predicting positive whenever $p \gt  \kappa_{\textrm{FP}}/(\kappa_{\textrm{FP}} + \kappa_{\textrm{FN}})$, a rule that relies on the predicted probabilities being calibrated. Reliability diagrams and expected calibration error audit that agreement, and fitting a single post-hoc temperature $T \gt  0$ on held-out data rescales confidence without changing accuracy.
+Raw accuracy is an adequate figure of merit only when classes are balanced and all errors cost the same. When positive examples are rare, true negatives dominate overall accuracy, so we separate positive detection into *recall* ($\textrm{TP}/(\textrm{TP}+\textrm{FN})$, an intrinsic property of the classifier) and *precision* ($\textrm{TP}/(\textrm{TP}+\textrm{FP})$, which scales with population prevalence via Bayes' theorem). When false negatives and false positives carry unequal costs $\kappa\_{\textrm{FN}}$ and $\kappa\_{\textrm{FP}}$, expected cost is minimized by predicting positive whenever $p \gt  \kappa\_{\textrm{FP}}/(\kappa\_{\textrm{FP}} + \kappa\_{\textrm{FN}})$, a rule that relies on the predicted probabilities being calibrated. Reliability diagrams and expected calibration error audit that agreement, and fitting a single post-hoc temperature $T \gt  0$ on held-out data rescales confidence without changing accuracy.
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
 1. **Optimal decisions and rejection.** In a multiclass problem, let
-   $\kappa_{ij}$ be the cost of predicting class $i$ when the true class is
+   $\kappa\_{ij}$ be the cost of predicting class $i$ when the true class is
    $j$, and let $p(j \mid x)$ be the probability of class $j$ given the
    input $x$.
     1. Write the expected cost of predicting $i$ in terms of the costs and
        $p(j \mid x)$, and state the rule that selects the optimal $i$.
        Check that it reduces to [Eq. 3.4.1](#eq_cost-threshold) for two classes.
-    1. Let a correct guess cost $0$ and a wrong guess cost $\lambda_s$,
+    1. Let a correct guess cost $0$ and a wrong guess cost $\lambda\_s$,
        and allow the classifier to *abstain* instead of guessing, at a
-       fixed cost $\lambda_r \lt  \lambda_s$. Derive the threshold on the
+       fixed cost $\lambda\_r \lt  \lambda\_s$. Derive the threshold on the
        top-class probability above which guessing beats abstaining.
     1. In medical diagnosis, deferring to a specialist is cheap relative to
-       a misdiagnosis, say $\lambda_r/\lambda_s = 0.05$. Compute the
+       a misdiagnosis, say $\lambda\_r/\lambda\_s = 0.05$. Compute the
        threshold and state what the classifier should do with a prediction
        at $0.9$ confidence. Then describe a case in which reporting the
        full distribution $p(y \mid x)$ serves the physician better than
@@ -1271,30 +1271,30 @@ Raw accuracy is an adequate figure of merit only when classes are balanced and a
 
 1. **Class-weighted loss.** In the screening example of
    [The Limits of Accuracy](#subsec_beyond-accuracy), missing a sick patient costs much
-   more than a false alarm. Give each class $j$ a weight $w_j \gt  0$ and
+   more than a false alarm. Give each class $j$ a weight $w\_j \gt  0$ and
    train $f$ on the class-weighted average loss
 
-   $$\frac{1}{n} \sum_{i=1}^n w_{y^{(i)}}\\, l\big(f(\mathbf{x}^{(i)}), y^{(i)}\big),$$
+   $$\frac{1}{n} \sum\_{i=1}^n w\_{y^{(i)}}\\, l\big(f(\mathbf{x}^{(i)}), y^{(i)}\big),$$
 
    where $l$ is the cross-entropy loss and $y^{(i)}$ is the class of
-   example $i$, so that every example of class $j$ counts $w_j$ times.
+   example $i$, so that every example of class $j$ counts $w\_j$ times.
     1. Let the training examples be drawn with class prior $p(y)$ and
        class-conditional densities $p(\mathbf{x} \mid y)$. Show that the
        expected class-weighted loss is proportional to the expected
        unweighted loss under the distribution with the same
-       class-conditionals and class prior proportional to $w_y\\, p(y)$.
+       class-conditionals and class prior proportional to $w\_y\\, p(y)$.
        Name the change to the training data, rather than to the loss,
        that has the same effect.
     1. Fix an input $\mathbf{x}$ with class probabilities
        $p(j \mid \mathbf{x})$, and suppose the model can output any
        distribution $\hat{\mathbf{y}}$. Show that the expected weighted loss
-       $$-\sum_j w_j\\, p(j \mid \mathbf{x}) \log \hat{y}_j$$
-       is minimized by $\hat{y}_j \propto w_j\\, p(j \mid \mathbf{x})$.
+       $$-\sum\_j w\_j\\, p(j \mid \mathbf{x}) \log \hat{y}\_j$$
+       is minimized by $\hat{y}\_j \propto w\_j\\, p(j \mid \mathbf{x})$.
     1. For the two classes healthy and sick, find the threshold on
        $p(\textrm{sick} \mid \mathbf{x})$ above which the $\arg\max$ of
        this $\hat{\mathbf{y}}$ is sick, and choose the weights so that the
        threshold equals that of [Eq. 3.4.1](#eq_cost-threshold). Explain why
-       choosing $w_\textrm{sick} \gt  w_\textrm{healthy}$ raises recall, and
+       choosing $w\_\textrm{sick} \gt  w\_\textrm{healthy}$ raises recall, and
        what it does to the number of false positives.
 1. **Calibration and usefulness.** A ten-class problem has the same number
    of examples in every class.
@@ -1339,7 +1339,7 @@ Raw accuracy is an adequate figure of merit only when classes are balanced and a
        and compare it with the trapezoidal area under each of the curves.
     1. Apply the ROC curve and the AUC to the trained softmax regression
        on the validation images of two classes $a$ and $b$, with $a$ as the
-       positive class and the score $s = \sigma(o_a - o_b)$, the sigmoid of
+       positive class and the score $s = \sigma(o\_a - o\_b)$, the sigmoid of
        the difference of the two logits: sneaker versus sandal, and shirt
        versus T-shirt. Compare the ordering of the two AUCs with the
        entries of the confusion matrix $\mathbf{C}$ of
@@ -1382,26 +1382,26 @@ from d2l import torch as d2l
 
 #### Empirical and Population Error <a id="empirical-and-population-error" name="empirical-and-population-error"></a>
 
-Fix a single classifier $f$ *before* drawing an independent test set $\mathcal{D} = \\{(\mathbf{x}^{(i)}, y^{(i)})\\}_{i=1}^n$ i.i.d. from the population distribution $P(X, Y)$. Its *empirical error* on $\mathcal{D}$ and its true *population error* are
+Fix a single classifier $f$ *before* drawing an independent test set $\mathcal{D} = \\{(\mathbf{x}^{(i)}, y^{(i)})\\}\_{i=1}^n$ i.i.d. from the population distribution $P(X, Y)$. Its *empirical error* on $\mathcal{D}$ and its true *population error* are
 
-$$\epsilon_\mathcal{D}(f) = \frac{1}{n}\sum_{i=1}^n \mathbf{1}\left(f(\mathbf{x}^{(i)}) \neq y^{(i)}\right), \qquad \epsilon(f) = P\left(f(X) \neq Y\right).$$
+$$\epsilon\_\mathcal{D}(f) = \frac{1}{n}\sum\_{i=1}^n \mathbf{1}\left(f(\mathbf{x}^{(i)}) \neq y^{(i)}\right), \qquad \epsilon(f) = P\left(f(X) \neq Y\right).$$
 
-Because $f$ was fixed in advance, each error indicator $\mathbf{1}(f(\mathbf{x}^{(i)}) \neq y^{(i)})$ is an independent $\mathrm{Bernoulli}(\epsilon(f))$ coin flip with mean $\epsilon(f)$ and variance $\epsilon(f)(1 - \epsilon(f)) \leq 1/4$. Therefore, the test error $\epsilon_{\mathcal{D}}(f)$ is an unbiased estimator ($\mathbb{E}[\epsilon_{\mathcal{D}}(f)] = \epsilon(f)$) with standard error
+Because $f$ was fixed in advance, each error indicator $\mathbf{1}(f(\mathbf{x}^{(i)}) \neq y^{(i)})$ is an independent $\mathrm{Bernoulli}(\epsilon(f))$ coin flip with mean $\epsilon(f)$ and variance $\epsilon(f)(1 - \epsilon(f)) \leq 1/4$. Therefore, the test error $\epsilon\_{\mathcal{D}}(f)$ is an unbiased estimator ($\mathbb{E}[\epsilon\_{\mathcal{D}}(f)] = \epsilon(f)$) with standard error
 
-$$\mathrm{SE}\big(\epsilon_{\mathcal{D}}(f)\big) = \sqrt{\frac{\epsilon(f)(1 - \epsilon(f))}{n}} \leq \frac{0.5}{\sqrt{n}}.$$
+$$\mathrm{SE}\big(\epsilon\_{\mathcal{D}}(f)\big) = \sqrt{\frac{\epsilon(f)(1 - \epsilon(f))}{n}} \leq \frac{0.5}{\sqrt{n}}.$$
 
 For our Fashion-MNIST classifier ($\epsilon(f) \approx 0.17$) on $n = 10{,}000$ test images, the standard error is $\sqrt{0.17 \times 0.83 / 10{,}000} \approx 0.0038$ ($0.38$ percentage points). Notice the $1/\sqrt{n}$ scaling law: halving our measurement uncertainty requires *four times* as many test examples.
 
 #### Confidence Intervals and Hoeffding's Inequality <a id="confidence-intervals-and-hoeffding-s-inequality" name="confidence-intervals-and-hoeffding-s-inequality"></a>
 
-To convert the standard error into a $95\\%$ confidence interval $\epsilon_{\mathcal{D}}(f) \pm r$, we have two tools:
+To convert the standard error into a $95\\%$ confidence interval $\epsilon\_{\mathcal{D}}(f) \pm r$, we have two tools:
 
-1. **Asymptotic normal interval (Central Limit Theorem):** For large $n$, $\epsilon_{\mathcal{D}}(f)$ is approximately normal, falling within $1.96$ standard errors of $\epsilon(f)$ with probability $\approx 0.95$:
-   $$P\left(|\epsilon_\mathcal{D}(f) - \epsilon(f)| \leq 1.96\sqrt{\frac{\epsilon(f)(1 - \epsilon(f))}{n}}\right) \approx 0.95.$$
+1. **Asymptotic normal interval (Central Limit Theorem):** For large $n$, $\epsilon\_{\mathcal{D}}(f)$ is approximately normal, falling within $1.96$ standard errors of $\epsilon(f)$ with probability $\approx 0.95$:
+   $$P\left(|\epsilon\_\mathcal{D}(f) - \epsilon(f)| \leq 1.96\sqrt{\frac{\epsilon(f)(1 - \epsilon(f))}{n}}\right) \approx 0.95.$$
    At $\epsilon \approx 0.17$ and $n = 10{,}000$, the $95\\%$ normal radius is $1.96 \times 0.0038 \approx 0.007$ ($\pm 0.7$ percentage points); in the worst case ($\epsilon = 1/2$), guaranteeing a $95\\%$ radius $\leq 0.01$ takes $n \geq (1.96 \times 0.5 / 0.01)^2 = 9{,}604$ examples. This is a useful way to read the $10{,}000$-example test sets of MNIST, Fashion-MNIST, and CIFAR-10: they pin accuracy to about one point.
 2. **Finite-sample Hoeffding interval:** Because the normal approximation can undercover badly when $\epsilon(f)$ is very close to $0$ (where a small test set may observe zero mistakes and collapse the plug-in normal radius to $0$), *Hoeffding's inequality* (Hoeffding, 1963) uses only the fact that each error lies in $[0, 1]$ to give an exact bound valid for every $n$ and every distribution ([Section 36.9](33_chapter_mdl-probability-statistics-08-concentration-inequalities.md#sec_mdl-concentration-generalization)):
    $$
-   P\left(|\epsilon_\mathcal{D}(f) - \epsilon(f)| \geq t\right) \leq 2\exp\left(-2nt^2\right).
+   P\left(|\epsilon\_\mathcal{D}(f) - \epsilon(f)| \geq t\right) \leq 2\exp\left(-2nt^2\right).
    $$
 
    <p align="right">(3.5.1)</p>
@@ -1439,10 +1439,10 @@ At $\epsilon = 0.17$, the plug-in normal interval stays close to $95\\%$ coverag
 
 #### Selection Among Many Classifiers <a id="selection-among-many-classifiers" name="selection-among-many-classifiers"></a>
 
-What happens when we evaluate $k$ fixed candidate classifiers $f_1, \ldots, f_k$ on the *same* test set $\mathcal{D}$ and report the winner? Even if all $k$ candidates were fixed before $\mathcal{D}$ was drawn, picking the best score cherry-picks whichever candidate got luckiest on $\mathcal{D}$. Applying the *union bound* (the probability that at least one of $k$ bad events occurs is at most the sum of their individual probabilities) to [Eq. 3.5.1](#eq_generalization-classification-hoeffding) gives
+What happens when we evaluate $k$ fixed candidate classifiers $f\_1, \ldots, f\_k$ on the *same* test set $\mathcal{D}$ and report the winner? Even if all $k$ candidates were fixed before $\mathcal{D}$ was drawn, picking the best score cherry-picks whichever candidate got luckiest on $\mathcal{D}$. Applying the *union bound* (the probability that at least one of $k$ bad events occurs is at most the sum of their individual probabilities) to [Eq. 3.5.1](#eq_generalization-classification-hoeffding) gives
 
 $$
-P\left(\max_{j=1,\ldots,k} |\epsilon_\mathcal{D}(f_j) - \epsilon(f_j)| \geq t\right) \leq 2k\exp\left(-2nt^2\right).
+P\left(\max\_{j=1,\ldots,k} |\epsilon\_\mathcal{D}(f\_j) - \epsilon(f\_j)| \geq t\right) \leq 2k\exp\left(-2nt^2\right).
 $$
 
 <p align="right">(3.5.2)</p>
@@ -1487,10 +1487,10 @@ How much damage has a decade of reuse done to the standard benchmarks? When Rech
 
 #### Uniform Convergence <a id="uniform-convergence" name="uniform-convergence"></a>
 
-How can we guarantee *a priori* that a classifier $f_{\mathcal{S}}$ selected from a hypothesis class $\mathcal{F}$ by minimizing training error $\epsilon_{\mathcal{S}}(f)$ on a training set $\mathcal{S}$ of size $n$ will generalize to the population? Since the learner picks $f_{\mathcal{S}} \in \mathcal{F}$ after inspecting $\mathcal{S}$, we need the training error to stay close to the population error *simultaneously for every $f \in \mathcal{F}$* (*uniform convergence*). If $\mathcal{F}$ is finite ($|\mathcal{F}| \lt  \infty$), applying the union bound [Eq. 3.5.2](#eq_generalization-classification-union) across all $k = |\mathcal{F}|$ hypotheses on $\mathcal{S}$ yields, with probability at least $1 - \delta$,
+How can we guarantee *a priori* that a classifier $f\_{\mathcal{S}}$ selected from a hypothesis class $\mathcal{F}$ by minimizing training error $\epsilon\_{\mathcal{S}}(f)$ on a training set $\mathcal{S}$ of size $n$ will generalize to the population? Since the learner picks $f\_{\mathcal{S}} \in \mathcal{F}$ after inspecting $\mathcal{S}$, we need the training error to stay close to the population error *simultaneously for every $f \in \mathcal{F}$* (*uniform convergence*). If $\mathcal{F}$ is finite ($|\mathcal{F}| \lt  \infty$), applying the union bound [Eq. 3.5.2](#eq_generalization-classification-union) across all $k = |\mathcal{F}|$ hypotheses on $\mathcal{S}$ yields, with probability at least $1 - \delta$,
 
 $$
-|\epsilon_\mathcal{S}(f) - \epsilon(f)| \leq \sqrt{\frac{\log(2|\mathcal{F}|/\delta)}{2n}} \quad \textrm{for every } f \in \mathcal{F}.
+|\epsilon\_\mathcal{S}(f) - \epsilon(f)| \leq \sqrt{\frac{\log(2|\mathcal{F}|/\delta)}{2n}} \quad \textrm{for every } f \in \mathcal{F}.
 $$
 
 <p align="right">(3.5.3)</p>
@@ -1512,7 +1512,7 @@ For continuous parameter families like linear halfspaces $f(\mathbf{x}) = \mathr
 By *Sauer's lemma*, once $n \geq v$, the number of distinct labelings that a class of VC dimension $v$ can induce on $n$ points grows only polynomially—at most $(en/v)^v$ rather than $2^n$. Running a symmetrized union bound over those labelings ([Section 36.10](33_chapter_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-generalization-bounds)) yields the *VC bound*: for an absolute constant $c$, with probability at least $1 - \delta$ over the training draw $\mathcal{S}$,
 
 $$
-\epsilon(f) \leq \epsilon_\mathcal{S}(f) + c\sqrt{\frac{v + \log(1/\delta)}{n}} \quad \textrm{for every } f \in \mathcal{F}.
+\epsilon(f) \leq \epsilon\_\mathcal{S}(f) + c\sqrt{\frac{v + \log(1/\delta)}{n}} \quad \textrm{for every } f \in \mathcal{F}.
 $$
 
 <p align="right">(3.5.4)</p>
@@ -1523,7 +1523,7 @@ This theorem answers our conceptual puzzle: because linear classifiers in $\math
 
 ### Summary <a id="summary-5" name="summary-5"></a>
 
-On an untouched test set of $n$ examples, a fixed classifier's empirical error $\epsilon_{\mathcal{D}}(f)$ has standard error $\sqrt{\epsilon(1-\epsilon)/n} \leq 0.5/\sqrt{n}$, so pinning accuracy to within one percentage point at $95\\%$ confidence requires roughly $10{,}000$ test examples under the normal approximation or $18{,}500$ under Hoeffding's finite-sample bound. Reusing the same test set to select among $k$ fixed models widens that uncertainty slowly as $\sqrt{\log(2k/\delta)/(2n)}$, whereas adaptive design guided by past test scores can overfit a test set in far fewer queries. To bound generalization from training error alone, statistical learning theory measures hypothesis-class capacity by the VC dimension $v$—the largest set of points the class can shatter ($v = d + 1$ for linear halfspaces in $\mathbb{R}^d$)—yielding a uniform $O(\sqrt{v/n})$ bound that explains why linear models cannot memorize large datasets while remaining vacuous for overparameterized deep networks.
+On an untouched test set of $n$ examples, a fixed classifier's empirical error $\epsilon\_{\mathcal{D}}(f)$ has standard error $\sqrt{\epsilon(1-\epsilon)/n} \leq 0.5/\sqrt{n}$, so pinning accuracy to within one percentage point at $95\\%$ confidence requires roughly $10{,}000$ test examples under the normal approximation or $18{,}500$ under Hoeffding's finite-sample bound. Reusing the same test set to select among $k$ fixed models widens that uncertainty slowly as $\sqrt{\log(2k/\delta)/(2n)}$, whereas adaptive design guided by past test scores can overfit a test set in far fewer queries. To bound generalization from training error alone, statistical learning theory measures hypothesis-class capacity by the VC dimension $v$—the largest set of points the class can shatter ($v = d + 1$ for linear halfspaces in $\mathbb{R}^d$)—yielding a uniform $O(\sqrt{v/n})$ bound that explains why linear models cannot memorize large datasets while remaining vacuous for overparameterized deep networks.
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
@@ -1543,7 +1543,7 @@ On an untouched test set of $n$ examples, a fixed classifier's empirical error $
 1. **No errors on the test set.** A classifier makes no error on a test
    set of $n$ examples.
     1. State the interval that the normal approximation, with
-       $\epsilon_\mathcal{D}(f)$ in place of $\epsilon(f)$, reports, and
+       $\epsilon\_\mathcal{D}(f)$ in place of $\epsilon(f)$, reports, and
        the Hoeffding interval.
     1. Show that a classifier with population error $\epsilon$ makes no
        error on $n$ independent test examples with probability
@@ -1556,11 +1556,11 @@ On an untouched test set of $n$ examples, a fixed classifier's empirical error $
 1. <a id="ex_generalization-classification-leaking-test-set" name="ex_generalization-classification-leaking-test-set"></a>**Leaking a test set.** Somebody else holds a test set $\mathcal{D}$ of
    $n$ examples with binary labels and releases only the inputs. You may
    submit any model $f$, with no restriction on the model class, and you
-   receive only its test error $\epsilon_\mathcal{D}(f)$.
+   receive only its test error $\epsilon\_\mathcal{D}(f)$.
     1. Give a strategy that recovers every test label, and hence a model
        with test error $0$ whatever its population error, and count the
        submissions it uses.
-    1. Each answer $\epsilon_\mathcal{D}(f)$ takes one of $n+1$ values.
+    1. Each answer $\epsilon\_\mathcal{D}(f)$ takes one of $n+1$ values.
        Use this to lower-bound the number of submissions that any
        strategy needs to distinguish all $2^n$ labelings.
 
@@ -1581,22 +1581,22 @@ On an untouched test set of $n$ examples, a fixed classifier's empirical error $
    $f(\mathbf{x}) = \mathrm{sign}(\mathbf{w}^\top \mathbf{x} + b)$ on
    $\mathbb{R}^d$.
     1. Show that they shatter the $d+1$ points
-       $\mathbf{0}, \mathbf{e}_1, \ldots, \mathbf{e}_d$. Given arbitrary
-       labels $y_0, y_1, \ldots, y_d \in \\{\pm 1\\}$, construct $b$ and
+       $\mathbf{0}, \mathbf{e}\_1, \ldots, \mathbf{e}\_d$. Given arbitrary
+       labels $y\_0, y\_1, \ldots, y\_d \in \\{\pm 1\\}$, construct $b$ and
        $\mathbf{w}$ that produce them. Hint: $f(\mathbf{0})$ depends on $b$
        alone, so choose $b$ first.
-    1. Let $\mathbf{x}_1, \ldots, \mathbf{x}_{d+2} \in \mathbb{R}^d$. Show
-       that the $d + 2$ vectors $[\mathbf{x}_i, 1] \in \mathbb{R}^{d+1}$,
-       each $\mathbf{x}_i$ with a 1 appended, are linearly dependent, so that
-       $\sum_i a_i [\mathbf{x}_i, 1] = \mathbf{0}$ for some $a_i$ that are
+    1. Let $\mathbf{x}\_1, \ldots, \mathbf{x}\_{d+2} \in \mathbb{R}^d$. Show
+       that the $d + 2$ vectors $[\mathbf{x}\_i, 1] \in \mathbb{R}^{d+1}$,
+       each $\mathbf{x}\_i$ with a 1 appended, are linearly dependent, so that
+       $\sum\_i a\_i [\mathbf{x}\_i, 1] = \mathbf{0}$ for some $a\_i$ that are
        not all zero. Let $I$ be the indices with
-       $a_i \gt  0$ and $J$ those with $a_i \lt  0$. Show that neither is empty and
+       $a\_i \gt  0$ and $J$ those with $a\_i \lt  0$. Show that neither is empty and
        that no linear classifier labels the points in $I$ with $+1$ and those
        in $J$ with $-1$. Hint: evaluate
-       $\sum_i a_i (\mathbf{w}^\top \mathbf{x}_i + b)$ in two ways.
+       $\sum\_i a\_i (\mathbf{w}^\top \mathbf{x}\_i + b)$ in two ways.
     1. Conclude that the VC dimension is $d + 1$, and show that the convex
-       hulls of $\\{\mathbf{x}_i : i \in I\\}$ and
-       $\\{\mathbf{x}_j : j \in J\\}$ intersect.
+       hulls of $\\{\mathbf{x}\_i : i \in I\\}$ and
+       $\\{\mathbf{x}\_j : j \in J\\}$ intersect.
 
 1. **VC dimension of polynomials.** What is the VC dimension of the class
    of classifiers $f(x) = \mathrm{sign}(p(x))$ with $p$ a polynomial

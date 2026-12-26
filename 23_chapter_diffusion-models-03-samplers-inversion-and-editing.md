@@ -4,7 +4,7 @@ Part 3 of 4 of [Diffusion Models](23_chapter_diffusion-models.md).
 
 ## Samplers, Inversion and Editing <a id="sec_diffusion-samplers" name="sec_diffusion-samplers"></a>
 
-Every step of a diffusion sampler evaluates the score or velocity network once, so the computational cost of generating an image scales linearly with the number of steps. In [Section 17.4](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-images), 50 Euler steps of the probability-flow ODE approached the Fréchet distance (FD) of the 1,000-step ancestral chain at one-twentieth the cost. Because the training regression of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) depends only on the marginal distributions of $\mathbf{x}_t$ at single time points $t$ rather than on multi-step joint distributions, a single trained network supports a continuous family of stochastic and deterministic reverse processes (Song et al., 2020).
+Every step of a diffusion sampler evaluates the score or velocity network once, so the computational cost of generating an image scales linearly with the number of steps. In [Section 17.4](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-images), 50 Euler steps of the probability-flow ODE approached the Fréchet distance (FD) of the 1,000-step ancestral chain at one-twentieth the cost. Because the training regression of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) depends only on the marginal distributions of $\mathbf{x}\_t$ at single time points $t$ rather than on multi-step joint distributions, a single trained network supports a continuous family of stochastic and deterministic reverse processes (Song et al., 2020).
 
 In this section we derive the *denoising diffusion implicit model* (DDIM) family, show that its deterministic member ($\eta = 0$) coincides with Euler's method on the probability-flow ODE in $(\bar{\mathbf{x}}, \bar\sigma)$ coordinates, and compare first-order (Euler/DDIM), second-order (Heun), and multistep (Adams--Bashforth / DPM-Solver++) solvers across step budgets and time grids. Finally, we use the invertibility of the deterministic ODE for image-to-noise inversion, latent interpolation, partial-noising edits, and zero-shot inpainting.
 
@@ -30,12 +30,12 @@ torch.set_float32_matmul_precision('high')  # tf32 matmuls on tensor cores
 The two samplers of [Section 17.3](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-integration), the ancestral
 chain and Euler's method, read the network in the same way, although one
 adds fresh noise at every step and the other none. At a point
-$\mathbf{x}_t = \alpha_t \mathbf{x}_0 + \sigma_t \boldsymbol\epsilon$ of a
-Gaussian path the network gives an estimate $\hat{\mathbf{x}}_0$ of the
+$\mathbf{x}\_t = \alpha\_t \mathbf{x}\_0 + \sigma\_t \boldsymbol\epsilon$ of a
+Gaussian path the network gives an estimate $\hat{\mathbf{x}}\_0$ of the
 clean point and an estimate $\hat{\boldsymbol\epsilon}$ of the noise, and
 each determines the other:
 
-$$\hat{\mathbf{x}}_0 = \frac{\mathbf{x}_t - \sigma_t \hat{\boldsymbol\epsilon}}{\alpha_t}.$$
+$$\hat{\mathbf{x}}\_0 = \frac{\mathbf{x}\_t - \sigma\_t \hat{\boldsymbol\epsilon}}{\alpha\_t}.$$
 
 <p align="right">(17.5.1)</p>
 
@@ -49,26 +49,26 @@ this section read nothing else.
 #### The DDIM Family and Euler's Method <a id="the-ddim-family-and-euler-s-method" name="the-ddim-family-and-euler-s-method"></a>
 
 Take a time $t$ and an earlier time $s \lt  t$. A sampler step from $t$ to $s$
-must turn a point distributed like $\mathbf{x}_t$ into one distributed like
-$\mathbf{x}_s$; the regression constrains nothing else. Write $\mathbf{x}_t
-= \alpha_t \mathbf{x}_0 + \sigma_t \boldsymbol\epsilon$, choose a noise
-scale $\tilde\sigma$ between $0$ and $\sigma_s$, and set
+must turn a point distributed like $\mathbf{x}\_t$ into one distributed like
+$\mathbf{x}\_s$; the regression constrains nothing else. Write $\mathbf{x}\_t
+= \alpha\_t \mathbf{x}\_0 + \sigma\_t \boldsymbol\epsilon$, choose a noise
+scale $\tilde\sigma$ between $0$ and $\sigma\_s$, and set
 
-$$\mathbf{x}_s = \alpha_s \mathbf{x}_0 + \sqrt{\sigma_s^2 - \tilde\sigma^2}\\, \boldsymbol\epsilon + \tilde\sigma\\, \boldsymbol\xi, \qquad \boldsymbol\xi \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),$$
+$$\mathbf{x}\_s = \alpha\_s \mathbf{x}\_0 + \sqrt{\sigma\_s^2 - \tilde\sigma^2}\\, \boldsymbol\epsilon + \tilde\sigma\\, \boldsymbol\xi, \qquad \boldsymbol\xi \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),$$
 
 <p align="right">(17.5.2)</p>
 
 <a id="eq_diffusion-ddim-family" name="eq_diffusion-ddim-family"></a>
 
 with $\boldsymbol\xi$ independent of $\boldsymbol\epsilon$. The two noise
-variances add to $\sigma_s^2$, so given $\mathbf{x}_0$ the point
-$\mathbf{x}_s$ has its correct distribution for every $\tilde\sigma$, and
-since $\boldsymbol\epsilon = (\mathbf{x}_t - \alpha_t \mathbf{x}_0) /
-\sigma_t$, each $\tilde\sigma$ defines a step from $\mathbf{x}_t$ to
-$\mathbf{x}_s$. A sampler uses the network's estimates in place of
-$\mathbf{x}_0$ and $\boldsymbol\epsilon$:
+variances add to $\sigma\_s^2$, so given $\mathbf{x}\_0$ the point
+$\mathbf{x}\_s$ has its correct distribution for every $\tilde\sigma$, and
+since $\boldsymbol\epsilon = (\mathbf{x}\_t - \alpha\_t \mathbf{x}\_0) /
+\sigma\_t$, each $\tilde\sigma$ defines a step from $\mathbf{x}\_t$ to
+$\mathbf{x}\_s$. A sampler uses the network's estimates in place of
+$\mathbf{x}\_0$ and $\boldsymbol\epsilon$:
 
-$$\mathbf{x}_s = \alpha_s \hat{\mathbf{x}}_0 + \sqrt{\sigma_s^2 - \tilde\sigma^2}\\, \hat{\boldsymbol\epsilon} + \tilde\sigma\\, \boldsymbol\xi.$$
+$$\mathbf{x}\_s = \alpha\_s \hat{\mathbf{x}}\_0 + \sqrt{\sigma\_s^2 - \tilde\sigma^2}\\, \hat{\boldsymbol\epsilon} + \tilde\sigma\\, \boldsymbol\xi.$$
 
 <p align="right">(17.5.3)</p>
 
@@ -79,15 +79,15 @@ predicted noise, and replaces part of that noise by fresh noise.
 Song et al. (2020) measure the fresh part by a strength
 $\eta \geq 0$,
 
-$$\tilde\sigma = \eta\\, \sigma_s \sqrt{1 - \kappa^2}, \qquad \kappa = \frac{\sigma_s \alpha_t}{\alpha_s \sigma_t}.$$
+$$\tilde\sigma = \eta\\, \sigma\_s \sqrt{1 - \kappa^2}, \qquad \kappa = \frac{\sigma\_s \alpha\_t}{\alpha\_s \sigma\_t}.$$
 
 <p align="right">(17.5.4)</p>
 
 <a id="eq_diffusion-ddim-eta" name="eq_diffusion-ddim-eta"></a>
 
-Here $\kappa^2 = \mathrm{SNR}_t / \mathrm{SNR}_s \lt  1$, with $\mathrm{SNR} =
+Here $\kappa^2 = \mathrm{SNR}\_t / \mathrm{SNR}\_s \lt  1$, with $\mathrm{SNR} =
 \alpha^2 / \sigma^2$. At $\eta = 1$, $\tilde\sigma^2$ is the variance of
-$\mathbf{x}_s$ given $\mathbf{x}_t$ and $\mathbf{x}_0$ under the noising
+$\mathbf{x}\_s$ given $\mathbf{x}\_t$ and $\mathbf{x}\_0$ under the noising
 chain of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) (Exercise
 [The forward step and the Markov member](#ex_samplers-forward-step)). The step then samples that chain's
 posterior, with the estimates in place of the truth. At $\eta = 0$ no fresh
@@ -119,39 +119,39 @@ def ddim_sample(pred, x, path, steps, eta=0.0, *, t_start=1.0, t_end=0.0):
 
 How large an error does a long deterministic stride make? Take data that are
 themselves standard Gaussian, on the variance-preserving path. Then
-$\mathbf{x}_t$ is standard Gaussian at every time, so the exact sampler
-should move no point. The exact estimates are $\hat{\mathbf{x}}_0 = \alpha_t
-\mathbf{x}_t$ and $\hat{\boldsymbol\epsilon} = \sigma_t \mathbf{x}_t$, and
-one deterministic stride from $t = 1$ to $t = 0$ returns $\hat{\mathbf{x}}_0
-= \alpha_1 \mathbf{x}_1$: with $\alpha_1 \approx 0.0066$ the whole cloud
+$\mathbf{x}\_t$ is standard Gaussian at every time, so the exact sampler
+should move no point. The exact estimates are $\hat{\mathbf{x}}\_0 = \alpha\_t
+\mathbf{x}\_t$ and $\hat{\boldsymbol\epsilon} = \sigma\_t \mathbf{x}\_t$, and
+one deterministic stride from $t = 1$ to $t = 0$ returns $\hat{\mathbf{x}}\_0
+= \alpha\_1 \mathbf{x}\_1$: with $\alpha\_1 \approx 0.0066$ the whole cloud
 collapses onto its mean. The step holds the noise estimate fixed across the
 stride, while along the exact trajectory it changes.
 
-At $\eta = 0$ the step is $\mathbf{x}_s = \alpha_s \hat{\mathbf{x}}_0 +
-\sigma_s \hat{\boldsymbol\epsilon}$, the step that `ode_sample` takes in
+At $\eta = 0$ the step is $\mathbf{x}\_s = \alpha\_s \hat{\mathbf{x}}\_0 +
+\sigma\_s \hat{\boldsymbol\epsilon}$, the step that `ode_sample` takes in
 [Section 17.3](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-integration). In the coordinates $\bar{\mathbf{x}} =
-\mathbf{x} / \alpha_t$ and $\bar\sigma_t = \sigma_t / \alpha_t$ derived
+\mathbf{x} / \alpha\_t$ and $\bar\sigma\_t = \sigma\_t / \alpha\_t$ derived
 there it reads
 
-$$\bar{\mathbf{x}}_s = \bar{\mathbf{x}}_t + (\bar\sigma_s - \bar\sigma_t)\\, \hat{\boldsymbol\epsilon},$$
+$$\bar{\mathbf{x}}\_s = \bar{\mathbf{x}}\_t + (\bar\sigma\_s - \bar\sigma\_t)\\, \hat{\boldsymbol\epsilon},$$
 
 one Euler step of the probability-flow ODE $d\bar{\mathbf{x}} / d\bar\sigma =
 \hat{\boldsymbol\epsilon}$, and the ratio $\kappa$ above is simply
-$\bar\sigma_s / \bar\sigma_t$. On every Gaussian path, then, DDIM is
+$\bar\sigma\_s / \bar\sigma\_t$. On every Gaussian path, then, DDIM is
 Euler's method, and with $\eta = 0$ `ddim_sample` and `ode_sample` on the
 same levels compute one function in two coordinate systems.
 [Deterministic Sampling and Guidance](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-ddim-guidance) proves the equivalence, together with the two extreme cases: a single data point is
 integrated without error by strides of any length, because
 $\hat{\boldsymbol\epsilon}$ is then constant along each trajectory, and
-Gaussian data shrink at every stride (Figure: (a) Each forward pair $(x_0,\epsilon)$ of the standardized mixture…).
+Gaussian data shrink at every stride (Figure: (a) Each forward pair $(x\_0,\epsilon)$ of the standardized mixture…).
 
 #### Fresh Noise and Long Steps <a id="fresh-noise-and-long-steps" name="fresh-noise-and-long-steps"></a>
 
 If one network serves every $\eta$, which strength should we use? With
-$f = \tilde\sigma^2 / \sigma_s^2$, the step [Eq. 17.5.3](#eq_diffusion-ddim-step)
+$f = \tilde\sigma^2 / \sigma\_s^2$, the step [Eq. 17.5.3](#eq_diffusion-ddim-step)
 reads
 
-$$\mathbf{x}_s = \alpha_s \hat{\mathbf{x}}_0 + \sigma_s \Big(\sqrt{1 - f}\\, \hat{\boldsymbol\epsilon} + \sqrt{f}\\, \boldsymbol\xi\Big), \qquad f = \eta^2 \Big(1 - \frac{\mathrm{SNR}_t}{\mathrm{SNR}_s}\Big).$$
+$$\mathbf{x}\_s = \alpha\_s \hat{\mathbf{x}}\_0 + \sigma\_s \Big(\sqrt{1 - f}\\, \hat{\boldsymbol\epsilon} + \sqrt{f}\\, \boldsymbol\xi\Big), \qquad f = \eta^2 \Big(1 - \frac{\mathrm{SNR}\_t}{\mathrm{SNR}\_s}\Big).$$
 
 Every member places the clean estimate at level $s$ in the same way; a
 fraction $f$ of the accompanying noise variance is fresh. On a fine grid $f$
@@ -160,7 +160,7 @@ replaces most of the noise at every step.
 
 There is a good argument for fresh noise. The ancestral step of
 [Section 17.3](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-integration) splits, to first order, into a Langevin
-step, which leaves the current distribution $p_t$ in place and pulls stray
+step, which leaves the current distribution $p\_t$ in place and pulls stray
 points back toward it, and an Euler step of the probability-flow ODE; every
 reverse process that injects noise and keeps the marginals splits the same
 way ([Time Reversal](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-time-reversal)). A stochastic sampler therefore keeps
@@ -183,14 +183,14 @@ mixture.
 <a id="fig_diffusion-two-samplers" name="fig_diffusion-two-samplers"></a>
 
 Two stochastic samplers must be kept apart. The ancestral chain adds the
-variance of the forward step, $\sigma_t^2 - (\alpha_t / \alpha_s)^2
-\sigma_s^2$, while $\eta = 1$ adds the posterior variance, smaller by the
-factor $\sigma_s^2 / \sigma_t^2$. Both move to the same mean. The ancestral
+variance of the forward step, $\sigma\_t^2 - (\alpha\_t / \alpha\_s)^2
+\sigma\_s^2$, while $\eta = 1$ adds the posterior variance, smaller by the
+factor $\sigma\_s^2 / \sigma\_t^2$. Both move to the same mean. The ancestral
 chain is therefore not a member of the family: the noise it keeps and the
-noise it adds have variances that sum to more than $\sigma_s^2$. Which
+noise it adds have variances that sum to more than $\sigma\_s^2$. Which
 variance is right? Neither, in general. The posterior variance is exact when
-the data are a single point, since then $\mathbf{x}_t$ leaves no doubt about
-$\mathbf{x}_0$, and the forward-step variance is exact for standard Gaussian
+the data are a single point, since then $\mathbf{x}\_t$ leaves no doubt about
+$\mathbf{x}\_0$, and the forward-step variance is exact for standard Gaussian
 data on the variance-preserving path. For data narrower than the noise, with
 a variance per coordinate below one, the best Gaussian variance lies between
 the two; for wider data it can exceed even the forward step's (Exercise
@@ -211,7 +211,7 @@ next one. The procedure that finds them will.
 
 We return to the three-mode mixture `mix` of
 [Section 17.1](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-denoising), whose posterior mean, and with it the
-exact pair $(\hat{\mathbf{x}}_0, \hat{\boldsymbol\epsilon})$, we can compute
+exact pair $(\hat{\mathbf{x}}\_0, \hat{\boldsymbol\epsilon})$, we can compute
 at every level; `pred_exact` wraps that pair in the interface of the
 samplers. We draw 20,000 starting points and as many data points, and print
 the data's *spread*, the mean squared distance of a point to the nearest
@@ -273,9 +273,9 @@ The stochastic samplers miss in both directions. With ten steps $\eta = 1$
 contracts the modes further, to a spread of about 0.32, and the ancestral
 chain spreads them to about 0.52, beyond the data. It is surprising at first
 that $\eta = 1$, which adds noise, ends tighter than $\eta = 0$, which adds
-none. Every member splits the same budget $\sigma_s^2$ between kept noise
+none. Every member splits the same budget $\sigma\_s^2$ between kept noise
 and fresh noise. For Gaussian data the clean estimate and the noise
-estimate are both positive multiples of $\mathbf{x}_t$, so the kept noise
+estimate are both positive multiples of $\mathbf{x}\_t$, so the kept noise
 lines up with the clean estimate and adds to its spread through a cross
 term. Fresh noise is independent of both and adds its variance and nothing
 more. Moving the budget from kept to fresh noise, as $\eta = 1$ does on a
@@ -297,8 +297,8 @@ the two slopes:
 
 $$
 \begin{aligned}
-\bar{\mathbf{x}}' &= \bar{\mathbf{x}}_t + (\bar\sigma_s - \bar\sigma_t)\\, \hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}_t, \bar\sigma_t), \\
-\bar{\mathbf{x}}_s &= \bar{\mathbf{x}}_t + (\bar\sigma_s - \bar\sigma_t)\\, \frac{\hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}_t, \bar\sigma_t) + \hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}', \bar\sigma_s)}{2}.
+\bar{\mathbf{x}}' &= \bar{\mathbf{x}}\_t + (\bar\sigma\_s - \bar\sigma\_t)\\, \hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}\_t, \bar\sigma\_t), \\
+\bar{\mathbf{x}}\_s &= \bar{\mathbf{x}}\_t + (\bar\sigma\_s - \bar\sigma\_t)\\, \frac{\hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}\_t, \bar\sigma\_t) + \hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}', \bar\sigma\_s)}{2}.
 \end{aligned}
 $$
 
@@ -306,13 +306,13 @@ Its error falls with the square of the step size, at two evaluations per
 step. For standard Gaussian data the noise estimate is
 $\hat{\boldsymbol\epsilon} = \bar\sigma \bar{\mathbf{x}} / (1 +
 \bar\sigma^2)$, and the exact flow multiplies $\bar{\mathbf{x}}$ by
-$\sqrt{(1 + \bar\sigma_s^2) / (1 + \bar\sigma_t^2)}$. From $\bar\sigma_t =
-1$ to $\bar\sigma_s = 0.5$ the exact factor is $0.791$, Euler's step gives
+$\sqrt{(1 + \bar\sigma\_s^2) / (1 + \bar\sigma\_t^2)}$. From $\bar\sigma\_t =
+1$ to $\bar\sigma\_s = 0.5$ the exact factor is $0.791$, Euler's step gives
 $0.75$ and Heun's $0.80$: errors of $0.041$ and $0.009$, about a quarter of
 the error for twice the evaluations. Two steps cannot take a second slope.
 At $\bar\sigma = 0$ there is no noise left to estimate, and a step from
 $\bar\sigma = \infty$ is infinitely long and can be written only in the
-form $\hat{\mathbf{x}}_0 + \bar\sigma_s \hat{\boldsymbol\epsilon}$. The
+form $\hat{\mathbf{x}}\_0 + \bar\sigma\_s \hat{\boldsymbol\epsilon}$. The
 last step, to $\bar\sigma = 0$, and a first step from $\bar\sigma = \infty$
 are therefore Euler steps, and `heun_sample` spends $2n - 1$ evaluations
 on $n$ steps, or $2n - 2$ from pure noise on the linear path.
@@ -327,10 +327,10 @@ Karras et al. (2022) separated two choices that earlier
 samplers had made together, the order of the method and the placement of its
 steps, and crowd the steps by spacing $\bar\sigma^{1/\rho}$ evenly,
 
-$$\bar\sigma_i = \Big(\bar\sigma_{\max}^{1/\rho} + \tfrac{i}{n - 1}\big(\bar\sigma_{\min}^{1/\rho} - \bar\sigma_{\max}^{1/\rho}\big)\Big)^{\rho}, \qquad i = 0, \ldots, n - 1,$$
+$$\bar\sigma\_i = \Big(\bar\sigma\_{\max}^{1/\rho} + \tfrac{i}{n - 1}\big(\bar\sigma\_{\min}^{1/\rho} - \bar\sigma\_{\max}^{1/\rho}\big)\Big)^{\rho}, \qquad i = 0, \ldots, n - 1,$$
 
-followed by a last step to $\bar\sigma = 0$, with $\bar\sigma_{\max} = 80$,
-$\bar\sigma_{\min} = 0.002$ and $\rho = 7$ for images in $[-1, 1]$. The grid
+followed by a last step to $\bar\sigma = 0$, with $\bar\sigma\_{\max} = 80$,
+$\bar\sigma\_{\min} = 0.002$ and $\rho = 7$ for images in $[-1, 1]$. The grid
 is a choice of the sampler, separate from the training path, since
 `make_pred` translates any level to the network's own time. `edm_grid`
 returns these levels and `heun_sample` takes Heun steps through any list of
@@ -385,8 +385,8 @@ ODE has a part that is linear in $\mathbf{x}$ and owes nothing to the
 network: on the variance-preserving path, for instance, the drift shrinks
 $\mathbf{x}$ at the rate $\tfrac12\beta(t)$ whatever the score is, where
 $\beta(t)$ is the rate of the noise schedule. The exact solution of this
-linear part is an exponential decay, here the factor $\alpha_t$, and
-dividing by $\alpha_t$ removes it. What remains, $d\bar{\mathbf{x}} /
+linear part is an exponential decay, here the factor $\alpha\_t$, and
+dividing by $\alpha\_t$ removes it. What remains, $d\bar{\mathbf{x}} /
 d\bar\sigma = \hat{\boldsymbol\epsilon}$, contains only the network.
 Integrating the linear part exactly and approximating only the network's
 term is the idea of an *exponential integrator*
@@ -402,12 +402,12 @@ The second evaluation can be avoided. The previous step has already
 evaluated $\hat{\boldsymbol\epsilon}$ at the level we just left, and a
 *multistep* method reuses it: it extrapolates $\hat{\boldsymbol\epsilon}$
 linearly from the last two estimates to the middle of the current step. With
-$\Delta = \bar\sigma_s - \bar\sigma_t$ for the current step, $\Delta'$ for
-the previous one, and $\hat{\boldsymbol\epsilon}_t$,
+$\Delta = \bar\sigma\_s - \bar\sigma\_t$ for the current step, $\Delta'$ for
+the previous one, and $\hat{\boldsymbol\epsilon}\_t$,
 $\hat{\boldsymbol\epsilon}'$ the estimates at their starts, the
 second-order Adams--Bashforth step is
 
-$$\bar{\mathbf{x}}_s = \bar{\mathbf{x}}_t + \Delta \Big(\hat{\boldsymbol\epsilon}_t + \frac{\Delta}{2\Delta'}\big(\hat{\boldsymbol\epsilon}_t - \hat{\boldsymbol\epsilon}'\big)\Big).$$
+$$\bar{\mathbf{x}}\_s = \bar{\mathbf{x}}\_t + \Delta \Big(\hat{\boldsymbol\epsilon}\_t + \frac{\Delta}{2\Delta'}\big(\hat{\boldsymbol\epsilon}\_t - \hat{\boldsymbol\epsilon}'\big)\Big).$$
 
 When the noise estimate does not change from one step to the next, this is
 DDIM; otherwise the correction follows the change, at one evaluation per
@@ -619,8 +619,8 @@ root-mean-square distance per pixel to it.
 We do this for two fields, since guidance changes the field being
 integrated. Classifier-free guidance
 ([Classifier-Free Guidance](23_chapter_diffusion-models-02-sampling-by-integration.md#subsec_diffusion-images-guided)) extrapolates from the unlabeled
-to the labeled prediction, $\tilde{\mathbf{u}} = \mathbf{u}_\varnothing +
-\gamma(\mathbf{u}_c - \mathbf{u}_\varnothing)$, so $\gamma = 1$ is the
+to the labeled prediction, $\tilde{\mathbf{u}} = \mathbf{u}\_\varnothing +
+\gamma(\mathbf{u}\_c - \mathbf{u}\_\varnothing)$, so $\gamma = 1$ is the
 conditional field and each guided evaluation costs two network passes. A
 field that extrapolates beyond both of its parts should also change faster
 along a trajectory, and we expect every solver to need more evaluations to
@@ -722,7 +722,7 @@ edits and inpaints, all without retraining.
 $t = 0$ toward noise. Each step goes from a level $t$ to the next level
 $t' \gt  t$ by the Euler step
 
-$$\bar{\mathbf{x}}_{t'} = \bar{\mathbf{x}}_t + (\bar\sigma_{t'} - \bar\sigma_t)\\, \hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}_t, \bar\sigma_t),$$
+$$\bar{\mathbf{x}}\_{t'} = \bar{\mathbf{x}}\_t + (\bar\sigma\_{t'} - \bar\sigma\_t)\\, \hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}\_t, \bar\sigma\_t),$$
 
 with the noise estimate read at the lower end, the only point the encoder
 has. The first step, at $\bar\sigma = 0$ where the predictor is undefined,
@@ -743,7 +743,7 @@ def ddim_invert(pred, x, path, steps, t_end=1.0):
 ```
 
 The decoder steps back down with
-$\hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}_{t'}, \bar\sigma_{t'})$, read at
+$\hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}\_{t'}, \bar\sigma\_{t'})$, read at
 the upper end. The two estimates differ by the change of
 $\hat{\boldsymbol\epsilon}$ over a step, so the round trip is inexact even
 with an exact field, and its error should shrink with the step size like any
@@ -807,8 +807,8 @@ interpolation moves along the great circle between the two codes instead,
 
 $$
 \begin{aligned}
-\mathbf{z}_u &= \frac{\sin\big((1 - u)\omega\big)\\, \mathbf{z}_0 + \sin(u \omega)\\, \mathbf{z}_1}{\sin \omega}, \\
-\cos \omega &= \frac{\mathbf{z}_0^\top \mathbf{z}_1}{\\|\mathbf{z}_0\\| \\|\mathbf{z}_1\\|},
+\mathbf{z}\_u &= \frac{\sin\big((1 - u)\omega\big)\\, \mathbf{z}\_0 + \sin(u \omega)\\, \mathbf{z}\_1}{\sin \omega}, \\
+\cos \omega &= \frac{\mathbf{z}\_0^\top \mathbf{z}\_1}{\\|\mathbf{z}\_0\\| \\|\mathbf{z}\_1\\|},
 \end{aligned}
 $$
 
@@ -841,18 +841,18 @@ Inversion finds the noise that reproduces an image exactly. For editing we
 want the opposite: a starting point that forgets the details of the input
 and keeps its layout. Meng et al. (2022) therefore noise a rough
 input $\mathbf{y}$, such as a sketch or a crude collage, directly with fresh
-noise, to an intermediate time $t_0$ with $\mathbf{x}_{t_0} = \alpha_{t_0}
-\mathbf{y} + \sigma_{t_0} \boldsymbol\epsilon$, and run the sampler from
-$t_0$ back to the data. The noise hides the details of the input that real
+noise, to an intermediate time $t\_0$ with $\mathbf{x}\_{t\_0} = \alpha\_{t\_0}
+\mathbf{y} + \sigma\_{t\_0} \boldsymbol\epsilon$, and run the sampler from
+$t\_0$ back to the data. The noise hides the details of the input that real
 images do not have, the sampler replaces them by details that real images
-do have, and the coarse layout survives. The time $t_0$ sets the balance
+do have, and the coarse layout survives. The time $t\_0$ sets the balance
 between fidelity to the input and realism. How good can that balance be?
 
 Our rough inputs are the ten class-mean images, blurred silhouettes that no
-real garment looks like, each noised a hundred times to $t_0 \in \\{0.3,
+real garment looks like, each noised a hundred times to $t\_0 \in \\{0.3,
 0.5, 0.7, 1\\}$ and integrated back with 25 DDIM steps under its class label.
 We print the squared distance per pixel to the input (fidelity) and the FD
-of the 1,000 outputs (realism); the row $t_0 = 0$ holds the inputs.
+of the 1,000 outputs (realism); the row $t\_0 = 0$ holds the inputs.
 
 <a id="samplers-editing-by-partial-noising" name="samplers-editing-by-partial-noising"></a>
 
@@ -873,30 +873,30 @@ for t0, x in edits.items():
 d2l.show_gray(torch.cat([x[:10] for x in edits.values()]), 5, 10);
 ```
 
-The inputs score an FD of 85 to 87; as $t_0$ grows, the distance to the
-input grows and the FD falls. At $t_0 = 0.3$ the outputs are sharper than
+The inputs score an FD of 85 to 87; as $t\_0$ grows, the distance to the
+input grows and the FD falls. At $t\_0 = 0.3$ the outputs are sharper than
 the mean images but blotchy, and their FD of about 30 is that of the
 ten-step ancestral chain, far from any deterministic sampler's. At $0.5$
 they look like garments with odd textures (11 to 12). Only at $0.7$ does
 the FD, about 4, come near that of the ten-step deterministic samplers, and
-by then the outline and pose are all that survive of the input. At $t_0 = 1$
+by then the outline and pose are all that survive of the input. At $t\_0 = 1$
 the input is gone: each output is a fresh sample of its class, with an FD
 below 2, and since the two rows start from the same noise images, the rows
 at $0.7$ and $1$ often look alike. For an input as crude as a class mean,
-realism arrives only at a $t_0$ that leaves little of the input.
+realism arrives only at a $t\_0$ that leaves little of the input.
 
 #### Inpainting <a id="inpainting" name="inpainting"></a>
 
 Suppose that we know part of an image, the upper half, say, and want the
 model to fill in the rest. Write $\mathbf{m}$ for the mask that is one on
 the known pixels and $\mathbf{y}$ for their values. At every level we know
-what the known pixels of $\mathbf{x}_s$ should look like: $\alpha_s
-\mathbf{y}$ plus noise of scale $\sigma_s$. Replacement inpainting
+what the known pixels of $\mathbf{x}\_s$ should look like: $\alpha\_s
+\mathbf{y}$ plus noise of scale $\sigma\_s$. Replacement inpainting
 (Song, 2021; Lugmayr et al., 2022) therefore takes each
 sampler step as usual and then overwrites the known pixels with a fresh
 noisy copy of $\mathbf{y}$ at the new level,
 
-$$\mathbf{x}_s \leftarrow \mathbf{m} \odot \big(\alpha_s \mathbf{y} + \sigma_s \boldsymbol\xi\big) + (\mathbf{1} - \mathbf{m}) \odot \mathbf{x}_s.$$
+$$\mathbf{x}\_s \leftarrow \mathbf{m} \odot \big(\alpha\_s \mathbf{y} + \sigma\_s \boldsymbol\xi\big) + (\mathbf{1} - \mathbf{m}) \odot \mathbf{x}\_s.$$
 
 Replacement is an approximation. Each step moves all pixels as if the known
 ones were free, then overwrites the known ones with noise that knows nothing
@@ -952,25 +952,25 @@ weighting change.
 
 ### Summary <a id="summary-5" name="summary-5"></a>
 
-Because training depends only on the marginal distribution of $\mathbf{x}_t$ at each time $t$, a single trained network supports the entire DDIM sampler family parameterized by the stochasticity strength $\eta \ge 0$. At $\eta = 0$, DDIM is deterministic and coincides with Euler's method on the probability-flow ODE $d\bar{\mathbf{x}}/d\bar\sigma = \hat{\boldsymbol\epsilon}$ in the rescaled coordinates $(\bar{\mathbf{x}}, \bar\sigma) = (\mathbf{x}/\alpha_t, \sigma_t/\alpha_t)$. On our Fashion-MNIST model, deterministic ODE solvers consistently outperform stochastic samplers ($\eta = 1$ and the ancestral chain) at small and moderate budgets: Heun's second-order method on the linear grid reaches the model's FD plateau in about 20 evaluations, while the second-order Adams–Bashforth multistep solver reaches the guided plateau by 50 evaluations at one evaluation per step. Running the deterministic ODE backward (`ddim_invert`) maps any image to a latent noise code, supporting spherical latent interpolation, partial-noising image edits, and replacement inpainting without retraining.
+Because training depends only on the marginal distribution of $\mathbf{x}\_t$ at each time $t$, a single trained network supports the entire DDIM sampler family parameterized by the stochasticity strength $\eta \ge 0$. At $\eta = 0$, DDIM is deterministic and coincides with Euler's method on the probability-flow ODE $d\bar{\mathbf{x}}/d\bar\sigma = \hat{\boldsymbol\epsilon}$ in the rescaled coordinates $(\bar{\mathbf{x}}, \bar\sigma) = (\mathbf{x}/\alpha\_t, \sigma\_t/\alpha\_t)$. On our Fashion-MNIST model, deterministic ODE solvers consistently outperform stochastic samplers ($\eta = 1$ and the ancestral chain) at small and moderate budgets: Heun's second-order method on the linear grid reaches the model's FD plateau in about 20 evaluations, while the second-order Adams–Bashforth multistep solver reaches the guided plateau by 50 evaluations at one evaluation per step. Running the deterministic ODE backward (`ddim_invert`) maps any image to a latent noise code, supporting spherical latent interpolation, partial-noising image edits, and replacement inpainting without retraining.
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
-1. <a id="ex_samplers-forward-step" name="ex_samplers-forward-step"></a>**The forward step and the Markov member.** ● Given $\mathbf{x}_0$, draw
-   $\mathbf{x}_t = \alpha_t \mathbf{x}_0 + \sigma_t \boldsymbol\epsilon$ and
-   $\mathbf{x}_s$ from [Eq. 17.5.2](#eq_diffusion-ddim-family) with the same
+1. <a id="ex_samplers-forward-step" name="ex_samplers-forward-step"></a>**The forward step and the Markov member.** ● Given $\mathbf{x}\_0$, draw
+   $\mathbf{x}\_t = \alpha\_t \mathbf{x}\_0 + \sigma\_t \boldsymbol\epsilon$ and
+   $\mathbf{x}\_s$ from [Eq. 17.5.2](#eq_diffusion-ddim-family) with the same
    $\boldsymbol\epsilon$.
-    1. Compute the mean and the covariance of $\mathbf{x}_t$ given
-       $\mathbf{x}_s$ and $\mathbf{x}_0$ by conditioning the joint Gaussian.
-    1. Show that the mean depends on $\mathbf{x}_0$ unless $\tilde\sigma$
+    1. Compute the mean and the covariance of $\mathbf{x}\_t$ given
+       $\mathbf{x}\_s$ and $\mathbf{x}\_0$ by conditioning the joint Gaussian.
+    1. Show that the mean depends on $\mathbf{x}\_0$ unless $\tilde\sigma$
        takes its value at $\eta = 1$, and that the conditional is then the
-       forward step $\mathbf{x}_t = (\alpha_t / \alpha_s) \mathbf{x}_s +
-       \sqrt{\sigma_t^2 - (\alpha_t / \alpha_s)^2 \sigma_s^2}\\,
+       forward step $\mathbf{x}\_t = (\alpha\_t / \alpha\_s) \mathbf{x}\_s +
+       \sqrt{\sigma\_t^2 - (\alpha\_t / \alpha\_s)^2 \sigma\_s^2}\\,
        \boldsymbol\nu$ of the noising chain of
        [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths), and conclude that this chain
        is the only member of the family whose forward process is Markov.
     1. Show that with $\tilde\sigma = 0$ at every step the forward process
-       is $\mathbf{x}_t = \alpha_t \mathbf{x}_0 + \sigma_t
+       is $\mathbf{x}\_t = \alpha\_t \mathbf{x}\_0 + \sigma\_t
        \boldsymbol\epsilon$ with one $\boldsymbol\epsilon$ shared by all
        times. Why can the regression not tell these forward processes apart?
 1. <a id="ex_samplers-gaussian-data" name="ex_samplers-gaussian-data"></a>**Gaussian data.** Let the data be one-dimensional with distribution
@@ -986,13 +986,13 @@ Because training depends only on the marginal distribution of $\mathbf{x}_t$ at 
        the variance of deterministic samples of Gaussian data on any grid?
     1. Now take any member of the family [Eq. 17.5.3](#eq_diffusion-ddim-step)
        with $0 \leq \eta \leq 1$ and exact estimates. Write the variance of
-       $x_s$ after one step from $x_t \sim \mathcal{N}(0, \alpha_t^2 v +
-       \sigma_t^2)$ as a function of $c = \sqrt{\sigma_s^2 -
+       $x\_s$ after one step from $x\_t \sim \mathcal{N}(0, \alpha\_t^2 v +
+       \sigma\_t^2)$ as a function of $c = \sqrt{\sigma\_s^2 -
        \tilde\sigma^2}$, and show with the Cauchy--Schwarz inequality that it
-       stays below the exact $\alpha_s^2 v + \sigma_s^2$ and falls as $\eta$
+       stays below the exact $\alpha\_s^2 v + \sigma\_s^2$ and falls as $\eta$
        grows. Which of the spreads printed in this section does this explain?
     1. Take $v = 0.25$, the variance of one coordinate of a mode of `mix`.
-       Compute the standard deviation $s$ of deterministic samples from $x_1
+       Compute the standard deviation $s$ of deterministic samples from $x\_1
        \sim \mathcal{N}(0, 1)$ on the variance-preserving grids with 200,
        50, 20, 10 and 5 steps. Compare $2s^2$, the spread of a
        two-dimensional cloud with this standard deviation per coordinate,
@@ -1002,11 +1002,11 @@ Because training depends only on the marginal distribution of $\mathbf{x}_t$ at 
 1. <a id="ex_samplers-dpm-solver" name="ex_samplers-dpm-solver"></a>[extended] **A second-order sampler in log-SNR.** ●● DPM-Solver-2
    (Lu et al., 2022) takes a step from $\bar\sigma$ to
    $\bar\sigma'$ in two evaluations, the second at the midpoint
-   $\bar\sigma_m = \sqrt{\bar\sigma \bar\sigma'}$ in $\log \bar\sigma$:
-   $\bar{\mathbf{x}}_m = \bar{\mathbf{x}} + (\bar\sigma_m - \bar\sigma)\\,
+   $\bar\sigma\_m = \sqrt{\bar\sigma \bar\sigma'}$ in $\log \bar\sigma$:
+   $\bar{\mathbf{x}}\_m = \bar{\mathbf{x}} + (\bar\sigma\_m - \bar\sigma)\\,
    \hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}, \bar\sigma)$ and
    $\bar{\mathbf{x}}' = \bar{\mathbf{x}} + (\bar\sigma' - \bar\sigma)\\,
-   \hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}_m, \bar\sigma_m)$.
+   \hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}\_m, \bar\sigma\_m)$.
     1. Let $h = \log(\bar\sigma / \bar\sigma')$. Write the exact change of
        $\bar{\mathbf{x}}$ over the step as an integral of
        $\hat{\boldsymbol\epsilon}$ along the trajectory, and show that the
@@ -1026,36 +1026,36 @@ Because training depends only on the marginal distribution of $\mathbf{x}_t$ at 
     1. Repeat with levels evenly spaced in $\log \bar\sigma$ between 80 and
        0.002. Which combination of method and grid is best at each budget?
 1. <a id="ex_samplers-optimal-variance" name="ex_samplers-optimal-variance"></a>**The optimal reverse variance.** ● A stochastic step from $t$ to $s$ moves
-   to the posterior mean $\alpha_s \hat{\mathbf{x}}_0 + \sigma_s \kappa
+   to the posterior mean $\alpha\_s \hat{\mathbf{x}}\_0 + \sigma\_s \kappa
    \hat{\boldsymbol\epsilon}$ and adds Gaussian noise of variance $v$ per
    coordinate. Ho (2020) tried the forward-step variance and
    the posterior variance; Bao et al. (2022) found the best $v$
-   for any data. Assume exact estimates, and let $\bar e_t =
+   for any data. Assume exact estimates, and let $\bar e\_t =
    \mathbb{E}\\|\boldsymbol\epsilon - \hat{\boldsymbol\epsilon}\\|^2 / d$ be
    the error per coordinate of the exact noise estimate at time $t$ in $d$
    dimensions.
     1. Exercise [Step size and Gaussian reversal](23_chapter_diffusion-models-02-sampling-by-integration.md#ex_gaussian-paths-gaussian-reversal)a of
        [Section 17.3](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-integration) shows that the true reverse
-       transition $q(\mathbf{x}_s \mid \mathbf{x}_t)$ has covariance $\tau^2
-       \mathbf{I} + c^2 \textrm{Cov}(\mathbf{x}_0 \mid \mathbf{x}_t)$, where
-       $c$ is the coefficient of $\mathbf{x}_0$ in the mean of
-       $q(\mathbf{x}_s \mid \mathbf{x}_t, \mathbf{x}_0)$. Write that mean as
-       $\alpha_s \mathbf{x}_0 + \sigma_s \kappa \boldsymbol\epsilon$ with
-       $\boldsymbol\epsilon = (\mathbf{x}_t - \alpha_t
-       \mathbf{x}_0)/\sigma_t$, and conclude that $\tau^2 = \tilde\sigma^2$,
-       the posterior variance, and $c = k = \alpha_s - \sigma_s \kappa\\,
-       \alpha_t / \sigma_t$. What is the mean of the true reverse
+       transition $q(\mathbf{x}\_s \mid \mathbf{x}\_t)$ has covariance $\tau^2
+       \mathbf{I} + c^2 \textrm{Cov}(\mathbf{x}\_0 \mid \mathbf{x}\_t)$, where
+       $c$ is the coefficient of $\mathbf{x}\_0$ in the mean of
+       $q(\mathbf{x}\_s \mid \mathbf{x}\_t, \mathbf{x}\_0)$. Write that mean as
+       $\alpha\_s \mathbf{x}\_0 + \sigma\_s \kappa \boldsymbol\epsilon$ with
+       $\boldsymbol\epsilon = (\mathbf{x}\_t - \alpha\_t
+       \mathbf{x}\_0)/\sigma\_t$, and conclude that $\tau^2 = \tilde\sigma^2$,
+       the posterior variance, and $c = k = \alpha\_s - \sigma\_s \kappa\\,
+       \alpha\_t / \sigma\_t$. What is the mean of the true reverse
        transition?
     1. Show that the $v$ that minimizes the expected KL divergence from
-       $q(\mathbf{x}_s \mid \mathbf{x}_t)$ to the Gaussian step is
-       $v^\star = \tilde\sigma^2 + k^2 \bar\sigma_t^2 \bar e_t$, and that
-       $\bar e_t = 1 - \sigma_t^2\\, \mathbb{E}\\|\nabla \log
-       p_t(\mathbf{x}_t)\\|^2 / d$, so that $v^\star$ follows from the score
+       $q(\mathbf{x}\_s \mid \mathbf{x}\_t)$ to the Gaussian step is
+       $v^\star = \tilde\sigma^2 + k^2 \bar\sigma\_t^2 \bar e\_t$, and that
+       $\bar e\_t = 1 - \sigma\_t^2\\, \mathbb{E}\\|\nabla \log
+       p\_t(\mathbf{x}\_t)\\|^2 / d$, so that $v^\star$ follows from the score
        alone.
     1. Show that $v^\star$ is the posterior variance when the data are one
        point, and the forward-step variance when the data are standard
        Gaussian on the variance-preserving path.
-    1. (Optional, code.) Estimate $\bar e_t$ on the mixture with
+    1. (Optional, code.) Estimate $\bar e\_t$ on the mixture with
        `pred_exact` on the 50-step variance-preserving grid, and compare the
        spread of 20,000 samples of the stochastic step with the three
        variances.
@@ -1074,7 +1074,7 @@ Because training depends only on the marginal distribution of $\mathbf{x}_t$ at 
    of this section and steer with
    `d2l.make_pred(d2l.cfg(ema, c, gamma), lin, 'velocity')`, where `c` holds
    one label per image.
-    1. Noise 100 test images of trousers to $t_0 \in \\{0.3, 0.5, 0.7, 0.9\\}$
+    1. Noise 100 test images of trousers to $t\_0 \in \\{0.3, 0.5, 0.7, 0.9\\}$
        and integrate back with 25 DDIM steps toward the label of dresses, at
        $\gamma = 1$ and $\gamma = 2$. Report the fraction of outputs that
        `cnn` classifies as dresses and the squared distance per pixel to the
@@ -1084,11 +1084,11 @@ Because training depends only on the marginal distribution of $\mathbf{x}_t$ at 
        two scales of (a) down to $t = 0$ (`ddim_sample` takes `t_start` and
        `t_end`), for $t^\ast \in \\{0.3, 0.5, 0.7, 0.9\\}$. Plot the fraction
        classified as dresses against $t^\ast$, next to the curve of (a) against
-       $t_0$, and compare both with the commitment time of Exercise
+       $t\_0$, and compare both with the commitment time of Exercise
        [Commitment time](23_chapter_diffusion-models-02-sampling-by-integration.md#ex_gaussian-paths-commitment-time) of
        [Section 17.3](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-integration) on the mixture.
     1. Show that with an exact network the two experiments at the same
-       $\gamma$ and $t_0 = t^\ast$ produce outputs with the same distribution.
+       $\gamma$ and $t\_0 = t^\ast$ produce outputs with the same distribution.
        Which differences between the curves remain, and where do they come
        from?
 
@@ -1102,7 +1102,7 @@ Because training depends only on the marginal distribution of $\mathbf{x}_t$ at 
 
 In the preceding sections we trained diffusion and flow-matching models by unweighted squared error on noise or velocity targets and evaluated them by their samples. Unlike the adversarial models of [Chapter 16](22_chapter_generative-adversarial-networks.md#chap_gans), diffusion models also assign probability densities to data points: Sohl (2015) and Ho (2020) showed that the reverse Markov chain defines a latent-variable model whose evidence lower bound (ELBO) decomposes into a weighted sum of noise-prediction regressions across noise levels, while the probability-flow ODE defines an exact log-likelihood via the instantaneous change-of-variables formula (Song, 2021).
 
-Furthermore, Kingma et al. (2021) and Kingma & Gao (2023) showed that when written in terms of the log signal-to-noise ratio $\lambda_t = \log(\alpha_t^2 / \sigma_t^2)$, every standard diffusion and flow-matching objective reduces to the same integral of the noise-prediction error weighted by a function $w(\lambda)$. Alongside this loss weighting, Karras et al. (2022) (EDM) identified input/output preconditioning and the training noise-level distribution as independent design axes. In this section we derive the discrete and continuous ELBO, compare exact flow likelihoods and bounds on the three-mode mixture, unify published objectives by their implied log-SNR weightings $w(\lambda)$, and run a controlled one-factor ablation on Fashion-MNIST.
+Furthermore, Kingma et al. (2021) and Kingma & Gao (2023) showed that when written in terms of the log signal-to-noise ratio $\lambda\_t = \log(\alpha\_t^2 / \sigma\_t^2)$, every standard diffusion and flow-matching objective reduces to the same integral of the noise-prediction error weighted by a function $w(\lambda)$. Alongside this loss weighting, Karras et al. (2022) (EDM) identified input/output preconditioning and the training noise-level distribution as independent design axes. In this section we derive the discrete and continuous ELBO, compare exact flow likelihoods and bounds on the three-mode mixture, unify published objectives by their implied log-SNR weightings $w(\lambda)$, and run a controlled one-factor ablation on Fashion-MNIST.
 
 <a id="design-space-likelihood-weighting-and-the-design-space" name="design-space-likelihood-weighting-and-the-design-space"></a>
 
@@ -1127,12 +1127,12 @@ Let us first write the chain of [Section 17.2](23_chapter_diffusion-models-01-de
 
 #### The Chain as a Latent-Variable Model <a id="the-chain-as-a-latent-variable-model" name="the-chain-as-a-latent-variable-model"></a>
 
-Step $k$ of the forward chain shrinks the current point and adds noise, $\mathbf{x}_k = \sqrt{1 - \beta_k}\\, \mathbf{x}_{k-1} + \sqrt{\beta_k}\\, \boldsymbol\epsilon_k$, and the steps compose into one Gaussian draw, $\mathbf{x}_k = \alpha_k \mathbf{x}_0 + \sigma_k \boldsymbol\epsilon$ with $\alpha_k^2 = \prod_{j \le k}(1 - \beta_j)$ and $\sigma_k^2 = 1 - \alpha_k^2$: the VP path at the times $t_k = k/T$. We write $q$ for the distributions of this forward chain. The generative model runs it backward through learned Gaussian steps,
+Step $k$ of the forward chain shrinks the current point and adds noise, $\mathbf{x}\_k = \sqrt{1 - \beta\_k}\\, \mathbf{x}\_{k-1} + \sqrt{\beta\_k}\\, \boldsymbol\epsilon\_k$, and the steps compose into one Gaussian draw, $\mathbf{x}\_k = \alpha\_k \mathbf{x}\_0 + \sigma\_k \boldsymbol\epsilon$ with $\alpha\_k^2 = \prod\_{j \le k}(1 - \beta\_j)$ and $\sigma\_k^2 = 1 - \alpha\_k^2$: the VP path at the times $t\_k = k/T$. We write $q$ for the distributions of this forward chain. The generative model runs it backward through learned Gaussian steps,
 
 $$
 \begin{aligned}
-p_{\boldsymbol\theta}(\mathbf{x}_{0:T}) &= p(\mathbf{x}_T) \prod_{k=1}^{T} p_{\boldsymbol\theta}(\mathbf{x}_{k-1} \mid \mathbf{x}_k), \\
-p_{\boldsymbol\theta}(\mathbf{x}_{k-1} \mid \mathbf{x}_k) &= \mathcal{N}\big(\boldsymbol\mu_{\boldsymbol\theta}(\mathbf{x}_k, k),\\, \nu_k \mathbf{I}\big),
+p\_{\boldsymbol\theta}(\mathbf{x}\_{0:T}) &= p(\mathbf{x}\_T) \prod\_{k=1}^{T} p\_{\boldsymbol\theta}(\mathbf{x}\_{k-1} \mid \mathbf{x}\_k), \\
+p\_{\boldsymbol\theta}(\mathbf{x}\_{k-1} \mid \mathbf{x}\_k) &= \mathcal{N}\big(\boldsymbol\mu\_{\boldsymbol\theta}(\mathbf{x}\_k, k),\\, \nu\_k \mathbf{I}\big),
 \end{aligned}
 $$
 
@@ -1140,15 +1140,15 @@ $$
 
 <a id="eq_diffusion-reverse-chain" name="eq_diffusion-reverse-chain"></a>
 
-with $p(\mathbf{x}_T) = \mathcal{N}(\mathbf{0}, \mathbf{I})$, a mean $\boldsymbol\mu_{\boldsymbol\theta}$ computed by a network, and fixed variances $\nu_k$ ($\sigma_k$ remains the path's noise scale).
+with $p(\mathbf{x}\_T) = \mathcal{N}(\mathbf{0}, \mathbf{I})$, a mean $\boldsymbol\mu\_{\boldsymbol\theta}$ computed by a network, and fixed variances $\nu\_k$ ($\sigma\_k$ remains the path's noise scale).
 
-The density of $\mathbf{x}_0$ is this joint integrated over the latents $\mathbf{x}_{1:T}$, an integral over $T$ copies of the data space that we cannot compute. Any distribution $q(\mathbf{x}_{1:T} \mid \mathbf{x}_0)$ over the latents turns it into an expectation, $p_{\boldsymbol\theta}(\mathbf{x}_0) = \mathbb{E}_{q}\big[p_{\boldsymbol\theta}(\mathbf{x}_{0:T}) / q(\mathbf{x}_{1:T} \mid \mathbf{x}_0)\big]$, and since the logarithm is concave, the logarithm of an average is at least the average of the logarithms (Jensen's inequality). For the negative log-likelihood this gives an upper bound,
+The density of $\mathbf{x}\_0$ is this joint integrated over the latents $\mathbf{x}\_{1:T}$, an integral over $T$ copies of the data space that we cannot compute. Any distribution $q(\mathbf{x}\_{1:T} \mid \mathbf{x}\_0)$ over the latents turns it into an expectation, $p\_{\boldsymbol\theta}(\mathbf{x}\_0) = \mathbb{E}\_{q}\big[p\_{\boldsymbol\theta}(\mathbf{x}\_{0:T}) / q(\mathbf{x}\_{1:T} \mid \mathbf{x}\_0)\big]$, and since the logarithm is concave, the logarithm of an average is at least the average of the logarithms (Jensen's inequality). For the negative log-likelihood this gives an upper bound,
 
 $$
 \begin{aligned}
--\log p_{\boldsymbol\theta}(\mathbf{x}_0)
-&= -\log \mathbb{E}_{q}\\!\left[\frac{p_{\boldsymbol\theta}(\mathbf{x}_{0:T})}{q(\mathbf{x}_{1:T} \mid \mathbf{x}_0)}\right] \\
-&\le \mathbb{E}_{q(\mathbf{x}_{1:T} \mid \mathbf{x}_0)}\\!\left[-\log \frac{p_{\boldsymbol\theta}(\mathbf{x}_{0:T})}{q(\mathbf{x}_{1:T} \mid \mathbf{x}_0)}\right] =: L(\mathbf{x}_0).
+-\log p\_{\boldsymbol\theta}(\mathbf{x}\_0)
+&= -\log \mathbb{E}\_{q}\\!\left[\frac{p\_{\boldsymbol\theta}(\mathbf{x}\_{0:T})}{q(\mathbf{x}\_{1:T} \mid \mathbf{x}\_0)}\right] \\
+&\le \mathbb{E}\_{q(\mathbf{x}\_{1:T} \mid \mathbf{x}\_0)}\\!\left[-\log \frac{p\_{\boldsymbol\theta}(\mathbf{x}\_{0:T})}{q(\mathbf{x}\_{1:T} \mid \mathbf{x}\_0)}\right] =: L(\mathbf{x}\_0).
 \end{aligned}
 $$
 
@@ -1156,35 +1156,35 @@ $$
 
 <a id="eq_diffusion-elbo" name="eq_diffusion-elbo"></a>
 
-This is the *evidence lower bound* (ELBO) of variational inference ([Section 36.7](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo)) with its sign flipped. In most latent-variable models $q$ has to be learned so that it comes close to the true posterior; here the forward chain supplies it, and nothing about it is learned. The gap in the inequality is $D_{\textrm{KL}}\big(q(\mathbf{x}_{1:T} \mid \mathbf{x}_0) \\,\\|\\, p_{\boldsymbol\theta}(\mathbf{x}_{1:T} \mid \mathbf{x}_0)\big)$, so the bound is tight when the learned reverse chain, given $\mathbf{x}_0$, retraces the forward chain. Averaged over the data, the bound is at least the cross-entropy $\mathbb{E}_{p}[-\log p_{\boldsymbol\theta}(\mathbf{x}_0)] = H(p) + D_{\textrm{KL}}(p \\,\\|\\, p_{\boldsymbol\theta})$, so a model that drops a mode pays on every point of it.
+This is the *evidence lower bound* (ELBO) of variational inference ([Section 36.7](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo)) with its sign flipped. In most latent-variable models $q$ has to be learned so that it comes close to the true posterior; here the forward chain supplies it, and nothing about it is learned. The gap in the inequality is $D\_{\textrm{KL}}\big(q(\mathbf{x}\_{1:T} \mid \mathbf{x}\_0) \\,\\|\\, p\_{\boldsymbol\theta}(\mathbf{x}\_{1:T} \mid \mathbf{x}\_0)\big)$, so the bound is tight when the learned reverse chain, given $\mathbf{x}\_0$, retraces the forward chain. Averaged over the data, the bound is at least the cross-entropy $\mathbb{E}\_{p}[-\log p\_{\boldsymbol\theta}(\mathbf{x}\_0)] = H(p) + D\_{\textrm{KL}}(p \\,\\|\\, p\_{\boldsymbol\theta})$, so a model that drops a mode pays on every point of it.
 
-To compare the two chains we substitute their factorizations, the product above for $p_{\boldsymbol\theta}$ and $q(\mathbf{x}_{1:T} \mid \mathbf{x}_0) = \prod_k q(\mathbf{x}_k \mid \mathbf{x}_{k-1})$, which splits the bound into one term per step:
+To compare the two chains we substitute their factorizations, the product above for $p\_{\boldsymbol\theta}$ and $q(\mathbf{x}\_{1:T} \mid \mathbf{x}\_0) = \prod\_k q(\mathbf{x}\_k \mid \mathbf{x}\_{k-1})$, which splits the bound into one term per step:
 
 $$
-L(\mathbf{x}_0) = \mathbb{E}_q\Big[-\log p(\mathbf{x}_T) - \sum_{k=1}^{T} \log \frac{p_{\boldsymbol\theta}(\mathbf{x}_{k-1} \mid \mathbf{x}_k)}{q(\mathbf{x}_k \mid \mathbf{x}_{k-1})}\Big].
+L(\mathbf{x}\_0) = \mathbb{E}\_q\Big[-\log p(\mathbf{x}\_T) - \sum\_{k=1}^{T} \log \frac{p\_{\boldsymbol\theta}(\mathbf{x}\_{k-1} \mid \mathbf{x}\_k)}{q(\mathbf{x}\_k \mid \mathbf{x}\_{k-1})}\Big].
 $$
 
 <p align="right">(17.6.3)</p>
 
 <a id="eq_diffusion-elbo-steps" name="eq_diffusion-elbo-steps"></a>
 
-The $k$-th term cannot yet be read as a divergence, since the learned step goes from $\mathbf{x}_k$ to $\mathbf{x}_{k-1}$ and the forward step the other way. Bayes' rule turns the forward step around. By the Markov property it does not change when we also condition on $\mathbf{x}_0$, and then
+The $k$-th term cannot yet be read as a divergence, since the learned step goes from $\mathbf{x}\_k$ to $\mathbf{x}\_{k-1}$ and the forward step the other way. Bayes' rule turns the forward step around. By the Markov property it does not change when we also condition on $\mathbf{x}\_0$, and then
 
 $$
 \begin{aligned}
-q(\mathbf{x}_k \mid \mathbf{x}_{k-1}) &= q(\mathbf{x}_k \mid \mathbf{x}_{k-1}, \mathbf{x}_0) \\
-&= \frac{q(\mathbf{x}_{k-1} \mid \mathbf{x}_k, \mathbf{x}_0)\\, q(\mathbf{x}_k \mid \mathbf{x}_0)}{q(\mathbf{x}_{k-1} \mid \mathbf{x}_0)}.
+q(\mathbf{x}\_k \mid \mathbf{x}\_{k-1}) &= q(\mathbf{x}\_k \mid \mathbf{x}\_{k-1}, \mathbf{x}\_0) \\
+&= \frac{q(\mathbf{x}\_{k-1} \mid \mathbf{x}\_k, \mathbf{x}\_0)\\, q(\mathbf{x}\_k \mid \mathbf{x}\_0)}{q(\mathbf{x}\_{k-1} \mid \mathbf{x}\_0)}.
 \end{aligned}
 $$
 
-Substituted for $k \ge 2$, the ratios of marginals telescope, $\prod_{k=2}^{T} q(\mathbf{x}_{k-1} \mid \mathbf{x}_0) / q(\mathbf{x}_k \mid \mathbf{x}_0) = q(\mathbf{x}_1 \mid \mathbf{x}_0) / q(\mathbf{x}_T \mid \mathbf{x}_0)$, and the numerator cancels the forward step left over at $k = 1$. Each remaining logarithm is, in expectation, a divergence:
+Substituted for $k \ge 2$, the ratios of marginals telescope, $\prod\_{k=2}^{T} q(\mathbf{x}\_{k-1} \mid \mathbf{x}\_0) / q(\mathbf{x}\_k \mid \mathbf{x}\_0) = q(\mathbf{x}\_1 \mid \mathbf{x}\_0) / q(\mathbf{x}\_T \mid \mathbf{x}\_0)$, and the numerator cancels the forward step left over at $k = 1$. Each remaining logarithm is, in expectation, a divergence:
 
 $$
 \begin{aligned}
-L(\mathbf{x}_0)
-&= \underbrace{D_{\textrm{KL}}\big(q(\mathbf{x}_T \mid \mathbf{x}_0) \\,\\|\\, p(\mathbf{x}_T)\big)}_{L_T} \\
-&\quad + \sum_{k=2}^{T} \underbrace{\mathbb{E}_q\\, D_{\textrm{KL}}\big(q(\mathbf{x}_{k-1} \mid \mathbf{x}_k, \mathbf{x}_0) \\,\\|\\, p_{\boldsymbol\theta}(\mathbf{x}_{k-1} \mid \mathbf{x}_k)\big)}_{L_{k-1}} \\
-&\quad + \underbrace{\mathbb{E}_q\big[-\log p_{\boldsymbol\theta}(\mathbf{x}_0 \mid \mathbf{x}_1)\big]}_{L_0}.
+L(\mathbf{x}\_0)
+&= \underbrace{D\_{\textrm{KL}}\big(q(\mathbf{x}\_T \mid \mathbf{x}\_0) \\,\\|\\, p(\mathbf{x}\_T)\big)}\_{L\_T} \\
+&\quad + \sum\_{k=2}^{T} \underbrace{\mathbb{E}\_q\\, D\_{\textrm{KL}}\big(q(\mathbf{x}\_{k-1} \mid \mathbf{x}\_k, \mathbf{x}\_0) \\,\\|\\, p\_{\boldsymbol\theta}(\mathbf{x}\_{k-1} \mid \mathbf{x}\_k)\big)}\_{L\_{k-1}} \\
+&\quad + \underbrace{\mathbb{E}\_q\big[-\log p\_{\boldsymbol\theta}(\mathbf{x}\_0 \mid \mathbf{x}\_1)\big]}\_{L\_0}.
 \end{aligned}
 $$
 
@@ -1192,13 +1192,13 @@ $$
 
 <a id="eq_diffusion-elbo-terms" name="eq_diffusion-elbo-terms"></a>
 
-The *prior term* $L_T$ checks that the chain ends at the Gaussian the sampler starts from, the *denoising terms* $L_{k-1}$ compare each learned step with the *forward posterior*, the reversal of step $k$ for a known clean point, and the *reconstruction term* $L_0$ scores the last step. Conditioning on $\mathbf{x}_0$ makes the forward posterior computable: as a product of two Gaussians in $\mathbf{x}_{k-1}$, the forward step and $q(\mathbf{x}_{k-1} \mid \mathbf{x}_0)$, it is Gaussian (Exercise [The forward posterior](#ex_design-space-forward-posterior) completes the square),
+The *prior term* $L\_T$ checks that the chain ends at the Gaussian the sampler starts from, the *denoising terms* $L\_{k-1}$ compare each learned step with the *forward posterior*, the reversal of step $k$ for a known clean point, and the *reconstruction term* $L\_0$ scores the last step. Conditioning on $\mathbf{x}\_0$ makes the forward posterior computable: as a product of two Gaussians in $\mathbf{x}\_{k-1}$, the forward step and $q(\mathbf{x}\_{k-1} \mid \mathbf{x}\_0)$, it is Gaussian (Exercise [The forward posterior](#ex_design-space-forward-posterior) completes the square),
 
 $$
 \begin{aligned}
-q(\mathbf{x}_{k-1} \mid \mathbf{x}_k, \mathbf{x}_0) &= \mathcal{N}\big(\tilde{\boldsymbol\mu}_k, \tilde\beta_k \mathbf{I}\big), \qquad
-\tilde\beta_k = \frac{\beta_k\\, \sigma_{k-1}^2}{\sigma_k^2}, \\
-\tilde{\boldsymbol\mu}_k &= \frac{\alpha_{k-1}\beta_k}{\sigma_k^2}\\, \mathbf{x}_0 + \frac{\sqrt{1 - \beta_k}\\, \sigma_{k-1}^2}{\sigma_k^2}\\, \mathbf{x}_k.
+q(\mathbf{x}\_{k-1} \mid \mathbf{x}\_k, \mathbf{x}\_0) &= \mathcal{N}\big(\tilde{\boldsymbol\mu}\_k, \tilde\beta\_k \mathbf{I}\big), \qquad
+\tilde\beta\_k = \frac{\beta\_k\\, \sigma\_{k-1}^2}{\sigma\_k^2}, \\
+\tilde{\boldsymbol\mu}\_k &= \frac{\alpha\_{k-1}\beta\_k}{\sigma\_k^2}\\, \mathbf{x}\_0 + \frac{\sqrt{1 - \beta\_k}\\, \sigma\_{k-1}^2}{\sigma\_k^2}\\, \mathbf{x}\_k.
 \end{aligned}
 $$
 
@@ -1206,14 +1206,14 @@ $$
 
 <a id="eq_diffusion-posterior" name="eq_diffusion-posterior"></a>
 
-The mean is a weighted average of where the clean point and the noisy point put $\mathbf{x}_{k-1}$, and the variance is below the forward step's $\beta_k$: knowing both ends pins the middle down.
+The mean is a weighted average of where the clean point and the noisy point put $\mathbf{x}\_{k-1}$, and the variance is below the forward step's $\beta\_k$: knowing both ends pins the middle down.
 
 The prior and denoising terms compare Gaussians, so one formula evaluates them. For isotropic Gaussians in $d$ dimensions,
 
 $$
 \begin{aligned}
-&D_{\textrm{KL}}\big(\mathcal{N}(\mathbf{m}_1, v_1 \mathbf{I}) \\,\\|\\, \mathcal{N}(\mathbf{m}_2, v_2 \mathbf{I})\big) \\
-&\qquad = \frac{d}{2}\Big(\frac{v_1}{v_2} - 1 - \log\frac{v_1}{v_2}\Big) + \frac{\\|\mathbf{m}_1 - \mathbf{m}_2\\|^2}{2 v_2},
+&D\_{\textrm{KL}}\big(\mathcal{N}(\mathbf{m}\_1, v\_1 \mathbf{I}) \\,\\|\\, \mathcal{N}(\mathbf{m}\_2, v\_2 \mathbf{I})\big) \\
+&\qquad = \frac{d}{2}\Big(\frac{v\_1}{v\_2} - 1 - \log\frac{v\_1}{v\_2}\Big) + \frac{\\|\mathbf{m}\_1 - \mathbf{m}\_2\\|^2}{2 v\_2},
 \end{aligned}
 $$
 
@@ -1223,42 +1223,42 @@ $$
 
 a special case of the formula of [Quantifying the Fit in Nats](22_chapter_generative-adversarial-networks-01-notation.md#subsec_gan_fit). The first part charges a wrong variance, the second a wrong mean, measured in units of the second variance.
 
-How large is each term? The smallest case can be worked by hand. Take one coordinate, data drawn from $\mathcal{N}(0, 1)$, a chain of $T = 2$ steps with $\beta_1 = \beta_2 = \tfrac12$, so that $\alpha_1^2 = \tfrac12$ and $\alpha_2^2 = \tfrac14$, and the best possible learned means. The prior term compares the chain's end $\mathcal{N}(\alpha_2 x_0, \tfrac34)$ with $\mathcal{N}(0, 1)$ and equals $x_0^2/8 + 0.019$, or $0.144$ on average: two large steps leave much of $x_0$ behind. The forward posterior of the second step has mean $\tfrac{\sqrt 2}{3}(x_0 + x_2)$ and variance $\tilde\beta_2 = \tfrac13$, and the best learned step replaces $x_0$ in that mean by its best guess from $x_2$, which is still uncertain by a variance of $\tfrac34$. With $\nu_k = \beta_k$, the forward step's own variance, the expected bound is
+How large is each term? The smallest case can be worked by hand. Take one coordinate, data drawn from $\mathcal{N}(0, 1)$, a chain of $T = 2$ steps with $\beta\_1 = \beta\_2 = \tfrac12$, so that $\alpha\_1^2 = \tfrac12$ and $\alpha\_2^2 = \tfrac14$, and the best possible learned means. The prior term compares the chain's end $\mathcal{N}(\alpha\_2 x\_0, \tfrac34)$ with $\mathcal{N}(0, 1)$ and equals $x\_0^2/8 + 0.019$, or $0.144$ on average: two large steps leave much of $x\_0$ behind. The forward posterior of the second step has mean $\tfrac{\sqrt 2}{3}(x\_0 + x\_2)$ and variance $\tilde\beta\_2 = \tfrac13$, and the best learned step replaces $x\_0$ in that mean by its best guess from $x\_2$, which is still uncertain by a variance of $\tfrac34$. With $\nu\_k = \beta\_k$, the forward step's own variance, the expected bound is
 
 $$
-\mathbb{E}\\, L = \underbrace{0.144}_{L_2} + \underbrace{0.203}_{L_1} + \underbrace{1.072}_{L_0} = 1.419 = \tfrac12 \log(2\pi e),
+\mathbb{E}\\, L = \underbrace{0.144}\_{L\_2} + \underbrace{0.203}\_{L\_1} + \underbrace{1.072}\_{L\_0} = 1.419 = \tfrac12 \log(2\pi e),
 $$
 
-the true negative log-likelihood of $\mathcal{N}(0, 1)$: for Gaussian data and these variances, two steps already make the bound exact. The reconstruction term is the easiest to check. Given $x_1$, the clean point is still uncertain by a variance of $\tfrac12$, which is just $\nu_1$, so $L_0 = \tfrac12 \log(2\pi \cdot \tfrac12) + \tfrac12 = 1.072$. With $\nu_2 = \tilde\beta_2$ instead, $L_1$ grows to $0.25$ and the bound to $1.466$. The reason is worth remembering. The forward posterior knows $x_0$, so its variance is small; the learned step from $x_2$ does not, and its variance has to include that uncertainty too. At $T = 1000$ the prior term is nearly zero, each step is small, and the denoising terms carry the training signal.
+the true negative log-likelihood of $\mathcal{N}(0, 1)$: for Gaussian data and these variances, two steps already make the bound exact. The reconstruction term is the easiest to check. Given $x\_1$, the clean point is still uncertain by a variance of $\tfrac12$, which is just $\nu\_1$, so $L\_0 = \tfrac12 \log(2\pi \cdot \tfrac12) + \tfrac12 = 1.072$. With $\nu\_2 = \tilde\beta\_2$ instead, $L\_1$ grows to $0.25$ and the bound to $1.466$. The reason is worth remembering. The forward posterior knows $x\_0$, so its variance is small; the learned step from $x\_2$ does not, and its variance has to include that uncertainty too. At $T = 1000$ the prior term is nearly zero, each step is small, and the denoising terms carry the training signal.
 
 #### From the Bound to Weighted Regression <a id="from-the-bound-to-weighted-regression" name="from-the-bound-to-weighted-regression"></a>
 
 Each denoising term compares two Gaussians whose variances do not depend on the network, so by [Eq. 17.6.6](#eq_diffusion-gauss-kl) only the distance between the means involves $\boldsymbol\theta$:
 
 $$
-L_{k-1} = \mathbb{E}_q\Big[\frac{1}{2\nu_k} \big\\|\tilde{\boldsymbol\mu}_k(\mathbf{x}_k, \mathbf{x}_0) - \boldsymbol\mu_{\boldsymbol\theta}(\mathbf{x}_k, k)\big\\|^2\Big] + \textrm{const},
+L\_{k-1} = \mathbb{E}\_q\Big[\frac{1}{2\nu\_k} \big\\|\tilde{\boldsymbol\mu}\_k(\mathbf{x}\_k, \mathbf{x}\_0) - \boldsymbol\mu\_{\boldsymbol\theta}(\mathbf{x}\_k, k)\big\\|^2\Big] + \textrm{const},
 $$
 
 <p align="right">(17.6.7)</p>
 
 <a id="eq_diffusion-mean-matching" name="eq_diffusion-mean-matching"></a>
 
-where the constant vanishes for $\nu_k = \tilde\beta_k$: each step asks the network for the mean of the forward posterior.
+where the constant vanishes for $\nu\_k = \tilde\beta\_k$: each step asks the network for the mean of the forward posterior.
 
-The network does not have to output that mean directly. Substituting $\mathbf{x}_0 = (\mathbf{x}_k - \sigma_k \boldsymbol\epsilon)/\alpha_k$ into [Eq. 17.6.5](#eq_diffusion-posterior) and using $\sigma_k^2 = \beta_k + (1 - \beta_k)\sigma_{k-1}^2$, the coefficients of $\mathbf{x}_k$ combine into $1/\sqrt{1 - \beta_k}$ and the mean becomes
+The network does not have to output that mean directly. Substituting $\mathbf{x}\_0 = (\mathbf{x}\_k - \sigma\_k \boldsymbol\epsilon)/\alpha\_k$ into [Eq. 17.6.5](#eq_diffusion-posterior) and using $\sigma\_k^2 = \beta\_k + (1 - \beta\_k)\sigma\_{k-1}^2$, the coefficients of $\mathbf{x}\_k$ combine into $1/\sqrt{1 - \beta\_k}$ and the mean becomes
 
 $$
-\tilde{\boldsymbol\mu}_k = \frac{1}{\sqrt{1 - \beta_k}}\Big(\mathbf{x}_k - \frac{\beta_k}{\sigma_k}\\, \boldsymbol\epsilon\Big).
+\tilde{\boldsymbol\mu}\_k = \frac{1}{\sqrt{1 - \beta\_k}}\Big(\mathbf{x}\_k - \frac{\beta\_k}{\sigma\_k}\\, \boldsymbol\epsilon\Big).
 $$
 
 <p align="right">(17.6.8)</p>
 
 <a id="eq_diffusion-posterior-mean-eps" name="eq_diffusion-posterior-mean-eps"></a>
 
-Everything here but $\boldsymbol\epsilon$ is known to a network that receives $\mathbf{x}_k$ and $k$, so we let it predict the noise and form its mean the same way,
+Everything here but $\boldsymbol\epsilon$ is known to a network that receives $\mathbf{x}\_k$ and $k$, so we let it predict the noise and form its mean the same way,
 
 $$
-\boldsymbol\mu_{\boldsymbol\theta}(\mathbf{x}_k, k) = \frac{1}{\sqrt{1 - \beta_k}}\Big(\mathbf{x}_k - \frac{\beta_k}{\sigma_k}\\, \hat{\boldsymbol\epsilon}_{\boldsymbol\theta}(\mathbf{x}_k, k)\Big),
+\boldsymbol\mu\_{\boldsymbol\theta}(\mathbf{x}\_k, k) = \frac{1}{\sqrt{1 - \beta\_k}}\Big(\mathbf{x}\_k - \frac{\beta\_k}{\sigma\_k}\\, \hat{\boldsymbol\epsilon}\_{\boldsymbol\theta}(\mathbf{x}\_k, k)\Big),
 $$
 
 <p align="right">(17.6.9)</p>
@@ -1269,7 +1269,7 @@ and the difference of the two means is a multiple of the noise error:
 
 $$
 \begin{aligned}
-L_{k-1} &= \mathbb{E}_{\mathbf{x}_0, \boldsymbol\epsilon}\Big[\frac{\beta_k^2}{2\nu_k (1 - \beta_k)\sigma_k^2}\\, \big\\|\boldsymbol\epsilon - \hat{\boldsymbol\epsilon}_{\boldsymbol\theta}(\alpha_k \mathbf{x}_0 + \sigma_k \boldsymbol\epsilon, k)\big\\|^2\Big] \\
+L\_{k-1} &= \mathbb{E}\_{\mathbf{x}\_0, \boldsymbol\epsilon}\Big[\frac{\beta\_k^2}{2\nu\_k (1 - \beta\_k)\sigma\_k^2}\\, \big\\|\boldsymbol\epsilon - \hat{\boldsymbol\epsilon}\_{\boldsymbol\theta}(\alpha\_k \mathbf{x}\_0 + \sigma\_k \boldsymbol\epsilon, k)\big\\|^2\Big] \\
 &\quad + \textrm{const}.
 \end{aligned}
 $$
@@ -1278,10 +1278,10 @@ $$
 
 <a id="eq_diffusion-lt-eps" name="eq_diffusion-lt-eps"></a>
 
-Each term of the bound is the noise regression of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) at one level, with a weight, for $\nu_k = \tilde\beta_k$ equal to $\beta_k / (2(1 - \beta_k)\sigma_{k-1}^2)$. Over step $k$ the signal-to-noise ratio $\alpha_k^2/\sigma_k^2$ falls by the factor $\sigma_k^2 / ((1 - \beta_k)\sigma_{k-1}^2) = 1 + \beta_k/((1 - \beta_k)\sigma_{k-1}^2)$, so with $\lambda_k = \log(\alpha_k^2/\sigma_k^2)$ the weight is
+Each term of the bound is the noise regression of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) at one level, with a weight, for $\nu\_k = \tilde\beta\_k$ equal to $\beta\_k / (2(1 - \beta\_k)\sigma\_{k-1}^2)$. Over step $k$ the signal-to-noise ratio $\alpha\_k^2/\sigma\_k^2$ falls by the factor $\sigma\_k^2 / ((1 - \beta\_k)\sigma\_{k-1}^2) = 1 + \beta\_k/((1 - \beta\_k)\sigma\_{k-1}^2)$, so with $\lambda\_k = \log(\alpha\_k^2/\sigma\_k^2)$ the weight is
 
 $$
-\frac{\beta_k}{2(1 - \beta_k)\sigma_{k-1}^2} = \tfrac12\big(e^{\lambda_{k-1} - \lambda_k} - 1\big) \approx \tfrac12(\lambda_{k-1} - \lambda_k).
+\frac{\beta\_k}{2(1 - \beta\_k)\sigma\_{k-1}^2} = \tfrac12\big(e^{\lambda\_{k-1} - \lambda\_k} - 1\big) \approx \tfrac12(\lambda\_{k-1} - \lambda\_k).
 $$
 
 The bound charges every step by how much it lowers the log-SNR. The cell prints both weights along our VP chain ($T = 1000$), next to half the log-SNR step.
@@ -1302,10 +1302,10 @@ for k in (2, 10, 100, 500, 1000):
           f'half log-SNR step {dlam / 2:.4f}')
 ```
 
-Where the steps are small, the weight for $\nu_k = \tilde\beta_k$ equals half the log-SNR step, and the weight for $\nu_k = \beta_k$ differs from it only at the start. Both are largest at the first steps, where the log-SNR drops fastest: twice the printed half-steps gives $0.78$ at $k = 2$ and $0.157$ at $k = 10$. No grid of equal time steps escapes this. Even a constant $\beta$ lowers the log-SNR by at least $\log(k/(k-1))$ at step $k$, which is $\log 2 \approx 0.69$ at $k = 2$ and $\log(10/9) \approx 0.105$ at $k = 10$; our $\beta$ grows along the chain, and our first steps drop by more. After the first few dozen steps both weights stay near $0.01$ or below. The simple loss of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths),
+Where the steps are small, the weight for $\nu\_k = \tilde\beta\_k$ equals half the log-SNR step, and the weight for $\nu\_k = \beta\_k$ differs from it only at the start. Both are largest at the first steps, where the log-SNR drops fastest: twice the printed half-steps gives $0.78$ at $k = 2$ and $0.157$ at $k = 10$. No grid of equal time steps escapes this. Even a constant $\beta$ lowers the log-SNR by at least $\log(k/(k-1))$ at step $k$, which is $\log 2 \approx 0.69$ at $k = 2$ and $\log(10/9) \approx 0.105$ at $k = 10$; our $\beta$ grows along the chain, and our first steps drop by more. After the first few dozen steps both weights stay near $0.01$ or below. The simple loss of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths),
 
 $$
-L_{\textrm{simple}}(\boldsymbol\theta) = \mathbb{E}_{k,\\, \mathbf{x}_0,\\, \boldsymbol\epsilon}\\, \big\\|\boldsymbol\epsilon - \hat{\boldsymbol\epsilon}_{\boldsymbol\theta}(\alpha_k \mathbf{x}_0 + \sigma_k \boldsymbol\epsilon, k)\big\\|^2,
+L\_{\textrm{simple}}(\boldsymbol\theta) = \mathbb{E}\_{k,\\, \mathbf{x}\_0,\\, \boldsymbol\epsilon}\\, \big\\|\boldsymbol\epsilon - \hat{\boldsymbol\epsilon}\_{\boldsymbol\theta}(\alpha\_k \mathbf{x}\_0 + \sigma\_k \boldsymbol\epsilon, k)\big\\|^2,
 $$
 
 with $k$ uniform on $\\{1, \ldots, T\\}$, sets every weight to one and so neglects the least noisy steps relative to the bound. Ho (2020) found that it nevertheless gives better samples. Those steps hold the finest details of an image ([Noise Levels and Image Scales](#subsec_diffusion-design-space-scales)), which a likelihood counts in full and a viewer hardly notices.
@@ -1313,14 +1313,14 @@ with $k$ uniform on $\\{1, \ldots, T\\}$, sets every weight to one and so neglec
 As the steps shrink, the weighted sum becomes an integral over the log-SNR,
 
 $$
-L(\mathbf{x}_0) \to \frac12 \int_{\lambda_{\min}}^{\lambda_{\max}} \mathbb{E}_{\boldsymbol\epsilon}\big\\|\boldsymbol\epsilon - \hat{\boldsymbol\epsilon}_{\boldsymbol\theta}(\mathbf{x}_\lambda, \lambda)\big\\|^2\\, d\lambda + L_T + L_0,
+L(\mathbf{x}\_0) \to \frac12 \int\_{\lambda\_{\min}}^{\lambda\_{\max}} \mathbb{E}\_{\boldsymbol\epsilon}\big\\|\boldsymbol\epsilon - \hat{\boldsymbol\epsilon}\_{\boldsymbol\theta}(\mathbf{x}\_\lambda, \lambda)\big\\|^2\\, d\lambda + L\_T + L\_0,
 $$
 
 <p align="right">(17.6.11)</p>
 
 <a id="eq_diffusion-elbo-continuous" name="eq_diffusion-elbo-continuous"></a>
 
-where $\mathbf{x}_\lambda$ is the point of the path with log-SNR $\lambda$ (Kingma et al., 2021), from $\lambda_{\max}$ at the smallest noise level to $\lambda_{\min}$ at the path's end. In words, the bound is the noise error integrated over the log-SNR with weight one, plus the two end terms. The limit needs steps small in $\lambda$, which the chain's grid lacks at the data end: from the first step to the second the log-SNR falls by more than $\log 2$, whatever $T$ is. There the chain's bound is loose (Exercise [The weights of the bound](#ex_design-space-weights-of-the-bound)).
+where $\mathbf{x}\_\lambda$ is the point of the path with log-SNR $\lambda$ (Kingma et al., 2021), from $\lambda\_{\max}$ at the smallest noise level to $\lambda\_{\min}$ at the path's end. In words, the bound is the noise error integrated over the log-SNR with weight one, plus the two end terms. The limit needs steps small in $\lambda$, which the chain's grid lacks at the data end: from the first step to the second the log-SNR falls by more than $\log 2$, whatever $T$ is. There the chain's bound is loose (Exercise [The weights of the bound](#ex_design-space-weights-of-the-bound)).
 
 #### A Number for the Mixture <a id="a-number-for-the-mixture" name="a-number-for-the-mixture"></a>
 
@@ -1338,13 +1338,13 @@ _, ema, _ = d2l.train_regression(
     lambda: mix.sample(512), 20_000, cosine=True, ema_half_life=700)
 ```
 
-Along a trajectory of $d\mathbf{x}/dt = \mathbf{u}_t(\mathbf{x})$ the log-density changes at the rate $-\nabla \cdot \mathbf{u}_t$: where the flow spreads points apart, the density thins. This is the instantaneous change of variables of [Continuous Normalizing Flows](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-continuous-normalizing-flows). Integrating from a data point at a small time $t_{\min}$ to $t = 1$, where the density is a standard Gaussian, gives
+Along a trajectory of $d\mathbf{x}/dt = \mathbf{u}\_t(\mathbf{x})$ the log-density changes at the rate $-\nabla \cdot \mathbf{u}\_t$: where the flow spreads points apart, the density thins. This is the instantaneous change of variables of [Continuous Normalizing Flows](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-continuous-normalizing-flows). Integrating from a data point at a small time $t\_{\min}$ to $t = 1$, where the density is a standard Gaussian, gives
 
 $$
-\log p(\mathbf{x}_{t_{\min}}) = \log \mathcal{N}(\mathbf{x}_1; \mathbf{0}, \mathbf{I}) + \int_{t_{\min}}^{1} \nabla \cdot \mathbf{u}_t(\mathbf{x}_t)\\, dt.
+\log p(\mathbf{x}\_{t\_{\min}}) = \log \mathcal{N}(\mathbf{x}\_1; \mathbf{0}, \mathbf{I}) + \int\_{t\_{\min}}^{1} \nabla \cdot \mathbf{u}\_t(\mathbf{x}\_t)\\, dt.
 $$
 
-`pf_nll` integrates the point and its accumulated divergence together on 100 steps that crowd toward the data, where the field changes fastest. It uses the classical fourth-order Runge--Kutta method ([Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta)), a relative of Heun's method of [Section 17.5](#sec_diffusion-samplers) that evaluates the field four times per step. The velocity comes from the noise prediction through the conversions of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths). The divergence is the trace of the $2 \times 2$ Jacobian, one forward-mode derivative per coordinate; in $d$ dimensions that is $d$ derivatives per evaluation, which is why an image needs a cheaper estimate (Exercise [Likelihoods in many dimensions](#ex_design-space-hutchinson)). We start at $t_{\min} = 0.001$, where the noise is about $1\\%$ of the signal, and take the mixture's exact noise prediction as the reference.
+`pf_nll` integrates the point and its accumulated divergence together on 100 steps that crowd toward the data, where the field changes fastest. It uses the classical fourth-order Runge--Kutta method ([Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta)), a relative of Heun's method of [Section 17.5](#sec_diffusion-samplers) that evaluates the field four times per step. The velocity comes from the noise prediction through the conversions of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths). The divergence is the trace of the $2 \times 2$ Jacobian, one forward-mode derivative per coordinate; in $d$ dimensions that is $d$ derivatives per evaluation, which is why an image needs a cheaper estimate (Exercise [Likelihoods in many dimensions](#ex_design-space-hutchinson)). We start at $t\_{\min} = 0.001$, where the noise is about $1\\%$ of the signal, and take the mixture's exact noise prediction as the reference.
 
 <a id="design-space-a-number-for-the-mixture-1" name="design-space-a-number-for-the-mixture-1"></a>
 
@@ -1398,13 +1398,13 @@ print(f'flow, network - exact field: {mean_se(pf_net - pf_exact)}')
 
 The exact field's flow reproduces the true 2.5 nats per point to about four decimals, which checks the integrator. The trained network's negative log-likelihood lies within a few thousandths of a nat of it, a paired difference with a standard error of about a thousandth. The network has learned the density, not only how to sample from it.
 
-The bound needs its two end terms. The prior term is about $\tfrac12 \alpha_1^2 \\|\mathbf{x}_0\\|^2 \approx 2 \cdot 10^{-4}$ nats. The last step outputs a Gaussian around $\hat{\mathbf{x}}_0$ with the variance $e^{-\lambda_{\max}} = \sigma^2/\alpha^2$ of the smallest noise level, and since $\mathbf{x}_0 - \hat{\mathbf{x}}_0 = (\sigma/\alpha)(\hat{\boldsymbol\epsilon} - \boldsymbol\epsilon)$,
+The bound needs its two end terms. The prior term is about $\tfrac12 \alpha\_1^2 \\|\mathbf{x}\_0\\|^2 \approx 2 \cdot 10^{-4}$ nats. The last step outputs a Gaussian around $\hat{\mathbf{x}}\_0$ with the variance $e^{-\lambda\_{\max}} = \sigma^2/\alpha^2$ of the smallest noise level, and since $\mathbf{x}\_0 - \hat{\mathbf{x}}\_0 = (\sigma/\alpha)(\hat{\boldsymbol\epsilon} - \boldsymbol\epsilon)$,
 
 $$
-L_0 = \frac{d}{2} \log\big(2\pi e^{-\lambda_{\max}}\big) + \frac12\\, \mathbb{E}\big\\|\boldsymbol\epsilon - \hat{\boldsymbol\epsilon}_{\boldsymbol\theta}(\mathbf{x}_{t_{\min}}, t_{\min})\big\\|^2 .
+L\_0 = \frac{d}{2} \log\big(2\pi e^{-\lambda\_{\max}}\big) + \frac12\\, \mathbb{E}\big\\|\boldsymbol\epsilon - \hat{\boldsymbol\epsilon}\_{\boldsymbol\theta}(\mathbf{x}\_{t\_{\min}}, t\_{\min})\big\\|^2 .
 $$
 
-We can predict the split before the cell prints it. In two dimensions at a noise level of $0.01$ the first part is about $-7.3$ nats, the log-normalizer of a very narrow Gaussian. The second is about $1$, half the expected squared error of a network that cannot tell noise this small from the data's own variation, so $L_0 \approx -6.3$. If the whole bound is near 2.5 nats, the integral alone must be about $2.5 + 6.3 \approx 8.8$ nats. Neither part is a likelihood; only the sum bounds one.
+We can predict the split before the cell prints it. In two dimensions at a noise level of $0.01$ the first part is about $-7.3$ nats, the log-normalizer of a very narrow Gaussian. The second is about $1$, half the expected squared error of a network that cannot tell noise this small from the data's own variation, so $L\_0 \approx -6.3$. If the whole bound is near 2.5 nats, the integral alone must be about $2.5 + 6.3 \approx 8.8$ nats. Neither part is a likelihood; only the sum bounds one.
 
 `bound` estimates the integral by Monte Carlo, with $\lambda$ uniform and stratified. Pinning the bound down to $0.01$ nats takes a few million network evaluations. The difference between two predictors takes far fewer when both see the same points, levels and noise, because most of the Monte Carlo noise is then common to both and cancels ([Paired Comparisons](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons)); `bound` therefore evaluates a list of predictors on shared draws.
 
@@ -1513,11 +1513,11 @@ The bound weights each unit of log-SNR equally, the simple loss each step of the
 
 #### The Log-SNR Form <a id="the-log-snr-form" name="the-log-snr-form"></a>
 
-Each of our losses draws a time $t$, forms $\mathbf{x}_t$, and takes the squared error of a target. At fixed $\mathbf{x}_t$ every target is affine in the noise prediction, with a scalar slope that depends only on $t$, so each squared error is $c(t)\\, \\|\hat{\boldsymbol\epsilon} - \boldsymbol\epsilon\\|^2$ for a factor $c(t)$ set by the target and the path. Changing the variable from $t$ to $\lambda$ gives the form of Kingma & Gao (2023),
+Each of our losses draws a time $t$, forms $\mathbf{x}\_t$, and takes the squared error of a target. At fixed $\mathbf{x}\_t$ every target is affine in the noise prediction, with a scalar slope that depends only on $t$, so each squared error is $c(t)\\, \\|\hat{\boldsymbol\epsilon} - \boldsymbol\epsilon\\|^2$ for a factor $c(t)$ set by the target and the path. Changing the variable from $t$ to $\lambda$ gives the form of Kingma & Gao (2023),
 
 $$
 \begin{aligned}
-\mathcal{L}_w &= \frac12 \int_{\lambda_{\min}}^{\lambda_{\max}} w(\lambda)\\, \mathbb{E}\big\\|\hat{\boldsymbol\epsilon}_{\boldsymbol\theta}(\mathbf{x}_\lambda, \lambda) - \boldsymbol\epsilon\big\\|^2\\, d\lambda, \\
+\mathcal{L}\_w &= \frac12 \int\_{\lambda\_{\min}}^{\lambda\_{\max}} w(\lambda)\\, \mathbb{E}\big\\|\hat{\boldsymbol\epsilon}\_{\boldsymbol\theta}(\mathbf{x}\_\lambda, \lambda) - \boldsymbol\epsilon\big\\|^2\\, d\lambda, \\
 w(\lambda) &= 2\\, c(t)\\, p(t) \left|\frac{dt}{d\lambda}\right|,
 \end{aligned}
 $$
@@ -1528,13 +1528,13 @@ $$
 
 where $p(t)$ is the density of training times. A loss is thus described completely by one function, how much it cares about the noise error at each log-SNR. The bound [Eq. 17.6.11](#eq_diffusion-elbo-continuous) is the weighting $w \equiv 1$.
 
-The expectation inside the integral does not depend on the path: at the same $\lambda$ two paths hold the same noisy point up to scale ([Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths)), so the network faces the same prediction problem. A schedule thus enters $\mathcal{L}_w$ only through the weighting and the endpoints $\lambda_{\min}$ and $\lambda_{\max}$; for the bound, schedules with the same endpoints give the same loss (Kingma et al., 2021).
+The expectation inside the integral does not depend on the path: at the same $\lambda$ two paths hold the same noisy point up to scale ([Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths)), so the network faces the same prediction problem. A schedule thus enters $\mathcal{L}\_w$ only through the weighting and the endpoints $\lambda\_{\min}$ and $\lambda\_{\max}$; for the bound, schedules with the same endpoints give the same loss (Kingma et al., 2021).
 
-As the smallest worked case, take the noise loss with uniform $t$ on the linear path, $c = p = 1$. There $\sigma_t/\alpha_t = t/(1 - t) = e^{-\lambda/2}$, so $t = 1/(1 + e^{\lambda/2})$ and $|dt/d\lambda| = \tfrac18 \mathrm{sech}^2(\lambda/4)$. The weighting $w(\lambda) = \tfrac14 \mathrm{sech}^2(\lambda/4)$ is a bump centered at $\lambda = 0$, where signal and noise are equally strong, decaying like $e^{-|\lambda|/2}$ on both sides.
+As the smallest worked case, take the noise loss with uniform $t$ on the linear path, $c = p = 1$. There $\sigma\_t/\alpha\_t = t/(1 - t) = e^{-\lambda/2}$, so $t = 1/(1 + e^{\lambda/2})$ and $|dt/d\lambda| = \tfrac18 \mathrm{sech}^2(\lambda/4)$. The weighting $w(\lambda) = \tfrac14 \mathrm{sech}^2(\lambda/4)$ is a bump centered at $\lambda = 0$, where signal and noise are equally strong, decaying like $e^{-|\lambda|/2}$ on both sides.
 
 #### Weightings of Published Objectives <a id="weightings-of-published-objectives" name="weightings-of-published-objectives"></a>
 
-The other objectives need two conversions. On the VP path the $\mathbf{v}$-target of Salimans & Ho (2022) satisfies $\hat{\mathbf{v}} - \mathbf{v} = (\hat{\boldsymbol\epsilon} - \boldsymbol\epsilon)/\alpha_t$, so $c = 1/\alpha_t^2 = 1 + e^{-\lambda}$. The velocity on the linear path satisfies the same relation, and there $1/\alpha_t = 1 + e^{-\lambda/2}$. With uniform $t$ this gives the following weightings, each up to a constant factor (Exercise [The implied weighting](#ex_design-space-implied-weighting) derives them). The EDM row, which draws its own levels, uses the data's scale $\sigma_{\mathrm{data}}$, defined with EDM below.
+The other objectives need two conversions. On the VP path the $\mathbf{v}$-target of Salimans & Ho (2022) satisfies $\hat{\mathbf{v}} - \mathbf{v} = (\hat{\boldsymbol\epsilon} - \boldsymbol\epsilon)/\alpha\_t$, so $c = 1/\alpha\_t^2 = 1 + e^{-\lambda}$. The velocity on the linear path satisfies the same relation, and there $1/\alpha\_t = 1 + e^{-\lambda/2}$. With uniform $t$ this gives the following weightings, each up to a constant factor (Exercise [The implied weighting](#ex_design-space-implied-weighting) derives them). The EDM row, which draws its own levels, uses the data's scale $\sigma\_{\mathrm{data}}$, defined with EDM below.
 
 | objective | path and noise levels | $w(\lambda)$ |
 |---|---|---|
@@ -1544,9 +1544,9 @@ The other objectives need two conversions. On the VP path the $\mathbf{v}$-targe
 | noise | cosine, $t$ uniform | $\mathrm{sech}(\lambda/2)$ |
 | $\mathbf{v}$ | cosine, $t$ uniform | $e^{-\lambda/2}$ |
 | velocity (flow matching) | linear, $t$ uniform | $e^{-\lambda/2}$ |
-| EDM | $\log(\sigma_t/\alpha_t) \sim \mathcal{N}(-1.2, 1.2^2)$ | $\mathcal{N}(\lambda; 2.4, 2.4^2)\\,(e^{-\lambda} + \sigma_{\mathrm{data}}^2)$ |
+| EDM | $\log(\sigma\_t/\alpha\_t) \sim \mathcal{N}(-1.2, 1.2^2)$ | $\mathcal{N}(\lambda; 2.4, 2.4^2)\\,(e^{-\lambda} + \sigma\_{\mathrm{data}}^2)$ |
 
-Algebra of this kind is easy to get wrong by a factor, so let us have the computer check two rows and the peak of the DDPM weighting. `weighting` computes $w(\lambda)$ for uniform $t$ without any algebra: the factor $c(t)$ is the squared slope of a target in the predicted noise, which `x0_eps` and `target` give at a fixed $\mathbf{x}_t$, and $d\lambda/dt$ comes by forward-mode differentiation, as in `rates`.
+Algebra of this kind is easy to get wrong by a factor, so let us have the computer check two rows and the peak of the DDPM weighting. `weighting` computes $w(\lambda)$ for uniform $t$ without any algebra: the factor $c(t)$ is the squared slope of a target in the predicted noise, which `x0_eps` and `target` give at a fixed $\mathbf{x}\_t$, and $d\lambda/dt$ comes by forward-mode differentiation, as in `rates`.
 
 <a id="design-space-weightings-of-published-objectives" name="design-space-weightings-of-published-objectives"></a>
 
@@ -1576,23 +1576,23 @@ peak = fine[weighting(vp, 'eps', fine).argmax()]
 print(f'noise, VP path: largest weight at lambda = {peak:.1f}')
 ```
 
-The velocity weighting is $e^{-\lambda/2}$ to every printed digit, and the $\mathbf{v}$ weighting is the same curve times $0.64$ from $\lambda = -8$ to $4$. The constant, $0.642$ at the noisy end, is $2 \cdot 1.008/\pi$. Our cosine path is that of Nichol & Dhariwal (2021), $\alpha_t \propto \cos\big(\tfrac{\pi}{2}(t + 0.008)/1.008\big)$ with a small offset of $0.008$ and rescaled to start at one, so its angle advances slightly more slowly than that of $\cos\frac{\pi t}{2}$. The offset matters only where the point is nearly clean, and there the ratio falls, to $0.62$ at $\lambda = 6$ and $0.53$ at $\lambda = 8$. Up to a constant and that clean end, then, $\mathbf{v}$-prediction on the cosine path and flow matching on the linear path are the same objective (Gao et al., 2024). The noise loss on the VP path peaks at $\lambda = -0.9$, a little on the noisy side of the point where signal and noise are equal. The velocity and noise models of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) differ in their weighting, not in what they learn (Figure: Diffusion objectives as weightings of the noise error over the log…).
+The velocity weighting is $e^{-\lambda/2}$ to every printed digit, and the $\mathbf{v}$ weighting is the same curve times $0.64$ from $\lambda = -8$ to $4$. The constant, $0.642$ at the noisy end, is $2 \cdot 1.008/\pi$. Our cosine path is that of Nichol & Dhariwal (2021), $\alpha\_t \propto \cos\big(\tfrac{\pi}{2}(t + 0.008)/1.008\big)$ with a small offset of $0.008$ and rescaled to start at one, so its angle advances slightly more slowly than that of $\cos\frac{\pi t}{2}$. The offset matters only where the point is nearly clean, and there the ratio falls, to $0.62$ at $\lambda = 6$ and $0.53$ at $\lambda = 8$. Up to a constant and that clean end, then, $\mathbf{v}$-prediction on the cosine path and flow matching on the linear path are the same objective (Gao et al., 2024). The noise loss on the VP path peaks at $\lambda = -0.9$, a little on the noisy side of the point where signal and noise are equal. The velocity and noise models of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) differ in their weighting, not in what they learn (Figure: Diffusion objectives as weightings of the noise error over the log…).
 
-![Diffusion objectives as weightings of the noise error over the log signal-to-noise ratio $\lambda$. (a) $w(\lambda)$ on a logarithmic scale: the bound is flat, the noise loss on the linear-$\beta$ VP path peaks near $\lambda \approx -1$, $\mathbf{v}$-prediction and flow matching share the curve $e^{-\lambda/2}$, and EDM's weighting (with the paper's $\sigma_{\mathrm{data}} = 0.5$) is a bump. (b) The density of $\lambda$ under uniform $t$ on the three paths, and under the logit-normal times of Esser et al. (2024) on the linear path.](img/mdl-diffusion-weightings.svg)
+![Diffusion objectives as weightings of the noise error over the log signal-to-noise ratio $\lambda$. (a) $w(\lambda)$ on a logarithmic scale: the bound is flat, the noise loss on the linear-$\beta$ VP path peaks near $\lambda \approx -1$, $\mathbf{v}$-prediction and flow matching share the curve $e^{-\lambda/2}$, and EDM's weighting (with the paper's $\sigma\_{\mathrm{data}} = 0.5$) is a bump. (b) The density of $\lambda$ under uniform $t$ on the three paths, and under the logit-normal times of Esser et al. (2024) on the linear path.](img/mdl-diffusion-weightings.svg)
 
 <a id="fig_diffusion-weightings" name="fig_diffusion-weightings"></a>
 
-Which of these weightings are likelihood bounds? Surprisingly, more than one. A weighting that is one below some level $\mu$ and zero above is the bound [Eq. 17.6.11](#eq_diffusion-elbo-continuous) for data noised to log-SNR $\mu$: such data start the path at $\mu$, so only the levels below $\mu$ remain in their bound. A weighting that falls monotonically in $\lambda$ is a positive mixture of such steps. Such an $\mathcal{L}_w$ is therefore the bound for data augmented with Gaussian noise of a random level (Kingma & Gao, 2023). For $w = e^{-\lambda/2}$ the mixing density, $-w'(\mu) = \tfrac12 e^{-\mu/2}$, grows toward low log-SNR, so $\mathbf{v}$-prediction and flow matching are likelihood training of data noised to a random level, mostly a heavy one. They train the coarse structure that survives heavy noise and give the finest detail, which dominates a likelihood, little weight. DDPM's noise loss and EDM's weighting both peak, and they are not bounds of this kind at all.
+Which of these weightings are likelihood bounds? Surprisingly, more than one. A weighting that is one below some level $\mu$ and zero above is the bound [Eq. 17.6.11](#eq_diffusion-elbo-continuous) for data noised to log-SNR $\mu$: such data start the path at $\mu$, so only the levels below $\mu$ remain in their bound. A weighting that falls monotonically in $\lambda$ is a positive mixture of such steps. Such an $\mathcal{L}\_w$ is therefore the bound for data augmented with Gaussian noise of a random level (Kingma & Gao, 2023). For $w = e^{-\lambda/2}$ the mixing density, $-w'(\mu) = \tfrac12 e^{-\mu/2}$, grows toward low log-SNR, so $\mathbf{v}$-prediction and flow matching are likelihood training of data noised to a random level, mostly a heavy one. They train the coarse structure that survives heavy noise and give the finest detail, which dominates a likelihood, little weight. DDPM's noise loss and EDM's weighting both peak, and they are not bounds of this kind at all.
 
 #### The Time Distribution as Importance Sampling <a id="the-time-distribution-as-importance-sampling" name="the-time-distribution-as-importance-sampling"></a>
 
 Training times enter [Eq. 17.6.12](#eq_diffusion-weighted-loss) only through the product $w(\lambda) = 2c\\, p\\, |dt/d\lambda|$. In principle the density of training times and the weighting are separate choices: for $\lambda$ drawn from any density $p(\lambda)$ that covers the range,
 
 $$
-\mathcal{L}_w = \mathbb{E}_{\lambda \sim p}\Big[\frac{w(\lambda)}{2\\, p(\lambda)}\\, \mathbb{E}\big\\|\hat{\boldsymbol\epsilon}_{\boldsymbol\theta}(\mathbf{x}_\lambda, \lambda) - \boldsymbol\epsilon\big\\|^2\Big],
+\mathcal{L}\_w = \mathbb{E}\_{\lambda \sim p}\Big[\frac{w(\lambda)}{2\\, p(\lambda)}\\, \mathbb{E}\big\\|\hat{\boldsymbol\epsilon}\_{\boldsymbol\theta}(\mathbf{x}\_\lambda, \lambda) - \boldsymbol\epsilon\big\\|^2\Big],
 $$
 
-the importance-sampling identity of [Rejection and Importance Sampling](33_chapter_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayes-importance), so $p(\lambda)$ changes only the variance of the estimate. The choice still matters. Uniform $t$ on the linear-$\beta$ VP path spends almost half its draws below $\lambda = -3$ (panel (b) of Figure: Diffusion objectives as weightings of the noise error over the log…), where the bound's integrand is small: $\mathbf{x}_t$ there is nearly the noise itself, and predicting the noise from it is easy. Nichol & Dhariwal (2021) moved to the cosine path for this reason. To estimate the bound itself, they also drew its steps by importance (Exercise [The weights of the bound](#ex_design-space-weights-of-the-bound)).
+the importance-sampling identity of [Rejection and Importance Sampling](33_chapter_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayes-importance), so $p(\lambda)$ changes only the variance of the estimate. The choice still matters. Uniform $t$ on the linear-$\beta$ VP path spends almost half its draws below $\lambda = -3$ (panel (b) of Figure: Diffusion objectives as weightings of the noise error over the log…), where the bound's integrand is small: $\mathbf{x}\_t$ there is nearly the noise itself, and predicting the noise from it is easy. Nichol & Dhariwal (2021) moved to the cosine path for this reason. To estimate the bound itself, they also drew its steps by importance (Exercise [The weights of the bound](#ex_design-space-weights-of-the-bound)).
 
 In practice nobody divides by $p(\lambda)$, so a time distribution is a weighting in disguise. A common one is the *logit-normal* of Esser et al. (2024), $t = 1/(1 + e^{-(m + s n)})$ with $n \sim \mathcal{N}(0, 1)$: the center $m$ moves the times along the path, the spread $s$ sets how tightly they cluster, and $m = 0$ concentrates them around $t = \tfrac12$. Used without division at $m = 0$, it multiplies the weighting of the loss by a bump around the middle of the path.
 
@@ -1609,20 +1609,20 @@ In the columns of Karras et al., who call their own method EDM, three models of 
 | method | training: path, levels, weighting | network output | sampler |
 |---|---|---|---|
 | DDPM | VP, linear $\beta$, $t$ uniform, simple loss | noise | ancestral chain, 1,000 steps |
-| NCSN | $\mathbf{x}_0 + \sigma\boldsymbol\epsilon$, geometric ladder of $\sigma$, weight $\sigma^2$ | score | annealed Langevin dynamics |
+| NCSN | $\mathbf{x}\_0 + \sigma\boldsymbol\epsilon$, geometric ladder of $\sigma$, weight $\sigma^2$ | score | annealed Langevin dynamics |
 | flow matching | linear, $t$ uniform | velocity | Euler or an adaptive ODE solver |
-| EDM | $\log \bar\sigma \sim \mathcal{N}(-1.2, 1.2^2)$, weight $1/c_{\mathrm{out}}^2$ | preconditioned clean image | Heun on the $\rho = 7$ grid |
+| EDM | $\log \bar\sigma \sim \mathcal{N}(-1.2, 1.2^2)$, weight $1/c\_{\mathrm{out}}^2$ | preconditioned clean image | Heun on the $\rho = 7$ grid |
 
 NCSN (Song, 2019) ([Scores Across Noise Levels](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-based-generative-modeling)) never scales the data ($\alpha = 1$), the *variance-exploding* view. EDM works in these coordinates on every path, $\bar{\mathbf{x}} = \mathbf{x}/\alpha$ with noise level $\bar\sigma = \sigma/\alpha$, as `ode_sample` does.
 
-EDM's new column is this parameterization: what the network outputs, and how its input and output are scaled. Two considerations decide it. The first is scale. The network $F$ shares its weights across noise levels, so it should see inputs and produce outputs of unit variance at every level. For data of zero mean and standard deviation $\sigma_{\mathrm{data}}$, the denoiser is
+EDM's new column is this parameterization: what the network outputs, and how its input and output are scaled. Two considerations decide it. The first is scale. The network $F$ shares its weights across noise levels, so it should see inputs and produce outputs of unit variance at every level. For data of zero mean and standard deviation $\sigma\_{\mathrm{data}}$, the denoiser is
 
 $$
 \begin{aligned}
-D(\bar{\mathbf{x}}; \bar\sigma) &= c_{\mathrm{skip}}\\, \bar{\mathbf{x}} + c_{\mathrm{out}}\\, F(c_{\mathrm{in}}\\, \bar{\mathbf{x}};\\, \bar\sigma), \\
-c_{\mathrm{in}} &= \frac{1}{\sqrt{\bar\sigma^2 + \sigma_{\mathrm{data}}^2}}, \quad
-c_{\mathrm{skip}} = \frac{\sigma_{\mathrm{data}}^2}{\bar\sigma^2 + \sigma_{\mathrm{data}}^2}, \\
-c_{\mathrm{out}} &= \frac{\bar\sigma\\, \sigma_{\mathrm{data}}}{\sqrt{\bar\sigma^2 + \sigma_{\mathrm{data}}^2}},
+D(\bar{\mathbf{x}}; \bar\sigma) &= c\_{\mathrm{skip}}\\, \bar{\mathbf{x}} + c\_{\mathrm{out}}\\, F(c\_{\mathrm{in}}\\, \bar{\mathbf{x}};\\, \bar\sigma), \\
+c\_{\mathrm{in}} &= \frac{1}{\sqrt{\bar\sigma^2 + \sigma\_{\mathrm{data}}^2}}, \quad
+c\_{\mathrm{skip}} = \frac{\sigma\_{\mathrm{data}}^2}{\bar\sigma^2 + \sigma\_{\mathrm{data}}^2}, \\
+c\_{\mathrm{out}} &= \frac{\bar\sigma\\, \sigma\_{\mathrm{data}}}{\sqrt{\bar\sigma^2 + \sigma\_{\mathrm{data}}^2}},
 \end{aligned}
 $$
 
@@ -1630,13 +1630,13 @@ $$
 
 <a id="eq_diffusion-edm-precond" name="eq_diffusion-edm-precond"></a>
 
-and trains it on $\\|D - \mathbf{x}_0\\|^2$ with weight $1/c_{\mathrm{out}}^2$, which gives $F$ a unit-variance target too (Exercise [EDM's preconditioning](#ex_design-space-edm-preconditioning) derives the coefficients). At low noise the denoiser passes its input through ($c_{\mathrm{skip}} \to 1$, $c_{\mathrm{out}} \to 0$) and $F$ only corrects it; at high noise the output is $F$'s guess scaled to the data ($c_{\mathrm{skip}} \to 0$, $c_{\mathrm{out}} \to \sigma_{\mathrm{data}}$). For data that are not centered the derivation goes through with the root mean square in place of $\sigma_{\mathrm{data}}$, since every variance in it is then a second moment about zero. Karras et al. use $\sigma_{\mathrm{data}} = 0.5$ for their natural images; we measure the value on our own data below.
+and trains it on $\\|D - \mathbf{x}\_0\\|^2$ with weight $1/c\_{\mathrm{out}}^2$, which gives $F$ a unit-variance target too (Exercise [EDM's preconditioning](#ex_design-space-edm-preconditioning) derives the coefficients). At low noise the denoiser passes its input through ($c\_{\mathrm{skip}} \to 1$, $c\_{\mathrm{out}} \to 0$) and $F$ only corrects it; at high noise the output is $F$'s guess scaled to the data ($c\_{\mathrm{skip}} \to 0$, $c\_{\mathrm{out}} \to \sigma\_{\mathrm{data}}$). For data that are not centered the derivation goes through with the root mean square in place of $\sigma\_{\mathrm{data}}$, since every variance in it is then a second moment about zero. Karras et al. use $\sigma\_{\mathrm{data}} = 0.5$ for their natural images; we measure the value on our own data below.
 
-The scale argument also shows what goes wrong with a bare noise predictor. It turns its output into a clean image by dividing by the signal coefficient, $\hat{\mathbf{x}}_0 = (\mathbf{x}_t - \sigma_t \hat{\boldsymbol\epsilon})/\alpha_t$, and on the VP path $\alpha_1 \approx 0.007$, so near pure noise the division magnifies the noise error about 150-fold. The noise loss, nearly satisfied there by copying the input, has no reason to push its error below the one part in 150 that the division needs. EDM never divides by a small number.
+The scale argument also shows what goes wrong with a bare noise predictor. It turns its output into a clean image by dividing by the signal coefficient, $\hat{\mathbf{x}}\_0 = (\mathbf{x}\_t - \sigma\_t \hat{\boldsymbol\epsilon})/\alpha\_t$, and on the VP path $\alpha\_1 \approx 0.007$, so near pure noise the division magnifies the noise error about 150-fold. The noise loss, nearly satisfied there by copying the input, has no reason to push its error below the one part in 150 that the division needs. EDM never divides by a small number.
 
-The second consideration is what a finite network can represent. An image lies near a set of much lower dimension than its pixel count, while the noise fills every dimension. At high noise, where the network must produce a whole image from little signal, the clean image is the easier output, and there $c_{\mathrm{skip}} \to 0$ and $F$ predicts a scaled clean image; at low noise $F$ predicts a multiple of the noise, a small correction to its input. Li & He (2026) take this argument to its limit: transformers on large pixel patches fail at predicting the noise or the velocity and work at predicting the clean image.
+The second consideration is what a finite network can represent. An image lies near a set of much lower dimension than its pixel count, while the noise fills every dimension. At high noise, where the network must produce a whole image from little signal, the clean image is the easier output, and there $c\_{\mathrm{skip}} \to 0$ and $F$ predicts a scaled clean image; at low noise $F$ predicts a multiple of the noise, a small correction to its input. Li & He (2026) take this argument to its limit: transformers on large pixel patches fail at predicting the noise or the velocity and work at predicting the clean image.
 
-`EDM` wraps a network $F(\mathbf{x}, t)$ in this preconditioning in the coordinates of a path ($c_{\mathrm{in}} \bar{\mathbf{x}} = \mathbf{x}/n$ with $n^2 = \sigma^2 + \alpha^2 \sigma_{\mathrm{data}}^2$, finite even at $\alpha = 0$) and predicts the clean image; `edm_loss` draws the log-normal levels and applies the weight. Karras et al. also feed the network the noise level as $\tfrac14 \log \bar\sigma$. Our `EDM` passes the path's time $t$, like every other model of this chapter, so that the comparisons below change only the output.
+`EDM` wraps a network $F(\mathbf{x}, t)$ in this preconditioning in the coordinates of a path ($c\_{\mathrm{in}} \bar{\mathbf{x}} = \mathbf{x}/n$ with $n^2 = \sigma^2 + \alpha^2 \sigma\_{\mathrm{data}}^2$, finite even at $\alpha = 0$) and predicts the clean image; `edm_loss` draws the log-normal levels and applies the weight. Karras et al. also feed the network the noise level as $\tfrac14 \log \bar\sigma$. Our `EDM` passes the path's time $t$, like every other model of this chapter, so that the comparisons below change only the output.
 
 <a id="design-space-edm-s-table" name="design-space-edm-s-table"></a>
 
@@ -1689,9 +1689,9 @@ for s in (0.1, 0.3, 0.5, 1.0, 2.0):
 
 The image power falls by three orders of magnitude from one to fourteen cycles per image. Noise at $\sigma = 0.1$ stays below it everywhere, $\sigma = 0.3$ hides the rings from about 9 cycles per image outward, and $\sigma = 1$ from about 4. Adding noise is thus a low-pass filter whose cutoff falls as $\sigma$ grows, and sampling runs from coarse to fine: the high-noise steps decide a garment's silhouette, the last steps its texture (Dieleman, 2024).
 
-The same view explains why a schedule depends on the resolution. At $56 \times 56$ with the same per-pixel noise, averaging each $2 \times 2$ block recovers the $28 \times 28$ image while the four noise values average to variance $\sigma^2/4$: for the coarse structure the signal-to-noise ratio has grown fourfold, and a schedule tuned at one resolution is too easy at a higher one. Hoogeboom et al. (2023) shift $\lambda_t$ down by the logarithm of the ratio of pixel counts (Exercise [Resolution and the schedule](#ex_design-space-resolution-schedule), Figure: Noise schedules on the log-SNR clock: $\lambda_t$ against $t$ for the…).
+The same view explains why a schedule depends on the resolution. At $56 \times 56$ with the same per-pixel noise, averaging each $2 \times 2$ block recovers the $28 \times 28$ image while the four noise values average to variance $\sigma^2/4$: for the coarse structure the signal-to-noise ratio has grown fourfold, and a schedule tuned at one resolution is too easy at a higher one. Hoogeboom et al. (2023) shift $\lambda\_t$ down by the logarithm of the ratio of pixel counts (Exercise [Resolution and the schedule](#ex_design-space-resolution-schedule), Figure: Noise schedules on the log-SNR clock: $\lambda\_t$ against $t$ for the…).
 
-![Noise schedules on the log-SNR clock: $\lambda_t$ against $t$ for the linear-$\beta$ VP, cosine and linear paths, and the cosine path shifted for four times the side length ($\lambda_t - \log 16$). The VP path ends at $\lambda \approx -10$, the others at $-\infty$. The band marks the log-SNR at which noise hides the image above 6 cycles per image on Fashion-MNIST.](img/mdl-diffusion-schedules.svg)
+![Noise schedules on the log-SNR clock: $\lambda\_t$ against $t$ for the linear-$\beta$ VP, cosine and linear paths, and the cosine path shifted for four times the side length ($\lambda\_t - \log 16$). The VP path ends at $\lambda \approx -10$, the others at $-\infty$. The band marks the log-SNR at which noise hides the image above 6 cycles per image on Fashion-MNIST.](img/mdl-diffusion-schedules.svg)
 
 <a id="fig_diffusion-schedules" name="fig_diffusion-schedules"></a>
 
@@ -1709,7 +1709,7 @@ We can now test the choices on images, one at a time. The base is the recipe of 
 | `t at EDM's levels` | EDM's log-normal noise levels, a control for the next row |
 | `EDM, clean image` | EDM's preconditioned clean image, with its levels and weight |
 
-Each model is an unconditional 64-channel `d2l.UNet`, trained for 5,000 updates, a third of the budget of [Section 17.4](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-images), from two seeds; the base, the control and EDM, whose comparison is the hardest to read, get four. All are sampled from the same 5,000 noise images by Heun's method and scored by the Fréchet distance (FD) against 5,000 test images. The sampler raises a question of fairness. EDM's own paper samples on its $\rho = 7$ grid, but for a model trained with uniform times [Section 17.5](#sec_diffusion-samplers) found that grid no better than the linear one at this budget. It may still suit a model trained at EDM's levels, which the control row lets us check. A comparison on one grid could thus favor one recipe, so every model is sampled on both, EDM's grid (49 evaluations) and the linear grid (48). The cell first measures the pixels, for EDM's $\sigma_{\mathrm{data}}$, and the floor of [A Reference Value for the Fréchet Distance](23_chapter_diffusion-models-02-sampling-by-integration.md#subsec_diffusion-fd-reference), the FD between two sets of real images.
+Each model is an unconditional 64-channel `d2l.UNet`, trained for 5,000 updates, a third of the budget of [Section 17.4](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-images), from two seeds; the base, the control and EDM, whose comparison is the hardest to read, get four. All are sampled from the same 5,000 noise images by Heun's method and scored by the Fréchet distance (FD) against 5,000 test images. The sampler raises a question of fairness. EDM's own paper samples on its $\rho = 7$ grid, but for a model trained with uniform times [Section 17.5](#sec_diffusion-samplers) found that grid no better than the linear one at this budget. It may still suit a model trained at EDM's levels, which the control row lets us check. A comparison on one grid could thus favor one recipe, so every model is sampled on both, EDM's grid (49 evaluations) and the linear grid (48). The cell first measures the pixels, for EDM's $\sigma\_{\mathrm{data}}$, and the floor of [A Reference Value for the Fréchet Distance](23_chapter_diffusion-models-02-sampling-by-integration.md#subsec_diffusion-fd-reference), the FD between two sets of real images.
 
 <a id="design-space-a-recipe-ablation" name="design-space-a-recipe-ablation"></a>
 
@@ -1828,7 +1828,7 @@ At $t = \tfrac12$, where most of its training times fall, the logit-normal model
 
 For a new model, three design rules emerge from our analysis:
 
-1. **Choose a well-conditioned target on a path that reaches pure noise ($\alpha_1 = 0$):** Velocity prediction on the linear path, $\mathbf{v}$-prediction on the cosine path, and EDM preconditioning remain well scaled at both ends of $[0, 1]$, whereas bare noise prediction divides by $\alpha_t \to 0$ when reconstructing $\hat{\mathbf{x}}_0$ at high noise.
+1. **Choose a well-conditioned target on a path that reaches pure noise ($\alpha\_1 = 0$):** Velocity prediction on the linear path, $\mathbf{v}$-prediction on the cosine path, and EDM preconditioning remain well scaled at both ends of $[0, 1]$, whereas bare noise prediction divides by $\alpha\_t \to 0$ when reconstructing $\hat{\mathbf{x}}\_0$ at high noise.
 2. **Place training levels where spatial structure forms:** For $28 \times 28$ images, uniform $t$ or a logit-normal shifted toward low noise ($m \lt  0$) outperforms a $t = 0.5$-centered logit-normal; as image resolution increases by a factor $r$, shift log-SNR downward by $\log r^2$ ([Noise Levels and Image Scales](#subsec_diffusion-design-space-scales)).
 3. **Choose the loss weighting for the samples, not for the bound:** The weighting $w(\lambda) \equiv 1$ trains the likelihood bound and spends much of its effort on low-noise fine detail. Weightings that discount high log-SNR, such as $w(\lambda) = e^{-\lambda/2}$ (flow matching and $\mathbf{v}$-prediction), are the ones that have given good image samples in practice (Kingma & Gao, 2023). On our mixture the bound weighting did not even give the small network its best flow likelihood.
 
@@ -1836,40 +1836,40 @@ The chapter's default, velocity regression on the linear path with uniform $t$ i
 
 ### Summary <a id="summary-6" name="summary-6"></a>
 
-Reversing the forward noising chain defines a latent-variable model whose negative log-likelihood is bounded by the ELBO, a sum of noise-prediction errors weighted by half the per-step log-SNR drop $\tfrac12(\lambda_{k-1} - \lambda_k)$, with continuous-time limit $\frac12 \int \mathbb{E}\\|\boldsymbol\epsilon - \hat{\boldsymbol\epsilon}_{\boldsymbol\theta}\\|^2\\, d\lambda$. More generally, every standard diffusion and flow-matching objective can be written in log-SNR coordinates as $\mathcal{L}_w = \frac12 \int w(\lambda)\\, \mathbb{E}\\|\hat{\boldsymbol\epsilon}_{\boldsymbol\theta} - \boldsymbol\epsilon\\|^2\\, d\lambda$, where monotonically decreasing weightings $w(\lambda)$ correspond to likelihood bounds on noise-augmented data; in particular, flow matching on the linear path and $\mathbf{v}$-prediction on the cosine path share $w(\lambda) \propto e^{-\lambda/2}$. On the three-mode mixture, a trained network matches the exact oracle's negative log-likelihood within $0.005$ nats under both the continuous ELBO and the probability-flow ODE change-of-variables formula, while under constrained capacity $w(\lambda) \equiv 1$ yields a tighter ELBO whereas unweighted noise regression yields better flow likelihoods and fewer stray samples. Finally, EDM preconditioning scales network inputs, skip connections, and targets to unit variance across noise levels, and because white noise acts as a low-pass filter on natural images, increasing image resolution by a factor $r$ requires shifting the log-SNR schedule downward by $2 \log r$.
+Reversing the forward noising chain defines a latent-variable model whose negative log-likelihood is bounded by the ELBO, a sum of noise-prediction errors weighted by half the per-step log-SNR drop $\tfrac12(\lambda\_{k-1} - \lambda\_k)$, with continuous-time limit $\frac12 \int \mathbb{E}\\|\boldsymbol\epsilon - \hat{\boldsymbol\epsilon}\_{\boldsymbol\theta}\\|^2\\, d\lambda$. More generally, every standard diffusion and flow-matching objective can be written in log-SNR coordinates as $\mathcal{L}\_w = \frac12 \int w(\lambda)\\, \mathbb{E}\\|\hat{\boldsymbol\epsilon}\_{\boldsymbol\theta} - \boldsymbol\epsilon\\|^2\\, d\lambda$, where monotonically decreasing weightings $w(\lambda)$ correspond to likelihood bounds on noise-augmented data; in particular, flow matching on the linear path and $\mathbf{v}$-prediction on the cosine path share $w(\lambda) \propto e^{-\lambda/2}$. On the three-mode mixture, a trained network matches the exact oracle's negative log-likelihood within $0.005$ nats under both the continuous ELBO and the probability-flow ODE change-of-variables formula, while under constrained capacity $w(\lambda) \equiv 1$ yields a tighter ELBO whereas unweighted noise regression yields better flow likelihoods and fewer stray samples. Finally, EDM preconditioning scales network inputs, skip connections, and targets to unit variance across noise levels, and because white noise acts as a low-pass filter on natural images, increasing image resolution by a factor $r$ requires shifting the log-SNR schedule downward by $2 \log r$.
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
-1. <a id="ex_design-space-weights-of-the-bound" name="ex_design-space-weights-of-the-bound"></a>[code] **The weights of the bound.** ● Let $\omega_k$ be the weight in [Eq. 17.6.10](#eq_diffusion-lt-eps).
-    1. Compute $\omega_k$ for $\nu_k = \beta_k$ and for $\nu_k = \tilde\beta_k$ at every step $k = 2, \ldots, 1000$ of the VP chain and plot both on a logarithmic axis. What fraction of $\sum_k \omega_k$ lies on the steps $k \le 20$ for each choice? What fraction does the simple loss put there?
-    1. Evaluate the chain's bound [Eq. 17.6.4](#eq_diffusion-elbo-terms) on the mixture with the exact noise predictor, $\nu_k = \tilde\beta_k$, and the reconstruction term of the text at the noise level of step 1. Compare it with the true negative log-likelihood and with the continuous bound of the text. By the two-step example of the text, which steps would you expect to contribute most of the excess, and why?
-    1. A minibatch estimate of the chain's bound draws $k$ uniformly. Nichol & Dhariwal (2021) instead draw $k$ with probability $p_k$ proportional to the root mean square of the per-sample value of $L_{k-1}$ and divide the drawn term by $p_k$. Why does this reduce the variance of the estimate? Which steps would such a sampler draw most often on the mixture?
+1. <a id="ex_design-space-weights-of-the-bound" name="ex_design-space-weights-of-the-bound"></a>[code] **The weights of the bound.** ● Let $\omega\_k$ be the weight in [Eq. 17.6.10](#eq_diffusion-lt-eps).
+    1. Compute $\omega\_k$ for $\nu\_k = \beta\_k$ and for $\nu\_k = \tilde\beta\_k$ at every step $k = 2, \ldots, 1000$ of the VP chain and plot both on a logarithmic axis. What fraction of $\sum\_k \omega\_k$ lies on the steps $k \le 20$ for each choice? What fraction does the simple loss put there?
+    1. Evaluate the chain's bound [Eq. 17.6.4](#eq_diffusion-elbo-terms) on the mixture with the exact noise predictor, $\nu\_k = \tilde\beta\_k$, and the reconstruction term of the text at the noise level of step 1. Compare it with the true negative log-likelihood and with the continuous bound of the text. By the two-step example of the text, which steps would you expect to contribute most of the excess, and why?
+    1. A minibatch estimate of the chain's bound draws $k$ uniformly. Nichol & Dhariwal (2021) instead draw $k$ with probability $p\_k$ proportional to the root mean square of the per-sample value of $L\_{k-1}$ and divide the drawn term by $p\_k$. Why does this reduce the variance of the estimate? Which steps would such a sampler draw most often on the mixture?
 1. <a id="ex_design-space-implied-weighting" name="ex_design-space-implied-weighting"></a>**The implied weighting.** Use [Eq. 17.6.12](#eq_diffusion-weighted-loss).
-    1. Show that the velocity loss on the linear path with $t$ uniform has $w(\lambda) \propto e^{-\lambda/2}$, and that the $\mathbf{v}$-loss on the cosine path $\alpha_t = \cos\frac{\pi t}{2}$, $\sigma_t = \sin\frac{\pi t}{2}$ has the same weighting.
+    1. Show that the velocity loss on the linear path with $t$ uniform has $w(\lambda) \propto e^{-\lambda/2}$, and that the $\mathbf{v}$-loss on the cosine path $\alpha\_t = \cos\frac{\pi t}{2}$, $\sigma\_t = \sin\frac{\pi t}{2}$ has the same weighting.
     1. Show that the noise loss on the cosine path with $t$ uniform has $w(\lambda) \propto \mathrm{sech}(\lambda/2)$, and compute $w$ for the noise loss and the $\mathbf{v}$-loss on the linear-$\beta$ VP path `vp`.
     1. Which of these weightings are monotone in $\lambda$? Which noise levels does the noise loss on the VP path downweight relative to the $\mathbf{v}$-loss on the same path, and by what factor at its last step?
     1. (Code.) By the first part, the $\mathbf{v}$-loss on the cosine path and the velocity loss on the linear path are one objective, yet the comparison of the text trains two different networks with them. Evaluate the two first-seed models of the comparison at single noise levels, as the last cell of the comparison does, after converting both outputs to noise predictions at the same $\lambda$ with `make_pred`. At which levels do they differ? The two paths feed the network the same point at different scales: which scale does each path's input have at $t = 1/2$, and how could the difference explain what you see?
 1. <a id="ex_design-space-hutchinson" name="ex_design-space-hutchinson"></a>[code] **Likelihoods in many dimensions.** ● In $d$ dimensions the exact divergence in `pf_nll` takes $d$ forward-mode derivatives per evaluation. Replace it by the Hutchinson trace estimate $\mathbf{r}^\top (\partial \mathbf{u}/\partial \mathbf{x})\\, \mathbf{r}$ of [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf) with one Rademacher vector $\mathbf{r}$ per step, which takes one derivative (Grathwohl et al., 2018).
     1. Show that the resulting estimate of $\log p$ is unbiased. The variance of one probe is derived in the first part of Exercise [Variance of the Hutchinson estimator](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#ex_mdl-odes-solvers-hutchinson-variance) of [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf); measure the standard deviation of the estimate per point on the mixture, and compare it with the gap of a few thousandths of a nat between the trained network and the exact field. How many probes per step, or how many points, does resolving that gap take?
     1. Apply the estimate to the base model of the comparison (the velocity on the linear path) on 100 test images, after adding uniform noise of the width of one gray level, $2/255$, to each pixel. Report the result in bits per dimension, $\big(-\log p(\mathbf{x})/d + \log 127.5\big)/\log 2$, which counts the bits per pixel of the 8-bit image. A density that is uniform over the 256 gray levels scores exactly 8 bits; a working model scores far less, a few bits or fewer, and a value near or above 8 usually means a missing $\log 127.5$ or a sign error. What would 15,000 updates change?
-1. <a id="ex_design-space-resolution-schedule" name="ex_design-space-resolution-schedule"></a>**Resolution and the schedule.** Write $\mathrm{SNR}_t = \alpha_t^2/\sigma_t^2$ for data with unit variance per pixel.
-    1. Show that multiplying the data by a constant $\kappa$ multiplies the ratio of signal to noise variance in $\mathbf{x}_t$ by $\kappa^2$ at every $t$.
-    1. Upsample each image to $28 r \times 28 r$ pixels by repeating every pixel in an $r \times r$ block, and noise the large image with the same schedule. Show that averaging the noisy image over the blocks gives the original image at the ratio $r^2\\, \mathrm{SNR}_t$.
-    1. For $r = 32$, an $896 \times 896$ image, compute $r^2\\, \mathrm{SNR}_1$ for `vp`, and find the time of the $28 \times 28$ path with the same ratio. What does the result imply for an $896 \times 896$ model trained with this schedule, whose sampler starts from pure noise?
-    1. Which shift of $\lambda_t$ lets the averaged large image pass through the same ratios as the $28 \times 28$ model? Compare it with the shift of Hoogeboom et al. (2023).
-    1. (Code.) Upsample Fashion-MNIST to $56 \times 56$ by repeating pixels, and train the base recipe of the comparison on it twice, once on the linear path and once with $\lambda_t$ shifted by $-\log 4$, from two seeds each. Does the shift help by more than the seed spread, as the fourth part leads you to expect?
+1. <a id="ex_design-space-resolution-schedule" name="ex_design-space-resolution-schedule"></a>**Resolution and the schedule.** Write $\mathrm{SNR}\_t = \alpha\_t^2/\sigma\_t^2$ for data with unit variance per pixel.
+    1. Show that multiplying the data by a constant $\kappa$ multiplies the ratio of signal to noise variance in $\mathbf{x}\_t$ by $\kappa^2$ at every $t$.
+    1. Upsample each image to $28 r \times 28 r$ pixels by repeating every pixel in an $r \times r$ block, and noise the large image with the same schedule. Show that averaging the noisy image over the blocks gives the original image at the ratio $r^2\\, \mathrm{SNR}\_t$.
+    1. For $r = 32$, an $896 \times 896$ image, compute $r^2\\, \mathrm{SNR}\_1$ for `vp`, and find the time of the $28 \times 28$ path with the same ratio. What does the result imply for an $896 \times 896$ model trained with this schedule, whose sampler starts from pure noise?
+    1. Which shift of $\lambda\_t$ lets the averaged large image pass through the same ratios as the $28 \times 28$ model? Compare it with the shift of Hoogeboom et al. (2023).
+    1. (Code.) Upsample Fashion-MNIST to $56 \times 56$ by repeating pixels, and train the base recipe of the comparison on it twice, once on the linear path and once with $\lambda\_t$ shifted by $-\log 4$, from two seeds each. Does the shift help by more than the seed spread, as the fourth part leads you to expect?
 1. <a id="ex_design-space-forward-posterior" name="ex_design-space-forward-posterior"></a>**The forward posterior.** Derive [Eq. 17.6.5](#eq_diffusion-posterior).
     1. Write
 
-       $$q(\mathbf{x}_{k-1} \mid \mathbf{x}_k, \mathbf{x}_0) \propto q(\mathbf{x}_k \mid \mathbf{x}_{k-1})\\, q(\mathbf{x}_{k-1} \mid \mathbf{x}_0)$$
+       $$q(\mathbf{x}\_{k-1} \mid \mathbf{x}\_k, \mathbf{x}\_0) \propto q(\mathbf{x}\_k \mid \mathbf{x}\_{k-1})\\, q(\mathbf{x}\_{k-1} \mid \mathbf{x}\_0)$$
 
-       as a product of two Gaussians in $\mathbf{x}_{k-1}$, add their precisions, and combine their means in proportion to precision.
-    1. Show that $\tilde\beta_k \le \beta_k$, with equality only if $\sigma_{k-1}^2 = 1$. Where in the chain is $\tilde\beta_k$ much smaller than $\beta_k$?
-    1. In the two-step example of the text, let the data be $\mathcal{N}(0, a^2)$. Show that the variance $\nu_2$ that minimizes the bound is $\mathrm{Var}(x_1 \mid x_2)$, and that it equals $\tilde\beta_2$ as $a \to 0$ and $\beta_2$ at $a = 1$, the two choices of Ho (2020).
-1. <a id="ex_design-space-edm-preconditioning" name="ex_design-space-edm-preconditioning"></a>**EDM's preconditioning.** ● Let $\mathbf{x}_0$ have zero mean and per-coordinate variance $\sigma_{\mathrm{data}}^2$, independent of the noise.
-    1. Choose $c_{\mathrm{in}}$ so that the input $c_{\mathrm{in}}(\mathbf{x}_0 + \bar\sigma\boldsymbol\epsilon)$ of $F$ has unit variance. Writing the training target of $F$ as $(\mathbf{x}_0 - c_{\mathrm{skip}}\\, \bar{\mathbf{x}})/c_{\mathrm{out}}$, choose $c_{\mathrm{skip}}$ to minimize its variance, and then $c_{\mathrm{out}}$ to make that variance one. Check the result against [Eq. 17.6.13](#eq_diffusion-edm-precond). Repeat with second moments in place of variances for data whose mean is not zero, and show that $\sigma_{\mathrm{data}}$ becomes the root mean square.
-    1. Show that the loss $\\|D - \mathbf{x}_0\\|^2 / c_{\mathrm{out}}^2$ is $\\|F - \textrm{target}\\|^2$, and that, written as a noise loss, it is the noise error times $(e^{-\lambda} + \sigma_{\mathrm{data}}^2)/\sigma_{\mathrm{data}}^2$.
-    1. With $\log \bar\sigma \sim \mathcal{N}(-1.2, 1.2^2)$, show that EDM's weighting is $w(\lambda) \propto \mathcal{N}(\lambda; 2.4, 2.4^2)\\, (e^{-\lambda} + \sigma_{\mathrm{data}}^2)$. Where is its peak? Kingma & Gao (2023) make it monotone by holding it at its peak value for all $\lambda$ below the peak. By the theorem of the text, what does the change make of EDM's objective?
+       as a product of two Gaussians in $\mathbf{x}\_{k-1}$, add their precisions, and combine their means in proportion to precision.
+    1. Show that $\tilde\beta\_k \le \beta\_k$, with equality only if $\sigma\_{k-1}^2 = 1$. Where in the chain is $\tilde\beta\_k$ much smaller than $\beta\_k$?
+    1. In the two-step example of the text, let the data be $\mathcal{N}(0, a^2)$. Show that the variance $\nu\_2$ that minimizes the bound is $\mathrm{Var}(x\_1 \mid x\_2)$, and that it equals $\tilde\beta\_2$ as $a \to 0$ and $\beta\_2$ at $a = 1$, the two choices of Ho (2020).
+1. <a id="ex_design-space-edm-preconditioning" name="ex_design-space-edm-preconditioning"></a>**EDM's preconditioning.** ● Let $\mathbf{x}\_0$ have zero mean and per-coordinate variance $\sigma\_{\mathrm{data}}^2$, independent of the noise.
+    1. Choose $c\_{\mathrm{in}}$ so that the input $c\_{\mathrm{in}}(\mathbf{x}\_0 + \bar\sigma\boldsymbol\epsilon)$ of $F$ has unit variance. Writing the training target of $F$ as $(\mathbf{x}\_0 - c\_{\mathrm{skip}}\\, \bar{\mathbf{x}})/c\_{\mathrm{out}}$, choose $c\_{\mathrm{skip}}$ to minimize its variance, and then $c\_{\mathrm{out}}$ to make that variance one. Check the result against [Eq. 17.6.13](#eq_diffusion-edm-precond). Repeat with second moments in place of variances for data whose mean is not zero, and show that $\sigma\_{\mathrm{data}}$ becomes the root mean square.
+    1. Show that the loss $\\|D - \mathbf{x}\_0\\|^2 / c\_{\mathrm{out}}^2$ is $\\|F - \textrm{target}\\|^2$, and that, written as a noise loss, it is the noise error times $(e^{-\lambda} + \sigma\_{\mathrm{data}}^2)/\sigma\_{\mathrm{data}}^2$.
+    1. With $\log \bar\sigma \sim \mathcal{N}(-1.2, 1.2^2)$, show that EDM's weighting is $w(\lambda) \propto \mathcal{N}(\lambda; 2.4, 2.4^2)\\, (e^{-\lambda} + \sigma\_{\mathrm{data}}^2)$. Where is its peak? Kingma & Gao (2023) make it monotone by holding it at its peak value for all $\lambda$ below the peak. By the theorem of the text, what does the change make of EDM's objective?
 
 [Discussions](https://d2l.discourse.group/t/36891)
 

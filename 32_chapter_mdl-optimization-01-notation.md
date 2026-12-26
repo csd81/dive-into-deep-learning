@@ -17,24 +17,24 @@ Symbols of the optimization chapter. A star $\star$ marks an optimum and an aste
 |:--|:--|
 | $f$, $\ell(\mathbf{w})$ | objective; training loss as a function of the weights |
 | $\mathbf{x}^\star$, $f^\star$ | a minimizer and the minimum value |
-| $\nabla f$, $\nabla^2 f$, $\mathbf{g}_k$ | gradient, Hessian; the gradient (or a stochastic gradient) used at step $k$ |
+| $\nabla f$, $\nabla^2 f$, $\mathbf{g}\_k$ | gradient, Hessian; the gradient (or a stochastic gradient) used at step $k$ |
 | $L$, $\mu$ | smoothness and strong-convexity constants, $\mu\mathbf{I} \preceq \nabla^2 f \preceq L\mathbf{I}$ |
-| $\kappa = L/\mu$; $\kappa(\mathbf{A})$ | condition number of the problem; of a matrix, $\sigma_{\max}(\mathbf{A})/\sigma_{\min}(\mathbf{A})$ |
-| $\lambda_i$, $\lambda_{\max}(\mathbf{A})$ | eigenvalues of a Hessian or of a quadratic's matrix $\mathbf{A}$ |
+| $\kappa = L/\mu$; $\kappa(\mathbf{A})$ | condition number of the problem; of a matrix, $\sigma\_{\max}(\mathbf{A})/\sigma\_{\min}(\mathbf{A})$ |
+| $\lambda\_i$, $\lambda\_{\max}(\mathbf{A})$ | eigenvalues of a Hessian or of a quadratic's matrix $\mathbf{A}$ |
 | $\eta$, $\beta$ | step size (learning rate); momentum coefficient |
 | $k$, $t$ | iteration index; optimizer step in the adaptive methods |
 | $\epsilon$ | target accuracy; in Adam, the constant that keeps a division finite |
 | $n$, $d$, $\mathcal{B}$, $b$ | number of examples; number of variables; a minibatch and its size |
 | $\boldsymbol{\Sigma}$ | covariance of a per-example gradient |
-| $\mathbf{m}_t$, $\mathbf{v}_t$; $\beta_1$, $\beta_2$ | Adam's first- and second-moment estimates; their decay rates |
+| $\mathbf{m}\_t$, $\mathbf{v}\_t$; $\beta\_1$, $\beta\_2$ | Adam's first- and second-moment estimates; their decay rates |
 | $\mathbf{P}$ | preconditioner: the step is $-\eta\\,\mathbf{P}^{-1}\mathbf{g}$ |
-| $g_i$, $h_j$ | inequality constraints $g_i(\mathbf{x}) \le 0$; equality constraints $h_j(\mathbf{x}) = 0$ |
+| $g\_i$, $h\_j$ | inequality constraints $g\_i(\mathbf{x}) \le 0$; equality constraints $h\_j(\mathbf{x}) = 0$ |
 | $\lambda$, $\nu$ | multipliers of inequality and equality constraints; $\lambda$ also weights the decay term $\tfrac{\lambda}{2}\\|\mathbf{w}\\|^2$ |
 | $\mathcal{L}$, $q$ | Lagrangian; dual function |
 | $p^\star$, $d^\star$ | optimal values of the primal and the dual problem |
 | $f^\ast$ | convex conjugate of $f$ |
-| $\Pi_C$, $\mathrm{prox}_\psi$ | Euclidean projection onto a set $C$; proximal operator of $\psi$ |
-| $u$, $\varepsilon_{\mathrm{mach}}$ | unit roundoff and machine epsilon of a floating-point format, $u = \varepsilon_{\mathrm{mach}}/2$ |
+| $\Pi\_C$, $\mathrm{prox}\_\psi$ | Euclidean projection onto a set $C$; proximal operator of $\psi$ |
+| $u$, $\varepsilon\_{\mathrm{mach}}$ | unit roundoff and machine epsilon of a floating-point format, $u = \varepsilon\_{\mathrm{mach}}/2$ |
 
 ## Gradient Descent and Curvature <a id="sec_mdl-gradient-based-optimization" name="sec_mdl-gradient-based-optimization"></a>
 
@@ -58,7 +58,7 @@ The culprit is curvature. A step short enough to stay safe along the steep
 $y$-axis creeps along the flat $x$-axis. Even the best fixed learning rate
 needs $69$ iterations to shrink the error by a factor of $10^6$ (six digits of
 accuracy). Stretch the curvature ratio to $1000$—our chapter's running example
-$\tfrac12(x_1^2 + 1000\\,x_2^2)$—and gradient descent needs $6{,}908$ steps.
+$\tfrac12(x\_1^2 + 1000\\,x\_2^2)$—and gradient descent needs $6{,}908$ steps.
 Adding momentum brings that count down to $315$. We will work by hand on the
 gentler bowl, whose Hessian $\mathrm{diag}(1, 10)$ keeps every number easy to
 check, and quote the corresponding counts for the stiffer running example.
@@ -122,7 +122,7 @@ differentiable at $\mathbf{x}$ with $\nabla f(\mathbf{x}) \neq \mathbf{0}$.*
 
 $$
 \begin{aligned}
-\min_{\\|\mathbf{d}\\| = 1} \nabla f(\mathbf{x})^\top \mathbf{d} &= -\\|\nabla f(\mathbf{x})\\|, \\
+\min\_{\\|\mathbf{d}\\| = 1} \nabla f(\mathbf{x})^\top \mathbf{d} &= -\\|\nabla f(\mathbf{x})\\|, \\
 \textrm{attained only at }\mathbf{d} &= -\frac{\nabla f(\mathbf{x})}{\\|\nabla f(\mathbf{x})\\|}.
 \end{aligned}
 $$
@@ -187,7 +187,7 @@ turn to next.
 size** (or learning rate) $\eta \gt  0$:
 
 $$
-\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\\, \nabla f(\mathbf{x}_k).
+\mathbf{x}\_{k+1} = \mathbf{x}\_k - \eta\\, \nabla f(\mathbf{x}\_k).
 $$
 
 <p align="right">(35.1.2)</p>
@@ -195,10 +195,10 @@ $$
 <a id="eq_mdl-opt-gd-step" name="eq_mdl-opt-gd-step"></a>
 
 Throughout this section, $k$ indexes iterations and we abbreviate
-$\mathbf{g}_k = \nabla f(\mathbf{x}_k)$. The first-order Taylor expansion
-justified the direction $-\mathbf{g}_k$, but it says nothing about how far to
+$\mathbf{g}\_k = \nabla f(\mathbf{x}\_k)$. The first-order Taylor expansion
+justified the direction $-\mathbf{g}\_k$, but it says nothing about how far to
 trust it: once the iterate moves far enough that the gradient changes
-significantly, $\mathbf{g}_k$ no longer describes $f$. To certify a finite step
+significantly, $\mathbf{g}\_k$ no longer describes $f$. To certify a finite step
 size, we need a bound on how fast the gradient can vary.
 
 **Definition ($L$-smoothness).** A differentiable function $f$ is
@@ -249,7 +249,7 @@ linear decrease wins; at $\eta = 2/L$, the two terms exactly cancel.
 [Eq. 35.1.2](#eq_mdl-opt-gd-step) satisfies*
 
 $$
-f(\mathbf{x}_{k+1}) \\;\le\\; f(\mathbf{x}_k) - \eta \left(1 - \tfrac{L\eta}{2}\right) \\|\mathbf{g}_k\\|^2.
+f(\mathbf{x}\_{k+1}) \\;\le\\; f(\mathbf{x}\_k) - \eta \left(1 - \tfrac{L\eta}{2}\right) \\|\mathbf{g}\_k\\|^2.
 $$
 
 <p align="right">(35.1.5)</p>
@@ -257,9 +257,9 @@ $$
 <a id="eq_mdl-opt-descent-lemma" name="eq_mdl-opt-descent-lemma"></a>
 
 *In particular, $f$ strictly decreases whenever $0 \lt  \eta \lt  2/L$ and
-$\mathbf{g}_k \neq \mathbf{0}$. The guaranteed decrease is maximized at
+$\mathbf{g}\_k \neq \mathbf{0}$. The guaranteed decrease is maximized at
 $\eta = 1/L$, where
-$f(\mathbf{x}_{k+1}) \le f(\mathbf{x}_k) - \tfrac{1}{2L}\\|\mathbf{g}_k\\|^2$.*
+$f(\mathbf{x}\_{k+1}) \le f(\mathbf{x}\_k) - \tfrac{1}{2L}\\|\mathbf{g}\_k\\|^2$.*
 
 **Proof.** We first establish the quadratic ceiling
 [Eq. 35.1.4](#eq_mdl-opt-quadratic-ceiling). Restrict $f$ to the line segment
@@ -272,23 +272,23 @@ Lipschitz condition [Eq. 35.1.3](#eq_mdl-opt-smoothness) yields
 $$
 \begin{aligned}
 f(\mathbf{y}) - f(\mathbf{x}) &- \nabla f(\mathbf{x})^\top (\mathbf{y}-\mathbf{x}) \\
-&= \int_0^1 \big(\nabla f(\mathbf{x} + t(\mathbf{y}-\mathbf{x})) - \nabla f(\mathbf{x})\big)^\top (\mathbf{y}-\mathbf{x})\\, dt \\
-&\le \int_0^1 L\\,t\\, \\|\mathbf{y}-\mathbf{x}\\|^2\\, dt = \tfrac{L}{2}\\|\mathbf{y}-\mathbf{x}\\|^2.
+&= \int\_0^1 \big(\nabla f(\mathbf{x} + t(\mathbf{y}-\mathbf{x})) - \nabla f(\mathbf{x})\big)^\top (\mathbf{y}-\mathbf{x})\\, dt \\
+&\le \int\_0^1 L\\,t\\, \\|\mathbf{y}-\mathbf{x}\\|^2\\, dt = \tfrac{L}{2}\\|\mathbf{y}-\mathbf{x}\\|^2.
 \end{aligned}
 $$
 
-Substituting the gradient step $\mathbf{y} = \mathbf{x}_k - \eta\\,\mathbf{g}_k$
+Substituting the gradient step $\mathbf{y} = \mathbf{x}\_k - \eta\\,\mathbf{g}\_k$
 gives
 
 $$
-f(\mathbf{x}_{k+1}) \\;\le\\; f(\mathbf{x}_k) - \eta\\,\\|\mathbf{g}_k\\|^2 + \tfrac{L}{2}\\,\eta^2\\, \\|\mathbf{g}_k\\|^2.
+f(\mathbf{x}\_{k+1}) \\;\le\\; f(\mathbf{x}\_k) - \eta\\,\\|\mathbf{g}\_k\\|^2 + \tfrac{L}{2}\\,\eta^2\\, \\|\mathbf{g}\_k\\|^2.
 $$
 
 The factor $\eta(1 - L\eta/2)$ is strictly positive if and only if
 $0 \lt  \eta \lt  2/L$, and it reaches its maximum at $\eta = 1/L$. $\blacksquare$
 
-Notice that the proof only compares gradients between $\mathbf{x}_k$ and points
-along the segment to $\mathbf{x}_{k+1}$, so it suffices for $\nabla f$ to be
+Notice that the proof only compares gradients between $\mathbf{x}\_k$ and points
+along the segment to $\mathbf{x}\_{k+1}$, so it suffices for $\nabla f$ to be
 $L$-Lipschitz on that segment. Let us test the lemma on our opening bowl, where
 $\\|\mathbf{g}\\|^2 = 104$ and $L = 10$. At $\eta = 1/L = 0.1$, the bound
 guarantees $f \le 7 - 104/20 = 1.8$. At $\eta = 0.01$, it guarantees
@@ -333,11 +333,11 @@ places a quantitative limit on a long run: the gradient cannot stay large
 forever.
 
 **Proposition (gradient descent finds approximate stationary points).** *Let
-$f$ be $L$-smooth and bounded below by $f_{\mathrm{low}}$, and run
+$f$ be $L$-smooth and bounded below by $f\_{\mathrm{low}}$, and run
 [Eq. 35.1.2](#eq_mdl-opt-gd-step) with $\eta = 1/L$. Then for every $K \ge 1$,*
 
 $$
-\min_{0 \le k \lt  K} \\|\nabla f(\mathbf{x}_k)\\|^2 \\;\le\\; \frac{2L\\,\big(f(\mathbf{x}_0) - f_{\mathrm{low}}\big)}{K}.
+\min\_{0 \le k \lt  K} \\|\nabla f(\mathbf{x}\_k)\\|^2 \\;\le\\; \frac{2L\\,\big(f(\mathbf{x}\_0) - f\_{\mathrm{low}}\big)}{K}.
 $$
 
 <p align="right">(35.1.6)</p>
@@ -345,9 +345,9 @@ $$
 <a id="eq_mdl-opt-stationarity-rate" name="eq_mdl-opt-stationarity-rate"></a>
 
 **Proof.** At $\eta = 1/L$, the descent lemma rearranges to
-$\\|\mathbf{g}_k\\|^2 \le 2L\\,(f(\mathbf{x}_k) - f(\mathbf{x}_{k+1}))$. Summing
+$\\|\mathbf{g}\_k\\|^2 \le 2L\\,(f(\mathbf{x}\_k) - f(\mathbf{x}\_{k+1}))$. Summing
 over $k = 0, \ldots, K-1$, the right-hand side telescopes to
-$2L\\,(f(\mathbf{x}_0) - f(\mathbf{x}_K)) \le 2L\\,(f(\mathbf{x}_0) - f_{\mathrm{low}})$.
+$2L\\,(f(\mathbf{x}\_0) - f(\mathbf{x}\_K)) \le 2L\\,(f(\mathbf{x}\_0) - f\_{\mathrm{low}})$.
 Because the minimum of $K$ numbers is at most their average, dividing by $K$
 gives the bound. $\blacksquare$
 
@@ -367,7 +367,7 @@ point where $f$ curves upward along $x$ and downward along $y$, far from the
 true minimum value $-1$ at $(0, \pi)$. The theorem still holds, because the
 gradient vanishes at the saddle, yet it cannot tell us which kind of stationary
 point we reached. The stall itself is an accident of the starting point. Start
-at $(1, y_0)$ with any small $y_0 \neq 0$ instead, and each step
+at $(1, y\_0)$ with any small $y\_0 \neq 0$ instead, and each step
 $y \leftarrow y + \eta \sin y$ moves $y$ further from $0$ until the run settles
 at a minimum. In general, the starting points from which gradient descent
 converges to a saddle with a direction of negative curvature form a set of
@@ -396,24 +396,24 @@ $$
 
 The right-hand side is simply the linear Taylor prediction with its slope
 scaled down by $c$. **Backtracking** starts from an optimistic trial step
-$\eta_0$ and repeatedly halves $\eta$ until [Eq. 35.1.7](#eq_mdl-opt-armijo) is
+$\eta\_0$ and repeatedly halves $\eta$ until [Eq. 35.1.7](#eq_mdl-opt-armijo) is
 satisfied. By the descent lemma, the test is guaranteed to pass as soon as
 $1 - L\eta/2 \ge c$, or equivalently $\eta \le 2(1-c)/L$. Consequently, the
 loop always terminates in finitely many halvings and returns a step
-$\eta \ge \min\big(\eta_0,\\, (1-c)/L\big)$—within a factor of two of the
+$\eta \ge \min\big(\eta\_0,\\, (1-c)/L\big)$—within a factor of two of the
 theoretical threshold—without ever needing to know $L$ in advance.
 
 Better still, this guarantee only requires $L$ on the region the iterates
 actually visit. Take the quartic $f(x) = \tfrac14 x^4$, which has no global
-$L$, starting at $x_0 = 3$ with $c = \tfrac12$. Because backtracking never
+$L$, starting at $x\_0 = 3$ with $c = \tfrac12$. Because backtracking never
 increases $f$, every iterate remains in $[-3, 3]$, where $f''(x) = 3x^2 \le 27$.
 A trial step with $\eta \le 1/27$ sends $x$ to $x(1 - \eta x^2)$, which lies
 between $\tfrac23 x$ and $x$, keeping the entire segment inside $[-3, 3]$ so
 that $L = 27$ suffices locally. Since the quartic's curvature is steep far from
 the origin and vanishes near zero, no single fixed step size suits the entire
-trajectory. Let us compare both strategies from $x_0 = 3$: a fixed step
+trajectory. Let us compare both strategies from $x\_0 = 3$: a fixed step
 $\eta = 0.3$ (which would be completely safe near the origin) and backtracking
-starting from $\eta_0 = 1$.
+starting from $\eta\_0 = 1$.
 
 <a id="gradient-based-optimization-backtracking" name="gradient-based-optimization-backtracking"></a>
 
@@ -439,19 +439,19 @@ print(f'backtracking from x0 = 3:  f(x_25) = {quartic(x):.2e}  (monotone descent
 ```
 
 The fixed step explodes immediately: after just six iterations,
-$|x_6| \approx 6.5 \times 10^{103}$. Because the update
+$|x\_6| \approx 6.5 \times 10^{103}$. Because the update
 $x \mapsto x(1 - \eta x^2)$ shrinks $|x|$ if and only if $\eta x^2 \lt  2$, a
-fixed step from $x_0 = 3$ converges for $\eta \lt  2/9 \approx 0.22$ and diverges
+fixed step from $x\_0 = 3$ converges for $\eta \lt  2/9 \approx 0.22$ and diverges
 above it. Notice
-that this stability threshold is $2/9$, not $2/f''(x_0) = 2/27$; the
-$2/f''(x_0)$ rule belongs to quadratics. A step toward the origin experiences
+that this stability threshold is $2/9$, not $2/f''(x\_0) = 2/27$; the
+$2/f''(x\_0)$ rule belongs to quadratics. A step toward the origin experiences
 the average of $f''$ between $0$ and $x$ (which is $x^2$) rather than its peak
 value $3x^2$. The descent lemma must guard against the worst-case curvature
 along the segment and therefore certifies only a third of the true safe range.
 
 Backtracking, by contrast, accepts $0.031$ on the first step. Its previous
 trial, $0.0625$, fails the Armijo test, which on this quartic holds if and only
-if $\eta x^2 \le 0.456$ (roughly $\eta \le 0.05$ at $x_0 = 3$). As the iterate
+if $\eta x^2 \le 0.456$ (roughly $\eta \le 0.05$ at $x\_0 = 3$). As the iterate
 moves toward the origin and the curvature flattens, the accepted steps grow
 automatically ($0.0625, 0.125, 0.25, 0.5, 1.0$, each close to $0.3/x^2$) because
 the line search probes the local curvature on the fly. Deep learning training
@@ -467,11 +467,11 @@ The safeguard that training uses for this is gradient clipping, and the
 quartic shows why it works. The curvature $f''(x) = 3x^2$ is unbounded, but it
 is large only where the gradient $f'(x) = x^3$ is large as well:
 $3x^2 \le 4 + |x|^3$ for every $x$. A twice differentiable function is
-**$(L_0, L_1)$-smooth** if its curvature is bounded in this way by its
+**$(L\_0, L\_1)$-smooth** if its curvature is bounded in this way by its
 gradient (Zhang et al., 2020):
 
 $$
-\\|\nabla^2 f(\mathbf{x})\\| \\;\le\\; L_0 + L_1\\, \\|\nabla f(\mathbf{x})\\|
+\\|\nabla^2 f(\mathbf{x})\\| \\;\le\\; L\_0 + L\_1\\, \\|\nabla f(\mathbf{x})\\|
 \qquad \textrm{for all } \mathbf{x},
 $$
 
@@ -480,11 +480,11 @@ $$
 <a id="eq_mdl-opt-relaxed-smoothness" name="eq_mdl-opt-relaxed-smoothness"></a>
 
 where the norm on the left is the largest absolute eigenvalue of the Hessian.
-Setting $L_1 = 0$ recovers $L$-smoothness, and the quartic qualifies with
-$L_0 = 4$ and $L_1 = 1$. Under this condition, the step that the descent lemma
+Setting $L\_1 = 0$ recovers $L$-smoothness, and the quartic qualifies with
+$L\_0 = 4$ and $L\_1 = 1$. Under this condition, the step that the descent lemma
 can certify is no longer a constant $1/L$. It is of order
-$1/(L_0 + L_1\\|\mathbf{g}\\|)$: a fixed step where the gradient is small, and
-a fixed *distance* $\eta\\,\\|\mathbf{g}\\|$ of order $1/L_1$ where it is large.
+$1/(L\_0 + L\_1\\|\mathbf{g}\\|)$: a fixed step where the gradient is small, and
+a fixed *distance* $\eta\\,\\|\mathbf{g}\\|$ of order $1/L\_1$ where it is large.
 Gradient clipping, which replaces $\mathbf{g}$ by
 $\min(1, c/\\|\mathbf{g}\\|)\\,\mathbf{g}$ for a threshold $c$, takes steps of
 this form at no extra cost. On the quartic with $c = 1$, the step
@@ -528,16 +528,16 @@ $$
 \begin{aligned}
 f(\mathbf{x}) &= \tfrac12\\, \mathbf{x}^\top \mathbf{A}\\, \mathbf{x}, \\
 &\quad \mathbf{A} \textrm{ symmetric positive definite, with eigenvalues }
-0 \lt  \lambda_{\min} = \lambda_1 \le \cdots \le \lambda_d = \lambda_{\max}.
+0 \lt  \lambda\_{\min} = \lambda\_1 \le \cdots \le \lambda\_d = \lambda\_{\max}.
 \end{aligned}
 $$
 
 Its gradient is $\mathbf{A}\mathbf{x}$ and its Hessian is $\mathbf{A}$, so its
-smoothness constant is simply $L = \lambda_{\max}$. The ratio of the largest
+smoothness constant is simply $L = \lambda\_{\max}$. The ratio of the largest
 curvature to the smallest,
 
 $$
-\kappa = \frac{\lambda_{\max}}{\lambda_{\min}},
+\kappa = \frac{\lambda\_{\max}}{\lambda\_{\min}},
 $$
 
 is the **condition number** of the problem. It equals $10$ for our opening bowl
@@ -555,17 +555,17 @@ gradient descent on a quadratic exactly—starting, as always, with a single
 variable.
 
 Take $f(u) = \tfrac{\lambda}{2} u^2$ with $\lambda \gt  0$. One gradient step
-sends $u_k$ to $u_{k+1} = u_k - \eta\lambda u_k$, so
+sends $u\_k$ to $u\_{k+1} = u\_k - \eta\lambda u\_k$, so
 
 $$
-u_{k+1} = (1 - \eta\lambda)\\, u_k, \qquad u_k = (1 - \eta\lambda)^k\\, u_0 .
+u\_{k+1} = (1 - \eta\lambda)\\, u\_k, \qquad u\_k = (1 - \eta\lambda)^k\\, u\_0 .
 $$
 
 Every iteration simply multiplies the error by the same scalar factor
 $1 - \eta\lambda$. Convergence occurs if and only if $|1 - \eta\lambda| \lt  1$,
 meaning $0 \lt  \eta \lt  2/\lambda$. At the sweet spot $\eta = 1/\lambda$, the
 iterate lands on $0$ in a single step. For $1/\lambda \lt  \eta \lt  2/\lambda$, the
-factor is negative, so $u_k$ flips sign at every step while shrinking toward
+factor is negative, so $u\_k$ flips sign at every step while shrinking toward
 zero. For $\lambda = 10$, for instance, $\eta = 0.1$ gives factor $0$,
 $\eta = 0.19$ gives $-0.9$, and $\eta = 0.21$ gives $-1.1$, which diverges.
 
@@ -574,22 +574,22 @@ $\nabla f(\mathbf{x}) = \mathbf{A}\mathbf{x}$, the update
 [Eq. 35.1.2](#eq_mdl-opt-gd-step) becomes
 
 $$
-\mathbf{x}_{k+1} = (\mathbf{I} - \eta \mathbf{A})\\, \mathbf{x}_k .
+\mathbf{x}\_{k+1} = (\mathbf{I} - \eta \mathbf{A})\\, \mathbf{x}\_k .
 $$
 
 Each step applies the same linear operator, so after $k$ steps
-$\mathbf{x}_k = (\mathbf{I} - \eta\mathbf{A})^k\mathbf{x}_0$. Because
+$\mathbf{x}\_k = (\mathbf{I} - \eta\mathbf{A})^k\mathbf{x}\_0$. Because
 $\mathbf{A}$ is symmetric, it admits an orthonormal basis of eigenvectors
-([Section 33.3](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#sec_mdl-eigendecompositions)). Express $\mathbf{x}_k$ in this
-eigenbasis with coordinates $u_i^{(k)}$. The matrix
+([Section 33.3](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#sec_mdl-eigendecompositions)). Express $\mathbf{x}\_k$ in this
+eigenbasis with coordinates $u\_i^{(k)}$. The matrix
 $\mathbf{I} - \eta\mathbf{A}$ shares the same eigenvectors with eigenvalues
-$1 - \eta\lambda_i$, so the coordinates decouple completely and evolve
+$1 - \eta\lambda\_i$, so the coordinates decouple completely and evolve
 independently:
 
 $$
-u_i^{(k+1)} = (1 - \eta \lambda_i)\\, u_i^{(k)},
+u\_i^{(k+1)} = (1 - \eta \lambda\_i)\\, u\_i^{(k)},
 \qquad \textrm{hence} \qquad
-u_i^{(k)} = (1 - \eta \lambda_i)^k\\, u_i^{(0)}.
+u\_i^{(k)} = (1 - \eta \lambda\_i)^k\\, u\_i^{(0)}.
 $$
 
 <p align="right">(35.1.9)</p>
@@ -599,16 +599,16 @@ $$
 Thus, gradient descent on a $d$-dimensional quadratic is nothing more than $d$
 independent copies of the one-variable recursion—one per eigenvalue, or
 **mode**. Two consequences follow immediately from the factors
-$1 - \eta\lambda_i$:
+$1 - \eta\lambda\_i$:
 
-* **Convergence** requires $|1 - \eta \lambda_i| \lt  1$ for every mode, which
-  reduces to $0 \lt  \eta \lt  2/\lambda_{\max} = 2/L$. This threshold is the
+* **Convergence** requires $|1 - \eta \lambda\_i| \lt  1$ for every mode, which
+  reduces to $0 \lt  \eta \lt  2/\lambda\_{\max} = 2/L$. This threshold is the
   **stability ceiling**. On quadratics, the bound $2/L$ that the descent lemma
   guaranteed as sufficient is also strictly necessary. Push $\eta$ past it, and
   the stiffest mode's factor drops below $-1$: that coordinate oscillates with
   growing amplitude even while all other modes decay cleanly.
 * **Speed** is governed by the slowest mode. The error norm decays as
-  $\rho(\eta)^k$, where $\rho(\eta) = \max_i |1 - \eta\lambda_i|$ is the
+  $\rho(\eta)^k$, where $\rho(\eta) = \max\_i |1 - \eta\lambda\_i|$ is the
   **spectral radius** of $\mathbf{I} - \eta\mathbf{A}$—the largest eigenvalue
   magnitude.
 
@@ -644,7 +644,7 @@ opposite reason: now the stiff mode oscillates with factor $-0.9$. Between
 them, $\eta = 2/11 \approx 0.182$ balances both extremes and beats every other
 choice by two orders of magnitude ($\rho = 0.818$, error $8.3 \times 10^{-6}$).
 Right at the ceiling $\eta = 0.2$, the stiff mode has factor $-1$, flipping
-between $\pm 1$ forever so $\\|\mathbf{x}_{60}\\| = 1.0$. Step just past it to
+between $\pm 1$ forever so $\\|\mathbf{x}\_{60}\\| = 1.0$. Step just past it to
 $\eta = 0.21$, and sixty iterations inflate the error to $3 \times 10^{2}$.
 
 #### The Optimal Step <a id="the-optimal-step" name="the-optimal-step"></a>
@@ -653,21 +653,21 @@ Within the stable range, which fixed step size $\eta$ converges fastest? The
 sweep points directly to the answer: balance the two extreme modes. For any
 fixed $\eta$, the map $\lambda \mapsto |1 - \eta\lambda|$ traces a V-shape with
 its vertex at $\lambda = 1/\eta$. On the interval
-$[\lambda_{\min}, \lambda_{\max}]$, a V-shaped function attains its maximum at
+$[\lambda\_{\min}, \lambda\_{\max}]$, a V-shaped function attains its maximum at
 one of the endpoints, so
-$\rho(\eta) = \max\big(|1 - \eta\lambda_{\min}|,\\, |1 - \eta\lambda_{\max}|\big)$.
-Once $\eta$ passes $1/\lambda_{\max}$, increasing it further helps the slow
-mode at $\lambda_{\min}$ while hurting the stiff mode at $\lambda_{\max}$.
+$\rho(\eta) = \max\big(|1 - \eta\lambda\_{\min}|,\\, |1 - \eta\lambda\_{\max}|\big)$.
+Once $\eta$ passes $1/\lambda\_{\max}$, increasing it further helps the slow
+mode at $\lambda\_{\min}$ while hurting the stiff mode at $\lambda\_{\max}$.
 
 **Proposition (optimal fixed step on a quadratic).** *For
 $f(\mathbf{x}) = \tfrac12 \mathbf{x}^\top \mathbf{A} \mathbf{x}$, the
-convergence factor $\rho(\eta) = \max_i |1 - \eta\lambda_i|$ is minimized by*
+convergence factor $\rho(\eta) = \max\_i |1 - \eta\lambda\_i|$ is minimized by*
 
 $$
-\eta^\star = \frac{2}{\lambda_{\min} + \lambda_{\max}},
+\eta^\star = \frac{2}{\lambda\_{\min} + \lambda\_{\max}},
 \qquad
 \rho(\eta^\star) = \frac{\kappa - 1}{\kappa + 1},
-\qquad \kappa = \frac{\lambda_{\max}}{\lambda_{\min}}.
+\qquad \kappa = \frac{\lambda\_{\max}}{\lambda\_{\min}}.
 $$
 
 <p align="right">(35.1.10)</p>
@@ -675,19 +675,19 @@ $$
 <a id="eq_mdl-opt-optimal-step" name="eq_mdl-opt-optimal-step"></a>
 
 **Proof.** For every $\eta$, we have
-$\rho(\eta) \ge \max(1 - \eta\lambda_{\min},\\, \eta\lambda_{\max} - 1)$, and
+$\rho(\eta) \ge \max(1 - \eta\lambda\_{\min},\\, \eta\lambda\_{\max} - 1)$, and
 the maximum of two numbers is at least any convex combination of them. Choosing
-the weights $\lambda_{\max}/(\lambda_{\min}+\lambda_{\max})$ and
-$\lambda_{\min}/(\lambda_{\min}+\lambda_{\max})$ makes the $\eta$-terms cancel
+the weights $\lambda\_{\max}/(\lambda\_{\min}+\lambda\_{\max})$ and
+$\lambda\_{\min}/(\lambda\_{\min}+\lambda\_{\max})$ makes the $\eta$-terms cancel
 cleanly:
 
 $$
-\rho(\eta) \\;\ge\\; \frac{\lambda_{\max}(1 - \eta\lambda_{\min}) + \lambda_{\min}(\eta\lambda_{\max} - 1)}{\lambda_{\min} + \lambda_{\max}}
-= \frac{\lambda_{\max} - \lambda_{\min}}{\lambda_{\max} + \lambda_{\min}} = \frac{\kappa - 1}{\kappa + 1}.
+\rho(\eta) \\;\ge\\; \frac{\lambda\_{\max}(1 - \eta\lambda\_{\min}) + \lambda\_{\min}(\eta\lambda\_{\max} - 1)}{\lambda\_{\min} + \lambda\_{\max}}
+= \frac{\lambda\_{\max} - \lambda\_{\min}}{\lambda\_{\max} + \lambda\_{\min}} = \frac{\kappa - 1}{\kappa + 1}.
 $$
 
 Equality holds only when the two terms agree,
-$1 - \eta\lambda_{\min} = \eta\lambda_{\max} - 1$, which solves to
+$1 - \eta\lambda\_{\min} = \eta\lambda\_{\max} - 1$, which solves to
 $\eta = \eta^\star$. At $\eta^\star$, both endpoints equal
 $(\kappa - 1)/(\kappa + 1)$, and the V-shape keeps every interior eigenvalue
 below that height, so the bound is attained. $\blacksquare$
@@ -699,7 +699,7 @@ six digits takes $\log 10^6/\log(11/9) \approx 69$ steps. On the chapter's
 running example ($\kappa = 1000$), $\rho = 999/1001$, and those same six digits
 demand $6{,}908$ steps.
 
-![The per-mode contraction factors $|1-\eta\lambda|$ form a V with its vertex at $\lambda = 1/\eta$, and the convergence factor $\rho(\eta)$ is the larger of its values at the extreme eigenvalues $\lambda_{\min} = 1$ and $\lambda_{\max} = 10$. Choosing $\eta = 0.1$ eliminates the stiff mode immediately but leaves the slow mode contracting at $0.9$; the optimal step $\eta^\star = 2/(\lambda_{\min} + \lambda_{\max})$ equalizes both endpoints at $(\kappa-1)/(\kappa+1) = 9/11$. Lowering either endpoint would raise the other.](img/mdl-opt-eta-tent.svg)
+![The per-mode contraction factors $|1-\eta\lambda|$ form a V with its vertex at $\lambda = 1/\eta$, and the convergence factor $\rho(\eta)$ is the larger of its values at the extreme eigenvalues $\lambda\_{\min} = 1$ and $\lambda\_{\max} = 10$. Choosing $\eta = 0.1$ eliminates the stiff mode immediately but leaves the slow mode contracting at $0.9$; the optimal step $\eta^\star = 2/(\lambda\_{\min} + \lambda\_{\max})$ equalizes both endpoints at $(\kappa-1)/(\kappa+1) = 9/11$. Lowering either endpoint would raise the other.](img/mdl-opt-eta-tent.svg)
 
 <a id="fig_mdl-opt-eta-tent" name="fig_mdl-opt-eta-tent"></a>
 
@@ -709,22 +709,22 @@ so $\log(1/\rho) \approx 2/\kappa$, and shrinking the error by a factor of
 $\epsilon$ takes roughly $\tfrac{\kappa}{2}\log\tfrac1\epsilon$ iterations:
 **the iteration count of gradient descent grows linearly with the condition
 number**. The bottleneck is easy to see in one sentence: stability forces the
-step to obey the stiffest mode, $\eta \lesssim 2/\lambda_{\max}$, leaving the
-flattest mode to advance by only $\eta\\,\lambda_{\min} \approx 2/\kappa$ per
+step to obey the stiffest mode, $\eta \lesssim 2/\lambda\_{\max}$, leaving the
+flattest mode to advance by only $\eta\\,\lambda\_{\min} \approx 2/\kappa$ per
 iteration.
 
 At $\eta^\star$, the factor $\rho$ is even stronger than an asymptotic rate. On
 $\mathrm{diag}(1, 10)$, the two per-mode factors are $+9/11$ and $-9/11$ (the
 $\eta = 2/11$ row of the sweep): the slow mode contracts monotonically while
 the stiff mode alternates in sign. Because both coordinates shrink by the same
-magnitude, $\\|\mathbf{x}_k\\|$ contracts by $(\kappa-1)/(\kappa+1)$ on every
+magnitude, $\\|\mathbf{x}\_k\\|$ contracts by $(\kappa-1)/(\kappa+1)$ on every
 single step, not just on average.
 
 #### The Edge of Stability <a id="subsec_mdl-edge-of-stability" name="subsec_mdl-edge-of-stability"></a>
 
 The stability ceiling suggests a simple recipe for neural networks: compute the
-**sharpness**, the largest Hessian eigenvalue $\lambda_{\max}(\nabla^2 f)$, and
-set $\eta \lt  2/\lambda_{\max}$. In practice, training a neural network does not
+**sharpness**, the largest Hessian eigenvalue $\lambda\_{\max}(\nabla^2 f)$, and
+set $\eta \lt  2/\lambda\_{\max}$. In practice, training a neural network does not
 cooperate, because the Hessian evolves along the trajectory. Under full-batch
 gradient descent, the sharpness typically climbs until it hits roughly
 $2/\eta$ and then hovers right around that threshold; meanwhile, the loss
@@ -735,8 +735,8 @@ ask a narrower question: how much of this behavior does our quadratic model
 explain?
 
 Roughly half. In the Hessian's eigenbasis, the top mode's multiplier is
-$1 - \eta\lambda_{\max}$, which drops below $-1$ precisely when
-$\lambda_{\max} \gt  2/\eta$. That coordinate then alternates in sign with growing
+$1 - \eta\lambda\_{\max}$, which drops below $-1$ precisely when
+$\lambda\_{\max} \gt  2/\eta$. That coordinate then alternates in sign with growing
 amplitude, explaining how a loss that trends downward overall can spike on
 individual steps. On a fixed quadratic, however, that growth would run away to
 infinity. What pulls the sharpness back down instead lies outside the quadratic
@@ -755,11 +755,11 @@ $f(\mathbf{y}) \ge f(\mathbf{x}) + \nabla f(\mathbf{x})^\top(\mathbf{y} - \mathb
 for all $\mathbf{x}, \mathbf{y}$; [Section 35.3](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#sec_mdl-convexity) develops both
 notions. If $f$ is $L$-smooth and $\mu$-strongly convex, then at every point
 it is sandwiched between two quadratics of curvatures $\mu$ and $L$. The ratio $\kappa = L/\mu$
-replaces $\lambda_{\max}/\lambda_{\min}$, and gradient descent with
+replaces $\lambda\_{\max}/\lambda\_{\min}$, and gradient descent with
 $\eta = 1/L$ satisfies
 
 $$
-f(\mathbf{x}_k)-f^\star \le \Big(1-\frac{1}{\kappa}\Big)^k\big(f(\mathbf{x}_0)-f^\star\big),
+f(\mathbf{x}\_k)-f^\star \le \Big(1-\frac{1}{\kappa}\Big)^k\big(f(\mathbf{x}\_0)-f^\star\big),
 $$
 
 <p align="right">(35.1.11)</p>
@@ -792,30 +792,30 @@ does both: give the iterate a velocity with memory. **Heavy-ball momentum**
 (Polyak, 1964) replaces the plain gradient step with
 
 $$
-\mathbf{v}_{k+1} = \beta\\, \mathbf{v}_k - \eta\\, \nabla f(\mathbf{x}_k),
+\mathbf{v}\_{k+1} = \beta\\, \mathbf{v}\_k - \eta\\, \nabla f(\mathbf{x}\_k),
 \qquad
-\mathbf{x}_{k+1} = \mathbf{x}_k + \mathbf{v}_{k+1},
+\mathbf{x}\_{k+1} = \mathbf{x}\_k + \mathbf{v}\_{k+1},
 $$
 
 <p align="right">(35.1.12)</p>
 
 <a id="eq_mdl-opt-heavy-ball" name="eq_mdl-opt-heavy-ball"></a>
 
-where $\beta \in [0, 1)$ is the momentum parameter. The velocity $\mathbf{v}_k$
+where $\beta \in [0, 1)$ is the momentum parameter. The velocity $\mathbf{v}\_k$
 is an exponentially decaying sum of past gradients. Since
-$\mathbf{v}_k = \mathbf{x}_k - \mathbf{x}_{k-1}$, eliminating $\mathbf{v}$
+$\mathbf{v}\_k = \mathbf{x}\_k - \mathbf{x}\_{k-1}$, eliminating $\mathbf{v}$
 gives the equivalent two-step form
 
 $$
-\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\\, \nabla f(\mathbf{x}_k) + \beta\\,(\mathbf{x}_k - \mathbf{x}_{k-1}).
+\mathbf{x}\_{k+1} = \mathbf{x}\_k - \eta\\, \nabla f(\mathbf{x}\_k) + \beta\\,(\mathbf{x}\_k - \mathbf{x}\_{k-1}).
 $$
 
 Each update takes a gradient step and adds $\beta$ times the previous
 displacement; setting $\beta = 0$ recovers ordinary gradient descent.
 
 On a quadratic, the modes once again decouple. In a single mode with gradient
-$\lambda u_k$, the two-step update reads
-$u_{k+1} = (1 + \beta - \eta\lambda)\\, u_k - \beta\\, u_{k-1}$, so each iterate
+$\lambda u\_k$, the two-step update reads
+$u\_{k+1} = (1 + \beta - \eta\lambda)\\, u\_k - \beta\\, u\_{k-1}$, so each iterate
 depends on its two predecessors. A second-order recurrence of this form is the
 discrete counterpart of a damped harmonic oscillator—a heavy ball rolling in a
 bowl with friction $1 - \beta$—where $\beta$ controls the damping.
@@ -829,7 +829,7 @@ spirals around the minimum. Next, we attach exact convergence rates to all
 three regimes—and discover that achieving the fastest possible rate also calls
 for a larger step size.
 
-![Heavy ball on the $\kappa=10$ valley $\tfrac12(x^2+10y^2)$, with all three runs using gradient descent's step $\eta=2/11$. Too little momentum zigzags like gradient descent (the stiff mode's coefficient $1+\beta-\eta\lambda_{\max}$ is negative, giving a negative real root); the critically damped $\beta$ for this step is fastest; too much momentum spirals around the minimum. Reaching the optimal $\sqrt\kappa$ rate of $0.52$ requires the larger step $\eta_{\mathrm{HB}}$ of Eq. 35.1.14, at which $\beta=0.05$ would diverge.](img/mdl-opt-momentum-damping.svg)
+![Heavy ball on the $\kappa=10$ valley $\tfrac12(x^2+10y^2)$, with all three runs using gradient descent's step $\eta=2/11$. Too little momentum zigzags like gradient descent (the stiff mode's coefficient $1+\beta-\eta\lambda\_{\max}$ is negative, giving a negative real root); the critically damped $\beta$ for this step is fastest; too much momentum spirals around the minimum. Reaching the optimal $\sqrt\kappa$ rate of $0.52$ requires the larger step $\eta\_{\mathrm{HB}}$ of Eq. 35.1.14, at which $\beta=0.05$ would diverge.](img/mdl-opt-momentum-damping.svg)
 
 <a id="fig_mdl-opt-momentum-damping" name="fig_mdl-opt-momentum-damping"></a>
 
@@ -838,21 +838,21 @@ for a larger step size.
 We now show that with the right pair $(\eta, \beta)$, every mode contracts at
 the identical rate $(\sqrt\kappa - 1)/(\sqrt\kappa + 1)$. For $\kappa = 10$,
 this optimal pair is $\beta^\star \approx 0.27$ and
-$\eta_{\mathrm{HB}} \approx 0.23$, dropping the contraction factor from
+$\eta\_{\mathrm{HB}} \approx 0.23$, dropping the contraction factor from
 gradient descent's $0.82$ to $0.52$—reaching six digits in $27$ steps instead
 of $69$. Remarkably, the entire result follows from a single algebraic fact
 about one mode.
 
 **Proposition (heavy ball contracts every mode at $\sqrt\beta$).** *Let
 $0 \lt  \beta \lt  1$. On $f(u) = \tfrac{\lambda}{2}u^2$, the heavy-ball iterates
-obey $u_{k+1} = (1 + \beta - \eta\lambda)u_k - \beta u_{k-1}$. Whenever
+obey $u\_{k+1} = (1 + \beta - \eta\lambda)u\_k - \beta u\_{k-1}$. Whenever
 $(1 - \sqrt\beta)^2 \le \eta\lambda \le (1 + \sqrt\beta)^2$, both roots of the
 characteristic polynomial have modulus $\sqrt\beta$, and
-$|u_k| \le C\\,k\\,\beta^{k/2}$ for $k \ge 1$ and a constant $C$ depending on
-$u_0$, $u_1$, and $\eta\lambda$. The linear factor $k$ is needed only at the
+$|u\_k| \le C\\,k\\,\beta^{k/2}$ for $k \ge 1$ and a constant $C$ depending on
+$u\_0$, $u\_1$, and $\eta\lambda$. The linear factor $k$ is needed only at the
 two endpoints, where the root is repeated.*
 
-**Proof.** Substitute the trial solution $u_k = z^k$ into the recurrence and
+**Proof.** Substitute the trial solution $u\_k = z^k$ into the recurrence and
 divide by $z^{k-1}$ to obtain the characteristic equation
 
 $$
@@ -869,24 +869,24 @@ that is, when $|1 + \beta - \eta\lambda| \lt  2\sqrt\beta$, which rearranges to
 $(1 - \sqrt\beta)^2 \lt  \eta\lambda \lt  (1 + \sqrt\beta)^2$. Because complex
 conjugates $z, \bar z$ satisfy $|z|^2 = z\bar z = \beta$, both roots have
 modulus $\sqrt\beta$ regardless of $\lambda$, and the general solution
-$u_k = a z^k + b \bar z^k$ satisfies $|u_k| \le (|a| + |b|)\beta^{k/2}$. At
+$u\_k = a z^k + b \bar z^k$ satisfies $|u\_k| \le (|a| + |b|)\beta^{k/2}$. At
 the two endpoints, the discriminant vanishes and we get a double real root
 $(1 + \beta - \eta\lambda)/2 = \pm\sqrt\beta$. A repeated root $z$ yields the
-general solution $u_k = (a + bk)z^k$, which accounts for the extra factor $k$.
+general solution $u\_k = (a + bk)z^k$, which accounts for the extra factor $k$.
 $\blacksquare$
 
 **Corollary (the tuning).** Place the two extreme modes right at the endpoints
-of the complex-root interval: $\eta\lambda_{\min} = (1 - \sqrt\beta)^2$ and
-$\eta\lambda_{\max} = (1 + \sqrt\beta)^2$. Every intermediate eigenvalue then
+of the complex-root interval: $\eta\lambda\_{\min} = (1 - \sqrt\beta)^2$ and
+$\eta\lambda\_{\max} = (1 + \sqrt\beta)^2$. Every intermediate eigenvalue then
 falls inside the interval, so every single mode has root modulus $\sqrt\beta$.
 Taking square roots gives
-$\sqrt{\eta\lambda_{\max}} - \sqrt{\eta\lambda_{\min}} = 2\sqrt\beta$ and
-$\sqrt{\eta\lambda_{\max}} + \sqrt{\eta\lambda_{\min}} = 2$. Solving the
+$\sqrt{\eta\lambda\_{\max}} - \sqrt{\eta\lambda\_{\min}} = 2\sqrt\beta$ and
+$\sqrt{\eta\lambda\_{\max}} + \sqrt{\eta\lambda\_{\min}} = 2$. Solving the
 second equation for $\eta$ and dividing the first by the second gives
 $\sqrt\beta = (\sqrt\kappa - 1)/(\sqrt\kappa + 1)$. With the tuning
 
 $$
-\eta_{\mathrm{HB}} = \left(\frac{2}{\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}}}\right)^{\\!2},
+\eta\_{\mathrm{HB}} = \left(\frac{2}{\sqrt{\lambda\_{\max}} + \sqrt{\lambda\_{\min}}}\right)^{\\!2},
 \qquad
 \beta^\star = \left(\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^{\\!2},
 $$
@@ -898,7 +898,7 @@ $$
 heavy ball contracts every mode at the rate
 
 $$
-\rho_{\mathrm{HB}} = \sqrt{\beta^\star} = \frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}
+\rho\_{\mathrm{HB}} = \sqrt{\beta^\star} = \frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}
 \\;\approx\\; 1 - \frac{2}{\sqrt{\kappa}}.
 $$
 
@@ -953,14 +953,14 @@ and empirical success rather than a global convergence theorem.
 #### Nesterov's Look-Ahead <a id="nesterov-s-look-ahead" name="nesterov-s-look-ahead"></a>
 
 One small modification recovers a global guarantee: evaluate the gradient not
-at the current position $\mathbf{x}_k$, but at the look-ahead point
-$\mathbf{x}_k + \beta\\,\mathbf{v}_k$ where momentum is about to carry us.
+at the current position $\mathbf{x}\_k$, but at the look-ahead point
+$\mathbf{x}\_k + \beta\\,\mathbf{v}\_k$ where momentum is about to carry us.
 **Nesterov's accelerated gradient** (Nesterov, 1983) updates via
 
 $$
-\mathbf{v}_{k+1} = \beta\\, \mathbf{v}_k - \eta\\, \nabla f(\mathbf{x}_k + \beta\\, \mathbf{v}_k),
+\mathbf{v}\_{k+1} = \beta\\, \mathbf{v}\_k - \eta\\, \nabla f(\mathbf{x}\_k + \beta\\, \mathbf{v}\_k),
 \qquad
-\mathbf{x}_{k+1} = \mathbf{x}_k + \mathbf{v}_{k+1}.
+\mathbf{x}\_{k+1} = \mathbf{x}\_k + \mathbf{v}\_{k+1}.
 $$
 
 <p align="right">(35.1.16)</p>
@@ -981,9 +981,9 @@ $C\\,k\\,(1 - 1/\sqrt\kappa)^k$.*
 
 **Proof.** In a single mode with eigenvalue $\lambda$, write
 $a = 1 - \eta\lambda \in [0, 1 - 1/\kappa]$. The velocity update becomes
-$v_{k+1} = a\beta v_k - \eta\lambda u_k$, giving
-$u_{k+1} = a u_k + a\beta v_k$. Substituting $v_k = u_k - u_{k-1}$ yields the
-recurrence $u_{k+1} = (1 + \beta)a\\,u_k - \beta a\\,u_{k-1}$, whose
+$v\_{k+1} = a\beta v\_k - \eta\lambda u\_k$, giving
+$u\_{k+1} = a u\_k + a\beta v\_k$. Substituting $v\_k = u\_k - u\_{k-1}$ yields the
+recurrence $u\_{k+1} = (1 + \beta)a\\,u\_k - \beta a\\,u\_{k-1}$, whose
 characteristic polynomial $z^2 - (1 + \beta)a\\,z + \beta a$ has discriminant
 $a\\,[(1 + \beta)^2 a - 4\beta]$. For our choice of $\beta$,
 $(1 + \beta)^2 = 4\kappa/(\sqrt\kappa + 1)^2$. At the slow mode
@@ -1002,11 +1002,11 @@ $\sqrt\kappa$ scaling. Crucially, unlike heavy ball, Nesterov's method keeps
 its guarantees beyond quadratics, which we state here without proof
 (Nesterov, 2018). On every $\mu$-strongly convex, $L$-smooth function,
 Nesterov's update with the same constant $\beta$ satisfies
-$f(\mathbf{x}_k) - f^\star \le C\\,(1 - 1/\sqrt\kappa)^k$. (Mind the units:
+$f(\mathbf{x}\_k) - f^\star \le C\\,(1 - 1/\sqrt\kappa)^k$. (Mind the units:
 this bounds the function gap $f - f^\star$, which scales as the squared
 distance, so its exponent is half the exponent in the quadratic proposition.)
 On smooth convex functions without strong convexity, a schedule
-$\beta_k \to 1$ achieves $f(\mathbf{x}_k) - f^\star = O(1/k^2)$, improving on
+$\beta\_k \to 1$ achieves $f(\mathbf{x}\_k) - f^\star = O(1/k^2)$, improving on
 gradient descent's $O(1/k)$. Moreover, this speed cannot be beaten in general:
 no method that builds its iterates solely from past gradients can surpass
 $O(1/k^2)$ or the $\sqrt\kappa$ dependence in the worst case, provided the
@@ -1091,9 +1091,9 @@ what changes when gradients are noisy
     1. Show that $\mathbf{d} = -\mathbf{P}^{-1}\nabla f(\mathbf{x})$ is a
        descent direction for every positive definite matrix $\mathbf{P}$.
     1. Measure length by
-       $\\|\mathbf{d}\\|_{\mathbf{P}} = \sqrt{\mathbf{d}^\top \mathbf{P}\\, \mathbf{d}}$.
+       $\\|\mathbf{d}\\|\_{\mathbf{P}} = \sqrt{\mathbf{d}^\top \mathbf{P}\\, \mathbf{d}}$.
        Show that the minimizer of $\nabla f(\mathbf{x})^\top \mathbf{d}$ over
-       $\\|\mathbf{d}\\|_{\mathbf{P}} = 1$ is proportional to
+       $\\|\mathbf{d}\\|\_{\mathbf{P}} = 1$ is proportional to
        $-\mathbf{P}^{-1}\nabla f(\mathbf{x})$, and identify the $\mathbf{P}$
        that recovers Newton's direction
        $-\big(\nabla^2 f(\mathbf{x})\big)^{-1}\nabla f(\mathbf{x})$, the
@@ -1112,23 +1112,23 @@ what changes when gradients are noisy
     1. Consider
 
        $$
-       f(\mathbf{w}) = \frac1n \sum_{i=1}^n \log\big(1 + \exp(-y_i\\, \mathbf{x}_i^\top \mathbf{w})\big) + \frac{\nu}{2}\\|\mathbf{w}\\|^2
+       f(\mathbf{w}) = \frac1n \sum\_{i=1}^n \log\big(1 + \exp(-y\_i\\, \mathbf{x}\_i^\top \mathbf{w})\big) + \frac{\nu}{2}\\|\mathbf{w}\\|^2
        $$
 
-       with labels $y_i = \pm 1$ and $\nu = 0.1$—the `loss` function that we
+       with labels $y\_i = \pm 1$ and $\nu = 0.1$—the `loss` function that we
        will use in the data cell of [Newton's Method](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#subsec_mdl-why-not-newton), where
-       $\mathbf{x}_i^\top$ is the $i$-th row of
+       $\mathbf{x}\_i^\top$ is the $i$-th row of
        $\mathbf{X} \in \mathbb{R}^{n \times d}$ ($n = 200$, $d = 5$, with
        independent standard Gaussian entries). Show that
-       $L = \lambda_{\max}(\mathbf{X}^\top \mathbf{X})/(4n) + \nu$ is a valid
+       $L = \lambda\_{\max}(\mathbf{X}^\top \mathbf{X})/(4n) + \nu$ is a valid
        smoothness constant and that the Hessian attains this bound at
        $\mathbf{w} = \mathbf{0}$.
     1. Compute this $L$ for a $200 \times 5$ matrix $\mathbf{X}$ of standard
-       Gaussian entries and labels $y_i \in \\{\pm 1\\}$ drawn with
-       $P(y_i = 1) = 1/(1 + \exp(-\mathbf{x}_i^\top \mathbf{w}_{\mathrm{true}}))$
-       for $\mathbf{w}_{\mathrm{true}} = (1, -2, 1.5, 0, 2)$. It comes out near $0.4$ for
+       Gaussian entries and labels $y\_i \in \\{\pm 1\\}$ drawn with
+       $P(y\_i = 1) = 1/(1 + \exp(-\mathbf{x}\_i^\top \mathbf{w}\_{\mathrm{true}}))$
+       for $\mathbf{w}\_{\mathrm{true}} = (1, -2, 1.5, 0, 2)$. It comes out near $0.4$ for
        every draw; explain why using
-       $\lambda_{\max}(\mathbf{X}^\top\mathbf{X})/n \approx (1 + \sqrt{d/n})^2$
+       $\lambda\_{\max}(\mathbf{X}^\top\mathbf{X})/n \approx (1 + \sqrt{d/n})^2$
        for standard Gaussian entries. Count how many steps $\eta = 0.5$ (the
        reference step) and $\eta = 1/L$ each need from $\mathbf{w} = \mathbf{0}$
        to reach $\\|\nabla f(\mathbf{w})\\| \le 10^{-10}$. Which is faster, and
@@ -1139,40 +1139,40 @@ what changes when gradients are noisy
    $g = x^3$.
     1. Show that $3x^2 \le 4 + |x|^3$ for all $x$, with equality at
        $|x| = 2$, so that $f$ satisfies [Eq. 35.1.8](#eq_mdl-opt-relaxed-smoothness)
-       with $L_0 = 4$ and $L_1 = 1$. Show also that no $L_0$ works with
-       $L_1 = 0$.
-    1. Run the clipped update from $x_0 = 3$ with $\eta = 0.3$ and $c = 1$,
+       with $L\_0 = 4$ and $L\_1 = 1$. Show also that no $L\_0$ works with
+       $L\_1 = 0$.
+    1. Run the clipped update from $x\_0 = 3$ with $\eta = 0.3$ and $c = 1$,
        the step at which the unclipped iteration reached
        $6.5 \times 10^{103}$ in six steps. How many steps are clipped, and
        how far does each of them move $x$?
     1. Show that the clipped update decreases $|x|$ at every step, from every
-       starting point $x_0 \neq 0$, whenever $\eta\\, c^{2/3} \lt  2$. Treat the
+       starting point $x\_0 \neq 0$, whenever $\eta\\, c^{2/3} \lt  2$. Treat the
        clipped case $|x| \gt  c^{1/3}$ and the unclipped case separately. Why
        can no fixed step without clipping have this property?
 
 1. <a id="ex_mdl-gradient-based-optimization-steepest-other-norms" name="ex_mdl-gradient-based-optimization-steepest-other-norms"></a>**Steepest descent in other norms.** ● Problem
    [Preconditioned descent directions](#ex_mdl-gradient-based-optimization-show-that-is-de)b measures length
-   by a norm $\\|\cdot\\|_{\mathbf{P}}$ induced by an inner product. Norms that
+   by a norm $\\|\cdot\\|\_{\mathbf{P}}$ induced by an inner product. Norms that
    do not come from an inner product produce steepest directions of a very
    different form.
     1. Find the minimizers of $\nabla f(\mathbf{x})^\top \mathbf{d}$ over
-       $\\|\mathbf{d}\\|_\infty = 1$ and over $\\|\mathbf{d}\\|_1 = 1$, together
+       $\\|\mathbf{d}\\|\_\infty = 1$ and over $\\|\mathbf{d}\\|\_1 = 1$, together
        with their minimal slopes, and state when each minimizer is unique.
     1. Let the parameter be a matrix whose gradient $\mathbf{G}$ has reduced
-       SVD $\mathbf{G} = \mathbf{U}\\, \mathrm{diag}(\sigma_i)\\, \mathbf{V}^\top$,
+       SVD $\mathbf{G} = \mathbf{U}\\, \mathrm{diag}(\sigma\_i)\\, \mathbf{V}^\top$,
        let the directional slope of $\mathbf{D}$ be
        $\mathrm{tr}(\mathbf{G}^\top \mathbf{D})$, and measure length by
-       the spectral norm $\\|\mathbf{D}\\|_2$. Show that the minimal slope over
-       $\\|\mathbf{D}\\|_2 \le 1$ is $-\sum_i \sigma_i$, attained at
+       the spectral norm $\\|\mathbf{D}\\|\_2$. Show that the minimal slope over
+       $\\|\mathbf{D}\\|\_2 \le 1$ is $-\sum\_i \sigma\_i$, attained at
        $\mathbf{D} = -\mathbf{U} \mathbf{V}^\top$—the polar factor that Muon
        applies to its momentum matrix ([Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon)). Writing
-       $\mathrm{tr}(\mathbf{G}^\top \mathbf{D}) = \sum_i \sigma_i\\, \mathbf{u}_i^\top \mathbf{D}\\, \mathbf{v}_i$
+       $\mathrm{tr}(\mathbf{G}^\top \mathbf{D}) = \sum\_i \sigma\_i\\, \mathbf{u}\_i^\top \mathbf{D}\\, \mathbf{v}\_i$
        is a helpful first step. This is the steepest-descent perspective of
        Bernstein & Newhouse (2024).
 
 1. <a id="ex_mdl-gradient-based-optimization-write-heavy-ball-eqref" name="ex_mdl-gradient-based-optimization-write-heavy-ball-eqref"></a>[code] **Heavy ball: the double root and the factor $k$.** ● Apply heavy
    ball [Eq. 35.1.12](#eq_mdl-opt-heavy-ball) to $f(u) = \tfrac{\lambda}{2} u^2$.
-    1. Write one iteration as a linear map on the state $(u_k, u_{k-1})$ and
+    1. Write one iteration as a linear map on the state $(u\_k, u\_{k-1})$ and
        show that the characteristic polynomial of its $2 \times 2$ matrix
        is [Eq. 35.1.13](#eq_mdl-opt-hb-char-poly).
     1. At the tuning [Eq. 35.1.14](#eq_mdl-opt-hb-tuning), the two extreme modes have
@@ -1181,7 +1181,7 @@ what changes when gradients are noisy
        power of the Jordan block
        $\left(\begin{smallmatrix}\rho&1\\\\0&\rho\end{smallmatrix}\right)$ has
        entry $k\rho^{k-1}$ above the diagonal.
-    1. With $\\|\mathbf{e}_k\\| \approx k\rho^k$ and
+    1. With $\\|\mathbf{e}\_k\\| \approx k\rho^k$ and
        $\log(1/\rho) \approx 2/\sqrt\kappa$, solve
        $k = \tfrac{\sqrt\kappa}{2}\big(\log\tfrac1\epsilon + \log k\big)$
        numerically for $\epsilon = 10^{-6}$ and
@@ -1202,10 +1202,10 @@ what changes when gradients are noisy
     1. Show that $f$ is $\mu$-strongly convex with $\mu = 1$ and $L$-smooth
        with $L = 25$.
     1. Run heavy ball with the tuning [Eq. 35.1.14](#eq_mdl-opt-hb-tuning) for $300$
-       steps from $x_0 = 3.3$ with zero initial velocity, and run Nesterov's
+       steps from $x\_0 = 3.3$ with zero initial velocity, and run Nesterov's
        method [Eq. 35.1.16](#eq_mdl-opt-nesterov) with $\eta = 1/L$ and
        $\beta = (\sqrt{\kappa} - 1)/(\sqrt{\kappa} + 1)$ from the same start,
-       where $\kappa = L/\mu$. Plot $x_k$ against $k$ for both methods.
+       where $\kappa = L/\mu$. Plot $x\_k$ against $k$ for both methods.
     1. The heavy-ball iterates approach a period-three cycle that visits the
        piece $x \lt  1$ twice and the piece $x \ge 2$ once. Express the
        heavy-ball update across these pieces as a linear system for the three
@@ -1220,32 +1220,32 @@ what changes when gradients are noisy
    in [Momentum and Acceleration](#subsec_mdl-momentum-acceleration) (the smooth convex case), following
    the construction of Nesterov (2018). Here, a first-order method is
    any algorithm whose iterates satisfy
-   $\mathbf{x}_k \in \mathbf{x}_0 + \mathrm{span}\\{\nabla f(\mathbf{x}_0), \ldots, \nabla f(\mathbf{x}_{k-1})\\}$;
-   take $\mathbf{x}_0 = \mathbf{0}$. For $p \le d$, let
-   $\mathbf{A}_p \in \mathbb{R}^{d \times d}$ be zero except for its leading
+   $\mathbf{x}\_k \in \mathbf{x}\_0 + \mathrm{span}\\{\nabla f(\mathbf{x}\_0), \ldots, \nabla f(\mathbf{x}\_{k-1})\\}$;
+   take $\mathbf{x}\_0 = \mathbf{0}$. For $p \le d$, let
+   $\mathbf{A}\_p \in \mathbb{R}^{d \times d}$ be zero except for its leading
    $p \times p$ block, which is tridiagonal with $2$ on the diagonal and $-1$
    on both off-diagonals, and define
 
    $$
-   f_p(\mathbf{x}) = \frac{L}{4} \left( \tfrac12\\, \mathbf{x}^\top \mathbf{A}_p\\, \mathbf{x} - x_1 \right).
+   f\_p(\mathbf{x}) = \frac{L}{4} \left( \tfrac12\\, \mathbf{x}^\top \mathbf{A}\_p\\, \mathbf{x} - x\_1 \right).
    $$
 
-    1. Show that $f_p$ is convex and $L$-smooth.
+    1. Show that $f\_p$ is convex and $L$-smooth.
     1. Show that if $\mathbf{x}$ is supported on the first $j$ coordinates,
-       then $\nabla f_p(\mathbf{x})$ is supported on the first $j + 1$.
+       then $\nabla f\_p(\mathbf{x})$ is supported on the first $j + 1$.
        Conclude that the $k$-th iterate of every first-order method is
        supported on the first $k$ coordinates.
-    1. Show that the minimizer of $f_p$ has entries
-       $x_i^\star = 1 - i/(p+1)$ for $i \le p$ and zero beyond, that the
+    1. Show that the minimizer of $f\_p$ has entries
+       $x\_i^\star = 1 - i/(p+1)$ for $i \le p$ and zero beyond, that the
        minimum value is $-\frac{L}{8}\big(1 - \frac{1}{p+1}\big)$, and that
        $\\|\mathbf{x}^\star\\|^2 \le (p+1)/3$.
-    1. Let $2k + 1 \le d$. The functions $f_{2k+1}$ and $f_k$ agree on all
+    1. Let $2k + 1 \le d$. The functions $f\_{2k+1}$ and $f\_k$ agree on all
        vectors supported on the first $k$ coordinates. Use this fact to show
-       that every first-order method applied to $f_{2k+1}$ satisfies, with
-       $\mathbf{x}^\star$ the minimizer of $f_{2k+1}$,
+       that every first-order method applied to $f\_{2k+1}$ satisfies, with
+       $\mathbf{x}^\star$ the minimizer of $f\_{2k+1}$,
 
        $$
-       f_{2k+1}(\mathbf{x}_k) - \min f_{2k+1} \\;\ge\\; \frac{3L\\, \\|\mathbf{x}_0 - \mathbf{x}^\star\\|^2}{32\\,(k+1)^2}.
+       f\_{2k+1}(\mathbf{x}\_k) - \min f\_{2k+1} \\;\ge\\; \frac{3L\\, \\|\mathbf{x}\_0 - \mathbf{x}^\star\\|^2}{32\\,(k+1)^2}.
        $$
 
        Because the construction requires $d \ge 2k + 1$, the bound governs
@@ -1255,7 +1255,7 @@ what changes when gradients are noisy
     1. For $k \in \\{5, 10, 25, 50, 100, 200, 400\\}$, run $k$ steps of gradient
        descent with $\eta = 1/L$ and of Nesterov's update
        [Eq. 35.1.16](#eq_mdl-opt-nesterov) with $\eta = 1/L$ and
-       $\beta_j = (j-1)/(j+2)$ at step $j = 1, 2, \ldots$ on $f_{2k+1}$ with
+       $\beta\_j = (j-1)/(j+2)$ at step $j = 1, 2, \ldots$ on $f\_{2k+1}$ with
        $d = 2k + 1$, and divide each suboptimality gap by the lower bound.
        Which ratio stays bounded as $k$ grows?
 

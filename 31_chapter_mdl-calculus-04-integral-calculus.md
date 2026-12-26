@@ -69,14 +69,14 @@ height is the value of $f$ at the left endpoint, $(i/N)^2$. Adding all $N$
 rectangles gives
 
 $$
-\sum_{i=0}^{N-1}\frac1N\Bigl(\frac iN\Bigr)^2
-=\frac{1}{N^3}\sum_{i=0}^{N-1}i^2
+\sum\_{i=0}^{N-1}\frac1N\Bigl(\frac iN\Bigr)^2
+=\frac{1}{N^3}\sum\_{i=0}^{N-1}i^2
 =\frac{(N-1)N(2N-1)}{6N^3}
 =\frac13-\frac1{2N}+\frac1{6N^2},
 $$
 
 where the middle step uses the classical identity
-$\sum_{i=0}^{N-1}i^2=(N-1)N(2N-1)/6$. As $N$ grows, the rectangle sums converge
+$\sum\_{i=0}^{N-1}i^2=(N-1)N(2N-1)/6$. As $N$ grows, the rectangle sums converge
 to $\tfrac13$, missing the limit by roughly $\tfrac1{2N}$, an error of first
 order in the slice width $\epsilon$.
 
@@ -102,15 +102,15 @@ for N in [10, 100, 1000]:
 The numerical sums match the closed-form formula to every printed digit.
 
 **The definition.** Nothing in this construction requires equal slice widths or
-left endpoints. More generally, a *partition* $P:a=x_0\lt x_1\lt \cdots\lt x_N=b$ cuts
-$[a,b]$ into subintervals, a *tag* $\xi_i\in[x_{i-1},x_i]$ picks one sample
-point inside each slice, and the *mesh* $\\|P\\|=\max_i(x_i-x_{i-1})$ measures
+left endpoints. More generally, a *partition* $P:a=x\_0\lt x\_1\lt \cdots\lt x\_N=b$ cuts
+$[a,b]$ into subintervals, a *tag* $\xi\_i\in[x\_{i-1},x\_i]$ picks one sample
+point inside each slice, and the *mesh* $\\|P\\|=\max\_i(x\_i-x\_{i-1})$ measures
 the width of the widest slice. A bounded function $f$ is **Riemann integrable**
 on $[a,b]$ if there is a single number $I$ that every tagged sum approaches as
 the mesh shrinks to zero, regardless of how the tags are chosen:
 
 $$
-\int_a^b f(x)\\,dx = I = \lim_{\\|P\\|\to0}\sum_{i=1}^N f(\xi_i)(x_i-x_{i-1}).
+\int\_a^b f(x)\\,dx = I = \lim\_{\\|P\\|\to0}\sum\_{i=1}^N f(\xi\_i)(x\_i-x\_{i-1}).
 $$
 
 <p align="right">(34.6.1)</p>
@@ -119,7 +119,7 @@ $$
 
 In short, the definite integral is the common limit of the slice sums as the
 slices become arbitrarily thin. Our hand calculation above establishes
-$\int_0^1x^2\\,dx=\tfrac13$. Every continuous function on $[a,b]$ is Riemann
+$\int\_0^1x^2\\,dx=\tfrac13$. Every continuous function on $[a,b]$ is Riemann
 integrable, and so is every bounded function with finitely many jump
 discontinuities (Rudin, 1976). Some pathological bounded functions, such
 as the indicator of the rational numbers, fail to have a Riemann integral; the
@@ -131,9 +131,9 @@ Two elementary properties follow straight from the definition and will power
 the proofs below. First, the integral is **monotone**: if $f\le g$ everywhere
 on $[a,b]$, then every tagged sum of $f$ is no larger than the corresponding
 tagged sum of $g$, and taking limits preserves the inequality, giving
-$\int_a^b f\\,dx\le\int_a^b g\\,dx$. Second, it is **additive over
+$\int\_a^b f\\,dx\le\int\_a^b g\\,dx$. Second, it is **additive over
 subintervals**: for any $a\le b\le c$,
-$\int_a^c f\\,dx=\int_a^b f\\,dx+\int_b^c f\\,dx$, because any partition that
+$\int\_a^c f\\,dx=\int\_a^b f\\,dx+\int\_b^c f\\,dx$, because any partition that
 includes the point $b$ splits cleanly into a partition of $[a,b]$ and a
 partition of $[b,c]$.
 
@@ -141,7 +141,7 @@ partition of $[b,c]$.
 one concrete example through the section:
 
 $$
-\int_0^2\frac{x}{1+x^2}\\,dx=\tfrac12\log5\approx 0.80472.
+\int\_0^2\frac{x}{1+x^2}\\,dx=\tfrac12\log5\approx 0.80472.
 $$
 
 We will see why its value is $\tfrac12\log5$ once we establish the evaluation
@@ -176,15 +176,15 @@ behind it as soon as the fundamental theorem is in place.
 
 #### Signed Area <a id="signed-area" name="signed-area"></a>
 
-Rectangles below the horizontal axis have negative height $f(\xi_i)\lt 0$ and
+Rectangles below the horizontal axis have negative height $f(\xi\_i)\lt 0$ and
 enter the Riemann sum with a minus sign. The integral therefore measures
 *signed* area: regions where $f\lt 0$ contribute negatively, as in
-$\int_0^1(-1)\\,dx=-1$. By convention, integrating from right to left also
-negates the result, $\int_b^a f\\,dx=-\int_a^b f\\,dx$. This convention ensures
+$\int\_0^1(-1)\\,dx=-1$. By convention, integrating from right to left also
+negates the result, $\int\_b^a f\\,dx=-\int\_a^b f\\,dx$. This convention ensures
 that additivity holds regardless of how $a$, $b$, and $c$ are ordered.
 Figure: Signed area illustrates both conventions on a single curve.
 
-![Signed area. Lobes above the axis count positively and the lobe below counts negatively, so $\int_a^b f$ totals the shaded regions with their signs; reversing the limits traverses the same area from right to left and negates the total.](img/mdl-cal-signed-area.svg)
+![Signed area. Lobes above the axis count positively and the lobe below counts negatively, so $\int\_a^b f$ totals the shaded regions with their signs; reversing the limits traverses the same area from right to left and negates the total.](img/mdl-cal-signed-area.svg)
 
 <a id="fig_mdl-signed-area" name="fig_mdl-signed-area"></a>
 
@@ -194,14 +194,14 @@ Figure: Signed area illustrates both conventions on a single curve.
 
 Adding slices gave $\tfrac13$ for $x^2$ only because $\sum i^2$ happens to have
 a closed form. For our running example, the left sum is
-$\sum_i\epsilon\cdot i\epsilon/(1+i^2\epsilon^2)$, and no algebraic identity
+$\sum\_i\epsilon\cdot i\epsilon/(1+i^2\epsilon^2)$, and no algebraic identity
 collapses it. We need a way to evaluate integrals without adding slices at all.
 
 The breakthrough comes from treating the upper limit as a variable. Fix a base
 point $a$ and define the **area-so-far function**
 
 $$
-F(x) = \int_a^x f(y)\\,dy,
+F(x) = \int\_a^x f(y)\\,dy,
 $$
 
 <p align="right">(34.6.2)</p>
@@ -210,16 +210,16 @@ $$
 
 which records the signed area accumulated from $a$ out to $x$. This single
 function encodes every definite integral of $f$: by additivity, the area over
-any interval $[x_1,x_2]$ is simply the difference of two accumulated areas,
+any interval $[x\_1,x\_2]$ is simply the difference of two accumulated areas,
 
 $$
-\int_{x_1}^{x_2} f(x)\\,dx = F(x_2) - F(x_1),
+\int\_{x\_1}^{x\_2} f(x)\\,dx = F(x\_2) - F(x\_1),
 $$
 
-as shown in Figure: The area under $f$ from $x_1$ to $x_2$ as the difference of two areas…. Finding $F$ therefore solves the
+as shown in Figure: The area under $f$ from $x\_1$ to $x\_2$ as the difference of two areas…. Finding $F$ therefore solves the
 whole problem.
 
-![The area under $f$ from $x_1$ to $x_2$ as the difference of two areas accumulated from the base point $a$ at the plot's left edge: $\int_{x_1}^{x_2} f\\,dx=\int_a^{x_2} f\\,dx-\int_a^{x_1} f\\,dx$.](img/mdl-cal-sub-area.svg)
+![The area under $f$ from $x\_1$ to $x\_2$ as the difference of two areas accumulated from the base point $a$ at the plot's left edge: $\int\_{x\_1}^{x\_2} f\\,dx=\int\_a^{x\_2} f\\,dx-\int\_a^{x\_1} f\\,dx$.](img/mdl-cal-sub-area.svg)
 
 <a id="fig_mdl-area-subtract" name="fig_mdl-area-subtract"></a>
 
@@ -234,7 +234,7 @@ Dividing by $\epsilon$ suggests that $F'(x)=f(x)$.
 <a id="fig_mdl-ftc-sliver" name="fig_mdl-ftc-sliver"></a>
 
 **Theorem (Fundamental theorem of calculus).** *Let $f$ be Riemann integrable
-on $[a,b]$, let $F(x)=\int_a^x f(y)\\,dy$, and let $f$ be continuous at a point
+on $[a,b]$, let $F(x)=\int\_a^x f(y)\\,dy$, and let $f$ be continuous at a point
 $x\in(a,b)$. Then $F$ is differentiable at $x$ and*
 
 $$
@@ -252,27 +252,27 @@ curve.*
 [Eq. 34.6.2](#eq_mdl-area-fn) and additivity, the change is a single sliver,
 
 $$
-F(x+\epsilon) - F(x) = \int_x^{x+\epsilon} f(y)\\,dy .
+F(x+\epsilon) - F(x) = \int\_x^{x+\epsilon} f(y)\\,dy .
 $$
 
-Let $m_\epsilon = \inf_{[x,x+\epsilon]} f$ and
-$M_\epsilon = \sup_{[x,x+\epsilon]} f$ be the tightest constant bounds on $f$
+Let $m\_\epsilon = \inf\_{[x,x+\epsilon]} f$ and
+$M\_\epsilon = \sup\_{[x,x+\epsilon]} f$ be the tightest constant bounds on $f$
 over this sliver; both are finite because an integrable function is bounded.
-Since $m_\epsilon\le f\le M_\epsilon$ throughout $[x,x+\epsilon]$, monotonicity
+Since $m\_\epsilon\le f\le M\_\epsilon$ throughout $[x,x+\epsilon]$, monotonicity
 of the integral traps the sliver's area between two rectangles of width
 $\epsilon$:
 
 $$
-\epsilon\\, m_\epsilon
+\epsilon\\, m\_\epsilon
 \ \le\ F(x+\epsilon) - F(x)\ \le\
-\epsilon\\, M_\epsilon .
+\epsilon\\, M\_\epsilon .
 $$
 
 Now divide through by $\epsilon$. Because $f$ is continuous at $x$, for any
 $\delta\gt 0$ the entire interval $[x,x+\epsilon]$ eventually lies inside the
-region where $|f(y)-f(x)|\lt \delta$. Both $m_\epsilon$ and $M_\epsilon$ therefore
+region where $|f(y)-f(x)|\lt \delta$. Both $m\_\epsilon$ and $M\_\epsilon$ therefore
 converge to $f(x)$ as $\epsilon \to 0$, and the squeeze forces
-$\lim_{\epsilon\to 0}\frac{F(x+\epsilon)-F(x)}{\epsilon}=f(x)$. When
+$\lim\_{\epsilon\to 0}\frac{F(x+\epsilon)-F(x)}{\epsilon}=f(x)$. When
 $\epsilon\lt 0$, the sliver sits to the left of $x$, and the same bounds hold with
 both sign flips canceling in the difference quotient. That limit is $F'(x)$.
 $\blacksquare$
@@ -286,7 +286,7 @@ integral via the **evaluation rule**: *if $f$ is continuous on $[a,b]$ and
 $G'=f$ on all of $[a,b]$, then*
 
 $$
-\int_a^b f(x)\\,dx = G(b) - G(a).
+\int\_a^b f(x)\\,dx = G(b) - G(a).
 $$
 
 <p align="right">(34.6.4)</p>
@@ -296,38 +296,38 @@ $$
 Why does any antiderivative work, not just $F$? Because $F$ and $G$ share the
 same derivative $f$ on $(a,b)$, so their difference $G-F$ has derivative zero
 and must be constant by the mean value theorem ([The Mean Value Theorem](31_chapter_mdl-calculus-01-single-variable-calculus.md#sec_mdl-mvt)). That
-additive constant cancels out in $G(b)-G(a)=F(b)-F(a)=\int_a^b f\\,dx$.
+additive constant cancels out in $G(b)-G(a)=F(b)-F(a)=\int\_a^b f\\,dx$.
 
 The requirement "on all of $[a,b]$" is essential. Since $(-1/x)'=x^{-2}$,
-blindly applying the rule gives $\int_{-1}^1x^{-2}\\,dx=[-1/x]_{-1}^1=-2$, a
+blindly applying the rule gives $\int\_{-1}^1x^{-2}\\,dx=[-1/x]\_{-1}^1=-2$, a
 negative answer for a strictly positive integrand. The rule does not apply here
 because $G'=f$ breaks down at $x=0$, where neither function is defined; in fact
 the integral diverges ([Improper Integrals](#subsec_mdl-improper-integrals)).
 
 Read backwards, every derivative formula becomes an integral: $(y^3)'=3y^2$
-gives $\int_0^1y^2\\,dy=\tfrac13$ without a single slice, and $(e^t)'=e^t$ gives
-$\int_0^xe^t\\,dt=e^x-1$. For our running example, try
+gives $\int\_0^1y^2\\,dy=\tfrac13$ without a single slice, and $(e^t)'=e^t$ gives
+$\int\_0^xe^t\\,dt=e^x-1$. For our running example, try
 $G(x)=\tfrac12\log(1+x^2)$. By the chain rule,
 $G'(x)=\tfrac12\cdot\frac{2x}{1+x^2}=\frac{x}{1+x^2}$, so
 
 $$
-\int_0^2\frac{x}{1+x^2}\\,dx=G(2)-G(0)=\tfrac12\log5-\tfrac12\log1=\tfrac12\log5,
+\int\_0^2\frac{x}{1+x^2}\\,dx=G(2)-G(0)=\tfrac12\log5-\tfrac12\log1=\tfrac12\log5,
 $$
 
 confirming the limit our Riemann sums were approaching.
 
 **The error of the left rule.** The evaluation rule also explains where the
-constant $0.2$ in the left-sum error came from. On the slice starting at $x_i$,
-a first-order expansion gives $f(x)\approx f(x_i)+f'(x_i)(x-x_i)$. Integrating
-over $[x_i,x_i+\epsilon]$ shows that the true area of the slice exceeds its
-rectangle $\epsilon f(x_i)$ by roughly $\tfrac{\epsilon^2}2f'(x_i)$. Summing
+constant $0.2$ in the left-sum error came from. On the slice starting at $x\_i$,
+a first-order expansion gives $f(x)\approx f(x\_i)+f'(x\_i)(x-x\_i)$. Integrating
+over $[x\_i,x\_i+\epsilon]$ shows that the true area of the slice exceeds its
+rectangle $\epsilon f(x\_i)$ by roughly $\tfrac{\epsilon^2}2f'(x\_i)$. Summing
 these triangular excesses across all slices yields $\tfrac\epsilon2$ times a
 left sum of $f'$, which approximates
-$\tfrac\epsilon2\int_a^bf'\\,dx=\tfrac\epsilon2(f(b)-f(a))$. To first order in
+$\tfrac\epsilon2\int\_a^bf'\\,dx=\tfrac\epsilon2(f(b)-f(a))$. To first order in
 $\epsilon$,
 
 $$
-\text{left sum}-\int_a^b f(x)\\,dx\approx\frac\epsilon2\bigl(f(a)-f(b)\bigr).
+\text{left sum}-\int\_a^b f(x)\\,dx\approx\frac\epsilon2\bigl(f(a)-f(b)\bigr).
 $$
 
 For $x^2$ on $[0,1]$ this gives $-\tfrac\epsilon2=-\tfrac1{2N}$, matching the
@@ -337,7 +337,7 @@ than pure calculus, yet it accounts for the residual error in three more
 experiments in this section and serves as the baseline against which random
 sampling is judged in [Monte Carlo Estimation](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-monte-carlo).
 
-The fundamental theorem actually tells us more than $\int_0^2f=G(2)-G(0)$: the
+The fundamental theorem actually tells us more than $\int\_0^2f=G(2)-G(0)$: the
 area-so-far function $F(x)$ must equal $G(x)-G(0)$ at every $x$. Let us verify
 this by computing $F$ as a cumulative left sum across $[0,2]$ and comparing it
 with $G(x)-G(0)$ at every grid point. The two will not match to machine
@@ -369,7 +369,7 @@ interval $[a,b]$. We extend the definition the same way we built it, by taking
 a limit. The **improper integral** over $[a,\infty)$ is
 
 $$
-\int_a^\infty f(x)\\,dx = \lim_{b\to\infty}\int_a^b f(x)\\,dx ,
+\int\_a^\infty f(x)\\,dx = \lim\_{b\to\infty}\int\_a^b f(x)\\,dx ,
 $$
 
 <p align="right">(34.6.5)</p>
@@ -378,10 +378,10 @@ $$
 
 the area accumulated out to $b$ in the limit of large $b$. If this limit exists
 and is finite, the integral *converges*; otherwise it *diverges*. To integrate
-over the entire real line, we split $\int_{-\infty}^\infty f\\,dx$ at any
+over the entire real line, we split $\int\_{-\infty}^\infty f\\,dx$ at any
 convenient point into two one-sided improper integrals, and *both* must
-converge independently. A symmetric limit is not enough: $\int_{-b}^b x\\,dx=0$
-for every $b$, yet $\int_0^\infty x\\,dx=\infty$, so $\int_{-\infty}^\infty
+converge independently. A symmetric limit is not enough: $\int\_{-b}^b x\\,dx=0$
+for every $b$, yet $\int\_0^\infty x\\,dx=\infty$, so $\int\_{-\infty}^\infty
 x\\,dx$ does not exist.
 
 The power law $x^{-s}$ (with exponent $s\gt 0$) is the standard benchmark for
@@ -390,7 +390,7 @@ evaluation rule on $[1,b]$ and taking $b\to\infty$ gives
 
 $$
 \begin{aligned}
-\int_1^b x^{-s}\\,dx &= \frac{b^{1-s}-1}{1-s} \\
+\int\_1^b x^{-s}\\,dx &= \frac{b^{1-s}-1}{1-s} \\
 &\xrightarrow{\ b\to\infty\ }
 \begin{cases} \dfrac{1}{s-1}, & s\gt 1\ \text{(converges)},\\\\[1ex] \infty, & s\le 1\ \text{(diverges)}.\end{cases}
 \end{aligned}
@@ -398,7 +398,7 @@ $$
 
 (At $s=1$ the expression reads $0/0$; the definite integral is $\log b$, which
 is the limit of the formula as $s\to 1$ and diverges as $b\to\infty$.) Thus
-$\int_1^\infty x^{-2}\\,dx=1$ whereas $\int_1^\infty x^{-1}\\,dx=\infty$: the
+$\int\_1^\infty x^{-2}\\,dx=1$ whereas $\int\_1^\infty x^{-1}\\,dx=\infty$: the
 dividing line between finite and infinite area lies right at $s=1$.
 
 Power laws are the canonical **heavy-tailed** distributions
@@ -408,11 +408,11 @@ constant is finite only when $s\gt 1$, and the mean, tested by applying the same
 criterion to $x\cdot x^{-s}=x^{1-s}$, is finite only when $s\gt 2$.
 
 The same limiting device handles an integrand that blows up at an endpoint:
-$\int_0^1 f\\,dx=\lim_{a\to0^+}\int_a^1 f\\,dx$. For the power law $x^{-s}$, the
+$\int\_0^1 f\\,dx=\lim\_{a\to0^+}\int\_a^1 f\\,dx$. For the power law $x^{-s}$, the
 condition reverses:
 
 $$
-\int_0^1x^{-s}\\,dx=\lim_{a\to0^+}\frac{1-a^{1-s}}{1-s}=\frac1{1-s}\quad\text{for } s\lt 1,
+\int\_0^1x^{-s}\\,dx=\lim\_{a\to0^+}\frac{1-a^{1-s}}{1-s}=\frac1{1-s}\quad\text{for } s\lt 1,
 $$
 
 while the integral diverges for $s\ge1$. At $s=\tfrac12$, for instance,
@@ -422,8 +422,8 @@ zero, it must grow more slowly than $1/x$.
 
 When we approximate an improper integral numerically, two distinct errors enter:
 we cut off the domain at a finite $b$, and we sum slices of finite width
-$\epsilon$. For $\int_0^\infty e^{-x}\\,dx = 1$, we can separate the two. Below
-we print the exact partial integral $\int_0^b e^{-x}\\,dx = 1-e^{-b}$ (from the
+$\epsilon$. For $\int\_0^\infty e^{-x}\\,dx = 1$, we can separate the two. Below
+we print the exact partial integral $\int\_0^b e^{-x}\\,dx = 1-e^{-b}$ (from the
 antiderivative $-e^{-x}$) next to a left sum with $\epsilon = 10^{-3}$.
 
 <a id="integral-improper" name="integral-improper"></a>
@@ -450,19 +450,19 @@ matching integration rule. The product rule becomes integration by parts.
 For continuously differentiable functions $u$ and $v$ on $[a,b]$,
 
 $$
-\int_a^b u(x)\\,v'(x)\\,dx
-= \Bigl[\\,u(x)\\,v(x)\\,\Bigr]_a^b - \int_a^b u'(x)\\,v(x)\\,dx ,
+\int\_a^b u(x)\\,v'(x)\\,dx
+= \Bigl[\\,u(x)\\,v(x)\\,\Bigr]\_a^b - \int\_a^b u'(x)\\,v(x)\\,dx ,
 $$
 
 <p align="right">(34.6.6)</p>
 
 <a id="eq_mdl-parts" name="eq_mdl-parts"></a>
 
-where $[\\,h(x)\\,]_a^b$ is shorthand for $h(b)-h(a)$. The proof takes one line:
+where $[\\,h(x)\\,]\_a^b$ is shorthand for $h(b)-h(a)$. The proof takes one line:
 by the product rule, $uv$ is an antiderivative of $u'v + uv'$, so
 [Eq. 34.6.4](#eq_mdl-ftc-eval) gives
-$\int_a^b (u'v + uv')\\,dx = [\\,u(x)v(x)\\,]_a^b$, and subtracting
-$\int_a^b u'v\\,dx$ from both sides yields [Eq. 34.6.6](#eq_mdl-parts).
+$\int\_a^b (u'v + uv')\\,dx = [\\,u(x)v(x)\\,]\_a^b$, and subtracting
+$\int\_a^b u'v\\,dx$ from both sides yields [Eq. 34.6.6](#eq_mdl-parts).
 
 What this formula does is shift a derivative from one factor onto the other at
 the cost of a boundary term. It pays off whenever the new integrand $u'v$ is
@@ -471,8 +471,8 @@ $v=-e^{-x}$), applying [Eq. 34.6.6](#eq_mdl-parts) on $[0,b]$, and letting
 $b\to\infty$ gives
 
 $$
-\int_0^\infty x\\,e^{-x}\\,dx
-= \Bigl[\\,-x\\,e^{-x}\\,\Bigr]_0^\infty + \int_0^\infty e^{-x}\\,dx
+\int\_0^\infty x\\,e^{-x}\\,dx
+= \Bigl[\\,-x\\,e^{-x}\\,\Bigr]\_0^\infty + \int\_0^\infty e^{-x}\\,dx
 = 0 + 1 = 1 .
 $$
 
@@ -490,9 +490,9 @@ converge. Integrating by parts on $[-a,b]$ and then taking $a\to\infty$ and
 $b\to\infty$ separately yields
 
 $$
-\int_{-\infty}^{\infty}g'(z)\\,w(z)\\,dz
-=\Bigl[\\,g(z)\\,w(z)\\,\Bigr]_{-\infty}^{\infty}-\int_{-\infty}^{\infty}g(z)\\,w'(z)\\,dz
-=\int_{-\infty}^{\infty}z\\,g(z)\\,w(z)\\,dz .
+\int\_{-\infty}^{\infty}g'(z)\\,w(z)\\,dz
+=\Bigl[\\,g(z)\\,w(z)\\,\Bigr]\_{-\infty}^{\infty}-\int\_{-\infty}^{\infty}g(z)\\,w'(z)\\,dz
+=\int\_{-\infty}^{\infty}z\\,g(z)\\,w(z)\\,dz .
 $$
 
 <p align="right">(34.6.7)</p>
@@ -524,13 +524,13 @@ $f$ is continuous on an interval containing $u([a,b])$, with antiderivative
 $G$. By the chain rule, $(G\circ u)'(x)=f(u(x))\\,u'(x)$, so
 
 $$
-\int_a^b f(u(x))\\,u'(x)\\,dx=\int_a^b (G\circ u)'(x)\\,dx=G(u(b))-G(u(a))=\int_{u(a)}^{u(b)}f(y)\\,dy .
+\int\_a^b f(u(x))\\,u'(x)\\,dx=\int\_a^b (G\circ u)'(x)\\,dx=G(u(b))-G(u(a))=\int\_{u(a)}^{u(b)}f(y)\\,dy .
 $$
 
 Read from right to left, this is the **change-of-variables formula**
 
 $$
-\int_{u(a)}^{u(b)} f(y)\\,dy = \int_a^b f(u(x))\\,\frac{du}{dx}\\,dx .
+\int\_{u(a)}^{u(b)} f(y)\\,dy = \int\_a^b f(u(x))\\,\frac{du}{dx}\\,dx .
 $$
 
 <p align="right">(34.6.8)</p>
@@ -552,11 +552,11 @@ is the quantity the $x$-integral sums (Figure: A thin sliver under the substitut
 <a id="fig_mdl-rect-transform" name="fig_mdl-rect-transform"></a>
 
 In practice, substitution works by spotting the pattern $f(u(x))\\,u'(x)$ inside
-an integrand. In $\int_0^1 x\\,e^{-x^2}\\,dx$, set $u(x)=x^2$ so $u'(x)=2x$: the
+an integrand. In $\int\_0^1 x\\,e^{-x^2}\\,dx$, set $u(x)=x^2$ so $u'(x)=2x$: the
 integrand is $\tfrac12 e^{-u(x)}u'(x)$, and
 
 $$
-\int_0^1x\\,e^{-x^2}\\,dx=\frac12\int_0^1e^{-y}\\,dy=\frac{1-e^{-1}}2\approx 0.316 .
+\int\_0^1x\\,e^{-x^2}\\,dx=\frac12\int\_0^1e^{-y}\\,dy=\frac{1-e^{-1}}2\approx 0.316 .
 $$
 
 Here the factor $x$ supplied the $u'(x)$ that substitution needs. Remove that
@@ -582,7 +582,7 @@ as we approximated areas: tile the base with $\epsilon\times\epsilon$ squares,
 erect on each square a column of height $f$, and sum the column volumes
 (Figure: The bell surface $z=e^{-x^2-y^2}$ over the square $\[-2,2\]^2$). For a function $f$ on a rectangle
 $R=[a,b]\times[c,d]$, the limit of these box sums as $\epsilon\to0$ is the
-**double integral** $\iint_R f(x,y)\\,dx\\,dy$, the signed volume beneath the
+**double integral** $\iint\_R f(x,y)\\,dx\\,dy$, the signed volume beneath the
 surface.
 
 ![The bell surface $z=e^{-x^2-y^2}$ over the square $[-2,2]^2$. Tiling the base with $\epsilon\times\epsilon$ squares ($\epsilon=0.5$) and placing a box of height $f$ on each approximates the volume under the surface; the highlighted column of boxes at a fixed $x$ corresponds to one inner sum in Fubini's theorem.](img/mdl-cal-bell-surface.svg)
@@ -595,12 +595,12 @@ along $x$ and $j$ along $y$, we can sum the boxes column by column
 (Figure: Totalling a grid of $\epsilon\times\epsilon$ cells with corner…):
 
 $$
-\sum_{i,j}\epsilon^2 f(a+\epsilon i,c+\epsilon j)
-=\sum_i \epsilon\Bigl(\sum_j \epsilon\\, f(a+\epsilon i,c+\epsilon j)\Bigr).
+\sum\_{i,j}\epsilon^2 f(a+\epsilon i,c+\epsilon j)
+=\sum\_i \epsilon\Bigl(\sum\_j \epsilon\\, f(a+\epsilon i,c+\epsilon j)\Bigr).
 $$
 
 The inner sum is the left-endpoint approximation to
-$\int_c^d f(a+\epsilon i,y)\\,dy$, the cross-sectional area of the surface at
+$\int\_c^d f(a+\epsilon i,y)\\,dy$, the cross-sectional area of the surface at
 $x=a+\epsilon i$ (the highlighted column in Figure: The bell surface $z=e^{-x^2-y^2}$ over the square $\[-2,2\]^2$),
 and the outer sum integrates that slice area across $x$.
 
@@ -611,13 +611,13 @@ and the outer sum integrates that slice area across $x$.
 Reordering a finite grid sum is elementary, but ensuring that the equality
 survives the limit $\epsilon\to0$ requires a theorem and a condition.
 **Fubini's theorem** states that if $f$ is **absolutely integrable** on $R$,
-meaning $\iint_R|f(x,y)|\\,dx\\,dy\lt \infty$, then the double integral equals
+meaning $\iint\_R|f(x,y)|\\,dx\\,dy\lt \infty$, then the double integral equals
 either iterated integral:
 
 $$
-\iint_R f(x,y)\\,dx\\,dy
-= \int_c^{d}\\!\left(\int_a^{b} f(x,y)\\,dx\right)dy
-= \int_a^{b}\\!\left(\int_c^{d} f(x,y)\\,dy\right)dx .
+\iint\_R f(x,y)\\,dx\\,dy
+= \int\_c^{d}\\!\left(\int\_a^{b} f(x,y)\\,dx\right)dy
+= \int\_a^{b}\\!\left(\int\_c^{d} f(x,y)\\,dy\right)dx .
 $$
 
 <p align="right">(34.6.9)</p>
@@ -635,10 +635,10 @@ another integral.
 
 The most common special case is a product integrand $f(x,y)=g(x)h(y)$. Because
 $g(x)$ is constant with respect to $y$, it pulls straight out of the inner
-integral, $\int_c^d g(x)h(y)\\,dy=g(x)\int_c^d h(y)\\,dy$, leaving
+integral, $\int\_c^d g(x)h(y)\\,dy=g(x)\int\_c^d h(y)\\,dy$, leaving
 
 $$
-\iint_R g(x)\\,h(y)\\,dx\\,dy=\int_a^b g(x)\\,dx\int_c^d h(y)\\,dy .
+\iint\_R g(x)\\,h(y)\\,dx\\,dy=\int\_a^b g(x)\\,dx\int\_c^d h(y)\\,dy .
 $$
 
 <p align="right">(34.6.10)</p>
@@ -651,14 +651,14 @@ of the Gaussian integral below rests on this observation.
 
 The absolute-integrability hypothesis is not a mere formality. Consider
 $f(x,y)=(x^2-y^2)/(x^2+y^2)^2$ on $[0,1]^2$. A quick differentiation shows that
-$\partial_y\bigl(y/(x^2+y^2)\bigr)=f(x,y)$, so the evaluation rule gives
-$\int_0^1 f(x,y)\\,dy=\frac1{1+x^2}$ for $x\gt 0$, and integrating over $x$ yields
-$\int_0^1\frac{dx}{1+x^2}=\arctan 1=\frac\pi4$. Yet $f(x,y)=-f(y,x)$, so
+$\partial\_y\bigl(y/(x^2+y^2)\bigr)=f(x,y)$, so the evaluation rule gives
+$\int\_0^1 f(x,y)\\,dy=\frac1{1+x^2}$ for $x\gt 0$, and integrating over $x$ yields
+$\int\_0^1\frac{dx}{1+x^2}=\arctan 1=\frac\pi4$. Yet $f(x,y)=-f(y,x)$, so
 integrating in the reverse order gives $-\frac\pi4$. The two orders disagree
 because $\iint|f|=\infty$: near the origin, $|f|$ grows like the inverse
 square of the distance, and its total volume diverges.
 
-When the domain $D$ is not a rectangle, $\int_D f(\mathbf x)\\,d\mathbf x$ is
+When the domain $D$ is not a rectangle, $\int\_D f(\mathbf x)\\,d\mathbf x$ is
 defined by *zero-extension*: set $f$ to $0$ outside $D$ and integrate over any
 rectangle that contains $D$.
 
@@ -677,17 +677,17 @@ as the linear approximation; the volume scale factor simply varies from point
 to point. Let $\Omega\subseteq\mathbb{R}^n$ be open and let
 $\boldsymbol{\phi}:\Omega\to\mathbb{R}^n$ be a **$C^1$-diffeomorphism** onto
 its image: $\boldsymbol{\phi}$ is continuously differentiable and injective,
-and its Jacobian $\mathbf J_{\boldsymbol\phi}$ (the matrix of partial
+and its Jacobian $\mathbf J\_{\boldsymbol\phi}$ (the matrix of partial
 derivatives from [Section 34.4](31_chapter_mdl-calculus-03-matrix-calculus.md#sec_mdl-matrix-calculus)) satisfies
-$\det\mathbf J_{\boldsymbol\phi}(\mathbf{x})\neq 0$ everywhere on $\Omega$.
+$\det\mathbf J\_{\boldsymbol\phi}(\mathbf{x})\neq 0$ everywhere on $\Omega$.
 Injectivity prevents the map from folding space onto itself, and a nonzero
 determinant prevents it from flattening a region to a lower dimension. Under
 these conditions, for any absolutely integrable $f$,
 
 $$
-\int_{\boldsymbol{\phi}(\Omega)} f(\mathbf{y})\\,d\mathbf{y}
-= \int_{\Omega} f(\boldsymbol{\phi}(\mathbf{x}))\\,
-  \bigl|\det \mathbf J_{\boldsymbol\phi}(\mathbf{x})\bigr|\\,d\mathbf{x}.
+\int\_{\boldsymbol{\phi}(\Omega)} f(\mathbf{y})\\,d\mathbf{y}
+= \int\_{\Omega} f(\boldsymbol{\phi}(\mathbf{x}))\\,
+  \bigl|\det \mathbf J\_{\boldsymbol\phi}(\mathbf{x})\bigr|\\,d\mathbf{x}.
 $$
 
 <p align="right">(34.6.11)</p>
@@ -696,17 +696,17 @@ $$
 
 An infinitesimal cube of volume $d\mathbf x$ at $\mathbf x$ maps to an
 infinitesimal parallelepiped of volume
-$|\det\mathbf J_{\boldsymbol\phi}(\mathbf x)|\\,d\mathbf x$ at
+$|\det\mathbf J\_{\boldsymbol\phi}(\mathbf x)|\\,d\mathbf x$ at
 $\mathbf y=\boldsymbol\phi(\mathbf x)$, and the Jacobian determinant adjusts
 the integrand for that local distortion. Figure: Left: one-dimensional substitution scales a segment of length… places
 the one- and two-dimensional pictures side by side.
 
-![Left: one-dimensional substitution scales a segment of length $\epsilon$ by $u'(x)$. Right: in two dimensions, a linear map $\boldsymbol\phi$ sends the unit square to a parallelogram whose area is the volume factor $|\det\mathbf J_{\boldsymbol\phi}|$.](img/mdl-cal-cov-jacobian.svg)
+![Left: one-dimensional substitution scales a segment of length $\epsilon$ by $u'(x)$. Right: in two dimensions, a linear map $\boldsymbol\phi$ sends the unit square to a parallelogram whose area is the volume factor $|\det\mathbf J\_{\boldsymbol\phi}|$.](img/mdl-cal-cov-jacobian.svg)
 
 <a id="fig_mdl-cov-jacobian" name="fig_mdl-cov-jacobian"></a>
 
 Why does [Eq. 34.6.11](#eq_mdl-change_var_nd) carry the absolute value
-$|\det\mathbf J_{\boldsymbol\phi}|$ rather than $\det\mathbf J_{\boldsymbol\phi}$?
+$|\det\mathbf J\_{\boldsymbol\phi}|$ rather than $\det\mathbf J\_{\boldsymbol\phi}$?
 Because the left-hand side integrates over an unoriented set, not between
 ordered endpoints. In one dimension, the order of the limits carries the sign:
 if $u$ is decreasing, the limits in [Eq. 34.6.8](#eq_mdl-change_var) run backwards
@@ -721,26 +721,26 @@ flow computes the density of its output ([Section 36.2](33_chapter_mdl-probabili
 #### The Gaussian Integral <a id="the-gaussian-integral" name="the-gaussian-integral"></a>
 
 The normalizing constant $1/\sqrt{2\pi}$ of the bell curve comes from the
-one-dimensional integral $\int_{-\infty}^\infty e^{-x^2}\\,dx$. Here the
+one-dimensional integral $\int\_{-\infty}^\infty e^{-x^2}\\,dx$. Here the
 fundamental theorem cannot give us a closed form: an antiderivative certainly
 exists because $e^{-x^2}$ is continuous, but it is a fundamentally new function
 that cannot be written in terms of elementary ones. Surprisingly, the integral
 over the entire real line can still be evaluated in closed form by taking a
 detour through two dimensions. The argument takes three steps and is the most
 elegant calculation in the section. (Normalized, the antiderivative is the
-**error function** $\mathrm{erf}(x)=\frac2{\sqrt\pi}\int_0^x
+**error function** $\mathrm{erf}(x)=\frac2{\sqrt\pi}\int\_0^x
 e^{-t^2}\\,dt$, which tends to $1$ as $x\to\infty$ by the result we are about
 to prove; standard libraries provide it as `math.erf`.)
 
 **I. Square and factor.** On the square $[-b,b]^2$, the product rule
 [Eq. 34.6.10](#eq_mdl-fubini-product) gives
-$\iint_{[-b,b]^2}e^{-x^2-y^2}\\,dx\\,dy=\bigl(\int_{-b}^b e^{-x^2}\\,dx\bigr)^2$.
+$\iint\_{[-b,b]^2}e^{-x^2-y^2}\\,dx\\,dy=\bigl(\int\_{-b}^b e^{-x^2}\\,dx\bigr)^2$.
 Letting $b\to\infty$ on both sides yields
 
 $$
-\left(\int_{-\infty}^{\infty} e^{-x^2}\\,dx\right)^{\\!2}
-= \lim_{b\to\infty}\iint_{[-b,b]^2} e^{-x^2-y^2}\\,dx\\,dy
-= \iint_{\mathbb R^2} e^{-x^2-y^2}\\,dx\\,dy .
+\left(\int\_{-\infty}^{\infty} e^{-x^2}\\,dx\right)^{\\!2}
+= \lim\_{b\to\infty}\iint\_{[-b,b]^2} e^{-x^2-y^2}\\,dx\\,dy
+= \iint\_{\mathbb R^2} e^{-x^2-y^2}\\,dx\\,dy .
 $$
 
 <p align="right">(34.6.12)</p>
@@ -757,7 +757,7 @@ $\Omega=(0,\infty)\times(0,2\pi)$, where the map is injective. Its Jacobian
 determinant is
 
 $$
-\bigl|\det \mathbf J_{\boldsymbol\phi}\bigr|
+\bigl|\det \mathbf J\_{\boldsymbol\phi}\bigr|
 = \left|\det\begin{bmatrix}\cos\theta & -r\sin\theta\\\\ \sin\theta & r\cos\theta\end{bmatrix}\right|
 = r(\cos^2\theta + \sin^2\theta) = r .
 $$
@@ -766,9 +766,9 @@ Geometrically, a polar cell with radial side $dr$ and arc length $r\\,d\theta$
 has area approximately $r\\,dr\\,d\theta$ (Figure: A polar grid with one cell shaded: radial side $dr$ and arc side…),
 reflecting the fact that cells farther from the origin are wider. Crucially,
 this factor $r$ supplies the missing factor $x$ from our substitution example
-$\int_0^1 x\\,e^{-x^2}\\,dx$.
+$\int\_0^1 x\\,e^{-x^2}\\,dx$.
 
-![A polar grid with one cell shaded: radial side $dr$ and arc side $r\\,d\theta$, giving an area of approximately $r\\,dr\\,d\theta$. Switching to polar coordinates multiplies the integrand by $|\det\mathbf J_{\boldsymbol\phi}|=r$.](img/mdl-cal-polar-cell.svg)
+![A polar grid with one cell shaded: radial side $dr$ and arc side $r\\,d\theta$, giving an area of approximately $r\\,dr\\,d\theta$. Switching to polar coordinates multiplies the integrand by $|\det\mathbf J\_{\boldsymbol\phi}|=r$.](img/mdl-cal-polar-cell.svg)
 
 <a id="fig_mdl-polar-cell" name="fig_mdl-polar-cell"></a>
 
@@ -776,15 +776,15 @@ $\int_0^1 x\\,e^{-x^2}\\,dx$.
 antiderivative $-\tfrac12 e^{-r^2}$ of $r e^{-r^2}$, we obtain
 
 $$
-\iint_{\mathbb{R}^2} e^{-x^2-y^2}\\,dx\\,dy
-= \int_0^{2\pi}\\!\\!\int_0^\infty r\\,e^{-r^2}\\,dr\\,d\theta
+\iint\_{\mathbb{R}^2} e^{-x^2-y^2}\\,dx\\,dy
+= \int\_0^{2\pi}\\!\\!\int\_0^\infty r\\,e^{-r^2}\\,dr\\,d\theta
 = 2\pi\cdot\frac12 = \pi .
 $$
 
 Taking the positive square root of [Eq. 34.6.12](#eq_mdl-gauss-square) gives
 
 $$
-\int_{-\infty}^{\infty} e^{-x^2}\\,dx = \sqrt{\pi} .
+\int\_{-\infty}^{\infty} e^{-x^2}\\,dx = \sqrt{\pi} .
 $$
 
 <p align="right">(34.6.13)</p>
@@ -806,7 +806,7 @@ The normalizing constant of the standard normal now follows from a single
 substitution. Setting $z=\sqrt2\\,x$ in [Eq. 34.6.8](#eq_mdl-change_var) gives
 
 $$
-\int_{-\infty}^{\infty}e^{-z^2/2}\\,dz=\sqrt2\int_{-\infty}^{\infty}e^{-x^2}\\,dx=\sqrt{2\pi}.
+\int\_{-\infty}^{\infty}e^{-z^2/2}\\,dz=\sqrt2\int\_{-\infty}^{\infty}e^{-x^2}\\,dx=\sqrt{2\pi}.
 $$
 
 <p align="right">(34.6.14)</p>
@@ -820,7 +820,7 @@ from.
 Let us check step I numerically: do the expanding squares $[-b,b]^2$ really
 exhaust the plane and converge to $\pi$? The code below computes the
 two-dimensional grid sum over $[-b,b]^2$ at $\epsilon=0.01$ alongside the exact
-square volume $\bigl(\int_{-b}^b e^{-x^2}\\,dx\bigr)^2=\pi\mathrm{erf}(b)^2$
+square volume $\bigl(\int\_{-b}^b e^{-x^2}\\,dx\bigr)^2=\pi\mathrm{erf}(b)^2$
 and the limiting value $\pi$.
 
 <a id="integral-gaussian" name="integral-gaussian"></a>
@@ -846,8 +846,8 @@ as well. Substituting $z=\sqrt2\\,t$ turns the area under
 $p(z)=e^{-z^2/2}/\sqrt{2\pi}$ into an error function:
 
 $$
-P(-1\le Z\le1)=\frac{1}{\sqrt{2\pi}}\int_{-1}^1e^{-z^2/2}\\,dz
-=\frac{1}{\sqrt\pi}\int_{-1/\sqrt2}^{1/\sqrt2}e^{-t^2}\\,dt
+P(-1\le Z\le1)=\frac{1}{\sqrt{2\pi}}\int\_{-1}^1e^{-z^2/2}\\,dz
+=\frac{1}{\sqrt\pi}\int\_{-1/\sqrt2}^{1/\sqrt2}e^{-t^2}\\,dt
 =\mathrm{erf}\bigl(1/\sqrt2\bigr)\approx 0.683 .
 $$
 
@@ -864,12 +864,12 @@ the density moves, and for that we need to differentiate an integral.
 The definite integral is the limit of sums of thin slices, measuring signed
 area under a curve. The fundamental theorem of calculus replaces that limit
 with antidifferentiation: because the area-so-far function satisfies $F'=f$,
-any antiderivative $G$ gives $\int_a^b f\\,dx=G(b)-G(a)$. Integration by parts
+any antiderivative $G$ gives $\int\_a^b f\\,dx=G(b)-G(a)$. Integration by parts
 and substitution are the product and chain rules read backwards. In multiple
 dimensions, Fubini's theorem reduces volume integrals to iterated
 one-dimensional integrals, and the change-of-variables stretch factor becomes
-$|\det\mathbf J_{\boldsymbol\phi}|$, the local volume distortion; combined with
-polar coordinates, this yields $\int_{-\infty}^\infty e^{-x^2}\\,dx=\sqrt\pi$
+$|\det\mathbf J\_{\boldsymbol\phi}|$, the local volume distortion; combined with
+polar coordinates, this yields $\int\_{-\infty}^\infty e^{-x^2}\\,dx=\sqrt\pi$
 and the standard normal normalizing constant $\sqrt{2\pi}$.
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
@@ -877,11 +877,11 @@ and the standard normal normalizing constant $\sqrt{2\pi}$.
 1. <a id="ex_mdl-integral-calculus-activation-areas" name="ex_mdl-integral-calculus-activation-areas"></a>**Activations as accumulated areas.** Let $H$ be the unit step, with
    $H(t)=1$ for $t\gt 0$ and $H(t)=0$ for $t\le 0$. Let
    $\phi(t)=e^{-t^2/2}/\sqrt{2\pi}$ be the standard Gaussian density and
-   $\Phi(x)=\int_{-\infty}^x \phi(t)\\,dt$ its distribution function.
-    1. Show that $\int_{-\infty}^{x} H(t)\\,dt=\mathrm{ReLU}(x)$. Which
+   $\Phi(x)=\int\_{-\infty}^x \phi(t)\\,dt$ its distribution function.
+    1. Show that $\int\_{-\infty}^{x} H(t)\\,dt=\mathrm{ReLU}(x)$. Which
        hypothesis of the fundamental theorem [Eq. 34.6.3](#eq_mdl-ftc) fails at
        $x=0$? What are the one-sided derivatives of the integral there?
-    1. Write $\Phi(x)=\Phi(0)+\int_0^x \phi(t)\\,dt$ to conclude that
+    1. Write $\Phi(x)=\Phi(0)+\int\_0^x \phi(t)\\,dt$ to conclude that
        $\Phi'=\phi$. Then substitute $t=\sqrt2\\,s$ to show that
        $\Phi(x)=\tfrac12\bigl(1+\mathrm{erf}(x/\sqrt2)\bigr)$.
     1. The GELU activation of [Section 4.1](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp) is $x\Phi(x)$. Derive its
@@ -898,18 +898,18 @@ and the standard normal normalizing constant $\sqrt{2\pi}$.
        Compute $\mathbb{E}[X]$ where it is finite.
     1. Show that the Cauchy density is normalized, using the antiderivative
        $\arctan x$ of $\tfrac{1}{1+x^2}$.
-    1. Show that $\int_{-b}^{b} x\\,p(x)\\,dx=0$ for the Cauchy density and
+    1. Show that $\int\_{-b}^{b} x\\,p(x)\\,dx=0$ for the Cauchy density and
        every $b\gt 0$. Why does the Cauchy density nevertheless have no mean
-       under the definition of $\int_{-\infty}^{\infty}$ that follows
-       [Eq. 34.6.5](#eq_mdl-improper)? How fast does $\int_0^b x\\,p(x)\\,dx$ grow
+       under the definition of $\int\_{-\infty}^{\infty}$ that follows
+       [Eq. 34.6.5](#eq_mdl-improper)? How fast does $\int\_0^b x\\,p(x)\\,dx$ grow
        with $b$?
 
 1. <a id="ex_mdl-integral-calculus-gamma-function" name="ex_mdl-integral-calculus-gamma-function"></a>**Gamma function by parts.** The *Gamma function* is
-   $\Gamma(t)=\int_0^\infty u^{t-1}e^{-u}\\,du$. For $t\lt 1$ the integrand is
+   $\Gamma(t)=\int\_0^\infty u^{t-1}e^{-u}\\,du$. For $t\lt 1$ the integrand is
    unbounded at $u=0$, and the integral near $0$ is defined by a limit,
-   $\int_0^1=\lim_{a\to 0^+}\int_a^1$, as in [Improper Integrals](#subsec_mdl-improper-integrals).
+   $\int\_0^1=\lim\_{a\to 0^+}\int\_a^1$, as in [Improper Integrals](#subsec_mdl-improper-integrals).
     1. For which $t$ does the integral converge at $u=0$? Compare the
-       condition with the test for $\int_0^1x^{-s}\\,dx$ in [Improper Integrals](#subsec_mdl-improper-integrals).
+       condition with the test for $\int\_0^1x^{-s}\\,dx$ in [Improper Integrals](#subsec_mdl-improper-integrals).
     1. Integrate by parts [Eq. 34.6.6](#eq_mdl-parts) at a general $t\gt 0$ to show
        that $\Gamma(t+1)=t\\,\Gamma(t)$, and conclude that $\Gamma(n+1)=n!$
        for every integer $n\ge 0$. Where does the argument use $t\gt 0$? Use
@@ -918,15 +918,15 @@ and the standard normal normalizing constant $\sqrt{2\pi}$.
     1. Substitute $u=x^2$ and use the Gaussian integral
        [Eq. 34.6.13](#eq_mdl-gaussian-integral) to evaluate $\Gamma(\tfrac12)$.
     1. The product rule [Eq. 34.6.10](#eq_mdl-fubini-product), applied $d$ times,
-       gives $\int_{\mathbb R^d}e^{-\\|\mathbf x\\|^2}\\,d\mathbf x=\pi^{d/2}$. In
+       gives $\int\_{\mathbb R^d}e^{-\\|\mathbf x\\|^2}\\,d\mathbf x=\pi^{d/2}$. In
        polar form the same integral is
-       $S_{d-1}\int_0^\infty r^{d-1}e^{-r^2}\\,dr$, where $S_{d-1}$ is the
+       $S\_{d-1}\int\_0^\infty r^{d-1}e^{-r^2}\\,dr$, where $S\_{d-1}$ is the
        surface area of the unit sphere in $\mathbb R^d$. Show that the radial
        integral is $\tfrac12\Gamma(d/2)$ and deduce
-       $S_{d-1}=2\pi^{d/2}/\Gamma(d/2)$. Integrate $S_{d-1}r^{d-1}$ over
+       $S\_{d-1}=2\pi^{d/2}/\Gamma(d/2)$. Integrate $S\_{d-1}r^{d-1}$ over
        $r\in[0,1]$ to show that the unit ball has volume
-       $V_d=\pi^{d/2}/\Gamma(d/2+1)$. Evaluate $V_d$ for
-       $d\in\\{1,2,3,5,10,20\\}$ and explain why $V_d\to0$. A midpoint grid with
+       $V\_d=\pi^{d/2}/\Gamma(d/2+1)$. Evaluate $V\_d$ for
+       $d\in\\{1,2,3,5,10,20\\}$ and explain why $V\_d\to0$. A midpoint grid with
        three points per axis on the cube $[-1,1]^{10}$ has $3^{10}$ points;
        what fraction of them lies inside the unit ball, and what does that say
        about grids in high dimensions?
@@ -935,12 +935,12 @@ and the standard normal normalizing constant $\sqrt{2\pi}$.
    with zero-extension for regions that are not rectangles, lets us choose
    the order of integration.
     1. The inner integral of
-       $\int_0^1\bigl(\int_y^1 e^{-x^2}\\,dx\bigr)\\,dy$ has no elementary
+       $\int\_0^1\bigl(\int\_y^1 e^{-x^2}\\,dx\bigr)\\,dy$ has no elementary
        antiderivative. Sketch the triangular region of integration, reverse
        the order, and evaluate the integral in closed form.
-    1. Let $X\ge 0$ have density $p$. Write $x=\int_0^x dt$ inside
-       $\mathbb{E}[X]=\int_0^\infty x\\,p(x)\\,dx$ and swap the two integrals to
-       show that $\mathbb{E}[X]=\int_0^\infty P(X\gt t)\\,dt$. Why is the swap
+    1. Let $X\ge 0$ have density $p$. Write $x=\int\_0^x dt$ inside
+       $\mathbb{E}[X]=\int\_0^\infty x\\,p(x)\\,dx$ and swap the two integrals to
+       show that $\mathbb{E}[X]=\int\_0^\infty P(X\gt t)\\,dt$. Why is the swap
        valid even when $\mathbb{E}[X]=\infty$? Check the formula on the
        density $\lambda e^{-\lambda x}$ for $x\ge 0$.
 
@@ -968,7 +968,7 @@ and the standard normal normalizing constant $\sqrt{2\pi}$.
        [Eq. 34.6.11](#eq_mdl-change_var_nd) and the product rule
        [Eq. 34.6.10](#eq_mdl-fubini-product) to show that
 
-       $$\int_{\mathbb R^d}\exp\bigl(-\tfrac12\mathbf x^\top\boldsymbol\Sigma^{-1}\mathbf x\bigr)\\,d\mathbf x=(2\pi)^{d/2}\\,(\det\boldsymbol\Sigma)^{1/2}.$$
+       $$\int\_{\mathbb R^d}\exp\bigl(-\tfrac12\mathbf x^\top\boldsymbol\Sigma^{-1}\mathbf x\bigr)\\,d\mathbf x=(2\pi)^{d/2}\\,(\det\boldsymbol\Sigma)^{1/2}.$$
 
 [Discussions](https://d2l.discourse.group/t/1092)
 
@@ -1036,7 +1036,7 @@ language of the preceding section. A probability **density** on a domain
 $\mathcal X$ is a nonnegative function whose total integral equals $1$:
 
 $$
-p(x)\ge 0, \qquad \int_{\mathcal X} p(x)\\,dx = 1 .
+p(x)\ge 0, \qquad \int\_{\mathcal X} p(x)\\,dx = 1 .
 $$
 
 <p align="right">(34.7.1)</p>
@@ -1045,7 +1045,7 @@ $$
 
 The probability that a random variable $X$ with density $p$ lands in an
 interval $[a, b]$ is the area under $p$ over that interval,
-$P(a\le X\le b)=\int_a^b p(x)\\,dx$ ([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)). Because a
+$P(a\le X\le b)=\int\_a^b p(x)\\,dx$ ([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)). Because a
 density measures probability per unit length rather than probability itself,
 its value can exceed $1$; for example, the uniform density on $[0,\tfrac12]$
 equals $2$ everywhere on its support. Our main running example is the
@@ -1057,9 +1057,9 @@ An **expectation** computes the weighted average of $X$, or of a function
 $g(X)$, weighting each outcome by its probability density:
 
 $$
-\mathbb{E}[X] = \int_{\mathcal X} x\\,p(x)\\,dx,
+\mathbb{E}[X] = \int\_{\mathcal X} x\\,p(x)\\,dx,
 \qquad
-\mathbb{E}[g(X)] = \int_{\mathcal X} g(x)\\,p(x)\\,dx .
+\mathbb{E}[g(X)] = \int\_{\mathcal X} g(x)\\,p(x)\\,dx .
 $$
 
 <p align="right">(34.7.2)</p>
@@ -1067,15 +1067,15 @@ $$
 <a id="eq_mdl-expectation" name="eq_mdl-expectation"></a>
 
 The expectation $\mathbb{E}[g(X)]$ is well defined whenever the integral
-converges absolutely, $\int_{\mathcal X}|g(x)|\\,p(x)\\,dx\lt \infty$. Heavy-tailed
+converges absolutely, $\int\_{\mathcal X}|g(x)|\\,p(x)\\,dx\lt \infty$. Heavy-tailed
 distributions can violate this condition; the Cauchy density in exercise
 [Heavy tails](#ex_mdl-integral-calculus-heavy-tails), for instance, has no finite
 mean.
 
 In deep learning, expectations rarely have closed-form expressions, and they
 often live in thousands of dimensions where numerical quadrature on a grid is
-out of the question. Instead, we draw independent samples $x_1,\ldots,x_n$ from
-$p$ and form the sample average $\frac1n\sum_{i=1}^n g(x_i)$, known as the
+out of the question. Instead, we draw independent samples $x\_1,\ldots,x\_n$ from
+$p$ and form the sample average $\frac1n\sum\_{i=1}^n g(x\_i)$, known as the
 *Monte Carlo* estimate. If a single sample $g(X)$ has standard deviation
 $\sigma$, the Monte Carlo average has root-mean-square error $\sigma/\sqrt n$,
 regardless of the dimension ([Monte Carlo Estimation](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-monte-carlo)). Both gradient
@@ -1112,11 +1112,11 @@ At first glance the identity looks harmless, since a derivative is a limit of
 difference quotients, an integral is a limit of sums, and finite sums and
 differences always commute. Yet exchanging two limits is never automatic and
 requires regularity conditions. On a bounded interval of $x$, continuity of
-$\partial_\theta f$ in both variables is enough. On an unbounded domain, we
+$\partial\_\theta f$ in both variables is enough. On an unbounded domain, we
 also need an integrable function of $x$ that dominates
-$|\partial_\theta f(x,\theta')|$ for all $\theta'$ near $\theta$ (an immediate
+$|\partial\_\theta f(x,\theta')|$ for all $\theta'$ near $\theta$ (an immediate
 consequence of the dominated convergence theorem, quoted without proof from
-(Folland, 1999)). For our running example $f(x,\theta)=x^2p_\theta(x)$
+(Folland, 1999)). For our running example $f(x,\theta)=x^2p\_\theta(x)$
 with a normal density, such a dominating bound always exists because the
 Gaussian tail decays faster than any polynomial grows.
 
@@ -1127,13 +1127,13 @@ incomplete and gives the wrong answer. The Leibniz rule supplies the missing
 boundary terms: the interior change and the sweeping boundaries simply add
 (Figure: The Leibniz rule for $f(x,\theta)=x/\theta$ on $\[0,\theta\]$, the…).
 
-**Proposition (Leibniz rule).** *Let $f$ and $\partial_\theta f$ be continuous
+**Proposition (Leibniz rule).** *Let $f$ and $\partial\_\theta f$ be continuous
 on a region containing $\\{(x,\theta):x\in[a(\theta),b(\theta)]\\}$ for $\theta$
 in an open interval, and let $a$ and $b$ be differentiable. Then*
 
 $$
-\frac{d}{d\theta} \int_{a(\theta)}^{b(\theta)} f(x, \theta)\\,dx
-= \int_{a(\theta)}^{b(\theta)} \frac{\partial f}{\partial\theta}(x,\theta)\\,dx
+\frac{d}{d\theta} \int\_{a(\theta)}^{b(\theta)} f(x, \theta)\\,dx
+= \int\_{a(\theta)}^{b(\theta)} \frac{\partial f}{\partial\theta}(x,\theta)\\,dx
 + f\bigl(b(\theta), \theta\bigr)\\,b'(\theta)
 - f\bigl(a(\theta), \theta\bigr)\\,a'(\theta) .
 $$
@@ -1142,10 +1142,10 @@ $$
 
 <a id="eq_mdl-leibniz" name="eq_mdl-leibniz"></a>
 
-**Proof.** Define $H(\alpha,\beta,\theta)=\int_\alpha^\beta f(x,\theta)\\,dx$.
-By the fundamental theorem of calculus, $\partial_\beta H=f(\beta,\theta)$ and
-$\partial_\alpha H=-f(\alpha,\theta)$, while the swap on the bounded interval
-$[\alpha,\beta]$ gives $\partial_\theta H=\int_\alpha^\beta\partial_\theta f\\,dx$.
+**Proof.** Define $H(\alpha,\beta,\theta)=\int\_\alpha^\beta f(x,\theta)\\,dx$.
+By the fundamental theorem of calculus, $\partial\_\beta H=f(\beta,\theta)$ and
+$\partial\_\alpha H=-f(\alpha,\theta)$, while the swap on the bounded interval
+$[\alpha,\beta]$ gives $\partial\_\theta H=\int\_\alpha^\beta\partial\_\theta f\\,dx$.
 Since all three partial derivatives are continuous, the multivariable chain
 rule ([Section 34.3](31_chapter_mdl-calculus-02-multivariable-calculus.md#sec_mdl-chain-rule-graphs)) applies to the composition
 $\theta\mapsto H(a(\theta),b(\theta),\theta)$ and combines the three terms
@@ -1158,9 +1158,9 @@ weighted by $a'(\theta)$, $b'(\theta)$, and $1$. $\blacksquare$
 Ignoring the boundary term is not a minor inaccuracy; it can flip the sign of
 the derivative. Suppose $X$ is uniform on $[0,\theta]$, with density $1/\theta$
 on that interval. Its mean is
-$\mathbb{E}[X]=\int_0^\theta\frac x\theta\\,dx=\frac\theta2$, whose derivative
+$\mathbb{E}[X]=\int\_0^\theta\frac x\theta\\,dx=\frac\theta2$, whose derivative
 is $+\tfrac12$. Differentiating only the integrand gives
-$\int_0^\theta-\frac{x}{\theta^2}\\,dx=-\tfrac12$, which has the wrong sign.
+$\int\_0^\theta-\frac{x}{\theta^2}\\,dx=-\tfrac12$, which has the wrong sign.
 Adding the upper boundary contribution
 $f(\theta,\theta)\\,b'(\theta)=\frac\theta\theta\cdot1=1$ restores the true
 derivative, $-\tfrac12+1=+\tfrac12$. Whenever the support of a distribution
@@ -1190,20 +1190,20 @@ again as the derivative $A'(\eta)$ of the log-partition function in
 ### Score-Function and Pathwise Gradients <a id="subsec_mdl-stochastic-gradient-estimators" name="subsec_mdl-stochastic-gradient-estimators"></a>
 
 Applying the swap to an expected loss gives the integral
-$\int g(x)\\,\partial_\theta p_\theta(x)\\,dx$. Unfortunately, we cannot estimate
-this integral directly by Monte Carlo sampling: $\partial_\theta p_\theta$ is
+$\int g(x)\\,\partial\_\theta p\_\theta(x)\\,dx$. Unfortunately, we cannot estimate
+this integral directly by Monte Carlo sampling: $\partial\_\theta p\_\theta$ is
 not a probability density (it takes both positive and negative values and
 integrates to zero), so we cannot draw samples from it. Two simple identities
 rewrite this integral back into an expectation that samples can estimate.
 
 #### The Score-Function Estimator <a id="the-score-function-estimator" name="the-score-function-estimator"></a>
 
-Let $p_{\boldsymbol\theta}$ be a density parameterized by
-$\boldsymbol\theta$. Applying the chain rule to $\log p_{\boldsymbol\theta}(x)$
+Let $p\_{\boldsymbol\theta}$ be a density parameterized by
+$\boldsymbol\theta$. Applying the chain rule to $\log p\_{\boldsymbol\theta}(x)$
 yields the **log-derivative identity**:
 
 $$
-\nabla_{\boldsymbol\theta}\\,p_{\boldsymbol\theta}(x)=p_{\boldsymbol\theta}(x)\\,\nabla_{\boldsymbol\theta}\log p_{\boldsymbol\theta}(x).
+\nabla\_{\boldsymbol\theta}\\,p\_{\boldsymbol\theta}(x)=p\_{\boldsymbol\theta}(x)\\,\nabla\_{\boldsymbol\theta}\log p\_{\boldsymbol\theta}(x).
 $$
 
 <p align="right">(34.7.5)</p>
@@ -1212,14 +1212,14 @@ $$
 
 In words, the gradient of a density equals the density itself multiplied by the
 gradient of its logarithm, a vector known as the **score**
-$\nabla_{\boldsymbol\theta}\log p_{\boldsymbol\theta}$. Whenever the swap is
-valid and the support of $p_{\boldsymbol\theta}$ does not move with
+$\nabla\_{\boldsymbol\theta}\log p\_{\boldsymbol\theta}$. Whenever the swap is
+valid and the support of $p\_{\boldsymbol\theta}$ does not move with
 $\boldsymbol\theta$, the score has expectation zero:
-$\mathbb{E}[\nabla_{\boldsymbol\theta}\log p_{\boldsymbol\theta}(X)]=\int\nabla_{\boldsymbol\theta}p_{\boldsymbol\theta}\\,dx=\nabla_{\boldsymbol\theta}\int p_{\boldsymbol\theta}\\,dx=\nabla_{\boldsymbol\theta}1=\mathbf 0$.
+$\mathbb{E}[\nabla\_{\boldsymbol\theta}\log p\_{\boldsymbol\theta}(X)]=\int\nabla\_{\boldsymbol\theta}p\_{\boldsymbol\theta}\\,dx=\nabla\_{\boldsymbol\theta}\int p\_{\boldsymbol\theta}\\,dx=\nabla\_{\boldsymbol\theta}1=\mathbf 0$.
 The uniform density on $[0,\theta]$ shows why fixed support is essential: its
-score is $\partial_\theta\log(1/\theta)=-1/\theta$, whose expectation is
-$-1/\theta\ne0$, because differentiating $\int_0^\theta p_\theta(x)\\,dx=1$ also
-picks up the boundary term $p_\theta(\theta)=1/\theta$. The mean-zero property
+score is $\partial\_\theta\log(1/\theta)=-1/\theta$, whose expectation is
+$-1/\theta\ne0$, because differentiating $\int\_0^\theta p\_\theta(x)\\,dx=1$ also
+picks up the boundary term $p\_\theta(\theta)=1/\theta$. The mean-zero property
 of the score is also the starting point for Fisher information
 ([Section 36.6](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-maximum_likelihood)).
 
@@ -1228,10 +1228,10 @@ depend on $\boldsymbol\theta$ and integrating gives the **score-function
 identity**:
 
 $$
-\nabla_{\boldsymbol{\theta}}\\,\mathbb{E}_{X\sim p_{\boldsymbol{\theta}}}[g(X)]
-=\int g(x)\\,\nabla_{\boldsymbol\theta}p_{\boldsymbol\theta}(x)\\,dx
-= \mathbb{E}\bigl[g(X)\\,\nabla_{\boldsymbol{\theta}}\log
-p_{\boldsymbol{\theta}}(X)\bigr].
+\nabla\_{\boldsymbol{\theta}}\\,\mathbb{E}\_{X\sim p\_{\boldsymbol{\theta}}}[g(X)]
+=\int g(x)\\,\nabla\_{\boldsymbol\theta}p\_{\boldsymbol\theta}(x)\\,dx
+= \mathbb{E}\bigl[g(X)\\,\nabla\_{\boldsymbol{\theta}}\log
+p\_{\boldsymbol{\theta}}(X)\bigr].
 $$
 
 <p align="right">(34.7.6)</p>
@@ -1239,27 +1239,27 @@ $$
 <a id="eq_mdl-score-function-gradient" name="eq_mdl-score-function-gradient"></a>
 
 This identity turns the gradient of an expected loss back into an expectation
-under $p_{\boldsymbol\theta}$: each sample's loss $g(x)$ is weighted by how
+under $p\_{\boldsymbol\theta}$: each sample's loss $g(x)$ is weighted by how
 strongly $\boldsymbol\theta$ increases that sample's log-probability. To
-estimate it by Monte Carlo, we draw samples $x_i\sim p_{\boldsymbol\theta}$ and
-average $g(x_i)\nabla_{\boldsymbol\theta}\log p_{\boldsymbol\theta}(x_i)$. In
+estimate it by Monte Carlo, we draw samples $x\_i\sim p\_{\boldsymbol\theta}$ and
+average $g(x\_i)\nabla\_{\boldsymbol\theta}\log p\_{\boldsymbol\theta}(x\_i)$. In
 reinforcement learning, this is the REINFORCE estimator of policy-gradient
 methods ([Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient)) (Williams, 1992). (If $g$ also
 depends directly on
 $\boldsymbol\theta$, the product rule simply adds the term
-$\mathbb{E}[\nabla_{\boldsymbol\theta}g(X,\boldsymbol\theta)]$.)
+$\mathbb{E}[\nabla\_{\boldsymbol\theta}g(X,\boldsymbol\theta)]$.)
 
 Because the score has mean zero, we may subtract any constant **baseline** $b$
 (independent of $x$) from $g(X)$ without biasing the estimator
 ([Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines)):
-$\mathbb{E}[(g(X)-b)\nabla_{\boldsymbol\theta}\log p_{\boldsymbol\theta}(X)]=\mathbb{E}[g(X)\nabla_{\boldsymbol\theta}\log p_{\boldsymbol\theta}(X)]$.
+$\mathbb{E}[(g(X)-b)\nabla\_{\boldsymbol\theta}\log p\_{\boldsymbol\theta}(X)]=\mathbb{E}[g(X)\nabla\_{\boldsymbol\theta}\log p\_{\boldsymbol\theta}(X)]$.
 Choosing $b$ well can substantially reduce the variance of the estimate.
 
 #### The Pathwise Estimator <a id="the-pathwise-estimator" name="the-pathwise-estimator"></a>
 
 The second identity restores the sample's memory of $\boldsymbol\theta$. Often,
-a sample from $p_{\boldsymbol\theta}$ can be generated by applying a
-deterministic transformation $x=T_{\boldsymbol\theta}(\mathbf z)$ to an
+a sample from $p\_{\boldsymbol\theta}$ can be generated by applying a
+deterministic transformation $x=T\_{\boldsymbol\theta}(\mathbf z)$ to an
 auxiliary noise variable $\mathbf z\sim q$ whose distribution does not depend
 on $\boldsymbol\theta$. A normal random variable $\mathcal N(\mu,\sigma^2)$,
 for instance, is simply $\mu+\sigma z$ with $z\sim\mathcal N(0,1)$. Rewriting
@@ -1267,12 +1267,12 @@ the expectation as an integral over $\mathbf z$ removes $\boldsymbol\theta$
 from the density entirely, so the swap yields the **pathwise identity**:
 
 $$
-\nabla_{\boldsymbol\theta}\\,
-\mathbb{E}_{X\sim p_{\boldsymbol\theta}}[g(X)]
-=\nabla_{\boldsymbol\theta}\int g\bigl(T_{\boldsymbol\theta}(\mathbf z)\bigr)\\,q(\mathbf z)\\,d\mathbf z
-=\mathbb{E}_{\mathbf z\sim q}
-\Bigl[\nabla_{\boldsymbol\theta}\\,
- g\bigl(T_{\boldsymbol\theta}(\mathbf z)\bigr)\Bigr].
+\nabla\_{\boldsymbol\theta}\\,
+\mathbb{E}\_{X\sim p\_{\boldsymbol\theta}}[g(X)]
+=\nabla\_{\boldsymbol\theta}\int g\bigl(T\_{\boldsymbol\theta}(\mathbf z)\bigr)\\,q(\mathbf z)\\,d\mathbf z
+=\mathbb{E}\_{\mathbf z\sim q}
+\Bigl[\nabla\_{\boldsymbol\theta}\\,
+ g\bigl(T\_{\boldsymbol\theta}(\mathbf z)\bigr)\Bigr].
 $$
 
 <p align="right">(34.7.7)</p>
@@ -1281,14 +1281,14 @@ $$
 
 Instead of differentiating the density, this estimator differentiates right
 through the sample: automatic differentiation traces the path from
-$\boldsymbol\theta$ through $T_{\boldsymbol\theta}$ into $g$. Known as the
+$\boldsymbol\theta$ through $T\_{\boldsymbol\theta}$ into $g$. Known as the
 *reparameterization trick*, this is how variational autoencoders backpropagate
 through Gaussian latent variables
 (Kingma & Welling, 2014; Rezende, 2014). The estimator itself is
 older: the simulation literature had long used it under the names pathwise
 and infinitesimal-perturbation derivative
 (Mohamed et al., 2020). Valid use
-requires $T_{\boldsymbol\theta}$ to be differentiable in $\boldsymbol\theta$,
+requires $T\_{\boldsymbol\theta}$ to be differentiable in $\boldsymbol\theta$,
 $g$ to be differentiable along the path (a Lipschitz $g$ suffices when $X$ has
 a continuous density), and an integrable dominating bound for the swap. Notice
 that no boundary term ever appears, even if the support of $X$ moves with
@@ -1300,11 +1300,11 @@ Consider the step function $g(x)=\mathbf{1}(x\gt 0)$, which equals $1$ for
 positive $x$ and $0$ otherwise, with $X=\theta+z$. The true expectation
 $\mathbb{E}[g(X)]=P(z\gt -\theta)$ has derivative
 $\varphi(\theta)=e^{-\theta^2/2}/\sqrt{2\pi}$, which evaluates to about $0.13$
-at $\theta=1.5$. Yet the pathwise sample $\partial_\theta\mathbf{1}(\theta+z\gt 0)$
+at $\theta=1.5$. Yet the pathwise sample $\partial\_\theta\mathbf{1}(\theta+z\gt 0)$
 is $0$ for every $z$ except the single point $z=-\theta$ (an event of
 probability zero), so the pathwise estimator returns $0$ with probability $1$.
 By contrast, the score-function sample $\mathbf{1}(x\gt 0)\\,z$ has expectation
-$\int_{-\theta}^\infty z\\,\varphi(z)\\,dz=\bigl[-\varphi(z)\bigr]_{-\theta}^\infty=\varphi(\theta)$,
+$\int\_{-\theta}^\infty z\\,\varphi(z)\\,dz=\bigl[-\varphi(z)\bigr]\_{-\theta}^\infty=\varphi(\theta)$,
 recovering the exact derivative. Because the score-function estimator never
 differentiates through $g$ or the sampling step, it applies equally well to
 discontinuous losses and to discrete distributions such as Bernoulli or
@@ -1316,9 +1316,9 @@ the sample exists.
 We now have two unbiased estimators of the same derivative, and our running
 example $\ell(\theta)=\mathbb{E}[X^2]$ with $X=\theta+z$ is simple enough to
 compute the variance of both by hand. For the pathwise estimator, a single
-sample contributes $\partial_\theta(\theta+z)^2 = 2X$, whose variance is
+sample contributes $\partial\_\theta(\theta+z)^2 = 2X$, whose variance is
 $\textrm{Var}(2X)=4$. For the score-function estimator, the score of the normal
-location family is $\partial_\theta\log p_\theta(X)=X-\theta=z$, so one sample
+location family is $\partial\_\theta\log p\_\theta(X)=X-\theta=z$, so one sample
 contributes $X^2z$, or $(X^2-b)z$ when using a baseline $b$. To find the
 variance of $X^2z$, we use the standard normal moments $\mathbb{E}[z^2]=1$,
 $\mathbb{E}[z^4]=3$, and $\mathbb{E}[z^6]=15$, all of which follow from Stein's
@@ -1341,7 +1341,7 @@ helps noticeably, it cannot close the gap for this loss, since $8\theta^2+6\gt 4
 for every $\theta$.
 
 Let us test all three closed-form predictions in a single Monte Carlo
-simulation. Because the pathwise derivative is simply $2x_i$, we do not even
+simulation. Because the pathwise derivative is simply $2x\_i$, we do not even
 need automatic differentiation here. If our algebra is right, the three sample
 standard deviations should land near $2$, $7.18$, and $4.90$, and each sample
 mean should fall within a few standard errors $\mathrm{sd}/\sqrt n$ of the
@@ -1427,20 +1427,20 @@ deviation $\sigma$ decides which one is preferable for a given problem.
 
 1. <a id="ex_mdl-integral-calculus-moving-support" name="ex_mdl-integral-calculus-moving-support"></a>**A moving support.** Let $X$ be uniform on $[0,\theta]$ with
    $\theta\gt 0$, so that
-   $\ell(\theta)=\mathbb{E}[X^2]=\int_0^\theta \tfrac{x^2}{\theta}\\,dx=\tfrac{\theta^2}{3}$
+   $\ell(\theta)=\mathbb{E}[X^2]=\int\_0^\theta \tfrac{x^2}{\theta}\\,dx=\tfrac{\theta^2}{3}$
    and $\ell'(\theta)=\tfrac{2\theta}{3}$.
     1. Differentiate $\ell$ with the Leibniz rule [Eq. 34.7.4](#eq_mdl-leibniz).
        Which part of the result does the plain swap
        [Eq. 34.7.3](#eq_mdl-diff-under-integral) produce, and which part does it
        miss?
-    1. On the support, $\log p_\theta(x)=-\log\theta$. Compute the
+    1. On the support, $\log p\_\theta(x)=-\log\theta$. Compute the
        expectation of the score-function estimator
-       $X^2\\,\partial_\theta\log p_\theta(X)$
+       $X^2\\,\partial\_\theta\log p\_\theta(X)$
        of [Eq. 34.7.6](#eq_mdl-score-function-gradient). Then let $g$ be continuous
        on $[0,\infty)$. Show that the mean of
-       $g(X)\\,\partial_\theta\log p_\theta(X)$ equals the plain swap
+       $g(X)\\,\partial\_\theta\log p\_\theta(X)$ equals the plain swap
        [Eq. 34.7.3](#eq_mdl-diff-under-integral) applied to
-       $\mathbb{E}[g(X)]=\int_0^\theta g(x)\\,p_\theta(x)\\,dx$. What is its
+       $\mathbb{E}[g(X)]=\int\_0^\theta g(x)\\,p\_\theta(x)\\,dx$. What is its
        bias as an estimate of $\frac{d}{d\theta}\mathbb{E}[g(X)]$, in terms
        of $g(\theta)$ and $\theta$?
     1. Write $X=\theta U$ with $U$ uniform on $[0,1]$ and compute the
@@ -1450,7 +1450,7 @@ deviation $\sigma$ decides which one is preferable for a given problem.
 
 1. <a id="ex_mdl-integral-calculus-quartic-estimators" name="ex_mdl-integral-calculus-quartic-estimators"></a>[code] **Estimator variance for a quartic.** ● Let
    $X\sim\mathcal N(\theta,1)$, write $X=\theta+z$, and let
-   $s(X)=\partial_\theta\log p_\theta(X)=z$ be the score.
+   $s(X)=\partial\_\theta\log p\_\theta(X)=z$ be the score.
     1. Take $g(X)=X^4$, so that
        $\frac{d}{d\theta}\mathbb{E}[X^4]=4\theta^3+12\theta$. Derive the
        single-sample pathwise estimator from
@@ -1510,7 +1510,7 @@ deviation $\sigma$ decides which one is preferable for a given problem.
        straight-through estimators at each $\tau$, replacing the REINFORCE
        baseline by an exponential moving average of past losses.
        Plot $\ell(\theta)$ along each run. Compute the relaxed objective
-       $R_\tau(\theta)=\mathbb{E}[(z-t)^2]$ by quadrature over $U$, and compare
+       $R\_\tau(\theta)=\mathbb{E}[(z-t)^2]$ by quadrature over $U$, and compare
        its minimizer with the values of $\theta$ at which the relaxed runs
        settle. How does lowering $\tau$ trade the bias of the relaxed
        estimator against its variance?
@@ -1572,8 +1572,8 @@ guarantee: at the minimum of $|x|$, the valid subgradient $\tfrac12$ actually
 points uphill, as shown in [Section 34.1](31_chapter_mdl-calculus-01-single-variable-calculus.md#sec_mdl-single_variable_calculus).
 Remarkably, the subgradient method converges anyway, because its analysis
 tracks the Euclidean distance to a minimizer rather than the objective value
-itself. With diminishing step sizes satisfying $\sum_t\eta_t=\infty$ and
-$\sum_t\eta_t^2\lt \infty$, the best objective value seen so far converges to the
+itself. With diminishing step sizes satisfying $\sum\_t\eta\_t=\infty$ and
+$\sum\_t\eta\_t^2\lt \infty$, the best objective value seen so far converges to the
 minimum. Obtaining the optimal convergence rate calls for a different schedule:
 for a convex function whose subgradients have norm at most $G$, starting at
 distance $R$ from a minimizer, a constant step size $R/(G\sqrt T)$ brings the
@@ -1597,7 +1597,7 @@ $t=2\pi$, the curve returns to its starting point so
 $\boldsymbol\gamma(2\pi)-\boldsymbol\gamma(0)=\mathbf 0$, yet the velocity
 $\boldsymbol\gamma'(\xi)$ has unit length and is never $\mathbf 0$ for any
 $\xi$. What survives in higher dimensions is only the *mean value inequality*,
-$\\|\boldsymbol\gamma(b)-\boldsymbol\gamma(a)\\|\le\sup_\xi\\|\boldsymbol\gamma'(\xi)\\|\\,|b-a|$
+$\\|\boldsymbol\gamma(b)-\boldsymbol\gamma(a)\\|\le\sup\_\xi\\|\boldsymbol\gamma'(\xi)\\|\\,|b-a|$
 (Theorem 5.19 of Rudin (1976)). Fortunately, the Taylor bounds in
 [Section 34.2](31_chapter_mdl-calculus-02-multivariable-calculus.md#sec_mdl-multivariable_calculus) never need a vector version of the
 theorem, because they restrict a scalar-valued loss to a line segment, where
@@ -1660,7 +1660,7 @@ Computing a $k$-th directional derivative by nesting forward-mode automatic
 differentiation $k$ times is wasteful, because each nesting doubles the state
 and carries $2^k$ components per value. *Taylor mode* avoids this exponential
 blow-up by replacing dual numbers with truncated power series
-$a_0+a_1\varepsilon+\cdots+a_k\varepsilon^k$ subject to $\varepsilon^{k+1}=0$.
+$a\_0+a\_1\varepsilon+\cdots+a\_k\varepsilon^k$ subject to $\varepsilon^{k+1}=0$.
 Each elementary operation propagates all $k+1$ coefficients in a single pass:
 multiplication convolves the two coefficient sequences in $O(k^2)$ operations,
 and transcendental functions such as $\exp$, $\log$, and $\sin$ follow from
@@ -1702,8 +1702,8 @@ cleanly integrates to $0$. Both [Section 34.6](#sec_mdl-integral_calculus) and
 this theory without proof: Fubini–Tonelli, the $n$-dimensional change of
 variables, and differentiation under an integral over an infinite domain. All
 three rest on the monotone and dominated convergence theorems, which specify
-when a limit may be swapped with an integral: if $f_k\to f$ pointwise and
-$|f_k|\le g$ for a single integrable function $g$, then $\int f_k\to\int f$
+when a limit may be swapped with an integral: if $f\_k\to f$ pointwise and
+$|f\_k|\le g$ for a single integrable function $g$, then $\int f\_k\to\int f$
 (Folland, 1999).
 
 #### Quasi-Monte Carlo <a id="quasi-monte-carlo" name="quasi-monte-carlo"></a>

@@ -61,7 +61,7 @@ The plot looks somewhat cleaner if we remove the posterior samples, simply visua
 ![Point predictions, and credible set.](img/gp-point-predictions.svg)
 
 The properties of the Gaussian process that we used to fit the data are strongly controlled by what's called a _covariance function_, also known as a _kernel_. The covariance function we used is called the _RBF (Radial Basis Function) kernel_, which has the form
-$$ k_{\textrm{RBF}}(x,x') = \textrm{Cov}(f(x),f(x')) = a^2 \exp\left(-\frac{1}{2\ell^2}||x-x'||^2\right) $$
+$$ k\_{\textrm{RBF}}(x,x') = \textrm{Cov}(f(x),f(x')) = a^2 \exp\left(-\frac{1}{2\ell^2}||x-x'||^2\right) $$
 
 The _hyperparameters_ of this kernel are interpretable. The _amplitude_ parameter $a$ controls the vertical scale over which the function is varying, and the _length-scale_ parameter
 $\ell$
@@ -74,7 +74,7 @@ The _length-scale_ has a particularly pronounced effect on the predictions and u
 $||x-x'|| = \ell$
 , the covariance between a pair of function values is $a^2\exp(-0.5)$. At larger distances than 
 $\ell$
-, the values of the function values become nearly uncorrelated. This means that if we want to make a prediction at a point $x_\ast$, then function values with inputs $x$ such that
+, the values of the function values become nearly uncorrelated. This means that if we want to make a prediction at a point $x\_\ast$, then function values with inputs $x$ such that
 $||x-x'||\gt \ell$
 will not have a strong effect on our predictions. 
 
@@ -110,91 +110,91 @@ Now, let's vary the amplitude parameter, holding the length-scale fixed at $2$. 
 We see the amplitude parameter affects the scale of the function, but not the rate of variation. At this point, we also have the sense that the generalization performance of our procedure will depend on having reasonable values for these hyperparameters. Values of $\ell=2$ and $a=1$ appeared to provide reasonable fits, while some of the other values did not. Fortunately, there is a robust and automatic way to specify these hyperparameters, using what is called the _marginal likelihood_, which we will return to in the notebook on inference. 
 
 So what is a GP, really? As we started, a GP simply says that any collection of function values 
-$f(x_1),\dots,f(x_n)$, 
+$f(x\_1),\dots,f(x\_n)$,
 indexed by any collection of inputs 
-$x_1,\dots,x_n$ 
+$x\_1,\dots,x\_n$
 has a joint multivariate Gaussian distribution. The mean vector $\mu$ of this distribution is given by a _mean function_, which is typically taken to be a constant or zero. The covariance matrix of this distribution is given by the _kernel_ evaluated at all pairs of the inputs $x$. 
 
-$$\begin{bmatrix}f(x) \\\\f(x_1) \\\\ \vdots \\\\ f(x_n) \end{bmatrix}\sim \mathcal{N}\left(\mu, \begin{bmatrix}k(x,x) & k(x, x_1) & \dots & k(x,x_n) \\\\ k(x_1,x) & k(x_1,x_1) & \dots & k(x_1,x_n) \\\\ \vdots & \vdots & \ddots & \vdots \\\\ k(x_n, x) & k(x_n, x_1) & \dots & k(x_n,x_n) \end{bmatrix}\right)$$
+$$\begin{bmatrix}f(x) \\\\f(x\_1) \\\\ \vdots \\\\ f(x\_n) \end{bmatrix}\sim \mathcal{N}\left(\mu, \begin{bmatrix}k(x,x) & k(x, x\_1) & \dots & k(x,x\_n) \\\\ k(x\_1,x) & k(x\_1,x\_1) & \dots & k(x\_1,x\_n) \\\\ \vdots & \vdots & \ddots & \vdots \\\\ k(x\_n, x) & k(x\_n, x\_1) & \dots & k(x\_n,x\_n) \end{bmatrix}\right)$$
 
 <p align="right">(1)</p>
 
 <a id="eq_gp_prior" name="eq_gp_prior"></a>
 
-Equation [Eq. 1](#eq_gp_prior) specifies a GP prior. We can compute the conditional distribution of $f(x)$ for any $x$ given $f(x_1), \dots, f(x_n)$, the function values we have observed. This conditional distribution is called the _posterior_, and it is what we use to make predictions.
+Equation [Eq. 1](#eq_gp_prior) specifies a GP prior. We can compute the conditional distribution of $f(x)$ for any $x$ given $f(x\_1), \dots, f(x\_n)$, the function values we have observed. This conditional distribution is called the _posterior_, and it is what we use to make predictions.
 
 In particular, 
 
-$$f(x) | f(x_1), \dots, f(x_n) \sim \mathcal{N}(m,s^2)$$ 
+$$f(x) | f(x\_1), \dots, f(x\_n) \sim \mathcal{N}(m,s^2)$$
 
 where
 
-$$m = k(x,x_{1:n}) k(x_{1:n},x_{1:n})^{-1} f(x_{1:n})$$ 
+$$m = k(x,x\_{1:n}) k(x\_{1:n},x\_{1:n})^{-1} f(x\_{1:n})$$
 
-$$s^2 = k(x,x) - k(x,x_{1:n})k(x_{1:n},x_{1:n})^{-1}k(x,x_{1:n})$$ 
+$$s^2 = k(x,x) - k(x,x\_{1:n})k(x\_{1:n},x\_{1:n})^{-1}k(x,x\_{1:n})$$
 
-where $k(x,x_{1:n})$ is a $1 \times n$ vector formed by evaluating $k(x,x_{i})$ for $i=1,\dots,n$ and $k(x_{1:n},x_{1:n})$ is an $n \times n$ matrix formed by evaluating $k(x_i,x_j)$ for $i,j = 1,\dots,n$. $m$ is what we can use as a point predictor for any $x$, and $s^2$ is what we use for uncertainty: if we want to create an interval with a 95% probability that $f(x)$ is in the interval, we would use $m \pm 2s$. The predictive means and uncertainties for all the above figures were created using these equations. The observed data points were given by 
-$f(x_1), \dots, f(x_n)$
+where $k(x,x\_{1:n})$ is a $1 \times n$ vector formed by evaluating $k(x,x\_{i})$ for $i=1,\dots,n$ and $k(x\_{1:n},x\_{1:n})$ is an $n \times n$ matrix formed by evaluating $k(x\_i,x\_j)$ for $i,j = 1,\dots,n$. $m$ is what we can use as a point predictor for any $x$, and $s^2$ is what we use for uncertainty: if we want to create an interval with a 95% probability that $f(x)$ is in the interval, we would use $m \pm 2s$. The predictive means and uncertainties for all the above figures were created using these equations. The observed data points were given by
+$f(x\_1), \dots, f(x\_n)$
 and chose a fine-grained set of $x$ points to make predictions.
 
-Let's suppose we observe a single datapoint, $f(x_1)$, and we want to determine the value of $f(x)$ at some $x$. Because $f(x)$ is described by a Gaussian process, we know the joint distribution over 
-$(f(x), f(x_1))$ 
+Let's suppose we observe a single datapoint, $f(x\_1)$, and we want to determine the value of $f(x)$ at some $x$. Because $f(x)$ is described by a Gaussian process, we know the joint distribution over
+$(f(x), f(x\_1))$
 is Gaussian: 
 
 $$
 \begin{bmatrix}
 f(x) \\ 
-f(x_1) \\
+f(x\_1) \\
 \end{bmatrix}
 \sim
 \mathcal{N}\left(\mu, 
 \begin{bmatrix}
-k(x,x) & k(x, x_1) \\
-k(x_1,x) & k(x_1,x_1)
+k(x,x) & k(x, x\_1) \\
+k(x\_1,x) & k(x\_1,x\_1)
 \end{bmatrix}
 \right)
 $$
 
-The off-diagonal expression $k(x,x_1) = k(x_1,x)$ 
+The off-diagonal expression $k(x,x\_1) = k(x\_1,x)$
 tells us how correlated the function values will be --- how strongly determined $f(x)$
-will be from $f(x_1)$. 
-We have seen already that if we use a large length-scale, relative to the distance between $x$ and $x_1$, 
-$||x-x_1||$, then the function values will be highly correlated. We can visualize the process of determining $f(x)$ from $f(x_1)$ both in the space of functions, and in the joint distribution over $f(x_1), f(x)$. Let's initially consider an $x$ such that $k(x,x_1) = 0.9$, and $k(x,x)=1$, meaning that the value of $f(x)$ is moderately correlated with the value of $f(x_1)$. In the joint distribution, the contours of constant probability will be relatively narrow ellipses.
+will be from $f(x\_1)$.
+We have seen already that if we use a large length-scale, relative to the distance between $x$ and $x\_1$,
+$||x-x\_1||$, then the function values will be highly correlated. We can visualize the process of determining $f(x)$ from $f(x\_1)$ both in the space of functions, and in the joint distribution over $f(x\_1), f(x)$. Let's initially consider an $x$ such that $k(x,x\_1) = 0.9$, and $k(x,x)=1$, meaning that the value of $f(x)$ is moderately correlated with the value of $f(x\_1)$. In the joint distribution, the contours of constant probability will be relatively narrow ellipses.
 
-Suppose we observe $f(x_1) = 1.2$. 
-To condition on this value of $f(x_1)$, 
+Suppose we observe $f(x\_1) = 1.2$.
+To condition on this value of $f(x\_1)$,
 we can draw a horizontal line at $1.2$ on our plot of the density, and see that the value of $f(x)$ 
 is mostly constrained to $[0.64,1.52]$. We have also drawn this plot in function space, showing the observed
-point $f(x_1)$ in orange, and 1 standard deviation of the Gaussian process predictive distribution for $f(x)$ 
+point $f(x\_1)$ in orange, and 1 standard deviation of the Gaussian process predictive distribution for $f(x)$
 in blue, about the mean value of $1.08$.
 
-![Contours of constant probability of a bivariate Gaussian density over $f(x_1)$ and $f(x)$ with $k(x,x_1) = 0.9$.](https://user-images.githubusercontent.com/6753639/206867364-b4707db5-0c2e-4ae4-a412-8292bca4d08d.svg)
-![Gaussian process predictive distribution in function space at $f(x)$, with $k(x,x_1) = 0.9$.](https://user-images.githubusercontent.com/6753639/206867367-3815720c-93c8-4b4b-80e7-296db1d3553b.svg)
+![Contours of constant probability of a bivariate Gaussian density over $f(x\_1)$ and $f(x)$ with $k(x,x\_1) = 0.9$.](https://user-images.githubusercontent.com/6753639/206867364-b4707db5-0c2e-4ae4-a412-8292bca4d08d.svg)
+![Gaussian process predictive distribution in function space at $f(x)$, with $k(x,x\_1) = 0.9$.](https://user-images.githubusercontent.com/6753639/206867367-3815720c-93c8-4b4b-80e7-296db1d3553b.svg)
 
-Now suppose we have a stronger correlation, $k(x,x_1) = 0.95$. 
+Now suppose we have a stronger correlation, $k(x,x\_1) = 0.95$.
 Now the ellipses have narrowed further, and the value of $f(x)$ 
-is even more strongly determined by $f(x_1)$. Drawing a horizontal line at $1.2$, we see the contours for $f(x)$
+is even more strongly determined by $f(x\_1)$. Drawing a horizontal line at $1.2$, we see the contours for $f(x)$
 support values mostly within $[0.83, 1.45]$. Again, we also show the plot in function space, with one standard 
 deviation about the mean predictive value of $1.14$.
 
-![Contours of constant probability of a bivariate Gaussian density over $f(x_1)$ and $f(x)$ with $k(x,x_1) = 0.95$.](https://user-images.githubusercontent.com/6753639/206867797-20e42783-31de-4c50-8103-e9441ba6d0a9.svg)
-![Gaussian process predictive distribution in function space at $f(x)$, with $k(x,x_1)$ = 0.95.](https://user-images.githubusercontent.com/6753639/206867800-d9fc7add-649d-492c-8848-cab07c8fb83e.svg)
+![Contours of constant probability of a bivariate Gaussian density over $f(x\_1)$ and $f(x)$ with $k(x,x\_1) = 0.95$.](https://user-images.githubusercontent.com/6753639/206867797-20e42783-31de-4c50-8103-e9441ba6d0a9.svg)
+![Gaussian process predictive distribution in function space at $f(x)$, with $k(x,x\_1)$ = 0.95.](https://user-images.githubusercontent.com/6753639/206867800-d9fc7add-649d-492c-8848-cab07c8fb83e.svg)
 
 We see that the posterior mean predictor of our Gaussian process is closer to $1.2$, because there is now a stronger correlation. We also see that our uncertainty (the error bars) have somewhat decreased. Despite the strong correlation between these function values, our uncertainty is still rightly quite large, because we have only observed a single data point! 
 
-This procedure can give us a posterior on $f(x)$ for any $x$, for any number of points we have observed. Suppose we observe $f(x_1), f(x_2), f(x_3)$. We now visualize the posterior for $f(x)$ at a particular $x=x'$ in function space. The exact distribution for $f(x)$ is given by the above equations. $f(x)$ is Gaussian distributed, with mean 
+This procedure can give us a posterior on $f(x)$ for any $x$, for any number of points we have observed. Suppose we observe $f(x\_1), f(x\_2), f(x\_3)$. We now visualize the posterior for $f(x)$ at a particular $x=x'$ in function space. The exact distribution for $f(x)$ is given by the above equations. $f(x)$ is Gaussian distributed, with mean
 
-$$m = k(x,x_{1:3}) k(x_{1:3},x_{1:3})^{-1} f(x_{1:3})$$
+$$m = k(x,x\_{1:3}) k(x\_{1:3},x\_{1:3})^{-1} f(x\_{1:3})$$
 
 and variance 
 
-$$s^2 = k(x,x) - k(x,x_{1:3})k(x_{1:3},x_{1:3})^{-1}k(x,x_{1:3})$$
+$$s^2 = k(x,x) - k(x,x\_{1:3})k(x\_{1:3},x\_{1:3})^{-1}k(x,x\_{1:3})$$
 
 In this introductory notebook, we have been considering _noise free_ observations. As we will see, it is easy to include observation noise. If we assume that the data are generated from a latent noise free function $f(x)$ plus iid Gaussian noise 
 $\epsilon(x) \sim \mathcal{N}(0,\sigma^2)$
 with variance $\sigma^2$, then our covariance function simply becomes 
-$k(x_i,x_j) \to k(x_i,x_j) + \delta_{ij}\sigma^2$,
-where $\delta_{ij} = 1$ if $i=j$ and $0$ otherwise.
+$k(x\_i,x\_j) \to k(x\_i,x\_j) + \delta\_{ij}\sigma^2$,
+where $\delta\_{ij} = 1$ if $i=j$ and $0$ otherwise.
 
 We have already started getting some intuition about how we can use a Gaussian process to specify a prior and posterior over solutions, and how the kernel function affects the properties of these solutions. In the following notebooks, we will precisely show how to specify a Gaussian process prior, introduce and derive various kernel functions, and then go through the mechanics of how to automatically learn kernel hyperparameters, and form a Gaussian process posterior to make predictions. While it takes time and practice to get used to concepts such as a "distributions over functions", the actual mechanics of finding the GP predictive equations is actually quite simple --- making it easy to get practice to form an intuitive understanding of these concepts.
 
@@ -211,7 +211,7 @@ A Gaussian process represents a distribution over functions by specifying a mult
 2. Besides rate of variation and amplitude, what other properties of functions might we want to consider, and what would be real-world examples of functions that have those properties?
 3. The RBF covariance function we considered says that covariances (and correlations) between observations decrease with their distance in the input space (times, spatial locations, etc.). Is this a reasonable assumption? Why or why not?
 4. Is a sum of two Gaussian variables Gaussian? Is a product of two Gaussian variables Gaussian? If (a,b) have a joint Gaussian distribution, is a|b (a given b) Gaussian? Is a Gaussian?
-5. Repeat the exercise where we observe a data point at $f(x_1) = 1.2$, but now suppose we additionally observe $f(x_2) = 1.4$. Let $k(x,x_1) = 0.9$, and $k(x,x_2) = 0.8$. Will we be more or less certain about the value of $f(x)$, than when we had only observed $f(x_1)$? What is the mean and 95\% credible set for our value of $f(x)$ now? 
+5. Repeat the exercise where we observe a data point at $f(x\_1) = 1.2$, but now suppose we additionally observe $f(x\_2) = 1.4$. Let $k(x,x\_1) = 0.9$, and $k(x,x\_2) = 0.8$. Will we be more or less certain about the value of $f(x)$, than when we had only observed $f(x\_1)$? What is the mean and 95\% credible set for our value of $f(x)$ now?
 6. Do you think increasing our estimate of observation noise would increase or decrease our estimate of the length-scale of the ground truth function?
 7. As we move away from the data, suppose the uncertainty in our predictive distribution increases to a point, then stops increasing. Why might that happen?
 
@@ -248,7 +248,7 @@ d2l.set_figsize()
 
 ### Definition <a id="definition" name="definition"></a>
 
-A Gaussian process is defined as _a collection of random variables, any finite number of which have a joint Gaussian distribution_. If a function $f(x)$ is a Gaussian process, with _mean function_ $m(x)$ and _covariance function_ or _kernel_ $k(x,x')$, $f(x) \sim \mathcal{GP}(m, k)$, then any collection of function values queried at any collection of input points $x$ (times, spatial locations, image pixels, etc.), has a joint multivariate Gaussian distribution with mean vector $\mu$ and covariance matrix $K$: $f(x_1),\dots,f(x_n) \sim \mathcal{N}(\mu, K)$, where $\mu_i = \mathbb{E}[f(x_i)] = m(x_i)$ and $K_{ij} = \textrm{Cov}(f(x_i),f(x_j)) = k(x_i,x_j)$.
+A Gaussian process is defined as _a collection of random variables, any finite number of which have a joint Gaussian distribution_. If a function $f(x)$ is a Gaussian process, with _mean function_ $m(x)$ and _covariance function_ or _kernel_ $k(x,x')$, $f(x) \sim \mathcal{GP}(m, k)$, then any collection of function values queried at any collection of input points $x$ (times, spatial locations, image pixels, etc.), has a joint multivariate Gaussian distribution with mean vector $\mu$ and covariance matrix $K$: $f(x\_1),\dots,f(x\_n) \sim \mathcal{N}(\mu, K)$, where $\mu\_i = \mathbb{E}[f(x\_i)] = m(x\_i)$ and $K\_{ij} = \textrm{Cov}(f(x\_i),f(x\_j)) = k(x\_i,x\_j)$.
 
 This definition may seem abstract and inaccessible, but Gaussian processes are in fact very simple objects. Any function
 
@@ -263,11 +263,11 @@ is a Gaussian process. Moreover, any Gaussian process $f(x)$ can be expressed in
 
 ### A Simple Gaussian Process <a id="a-simple-gaussian-process" name="a-simple-gaussian-process"></a>
 
-Suppose $f(x) = w_0 + w_1 x$, and $w_0, w_1 \sim \mathcal{N}(0,1)$, with $w_0, w_1, x$ all in one dimension. We can equivalently write this function as the inner product $f(x) = (w_0, w_1)(1, x)^{\top}$. In [Eq. 2](#eq_gp-function) above, $w = (w_0, w_1)^{\top}$ and $\phi(x) = (1,x)^{\top}$.
+Suppose $f(x) = w\_0 + w\_1 x$, and $w\_0, w\_1 \sim \mathcal{N}(0,1)$, with $w\_0, w\_1, x$ all in one dimension. We can equivalently write this function as the inner product $f(x) = (w\_0, w\_1)(1, x)^{\top}$. In [Eq. 2](#eq_gp-function) above, $w = (w\_0, w\_1)^{\top}$ and $\phi(x) = (1,x)^{\top}$.
 
-For any $x$, $f(x)$ is a sum of two Gaussian random variables. Since Gaussians are closed under addition, $f(x)$ is also a Gaussian random variable for any $x$. In fact, we can compute for any particular $x$ that $f(x)$ is $\mathcal{N}(0,1+x^2)$. Similarly, the joint distribution for any collection of function values, $(f(x_1),\dots,f(x_n))$, for any collection of inputs $x_1,\dots,x_n$, is a multivariate Gaussian distribution. Therefore $f(x)$ is a Gaussian process.
+For any $x$, $f(x)$ is a sum of two Gaussian random variables. Since Gaussians are closed under addition, $f(x)$ is also a Gaussian random variable for any $x$. In fact, we can compute for any particular $x$ that $f(x)$ is $\mathcal{N}(0,1+x^2)$. Similarly, the joint distribution for any collection of function values, $(f(x\_1),\dots,f(x\_n))$, for any collection of inputs $x\_1,\dots,x\_n$, is a multivariate Gaussian distribution. Therefore $f(x)$ is a Gaussian process.
 
-In short, $f(x)$ is a _random function_, or a _distribution over functions_. We can gain some insights into this distribution by repeatedly sampling values for $w_0, w_1$, and visualizing the corresponding functions $f(x)$, which are straight lines with slopes and different intercepts, as follows:
+In short, $f(x)$ is a _random function_, or a _distribution over functions_. We can gain some insights into this distribution by repeatedly sampling values for $w\_0, w\_1$, and visualizing the corresponding functions $f(x)$, which are straight lines with slopes and different intercepts, as follows:
 
 <a id="gp-priors-a-simple-gaussian-process" name="gp-priors-a-simple-gaussian-process"></a>
 
@@ -293,7 +293,7 @@ d2l.plt.ylabel("f(x)", fontsize=20)
 d2l.plt.show()
 ```
 
-If $w_0$ and $w_1$ are instead drawn from $\mathcal{N}(0,\alpha^2)$, how do you imagine varying $\alpha$ affects the distribution over functions?
+If $w\_0$ and $w\_1$ are instead drawn from $\mathcal{N}(0,\alpha^2)$, how do you imagine varying $\alpha$ affects the distribution over functions?
 
 ### From Weight Space to Function Space <a id="from-weight-space-to-function-space" name="from-weight-space-to-function-space"></a>
 
@@ -301,14 +301,14 @@ In the plot above, we saw how a distribution over parameters in a model induces 
 
 In the above example, the mean function
 
-$$m(x) = \mathbb{E}[f(x)] = \mathbb{E}[w_0 + w_1x] = \mathbb{E}[w_0] + \mathbb{E}[w_1]x = 0+0 = 0.$$
+$$m(x) = \mathbb{E}[f(x)] = \mathbb{E}[w\_0 + w\_1x] = \mathbb{E}[w\_0] + \mathbb{E}[w\_1]x = 0+0 = 0.$$
 
 Similarly, the covariance function is
 
 $$
 \begin{aligned}
 k(x,x') &= \textrm{Cov}(f(x),f(x')) = \mathbb{E}[f(x)f(x')]-\mathbb{E}[f(x)]\mathbb{E}[f(x')] \\
-&= \mathbb{E}[w_0^2 + w_0w_1x' + w_1w_0x + w_1^2xx'] = 1 + xx'.
+&= \mathbb{E}[w\_0^2 + w\_0w\_1x' + w\_1w\_0x + w\_1^2xx'] = 1 + xx'.
 \end{aligned}
 $$
 
@@ -319,13 +319,13 @@ First, we note that essentially the same derivation for the simple straight line
 ### The Radial Basis Function (RBF) Kernel <a id="the-radial-basis-function-rbf-kernel" name="the-radial-basis-function-rbf-kernel"></a>
 
 The _radial basis function_ (RBF) kernel is the most popular covariance function for Gaussian processes, and kernel machines in general.
-This kernel has the form $k_{\textrm{RBF}}(x,x') = a^2\exp\left(-\frac{1}{2\ell^2}||x-x'||^2\right)$, where $a$ is an amplitude parameter, and $\ell$ is a _lengthscale_ hyperparameter.
+This kernel has the form $k\_{\textrm{RBF}}(x,x') = a^2\exp\left(-\frac{1}{2\ell^2}||x-x'||^2\right)$, where $a$ is an amplitude parameter, and $\ell$ is a _lengthscale_ hyperparameter.
 
 Let's derive this kernel starting from weight space. Consider the function
 
-$$f(x) = \sum_{i=1}^J w_i \phi_i(x), w_i  \sim \mathcal{N}\left(0,\frac{\sigma^2}{J}\right), \phi_i(x) = \exp\left(-\frac{(x-c_i)^2}{2\ell^2 }\right).$$
+$$f(x) = \sum\_{i=1}^J w\_i \phi\_i(x), w\_i  \sim \mathcal{N}\left(0,\frac{\sigma^2}{J}\right), \phi\_i(x) = \exp\left(-\frac{(x-c\_i)^2}{2\ell^2 }\right).$$
 
-$f(x)$ is a sum of radial basis functions, with width $\ell$, centred at the points $c_i$, as shown in the following figure.
+$f(x)$ is a sum of radial basis functions, with width $\ell$, centred at the points $c\_i$, as shown in the following figure.
 
 <a id="gp-priors-rbf-basis-figure" name="gp-priors-rbf-basis-figure"></a>
 
@@ -352,21 +352,21 @@ d2l.plt.tight_layout()
 d2l.plt.show()
 ```
 
-We can recognize $f(x)$ as having the form $w^{\top} \phi(x)$, where $w = (w_1,\dots,w_J)^{\top}$ and $\phi(x)$ is a vector containing each of the radial basis functions. The covariance function of this Gaussian process is then
+We can recognize $f(x)$ as having the form $w^{\top} \phi(x)$, where $w = (w\_1,\dots,w\_J)^{\top}$ and $\phi(x)$ is a vector containing each of the radial basis functions. The covariance function of this Gaussian process is then
 
-$$k(x,x') = \frac{\sigma^2}{J} \sum_{i=1}^{J} \phi_i(x)\phi_i(x').$$
+$$k(x,x') = \frac{\sigma^2}{J} \sum\_{i=1}^{J} \phi\_i(x)\phi\_i(x').$$
 
-Now let's consider what happens as we take the number of parameters (and basis functions) to infinity. Let $c_J = \log J$, $c_1 = -\log J$, and $c_{i+1}-c_{i} = \Delta c = 2\frac{\log J}{J}$, and $J \to \infty$. The covariance function becomes the Riemann sum:
+Now let's consider what happens as we take the number of parameters (and basis functions) to infinity. Let $c\_J = \log J$, $c\_1 = -\log J$, and $c\_{i+1}-c\_{i} = \Delta c = 2\frac{\log J}{J}$, and $J \to \infty$. The covariance function becomes the Riemann sum:
 
-$$k(x,x') = \lim_{J \to \infty} \frac{\sigma^2}{J} \sum_{i=1}^{J} \phi_i(x)\phi_i(x') = \int_{c_0}^{c_\infty} \phi_c(x)\phi_c(x') dc.$$
+$$k(x,x') = \lim\_{J \to \infty} \frac{\sigma^2}{J} \sum\_{i=1}^{J} \phi\_i(x)\phi\_i(x') = \int\_{c\_0}^{c\_\infty} \phi\_c(x)\phi\_c(x') dc.$$
 
-By setting $c_0 = -\infty$ and $c_\infty = \infty$, we spread the infinitely many basis functions across the whole real line, each
+By setting $c\_0 = -\infty$ and $c\_\infty = \infty$, we spread the infinitely many basis functions across the whole real line, each
 a distance $\Delta c \to 0$ apart:
 
 $$
 \begin{aligned}
-k(x,x') &= \int_{-\infty}^{\infty} \exp(-\frac{(x-c)^2}{2\ell^2}) \exp(-\frac{(x'-c)^2}{2\ell^2 }) dc \\
-&= \sqrt{\pi}\ell \sigma^2 \exp(-\frac{(x-x')^2}{2(\sqrt{2} \ell)^2}) \propto k_{\textrm{RBF}}(x,x').
+k(x,x') &= \int\_{-\infty}^{\infty} \exp(-\frac{(x-c)^2}{2\ell^2}) \exp(-\frac{(x'-c)^2}{2\ell^2 }) dc \\
+&= \sqrt{\pi}\ell \sigma^2 \exp(-\frac{(x-x')^2}{2(\sqrt{2} \ell)^2}) \propto k\_{\textrm{RBF}}(x,x').
 \end{aligned}
 $$
 
@@ -376,8 +376,8 @@ So a Gaussian process with an RBF kernel is a model with an infinite number of p
 
 We can build further intuition about Gaussian processes with RBF kernels, and hyperparameters such as _length-scale_, by sampling directly from the distribution over functions. As before, this involves a simple procedure:
 
-1. Choose the input $x$ points we want to query the GP: $x_1,\dots,x_n$.
-2. Evaluate $m(x_i)$, $i = 1,\dots,n$, and $k(x_i,x_j)$ for $i,j = 1,\dots,n$ to respectively form the mean vector and covariance matrix $\mu$ and $K$, where $(f(x_1),\dots,f(x_n)) \sim \mathcal{N}(\mu, K)$.
+1. Choose the input $x$ points we want to query the GP: $x\_1,\dots,x\_n$.
+2. Evaluate $m(x\_i)$, $i = 1,\dots,n$, and $k(x\_i,x\_j)$ for $i,j = 1,\dots,n$ to respectively form the mean vector and covariance matrix $\mu$ and $K$, where $(f(x\_1),\dots,f(x\_n)) \sim \mathcal{N}(\mu, K)$.
 3. Sample from this multivariate Gaussian distribution to obtain the sample function values.
 4. Sample more times to visualize more sample functions queried at those points.
 
@@ -405,17 +405,17 @@ Research on Gaussian processes in machine learning was triggered by research on 
 
 Consider a neural network function $f(x)$ with one hidden layer:
 
-$$f(x) = b + \sum_{i=1}^{J} v_i h(x; u_i).$$
+$$f(x) = b + \sum\_{i=1}^{J} v\_i h(x; u\_i).$$
 
-$b$ is a bias, $v_i$ are the hidden to output weights, $h$ is any bounded hidden unit transfer function, $u_i$ are the input to hidden weights, and $J$ is the number of hidden units. Let $b$ and $v_i$ be independent with zero mean and variances $\sigma_b^2$ and $\sigma_v^2/J$, respectively, and let the $u_i$ have independent identical distributions. We can then use the central limit theorem to show that any collection of function values $f(x_1),\dots,f(x_n)$ has a joint multivariate Gaussian distribution.
+$b$ is a bias, $v\_i$ are the hidden to output weights, $h$ is any bounded hidden unit transfer function, $u\_i$ are the input to hidden weights, and $J$ is the number of hidden units. Let $b$ and $v\_i$ be independent with zero mean and variances $\sigma\_b^2$ and $\sigma\_v^2/J$, respectively, and let the $u\_i$ have independent identical distributions. We can then use the central limit theorem to show that any collection of function values $f(x\_1),\dots,f(x\_n)$ has a joint multivariate Gaussian distribution.
 
 The mean and covariance function of the corresponding Gaussian process are:
 
 $$m(x) = \mathbb{E}[f(x)] = 0$$
 
-$$k(x,x') = \textrm{Cov}[f(x),f(x')] = \mathbb{E}[f(x)f(x')] = \sigma_b^2 + \frac{1}{J} \sum_{i=1}^{J} \sigma_v^2 \mathbb{E}[h_i(x; u_i)h_i(x'; u_i)]$$
+$$k(x,x') = \textrm{Cov}[f(x),f(x')] = \mathbb{E}[f(x)f(x')] = \sigma\_b^2 + \frac{1}{J} \sum\_{i=1}^{J} \sigma\_v^2 \mathbb{E}[h\_i(x; u\_i)h\_i(x'; u\_i)]$$
 
-In some cases, we can essentially evaluate this covariance function in closed form. Let $h(x; u) = \textrm{erf}(u_0 + \sum_{j=1}^{P} u_j x_j)$, where $\textrm{erf}(z) = \frac{2}{\sqrt{\pi}} \int_{0}^{z} e^{-t^2} dt$, and $u \sim \mathcal{N}(0,\Sigma)$. Let $\tilde{x} = (1, x_1, \dots, x_P)^{\top}$ denote the input $x$ augmented with a leading $1$ to absorb the bias $u_0$. Then
+In some cases, we can essentially evaluate this covariance function in closed form. Let $h(x; u) = \textrm{erf}(u\_0 + \sum\_{j=1}^{P} u\_j x\_j)$, where $\textrm{erf}(z) = \frac{2}{\sqrt{\pi}} \int\_{0}^{z} e^{-t^2} dt$, and $u \sim \mathcal{N}(0,\Sigma)$. Let $\tilde{x} = (1, x\_1, \dots, x\_P)^{\top}$ denote the input $x$ augmented with a leading $1$ to absorb the bias $u\_0$. Then
 
 $$k(x,x') = \frac{2}{\pi} \arcsin\left(\frac{2 \tilde{x}^{\top} \Sigma \tilde{x}'}{\sqrt{(1 + 2 \tilde{x}^{\top} \Sigma \tilde{x})(1 + 2 \tilde{x}'^{\top} \Sigma \tilde{x}')}}\right).$$
 
@@ -431,15 +431,15 @@ Gaussian processes are a relatively general model class, containing many example
 
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
-1. Draw sample prior functions from a GP with an Ornstein-Uhlenbeck (OU) kernel, $k_{\textrm{OU}}(x,x') = \exp\left(-\frac{|x - x'|}{\ell}\right)$. If you fix the lengthscale $\ell$ to be the same, how do these functions look different than sample functions from a GP with an RBF kernel?
+1. Draw sample prior functions from a GP with an Ornstein-Uhlenbeck (OU) kernel, $k\_{\textrm{OU}}(x,x') = \exp\left(-\frac{|x - x'|}{\ell}\right)$. If you fix the lengthscale $\ell$ to be the same, how do these functions look different than sample functions from a GP with an RBF kernel?
 
 2. How does changing the _amplitude_ $a^2$ of the RBF kernel affect the distribution over functions?
 
-3. Suppose we form $u(x) = f(x) + 2g(x)$, where $f(x) \sim \mathcal{GP}(m_1,k_1)$ and $g(x) \sim \mathcal{GP}(m_2,k_2)$. Is $u(x)$ a Gaussian process, and if so, what is its mean and covariance function?
+3. Suppose we form $u(x) = f(x) + 2g(x)$, where $f(x) \sim \mathcal{GP}(m\_1,k\_1)$ and $g(x) \sim \mathcal{GP}(m\_2,k\_2)$. Is $u(x)$ a Gaussian process, and if so, what is its mean and covariance function?
 
 4. Suppose we form $g(x) = a(x)f(x)$, where $f(x) \sim \mathcal{GP}(0,k)$ and $a(x) = x^2$. Is $g(x)$ a Gaussian process, and if so, what is its mean and covariance function? What is the effect of $a(x)$? What do sample functions drawn from $g(x)$ look like?
 
-5. Suppose we form $u(x) = f(x)g(x)$, where $f(x) \sim \mathcal{GP}(m_1,k_1)$ and $g(x) \sim \mathcal{GP}(m_2,k_2)$. Is $u(x)$ a Gaussian process, and if so, what is its mean and covariance function?
+5. Suppose we form $u(x) = f(x)g(x)$, where $f(x) \sim \mathcal{GP}(m\_1,k\_1)$ and $g(x) \sim \mathcal{GP}(m\_2,k\_2)$. Is $u(x)$ a Gaussian process, and if so, what is its mean and covariance function?
 
 [Discussions](https://d2l.discourse.group/t/12116)
 
@@ -449,7 +449,7 @@ In this section, we will show how to perform posterior inference and make predic
 
 ### Posterior Inference for Regression <a id="posterior-inference-for-regression" name="posterior-inference-for-regression"></a>
 
-An _observation_ model relates the function we want to learn, $f(x)$, to our observations $y(x)$, both indexed by some input $x$. In classification, $x$ could be the pixels of an image, and $y$ could be the associated class label. In regression, $y$ typically represents a continuous output, such as a land surface temperature, a sea-level, a $CO_2$ concentration, etc.  
+An _observation_ model relates the function we want to learn, $f(x)$, to our observations $y(x)$, both indexed by some input $x$. In classification, $x$ could be the pixels of an image, and $y$ could be the associated class label. In regression, $y$ typically represents a continuous output, such as a land surface temperature, a sea-level, a $CO\_2$ concentration, etc.
 
 In regression, we often assume the outputs are given by a latent noise-free function $f(x)$ plus i.i.d. Gaussian noise $\epsilon(x)$: 
 
@@ -459,41 +459,41 @@ $$y(x) = f(x) + \epsilon(x),$$
 
 <a id="eq_gp-regression" name="eq_gp-regression"></a>
 
-with $\epsilon(x) \sim \mathcal{N}(0,\sigma^2)$. Let $\mathbf{y} = y(X) = (y(x_1),\dots,y(x_n))^{\top}$ be a vector of our training observations, and $\mathbf{f} = (f(x_1),\dots,f(x_n))^{\top}$ be a vector of the latent noise-free function values, queried at the training inputs $X = {x_1, \dots, x_n}$.
+with $\epsilon(x) \sim \mathcal{N}(0,\sigma^2)$. Let $\mathbf{y} = y(X) = (y(x\_1),\dots,y(x\_n))^{\top}$ be a vector of our training observations, and $\mathbf{f} = (f(x\_1),\dots,f(x\_n))^{\top}$ be a vector of the latent noise-free function values, queried at the training inputs $X = {x\_1, \dots, x\_n}$.
 
-We will assume $f(x) \sim \mathcal{GP}(m,k)$, which means that any collection of function values $\mathbf{f}$ has a joint multivariate Gaussian distribution, with mean vector $\mu_i = m(x_i)$ and covariance matrix $K_{ij} = k(x_i,x_j)$. The RBF kernel $k(x_i,x_j) = a^2 \exp\left(-\frac{1}{2\ell^2}||x_i-x_j||^2\right)$ would be a standard choice of covariance function. For notational simplicity, we will assume the mean function $m(x)=0$; our derivations can easily be generalized later on.
+We will assume $f(x) \sim \mathcal{GP}(m,k)$, which means that any collection of function values $\mathbf{f}$ has a joint multivariate Gaussian distribution, with mean vector $\mu\_i = m(x\_i)$ and covariance matrix $K\_{ij} = k(x\_i,x\_j)$. The RBF kernel $k(x\_i,x\_j) = a^2 \exp\left(-\frac{1}{2\ell^2}||x\_i-x\_j||^2\right)$ would be a standard choice of covariance function. For notational simplicity, we will assume the mean function $m(x)=0$; our derivations can easily be generalized later on.
 
-Suppose we want to make predictions at a set of inputs $$X_\ast = x_{\ast1},x_{\ast2},\dots,x_{\astm}.$$ Then we want to find $p(\mathbf{f}_\ast | \mathbf{y}, X)$. In the regression setting, we can conveniently find this distribution by using Gaussian identities, after finding the joint distribution over $\mathbf{f}_\ast = f(X_\ast)$ and $\mathbf{y}$.
+Suppose we want to make predictions at a set of inputs $$X\_\ast = x\_{\ast1},x\_{\ast2},\dots,x\_{\astm}.$$ Then we want to find $p(\mathbf{f}\_\ast | \mathbf{y}, X)$. In the regression setting, we can conveniently find this distribution by using Gaussian identities, after finding the joint distribution over $\mathbf{f}\_\ast = f(X\_\ast)$ and $\mathbf{y}$.
 
-If we evaluate equation [Eq. 3](#eq_gp-regression) at the training inputs $X$, we have $\mathbf{y} = \mathbf{f} + \mathbf{\epsilon}$. By the definition of a Gaussian process (see last section), $\mathbf{f} \sim \mathcal{N}(0,K(X,X))$ where $K(X,X)$ is an $n \times n$ matrix formed by evaluating our covariance function (aka _kernel_) at all possible pairs of inputs $x_i, x_j \in X$. $\mathbf{\epsilon}$ is simply a vector comprised of iid samples from $\mathcal{N}(0,\sigma^2)$ and thus has distribution $\mathcal{N}(0,\sigma^2I)$. $\mathbf{y}$ is therefore a sum of two independent multivariate Gaussian variables, and thus has distribution $\mathcal{N}(0, K(X,X) + \sigma^2I)$. One can also show that $\textrm{Cov}(\mathbf{f}_\ast, \mathbf{y}) = \textrm{Cov}(\mathbf{y},\mathbf{f}_\ast)^{\top} = K(X_\ast,X)$ where $K(X_\ast,X)$ is an $m \times n$ matrix formed by evaluating the kernel at all pairs of test and training inputs.
+If we evaluate equation [Eq. 3](#eq_gp-regression) at the training inputs $X$, we have $\mathbf{y} = \mathbf{f} + \mathbf{\epsilon}$. By the definition of a Gaussian process (see last section), $\mathbf{f} \sim \mathcal{N}(0,K(X,X))$ where $K(X,X)$ is an $n \times n$ matrix formed by evaluating our covariance function (aka _kernel_) at all possible pairs of inputs $x\_i, x\_j \in X$. $\mathbf{\epsilon}$ is simply a vector comprised of iid samples from $\mathcal{N}(0,\sigma^2)$ and thus has distribution $\mathcal{N}(0,\sigma^2I)$. $\mathbf{y}$ is therefore a sum of two independent multivariate Gaussian variables, and thus has distribution $\mathcal{N}(0, K(X,X) + \sigma^2I)$. One can also show that $\textrm{Cov}(\mathbf{f}\_\ast, \mathbf{y}) = \textrm{Cov}(\mathbf{y},\mathbf{f}\_\ast)^{\top} = K(X\_\ast,X)$ where $K(X\_\ast,X)$ is an $m \times n$ matrix formed by evaluating the kernel at all pairs of test and training inputs.
 
 $$
 \begin{bmatrix}
 \mathbf{y} \\
-\mathbf{f}_\ast
+\mathbf{f}\_\ast
 \end{bmatrix}
 \sim
 \mathcal{N}\left(0, 
 \mathbf{A} = \begin{bmatrix}
-K(X,X)+\sigma^2I & K(X,X_\ast) \\
-K(X_\ast,X) & K(X_\ast,X_\ast)
+K(X,X)+\sigma^2I & K(X,X\_\ast) \\
+K(X\_\ast,X) & K(X\_\ast,X\_\ast)
 \end{bmatrix}
 \right)
 $$
 
 We can then use standard Gaussian identities to find the conditional distribution from the joint distribution (see, e.g., Bishop Chapter 2), 
-$\mathbf{f}_\ast | \mathbf{y}, X, X_\ast \sim \mathcal{N}(m_\ast,S)$, where
+$\mathbf{f}\_\ast | \mathbf{y}, X, X\_\ast \sim \mathcal{N}(m\_\ast,S)$, where
 
 $$
 \begin{aligned}
-m_\ast &= K(X_\ast,X)[K(X,X)+\sigma^2I]^{-1}\mathbf{y}, \\
-S &= K(X_\ast,X_\ast) - K(X_\ast,X)[K(X,X)+\sigma^2I]^{-1}K(X,X_\ast).
+m\_\ast &= K(X\_\ast,X)[K(X,X)+\sigma^2I]^{-1}\mathbf{y}, \\
+S &= K(X\_\ast,X\_\ast) - K(X\_\ast,X)[K(X,X)+\sigma^2I]^{-1}K(X,X\_\ast).
 \end{aligned}
 $$
 
-Typically, we do not need to make use of the full predictive covariance matrix $S$, and instead use the diagonal of $S$ for uncertainty about each prediction. Often for this reason we write the predictive distribution for a single test point $x_\ast$, rather than a collection of test points.
+Typically, we do not need to make use of the full predictive covariance matrix $S$, and instead use the diagonal of $S$ for uncertainty about each prediction. Often for this reason we write the predictive distribution for a single test point $x\_\ast$, rather than a collection of test points.
 
-The kernel matrix has parameters $\theta$ that we also wish to estimate, such the amplitude $a$ and lengthscale $\ell$ of the RBF kernel above. For these purposes we use the _marginal likelihood_, $p(\mathbf{y} | \theta, X)$, which we already derived in working out the marginal distributions to find the joint distribution over $\mathbf{y},\mathbf{f}_\ast$. As we will see, the marginal likelihood compartmentalizes into model fit and model complexity terms, and automatically encodes a notion of Occam's razor for learning hyperparameters. For a full discussion, see MacKay Ch. 28 (Mackay, 2003), and Rasmussen and Williams Ch. 5 (Rasmussen, 2006).
+The kernel matrix has parameters $\theta$ that we also wish to estimate, such the amplitude $a$ and lengthscale $\ell$ of the RBF kernel above. For these purposes we use the _marginal likelihood_, $p(\mathbf{y} | \theta, X)$, which we already derived in working out the marginal distributions to find the joint distribution over $\mathbf{y},\mathbf{f}\_\ast$. As we will see, the marginal likelihood compartmentalizes into model fit and model complexity terms, and automatically encodes a notion of Occam's razor for learning hyperparameters. For a full discussion, see MacKay Ch. 28 (Mackay, 2003), and Rasmussen and Williams Ch. 5 (Rasmussen, 2006).
 
 <a id="gp-inference-posterior-inference-for-regression" name="gp-inference-posterior-inference-for-regression"></a>
 
@@ -529,7 +529,7 @@ d2l.set_figsize()
 
 ### Equations for Making Predictions and Learning Kernel Hyperparameters in GP Regression <a id="equations-for-making-predictions-and-learning-kernel-hyperparameters-in-gp-regression" name="equations-for-making-predictions-and-learning-kernel-hyperparameters-in-gp-regression"></a>
 
-We list here the equations you will use for learning hyperparameters and making predictions in Gaussian process regression. Again, we assume a vector of regression targets $\mathbf{y}$, indexed by inputs $X = \\{x_1,\dots,x_n\\}$, and we wish to make a prediction at a test input $x_\ast$. We assume i.i.d. additive zero-mean Gaussian noise with variance $\sigma^2$. We use a Gaussian process prior $f(x) \sim \mathcal{GP}(m,k)$ for the latent noise-free function, with mean function $m$ and kernel function $k$. The kernel itself has parameters $\theta$ that we want to learn. For example, if we use an RBF kernel, $k(x_i,x_j) = a^2\exp\left(-\frac{1}{2\ell^2}||x-x'||^2\right)$, we want to learn $\theta = \\{a^2, \ell^2\\}$. Let $K(X,X)$ represent an $n \times n$ matrix corresponding to evaluating the kernel for all possible pairs of $n$ training inputs. Let $K(x_\ast,X)$ represent a $1 \times n$ vector formed by evaluating $k(x_\ast, x_i)$, $i=1,\dots,n$. Let $\mu$ be a mean vector formed by evaluating the mean function $m(x)$ at every training point $x$.
+We list here the equations you will use for learning hyperparameters and making predictions in Gaussian process regression. Again, we assume a vector of regression targets $\mathbf{y}$, indexed by inputs $X = \\{x\_1,\dots,x\_n\\}$, and we wish to make a prediction at a test input $x\_\ast$. We assume i.i.d. additive zero-mean Gaussian noise with variance $\sigma^2$. We use a Gaussian process prior $f(x) \sim \mathcal{GP}(m,k)$ for the latent noise-free function, with mean function $m$ and kernel function $k$. The kernel itself has parameters $\theta$ that we want to learn. For example, if we use an RBF kernel, $k(x\_i,x\_j) = a^2\exp\left(-\frac{1}{2\ell^2}||x-x'||^2\right)$, we want to learn $\theta = \\{a^2, \ell^2\\}$. Let $K(X,X)$ represent an $n \times n$ matrix corresponding to evaluating the kernel for all possible pairs of $n$ training inputs. Let $K(x\_\ast,X)$ represent a $1 \times n$ vector formed by evaluating $k(x\_\ast, x\_i)$, $i=1,\dots,n$. Let $\mu$ be a mean vector formed by evaluating the mean function $m(x)$ at every training point $x$.
 
 Typically in working with Gaussian processes, we follow a two-step procedure. 
 
@@ -537,12 +537,12 @@ Typically in working with Gaussian processes, we follow a two-step procedure.
 2. Use the predictive mean as a point predictor, and 2 times the predictive standard deviation to form a 95\% credible set, conditioning on these learned hyperparameters $\hat{\theta}$.
 
 The log marginal likelihood is simply a log Gaussian density, which has the form:
-$$\log p(\mathbf{y} | \theta, X) = -\frac{1}{2}\mathbf{y}^{\top}[K_{\theta}(X,X) + \sigma^2I]^{-1}\mathbf{y} - \frac{1}{2}\log|K_{\theta}(X,X) + \sigma^2I| + c$$
+$$\log p(\mathbf{y} | \theta, X) = -\frac{1}{2}\mathbf{y}^{\top}[K\_{\theta}(X,X) + \sigma^2I]^{-1}\mathbf{y} - \frac{1}{2}\log|K\_{\theta}(X,X) + \sigma^2I| + c$$
 
 The predictive distribution has the form:
-$$p(y_\ast | x_\ast, \mathbf{y}, \theta) = \mathcal{N}(a_\ast,v_\ast)$$
-$$a_\ast = K_{\theta}(x_\ast,X)[K_{\theta}(X,X)+\sigma^2I]^{-1}(\mathbf{y}-\mu) + \mu$$
-$$v_\ast = k_{\theta}(x_\ast,x_\ast) - K_{\theta}(x_\ast,X)[K_{\theta}(X,X)+\sigma^2I]^{-1}K_{\theta}(X,x_\ast)$$
+$$p(y\_\ast | x\_\ast, \mathbf{y}, \theta) = \mathcal{N}(a\_\ast,v\_\ast)$$
+$$a\_\ast = K\_{\theta}(x\_\ast,X)[K\_{\theta}(X,X)+\sigma^2I]^{-1}(\mathbf{y}-\mu) + \mu$$
+$$v\_\ast = k\_{\theta}(x\_\ast,x\_\ast) - K\_{\theta}(x\_\ast,X)[K\_{\theta}(X,X)+\sigma^2I]^{-1}K\_{\theta}(X,x\_\ast)$$
 
 ### Interpreting Equations for Learning and Predictions <a id="interpreting-equations-for-learning-and-predictions" name="interpreting-equations-for-learning-and-predictions"></a>
 
@@ -550,15 +550,15 @@ There are some key points to note about the predictive distributions for Gaussia
 
 * Despite the flexibility of the model class, it is possible to do _exact_ Bayesian inference for GP regression in _closed form_. Aside from learning the kernel hyperparameters, there is no _training_. We can write down exactly what equations we want to use to make predictions. Gaussian processes are relatively exceptional in this respect, and it has greatly contributed to their convenience, versatility, and continued popularity. 
 
-* The predictive mean $a_\ast$ is a linear combination of the training targets $\mathbf{y}$, weighted by the kernel $K_{\theta}(x_\ast,X)[K_{\theta}(X,X)+\sigma^2I]^{-1}$. As we will see, the kernel (and its hyperparameters) thus plays a crucial role in the generalization properties of the model.
+* The predictive mean $a\_\ast$ is a linear combination of the training targets $\mathbf{y}$, weighted by the kernel $K\_{\theta}(x\_\ast,X)[K\_{\theta}(X,X)+\sigma^2I]^{-1}$. As we will see, the kernel (and its hyperparameters) thus plays a crucial role in the generalization properties of the model.
 
-* The predictive mean explicitly depends on the target values $\mathbf{y}$ but the predictive variance does not. The predictive uncertainty instead grows as the test input $x_\ast$ moves away from the target locations $X$, as governed by the kernel function. However, uncertainty will implicitly depend on the values of the targets $\mathbf{y}$ through the kernel hyperparameters $\theta$, which are learned from the data.
+* The predictive mean explicitly depends on the target values $\mathbf{y}$ but the predictive variance does not. The predictive uncertainty instead grows as the test input $x\_\ast$ moves away from the target locations $X$, as governed by the kernel function. However, uncertainty will implicitly depend on the values of the targets $\mathbf{y}$ through the kernel hyperparameters $\theta$, which are learned from the data.
 
 * The marginal likelihood compartmentalizes into model fit and model complexity (log determinant) terms. The marginal likelihood tends to select for hyperparameters that provide the simplest fits that are still consistent with the data. 
 
 * The key computational bottlenecks come from solving a linear system and computing a log determinant over an $n \times n$ symmetric positive definite matrix $K(X,X)$ for $n$ training points. Naively, these operations each incur $O(n^3)$ computations, as well as $O(n^2)$ storage for each entry of the kernel (covariance) matrix, often starting with a Cholesky decomposition. Historically, these bottlenecks have limited GPs to problems with fewer than about 10,000 training points, and have given GPs a reputation for "being slow" that has been inaccurate now for almost a decade. In advanced topics, we will discuss how GPs can be scaled to problems with millions of points.
 
-* For popular choices of kernel functions, $K(X,X)$ is often close to singular, which can cause numerical issues when performing Cholesky decompositions or other operations intended to solve linear systems. Fortunately, in regression we are often working with $K_{\theta}(X,X)+\sigma^2I$, such that the noise variance $\sigma^2$ gets added to the diagonal of $K(X,X)$, significantly improving its conditioning. If the noise variance is small, or we are doing noise free regression, it is common practice to add a small amount of "jitter" to the diagonal, on the order of $10^{-6}$, to improve conditioning.
+* For popular choices of kernel functions, $K(X,X)$ is often close to singular, which can cause numerical issues when performing Cholesky decompositions or other operations intended to solve linear systems. Fortunately, in regression we are often working with $K\_{\theta}(X,X)+\sigma^2I$, such that the noise variance $\sigma^2$ gets added to the diagonal of $K(X,X)$, significantly improving its conditioning. If the noise variance is small, or we are doing noise free regression, it is common practice to add a small amount of "jitter" to the diagonal, on the order of $10^{-6}$, to improve conditioning.
 
 ### Worked Example from Scratch <a id="worked-example-from-scratch" name="worked-example-from-scratch"></a>
 
@@ -589,7 +589,7 @@ d2l.plt.show()
 Here we see the noisy observations as circles, and the noise-free function in blue that we wish to find. 
 
 Now, let's specify a GP prior over the latent noise-free function, $f(x)\sim \mathcal{GP}(m,k)$. We'll use a mean function $m(x) = 0$, and an RBF covariance function (kernel)
-$$k(x_i,x_j) = a^2\exp\left(-\frac{1}{2\ell^2}||x-x'||^2\right).$$
+$$k(x\_i,x\_j) = a^2\exp\left(-\frac{1}{2\ell^2}||x-x'||^2\right).$$
 
 <a id="gp-inference-worked-example-from-scratch-2" name="gp-inference-worked-example-from-scratch-2"></a>
 
@@ -613,14 +613,14 @@ d2l.plt.show()
 
 Do these samples look reasonable? Are the high-level properties of the functions aligned with the type of data we are trying to model?
 
-Now let's form the mean and variance of the posterior predictive distribution at any arbitrary test point $x_\ast$.
+Now let's form the mean and variance of the posterior predictive distribution at any arbitrary test point $x\_\ast$.
 
 $$
-\bar{f}_{\ast} = K(x, x_\ast)^T (K(x, x) + \sigma^2 I)^{-1}y
+\bar{f}\_{\ast} = K(x, x\_\ast)^T (K(x, x) + \sigma^2 I)^{-1}y
 $$
 
 $$
-V(f_{\ast}) = K(x_\ast, x_\ast) - K(x, x_\ast)^T (K(x, x) + \sigma^2 I)^{-1}K(x, x_\ast)
+V(f\_{\ast}) = K(x\_\ast, x\_\ast) - K(x, x\_\ast)^T (K(x, x) + \sigma^2 I)^{-1}K(x, x\_\ast)
 $$
 
 Before we make predictions, we should learn our kernel hyperparameters $\theta$ and noise variance $\sigma^2$. To do so, we will maximize the marginal likelihood with respect to these parameters.

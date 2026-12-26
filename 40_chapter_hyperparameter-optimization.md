@@ -148,7 +148,7 @@ $\mathbf{x} \in \mathcal{X}$ to the validation loss. For every evaluation of
 $f(\mathbf{x})$, we have to train and validate our machine learning model, which
 can be time and compute intensive in the case of deep neural networks trained on
 large datasets. Given our criterion $f(\mathbf{x})$ our goal is to find
-$\mathbf{x}_{\star} \in \mathrm{argmin}_{\mathbf{x} \in \mathcal{X}} f(\mathbf{x})$. 
+$\mathbf{x}\_{\star} \in \mathrm{argmin}\_{\mathbf{x} \in \mathcal{X}} f(\mathbf{x})$.
 
 There is no simple way to compute gradients of $f$ with respect to $\mathbf{x}$,
 because it would require propagating the gradient through the entire training
@@ -211,7 +211,7 @@ config_space = {"learning_rate": stats.loguniform(1e-4, 1)}
 ```
 
 Here we use the `loguniform` object from SciPy, which represents a
-uniform distribution between -4 and 0 in the $\log_{10}$ space (so values
+uniform distribution between -4 and 0 in the $\log\_{10}$ space (so values
 between $10^{-4}$ and $10^{0}=1$). This object allows us to sample random
 variables from this distribution.
 
@@ -326,8 +326,8 @@ depends on a small subset of the hyperparameters (Bergstra, 2012).
     3. What should we have done instead?
 2. Random search draws $n$ configurations independently from the configuration space. Let $F$ be the cumulative distribution function of the validation error of a single random configuration, and assume that $F$ is continuous.
     1. Show that, with probability $1-(1-q)^n$, the best of the $n$ configurations has an error below $F^{-1}(q)$, that is, it lies in the best fraction $q$ of the configuration space as measured by the sampling distribution. How many trials does random search need to find a configuration in the best 5% with probability 0.95?
-    2. Let $y_1, \ldots, y_n$ be the $n$ validation errors. Show that $F(\min_i y_i)$ has expectation $1/(n+1)$. How many trials are needed for this expectation to drop to 0.01?
-    3. Now let the evaluations be noisy, $y_i = f(\mathbf{x}_i) + \epsilon_i$ as in [The Optimization Problem](#sec_definition_hpo), and suppose that all $n$ configurations have the same value $f(\mathbf{x}_i) = f_0$. Show that $\mathbb{E}[\min_i y_i] \lt  f_0$ for $n \geq 2$. What does this imply for the validation error that random search reports for its best configuration? How would you obtain an unbiased estimate of the error of that configuration?
+    2. Let $y\_1, \ldots, y\_n$ be the $n$ validation errors. Show that $F(\min\_i y\_i)$ has expectation $1/(n+1)$. How many trials are needed for this expectation to drop to 0.01?
+    3. Now let the evaluations be noisy, $y\_i = f(\mathbf{x}\_i) + \epsilon\_i$ as in [The Optimization Problem](#sec_definition_hpo), and suppose that all $n$ configurations have the same value $f(\mathbf{x}\_i) = f\_0$. Show that $\mathbb{E}[\min\_i y\_i] \lt  f\_0$ for $n \geq 2$. What does this imply for the validation error that random search reports for its best configuration? How would you obtain an unbiased estimate of the error of that configuration?
 3. Evaluate `hpo_objective_softmax_classification` at the nine learning rates `np.logspace(-4, 0, 9)` and plot the validation error against the learning rate on a logarithmic axis (`d2l.plot` takes the argument `xscale='log'`).
     1. Report the range of learning rates, at the resolution of your grid, whose validation error lies within 0.01 of the smallest error you observed.
     2. Compute the probability that one draw from `config_space["learning_rate"]` falls in this range, and the same probability under a uniform distribution on $[10^{-4}, 1]$. For each of the two distributions, how many trials of random search are needed to sample at least one learning rate in this range with probability 0.95?
@@ -942,14 +942,14 @@ modifications.
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
 1. Suppose that $K$ workers run trials whose durations are independent of the configuration and of each other.
-    1. Synchronous scheduling starts $K$ trials together and waits for the slowest one. Show that if the durations are exponentially distributed with mean $\mu$, a batch takes $\mu H_K$ in expectation, where $H_K = 1 + 1/2 + \cdots + 1/K$, so that the workers are busy for a fraction $1/H_K$ of the time. Evaluate this fraction for $K = 4$ and $K = 12$.
+    1. Synchronous scheduling starts $K$ trials together and waits for the slowest one. Show that if the durations are exponentially distributed with mean $\mu$, a batch takes $\mu H\_K$ in expectation, where $H\_K = 1 + 1/2 + \cdots + 1/K$, so that the workers are busy for a fraction $1/H\_K$ of the time. Evaluate this fraction for $K = 4$ and $K = 12$.
     2. Repeat the calculation for durations that are uniformly distributed on $[T, 2T]$. Why does the busy fraction of synchronous scheduling go to zero as $K$ grows in the first case but not in the second?
 2. Measure how well the run in this section used its workers, using `tuning_experiment.results`.
     1. For each trial, take the last reported value of `st_worker_time`, the number of seconds since the trial created its `Reporter`. Divide the sum of these values by `n_workers * max_wallclock_time` and report the result. Find the work that `hpo_objective_lenet_synetune` does before it creates the `Reporter`, and name the other overheads that keep this fraction below 1.
     2. Measure the runtime of one 10-epoch trial with batch size 128 under the sequential `HPOTuner` of [Hyperparameter Optimization API](#sec_api_hpo), and compare it with `st_worker_time` of trials with similar batch sizes in this run. What speed-up over sequential random search did the `n_workers` workers achieve? Why is it smaller than `n_workers` when several workers share one GPU?
 3. A searcher that learns from earlier results, such as Bayesian optimization, faces a problem under asynchronous scheduling that random search does not: when a worker becomes free, other trials are still running. Suppose that the searcher fits a Gaussian process regression model ([Gaussian Processes](39_chapter_gaussian-processes.md#chap_gp)) to the validation errors observed so far, and proposes the configuration that minimizes an acquisition function.
     1. If the acquisition function is the posterior mean $\mu(\mathbf{x})$, explain why several workers that become free before any new result arrives all receive the same configuration.
-    2. A common remedy treats every pending configuration $\mathbf{x}_p$ as if it had been observed with value $\mu(\mathbf{x}_p)$. Show, using the posterior update for one additional observation, that this leaves the posterior mean unchanged everywhere and reduces the posterior variance near $\mathbf{x}_p$.
+    2. A common remedy treats every pending configuration $\mathbf{x}\_p$ as if it had been observed with value $\mu(\mathbf{x}\_p)$. Show, using the posterior update for one additional observation, that this leaves the posterior mean unchanged everywhere and reduces the posterior variance near $\mathbf{x}\_p$.
     3. Does the remedy help a searcher that minimizes $\mu(\mathbf{x})$? Does it help one that minimizes $\mu(\mathbf{x}) - \kappa \sigma(\mathbf{x})$ for some $\kappa \gt  0$, where $\sigma(\mathbf{x})$ is the posterior standard deviation?
 4. Consider the `DropoutMLP` model implemented in [Section 4.6](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout), and used in Exercise 1 of [Hyperparameter Optimization API](#sec_api_hpo).
     1. Implement an objective function `hpo_objective_dropoutmlp_synetune` to be used with Syne Tune. Make sure that your function reports the validation error after every epoch.
@@ -992,7 +992,7 @@ configurations for the same total amount of resources.
 
 More formally, we expand our definition in [The Optimization Problem](#sec_definition_hpo),
 such that our objective function $f(\mathbf{x}, r)$ gets an additional input
-$r \in [r_{\mathrm{min}}, r_{\mathrm{max}}]$, specifying the amount of resources that we are
+$r \in [r\_{\mathrm{min}}, r\_{\mathrm{max}}]$, specifying the amount of resources that we are
 willing to spend for the evaluation of configuration $\mathbf{x}$. We assume that
 the error $f(\mathbf{x}, r)$ decreases with $r$, whereas the computational
 cost $c(\mathbf{x}, r)$ increases. Typically, $r$ represents the number of
@@ -1028,26 +1028,26 @@ d2l.set_figsize()
 One of the simplest ways to adapt random search to the multi-fidelity setting is
 *successive halving* (Jamieson, 2016; Karnin, 2013). The basic
 idea is to start with $N$ configurations, for example randomly sampled from the
-configuration space, and to train each of them for $r_{\mathrm{min}}$ epochs only. We
+configuration space, and to train each of them for $r\_{\mathrm{min}}$ epochs only. We
 then discard a fraction of the worst performing trials and train the remaining
 ones for longer. Iterating this process, fewer trials run for longer, until at
-least one trial reaches $r_{\mathrm{max}}$ epochs.
+least one trial reaches $r\_{\mathrm{max}}$ epochs.
 
-More formally, consider a minimum budget $r_{\mathrm{min}}$ (for example 1 epoch), a maximum
-budget $r_{\mathrm{max}}$, for example `max_epochs` in our previous example, and a halving
+More formally, consider a minimum budget $r\_{\mathrm{min}}$ (for example 1 epoch), a maximum
+budget $r\_{\mathrm{max}}$, for example `max_epochs` in our previous example, and a halving
 constant $\eta\in\\{2, 3, \dots\\}$. For simplicity, assume that
-$r_{\mathrm{max}} = r_{\mathrm{min}} \eta^K$, with $K \in \mathbb{N}$. The number of initial
+$r\_{\mathrm{max}} = r\_{\mathrm{min}} \eta^K$, with $K \in \mathbb{N}$. The number of initial
 configurations is then $N = \eta^K$. Let us define the set of rungs
-$\mathcal{R} = \\{ r_{\mathrm{min}}, r_{\mathrm{min}}\eta, r_{\mathrm{min}}\eta^2, \dots, r_{\mathrm{max}} \\}$.
+$\mathcal{R} = \\{ r\_{\mathrm{min}}, r\_{\mathrm{min}}\eta, r\_{\mathrm{min}}\eta^2, \dots, r\_{\mathrm{max}} \\}$.
 
 One round of successive halving proceeds as follows. We start with running $N$
-trials until the first rung $r_{\mathrm{min}}$. Sorting the validation errors, we keep
+trials until the first rung $r\_{\mathrm{min}}$. Sorting the validation errors, we keep
 the top $1 / \eta$ fraction (which amounts to $\eta^{K-1}$ configurations) and
 discard all the rest. The surviving trials are trained for the next rung
-($r_{\mathrm{min}}\eta$ epochs), and the process is repeated. At each rung, a
+($r\_{\mathrm{min}}\eta$ epochs), and the process is repeated. At each rung, a
 $1 / \eta$ fraction of trials survives and their training continues with a
 $\eta$ times larger budget. With this particular choice of $N$, only a single
-trial will be trained to the full budget $r_{\mathrm{max}}$. Once such a round of
+trial will be trained to the full budget $r\_{\mathrm{max}}$. Once such a round of
 successive halving is done, we start the next one with a new set of initial
 configurations, iterating until the total budget is spent.
 
@@ -1058,10 +1058,10 @@ configurations, iterating until the total budget is spent.
 We subclass the `HPOScheduler` base class from [Hyperparameter Optimization API](#sec_api_hpo) in order to
 implement successive halving, allowing for a generic `HPOSearcher` object to
 sample configurations (which, in our example below, will be a `RandomSearcher`).
-Additionally, the user has to pass the minimum resource $r_{\mathrm{min}}$, the maximum
-resource $r_{\mathrm{max}}$ and $\eta$ as input. Inside our scheduler, we maintain a
+Additionally, the user has to pass the minimum resource $r\_{\mathrm{min}}$, the maximum
+resource $r\_{\mathrm{max}}$ and $\eta$ as input. Inside our scheduler, we maintain a
 queue of configurations that still need to be evaluated for the current rung
-$r_i$. We update the queue every time we jump to the next rung.
+$r\_i$. We update the queue every time we jump to the next rung.
 
 <a id="sh-intro-successive-halving-1" name="sh-intro-successive-halving-1"></a>
 
@@ -1086,12 +1086,12 @@ class SuccessiveHalvingScheduler(d2l.HPOScheduler):  #@save
 
 In the beginning our queue is empty, and we fill it with
 $n = \textrm{prefact} \cdot \eta^{K}$ configurations, which are first evaluated on
-the smallest rung $r_{\mathrm{min}}$. Here, $\textrm{prefact}$ allows us to reuse our
+the smallest rung $r\_{\mathrm{min}}$. Here, $\textrm{prefact}$ allows us to reuse our
 code in a different context. For the purpose of this section, we fix
 $\textrm{prefact} = 1$. Every time resources become available and the `HPOTuner`
 object queries the `suggest` function, we return an element from the queue. Once
 we finish one round of successive halving, which means that we evaluated all
-surviving configurations on the highest resource level $r_{\mathrm{max}}$ and our queue
+surviving configurations on the highest resource level $r\_{\mathrm{max}}$ and our queue
 is empty, we start the entire process again with a new, randomly sampled set
 of configurations.
 
@@ -1167,7 +1167,7 @@ def get_top_n_configurations(self, rung_level, n):
 ```
 
 Let us see how successive halving is doing on our neural network example. We
-will use $r_{\mathrm{min}} = 2$, $\eta = 2$, $r_{\mathrm{max}} = 10$, so that rung levels are
+will use $r\_{\mathrm{min}} = 2$, $\eta = 2$, $r\_{\mathrm{max}} = 10$, so that rung levels are
 $2, 4, 8, 10$.
 
 <a id="sh-intro-successive-halving-5" name="sh-intro-successive-halving-5"></a>
@@ -1209,8 +1209,8 @@ tuner.run(number_of_trials=30)
 
 We can visualize the learning curves of all configurations that we evaluated.
 Most of the configurations are stopped early and only the better performing
-configurations survive until $r_{\mathrm{max}}$. Compare this to vanilla random search,
-which would allocate $r_{\mathrm{max}}$ to every configuration.
+configurations survive until $r\_{\mathrm{max}}$. Compare this to vanilla random search,
+which would allocate $r\_{\mathrm{max}}$ to every configuration.
 
 <a id="sh-intro-successive-halving-7" name="sh-intro-successive-halving-7"></a>
 
@@ -1253,23 +1253,23 @@ multi-fidelity HPO algorithm.
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
-1. Consider one round of successive halving with $N = \eta^K$ configurations and $r_{\mathrm{max}} = r_{\mathrm{min}}\eta^K$, in which every trial is trained from scratch, as `hpo_objective_lenet` does.
-    1. Show that every rung trains for $r_{\mathrm{max}}$ epochs in total, so that one round trains for $(K+1)r_{\mathrm{max}}$ epochs. How many configurations could random search train to $r_{\mathrm{max}}$ with the same number of epochs?
-    2. For the experiment in this section, work out the values of `rung_levels` and `K` that the constructor of `SuccessiveHalvingScheduler` computes for $r_{\mathrm{min}} = 2$, $\eta = 2$ and $r_{\mathrm{max}} = 10$, the number of trials at each rung, and the numbers of trials and epochs in one round. How many rounds does `tuner.run(number_of_trials=30)` complete, and how many epochs would 30 trials of random search with `max_epochs=10` train?
-2. The last paragraph of [Successive Halving](#sec_mf_hpo_sh) describes what happens when `suggest` is called while a rung still waits for a result, and states that promoted configurations are inserted at the beginning of `self.queue` so that they take precedence over the configurations of the next round. Take the settings of the experiment in this section and two workers that share one `SuccessiveHalvingScheduler`. Seven of the eight results at rung $r_{\mathrm{min}}$ have arrived, the eighth trial is still running, the queue is empty, and the free worker calls `suggest`.
+1. Consider one round of successive halving with $N = \eta^K$ configurations and $r\_{\mathrm{max}} = r\_{\mathrm{min}}\eta^K$, in which every trial is trained from scratch, as `hpo_objective_lenet` does.
+    1. Show that every rung trains for $r\_{\mathrm{max}}$ epochs in total, so that one round trains for $(K+1)r\_{\mathrm{max}}$ epochs. How many configurations could random search train to $r\_{\mathrm{max}}$ with the same number of epochs?
+    2. For the experiment in this section, work out the values of `rung_levels` and `K` that the constructor of `SuccessiveHalvingScheduler` computes for $r\_{\mathrm{min}} = 2$, $\eta = 2$ and $r\_{\mathrm{max}} = 10$, the number of trials at each rung, and the numbers of trials and epochs in one round. How many rounds does `tuner.run(number_of_trials=30)` complete, and how many epochs would 30 trials of random search with `max_epochs=10` train?
+2. The last paragraph of [Successive Halving](#sec_mf_hpo_sh) describes what happens when `suggest` is called while a rung still waits for a result, and states that promoted configurations are inserted at the beginning of `self.queue` so that they take precedence over the configurations of the next round. Take the settings of the experiment in this section and two workers that share one `SuccessiveHalvingScheduler`. Seven of the eight results at rung $r\_{\mathrm{min}}$ have arrived, the eighth trial is still running, the queue is empty, and the free worker calls `suggest`.
     1. Write down the contents of `self.queue` after this call to `suggest`, after the call to `update` with the eighth result, and after each of the next two calls to `suggest`. Which configurations do the next two calls return?
     2. Does this agree with the description in the text? If it does not, change one line of `suggest` or `update` so that promoted configurations are returned first. Check your change by driving the scheduler for two simulated workers with an objective that returns a random number instead of training a model.
-3. Successive halving can discard the best configuration when noise makes it look worse than others at a low rung. Model the observed validation error of configuration $i$ at rung $r$ as $f_i + \epsilon_i$ with independent $\epsilon_i \sim \mathcal{N}(0, \sigma_r^2)$, and suppose that the best configuration is better than each of the other $n - 1$ configurations at the rung by at least $\Delta \gt  0$.
-    1. Let $M$ be the number of other configurations whose observed error is smaller than that of the best one. Show that $\mathbb{E}[M] \leq (n-1)\\,\Phi(-\Delta/(\sqrt{2}\sigma_r))$, where $\Phi$ is the cumulative distribution function of the standard normal distribution.
-    2. The best configuration is discarded only if $M \geq n/\eta$. Use Markov's inequality to show that the probability of this event is at most $\eta\\,\Phi(-\Delta/(\sqrt{2}\sigma_r))$. This argument follows the analysis of successive halving by Karnin (2013).
-    3. Suppose that $\sigma_r = \sigma/\sqrt{r}$. Which rung contributes most to the probability of losing the best configuration during one round? What does this imply for the choice of $r_{\mathrm{min}}$?
-4. Successive halving needs a choice of $r_{\mathrm{min}}$: a small value lets us try many configurations but ranks them by unreliable early errors, while a large value ranks them reliably but tries few. *Hyperband* (Li, 2017) runs successive halving in several brackets. With $r_{\mathrm{max}} = r_{\mathrm{min}}\eta^K$, bracket $s \in \\{K, K-1, \ldots, 0\\}$ starts $\lceil (K+1)\eta^s/(s+1) \rceil$ configurations at resource $r_{\mathrm{max}}\eta^{-s}$.
-    1. Show that `SuccessiveHalvingScheduler` with `r_min` set to $r_{\mathrm{max}}\eta^{-s}$ and `prefact` set to $(K+1)/(s+1)$ starts bracket $s$ with this number of configurations, up to rounding.
-    2. For $\eta = 3$, $r_{\mathrm{min}} = 1$ and $r_{\mathrm{max}} = 27$, list for every bracket its starting resource, its number of configurations at each rung, and the total number of epochs it trains when every trial starts from scratch. What do you observe about the totals?
+3. Successive halving can discard the best configuration when noise makes it look worse than others at a low rung. Model the observed validation error of configuration $i$ at rung $r$ as $f\_i + \epsilon\_i$ with independent $\epsilon\_i \sim \mathcal{N}(0, \sigma\_r^2)$, and suppose that the best configuration is better than each of the other $n - 1$ configurations at the rung by at least $\Delta \gt  0$.
+    1. Let $M$ be the number of other configurations whose observed error is smaller than that of the best one. Show that $\mathbb{E}[M] \leq (n-1)\\,\Phi(-\Delta/(\sqrt{2}\sigma\_r))$, where $\Phi$ is the cumulative distribution function of the standard normal distribution.
+    2. The best configuration is discarded only if $M \geq n/\eta$. Use Markov's inequality to show that the probability of this event is at most $\eta\\,\Phi(-\Delta/(\sqrt{2}\sigma\_r))$. This argument follows the analysis of successive halving by Karnin (2013).
+    3. Suppose that $\sigma\_r = \sigma/\sqrt{r}$. Which rung contributes most to the probability of losing the best configuration during one round? What does this imply for the choice of $r\_{\mathrm{min}}$?
+4. Successive halving needs a choice of $r\_{\mathrm{min}}$: a small value lets us try many configurations but ranks them by unreliable early errors, while a large value ranks them reliably but tries few. *Hyperband* (Li, 2017) runs successive halving in several brackets. With $r\_{\mathrm{max}} = r\_{\mathrm{min}}\eta^K$, bracket $s \in \\{K, K-1, \ldots, 0\\}$ starts $\lceil (K+1)\eta^s/(s+1) \rceil$ configurations at resource $r\_{\mathrm{max}}\eta^{-s}$.
+    1. Show that `SuccessiveHalvingScheduler` with `r_min` set to $r\_{\mathrm{max}}\eta^{-s}$ and `prefact` set to $(K+1)/(s+1)$ starts bracket $s$ with this number of configurations, up to rounding.
+    2. For $\eta = 3$, $r\_{\mathrm{min}} = 1$ and $r\_{\mathrm{max}} = 27$, list for every bracket its starting resource, its number of configurations at each rung, and the total number of epochs it trains when every trial starts from scratch. What do you observe about the totals?
     3. Which bracket do you expect to return the best configuration when the ranking after one epoch already predicts the ranking after 27 epochs, and which when it does not?
-5. Compare successive halving with random search at an equal number of epochs. With $\eta = 3$, $r_{\mathrm{min}} = 1$ and $r_{\mathrm{max}} = 9$, one round of successive halving evaluates 13 trials and trains for 27 epochs, as many as three trials of random search with `max_epochs=9`.
+5. Compare successive halving with random search at an equal number of epochs. With $\eta = 3$, $r\_{\mathrm{min}} = 1$ and $r\_{\mathrm{max}} = 9$, one round of successive halving evaluates 13 trials and trains for 27 epochs, as many as three trials of random search with `max_epochs=9`.
     1. Run one round of `SuccessiveHalvingScheduler`, and three trials of random search with `BasicScheduler` and the objective `functools.partial(d2l.hpo_objective_lenet, max_epochs=9)`. Repeat both three times with different random seeds, and report the validation error after 9 epochs of the configuration that each method returns, averaged over the three repetitions.
-    2. What fraction of the configurations that successive halving evaluates after one epoch have an error above 0.85, close to the chance level of 0.9? Use this fraction to explain the outcome of the comparison. Which value of $r_{\mathrm{min}}$ would you choose for this model?
+    2. What fraction of the configurations that successive halving evaluates after one epoch have an error above 0.85, close to the chance level of 0.9? Use this fraction to explain the outcome of the comparison. Which value of $r\_{\mathrm{min}}$ would you choose for this model?
 
 [Discussions](https://d2l.discourse.group/t/12094)
 
@@ -1283,7 +1283,7 @@ successive halving (SH) asynchronously in a distributed setting. Before we can
 decide which configuration to run next, we first have to collect all
 observations at the current rung level. This requires to
 synchronize workers at each rung level. For example, for the lowest rung level
-$r_{\mathrm{min}}$, we first have to evaluate all $N = \eta^K$ configurations, before we
+$r\_{\mathrm{min}}$, we first have to evaluate all $N = \eta^K$ configurations, before we
 can promote the $\frac{1}{\eta}$ of them to the next rung level.
 
 In any distributed system, synchronization typically implies idle time for workers.
@@ -1321,7 +1321,7 @@ performance, not only because the ranking of hyperparameter configurations is of
 fairly consistent across rung levels, but also because rungs grow over time and
 reflect the distribution of metric values at this level better and better. If a
 worker is free, but no configuration can be promoted, we start a new configuration
-with $r = r_{\mathrm{min}}$, i.e the first rung level.
+with $r = r\_{\mathrm{min}}$, i.e the first rung level.
 
 Figure: Asynchronous successive halving (ASHA) with two workers shows the scheduling of the same configurations for ASHA. Once Trial-1
 finishes, we collect the results of two trials (i.e Trial-0 and Trial-1) and
@@ -1508,7 +1508,7 @@ scheduler = ASHA(
 
 Here, `metric` and `resource_attr` specify the key names used with the `report`
 callback, and `max_resource_attr` denotes which input to the objective function
-corresponds to $r_{\mathrm{max}}$. Moreover, `grace_period` provides $r_{\mathrm{min}}$, and
+corresponds to $r\_{\mathrm{max}}$. Moreover, `grace_period` provides $r\_{\mathrm{min}}$, and
 `reduction_factor` is $\eta$. We can run Syne Tune as before (this will
 take about 15 minutes):
 
@@ -1555,7 +1555,7 @@ e.plot()
 Once more, we visualize the learning curves of every trial, in terms of the validation error (each color in the plot represents a trial). Compare this to
 asynchronous random search in [Asynchronous Random Search](#sec_rs_async). As we have seen for
 successive halving in [Multi-Fidelity Hyperparameter Optimization](#sec_mf_hpo), many of the trials are stopped
-early, at or shortly after a rung level ($r_{\mathrm{min}}$, $\eta r_{\mathrm{min}}$, $\ldots$). However, trials do not stop
+early, at or shortly after a rung level ($r\_{\mathrm{min}}$, $\eta r\_{\mathrm{min}}$, $\ldots$). However, trials do not stop
 at the same point, because they require different amount of time per epoch. If
 we ran standard successive halving instead of ASHA, we would need to synchronize
 our workers, before we can promote configurations to the next rung level.
@@ -1587,24 +1587,24 @@ than the loss of the suboptimal decision making.
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
-1. One round of synchronous successive halving with $N = \eta^K$ configurations and $r_{\mathrm{max}} = r_{\mathrm{min}}\eta^K$ trains for $(K+1)r_{\mathrm{max}}$ epochs when every promoted trial restarts from scratch, as in [Successive Halving](#sec_mf_hpo_sh).
-    1. Show that the round trains for $r_{\mathrm{max}}(1 + K(1 - 1/\eta))$ epochs if promoted trials resume from a checkpoint instead, and that restarting costs at most a factor $\eta/(\eta - 1)$ more.
-    2. In the stopping variant that the code in this section runs, every trial starts with `max_epochs` equal to $r_{\mathrm{max}}$, and at rung $r_j$ Syne Tune lets the best fraction $r_j/r_{j+1}$ of the trials continue, where $r_{j+1}$ is the next rung level or $r_{\mathrm{max}}$. Assume that exactly these fractions continue. Show that a fraction $r_{\mathrm{min}}/r_j$ of all trials reaches $r_j$, and compute the expected number of epochs per trial for the rung levels 2, 4 and 8 and $r_{\mathrm{max}} = 10$.
+1. One round of synchronous successive halving with $N = \eta^K$ configurations and $r\_{\mathrm{max}} = r\_{\mathrm{min}}\eta^K$ trains for $(K+1)r\_{\mathrm{max}}$ epochs when every promoted trial restarts from scratch, as in [Successive Halving](#sec_mf_hpo_sh).
+    1. Show that the round trains for $r\_{\mathrm{max}}(1 + K(1 - 1/\eta))$ epochs if promoted trials resume from a checkpoint instead, and that restarting costs at most a factor $\eta/(\eta - 1)$ more.
+    2. In the stopping variant that the code in this section runs, every trial starts with `max_epochs` equal to $r\_{\mathrm{max}}$, and at rung $r\_j$ Syne Tune lets the best fraction $r\_j/r\_{j+1}$ of the trials continue, where $r\_{j+1}$ is the next rung level or $r\_{\mathrm{max}}$. Assume that exactly these fractions continue. Show that a fraction $r\_{\mathrm{min}}/r\_j$ of all trials reaches $r\_j$, and compute the expected number of epochs per trial for the rung levels 2, 4 and 8 and $r\_{\mathrm{max}} = 10$.
     3. How many times as many trials should ASHA then start in 15 minutes as asynchronous random search in [Asynchronous Random Search](#sec_rs_async), which trains every trial for 10 epochs? Compare with the numbers of trials in the two runs, and name a cost that the count of epochs leaves out.
-2. In the promotion variant of ASHA described at the start of this section, a trial at a rung is promoted once it is among the best $\lfloor m/\eta \rfloor$ of the $m$ results at that rung and has not been promoted before. Let $r_{\mathrm{max}} = r_{\mathrm{min}}\eta^K$.
-    1. Show that at least $\eta^K$ trials must finish at rung $r_{\mathrm{min}}$ before any trial reaches $r_{\mathrm{max}}$, as in synchronous successive halving.
-    2. In the stopping variant that the code runs, the first trial to reach a rung always continues, since a single recorded value does not determine a cutoff. How many trials must finish at $r_{\mathrm{min}}$ before the first trial can reach $r_{\mathrm{max}}$?
+2. In the promotion variant of ASHA described at the start of this section, a trial at a rung is promoted once it is among the best $\lfloor m/\eta \rfloor$ of the $m$ results at that rung and has not been promoted before. Let $r\_{\mathrm{max}} = r\_{\mathrm{min}}\eta^K$.
+    1. Show that at least $\eta^K$ trials must finish at rung $r\_{\mathrm{min}}$ before any trial reaches $r\_{\mathrm{max}}$, as in synchronous successive halving.
+    2. In the stopping variant that the code runs, the first trial to reach a rung always continues, since a single recorded value does not determine a cutoff. How many trials must finish at $r\_{\mathrm{min}}$ before the first trial can reach $r\_{\mathrm{max}}$?
     3. What do the two answers imply for the incumbent trajectory early in a run?
 3. Asynchronous decisions are based on the results that have arrived so far. Assume that the metric values of the trials at a rung are independent draws from a continuous distribution, as the validation losses are, and arrive in random order.
     1. In the promotion variant, the first promotion from a rung promotes the best of the first $\eta$ results. Show that, for a large rung, this trial belongs to the best fraction $1/\eta$ of all trials at the rung with probability $1-(1-1/\eta)^\eta$. Evaluate this probability for $\eta = 2, 3, 4$ and find its limit as $\eta \to \infty$.
-    2. In the stopping variant, the $k$-th trial to reach rung $r_j$ continues if its validation loss is at most `np.quantile(values, q)`, where `values` holds the $k$ losses recorded at the rung so far, its own included, and $q = r_j/r_{j+1}$. Show that it continues with probability $(\lfloor (k-1)q \rfloor + 1)/k$, and evaluate this for $q = 1/2$ and $k = 1, \ldots, 5$. Which trials of a run benefit from this?
-    3. From `e.results`, compute for each of the rung levels 2, 4 and 8 the fraction of the trials that reached the rung and were not stopped there, leaving out trials that were still running when the time limit was reached. Count a trial as stopped at rung $r_j$ if its last reported epoch lies between $r_j$ and the next rung level, since a stop decision can arrive an epoch late. Compare the fractions with $r_j/r_{j+1}$.
+    2. In the stopping variant, the $k$-th trial to reach rung $r\_j$ continues if its validation loss is at most `np.quantile(values, q)`, where `values` holds the $k$ losses recorded at the rung so far, its own included, and $q = r\_j/r\_{j+1}$. Show that it continues with probability $(\lfloor (k-1)q \rfloor + 1)/k$, and evaluate this for $q = 1/2$ and $k = 1, \ldots, 5$. Which trials of a run benefit from this?
+    3. From `e.results`, compute for each of the rung levels 2, 4 and 8 the fraction of the trials that reached the rung and were not stopped there, leaving out trials that were still running when the time limit was reached. Count a trial as stopped at rung $r\_j$ if its last reported epoch lies between $r\_j$ and the next rung level, since a stop decision can arrive an epoch late. Compare the fractions with $r\_j/r\_{j+1}$.
 4. The text argues that the early decisions of ASHA do little harm because the ranking of configurations is often consistent across rung levels. Test this claim with the learning curves of asynchronous random search in [Asynchronous Random Search](#sec_rs_async), where every trial was trained for 10 epochs and reported its validation error after every epoch. Load these results with `load_experiment` and the name of that tuning run.
     1. For the trials that completed 10 epochs, compute the Spearman rank correlation (`scipy.stats.spearmanr`) between the errors after 2 and after 10 epochs, and between the errors after 4 and after 10 epochs.
     2. Replay these trials, in the order in which they reached each rung, through the stopping rule of this section's run, applied to the validation error, the only metric that run recorded: rung levels 2, 4 and 8, continuation fractions $1/2$, $1/2$ and $4/5$, the first trial at a rung always continues, and a trial whose error equals the cutoff continues. Ignore that stopping a trial would have changed the timing of later trials. How many of the trials whose error after 10 epochs lies within 0.02 of the best would have been stopped, and at which rungs?
     3. Repeat the replay with `grace_period=4`, which gives the rung levels 4 and 8 with continuation fractions $1/2$ and $4/5$. Report the number of epochs that each replay trains and whether the best trial survives.
-5. Implement the promotion variant of ASHA in the API of [Hyperparameter Optimization API](#sec_api_hpo), as a subclass `ASHAScheduler` of `d2l.HPOScheduler` with the arguments `searcher`, `eta`, `r_min` and `r_max` and the rung levels of `d2l.SuccessiveHalvingScheduler`. Its `update` records each result at its rung. Its `suggest` scans the rungs from the top down and returns the first configuration that is among the best $\lfloor m/\eta \rfloor$ of the $m$ results at its rung and has not been promoted yet, with `max_epochs` set to the next rung level. If there is no such configuration, it returns a new one at $r_{\mathrm{min}}$.
+5. Implement the promotion variant of ASHA in the API of [Hyperparameter Optimization API](#sec_api_hpo), as a subclass `ASHAScheduler` of `d2l.HPOScheduler` with the arguments `searcher`, `eta`, `r_min` and `r_max` and the rung levels of `d2l.SuccessiveHalvingScheduler`. Its `update` records each result at its rung. Its `suggest` scans the rungs from the top down and returns the first configuration that is among the best $\lfloor m/\eta \rfloor$ of the $m$ results at its rung and has not been promoted yet, with `max_epochs` set to the next rung level. If there is no such configuration, it returns a new one at $r\_{\mathrm{min}}$.
     1. Test the scheduler with `d2l.HPOTuner`, `d2l.RandomSearcher` and the configuration space of [Successive Halving](#sec_mf_hpo_sh), on a synthetic objective that returns at once: an error that depends on `learning_rate`, decreases with `max_epochs`, and carries a little noise.
-    2. Run `ASHAScheduler` and `d2l.SuccessiveHalvingScheduler` for 60 trials each on this objective, with $r_{\mathrm{min}} = 2$, $\eta = 2$ and $r_{\mathrm{max}} = 10$. Report the number of trials that each scheduler evaluates at every rung, the trial at which each first evaluates a configuration at $r_{\mathrm{max}}$, and the noise-free error of the best configuration that each evaluates at $r_{\mathrm{max}}$.
+    2. Run `ASHAScheduler` and `d2l.SuccessiveHalvingScheduler` for 60 trials each on this objective, with $r\_{\mathrm{min}} = 2$, $\eta = 2$ and $r\_{\mathrm{max}} = 10$. Report the number of trials that each scheduler evaluates at every rung, the trial at which each first evaluates a configuration at $r\_{\mathrm{max}}$, and the noise-free error of the best configuration that each evaluates at $r\_{\mathrm{max}}$.
 
 [Discussions](https://d2l.discourse.group/t/12101)

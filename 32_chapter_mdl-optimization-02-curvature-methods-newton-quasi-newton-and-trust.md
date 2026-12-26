@@ -9,7 +9,7 @@ it only endures it. The steepest direction caps the step size, the flattest
 direction then crawls, and the number of iterations grows with the condition
 number $\kappa$, or with $\sqrt\kappa$ once momentum is added
 ([Momentum and Acceleration](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-momentum-acceleration)). On our running example
-$\tfrac12(x_1^2 + 1000\\,x_2^2)$, that came to $6{,}908$ steps of gradient
+$\tfrac12(x\_1^2 + 1000\\,x\_2^2)$, that came to $6{,}908$ steps of gradient
 descent, or $315$ with momentum. Yet anyone can solve this problem by
 inspection: divide each coordinate of the gradient by its curvature ($1$ or
 $1000$) and a single step lands directly on the minimum. What can an
@@ -67,36 +67,36 @@ giving us a step whose length is set automatically by the local geometry.
 
 Newton's method lets the local curvature determine both the direction and the
 length of the step ([Second-Order Steps and Newton's Method](15_chapter_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-newton)). Writing
-$\mathbf{g}_k = \nabla f(\mathbf{x}_k)$, we approximate $f$ near
-$\mathbf{x}_k$ by its second-order Taylor expansion in the displacement
+$\mathbf{g}\_k = \nabla f(\mathbf{x}\_k)$, we approximate $f$ near
+$\mathbf{x}\_k$ by its second-order Taylor expansion in the displacement
 $\mathbf{p}$:
 
 $$
-m_k(\mathbf{p}) = f(\mathbf{x}_k) + \mathbf{g}_k^\top \mathbf{p} + \tfrac12\\, \mathbf{p}^\top \nabla^2 f(\mathbf{x}_k)\\, \mathbf{p}.
+m\_k(\mathbf{p}) = f(\mathbf{x}\_k) + \mathbf{g}\_k^\top \mathbf{p} + \tfrac12\\, \mathbf{p}^\top \nabla^2 f(\mathbf{x}\_k)\\, \mathbf{p}.
 $$
 
 <p align="right">(35.2.1)</p>
 
 <a id="eq_mdl-opt-newton-model" name="eq_mdl-opt-newton-model"></a>
 
-When the Hessian $\nabla^2 f(\mathbf{x}_k)$ is positive definite, the model
-$m_k$ is a strictly convex bowl with a unique minimizer, found by setting
-$\nabla m_k(\mathbf{p}) = \mathbf{g}_k + \nabla^2 f(\mathbf{x}_k)\\,\mathbf{p} = \mathbf{0}$.
+When the Hessian $\nabla^2 f(\mathbf{x}\_k)$ is positive definite, the model
+$m\_k$ is a strictly convex bowl with a unique minimizer, found by setting
+$\nabla m\_k(\mathbf{p}) = \mathbf{g}\_k + \nabla^2 f(\mathbf{x}\_k)\\,\mathbf{p} = \mathbf{0}$.
 Solving for $\mathbf{p}$ and moving there gives **Newton's method**:
 
 $$
-\mathbf{x}_{k+1} = \mathbf{x}_k - \big(\nabla^2 f(\mathbf{x}_k)\big)^{-1} \nabla f(\mathbf{x}_k).
+\mathbf{x}\_{k+1} = \mathbf{x}\_k - \big(\nabla^2 f(\mathbf{x}\_k)\big)^{-1} \nabla f(\mathbf{x}\_k).
 $$
 
 <p align="right">(35.2.2)</p>
 
 <a id="eq_mdl-opt-newton-step" name="eq_mdl-opt-newton-step"></a>
 
-![One Newton step on $f(x) = \tfrac14 x^4 + \tfrac12 x^2$ from $x_k = 1$. The model $m_k$ (dashed) shares the value, slope and curvature of $f$ at $x_k$, and the step $p$ moves to the minimizer of the model, $x_{k+1} = \tfrac12$. The minimizer of $f$ is $x^\star = 0$.](img/mdl-opt-newton-model.svg)
+![One Newton step on $f(x) = \tfrac14 x^4 + \tfrac12 x^2$ from $x\_k = 1$. The model $m\_k$ (dashed) shares the value, slope and curvature of $f$ at $x\_k$, and the step $p$ moves to the minimizer of the model, $x\_{k+1} = \tfrac12$. The minimizer of $f$ is $x^\star = 0$.](img/mdl-opt-newton-model.svg)
 
 <a id="fig_mdl-opt-newton-model" name="fig_mdl-opt-newton-model"></a>
 
-Figure: One Newton step on $f(x) = \tfrac14 x^4 + \tfrac12 x^2$ from $x_k = 1$ shows one such step in one dimension.
+Figure: One Newton step on $f(x) = \tfrac14 x^4 + \tfrac12 x^2$ from $x\_k = 1$ shows one such step in one dimension.
 Notice that no step size appears in [Eq. 35.2.2](#eq_mdl-opt-newton-step): the
 inverse Hessian rescales each direction according to its curvature. More
 broadly, Newton's direction belongs to the family of preconditioned steps
@@ -112,7 +112,7 @@ Euclidean norm (exercise
 On a positive definite quadratic $\tfrac12\mathbf{x}^\top\mathbf{A}\mathbf{x}$,
 the Taylor model is exact, so a single Newton step lands immediately on the
 minimizer:
-$\mathbf{x}_1 = \mathbf{x}_0 - \mathbf{A}^{-1}\mathbf{A}\mathbf{x}_0 = \mathbf{0}$,
+$\mathbf{x}\_1 = \mathbf{x}\_0 - \mathbf{A}^{-1}\mathbf{A}\mathbf{x}\_0 = \mathbf{0}$,
 regardless of the condition number $\kappa$. The reason goes deeper than
 matrix cancellation. Newton's method is **affine-invariant**, meaning that
 its trajectory does not depend on the choice of coordinates. Under any
@@ -133,42 +133,42 @@ approximation, so one step is no longer enough. What survives is remarkable
 speed. Once the iterate enters a neighborhood of a minimizer, Newton's
 method converges much faster than geometrically, and the proof requires
 little more than the fundamental theorem of calculus. Let
-$\mathbf{e}_k = \mathbf{x}_k - \mathbf{x}^\star$ denote the error at
+$\mathbf{e}\_k = \mathbf{x}\_k - \mathbf{x}^\star$ denote the error at
 iteration $k$.
 
 **Proposition (quadratic convergence).** *Let $\nabla f(\mathbf{x}^\star) = \mathbf{0}$,
 and suppose that on a ball around $\mathbf{x}^\star$ the Hessian satisfies
 $\nabla^2 f(\mathbf{x}) \succeq \mu\mathbf{I}$ and
-$\\|\nabla^2 f(\mathbf{x}) - \nabla^2 f(\mathbf{y})\\| \le L_2\\|\mathbf{x} - \mathbf{y}\\|$.
-If $\mathbf{x}_k$ lies in the ball, then*
+$\\|\nabla^2 f(\mathbf{x}) - \nabla^2 f(\mathbf{y})\\| \le L\_2\\|\mathbf{x} - \mathbf{y}\\|$.
+If $\mathbf{x}\_k$ lies in the ball, then*
 
 $$
-\\|\mathbf{e}_{k+1}\\| \\;\le\\; \frac{L_2}{2\mu}\\, \\|\mathbf{e}_k\\|^2.
+\\|\mathbf{e}\_{k+1}\\| \\;\le\\; \frac{L\_2}{2\mu}\\, \\|\mathbf{e}\_k\\|^2.
 $$
 
 <p align="right">(35.2.3)</p>
 
 <a id="eq_mdl-opt-newton-error" name="eq_mdl-opt-newton-error"></a>
 
-**Proof.** Abbreviate $\nabla^2 f_k = \nabla^2 f(\mathbf{x}_k)$. Because
+**Proof.** Abbreviate $\nabla^2 f\_k = \nabla^2 f(\mathbf{x}\_k)$. Because
 $\nabla f(\mathbf{x}^\star) = \mathbf{0}$, subtracting $\mathbf{x}^\star$
 from the Newton update yields
-$\mathbf{e}_{k+1} = \mathbf{e}_k - (\nabla^2 f_k)^{-1}\mathbf{g}_k = (\nabla^2 f_k)^{-1}\big[\nabla^2 f_k\\,\mathbf{e}_k - (\nabla f(\mathbf{x}_k) - \nabla f(\mathbf{x}^\star))\big]$.
+$\mathbf{e}\_{k+1} = \mathbf{e}\_k - (\nabla^2 f\_k)^{-1}\mathbf{g}\_k = (\nabla^2 f\_k)^{-1}\big[\nabla^2 f\_k\\,\mathbf{e}\_k - (\nabla f(\mathbf{x}\_k) - \nabla f(\mathbf{x}^\star))\big]$.
 Applying the fundamental theorem of calculus along the line segment from
-$\mathbf{x}^\star$ to $\mathbf{x}_k$ expresses the gradient difference as
-$\int_0^1 \nabla^2 f(\mathbf{x}^\star + t\mathbf{e}_k)\\,\mathbf{e}_k\\,dt$,
+$\mathbf{x}^\star$ to $\mathbf{x}\_k$ expresses the gradient difference as
+$\int\_0^1 \nabla^2 f(\mathbf{x}^\star + t\mathbf{e}\_k)\\,\mathbf{e}\_k\\,dt$,
 so the bracketed term becomes
-$\int_0^1 \big[\nabla^2 f_k - \nabla^2 f(\mathbf{x}^\star + t\mathbf{e}_k)\big]\mathbf{e}_k\\,dt$.
-Since $\mathbf{x}_k$ and $\mathbf{x}^\star + t\mathbf{e}_k$ are separated by
-$(1 - t)\mathbf{e}_k$, the Lipschitz bound on the Hessian gives this integral
+$\int\_0^1 \big[\nabla^2 f\_k - \nabla^2 f(\mathbf{x}^\star + t\mathbf{e}\_k)\big]\mathbf{e}\_k\\,dt$.
+Since $\mathbf{x}\_k$ and $\mathbf{x}^\star + t\mathbf{e}\_k$ are separated by
+$(1 - t)\mathbf{e}\_k$, the Lipschitz bound on the Hessian gives this integral
 norm at most
-$\int_0^1 L_2(1 - t)\\|\mathbf{e}_k\\|^2\\,dt = \tfrac{L_2}{2}\\|\mathbf{e}_k\\|^2$.
-Combining this with $\\|(\nabla^2 f_k)^{-1}\\| \le 1/\mu$ completes the
+$\int\_0^1 L\_2(1 - t)\\|\mathbf{e}\_k\\|^2\\,dt = \tfrac{L\_2}{2}\\|\mathbf{e}\_k\\|^2$.
+Combining this with $\\|(\nabla^2 f\_k)^{-1}\\| \le 1/\mu$ completes the
 proof. $\blacksquare$
 
 To read what [Eq. 35.2.3](#eq_mdl-opt-newton-error) implies, multiply both sides by
-$L_2/(2\mu)$:
-$\tfrac{L_2}{2\mu}\\|\mathbf{e}_{k+1}\\| \le \big(\tfrac{L_2}{2\mu}\\|\mathbf{e}_k\\|\big)^2$.
+$L\_2/(2\mu)$:
+$\tfrac{L\_2}{2\mu}\\|\mathbf{e}\_{k+1}\\| \le \big(\tfrac{L\_2}{2\mu}\\|\mathbf{e}\_k\\|\big)^2$.
 The scaled error squares at every step. If it starts below $1$, it shrinks
 monotonically and every subsequent iterate remains in the ball. Once it drops
 below $0.1$, it plunges to $10^{-2}$, $10^{-4}$, $10^{-8}$, roughly doubling
@@ -180,28 +180,28 @@ already close to $\mathbf{x}^\star$.
 
 Far from $\mathbf{x}^\star$, the pure Newton step can overshoot even when
 the Hessian is positive definite. The standard safeguard is **damping**:
-update via $\mathbf{x}_k + \alpha_k\mathbf{p}_k$ along the Newton direction
-$\mathbf{p}_k = -(\nabla^2 f(\mathbf{x}_k))^{-1}\mathbf{g}_k$, choosing
-$\alpha_k \le 1$ by backtracking until the Armijo condition
-$f(\mathbf{x}_k + \alpha\mathbf{p}_k) \le f(\mathbf{x}_k) + c\\,\alpha\\,\mathbf{g}_k^\top\mathbf{p}_k$
+update via $\mathbf{x}\_k + \alpha\_k\mathbf{p}\_k$ along the Newton direction
+$\mathbf{p}\_k = -(\nabla^2 f(\mathbf{x}\_k))^{-1}\mathbf{g}\_k$, choosing
+$\alpha\_k \le 1$ by backtracking until the Armijo condition
+$f(\mathbf{x}\_k + \alpha\mathbf{p}\_k) \le f(\mathbf{x}\_k) + c\\,\alpha\\,\mathbf{g}\_k^\top\mathbf{p}\_k$
 holds (the general-direction form of the Armijo rule in [Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization)). Near a
 minimizer with a positive definite Hessian, the full step $\alpha = 1$
 automatically passes this test whenever $c \lt  \tfrac12$, so damping adds no
 overhead once quadratic convergence kicks in.
 
-To test these predictions in code, we use $\ell_2$-regularized logistic
+To test these predictions in code, we use $\ell\_2$-regularized logistic
 regression on $n = 200$ synthetic examples in $d = 5$ dimensions,
 
 $$
-f(\mathbf{w}) = \frac1n \sum_{i=1}^n \log\big(1 + \exp(-y_i\\,\mathbf{x}_i^\top \mathbf{w})\big) + \frac{\nu}{2}\\|\mathbf{w}\\|^2,
+f(\mathbf{w}) = \frac1n \sum\_{i=1}^n \log\big(1 + \exp(-y\_i\\,\mathbf{x}\_i^\top \mathbf{w})\big) + \frac{\nu}{2}\\|\mathbf{w}\\|^2,
 \qquad \nu = 0.1,
 $$
 
-with binary labels $y_i = \pm 1$ sampled from a logistic model (we write
+with binary labels $y\_i = \pm 1$ sampled from a logistic model (we write
 $\nu$ for the weight-decay coefficient to reserve $\lambda$ for eigenvalues).
 The setup cell below also computes a reference optimum $\mathbf{w}^\star$
 using $4{,}000$ gradient steps of size $\eta = 0.5$, which is safely below
-$2/L$ because $L = \lambda_{\max}(\mathbf{X}^\top\mathbf{X})/(4n) + \nu$ is
+$2/L$ because $L = \lambda\_{\max}(\mathbf{X}^\top\mathbf{X})/(4n) + \nu$ is
 roughly $0.4$ here (exercise
 [Smoothness constants](32_chapter_mdl-optimization-01-notation.md#ex_mdl-gradient-based-optimization-smoothness-constants)).
 
@@ -278,7 +278,7 @@ diagonal and structured preconditioners
 #### Saddle Points <a id="saddle-points" name="saddle-points"></a>
 
 Computational cost is not the only drawback of Newton's method, nor is it the
-most instructive one. Because the Newton step solves $\nabla m_k = \mathbf{0}$,
+most instructive one. Because the Newton step solves $\nabla m\_k = \mathbf{0}$,
 it jumps to the stationary point of the quadratic model whether that point is
 a minimum, a maximum, or a saddle. Return to the function
 $f(x, y) = \tfrac12 x^2 + \cos y$ from
@@ -338,16 +338,16 @@ In one dimension the idea is immediate: the slope of the chord connecting
 the last two gradients estimates $f''$,
 
 $$
-h_k = \frac{f'(x_k) - f'(x_{k-1})}{x_k - x_{k-1}},
+h\_k = \frac{f'(x\_k) - f'(x\_{k-1})}{x\_k - x\_{k-1}},
 \qquad
-x_{k+1} = x_k - \frac{f'(x_k)}{h_k}.
+x\_{k+1} = x\_k - \frac{f'(x\_k)}{h\_k}.
 $$
 
-This is the **secant method**, which is simply Newton's step with $f''(x_k)$
+This is the **secant method**, which is simply Newton's step with $f''(x\_k)$
 replaced by a finite difference of gradients. Consider $f(x) = e^x - 2x$,
-whose minimizer is $\log 2 \approx 0.6931$, starting from $x_0 = 0$ and
-$x_1 = 1$. The first secant slope is $h_1 = (e - 2) - (1 - 2) = e - 1 \approx 1.718$,
-giving $x_2 = 1 - (e - 2)/1.718 \approx 0.582$. From there the errors shrink
+whose minimizer is $\log 2 \approx 0.6931$, starting from $x\_0 = 0$ and
+$x\_1 = 1$. The first secant slope is $h\_1 = (e - 2) - (1 - 2) = e - 1 \approx 1.718$,
+giving $x\_2 = 1 - (e - 2)/1.718 \approx 0.582$. From there the errors shrink
 as $1.1 \times 10^{-1}$, $1.6 \times 10^{-2}$, $9.3 \times 10^{-4}$,
 $7.7 \times 10^{-6}$, and $3.6 \times 10^{-9}$. Each error is roughly half
 the product of the previous two (the factor of one-half comes from
@@ -356,7 +356,7 @@ factor approaching $1.6$ per step. That is slightly slower than Newton's
 factor of $2$, yet each iteration requires only a single gradient evaluation
 and no second derivative. On a one-dimensional quadratic
 $\tfrac{\lambda}{2}x^2$, the secant slope equals $\lambda$ exactly, and the
-step from $x_1$ lands directly on the minimizer.
+step from $x\_1$ lands directly on the minimizer.
 
 In $d$ dimensions, the analogous secant condition is a single vector
 equation, which is far from enough to pin down a $d \times d$ matrix: one
@@ -365,25 +365,25 @@ fill in the remaining directions.
 
 #### BFGS <a id="subsec_mdl-quasi-newton" name="subsec_mdl-quasi-newton"></a>
 
-A **quasi-Newton** method maintains an approximation $\mathbf{M}_k$ to the
+A **quasi-Newton** method maintains an approximation $\mathbf{M}\_k$ to the
 inverse Hessian and updates it after each step using the observed change in
-the gradient. After moving from $\mathbf{x}_k$ to $\mathbf{x}_{k+1}$, we
+the gradient. After moving from $\mathbf{x}\_k$ to $\mathbf{x}\_{k+1}$, we
 record the secant pair
 
 $$
-\mathbf s_k=\mathbf x_{k+1}-\mathbf x_k,
+\mathbf s\_k=\mathbf x\_{k+1}-\mathbf x\_k,
 \qquad
-\mathbf y_k=\nabla f(\mathbf x_{k+1})-\nabla f(\mathbf x_k).
+\mathbf y\_k=\nabla f(\mathbf x\_{k+1})-\nabla f(\mathbf x\_k).
 $$
 
 On a quadratic $\tfrac12\mathbf{x}^\top\mathbf{A}\mathbf{x}$, the gradient
-difference satisfies $\mathbf{y}_k = \mathbf{A}\mathbf{s}_k$, so the true
-inverse Hessian maps $\mathbf{y}_k$ back to $\mathbf{s}_k$. We require the
-updated approximation $\mathbf{M}_{k+1}$ to obey the same **secant
+difference satisfies $\mathbf{y}\_k = \mathbf{A}\mathbf{s}\_k$, so the true
+inverse Hessian maps $\mathbf{y}\_k$ back to $\mathbf{s}\_k$. We require the
+updated approximation $\mathbf{M}\_{k+1}$ to obey the same **secant
 equation**:
 
 $$
-\mathbf{M}_{k+1}\\,\mathbf{y}_k = \mathbf{s}_k .
+\mathbf{M}\_{k+1}\\,\mathbf{y}\_k = \mathbf{s}\_k .
 $$
 
 <p align="right">(35.2.4)</p>
@@ -392,16 +392,16 @@ $$
 
 Among all symmetric matrices satisfying [Eq. 35.2.4](#eq_mdl-opt-secant), **BFGS**
 (named after Broyden, Fletcher, Goldfarb, and Shanno) chooses the one closest
-to the previous estimate $\mathbf{M}_k$ in a suitably weighted Frobenius
+to the previous estimate $\mathbf{M}\_k$ in a suitably weighted Frobenius
 norm:
 
 $$
-\mathbf{M}_{k+1}
-=(\mathbf{I}-\gamma_k\mathbf s_k\mathbf y_k^\top)\\,\mathbf{M}_k\\,
- (\mathbf{I}-\gamma_k\mathbf y_k\mathbf s_k^\top)
- +\gamma_k\mathbf s_k\mathbf s_k^\top,
+\mathbf{M}\_{k+1}
+=(\mathbf{I}-\gamma\_k\mathbf s\_k\mathbf y\_k^\top)\\,\mathbf{M}\_k\\,
+ (\mathbf{I}-\gamma\_k\mathbf y\_k\mathbf s\_k^\top)
+ +\gamma\_k\mathbf s\_k\mathbf s\_k^\top,
 \qquad
-\gamma_k=\frac{1}{\mathbf y_k^\top\mathbf s_k}.
+\gamma\_k=\frac{1}{\mathbf y\_k^\top\mathbf s\_k}.
 $$
 
 <p align="right">(35.2.5)</p>
@@ -413,29 +413,29 @@ Even without deriving [Eq. 35.2.5](#eq_mdl-opt-bfgs), we can read off how it wor
 $\mathbf{I} - \gamma\mathbf{y}\mathbf{s}^\top$ sends $\mathbf{y}$ to zero,
 because $\gamma\\,\mathbf{s}^\top\mathbf{y} = 1$, while leaving every vector
 orthogonal to $\mathbf{s}$ untouched. Thus the first term erases what
-$\mathbf{M}_k$ previously predicted along $\mathbf{y}$, and the second term
+$\mathbf{M}\_k$ previously predicted along $\mathbf{y}$, and the second term
 writes in the new observation:
-$\mathbf{M}_{k+1}\mathbf{y} = \gamma\\,\mathbf{s}\\,(\mathbf{s}^\top\mathbf{y}) = \mathbf{s}$,
+$\mathbf{M}\_{k+1}\mathbf{y} = \gamma\\,\mathbf{s}\\,(\mathbf{s}^\top\mathbf{y}) = \mathbf{s}$,
 satisfying the secant equation.
 
 Just as importantly, the update preserves positive definiteness, ensuring
-that the next search direction $-\mathbf{M}_{k+1}\nabla f(\mathbf{x}_{k+1})$
+that the next search direction $-\mathbf{M}\_{k+1}\nabla f(\mathbf{x}\_{k+1})$
 remains a descent direction. For any nonzero vector $\mathbf{z}$, set
 $\mathbf{w} = (\mathbf{I} - \gamma\mathbf{y}\mathbf{s}^\top)\mathbf{z}$, so
 that
-$\mathbf{z}^\top\mathbf{M}_{k+1}\mathbf{z} = \mathbf{w}^\top\mathbf{M}_k\mathbf{w} + \gamma(\mathbf{s}^\top\mathbf{z})^2$.
-When $\mathbf{M}_k \succ 0$ and $\gamma \gt  0$, both terms are nonnegative and
+$\mathbf{z}^\top\mathbf{M}\_{k+1}\mathbf{z} = \mathbf{w}^\top\mathbf{M}\_k\mathbf{w} + \gamma(\mathbf{s}^\top\mathbf{z})^2$.
+When $\mathbf{M}\_k \succ 0$ and $\gamma \gt  0$, both terms are nonnegative and
 cannot vanish simultaneously: $\mathbf{w} = \mathbf{0}$ forces
 $\mathbf{z} = \gamma(\mathbf{s}^\top\mathbf{z})\\,\mathbf{y}$, which requires
 $\mathbf{s}^\top\mathbf{z} \neq 0$. The requirement $\gamma \gt  0$ is the
-**curvature condition** $\mathbf{y}_k^\top\mathbf{s}_k \gt  0$, meaning that the
+**curvature condition** $\mathbf{y}\_k^\top\mathbf{s}\_k \gt  0$, meaning that the
 directional slope increased along the step. It holds automatically on any
 strictly convex objective; on general objectives, the line search enforces it
 via a second check known as the Wolfe condition (Nocedal & Wright, 2006).
 
 How quickly do secant pairs reconstruct the true curvature? Let us run BFGS
 from $(1, 1)$ on the two-dimensional quadratic $\mathrm{diag}(1, 10)$,
-starting with $\mathbf{M}_0 = \mathbf{I}$ and using the exact line search
+starting with $\mathbf{M}\_0 = \mathbf{I}$ and using the exact line search
 $\alpha = -\mathbf{g}^\top\mathbf{p}/(\mathbf{p}^\top\mathbf{A}\mathbf{p})$,
 and inspect both $\mathbf{x}$ and $\mathbf{M}$ after each step.
 
@@ -461,22 +461,22 @@ print(f'A^-1 = {np.linalg.inv(A).tolist()},  '
       f'max |M_2 - A^-1| = {np.abs(M - np.linalg.inv(A)).max():.0e}')
 ```
 
-After a single step, $\mathbf{M}_1 \approx \mathrm{diag}(1.009, 0.100)$ is
+After a single step, $\mathbf{M}\_1 \approx \mathrm{diag}(1.009, 0.100)$ is
 already close to $\mathbf{A}^{-1}$ along the steep direction it has just
-probed. After the second step, $\mathbf{M}_2 = \mathbf{A}^{-1}$ up to
-floating-point rounding and $\mathbf{x}_2 = \mathbf{0}$. This two-dimensional
+probed. After the second step, $\mathbf{M}\_2 = \mathbf{A}^{-1}$ up to
+floating-point rounding and $\mathbf{x}\_2 = \mathbf{0}$. This two-dimensional
 behavior generalizes cleanly: on any $d$-dimensional positive definite
 quadratic with exact line searches, each secant equation remains satisfied
 after subsequent updates, and the steps are mutually $\mathbf{A}$-conjugate
-($\mathbf{s}_i^\top\mathbf{A}\mathbf{s}_j = 0$ for $i \neq j$). After $d$
-steps, $\mathbf{M}_d\mathbf{A} = \mathbf{I}$ and BFGS reaches the exact
+($\mathbf{s}\_i^\top\mathbf{A}\mathbf{s}\_j = 0$ for $i \neq j$). After $d$
+steps, $\mathbf{M}\_d\mathbf{A} = \mathbf{I}$ and BFGS reaches the exact
 minimizer (exercise
 [BFGS on a quadratic](#ex_mdl-gradient-based-optimization-bfgs-quadratic)).
 
 Finite termination, however, holds specifically for quadratics with exact
 line searches and should not be taken as a general guarantee. On non-quadratic
 objectives, line searches are inexact, the true Hessian varies from step to
-step, and stochastic gradients corrupt $\mathbf{y}_k$: the difference between
+step, and stochastic gradients corrupt $\mathbf{y}\_k$: the difference between
 two minibatch gradients is often dominated by sampling noise rather than
 curvature. In addition, full BFGS stores a dense $d \times d$ matrix.
 **L-BFGS** avoids that memory cost by retaining only the $m$ most recent
@@ -501,22 +501,22 @@ At $(0.5, 0.3)$, the quadratic model of $\tfrac12 x^2 + \cos y$ has
 curvature $-0.955$ along $y$. Because it curves downward without bound,
 asking for its unconstrained minimum makes no sense. A **trust-region
 method** instead minimizes the quadratic model inside a ball of radius
-$\Delta_k$, which represents how far we believe the approximation holds:
+$\Delta\_k$, which represents how far we believe the approximation holds:
 
 $$
-\min_{\\|\mathbf p\\|\le\Delta_k}
- m_k(\mathbf p)
- =f(\mathbf x_k)+\nabla f(\mathbf x_k)^\top\mathbf p
-  +\tfrac12\mathbf p^\top \mathbf{B}_k\mathbf p.
+\min\_{\\|\mathbf p\\|\le\Delta\_k}
+ m\_k(\mathbf p)
+ =f(\mathbf x\_k)+\nabla f(\mathbf x\_k)^\top\mathbf p
+  +\tfrac12\mathbf p^\top \mathbf{B}\_k\mathbf p.
 $$
 
 <p align="right">(35.2.6)</p>
 
 <a id="eq_mdl-opt-trust-region" name="eq_mdl-opt-trust-region"></a>
 
-Here $\mathbf{B}_k$ is either the exact Hessian or a symmetric approximation
+Here $\mathbf{B}\_k$ is either the exact Hessian or a symmetric approximation
 to it. Restricting $\mathbf{p}$ to a closed ball guarantees that a minimizer
-exists even when $\mathbf{B}_k$ has negative eigenvalues, because any
+exists even when $\mathbf{B}\_k$ has negative eigenvalues, because any
 continuous function achieves a minimum on a compact set. Better still, the
 exact solutions of this constrained problem have a clean characterization.
 
@@ -540,7 +540,7 @@ ball, we have $\tau = 0$ and simply take the Newton step. Otherwise the
 solution lies on the boundary $\\|\mathbf{p}\\| = \Delta$, and $\tau$ is the
 root of the scalar equation
 $\\|(\mathbf{B} + \tau\mathbf{I})^{-1}\mathbf{g}\\| = \Delta$ over
-$\tau \gt  -\lambda_{\min}(\mathbf{B})$, where the left-hand side decreases
+$\tau \gt  -\lambda\_{\min}(\mathbf{B})$, where the left-hand side decreases
 strictly as $\tau$ grows.
 
 This scalar equation fails to have a root only in the degenerate *hard case*,
@@ -551,15 +551,15 @@ see in [Section 35.6](32_chapter_mdl-optimization-06-constrained-optimization.md
 is simply the Lagrange multiplier enforcing the constraint
 $\tfrac12\\|\mathbf{p}\\|^2 \le \tfrac12\Delta^2$.
 
-Between iterations, the radius $\Delta_k$ adapts according to how accurately
+Between iterations, the radius $\Delta\_k$ adapts according to how accurately
 the model predicted the actual drop in $f$. After solving
 [Eq. 35.2.6](#eq_mdl-opt-trust-region), we form the ratio of actual decrease to
 predicted decrease:
 
 $$
-r_k=
-\frac{f(\mathbf x_k)-f(\mathbf x_k+\mathbf p_k)}
-     {m_k(\mathbf 0)-m_k(\mathbf p_k)}.
+r\_k=
+\frac{f(\mathbf x\_k)-f(\mathbf x\_k+\mathbf p\_k)}
+     {m\_k(\mathbf 0)-m\_k(\mathbf p\_k)}.
 $$
 
 <p align="right">(35.2.7)</p>
@@ -567,10 +567,10 @@ $$
 <a id="eq_mdl-opt-trust-ratio" name="eq_mdl-opt-trust-ratio"></a>
 
 A ratio near $1$ indicates that the quadratic model matched the objective
-well. In the implementation below, we accept the step whenever $r_k \gt  0.1$.
+well. In the implementation below, we accept the step whenever $r\_k \gt  0.1$.
 Independently, we shrink the radius to $\Delta \leftarrow \Delta/4$ whenever
-$r_k \lt  \tfrac14$, and we double it when $r_k \gt  \tfrac34$ and the step hit
-the boundary $\\|\mathbf{p}_k\\| = \Delta_k$.
+$r\_k \lt  \tfrac14$, and we double it when $r\_k \gt  \tfrac34$ and the step hit
+the boundary $\\|\mathbf{p}\_k\\| = \Delta\_k$.
 
 #### The Trust-Region Step at a Saddle <a id="the-trust-region-step-at-a-saddle" name="the-trust-region-step-at-a-saddle"></a>
 
@@ -580,8 +580,8 @@ $\mathbf{B} = \mathrm{diag}(1, -0.955)$. Making
 $\mathbf{B} + \tau\mathbf{I}$ positive semidefinite requires
 $\tau \ge 0.955$, so $\tau = 0$ is impossible and the step must lie on the
 boundary of the ball. The optimality system gives
-$(1 + \tau)p_1 = -0.5$ and $(\tau - 0.955)p_2 = 0.296$ subject to
-$p_1^2 + p_2^2 = 0.25$, whose solution is $\tau \approx 1.60$ and
+$(1 + \tau)p\_1 = -0.5$ and $(\tau - 0.955)p\_2 = 0.296$ subject to
+$p\_1^2 + p\_2^2 = 0.25$, whose solution is $\tau \approx 1.60$ and
 $\mathbf{p} \approx (-0.19, 0.46)$. Moving to $(0.31, 0.76)$ lowers $f$ from
 $1.080$ to $0.771$. Because the model predicted a decrease of $0.316$ and
 the actual decrease is $0.309$, the ratio is $r = 0.98$, so the step is
@@ -614,7 +614,7 @@ def tr_step(g, B, Delta):
 ```
 
 Starting from $\mathbf{x} = (0.5, 0.3)$ with $\Delta = 0.5$, we now run six
-trust-region iterations on $f_s$, printing the iterate, objective value, step
+trust-region iterations on $f\_s$, printing the iterate, objective value, step
 norm $\\|\mathbf{p}\\|$, shift $\tau$, agreement ratio $r$, and radius $\Delta$
 at each step:
 
@@ -653,7 +653,7 @@ both trajectories.
 <a id="fig_mdl-opt-trust-region-saddle" name="fig_mdl-opt-trust-region-saddle"></a>
 
 Solving the trust-region subproblem exactly requires factoring
-$\mathbf{B}_k + \tau\mathbf{I}$ for each trial value of $\tau$. Large-scale
+$\mathbf{B}\_k + \tau\mathbf{I}$ for each trial value of $\tau$. Large-scale
 implementations instead solve it approximately using Hessian--vector
 products, each costing roughly the same as a single gradient evaluation
 ([Section 34.5](31_chapter_mdl-calculus-03-matrix-calculus.md#sec_mdl-matrix-calculus-autodiff)). Even with that speedup, neither
@@ -692,16 +692,16 @@ accordingly.
    $\mathbf{x} = \mathbf{T}\mathbf{y}$ is a change of coordinates.
     1. Express $\nabla h$ and $\nabla^2 h$ through the derivatives of $f$.
        Show that Newton's iterates [Eq. 35.2.2](#eq_mdl-opt-newton-step) for $h$,
-       started at $\mathbf{y}_0 = \mathbf{T}^{-1}\mathbf{x}_0$, satisfy
-       $\mathbf{y}_k = \mathbf{T}^{-1}\mathbf{x}_k$, where $\mathbf{x}_k$ are
+       started at $\mathbf{y}\_0 = \mathbf{T}^{-1}\mathbf{x}\_0$, satisfy
+       $\mathbf{y}\_k = \mathbf{T}^{-1}\mathbf{x}\_k$, where $\mathbf{x}\_k$ are
        Newton's iterates for $f$.
     1. Run gradient descent with step $\eta$ on $h$ and map every iterate
-       back by $\mathbf{x}_k = \mathbf{T}\mathbf{y}_k$. Show that the mapped iterates
-       follow $\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\\, \mathbf{P}^{-1} \nabla f(\mathbf{x}_k)$
+       back by $\mathbf{x}\_k = \mathbf{T}\mathbf{y}\_k$. Show that the mapped iterates
+       follow $\mathbf{x}\_{k+1} = \mathbf{x}\_k - \eta\\, \mathbf{P}^{-1} \nabla f(\mathbf{x}\_k)$
        for a positive definite matrix $\mathbf{P}$, and find $\mathbf{P}$. By
        problem [Preconditioned descent directions](32_chapter_mdl-optimization-01-notation.md#ex_mdl-gradient-based-optimization-show-that-is-de)b
-       this direction is the steepest one in the norm $\\|\cdot\\|_{\mathbf{P}}$.
-       What is $\\|\mathbf{x}\\|_{\mathbf{P}}$ in the coordinates $\mathbf{y}$?
+       this direction is the steepest one in the norm $\\|\cdot\\|\_{\mathbf{P}}$.
+       What is $\\|\mathbf{x}\\|\_{\mathbf{P}}$ in the coordinates $\mathbf{y}$?
     1. For $f(\mathbf{x}) = \tfrac12\mathbf{x}^\top \mathbf{A}\\,\mathbf{x}$ with
        $\mathbf{A} = \mathrm{diag}(1, 1000)$, the $\kappa = 1000$ quadratic of the
        Newton subsection, find a diagonal $\mathbf{T}$ for which gradient
@@ -713,26 +713,26 @@ accordingly.
    $f(\mathbf{x}) = \tfrac12\mathbf{x}^\top\mathbf{A}\mathbf{x} - \mathbf{b}^\top\mathbf{x}$
    with $\mathbf{A}$ positive definite, and run BFGS
    [Eq. 35.2.5](#eq_mdl-opt-bfgs) with exact line searches from
-   $\mathbf{M}_0 = \mathbf{I}$.
-    1. Show that an exact line search along $\mathbf{p}_k$ gives
-       $\nabla f(\mathbf{x}_{k+1})^\top\mathbf{p}_k = 0$, and that
-       $\mathbf{y}_k = \mathbf{A}\mathbf{s}_k$.
-    1. Show the hereditary property: if $\mathbf{M}_k\mathbf{y}_j = \mathbf{s}_j$
-       for all $j \lt  k$ and the steps $\mathbf{s}_0, \ldots, \mathbf{s}_{k-1}$,
-       $\mathbf{s}_k$ are $\mathbf{A}$-conjugate, then
-       $\mathbf{M}_{k+1}\mathbf{y}_j = \mathbf{s}_j$ for all $j \le k$. (Hint:
-       $\mathbf{s}_j^\top\mathbf{y}_k = \mathbf{s}_j^\top\mathbf{A}\mathbf{s}_k = 0$
+   $\mathbf{M}\_0 = \mathbf{I}$.
+    1. Show that an exact line search along $\mathbf{p}\_k$ gives
+       $\nabla f(\mathbf{x}\_{k+1})^\top\mathbf{p}\_k = 0$, and that
+       $\mathbf{y}\_k = \mathbf{A}\mathbf{s}\_k$.
+    1. Show the hereditary property: if $\mathbf{M}\_k\mathbf{y}\_j = \mathbf{s}\_j$
+       for all $j \lt  k$ and the steps $\mathbf{s}\_0, \ldots, \mathbf{s}\_{k-1}$,
+       $\mathbf{s}\_k$ are $\mathbf{A}$-conjugate, then
+       $\mathbf{M}\_{k+1}\mathbf{y}\_j = \mathbf{s}\_j$ for all $j \le k$. (Hint:
+       $\mathbf{s}\_j^\top\mathbf{y}\_k = \mathbf{s}\_j^\top\mathbf{A}\mathbf{s}\_k = 0$
        for $j \lt  k$.) Conclude that after $d$ linearly independent steps
-       $\mathbf{M}_d\mathbf{A} = \mathbf{I}$.
+       $\mathbf{M}\_d\mathbf{A} = \mathbf{I}$.
     1. Run the BFGS loop of the text in $d = 6$ dimensions, on a randomly
        rotated quadratic with eigenvalues from $1$ to $1000$. Print
-       $\max_{j \le k}\\|\mathbf{M}_{k+1}\mathbf{y}_j - \mathbf{s}_j\\|$
+       $\max\_{j \le k}\\|\mathbf{M}\_{k+1}\mathbf{y}\_j - \mathbf{s}\_j\\|$
        after each step, and confirm that it stays at rounding level and that
-       $\mathbf{M}_6 = \mathbf{A}^{-1}$. How far from the minimizer is
+       $\mathbf{M}\_6 = \mathbf{A}^{-1}$. How far from the minimizer is
        gradient descent at its best fixed step after the same six
        gradients?
     1. The symmetric rank-one update
-       $\mathbf{M}_{k+1} = \mathbf{M}_k + \frac{(\mathbf{s} - \mathbf{M}_k\mathbf{y})(\mathbf{s} - \mathbf{M}_k\mathbf{y})^\top}{(\mathbf{s} - \mathbf{M}_k\mathbf{y})^\top\mathbf{y}}$
+       $\mathbf{M}\_{k+1} = \mathbf{M}\_k + \frac{(\mathbf{s} - \mathbf{M}\_k\mathbf{y})(\mathbf{s} - \mathbf{M}\_k\mathbf{y})^\top}{(\mathbf{s} - \mathbf{M}\_k\mathbf{y})^\top\mathbf{y}}$
        also satisfies the secant equation. Show by a $2 \times 2$ example that
        it need not stay positive definite even when $\mathbf{y}^\top\mathbf{s} \gt  0$,
        and say which of the two checks in the text fails for it.
@@ -761,7 +761,7 @@ accordingly.
        $\\|(\mathbf{B} + \tau\mathbf{I})^{-1}\mathbf{g}\\| = \tfrac12/(1 + \tau) \le \tfrac14$
        for all $\tau \gt  1$, so the boundary equation has no solution with
        $\tau \gt  1$. Find the minimizers on the ball directly (they have
-       $\tau = 1$ and $p_2 = \pm\sqrt{\Delta^2 - p_1^2}$), and explain in one
+       $\tau = 1$ and $p\_2 = \pm\sqrt{\Delta^2 - p\_1^2}$), and explain in one
        sentence what the ball does with a direction of negative curvature that
        the gradient does not see.
 
@@ -814,7 +814,7 @@ close by asking which parts of the theory carry over to them. If you are in a
 hurry, you can read the chord and tangent conditions in
 [Convex Functions](#subsec_mdl-three-lenses) and jump straight to
 [Consequences of Convexity](32_chapter_mdl-optimization-03-convexity.md#subsec_mdl-why-convexity-matters). Two examples will accompany us
-throughout: the chapter's running quadratic $\tfrac12(x_1^2 + 1000\\,x_2^2)$ for
+throughout: the chapter's running quadratic $\tfrac12(x\_1^2 + 1000\\,x\_2^2)$ for
 measuring convergence rates, and the double well $\phi$, which fails every test
 of convexity we throw at it.
 
@@ -878,8 +878,8 @@ numbers equal to $b$ (or at most $b$) is again equal to $b$ (or at most $b$).
 Second, any norm ball $\\{\mathbf{x} : \\|\mathbf{x}\\| \le r\\}$ is convex by the
 triangle inequality and homogeneity,
 $\\|\theta\mathbf{x} + (1-\theta)\mathbf{y}\\| \le \theta\\|\mathbf{x}\\| + (1-\theta)\\|\mathbf{y}\\| \le r$.
-This single check covers both the $\ell_2$ balls of weight decay and gradient
-clipping and the $\ell_1$ balls of sparsity-inducing regularization. Third is
+This single check covers both the $\ell\_2$ balls of weight decay and gradient
+clipping and the $\ell\_1$ balls of sparsity-inducing regularization. Third is
 the probability simplex
 $\Delta = \\{\mathbf{p} \in \mathbb{R}^d : \mathbf{p} \succeq 0,\ \mathbf{1}^\top\mathbf{p} = 1\\}$,
 where $\mathbf{p} \succeq 0$ means every entry is nonnegative. Attention
@@ -898,7 +898,7 @@ convex intervals, yet the segment from $1$ to $2$ leaves the set.
 
 This single intersection rule certifies two central sets at once. The
 probability simplex is the intersection of one hyperplane
-($\mathbf{1}^\top\mathbf{p} = 1$) with $d$ half-spaces ($-p_i \le 0$), so it is
+($\mathbf{1}^\top\mathbf{p} = 1$) with $d$ half-spaces ($-p\_i \le 0$), so it is
 convex. Likewise, the set of symmetric positive semidefinite (PSD) matrices is
 convex because it is an intersection of infinitely many half-spaces: for each
 fixed vector $\mathbf{z}$, the constraint
@@ -906,12 +906,12 @@ $\mathbf{z}^\top \mathbf{A} \mathbf{z} \ge 0$ is a single linear inequality in
 the entries of $\mathbf{A}$.
 
 We can also build a convex set from the inside out. The **convex hull** of a
-set $S$ is the collection of all weighted averages $\sum_i \theta_i \mathbf{x}_i$
-of points $\mathbf{x}_i \in S$ with $\theta_i \ge 0$ and $\sum_i \theta_i = 1$.
+set $S$ is the collection of all weighted averages $\sum\_i \theta\_i \mathbf{x}\_i$
+of points $\mathbf{x}\_i \in S$ with $\theta\_i \ge 0$ and $\sum\_i \theta\_i = 1$.
 It is convex, and in fact it is the smallest convex set containing $S$
 (Exercise [Convex combinations and Jensen's inequality](32_chapter_mdl-optimization-03-convexity.md#ex_mdl-convexity-prove-jensen-s-finite)). Seen this way, the
 probability simplex is simply the convex hull of the standard basis vectors
-$\mathbf{e}_1, \ldots, \mathbf{e}_d$: every probability distribution is a
+$\mathbf{e}\_1, \ldots, \mathbf{e}\_d$: every probability distribution is a
 weighted average of certainties.
 
 ### Convex Functions <a id="subsec_mdl-three-lenses" name="subsec_mdl-three-lenses"></a>
@@ -1007,13 +1007,13 @@ $C$, every local minimizer of $f$ on $C$ is a global minimizer.*
 
 **Proof.** Let $\mathbf{x}^\star$ be a local minimizer and let
 $\mathbf{y} \in C$ be any other point. For sufficiently small $\theta \gt  0$, the
-point $\mathbf{z}_\theta = (1-\theta)\mathbf{x}^\star + \theta\mathbf{y}$ along
+point $\mathbf{z}\_\theta = (1-\theta)\mathbf{x}^\star + \theta\mathbf{y}$ along
 the segment toward $\mathbf{y}$ falls inside the neighborhood where
 $\mathbf{x}^\star$ is minimal. Combining local minimality with the chord
 inequality gives
 
 $$
-f(\mathbf{x}^\star) \\;\le\\; f(\mathbf{z}_\theta)
+f(\mathbf{x}^\star) \\;\le\\; f(\mathbf{z}\_\theta)
 \\;\le\\; (1-\theta)f(\mathbf{x}^\star) + \theta f(\mathbf{y}).
 $$
 
@@ -1299,7 +1299,7 @@ sum $\lambda$-strongly convex, because subtracting
 $\tfrac{\lambda}{2}\\|\mathbf{w}\\|^2$ recovers the original convex loss. Weight
 decay does not just shrink parameters; it guarantees strong convexity.
 
-![(a) Convex, strictly convex, strongly convex: $x$ has chords on its graph, $x^4$ is flat at the origin, $x^2$ curves everywhere. (b) A $\mu$-strongly convex, $L$-smooth function, here $f(x)=\tfrac12x^2+3\log\cosh x$, lies between two parabolas tangent at $x_0=1$, with curvatures $\mu=1$ and $L=4$; their ratio is $\kappa$.](img/mdl-opt-convexity-hierarchy.svg)
+![(a) Convex, strictly convex, strongly convex: $x$ has chords on its graph, $x^4$ is flat at the origin, $x^2$ curves everywhere. (b) A $\mu$-strongly convex, $L$-smooth function, here $f(x)=\tfrac12x^2+3\log\cosh x$, lies between two parabolas tangent at $x\_0=1$, with curvatures $\mu=1$ and $L=4$; their ratio is $\kappa$.](img/mdl-opt-convexity-hierarchy.svg)
 
 <a id="fig_mdl-opt-convexity-hierarchy" name="fig_mdl-opt-convexity-hierarchy"></a>
 
@@ -1321,12 +1321,12 @@ $f''(x) = 1 + 3/\cosh^2 x$ ranges between $\mu = 1$ and $L = 4$.
 The ratio $\kappa = L/\mu$ is the **condition number**, generalizing the
 eigenvalue ratio we encountered for quadratics in
 [The Quadratic Model and the Condition Number](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-quadratic-model). On our running quadratic
-$\tfrac12(x_1^2 + 1000\\,x_2^2)$, the extreme curvatures are $\mu = 1$ and
+$\tfrac12(x\_1^2 + 1000\\,x\_2^2)$, the extreme curvatures are $\mu = 1$ and
 $L = 1000$, giving $\kappa = 10^3$.
 
 #### Subgradients <a id="subgradients" name="subgradients"></a>
 
-Important losses such as the $\ell_1$ norm $\\|\mathbf{x}\\|_1$ and the hinge
+Important losses such as the $\ell\_1$ norm $\\|\mathbf{x}\\|\_1$ and the hinge
 loss $\max(0, 1 - z)$ have sharp corners, where no gradient exists and
 [Eq. 35.3.3](#eq_mdl-opt-first-order) cannot be written as stated. Rather than give
 up on the tangent bound, we keep the *job* the gradient was doing—producing a
@@ -1371,12 +1371,12 @@ $$
 $$
 
 meaning that chord slopes are nondecreasing from left to right. Consequently,
-the difference quotient $q(x) = (f(x) - f(x_0))/(x - x_0)$ at any interior
-point $x_0$ is nondecreasing in $x$, so its one-sided limits—the left and right
-derivatives $f'_-(x_0) \le f'_+(x_0)$—both exist and are finite. Every slope
-$g \in [f'_-(x_0), f'_+(x_0)]$ is a subgradient: for $y \gt  x_0$ we have
-$q(y) \ge f'_+(x_0) \ge g$, which rearranges to
-$f(y) \ge f(x_0) + g(y - x_0)$, and the case $y \lt  x_0$ is symmetric.
+the difference quotient $q(x) = (f(x) - f(x\_0))/(x - x\_0)$ at any interior
+point $x\_0$ is nondecreasing in $x$, so its one-sided limits—the left and right
+derivatives $f'\_-(x\_0) \le f'\_+(x\_0)$—both exist and are finite. Every slope
+$g \in [f'\_-(x\_0), f'\_+(x\_0)]$ is a subgradient: for $y \gt  x\_0$ we have
+$q(y) \ge f'\_+(x\_0) \ge g$, which rearranges to
+$f(y) \ge f(x\_0) + g(y - x\_0)$, and the case $y \lt  x\_0$ is symmetric.
 
 The same guarantee extends to $d$ dimensions: at every interior point of its
 domain, a convex function has at least one subgradient, so a supporting

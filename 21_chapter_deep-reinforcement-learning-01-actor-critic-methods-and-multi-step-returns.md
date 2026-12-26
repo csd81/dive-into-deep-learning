@@ -50,19 +50,19 @@ def cartpole_agent(seed):
 
 To see what the critic can replace, write out one step of the reward-to-go:
 
-$$\hat{G}_t = r_t + \gamma\\, \hat{G}_{t+1}.$$
+$$\hat{G}\_t = r\_t + \gamma\\, \hat{G}\_{t+1}.$$
 
-The learned baseline is regressed toward the reward-to-go, so $\hat{V}(s_{t+1})$ predicts the very quantity that $\hat{G}_{t+1}$ samples. Instead of waiting for the sample, we substitute the prediction, $\hat{G}_t \approx r_t + \gamma \hat{V}(s_{t+1})$. The weight on the score at step $t$ was $\hat{G}_t - \hat{V}(s_t)$; after the substitution it becomes
+The learned baseline is regressed toward the reward-to-go, so $\hat{V}(s\_{t+1})$ predicts the very quantity that $\hat{G}\_{t+1}$ samples. Instead of waiting for the sample, we substitute the prediction, $\hat{G}\_t \approx r\_t + \gamma \hat{V}(s\_{t+1})$. The weight on the score at step $t$ was $\hat{G}\_t - \hat{V}(s\_t)$; after the substitution it becomes
 
-$$\delta_t = r_t + \gamma\\, \hat{V}(s_{t+1}) - \hat{V}(s_t),$$
+$$\delta\_t = r\_t + \gamma\\, \hat{V}(s\_{t+1}) - \hat{V}(s\_t),$$
 
 <p align="right">(15.1.1)</p>
 
 <a id="eq_td_error_v" name="eq_td_error_v"></a>
 
-with $\hat{V}(s_{t+1}) = 0$ when $s_{t+1}$ is terminal. This *temporal-difference (TD) error* compares two predictions of the same return: one made at $s_t$, and one made a step later with a real reward in hand.
+with $\hat{V}(s\_{t+1}) = 0$ when $s\_{t+1}$ is terminal. This *temporal-difference (TD) error* compares two predictions of the same return: one made at $s\_t$, and one made a step later with a real reward in hand.
 
-The TD error of [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning) had the same form with one difference. Q-learning bootstraps on the best continuation, $\max_{a'} \hat{Q}(s', a')$, because it estimates the optimal values; here the bootstrap is the current policy's own continuation value, as in the SARSA target of that section. The terminal mask follows `terminated`, not `truncated`: a time limit stops the observation without ending the task, so the value of the state at a cut is not zero ([Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp)). `td_target` computes the target $r_t + \gamma \hat{V}(s_{t+1})$ for every transition of a `Batch`, the flat record of transitions and episode boundaries that `d2l.rollout` fills ([Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient)), from any function that maps states to values. It returns a NumPy array, so the critic's gradient does not flow through the target.
+The TD error of [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning) had the same form with one difference. Q-learning bootstraps on the best continuation, $\max\_{a'} \hat{Q}(s', a')$, because it estimates the optimal values; here the bootstrap is the current policy's own continuation value, as in the SARSA target of that section. The terminal mask follows `terminated`, not `truncated`: a time limit stops the observation without ending the task, so the value of the state at a cut is not zero ([Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp)). `td_target` computes the target $r\_t + \gamma \hat{V}(s\_{t+1})$ for every transition of a `Batch`, the flat record of transitions and episode boundaries that `d2l.rollout` fills ([Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient)), from any function that maps states to values. It returns a NumPy array, so the critic's gradient does not flow through the target.
 
 <a id="actor-critic-the-td-error" name="actor-critic-the-td-error"></a>
 
@@ -77,26 +77,26 @@ As in the reward-to-go estimator of [Section 14.8](20_chapter_reinforcement-lear
 
 #### One Transition by Hand <a id="one-transition-by-hand" name="one-transition-by-hand"></a>
 
-Three numbers show what the new weight says. Suppose the critic predicts $100$ at every state, the value $1/(1-\gamma)$ of balancing forever at $\gamma = 0.99$. On a step on which the pole stays up, $\delta_t = 1 + 0.99 \cdot 100 - 100 = 0$: the step went as predicted, and the action taken is neither encouraged nor discouraged. On the step on which the pole falls, the episode terminates, the bootstrap is masked, and $\delta_t = 1 - 100 = -99$: the action that ended the episode is pushed down hard.
+Three numbers show what the new weight says. Suppose the critic predicts $100$ at every state, the value $1/(1-\gamma)$ of balancing forever at $\gamma = 0.99$. On a step on which the pole stays up, $\delta\_t = 1 + 0.99 \cdot 100 - 100 = 0$: the step went as predicted, and the action taken is neither encouraged nor discouraged. On the step on which the pole falls, the episode terminates, the bootstrap is masked, and $\delta\_t = 1 - 100 = -99$: the action that ended the episode is pushed down hard.
 
-A freshly initialized critic predicts values near $0$ everywhere. Then every step gives $\delta_t \approx 1$, whether its action kept the pole up or dropped it. Every action taken is pushed up by the same amount, and the actor learns little until the critic can tell the two apart.
+A freshly initialized critic predicts values near $0$ everywhere. Then every step gives $\delta\_t \approx 1$, whether its action kept the pole up or dropped it. Every action taken is pushed up by the same amount, and the actor learns little until the critic can tell the two apart.
 
 #### An Exact Critic Gives the Advantage <a id="an-exact-critic-gives-the-advantage" name="an-exact-critic-gives-the-advantage"></a>
 
-With a perfect critic, the TD error estimates the same quantity as the Monte Carlo weight. Suppose for a moment that $\hat{V} = V^\pi$. The action value satisfies $Q^\pi(s, a) = r(s, a) + \gamma \sum_{s'} P(s' \mid s, a)\\, V^\pi(s')$, the Bellman equation of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter) written with $V^\pi$. Averaging [Eq. 15.1.1](#eq_td_error_v) over the next state therefore gives
+With a perfect critic, the TD error estimates the same quantity as the Monte Carlo weight. Suppose for a moment that $\hat{V} = V^\pi$. The action value satisfies $Q^\pi(s, a) = r(s, a) + \gamma \sum\_{s'} P(s' \mid s, a)\\, V^\pi(s')$, the Bellman equation of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter) written with $V^\pi$. Averaging [Eq. 15.1.1](#eq_td_error_v) over the next state therefore gives
 
 $$
 \begin{aligned}
-\mathbb{E}\big[ \delta_t \mid s_t, a_t \big] &= r(s_t, a_t) + \gamma \sum_{s'} P(s' \mid s_t, a_t)\\, V^{\pi}(s') - V^{\pi}(s_t) \\
-&= Q^{\pi}(s_t, a_t) - V^{\pi}(s_t).
+\mathbb{E}\big[ \delta\_t \mid s\_t, a\_t \big] &= r(s\_t, a\_t) + \gamma \sum\_{s'} P(s' \mid s\_t, a\_t)\\, V^{\pi}(s') - V^{\pi}(s\_t) \\
+&= Q^{\pi}(s\_t, a\_t) - V^{\pi}(s\_t).
 \end{aligned}
 $$
 
-The right-hand side is the advantage $A^\pi(s_t, a_t)$, how much better the action taken is than the policy's average at that state. The learned baseline of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) estimated it with $\hat{G}_t - \hat{V}(s_t)$. One transition, with one reward and two critic evaluations, gives an unbiased sample of the advantage, where the Monte Carlo weight needed the entire rest of the episode.
+The right-hand side is the advantage $A^\pi(s\_t, a\_t)$, how much better the action taken is than the policy's average at that state. The learned baseline of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) estimated it with $\hat{G}\_t - \hat{V}(s\_t)$. One transition, with one reward and two critic evaluations, gives an unbiased sample of the advantage, where the Monte Carlo weight needed the entire rest of the episode.
 
-During training $\hat{V}$ is not equal to $V^\pi$, and then $\delta_t$ is a biased estimate of the advantage. The zero-mean identity of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) says that anything fixed before the action may be subtracted from the weight without moving the gradient's mean. It covers $\hat{V}(s_t)$, which depends on the current state only. It does not cover $\hat{V}(s_{t+1})$, which depends on the action through the next state, so the critic's error at the states the actions lead to enters the update as bias (exercise [Bias of the bootstrapped weight](#ex_actor-critic-why-baseline-argument-does)). This bias comes on top of the tilt that dropping $\gamma^t$ already introduces ([Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines)).
+During training $\hat{V}$ is not equal to $V^\pi$, and then $\delta\_t$ is a biased estimate of the advantage. The zero-mean identity of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) says that anything fixed before the action may be subtracted from the weight without moving the gradient's mean. It covers $\hat{V}(s\_t)$, which depends on the current state only. It does not cover $\hat{V}(s\_{t+1})$, which depends on the action through the next state, so the critic's error at the states the actions lead to enters the update as bias (exercise [Bias of the bootstrapped weight](#ex_actor-critic-why-baseline-argument-does)). This bias comes on top of the tilt that dropping $\gamma^t$ already introduces ([Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines)).
 
-The critic's own update is sampled policy evaluation. Policy evaluation in [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter) applied the Bellman expectation backup, whose fixed point is $V^\pi$. Regressing $\hat{V}(s_t)$ toward $r_t + \gamma \hat{V}(s_{t+1})$ replaces that expectation by one sampled transition, just as Q-learning replaced the optimality backup by a sample. The critic estimates the value of the current policy and the actor improves the policy against that estimate, so actor-critic is an approximate form of the generalized policy iteration of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter). Because the regression target contains $\hat{V}$ itself, the gradient is taken through the prediction $\hat{V}(s_t)$ and not through the target. Such an update is called a *semi-gradient* step: its expected update is not the gradient of any fixed objective.
+The critic's own update is sampled policy evaluation. Policy evaluation in [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter) applied the Bellman expectation backup, whose fixed point is $V^\pi$. Regressing $\hat{V}(s\_t)$ toward $r\_t + \gamma \hat{V}(s\_{t+1})$ replaces that expectation by one sampled transition, just as Q-learning replaced the optimality backup by a sample. The critic estimates the value of the current policy and the actor improves the policy against that estimate, so actor-critic is an approximate form of the generalized policy iteration of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter). Because the regression target contains $\hat{V}$ itself, the gradient is taken through the prediction $\hat{V}(s\_t)$ and not through the target. Such an update is called a *semi-gradient* step: its expected update is not the gradient of any fixed objective.
 
 #### The Chain Example <a id="the-chain-example" name="the-chain-example"></a>
 
@@ -118,15 +118,15 @@ The best depth lies in the interior because deeper targets bootstrap from better
 
 #### Two Updates from One Number <a id="two-updates-from-one-number" name="two-updates-from-one-number"></a>
 
-Both learners now update from the same scalar. Write $w$ for the critic's parameters and $\hat{V}_w$ for the critic. After the transition $(s_t, a_t, r_t, s_{t+1})$ the two updates are
+Both learners now update from the same scalar. Write $w$ for the critic's parameters and $\hat{V}\_w$ for the critic. After the transition $(s\_t, a\_t, r\_t, s\_{t+1})$ the two updates are
 
-$$w \leftarrow w + \alpha\\, \delta_t\\, \nabla_w \hat{V}_w(s_t), \qquad \theta \leftarrow \theta + \eta\\, \delta_t\\, \nabla_\theta \log \pi_\theta(a_t \mid s_t),$$
+$$w \leftarrow w + \alpha\\, \delta\_t\\, \nabla\_w \hat{V}\_w(s\_t), \qquad \theta \leftarrow \theta + \eta\\, \delta\_t\\, \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t),$$
 
 <p align="right">(15.1.2)</p>
 
 <a id="eq_actor_critic" name="eq_actor_critic"></a>
 
-with step size $\alpha$ for the critic, as for TD learning in [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning), and $\eta$ for the actor, as for the policy gradient in [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient). The critic's update is the semi-gradient step toward the one-step target. The actor's update is the policy-gradient step of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) with $\delta_t$ as the weight. One number does both jobs: $\delta_t$ tells the critic how wrong its prediction was, and it tells the actor whether the action just taken turned out better or worse than the critic expected (Figure: The actor-critic loop: one transition produces one TD error, which…). Because $\delta_t$ needs a single transition, [Eq. 15.1.2](#eq_actor_critic) can be applied at every step while the agent acts, the way Q-learning updated its table, and nothing has to terminate before learning starts.
+with step size $\alpha$ for the critic, as for TD learning in [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning), and $\eta$ for the actor, as for the policy gradient in [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient). The critic's update is the semi-gradient step toward the one-step target. The actor's update is the policy-gradient step of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) with $\delta\_t$ as the weight. One number does both jobs: $\delta\_t$ tells the critic how wrong its prediction was, and it tells the actor whether the action just taken turned out better or worse than the critic expected (Figure: The actor-critic loop: one transition produces one TD error, which…). Because $\delta\_t$ needs a single transition, [Eq. 15.1.2](#eq_actor_critic) can be applied at every step while the agent acts, the way Q-learning updated its table, and nothing has to terminate before learning starts.
 
 ![The actor-critic loop: one transition produces one TD error, which corrects the critic's prediction and weights the actor's step.](img/mdl-rl-actor-critic-loop.svg)
 
@@ -195,7 +195,7 @@ Fresh batches help the critic in a second way. Each batch comes from the current
 
 #### Bootstrapped and Monte Carlo Weights on CartPole <a id="bootstrapped-and-monte-carlo-weights-on-cartpole" name="bootstrapped-and-monte-carlo-weights-on-cartpole"></a>
 
-Does the bootstrapped weight learn faster than the Monte Carlo weight it replaces? The reference is REINFORCE with a learned baseline, the loop of [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl), written as a second weight function, `mc_weight`, so that the two arms share every other line. Two more details keep only the weight different: the actor's step goes through `policy_step_clip`, and the critic takes the same `critic_steps` regression passes per batch, here toward the fixed Monte Carlo targets $\hat{G}_t$. As in [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl), `truncation_bootstrap` adds the critic's discounted value at a time-limit cut to the reward-to-go, `d2l.standardize` standardizes the weights within the batch, and the weights are computed before the critic's passes; the actor and the critic are separate networks, so this order does not change the actor's step.
+Does the bootstrapped weight learn faster than the Monte Carlo weight it replaces? The reference is REINFORCE with a learned baseline, the loop of [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl), written as a second weight function, `mc_weight`, so that the two arms share every other line. Two more details keep only the weight different: the actor's step goes through `policy_step_clip`, and the critic takes the same `critic_steps` regression passes per batch, here toward the fixed Monte Carlo targets $\hat{G}\_t$. As in [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl), `truncation_bootstrap` adds the critic's discounted value at a time-limit cut to the reward-to-go, `d2l.standardize` standardizes the weights within the batch, and the weights are computed before the critic's passes; the actor and the critic are separate networks, so this order does not change the actor's step.
 
 <a id="actor-critic-a2c-by-name-4" name="actor-critic-a2c-by-name-4"></a>
 
@@ -264,7 +264,7 @@ for name, r in runs.items():
 
 The Monte Carlo weight reaches the ceiling first on at least two of the three seeds shown. Three seeds are a small sample; over 40 seeds, with the same twenty critic passes per batch, REINFORCE reached 450 first on at least 35, typically with roughly a sixth to a third fewer environment steps, and no REINFORCE run ended far below the ceiling, while two actor-critic runs did. The cap is active on a fifth to two fifths of actor-critic's updates and on none of REINFORCE's, whose normalized weights keep the gradient small.
 
-On CartPole the bootstrap does not even make the runs steadier. The reward is a deterministic $+1$ per step, and the bootstrap at the time limit already replaces the long tail of every cut episode by the critic's value, so the Monte Carlo weight is far less noisy than its worst case. What remains is the critic's bias, and it is largest while the critic is young, the phase in which actor-critic falls behind. The uniform $\delta_t \approx 1$ of an untrained critic is the extreme case.
+On CartPole the bootstrap does not even make the runs steadier. The reward is a deterministic $+1$ per step, and the bootstrap at the time limit already replaces the long tail of every cut episode by the critic's value, so the Monte Carlo weight is far less noisy than its worst case. What remains is the critic's bias, and it is largest while the critic is young, the phase in which actor-critic falls behind. The uniform $\delta\_t \approx 1$ of an untrained critic is the extreme case.
 
 #### The Two Weights on Shared Batches <a id="the-two-weights-on-shared-batches" name="the-two-weights-on-shared-batches"></a>
 
@@ -318,19 +318,19 @@ The bootstrap's lasting advantage is structural: the TD error needs one transiti
 
 The one-step target and the Monte Carlo return are the endpoints of a family. Include $n$ sampled rewards and then bootstrap from the critic:
 
-$$\hat{G}^{(n)}_t = r_t + \gamma\\, r_{t+1} + \cdots + \gamma^{n-1} r_{t+n-1} + \gamma^n\\, \hat{V}(s_{t+n}),$$
+$$\hat{G}^{(n)}\_t = r\_t + \gamma\\, r\_{t+1} + \cdots + \gamma^{n-1} r\_{t+n-1} + \gamma^n\\, \hat{V}(s\_{t+n}),$$
 
 <p align="right">(15.1.3)</p>
 
 <a id="eq_nstep_return" name="eq_nstep_return"></a>
 
-and use $\hat{G}^{(n)}_t-\hat{V}(s_t)$ as the advantage estimate. For $n=1$ this is $\delta_t$; when $n$ reaches the end of the episode, it is the Monte Carlo advantage. Each additional step discounts the critic's error by another factor $\gamma$ and evaluates it at a later state, and adds another sampled reward and transition. This is the trade of the chain example, where $n = 4$ balanced the two.
+and use $\hat{G}^{(n)}\_t-\hat{V}(s\_t)$ as the advantage estimate. For $n=1$ this is $\delta\_t$; when $n$ reaches the end of the episode, it is the Monte Carlo advantage. Each additional step discounts the critic's error by another factor $\gamma$ and evaluates it at a later state, and adds another sampled reward and transition. This is the trade of the chain example, where $n = 4$ balanced the two.
 
 #### The $\lambda$-Return and the Telescoping Identity <a id="the-return-and-the-telescoping-identity" name="the-return-and-the-telescoping-identity"></a>
 
 Rather than pick one depth, we can average them all, with geometric weights that make the average computable:
 
-$$\hat{A}^{\textrm{GAE}}_t = (1 - \lambda) \sum_{n=1}^{\infty} \lambda^{n-1} \big( \hat{G}^{(n)}_t - \hat{V}(s_t) \big), \qquad \lambda \in [0, 1].$$
+$$\hat{A}^{\textrm{GAE}}\_t = (1 - \lambda) \sum\_{n=1}^{\infty} \lambda^{n-1} \big( \hat{G}^{(n)}\_t - \hat{V}(s\_t) \big), \qquad \lambda \in [0, 1].$$
 
 <p align="right">(15.1.4)</p>
 
@@ -341,20 +341,20 @@ The weights $(1-\lambda)\lambda^{n-1}$ sum to one. At $\lambda = 0$ all weight i
 **Proposition.** The mixture is a discounted sum of TD errors:
 
 $$
-\hat{A}^{\textrm{GAE}}_t = \sum_{l=0}^{\infty} (\gamma\lambda)^l\\, \delta_{t+l}.
+\hat{A}^{\textrm{GAE}}\_t = \sum\_{l=0}^{\infty} (\gamma\lambda)^l\\, \delta\_{t+l}.
 $$
 
 <p align="right">(15.1.5)</p>
 
 <a id="eq_gae_deltas" name="eq_gae_deltas"></a>
 
-**Proof.** Each depth telescopes into TD errors: $\sum_{l=0}^{n-1} \gamma^l \delta_{t+l} = \sum_{l=0}^{n-1} \gamma^l r_{t+l} + \gamma^n \hat{V}(s_{t+n}) - \hat{V}(s_t) = \hat{G}^{(n)}_t - \hat{V}(s_t)$, the interior $\hat{V}$ terms cancelling in pairs. Substitute this into [Eq. 15.1.4](#eq_lambda_return) and swap the two sums: the pair $(n, l)$ with $l \lt  n$ contributes $(1-\lambda)\lambda^{n-1} \gamma^l \delta_{t+l}$, so $\hat{A}^{\textrm{GAE}}_t = \sum_{l \ge 0} \gamma^l \delta_{t+l}\\, (1-\lambda) \sum_{n \ge l+1} \lambda^{n-1}$. The inner geometric sum is $\lambda^l$. $\blacksquare$
+**Proof.** Each depth telescopes into TD errors: $\sum\_{l=0}^{n-1} \gamma^l \delta\_{t+l} = \sum\_{l=0}^{n-1} \gamma^l r\_{t+l} + \gamma^n \hat{V}(s\_{t+n}) - \hat{V}(s\_t) = \hat{G}^{(n)}\_t - \hat{V}(s\_t)$, the interior $\hat{V}$ terms cancelling in pairs. Substitute this into [Eq. 15.1.4](#eq_lambda_return) and swap the two sums: the pair $(n, l)$ with $l \lt  n$ contributes $(1-\lambda)\lambda^{n-1} \gamma^l \delta\_{t+l}$, so $\hat{A}^{\textrm{GAE}}\_t = \sum\_{l \ge 0} \gamma^l \delta\_{t+l}\\, (1-\lambda) \sum\_{n \ge l+1} \lambda^{n-1}$. The inner geometric sum is $\lambda^l$. $\blacksquare$
 
 The identity turns an average over all depths into one backward pass over the episode, linear in its length, which is how implementations compute it (Schulman et al., 2016). On an episodic task the sums stop at termination, where $\hat{V} = 0$ and no rewards follow, so every $\delta$ past the end is zero and the infinite sum is also the finite one.
 
 #### GAE as a Backward Scan <a id="gae-as-a-backward-scan" name="gae-as-a-backward-scan"></a>
 
-The sum [Eq. 15.1.5](#eq_gae_deltas) is an algorithm for *generalized advantage estimation* (GAE): compute the TD errors, then accumulate them backward with factor $\gamma\lambda$, restarting at every episode boundary. The method `Batch.backward_scan` of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines), which computes the reward-to-go by the recurrence $\hat{G}_t = r_t + \gamma \hat{G}_{t+1}$, already implements this recurrence; only its input and its factor change.
+The sum [Eq. 15.1.5](#eq_gae_deltas) is an algorithm for *generalized advantage estimation* (GAE): compute the TD errors, then accumulate them backward with factor $\gamma\lambda$, restarting at every episode boundary. The method `Batch.backward_scan` of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines), which computes the reward-to-go by the recurrence $\hat{G}\_t = r\_t + \gamma \hat{G}\_{t+1}$, already implements this recurrence; only its input and its factor change.
 
 <a id="actor-critic-gae-in-one-old-function-1" name="actor-critic-gae-in-one-old-function-1"></a>
 
@@ -522,15 +522,15 @@ Across the eight frozen agents, the median error is smallest at $\lambda = 0.9$ 
 
 Why should the best $\lambda$ lie strictly between the endpoints? A perfect critic gives the answer by contrast.
 
-**Proposition.** Let the critic be exact, $\hat{V} = V^\pi$, and let episodes have no time limit. Then every $\lambda$ gives an unbiased estimate of $A^\pi(s_t, a_t)$, and
+**Proposition.** Let the critic be exact, $\hat{V} = V^\pi$, and let episodes have no time limit. Then every $\lambda$ gives an unbiased estimate of $A^\pi(s\_t, a\_t)$, and
 
 $$
-\mathbb{E}\big[ (\hat{A}^{\textrm{GAE}}_t)^2 \mid s_t, a_t \big] = \sum_{l \geq 0} (\gamma\lambda)^{2l}\\, \mathbb{E}\big[ \delta_{t+l}^2 \mid s_t, a_t \big],
+\mathbb{E}\big[ (\hat{A}^{\textrm{GAE}}\_t)^2 \mid s\_t, a\_t \big] = \sum\_{l \geq 0} (\gamma\lambda)^{2l}\\, \mathbb{E}\big[ \delta\_{t+l}^2 \mid s\_t, a\_t \big],
 $$
 
 so the error of the estimate is smallest at $\lambda = 0$.
 
-**Proof.** With an exact critic the TD error at any state has mean zero given that state: $\mathbb{E}[\delta_{t+l} \mid s_{t+l}] = \sum_a \pi(a \mid s_{t+l})\\, Q^\pi(s_{t+l}, a) - V^\pi(s_{t+l}) = 0$, by the identity of the previous section averaged over the action. By the Markov property this holds also given the whole history up to $s_{t+l}$, which for $l \geq 1$ includes $s_t$, $a_t$ and every earlier TD error. So every term with $l \geq 1$ in [Eq. 15.1.5](#eq_gae_deltas) has mean zero given $(s_t, a_t)$, and the estimate's mean is $\mathbb{E}[\delta_t \mid s_t, a_t] = A^\pi(s_t, a_t)$. For $k \lt  l$ the cross term $\mathbb{E}[\delta_{t+k}\\, \delta_{t+l} \mid s_t, a_t]$ vanishes for the same reason, leaving the sum of squares. Each squared term is nonnegative and its weight $(\gamma\lambda)^{2l}$ grows with $\lambda$, while the mean does not change, so the mean squared error grows with $\lambda$. $\blacksquare$
+**Proof.** With an exact critic the TD error at any state has mean zero given that state: $\mathbb{E}[\delta\_{t+l} \mid s\_{t+l}] = \sum\_a \pi(a \mid s\_{t+l})\\, Q^\pi(s\_{t+l}, a) - V^\pi(s\_{t+l}) = 0$, by the identity of the previous section averaged over the action. By the Markov property this holds also given the whole history up to $s\_{t+l}$, which for $l \geq 1$ includes $s\_t$, $a\_t$ and every earlier TD error. So every term with $l \geq 1$ in [Eq. 15.1.5](#eq_gae_deltas) has mean zero given $(s\_t, a\_t)$, and the estimate's mean is $\mathbb{E}[\delta\_t \mid s\_t, a\_t] = A^\pi(s\_t, a\_t)$. For $k \lt  l$ the cross term $\mathbb{E}[\delta\_{t+k}\\, \delta\_{t+l} \mid s\_t, a\_t]$ vanishes for the same reason, leaving the sum of squares. Each squared term is nonnegative and its weight $(\gamma\lambda)^{2l}$ grows with $\lambda$, while the mean does not change, so the mean squared error grows with $\lambda$. $\blacksquare$
 
 With an exact critic, the sampled tail only adds noise, and the one-step TD error is best. An interior optimum therefore measures the critic's error: it exists because the critic is wrong, and it should move toward $\lambda = 0$ as the critic improves, which exercise [Bias of GAE](#ex_actor-critic-bias-of-gae) tests at a frozen policy. The default $\lambda = 0.95$ is in this sense a statement about how accurate critics usually are during training.
 
@@ -549,22 +549,22 @@ An actor-critic method weights the policy gradient by the TD error of a learned 
 ### Exercises <a id="exercises" name="exercises"></a>
 
 1. <a id="ex_actor-critic-why-baseline-argument-does" name="ex_actor-critic-why-baseline-argument-does"></a>**Bias of the bootstrapped weight.** The conditional zero-mean identity of
-   [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) allows any function $b(s_t)$ of the current state
+   [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) allows any function $b(s\_t)$ of the current state
    to be subtracted from the weight of the score
-   $\boldsymbol{\psi}_t = \nabla_\theta \log \pi_\theta(a_t \mid s_t)$
+   $\boldsymbol{\psi}\_t = \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t)$
    without biasing the gradient. Write
    $e(s) = \hat{V}(s) - V^{\pi}(s)$ for the critic's error, with
    $e = 0$ at terminal states, where both values are zero.
     1. Show that the TD error of [Eq. 15.1.1](#eq_td_error_v) splits as
-       $\delta_t = \delta^{\pi}_t + \gamma\\, e(s_{t+1}) - e(s_t)$,
-       where $\delta^{\pi}_t$ is the TD error of the exact critic $V^{\pi}$.
+       $\delta\_t = \delta^{\pi}\_t + \gamma\\, e(s\_{t+1}) - e(s\_t)$,
+       where $\delta^{\pi}\_t$ is the TD error of the exact critic $V^{\pi}$.
        The identity removes one of the two error terms. For the other one,
        which step of the identity's proof fails?
     1. Show that the bias of the step-$t$ term
-       $\mathbb{E}[\delta_t\\, \boldsymbol{\psi}_t]$ relative to
-       $\mathbb{E}[A^{\pi}(s_t, a_t)\\, \boldsymbol{\psi}_t]$ is
-       $\gamma\\, \mathbb{E}\big[\bar{e}(s_t, a_t)\\, \boldsymbol{\psi}_t\big]$
-       with $\bar{e}(s, a) = \mathbb{E}[e(s_{t+1}) \mid s_t = s, a_t = a]$.
+       $\mathbb{E}[\delta\_t\\, \boldsymbol{\psi}\_t]$ relative to
+       $\mathbb{E}[A^{\pi}(s\_t, a\_t)\\, \boldsymbol{\psi}\_t]$ is
+       $\gamma\\, \mathbb{E}\big[\bar{e}(s\_t, a\_t)\\, \boldsymbol{\psi}\_t\big]$
+       with $\bar{e}(s, a) = \mathbb{E}[e(s\_{t+1}) \mid s\_t = s, a\_t = a]$.
        Under what condition on $e$ does the bias vanish? Is
        $\hat{V} = V^{\pi}$ necessary for it?
     1. Let the critic overestimate every nonterminal state by the same
@@ -615,27 +615,27 @@ An actor-critic method weights the policy gradient by the TD error of a learned 
        order and count the runs whose last ten batches average below 300.
        Why does the order matter more with twenty passes than with one?
 1. <a id="ex_actor-critic-lambda-return-recursion" name="ex_actor-critic-lambda-return-recursion"></a>**The $\lambda$-return recursion.** Write
-   $G^{\lambda}_t = \hat{A}^{\textrm{GAE}}_t + \hat{V}(s_t)$ for the target
+   $G^{\lambda}\_t = \hat{A}^{\textrm{GAE}}\_t + \hat{V}(s\_t)$ for the target
    on which `gae_weight` fits the critic.
     1. From [Eq. 15.1.5](#eq_gae_deltas), show that
-       $\hat{A}^{\textrm{GAE}}_t = \delta_t + \gamma \lambda\\, \hat{A}^{\textrm{GAE}}_{t+1}$
+       $\hat{A}^{\textrm{GAE}}\_t = \delta\_t + \gamma \lambda\\, \hat{A}^{\textrm{GAE}}\_{t+1}$
        within an episode, and conclude that at a nonterminal step that is
        not the last of its episode
 
-       $$G^{\lambda}_t = r_t + \gamma \big( (1 - \lambda)\\, \hat{V}(s_{t+1}) + \lambda\\, G^{\lambda}_{t+1} \big).$$
+       $$G^{\lambda}\_t = r\_t + \gamma \big( (1 - \lambda)\\, \hat{V}(s\_{t+1}) + \lambda\\, G^{\lambda}\_{t+1} \big).$$
 
        What does the recursion become at the last step of an episode that
        terminates, and at the last step of an episode that the time limit
        truncates?
-    1. Let an episode be truncated after $T$ steps, and let $s_T$ be its
+    1. Let an episode be truncated after $T$ steps, and let $s\_T$ be its
        last `next_obs`. Show that at step $t$ of this episode
        `b.gae(value_fn, gamma, 1.0)` exceeds
        `b.reward_to_go(gamma) - value_fn(b.obs)` by exactly
-       $\gamma^{T-t}\\, \hat{V}(s_T)$. For general $\lambda$, compute the
-       derivative of $G^{\lambda}_t$ with respect to $\hat{V}(s_T)$. Which
+       $\gamma^{T-t}\\, \hat{V}(s\_T)$. For general $\lambda$, compute the
+       derivative of $G^{\lambda}\_t$ with respect to $\hat{V}(s\_T)$. Which
        steps of a truncated episode does the critic's value at the
        truncation point influence when $\lambda \lt  1$?
-    1. The weight of $\delta_{t+l}$ in [Eq. 15.1.5](#eq_gae_deltas) is
+    1. The weight of $\delta\_{t+l}$ in [Eq. 15.1.5](#eq_gae_deltas) is
        $(\gamma \lambda)^l$. Derive the half-life $\tau$, the number of
        steps after which this weight has fallen to half its value at
        $l = 0$, and evaluate it at $\gamma = 0.99$ for
@@ -648,8 +648,8 @@ An actor-critic method weights the policy gradient by the TD error of a learned 
    Exercises 12.1 and 12.2.*
 1. <a id="ex_actor-critic-fully-online" name="ex_actor-critic-fully-online"></a>[extended] **Fully online.** ● The update [Eq. 15.1.2](#eq_actor_critic) can
    be applied after every transition, with no batch at all: one critic step
-   toward the single target $r_t + \gamma\\, \hat{V}(s_{t+1})$, masked at
-   termination, and one actor step weighted by $\delta_t$ itself, as in
+   toward the single target $r\_t + \gamma\\, \hat{V}(s\_{t+1})$, masked at
+   termination, and one actor step weighted by $\delta\_t$ itself, as in
    `td_weight`.
     1. Implement this variant with `d2l.fit_value` and `policy_step_clip`
        applied to arrays of length one. Count the environment steps
@@ -670,19 +670,19 @@ An actor-critic method weights the policy gradient by the TD error of a learned 
        it leave?
 1. <a id="ex_actor-critic-gradient-norms" name="ex_actor-critic-gradient-norms"></a>[code] **Gradient norms and the cap.** ● The norm that
    `policy_step_clip` reports is that of
-   $\hat{\mathbf{g}} = \frac{1}{N} \sum_t \hat{A}_t\\, \boldsymbol{\psi}_t$,
-   where $\hat{A}_t$ is the actor's weight, the normalized Monte Carlo
+   $\hat{\mathbf{g}} = \frac{1}{N} \sum\_t \hat{A}\_t\\, \boldsymbol{\psi}\_t$,
+   where $\hat{A}\_t$ is the actor's weight, the normalized Monte Carlo
    advantage of `mc_weight` and the raw TD error of `td_weight`, and
-   $\boldsymbol{\psi}_t = \nabla_\theta \log \pi_\theta(a_t \mid s_t)$.
+   $\boldsymbol{\psi}\_t = \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t)$.
    The last column of `runs` records it for every update.
     1. Compare the median norm of the two arms in `runs`. Treat the $N$
        terms as independent and identically distributed and show that
 
-       $$\mathbb{E}\big[\\|\hat{\mathbf{g}}\\|^2\big] = \big\\|\mathbb{E}[\hat{A}_t\\, \boldsymbol{\psi}_t]\big\\|^2 + \frac{1}{N} \Big( \mathbb{E}\big[\\|\hat{A}_t\\, \boldsymbol{\psi}_t\\|^2\big] - \big\\|\mathbb{E}[\hat{A}_t\\, \boldsymbol{\psi}_t]\big\\|^2 \Big).$$
+       $$\mathbb{E}\big[\\|\hat{\mathbf{g}}\\|^2\big] = \big\\|\mathbb{E}[\hat{A}\_t\\, \boldsymbol{\psi}\_t]\big\\|^2 + \frac{1}{N} \Big( \mathbb{E}\big[\\|\hat{A}\_t\\, \boldsymbol{\psi}\_t\\|^2\big] - \big\\|\mathbb{E}[\hat{A}\_t\\, \boldsymbol{\psi}\_t]\big\\|^2 \Big).$$
 
-       Split the weight into its signal $\mathbb{E}[\hat{A}_t \mid s_t, a_t] - \mathbb{E}[\hat{A}_t \mid s_t]$
+       Split the weight into its signal $\mathbb{E}[\hat{A}\_t \mid s\_t, a\_t] - \mathbb{E}[\hat{A}\_t \mid s\_t]$
        and the rest, and show that only the signal contributes to
-       $\mathbb{E}[\hat{A}_t\\, \boldsymbol{\psi}_t]$. What does a large
+       $\mathbb{E}[\hat{A}\_t\\, \boldsymbol{\psi}\_t]$. What does a large
        remainder of a unit-variance weight do to the norm?
     1. At the agent `freeze(0)`, draw 50 batches of eight episodes with
        `d2l.rollout`. For each batch, compute the norm of
@@ -706,21 +706,21 @@ An actor-critic method weights the policy gradient by the TD error of a learned 
        in training, and what the cap changes under Adam.
 1. <a id="ex_actor-critic-bias-of-gae" name="ex_actor-critic-bias-of-gae"></a>[code] **Bias of GAE.** ● Problem
    [Bias of the bootstrapped weight](#ex_actor-critic-why-baseline-argument-does) found the bias of
-   the weight $\delta_t$ in terms of the critic's error
+   the weight $\delta\_t$ in terms of the critic's error
    $e = \hat{V} - V^{\pi}$. This problem extends the result to
    every $\lambda$; take episodes that terminate, with $e = 0$ at
    and after termination.
     1. Show that
 
-       $$\hat{A}^{\textrm{GAE}}_t = \sum_{l \geq 0} (\gamma \lambda)^l\\, \delta^{\pi}_{t+l} - e(s_t) + (1 - \lambda) \sum_{k \geq 1} \gamma^k \lambda^{k-1}\\, e(s_{t+k}),$$
+       $$\hat{A}^{\textrm{GAE}}\_t = \sum\_{l \geq 0} (\gamma \lambda)^l\\, \delta^{\pi}\_{t+l} - e(s\_t) + (1 - \lambda) \sum\_{k \geq 1} \gamma^k \lambda^{k-1}\\, e(s\_{t+k}),$$
 
        where $\delta^{\pi}$ is the TD error of $V^{\pi}$. With the
        proposition on the interior optimum, conclude that the bias of the
        step-$t$ term of the gradient estimate is
-       $\mathbf{b}(\lambda) = (1 - \lambda) \sum_{k \geq 1} \gamma^k \lambda^{k-1}\\, \mathbf{c}_k$
-       with $\mathbf{c}_k = \mathbb{E}[e(s_{t+k})\\, \boldsymbol{\psi}_t]$.
-    1. Suppose $\mathbf{c}_k = q^{k-1} \mathbf{c}_1$ for a fixed vector
-       $\mathbf{c}_1$ and some $0 \leq q \leq 1$: the action's influence
+       $\mathbf{b}(\lambda) = (1 - \lambda) \sum\_{k \geq 1} \gamma^k \lambda^{k-1}\\, \mathbf{c}\_k$
+       with $\mathbf{c}\_k = \mathbb{E}[e(s\_{t+k})\\, \boldsymbol{\psi}\_t]$.
+    1. Suppose $\mathbf{c}\_k = q^{k-1} \mathbf{c}\_1$ for a fixed vector
+       $\mathbf{c}\_1$ and some $0 \leq q \leq 1$: the action's influence
        on the critic's error at later states decays geometrically. Show that
        $\\|\mathbf{b}(\lambda)\\| / \\|\mathbf{b}(0)\\| = (1 - \lambda) / (1 - \gamma \lambda q)$,
        and evaluate this ratio for the values in `lams` at $\gamma = 0.99$
@@ -728,7 +728,7 @@ An actor-critic method weights the policy gradient by the TD error of a learned 
        frozen-policy probe, divide its bias at each $\lambda$ by its bias
        at $\lambda = 0$ and compare the results with the predicted ratios.
        Which $q$ fits? If a ratio exceeds $1$, what does that say about the
-       vectors $\mathbf{c}_k$?
+       vectors $\mathbf{c}\_k$?
     1. Hold the policy of `freeze(0)` fixed and keep fitting only its
        critic: run 50 further batches of the critic's passes without the
        actor's step, and repeat the probe. How do the relative bias and the
@@ -776,24 +776,24 @@ torch.set_num_threads(1)
 
 Since we update the parameters of the policy, we should ask what a parameter update does to the policy itself. A family of policies with a single parameter $\theta$ and two actions answers it; the example comes from Joshua Achiam's lectures on policy optimization (Achiam, 2017). Let
 
-$$\pi_\theta(a) = \begin{cases} \sigma(\theta) & a = 1 \\\\ 1 - \sigma(\theta) & a = 2, \end{cases} \qquad \textrm{where } \sigma(\theta) = \frac{1}{1 + e^{-\theta}}.$$
+$$\pi\_\theta(a) = \begin{cases} \sigma(\theta) & a = 1 \\\\ 1 - \sigma(\theta) & a = 2, \end{cases} \qquad \textrm{where } \sigma(\theta) = \frac{1}{1 + e^{-\theta}}.$$
 
 Take two parameter updates of the same size, $\Delta\theta = 2$, from two different starting points:
 
 $$
 \begin{aligned}
-\pi_{\theta=0}(a{=}1) &= \sigma(0) = 0.50 \ \xrightarrow{\ \Delta\theta = 2\ }\ \sigma(2) = 0.88, \\
-\pi_{\theta=6}(a{=}1) &= \sigma(6) = 0.9975 \ \xrightarrow{\ \Delta\theta = 2\ }\ \sigma(8) = 0.9997.
+\pi\_{\theta=0}(a{=}1) &= \sigma(0) = 0.50 \ \xrightarrow{\ \Delta\theta = 2\ }\ \sigma(2) = 0.88, \\
+\pi\_{\theta=6}(a{=}1) &= \sigma(6) = 0.9975 \ \xrightarrow{\ \Delta\theta = 2\ }\ \sigma(8) = 0.9997.
 \end{aligned}
 $$
 
 The first update takes the agent from indifference between the two actions to a strong preference for one of them. The second changes nothing that an observer of the agent could detect. The slope of the map from parameter to policy says why: $\sigma'(\theta)=\sigma(\theta)(1-\sigma(\theta))$ is $0.25$ at $\theta=0$ and about $0.0025$ at $\theta=6$. Figure: Two parameter updates of the same size, $\Delta\theta = 2$ draws both updates.
 
-![Two parameter updates of the same size, $\Delta\theta = 2$. Left: the map $\pi_\theta(a{=}1) = \sigma(\theta)$ with both updates and the slopes at their starting points. Right: the two action distributions before and after each update.](img/mdl-rl-policy-vs-parameter.svg)
+![Two parameter updates of the same size, $\Delta\theta = 2$. Left: the map $\pi\_\theta(a{=}1) = \sigma(\theta)$ with both updates and the slopes at their starting points. Right: the two action distributions before and after each update.](img/mdl-rl-policy-vs-parameter.svg)
 
 <a id="fig_rl-policy-vs-parameter" name="fig_rl-policy-vs-parameter"></a>
 
-This difference makes on-policy training fragile. A large noisy update near $\theta=0$ can push the policy into saturation. There the frequently chosen action has an almost-zero score, $\nabla_\theta \log \pi_\theta(a{=}1) = 1 - \sigma(\theta) \approx 0.0025$ at $\theta = 6$, while the other action has a score near $-1$ but is sampled once in four hundred steps. Later on-policy batches then carry too little evidence to reverse the update. A limit on the Euclidean length of the parameter step does not prevent this, because the same length is harmless at $\theta = 6$ and drastic at $\theta = 0$.
+This difference makes on-policy training fragile. A large noisy update near $\theta=0$ can push the policy into saturation. There the frequently chosen action has an almost-zero score, $\nabla\_\theta \log \pi\_\theta(a{=}1) = 1 - \sigma(\theta) \approx 0.0025$ at $\theta = 6$, while the other action has a score near $-1$ but is sampled once in four hundred steps. Later on-policy batches then carry too little evidence to reverse the update. A limit on the Euclidean length of the parameter step does not prevent this, because the same length is harmless at $\theta = 6$ and drastic at $\theta = 0$.
 
 An update should therefore limit a distance between policies rather than between parameters. Within such a limit the optimizer may take a long parameter step where it changes the policy little, and, as we will see, it may take several steps on the same batch.
 
@@ -801,14 +801,14 @@ An update should therefore limit a distance between policies rather than between
 
 #### The Change of Measure <a id="the-change-of-measure" name="the-change-of-measure"></a>
 
-Every estimator since [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) has used trajectories sampled from the current policy, so a batch became useless after one gradient step. Suppose instead that the batch was collected by an earlier policy $\pi_{\theta_{\textrm{old}}}$. Can it still tell us how well an updated policy $\pi_\theta$ does?
+Every estimator since [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient) has used trajectories sampled from the current policy, so a batch became useless after one gradient step. Suppose instead that the batch was collected by an earlier policy $\pi\_{\theta\_{\textrm{old}}}$. Can it still tell us how well an updated policy $\pi\_\theta$ does?
 
 Importance sampling gives an exact answer. For any function $f$ of trajectories,
 
 $$
 \begin{aligned}
-\mathbb{E}_{\tau \sim P(\cdot;\\, \theta)} \big[ f(\tau) \big] &= \sum_\tau P(\tau; \theta)\\, f(\tau) = \sum_\tau P(\tau; \theta_{\textrm{old}})\ \frac{P(\tau; \theta)}{P(\tau; \theta_{\textrm{old}})}\\, f(\tau) \\
-&= \mathbb{E}_{\tau \sim P(\cdot;\\, \theta_{\textrm{old}})} \Big[ \frac{P(\tau; \theta)}{P(\tau; \theta_{\textrm{old}})}\\, f(\tau) \Big],
+\mathbb{E}\_{\tau \sim P(\cdot;\\, \theta)} \big[ f(\tau) \big] &= \sum\_\tau P(\tau; \theta)\\, f(\tau) = \sum\_\tau P(\tau; \theta\_{\textrm{old}})\ \frac{P(\tau; \theta)}{P(\tau; \theta\_{\textrm{old}})}\\, f(\tau) \\
+&= \mathbb{E}\_{\tau \sim P(\cdot;\\, \theta\_{\textrm{old}})} \Big[ \frac{P(\tau; \theta)}{P(\tau; \theta\_{\textrm{old}})}\\, f(\tau) \Big],
 \end{aligned}
 $$
 
@@ -818,7 +818,7 @@ $$
 
 valid whenever every trajectory the new policy can produce has positive probability under the old one. Softmax policies satisfy this condition, because they never assign zero probability to an action. Applied with $f = R$, the return, the identity rewrites the objective as an expectation under the *old* policy:
 
-$$J(\theta) = \mathbb{E}_{\tau \sim P(\cdot;\\, \theta)} \big[ R(\tau) \big] = \mathbb{E}_{\tau \sim P(\cdot;\\, \theta_{\textrm{old}})} \Big[ \frac{P(\tau; \theta)}{P(\tau; \theta_{\textrm{old}})}\\, R(\tau) \Big].$$
+$$J(\theta) = \mathbb{E}\_{\tau \sim P(\cdot;\\, \theta)} \big[ R(\tau) \big] = \mathbb{E}\_{\tau \sim P(\cdot;\\, \theta\_{\textrm{old}})} \Big[ \frac{P(\tau; \theta)}{P(\tau; \theta\_{\textrm{old}})}\\, R(\tau) \Big].$$
 
 <p align="right">(15.2.2)</p>
 
@@ -826,7 +826,7 @@ $$J(\theta) = \mathbb{E}_{\tau \sim P(\cdot;\\, \theta)} \big[ R(\tau) \big] = \
 
 Thus data from the old policy, each trajectory weighted by its likelihood ratio, estimate the new policy's return without bias. The probability of a trajectory is a product of the start-state probability, the policy's action probabilities and the environment's transition probabilities, as in [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient). In the ratio everything but the policy cancels, so the weight needs no model of the environment:
 
-$$\frac{P(\tau; \theta)}{P(\tau; \theta_{\textrm{old}})} = \prod_{t=0}^{T-1} \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\textrm{old}}}(a_t \mid s_t)}.$$
+$$\frac{P(\tau; \theta)}{P(\tau; \theta\_{\textrm{old}})} = \prod\_{t=0}^{T-1} \frac{\pi\_\theta(a\_t \mid s\_t)}{\pi\_{\theta\_{\textrm{old}}}(a\_t \mid s\_t)}.$$
 
 <p align="right">(15.2.3)</p>
 
@@ -834,70 +834,70 @@ $$\frac{P(\tau; \theta)}{P(\tau; \theta_{\textrm{old}})} = \prod_{t=0}^{T-1} \fr
 
 #### The Exploding Product <a id="the-exploding-product" name="the-exploding-product"></a>
 
-The estimator is unbiased, but its variance grows with the length of the episode. Consider a policy that ignores the state, collects data with $\pi_{\theta_{\textrm{old}}} = (0.5, 0.5)$, and is evaluated at $\pi_\theta = (0.6, 0.4)$. Each factor of [Eq. 15.2.3](#eq_traj_ratio) is $1.2$ or $0.8$ with equal probability, so its mean is $1$ and its mean square is $(1.44 + 0.64)/2 = 1.04$. The factors of different steps are independent, so the trajectory weight $W_T$ of an episode of $T$ steps has mean $1$ and variance
+The estimator is unbiased, but its variance grows with the length of the episode. Consider a policy that ignores the state, collects data with $\pi\_{\theta\_{\textrm{old}}} = (0.5, 0.5)$, and is evaluated at $\pi\_\theta = (0.6, 0.4)$. Each factor of [Eq. 15.2.3](#eq_traj_ratio) is $1.2$ or $0.8$ with equal probability, so its mean is $1$ and its mean square is $(1.44 + 0.64)/2 = 1.04$. The factors of different steps are independent, so the trajectory weight $W\_T$ of an episode of $T$ steps has mean $1$ and variance
 
-$$\textrm{Var}[W_T] = 1.04^T - 1,$$
+$$\textrm{Var}[W\_T] = 1.04^T - 1,$$
 
 which is about $0.5$ for $T = 10$, about $50$ for $T = 100$ and about $3 \times 10^8$ for CartPole's $500$ steps. A policy that differs from the data's policy by ten percentage points per decision thus cannot be evaluated from whole CartPole episodes: a handful of trajectories with large weights decide the estimate.
 
 #### The Per-Step Surrogate <a id="the-per-step-surrogate" name="the-per-step-surrogate"></a>
 
-The reward at step $t$ depends only on the actions taken up to step $t$, so the exact correction needs only the ratios $\rho_0 \cdots \rho_t$ for that reward, where
+The reward at step $t$ depends only on the actions taken up to step $t$, so the exact correction needs only the ratios $\rho\_0 \cdots \rho\_t$ for that reward, where
 
-$$\rho_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\textrm{old}}}(a_t \mid s_t)}.$$
+$$\rho\_t(\theta) = \frac{\pi\_\theta(a\_t \mid s\_t)}{\pi\_{\theta\_{\textrm{old}}}(a\_t \mid s\_t)}.$$
 
-The product $\rho_0 \cdots \rho_{t-1}$ of the earlier ratios corrects for the states: it turns the old policy's distribution of $s_t$ into the new policy's. Dropping it, and keeping only $\rho_t$ for the action at $s_t$, gives a weight whose variance no longer grows with $t$. This one approximation evaluates the new policy's actions at the old policy's states. With an advantage estimate $\hat{A}_t^i$ for step $t$ of trajectory $i$, the resulting *surrogate objective* averages over all $N = \sum_i T_i$ steps of a batch of $n$ trajectories:
+The product $\rho\_0 \cdots \rho\_{t-1}$ of the earlier ratios corrects for the states: it turns the old policy's distribution of $s\_t$ into the new policy's. Dropping it, and keeping only $\rho\_t$ for the action at $s\_t$, gives a weight whose variance no longer grows with $t$. This one approximation evaluates the new policy's actions at the old policy's states. With an advantage estimate $\hat{A}\_t^i$ for step $t$ of trajectory $i$, the resulting *surrogate objective* averages over all $N = \sum\_i T\_i$ steps of a batch of $n$ trajectories:
 
-$$\hat{L}(\theta) = \frac{1}{N} \sum_{i=1}^n \sum_{t=0}^{T_i-1} \rho_t^i(\theta)\ \hat{A}_t^i.$$
+$$\hat{L}(\theta) = \frac{1}{N} \sum\_{i=1}^n \sum\_{t=0}^{T\_i-1} \rho\_t^i(\theta)\ \hat{A}\_t^i.$$
 
 <p align="right">(15.2.4)</p>
 
 <a id="eq_surrogate" name="eq_surrogate"></a>
 
-The average over steps rather than over trajectories is what the code computes, and it makes the divergence constraint below a mean over states. At $\theta = \theta_{\textrm{old}}$ every ratio equals one and $\nabla_\theta \rho_t = \nabla_\theta \log \pi_\theta(a_t \mid s_t)$, so the gradient of $\hat{L}$ there points in the same direction as the estimator of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines): each score weighted by its advantage, with the factor $\gamma^t$ dropped, as every implementation since then has done. With advantages standardized to mean zero, $\hat{L}(\theta_{\textrm{old}}) = 0$ exactly. Away from $\theta_{\textrm{old}}$ the surrogate becomes less accurate, and the next question is how far it can be trusted.
+The average over steps rather than over trajectories is what the code computes, and it makes the divergence constraint below a mean over states. At $\theta = \theta\_{\textrm{old}}$ every ratio equals one and $\nabla\_\theta \rho\_t = \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t)$, so the gradient of $\hat{L}$ there points in the same direction as the estimator of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines): each score weighted by its advantage, with the factor $\gamma^t$ dropped, as every implementation since then has done. With advantages standardized to mean zero, $\hat{L}(\theta\_{\textrm{old}}) = 0$ exactly. Away from $\theta\_{\textrm{old}}$ the surrogate becomes less accurate, and the next question is how far it can be trusted.
 
 ### Trust Regions <a id="trust-regions" name="trust-regions"></a>
 
 #### The Performance Difference Lemma <a id="the-performance-difference-lemma" name="the-performance-difference-lemma"></a>
 
-The surrogate evaluates the new policy's actions at the old policy's states. To see what this substitution changes, we compare the two returns exactly. Write $A^{\textrm{old}}(s,a)=Q^{\pi_{\theta_{\textrm{old}}}}(s,a)-V^{\pi_{\theta_{\textrm{old}}}}(s)$ for the old policy's advantage: how much better action $a$ is than the old policy's average at $s$, when the old policy acts afterward. The following lemma holds for episodes that end at a terminal state, and for continuing tasks with $\gamma \lt  1$. Our CartPole runs bootstrap at the 500-step time limit, as in [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl), so the objective they optimize is the continuing one.
+The surrogate evaluates the new policy's actions at the old policy's states. To see what this substitution changes, we compare the two returns exactly. Write $A^{\textrm{old}}(s,a)=Q^{\pi\_{\theta\_{\textrm{old}}}}(s,a)-V^{\pi\_{\theta\_{\textrm{old}}}}(s)$ for the old policy's advantage: how much better action $a$ is than the old policy's average at $s$, when the old policy acts afterward. The following lemma holds for episodes that end at a terminal state, and for continuing tasks with $\gamma \lt  1$. Our CartPole runs bootstrap at the 500-step time limit, as in [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl), so the objective they optimize is the continuing one.
 
 **Proposition** (performance difference lemma, Kakade & Langford (2002)).
 
 $$
-J(\theta) - J(\theta_{\textrm{old}}) = \mathbb{E}_{\tau \sim P(\cdot;\\, \theta)} \Big[ \sum_{t \geq 0} \gamma^t\\, A^{\textrm{old}}(s_t, a_t) \Big].
+J(\theta) - J(\theta\_{\textrm{old}}) = \mathbb{E}\_{\tau \sim P(\cdot;\\, \theta)} \Big[ \sum\_{t \geq 0} \gamma^t\\, A^{\textrm{old}}(s\_t, a\_t) \Big].
 $$
 
 <p align="right">(15.2.5)</p>
 
 <a id="eq_perf_diff" name="eq_perf_diff"></a>
 
-**Proof.** Write $V$ for $V^{\pi_{\theta_{\textrm{old}}}}$. Along any trajectory the sum $\sum_t \gamma^t \big( r_t + \gamma V(s_{t+1}) - V(s_t) \big)$ telescopes: the interior $V$ terms cancel in pairs, and the last one is zero at a terminal state or vanishes as $t \to \infty$ when $\gamma \lt  1$. What remains is $R(\tau) - V(s_0)$. Now take expectations under $\tau \sim P(\cdot;\\, \theta)$. Given $(s_t, a_t)$, the expectation of $r_t + \gamma V(s_{t+1})$ over the next state is $Q^{\pi_{\theta_{\textrm{old}}}}(s_t, a_t)$, by the Bellman equation of the old policy, so the term at step $t$ becomes $\gamma^t\\, \mathbb{E}\big[ A^{\textrm{old}}(s_t, a_t) \big]$. On the other side, $\mathbb{E}[R(\tau)] = J(\theta)$, and $\mathbb{E}[V(s_0)] = J(\theta_{\textrm{old}})$ because both policies draw $s_0$ from the same start distribution. $\blacksquare$
+**Proof.** Write $V$ for $V^{\pi\_{\theta\_{\textrm{old}}}}$. Along any trajectory the sum $\sum\_t \gamma^t \big( r\_t + \gamma V(s\_{t+1}) - V(s\_t) \big)$ telescopes: the interior $V$ terms cancel in pairs, and the last one is zero at a terminal state or vanishes as $t \to \infty$ when $\gamma \lt  1$. What remains is $R(\tau) - V(s\_0)$. Now take expectations under $\tau \sim P(\cdot;\\, \theta)$. Given $(s\_t, a\_t)$, the expectation of $r\_t + \gamma V(s\_{t+1})$ over the next state is $Q^{\pi\_{\theta\_{\textrm{old}}}}(s\_t, a\_t)$, by the Bellman equation of the old policy, so the term at step $t$ becomes $\gamma^t\\, \mathbb{E}\big[ A^{\textrm{old}}(s\_t, a\_t) \big]$. On the other side, $\mathbb{E}[R(\tau)] = J(\theta)$, and $\mathbb{E}[V(s\_0)] = J(\theta\_{\textrm{old}})$ because both policies draw $s\_0$ from the same start distribution. $\blacksquare$
 
-The lemma says that the new policy improves by the old policy's advantages, summed along the new policy's own trajectories. Grouping its terms by state makes the comparison with the surrogate exact. Let $d^{\pi}_\gamma(s) = (1 - \gamma) \sum_{t \geq 0} \gamma^t \Pr(s_t = s)$ be the discounted state-occupancy distribution of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient), the distribution of states a policy visits with step $t$ weighted by $\gamma^t$. Then
+The lemma says that the new policy improves by the old policy's advantages, summed along the new policy's own trajectories. Grouping its terms by state makes the comparison with the surrogate exact. Let $d^{\pi}\_\gamma(s) = (1 - \gamma) \sum\_{t \geq 0} \gamma^t \Pr(s\_t = s)$ be the discounted state-occupancy distribution of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient), the distribution of states a policy visits with step $t$ weighted by $\gamma^t$. Then
 
-$$J(\theta) - J(\theta_{\textrm{old}}) = \frac{1}{1-\gamma} \sum_s d^{\pi_\theta}_\gamma(s) \sum_a \pi_\theta(a \mid s)\\, A^{\textrm{old}}(s, a).$$
+$$J(\theta) - J(\theta\_{\textrm{old}}) = \frac{1}{1-\gamma} \sum\_s d^{\pi\_\theta}\_\gamma(s) \sum\_a \pi\_\theta(a \mid s)\\, A^{\textrm{old}}(s, a).$$
 
-The surrogate computes this sum with the old policy's occupancy $d^{\pi_{\theta_{\textrm{old}}}}_\gamma$ in place of the new one's; that substitution is its only error. The error depends on how much the state distribution moves, and that depends on how much the policy changes, not on how far the parameters move.
+The surrogate computes this sum with the old policy's occupancy $d^{\pi\_{\theta\_{\textrm{old}}}}\_\gamma$ in place of the new one's; that substitution is its only error. The error depends on how much the state distribution moves, and that depends on how much the policy changes, not on how far the parameters move.
 
 #### The Monotonic-Improvement Bound <a id="the-monotonic-improvement-bound" name="the-monotonic-improvement-bound"></a>
 
 Replacing the occupancy in the last display defines the population version of the surrogate,
 
-$$\bar{L}(\theta) = \frac{1}{1-\gamma} \sum_s d^{\pi_{\theta_{\textrm{old}}}}_\gamma(s) \sum_a \pi_\theta(a \mid s)\\, A^{\textrm{old}}(s, a),$$
+$$\bar{L}(\theta) = \frac{1}{1-\gamma} \sum\_s d^{\pi\_{\theta\_{\textrm{old}}}}\_\gamma(s) \sum\_a \pi\_\theta(a \mid s)\\, A^{\textrm{old}}(s, a),$$
 
 <p align="right">(15.2.6)</p>
 
 <a id="eq_pop_surrogate" name="eq_pop_surrogate"></a>
 
-of which $\hat{L}$ is the sampled estimate, without the factor $\gamma^t$. Since the old policy's advantage averages to zero at every state, $\bar{L}(\theta_{\textrm{old}}) = 0$. How far may $\theta$ move before $\bar{L}$ stops predicting the improvement? The answer is a bound in terms of the largest change of the action distribution at any state.
+of which $\hat{L}$ is the sampled estimate, without the factor $\gamma^t$. Since the old policy's advantage averages to zero at every state, $\bar{L}(\theta\_{\textrm{old}}) = 0$. How far may $\theta$ move before $\bar{L}$ stops predicting the improvement? The answer is a bound in terms of the largest change of the action distribution at any state.
 
-**Proposition** (Kakade & Langford (2002); Schulman et al. (2015)). *For $\gamma \lt  1$ and $A_{\max} = \max_{s, a} \lvert A^{\textrm{old}}(s, a) \rvert$,*
+**Proposition** (Kakade & Langford (2002); Schulman et al. (2015)). *For $\gamma \lt  1$ and $A\_{\max} = \max\_{s, a} \lvert A^{\textrm{old}}(s, a) \rvert$,*
 
 $$
 \begin{aligned}
-J(\theta)\ &\geq\ J(\theta_{\textrm{old}}) + \bar{L}(\theta) \\
-&\quad -\ \frac{4 \gamma A_{\max}}{(1-\gamma)^2}\ \max_s\\, D_{\textrm{KL}}\big( \pi_{\theta_{\textrm{old}}}(\cdot \mid s)\ \Vert\ \pi_\theta(\cdot \mid s) \big).
+J(\theta)\ &\geq\ J(\theta\_{\textrm{old}}) + \bar{L}(\theta) \\
+&\quad -\ \frac{4 \gamma A\_{\max}}{(1-\gamma)^2}\ \max\_s\\, D\_{\textrm{KL}}\big( \pi\_{\theta\_{\textrm{old}}}(\cdot \mid s)\ \Vert\ \pi\_\theta(\cdot \mid s) \big).
 \end{aligned}
 $$
 
@@ -905,14 +905,14 @@ $$
 
 <a id="eq_trpo_bound" name="eq_trpo_bound"></a>
 
-The surrogate is right up to a penalty proportional to the largest Kullback--Leibler divergence between the old and new action distributions at any state. Exercise [The monotonic-improvement bound](#ex_ppo-monotonic-bound) derives it by running the two policies side by side with coupled actions. Both sides of the bound equal $J(\theta_{\textrm{old}})$ at $\theta = \theta_{\textrm{old}}$, so any step that raises the right-hand side raises the true return: maximizing the bound gives monotonic improvement. The constant is too large to use as it stands. At $\gamma = 0.99$ it is $4 \cdot 0.99 / 0.01^2 \approx 40{,}000$ times $A_{\max}$, so the steps it certifies are tiny.
+The surrogate is right up to a penalty proportional to the largest Kullback--Leibler divergence between the old and new action distributions at any state. Exercise [The monotonic-improvement bound](#ex_ppo-monotonic-bound) derives it by running the two policies side by side with coupled actions. Both sides of the bound equal $J(\theta\_{\textrm{old}})$ at $\theta = \theta\_{\textrm{old}}$, so any step that raises the right-hand side raises the true return: maximizing the bound gives monotonic improvement. The constant is too large to use as it stands. At $\gamma = 0.99$ it is $4 \cdot 0.99 / 0.01^2 \approx 40{,}000$ times $A\_{\max}$, so the steps it certifies are tiny.
 
-TRPO keeps the shape of the bound and replaces its pieces by quantities a batch can estimate. It maximizes the sampled surrogate subject to a budget $\Delta_{\textrm{KL}}$ on the mean divergence over the batch's states,
+TRPO keeps the shape of the bound and replaces its pieces by quantities a batch can estimate. It maximizes the sampled surrogate subject to a budget $\Delta\_{\textrm{KL}}$ on the mean divergence over the batch's states,
 
 $$
 \begin{aligned}
-\max_\theta\ &\hat{L}(\theta) \\
-\textrm{subject to}\ &\frac{1}{N}\sum_{i,t} D_{\textrm{KL}}\big( \pi_{\theta_{\textrm{old}}}(\cdot \mid s_t^i)\ \Vert\ \pi_\theta(\cdot \mid s_t^i) \big) \leq \Delta_{\textrm{KL}},
+\max\_\theta\ &\hat{L}(\theta) \\
+\textrm{subject to}\ &\frac{1}{N}\sum\_{i,t} D\_{\textrm{KL}}\big( \pi\_{\theta\_{\textrm{old}}}(\cdot \mid s\_t^i)\ \Vert\ \pi\_\theta(\cdot \mid s\_t^i) \big) \leq \Delta\_{\textrm{KL}},
 \end{aligned}
 $$
 
@@ -920,20 +920,20 @@ $$
 
 <a id="eq_trpo_constraint" name="eq_trpo_constraint"></a>
 
-with a mean in place of the maximum over all states and a chosen budget, typically $\Delta_{\textrm{KL}} = 0.01$, in place of the conservative coefficient. It solves this problem with a second-order method, which exercise [TRPO from the pieces](#ex_ppo-trpo) builds from the pieces of this section. Figure: Bounding a policy update shows why the constraint lives in policy space.
+with a mean in place of the maximum over all states and a chosen budget, typically $\Delta\_{\textrm{KL}} = 0.01$, in place of the conservative coefficient. It solves this problem with a second-order method, which exercise [TRPO from the pieces](#ex_ppo-trpo) builds from the pieces of this section. Figure: Bounding a policy update shows why the constraint lives in policy space.
 
-![Bounding a policy update. Left: the surrogate $L$ is tangent to the true objective $J$ at $\theta_{\textrm{old}}$ but becomes inaccurate after a large policy change. The unconstrained maximizer of $L$ lowers $J$ from $0.82$ to $-0.38$, whereas the best point inside the shaded trust region, $D_{\textrm{KL}} \leq \Delta_{\textrm{KL}}$ (for one parameter an interval $\theta_{\textrm{old}} \pm \delta$), raises it to $1.52$. Right: for a three-action softmax policy, the second-order approximation $\frac{1}{2}\Delta\theta^\top F \Delta\theta \leq 0.02$ of the divergence constraint, with $F$ the Hessian of the divergence at $\theta_{\textrm{old}}$, is an ellipse in parameter space. Two parameter steps of equal Euclidean length change the policy by divergences of $0.009$ and $0.062$: the same parameter distance moves the policy about seven times as far in one direction as in the other.](img/mdl-rl-trust-region.svg)
+![Bounding a policy update. Left: the surrogate $L$ is tangent to the true objective $J$ at $\theta\_{\textrm{old}}$ but becomes inaccurate after a large policy change. The unconstrained maximizer of $L$ lowers $J$ from $0.82$ to $-0.38$, whereas the best point inside the shaded trust region, $D\_{\textrm{KL}} \leq \Delta\_{\textrm{KL}}$ (for one parameter an interval $\theta\_{\textrm{old}} \pm \delta$), raises it to $1.52$. Right: for a three-action softmax policy, the second-order approximation $\frac{1}{2}\Delta\theta^\top F \Delta\theta \leq 0.02$ of the divergence constraint, with $F$ the Hessian of the divergence at $\theta\_{\textrm{old}}$, is an ellipse in parameter space. Two parameter steps of equal Euclidean length change the policy by divergences of $0.009$ and $0.062$: the same parameter distance moves the policy about seven times as far in one direction as in the other.](img/mdl-rl-trust-region.svg)
 
 <a id="fig_rl_trust_region" name="fig_rl_trust_region"></a>
 
 #### The Clipped Objective <a id="the-clipped-objective" name="the-clipped-objective"></a>
 
-PPO replaces the constrained second-order problem by a first-order objective with a built-in limit. It does not clip the ratios themselves; it stops rewarding a sample once its ratio has moved beyond a band of half-width $\epsilon_{\textrm{clip}}$ around one:
+PPO replaces the constrained second-order problem by a first-order objective with a built-in limit. It does not clip the ratios themselves; it stops rewarding a sample once its ratio has moved beyond a band of half-width $\epsilon\_{\textrm{clip}}$ around one:
 
 $$
 \begin{aligned}
-L^{\textrm{CLIP}}(\theta) &= \frac{1}{N} \sum_{i,t} \min\Big( \rho_t^i(\theta)\\, \hat{A}_t^i, \\
-&\qquad\qquad \textrm{clip}\big(\rho_t^i(\theta),\ 1-\epsilon_{\textrm{clip}},\ 1+\epsilon_{\textrm{clip}}\big)\\, \hat{A}_t^i \Big).
+L^{\textrm{CLIP}}(\theta) &= \frac{1}{N} \sum\_{i,t} \min\Big( \rho\_t^i(\theta)\\, \hat{A}\_t^i, \\
+&\qquad\qquad \textrm{clip}\big(\rho\_t^i(\theta),\ 1-\epsilon\_{\textrm{clip}},\ 1+\epsilon\_{\textrm{clip}}\big)\\, \hat{A}\_t^i \Big).
 \end{aligned}
 $$
 
@@ -941,9 +941,9 @@ $$
 
 <a id="eq_ppo_clip" name="eq_ppo_clip"></a>
 
-Consider one sample. If $\hat{A}_t \gt  0$, its contribution grows with $\rho_t$ only until $\rho_t = 1+\epsilon_{\textrm{clip}}$; beyond that the clipped term is the smaller one and its gradient is zero. If $\hat{A}_t \lt  0$, the threshold is $1-\epsilon_{\textrm{clip}}$. With the usual $\epsilon_{\textrm{clip}} = 0.2$ and an action the old policy chose with probability $0.5$, a sample with positive advantage stops rewarding the update once the new policy gives that action probability $0.6$; with negative advantage, once the probability falls to $0.4$. The minimum makes the limit one-sided: a change that lowers the objective is always counted, while further movement in the favorable direction adds nothing. Figure: One sample's contribution to the clipped objective Eq. 15.2.9 against… plots one sample's contribution for both signs of the advantage.
+Consider one sample. If $\hat{A}\_t \gt  0$, its contribution grows with $\rho\_t$ only until $\rho\_t = 1+\epsilon\_{\textrm{clip}}$; beyond that the clipped term is the smaller one and its gradient is zero. If $\hat{A}\_t \lt  0$, the threshold is $1-\epsilon\_{\textrm{clip}}$. With the usual $\epsilon\_{\textrm{clip}} = 0.2$ and an action the old policy chose with probability $0.5$, a sample with positive advantage stops rewarding the update once the new policy gives that action probability $0.6$; with negative advantage, once the probability falls to $0.4$. The minimum makes the limit one-sided: a change that lowers the objective is always counted, while further movement in the favorable direction adds nothing. Figure: One sample's contribution to the clipped objective Eq. 15.2.9 against… plots one sample's contribution for both signs of the advantage.
 
-![One sample's contribution to the clipped objective Eq. 15.2.9 against the ratio $\rho_t$. For positive advantage it stops increasing above $1+\epsilon_{\textrm{clip}}$; for negative advantage it stops increasing below $1-\epsilon_{\textrm{clip}}$. On the other side of one the minimum keeps the unclipped term, so a change that lowers the objective is never hidden.](img/mdl-rl-ppo-clip.svg)
+![One sample's contribution to the clipped objective Eq. 15.2.9 against the ratio $\rho\_t$. For positive advantage it stops increasing above $1+\epsilon\_{\textrm{clip}}$; for negative advantage it stops increasing below $1-\epsilon\_{\textrm{clip}}$. On the other side of one the minimum keeps the unclipped term, so a change that lowers the objective is never hidden.](img/mdl-rl-ppo-clip.svg)
 
 <a id="fig_rl_ppo_clip" name="fig_rl_ppo_clip"></a>
 
@@ -957,7 +957,7 @@ Implementations often add a small *entropy bonus*, a weight `entropy_coef` times
 
 #### The Advantage Estimate <a id="the-advantage-estimate" name="the-advantage-estimate"></a>
 
-Any advantage estimate can fill the place of $\hat{A}$ in [Eq. 15.2.9](#eq_ppo_clip). We use generalized advantage estimation (GAE) from [Section 15.1](#sec_actorcritic): `Batch.gae` sums the TD errors $\delta_t = r_t + \gamma \hat{V}(s_{t+1}) - \hat{V}(s_t)$ of the critic backward through each episode with weights $(\gamma\lambda)^k$, and $\lambda$ sets how far ahead each advantage looks. That section found the error of this estimate smallest near $\lambda = 0.9$ to $0.95$; $0.95$ is also the setting of the PPO paper. The advantages are computed with the critic as it stands before it is fit to the batch, the order of the GAE paper (Schulman et al., 2016). `td_weight` of [Section 15.1](#sec_actorcritic) used the opposite order, because its actor's weight was the one-step TD error, which rests entirely on the critic. At $\lambda = 0.95$ the advantage is mostly the batch's own sampled rewards and leans little on the critic, so the order changes no result of this section, and we follow the paper.
+Any advantage estimate can fill the place of $\hat{A}$ in [Eq. 15.2.9](#eq_ppo_clip). We use generalized advantage estimation (GAE) from [Section 15.1](#sec_actorcritic): `Batch.gae` sums the TD errors $\delta\_t = r\_t + \gamma \hat{V}(s\_{t+1}) - \hat{V}(s\_t)$ of the critic backward through each episode with weights $(\gamma\lambda)^k$, and $\lambda$ sets how far ahead each advantage looks. That section found the error of this estimate smallest near $\lambda = 0.9$ to $0.95$; $0.95$ is also the setting of the PPO paper. The advantages are computed with the critic as it stands before it is fit to the batch, the order of the GAE paper (Schulman et al., 2016). `td_weight` of [Section 15.1](#sec_actorcritic) used the opposite order, because its actor's weight was the one-step TD error, which rests entirely on the critic. At $\lambda = 0.95$ the advantage is mostly the batch's own sampled rewards and leans little on the critic, so the order changes no result of this section, and we follow the paper.
 
 #### The Implementation <a id="the-implementation" name="the-implementation"></a>
 
@@ -973,7 +973,7 @@ def cartpole_agent(seed):
     return d2l.ActorCritic.mlp(4, 2, seed=seed)
 ```
 
-The per-sample objective is passed to the update as a function. `clipped_surrogate` is [Eq. 15.2.9](#eq_ppo_clip), and `plain_surrogate`, the term $\rho_t \hat{A}_t$ alone, serves the ablation below; both take the half-width $\epsilon_{\textrm{clip}}$ of the band, which only the first one uses.
+The per-sample objective is passed to the update as a function. `clipped_surrogate` is [Eq. 15.2.9](#eq_ppo_clip), and `plain_surrogate`, the term $\rho\_t \hat{A}\_t$ alone, serves the ablation below; both take the half-width $\epsilon\_{\textrm{clip}}$ of the band, which only the first one uses.
 
 <a id="ppo-the-implementation-3" name="ppo-the-implementation-3"></a>
 
@@ -988,7 +988,7 @@ def plain_surrogate(rho, adv, epsilon):  #@save
     return rho * adv
 ```
 
-`ppo_epochs` receives a batch's states and actions together with the two quantities frozen before reuse: the advantages and the collecting policy's log-probabilities `logp_old`. It takes `num_epochs` steps of the actor's optimizer `opt_pi` on the negated mean surrogate minus the entropy bonus. The entropy needs the whole distribution at each state, so the update computes the log-softmax over all actions once and reads $\log\pi_\theta(a_t \mid s_t)$ from it. Before each pass it records one row of diagnostics: the fraction of ratios outside the band, the sample mean of $\log\pi_{\theta_{\textrm{old}}}-\log\pi_\theta$, and the mean entropy. The second number is called the *approximate KL*: its expectation under the old policy is the divergence $D_{\textrm{KL}}(\pi_{\theta_{\textrm{old}}} \Vert \pi_\theta)$ at the visited states, although on a finite batch it can come out negative. Since the row is recorded before the pass, the first row is always zero, zero and the old policy's entropy.
+`ppo_epochs` receives a batch's states and actions together with the two quantities frozen before reuse: the advantages and the collecting policy's log-probabilities `logp_old`. It takes `num_epochs` steps of the actor's optimizer `opt_pi` on the negated mean surrogate minus the entropy bonus. The entropy needs the whole distribution at each state, so the update computes the log-softmax over all actions once and reads $\log\pi\_\theta(a\_t \mid s\_t)$ from it. Before each pass it records one row of diagnostics: the fraction of ratios outside the band, the sample mean of $\log\pi\_{\theta\_{\textrm{old}}}-\log\pi\_\theta$, and the mean entropy. The second number is called the *approximate KL*: its expectation under the old policy is the divergence $D\_{\textrm{KL}}(\pi\_{\theta\_{\textrm{old}}} \Vert \pi\_\theta)$ at the visited states, although on a finite batch it can come out negative. Since the row is recorded before the pass, the first row is always zero, zero and the old policy's entropy.
 
 <a id="ppo-the-implementation-4" name="ppo-the-implementation-4"></a>
 
@@ -1135,7 +1135,7 @@ d2l.plot_curves({name: r[:, :, 1] for name, r in runs.items()},
 
 At twenty epochs and a learning rate of $10^{-2}$, every clipped seed reaches the ceiling and holds it. Without the clip, hardly any seed holds it, and some end dead. Over 64 seeds outside the notebook, about one run in twenty holds the task and about half end dead, most of them at a return of about 9, the length of an episode in which the cart is pushed the same way at every step. Eight seeds are too few to show these rates reliably, and the count of dead runs printed above can fall well short of half. Repeated unclipped passes drive the policy into saturation, where, as in the two-action example, the gradient of the chosen action's log-probability is small; the next batches are then collected by the saturated policy, and they rarely contain the actions that would reverse it. The PPO paper's own ablation found the same: its variant with neither a clip nor a penalty was the worst of all those it tested (Schulman et al., 2017). The large learning rate is what makes the clip necessary. At an actor learning rate of $10^{-3}$, ten times smaller, unclipped PPO no longer collapses on any of ten seeds and reaches the ceiling as fast as clipped PPO, and at $3 \times 10^{-4}$ the clip almost never acts. Both rates are slower than ours, however: they need about 35,000 to 40,000 and about 85,000 to 90,000 steps to the ceiling, against about 24,000 here. The large rate makes training fast, and the clip makes the large rate safe.
 
-How often does the clip act? Each update checks every sample once per epoch, and the first epoch begins with $\rho_t=1$ for every sample. We report the fraction of all per-epoch checks outside the band and the same fraction at the last epoch of each batch:
+How often does the clip act? Each update checks every sample once per epoch, and the first epoch begins with $\rho\_t=1$ for every sample. We report the fraction of all per-epoch checks outside the band and the same fraction at the last epoch of each batch:
 
 <a id="ppo-the-ablation-5" name="ppo-the-ablation-5"></a>
 
@@ -1220,7 +1220,7 @@ d2l.plot_hist({arm: r[-1] for arm, r in rhos.items()},
               vlines=(1 - epsilon_clip, 1 + epsilon_clip))
 ```
 
-After twenty passes the clipped agent's ratios stay near one, with a minority beyond the dashed band edges. The unclipped ratios pile up near zero, and most of the others lie far above the band, up to about two or three. A ratio of two or three is $1/\pi_{\theta_{\textrm{old}}}(a)$ for an action that the fresh policy chose with probability a half or a third and the new policy chooses almost always; a ratio near zero belongs to the other action. How much is such a reweighted batch still worth? The *effective sample size* of $n$ importance weights answers this, $N_{\textrm{eff}} = 1 / \sum_j \bar{w}_j^2$, where $\bar{w}_j$ is the ratio of step $j$ divided by the sum of all the batch's ratios. It equals $n$ when all weights are equal and one when a single weight dominates.
+After twenty passes the clipped agent's ratios stay near one, with a minority beyond the dashed band edges. The unclipped ratios pile up near zero, and most of the others lie far above the band, up to about two or three. A ratio of two or three is $1/\pi\_{\theta\_{\textrm{old}}}(a)$ for an action that the fresh policy chose with probability a half or a third and the new policy chooses almost always; a ratio near zero belongs to the other action. How much is such a reweighted batch still worth? The *effective sample size* of $n$ importance weights answers this, $N\_{\textrm{eff}} = 1 / \sum\_j \bar{w}\_j^2$, where $\bar{w}\_j$ is the ratio of step $j$ divided by the sum of all the batch's ratios. It equals $n$ when all weights are equal and one when a single weight dominates.
 
 <a id="ppo-how-to-know-your-rl-is-broken-4" name="ppo-how-to-know-your-rl-is-broken-4"></a>
 
@@ -1237,7 +1237,7 @@ print(f'after {num_epochs} epochs the batch is worth '
       + f' of its {len(batch)} steps')
 ```
 
-With the clip the weights stay nearly equal through the twentieth epoch. Without it the effective sample size falls well below the clipped arm's, to about half the batch. Saturation explains the value. Suppose the new policy picks an action $a^\ast(s)$ with certainty. A sample at $s$ then has weight $1/\pi_{\theta_{\textrm{old}}}(a^\ast \mid s)$ if its action was $a^\ast$, which happens with probability $\pi_{\theta_{\textrm{old}}}(a^\ast \mid s)$, and weight zero otherwise. The mean weight is one and the mean squared weight is $1/\pi_{\theta_{\textrm{old}}}(a^\ast \mid s)$, so as the batch grows $N_{\textrm{eff}}/n$ approaches the harmonic mean of $\pi_{\theta_{\textrm{old}}}(a^\ast \mid s)$ over the visited states. For a fresh policy that is nearly uniform over two actions, that is about one half. To check this we need the probabilities of all actions, not only of the sampled one; `action_probs` returns them as a NumPy array, and the untrained twin `collector` is the collecting policy.
+With the clip the weights stay nearly equal through the twentieth epoch. Without it the effective sample size falls well below the clipped arm's, to about half the batch. Saturation explains the value. Suppose the new policy picks an action $a^\ast(s)$ with certainty. A sample at $s$ then has weight $1/\pi\_{\theta\_{\textrm{old}}}(a^\ast \mid s)$ if its action was $a^\ast$, which happens with probability $\pi\_{\theta\_{\textrm{old}}}(a^\ast \mid s)$, and weight zero otherwise. The mean weight is one and the mean squared weight is $1/\pi\_{\theta\_{\textrm{old}}}(a^\ast \mid s)$, so as the batch grows $N\_{\textrm{eff}}/n$ approaches the harmonic mean of $\pi\_{\theta\_{\textrm{old}}}(a^\ast \mid s)$ over the visited states. For a fresh policy that is nearly uniform over two actions, that is about one half. To check this we need the probabilities of all actions, not only of the sampled one; `action_probs` returns them as a NumPy array, and the untrained twin `collector` is the collecting policy.
 
 <a id="ppo-the-implementation-2" name="ppo-the-implementation-2"></a>
 
@@ -1309,23 +1309,23 @@ An on-policy batch of thousands of environment steps should inform more than one
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
 1. <a id="ex_ppo-step-limits" name="ex_ppo-step-limits"></a>**Step limits for one logit.** ● Take the two-action policy
-   $\pi_\theta(a{=}1) = \sigma(\theta)$ of
+   $\pi\_\theta(a{=}1) = \sigma(\theta)$ of
    Figure: Two parameter updates of the same size, $\Delta\theta = 2$ and three ways of limiting an update
    $\theta \to \theta + \Delta$: a trust region on the divergence, PPO's clip,
    and a cap on $|\Delta|$.
-    1. Expand $D_{\textrm{KL}}\big(\pi_\theta \Vert \pi_{\theta+\Delta}\big)$
+    1. Expand $D\_{\textrm{KL}}\big(\pi\_\theta \Vert \pi\_{\theta+\Delta}\big)$
        to second order in $\Delta$ and show that it equals
        $\frac{1}{2}\sigma'(\theta)\\,\Delta^2$. Compute the exact divergence of
        the two updates with $\Delta = 2$ drawn in the figure, from
        $\theta = 0$ and from $\theta = 6$. Which of them stays inside a trust
-       region with $\Delta_{\textrm{KL}} = 0.02$?
+       region with $\Delta\_{\textrm{KL}} = 0.02$?
     1. Use the second-order form to find the largest $|\Delta|$ that this
        trust region permits at $\theta = 0$ and at $\theta = 6$. At
        $\theta = 6$, compute the exact divergence of the two steps of that
        size, one in each direction. Why is the second-order form much less
        accurate there than at $\theta = 0$?
     1. Now let the clip of [Eq. 15.2.9](#eq_ppo_clip) with
-       $\epsilon_{\textrm{clip}} = 0.2$ limit the step, for one sample with
+       $\epsilon\_{\textrm{clip}} = 0.2$ limit the step, for one sample with
        positive advantage. The update raises the probability of the sampled
        action, so $\Delta \gt  0$ when the sample is $a = 1$ and $\Delta \lt  0$
        when it is $a = 2$. Find the largest $|\Delta|$ over which the clipped
@@ -1337,16 +1337,16 @@ An on-policy batch of thousands of environment steps should inform more than one
        looser than the trust region, and for which is it tighter?
 
 1. <a id="ex_ppo-exploding-product" name="ex_ppo-exploding-product"></a>**Exploding product of ratios.** A policy that ignores the state collects
-   episodes with $\pi_{\theta_{\textrm{old}}}$ and the data are used to
-   evaluate $\pi_\theta$. Write $W_T$ for the trajectory ratio
+   episodes with $\pi\_{\theta\_{\textrm{old}}}$ and the data are used to
+   evaluate $\pi\_\theta$. Write $W\_T$ for the trajectory ratio
    [Eq. 15.2.3](#eq_traj_ratio) of an episode of $T$ steps.
-    1. Show that $\mathbb{E}[W_T] = 1$ and
-       $\textrm{Var}[W_T] = (1 + \chi^2)^T - 1$ under the old policy, where
-       $\chi^2 = \sum_a \big(\pi_\theta(a) - \pi_{\theta_{\textrm{old}}}(a)\big)^2 / \pi_{\theta_{\textrm{old}}}(a)$.
+    1. Show that $\mathbb{E}[W\_T] = 1$ and
+       $\textrm{Var}[W\_T] = (1 + \chi^2)^T - 1$ under the old policy, where
+       $\chi^2 = \sum\_a \big(\pi\_\theta(a) - \pi\_{\theta\_{\textrm{old}}}(a)\big)^2 / \pi\_{\theta\_{\textrm{old}}}(a)$.
        Check the value $1.04^T - 1$ of the text for
-       $\pi_{\theta_{\textrm{old}}} = (0.5, 0.5)$ and $\pi_\theta = (0.6, 0.4)$.
+       $\pi\_{\theta\_{\textrm{old}}} = (0.5, 0.5)$ and $\pi\_\theta = (0.6, 0.4)$.
     1. As the number $n$ of episodes grows, the effective sample size
-       of the weights $W_T$ approaches $n / \mathbb{E}[W_T^2]$. For the two
+       of the weights $W\_T$ approaches $n / \mathbb{E}[W\_T^2]$. For the two
        policies of (a), for which $n$ does this limit equal one at
        $T = 200$? Simulate one batch of that many episodes (the number of
        steps with $a = 1$ in an episode is binomial) and compute its
@@ -1354,20 +1354,20 @@ An on-policy batch of thousands of environment steps should inform more than one
        effective sample size than the limit? Which of the two describes the
        variance of the importance-weighted estimate?
     1. The per-step surrogate [Eq. 15.2.4](#eq_surrogate) weights each step by a
-       single ratio $\rho_t$. What is the variance of that weight here, and
+       single ratio $\rho\_t$. What is the variance of that weight here, and
        which approximation in [Eq. 15.2.4](#eq_surrogate) makes it independent of
        $T$?
 
 1. <a id="ex_ppo-diagnostics-estimate" name="ex_ppo-diagnostics-estimate"></a>**What the diagnostics estimate.** ● Fix a state $s$, draw
-   $a \sim \pi_{\theta_{\textrm{old}}}(\cdot \mid s)$, and let
-   $\rho = \pi_\theta(a \mid s) / \pi_{\theta_{\textrm{old}}}(a \mid s)$.
-    1. The approximate KL of `ppo_epochs` averages $k_1 = -\log \rho$ over the
+   $a \sim \pi\_{\theta\_{\textrm{old}}}(\cdot \mid s)$, and let
+   $\rho = \pi\_\theta(a \mid s) / \pi\_{\theta\_{\textrm{old}}}(a \mid s)$.
+    1. The approximate KL of `ppo_epochs` averages $k\_1 = -\log \rho$ over the
        batch. Show that
-       $\mathbb{E}[k_1] = D_{\textrm{KL}}\big(\pi_{\theta_{\textrm{old}}}(\cdot \mid s) \Vert \pi_\theta(\cdot \mid s)\big)$.
-       Then show that $k_3 = (\rho - 1) - \log \rho$ has the same expectation
+       $\mathbb{E}[k\_1] = D\_{\textrm{KL}}\big(\pi\_{\theta\_{\textrm{old}}}(\cdot \mid s) \Vert \pi\_\theta(\cdot \mid s)\big)$.
+       Then show that $k\_3 = (\rho - 1) - \log \rho$ has the same expectation
        and is nonnegative for every sample. Expand both estimators to second
-       order in $\rho - 1$. Why does $k_3$ have a much smaller variance than
-       $k_1$ when the policy changes little? `cleanrl/ppo.py` logs both.
+       order in $\rho - 1$. Why does $k\_3$ have a much smaller variance than
+       $k\_1$ when the policy changes little? `cleanrl/ppo.py` logs both.
     1. Problem [Exploding product of ratios](#ex_ppo-exploding-product)b uses the limit
        $n / \mathbb{E}[w^2]$ of the effective sample size of $n$ independent
        weights $w$ with $\mathbb{E}[w] = 1$. Derive this limit with the law of
@@ -1375,15 +1375,15 @@ An on-policy batch of thousands of environment steps should inform more than one
        that the effective sample size of the weights $\rho$ divided by $n$
        approaches $1 / (1 + \chi^2)$, where
 
-       $$\chi^2 = \sum_a \frac{\big(\pi_\theta(a \mid s) - \pi_{\theta_{\textrm{old}}}(a \mid s)\big)^2}{\pi_{\theta_{\textrm{old}}}(a \mid s)}.$$
+       $$\chi^2 = \sum\_a \frac{\big(\pi\_\theta(a \mid s) - \pi\_{\theta\_{\textrm{old}}}(a \mid s)\big)^2}{\pi\_{\theta\_{\textrm{old}}}(a \mid s)}.$$
 
-       Show that $\chi^2 \approx 2 D_{\textrm{KL}}$ to second order in the
+       Show that $\chi^2 \approx 2 D\_{\textrm{KL}}$ to second order in the
        policy change.
     1. With states drawn from a batch, $\chi^2$ becomes its average over the
        visited states. Which values of $\chi^2$ do the two fractions
        `ess[name][-1]` of [Training Diagnostics](#subsec_ppo_diagnostics) imply? Which
        approximate KL does the second-order relation of (b) predict for each?
-       Compare each prediction with the $k_1$ estimate of the same ratios,
+       Compare each prediction with the $k\_1$ estimate of the same ratios,
        `(-np.log(rhos[arm][-1])).mean()` for each `arm`. For
        which agent does the second-order relation fail? Besides the size of
        the policy change, which assumption of (b) do ratios violate that are
@@ -1391,7 +1391,7 @@ An on-policy batch of thousands of environment steps should inform more than one
 
    *Adapted from John Schulman,
    [Approximating KL Divergence](http://joschu.net/blog/kl-approx.html),
-   estimators $k_1$ and $k_3$.*
+   estimators $k\_1$ and $k\_3$.*
 
 1. [code] **KL early stopping.** ● Besides clipping, an implementation can
    stop reusing a batch once the policy has moved far enough. Spinning Up's
@@ -1442,66 +1442,66 @@ An on-policy batch of thousands of environment steps should inform more than one
 1. <a id="ex_ppo-monotonic-bound" name="ex_ppo-monotonic-bound"></a>**The monotonic-improvement bound.** ●● This problem derives
    [Eq. 15.2.7](#eq_trpo_bound) by the coupling argument of
    Schulman et al. (2015). Take an infinite-horizon task
-   with $\gamma \lt  1$ and write $\pi = \pi_{\theta_{\textrm{old}}}$,
-   $\tilde{\pi} = \pi_\theta$, $A = A^{\textrm{old}}$, and
-   $\bar{A}(s) = \sum_a \tilde{\pi}(a \mid s)\\, A(s, a)$. Let
-   $\Delta_{\textrm{TV}} = \max_s D_{\textrm{TV}}\big(\pi(\cdot \mid s), \tilde{\pi}(\cdot \mid s)\big)$
+   with $\gamma \lt  1$ and write $\pi = \pi\_{\theta\_{\textrm{old}}}$,
+   $\tilde{\pi} = \pi\_\theta$, $A = A^{\textrm{old}}$, and
+   $\bar{A}(s) = \sum\_a \tilde{\pi}(a \mid s)\\, A(s, a)$. Let
+   $\Delta\_{\textrm{TV}} = \max\_s D\_{\textrm{TV}}\big(\pi(\cdot \mid s), \tilde{\pi}(\cdot \mid s)\big)$
    with the total variation distance
-   $D_{\textrm{TV}}(p, q) = \frac{1}{2} \sum_a |p(a) - q(a)|$.
+   $D\_{\textrm{TV}}(p, q) = \frac{1}{2} \sum\_a |p(a) - q(a)|$.
     1. Show from [Eq. 15.2.5](#eq_perf_diff) that
-       $J(\theta) - J(\theta_{\textrm{old}}) = \sum_t \gamma^t \mathbb{E}_{s_t \sim \tilde{\pi}}\big[\bar{A}(s_t)\big]$,
+       $J(\theta) - J(\theta\_{\textrm{old}}) = \sum\_t \gamma^t \mathbb{E}\_{s\_t \sim \tilde{\pi}}\big[\bar{A}(s\_t)\big]$,
        and that the population surrogate [Eq. 15.2.6](#eq_pop_surrogate) is
-       $\bar{L}(\theta) = \sum_t \gamma^t \mathbb{E}_{s_t \sim \pi}\big[\bar{A}(s_t)\big]$,
-       where $s_t \sim \pi$ denotes the state distribution at time $t$ under
+       $\bar{L}(\theta) = \sum\_t \gamma^t \mathbb{E}\_{s\_t \sim \pi}\big[\bar{A}(s\_t)\big]$,
+       where $s\_t \sim \pi$ denotes the state distribution at time $t$ under
        $\pi$.
-    1. Two distributions at total variation distance $\Delta_{\textrm{TV}}$
+    1. Two distributions at total variation distance $\Delta\_{\textrm{TV}}$
        can be coupled: there is a joint distribution of $(a, \tilde{a})$ with
        marginals $\pi(\cdot \mid s)$ and $\tilde{\pi}(\cdot \mid s)$ under
-       which $P(a \neq \tilde{a}) \leq \Delta_{\textrm{TV}}$ at every state.
-       Use $\mathbb{E}_{a \sim \pi}[A(s, a)] = 0$ to show that
-       $|\bar{A}(s)| \leq 2\Delta_{\textrm{TV}} A_{\max}$.
+       which $P(a \neq \tilde{a}) \leq \Delta\_{\textrm{TV}}$ at every state.
+       Use $\mathbb{E}\_{a \sim \pi}[A(s, a)] = 0$ to show that
+       $|\bar{A}(s)| \leq 2\Delta\_{\textrm{TV}} A\_{\max}$.
     1. Run both policies from the same start state with coupled actions at
-       every step, and let $m_t$ count the steps before $t$ at which the two
-       actions differ. On the event $m_t = 0$, the two trajectories coincide
+       every step, and let $m\_t$ count the steps before $t$ at which the two
+       actions differ. On the event $m\_t = 0$, the two trajectories coincide
        up to time $t$. Show that
 
-       $$\big|\mathbb{E}_{s_t \sim \tilde{\pi}}[\bar{A}(s_t)] - \mathbb{E}_{s_t \sim \pi}[\bar{A}(s_t)]\big| \leq 4\Delta_{\textrm{TV}} \big(1 - (1 - \Delta_{\textrm{TV}})^t\big) A_{\max}.$$
+       $$\big|\mathbb{E}\_{s\_t \sim \tilde{\pi}}[\bar{A}(s\_t)] - \mathbb{E}\_{s\_t \sim \pi}[\bar{A}(s\_t)]\big| \leq 4\Delta\_{\textrm{TV}} \big(1 - (1 - \Delta\_{\textrm{TV}})^t\big) A\_{\max}.$$
     1. Sum over $t$ to obtain
 
-       $$\big|J(\theta) - J(\theta_{\textrm{old}}) - \bar{L}(\theta)\big| \leq \frac{4 \Delta_{\textrm{TV}}^2 \gamma A_{\max}}{(1-\gamma)^2},$$
+       $$\big|J(\theta) - J(\theta\_{\textrm{old}}) - \bar{L}(\theta)\big| \leq \frac{4 \Delta\_{\textrm{TV}}^2 \gamma A\_{\max}}{(1-\gamma)^2},$$
 
-       and finish the proof with $D_{\textrm{TV}}^2 \leq D_{\textrm{KL}}$.
+       and finish the proof with $D\_{\textrm{TV}}^2 \leq D\_{\textrm{KL}}$.
     1. Evaluate the coefficient $4\gamma / (1-\gamma)^2$ at $\gamma = 0.99$.
        Use (b) to show that
-       $\bar{L}(\theta) \leq 2\Delta_{\textrm{TV}} A_{\max} / (1-\gamma)$.
-       With Pinsker's inequality $D_{\textrm{KL}} \geq 2 D_{\textrm{TV}}^2$,
+       $\bar{L}(\theta) \leq 2\Delta\_{\textrm{TV}} A\_{\max} / (1-\gamma)$.
+       With Pinsker's inequality $D\_{\textrm{KL}} \geq 2 D\_{\textrm{TV}}^2$,
        show that the bound certifies an improvement only if
-       $\Delta_{\textrm{TV}} \lt  (1-\gamma) / (4\gamma)$. How large can
-       $\bar{L}(\theta)$ of a certified step then be, in units of $A_{\max}$?
-       Compare this limit on $\Delta_{\textrm{TV}}$ with the total variation
-       $\sqrt{\Delta_{\textrm{KL}} / 2}$ that Pinsker's inequality permits at
+       $\Delta\_{\textrm{TV}} \lt  (1-\gamma) / (4\gamma)$. How large can
+       $\bar{L}(\theta)$ of a certified step then be, in units of $A\_{\max}$?
+       Compare this limit on $\Delta\_{\textrm{TV}}$ with the total variation
+       $\sqrt{\Delta\_{\textrm{KL}} / 2}$ that Pinsker's inequality permits at
        a state whose divergence equals the budget
-       $\Delta_{\textrm{KL}} = 0.01$ that
+       $\Delta\_{\textrm{KL}} = 0.01$ that
        Schulman et al. (2015) use in all their experiments.
 
 1. <a id="ex_ppo-trpo" name="ex_ppo-trpo"></a>[extended] **TRPO from the pieces.** ●● Replace the `ppo_epochs` call in
    `train_ppo` by one TRPO update (Schulman et al., 2015) on
    the constrained problem [Eq. 15.2.8](#eq_trpo_constraint) with
-   $\Delta_{\textrm{KL}} = 0.01$, and leave the critic and the advantages
+   $\Delta\_{\textrm{KL}} = 0.01$, and leave the critic and the advantages
    unchanged. Treat the parameters of `ac.policy` as one flat vector, and
    freeze the collecting policy's action probabilities,
    `action_probs(ac, b.obs)`, together with `logp_old`.
     1. Compute the gradient $\mathbf{g}$ of the surrogate [Eq. 15.2.4](#eq_surrogate)
-       at $\theta_{\textrm{old}}$. Write a function that returns the
+       at $\theta\_{\textrm{old}}$. Write a function that returns the
        Fisher-vector product $F\mathbf{v}$, the Hessian of the mean
-       divergence over the batch's states at $\theta_{\textrm{old}}$ applied
+       divergence over the batch's states at $\theta\_{\textrm{old}}$ applied
        to $\mathbf{v}$, by differentiating the gradient of that divergence a
        second time. Check it against a finite difference of the gradient.
     1. Solve $F\mathbf{x} = \mathbf{g}$ approximately by ten iterations of
        conjugate gradient, and scale the step to $\xi\mathbf{x}$ with
-       $\xi = \sqrt{2\Delta_{\textrm{KL}} / \mathbf{x}^\top F \mathbf{x}}$.
+       $\xi = \sqrt{2\Delta\_{\textrm{KL}} / \mathbf{x}^\top F \mathbf{x}}$.
        Halve $\xi$ until the measured mean divergence is at most
-       $\Delta_{\textrm{KL}}$ and the surrogate has increased.
+       $\Delta\_{\textrm{KL}}$ and the surrogate has increased.
     1. Train three seeds and compare them with the clipped runs of
        [The Clipping Ablation](#subsec_ppo_ablation): learning curves, the measured divergence
        of each update, and the number of halvings. How many gradient and
@@ -1544,7 +1544,7 @@ The world is a $4 \times 4$ grid with deterministic moves, shown in Figure: The 
 
 <a id="fig_rl_reward_gridworld" name="fig_rl_reward_gridworld"></a>
 
-The comparisons will be collected from trajectories of one fixed policy, the *reference policy* $\pi_{\textrm{ref}}$. We make it competent but hesitant: a softmax of the optimal action values at temperature $0.25$, $\pi_{\textrm{ref}}(a \mid s) \propto e^{Q^\ast(s, a)/0.25}$. At the start, the two moves toward the goal have $Q^\ast = 0.59$ and the two into the walls $0.52$, so the reference takes each good move with probability $0.28$ and each wasted one with $0.22$. A move into a hazard is worth about $1.5$ less than the alternatives, which the softmax turns into a probability of about $e^{-6}$, so the reference rarely goes there. The cell builds the arrays $P[s, a, s']$ and $r^\ast[s, a]$ as a `d2l.TabularMDP` ([Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp)), computes $Q^\ast$ by running `d2l.value_iteration` and applying one more `backup` ([Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter)), and forms the reference:
+The comparisons will be collected from trajectories of one fixed policy, the *reference policy* $\pi\_{\textrm{ref}}$. We make it competent but hesitant: a softmax of the optimal action values at temperature $0.25$, $\pi\_{\textrm{ref}}(a \mid s) \propto e^{Q^\ast(s, a)/0.25}$. At the start, the two moves toward the goal have $Q^\ast = 0.59$ and the two into the walls $0.52$, so the reference takes each good move with probability $0.28$ and each wasted one with $0.22$. A move into a hazard is worth about $1.5$ less than the alternatives, which the softmax turns into a probability of about $e^{-6}$, so the reference rarely goes there. The cell builds the arrays $P[s, a, s']$ and $r^\ast[s, a]$ as a `d2l.TabularMDP` ([Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp)), computes $Q^\ast$ by running `d2l.value_iteration` and applying one more `backup` ([Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter)), and forms the reference:
 
 <a id="regularized-preferences-and-bradley-terry-1" name="regularized-preferences-and-bradley-terry-1"></a>
 
@@ -1578,7 +1578,7 @@ $$P(\tau \succ \tau') = \sigma\big( r(\tau) - r(\tau') \big), \qquad \sigma(u) =
 
 Thus two trajectories with equal returns are preferred either way with probability one half, and a difference of one unit of return makes the better one win about three times in four.
 
-In the gridworld the return is linear in the reward. Let $\mathbf{c}(\tau)$ be the discounted visit counts of a trajectory, one entry per state-action pair: entry $(s, a)$ adds $\gamma^t$ for every step $t$ at which the trajectory takes $a$ in $s$. Then $r(\tau) = \mathbf{c}(\tau)^\top r$, with the reward flattened into $64$ entries, and fitting [Eq. 15.3.1](#eq_bradley_terry) is logistic regression with features $\mathbf{c}(\tau) - \mathbf{c}(\tau')$ and the reward as weights. `sample_traj` returns $\mathbf{c}(\tau)$ for one trajectory of $\pi_{\textrm{ref}}$, which ends at the goal or after $40$ steps, and `X` stacks $1000$ of them. We label $6000$ random pairs by coin flips with the probabilities of [Eq. 15.3.1](#eq_bradley_terry) under $r^\ast$ and fit $\hat r$ by gradient ascent on the log-likelihood, with a small weight decay, $0.02$, so that the fit is well defined on pairs with little data. `episodes` counts the episodes in which each pair occurs, `core` marks the pairs that occur in at least $50$, and `into` lists the four moves into the hazard lane from above and from the sides:
+In the gridworld the return is linear in the reward. Let $\mathbf{c}(\tau)$ be the discounted visit counts of a trajectory, one entry per state-action pair: entry $(s, a)$ adds $\gamma^t$ for every step $t$ at which the trajectory takes $a$ in $s$. Then $r(\tau) = \mathbf{c}(\tau)^\top r$, with the reward flattened into $64$ entries, and fitting [Eq. 15.3.1](#eq_bradley_terry) is logistic regression with features $\mathbf{c}(\tau) - \mathbf{c}(\tau')$ and the reward as weights. `sample_traj` returns $\mathbf{c}(\tau)$ for one trajectory of $\pi\_{\textrm{ref}}$, which ends at the goal or after $40$ steps, and `X` stacks $1000$ of them. We label $6000$ random pairs by coin flips with the probabilities of [Eq. 15.3.1](#eq_bradley_terry) under $r^\ast$ and fit $\hat r$ by gradient ascent on the log-likelihood, with a small weight decay, $0.02$, so that the fit is well defined on pairs with little data. `episodes` counts the episodes in which each pair occurs, `core` marks the pairs that occur in at least $50$, and `into` lists the four moves into the hazard lane from above and from the sides:
 
 <a id="regularized-preferences-and-bradley-terry-2" name="regularized-preferences-and-bradley-terry-2"></a>
 
@@ -1622,9 +1622,9 @@ The fit has an rms error of $0.19$ on the forty-six pairs of `core`. Nine pairs 
 
 #### Invariance to Shaping <a id="invariance-to-shaping" name="invariance-to-shaping"></a>
 
-An rms error of $0.19$ against step costs of $0.04$ looks large, but most of it is invisible to any comparison. Potential-based shaping, introduced in [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp), adds $\gamma \Phi(s') - \Phi(s)$ to the reward of each move from $s$ to $s'$, for a function $\Phi$ on the states with $\Phi = 0$ at the goal, and [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter) proved that it leaves the optimal policy unchanged. Along a trajectory these terms telescope, so every trajectory from state $0$ that reaches the goal changes its return by the same amount, $-\Phi(0)$. Every comparison involves two trajectories from state $0$, so the shift cancels in $r(\tau) - r(\tau')$, and [Eq. 15.3.1](#eq_bradley_terry) cannot detect it. (The one trajectory in ten that is cut off after forty steps keeps a final term $\gamma^{40}\Phi(s_{40})$, too small to pin $\Phi$ down.) The comparisons therefore determine the reward only up to shaping, and among the rewards they cannot tell apart, the weight decay prefers the one with the smallest weights.
+An rms error of $0.19$ against step costs of $0.04$ looks large, but most of it is invisible to any comparison. Potential-based shaping, introduced in [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp), adds $\gamma \Phi(s') - \Phi(s)$ to the reward of each move from $s$ to $s'$, for a function $\Phi$ on the states with $\Phi = 0$ at the goal, and [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter) proved that it leaves the optimal policy unchanged. Along a trajectory these terms telescope, so every trajectory from state $0$ that reaches the goal changes its return by the same amount, $-\Phi(0)$. Every comparison involves two trajectories from state $0$, so the shift cancels in $r(\tau) - r(\tau')$, and [Eq. 15.3.1](#eq_bradley_terry) cannot detect it. (The one trajectory in ten that is cut off after forty steps keeps a final term $\gamma^{40}\Phi(s\_{40})$, too small to pin $\Phi$ down.) The comparisons therefore determine the reward only up to shaping, and among the rewards they cannot tell apart, the weight decay prefers the one with the smallest weights.
 
-The cell finds the potential whose shaping term best explains the fit's error on `core`, in the least-squares sense. Row $(s, a)$ of `F` multiplies $\Phi$ to give $\gamma \sum_{s'} P(s' \mid s, a)\\, \Phi(s') - \Phi(s)$, and dropping the last column sets $\Phi(15) = 0$:
+The cell finds the potential whose shaping term best explains the fit's error on `core`, in the least-squares sense. Row $(s, a)$ of `F` multiplies $\Phi$ to give $\gamma \sum\_{s'} P(s' \mid s, a)\\, \Phi(s') - \Phi(s)$, and dropping the last column sets $\Phi(15) = 0$:
 
 <a id="regularized-what-the-comparisons-cannot-see" name="regularized-what-the-comparisons-cannot-see"></a>
 
@@ -1645,7 +1645,7 @@ Language models face the same invariance. A comparison there involves two respon
 
 ### Optimizing a Fitted Reward <a id="optimizing-a-fitted-reward" name="optimizing-a-fitted-reward"></a>
 
-We now do what an agent would do with the fitted reward: find the policy that maximizes it. With the dynamics known, value iteration finds it. `plan` returns the optimal deterministic policy for a reward as one-hot rows. `ret` returns the exact return of a policy from state $0$ through `policy_value` of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter), which solves the linear Bellman equations $V^\pi = (I - \gamma P_\pi)^{-1} r_\pi$ in one step. We plan once on the true and once on the fitted reward, and grade both plans under both rewards:
+We now do what an agent would do with the fitted reward: find the policy that maximizes it. With the dynamics known, value iteration finds it. `plan` returns the optimal deterministic policy for a reward as one-hot rows. `ret` returns the exact return of a policy from state $0$ through `policy_value` of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter), which solves the linear Bellman equations $V^\pi = (I - \gamma P\_\pi)^{-1} r\_\pi$ in one step. We plan once on the true and once on the fitted reward, and grade both plans under both rewards:
 
 <a id="regularized-reward-hacking-and-goodhart" name="regularized-reward-hacking-and-goodhart"></a>
 
@@ -1671,9 +1671,9 @@ This failure has a name. Goodhart's law states that a measure loses its value on
 
 ### The KL-Regularized Objective <a id="the-kl-regularized-objective" name="the-kl-regularized-objective"></a>
 
-The fitted reward deserves trust only where the reference policy went. A policy that stays close to the reference stays where the data are, so we charge for moving away from it. KL divergence is the natural measure here: it is an expectation under the policy itself, so it can be estimated from the policy's own samples, and it is infinite for a policy that takes an action the reference never takes. For a single decision with reward $r(a)$ over a finite set of actions, a reference $\pi_{\textrm{ref}}$ and a coefficient $\beta \gt  0$, the *KL-regularized objective* is
+The fitted reward deserves trust only where the reference policy went. A policy that stays close to the reference stays where the data are, so we charge for moving away from it. KL divergence is the natural measure here: it is an expectation under the policy itself, so it can be estimated from the policy's own samples, and it is infinite for a policy that takes an action the reference never takes. For a single decision with reward $r(a)$ over a finite set of actions, a reference $\pi\_{\textrm{ref}}$ and a coefficient $\beta \gt  0$, the *KL-regularized objective* is
 
-$$\max_{\pi}\ \mathbb{E}_{a \sim \pi}\big[ r(a) \big] - \beta\\, D_{\textrm{KL}}\big( \pi \Vert \pi_{\textrm{ref}} \big).$$
+$$\max\_{\pi}\ \mathbb{E}\_{a \sim \pi}\big[ r(a) \big] - \beta\\, D\_{\textrm{KL}}\big( \pi \Vert \pi\_{\textrm{ref}} \big).$$
 
 <p align="right">(15.3.2)</p>
 
@@ -1685,7 +1685,7 @@ The first term is the expected reward, and the second subtracts $\beta$ units of
 
 **Proposition.** For $\beta \gt  0$, the objective [Eq. 15.3.2](#eq_kl_objective) is maximized by the unique policy
 
-$$\pi^\star(a) = \frac{1}{Z}\\, \pi_{\textrm{ref}}(a)\\, e^{r(a)/\beta}, \qquad Z = \sum_{a} \pi_{\textrm{ref}}(a)\\, e^{r(a)/\beta},$$
+$$\pi^\star(a) = \frac{1}{Z}\\, \pi\_{\textrm{ref}}(a)\\, e^{r(a)/\beta}, \qquad Z = \sum\_{a} \pi\_{\textrm{ref}}(a)\\, e^{r(a)/\beta},$$
 
 <p align="right">(15.3.3)</p>
 
@@ -1693,12 +1693,12 @@ $$\pi^\star(a) = \frac{1}{Z}\\, \pi_{\textrm{ref}}(a)\\, e^{r(a)/\beta}, \qquad 
 
 and the maximal value is $\beta \log Z$.
 
-**Proof.** By construction $r(a) = \beta \log\big( \pi^\star(a) Z / \pi_{\textrm{ref}}(a) \big)$. Substituting into the objective, for any policy $\pi$,
+**Proof.** By construction $r(a) = \beta \log\big( \pi^\star(a) Z / \pi\_{\textrm{ref}}(a) \big)$. Substituting into the objective, for any policy $\pi$,
 
 $$
 \begin{aligned}
-\mathbb{E}_\pi[r] - \beta D_{\textrm{KL}}(\pi \Vert \pi_{\textrm{ref}}) &= \sum_a \pi(a)\\, \beta \log \frac{\pi^\star(a)\\, Z}{\pi(a)} \\
-&= \beta \log Z - \beta\\, D_{\textrm{KL}}(\pi \Vert \pi^\star).
+\mathbb{E}\_\pi[r] - \beta D\_{\textrm{KL}}(\pi \Vert \pi\_{\textrm{ref}}) &= \sum\_a \pi(a)\\, \beta \log \frac{\pi^\star(a)\\, Z}{\pi(a)} \\
+&= \beta \log Z - \beta\\, D\_{\textrm{KL}}(\pi \Vert \pi^\star).
 \end{aligned}
 $$
 
@@ -1706,13 +1706,13 @@ Gibbs' inequality, proved in [Chapter 37](34_chapter_mdl-information-theory.md#c
 
 Thus the optimum multiplies the reference by an exponential tilt $e^{r/\beta}$ and renormalizes, and the value it achieves is a log-partition function. Figure: The optimum of the penalized objective as a product draws the product for five actions. The reference there is deliberately not monotone in the reward, and its dip at the second action survives a mild tilt: the optimum reweights the reference rather than ranking the actions by reward.
 
-![The optimum of the penalized objective as a product. Each row multiplies the reference $\pi_{\textrm{ref}} = (0.30,\ 0.10,\ 0.25,\ 0.20,\ 0.15)$ by the tilt $e^{r/\beta}$ for the reward $r = (0,\ 0.5,\ 1,\ 2,\ 3)$ and renormalizes, giving $\pi^\star$; the top row uses $\beta = 2$, the bottom $\beta = 0.2$. The reference's dip at $a_2$ survives into $\pi^\star$ in the top row and is overwhelmed in the bottom row. The margins annotate the two limits: $\beta \to \infty$ returns the reference, $\beta \to 0$ a point mass on the best action.](img/mdl-rl-kl-tilting.svg)
+![The optimum of the penalized objective as a product. Each row multiplies the reference $\pi\_{\textrm{ref}} = (0.30,\ 0.10,\ 0.25,\ 0.20,\ 0.15)$ by the tilt $e^{r/\beta}$ for the reward $r = (0,\ 0.5,\ 1,\ 2,\ 3)$ and renormalizes, giving $\pi^\star$; the top row uses $\beta = 2$, the bottom $\beta = 0.2$. The reference's dip at $a\_2$ survives into $\pi^\star$ in the top row and is overwhelmed in the bottom row. The margins annotate the two limits: $\beta \to \infty$ returns the reference, $\beta \to 0$ a point mass on the best action.](img/mdl-rl-kl-tilting.svg)
 
 <a id="fig_rl_kl_tilting" name="fig_rl_kl_tilting"></a>
 
-Two boundary cases complete the statement. First, the optimum inherits the reference's support. If $\pi_{\textrm{ref}}(a) = 0$, any policy that puts mass on $a$ has infinite divergence, and [Eq. 15.3.3](#eq_kl_optimum) gives $a$ probability zero, whatever its reward. Second, as $\beta \to 0$ the optimum concentrates on the best action in the support of $\pi_{\textrm{ref}}$; if several actions tie for best, the limit is the reference renormalized over the tied set.
+Two boundary cases complete the statement. First, the optimum inherits the reference's support. If $\pi\_{\textrm{ref}}(a) = 0$, any policy that puts mass on $a$ has infinite divergence, and [Eq. 15.3.3](#eq_kl_optimum) gives $a$ probability zero, whatever its reward. Second, as $\beta \to 0$ the optimum concentrates on the best action in the support of $\pi\_{\textrm{ref}}$; if several actions tie for best, the limit is the reference renormalized over the tied set.
 
-We check the proposition numerically by solving [Eq. 15.3.2](#eq_kl_objective) with an iterative method that knows nothing of the closed form. `solve_kl` runs exponentiated gradient ascent: it multiplies the current policy by the exponential of a step size times the gradient, $r - \beta(\log(\pi/\pi_{\textrm{ref}}) + 1)$, and renormalizes onto the simplex. The $+1$ is the same for every action and cancels in the normalization, so the code drops it:
+We check the proposition numerically by solving [Eq. 15.3.2](#eq_kl_objective) with an iterative method that knows nothing of the closed form. `solve_kl` runs exponentiated gradient ascent: it multiplies the current policy by the exponential of a step size times the gradient, $r - \beta(\log(\pi/\pi\_{\textrm{ref}}) + 1)$, and renormalizes onto the simplex. The $+1$ is the same for every action and cancels in the normalization, so the code drops it:
 
 <a id="regularized-the-proposition-1" name="regularized-the-proposition-1"></a>
 
@@ -1768,7 +1768,7 @@ for beta in (100.0, 0.01):
 
 Large $\beta$ reproduces the reference, small $\beta$ is greedy, and every policy in between is the exact optimum for some value of $\beta$.
 
-**A uniform reference turns the penalty into an entropy bonus.** Against a uniform reference, $D_{\textrm{KL}}(\pi \Vert \textrm{uniform}) = \log |\mathcal{A}| - H(\pi)$, so the penalty is a bonus $\beta H(\pi)$ for entropy plus a constant, and [Eq. 15.3.2](#eq_kl_objective) becomes the *maximum-entropy* objective. The closed form specializes to a softmax of the reward:
+**A uniform reference turns the penalty into an entropy bonus.** Against a uniform reference, $D\_{\textrm{KL}}(\pi \Vert \textrm{uniform}) = \log |\mathcal{A}| - H(\pi)$, so the penalty is a bonus $\beta H(\pi)$ for entropy plus a constant, and [Eq. 15.3.2](#eq_kl_objective) becomes the *maximum-entropy* objective. The closed form specializes to a softmax of the reward:
 
 <a id="regularized-four-consequences-2" name="regularized-four-consequences-2"></a>
 
@@ -1779,7 +1779,7 @@ print(np.allclose(pi_star(r, np.full(5, 0.2), 0.5), boltzmann))
 
 This is the form of the softmax policies of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient). The Boltzmann exploration rule of [Section 14.4](20_chapter_reinforcement-learning-02-exploration.md#sec_exploration), with $\beta$ as its temperature, is therefore the exact optimum of a one-step objective with an entropy bonus.
 
-**The optimum is a posterior.** The closed form [Eq. 15.3.3](#eq_kl_optimum) has the form of Bayes' rule: $\pi_{\textrm{ref}}$ is a prior, $e^{r/\beta}$ an unnormalized likelihood, $\pi^\star$ the posterior and $Z$ the normalizer. Control-as-inference methods build on this identity, reading rewards as log-likelihoods of an event called optimality and regularized policy optimization as variational inference (Levine, 2018; Korbak et al., 2022).
+**The optimum is a posterior.** The closed form [Eq. 15.3.3](#eq_kl_optimum) has the form of Bayes' rule: $\pi\_{\textrm{ref}}$ is a prior, $e^{r/\beta}$ an unnormalized likelihood, $\pi^\star$ the posterior and $Z$ the normalizer. Control-as-inference methods build on this identity, reading rewards as log-likelihoods of an event called optimality and regularized policy optimization as variational inference (Levine, 2018; Korbak et al., 2022).
 
 #### The One-Decision Frontier <a id="the-one-decision-frontier" name="the-one-decision-frontier"></a>
 
@@ -1803,21 +1803,21 @@ Trust regions and the fixed-reference penalty both use KL divergence, in differe
 
 > **Two uses of KL divergence.** A **trust region** ([Section 15.2](#sec_ppo)) measures divergence from the *previous iterate*. It limits each update and protects a local approximation, and its reference moves after every update. A **fixed-reference penalty** (this section) is part of the objective and moves the optimum to [Eq. 15.3.3](#eq_kl_optimum). PPO-style fine-tuning of language models uses both: a clipped surrogate relative to the sampling policy for stable updates, and a reward penalty relative to the frozen initial model to control the final policy (Ouyang, 2022).
 
-The closed form shows where a trust region alone leads. Suppose every update solves its trust-region problem exactly, with a weight $\tilde{\beta}$ on the divergence from the previous iterate, $\pi_{k+1} = \mathrm{argmax}_\pi \mathbb{E}_\pi[r] - \tilde{\beta} D_{\textrm{KL}}(\pi \Vert \pi_k)$, starting from $\pi_0 = \pi_{\textrm{ref}}$. By the proposition each step multiplies the policy by $e^{r/\tilde{\beta}}$, so after $k$ steps
+The closed form shows where a trust region alone leads. Suppose every update solves its trust-region problem exactly, with a weight $\tilde{\beta}$ on the divergence from the previous iterate, $\pi\_{k+1} = \mathrm{argmax}\_\pi \mathbb{E}\_\pi[r] - \tilde{\beta} D\_{\textrm{KL}}(\pi \Vert \pi\_k)$, starting from $\pi\_0 = \pi\_{\textrm{ref}}$. By the proposition each step multiplies the policy by $e^{r/\tilde{\beta}}$, so after $k$ steps
 
-$$\pi_k(a) = \frac{\pi_{\textrm{ref}}(a)\\, e^{k\\, r(a)/\tilde{\beta}}}{\sum_{a'} \pi_{\textrm{ref}}(a')\\, e^{k\\, r(a')/\tilde{\beta}}},$$
+$$\pi\_k(a) = \frac{\pi\_{\textrm{ref}}(a)\\, e^{k\\, r(a)/\tilde{\beta}}}{\sum\_{a'} \pi\_{\textrm{ref}}(a')\\, e^{k\\, r(a')/\tilde{\beta}}},$$
 
 the closed form with coefficient $\tilde{\beta}/k$. As $k$ grows the coefficient goes to zero, and the iterates approach the point mass on the best action. A trust region shapes the path but not the destination; only a fixed reference changes where the iterates converge (exercise [A moving reference](#ex_regularized-moving-reference)).
 
 #### The Direction of the Divergence <a id="subsec_kl_direction" name="subsec_kl_direction"></a>
 
-The penalty $D_{\textrm{KL}}(\pi \Vert \pi_{\textrm{ref}})$ is the *reverse* divergence in the taxonomy of [Forward and Reverse KL](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-fwd-vs-rev-kl), an expectation under $\pi$ that can be estimated from the policy's own samples. The closed form shows how it treats an action $a$ whose reward falls short of the best by $\Delta(a) \gt  0$: relative to the best action, its probability under $\pi^\star$ is its reference probability times $e^{-\Delta(a)/\beta}$. The forward penalty $D_{\textrm{KL}}(\pi_{\textrm{ref}} \Vert \pi)$ is infinite for a policy that drops any action the reference takes, and its optimum keeps every action at a floor of order $\beta / \Delta(a)$ times its reference probability (exercise [Forward-KL penalty](#ex_regularized-forward-kl-penalty)). Both directions keep every action the reference takes at positive probability for every $\beta \gt  0$. They differ in how fast poor actions fade as $\beta$ shrinks: exponentially in $1/\beta$ under the reverse penalty, only linearly in $\beta$ under the forward one.
+The penalty $D\_{\textrm{KL}}(\pi \Vert \pi\_{\textrm{ref}})$ is the *reverse* divergence in the taxonomy of [Forward and Reverse KL](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-fwd-vs-rev-kl), an expectation under $\pi$ that can be estimated from the policy's own samples. The closed form shows how it treats an action $a$ whose reward falls short of the best by $\Delta(a) \gt  0$: relative to the best action, its probability under $\pi^\star$ is its reference probability times $e^{-\Delta(a)/\beta}$. The forward penalty $D\_{\textrm{KL}}(\pi\_{\textrm{ref}} \Vert \pi)$ is infinite for a policy that drops any action the reference takes, and its optimum keeps every action at a floor of order $\beta / \Delta(a)$ times its reference probability (exercise [Forward-KL penalty](#ex_regularized-forward-kl-penalty)). Both directions keep every action the reference takes at positive probability for every $\beta \gt  0$. They differ in how fast poor actions fade as $\beta$ shrinks: exponentially in $1/\beta$ under the reverse penalty, only linearly in $\beta$ under the forward one.
 
 ### The Soft Backup <a id="the-soft-backup" name="the-soft-backup"></a>
 
 The gridworld is not a single decision. In an MDP the penalty is charged at every step, and the objective from state $0$ becomes
 
-$$\mathbb{E}_\pi\Big[\sum_{t \geq 0} \gamma^t \big( r(s_t, a_t) - \beta\\, D_{\textrm{KL}}\big( \pi(\cdot \mid s_t) \Vert \pi_{\textrm{ref}}(\cdot \mid s_t) \big) \big)\Big].$$
+$$\mathbb{E}\_\pi\Big[\sum\_{t \geq 0} \gamma^t \big( r(s\_t, a\_t) - \beta\\, D\_{\textrm{KL}}\big( \pi(\cdot \mid s\_t) \Vert \pi\_{\textrm{ref}}(\cdot \mid s\_t) \big) \big)\Big].$$
 
 At each state the policy faces a one-decision problem of the kind just solved. The question is which reward that decision should be tilted by.
 
@@ -1845,12 +1845,12 @@ Tilting by the soft value attains the optimum, $\beta \log Z$ of the first decis
 
 #### Soft Value Iteration <a id="subsec_soft_backup" name="subsec_soft_backup"></a>
 
-Writing this value at every state gives the general form. Let $Q_\beta(s, a)$ be the worth of action $a$ at state $s$ under the penalized objective, and $V_\beta(s)$ the worth of state $s$. Applying the proposition at every state, with $Q_\beta(s, \cdot)$ in the role of the reward,
+Writing this value at every state gives the general form. Let $Q\_\beta(s, a)$ be the worth of action $a$ at state $s$ under the penalized objective, and $V\_\beta(s)$ the worth of state $s$. Applying the proposition at every state, with $Q\_\beta(s, \cdot)$ in the role of the reward,
 
 $$
 \begin{aligned}
-V_\beta(s) &= \beta \log \sum_a \pi_{\textrm{ref}}(a \mid s)\\, e^{Q_\beta(s, a)/\beta}, \\
-Q_\beta(s, a) &= r(s, a) + \gamma \sum_{s'} P(s' \mid s, a)\\, V_\beta(s'),
+V\_\beta(s) &= \beta \log \sum\_a \pi\_{\textrm{ref}}(a \mid s)\\, e^{Q\_\beta(s, a)/\beta}, \\
+Q\_\beta(s, a) &= r(s, a) + \gamma \sum\_{s'} P(s' \mid s, a)\\, V\_\beta(s'),
 \end{aligned}
 $$
 
@@ -1858,9 +1858,9 @@ $$
 
 <a id="eq_soft_backup" name="eq_soft_backup"></a>
 
-and the optimal policy is $\pi_\beta(a \mid s) \propto \pi_{\textrm{ref}}(a \mid s)\\, e^{Q_\beta(s, a)/\beta}$. These are the Bellman optimality equations of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter) with the maximum over actions replaced by a reference-weighted log-sum-exp, a *soft maximum* that tends to the hard maximum over the reference's support as $\beta \to 0$. The hard maximum is biased upward when the action values are noisy estimates, as [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning) demonstrated; the log-sum-exp, being convex, is biased upward too, only less sharply. With a uniform reference this is the soft value iteration of maximum-entropy reinforcement learning.
+and the optimal policy is $\pi\_\beta(a \mid s) \propto \pi\_{\textrm{ref}}(a \mid s)\\, e^{Q\_\beta(s, a)/\beta}$. These are the Bellman optimality equations of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter) with the maximum over actions replaced by a reference-weighted log-sum-exp, a *soft maximum* that tends to the hard maximum over the reference's support as $\beta \to 0$. The hard maximum is biased upward when the action values are noisy estimates, as [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning) demonstrated; the log-sum-exp, being convex, is biased upward too, only less sharply. With a uniform reference this is the soft value iteration of maximum-entropy reinforcement learning.
 
-Value iteration solved the hard equations by sweeping $V \leftarrow \max_a \textrm{backup}(V)$ from $V = 0$. The same sweep with the soft maximum solves [Eq. 15.3.4](#eq_soft_backup). The proof that the hard sweep contracts ([Convergence via Contraction](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#subsec_vi_contraction)) used only two properties of the maximum: it is monotone, and adding a constant to every entry adds that constant to the maximum. The soft maximum has both, so the soft sweep is also a $\gamma$-contraction, for every $\beta \gt  0$ and every reference (exercise [Soft backup on the lake](#ex_regularized-soft-backup-transplanted)). `soft_max` computes the soft maximum of each row of an array of action values, after subtracting the row's maximum for numerical stability, and returns the tilted policy with it. `soft_v` sweeps `backup` followed by `soft_max`:
+Value iteration solved the hard equations by sweeping $V \leftarrow \max\_a \textrm{backup}(V)$ from $V = 0$. The same sweep with the soft maximum solves [Eq. 15.3.4](#eq_soft_backup). The proof that the hard sweep contracts ([Convergence via Contraction](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#subsec_vi_contraction)) used only two properties of the maximum: it is monotone, and adding a constant to every entry adds that constant to the maximum. The soft maximum has both, so the soft sweep is also a $\gamma$-contraction, for every $\beta \gt  0$ and every reference (exercise [Soft backup on the lake](#ex_regularized-soft-backup-transplanted)). `soft_max` computes the soft maximum of each row of an array of action values, after subtracting the row's maximum for numerical stability, and returns the tilted policy with it. `soft_v` sweeps `backup` followed by `soft_max`:
 
 <a id="regularized-soft-value-iteration" name="regularized-soft-value-iteration"></a>
 
@@ -1882,7 +1882,7 @@ def soft_v(mdp, p, beta, num_iters=400):
 
 #### True Return against the KL Budget <a id="subsec_kl_budget" name="subsec_kl_budget"></a>
 
-We now trace the frontier on the gridworld, with one change: the optimizer sees the fitted reward $\hat r$, and we grade with the true one. For each of $36$ values of $\beta$ from $10$ down to $10^{-2.5}$, `soft_v` computes the exact penalized optimum $\pi_\beta$ for $\hat r$, and we record its true return, its fitted return and its divergence from the reference. For the divergence we use the penalty of the MDP objective, $\mathbb{E}_{\pi_\beta}\big[\sum_t \gamma^t D_{\textrm{KL}}\big(\pi_\beta(\cdot \mid s_t) \Vert \pi_{\textrm{ref}}(\cdot \mid s_t)\big)\big]$ from state $0$. It is the KL divergence between the distributions of trajectories that $\pi_\beta$ and $\pi_{\textrm{ref}}$ generate when every episode also ends with probability $1 - \gamma$ after each step (exercise [Trajectory divergence](#ex_regularized-trajectory-divergence)). The code weights the per-state divergences `kl` by `visits`, the expected discounted number of visits to each state from state $0$, which one linear solve with the transition matrix of $\pi_\beta$ provides. It also records the largest residual of [Eq. 15.3.4](#eq_soft_backup) over the sweep:
+We now trace the frontier on the gridworld, with one change: the optimizer sees the fitted reward $\hat r$, and we grade with the true one. For each of $36$ values of $\beta$ from $10$ down to $10^{-2.5}$, `soft_v` computes the exact penalized optimum $\pi\_\beta$ for $\hat r$, and we record its true return, its fitted return and its divergence from the reference. For the divergence we use the penalty of the MDP objective, $\mathbb{E}\_{\pi\_\beta}\big[\sum\_t \gamma^t D\_{\textrm{KL}}\big(\pi\_\beta(\cdot \mid s\_t) \Vert \pi\_{\textrm{ref}}(\cdot \mid s\_t)\big)\big]$ from state $0$. It is the KL divergence between the distributions of trajectories that $\pi\_\beta$ and $\pi\_{\textrm{ref}}$ generate when every episode also ends with probability $1 - \gamma$ after each step (exercise [Trajectory divergence](#ex_regularized-trajectory-divergence)). The code weights the per-state divergences `kl` by `visits`, the expected discounted number of visits to each state from state $0$, which one linear solve with the transition matrix of $\pi\_\beta$ provides. It also records the largest residual of [Eq. 15.3.4](#eq_soft_backup) over the sweep:
 
 <a id="regularized-the-measurement-true-return-against-the-kl-budget" name="regularized-the-measurement-true-return-against-the-kl-budget"></a>
 
@@ -1909,7 +1909,7 @@ d2l.plot(kls, [true_ret, fit_ret], 'KL from the reference (nats)', 'return',
          legend=['true return', 'fitted return'])
 ```
 
-Every point in the plot is an exact optimum of the penalized objective; the largest Bellman residual is below $10^{-10}$. The fitted return rises throughout, and for exact optima it must. If $\beta_1 \lt  \beta_2$ and the optima have fitted returns $J_1, J_2$ and divergences $D_1, D_2$, optimality gives $J_1 - \beta_1 D_1 \geq J_2 - \beta_1 D_2$ and $J_2 - \beta_2 D_2 \geq J_1 - \beta_2 D_1$. Adding the two gives $(\beta_2 - \beta_1)(D_1 - D_2) \geq 0$, so $D_1 \geq D_2$, and the first inequality then gives $J_1 \geq J_2$.
+Every point in the plot is an exact optimum of the penalized objective; the largest Bellman residual is below $10^{-10}$. The fitted return rises throughout, and for exact optima it must. If $\beta\_1 \lt  \beta\_2$ and the optima have fitted returns $J\_1, J\_2$ and divergences $D\_1, D\_2$, optimality gives $J\_1 - \beta\_1 D\_1 \geq J\_2 - \beta\_1 D\_2$ and $J\_2 - \beta\_2 D\_2 \geq J\_1 - \beta\_2 D\_1$. Adding the two gives $(\beta\_2 - \beta\_1)(D\_1 - D\_2) \geq 0$, so $D\_1 \geq D\_2$, and the first inequality then gives $J\_1 \geq J\_2$.
 
 The true return behaves differently. It rises from the reference's $-0.12$ to $+0.53$ at $3.7$ nats, close to the true optimum of $+0.59$, and then falls to $-1.83$ as the policy concentrates on the hazard lane. A moderate push on the fitted reward improves the true return, and a stronger one exploits the moves the data never measured. Over $24$ preference datasets the peak lies between about $+0.5$ and the optimum $+0.59$ at a few nats, and the true return falls after it in $21$. In the other three it does not fall within the swept range: in one the fitted optimum is the true one, and in two the fitted values of the safe and hazard routes nearly tie, so the penalized optimum keeps the safe route down to $\beta = 10^{-2.5}$. How far from the reference the peak sits and how deep the fall goes depend on how well the comparisons cover the hazard and on what it costs. Gao et al. (2023) measured the same rise and fall for language models optimized against a learned reward model and graded by a held-out one.
 
@@ -1942,12 +1942,12 @@ A reward fitted to comparisons is accurate only where the comparisons are. Compa
        model fitted to the labels of one pool of annotators. How strong a
        penalty is the same $\beta$ for a reward model fitted to the labels of
        a less consistent pool, that is, one with a smaller $\omega$?
-1. <a id="ex_regularized-trajectory-divergence" name="ex_regularized-trajectory-divergence"></a>[code] **Trajectory divergence.** Let $p_\pi(\tau)$ denote the probability
+1. <a id="ex_regularized-trajectory-divergence" name="ex_regularized-trajectory-divergence"></a>[code] **Trajectory divergence.** Let $p\_\pi(\tau)$ denote the probability
    that a policy $\pi$, started at state $0$, produces the trajectory
-   $\tau = (s_0, a_0, s_1, a_1, \ldots, s_T)$ of a fixed horizon $T$.
+   $\tau = (s\_0, a\_0, s\_1, a\_1, \ldots, s\_T)$ of a fixed horizon $T$.
     1. Show that
-       $$D_{\textrm{KL}}\big(p_\pi \Vert p_{\pi_{\textrm{ref}}}\big) = \mathbb{E}_\pi\Big[\sum_{t=0}^{T-1} D_{\textrm{KL}}\big(\pi(\cdot \mid s_t) \Vert \pi_{\textrm{ref}}(\cdot \mid s_t)\big)\Big].$$
-       Which factors of $p_\pi(\tau)$ cancel, and why can the divergence
+       $$D\_{\textrm{KL}}\big(p\_\pi \Vert p\_{\pi\_{\textrm{ref}}}\big) = \mathbb{E}\_\pi\Big[\sum\_{t=0}^{T-1} D\_{\textrm{KL}}\big(\pi(\cdot \mid s\_t) \Vert \pi\_{\textrm{ref}}(\cdot \mid s\_t)\big)\Big].$$
+       Which factors of $p\_\pi(\tau)$ cancel, and why can the divergence
        therefore be estimated from trajectories of $\pi$ without a model of
        the transitions?
     1. Let the trajectory instead end after each step with probability
@@ -1955,8 +1955,8 @@ A reward fitted to comparisons is accurate only where the comparisons are. Compa
        between the two trajectory distributions becomes the discounted sum
        of per-state divergences that the sweep of [True Return against the KL Budget](#subsec_kl_budget)
        appends to `kls` as `visits @ kl`.
-    1. Take the policy $\pi_\beta$ at the peak of the true return in that
-       sweep. Average $\mathbf{c}(\tau)^\top \log(\pi_\beta / \pi_{\textrm{ref}})$,
+    1. Take the policy $\pi\_\beta$ at the peak of the true return in that
+       sweep. Average $\mathbf{c}(\tau)^\top \log(\pi\_\beta / \pi\_{\textrm{ref}})$,
        with the logarithm taken entrywise and flattened like
        $\mathbf{c}(\tau)$, over 2000 trajectories from
        `sample_traj(mdp, pi, rng, T=400)`, and compare the average with the
@@ -1965,23 +1965,23 @@ A reward fitted to comparisons is accurate only where the comparisons are. Compa
        Gibbs' inequality?
 1. <a id="ex_regularized-soft-backup-transplanted" name="ex_regularized-soft-backup-transplanted"></a>[code] **Soft backup on the lake.** The proof in
    [Convergence via Contraction](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#subsec_vi_contraction) used one property of the maximum,
-   $|\max_a f(a) - \max_a g(a)| \leq \max_a |f(a) - g(a)|$.
+   $|\max\_a f(a) - \max\_a g(a)| \leq \max\_a |f(a) - g(a)|$.
     1. Let
-       $m_\beta(f) = \beta \log \sum_a \pi_{\textrm{ref}}(a)\\, e^{f(a) / \beta}$.
-       Show that $m_\beta$ is monotone and that
-       $m_\beta(f + c) = m_\beta(f) + c$ for every constant $c$, and deduce
-       that $m_\beta$ has the same property as the maximum. Conclude that the
+       $m\_\beta(f) = \beta \log \sum\_a \pi\_{\textrm{ref}}(a)\\, e^{f(a) / \beta}$.
+       Show that $m\_\beta$ is monotone and that
+       $m\_\beta(f + c) = m\_\beta(f) + c$ for every constant $c$, and deduce
+       that $m\_\beta$ has the same property as the maximum. Conclude that the
        backup [Eq. 15.3.4](#eq_soft_backup) is a $\gamma$-contraction for every
        $\beta \gt  0$ and every reference.
     1. Apply `soft_v` to the slippery lake of [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter), built
        as a `d2l.TabularMDP`, with a uniform reference. Plot
-       $V_\beta(s_0)$ against $\beta$ on a logarithmic grid from $10^{-4}$ to
+       $V\_\beta(s\_0)$ against $\beta$ on a logarithmic grid from $10^{-4}$ to
        $10^2$. Which two values computed in [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter) does the
        curve approach at its two ends? Explain with the regularized objective
        why the curve is monotone.
-    1. At about which $\beta$ does $V_\beta(s_0)$ lie halfway between the two
+    1. At about which $\beta$ does $V\_\beta(s\_0)$ lie halfway between the two
        limits? Compare this coefficient with the differences between the
-       optimal action values $Q^\ast(s_0, a)$ of the lake.
+       optimal action values $Q^\ast(s\_0, a)$ of the lake.
 1. <a id="ex_regularized-neural-reward-models" name="ex_regularized-neural-reward-models"></a>[extended] **Neural reward models.** ● The linear fit of `r_hat` leaves
    the pairs without data near zero, whereas a neural reward model
    extrapolates according to its inductive bias. Replace the 64 weights `w`
@@ -2000,21 +2000,21 @@ A reward fitted to comparisons is accurate only where the comparisons are. Compa
        explains the difference?
 1. <a id="ex_regularized-frontier-is-concave" name="ex_regularized-frontier-is-concave"></a>**Slope of the frontier.** ● Write $u = 1 / \beta$, and let
    $R(u)$ and $D(u)$ denote the expected reward and the
-   divergence $D_{\textrm{KL}}(\pi^\star \Vert \pi_{\textrm{ref}})$ of the
+   divergence $D\_{\textrm{KL}}(\pi^\star \Vert \pi\_{\textrm{ref}})$ of the
    optimum [Eq. 15.3.3](#eq_kl_optimum).
     1. Show that $R(u) = \frac{d}{du} \log Z$ and that
-       $R'(u) = \textrm{Var}_{\pi^\star}(r)$. Then use the value
+       $R'(u) = \textrm{Var}\_{\pi^\star}(r)$. Then use the value
        $\beta \log Z$ of the proposition to show that
-       $D'(u) = u\\, \textrm{Var}_{\pi^\star}(r)$.
+       $D'(u) = u\\, \textrm{Var}\_{\pi^\star}(r)$.
     1. Conclude that the frontier traced by `front` and `kl_f` has slope
        $\beta$ at the point $\pi^\star$, and that it is increasing and concave
-       whenever $r$ is not constant on the support of $\pi_{\textrm{ref}}$.
+       whenever $r$ is not constant on the support of $\pi\_{\textrm{ref}}$.
     1. Show that $\pi^\star$ also solves the constrained problem
-       $\max_\pi \mathbb{E}_\pi[r]$ subject to
-       $D_{\textrm{KL}}(\pi \Vert \pi_{\textrm{ref}}) \leq D(u)$. Which
+       $\max\_\pi \mathbb{E}\_\pi[r]$ subject to
+       $D\_{\textrm{KL}}(\pi \Vert \pi\_{\textrm{ref}}) \leq D(u)$. Which
        quantity of the constrained problem does $\beta$ become?
     1. Best-of-$N$ sampling draws $N$ independent samples from
-       $\pi_{\textrm{ref}}$ and keeps the one with the highest reward. When
+       $\pi\_{\textrm{ref}}$ and keeps the one with the highest reward. When
        the reward has a continuous distribution under the reference, show
        that the divergence of the best-of-$N$ distribution from the reference
        is $\log N - (N-1)/N$. For the five-action bandit `p_ref`, `r`, whose
@@ -2027,14 +2027,14 @@ A reward fitted to comparisons is accurate only where the comparisons are. Compa
 1. <a id="ex_regularized-moving-reference" name="ex_regularized-moving-reference"></a>**A moving reference.** ● The trust region of [Section 15.2](#sec_ppo) measures
    divergence from the previous iterate. This section showed that the
    idealized update
-   $\pi_{k+1} = \mathrm{argmax}_\pi\ \mathbb{E}_\pi[r] - \tilde{\beta}\\, D_{\textrm{KL}}(\pi \Vert \pi_k)$,
-   started at $\pi_0 = \pi_{\textrm{ref}}$, converges to the argmax.
+   $\pi\_{k+1} = \mathrm{argmax}\_\pi\ \mathbb{E}\_\pi[r] - \tilde{\beta}\\, D\_{\textrm{KL}}(\pi \Vert \pi\_k)$,
+   started at $\pi\_0 = \pi\_{\textrm{ref}}$, converges to the argmax.
     1. Now add the fixed-reference penalty of [Eq. 15.3.2](#eq_kl_objective), as
-       PPO-style fine-tuning does, so that $\pi_{k+1}$ maximizes
-       $$\mathbb{E}_\pi[r] - \beta\\, D_{\textrm{KL}}(\pi \Vert \pi_{\textrm{ref}}) - \tilde{\beta}\\, D_{\textrm{KL}}(\pi \Vert \pi_k).$$
+       PPO-style fine-tuning does, so that $\pi\_{k+1}$ maximizes
+       $$\mathbb{E}\_\pi[r] - \beta\\, D\_{\textrm{KL}}(\pi \Vert \pi\_{\textrm{ref}}) - \tilde{\beta}\\, D\_{\textrm{KL}}(\pi \Vert \pi\_k).$$
        Show that, up to a constant,
-       $$\log \pi_{k+1} = \frac{\beta \log \pi_{\textrm{ref}} + \tilde{\beta} \log \pi_k + r}{\beta + \tilde{\beta}},$$
-       and find the limit of $\pi_k$. Which coefficient determines the limit?
+       $$\log \pi\_{k+1} = \frac{\beta \log \pi\_{\textrm{ref}} + \tilde{\beta} \log \pi\_k + r}{\beta + \tilde{\beta}},$$
+       and find the limit of $\pi\_k$. Which coefficient determines the limit?
        How fast is the limit approached?
     1. Show that the recursion of part a is the update of `solve_kl` with a
        suitable step size, and express that step size through $\beta$ and
@@ -2043,15 +2043,15 @@ A reward fitted to comparisons is accurate only where the comparisons are. Compa
 1. <a id="ex_regularized-forward-kl-penalty" name="ex_regularized-forward-kl-penalty"></a>[code] **Forward-KL penalty.** ● [The Direction of the Divergence](#subsec_kl_direction) contrasts
    the reverse divergence of [Eq. 15.3.2](#eq_kl_objective) with the forward one.
    Replace the penalty by the forward divergence,
-   $$\max_\pi\ \mathbb{E}_{a \sim \pi}\big[r(a)\big] - \beta\\, D_{\textrm{KL}}\big(\pi_{\textrm{ref}} \Vert \pi\big).$$
+   $$\max\_\pi\ \mathbb{E}\_{a \sim \pi}\big[r(a)\big] - \beta\\, D\_{\textrm{KL}}\big(\pi\_{\textrm{ref}} \Vert \pi\big).$$
     1. Introduce a multiplier $m$ for the constraint
-       $\sum_a \pi(a) = 1$, and show that the optimum is
-       $\pi(a) = \beta\\, \pi_{\textrm{ref}}(a) / (m - r(a))$, where
-       $m \gt  \max_a r(a)$ is the unique value for which these
+       $\sum\_a \pi(a) = 1$, and show that the optimum is
+       $\pi(a) = \beta\\, \pi\_{\textrm{ref}}(a) / (m - r(a))$, where
+       $m \gt  \max\_a r(a)$ is the unique value for which these
        probabilities sum to one.
-    1. Let $\Delta(a) = \max_{a'} r(a') - r(a) \gt  0$ be the reward gap of a
+    1. Let $\Delta(a) = \max\_{a'} r(a') - r(a) \gt  0$ be the reward gap of a
        suboptimal action $a$. As $\beta \to 0$, how fast does
-       $\pi(a) / \pi_{\textrm{ref}}(a)$ vanish under the forward penalty, and
+       $\pi(a) / \pi\_{\textrm{ref}}(a)$ vanish under the forward penalty, and
        how fast under the reverse penalty?
     1. For the five-action bandit `p_ref`, `r`, compute the forward optimum
        by bisection on $m$. For each penalty, find the $\beta$ at which

@@ -174,7 +174,7 @@
 
 Every model in this book so far was trained on a dataset that sat still: nothing the model predicted changed which example came next. Now consider a language model working through a mathematics problem. It writes a thousand tokens of reasoning, and only at the end does a checker say whether the answer is right. No token has a label of its own, and each one changes what the model can write next. A controller balancing a pole on a moving cart is in the same position: each push changes the angle it must correct next, and the only reward is the time the pole stays up. Figure: The loop between an agent and its environment draws this loop between the decision maker, the *agent*, and the world it acts on, the *environment*.
 
-![The loop between an agent and its environment. At step $t$ the agent, following its policy $\pi$, chooses an action $a_t$ (blue); the environment, governed by its transition probabilities $P$ and reward $r$, returns a reward $r_t$ and the next state $s_{t+1}$ (orange). Repeating the exchange produces the trajectory $\tau = (s_0, a_0, r_0, s_1, a_1, r_1, \ldots)$.](img/mdl-rl-agent-env.svg)
+![The loop between an agent and its environment. At step $t$ the agent, following its policy $\pi$, chooses an action $a\_t$ (blue); the environment, governed by its transition probabilities $P$ and reward $r$, returns a reward $r\_t$ and the next state $s\_{t+1}$ (orange). Repeating the exchange produces the trajectory $\tau = (s\_0, a\_0, r\_0, s\_1, a\_1, r\_1, \ldots)$.](img/mdl-rl-agent-env.svg)
 
 <a id="fig_rl_agent_env" name="fig_rl_agent_env"></a>
 

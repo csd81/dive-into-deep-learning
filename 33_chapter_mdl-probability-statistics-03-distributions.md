@@ -61,8 +61,8 @@ from d2l import torch as d2l
 
 A discrete random variable takes values in a countable set, such as $\\{0,1\\}$
 or $\\{0,1,2,\dots\\}$. Its distribution is specified by a probability mass
-function (pmf) $P(X=k)\ge0$ satisfying $\sum_k P(X=k)=1$. Its mean is
-$\mathbb{E}[X]=\sum_k k\\,P(X=k)$, and its variance is
+function (pmf) $P(X=k)\ge0$ satisfying $\sum\_k P(X=k)=1$. Its mean is
+$\mathbb{E}[X]=\sum\_k k\\,P(X=k)$, and its variance is
 $\textrm{Var}(X)=\mathbb{E}[X^2]-\mathbb{E}[X]^2$.
 Figure: Four probability mass functions on the running examples previews the discrete distributions we
 will meet in this part, evaluated on our running examples.
@@ -130,12 +130,12 @@ tail, and by the binomial expansion the three probabilities sum to
 $(p+1-p)^2=1$.
 
 In general, the number of heads in $n$ flips is a sum of $n$ indicator
-variables, one per flip. If the flips $X_1,\dots,X_n$ are independent and each
+variables, one per flip. If the flips $X\_1,\dots,X\_n$ are independent and each
 follows $\mathrm{Bernoulli}(p)$ with the same $p$, their sum follows the
 *binomial* distribution:
 
 $$
-X = \sum_{i=1}^{n} X_i \sim \mathrm{Binomial}(n,p).
+X = \sum\_{i=1}^{n} X\_i \sim \mathrm{Binomial}(n,p).
 $$
 
 <p align="right">(36.3.2)</p>
@@ -168,13 +168,13 @@ $(715+286+78+13+1)/8192$, which equals $1093/8192\approx0.133$. Whether a tail p
 $13.3\\%$ is enough reason to doubt the fairness of the coin is a statistical
 question that we set aside for now.
 
-**Mean and variance.** Computing $\sum_k k\\,P(X=k)$ directly from the pmf would
+**Mean and variance.** Computing $\sum\_k k\\,P(X=k)$ directly from the pmf would
 be tedious. Instead, the sum representation [Eq. 36.3.2](#eq_mdl-binomial_sum) gives
 both moments in one line. Because expectation is linear for any collection of
 random variables, dependent or not,
 
 $$
-\mathbb{E}[X] = \sum_{i=1}^n \mathbb{E}[X_i] = np .
+\mathbb{E}[X] = \sum\_{i=1}^n \mathbb{E}[X\_i] = np .
 $$
 
 For the variance, recall from [Section 36.2](33_chapter_mdl-probability-statistics-02-joint-distributions-and-transformations.md#sec_mdl-joint-distributions) that
@@ -182,7 +182,7 @@ independent variables have zero covariance, so the variance of a sum of
 *independent* variables is the sum of their variances:
 
 $$
-\textrm{Var}(X) = \sum_{i=1}^n \textrm{Var}(X_i) = np(1-p).
+\textrm{Var}(X) = \sum\_{i=1}^n \textrm{Var}(X\_i) = np(1-p).
 $$
 
 Thus $n$ independent flips have $n$ times the mean and $n$ times the variance
@@ -192,8 +192,8 @@ us $(9-6.5)/1.80\approx1.4$ standard deviations above the mean.
 
 Notice that the two moment formulas rely on different assumptions, a
 distinction that is easy to overlook. The mean $np$ holds even if the flips are
-dependent, and if flip $i$ has its own probability $p_i$ the mean simply
-becomes $\sum_i p_i$. The variance formula, however, critically requires
+dependent, and if flip $i$ has its own probability $p\_i$ the mean simply
+becomes $\sum\_i p\_i$. The variance formula, however, critically requires
 independence. If our 13 "flips" were actually a single fair flip copied 13
 times, $X$ would take only the values $0$ or $13$, and its variance would be
 $13^2\cdot\tfrac14=42.25$, thirteen times larger than $np(1-p)$.
@@ -269,18 +269,18 @@ factors, three of which have elementary limits:
 $$
 \begin{aligned}
 \binom{n}{k}\Bigl(\frac\lambda n\Bigr)^k\Bigl(1-\frac\lambda n\Bigr)^{n-k}
-&= \underbrace{\frac{n(n-1)\cdots(n-k+1)}{n^k}}_{\to\\,1}
+&= \underbrace{\frac{n(n-1)\cdots(n-k+1)}{n^k}}\_{\to\\,1}
   \cdot \frac{\lambda^k}{k!} \\
-&\quad\cdot \underbrace{\Bigl(1-\frac\lambda n\Bigr)^{n}}_{\to\\,e^{-\lambda}}
-  \cdot \underbrace{\Bigl(1-\frac\lambda n\Bigr)^{-k}}_{\to\\,1} .
+&\quad\cdot \underbrace{\Bigl(1-\frac\lambda n\Bigr)^{n}}\_{\to\\,e^{-\lambda}}
+  \cdot \underbrace{\Bigl(1-\frac\lambda n\Bigr)^{-k}}\_{\to\\,1} .
 \end{aligned}
 $$
 
 The first factor is a product of $k$ fractions that each approach $1$; the
 third is the classic limit $(1-\lambda/n)^n\to e^{-\lambda}$ that defines the
 exponential function; and the last approaches $1$ because $k$ is held fixed.
-The same argument works for any sequence of success probabilities $p_n$ with
-$np_n\to\lambda$, since $(1-p_n)^n\to e^{-\lambda}$ still holds. This result
+The same argument works for any sequence of success probabilities $p\_n$ with
+$np\_n\to\lambda$, since $(1-p\_n)^n\to e^{-\lambda}$ still holds. This result
 is known as the *law of rare events*, and the surviving factors give the
 *Poisson* pmf with rate $\lambda\gt 0$:
 
@@ -295,7 +295,7 @@ $$
 We write $X\sim\mathrm{Poisson}(\lambda)$. Whenever a count arises from many
 independent opportunities, each individually unlikely, with a fixed expected
 total $\lambda$, the Poisson distribution appears. Its probabilities sum to one
-immediately from the Taylor series $\sum_{k\ge0}\lambda^k/k!=e^{\lambda}$.
+immediately from the Taylor series $\sum\_{k\ge0}\lambda^k/k!=e^{\lambda}$.
 
 **Mean and variance.** We can read both moments directly from the pmf. In the
 sum for $\mathbb{E}[X]$, the $k=0$ term vanishes, the factor $k$ cancels
@@ -303,9 +303,9 @@ against $k!$, and shifting the index to $j=k-1$ leaves the total probability
 of a Poisson variable:
 
 $$
-\mathbb{E}[X] = \sum_{k\ge1} k\\,\frac{e^{-\lambda}\lambda^k}{k!}
-= \lambda\sum_{k\ge1}\frac{e^{-\lambda}\lambda^{k-1}}{(k-1)!}
-= \lambda\sum_{j\ge0}\frac{e^{-\lambda}\lambda^{j}}{j!} = \lambda .
+\mathbb{E}[X] = \sum\_{k\ge1} k\\,\frac{e^{-\lambda}\lambda^k}{k!}
+= \lambda\sum\_{k\ge1}\frac{e^{-\lambda}\lambda^{k-1}}{(k-1)!}
+= \lambda\sum\_{j\ge0}\frac{e^{-\lambda}\lambda^{j}}{j!} = \lambda .
 $$
 
 Applying the exact same trick to $k(k-1)$ yields
@@ -366,7 +366,7 @@ The simulated counts have both mean and variance right around $4$.
 **The binomial-to-Poisson limit.** How quickly does $\mathrm{Binomial}(n,4/n)$
 converge to $\mathrm{Poisson}(4)$? Let us overlay their pmfs and measure the
 discrepancy using the *total-variation distance*,
-$\tfrac12\sum_k|P_{\mathrm{Bin}}(k)-P_{\mathrm{Poi}}(k)|$, which equals the
+$\tfrac12\sum\_k|P\_{\mathrm{Bin}}(k)-P\_{\mathrm{Poi}}(k)|$, which equals the
 largest difference between the probabilities that the two distributions assign
 to any event.
 
@@ -395,11 +395,11 @@ from a vocabulary, chooses among more than two outcomes. The categorical
 distribution is simply a $K$-sided coin.
 
 A *categorical* random variable takes values in $\\{1,\dots,K\\}$ with
-probabilities specified by a vector $\mathbf p=(p_1,\dots,p_K)$, where
-$p_k\ge0$ and $\sum_k p_k=1$:
+probabilities specified by a vector $\mathbf p=(p\_1,\dots,p\_K)$, where
+$p\_k\ge0$ and $\sum\_k p\_k=1$:
 
 $$
-P(X=k) = p_k .
+P(X=k) = p\_k .
 $$
 
 <p align="right">(36.3.5)</p>
@@ -408,11 +408,11 @@ $$
 
 When $K=2$, this reduces to the Bernoulli distribution. In neural networks, we
 rarely predict probabilities directly; instead, the network outputs
-unconstrained real scores $z_1,\dots,z_K$ called *logits*, and converts them
+unconstrained real scores $z\_1,\dots,z\_K$ called *logits*, and converts them
 into a categorical distribution via the *softmax* function:
 
 $$
-p_k = \frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}} .
+p\_k = \frac{e^{z\_k}}{\sum\_{j=1}^{K} e^{z\_j}} .
 $$
 
 <p align="right">(36.3.6)</p>
@@ -423,21 +423,21 @@ Exponentiating guarantees that every entry is positive, and dividing by the
 sum ensures they add to one. For example, the logits $\mathbf z=(2,1,0.1,-1)$
 produce $\mathbf p\approx(0.638,0.235,0.095,0.032)$. Writing the true class as
 a one-hot vector $\mathbf y$, the negative log-probability assigned to the
-observed label is $-\log p_y=-\sum_k y_k\log p_k$, which is the *softmax
+observed label is $-\log p\_y=-\sum\_k y\_k\log p\_k$, which is the *softmax
 cross-entropy* loss of [The Cross-Entropy Loss](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax-regression-loss-func). Just as
 binary cross-entropy fits a Bernoulli distribution, softmax cross-entropy fits
 a categorical distribution to each label.
 
 **The discrete uniform.** The simplest categorical distribution gives every
-outcome the same probability. On $\\{1,\dots,n\\}$ with $p_k=1/n$, this is the
+outcome the same probability. On $\\{1,\dots,n\\}$ with $p\_k=1/n$, this is the
 *discrete uniform* distribution $\mathrm{Unif}\\{1,\dots,n\\}$: a fair die, or an
 index drawn uniformly at random. Its mean and variance follow from the standard
-sums $\sum_{i=1}^n i=\tfrac{n(n+1)}2$ and
-$\sum_{i=1}^n i^2=\tfrac{n(n+1)(2n+1)}6$:
+sums $\sum\_{i=1}^n i=\tfrac{n(n+1)}2$ and
+$\sum\_{i=1}^n i^2=\tfrac{n(n+1)(2n+1)}6$:
 
 $$
 \begin{aligned}
-\mathbb{E}[X] &= \frac1n\sum_{i=1}^n i = \frac{n+1}{2}, \\
+\mathbb{E}[X] &= \frac1n\sum\_{i=1}^n i = \frac{n+1}{2}, \\
 \textrm{Var}(X) &= \frac{(n+1)(2n+1)}{6} - \frac{(n+1)^2}{4} \\
 &= \frac{(n+1)\bigl(2(2n+1)-3(n+1)\bigr)}{12} = \frac{n^2-1}{12}.
 \end{aligned}
@@ -450,11 +450,11 @@ the mean is $3.5$ and the variance is $35/12\approx2.92$.
 **The multinomial.** Just as repeating a Bernoulli trial $n$ times yields the
 binomial, drawing $n$ independent samples from a categorical distribution and
 tallying how often each class appears yields the *multinomial* distribution.
-The count vector $\mathbf x=(x_1,\dots,x_K)$, constrained by $\sum_k x_k=n$,
+The count vector $\mathbf x=(x\_1,\dots,x\_K)$, constrained by $\sum\_k x\_k=n$,
 has pmf
 
 $$
-P(\mathbf x) = \frac{n!}{x_1!\cdots x_K!}\\,\prod_{k=1}^{K} p_k^{x_k}.
+P(\mathbf x) = \frac{n!}{x\_1!\cdots x\_K!}\\,\prod\_{k=1}^{K} p\_k^{x\_k}.
 $$
 
 <p align="right">(36.3.7)</p>
@@ -464,10 +464,10 @@ $$
 As with the binomial, the leading multinomial coefficient counts the number of
 orderings of $n$ draws that yield the counts $\mathbf x$, and the product gives
 the probability of any single ordering. For $K=2$, the coefficient reduces to
-$\binom{n}{x_1}$ and we recover the binomial ($13!/(9!\\,4!)=715$). Looking at
+$\binom{n}{x\_1}$ and we recover the binomial ($13!/(9!\\,4!)=715$). Looking at
 any single class $k$ in isolation, each draw either lands in class $k$ or does
-not, so $x_k\sim\mathrm{Binomial}(n,p_k)$ with $\mathbb{E}[x_k]=np_k$ and
-$\textrm{Var}(x_k)=np_k(1-p_k)$. Across all classes jointly, the count vector
+not, so $x\_k\sim\mathrm{Binomial}(n,p\_k)$ with $\mathbb{E}[x\_k]=np\_k$ and
+$\textrm{Var}(x\_k)=np\_k(1-p\_k)$. Across all classes jointly, the count vector
 has mean $n\mathbf p$ and covariance matrix
 $n\bigl(\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top\bigr)$, derived
 in exercise [Covariance of the multinomial](#ex_mdl-distributions-multinomial-covariance). Notice that
@@ -513,7 +513,7 @@ minute, so $P(\text{wait}\gt 1)=P(N=0)=e^{-4}\approx0.018$, the Poisson
 probability we already computed. Figure: One stream of requests arriving at an average rate of four per…
 illustrates how both distributions describe a single stream of events.
 
-![One stream of requests arriving at an average rate of four per minute, viewed two ways. (a) Event times over three minutes: the unit windows contain $N = 4$, $2$, and $5$ requests, while $T_1$, $T_2$, and $T_3$ are the first three waiting times. (b) The number of requests in a minute follows Poisson$(4)$, so a silent minute has probability $e^{-4}\approx0.018$. (c) The probability that a wait exceeds $t$ minutes is $e^{-4t}$, a straight line on a logarithmic axis; waiting longer than a minute and seeing a silent minute are the same event.](img/mdl-prob-poisson-timeline.svg)
+![One stream of requests arriving at an average rate of four per minute, viewed two ways. (a) Event times over three minutes: the unit windows contain $N = 4$, $2$, and $5$ requests, while $T\_1$, $T\_2$, and $T\_3$ are the first three waiting times. (b) The number of requests in a minute follows Poisson$(4)$, so a silent minute has probability $e^{-4}\approx0.018$. (c) The probability that a wait exceeds $t$ minutes is $e^{-4t}$, a straight line on a logarithmic axis; waiting longer than a minute and seeing a silent minute are the same event.](img/mdl-prob-poisson-timeline.svg)
 
 <a id="fig_mdl-prob-poisson-timeline" name="fig_mdl-prob-poisson-timeline"></a>
 
@@ -550,13 +550,13 @@ same distribution: the gaps between consecutive arrivals are independent
 $\mathrm{Exp}(\lambda)$ random variables.
 
 **Mean and variance.** Two quick integrations by parts give the moments. Using
-$\int_0^\infty u\\,e^{-u}\\,du=[-ue^{-u}]_0^\infty+\int_0^\infty e^{-u}\\,du=1$
+$\int\_0^\infty u\\,e^{-u}\\,du=[-ue^{-u}]\_0^\infty+\int\_0^\infty e^{-u}\\,du=1$
 and
-$\int_0^\infty u^2e^{-u}\\,du=[-u^2e^{-u}]_0^\infty+2\int_0^\infty u\\,e^{-u}\\,du=2$,
+$\int\_0^\infty u^2e^{-u}\\,du=[-u^2e^{-u}]\_0^\infty+2\int\_0^\infty u\\,e^{-u}\\,du=2$,
 the substitution $u=\lambda t$ yields
 
 $$
-\mathbb{E}[T] = \int_0^\infty t\\,\lambda e^{-\lambda t}\\,dt = \frac1\lambda,
+\mathbb{E}[T] = \int\_0^\infty t\\,\lambda e^{-\lambda t}\\,dt = \frac1\lambda,
 \qquad
 \mathbb{E}[T^2] = \frac{2}{\lambda^2},
 \qquad
@@ -590,15 +590,15 @@ marks the boundary of where the model applies. A light bulb whose filament
 wears down with use is more likely to fail in the next hour the older it gets,
 so its lifetime is not exponential.
 
-**The Gamma distribution.** What if we ask for the time $T_k$ until the $k$-th
-request arrives? Since $T_k$ is the sum of $k$ independent exponential waits,
+**The Gamma distribution.** What if we ask for the time $T\_k$ until the $k$-th
+request arrives? Since $T\_k$ is the sum of $k$ independent exponential waits,
 linearity of expectation and independence immediately give its mean $k/\lambda$
 and variance $k/\lambda^2$. Its density also drops straight out of the Poisson
 process: the $k$-th arrival occurs after time $t$ if and only if at most $k-1$
 events occur in $[0,t]$, so
 
 $$
-P(T_k\gt t) = P\bigl(N(t)\le k-1\bigr) = \sum_{j=0}^{k-1} e^{-\lambda t}\frac{(\lambda t)^j}{j!}.
+P(T\_k\gt t) = P\bigl(N(t)\le k-1\bigr) = \sum\_{j=0}^{k-1} e^{-\lambda t}\frac{(\lambda t)^j}{j!}.
 $$
 
 When we differentiate the $j$-th term with respect to $t$, the product rule
@@ -609,13 +609,13 @@ entire sum telescopes, leaving only the first piece of the final ($j=k-1$)
 term:
 
 $$
-p(t) = -\frac{d}{dt}P(T_k\gt t) = \frac{\lambda^k\\,t^{k-1}e^{-\lambda t}}{(k-1)!},
+p(t) = -\frac{d}{dt}P(T\_k\gt t) = \frac{\lambda^k\\,t^{k-1}e^{-\lambda t}}{(k-1)!},
 \qquad t\gt 0 .
 $$
 
 For $k=1$, we recover the exponential density. To extend this family beyond
 integer $k$, we replace $(k-1)!$ with the *Gamma function*
-$\Gamma(z)=\int_0^\infty u^{z-1}e^{-u}\\,du$ for $z\gt 0$. Integration by parts
+$\Gamma(z)=\int\_0^\infty u^{z-1}e^{-u}\\,du$ for $z\gt 0$. Integration by parts
 shows that $\Gamma(z+1)=z\\,\Gamma(z)$, and since $\Gamma(1)=1$, we have
 $\Gamma(n+1)=n!$ for every nonnegative integer $n$. This defines the *Gamma
 distribution* with shape $\alpha\gt 0$ and rate $\beta\gt 0$:
@@ -636,7 +636,7 @@ $\mathbb{E}[T]=\Gamma(\alpha+1)/(\beta\\,\Gamma(\alpha))=\alpha/\beta$ and
 $\textrm{Var}(T)=\alpha/\beta^2$. When $\alpha=k$ and $\beta=\lambda$, these
 match the moments of the $k$-th waiting time. For our web server, the 4th
 request arrives after an average of $1$ minute with standard deviation $0.5$
-minutes, and $P(T_4\gt 1)=P(N(1)\le3)\approx0.43$: in 43% of minutes, fewer than
+minutes, and $P(T\_4\gt 1)=P(N(1)\le3)\approx0.43$: in 43% of minutes, fewer than
 four requests arrive, even though four is the average.
 
 **Sampling.** Recall from [Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables) that the
@@ -670,7 +670,7 @@ print(f'mean wait {gaps.mean():.3f} min,   minutes with at most 3 requests '
 The simulated counts indeed have mean and variance close to $4$. Both the
 fraction of silent minutes and the fraction of waits longer than a minute sit
 right around $e^{-4}$, and the fraction of minutes with at most three requests
-matches the Gamma prediction $P(T_4\gt 1)\approx0.43$. Generating exponential gaps
+matches the Gamma prediction $P(T\_4\gt 1)\approx0.43$. Generating exponential gaps
 reproduces Poisson counts.
 
 #### Uniform <a id="uniform" name="uniform"></a>
@@ -696,9 +696,9 @@ variance, it is cleaner to center the interval at its midpoint so that it runs
 from $-c$ to $c$ with $c=\tfrac{b-a}2$:
 
 $$
-\mathbb{E}[X] = \int_a^b \frac{x}{b-a}\\,dx = \frac{b^2-a^2}{2(b-a)} = \frac{a+b}{2},
+\mathbb{E}[X] = \int\_a^b \frac{x}{b-a}\\,dx = \frac{b^2-a^2}{2(b-a)} = \frac{a+b}{2},
 \qquad
-\textrm{Var}(X) = \int_{-c}^{c} \frac{y^2}{2c}\\,dy = \frac{c^2}{3} = \frac{(b-a)^2}{12}.
+\textrm{Var}(X) = \int\_{-c}^{c} \frac{y^2}{2c}\\,dy = \frac{c^2}{3} = \frac{(b-a)^2}{12}.
 $$
 
 In particular, $U(0,1)$ has mean $\tfrac12$ and variance $\tfrac1{12}$, while
@@ -770,8 +770,8 @@ earliest form of the central limit theorem.
 **The normalizer.** To determine the constant $C$, we use the fact that the
 probabilities must sum to one. Since integer counts are spaced $1$ apart, the
 sum of the bell over all $k$ is closely approximated by the integral
-$e^C\int_{-\infty}^\infty e^{-x^2/(2npq)}\\,dx$. Everything therefore reduces to
-evaluating $I=\int_{-\infty}^\infty e^{-x^2/2}\\,dx$. At first glance this
+$e^C\int\_{-\infty}^\infty e^{-x^2/(2npq)}\\,dx$. Everything therefore reduces to
+evaluating $I=\int\_{-\infty}^\infty e^{-x^2/2}\\,dx$. At first glance this
 integral looks hopeless, because $e^{-x^2/2}$ has no elementary antiderivative.
 The classic trick is to compute $I^2$ instead: as a double integral over the
 plane, switching to polar coordinates $x=r\cos\theta$, $y=r\sin\theta$ with
@@ -779,16 +779,16 @@ area element $dx\\,dy=r\\,dr\\,d\theta$ makes the integrand elementary:
 
 $$
 \begin{aligned}
-I^2 &= \int_{-\infty}^{\infty}\\!\int_{-\infty}^{\infty} e^{-(x^2+y^2)/2}\\,dx\\,dy
-= \int_0^{2\pi}\\!\\!\int_0^\infty e^{-r^2/2}\\,r\\,dr\\,d\theta \\
-&= 2\pi\\,\Bigl[-e^{-r^2/2}\Bigr]_0^\infty = 2\pi .
+I^2 &= \int\_{-\infty}^{\infty}\\!\int\_{-\infty}^{\infty} e^{-(x^2+y^2)/2}\\,dx\\,dy
+= \int\_0^{2\pi}\\!\\!\int\_0^\infty e^{-r^2/2}\\,r\\,dr\\,d\theta \\
+&= 2\pi\\,\Bigl[-e^{-r^2/2}\Bigr]\_0^\infty = 2\pi .
 \end{aligned}
 $$
 
 Hence $I=\sqrt{2\pi}$. The extra factor of $r$ from the polar Jacobian gives
 $r\\,e^{-r^2/2}$ the elementary antiderivative $-e^{-r^2/2}$, which
 $e^{-x^2/2}$ alone lacks. Changing variables via $x=\sqrt{npq}\\,u$ then gives
-$\int_{-\infty}^\infty e^{-x^2/(2npq)}\\,dx=\sqrt{2\pi npq}$, fixing
+$\int\_{-\infty}^\infty e^{-x^2/(2npq)}\\,dx=\sqrt{2\pi npq}$, fixing
 $e^C=1/\sqrt{2\pi npq}$ and leaving
 
 $$
@@ -834,9 +834,9 @@ $I=\sqrt{2\pi}$, and its mean is $0$ by symmetry around the origin. For the
 variance, integrating by parts with $u=x$ and $dv=x\\,e^{-x^2/2}\\,dx$ gives
 
 $$
-\int_{-\infty}^{\infty} x^2\\,\frac{e^{-x^2/2}}{\sqrt{2\pi}}\\,dx
-= \frac{1}{\sqrt{2\pi}}\Bigl(\bigl[-x\\,e^{-x^2/2}\bigr]_{-\infty}^{\infty}
-+ \int_{-\infty}^{\infty} e^{-x^2/2}\\,dx\Bigr) = 0 + 1 = 1 .
+\int\_{-\infty}^{\infty} x^2\\,\frac{e^{-x^2/2}}{\sqrt{2\pi}}\\,dx
+= \frac{1}{\sqrt{2\pi}}\Bigl(\bigl[-x\\,e^{-x^2/2}\bigr]\_{-\infty}^{\infty}
++ \int\_{-\infty}^{\infty} e^{-x^2/2}\\,dx\Bigr) = 0 + 1 = 1 .
 $$
 
 Thus the standard Gaussian has variance $1$. Shifting $Y$ by $\mu$ and scaling
@@ -860,14 +860,14 @@ the width of the bell.
 
 **The central limit theorem.** Looking back at our derivation, surprisingly
 little about coin flips entered the final shape beyond their mean and variance.
-In fact, the general theorem needs nothing else. Let $X_1,X_2,\dots$ be
+In fact, the general theorem needs nothing else. Let $X\_1,X\_2,\dots$ be
 independent and identically distributed random variables with mean $\mu$ and
-finite variance $0\lt \sigma^2\lt \infty$, and let $S_n=\sum_{i=1}^n X_i$. Then for
+finite variance $0\lt \sigma^2\lt \infty$, and let $S\_n=\sum\_{i=1}^n X\_i$. Then for
 every real number $y$,
 
 $$
-\lim_{n\to\infty} P\Bigl(\frac{S_n-n\mu}{\sigma\sqrt n}\le y\Bigr) = \Phi(y)
-= \int_{-\infty}^{y}\phi(u)\\,du .
+\lim\_{n\to\infty} P\Bigl(\frac{S\_n-n\mu}{\sigma\sqrt n}\le y\Bigr) = \Phi(y)
+= \int\_{-\infty}^{y}\phi(u)\\,du .
 $$
 
 <p align="right">(36.3.12)</p>
@@ -959,9 +959,9 @@ $$
 as $y\sim\mathrm{Laplace}(\hat y,b)$, its negative log-probability is
 $-\log p(y)=|y-\hat y|/b+\log 2b$, which is the absolute error up to scaling
 and a constant. Used as a prior over model weights, the Laplace density yields
-the $\ell_1$ penalty $\\|\mathbf w\\|_1$ of the LASSO (Tibshirani, 1996).
-Moreover, when fitting a location parameter $\mu$ to data $x_1,\dots,x_m$,
-maximizing the Laplace probability minimizes $\sum_i|x_i-\mu|$, which is
+the $\ell\_1$ penalty $\\|\mathbf w\\|\_1$ of the LASSO (Tibshirani, 1996).
+Moreover, when fitting a location parameter $\mu$ to data $x\_1,\dots,x\_m$,
+maximizing the Laplace probability minimizes $\sum\_i|x\_i-\mu|$, which is
 achieved at the sample median. Whereas a single corrupted point can drag the
 sample mean arbitrarily far, it shifts the median by at most one rank.
 
@@ -1033,7 +1033,7 @@ What geometry do these contours have?
 
 **The running example by hand.** Take $\boldsymbol\mu=\mathbf 0$ and rotate
 the coordinate axes by $45^\circ$ into the sum and difference coordinates
-$u=(x_1+x_2)/\sqrt2$ and $w=(x_1-x_2)/\sqrt2$. Their variances and covariance
+$u=(x\_1+x\_2)/\sqrt2$ and $w=(x\_1-x\_2)/\sqrt2$. Their variances and covariance
 follow directly from the entries of $\boldsymbol\Sigma$:
 
 $$
@@ -1045,39 +1045,39 @@ $$
 $$
 
 In these rotated coordinates, the covariance matrix is diagonal. The new axes
-are simply the eigenvectors $\mathbf v_1=(1,1)/\sqrt2$ and
-$\mathbf v_2=(1,-1)/\sqrt2$ of $\boldsymbol\Sigma$, with eigenvalues
-$\gamma_1=3$ and $\gamma_2=1$ (indeed,
-$\boldsymbol\Sigma\mathbf v_1=(3,3)/\sqrt2=3\mathbf v_1$).
+are simply the eigenvectors $\mathbf v\_1=(1,1)/\sqrt2$ and
+$\mathbf v\_2=(1,-1)/\sqrt2$ of $\boldsymbol\Sigma$, with eigenvalues
+$\gamma\_1=3$ and $\gamma\_2=1$ (indeed,
+$\boldsymbol\Sigma\mathbf v\_1=(3,3)/\sqrt2=3\mathbf v\_1$).
 
 **The general case.** By the spectral theorem, every symmetric matrix admits an
 orthonormal basis of eigenvectors,
-$\boldsymbol\Sigma=\mathbf V\mathrm{diag}(\gamma_1,\dots,\gamma_d)\mathbf V^\top$
+$\boldsymbol\Sigma=\mathbf V\mathrm{diag}(\gamma\_1,\dots,\gamma\_d)\mathbf V^\top$
 with $\mathbf V^\top\mathbf V=\mathbf I$, and positive definiteness ensures
-that every eigenvalue satisfies $\gamma_i\gt 0$. Passing to the eigen-coordinates
+that every eigenvalue satisfies $\gamma\_i\gt 0$. Passing to the eigen-coordinates
 $\mathbf u=\mathbf V^\top(\mathbf x-\boldsymbol\mu)$ turns the quadratic form
 into a simple weighted sum of squares:
 
 $$
 (\mathbf x-\boldsymbol\mu)^\top\boldsymbol\Sigma^{-1}(\mathbf x-\boldsymbol\mu)
-= \mathbf u^\top\mathrm{diag}(\gamma_1^{-1},\dots,\gamma_d^{-1})\\,\mathbf u
-= \sum_{i=1}^d \frac{u_i^2}{\gamma_i}.
+= \mathbf u^\top\mathrm{diag}(\gamma\_1^{-1},\dots,\gamma\_d^{-1})\\,\mathbf u
+= \sum\_{i=1}^d \frac{u\_i^2}{\gamma\_i}.
 $$
 
 The level set where this sum equals $r^2$ is an ellipsoid aligned with the
-eigenvectors $\mathbf v_i$, with half-axis lengths $r\sqrt{\gamma_i}$. Thus the
+eigenvectors $\mathbf v\_i$, with half-axis lengths $r\sqrt{\gamma\_i}$. Thus the
 contours of any multivariate Gaussian are ellipsoids whose principal axes are
 the eigenvectors of $\boldsymbol\Sigma$, stretched in proportion to the
-standard deviations $\sqrt{\gamma_i}$. For our running example, they are
+standard deviations $\sqrt{\gamma\_i}$. For our running example, they are
 ellipses tilted at $45^\circ$ with axis ratio $\sqrt3:1$
 (Figure: The running bivariate Gaussian with covariance $\boldsymbol{\Sigma}$…, left). Because
-$|\boldsymbol\Sigma|=\prod_i\gamma_i$, the density also splits in $\mathbf u$
+$|\boldsymbol\Sigma|=\prod\_i\gamma\_i$, the density also splits in $\mathbf u$
 into a product of $d$ one-dimensional Gaussians: along the eigenvector
-directions, the coordinates are independent with variances $\gamma_i$. In the
+directions, the coordinates are independent with variances $\gamma\_i$. In the
 special case $\boldsymbol\Sigma=\sigma^2\mathbf I$, the contours are spheres
 and the original coordinates are already independent.
 
-![The running bivariate Gaussian with covariance $\boldsymbol{\Sigma}$ having rows $(2, 1)$ and $(1, 2)$. (a) 400 samples and three density contours on which the quadratic form in the exponent equals $1$, $4$, and $9$. The ellipse axes lie along the eigenvectors of $\boldsymbol{\Sigma}$ with half-lengths proportional to $\sqrt{\gamma_1} = \sqrt{3}$ and $\sqrt{\gamma_2} = 1$; the arrows $\mathbf{v}_1$ and $\mathbf{v}_2$ reach the middle contour. (b) Observing $x_2 = 2$ slices the density along the dashed line, yielding the conditional density $\mathcal{N}(1, \frac{3}{2})$ for $x_1$. Across all slices, the conditional means lie along $x_1 = x_2/2$, and the conditional variance stays fixed at $3/2$.](img/mdl-prob-mvn-contours.svg)
+![The running bivariate Gaussian with covariance $\boldsymbol{\Sigma}$ having rows $(2, 1)$ and $(1, 2)$. (a) 400 samples and three density contours on which the quadratic form in the exponent equals $1$, $4$, and $9$. The ellipse axes lie along the eigenvectors of $\boldsymbol{\Sigma}$ with half-lengths proportional to $\sqrt{\gamma\_1} = \sqrt{3}$ and $\sqrt{\gamma\_2} = 1$; the arrows $\mathbf{v}\_1$ and $\mathbf{v}\_2$ reach the middle contour. (b) Observing $x\_2 = 2$ slices the density along the dashed line, yielding the conditional density $\mathcal{N}(1, \frac{3}{2})$ for $x\_1$. Across all slices, the conditional means lie along $x\_1 = x\_2/2$, and the conditional variance stays fixed at $3/2$.](img/mdl-prob-mvn-contours.svg)
 
 <a id="fig_mdl-prob-mvn-contours" name="fig_mdl-prob-mvn-contours"></a>
 
@@ -1113,14 +1113,14 @@ equals $\mathbf A\\,\mathbb{E}[(\mathbf x-\boldsymbol\mu)(\mathbf x-\boldsymbol\
 transformed density is Gaussian. By the change-of-variables formula of
 [Section 36.2](33_chapter_mdl-probability-statistics-02-joint-distributions-and-transformations.md#sec_mdl-joint-distributions), the density of
 $\mathbf y=\mathbf A\mathbf x+\mathbf b$ is
-$p_{\mathbf y}(\mathbf y)=p_{\mathbf x}(\mathbf A^{-1}(\mathbf y-\mathbf b))/|\det\mathbf A|$.
+$p\_{\mathbf y}(\mathbf y)=p\_{\mathbf x}(\mathbf A^{-1}(\mathbf y-\mathbf b))/|\det\mathbf A|$.
 Setting $\mathbf c=\mathbf y-\mathbf A\boldsymbol\mu-\mathbf b$, the exponent
 rewrites as
 $-\tfrac12\mathbf c^\top\mathbf A^{-\top}\boldsymbol\Sigma^{-1}\mathbf A^{-1}\mathbf c
 =-\tfrac12\mathbf c^\top(\mathbf A\boldsymbol\Sigma\mathbf A^\top)^{-1}\mathbf c$,
 while the normalizing factor satisfies
 $|\det\mathbf A|\\,|\boldsymbol\Sigma|^{1/2}=|\mathbf A\boldsymbol\Sigma\mathbf A^\top|^{1/2}$.
-Thus $p_{\mathbf y}$ is the Gaussian density with the claimed mean and
+Thus $p\_{\mathbf y}$ is the Gaussian density with the claimed mean and
 covariance. $\blacksquare$
 
 Invertibility is necessary here. If
@@ -1128,12 +1128,12 @@ $\mathbf A=\left(\begin{smallmatrix}1&1\\\\1&1\end{smallmatrix}\right)$, the
 two output coordinates are always identical and
 $\mathbf A\boldsymbol\Sigma\mathbf A^\top=\left(\begin{smallmatrix}6&6\\\\6&6\end{smallmatrix}\right)$
 is singular. The resulting random vector lives entirely along the line
-$y_1=y_2$ and has no two-dimensional density in the plane.
+$y\_1=y\_2$ and has no two-dimensional density in the plane.
 
 **Sampling by a matrix factor.** How do we draw from
 $\mathcal N(\boldsymbol\mu,\boldsymbol\Sigma)$ when our random number generator
 only produces independent standard normals? Stack $d$ independent draws into
-$\mathbf z\sim\mathcal N(\mathbf 0,\mathbf I_d)$, whose joint density is the
+$\mathbf z\sim\mathcal N(\mathbf 0,\mathbf I\_d)$, whose joint density is the
 product of $d$ copies of $\phi$. For any square matrix $\mathbf L$ satisfying
 $\mathbf L\mathbf L^\top=\boldsymbol\Sigma$, $\mathbf L$ is necessarily
 invertible (since $\boldsymbol\Sigma$ is positive definite), and our
@@ -1151,12 +1151,12 @@ compute is the *Cholesky factor*: every symmetric positive definite matrix
 admits a unique decomposition $\boldsymbol\Sigma=\mathbf L\mathbf L^\top$ where
 $\mathbf L$ is lower triangular with positive diagonal entries. For our running
 example, matching entries of $\mathbf L\mathbf L^\top$ to $\boldsymbol\Sigma$
-one by one gives $L_{11}=\sqrt2$, then $L_{21}=\Sigma_{21}/L_{11}=1/\sqrt2$,
-and finally $L_{22}=\sqrt{\Sigma_{22}-L_{21}^2}=\sqrt{3/2}$; indeed,
-$L_{21}^2+L_{22}^2=\tfrac12+\tfrac32=2$.
+one by one gives $L\_{11}=\sqrt2$, then $L\_{21}=\Sigma\_{21}/L\_{11}=1/\sqrt2$,
+and finally $L\_{22}=\sqrt{\Sigma\_{22}-L\_{21}^2}=\sqrt{3/2}$; indeed,
+$L\_{21}^2+L\_{22}^2=\tfrac12+\tfrac32=2$.
 
 Any other square-root factor works equally well, such as the eigen-factor
-$\mathbf V\mathrm{diag}(\sqrt{\gamma_1},\dots,\sqrt{\gamma_d})$.
+$\mathbf V\mathrm{diag}(\sqrt{\gamma\_1},\dots,\sqrt{\gamma\_d})$.
 As exercise [Two factors of one covariance](#ex_mdl-distributions-two-factors) shows, any two factors of
 the same $\boldsymbol\Sigma$ differ only by an orthogonal matrix. In practice,
 library samplers differ: many use the Cholesky factor, whereas NumPy's
@@ -1186,49 +1186,49 @@ close to $1$ and $3$.
 #### Conditioning <a id="subsec_mdl-mvn-conditioning" name="subsec_mdl-mvn-conditioning"></a>
 
 Frequently we observe some coordinates of a Gaussian vector and want to infer
-the rest. In our running example, if we observe $x_2=2$, where should we expect
-$x_1$ to lie? Partition the vector into two blocks
-$\mathbf x=(\mathbf x_1,\mathbf x_2)$ and partition its mean and covariance
+the rest. In our running example, if we observe $x\_2=2$, where should we expect
+$x\_1$ to lie? Partition the vector into two blocks
+$\mathbf x=(\mathbf x\_1,\mathbf x\_2)$ and partition its mean and covariance
 conformably:
 
 $$
-\boldsymbol\mu = \begin{pmatrix}\boldsymbol\mu_1\\\\\\boldsymbol\mu_2\end{pmatrix},
+\boldsymbol\mu = \begin{pmatrix}\boldsymbol\mu\_1\\\\\\boldsymbol\mu\_2\end{pmatrix},
 \qquad
-\boldsymbol\Sigma = \begin{pmatrix}\boldsymbol\Sigma_{11} & \boldsymbol\Sigma_{12}\\
-\boldsymbol\Sigma_{21} & \boldsymbol\Sigma_{22}\end{pmatrix}.
+\boldsymbol\Sigma = \begin{pmatrix}\boldsymbol\Sigma\_{11} & \boldsymbol\Sigma\_{12}\\
+\boldsymbol\Sigma\_{21} & \boldsymbol\Sigma\_{22}\end{pmatrix}.
 $$
 
 The trick behind Gaussian conditioning is geometric and clean: subtract from
-$\mathbf x_1$ the linear prediction of $\mathbf x_1$ based on $\mathbf x_2$.
-What remains is a residual that carries zero information about $\mathbf x_2$.
+$\mathbf x\_1$ the linear prediction of $\mathbf x\_1$ based on $\mathbf x\_2$.
+What remains is a residual that carries zero information about $\mathbf x\_2$.
 
 **Proposition (residual and marginal).** Let
-$\mathbf B=\boldsymbol\Sigma_{12}\boldsymbol\Sigma_{22}^{-1}$. Then the
-residual $\mathbf r=\mathbf x_1-\mathbf B\mathbf x_2$ is independent of
-$\mathbf x_2$, and the marginal distribution of the second block is
-$\mathbf x_2\sim\mathcal N(\boldsymbol\mu_2,\boldsymbol\Sigma_{22})$.
+$\mathbf B=\boldsymbol\Sigma\_{12}\boldsymbol\Sigma\_{22}^{-1}$. Then the
+residual $\mathbf r=\mathbf x\_1-\mathbf B\mathbf x\_2$ is independent of
+$\mathbf x\_2$, and the marginal distribution of the second block is
+$\mathbf x\_2\sim\mathcal N(\boldsymbol\mu\_2,\boldsymbol\Sigma\_{22})$.
 
-**Proof.** Because $\boldsymbol\Sigma_{22}$ is a principal diagonal block of a
+**Proof.** Because $\boldsymbol\Sigma\_{22}$ is a principal diagonal block of a
 positive definite matrix, it is positive definite and hence invertible. By
-construction, the residual is uncorrelated with $\mathbf x_2$:
-$\textrm{Cov}(\mathbf r,\mathbf x_2)=\boldsymbol\Sigma_{12}-\mathbf B\boldsymbol\Sigma_{22}=\mathbf 0$.
-The linear map $\mathbf x\mapsto(\mathbf r,\mathbf x_2)$ corresponds to the
+construction, the residual is uncorrelated with $\mathbf x\_2$:
+$\textrm{Cov}(\mathbf r,\mathbf x\_2)=\boldsymbol\Sigma\_{12}-\mathbf B\boldsymbol\Sigma\_{22}=\mathbf 0$.
+The linear map $\mathbf x\mapsto(\mathbf r,\mathbf x\_2)$ corresponds to the
 square block matrix
 $\left(\begin{smallmatrix}\mathbf I&-\mathbf B\\\\\\mathbf 0&\mathbf I\end{smallmatrix}\right)$,
-whose determinant is $1$, so $(\mathbf r,\mathbf x_2)$ is jointly Gaussian by
+whose determinant is $1$, so $(\mathbf r,\mathbf x\_2)$ is jointly Gaussian by
 our proposition on invertible linear maps. Since its off-diagonal covariance
-blocks vanish ($\textrm{Cov}(\mathbf r,\mathbf x_2)=\mathbf 0$), its covariance
+blocks vanish ($\textrm{Cov}(\mathbf r,\mathbf x\_2)=\mathbf 0$), its covariance
 matrix is block diagonal. Consequently, the inverse covariance is block
 diagonal as well, the quadratic form in the exponent splits cleanly into a
-function of $\mathbf r$ plus a function of $\mathbf x_2$, and the determinant
+function of $\mathbf r$ plus a function of $\mathbf x\_2$, and the determinant
 factors into the product of the two block determinants. The joint density
 therefore factors into a Gaussian density in $\mathbf r$ times a Gaussian
-density in $\mathbf x_2$: the two blocks are independent, and $\mathbf x_2$ has
-mean $\boldsymbol\mu_2$ and covariance $\boldsymbol\Sigma_{22}$.
+density in $\mathbf x\_2$: the two blocks are independent, and $\mathbf x\_2$ has
+mean $\boldsymbol\mu\_2$ and covariance $\boldsymbol\Sigma\_{22}$.
 $\blacksquare$
 
 The entire proof turns on choosing $\mathbf B$ to make the residual
-uncorrelated with $\mathbf x_2$. As a bonus, the second claim proves that any
+uncorrelated with $\mathbf x\_2$. As a bonus, the second claim proves that any
 marginal subvector of a Gaussian vector is itself Gaussian (for the first
 block, simply swap the block order, which is an invertible linear map). That
 immediately settles the rectangular linear maps we postponed earlier.
@@ -1240,19 +1240,19 @@ Indeed, we can augment $\mathbf A$ with $d-m$ additional rows to form an
 invertible $d\times d$ matrix; its image of $\mathbf x$ is Gaussian, and
 $\mathbf A\mathbf x+\mathbf b$ is simply the first block of that image.
 
-Conditioning on $\mathbf x_2$ is now effortless. Because
-$\mathbf x_1=\mathbf r+\mathbf B\mathbf x_2$ and $\mathbf r$ is independent of
-$\mathbf x_2$, fixing $\mathbf x_2$ merely shifts the Gaussian variable
-$\mathbf r$ by the known vector $\mathbf B\mathbf x_2$. The residual has mean
-$\boldsymbol\mu_1-\mathbf B\boldsymbol\mu_2$ and covariance
-$\boldsymbol\Sigma_{11}-\mathbf B\boldsymbol\Sigma_{21}-\boldsymbol\Sigma_{12}\mathbf B^\top+\mathbf B\boldsymbol\Sigma_{22}\mathbf B^\top$,
-which equals $\boldsymbol\Sigma_{11}-\boldsymbol\Sigma_{12}\boldsymbol\Sigma_{22}^{-1}\boldsymbol\Sigma_{21}$,
-so $\mathbf x_1\mid\mathbf x_2$ is Gaussian with parameters
+Conditioning on $\mathbf x\_2$ is now effortless. Because
+$\mathbf x\_1=\mathbf r+\mathbf B\mathbf x\_2$ and $\mathbf r$ is independent of
+$\mathbf x\_2$, fixing $\mathbf x\_2$ merely shifts the Gaussian variable
+$\mathbf r$ by the known vector $\mathbf B\mathbf x\_2$. The residual has mean
+$\boldsymbol\mu\_1-\mathbf B\boldsymbol\mu\_2$ and covariance
+$\boldsymbol\Sigma\_{11}-\mathbf B\boldsymbol\Sigma\_{21}-\boldsymbol\Sigma\_{12}\mathbf B^\top+\mathbf B\boldsymbol\Sigma\_{22}\mathbf B^\top$,
+which equals $\boldsymbol\Sigma\_{11}-\boldsymbol\Sigma\_{12}\boldsymbol\Sigma\_{22}^{-1}\boldsymbol\Sigma\_{21}$,
+so $\mathbf x\_1\mid\mathbf x\_2$ is Gaussian with parameters
 
 $$
 \begin{aligned}
-\boldsymbol\mu_{1\mid 2} &= \boldsymbol\mu_1 + \boldsymbol\Sigma_{12}\boldsymbol\Sigma_{22}^{-1}(\mathbf x_2-\boldsymbol\mu_2), \\
-\boldsymbol\Sigma_{1\mid 2} &= \boldsymbol\Sigma_{11} - \boldsymbol\Sigma_{12}\boldsymbol\Sigma_{22}^{-1}\boldsymbol\Sigma_{21}.
+\boldsymbol\mu\_{1\mid 2} &= \boldsymbol\mu\_1 + \boldsymbol\Sigma\_{12}\boldsymbol\Sigma\_{22}^{-1}(\mathbf x\_2-\boldsymbol\mu\_2), \\
+\boldsymbol\Sigma\_{1\mid 2} &= \boldsymbol\Sigma\_{11} - \boldsymbol\Sigma\_{12}\boldsymbol\Sigma\_{22}^{-1}\boldsymbol\Sigma\_{21}.
 \end{aligned}
 $$
 
@@ -1261,30 +1261,30 @@ $$
 <a id="eq_mdl-mvn_conditional" name="eq_mdl-mvn_conditional"></a>
 
 Two features of [Eq. 36.3.15](#eq_mdl-mvn_conditional) stand out: the conditional mean
-is an affine function of the observed block $\mathbf x_2$, and the conditional
+is an affine function of the observed block $\mathbf x\_2$, and the conditional
 covariance does not depend on the observed value at all. In our running
-example, $\mathbf B=\tfrac12$, so observing $x_2=2$ gives conditional mean
+example, $\mathbf B=\tfrac12$, so observing $x\_2=2$ gives conditional mean
 $\tfrac12\cdot2=1$ and conditional variance $2-1\cdot\tfrac12\cdot1=\tfrac32$.
-Thus $x_1\mid x_2=2\sim\mathcal N(1,\tfrac32)$, matching the horizontal slice at $x_2=2$
+Thus $x\_1\mid x\_2=2\sim\mathcal N(1,\tfrac32)$, matching the horizontal slice at $x\_2=2$
 shown in Figure: The running bivariate Gaussian with covariance $\boldsymbol{\Sigma}$… (right).
 
 Notice how $\mathbf B$ is the linear regression matrix predicting
-$\mathbf x_1$ from $\mathbf x_2$: the multiple of $\mathbf x_2$ whose
+$\mathbf x\_1$ from $\mathbf x\_2$: the multiple of $\mathbf x\_2$ whose
 subtraction leaves zero correlation. In a multivariate Gaussian, conditional
 expectation *is* linear regression read straight off the covariance matrix.
 Meanwhile, the conditional covariance, known in linear algebra as the *Schur
-complement* of $\boldsymbol\Sigma_{22}$
-([Block Matrices and Low-Rank Updates](30_chapter_mdl-linear-algebra-03-matrices-as-linear-maps.md#subsec_mdl-block-matrices)), never exceeds $\boldsymbol\Sigma_{11}$,
+complement* of $\boldsymbol\Sigma\_{22}$
+([Block Matrices and Low-Rank Updates](30_chapter_mdl-linear-algebra-03-matrices-as-linear-maps.md#subsec_mdl-block-matrices)), never exceeds $\boldsymbol\Sigma\_{11}$,
 because the subtracted term
-$\boldsymbol\Sigma_{12}\boldsymbol\Sigma_{22}^{-1}\boldsymbol\Sigma_{21}$ is
-positive semidefinite. Observing $x_2$ shrinks our uncertainty about $x_1$ from
-variance $2$ down to $\tfrac32$. When $\mathbf x_2$ represents observed values
-of an unknown function and $\mathbf x_1$ its values at new test inputs, this
+$\boldsymbol\Sigma\_{12}\boldsymbol\Sigma\_{22}^{-1}\boldsymbol\Sigma\_{21}$ is
+positive semidefinite. Observing $x\_2$ shrinks our uncertainty about $x\_1$ from
+variance $2$ down to $\tfrac32$. When $\mathbf x\_2$ represents observed values
+of an unknown function and $\mathbf x\_1$ its values at new test inputs, this
 formula becomes Gaussian process regression ([Gaussian Processes](39_chapter_gaussian-processes.md#chap_gp)).
 
 A careful reader may object that zero covariance does not in general imply
 independence. That is true, and our proof relied on something stronger: that
-$(\mathbf r,\mathbf x_2)$ is *jointly* Gaussian. Without joint Gaussianity,
+$(\mathbf r,\mathbf x\_2)$ is *jointly* Gaussian. Without joint Gaussianity,
 the conclusion breaks down. For example, let $Z\sim\mathcal N(0,1)$ and let
 $S$ be an independent fair random sign. Then $SZ$ is also marginally
 $\mathcal N(0,1)$ and satisfies
@@ -1292,9 +1292,9 @@ $\textrm{Cov}(SZ,Z)=\mathbb{E}[S]\\,\mathbb{E}[Z^2]=0$, yet $|SZ|=|Z|$, so
 the two variables are strongly dependent.
 
 We can also check Gaussian conditioning directly on our Cholesky samples,
-without using any matrix formula: simply keep the samples whose $x_2$ falls
-within $0.05$ of $2$, inspect the distribution of their $x_1$ values, and check
-the residual $r=x_1-\tfrac12x_2$.
+without using any matrix formula: simply keep the samples whose $x\_2$ falls
+within $0.05$ of $2$, inspect the distribution of their $x\_1$ values, and check
+the residual $r=x\_1-\tfrac12x\_2$.
 
 <a id="mdl-distributions-conditioning" name="mdl-distributions-conditioning"></a>
 
@@ -1306,9 +1306,9 @@ print(f'{near.size} samples with x2 near 2: mean of x1 {near.mean():.2f}, '
       f'variance {near.var(ddof=1):.2f}')
 ```
 
-As predicted, the residual has covariance near $0$ with $x_2$ and variance
+As predicted, the residual has covariance near $0$ with $x\_2$ and variance
 near $\tfrac32$. Roughly four thousand samples fall inside the slice, and their
-$x_1$ values have mean close to $1$ and variance close to $\tfrac32$, matching
+$x\_1$ values have mean close to $1$ and variance close to $\tfrac32$, matching
 $\mathcal N(1,\tfrac32)$.
 
 Two natural questions remain open. First, nearly all of the distributions we
@@ -1330,7 +1330,7 @@ labels.
 | $\mathrm{Bernoulli}(p)$ | $p^x(1-p)^{1-x}$ | $p$ | $p(1-p)$ | one yes/no outcome |
 | $\mathrm{Binomial}(n,p)$ | $\binom nk p^k(1-p)^{n-k}$ | $np$ | $np(1-p)$ | $n$ fixed, independent trials, one $p$ |
 | $\mathrm{Poisson}(\lambda)$ | $\lambda^k e^{-\lambda}/k!$ | $\lambda$ | $\lambda$ | many rare independent chances; mean equals variance |
-| $\mathrm{Categorical}(\mathbf p)$ | $p_k$ | $\mathbf p$ | $\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top$ | one of $K$ outcomes |
+| $\mathrm{Categorical}(\mathbf p)$ | $p\_k$ | $\mathbf p$ | $\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top$ | one of $K$ outcomes |
 | $\mathrm{Multinomial}(n,\mathbf p)$ | [Eq. 36.3.7](#eq_mdl-multinomial_pmf) | $n\mathbf p$ | $n\bigl(\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top\bigr)$ | $n$ fixed, independent draws |
 | $\mathrm{Unif}\\{1,\dots,n\\}$ | $1/n$ | $(n+1)/2$ | $(n^2-1)/12$ | equally likely values |
 | $\mathrm{Exp}(\lambda)$ | $\lambda e^{-\lambda t}$, $t\ge0$ | $1/\lambda$ | $1/\lambda^2$ | constant event rate (no ageing) |
@@ -1440,7 +1440,7 @@ linear regression.
        $$p(x)=\frac{\Gamma\bigl(\frac{\nu+1}{2}\bigr)}{\sqrt{\pi\nu}\\,\Gamma\bigl(\frac{\nu}{2}\bigr)}\Bigl(1+\frac{(x-\mu)^2}{\nu}\Bigr)^{-(\nu+1)/2},$$
 
        *Student's $t$ distribution* with $\nu$ degrees of freedom. *Hint:*
-       $\int_0^\infty\tau^{a-1}e^{-c\tau}\\,d\tau=\Gamma(a)/c^a$ for $a,c\gt 0$.
+       $\int\_0^\infty\tau^{a-1}e^{-c\tau}\\,d\tau=\Gamma(a)/c^a$ for $a,c\gt 0$.
     1. Show that $p(x)$ decays like $|x|^{-(\nu+1)}$, so that
        $\mathbb{E}|X-\mu|^k$ is finite only for $k\lt \nu$. Which distribution
        of [Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables) is the case $\nu=1$?
@@ -1460,16 +1460,16 @@ linear regression.
 1. <a id="ex_mdl-distributions-two-factors" name="ex_mdl-distributions-two-factors"></a>**Two factors of one covariance.** ● Let
    $\boldsymbol\Sigma=\left(\begin{smallmatrix}2&1\\\\1&2\end{smallmatrix}\right)$.
     1. Compute the Cholesky factor $\mathbf L$ by hand, and the eigen-factor
-       $\mathbf M=\mathbf V\mathrm{diag}(\sqrt{\gamma_1},\sqrt{\gamma_2})$
+       $\mathbf M=\mathbf V\mathrm{diag}(\sqrt{\gamma\_1},\sqrt{\gamma\_2})$
        from the eigenvectors and eigenvalues found in the text.
        Verify $\mathbf L\mathbf L^\top=\mathbf M\mathbf M^\top=\boldsymbol\Sigma$.
     1. Show that any two invertible factors with
-       $\mathbf M_1\mathbf M_1^\top=\mathbf M_2\mathbf M_2^\top$ satisfy
-       $\mathbf M_2=\mathbf M_1\mathbf Q$ with $\mathbf Q$ orthogonal (*hint:*
-       set $\mathbf Q=\mathbf M_1^{-1}\mathbf M_2$). What is the distribution
+       $\mathbf M\_1\mathbf M\_1^\top=\mathbf M\_2\mathbf M\_2^\top$ satisfy
+       $\mathbf M\_2=\mathbf M\_1\mathbf Q$ with $\mathbf Q$ orthogonal (*hint:*
+       set $\mathbf Q=\mathbf M\_1^{-1}\mathbf M\_2$). What is the distribution
        of $\mathbf Q\mathbf z$ for $\mathbf z\sim\mathcal N(\mathbf 0,\mathbf I)$?
-       Conclude that $\boldsymbol\mu+\mathbf M_1\mathbf z$ and
-       $\boldsymbol\mu+\mathbf M_2\mathbf z$ have the same distribution.
+       Conclude that $\boldsymbol\mu+\mathbf M\_1\mathbf z$ and
+       $\boldsymbol\mu+\mathbf M\_2\mathbf z$ have the same distribution.
     1. *Whitening.* Show that $\mathbf z=\mathbf L^{-1}(\mathbf x-\boldsymbol\mu)$
        has covariance $\mathbf I$ when
        $\mathbf x\sim\mathcal N(\boldsymbol\mu,\boldsymbol\Sigma)$. Explain why
@@ -1482,12 +1482,12 @@ linear regression.
 
 1. <a id="ex_mdl-distributions-poisson-process" name="ex_mdl-distributions-poisson-process"></a>**Superposition, thinning, and the order of arrivals.** ● Requests reach a
    server from two independent sources, which are Poisson processes with
-   rates $\lambda_1$ and $\lambda_2$.
+   rates $\lambda\_1$ and $\lambda\_2$.
     1. Show that the merged stream is a Poisson process with rate
-       $\lambda_1+\lambda_2$. Use the slicing picture, or show by the binomial
-       theorem that the sum of independent $\mathrm{Poisson}(\lambda_1)$ and
-       $\mathrm{Poisson}(\lambda_2)$ counts is
-       $\mathrm{Poisson}(\lambda_1+\lambda_2)$.
+       $\lambda\_1+\lambda\_2$. Use the slicing picture, or show by the binomial
+       theorem that the sum of independent $\mathrm{Poisson}(\lambda\_1)$ and
+       $\mathrm{Poisson}(\lambda\_2)$ counts is
+       $\mathrm{Poisson}(\lambda\_1+\lambda\_2)$.
     1. Each request of a rate-$\lambda$ process is logged independently with
        probability $q$. Show that the logged requests form a Poisson process
        with rate $q\lambda$: condition on the number of requests and sum a
@@ -1503,20 +1503,20 @@ linear regression.
        and check that their histogram is flat.
 
 1. <a id="ex_mdl-distributions-multinomial-covariance" name="ex_mdl-distributions-multinomial-covariance"></a>**Covariance of the multinomial.** ● Write the multinomial count vector as
-   $\mathbf x=\sum_{i=1}^n\mathbf e_{Y_i}$, a sum of $n$ independent one-hot
-   vectors with $P(Y_i=k)=p_k$.
-    1. Show that $\mathbb{E}[\mathbf e_Y]=\mathbf p$ and
-       $\textrm{Cov}(\mathbf e_Y)=\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top$,
+   $\mathbf x=\sum\_{i=1}^n\mathbf e\_{Y\_i}$, a sum of $n$ independent one-hot
+   vectors with $P(Y\_i=k)=p\_k$.
+    1. Show that $\mathbb{E}[\mathbf e\_Y]=\mathbf p$ and
+       $\textrm{Cov}(\mathbf e\_Y)=\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top$,
        and hence that $\mathbb{E}[\mathbf x]=n\mathbf p$ and
        $\textrm{Cov}(\mathbf x)=n\bigl(\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top\bigr)$.
-       Read off $\textrm{Var}(x_k)=np_k(1-p_k)$ and
-       $\textrm{Cov}(x_j,x_k)=-np_jp_k$ for $j\ne k$. Why is every covariance
+       Read off $\textrm{Var}(x\_k)=np\_k(1-p\_k)$ and
+       $\textrm{Cov}(x\_j,x\_k)=-np\_jp\_k$ for $j\ne k$. Why is every covariance
        negative?
     1. Show that $\textrm{Cov}(\mathbf x)\mathbf 1=\mathbf 0$, and explain this
-       by the constraint $\sum_kx_k=n$.
-    1. For 12 rolls of a fair die, compute $\textrm{Var}(x_k)$,
-       $\textrm{Cov}(x_j,x_k)$, and the correlation between two counts.
-    1. Show that $x_k$ alone is $\mathrm{Binomial}(n,p_k)$ by grouping the
+       by the constraint $\sum\_kx\_k=n$.
+    1. For 12 rolls of a fair die, compute $\textrm{Var}(x\_k)$,
+       $\textrm{Cov}(x\_j,x\_k)$, and the correlation between two counts.
+    1. Show that $x\_k$ alone is $\mathrm{Binomial}(n,p\_k)$ by grouping the
        other $K-1$ classes into one.
 
 [Discussions](https://d2l.discourse.group/t/1098)

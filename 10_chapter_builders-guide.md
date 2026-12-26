@@ -1071,13 +1071,13 @@ sd = lm.state_dict()
 What happens during backpropagation when a tensor is used twice? By the
 multivariable chain rule, each call site contributes its own gradient term, and
 both contributions sum into the gradient of the shared tensor. Writing
-$\mathbf{W}_\textrm{emb}$ and $\mathbf{W}_\textrm{head}$ for the two tables of
+$\mathbf{W}\_\textrm{emb}$ and $\mathbf{W}\_\textrm{head}$ for the two tables of
 the untied model initialized to the same values as the tied matrix $\mathbf{W}$,
 the two models compute the exact same function and satisfy
 
 $$\frac{\partial L}{\partial \mathbf{W}} =
-\frac{\partial L}{\partial \mathbf{W}_\textrm{emb}} +
-\frac{\partial L}{\partial \mathbf{W}_\textrm{head}}.$$
+\frac{\partial L}{\partial \mathbf{W}\_\textrm{emb}} +
+\frac{\partial L}{\partial \mathbf{W}\_\textrm{head}}.$$
 
 We verify this identity numerically by copying the tied weights into the
 untied model and comparing gradients on the same batch:
@@ -1184,10 +1184,10 @@ forward-pass updates to BatchNorm running statistics.
 1. [code] **Running statistics.** This problem needs only one fact about
    the batch normalization layer of [Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm), the update
    below. In training mode the layer normalizes with the minibatch mean
-   $\hat{\boldsymbol{\mu}}_\mathcal{B}$ and variance, and each training
+   $\hat{\boldsymbol{\mu}}\_\mathcal{B}$ and variance, and each training
    step updates the running mean $\bar{\boldsymbol{\mu}}$ by
 
-   $$\bar{\boldsymbol{\mu}} \leftarrow \rho\\, \bar{\boldsymbol{\mu}} + (1 - \rho)\\, \hat{\boldsymbol{\mu}}_\mathcal{B}.$$
+   $$\bar{\boldsymbol{\mu}} \leftarrow \rho\\, \bar{\boldsymbol{\mu}} + (1 - \rho)\\, \hat{\boldsymbol{\mu}}\_\mathcal{B}.$$
 
     1. A fresh layer starts from $\bar{\boldsymbol{\mu}} = \mathbf{0}$.
        Predict $\bar{\boldsymbol{\mu}}$ after the layer has processed $k$
@@ -1250,7 +1250,7 @@ amplifies or attenuates activations, a deep stack compounds the factor
 exponentially, stalling training before it even begins.
 
 That section also derived the remedy for a single layer: draw weights with
-standard deviation $g/\sqrt{n_\textrm{in}}$, where $n_\textrm{in}$ is the
+standard deviation $g/\sqrt{n\_\textrm{in}}$, where $n\_\textrm{in}$ is the
 layer's input width and the *gain* $g$ compensates for the activation function
 that follows: $g = \sqrt{2}$ before a ReLU (He initialization,
 [He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)) and $g = 1$ for a linear output. Under that rule, each
@@ -1295,7 +1295,7 @@ shortly) across an entire model, we walk the module tree
 initialization on a 10-layer ReLU stack of width 256 (without biases) fed 1,024
 standard-normal inputs.
 
-PyTorch's default draws from $U(-1/\sqrt{n_\textrm{in}}, 1/\sqrt{n_\textrm{in}})$ (one-sixth of He's variance). `net.apply(init_he)` invokes `init_he` on every submodule, using the in-place `nn.init.kaiming_normal_` (trailing underscore) so existing `nn.Parameter` references remain intact:
+PyTorch's default draws from $U(-1/\sqrt{n\_\textrm{in}}, 1/\sqrt{n\_\textrm{in}})$ (one-sixth of He's variance). `net.apply(init_he)` invokes `init_he` on every submodule, using the in-place `nn.init.kaiming_normal_` (trailing underscore) so existing `nn.Parameter` references remain intact:
 <a id="init-applying-initializers-1" name="init-applying-initializers-1"></a>
 
 ```python
@@ -1364,7 +1364,7 @@ In PyTorch, an initializer is a function that overwrites a parameter in place.
 #### A Rule with a Gain of Our Choice <a id="a-rule-with-a-gain-of-our-choice" name="a-rule-with-a-gain-of-our-choice"></a>
 
 We now implement the gain-parameterized normal rule from the introduction: draw
-weights with standard deviation $g/\sqrt{n_\textrm{in}}$ for any chosen gain
+weights with standard deviation $g/\sqrt{n\_\textrm{in}}$ for any chosen gain
 $g$. He initialization corresponds to $g = \sqrt{2}$, and our residual-network
 experiments below will also test $g = 1$, $g = 1/\sqrt{N}$ (for $N$ blocks), and
 $g = 0$ on each block's output projection. Writing one reusable initializer
@@ -1372,7 +1372,7 @@ handles all four cases cleanly.
 
 The function follows the convention of `torch.nn.init`: it overwrites the
 tensor it is given, and its name ends in an underscore. A PyTorch weight has
-shape $(n_\textrm{out}, n_\textrm{in})$:
+shape $(n\_\textrm{out}, n\_\textrm{in})$:
 
 <a id="init-custom-initializers-1" name="init-custom-initializers-1"></a>
 
@@ -1408,7 +1408,7 @@ value.
 
 Earlier we claimed that a deep residual stack explodes at initialization even
 when every individual layer follows He's rule. To prove it, note that a residual block
-computes $\mathbf{x}_{k+1} = \mathbf{x}_k + f_k(\mathbf{x}_k)$. Take the
+computes $\mathbf{x}\_{k+1} = \mathbf{x}\_k + f\_k(\mathbf{x}\_k)$. Take the
 two-layer body from [Section 5.1](#sec_model_construction), expanded fourfold in the
 middle as in many modern residual blocks and transformers: a linear layer from
 width $d$ to $4d$, a ReLU, and a linear *output projection* from $4d$ back to
@@ -1417,21 +1417,21 @@ $d$. All biases start at zero. The first layer uses He initialization
 standard deviation $g/\sqrt{4d}$ for a gain $g$ that we leave free ($g = 1$
 being the standard linear-layer rule from [Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)).
 
-![The mean square of the signal at each point of one residual block. The He layer doubles $m_k$, the ReLU halves it again, and the output projection multiplies it by $g^2$. The identity path carries $m_k$ around the body, and the two mean squares add at the sum.](img/bg-res-variance.svg)
+![The mean square of the signal at each point of one residual block. The He layer doubles $m\_k$, the ReLU halves it again, and the output projection multiplies it by $g^2$. The identity path carries $m\_k$ around the body, and the two mean squares add at the sum.](img/bg-res-variance.svg)
 
 <a id="fig_bg_res-variance" name="fig_bg_res-variance"></a>
 
-Let $m_k$ denote the mean square of the entries of $\mathbf{x}_k$;
+Let $m\_k$ denote the mean square of the entries of $\mathbf{x}\_k$;
 Figure: The mean square of the signal at each point of one residual block follows it through the block. Passing
-through the first linear layer doubles $m_k$, and the ReLU halves it back to
-$m_k$ ([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)). The output projection then scales the mean
-square by $4d \cdot g^2/(4d) = g^2$, so the body output $f_k(\mathbf{x}_k)$ has
-mean square $g^2 m_k$. Now comes the crucial step: because the output
-projection's weights are zero-mean and independent of $\mathbf{x}_k$, the body
-output $f_k(\mathbf{x}_k)$ is uncorrelated with the skip signal $\mathbf{x}_k$.
+through the first linear layer doubles $m\_k$, and the ReLU halves it back to
+$m\_k$ ([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)). The output projection then scales the mean
+square by $4d \cdot g^2/(4d) = g^2$, so the body output $f\_k(\mathbf{x}\_k)$ has
+mean square $g^2 m\_k$. Now comes the crucial step: because the output
+projection's weights are zero-mean and independent of $\mathbf{x}\_k$, the body
+output $f\_k(\mathbf{x}\_k)$ is uncorrelated with the skip signal $\mathbf{x}\_k$.
 Their mean squares therefore add:
 
-$$m_{k+1} = m_k + g^2 m_k = (1 + g^2)\\, m_k.$$
+$$m\_{k+1} = m\_k + g^2 m\_k = (1 + g^2)\\, m\_k.$$
 
 Every block inflates the activation mean square by $1 + g^2 \gt  1$ whenever
 $g \neq 0$. At $g = 1$, each block doubles the variance, so across $N$ blocks
@@ -1448,7 +1448,7 @@ activations well scaled at arbitrary depth therefore requires shrinking $g$ as
 $N$ grows. Choosing $g^2 = 1/N$, scaling every body's output projection by
 $1/\sqrt{N}$, bounds the compounding cleanly:
 
-$$m_N = \left(1 + \frac{1}{N}\right)^N m_0 \leq e\\, m_0,$$
+$$m\_N = \left(1 + \frac{1}{N}\right)^N m\_0 \leq e\\, m\_0,$$
 
 because $(1 + 1/N)^N$ increases monotonically to $e$. The activation standard
 deviation now grows by at most $\sqrt{e} \approx 1.65$ regardless of depth
@@ -1474,10 +1474,10 @@ during training. Symmetry never freezes learning because the body's first layer
 retains its random weights: on the first backward pass, the output projection
 receives a nonzero gradient (since its ReLU inputs are nonzero), moving away
 from zero immediately, and from the second step onward gradients flow freely
-into the first layer as well. Figure: Zeroing only the output projection $W_{\mathrm{out}}$ of a residual… lays out the three
+into the first layer as well. Figure: Zeroing only the output projection $W\_{\mathrm{out}}$ of a residual… lays out the three
 stages and contrasts them with the all-zeros trap.
 
-![Zeroing only the output projection $W_{\mathrm{out}}$ of a residual body. In the first forward pass the body outputs $f = 0$, so the block is the identity, but the hidden activations $\mathbf{h}$ are nonzero. The first backward pass therefore gives $W_{\mathrm{out}}$ the nonzero gradient $\boldsymbol{\delta}\mathbf{h}^\top$, where $\boldsymbol{\delta}$ is the gradient arriving at the body output, while $W_{\mathrm{in}}$ receives none. From the next step on both layers train. Bottom row: with both layers zeroed, $\mathbf{h} = 0$ and neither layer ever receives a gradient.](img/bg-zero-out-proj.svg)
+![Zeroing only the output projection $W\_{\mathrm{out}}$ of a residual body. In the first forward pass the body outputs $f = 0$, so the block is the identity, but the hidden activations $\mathbf{h}$ are nonzero. The first backward pass therefore gives $W\_{\mathrm{out}}$ the nonzero gradient $\boldsymbol{\delta}\mathbf{h}^\top$, where $\boldsymbol{\delta}$ is the gradient arriving at the body output, while $W\_{\mathrm{in}}$ receives none. From the next step on both layers train. Bottom row: with both layers zeroed, $\mathbf{h} = 0$ and neither layer ever receives a gradient.](img/bg-zero-out-proj.svg)
 
 <a id="fig_bg_zero-out-proj" name="fig_bg_zero-out-proj"></a>
 
@@ -1552,7 +1552,7 @@ d2l.plot(list(range(33)), profiles[32], 'blocks', 'std of activations',
 The empirical curves confirm our analysis. The unscaled stack grows by roughly
 $\sqrt{2}$ per block (a straight line on the log scale), reaching anywhere
 from about 20,000 to 200,000 after 32 blocks (most individual runs sit slightly
-below the theoretical $\sqrt{\mathbb{E}[m_{32}]} = 65{,}536$ because multiplying
+below the theoretical $\sqrt{\mathbb{E}[m\_{32}]} = 65{,}536$ because multiplying
 random positive factors produces a right-skewed distribution whose median falls
 below the square root of its mean). With initial activations already in the tens
 of thousands, there is little point even attempting to train the unscaled stack.
@@ -1599,11 +1599,11 @@ symmetry.
    beyond $\pm 2\sigma$.
 
 2. [code] **Normalized inputs.** Many residual networks normalize the
-   input of each body: the body reads $\mathbf{x}_k / r_k$, where $r_k$
-   is the root mean square of the entries of $\mathbf{x}_k$ for each
-   example, instead of $\mathbf{x}_k$.
+   input of each body: the body reads $\mathbf{x}\_k / r\_k$, where $r\_k$
+   is the root mean square of the entries of $\mathbf{x}\_k$ for each
+   example, instead of $\mathbf{x}\_k$.
     1. Show that the body output then has mean square $g^2$, whatever the
-       scale of $\mathbf{x}_k$, and that with $m_0 = 1$ the mean square
+       scale of $\mathbf{x}\_k$, and that with $m\_0 = 1$ the mean square
        after $N$ blocks is $1 + N g^2$. How does the growth with depth
        compare with the unnormalized blocks of this section?
     1. Which gain keeps the mean square at the end of the stack equal to 2
@@ -1651,14 +1651,14 @@ symmetry.
    unit-variance inputs.
    For each block in turn, run the minibatch forward to that block,
    measure the standard deviation of its body output
-   $f_k(\mathbf{x}_k)$, and rescale the block's output projection so that
+   $f\_k(\mathbf{x}\_k)$, and rescale the block's output projection so that
    this standard deviation becomes $1/\sqrt{N}$. This adapts the
    layer-sequential unit-variance initialization of
    Mishkin & Matas (2016) to a residual stack.
     1. Explain why the blocks must be calibrated in order rather than all
        at once from a single forward pass.
     1. Explain why the calibration targets the body output rather than
-       the block output $\mathbf{x}_k + f_k(\mathbf{x}_k)$.
+       the block output $\mathbf{x}\_k + f\_k(\mathbf{x}\_k)$.
     1. Predict the standard deviation at the end of the calibrated stack.
        Plot the calibrated depth-versus-standard-deviation curve next to
        that of the scaled choice of gain, and explain the difference.
@@ -1762,12 +1762,12 @@ its cleanest member, *RMSNorm*.
 #### RMSNorm <a id="rmsnorm" name="rmsnorm"></a>
 
 Given an input vector $\mathbf{x} \in \mathbb{R}^d$ with root mean square
-$\sqrt{\frac{1}{d}\sum_{i=1}^d x_i^2}$, RMSNorm divides $\mathbf{x}$ by its
+$\sqrt{\frac{1}{d}\sum\_{i=1}^d x\_i^2}$, RMSNorm divides $\mathbf{x}$ by its
 RMS and scales the result elementwise by a learned *gain* vector
 $\mathbf{g} \in \mathbb{R}^d$:
 
 $$
-\textrm{RMSNorm}(\mathbf{x}) = \frac{\mathbf{x}}{\sqrt{\frac{1}{d} \sum_{i=1}^{d} x_i^2 + \epsilon}} \odot \mathbf{g}.
+\textrm{RMSNorm}(\mathbf{x}) = \frac{\mathbf{x}}{\sqrt{\frac{1}{d} \sum\_{i=1}^{d} x\_i^2 + \epsilon}} \odot \mathbf{g}.
 $$
 
 A small constant $\epsilon$ (such as $10^{-6}$) guards against division by
@@ -2692,7 +2692,7 @@ architecture.
 
 #### Log-Sum-Exp <a id="log-sum-exp" name="log-sum-exp"></a>
 
-Softmax cross-entropy requires computing $\log \sum_i \exp(x_i)$. Evaluating
+Softmax cross-entropy requires computing $\log \sum\_i \exp(x\_i)$. Evaluating
 that expression literally overflows in fp16 even when the final answer is small:
 
 <a id="numerics-when-numerics-bite-2" name="numerics-when-numerics-bite-2"></a>
@@ -2705,10 +2705,10 @@ x.exp().sum().log(), torch.logsumexp(x, dim=0)
 Although the true answer is a modest 12.4, the intermediate term
 $e^{12} \approx 163{,}000$ easily blows past fp16's 65504 limit. The fix is the
 exact shift we introduced in [A Stable Cross-Entropy Loss](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax-implementation-revisited):
-subtract the maximum entry $m = \max_i x_i$ before exponentiating and add $m$
+subtract the maximum entry $m = \max\_i x\_i$ before exponentiating and add $m$
 back afterward,
 
-$$\log \sum_i \exp(x_i) = m + \log \sum_i \exp(x_i - m).$$
+$$\log \sum\_i \exp(x\_i) = m + \log \sum\_i \exp(x\_i - m).$$
 
 Every exponent on the right is nonpositive, making overflow impossible, and the
 largest term is exactly $e^0 = 1$, preventing underflow to $\log 0$. In
@@ -2799,7 +2799,7 @@ fp32 accumulators for long reductions and normalizations.
    module). It rescales an input row $\mathbf{x}$ of width $d$ by its root
    mean square,
 
-   $$\frac{\mathbf{x}}{\sqrt{\frac{1}{d} \sum_{i=1}^{d} x_i^2 + \epsilon}},$$
+   $$\frac{\mathbf{x}}{\sqrt{\frac{1}{d} \sum\_{i=1}^{d} x\_i^2 + \epsilon}},$$
 
    where the small constant $\epsilon$ guards against division by zero.
    Compute it entirely in fp16 for a batch of 64 rows of width $d = 1024$
@@ -3222,7 +3222,7 @@ on step 1 divides out the exact initialization factor, leaving
 $\hat{\mathbf{m}} = \mathbf{g}$ and
 $\hat{\mathbf{v}} = \mathbf{g} \odot \mathbf{g}$. Every parameter with any
 nonzero gradient therefore steps by
-$\eta\\, |g_i| / (|g_i| + \epsilon) \approx \eta = 0.05$: the full learning rate,
+$\eta\\, |g\_i| / (|g\_i| + \epsilon) \approx \eta = 0.05$: the full learning rate,
 no matter how tiny its gradient. By contrast, the saved $\mathbf{v}$ remembers
 the much larger squared gradients from earlier in training, keeping
 $\sqrt{\hat{\mathbf{v}}}$ large relative to the tiny late-stage gradients so
@@ -4558,18 +4558,18 @@ gradient norms, and first-occurrence NaNs inside unmodified models.
 
 ### Exercises <a id="exercises-8" name="exercises-8"></a>
 
-1. [code] **Residual variance budget.** Let $\mathbf{x}_k$,
-   $\mathbf{b}_k$ and $\mathbf{h}_k$ denote the input, body output and
+1. [code] **Residual variance budget.** Let $\mathbf{x}\_k$,
+   $\mathbf{b}\_k$ and $\mathbf{h}\_k$ denote the input, body output and
    output of block $k$, with each variance taken over all entries. On one
-   batch, record for every `ResidualBlock` the variance of $\mathbf{x}_k$
+   batch, record for every `ResidualBlock` the variance of $\mathbf{x}\_k$
    with `register_forward_pre_hook` (the pre-hook receives the argument
-   tuple, so unpack it), of $\mathbf{h}_k$ with a forward hook on the
-   block, and of $\mathbf{b}_k$ with a forward hook on its `body`. The
+   tuple, so unpack it), of $\mathbf{h}\_k$ with a forward hook on the
+   block, and of $\mathbf{b}\_k$ with a forward hook on its `body`. The
    standard deviations in the table of [Activation Statistics](#subsec_activation_stats)
    grow because each block adds its body's output to the stream. Measure
    how closely
 
-   $$\textrm{Var}[\mathbf{h}_k] = \textrm{Var}[\mathbf{x}_k] + \textrm{Var}[\mathbf{b}_k]$$
+   $$\textrm{Var}[\mathbf{h}\_k] = \textrm{Var}[\mathbf{x}\_k] + \textrm{Var}[\mathbf{b}\_k]$$
 
    holds for every block, and name the term this equation omits.
 2. [code] **Seeds and data loading.** ● Extend `train_once` to load its

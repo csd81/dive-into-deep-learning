@@ -40,21 +40,21 @@ The base of the logarithm is merely a choice of unit: base $2$ measures
 information in *bits*, while base $e$ measures it in *nats*. **We work in nats
 throughout**, matching the natural logarithm `log` used in numerical libraries
 and in reported training losses. Bits are more convenient when counting yes/no
-questions, so we mark quantities in bits with a subscript $2$, as in $H_2$ for
+questions, so we mark quantities in bits with a subscript $2$, as in $H\_2$ for
 entropy. One bit equals $\ln 2 \approx 0.693$ nats.
 [Table: Symbols of the information theory chapter](#tab_mdl-it-notation) collects the symbols used across this chapter.
 
-Symbols of the information theory chapter. The binary entropy $H_b(p)$ is a function of a number, not of a random variable. The mutual information $I(X;Y)$ and the last five rows are defined in later sections.
+Symbols of the information theory chapter. The binary entropy $H\_b(p)$ is a function of a number, not of a random variable. The mutual information $I(X;Y)$ and the last five rows are defined in later sections.
 
 <a id="tab_mdl-it-notation" name="tab_mdl-it-notation"></a>
 
 | Symbol | Meaning | Unit |
 |:--|:--|:--|
 | $I(x) = -\log p(x)$ | self-information (surprisal) of the outcome $x$ (by convention the letter is shared with the mutual information $I(X;Y)$) | nats |
-| $H(X)$, $H(P)$ | entropy of a discrete random variable or distribution; a subscript $2$, as in $H_2$ and $\textrm{CE}_2$, marks bits | nats |
-| $H_b(p)$ | binary entropy of a coin with heads probability $p$ | nats |
+| $H(X)$, $H(P)$ | entropy of a discrete random variable or distribution; a subscript $2$, as in $H\_2$ and $\textrm{CE}\_2$, marks bits | nats |
+| $H\_b(p)$ | binary entropy of a coin with heads probability $p$ | nats |
 | $h(X)$ | differential entropy of a continuous random variable | nats, depends on the units of $X$ |
-| $D_{\textrm{KL}}(P \Vert Q)$ | KL divergence from $P$ to $Q$ | nats |
+| $D\_{\textrm{KL}}(P \Vert Q)$ | KL divergence from $P$ to $Q$ | nats |
 | $\textrm{CE}(P, Q)$ | cross-entropy from $P$ to $Q$ | nats |
 | $k$ | number of classes (size of the set of outcomes) | |
 | $n$ | number of examples, or of symbols in a message; the dimension in $\mathbb{R}^n$ | |
@@ -64,7 +64,7 @@ Symbols of the information theory chapter. The binary entropy $H_b(p)$ is a func
 | $\tau$ | temperature | |
 | $\rho$ | label-noise rate: the probability that a recorded label is not the clean class | |
 | $H(X \mid Y)$, $I(X;Y)$ | conditional entropy, mutual information | nats |
-| $D_f(P \Vert Q)$ | f-divergence with divergence function $f$ | |
+| $D\_f(P \Vert Q)$ | f-divergence with divergence function $f$ | |
 | $T$ | critic: a function whose averages under two distributions bound a divergence | |
 | $g$ | test function of an integral probability metric | |
 | $\gamma$ | coupling (transport plan) of two distributions | |
@@ -111,7 +111,7 @@ carry $0$, $2$, and $5.70$.
 Why choose a logarithm? We want three properties: a certain event carries zero
 information, rarer events carry more information, and the information of two
 independent events adds up. Because independent probabilities multiply, the
-third requirement reads $I(p_1 p_2) = I(p_1) + I(p_2)$. The only decreasing
+third requirement reads $I(p\_1 p\_2) = I(p\_1) + I(p\_2)$. The only decreasing
 functions satisfying this identity are positive multiples of $-\log p$
 (Csiszar (2008); Exercise
 [Uniqueness of self-information](#ex_mdl-information-theory-show-that-self-information) works through the
@@ -142,11 +142,11 @@ information as $226$ fair coin flips.
 
 We can compute a surprisal only after an outcome arrives. Beforehand, we can ask
 how surprised we expect to be on average. Let $X$ be a discrete random variable
-taking the value $x_i$ with probability $p_i$. Its *entropy* is the expected
+taking the value $x\_i$ with probability $p\_i$. Its *entropy* is the expected
 self-information of its outcome,
 
 $$
-H(X) = -\mathbb{E}_{x \sim P}[\log p(x)] = -\sum_i p_i \log p_i,
+H(X) = -\mathbb{E}\_{x \sim P}[\log p(x)] = -\sum\_i p\_i \log p\_i,
 $$
 
 <p align="right">(37.1.1)</p>
@@ -173,8 +173,8 @@ $$
 $$
 
 which matches the entropy in bits:
-$H_2(P) = \tfrac12 \log_2 2 + \tfrac14 \log_2 4 + 2 \cdot \tfrac18 \log_2 8
-= 1.75$ bits, or $1.213$ nats. Each outcome is identified in $\log_2(1/p_i)$
+$H\_2(P) = \tfrac12 \log\_2 2 + \tfrac14 \log\_2 4 + 2 \cdot \tfrac18 \log\_2 8
+= 1.75$ bits, or $1.213$ nats. Each outcome is identified in $\log\_2(1/p\_i)$
 questions, which is its self-information in bits.
 
 By contrast, a questioner who ignores the probabilities asks "Is it $a$ or $b$?"
@@ -185,7 +185,7 @@ here $1$, $01$, $001$, and $000$ for $a$, $b$, $c$, and $d$. The average
 question count matched the entropy here because every probability was a power of
 $\tfrac12$. In the language of codes, [Section 37.2](34_chapter_mdl-information-theory-02-codes-compression-and-perplexity.md#sec_mdl-coding-compression)
 proves that the count is never far off: for any distribution on a finite set,
-the best strategy needs between $H_2$ and $H_2 + 1$ questions on average.
+the best strategy needs between $H\_2$ and $H\_2 + 1$ questions on average.
 
 In code, the function `entropy` masks out zero probabilities, implementing
 $0 \log 0 = 0$. We will reuse it throughout the section, starting with the
@@ -207,7 +207,7 @@ print(f'H = {h:.3f} nats = {h / math.log(2):.2f} bits')
 
 It returns the $1.75$ bits that we counted in questions.
 
-Because $0 \le p_i \le 1$, every term $-p_i \log p_i$ is non-negative, so
+Because $0 \le p\_i \le 1$, every term $-p\_i \log p\_i$ is non-negative, so
 $H(X) \ge 0$, with equality only for a point mass (a variable whose outcome is
 certain). Notice also that entropy depends only on the list of probabilities,
 not on the numerical values or names of the outcomes. A variable taking the
@@ -226,7 +226,7 @@ $H(X, Y) = -\mathbb{E}[\log p(X, Y)]$. The *conditional entropy* is the average
 surprisal left in $Y$ once $X$ is observed,
 
 $$
-H(Y \mid X) = -\mathbb{E}[\log p(Y \mid X)] = \sum_x p(x)\\, H(Y \mid X = x),
+H(Y \mid X) = -\mathbb{E}[\log p(Y \mid X)] = \sum\_x p(x)\\, H(Y \mid X = x),
 $$
 
 where $H(Y \mid X = x)$ is the entropy of the conditional distribution
@@ -244,20 +244,20 @@ $$
 In words, the entropy of a pair is the entropy of the first variable plus the
 uncertainty that remains in the second once the first is known. Applied
 repeatedly, the chain rule gives
-$H(X_1, \ldots, X_n) = \sum_{i=1}^n H(X_i \mid X_1, \ldots, X_{i-1})$: the
+$H(X\_1, \ldots, X\_n) = \sum\_{i=1}^n H(X\_i \mid X\_1, \ldots, X\_{i-1})$: the
 entropy of a sequence is the sum of the entropies of its symbols, each
 conditioned on all preceding symbols. A language model predicts text in this
 same left-to-right order, one symbol at a time.
 
 The questions game illustrates this identity directly. Let $X$ be the answer to
 the first question, "Is it $a$?", and let $Y$ be the outcome of the dyadic
-source. Because the answer is a fair coin, $H_2(X) = 1$ bit. After "yes",
+source. Because the answer is a fair coin, $H\_2(X) = 1$ bit. After "yes",
 nothing remains to ask ($0$ bits). After "no", the outcome is $b$, $c$, or $d$
 with probabilities $(\tfrac12, \tfrac14, \tfrac14)$, whose entropy is $1.5$
 bits. Averaging over the two answers gives
-$H_2(Y \mid X) = \tfrac12 \cdot 0 + \tfrac12 \cdot 1.5 = 0.75$ bits. By the
-chain rule, $H_2(X, Y) = 1 + 0.75 = 1.75$ bits: the first answer supplies one
-bit and the remaining questions supply the rest. This sum equals $H_2(Y)$, as it
+$H\_2(Y \mid X) = \tfrac12 \cdot 0 + \tfrac12 \cdot 1.5 = 0.75$ bits. By the
+chain rule, $H\_2(X, Y) = 1 + 0.75 = 1.75$ bits: the first answer supplies one
+bit and the remaining questions supply the rest. This sum equals $H\_2(Y)$, as it
 must: knowing the outcome $Y$ completely determines the answer $X$, so
 $H(X \mid Y) = 0$, and the chain rule in the reverse order reads
 $H(X, Y) = H(Y) + 0$.
@@ -269,17 +269,17 @@ the smallest case, a single coin flip. A Bernoulli variable with heads
 probability $p$ has the *binary entropy*
 
 $$
-H_b(p) = -p \log p - (1-p) \log(1-p),
+H\_b(p) = -p \log p - (1-p) \log(1-p),
 $$
 
 which is a function of the scalar $p$ rather than of a random variable.
-Figure: The binary entropy $H_b(p)$ in nats, symmetric about… plots this curve. The entropy vanishes at
+Figure: The binary entropy $H\_b(p)$ in nats, symmetric about… plots this curve. The entropy vanishes at
 $p \in \\{0, 1\\}$, where the outcome is certain, and reaches its peak at the fair
-coin, $H_b(\tfrac12) = \ln 2 \approx 0.693$ nats (one bit). A biased coin with
-$p = 0.1$ has $H_b(0.1) \approx 0.325$ nats, because its outcome is much easier
+coin, $H\_b(\tfrac12) = \ln 2 \approx 0.693$ nats (one bit). A biased coin with
+$p = 0.1$ has $H\_b(0.1) \approx 0.325$ nats, because its outcome is much easier
 to guess.
 
-![The binary entropy $H_b(p)$ in nats, symmetric about $p = \tfrac{1}{2}$, where it peaks at $\ln 2 \approx 0.693$ nats. At the deterministic endpoints $p = 0$ and $p = 1$, the outcome carries no surprise and the entropy vanishes. The curve is concave: any chord lies below it.](img/mdl-it-bernoulli-entropy.svg)
+![The binary entropy $H\_b(p)$ in nats, symmetric about $p = \tfrac{1}{2}$, where it peaks at $\ln 2 \approx 0.693$ nats. At the deterministic endpoints $p = 0$ and $p = 1$, the outcome carries no surprise and the entropy vanishes. The curve is concave: any chord lies below it.](img/mdl-it-bernoulli-entropy.svg)
 
 <a id="fig_mdl-bernoulli-entropy" name="fig_mdl-bernoulli-entropy"></a>
 
@@ -294,7 +294,7 @@ $$
 with equality if and only if $X$ is uniform over all $k$ values. The uniform
 distribution spreads its probability mass as evenly as possible, making the
 outcome maximally hard to guess. For four outcomes, the upper bound is
-$\log_2 4 = 2$ bits, which sits $0.25$ bits above the $1.75$ bits of the dyadic
+$\log\_2 4 = 2$ bits, which sits $0.25$ bits above the $1.75$ bits of the dyadic
 source. We postpone the proof for a moment until Gibbs' inequality is in place,
 at which point it takes just a single line. Since that inequality compares two
 distributions, we turn to comparing distributions next.
@@ -314,7 +314,7 @@ probability mass functions (or densities) $p$ and $q$. The KL divergence from
 $P$ to $Q$ is
 
 $$
-D_{\textrm{KL}}(P\\|Q) = \mathbb{E}_{x \sim P} \left[ \log \frac{p(x)}{q(x)} \right].
+D\_{\textrm{KL}}(P\\|Q) = \mathbb{E}\_{x \sim P} \left[ \log \frac{p(x)}{q(x)} \right].
 $$
 
 <p align="right">(37.1.3)</p>
@@ -329,22 +329,22 @@ overestimates it. The KL divergence averages this difference under the true
 distribution $P$.
 
 Because $P$ supplies both the samples and the numerator, the definition is
-asymmetric: in general, $D_{\textrm{KL}}(P\\|Q) \neq D_{\textrm{KL}}(Q\\|P)$.
+asymmetric: in general, $D\_{\textrm{KL}}(P\\|Q) \neq D\_{\textrm{KL}}(Q\\|P)$.
 Outcomes with $p(x) = 0$ contribute nothing, following the convention
 $0 \log(0/q) = 0$. If any outcome has $p(x) \gt  0$ while $q(x) = 0$, however, then
-$D_{\textrm{KL}}(P\\|Q) = +\infty$.
+$D\_{\textrm{KL}}(P\\|Q) = +\infty$.
 
 A small numerical example makes the definition concrete, and we will carry it
 through the rest of the section. Let $P = (0.6, 0.3, 0.1)$ be the truth and
 $Q = (0.2, 0.5, 0.3)$ a model on three outcomes. Then
 
 $$
-D_{\textrm{KL}}(P\\|Q)
+D\_{\textrm{KL}}(P\\|Q)
 = 0.6 \ln\frac{0.6}{0.2} + 0.3 \ln\frac{0.3}{0.5} + 0.1 \ln\frac{0.1}{0.3}
 = 0.659 - 0.153 - 0.110 = 0.396 \textrm{ nats},
 $$
 
-whereas the reverse direction gives $D_{\textrm{KL}}(Q\\|P) = 0.365$ nats. In
+whereas the reverse direction gives $D\_{\textrm{KL}}(Q\\|P) = 0.365$ nats. In
 bits, the two directions are $0.571$ and $0.527$. Not only do they differ, but
 the first value tells us that a questioner who believes $Q$ asks $0.57$ more
 questions per outcome than necessary, averaged over long runs of outcomes drawn
@@ -393,7 +393,7 @@ $$
 
 In words, averaging first and applying $f$ second yields the larger value. When
 $X$ takes two values, this is simply the statement that the chord lies below the
-curve in Figure: The binary entropy $H_b(p)$ in nats, symmetric about…. If $f$ is strictly concave,
+curve in Figure: The binary entropy $H\_b(p)$ in nats, symmetric about…. If $f$ is strictly concave,
 equality holds only when $X$ is constant with probability one
 ([Jensen's Inequality](32_chapter_mdl-optimization-03-convexity.md#subsec_mdl-jensen) proves the general case). We need Jensen's
 inequality for just one function, the logarithm, which is strictly concave: the
@@ -403,7 +403,7 @@ logarithm of an average is at least the average of the logarithms.
 the same space,*
 
 $$
-D_{\textrm{KL}}(P\\|Q) \geq 0,
+D\_{\textrm{KL}}(P\\|Q) \geq 0,
 $$
 
 *with equality if and only if $P = Q$.*
@@ -415,10 +415,10 @@ Jensen's inequality to the logarithm:
 
 $$
 \begin{aligned}
-D_{\textrm{KL}}(P\\|Q)
-&= -\mathbb{E}_{x\sim P}\\!\left[\log\frac{q(x)}{p(x)}\right]
-\geq -\log \mathbb{E}_{x\sim P}\\!\left[\frac{q(x)}{p(x)}\right] \\
-&= -\log \\!\\!\sum_{x\\,:\\,p(x)\gt 0}\\!\\! q(x)
+D\_{\textrm{KL}}(P\\|Q)
+&= -\mathbb{E}\_{x\sim P}\\!\left[\log\frac{q(x)}{p(x)}\right]
+\geq -\log \mathbb{E}\_{x\sim P}\\!\left[\frac{q(x)}{p(x)}\right] \\
+&= -\log \\!\\!\sum\_{x\\,:\\,p(x)\gt 0}\\!\\! q(x)
 = -\log Q(\textrm{supp}\\,P)
 \geq 0.
 \end{aligned}
@@ -444,7 +444,7 @@ only when it is right.
 
 Gibbs' inequality immediately settles the uniform upper bound we left unproved.
 For any distribution $P$ on $k$ outcomes and the uniform distribution $U$ on the
-same set, $D_{\textrm{KL}}(P\\|U) = \sum_i p_i \log(k\\,p_i) = \log k - H(P)$,
+same set, $D\_{\textrm{KL}}(P\\|U) = \sum\_i p\_i \log(k\\,p\_i) = \log k - H(P)$,
 which is non-negative and vanishes only when $P = U$.
 
 It also proves that conditioning cannot increase entropy on average. Compare the
@@ -454,14 +454,14 @@ whose expectation under the joint distribution is $H(Y) - H(Y \mid X)$. Because
 that expectation is a KL divergence,
 
 $$
-H(Y) - H(Y \mid X) = D_{\textrm{KL}}(p_{X,Y} \\,\\|\\, p_X\\, p_Y) \ge 0,
+H(Y) - H(Y \mid X) = D\_{\textrm{KL}}(p\_{X,Y} \\,\\|\\, p\_X\\, p\_Y) \ge 0,
 $$
 
 with equality if and only if $X$ and $Y$ are independent. On average, knowing
 $X$ never makes $Y$ more uncertain. A *particular* observation, however, can.
 Suppose $Y$ is tails for certain when $X = 0$, and a fair coin when $X = 1$,
 where $X = 1$ occurs one time in five. Overall, $Y$ lands heads with probability
-$0.1$, so $H(Y) = H_b(0.1) \approx 0.325$ nats. Observing $X = 1$ raises our
+$0.1$, so $H(Y) = H\_b(0.1) \approx 0.325$ nats. Observing $X = 1$ raises our
 uncertainty about $Y$ to $\ln 2 \approx 0.693$ nats, yet the conditional entropy
 averages over both outcomes of $X$, giving
 $H(Y \mid X) = 0.2 \cdot 0.693 \approx 0.139$ nats, less than half of $H(Y)$.
@@ -473,7 +473,7 @@ Classifiers are trained with a close relative of the KL divergence. The
 outcomes drawn from $P$,
 
 $$
-\textrm{CE}(P, Q) = -\mathbb{E}_{x \sim P} [\log q(x)].
+\textrm{CE}(P, Q) = -\mathbb{E}\_{x \sim P} [\log q(x)].
 $$
 
 <p align="right">(37.1.4)</p>
@@ -485,7 +485,7 @@ whenever $H(P)$ is finite, splits the model's surprisal into the truth's own
 entropy plus the excess divergence:
 
 $$
-\textrm{CE}(P, Q) = H(P) + D_{\textrm{KL}}(P\\|Q).
+\textrm{CE}(P, Q) = H(P) + D\_{\textrm{KL}}(P\\|Q).
 $$
 
 <p align="right">(37.1.5)</p>
@@ -506,15 +506,15 @@ model ([Cross-Entropy and the Entropy Floor](33_chapter_mdl-probability-statisti
 Figure: The decomposition Eq. 37.1.5 for the dyadic source… illustrates this decomposition in the
 questions game for the dyadic source $P$ and the uniform model
 $U = (\tfrac14, \tfrac14, \tfrac14, \tfrac14)$. Asking questions adapted to $P$
-takes $H_2(P) = 1.75$ questions on average. Asking two fixed questions under the
-uniform strategy takes $\textrm{CE}_2(P, U) = 2$ questions, so the waste is
-$D_{\textrm{KL}}(P\\|U) = 0.25$ bits. Since a questioning strategy is a binary
+takes $H\_2(P) = 1.75$ questions on average. Asking two fixed questions under the
+uniform strategy takes $\textrm{CE}\_2(P, U) = 2$ questions, so the waste is
+$D\_{\textrm{KL}}(P\\|U) = 0.25$ bits. Since a questioning strategy is a binary
 code, these same numbers are average codeword lengths in bits per symbol. (For
-this particular pair, the reverse divergence $D_{\textrm{KL}}(U\\|P)$ also
+this particular pair, the reverse divergence $D\_{\textrm{KL}}(U\\|P)$ also
 happens to equal $0.25$ bits, which is why we used a different pair earlier to
 show that KL divergence is asymmetric.)
 
-![The decomposition Eq. 37.1.5 for the dyadic source $P = (\tfrac{1}{2}, \tfrac{1}{4}, \tfrac{1}{8}, \tfrac{1}{8})$ and the uniform model $U$, in bits. Asking questions adapted to $P$ takes $H_2(P) = 1.75$ questions on average, asking two fixed questions takes $\textrm{CE}_2(P, U) = 2.0$, and the waste is $D_{\textrm{KL}}(P\\|U) = 0.25$ bits.](img/mdl-it-code-length-bars.svg)
+![The decomposition Eq. 37.1.5 for the dyadic source $P = (\tfrac{1}{2}, \tfrac{1}{4}, \tfrac{1}{8}, \tfrac{1}{8})$ and the uniform model $U$, in bits. Asking questions adapted to $P$ takes $H\_2(P) = 1.75$ questions on average, asking two fixed questions takes $\textrm{CE}\_2(P, U) = 2.0$, and the waste is $D\_{\textrm{KL}}(P\\|U) = 0.25$ bits.](img/mdl-it-code-length-bars.svg)
 
 <a id="fig_mdl-code-length-bars" name="fig_mdl-code-length-bars"></a>
 
@@ -523,14 +523,14 @@ show that KL divergence is asymmetric.)
 Entropy splits along a pair: the surprise in $(X, Y)$ is the surprise in $X$
 plus the remaining surprise in $Y$
 ([Joint and Conditional Entropy](#subsec_mdl-joint-conditional-entropy)). The KL divergence splits the
-same way, and for the same reason. Let $P_{X,Y}$ and $Q_{X,Y}$ be two joint
+same way, and for the same reason. Let $P\_{X,Y}$ and $Q\_{X,Y}$ be two joint
 distributions, factored as $p(x, y) = p(x)\\,p(y \mid x)$ and
 $q(x, y) = q(x)\\,q(y \mid x)$. The logarithm of the ratio $p(x, y)/q(x, y)$ is
-then a sum of two terms, and taking expectations under $P_{X,Y}$ yields the
+then a sum of two terms, and taking expectations under $P\_{X,Y}$ yields the
 *chain rule* for KL divergence:
 
 $$
-D_{\textrm{KL}}(P_{X,Y}\\|Q_{X,Y}) = D_{\textrm{KL}}(P_X\\|Q_X) + \mathbb{E}_{x \sim P_X}\big[D_{\textrm{KL}}(P_{Y \mid x}\\|Q_{Y \mid x})\big].
+D\_{\textrm{KL}}(P\_{X,Y}\\|Q\_{X,Y}) = D\_{\textrm{KL}}(P\_X\\|Q\_X) + \mathbb{E}\_{x \sim P\_X}\big[D\_{\textrm{KL}}(P\_{Y \mid x}\\|Q\_{Y \mid x})\big].
 $$
 
 <p align="right">(37.1.6)</p>
@@ -539,7 +539,7 @@ $$
 
 A wrong model of the pair pays for its error about $X$, and then, on average,
 for its error about $Y$ once $X$ is known. Note that the average runs over the
-truth $P_X$, not over the model. The identity is one line of algebra, yet the
+truth $P\_X$, not over the model. The identity is one line of algebra, yet the
 rest of the book leans on three of its consequences.
 
 First, KL divergence adds over independent coordinates. If $X$ and $Y$ are
@@ -558,7 +558,7 @@ lower bound ([Section 36.7](33_chapter_mdl-probability-statistics-06-maximum-lik
 sequence gives
 
 $$
-D_{\textrm{KL}}(P_{X_1, \ldots, X_n}\\|Q_{X_1, \ldots, X_n}) = \sum_{i=1}^n \mathbb{E}_{x_{\lt i} \sim P}\big[D_{\textrm{KL}}(P_{X_i \mid x_{\lt i}}\\|Q_{X_i \mid x_{\lt i}})\big],
+D\_{\textrm{KL}}(P\_{X\_1, \ldots, X\_n}\\|Q\_{X\_1, \ldots, X\_n}) = \sum\_{i=1}^n \mathbb{E}\_{x\_{\lt i} \sim P}\big[D\_{\textrm{KL}}(P\_{X\_i \mid x\_{\lt i}}\\|Q\_{X\_i \mid x\_{\lt i}})\big],
 $$
 
 so the excess loss of an autoregressive model on a whole sequence is the sum
@@ -571,14 +571,14 @@ every language model from below.
 
 In a $k$-class classification problem, the target for a single example is the
 one-hot distribution placing all its mass on the recorded label $y$, while the
-model outputs a predicted distribution $\mathbf{q} = (q_1, \ldots, q_k)$. The
+model outputs a predicted distribution $\mathbf{q} = (q\_1, \ldots, q\_k)$. The
 cross-entropy [Eq. 37.1.4](#eq_mdl-ce_def) between them collapses to a single term,
-$-\log q_y$, which is simply the model's surprisal at the observed label.
-Averaged over $n$ examples with labels $y_i$ and predictions $\mathbf{q}_i$,
+$-\log q\_y$, which is simply the model's surprisal at the observed label.
+Averaged over $n$ examples with labels $y\_i$ and predictions $\mathbf{q}\_i$,
 this gives the *cross-entropy loss*
 
 $$
-\textrm{CE} = -\frac{1}{n} \sum_{i=1}^n \log q_{i, y_i},
+\textrm{CE} = -\frac{1}{n} \sum\_{i=1}^n \log q\_{i, y\_i},
 $$
 
 measured in nats. Deep learning frameworks compute this loss directly from the
@@ -616,10 +616,10 @@ cross-entropy loss of any model satisfies*
 
 $$
 \begin{aligned}
-\mathbb{E}_{(\mathbf{x}, y)}\big[-\log q(y \mid \mathbf{x})\big]
-&= \mathbb{E}_{\mathbf{x}}\big[H(p(\cdot \mid \mathbf{x}))\big]
-+ \mathbb{E}_{\mathbf{x}}\big[D_{\textrm{KL}}\big(p(\cdot \mid \mathbf{x}) \\,\\|\\, q(\cdot \mid \mathbf{x})\big)\big] \\
-&\ge \mathbb{E}_{\mathbf{x}}\big[H(p(\cdot \mid \mathbf{x}))\big],
+\mathbb{E}\_{(\mathbf{x}, y)}\big[-\log q(y \mid \mathbf{x})\big]
+&= \mathbb{E}\_{\mathbf{x}}\big[H(p(\cdot \mid \mathbf{x}))\big]
++ \mathbb{E}\_{\mathbf{x}}\big[D\_{\textrm{KL}}\big(p(\cdot \mid \mathbf{x}) \\,\\|\\, q(\cdot \mid \mathbf{x})\big)\big] \\
+&\ge \mathbb{E}\_{\mathbf{x}}\big[H(p(\cdot \mid \mathbf{x}))\big],
 \end{aligned}
 $$
 
@@ -655,7 +655,7 @@ whenever you read a loss curve. Three cases illustrate what it implies:
   the recorded label matches the clean class with probability $1 - \rho$ and
   each of the remaining $k - 1$ classes with probability $\rho/(k-1)$. At every
   input, the conditional entropy is
-  $H = -(1-\rho)\log(1-\rho) - \rho\log\tfrac{\rho}{k-1} = H_b(\rho) + \rho\log(k-1)$.
+  $H = -(1-\rho)\log(1-\rho) - \rho\log\tfrac{\rho}{k-1} = H\_b(\rho) + \rho\log(k-1)$.
   For $\rho = 0.1$ and $k = 10$, this floor is $0.325 + 0.220 = 0.545$ nats. As
   long as $1 - \rho \gt  \rho/(k-1)$, predicting the clean class remains optimal,
   so the highest achievable accuracy is $1 - \rho$ (here $90\\%$).
@@ -695,7 +695,7 @@ held-out split, a loss *below* the floor cannot come from a better model, and
 Exercise [The label-noise floor](#ex_mdl-information-theory-label-noise-floor) asks what it
 signals instead.
 
-So far we derived the loss floor for a single penalty ($-\log q_y$), for
+So far we derived the loss floor for a single penalty ($-\log q\_y$), for
 unmodified one-hot labels, and for countable outcomes. In the remainder of this
 section we relax each of these three assumptions in turn, examining other
 penalties, softened targets, and continuous real-valued outcomes.
@@ -708,10 +708,10 @@ probabilities. Decision theory gives this property a name. A *scoring rule*
 assigns a penalty $S(\mathbf{q}, y)$ for reporting the probability vector
 $\mathbf{q}$ when class $y$ actually occurs. The rule is *proper* if truthful
 reporting is optimal: when labels follow $\mathbf{p}$, the expected
-penalty $\mathbb{E}_{y \sim \mathbf{p}}[S(\mathbf{q}, y)]$ is minimized by
+penalty $\mathbb{E}\_{y \sim \mathbf{p}}[S(\mathbf{q}, y)]$ is minimized by
 reporting $\mathbf{q} = \mathbf{p}$. It is *strictly proper* if this truthful
 report is the unique minimizer. The cross-entropy loss is the *log score*
-$S(\mathbf{q}, y) = -\log q_y$, and Gibbs' inequality shows that it is strictly
+$S(\mathbf{q}, y) = -\log q\_y$, and Gibbs' inequality shows that it is strictly
 proper: its expected penalty is $\textrm{CE}(\mathbf{p}, \mathbf{q})$, which is
 uniquely minimized at $\mathbf{q} = \mathbf{p}$.
 
@@ -724,9 +724,9 @@ a restricted model class can still leave a trained network miscalibrated in
 practice.)
 
 The log score is not the only strictly proper scoring rule. The *Brier score*,
-$S(\mathbf{q}, y) = \sum_j (q_j - \mathbf{1}(j = y))^2$, is strictly proper as
+$S(\mathbf{q}, y) = \sum\_j (q\_j - \mathbf{1}(j = y))^2$, is strictly proper as
 well, and unlike the log score it imposes a bounded penalty on confident errors
-where $-\log q_y$ diverges (Gneiting & Raftery, 2007). Exercise
+where $-\log q\_y$ diverges (Gneiting & Raftery, 2007). Exercise
 [Other scoring rules](#ex_mdl-information-theory-scoring-rule-is-strictly) computes its excess
 penalty and examines a seemingly reasonable rule that turns out to be improper.
 
@@ -740,11 +740,11 @@ class requires its logit to be infinitely larger than all the others. As a
 result, the loss has no finite minimizer, and gradient descent keeps pushing the
 logits further apart for as long as training runs. *Label smoothing*
 (Szegedy et al., 2016) fixes this by mixing the one-hot target
-$\mathbf{e}_y$ with a fraction $\epsilon$ of the uniform distribution over all
+$\mathbf{e}\_y$ with a fraction $\epsilon$ of the uniform distribution over all
 $k$ classes:
 
 $$
-\mathbf{p}^\epsilon = (1 - \epsilon)\\, \mathbf{e}_y + \frac{\epsilon}{k}\\, \mathbf{1}.
+\mathbf{p}^\epsilon = (1 - \epsilon)\\, \mathbf{e}\_y + \frac{\epsilon}{k}\\, \mathbf{1}.
 $$
 
 <p align="right">(37.1.8)</p>
@@ -760,7 +760,7 @@ $\mathbf{q} = \mathbf{p}^\epsilon$, which a softmax achieves with a finite gap
 between the logit of the true class and each competing logit:
 
 $$
-z_y - z_j = \log\frac{1 - \epsilon + \epsilon/k}{\epsilon/k}
+z\_y - z\_j = \log\frac{1 - \epsilon + \epsilon/k}{\epsilon/k}
 = \log\\!\Big(1 + \frac{k(1-\epsilon)}{\epsilon}\Big).
 $$
 
@@ -773,7 +773,7 @@ Consider a single example whose logits start at zero, updated by gradient
 descent with step size $1$. The gradient of the cross-entropy with respect to
 the logits is $\mathbf{q} - \mathbf{p}^\epsilon$. With a one-hot target, all
 wrong classes stay tied, and each step widens the gap $g$ between the true
-class and the rest by $(1 - q_y) + q_j = k/(e^g + k - 1)$, which is
+class and the rest by $(1 - q\_y) + q\_j = k/(e^g + k - 1)$, which is
 approximately $k e^{-g}$ once $g$ is large. Incrementing $g$ by $k e^{-g}$
 multiplies $e^g$ by $e^{k e^{-g}} \approx 1 + k e^{-g}$, thereby adding roughly
 $k$ to $e^g$ on each step. After $t$ steps we therefore expect $e^g \approx kt$,
@@ -845,8 +845,8 @@ pull on the student. We therefore *soften* both distributions first by dividing
 the logits by a *temperature* $\tau \gt  0$ before applying the softmax:
 
 $$
-p_j^{(\tau)} = \mathrm{softmax}(\mathbf{z}^{\textrm{tea}}/\tau)_j, \qquad
-q_j^{(\tau)} = \mathrm{softmax}(\mathbf{z}^{\textrm{stu}}/\tau)_j.
+p\_j^{(\tau)} = \mathrm{softmax}(\mathbf{z}^{\textrm{tea}}/\tau)\_j, \qquad
+q\_j^{(\tau)} = \mathrm{softmax}(\mathbf{z}^{\textrm{stu}}/\tau)\_j.
 $$
 
 Setting $\tau \gt  1$ compresses the gaps between logits and shifts probability
@@ -854,8 +854,8 @@ mass toward the wrong classes. The distillation loss is the KL divergence
 between these softened distributions, multiplied by $\tau^2$:
 
 $$
-\mathcal{L}_{\textrm{distill}}
-= \tau^2\\, D_{\textrm{KL}}\big(\mathbf{p}^{(\tau)} \\,\\|\\, \mathbf{q}^{(\tau)}\big).
+\mathcal{L}\_{\textrm{distill}}
+= \tau^2\\, D\_{\textrm{KL}}\big(\mathbf{p}^{(\tau)} \\,\\|\\, \mathbf{q}^{(\tau)}\big).
 $$
 
 <p align="right">(37.1.9)</p>
@@ -865,14 +865,14 @@ $$
 This loss vanishes if and only if the student matches the softened teacher. To
 see why the factor $\tau^2$ is needed, let us differentiate the unscaled KL term
 with respect to a student logit. Only the cross-entropy part
-$-\sum_j p_j^{(\tau)} \log q_j^{(\tau)}$ depends on the student, and the
+$-\sum\_j p\_j^{(\tau)} \log q\_j^{(\tau)}$ depends on the student, and the
 derivative of a log-softmax at temperature $\tau$ is the familiar
 softmax-minus-target expression scaled by $1/\tau$:
 
 $$
-\frac{\partial}{\partial z^{\textrm{stu}}_j}
-D_{\textrm{KL}}\big(\mathbf{p}^{(\tau)} \\| \mathbf{q}^{(\tau)}\big)
-= \frac{1}{\tau}\big(q_j^{(\tau)} - p_j^{(\tau)}\big).
+\frac{\partial}{\partial z^{\textrm{stu}}\_j}
+D\_{\textrm{KL}}\big(\mathbf{p}^{(\tau)} \\| \mathbf{q}^{(\tau)}\big)
+= \frac{1}{\tau}\big(q\_j^{(\tau)} - p\_j^{(\tau)}\big).
 $$
 
 Each student logit is thus nudged by the difference between the student's and
@@ -880,17 +880,17 @@ teacher's softened probabilities for that class, divided by $\tau$.
 
 At high temperatures, that probability difference shrinks too. Subtracting the
 mean logit $\bar z$ leaves the softmax unchanged, and for large $\tau$ we can
-expand $e^{(z_j - \bar z)/\tau} \approx 1 + (z_j - \bar z)/\tau$ to first order.
-Because the centered deviations $z_j - \bar z$ sum to zero, the softmax
+expand $e^{(z\_j - \bar z)/\tau} \approx 1 + (z\_j - \bar z)/\tau$ to first order.
+Because the centered deviations $z\_j - \bar z$ sum to zero, the softmax
 denominator is approximately $k$, giving
-$\mathrm{softmax}(\mathbf{z}/\tau)_j \approx \tfrac{1}{k}\big(1 + (z_j - \bar z)/\tau\big)$.
-Consequently, $q_j^{(\tau)} - p_j^{(\tau)}$ shrinks like $1/\tau$, and the
+$\mathrm{softmax}(\mathbf{z}/\tau)\_j \approx \tfrac{1}{k}\big(1 + (z\_j - \bar z)/\tau\big)$.
+Consequently, $q\_j^{(\tau)} - p\_j^{(\tau)}$ shrinks like $1/\tau$, and the
 unscaled gradient shrinks like $1/\tau^2$:
 
 $$
-\frac{1}{\tau}\big(q_j^{(\tau)} - p_j^{(\tau)}\big)
-\\;\approx\\; \frac{1}{k\\,\tau^2}\Big(\big(z^{\textrm{stu}}_j - \bar z^{\textrm{stu}}\big)
-- \big(z^{\textrm{tea}}_j - \bar z^{\textrm{tea}}\big)\Big).
+\frac{1}{\tau}\big(q\_j^{(\tau)} - p\_j^{(\tau)}\big)
+\\;\approx\\; \frac{1}{k\\,\tau^2}\Big(\big(z^{\textrm{stu}}\_j - \bar z^{\textrm{stu}}\big)
+- \big(z^{\textrm{tea}}\_j - \bar z^{\textrm{tea}}\big)\Big).
 $$
 
 Multiplying the loss by $\tau^2$ cancels this decay and keeps the gradient
@@ -969,7 +969,7 @@ the two behave quite differently.
 
 The simplest example already shows why. The uniform density on $[0, a]$ equals
 $1/a$ throughout the interval, so
-$h = -\int_0^a \tfrac1a \log \tfrac1a \\,dx = \log a$. When $a = \tfrac12$, this
+$h = -\int\_0^a \tfrac1a \log \tfrac1a \\,dx = \log a$. When $a = \tfrac12$, this
 gives $-\ln 2 \approx -0.693$ nats, a negative entropy that no discrete
 distribution can ever have. Worse yet, measuring the very same length in
 centimetres instead of metres multiplies $a$ by $100$ and adds
@@ -978,7 +978,7 @@ not changed at all.
 
 The same kind of shift happens under any smooth change of variables. If
 $y = g(x)$ is invertible with derivative $g'$, then the density of $Y$ at $g(x)$
-is $p_X(x)/\lvert g'(x)\rvert$, and therefore
+is $p\_X(x)/\lvert g'(x)\rvert$, and therefore
 
 $$
 h(Y) = h(X) + \mathbb{E}\big[\log\lvert g'(X)\rvert\big].
@@ -998,35 +998,35 @@ Fortunately, the KL divergence does not share this sensitivity to units. If we
 apply the same change of variables to both the data density $p$ and a model
 density $q$, both are divided by the same Jacobian factor, which cancels inside
 the ratio $p/q$. The KL divergence is therefore invariant to invertible
-reparameterizations. For two uniform densities $p_1$ on $[0, a_1]$ and $p_2$ on
-$[0, a_2]$ with $a_1 \le a_2$, for example,
-$\int p_1 \log(p_1/p_2)\\,dx = \log(a_2/a_1)$: for $a_1 = \tfrac12$ and
-$a_2 = 1$, this is $\ln 2 \approx 0.693$ nats whether measured in metres or in
-centimetres. The cross-entropy $-\mathbb{E}_P[\log q]$ used to train a
+reparameterizations. For two uniform densities $p\_1$ on $[0, a\_1]$ and $p\_2$ on
+$[0, a\_2]$ with $a\_1 \le a\_2$, for example,
+$\int p\_1 \log(p\_1/p\_2)\\,dx = \log(a\_2/a\_1)$: for $a\_1 = \tfrac12$ and
+$a\_2 = 1$, this is $\ln 2 \approx 0.693$ nats whether measured in metres or in
+centimetres. The cross-entropy $-\mathbb{E}\_P[\log q]$ used to train a
 continuous model shifts by the same constant as $h$, and since that constant
 does not depend on the model, both the gradients and the minimizer remain
 unchanged. Whenever $h(p)$ is finite, the decomposition
 [Eq. 37.1.5](#eq_mdl-ce_decomp) still holds with $h$ in place of $H$, so maximum
-likelihood for densities minimizes $D_{\textrm{KL}}(p\\|q_{\boldsymbol\theta})$
+likelihood for densities minimizes $D\_{\textrm{KL}}(p\\|q\_{\boldsymbol\theta})$
 at the population level.
 
 Note also that differential entropy is not simply the limit of discrete entropy
 under fine binning. Partition the real line into cells of width $\Delta$, and
-let $X_\Delta$ record which cell contains $X$. For a point $x_i$ inside cell
-$i$, $P(X_\Delta = i) \approx p(x_i)\Delta$, and
+let $X\_\Delta$ record which cell contains $X$. For a point $x\_i$ inside cell
+$i$, $P(X\_\Delta = i) \approx p(x\_i)\Delta$, and
 
 $$
-H(X_\Delta) + \log \Delta \to h(X) \quad \textrm{as } \Delta \to 0
+H(X\_\Delta) + \log \Delta \to h(X) \quad \textrm{as } \Delta \to 0
 $$
 
 whenever $p$ is regular enough for the Riemann sums to converge to the integrals
 (for instance, when $p$ is continuous and both $p$ and $p \log p$ are
-Riemann-integrable). The discrete entropy $H(X_\Delta)$ itself diverges like
+Riemann-integrable). The discrete entropy $H(X\_\Delta)$ itself diverges like
 $\log(1/\Delta)$, because a finer grid always demands more yes/no questions,
 and $h(X)$ is the finite offset that remains after subtracting that growth. For
 the uniform
 density on $[0, 1]$ with $\Delta = \tfrac18$, all eight cells are equally
-likely, so $H_2(X_\Delta) = 3$ bits and $\log_2 \Delta = -3$, which sum to
+likely, so $H\_2(X\_\Delta) = 3$ bits and $\log\_2 \Delta = -3$, which sum to
 $0 = h$. Exercise [Quantized entropy against differential entropy](#ex_mdl-information-theory-quantized-entropy) proves
 this limit and tests it numerically on a Gaussian.
 
@@ -1037,11 +1037,11 @@ most often outputs a Gaussian: a mean and a variance. Comparing such a model
 with
 the data, or comparing two Gaussian models against each other, requires the KL
 divergence between two Gaussians, which has a clean closed form. For
-$P = \mathcal{N}(\mu_1, \sigma_1^2)$ and $Q = \mathcal{N}(\mu_2, \sigma_2^2)$,
+$P = \mathcal{N}(\mu\_1, \sigma\_1^2)$ and $Q = \mathcal{N}(\mu\_2, \sigma\_2^2)$,
 
 $$
-D_{\textrm{KL}}\\!\left(\mathcal{N}(\mu_1,\sigma_1^2) \\,\big\\|\\, \mathcal{N}(\mu_2,\sigma_2^2)\right)
-= \log\frac{\sigma_2}{\sigma_1} + \frac{\sigma_1^2 + (\mu_1 - \mu_2)^2}{2\sigma_2^2} - \frac{1}{2}.
+D\_{\textrm{KL}}\\!\left(\mathcal{N}(\mu\_1,\sigma\_1^2) \\,\big\\|\\, \mathcal{N}(\mu\_2,\sigma\_2^2)\right)
+= \log\frac{\sigma\_2}{\sigma\_1} + \frac{\sigma\_1^2 + (\mu\_1 - \mu\_2)^2}{2\sigma\_2^2} - \frac{1}{2}.
 $$
 
 <p align="right">(37.1.11)</p>
@@ -1050,20 +1050,20 @@ $$
 
 The formula combines a log ratio of standard deviations with the variance and
 squared mean error of $P$, both measured relative to the model's variance
-$\sigma_2^2$. As Gibbs' inequality guarantees, it is non-negative and vanishes
-only when $\mu_1 = \mu_2$ and $\sigma_1 = \sigma_2$. It is also visibly
-asymmetric, because $\sigma_1$ and $\sigma_2$ enter in different ways. Exercise
+$\sigma\_2^2$. As Gibbs' inequality guarantees, it is non-negative and vanishes
+only when $\mu\_1 = \mu\_2$ and $\sigma\_1 = \sigma\_2$. It is also visibly
+asymmetric, because $\sigma\_1$ and $\sigma\_2$ enter in different ways. Exercise
 [Gaussian KL divergence](#ex_mdl-information-theory-gaussian-kl) derives this expression directly
 from the definition.
 
 Start with the simplest case: a unit mean shift with equal variances,
 $P = \mathcal{N}(0, 1)$ and $Q = \mathcal{N}(1, 1)$. Here the formula reduces to
-$(\mu_1 - \mu_2)^2/(2\sigma^2) = \tfrac12$ nat in either direction. Now let the
+$(\mu\_1 - \mu\_2)^2/(2\sigma^2) = \tfrac12$ nat in either direction. Now let the
 variances differ instead: take $P = \mathcal{N}(0, 1)$ and
-$Q = \mathcal{N}(0, 4)$, so $\sigma_2 = 2$. Plugging in gives
-$D_{\textrm{KL}}(P\\|Q) = \ln 2 + \tfrac18 - \tfrac12 \approx 0.318$ nats,
+$Q = \mathcal{N}(0, 4)$, so $\sigma\_2 = 2$. Plugging in gives
+$D\_{\textrm{KL}}(P\\|Q) = \ln 2 + \tfrac18 - \tfrac12 \approx 0.318$ nats,
 whereas the reverse direction gives
-$D_{\textrm{KL}}(Q\\|P) = -\ln 2 + 2 - \tfrac12 \approx 0.807$ nats, more than
+$D\_{\textrm{KL}}(Q\\|P) = -\ln 2 + 2 - \tfrac12 \approx 0.807$ nats, more than
 $2.5$ times larger.
 
 Figure: Where the KL divergence between $\mathcal{N}(0,1)$ and… reveals where each divergence comes from. In both
@@ -1169,7 +1169,7 @@ fixed. For every density $P$ with mean $\mu$ and variance $\sigma^2$,
 
 $$
 \textrm{CE}(P, \varphi)
-= \tfrac{1}{2}\log(2\pi\sigma^2) + \frac{\mathbb{E}_P\big[(x-\mu)^2\big]}{2\sigma^2}
+= \tfrac{1}{2}\log(2\pi\sigma^2) + \frac{\mathbb{E}\_P\big[(x-\mu)^2\big]}{2\sigma^2}
 = \tfrac{1}{2}\log(2\pi\sigma^2) + \tfrac{1}{2}
 = \tfrac{1}{2}\log(2\pi e \sigma^2).
 $$
@@ -1182,7 +1182,7 @@ decomposition [Eq. 37.1.5](#eq_mdl-ce_decomp) (with $h$ in place of $H$) and Gib
 inequality yield
 
 $$
-h(P) = \textrm{CE}(P, \varphi) - D_{\textrm{KL}}(P\\|\varphi)
+h(P) = \textrm{CE}(P, \varphi) - D\_{\textrm{KL}}(P\\|\varphi)
 \leq \tfrac{1}{2}\log(2\pi e \sigma^2) = h(\mathcal{N}(\mu, \sigma^2)),
 $$
 
@@ -1192,7 +1192,7 @@ $$
 
 with equality if and only if $P = \mathcal{N}(\mu, \sigma^2)$. (If
 $h(P) = -\infty$, the inequality holds trivially.) The gap in this bound,
-$D_{\textrm{KL}}(P\\|\varphi)$, also has a direct interpretation: it is the
+$D\_{\textrm{KL}}(P\\|\varphi)$, also has a direct interpretation: it is the
 excess loss incurred by the best possible Gaussian model when the data are not
 Gaussian (Exercise [The excess loss of a Gaussian model](#ex_mdl-information-theory-gaussian-excess)).
 
@@ -1232,12 +1232,12 @@ negative and vanishes only for the true distribution. Any loss value must
 therefore be judged against its irreducible floor, the conditional entropy of
 the label given the input, which on fresh data only the true conditional
 probabilities can reach. That floor is zero when the input uniquely determines
-the label, and $H_b(\rho) + \rho \log(k-1)$ under symmetric label noise at rate
+the label, and $H\_b(\rho) + \rho \log(k-1)$ under symmetric label noise at rate
 $\rho$.
 
 In bits, the entropy of a finite source equals the average number of yes/no
 questions needed to identify an outcome (to within one question) and is at most
-$\log_2 k$ for $k$ outcomes. Softening the targets shifts the optimum: label
+$\log\_2 k$ for $k$ outcomes. Softening the targets shifts the optimum: label
 smoothing creates a finite optimal logit gap with a positive loss floor, while
 knowledge distillation matches a softened teacher, with the factor $\tau^2$
 keeping the gradient scale steady as the temperature changes. For continuous
@@ -1249,8 +1249,8 @@ cross-entropy remain invariant.
 
 1. <a id="ex_mdl-information-theory-show-that-self-information" name="ex_mdl-information-theory-show-that-self-information"></a>**Uniqueness of self-information.** ● Show that self-information is
    unique up to scale: if a strictly decreasing function $I(p)$ on $(0, 1]$
-   satisfies $I(1) = 0$ and $I(p_1 p_2) = I(p_1) + I(p_2)$ for all
-   $p_1, p_2 \in (0, 1]$, then $I(p) = -c \log p$ for some constant
+   satisfies $I(1) = 0$ and $I(p\_1 p\_2) = I(p\_1) + I(p\_2)$ for all
+   $p\_1, p\_2 \in (0, 1]$, then $I(p) = -c \log p$ for some constant
    $c \gt  0$. Work with the function $g(t) = I(e^{-t})$ for $t \geq 0$.
 
 1. <a id="ex_mdl-information-theory-label-noise-floor" name="ex_mdl-information-theory-label-noise-floor"></a>[code] **The label-noise floor.** Labels on $k$ classes are correct with
@@ -1258,7 +1258,7 @@ cross-entropy remain invariant.
    independently of the input.
     1. Assume that the clean label is a function of the input. Show that the
        population cross-entropy of any classifier is at least
-       $H_b(\rho) + \rho\log(k-1)$, that the optimal prediction is the noisy
+       $H\_b(\rho) + \rho\log(k-1)$, that the optimal prediction is the noisy
        conditional distribution itself, and that the optimal accuracy is
        $1-\rho$ whenever $1 - \rho \gt  \rho/(k-1)$.
     1. Evaluate the floor for $k = 10$ and $\rho = 0.05, 0.1, 0.2$.
@@ -1275,15 +1275,15 @@ cross-entropy remain invariant.
 
 1. <a id="ex_mdl-information-theory-scoring-rule-is-strictly" name="ex_mdl-information-theory-scoring-rule-is-strictly"></a>**Other scoring rules.** A scoring rule $S(\mathbf{q}, y)$ is strictly
    proper if the expected penalty
-   $\mathbb{E}_{y \sim \mathbf{p}}[S(\mathbf{q}, y)]$ is uniquely minimized
+   $\mathbb{E}\_{y \sim \mathbf{p}}[S(\mathbf{q}, y)]$ is uniquely minimized
    at $\mathbf{q} = \mathbf{p}$. For the log score, this property is Gibbs'
    inequality.
     1. Show that the expected Brier score, with
-       $S(\mathbf{q}, y) = \sum_j (q_j - \mathbf{1}(j = y))^2$, exceeds the
+       $S(\mathbf{q}, y) = \sum\_j (q\_j - \mathbf{1}(j = y))^2$, exceeds the
        expected Brier score of the truthful report by
        $\\|\mathbf{q} - \mathbf{p}\\|^2$, so that the Brier score is strictly
        proper (Gneiting & Raftery, 2007).
-    1. The linear score $S(\mathbf{q}, y) = -q_y$ rewards the probability
+    1. The linear score $S(\mathbf{q}, y) = -q\_y$ rewards the probability
        placed on the observed class. Which report minimizes its expected
        penalty? Is the linear score proper? What does a classifier trained
        with it report for an input whose label is class $1$ with probability
@@ -1300,14 +1300,14 @@ cross-entropy remain invariant.
        the largest probability that the minimizer can assign to a class?
     1. For one example with logits $\mathbf{z}$ and
        $\mathbf{q} = \mathrm{softmax}(\mathbf{z})$, the gradient of
-       $\textrm{CE}(\mathbf{p}^\epsilon, \mathbf{q})$ with respect to $z_j$
-       is $q_j - p^\epsilon_j$. For $\epsilon \gt  0$, show that all
+       $\textrm{CE}(\mathbf{p}^\epsilon, \mathbf{q})$ with respect to $z\_j$
+       is $q\_j - p^\epsilon\_j$. For $\epsilon \gt  0$, show that all
        wrong-class logits are equal at every stationary point.
     1. With one-hot targets ($\epsilon = 0$), the gradient with respect to a
-       wrong-class logit is $q_j$, and the loss has no stationary point.
+       wrong-class logit is $q\_j$, and the loss has no stationary point.
        Show that gradient descent on the logits of one example still shrinks
        the gap between two wrong-class logits, and explain why this
-       shrinkage stalls as $q_y \to 1$. In a network, the logits of all
+       shrinkage stalls as $q\_y \to 1$. In a network, the logits of all
        examples are computed from shared features. Which differences between
        wrong-class logits can therefore survive training with
        $\epsilon = 0$? Why does training with $\epsilon \gt  0$ remove them?
@@ -1320,13 +1320,13 @@ cross-entropy remain invariant.
    Hinton et al. (2015) state in their Section 2.1 that, at
    high temperature, distillation reduces to matching zero-mean logits by
    squared error.
-    1. Write $q_j = p_j(1 + u_j)$, so that $\sum_j p_j u_j = 0$, and expand
-       $D_{\textrm{KL}}(\mathbf{p} \\| \mathbf{q}) = -\sum_j p_j \log(1 + u_j)$
+    1. Write $q\_j = p\_j(1 + u\_j)$, so that $\sum\_j p\_j u\_j = 0$, and expand
+       $D\_{\textrm{KL}}(\mathbf{p} \\| \mathbf{q}) = -\sum\_j p\_j \log(1 + u\_j)$
        to second order to obtain
 
        $$
-       D_{\textrm{KL}}(\mathbf{p} \\| \mathbf{q}) =
-       \frac{1}{2}\sum_j \frac{(q_j - p_j)^2}{p_j}
+       D\_{\textrm{KL}}(\mathbf{p} \\| \mathbf{q}) =
+       \frac{1}{2}\sum\_j \frac{(q\_j - p\_j)^2}{p\_j}
        + O\big(\\|\mathbf{q} - \mathbf{p}\\|^3\big).
        $$
 
@@ -1335,13 +1335,13 @@ cross-entropy remain invariant.
        [Knowledge Distillation](#subsec_mdl-distillation) to show that, as $\tau \to \infty$,
 
        $$
-       \tau^2 D_{\textrm{KL}}\big(\mathbf{p}^{(\tau)} \\,\\|\\, \mathbf{q}^{(\tau)}\big)
-       \to \frac{1}{2k} \sum_{j=1}^k
-       \Big(\big(z^{\textrm{stu}}_j - \bar z^{\textrm{stu}}\big)
-       - \big(z^{\textrm{tea}}_j - \bar z^{\textrm{tea}}\big)\Big)^2.
+       \tau^2 D\_{\textrm{KL}}\big(\mathbf{p}^{(\tau)} \\,\\|\\, \mathbf{q}^{(\tau)}\big)
+       \to \frac{1}{2k} \sum\_{j=1}^k
+       \Big(\big(z^{\textrm{stu}}\_j - \bar z^{\textrm{stu}}\big)
+       - \big(z^{\textrm{tea}}\_j - \bar z^{\textrm{tea}}\big)\Big)^2.
        $$
 
-    1. Evaluate $\tau^2 D_{\textrm{KL}}(\mathbf{p}^{(\tau)} \\| \mathbf{q}^{(\tau)})$
+    1. Evaluate $\tau^2 D\_{\textrm{KL}}(\mathbf{p}^{(\tau)} \\| \mathbf{q}^{(\tau)})$
        for $\tau = 1, 2, 5, 10, 100$ with the logits `z_tea` $= (5, 2, -1)$
        and `z_stu` $= (3, 3, 0)$ of [Knowledge Distillation](#subsec_mdl-distillation), and
        compare it with the limit.
@@ -1352,34 +1352,34 @@ cross-entropy remain invariant.
        logits.
 
 1. <a id="ex_mdl-information-theory-quantized-entropy" name="ex_mdl-information-theory-quantized-entropy"></a>[code] **Quantized entropy against differential entropy.** Let $X$ have
-   density $p$, and let $X_\Delta$ record which cell
+   density $p$, and let $X\_\Delta$ record which cell
    $[i\Delta, (i+1)\Delta)$ contains $X$.
-    1. Show that $H(X_\Delta) + \log \Delta \to h(X)$ as $\Delta \to 0$ when
+    1. Show that $H(X\_\Delta) + \log \Delta \to h(X)$ as $\Delta \to 0$ when
        $p$ is continuous and $p$ and $p \log p$ are Riemann-integrable. Write
-       $P(X_\Delta = i) = p(x_i)\Delta$ for some $x_i$ in the cell, by the
+       $P(X\_\Delta = i) = p(x\_i)\Delta$ for some $x\_i$ in the cell, by the
        mean value theorem for integrals.
     1. Check the limit by hand for the uniform density on $[0, 1]$ with
        $\Delta = \tfrac18$. What happens for a cell width that does not
        divide $1$, such as $\Delta = 0.3$?
-    1. Compute $H(X_\Delta) + \log \Delta$ numerically for
+    1. Compute $H(X\_\Delta) + \log \Delta$ numerically for
        $X \sim \mathcal{N}(0, 1)$ with $\Delta = 0.5, 0.1, 0.01$, using the
        Gaussian distribution function for the cell probabilities, and compare
        it with $h = \tfrac12\log(2\pi e) \approx 1.4189$ nats. (At
        $\Delta = 0.5$ you should find $1.4292$.)
-    1. Why does $H(X_\Delta)$ itself diverge as $\Delta \to 0$? A regression
+    1. Why does $H(X\_\Delta)$ itself diverge as $\Delta \to 0$? A regression
        target is binned into cells of width $\Delta$ and predicted with a
        softmax classifier. Which quantity does its loss approach at best,
        and what must be added to it before it can be compared with the
        negative log-density of a continuous model?
 
-1. <a id="ex_mdl-information-theory-gaussian-kl" name="ex_mdl-information-theory-gaussian-kl"></a>**Gaussian KL divergence.** Let $P = \mathcal{N}(\mu_1, \sigma_1^2)$.
+1. <a id="ex_mdl-information-theory-gaussian-kl" name="ex_mdl-information-theory-gaussian-kl"></a>**Gaussian KL divergence.** Let $P = \mathcal{N}(\mu\_1, \sigma\_1^2)$.
     1. Derive the closed form [Eq. 37.1.11](#eq_mdl-gaussian_kl) by writing out
-       $\mathbb{E}_{x\sim P}[\log p(x) - \log q(x)]$ and using
-       $\mathbb{E}_{x \sim P}[x] = \mu_1$ and
-       $\mathbb{E}_{x\sim P}[(x-\mu_1)^2] = \sigma_1^2$.
-    1. Let $Q$ have mean $\mu_1 + \delta$ and standard deviation
-       $\sigma_1 e^{\eta}$. Expand both $D_{\textrm{KL}}(P\\|Q)$ and
-       $D_{\textrm{KL}}(Q\\|P)$ to second order in $\delta$ and $\eta$. At
+       $\mathbb{E}\_{x\sim P}[\log p(x) - \log q(x)]$ and using
+       $\mathbb{E}\_{x \sim P}[x] = \mu\_1$ and
+       $\mathbb{E}\_{x\sim P}[(x-\mu\_1)^2] = \sigma\_1^2$.
+    1. Let $Q$ have mean $\mu\_1 + \delta$ and standard deviation
+       $\sigma\_1 e^{\eta}$. Expand both $D\_{\textrm{KL}}(P\\|Q)$ and
+       $D\_{\textrm{KL}}(Q\\|P)$ to second order in $\delta$ and $\eta$. At
        which order do the two directions first differ?
     1. Evaluate the second-order approximation for $P = \mathcal{N}(0, 1)$
        and $Q = \mathcal{N}(0, 4)$, and compare it with the exact values
@@ -1391,7 +1391,7 @@ cross-entropy remain invariant.
     1. Show that $\textrm{CE}(P, \mathcal{N}(m, s^2))$ is smallest at
        $m = \mu$ and $s^2 = \sigma^2$, and that this best Gaussian model
        exceeds the floor $h(P)$ by
-       $D_{\textrm{KL}}(P\\|\varphi) = h(\varphi) - h(P)$, where $\varphi$ is
+       $D\_{\textrm{KL}}(P\\|\varphi) = h(\varphi) - h(P)$, where $\varphi$ is
        the density of $\mathcal{N}(\mu, \sigma^2)$.
     1. Evaluate the excess for the uniform density on $[0, a]$, which has
        variance $a^2/12$, and for the Laplace density

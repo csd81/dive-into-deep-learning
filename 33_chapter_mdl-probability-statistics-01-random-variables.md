@@ -90,7 +90,7 @@ unchanged. That limiting ratio is the quantity we want to name. The
 unit length near $x$,
 
 $$
-p(x)=\lim_{\epsilon\downarrow0}\frac{P(x\le X\lt x+\epsilon)}{\epsilon},
+p(x)=\lim\_{\epsilon\downarrow0}\frac{P(x\le X\lt x+\epsilon)}{\epsilon},
 $$
 
 wherever this limit exists. Equivalently, for a short interval, the
@@ -185,8 +185,8 @@ a Riemann sum, which approaches the area under the curve, namely the integral
 $X$ must take some real value, all bins together have probability one:
 
 $$
-1=P(X\in\mathbb{R})\approx\sum_i \epsilon\\, p(\epsilon i)
-\\;\xrightarrow[\epsilon\to0]{}\\; \int_{-\infty}^{\infty} p(x)\\,dx .
+1=P(X\in\mathbb{R})\approx\sum\_i \epsilon\\, p(\epsilon i)
+\\;\xrightarrow[\epsilon\to0]{}\\; \int\_{-\infty}^{\infty} p(x)\\,dx .
 $$
 
 Summing only the bins between $a$ and $b$ suggests that the probability of an
@@ -200,7 +200,7 @@ definition.
 **Definition.** A random variable $X$ *has the density* $p$ when $p\ge0$ and,
 for all $a\lt b$,
 
-$$P(X\in(a, b]) = \int_{a}^{b} p(x)\\,dx.$$
+$$P(X\in(a, b]) = \int\_{a}^{b} p(x)\\,dx.$$
 
 <p align="right">(36.1.2)</p>
 
@@ -211,13 +211,13 @@ density is $1$. In fact, these two conditions, non-negativity ($p\ge 0$) and
 unit total area, are all a function needs to qualify as a valid density.
 Figure: A probability density $p(x)$ illustrates this definition for a density with
 two peaks. Our dart passes the test as well: for $0\le a\lt b\le 1$, the integral
-$\int_a^b 2r\\,dr=b^2-a^2$ recovers the area-based probability $P(a\lt R\le b)$,
+$\int\_a^b 2r\\,dr=b^2-a^2$ recovers the area-based probability $P(a\lt R\le b)$,
 confirming that $2r$ is indeed its density. In particular, the probability of
-landing in the outer half of the radius is $\int_{0.5}^1 2r\\,dr=1-0.25=0.75$:
+landing in the outer half of the radius is $\int\_{0.5}^1 2r\\,dr=1-0.25=0.75$:
 fully three quarters of the board lies more than half the radius from the
 center.
 
-![A probability density $p(x)$. The total area under the curve is $1$; the probability that $X$ lands in the interval from $a$ to $b$ is the area of the shaded slab above it, $\int_a^b p(x)\\,dx$. The density itself is not a probability (it may exceed $1$); only its integral over an interval is.](img/mdl-prob-pdf-area.svg)
+![A probability density $p(x)$. The total area under the curve is $1$; the probability that $X$ lands in the interval from $a$ to $b$ is the area of the shaded slab above it, $\int\_a^b p(x)\\,dx$. The density itself is not a probability (it may exceed $1$); only its integral over an interval is.](img/mdl-prob-pdf-area.svg)
 
 <a id="fig_mdl-prob-pdf-area" name="fig_mdl-prob-pdf-area"></a>
 
@@ -230,7 +230,7 @@ that $X$ lands at or below $x$. When $X$ has a density, this is simply the
 area under the density to the left of $x$:
 
 $$
-F(x) = P(X \le x) = \int_{-\infty}^{x} p(t)\\,dt.
+F(x) = P(X \le x) = \int\_{-\infty}^{x} p(t)\\,dt.
 $$
 
 <p align="right">(36.1.3)</p>
@@ -259,7 +259,7 @@ $$
 which is a *staircase* that jumps upward by the probability of each atom.
 Because $F(x)=P(X\le x)$ includes any atom sitting right at $x$, the function
 takes the upper value at every jump. More generally, every c.d.f. is
-*right-continuous*, meaning $\lim_{y\downarrow x}F(y)=F(x)$. A mixed variable
+*right-continuous*, meaning $\lim\_{y\downarrow x}F(y)=F(x)$. A mixed variable
 combines both behaviors: the ReLU output mentioned earlier has a c.d.f. that
 is $0$ for $x\lt 0$, jumps to $\tfrac12$ at $x=0$, and then climbs smoothly
 toward $1$. A single function therefore unifies discrete, continuous, and
@@ -291,7 +291,7 @@ $P(x\le X\lt x+\epsilon)/\epsilon$ tends to $p(x)$ as $\epsilon\downarrow0$.*
 The fundamental theorem of calculus says that the derivative of an area-so-far
 function is the integrand at every point where the integrand is continuous
 ([Section 34.6](31_chapter_mdl-calculus-04-integral-calculus.md#sec_mdl-integral_calculus)). For the second statement, the single
-point $x$ has probability at most $\int_{x-\delta}^{x}p(t)\\,dt$ for every
+point $x$ has probability at most $\int\_{x-\delta}^{x}p(t)\\,dt$ for every
 $\delta\gt 0$, and these integrals tend to zero with $\delta$. Including or
 excluding an endpoint therefore changes nothing, so
 $P(x\le X\lt x+\epsilon)=F(x+\epsilon)-F(x)$, and the ratio is simply a
@@ -299,10 +299,10 @@ difference quotient of $F$. $\blacksquare$
 
 For the dart, $F'(r)=2r$ on $(0,1)$, recovering the density we found from the
 bins. Figure: Left: a density $p$ with the area over the interval from $a$ to $b$… places the two functions side by side:
-the shaded area $\int_a^b p$ on the left equals the vertical rise $F(b)-F(a)$
+the shaded area $\int\_a^b p$ on the left equals the vertical rise $F(b)-F(a)$
 on the right.
 
-![Left: a density $p$ with the area over the interval from $a$ to $b$ shaded. Right: the matching c.d.f. $F(x)=\int_{-\infty}^x p$, an increasing curve from $0$ to $1$; the rise $F(b)-F(a)$ equals the shaded area on the left. The density is the slope of the c.d.f. $\left(F'=p\right)$ and the c.d.f. is the accumulated area under the density.](img/mdl-prob-pdf-cdf.svg)
+![Left: a density $p$ with the area over the interval from $a$ to $b$ shaded. Right: the matching c.d.f. $F(x)=\int\_{-\infty}^x p$, an increasing curve from $0$ to $1$; the rise $F(b)-F(a)$ equals the shaded area on the left. The density is the slope of the c.d.f. $\left(F'=p\right)$ and the c.d.f. is the accumulated area under the density.](img/mdl-prob-pdf-cdf.svg)
 
 <a id="fig_mdl-prob-pdf-cdf" name="fig_mdl-prob-pdf-cdf"></a>
 
@@ -316,7 +316,7 @@ samples from our target distribution.
 Our building block is the simplest density of all. A random variable $U$ is
 *uniform on $[0,1]$* if its density is $1$ on $[0,1]$ and $0$ elsewhere. Every
 subinterval of $[0,1]$ then has probability equal to its length, and the
-c.d.f. is simply $F_U(u)=u$ for $0\le u\le 1$.
+c.d.f. is simply $F\_U(u)=u$ for $0\le u\le 1$.
 
 The c.d.f. maps a value $x$ to a probability level $u$. Reversing that map,
 asking for the value below which a given fraction $u$ of the probability lies,
@@ -403,8 +403,8 @@ i$ times its probability, roughly $\epsilon\\,p(\epsilon i)$, and the resulting
 sum tends to an integral. The *mean*, or *expectation*, of $X$ is therefore
 
 $$
-\mu_X=\mathbb{E}[X]=\sum_i x_i\\,p_i\quad\textrm{(discrete)},\qquad
-\mu_X=\mathbb{E}[X]=\int_{-\infty}^{\infty} x\\,p(x)\\,dx\quad\textrm{(density)}.
+\mu\_X=\mathbb{E}[X]=\sum\_i x\_i\\,p\_i\quad\textrm{(discrete)},\qquad
+\mu\_X=\mathbb{E}[X]=\int\_{-\infty}^{\infty} x\\,p(x)\\,dx\quad\textrm{(density)}.
 $$
 
 <p align="right">(36.1.5)</p>
@@ -412,16 +412,16 @@ $$
 <a id="eq_mdl-exp_def" name="eq_mdl-exp_def"></a>
 
 Just as in the discrete case, the mean acts as a balance point: a thin rod
-with mass density $p$ along its length balances at $\mu_X$. For this
-definition to make sense, we require $\sum_i|x_i|\\,p_i\lt \infty$ in the discrete
+with mass density $p$ along its length balances at $\mu\_X$. For this
+definition to make sense, we require $\sum\_i|x\_i|\\,p\_i\lt \infty$ in the discrete
 case and $\int|x|\\,p(x)\\,dx\lt \infty$ for a density. When that condition fails,
 the mean does not exist, and we will soon meet a concrete density where this
 happens. Using the same probability weights lets us average any function
 $g(X)$ directly,
 
 $$
-\mathbb{E}[g(X)]=\sum_i g(x_i)\\,p_i,\qquad
-\mathbb{E}[g(X)]=\int_{-\infty}^{\infty} g(x)\\,p(x)\\,dx,
+\mathbb{E}[g(X)]=\sum\_i g(x\_i)\\,p\_i,\qquad
+\mathbb{E}[g(X)]=\int\_{-\infty}^{\infty} g(x)\\,p(x)\\,dx,
 $$
 
 again provided the sum or integral of $|g|$ is finite. Notice how convenient
@@ -437,7 +437,7 @@ the two is larger.
 For our dart,
 
 $$
-\mathbb{E}[R]=\int_0^1 r\cdot 2r\\,dr=\tfrac23 .
+\mathbb{E}[R]=\int\_0^1 r\cdot 2r\\,dr=\tfrac23 .
 $$
 
 The mean distance is $0.667$, not $0.5$, again because the board has more area
@@ -463,19 +463,19 @@ $$
 
 **Proof.** Both identities follow from the linearity of the sum (or integral)
 that defines the mean. For the first,
-$\mathbb{E}[cX+d]=\sum_i(cx_i+d)p_i = c\sum_i x_i p_i + d\sum_i p_i =
-c\\,\mathbb{E}[X]+d$, using $\sum_i p_i=1$. For the second, let $p_{ij}$ be
-the probability that $(X,Y)=(x_i,y_j)$, the joint distribution of the pair as
+$\mathbb{E}[cX+d]=\sum\_i(cx\_i+d)p\_i = c\sum\_i x\_i p\_i + d\sum\_i p\_i =
+c\\,\mathbb{E}[X]+d$, using $\sum\_i p\_i=1$. For the second, let $p\_{ij}$ be
+the probability that $(X,Y)=(x\_i,y\_j)$, the joint distribution of the pair as
 in [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob). Splitting the sum and recognizing the marginals
-$\sum_j p_{ij}=P(X=x_i)$ and $\sum_i p_{ij}=P(Y=y_j)$ gives
+$\sum\_j p\_{ij}=P(X=x\_i)$ and $\sum\_i p\_{ij}=P(Y=y\_j)$ gives
 
 $$
-\mathbb{E}[X+Y]=\sum_{i,j}(x_i+y_j)\\,p_{ij}
-=\sum_{i,j} x_i\\,p_{ij} + \sum_{i,j} y_j\\,p_{ij} = \mathbb{E}[X]+\mathbb{E}[Y].
+\mathbb{E}[X+Y]=\sum\_{i,j}(x\_i+y\_j)\\,p\_{ij}
+=\sum\_{i,j} x\_i\\,p\_{ij} + \sum\_{i,j} y\_j\\,p\_{ij} = \mathbb{E}[X]+\mathbb{E}[Y].
 $$
 
 For densities, the exact same computation runs with integrals over a joint
-density, the continuous counterpart of $p_{ij}$, which
+density, the continuous counterpart of $p\_{ij}$, which
 [Section 36.2](33_chapter_mdl-probability-statistics-02-joint-distributions-and-transformations.md#sec_mdl-joint-distributions) defines. $\blacksquare$
 
 Crucially, the second identity requires no independence at all: the mean of a
@@ -489,22 +489,22 @@ The mean tells us where a distribution sits, but nothing about how tightly it
 clusters there. As in [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob), we measure spread by the average
 squared distance from the mean, called the *variance*,
 
-$$\sigma_X^2 = \textrm{Var}(X) = \mathbb{E}\bigl[(X-\mu_X)^2\bigr],$$
+$$\sigma\_X^2 = \textrm{Var}(X) = \mathbb{E}\bigl[(X-\mu\_X)^2\bigr],$$
 
 <p align="right">(36.1.7)</p>
 
 <a id="eq_mdl-var_def" name="eq_mdl-var_def"></a>
 
 which is defined whenever $\mathbb{E}[X^2]\lt \infty$. Expanding the square and
-applying linearity [Eq. 36.1.6](#eq_mdl-exp_linear), treating $\mu_X$ as a constant,
+applying linearity [Eq. 36.1.6](#eq_mdl-exp_linear), treating $\mu\_X$ as a constant,
 yields a form that is usually much easier to compute: the mean of the square
 minus the square of the mean,
 
 $$
 \textrm{Var}(X)
- = \mathbb{E}\bigl[X^2 - 2\mu_X X + \mu_X^2\bigr]
- = \mathbb{E}[X^2] - 2\mu_X\\,\mathbb{E}[X] + \mu_X^2
- = \mathbb{E}[X^2] - \mu_X^2.
+ = \mathbb{E}\bigl[X^2 - 2\mu\_X X + \mu\_X^2\bigr]
+ = \mathbb{E}[X^2] - 2\mu\_X\\,\mathbb{E}[X] + \mu\_X^2
+ = \mathbb{E}[X^2] - \mu\_X^2.
 $$
 
 <p align="right">(36.1.8)</p>
@@ -515,24 +515,24 @@ For a variable with a density, the mean and variance are therefore given by
 the two integrals
 
 $$
-\mu_X = \int_{-\infty}^\infty x\\,p(x)\\,dx,
+\mu\_X = \int\_{-\infty}^\infty x\\,p(x)\\,dx,
 \qquad
-\sigma^2_X = \int_{-\infty}^\infty x^2 p(x)\\,dx - \mu_X^2 .
+\sigma^2\_X = \int\_{-\infty}^\infty x^2 p(x)\\,dx - \mu\_X^2 .
 $$
 
 <p align="right">(36.1.9)</p>
 
 <a id="eq_mdl-cont_mean_var" name="eq_mdl-cont_mean_var"></a>
 
-For the dart, $\mathbb{E}[R^2]=\int_0^1 r^2\cdot 2r\\,dr=\tfrac12$, so
+For the dart, $\mathbb{E}[R^2]=\int\_0^1 r^2\cdot 2r\\,dr=\tfrac12$, so
 $\textrm{Var}(R)=\tfrac12-\tfrac49=\tfrac1{18}\approx 0.056$. For the uniform
-variable $U$ on $[0,1]$, $\mu_U=\int_0^1 u\\,du=\tfrac12$ and
+variable $U$ on $[0,1]$, $\mu\_U=\int\_0^1 u\\,du=\tfrac12$ and
 $\textrm{Var}(U)=\tfrac13-\tfrac14=\tfrac1{12}$.
 
 Rescaling units or centering data are affine transformations. Under an affine
 map $cX+d$, the shift $d$ drops out of the variance while the scale factor $c$
-comes out squared. Indeed, linearity gives $\mu_{cX+d}=c\mu_X+d$, so the
-deviation from the mean is $(cX+d)-\mu_{cX+d}=c(X-\mu_X)$; squaring and taking
+comes out squared. Indeed, linearity gives $\mu\_{cX+d}=c\mu\_X+d$, so the
+deviation from the mean is $(cX+d)-\mu\_{cX+d}=c(X-\mu\_X)$; squaring and taking
 the expectation gives
 
 $$
@@ -545,7 +545,7 @@ $$
 
 Two further properties are worth keeping in mind. First, variance is never
 negative, and it equals zero if and only if $X$ is constant with probability
-one, since the expectation of the non-negative quantity $(X-\mu_X)^2$ can
+one, since the expectation of the non-negative quantity $(X-\mu\_X)^2$ can
 vanish only when that quantity is zero with probability one. Second, variances
 of independent random variables add ([Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob)); we will prove this
 in [Covariance](33_chapter_mdl-probability-statistics-02-joint-distributions-and-transformations.md#subsec_mdl-covariance), along with the covariance term that
@@ -556,15 +556,15 @@ dollars squared for a profit measured in dollars. Taking its square root
 restores the original units and gives the *standard deviation*,
 
 $$
-\sigma_X = \sqrt{\textrm{Var}(X)},
+\sigma\_X = \sqrt{\textrm{Var}(X)},
 $$
 
 <p align="right">(36.1.11)</p>
 
 <a id="eq_mdl-std_def" name="eq_mdl-std_def"></a>
 
-which scales linearly under affine maps as $\sigma_{cX+d}=|c|\\,\sigma_X$. For
-our dart, $\sigma_R=\sqrt{1/18}\approx 0.236$, measured in units of the
+which scales linearly under affine maps as $\sigma\_{cX+d}=|c|\\,\sigma\_X$. For
+our dart, $\sigma\_R=\sqrt{1/18}\approx 0.236$, measured in units of the
 board's radius.
 
 ### Tails <a id="tails" name="tails"></a>
@@ -595,11 +595,11 @@ $$
 
 <a id="eq_mdl-markov" name="eq_mdl-markov"></a>
 
-**Proof.** Let $\mathbf{1}_{X\ge t}$ be the indicator variable that equals $1$
-when $X\ge t$ and $0$ otherwise. Then $X \ge t\\,\mathbf{1}_{X\ge t}$ for every
+**Proof.** Let $\mathbf{1}\_{X\ge t}$ be the indicator variable that equals $1$
+when $X\ge t$ and $0$ otherwise. Then $X \ge t\\,\mathbf{1}\_{X\ge t}$ for every
 outcome: when $X\ge t$ the right-hand side is $t\le X$, and otherwise it is
 $0\le X$. Taking expectations of both sides and using
-$\mathbb{E}[\mathbf{1}_{X\ge t}]=P(X\ge t)$ gives
+$\mathbb{E}[\mathbf{1}\_{X\ge t}]=P(X\ge t)$ gives
 $\mathbb{E}[X]\ge t\\,P(X\ge t)$. $\blacksquare$
 
 Geometrically, on $[0,\infty)$ the step function that is $0$ below $t$ and $t$
@@ -615,40 +615,40 @@ looking at incomes, file sizes, or gradient norms.
 <a id="fig_mdl-prob-markov-step" name="fig_mdl-prob-markov-step"></a>
 
 Because Markov's inequality uses only the mean, it is necessarily crude.
-Applying it to the squared deviation $(X-\mu_X)^2$, whose mean is the
+Applying it to the squared deviation $(X-\mu\_X)^2$, whose mean is the
 variance, bounds both tails at once. This result is due to Bienaymé and
 Chebyshev (Chebyshev, 1867).
 
 **Proposition (Chebyshev's inequality).** *For any $X$ with finite, nonzero
 variance and any $\alpha\gt 0$,*
 
-$$P\bigl(|X - \mu_X| \ge \alpha\sigma_X\bigr) \le \frac{1}{\alpha^2}.$$
+$$P\bigl(|X - \mu\_X| \ge \alpha\sigma\_X\bigr) \le \frac{1}{\alpha^2}.$$
 
 <p align="right">(36.1.13)</p>
 
 <a id="eq_mdl-chebyshev" name="eq_mdl-chebyshev"></a>
 
-**Proof.** The variable $Z=(X-\mu_X)^2$ is non-negative with mean
-$\textrm{Var}(X)=\sigma_X^2$, and the event $|X-\mu_X|\ge\alpha\sigma_X$ is
-identical to the event $Z\ge\alpha^2\sigma_X^2$. Since $\sigma_X\gt 0$, the
-threshold $t=\alpha^2\sigma_X^2$ is positive, so Markov's inequality
+**Proof.** The variable $Z=(X-\mu\_X)^2$ is non-negative with mean
+$\textrm{Var}(X)=\sigma\_X^2$, and the event $|X-\mu\_X|\ge\alpha\sigma\_X$ is
+identical to the event $Z\ge\alpha^2\sigma\_X^2$. Since $\sigma\_X\gt 0$, the
+threshold $t=\alpha^2\sigma\_X^2$ is positive, so Markov's inequality
 [Eq. 36.1.12](#eq_mdl-markov) gives
-$P(|X-\mu_X|\ge\alpha\sigma_X) \le \sigma_X^2/(\alpha^2\sigma_X^2) = 1/\alpha^2$.
+$P(|X-\mu\_X|\ge\alpha\sigma\_X) \le \sigma\_X^2/(\alpha^2\sigma\_X^2) = 1/\alpha^2$.
 $\blacksquare$
 
 In particular, at most $1\\%$ of any distribution can lie ten or more standard
 deviations from its mean. Running the same proof with an absolute threshold
-$\epsilon\gt 0$ in place of $\alpha\sigma_X$ gives an equivalent form that
+$\epsilon\gt 0$ in place of $\alpha\sigma\_X$ gives an equivalent form that
 requires only finite variance and also covers the degenerate case
-$\sigma_X=0$:
+$\sigma\_X=0$:
 
 $$
-P\bigl(|X-\mu_X| \ge \epsilon\bigr) \le \frac{\textrm{Var}(X)}{\epsilon^2}.
+P\bigl(|X-\mu\_X| \ge \epsilon\bigr) \le \frac{\textrm{Var}(X)}{\epsilon^2}.
 $$
 
-For our dart, $\mu_R=0.667$ and $\sigma_R=0.236$. Two standard deviations
+For our dart, $\mu\_R=0.667$ and $\sigma\_R=0.236$. Two standard deviations
 below the mean is $0.195$, while two above lies outside the board altogether,
-so $P(|R-\mu_R|\ge 2\sigma_R)=P(R\le 0.195)=0.195^2\approx 0.038$, far smaller
+so $P(|R-\mu\_R|\ge 2\sigma\_R)=P(R\le 0.195)=0.195^2\approx 0.038$, far smaller
 than Chebyshev's bound of $\tfrac14$.
 
 Given how loose $\tfrac14$ is for the dart, can a bound valid for every
@@ -657,26 +657,26 @@ supported on just three points proves it. Let $X$ take the values $a-2$ and
 $a+2$ with probability $q$ each, and $a$ with the remaining probability
 $1-2q$, where $0\lt q\le\tfrac12$. We call this the *three-atom example*. By
 symmetry its mean is $a$, and its variance is
-$\textrm{Var}(X)=\mathbb{E}[(X-a)^2]=4q+4q=8q$, so $\sigma_X=2\sqrt{2q}$. Take
-$\alpha=2$. As $q$ shrinks, the threshold $2\sigma_X=4\sqrt{2q}$ shrinks with
+$\textrm{Var}(X)=\mathbb{E}[(X-a)^2]=4q+4q=8q$, so $\sigma\_X=2\sqrt{2q}$. Take
+$\alpha=2$. As $q$ shrinks, the threshold $2\sigma\_X=4\sqrt{2q}$ shrinks with
 it, while the two outer atoms stay fixed at distance $2$ from $a$.
 Figure: Chebyshev's bound on the three-atom example: masses $q$, $1-2q$, $q$… shows the three resulting regimes. When
 $q\gt \tfrac18$, the threshold exceeds $2$, so neither outer atom falls in the
 tail and the probability is $0$. At $q=\tfrac18$, the threshold lands right at
-$2$, giving $\sigma_X=1$ and placing $a\pm 2$ two standard deviations from the
+$2$, giving $\sigma\_X=1$ and placing $a\pm 2$ two standard deviations from the
 mean; both outer atoms now count, their total probability is $2q=\tfrac14$,
 and Chebyshev's bound holds with equality. When $q\lt \tfrac18$, both outer atoms
 still lie beyond the threshold, and their combined mass $2q$ falls below
 $\tfrac14$.
 
-![Chebyshev's bound on the three-atom example: masses $q$, $1-2q$, $q$ drawn as vertical bars at $a-2$, $a$, $a+2$, with the threshold distance $\alpha\sigma_X=4\sqrt{2q}$ for $\alpha=2$ marked as a horizontal bracket from $a-\alpha\sigma_X$ to $a+\alpha\sigma_X$. The three panels show the regimes $q\gt 1/8$, $q=1/8$ (where the bound is attained with equality), and $q\lt 1/8$. Orange atoms lie at or beyond the threshold and count toward the event $|X-a|\ge\alpha\sigma_X$.](img/mdl-prob-chebyshev.svg)
+![Chebyshev's bound on the three-atom example: masses $q$, $1-2q$, $q$ drawn as vertical bars at $a-2$, $a$, $a+2$, with the threshold distance $\alpha\sigma\_X=4\sqrt{2q}$ for $\alpha=2$ marked as a horizontal bracket from $a-\alpha\sigma\_X$ to $a+\alpha\sigma\_X$. The three panels show the regimes $q\gt 1/8$, $q=1/8$ (where the bound is attained with equality), and $q\lt 1/8$. Orange atoms lie at or beyond the threshold and count toward the event $|X-a|\ge\alpha\sigma\_X$.](img/mdl-prob-chebyshev.svg)
 
 <a id="fig_mdl-prob-chebyshev" name="fig_mdl-prob-chebyshev"></a>
 
 The same construction settles every $\alpha\ge 1$. Choosing
 $q=1/(2\alpha^2)$, which is at most $\tfrac12$, gives
-$\sigma_X=2\sqrt{2q}=2/\alpha$, so the threshold $\alpha\sigma_X=2$ lands
-squarely on the outer atoms and $P(|X-a|\ge\alpha\sigma_X)=2q=1/\alpha^2$.
+$\sigma\_X=2\sqrt{2q}=2/\alpha$, so the threshold $\alpha\sigma\_X=2$ lands
+squarely on the outer atoms and $P(|X-a|\ge\alpha\sigma\_X)=2q=1/\alpha^2$.
 Equality holds, proving that no constant smaller than $1/\alpha^2$ can work
 for all distributions. (For $\alpha\lt 1$, the bound exceeds $1$ and says
 nothing.)
@@ -709,13 +709,13 @@ $$
 p(x)=\frac{1}{\pi(1+x^2)} .
 $$
 
-This is a valid density, since $\int_{-\infty}^\infty\frac{dx}{1+x^2}=[\arctan
-x]_{-\infty}^{\infty}=\pi$. Unlike a Gaussian, whose tails plummet like
+This is a valid density, since $\int\_{-\infty}^\infty\frac{dx}{1+x^2}=[\arctan
+x]\_{-\infty}^{\infty}=\pi$. Unlike a Gaussian, whose tails plummet like
 $e^{-x^2/2}$, the Cauchy tails decay only algebraically, like $1/(\pi x^2)$.
 The second moment fails first. Integrating over $[-L,L]$ gives
 
 $$
-\int_{-L}^{L} x^2 p(x)\\,dx=\frac{2}{\pi}\bigl(L-\arctan L\bigr),
+\int\_{-L}^{L} x^2 p(x)\\,dx=\frac{2}{\pi}\bigl(L-\arctan L\bigr),
 $$
 
 which evaluates to $5.43$, $62.7$, and $636$ at $L=10$, $100$, and $1000$,
@@ -725,11 +725,11 @@ distribution has no finite variance.
 
 The mean fails in a subtler way. Because the integrand $x\\,p(x)$ is odd, it is
 tempting to declare the mean to be $0$ by symmetry, and indeed
-$\int_{-L}^{L}x\\,p(x)\\,dx=0$ for every $L$. However, the definition of
+$\int\_{-L}^{L}x\\,p(x)\\,dx=0$ for every $L$. However, the definition of
 expectation requires absolute convergence, and
 
 $$
-\int_{-L}^{L}|x|\\,p(x)\\,dx=\frac1\pi\log(1+L^2)
+\int\_{-L}^{L}|x|\\,p(x)\\,dx=\frac1\pi\log(1+L^2)
 $$
 
 grows without bound as $L\to\infty$. Consequently, the Cauchy mean does not
@@ -737,7 +737,7 @@ exist. Without absolute convergence, the value of the integral depends on how
 the limits are taken: over the lopsided interval $[-L,2L]$, for example,
 
 $$
-\int_{-L}^{2L}x\\,p(x)\\,dx=\frac{1}{2\pi}\log\frac{1+4L^2}{1+L^2}
+\int\_{-L}^{2L}x\\,p(x)\\,dx=\frac{1}{2\pi}\log\frac{1+4L^2}{1+L^2}
 \\;\xrightarrow[L\to\infty]{}\\;\frac{\log 2}{\pi}\approx0.221 .
 $$
 
@@ -820,26 +820,26 @@ descends from it.
     1. Show that $\mathbb{E}[X] = \infty$. Clipping $X$ at a level $c \gt  1$, as
        gradient clipping does for a gradient norm, gives $\min(X, c)$.
        Compute $\mathbb{E}[\min(X, c)]$, and describe how it grows with $c$.
-    1. For the Cauchy density $p_C(x) = 1/\bigl(\pi(1+x^2)\bigr)$, derive
-       the values of $\int_{-L}^{L} x\\,p_C(x)\\,dx$ and
-       $\int_{-L}^{2L} x\\,p_C(x)\\,dx$ quoted in the text, and their limits
+    1. For the Cauchy density $p\_C(x) = 1/\bigl(\pi(1+x^2)\bigr)$, derive
+       the values of $\int\_{-L}^{L} x\\,p\_C(x)\\,dx$ and
+       $\int\_{-L}^{2L} x\\,p\_C(x)\\,dx$ quoted in the text, and their limits
        as $L \to \infty$. What do the two limits say about the mean of the
        Cauchy distribution? Why can no such ambiguity arise for
        the mean of the non-negative variable $X$ of part (a)?
 
 1. <a id="ex_mdl-random-variables-rectified-gaussian" name="ex_mdl-random-variables-rectified-gaussian"></a>**Rectified Gaussian.** Let $X \sim \mathcal{N}(0, 1)$ have the standard
-   Gaussian density $p_X(x) = \tfrac{1}{\sqrt{2\pi}}e^{-x^2/2}$ and c.d.f.
-   $\Phi(x) = \int_{-\infty}^x p_X(t)\\,dt$, and let $Y = \max(0, X)$. This is
+   Gaussian density $p\_X(x) = \tfrac{1}{\sqrt{2\pi}}e^{-x^2/2}$ and c.d.f.
+   $\Phi(x) = \int\_{-\infty}^x p\_X(t)\\,dt$, and let $Y = \max(0, X)$. This is
    the output of a ReLU unit
    with a standard normal pre-activation, a common model of a unit at
    initialization.
-    1. Express the c.d.f. $F_Y$ through $\Phi$ and sketch it. Where does
+    1. Express the c.d.f. $F\_Y$ through $\Phi$ and sketch it. Where does
        $Y$ have an atom, and what is its mass? Is $Y$ discrete, does it
        have a density, or is it mixed?
     1. Explain why $Y$ has no density. For a strictly monotone,
        continuously differentiable transformation $Y = g(X)$, the
        change-of-variables rule of [The One-Dimensional Rule](33_chapter_mdl-probability-statistics-02-joint-distributions-and-transformations.md#subsec_mdl-change-of-variables)
-       gives the density $p_Y(y) = p_X(g^{-1}(y))\\,|(g^{-1})'(y)|$. Which
+       gives the density $p\_Y(y) = p\_X(g^{-1}(y))\\,|(g^{-1})'(y)|$. Which
        of its hypotheses fails for the ReLU?
     1. Clipping to $[-c, c]$ for a threshold $c \gt  0$, as the hard-tanh
        activation does for $c = 1$, gives $C = \min(\max(X, -c), c)$. Write
@@ -863,13 +863,13 @@ descends from it.
        $F(X)$ is uniform on $[0, 1]$. This is the converse of
        inverse-transform sampling.
     1. A probabilistic regression model predicts for each input $i$ a
-       logistic distribution for the target $y_i$, centered at the correct
-       location $\mu_i$ but with a scale $s$, that is, the c.d.f.
-       $\mathrm{sigmoid}\bigl((y - \mu_i)/s\bigr)$. The actual errors
-       $y_i - \mu_i$ follow the standard logistic distribution. Draw $10^4$
+       logistic distribution for the target $y\_i$, centered at the correct
+       location $\mu\_i$ but with a scale $s$, that is, the c.d.f.
+       $\mathrm{sigmoid}\bigl((y - \mu\_i)/s\bigr)$. The actual errors
+       $y\_i - \mu\_i$ follow the standard logistic distribution. Draw $10^4$
        errors with the quantile function from (a), compute
-       $u_i = \mathrm{sigmoid}\bigl((y_i - \mu_i)/s\bigr)$ for
-       $s \in \\{0.5, 1, 2\\}$, and plot the three histograms of the $u_i$.
+       $u\_i = \mathrm{sigmoid}\bigl((y\_i - \mu\_i)/s\bigr)$ for
+       $s \in \\{0.5, 1, 2\\}$, and plot the three histograms of the $u\_i$.
        Which shape reveals predicted distributions that are too narrow, and
        which reveals distributions that are too wide? Such histograms are a
        standard check of the calibration of probabilistic forecasts
@@ -907,36 +907,36 @@ descends from it.
     1. Let $1 \lt  \alpha \lt  2$, so that the mean is finite but the variance is
        not. Show that the largest of $n$ independent draws exceeds $t$ with
        probability close to $n t^{-\alpha}$ when $n t^{-\alpha}$ is small,
-       and find the scale $t_n$ that the largest draw typically reaches.
-       Argue heuristically that the error $|\bar X_n - \mu|$ of the sample
+       and find the scale $t\_n$ that the largest draw typically reaches.
+       Argue heuristically that the error $|\bar X\_n - \mu|$ of the sample
        mean is of order $n^{1/\alpha - 1}$ rather than $n^{-1/2}$. The
        generalized central limit theorem that Simsekli et al. invoke makes
        this argument precise.
     1. For $\alpha \in \\{1.5, 2.5, 3\\}$ and $n \in \\{10, 10^2, \ldots, 10^5\\}$,
-       estimate the median of $|\bar X_n - \mu|$ over $400$ repetitions, and
+       estimate the median of $|\bar X\_n - \mu|$ over $400$ repetitions, and
        fit the slope of the logarithm of the median error against $\log n$.
        Compare the slope at $\alpha = 1.5$ with the rate $n^{1/\alpha - 1}$
        from (b). Compare the slopes at $\alpha = 2.5$ and $\alpha = 3$ with
        the rate $n^{-1/2}$ that holds when the variance is finite.
     1. In each repetition, form the interval
-       $\bar X_n \pm 1.96\\,\hat\sigma_n/\sqrt{n}$, where $\hat\sigma_n$ is
+       $\bar X\_n \pm 1.96\\,\hat\sigma\_n/\sqrt{n}$, where $\hat\sigma\_n$ is
        the sample standard deviation; for Gaussian averages it covers $\mu$
        with probability about $95\\%$. Record how often it covers $\mu$.
        Explain the coverage at $\alpha = 1.5$ and $n = 10^5$, given that
-       $\hat\sigma_n$ is finite in every run. What does this imply for error
+       $\hat\sigma\_n$ is finite in every run. What does this imply for error
        bars computed from heavy-tailed samples, such as minibatch gradients?
     1. The Hill estimator (Hill, 1975) estimates the tail index from
        the $k$ largest of $m$ positive draws
-       $X_{(1)} \ge X_{(2)} \ge \cdots \ge X_{(m)}$ as
+       $X\_{(1)} \ge X\_{(2)} \ge \cdots \ge X\_{(m)}$ as
 
-       $$\hat\alpha_k = \Bigl(\frac1k \sum_{i=1}^k \log\frac{X_{(i)}}{X_{(k+1)}}\Bigr)^{-1}.$$
+       $$\hat\alpha\_k = \Bigl(\frac1k \sum\_{i=1}^k \log\frac{X\_{(i)}}{X\_{(k+1)}}\Bigr)^{-1}.$$
 
        Check it on $10^5$ Pareto draws for $\alpha \in \\{1.5, 3\\}$ and
        $k \in \\{10^2, 10^3, 10^4\\}$. Then train the softmax regression
        of [Concise Implementation](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_concise). At the trained parameters, collect
        the coordinates of the difference between the minibatch gradient and
        the full-batch gradient over $1000$ minibatches, for batch sizes $32$
-       and $256$. Plot $\hat\alpha_k$ of their absolute values against $k$
+       and $256$. Plot $\hat\alpha\_k$ of their absolute values against $k$
        for both batch sizes. Is the estimate below $2$? How much does the
        conclusion depend on $k$?
 

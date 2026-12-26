@@ -35,8 +35,8 @@ Nothing about this argument is restricted to two points. Applying
 [Convex combinations and Jensen's inequality](#ex_mdl-convexity-prove-jensen-s-finite)) gives the finite form
 
 $$
-f\left(\sum_i \theta_i \mathbf{x}_i\right) \\;\le\\; \sum_i \theta_i\\, f(\mathbf{x}_i),
-\qquad \theta_i \ge 0,\ \sum_i \theta_i = 1.
+f\left(\sum\_i \theta\_i \mathbf{x}\_i\right) \\;\le\\; \sum\_i \theta\_i\\, f(\mathbf{x}\_i),
+\qquad \theta\_i \ge 0,\ \sum\_i \theta\_i = 1.
 $$
 
 <p align="right">(35.3.6)</p>
@@ -44,7 +44,7 @@ $$
 <a id="eq_mdl-opt-jensen-finite" name="eq_mdl-opt-jensen-finite"></a>
 
 Because nonnegative weights summing to one define a discrete probability
-distribution on the points $\mathbf{x}_i$, the natural generalization replaces
+distribution on the points $\mathbf{x}\_i$, the natural generalization replaces
 the finite average with an arbitrary expectation.
 
 **Proposition (Jensen's inequality).** *Let $f$ be convex on a convex set
@@ -101,7 +101,7 @@ distributions $p$ and $q$ on a common finite alphabet, with $q(x) \gt  0$
 wherever $p(x) \gt  0$,*
 
 $$
-D_{\textrm{KL}}(p \\,\\|\\, q) \\;=\\; \sum_x p(x) \log \frac{p(x)}{q(x)} \\;\ge\\; 0,
+D\_{\textrm{KL}}(p \\,\\|\\, q) \\;=\\; \sum\_x p(x) \log \frac{p(x)}{q(x)} \\;\ge\\; 0,
 $$
 
 *with equality if and only if $p = q$.*
@@ -110,29 +110,29 @@ $$
 convex function $-\log$ and the positive random variable $R = q(Z)/p(Z)$:
 
 $$
-D_{\textrm{KL}}(p \\,\\|\\, q)
-= \mathbb{E}_p\left[-\log R\right]
-\\;\ge\\; -\log \mathbb{E}_p[R]
-= -\log \sum_{x : p(x) \gt  0} p(x)\\, \frac{q(x)}{p(x)}
+D\_{\textrm{KL}}(p \\,\\|\\, q)
+= \mathbb{E}\_p\left[-\log R\right]
+\\;\ge\\; -\log \mathbb{E}\_p[R]
+= -\log \sum\_{x : p(x) \gt  0} p(x)\\, \frac{q(x)}{p(x)}
 \\;\ge\\; -\log 1 = 0,
 $$
 
-where the last step uses $\sum_{x : p(x) \gt  0} q(x) \le 1$. By the equality
+where the last step uses $\sum\_{x : p(x) \gt  0} q(x) \le 1$. By the equality
 condition of Jensen's inequality, equality holds if and only if $R$ is constant
 with probability one and $q$ places no mass outside the support of $p$—that is,
 $q = c\\,p$ with $c = 1$. $\blacksquare$
 
 Applying the same idea to the concave function $\log$ yields the classical
 **arithmetic–geometric mean inequality**: for any positive numbers
-$x_1, \ldots, x_N$, concavity gives
-$\log\bigl(\tfrac1N \sum_i x_i\bigr) \ge \tfrac1N \sum_i \log x_i$, and
+$x\_1, \ldots, x\_N$, concavity gives
+$\log\bigl(\tfrac1N \sum\_i x\_i\bigr) \ge \tfrac1N \sum\_i \log x\_i$, and
 exponentiating both sides produces
 
 $$
-\frac{1}{N} \sum_{i=1}^N x_i \\;\ge\\; \left(\prod_{i=1}^N x_i\right)^{1/N},
+\frac{1}{N} \sum\_{i=1}^N x\_i \\;\ge\\; \left(\prod\_{i=1}^N x\_i\right)^{1/N},
 $$
 
-with equality if and only if all $x_i$ are equal, since $\log$ is strictly
+with equality if and only if all $x\_i$ are equal, since $\log$ is strictly
 concave. Likewise, the evidence lower bound (ELBO) of
 [Section 36.7](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo), which bounds the logarithm of an expectation
 from below, is another direct application of Jensen's inequality to $\log$.
@@ -163,7 +163,7 @@ samples shrinks the estimation noise, but the structural Jensen gap remains
 fixed. In the KL experiment, the divergence vanishes much faster than
 $\varepsilon$: every tenfold reduction in $\varepsilon$ cuts the median
 divergence roughly a hundredfold. Expanding the logarithm explains why:
-$D_{\textrm{KL}}(p \\,\\|\\, (1-\varepsilon)p + \varepsilon q) \approx \tfrac{\varepsilon^2}{2}\sum_x (q(x) - p(x))^2/p(x)$
+$D\_{\textrm{KL}}(p \\,\\|\\, (1-\varepsilon)p + \varepsilon q) \approx \tfrac{\varepsilon^2}{2}\sum\_x (q(x) - p(x))^2/p(x)$
 once $\varepsilon\\,q(x)/p(x)$ is small for every $x$. (Pairs where $p$ assigns
 tiny probability to some symbol enter this quadratic regime last, which is why
 we report the median rather than the maximum.) Equality is approached
@@ -208,12 +208,12 @@ Because strong convexity implies strict convexity, it remains only to prove
 existence. We prove it for a differentiable $f$ on $C = \mathbb{R}^d$, which
 covers the unconstrained losses in this book; the general case follows the same
 steps using a subgradient of $f - \tfrac{\mu}{2}\\|\cdot\\|^2$ at an interior
-point of $C$. Fix any starting point $\mathbf{x}_0$. In
+point of $C$. Fix any starting point $\mathbf{x}\_0$. In
 [Eq. 35.3.4](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#eq_mdl-opt-strong-convexity), the linear term is at least
-$-\\|\nabla f(\mathbf{x}_0)\\|\\,\\|\mathbf{y} - \mathbf{x}_0\\|$, so
-$f(\mathbf{y}) \gt  f(\mathbf{x}_0)$ whenever
-$\\|\mathbf{y} - \mathbf{x}_0\\| \gt  2\\|\nabla f(\mathbf{x}_0)\\|/\mu$. Hence the
-sublevel set $\\{\mathbf{y} : f(\mathbf{y}) \le f(\mathbf{x}_0)\\}$ is bounded,
+$-\\|\nabla f(\mathbf{x}\_0)\\|\\,\\|\mathbf{y} - \mathbf{x}\_0\\|$, so
+$f(\mathbf{y}) \gt  f(\mathbf{x}\_0)$ whenever
+$\\|\mathbf{y} - \mathbf{x}\_0\\| \gt  2\\|\nabla f(\mathbf{x}\_0)\\|/\mu$. Hence the
+sublevel set $\\{\mathbf{y} : f(\mathbf{y}) \le f(\mathbf{x}\_0)\\}$ is bounded,
 and continuity of $f$ ensures that it is closed. Every continuous function on a
 nonempty closed and bounded set attains its minimum, and the minimum over this
 sublevel set is automatically the global minimum over $\mathbb{R}^d$.
@@ -232,7 +232,7 @@ Convexity tells us *where* gradient descent stops, but not *how fast* it gets
 there—and on speed, plain convexity promises surprisingly little. Compare
 $f(x) = x^2$ and $f(x) = x^4$: both are strictly convex with unique minimizer
 $0$, yet only $x^2$ is strongly convex. Let us run the exact same
-gradient-descent loop ($\eta = \tfrac18$, starting from $x_0 = 1$) on both
+gradient-descent loop ($\eta = \tfrac18$, starting from $x\_0 = 1$) on both
 functions for $10^4$ steps and watch how differently they behave.
 
 <a id="mdl-convexity-strict-and-strong-convexity" name="mdl-convexity-strict-and-strong-convexity"></a>
@@ -254,11 +254,11 @@ d2l.plot(k, [x4[1:]**4, x2[1:]**2], 'k', 'f(x_k)', xscale='log',
 The contrast is dramatic. On $x^2$, every step multiplies the iterate by a
 constant factor $1 - 2\eta = 0.75$, driving it below $10^{-6}$ in just $49$
 steps; the loss drops off the bottom of the plot almost immediately. On $x^4$,
-by contrast, each step multiplies $x_k$ by $1 - 4\eta x_k^2$, a contraction
+by contrast, each step multiplies $x\_k$ by $1 - 4\eta x\_k^2$, a contraction
 factor that creeps closer and closer to $1$ as the iterate approaches the flat
-valley at $0$. The printed products $x_k\sqrt{k}$ settle near $1$, showing that
-$x_k$ decays only like $1/\sqrt{k}$ and still sits at $0.01$ after $10{,}000$
-steps. On a log–log plot, the loss gap $x_k^4$ therefore traces a straight line
+valley at $0$. The printed products $x\_k\sqrt{k}$ settle near $1$, showing that
+$x\_k$ decays only like $1/\sqrt{k}$ and still sits at $0.01$ after $10{,}000$
+steps. On a log–log plot, the loss gap $x\_k^4$ therefore traces a straight line
 of slope $-2$. Strict convexity rules out multiple minimizers, but it cannot
 guarantee fast convergence; a geometric rate requires $\mu \gt  0$.
 
@@ -267,16 +267,16 @@ strongly convex function converges geometrically like $x^2$, whereas without
 $\mu \gt  0$ we can guarantee only an $O(1/k)$ decay. Both proofs begin with the
 **descent lemma** from [Descent Directions and Smoothness](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-gd-smoothness): for an $L$-smooth
 function $f$ and the gradient step
-$\mathbf{x}_{k+1} = \mathbf{x}_k - \tfrac1L\nabla f(\mathbf{x}_k)$,
+$\mathbf{x}\_{k+1} = \mathbf{x}\_k - \tfrac1L\nabla f(\mathbf{x}\_k)$,
 
 $$
-f(\mathbf{x}_{k+1}) \\;\le\\; f(\mathbf{x}_k) - \frac{1}{2L}\\, \\|\nabla f(\mathbf{x}_k)\\|^2.
+f(\mathbf{x}\_{k+1}) \\;\le\\; f(\mathbf{x}\_k) - \frac{1}{2L}\\, \\|\nabla f(\mathbf{x}\_k)\\|^2.
 $$
 
-Each step reduces the objective by at least $\\|\nabla f(\mathbf{x}_k)\\|^2/(2L)$.
+Each step reduces the objective by at least $\\|\nabla f(\mathbf{x}\_k)\\|^2/(2L)$.
 On a general nonconvex function, that only proves the gradient shrinks to zero.
 Convexity supplies the missing link between the gradient and the suboptimality
-gap: whenever $f(\mathbf{x}_k) - f^\star$ is still large, the gradient must be
+gap: whenever $f(\mathbf{x}\_k) - f^\star$ is still large, the gradient must be
 large enough to keep making progress, so the iterates cannot stall far from the
 optimum.
 
@@ -285,7 +285,7 @@ convex and $L$-smooth with a minimizer $\mathbf{x}^\star$. Gradient descent
 with $\eta = 1/L$ satisfies, for every $k \ge 1$,*
 
 $$
-f(\mathbf{x}_k) - f(\mathbf{x}^\star) \\;\le\\; \frac{L\\, \\|\mathbf{x}_0 - \mathbf{x}^\star\\|^2}{2k}.
+f(\mathbf{x}\_k) - f(\mathbf{x}^\star) \\;\le\\; \frac{L\\, \\|\mathbf{x}\_0 - \mathbf{x}^\star\\|^2}{2k}.
 $$
 
 <p align="right">(35.3.8)</p>
@@ -294,16 +294,16 @@ $$
 
 Thus the loss gap decays at least as fast as $1/k$, scaled by the smoothness
 constant and the squared initial distance to the minimizer. To put numbers on
-it, if $L = 1$ and $\\|\mathbf{x}_0 - \mathbf{x}^\star\\| = 10$, the bound is
+it, if $L = 1$ and $\\|\mathbf{x}\_0 - \mathbf{x}^\star\\| = 10$, the bound is
 $50/k$, guaranteeing a gap below $10^{-2}$ within $5{,}000$ steps.
 
 **Proof.** Combine the descent lemma with the first-order condition
-[Eq. 35.3.3](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#eq_mdl-opt-first-order) evaluated at $\mathbf{x}_k$ toward the optimum,
-$f(\mathbf{x}_k) - f(\mathbf{x}^\star) \le \nabla f(\mathbf{x}_k)^\top(\mathbf{x}_k - \mathbf{x}^\star)$:
+[Eq. 35.3.3](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#eq_mdl-opt-first-order) evaluated at $\mathbf{x}\_k$ toward the optimum,
+$f(\mathbf{x}\_k) - f(\mathbf{x}^\star) \le \nabla f(\mathbf{x}\_k)^\top(\mathbf{x}\_k - \mathbf{x}^\star)$:
 
 $$
-f(\mathbf{x}_{k+1}) - f(\mathbf{x}^\star)
-\\;\le\\; \nabla f(\mathbf{x}_k)^\top (\mathbf{x}_k - \mathbf{x}^\star) - \frac{1}{2L} \\|\nabla f(\mathbf{x}_k)\\|^2.
+f(\mathbf{x}\_{k+1}) - f(\mathbf{x}^\star)
+\\;\le\\; \nabla f(\mathbf{x}\_k)^\top (\mathbf{x}\_k - \mathbf{x}^\star) - \frac{1}{2L} \\|\nabla f(\mathbf{x}\_k)\\|^2.
 $$
 
 Now comes the clever step: complete the square so that the right side turns
@@ -311,34 +311,34 @@ into a difference of two squared distances to $\mathbf{x}^\star$,
 
 $$
 \begin{aligned}
-\nabla f(\mathbf{x}_k)^\top (\mathbf{x}_k - \mathbf{x}^\star) &- \frac{1}{2L} \\|\nabla f(\mathbf{x}_k)\\|^2 \\
-&= \frac{L}{2} \left( \\|\mathbf{x}_k - \mathbf{x}^\star\\|^2
-- \left\\|\mathbf{x}_k - \mathbf{x}^\star - \tfrac{1}{L}\nabla f(\mathbf{x}_k)\right\\|^2 \right).
+\nabla f(\mathbf{x}\_k)^\top (\mathbf{x}\_k - \mathbf{x}^\star) &- \frac{1}{2L} \\|\nabla f(\mathbf{x}\_k)\\|^2 \\
+&= \frac{L}{2} \left( \\|\mathbf{x}\_k - \mathbf{x}^\star\\|^2
+- \left\\|\mathbf{x}\_k - \mathbf{x}^\star - \tfrac{1}{L}\nabla f(\mathbf{x}\_k)\right\\|^2 \right).
 \end{aligned}
 $$
 
-Notice that the second norm is simply $\\|\mathbf{x}_{k+1} - \mathbf{x}^\star\\|^2$.
+Notice that the second norm is simply $\\|\mathbf{x}\_{k+1} - \mathbf{x}^\star\\|^2$.
 Summing over $j = 0, \ldots, k - 1$, the right side telescopes cleanly:
 
 $$
 \begin{aligned}
-\sum_{j=0}^{k-1} \left( f(\mathbf{x}_{j+1}) - f(\mathbf{x}^\star) \right)
-&\le \frac{L}{2} \left( \\|\mathbf{x}_0 - \mathbf{x}^\star\\|^2 - \\|\mathbf{x}_k - \mathbf{x}^\star\\|^2 \right) \\
-&\le \frac{L}{2}\\, \\|\mathbf{x}_0 - \mathbf{x}^\star\\|^2.
+\sum\_{j=0}^{k-1} \left( f(\mathbf{x}\_{j+1}) - f(\mathbf{x}^\star) \right)
+&\le \frac{L}{2} \left( \\|\mathbf{x}\_0 - \mathbf{x}^\star\\|^2 - \\|\mathbf{x}\_k - \mathbf{x}^\star\\|^2 \right) \\
+&\le \frac{L}{2}\\, \\|\mathbf{x}\_0 - \mathbf{x}^\star\\|^2.
 \end{aligned}
 $$
 
-Because the descent lemma ensures that $f(\mathbf{x}_j)$ never increases, the
-final term $f(\mathbf{x}_k) - f(\mathbf{x}^\star)$ is the smallest term in the
-sum, so $k\left(f(\mathbf{x}_k) - f(\mathbf{x}^\star)\right)$ is bounded by the
+Because the descent lemma ensures that $f(\mathbf{x}\_j)$ never increases, the
+final term $f(\mathbf{x}\_k) - f(\mathbf{x}^\star)$ is the smallest term in the
+sum, so $k\left(f(\mathbf{x}\_k) - f(\mathbf{x}^\star)\right)$ is bounded by the
 total sum. Dividing by $k$ gives [Eq. 35.3.8](#eq_mdl-opt-rate-convex). $\blacksquare$
 
 Two features of this proof are worth noting. First, the dimension $d$ never
 appears: a model with a billion weights and the same $L$ and initial distance
 enjoys the exact same worst-case guarantee. Second, before summing, the
 per-step inequality has a nonnegative left side
-$f(\mathbf{x}_{k+1}) - f^\star \ge 0$, which forces
-$\\|\mathbf{x}_{k+1} - \mathbf{x}^\star\\| \le \\|\mathbf{x}_k - \mathbf{x}^\star\\|$:
+$f(\mathbf{x}\_{k+1}) - f^\star \ge 0$, which forces
+$\\|\mathbf{x}\_{k+1} - \mathbf{x}^\star\\| \le \\|\mathbf{x}\_k - \mathbf{x}^\star\\|$:
 every single step moves monotonically closer to every minimizer.
 
 Adding strong convexity transforms this $1/k$ decay into a geometric rate.
@@ -348,8 +348,8 @@ $\mu$-strongly convex and $L$-smooth, with minimizer $\mathbf{x}^\star$.
 Gradient descent with $\eta = 1/L$ satisfies*
 
 $$
-f(\mathbf{x}_k) - f(\mathbf{x}^\star)
-\\;\le\\; \left(1 - \frac{\mu}{L}\right)^{k} \left( f(\mathbf{x}_0) - f(\mathbf{x}^\star) \right).
+f(\mathbf{x}\_k) - f(\mathbf{x}^\star)
+\\;\le\\; \left(1 - \frac{\mu}{L}\right)^{k} \left( f(\mathbf{x}\_0) - f(\mathbf{x}^\star) \right).
 $$
 
 <p align="right">(35.3.9)</p>
@@ -381,9 +381,9 @@ Second, substitute [Eq. 35.3.10](#eq_mdl-opt-pl) directly into the descent lemma
 
 $$
 \begin{aligned}
-f(\mathbf{x}_{k+1}) - f(\mathbf{x}^\star)
-&\le f(\mathbf{x}_k) - f(\mathbf{x}^\star) - \frac{1}{2L} \\|\nabla f(\mathbf{x}_k)\\|^2 \\
-&\le \left(1 - \frac{\mu}{L}\right) \left( f(\mathbf{x}_k) - f(\mathbf{x}^\star) \right).
+f(\mathbf{x}\_{k+1}) - f(\mathbf{x}^\star)
+&\le f(\mathbf{x}\_k) - f(\mathbf{x}^\star) - \frac{1}{2L} \\|\nabla f(\mathbf{x}\_k)\\|^2 \\
+&\le \left(1 - \frac{\mu}{L}\right) \left( f(\mathbf{x}\_k) - f(\mathbf{x}^\star) \right).
 \end{aligned}
 $$
 
@@ -402,7 +402,7 @@ How tight is [Eq. 35.3.9](#eq_mdl-opt-rate-strong) in practice? Let us measure i
 a least-squares problem whose Hessian $\mathbf{X}^\top\mathbf{X}$ has
 eigenvalues $1$ and $10$ by construction ($\mu = 1$, $L = 10$, $\kappa = 10$).
 We run gradient descent with $\eta = 1/L$ and track the actual per-step ratio
-of successive loss gaps, $(f(\mathbf{w}_{k+1}) - f^\star)/(f(\mathbf{w}_k) - f^\star)$.
+of successive loss gaps, $(f(\mathbf{w}\_{k+1}) - f^\star)/(f(\mathbf{w}\_k) - f^\star)$.
 
 <a id="convexity-rate-check" name="convexity-rate-check"></a>
 
@@ -465,9 +465,9 @@ assembling them from simple convex building blocks.
 Four elementary operations preserve convexity, and almost every convex loss in
 machine learning is built from basic convex atoms using just these four rules.
 
-1. **Nonnegative weighted sums.** If $f_1, \ldots, f_m$ are convex and
-   $w_i \ge 0$, then $\sum_i w_i f_i$ is convex: simply multiply the chord
-   inequality for each $f_i$ by $w_i$ and add. In particular, averaging a
+1. **Nonnegative weighted sums.** If $f\_1, \ldots, f\_m$ are convex and
+   $w\_i \ge 0$, then $\sum\_i w\_i f\_i$ is convex: simply multiply the chord
+   inequality for each $f\_i$ by $w\_i$ and add. In particular, averaging a
    convex per-example loss over a training set always yields a convex
    objective.
 2. **Affine pre-composition.** If $f$ is convex, then so is
@@ -477,8 +477,8 @@ machine learning is built from basic convex atoms using just these four rules.
    chord inequality transfers directly. As a result, any loss that is convex
    in a model's *predictions* is automatically convex in the *weights of a
    linear model* producing those predictions.
-3. **Pointwise maximum and supremum.** If every $f_i$ is convex, then so is
-   $\max_i f_i$. The quickest proof uses epigraphs: the epigraph of a pointwise
+3. **Pointwise maximum and supremum.** If every $f\_i$ is convex, then so is
+   $\max\_i f\_i$. The quickest proof uses epigraphs: the epigraph of a pointwise
    maximum is the intersection of the individual epigraphs, and intersections of
    convex sets are convex. Consequently, the upper envelope of any collection
    of affine functions is convex, no matter how large the collection.
@@ -501,8 +501,8 @@ machine learning is built from basic convex atoms using just these four rules.
 
 These four rules certify nearly all the standard convex losses in one sweep.
 The hinge loss $\max(0, 1 - y\\,\mathbf{w}^\top\mathbf{x})$ is the maximum of
-two affine functions of $\mathbf{w}$ (rules 3 and 2). The $\ell_1$ norm
-$\\|\mathbf{w}\\|_1 = \sum_i \max(w_i, -w_i)$ is a sum of maxima of affine
+two affine functions of $\mathbf{w}$ (rules 3 and 2). The $\ell\_1$ norm
+$\\|\mathbf{w}\\|\_1 = \sum\_i \max(w\_i, -w\_i)$ is a sum of maxima of affine
 functions (rules 1, 3, and 2). The logistic loss
 $\log(1 + e^{-y\\,\mathbf{w}^\top\mathbf{x}})$ starts from the scalar function
 $t \mapsto \log(1 + e^t)$—convex because its second derivative
@@ -516,16 +516,16 @@ the two roots of $x^2 = 1 - x$, so it is not strongly convex.
 
 Notice what is conspicuously absent from our list: composition with an inner
 map that is neither affine nor convex. A two-layer neural network
-$\mathbf{W}_2\\,\mathrm{relu}(\mathbf{W}_1\mathbf{x})$ is precisely such a
+$\mathbf{W}\_2\\,\mathrm{relu}(\mathbf{W}\_1\mathbf{x})$ is precisely such a
 composition in its weights, which is the exact point where convexity breaks
 down ([Beyond Convexity](#subsec_mdl-beyond-convexity)).
 
 #### Log-Sum-Exp and the Softmax Covariance <a id="log-sum-exp-and-the-softmax-covariance" name="log-sum-exp-and-the-softmax-covariance"></a>
 
 One fundamental loss sits just outside the four rules above: the log-sum-exp
-function $\mathrm{lse}(\mathbf{x}) = \log \sum_{i=1}^d e^{x_i}$ at the heart of
+function $\mathrm{lse}(\mathbf{x}) = \log \sum\_{i=1}^d e^{x\_i}$ at the heart of
 every softmax cross-entropy loss. Geometrically, $\mathrm{lse}(\mathbf{x})$ is
-a smooth upper approximation to $\max_i x_i$ that never overshoots it by more
+a smooth upper approximation to $\max\_i x\_i$ that never overshoots it by more
 than $\log d$. Rather than force it into the composition rules, we can certify
 its convexity directly through its Hessian—which turns out to have a
 remarkably clean probabilistic interpretation.
@@ -546,47 +546,47 @@ $$
 $\mathbf{s}$. Since every covariance matrix is PSD, $\mathrm{lse}$ is convex.*
 
 **Proof.** Differentiating once gives
-$\partial\\, \mathrm{lse} / \partial x_i = e^{x_i} / \sum_k e^{x_k} = s_i$, so
+$\partial\\, \mathrm{lse} / \partial x\_i = e^{x\_i} / \sum\_k e^{x\_k} = s\_i$, so
 the gradient of $\mathrm{lse}$ is simply the softmax vector $\mathbf{s}$.
-Differentiating $s_i = e^{x_i}/\sum_k e^{x_k}$ a second time by the quotient
+Differentiating $s\_i = e^{x\_i}/\sum\_k e^{x\_k}$ a second time by the quotient
 rule yields
 
 $$
-\frac{\partial s_i}{\partial x_j}
-= \frac{\delta_{ij}\\, e^{x_i}}{\sum_k e^{x_k}} - \frac{e^{x_i}\\, e^{x_j}}{\left(\sum_k e^{x_k}\right)^2}
-= s_i\\,(\delta_{ij} - s_j),
+\frac{\partial s\_i}{\partial x\_j}
+= \frac{\delta\_{ij}\\, e^{x\_i}}{\sum\_k e^{x\_k}} - \frac{e^{x\_i}\\, e^{x\_j}}{\left(\sum\_k e^{x\_k}\right)^2}
+= s\_i\\,(\delta\_{ij} - s\_j),
 $$
 
 which is the $(i, j)$ entry of $\mathrm{diag}(\mathbf{s}) - \mathbf{s}\mathbf{s}^\top$
 (the same softmax Jacobian derived in [Section 34.4](31_chapter_mdl-calculus-03-matrix-calculus.md#sec_mdl-matrix-calculus)). Now
-let $Y$ be a random class index drawn with probabilities $P(Y = i) = s_i$, and
-let $\mathbf{e}_Y$ be its one-hot vector. Then $\mathbb{E}[\mathbf{e}_Y] = \mathbf{s}$
-and $\mathbb{E}[\mathbf{e}_Y \mathbf{e}_Y^\top] = \mathrm{diag}(\mathbf{s})$,
+let $Y$ be a random class index drawn with probabilities $P(Y = i) = s\_i$, and
+let $\mathbf{e}\_Y$ be its one-hot vector. Then $\mathbb{E}[\mathbf{e}\_Y] = \mathbf{s}$
+and $\mathbb{E}[\mathbf{e}\_Y \mathbf{e}\_Y^\top] = \mathrm{diag}(\mathbf{s})$,
 so the Hessian is literally
-$\textrm{Cov}(\mathbf{e}_Y) = \mathrm{diag}(\mathbf{s}) - \mathbf{s}\mathbf{s}^\top$.
+$\textrm{Cov}(\mathbf{e}\_Y) = \mathrm{diag}(\mathbf{s}) - \mathbf{s}\mathbf{s}^\top$.
 Every covariance matrix is PSD; explicitly, for any direction $\mathbf{v}$,
 
 $$
 \mathbf{v}^\top \nabla^2 \mathrm{lse}(\mathbf{x})\\, \mathbf{v}
-= \sum_i s_i v_i^2 - \left(\sum_i s_i v_i\right)^2
-= \mathbb{E}\left[v_Y^2\right] - \left(\mathbb{E}[v_Y]\right)^2
-= \textrm{Var}(v_Y) \\;\ge\\; 0. \\;\blacksquare
+= \sum\_i s\_i v\_i^2 - \left(\sum\_i s\_i v\_i\right)^2
+= \mathbb{E}\left[v\_Y^2\right] - \left(\mathbb{E}[v\_Y]\right)^2
+= \textrm{Var}(v\_Y) \\;\ge\\; 0. \\;\blacksquare
 $$
 
 In other words, the curvature of log-sum-exp along a direction $\mathbf{v}$ is
-nothing more than the variance of the coordinate $v_Y$ under the softmax
+nothing more than the variance of the coordinate $v\_Y$ under the softmax
 distribution.
 
 Three practical consequences follow immediately from this formula. First, the
 cross-entropy loss as a function of the logits,
-$\ell(\mathbf{z}) = \mathrm{lse}(\mathbf{z}) - z_y$ for true class $y$, is
+$\ell(\mathbf{z}) = \mathrm{lse}(\mathbf{z}) - z\_y$ for true class $y$, is
 log-sum-exp minus a linear term, hence convex. Second, softmax regression
 ([Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax)) feeds affine logits $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$
 into $\ell(\mathbf{z})$, so by rule 2 the loss is convex in the weights:
 training a linear classifier on fixed features is always a convex problem.
 Third, the variance formula immediately predicts a *zero* eigenvalue along the
-all-ones vector $\mathbf{1}$, because $\textrm{Var}(v_Y) = 0$ whenever all
-entries $v_i$ are equal. That flat direction reflects the shift invariance
+all-ones vector $\mathbf{1}$, because $\textrm{Var}(v\_Y) = 0$ whenever all
+entries $v\_i$ are equal. That flat direction reflects the shift invariance
 $\mathrm{lse}(\mathbf{x} + c\mathbf{1}) = \mathrm{lse}(\mathbf{x}) + c$ that
 makes the numerically stable softmax possible. The very same Jacobian
 $\mathrm{diag}(\mathbf{s}) - \mathbf{s}\mathbf{s}^\top$ also governs the
@@ -661,8 +661,8 @@ contains distinct points without containing their midpoints cannot belong to a
 convex objective.
 
 Even a tiny network with two ReLU units already exhibits this failure. The
-parameter vector $(w_1, v_1, w_2, v_2) = (1, 1, -1, 1)$ in
-$v_1\\,\mathrm{relu}(w_1 x) + v_2\\,\mathrm{relu}(w_2 x)$ computes $|x|$, and
+parameter vector $(w\_1, v\_1, w\_2, v\_2) = (1, 1, -1, 1)$ in
+$v\_1\\,\mathrm{relu}(w\_1 x) + v\_2\\,\mathrm{relu}(w\_2 x)$ computes $|x|$, and
 swapping the two units computes $|x|$ identically. Yet averaging the two
 parameter vectors cancels the input weights to zero and collapses the network
 to the zero function.
@@ -684,11 +684,11 @@ to optimal.
 **Proposition (linear rate under PL).** *Let $f$ be $L$-smooth, bounded
 below with $f^\star = \inf f$, and satisfy the PL inequality with constant
 $\mu$. Then gradient descent with $\eta = 1/L$ satisfies
-$f(\mathbf{x}_k) - f^\star \le (1 - \mu/L)^k\\,(f(\mathbf{x}_0) - f^\star)$.*
+$f(\mathbf{x}\_k) - f^\star \le (1 - \mu/L)^k\\,(f(\mathbf{x}\_0) - f^\star)$.*
 
 **Proof.** Repeat the second half of the strong-convexity proof verbatim:
 combining the descent lemma with the PL inequality yields
-$f(\mathbf{x}_{k+1}) - f^\star \le (1 - \mu/L)(f(\mathbf{x}_k) - f^\star)$
+$f(\mathbf{x}\_{k+1}) - f^\star \le (1 - \mu/L)(f(\mathbf{x}\_k) - f^\star)$
 (Karimi et al., 2016), and iterating $k$ times finishes the proof.
 $\blacksquare$
 
@@ -708,11 +708,11 @@ $\mu \gt  0$. That failure is precisely why gradient descent crawled on $x^4$ in
 The classic example of a nonconvex PL function is
 $f(x) = x^2 + 3\sin^2 x$, whose second derivative $2 + 6\cos 2x$ dips all the
 way to $-4$ and peaks at $L = 8$. Let us estimate its PL constant numerically
-on $[-5, 5]$ and run gradient descent from $x_0 = 4.5$ using step size
+on $[-5, 5]$ and run gradient descent from $x\_0 = 4.5$ using step size
 $\eta = \tfrac1{16} = 1/(2L)$. (We choose $1/(2L)$ rather than $1/L$ because at
 $\eta = 1/L$ the local contraction factor $1 - f''(0)\\,\eta$ vanishes at the
 origin, hiding the asymptotic rate.) At $\eta = 1/(2L)$, the quadratic ceiling
-guarantees a per-step decrease of $\tfrac{3}{8L} f'(x_k)^2$, which the PL
+guarantees a per-step decrease of $\tfrac{3}{8L} f'(x\_k)^2$, which the PL
 inequality turns into the contraction factor $1 - \tfrac{3\mu}{4L}$.
 
 <a id="convexity-pl-rate" name="convexity-pl-rate"></a>
@@ -767,7 +767,7 @@ predictions elsewhere, so the choice among them decides how the model
 generalizes. The simplest case is underdetermined least squares, with fewer
 examples than weights and $\mathbf{X}$ of full row rank. Every gradient
 $\mathbf{X}^\top(\mathbf{X}\mathbf{w} - \mathbf{y})$ lies in the row space
-of $\mathbf{X}$, so iterates started from $\mathbf{w}_0 = \mathbf{0}$ never
+of $\mathbf{X}$, so iterates started from $\mathbf{w}\_0 = \mathbf{0}$ never
 leave it. The limit is therefore the one interpolant in the row space, the
 *minimum-norm* interpolant that the pseudoinverse computes (Exercise
 [Ridgeless limit and gradient descent](30_chapter_mdl-linear-algebra-07-singular-value-decomposition-and-low-rank-approx.md#ex_mdl-svd-low-rank-ridgeless-gradient-descent) of
@@ -798,11 +798,11 @@ is equivalent to lying above every tangent, and for twice-differentiable
 functions to a PSD Hessian; at a corner a subgradient takes the place of the
 gradient. Because one gradient bounds the function everywhere, a stationary
 point is a global minimizer, and the descent lemma turns into global rates
-for gradient descent: $L\\|\mathbf{x}_0 - \mathbf{x}^\star\\|^2/(2k)$ for
+for gradient descent: $L\\|\mathbf{x}\_0 - \mathbf{x}^\star\\|^2/(2k)$ for
 smooth convex $f$, and a factor $1 - \mu/L$ per step with strong convexity,
 hence about $\kappa\log(1/\epsilon)$ steps. Jensen's inequality is the chord
-inequality for expectations and gives $D_{\textrm{KL}} \ge 0$. Four closure
-rules certify the hinge, $\ell_1$, and logistic losses; log-sum-exp, and
+inequality for expectations and gives $D\_{\textrm{KL}} \ge 0$. Four closure
+rules certify the hinge, $\ell\_1$, and logistic losses; log-sum-exp, and
 with it the softmax cross-entropy, is convex because its Hessian is a
 covariance. Network losses are generically nonconvex. Where a PL inequality
 holds, the linear rate survives without convexity, and among many minimizers
@@ -812,32 +812,32 @@ the optimizer's dynamics pick one.
 
 1. <a id="ex_mdl-convexity-compute-full-subdifferential-f" name="ex_mdl-convexity-compute-full-subdifferential-f"></a>**Subdifferentials of norms and maxima.** Compute each subdifferential
    from the definition [Eq. 35.3.5](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#eq_mdl-opt-subgradient).
-    1. Compute $\partial \\|\mathbf{x}\\|_2$ at every
+    1. Compute $\partial \\|\mathbf{x}\\|\_2$ at every
        $\mathbf{x} \in \mathbb{R}^d$, including $\mathbf{x} = \mathbf{0}$.
-    1. Let $f(\mathbf{x}) = \max_i x_i$, and let
-       $\mathcal{A}(\mathbf{x}) = \\{i : x_i = f(\mathbf{x})\\}$ be its set of
+    1. Let $f(\mathbf{x}) = \max\_i x\_i$, and let
+       $\mathcal{A}(\mathbf{x}) = \\{i : x\_i = f(\mathbf{x})\\}$ be its set of
        active coordinates. Show that $\partial f(\mathbf{x})$ is the convex
-       hull of $\\{\mathbf{e}_i : i \in \mathcal{A}(\mathbf{x})\\}$.
+       hull of $\\{\mathbf{e}\_i : i \in \mathcal{A}(\mathbf{x})\\}$.
        Backpropagation through max pooling passes the incoming gradient to a
-       single maximal input, so it uses one vertex $\mathbf{e}_i$ of this
+       single maximal input, so it uses one vertex $\mathbf{e}\_i$ of this
        hull. Suppose that two or more inputs tie. Show that a small step
-       along $-\mathbf{e}_i$ does not decrease $f$. For which
+       along $-\mathbf{e}\_i$ does not decrease $f$. For which
        $\mathbf{g} \in \partial f(\mathbf{x})$ is $-\mathbf{g}$ a descent
        direction, and which of them makes the directional derivative of $f$
        along $-\mathbf{g}/\\|\mathbf{g}\\|$ most negative?
     1. Use (a) and the optimality criterion $\mathbf{0} \in \partial(\cdot)$
        to minimize
-       $\lambda\\|\mathbf{w}\\|_2 + \tfrac12\\|\mathbf{w} - \mathbf{z}\\|^2$ over
+       $\lambda\\|\mathbf{w}\\|\_2 + \tfrac12\\|\mathbf{w} - \mathbf{z}\\|^2$ over
        $\mathbf{w} \in \mathbb{R}^d$, which gives the proximal operator of
-       $\lambda\\|\cdot\\|_2$. Compare the zero pattern of the solution with
+       $\lambda\\|\cdot\\|\_2$. Compare the zero pattern of the solution with
        that of coordinatewise soft-thresholding,
-       $w_i = \mathrm{sign}(z_i)\max(|z_i| - \lambda, 0)$. What does this
+       $w\_i = \mathrm{sign}(z\_i)\max(|z\_i| - \lambda, 0)$. What does this
        penalty do when $\mathbf{w}$ collects the outgoing weights of one
        hidden unit?
 
 1. <a id="ex_mdl-convexity-prove-jensen-s-finite" name="ex_mdl-convexity-prove-jensen-s-finite"></a>**Convex combinations and Jensen's inequality.** Write
-   $\sum_{i=1}^N \theta_i \mathbf{x}_i$ with $\theta_i \ge 0$ and
-   $\sum_i \theta_i = 1$ for a convex combination of $N$ points.
+   $\sum\_{i=1}^N \theta\_i \mathbf{x}\_i$ with $\theta\_i \ge 0$ and
+   $\sum\_i \theta\_i = 1$ for a convex combination of $N$ points.
     1. Show by induction on $N$ that a convex set $C$ contains every convex
        combination of points of $C$. This is the inclusion that completes
        the description of the convex hull in [Convex Sets](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#subsec_mdl-convex-sets).
@@ -855,17 +855,17 @@ the optimizer's dynamics pick one.
        $[a, b] \subset (0, \infty)$.
 
 1. <a id="ex_mdl-convexity-minimizer-existence" name="ex_mdl-convexity-minimizer-existence"></a>**Existence of minimizers.** Let
-   $\ell(\mathbf{w}) = \sum_i \log\bigl(1 + e^{-y_i \mathbf{w}^\top \mathbf{x}_i}\bigr)$
-   be the logistic loss of labels $y_i \in \\{\pm 1\\}$, and let $\mathbf{X}$
-   be the matrix with rows $\mathbf{x}_i^\top$. The uniqueness proposition of
+   $\ell(\mathbf{w}) = \sum\_i \log\bigl(1 + e^{-y\_i \mathbf{w}^\top \mathbf{x}\_i}\bigr)$
+   be the logistic loss of labels $y\_i \in \\{\pm 1\\}$, and let $\mathbf{X}$
+   be the matrix with rows $\mathbf{x}\_i^\top$. The uniqueness proposition of
    [Consequences of Convexity](#subsec_mdl-why-convexity-matters) states that a strictly convex
    function has at most one minimizer, and that a continuous, strongly
    convex function on a nonempty closed convex set with nonempty interior
    has exactly one.
     1. Suppose that some $\mathbf{w}$ satisfies
-       $y_i \mathbf{w}^\top \mathbf{x}_i \gt  0$ for every $i$, that is, the
+       $y\_i \mathbf{w}^\top \mathbf{x}\_i \gt  0$ for every $i$, that is, the
        data are linearly separable by a hyperplane through the origin. Show
-       that $\inf_{\mathbf{w}} \ell(\mathbf{w}) = 0$ and that $\ell$ has no
+       that $\inf\_{\mathbf{w}} \ell(\mathbf{w}) = 0$ and that $\ell$ has no
        minimizer.
     1. Show that $\ell$ is strictly convex whenever $\mathbf{X}$ has full
        column rank. Why does this not contradict (a)?
@@ -885,7 +885,7 @@ the optimizer's dynamics pick one.
        $f(\mathbf{w}) = \tfrac12\\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2$.
        Show that $f$ is not strongly convex and has infinitely many
        minimizers, but satisfies the PL inequality with
-       $\mu = \lambda_{\min}(\mathbf{X}\mathbf{X}^\top)$, the smallest
+       $\mu = \lambda\_{\min}(\mathbf{X}\mathbf{X}^\top)$, the smallest
        eigenvalue of $\mathbf{X}\mathbf{X}^\top$. Which linear rate does
        gradient descent with $\eta = 1/L$ then achieve, and how is $L$
        related to $\mathbf{X}\mathbf{X}^\top$?
@@ -895,7 +895,7 @@ the optimizer's dynamics pick one.
    $1 - \mu/L$ for $f - f^\star$, but the rate-check cell measures
    $(1 - \mu/L)^2$. Let $f$ be twice continuously differentiable with
    $\mu \mathbf{I} \preceq \nabla^2 f \preceq L \mathbf{I}$, and let
-   $\mathbf{x}_{k+1} = \mathbf{x}_k - \eta \nabla f(\mathbf{x}_k)$. Two facts
+   $\mathbf{x}\_{k+1} = \mathbf{x}\_k - \eta \nabla f(\mathbf{x}\_k)$. Two facts
    from [Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization) are used: the
    quadratic ceiling
    $f(\mathbf{y}) \le f(\mathbf{x}) + \nabla f(\mathbf{x})^\top(\mathbf{y} - \mathbf{x}) + \tfrac{L}{2}\\|\mathbf{y} - \mathbf{x}\\|^2$
@@ -903,17 +903,17 @@ the optimizer's dynamics pick one.
    $\eta^\star = 2/(\mu + L)$, the best
    fixed step on a quadratic.
     1. Write
-       $\nabla f(\mathbf{x}_k) = \bar{\mathbf{H}}_k (\mathbf{x}_k - \mathbf{x}^\star)$
+       $\nabla f(\mathbf{x}\_k) = \bar{\mathbf{H}}\_k (\mathbf{x}\_k - \mathbf{x}^\star)$
        with
-       $\bar{\mathbf{H}}_k = \int_0^1 \nabla^2 f\bigl(\mathbf{x}^\star + s(\mathbf{x}_k - \mathbf{x}^\star)\bigr)\\,ds$.
+       $\bar{\mathbf{H}}\_k = \int\_0^1 \nabla^2 f\bigl(\mathbf{x}^\star + s(\mathbf{x}\_k - \mathbf{x}^\star)\bigr)\\,ds$.
        Show that
 
-       $$\\|\mathbf{x}_{k+1} - \mathbf{x}^\star\\| \le \max\bigl(|1 - \eta\mu|,\\, |1 - \eta L|\bigr)\\, \\|\mathbf{x}_k - \mathbf{x}^\star\\|.$$
+       $$\\|\mathbf{x}\_{k+1} - \mathbf{x}^\star\\| \le \max\bigl(|1 - \eta\mu|,\\, |1 - \eta L|\bigr)\\, \\|\mathbf{x}\_k - \mathbf{x}^\star\\|.$$
 
     1. Set $\eta = 1/L$ and $\kappa = L/\mu$. Combine (a) with the lower
        bound [Eq. 35.3.4](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#eq_mdl-opt-strong-convexity) and the quadratic
        ceiling, both taken at $\mathbf{x}^\star$, to show that
-       $f(\mathbf{x}_k) - f^\star \le \kappa\\,(1 - \mu/L)^{2k}\\,(f(\mathbf{x}_0) - f^\star)$.
+       $f(\mathbf{x}\_k) - f^\star \le \kappa\\,(1 - \mu/L)^{2k}\\,(f(\mathbf{x}\_0) - f^\star)$.
        From which $k$ on is this bound stronger than
        [Eq. 35.3.9](#eq_mdl-opt-rate-strong)?
     1. Predict the per-step contraction of $f - f^\star$ on the
@@ -926,26 +926,26 @@ the optimizer's dynamics pick one.
 1. <a id="ex_mdl-convexity-smoothing-maximum" name="ex_mdl-convexity-smoothing-maximum"></a>**Smoothing the maximum.** ● A maximum of affine functions, the shape of
    hinge-type and worst-case objectives, has a kink wherever two of its
    pieces tie. For a temperature $\tau \gt  0$, let
-   $\mathrm{lse}_\tau(\mathbf{z}) = \tau\\, \mathrm{lse}(\mathbf{z}/\tau)$ for
+   $\mathrm{lse}\_\tau(\mathbf{z}) = \tau\\, \mathrm{lse}(\mathbf{z}/\tau)$ for
    $\mathbf{z} \in \mathbb{R}^m$. This smoothing technique is due to
    Nesterov (2005).
     1. Show that
-       $\max_j z_j \le \mathrm{lse}(\mathbf{z}) \le \max_j z_j + \log m$,
+       $\max\_j z\_j \le \mathrm{lse}(\mathbf{z}) \le \max\_j z\_j + \log m$,
        and conclude that
-       $\max_j z_j \le \mathrm{lse}_\tau(\mathbf{z}) \le \max_j z_j + \tau\log m$.
+       $\max\_j z\_j \le \mathrm{lse}\_\tau(\mathbf{z}) \le \max\_j z\_j + \tau\log m$.
     1. Use [Eq. 35.3.11](#eq_mdl-opt-lse-hessian) to show that the largest
-       eigenvalue of $\nabla^2 \mathrm{lse}_\tau(\mathbf{z})$ is at most
-       $1/(2\tau)$, by bounding $\textrm{Var}(v_Y)$ by
-       $\mathbb{E}[(v_Y - c)^2]$ for a well-chosen constant $c$. Is the
+       eigenvalue of $\nabla^2 \mathrm{lse}\_\tau(\mathbf{z})$ is at most
+       $1/(2\tau)$, by bounding $\textrm{Var}(v\_Y)$ by
+       $\mathbb{E}[(v\_Y - c)^2]$ for a well-chosen constant $c$. Is the
        bound attained?
-    1. Let $F(\mathbf{w}) = \max_j (\mathbf{A}\mathbf{w} + \mathbf{r})_j$ and
-       $F_\tau(\mathbf{w}) = \mathrm{lse}_\tau(\mathbf{A}\mathbf{w} + \mathbf{r})$,
-       and assume that $F_\tau$ has a minimizer within distance $R$ of
-       $\mathbf{w}_0$. Show with (b) that $F_\tau$ is $L$-smooth for
-       $L = \\|\mathbf{A}\\|_2^2/(2\tau)$, and that $k$ steps of gradient
-       descent on $F_\tau$ with $\eta = 1/L$ give
+    1. Let $F(\mathbf{w}) = \max\_j (\mathbf{A}\mathbf{w} + \mathbf{r})\_j$ and
+       $F\_\tau(\mathbf{w}) = \mathrm{lse}\_\tau(\mathbf{A}\mathbf{w} + \mathbf{r})$,
+       and assume that $F\_\tau$ has a minimizer within distance $R$ of
+       $\mathbf{w}\_0$. Show with (b) that $F\_\tau$ is $L$-smooth for
+       $L = \\|\mathbf{A}\\|\_2^2/(2\tau)$, and that $k$ steps of gradient
+       descent on $F\_\tau$ with $\eta = 1/L$ give
 
-       $$F(\mathbf{w}_k) - \min F \le \tau \log m + \frac{\\|\mathbf{A}\\|_2^2 R^2}{4\tau k}.$$
+       $$F(\mathbf{w}\_k) - \min F \le \tau \log m + \frac{\\|\mathbf{A}\\|\_2^2 R^2}{4\tau k}.$$
 
        Choose $\tau$ to minimize this bound, and give the number of steps
        that guarantees accuracy $\epsilon$. How does the count change when
@@ -957,25 +957,25 @@ the optimizer's dynamics pick one.
    [Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank) shows on paper that gradient descent on
    $\tfrac12\\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2$, for
    $\mathbf{X} \in \mathbb{R}^{n \times d}$ with $n \lt  d$ and full row rank,
-   started at $\mathbf{w}_0 = \mathbf{0}$, stays in the row space of
+   started at $\mathbf{w}\_0 = \mathbf{0}$, stays in the row space of
    $\mathbf{X}$ and converges to the minimum-norm interpolant
    $\mathbf{X}^+\mathbf{y}$. Here the start stays at
-   $\mathbf{w}_0 = \mathbf{0}$ and the algorithm changes. Take a random
+   $\mathbf{w}\_0 = \mathbf{0}$ and the algorithm changes. Take a random
    $4 \times 10$ system, and compare the limit of each method and its norm
    with `np.linalg.pinv(X) @ y`.
     1. Run gradient descent with
-       $\eta = 1/\lambda_{\max}(\mathbf{X}^\top \mathbf{X})$, and track the
-       norm of the component of $\mathbf{w}_k$ orthogonal to the row space,
+       $\eta = 1/\lambda\_{\max}(\mathbf{X}^\top \mathbf{X})$, and track the
+       norm of the component of $\mathbf{w}\_k$ orthogonal to the row space,
        computed with the projector $\mathbf{I} - \mathbf{X}^+\mathbf{X}$.
     1. Heavy-ball momentum updates
-       $\mathbf{w}_{k+1} = \mathbf{w}_k - \eta\nabla f(\mathbf{w}_k) + \beta(\mathbf{w}_k - \mathbf{w}_{k-1})$.
+       $\mathbf{w}\_{k+1} = \mathbf{w}\_k - \eta\nabla f(\mathbf{w}\_k) + \beta(\mathbf{w}\_k - \mathbf{w}\_{k-1})$.
        Show that its iterates stay in the row space, and predict their
        limit. Verify the prediction with the step of (a) and $\beta = 0.9$.
     1. Replace the update by the diagonally preconditioned step
-       $\mathbf{w}_{k+1} = \mathbf{w}_k - \eta\\, \mathbf{D} \mathbf{X}^\top (\mathbf{X}\mathbf{w}_k - \mathbf{y})$,
+       $\mathbf{w}\_{k+1} = \mathbf{w}\_k - \eta\\, \mathbf{D} \mathbf{X}^\top (\mathbf{X}\mathbf{w}\_k - \mathbf{y})$,
        where $\mathbf{D}$ is a fixed diagonal matrix with entries drawn
        uniformly from $[0.1, 10]$ and
-       $\eta = 1/\lambda_{\max}(\mathbf{D}^{1/2} \mathbf{X}^\top \mathbf{X} \mathbf{D}^{1/2})$.
+       $\eta = 1/\lambda\_{\max}(\mathbf{D}^{1/2} \mathbf{X}^\top \mathbf{X} \mathbf{D}^{1/2})$.
        Use the substitution $\mathbf{u} = \mathbf{D}^{-1/2}\mathbf{w}$ to
        find the limit in closed form, and verify it numerically. Is the
        limit still the minimum-norm interpolant? What does this suggest
@@ -985,7 +985,7 @@ the optimizer's dynamics pick one.
     1. Run exact cyclic coordinate descent for 1000 sweeps, with
        $\mathbf{A} = \mathbf{X}^\top \mathbf{X}$,
        $\mathbf{b} = \mathbf{X}^\top \mathbf{y}$, and the update
-       $w_j \leftarrow (b_j - \sum_{i \ne j} A_{ji} w_i)/A_{jj}$ for
+       $w\_j \leftarrow (b\_j - \sum\_{i \ne j} A\_{ji} w\_i)/A\_{jj}$ for
        $j = 1, \ldots, d$ in turn. Check that the limit interpolates the
        data. Is it the minimum-norm interpolant, and which step of the
        row-space argument fails? Repeat the run three times with coordinates
@@ -996,41 +996,41 @@ the optimizer's dynamics pick one.
    (part (a) of Exercise [Existence of minimizers](#ex_mdl-convexity-minimizer-existence)).
    Soudry et al. (2018) prove that gradient descent on it
    nevertheless diverges in a definite direction: the iterates satisfy
-   $\mathbf{w}_k = \hat{\mathbf{w}} \log k + \boldsymbol{\rho}_k$, with
-   $\boldsymbol{\rho}_k$ bounded for almost every dataset, where
+   $\mathbf{w}\_k = \hat{\mathbf{w}} \log k + \boldsymbol{\rho}\_k$, with
+   $\boldsymbol{\rho}\_k$ bounded for almost every dataset, where
 
-   $$\hat{\mathbf{w}} = \mathop{\mathrm{argmin}}_{\mathbf{w}} \\|\mathbf{w}\\| \quad \textrm{subject to} \quad y_i \mathbf{w}^\top \mathbf{x}_i \ge 1 \textrm{ for all } i$$
+   $$\hat{\mathbf{w}} = \mathop{\mathrm{argmin}}\_{\mathbf{w}} \\|\mathbf{w}\\| \quad \textrm{subject to} \quad y\_i \mathbf{w}^\top \mathbf{x}\_i \ge 1 \textrm{ for all } i$$
 
    is the hard-margin SVM solution, with margin
    $\gamma = 1/\\|\hat{\mathbf{w}}\\|$. The vector $\hat{\mathbf{w}}$ is
-   characterized by $\hat{\mathbf{w}} = \sum_i \alpha_i y_i \mathbf{x}_i$
-   with $\alpha_i \ge 0$, where $\alpha_i = 0$ unless
-   $y_i \hat{\mathbf{w}}^\top \mathbf{x}_i = 1$; the points with equality
+   characterized by $\hat{\mathbf{w}} = \sum\_i \alpha\_i y\_i \mathbf{x}\_i$
+   with $\alpha\_i \ge 0$, where $\alpha\_i = 0$ unless
+   $y\_i \hat{\mathbf{w}}^\top \mathbf{x}\_i = 1$; the points with equality
    are the support vectors.
     1. Derive the direction heuristically. Replace the logistic loss by its
-       tail $e^{-q}$ in the margin $q = y_i \mathbf{w}^\top \mathbf{x}_i$,
-       and suppose that $\mathbf{w}_k = g(k)\\,\mathbf{u} + O(1)$ with
+       tail $e^{-q}$ in the margin $q = y\_i \mathbf{w}^\top \mathbf{x}\_i$,
+       and suppose that $\mathbf{w}\_k = g(k)\\,\mathbf{u} + O(1)$ with
        $\\|\mathbf{u}\\| = 1$ and $g(k) \to \infty$. Show that the negative
        gradient is asymptotically a nonnegative combination of the points
-       $y_i\mathbf{x}_i$ of smallest margin $y_i \mathbf{u}^\top \mathbf{x}_i$.
+       $y\_i\mathbf{x}\_i$ of smallest margin $y\_i \mathbf{u}^\top \mathbf{x}\_i$.
        Conclude that $\mathbf{u}$ is proportional to $\hat{\mathbf{w}}$.
     1. Derive the growth rate. Keep only the support vectors in the
        gradient flow $\dot{\mathbf{w}} = -\nabla \ell(\mathbf{w})$, show
        that $\dot g \approx c\\, e^{-\gamma g}$ for a constant $c \gt  0$, and
        conclude that $\\|\mathbf{w}(t)\\| \approx \\|\hat{\mathbf{w}}\\| \log t$.
-    1. Take the support vectors $\mathbf{x}_1 = (0.5, 1.5)$ and
-       $\mathbf{x}_2 = (1.5, 0.5)$ with label $+1$, their negatives with
+    1. Take the support vectors $\mathbf{x}\_1 = (0.5, 1.5)$ and
+       $\mathbf{x}\_2 = (1.5, 0.5)$ with label $+1$, their negatives with
        label $-1$, and 12 random points, 6 per class, with
-       $y_i \hat{\mathbf{w}}^\top \mathbf{x}_i \gt  1$ for
+       $y\_i \hat{\mathbf{w}}^\top \mathbf{x}\_i \gt  1$ for
        $\hat{\mathbf{w}} = (\tfrac12, \tfrac12)$. Let $\mathbf{X}$ be the
-       $16 \times 2$ matrix with rows $\mathbf{x}_i^\top$. Run gradient
-       descent on the summed logistic loss from $\mathbf{w}_0 = \mathbf{0}$
-       with $\eta = 1/\\|\mathbf{X}\\|_2^2$ for $10^6$ steps, which takes
+       $16 \times 2$ matrix with rows $\mathbf{x}\_i^\top$. Run gradient
+       descent on the summed logistic loss from $\mathbf{w}\_0 = \mathbf{0}$
+       with $\eta = 1/\\|\mathbf{X}\\|\_2^2$ for $10^6$ steps, which takes
        seconds in vectorized NumPy. Plot, against $k$ on a logarithmic axis,
-       the norm $\\|\mathbf{w}_k\\|$, the training loss, the angle between
-       $\mathbf{w}_k$ and $\hat{\mathbf{w}}$, and the margin gap
-       $\gamma - \min_i y_i \mathbf{w}_k^\top \mathbf{x}_i / \\|\mathbf{w}_k\\|$.
-       Compare the slope of $\\|\mathbf{w}_k\\|$ against $\log k$ with (b).
+       the norm $\\|\mathbf{w}\_k\\|$, the training loss, the angle between
+       $\mathbf{w}\_k$ and $\hat{\mathbf{w}}$, and the margin gap
+       $\gamma - \min\_i y\_i \mathbf{w}\_k^\top \mathbf{x}\_i / \\|\mathbf{w}\_k\\|$.
+       Compare the slope of $\\|\mathbf{w}\_k\\|$ against $\log k$ with (b).
     1. The training error reaches zero within the first few steps. By what
        factor do the margin gap and the training loss change between
        $k = 10^3$ and $k = 10^6$? What does the comparison imply for stopping
@@ -1042,23 +1042,23 @@ the optimizer's dynamics pick one.
    $\mathcal{X}$, weights $h(x) \gt  0$, statistics
    $\mathbf{T}(x) \in \mathbb{R}^p$, and natural parameters
    $\boldsymbol{\eta} \in \mathbb{R}^p$ (not a step size here), let
-   $A(\boldsymbol{\eta}) = \log\sum_{x \in \mathcal{X}} h(x)\exp(\boldsymbol{\eta}^\top\mathbf{T}(x))$
-   and $p_{\boldsymbol{\eta}}(x) = h(x)\exp(\boldsymbol{\eta}^\top\mathbf{T}(x) - A(\boldsymbol{\eta}))$.
-    1. Show that $\nabla A(\boldsymbol{\eta}) = \mathbb{E}_{\boldsymbol{\eta}}[\mathbf{T}]$
-       and $\nabla^2 A(\boldsymbol{\eta}) = \textrm{Cov}_{\boldsymbol{\eta}}[\mathbf{T}]$,
-       with expectation and covariance under $p_{\boldsymbol{\eta}}$.
+   $A(\boldsymbol{\eta}) = \log\sum\_{x \in \mathcal{X}} h(x)\exp(\boldsymbol{\eta}^\top\mathbf{T}(x))$
+   and $p\_{\boldsymbol{\eta}}(x) = h(x)\exp(\boldsymbol{\eta}^\top\mathbf{T}(x) - A(\boldsymbol{\eta}))$.
+    1. Show that $\nabla A(\boldsymbol{\eta}) = \mathbb{E}\_{\boldsymbol{\eta}}[\mathbf{T}]$
+       and $\nabla^2 A(\boldsymbol{\eta}) = \textrm{Cov}\_{\boldsymbol{\eta}}[\mathbf{T}]$,
+       with expectation and covariance under $p\_{\boldsymbol{\eta}}$.
     1. Conclude that $A$ is convex, and that it is strictly convex if and
        only if no nonzero $\mathbf{v}$ makes $\mathbf{v}^\top\mathbf{T}(x)$
        constant on $\mathcal{X}$.
     1. Recover [Eq. 35.3.11](#eq_mdl-opt-lse-hessian) with
-       $\mathcal{X} = \\{1, \ldots, d\\}$, $\mathbf{T}(x) = \mathbf{e}_x$, and
+       $\mathcal{X} = \\{1, \ldots, d\\}$, $\mathbf{T}(x) = \mathbf{e}\_x$, and
        $h \equiv 1$, and name the direction in which $A$ is flat.
-    1. For observations $x_1, \ldots, x_n$ with average statistic
-       $\bar{\mathbf{T}} = \tfrac1n\sum_i \mathbf{T}(x_i)$, show that the
+    1. For observations $x\_1, \ldots, x\_n$ with average statistic
+       $\bar{\mathbf{T}} = \tfrac1n\sum\_i \mathbf{T}(x\_i)$, show that the
        average negative log-likelihood
-       $A(\boldsymbol{\eta}) - \boldsymbol{\eta}^\top\bar{\mathbf{T}} - \tfrac1n\sum_i \log h(x_i)$
+       $A(\boldsymbol{\eta}) - \boldsymbol{\eta}^\top\bar{\mathbf{T}} - \tfrac1n\sum\_i \log h(x\_i)$
        is convex in $\boldsymbol{\eta}$, and that a minimizer satisfies
-       $\mathbb{E}_{\boldsymbol{\eta}}[\mathbf{T}] = \bar{\mathbf{T}}$
+       $\mathbb{E}\_{\boldsymbol{\eta}}[\mathbf{T}] = \bar{\mathbf{T}}$
        (moment matching). For the softmax case of (c), why does no
        minimizer exist when one class is never observed?
 

@@ -50,7 +50,7 @@
     - [Gradient Scales and Comparison with SGD on `TinyLM`](15_chapter_optimization-02-adam-and-adamw.md#subsec_adam-where-wins)
     - [Role of $\epsilon$ and Limits of the Second-Moment Estimate](15_chapter_optimization-02-adam-and-adamw.md#subsec_adam-variance-estimate)
   - [Decoupled Weight Decay (AdamW)](15_chapter_optimization-02-adam-and-adamw.md#sec_adamw)
-    - [Coupled $\ell_2$ Regularization vs. Decoupled Weight Decay](15_chapter_optimization-02-adam-and-adamw.md#coupled-2-regularization-vs-decoupled-weight-decay)
+    - [Coupled $\ell\_2$ Regularization vs. Decoupled Weight Decay](15_chapter_optimization-02-adam-and-adamw.md#coupled-2-regularization-vs-decoupled-weight-decay)
     - [The Timescale of Decay and Equilibrium Norm](15_chapter_optimization-02-adam-and-adamw.md#subsec_wd-at-scale)
     - [Parameters Exempt from Weight Decay and Optimizer State Memory](15_chapter_optimization-02-adam-and-adamw.md#subsec_adamw-what-not-to-decay)
     - [Optimizer State Memory](15_chapter_optimization-02-adam-and-adamw.md#subsec_adamw-memory)

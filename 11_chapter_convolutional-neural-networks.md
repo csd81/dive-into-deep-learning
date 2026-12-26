@@ -199,16 +199,16 @@ network:
 Subsequent layers can then compose these local responses into progressively
 larger, more abstract patterns, culminating in a whole-image prediction.
 
-To formalize the first principle, let $T_v$ denote the shift operator that
-translates an image by an offset $v = (v_1, v_2)$, moving pixel $(i, j)$ to
-$(i + v_1, j + v_2)$ so that
-$[T_v \mathbf{X}]_{i,j} = [\mathbf{X}]_{i-v_1, j-v_2}$. An image-to-image
+To formalize the first principle, let $T\_v$ denote the shift operator that
+translates an image by an offset $v = (v\_1, v\_2)$, moving pixel $(i, j)$ to
+$(i + v\_1, j + v\_2)$ so that
+$[T\_v \mathbf{X}]\_{i,j} = [\mathbf{X}]\_{i-v\_1, j-v\_2}$. An image-to-image
 mapping $f$ is *translation equivariant* if shifting its input shifts its output
 by the exact same vector, whereas an image-to-label mapping is *translation
 invariant* if shifting its input leaves its output completely unchanged:
 
 $$
-\begin{aligned} f(T_v \mathbf{X}) &= T_v f(\mathbf{X}) && \textrm{(equivariance)},\\\\ f(T_v \mathbf{X}) &= f(\mathbf{X}) && \textrm{(invariance)}.\end{aligned}
+\begin{aligned} f(T\_v \mathbf{X}) &= T\_v f(\mathbf{X}) && \textrm{(equivariance)},\\\\ f(T\_v \mathbf{X}) &= f(\mathbf{X}) && \textrm{(invariance)}.\end{aligned}
 $$
 
 <p align="right">(6.1.1)</p>
@@ -234,9 +234,9 @@ its maximum).
 ### Constraints on the Fully Connected Layer <a id="constraints-on-the-fully-connected-layer" name="constraints-on-the-fully-connected-layer"></a>
 
 Both constraints become crystal clear in one dimension, where we can draw the
-entire weight matrix. Consider an eight-sample signal $x_0, \ldots, x_7$ mapped
+entire weight matrix. Consider an eight-sample signal $x\_0, \ldots, x\_7$ mapped
 by a fully connected layer to eight hidden units,
-$h_i = u_i + \sum_k W_{i,k} x_k$. Its $8 \times 8$ weight matrix has 64
+$h\_i = u\_i + \sum\_k W\_{i,k} x\_k$. Its $8 \times 8$ weight matrix has 64
 independent entries, shown in panel (a) of Figure: Weights of a linear layer that maps a one-dimensional signal of 8….
 
 ![Weights of a linear layer that maps a one-dimensional signal of 8 samples (columns) to 8 hidden units (rows). Equal colors are equal weights; white is zero. (a) Fully connected: every weight is free. (b) Translation equivariant: a weight depends only on the offset between input and output, so the matrix is constant along each diagonal. (c) Equivariant and local: only the offsets $-1$, $0$, and $1$ have nonzero weights.](img/why-conv-weight-sharing.svg)
@@ -248,7 +248,7 @@ moment (our proof below shows all biases must coincide), feed in a unit impulse
 with a single 1 at sample $k$: the layer outputs column $k$ of $\mathbf{W}$.
 Shift that impulse to $k + 1$, and the layer outputs column $k + 1$.
 Equivariance insists that column $k + 1$ must equal column $k$ shifted down by
-one row, i.e., $W_{i+1, k+1} = W_{i, k}$. Consequently, $\mathbf{W}$ must be
+one row, i.e., $W\_{i+1, k+1} = W\_{i, k}$. Consequently, $\mathbf{W}$ must be
 constant along every diagonal (a *Toeplitz* matrix), as in panel (b). Each
 diagonal corresponds to a single relative offset $a = k - i$, collapsing 64 free
 weights down to just 15 (offsets $-7$ through $7$).
@@ -261,18 +261,18 @@ signal. That is the entire derivation in miniature; moving to 2D images simply
 adds a second spatial index.
 
 For images, both the input $\mathbf{X}$ and the hidden representation
-$\mathbf{H}$ are two-dimensional grids, with input pixel $[\mathbf{X}]_{k,l}$ at
-$(k, l)$ and hidden unit $[\mathbf{H}]_{i,j}$ at $(i, j)$. Connecting every
+$\mathbf{H}$ are two-dimensional grids, with input pixel $[\mathbf{X}]\_{k,l}$ at
+$(k, l)$ and hidden unit $[\mathbf{H}]\_{i,j}$ at $(i, j)$. Connecting every
 hidden unit to every pixel turns the weights into a fourth-order tensor
 $\mathsf{W}$ alongside a bias matrix $\mathbf{U}$:
 
-$$[\mathbf{H}]_{i, j} = [\mathbf{U}]_{i, j} + \sum_k \sum_l [\mathsf{W}]_{i, j, k, l}  [\mathbf{X}]_{k, l}.$$
+$$[\mathbf{H}]\_{i, j} = [\mathbf{U}]\_{i, j} + \sum\_k \sum\_l [\mathsf{W}]\_{i, j, k, l}  [\mathbf{X}]\_{k, l}.$$
 
 Because both constraints depend on where a pixel sits *relative* to hidden unit
 $(i, j)$, we re-index by offsets $a = k - i$ and $b = l - j$, defining
-$[\mathsf{V}]_{i, j, a, b} = [\mathsf{W}]_{i, j, i+a, j+b}$:
+$[\mathsf{V}]\_{i, j, a, b} = [\mathsf{W}]\_{i, j, i+a, j+b}$:
 
-$$[\mathbf{H}]_{i, j} = [\mathbf{U}]_{i, j} + \sum_a \sum_b [\mathsf{V}]_{i, j, a, b}  [\mathbf{X}]_{i+a, j+b}.$$
+$$[\mathbf{H}]\_{i, j} = [\mathbf{U}]\_{i, j} + \sum\_a \sum\_b [\mathsf{V}]\_{i, j, a, b}  [\mathbf{X}]\_{i+a, j+b}.$$
 
 <p align="right">(6.1.2)</p>
 
@@ -302,7 +302,7 @@ equivariance holds strictly away from borders, a detail we address in
 hidden representation live on the infinite grid. The layer
 [Eq. 6.1.2](#eq_mlp_fourth_order) is translation equivariant for every shift $v$ if
 and only if there exist a scalar $u$ and a matrix $\mathbf{K}$ such that
-$[\mathbf{U}]_{i,j} = u$ and $[\mathsf{V}]_{i,j,a,b} = [\mathbf{K}]_{a,b}$ for
+$[\mathbf{U}]\_{i,j} = u$ and $[\mathsf{V}]\_{i,j,a,b} = [\mathbf{K}]\_{a,b}$ for
 all $i, j, a, b$.
 
 **Proof.** If neither weights nor bias depend on $(i, j)$, then shifting the
@@ -310,27 +310,27 @@ input by $v$ directly shifts the output by $v$:
 
 $$
 \begin{aligned}
-[f(T_v \mathbf{X})]_{i,j} &= u + \sum_a \sum_b [\mathbf{K}]_{a,b} [\mathbf{X}]_{i - v_1 + a, j - v_2 + b} \\
-&= [f(\mathbf{X})]_{i - v_1, j - v_2} = [T_v f(\mathbf{X})]_{i,j}.
+[f(T\_v \mathbf{X})]\_{i,j} &= u + \sum\_a \sum\_b [\mathbf{K}]\_{a,b} [\mathbf{X}]\_{i - v\_1 + a, j - v\_2 + b} \\
+&= [f(\mathbf{X})]\_{i - v\_1, j - v\_2} = [T\_v f(\mathbf{X})]\_{i,j}.
 \end{aligned}
 $$
 
 Conversely, assume the layer is equivariant. The all-zero image is invariant
-under every shift and maps to $\mathbf{U}$, forcing $\mathbf{U} = T_v \mathbf{U}$
+under every shift and maps to $\mathbf{U}$, forcing $\mathbf{U} = T\_v \mathbf{U}$
 for all $v$, so the bias must be a constant $u$. Subtracting $u$ from both sides
 shows that the linear part alone is also equivariant. Feed in an image with a
 single 1 at $(k, l)$ and zeros elsewhere: its response at $(i, j)$ is
-$[\mathsf{W}]_{i,j,k,l}$. Shifting that impulse by $v$ moves it to
-$(k + v_1, l + v_2)$, and equivariance requires
-$[\mathsf{W}]_{i, j, k+v_1, l+v_2} = [\mathsf{W}]_{i-v_1, j-v_2, k, l}$.
+$[\mathsf{W}]\_{i,j,k,l}$. Shifting that impulse by $v$ moves it to
+$(k + v\_1, l + v\_2)$, and equivariance requires
+$[\mathsf{W}]\_{i, j, k+v\_1, l+v\_2} = [\mathsf{W}]\_{i-v\_1, j-v\_2, k, l}$.
 Setting $(k, l) = (a, b)$ and $v = (i, j)$ yields
-$[\mathsf{V}]_{i,j,a,b} = [\mathsf{W}]_{i,j,i+a,j+b} = [\mathsf{W}]_{0,0,a,b}$,
+$[\mathsf{V}]\_{i,j,a,b} = [\mathsf{W}]\_{i,j,i+a,j+b} = [\mathsf{W}]\_{0,0,a,b}$,
 which is independent of $(i, j)$. $\blacksquare$
 
 In short, probing the layer with a single bright pixel forces every location to
 share the exact same weights, collapsing the layer to
 
-$$[\mathbf{H}]_{i, j} = u + \sum_a\sum_b [\mathbf{K}]_{a, b}  [\mathbf{X}]_{i+a, j+b}.$$
+$$[\mathbf{H}]\_{i, j} = u + \sum\_a\sum\_b [\mathbf{K}]\_{a, b}  [\mathbf{X}]\_{i+a, j+b}.$$
 
 Every hidden unit now applies the same pattern $\mathbf{K}$ centered at its own
 coordinates. On a $1000 \times 1000$ zero-padded image, only offsets
@@ -341,11 +341,11 @@ down to $1999^2 \approx 4 \times 10^6$.
 
 Four million weights for a single filter is still far too many, and most of
 those weights link a hidden unit to pixels clear across the image. Enforcing
-*locality* (requiring $[\mathbf{H}]_{i,j}$ to depend only on pixels within
-distance $\Delta$ along each axis) sets $[\mathbf{K}]_{a, b} = 0$ whenever
+*locality* (requiring $[\mathbf{H}]\_{i,j}$ to depend only on pixels within
+distance $\Delta$ along each axis) sets $[\mathbf{K}]\_{a, b} = 0$ whenever
 $|a| \gt  \Delta$ or $|b| \gt  \Delta$, giving
 
-$$[\mathbf{H}]_{i, j} = u + \sum_{a = -\Delta}^{\Delta} \sum_{b = -\Delta}^{\Delta} [\mathbf{K}]_{a, b}  [\mathbf{X}]_{i+a, j+b}.$$
+$$[\mathbf{H}]\_{i, j} = u + \sum\_{a = -\Delta}^{\Delta} \sum\_{b = -\Delta}^{\Delta} [\mathbf{K}]\_{a, b}  [\mathbf{X}]\_{i+a, j+b}.$$
 
 <p align="right">(6.1.3)</p>
 
@@ -378,11 +378,11 @@ allows deeper units to integrate context across progressively wider regions.
 
 Strictly speaking, the name "convolution" in deep learning is a slight misnomer.
 In mathematics, the discrete *convolution* of two 1D functions is
-$(f \ast g)(i) = \sum_a f(a) g(i-a)$ (with an integral on $\mathbb{R}^d$),
+$(f \ast g)(i) = \sum\_a f(a) g(i-a)$ (with an integral on $\mathbb{R}^d$),
 measuring the overlap between $f$ and a *flipped*, shifted copy of $g$. In two
 dimensions,
 
-$$(f \ast g)(i, j) = \sum_a\sum_b f(a, b) g(i-a, j-b).$$
+$$(f \ast g)(i, j) = \sum\_a\sum\_b f(a, b) g(i-a, j-b).$$
 
 <p align="right">(6.1.4)</p>
 
@@ -392,9 +392,9 @@ Compare this with [Eq. 6.1.3](#eq_conv-layer), which indexes $\mathbf{X}$ at
 $(i + a, j + b)$ rather than $(i - a, j - b)$. Substituting $-a$ for $a$ and
 $-b$ for $b$ reveals that [Eq. 6.1.3](#eq_conv-layer) is the mathematical
 convolution of $\mathbf{X}$ with the flipped kernel
-$[\mathbf{K}']_{a,b} = [\mathbf{K}]_{-a,-b}$:
+$[\mathbf{K}']\_{a,b} = [\mathbf{K}]\_{-a,-b}$:
 
-$$\sum_{a}\sum_{b} [\mathbf{K}]_{a, b}  [\mathbf{X}]_{i+a, j+b} = \sum_{a}\sum_{b} [\mathbf{K}']_{a, b}  [\mathbf{X}]_{i-a, j-b} = (\mathbf{K}' \ast \mathbf{X})(i, j).$$
+$$\sum\_{a}\sum\_{b} [\mathbf{K}]\_{a, b}  [\mathbf{X}]\_{i+a, j+b} = \sum\_{a}\sum\_{b} [\mathbf{K}']\_{a, b}  [\mathbf{X}]\_{i-a, j-b} = (\mathbf{K}' \ast \mathbf{X})(i, j).$$
 
 Flipping reverses the kernel along both axes, so that its top-left weight
 becomes the bottom-right one (Figure: A $3 \times 3$ kernel $\mathbf{K}$ and its flipped copy…).
@@ -416,7 +416,7 @@ So far we treated both inputs and hidden maps as single grayscale grids. Real
 color photographs have three intensity values per pixel (red, green, and blue), so
 an image is a third-order tensor $\mathsf{X}$ of shape
 $3 \times \textrm{height} \times \textrm{width}$ with entries
-$[\mathsf{X}]_{c,i,j}$. The leading *channel* axis attaches a feature vector to
+$[\mathsf{X}]\_{c,i,j}$. The leading *channel* axis attaches a feature vector to
 every spatial pixel, and a kernel sums over both the local spatial window and
 all input channels.
 
@@ -426,9 +426,9 @@ pattern. Rich visual representations require detecting many patterns in
 parallel (oriented edges, corners, color contrasts, textures), so the hidden
 representation $\mathsf{H}$ also becomes a third-order tensor stacked along an
 *output channel* axis. Each output channel $o$ has its own learned kernel slice
-and bias $u_o$, turning $\mathsf{K}$ into a fourth-order tensor:
+and bias $u\_o$, turning $\mathsf{K}$ into a fourth-order tensor:
 
-$$[\mathsf{H}]_{o,i,j} = u_o + \sum_c \sum_{a = -\Delta}^{\Delta} \sum_{b = -\Delta}^{\Delta} [\mathsf{K}]_{o, c, a, b} [\mathsf{X}]_{c, i+a, j+b}.$$
+$$[\mathsf{H}]\_{o,i,j} = u\_o + \sum\_c \sum\_{a = -\Delta}^{\Delta} \sum\_{b = -\Delta}^{\Delta} [\mathsf{K}]\_{o, c, a, b} [\mathsf{X}]\_{c, i+a, j+b}.$$
 
 <p align="right">(6.1.5)</p>
 
@@ -438,9 +438,9 @@ Here $c$ indexes input channels and $o$ indexes output channels; we keep this
 output-before-input channel convention throughout the chapter. Because each
 output channel maps where a particular learned feature occurs across the grid,
 hidden channels are also called *feature maps*, and the entire stack feeds into
-the next layer. With $c_\textrm{i}$ input channels and $c_\textrm{o}$ output
-channels, the layer requires $(2\Delta+1)^2 c_\textrm{i} c_\textrm{o}$ weights
-and $c_\textrm{o}$ biases. A $3 \times 3$ layer mapping an RGB image to 64
+the next layer. With $c\_\textrm{i}$ input channels and $c\_\textrm{o}$ output
+channels, the layer requires $(2\Delta+1)^2 c\_\textrm{i} c\_\textrm{o}$ weights
+and $c\_\textrm{o}$ biases. A $3 \times 3$ layer mapping an RGB image to 64
 feature maps therefore has just $9 \cdot 3 \cdot 64 + 64 = 1{,}792$
 parameters, completely independent of the image's resolution.
 
@@ -490,7 +490,7 @@ mappings for strong generalization on spatially structured data.
     1. Prove that the convolution of [Eq. 6.1.4](#eq_2d-conv-discrete) is
        commutative, i.e., $f \ast g = g \ast f$.
     1. Define the cross-correlation
-       $(f \star g)(i, j) = \sum_a \sum_b f(i+a, j+b)\\, g(a, b)$, the
+       $(f \star g)(i, j) = \sum\_a \sum\_b f(i+a, j+b)\\, g(a, b)$, the
        operation of [Eq. 6.1.3](#eq_conv-layer) with input $f$ and kernel $g$. Express $(g \star f)(i, j)$
        through values of $f \star g$, and decide from this expression
        whether cross-correlation is commutative.
@@ -524,10 +524,10 @@ mappings for strong generalization on spatially structured data.
    weight sharing from equivariance to shifts. Ask the same of rotations.
    On the infinite grid of the proposition, let $R$ rotate an image by
    $90^\circ$ about the origin,
-   $[R\mathbf{X}]_{i,j} = [\mathbf{X}]_{-j,i}$.
+   $[R\mathbf{X}]\_{i,j} = [\mathbf{X}]\_{-j,i}$.
     1. Show that the convolutional layer [Eq. 6.1.3](#eq_conv-layer) satisfies
        $f(R\mathbf{X}) = R f(\mathbf{X})$ for every image $\mathbf{X}$ if
-       and only if $[\mathbf{K}]_{a,b} = [\mathbf{K}]_{-b,a}$ for all
+       and only if $[\mathbf{K}]\_{a,b} = [\mathbf{K}]\_{-b,a}$ for all
        offsets $(a, b)$.
     1. For $\Delta = 1$, how many free weights does such a kernel have?
        Show that its response to an image does not change when the image
@@ -550,7 +550,7 @@ that formula actually computes on an image, and whether gradient descent can
 discover useful kernels automatically from data.
 
 Consider locating vertical edges where a bright region meets a dark one.
-Subtracting each pixel's right-hand neighbor ($[\mathbf{X}]_{i,j} - [\mathbf{X}]_{i,j+1}$)
+Subtracting each pixel's right-hand neighbor ($[\mathbf{X}]\_{i,j} - [\mathbf{X}]\_{i,j+1}$)
 yields zero inside uniform regions, $+1$ where white transitions to black, and
 $-1$ where black returns to white. Sweeping the two-weight detector $(1, -1)$
 across every valid image location produces an *edge map*. In this section, we
@@ -574,13 +574,13 @@ from d2l import torch as d2l
 #### The Operation <a id="the-operation" name="the-operation"></a>
 
 Leaving channels aside for the moment, let the input $\mathbf{X}$ be an
-$n_\textrm{h} \times n_\textrm{w}$ matrix and the kernel $\mathbf{K}$ be a
-$k_\textrm{h} \times k_\textrm{w}$ matrix. The kernel defines a sliding
-*window* of shape $k_\textrm{h} \times k_\textrm{w}$. Placing the window's
+$n\_\textrm{h} \times n\_\textrm{w}$ matrix and the kernel $\mathbf{K}$ be a
+$k\_\textrm{h} \times k\_\textrm{w}$ matrix. The kernel defines a sliding
+*window* of shape $k\_\textrm{h} \times k\_\textrm{w}$. Placing the window's
 upper-left corner at $(i, j)$, we multiply the covered input patch elementwise
 with $\mathbf{K}$ and sum the products to produce the output entry at $(i, j)$:
 
-$$[\mathbf{Y}]_{i, j} = \sum_{a=0}^{k_\textrm{h}-1} \sum_{b=0}^{k_\textrm{w}-1} [\mathbf{K}]_{a, b}\\, [\mathbf{X}]_{i+a, j+b}.$$
+$$[\mathbf{Y}]\_{i, j} = \sum\_{a=0}^{k\_\textrm{h}-1} \sum\_{b=0}^{k\_\textrm{w}-1} [\mathbf{K}]\_{a, b}\\, [\mathbf{X}]\_{i+a, j+b}.$$
 
 <p align="right">(6.2.1)</p>
 
@@ -615,7 +615,7 @@ Notice that the output shrinks slightly along each axis because the kernel must
 stay wholly inside the input. Fitting a width-$k$ window into length $n$ leaves
 $n - k + 1$ valid positions, so the output shape is
 
-$$(n_\textrm{h}-k_\textrm{h}+1) \times (n_\textrm{w}-k_\textrm{w}+1).$$
+$$(n\_\textrm{h}-k\_\textrm{h}+1) \times (n\_\textrm{w}-k\_\textrm{w}+1).$$
 
 Thus a $3 \times 3$ input with a $2 \times 2$ kernel yields $2 \times 2$, a
 $6 \times 8$ image with a $1 \times 2$ kernel yields $6 \times 7$, and a
@@ -719,7 +719,7 @@ $$\mathbf{K} = \begin{bmatrix} 1 & -1 \end{bmatrix}.$$
 <a id="eq_edge_kernel" name="eq_edge_kernel"></a>
 
 At every position $(i, j)$, this computes the horizontal *finite difference*
-$[\mathbf{X}]_{i,j} - [\mathbf{X}]_{i,j+1}$, a discrete approximation (up to sign)
+$[\mathbf{X}]\_{i,j} - [\mathbf{X}]\_{i,j+1}$, a discrete approximation (up to sign)
 of the horizontal derivative of brightness, which vanishes across flat regions
 and spikes wherever intensity jumps.
 
@@ -810,9 +810,9 @@ remedy, and still one of the algorithms that libraries choose from, is to recast
 cross-correlation as a single large matrix multiplication, the exact operation
 GPUs execute at peak speed. Notice that every
 output entry in Figure: Two-dimensional cross-correlation is simply the dot product of the
-flattened $k_\textrm{h} k_\textrm{w}$-element kernel with the corresponding
+flattened $k\_\textrm{h} k\_\textrm{w}$-element kernel with the corresponding
 flattened input window. Extracting all
-$(n_\textrm{h}-k_\textrm{h}+1)(n_\textrm{w}-k_\textrm{w}+1)$ windows and
+$(n\_\textrm{h}-k\_\textrm{h}+1)(n\_\textrm{w}-k\_\textrm{w}+1)$ windows and
 stacking them as rows yields a patch matrix; multiplying it by the flattened
 kernel computes the entire cross-correlation in one shot. This standard layout
 transformation is called *im2col* ("image to columns", or rows here).
@@ -824,7 +824,7 @@ Figure: Two-dimensional cross-correlation.
 <a id="fig_conv_im2col" name="fig_conv_im2col"></a>
 
 The trade-off is extra workspace memory, since each interior pixel is duplicated
-into up to $k_\textrm{h} k_\textrm{w}$ patches. Below we verify on
+into up to $k\_\textrm{h} k\_\textrm{w}$ patches. Below we verify on
 Figure: Two-dimensional cross-correlation that this single matrix multiply matches `corr2d`
 exactly:
 
@@ -872,9 +872,9 @@ expands the receptive field smoothly with depth.
 
 How quickly does it grow? Each $k \times k$ convolutional layer reaches $k - 1$
 pixels farther than a single element of its input, so stacking $L$ layers with
-kernel sizes $k_1, \ldots, k_L$ yields a receptive field of side length
+kernel sizes $k\_1, \ldots, k\_L$ yields a receptive field of side length
 
-$$r = 1 + \sum_{i=1}^{L} (k_i - 1).$$
+$$r = 1 + \sum\_{i=1}^{L} (k\_i - 1).$$
 
 For a stack of $L$ consecutive $3 \times 3$ layers, each layer adds 2 pixels,
 covering $(2L + 1) \times (2L + 1)$ inputs: $5 \times 5$ after two layers and
@@ -926,14 +926,14 @@ from input–output data alone, just as deep CNNs learn entire hierarchies of
 filters end to end. Mathematical convolution flips the kernel, making no
 difference once kernels are learned. A convolution can be evaluated as a single
 matrix multiplication (*im2col*), and stacking $L$ convolutional
-layers widens each unit's receptive field linearly by $k_i - 1$ per layer.
+layers widens each unit's receptive field linearly by $k\_i - 1$ per layer.
 
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
 1. [code] **Hand-designed kernels.** Design some kernels manually.
-    1. Given a directional vector $\mathbf{v} = (v_1, v_2)$, derive an
+    1. Given a directional vector $\mathbf{v} = (v\_1, v\_2)$, derive an
        edge-detection kernel that detects edges orthogonal to $\mathbf{v}$,
-       i.e., edges in the direction $(v_2, -v_1)$.
+       i.e., edges in the direction $(v\_2, -v\_1)$.
     1. Derive a finite difference operator for the second derivative.
        Which structures in images respond most strongly to it?
     1. What is the minimum size of a kernel to obtain a derivative of
@@ -970,7 +970,7 @@ layers widens each unit's receptive field linearly by $k_i - 1$ per layer.
     1. Keep the sparsity pattern of $\mathbf{W}$ but give every row its
        own $k^2$ values. The result is a locally connected layer: the
        fourth-order tensor $\mathsf{V}$ of [Section 6.1](#sec_why-conv) in
-       $[\mathbf{H}]_{i,j} = [\mathbf{U}]_{i,j} + \sum_{a,b} [\mathsf{V}]_{i,j,a,b}[\mathbf{X}]_{i+a,j+b}$,
+       $[\mathbf{H}]\_{i,j} = [\mathbf{U}]\_{i,j} + \sum\_{a,b} [\mathsf{V}]\_{i,j,a,b}[\mathbf{X}]\_{i+a,j+b}$,
        restricted to a $k \times k$ window of offsets $(a, b)$ before
        translation equivariance ties the weights. For an $n \times n$
        input, count the parameters of this layer, of a fully connected
@@ -1014,7 +1014,7 @@ layers widens each unit's receptive field linearly by $k_i - 1$ per layer.
        backpropagation equations of [Section 4.3](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop).
     1. Implement your expression for $\partial \ell/\partial \mathbf{K}$
        without automatic differentiation for the loss
-       $\ell = \sum_{i,j} G_{ij} Y_{ij}$, where $\mathbf{G}$ is a fixed
+       $\ell = \sum\_{i,j} G\_{ij} Y\_{ij}$, where $\mathbf{G}$ is a fixed
        random matrix of the shape of $\mathbf{Y}$. Compare it with a
        centered finite-difference gradient with step size $10^{-2}$ on a
        small random `X` and `K`, and report the largest relative error.
@@ -1093,18 +1093,18 @@ $0\times0+0\times1+0\times2+0\times3=0$.
 <a id="img_conv_pad" name="img_conv_pad"></a>
 
 Following the convention used in deep learning frameworks, we count padding
-per side: $p_\textrm{h}$ rows added above and $p_\textrm{h}$ below the input,
-and $p_\textrm{w}$ columns added to the left and to the right. The padded
+per side: $p\_\textrm{h}$ rows added above and $p\_\textrm{h}$ below the input,
+and $p\_\textrm{w}$ columns added to the left and to the right. The padded
 input then has shape
-$(n_\textrm{h}+2p_\textrm{h})\times(n_\textrm{w}+2p_\textrm{w})$, yielding
+$(n\_\textrm{h}+2p\_\textrm{h})\times(n\_\textrm{w}+2p\_\textrm{w})$, yielding
 an output of shape
 
-$$(n_\textrm{h}+2p_\textrm{h}-k_\textrm{h}+1)\times(n_\textrm{w}+2p_\textrm{w}-k_\textrm{w}+1).$$
+$$(n\_\textrm{h}+2p\_\textrm{h}-k\_\textrm{h}+1)\times(n\_\textrm{w}+2p\_\textrm{w}-k\_\textrm{w}+1).$$
 
 Each row of padding on either side adds one row to the output, and each column
-adds one column. Because the kernel removes $k_\textrm{h}-1$ rows and
-$k_\textrm{w}-1$ columns, setting $p_\textrm{h}=(k_\textrm{h}-1)/2$ and
-$p_\textrm{w}=(k_\textrm{w}-1)/2$ preserves the exact input height and width.
+adds one column. Because the kernel removes $k\_\textrm{h}-1$ rows and
+$k\_\textrm{w}-1$ columns, setting $p\_\textrm{h}=(k\_\textrm{h}-1)/2$ and
+$p\_\textrm{w}=(k\_\textrm{w}-1)/2$ preserves the exact input height and width.
 This is by far the most common choice in practice: a stack of shape-preserving
 layers maintains the same spatial resolution at every depth, making network
 architectures much easier to design and reason about.
@@ -1113,7 +1113,7 @@ Notice that dividing $k-1$ by two explains why CNNs almost always use odd
 kernel sizes, such as 1, 3, 5, or 7, paired with paddings of 0, 1, 2, or 3.
 An odd kernel has a well-defined center pixel, so symmetric padding places the
 window computing output `Y[i, j]` directly centered on input pixel `X[i, j]`,
-keeping the input and output grids aligned. For an even kernel, $k_\textrm{h}-1$
+keeping the input and output grids aligned. For an even kernel, $k\_\textrm{h}-1$
 is odd, so preserving the spatial dimensions requires asymmetric padding (one
 extra row on one side compared to the other) and shifts the output grid by
 half a pixel relative to the input.
@@ -1192,10 +1192,10 @@ context.
 
 Until now, our sliding window has advanced one pixel at a time across each
 row and down each column. We call the step size along the height and width the
-*stride*. With vertical stride $s_\textrm{h}$ and horizontal stride
-$s_\textrm{w}$, the layer evaluates the kernel only at every $s_\textrm{h}$-th
-row and every $s_\textrm{w}$-th column, cutting the number of output elements
-by roughly a factor of $s_\textrm{h} s_\textrm{w}$. Figure: Cross-correlation with strides of 3 and 2 for height and width…
+*stride*. With vertical stride $s\_\textrm{h}$ and horizontal stride
+$s\_\textrm{w}$, the layer evaluates the kernel only at every $s\_\textrm{h}$-th
+row and every $s\_\textrm{w}$-th column, cutting the number of output elements
+by roughly a factor of $s\_\textrm{h} s\_\textrm{w}$. Figure: Cross-correlation with strides of 3 and 2 for height and width…
 illustrates a vertical stride of 3 and a horizontal stride of 2 on the padded
 input from Figure: Two-dimensional cross-correlation with one pixel of zero padding on… (an asymmetric choice that makes the two
 axes easy to distinguish). Each shaded output matches the color of the window
@@ -1212,21 +1212,21 @@ edge of the padded input, leaving two outputs per row.
 
 To determine the output height in general, note that the window starts at row 0
 of the padded input and must fit entirely within the
-$n_\textrm{h}+2p_\textrm{h}$ padded rows. Its valid starting rows are
-$0, s_\textrm{h}, 2s_\textrm{h}, \ldots$ up to
-$n_\textrm{h}+2p_\textrm{h}-k_\textrm{h}$. Applying the same reasoning to
+$n\_\textrm{h}+2p\_\textrm{h}$ padded rows. Its valid starting rows are
+$0, s\_\textrm{h}, 2s\_\textrm{h}, \ldots$ up to
+$n\_\textrm{h}+2p\_\textrm{h}-k\_\textrm{h}$. Applying the same reasoning to
 the width gives an output shape of
 
-$$\left(\left\lfloor\frac{n_\textrm{h}+2p_\textrm{h}-k_\textrm{h}}{s_\textrm{h}}\right\rfloor+1\right)\times\left(\left\lfloor\frac{n_\textrm{w}+2p_\textrm{w}-k_\textrm{w}}{s_\textrm{w}}\right\rfloor+1\right).$$
+$$\left(\left\lfloor\frac{n\_\textrm{h}+2p\_\textrm{h}-k\_\textrm{h}}{s\_\textrm{h}}\right\rfloor+1\right)\times\left(\left\lfloor\frac{n\_\textrm{w}+2p\_\textrm{w}-k\_\textrm{w}}{s\_\textrm{w}}\right\rfloor+1\right).$$
 
 Here the floor term counts how many full steps the window can take after its
 initial placement, and the $+1$ accounts for that starting position. Checking
 Figure: Cross-correlation with strides of 3 and 2 for height and width… yields $\lfloor 3/3\rfloor+1=2$ rows and
-$\lfloor 3/2\rfloor+1=2$ columns, and setting $s_\textrm{h}=s_\textrm{w}=1$
+$\lfloor 3/2\rfloor+1=2$ columns, and setting $s\_\textrm{h}=s\_\textrm{w}=1$
 recovers our earlier padding formula. When we pair stride with
-shape-preserving padding ($2p_\textrm{h}=k_\textrm{h}-1$), the output height
+shape-preserving padding ($2p\_\textrm{h}=k\_\textrm{h}-1$), the output height
 simplifies to
-$\lfloor (n_\textrm{h}-1)/s_\textrm{h}\rfloor+1=\lceil n_\textrm{h}/s_\textrm{h}\rceil$:
+$\lfloor (n\_\textrm{h}-1)/s\_\textrm{h}\rfloor+1=\lceil n\_\textrm{h}/s\_\textrm{h}\rceil$:
 a stride of $s$ divides the spatial resolution by $s$, rounding up.
 
 A very common downsampling layer, used throughout the ResNet family
@@ -1265,11 +1265,11 @@ with stride 2, adjacent entries in its output correspond to locations two
 pixels apart in the original image; consequently, a subsequent $3\times 3$
 kernel widens the receptive field by $(3-1)\cdot 2=4$ input pixels rather than
 2. More generally, a single step in the input to layer $i$ spans
-$\prod_{j\lt i} s_j$ pixels of the original image, so a unit at the top of an
-$L$-layer stack with kernel sizes $k_i$ and strides $s_i$ has a receptive
+$\prod\_{j\lt i} s\_j$ pixels of the original image, so a unit at the top of an
+$L$-layer stack with kernel sizes $k\_i$ and strides $s\_i$ has a receptive
 field of width
 
-$$r = 1 + \sum_{i=1}^{L} (k_i - 1) \prod_{j=1}^{i-1} s_j,$$
+$$r = 1 + \sum\_{i=1}^{L} (k\_i - 1) \prod\_{j=1}^{i-1} s\_j,$$
 
 <p align="right">(6.3.1)</p>
 
@@ -1277,7 +1277,7 @@ $$r = 1 + \sum_{i=1}^{L} (k_i - 1) \prod_{j=1}^{i-1} s_j,$$
 
 where the empty product for $i = 1$ is defined as 1. Each layer contributes
 the span of its kernel measured in original image pixels; setting all strides
-to 1 reduces every term to $k_i-1$, recovering the linear count from
+to 1 reduces every term to $k\_i-1$, recovering the linear count from
 [Section 6.2](#sec_conv_layer). Notice that padding does not enter the formula:
 padding determines which output locations exist, not how wide a patch each
 unit observes. Comparing two three-layer stacks of $3\times 3$ convolutions,
@@ -1346,9 +1346,9 @@ comp_conv2d(conv2d, X).shape, comp_conv2d(conv5, X).shape
 #### Dilation and the Receptive Field <a id="dilation-and-the-receptive-field" name="dilation-and-the-receptive-field"></a>
 
 At stride 1, a dilated layer widens the receptive field by $k'-1 = d(k-1)$
-pixels, so [Eq. 6.3.1](#eq_receptive_field) still holds once each $k_i$ is replaced
-by its effective size $k'_i$. If we double the dilation rate at each layer,
-$d_i = 1, 2, 4, \ldots, 2^{L-1}$, a stack of $L$ layers with $3\times 3$
+pixels, so [Eq. 6.3.1](#eq_receptive_field) still holds once each $k\_i$ is replaced
+by its effective size $k'\_i$. If we double the dilation rate at each layer,
+$d\_i = 1, 2, 4, \ldots, 2^{L-1}$, a stack of $L$ layers with $3\times 3$
 kernels attains a receptive field of width
 $1 + 2(1 + 2 + \cdots + 2^{L-1}) = 2^{L+1}-1$. Just like a strided stack, its
 receptive field grows exponentially with depth, yet every layer retains the
@@ -1408,7 +1408,7 @@ output-shape formula, [Eq. 6.3.2](#eq_conv_output_shape).
        $3 \times 3$ tensor with distinct entries.
     1. Repeat the computation of [Padding Values](#subsec_padding_values) with
        mirror padding instead of zero padding, and explain the result.
-    1. Take the $5\times 5$ ramp $x_{ij} = j$ and the $3\times 3$ kernel
+    1. Take the $5\times 5$ ramp $x\_{ij} = j$ and the $3\times 3$ kernel
        whose entries all equal $\frac{1}{9}$. Show that in the interior the
        output equals the input. Compute the outputs in the first and last
        columns under zero padding and under mirror padding, and find a way
@@ -1427,14 +1427,14 @@ output-shape formula, [Eq. 6.3.2](#eq_conv_output_shape).
        field is said to exhibit *gridding*.
     1. Give one reason gridding is harmful for dense prediction tasks such
        as segmentation.
-    1. ● State a condition on the dilations $d_1, \ldots, d_L$ of a stack
+    1. ● State a condition on the dilations $d\_1, \ldots, d\_L$ of a stack
        of $3 \times 3$ convolutions with stride 1 that guarantees that the
        output depends on every pixel of its receptive field, and show that
        the condition suffices.
 
 3. **Strides versus dilations.** Consider the two one-dimensional stacks of
    Figure: Receptive field of the top unit of three stacked layers with kernel…, without padding, with kernels
-   $\mathbf{w}_1, \mathbf{w}_2, \mathbf{w}_3$ of size 3 shared by both
+   $\mathbf{w}\_1, \mathbf{w}\_2, \mathbf{w}\_3$ of size 3 shared by both
    stacks and an elementwise nonlinearity after every layer.
     1. Write the output of each stack at position $i$ as a function of the
        input, and show that the output of the strided stack at position $i$
@@ -1442,7 +1442,7 @@ output-shape formula, [Eq. 6.3.2](#eq_conv_output_shape).
     1. For an input of length $n$, count the multiplications each stack
        performs, ignoring the border.
     1. Generalize the first part: which dilations reproduce a stack with
-       strides $s_1, \ldots, s_L$?
+       strides $s\_1, \ldots, s\_L$?
 
 4. **Shapes through a stem.** A $224\times 224$ image passes through four
    layers: a $7\times 7$ convolution with padding 3 and stride 2, a
@@ -1468,12 +1468,12 @@ to detect a red-on-green boundary of equal luminance), and a hidden layer
 extracts dozens or hundreds of distinct feature maps in parallel.
 
 As derived in [Section 6.1](#sec_why-conv), a layer
-with $c_\textrm{i}$ input channels and $c_\textrm{o}$ output channels maintains
-one $c_\textrm{i} \times k_\textrm{h} \times k_\textrm{w}$ kernel per output
+with $c\_\textrm{i}$ input channels and $c\_\textrm{o}$ output channels maintains
+one $c\_\textrm{i} \times k\_\textrm{h} \times k\_\textrm{w}$ kernel per output
 channel, cross-correlating across all input channels and summing the results. In
 this section, we implement multi-channel convolutions, account for their
 parameter, FLOP, and activation-memory costs (governed by the product
-$c_\textrm{i} c_\textrm{o}$), and introduce $1 \times 1$ bottleneck convolutions.
+$c\_\textrm{i} c\_\textrm{o}$), and introduce $1 \times 1$ bottleneck convolutions.
 <a id="channels-multiple-input-and-multiple-output-channels" name="channels-multiple-input-and-multiple-output-channels"></a>
 
 ```python
@@ -1487,19 +1487,19 @@ from d2l import torch as d2l
 
 ### Multiple Input Channels <a id="multiple-input-channels" name="multiple-input-channels"></a>
 
-Let us begin with the input side. When the input contains $c_\textrm{i}$
-channels, the kernel must supply one $k_\textrm{h}\times k_\textrm{w}$ filter
+Let us begin with the input side. When the input contains $c\_\textrm{i}$
+channels, the kernel must supply one $k\_\textrm{h}\times k\_\textrm{w}$ filter
 for each input channel, giving a third-order kernel tensor of shape
-$c_\textrm{i}\times k_\textrm{h}\times k_\textrm{w}$. We cross-correlate
-every input channel $\mathbf{X}_c$ with its corresponding kernel slice
-$\mathbf{K}_c$ using two-dimensional cross-correlation ([Section 6.2](#sec_conv_layer),
-computed by `corr2d`) and sum the $c_\textrm{i}$ intermediate grids:
+$c\_\textrm{i}\times k\_\textrm{h}\times k\_\textrm{w}$. We cross-correlate
+every input channel $\mathbf{X}\_c$ with its corresponding kernel slice
+$\mathbf{K}\_c$ using two-dimensional cross-correlation ([Section 6.2](#sec_conv_layer),
+computed by `corr2d`) and sum the $c\_\textrm{i}$ intermediate grids:
 
-$$\mathbf{Y} = \sum_{c=1}^{c_\textrm{i}} \mathbf{X}_c \star \mathbf{K}_c.$$
+$$\mathbf{Y} = \sum\_{c=1}^{c\_\textrm{i}} \mathbf{X}\_c \star \mathbf{K}\_c.$$
 
 Each entry of the resulting two-dimensional output is therefore a weighted sum
 over the same spatial window across all input channels, combining
-$c_\textrm{i} k_\textrm{h} k_\textrm{w}$ scalar products.
+$c\_\textrm{i} k\_\textrm{h} k\_\textrm{w}$ scalar products.
 Figure: Cross-correlation with two input channels: one cross-correlation per… illustrates this calculation for two input
 channels, where the shaded upper-left output entry equals
 $(1\times1+2\times2+4\times3+5\times4)+(0\times0+1\times1+3\times2+4\times3)=56$.
@@ -1546,26 +1546,26 @@ corr2d_multi_in(X, K)
 
 No matter how many input channels it reads, a single multi-input kernel
 produces just one two-dimensional *feature map*
-([Channels](#subsec_why-conv-channels)). To extract $c_\textrm{o}$ distinct
-feature maps simultaneously, a convolutional layer maintains $c_\textrm{o}$
+([Channels](#subsec_why-conv-channels)). To extract $c\_\textrm{o}$ distinct
+feature maps simultaneously, a convolutional layer maintains $c\_\textrm{o}$
 such kernels, each of shape
-$c_\textrm{i}\times k_\textrm{h}\times k_\textrm{w}$. Stacking them along a
+$c\_\textrm{i}\times k\_\textrm{h}\times k\_\textrm{w}$. Stacking them along a
 new axis yields a fourth-order kernel tensor of shape
-$c_\textrm{o}\times c_\textrm{i}\times k_\textrm{h}\times k_\textrm{w}$,
+$c\_\textrm{o}\times c\_\textrm{i}\times k\_\textrm{h}\times k\_\textrm{w}$,
 where output channel $o$ is given by
 
-$$\mathbf{Y}_o = \sum_{c=1}^{c_\textrm{i}} \mathbf{X}_c \star \mathbf{K}_{o,c}, \quad o = 1, \ldots, c_\textrm{o}.$$
+$$\mathbf{Y}\_o = \sum\_{c=1}^{c\_\textrm{i}} \mathbf{X}\_c \star \mathbf{K}\_{o,c}, \quad o = 1, \ldots, c\_\textrm{o}.$$
 
 Notice that every output channel connects to *every* input channel through its
-own $k_\textrm{h}\times k_\textrm{w}$ slice $\mathbf{K}_{o,c}$; this dense
+own $k\_\textrm{h}\times k\_\textrm{w}$ slice $\mathbf{K}\_{o,c}$; this dense
 all-to-all channel wiring is the primary driver of the layer's computational
-cost. Adding a scalar bias $u_o$ per output channel recovers the multi-channel
+cost. Adding a scalar bias $u\_o$ per output channel recovers the multi-channel
 convolutional layer derived in [Section 6.1](#sec_why-conv). In typical CNN architectures, the number of
 channels grows as spatial resolution shrinks via strides or pooling, trading
 fine-grained spatial layout for richer, jointly learned feature descriptions
 at each location.
 
-PyTorch stores kernels channels-first as $(c_\textrm{o}, c_\textrm{i}, k_\textrm{h}, k_\textrm{w})$.
+PyTorch stores kernels channels-first as $(c\_\textrm{o}, c\_\textrm{i}, k\_\textrm{h}, k\_\textrm{w})$.
 To implement multi-channel output cross-correlation, we iterate over the
 output kernels, apply `corr2d_multi_in` to each, and stack the resulting
 feature maps along axis 0.
@@ -1610,7 +1610,7 @@ Adding channels gives a network expressive power, but it also scales up memory
 and computation rapidly. Including one scalar bias per output channel, a
 convolutional layer contains
 
-$$c_\textrm{o} c_\textrm{i} k_\textrm{h} k_\textrm{w} + c_\textrm{o}$$
+$$c\_\textrm{o} c\_\textrm{i} k\_\textrm{h} k\_\textrm{w} + c\_\textrm{o}$$
 
 learnable parameters. Near the input of a network, this number is modest: the
 $3\times 3$ layer mapping 3 RGB channels to 64 channels in
@@ -1619,25 +1619,25 @@ however, channel counts grow large: a $3\times 3$ layer mapping 256 channels
 to 256 channels requires 589,824 weights plus 256 biases.
 
 Turning to computational cost, each output element requires one multiply-add
-for every weight in its output channel ($c_\textrm{i} k_\textrm{h} k_\textrm{w}$
+for every weight in its output channel ($c\_\textrm{i} k\_\textrm{h} k\_\textrm{w}$
 in all). Across an output feature map of spatial size
-$h_\textrm{o}\times w_\textrm{o}$ and $c_\textrm{o}$ output channels, the
+$h\_\textrm{o}\times w\_\textrm{o}$ and $c\_\textrm{o}$ output channels, the
 layer performs
 
-$$h_\textrm{o} w_\textrm{o} \cdot c_\textrm{o} c_\textrm{i} k_\textrm{h} k_\textrm{w}$$
+$$h\_\textrm{o} w\_\textrm{o} \cdot c\_\textrm{o} c\_\textrm{i} k\_\textrm{h} k\_\textrm{w}$$
 
 multiply-adds. Applied to a $56\times 56$ feature map, our 256-to-256 layer
 executes $56^2\cdot 589{,}824 \approx 1.8\times 10^9$ multiply-adds for a
 single image. Both parameter count and arithmetic cost scale with the product
-$c_\textrm{i} c_\textrm{o}$, meaning that doubling the width of every layer
+$c\_\textrm{i} c\_\textrm{o}$, meaning that doubling the width of every layer
 quadruples both. Because the same weights are reused at every spatial
 location, arithmetic cost also scales directly with the output area
-$h_\textrm{o} w_\textrm{o}$.
+$h\_\textrm{o} w\_\textrm{o}$.
 
 A third resource cost is just as important during training yet easily
 overlooked: *activation memory*. To compute gradients in the backward pass,
 the framework must retain each layer's output activations, storing
-$h_\textrm{o} w_\textrm{o} c_\textrm{o}$ numbers per training example
+$h\_\textrm{o} w\_\textrm{o} c\_\textrm{o}$ numbers per training example
 ([Memory During Training](10_chapter_builders-guide.md#subsec_memory_during_training)). Unlike parameter memory, activation
 memory is largest in the *earliest* layers, where spatial resolution is
 highest even though parameter counts are tiny. For example, a 3-to-64 layer
@@ -1647,15 +1647,15 @@ thousand times more numbers than its 1,792 parameters.
 
 ### The $1\times 1$ Convolution <a id="subsec_1x1" name="subsec_1x1"></a>
 
-At first glance, a $1\times 1$ convolution ($k_\textrm{h} = k_\textrm{w} = 1$)
+At first glance, a $1\times 1$ convolution ($k\_\textrm{h} = k\_\textrm{w} = 1$)
 might look pointless: because its spatial window covers only a single pixel,
 it cannot detect edges, corners, or any other pattern spanning neighboring
 locations. When multiple channels are present, however, it performs a very
 useful operation, just as our red-minus-green color filter did earlier. At
 every spatial coordinate $(i, j)$, a $1\times 1$ convolution multiplies the
-$c_\textrm{i}$-dimensional channel vector by a shared
-$c_\textrm{o}\times c_\textrm{i}$ weight matrix to produce a
-$c_\textrm{o}$-dimensional output vector. In other words, it acts as a fully
+$c\_\textrm{i}$-dimensional channel vector by a shared
+$c\_\textrm{o}\times c\_\textrm{i}$ weight matrix to produce a
+$c\_\textrm{o}$-dimensional output vector. In other words, it acts as a fully
 connected layer applied independently at every pixel with weights tied across
 all spatial positions. Figure: A $1\times 1$ convolution with three input channels and two output… depicts a $1\times 1$
 convolution mapping 3 input channels to 2 output channels while leaving height
@@ -1667,9 +1667,9 @@ and width intact.
 
 Because the exact same linear map is applied at every pixel, we can compute
 the entire $1\times 1$ convolution with a single matrix multiplication: we
-reshape the input into a $c_\textrm{i}\times hw$ matrix, left-multiply by the
-$c_\textrm{o}\times c_\textrm{i}$ kernel matrix, and reshape the output back
-to $(c_\textrm{o}, h, w)$.
+reshape the input into a $c\_\textrm{i}\times hw$ matrix, left-multiply by the
+$c\_\textrm{o}\times c\_\textrm{i}$ kernel matrix, and reshape the output back
+to $(c\_\textrm{o}, h, w)$.
 
 <a id="channels-1-times-1-convolutional-layer-1" name="channels-1-times-1-convolutional-layer-1"></a>
 
@@ -1714,7 +1714,7 @@ $1\times 1$ convolution turns it into a tiny nonlinear MLP evaluated at every
 pixel (Lin et al., 2013); without a nonlinearity, consecutive linear
 convolutions would simply collapse into a single linear map.
 
-Two other architectural mechanisms reduce the $c_\textrm{i} c_\textrm{o}$
+Two other architectural mechanisms reduce the $c\_\textrm{i} c\_\textrm{o}$
 factor by restricting which input channels feed into each output channel:
 *grouped convolutions*, popularized by ResNeXt ([ResNeXt](12_chapter_convolutional-modern.md#subsec_resnext)), and
 *depthwise-separable convolutions*, which underpin lightweight mobile models
@@ -1731,14 +1731,14 @@ neighborhoods and build tolerance to small spatial shifts.
 To handle multi-channel inputs, a convolutional layer cross-correlates each
 input channel with its own spatial kernel and sums the results, allowing a
 single filter to integrate cues across channels such as color. To produce
-$c_\textrm{o}$ output feature maps, the layer stacks $c_\textrm{o}$ such
+$c\_\textrm{o}$ output feature maps, the layer stacks $c\_\textrm{o}$ such
 multi-input kernels into a tensor of shape
-$c_\textrm{o}\times c_\textrm{i}\times k_\textrm{h}\times k_\textrm{w}$,
-incurring $c_\textrm{o} c_\textrm{i} k_\textrm{h} k_\textrm{w} + c_\textrm{o}$
+$c\_\textrm{o}\times c\_\textrm{i}\times k\_\textrm{h}\times k\_\textrm{w}$,
+incurring $c\_\textrm{o} c\_\textrm{i} k\_\textrm{h} k\_\textrm{w} + c\_\textrm{o}$
 parameters and
-$h_\textrm{o} w_\textrm{o} c_\textrm{o} c_\textrm{i} k_\textrm{h} k_\textrm{w}$
-multiply-adds (both proportional to $c_\textrm{i} c_\textrm{o}$), while
-training must also store $h_\textrm{o} w_\textrm{o} c_\textrm{o}$ activations
+$h\_\textrm{o} w\_\textrm{o} c\_\textrm{o} c\_\textrm{i} k\_\textrm{h} k\_\textrm{w}$
+multiply-adds (both proportional to $c\_\textrm{i} c\_\textrm{o}$), while
+training must also store $h\_\textrm{o} w\_\textrm{o} c\_\textrm{o}$ activations
 per example. A $1\times 1$ convolution acts as a shared fully connected layer
 at every pixel, letting architectures mix channels and construct parameter-
 and compute-efficient bottlenecks.
@@ -1747,12 +1747,12 @@ and compute-efficient bottlenecks.
 
 1. **Composition of convolutions.** Two convolutional layers with stride
    1, no padding, and no nonlinearity in between have kernels of shape
-   $c_\textrm{m} \times c_\textrm{i} \times k_1 \times k_1$ and
-   $c_\textrm{o} \times c_\textrm{m} \times k_2 \times k_2$.
+   $c\_\textrm{m} \times c\_\textrm{i} \times k\_1 \times k\_1$ and
+   $c\_\textrm{o} \times c\_\textrm{m} \times k\_2 \times k\_2$.
     1. Prove that their composition is a single convolution, and give the
        shape of its kernel.
     1. Compare the number of weights of the pair with that of the single
-       convolution. For which intermediate width $c_\textrm{m}$ is the
+       convolution. For which intermediate width $c\_\textrm{m}$ is the
        pair cheaper?
     1. As [Section 6.2](#sec_conv_layer) showed, three stacked single-channel
        $3 \times 3$ kernels have a $7 \times 7$ receptive field. Decide
@@ -1778,9 +1778,9 @@ and compute-efficient bottlenecks.
    three-output-channel `K` of [Multiple Output Channels](#subsec_multi-output-channels),
    since later cells of this section overwrite both. Build the patch
    matrix, whose rows are input patches of shape
-   $c_\textrm{i} \times k_\textrm{h} \times k_\textrm{w}$ flattened in
+   $c\_\textrm{i} \times k\_\textrm{h} \times k\_\textrm{w}$ flattened in
    that order, and arrange `K` into a
-   $c_\textrm{i} k_\textrm{h} k_\textrm{w} \times c_\textrm{o}$ kernel
+   $c\_\textrm{i} k\_\textrm{h} k\_\textrm{w} \times c\_\textrm{o}$ kernel
    matrix whose rows follow the same order. Confirm that their product,
    rearranged into the shape of the output, reproduces
    `corr2d_multi_in_out(X, K)`.
@@ -1848,7 +1848,7 @@ Notice that five of the nine input entries (0, 1, 2, 3, and 6) are never the
 maximum of any window. Perturbing them slightly leaves the output completely
 unchanged, because max-pooling depends only on the winning element in each
 window. The same sliding-window construction generalizes immediately to any
-$k_\textrm{h} \times k_\textrm{w}$ pooling window.
+$k\_\textrm{h} \times k\_\textrm{w}$ pooling window.
 
 Below we implement forward propagation for two-dimensional pooling in
 `pool2d`. Its nested loop mirrors `corr2d` from [Section 6.2](#sec_conv_layer),
@@ -2117,8 +2117,8 @@ strides.
     1. Do we need a separate minimum-pooling layer, or can it be expressed
        through an operation already in this section?
     1. *Softmax pooling* with temperature $\tau \gt  0$ replaces the window
-       entries $x_1, \ldots, x_m$ by their softmax-weighted average
-       $$\sum_{i=1}^m x_i \frac{\exp(x_i / \tau)}{\sum_{j=1}^m \exp(x_j / \tau)}.$$
+       entries $x\_1, \ldots, x\_m$ by their softmax-weighted average
+       $$\sum\_{i=1}^m x\_i \frac{\exp(x\_i / \tau)}{\sum\_{j=1}^m \exp(x\_j / \tau)}.$$
        Find its limits as $\tau \to 0$ and as $\tau \to \infty$. Give one
        cost that softmax pooling adds relative to max-pooling.
 
@@ -2139,7 +2139,7 @@ strides.
 
 3. [code] **Backward pass of max-pooling.** Derive the gradient of
    two-dimensional max-pooling with respect to its input, for a
-   $k_\textrm{h} \times k_\textrm{w}$ window and stride equal to the
+   $k\_\textrm{h} \times k\_\textrm{w}$ window and stride equal to the
    window size, and implement it without automatic differentiation.
    Verify against the gradient that automatic differentiation computes
    through the built-in max-pooling operation of this section on a small
@@ -2329,9 +2329,9 @@ dense block progressively compresses down to 10 class logits.
 
 With every layer's output shape verified, we can tally both parameter memory
 and arithmetic cost. Recall from [Multiple Output Channels](#subsec_multi-output-channels) that a
-convolutional layer with $c_\textrm{i}$ input channels, $c_\textrm{o}$ output
-channels, and a $k\times k$ kernel stores $c_\textrm{i} c_\textrm{o} k^2$
-weights plus $c_\textrm{o}$ biases, and reuses every weight once per output
+convolutional layer with $c\_\textrm{i}$ input channels, $c\_\textrm{o}$ output
+channels, and a $k\times k$ kernel stores $c\_\textrm{i} c\_\textrm{o} k^2$
+weights plus $c\_\textrm{o}$ biases, and reuses every weight once per output
 spatial location. By contrast, a fully connected layer uses each weight only
 once per example. [Table: Parameters and multiply-adds per example of the layers of LeNet](#tab_lenet_cost) breaks down these figures across
 LeNet.

@@ -74,7 +74,7 @@ from fractions import Fraction
 What does a computer actually store when we ask it to store $1.1$? The
 mechanism is easiest to see in a toy binary format that keeps only two bits
 after the binary point. Between $1$ and $2$, this format can hold just four
-values: $(1.00)_2=1$, $(1.01)_2=1.25$, $(1.10)_2=1.5$, and $(1.11)_2=1.75$.
+values: $(1.00)\_2=1$, $(1.01)\_2=1.25$, $(1.10)\_2=1.5$, and $(1.11)\_2=1.75$.
 Multiplying these four values by powers of two fills out the other intervals:
 $2, 2.5, 3, 3.5$ between $2$ and $4$, and $0.5, 0.625, 0.75, 0.875$ between
 $0.5$ and $1$. Each *octave*—an interval $[2^e, 2^{e+1})$ between consecutive
@@ -91,7 +91,7 @@ most half a gap, and in every octave half a gap is $1/8$ of the octave's
 smallest value. Figure: Floating-point numbers on the real line for a toy format with two… sketches this grid on the
 real line.
 
-![Floating-point numbers on the real line for a toy format with two mantissa bits (four values per octave, $\varepsilon_{\mathrm{mach}}=1/4$, smallest normal $0.25$). The absolute gap between neighbors doubles at every power of two while the relative gap stays near $\varepsilon_{\mathrm{mach}}$. Below the smallest normal, subnormal numbers continue with the same spacing down to zero; after the axis break, real formats end at their overflow thresholds (fp16 at $65504$, fp32 at about $3.4\times10^{38}$).](img/mdl-opt-fp-number-line.svg)
+![Floating-point numbers on the real line for a toy format with two mantissa bits (four values per octave, $\varepsilon\_{\mathrm{mach}}=1/4$, smallest normal $0.25$). The absolute gap between neighbors doubles at every power of two while the relative gap stays near $\varepsilon\_{\mathrm{mach}}$. Below the smallest normal, subnormal numbers continue with the same spacing down to zero; after the axis break, real formats end at their overflow thresholds (fp16 at $65504$, fp32 at about $3.4\times10^{38}$).](img/mdl-opt-fp-number-line.svg)
 
 <a id="fig_mdl-opt-fp-number-line" name="fig_mdl-opt-fp-number-line"></a>
 
@@ -100,7 +100,7 @@ floating-point number is scientific notation in base two with a fixed budget
 of $p$ binary digits after the binary point,
 
 $$
-x = (-1)^s \cdot (1.b_1 b_2 \ldots b_p)_2 \cdot 2^{e},
+x = (-1)^s \cdot (1.b\_1 b\_2 \ldots b\_p)\_2 \cdot 2^{e},
 $$
 
 <p align="right">(35.8.1)</p>
@@ -108,13 +108,13 @@ $$
 <a id="eq_mdl-opt-float-format" name="eq_mdl-opt-float-format"></a>
 
 specified by a sign bit $s$, *mantissa* (or significand) bits
-$b_1,\ldots,b_p$, and an integer exponent $e$ drawn from a fixed range. The
+$b\_1,\ldots,b\_p$, and an integer exponent $e$ drawn from a fixed range. The
 exponent sets the range of magnitudes the format can represent, while the
 mantissa sets its relative precision. Within the octave $[2^e, 2^{e+1})$,
 adjacent values are spaced $2^{e-p}$ apart. The gap from $1$ to the next
-representable number, $\varepsilon_{\mathrm{mach}}=2^{-p}$, is called
+representable number, $\varepsilon\_{\mathrm{mach}}=2^{-p}$, is called
 *machine epsilon*; our toy format has $p=2$ and
-$\varepsilon_{\mathrm{mach}}=1/4$.
+$\varepsilon\_{\mathrm{mach}}=1/4$.
 
 Rounding a real number $x$ to the nearest representable value moves it by at
 most half a gap, $2^{e-p-1}$. Because $|x|\ge2^e$ throughout the octave, the
@@ -123,7 +123,7 @@ form [Eq. 35.8.1](#eq_mdl-opt-float-format) with an in-range exponent, every rea
 $x$ that rounds to a normal number satisfies
 
 $$
-\mathrm{fl}(x) = x\\,(1 + \delta), \qquad |\delta| \le u = \tfrac12\\,\varepsilon_{\mathrm{mach}} = 2^{-p-1} .
+\mathrm{fl}(x) = x\\,(1 + \delta), \qquad |\delta| \le u = \tfrac12\\,\varepsilon\_{\mathrm{mach}} = 2^{-p-1} .
 $$
 
 <p align="right">(35.8.2)</p>
@@ -150,7 +150,7 @@ table.
 #### Formats <a id="formats" name="formats"></a>
 
 Deep learning relies on five formats narrower than double precision (fp64).
-Let us inspect each format's machine epsilon $\varepsilon_{\mathrm{mach}}$,
+Let us inspect each format's machine epsilon $\varepsilon\_{\mathrm{mach}}$,
 smallest normal number, and largest finite value directly from the library:
 
 <a id="numerical-stability-conditioning-finfo" name="numerical-stability-conditioning-finfo"></a>
@@ -170,9 +170,9 @@ but has a narrow exponent range: it overflows above $65504$, and below
 $2^{-14}\approx6.1\times10^{-5}$ its values become subnormal. **bf16**
 (`bfloat16` in the libraries) makes the opposite trade-off. It keeps all eight
 exponent bits of fp32, preserving its vast dynamic range, at the cost of
-keeping only $p=7$ mantissa bits ($\varepsilon_{\mathrm{mach}}=2^{-7}\approx
+keeping only $p=7$ mantissa bits ($\varepsilon\_{\mathrm{mach}}=2^{-7}\approx
 0.0078$, roughly two to three decimal digits). Notice that the value $2^{-8}$
-often quoted for bf16 is its unit roundoff $u=\varepsilon_{\mathrm{mach}}/2$.
+often quoted for bf16 is its unit roundoff $u=\varepsilon\_{\mathrm{mach}}/2$.
 The two fp8 formats push this trade-off further still: E4M3 keeps three
 mantissa bits (about one decimal digit) and tops out at $448$, while E5M2
 keeps two mantissa bits with fp16's exponent range. With so little dynamic
@@ -230,7 +230,7 @@ for dt in [np.float16, np.float32, np.float64]:
           f'{np.log(np.finfo(dt).max):.2f}')
 ```
 
-Here $1+\varepsilon_{\mathrm{mach}}/2$ is the midpoint between $1$ and its
+Here $1+\varepsilon\_{\mathrm{mach}}/2$ is the midpoint between $1$ and its
 upper neighbor, so ties-to-even sends it back to $1$. The worst-case rounding
 error of half a gap really does occur, giving a relative error of $u/(1+u)$,
 just inside the bound $|\delta|\le u$. Meanwhile, the gap at $2^{20}$ is
@@ -351,7 +351,7 @@ is simply $100$.
 Given logits $\mathbf z\in\mathbb R^n$, the softmax vector is defined by
 
 $$
-\mathrm{softmax}(\mathbf{z})_i = \frac{e^{z_i}}{\sum_{j=1}^n e^{z_j}} .
+\mathrm{softmax}(\mathbf{z})\_i = \frac{e^{z\_i}}{\sum\_{j=1}^n e^{z\_j}} .
 $$
 
 At $t=100$, evaluating this formula directly forms $e^{100}$, which exceeds
@@ -373,19 +373,19 @@ $$
 <a id="eq_mdl-opt-softmax-shift" name="eq_mdl-opt-softmax-shift"></a>
 
 Factoring $e^c$ out of the sum inside a logarithm gives the companion
-identity for **log-sum-exp**, $\mathrm{lse}(\mathbf{z}) = \log \sum_j e^{z_j}$,
+identity for **log-sum-exp**, $\mathrm{lse}(\mathbf{z}) = \log \sum\_j e^{z\_j}$,
 which is the logarithm of the softmax denominator:
 
 $$
-\mathrm{lse}(\mathbf{z}) = c + \log \sum_{j=1}^n e^{z_j - c} .
+\mathrm{lse}(\mathbf{z}) = c + \log \sum\_{j=1}^n e^{z\_j - c} .
 $$
 
 <p align="right">(35.8.5)</p>
 
 <a id="eq_mdl-opt-stable-lse" name="eq_mdl-opt-stable-lse"></a>
 
-Both identities hold for any $c\in\mathbb{R}$, and choosing $c=\max_j z_j$
-makes both computations safe. Every shifted exponent $z_j-c$ is then at most
+Both identities hold for any $c\in\mathbb{R}$, and choosing $c=\max\_j z\_j$
+makes both computations safe. Every shifted exponent $z\_j-c$ is then at most
 $0$, so no exponential can overflow. At the same time, the largest term
 equals $e^0=1$, so the sum is guaranteed to lie in $[1,n]$ and its logarithm
 cannot underflow to $-\infty$. Let us test this on $(0, 100)$ in fp32, on the
@@ -427,7 +427,7 @@ At $t=10$, the two formulas either agree to the last bit or differ by one or
 two units in the last place (*ulps*), because real-number identities do not
 guarantee identical rounding orders. One edge case remains: the max shift
 cannot rescue non-finite logits—if an entire row is $-\infty$, then
-$c=-\infty$ and $z_j-c$ is undefined.
+$c=-\infty$ and $z\_j-c$ is undefined.
 
 #### Bounds for Log-Sum-Exp <a id="bounds-for-log-sum-exp" name="bounds-for-log-sum-exp"></a>
 
@@ -440,11 +440,11 @@ tells us how close it sits to the largest logit:
 $\mathbf{z} \in \mathbb{R}^n$,*
 
 $$
-\max_j z_j \\;\le\\; \mathrm{lse}(\mathbf{z}) \\;\le\\; \max_j z_j + \log n .
+\max\_j z\_j \\;\le\\; \mathrm{lse}(\mathbf{z}) \\;\le\\; \max\_j z\_j + \log n .
 $$
 
-**Proof.** Set $c = \max_j z_j$ in [Eq. 35.8.5](#eq_mdl-opt-stable-lse). Every
-exponential $e^{z_j - c}$ lies in $(0, 1]$ and the maximizing term equals
+**Proof.** Set $c = \max\_j z\_j$ in [Eq. 35.8.5](#eq_mdl-opt-stable-lse). Every
+exponential $e^{z\_j - c}$ lies in $(0, 1]$ and the maximizing term equals
 $1$, so the sum lies in $[1, n]$ and its logarithm in $[0, \log n]$. Adding
 $c$ yields both bounds. $\blacksquare$
 
@@ -459,9 +459,9 @@ hugging the maximum closely as $|t|$ grows
 <a id="fig_mdl-opt-softplus-max" name="fig_mdl-opt-softplus-max"></a>
 
 Moreover, its gradient is the softmax itself,
-$\partial\\,\mathrm{lse}(\mathbf z)/\partial z_i=e^{z_i}/\sum_j e^{z_j}=\mathrm{softmax}(\mathbf z)_i$.
+$\partial\\,\mathrm{lse}(\mathbf z)/\partial z\_i=e^{z\_i}/\sum\_j e^{z\_j}=\mathrm{softmax}(\mathbf z)\_i$.
 That is why the gradient of cross-entropy with respect to the logits, for
-label $y$, simplifies to $\mathrm{softmax}(\mathbf z)-\mathbf e_y$;
+label $y$, simplifies to $\mathrm{softmax}(\mathbf z)-\mathbf e\_y$;
 [Section 35.3](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#sec_mdl-convexity) also shows that log-sum-exp is convex.
 
 Subtracting the shifted log-sum-exp from the shifted logit yields the
@@ -469,8 +469,8 @@ Subtracting the shifted log-sum-exp from the shifted logit yields the
 the probabilities themselves:
 
 $$
-\log \mathrm{softmax}(\mathbf{z})_i = (z_i - c) - \log \sum_{j=1}^n e^{z_j - c},
-\qquad c=\max_j z_j .
+\log \mathrm{softmax}(\mathbf{z})\_i = (z\_i - c) - \log \sum\_{j=1}^n e^{z\_j - c},
+\qquad c=\max\_j z\_j .
 $$
 
 <p align="right">(35.8.6)</p>
@@ -480,9 +480,9 @@ $$
 Because we never exponentiate the final result, a tiny probability cannot
 underflow to zero before its logarithm is taken. Notice a subtle detail in
 [Eq. 35.8.6](#eq_mdl-opt-log-softmax): the algebraically equivalent form
-$z_i-\mathrm{lse}(\mathbf z)$ is noticeably worse in floating point, because
-it first forms the large number $\mathrm{lse}=c+\log\sum_j e^{z_j-c}$ and
-then subtracts it from the large number $z_i$. How much difference does that
+$z\_i-\mathrm{lse}(\mathbf z)$ is noticeably worse in floating point, because
+it first forms the large number $\mathrm{lse}=c+\log\sum\_j e^{z\_j-c}$ and
+then subtracts it from the large number $z\_i$. How much difference does that
 parenthesization make? Let us compare both forms in fp32 on the logits
 $(1000, 1001, 1002)$:
 
@@ -506,11 +506,11 @@ The direct computation overflows to `inf`—as it would even in fp64, since
 $1000\gt 709.78$, which is what turned `inf/inf` into three `NaN`s in the
 opening. The shifted value $\mathrm{lse}=1002.4076$ sits comfortably inside
 the sandwich $[1002, 1002+\log 3]$. More interestingly, the two log-softmax
-forms disagree: exponentiating $z_i-\mathrm{lse}$ gives probabilities that
+forms disagree: exponentiating $z\_i-\mathrm{lse}$ gives probabilities that
 sum to $1.0000132$, whereas [Eq. 35.8.6](#eq_mdl-opt-log-softmax) sums to
 $1.0000000$.
 
-Why did $z_i-\mathrm{lse}$ lose accuracy? Surprisingly, the subtraction
+Why did $z\_i-\mathrm{lse}$ lose accuracy? Surprisingly, the subtraction
 itself made no error at all. Whenever two floating-point numbers lie within a
 factor of two of each other, their difference is exactly representable,
 because both are multiples of the smaller number's spacing and their
@@ -520,7 +520,7 @@ difference needs no extra bits (Sterbenz's lemma, Exercise
 The error entered earlier, when $\mathrm{lse}$ was stored. Near $1002$,
 fp32 numbers are $2^{-14}\approx6.1\times10^{-5}$ apart, so the true value
 $1002.4076060$ rounds down by $1.32\times10^{-5}$. Every log-probability
-computed as $z_i-\mathrm{lse}$ is therefore $1.32\times10^{-5}$ too high,
+computed as $z\_i-\mathrm{lse}$ is therefore $1.32\times10^{-5}$ too high,
 every resulting probability is inflated by the factor $e^{1.32\times10^{-5}}$,
 and their sum overshoots $1$ by $1.32\times10^{-5}$. An absolute error in an
 exponent turns into a relative error of the same size after exponentiation,
@@ -533,7 +533,7 @@ The cross-entropy loss for label $y$ is simply the negative log-softmax, so
 [Eq. 35.8.6](#eq_mdl-opt-log-softmax) gives it directly from the logits:
 
 $$
--\log \mathrm{softmax}(\mathbf{z})_y = \mathrm{lse}(\mathbf{z}) - z_y .
+-\log \mathrm{softmax}(\mathbf{z})\_y = \mathrm{lse}(\mathbf{z}) - z\_y .
 $$
 
 <p align="right">(35.8.7)</p>
@@ -600,30 +600,30 @@ $f(x(1+\delta))\approx f(x)+xf'(x)\\,\delta$. Dividing the change by $f(x)$
 gives the amplification factor
 
 $$
-\kappa_f(x)=\left|\frac{x\\,f'(x)}{f(x)}\right| .
+\kappa\_f(x)=\left|\frac{x\\,f'(x)}{f(x)}\right| .
 $$
 
 <p align="right">(35.8.8)</p>
 
 <a id="eq_mdl-opt-kappa-f" name="eq_mdl-opt-kappa-f"></a>
 
-For example, the exponential has $\kappa_f(x)=|x|$: at $x=88$, an input error
+For example, the exponential has $\kappa\_f(x)=|x|$: at $x=88$, an input error
 of one unit roundoff becomes $88$ units in the output. That is the exact
 mechanism we just saw in the log-softmax cell, where an absolute error in an
 exponent became a relative error of the same size in the probability. Notice
-that $\kappa_f$ is a first-order property of the exact mathematical function.
+that $\kappa\_f$ is a first-order property of the exact mathematical function.
 It says nothing about how $f$ is evaluated, and it breaks down where
 $f(x)=0$, since relative error is undefined there.
 
 Subtraction takes two inputs, and the same first-order reasoning applies to
-both. Suppose $\hat a=a(1+\delta_a)$ and $\hat b=b(1+\delta_b)$ carry
-relative errors $|\delta_a|,|\delta_b|\le u$, and suppose the subtraction
-itself is exact. Then $\hat a-\hat b=(a-b)+(a\delta_a-b\delta_b)$, so the
+both. Suppose $\hat a=a(1+\delta\_a)$ and $\hat b=b(1+\delta\_b)$ carry
+relative errors $|\delta\_a|,|\delta\_b|\le u$, and suppose the subtraction
+itself is exact. Then $\hat a-\hat b=(a-b)+(a\delta\_a-b\delta\_b)$, so the
 triangle inequality bounds the relative error of the difference by
 
 $$
 \frac{|(\hat a-\hat b)-(a-b)|}{|a-b|}
-=\frac{|a\delta_a-b\delta_b|}{|a-b|}
+=\frac{|a\delta\_a-b\delta\_b|}{|a-b|}
 \le \frac{|a| + |b|}{|a - b|}\\; u .
 $$
 
@@ -638,7 +638,7 @@ leading digits cancel out, promoting the noise in the trailing digits into
 the leading digits of the answer. For reference, the table below collects the
 condition numbers of several common problems:
 
-| problem | $\kappa_f$ | regime |
+| problem | $\kappa\_f$ | regime |
 |----|----|----|
 | $a-b$ | $(\lvert a\rvert+\lvert b\rvert)/\lvert a-b\rvert$ | large when $a\approx b$ |
 | $\log(1+x)$ | $x/((1+x)\log(1+x))$ | $1.000$ at $x=10^{-8}$, $0.82$ at $x=0.5$ |
@@ -648,19 +648,19 @@ condition numbers of several common problems:
 | variance of data with mean $m$, spread $s$ | at most $2(1+\lvert m\rvert/s)$ | derived below |
 
 The second row settles our opening question: $\log(1+x)$ near $x=0$ is
-completely well conditioned ($\kappa_f\approx 1$). The naive algorithm
+completely well conditioned ($\kappa\_f\approx 1$). The naive algorithm
 `log(1 + x)` fails because it takes a detour through an ill-conditioned
 intermediate step. It first forms $y=1+x$ and then evaluates $\log y$ at
 $y\approx 1$, where the logarithm has
-$\kappa_{\log}(y)=1/|\log y|\approx 1/x=10^8$. Rounding $1+x$ introduces a
+$\kappa\_{\log}(y)=1/|\log y|\approx 1/x=10^8$. Rounding $1+x$ introduces a
 relative error of order $u$ in $y$, which $\log$ magnifies by $10^8$—more
 than 100% in fp32. By contrast, `log1p` is written so that the rounding error
 of $1+x$ never enters the result; for tiny $x$, it simply returns $x$.
 
 This gives us the organizing principle of the entire section: *an unstable
 algorithm routes a well-conditioned problem through an ill-conditioned
-intermediate step.* Whenever $\kappa_f$ is small and the computed answer is
-bad, the algorithm is at fault and we should rewrite it. Whenever $\kappa_f$
+intermediate step.* Whenever $\kappa\_f$ is small and the computed answer is
+bad, the algorithm is at fault and we should rewrite it. Whenever $\kappa\_f$
 itself is large, no algorithm can rescue the answer—we must change the
 problem instead, which is the subject of
 [Conditioning](#subsec_mdl-conditioning-revisited).
@@ -686,7 +686,7 @@ print('float64: log(1 + 1e-20) =', np.log(1 + 1e-20),
 ```
 
 Between $1$ and $2$, every fp32 difference is an integer multiple of
-$\varepsilon_{\mathrm{mach}}=1.19\times10^{-7}$, and the true difference
+$\varepsilon\_{\mathrm{mach}}=1.19\times10^{-7}$, and the true difference
 $3.0\times10^{-7}$ does not fall on that grid. The subtraction returned two
 ulps, $2.38\times10^{-7}$ (20% too small), yet once again it committed no error
 of its own. The inputs were stored as $1.0002343655$ and $1.0002341270$, and
@@ -758,15 +758,15 @@ innocent. Computing a sample variance is the classic example—and it matters
 directly in deep learning, where normalization layers and data-preprocessing
 pipelines compute variances continuously.
 
-For data $x_1,\ldots,x_N$ with mean $m$ and standard deviation $s$, the
+For data $x\_1,\ldots,x\_N$ with mean $m$ and standard deviation $s$, the
 textbook identity
 
 $$
-\frac1N\sum_{i=1}^N(x_i-m)^2 = \frac1N\sum_{i=1}^N x_i^2 - m^2 ,
+\frac1N\sum\_{i=1}^N(x\_i-m)^2 = \frac1N\sum\_{i=1}^N x\_i^2 - m^2 ,
 $$
 
 tempts us to compute the variance in a single pass by accumulating only the
-sums of $x_i$ and $x_i^2$. In exact arithmetic the identity is flawless; in
+sums of $x\_i$ and $x\_i^2$. In exact arithmetic the identity is flawless; in
 floating point it is a trap. Whenever $s\ll|m|$, both terms on the right sit
 near $m^2$ while their difference is $s^2$, so the cancellation factor
 [Eq. 35.8.9](#eq_mdl-opt-cancellation-factor) is roughly $2m^2/s^2$. For $m=10^9$
@@ -774,24 +774,24 @@ and $s=1$, that factor reaches $2\times10^{18}$—two orders of magnitude
 larger than the $10^{16}$ that fp64 can absorb.
 
 How much of this loss is forced by the problem itself? Let us check the
-condition number of the variance. Perturb each input $x_i$ by a relative
-error $\delta_i$ with $|\delta_i|\le u$, replacing $x_i$ by
-$x_i+x_i\delta_i$. The derivative of the variance with respect to $x_i$ is
-$\tfrac2N(x_i-m)$, because the induced change in $m$ multiplies
-$\sum_i(x_i-m)=0$. Writing $x_i=(x_i-m)+m$, the first-order change in the
+condition number of the variance. Perturb each input $x\_i$ by a relative
+error $\delta\_i$ with $|\delta\_i|\le u$, replacing $x\_i$ by
+$x\_i+x\_i\delta\_i$. The derivative of the variance with respect to $x\_i$ is
+$\tfrac2N(x\_i-m)$, because the induced change in $m$ multiplies
+$\sum\_i(x\_i-m)=0$. Writing $x\_i=(x\_i-m)+m$, the first-order change in the
 variance is therefore
 
 $$
-\frac2N\sum_{i=1}^N(x_i-m)\\,x_i\delta_i
-=\frac2N\sum_{i=1}^N(x_i-m)^2\delta_i+\frac{2m}N\sum_{i=1}^N(x_i-m)\\,\delta_i .
+\frac2N\sum\_{i=1}^N(x\_i-m)\\,x\_i\delta\_i
+=\frac2N\sum\_{i=1}^N(x\_i-m)^2\delta\_i+\frac{2m}N\sum\_{i=1}^N(x\_i-m)\\,\delta\_i .
 $$
 
 The first sum has magnitude at most $2s^2 u$. By the Cauchy–Schwarz
 inequality, the second has magnitude at most
-$2|m|u\cdot\frac1N\sum_i|x_i-m|\le 2|m|s\\,u$. Dividing by $s^2$ shows that
+$2|m|u\cdot\frac1N\sum\_i|x\_i-m|\le 2|m|s\\,u$. Dividing by $s^2$ shows that
 the relative condition number of the variance is at most
 $2(1+|m|/s)\approx 2|m|/s$, or about $2\times10^9$ here (choosing
-$\delta_i=u\\,\mathrm{sign}(x_i-m)$ gives $1.6\\,|m|/s$ for Gaussian data).
+$\delta\_i=u\\,\mathrm{sign}(x\_i-m)$ gives $1.6\\,|m|/s$ for Gaussian data).
 The problem itself therefore permits an error of only
 $2\times10^9 u\approx 2\times10^{-7}$—about seven accurate digits. The naive
 one-pass formula, by contrast, suffers an error of order $(m/s)^2 u$: it
@@ -799,65 +799,65 @@ one-pass formula, by contrast, suffers an error of order $(m/s)^2 u$: it
 condition number of a matrix in [Conditioning](#subsec_mdl-conditioning-revisited).
 
 A stable one-pass algorithm keeps all deviations at the scale $s$ rather than
-$m^2$. Welford (1962) maintains a running mean $m_k$ and a running sum
-of *centered* squares $M_k = \sum_{i \le k} (x_i - m_k)^2$, updating both
-from the deviation $d_k=x_k-m_{k-1}$ of each new sample from the previous
+$m^2$. Welford (1962) maintains a running mean $m\_k$ and a running sum
+of *centered* squares $M\_k = \sum\_{i \le k} (x\_i - m\_k)^2$, updating both
+from the deviation $d\_k=x\_k-m\_{k-1}$ of each new sample from the previous
 mean:
 
 $$
-m_k = m_{k-1} + \frac{d_k}{k},
+m\_k = m\_{k-1} + \frac{d\_k}{k},
 \qquad
-M_k = M_{k-1} + d_k\\,(x_k - m_k).
+M\_k = M\_{k-1} + d\_k\\,(x\_k - m\_k).
 $$
 
 <p align="right">(35.8.10)</p>
 
 <a id="eq_mdl-opt-welford" name="eq_mdl-opt-welford"></a>
 
-Notice the asymmetry in the update of $M_k$: it multiplies the deviation from
+Notice the asymmetry in the update of $M\_k$: it multiplies the deviation from
 the *old* mean by the deviation from the *new* mean. That asymmetry is
 precisely what makes the recursion exact:
 
-**Proposition (Welford's recursion).** *With $m_0 = M_0 = 0$, the
+**Proposition (Welford's recursion).** *With $m\_0 = M\_0 = 0$, the
 recursions [Eq. 35.8.10](#eq_mdl-opt-welford) satisfy, for every $k \ge 1$ and in
 exact arithmetic,*
 
 $$
-m_k = \frac{1}{k} \sum_{i=1}^k x_i,
+m\_k = \frac{1}{k} \sum\_{i=1}^k x\_i,
 \qquad
-M_k = \sum_{i=1}^k (x_i - m_k)^2 .
+M\_k = \sum\_{i=1}^k (x\_i - m\_k)^2 .
 $$
 
-**Proof.** The mean identity $k\\, m_k = (k-1)\\, m_{k-1} + x_k$ follows
-immediately from the first recursion. For $M_k$, we induct on $k$. Using
-$m_k - m_{k-1} = d_k/k$ and $x_k - m_k = d_k\\,(k-1)/k$, we split off the
-$k$-th term and recenter the first $k-1$ terms around $m_{k-1}$:
+**Proof.** The mean identity $k\\, m\_k = (k-1)\\, m\_{k-1} + x\_k$ follows
+immediately from the first recursion. For $M\_k$, we induct on $k$. Using
+$m\_k - m\_{k-1} = d\_k/k$ and $x\_k - m\_k = d\_k\\,(k-1)/k$, we split off the
+$k$-th term and recenter the first $k-1$ terms around $m\_{k-1}$:
 
 $$
 \begin{aligned}
-\sum_{i=1}^{k} (x_i - m_k)^2
-&= \sum_{i=1}^{k-1} \left( (x_i - m_{k-1}) - \tfrac{d_k}{k} \right)^2 + (x_k - m_k)^2 \\
-&= M_{k-1} + (k-1)\tfrac{d_k^2}{k^2} + \tfrac{(k-1)^2}{k^2}d_k^2 .
+\sum\_{i=1}^{k} (x\_i - m\_k)^2
+&= \sum\_{i=1}^{k-1} \left( (x\_i - m\_{k-1}) - \tfrac{d\_k}{k} \right)^2 + (x\_k - m\_k)^2 \\
+&= M\_{k-1} + (k-1)\tfrac{d\_k^2}{k^2} + \tfrac{(k-1)^2}{k^2}d\_k^2 .
 \end{aligned}
 $$
 
-The cross term vanishes because $\sum_{i \le k-1} (x_i - m_{k-1}) = 0$, and
-the inductive hypothesis identifies the first sum as $M_{k-1}$. Combining the
+The cross term vanishes because $\sum\_{i \le k-1} (x\_i - m\_{k-1}) = 0$, and
+the inductive hypothesis identifies the first sum as $M\_{k-1}$. Combining the
 remaining two terms gives
-$\frac{k-1}{k}\\,d_k^2 = d_k \cdot d_k\frac{k-1}{k} = d_k(x_k - m_k)$, which
+$\frac{k-1}{k}\\,d\_k^2 = d\_k \cdot d\_k\frac{k-1}{k} = d\_k(x\_k - m\_k)$, which
 is exactly what the recursion adds. $\blacksquare$
 
 Proving that Welford's recursion also stays accurate in floating point is the
 harder step, and we sketch only the intuition here (see Higham (2002)
 for the full analysis). At first glance, Welford's update still subtracts
-large numbers, since $x_k$ and $m_{k-1}$ both sit near $10^9$. By Sterbenz's
-lemma, however, that subtraction is exact, and $x_k$ is exact input data, so
-the only error in $d_k$ comes from the running mean—at most a few dozen ulps
-at $|m|$ over $10^5$ steps. Every quantity added into $M_k$ is therefore a
+large numbers, since $x\_k$ and $m\_{k-1}$ both sit near $10^9$. By Sterbenz's
+lemma, however, that subtraction is exact, and $x\_k$ is exact input data, so
+the only error in $d\_k$ comes from the running mean—at most a few dozen ulps
+at $|m|$ over $10^5$ steps. Every quantity added into $M\_k$ is therefore a
 deviation of scale $s$, so rounding errors in the updates enter relative to
 $s^2$ rather than $m^2$. Even a constant offset $\varepsilon$ in the mean
 shifts a centered sum of squares only by $N\varepsilon^2$, because the
-first-order term multiplies $\sum_i(x_i-m)=0$. In practice, Welford's error
+first-order term multiplies $\sum\_i(x\_i-m)=0$. In practice, Welford's error
 matches the problem's own sensitivity, $u|m|/s\approx 1.1\times10^{-7}$,
 whereas the naive one-pass formula suffers an error of
 $(m/s)^2 u\approx 100$.
@@ -890,7 +890,7 @@ print('float64 gap near 1e18 :', np.spacing(1e18))
 
 The naive one-pass estimate comes out as an exact multiple of $128$ (typically
 $0$, $\pm128$, or $\pm256$), nowhere near the true variance $1$, and frequently
-negative. Why $128$? Both $\frac1N\sum x_i^2$ and $m^2$ lie in
+negative. Why $128$? Both $\frac1N\sum x\_i^2$ and $m^2$ lie in
 $[2^{59}, 2^{60})$, where adjacent fp64 numbers are $2^{59-52}=128$ apart, so
 their difference can only be a multiple of $128$: our predicted error of
 about $100$, quantized to the grid. Welford's recursion, on the other hand,
@@ -906,20 +906,20 @@ batch normalization maintains for inference are exponential moving averages,
 
 Both the naive variance and the two-pass reference sum $10^5$ numbers, and in
 floating point the order of addition matters. Each addition introduces a
-factor $(1+\delta_k)$, so in a plain left-to-right sum the first term passes
+factor $(1+\delta\_k)$, so in a plain left-to-right sum the first term passes
 through all $n-1$ roundings. To first order in $u$, a left-to-right sum
 satisfies
 
 $$
-\Bigl|\mathrm{fl}\Bigl(\sum_{i=1}^n x_i\Bigr)-\sum_{i=1}^n x_i\Bigr|
-\le(n-1)\\,u\sum_{i=1}^n|x_i| .
+\Bigl|\mathrm{fl}\Bigl(\sum\_{i=1}^n x\_i\Bigr)-\sum\_{i=1}^n x\_i\Bigr|
+\le(n-1)\\,u\sum\_{i=1}^n|x\_i| .
 $$
 
 Because early terms accumulate the rounding error of every subsequent
 addition, the worst-case error grows linearly with $n$. *Pairwise* summation
 avoids this by recursively summing the two halves of the array, so every term
-passes through only $\log_2 n$ additions and the bound shrinks to
-$u\log_2 n\sum_i|x_i|$; NumPy's `sum` uses a blocked version of this idea.
+passes through only $\log\_2 n$ additions and the bound shrinks to
+$u\log\_2 n\sum\_i|x\_i|$; NumPy's `sum` uses a blocked version of this idea.
 Kahan's compensated summation goes one step further, carrying each addition's
 rounding error in a running correction variable to achieve an error bound
 independent of $n$ (Exercise
@@ -942,9 +942,9 @@ print(f'exact            : {exact:16.4f}')
 ```
 
 The left-to-right sum finishes at $1{,}087{,}937$—almost 9% too high, though
-still inside its bound $(n-1)u\sum_i|x_i|\approx6\times10^5$. Pairwise
+still inside its bound $(n-1)u\sum\_i|x\_i|\approx6\times10^5$. Pairwise
 summation lands at $1{,}000{,}000$, within $0.015$ of the exact sum and well
-inside its bound $u\log_2 n\sum_i|x_i|\approx1.4$.
+inside its bound $u\log\_2 n\sum\_i|x\_i|\approx1.4$.
 
 The culprit behind the left-to-right drift is the same grid effect that
 erased small weight updates: each addend is rounded to the spacing of the
@@ -973,7 +973,7 @@ So far the answer of a computation was a number. For a linear system it is a
 vector, and [The Condition Number](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-condition-number) showed on the system
 
 $$
-x_1+x_2=2, \qquad x_1+1.0001\\,x_2=2.0001 ,
+x\_1+x\_2=2, \qquad x\_1+1.0001\\,x\_2=2.0001 ,
 $$
 
 how fragile such an answer can be. The solution is $(1,1)$, and raising the
@@ -984,14 +984,14 @@ $-0.9999$ and meet at an angle of $0.003^\circ$, so shifting one of them
 slightly slides the crossing far along the other
 (Figure: A linear system is sensitive when its lines are nearly parallel).
 
-![A linear system is sensitive when its lines are nearly parallel. (a) Two perpendicular lines meet at $(1,1)$; shifting the second by $0.1$ moves the crossing by 5%: amplification $1$, $\kappa=1$. (b) The lines $x_1+x_2=2$ and $x_1+1.1x_2=2.1$ also meet at $(1,1)$, but the same shift moves the crossing to $(0,2)$, a 100% change from a 3.4% change in $\mathbf{b}$: amplification $29$, bounded by $\kappa\approx42$. The text's system, with $1.0001$ in place of $1.1$, has the same geometry at an angle of $0.003^\circ$ and $\kappa\approx4\times10^4$.](img/mdl-opt-two-lines.svg)
+![A linear system is sensitive when its lines are nearly parallel. (a) Two perpendicular lines meet at $(1,1)$; shifting the second by $0.1$ moves the crossing by 5%: amplification $1$, $\kappa=1$. (b) The lines $x\_1+x\_2=2$ and $x\_1+1.1x\_2=2.1$ also meet at $(1,1)$, but the same shift moves the crossing to $(0,2)$, a 100% change from a 3.4% change in $\mathbf{b}$: amplification $29$, bounded by $\kappa\approx42$. The text's system, with $1.0001$ in place of $1.1$, has the same geometry at an angle of $0.003^\circ$ and $\kappa\approx4\times10^4$.](img/mdl-opt-two-lines.svg)
 
 <a id="fig_mdl-opt-two-lines" name="fig_mdl-opt-two-lines"></a>
 
 Let us read the same numbers in the other direction. Suppose a solver returned
 $\hat{\mathbf x}=(0,2)$ for the original system. Its **forward error**, the
 distance to the true solution, is 100%. Yet $(0,2)$ is the exact solution of a
-nearby problem, the one with $b_2$ changed by $10^{-4}$. The smallest such
+nearby problem, the one with $b\_2$ changed by $10^{-4}$. The smallest such
 change of the data is the **backward error**. A solver with a tiny backward
 error has solved a nearby problem exactly, and it can still be far from the
 answer.
@@ -1001,8 +1001,8 @@ number of [The Condition Number of a Function](#subsec_mdl-relative-condition-nu
 the function $\mathbf b\mapsto\mathbf A^{-1}\mathbf b$: the largest factor
 by which a relative change of the input can become a relative change of the
 output, taken over all right-hand sides and all directions of the change.
-For a matrix with singular values $\sigma_1\ge\cdots\ge\sigma_d\gt 0$ that
-factor is $\kappa(\mathbf A)=\sigma_1/\sigma_d$
+For a matrix with singular values $\sigma\_1\ge\cdots\ge\sigma\_d\gt 0$ that
+factor is $\kappa(\mathbf A)=\sigma\_1/\sigma\_d$
 ([The Condition Number](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-condition-number)), and it is about $4\times10^4$ for the two
 lines. The shift $(0,10^{-4})$ realizes $2.8\times10^4$ of it, because it is
 not along the most amplified direction.
@@ -1026,7 +1026,7 @@ for changes of the matrix it has a closed form, computable from the residual.
 
 **Proposition (backward error from the residual).** *Let
 $\hat{\mathbf x}\ne\mathbf 0$ and $\mathbf r=\mathbf b-\mathbf A\hat{\mathbf x}$.
-The smallest $\\|\Delta\mathbf A\\|_2$ with
+The smallest $\\|\Delta\mathbf A\\|\_2$ with
 $(\mathbf A+\Delta\mathbf A)\hat{\mathbf x}=\mathbf b$ is
 $\\|\mathbf r\\|/\\|\hat{\mathbf x}\\|$, attained by
 $\Delta\mathbf A=\mathbf r\hat{\mathbf x}^\top/\\|\hat{\mathbf x}\\|^2$.*
@@ -1059,7 +1059,7 @@ printed values of $\omega$ below about $u$ are noise.
 
 The condition number converts backward error into forward error. This is the
 result to remember, and its proof needs only the two norms
-$\\|\mathbf A\\|=\sigma_1$ and $\\|\mathbf A^{-1}\\|=1/\sigma_d$
+$\\|\mathbf A\\|=\sigma\_1$ and $\\|\mathbf A^{-1}\\|=1/\sigma\_d$
 ([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)).
 
 **Proposition (forward error $\le$ condition number $\times$ backward
@@ -1087,7 +1087,7 @@ and
 $$
 \\|\hat{\mathbf{x}} - \mathbf{x}\\|
 \le \\|\mathbf{A}^{-1}\\|\\, \\|\Delta\mathbf{A}\\|\\, \\|\hat{\mathbf{x}}\\|
-\le \frac{1}{\sigma_d}\\, \sigma_1\\, \omega\\, \\|\hat{\mathbf{x}}\\|
+\le \frac{1}{\sigma\_d}\\, \sigma\_1\\, \omega\\, \\|\hat{\mathbf{x}}\\|
 = \kappa(\mathbf{A})\\,\omega\\, \\|\hat{\mathbf{x}}\\| .
 \qquad\blacksquare
 $$
@@ -1103,22 +1103,22 @@ $\\|(-1,1)\\|/\\|(0,2)\\|=0.71$, inside the bound. For an error in the
 right-hand side instead of the matrix, the corresponding bound appears in
 [The Condition Number](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-condition-number).
 
-A backward-stable solver has $\omega\approx u$, and taking $\log_{10}$ of the
+A backward-stable solver has $\omega\approx u$, and taking $\log\_{10}$ of the
 bound gives the rule of thumb
 
 $$
 \textrm{correct digits in } \hat{\mathbf{x}}
-\\;\approx\\; \textrm{digits carried by the format} \\;-\\; \log_{10} \kappa(\mathbf{A}).
+\\;\approx\\; \textrm{digits carried by the format} \\;-\\; \log\_{10} \kappa(\mathbf{A}).
 $$
 
 The rule is a worst case. A matrix with $\kappa=10^3$ can lose three of fp32's
-seven digits. The chapter's running example $\tfrac12(x_1^2+1000x_2^2)$ has
+seven digits. The chapter's running example $\tfrac12(x\_1^2+1000x\_2^2)$ has
 that $\kappa$ and loses none: its matrix is diagonal, and each unknown takes
 one correctly rounded division.
 
 #### Example: The Hilbert Matrix <a id="example-the-hilbert-matrix" name="example-the-hilbert-matrix"></a>
 
-The **Hilbert matrix** $\mathbf H_{ij}=1/(i+j-1)$, $i,j=1,\ldots,n$, has a
+The **Hilbert matrix** $\mathbf H\_{ij}=1/(i+j-1)$, $i,j=1,\ldots,n$, has a
 condition number that grows exponentially with $n$: its rows become nearly
 parallel in the same way as the two lines above. We solve
 $\mathbf H\mathbf x=\mathbf b$ with $\mathbf b=\mathbf H\mathbf 1$, whose
@@ -1191,7 +1191,7 @@ last decimals vary with the LAPACK build; the trend does not.
 #### Conditioning of the Normal Equations <a id="conditioning-of-the-normal-equations" name="conditioning-of-the-normal-equations"></a>
 
 The least-squares problem
-$\min_{\mathbf{w}}\\|\mathbf{A}\mathbf{w}-\mathbf{b}\\|^2$ with
+$\min\_{\mathbf{w}}\\|\mathbf{A}\mathbf{w}-\mathbf{b}\\|^2$ with
 $\mathbf A\in\mathbb R^{n\times d}$ of full column rank is solved by the
 normal equations
 $\mathbf{A}^\top\mathbf{A}\mathbf{w}=\mathbf{A}^\top\mathbf{b}$. This is an
@@ -1208,14 +1208,14 @@ $$
 
 We have seen this before, in the one-pass variance: the convenient formula
 squares the condition number of the problem. By the rule of thumb, the normal
-equations can lose about $2\log_{10}\kappa$ digits. A solve by QR
+equations can lose about $2\log\_{10}\kappa$ digits. A solve by QR
 ($\mathbf A=\mathbf Q\mathbf R$ with orthonormal $\mathbf Q$ and triangular
 $\mathbf R$) or by the SVD works on $\mathbf A$ directly and loses about
-$\log_{10}\kappa$, *when the residual $\mathbf b-\mathbf A\mathbf w$ is
+$\log\_{10}\kappa$, *when the residual $\mathbf b-\mathbf A\mathbf w$ is
 small*. With a large residual the least-squares problem itself is more
 sensitive: its condition number is about $\kappa+\kappa^2\tan\theta$, where
 $\theta$ is the angle between $\mathbf b$ and the column space of $\mathbf A$.
-QR and SVD then lose close to $2\log_{10}\kappa$ digits too, but never more
+QR and SVD then lose close to $2\log\_{10}\kappa$ digits too, but never more
 than the problem forces; the normal equations lose that many whatever the
 residual.
 
@@ -1249,7 +1249,7 @@ for kappa in [1e3, 1e6]:
 At $\kappa(\mathbf A)=10^3$ the normal equations keep about $10$ to $12$
 digits against about $14$ for `lstsq`, and at $10^6$ about $4$ to $6$
 against about $11$ to $13$. The exact digits vary from run to run by a digit
-or two; the gaps scatter around $\log_{10}\kappa$, mostly within a digit of
+or two; the gaps scatter around $\log\_{10}\kappa$, mostly within a digit of
 it. This is why `lstsq` and the pseudoinverse of
 [The Pseudoinverse and Least Squares](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-pseudoinverse) work from the SVD and not from
 $(\mathbf A^\top\mathbf A)^{-1}\mathbf A^\top$.
@@ -1271,58 +1271,58 @@ $\tfrac12\\|\mathbf{A}\mathbf{w}-\mathbf{b}\\|^2+\tfrac\lambda2\\|\mathbf{w}\\|^
 whose minimizer is
 
 $$
-\mathbf{w}_\lambda = (\mathbf{A}^\top\mathbf{A} + \lambda \mathbf{I})^{-1} \mathbf{A}^\top \mathbf{b} ,
+\mathbf{w}\_\lambda = (\mathbf{A}^\top\mathbf{A} + \lambda \mathbf{I})^{-1} \mathbf{A}^\top \mathbf{b} ,
 $$
 
 <p align="right">(35.8.14)</p>
 
 <a id="eq_mdl-opt-ridge-solution" name="eq_mdl-opt-ridge-solution"></a>
 
-the ridge solution of [The Pseudoinverse and Least Squares](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-pseudoinverse). Let $\sigma_1\ge\cdots\ge\sigma_d\ge0$ be the singular values
-of $\mathbf A\in\mathbb R^{n\times d}$, with $\sigma_i=0$ beyond its rank. The
+the ridge solution of [The Pseudoinverse and Least Squares](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-pseudoinverse). Let $\sigma\_1\ge\cdots\ge\sigma\_d\ge0$ be the singular values
+of $\mathbf A\in\mathbb R^{n\times d}$, with $\sigma\_i=0$ beyond its rank. The
 matrix $\mathbf A^\top\mathbf A+\lambda\mathbf I$ has the eigenvectors of
 $\mathbf A^\top\mathbf A$ and the eigenvalues
-$\sigma_i^2+\lambda\ge\lambda\gt 0$. It is therefore positive definite, hence
+$\sigma\_i^2+\lambda\ge\lambda\gt 0$. It is therefore positive definite, hence
 invertible even when $\mathbf A$ is rank deficient, and
 
 $$
 \kappa(\mathbf{A}^\top\mathbf{A} + \lambda\mathbf{I})
-= \frac{\sigma_1^2 + \lambda}{\sigma_d^2 + \lambda} .
+= \frac{\sigma\_1^2 + \lambda}{\sigma\_d^2 + \lambda} .
 $$
 
 <p align="right">(35.8.15)</p>
 
 <a id="eq_mdl-opt-ridge-kappa" name="eq_mdl-opt-ridge-kappa"></a>
 
-Whenever $\sigma_1\gt \sigma_d$ this ratio decreases strictly in $\lambda$ (its
-derivative is $(\sigma_d^2-\sigma_1^2)/(\sigma_d^2+\lambda)^2\lt 0$) and tends to
+Whenever $\sigma\_1\gt \sigma\_d$ this ratio decreases strictly in $\lambda$ (its
+derivative is $(\sigma\_d^2-\sigma\_1^2)/(\sigma\_d^2+\lambda)^2\lt 0$) and tends to
 $1$ as $\lambda\to\infty$. Adding $\lambda$ lifts the floor of the spectrum.
-While $\lambda\ll\sigma_1^2$ it barely moves the ceiling, so $\kappa$ falls
-about in proportion to $1/\lambda$ once $\lambda\gg\sigma_d^2$. The damping
+While $\lambda\ll\sigma\_1^2$ it barely moves the ceiling, so $\kappa$ falls
+about in proportion to $1/\lambda$ once $\lambda\gg\sigma\_d^2$. The damping
 term of second-order optimizers and the jitter added to a kernel matrix in
 Gaussian process regression ([Gaussian Processes](39_chapter_gaussian-processes.md#chap_gp)) are this $\lambda\mathbf I$
 under other names.
 
 The price is a different minimizer. In the present notation, with
-$\mathbf v_i$ the right singular vectors of $\mathbf A$ and
-$\mathbf w_0=\mathbf A^+\mathbf b$ the minimum-norm least-squares solution,
+$\mathbf v\_i$ the right singular vectors of $\mathbf A$ and
+$\mathbf w\_0=\mathbf A^+\mathbf b$ the minimum-norm least-squares solution,
 the filter factors of [The Pseudoinverse and Least Squares](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-pseudoinverse) read
 
 $$
-\mathbf w_\lambda=\sum_{i=1}^d\frac{\sigma_i^2}{\sigma_i^2+\lambda}\\,(\mathbf v_i^\top\mathbf w_0)\\,\mathbf v_i .
+\mathbf w\_\lambda=\sum\_{i=1}^d\frac{\sigma\_i^2}{\sigma\_i^2+\lambda}\\,(\mathbf v\_i^\top\mathbf w\_0)\\,\mathbf v\_i .
 $$
 
 <p align="right">(35.8.16)</p>
 
 <a id="eq_mdl-opt-filter-factors" name="eq_mdl-opt-filter-factors"></a>
 
-Ridge damps most the directions with small $\sigma_i$, and these are the very
+Ridge damps most the directions with small $\sigma\_i$, and these are the very
 directions in which the unregularized solve amplifies data errors by
-$1/\sigma_i$. Figure: Level sets of the least-squares objective before and after adding the… shows the effect on
+$1/\sigma\_i$. Figure: Level sets of the least-squares objective before and after adding the… shows the effect on
 the level sets; each panel is centered on its own minimizer, so the shift of
 the minimizer toward the origin is not drawn.
 
-![Level sets of the least-squares objective before and after adding the ridge term $\tfrac\lambda2\\|\mathbf{w}\\|^2$, drawn for $\kappa=16$ so that both panels stay legible (the running example's $\kappa=1000$ would draw as a line). The penalty lifts every eigenvalue of $\mathbf{A}^\top\mathbf{A}$ by $\lambda$; the semi-axes, proportional to $1/\sqrt{\sigma_i^2+\lambda}$, are long where the curvature is small, and the valley rounds into a bowl. Orange: gradient-descent iterates from the same start at each panel's best fixed step; green arrows: the principal axes, labeled by their curvatures.](img/mdl-opt-conditioning-ellipse.svg)
+![Level sets of the least-squares objective before and after adding the ridge term $\tfrac\lambda2\\|\mathbf{w}\\|^2$, drawn for $\kappa=16$ so that both panels stay legible (the running example's $\kappa=1000$ would draw as a line). The penalty lifts every eigenvalue of $\mathbf{A}^\top\mathbf{A}$ by $\lambda$; the semi-axes, proportional to $1/\sqrt{\sigma\_i^2+\lambda}$, are long where the curvature is small, and the valley rounds into a bowl. Orange: gradient-descent iterates from the same start at each panel's best fixed step; green arrows: the principal axes, labeled by their curvatures.](img/mdl-opt-conditioning-ellipse.svg)
 
 <a id="fig_mdl-opt-conditioning-ellipse" name="fig_mdl-opt-conditioning-ellipse"></a>
 
@@ -1331,7 +1331,7 @@ At the best fixed step, gradient descent on a quadratic with condition number
 $\kappa\gt 1$ contracts the error by $\rho=(\kappa-1)/(\kappa+1)$ per step
 ([Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization)). Started at the origin, where the error is
 $-\mathbf w^\star$, it has relative error
-$\\|\mathbf w_k-\mathbf w^\star\\|/\\|\mathbf w^\star\\|\le\rho^k$ after $k$
+$\\|\mathbf w\_k-\mathbf w^\star\\|/\\|\mathbf w^\star\\|\le\rho^k$ after $k$
 steps, so a tolerance $0\lt \mathrm{tol}\lt 1$ is met within
 
 $$
@@ -1352,7 +1352,7 @@ run in more than two dimensions can finish sooner (Exercise
 
 How many steps does a given $\lambda$ save, and what does it cost? We measure
 both on the running example. Its objective
-$\tfrac12(w_1^2+1000w_2^2)-w_1-1000w_2$ is least squares with
+$\tfrac12(w\_1^2+1000w\_2^2)-w\_1-1000w\_2$ is least squares with
 $\mathbf A^\top\mathbf A=\mathrm{diag}(1,1000)$ and
 $\mathbf A^\top\mathbf b=(1,1000)$. Its minimizer is $(1,1)$, so the ridge
 minimizer displays the two filter factors directly. The function
@@ -1422,14 +1422,14 @@ cross-entropy fail because they pass through values the format cannot hold,
 and the one-pass variance because it subtracts nearly equal large numbers;
 none of their answers is extreme. The max shift, cross-entropy computed from
 logits, and Welford's recursion avoid the detour. The relative condition
-number $\kappa_f=|xf'/f|$ separates a bad algorithm from a hard problem: when
+number $\kappa\_f=|xf'/f|$ separates a bad algorithm from a hard problem: when
 it is small and the computed answer is bad, the algorithm is to blame. For a
 linear system, $\kappa(\mathbf A)$ bounds the forward error by $\kappa$ times
-the backward error, which a residual certifies, so about $\log_{10}\kappa$
+the backward error, which a residual certifies, so about $\log\_{10}\kappa$
 digits are lost, and twice that through the normal equations. Ridge adds
 $\lambda$ to every squared singular value, which lowers $\kappa$ for the solve
 and for gradient descent alike, at the price of shrinking the solution by the
-filter factors $\sigma_i^2/(\sigma_i^2+\lambda)$.
+filter factors $\sigma\_i^2/(\sigma\_i^2+\lambda)$.
 
 ### Exercises <a id="exercises-8" name="exercises-8"></a>
 
@@ -1528,10 +1528,10 @@ filter factors $\sigma_i^2/(\sigma_i^2+\lambda)$.
 
 1. <a id="ex_mdl-numerical-stability-conditioning-stochastic-rounding" name="ex_mdl-numerical-stability-conditioning-stochastic-rounding"></a>[code] **Stochastic rounding.** ● Stochastic rounding
    (Gupta et al., 2015) rounds a real number $x$
-   between adjacent representable values $x_- \lt  x_+$ to $x_+$ with
-   probability $q = (x - x_-)/(x_+ - x_-)$ and to $x_-$ otherwise.
+   between adjacent representable values $x\_- \lt  x\_+$ to $x\_+$ with
+   probability $q = (x - x\_-)/(x\_+ - x\_-)$ and to $x\_-$ otherwise.
     1. Show that the rounded value has expectation $x$ and variance
-       $q(1 - q)\Delta^2 \le \Delta^2/4$, where $\Delta = x_+ - x_-$.
+       $q(1 - q)\Delta^2 \le \Delta^2/4$, where $\Delta = x\_+ - x\_-$.
     1. A bf16 weight starts at $w = 1$ and receives $K = 1000$ updates
        of $-10^{-4}$, each followed by stochastic rounding. The weight stays
        in $[0.5, 1]$, where the bf16 spacing is $\Delta = 2^{-8}$. Show
@@ -1549,8 +1549,8 @@ filter factors $\sigma_i^2/(\sigma_i^2+\lambda)$.
 1. <a id="ex_mdl-numerical-stability-conditioning-exact-subtraction" name="ex_mdl-numerical-stability-conditioning-exact-subtraction"></a>**Exact subtraction.** ● Subtraction can be exact and still return an
    inaccurate difference.
     1. Show that the bound [Eq. 35.8.9](#eq_mdl-opt-cancellation-factor) is
-       attained for suitable $\delta_a$ and $\delta_b$ with
-       $|\delta_a|,|\delta_b|\le u$.
+       attained for suitable $\delta\_a$ and $\delta\_b$ with
+       $|\delta\_a|,|\delta\_b|\le u$.
     1. Prove Sterbenz's lemma (Sterbenz, 1974): if $a$ and $b$ are
        floating-point numbers in the format
        [Eq. 35.8.1](#eq_mdl-opt-float-format) with $b/2 \le a \le 2b$, then
@@ -1564,13 +1564,13 @@ filter factors $\sigma_i^2/(\sigma_i^2+\lambda)$.
        first sub-item covers the error.
 
 1. <a id="ex_mdl-numerical-stability-conditioning-pairwise-merge" name="ex_mdl-numerical-stability-conditioning-pairwise-merge"></a>[code] **Merging running moments.** ● Data-parallel training computes
-   statistics on shards and combines them. Let shard $A$ hold $k_A$ values
-   with mean $m_A$ and centered sum of squares $M_A$, and let shard $B$
-   hold $k_B$ values with $m_B$ and $M_B$.
+   statistics on shards and combines them. Let shard $A$ hold $k\_A$ values
+   with mean $m\_A$ and centered sum of squares $M\_A$, and let shard $B$
+   hold $k\_B$ values with $m\_B$ and $M\_B$.
     1. Derive exact formulas for the mean $m$ and the centered sum of
-       squares $M$ of the union of the two shards in terms of $k_A$, $m_A$,
-       $M_A$, $k_B$, $m_B$, and $M_B$.
-    1. Show that the case $k_B = 1$ is Welford's
+       squares $M$ of the union of the two shards in terms of $k\_A$, $m\_A$,
+       $M\_A$, $k\_B$, $m\_B$, and $M\_B$.
+    1. Show that the case $k\_B = 1$ is Welford's
        recursion [Eq. 35.8.10](#eq_mdl-opt-welford).
     1. Split the $10^5$ samples of the
        `#numerical-stability-conditioning-welford` cell into $2^j$ shards
@@ -1578,16 +1578,16 @@ filter factors $\sigma_i^2/(\sigma_i^2+\lambda)$.
        Compute each shard's statistics with
        Welford's recursion, merge them pairwise in a binary tree, and
        compare the variance with the two-pass reference. Merge the shards a
-       second time by adding their sums $\sum_i x_i$ and $\sum_i x_i^2$ and
+       second time by adding their sums $\sum\_i x\_i$ and $\sum\_i x\_i^2$ and
        applying the one-pass formula. Explain the difference.
 
-1. <a id="ex_mdl-numerical-stability-conditioning-summation-error-growth" name="ex_mdl-numerical-stability-conditioning-summation-error-growth"></a>[code] **Summation error growth.** ● Let $S_n = \sum_{i=1}^n x_i$ and
-   let $\hat S_n$ be its computed value. In-order summation has the
-   worst-case bound $|\hat S_n - S_n| \le (n - 1)\\,u \sum_i |x_i| + O(u^2)$.
+1. <a id="ex_mdl-numerical-stability-conditioning-summation-error-growth" name="ex_mdl-numerical-stability-conditioning-summation-error-growth"></a>[code] **Summation error growth.** ● Let $S\_n = \sum\_{i=1}^n x\_i$ and
+   let $\hat S\_n$ be its computed value. In-order summation has the
+   worst-case bound $|\hat S\_n - S\_n| \le (n - 1)\\,u \sum\_i |x\_i| + O(u^2)$.
     1. For $n = 2^k$, recursive pairwise summation splits the terms into
        two halves, sums each half recursively, and adds the two results.
        Prove that it satisfies
-       $|\hat S_n - S_n| \le u \log_2(n) \sum_i |x_i| + O(u^2)$.
+       $|\hat S\_n - S\_n| \le u \log\_2(n) \sum\_i |x\_i| + O(u^2)$.
     1. For $n \in \\{2^4, 2^8, 2^{12}, 2^{16}, 2^{20}\\}$ uniform random
        numbers in $[0, 1)$ stored as fp32, measure the relative errors of
        in-order summation (`np.cumsum(x)[-1]`), of `np.sum` (a blocked
@@ -1609,38 +1609,38 @@ filter factors $\sigma_i^2/(\sigma_i^2+\lambda)$.
    refinement (Moler, 1967; Carson & Higham, 2018) applies the same split
    to $\mathbf{A}\mathbf{x} = \mathbf{b}$: the $O(n^3)$ factorization runs
    in low precision and only $O(n^2)$ residual work runs in high precision.
-   Starting from an fp32 solution $\mathbf{x}_0$, it repeats
+   Starting from an fp32 solution $\mathbf{x}\_0$, it repeats
    $$
-   \mathbf{r}_k = \mathbf{b} - \mathbf{A}\mathbf{x}_k, \qquad
-   (\mathbf{A} + \Delta\mathbf{A}_k)\\,\mathbf{d}_k = \mathbf{r}_k, \qquad
-   \mathbf{x}_{k+1} = \mathbf{x}_k + \mathbf{d}_k,
+   \mathbf{r}\_k = \mathbf{b} - \mathbf{A}\mathbf{x}\_k, \qquad
+   (\mathbf{A} + \Delta\mathbf{A}\_k)\\,\mathbf{d}\_k = \mathbf{r}\_k, \qquad
+   \mathbf{x}\_{k+1} = \mathbf{x}\_k + \mathbf{d}\_k,
    $$
    where the residual and the update are computed in fp64 and the
-   correction $\mathbf{d}_k$ comes from an fp32 solve.
+   correction $\mathbf{d}\_k$ comes from an fp32 solve.
     1. Model the fp32 solve as backward stable,
-       $\\|\Delta\mathbf{A}_k\\| \le c\\,u_{32}\\,\\|\mathbf{A}\\|$ with
-       $u_{32} = 2^{-24}$ and a moderate constant $c$, and neglect the
+       $\\|\Delta\mathbf{A}\_k\\| \le c\\,u\_{32}\\,\\|\mathbf{A}\\|$ with
+       $u\_{32} = 2^{-24}$ and a moderate constant $c$, and neglect the
        fp64 rounding errors. Show that the error
-       $\mathbf{e}_k = \mathbf{x}_k - \mathbf{x}$ satisfies
-       $\mathbf{e}_{k+1} = (\mathbf{A} + \Delta\mathbf{A}_k)^{-1}
-       \Delta\mathbf{A}_k\\,\mathbf{e}_k$. Derive a contraction factor in
-       terms of $c\\,\kappa(\mathbf{A})\\,u_{32}$, and state when it is below
+       $\mathbf{e}\_k = \mathbf{x}\_k - \mathbf{x}$ satisfies
+       $\mathbf{e}\_{k+1} = (\mathbf{A} + \Delta\mathbf{A}\_k)^{-1}
+       \Delta\mathbf{A}\_k\\,\mathbf{e}\_k$. Derive a contraction factor in
+       terms of $c\\,\kappa(\mathbf{A})\\,u\_{32}$, and state when it is below
        $1$.
     1. Implement the iteration for the Hilbert matrices of the
        `#numerical-stability-conditioning-hilbert` cell with
        $n = 3, \ldots, 10$, using `np.linalg.solve` on fp32 copies of
-       $\mathbf{H}$ and $\mathbf{r}_k$ for the correction. Record the
+       $\mathbf{H}$ and $\mathbf{r}\_k$ for the correction. Record the
        forward error over ten iterations and compare its final value with
        that of an fp64 solve. For which $n$ does refinement reach the
        accuracy of the fp64 solve? For which $n$ does it still converge,
        but too slowly to reach that accuracy within ten iterations? For
        which $n$ does the error grow?
     1. Estimate the measured contraction per iteration for each $n$ and
-       compare it with $\kappa(\mathbf{H})\\,u_{32}$ and with the spectral
+       compare it with $\kappa(\mathbf{H})\\,u\_{32}$ and with the spectral
        radius of $\mathbf{I} - \hat{\mathbf{H}}^{-1}\mathbf{H}$, where
        $\hat{\mathbf{H}}$ is the fp32 copy of $\mathbf{H}$ and the
        inverse is applied in fp64. Which perturbation dominates
-       $\Delta\mathbf{A}_k$ in this experiment, and how pessimistic is the
+       $\Delta\mathbf{A}\_k$ in this experiment, and how pessimistic is the
        bound of the first sub-item?
 
 [Discussions](https://d2l.discourse.group/t/36832)
@@ -1683,8 +1683,8 @@ Consider minimizing a quadratic $f = \tfrac12\mathbf{x}^\top\mathbf{A}\mathbf{x}
 whose eigenvalues lie in $[\mu, L]$ and whose minimizer is $\mathbf{0}$. Any
 first-order method whose $k$-th step stays inside the span of the gradients
 seen so far produces an iterate of the form
-$\mathbf{x}_k = p_k(\mathbf{A})\mathbf{x}_0$, where $p_k$ is a polynomial of
-degree at most $k$ satisfying $p_k(0) = 1$. Viewed this way, designing a fast
+$\mathbf{x}\_k = p\_k(\mathbf{A})\mathbf{x}\_0$, where $p\_k$ is a polynomial of
+degree at most $k$ satisfying $p\_k(0) = 1$. Viewed this way, designing a fast
 gradient method on quadratics is equivalent to choosing a polynomial that is
 as small as possible across the interval $[\mu, L]$. The polynomial that
 achieves the smallest maximum over the whole interval is a scaled Chebyshev
@@ -1696,7 +1696,7 @@ large compared with $k$, the eigenvalues can spread across the entire
 interval, so no method in this family can beat that worst-case rate. The
 conjugate gradient method does even better in practice: at every step it
 automatically finds the polynomial that minimizes $f$ for the *actual*
-matrix $\mathbf{A}$ and starting point $\mathbf{x}_0$, without ever needing
+matrix $\mathbf{A}$ and starting point $\mathbf{x}\_0$, without ever needing
 to know $\mu$ or $L$, and in exact arithmetic it terminates after at most
 $d$ steps. Nocedal & Wright (2006) (ch. 5) derive both the standard
 method and its preconditioned variant.
@@ -1768,8 +1768,8 @@ $\mathbf{F} = \mathbb{E}[\nabla\log p\\,\nabla\log p^\top]$, where the
 expectation draws labels from the model's own predictive distribution
 (Amari, 1998; Martens & Grosse, 2015). For standard losses like softmax
 cross-entropy and squared error, $\mathbf{F}$ coincides with the
-Gauss–Newton matrix $\mathbf{J}^\top\mathbf{H}_{\mathrm{out}}\mathbf{J}$,
-where $\mathbf{H}_{\mathrm{out}}$ is the Hessian of the loss with respect to
+Gauss–Newton matrix $\mathbf{J}^\top\mathbf{H}\_{\mathrm{out}}\mathbf{J}$,
+where $\mathbf{H}\_{\mathrm{out}}$ is the Hessian of the loss with respect to
 the network's output. More generally, this identity holds whenever the
 network output parameterizes the natural parameter of an exponential-family
 likelihood ([Section 36.4](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#sec_mdl-exponential-family)). A common pitfall in
@@ -1789,10 +1789,10 @@ nonnegative and sum to one and multiplicative updates are far more natural.
 Mirror descent adapts the geometry of gradient descent by replacing the
 squared distance $\tfrac12\\|\mathbf{x} - \mathbf{y}\\|^2$ in the proximal
 form of the gradient step with a Bregman divergence
-$D_\phi(\mathbf{x}, \mathbf{y}) = \phi(\mathbf{x}) - \phi(\mathbf{y}) - \nabla\phi(\mathbf{y})^\top(\mathbf{x} - \mathbf{y})$
+$D\_\phi(\mathbf{x}, \mathbf{y}) = \phi(\mathbf{x}) - \phi(\mathbf{y}) - \nabla\phi(\mathbf{y})^\top(\mathbf{x} - \mathbf{y})$
 (Nemirovski & Yudin, 1983; Beck & Teboulle, 2003). Choosing $\phi$ to be the
 negative entropy turns the update into the exponentiated gradient rule
-$x_i \leftarrow x_i e^{-\eta g_i} / \sum_j x_j e^{-\eta g_j}$. When
+$x\_i \leftarrow x\_i e^{-\eta g\_i} / \sum\_j x\_j e^{-\eta g\_j}$. When
 gradients are bounded coordinatewise, this choice improves the regret
 defined in [Per-Coordinate Step Sizes](32_chapter_mdl-optimization-05-adaptive-methods.md#subsec_mdl-per-coordinate) on the $d$-dimensional
 simplex from the $\sqrt{d}$ scaling of projected gradient descent to a much
@@ -1826,11 +1826,11 @@ quadratic programs, which sit inside a standard nested hierarchy of convex
 optimization classes: linear programs, quadratic programs, second-order cone
 programs, and semidefinite programs. Modern interior-point methods solve all
 of these classes to high accuracy in polynomial time. Rather than handling
-the inequalities $g_i(\mathbf{x}) \le 0$ directly, they add a smooth
-logarithmic barrier $-\tfrac1s\sum_i \log(-g_i(\mathbf{x}))$ to the
+the inequalities $g\_i(\mathbf{x}) \le 0$ directly, they add a smooth
+logarithmic barrier $-\tfrac1s\sum\_i \log(-g\_i(\mathbf{x}))$ to the
 objective and track the unconstrained minimizers as $s$ grows, tracing out
 the *central path* toward the boundary. At each point along this path, the
-quantities $-1/(s\\,g_i(\mathbf{x}))$ automatically form dual-feasible
+quantities $-1/(s\\,g\_i(\mathbf{x}))$ automatically form dual-feasible
 multipliers, certifying a duality gap of $m/s$ for $m$ constraints. This
 gives an automated version of the optimality certificates we built by hand in
 [Section 35.7](32_chapter_mdl-optimization-07-duality.md#sec_mdl-lagrangian-duality)
@@ -1841,9 +1841,9 @@ gives an automated version of the optimality certificates we built by hand in
 The proximal gradient steps of [Soft-Thresholding and the Proximal Operator](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-proximal-operators)
 handle a smooth loss plus a single simple nonsmooth penalty. Many structured
 problems instead have the composite form
-$\min_{\mathbf{x}} f(\mathbf{x}) + h(\mathbf{A}\mathbf{x})$, where both
+$\min\_{\mathbf{x}} f(\mathbf{x}) + h(\mathbf{A}\mathbf{x})$, where both
 terms are convex and possibly nonsmooth; its Fenchel dual is
-$\max_{\mathbf{y}} -f^\ast(-\mathbf{A}^\top\mathbf{y}) - h^\ast(\mathbf{y})$
+$\max\_{\mathbf{y}} -f^\ast(-\mathbf{A}^\top\mathbf{y}) - h^\ast(\mathbf{y})$
 (Rockafellar, 1970). To decouple the two terms so each can be handled
 separately, we introduce an auxiliary variable $\mathbf{z} = \mathbf{A}\mathbf{x}$
 and add a quadratic penalty $\tfrac{\tau}{2}\\|\mathbf{A}\mathbf{x} - \mathbf{z}\\|^2$
@@ -1859,21 +1859,21 @@ operators for common regularizers and constraints.
 #### The Frank–Wolfe Method <a id="the-frankwolfe-method" name="the-frankwolfe-method"></a>
 
 Projected gradient descent requires projecting onto the constraint set at
-every iteration. That is effortless for a box or an $\ell_2$ ball, but on a
+every iteration. That is effortless for a box or an $\ell\_2$ ball, but on a
 nuclear-norm ball (matrices whose singular values sum to at most a given
 bound) a single projection costs a full SVD. The Frank–Wolfe method
 (Frank & Wolfe, 1956) avoids projection altogether by minimizing a linear
 approximation of the objective over the constraint set instead: it finds
-$\mathbf{s}_k = \mathrm{argmin}_{\mathbf{s} \in C} \nabla f(\mathbf{x}_k)^\top\mathbf{s}$
+$\mathbf{s}\_k = \mathrm{argmin}\_{\mathbf{s} \in C} \nabla f(\mathbf{x}\_k)^\top\mathbf{s}$
 and takes a convex combination
-$\mathbf{x}_{k+1} = (1 - \gamma_k)\mathbf{x}_k + \gamma_k\mathbf{s}_k$
-with step size $\gamma_k = 2/(k + 2)$. On the nuclear-norm ball this linear
+$\mathbf{x}\_{k+1} = (1 - \gamma\_k)\mathbf{x}\_k + \gamma\_k\mathbf{s}\_k$
+with step size $\gamma\_k = 2/(k + 2)$. On the nuclear-norm ball this linear
 subproblem needs only the top singular vector pair of the gradient, and on
 the probability simplex it reduces to finding the single smallest
 coordinate. The method converges at rate $O(LD^2/k)$ on a set of diameter
 $D$, and as a bonus the quantity
-$\nabla f(\mathbf{x}_k)^\top(\mathbf{x}_k - \mathbf{s}_k)$ provides an
-upper bound on $f(\mathbf{x}_k) - f^\star$ at every step with no extra
+$\nabla f(\mathbf{x}\_k)^\top(\mathbf{x}\_k - \mathbf{s}\_k)$ provides an
+upper bound on $f(\mathbf{x}\_k) - f^\star$ at every step with no extra
 computation (Jaggi, 2013).
 
 ### Floating Point <a id="floating-point" name="floating-point"></a>
@@ -1899,11 +1899,11 @@ additions all round in the same direction.
 In [Conditioning](#subsec_mdl-conditioning-revisited), we noted that LU
 factorization with partial pivoting is backward stable in practice. Strictly
 speaking, its backward error is bounded by a low-degree polynomial in $n$
-times $\rho_n u$, where the *growth factor* $\rho_n$ measures the ratio of
+times $\rho\_n u$, where the *growth factor* $\rho\_n$ measures the ratio of
 the largest intermediate entry created during elimination to the largest
 entry of $\mathbf{A}$. In the worst case, Wilkinson's famous pathological
-matrix drives $\rho_n$ all the way to $2^{n-1}$. Yet for almost every matrix
-encountered in real computations $\rho_n$ remains modest, and if you need an
+matrix drives $\rho\_n$ all the way to $2^{n-1}$. Yet for almost every matrix
+encountered in real computations $\rho\_n$ remains modest, and if you need an
 ironclad guarantee, QR factorization eliminates exponential growth
 altogether at roughly twice the arithmetic cost
 (Higham, 2002; Trefethen & Bau, 1997). To recover high accuracy without

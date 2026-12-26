@@ -727,7 +727,7 @@ $(m - 1)/T$, or with certainty once $m - 1 \geq T$. Counting every document
 by its tokens, the share of tokens in cut documents is
 
 $$
-f_{\textrm{cut}}(T) = \frac{\mathbb{E}\left[m \min\left(1, \frac{m - 1}{T}\right)\right]}{\mathbb{E}[m]},
+f\_{\textrm{cut}}(T) = \frac{\mathbb{E}\left[m \min\left(1, \frac{m - 1}{T}\right)\right]}{\mathbb{E}[m]},
 $$
 
 <p align="right">(21.1.1)</p>
@@ -802,28 +802,28 @@ costs nothing.
 What the loss of a step should be is not in doubt. It is the sum of the
 losses of all valid targets of the step, divided by their number $n$, so that
 every target has the weight $1/n$ however the step was divided. Suppose that
-micro-batch $k$ has $n_k$ valid targets with mean loss $\bar\ell_k$. The
+micro-batch $k$ has $n\_k$ valid targets with mean loss $\bar\ell\_k$. The
 *token-weighted loss* is
 
 $$
-\ell = \frac{\sum_k n_k \bar\ell_k}{\sum_k n_k}
-= \frac{\mathbb{E}_k[n_k \bar\ell_k]}{\bar n}
-\quad \textrm{with} \quad \bar n = \mathbb{E}_k[n_k].
+\ell = \frac{\sum\_k n\_k \bar\ell\_k}{\sum\_k n\_k}
+= \frac{\mathbb{E}\_k[n\_k \bar\ell\_k]}{\bar n}
+\quad \textrm{with} \quad \bar n = \mathbb{E}\_k[n\_k].
 $$
 
-Here $\mathbb{E}_k$ stands for a plain average over the micro-batches of one
+Here $\mathbb{E}\_k$ stands for a plain average over the micro-batches of one
 step. Nothing is random: the second form only divides the numerator and the
 denominator by the number of micro-batches, and we will need it in a moment.
 
 The convenient alternative lets each micro-batch report its own mean and
-averages the reports, $\tilde\ell = \mathbb{E}_k[\bar\ell_k]$. This is the
+averages the reports, $\tilde\ell = \mathbb{E}\_k[\bar\ell\_k]$. This is the
 recipe of [Gradient Accumulation](19_chapter_computational-performance.md#subsec_mp-accumulation), and it is correct when all
-$n_k$ are equal. How far apart are the two otherwise? The weights
-$w_k = n_k/\bar n$ average to one, and $\ell = \mathbb{E}_k[w_k \bar\ell_k]$.
+$n\_k$ are equal. How far apart are the two otherwise? The weights
+$w\_k = n\_k/\bar n$ average to one, and $\ell = \mathbb{E}\_k[w\_k \bar\ell\_k]$.
 The mean of a product is the product of the means plus the covariance, so
 
 $$
-\tilde\ell - \ell = -\textrm{Cov}_k\left(\frac{n_k}{\bar n}, \bar\ell_k\right).
+\tilde\ell - \ell = -\textrm{Cov}\_k\left(\frac{n\_k}{\bar n}, \bar\ell\_k\right).
 $$
 
 <p align="right">(21.1.2)</p>
@@ -1150,12 +1150,12 @@ averaged gradient belongs to a mean of means over the ranks, and
 
 The repair takes one more allreduce, of a single integer per rank. Before the
 backward pass the ranks add up their counts to the global count $n$. Let
-$s_r$ be the summed loss of rank $r$ and $R$ the number of ranks. Each rank
-backpropagates $R s_r / n$, and the average that DDP takes over the ranks
+$s\_r$ be the summed loss of rank $r$ and $R$ the number of ranks. Each rank
+backpropagates $R s\_r / n$, and the average that DDP takes over the ranks
 gives
 
 $$
-\frac{1}{R} \sum_{r} \nabla \frac{R\\, s_r}{n} = \nabla \frac{\sum_r s_r}{n}.
+\frac{1}{R} \sum\_{r} \nabla \frac{R\\, s\_r}{n} = \nabla \frac{\sum\_r s\_r}{n}.
 $$
 
 The factor $R$ cancels against the average, and what remains is the gradient
@@ -1431,8 +1431,8 @@ of the uniform share of its attention on other documents.
 1. <a id="ex_lm_data_path-weights" name="ex_lm_data_path-weights"></a>**Token weights and sequence weights.**
     1. Show that the gradient of the token-weighted loss with respect to the
        logits of one valid target is
-       $(\textrm{softmax}(\mathbf{z}) - \mathbf{e}_y)/n$, where
-       $\mathbf{e}_y$ is the one-hot vector of the target and $n$ the number
+       $(\textrm{softmax}(\mathbf{z}) - \mathbf{e}\_y)/n$, where
+       $\mathbf{e}\_y$ is the one-hot vector of the target and $n$ the number
        of valid targets of the step.
     1. A batch holds two rows, one with 1,000 valid targets and one with 10.
        A loss function averages within each row first and then over the two
@@ -1641,7 +1641,7 @@ The reference model is a decoder of the kind that
 blocks with RMSNorm, rotary positions, SwiGLU feed-forward layers, and
 grouped-query attention, in which several query heads share one key head and
 one value head. It has $L = 18$ blocks of width $d = 768$. Each block has
-$H = 12$ query heads of width $d_h = 64$, which share $H_{kv} = 4$ key-value
+$H = 12$ query heads of width $d\_h = 64$, which share $H\_{kv} = 4$ key-value
 heads, and a feed-forward layer of width $f = 2{,}048$. The vocabulary is
 that of the reference tokenizer of [The Reference Tokenizer and Its Shards](24_chapter_lm-03-data.md#subsec_lm_tok_reference),
 $V = 32{,}768$ tokens, and the input embedding and the output layer share one
@@ -1779,14 +1779,14 @@ run. The rows `r2_short` and `fp8` are not used in this section.
 How many parameters is that? Counting them term by term is the first
 prediction of the section, and the easiest to check. In each block, the
 query projection and the output projection of attention are matrices of
-size $d \times Hd_h$, and the key and value projections are
-$d \times H_{kv}d_h$. SwiGLU has three matrices of size $d \times f$, and
+size $d \times Hd\_h$, and the key and value projections are
+$d \times H\_{kv}d\_h$. SwiGLU has three matrices of size $d \times f$, and
 each of the two RMSNorms of a block has a gain vector with $d$ entries. No
 layer has a bias. The tied embedding is counted once, and the final RMSNorm
 adds another $d$:
 
 $$
-N = L\left(2dHd_h + 2dH_{kv}d_h + 3df + 2d\right) + Vd + d.
+N = L\left(2dHd\_h + 2dH\_{kv}d\_h + 3df + 2d\right) + Vd + d.
 $$
 
 <p align="right">(21.2.1)</p>
@@ -1831,15 +1831,15 @@ $6N$ floating-point operations (FLOPs) per token of training: a matrix with
 $n$ weights costs $2n$ operations per token in the forward pass and $4n$ in
 the backward pass. Two refinements make the count exact enough to compare
 with a machine. Only matrices that multiply cost anything, so we replace $N$
-by $N_{\textrm{mm}}$, the parameters of the block matrices and of the output
+by $N\_{\textrm{mm}}$, the parameters of the block matrices and of the output
 layer, which leaves out the gains. And attention computes scores. For each
-token and block, $H$ heads form $T$ inner products of width $d_h$ with the
-keys and then a weighted sum of $T$ values. That is $4Hd_hT$ operations in
+token and block, $H$ heads form $T$ inner products of width $d\_h$ with the
+keys and then a weighted sum of $T$ values. That is $4Hd\_hT$ operations in
 the forward pass and three times as many in training, so the training FLOPs
 per token are
 
 $$
-F = 6N_{\textrm{mm}} + 12LHd_hT.
+F = 6N\_{\textrm{mm}} + 12LHd\_hT.
 $$
 
 <p align="right">(21.2.2)</p>
@@ -1847,7 +1847,7 @@ $$
 <a id="eq_lm_ref_flops" name="eq_lm_ref_flops"></a>
 
 The embedding matrix shows that parameters and FLOPs are different things.
-It enters $N$ once and $N_{\textrm{mm}}$ once, but for different reasons. As
+It enters $N$ once and $N\_{\textrm{mm}}$ once, but for different reasons. As
 the input embedding it is a table lookup and costs no arithmetic. As the
 output layer it is a matrix product with all $V$ rows, the single largest
 product of the model.
@@ -1950,7 +1950,7 @@ on average, and a sum of $V$ exponentials of normal variables is close to
 $V$ times their mean, $e^{d\sigma^2/2}$. Hence
 
 $$
-\ell_0 \approx \ln V + \frac{d\sigma^2}{2} = 10.40 + 0.15 = 10.55.
+\ell\_0 \approx \ln V + \frac{d\sigma^2}{2} = 10.40 + 0.15 = 10.55.
 $$
 
 The first term is the loss of a uniform guess over the vocabulary. The
@@ -2064,7 +2064,7 @@ of one large batch. The function below receives this count as `n_valid`.
 Beyond the accumulation, three things in the step are worth a remark. The
 loss includes the z-loss of Chowdhery (2022), a penalty of
 $10^{-4}(\ln Z)^2$ on the logarithm of the normalizer
-$Z = \sum_w e^{o_w}$ of the output softmax over the logits $o_w$. The
+$Z = \sum\_w e^{o\_w}$ of the output softmax over the logits $o\_w$. The
 penalty keeps the output logits from drifting as a whole
 ([Clipping Under AdamW and Operational Spike Recovery](15_chapter_optimization-03-batch-size.md#subsec_practice-spikes)), and the step returns the mean of
 $\ln Z$ so that the drift can be watched. The gradient norm is recorded
@@ -2378,14 +2378,14 @@ root of a running mean of its square. Suppose that the gradient of a
 coordinate is pure noise: independent from step to step, with mean zero and
 a fixed variance. The denominator is then close to the standard deviation
 of the gradient. The numerator averages past gradients with weights
-$(1-\beta_1)\beta_1^k$, and the variance of such an average is the variance
+$(1-\beta\_1)\beta\_1^k$, and the variance of such an average is the variance
 of the gradient times
-$(1-\beta_1)^2\sum_k \beta_1^{2k} = (1-\beta_1)/(1+\beta_1)$. Measured in
+$(1-\beta\_1)^2\sum\_k \beta\_1^{2k} = (1-\beta\_1)/(1+\beta\_1)$. Measured in
 units of the learning rate, the update of a coordinate whose gradient is
 noise therefore has the RMS
 
 $$
-\sqrt{\frac{1-\beta_1}{1+\beta_1}} = 0.229 \quad \textrm{for } \beta_1 = 0.9.
+\sqrt{\frac{1-\beta\_1}{1+\beta\_1}} = 0.229 \quad \textrm{for } \beta\_1 = 0.9.
 $$
 
 We call 0.229 the *noise value*. At the other extreme, a gradient that
@@ -2901,20 +2901,20 @@ An *attention logit* is a score that enters the softmax of attention. For a
 query at position $i$ and a key at position $j$ of one head it is
 
 $$
-s_{ij} = \frac{\mathbf{x}_i \mathbf{W}_Q \mathbf{W}_K^\top \mathbf{x}_j^\top}{\sqrt{d_h}},
+s\_{ij} = \frac{\mathbf{x}\_i \mathbf{W}\_Q \mathbf{W}\_K^\top \mathbf{x}\_j^\top}{\sqrt{d\_h}},
 $$
 
-where the row vectors $\mathbf{x}_i$ and $\mathbf{x}_j$ are the normalized
-inputs of the block and $\mathbf{W}_Q, \mathbf{W}_K \in \mathbb{R}^{d \times d_h}$
+where the row vectors $\mathbf{x}\_i$ and $\mathbf{x}\_j$ are the normalized
+inputs of the block and $\mathbf{W}\_Q, \mathbf{W}\_K \in \mathbb{R}^{d \times d\_h}$
 project them to the head. (Rotary positions rotate queries and keys and
-change no length, so we leave them out.) How large can $s_{ij}$ become?
+change no length, so we leave them out.) How large can $s\_{ij}$ become?
 RMSNorm gives every input a length of at most $g\sqrt{d}$, where $g$ is the
 largest entry of its gain. A matrix stretches a vector by at most its
-largest singular value, the spectral norm $\\|\mathbf{W}\\|_2$. The
+largest singular value, the spectral norm $\\|\mathbf{W}\\|\_2$. The
 Cauchy–Schwarz inequality then gives
 
 $$
-|s_{ij}| \le \frac{g^2 d\\, \\|\mathbf{W}_Q\\|_2\\, \\|\mathbf{W}_K\\|_2}{\sqrt{d_h}}.
+|s\_{ij}| \le \frac{g^2 d\\, \\|\mathbf{W}\_Q\\|\_2\\, \\|\mathbf{W}\_K\\|\_2}{\sqrt{d\_h}}.
 $$
 
 <p align="right">(21.2.3)</p>
@@ -2932,8 +2932,8 @@ single key.
 
 QK-norm ([Query--Key Normalization (QK-Norm)](17_chapter_transformers-01-the-transformer-block.md#subsec_qk-norm)) removes the dependence on the weights.
 It normalizes every query and every key to unit RMS and multiplies them by
-learned gains $\mathbf{g}_q$ and $\mathbf{g}_k$, so that
-$|s_{ij}| \le \sqrt{d_h}\\,\\|\mathbf{g}_q\\|_\infty \\|\mathbf{g}_k\\|_\infty$
+learned gains $\mathbf{g}\_q$ and $\mathbf{g}\_k$, so that
+$|s\_{ij}| \le \sqrt{d\_h}\\,\\|\mathbf{g}\_q\\|\_\infty \\|\mathbf{g}\_k\\|\_\infty$
 however large the projections become. The cell samples $10^5$ pairs of
 random inputs for both cases. For QK-norm it also multiplies the inputs by
 1,000.
@@ -2969,8 +2969,8 @@ print(f'with QK-norm, inputs scaled by 1e3: largest |s| '
 
 Both bounds hold, and neither is close. Random inputs reach 42 where 640 is
 allowed. The bound is attained only when a query lies along the direction
-that $\mathbf{W}_Q$ stretches most, a key along the corresponding direction
-of $\mathbf{W}_K$, and the two projections are parallel. Random vectors do
+that $\mathbf{W}\_Q$ stretches most, a key along the corresponding direction
+of $\mathbf{W}\_K$, and the two projections are parallel. Random vectors do
 none of this. Training can do all of it, and it is rewarded for doing so
 whenever a head gains from attending sharply. The bound says what the
 weights permit. Why should the weights grow?
@@ -2995,15 +2995,15 @@ the same gradient moves it. This is a positive feedback, and it is built
 into every product of two trained matrices.
 
 For matrices the same computation goes through with transposes. Write
-$\mathbf{M} = \mathbf{W}_Q\mathbf{W}_K^\top$ for the product on which the
+$\mathbf{M} = \mathbf{W}\_Q\mathbf{W}\_K^\top$ for the product on which the
 logits depend and $\mathbf{G} = \partial\ell/\partial\mathbf{M}$. Then
-$\dot{\mathbf{W}}_Q = -\mathbf{G}\mathbf{W}_K$ and
-$\dot{\mathbf{W}}_K = -\mathbf{G}^\top\mathbf{W}_Q$, and
+$\dot{\mathbf{W}}\_Q = -\mathbf{G}\mathbf{W}\_K$ and
+$\dot{\mathbf{W}}\_K = -\mathbf{G}^\top\mathbf{W}\_Q$, and
 
 $$
-\mathbf{W}_Q^\top\mathbf{W}_Q - \mathbf{W}_K^\top\mathbf{W}_K = \textrm{const},
+\mathbf{W}\_Q^\top\mathbf{W}\_Q - \mathbf{W}\_K^\top\mathbf{W}\_K = \textrm{const},
 \qquad
-\dot{\mathbf{M}} = -\mathbf{G}\\,\mathbf{W}_K\mathbf{W}_K^\top - \mathbf{W}_Q\mathbf{W}_Q^\top\\,\mathbf{G}.
+\dot{\mathbf{M}} = -\mathbf{G}\\,\mathbf{W}\_K\mathbf{W}\_K^\top - \mathbf{W}\_Q\mathbf{W}\_Q^\top\\,\mathbf{G}.
 $$
 
 <p align="right">(21.2.4)</p>
@@ -3013,7 +3013,7 @@ $$
 The first equation is a conservation law: whatever training does to the
 size of the query projection, it does to the key projection too. The second
 is the feedback: the product moves at a rate set by
-$\mathbf{W}_Q\mathbf{W}_Q^\top$ and $\mathbf{W}_K\mathbf{W}_K^\top$, which
+$\mathbf{W}\_Q\mathbf{W}\_Q^\top$ and $\mathbf{W}\_K\mathbf{W}\_K^\top$, which
 grow as the product grows. The derivation assumes plain gradient descent
 with a small step and no weight decay, and we should say what survives
 without these assumptions. Under AdamW the difference is no longer
@@ -3041,8 +3041,8 @@ print(f'relative drift of W_Qᵀ W_Q − W_Kᵀ W_K: {drift:.1e} (W_Qᵀ W_Q '
       f'itself moved {moved_q:.0%})')
 ```
 
-The matrix $\mathbf{W}_Q^\top\mathbf{W}_Q$ changes by 68% during training.
-Its difference with $\mathbf{W}_K^\top\mathbf{W}_K$ changes by one part in
+The matrix $\mathbf{W}\_Q^\top\mathbf{W}\_Q$ changes by 68% during training.
+Its difference with $\mathbf{W}\_K^\top\mathbf{W}\_K$ changes by one part in
 a thousand, the error of taking finite steps.
 
 #### Monitors and Remedies <a id="monitors-and-remedies" name="monitors-and-remedies"></a>
@@ -3762,22 +3762,22 @@ it. The reference run met no such batch, as we saw: its worst gradient was
 
 Let us compute the step. Suppose that the gradient of a coordinate jumps to
 a value far above its history. The running mean of the gradient takes up
-the fraction $1 - \beta_1$ of the new value, the running mean of the square
-takes up the fraction $1 - \beta_2$ of its square, and the history is
+the fraction $1 - \beta\_1$ of the new value, the running mean of the square
+takes up the fraction $1 - \beta\_2$ of its square, and the history is
 negligible in both. The update is the ratio of the first to the root of
 the second,
 
 $$
-\frac{1-\beta_1}{\sqrt{1-\beta_2}} \textrm{ learning rates},
+\frac{1-\beta\_1}{\sqrt{1-\beta\_2}} \textrm{ learning rates},
 $$
 
-which is 0.45 for $\beta_2 = 0.95$ and 3.2 for $\beta_2 = 0.999$. (At step
+which is 0.45 for $\beta\_2 = 0.95$ and 3.2 for $\beta\_2 = 0.999$. (At step
 300, where the bias correction of the second moment is still at work, the
 latter is 1.6.) The size of the bad gradient has cancelled. Every
 coordinate moves by a fixed multiple of the learning rate in the direction
 that the bad batch dictates. Compare this with an ordinary step, 0.23
 learning rates in a direction that is mostly noise. Here is the simplest
-reason why language models are trained with $\beta_2 = 0.95$ and not with
+reason why language models are trained with $\beta\_2 = 0.95$ and not with
 Adam's default of 0.999: with a short memory for the squared gradient, the
 denominator catches up with a sudden gradient within the same step.
 
@@ -3789,7 +3789,7 @@ losses, the *excess loss*, is the effect of the one batch.
 
 Four things are varied, as the tuple `ARMS` in the cell lists them:
 
-- $\beta_2$, 0.95 or 0.999, each on a model that was trained with that
+- $\beta\_2$, 0.95 or 0.999, each on a model that was trained with that
   value up to the saved state;
 - the state from which the replay starts: step 76 (the end of warmup), step
   250, or step 1,297 (the end of the stable phase);
@@ -3863,13 +3863,13 @@ means that it did not within the window. Take the numbers without clipping
 first.
 
 A batch of noise is expensive, and more so under a long memory. The random
-batch costs about 0.6 nats at its peak with $\beta_2 = 0.95$ and about 2
+batch costs about 0.6 nats at its peak with $\beta\_2 = 0.95$ and about 2
 nats with 0.999, where the first step is three and a half times as large.
 In neither case has the loss returned to that of the ordinary replay after
 100 steps. The plot shows the excess falling quickly at first and then
 levelling off far above the floor: a model does not forget one bad step in
 a hundred good ones. An exercise asks where the damage is kept. (The two
-values of $\beta_2$ come from two different training runs, so this compares
+values of $\beta\_2$ come from two different training runs, so this compares
 two models and is not a paired difference. Its direction agrees with the
 computation.)
 
@@ -3888,20 +3888,20 @@ to be a gradient event of its own.
 
 Now the numbers with clipping. Clipping reduced the summed excess in every
 row that had a real excess, by a factor of two to six at
-$\beta_2 = 0.95$ and by a factor of about sixty for the random batch at
+$\beta\_2 = 0.95$ and by a factor of about sixty for the random batch at
 0.999. For the peak there is a natural prediction: clipping a gradient of
 norm $n \gt  1$ to norm 1 should cut the damage by the factor $n$. The table
 prints the norm relative to the median and not $n$ itself, so we quote the
-factors from the recorded norms. At $\beta_2 = 0.999$ the prediction holds.
+factors from the recorded norms. At $\beta\_2 = 0.999$ the prediction holds.
 The gradient of the random batch was scaled down 24-fold and its peak falls
 26-fold, and for the n-gram batch both factors are 1.8. At
-$\beta_2 = 0.95$ it does not hold. The gradient of the random batch was
+$\beta\_2 = 0.95$ it does not hold. The gradient of the random batch was
 scaled down 14-fold and its peak falls fourfold. With sixty-four bad
 sequences the factors are 17 and 1.7, and the peak of the batch with eight
 bad sequences does not fall at all.
 
 A likely reason is the computation above. With
-$\beta_2 = 0.95$ a single step puts 5% of the squared bad gradient into the
+$\beta\_2 = 0.95$ a single step puts 5% of the squared bad gradient into the
 second moment, which is enough for the denominator to follow the scale of
 the gradient. The update then hardly depends on that scale, and scaling
 the gradient down changes little. With 0.999 the fraction is 0.1%, the
@@ -4039,9 +4039,9 @@ memory for the squared gradient, clipping and clean data help.
     1. Show that every logit of the head is multiplied by $\tau/S$ for any
        $\alpha$.
     1. What does the clip do to
-       $\mathbf{W}_Q^\top\mathbf{W}_Q - \mathbf{W}_K^\top\mathbf{W}_K$ of
+       $\mathbf{W}\_Q^\top\mathbf{W}\_Q - \mathbf{W}\_K^\top\mathbf{W}\_K$ of
        the head? For which $\alpha$ does a head with
-       $\mathbf{W}_Q^\top\mathbf{W}_Q = \mathbf{W}_K^\top\mathbf{W}_K$ keep
+       $\mathbf{W}\_Q^\top\mathbf{W}\_Q = \mathbf{W}\_K^\top\mathbf{W}\_K$ keep
        this property?
     1. After the clip the largest logit on the monitored sequence is
        $\tau$. Does [Eq. 21.2.3](#eq_lm_ref_logit_bound) now bound the logits of
@@ -4051,13 +4051,13 @@ memory for the squared gradient, clipping and clean data help.
 1. **Adam after one large gradient.** Assume that the gradient of a
    coordinate at step $t$ is so large that the history of both moments is
    negligible, and that all later gradients are negligible.
-    1. Derive the update $(1-\beta_1)/\sqrt{1-\beta_2}$ in units of the
+    1. Derive the update $(1-\beta\_1)/\sqrt{1-\beta\_2}$ in units of the
        learning rate, and show that the bias correction of the second
-       moment turns the 3.2 of $\beta_2 = 0.999$ into 1.6 at $t = 300$.
+       moment turns the 3.2 of $\beta\_2 = 0.999$ into 1.6 at $t = 300$.
     1. Show that $k$ steps later the update is smaller by the factor
-       $(\beta_1/\sqrt{\beta_2})^k$. After how many steps has it fallen
-       below the noise value 0.229 for $\beta_2 = 0.95$, and for
-       $\beta_2 = 0.999$ at $t = 300$?
+       $(\beta\_1/\sqrt{\beta\_2})^k$. After how many steps has it fallen
+       below the noise value 0.229 for $\beta\_2 = 0.95$, and for
+       $\beta\_2 = 0.999$ at $t = 300$?
     1. The measured excess loss lasts for more than 100 steps. Where is the
        damage stored, if not in the state of the optimizer?
 
@@ -4075,7 +4075,7 @@ memory for the squared gradient, clipping and clean data help.
     1. Suppose that the gradients of a coordinate have mean zero, a fixed
        variance, and a correlation of $\rho^{k}$ between two steps that lie
        $k$ apart, with $-1 \lt  \rho \lt  1$. Show that the update RMS is
-       $\sqrt{(1-\beta_1)(1+\beta_1\rho)/((1+\beta_1)(1-\beta_1\rho))}$
+       $\sqrt{(1-\beta\_1)(1+\beta\_1\rho)/((1+\beta\_1)(1-\beta\_1\rho))}$
        learning rates. Which $\rho$ would account for the 0.85 of the noise
        value that the key projection shows, and how could you measure
        $\rho$ in a run?
@@ -4084,8 +4084,8 @@ memory for the squared gradient, clipping and clean data help.
    the size-transfer table.
     1. By which factor does the largest logit at step 300 grow when the
        learning rate doubles?
-    1. Suppose that under AdamW every entry of $\mathbf{W}_Q$ and
-       $\mathbf{W}_K$ moves by a fixed multiple of the learning rate per
+    1. Suppose that under AdamW every entry of $\mathbf{W}\_Q$ and
+       $\mathbf{W}\_K$ moves by a fixed multiple of the learning rate per
        step. Which factor would you expect? Name one effect that could
        make the measured factor larger.
 
@@ -4093,7 +4093,7 @@ memory for the squared gradient, clipping and clean data help.
    decay by the learning rate, so the baseline at the top rate of the grid
    is decayed 32 times as strongly as at the preset's rate. Predict whether
    this helps or hurts against logit growth, given that decay pulls on
-   $\mathbf{W}_Q$ and $\mathbf{W}_K$. Then train the baseline of the small
+   $\mathbf{W}\_Q$ and $\mathbf{W}\_K$. Then train the baseline of the small
    preset at $3.2 \times 10^{-2}$ without gradient clipping, once with
    `wd=0.1` and once with `wd=0.1 / 32`, and compare the largest logit, the
    smallest entropy and the final loss.
@@ -4376,7 +4376,7 @@ $$0,\ 0.5,\ 1,\ 1.5,\ 2,\ 3,\ 4,\ 6.$$
 There is no 5 and no 2.5; the list is complete. The largest value is
 $Q = 6$, and the spacing $\Delta$ between neighbours is 0.5 up to 2, then 1
 up to 4, then 2. A block of values receives the scale
-$s = \max_i |x_i| / Q$, and an entry $x$ of the block lands at $z = |x|/s$
+$s = \max\_i |x\_i| / Q$, and an entry $x$ of the block lands at $z = |x|/s$
 on the grid. Rounding to the nearest grid value makes an error of at most
 half the spacing at $z$. If we take the error to be uniformly distributed
 over that range, which is reasonable as long as the data is spread over
@@ -4405,8 +4405,8 @@ call this the *relative regime*. For E2M1 the fraction of $x^2$ ranges from
 0.005 to 0.021.
 
 Below $z = 1$ the spacing no longer shrinks with the entry. It stays at the
-smallest spacing of the grid, $\Delta_{\min} = 0.5$, and the error is
-$s^2\Delta_{\min}^2/12 = s^2/48$ however small the entry. This is the
+smallest spacing of the grid, $\Delta\_{\min} = 0.5$, and the error is
+$s^2\Delta\_{\min}^2/12 = s^2/48$ however small the entry. This is the
 *absolute regime*, and it is the only place where the scale enters. An
 entry far below its scale is charged an error that takes no account of its
 size, and most of what goes wrong with four bits goes wrong here.
@@ -4480,12 +4480,12 @@ problem is a block with one outlier. Let the entries of a block have
 standard deviation $\sigma$, except for one of size $\rho\sigma$. The
 outlier sets the scale, $s = \rho\sigma/Q$. Once $\rho$ is 8 or more,
 almost every other entry lies below $2s$, where the spacing is
-$s\Delta_{\min}$, and by [Eq. 21.3.1](#eq_lm_lowp_uniform) each of them has a
-mean squared error of $s^2\Delta_{\min}^2/12$. Divided by their variance
+$s\Delta\_{\min}$, and by [Eq. 21.3.1](#eq_lm_lowp_uniform) each of them has a
+mean squared error of $s^2\Delta\_{\min}^2/12$. Divided by their variance
 $\sigma^2$ this is
 
 $$
-\textrm{NMSE} \approx \frac{\rho^2\\,\Delta_{\min}^2}{12\\,Q^2} = \frac{\rho^2}{1728}.
+\textrm{NMSE} \approx \frac{\rho^2\\,\Delta\_{\min}^2}{12\\,Q^2} = \frac{\rho^2}{1728}.
 $$
 
 <p align="right">(21.3.2)</p>
@@ -4559,7 +4559,7 @@ value.
 The format of the scale matters more than one might expect. A power of two
 is the cheapest scale to apply, since it only shifts an exponent, but it is
 a coarse one. The usual rule, which our simulator follows, sets it to
-$2^{\lfloor\log_2 \textrm{amax}\rfloor - 2}$. The formula can be forgotten.
+$2^{\lfloor\log\_2 \textrm{amax}\rfloor - 2}$. The formula can be forgotten.
 Its consequence should not be: the largest entry of a block lands anywhere
 between 4 and 8 on a grid that ends at 6, so in some blocks the largest
 entry, of all entries, is clipped. An E4M3 scale has three mantissa bits
@@ -5079,14 +5079,14 @@ Then the time spent. The casts of $\mathbf{X}$ and $\textrm{d}\mathbf{Y}$
 each read $Mn$ values of two bytes and write them in one byte, $6Mn$ bytes
 for the two tensors. The weight adds $3n^2$ bytes, which is little as long
 as $M$ is much larger than $n$, and we drop it. At a memory bandwidth of
-$\beta_{\textrm{mem}}$, the $\beta$ of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model), a plain
-pass over these bytes would take $6Mn/\beta_{\textrm{mem}}$. Real casts are
+$\beta\_{\textrm{mem}}$, the $\beta$ of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model), a plain
+pass over these bytes would take $6Mn/\beta\_{\textrm{mem}}$. Real casts are
 slower, and we write $\kappa \geq 1$ for the factor by which they are.
 
 fp8 wins when it saves more than it spends. Dividing both times by $6Mn$
 leaves a condition on the width alone:
 
-$$n \gt  n^\ast = \kappa\\,\eta\\,\frac{P}{\beta_{\textrm{mem}}}\\,\frac{r}{r-1}.$$
+$$n \gt  n^\ast = \kappa\\,\eta\\,\frac{P}{\beta\_{\textrm{mem}}}\\,\frac{r}{r-1}.$$
 
 <p align="right">(21.3.3)</p>
 
@@ -5094,7 +5094,7 @@ $$n \gt  n^\ast = \kappa\\,\eta\\,\frac{P}{\beta_{\textrm{mem}}}\\,\frac{r}{r-1}
 
 The number of tokens has cancelled. Each token costs $6n$ bytes of casts and
 $6n^2$ FLOPs of products, so the width of a layer is the arithmetic
-intensity of its casts, in FLOPs per byte. And $P/\beta_{\textrm{mem}}$ is
+intensity of its casts, in FLOPs per byte. And $P/\beta\_{\textrm{mem}}$ is
 the ridge point of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model), about 164 FLOPs per byte for
 bf16 on the RTX 4090. With $r = 2$ and $\kappa = \eta = 1$ the crossover
 lies at $n^\ast \approx 330$: under ideal casts, fp8 would win for every
@@ -5348,8 +5348,8 @@ on offer.
 Is the loss of the fp8 arms the loss of bf16? The four bf16 seeds have a
 mean and a standard deviation $\hat\sigma$. If fp8 changed nothing, an fp8
 run would be one more draw from the same distribution, and one more draw
-falls within $t_3\\,\hat\sigma\sqrt{1 + 1/4}$ of the mean with a probability
-of 95%. Here $t_3 = 3.18$ is the quantile of Student's distribution for
+falls within $t\_3\\,\hat\sigma\sqrt{1 + 1/4}$ of the mean with a probability
+of 95%. Here $t\_3 = 3.18$ is the quantile of Student's distribution for
 three degrees of freedom, and the root adds the uncertainty of a mean of
 four runs to the spread of a single run.
 
@@ -5796,13 +5796,13 @@ afterwards. The model has one weight $\theta$. The base model is at
 $\theta = 0$, a minimum of the general loss, and the domain would like
 the weight at $\theta = \Delta$:
 
-$$\ell_{\textrm{g}}(\theta) = \tfrac{1}{2}\\,h_{\textrm{g}}\\,\theta^2, \qquad \ell_{\textrm{d}}(\theta) = \tfrac{1}{2}\\,h_{\textrm{d}}\\,(\theta - \Delta)^2.$$
+$$\ell\_{\textrm{g}}(\theta) = \tfrac{1}{2}\\,h\_{\textrm{g}}\\,\theta^2, \qquad \ell\_{\textrm{d}}(\theta) = \tfrac{1}{2}\\,h\_{\textrm{d}}\\,(\theta - \Delta)^2.$$
 
-The curvatures $h_{\textrm{g}}$ and $h_{\textrm{d}}$ say how steeply each
+The curvatures $h\_{\textrm{g}}$ and $h\_{\textrm{d}}$ say how steeply each
 loss rises away from its minimum. Wherever training ends, it ends at some
 fraction $s$ of the way, $\theta = s\Delta$. There the general loss has
-risen by $\tfrac12 h_{\textrm{g}}\Delta^2 s^2$ and the domain loss has
-fallen by $\tfrac12 h_{\textrm{d}}\Delta^2\\,(1 - (1 - s)^2)$. We write
+risen by $\tfrac12 h\_{\textrm{g}}\Delta^2 s^2$ and the domain loss has
+fallen by $\tfrac12 h\_{\textrm{d}}\Delta^2\\,(1 - (1 - s)^2)$. We write
 both as fractions of their values at $s = 1$, where the model has gone
 all the way. The forgetting is then $\phi = s^2$ and the gain
 $\gamma = 2s - s^2$, and eliminating $s$ leaves a relation in which
@@ -5827,10 +5827,10 @@ of the new one. The first steps away from a minimum are nearly free. It
 is the last ones that are expensive.
 
 How does a run choose its $s$? Replay with a share $r$ of general data
-minimizes the mixture $(1 - r)\\,\ell_{\textrm{d}} + r\\,\ell_{\textrm{g}}$,
+minimizes the mixture $(1 - r)\\,\ell\_{\textrm{d}} + r\\,\ell\_{\textrm{g}}$,
 whose minimum lies at
 
-$$s = \frac{(1 - r)\\,h_{\textrm{d}}}{(1 - r)\\,h_{\textrm{d}} + r\\,h_{\textrm{g}}}.$$
+$$s = \frac{(1 - r)\\,h\_{\textrm{d}}}{(1 - r)\\,h\_{\textrm{d}} + r\\,h\_{\textrm{g}}}.$$
 
 The weight stops earlier the larger the share of replay and the steeper
 the general loss is against that of the domain. Stopping early, or
@@ -5841,33 +5841,33 @@ than stopping early, which is a little disappointing. One dimension is
 too few to show what replay is for.
 
 Two are enough. For a weight vector $\boldsymbol{\theta}$ with Hessians
-$\mathbf{H}_{\textrm{g}}$ and $\mathbf{H}_{\textrm{d}}$, the base at the
+$\mathbf{H}\_{\textrm{g}}$ and $\mathbf{H}\_{\textrm{d}}$, the base at the
 origin and the optimum of the domain at
-$\boldsymbol{\theta}_{\textrm{d}}$, the minimum of the mixture is
+$\boldsymbol{\theta}\_{\textrm{d}}$, the minimum of the mixture is
 
-$$\boldsymbol{\theta}_r = \bigl((1 - r)\\,\mathbf{H}_{\textrm{d}} + r\\,\mathbf{H}_{\textrm{g}}\bigr)^{-1} (1 - r)\\,\mathbf{H}_{\textrm{d}}\\,\boldsymbol{\theta}_{\textrm{d}},$$
+$$\boldsymbol{\theta}\_r = \bigl((1 - r)\\,\mathbf{H}\_{\textrm{d}} + r\\,\mathbf{H}\_{\textrm{g}}\bigr)^{-1} (1 - r)\\,\mathbf{H}\_{\textrm{d}}\\,\boldsymbol{\theta}\_{\textrm{d}},$$
 
 an average of the two optima in which each is weighted by its share and
-its curvature. Take $\mathbf{H}_{\textrm{g}} = \textrm{diag}(10, 0.1)$,
-$\mathbf{H}_{\textrm{d}} = \mathbf{I}$ and
-$\boldsymbol{\theta}_{\textrm{d}} = (1, 1)$. The general loss is a
+its curvature. Take $\mathbf{H}\_{\textrm{g}} = \textrm{diag}(10, 0.1)$,
+$\mathbf{H}\_{\textrm{d}} = \mathbf{I}$ and
+$\boldsymbol{\theta}\_{\textrm{d}} = (1, 1)$. The general loss is a
 hundred times steeper along the first weight than along the second, and
 the domain asks for the same move in both. Since both matrices are
 diagonal, each weight follows the formula for one weight with its own
 curvature, and at $r = 0.25$ the first weight goes 23% of the way and the
 second 97%. Training without replay knows nothing of
-$\mathbf{H}_{\textrm{g}}$. Its gradient points straight at
-$\boldsymbol{\theta}_{\textrm{d}}$, because $\mathbf{H}_{\textrm{d}}$ is
+$\mathbf{H}\_{\textrm{g}}$. Its gradient points straight at
+$\boldsymbol{\theta}\_{\textrm{d}}$, because $\mathbf{H}\_{\textrm{d}}$ is
 the identity here, and a run that stops early has moved both weights by
 the same fraction.
 
 The next cell checks [Eq. 21.4.1](#eq_lm_cpt_frontier) numerically for
-$h_{\textrm{g}} = 10$ and $h_{\textrm{d}} = 1$ and then follows both
+$h\_{\textrm{g}} = 10$ and $h\_{\textrm{d}} = 1$ and then follows both
 roads in the example with two weights. For four levels of forgetting it
 prints the gain that replay reaches and the gain of the straight road.
 The forgetting is in the units of the general loss here, which would rise
-by 5.05 at $\boldsymbol{\theta}_{\textrm{d}}$, and the gain is a fraction
-of the largest possible, since $\ell_{\textrm{d}}(\mathbf{0}) = 1$.
+by 5.05 at $\boldsymbol{\theta}\_{\textrm{d}}$, and the gain is a fraction
+of the largest possible, since $\ell\_{\textrm{d}}(\mathbf{0}) = 1$.
 
 <a id="continued-pretraining-quadratic" name="continued-pretraining-quadratic"></a>
 
@@ -6265,7 +6265,7 @@ The four continued runs of Qwen3-0.6B-Base. All other settings are shared.
 | A′ | $10^{-4}$ | 0 | seed 1 |
 
 The shared recipe follows the reference run, without its z-loss: AdamW
-with $\beta_1 = 0.9$, $\beta_2 = 0.95$ and weight decay 0.1, gradients
+with $\beta\_1 = 0.9$, $\beta\_2 = 0.95$ and weight decay 0.1, gradients
 clipped at norm 1, products in bf16 with the weights kept in fp32, and
 document masks. The schedule is the one announced above, 10 steps of
 warmup and a cosine decay to a tenth of the peak, and the moments start
@@ -7210,9 +7210,9 @@ temperature repairs.
     1. Show that the curve is concave. From which $\phi$ on does a further
        unit of forgetting return less than a unit of gain, and how far has
        the model moved at that point?
-    1. Gradient flow on $\ell_{\textrm{d}}$ starts at the base model and is
+    1. Gradient flow on $\ell\_{\textrm{d}}$ starts at the base model and is
        stopped at time $u$. Show that it ends on the same curve, and
-       express $s$ by $u$. For $h_{\textrm{g}} = 10\\,h_{\textrm{d}}$,
+       express $s$ by $u$. For $h\_{\textrm{g}} = 10\\,h\_{\textrm{d}}$,
        which replay share ends at the same point as a flow stopped at
        $s = 1/2$?
     1. Two runs without replay give the points C and A of a concave curve
@@ -7223,12 +7223,12 @@ temperature repairs.
 
 1. **Curvatures of the same shape.** Consider the quadratic model with
    several weights.
-    1. Derive $\boldsymbol{\theta}_r$ by setting the gradient of the
+    1. Derive $\boldsymbol{\theta}\_r$ by setting the gradient of the
        mixture to zero.
-    1. Show that for $\mathbf{H}_{\textrm{g}} = c\\,\mathbf{H}_{\textrm{d}}$
+    1. Show that for $\mathbf{H}\_{\textrm{g}} = c\\,\mathbf{H}\_{\textrm{d}}$
        the replay solutions lie on the straight line from the base to
-       $\boldsymbol{\theta}_{\textrm{d}}$. Conclude that for
-       $\mathbf{H}_{\textrm{d}} = \mathbf{I}$ replay then offers nothing
+       $\boldsymbol{\theta}\_{\textrm{d}}$. Conclude that for
+       $\mathbf{H}\_{\textrm{d}} = \mathbf{I}$ replay then offers nothing
        over stopping early.
     1. In the example of the text, replace the optimum of the domain by
        $(1, 0)$ and then by $(0, 1)$. What can replay do in each case?
@@ -7240,8 +7240,8 @@ temperature repairs.
    starts at the minimum, and its learning rate rises linearly from zero
    to $\eta$ over $w$ steps.
     1. Derive the recursion
-       $v_{t+1} = (1 - \eta_t h)^2 v_t + \eta_t^2\sigma^2/b$ for the
-       variance $v_t$ of $\theta$.
+       $v\_{t+1} = (1 - \eta\_t h)^2 v\_t + \eta\_t^2\sigma^2/b$ for the
+       variance $v\_t$ of $\theta$.
     1. Show that the excess loss at the end of the warmup is of order
        $\eta^2 w$ when $\eta h w \ll 1$, and approaches the stationary
        value $\eta\sigma^2/4b$, of order $\eta$, when $\eta h w \gg 1$.
@@ -7260,17 +7260,17 @@ temperature repairs.
        step of the arm `cold` larger than a step of that phase? Name a
        second property, apart from its size, in which this step differs
        from a step with warm moments.
-    1. With $\beta_2 = 0.95$, after how many steps has the second moment
+    1. With $\beta\_2 = 0.95$, after how many steps has the second moment
        reduced the weight of its first gradient to $1/e$? A linear warmup
        of 10 steps multiplies the first step by 0.1. Use both numbers to
        explain why the arms with warmup show no bump in the small-scale
        table while `cold` and `cold-plateau` do.
 
 1. <a id="ex_lm_continued_pretraining-calibration" name="ex_lm_continued_pretraining-calibration"></a>**Entropy, loss and temperature.** A model predicts
-   $p_\lambda(v) \propto \exp(\lambda z_v)$ from logits $z_v$, where
+   $p\_\lambda(v) \propto \exp(\lambda z\_v)$ from logits $z\_v$, where
    $\lambda$ is one over the temperature.
     1. For one token with target $y$, write the loss and the entropy of
-       $p_\lambda$ in terms of $z$ and $\log\sum_v \exp(\lambda z_v)$, and
+       $p\_\lambda$ in terms of $z$ and $\log\sum\_v \exp(\lambda z\_v)$, and
        show that their difference is $\lambda$ times the derivative of
        the loss with respect to $\lambda$. Averaging over a text gives
        the identity of the text.
@@ -7463,19 +7463,19 @@ level the model has been reduced to.
 ### Extension without Training <a id="extension-without-training" name="extension-without-training"></a>
 
 Rotary position embeddings (RoPE, [Rotary Position Embeddings](16_chapter_attention-02-positional-information.md#subsec_pos-rope)) split the
-queries and keys of a head of width $d_h$ into $d_h/2$ pairs of
-coordinates and rotate pair $m$ at position $i$ by the angle $i\omega_m$.
-The frequencies $\omega_m = 10000^{-2m/d_h}$ fall geometrically from one
+queries and keys of a head of width $d\_h$ into $d\_h/2$ pairs of
+coordinates and rotate pair $m$ at position $i$ by the angle $i\omega\_m$.
+The frequencies $\omega\_m = 10000^{-2m/d\_h}$ fall geometrically from one
 radian per token to about $10^{-4}$. An attention score then depends on
-the positions $i$ and $j$ only through the angles $(i - j)\\,\omega_m$.
+the positions $i$ and $j$ only through the angles $(i - j)\\,\omega\_m$.
 
-Let $T_0$ be the trained window, $T$ the window we want and $s = T/T_0$
-the *scale*; here $T_0 = 4{,}096$ and $s = 4$. The trouble with a longer
+Let $T\_0$ be the trained window, $T$ the window we want and $s = T/T\_0$
+the *scale*; here $T\_0 = 4{,}096$ and $s = 4$. The trouble with a longer
 window is confined to the slow pairs. Pair $m$ turns
-$r_m = T_0\omega_m/2\pi$ times within the trained window. A fast pair has
+$r\_m = T\_0\omega\_m/2\pi$ times within the trained window. A fast pair has
 been round the circle many times, and no gap can show it an angle that it
-has not seen. A pair with $r_m \lt  1$ has seen only an arc, and a gap longer
-than $T_0$ takes it beyond that arc. The three schemes of
+has not seen. A pair with $r\_m \lt  1$ has seen only an arc, and a gap longer
+than $T\_0$ takes it beyond that arc. The three schemes of
 [Extending a Trained Model's Context](16_chapter_attention-02-positional-information.md#subsec_pos-context-extension) differ in which pairs they slow
 down.
 
@@ -7484,26 +7484,26 @@ down.
   in training. The fast pairs are slowed with the rest, however, and they
   are the ones that tell neighbouring tokens apart.
 - *NTK-aware scaling* raises the base from $10000$ to
-  $10000\\,s^{d_h/(d_h-2)}$, which multiplies $\omega_m$ by
-  $s^{-2m/(d_h-2)}$. The fastest pair is unchanged, the slowest is divided
+  $10000\\,s^{d\_h/(d\_h-2)}$, which multiplies $\omega\_m$ by
+  $s^{-2m/(d\_h-2)}$. The fastest pair is unchanged, the slowest is divided
   by $s$, and the others lie on a geometric curve between the two.
 - *YaRN* (Peng et al., 2024) decides pair by pair from the
-  number of turns. Pairs that turn more than 32 times within $T_0$ keep
+  number of turns. Pairs that turn more than 32 times within $T\_0$ keep
   their frequency, and pairs that turn less than once are divided by $s$.
-  For the pairs between, a weight $\gamma_m$ rises from 0 to 1, linearly
+  For the pairs between, a weight $\gamma\_m$ rises from 0 to 1, linearly
   in the pair index in the common implementations and in ours.
 
 In a formula, YaRN replaces the frequencies by
 
 $$
-\omega_m' = \omega_m \Bigl(1 - \gamma_m + \frac{\gamma_m}{s}\Bigr).
+\omega\_m' = \omega\_m \Bigl(1 - \gamma\_m + \frac{\gamma\_m}{s}\Bigr).
 $$
 
 <p align="right">(21.5.1)</p>
 
 <a id="eq_lm_lc_yarn" name="eq_lm_lc_yarn"></a>
 
-A pair with $\gamma_m = 0$ is left alone, and a pair with $\gamma_m = 1$
+A pair with $\gamma\_m = 0$ is left alone, and a pair with $\gamma\_m = 1$
 is interpolated. YaRN has a second part. It multiplies queries and keys by
 $0.1\ln s + 1$, so every attention logit grows by the square of this
 factor, about 1.3 for $s = 4$, and the softmax becomes sharper. We call
@@ -7515,11 +7515,11 @@ gloss is ours and not theirs, and
 Exercise [Temperature and entropy](#ex_lm_long_context-temperature) asks how far it carries.
 
 For the reference model the pairs can be counted by hand. Its heads have
-width $d_h = 64$, hence 32 pairs with $\omega_m = 10000^{-m/32}$. Solving
-$T_0\omega_m/2\pi = r$ for the pair index gives
+width $d\_h = 64$, hence 32 pairs with $\omega\_m = 10000^{-m/32}$. Solving
+$T\_0\omega\_m/2\pi = r$ for the pair index gives
 
 $$
-m(r) = \frac{d_h}{2} \cdot \frac{\ln\bigl(T_0/(2\pi r)\bigr)}{\ln 10000},
+m(r) = \frac{d\_h}{2} \cdot \frac{\ln\bigl(T\_0/(2\pi r)\bigr)}{\ln 10000},
 $$
 
 that is, $m(32) = 10.5$ and $m(1) = 22.5$. Pairs 0 to 10 turn more than 32
@@ -7529,7 +7529,7 @@ $m(1)$ says about the model before any scaling: 23 of its 32 pairs
 complete a turn inside 4K, and only nine can ever meet a new angle.
 
 The function below returns the frequencies under each scheme. Its argument
-`L` is the trained window $T_0$ (in the text, $L$ counts blocks), and
+`L` is the trained window $T\_0$ (in the text, $L$ counts blocks), and
 `alpha` and `beta` are the turn counts 1 and 32 that bound the ramp.
 
 <a id="long-context-rope-inv-freq" name="long-context-rope-inv-freq"></a>
@@ -7573,7 +7573,7 @@ be a plain division, and YaRN must give 9 interpolated, 12 blended and 11
 untouched pairs. The last check compares our frequencies with the YaRN
 initialization of the Transformers library, which rounds the two ends of
 the ramp to whole pairs unless it is told otherwise. The plot shows
-$\omega_m'/\omega_m$ for each pair; the code writes $\theta$ for $\omega$.
+$\omega\_m'/\omega\_m$ for each pair; the code writes $\theta$ for $\omega$.
 
 <a id="long-context-scheme-checks" name="long-context-scheme-checks"></a>
 
@@ -7631,14 +7631,14 @@ A longer window costs more per token. [Section 21.2](#sec_lm_reference_model)
 counted the training FLOPs per token as
 
 $$
-F(T) = 6N_{\textrm{mm}} + 12LHd_hT,
+F(T) = 6N\_{\textrm{mm}} + 12LHd\_hT,
 $$
 
-where $N_{\textrm{mm}}$ is the number of weights in matrices that
+where $N\_{\textrm{mm}}$ is the number of weights in matrices that
 multiply, and the second term counts the attention scores of $L$ blocks
-with $H$ heads of width $d_h$. The first term does not depend on the
+with $H$ heads of width $d\_h$. The first term does not depend on the
 window and the second grows in proportion to it. We write
-$a(T) = 12LHd_hT/F(T)$ for the *attention share* of the cost. The next
+$a(T) = 12LHd\_hT/F(T)$ for the *attention share* of the cost. The next
 cell evaluates $F$ and $a$ for the reference model at 4K, 8K and 16K.
 
 <a id="long-context-attention-share" name="long-context-attention-share"></a>
@@ -8544,15 +8544,15 @@ only a task that needs distant tokens shows whether the model uses them.
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
-1. <a id="ex_lm_long_context-pairs" name="ex_lm_long_context-pairs"></a>**Pairs and turns.** Let $r_m = T_0\omega_m/2\pi$ be the number of
+1. <a id="ex_lm_long_context-pairs" name="ex_lm_long_context-pairs"></a>**Pairs and turns.** Let $r\_m = T\_0\omega\_m/2\pi$ be the number of
    turns of RoPE pair $m$ within the trained window.
     1. Derive the pair index $m(r)$ at which a pair turns $r$ times, and
-       verify the counts 9, 12 and 11 for $d_h = 64$ and
-       $T_0 = 4{,}096$. What are the three counts for heads of width 128,
+       verify the counts 9, 12 and 11 for $d\_h = 64$ and
+       $T\_0 = 4{,}096$. What are the three counts for heads of width 128,
        for which YaRN's bounds of 1 and 32 turns were chosen?
-    1. Show that NTK-aware scaling multiplies $\omega_m$ by
-       $s^{-2m/(d_h-2)}$. For $s = 4$ and $d_h = 64$, by which factor
-       does the largest angle that pair $m$ meets in a window of $sT_0$
+    1. Show that NTK-aware scaling multiplies $\omega\_m$ by
+       $s^{-2m/(d\_h-2)}$. For $s = 4$ and $d\_h = 64$, by which factor
+       does the largest angle that pair $m$ meets in a window of $sT\_0$
        exceed the largest it met in training? Which pairs leave their
        trained arc, and which pair leaves it furthest?
     1. Which pairs meet a new angle under YaRN, and which under PI? Use
@@ -8560,9 +8560,9 @@ only a task that needs distant tokens shows whether the model uses them.
        four schemes in the table of models without training.
 
 1. <a id="ex_lm_long_context-temperature" name="ex_lm_long_context-temperature"></a>**Temperature and entropy.** A query attends to $n$ keys with weights
-   $p_j \propto \exp(\lambda z_j)$.
+   $p\_j \propto \exp(\lambda z\_j)$.
     1. Show that the entropy $H$ of the weights satisfies
-       $\mathrm{d}H/\mathrm{d}\lambda = -\lambda\\,\textrm{Var}_p(z)$, so
+       $\mathrm{d}H/\mathrm{d}\lambda = -\lambda\\,\textrm{Var}\_p(z)$, so
        that sharpening always lowers it.
     1. For scores of small variance $\sigma^2$ show that
        $H \approx \ln n - \lambda^2\sigma^2/2$. YaRN at $s = 4$ raises
@@ -8725,7 +8725,7 @@ Let us begin with the rule and with our own model.
 parameters that was trained on $D$ tokens as
 
 $$
-\mathcal{L}(N, D) = L_\infty + \frac{A}{N^\alpha} + \frac{B}{D^\beta}.
+\mathcal{L}(N, D) = L\_\infty + \frac{A}{N^\alpha} + \frac{B}{D^\beta}.
 $$
 
 <p align="right">(21.6.1)</p>
@@ -8744,7 +8744,7 @@ Hoffmann et al. and a later refit of the same runs by
 Besiroglu et al. (2024). The next cell evaluates the closed
 form under both at the compute of the reference run and sets the result
 beside what we trained. In the code and in its printed fits the floor
-$L_\infty$ is called `E`, and the reference model goes by the name of its
+$L\_\infty$ is called `E`, and the reference model goes by the name of its
 preset, `r2`. The last line of the output is the model that
 [Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) singled out, Llama 3 8B
 (Grattafiori et al., 2024).
@@ -8814,7 +8814,7 @@ intention has to enter the calculation.
 
 #### The First-Order Condition <a id="the-first-order-condition" name="the-first-order-condition"></a>
 
-Suppose that a model, once trained, will generate $D_{\textrm{inf}}$ tokens
+Suppose that a model, once trained, will generate $D\_{\textrm{inf}}$ tokens
 over its life. We call this number the *demand*. A generated token costs a
 forward pass, $2N$ FLOPs, where a training token costs $6N$ for the forward
 and the backward pass together. (A token that the model reads as part of a
@@ -8822,7 +8822,7 @@ prompt costs the same forward pass and may be counted as demand.) The
 lifetime cost of the model in FLOPs is therefore
 
 $$
-C_{\textrm{life}}(N, D) = N\\,(6D + 2D_{\textrm{inf}}).
+C\_{\textrm{life}}(N, D) = N\\,(6D + 2D\_{\textrm{inf}}).
 $$
 
 <p align="right">(21.6.2)</p>
@@ -8838,28 +8838,28 @@ $\mathcal{L}(N, D) = \ell$ of [Eq. 21.6.1](#eq_lm_bud_law). To move along the
 contour it helps to name the two losses,
 
 $$
-\Delta_N = \frac{A}{N^\alpha}, \qquad \Delta_D = \frac{B}{D^\beta},
-\qquad \Delta_N + \Delta_D = \ell - L_\infty.
+\Delta\_N = \frac{A}{N^\alpha}, \qquad \Delta\_D = \frac{B}{D^\beta},
+\qquad \Delta\_N + \Delta\_D = \ell - L\_\infty.
 $$
 
-The contour fixes their sum. A smaller model has a larger $\Delta_N$ and
-must make up for it with more tokens, that is, with a smaller $\Delta_D$.
+The contour fixes their sum. A smaller model has a larger $\Delta\_N$ and
+must make up for it with more tokens, that is, with a smaller $\Delta\_D$.
 
 Where on the contour is the cost lowest? It is easiest to think in
 percentages. With 1% more parameters the power law $A/N^\alpha$ falls by
-$\alpha$ percent, so the loss falls by $0.01\\,\alpha\Delta_N$. Likewise 1%
-more tokens lower the loss by $0.01\\,\beta\Delta_D$. Now the costs of the
+$\alpha$ percent, so the loss falls by $0.01\\,\alpha\Delta\_N$. Likewise 1%
+more tokens lower the loss by $0.01\\,\beta\Delta\_D$. Now the costs of the
 two steps. Both bills in [Eq. 21.6.2](#eq_lm_bud_cost) are proportional to $N$,
 so 1% more parameters cost 1% more, whatever the demand. Tokens enter the
 training bill alone, so 1% more tokens raise the lifetime cost by only
-$s$ percent, where $s = 6D / (6D + 2D_{\textrm{inf}})$ is the share of
+$s$ percent, where $s = 6D / (6D + 2D\_{\textrm{inf}})$ is the share of
 training in the lifetime cost. At the optimum the last percent of cost must
 lower the loss by the same amount wherever it is spent. Otherwise we could
 move cost from one side to the other and reach the target for less. Hence
-$\alpha\Delta_N = \beta\Delta_D / s$, or
+$\alpha\Delta\_N = \beta\Delta\_D / s$, or
 
 $$
-\alpha\\,\Delta_N = \beta\\,\Delta_D \left(1 + \frac{D_{\textrm{inf}}}{3D}\right).
+\alpha\\,\Delta\_N = \beta\\,\Delta\_D \left(1 + \frac{D\_{\textrm{inf}}}{3D}\right).
 $$
 
 <p align="right">(21.6.3)</p>
@@ -8868,48 +8868,48 @@ $$
 
 The bracket is the lifetime cost divided by the training cost. Without
 demand it equals one, and the condition is the balance
-$\alpha\Delta_N = \beta\Delta_D$ of the training optimum, which is the
+$\alpha\Delta\_N = \beta\Delta\_D$ of the training optimum, which is the
 closed form of [Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) in another guise. With demand the
-bracket exceeds one, so $\Delta_N$ must be larger in relation to
-$\Delta_D$: the optimal model is smaller, concedes more loss to its size,
+bracket exceeds one, so $\Delta\_N$ must be larger in relation to
+$\Delta\_D$: the optimal model is smaller, concedes more loss to its size,
 and recovers it with tokens. This is the whole effect, and everything else
 in this section is a question of how large it is. (Exercise
-[Lifetime compute optimization with inference demand $D_{\textrm{inf}}$](17_chapter_transformers-02-scaling-laws.md#ex_scaling-laws-training-for-inference) of
+[Lifetime compute optimization with inference demand $D\_{\textrm{inf}}$](17_chapter_transformers-02-scaling-laws.md#ex_scaling-laws-training-for-inference) of
 [Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) reaches the same condition with a Lagrange
 multiplier.)
 
 The condition has one solution, and we can say where it lies. Let $N$ grow
-along the contour. The left side falls with $\Delta_N$. On the right,
-$\Delta_D$ rises and $D$ falls, so the right side rises. The two sides
+along the contour. The left side falls with $\Delta\_N$. On the right,
+$\Delta\_D$ rises and $D$ falls, so the right side rises. The two sides
 cross once. The crossing lies above the smallest model that can reach the
 target at all,
 
 $$
-N_{\min} = \left(\frac{A}{\ell - L_\infty}\right)^{1/\alpha},
+N\_{\min} = \left(\frac{A}{\ell - L\_\infty}\right)^{1/\alpha},
 $$
 
-for which $\Delta_N$ uses up the whole allowance and $\Delta_D$ must be
+for which $\Delta\_N$ uses up the whole allowance and $\Delta\_D$ must be
 zero. Such a model needs infinitely many tokens. A larger demand raises the
 right side for every $N$ and moves the crossing to the left, toward
-$N_{\min}$ and never past it. Think of $N_{\min}$ as a wall: no amount of
+$N\_{\min}$ and never past it. Think of $N\_{\min}$ as a wall: no amount of
 text makes a smaller model reach the target.
 
-Let us work one case by hand. Hoffmann et al. published $L_\infty = 1.69$,
+Let us work one case by hand. Hoffmann et al. published $L\_\infty = 1.69$,
 $A = 406.4$, $B = 410.7$, $\alpha = 0.34$ and $\beta = 0.28$. For a target
 of $\ell = 2.0$ nats there are 0.31 nats to divide. Without demand the
-balance $\alpha\Delta_N = \beta\Delta_D$ assigns to $\Delta_N$ the share
+balance $\alpha\Delta\_N = \beta\Delta\_D$ assigns to $\Delta\_N$ the share
 $\beta/(\alpha + \beta)$ of this allowance, so that
-$\Delta_N = 0.31 \cdot 0.28 / 0.62 = 0.14$ and $\Delta_D = 0.17$. The term
+$\Delta\_N = 0.31 \cdot 0.28 / 0.62 = 0.14$ and $\Delta\_D = 0.17$. The term
 with the larger exponent takes the smaller share, since each percent of
 cost removes more of it. Inverting the two power laws gives
 $N = (406.4/0.14)^{1/0.34} \approx 15.3$ billion parameters and
 $D = (410.7/0.17)^{1/0.28} \approx 1.2$ trillion tokens, or 79 tokens per
 parameter. The wall stands at
-$N_{\min} = (406.4/0.31)^{1/0.34} \approx 1.5$ billion parameters.
+$N\_{\min} = (406.4/0.31)^{1/0.34} \approx 1.5$ billion parameters.
 
 With demand there is no closed form, since $D$ now enters the bracket of
 [Eq. 21.6.3](#eq_lm_bud_foc) as well, and we solve for $\log N$ numerically. In
-the code below, `a` and `b` are $\Delta_N$ and $\Delta_D$, and
+the code below, `a` and `b` are $\Delta\_N$ and $\Delta\_D$, and
 `solve_optimum` looks for the sign change of the condition between the
 wall and a point far enough to its right.
 
@@ -9142,22 +9142,22 @@ of $b$ sequences, each with $T$ tokens in its key-value cache. The step
 reads all $N$ weights once, at $w$ bytes each, whatever the batch. It reads
 the cache of every sequence, at $k$ bytes per cached token for the keys and
 values of all blocks. And it performs $2N$ FLOPs per sequence. Let
-$\beta_{\textrm{mem}}$ be the memory bandwidth in bytes per second. This is
+$\beta\_{\textrm{mem}}$ be the memory bandwidth in bytes per second. This is
 the $\beta$ of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model), which needs a subscript here
 because $\beta$ is taken by the exponent of the law. Let $P$ be the peak
 arithmetic rate in FLOPs per second. Then the step cannot take less than
 the larger of two times, one for the bytes and one for the arithmetic,
 
 $$
-t_{\textrm{mem}} = \frac{Nw + bTk}{\beta_{\textrm{mem}}},
+t\_{\textrm{mem}} = \frac{Nw + bTk}{\beta\_{\textrm{mem}}},
 \qquad
-t_{\textrm{cmp}} = \frac{2Nb}{P},
+t\_{\textrm{cmp}} = \frac{2Nb}{P},
 $$
 
 and since it produces $b$ tokens, the rate of decoding is at most
 
 $$
-r_{\textrm{dec}} = \frac{b}{\max(t_{\textrm{mem}},\\, t_{\textrm{cmp}})}
+r\_{\textrm{dec}} = \frac{b}{\max(t\_{\textrm{mem}},\\, t\_{\textrm{cmp}})}
 $$
 
 <p align="right">(21.6.4)</p>
@@ -9305,18 +9305,18 @@ any work, and
 that the host contributes. Something remains, because every kernel must
 still start, run and finish on the GPU. We measure the remainder with a
 CUDA graph of 1,000 kernels, each of which adds two numbers. Let $c$ be this
-cost per kernel and $n_k$ the number of kernels in a step, counted in a
+cost per kernel and $n\_k$ the number of kernels in a step, counted in a
 profiler trace. A step at batch 1 should then take about
 
 $$
-t_{\textrm{step}} \approx \frac{Nw + Tk}{\beta_{\textrm{mem}}} + n_k\\,c,
+t\_{\textrm{step}} \approx \frac{Nw + Tk}{\beta\_{\textrm{mem}}} + n\_k\\,c,
 $$
 
 <p align="right">(21.6.5)</p>
 
 <a id="eq_lm_bud_step" name="eq_lm_bud_step"></a>
 
-with the measured bandwidth for $\beta_{\textrm{mem}}$. The first term
+with the measured bandwidth for $\beta\_{\textrm{mem}}$. The first term
 grows with the size of the model. The second grows with the number of its
 operations, that is, with its depth and not with its width.
 
@@ -9547,7 +9547,7 @@ $$
 fresh tokens, where $R^\ast \approx 15.4$ is a constant that the authors
 fitted to their runs. (The $E$ of this subsection counts epochs, as in
 [Temperature Sampling and Repetition](24_chapter_lm-03-data.md#subsec_lm_mix_temperature). It is not the `E` of the code, which
-is the floor $L_\infty$.) The form is a summary of experiments and has no
+is the floor $L\_\infty$.) The form is a summary of experiments and has no
 derivation. Its derivative is what a planner needs. One more epoch at
 epoch $E$ adds $dD'/dE = U e^{-(E-1)/R^\ast}$ effective tokens, so the worth
 of an epoch, measured in epochs of fresh text, decays exponentially on a
@@ -9603,8 +9603,8 @@ text.
 For the budget this means that the $D$ of the contour counts effective
 tokens, while the training bill counts the tokens that are processed, $UE$.
 With enough fresh text the two agree, and nothing in this section changes.
-When text is short, each further reduction of $\Delta_D$ costs more than
-the law says, and below $\Delta_D = B\\,(16.4\\,U)^{-\beta}$ it cannot be had
+When text is short, each further reduction of $\Delta\_D$ costs more than
+the law says, and below $\Delta\_D = B\\,(16.4\\,U)^{-\beta}$ it cannot be had
 at any cost. The wall moves to the right, and the optimum moves back toward
 larger models. Exercise [Budgets under repeated data](#ex_lm_budgets-repeated) works this out.
 
@@ -9642,7 +9642,7 @@ for r in fin.itertuples():
 
 The sizes span a factor of 5.5, from 25 to 138 million parameters, and the
 tokens a factor of 25, from 0.13 to 3.15 billion. The losses run from 4.6
-down to 3.0 nats. With twelve points and five constants ($L_\infty$, $A$,
+down to 3.0 nats. With twelve points and five constants ($L\_\infty$, $A$,
 $B$, $\alpha$ and $\beta$) seven degrees of freedom remain. The two spans
 will matter below. Note also what $N$ counts here: all parameters, the tied
 embedding included. The embedding is 18% of the reference model and half of
@@ -9808,7 +9808,7 @@ The difference between the two exponents has a plain cause. The tokens of
 the ladder vary by a factor of 25, and every size is seen at three budgets.
 The sizes vary by a factor of 5.5. Over so short a range a constant plus a
 power law is nearly a straight line in $\log N$. A line has two parameters,
-and the law spends three on it: the floor $L_\infty$, the constant $A$ and
+and the law spends three on it: the floor $L\_\infty$, the constant $A$ and
 the exponent $\alpha$. They can be traded against each other with little
 change in the fit. Note how generous the test was. The law was true by
 construction, the noise was Gaussian, every refit started from the true
@@ -10038,7 +10038,7 @@ A model is paid for twice, in training and for every token that it
 generates. When both bills are counted, the cheapest model that reaches a
 given loss is smaller and reads more tokens per parameter than the training
 rule prescribes, and the first-order condition
-$\alpha\Delta_N = \beta\Delta_D\\,(1 + D_{\textrm{inf}}/3D)$ says by how
+$\alpha\Delta\_N = \beta\Delta\_D\\,(1 + D\_{\textrm{inf}}/3D)$ says by how
 much. The minimum is shallow, with a wall on the side of small models, and
 the two published sets of constants disagree about its tokens per
 parameter by a factor of four. Decoding is bound by memory: in seconds of
@@ -10053,19 +10053,19 @@ cannot supply the constants.
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
 1. <a id="ex_lm_budgets-break-even" name="ex_lm_budgets-break-even"></a>**The break-even demand.** Two finished models reach the same loss, a
-   larger one with $(N_c, D_c)$ and a smaller one with $(N_s, D_s)$, where
-   $N_s \lt  N_c$ and $N_sD_s \gt  N_cD_c$.
+   larger one with $(N\_c, D\_c)$ and a smaller one with $(N\_s, D\_s)$, where
+   $N\_s \lt  N\_c$ and $N\_sD\_s \gt  N\_cD\_c$.
     1. Show that their lifetime costs [Eq. 21.6.2](#eq_lm_bud_cost) are equal at
-       the demand $D_{\textrm{even}} = 3\\,(N_sD_s - N_cD_c)/(N_c - N_s)$.
+       the demand $D\_{\textrm{even}} = 3\\,(N\_sD\_s - N\_cD\_c)/(N\_c - N\_s)$.
     1. Evaluate it for the first and the third row of the table of optima
        and compare with the value in the legend of the plot.
     1. Explain without calculation why the break-even demand of the
-       training optimum and the optimum for a demand $D_{\textrm{inf}}$
-       must be smaller than $D_{\textrm{inf}}$.
+       training optimum and the optimum for a demand $D\_{\textrm{inf}}$
+       must be smaller than $D\_{\textrm{inf}}$.
 
 1. <a id="ex_lm_budgets-llama" name="ex_lm_budgets-llama"></a>**The demand that justifies a model.** Solve [Eq. 21.6.3](#eq_lm_bud_foc) for
    the demand: a model with $(N, D)$ is lifetime-optimal for its own loss
-   at $D_{\textrm{inf}} = 3D\\,(\alpha\Delta_N/(\beta\Delta_D) - 1)$.
+   at $D\_{\textrm{inf}} = 3D\\,(\alpha\Delta\_N/(\beta\Delta\_D) - 1)$.
     1. Evaluate this for Llama 3 8B, with 8 billion parameters and 15
        trillion tokens, under both sets of constants in `FITS`. How many
        times its training tokens would the model have to generate?
@@ -10080,12 +10080,12 @@ cannot supply the constants.
    tokens of [Eq. 21.6.6](#eq_lm_bud_effective).
     1. Repeat the argument that led to [Eq. 21.6.3](#eq_lm_bud_foc) with $E$ in
        place of $D$. Show that the condition becomes
-       $\alpha\Delta_N = \beta\Delta_D\\,(1 + D_{\textrm{inf}}/(3UE))\\,\rho(E)$
+       $\alpha\Delta\_N = \beta\Delta\_D\\,(1 + D\_{\textrm{inf}}/(3UE))\\,\rho(E)$
        with $\rho(E) = UE\\,e^{-(E-1)/R^\ast}/D'(E)$, and that
        $\rho(1) = 1$ and $\rho$ decreases in $E$.
     1. In which direction does $\rho \lt  1$ move the optimal size, and why?
     1. Show that the wall moves to
-       $N_{\min} = (A/(\ell - L_\infty - B\\,(U(1 + R^\ast))^{-\beta}))^{1/\alpha}$.
+       $N\_{\min} = (A/(\ell - L\_\infty - B\\,(U(1 + R^\ast))^{-\beta}))^{1/\alpha}$.
        For Hoffmann's constants and $\ell = 2.0$, how many unique tokens
        are needed for the target to be reachable at all?
 
@@ -10125,7 +10125,7 @@ cannot supply the constants.
        separately, for $\eta = 0.5$. Which of the two matters more, and
        why do they act in opposite directions?
     1. Replace the batch of 32 by 1 and by 128 in `decode_seconds`. Explain
-       the direction of the change with the two terms of $t_{\textrm{mem}}$.
+       the direction of the change with the two terms of $t\_{\textrm{mem}}$.
     1. The text states that below about 400 million parameters a batch-1
        step consists mostly of kernels starting. Is this still true of the
        compiled step? Use the second table of the anatomy cell, and say
@@ -10133,8 +10133,8 @@ cannot supply the constants.
 
 1. **Active and total parameters.** In a mixture-of-experts model each
    token passes through a small part of the feed-forward weights, so the
-   model has $N_{\textrm{total}}$ parameters, of which
-   $N_{\textrm{active}}$ take part in the computation for one token.
+   model has $N\_{\textrm{total}}$ parameters, of which
+   $N\_{\textrm{active}}$ take part in the computation for one token.
     1. Which of the two counts enters the training bill, which the
        inference bill in FLOPs, and which the term $Nw$ of the decode
        roofline [Eq. 21.6.4](#eq_lm_bud_roofline) at batch 1 and at batch 128?

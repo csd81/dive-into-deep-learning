@@ -27,7 +27,7 @@ that the rest of the book uses.
 
 The probability-flow ODE of the VP process with a learned score
 ([Scores Across Noise Levels](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-based-generative-modeling)),
-$\dot{\mathbf x}=-\tfrac12\beta\\,\mathbf x-\tfrac12\beta\\,\mathbf s_{\boldsymbol\theta}(\mathbf x,t)$,
+$\dot{\mathbf x}=-\tfrac12\beta\\,\mathbf x-\tfrac12\beta\\,\mathbf s\_{\boldsymbol\theta}(\mathbf x,t)$,
 is semilinear: a linear term known in closed form plus a learned part. A
 Runge--Kutta step discretizes both, so the linear term adds to its error
 and, through the stability limit of [Stiffness and Implicit Methods](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-stiffness-implicit),
@@ -42,7 +42,7 @@ Hold the learned part fixed over the step and the result is the zero-order
 hold of that subsection, with the network's output as the input. The step
 would be exact if that output did not change, and it is of first order
 because it does. The chapter has taken this step once without the name:
-dividing by $\sqrt{\bar\alpha_t}$ in [Deterministic Sampling and Guidance](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-ddim-guidance) removed
+dividing by $\sqrt{\bar\alpha\_t}$ in [Deterministic Sampling and Guidance](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-ddim-guidance) removed
 the linear term, and DDIM holds the noise prediction fixed over a stride.
 DDIM is the exponential integrator of first order.
 
@@ -131,7 +131,7 @@ choice; Kidger (2022) (ch. 5) compares the two.
 A flow trained by likelihood has no reason to be cheap to integrate: the
 likelihood depends on where each point ends up, not on the route it took.
 Finlay et al. (2020) therefore penalize the kinetic
-energy $\int\mathbb{E}\\|\mathbf f_{\boldsymbol\theta}\\|^2\\,dt$ during
+energy $\int\mathbb{E}\\|\mathbf f\_{\boldsymbol\theta}\\|^2\\,dt$ during
 training. Between two fixed endpoints the straight path at constant speed
 has the least kinetic energy, so the penalty straightens the paths, and a
 solver crosses a straight path in few steps. Flow matching pursues the same
@@ -149,12 +149,12 @@ times, so an observation that arrives afterwards cannot change the course.
 
 A neural controlled differential equation
 (Kidger et al., 2020) lets every observation act. It drives
-the state by the interpolated data path $\mathbf X_t$ itself,
-$d\mathbf z=\mathbf f_{\boldsymbol\theta}(\mathbf z)\\,d\mathbf X_t$, with a
-matrix-valued $\mathbf f_{\boldsymbol\theta}$. The equation has the form of
+the state by the interpolated data path $\mathbf X\_t$ itself,
+$d\mathbf z=\mathbf f\_{\boldsymbol\theta}(\mathbf z)\\,d\mathbf X\_t$, with a
+matrix-valued $\mathbf f\_{\boldsymbol\theta}$. The equation has the form of
 an SDE with the data in place of the Brownian path, but the interpolated
 path is smooth, so the integral is the ordinary one. Its Euler step,
-$\mathbf z_{n+1}=\mathbf z_n+\mathbf f_{\boldsymbol\theta}(\mathbf z_n)(\mathbf X_{n+1}-\mathbf X_n)$,
+$\mathbf z\_{n+1}=\mathbf z\_n+\mathbf f\_{\boldsymbol\theta}(\mathbf z\_n)(\mathbf X\_{n+1}-\mathbf X\_n)$,
 is a recurrent network that reads the increments of the data.
 
 #### Transformers as Interacting Particles <a id="transformers-as-interacting-particles" name="transformers-as-interacting-particles"></a>
@@ -190,18 +190,18 @@ between two densities has to be the Wasserstein-2 distance, which measures
 the cost of transporting one into the other. The backward Euler step of
 [Gradient Descent as a Solver](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-gd-as-solver) shows where the distance enters: for a convex
 loss it minimizes
-$\mathcal L(\mathbf x)+\tfrac1{2\eta}\\|\mathbf x-\mathbf x_k\\|^2$. The JKO
+$\mathcal L(\mathbf x)+\tfrac1{2\eta}\\|\mathbf x-\mathbf x\_k\\|^2$. The JKO
 scheme (Jordan et al., 1998) is this step with densities in
 place of points and the cost of transport in place of the squared distance,
-$p_{k+1}=\arg\min_p\\,\mathcal F(p)+\tfrac1{2\eta}W_2^2(p,p_k)$. As
+$p\_{k+1}=\arg\min\_p\\,\mathcal F(p)+\tfrac1{2\eta}W\_2^2(p,p\_k)$. As
 $\eta\to0$ its steps converge to the solution of the Fokker--Planck
 equation.
 
 Langevin dynamics is the case to remember. Its drift is half the score of
 its target and its noise has $g=1$ ([Sampling with a Score](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-langevin-sampling)).
-Write $p_\infty$ for the target, to keep $p$ for the density of the cloud.
-Then $V=-\tfrac12\log p_\infty$, and the free energy is
-$\tfrac12D_{\textrm{KL}}(p\\,\\|\\,p_\infty)$. A cloud of Langevin particles
+Write $p\_\infty$ for the target, to keep $p$ for the density of the cloud.
+Then $V=-\tfrac12\log p\_\infty$, and the free energy is
+$\tfrac12D\_{\textrm{KL}}(p\\,\\|\\,p\_\infty)$. A cloud of Langevin particles
 runs gradient descent on its KL divergence to the target, with distance
 measured by transport. This is why transport, from the continuity equation
 to Benamou--Brenier (Benamou & Brenier, 2000), keeps reappearing in the
@@ -218,7 +218,7 @@ one integral, the ordinary one. Wong & Zakai (1965) proved that as such
 paths approach a Brownian path, the solutions of the ordinary equations
 converge to the Stratonovich solution. In one dimension the Stratonovich
 reading of $dX=f\\,dt+g\\,dW$ is the Itô equation with the drift
-$f+\tfrac12g\\,\partial_xg$.
+$f+\tfrac12g\\,\partial\_xg$.
 
 The two readings agree for the additive noise of diffusion models. For
 multiplicative noise they differ, and the theorem says how to choose. An
@@ -284,7 +284,7 @@ gives the likelihood bound that Exercise
 Most of what follows the chapter in this direction is taught in
 [Chapter 17](23_chapter_diffusion-models.md#chap_diffusion). Prediction targets, loss weightings and schedules
 are in [Section 17.6](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-design-space), where the logarithm of the
-signal-to-noise ratio, $-2\log\bar\sigma_t$ in the notation of
+signal-to-noise ratio, $-2\log\bar\sigma\_t$ in the notation of
 [Deterministic Sampling and Guidance](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-ddim-guidance), orders the choices
 (Kingma et al., 2021). Generation in one or a few steps is
 in [Section 17.8](23_chapter_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-few-step). Four topics lie beyond both chapters.
@@ -307,7 +307,7 @@ Nearly every sampler of the chapter ran on an exact score, and a trained
 score is exact nowhere. How good must it be? Good on average, and no more.
 Chen et al. (2023) bound the total variation between the data
 and the output of the discretized reverse SDE by a sum of three terms, and
-the chapter has met each of them alone. The distance of $p_T$ from the
+the chapter has met each of them alone. The distance of $p\_T$ from the
 Gaussian at which the sampler starts decays like $e^{-T}$, and the
 discretization error grows with the dimension and falls with the step;
 [Time Reversal](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-time-reversal) measured both. The third term is the root
@@ -344,10 +344,10 @@ both directions must be learned. DeBortoli et al. (2021)
 fit forward and backward diffusions in alternation, and the first round of
 the alternation is the training of a diffusion model.
 Albergo et al. (2023) reach both kinds of generator, ODE
-and SDE, without solving a bridge problem. Take samples $\mathbf x_0$ and
-$\mathbf x_1$ of any two distributions and an independent Gaussian
-$\mathbf w$. The path $a_t\mathbf x_0+b_t\mathbf x_1+c_t\mathbf w$, with
-$c_t$ zero at both ends, has marginals that an ODE or a family of SDEs can
+and SDE, without solving a bridge problem. Take samples $\mathbf x\_0$ and
+$\mathbf x\_1$ of any two distributions and an independent Gaussian
+$\mathbf w$. The path $a\_t\mathbf x\_0+b\_t\mathbf x\_1+c\_t\mathbf w$, with
+$c\_t$ zero at both ends, has marginals that an ODE or a family of SDEs can
 generate (Exercise
 [Stochastic interpolants](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#ex_mdl-score-matching-diffusion-flow-stochastic-interpolants) of
 [Section 38.7](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching-transport)).
@@ -358,13 +358,13 @@ A pairing that reflow leaves unchanged has straight paths that do not cross,
 and in more than one dimension it need not be optimal. The example of
 [Optimal Transport and Straightness](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-ot-connection) pairs each point of a Gaussian cloud with
 its quarter turn. The segments never cross, and they cost $4$ where
-$W_2^2=0$. What that pairing has and an optimal one lacks is rotation. The
+$W\_2^2=0$. What that pairing has and an optimal one lacks is rotation. The
 velocity field of an optimal flow is a gradient
 (Benamou & Brenier, 2000), and a field that turns a cloud about the
 origin is not.
 
 Liu (2022) therefore restricts the velocity field to a gradient
-$\nabla\phi_t$ and argues that the pairings this restricted reflow leaves
+$\nabla\phi\_t$ and argues that the pairings this restricted reflow leaves
 unchanged are the optimal ones. The statement needs more than it assumes.
 Hertrich et al. (2025) prove it when the cloud in transit
 covers all of space at every time, and give counterexamples in which the

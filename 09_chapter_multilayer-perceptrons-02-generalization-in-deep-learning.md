@@ -130,7 +130,7 @@ Look at what the two runs prove:
 
 #### Limits of Capacity Bounds and Inductive Bias <a id="limits-of-capacity-bounds-and-inductive-bias" name="limits-of-capacity-bounds-and-inductive-bias"></a>
 
-Because our MLP achieves zero training error ($\epsilon_{\mathcal{S}}(f) = 0$) on random labels where the true population error is $\epsilon(f) = 0.90$, *any* distribution-free bound of the form $\epsilon(f) \leq \epsilon_{\mathcal{S}}(f) + B(\mathcal{F}, n, \delta)$ that depends only on the hypothesis class $\mathcal{F}$ must have $B(\mathcal{F}, n, \delta) \geq 0.90$, making it vacuous on real labels as well (Exercise [Limits of complexity measures](#ex_generalization-deep-complexity)).
+Because our MLP achieves zero training error ($\epsilon\_{\mathcal{S}}(f) = 0$) on random labels where the true population error is $\epsilon(f) = 0.90$, *any* distribution-free bound of the form $\epsilon(f) \leq \epsilon\_{\mathcal{S}}(f) + B(\mathcal{F}, n, \delta)$ that depends only on the hypothesis class $\mathcal{F}$ must have $B(\mathcal{F}, n, \delta) \geq 0.90$, making it vacuous on real labels as well (Exercise [Limits of complexity measures](#ex_generalization-deep-complexity)).
 
 By the *no free lunch theorem* (Wolpert, 1996), no learner can generalize across all distributions; generalization depends on whether the learner's *inductive bias*—which interpolating function it prefers among infinitely many—matches the structure of real data, just as a 1-nearest-neighbor classifier interpolates $100\\%$ of its training data yet generalizes well whenever nearby inputs share labels (Cover & Hart, 1967).
 
@@ -177,7 +177,7 @@ This is the celebrated *double-descent* curve (Belkin et al., 2019):
 1. **Classical U-curve ($h \lt  n$):** Test error drops from $\sim 30\\%$ at $h = 50$ to $\sim 23\\%$ around $h = 200$, then shoots up to $\sim 90\\%$ right at the *interpolation threshold* $h = n = 1{,}000$.
 2. **Second descent ($h \gt  n$):** As $h$ grows past $n = 1{,}000$ up to $10{,}000$, every model interpolates the training set, yet test error plunges back down to $\sim 20\\%$, beating the best underparameterized model.
 
-Why does test error spike so violently at $h = n$ and heal for $h \gg n$? Let us inspect the smallest singular value $s_{\min}$ of $\mathbf{H}_{:, :h}$ and the Frobenius norm $\\|\mathbf{W}^{(2)}\\|_{\textrm{F}}$:
+Why does test error spike so violently at $h = n$ and heal for $h \gg n$? Let us inspect the smallest singular value $s\_{\min}$ of $\mathbf{H}\_{:, :h}$ and the Frobenius norm $\\|\mathbf{W}^{(2)}\\|\_{\textrm{F}}$:
 
 <a id="generalization-deep-conditioning-at-the-threshold-1" name="generalization-deep-conditioning-at-the-threshold-1"></a>
 
@@ -187,7 +187,7 @@ for h in (200, 900, 1000, 1100, 10000):
           f'norm of W2 {norm[h]:6.1f}')
 ```
 
-At $h = n = 1{,}000$, $\mathbf{H}$ is a square $1000 \times 1000$ matrix with a tiny smallest singular value $s_{\min}$, so the unique exact inverse $\mathbf{H}^{-1}\mathbf{Y}$ divides label noise by $s_{\min}$ and explodes $\\|\mathbf{W}^{(2)}\\|_{\textrm{F}}$ into the hundreds or more. For $h \gg n$, the extra columns open up an $(h - n)$-dimensional subspace of exact interpolators, allowing the *minimum-norm* solution to avoid poorly conditioned directions and shrink $\\|\mathbf{W}^{(2)}\\|_{\textrm{F}}$ all the way down to $\sim 2$. In fact, holding $h = 1{,}000$ fixed, doubling the training set from $n = 500$ to $n = 1{,}000$ lands the unregularized fit squarely on the $h = n$ cliff and drives test error *up* from $\sim 30\\%$ to $85\text{--}90\\%$:
+At $h = n = 1{,}000$, $\mathbf{H}$ is a square $1000 \times 1000$ matrix with a tiny smallest singular value $s\_{\min}$, so the unique exact inverse $\mathbf{H}^{-1}\mathbf{Y}$ divides label noise by $s\_{\min}$ and explodes $\\|\mathbf{W}^{(2)}\\|\_{\textrm{F}}$ into the hundreds or more. For $h \gg n$, the extra columns open up an $(h - n)$-dimensional subspace of exact interpolators, allowing the *minimum-norm* solution to avoid poorly conditioned directions and shrink $\\|\mathbf{W}^{(2)}\\|\_{\textrm{F}}$ all the way down to $\sim 2$. In fact, holding $h = 1{,}000$ fixed, doubling the training set from $n = 500$ to $n = 1{,}000$ lands the unregularized fit squarely on the $h = n$ cliff and drives test error *up* from $\sim 30\\%$ to $85\text{--}90\\%$:
 
 <a id="generalization-deep-conditioning-at-the-threshold-2" name="generalization-deep-conditioning-at-the-threshold-2"></a>
 
@@ -206,15 +206,15 @@ The second descent above relied on `lstsq` picking the *minimum-norm* interpolat
 
 For an overparameterized linear system $\mathbf{H}\mathbf{w} = \mathbf{y}$ ($h \gt  n$, full row rank), the unique minimum-norm interpolator is $\mathbf{w}^\star = \mathbf{H}^\top(\mathbf{H}\mathbf{H}^\top)^{-1}\mathbf{y}$.
 
-**Proposition.** Gradient descent on $L(\mathbf{w}) = \frac{1}{2}\\|\mathbf{H}\mathbf{w} - \mathbf{y}\\|_2^2$ initialized at $\mathbf{w}_0 = \mathbf{0}$ (with a converging step size) converges to the minimum-norm interpolator $\mathbf{w}^\star$.
+**Proposition.** Gradient descent on $L(\mathbf{w}) = \frac{1}{2}\\|\mathbf{H}\mathbf{w} - \mathbf{y}\\|\_2^2$ initialized at $\mathbf{w}\_0 = \mathbf{0}$ (with a converging step size) converges to the minimum-norm interpolator $\mathbf{w}^\star$.
 
-**Proof.** Every gradient $\nabla L(\mathbf{w}) = \mathbf{H}^\top(\mathbf{H}\mathbf{w} - \mathbf{y})$ lies in the row space of $\mathbf{H}$. Starting at $\mathbf{w}_0 = \mathbf{0}$, every iterate $\mathbf{w}_t$, and hence the limit $\mathbf{w}_{\infty} = \mathbf{H}^\top\mathbf{a}$, remains in the row space of $\mathbf{H}$ (Figure: Gradient descent on an underdetermined linear equation…). Since $\mathbf{H}\mathbf{w}_{\infty} = \mathbf{H}\mathbf{H}^\top\mathbf{a} = \mathbf{y}$, we have $\mathbf{a} = (\mathbf{H}\mathbf{H}^\top)^{-1}\mathbf{y}$ and $\mathbf{w}_{\infty} = \mathbf{w}^\star$. Any other interpolator $\mathbf{w}^\star + \mathbf{v}$ has $\mathbf{H}\mathbf{v} = \mathbf{0}$ (so $\mathbf{v} \perp \mathbf{w}^\star$) and strictly larger norm $\\|\mathbf{w}^\star\\|_2^2 + \\|\mathbf{v}\\|_2^2$. $\blacksquare$
+**Proof.** Every gradient $\nabla L(\mathbf{w}) = \mathbf{H}^\top(\mathbf{H}\mathbf{w} - \mathbf{y})$ lies in the row space of $\mathbf{H}$. Starting at $\mathbf{w}\_0 = \mathbf{0}$, every iterate $\mathbf{w}\_t$, and hence the limit $\mathbf{w}\_{\infty} = \mathbf{H}^\top\mathbf{a}$, remains in the row space of $\mathbf{H}$ (Figure: Gradient descent on an underdetermined linear equation…). Since $\mathbf{H}\mathbf{w}\_{\infty} = \mathbf{H}\mathbf{H}^\top\mathbf{a} = \mathbf{y}$, we have $\mathbf{a} = (\mathbf{H}\mathbf{H}^\top)^{-1}\mathbf{y}$ and $\mathbf{w}\_{\infty} = \mathbf{w}^\star$. Any other interpolator $\mathbf{w}^\star + \mathbf{v}$ has $\mathbf{H}\mathbf{v} = \mathbf{0}$ (so $\mathbf{v} \perp \mathbf{w}^\star$) and strictly larger norm $\\|\mathbf{w}^\star\\|\_2^2 + \\|\mathbf{v}\\|\_2^2$. $\blacksquare$
 
-![Gradient descent on an underdetermined linear equation $\mathbf{h}^\top\mathbf{w} = y$ moves strictly perpendicular to the solution hyperplane, so starting from $\mathbf{0}$ (blue) lands at the minimum-norm solution $\mathbf{w}^\star$, whereas starting from $\mathbf{w}_0 \neq \mathbf{0}$ (orange) preserves the null-space component of $\mathbf{w}_0$.](img/mdl-mlp-min-norm.svg)
+![Gradient descent on an underdetermined linear equation $\mathbf{h}^\top\mathbf{w} = y$ moves strictly perpendicular to the solution hyperplane, so starting from $\mathbf{0}$ (blue) lands at the minimum-norm solution $\mathbf{w}^\star$, whereas starting from $\mathbf{w}\_0 \neq \mathbf{0}$ (orange) preserves the null-space component of $\mathbf{w}\_0$.](img/mdl-mlp-min-norm.svg)
 
 <a id="fig_mdl-mlp-min-norm" name="fig_mdl-mlp-min-norm"></a>
 
-Let us verify this proposition numerically on $20$ equations in $100$ unknowns, comparing $\mathbf{w}_0 = \mathbf{0}$ against a random initialization:
+Let us verify this proposition numerically on $20$ equations in $100$ unknowns, comparing $\mathbf{w}\_0 = \mathbf{0}$ against a random initialization:
 
 <a id="generalization-deep-minimum-norm-interpolation" name="generalization-deep-minimum-norm-interpolation"></a>
 
@@ -234,9 +234,9 @@ for name, w in (('zero', np.zeros(100)), ('random', rng.normal(size=100))):
 
 #### Maximum-Margin Classification under Logistic Loss <a id="maximum-margin-classification-under-logistic-loss" name="maximum-margin-classification-under-logistic-loss"></a>
 
-On linearly separable binary classification data ($y_i \in \\{-1, +1\\}$) under the logistic (cross-entropy) loss $\sum_i \log(1 + \exp(-y_i \mathbf{w}^\top\mathbf{x}_i))$, $\\|\mathbf{w}_t\\|_2 \to \infty$ as $t \to \infty$, and Soudry et al. (2018) proved that the *direction* $\mathbf{w}_t / \\|\mathbf{w}_t\\|_2$ converges (at a $1/\log t$ rate) to the hard-margin SVM *maximum-margin separator* (Figure: Gradient descent on linearly separable logistic regression rotates…), because support vectors with the smallest margins dominate the exponentially decaying tail of $\log(1 + e^{-m})$ (see Exercise [Implicit bias of the logistic loss](#ex_generalization-deep-implicit-bias) for how layer rescaling complicates parameter-norm margins in multi-layer ReLU networks).
+On linearly separable binary classification data ($y\_i \in \\{-1, +1\\}$) under the logistic (cross-entropy) loss $\sum\_i \log(1 + \exp(-y\_i \mathbf{w}^\top\mathbf{x}\_i))$, $\\|\mathbf{w}\_t\\|\_2 \to \infty$ as $t \to \infty$, and Soudry et al. (2018) proved that the *direction* $\mathbf{w}\_t / \\|\mathbf{w}\_t\\|\_2$ converges (at a $1/\log t$ rate) to the hard-margin SVM *maximum-margin separator* (Figure: Gradient descent on linearly separable logistic regression rotates…), because support vectors with the smallest margins dominate the exponentially decaying tail of $\log(1 + e^{-m})$ (see Exercise [Implicit bias of the logistic loss](#ex_generalization-deep-implicit-bias) for how layer rescaling complicates parameter-norm margins in multi-layer ReLU networks).
 
-![Gradient descent on linearly separable logistic regression rotates $\mathbf{w}_t / \\|\mathbf{w}_t\\|_2$ toward the maximum-margin hyperplane (left) at a logarithmic rate that continues long after training accuracy reaches $100\\%$ (right).](img/mdl-mlp-max-margin.svg)
+![Gradient descent on linearly separable logistic regression rotates $\mathbf{w}\_t / \\|\mathbf{w}\_t\\|\_2$ toward the maximum-margin hyperplane (left) at a logarithmic rate that continues long after training accuracy reaches $100\\%$ (right).](img/mdl-mlp-max-margin.svg)
 
 <a id="fig_mdl-mlp-max-margin" name="fig_mdl-mlp-max-margin"></a>
 
@@ -262,7 +262,7 @@ d2l.plot(list(range(1, 201)), [acc['clean'], acc['mislabeled'],
                  'validation'], figsize=(5, 3))
 ```
 
-By epoch 20, the MLP gets over $80\\%$ of the clean training images right while memorizing fewer than $20\\%$ of the corrupted labels, and validation accuracy reaches its peak in this early window before late-epoch noise memorization drags it down. *Early stopping*, halting training once validation performance fails to improve for a specified *patience* window (Exercise [Patience-based stopping](#ex_generalization-deep-patience)) and restoring the best validation checkpoint, recovers several percentage points of test accuracy while saving compute (and in linear least squares acts analogously to $\ell_2$ weight decay; see Exercise [Early stopping and weight decay](#ex_generalization-deep-early-stopping-ridge)):
+By epoch 20, the MLP gets over $80\\%$ of the clean training images right while memorizing fewer than $20\\%$ of the corrupted labels, and validation accuracy reaches its peak in this early window before late-epoch noise memorization drags it down. *Early stopping*, halting training once validation performance fails to improve for a specified *patience* window (Exercise [Patience-based stopping](#ex_generalization-deep-patience)) and restoring the best validation checkpoint, recovers several percentage points of test accuracy while saving compute (and in linear least squares acts analogously to $\ell\_2$ weight decay; see Exercise [Early stopping and weight decay](#ex_generalization-deep-early-stopping-ridge)):
 
 <a id="generalization-deep-stopping-rule" name="generalization-deep-stopping-rule"></a>
 
@@ -281,7 +281,7 @@ One famous exception to early stopping is *grokking* (Power et al., 2022) (Figur
 
 ### Summary <a id="summary-5" name="summary-5"></a>
 
-Overparameterized neural networks can memorize completely random labels while generalizing well on structured data, rendering distribution-free capacity bounds vacuous and placing the burden of explanation on inductive bias. In random-features least squares, test error spikes at the interpolation threshold $h = n$, where a tiny smallest singular value $s_{\min}(\mathbf{H})$ inflates $\\|\mathbf{W}^{(2)}\\|$, and descends a second time for $h \gg n$ as minimum-norm interpolation spreads weights across redundant features. Remarkably, gradient descent from zero finds this minimum-norm interpolator automatically under squared loss and converges in direction to the maximum-margin separator under logistic loss. Because gradient descent also fits coherent patterns before memorizing corrupted labels, early stopping on a validation set serves as a simple and effective regularizer.
+Overparameterized neural networks can memorize completely random labels while generalizing well on structured data, rendering distribution-free capacity bounds vacuous and placing the burden of explanation on inductive bias. In random-features least squares, test error spikes at the interpolation threshold $h = n$, where a tiny smallest singular value $s\_{\min}(\mathbf{H})$ inflates $\\|\mathbf{W}^{(2)}\\|$, and descends a second time for $h \gg n$ as minimum-norm interpolation spreads weights across redundant features. Remarkably, gradient descent from zero finds this minimum-norm interpolator automatically under squared loss and converges in direction to the maximum-margin separator under logistic loss. Because gradient descent also fits coherent patterns before memorizing corrupted labels, early stopping on a validation set serves as a simple and effective regularizer.
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
@@ -290,9 +290,9 @@ Overparameterized neural networks can memorize completely random labels while ge
    $1 - \delta$ over the draw of $n$ training examples, every classifier
    $f$ in a class $\mathcal{F}$ satisfies
 
-    $$\epsilon(f) \leq \epsilon_\mathcal{S}(f) + B(\mathcal{F}, n, \delta).$$
+    $$\epsilon(f) \leq \epsilon\_\mathcal{S}(f) + B(\mathcal{F}, n, \delta).$$
 
-    Here $\epsilon(f)$ is the population error, $\epsilon_\mathcal{S}(f)$ is
+    Here $\epsilon(f)$ is the population error, $\epsilon\_\mathcal{S}(f)$ is
     the training error, and the term $B$ depends only on $\mathcal{F}$, $n$,
     and $\delta$, as the term $c\sqrt{(v + \log(1/\delta))/n}$ of the VC
     bound does. The text ran the random-label argument against such a bound
@@ -348,19 +348,19 @@ Overparameterized neural networks can memorize completely random labels while ge
 1. <a id="ex_generalization-deep-early-stopping-ridge" name="ex_generalization-deep-early-stopping-ridge"></a>**Early stopping and weight decay.** ● Early stopping limits the number
    of training epochs where weight decay limits the weights. Linear least
    squares makes this precise. Let $\mathbf{X}^\top\mathbf{X}/n$ have
-   eigenvalues $\mu_i \gt  0$, let $\mathbf{w}^\ast$ minimize
+   eigenvalues $\mu\_i \gt  0$, let $\mathbf{w}^\ast$ minimize
    $L(\mathbf{w}) = \frac{1}{2n}\\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2$, and
-   run gradient descent on $L$ from $\mathbf{w}_0 = \mathbf{0}$ with learning
-   rate $\eta \lt  1/\max_i \mu_i$.
-    1. Show that after $t$ steps the coordinate of $\mathbf{w}_t$ along the
-       $i$-th eigenvector equals $1 - (1 - \eta\mu_i)^t$ times that of
+   run gradient descent on $L$ from $\mathbf{w}\_0 = \mathbf{0}$ with learning
+   rate $\eta \lt  1/\max\_i \mu\_i$.
+    1. Show that after $t$ steps the coordinate of $\mathbf{w}\_t$ along the
+       $i$-th eigenvector equals $1 - (1 - \eta\mu\_i)^t$ times that of
        $\mathbf{w}^\ast$.
     1. The minimizer of $L(\mathbf{w}) + \frac{\lambda}{2}\\|\mathbf{w}\\|^2$
        scales the same coordinate by
-       $\mu_i/(\mu_i + \lambda)$ ([Shrinkage Along Eigenvectors](07_chapter_linear-regression-02-generalization.md#subsec_wd-shrinkage)). For which
+       $\mu\_i/(\mu\_i + \lambda)$ ([Shrinkage Along Eigenvectors](07_chapter_linear-regression-02-generalization.md#subsec_wd-shrinkage)). For which
        $\lambda$, as a function of $\eta$ and $t$, do the two factors
-       approximately agree both in the directions with $\eta\mu_i t \ll 1$
-       and in those with $\eta\mu_i t \gg 1$?
+       approximately agree both in the directions with $\eta\mu\_i t \ll 1$
+       and in those with $\eta\mu\_i t \gg 1$?
 
     *Adapted from Ian Goodfellow, Yoshua Bengio, and Aaron Courville,
     [Deep Learning](https://www.deeplearningbook.org/contents/regularization.html),
@@ -368,19 +368,19 @@ Overparameterized neural networks can memorize completely random labels while ge
 1. <a id="ex_generalization-deep-implicit-bias" name="ex_generalization-deep-implicit-bias"></a>**Implicit bias of the logistic loss.** ● For linearly separable data,
    gradient descent on the logistic loss converges in direction to the
    maximum-margin separator (Soudry et al., 2018). Take
-   labels $y_i \in \\{-1, +1\\}$.
+   labels $y\_i \in \\{-1, +1\\}$.
     1. For a linear predictor $f(\mathbf{x}) = \mathbf{w}^\top\mathbf{x}$,
        show that on separable data the loss
-       $\sum_i \log\left(1 + \exp(-y_i \mathbf{w}^\top\mathbf{x}_i)\right)$
+       $\sum\_i \log\left(1 + \exp(-y\_i \mathbf{w}^\top\mathbf{x}\_i)\right)$
        is positive for every $\mathbf{w}$ but has infimum zero. Conclude that
-       $\\|\mathbf{w}_t\\|$ grows without bound when gradient descent drives
+       $\\|\mathbf{w}\_t\\|$ grows without bound when gradient descent drives
        the loss to zero, so that only the direction
-       $\mathbf{w}_t/\\|\mathbf{w}_t\\|$ can converge.
+       $\mathbf{w}\_t/\\|\mathbf{w}\_t\\|$ can converge.
     1. For a two-layer ReLU network
-       $f(\mathbf{x}) = \sum_j v_j \max(0, \mathbf{w}_j^\top\mathbf{x})$,
-       show that replacing $(\mathbf{w}_j, v_j)$ by
-       $(c_j\mathbf{w}_j, v_j/c_j)$ with $c_j \gt  0$ leaves $f$ unchanged. Find
-       the smallest value of $\sum_j (\\|\mathbf{w}_j\\|^2 + v_j^2)$ over these
+       $f(\mathbf{x}) = \sum\_j v\_j \max(0, \mathbf{w}\_j^\top\mathbf{x})$,
+       show that replacing $(\mathbf{w}\_j, v\_j)$ by
+       $(c\_j\mathbf{w}\_j, v\_j/c\_j)$ with $c\_j \gt  0$ leaves $f$ unchanged. Find
+       the smallest value of $\sum\_j (\\|\mathbf{w}\_j\\|^2 + v\_j^2)$ over these
        rescalings. Explain why a margin measured with the parameter norm of
        the network, unlike one measured with $\\|\mathbf{w}\\|$ for the linear
        predictor, is not a property of the function $f$ alone.
@@ -418,15 +418,15 @@ from d2l import torch as d2l
 
 #### Masking and Rescaling (Inverted Dropout) <a id="masking-and-rescaling-inverted-dropout" name="masking-and-rescaling-inverted-dropout"></a>
 
-Injecting random noise into inputs during training encourages smooth, perturbation-resilient functions (Bishop, 1995); in fact, for a linear model $\mathbf{w}^\top\mathbf{x} + b$ under squared error, adding zero-mean independent noise of variance $s^2$ to the inputs adds $s^2\\|\mathbf{w}\\|_2^2$ to the expected loss, which is $\ell_2$ weight decay. Dropout extends noise injection to hidden layers via random binary masking.
+Injecting random noise into inputs during training encourages smooth, perturbation-resilient functions (Bishop, 1995); in fact, for a linear model $\mathbf{w}^\top\mathbf{x} + b$ under squared error, adding zero-mean independent noise of variance $s^2$ to the inputs adds $s^2\\|\mathbf{w}\\|\_2^2$ to the expected loss, which is $\ell\_2$ weight decay. Dropout extends noise injection to hidden layers via random binary masking.
 
-For a hidden activation $h_j$ and *dropout probability* $p \in [0, 1)$, on each training step we draw an independent Bernoulli mask $\xi_j \in \\{0, 1\\}$ with $P(\xi_j = 0) = p$ and $P(\xi_j = 1) = 1 - p$, and replace $h_j$ with
+For a hidden activation $h\_j$ and *dropout probability* $p \in [0, 1)$, on each training step we draw an independent Bernoulli mask $\xi\_j \in \\{0, 1\\}$ with $P(\xi\_j = 0) = p$ and $P(\xi\_j = 1) = 1 - p$, and replace $h\_j$ with
 
 $$
-h_j' = \frac{\xi_j h_j}{1 - p} =
+h\_j' = \frac{\xi\_j h\_j}{1 - p} =
 \begin{cases}
 0 & \textrm{with probability } p,\\
-\dfrac{h_j}{1 - p} & \textrm{with probability } 1 - p.
+\dfrac{h\_j}{1 - p} & \textrm{with probability } 1 - p.
 \end{cases}
 $$
 
@@ -436,9 +436,9 @@ $$
 
 Dividing the surviving activations by $1 - p$ during training (*inverted dropout*) keeps the expectation unbiased:
 
-$$\mathbb{E}[h_j'] = p \cdot 0 + (1 - p)\\,\frac{h_j}{1 - p} = h_j, \qquad \mathrm{Var}[h_j'] = \frac{p}{1 - p}\\,h_j^2.$$
+$$\mathbb{E}[h\_j'] = p \cdot 0 + (1 - p)\\,\frac{h\_j}{1 - p} = h\_j, \qquad \mathrm{Var}[h\_j'] = \frac{p}{1 - p}\\,h\_j^2.$$
 
-Because $\mathbb{E}[h_j'] = h_j$ is preserved during training, **at inference time we simply turn dropout off ($h_j' = h_j$) without any weight rescaling**. (Note that for a linear regression model with input dropout, the variance formula $\mathrm{Var}[x_j'] = \frac{p}{1-p}x_j^2$ adds an adaptive ridge penalty $\mathbb{E}[(\mathbf{w}^\top\mathbf{x}' + b - y)^2] = (\mathbf{w}^\top\mathbf{x} + b - y)^2 + \frac{p}{1-p}\sum_j x_j^2 w_j^2$ to the squared loss; in a deep nonlinear network, because $\mathbb{E}[\mathrm{ReLU}(z)] \neq \mathrm{ReLU}(\mathbb{E}[z])$, the deterministic test-time network is an effective approximation to the ensemble of $2^h$ thinned subnetworks—see Exercises [Monte Carlo dropout](#ex_dropout-monte-carlo-dropout) and [Exercise: Dropout at test time](#ex_dropout-geometric-mean).)
+Because $\mathbb{E}[h\_j'] = h\_j$ is preserved during training, **at inference time we simply turn dropout off ($h\_j' = h\_j$) without any weight rescaling**. (Note that for a linear regression model with input dropout, the variance formula $\mathrm{Var}[x\_j'] = \frac{p}{1-p}x\_j^2$ adds an adaptive ridge penalty $\mathbb{E}[(\mathbf{w}^\top\mathbf{x}' + b - y)^2] = (\mathbf{w}^\top\mathbf{x} + b - y)^2 + \frac{p}{1-p}\sum\_j x\_j^2 w\_j^2$ to the squared loss; in a deep nonlinear network, because $\mathbb{E}[\mathrm{ReLU}(z)] \neq \mathrm{ReLU}(\mathbb{E}[z])$, the deterministic test-time network is an effective approximation to the ensemble of $2^h$ thinned subnetworks—see Exercises [Monte Carlo dropout](#ex_dropout-monte-carlo-dropout) and [Exercise: Dropout at test time](#ex_dropout-geometric-mean).)
 
 ### Implementation <a id="implementation" name="implementation"></a>
 
@@ -474,9 +474,9 @@ print(f'mean {float(d2l.reduce_mean(Y)):.3f}, '
 
 #### Defining and Training the Model from Scratch <a id="defining-and-training-the-model-from-scratch" name="defining-and-training-the-model-from-scratch"></a>
 
-We apply dropout to the outputs of each hidden layer right after its ReLU activation (Figure: Dropout silences a random subset of hidden units ($h_2$ and $h_5$…)—active *only* during training. Below we define our He-initialized two-hidden-layer classifier `DropoutMLPScratch` ($784 \to 256 \to 256 \to 10$) with separate dropout probabilities `dropout_1` and `dropout_2`:
+We apply dropout to the outputs of each hidden layer right after its ReLU activation (Figure: Dropout silences a random subset of hidden units ($h\_2$ and $h\_5$…)—active *only* during training. Below we define our He-initialized two-hidden-layer classifier `DropoutMLPScratch` ($784 \to 256 \to 256 \to 10$) with separate dropout probabilities `dropout_1` and `dropout_2`:
 
-![Dropout silences a random subset of hidden units ($h_2$ and $h_5$ shown) and their incident connections on each training step.](img/dropout2.svg)
+![Dropout silences a random subset of hidden units ($h\_2$ and $h\_5$ shown) and their incident connections on each training step.](img/dropout2.svg)
 
 <a id="fig_dropout2" name="fig_dropout2"></a>
 
@@ -596,7 +596,7 @@ In practice, dropout is most valuable precisely when parameter count dwarfs data
 
 ### Summary <a id="summary-6" name="summary-6"></a>
 
-Inverted dropout zeroes out each hidden activation independently with probability $p$ and rescales surviving activations by $1/(1 - p)$ during training. Because this rescaling preserves $\mathbb{E}[h_j'] = h_j$ while injecting variance $\frac{p}{1 - p}h_j^2$, the full unmasked network runs deterministically at test time without any weight rescaling. On small or noisy datasets where parameter count far exceeds sample size, dropout discourages fragile co-adaptation across hidden units, slows the memorization of corrupted labels, and lifts held-out accuracy by several percentage points. Because it delays rather than prevents eventual memorization, dropout works best alongside early stopping and weight decay.
+Inverted dropout zeroes out each hidden activation independently with probability $p$ and rescales surviving activations by $1/(1 - p)$ during training. Because this rescaling preserves $\mathbb{E}[h\_j'] = h\_j$ while injecting variance $\frac{p}{1 - p}h\_j^2$, the full unmasked network runs deterministically at test time without any weight rescaling. On small or noisy datasets where parameter count far exceeds sample size, dropout discourages fragile co-adaptation across hidden units, slows the memorization of corrupted labels, and lifts held-out accuracy by several percentage points. Because it delays rather than prevents eventual memorization, dropout works best alongside early stopping and weight decay.
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
@@ -649,11 +649,11 @@ Inverted dropout zeroes out each hidden activation independently with probabilit
    masks. Let $\mathbf{o}(\boldsymbol{\xi})$ and $\hat{\mathbf{y}}(\boldsymbol{\xi})$
    be the logits and the softmax output under mask $\boldsymbol{\xi}$, which
    occurs with probability $P(\boldsymbol{\xi})$. Show that the logits of the
-   full network equal $\sum_{\boldsymbol{\xi}} P(\boldsymbol{\xi})\\, \mathbf{o}(\boldsymbol{\xi})$.
+   full network equal $\sum\_{\boldsymbol{\xi}} P(\boldsymbol{\xi})\\, \mathbf{o}(\boldsymbol{\xi})$.
    Show further that its softmax output equals the normalized weighted
    geometric mean
 
-    $$\tilde{y}_j = \frac{\prod_{\boldsymbol{\xi}} \hat{y}_j(\boldsymbol{\xi})^{P(\boldsymbol{\xi})}}{\sum_k \prod_{\boldsymbol{\xi}} \hat{y}_k(\boldsymbol{\xi})^{P(\boldsymbol{\xi})}}.$$
+    $$\tilde{y}\_j = \frac{\prod\_{\boldsymbol{\xi}} \hat{y}\_j(\boldsymbol{\xi})^{P(\boldsymbol{\xi})}}{\sum\_k \prod\_{\boldsymbol{\xi}} \hat{y}\_k(\boldsymbol{\xi})^{P(\boldsymbol{\xi})}}.$$
 
     Explain why neither equality holds in general once `dropout_1` is
     nonzero.
@@ -722,7 +722,7 @@ Of the $79$ predictive attributes (after dropping the non-informative row index 
 
 Because home prices range from $\\$34{,}900$ to $\\$755{,}000$, a $\\$50{,}000$ error is catastrophic on a starter home yet modest on a mansion. Kaggle therefore scores predictions by *relative* accuracy via the root-mean-squared error of the *logarithms* of the prices:
 
-$$\textrm{log-RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^n\left(\log y_i - \log \hat{y}_i\right)^2}.$$
+$$\textrm{log-RMSE} = \sqrt{\frac{1}{n}\sum\_{i=1}^n\left(\log y\_i - \log \hat{y}\_i\right)^2}.$$
 
 For small $\delta = |\log \hat{y} - \log y|$, $\hat{y}/y = e^{\pm \delta} \approx 1 \pm \delta$, so a log-RMSE of $0.135$ corresponds to roughly a $13.5\\%$ typical percentage error. By training our models to predict $\log y$ under squared error loss, we optimize the square of the competition metric directly.
 
@@ -852,7 +852,7 @@ The linear baseline achieves a 5-fold validation log-RMSE of $\sim 0.15$ ($\sim 
 
 #### An MLP with Weight Decay <a id="an-mlp-with-weight-decay" name="an-mlp-with-weight-decay"></a>
 
-Now let us build `HouseMLP`: a one-hidden-layer MLP with $64$ ReLU units ($\sim 22{,}000$ parameters, or $\sim 19$ parameters per training house in a fold), He-initialized weights, and $\ell_2$ weight decay `wd` applied exclusively to the weight matrices (excluding biases):
+Now let us build `HouseMLP`: a one-hidden-layer MLP with $64$ ReLU units ($\sim 22{,}000$ parameters, or $\sim 19$ parameters per training house in a fold), He-initialized weights, and $\ell\_2$ weight decay `wd` applied exclusively to the weight matrices (excluding biases):
 
 <a id="kaggle-house-price-mlp-model" name="kaggle-house-price-mlp-model"></a>
 
@@ -931,7 +931,7 @@ submission.head()
 
 ### Summary <a id="summary-7" name="summary-7"></a>
 
-Real-world tabular regression hinges on disciplined, leakage-free preprocessing: dropping arbitrary row identifiers, recasting numeric category codes to strings, standardizing numerical columns with training-split means and standard deviations before zero-imputing missing entries, one-hot encoding categoricals with an explicit missingness indicator, and centering log-transformed targets around the training mean. Evaluating all candidate models on the same $K = 5$ cross-validation folds—each refitting its own preprocessor on its four training folds—cancels fold-sampling noise when comparing models head to head. On Ames Housing, tuning $\ell_2$ weight decay moves a 22,000-parameter ReLU MLP from overfitting ($\sim 0.15$–$0.18$ log-RMSE) past the linear baseline ($\sim 0.15$) to $\sim 0.13$–$0.14$ log-RMSE, though gradient-boosted decision trees remain a strong competitor on heterogeneous tabular features (Exercise [Gradient-boosted trees](#ex_kaggle-house-trees)).
+Real-world tabular regression hinges on disciplined, leakage-free preprocessing: dropping arbitrary row identifiers, recasting numeric category codes to strings, standardizing numerical columns with training-split means and standard deviations before zero-imputing missing entries, one-hot encoding categoricals with an explicit missingness indicator, and centering log-transformed targets around the training mean. Evaluating all candidate models on the same $K = 5$ cross-validation folds—each refitting its own preprocessor on its four training folds—cancels fold-sampling noise when comparing models head to head. On Ames Housing, tuning $\ell\_2$ weight decay moves a 22,000-parameter ReLU MLP from overfitting ($\sim 0.15$–$0.18$ log-RMSE) past the linear baseline ($\sim 0.15$) to $\sim 0.13$–$0.14$ log-RMSE, though gradient-boosted decision trees remain a strong competitor on heterogeneous tabular features (Exercise [Gradient-boosted trees](#ex_kaggle-house-trees)).
 
 ### Exercises <a id="exercises-7" name="exercises-7"></a>
 
@@ -1028,17 +1028,17 @@ Real-world tabular regression hinges on disciplined, leakage-free preprocessing:
        difference between the two encodings.
 
 1. **Geometric averaging.** ● An ensemble of $K$ models that predict the log
-   prices $z_1, \ldots, z_K$ of a house can average them before
+   prices $z\_1, \ldots, z\_K$ of a house can average them before
    exponentiating, which amounts to a geometric mean in price space.
-    1. Compare $\exp\bigl(\frac{1}{K}\sum_{k=1}^K z_k\bigr)$ with the
-       price-space average $\frac{1}{K}\sum_{k=1}^K e^{z_k}$. Show which of
+    1. Compare $\exp\bigl(\frac{1}{K}\sum\_{k=1}^K z\_k\bigr)$ with the
+       price-space average $\frac{1}{K}\sum\_{k=1}^K e^{z\_k}$. Show which of
        the two never exceeds the other, and state when they coincide.
     1. Let $\log y$ be the true log price of the house. Show that the
        log-space average satisfies
 
-       $$\Bigl(\log y - \frac{1}{K}\sum_{k=1}^K z_k\Bigr)^2 \leq \frac{1}{K}\sum_{k=1}^K \left(\log y - z_k\right)^2.$$
+       $$\Bigl(\log y - \frac{1}{K}\sum\_{k=1}^K z\_k\Bigr)^2 \leq \frac{1}{K}\sum\_{k=1}^K \left(\log y - z\_k\right)^2.$$
 
        Determine whether the logarithm of the price-space average satisfies
-       the same bound for all predictions $z_1, \ldots, z_K$.
+       the same bound for all predictions $z\_1, \ldots, z\_K$.
 
 [Discussions](https://d2l.discourse.group/t/107)
