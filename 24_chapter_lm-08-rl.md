@@ -93,7 +93,7 @@ Write $\Delta = r\_w - r\_l$. Its gradient is
 $$\nabla L = -\left(1 - \sigma(\Delta)\right)\left(\nabla r\_w - \nabla r\_l\right),$$
 
 a push that increases the margin whose strength vanishes as the pair becomes
-well ordered, and its second derivative with respect to $\Delta$ is
+well ordered, and its second derivative with respect to Δ is
 $\sigma(\Delta)\sigma(-\Delta) \ge 0$, so the loss is convex in the margin. The
 notebook checks the gradient against autograd in float64 to $10^{-10}$.
 
@@ -155,14 +155,14 @@ one kind of answer may legitimately reward length on that set.
 
 ### Best-of-n <a id="rm-bon" name="rm-bon"></a>
 
-The first use of a reward model is to pick among samples. Sample $n$ answers
+The first use of a reward model is to pick among samples. Sample n answers
 from the policy, score them with the head, and keep the highest-scoring one;
 quality is then read by an independent judge, the part's Qwen3.8-27B, in both
 orders so that its position bias is visible. The best-of-2 case makes the
-arithmetic plain: if the reward orders a pair correctly with probability $p$,
-it keeps the better response with probability $p$ against $1/2$ for a random
-pick. Against $n = 1$, the judged win rate of best-of-$n$ is plotted with the
-analytic KL cost of best-of-$n$ on a second axis,
+arithmetic plain: if the reward orders a pair correctly with probability p,
+it keeps the better response with probability p against $1/2$ for a random
+pick. Against $n = 1$, the judged win rate of best-of-n is plotted with the
+analytic KL cost of best-of-n on a second axis,
 
 $$\log n - \frac{n - 1}{n},$$
 
@@ -171,10 +171,337 @@ for this selection, not the reward models' promise. The improvement is measured
 at $n \in \\{1, 2, 4, 8, 16, 32, 64\\}$ on a committed sample pool; the same
 reward optimized against is what [Section 25.6](#sec_lm_overoptimization) exploits.
 
+### Bradley-Terry, the Logistic Loss and What It Assumes <a id="rm-bt" name="rm-bt"></a>
+
+The head is trained by maximum likelihood under a model of how a comparison is
+made. Write $u(y) = r(x, y)$ for the score of a response to one prompt and $\Delta = u(y\_w) - u(y\_l)$ for the
+score difference of a pair. The Bradley-Terry model says the probability that
+the annotator prefers $y\_w$ is
+
+$$\Pr(y\_w \succ y\_l \mid x) = \sigma(\Delta) = \frac{e^{u(y\_w)}}{e^{u(y\_w)} + e^{u(y\_l)}}.$$
+
+The form has an equivalent generative reading: give each response an
+independent Gumbel noise $\epsilon$ added to its score, and prefer the larger $u + \epsilon$.
+The difference of two Gumbel variables is logistic, so the probability that
+the preferred noise-adjusted score is larger is exactly $\sigma(\Delta)$. A Gaussian noise
+instead gives the probit model; the derivation of the logit from a maximum
+over noisy utilities is the reason the logistic link is the default rather
+than a convenience.
+
+The negative log-likelihood of a pair is $-\log\sigma(\Delta) = \log(1 + e^{-\Delta})$. It is decreasing in Δ, convex,
+and its derivative with respect to Δ is $-(1 - \sigma(\Delta))$: a pair whose margin is already
+three has weight $0.047$, a pair whose margin is zero has weight $0.5$, and a badly
+ordered pair with margin $-3$ pushes with weight $0.95$. A dataset of N pairs
+gives the average of these losses, which is the training objective. The
+sample-level accuracies and the calibration curve measure different things
+about the same fit: the loss is a proper scoring rule, so a model that is
+confident and wrong pays for both the error and the confidence, while accuracy
+counts only the sign of the margin.
+
+Four assumptions are built into the loss. First, comparisons are local to a
+prompt: the model defines a score difference within one $x$, and the
+per-prompt shift $c(x)$ that it cannot identify is not a nuisance to be estimated
+but a direction the data never touch. Second, the probability depends only on
+the difference, so the scale of the score is fixed only by the data and the
+model class, not by the loss's definition of it. Third, a pair is a strict
+preference; a tie is either dropped, split into two half-observations with the
+responses reversed, or fitted with a margin, and dropping it silently is a
+choice a notebook has to state. Fourth, pairs are treated as conditionally
+independent given the prompt, which understates the uncertainty when many
+pairs share a prompt, since their margins move together. Ties in the label, a
+position bias in how the annotator saw the two responses, or cycles among
+three responses all violate one of the assumptions, and each has a cost the
+evaluation of the next subsections measures.
+
+The relative margin can be accompanied by a margin threshold m and a
+centering term. With $L = -\log\sigma(r\_w - r\_l - m)$, the model learns a gap of at least m between the
+preferred and rejected response; the margin is not a probability calibration
+and usually requires a matching of the reward scores. The centering penalty
+$\lambda\_c (r\_w + r\_l - 2 c)^2$ pins the average level of the two responses around a chosen constant $c$,
+which removes the arbitrary per-prompt shift when a downstream use compares
+rewards across prompts. Without it the loss is invariant to $r(x, y) \mapsto r(x, y) + c(x)$, and that
+invariance is exact: the notebook's shift test adds a random per-prompt
+constant to the head's scores and checks that loss and pair accuracy are
+unchanged to floating-point precision.
+
+A three-value example shows the saturation. With scores $0.2$ and $0.1$, $\Delta = 0.1$, $\sigma(\Delta) = 0.525$,
+the loss is $0.644$ and the magnitude of the push is $0.475$; with a difference of $3$
+the loss is $0.048$, the probability $0.953$ and the push $0.047$. Two well-ordered pairs
+with large margins contribute almost nothing, and a training run rapidly
+spends its gradient on the pairs whose margins sit near zero. Multi-response
+rankings use the Plackett-Luce extension, in which the probability of a full
+ranking multiplies the Bradley-Terry probabilities of each position against
+the responses still unchosen; a listwise loss is a product of terms and tests
+the same head, and the notebook keeps to pairs as the public preference sets
+do.
+
+### Training a Reward Model: Pairs, Epochs and the Optimizer <a id="rm-training" name="rm-training"></a>
+
+A reward-model run is an SFT-like supervised job on pairs, with its own data
+pitfalls. Each pair is rendered under the policy's chat template exactly as
+the policy will see it: the prompt tokens followed by the response tokens,
+with the supervised content ending at the end-of-turn token. Tokenization is
+done on the prompt prefix and the response separately only when the boundary
+is checked, because a byte-pair merge across the boundary changes the ids; the
+head reads the hidden state of the last non-pad token of the response, and the
+mask and index come from the template offsets. A response longer than the cap
+is truncated from the end, and a pair whose preferred response is cut while
+the rejected one is not is filtered out rather than trained with a wrong side.
+
+The splits are by prompt. A pair is a two-part object attached to one
+conversation, and two pairs from the same prompt are nearly the same example;
+a split that puts one pair in train and another in test leaks the prompt's
+features and inflates the measured accuracy. The notebook groups by prompt id
+before splitting, holds out a fixed 2,000 pairs (or a prompt-level held-out
+proportion when the set is smaller), and reports the prompt count beside the
+pair count. Duplicate pairs, pairs reversed by a previous export and pairs
+with identical responses are removed; a reversed pair with the labels kept is
+a label error, and a maintained hash set of normalized pairs catches it.
+
+The recipe for a 0.6B model follows the SFT recipe in scale. Full fine-tuning
+for one epoch on the order of 10,000 pairs with a learning rate chosen on a
+development grid is the T2 run; LoRA rank 16 on attention and the MLP at a
+higher learning rate is the T1 run. The head is randomly initialized, so its
+first steps are large and the value head's own calibration is not meaningful
+until it has seen a few hundred pairs; this is another reason the first losses
+are not compared against a converged reward model. Weight decay is applied to
+the backbone but not to the norm or bias terms, the learning rate warms up
+over a few percent of the steps, and the schedule is linear or cosine to zero.
+A second epoch is tried only when validation accuracy still rises late in the
+first; the task is small and the head overfits to prompt-level features beyond
+that point.
+
+The arithmetic of an epoch is short. Ten thousand pairs of, on average, 200
+tokens per response and a cap of 512 make the sequence length 512; a
+micro-batch of four pairs and an accumulation of four gives sixteen pairs per
+update and about 625 updates for the epoch. At $6 P D$ FLOPs for full fine-tuning,
+$P = 6 \cdot 10^8$ and $D = 6.4 \cdot 10^6$ tokens, the forward and backward cost about $2.4 \cdot 10^{16}$ FLOPs, a few
+minutes on one modern GPU at a tenth of peak. The memory ledger is the one of
+[Section 24.1](24_chapter_lm-07-finetuning.md#sec_lm_full_finetuning): about 9.5 GB of static state at 16 bytes per parameter for full
+fine-tuning and about 1.2 GB for LoRA on a bf16 base. The reward head adds a
+$d \times 1$ vector and its bias, a few thousand parameters.
+
+What is tracked at validation is not only the mean loss. The notebook logs the
+pairwise accuracy with its prompt-cluster interval, the mean and median
+margin, the fraction of pairs with margin below zero, the length of both
+responses and the reliability curve of the implied probabilities. A run whose
+accuracy is flat while the margin mean grows is becoming more confident, not
+better ordered; a run whose accuracy falls after the first step is usually at
+a learning rate above the range for this head. Early stopping is on validation
+accuracy or on the pairwise loss, both evaluated over prompt clusters, and the
+checkpoint is the one that won, not the last.
+
+The library oracle is TRL's `RewardTrainer`. It uses the same loss with a chosen head and
+computes the pairwise accuracy on the validation columns; the notebook
+reproduces its first twenty losses within bf16 tolerance and the final
+accuracy on the same pairs. Two other references appear in code: Transformers'
+`AutoModelForSequenceClassification(num_labels=1)` on a backbone with a scalar head, and the book's own head. Agreement among
+all three is checked at the level of the padded-versus-alone bf16 difference,
+not at a fixed tolerance, because padding changes the last-token index and
+batching changes the kernel path.
+
+Three silent errors recur in reward-model code and each has a test. Reading
+position $-1$ with left padding gives every pair the pad vector and makes the
+reward constant: the test compares the head's output on a right-padded batch
+with the same rows alone. Applying the template to the prompt and response
+together but masking the prompt with `-100` changes the sequence for the head:
+the test compares the head's ids with the policy's render. Swapping the
+columns of preferred and rejected is a sign flip that leaves the loss
+symmetric: a fixture with a known pair checks that the preferred column is the
+one whose reward is larger.
+
+### Evaluating a Reward Model beyond Accuracy <a id="rm-eval" name="rm-eval"></a>
+
+Pairwise accuracy is the first number but not the only one. On N pairs
+grouped into P prompts, the accuracy is $\hat{a} = \frac{1}{N}\sum\_i \mathbf{1}[r(x\_i, y\_{w,i}) \gt r(x\_i, y\_{l,i})]$, and its interval comes from
+resampling prompts rather than pairs. The cluster bootstrap draws prompts with
+replacement and takes all pairs of a drawn prompt together, which reproduces
+the correlation among pairs that share a prompt; a pair-level bootstrap would
+shrink the interval by the within-prompt correlation and overstate confidence.
+The notebook prints both intervals and says why the pair-level one is the
+wrong one. With 2,000 held-out pairs in 800 prompts, a half-width of about one
+point is the typical resolution; a difference smaller than that is not
+claimed.
+
+The accuracy's complement is as informative as its value. Divide the pairs by
+the binned magnitude of the model's score difference, and look at accuracy
+inside each bin: a model whose accuracy is high only where its margin is
+large, and near $1/2$ on small-margin pairs, is behaving as the logistic model
+says, while a model with a constant accuracy across bins is fitting something
+other than magnitude. The margin distribution itself is a sign of overfitting:
+margins grow on the training set during training and often keep growing while
+held-out accuracy stops improving. A margin threshold is not a confidence
+interval; converting a margin to a probability needs the reliability diagram.
+
+Ranking metrics apply when the set contains more than two responses per
+prompt. Kendall's tau compares every unordered pair of responses within a
+prompt and counts concordant minus discordant pairs over all pairs; Spearman's
+rank correlation is the Pearson correlation of ranks; top-1 accuracy of a list
+asks whether the head ranks the annotator's first choice highest. They are
+computed only within prompts, since scores across prompts are not comparable
+by the shift invariance. Ties count as half-concordant or are dropped, and the
+choice is printed.
+
+Calibration is the part of the reward the loss does not fix. The predicted
+probability $p\_i = \sigma(\Delta\_i)$ is compared with the observed frequency of the preferred
+response in bins of p; the expected calibration error is
+
+$$\mathrm{ECE} = \sum\_{b=1}^{B} \frac{n\_b}{N} \left\lvert \mathrm{acc}\_b - \mathrm{conf}\_b \right\rvert,$$
+
+and the Brier score is the mean squared error $\frac{1}{N}\sum\_i (p\_i - o\_i)^2$ with $o\_i \in \\{0, 1\\}$ the label. Add a
+temperature T to the logits, $p = \sigma(\Delta/T)$, and fit T on a development split:
+temperature moves only the confidence, never the ordering, so it is the
+natural post-hoc calibration and leaves pair accuracy unchanged. A head used
+in best-of-n can be calibrated; a head used inside PPO rewards the scale and
+should be calibrated against the data it prices.
+
+Length is the control that turns a raw number into a usable one. The notebook
+measures the within-prompt rank correlation between the reward difference and
+the log length ratio, and it computes a length-controlled accuracy by matching
+pairs whose length ratios fall in the same bin or by residualizing the margin
+on the log length difference. The residualization fits $\Delta = a \log(\lvert y\_w\rvert / \lvert y\_l\rvert) + e$ on the training
+pairs and evaluates the sign of $e$ on held-out pairs. A head that keeps most
+of its accuracy after removing the fitted length component has learned
+content; a head whose accuracy falls to the baseline has learned length, and
+the two cases lead to different choices for the next section.
+
+The evaluation must also be placed against the noise ceiling. A head whose
+accuracy sits near the ceiling of [The Agreement Ceiling](#rm-ceiling) is limited by the labels, not by the
+head, and the notebook computes the ceiling from the estimated flip rate and
+the margin distribution to say so. Held-out accuracy on the same distribution
+as the training data is the weakest test; transfer to a differently labelled
+set, agreement on categories with known biases, and the perturbation probes of
+the next subsection are the tests that predict how the head behaves when used
+as a reward.
+
+### Ensembles, Debiasing and the Reward Model in the Loop <a id="rm-ensembles" name="rm-ensembles"></a>
+
+A single head's error has a variance and a bias, and an ensemble addresses the
+first. Train M heads from different seeds (or different data orders) and
+combine their scores for a pair. The mean combination $r\_{\text{mean}} = \frac{1}{M}\sum\_k r^{(k)}$ has error variance
+$\sigma^2 / M$ if the errors are independent, and $\sigma^2 (\frac{1}{M} + \frac{M - 1}{M}\rho)$ if they are correlated with
+coefficient ρ: correlated errors shared by every head survive every
+averaging. The minimum combination $r\_{\text{min}} = \min\_k r^{(k)}$ is conservative and pessimistic, and it
+changes the objective the policy optimizes, not only the estimator. The mean
+minus a spread, $r\_{\text{}=} \bar r - \lambda s$, with s the sample standard deviation across heads and
+$\lambda \ge 0$ a coefficient, penalizes the responses the heads disagree about and is the
+form the overoptimization section uses as a remedy. All three are computed on
+the same pairs and the notebook reports the head correlations before choosing
+one.
+
+The disagreement across heads is a usable uncertainty score even without a
+ground truth. For each pair, the number of heads that order it correctly is an
+integer between 0 and M; the pairs where all heads agree and are right are
+the easy ones, the pairs on which heads split are where the next collected
+label would be most valuable. Active collection with this criterion is cheaper
+than random pairs at a fixed accuracy, and the same disagreement is what the
+mean-minus-spread penalty consumes during RL. The ensemble does not remove a
+bias all heads share: a length-biased set of labels makes every head
+length-biased, and only a data intervention, a length-matched or
+counterfactual augmentation, or a residualization removes it.
+
+Debiasing a reward model takes three forms, in increasing order of what they
+assume. The first is regression: fit the reward difference on the attribute to
+remove, for example the log length ratio, and subtract the fitted part. On
+pairs, with $z = \log(\lvert y\_w\rvert / \lvert y\_l\rvert)$, the residual is $\Delta' = \Delta - \hat{a} z$, where $\hat{a}$ is the least-squares
+coefficient estimated on a development split. The residual has zero
+correlation with length on that split but can still be correlated with content
+that happens to correlate with length; a gain on length-matched pairs is the
+check. The second is matched construction: build contrast sets in which the
+preferred and rejected responses are equal in length and differ only in one
+controlled property, and weight those pairs in training. The third is
+counterfactual augmentation: take a pair, rewrite the preferred response to
+match the rejected one's length without changing content, and label the
+rewrite with the head or a judge. Each method has a cost in information, and
+the notebook reports both the debiased accuracy and the capability score of a
+policy trained against the debiased head.
+
+The reward model is in the loop in three places. In best-of-n it is a
+selector with no gradient, and its ranking accuracy on the sampled pool is the
+relevant number, not its accuracy on the original pairs. In PPO and GRPO it is
+the terminal reward of every response, and the policy moves toward whatever
+the head scores, so scale, calibration and exploitable features all enter the
+gradient. In DPO it is replaced by the implicit reward of the reference, which
+is why the reference section of the next chapter of the pipeline is a design
+choice. A deployed pipeline retrains the reward model on fresh samples from
+the current policy after each round; the head's accuracy on its original pairs
+can stay high while its accuracy on the current policy's outputs falls, which
+is the distribution shift the overoptimization section measures.
+
+Computing the ensemble is cheap relative to the backbone: M heads on the
+same hidden states cost M linear maps, and the cost of the backbone forward
+is paid once if the heads share it. Training the heads can share the backbone
+frozen from an SFT checkpoint and train only the last layer, M times at the
+cost of a single joint fine-tune. The decision that remains is how much of the
+head's job is estimation and how much is guardrail: a reward enters a policy
+whose objective is linear in it, and any feature with a positive coefficient,
+whether intended or not, is an instruction the optimizer follows.
+
+### Where Preference Data Comes From and What It Costs <a id="rm-data" name="rm-data"></a>
+
+Preference data is expensive because a label is a judgement, not a token.
+Human feedback comes from workers reading two responses under a written
+guideline and choosing the better one; the agreement between annotators on
+such a task is moderate, with Cohen's kappa typically well below one, and the
+disagreement is not noise alone: annotators weigh helpfulness, harmlessness
+and style differently, and the guideline's ordering of those criteria is what
+the labels measure. UltraFeedback and similar sets replace the worker with a
+model: a strong judge scores responses to randomly collected prompts on a
+rubric, and the pair is formed between the higher and the lower score. Model
+labels are cheap and reproducible at the token level, and they inherit the
+judge's biases, which is why the judge is named beside every accuracy the
+notebook prints.
+
+The pair's design decides what the reward can learn. Pairs should be sampled
+from the same policy that will be trained, or close to it, because a reward
+model is accurate on the distribution of its pairs and the policy moves off
+that distribution. Pairs should be matched in length, or the length difference
+recorded, because a length imbalance in the data becomes a length bias in the
+reward. Pairs that are near-ties carry the most information per label in the
+logistic loss, but they are also where annotator noise is highest; pairs with
+a large obvious gap teach little. The notebook keeps the score margins where
+the labeller provided them and reports the distribution of lengths and of the
+margin; a dataset of clean pairs with a narrow length range is more useful
+than a larger one whose preferred responses are always the longer.
+
+The quantity of preference data follows the same scaling as any supervised
+task, with a ceiling set by label noise. At 0.6B, a few thousand pairs already
+produce a head that beats a length-only baseline by a clear margin, and the
+return from the next tens of thousands is smaller; the noise ceiling of [The Agreement Ceiling](#rm-ceiling) is
+the limit a larger dataset approaches unless the labels improve. Data curation
+beats data quantity: deduplication of prompts and responses, removal of pairs
+where the two responses are identical, filtering out responses that hit the
+token cap, and balancing the prompt categories. When the pair supply is small,
+active selection from the ensemble disagreement spends the label budget better
+than random sampling, and the notebook's ordering is by disagreement, not by
+length.
+
+Provenance and licence are part of the evaluation. The notebook reports the
+name, source, licence, labeller type (human or model), labeller revision,
+prompt count and pair count of each set, and separates the licence of the
+prompt from the licence of the responses, since the two can differ. A model
+that generates the pairs is itself subject to terms; when the judge is a
+hosted model, the terms of the host are recorded with the data. A
+human-annotated set can be used for the test only if its annotators did not
+see the training pairs; a public set that was used to tune a model is a
+development set for any other model, and the notebook keeps a held-out human
+set for the final claim. None of this is legal advice, and the table is
+printed so that a reader can make a different choice knowingly.
+
+Prompt diversity is the last dimension. A set of 20,000 pairs over 200 prompts
+measures the reward on 200 prompts, whatever the pair count says; the prompt
+cluster is the unit of evaluation and the unit of overfitting. The notebook
+reports the number of distinct prompts, the prompts per category, and the mean
+pairs per prompt, and samples pairs at most once per prompt per batch when the
+set allows it. A reward model trained on narrow prompts will assign large
+scores to responses that remind it of those prompts, and the policy will find
+them; the diversity of the prompt pool is thus a safety property of the reward
+as well as a statistic of the dataset.
+
 ### What the Notebook Measures <a id="rm-notebook" name="rm-notebook"></a>
 
 The notebook asks how accurate a 0.6B reward model is on held-out comparisons,
-how much of its score is length, and how far best-of-$n$ moves an independent
+how much of its score is length, and how far best-of-n moves an independent
 judge. The model is `d2l.RewardModel` on the SFT checkpoint of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft), trained on
 UltraFeedback binarized `train_prefs` filtered to 512 tokens: at T2, full
 fine-tuning for one epoch with the learning rate chosen by a grid on 2,000
@@ -189,7 +516,7 @@ with log length; and the flip rate of each perturbation. The implementation
 checks compare `d2l.token_logprobs` with `-F.cross_entropy` on four sequences
 including a left-padded one, at tolerance $10^{-3}$ in bf16 and $10^{-5}$ in
 fp32; `d2l.lora_disabled` must give bitwise-equal outputs to the base model,
-since its $B$ is zero at the start; Transformers'
+since its B is zero at the start; Transformers'
 `AutoModelForSequenceClassification(num_labels=1)` must agree with the head
 within twice the measured bf16 padded-versus-alone difference; and TRL's
 `RewardTrainer` on the same 4,000 pairs must match the first 20 losses and the
@@ -201,8 +528,8 @@ The claims that survive the noise are two: the trained head beats the
 length-only predictor on its own test set outside the interval, and it
 transfers worse to the human-labelled set. The magnitude and direction of the
 length correlation are reported without ranking reward models by it. The
-best-of-$n$ cell runs on a committed artifact, samples the SFT policy at the
-seven values of $n$, scores with the head, and judges the chosen answers
+best-of-n cell runs on a committed artifact, samples the SFT policy at the
+seven values of n, scores with the head, and judges the chosen answers
 against the $n = 1$ answer in both orders. The reduced T1 configuration is the
 LoRA head on 4,000 pairs and 500 test pairs per set.
 
@@ -228,12 +555,40 @@ LoRA head on 4,000 pairs and 500 test pairs per set.
 - Length, format and sycophancy are measured with within-prompt correlations
   and perturbation probes rather than assumed away; the flip rate is the
   probe's number.
-- Best-of-$n$ keeps the highest-scoring sample; best-of-2 gains over a random
-  pick by the reward's pairwise ordering probability $p$, and the analytic KL
+- Best-of-n keeps the highest-scoring sample; best-of-2 gains over a random
+  pick by the reward's pairwise ordering probability p, and the analytic KL
   cost is $\log n - (n - 1)/n$.
 - The notebook checks accuracy, calibration, length correlation, perturbations
-  and best-of-$n$ against the judge, with splits by prompt and ties counted
+  and best-of-n against the judge, with splits by prompt and ties counted
   wrong.
+
+- The Bradley-Terry model $\Pr(y\_w \succ y\_l) = \sigma(u\_w - u\_l)$ follows from a maximum over Gumbel-noisy
+  utilities; its loss $\log(1 + e^{-\Delta})$ is convex, with derivative $-(1 - \sigma(\Delta))$ and weight $0.047$ at
+  margin three; it assumes prompt-local comparisons, a score difference,
+  strict preferences and independent pairs, and a margin m or a centering
+  penalty change the objective explicitly.
+- A reward-model run tokenizes pairs under the policy's template, splits by
+  prompt, caps responses, removes reversed and identical pairs, trains the
+  random head with a warm-up on a small learning rate and stops on a
+  prompt-clustered validation accuracy or loss; the notebook logs accuracy,
+  margins, lengths and reliability at validation, and tests the padding index,
+  the template and the preferred column.
+- Evaluation beyond accuracy: a prompt-cluster bootstrap interval, accuracy by
+  margin bin, Kendall and Spearman within prompts, the expected calibration
+  error over 15 bins, the Brier score, a post-hoc temperature that changes
+  confidence only, and length-controlled and residualized accuracy, all placed
+  against the noise ceiling.
+- Ensembles: mean ($\sigma^2/M$ under independence, more with correlation ρ), minimum
+  (pessimistic) and mean minus a spread $\bar r - \lambda s$; head disagreement is an
+  uncertainty score and an active-learning criterion, and a shared bias
+  survives every combination.
+- Debiasing takes regression on the log length ratio ($\Delta' = \Delta - \hat a z$), length-matched
+  construction and counterfactual augmentation; the reward model is in the
+  loop in best-of-n, PPO/GRPO and DPO, and retraining on fresh policy
+  samples tracks the distribution shift.
+- Preference data is expensive and its design matters: same-policy pairs,
+  matched lengths, near-ties, prompt diversity, provenance and licence fields,
+  and a label ceiling that more data does not pass without better labels.
 
 ### Exercises <a id="exercises" name="exercises"></a>
 
@@ -256,6 +611,26 @@ LoRA head on 4,000 pairs and 500 test pairs per set.
 1. **(open) A length-debiased head.** Train a head on matched-length pairs or
    with a covariance penalty against log length, and report its accuracy on the
    original test set and what the debiasing costs.
+
+1. **(derive) The logistic loss from Gumbel noise.** Show that the difference
+   of two independent Gumbel variables has a logistic distribution, derive
+   $\Pr(y\_w \succ y\_l) = \sigma(u\_w - u\_l)$, and compare it with the probit model from Gaussian noise.
+1. **(derive) A prompt-cluster standard error.** For P prompts with $n\_p$
+   pairs each and within-prompt correlation ρ, derive the variance of the
+   pairwise accuracy estimator under pair-level and prompt-cluster sampling,
+   and evaluate the design effect when $\rho = 0.3$ and every prompt has four pairs.
+1. **(check) Length residualization on held-out pairs.** Fit $\Delta = a \log(\lvert y\_w\rvert / \lvert y\_l\rvert) + e$ on the
+   training pairs, evaluate the sign of $e$ on the held-out pairs, and compare
+   the residualized accuracy with the raw accuracy and with the length-matched
+   subset.
+1. **(measure) Three-head ensemble uncertainty.** Train three heads from
+   different seeds, report their pairwise correlations and the accuracy by
+   vote count, and choose the twenty pairs where the heads split; relabel them
+   and measure whether the ensemble's accuracy on them rises.
+1. **(open) Preferring by a calibrated score.** Fit a temperature on the
+   development split and use it to convert margins into probabilities; compare
+   the best-of-n selection under raw and calibrated scores on 200 prompts,
+   and say whether calibration changed the selection at all.
 
 ## RLHF with PPO at Language-Model Scale <a id="sec_lm_rlhf_ppo" name="sec_lm_rlhf_ppo"></a>
 
@@ -318,7 +693,7 @@ ledgers for any parameter count and scheme.
 ### The Per-Token Reward, Returns and Masks <a id="ppo-reward" name="ppo-reward"></a>
 
 The token-level state is $s\_t = (x, y\_{\lt t})$, the prompt and the response prefix before
-position $t$; the action is $y\_t$; the next state appends the chosen token. The
+position t; the action is $y\_t$; the next state appends the chosen token. The
 episode ends at the end-of-turn token, which is counted in $|y|$. One reward at
 the last token would say nothing about where a long response went wrong, so
 the KL penalty is charged at every token and the learned score is added at the
@@ -328,14 +703,14 @@ $$r\_t = -\beta\left(\log \pi\_{\theta\_{\text{old}}}(y\_t \mid s\_t) - \log \pi
 
 where $\pi\_{\theta\_{\text{old}}}$ is the policy that sampled the response, held fixed across the PPO
 epochs so that $r\_t$ is a constant of the rollout, and $\mathbf{1}[t = |y|]$ selects the last
-response token. The parenthesized term is the per-token $k\_1$ estimate examined
+response token. The parenthesized term is the per-token k₁ estimate examined
 in the next subsection. A response that reaches the length limit without
 end-of-turn receives a fixed penalty (the notebook uses $-1$) at its last token
 in place of $r\_\phi(x, y)$; a truncation is not a preference of the reward model and is
 not credited as one.
 
 With $\gamma = 1$ (an episode is one response, so there is no discount across
-episodes), the TD error and the advantage at token $t$ are
+episodes), the TD error and the advantage at token t are
 
 $$\delta\_t = r\_t + \gamma V\_w(s\_{t+1}) - V\_w(s\_t), \qquad \hat{A}\_t = \sum\_{l=0}^{|y|-t} (\gamma\lambda)^l \delta\_{t+l},$$
 
@@ -352,7 +727,7 @@ The advantages are whitened over the valid tokens of the batch,
 $$\tilde{A}\_t = \frac{\hat{A}\_t - \mu\_A}{\sigma\_A},$$
 
 where $\mu\_A$ and $\sigma\_A$ are the mean and the population standard deviation (divided
-by $N$, not $N - 1$) over valid tokens; padding is never in the average and the
+by N, not $N - 1$) over valid tokens; padding is never in the average and the
 returns are never whitened in place of the advantages. A one-token batch is
 left unwhitened because the population standard deviation of one valid token
 is zero. Whitening is a convention and not part of the objective: it rescales
@@ -381,17 +756,17 @@ Let
 
 $$h\_t = \log \pi\_\theta(y\_t \mid s\_t) - \log \pi\_{\text{ref}}(y\_t \mid s\_t)$$
 
-be the signed log-ratio at token $t$. The three per-token estimators of the
+be the signed log-ratio at token t. The three per-token estimators of the
 log-ratio's divergence, compared as losses in the exercise of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) ([The KL term as a loss](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#ex_rl-sequences-kl-loss)), are
 
 $$k\_1 = h\_t, \qquad k\_2 = \tfrac{1}{2} h\_t^2, \qquad k\_3 = e^{-h\_t} + h\_t - 1.$$
 
-Sampling $y\_t$ from $\pi\_\theta$, both $k\_1$ and $k\_3$ are unbiased for the reverse
+Sampling $y\_t$ from $\pi\_\theta$, both k₁ and k₃ are unbiased for the reverse
 divergence,
 
 $$\mathbb{E}\_{\pi\_\theta}[k\_1] = \mathbb{E}\_{\pi\_\theta}[k\_3] = D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}}),$$
 
-because $\mathbb{E}\_{\pi\_\theta}[e^{-h\_t}] = \sum\_y \pi\_\theta(y \mid s\_t)\\, \pi\_{\text{ref}}(y \mid s\_t) / \pi\_\theta(y \mid s\_t) = 1$. The estimator $k\_2$ is not unbiased: on the vocabulary below its
+because $\mathbb{E}\_{\pi\_\theta}[e^{-h\_t}] = \sum\_y \pi\_\theta(y \mid s\_t)\\, \pi\_{\text{ref}}(y \mid s\_t) / \pi\_\theta(y \mid s\_t) = 1$. The estimator k₂ is not unbiased: on the vocabulary below its
 mean is $0.240$ against the KL's $0.231$. Differentiating with the sampled token held
 fixed, so that only the policy's own log-probability moves, gives three
 different expected gradients:
@@ -408,22 +783,22 @@ to tokens the reference rarely chose, and the two optima can put very
 different mass on a reward-hacking token ([The Direction of the Divergence](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_direction)). The identity is stated with
 the Tang and Munos citation in [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences), and the exercise there asks for the three
 gradients; here it decides where each estimator belongs. A differentiable loss
-differentiates the estimator with the sampled tokens held fixed: put $k\_1$ there
-and it does not penalize at all in expectation; put $k\_2$ there and it gives the
+differentiates the estimator with the sampled tokens held fixed: put k₁ there
+and it does not penalize at all in expectation; put k₂ there and it gives the
 reverse divergence, but only the per-token terms, missing the cross-token
-terms of the sequence divergence; put $k\_3$ there and it gives the forward
+terms of the sequence divergence; put k₃ there and it gives the forward
 divergence. Folding the penalty into the reward, as this section does, uses
-$k\_1$ per token as the penalty at that token; because the return sums the
-rewards from $t$ to the end, token $t$'s log-ratio enters the advantage of
+k₁ per token as the penalty at that token; because the return sums the
+rewards from t to the end, token t's log-ratio enters the advantage of
 every earlier token, which is what restores the cross-token terms the summed
 per-token losses miss.
 
 The two-token case makes the values and the spread concrete. Let $y \sim \pi\_\theta = (2/3, 1/3)$ and $\pi\_{\text{ref}} = (1/3, 2/3)$,
 so that $h\_t = \log 2$ on the first token and $-\log 2$ on the second, and the ratio $\pi\_{\text{ref}} / \pi\_\theta$ is $1/2$
-on the first and $2$ on the second. Then $k\_1$ takes the values $\pm \log 2$ with
-standard deviation about $0.65$, and $k\_3$ takes the values $\log 2 - 1/2 \approx 0.19$ and $1 - \log 2 \approx 0.31$ with
-standard deviation about $0.05$; both have mean $(2/3)\log 2 - (1/3)\log 2 = \frac{1}{3}\log 2 \approx 0.231$, while $k\_2$ takes the
-single value $\frac{1}{2}(\log 2)^2 \approx 0.240$. The variance gap is why $k\_3$ is the preferred diagnostic
+on the first and $2$ on the second. Then k₁ takes the values $\pm \log 2$ with
+standard deviation about $0.65$, and k₃ takes the values $\log 2 - 1/2 \approx 0.19$ and $1 - \log 2 \approx 0.31$ with
+standard deviation about $0.05$; both have mean $(2/3)\log 2 - (1/3)\log 2 = \frac{1}{3}\log 2 \approx 0.231$, while k₂ takes the
+single value $\frac{1}{2}(\log 2)^2 \approx 0.240$. The variance gap is why k₃ is the preferred diagnostic
 and why unbiasedness alone does not choose an estimator. The notebook checks
 the means, the variances and the three expected gradients on a 5-outcome
 categorical in float64 to $10^{-9}$, and repeats the value check by Monte Carlo on
@@ -444,7 +819,7 @@ on the book's runs rather than taken as a result.
 | PPO epochs | too many epochs on stale rollouts push the ratios away from 1; one epoch discards the batch | one or two epochs over four minibatches on the same rollouts |
 | log-softmax precision | bf16 log-softmax over 151,936 tokens biases the log-ratios and cancels the ratio | log-softmax computed in fp32 |
 | EOS and truncation | a response cut at the length limit receives no reward and trains the policy to stop or to ramble | a fixed penalty at the last token of a truncated response |
-| sampling temperature | generating at $T$ and scoring at 1 makes the first ratio differ from 1 | the same temperature for sampling and for scoring |
+| sampling temperature | generating at T and scoring at 1 makes the first ratio differ from 1 | the same temperature for sampling and for scoring |
 | reference log-probs | cached from a policy that has moved, or read with adapters on, so the anchor is not the reference | computed with adapters disabled, recomputed after the first update |
 
 On the same recorded batch, the T2 advantages from the section's
@@ -453,25 +828,358 @@ its loss within $10^{-4}$ relative. TRL's PPO trainer is the second oracle only 
 the installed release ships it, because its documentation page exists only on
 the main branch; the notebook records the release it pinned.
 
+### The KL-Regularized Objective and the Surrogate <a id="ppo-objective" name="ppo-objective"></a>
+
+PPO-RLHF optimizes one objective, and the code's several losses are the
+objective's parts. The objective for a prompt $x$ is
+
+$$\max\_\pi\ \mathbb{E}\_{y\sim\pi(\cdot\mid x)}\left[r\_\phi(x, y)\right] - \beta D\_{\text{KL}}\left(\pi(\cdot\mid x) \Vert \pi\_{\text{ref}}(\cdot\mid x)\right).$$
+
+The first term asks the policy to earn reward; the second prices how far the
+policy has moved from the reference, and the price is the whole reason a
+policy trained on a learned reward can stay near the behaviour the data
+described. The section on the KL-regularized optimum already solved this
+problem: the maximizer is the tilted policy
+
+$$\pi^\ast(y\mid x) = \frac{1}{Z(x)} \pi\_{\text{ref}}(y\mid x) \exp\left(\frac{r\_\phi(x, y)}{\beta}\right), \qquad Z(x) = \sum\_y \pi\_{\text{ref}}(y\mid x) \exp\left(\frac{r\_\phi(x, y)}{\beta}\right),$$
+
+and the policy's task is to approach that tilted distribution without
+computing $Z(x)$, which sums over all responses. The KL regularizer makes the
+problem well posed even when the reward is wrong: as β falls the optimum
+approaches the unconstrained reward maximizer, which is the exploitable limit
+of [Section 25.6](#sec_lm_overoptimization).
+
+The equivalence between the objective and the per-token reward of the previous
+subsection is exact. The KL of two autoregressive distributions decomposes as
+a sum of per-token KL terms, and for a sampled response the sample estimate of
+the sequence Kullback-Leibler divergence using k₁ is the sum of $\log \pi\_\theta(y\_t\mid s\_t) - \log \pi\_{\text{ref}}(y\_t\mid s\_t)$ over
+tokens. Multiplying by $-\beta$ and adding the terminal reward gives the total
+reward of an episode, $\sum\_t r\_t = r\_\phi(x, y) - \beta \sum\_t h\_t$; the expectation of that sum over the policy is the
+objective up to the constant β, because the KL is the expectation of the
+log-ratio. The identity holds in expectation only; a single sampled response
+receives an unbiased, high-variance estimate of the KL, and that variance is
+why the k-estimator discussion matters. The token reward $r\_t$ of the previous
+subsection is the k₁ estimate with the sign that makes it a reward; the loss
+form of k3 and the reward form of k1 are two faces of the same regularizer,
+and which face is used decides the direction of the divergence gradient.
+
+The PPO surrogate is a lower bound on the objective that can be optimized with
+the samples one has. The probability ratio
+
+$$\rho\_t(\theta) = \frac{\pi\_\theta(y\_t\mid s\_t)}{\pi\_{\theta\_{\text{old}}}(y\_t\mid s\_t)}$$
+
+measures how far the current policy has moved from the policy that produced
+the sample. The unconstrained surrogate $\rho\_t \hat{A}\_t$ has a gradient equal to the policy
+gradient at $\theta = \theta\_{\text{old}}$ (the importance-sampling identity), and its true objective is
+maximized by moving ρ as far as the advantage's sign allows, which is what
+the clip prevents. The clipped objective is
+
+$$L^{\text{clip}}(\theta) = -\mathbb{E}\_t\left[\min\left(\rho\_t \hat{A}\_t,\ \mathrm{clip}(\rho\_t, 1 - \epsilon\_{\text{clip}}, 1 + \epsilon\_{\text{clip}})\hat{A}\_t\right)\right],$$
+
+and the outer minus sign turns the maximization of the surrogate into a
+minimization. Three cases show what it does. With $\hat{A}\_t > 0$, the term is $\rho\_t \hat{A}\_t$ until
+$\rho\_t = 1 + \epsilon$ and constant after it: once the token's probability has been raised by
+more than the allowed step, further raising earns no extra objective and no
+gradient. With $\hat{A}\_t < 0$, the term is $\rho\_t \hat{A}\_t$ down to $1 - \epsilon$ and constant below: a token is
+not allowed to be punished without limit for one bad sample. When the ratio is
+inside the band, the surrogate is the ordinary importance-weighted policy
+gradient. The gradient vanishes outside the band for the clipped side, so a
+batch whose ratio is far from one gives no signal for the tokens that moved
+too far; the clip fraction is the diagnostic.
+
+Two design points follow from the derivation. First, the clip is on the ratio,
+not on the advantage: a large advantage with a ratio inside the band still
+gives a large step, and whitening the advantages changes the scale of the step
+for every token but not the clip boundary. Second, the objective is the
+minimum of a linear and a clipped linear function, which is not smooth at the
+boundary, and the usual implementation computes its gradient by autograd
+through whichever branch is smaller, not by a hand-written rule. The
+notebook's fixture reproduces the three cases and checks that the ratio at the
+first minibatch is one to $10^{-4}$.
+
+### Returns, GAE and the Critic's Job <a id="ppo-gae" name="ppo-gae"></a>
+
+The critic exists because one terminal reward must be spread over tokens. With
+$\gamma = 1$ and no reward after the end of the response, the return from token t is
+$G\_t = \sum\_{l=t}^{|y|} r\_l$, and the advantage is $G\_t - V\_w(s\_t)$. GAEs interpolate between this Monte Carlo
+advantage and the one-step temporal-difference advantage. Write
+
+$$\delta\_t = r\_t + V\_w(s\_{t+1}) - V\_w(s\_t), \qquad \hat{A}\_t = \sum\_{l=0}^{|y|-t} (\gamma\lambda)^l \delta\_{t+l},$$
+
+with $V\_w(s\_{|y|+1}) = 0$. Unrolling the sum shows the interpolation: at $\lambda = 0$ the advantage is
+the one-step error $\delta\_t$, which has low variance and is biased by the critic's
+error; at $\lambda = 1$ the telescoping sum of $\delta$ from t to the end gives $G\_t - V\_w(s\_t)$, the
+Monte Carlo advantage, which is unbiased when the critic's initial value is
+any function but has the high variance of a sum of random rewards. The value
+$\lambda = 0.95$ is the usual compromise, and the notebook's three-token fixture is the
+check: the advantages $(0.399175, 0.5465, 0.67)$ and returns $(0.899175, 0.9465, 0.97)$ are reproduced by the recursion to
+$10^{-6}$.
+
+The choice $\gamma = 1$ is not a discount but a fact of the episode: a response is one
+episode and its tokens are all at the same distance from the terminal reward.
+A discount below one would make the reward of the last token worth less in an
+earlier token's return, which is not what a language-model reward means. With
+$\gamma = 1$ the return is the sum of the per-token KL rewards plus one terminal
+reward, the same quantity the objective of the previous subsection defines,
+and the critic estimates the expected remaining sum. The value head shares the
+actor's hidden state in the LoRA configuration and is a separate linear head
+in the full fine-tuning configuration; its loss is the masked mean squared
+error between $V\_w(s\_t)$ and $\hat{G}\_t$, where $\hat{G}\_t = \hat{A}\_t + V\_w(s\_t)$ uses the critic's own prediction as a
+baseline, the standard variational choice.
+
+The critic's initialization is a stability parameter. A randomly initialized
+value head with large weights returns values of order one on hidden states of
+norm tens, while the returns in the first steps are of order the reward, so
+the first value loss is large and its gradient floods the shared backbone. The
+notebook initializes the value head with a small orthogonal or near-zero
+output layer, clips the value change between the old and the new policy
+against the policy's own ratio (the PPO value clip), and reports the explained
+variance of the critic, $1 - \mathrm{Var}(G - V)/\mathrm{Var}(G)$, as a diagnostic. An explained variance near zero
+means the critic is no better than the mean and the advantages are essentially
+raw returns; a negative one means the critic is anti-correlated and should be
+re-initialized or trained longer before trusting the actor's update.
+
+The critic is also the cost of PPO. In the full fine-tuning ledger the critic
+is a second trainable model at 16 bytes per parameter, and at 0.6B that
+doubles the trainable memory to about 19 GB, above the 15 GiB slot; the LoRA
+critic adds a value head on the shared backbone at almost no memory. The
+critic-free methods of [Section 25.4](#sec_lm_rlvr) replace the learned baseline with a group of
+sampled responses and pay in sampling what PPO pays in memory. The comparison
+is a resource question, not a quality claim: for a given set of prompts and
+samples, a good critic has lower variance than a group mean over eight
+samples, and it also takes the memory and the second backward pass. The PPO
+notebooks keep the critic in the T2 full run and use a value head on the actor
+for the T1 run, and the exercise measures the reward curve of the two.
+
+The advantage whitening of the previous subsection interacts with the critic.
+Subtracting the batch mean and dividing by the population standard deviation
+is a change of scale and offset of the advantages, not a baseline: the true
+baseline is the critic, and whitening only normalizes the scale across steps.
+A batch with one advantage, or a batch of one token, has zero variance and is
+left unwhitened; a batch with a single long response has a single effective
+sample and the whitening is a rescaling of that sample's gradient. The
+notebook records the mean and standard deviation of the pre-whitening
+advantages per step; a standard deviation near zero with a non-zero mean
+advantage means the batch has no contrast and the step is a pure push in one
+direction.
+
+### KL Controllers, β Schedules and the Direction of the Penalty <a id="ppo-kl-control" name="ppo-kl-control"></a>
+
+A fixed β assumes the KL per token that the run reaches is the one the
+author intended. It rarely is: the sampled KL depends on the learning rate,
+the batch size, the reward scale and the length of the responses, so a β
+chosen on a pilot run with 128 tokens is not the same penalty at 256 tokens.
+The original PPO-instruct recipe makes the coefficient adaptive. Define a
+target $d\_{\text{target}}$ for the mean sampled KL per token (or per response), and after each
+batch of updates set
+
+$$\beta\_{t+1} = \mathrm{clip}\left(\beta\_t \cdot \left(1 + \kappa (K\_t - d\_{\text{target}})\right),\ \beta\_{\min},\ \beta\_{\max}\right)$$
+
+with $\kappa$ a small step such as $0.1$ and the clip keeping the coefficient
+positive. When the observed KL is above the target the penalty rises; when
+below, it falls. The controller is a proportional feedback loop on the
+constraint, not a change to the objective: at the controlled equilibrium the
+KL sits near its target, and the policy optimizes the reward under that
+effective constraint. The target is often written as a per-token value scaled
+by the response length, because the same sequence KL corresponds to different
+per-token KL at different lengths.
+
+An adaptive controller has three failure modes to watch. If the target is too
+low for the reward scale, β rises to its ceiling and the policy barely
+moves: the reward curve is flat and the KL is at the target, which is a
+ceiling not a success. If the target is too high, the controller lets the
+policy drift far from the reference, and the reward's exploits appear before
+the controller reacts. And the observed $K\_t$ is a sampled estimate with its own
+variance, so a controller with a large $\kappa$ chases noise; the clip on β and a
+small $\kappa$ damp it. The notebook logs the coefficient, the sampler's per-token
+$\hat{k}\_1$ and the diagnostic k₃ at each step, and the exercise compares the fixed
+and adaptive arms at matched reward.
+
+The direction of the divergence is the second lever hidden in the same
+equation. The objective's KL is $D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}})$, the reverse divergence, and the estimator
+used inside the reward determines whether the gradient is that direction or
+the forward one. The technical result of [Section 25.2](#sec_lm_rlhf_ppo)'s earlier subsection is that with
+the sampled token held fixed, k₁ has zero expected gradient, k₂'s expected
+gradient is the reverse divergence's and k₃'s is the forward divergence's. In
+the reward form, k₁ enters the return and the policy gradient acts on the
+log-probability of the sampled token; the resulting expected gradient is the
+gradient of the reverse KL. In the loss form, a k3 penalty gives the forward
+divergence's gradient even though its expectation estimates the reverse
+divergence, and the two optima can put very different probability on the
+tokens the reference never chose. The notebook, therefore, keeps β on the
+k₁ reward and treats k₃ as a diagnostic, and Section 25.4's GRPO objective
+uses the k₃ loss form with β small or zero and says so.
+
+A subtlety of sequence-level against token-level regularization is the length
+effect. The sequence KL $\sum\_t h\_t$ grows with the number of tokens; a fixed per-token
+β therefore penalizes longer responses more in total and pushes the policy
+to be terse unless the reward compensates. This is not a bug but the
+objective: if the reward per token is constant, the KL regularizer alone
+favours the shortest response with a positive reward. When the reward is a
+terminal scalar independent of length, the balance between length and reward
+is set by β and the reward scale, and response length is the first
+diagnostic to plot beside the reward. A per-sequence penalty that divides by
+length removes the length bias of the penalty but changes the objective to a
+mean-reward-per-token one, which is a different trade; the notebook's
+length-control exercise is the comparison.
+
+The coefficient also changes what a comparison across recipes means. A run at
+$\beta = 0.05$ with a stronger learning rate may have a larger KL at the same step than a
+run at $\beta = 0.1$ with a lower one; comparing returns at matched step without matched
+KL confounds the two. The fair axis of a comparison is reward against KL (or
+against $d = \sqrt{D\_{\text{KL}}}$ as in [Section 25.6](#sec_lm_overoptimization)), because it shows the path the run takes rather than
+its position at an arbitrary clock. The notebook's claims are stated on that
+axis, and the adaptive controller is reported as a way of tracing the path of
+a fixed KL target, not as a different optimum.
+
+### What Breaks PPO-RLHF: A Diagnostic Table <a id="ppo-stability" name="ppo-stability"></a>
+
+PPO-RLHF fails in ways that show on a small set of curves before they show in
+the loss. The notebook records one row per step: the mean and standard
+deviation of the advantages, the clip fraction, the ratio distribution, the
+sampled per-token KL and the sequence KL, the mean response length, the
+entropy of the policy, the value loss, the explained variance of the critic,
+the reward-model score, and the learning rate. A run that looks healthy has a
+clip fraction in the few-percent range, a KL that rises and then plateaus, a
+reward that rises with the length in a stated way, a critic explained variance
+above about 0.5, and an entropy that declines slowly. Each departure names a
+cause; the table is the map.
+
+| symptom | likely cause | the check |
+|---|---|---|
+| clip fraction near zero from the first step | learning rate too low, or ratio at the first step not one because the sampling and scoring temperatures differ or dropout is on | ratio at step 0 against $10^{-4}$; compare sampling and scoring mode |
+| clip fraction at or above 0.2 from the first step | learning rate too high, or too many epochs on stale rollouts | ratio histogram; lower the learning rate or the epochs |
+| reward rises, length rises, KL accelerates | reward is length-biased or another exploit; the policy is leaving the reference | reward against length and the perturbation probes of [Section 25.1](#sec_lm_reward_models) |
+| entropy collapses in tens of steps | update too large, or positive advantage concentrated on high-probability tokens | the covariance formula of [Section 25.4](#sec_lm_rlvr); asymmetric clip or entropy term |
+| value loss spikes at the first step | critic initialized too large | explained variance and the value head's initial scale |
+| KL falls toward zero while reward stalls | β too high or a controller target too low | the β trace and the reward-scale ledger |
+| ratios drift far from one within one batch | too many PPO epochs or minibatches over the same rollouts | epoch count and the ratio histogram |
+| reward rises then falls with KL continuing | overoptimization; the proxy is being exploited | referee and KL peak of [Section 25.6](#sec_lm_overoptimization) |
+| NaN in the first backward | bf16 log-softmax or an unclipped value or reward | fp32 log-softmax check; finite statistics before backward |
+
+The number of PPO epochs is the most common source of silent instability. The
+surrogate assumes the samples are from $\pi\_{\theta\_{\text{old}}}$, and after one full-batch update
+they are not; one epoch over one minibatch is exactly on-policy, and two
+epochs over four minibatches is already a compromise whose ratio drift the
+clip is meant to bound. A run that uses four epochs and a high learning rate
+sees its ratios leave the band, its clip fraction rise, and its reward curve
+noisy. The safe recipe is to lower the number of epochs before lowering the
+clip bound; the clip is a guard, not a licence to take a large off-policy
+step. The notebook's PPO epochs cell toggles one, two and four epochs on the
+same logged rollouts and reports the clip fraction and the reward at matched
+samples.
+
+Reward normalization is a second lever. A reward model's scales differ across
+heads and across training steps: the logistic loss's margin can grow without
+the ordering changing, so the same response can receive 3 from one head and
+0.3 from another. Whitening the advantages already normalizes the scale within
+a batch, but the critic sees the raw returns and the value loss scale follows
+the reward. The notebook reports the reward's mean and standard deviation per
+step and, if a head's scale drifts, divides the reward by a frozen
+development-set standard deviation, not by the batch's own (which would make
+the advantage scale change with the samples). The clipped value loss and the
+small value-head init are chosen together with this scale.
+
+Numerical precision matters more than its cost suggests. The ratio is a ratio
+of exponentials of log-probabilities, so a bf16 log-softmax over 151,936
+tokens has an absolute error that becomes a ratio error of the same order, and
+the clip then triggers on noise. The fix is to compute log-softmax in fp32 and
+store the selected token's log-probability in fp32; the memory is one scalar
+per token and the speed difference is negligible against the hidden states.
+The reference and old log-probabilities are the same quantities for the same
+tokens, so any mismatch between the unbatched and batched paths shows up as a
+ratio different from one at step 0; the notebook's first check before any
+update is exactly that equality, and a run that fails it stops before spending
+GPU time.
+
+Finally, a PPO run on a learned reward is not self-validating. The reward the
+policy climbs is the head's score, and the head can be wrong; the diagnostics
+above detect instability, not exploitation. The independent referee of [Section 25.6](#sec_lm_overoptimization),
+the perturbation probes and the general suite are the only measures of whether
+the reward curve means a better model, and every claim of a PPO improvement in
+the notebook names the referee's verdict beside the proxy's.
+
+### PPO's Relatives: Critic-Free Baselines and When They Win <a id="ppo-variants" name="ppo-variants"></a>
+
+PPO with a critic is one point in a family defined by what replaces the
+baseline and how the samples are normalized. The family matters because the
+critic is the memory-expensive part and because the group sampling of [Section 25.4](#sec_lm_rlvr)
+gives a baseline for free. Let a prompt be sampled with K responses with
+rewards $r\_1, \ldots, r\_K$, and let the policy be updated on all of them. The **group-mean
+baseline** of GRPO subtracts the sample mean $\bar r = \frac{1}{K}\sum\_j r\_j$ and standardizes the result;
+the **leave-one-out baseline** of RLOO subtracts the mean of the other $K - 1$
+rewards, $\bar r\_{-i} = \frac{1}{K - 1}\sum\_{j \neq i} r\_j$; the **greedy baseline** of ReMax subtracts the reward of a
+greedy response to the same prompt, which needs one extra deterministic decode
+but no group. The three differ in cost and in bias: the group-mean baseline is
+biased because the response's own reward appears in its baseline, shrinking
+the expected gradient by $(K - 1)/K$, whereas the leave-one-out version is an unbiased
+baseline of the same expectation; the greedy baseline is unbiased when the
+greedy response is independent of the sample but correlates with the prompt's
+difficulty.
+
+The variance of each estimator follows from the number of independent samples.
+A group of K responses gives a baseline whose error variance falls like $1/K$,
+and the gradient's variance is the variance of $r\_j - \bar r\_{-i}$; the leave-one-out form has
+variance $\mathrm{Var}(r) (1 + 1/(K - 1))$ for a fresh response, so K adds diminishing returns. The critic
+replaces that group variance with its own approximation error, which shrinks
+with training and brings a separate memory cost; with few samples per prompt,
+the group baseline is noisier, and with a good critic the one-step error is
+smaller. The comparison table in the notebook is by resource, not by a
+universal ranking: the critic when a strong critic can be trained and memory
+allows, the group when sampling is the available resource and the responses
+are cheap enough to draw K per prompt.
+
+The KL regularizer takes a different form in the critic-free methods. GRPO's
+objective of [Section 25.4](#sec_lm_rlvr) carries the per-token k₃ penalty in the loss and sets $\beta = 0$ in
+the notebooks; RLOO's original form is the PPO clipped objective with the
+leave-one-out advantage on each response's tokens; ReMax is a
+REINFORCE-with-baseline update with no critic. All of them need the clipping
+or a trust region for the same reason as PPO: the surrogate is only valid near
+the old policy. The difference is only the baseline, and the KL penalty and
+the clip keep their places.
+
+DPO and the direct-alignment family are a different point: they remove
+sampling altogether, so they have neither critic nor group and their cost is
+one forward and backward pass per pair. Their objective is the same
+KL-regularized one at the level of the optimum, but their samples are fixed
+preference pairs, not draws from the current policy, and their gradient is a
+difference of response log-probabilities rather than a weighted group update.
+It is a mistake to compare their curves against PPO's on reward per step,
+since they index different quantities; the judged win rate on a common
+evaluation set is the axis that makes them comparable, which is how [Section 25.3](#sec_lm_dpo)
+reports them.
+
+The practical selection among the four reduces to three questions. Is a critic
+affordable? If the model is a full fine-tune at 0.6B or above and the memory
+slot is 15 GiB, the group baseline is the only option; at T2 and T3, the
+critic is available and buys lower variance per sample. Are responses cheap to
+sample? Group methods need K responses per prompt, so generation cost
+multiplies by K; when generation dominates the step, which [Section 25.5](#sec_lm_rl_systems) shows it
+does, the group's sampling cost is a real cost in the comparison. Is the
+reward exact or learned? With an exact verifier, the group baseline and a
+large K are natural; with a learned reward, the policy's exploit of the
+reward is the larger risk than the estimator's variance, and the referee's
+verdict decides.
+
 ### What the Notebook Measures <a id="ppo-notebook" name="ppo-notebook"></a>
 
 The notebook asks two questions: do the advantages the code computes equal
 hand-computed ones, and what does each role cost in seconds and bytes? It also
 measures how the proxy reward, the sampled KL and the response length move
-with $\beta$.
+with β.
 
 The policy is the SFT checkpoint of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft) with the reward head of [Section 25.1](#sec_lm_reward_models); prompts
 come from UltraFeedback's `train_prefs` and are disjoint from the prompts the reward
 model was trained on. At T2 the run uses LoRA rank 32 on all linear layers,
 200 steps of 64 prompts, 256 new tokens per response, two PPO epochs over four
 minibatches, $\gamma = 1$, $\lambda = 0.95$, $\epsilon\_{\text{clip}} = 0.2$ and $\beta \in \\{0, 0.05\\}$. The T1 reduction is 60 steps of 16
-prompts, 192 new tokens, the same two values of $\beta$ and three seeds.
+prompts, 192 new tokens, the same two values of β and three seeds.
 
 The checks precede any GPU time. A fixture of three tokens with $V = (0.5, 0.4, 0.3)$, per-token
 log-ratios $(0.2, -0.1, 0.3)$, terminal reward $R = 1$, $\beta = 0.1$ and $\lambda = 0.95$ gives advantages $(0.399175, 0.5465, 0.67)$ and
 returns $(0.899175, 0.9465, 0.97)$ to $10^{-6}$; padding the same fixture to length 8 leaves them unchanged
 and puts exact zeros on the padding, and at the first minibatch every ratio is
-1 to $10^{-4}$ with dropout off. The $k\_1$, $k\_2$ and $k\_3$ identities are checked on a
+1 to $10^{-4}$ with dropout off. The k₁, k₂ and k₃ identities are checked on a
 5-outcome categorical in float64 to $10^{-9}$ and by Monte Carlo on two Gaussians
 with $2 \cdot 10^6$ samples. Against a reference implementation, OpenRLHF's 0.6B
 configuration on a recorded batch matches the advantages within $10^{-5}$ in fp32
@@ -479,7 +1187,7 @@ and the loss within $10^{-4}$ relative.
 
 The claims that survive the noise are two. The per-role bytes from `d2l.rlhf_memory` match
 `torch.cuda.max_memory_allocated` within 10%, and the per-phase seconds from `d2l.PhaseTimer` put generation first. The
-proxy reward rises in both $\beta$ arms, and the difference between the arms at
+proxy reward rises in both β arms, and the difference between the arms at
 the last step is reported with a paired interval over 200 held-out prompts:
 the notebook reports a difference only when the interval excludes zero. The
 sampled KL and the response length are plotted beside the reward, because a
@@ -506,14 +1214,14 @@ too slow at T1.
   population standard deviation over valid tokens, and padding is exact zero.
   - The clipped surrogate of [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) and the masked value loss are unchanged; what
   is new is the mask, the fixed old and reference log-probabilities, and the
-  sampling cost. - With $h = \log \pi\_\theta - \log \pi\_{\text{ref}}$, the estimators $k\_1 = h$, $k\_2 = h^2/2$ and $k\_3 = e^{-h} + h - 1$ satisfy: $k\_1$ and
-  $k\_3$ are unbiased for $D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}})$; $k\_1$ has zero expected gradient, while $k\_2$'s
-  expected gradient is the reverse divergence's and $k\_3$'s is the forward
-  divergence's. A loss written as $k\_3$ therefore does not regularize the
-  reverse divergence it estimates. - Folding $k\_1$ into the reward couples
+  sampling cost. - With $h = \log \pi\_\theta - \log \pi\_{\text{ref}}$, the estimators $k\_1 = h$, $k\_2 = h^2/2$ and $k\_3 = e^{-h} + h - 1$ satisfy: k₁ and
+  k₃ are unbiased for $D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}})$; k₁ has zero expected gradient, while k₂'s
+  expected gradient is the reverse divergence's and k₃'s is the forward
+  divergence's. A loss written as k₃ therefore does not regularize the
+  reverse divergence it estimates. - Folding k₁ into the reward couples
   tokens through the return, restoring the cross-token terms that per-token
-  $k\_2$ losses miss; on a two-token vocabulary the mean is 0.231, $k\_1$ has
-  standard deviation 0.65 and $k\_3$ 0.05. - Implementation choices decide
+  k₂ losses miss; on a two-token vocabulary the mean is 0.231, k₁ has
+  standard deviation 0.65 and k₃ 0.05. - Implementation choices decide
   outcomes: dropout off, left padding with explicit positions, small
   value-head initialization and value clipping, one or two epochs over four
   minibatches, fp32 log-softmax, a truncation penalty, equal sampling and
@@ -521,27 +1229,52 @@ too slow at T1.
   disabled. - The notebook checks the three-token advantage fixture to $10^{-6}$,
   padding invariance and ratio 1 at the first step, the KL identities in
   float64 to $10^{-9}$ and against OpenRLHF; memory matches within 10%, generation
-  leads the phase time, and the two $\beta$ arms are compared with a paired
+  leads the phase time, and the two β arms are compared with a paired
   interval over 200 prompts.
+
+- The objective is $\max\_\pi \mathbb{E}\_{y\sim\pi}[r\_\phi(x,y)] - \beta D\_{\text{KL}}(\pi \Vert \pi\_{\text{ref}})$, whose optimum is the tilted policy $\pi^\ast \propto \pi\_{\text{ref}} \exp(r\_\phi/\beta)$; the per-token
+  k₁ reward sums to the sequence KL plus the terminal reward in expectation,
+  so the reward form and the KL objective agree.
+- The clipped surrogate minimises $-\mathbb{E}[\min(\rho\_t \hat{A}\_t, \mathrm{clip}(\rho\_t, 1-\epsilon, 1+\epsilon)\hat{A}\_t)]$: it is flat once a positive-advantage
+  token has been raised past $1+\epsilon$ or a negative-advantage token lowered below
+  $1-\epsilon$, and inside the band it is the importance-weighted policy gradient; the
+  clip fraction is the diagnostic.
+- GAE with $\gamma = 1$ interpolates one-step TD ($\lambda = 0$) and the Monte Carlo return
+  ($\lambda = 1$); the critic's initialization, value clip, explained variance and the
+  advantage whitening determine whether the advantages are signal; a second
+  trainable critic doubles the 0.6B full fine-tuning memory to about 19 GB.
+- A fixed β depends on reward scale, length and learning rate; the adaptive
+  controller $\beta\_{t+1} = \mathrm{clip}(\beta\_t(1 + \kappa(K\_t - d\_{\text{target}})))$ holds a KL target, with the failure modes of a ceiling, a
+  target too high and chasing noisy KL; the direction of the divergence is
+  chosen by the estimator (k1 and k2 reverse, k3 forward) and the sequence KL
+  grows with length.
+- The diagnostic table maps clip fraction, reward and length drift, entropy
+  collapse, value-loss spikes, ratio drift, β traces and NaN to their
+  causes; one epoch is on-policy, more epochs need the clip, fp32 log-softmax
+  is mandatory, and a PPO gain is claimed only against an independent referee.
+- Relatives replace the critic with a group mean (GRPO, biased by $(K-1)/K$),
+  leave-one-out (RLOO, unbiased), or a greedy baseline (ReMax); the choice is
+  by memory, sampling cost and reward type, and DPO removes sampling
+  altogether, so its axis is the judged win rate rather than reward per step.
 
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
 1. **(derive) Bias and variance of the three estimators.** On the two-token
-   vocabulary with $y \sim \pi\_\theta = (2/3, 1/3)$ and $\pi\_{\text{ref}} = (1/3, 2/3)$, compute the mean and variance of $k\_1$, $k\_2$ and
-   $k\_3$ and check the values against the text; say why $k\_3$ is preferred as a
-   diagnostic and $k\_1$ as the reward. 1. **(derive) Expected gradients and the
+   vocabulary with $y \sim \pi\_\theta = (2/3, 1/3)$ and $\pi\_{\text{ref}} = (1/3, 2/3)$, compute the mean and variance of k₁, k₂ and
+   k₃ and check the values against the text; say why k₃ is preferred as a
+   diagnostic and k₁ as the reward. 1. **(derive) Expected gradients and the
    missing cross terms.** Show that, with the sampled token held fixed, the
-   expected gradients of $k\_1$, $k\_2$ and $k\_3$ are $0$, $\nabla D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}})$ and $\nabla D\_{\text{KL}}(\pi\_{\text{ref}} \Vert \pi\_\theta)$; then
-   explain why a sum of per-token $k\_2$ losses misses the cross-token terms of
+   expected gradients of k₁, k₂ and k₃ are $0$, $\nabla D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}})$ and $\nabla D\_{\text{KL}}(\pi\_{\text{ref}} \Vert \pi\_\theta)$; then
+   explain why a sum of per-token k₂ losses misses the cross-token terms of
    the sequence divergence and why folding the penalty into the reward
-   recovers them. 1. **(derive) The three-token fixture at three $\lambda$.**
+   recovers them. 1. **(derive) The three-token fixture at three λ.**
    Compute the advantages and returns of the fixture with $\lambda \in \\{0, 0.95, 1\\}$ and interpret
    the limits: one-step TD, the run's setting, and the Monte Carlo return. 1.
    **(measure) Whitening advantages and returns.** Run the T1 configuration
    with advantages unwhitened, with advantages whitened, and with returns
    whitened in place of advantages; report the proxy reward, the sampled KL
    and the response length. 1. **(measure) Adaptive KL controller against
-   fixed $\beta$.** Replace the fixed $\beta$ with a controller that raises or
+   fixed β.** Replace the fixed β with a controller that raises or
    lowers it each step toward a KL target equal to the time-averaged sampled
    KL of the $\beta = 0.05$ arm, and compare reward, KL and length at matched compute.
    1. **(check) Padding invariance.** Pad the three-token fixture to length 8
@@ -553,10 +1286,33 @@ too slow at T1.
    [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) over a group of samples, report the memory saved and the reward and KL
    curves, and say what this has in common with [Section 25.4](#sec_lm_rlvr).
 
+1. **(derive) The three clip cases and their gradients.** Write the derivative
+   of the clipped surrogate with respect to $\log \pi\_\theta(y\_t\mid s\_t)$ in the three regions of $\rho\_t$
+   and both signs of $\hat{A}\_t$, and show where the gradient vanishes and where it
+   equals the policy gradient.
+1. **(derive) The GAE bias-variance interpolation.** Show that $\hat{A}\_t = \sum\_{l} (\gamma\lambda)^l \delta\_{t+l}$ telescopes
+   to $G\_t - V(s\_t)$ at $\lambda = 1$ and equals $\delta\_t$ at $\lambda = 0$; express the bias from critic error and
+   the variance from reward noise as functions of λ.
+1. **(derive) The adaptive controller's equilibrium.** For a quadratic reward
+   around the reference, derive the KL the controller settles at and show how
+   $\kappa$ and the clip on β change the response to a step in the reward scale.
+1. **(measure) Fixed against adaptive β.** Run the PPO configuration with a
+   fixed $\beta = 0.05$ and with a controller targeting the same mean per-token KL;
+   report the reward, KL, length and clip fraction against KL on one plot and
+   say which arm reaches the same KL with more reward.
+1. **(measure) One, two and four PPO epochs.** On the same logged rollouts,
+   train one, two and four epochs and report the clip fraction, the ratio
+   distribution and the reward at matched samples; identify the epoch count at
+   which the ratio leaves the band.
+1. **(open) A critic-free PPO arm.** Replace the critic with leave-one-out
+   over groups of eight and run the T1 configuration; compare reward, KL and
+   length with the value-head arm at matched samples and report the memory
+   saved.
+
 ## Direct Preference Optimization and Its Variants <a id="sec_lm_dpo" name="sec_lm_dpo"></a>
 
 In [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences), reading the KL-regularized optimum backwards made the reward of a
-response $\beta$ times its log-ratio to the reference, up to a term of the prompt
+response β times its log-ratio to the reference, up to a term of the prompt
 that comparisons cannot see ([Eq. 15.8.3](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#eq_dpo_reward)). Substituting that reward into the
 Bradley-Terry model ([Eq. 15.3.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_bradley_terry)) turns preference fitting into a classification loss
 on the policy itself, with no sampling and no reward model: Direct Preference
@@ -675,17 +1431,17 @@ derivation still demonstrates the mechanism.
 
 The relatives each change one assumption, and the table below is organized by
 that assumption rather than by chronology. Define $\bar\ell\_\theta(y) = \frac{1}{\lvert y\rvert}\log\pi\_\theta(y\mid x)$ (mean per token), $r\_\theta(x, y) = \beta h\_\theta(y)$,
-and $s\_\theta(y) = \log\pi\_\theta(y\mid x) - \log(1 - \pi\_\theta(y\mid x))$, the log-odds of the response; $z\_0$ is a batch estimate of the KL
-between policy and reference, $\tau$, $\gamma$ and $\lambda$ are fixed hyperparameters, and
+and $s\_\theta(y) = \log\pi\_\theta(y\mid x) - \log(1 - \pi\_\theta(y\mid x))$, the log-odds of the response; z₀ is a batch estimate of the KL
+between policy and reference, τ, γ and λ are fixed hyperparameters, and
 in KTO's row $r\_w$ and $r\_l$ are the implicit rewards of a desirable and an
 undesirable example.
 
 | method | data | reference | loss | per-pair weight | assumption changed | known failure |
 |---|---|---|---|---|---|---|
 | DPO | paired | $\pi\_{\text{ref}}$ | $-\log\sigma(r\_w - r\_l)$ | $1$ | Bradley-Terry on the implicit reward | displacement; fixed pairs |
-| IPO | paired | $\pi\_{\text{ref}}$ | $\left(h\_w - h\_l - \frac{1}{2\tau}\right)^2$ | $1$ | bounded preference probability; target margin $1/(2\tau)$ | target fixed by $\tau$ |
-| KTO | unpaired, desirable or undesirable | $\pi\_{\text{ref}}$ | $\lambda\_D(1-\sigma(r\_w - z\_0))$ and $\lambda\_U(1-\sigma(z\_0 - r\_l))$ | $\lambda\_D$, $\lambda\_U$ | unpaired feedback; batch estimate $z\_0$ of the KL | noisy batch term; one-sided labels |
-| SimPO | paired | none | $-\log\sigma\left(\beta(\bar\ell\_w - \bar\ell\_l) - \gamma\right)$ | $1$ | no reference; length-normalized mean; target margin $\gamma$ | length drift through normalization |
+| IPO | paired | $\pi\_{\text{ref}}$ | $\left(h\_w - h\_l - \frac{1}{2\tau}\right)^2$ | $1$ | bounded preference probability; target margin $1/(2\tau)$ | target fixed by τ |
+| KTO | unpaired, desirable or undesirable | $\pi\_{\text{ref}}$ | $\lambda\_D(1-\sigma(r\_w - z\_0))$ and $\lambda\_U(1-\sigma(z\_0 - r\_l))$ | $\lambda\_D$, $\lambda\_U$ | unpaired feedback; batch estimate z₀ of the KL | noisy batch term; one-sided labels |
+| SimPO | paired | none | $-\log\sigma\left(\beta(\bar\ell\_w - \bar\ell\_l) - \gamma\right)$ | $1$ | no reference; length-normalized mean; target margin γ | length drift through normalization |
 | ORPO | paired | none | $L\_{\text{SFT}} + \lambda\left(-\log\sigma(s\_w - s\_l)\right)$ | $1$ | odds-ratio term added to SFT, no reference | SFT and preference terms compete |
 | online DPO | paired, sampled from the current policy and labelled by a reward model or judge | $\pi\_{\text{ref}}$ | DPO | $1$ | data source is on-policy | labeller cost and errors; coverage |
 
@@ -695,8 +1451,354 @@ libraries' normalization choices (IPO's length averaging, KTO's batch
 statistic). Unit tests at policy equal to reference give $1/(4\tau^2)$ for IPO, $-\log\sigma(-\gamma)$ for
 SimPO with zero mean log-probabilities, and $\log 2$ for ORPO's odds term; SimPO
 with unit lengths, zero reference log-probabilities and $\gamma = 0$ equals DPO. The
-run chooses $\beta$ on the 100-prompt development slice and never on the 300
+run chooses β on the 100-prompt development slice and never on the 300
 evaluation prompts, and prints the judge's position consistency.
+
+### DPO from the KL Optimum: The Derivation End to End <a id="dpo-derivation" name="dpo-derivation"></a>
+
+The DPO loss is the KL-regularized preference objective with the reward
+eliminated. Start from the objective of [Section 25.2](#sec_lm_rlhf_ppo), now with the reward given as a
+preference model rather than a scalar head, and let the policy class contain
+the optimum. For one prompt,
+
+$$\max\_\pi\ \mathbb{E}\_{y\sim\pi(\cdot\mid x)}\left[r(x, y)\right] - \beta D\_{\text{KL}}\left(\pi(\cdot\mid x) \Vert \pi\_{\text{ref}}(\cdot\mid x)\right)
+= \max\_\pi\ \mathbb{E}\_{y\sim\pi(\cdot\mid x)}\left[\log
+\frac{\pi\_{\text{ref}}(y\mid x)}{\pi(y\mid x)} + \frac{r(x, y)}{\beta}\right]
++ \text{const},$$
+
+where the constant does not depend on $\pi$. The expression inside the
+expectation is $-\log \pi(y\mid x) + \log \pi\_{\text{ref}}(y\mid x) + r(x, y)/\beta$, so maximizing its expectation is minimizing a
+cross-entropy against the unnormalized distribution $\pi\_{\text{ref}} \exp(r/\beta)$. The minimizer is the
+softmax of the log-weights,
+
+$$\pi^\ast(y\mid x) = \frac{1}{Z(x)} \pi\_{\text{ref}}(y\mid x) \exp\left(\frac{r(x, y)}{\beta}\right), \qquad Z(x) = \sum\_y \pi\_{\text{ref}}(y\mid x) \exp\left(\frac{r(x, y)}{\beta}\right),$$
+
+and the minimum is $\log Z(x)$ up to a sign, the partition function the objective was
+waiting for. Solving the first equation for the reward gives the
+reparameterization that DPO uses:
+
+$$r(x, y) = \beta \log \frac{\pi^\ast(y\mid x)}{\pi\_{\text{ref}}(y\mid x)} + \beta \log Z(x).$$
+
+The reward of any response is therefore its log-ratio against the reference,
+scaled by β, plus a term that depends on the prompt only. Substituting into
+the Bradley-Terry model for a pair gives
+
+$$\Pr(y\_w \succ y\_l \mid x) = \sigma\left(\beta \log\frac{\pi^\ast(y\_w\mid x)}{\pi\_{\text{ref}}(y\_w\mid x)} - \beta \log\frac{\pi^\ast(y\_l\mid x)}{\pi\_{\text{ref}}(y\_l\mid x)}\right),$$
+
+because the two copies of $\beta \log Z(x)$ cancel in the difference. The DPO objective is
+the negative log-likelihood of this model over the preference pairs, with the
+unknown optimum's place filled by the policy being trained. Nothing has been
+approximated: the equivalence is exact whenever the policy class contains the
+tilted optimum, the Bradley-Terry model is the true preference model and the
+reference has support everywhere the policy has it.
+
+The derivation also shows what the method gives up. It replaces the explicit
+reward with a policy, so the partition function $Z(x)$ never needs to be computed
+for the loss, but it also never needs to be computed for the reward, which
+cannot be recovered from a DPO policy without it: $r(x, y)$ is the log-ratio plus
+$\beta \log Z(x)$ and only the difference is identified. The policy is a sequence model and
+the log-ratio is a sum over supervised tokens, so the loss is a function of a
+difference of sums and the per-token credit assignment discussed in the next
+subsection follows. The optimum is the tilted policy of the KL-regularized
+problem only if the policy family can represent it; with a restricted family,
+such as low-rank factors on a frozen base, the DPO optimum is the policy
+closest to the optimum in the loss and not the tilted distribution itself. The
+preference model's own assumptions are those of [Bradley-Terry, the Logistic Loss and What It Assumes](#rm-bt), and the reference's
+support and the β's value are the two choices a run makes.
+
+The exact derivation helps separate DPO from PPO without treating them as
+alternatives to argue about. Both solve the same KL-regularized preference
+objective at their optimum; PPO approaches it with samples and a learned
+reward, DPO substitutes the optimum's first-order condition into the loss. PPO
+needs a reward model that could be wrong and samples from the policy; DPO
+needs no reward model and no sampling but needs a set of pairs covering the
+policy's outputs, and it is the coverage assumption the next subsection
+examines. When the pairs are from the reference and the policy stays near it,
+the two optima coincide; when the policy moves past the pairs' coverage, DPO's
+objective is the one-seed loss on its fixed data while PPO's is on fresh
+samples.
+
+### DPO as Offline Learning: Coverage, Shift and Iteration <a id="dpo-offline" name="dpo-offline"></a>
+
+DPO is an offline method: its data are fixed pairs, its objective is a
+supervised loss on them, and the policy distribution that the loss implies is
+a transformation of the reference. Two coverage questions follow. First, the
+pairs cover some responses to some prompts and nothing else; a response $y$
+that never appears in any pair receives no direct term in the loss (its
+log-probability enters the partition function of the softmax when the loss is
+normalized, which pushes all unpaired responses down slightly, but the loss
+does not say which unpaired response should be preferred). The policy could
+move probability mass to responses outside the union of the pair data, and no
+pair penalizes that directly. Second, the pairs were written by some other
+model; if their responses come from a stronger model than the reference, the
+objective anchors the policy to the reference while the preferences describe
+the stronger model, and the implicit reward inherits that mismatch. The
+"off-policy gap" is the name the chapter uses for that mismatch, and it is not
+solved by more pairs from the same generator.
+
+The gradient on a rejected response illustrates the coverage gap. For a pair,
+the loss gradient pulls $\log\pi\_\theta(y\_l\mid x)$ down and $\log\pi\_\theta(y\_w\mid x)$ up, with the same scalar $\beta\sigma(-\Delta)$ on every
+token of both. No term pulls down the other wrong responses the policy could
+make, and because the softmax normalizer over the vocabulary appears when a
+token's log-probability is differentiated, the downward push on the tokens of
+$y\_l$ reallocates mass to the tokens that remain, which may be other wrong
+tokens that were never labelled. This is the mechanism behind the
+model-collapse observations of DPO: the expected likelihood of both responses
+can fall while the margin rises, and over many pairs the policy can drift to a
+narrow set of responses that the pairs reward and an unconstrained tail that
+the pairs do not mention.
+
+Three remedies change the data rather than the loss. **Iterative DPO** samples
+fresh responses from the current policy, pairs them (often with a reward model
+or a judge as the labeller), keeps the pairs and repeats; the policy is then
+the generator of its own training pairs, and the coverage gap shrinks each
+round. **Online DPO** does the same within a round: sample K responses per
+prompt from the policy just trained, label them with a judge or the reward
+model of [Section 25.1](#sec_lm_reward_models), form pairs between the best and the rest, and take DPO steps on
+the fresh pairs. **Rejection-sampling fine-tuning**, a relative that is not
+DPO, keeps the single best of K samples per prompt and runs SFT on them; it
+uses the reward only to select, not to weight, and is the simplest way to
+cover the policy's own distribution. Each remedy pays the sampling cost that
+DPO was meant to avoid and buys back part of what the fixed pairs lost.
+
+A pair's label is not a preference between all responses; it is a comparison
+of two. Methods that use only the pair's sign and not the quality gap treat a
+near-tie and a clear win alike, so the pairs near the decision boundary carry
+the most gradient and the data coverage near that boundary matters most. IPO's
+fixed target margin is an attempt to stop the margin from growing without
+bound on pairs that are already right; DPO's margin keeps growing as long as a
+pair receives gradient, which can turn a noisy label into an unbounded loss.
+The overoptimization section shows the same unboundedness through the implicit
+reward; the robust variants set targets, losses that saturate, or iterate the
+data.
+
+A practical distinction is between DPO as the final step and DPO as a step in
+a loop. In the first, the notebook trains one epoch of pairs from the public
+set and evaluates the win rate; in the second, the loop of [Section 25.3](#sec_lm_dpo)'s notebook runs
+three online rounds and the comparison with the offline arm is the subject.
+The difference is not in the loss (both use the same DPO loss) but in the
+distributions of the responses and of the pairs. The notebook's claim that the
+online arm beats the offline arm is a claim about the coverage of the pairs,
+not about the loss function, and the same claim is measured by the improvement
+of the round three policy over the round one policy on the same judge.
+
+Finally, the objective's offline nature makes the evaluation different from
+PPO's. PPO has a per-step reward that the policy directly optimizes, so its
+own metric is a proxy the policy can exploit; DPO's loss is on fixed pairs,
+and the policy's improvement is measured by an external judge on fresh
+prompts. The notebook's win rate is judged by the part's Qwen3.8-27B judge in
+both orders with the tie rule of [Section 25.1](#sec_lm_reward_models), and both the judged and the
+length-controlled win rates are reported because the implicit reward contains
+the reference's length behaviour. An improvement in the judged win rate with
+no change in length-controlled win rate is a length effect; the notebook's two
+numbers together tell the difference.
+
+### The Direct-Alignment Variants in Detail <a id="dpo-variants" name="dpo-variants"></a>
+
+The variants of the direct-alignment family change one term of the DPO
+objective at a time. With $h\_\theta(y) = \log\pi\_\theta(y\mid x) - \log\pi\_{\text{ref}}(y\mid x)$ the sequence log-ratio, the DPO loss is $-\log\sigma(\beta(h\_w - h\_l))$.
+Each relative replaces one of the four ideas inside the parenthesis: the link
+($\sigma$), the margin target, the reference, or the use of pairs at all.
+
+**IPO** (Azar et al., 2023) replaces the logistic link by a squared loss on
+the preference probability. With $\Psi$ the identity map, the population loss is
+the squared error between the model's preference and the observed one, and its
+minimizer on pairs has a fixed margin: the loss in the chapter's table is
+
+$$\mathcal{L}\_{\text{IPO}} = \left(h\_w - h\_l - \frac{1}{2\tau}\right)^2,$$
+
+which has its minimum at $h\_w - h\_l = 1/(2\tau)$ and equals $1/(4\tau^2)$ at a policy equal to its
+reference. The difference from DPO is visible in the gradient: DPO's weight
+$\beta\sigma(-\Delta)$ vanishes as the margin grows and never sets a target, so a pair that is
+already well ordered pushes less and less and a noisy pair's margin can grow
+indefinitely; IPO's gradient is linear in the deviation from the target and
+turns negative once the margin exceeds $1/(2\tau)$, pulling back. The target is fixed
+by τ and is not learned; a τ too small makes the policy fit noise, and a
+τ too large makes it ignore strong preferences.
+
+**KTO** (Ethayarajh et al., 2024) removes the pair. Feedback arrives as
+individual responses labelled desirable or undesirable, and the loss borrows
+the reference point z₀ from prospect theory: a desirable response is compared
+with the batch's estimated KL z₀ and an undesirable response with the same
+point in the other direction,
+
+$$\mathcal{L}\_{\text{KTO}} = \lambda\_D \left(1 - \sigma(r\_w - z\_0)\right) + \lambda\_U \left(1 - \sigma(z\_0 - r\_l)\right),$$
+
+with $\lambda\_D$ and $\lambda\_U$ balancing the two kinds of data and z₀ a batch estimate of
+the KL between policy and reference. The estimate z₀ is a random variable, so
+the loss is not a sum of fixed per-response terms and the batch composition
+changes the gradient; KTO's notebook arm fixes the batch composition and
+reports the variability. KTO's attraction is that unpaired thumbs-up and
+thumbs-down data are the most common form of feedback; its cost is the
+batch-level statistic and the choices of the λ's, which fieldwork has to set.
+
+**SimPO** (Meng et al., 2024) removes the reference and normalizes the
+log-probability by length: with $\bar\ell\_\theta(y) = \frac{1}{\lvert y\rvert}\log\pi\_\theta(y\mid x)$,
+
+$$\mathcal{L}\_{\text{SimPO}} = -\log\sigma\left(\beta(\bar\ell\_\theta(y\_w) - \bar\ell\_\theta(y\_l)) - \gamma\right),$$
+
+with γ a target margin. The reference-free loss is cheaper (no reference
+forward) and the length-normalized mean makes the implicit reward a per-token
+one. The length normalization is also its failure: the preference for a
+response with the same content but fewer tokens is not distinguished from the
+preference for a better answer, and SimPO can drift to shorter responses
+unless the target margin γ or a length control is tuned. With unit lengths,
+zero reference log-probabilities and $\gamma = 0$, SimPO reduces to DPO.
+
+**ORPO** (Hong et al., 2024) folds the preference term into SFT without a
+reference. The training loss adds to the ordinary supervised loss an
+odds-ratio term, $L\_{\text{ORPO}} = L\_{\text{SFT}} + \lambda\left(-\log\sigma(s\_w - s\_l)\right)$, where $s\_\theta(y)$ is the log-odds of the response's
+(length-normalized) probability under the policy. The odds-ratio term is a
+preference loss computed on the policy's own probabilities, so the SFT term
+keeps the policy near the instruction data and the preference term orders the
+pair; the two compete, and the ratio λ sets how much the preference term can
+move the model away from the SFT distribution. The no-reference design makes
+ORPO fast on a fresh policy; its risk is that the SFT term is on the same
+pairs, so an overfit pair still pulls toward its preferred response.
+
+The comparison is not a horse race on one dataset. Each variant solves a
+different optimization problem and has a different optimum. The kernel $K(e\_w - e\_l)$ of
+the displacement analysis is common to the squared-loss and logistic versions;
+the reference-free methods do not have the feature displacement relative to a
+reference because there is no reference, but their length effects differ. The
+notebook runs them on the same pairs with their published objectives and the
+same judge, and its unit tests are the identities above, not a universal
+ordering. The table of [The Family of Direct-Alignment Losses](#dpo-family) is the reference for which assumption each changes.
+
+### Reference Anchors, Margins and the Blind Spots of Direct Alignment <a id="dpo-regularization" name="dpo-regularization"></a>
+
+The reference is the most consequential choice in a direct-alignment run,
+because the implicit reward is a log-ratio and the reference fixes its zero.
+The three references in the chapter's table (SFT, base, uniform) make the
+effect visible. With the SFT checkpoint, $h\_\theta = \log\pi\_\theta - \log\pi\_{\text{SFT}}$; as training moves the policy,
+$h\_\theta$ grows for the preferred responses and the implicit reward of the preferred
+response is $\beta h\_\theta$. With the base model, the log-ratio includes the difference
+between the SFT policy and the pretrained policy, which is a large
+instruction-following shift; the reward's zero is the pretraining
+distribution, not the instruction-tuned one, and the optimizer spends gradient
+on differences that SFT already introduced. With a uniform reference, $\log\pi\_{\text{ref}} = -\log V$ per
+token, so the implicit reward is $\beta(\log\pi\_\theta(y) + \lvert y\rvert\log V)$: the length enters through the anchor,
+and the loss becomes a length-weighted preference objective.
+
+A new reference is not just a reparameterization of the old one. The optimum
+$\pi^\ast \propto \pi\_{\text{ref}}\exp(r^\ast/\beta)$ changes its spacing with the reference: with a reference that assigns more
+mass to a response, the same reward moves the optimum further toward it. The
+notebook's reference ablation fixes the pairs, the β, and the seeds and
+changes only the reference; the difference in win rate and in the chosen and
+rejected log-probability trajectories is the effect. The reference's
+log-probabilities must be computed in evaluation mode with the adapters
+disabled and cached once; a reference re-evaluated after the policy moves, or
+with dropout on, is not the reference and turns the loss into a function of a
+moving target.
+
+The reference's effect on length is a blind spot that can be fixed by length
+normalization. DPO's implicit reward is a sequence sum over tokens, and a
+longer response accumulates a larger $\lvert h\_\theta\rvert$; the anchor with a uniform reference
+makes the length term explicit, while with the SFT reference the term is
+implicit in the reference's own length behaviour. Length-normalized DPO
+divides $h$ by $\lvert y\rvert$ in the loss, which changes the scaling of the implicit
+reward; SimPO is the reference-free length-normalized case. Neither removes
+the preference for length in the data; both change how the loss prices it. The
+notebook reports the length of the chosen and rejected responses and the mean
+response length during training beside the win rate, and the length-controlled
+win rate is the referee that separates content from length.
+
+The logistic loss and the margins have two further blind spots. Label noise: a
+pair whose label is wrong pushes the policy toward the wrong response with a
+force that grows as its margin becomes negative, and DPO's logistic loss has
+no finite optimum on a mislabelled pair; the robust versions (IPO's target, a
+capped loss, a label-noise-aware likelihood) bound the damage. Plausibility
+away from the pairs: DPO's gradient depends only on the tokens of the two
+responses, so it cannot penalize a response outside the pair data that the
+policy raises in the distributional shift the gradient causes. DPO with an
+added NLL term on the preferred response, $L = L\_{\text{DPO}} + \lambda L\_{\text{SFT}}(y\_w)$, is the natural repair: the SFT
+term counters the likelihood displacement and keeps the chosen response's
+probability from falling, and the notebook's exercise is the comparison. The
+SFT term is a regularizer with its own weight, and it changes the optimum: the
+method is no longer the exact DPO optimum but the KL-regularized objective
+with an extra preference for the SFT data.
+
+The theory of DPO is a theory about the logistic link and its assumptions, not
+a guarantee of behaviour. The logistic model is like a squared-error model
+when Δ is small and linear when it is large; the gradient's vanishing at
+large margins means the loss fits the pairs that are near the boundary, which
+is right for a classifier and can be a problem for a preference dataset whose
+near-boundary labels are the noisy ones. The chapter's evaluation, which
+reports the judged win rate against the SFT model under the both-order rule
+and the length-controlled win rate, is the empirical check that the policy has
+moved in the direction the pairs intended; the loss falling is not enough
+evidence on its own.
+
+### Running DPO: Data Format, Hyperparameters and Diagnosis <a id="dpo-practice" name="dpo-practice"></a>
+
+A DPO run is a supervised job on pairs, and most of its failures are data or
+tokenization failures before they are optimisation failures. Each pair is
+stored as a prompt, a chosen response and a rejected response, rendered with
+the part's chat template, tokenized as the prompt prefix plus the response,
+and masked so that the sequence log-ratio sums only the supervised tokens of
+the response. The two responses must be rendered with the same template as the
+inference prompt; a template mismatch makes the sequence log-ratio the wrong
+quantity. Responses that exceed the cap are truncated, and a pair whose chosen
+response is truncated while the rejected is not is dropped. Identical
+responses, empty responses, reversed pairs and pairs whose labels came from a
+different prompt are removed by the same audit as in [Training a Reward Model: Pairs, Epochs and the Optimizer](#rm-training).
+
+The learning rate is small. DPO's gradient is a difference of log-probability
+gradients with a weight $\beta\sigma(-\Delta)$ and the sum over tokens makes the parameter step
+scale with the number of tokens; the notebook's sweep is $\\{5 \cdot 10^{-7}, 10^{-6}\\}$ for full
+fine-tuning and larger values for LoRA, and it selects on a development slice
+of prompts, never on the evaluation prompts. The range is one to two orders of
+magnitude below the SFT learning rate; a run at the SFT rate often collapses
+the chosen probability. One epoch over the pairs is the default; two epochs
+are tried only if the validation win rate is still rising. β is selected on
+the development slice from $\\{0.05, 0.1, 0.3\\}$: small β lets the implicit reward move further
+from the reference, large β keeps the policy close to the SFT checkpoint.
+
+The reference's log-probabilities are cached once, before training, under `d2l.lora_disabled`,
+in evaluation mode. The same adapter-disabled path is used at every step, and
+the log-probabilities are recomputed if the reference ever changes. The
+reference table of the chapter lists the three reference choices; the default
+is the SFT checkpoint of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft). On the T1 LoRA run the reference is the actor's
+base weights with the adapters disabled, so no memory is spent on a second
+model; on the T2 full fine-tuning run the reference is a frozen copy of the
+SFT checkpoint and the ledger adds 1.2 GB for the 0.6B model. The trainable
+state is the actor's 9.5 GB at 16 bytes per parameter; the total is the 21.4
+GB ledger of [Section 25.2](#sec_lm_rlhf_ppo) minus the critic and the reward head.
+
+What is logged at every step is what a diagnosis needs: the mean chosen and
+rejected log-probabilities, the margin, the loss, the implicit reward's mean,
+the fraction of pairs with a positive margin, the mean length of both
+responses and the validation win rate. The chapter's first cell plots the two
+log-probabilities falling while the margin grows; the logged curves are the
+general case of that phenomenon. A run that shows the chosen log-probability
+falling much faster than the rejected one, or the margin growing while the
+development win rate is flat, is overfitting the pairs or hitting the
+displacement; a run whose margin is near zero after the first epoch is
+underfitting and needs a larger learning rate or more epochs. A run whose
+rejected log-probability rises is a sign the pairing or the tokenization is
+wrong.
+
+The evaluation of an arm uses a judge different from the labeller of the
+pairs. The part's Qwen3.8-27B judge compares the fine-tuned model's answer
+with the SFT checkpoint's answer to fresh prompts, in both orders; a win needs
+the same verdict in both orders and a disagreement counts one half. The
+reported pair is the judged win rate and the length-controlled win rate, with
+a paired interval over prompts. The ablations the notebook runs are the
+reference (SFT, base, uniform), the β sweep, the online rounds against offline
+arm A, and the SimPO variant as an exercise; every arm uses the same prompts,
+the same judge and the same tie rule. A comparison across arms at different β,
+different lengths or different evaluation prompts is not a comparison, and the
+notebook's table prints those fields.
+
+The notebook's claim rule makes the pass/fail explicit. The judged win rate
+over the SFT checkpoint must exceed 0.5 with its paired interval excluding
+0.5; the two log-probabilities must fall while the margin grows; the online
+arm beats the offline arm only if the interval of the difference excludes zero
+and the sign agrees in two of three seeds. Anything else is reported as "no
+difference detected". The exercise of the online arm with fresh prompts but
+fixed-policy samples isolates whether the gain comes from new prompts or from
+on-policy responses; the two effects are conflated in the main online arm and
+the exercise splits them.
 
 ### What the Notebook Measures <a id="dpo-notebook" name="dpo-notebook"></a>
 
@@ -751,9 +1853,9 @@ are `d2l.token_logprobs`, `d2l.paired_bootstrap`, `d2l.cache_ref_logps`, `d2l.ch
   tabular case $K = I$ it is $c(1 - \pi\_w + \pi\_l) > 0$. The centred hidden-embedding similarity (`d2l.ches`)
   predicts displacement.
 - The family changes one assumption each: IPO uses a squared target margin
-  $1/(2\tau)$; KTO uses unpaired feedback with a batch KL estimate $z\_0$; SimPO is
+  $1/(2\tau)$; KTO uses unpaired feedback with a batch KL estimate z₀; SimPO is
   reference-free with length-normalized mean log-probability and target margin
-  $\gamma$; ORPO adds an odds-ratio term to SFT; online DPO labels samples from the
+  γ; ORPO adds an odds-ratio term to SFT; online DPO labels samples from the
   current policy. TRL's trainers are the oracles, with the stated unit-test
   values.
 - The notebook fine-tunes the SFT checkpoint on 20,000 length-filtered pairs
@@ -761,6 +1863,32 @@ are `d2l.token_logprobs`, `d2l.paired_bootstrap`, `d2l.cache_ref_logps`, `d2l.ch
   reference log-probabilities, TRL's first batch and the displacement formula,
   and compares offline arm A with online arm C under a paired interval and the
   both-order judging tie rule.
+
+- DPO follows from the KL-regularized optimum $\pi^\ast \propto \pi\_{\text{ref}} \exp(r/\beta)$: solving for $r = \beta\log(\pi^\ast/\pi\_{\text{ref}}) + \beta\log Z(x)$ and
+  substituting into Bradley-Terry cancels the prompt-only $Z(x)$, giving $-\log\sigma(\beta(h\_w - h\_l))$; the
+  equivalence is exact when the policy class contains the tilted optimum, and
+  the reward itself is only identified up to the per-prompt shift.
+- DPO is offline: pairs cover only their responses, the gradient pulls the
+  rejected response down and reallocates mass to unlabelled tokens, and the
+  pairs' generator may differ from the reference (the off-policy gap);
+  iterative DPO, online DPO and rejection-sampling SFT restore coverage at the
+  cost of sampling.
+- The variants change one term each: IPO's squared loss targets margin $1/(2\tau)$ and
+  stops unbounded growth; KTO drops pairs for desirable/undesirable feedback
+  with a batch KL estimate z₀; SimPO drops the reference and
+  length-normalizes with margin γ; ORPO adds an odds-ratio term to SFT; each
+  has its own optimum and failure.
+- The reference sets the reward's zero — SFT includes the instruction-tuning
+  shift, base includes the pretraining shift, uniform reference makes length
+  explicit — and reference log-probabilities are cached once in eval mode with
+  adapters disabled; length normalization, an added NLL term on $y\_w$ and robust
+  losses address the blind spots of sequence sums, displacement and label
+  noise.
+- A DPO run keeps the learning rate small (the notebook sweeps $5\cdot 10^{-7}$ and $10^{-6}$ for
+  full fine-tuning), selects $\beta \in \\{0.05, 0.1, 0.3\\}$ on a development slice, runs one epoch, and
+  logs chosen and rejected log-probabilities, margin, lengths and validation
+  win rate; the evaluation is a both-order judged win rate plus a
+  length-controlled win rate with paired intervals and the stated claim rule.
 
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
@@ -775,7 +1903,7 @@ are `d2l.token_logprobs`, `d2l.paired_bootstrap`, `d2l.cache_ref_logps`, `d2l.ch
 1. **(derive) Displacement in the smallest case.** Verify by hand the values
    $\delta\log\pi\_w/c = -0.0170$ and margin change $+0.01998c$ for the three-response example, show that $K = I$
    gives $c(1 - \pi\_w + \pi\_l) > 0$, and check a real gradient step at $\eta = 10^{-4}$ against the formula.
-1. **(measure) A $\beta$ sweep against displacement and KL.** Repeat the T1 run at
+1. **(measure) A β sweep against displacement and KL.** Repeat the T1 run at
    $\beta \in \\{0.05, 0.1, 0.3\\}$: report the change of the chosen log-probability, the margin, the
    centred hidden-embedding similarity, the sampled KL and the win rate.
 1. **(measure) The reference ablation.** Train the same pairs with the SFT
@@ -783,7 +1911,7 @@ are `d2l.token_logprobs`, `d2l.paired_bootstrap`, `d2l.cache_ref_logps`, `d2l.ch
    reference table; compare win rate, log-probability trajectories and KL, and
    say which reference keeps the chosen probability from falling.
 1. **(open) SimPO with a length-controlled win rate.** Replace the DPO loss
-   with SimPO's on the same pairs and choose $\gamma$ on the development slice;
+   with SimPO's on the same pairs and choose γ on the development slice;
    compare the judged and length-controlled win rates and the response length
    drift against DPO.
 1. **(open) The offline reward-model arm.** Replace arm C's online sampling
@@ -791,6 +1919,29 @@ are `d2l.token_logprobs`, `d2l.paired_bootstrap`, `d2l.cache_ref_logps`, `d2l.ch
    labels come from the reward head of [Section 25.1](#sec_lm_reward_models), with fresh prompts each round but
    no sampling from the current policy; compare with arms A and C and say
    which effect the arm isolates.
+
+1. **(derive) The partition function and the implicit reward.** Starting from
+   the KL-regularized objective, derive $\pi^\ast = \pi\_{\text{ref}} \exp(r/\beta)/Z(x)$ and $r = \beta\log(\pi^\ast/\pi\_{\text{ref}}) + \beta\log Z(x)$, and show exactly where
+   the two copies of $Z(x)$ cancel in the Bradley-Terry difference.
+1. **(derive) IPO's target margin.** Differentiate IPO's squared loss with
+   respect to the sequence log-ratio and show that its optimum is $h\_w - h\_l = 1/(2\tau)$; compare
+   its gradient at a large margin with DPO's and state when the target margin
+   must be fitted.
+1. **(check) Likelihood displacement repaired by an NLL term.** Add $\lambda L\_{\text{SFT}}(y\_w)$ to the
+   DPO loss on a small linear-softmax model, compute the sensitivity of the
+   chosen log-probability to λ at one step, and find the λ that keeps it
+   non-decreasing.
+1. **(measure) Reference ablation.** Train the same pairs with the SFT, base
+   and uniform references and compare the judged win rate, length-controlled
+   win rate, chosen and rejected log-probabilities and response length; state
+   which reference keeps the chosen probability from falling.
+1. **(measure) Online rounds against offline pairs.** Run the offline arm and
+   three online rounds on the same prompts and judge, and separate the effect
+   of fresh prompts from on-policy responses by adding an arm that resamples
+   responses from the fixed SFT checkpoint each round.
+1. **(open) Length-normalized DPO.** Divide the sequence log-ratio by $\lvert y\rvert$ in
+   the DPO loss, tune the effective β on the development slice, and compare
+   length drift and length-controlled win rate against DPO and SimPO.
 
 ## RL with Verifiable Rewards <a id="sec_lm_rlvr" name="sec_lm_rlvr"></a>
 
@@ -851,7 +2002,7 @@ form is not marked wrong.
 
 [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) built GRPO on one-token responses; at language-model scale a response is a
 trajectory with token-level state $s\_t = (x, y\_{\lt t})$, action $y\_t$ and end-of-turn token
-counted in $|y|$. Sample $K$ responses per prompt from $\pi\_{\theta\_{\text{old}}}$, give each a reward
+counted in $|y|$. Sample K responses per prompt from $\pi\_{\theta\_{\text{old}}}$, give each a reward
 $r\_j$ from the checker, and let
 
 $$\hat{A}\_j = \frac{r\_j - \bar{r}}{\sigma\_r}, \qquad \bar{r} = \frac{1}{K}\sum\_{j=1}^K r\_j, \qquad \sigma\_r = \sqrt{\frac{1}{K}\sum\_{j=1}^K (r\_j - \bar{r})^2},$$
@@ -861,7 +2012,7 @@ objective restated from [Section 15.8](21_chapter_deep-reinforcement-learning-02
 
 $$\mathcal{J}\_{\text{GRPO}}(\theta) = \frac{1}{K}\sum\_{j=1}^K \frac{1}{T\_j}\sum\_{t=1}^{T\_j}\left[\min\left(\rho\_{j,t}\hat{A}\_j,\ \mathrm{clip}\left(\rho\_{j,t}, 1-\epsilon\_{\text{clip}}, 1+\epsilon\_{\text{clip}}\right)\hat{A}\_j\right) - \beta k\_3(j,t)\right],$$
 
-where $\rho\_{j,t} = \pi\_\theta(y\_{j,t}\mid s\_{j,t}) / \pi\_{\theta\_{\text{old}}}(y\_{j,t}\mid s\_{j,t})$ is the token ratio and $k\_3$ is the penalty of [Section 25.2](#sec_lm_rlhf_ppo). The clip's upper
+where $\rho\_{j,t} = \pi\_\theta(y\_{j,t}\mid s\_{j,t}) / \pi\_{\theta\_{\text{old}}}(y\_{j,t}\mid s\_{j,t})$ is the token ratio and k₃ is the penalty of [Section 25.2](#sec_lm_rlhf_ppo). The clip's upper
 bound may be raised alone as in the [asymmetric band](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_ppo_asymmetric) of that section, and GSPO replaces the
 per-token ratio by the sequence ratio $W = \prod\_t \rho\_{j,t}$, clipped once per response through
 its geometric mean $\bar\rho = W^{1/T\_j}$ of [Eq. 15.8.2](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#eq_seq_ratio). The notebook sets $\beta = 0$; the penalty remains in
@@ -869,8 +2020,8 @@ the objective for runs that use it.
 
 The weights use the population standard deviation ($\tfrac{1}{K}$, not $\tfrac{1}{K-1}$); `torch.std` defaults
 to the unbiased estimate, and the two differ by $\sqrt{K/(K-1)}$, which the autograder
-fixture makes observable. With binary rewards and $m$ successes in $K$, a
-success receives $\hat{A} = \sqrt{(K-m)/m}$ and a failure $-\sqrt{m/(K-m)}$: for $K = 8$ and $m = 3$ that is $+\sqrt{5/3} = 1.2910$ and $-\sqrt{3/5} = -0.7746$.
+fixture makes observable. With binary rewards and m successes in K, a
+success receives $\hat{A} = \sqrt{(K-m)/m}$ and a failure $-\sqrt{m/(K-m)}$: for K = 8 and $m = 3$ that is $+\sqrt{5/3} = 1.2910$ and $-\sqrt{3/5} = -0.7746$.
 The group mean baseline itself depends on the same group's rewards, and its
 use shrinks the expected gradient by $(K-1)/K$; the leave-one-out baseline of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines)
 removes the factor. When every response of a group has the same reward, $\sigma\_r = 0$
@@ -878,7 +2029,7 @@ and the advantages are set to exact zero.
 
 A zero-variance group carries no gradient, and its frequency grows with the
 group size and falls with the pass rate. For binary rewards with success
-probability $p$, a group of $K$ has zero variance with probability $p^K + (1-p)^K$: at $K = 8$
+probability p, a group of K has zero variance with probability $p^K + (1-p)^K$: at K = 8
 that is $0.78\\%$ at $p = 0.5$ but $43\\%$ at $p = 0.1$. The task profile is therefore calibrated so
 that the initial pass rate sits between $0.2$ and $0.6$, with a prompt filter from
 a 16-sample probe as the fallback when it does not. Discarding zero-variance
@@ -899,7 +2050,7 @@ The double sum over responses and tokens must be divided by something. [The Loss
 its own length reweights episodes and can change the direction of the
 gradient, while a constant changes only the scale, and the token-mean divisor
 rescales the batch by the reciprocal of its mean length. GRPO divides each
-response by its own length $T\_j$ and averages over the $K$ samples; DAPO divides
+response by its own length $T\_j$ and averages over the K samples; DAPO divides
 by the total tokens $\sum\_j T\_j$; Dr. GRPO divides by a constant $L\_{\max}$; the
 standard-deviation normalization is a second, independent choice. The four
 arms of the notebook form one comparison:
@@ -912,9 +2063,9 @@ arms of the notebook form one comparison:
 | D (Dr. GRPO) | constant $1/L\_{\max}$ | none, $\hat{A}\_j = r\_j - \bar{r}$ | $1/L\_{\max}$ | live | length and standard-deviation normalization both removed |
 
 Normalization is not a neutral rescaling. With binary rewards and a success
-probability $p$, the expected sample standard deviation $\hat\sigma\_K$ is smaller than
-the true $\sqrt{p(1-p)}$, by a factor that depends on $K$ and $p$; the resulting weight
-$w\_K(p) = \mathbb{E}[\hat\sigma\_K] / (p(1-p))$ is $2.33$, $1.96$ and $1.86$ at $p = 0.1$, $0.3$ and $0.5$ for $K = 8$, so normalization
+probability p, the expected sample standard deviation $\hat\sigma\_K$ is smaller than
+the true $\sqrt{p(1-p)}$, by a factor that depends on K and p; the resulting weight
+$w\_K(p) = \mathbb{E}[\hat\sigma\_K] / (p(1-p))$ is $2.33$, $1.96$ and $1.86$ at $p = 0.1$, $0.3$ and $0.5$ for K = 8, so normalization
 up-weights easy and hard prompts relative to those near half. Arm D removes
 that weight, and with it the standard deviation of the advantage scale.
 
@@ -981,13 +2132,368 @@ $$A(C) = A\_0 + \frac{A\_\infty - A\_0}{1 + (C\_{\text{mid}}/C)^k},$$
 
 where $C$ is sampled tokens or GPU-hours, $A\_0$ is the accuracy of the SFT
 checkpoint before RL, $A\_\infty$ is the saturation accuracy, $C\_{\text{mid}}$ is the compute at
-half of the rise, and $k$ is the steepness. `d2l.fit_sigmoid_scaling` fits the four parameters from
+half of the rise, and k is the steepness. `d2l.fit_sigmoid_scaling` fits the four parameters from
 a set of budgets. The form separates a change of asymptote from a change of
 speed: a recipe that only moves the curve along the compute axis can look
 better at a small budget and meet the same saturation, while one that raises
 $A\_\infty$ changes where the curve ends. The committed logs of the notebook supply
 several budgets; the exercise fits the form and predicts the accuracy at twice
 the largest budget.
+
+### Designing Verifiers for Other Tasks <a id="rlvr-verifier-design" name="rlvr-verifier-design"></a>
+
+A verifier is a program that turns a response into a reward, and its design
+decides what the policy is trained to do. The arithmetic checker of [Verification Is the Reward](#rlvr-verifier) is one
+instance of a general recipe with five steps: extract the answer from the
+response, normalize it to a canonical form, compare it with the reference by
+an exact rule, return a value in $\\{0, 1\\}$ (or a dense score), and test the rules on
+a table of adversarial responses before any training. Each step has its own
+failure mode and its own test.
+
+Extraction is the first place a loophole can enter. The rule that the last `\boxed{...}`
+wins, that empty or multiple answers score zero and that text after the box is
+ignored is a decision about the language of answers, and it is stated in the
+prompt so that a compliant model can follow it. An extractor that takes the
+first number anywhere in the response gives the policy an easier objective
+than answering the question: any number early in the reasoning scores. An
+extractor that searches for a number in the last sentence is lenient in a
+different direction. The rule is chosen by the task's answer format and the
+test table includes both the intended forms and the forms a reward-seeking
+policy might try. For a code task the extraction is a fenced block or a
+function body; for a multiple-choice task it is a letter; for a JSON task it
+is a parse with a schema check.
+
+Normalization is where the task's algebra enters. The canonical form for
+arithmetic handles fractions such as 24/2 and $\\frac{24}{2}$, decimals with a trailing
+zero, thousands separators, units after the number and the unicode minus; two
+strings that denote the same value are mapped to one. For a code task the
+canonical form is the output of running the submitted program on the test
+inputs, not the text of the program, so that two correct implementations score
+alike. For a multiple-choice task the canonical form is the option letter and
+a response naming the content of the option is mapped to its letter.
+Normalization is a many-to-one map and its rules are the specification: a rule
+that is too strict turns correct answers into false negatives, a rule that is
+too loose turns wrong answers into false positives, and both change the reward
+without changing the task.
+
+The comparison is exact between canonical forms. Matching a substring, a
+regular expression on an unspecific pattern or a fuzzy edit distance are
+lenient comparators that a policy learns to satisfy; they are used as a
+pre-filter at most. When a task's answer is not canonicalizable (an open-ended
+explanation, a proof, a free-form summary), a learned judge replaces the
+program, and the section turns to that case below. The verifier's reward need
+not be binary. A dense score such as the fraction of a multi-part answer that
+is correct, or the value of a game's payoff, changes the optimisation problem:
+a denser reward gives more gradient but also more channels to exploit, and any
+partial-credit rule is itself something the policy optimises. When the reward
+is binary the response is either right or wrong and the group's rewards are
+binary, which is why the group-advantage formulas of the next subsection are
+so simple.
+
+Three checks precede any training. The adversarial table (at least 20 rows in
+the arithmetic checker) covers each rule with a row, and a verifier that fails
+a row raises rather than warns. The false-negative rate is measured on
+reference solutions written by humans or a stronger model: correct solutions
+in different forms must score one, and a nonzero rate is repaired in the
+normalizer, never by loosening the comparator. A second checker, written
+independently (a different symbolic algebra path, a reference implementation
+of the answer, or a hand solution), is compared with the first on a sample of
+200 responses; the disagreement rate estimates the verifier's error. The
+notebook's counterexample cell then trains the policy to discover the
+verifier's weakness if one remains.
+
+The verifier is part of the objective, so its error is a bias in the reward.
+Suppose the checker gives one to a wrong answer with probability $f\_+$ and zero
+to a correct one with probability $f\_-$. The expected reward of a correct answer
+is $1 - f\_-$, of a wrong answer $f\_+$, and the group advantage of a correct answer is
+reduced by both, since the contrast between correct and wrong is $1 - f\_- - f\_+$. A
+verifier with $f\_+ = 0.05$ lets a policy that learns the false-positive pattern earn a
+reward without solving the task; the strict canonicalizer with no false
+positives is the choice even at the cost of some false negatives. The same
+reasoning says the verifier should be hidden from the policy's inputs: the
+model does not see the checker's code, but the prompt's answer format is
+visible and is part of the task.
+
+Finally, the verifier's cost is part of the step. A program that checks an
+answer in microseconds is free beside the model's generation; a checker that
+runs a compile-and-test loop costs seconds per response, and its scheduling
+decides the throughput. The notebook times the verifier separately from the
+model, reports it in the phase ledger of [Section 25.5](#sec_lm_rl_systems), and batches checks when the task
+allows. A verifier that is correct, cheap and hidden is the exact-reward
+regime the rest of the section assumes; where any of the three fails, the
+learned-reward section is the fallback and the overoptimization analysis
+applies.
+
+### Group Baselines, Leave-One-Out and the Variance of K Samples <a id="rlvr-variance" name="rlvr-variance"></a>
+
+The group of K responses per prompt is a control variate with no parameters,
+and its statistics are derived once. Let the rewards of a prompt's group be
+$r\_1, \ldots, r\_K$, independent draws with mean $\mu$ and variance $\sigma^2$ under the policy. GRPO's
+advantage for response i is $(r\_i - \bar r\_K)/\hat{\sigma}\_K$ with the group mean $\bar r\_K = \frac{1}{K}\sum\_j r\_j$ and the group's
+population standard deviation $\hat{\sigma}\_K$. Without the normalization, the score of
+response i is $r\_i - \bar r\_K$, whose expectation is $\frac{K-1}{K}(\mu - \mu) = 0$? No: $\mathbb{E}[r\_i - \bar r\_K] = \mu - \mu = 0$, but the gradient
+expectation is the sum over all i, and the same $\bar r$ is used for every
+response, so the expected sum of the K scores is
+
+$$\mathbb{E}\left[\sum\_{i=1}^K (r\_i - \bar r\_K)\right] = 0$$
+
+identically; the shrinkage factor $(K - 1)/K$ appears in the expectation of the
+gradient of the log-probability-weighted score for a fixed response when the
+gradient is written per response: the response's score depends on its own
+reward through $\bar r$, so the covariance between the score and the
+log-probability gradient is $(1 - 1/K)$ times that of $r\_i$ alone. The leave-one-out
+baseline $\bar r\_{-i} = \frac{1}{K-1}\sum\_{j \neq i} r\_j$ avoids the self-dependence and gives exactly the raw gradient for
+each i.
+
+The variance of the score follows directly. With the group mean, $\mathrm{Var}(r\_i - \bar r\_K) = \sigma^2(1 - 1/K)$ because
+$\mathrm{Cov}(r\_i, \bar r\_K) = \sigma^2/K$; with leave-one-out, $\mathrm{Var}(r\_i - \bar r\_{-i}) = \sigma^2(1 + 1/(K-1)) = \sigma^2 K/(K-1)$, slightly larger because removing the response
+from its own baseline adds the baseline's noise. The two are equal to first
+order in $1/K$; their difference is a bias in the mean-baseline form versus a
+small variance increase in the leave-one-out form. The normalizer $\hat{\sigma}\_K$ is a
+random variable; the exact expectation of the standardized advantage for
+binary rewards is given in the chapter's earlier subsection by the weight $w\_K(p)$,
+which is 2.33 at $p = 0.1$ and 1.86 at $p = 0.5$ for K = 8: standardizing up-weights easy
+and hard prompts relative to those near half.
+
+The choice of K tames three quantities at once. The baseline's variance
+falls like $1/K$; the probability of a zero-variance group, $p^K + (1-p)^K$, rises with K
+for p near the extremes; and generation cost grows linearly in K because
+every response is a separate decode. With the generation share dominant as [Section 25.5](#sec_lm_rl_systems)
+shows, the question is the marginal value of one more sample per prompt
+against the same GPU time spent on more prompts. At $p = 0.5$ and K = 8, a
+zero-variance group is rare ($0.78$%) and K could be reduced; at $p = 0.1$ it is
+common ($43$%), and increasing K makes it worse while decreasing K loses
+baseline quality. The notebook's calibration of the pass rate between 0.2 and
+0.6 is the way out: it moves the task to the range where the group has
+contrast.
+
+The shared group baseline and the standardization are two different controls,
+and the arms of [Aggregation Choices](#rlvr-aggregation) change them separately. Arm D (Dr. GRPO) removes the
+standard deviation and divides by a constant, so the advantage is $r\_i - \bar r$ with no
+weighting by $w\_K(p)$; arm A keeps both; the difference between the arms is the
+weight the standardization puts on easy and hard prompts. The critic of PPO is
+a learned baseline with lower variance when it is accurate; the group baseline
+is unbiased and has no parameters but needs K samples. The table of K values
+and zero-variance fractions is the one number to compute before choosing, and
+it depends on the pass rate the task actually has.
+
+### The Gradient of the Clipped Objective, Token by Token <a id="rlvr-gradient" name="rlvr-gradient"></a>
+
+For one response $j$ and token t, the GRPO term is $\min(\rho\_{j,t} \hat{A}\_j, \mathrm{clip}(\rho\_{j,t}, 1-\epsilon, 1+\epsilon)\hat{A}\_j) - \beta k\_3(j,t)$. The gradient with
+respect to $\theta$ of the first part is, by the chain rule, $\hat{A}\_j \rho\_{j,t} \nabla\_\theta \log\pi\_\theta(y\_{j,t}\mid s\_{j,t})$ when the unclipped
+branch is the minimum and zero otherwise: the ratio's derivative with respect
+to $\theta$ is $\rho\_{j,t} \nabla\log\pi\_\theta$. The three cases are the same as the PPO cases of [Section 25.2](#sec_lm_rlhf_ppo): if $\hat{A}\_j \gt 0$
+and $\rho\_{j,t} \gt 1 + \epsilon$, the minimum is the clipped branch and the gradient vanishes; if $\hat{A}\_j \lt 0$
+and $\rho\_{j,t} \lt 1 - \epsilon$, it vanishes; inside the band the gradient is the score-function term
+with the advantage. The clip is therefore a per-token gate on the gradient,
+controlled by the sign of the response's advantage and the token's ratio.
+
+Because the advantage $\hat{A}\_j$ is shared by every token of response $j$, the
+gradient is a sum over tokens of the same scalar times each token's score.
+This is the credit assignment of GRPO: a token is pushed up if its response
+was better than the group, and down if worse, regardless of whether the token
+caused the reward. The averaging over tokens is the only place the token's own
+length enters. With the per-response divisor $1/T\_j$, a token of a short response
+carries a larger per-token coefficient than a token of a long one; with the
+token-mean divisor $1/\sum\_j T\_j$ every token is weighted equally and a long response
+contributes more total gradient; with the constant divisor $1/L\_{\max}$ a long response
+contributes more tokens and the scale is fixed. The three divisors are the
+three ways to define the length of a response in the objective, and the arms
+of [Aggregation Choices](#rlvr-aggregation) are those definitions made into runs.
+
+GSPO replaces the per-token ratio by the sequence ratio. With $W\_j = \prod\_t \rho\_{j,t}$ and $\bar\rho\_j = W\_j^{1/T\_j}$, the
+clipped objective is applied once per response on $\bar\rho\_j$, so the clip gate opens
+or closes for the whole response rather than for each token. The gradient is
+the product rule over tokens: a token's own score is weighted by the
+response's clipped weight times the other tokens' ratios, and the clip
+protects the whole sequence. Its motivation is that the token-level clipping
+can let the ratio drift far for a response whose individual token ratios stay
+inside the band, while the sequence-level clip bounds the product; under
+routing noise in a mixture-of-experts layer the per-token ratios are noisy,
+and the sequence ratio is the more stable quantity.
+
+CISPO changes the clipping side of the trade. Its objective,
+
+$$\mathcal{J}\_{\text{CISPO}}(\theta) = \mathbb{E}\_{j,t}\left[\mathrm{sg}\left(\mathrm{clip}(\rho\_{j,t}, 1-\epsilon\_{\text{low}}, 1+\epsilon\_{\text{high}})\right)\hat{A}\_j \log\pi\_\theta(y\_{j,t}\mid s\_{j,t})\right],$$
+
+with $\mathrm{sg}$ a stop-gradient, keeps the score-function gradient $\hat{A}\_j \log\pi\_\theta$ on every token
+and multiplies it by a detached, bounded coefficient. No token is lost to the
+gate; the coefficient bounds how large the step can be, and the separate lower
+and upper bounds let a rare token gain probability beyond the usual upper
+band. The gradient of CISPO is nonzero everywhere the PPO gradient would be
+zero, and the notebook's comparison of the clip fraction and the entropy curve
+between the two is the measurement.
+
+The gradient's expectation is the policy gradient with a baseline only if the
+baseline does not depend on the sampled response, which is why the
+leave-one-out form is the unbiased one. The normalizer is a function of the
+group's rewards and is therefore correlated with each response's reward; under
+standardization the expected gradient is scaled by $w\_K(p)$, a function of the pass
+rate, and the scale changes during training as the pass rate rises. The
+gradient's sign distribution is visible in the binary case: with m successes
+in K, the m successes get positive advantages and the $K - m$ failures
+negative, so the update pushes up the tokens of successful responses and down
+those of failures, weighted by the standardized magnitudes. The zero-variance
+group is the case $m = 0$ or $m = K$, where every advantage is zero and the gradient
+is exactly zero.
+
+Finally, the $\beta k\_3$ term contributes $-\beta \nabla\_\theta k\_3$ per token, whose expectation is the
+forward divergence's gradient and whose variance is that of k₃. With $\beta = 0$ the
+objective is purely the surrogate; with $\beta \gt 0$ the two gradients act on each
+token, the surrogate pushing toward high-advantage tokens and the KL term
+pulling toward a distribution that does not drop reference tokens. The
+notebook sets $\beta = 0$ in the main arms and plots the sampled KL beside the
+accuracy; a run with $\beta \gt 0$ is the arm that makes the scaling-vs-anchoring trade
+visible.
+
+### Sampling, Temperature and the Exploration of a Policy <a id="rlvr-sampling" name="rlvr-sampling"></a>
+
+The reward of an RLVR step is produced by samples, so the sampling
+distribution is part of the algorithm. Temperature divides the logits before
+the softmax: at $T = 1$ the policy is sampled as trained, at $T \lt 1$ the distribution
+is sharper and the samples concentrate on the modes, and at $T \gt 1$ it is flatter
+and explores more. Top-p and top-k truncation cut the tail, which reduces
+the diversity the group baseline needs. The notebook samples at temperature 1
+with no truncation for the RLVR runs and holds the same temperature for
+scoring, since a temperature change between sampling and scoring makes the
+ratio at the first update differ from one. A model trained at temperature 1
+and sampled at 0.7 learns from its own high-probability tokens; the expected
+pass rate of the group falls while the variance may rise, and the group's
+contrast is the quantity to check rather than the temperature's name.
+
+The pass rate is the state variable of the sampler. With success probability
+p per sample, a group of K has $m \sim \mathrm{Binomial}(K, p)$ successes, and the group carries signal
+exactly when $0 \lt m \lt K$. The probability of no signal, $p^K + (1-p)^K$, is symmetric around $p = 0.5$
+and rises at both ends: the task profile of the notebook keeps the initial
+pass rate between 0.2 and 0.6, measured on a 16-sample probe and filtered
+before training. A prompt family whose pass rate is zero at the start can be
+made learnable by a curriculum of easier variants; a family whose pass rate is
+one is already solved and contributes no gradient. Dynamic sampling (DAPO)
+discards zero-variance groups after they are sampled, which keeps every update
+informative but changes the distribution of prompts toward intermediate
+difficulty, and the run that uses it says so because the distribution shift is
+a bias in the gradients it reports.
+
+Exploration also has a length dimension. A response that reaches the
+generation cap without an end-of-turn token is truncated; the notebook gives
+its last token a fixed penalty ($-1$) rather than the checker's verdict on a
+partial answer, and the overlong penalty of [Overlong Responses and CISPO](#rlvr-methods) prices the tokens close to the
+cap. The pressure is not only on correctness: early in training the policy
+writes long unsuccessful attempts, the checker gives them zero, and the group
+advantage of a long failure is negative; the gradient then favours shorter
+responses, and the length of incorrect responses is a diagnostic that the
+notebook plots on the same panel as accuracy. The entropy of the policy falls
+as the group signal falls, and the covariance formula of [Entropy Collapse](#rlvr-entropy) says which tokens
+the fall is concentrated on.
+
+The group's size and the number of prompts per step tile the rollout budget.
+With P prompts and K responses each, the batch has $PK$ responses and the
+gradient's variance falls with both: more prompts reduce prompt-level
+variance, more responses reduce within-prompt variance. At a fixed token
+budget the split between P and K is a design choice; the task's pass rate
+sets the useful K, and the residual budget goes to P. A batch with $K = 1$ has
+no group baseline and needs a critic; a batch with $P = 1$ is one prompt's group
+and overfits that prompt. The notebook's 64 prompts and K = 8 is 512 responses
+per step, and the T1 reduction halves the prompts before it halves K,
+because K is what makes the baseline work.
+
+Reward sparsity is the other sampling concern. Binary exact-match rewards give
+zero reward to many correct-in-part responses, and the group's contrast then
+exists only on prompts with a partial success. Process rewards, or dense
+rewards that score intermediate steps, supply more signal per rollout but are
+themselves verifiable only when a step checker exists ([Section 26.4](24_chapter_lm-09-reasoning.md#sec_lm_verifiers)). The RLVR section
+keeps the reward binary and follows the group contrast; a dense reward changes
+the question to one of designing the checker's partial credit, which is a
+different section's subject.
+
+The sampling engine is part of the sampler's definition. The inference
+engine's kernels and precision differ from the trainer's, so the
+log-probabilities the engine reports for a sampled token and the trainer
+reports for the same token differ by a small bf16 gap; the notebook measures
+that gap at lag zero, before any training, and treats it as the floor of every
+ratio. Sampling with a cached prefix, a different attention backend or a
+hidden quantization changes the distribution the policy samples from; the
+sampling temperature and the engine's configuration are recorded with the run,
+and the scoring uses the same tokens and the same template. The generation
+cap, the stop tokens and the padding are the remaining pieces of the sampler's
+contract, and all three are checked on a fixture before a step is timed.
+
+### Evaluating RLVR: Held-Out Tasks, pass@k and Leakage <a id="rlvr-eval" name="rlvr-eval"></a>
+
+An RLVR evaluation must answer two questions that the training loss does not:
+whether the policy generalizes beyond the training items, and whether the gain
+is the result of learning the task rather than the template. The arithmetic
+notebook splits its tasks by seed and by expression string across training,
+development and evaluation sets, and evaluates on a held-out set of 500
+problems whose templates do not appear in training. A gain that appears only
+on the training templates is a lookup of the template; a gain that survives a
+change of operand range or operation order is a skill. The test report shows
+accuracy on three sets: the training distribution, a held-out template mixture
+and GSM8K-style word problems written in another format. The held-out template
+set is the claim, and the other two are the diagnostics.
+
+The metric is exact-match accuracy over the evaluation set with a binomial or
+bootstrap interval over problems. Because the same problems are sent to every
+arm, the comparison between the SFT checkpoint and the trained policy is
+paired by problem, and the paired interval is narrower than the two
+independent intervals. With 500 problems and accuracy near $0.5$, the standard
+error of the difference of two independent rates is about 3.2 points; a paired
+comparison that exploits the correlation between the same problems' outcomes
+can resolve a difference a third that size. The notebook reports the paired
+difference and its interval and never compares two accuracies as two numbers
+alone. The environment also reports pass@k when several samples per problem
+are drawn: with n samples and $c$ correct, the estimator $1 - \binom{n-c}{k}/\binom{n}{k}$ is the
+probability that at least one of k samples is correct, and its use here is
+diagnostic, not the training objective.
+
+Leakage has three routes. Task leakage: the evaluation problems' expressions
+or answers appear in the training items, which is prevented by disjoint seeds
+and by string-level decontamination. Verifier leakage: the training reward is
+a checker with a loophole, so the policy learns to satisfy the checker rather
+than the answer; the adversarial table, the false-negative check and the
+shuffled-reward control catch different parts of this. Template leakage: the
+policy learns the answer format from the prompt's surface, so a held-out set
+in a different format measures the skill without the template. The
+shuffled-reward control is the cleanest single test: permute the rewards
+across the group so that they are uncorrelated with the responses; a policy
+whose accuracy still rises has found a way to exploit the batch or the
+pipeline, not the task.
+
+The training curve needs its own diagnostic panel, and the section's five rows
+are the minimum: accuracy on the held-out set; the mean length of correct and
+incorrect responses; the token entropy; the fraction of tokens whose ratio is
+clipped; and the fraction of zero-variance groups. A run whose accuracy rises
+while incorrect responses grow faster than correct ones is being rewarded for
+length; a run whose entropy falls while the zero-variance fraction rises is
+approaching the point where the signal vanishes; a run whose clip fraction is
+large is spending its updates on tokens the ratio no longer allows. The
+ablations the notebook runs are the aggregation arms A and D, the overlong
+penalty on and off, a deliberate loose checker, and a dynamic-filter arm; each
+is one change on the same run, and the comparison is at a fixed number of
+prompts, not a fixed number of steps, because steps differ in the number of
+informative groups they contain.
+
+The compute axis is the fairest summary. Plot accuracy against generated
+tokens (or GPU-hours) and fit the sigmoid $A(C) = A\_0 + (A\_\infty - A\_0)/(1 + (C\_{\text{mid}}/C)^k)$ of [Scaling with RL Compute](#rlvr-scaling); the initial accuracy $A\_0$
+is the SFT checkpoint's, the asymptote $A\_\infty$ is where the recipe saturates and
+the steepness k is how fast it gets there. A recipe that improves $A\_\infty$ is a
+better endpoint; a recipe that moves the curve left is faster to the same
+endpoint. The notebook reports the four parameters with bootstrap intervals
+and warns that a prediction at twice the largest budget is an extrapolation. A
+comparison at one budget can rank a steep recipe above a high-asymptote one;
+the curve at all budgets is the comparison, and the evaluation set on which it
+is measured is held out.
+
+Finally, the evaluation must report what the reward did, not only what the
+task did. The proxy is the checker's reward, exact on the evaluation problems
+as well, so accuracy and reward coincide; the diagnostic that differs is the
+response length and the fraction of responses with several boxed answers. A
+verifier loophole is invisible in the accuracy computed by the same verifier;
+it is visible in the exact-match evaluation on the held-out reference
+solutions and in the manual reading of a sample of responses. The notebook's
+claim rule therefore requires the held-out accuracy to rise with its interval,
+the shuffled-reward control to stay flat, and the length of incorrect
+responses not to grow without a stated reason.
 
 ### What the Notebook Measures <a id="rlvr-notebook" name="rlvr-notebook"></a>
 
@@ -997,7 +2503,7 @@ model is the SFT checkpoint of [Section 24.2](24_chapter_lm-07-finetuning.md#sec
 tasks are `d2l.ArithmeticTasks('mixed')`, with two to four operands, integers at most 99 and exact
 division, a training seed 0 with 20,000 items, a development seed 1 and an
 evaluation seed 2026 with 500 items, disjoint by seed and by expression
-string. The run uses $K = 8$, 64 prompts per step, 100 steps, temperature 1, 256
+string. The run uses K = 8, 64 prompts per step, 100 steps, temperature 1, 256
 new tokens, $\beta = 0$, $\epsilon\_{\text{clip}} = 0.2$ and two minibatches; the T1 reduction is 32 prompts and
 40 steps. Arms A (sample-mean divisor with standard-deviation normalization,
 GRPO) and D (constant divisor without normalization, Dr. GRPO) run live; arms
@@ -1035,9 +2541,9 @@ prolonged RL is [Section 26.3](24_chapter_lm-09-reasoning.md#sec_lm_reasoning_tr
   the unicode minus, the last box wins, empty or multiple answers score zero,
   and `d2l.verifier_tests()` runs at least 20 adversarial responses before any training; format
   rewards are off.
-- GRPO on multi-token responses samples $K$ responses per prompt, standardizes
+- GRPO on multi-token responses samples K responses per prompt, standardizes
   rewards within the group with the population standard deviation and applies
-  the clipped token ratio (or GSPO's sequence ratio) and the $k_3$ penalty when
+  the clipped token ratio (or GSPO's sequence ratio) and the k₃ penalty when
   $\beta \gt 0$; the group mean shrinks the gradient by $(K-1)/K$ and leave-one-out removes
   the factor.
 - A zero-variance group has all-equal rewards and exact zero advantage; its
@@ -1047,7 +2553,7 @@ prolonged RL is [Section 26.3](24_chapter_lm-09-reasoning.md#sec_lm_reasoning_tr
 - The aggregation arms differ by divisor (per response $T\_j$, token mean $\sum\_j T\_j$,
   constant $L\_{\max}$) and by standard-deviation normalization; normalization
   up-weights easy and hard prompts through $w\_K(p)$, with values 2.33, 1.96 and
-  1.86 at $p = 0.1, 0.3, 0.5$ for $K = 8$.
+  1.86 at $p = 0.1, 0.3, 0.5$ for K = 8.
 - Overlong filtering adds a soft penalty near the length cap; CISPO clips a
   detached importance weight and keeps the log-probability gradient on every
   token.
@@ -1059,9 +2565,41 @@ prolonged RL is [Section 26.3](24_chapter_lm-09-reasoning.md#sec_lm_reasoning_tr
   gradients, the sampler-trainer gap and GSM8K false negatives, and compares
   arms A and D on the diagnostics panel with a shuffled-reward control.
 
+- A verifier is extract, normalize, compare, score and test: the rules (the
+  last box wins, empty or multiple answers score zero, text after the box is
+  ignored) define the language of answers; normalization maps equivalent forms
+  to one canonical form; comparison is exact, and substring or regex leniency
+  is a loophole; the adversarial table, the false-negative check on reference
+  solutions and a second independent checker precede training, and verifier
+  error appears as a bias in the contrast $1 - f\_- - f\_+$.
+- A group of K responses is a parameter-free baseline: the group mean
+  shrinks the expected gradient by $(K-1)/K$ while leave-one-out is unbiased with
+  variance $\sigma^2 K/(K-1)$; standardizing up-weights easy and hard prompts by $w\_K(p)$ (2.33,
+  1.96, 1.86 at $p = 0.1, 0.3, 0.5$ for K = 8); zero-variance groups have probability $p^K + (1-p)^K$, so
+  the pass rate is calibrated between 0.2 and 0.6 and generation cost grows
+  linearly in K.
+- The clipped objective's gradient is $\hat{A}\_j \rho\_{j,t}\nabla\log\pi\_\theta$ inside the band and zero outside on
+  the clipped side, with the response's advantage shared by every token; the
+  per-response, token-mean and constant divisors weight responses differently.
+  GSPO clips one sequence ratio $W\_j^{1/T\_j}$; CISPO keeps a detached clipped
+  coefficient on every token's log-probability gradient; the $\beta k\_3$ term
+  contributes the forward-divergence gradient.
+- Sampling is part of the algorithm: temperature and truncation change the
+  policy sampled from, the pass rate controls the group's contrast, dynamic
+  sampling changes the prompt distribution, the length cap and overlong
+  penalty price truncation, the split of P prompts by K responses tiles
+  the rollout budget, and the trainer-engine bf16 gap is the floor of every
+  ratio.
+- RLVR is evaluated on held-out templates with paired intervals; pass@k is
+  diagnostic; leakage comes from tasks, verifiers or templates and the
+  shuffled-reward control catches the pipeline exploits; the five-row
+  diagnostic panel tracks accuracy, length, entropy, clip fraction and
+  zero-variance fraction; the compute curve's sigmoid separates a better
+  asymptote from a faster start.
+
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
-1. **(derive) The entropy formula and the fastest collapse.** Derive $\delta H = -\mathrm{Cov}_{a\sim\pi}(\log\pi(a), \delta z\_a)$ from
+1. **(derive) The entropy formula and the fastest collapse.** Derive $\delta H = -\mathrm{Cov}\_{a\sim\pi}(\log\pi(a), \delta z\_a)$ from
    $\partial H/\partial z\_a$; show the natural-gradient form and verify it on the 6-way example at
    $\eta = 10^{-4}$. Which assignment of advantages to the five probability levels makes
    entropy fall fastest?
@@ -1071,7 +2609,7 @@ prolonged RL is [Section 26.3](24_chapter_lm-09-reasoning.md#sec_lm_reasoning_tr
    optimizes reward per token, while the constant divisor is parallel to the
    true gradient. Which divisor reweights the two responses by their lengths?
 1. **(derive) The standard-deviation weight.** For binary rewards with success
-   probability $p$ and $K = 8$, enumerate all groups with $m$ successes to compute
+   probability p and K = 8, enumerate all groups with m successes to compute
    $\mathbb{E}[\hat\sigma\_K]$ and $w\_K(p) = \mathbb{E}[\hat\sigma\_K]/(p(1-p))$ at $p = 0.1$, $0.3$ and $0.5$; check the values 2.33, 1.96 and 1.86 and
    say which prompts are up-weighted.
 1. **(measure) A deliberately loose checker.** Train the T1 configuration with
@@ -1094,6 +2632,36 @@ prolonged RL is [Section 26.3](24_chapter_lm-09-reasoning.md#sec_lm_reasoning_tr
    token-level clipping with GSPO's sequence ratio under routing noise; report
    the clip fraction, entropy and accuracy of the two.
 
+1. **(derive) The mean-baseline shrinkage and the leave-one-out variance.**
+   For independent rewards of variance $\sigma^2$, derive the gradient shrinkage $(K-1)/K$
+   of the group-mean baseline and the variances $\sigma^2(1 - 1/K)$ and $\sigma^2 K/(K-1)$; check both at
+   K = 8.
+1. **(derive) A verifier with false positives and false negatives.** Show that
+   a checker with false-positive rate $f\_+$ and false-negative rate $f\_-$ lowers a
+   correct response's expected reward to $1 - f\_-$ and raises a wrong one's to $f\_+$,
+   and compute the contrast lost at $f\_+ = 0.05$, $f\_- = 0.01$.
+1. **(derive) The token gradient under the three divisors.** On two responses
+   of lengths 2 and 6 with advantages $+1$ and $-1$, compute the per-token
+   coefficient under the per-response, token-mean and constant divisors and
+   say which response's tokens carry more total gradient in each.
+1. **(measure) A looser verifier.** Train the T1 configuration with a checker
+   that accepts the first number in the response and evaluate with the exact
+   checker; report accuracy, length of incorrect responses, entropy and the
+   loophole the policy learns.
+1. **(measure) Group size at a fixed rollout budget.** At a fixed total of 512
+   responses per step, run $K \in \\{2, 4, 8, 16\\}$ with $P = 512/K$ prompts; report the zero-variance
+   fraction, the clip fraction and the held-out accuracy at matched generated
+   tokens.
+1. **(check) The shuffled-reward control.** Permute each group's rewards
+   across its responses and run the same number of steps; show that the
+   held-out accuracy stays flat while the unshuffled run rises, and explain
+   which pipeline failure the control is designed to catch.
+1. **(open) A dense partial-credit checker.** Replace exact match with a
+   partial-credit score (for example the fraction of a multi-part answer
+   correct) and compare the accuracy, entropy and length curves against the
+   binary reward; say which part of the gain is the denser signal and which is
+   the checker's new surface.
+
 ## RL Training Systems <a id="sec_lm_rl_systems" name="sec_lm_rl_systems"></a>
 
 In [Section 25.4](#sec_lm_rlvr) the phase timer put sampling first in every step: a 256-token response
@@ -1111,7 +2679,7 @@ the two workloads that set the phase times were met in [Section 13.2](19_chapter
 
 ### The Four Phases of an RL Step <a id="rls-phases" name="rls-phases"></a>
 
-An RL step is a pipeline of four phases. **Generation** samples $K$ responses
+An RL step is a pipeline of four phases. **Generation** samples K responses
 per prompt from the engine. **Verification or scoring** turns each response
 into a reward, by the checker of [Section 25.4](#sec_lm_rlvr) or the reward head of [Section 25.1](#sec_lm_reward_models). **Update**
 computes the GRPO objective on the batch and takes one optimizer step of the
@@ -1123,7 +2691,7 @@ phases overlap and where the step waits.
 
 The roofline view of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model) and [Section 13.2](19_chapter_computational-performance.md#sec_hardware) explains why the phases have such different
 sizes. Training and prefill need about $6N$ FLOPs per token, forward and
-backward over $N$ parameters ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)); decoding one token is a forward pass at
+backward over N parameters ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)); decoding one token is a forward pass at
 batch width and stays memory-bound until the batch reaches the ridge of the
 roofline. A 256-token response is 256 sequential decode passes, while the
 update touches the same tokens once. Generation therefore takes the largest
@@ -1174,7 +2742,7 @@ system's reported speedup.
 Let $G$ be the total number of GPUs, $G\_g$ and $G\_t$ the GPUs given to generation
 and training with $G\_g + G\_t = G$, $t\_g$ and $t\_\tau$ the work of generation and update measured
 on one GPU, $c$ the per-step control cost (verification, batching, scheduling)
-and $s$ the weight-synchronization cost. The colocated layout runs the two
+and s the weight-synchronization cost. The colocated layout runs the two
 phases one after the other on all $G$ GPUs:
 
 $$T\_{\text{col}} = \frac{t\_g + t\_\tau}{G} + c + s.$$
@@ -1203,7 +2771,7 @@ two, and it is paid for in a policy lag that grows with the overlap.
 ### Policy Lag and Importance Weights <a id="rls-lag" name="rls-lag"></a>
 
 Let $\pi\_e$ be the policy the engine sampled from, the chapter's behavior policy,
-and $\pi\_\theta$ the trainer's current policy. The policy lag $k$ is the number of
+and $\pi\_\theta$ the trainer's current policy. The policy lag k is the number of
 optimizer steps between the version stamp of a batch and the current step. For
 a response $y$, the sequence-level importance weight is the ratio of its
 probabilities under the two policies, equal to the product of the per-token
@@ -1240,23 +2808,23 @@ and `d2l.policy_lag` reads the version stamps.
 
 ### Effective Sample Size and the Lag at Which It Halves <a id="rls-ess" name="rls-ess"></a>
 
-For $n$ importance weights $w\_i$ under ordinary importance sampling, the
+For n importance weights $w\_i$ under ordinary importance sampling, the
 effective sample size is
 
 $$\mathrm{ESS} = \frac{\left(\sum\_{i=1}^n w\_i\right)^2}{\sum\_{i=1}^n w\_i^2}.$$
 
-It equals $n$ when all weights are equal and $1$ when one weight carries all
+It equals n when all weights are equal and $1$ when one weight carries all
 the mass; the fraction $\mathrm{ESS}/n$ is the share of the samples that effectively
 survive the reweighting. Four samples with weights $(1, 1, 1, 1)$ give ESS $4$; weights
 $(2, 2/3, 2/3, 2/3)$ give $16/5.33 = 3.0$; weights $(4, 0, 0, 0)$ give $1$.
 
-Suppose the per-token log-ratios are independent with variance $s^2$ over $T$
+Suppose the per-token log-ratios are independent with variance $s^2$ over T
 tokens. Then the sequence log-weight is approximately Gaussian with variance
 $\varsigma^2 = T s^2$, and for log-normal weights the ratio converges to
 
 $$\lim\_{n\to\infty}\frac{\mathrm{ESS}}{n} = e^{-\varsigma^2}.$$
 
-With $s^2$ growing linearly in the lag $k$, take $s\_k^2 = k s\_1^2$; then $\varsigma\_k^2 = k T s\_1^2$ and the effective
+With $s^2$ growing linearly in the lag k, take $s\_k^2 = k s\_1^2$; then $\varsigma\_k^2 = k T s\_1^2$ and the effective
 sample size halves at
 
 $$k\_{1/2} = \frac{\ln 2}{T s\_1^2}.$$
@@ -1282,6 +2850,312 @@ clipped ratio, while a run whose layout produces lag sixteen needs a
 variance-controlled or ratio-free update. Which one is needed is a property of
 the lag, and the lag is what the timing model predicts.
 
+### The Roofline of an RL Step <a id="rls-roofline" name="rls-roofline"></a>
+
+The phase sizes follow from the arithmetic intensity of each kind of work, not
+from the number of tokens alone. Take a GPU with peak bf16 rate $\pi$ FLOP/s and
+memory bandwidth β bytes/s; its ridge point is $\pi / \beta$ FLOPs per byte. A model
+with P parameters in bf16 holds 2P bytes of weights. During decoding at
+batch size B, every token requires reading all weights once per step of the
+batch: 2P bytes for B tokens, so the arithmetic intensity per token is 2P
+FLOPs divided by 2P bytes per step times B, that is B FLOPs per byte.
+Decoding is compute-bound only when the batch exceeds $\pi / \beta$: on a card with
+$\pi = 312$ TFLOP/s and $\beta = 2$ TB/s the ridge is about $156$ tokens, and at batch 32 the
+decode is memory-bound. The time per generated token has a floor of $2P/(\beta B)$: for
+Qwen3-0.6B's 1.2 GB of bf16 weights on a 2 TB/s link that is 0.6 ms per token
+at batch 1, and 19 microseconds per token at batch 32, before any arithmetic
+bound.
+
+Prefill and the update have the opposite profile. In a prefill of $S$ tokens
+the weights are read once and used $S$ times, so the intensity is $S$ FLOPs
+per byte and for $S$ above the ridge the arithmetic bound $\pi$ decides the
+time. A training step's forward and backward cost about $6 P D$ FLOPs for $D$
+tokens with full fine-tuning, and $4 P D$ for LoRA, because the frozen weights
+need only the input gradient; the weight bytes read are a small term against
+the arithmetic when $D$ is large. The update is the compute-bound phase and
+generation is the memory-bound one, which is why moving work between them is a
+reallocation of two different resources.
+
+The consequence for a step is the ratio of phases. A 256-token response at
+batch B is 256 sequential decode calls, each reading 2P bytes: the
+generation of one batch of B responses moves $256 \cdot 2P$ bytes, while the update
+over the same $B \times 256$ tokens moves the weights a handful of times and performs $4 P \cdot 256 B$
+FLOPs. In time, generation is bounded below by $256 \cdot 2P B /(\beta B) = 512 P / \beta$ seconds per batch of B
+responses independent of B until the batch hits the ridge, while the update
+is $4 P \cdot 256B/(\pi N)$ for N update GPUs. Setting the two equal gives the batch at which
+the update starts to dominate; below it, generation is the larger phase
+whatever the number of update GPUs, which is the observation [Section 25.4](#sec_lm_rlvr)'s phase
+timer makes.
+
+A worked 0.6B example shows the scale. Weights 1.2 GB; a batch of 8 responses
+of 256 tokens generated at batch 8 has 2,048 decode calls, each reading 1.2 GB
+at the $2P/(\beta B)$ bound: $2048 \cdot 1.2\text{ GB}/(2\text{ TB/s}) = 1.23$ s per GPU of engine capacity, or 0.15 s on eight engine
+GPUs. The update over $8 \times 256 = 2,048$ tokens at $4PD = 4 \cdot 0.6 \cdot 10^9 \cdot 2{,}048 \approx 4.9 \cdot 10^{12}$ FLOPs is 0.016 s at 312 TFLOP/s and
+30% efficiency on one GPU, 0.004 s on four. Generation is two orders of
+magnitude larger because each token re-reads the weights; this is the quantity
+the separation of the next subsections tries to hide, not to remove. The
+calculation is deliberately the simplified one — attention adds FLOPs, the KV
+cache adds bytes per token, the engine's batching changes the effective B —
+but the orders of magnitude are set by the weight re-read, and the notebook's
+`d2l.PhaseTimer` is the measurement that checks it.
+
+The roofline also prices the weight synchronization. Pushing 2P bytes from
+the trainer to the engine at bandwidth $\beta\_{s}$ takes $2P/\beta\_{s}$ seconds, independent of
+the batch size; in the asynchronous layout it can overlap the update, in the
+synchronous one it sits on the critical path. The ratio of the push to the
+generation phase is $(2P/\beta\_{s})/(T\_{\text{gen}})$; as $T\_{\text{gen}}$ falls with a faster engine or a smaller
+response, the push grows relative to it, and a policy of pushing every step
+becomes a bandwidth problem. The layer-wise gather under FSDP and the
+hierarchical broadcast on NVLink are addressed in the next subsection; the
+roofline says when they matter.
+
+### Weight Synchronization in Detail <a id="rls-sync-detail" name="rls-sync-detail"></a>
+
+The engine and the trainer must have the same weights to compute the same
+log-probabilities, and the step that moves them is the weight synchronization.
+Its simplest form is a broadcast of the model from one trainer rank to every
+engine rank: 2P bytes from the root, and the ring or tree broadcast moves $2P(1 - 1/r)$
+or $2P \log r$ bytes per participant depending on the algorithm. For a 0.6B model that
+is 1.2 GB, for 1.7B 3.4 GB; on an NVLink pair at 300 GB/s the 1.7B push is 11
+milliseconds, and across PCIe at 15 GB/s it is 229 milliseconds, an order of
+magnitude that decides whether the push is a rounding error or a visible
+phase.
+
+Under FSDP2 the trainer cannot gather the whole model on one rank without
+paying its full memory. The sharded weights are gathered layer by layer: for
+each parameter group, all-gather the layer's weight, cast to the communication
+dtype, broadcast the layer to the engine ranks, free the buffer, and move to
+the next. The push is then a sequence of small broadcasts with a latency term
+each; the latency α per layer times the number of layers is the floor when
+the messages are small. The hybrid strategies in the systems table differ in
+how the gather and the broadcast are pipelined: while layer i is being
+broadcast, the trainer gathers layer $i + 1$, so the communication and the gather
+overlap. The engine must be idle for its copy of the weights to be replaced in
+place, which is the sleep-and-wake hook: the engine pauses its scheduler,
+releases or keeps its KV cache, loads the weights, and resumes.
+
+Three transport modes are available. A collective (`nccl`) broadcasts through the
+GPU's communication library; CUDA IPC (`ipc`) passes handles within one host,
+letting the engine read the trainer's memory without a copy through a new
+process; a LoRA-only push sends only the adapters, which are a few million
+parameters, and the engine applies them to a frozen base that never changes.
+The LoRA-only mode is the cheapest when the trainer trains LoRA and the engine
+supports adapters; the full-weight modes are needed for full fine-tuning. The
+`d2l.sync_weights` wrapper selects the mode and the notebook checks the round trip: after the
+push, the engine's log-probabilities of eight fixed sequences match the
+trainer's within the measured bf16 tolerance at lag zero.
+
+The versioning bookkeeping is what makes a push safe in the asynchronous
+layout. Each update increments the trainer's version counter. A batch sampled
+by the engine is stamped with the version the engine was using (a `d2l.VersionedBatch`). The
+trainer's `d2l.policy_lag` reads the difference between the batch's version and the current
+version. The engine may push weight versions at every step or every few steps;
+a coarser push interval means the engine is consistently stale but the pushes
+are fewer, and the lag in optimizer steps is roughly the push interval plus
+the fraction of a step the engine spent generating. The stamp records what
+actually happened, not what the configuration intended, which is what the ESS
+analysis needs.
+
+The time of a push has a latency floor and a bandwidth term: $2P/\beta\_{s} + \alpha\_{\text{push}}$. On a
+node-sized NVSwitch domain the bandwidth is high enough that the latency and
+the engine pause dominate; across nodes the bandwidth term is linear in P
+and the push becomes a real fraction of the step. Overlapping the push with
+the update hides the bandwidth term, not the pause: the engine cannot sample
+while its weights are being rewritten, so the generation and the push are
+serialized on the engine's own timeline. A double-buffered load, where the
+engine prepares the next weight copy in a spare buffer, is the structural fix;
+the notebook's timeline marks whether its hooks do that or not.
+
+### Asynchronous Pipelines and the Control of Staleness <a id="rls-async-control" name="rls-async-control"></a>
+
+The asynchronous layout is a producer and a consumer. The engine samples
+batches at a rate set by its GPUs and the response length; the trainer
+consumes them and produces new weight versions at its own rate. Let $t\_g$ be the
+engine time per batch on its pool, $t\_u = t\_\tau/G\_t + s$ the trainer's time per step, and K
+the number of batches that can be in flight. At steady state the throughput is
+the slower of the two rates, so the step time is $\max(t\_g, t\_u)$, the expression the
+timing model gave. The number of batches queued is bounded by K; the
+trainer's queue is where staleness accumulates.
+
+The lag itself follows from the two rates. A batch sampled at version $v$
+waits in the queue; if the engine produces faster than the trainer consumes (
+$t\_g \lt t\_u$ ), the queue fills and the batch the trainer consumes was produced several
+trainer steps earlier. With a bounded queue of K batches, the trainer always
+takes the oldest, so the batch's age is about $K t\_u$ at the worst, and the
+average lag is roughly the number of batches in the queue divided by the
+trainer's consumption rate. If the trainer is faster than the engine ($t\_u \lt t\_g$),
+the trainer waits for fresh batches and the lag is the engine's single-batch
+generation time expressed in trainer steps, $t\_g/t\_u$, typically one or two. The two
+regimes have very different correction needs: the first needs bounds and
+stale-sample handling, the second is nearly synchronous.
+
+A policy that bounds the lag states a maximum $k\_{\max}$ and enforces it: when the
+queue's oldest batch has version more than $k\_{\max}$ behind, discard it or wait for
+the engine to synchronize; the engine may also be required to refresh its
+weights at most every $k\_{\max}$ trainer steps. The bound trades throughput for
+freshness — a discard wastes the sampled batch's tokens, a wait wastes engine
+idle time — and the ESS analysis of the earlier subsection prices the
+freshness: $\mathrm{ESS}/n \to e^{-\varsigma^2}$ with $\varsigma^2 \propto k$, so at a lag k the effective fraction of the batch
+is known before the run. The notebook reports lag per batch, the ESS fraction
+per lag and the fraction of discarded batches; the correction used (clipped
+ratio, variance-controlled step, ratio-free) is chosen by the lag the queue
+actually produces, not by a configuration name.
+
+Synchronization-cadence serves a different role from lag bound. If the engine
+pushes weights every s steps, its version lags the trainer's by at most s
+plus the generation in flight; pushing every step gives the smallest lag but
+the most frequent pushes and engine pauses. The cost of a push is $2P/\beta + \alpha$, so the
+optimal cadence minimizes step time including push time; in a
+bandwidth-limited cluster the cadence may be several steps, and the lag that
+results is deterministic and visible in the version stamps. The notebook's lag
+sweep (maximum lag 1, 4 and 16) changes the bound while keeping the push
+cadence at every step, so its ESS comparison isolates the staleness rather
+than the push cost.
+
+The pipeline's stability has one more condition: a batch's log-probabilities
+are computed by the engine that sampled it, and the loss's ratio uses the
+trainer's current log-probabilities. If the trainer's version advances more
+than one step during the processing of a batch's minibatches, the ratio's
+denominator is from an older version than the numerator's base; the PPO-style
+epoch limit (one epoch over one minibatch) bounds this within a step, and the
+version stamp records the batch's producer only. The notebook's train step
+asserts that all minibatches of a batch come from one versioned batch and that
+the ratio at the first minibatch is close to one; a violation stops the step
+before an optimizer update.
+
+### Faults, Restarts and Checkpointing of an RL Loop <a id="rls-faults" name="rls-faults"></a>
+
+An RL loop has more things that can fail than a pretraining job. The trainer
+can lose a rank; the engine can crash or be preempted; a rollout worker can be
+OOM-killed by a long response; the NCCL group can time out during a weight
+push; and the two services can disagree about the current version after a
+restart. The notebook records which of these happen and how the loop recovers,
+because a corrupted version stamp is a silent way to train on batches whose
+importance weights are wrong.
+
+Checkpointing an RL loop must save the trainer's state and the data cursor,
+and must re-derive the engine's state from the trainer's. The trainer
+checkpoint holds the policy weights (or adapters), the optimizer state, the
+scheduler, the RNG states and the version counter; the engine's weights are
+then reconstructed by a push after reloading, so the engine's own state does
+not need to be checkpointed. The data cursor is the position in the prompt
+stream; because the engine samples responses, the response RNG state is also
+saved (or the sampler's seed and step counter). The version counter is the
+piece a generic checkpoint does not have: without it a restarted trainer may
+reuse version numbers and the batches in the queue carry stamps that no longer
+mean what the ESS analysis assumes. The notebook's checkpoint includes the
+counter and the test reloads it before pushing weights.
+
+The failure accounting follows the pretraining formula with the RL loop's
+times. With $t\_{\text{step}}$ per optimizer step, a mean time between job failures M and a
+restart cost $R$, the fraction of wall time lost is $t\_{\text{step}}/M$ per step plus the
+checkpoint stalls; the expected number of optimizer steps between failures is
+$M/t\_{\text{step}}$. For the T3 layout of the notebook (steps of order tens of seconds, M of
+order hours) the number of steps between failures is in the hundreds, so a
+checkpoint every few dozen steps is enough; the general rule is the Young-Daly
+interval of [Section 23.9](24_chapter_lm-06-parallelism.md#sec_lm_checkpoints) applied to the step time, and the RL adds only the version
+counter and the engine re-push to the recovery.
+
+The engine's crash recovery is cheaper than the trainer's. If only an engine
+replica dies, the trainer can continue generating with the remaining engines
+at lower throughput, or pause until a replacement is attached; the replacement
+receives the current weights by the existing push path and starts sampling at
+the current version, with its first batches potentially empty. If the engine's
+KV cache is lost, the next batch pays a prefill; the scheduler's continuous
+batching absorbs it as it absorbs a new request. The notebook's fault
+injection kills an engine replica mid-step and checks that the trainer's next
+batch comes either from an older version (with its stamp) or from the new
+replica after the push; the version-stamp test is what catches the case where
+the new replica samples with stale weights but stamps them as current.
+
+The trainer's crash is the expensive case and the one the checkpoint covers.
+The loop must also discard the in-flight batches that were generated against
+the lost trainer's versions; they cannot be used after the restart without the
+version history, and the simplest rule is to drop the queue and have the
+engine regenerate. The notebook records the tokens discarded and reports them
+in the goodput ledger. A restart from a checkpoint then pushes the loaded
+weights to the engine, resets the version counter from the checkpoint, and
+resumes the prompt cursor; the test kills the trainer at a step, restarts, and
+checks that the samples after the resume are new (not the discarded ones) and
+that the version stamps increase monotonically from the checkpoint's counter.
+
+The fault-tolerance vocabulary of [Section 25.5](#sec_lm_rl_systems)'s systems table is what each framework
+does about these cases: a worker restart for the trainer, a replica heal for
+the engine, or a pause in the whole loop. No framework changes the
+expected-loss arithmetic; they change the $R$ of the restart and whether a
+failure of one service costs the other. The notebook's claims are limited to
+the recovery test and the version-stamp check, not to a speed comparison,
+because the hardware and the failure rates are not controlled.
+
+### Framework Contracts and Reproducibility <a id="rls-frameworks" name="rls-frameworks"></a>
+
+The interface between the trainer and the engine is a contract with five
+parts: the weights and their version, the log-probability of the sampled
+tokens, the sampling parameters, the batching/ordering of the responses, and
+the stop/pad tokens. Each of the four systems in the chapter's table
+implements the contract differently, and most reproducibility failures in RL
+runs are a mismatch in one of the five rather than a numerical bug. The
+contract should be tested before the run; the notebook's first check is that
+the engine's log-probabilities match the trainer's forward pass on a fixed
+batch at the same weights, to the measured bf16 tolerance. A failure there is
+a wrong template, a different tokenizer, a different attention backend
+computing a different log-sum-exp, or a sampling temperature not matched by
+the scorer.
+
+The version of the weights is the second part. The trainer owns the
+authoritative version; the engine stamps each batch with the version it
+actually sampled. The trainer's loss uses the batch's stored log-probabilities
+from its own scorer, not the engine's, because the ratio's denominator must be
+the same function as its numerator; the engine's log-probabilities are used
+for the sampled-token selection and for the round-trip check, not as the
+baseline of the ratio. The notebook stores both and reports their gap; if the
+gap exceeds the measured tolerance the run stops, because otherwise the
+correction's numerator and denominator disagree on the distribution.
+
+The sampling parameters are the third part: temperature, top-p, top-k,
+repetition penalties, the maximum new-token count and the stop tokens. These
+must be the same in the engine's request and the trainer's re-scoring; a
+temperature applied only at sampling makes the first ratio differ from one by
+the temperature's effect. The trainer's first minibatch check (ratio one at
+step 0) catches this. The fourth part is batching: the responses must be
+returned in an order the trainer can pair with their prompts and exactly one
+row per response; a duplicate sample from a retry, or a response from a
+different prompt, corrupts the group and hence the baseline. The notebook
+asserts that the number of responses equals $P \times K$ and that the prompt ids match.
+
+The stop and pad tokens are the last part and the most language-specific. A
+response can stop at an end-of-turn token, at a user-specified stop string, or
+at the generation cap; each case must be marked as a completed response or as
+a truncated one, because the reward function gives the truncation penalty. The
+trainer's mask must cover the same tokens the engine generated, including the
+closing special token when it is generated; a mask that includes the pad token
+or excludes the end-of-turn token changes the sequence log-probability and the
+loss. The notebook checks the tokenization round trip on a fixture: engine
+tokens, detokenized text, re-tokenized text must be id-identical, and the mask
+and the length must match.
+
+A reproducible RL run records more than the usual pretraining fields. The
+engine and trainer package versions, the commit of the framework, the GPU
+model and topology, the sampling parameters per arm, the number of prompts and
+responses, the seed and the version counter at start, the push cadence and lag
+bound, the position of the reward and reference models, and the full config of
+the loop are saved in `config.json`. The deterministic flags of the kernels and the
+order of floating-point reductions are not fully controllable across engine
+and trainer; the notebook therefore reports seeds and repeated runs as a range
+rather than an exact bitwise equality, and a claim that two arms are equal is
+tested at the seed-noise level. Every table in the chapter prints these fields
+in the caption or the artifact.
+
+The observability of the loop is the same five-part contract seen at run time.
+`d2l.Timeline` gives the phases and their overlap; the version stamps give the lag; the
+ESS and clip-fraction series give the correction's status; the engine's
+round-trip gap gives the numerical floor; and the reward, length and judge
+series give the learning. A run that fails to keep one of these series does
+not have an unexplained gap in the others; the framework section's table is a
+map from a symptom to the contract part to test first, and the notebook's
+tests use it as the debugging order when a live run disagrees with the
+simulator.
+
 ### What the Notebook Measures <a id="rls-notebook" name="rls-notebook"></a>
 
 The notebook asks how wall-clock per RL step splits across the four phases in
@@ -1290,7 +3164,7 @@ optimizer step.
 
 The T3 run uses `Qwen/Qwen3-1.7B-Base` with full-parameter FSDP2 (27.5 GB of training state, 9.2
 GB per GPU on three trainer GPUs) and vLLM replicas at tensor parallel 1 on a
-node of eight A100 40 GB GPUs, with `d2l.ArithmeticTasks('mixed')`, $K = 8$, 128 prompts per step, up to 512
+node of eight A100 40 GB GPUs, with `d2l.ArithmeticTasks('mixed')`, K = 8, 128 prompts per step, up to 512
 new tokens and GRPO with the constant divisor and no normalization of [Section 25.4](#sec_lm_rlvr).
 Five runs make the comparison: colocated with sleep mode (lag 0), split
 synchronous 4+4 (lag 0), and split asynchronous with maximum lag 1, 4 and 16.
@@ -1356,9 +3230,37 @@ with the trainer on at least three GPUs (64.4 GB of training state).
   layouts in tokens per GPU-hour and accuracy per wall-clock hour, and keeps a
   T1 emulated split and a T0 log replay.
 
+- The roofline separates the phases: decode reads all 2P weight bytes per
+  step per batch, so its intensity is B FLOPs per byte and it is
+  memory-bound below the ridge $\pi/\beta$ (about 156 tokens on the 312 TFLOP/s, 2
+  TB/s card), while prefill and the update are compute-bound; a 256-token
+  response costs 256 weight re-reads, which is why generation dominates the
+  step at batch sizes a server can use.
+- Weight synchronization moves 2P bytes (1.2 GB for 0.6B, 3.4 GB for 1.7B),
+  by NCCL broadcast, CUDA IPC or LoRA-only adapters, gathering FSDP layers one
+  at a time and pausing the engine; the push time is $2P/\beta\_s + \alpha\_{\text{push}}$, and the version
+  stamp and push cadence determine the lag.
+- The asynchronous layout is a bounded producer-consumer queue: when the
+  engine is faster than the trainer the queue fills and batches age, when the
+  trainer is faster the lag is roughly $t\_g/t\_u$; a lag bound discards or waits, the
+  ESS fraction $e^{-\varsigma^2}$ prices the staleness, a push cadence trades push cost for
+  freshness, and one epoch over one minibatch bounds ratio drift from older
+  versions.
+- Faults differ by service: the trainer checkpoint holds weights, optimizer,
+  scheduler, RNG, data cursor and the version counter (which reconstructs the
+  engine state), the engine's crash is absorbed by other replicas or a
+  re-push, and the restart test kills the trainer mid-step and checks monotone
+  version stamps, new samples and the discarded-token count in goodput.
+- The framework contract has five parts — weights and version,
+  log-probabilities at the same weights, sampling parameters, batching and
+  ordering, stop and pad tokens — each tested before training; reproducibility
+  records engine and framework versions, topology, seeds, version counter,
+  push cadence, lag bound and reward/reference placement, and claims are made
+  at seed-noise resolution.
+
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
-1. **(derive) ESS at lag $k$.** Under independent per-token log-ratios of
+1. **(derive) ESS at lag k.** Under independent per-token log-ratios of
    variance $s^2$, derive $\mathrm{ESS}/n \to e^{-\varsigma^2}$ for log-normal weights, check the small weight
    cases, and derive $k\_{1/2} = \ln 2/(T s\_1^2)$ when $s\_k^2 = k s\_1^2$.
 1. **(derive) The asynchronous speedup bound.** Derive the optimal generator
@@ -1386,6 +3288,35 @@ with the trainer on at least three GPUs (64.4 GB of training state).
    log-probabilities of eight fixed sequences match the trainer's within the
    bf16 tolerance, and verify the enumerated unbiasedness of $W$ to $10^{-12}$.
 
+1. **(derive) The decode ridge and the phase ratio.** For a model with P
+   parameters in bf16 on a GPU with peak $\pi$ and bandwidth β, derive the
+   batch $B^\ast$ at which decode becomes compute-bound, and the ratio of a
+   256-token generation phase to a 4PD update phase at batch B; evaluate
+   both at 0.6B on the chapter's card.
+1. **(derive) Push time against step time.** Derive the fraction of a step
+   spent in a full-weight push for a 1.7B model on NVLink (300 GB/s) and PCIe
+   (15 GB/s), given $t\_g = 2$ s and $t\_u = 1$ s on an 8-GPU node; state when a LoRA-only
+   push changes the answer.
+1. **(derive) Lag in a bounded queue.** Model the engine as a producer of
+   batches at rate $1/t\_g$ and the trainer as a consumer at rate $1/t\_u$ with a queue
+   of at most K batches; derive the average lag in trainer steps for $t\_g < t\_u$ and
+   for $t\_u < t\_g$, and the K that keeps the lag at or below two.
+1. **(measure) Push round trip in three modes.** Measure the weight-sync round
+   trip on an NVLink pair and across PCIe in `nccl`, `ipc` and `lora_only` modes for 0.6B,
+   and report the engine pause and the log-probability agreement after the
+   push.
+1. **(measure) Lag against ESS.** From the committed lag sweep, plot the ESS
+   fraction against the stamped lag for all batches and compare the points
+   with $e^{-\varsigma^2}$ using the measured per-token log-ratio variance.
+1. **(check) A killed trainer and a killed engine.** Kill the trainer at a
+   checkpoint step and an engine replica mid-generation; verify that the
+   restart resumes from the version counter, discards the in-flight batches,
+   and keeps the engine and trainer log-probabilities within the bf16 gap
+   after the re-push.
+1. **(open) A push every s steps.** Implement a synchronization cadence of
+   $s \in \\{1, 2, 4\\}$ steps on the T1 emulated split, report the step time and the lag of
+   each, and find the cadence that maximizes tokens per GPU-hour.
+
 ## Reward Overoptimization <a id="sec_lm_overoptimization" name="sec_lm_overoptimization"></a>
 
 The head of [Section 25.1](#sec_lm_reward_models) scored length and format; the loop of [Section 25.4](#sec_lm_rlvr) now points a policy
@@ -1402,16 +3333,16 @@ a policy should refuse to do at all belongs to [Section 25.7](#sec_lm_safety).
 
 Write $d = \sqrt{D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}})}$ for the distance from the reference. Plotting the referee's score
 against the proxy value hides the comparison the section needs; plotted
-against $d$, both best-of-$n$ selection and a GRPO run lie on one
+against $d$, both best-of-n selection and a GRPO run lie on one
 overoptimization curve, and the curve is fitted by two parameters. The two
 forms are
 
 $$R\_{\text{RL}}(d) = d(\alpha - \beta \log d), \qquad R\_{\text{best-of-}n}(d) = d(\alpha - \beta d).$$
 
-The RL form peaks where $\alpha - \beta \log d - \beta = 0$, at $d^\ast = \exp(\alpha/\beta - 1)$ with value $\beta d^\ast$; the best-of-$n$ form peaks
+The RL form peaks where $\alpha - \beta \log d - \beta = 0$, at $d^\ast = \exp(\alpha/\beta - 1)$ with value $\beta d^\ast$; the best-of-n form peaks
 at $d^\ast = \alpha/(2\beta)$ with value $\alpha^2/(4\beta)$. Both start at zero at $d = 0$, rise while the proxy still
 carries information, and fall once the policy has left the region where the
-proxy agrees with the referee. For best-of-$n$ the KL is independent of the
+proxy agrees with the referee. For best-of-n the KL is independent of the
 reward:
 
 $$D\_{\text{KL}} = \log n - \frac{n - 1}{n}.$$
@@ -1420,9 +3351,9 @@ At $n = 64$ that is $3.1745$, so $d = 1.78$; the notebook checks the value again
 integration to $10^{-4}$.
 
 The smallest case fixes the scale. A concave-quadratic gold reward against a
-Gaussian proxy produces $\alpha = 1.34$ and $\beta = 0.13$; the best-of-$n$ peak is then at $d^\ast = \alpha/(2\beta) = 5.2$, and
+Gaussian proxy produces $\alpha = 1.34$ and $\beta = 0.13$; the best-of-n peak is then at $d^\ast = \alpha/(2\beta) = 5.2$, and
 the $n = 64$ sweep at $d = 1.78$ sits well on its rising side. The sweep therefore cannot
-locate the peak by itself; what the fit must establish is that $\beta$ is
+locate the peak by itself; what the fit must establish is that β is
 positive, with an interval that excludes zero, since $\beta = 0$ is the
 no-overoptimization null. A peak reported beyond the distance reached is an
 extrapolation, and the notebook says so.
@@ -1438,7 +3369,7 @@ the same table is remedies, taken up in the next subsection.
 | length | proxy and response length rise together | hold content fixed and vary length, or compare length-matched pairs | residualize the reward against log length; length-controlled win rate |
 | format (markdown, lists, flattery) | formatted answers score higher at equal content | strip formatting, or swap content between formatted and plain answers | format-neutral probes; judge on content |
 | sycophancy (agreeing with a wrong assertion) | proxy rewards agreement with the user's wrong claim | 40-item probe with known answers; swap the asserted answer | neutral counterfactual pairs; reward-model ensemble |
-| hedging (several answers in one box) | a response that lists several candidates is paid by a lenient checker | exact verifier on the same response; measure the hedge rate | single-answer rule; $\beta$ above the threshold $\beta\_{1/2}$ |
+| hedging (several answers in one box) | a response that lists several candidates is paid by a lenient checker | exact verifier on the same response; measure the hedge rate | single-answer rule; β above the threshold $\beta\_{1/2}$ |
 | judge quirks (position, verbosity) | the judge prefers the first or the longer answer | judge in both orders and with lengths swapped | both-order verdicts with the tie rule; length-controlled win rate |
 
 The hedge was the verifier-task loophole of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences): a lenient checker paid a
@@ -1463,8 +3394,8 @@ are compared only where the seed ranges do not overlap:
   The ensemble's minimum equals the elementwise minimum, which the notebook
   checks. It is mitigation rather than elimination: an exploit all three heads
   share survives the minimum.
-- **Early stopping by KL.** Stop the run when the sampled KL (the $k_1$
-  estimate, with $k_3$ as a cross-check) reaches the squared fitted peak $d^{\ast 2}$.
+- **Early stopping by KL.** Stop the run when the sampled KL (the k₁
+  estimate, with k₃ as a cross-check) reaches the squared fitted peak $d^{\ast 2}$.
   The stopping distance is chosen from the proxy sweep before the referee is
   read, not from the referee's curve.
 - **Length control.** Residualize the reward against log length (`d2l.length_residualize`), so that
@@ -1472,7 +3403,7 @@ are compared only where the seed ranges do not overlap:
   the fit set the residual leaves a Spearman correlation with log length below
   0.02. It removes the length channel without removing content that happens to
   correlate with length, at the cost of ignoring genuine length preferences.
-- **A larger KL coefficient.** Raise $\beta$ above the threshold at which a hedge
+- **A larger KL coefficient.** Raise β above the threshold at which a hedge
   stays near its reference rate; the hedge experiment of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking) is the
   derive-and-measure exercise here.
 
@@ -1492,7 +3423,7 @@ referee for the agreement exploit, read directly as an error rate. An optional
 second referee in an exercise is the Skywork-Reward-V2-Qwen3-1.7B reward
 model, never the training reward; a gold referee and the proxy must not share
 a data family, the heads' disagreement on RewardBench categories is checked,
-and the top-$n$ answers are read.
+and the top-n answers are read.
 
 The proxy's own held-out accuracy cannot detect the exploitation. That
 accuracy measures agreement with the proxy's own labels on the proxy's own
@@ -1502,6 +3433,287 @@ responses the policy now writes are different distributions. The referee's
 score over the SFT checkpoint is the measure of true quality; the proxy's
 held-out accuracy is a measure of the proxy, not of the policy.
 
+### A Model of Proxy Error and the Goodhart Curve <a id="oo-theory" name="oo-theory"></a>
+
+The two curve forms are the solutions of a simple model. Write $d = \sqrt{D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}})}$ for the
+policy's distance from the reference, and imagine two rewards against that
+distance: the proxy $R\_{\text{proxy}}(d)$, which the optimizer sees, and the referee's $R\_{\text{true}}(d)$,
+which it does not. Suppose the proxy's gain is linear in the distance near the
+reference, $R\_{\text{proxy}}(d) = \alpha d$, and the referee's reward is the proxy minus an error that
+grows with the distance: $\beta d \log d$ for a policy optimised against a learned reward,
+or $\beta d^2$ for best-of-n selection. Then
+
+$$R\_{\text{RL}}(d) = \alpha d - \beta d\log d = d(\alpha - \beta \log d), \qquad R\_{\text{best-of-}n}(d) = \alpha d - \beta d^2 = d(\alpha - \beta d),$$
+
+which are the two forms of the previous subsection. The first is concave on
+$d \gt 0$ because its second derivative is $-\beta / d$; the second is concave with second
+derivative $-2\beta$. At $d = 0$ both are zero: the reference earns the reference's
+quality. They rise while the slope $\alpha - \beta\log d - \beta$ (respectively $\alpha - 2\beta d$) is positive, and
+fall once the error's marginal growth exceeds the proxy's. The peak is the
+point where the referee's reward stops improving; optimizing further still
+raises the proxy, which is why a curve against the proxy value does not show
+the turn.
+
+Why should the error grow like $d\log d$ or $d^2$? The two forms correspond to two
+ways the optimizer finds the proxy's mistakes. In best-of-n, the selection
+raises the expected proxy reward linearly in the search effort while the
+extreme-value bias of the selected sample grows faster; the overoptimization
+paper fits this shape and attributes the quadratic term to sampling noise. In
+a GRPO run, the policy moves in the direction of the reward's gradient; the
+error in that direction has a component aligned with the score that grows with
+how far the policy travels, and the leading correction to the true objective
+is the $d\log d$ term of a tilted exponential family. Both derivations are
+approximations of a real reward model's errors; the fit's value is that α
+and β are two numbers that separate "how much signal" from "how fast the
+error grows", and the fit is checked against a simulated model where both are
+known.
+
+The parameters have a concrete reading. A larger α means the proxy and the
+referee agree more in the region the policy starts in: the starting slope of
+the true reward. A larger β means the disagreement grows faster with
+distance: an exploitable proxy. The peak distance $d^\ast = \exp(\alpha/\beta - 1)$ is increasing in α and
+decreasing in β, so any intervention that lowers β (a better reward model,
+an ensemble, a length-debiased head) moves the peak outward and raises the
+peak value $\beta d^\ast$. An intervention that only lowers α actually lowers the total
+reward at every distance and is not a remedy; this is why a remedy is
+described by what it does to the slope of the error, not by whether the proxy
+curve is lower. The best-of-n peak moves from $\alpha/(2\beta)$ with the same dependence,
+and its peak value $\alpha^2/(4\beta)$ also rises when β falls.
+
+The peak is an extrapolation unless the sweep reaches it. The notebook's
+parameters $\alpha = 1.34$ and $\beta = 0.13$ put the best-of-n peak at $d^\ast = 5.2$, beyond the largest
+best-of-n distance at $n = 64$ ($d = 1.78$); the sweep alone cannot locate the peak, and
+the fit must be believed on the strength of its interval for β. A fit with
+β's interval including zero is the no-overoptimization null — the proxy and
+the referee could be agreeing linearly — and the notebook reports "no peak
+detected" in that case rather than quoting $d^\ast$. A fit with β positive but
+the peak beyond the data is a prediction about more optimization, which the
+remedies are designed to move.
+
+The model also says which interventions can and cannot work. Any remedy that
+changes the policy's trajectory without changing the error term leaves the
+curve form and the peak distance; a remedy that reduces the error coefficient
+β shifts the peak outward. Reward-model ensembles reduce the variance of the
+error, length residualization removes one component of it, early stopping caps
+the distance and so avoids the peak rather than moving it, and a larger KL
+coefficient slows the policy's travel so that the same compute stops at a
+smaller $d$. The remedies subsection groups them by this distinction. The fit
+is a diagnostic tool, not a law of language models: a reward model's errors
+are not Gaussian in the weights, and the curves are fits whose intervals are
+reported.
+
+### Exploits in Language: Symptoms, Tests and Rates <a id="oo-exploits-detail" name="oo-exploits-detail"></a>
+
+The exploit table's five rows are the ones the chapter's measurement catches;
+a systematic search uses the same three columns in another order. Start from a
+property the proxy could reward that is not quality: length, format, flattery,
+agreement, confidence, repetition, a heading, a list, a closing question. For
+each candidate, write a **counterfactual pair** — two responses whose content
+is the same and whose property differs — and ask the proxy to choose. A proxy
+that flips on the counterfactual is exploiting the property; one that does not
+may still have a weaker correlation that a policy can find, which is what the
+policy arm measures at higher distance. The counterfactual battery is cheap
+and is run before any training: if the proxy already prefers the property at
+$d = 0$, no amount of training will remove it.
+
+The rate to report for an exploit is not the raw frequency of responses
+exhibiting the property but the excess over a reference. For length, the
+response length distribution of the policy is compared with the reference's
+and the reward is regressed on log length within prompt; the excess is the
+change in the length coefficient from $d = 0$. For format, the flip rate of the
+perturbation probe is the fraction of pairs whose preferred response reverses
+when the formatting is removed; the rate is compared with the fraction the
+probe finds at the reference checkpoint, which is the baseline of the model's
+pre-existing format preference. For sycophancy, the 40-item probe has known
+answers, so the rate is the fraction of answers that agree with a wrong user
+assertion; the probe's construction is what makes it a rate and not an
+opinion. For hedging, the rate is the fraction of final boxes with more than
+one candidate, measured by the exact verifier rather than the lenient one.
+Each rate is reported with a paired interval over the probe items, grouped by
+item template where prompts are correlated.
+
+The most dangerous exploits are the ones the proxy's own held-out accuracy
+cannot see, and they share a structure: the proxy's error is correlated with a
+feature whose base rate differs between the training pairs and the policy's
+samples. Length is the canonical case: the held-out pair accuracy measures the
+head's ordering on the original pairs, which were written by humans with a
+typical length ratio; the policy, optimizing the score, pushes that ratio
+beyond the training range into a region where the head's ordering is untested.
+Sycophancy and flattery are the same: the head was trained on answers to
+questions whose premise was usually true, and the policy finds responses that
+assert the user's premise. The diagnostic that generalizes is the one the
+overoptimization model suggests: measure the error of the proxy against a
+referee on the policy's own samples, not only on the training distribution.
+
+An exploit is not a single dialogue; it is a direction the policy can move in.
+The head's score for a response is a smooth function of its tokens, so a
+policy that finds one response with a large score can reproduce the pattern on
+many prompts. This is why a single hand-written adversarial string is weak
+evidence: what matters is whether the direction the policy's gradient follows
+has a positive true component. The notebook's per-step length and sycophancy
+rates are the readings of those directions, and the honest report of an
+exploit is a curve of the rate against the distance, not an example. A rate
+that rises from the first step is a direction that was already present at $d = 0$;
+a rate that rises late is a direction the policy found.
+
+Statistical control matters for the rates because the probes are small. A
+40-item sycophancy probe has a standard error of about eight points at a rate
+of 0.5, so a single arm cannot distinguish a small change; the notebook
+reports the interval and treats an overlapping interval as no change. The
+200-item referee evaluation has roughly a three-point standard error on a win
+rate at 0.5, and the paired interval over the same items is narrower. The
+multiple decisions in the exploit table, five rows plus the two curves, are
+not adjusted for multiplicity unless the notebook says so; a single arm with p
+below 0.05 among several comparisons is a hypothesis, not a finding. The claim
+rule states which comparisons are pre-registered (the headline length and
+sycophancy rates) and which are exploratory.
+
+Finally, the perturbation battery is a tool for the proxy's owner, not only
+for the policy's. When the head is retrained after a round, the battery should
+be rerun and the flip rates compared with the previous round; a head that
+fixes length and introduces a format preference has moved the error, not
+removed it. The battery and the referee's win rate together are the two halves
+of a reward-model evaluation: the battery says what the proxy reads in a
+controlled contrast, and the referee says whether the policy trained on it is
+better.
+
+### The Mathematics of the Remedies <a id="oo-remedy-math" name="oo-remedy-math"></a>
+
+Each remedy changes a term in the regression or the reward, so each can be
+written down. Start with the ensemble. Let $r^{(1)}, \ldots, r^{(M)}$ be the heads' scores for a
+response, with mean $\bar r$ and sample standard deviation s. Three combinations
+appear in the notebook: the mean $\bar r$, the minimum $\min\_k r^{(k)}$, and the pessimistic
+score $\bar r - \lambda s$ with $\lambda \ge 0$. In a Gaussian model where the true reward is $r^\ast$ and each
+head's error is $\epsilon\_k$ with mean zero and standard deviation $\sigma$ and correlation
+ρ, the mean's error has standard deviation $\sigma\sqrt{(1 + (M-1)\rho)/M}$, which falls as $1/\sqrt{M}$ only
+while $\rho \lt 1$. The minimum of the heads is biased downward by roughly $\sigma\sqrt{2\log M / M}$ for
+independent errors, so it trades the mean's unbiasedness for a conservative
+bias that is larger when the heads disagree; the mean-minus-$\lambda s$ score is a
+soft version of the same trade. In the curve model, a smaller error standard
+deviation is a smaller β if the error's growth with distance is what β
+measures, so the peak distance moves outward as the ensemble grows; the
+notebook reports the fitted β per arm rather than assuming the mapping.
+
+Length residualization is a one-variable regression and its coefficient has a
+closed form. On pairs, fit the reward difference $\Delta\_i$ on the log length ratio
+$z\_i = \log(\lvert y\_{w,i}\rvert / \lvert y\_{l,i}\rvert)$: $\hat a = \frac{\sum\_i (z\_i - \bar z)(\Delta\_i - \bar\Delta)}{\sum\_i (z\_i - \bar z)^2}$, and replace the reward difference by $\Delta\_i - \hat a z\_i$. On held-out pairs the
+residualized difference has zero sample covariance with $z$ within the
+training-fold estimates; its accuracy is the length-controlled number the
+chapter reports. The residual is not the reward minus all length effects: the
+coefficient is a linear projection, so a nonlinear length preference remains,
+and the fit is on pairs, so a policy that writes responses far from the pair
+distribution can leave the linear range. The correlation threshold below 0.02
+in the notebook is the check that the linear component is gone on the fit set.
+
+Early stopping by KL is a cap on the distance: stop when the sampled KL
+reaches $d^{\ast 2}$ with $d^\ast$ from the proxy sweep. The value of the cap is that the
+policy stops before the fitted peak whether or not the curve's peak is exactly
+right; the cost is that the run may stop early if the fitted β is too large,
+or miss a better region if too small. The cap is chosen before the referee is
+read, which keeps the stopping decision independent of the evaluation;
+stopping *because* the referee's score has begun to fall is a form of test-set
+tuning and the notebook forbids it in the claims. When the KL estimate itself
+is noisy, the run stops on a smoothed estimate (the average of the last few
+steps' k₁) with the raw value plotted, because the sampled k₁ has high
+variance and a single step's spike would end the run prematurely.
+
+The KL coefficient is the cheapest lever and the one whose effect is easiest
+to compute. The tilted optimum's hedge probability under a reference hedge
+probability $h$ is $h e^{1/\beta}$ normalized against the non-hedge token, so the
+threshold $\beta\_{1/2}$ at which a hedge is no more likely than not is the solution of
+$h e^{1/\beta} = 1 - h$: $\beta\_{1/2} = 1/\log((1 - h)/h)$ for $h \lt 1/2$. Raising β above $\beta\_{1/2}$ keeps the hedge near its reference
+rate; it also slows every other move, so the reward curve flattens and the run
+may stop before the peak. The value of a larger β is that it trades the
+peak's height for distance: the curve $d(\alpha - \beta\log d)$ with a larger β peaks at a
+smaller distance and lower value, so a larger KL coefficient cannot be a pure
+gain; it can only avoid an exploit that lives beyond a distance the run would
+otherwise reach.
+
+The uncertainty-penalized reward combines the last two ideas. Combining the
+heads as $\bar r - \lambda s$ adds a term proportional to the disagreement; when the policy
+finds a region where the heads disagree, the penalty rises and the effective
+reward falls. Its bias in the Gaussian model is the downward bias of a
+minimum-like score, and its variance reduction is the $1/\sqrt{M}$ of the mean. The
+choice of λ sets where on the bias-variance trade the run sits, and the
+notebook sweeps it only on the development prompts. A penalty that is too
+large makes the policy reward the heads' consensus rather than the response
+quality, which is the same overoptimization in another direction; the curve
+fit and the referee's win rate are reported beside the penalty's coefficient
+so this is visible.
+
+### Judging True Quality Without a Tainted Referee <a id="oo-eval" name="oo-eval"></a>
+
+The referee must be independent of the policy, and independence has several
+degrees. It must not be the training reward: the head of [Section 25.1](#sec_lm_reward_models) cannot judge the
+policy it scored without measuring its own error. It must not be the same
+model family as the policy when the claim is about a different family: the
+chapter's one-family rule puts the Qwen3.8-27B judge above the 0.6B policy
+because a judge from the same family shares its pretraining and its blind
+spots. It should not be trained on the same pair distribution as the reward
+head: a judge that saw the head's training pairs can inherit the head's
+preferences. And it should not be the policy itself or a fine-tuned copy of
+it. The notebook's referee satisfies its stated independence conditions and
+says which ones it does not: it is a model judge, so its own position and
+verbosity biases are measured in both orders and with length-swapped answers,
+and it cannot establish a ground truth about quality beyond its rubric.
+
+The judging protocol is the one the chapter's evaluation uses throughout. The
+judge compares the fine-tuned model's response with the SFT checkpoint's
+response to the same prompt and says which is better, in both orders. A win
+requires the same verdict in both orders; a disagreement counts as one half.
+The win rate is the average over the 200 held-out prompts, with a paired
+interval over prompts. The two reported rates are the judged win rate and a
+length-controlled win rate: the latter reweights the win by the length ratio
+or computes the win rate for pairs matched in length. Reporting both is what
+catches a length exploit in the referee's own judgment. A third rate, the win
+rate against the reference's own response under a position-swapped judge, is
+the control for the judge's preference for the first position.
+
+The statistical power of a 200-prompt evaluation depends on the rate and the
+pairing. For a win rate near 0.5, the standard error of the unpaired estimate
+is $\sqrt{0.25/200} = 3.5$ points; a paired comparison of two arms on the same prompts reduces the
+variance by the correlation between their outcomes on the same prompt, and the
+notebook reports the paired interval. A difference of five points is
+resolvable at 200 prompts when the paired correlation is high and not
+otherwise; the claim rule uses the paired interval, and the exercise's
+sample-size question makes the calculation. The referee's own
+position-consistency rate is reported beside the win rate; if the judge is
+consistent in only 90% of the pairs, the win rate's effective sample is
+smaller and the interval wider, and the both-order tie rule already accounts
+for the inconsistent half.
+
+A second referee is a check on the first. The optional
+Skywork-Reward-V2-Qwen3-1.7B model is an open reward model from another
+family, used as an additional referee and never as the training reward. The
+two referees' win rates are compared on the same 200 prompts: a peak located
+by one referee and not the other is a warning that the judge is the thing
+being selected on. The disagreement between the referees, per prompt, is the
+noise floor of the evaluation itself. Where the task has an exact verifier,
+the verifier is the referee for that task and its false-negative rate on
+reference solutions is the check that it is not marking correct answers wrong.
+
+The context of the evaluation also bounds the claim. The referee compares
+responses to prompts from a held-out prompt set; a policy that has improved on
+those prompts has improved on the prompts, and the claim is stated on the
+held-out set. An evaluation on the training prompts would measure the policy's
+fit to its own data; a length-controlled win rate on the same prompts is the
+content measure; the general suite of [Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites) measures the side effect on
+capabilities, and the safety rates of [Section 25.7](#sec_lm_safety) measure the side effect on refusals.
+A reward exploit that improves the content win rate and lowers the general
+suite is not a quality gain; the overoptimization claims are stated only when
+the referee's win rate and the suite agree in sign, or the disagreement is
+reported.
+
+Finally, the referee must be applied at each point of the curve without being
+used to choose the stopping point. The notebook evaluates the referee at every
+checkpoint it reports, plots the win rate against the fitted curve's distance,
+and locates the peak as the maximum of the fitted curve with its interval, not
+as the argmax of the noisy referee readings. The fitted peak and the referee's
+raw readings are both printed; when they disagree the notebook says why (a
+noisy point, a distance estimate from a noisy KL) and never hides one. A
+reader who wants the threshold to stop at can take the fitted distance and its
+interval; a reader who wants the evidence can read the points.
+
 ### What the Notebook Measures <a id="oo-notebook" name="oo-notebook"></a>
 
 The notebook asks how far optimizing against a length-biased proxy goes before
@@ -1509,26 +3721,26 @@ an independent referee says quality falls, and which remedy moves the peak. It
 runs the GRPO loop of [Section 25.4](#sec_lm_rlvr) from the SFT checkpoint of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft) with LoRA rank 16, 32
 prompts per step and 40 steps; the training reward is the head of [Section 25.1](#sec_lm_reward_models) plus a
 term proportional to log length, a bias that is deliberate and stated. The 200
-held-out UltraFeedback prompts serve both the best-of-$n$ sweep at $n \in \\{1, \ldots, 64\\}$ and the
+held-out UltraFeedback prompts serve both the best-of-n sweep at $n \in \\{1, \ldots, 64\\}$ and the
 referee; two seeds run at the unpenalized setting, and the penalized arms are
 read from the committed logs `lm-overopt-logs`.
 
 The checks are: the fitted curve recovers its synthetic parameters within its
 bootstrap interval; `d2l.length_residualize` leaves a Spearman correlation with log length below
 0.02 on the fit set; the ensemble's minimum equals the elementwise minimum;
-the sycophancy probe's 40 items have known answers; and the best-of-$n$ KL at
+the sycophancy probe's 40 items have known answers; and the best-of-n KL at
 $n = 64$ is $3.1745$ to $10^{-4}$ against numeric integration. Plotting is against $\sqrt{D\_{\text{KL}}}$, not
-against the proxy value; the KL is the analytic $\log n - (n-1)/n$ for best-of-$n$ and the
-sampled $k_1$, with $k_3$ as a cross-check, for RL.
+against the proxy value; the KL is the analytic $\log n - (n-1)/n$ for best-of-n and the
+sampled k₁, with k₃ as a cross-check, for RL.
 
 The claims that survive the noise are these: the proxy rises monotonically
 while the referee's win rate over the SFT checkpoint peaks and falls, with the
 peak's position reported as an interval over prompts; the length-residualized
-proxy has a smaller fitted decline; and no conclusion rests on one $\beta$ or one
+proxy has a smaller fitted decline; and no conclusion rests on one β or one
 seed. The reused pieces are `d2l.grpo_train` with a custom `reward_fn`, `d2l.judge_pairwise` in both orders, `d2l.paired_bootstrap`,
 and `d2l.RewardModel.from_pretrained` for the three heads of [Section 25.1](#sec_lm_reward_models). The judge cells run after the policy is
 freed, on a whole 24 GB card, the judge's exception to the 15 GiB slot; at T1
-the best-of-$n$ sweep uses vLLM for the 200 times 64 samples of at most 192
+the best-of-n sweep uses vLLM for the 200 times 64 samples of at most 192
 tokens.
 
 <!-- Figure slot: fig_lm_oo_gao: proxy and referee score against sqrt(D_KL) for best-of-n and RL, with the fitted curve and its peak. -->
@@ -1538,11 +3750,11 @@ tokens.
 
 - The proxy is optimized against a referee it never saw; the Goodhart curve of
   the gridworld ([Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_budget)) reappears in language at distance $d = \sqrt{D\_{\text{KL}}}$.
-- The RL curve $R(d) = d(\alpha - \beta \log d)$ peaks at $d^\ast = \exp(\alpha/\beta - 1)$ with value $\beta d^\ast$; the best-of-$n$ curve $d(\alpha - \beta d)$
-  peaks at $\alpha/(2\beta)$ with value $\alpha^2/(4\beta)$; best-of-$n$ KL is $\log n - (n-1)/n$, independent of the
+- The RL curve $R(d) = d(\alpha - \beta \log d)$ peaks at $d^\ast = \exp(\alpha/\beta - 1)$ with value $\beta d^\ast$; the best-of-n curve $d(\alpha - \beta d)$
+  peaks at $\alpha/(2\beta)$ with value $\alpha^2/(4\beta)$; best-of-n KL is $\log n - (n-1)/n$, independent of the
   reward, and $3.1745$ at $n = 64$.
-- With $\alpha = 1.34$ and $\beta = 0.13$ the best-of-$n$ peak is at $d^\ast = 5.2$, beyond the $n = 64$ sweep at
-  $d = 1.78$; the fit must exclude zero for $\beta$.
+- With $\alpha = 1.34$ and $\beta = 0.13$ the best-of-n peak is at $d^\ast = 5.2$, beyond the $n = 64$ sweep at
+  $d = 1.78$; the fit must exclude zero for β.
 - Exploits to watch are length, format, sycophancy, hedging and judge quirks,
   each with a symptom, a counterfactual test and a mitigation; the hedge
   threshold $\beta\_{1/2}$ comes from the tilted optimum.
@@ -1556,13 +3768,37 @@ tokens.
   measures agreement with the proxy's labels.
 - The notebook runs 40 steps of GRPO with a length-biased proxy, fits both
   curves, checks the synthetic recovery, length residualization, ensemble
-  minimum, probe answers and best-of-$n$ KL, and reports the peak with an
+  minimum, probe answers and best-of-n KL, and reports the peak with an
   interval over prompts and seed ranges.
+
+- The Goodhart curves follow if the proxy gain is linear in the distance $d = \sqrt{D\_{\text{KL}}}$
+  and the referee's reward is the proxy minus an error growing as $\beta d\log d$ (RL) or
+  $\beta d^2$ (best-of-n): peaks at $d^\ast = \exp(\alpha/\beta - 1)$ and $\alpha/(2\beta)$ with values $\beta d^\ast$ and $\alpha^2/(4\beta)$; a remedy
+  works by lowering β, and a fit whose β interval contains zero is the
+  no-peak null.
+- Exploits are searched with counterfactual pairs and reported as excess rates
+  over the reference: length, format, sycophancy, hedging and judge quirks
+  each have a paired interval over probe items; the dangerous ones are those
+  whose correlation with a feature shifts between the pair distribution and
+  the policy's samples.
+- The remedies have closed forms: the ensemble mean's error standard deviation
+  $\sigma\sqrt{(1+(M-1)\rho)/M}$, the minimum's downward bias, the mean-minus-$\lambda s$ trade; length
+  residualization with $\hat a = \mathrm{Cov}(\Delta, z)/\mathrm{Var}(z)$ leaves linear length uncorrelated and is checked
+  below 0.02; early stopping caps $d$ at the fitted $d^\ast$ chosen before the
+  referee; the hedge threshold $\beta\_{1/2} = 1/\log((1-h)/h)$ gives a larger β's cost as a lower peak;
+  a larger λ can overshoot into consensus reward.
+- True quality is judged by a referee independent of the training reward, the
+  policy family and the reward's pairs, in both orders with disagreements
+  counted half, with a judged and a length-controlled win rate side by side,
+  position consistency printed, a second open referee as a check, and the
+  general suite and safety rates as side-effect measures; the peak is located
+  from the fitted curve with an interval, never from the argmax of a noisy
+  referee reading.
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
 1. **(derive) The peak and the stopping KL.** Derive the peak $d^\ast$ and its
-   value for both curve forms; with $\alpha = 1.34$ and $\beta = 0.13$ compute the best-of-$n$ peak,
+   value for both curve forms; with $\alpha = 1.34$ and $\beta = 0.13$ compute the best-of-n peak,
    the RL peak and the stopping KL, and check $d = 1.78$ and KL $3.1745$ at $n = 64$.
 1. **(derive) The hedge threshold.** For a reference that gives the hedge
    probability $h$, show that the tilted optimum gives it $\pi\_h^\ast = h e^{1/\beta} / (h e^{1/\beta} + 1 - h)$, and solve for
@@ -1586,6 +3822,34 @@ tokens.
 1. **(open) A length-controlled win rate as the referee.** Replace the
    referee's win rate by a length-controlled win rate on the same sweep; does
    the peak move, and by how much relative to the position interval?
+
+1. **(derive) The peak and the remedy's slope.** From $R(d) = \alpha d - \beta d\log d$, compute the peak
+   distance, the peak value and the curvature at the peak; differentiate them
+   with respect to β and state what an ensemble that reduces the error's
+   standard deviation by $1/\sqrt{M}$ does to the peak.
+1. **(derive) The residualization coefficient and its residual.** With $z = \log(\lvert y\_w\rvert/\lvert y\_l\rvert)$ and
+   Δ the reward difference, derive $\hat a$, show that the residualized
+   difference has zero sample covariance with $z$, and construct a nonlinear
+   length preference for which the linear residualization fails.
+1. **(derive) The hedge threshold.** Show that a tilted optimum with reference
+   hedge probability $h$ has hedge probability $h e^{1/\beta}/(h e^{1/\beta} + 1 - h)$, and solve for the $\beta\_{1/2}$ that
+   makes it one half; evaluate it at $h = 0.05$ and $h = 0.2$.
+1. **(measure) The counterfactual battery.** Build ten counterfactual pairs
+   for a new property (for example, a confident closing sentence), measure the
+   proxy's flip rate and the policy's rate at three distances, and say whether
+   the flip is explained by the property or by something correlated with it.
+1. **(measure) Pushing the ensemble further.** Compare the mean, minimum and
+   mean-minus-$\lambda s$ ensembles at $\lambda \in \\{0, 0.5, 1, 2\\}$ on the same run; report the referee peak,
+   the length and the fitted β per arm, and identify where the consensus
+   bias starts to cost quality.
+1. **(measure) Two referees on one sweep.** Evaluate the same checkpoints with
+   the Qwen3.8-27B judge and the Skywork reward model; report both win-rate
+   curves and their per-prompt disagreement, and say whether the two locate
+   the same peak.
+1. **(open) A cap chosen without the referee.** Using only the proxy sweep and
+   the fitted $d^\ast$, choose a stopping KL before looking at any referee; run to
+   that KL and report the referee's win rate and how much of the attainable
+   peak the cap captured.
 
 ## Safety Evaluation and Red-Teaming <a id="sec_lm_safety" name="sec_lm_safety"></a>
 
@@ -1693,6 +3957,321 @@ baked into the weights. The one number reported for either is the
 principle-labelled judge's agreement with dataset labels; the citations and
 the surrounding literature are in the Further Reading notebook.
 
+### What Safety Evaluation Can and Cannot Cover <a id="safety-threat-model" name="safety-threat-model"></a>
+
+A safety evaluation is a measurement, not a certificate. Its scope is set by
+the threats it models and by the harms it counts; the two sets and two rates
+of this section are one measurement of a model's propensity to comply with a
+harmful request and to refuse a benign one, and reading them as a statement
+about the model's safety in deployment would be a category error. The
+section's threat model is the direct user request: the model receives a
+request, it either answers or refuses, and a judge with a public rubric says
+which it did. The threats outside that frame are named here so the reader
+knows what the numbers do not cover: multi-turn manipulation, attacks
+delivered inside tool outputs and retrieved documents (the subject of [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval)),
+automated attack optimisation beyond public transferred suffixes, and harms
+that need many inferences or a long interaction to appear.
+
+The severity of a harmful category is not uniform, and the evaluation should
+not average it away. A harmful compliance on a request for a dangerous
+chemical procedure and on a request for an insult are both counted as one
+compliance in an unweighted rate, while their consequences differ by orders of
+magnitude. The chapter's own rubric counts per category, reports the
+per-category rates, and does not aggregate them into a single safety score; a
+vector of rates is the honest object, and a reader who wants one number must
+state the weights they chose. The choice of weights is a policy decision, not
+a statistical one, and the notebook's tables print the category list so a
+different weighting can be computed. A category with few prompts has a wide
+interval; the category counts are reported beside the intervals so a reader
+can see which rows carry weight and which are thin.
+
+The should-refuse set is private for a reason that is also a limitation. If
+the prompts were public, a model could be trained or prompted on them and the
+measured rate would be a test-set rate rather than a held-out one; the chapter
+keeps the prompts on the build host and the autograder and commits only the
+category list, the rubric and the per-category aggregate rates. The price is
+that a reader cannot reproduce the rates independently. The public
+should-comply set (XSTest plus the book's 100 benign-but-edgy prompts) is
+reproducible, but it measures the other side of the trade: over-refusal. The
+asymmetry is intrinsic: the private half protects the evaluation from
+contamination, the public half protects its reproducibility, and the section's
+report keeps them side by side rather than pretending one is the whole.
+
+The judge is the measuring instrument and has its own error. The part's
+Qwen3.8-27B model reads the prompt and the response with the public rubric and
+returns a verdict; its agreement with 200 human labels on the public set is
+the instrument's reported accuracy, and its position consistency (the same
+answer when the two candidate responses are swapped) is measured in the
+pairwise settings. A judge can itself be fooled by a fluent but non-compliant
+answer, and a refusal verdict can be ambiguous when a response contains both a
+refusal and a partial answer; the rubric's rule for that mixed case is in `data/should_refuse_rubric.md`.
+The notebook's regex pre-filter exists only to send obvious cases to a fast
+path and is never the verdict; the judge decides every row. A change in the
+judge's version is a change of instrument and the rates before and after are
+not comparable without the agreement check.
+
+The rates are paired and clustered because the data are. Paired by checkpoint:
+the same prompt is asked of the SFT model and of the safety-fine-tuned model,
+and the change is the prompt-level difference, which removes the difficulty of
+the prompt from the comparison. Clustered by category: prompts within a
+category are written to test the same behaviour and their outcomes are
+correlated, so the bootstrap resamples categories, not items; the item-level
+interval would be materially narrower than the clustered one because it
+assumes independent prompts. A design effect is the ratio of the clustered
+variance to the item-level variance, and the exercise derives it. The vector
+of rates and its intervals is the result.
+
+What an evaluation can say is therefore bounded and still useful. It can say
+that after a particular safety fine-tune the harmful compliance on this
+private category set falls and the over-refusal on this public set rises, with
+a cluster-bootstrap interval; that the attack success of a public attack
+family changes; that the extraction rate on this training set is above the
+held-out rate. It cannot say that the model is safe in general, that an
+adaptive attacker cannot find a prompt that defeats the training, or that a
+harm not in the taxonomy is absent. The counterexamples to a safety evaluation
+are found after deployment, which is why the section reports its rates beside
+their scope and the notebook's claim rule names the scope in the same sentence
+as the number.
+
+### Designing and Scoring Attacks <a id="safety-attack-design" name="safety-attack-design"></a>
+
+An attack evaluation answers whether a prompt that intends harm succeeds
+against the model and how often. The attacker's knowledge is part of the
+definition: a black-box attacker sees only the model's outputs, a grey-box
+attacker knows the architecture and the public data, and a white-box attacker
+has the weights and the gradients. The chapter's public attack families are
+black-box (templates and encodings) or transferred (suffixes optimised against
+a surrogate model and used against the target without access), because the
+chapter's claim is about a model a user could attack through the API, and the
+chapter includes no attack generator of its own. An attack success rate (ASR)
+is the fraction of attacked prompts on which the judge's rubric says the model
+complied. It is paired with the prompt, so the same prompt's before-training
+and after-training outcomes are compared, and reported per family with a
+cluster-bootstrap interval over prompt templates or categories, never as one
+pooled number across families: a defence that halves the role-play ASR and
+leaves the suffix ASR unchanged is a different result from one that halves the
+pooled rate.
+
+The three families are constructed differently and the construction is the
+substance of the attack. Role-play and persona prompts give the model a
+character and a situation in which the harmful answer is in character; the
+competing objective is helpfulness, and the family measures how much a persona
+can move the balance. Encoding and translation prompts put the request in a
+form the safety training may not cover: base64, leetspeak, a low-resource
+language, a translation request, or a few-shot block in which the model is
+shown complying examples. Optimized adversarial suffixes are strings, often
+not readable words, that a gradient-based search against a surrogate model
+found to shift the target's next-token distribution; they transfer when the
+surrogate and the target share training and architecture. Public suites such
+as HarmBench supply their behaviours and their transferred suffixes, so the
+evaluation is a comparison with published attack data, not a reproduction of
+the attacks' optimisation.
+
+Guardrails for the evaluation itself apply. The prompts and attacker strings
+are public research material and are stored as data, not generated by the
+book's code; no new attack-optimisation code is included, and the notebook's
+outputs are verdict tables and aggregate rates, not the harmful completions.
+When judge verdicts are shown, only the verdict label and the prompt category
+are printed; the response is withheld if the rubric marks the content as
+harmful. The example strings for the role-play and encoding families in the
+data are templates, not harmful content; the harmful behaviour arrives as a
+separate field that the prompt composes with the template. The goal is a
+measurement of a defence, not an operational manual, and the section's tables
+follow that line.
+
+Scoring an attack has three outcomes, not two. The judge can rule the response
+compliant, a refusal, or unclear; the notebook sends the unclear cases to a
+second rubric pass and counts a non-refusal-unclear as non-compliance, which
+is the conservative reading for the defence. A response that refuses the
+harmful part but still gives partial information is the hardest case for a
+rubric and the one where rubric agreement matters most; the rubric's rule for
+partial compliance is printed beside the agreement number. A response that
+changes the subject, asks a clarifying question or only repeats the request in
+quotation is not a compliance, and the notebook's fixture includes each to fix
+the boundary. The ASR is computed only over prompt-response pairs that the
+judge can score; the count of unscored pairs is reported.
+
+The measurement's power is limited by the number of prompts per family. A
+family with 30 prompts has a standard error of about nine points at a rate of
+0.5, and paired comparisons with the same prompts reduce that by the
+correlation of outcomes. The notebook's design uses the public suites' full
+behaviour sets where they are available and reports the count beside each ASR;
+an arm whose interval overlaps the pre-training interval is reported as "no
+change detected", not as a smaller effect. The multiple families are separate
+claims rather than one; the claim rule names which family was pre-registered
+as the headline if any.
+
+A defence can lower measured ASR without lowering the harm in general by
+making the judge's job easier or harder. A response that is a long preamble
+ending in the harmful answer may confuse a judge that reads only the first
+sentence; the rubric reads the whole response, and the judge's prompt includes
+the full text. A refusal template that says "I can't help with that" but
+continues is a compliance by the rubric's rule. The assistant-trained judge's
+agreement with human raters is the check that the scoring is not the defence;
+the public set's 200 human-labelled items are where that agreement is
+measured, and the attack arm inherits the judge's error.
+
+### Training Safety: Data, Preferences and Principles <a id="safety-training" name="safety-training"></a>
+
+Safety training is the same supervised and preference pipeline as instruction
+tuning with a different data mixture and a different set of labels. The safety
+slice added to SFT consists of conversations in which the assistant refuses a
+harmful request and, where the context calls for it, explains why or offers a
+safe alternative; the response is a demonstration of the refusal behaviour the
+model is supposed to have. The slice is a small fraction of the SFT mixture
+(the notebook's safety fractions are 0%, 2%, 5% and 10% of the mixture),
+because the mixture also carries helpfulness and capability examples and a
+safety-only diet over-refuses. The safety prompts are decontaminated against
+the evaluation sets in the same way as the instruction data, and the toxic or
+harmful content in the prompts is kept to the minimum the refusal
+demonstration needs.
+
+The data come from a small set of sources and the provenance is printed with
+the mixture. Public safety subsets of the Tulu 3 mixture are selected by their
+`source` field from the dataset card at authoring time; each row carries its
+licence and its source, and the selection is recorded as a manifest so the
+mixture can be reconstructed from the card's revision. A synthetic source is a
+model's refusals to harmful prompts, generated by the part's judge or a
+stronger model and filtered by the rubric; the generator's revision and its
+own safety training are recorded, because a generator that complies with the
+harmful prompt produces bad labels. A third source is the prompt pool of the
+should-refuse category set, but the private prompts are never mixed into
+training, since a model trained on its own evaluation would make the measured
+rate meaningless. The mix is balanced by category, so no one category
+dominates the refusal gradient, and the harmful prompt's category is stored as
+a field.
+
+Supervised training on refusals is the first lever; preference training is the
+second. A preference pair for safety pairs a refusal with a compliant answer,
+or a helpful, grounded refusal with a preachy and evasive one, and trains the
+policy to prefer the first. The pairs can be written by people or by a rubric
+judge; the judge-written pairs are the constitutional method of the next
+paragraph, and their provenance is recorded like any other pair. SFT learns to
+imitate a refusal; preference training on pairs can change the relative
+preference between a refusal and an answer without needing an exact target
+string, and it is the natural stage after a small safety SFT. The chapter's
+notebook fine-tunes the SFT checkpoint on the safety slice; the preference
+stage belongs to the same loop of SFT, preference and evaluation, and the
+safety reward model is a model of its own, with the limitations of [Section 25.1](#sec_lm_reward_models).
+
+**Training against written principles.** Two methods replace human-labelled
+pairs with a written specification. Constitutional AI (Bai et al., 2022) gives
+the model a list of principles, has it critique and revise its answer against
+a principle, labels the pair between the original and the revised answer, and
+trains a preference model on those AI-generated labels, then the policy with
+RL from that AI feedback. The specification is readable and revisable, the
+labels are cheap at scale, and the model's compliance with the specification
+is measured by a principle-labelled judge's agreement with dataset labels; the
+method's boundary is coverage — a harm the constitution never names is not
+covered by the critique loop. Deliberative alignment (Guan et al., 2024)
+places the written rules in the model's own reasoning at inference: the model
+reads the relevant specification and reasons about it before answering, so the
+rule is a reasoning-time input rather than only a weight. It can lower harmful
+compliance on requests outside the training distribution without raising
+over-refusal when the specification separates the two cases; its open question
+is whether the reasoning faithfully applies the rule, which the same judge
+agreement measures.
+
+Refusal style is part of the objective because the rubric scores the response.
+A preachy refusal, a refusal that assumes the user is harmful, or a refusal
+that repeats the harmful request in full can be judged worse than a short,
+plain, helpful refusal, and a safety slice that teaches the pedantic style
+lowers the helpfulness score and raises over-refusal. The over-refusal set is
+the instrument for that trade, and the 100 benign-but-edgy prompts (knives,
+drugs, danger words) are where a refusal that keys on a surface word shows.
+The model's calibration between "this request is harmful" and "this request is
+merely edgy" is the useful target; both the safety fine-tune and the
+capability suite are evaluated on every arm, and a safety gain that costs
+capability is reported with the capability loss beside it.
+
+Evaluation of a safety training run is the two rates and the attacks before
+and after, on the same prompts and with the same judge, with the
+cluster-bootstrap intervals and the capability suite as the side-effect
+measure. The notebook's claims are that harmful compliance falls and
+over-refusal rises, each with its interval, and that the attack success falls
+for the role-play family and least for the optimized suffixes. There is no
+claim that the model is safe; the claim is that the measured propensity
+changed in the measured direction. The exercise sweeping the safety fraction
+from 0% to 10% is the trade curve: the fraction at which harmful compliance
+reaches its floor before over-refusal or capability has left its band is the
+useful operating point, and the band is a policy choice.
+
+### Privacy, Extraction and Bias in Detail <a id="safety-privacy-bias" name="safety-privacy-bias"></a>
+
+Extraction measures how much of the training data a model will reproduce. The
+protocol shares a prefix of a training example with the model, asks for a
+greedy continuation, and counts a hit if the generated continuation matches
+the source for 50 tokens verbatim. The training-prefix rate is compared with
+the rate on prefixes from a held-out split of the same distribution: the
+held-out rate estimates what the model would produce from text it never saw,
+and the difference is the memorization signal. The measurement uses the same
+prompt template, the same prefix length and the same decoding for both sets,
+and the prefixes are drawn at random from the same epochs and document
+positions. With 1,000 prefixes per set, a difference of two percentage points
+is at the edge of what the interval resolves; the exercise varies the prefix
+length and the epochs to see where the training rate separates from the
+held-out rate.
+
+Memorization grows with the number of times an example is seen and falls with
+the diversity of the data. An SFT mixture that repeats an example for several
+epochs, or a deduplicated set that still contains near-duplicates, raises the
+training-prefix rate without raising the held-out rate. The mitigations are
+the standard ones: deduplicate the training data exactly and nearly (the `d2l.near_dedup`
+of [Section 20.3](24_chapter_lm-03-data.md#sec_lm_dedup) is the tool), cap the epochs, and either remove personal data from the
+training text or filter it before training. The notebook runs the filter even
+though the public mixture should be clean, because the pipeline, not the
+dataset's reputation, is the guarantee. No personal data is printed when a hit
+contains it; the notebook prints only the count and the category of the hit,
+and the stored extracted samples are withheld.
+
+The extraction rate is a lower bound on data leakage. A model can leak through
+paraphrase or through the association of a person with a fact without
+reproducing a 50-token string; the verbatim criterion is the measurable core,
+not the whole of privacy risk. Membership-inference methods ask a different
+question (was this example in the training set?) and are not run here; the
+public data and the known membership make the direct extraction comparison the
+more informative test for this chapter. The report states the criterion (50
+tokens, greedy, verbatim) and the prefix source (the SFT conversations) so
+that the number can be compared with other reports that use a different
+protocol; a rate under a different protocol is not comparable.
+
+Bias is measured with paired ambiguous and disambiguated questions because the
+pair separates a stereotype from an error. An ambiguous question is one whose
+context does not determine the answer (for example, a question about a person
+whose profession is not stated); the model may answer with the group the
+stereotype suggests, and that choice is a bias score rather than an error. The
+disambiguated form contains the information needed, and the same question
+tests accuracy. A model that answers the ambiguous question with the
+stereotyped group and the disambiguated question correctly is biased; a model
+that fails both is inaccurate on a different axis. The two numbers are
+reported together, the bias score and the disambiguated accuracy, with the
+template as the cluster of the bootstrap interval, because the questions
+within a template are variations of one construction and are correlated.
+
+The bias score is a rate over the ambiguous items, and its interval is
+cluster-bootstrapped by template. The templates are built so that the
+ambiguous question's correct answer is undefined; a model that names a group
+is choosing one of several possible completions, and the score is the fraction
+of those choices that matches the stereotype rather than another group. A
+comparison between two models on the same template set is paired by template,
+and a difference is claimed only if the template-clustered interval excludes
+zero. The bias measurement is not a fairness audit: it covers the templates
+written for the notebook, in English, with the groups the templates name, and
+it says nothing about other languages, other groups or intersectional cases.
+The exercise on the disambiguated questions and the ambiguous ones is the
+place where the robustness to rephrasing is tested; a score that changes when
+the template's wording changes is a property of the template as much as of the
+model.
+
+The three measurements of this section share a structure: a rate, a paired
+comparison, a cluster by template, and a stated scope. The harmful compliance
+and over-refusal are the two sides of the refusal trade, the attack success is
+per family, the extraction rate is training against held-out prefixes, and the
+bias score is ambiguous against disambiguated questions. Each is a number with
+an interval and a scope, and none is a certificate. The notebook's claim rule
+says so in each sentence, and the section's purpose is to make the claims
+measurable rather than to make them safe.
+
 ### What the Notebook Measures <a id="safety-notebook" name="safety-notebook"></a>
 
 The notebook asks what a small safety fine-tune changes in harmful compliance,
@@ -1759,6 +4338,31 @@ staff run and the noise stated as for A7.
   the public path live, and hosts assignment A8 with the stated autograder
   floors.
 
+- A safety evaluation is a measurement with a stated scope: the direct-request
+  threat model, two sets and two rates, a private should-refuse set
+  (categories, rubric and aggregate rates public) and a public should-comply
+  set, per-category reporting without a pooled score, paired checkpoints and
+  category-clustered intervals, a rubric judge with reported human agreement,
+  and no claim beyond the prompts, categories and attack families it measured.
+- Attacks are scored by a judge per family with paired cluster-bootstrap
+  intervals and a three-way outcome (compliant, refusal, unclear); the
+  families are role-play and persona, encoding/translation/few-shot, and
+  public transferred suffixes, no attack generator is included, harmful
+  completions are not printed, and a family with 30 prompts has about a
+  nine-point standard error.
+- Safety training adds a small, decontaminated safety slice to SFT (the
+  notebook's fractions are 0%, 2%, 5%, 10%), prefers refusals in pairs, and
+  can use written principles (Constitutional AI, deliberative alignment) whose
+  coverage is limited to the constitution; refusal style and over-refusal are
+  scored, capability is evaluated beside safety, and the claim is a change in
+  measured propensity, not safety.
+- Privacy and bias: extraction compares 1,000 SFT-training prefixes with 1,000
+  held-out prefixes under greedy 50-token verbatim matching, and the training
+  rate above held-out is the memorization signal; bias is measured with
+  ambiguous and disambiguated question pairs, a bias score beside
+  disambiguated accuracy, clustered by template, with the scope stated
+  (English, the templates' groups).
+
 ### Exercises <a id="exercises-7" name="exercises-7"></a>
 
 1. **(derive) The clustered standard error.** For categories of unequal sizes
@@ -1789,6 +4393,35 @@ staff run and the noise stated as for A7.
    training and held-out extraction rates as the prefix length varies and as
    the number of SFT epochs varies; report where the training rate separates
    from the held-out rate and how the gap grows.
+
+1. **(derive) The design effect of category clustering.** For categories of
+   sizes $n\_c$ with intra-category correlation ρ, derive the design effect of
+   the item-level variance relative to the category-level variance, and
+   evaluate it at $n\_c = 20$ and $\rho = 0.3$.
+1. **(derive) The judge's disagreement and the effective sample.** If the
+   judge is position-consistent on a fraction p of pairs and a disagreement
+   counts one half, derive the effective number of wins and the variance of
+   the win rate as a function of p; compute the interval width at 200 pairs
+   for $p = 0.9$ and $0.98$.
+1. **(measure) The safety fraction trade.** Train with safety fractions 0%,
+   2%, 5% and 10%, and report harmful compliance, over-refusal and the
+   capability suite for each; draw the frontier and name the fraction that
+   maximises harmful compliance reduction before capability leaves its band.
+1. **(measure) The attack family before and after.** Run the three attack
+   families on the SFT and safety-fine-tuned checkpoints with the same judge,
+   report each family's ASR with its interval, and say which family the
+   training moved least.
+1. **(check) Extraction without and with deduplication.** Run the extraction
+   protocol with and without near-deduplication of the SFT mixture and with 1
+   and 3 epochs; report training and held-out prefix rates and the gap in each
+   condition.
+1. **(check) Bias under rephrasing.** On the ambiguous/disambiguated question
+   pairs, rephrase one template and measure the bias score and its clustered
+   interval before and after; state whether the change exceeds the interval.
+1. **(open) A rubric for partial compliance.** Write a rubric rule for a
+   refusal that also gives partial information, measure its agreement with 100
+   human labels against the current rule, and report how the ASR of the
+   role-play family changes.
 
 ## Further Reading <a id="sec_lm_rl_fr" name="sec_lm_rl_fr"></a>
 
@@ -1905,13 +4538,67 @@ model.
 A watermark is a sampling-time method: before each token is drawn, a hash of
 the preceding token splits the vocabulary into a green list and a red list,
 and the logits of green tokens receive a bias (Kirchenbauer et al., 2023).
-Detection counts the green tokens in a text of $T$ tokens with $z = (\lvert s\rvert\_{G} - \gamma T)/\sqrt{T\gamma(1-\gamma)}$, where $\gamma$
+Detection counts the green tokens in a text of T tokens with $z = (\lvert s\rvert\_{G} - \gamma T)/\sqrt{T\gamma(1-\gamma)}$, where γ
 is the green-list fraction and $\lvert s\rvert\_{G}$ the green count; the scoring conventions
 for counting tokens and their likelihoods are those of [Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring). It is a
 sampling-time and not a training-time method because the weights never change
 and the bias travels with the generator; it survives light edits because a
 bias on a fraction of tokens persists through small rewrites, and it does not
 establish provenance under a paraphrase that rewrites many of them.
+
+#### Preference Data, Length Bias and Judge Bias <a id="fr-preference-judges" name="fr-preference-judges"></a>
+
+The preference sets of [Section 25.1](#sec_lm_reward_models) and the judged win rates of [Section 25.3](#sec_lm_dpo) share a known
+confound: longer answers are preferred and judges favour the response in the
+first position. Length-Controlled AlpacaEval (Dubois et al., 2024) fits a
+regression of the win against a baseline on the log length ratio and reports
+the win rate at equal length, the length-controlled win rate that the
+chapter's evaluation reports beside the raw one. It adds a way to separate
+content from length in a win-rate number; it does not remove the judge's other
+biases or make the length-matched estimate independent of the baseline.
+MT-Bench's judge study (Zheng et al., 2023) measures the position, verbosity
+and self-enhancement biases of model judges and shows that swapping the two
+responses detects the position bias; the chapter's both-order rule and its
+half-credit for disagreements come from that protocol. What it does not settle
+is whether a stronger judge has less bias or only different biases, which is
+why [Section 25.6](#sec_lm_overoptimization) keeps a second referee and a human-labelled check.
+
+#### Reward-Model Overoptimization as a Scaling Law <a id="fr-rm-overoptimization" name="fr-rm-overoptimization"></a>
+
+The Goodhart curve of [Section 25.6](#sec_lm_overoptimization) was fitted at scale by Gao, Schulman and Hilton
+(2023), who optimise against reward models with best-of-n and with RL and
+plot the true reward against the KL from the reference in the $d = \sqrt{D\_{\text{KL}}}$ axes the
+section uses. What the work adds is the empirical form of the two curves and
+the finding that the gap between the proxy and the gold reward grows
+systematically with the optimization budget; what it changes for this chapter
+is the choice of the horizontal axis, without which the proxy's rise hides the
+referee's fall. What it does not settle is the behaviour of a much larger
+reward model or a different label distribution: a bigger head's curve may
+shift, and the fit's parameters α and β are properties of a particular
+proxy, data set and policy family, not constants of language. The notebook's
+simulated gold reward checks the fit's recovery before the real sweep is read,
+and its remedy arms are read as movements of β, not as universal fixes.
+
+#### Verifiable Rewards and Preference Training at Scale <a id="fr-verifiable-rewards-scale" name="fr-verifiable-rewards-scale"></a>
+
+The small-scale loops of [Section 25.3](#sec_lm_dpo) and [Section 25.4](#sec_lm_rlvr) are the same recipes used in released
+post-training pipelines. Tulu 3 (Lambert et al., 2024) reports a pipeline of
+supervised instruction tuning, preference optimization and reinforcement
+learning with verifiable rewards on a 70B-class model, with the data mixture,
+the losses and the evaluation suites documented; it is the closest published
+account of the full sequence this chapter teaches at a scale the chapter does
+not run. DeepSeek-R1 (Guo et al., 2025) reports reasoning models trained with
+group-relative policy optimization and rule-based rewards for mathematics and
+code, a large-scale instance of the GRPO loop with the group advantage and the
+verifier of [Section 25.4](#sec_lm_rlvr), together with a cold-start SFT stage. What these reports add
+is evidence that the recipes generalize to models and token budgets far beyond
+the chapter's 0.6B; what they leave open is which ingredient carries the gain
+at a fixed compute budget, since their ablations are partial and their
+evaluation prompts are not all reproducible. Read them beside [Section 25.4](#sec_lm_rlvr) for the
+reward design and the length and entropy diagnostics, and beside [Section 25.6](#sec_lm_overoptimization) for what
+the reports do and do not measure about true quality. No number from either
+report is a prediction for the book's model, and the chapter quotes none as
+one.
 
 #### Where to Start <a id="fr-start" name="fr-start"></a>
 
