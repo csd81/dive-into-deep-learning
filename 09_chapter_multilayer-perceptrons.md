@@ -597,7 +597,7 @@ Before launching training, a single forward pass on a small batch verifies inter
    $\mathbf{w}^{(1)} \in \mathbb{R}^{784 \times 1}$ and bias
    $b^{(1)} \in \mathbb{R}$. Each input $\mathbf{x} \in \mathbb{R}^{1 \times 784}$
    is then reduced to the scalar
-   $t = \operatorname{ReLU}(\mathbf{x}\mathbf{w}^{(1)} + b^{(1)}) \geq 0$,
+   $t = \mathrm{ReLU}(\mathbf{x}\mathbf{w}^{(1)} + b^{(1)}) \geq 0$,
    and the logits are $\mathbf{o} = t\, \mathbf{w}^{(2)} + \mathbf{b}^{(2)}$
    with $\mathbf{w}^{(2)} \in \mathbb{R}^{1 \times 10}$ and
    $\mathbf{b}^{(2)} \in \mathbb{R}^{10}$.
@@ -1171,8 +1171,8 @@ Across a $K$-layer MLP of width $h$ and initial weight variance $\tau^2$, each l
 1. **Spectral norm bounds.** For a single example, written as a column
    vector, the step [Eq. 4.4.1](#eq_grad-step) multiplies the gradient
    $\mathbf{g}'$ above layer $k$ by the matrix
-   $\mathbf{M}^{(k)} = \mathbf{W}^{(k)} \operatorname{diag}\bigl(\phi'(\mathbf{z}^{(k)})\bigr)$,
-   where $\operatorname{diag}(\cdot)$ places the entries of a vector on the
+   $\mathbf{M}^{(k)} = \mathbf{W}^{(k)} \mathrm{diag}\bigl(\phi'(\mathbf{z}^{(k)})\bigr)$,
+   where $\mathrm{diag}(\cdot)$ places the entries of a vector on the
    diagonal of an otherwise zero matrix, so the gradient in
    [Eq. 4.4.2](#eq_grad-product) is a product of $K - 1 - k$ such matrices times
    the gradient at the top. The spectral norm (the largest singular value)

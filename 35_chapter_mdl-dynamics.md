@@ -777,14 +777,14 @@ $e^{\mathrm i b_jt}=\cos b_jt+\mathrm i\sin b_jt$ has modulus one. The real
 part sets growth or decay; the imaginary part sets rotation. For a
 diagonalizable $\mathbf A$ this gives the following classification.
 
-* If $\operatorname{Re}\lambda_j < 0$ for all $j$, every mode decays, and
+* If $\mathrm{Re}\lambda_j < 0$ for all $j$, every mode decays, and
   $\mathbf{x}(t) \to \mathbf{0}$ from every start: the origin is
   **asymptotically stable**. The slowest mode sets the decay rate
-  $-\max_j \operatorname{Re}\lambda_j$.
-* If $\operatorname{Re}\lambda_j > 0$ for some $j$, that mode grows
+  $-\max_j \mathrm{Re}\lambda_j$.
+* If $\mathrm{Re}\lambda_j > 0$ for some $j$, that mode grows
   exponentially, and every start with a component along $\mathbf v_j$
   escapes: the origin is **unstable**.
-* In between, a mode with $\operatorname{Re}\lambda_j=0$ neither grows nor
+* In between, a mode with $\mathrm{Re}\lambda_j=0$ neither grows nor
   decays. It stands still or circles forever, as the rotation did.
 
 A complex pair $a\pm\mathrm ib$ is the spiral with general rates: a rotation
@@ -905,8 +905,8 @@ coefficients on which the state space models of [Discretization](18_chapter_recu
 built (there the step is $\Delta$ and the state is $h$).
 
 The point to remember is that
-$|e^{h\lambda}|=e^{h\operatorname{Re}\lambda}<1$ for every step $h>0$
-whenever $\operatorname{Re}\lambda<0$: the exact recurrence is stable
+$|e^{h\lambda}|=e^{h\mathrm{Re}\lambda}<1$ for every step $h>0$
+whenever $\mathrm{Re}\lambda<0$: the exact recurrence is stable
 whenever the equation is. Compare the factor $1+h\lambda$ of one compounding
 period, which follows the field for a time $h$ without looking again. On
 $\dot x=-50x$ with $h=0.05$ the exact factor is $e^{-2.5}=0.08$, while
@@ -1718,7 +1718,7 @@ sets the step.
 
 Which steps are allowed? The stability function answers. On the test
 equation $\dot y=\lambda y$, whose solution decays if and only if
-$\operatorname{Re}\lambda<0$, a method turns $y_0$ into $R(z)^ny_0$ after $n$
+$\mathrm{Re}\lambda<0$, a method turns $y_0$ into $R(z)^ny_0$ after $n$
 steps. The computed mode therefore decays if and only if $|R(z)|<1$. For
 forward Euler this reads $|1+z|<1$, and for a real $\lambda<0$ it is
 $-2<h\lambda<0$, or
@@ -1751,13 +1751,13 @@ This is **backward Euler**. The unknown $\mathbf x_{n+1}$ stands on both
 sides, a nuisance we postpone until we have seen what the method achieves.
 
 **Proposition (backward Euler is stable at every step).** *On the test
-equation with $\operatorname{Re}\lambda<0$, backward Euler has the stability
+equation with $\mathrm{Re}\lambda<0$, backward Euler has the stability
 function $R(z)=1/(1-z)$, and $|R(z)|<1$ for every step $h>0$.*
 
 **Proof.** One step is $y_{n+1}=y_n+h\lambda y_{n+1}$, so
 $y_{n+1}=y_n/(1-z)$, and
-$|1-z|\ge\operatorname{Re}(1-z)=1-\operatorname{Re}z>1$ when
-$\operatorname{Re}z<0$. $\blacksquare$
+$|1-z|\ge\mathrm{Re}(1-z)=1-\mathrm{Re}z>1$ when
+$\mathrm{Re}z<0$. $\blacksquare$
 
 The reason can be seen without the algebra. Forward Euler extrapolates with
 the slope at the point where it stands, and on a steep mode that slope, held
@@ -1818,7 +1818,7 @@ Forward Euler has a step-size limit and backward Euler has none. Where do
 other methods stand? A plot of the $z$ plane shows all of them at once. The
 **stability region** of a method is the set $\{z:|R(z)|<1\}$ where its update
 decays. A method is **A-stable** if its region contains the whole open left
-half-plane $\operatorname{Re}z<0$: it makes every decaying mode decay,
+half-plane $\mathrm{Re}z<0$: it makes every decaying mode decay,
 whatever the step (Dahlquist, 1963). Backward Euler is A-stable, since
 its region is everything outside the closed unit disc around $+1$.
 
@@ -2924,13 +2924,13 @@ $e^{\mathbf At}=e^{-t/2}e^{t\mathbf K}$ is a rotation followed by a shrink
 by $e^{-t/2}$ ([Section 38.1](#sec_mdl-odes-solvers)). A disc is carried to a disc
 of $e^{-t/2}$ times its radius, so its area is multiplied by $e^{-t}$, and
 the density along each trajectory rises by $e^{t}$. Here
-$\operatorname{tr}\mathbf A=-1$, so the rate of change of the log-density is
+$\mathrm{tr}\mathbf A=-1$, so the rate of change of the log-density is
 again minus the trace. [Figure: A disc of samples carried by the exact flows of three linear fields…](#fig_mdl-dyn-divergence-volume) draws this
 beside a field that preserves area and one that expands it: the darkest
 disc of the spiral, at $t=1.2$, has $e^{-1.2}\approx0.30$ of the area of the
 lightest.
 
-![A disc of samples carried by the exact flows of three linear fields, shown at $t=0$, $0.6$ and $1.2$ (darker is later); the dotted line is the path of the centre. The density along a trajectory changes by the factor $e^{-t\operatorname{tr}\mathbf A}$: it rises where the flow contracts (left, the spiral), stays constant under the area-preserving saddle although the shape changes (middle), and falls where the flow expands (right).](img/mdl-dyn-divergence-volume.svg)
+![A disc of samples carried by the exact flows of three linear fields, shown at $t=0$, $0.6$ and $1.2$ (darker is later); the dotted line is the path of the centre. The density along a trajectory changes by the factor $e^{-t\mathrm{tr}\mathbf A}$: it rises where the flow contracts (left, the spiral), stays constant under the area-preserving saddle although the shape changes (middle), and falls where the flow expands (right).](img/mdl-dyn-divergence-volume.svg)
 
 <a id="fig_mdl-dyn-divergence-volume" name="fig_mdl-dyn-divergence-volume"></a>
 
@@ -2942,7 +2942,7 @@ short step the flow map is close to the identity, and the determinant of a
 matrix close to the identity is governed by its trace.
 
 **Lemma.** *For any square matrix $\mathbf J$,
-$\det(\mathbf{I}+h\mathbf J)=1+h\operatorname{tr}\mathbf J+O(h^2)$.*
+$\det(\mathbf{I}+h\mathbf J)=1+h\mathrm{tr}\mathbf J+O(h^2)$.*
 
 **Proof.** The permutation formula
 ([The Determinant in General](30_chapter_mdl-linear-algebra.md#subsec_mdl-determinant-general)) writes the determinant as a
@@ -2964,7 +2964,7 @@ along each trajectory* (Chen et al., 2018)
 
 $$
 \frac{d}{dt} \log p_t(\mathbf{x}(t))
-= -\operatorname{tr}\!\left(\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right)\!(\mathbf{x}(t), t).
+= -\mathrm{tr}\!\left(\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right)\!(\mathbf{x}(t), t).
 $$
 
 <p align="right">(38.3.8)</p>
@@ -2989,7 +2989,7 @@ $$
 \begin{aligned}
 \log p_{t+h}(\mathbf{x}(t+h))
 &= \log p_t(\mathbf{x}(t)) - \log\det\!\big(\mathbf{I} + h\mathbf J + o(h)\big) \\
-&= \log p_t(\mathbf{x}(t)) - h \operatorname{tr} \mathbf J + o(h),
+&= \log p_t(\mathbf{x}(t)) - h \mathrm{tr} \mathbf J + o(h),
 \end{aligned}
 $$
 
@@ -3004,13 +3004,13 @@ trace.
 The trace of the Jacobian is the *divergence* $\nabla\cdot\mathbf{f}$ of
 the field, the local rate at which the flow expands volume. Where the field
 spreads samples apart
-($\operatorname{tr}\mathbf J>0$) the log-density along each trajectory falls,
+($\mathrm{tr}\mathbf J>0$) the log-density along each trajectory falls,
 and where it compresses them, it rises. Integrating
 [Eq. 38.3.8](#eq_mdl-ode-instant-cov) along a trajectory gives
 
 $$
 \log p_T(\mathbf{x}(T))
-= \log p_0(\mathbf{x}(0)) - \int_0^T \operatorname{tr}\!\left(\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right) dt .
+= \log p_0(\mathbf{x}(0)) - \int_0^T \mathrm{tr}\!\left(\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right) dt .
 $$
 
 <p align="right">(38.3.9)</p>
@@ -3031,15 +3031,15 @@ direction of time: the generators of
 [Section 38.7](#sec_mdl-flow-matching-transport) put the noise at the final time
 and the data at $t=0$, and the same formula serves them.
 
-For a linear field the trace integral is $t\operatorname{tr}\mathbf A$, and
+For a linear field the trace integral is $t\mathrm{tr}\mathbf A$, and
 [Eq. 38.3.9](#eq_mdl-ode-cnf-likelihood) compared with
 [Eq. 38.3.7](#eq_mdl-ode-discrete-cov) for the map $e^{\mathbf At}$ says
-$\log\det e^{\mathbf At}=t\operatorname{tr}\mathbf A$. For a diagonalizable
+$\log\det e^{\mathbf At}=t\mathrm{tr}\mathbf A$. For a diagonalizable
 $\mathbf A=\mathbf V\boldsymbol\Lambda \mathbf V^{-1}$ the identity also
 follows in one line from the eigenvalues,
 
 $$
-\det e^{\mathbf At}=\det\big(\mathbf Ve^{\boldsymbol\Lambda t}\mathbf V^{-1}\big)=\prod_je^{\Lambda_{jj}t}=e^{t\operatorname{tr}\mathbf A},
+\det e^{\mathbf At}=\det\big(\mathbf Ve^{\boldsymbol\Lambda t}\mathbf V^{-1}\big)=\prod_je^{\Lambda_{jj}t}=e^{t\mathrm{tr}\mathbf A},
 $$
 
 <p align="right">(38.3.10)</p>
@@ -3056,7 +3056,7 @@ together with the term that noise adds.
 #### Checking the Trace Integral <a id="checking-the-trace-integral" name="checking-the-trace-integral"></a>
 
 A linear field is a weak test of the proposition: its trace is constant,
-and the integral is just $t\operatorname{tr}\mathbf A$. A nonlinear field
+and the integral is just $t\mathrm{tr}\mathbf A$. A nonlinear field
 is a real one, because its trace changes along the path. Take the planar
 field
 $\mathbf{f}(\mathbf{x})=\mathbf W_2\tanh(\mathbf W_1\mathbf{x}+\mathbf{b}_1)$ with $8$ hidden
@@ -3067,13 +3067,13 @@ $$
 \qquad
 \mathbf{s}=1-\tanh^2(\mathbf W_1\mathbf{x}+\mathbf{b}_1),
 \qquad
-\operatorname{tr}\mathbf J=\sum_is_i\,(\mathbf W_1\mathbf W_2)_{ii},
+\mathrm{tr}\mathbf J=\sum_is_i\,(\mathbf W_1\mathbf W_2)_{ii},
 $$
 
 using the cyclic property
-$\operatorname{tr}\big(\mathbf W_2\,\mathrm{diag}(\mathbf{s})\,\mathbf W_1\big)=\operatorname{tr}\big(\mathrm{diag}(\mathbf{s})\,\mathbf W_1\mathbf W_2\big)$.
+$\mathrm{tr}\big(\mathbf W_2\,\mathrm{diag}(\mathbf{s})\,\mathbf W_1\big)=\mathrm{tr}\big(\mathrm{diag}(\mathbf{s})\,\mathbf W_1\mathbf W_2\big)$.
 The cell integrates the pair
-$(\mathbf{x},\int\operatorname{tr}\mathbf J\,dt)$ with RK4 to $T=1$ and
+$(\mathbf{x},\int\mathrm{tr}\mathbf J\,dt)$ with RK4 to $T=1$ and
 keeps the path. It prints the smallest and the largest trace met on the
 way, and then compares the integral with $\log|\det D\Phi_T|$, where the
 Jacobian $D\Phi_T$ of the flow map is computed from central finite
@@ -3115,7 +3115,7 @@ the proposition used linearity.
 
 #### The Hutchinson Trace Estimator <a id="the-hutchinson-trace-estimator" name="the-hutchinson-trace-estimator"></a>
 
-The formula for $\operatorname{tr}\mathbf J$ above used the structure of a
+The formula for $\mathrm{tr}\mathbf J$ above used the structure of a
 one-layer field. For a general network the trace needs the $d$ diagonal
 entries of $\mathbf J$, which cost $d$ reverse-mode passes, one per coordinate.
 The trace has already replaced an $O(d^3)$ determinant by $d$ passes. A random
@@ -3130,7 +3130,7 @@ a standard Gaussian or a Rademacher vector with independent entries $\pm1$ of
 equal probability,*
 
 $$
-\operatorname{tr}(\mathbf M) = \mathbb{E}\!\left[\boldsymbol{\epsilon}^\top \mathbf M \boldsymbol{\epsilon}\right].
+\mathrm{tr}(\mathbf M) = \mathbb{E}\!\left[\boldsymbol{\epsilon}^\top \mathbf M \boldsymbol{\epsilon}\right].
 $$
 
 <p align="right">(38.3.11)</p>
@@ -3138,9 +3138,9 @@ $$
 <a id="eq_mdl-ode-hutchinson" name="eq_mdl-ode-hutchinson"></a>
 
 **Proof.** $\mathbb{E}[\boldsymbol\epsilon^\top \mathbf M\boldsymbol\epsilon]
-=\mathbb{E}[\operatorname{tr}(\mathbf M\boldsymbol\epsilon\boldsymbol\epsilon^\top)]
-=\operatorname{tr}(\mathbf M\,\mathbb{E}[\boldsymbol\epsilon\boldsymbol\epsilon^\top])
-=\operatorname{tr}(\mathbf M)$, by the cyclic property of the trace and its
+=\mathbb{E}[\mathrm{tr}(\mathbf M\boldsymbol\epsilon\boldsymbol\epsilon^\top)]
+=\mathrm{tr}(\mathbf M\,\mathbb{E}[\boldsymbol\epsilon\boldsymbol\epsilon^\top])
+=\mathrm{tr}(\mathbf M)$, by the cyclic property of the trace and its
 linearity, which lets it commute with the expectation. $\blacksquare$
 
 The estimator touches $\mathbf J$ only through $\boldsymbol\epsilon^\top \mathbf J$, one
@@ -3234,7 +3234,7 @@ high dimension resembles is the subject of Exercise
 [Variance of the Hutchinson estimator](#ex_mdl-odes-solvers-hutchinson-variance).
 
 A likelihood needs more than one trace. It needs the integral
-$\int_0^T\operatorname{tr}\mathbf J\,dt$ along a trajectory, one estimate
+$\int_0^T\mathrm{tr}\mathbf J\,dt$ along a trajectory, one estimate
 per solver step, and the probes can be supplied in two ways: one probe held
 for the whole solve, or a fresh one at every step. What should we expect? A
 held probe sees the sum $\sum_nh\,\mathbf J(\mathbf x_n)$ as one matrix and
@@ -3315,7 +3315,7 @@ $\nabla\ell(\mathbf{x}(T))$; backpropagation through Euler is exact for the
 program and within $O(h)$ of this gradient. Re-integrating the state
 backward saves memory but amplifies a stored error by $e^{\lambda T}$ for a
 mode that decays at rate $\lambda$. Along a trajectory
-$\tfrac{d}{dt}\log p_t=-\operatorname{tr}\mathbf J$, a trace where a
+$\tfrac{d}{dt}\log p_t=-\mathrm{tr}\mathbf J$, a trace where a
 discrete flow needs a determinant. Hutchinson's estimator obtains the trace
 from one vector--Jacobian product per probe, without bias but with noise
 that training averages out and a single likelihood does not.
@@ -3429,22 +3429,22 @@ that training averages out and a single likelihood does not.
 
        $$
        \log\det(\mathbf{I} + \mathbf J_{\mathbf{g}})
-       = \sum_{k=1}^\infty \frac{(-1)^{k+1}}{k}\operatorname{tr}\big(\mathbf J_{\mathbf{g}}^k\big).
+       = \sum_{k=1}^\infty \frac{(-1)^{k+1}}{k}\mathrm{tr}\big(\mathbf J_{\mathbf{g}}^k\big).
        $$
 
     1. An Euler step has $\mathbf{g}=h\mathbf{f}$ and $\mathbf J_{\mathbf{g}}=h\mathbf J$.
-       Compare $\log\det(\mathbf{I}+h\mathbf J)$ with the term $h\operatorname{tr}\mathbf J$
+       Compare $\log\det(\mathbf{I}+h\mathbf J)$ with the term $h\mathrm{tr}\mathbf J$
        that [Eq. 38.3.9](#eq_mdl-ode-cnf-likelihood) accumulates per step. How
        large is the difference per step, and how large is it in total over
        $T/h$ steps?
     1. The Hutchinson estimator [Eq. 38.3.11](#eq_mdl-ode-hutchinson) estimates
-       $\operatorname{tr}(\mathbf J_{\mathbf{g}}^k)$ by
+       $\mathrm{tr}(\mathbf J_{\mathbf{g}}^k)$ by
        $\boldsymbol{\epsilon}^\top \mathbf J_{\mathbf{g}}^k\boldsymbol{\epsilon}$.
        How many vector--Jacobian products per probe does the series
        truncated after $K$ terms cost?
 
 1. <a id="ex_mdl-odes-solvers-hutchinson-variance" name="ex_mdl-odes-solvers-hutchinson-variance"></a>[code] **Variance of the Hutchinson estimator.** ● The estimator
-   [Eq. 38.3.11](#eq_mdl-ode-hutchinson) estimates $\operatorname{tr}\mathbf M$ by
+   [Eq. 38.3.11](#eq_mdl-ode-hutchinson) estimates $\mathrm{tr}\mathbf M$ by
    $\boldsymbol{\epsilon}^\top \mathbf M\boldsymbol{\epsilon}$ for a single probe
    $\boldsymbol{\epsilon}$. Let $\mathbf S=(\mathbf M+\mathbf M^\top)/2$, so that
    $\boldsymbol{\epsilon}^\top \mathbf M\boldsymbol{\epsilon}=\boldsymbol{\epsilon}^\top \mathbf S\boldsymbol{\epsilon}$.
@@ -3462,7 +3462,7 @@ that training averages out and a single likelihood does not.
     1. In a CNF, $\mathbf M$ is the Jacobian $\partial\mathbf{f}/\partial\mathbf{x}$
        in dimension $d$. Suppose that all entries have comparable magnitude.
        How does the relative standard error
-       $\sqrt{\textrm{Var}}/|\operatorname{tr}\mathbf M|$ of one probe scale
+       $\sqrt{\textrm{Var}}/|\mathrm{tr}\mathbf M|$ of one probe scale
        with $d$ when the diagonal entries share one sign, and when their
        signs are random?
     1. In training, each of the $B$ points of a minibatch has its own
@@ -3522,12 +3522,12 @@ that training averages out and a single likelihood does not.
        with respect to $\mathbf{x}_0$ to obtain the variational equation
        $\dot{\mathbf M}=\mathbf J(\mathbf{x}(t),t)\,\mathbf M$ with $\mathbf M(0)=\mathbf{I}$.
     1. Prove Jacobi's formula
-       $\tfrac{d}{dt}\det \mathbf M=\operatorname{tr}(\mathbf M^{-1}\dot{\mathbf M})\det \mathbf M$ for
+       $\tfrac{d}{dt}\det \mathbf M=\mathrm{tr}(\mathbf M^{-1}\dot{\mathbf M})\det \mathbf M$ for
        invertible $\mathbf M(t)$. *Hint: write
        $\det \mathbf M(t+h)=\det \mathbf M(t)\,\det\big(\mathbf{I}+h\mathbf M^{-1}\dot{\mathbf M}+O(h^2)\big)$
        and use the Lemma.*
     1. Conclude that
-       $\log|\det D\Phi_T(\mathbf{x}_0)|=\int_0^T\operatorname{tr}\mathbf J(\mathbf{x}(t),t)\,dt$,
+       $\log|\det D\Phi_T(\mathbf{x}_0)|=\int_0^T\mathrm{tr}\mathbf J(\mathbf{x}(t),t)\,dt$,
        and derive [Eq. 38.3.9](#eq_mdl-ode-cnf-likelihood) from the discrete
        change of variables [Eq. 38.3.7](#eq_mdl-ode-discrete-cov) applied to the
        bijection $\Phi_T$. For a linear field the result is the
@@ -6927,7 +6927,7 @@ Implicit score matching has two limits. The proof needs the boundary term to
 vanish. For data on a bounded interval it does not, and the implicit
 objective then picks the wrong field. The second
 limit is cost. The divergence is the trace of the Jacobian,
-$\nabla \cdot \mathbf{s}_{\boldsymbol{\theta}} = \operatorname{tr}\, (\partial \mathbf{s}_{\boldsymbol{\theta}} / \partial \mathbf{x})$.
+$\nabla \cdot \mathbf{s}_{\boldsymbol{\theta}} = \mathrm{tr}\, (\partial \mathbf{s}_{\boldsymbol{\theta}} / \partial \mathbf{x})$.
 Computing it exactly takes one reverse-mode pass per row of the Jacobian, $d$
 passes in all, and $d$ is in the millions for images. Hutchinson's estimator
 ([Continuous Normalizing Flows](#sec_mdl-continuous-normalizing-flows)) replaces the trace by one
@@ -8260,7 +8260,7 @@ follows densities that curve more sharply than any noised density can.
     1. The text obtains the floor [Eq. 38.6.7](#eq_mdl-dsm-floor), the Bayes risk
        of the regression, from the lemma with $\mathbf{v} = \mathbf{0}$. Use
        Tweedie's formula [Eq. 38.6.6](#eq_mdl-tweedie) to show that it also equals
-       $\mathbb{E}\, \operatorname{tr} \textrm{Cov}[\mathbf{x} \mid \tilde{\mathbf{x}}] / \sigma^4$,
+       $\mathbb{E}\, \mathrm{tr} \textrm{Cov}[\mathbf{x} \mid \tilde{\mathbf{x}}] / \sigma^4$,
        and check that the two expressions agree for
        $\mathbf{x} \sim \mathcal{N}(\mathbf{0}, v \mathbf{I})$. What does the
        floor do as $\sigma \to 0$ for data with a smooth density, and what
@@ -8872,7 +8872,7 @@ Three properties can be read off [Eq. 38.7.6](#eq_mdl-two-point-velocity), and
   mean square $a^2 + 1 = 5$. Of this,
   $C = \mathbb{E}_t \mathbb{E}_x \textrm{Var}(x_0 \mid x_t)/t^2 \approx 2.0$
   is floor, with
-  $\textrm{Var}(x_0 \mid x_t = x) = a^2 \operatorname{sech}^2\big((1 - t)\, a x/t^2\big)$,
+  $\textrm{Var}(x_0 \mid x_t = x) = a^2 \mathrm{sech}^2\big((1 - t)\, a x/t^2\big)$,
   and the remaining $3.0$ is the mean square of the marginal velocity.
   Nearly all of $C$ comes from $t > 0.5$, where the two blobs overlap and a
   position does not tell which point its particle is bound for. Below
@@ -9331,7 +9331,7 @@ that follow go beyond the proposition.
 
 For the two points the conclusion can be verified directly. A flow in one
 dimension preserves order, so one round pairs each noise point $\epsilon$
-with $a \operatorname{sign}(\epsilon)$ (Exercise
+with $a \mathrm{sign}(\epsilon)$ (Exercise
 [One reflow round on two points](#ex_mdl-flow-matching-transport-reflow-two-points)). This pairing
 costs $a^2 - 2a\sqrt{2/\pi} + 1 = 1.81$ against $a^2 + 1 = 5$ for the
 independent one, and its segments never cross, so the second round has
@@ -9884,7 +9884,7 @@ data.
        times?
     1. The floor is
        $C = \mathbb{E}_t \mathbb{E}_x \textrm{Var}(x_0 \mid x_t)/t^2$ with
-       $\textrm{Var}(x_0 \mid x_t = x) = a^2 \operatorname{sech}^2\big((1 - t)\, a x/t^2\big)$.
+       $\textrm{Var}(x_0 \mid x_t = x) = a^2 \mathrm{sech}^2\big((1 - t)\, a x/t^2\big)$.
        Show that $C \le a^2 + 1$. Then explain why the times near $t = 0$
        contribute almost nothing to $C$ although the conditional velocity
        $(x - x_0)/t$ is unbounded there. Use the fact that the density of
@@ -9911,12 +9911,12 @@ data.
     1. Using the order-preservation proposition of
        [Order Preservation on the Line](#subsec_mdl-flow-order) and symmetry, show that
        the flow map from $t = 1$ to $t = 0$ is
-       $\epsilon \mapsto a \operatorname{sign}(\epsilon)$, so one reflow
+       $\epsilon \mapsto a \mathrm{sign}(\epsilon)$, so one reflow
        round produces the sorted pairing.
     1. Show that its cost is $a^2 - 2a\sqrt{2/\pi} + 1$, about $1.81$ for
        $a = 2$, against $a^2 + 1 = 5$ for the independent pairing, and
        explain why this cost is $W_2^2$.
-    1. Show that the reflowed segments $(1 - t)\, a \operatorname{sign}(\epsilon) + t\, \epsilon$
+    1. Show that the reflowed segments $(1 - t)\, a \mathrm{sign}(\epsilon) + t\, \epsilon$
        never cross, so that the floor of the second round is $C = 0$, and
        write down its field. Is one Euler step of it exact?
     1. Integrate the closed-form field with RK4 from $20{,}000$ Gaussian

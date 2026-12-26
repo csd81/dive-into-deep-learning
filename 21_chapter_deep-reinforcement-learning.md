@@ -1969,7 +1969,7 @@ Trust regions and the fixed-reference penalty both use KL divergence, in differe
 
 > **Two uses of KL divergence.** A **trust region** ([Section 15.2](#sec_ppo)) measures divergence from the *previous iterate*. It limits each update and protects a local approximation, and its reference moves after every update. A **fixed-reference penalty** (this section) is part of the objective and moves the optimum to [Eq. 15.3.3](#eq_kl_optimum). PPO-style fine-tuning of language models uses both: a clipped surrogate relative to the sampling policy for stable updates, and a reward penalty relative to the frozen initial model to control the final policy (Ouyang, 2022).
 
-The closed form shows where a trust region alone leads. Suppose every update solves its trust-region problem exactly, with a weight $\tilde{\beta}$ on the divergence from the previous iterate, $\pi_{k+1} = \operatorname{argmax}_\pi \mathbb{E}_\pi[r] - \tilde{\beta} D_{\textrm{KL}}(\pi \Vert \pi_k)$, starting from $\pi_0 = \pi_{\textrm{ref}}$. By the proposition each step multiplies the policy by $e^{r/\tilde{\beta}}$, so after $k$ steps
+The closed form shows where a trust region alone leads. Suppose every update solves its trust-region problem exactly, with a weight $\tilde{\beta}$ on the divergence from the previous iterate, $\pi_{k+1} = \mathrm{argmax}_\pi \mathbb{E}_\pi[r] - \tilde{\beta} D_{\textrm{KL}}(\pi \Vert \pi_k)$, starting from $\pi_0 = \pi_{\textrm{ref}}$. By the proposition each step multiplies the policy by $e^{r/\tilde{\beta}}$, so after $k$ steps
 
 $$\pi_k(a) = \frac{\pi_{\textrm{ref}}(a)\, e^{k\, r(a)/\tilde{\beta}}}{\sum_{a'} \pi_{\textrm{ref}}(a')\, e^{k\, r(a')/\tilde{\beta}}},$$
 
@@ -2193,7 +2193,7 @@ A reward fitted to comparisons is accurate only where the comparisons are. Compa
 1. <a id="ex_regularized-moving-reference" name="ex_regularized-moving-reference"></a>**A moving reference.** ● The trust region of [Section 15.2](#sec_ppo) measures
    divergence from the previous iterate. This section showed that the
    idealized update
-   $\pi_{k+1} = \operatorname{argmax}_\pi\ \mathbb{E}_\pi[r] - \tilde{\beta}\, D_{\textrm{KL}}(\pi \Vert \pi_k)$,
+   $\pi_{k+1} = \mathrm{argmax}_\pi\ \mathbb{E}_\pi[r] - \tilde{\beta}\, D_{\textrm{KL}}(\pi \Vert \pi_k)$,
    started at $\pi_0 = \pi_{\textrm{ref}}$, converges to the argmax.
     1. Now add the fixed-reference penalty of [Eq. 15.3.2](#eq_kl_objective), as
        PPO-style fine-tuning does, so that $\pi_{k+1}$ maximizes
@@ -3069,7 +3069,7 @@ $$
 
 Each term of the sum corrects the Gaussian log-density for the compression of one coordinate. [Figure: The squashed Gaussian](#fig_rl_squashed_density) shows the effect for one mean and spread. Near $a = 2$ the squash packs the whole upper tail of $u$ into a short interval of actions, so the density rises there. Without the correction the expression misses this compression and integrates to $1.13$ instead of $1$.
 
-![The squashed Gaussian. (a) The density of $u \sim \mathcal{N}(0.7, 0.8^2)$. (b) The density of the action $a = 2\tanh u$. With the Jacobian term of Eq. 15.5.5 the density integrates to 1 and rises near $a = 2$, where the squash compresses the upper tail of $u$ into a short interval. Without it, the expression is the Gaussian density read at $\operatorname{arctanh}(a/2)$, which integrates to 1.13 and misses that pile-up.](img/mdl-rl-squashed-density.svg)
+![The squashed Gaussian. (a) The density of $u \sim \mathcal{N}(0.7, 0.8^2)$. (b) The density of the action $a = 2\tanh u$. With the Jacobian term of Eq. 15.5.5 the density integrates to 1 and rises near $a = 2$, where the squash compresses the upper tail of $u$ into a short interval. Without it, the expression is the Gaussian density read at $\mathrm{arctanh}(a/2)$, which integrates to 1.13 and misses that pile-up.](img/mdl-rl-squashed-density.svg)
 
 <a id="fig_rl_squashed_density" name="fig_rl_squashed_density"></a>
 
@@ -3141,7 +3141,7 @@ Inside `log_prob_u` the Gaussian and Jacobian terms are summed over the action c
 The direct form `log(1 - tanh(u)**2)` subtracts two nearly equal numbers once $\tanh u$ is close to $1$, and it fails when float32 rounds $\tanh u$ to exactly $1$. Since $1 - \tanh^2 u = 4 e^{-2u} / (1 + e^{-2u})^2$, taking logarithms gives
 
 $$
-\log\big(1 - \tanh^2 u\big) = 2\, \big( \log 2 - u - \operatorname{softplus}(-2u) \big),
+\log\big(1 - \tanh^2 u\big) = 2\, \big( \log 2 - u - \mathrm{softplus}(-2u) \big),
 $$
 
 <p align="right">(15.5.6)</p>
@@ -3187,7 +3187,7 @@ for m, s in ((0.0, 0.5), (0.7, 0.8)):
           f'log-det, {wo:.3f} without')
 ```
 
-With the correction the density integrates to $1.000000$ at both settings; without it the integrals are $1.65$ and $1.13$. This error would barely change the return on Pendulum while making every reported entropy wrong, and the check finds it without any training. The grid stops $10^{-6}$ short of $\pm c$, where $\operatorname{arctanh}$ is infinite, which is why the check uses moderate $\sigma$.
+With the correction the density integrates to $1.000000$ at both settings; without it the integrals are $1.65$ and $1.13$. This error would barely change the return on Pendulum while making every reported entropy wrong, and the check finds it without any training. The grid stops $10^{-6}$ short of $\pm c$, where $\mathrm{arctanh}$ is infinite, which is why the check uses moderate $\sigma$.
 
 ### The Algorithm <a id="the-algorithm" name="the-algorithm"></a>
 
@@ -3979,7 +3979,7 @@ print(f'angle error {abs(angle(pred[0]) - angle(buffer.next_obs[i])):.3f} '
       f'degrees')
 ```
 
-At step 100 the pendulum is at $\vartheta = \operatorname{atan2}(-0.3394, -0.9407) = -2.795$ radians, about $160$ degrees from upright, and it swings at $5.69$ radians per second while the torque is nearly zero. The reward is $-(2.795^2 + 0.1 \cdot 5.690^2 + 0.001 \cdot 0.08^2) = -11.05$, as printed. In the 0.05 seconds of one step the angle moves to $\operatorname{atan2}(-0.5789, -0.8154) = -144.6$ degrees, about $5.6 \times 0.05 = 0.28$ radians or 16 degrees, and the model predicts this move to within a fraction of a degree. Its reward is off by less than three tenths. One step is easy: it is a small correction of a state the model has just been shown.
+At step 100 the pendulum is at $\vartheta = \mathrm{atan2}(-0.3394, -0.9407) = -2.795$ radians, about $160$ degrees from upright, and it swings at $5.69$ radians per second while the torque is nearly zero. The reward is $-(2.795^2 + 0.1 \cdot 5.690^2 + 0.001 \cdot 0.08^2) = -11.05$, as printed. In the 0.05 seconds of one step the angle moves to $\mathrm{atan2}(-0.5789, -0.8154) = -144.6$ degrees, about $5.6 \times 0.05 = 0.28$ radians or 16 degrees, and the model predicts this move to within a fraction of a degree. Its reward is off by less than three tenths. One step is easy: it is a small correction of a state the model has just been shown.
 
 #### Compounding Error <a id="compounding-error" name="compounding-error"></a>
 
@@ -4384,8 +4384,8 @@ A transition records how the environment moves, and a network fitted to transiti
        5,000 transitions of random actions; let the pole's angle and the cart's
        position decide termination by CartPole's known rule.
     1. Train the DQN of [Section 15.4](#sec_dqn) for 10,000 steps and act greedily in
-       two ways: by $\operatorname{argmax}_a Q(s, a)$, and by the one-step
-       lookahead $\operatorname{argmax}_a \big[\hat r(s, a) + \gamma \max_{a'} Q(\hat s'(s, a), a')\big]$.
+       two ways: by $\mathrm{argmax}_a Q(s, a)$, and by the one-step
+       lookahead $\mathrm{argmax}_a \big[\hat r(s, a) + \gamma \max_{a'} Q(\hat s'(s, a), a')\big]$.
        Compare the returns over 20 episodes for five seeds.
     1. Repeat after 40,000 steps of training. When does the lookahead help,
        and when do the model's errors outweigh what it adds?
@@ -4852,14 +4852,14 @@ Offline reinforcement learning learns a policy from a fixed log, which only off-
        $r(a^*) - r(\hat{a})$, for $n_2 \in \{1, 5, 20\}$. How does the
        answer depend on $n_1$?
     1. The lower-confidence-bound rule of the text selects
-       $\hat{a} = \operatorname{argmax}_a \hat{r}(a) - b(a)$ with
+       $\hat{a} = \mathrm{argmax}_a \hat{r}(a) - b(a)$ with
        $b(a) = \sqrt{\log(2K/q) / (2 n(a))}$. Assume that every arm
        has at least one pull. Use Hoeffding's inequality, as stated in
        exercise [Logarithmic regret of UCB](20_chapter_reinforcement-learning.md#ex_qlearning-ucb-logarithmic-regret) of
        [Section 14.4](20_chapter_reinforcement-learning.md#sec_exploration), and a union bound to show that
        $r(a^*) - r(\hat{a}) \leq 2 b(a^*)$ with probability at least
        $1 - q$.
-    1. The optimistic rule $\operatorname{argmax}_a \hat{r}(a) + b(a)$ has
+    1. The optimistic rule $\mathrm{argmax}_a \hat{r}(a) + b(a)$ has
        the form of the upper-confidence-bound rule. Derive the analogous
        bound for it. On whose count does the bound depend now, and why is
        this dependence harmless online but harmful offline?
@@ -4905,7 +4905,7 @@ Offline reinforcement learning learns a policy from a fixed log, which only off-
    $n(s) = \sum_a n(s, a)$. In a table, one iteration chooses
    $$
    \begin{aligned}
-   \hat{Q}_{k+1} &= \operatorname*{argmin}_Q\; \alpha_{\textrm{c}} \Big( \mathbb{E}_{s \sim \mathcal{D},\, a \sim \mu(\cdot \mid s)}\big[Q(s, a)\big] - \mathbb{E}_{(s, a) \sim \mathcal{D}}\big[Q(s, a)\big] \Big) \\
+   \hat{Q}_{k+1} &= \mathop{\mathrm{argmin}}_Q\; \alpha_{\textrm{c}} \Big( \mathbb{E}_{s \sim \mathcal{D},\, a \sim \mu(\cdot \mid s)}\big[Q(s, a)\big] - \mathbb{E}_{(s, a) \sim \mathcal{D}}\big[Q(s, a)\big] \Big) \\
    &\quad + \frac{1}{2} \mathbb{E}_{(s, a) \sim \mathcal{D}} \Big[ \big( Q(s, a) - \hat{\mathcal{T}} \hat{Q}_k(s, a) \big)^2 \Big],
    \end{aligned}
    $$

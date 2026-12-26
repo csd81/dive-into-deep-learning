@@ -1783,7 +1783,7 @@ lose are the instructive ones.
 Our first kernel is RMSNorm, the normalization of
 [Section 11.1](17_chapter_transformers.md#sec_transformer-block): every row $\mathbf{x}$ of $d$ numbers is
 divided by the root of its mean square and multiplied by a vector of gains,
-$\mathbf{y} = \boldsymbol{\gamma} \odot \mathbf{x} / \sqrt{\operatorname{mean}(\mathbf{x}^2) + \epsilon}$.
+$\mathbf{y} = \boldsymbol{\gamma} \odot \mathbf{x} / \sqrt{\mathrm{mean}(\mathbf{x}^2) + \epsilon}$.
 It is the simplest kernel that still has something to fuse, a reduction over
 the row followed by an elementwise operation that uses its result. One
 program takes one row.

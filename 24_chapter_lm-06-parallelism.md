@@ -162,7 +162,7 @@ The two clocks answer different questions. A duration measured with `t_mono` is 
 
 Alignment uses a synchronization event to tie the clocks together. At the start of the job and again every few minutes, all ranks execute a barrier on a small side communicator and record both timestamps as a log line. Let `M_r` be rank `r`'s monotonic time and `W_r` its wall time at the same event, and let rank 0's monotonic clock be the reference. The offset of rank `r`'s monotonic clock is estimated by
 
-$$\hat{o}_r = \operatorname{median}_{\text{sync}} \left( M_r - M_0 \right), \qquad \hat{o}_0 = 0,$$
+$$\hat{o}_r = \mathrm{median}_{\text{sync}} \left( M_r - M_0 \right), \qquad \hat{o}_0 = 0,$$
 
 and every later monotonic timestamp of rank `r` is reported as `t_mono - ô_r`, a time in rank 0's frame. The median runs over the synchronization events seen so far, so one slow barrier does not move the estimate. The error in `ô_r` is the spread of the barrier's arrival times across ranks, microseconds on a fast fabric and a few milliseconds on a slow one, which is smaller than the step times this chapter measures. Between synchronization events the two clocks' crystals drift relative to each other, so a long run re-synchronizes rather than trusting one estimate for an hour; the wall-clock difference `W_r - W_0` at the same events is reported beside the monotonic offset as a check, because it is what shows a stepped wall clock and what grows when the time service is not keeping the nodes together.
 

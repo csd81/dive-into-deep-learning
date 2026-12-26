@@ -659,7 +659,7 @@ scores
    singular values of $\mathbf X$ ([Section 33.5](30_chapter_mdl-linear-algebra.md#sec_mdl-svd-low-rank)). For the
    upper bound, split the singular values evenly between the factors of the
    SVD $\mathbf X=\mathbf U\boldsymbol\Sigma\mathbf V^\top$. For the lower
-   bound, write $\|\mathbf X\|_*=\operatorname{tr}(\mathbf U^\top\mathbf X
+   bound, write $\|\mathbf X\|_*=\mathrm{tr}(\mathbf U^\top\mathbf X
    \mathbf V)$ and apply the Cauchy--Schwarz inequality to
    $\langle\mathbf U^\top\mathbf P,\mathbf V^\top\mathbf Q\rangle_F$. What
    does this say about the rank of the matrices that the regularized objective
@@ -710,7 +710,7 @@ user.
 The observation mask is applied to the output error:
 
 $$
-\underset{\theta}{\operatorname{minimize}}\quad
+\underset{\theta}{\mathrm{minimize}}\quad
 \sum_{i=1}^n\sum_{u=1}^m
 M_{ui}\big(R_{ui}-h_\theta(\mathbf x_i)_u\big)^2
 +\lambda\big(\|\mathbf W\|_F^2+\|\mathbf V\|_F^2\big).
@@ -1164,13 +1164,13 @@ class PRDataset(torch.utils.data.Dataset):
 For each user $u$, the final observed item $g_u$ is held out and ranked within an evaluation candidate set $C_u$ that contains $g_u$ and items not observed in the training history. The candidate set is part of the protocol: ranking against every item and ranking against a sampled subset generally produce different values. The hit rate at cutoff $\ell$ is
 
 $$
-\operatorname{Hit}@\ell = \frac{1}{|\mathcal{U}|}\sum_{u\in\mathcal{U}}\mathbf{1}\{\operatorname{rank}_u(g_u)\leq\ell\}.
+\mathrm{Hit}@\ell = \frac{1}{|\mathcal{U}|}\sum_{u\in\mathcal{U}}\mathbf{1}\{\mathrm{rank}_u(g_u)\leq\ell\}.
 $$
 
 It records whether the held-out item appears among the first $\ell$ candidates, then averages over users. The corresponding per-user AUC is the fraction of other candidates scored below the held-out item:
 
 $$
-\operatorname{AUC}=\frac{1}{|\mathcal{U}|}\sum_{u\in\mathcal{U}}\frac{1}{|C_u|-1}\sum_{j\in C_u\setminus\{g_u\}}\mathbf{1}\{\hat y_{u g_u}>\hat y_{uj}\}.
+\mathrm{AUC}=\frac{1}{|\mathcal{U}|}\sum_{u\in\mathcal{U}}\frac{1}{|C_u|-1}\sum_{j\in C_u\setminus\{g_u\}}\mathbf{1}\{\hat y_{u g_u}>\hat y_{uj}\}.
 $$
 
 The formula assigns no credit to ties; a protocol that awards half credit must say so explicitly. Hit rate and AUC answer different questions, and neither corrects for the fact that a held-out click reflects both exposure and preference.
@@ -1326,7 +1326,7 @@ train_ranking(net, train_iter, test_iter, loss, optimizer, None, num_users,
    the user. Report its hit rate and AUC next to those of NeuMF. How much of
    NeuMF's AUC above 0.5 does popularity alone account for?
 1. Show that the GMF branch alone, with readout $\mathbf h$, computes
-   $\mathbf p_u^\top\operatorname{diag}(\mathbf h)\,\mathbf q_i$ and therefore
+   $\mathbf p_u^\top\mathrm{diag}(\mathbf h)\,\mathbf q_i$ and therefore
    represents exactly the scores of a dot-product model with $k$ factors.
    Then show that if the MLP branch has no activation functions, its
    contribution to the score has the form $f(u)+g(i)$, and that $f(u)$

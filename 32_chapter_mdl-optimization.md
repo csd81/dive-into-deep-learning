@@ -1380,12 +1380,12 @@ what changes when gradients are noisy
     1. Let the parameter be a matrix whose gradient $\mathbf{G}$ has reduced
        SVD $\mathbf{G} = \mathbf{U}\, \mathrm{diag}(\sigma_i)\, \mathbf{V}^\top$,
        let the directional slope of $\mathbf{D}$ be
-       $\operatorname{tr}(\mathbf{G}^\top \mathbf{D})$, and measure length by
+       $\mathrm{tr}(\mathbf{G}^\top \mathbf{D})$, and measure length by
        the spectral norm $\|\mathbf{D}\|_2$. Show that the minimal slope over
        $\|\mathbf{D}\|_2 \le 1$ is $-\sum_i \sigma_i$, attained at
        $\mathbf{D} = -\mathbf{U} \mathbf{V}^\top$—the polar factor that Muon
        applies to its momentum matrix ([Section 9.6](15_chapter_optimization.md#sec_muon)). Writing
-       $\operatorname{tr}(\mathbf{G}^\top \mathbf{D}) = \sum_i \sigma_i\, \mathbf{u}_i^\top \mathbf{D}\, \mathbf{v}_i$
+       $\mathrm{tr}(\mathbf{G}^\top \mathbf{D}) = \sum_i \sigma_i\, \mathbf{u}_i^\top \mathbf{D}\, \mathbf{v}_i$
        is a helpful first step. This is the steepest-descent perspective of
        Bernstein & Newhouse (2024).
 
@@ -4045,7 +4045,7 @@ power*. That noise power depends on how widely individual example gradients
 scatter around their mean, as measured by their covariance matrix.
 
 **Proposition (minibatch gradients are unbiased with noise power
-$\operatorname{tr}\boldsymbol{\Sigma}/b$).** *Fix $\mathbf{x}$ and let*
+$\mathrm{tr}\boldsymbol{\Sigma}/b$).** *Fix $\mathbf{x}$ and let*
 
 $$
 \boldsymbol{\Sigma} = \frac{1}{n} \sum_{i=1}^n \big(\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x})\big)\big(\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x})\big)^\top
@@ -4057,7 +4057,7 @@ indices of $\mathcal{B}$ are independent and uniform on $\{1, \ldots, n\}$, then
 $$
 \mathbb{E}\big[\hat{\mathbf{g}}_b(\mathbf{x})\big] = \nabla f(\mathbf{x}),
 \qquad
-\mathbb{E}\big[\|\hat{\mathbf{g}}_b(\mathbf{x}) - \nabla f(\mathbf{x})\|^2\big] = \frac{\operatorname{tr} \boldsymbol{\Sigma}}{b}.
+\mathbb{E}\big[\|\hat{\mathbf{g}}_b(\mathbf{x}) - \nabla f(\mathbf{x})\|^2\big] = \frac{\mathrm{tr} \boldsymbol{\Sigma}}{b}.
 $$
 
 <p align="right">(35.4.2)</p>
@@ -4085,7 +4085,7 @@ decays only like $1/\sqrt{b}$: cutting the gradient noise in ten requires a
 hundred times as many examples per step. Meanwhile, the true gradient signal
 has squared norm $\|\nabla f\|^2$ regardless of batch size. Signal and noise
 have equal power at the batch size
-$b_{\textrm{noise}} = \operatorname{tr}\boldsymbol{\Sigma}/\|\nabla f\|^2$,
+$b_{\textrm{noise}} = \mathrm{tr}\boldsymbol{\Sigma}/\|\nabla f\|^2$,
 which the main text calls the *gradient-noise scale* ([Section 9.8](15_chapter_optimization.md#sec_batch_size));
 exercise [Noise scale and critical batch size](#ex_mdl-gradient-based-optimization-use-eqref-eq-mdl) derives
 its curvature-weighted counterpart.
@@ -4128,10 +4128,10 @@ def example_grads(x, A, y, reg):
 ```
 
 Since the proposition is exact, simulation serves mainly as a sanity check and
-to show the actual scale of $\operatorname{tr}\boldsymbol{\Sigma}$ on this
+to show the actual scale of $\mathrm{tr}\boldsymbol{\Sigma}$ on this
 problem. Below, we evaluate $10{,}000$ random minibatches of each size at
 $\mathbf{x} = \mathbf{0}$ and compare the empirical error against
-$\operatorname{tr}\boldsymbol{\Sigma}/b$.
+$\mathrm{tr}\boldsymbol{\Sigma}/b$.
 
 <a id="gradient-based-optimization-sgd-variance" name="gradient-based-optimization-sgd-variance"></a>
 
@@ -4147,9 +4147,9 @@ for b in [1, 4, 16, 64]:
           f'ratio {err * b / tr_sigma:.3f}')
 ```
 
-The single-example noise power $\operatorname{tr}\boldsymbol{\Sigma}$ is about
+The single-example noise power $\mathrm{tr}\boldsymbol{\Sigma}$ is about
 $1.1$, and across all four batch sizes the measured error matches
-$\operatorname{tr}\boldsymbol{\Sigma}/b$ to within a few percent of sampling
+$\mathrm{tr}\boldsymbol{\Sigma}/b$ to within a few percent of sampling
 fluctuation. Knowing the noise of a single step, we can now ask what that noise
 does over an entire optimization run.
 
@@ -4248,9 +4248,9 @@ with its own eigenvalue $\lambda_i$ and noise variance $\sigma_i^2$. The total
 expected loss floor is therefore the sum
 $\sum_i \eta\sigma_i^2/(2(2 - \eta\lambda_i))$. Because the $\sigma_i^2$ are
 the diagonal entries of $\boldsymbol{\Sigma}/b$ in the eigenbasis, they sum to
-$\operatorname{tr}\boldsymbol{\Sigma}/b$. Whenever every $\eta\lambda_i \ll 1$,
+$\mathrm{tr}\boldsymbol{\Sigma}/b$. Whenever every $\eta\lambda_i \ll 1$,
 the total loss floor simplifies to approximately
-$\eta\operatorname{tr}\boldsymbol{\Sigma}/(4b)$, which depends on the step size
+$\eta\mathrm{tr}\boldsymbol{\Sigma}/(4b)$, which depends on the step size
 and batch size only through their ratio $\eta/b$. Halving the step size and
 doubling the batch size therefore lower the floor by the same factor—the
 coupling behind the large-batch learning-rate rules in
@@ -4712,7 +4712,7 @@ $$
 In words, the stochastic gradient is unbiased and its noise power is uniformly
 bounded by $\sigma^2$. By [Eq. 35.4.2](#eq_mdl-opt-variance), a minibatch gradient
 satisfies both assumptions with
-$\sigma^2 = \sup_{\mathbf{x}} \operatorname{tr}\boldsymbol{\Sigma}(\mathbf{x})/b$,
+$\sigma^2 = \sup_{\mathbf{x}} \mathrm{tr}\boldsymbol{\Sigma}(\mathbf{x})/b$,
 provided that supremum is finite. It is finite for the bounded $\tanh$ model
 below, though it is infinite for least squares on all of $\mathbb{R}^d$, where
 the gradient noise grows with the distance from the minimizer.
@@ -5098,7 +5098,7 @@ gradients it has observed.
 ### Summary <a id="summary-4" name="summary-4"></a>
 
 A minibatch gradient of size $b$ is an unbiased estimator of $\nabla f$ whose
-noise power is $\operatorname{tr}\boldsymbol{\Sigma}/b$. On a quadratic, a
+noise power is $\mathrm{tr}\boldsymbol{\Sigma}/b$. On a quadratic, a
 fixed step size $\eta$ drives the second moment of each coordinate
 geometrically at rate $(1 - \eta\lambda)^2$ onto the noise floor
 $\eta\sigma^2/(\lambda(2 - \eta\lambda))$, and the per-coordinate loss floors
@@ -5136,7 +5136,7 @@ to converge linearly on strongly convex problems.
        \qquad
        \Delta_{\max} = \frac{\|\mathbf{g}\|^4}{2\,\mathbf{g}^\top \mathbf{H} \mathbf{g}},
        \qquad
-       B_{\textrm{noise}} = \frac{\operatorname{tr}(\mathbf{H} \boldsymbol{\Sigma})}{\mathbf{g}^\top \mathbf{H} \mathbf{g}}.
+       B_{\textrm{noise}} = \frac{\mathrm{tr}(\mathbf{H} \boldsymbol{\Sigma})}{\mathbf{g}^\top \mathbf{H} \mathbf{g}}.
        $$
 
     1. The linear scaling rule of Goyal et al. (2017)
@@ -5144,7 +5144,7 @@ to converge linearly on strongly convex problems.
        batch sizes does this rule follow from $\eta_{\textrm{opt}}(b)$? What
        does a larger batch gain per step once $b \gg B_{\textrm{noise}}$?
     1. For $\mathbf{H}$ proportional to the identity, $B_{\textrm{noise}}$
-       reduces to $B_{\textrm{simple}} = \operatorname{tr}\boldsymbol{\Sigma} / \|\mathbf{g}\|^2$,
+       reduces to $B_{\textrm{simple}} = \mathrm{tr}\boldsymbol{\Sigma} / \|\mathbf{g}\|^2$,
        the gradient-noise scale $b_{\textrm{noise}}$ of the text. Compute
        $B_{\textrm{simple}}$ and $B_{\textrm{noise}}$ for the logistic-regression
        problem of this section at $\mathbf{x} = \mathbf{0}$ and after $5$, $10$,
@@ -5265,7 +5265,7 @@ to converge linearly on strongly convex problems.
        satisfies
        $\mathbb{E}\|\mathbf{x}_{k+1} - \mathbf{x}^\star\|^2 \le (1 - \eta\mu)\,\mathbb{E}\|\mathbf{x}_k - \mathbf{x}^\star\|^2$:
        linear convergence with no floor. What is
-       $\operatorname{tr}\boldsymbol{\Sigma}(\mathbf{x}^\star)$ in this case?
+       $\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{x}^\star)$ in this case?
     1. Check it on least squares with $n = 50$ examples and $d = 100$
        parameters, $\eta = 1/L_{\max}$ and $\mathbf{x}_0 = \mathbf{0}$. The
        iterates stay in the row space of $\mathbf{A}$, where $f$ is strongly
@@ -11518,7 +11518,7 @@ nuclear-norm ball (matrices whose singular values sum to at most a given
 bound) a single projection costs a full SVD. The Frank–Wolfe method
 (Frank & Wolfe, 1956) avoids projection altogether by minimizing a linear
 approximation of the objective over the constraint set instead: it finds
-$\mathbf{s}_k = \operatorname{argmin}_{\mathbf{s} \in C} \nabla f(\mathbf{x}_k)^\top\mathbf{s}$
+$\mathbf{s}_k = \mathrm{argmin}_{\mathbf{s} \in C} \nabla f(\mathbf{x}_k)^\top\mathbf{s}$
 and takes a convex combination
 $\mathbf{x}_{k+1} = (1 - \gamma_k)\mathbf{x}_k + \gamma_k\mathbf{s}_k$
 with step size $\gamma_k = 2/(k + 2)$. On the nuclear-norm ball this linear

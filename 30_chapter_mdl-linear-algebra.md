@@ -286,7 +286,7 @@ This pattern holds in every dimension.
 The multiple of $\mathbf{w}$ closest to $\mathbf{v}$ is*
 
 $$
-\operatorname{proj}_{\mathbf{w}}\mathbf{v}
+\mathrm{proj}_{\mathbf{w}}\mathbf{v}
  = \frac{\mathbf{v}\cdot\mathbf{w}}{\mathbf{w}\cdot\mathbf{w}}\,\mathbf{w},
 $$
 
@@ -294,7 +294,7 @@ $$
 
 <a id="eq_mdl-projection" name="eq_mdl-projection"></a>
 
-*and the residual $\mathbf{r} = \mathbf{v} - \operatorname{proj}_{\mathbf{w}}\mathbf{v}$
+*and the residual $\mathbf{r} = \mathbf{v} - \mathrm{proj}_{\mathbf{w}}\mathbf{v}$
 satisfies $\mathbf{r}\cdot\mathbf{w} = 0$.*
 
 **Proof.** We minimize the squared error as a function of $t$. Expanding the
@@ -317,7 +317,7 @@ $\blacksquare$
 
 For our example, $q(t) = 5t^2 - 10t + 10$, which reaches its minimum value of
 $5$ at $t^\star = 5/5 = 1$, confirming our trial values. We call
-$\operatorname{proj}_{\mathbf{w}}\mathbf{v}$ the *projection*, or *shadow*, of
+$\mathrm{proj}_{\mathbf{w}}\mathbf{v}$ the *projection*, or *shadow*, of
 $\mathbf{v}$ onto $\mathbf{w}$. The projection captures the part of
 $\mathbf{v}$ aligned with $\mathbf{w}$, while the residual captures the part at
 right angles to it. Notice why we required $\mathbf{w} \neq \mathbf{0}$: the
@@ -341,8 +341,8 @@ $$
 
 In any dimension, orthogonal components add in squared length with no cross
 term. Applying this to the decomposition
-$\mathbf{v} = \operatorname{proj}_{\mathbf{w}}\mathbf{v} + \mathbf{r}$ gives
-$\|\mathbf{v}\|^2 = \|\operatorname{proj}_{\mathbf{w}}\mathbf{v}\|^2 + \|\mathbf{r}\|^2$,
+$\mathbf{v} = \mathrm{proj}_{\mathbf{w}}\mathbf{v} + \mathbf{r}$ gives
+$\|\mathbf{v}\|^2 = \|\mathrm{proj}_{\mathbf{w}}\mathbf{v}\|^2 + \|\mathbf{r}\|^2$,
 which is $10 = 5 + 5$ in our example.
 
 We will also need the length of the shadow together with a sign indicating
@@ -396,8 +396,8 @@ and its orthogonal residual $\mathbf{r}$. By Pythagoras' theorem
 
 $$
 \|\mathbf{v}\|^2
- = \|\operatorname{proj}_{\mathbf{w}}\mathbf{v}\|^2 + \|\mathbf{r}\|^2
- \ge \|\operatorname{proj}_{\mathbf{w}}\mathbf{v}\|^2
+ = \|\mathrm{proj}_{\mathbf{w}}\mathbf{v}\|^2 + \|\mathbf{r}\|^2
+ \ge \|\mathrm{proj}_{\mathbf{w}}\mathbf{v}\|^2
  = \frac{(\mathbf{v}\cdot\mathbf{w})^2}{\|\mathbf{w}\|^2}.
 $$
 
@@ -523,7 +523,7 @@ combination* of $\mathbf{v}_1, \ldots, \mathbf{v}_k$. The collection of all
 such combinations is their *span*,
 
 $$
-\operatorname{span}(\mathbf{v}_1, \ldots, \mathbf{v}_k)
+\mathrm{span}(\mathbf{v}_1, \ldots, \mathbf{v}_k)
  = \bigl\{ a_1\mathbf{v}_1 + \cdots + a_k\mathbf{v}_k
    : a_1, \ldots, a_k \in \mathbb{R} \bigr\}.
 $$
@@ -532,7 +532,7 @@ In $\mathbb{R}^2$ ([Figure: Left: the span of a single nonzero vector $\mathbf{v
 vector is the line through the origin along its direction, while the span of
 two vectors not lying on a common line through the origin is the entire plane.
 In our line-fitting problem, the set of all candidate fits is
-$\operatorname{span}(\mathbf{1}, \mathbf{t})$.
+$\mathrm{span}(\mathbf{1}, \mathbf{t})$.
 
 ![Left: the span of a single nonzero vector $\mathbf{v}$ is the set of all its scalar multiples, forming a line through the origin and thus a one-dimensional subspace. Right: two vectors not on a common line through the origin span the whole plane; the dashed parallelogram resolves $\mathbf{x}$ as $2\mathbf{u} + \mathbf{w}$, with unique coordinates because $\mathbf{u}$ and $\mathbf{w}$ are linearly independent.](img/mdl-la-span.svg)
 
@@ -586,7 +586,7 @@ intercept $C$ and the slope $D$.
 
 Let us return to the line fit with concrete measurements
 $\mathbf{y} = (6, 0, 0)$. We want the point $C\mathbf{1} + D\mathbf{t}$ in the
-plane $\operatorname{span}(\mathbf{1}, \mathbf{t})$ closest to $\mathbf{y}$.
+plane $\mathrm{span}(\mathbf{1}, \mathbf{t})$ closest to $\mathbf{y}$.
 When we projected onto a single line, the closest point left a residual
 orthogonal to that line. Projecting onto a plane should leave a residual
 orthogonal to the entire plane, and therefore orthogonal to both $\mathbf{1}$
@@ -708,8 +708,8 @@ $$
 
 As $\mathbf{x}$ varies over all coefficient vectors, $\mathbf{A}\mathbf{x}$
 traces out the span of the columns of $\mathbf{A}$, known as its *column space*
-$\operatorname{col}(\mathbf{A})$. Least squares therefore asks for the point in
-$\operatorname{col}(\mathbf{A})$ closest to $\mathbf{y}$. By our projection
+$\mathrm{col}(\mathbf{A})$. Least squares therefore asks for the point in
+$\mathrm{col}(\mathbf{A})$ closest to $\mathbf{y}$. By our projection
 proposition, that point is the one whose residual $\mathbf{y} - \mathbf{A}\hat{\mathbf{x}}$
 is orthogonal to every column of $\mathbf{A}$. Writing this orthogonality
 condition as $\mathbf{A}^\top(\mathbf{y} - \mathbf{A}\hat{\mathbf{x}}) = \mathbf{0}$
@@ -730,7 +730,7 @@ and $\mathbf{A}^\top\mathbf{y} = (6, 0)$. Whenever the columns of $\mathbf{A}$
 are linearly independent, $\mathbf{A}^\top\mathbf{A}$ is invertible and the
 optimal coefficients $\hat{\mathbf{x}}$ are unique. Even when the columns are
 dependent, the fitted vector $\mathbf{A}\hat{\mathbf{x}}$ remains unique
-because it is still the closest point in $\operatorname{col}(\mathbf{A})$,
+because it is still the closest point in $\mathrm{col}(\mathbf{A})$,
 though more than one coefficient vector $\hat{\mathbf{x}}$ can produce it.
 
 In code, we therefore have two ways to compute the fit $5 - 3t$: solve the
@@ -802,7 +802,7 @@ process the vectors in order: for each $\mathbf{a}_j$, subtract its projections
 [Eq. 33.1.2](#eq_mdl-projection) onto the unit vectors $\mathbf{q}_1, \ldots, \mathbf{q}_{j-1}$
 already constructed, and normalize the remainder to obtain $\mathbf{q}_j$. The
 result is both an orthonormal basis for
-$\operatorname{span}(\mathbf{a}_1, \ldots, \mathbf{a}_k)$ and the *QR
+$\mathrm{span}(\mathbf{a}_1, \ldots, \mathbf{a}_k)$ and the *QR
 factorization* $\mathbf{A} = \mathbf{Q}\mathbf{R}$, where $\mathbf{Q}$ has
 orthonormal columns and $\mathbf{R}$ is upper triangular with positive diagonal
 entries. Linear independence is essential for the factorization, because a
@@ -1403,7 +1403,7 @@ similar pairs where class spread along the boundary normal matters.
        $\boldsymbol{\Delta}$ maximizes $J$.
     1. Using the arrays `X0` and `X1` of t-shirts and trousers from the text,
        compute $\mathbf{C}$ and let
-       $\bar s^2 = \operatorname{tr}(\mathbf{C})/784$ be the average pixel
+       $\bar s^2 = \mathrm{tr}(\mathbf{C})/784$ be the average pixel
        variance. For these images, $\mathbf{C}$ has a condition number of about
        $10^9$ because some border pixels are nearly constant. For
        $\gamma \in \{10^{-4}, 10^{-2}, 1, 10^{2}, 10^{4}\}$, form the
@@ -1745,7 +1745,7 @@ dot product, $-\cos\phi\sin\phi + \sin\phi\cos\phi = 0$. They are orthonormal,
 a condition we wrote in [Section 33.1](#sec_mdl-geometry-linear-algebraic-ops) as
 $\mathbf{R}_\phi^\top\mathbf{R}_\phi = \mathbf{I}$. Setting $\phi = 90^\circ$
 recovers $\mathbf{R}_{90}$, which sends $(3, 2)$ to $(-2, 3)$; both vectors
-have length $\sqrt{13}$. The reflection $\operatorname{diag}(1, -1)$ across
+have length $\sqrt{13}$. The reflection $\mathrm{diag}(1, -1)$ across
 the $x$-axis has orthonormal columns as well.
 
 In any dimension, a square matrix $\mathbf{Q}$ is called *orthogonal* when its
@@ -1756,7 +1756,7 @@ $$
 $$
 
 Two subtleties in this definition are worth flagging. First, columns that are
-merely perpendicular are not enough: $\operatorname{diag}(1, 10)$ has
+merely perpendicular are not enough: $\mathrm{diag}(1, 10)$ has
 perpendicular columns of lengths $1$ and $10$, yet it bends the $90^\circ$
 angle between $(1, 1)$ and $(1, -1)$ into
 $\arccos(-99/101) \approx 169^\circ$
@@ -1796,7 +1796,7 @@ The first column must be a unit vector $(\cos\phi, \sin\phi)$, which leaves
 only two unit vectors perpendicular to it for the second column:
 $\pm(-\sin\phi, \cos\phi)$. The plus sign gives the rotation
 $\mathbf{R}_\phi$. The minus sign gives
-$\mathbf{R}_\phi\operatorname{diag}(1, -1)$, a reflection across the $x$-axis
+$\mathbf{R}_\phi\mathrm{diag}(1, -1)$, a reflection across the $x$-axis
 followed by a rotation, which is itself a reflection across a line through the
 origin. Later, the sign of the determinant will separate rotations from
 reflections at a glance ([Multiplicativity](#subsec_mdl-multiplicativity)).
@@ -1821,7 +1821,7 @@ obscures which axis is actually being summed.
 
 Step back, and notice that every product we have met so far follows the exact
 same pattern. The dot product, the matrix--vector product, the matrix product,
-and the *trace* $\operatorname{tr}(\mathbf{A})$ (the sum of the diagonal
+and the *trace* $\mathrm{tr}(\mathbf{A})$ (the sum of the diagonal
 entries of a square matrix) all read
 
 $$
@@ -1831,7 +1831,7 @@ $$
 \qquad
 (\mathbf{A}\mathbf{B})_{ik} = \sum_j a_{ij} b_{jk},
 \qquad
-\operatorname{tr}(\mathbf{A}) = \sum_i a_{ii}.
+\mathrm{tr}(\mathbf{A}) = \sum_i a_{ii}.
 $$
 
 The trace is new here and will return in [Section 33.3](#sec_mdl-eigendecompositions)
@@ -1862,7 +1862,7 @@ v = np.array([2.0, -1.0])
 ```
 
 Every output matches our hand calculations from earlier, including
-$\operatorname{tr}\mathbf{A} = 1 + 3 = 4$. The attention scores take just one
+$\mathrm{tr}\mathbf{A} = 1 + 3 = 4$. The attention scores take just one
 line in the same notation. Below, we compute them with `einsum`, verify that
 they agree with a batched matrix product against the transposed keys, and
 count the total number of multiply--adds.
@@ -1889,8 +1889,8 @@ $\mathbf{B} \in \mathbb{R}^{n \times m}$, both $\mathbf{A}\mathbf{B}$ and
 $\mathbf{B}\mathbf{A}$ are square, and their traces satisfy
 
 $$
-\operatorname{tr}(\mathbf{A}\mathbf{B}) = a_{ij} b_{ji} = b_{ji} a_{ij}
- = \operatorname{tr}(\mathbf{B}\mathbf{A}).
+\mathrm{tr}(\mathbf{A}\mathbf{B}) = a_{ij} b_{ji} = b_{ji} a_{ij}
+ = \mathrm{tr}(\mathbf{B}\mathbf{A}).
 $$
 
 <p align="right">(33.2.2)</p>
@@ -1903,9 +1903,9 @@ the two factors, even when $\mathbf{A}\mathbf{B} \neq \mathbf{B}\mathbf{A}$
 and even when the two products do not have the same dimensions. One immediate
 consequence will matter when we study eigenvalues: if $\mathbf{V}$ has an
 inverse $\mathbf{V}^{-1}$ ([Inverses](#subsec_mdl-inverses)), then
-$\operatorname{tr}(\mathbf{V}\mathbf{A}\mathbf{V}^{-1}) =
-\operatorname{tr}(\mathbf{A}\mathbf{V}^{-1}\mathbf{V}) =
-\operatorname{tr}(\mathbf{A})$. Because $\mathbf{V}\mathbf{A}\mathbf{V}^{-1}$
+$\mathrm{tr}(\mathbf{V}\mathbf{A}\mathbf{V}^{-1}) =
+\mathrm{tr}(\mathbf{A}\mathbf{V}^{-1}\mathbf{V}) =
+\mathrm{tr}(\mathbf{A})$. Because $\mathbf{V}\mathbf{A}\mathbf{V}^{-1}$
 represents the same linear map $\mathbf{A}$ written in a different coordinate
 system, the trace is an intrinsic property of the map rather than an artifact
 of the coordinates we chose. The determinant will turn out to share this
@@ -1953,7 +1953,7 @@ $(1, -2)$, so both hyperplane tests return zero.
 
 This example illustrates two fundamental subspaces attached to every
 $m \times n$ matrix $\mathbf{A}$. The *column space*, written
-$\operatorname{col}\mathbf{A}$, is the span of the columns of $\mathbf{A}$.
+$\mathrm{col}\mathbf{A}$, is the span of the columns of $\mathbf{A}$.
 Since $\mathbf{A}\mathbf{x}$ is a weighted combination of the columns with
 weights $x_1, \ldots, x_n$, the column space is precisely the set of all
 reachable outputs. The *null space*, also called the *kernel* and written
@@ -1970,7 +1970,7 @@ $\mathbf{A}(\alpha\mathbf{x} + \beta\mathbf{y}) = \alpha\mathbf{A}\mathbf{x} +
 the line $y = 2x$ in the output plane, and the null space is the line through
 $(1, -2)$ in the input plane. (That both live in $\mathbb{R}^2$ is just an
 accident of $\mathbf{B}$ being square; in general, $\ker\mathbf{A} \subseteq
-\mathbb{R}^n$ and $\operatorname{col}\mathbf{A} \subseteq \mathbb{R}^m$.)
+\mathbb{R}^n$ and $\mathrm{col}\mathbf{A} \subseteq \mathbb{R}^m$.)
 
 Three general facts carry straight over from this example:
 
@@ -2000,7 +2000,7 @@ dimension of its column space, or equivalently the maximum number of linearly
 independent columns:
 
 $$
-\operatorname{rank}\mathbf{A} = \dim\operatorname{col}\mathbf{A}.
+\mathrm{rank}\mathbf{A} = \dim\mathrm{col}\mathbf{A}.
 $$
 
 Our matrix $\mathbf{B}$ has rank $1$: its two columns are dependent, and
@@ -2024,7 +2024,7 @@ dimensions crushed to zero always add up to the dimension of the input space.
 **Proposition (rank--nullity).** *For an $m \times n$ matrix $\mathbf{A}$,*
 
 $$
-\operatorname{rank}\mathbf{A} + \dim\ker\mathbf{A} = n.
+\mathrm{rank}\mathbf{A} + \dim\ker\mathbf{A} = n.
 $$
 
 <p align="right">(33.2.3)</p>
@@ -2037,20 +2037,20 @@ $\ker\mathbf{A}$ and extend it to a basis $\mathbf{w}_1, \ldots,
 (That any linearly independent list can be extended to a basis, and that all
 bases of a subspace have the same size, are standard facts we use without
 proof.) The images $\mathbf{A}\mathbf{u}_1, \ldots,
-\mathbf{A}\mathbf{u}_{n-k}$ span $\operatorname{col}\mathbf{A}$, because any
+\mathbf{A}\mathbf{u}_{n-k}$ span $\mathrm{col}\mathbf{A}$, because any
 input $\mathbf{x} \in \mathbb{R}^n$ is a combination of the full basis and
 the $\mathbf{w}_j$ vanish under $\mathbf{A}$. They are also linearly
 independent: if $\sum_i c_i \mathbf{A}\mathbf{u}_i = \mathbf{0}$, then
 $\sum_i c_i \mathbf{u}_i$ lies in $\ker\mathbf{A}$ and can therefore be
 written as a combination of $\mathbf{w}_1, \ldots, \mathbf{w}_k$. Within a
 basis, that is impossible unless every $c_i = 0$. Hence
-$\operatorname{col}\mathbf{A}$ has dimension $n - k$. $\blacksquare$
+$\mathrm{col}\mathbf{A}$ has dimension $n - k$. $\blacksquare$
 
 [Figure: The basis in the proof of rank--nullity](#fig_mdl-la-rank-nullity) shows the basis that the proof builds. Each
 of its $n$ vectors either vanishes under $\mathbf{A}$ or contributes one
 dimension to the column space, and no vector does both.
 
-![The basis in the proof of rank--nullity. The $k$ vectors $\mathbf{w}_1, \ldots, \mathbf{w}_k$ span $\ker\mathbf{A}$ and are sent to $\mathbf{0}$. The $n-k$ vectors $\mathbf{u}_1, \ldots, \mathbf{u}_{n-k}$ complete them to a basis of $\mathbb{R}^n$, and their images form a basis of $\operatorname{col}\mathbf{A}$.](img/mdl-la-rank-nullity.svg)
+![The basis in the proof of rank--nullity. The $k$ vectors $\mathbf{w}_1, \ldots, \mathbf{w}_k$ span $\ker\mathbf{A}$ and are sent to $\mathbf{0}$. The $n-k$ vectors $\mathbf{u}_1, \ldots, \mathbf{u}_{n-k}$ complete them to a basis of $\mathbb{R}^n$, and their images form a basis of $\mathrm{col}\mathbf{A}$.](img/mdl-la-rank-nullity.svg)
 
 <a id="fig_mdl-la-rank-nullity" name="fig_mdl-la-rank-nullity"></a>
 
@@ -2090,8 +2090,8 @@ column rank. That agreement is universal.
 $\mathbf{A}$, the largest number of linearly independent rows equals the
 largest number of linearly independent columns.*
 
-**Proof.** Let $r = \operatorname{rank}\mathbf{A}$, and place a basis of
-$\operatorname{col}\mathbf{A}$ into the columns of an $m \times r$ matrix
+**Proof.** Let $r = \mathrm{rank}\mathbf{A}$, and place a basis of
+$\mathrm{col}\mathbf{A}$ into the columns of an $m \times r$ matrix
 $\mathbf{G}$. Since every column of $\mathbf{A}$ is a linear combination of
 the columns of $\mathbf{G}$, storing the coefficients for column $j$ of
 $\mathbf{A}$ in column $j$ of an $r \times n$ matrix $\mathbf{H}$ gives the
@@ -2190,7 +2190,7 @@ $\mathbf{A}$, the following are equivalent:*
 (i) *$\mathbf{A}$ is invertible;*
 (ii) *the columns of $\mathbf{A}$ are linearly independent;*
 (iii) *$\ker\mathbf{A} = \{\mathbf{0}\}$;*
-(iv) *$\operatorname{rank}\mathbf{A} = n$.*
+(iv) *$\mathrm{rank}\mathbf{A} = n$.*
 
 **Proof.** Statements (ii) and (iii) are equivalent by fact 2 of
 [Column Space and Null Space](#subsec_mdl-column-null-space), and (iii) and (iv) are equivalent by
@@ -2202,7 +2202,7 @@ implies (iii).
 The converse takes more work because we must actually construct the inverse.
 By (iv), the column space is an $n$-dimensional subspace of $\mathbb{R}^n$,
 which must be all of $\mathbb{R}^n$: appending any vector outside it to a
-basis of $\operatorname{col}\mathbf{A}$ would produce $n + 1$ linearly
+basis of $\mathrm{col}\mathbf{A}$ would produce $n + 1$ linearly
 independent vectors in $\mathbb{R}^n$, which is impossible. Thus every target
 vector in $\mathbb{R}^n$ is reached. By (iii) and fact 3, no two inputs map
 to the same output. We can therefore define column $j$ of a matrix
@@ -2458,7 +2458,7 @@ column. Writing $\sigma(j)$ for the row chosen in column $j$, we obtain the
 *permutation formula*:
 
 $$
-\det\mathbf{A} = \sum_{\sigma} \operatorname{sgn}(\sigma)\, a_{\sigma(1)1}\, a_{\sigma(2)2} \cdots a_{\sigma(n)n},
+\det\mathbf{A} = \sum_{\sigma} \mathrm{sgn}(\sigma)\, a_{\sigma(1)1}\, a_{\sigma(2)2} \cdots a_{\sigma(n)n},
 $$
 
 <p align="right">(33.2.7)</p>
@@ -2466,13 +2466,13 @@ $$
 <a id="eq_mdl-det-permutation" name="eq_mdl-det-permutation"></a>
 
 where $\sigma$ ranges over all $n!$ permutations of $\{1, \ldots, n\}$, and
-$\operatorname{sgn}(\sigma) = \det(\mathbf{e}_{\sigma(1)}, \ldots,
+$\mathrm{sgn}(\sigma) = \det(\mathbf{e}_{\sigma(1)}, \ldots,
 \mathbf{e}_{\sigma(n)})$ is $+1$ if $\sigma$ requires an even number of swaps
 and $-1$ if it requires an odd number. Because any function satisfying the
 three axioms must equal this formula, there can be at most one determinant.
 
 We do not prove existence in full here. The subtle point is that
-$\operatorname{sgn}(\sigma)$ is well defined (no permutation can be built from
+$\mathrm{sgn}(\sigma)$ is well defined (no permutation can be built from
 both an even and an odd number of swaps), a standard fact we take from
 (Horn & Johnson, 2012). Once that parity fact is in hand, the formula
 satisfies all three axioms: each term contains one entry from each column
@@ -2485,7 +2485,7 @@ observation gives us a sharper tool that we will use in the next subsection:
 if $f$ is *any* multilinear and alternating function of the columns, the same
 swap rule and expansion apply, turning every factor
 $f(\mathbf{e}_{\sigma(1)}, \ldots, \mathbf{e}_{\sigma(n)})$ into
-$\operatorname{sgn}(\sigma)\,f(\mathbf{I})$. Consequently,
+$\mathrm{sgn}(\sigma)\,f(\mathbf{I})$. Consequently,
 
 $$
 f(\mathbf{A}) = f(\mathbf{I})\,\det\mathbf{A}.
@@ -2578,11 +2578,11 @@ roughly $n^3/3$ multiply--adds required for a general matrix.
 Another useful symmetry is that transposing leaves the determinant unchanged:
 $\det\mathbf{A}^\top = \det\mathbf{A}$. In the permutation formula for
 $\mathbf{A}^\top$, each term is
-$\operatorname{sgn}(\sigma)\prod_j a_{j\sigma(j)}$. Setting
+$\mathrm{sgn}(\sigma)\prod_j a_{j\sigma(j)}$. Setting
 $j = \sigma^{-1}(i)$ rewrites the product as $\prod_i a_{\sigma^{-1}(i)\, i}$,
 which is the term for $\mathbf{A}$ corresponding to the inverse permutation
 $\sigma^{-1}$. Since undoing a sequence of swaps takes the exact same number
-of swaps, $\operatorname{sgn}(\sigma^{-1}) = \operatorname{sgn}(\sigma)$.
+of swaps, $\mathrm{sgn}(\sigma^{-1}) = \mathrm{sgn}(\sigma)$.
 The two sums therefore contain the exact same terms, which means every
 statement about columns of a determinant applies equally well to rows.
 
@@ -2887,7 +2887,7 @@ contractions such as transformer attention under a single index rule.
 
 Every $m \times n$ matrix defines a column space of reachable outputs and a
 null space of inputs sent to zero, linked by the rank--nullity theorem
-$\operatorname{rank}\mathbf{A} + \dim\ker\mathbf{A} = n$: a $256 \times 784$
+$\mathrm{rank}\mathbf{A} + \dim\ker\mathbf{A} = n$: a $256 \times 784$
 layer necessarily erases at least $528$ input dimensions. For a square matrix,
 having independent columns, trivial null space, full rank, a nonzero
 determinant, and an inverse are all equivalent. The determinant measures the
@@ -2907,7 +2907,7 @@ directly to eigenvalues and singular values.
    finds every linear map with that property.
     1. Find the condition on the columns of a square matrix $\mathbf{A}$
        under which $\mathbf{A}\mathbf{e}_1$ and $\mathbf{A}\mathbf{e}_2$ are
-       orthogonal. Show that $\mathbf{A} = \operatorname{diag}(1, 10)$
+       orthogonal. Show that $\mathbf{A} = \mathrm{diag}(1, 10)$
        satisfies it but changes the angle between $(1, 1)$ and $(1, -1)$.
     1. Suppose that an invertible $\mathbf{A}$ preserves the angle between
        every pair of nonzero vectors. Apply this to the pairs
@@ -2933,8 +2933,8 @@ directly to eigenvalues and singular values.
        that the null space of $\mathbf{B}$ lies in the null space of
        $\mathbf{A}\mathbf{B}$. Use the first fact,
        and rank--nullity with the second, to prove
-       $\operatorname{rank}(\mathbf{A}\mathbf{B}) \le
-       \min(\operatorname{rank}\mathbf{A}, \operatorname{rank}\mathbf{B})$.
+       $\mathrm{rank}(\mathbf{A}\mathbf{B}) \le
+       \min(\mathrm{rank}\mathbf{A}, \mathrm{rank}\mathbf{B})$.
     1. Conclude that $\mathbf{W}_2\mathbf{W}_1$ has rank at most $k$. What
        is the smallest possible dimension of its null space? What is the
        largest dimension of a subspace on which the autoencoder reconstructs
@@ -3047,8 +3047,8 @@ directly to eigenvalues and singular values.
        sizes. Compare them with the multiply--adds of applying one
        $d_h \times d_h$ linear map to every query, and find the number of
        keys $n_k$ beyond which the scores cost more.
-    1. Write $\operatorname{tr}(\mathbf{A}^\top\mathbf{A})$,
-       $\operatorname{tr}(\mathbf{A}\mathbf{A}^\top)$ and $\sum_{ij}
+    1. Write $\mathrm{tr}(\mathbf{A}^\top\mathbf{A})$,
+       $\mathrm{tr}(\mathbf{A}\mathbf{A}^\top)$ and $\sum_{ij}
        a_{ij}^2$ as one `einsum` each for a random $3 \times 5$ matrix, and
        check that they agree. Which of the two equalities is an instance of
        [Eq. 33.2.2](#eq_mdl-trace-cyclic), and why does the other one hold?
@@ -3428,7 +3428,7 @@ axis scaling of $\boldsymbol\Lambda$. For the trace, we use its cyclic property
 ([Tensors and Einstein Summation](#subsec_mdl-einsum)),
 
 $$
-\operatorname{tr}(\mathbf X\mathbf Y)=\operatorname{tr}(\mathbf Y\mathbf X),
+\mathrm{tr}(\mathbf X\mathbf Y)=\mathrm{tr}(\mathbf Y\mathbf X),
 $$
 
 which holds for any $\mathbf X$ and $\mathbf Y$ whose products are square.
@@ -3436,10 +3436,10 @@ Setting $\mathbf X=\mathbf V$ and
 $\mathbf Y=\boldsymbol\Lambda\mathbf V^{-1}$ gives
 
 $$
-\operatorname{tr}(\mathbf{A})
-  = \operatorname{tr}(\mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1})
-  = \operatorname{tr}(\boldsymbol{\Lambda}\mathbf{V}^{-1}\mathbf{V})
-  = \operatorname{tr}(\boldsymbol{\Lambda})
+\mathrm{tr}(\mathbf{A})
+  = \mathrm{tr}(\mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^{-1})
+  = \mathrm{tr}(\boldsymbol{\Lambda}\mathbf{V}^{-1}\mathbf{V})
+  = \mathrm{tr}(\boldsymbol{\Lambda})
   = \lambda_1+\cdots+\lambda_n .
 $$
 
@@ -3449,10 +3449,10 @@ $$
 
 Thus the trace is the sum of the eigenvalues. On the surfer's matrix we can
 check both identities at a glance:
-$\operatorname{tr}\mathbf P=\tfrac12+\tfrac34=\tfrac54=1+\tfrac14$ and
+$\mathrm{tr}\mathbf P=\tfrac12+\tfrac34=\tfrac54=1+\tfrac14$ and
 $\det\mathbf P=\tfrac38-\tfrac18=\tfrac14=1\cdot\tfrac14$. For any $2\times2$
 matrix, these two numbers fix both eigenvalues directly as the roots of
-$\lambda^2-(\operatorname{tr})\lambda+\det$.
+$\lambda^2-(\mathrm{tr})\lambda+\det$.
 
 In fact, both identities hold for *every* square matrix, diagonalizable or not,
 provided we count the eigenvalues over $\mathbb C$ with their multiplicities as
@@ -3468,14 +3468,14 @@ the trace, compare the coefficients of $\lambda^{n-1}$ on both sides. On the
 right-hand side the coefficient is $(-1)^{n-1}\sum_i\lambda_i$. On the
 left-hand side, only the product of the diagonal entries of
 $\mathbf A-\lambda\mathbf I$ reaches degree $n-1$, giving
-$(-1)^{n-1}\sum_i a_{ii}$. Hence $\operatorname{tr}\mathbf A=\sum_i\lambda_i$.
+$(-1)^{n-1}\sum_i a_{ii}$. Hence $\mathrm{tr}\mathbf A=\sum_i\lambda_i$.
 Because any non-real eigenvalues of a real matrix come in complex conjugate
 pairs, both the sum and the product remain real.
 
 Finally, the rank of a diagonalizable matrix equals its number of nonzero
 eigenvalues, counted with multiplicity: multiplying by the invertible matrices
 $\mathbf V$ and $\mathbf V^{-1}$ preserves dimensions, so
-$\operatorname{rank}\mathbf A=\operatorname{rank}\boldsymbol\Lambda$.
+$\mathrm{rank}\mathbf A=\mathrm{rank}\boldsymbol\Lambda$.
 Exercise [Rank and zero eigenvalues](#ex_mdl-eigendecomposition-rank-zero-eigenvalues) examines what
 happens when a matrix is not diagonalizable.
 
@@ -3698,7 +3698,7 @@ rotation in its entries:
 
 $$
 \mathbf A=\begin{pmatrix}1&2\\-1&3\end{pmatrix},
-\qquad \operatorname{tr}\mathbf A=4,\quad \det\mathbf A=5 .
+\qquad \mathrm{tr}\mathbf A=4,\quad \det\mathbf A=5 .
 $$
 
 Its characteristic polynomial is $\lambda^2-4\lambda+5$, whose roots are
@@ -3726,7 +3726,7 @@ $$
 \mathbf{A}\mathbf{v} = b\mathbf{u} + a\mathbf{v}.
 $$
 
-Both images stay inside $\operatorname{span}\{\mathbf{u},\mathbf{v}\}$, so
+Both images stay inside $\mathrm{span}\{\mathbf{u},\mathbf{v}\}$, so
 this subspace is invariant under $\mathbf{A}$. Moreover, it is a genuine
 two-dimensional plane. If $\mathbf u$ and $\mathbf v$ were linearly dependent,
 their span would be a single line (not zero, because $\mathbf w\neq\mathbf 0$)
@@ -3841,7 +3841,7 @@ $$
 
 <a id="eq_mdl-spectral" name="eq_mdl-spectral"></a>
 
-*where $\boldsymbol{\Lambda}=\operatorname{diag}(\lambda_1,\ldots,\lambda_n)$
+*where $\boldsymbol{\Lambda}=\mathrm{diag}(\lambda_1,\ldots,\lambda_n)$
 is real and $\mathbf{V}$ is orthogonal.*
 
 We prove this in three steps: first, every eigenvalue is real; second,
@@ -4242,7 +4242,7 @@ above the upper bulk edge signal real structure.
        $\mathbf{N}$?
     1. Let $g_0$ be the geometric multiplicity of the eigenvalue $0$ of an
        $n\times n$ matrix $\mathbf{A}$, with $g_0=0$ when $0$ is not an
-       eigenvalue. Show that $\operatorname{rank}\mathbf{A}=n-g_0$ for every
+       eigenvalue. Show that $\mathrm{rank}\mathbf{A}=n-g_0$ for every
        square matrix. Conclude that the rank is at least the number of nonzero
        eigenvalues counted with algebraic multiplicity, with equality if and
        only if the eigenvalue $0$ is not defective.
@@ -4268,7 +4268,7 @@ above the upper bulk edge signal real structure.
        so that the sample covariance is
        $\mathbf{C}=\tfrac1n\mathbf{X}^\top\mathbf{H}\mathbf{X}$.
        Show that $\mathbf{C}\succeq0$ and
-       $\operatorname{rank}\mathbf{C}\le n-1$. How many zero
+       $\mathrm{rank}\mathbf{C}\le n-1$. How many zero
        eigenvalues does the sample covariance of $512$-dimensional embeddings
        computed from a minibatch of $256$ examples have at least? This is the
        case $c=d/n>1$ of [Sample Covariance and the Marchenko--Pastur Law](#subsec_mdl-sample-covariance-mp). Which
@@ -4306,9 +4306,9 @@ above the upper bulk edge signal real structure.
        $\lambda_j=\max_{\dim U=j}\ \min_{\mathbf 0\neq\mathbf x\in U}R(\mathbf x)$
        for symmetric $\mathbf A$ with $\lambda_1\ge\cdots\ge\lambda_n$. For the
        upper bound, intersect $U$ with
-       $\operatorname{span}(\mathbf v_j,\ldots,\mathbf v_n)$, which has
+       $\mathrm{span}(\mathbf v_j,\ldots,\mathbf v_n)$, which has
        dimension $n-j+1$, so the intersection is at least a line; for the
-       lower bound take $U=\operatorname{span}(\mathbf v_1,\ldots,\mathbf v_j)$.
+       lower bound take $U=\mathrm{span}(\mathbf v_1,\ldots,\mathbf v_j)$.
        Deduce Weyl's inequality
        $|\lambda_j(\mathbf A+\mathbf E)-\lambda_j(\mathbf A)|\le\|\mathbf E\|_2$
        for every $j$, which extends (c) to all eigenvalues.
@@ -4859,7 +4859,7 @@ is conservative by a factor of four compared with the true peak of $10.8$.
 <a id="fig_mdl-la-transient-cancel" name="fig_mdl-la-transient-cancel"></a>
 
 Let us check this calculation numerically and compare $\mathbf{M}$ against
-the diagonal matrix $\boldsymbol{\Lambda}=\operatorname{diag}(0.9,0.8)$,
+the diagonal matrix $\boldsymbol{\Lambda}=\mathrm{diag}(0.9,0.8)$,
 which has the exact same eigenvalues but is normal.
 
 <a id="mdl-eigendecomposition-nonnormal-transient" name="mdl-eigendecomposition-nonnormal-transient"></a>
@@ -5129,7 +5129,7 @@ $2\sqrt{n}$.
 
 1. <a id="ex_mdl-eigendecomposition-pseudospectra-transient-growth" name="ex_mdl-eigendecomposition-pseudospectra-transient-growth"></a>[code] **Pseudospectra and transient growth.** ● Let $\mathbf{M}$ be the
    non-normal matrix [Eq. 33.4.5](#eq_mdl-nonnormal-example) and
-   $\boldsymbol\Lambda=\operatorname{diag}(0.9,0.8)$ the normal matrix with the
+   $\boldsymbol\Lambda=\mathrm{diag}(0.9,0.8)$ the normal matrix with the
    same eigenvalues, as in [Transient Growth](#subsec_mdl-transient-growth).
     1. Prove the equality of the two sets in [Eq. 33.4.7](#eq_mdl-pseudospectrum).
        First show that $\|(z\mathbf I-\mathbf A)^{-1}\|_2=1/\sigma_{\min}(z\mathbf I-\mathbf A)$,
@@ -5388,7 +5388,7 @@ the product. Dropping those zero entries yields the *compact SVD*,
 $\mathbf{A}=\mathbf{U}_r\boldsymbol{\Sigma}_r\mathbf{V}_r^\top$, where
 $\mathbf{U}_r\in\mathbb{R}^{m\times r}$ and
 $\mathbf{V}_r\in\mathbb{R}^{n\times r}$ hold the first $r$ singular vectors and
-$\boldsymbol{\Sigma}_r=\operatorname{diag}(\sigma_1,\ldots,\sigma_r)$. Between
+$\boldsymbol{\Sigma}_r=\mathrm{diag}(\sigma_1,\ldots,\sigma_r)$. Between
 the full and compact forms sits the *thin SVD*, the default reduced form that
 numerical libraries return on request, which keeps $\min(m,n)$ columns in
 $\mathbf{U}$ and $\mathbf{V}$ and still records any zero singular values when
@@ -5702,11 +5702,11 @@ In [Section 33.2](#sec_mdl-linear-maps), we named these sets the null space and 
 column space, and defined the rank as the number of linearly independent
 columns. Because $\mathbf{U}$ and $\mathbf{V}$ are invertible, multiplying by
 them leaves all dimensions unchanged, so
-$\operatorname{rank}\mathbf{A}=\operatorname{rank}\boldsymbol{\Sigma}$, which
+$\mathrm{rank}\mathbf{A}=\mathrm{rank}\boldsymbol{\Sigma}$, which
 is simply the count of nonzero diagonal entries:
 
 $$
-\operatorname{rank}\mathbf{A} = \#\{i : \sigma_i > 0\} = r .
+\mathrm{rank}\mathbf{A} = \#\{i : \sigma_i > 0\} = r .
 $$
 
 <p align="right">(33.5.7)</p>
@@ -5726,21 +5726,21 @@ orthonormal bases for all four fundamental subspaces of $\mathbf{A}$ directly
 from the dyadic sum [Eq. 33.5.3](#eq_mdl-svd-dyadic):
 
 * The **column space** (range) of $\mathbf{A}$ is
-  $\operatorname{span}\{\mathbf{u}_1,\ldots,\mathbf{u}_r\}$, because every
+  $\mathrm{span}\{\mathbf{u}_1,\ldots,\mathbf{u}_r\}$, because every
   output
   $\mathbf{A}\mathbf{x}=\sum_{i\le r}\sigma_i(\mathbf{v}_i^\top\mathbf{x})\mathbf{u}_i$
   is a linear combination of these vectors, and each one is attained via
   $\mathbf{u}_i=\mathbf{A}(\mathbf{v}_i/\sigma_i)$.
 * The **null space** of $\mathbf{A}$ is
-  $\operatorname{span}\{\mathbf{v}_{r+1},\ldots,\mathbf{v}_n\}$, because by the
+  $\mathrm{span}\{\mathbf{v}_{r+1},\ldots,\mathbf{v}_n\}$, because by the
   same formula $\mathbf{A}\mathbf{x}=\mathbf{0}$ holds if and only if
   $\mathbf{v}_i^\top\mathbf{x}=0$ for every $i\le r$ (the $\mathbf{u}_i$ are
   independent and the $\sigma_i$ are positive), meaning $\mathbf{x}$ is
   orthogonal to $\mathbf{v}_1,\ldots,\mathbf{v}_r$.
 * The **row space** (column space of $\mathbf{A}^\top$) is
-  $\operatorname{span}\{\mathbf{v}_1,\ldots,\mathbf{v}_r\}$ and the **left null
+  $\mathrm{span}\{\mathbf{v}_1,\ldots,\mathbf{v}_r\}$ and the **left null
   space** (null space of $\mathbf{A}^\top$) is
-  $\operatorname{span}\{\mathbf{u}_{r+1},\ldots,\mathbf{u}_m\}$, by applying the
+  $\mathrm{span}\{\mathbf{u}_{r+1},\ldots,\mathbf{u}_m\}$, by applying the
   same two arguments to
   $\mathbf{A}^\top=\mathbf{V}\boldsymbol{\Sigma}^\top\mathbf{U}^\top$, which
   simply swaps the roles of the $\mathbf{u}_i$ and $\mathbf{v}_i$.
@@ -5777,7 +5777,7 @@ geometry; as we will see in [The Pseudoinverse and Least Squares](#subsec_mdl-ps
 pseudoinverse simply runs the bijection from the row space to the column space
 in reverse.
 
-![The four fundamental subspaces. $\mathbf{A}$ maps the row space $\operatorname{span}\{\mathbf{v}_1,\dots,\mathbf{v}_r\}$ one-to-one onto the column space $\operatorname{span}\{\mathbf{u}_1,\dots,\mathbf{u}_r\}$ by $\mathbf{v}_i\mapsto\sigma_i\mathbf{u}_i$, and maps the null space to zero. The pseudoinverse $\mathbf{A}^{+}$ (dashed) runs the map backwards, $\sigma_i\mathbf{u}_i\mapsto\mathbf{v}_i$, and sends the left null space to zero.](img/mdl-la-svd-subspaces.svg)
+![The four fundamental subspaces. $\mathbf{A}$ maps the row space $\mathrm{span}\{\mathbf{v}_1,\dots,\mathbf{v}_r\}$ one-to-one onto the column space $\mathrm{span}\{\mathbf{u}_1,\dots,\mathbf{u}_r\}$ by $\mathbf{v}_i\mapsto\sigma_i\mathbf{u}_i$, and maps the null space to zero. The pseudoinverse $\mathbf{A}^{+}$ (dashed) runs the map backwards, $\sigma_i\mathbf{u}_i\mapsto\mathbf{v}_i$, and sends the left null space to zero.](img/mdl-la-svd-subspaces.svg)
 
 <a id="fig_mdl-la-svd-subspaces" name="fig_mdl-la-svd-subspaces"></a>
 
@@ -5836,14 +5836,14 @@ rank-$k$ matrix do even better?
 matrix norm. The Frobenius norm from [Section 1.3](06_chapter_preliminaries.md#sec_linear-algebra),
 $\|\mathbf{A}\|_F^2=\sum_{ij}a_{ij}^2$, sums the squared lengths of the columns
 of $\mathbf{A}$, which are the diagonal entries of $\mathbf{A}^\top\mathbf{A}$;
-thus $\|\mathbf{A}\|_F^2=\operatorname{tr}(\mathbf{A}^\top\mathbf{A})$.
+thus $\|\mathbf{A}\|_F^2=\mathrm{tr}(\mathbf{A}^\top\mathbf{A})$.
 Substituting the SVD and using the cyclic property of the trace
 ([Section 33.2](#sec_mdl-linear-maps)) to move $\mathbf{V}$ across, we find
 
 $$
 \|\mathbf{A}\|_F^2
-  = \operatorname{tr}(\mathbf{V}\boldsymbol{\Sigma}^\top\boldsymbol{\Sigma}\mathbf{V}^\top)
-  = \operatorname{tr}(\boldsymbol{\Sigma}^\top\boldsymbol{\Sigma}\,\mathbf{V}^\top\mathbf{V})
+  = \mathrm{tr}(\mathbf{V}\boldsymbol{\Sigma}^\top\boldsymbol{\Sigma}\mathbf{V}^\top)
+  = \mathrm{tr}(\boldsymbol{\Sigma}^\top\boldsymbol{\Sigma}\,\mathbf{V}^\top\mathbf{V})
   = \sum_i \sigma_i^2 .
 $$
 
@@ -5866,7 +5866,7 @@ $k\ge0$, the smallest spectral-norm error attainable by a matrix of rank at
 most $k$ is*
 
 $$
-\min_{\operatorname{rank}\mathbf{B}\le k}\|\mathbf{A}-\mathbf{B}\|_2 = \sigma_{k+1},
+\min_{\mathrm{rank}\mathbf{B}\le k}\|\mathbf{A}-\mathbf{B}\|_2 = \sigma_{k+1},
 $$
 
 <p align="right">(33.5.10)</p>
@@ -5874,7 +5874,7 @@ $$
 <a id="eq_mdl-eckart-young" name="eq_mdl-eckart-young"></a>
 
 *and the smallest squared Frobenius error is
-$\min_{\operatorname{rank}\mathbf{B}\le k}\|\mathbf{A}-\mathbf{B}\|_F^2=\sum_{i>k}\sigma_i^2$.
+$\min_{\mathrm{rank}\mathbf{B}\le k}\|\mathbf{A}-\mathbf{B}\|_F^2=\sum_{i>k}\sigma_i^2$.
 Both minima are attained at the truncated SVD $\mathbf{B}=\mathbf{A}_k$.*
 
 In short, no rank-$k$ matrix can beat the truncated SVD in either norm: the best
@@ -5910,10 +5910,10 @@ gives $\|\mathbf{A}-\mathbf{A}_k\|_F^2=\sum_{i>k}\sigma_i^2$.
 
 *Second, no matrix of rank at most $k$ can do better.* If $k\ge r$ the error is
 zero and there is nothing to prove, so assume $k<r$ and let
-$\operatorname{rank}\mathbf{B}\le k$. By rank--nullity
+$\mathrm{rank}\mathbf{B}\le k$. By rank--nullity
 ([Section 33.2](#sec_mdl-linear-maps)), the null space $\mathcal{K}=\ker\mathbf{B}$
 has dimension at least $n-k$. Meanwhile, the span
-$\mathcal{V}=\operatorname{span}\{\mathbf{v}_1,\ldots,\mathbf{v}_{k+1}\}$ of
+$\mathcal{V}=\mathrm{span}\{\mathbf{v}_1,\ldots,\mathbf{v}_{k+1}\}$ of
 the top $k+1$ right singular vectors has dimension $k+1$. Because these two
 dimensions add to more than $n$, the subspaces must share a nonzero vector:
 
@@ -5989,7 +5989,7 @@ value by more than $\|\mathbf{Y}\|_2$ (Horn & Johnson, 2012); Exercise
 
 **Proof (Frobenius norm).** Apply Weyl's lemma with
 $\mathbf{X}=\mathbf{A}-\mathbf{B}$, $\mathbf{Y}=\mathbf{B}$, and $j=k+1$.
-Because $\operatorname{rank}\mathbf{B}\le k$, we have
+Because $\mathrm{rank}\mathbf{B}\le k$, we have
 $\sigma_{k+1}(\mathbf{B})=0$, which yields
 $\sigma_{k+i}(\mathbf{A})\le\sigma_i(\mathbf{A}-\mathbf{B})$ for every $i\ge1$.
 Squaring and summing over $i$, then applying [Eq. 33.5.9](#eq_mdl-frobenius-singular),
@@ -6003,8 +6003,8 @@ which the truncation $\mathbf{A}_k$ attains. $\blacksquare$
 
 **Uniqueness of the minimizer.** One subtle difference separates the two norms.
 In the spectral norm, the best rank-$k$ approximation is never unique when
-$k\ge1$ and $\sigma_{k+1}>0$: for $\mathbf{A}=\operatorname{diag}(3,2,1)$ and
-$k=1$, every matrix $\mathbf{B}=\operatorname{diag}(3+t,0,0)$ with $|t|\le1$
+$k\ge1$ and $\sigma_{k+1}>0$: for $\mathbf{A}=\mathrm{diag}(3,2,1)$ and
+$k=1$, every matrix $\mathbf{B}=\mathrm{diag}(3+t,0,0)$ with $|t|\le1$
 gives $\|\mathbf{A}-\mathbf{B}\|_2=\max(|t|,2,1)=2=\sigma_2$. In the Frobenius
 norm, by contrast, $\mathbf{A}_k$ is the *unique* minimizer whenever
 $\sigma_k>\sigma_{k+1}$ or $\sigma_{k+1}=0$ (in which case $\mathbf{A}_k=\mathbf{A}$)
@@ -6154,7 +6154,7 @@ Among unit vectors orthogonal to $\mathbf{v}_1$, the variance is maximized by
 $\mathbf{v}_2$, and continuing inductively gives the top $k$ *principal
 directions* $\mathbf{v}_1,\ldots,\mathbf{v}_k$, with component $i$ explaining
 variance $\sigma_i^2/n$. Now check the reconstruction error. Projecting every
-centered point onto $\operatorname{span}\{\mathbf{v}_1,\ldots,\mathbf{v}_k\}$
+centered point onto $\mathrm{span}\{\mathbf{v}_1,\ldots,\mathbf{v}_k\}$
 corresponds to right-multiplying $\tilde{\mathbf{X}}$ by
 $\mathbf{V}_k\mathbf{V}_k^\top$. Since $\mathbf{V}^\top\mathbf{V}_k$ selects
 the first $k$ columns of the identity,
@@ -6565,7 +6565,7 @@ is symmetric positive semidefinite with eigenvalues $\sigma_i$. Every square
 matrix thus decomposes into a symmetric stretch followed by an orthogonal map,
 the matrix analogue of writing a complex number in polar form as
 $z=e^{i\theta}|z|$. Note that $\mathbf{Q}$ need not be a pure rotation: when
-$\mathbf{A}$ is invertible, $\det\mathbf{Q}=\operatorname{sign}\det\mathbf{A}$,
+$\mathbf{A}$ is invertible, $\det\mathbf{Q}=\mathrm{sign}\det\mathbf{A}$,
 so $\mathbf{Q}$ includes a reflection whenever $\det\mathbf{A}<0$. For the
 shear $\mathbf{T}$, [Eq. 33.5.4](#eq_mdl-shear-svd) yields
 $\mathbf{Q}=\mathbf{R}_{31.7^\circ}\mathbf{R}_{58.3^\circ}^\top=\mathbf{R}_{-26.6^\circ}=\tfrac{1}{\sqrt5}\left(\begin{smallmatrix}2&1\\-1&2\end{smallmatrix}\right)$
@@ -6792,11 +6792,11 @@ the Lipschitz constant controlled by spectral normalization.
        compactness of the unit sphere enter?
     1. Show that
        $\|\mathbf{A}\|_2 \le \|\mathbf{A}\|_F \le \sqrt{r}\,\|\mathbf{A}\|_2$
-       with $r = \operatorname{rank}\mathbf{A}$. Which matrices attain
+       with $r = \mathrm{rank}\mathbf{A}$. Which matrices attain
        equality on each side?
     1. The ratio $\|\mathbf{A}\|_F^2/\|\mathbf{A}\|_2^2$ is called the *stable
        rank* of $\mathbf{A}$; by (b) it lies between 1 and
-       $\operatorname{rank}\mathbf{A}$. Compute it in closed form for the
+       $\mathrm{rank}\mathbf{A}$. Compute it in closed form for the
        decaying spectrum $\sigma_i=e^{-i/12}$, $i=0,\ldots,255$ (a geometric
        series), and show that rank 18 is needed to hold 95% of the energy of
        this spectrum. Then estimate the stable rank of the $400\times500$ Gaussian
@@ -6814,11 +6814,11 @@ the Lipschitz constant controlled by spectral normalization.
        in both directions to derive
        $|\sigma_i(\mathbf{W}+\boldsymbol{\Delta})-\sigma_i(\mathbf{W})|\le\sigma_1(\boldsymbol{\Delta})$
        for every $i$.
-    1. Take $\mathbf{W} = \operatorname{diag}(1, 2)$ and
+    1. Take $\mathbf{W} = \mathrm{diag}(1, 2)$ and
        $\boldsymbol{\Delta} = 0.1\,\mathbf{1}\mathbf{1}^\top$. Compute the
        singular values of $\mathbf{W}+\boldsymbol{\Delta}$ and compare each
        change with $\sigma_1(\boldsymbol{\Delta})$.
-    1. Now let $\operatorname{rank}\boldsymbol{\Delta}\le k$. The Frobenius
+    1. Now let $\mathrm{rank}\boldsymbol{\Delta}\le k$. The Frobenius
        proof in [Best Low-Rank Approximation](#subsec_mdl-eckart-young) applies
        [Eq. 33.5.11](#eq_mdl-weyl-singular) with $j = k+1$ to a matrix of rank at
        most $k$. Apply the same step to $\boldsymbol{\Delta}$ to obtain the
@@ -6920,10 +6920,10 @@ the Lipschitz constant controlled by spectral normalization.
     1. Show that $\mathbf{P} = (\mathbf{A}^\top\mathbf{A})^{1/2}$ is
        determined by $\mathbf{A}$, and that $\mathbf{Q}$ is determined by
        $\mathbf{A}$ when $\mathbf{A}$ is invertible. Give two different polar
-       decompositions of $\operatorname{diag}(1, 0)$.
+       decompositions of $\mathrm{diag}(1, 0)$.
     1. Show that $\mathbf{Q} = \mathbf{U}\mathbf{V}^\top$ is an orthogonal
        matrix closest to $\mathbf{A}$ in the Frobenius norm. Reduce the
-       problem to maximizing $\operatorname{tr}(\mathbf{R}^\top\mathbf{A})$
+       problem to maximizing $\mathrm{tr}(\mathbf{R}^\top\mathbf{A})$
        over orthogonal $\mathbf{R}$.
     1. Two embedding spaces that differ by a rotation can be aligned from
        paired points $\mathbf{X},\mathbf{Y}\in\mathbb{R}^{d\times N}$ by
@@ -6944,7 +6944,7 @@ the Lipschitz constant controlled by spectral normalization.
    $\mathbf{Y} = \mathbf{A}\boldsymbol\Omega$ into $\mathbf{Q}$, and
    truncates the SVD of $\mathbf{Q}^\top\mathbf{A}$ to rank $k$.
     1. Implement it. Build $\mathbf{A}\in\mathbb{R}^{1000\times500}$ as
-       $\mathbf{U}\operatorname{diag}(\sigma_1,\ldots,\sigma_{500})\mathbf{V}^\top$
+       $\mathbf{U}\mathrm{diag}(\sigma_1,\ldots,\sigma_{500})\mathbf{V}^\top$
        with random orthonormal $\mathbf{U}$ and $\mathbf{V}$, once with the
        fast decay $\sigma_i = e^{-i/5}$ and once with the slow decay
        $\sigma_i = 1/i$. For $k = 20$ and $p\in\{0, 5, 10\}$, divide the

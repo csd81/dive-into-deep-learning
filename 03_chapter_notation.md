@@ -54,7 +54,7 @@ Because the alphabet is finite, a few standard letters carry more than one meani
 * $\sigma(\cdot)$: the logistic sigmoid function, $\sigma(x) = 1/(1 + e^{-x})$
 * $\mathrm{softmax}(\mathbf{o})$: the softmax vector with entries $\exp(o_i) / \sum_j \exp(o_j)$
 * $\mathbf{1}(\cdot)$: the indicator function, equal to $1$ when its Boolean argument is true and $0$ otherwise (distinguished from the all-ones vector $\mathbf{1}$ by taking an argument)
-* $\operatorname{argmax}_x f(x)$, $\operatorname{argmin}_x f(x)$: a value of $x$ that maximizes or minimizes $f(x)$
+* $\mathrm{argmax}_x f(x)$, $\mathrm{argmin}_x f(x)$: a value of $x$ that maximizes or minimizes $f(x)$
 * $\sum$: summation over a collection of elements
 * $\prod$: product over a collection of elements
 * $O(\cdot)$: an asymptotic upper bound up to a constant factor, as in a cost of $O(n^2)$ operations
@@ -74,8 +74,8 @@ Because the alphabet is finite, a few standard letters carry more than one meani
 * $\|\mathbf{X}\|_2$: the spectral (operator) norm of matrix $\mathbf{X}$, equal to its largest singular value
 * $\|\mathbf{X}\|_F$: the Frobenius norm of matrix $\mathbf{X}$, equal to the $\ell_2$ norm of its entries
 * $\|\mathbf{X}\|_*$: the nuclear (trace) norm of matrix $\mathbf{X}$, equal to the sum of its singular values
-* $\operatorname{diag}(\mathbf{x})$: the diagonal matrix with the entries of vector $\mathbf{x}$ on its main diagonal
-* $\operatorname{rank}\mathbf{X}$, $\operatorname{tr}\mathbf{X}$, $\det\mathbf{X}$: the rank, trace, and determinant of matrix $\mathbf{X}$
+* $\mathrm{diag}(\mathbf{x})$: the diagonal matrix with the entries of vector $\mathbf{x}$ on its main diagonal
+* $\mathrm{rank}\mathbf{X}$, $\mathrm{tr}\mathbf{X}$, $\det\mathbf{X}$: the rank, trace, and determinant of matrix $\mathbf{X}$
 * $\lambda_i$, $\lambda_{\max}(\mathbf{X})$: an eigenvalue of a square matrix, and the largest eigenvalue of a symmetric matrix $\mathbf{X}$
 * $\sigma_i(\mathbf{X})$: the $i^\textrm{th}$ largest singular value of matrix $\mathbf{X}$ (not to be confused with the sigmoid function $\sigma(\cdot)$)
 * $\kappa(\mathbf{X})$: the condition number of matrix $\mathbf{X}$, equal to the ratio of its largest to its smallest nonzero singular value

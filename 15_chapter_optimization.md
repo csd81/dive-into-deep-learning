@@ -487,7 +487,7 @@ Despite this rapid local convergence, exact Newton steps are impractical for dee
 
 Instead of inverting the full Hessian, practical deep learning optimizers keep the affordable core of second-order methods: rescaling each coordinate (or layer matrix) by an inexpensive estimate of its curvature. In general, any update of the form $\mathbf{x} \leftarrow \mathbf{x} - \eta \mathbf{P}^{-1} \nabla f(\mathbf{x})$ is called **preconditioned gradient descent**, where the **preconditioner** $\mathbf{P}$ reduces the effective condition number of $\mathbf{P}^{-1/2}\mathbf{H}\mathbf{P}^{-1/2}$.
 
-The simplest choice is the **diagonal preconditioner** $\mathbf{P} = \operatorname{diag}(\mathbf{H})$, which divides each coordinate of the gradient by its own second derivative:
+The simplest choice is the **diagonal preconditioner** $\mathbf{P} = \mathrm{diag}(\mathbf{H})$, which divides each coordinate of the gradient by its own second derivative:
 
 $$\mathbf{x} \leftarrow \mathbf{x} - \eta \, \textrm{diag}(\mathbf{H})^{-1} \nabla f(\mathbf{x}).$$
 
@@ -495,7 +495,7 @@ $$\mathbf{x} \leftarrow \mathbf{x} - \eta \, \textrm{diag}(\mathbf{H})^{-1} \nab
 
 <a id="eq_gd-diag-precond" name="eq_gd-diag-precond"></a>
 
-On the axis-aligned valley where $\operatorname{diag}(\mathbf{H}) = (0.2, 4)$, [Eq. 9.1.3](#eq_gd-diag-precond) contracts both coordinates by the identical factor $1 - \eta$ on every step, reducing the effective condition number from $\kappa = 20$ to $1$. At $\eta = 0.5$, both coordinates drop below $1\%$ of their initial values in just $7$ steps ($0.5^7 \approx 0.0078$) instead of $47$:
+On the axis-aligned valley where $\mathrm{diag}(\mathbf{H}) = (0.2, 4)$, [Eq. 9.1.3](#eq_gd-diag-precond) contracts both coordinates by the identical factor $1 - \eta$ on every step, reducing the effective condition number from $\kappa = 20$ to $1$. At $\eta = 0.5$, both coordinates drop below $1\%$ of their initial values in just $7$ steps ($0.5^7 \approx 0.0078$) instead of $47$:
 
 <a id="gd-preconditioning" name="gd-preconditioning"></a>
 
@@ -515,7 +515,7 @@ print(f'steps to 1%: plain at its best rate {steps_to_1pct(plain)}, '
 d2l.show_trace_2d(f_valley, precond)
 ```
 
-In deep networks, we are not given $\operatorname{diag}(\mathbf{H})$ directly, nor are the principal curvature directions aligned with the coordinate axes (rotating the valley by $45^\circ$ makes the diagonal entries of $\mathbf{H}$ equal and renders diagonal preconditioning ineffective; Exercise [Diagonal preconditioning under rotation and Newton's convergence order](#ex_gd-diagonal-preconditioning)). Later sections address both limitations: Adam ([Section 9.5](#sec_adam)) estimates per-coordinate scales online from squared gradients, while Momentum ([Section 9.4](#sec_momentum)) and Muon ([Section 9.6](#sec_muon)) accelerate progress across non-axis-aligned directions. First, however, we examine what happens when exact gradients are replaced by noisy minibatch estimates ([Section 9.2](#sec_sgd)).
+In deep networks, we are not given $\mathrm{diag}(\mathbf{H})$ directly, nor are the principal curvature directions aligned with the coordinate axes (rotating the valley by $45^\circ$ makes the diagonal entries of $\mathbf{H}$ equal and renders diagonal preconditioning ineffective; Exercise [Diagonal preconditioning under rotation and Newton's convergence order](#ex_gd-diagonal-preconditioning)). Later sections address both limitations: Adam ([Section 9.5](#sec_adam)) estimates per-coordinate scales online from squared gradients, while Momentum ([Section 9.4](#sec_momentum)) and Muon ([Section 9.6](#sec_muon)) accelerate progress across non-axis-aligned directions. First, however, we examine what happens when exact gradients are replaced by noisy minibatch estimates ([Section 9.2](#sec_sgd)).
 
 ### Summary <a id="summary" name="summary"></a>
 
@@ -548,7 +548,7 @@ On a positive-definite quadratic with Hessian eigenvalues $\lambda_{\min} \le \c
     1. <a id="ex_gd-below-the-edge" name="ex_gd-below-the-edge"></a>On the 25-parameter network of [The Edge of Stability](#subsec_gd-edge-of-stability), predict the final sharpness of `gd_sharpness(0.5, P0)` before running it, then test $\eta = 0.1$ for $50{,}000$ steps ($2/\eta = 20$) and explain why runs that fit the data before reaching $2/\eta$ remain monotonic (`rising = 0%`).
 
 1. [code] **Diagonal preconditioning under rotation and Newton's convergence order.** ●
-    1. <a id="ex_gd-diagonal-preconditioning" name="ex_gd-diagonal-preconditioning"></a>Rotate the valley by angle $\theta$ via $\mathbf{H}_\theta = \mathbf{R}_\theta \operatorname{diag}(0.2, 4)\mathbf{R}_\theta^\top$. Compute the condition number of the diagonally preconditioned Hessian $\mathbf{D}^{-1/2}\mathbf{H}_\theta\mathbf{D}^{-1/2}$ (where $\mathbf{D} = \operatorname{diag}(\mathbf{H}_\theta)$) as a function of $\theta$, and verify numerically at $\theta = 45^\circ$ that diagonal preconditioning reduces to a scalar learning-rate change with $\kappa = 20$.
+    1. <a id="ex_gd-diagonal-preconditioning" name="ex_gd-diagonal-preconditioning"></a>Rotate the valley by angle $\theta$ via $\mathbf{H}_\theta = \mathbf{R}_\theta \mathrm{diag}(0.2, 4)\mathbf{R}_\theta^\top$. Compute the condition number of the diagonally preconditioned Hessian $\mathbf{D}^{-1/2}\mathbf{H}_\theta\mathbf{D}^{-1/2}$ (where $\mathbf{D} = \mathrm{diag}(\mathbf{H}_\theta)$) as a function of $\theta$, and verify numerically at $\theta = 45^\circ$ that diagonal preconditioning reduces to a scalar learning-rate change with $\kappa = 20$.
     1. <a id="ex_gd-newton-order" name="ex_gd-newton-order"></a>Run 1D Newton's method $x_{t+1} = x_t - f'(x_t)/f''(x_t)$ on $f(x) = \cosh(0.5x)$ from $x_0 = 10$, estimate the local convergence order $p$ in $|x_{t+1}| \approx C|x_t|^p$ near $0$, and derive $p = 3$ from the Taylor expansion of $x - 2\tanh(0.5x)$.
 
 [Discussions](https://d2l.discourse.group/t/351)
@@ -670,9 +670,9 @@ Instead of a single example, minibatch SGD averages the gradient over a random s
 
 $$\mathbf{g}_t = \frac{1}{b} \sum_{i \in \mathcal{B}_t} \nabla f_i(\mathbf{x}_t).$$
 
-Let $\boldsymbol{\Sigma}(\mathbf{x}) = \mathbb{E}_i\big[(\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x}))(\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x}))^\top\big]$ denote the per-example gradient covariance matrix, whose trace $\operatorname{tr}\boldsymbol{\Sigma} = \mathbb{E}_i\|\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x})\|^2$ is the total per-example gradient variance. For $b$ examples drawn independently with replacement, averaging divides the covariance by $b$:
+Let $\boldsymbol{\Sigma}(\mathbf{x}) = \mathbb{E}_i\big[(\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x}))(\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x}))^\top\big]$ denote the per-example gradient covariance matrix, whose trace $\mathrm{tr}\boldsymbol{\Sigma} = \mathbb{E}_i\|\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x})\|^2$ is the total per-example gradient variance. For $b$ examples drawn independently with replacement, averaging divides the covariance by $b$:
 
-$$\mathbb{E} \big\|\mathbf{g}_t - \nabla f(\mathbf{x}_t)\big\|^2 = \frac{\operatorname{tr} \boldsymbol{\Sigma}}{b}.$$
+$$\mathbb{E} \big\|\mathbf{g}_t - \nabla f(\mathbf{x}_t)\big\|^2 = \frac{\mathrm{tr} \boldsymbol{\Sigma}}{b}.$$
 
 <p align="right">(9.2.3)</p>
 
@@ -690,9 +690,9 @@ How much does fluctuation inside the noise ball raise the training loss above it
 
 $$\frac{1}{2} \lambda_k \left(\frac{\eta\, \sigma_k^2}{2 \lambda_k b}\right) = \frac{\eta\, \sigma_k^2}{4b}.$$
 
-Notice that the curvature $\lambda_k$ cancels: flat directions fluctuate across a wider radius ($\propto 1/\lambda_k$), but a unit displacement along a flat direction raises the loss less ($\propto \lambda_k$). Summing across all $d$ orthogonal eigenvectors ($\sum_{k=1}^d \sigma_k^2 = \operatorname{tr}\boldsymbol{\Sigma}$) yields the stationary **excess loss**:
+Notice that the curvature $\lambda_k$ cancels: flat directions fluctuate across a wider radius ($\propto 1/\lambda_k$), but a unit displacement along a flat direction raises the loss less ($\propto \lambda_k$). Summing across all $d$ orthogonal eigenvectors ($\sum_{k=1}^d \sigma_k^2 = \mathrm{tr}\boldsymbol{\Sigma}$) yields the stationary **excess loss**:
 
-$$\mathbb{E}\big[f(\mathbf{x}_\infty)\big] - f(\mathbf{x}^\star) \approx \frac{\eta \operatorname{tr} \boldsymbol{\Sigma}(\mathbf{x}^\star)}{4b}.$$
+$$\mathbb{E}\big[f(\mathbf{x}_\infty)\big] - f(\mathbf{x}^\star) \approx \frac{\eta \mathrm{tr} \boldsymbol{\Sigma}(\mathbf{x}^\star)}{4b}.$$
 
 <p align="right">(9.2.4)</p>
 
@@ -722,7 +722,7 @@ def get_airfoil(batch_size=10, n=1500):
     return data_iter, data.shape[1]-1
 ```
 
-For linear regression with squared loss (representing the bias as a $6$th weight on a constant feature), we compute the exact Hessian $\mathbf{H} = \frac{1}{n}\mathbf{X}^\top\mathbf{X}$, the closed-form minimizer $\mathbf{w}^\star$, the largest curvature $L = \lambda_{\max}(\mathbf{H}) \approx 2.10$, and the per-example gradient variance $\operatorname{tr}\boldsymbol{\Sigma}(\mathbf{w}^\star) \approx 3.24$:
+For linear regression with squared loss (representing the bias as a $6$th weight on a constant feature), we compute the exact Hessian $\mathbf{H} = \frac{1}{n}\mathbf{X}^\top\mathbf{X}$, the closed-form minimizer $\mathbf{w}^\star$, the largest curvature $L = \lambda_{\max}(\mathbf{H}) \approx 2.10$, and the per-example gradient variance $\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{w}^\star) \approx 3.24$:
 
 <a id="sgd-where-the-model-stops-1" name="sgd-where-the-model-stops-1"></a>
 
@@ -758,7 +758,7 @@ def excess_loss(W, w_star, H):
     return 0.5 * np.einsum('...d,de,...e->...', D, H, D)
 ```
 
-Starting at $\mathbf{w}^\star$ with batch size $b = 10$, we average `excess_loss` over the third epoch ($150$ steps) at $\eta \in \{0.05, 0.025\}$ and compare with $\eta\operatorname{tr}\boldsymbol{\Sigma}/(4b)$:
+Starting at $\mathbf{w}^\star$ with batch size $b = 10$, we average `excess_loss` over the third epoch ($150$ steps) at $\eta \in \{0.05, 0.025\}$ and compare with $\eta\mathrm{tr}\boldsymbol{\Sigma}/(4b)$:
 
 <a id="sgd-where-the-model-stops-3" name="sgd-where-the-model-stops-3"></a>
 
@@ -771,13 +771,13 @@ for eta in (0.05, 0.025):  # b = 10, three epochs of 150 steps from w_star
           f'predicted {eta * tr_Sigma / (4 * 10):.4f}')
 ```
 
-At $b = 10$, the measured excess losses (about $0.004$ at $\eta = 0.05$ and $0.002$ at $\eta = 0.025$) closely match the prediction $\eta\operatorname{tr}\boldsymbol{\Sigma}/(4b)$. Notice what happens in the **interpolating regime**, where a model has enough capacity to fit every training example exactly so that $\nabla f_i(\mathbf{x}^\star) = \mathbf{0}$ for all $i$: in that limit, $\operatorname{tr}\boldsymbol{\Sigma}(\mathbf{x}^\star) = 0$, the noise ball vanishes as the iterate approaches $\mathbf{x}^\star$, and constant-step SGD converges geometrically to the exact minimizer. Overparameterized classifiers trained for many epochs approach this interpolating regime, whereas large language models trained for a single pass over massive corpora remain in the noise-limited regime where $\operatorname{tr}\boldsymbol{\Sigma}(\mathbf{x}^\star) > 0$.
+At $b = 10$, the measured excess losses (about $0.004$ at $\eta = 0.05$ and $0.002$ at $\eta = 0.025$) closely match the prediction $\eta\mathrm{tr}\boldsymbol{\Sigma}/(4b)$. Notice what happens in the **interpolating regime**, where a model has enough capacity to fit every training example exactly so that $\nabla f_i(\mathbf{x}^\star) = \mathbf{0}$ for all $i$: in that limit, $\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{x}^\star) = 0$, the noise ball vanishes as the iterate approaches $\mathbf{x}^\star$, and constant-step SGD converges geometrically to the exact minimizer. Overparameterized classifiers trained for many epochs approach this interpolating regime, whereas large language models trained for a single pass over massive corpora remain in the noise-limited regime where $\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{x}^\star) > 0$.
 
 #### Sampling without Replacement <a id="sampling-without-replacement" name="sampling-without-replacement"></a>
 
 In practice, data loaders do not sample minibatches independently with replacement; instead, they randomly permute the dataset at the start of each epoch and partition it into disjoint minibatches of size $b$. Sampling $b$ distinct examples without replacement from a finite population of size $n$ introduces a negative correlation between per-example gradient errors (since $\sum_{i=1}^n (\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x})) = \mathbf{0}$), multiplying the minibatch gradient variance [Eq. 9.2.3](#eq_sgd-variance) by the finite-population correction factor (Exercise [The finite-population factor and reshuffling](#ex_sgd-finite-population)):
 
-$$\mathbb{E} \big\|\mathbf{g}_t - \nabla f(\mathbf{x}_t)\big\|^2 = \frac{\operatorname{tr} \boldsymbol{\Sigma}}{b} \cdot \frac{n - b}{n - 1}.$$
+$$\mathbb{E} \big\|\mathbf{g}_t - \nabla f(\mathbf{x}_t)\big\|^2 = \frac{\mathrm{tr} \boldsymbol{\Sigma}}{b} \cdot \frac{n - b}{n - 1}.$$
 
 <p align="right">(9.2.5)</p>
 
@@ -848,7 +848,7 @@ An update on $b = 100$ examples takes roughly the same wall-clock time as an upd
 
 ### Summary <a id="summary-2" name="summary-2"></a>
 
-Minibatch SGD estimates the gradient from $b$ examples, reducing the sampling variance to $\operatorname{tr}(\boldsymbol{\Sigma})/b$ (times $(n-b)/(n-1)$ when sampling without replacement) while amortizing per-step dispatch and memory-bandwidth costs across the minibatch. Under a constant learning rate $\eta$, iterates converge to a stationary **noise ball** whose coordinate variance along curvature $\lambda$ is $\frac{\eta\sigma^2}{b\lambda(2 - \eta\lambda)} \approx \frac{\eta\sigma^2}{2\lambda b}$, widest along the flattest directions. Summing quadratic loss contributions across all modes cancels $\lambda$, leaving an expected stationary **excess loss** of $\mathbb{E}[f(\mathbf{x}_\infty)] - f(\mathbf{x}^\star) \approx \frac{\eta\operatorname{tr}\boldsymbol{\Sigma}(\mathbf{x}^\star)}{4b}$ that vanishes only when the model interpolates every training example at the optimum. Whenever $\eta L \ll 1$, both transient progress per example and the stationary noise floor depend on $\eta$ and $b$ only through their ratio $\eta/b$, until increasing $b$ with $\eta \propto b$ approaches the deterministic curvature ceiling $\eta < 2/L$.
+Minibatch SGD estimates the gradient from $b$ examples, reducing the sampling variance to $\mathrm{tr}(\boldsymbol{\Sigma})/b$ (times $(n-b)/(n-1)$ when sampling without replacement) while amortizing per-step dispatch and memory-bandwidth costs across the minibatch. Under a constant learning rate $\eta$, iterates converge to a stationary **noise ball** whose coordinate variance along curvature $\lambda$ is $\frac{\eta\sigma^2}{b\lambda(2 - \eta\lambda)} \approx \frac{\eta\sigma^2}{2\lambda b}$, widest along the flattest directions. Summing quadratic loss contributions across all modes cancels $\lambda$, leaving an expected stationary **excess loss** of $\mathbb{E}[f(\mathbf{x}_\infty)] - f(\mathbf{x}^\star) \approx \frac{\eta\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{x}^\star)}{4b}$ that vanishes only when the model interpolates every training example at the optimum. Whenever $\eta L \ll 1$, both transient progress per example and the stationary noise floor depend on $\eta$ and $b$ only through their ratio $\eta/b$, until increasing $b$ with $\eta \propto b$ approaches the deterministic curvature ceiling $\eta < 2/L$.
 
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
@@ -859,12 +859,12 @@ Minibatch SGD estimates the gradient from $b$ examples, reducing the sampling va
     1. Iterate the deterministic recursion for $e_t$ on $\lambda = 0.2, \sigma = 1$ from $e_0 = 25$ with $t_0 = 20$ and $c \in \{1, 2.5, 5, 10\}$ up to $t = 10^6$, plotting $t\,e_t$ versus $t$ on log–log axes, and explain why no single $c$ is simultaneously optimal for both $\lambda_1 = 0.2$ and $\lambda_2 = 4$.
 
 1. [code] **The finite-population factor and reshuffling.**
-    1. <a id="ex_sgd-finite-population" name="ex_sgd-finite-population"></a>Let $\mathbf{e}_i = \nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x})$. Using $\sum_{i=1}^n \mathbf{e}_i = \mathbf{0}$, show that $\mathbb{E}_{i \neq j}[\mathbf{e}_i^\top \mathbf{e}_j] = -\operatorname{tr}\boldsymbol{\Sigma}/(n - 1)$ and derive [Eq. 9.2.5](#eq_sgd-finite-population). Verify the formula empirically on the per-example gradients `G` of the airfoil dataset for $b \in \{10, 100, 500, 1000\}$ drawn with and without replacement.
+    1. <a id="ex_sgd-finite-population" name="ex_sgd-finite-population"></a>Let $\mathbf{e}_i = \nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x})$. Using $\sum_{i=1}^n \mathbf{e}_i = \mathbf{0}$, show that $\mathbb{E}_{i \neq j}[\mathbf{e}_i^\top \mathbf{e}_j] = -\mathrm{tr}\boldsymbol{\Sigma}/(n - 1)$ and derive [Eq. 9.2.5](#eq_sgd-finite-population). Verify the formula empirically on the per-example gradients `G` of the airfoil dataset for $b \in \{10, 100, 500, 1000\}$ drawn with and without replacement.
     1. <a id="ex_sgd-reshuffling" name="ex_sgd-reshuffling"></a>Draw $n = 100$ vectors $\mathbf{w}_i$ from the distribution of Exercise [Noise as a random dataset](#ex_sgd-noise-dataset) and compare 20-epoch SGD trajectories sampled with replacement versus per-epoch reshuffling at $\eta \in \{0.1, 0.01\}$.
 
 1. <a id="ex_sgd-variance-training" name="ex_sgd-variance-training"></a>[code] **Gradient variance during training.** ●
-    1. On the airfoil linear model, compare $\operatorname{tr}\boldsymbol{\Sigma}$ at $\mathbf{w} = \mathbf{0}$ versus $\mathbf{w} = \mathbf{w}^\star$.
-    1. Train a two-layer ReLU MLP ($64$ hidden units) on the airfoil data for $10$ epochs ($b = 10, \eta = 0.05$) and compare $\operatorname{tr}\boldsymbol{\Sigma}$ (broken down across `W1`, `b1`, `W2`, `b2`) at initialization versus after training.
+    1. On the airfoil linear model, compare $\mathrm{tr}\boldsymbol{\Sigma}$ at $\mathbf{w} = \mathbf{0}$ versus $\mathbf{w} = \mathbf{w}^\star$.
+    1. Train a two-layer ReLU MLP ($64$ hidden units) on the airfoil data for $10$ epochs ($b = 10, \eta = 0.05$) and compare $\mathrm{tr}\boldsymbol{\Sigma}$ (broken down across `W1`, `b1`, `W2`, `b2`) at initialization versus after training.
 
 1. <a id="ex_sgd-batch-lr" name="ex_sgd-batch-lr"></a>[code] **Batch size and learning rate scaling.** ● Fix $\eta = 0.05$ at $b = 10$ on the airfoil linear regression model and test $b \in \{1, 10, 100, 1500\}$ under both linear scaling ($\eta \propto b$) and square-root scaling ($\eta \propto \sqrt{b}$). Explain which configurations diverge using $L = 2.10$, and compute the exact stationary excess loss across all $6$ eigenvectors of `H` using [Eq. 9.2.1](#eq_sgd-noise-ball) to explain why $b = 100, \eta = 0.5$ has a slightly higher floor than $b = 10, \eta = 0.05$.
 
@@ -1686,7 +1686,7 @@ $$
 
 <a id="eq_adam-update" name="eq_adam-update"></a>
 
-Standard defaults are $\beta_1 = 0.9$, $\beta_2 = 0.999$ (or $\beta_2 = 0.95$ in large language model training (Brown, 2020)), and $\epsilon = 10^{-8}$. At $t = 1$, $\hat{\mathbf{m}}_1 = \mathbf{g}_1$ and $\hat{\mathbf{v}}_1 = \mathbf{g}_1^2$, so the initial step is exactly $-\eta\,\operatorname{sign}(\mathbf{g}_1)$.
+Standard defaults are $\beta_1 = 0.9$, $\beta_2 = 0.999$ (or $\beta_2 = 0.95$ in large language model training (Brown, 2020)), and $\epsilon = 10^{-8}$. At $t = 1$, $\hat{\mathbf{m}}_1 = \mathbf{g}_1$ and $\hat{\mathbf{v}}_1 = \mathbf{g}_1^2$, so the initial step is exactly $-\eta\,\mathrm{sign}(\mathbf{g}_1)$.
 
 More generally, rescaling any coordinate of the objective by a positive constant $c > 0$ multiplies both $\hat{m}_{t,i}$ and $\sqrt{\hat{v}_{t,i}}$ by $c$, leaving their ratio invariant (for $\epsilon \to 0$). Thus, **under Adam, $\eta$ specifies a direct coordinate step length in parameter space**: a coordinate with consistent gradient sign moves by $\approx \eta$ per step, whereas a coordinate dominated by zero-mean noise moves by $\approx \eta\sqrt{(1-\beta_1)/(1+\beta_1)} \approx 0.23\,\eta$.
 
@@ -2069,7 +2069,7 @@ While AdamW normalizes each weight entry independently, 2D weight matrices act a
     1. Run `adam_2d` on `f_valley` for $20{,}000$ steps and explain why the iterate approaches within $10^{-40}$ of the origin while $\hat{v}_t$ remembers the initial gradients, then gets ejected once $\hat{v}_t$ decays below the momentum stability threshold. Verify that replacing $\hat{v}_t$ with $\max_{s \le t} \hat{v}_s$ (AMSGrad) prevents the ejection.
 
 1. [extended] **Frequent and rare tokens and per-group learning rates.**
-    1. <a id="ex_adam-frequent-and-rare-tokens" name="ex_adam-frequent-and-rare-tokens"></a>Following Kunstner et al. (2024), partition the $256$ byte values of `WikiText103` into frequent ($\ge 0.1\%$) and rare ($< 0.1\%$) tokens, and compare validation loss on each group under tuned SGD with momentum, Adam, and sign descent with momentum ($\eta\,\operatorname{sign}(\mathbf{m}_t)$).
+    1. <a id="ex_adam-frequent-and-rare-tokens" name="ex_adam-frequent-and-rare-tokens"></a>Following Kunstner et al. (2024), partition the $256$ byte values of `WikiText103` into frequent ($\ge 0.1\%$) and rare ($< 0.1\%$) tokens, and compare validation loss on each group under tuned SGD with momentum, Adam, and sign descent with momentum ($\eta\,\mathrm{sign}(\mathbf{m}_t)$).
     1. <a id="ex_adam-per-group-learning-rates" name="ex_adam-per-group-learning-rates"></a>Assign separate learning rates to the three parameter groups of `TinyLM` (embeddings, 2D matrices, 1D vectors) under SGD with momentum, and measure how much of the SGD–Adam gap is closed by group-level versus coordinate-level scaling.
 
 1. <a id="ex_adam-two-repairs-variance-estimate" name="ex_adam-two-repairs-variance-estimate"></a>[code] **Adversarial periodic gradients and second-moment repairs.** On the 3-periodic sequence $f_t(x) = 4x$ ($t \equiv 1 \pmod 3$) and $f_t(x) = -x$ otherwise on $x \in [-1, 1]$ (Reddi et al., 2019), run Adam with $\beta_1 = 0, \beta_2 = 1/17, \eta_t = 0.5/\sqrt{t}$ and compare it against AMSGrad and Yogi (Zaheer et al., 2018).
@@ -2118,7 +2118,7 @@ import random
 Given the first-order Taylor expansion $f(\mathbf{x} + \mathbf{d}) \approx f(\mathbf{x}) + \langle \mathbf{g}, \mathbf{d} \rangle$ with gradient $\mathbf{g} = \nabla f(\mathbf{x})$, the steepest descent step of radius $\eta > 0$ under a norm $\|\cdot\|$ solves
 
 $$
-\mathbf{d}^\star = \operatorname*{argmin}_{\|\mathbf{d}\| \leq \eta} \; \langle \mathbf{g}, \mathbf{d} \rangle.
+\mathbf{d}^\star = \mathop{\mathrm{argmin}}_{\|\mathbf{d}\| \leq \eta} \; \langle \mathbf{g}, \mathbf{d} \rangle.
 $$
 
 <p align="right">(9.6.1)</p>
@@ -2128,7 +2128,7 @@ $$
 Different norm geometries yield fundamentally different update directions (Bernstein & Newhouse, 2024) ([Figure: Steepest descent directions under three norm balls: Euclidean…](#fig_opt_norm_balls) and [Table: Steepest descent under three norm geometries](#tab_muon_norms)):
 
 1. **Euclidean ball ($\|\mathbf{d}\|_2 \le \eta$):** By Cauchy–Schwarz, the minimizer aligns with the negative gradient, $\mathbf{d}^\star = -\eta\,\mathbf{g}/\|\mathbf{g}\|_2$, decreasing the linearized objective by $\eta\|\mathbf{g}\|_2$ (the direction of SGD).
-2. **Coordinate box ($\|\mathbf{d}\|_\infty = \max_i |d_i| \le \eta$):** Minimizing $\sum_i g_i d_i$ subject to $|d_i| \le \eta$ pushes every coordinate to its boundary, $\mathbf{d}^\star = -\eta\,\operatorname{sign}(\mathbf{g})$, decreasing the linearized objective by the dual $\ell_1$ norm $\eta\|\mathbf{g}\|_1$. This is sign descent, the zero-memory ($\beta_1 = \beta_2 = 0$) limit of Adam ([Section 9.5](#sec_adam)).
+2. **Coordinate box ($\|\mathbf{d}\|_\infty = \max_i |d_i| \le \eta$):** Minimizing $\sum_i g_i d_i$ subject to $|d_i| \le \eta$ pushes every coordinate to its boundary, $\mathbf{d}^\star = -\eta\,\mathrm{sign}(\mathbf{g})$, decreasing the linearized objective by the dual $\ell_1$ norm $\eta\|\mathbf{g}\|_1$. This is sign descent, the zero-memory ($\beta_1 = \beta_2 = 0$) limit of Adam ([Section 9.5](#sec_adam)).
 
 #### Matrices and the Spectral Norm <a id="matrices-and-the-spectral-norm" name="matrices-and-the-spectral-norm"></a>
 
@@ -2143,7 +2143,7 @@ where $\mathbf{U} \in \mathbb{R}^{m \times r}$ and $\mathbf{V} \in \mathbb{R}^{n
 Solving [Eq. 9.6.1](#eq_muon-ball) under the spectral norm constraint $\|\Delta\mathbf{W}\|_2 \le \eta$ yields the **orthogonalized gradient**:
 
 $$
-\Delta \mathbf{W}^\star = \operatorname*{argmin}_{\|\Delta \mathbf{W}\|_2 \leq \eta} \; \langle \mathbf{G}, \Delta \mathbf{W} \rangle = -\eta\, \mathbf{U} \mathbf{V}^\top,
+\Delta \mathbf{W}^\star = \mathop{\mathrm{argmin}}_{\|\Delta \mathbf{W}\|_2 \leq \eta} \; \langle \mathbf{G}, \Delta \mathbf{W} \rangle = -\eta\, \mathbf{U} \mathbf{V}^\top,
 $$
 
 <p align="right">(9.6.2)</p>
@@ -2153,7 +2153,7 @@ $$
 which sets every nonzero singular value of $\mathbf{G}$ to $1$. The proof is immediate: for any $\mathbf{A}$ with $\|\mathbf{A}\|_2 \le 1$, cyclic trace invariance gives
 
 $$
-\langle \mathbf{G}, \mathbf{A} \rangle = \operatorname{tr}(\mathbf{G}^\top \mathbf{A}) = \operatorname{tr}(\boldsymbol{\Sigma}\, \mathbf{U}^\top \mathbf{A} \mathbf{V}) = \sum_{i=1}^r \sigma_i\, (\mathbf{U}^\top \mathbf{A} \mathbf{V})_{ii} \leq \sum_{i=1}^r \sigma_i,
+\langle \mathbf{G}, \mathbf{A} \rangle = \mathrm{tr}(\mathbf{G}^\top \mathbf{A}) = \mathrm{tr}(\boldsymbol{\Sigma}\, \mathbf{U}^\top \mathbf{A} \mathbf{V}) = \sum_{i=1}^r \sigma_i\, (\mathbf{U}^\top \mathbf{A} \mathbf{V})_{ii} \leq \sum_{i=1}^r \sigma_i,
 $$
 
 since $\|(\mathbf{U}^\top \mathbf{A} \mathbf{V})\|_2 \le \|\mathbf{A}\|_2 \le 1$ implies $|(\mathbf{U}^\top \mathbf{A} \mathbf{V})_{ii}| \le 1$ (Exercise [Diagonal-entry bound and uniqueness of the spectral step](#ex_muon-diagonal-entry)). Setting $\mathbf{A} = -\mathbf{U}\mathbf{V}^\top$ makes $\mathbf{U}^\top\mathbf{A}\mathbf{V} = -\mathbf{I}_r$, achieving the minimum $-\eta\sum_i \sigma_i = -\eta\|\mathbf{G}\|_*$ (the dual **nuclear norm**).
@@ -2162,7 +2162,7 @@ since $\|(\mathbf{U}^\top \mathbf{A} \mathbf{V})\|_2 \le \|\mathbf{A}\|_2 \le 1$
 
 <a id="fig_opt_norm_balls" name="fig_opt_norm_balls"></a>
 
-Whereas Adam equalizes update magnitudes across *individual matrix entries* (which can still collapse onto a rank-$1$ direction, as $\operatorname{sign}\!\begin{bmatrix}3 & 1\\ 1 & 1\end{bmatrix} = \begin{bmatrix}1 & 1\\ 1 & 1\end{bmatrix}$ has singular values $2$ and $0$), spectral steepest descent $-\eta\mathbf{U}\mathbf{V}^\top$ moves with equal step size $\eta$ along every active singular direction $(\mathbf{u}_i, \mathbf{v}_i)$ of the gradient. [Figure: Singular values of a gradient matrix…](#fig_opt_muon_spectrum) shows what this does to the spectrum: a gradient dominated by a few directions becomes an update that weights all of them equally.
+Whereas Adam equalizes update magnitudes across *individual matrix entries* (which can still collapse onto a rank-$1$ direction, as $\mathrm{sign}\!\begin{bmatrix}3 & 1\\ 1 & 1\end{bmatrix} = \begin{bmatrix}1 & 1\\ 1 & 1\end{bmatrix}$ has singular values $2$ and $0$), spectral steepest descent $-\eta\mathbf{U}\mathbf{V}^\top$ moves with equal step size $\eta$ along every active singular direction $(\mathbf{u}_i, \mathbf{v}_i)$ of the gradient. [Figure: Singular values of a gradient matrix…](#fig_opt_muon_spectrum) shows what this does to the spectrum: a gradient dominated by a few directions becomes an update that weights all of them equally.
 
 ![Singular values of a gradient matrix $\mathbf{G} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ relative to the largest, $\sigma_i/\sigma_1$ (left), and of its orthogonalization $\mathbf{U}\mathbf{V}^\top$ (right). Orthogonalization keeps the singular vectors and sets every nonzero singular value to $1$, so the update moves by $\eta$ along each of them.](img/mdl-opt-muon-spectrum.svg)
 
@@ -2771,12 +2771,12 @@ A learning-rate schedule $\eta_t$ is governed by its **cumulative learning-rate 
 
 In practice, the minibatch size $b$ is often chosen to fill accelerator memory and then left untouched. Yet the moment we scale training across multiple GPUs, or trade wall-clock training time against total compute FLOPs, we face a fundamental question: if we double the minibatch size $b$ (doubling the parallel computation per step), does the run reach our target loss in half as many steps?
 
-In [Section 9.2](#sec_sgd), we saw that a minibatch of $b$ examples reduces the gradient sampling variance to $\operatorname{tr}(\boldsymbol{\Sigma})/b$. This implies two distinct regimes:
+In [Section 9.2](#sec_sgd), we saw that a minibatch of $b$ examples reduces the gradient sampling variance to $\mathrm{tr}(\boldsymbol{\Sigma})/b$. This implies two distinct regimes:
 
 1. **Small-batch (noise-dominated) regime:** When sampling noise is larger than the true gradient, doubling $b$ halves the noise variance, allowing a larger learning rate that cuts the required step count $S(b)$ in half while keeping total examples processed $E(b) = b\,S(b)$ constant (*perfect linear scaling*).
 2. **Large-batch (curvature-dominated) regime:** Once $b$ is large enough that the minibatch gradient closely approximates the true full-batch gradient, further increasing $b$ yields diminishing reductions in $S(b)$ while multiplying the data and compute cost $E(b)$ linearly.
 
-McCandlish et al. (2018) showed that the transition between these two regimes occurs at the **critical batch size** $b_{\text{crit}}$, which is predicted by the **gradient-noise scale** $b_{\text{noise}} = \operatorname{tr}(\boldsymbol{\Sigma}) / \|\nabla f\|^2$. In this section, we build a two-batch estimator for $b_{\text{noise}}$, derive the step-versus-data trade-off frontier and the learning-rate scaling rules for SGD ($\eta \propto b$) and Adam ($\eta \propto \sqrt{b}$), and test both predictions on `TinyLM` and `FashionCNN`.
+McCandlish et al. (2018) showed that the transition between these two regimes occurs at the **critical batch size** $b_{\text{crit}}$, which is predicted by the **gradient-noise scale** $b_{\text{noise}} = \mathrm{tr}(\boldsymbol{\Sigma}) / \|\nabla f\|^2$. In this section, we build a two-batch estimator for $b_{\text{noise}}$, derive the step-versus-data trade-off frontier and the learning-rate scaling rules for SGD ($\eta \propto b$) and Adam ($\eta \propto \sqrt{b}$), and test both predictions on `TinyLM` and `FashionCNN`.
 
 <a id="batch-size" name="batch-size"></a>
 
@@ -2799,9 +2799,9 @@ import random
 
 #### Signal, Noise, and a Two-Batch Estimator <a id="subsec_batch-size-estimator" name="subsec_batch-size-estimator"></a>
 
-Let $\nabla f(\mathbf{x})$ denote the exact full-dataset gradient and $\hat{\mathbf{g}}_b$ denote a minibatch gradient averaged over $b$ independent examples, with per-example gradient covariance $\boldsymbol{\Sigma}$. Because $\mathbb{E}[\hat{\mathbf{g}}_b] = \nabla f$ and $\mathbb{E}[\|\hat{\mathbf{g}}_b - \nabla f\|^2] = \operatorname{tr}(\boldsymbol{\Sigma})/b$, the expected squared norm of the minibatch gradient decomposes into signal power $\|\nabla f\|^2$ plus noise power $\operatorname{tr}(\boldsymbol{\Sigma})/b$:
+Let $\nabla f(\mathbf{x})$ denote the exact full-dataset gradient and $\hat{\mathbf{g}}_b$ denote a minibatch gradient averaged over $b$ independent examples, with per-example gradient covariance $\boldsymbol{\Sigma}$. Because $\mathbb{E}[\hat{\mathbf{g}}_b] = \nabla f$ and $\mathbb{E}[\|\hat{\mathbf{g}}_b - \nabla f\|^2] = \mathrm{tr}(\boldsymbol{\Sigma})/b$, the expected squared norm of the minibatch gradient decomposes into signal power $\|\nabla f\|^2$ plus noise power $\mathrm{tr}(\boldsymbol{\Sigma})/b$:
 
-$$\mathbb{E}\big[\|\hat{\mathbf{g}}_b\|^2\big] = \|\nabla f\|^2 + \frac{\operatorname{tr} \boldsymbol{\Sigma}}{b}.$$
+$$\mathbb{E}\big[\|\hat{\mathbf{g}}_b\|^2\big] = \|\nabla f\|^2 + \frac{\mathrm{tr} \boldsymbol{\Sigma}}{b}.$$
 
 <p align="right">(9.8.1)</p>
 
@@ -2809,16 +2809,16 @@ $$\mathbb{E}\big[\|\hat{\mathbf{g}}_b\|^2\big] = \|\nabla f\|^2 + \frac{\operato
 
 The signal power and noise power are equal at the **simple gradient-noise scale** (McCandlish et al., 2018):
 
-$$b_{\textrm{noise}} = \frac{\operatorname{tr} \boldsymbol{\Sigma}}{\|\nabla f\|^2}.$$
+$$b_{\textrm{noise}} = \frac{\mathrm{tr} \boldsymbol{\Sigma}}{\|\nabla f\|^2}.$$
 
 <p align="right">(9.8.2)</p>
 
 <a id="eq_noise-scale" name="eq_noise-scale"></a>
 
-We can estimate both $\operatorname{tr}\boldsymbol{\Sigma}$ and $\|\nabla f\|^2$ without a full pass over the dataset by measuring the mean squared gradient norm $N_b = \mathbb{E}[\|\hat{\mathbf{g}}_b\|^2]$ at two batch sizes $b_{\text{s}} < b_{\text{l}}$ and solving the two-by-two linear system [Eq. 9.8.1](#eq_sqnorm-bias):
+We can estimate both $\mathrm{tr}\boldsymbol{\Sigma}$ and $\|\nabla f\|^2$ without a full pass over the dataset by measuring the mean squared gradient norm $N_b = \mathbb{E}[\|\hat{\mathbf{g}}_b\|^2]$ at two batch sizes $b_{\text{s}} < b_{\text{l}}$ and solving the two-by-two linear system [Eq. 9.8.1](#eq_sqnorm-bias):
 
 $$
-\operatorname{tr} \boldsymbol{\Sigma} \approx
+\mathrm{tr} \boldsymbol{\Sigma} \approx
 \frac{N_{b_{\textrm{s}}} - N_{b_{\textrm{l}}}}{1/b_{\textrm{s}} - 1/b_{\textrm{l}}},
 \qquad
 \|\nabla f\|^2 \approx
@@ -2901,7 +2901,7 @@ d2l.train_steps(cnn, fashion, optimizer, num_steps=200)
 print(f'after 200 steps of Adam: {noise_scale(cnn, sample_fashion):.0f}')
 ```
 
-On `TinyLM` at initialization, every window demands the same coarse unigram adjustment, so the signal $\|\nabla f\|^2$ is large and $b_{\text{noise}} \approx 2$ sequences. Once common byte statistics are learned (by step $500$), $\|\nabla f\|^2$ drops while inter-sequence variance $\operatorname{tr}\boldsymbol{\Sigma}$ persists, causing $b_{\text{noise}}$ to grow more than tenfold to $\sim 50\text{--}150$ sequences.
+On `TinyLM` at initialization, every window demands the same coarse unigram adjustment, so the signal $\|\nabla f\|^2$ is large and $b_{\text{noise}} \approx 2$ sequences. Once common byte statistics are learned (by step $500$), $\|\nabla f\|^2$ drops while inter-sequence variance $\mathrm{tr}\boldsymbol{\Sigma}$ persists, causing $b_{\text{noise}}$ to grow more than tenfold to $\sim 50\text{--}150$ sequences.
 
 `FashionCNN` behaves differently. Its ten classes are balanced, so an untrained network finds no adjustment that every image agrees on, and the noise scale is of the order of $100$ images from the first step. Over the $200$ steps the estimate moves by less than a factor of two, in either direction depending on the run, and stays of the order of $100$ images.
 
@@ -2914,7 +2914,7 @@ Taking expectations of the $L$-smooth descent bound $f(\mathbf{x} - \eta\hat{\ma
 $$
 \mathbb{E}\big[f(\mathbf{x} - \eta\, \hat{\mathbf{g}}_b)\big] - f(\mathbf{x})
 \leq -\eta\, \|\nabla f\|^2
-+ \frac{L}{2}\, \eta^2 \Big(\|\nabla f\|^2 + \frac{\operatorname{tr} \boldsymbol{\Sigma}}{b}\Big).
++ \frac{L}{2}\, \eta^2 \Big(\|\nabla f\|^2 + \frac{\mathrm{tr} \boldsymbol{\Sigma}}{b}\Big).
 $$
 
 <p align="right">(9.8.3)</p>
@@ -2935,7 +2935,7 @@ $$
 
 <a id="eq_best-step" name="eq_best-step"></a>
 
-*(Replacing the scalar smoothness bound $L\mathbf{I}$ with the local Hessian $\mathbf{H}$ yields the exact same expressions with the curvature-weighted noise scale $\operatorname{tr}(\mathbf{H}\boldsymbol{\Sigma}) / (\nabla f^\top\mathbf{H}\nabla f)$ (McCandlish et al., 2018), for which $b_{\text{noise}}$ in [Eq. 9.8.2](#eq_noise-scale) serves as a Hessian-free proxy.)*
+*(Replacing the scalar smoothness bound $L\mathbf{I}$ with the local Hessian $\mathbf{H}$ yields the exact same expressions with the curvature-weighted noise scale $\mathrm{tr}(\mathbf{H}\boldsymbol{\Sigma}) / (\nabla f^\top\mathbf{H}\nabla f)$ (McCandlish et al., 2018), for which $b_{\text{noise}}$ in [Eq. 9.8.2](#eq_noise-scale) serves as a Hessian-free proxy.)*
 
 Because each step at batch size $b$ makes a fraction $(1 + b_{\text{noise}}/b)^{-1}$ of the progress of an exact full-batch step, reaching a target loss that requires $S_{\min}$ full-batch steps takes $S(b)$ steps and $E(b) = b\,S(b)$ total training examples:
 
@@ -3148,7 +3148,7 @@ d2l.plot(adam_lrs, [adam_small, adam_big], 'learning rate', 'final loss',
 
 ### Summary <a id="summary-8" name="summary-8"></a>
 
-The **gradient-noise scale** $b_{\text{noise}} = \operatorname{tr}(\boldsymbol{\Sigma}) / \|\nabla f\|^2$ marks the batch size at which sampling noise power equals signal power, and can be estimated online without full-dataset passes from squared gradient norms at two batch sizes $b_{\text{s}} < b_{\text{l}}$ ([Eq. 9.8.1](#eq_sqnorm-bias)). Under tuned learning rates, the steps $S(b)$ and examples $E(b) = b\,S(b)$ required to reach a target loss follow the hyperbolic trade-off $S(b)/S_{\min} = 1 + b_{\text{crit}}/b$ and $E(b)/E_{\min} = 1 + b/b_{\text{crit}}$ around the knee $b_{\text{crit}} \approx b_{\text{noise}}$, separating a data-efficient small-batch regime ($b \ll b_{\text{crit}}$) from a step-saturated large-batch regime ($b \gg b_{\text{crit}}$). Below $b_{\text{crit}}$, the optimal learning rate scales linearly ($\eta \propto b$) for SGD and momentum and as the square root ($\eta \propto \sqrt{b}$) for Adam and AdamW, leveling off once $b$ passes $b_{\text{crit}}$.
+The **gradient-noise scale** $b_{\text{noise}} = \mathrm{tr}(\boldsymbol{\Sigma}) / \|\nabla f\|^2$ marks the batch size at which sampling noise power equals signal power, and can be estimated online without full-dataset passes from squared gradient norms at two batch sizes $b_{\text{s}} < b_{\text{l}}$ ([Eq. 9.8.1](#eq_sqnorm-bias)). Under tuned learning rates, the steps $S(b)$ and examples $E(b) = b\,S(b)$ required to reach a target loss follow the hyperbolic trade-off $S(b)/S_{\min} = 1 + b_{\text{crit}}/b$ and $E(b)/E_{\min} = 1 + b/b_{\text{crit}}$ around the knee $b_{\text{crit}} \approx b_{\text{noise}}$, separating a data-efficient small-batch regime ($b \ll b_{\text{crit}}$) from a step-saturated large-batch regime ($b \gg b_{\text{crit}}$). Below $b_{\text{crit}}$, the optimal learning rate scales linearly ($\eta \propto b$) for SGD and momentum and as the square root ($\eta \propto \sqrt{b}$) for Adam and AdamW, leveling off once $b$ passes $b_{\text{crit}}$.
 
 ### Exercises <a id="exercises-8" name="exercises-8"></a>
 
@@ -3156,7 +3156,7 @@ The **gradient-noise scale** $b_{\text{noise}} = \operatorname{tr}(\boldsymbol{\
 
 1. <a id="ex_batch-size-time-optimal-compute-optimal" name="ex_batch-size-time-optimal-compute-optimal"></a>**Time-optimal vs. compute-optimal batch size.** If one step at batch size $b$ takes wall-clock time $t(b) = t_0(1 + b/b_{\text{sat}})$, use [Eq. 9.8.5](#eq_steps-examples) to derive the batch size $b^\star$ that minimizes total wall-clock time $T(b) = t(b)S(b)$ and compute its data overhead $E(b^\star)/E_{\min}$.
 
-1. <a id="ex_batch-size-noise-scale-over-training" name="ex_batch-size-noise-scale-over-training"></a>[code] **Evolution of signal and noise over training.** Modify `noise_scale` to return $\operatorname{tr}\boldsymbol{\Sigma}$, $\|\nabla f\|^2$, and their ratio $b_{\text{noise}}$ separately, track all three on `TinyLM` at steps $0, 25, 50, 100, 200, 500, 1000, 2000, 3000$, and verify that the $100\times$ growth in $b_{\text{noise}}$ is driven primarily by the drop in signal $\|\nabla f\|^2$ rather than an increase in $\operatorname{tr}\boldsymbol{\Sigma}$.
+1. <a id="ex_batch-size-noise-scale-over-training" name="ex_batch-size-noise-scale-over-training"></a>[code] **Evolution of signal and noise over training.** Modify `noise_scale` to return $\mathrm{tr}\boldsymbol{\Sigma}$, $\|\nabla f\|^2$, and their ratio $b_{\text{noise}}$ separately, track all three on `TinyLM` at steps $0, 25, 50, 100, 200, 500, 1000, 2000, 3000$, and verify that the $100\times$ growth in $b_{\text{noise}}$ is driven primarily by the drop in signal $\|\nabla f\|^2$ rather than an increase in $\mathrm{tr}\boldsymbol{\Sigma}$.
 
 1. <a id="ex_batch-size-past-elbow" name="ex_batch-size-past-elbow"></a>[code] **Scaling past the critical batch size.** Extend the `TinyLM` step-to-target sweep of [Empirical Verification: Steps to Target and Scaling Rules](#subsec_batch-size-steps) to $b = 1{,}024$ under the square-root rule $\eta \propto \sqrt{b}$ versus clamping $\eta$ at its $b = 256$ value, and explain why continuing to scale $\eta$ above $b_{\text{crit}}$ degrades convergence.
 
@@ -3303,14 +3303,14 @@ Under standard parametrization, the U-shaped loss curves shift steadily to the l
 
 To see why $\eta^\star$ must fall with width $n$, consider a square hidden weight matrix $\mathbf{W} \in \mathbb{R}^{n \times n}$ mapping activation vector $\mathbf{h} \in \mathbb{R}^n$ to $\mathbf{z} = \mathbf{W}\mathbf{h}$. Because $W_{ij} \sim \mathcal{N}(0, 1/n)$ is independent of $\mathbf{h}$ at initialization, each coordinate $z_i$ has variance $\Theta(1)$ independent of $n$.
 
-For a single example with backpropagated output gradient $\boldsymbol{\delta} = \partial \ell / \partial \mathbf{z}$, the weight gradient is the outer product $\mathbf{G} = \boldsymbol{\delta}\mathbf{h}^\top$. On step $1$, Adam's bias-corrected update is $\Delta\mathbf{W} = -\eta\,\operatorname{sign}(\mathbf{G}) = -\eta\,\operatorname{sign}(\boldsymbol{\delta})\operatorname{sign}(\mathbf{h})^\top$. Evaluated on the same activation vector $\mathbf{h}$, the resulting shift in pre-activation $z_i$ is
+For a single example with backpropagated output gradient $\boldsymbol{\delta} = \partial \ell / \partial \mathbf{z}$, the weight gradient is the outer product $\mathbf{G} = \boldsymbol{\delta}\mathbf{h}^\top$. On step $1$, Adam's bias-corrected update is $\Delta\mathbf{W} = -\eta\,\mathrm{sign}(\mathbf{G}) = -\eta\,\mathrm{sign}(\boldsymbol{\delta})\mathrm{sign}(\mathbf{h})^\top$. Evaluated on the same activation vector $\mathbf{h}$, the resulting shift in pre-activation $z_i$ is
 
 $$
 \begin{aligned}
 (\Delta\mathbf{W}\, \mathbf{h})_i
-&= -\eta \sum_{j=1}^{n} \operatorname{sign}(\delta_i h_j)\, h_j
-= -\eta\, \operatorname{sign}(\delta_i) \sum_{j=1}^{n} |h_j| \\
-&= -\eta\, \operatorname{sign}(\delta_i)\, n\, \overline{|h|},
+&= -\eta \sum_{j=1}^{n} \mathrm{sign}(\delta_i h_j)\, h_j
+= -\eta\, \mathrm{sign}(\delta_i) \sum_{j=1}^{n} |h_j| \\
+&= -\eta\, \mathrm{sign}(\delta_i)\, n\, \overline{|h|},
 \end{aligned}
 $$
 
@@ -3854,7 +3854,7 @@ print(f'spread between the seeds: configured {abs(c1 - c2):.3f}, '
 
 1. <a id="ex_practice-clipping-regimes" name="ex_practice-clipping-regimes"></a>[code] **Clipping regimes: guard vs. brake.** Sweep $\theta \in \{0.01, 0.1, 0.5, 1.0, 4.0, \infty\}$ at $\eta = 1.0$ with `run` on `TinyLM`, recording the final loss and clipping fraction, and compare clipping against replacing clipping with a $20$-step or $100$-step linear warmup.
 
-1. <a id="ex_practice-logit-drift" name="ex_practice-logit-drift"></a>**Softmax logit drift and PaLM's $z$-loss.** For output logits $\mathbf{o} \in \mathbb{R}^V$ and partition function $Z = \sum_{j=1}^V e^{o_j}$, show that the cross-entropy gradient has zero sum ($\mathbf{1}^\top \nabla_{\mathbf{o}}\ell_{\text{CE}} = 0$) whereas adding the auxiliary penalty $10^{-4}\log^2 Z$ (Chowdhery, 2022) introduces a restoring gradient $2 \times 10^{-4}(\log Z)\,\mathbf{p}$ that pulls $\log Z$ toward $0$ without altering the uniform-shift invariance of $\mathbf{p} = \operatorname{softmax}(\mathbf{o})$.
+1. <a id="ex_practice-logit-drift" name="ex_practice-logit-drift"></a>**Softmax logit drift and PaLM's $z$-loss.** For output logits $\mathbf{o} \in \mathbb{R}^V$ and partition function $Z = \sum_{j=1}^V e^{o_j}$, show that the cross-entropy gradient has zero sum ($\mathbf{1}^\top \nabla_{\mathbf{o}}\ell_{\text{CE}} = 0$) whereas adding the auxiliary penalty $10^{-4}\log^2 Z$ (Chowdhery, 2022) introduces a restoring gradient $2 \times 10^{-4}(\log Z)\,\mathbf{p}$ that pulls $\log Z$ toward $0$ without altering the uniform-shift invariance of $\mathbf{p} = \mathrm{softmax}(\mathbf{o})$.
 
 1. <a id="ex_practice-averaging-window" name="ex_practice-averaging-window"></a>[code] **Weight EMA window and start time.** Sweep the EMA decay $\alpha \in \{0.9, 0.99, 0.999, 0.9999\}$ and start epoch `start` $\in \{0, 5, 10\}$ on `train_fashion` at constant $\eta = 0.3$, relating the accuracy trajectories to the effective window $1/(1-\alpha)$ in epochs.
 

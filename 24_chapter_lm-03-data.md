@@ -5125,7 +5125,7 @@ $$
 \qquad
 \mathbb{E}[\hat J] = J,
 \qquad
-\operatorname{Var}[\hat J] = \frac{J(1 - J)}{k}.
+\mathrm{Var}[\hat J] = \frac{J(1 - J)}{k}.
 $$
 
 <p align="right">(20.3.1)</p>
@@ -10618,8 +10618,8 @@ two modes give
 
 $$
 \begin{aligned}
-\textrm{replace:}\quad & \mathbb{E}[\hat\sigma_T^2] = q^T \sigma^2, \qquad \operatorname{Var}(\hat\mu_T) = \sigma^2 (1 - q^T),\\
-\textrm{accumulate:}\quad & \operatorname{Var}(\hat\mu_T) \approx \frac{\sigma^2}{n} \sum_{t=1}^{T} \frac{1}{t^2} < \frac{\pi^2}{6}\,\frac{\sigma^2}{n}.
+\textrm{replace:}\quad & \mathbb{E}[\hat\sigma_T^2] = q^T \sigma^2, \qquad \mathrm{Var}(\hat\mu_T) = \sigma^2 (1 - q^T),\\
+\textrm{accumulate:}\quad & \mathrm{Var}(\hat\mu_T) \approx \frac{\sigma^2}{n} \sum_{t=1}^{T} \frac{1}{t^2} < \frac{\pi^2}{6}\,\frac{\sigma^2}{n}.
 \end{aligned}
 $$
 
@@ -10956,7 +10956,7 @@ and its generator.
        $\mathbb{E}[\hat\sigma_T^2] = \sigma^2/2$ for $n = 100$, and compare
        it with the median of $\hat\sigma_T^2$ in a simulation (extend
        `collapse_sim` to return it). Why do the two differ?
-    1. Show that $\operatorname{Var}(\hat\mu_T) \to \sigma^2$. What is the
+    1. Show that $\mathrm{Var}(\hat\mu_T) \to \sigma^2$. What is the
        limiting model, and how much does it know about the original
        distribution?
 

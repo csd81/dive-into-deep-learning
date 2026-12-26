@@ -4087,7 +4087,7 @@ section.
 The simplest possible decoder commits at every step to the single token with
 highest conditional probability:
 
-$$x_t = \operatorname*{argmax}_{x \in \mathcal{V}} P(x \mid x_{<t}).$$
+$$x_t = \mathop{\mathrm{argmax}}_{x \in \mathcal{V}} P(x \mid x_{<t}).$$
 
 Score the prefix, pick the argmax, append it, and repeat. Greedy decoding
 requires just one model evaluation per generated token and is completely

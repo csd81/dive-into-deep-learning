@@ -1829,9 +1829,9 @@ Self-attention projects each token of a sequence into a query, a key, and a valu
        values, the weights of head $i$ form row $i$ of a matrix
        $\mathbf{A} \in \mathbb{R}^{H \times k}$, and a linear readout sees
        all $H$ mixtures. Show that the best relative squared error is
-       $$1 - \frac{\operatorname{rank}(\mathbf{A})}{k},$$
+       $$1 - \frac{\mathrm{rank}(\mathbf{A})}{k},$$
        and that softmax weights, whose entries are all positive, can attain
-       $\operatorname{rank}(\mathbf{A}) = \min(H, k)$.
+       $\mathrm{rank}(\mathbf{A}) = \min(H, k)$.
 
 1. <a id="ex_multihead-sharing-keys-and-values" name="ex_multihead-sharing-keys-and-values"></a>[code] **Sharing keys and values on the copy-both task.** ● Let a layer
    of width $d$ have $H$ query heads of width $d_h = d/H$ and

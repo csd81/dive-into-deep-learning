@@ -1110,7 +1110,7 @@ descends from it.
        down the c.d.f. of $C$, and find the threshold $c$ at which the atoms
        of $C$ together hold $10\%$ of the probability. The equation has no
        closed-form solution; use tabulated values of $\Phi$, or `math.erf`
-       with $\Phi(z) = \tfrac12\bigl(1 + \operatorname{erf}(z/\sqrt{2})\bigr)$.
+       with $\Phi(z) = \tfrac12\bigl(1 + \mathrm{erf}(z/\sqrt{2})\bigr)$.
     1. Show that $\mathbb{E}[Y^2] = \tfrac12$ and
        $\mathbb{E}[Y] = 1/\sqrt{2\pi}$. Hint: write
        $X^2 = Y^2 + \min(0, X)^2$ and use the symmetry of $X$. The
@@ -1120,7 +1120,7 @@ descends from it.
 
 1. <a id="ex_mdl-random-variables-logistic-calibration" name="ex_mdl-random-variables-logistic-calibration"></a>[code] **Logistic distribution and calibration.** The logistic
    distribution has the c.d.f.
-   $F(x) = \operatorname{sigmoid}(x) = 1/(1 + e^{-x})$.
+   $F(x) = \mathrm{sigmoid}(x) = 1/(1 + e^{-x})$.
     1. Find its density with [Eq. 36.1.4](#eq_mdl-cdf_deriv) and its quantile
        function. What are its quartiles?
     1. Let $X$ have a continuous, strictly increasing c.d.f. $F$. Show that
@@ -1129,10 +1129,10 @@ descends from it.
     1. A probabilistic regression model predicts for each input $i$ a
        logistic distribution for the target $y_i$, centered at the correct
        location $\mu_i$ but with a scale $s$, that is, the c.d.f.
-       $\operatorname{sigmoid}\bigl((y - \mu_i)/s\bigr)$. The actual errors
+       $\mathrm{sigmoid}\bigl((y - \mu_i)/s\bigr)$. The actual errors
        $y_i - \mu_i$ follow the standard logistic distribution. Draw $10^4$
        errors with the quantile function from (a), compute
-       $u_i = \operatorname{sigmoid}\bigl((y_i - \mu_i)/s\bigr)$ for
+       $u_i = \mathrm{sigmoid}\bigl((y_i - \mu_i)/s\bigr)$ for
        $s \in \{0.5, 1, 2\}$, and plot the three histograms of the $u_i$.
        Which shape reveals predicted distributions that are too narrow, and
        which reveals distributions that are too wide? Such histograms are a
@@ -1855,7 +1855,7 @@ $$
 In words, the quadratic form $\mathbf a^\top\boldsymbol\Sigma\,\mathbf a$ is
 simply the variance of the data projected onto the direction $\mathbf a$, and a
 variance can never be negative. For the dart,
-$\boldsymbol\Sigma=\operatorname{diag}(\tfrac14,\tfrac14)$: its coordinates are
+$\boldsymbol\Sigma=\mathrm{diag}(\tfrac14,\tfrac14)$: its coordinates are
 uncorrelated and equally spread. Later in the book, the eigenvectors of
 $\boldsymbol\Sigma$ appear as the directions of principal component analysis
 ([Section 33.5](30_chapter_mdl-linear-algebra.md#sec_mdl-svd-low-rank)) and as the axes of the multivariate Gaussian's
@@ -1997,7 +1997,7 @@ that keeps growing into the tail.
 In several dimensions, a transformation stretches areas and volumes rather than
 lengths, so the stretch factor becomes a determinant. Start with the simplest
 case, a linear map $\mathbf Y=\mathbf A\mathbf X$ with
-$\mathbf A=\operatorname{diag}(2,3)$. This map turns a unit square into a
+$\mathbf A=\mathrm{diag}(2,3)$. This map turns a unit square into a
 $2\times3$ rectangle of area $6=\det\mathbf A$. Because the rectangle must
 carry the same probability as the original square, the density of $\mathbf Y$
 must be one-sixth the density of $\mathbf X$ at the corresponding point:
@@ -2129,17 +2129,17 @@ uncorrelated, while in polar coordinates they become two independent variables.
 
 1. <a id="ex_mdl-random-variables-sigmoid-gaussian" name="ex_mdl-random-variables-sigmoid-gaussian"></a>[code] **Sigmoid of a Gaussian.** Let $X \sim \mathcal{N}(0, s^2)$ be
    the pre-activation of a sigmoid unit, and let
-   $Y = \operatorname{sigmoid}(X)$, whose inverse is
-   $\operatorname{logit}(y) = \log\bigl(y/(1-y)\bigr)$.
+   $Y = \mathrm{sigmoid}(X)$, whose inverse is
+   $\mathrm{logit}(y) = \log\bigl(y/(1-y)\bigr)$.
     1. Use [Eq. 36.2.13](#eq_mdl-cov_density_1d) to find the density $p_Y$ on
        $(0, 1)$.
     1. For which $s$ is $y = \tfrac12$ a local minimum of $p_Y$? Writing
-       $\log p_Y$ as a function of $z = \operatorname{logit}(y)$ simplifies
+       $\log p_Y$ as a function of $z = \mathrm{logit}(y)$ simplifies
        the computation.
     1. Modify the `#random-variables-change-of-variables` cell to compare a
        histogram of $Y$ with $p_Y$ for $s \in \{1, \sqrt{2}, 3\}$. What does
        the histogram at $s = 3$ imply for the derivative
-       $\operatorname{sigmoid}'(X) = Y(1 - Y)$, through which
+       $\mathrm{sigmoid}'(X) = Y(1 - Y)$, through which
        backpropagation passes the gradient of these units?
 
 1. <a id="ex_mdl-random-variables-best-predictor" name="ex_mdl-random-variables-best-predictor"></a>**Explained variance.** ● A regression model $h$ predicts a target $X$
@@ -2661,7 +2661,7 @@ any single class $k$ in isolation, each draw either lands in class $k$ or does
 not, so $x_k\sim\mathrm{Binomial}(n,p_k)$ with $\mathbb{E}[x_k]=np_k$ and
 $\textrm{Var}(x_k)=np_k(1-p_k)$. Across all classes jointly, the count vector
 has mean $n\mathbf p$ and covariance matrix
-$n\bigl(\operatorname{diag}(\mathbf p)-\mathbf p\mathbf p^\top\bigr)$, derived
+$n\bigl(\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top\bigr)$, derived
 in exercise [Covariance of the multinomial](#ex_mdl-distributions-multinomial-covariance). Notice that
 every off-diagonal entry is negative: because the total number of draws $n$ is
 fixed, extra counts in one class must come at the expense of the others. When
@@ -3244,7 +3244,7 @@ $\boldsymbol\Sigma\mathbf v_1=(3,3)/\sqrt2=3\mathbf v_1$).
 
 **The general case.** By the spectral theorem, every symmetric matrix admits an
 orthonormal basis of eigenvectors,
-$\boldsymbol\Sigma=\mathbf V\operatorname{diag}(\gamma_1,\dots,\gamma_d)\mathbf V^\top$
+$\boldsymbol\Sigma=\mathbf V\mathrm{diag}(\gamma_1,\dots,\gamma_d)\mathbf V^\top$
 with $\mathbf V^\top\mathbf V=\mathbf I$, and positive definiteness ensures
 that every eigenvalue satisfies $\gamma_i>0$. Passing to the eigen-coordinates
 $\mathbf u=\mathbf V^\top(\mathbf x-\boldsymbol\mu)$ turns the quadratic form
@@ -3252,7 +3252,7 @@ into a simple weighted sum of squares:
 
 $$
 (\mathbf x-\boldsymbol\mu)^\top\boldsymbol\Sigma^{-1}(\mathbf x-\boldsymbol\mu)
-= \mathbf u^\top\operatorname{diag}(\gamma_1^{-1},\dots,\gamma_d^{-1})\,\mathbf u
+= \mathbf u^\top\mathrm{diag}(\gamma_1^{-1},\dots,\gamma_d^{-1})\,\mathbf u
 = \sum_{i=1}^d \frac{u_i^2}{\gamma_i}.
 $$
 
@@ -3348,7 +3348,7 @@ and finally $L_{22}=\sqrt{\Sigma_{22}-L_{21}^2}=\sqrt{3/2}$; indeed,
 $L_{21}^2+L_{22}^2=\tfrac12+\tfrac32=2$.
 
 Any other square-root factor works equally well, such as the eigen-factor
-$\mathbf V\operatorname{diag}(\sqrt{\gamma_1},\dots,\sqrt{\gamma_d})$.
+$\mathbf V\mathrm{diag}(\sqrt{\gamma_1},\dots,\sqrt{\gamma_d})$.
 As exercise [Two factors of one covariance](#ex_mdl-distributions-two-factors) shows, any two factors of
 the same $\boldsymbol\Sigma$ differ only by an orthogonal matrix. In practice,
 library samplers differ: many use the Cholesky factor, whereas NumPy's
@@ -3522,8 +3522,8 @@ labels.
 | $\mathrm{Bernoulli}(p)$ | $p^x(1-p)^{1-x}$ | $p$ | $p(1-p)$ | one yes/no outcome |
 | $\mathrm{Binomial}(n,p)$ | $\binom nk p^k(1-p)^{n-k}$ | $np$ | $np(1-p)$ | $n$ fixed, independent trials, one $p$ |
 | $\mathrm{Poisson}(\lambda)$ | $\lambda^k e^{-\lambda}/k!$ | $\lambda$ | $\lambda$ | many rare independent chances; mean equals variance |
-| $\mathrm{Categorical}(\mathbf p)$ | $p_k$ | $\mathbf p$ | $\operatorname{diag}(\mathbf p)-\mathbf p\mathbf p^\top$ | one of $K$ outcomes |
-| $\mathrm{Multinomial}(n,\mathbf p)$ | [Eq. 36.3.7](#eq_mdl-multinomial_pmf) | $n\mathbf p$ | $n\bigl(\operatorname{diag}(\mathbf p)-\mathbf p\mathbf p^\top\bigr)$ | $n$ fixed, independent draws |
+| $\mathrm{Categorical}(\mathbf p)$ | $p_k$ | $\mathbf p$ | $\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top$ | one of $K$ outcomes |
+| $\mathrm{Multinomial}(n,\mathbf p)$ | [Eq. 36.3.7](#eq_mdl-multinomial_pmf) | $n\mathbf p$ | $n\bigl(\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top\bigr)$ | $n$ fixed, independent draws |
 | $\mathrm{Unif}\{1,\dots,n\}$ | $1/n$ | $(n+1)/2$ | $(n^2-1)/12$ | equally likely values |
 | $\mathrm{Exp}(\lambda)$ | $\lambda e^{-\lambda t}$, $t\ge0$ | $1/\lambda$ | $1/\lambda^2$ | constant event rate (no ageing) |
 | $\mathrm{Gamma}(\alpha,\beta)$ | $\beta^\alpha t^{\alpha-1}e^{-\beta t}/\Gamma(\alpha)$ | $\alpha/\beta$ | $\alpha/\beta^2$ | time of the $\alpha$-th event (integer $\alpha$) |
@@ -3652,7 +3652,7 @@ linear regression.
 1. <a id="ex_mdl-distributions-two-factors" name="ex_mdl-distributions-two-factors"></a>**Two factors of one covariance.** ● Let
    $\boldsymbol\Sigma=\left(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\right)$.
     1. Compute the Cholesky factor $\mathbf L$ by hand, and the eigen-factor
-       $\mathbf M=\mathbf V\operatorname{diag}(\sqrt{\gamma_1},\sqrt{\gamma_2})$
+       $\mathbf M=\mathbf V\mathrm{diag}(\sqrt{\gamma_1},\sqrt{\gamma_2})$
        from the eigenvectors and eigenvalues found in the text.
        Verify $\mathbf L\mathbf L^\top=\mathbf M\mathbf M^\top=\boldsymbol\Sigma$.
     1. Show that any two invertible factors with
@@ -3698,9 +3698,9 @@ linear regression.
    $\mathbf x=\sum_{i=1}^n\mathbf e_{Y_i}$, a sum of $n$ independent one-hot
    vectors with $P(Y_i=k)=p_k$.
     1. Show that $\mathbb{E}[\mathbf e_Y]=\mathbf p$ and
-       $\textrm{Cov}(\mathbf e_Y)=\operatorname{diag}(\mathbf p)-\mathbf p\mathbf p^\top$,
+       $\textrm{Cov}(\mathbf e_Y)=\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top$,
        and hence that $\mathbb{E}[\mathbf x]=n\mathbf p$ and
-       $\textrm{Cov}(\mathbf x)=n\bigl(\operatorname{diag}(\mathbf p)-\mathbf p\mathbf p^\top\bigr)$.
+       $\textrm{Cov}(\mathbf x)=n\bigl(\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top\bigr)$.
        Read off $\textrm{Var}(x_k)=np_k(1-p_k)$ and
        $\textrm{Cov}(x_j,x_k)=-np_jp_k$ for $j\ne k$. Why is every covariance
        negative?
@@ -3806,8 +3806,8 @@ function you may recognize as the *softplus*. Reading our earlier substitution
 in reverse,
 
 $$
-p = \frac{e^\eta}{1+e^\eta} = \operatorname{sigmoid}(\eta),
-\qquad \operatorname{sigmoid}(\eta)=\frac{1}{1+e^{-\eta}}.
+p = \frac{e^\eta}{1+e^\eta} = \mathrm{sigmoid}(\eta),
+\qquad \mathrm{sigmoid}(\eta)=\frac{1}{1+e^{-\eta}}.
 $$
 
 The sigmoid of logistic regression is therefore nothing more than the map from
@@ -3821,7 +3821,7 @@ $$
 $$
 
 and the sigmoid takes it right back:
-$\operatorname{sigmoid}(\log\frac94)=\frac{9/4}{1+9/4}=\frac{9}{13}$.
+$\mathrm{sigmoid}(\log\frac94)=\frac{9/4}{1+9/4}=\frac{9}{13}$.
 Shortly, we will see why $\hat\eta$ is the maximum-likelihood value of the
 log-odds, and what the curvature of the loss around $\hat\eta$ tells us about
 how uncertain that estimate is.
@@ -4242,9 +4242,9 @@ for all $\mathbf v$; [Positive Definiteness](30_chapter_mdl-linear-algebra.md#su
 is always convex.
 
 Let us check this on two familiar examples. For the coin,
-$A(\eta)=\log(1+e^\eta)$ gives $A'(\eta)=\operatorname{sigmoid}(\eta)=p$, the
+$A(\eta)=\log(1+e^\eta)$ gives $A'(\eta)=\mathrm{sigmoid}(\eta)=p$, the
 Bernoulli mean, and
-$A''(\eta)=\operatorname{sigmoid}(\eta)\bigl(1-\operatorname{sigmoid}(\eta)\bigr)=p(1-p)$,
+$A''(\eta)=\mathrm{sigmoid}(\eta)\bigl(1-\mathrm{sigmoid}(\eta)\bigr)=p(1-p)$,
 its variance. At $\hat\eta=\log\frac94$, these evaluate to $9/13\approx0.692$
 and $\frac{9}{13}\cdot\frac{4}{13}=\frac{36}{169}\approx0.213$. For the
 Poisson distribution, $A(\eta)=e^\eta$ is its own derivative, so at
@@ -4309,8 +4309,8 @@ automatically a global minimizer.
 
 Let us see what this gives for our coin with 9 heads in 13 flips. Its negative
 log-likelihood is $13A(\eta)-9\eta=13\log(1+e^\eta)-9\eta$. The derivative
-$13\operatorname{sigmoid}(\eta)-9$ vanishes precisely where
-$\operatorname{sigmoid}(\hat\eta)=9/13$, which gives
+$13\mathrm{sigmoid}(\eta)-9$ vanishes precisely where
+$\mathrm{sigmoid}(\hat\eta)=9/13$, which gives
 $\hat\eta=\log\frac94\approx0.811$. At this minimum, the loss equals
 
 $$
@@ -4345,7 +4345,7 @@ $\hat\eta$ and the shape of the negative log-likelihood.
 There is an important caveat: the moment-matching equation
 $\nabla A(\hat{\boldsymbol\eta})=\bar T$ has a solution only if $\bar T$ is
 a mean that some member of the family can actually attain. For a Bernoulli
-coin, the attainable means are $\operatorname{sigmoid}(\eta)$ for real $\eta$,
+coin, the attainable means are $\mathrm{sigmoid}(\eta)$ for real $\eta$,
 namely the open interval $(0,1)$. If all 13 flips come up heads, then
 $\bar T=1$ lies on the boundary and is not attainable. The negative
 log-likelihood becomes $13A(\eta)-13\eta=13\log(1+e^{-\eta})$, which drops
@@ -4416,7 +4416,7 @@ simply by swapping the exponential family:
 | label $y$ | family | $T(y)$ | mean $\boldsymbol\mu(\mathbf x)$ | model |
 |:--|:--|:--|:--|:--|
 | real number | Gaussian, variance 1 | $y$ | $\eta$ | linear regression |
-| yes or no | Bernoulli | $y \in \{0, 1\}$ | $\operatorname{sigmoid}(\eta)$ | logistic regression |
+| yes or no | Bernoulli | $y \in \{0, 1\}$ | $\mathrm{sigmoid}(\eta)$ | logistic regression |
 | one of $K$ classes | categorical | one-hot $\mathbf y$ | $\mathrm{softmax}(\boldsymbol\eta)$ | softmax regression |
 | count | Poisson | $y$ | $e^{\eta}$ | Poisson regression |
 
@@ -4471,7 +4471,7 @@ independent random noise $\epsilon_k$ to every score and pick the option with
 the highest perturbed score:
 
 $$
-y = \operatorname*{argmax}_{k}\,(z_k+\epsilon_k).
+y = \mathop{\mathrm{argmax}}_{k}\,(z_k+\epsilon_k).
 $$
 
 Under this model, the probability of class $k$ is the chance that option $k$
@@ -4509,7 +4509,7 @@ $\epsilon_1,\dots,\epsilon_K$ are independent standard Gumbel random
 variables, then the noisy argmax follows the softmax distribution,*
 
 $$
-P\Bigl(\operatorname*{argmax}_j\,(z_j+\epsilon_j)=k\Bigr) = \frac{e^{z_k}}{\sum_{j=1}^K e^{z_j}} .
+P\Bigl(\mathop{\mathrm{argmax}}_j\,(z_j+\epsilon_j)=k\Bigr) = \frac{e^{z_k}}{\sum_{j=1}^K e^{z_j}} .
 $$
 
 **Proof.** Let $S=\sum_j e^{z_j}$. Each perturbed score $z_j+\epsilon_j$ has
@@ -4543,7 +4543,7 @@ trick*.
 For the remainder of [Origins of the Softmax](#subsec_mdl-softmax-origins), we follow the main
 text and use $T$ to denote a temperature rather than a sufficient statistic.
 Because
-$\operatorname{argmax}_k(z_k+T\epsilon_k)=\operatorname{argmax}_k(z_k/T+\epsilon_k)$
+$\mathrm{argmax}_k(z_k+T\epsilon_k)=\mathrm{argmax}_k(z_k/T+\epsilon_k)$
 for any $T>0$, scaling the Gumbel noise by $T$ samples from
 $\mathrm{softmax}(\mathbf z/T)$: noisier decisions correspond to higher
 temperatures. Let us test the Gumbel-max trick directly by drawing $10^5$
@@ -4572,9 +4572,9 @@ halving the logits.
 
 With two options, the difference of two independent standard Gumbel random
 variables follows the logistic distribution, whose CDF is
-$\operatorname{sigmoid}(x)=1/(1+e^{-x})$, so this *logit* model yields
-$P(y=1)=\operatorname{sigmoid}(z_1-z_2)$. Because the sigmoid closely tracks a
-rescaled Gaussian CDF ($|\operatorname{sigmoid}(1.7x)-\Phi(x)|<0.01$ for all
+$\mathrm{sigmoid}(x)=1/(1+e^{-x})$, so this *logit* model yields
+$P(y=1)=\mathrm{sigmoid}(z_1-z_2)$. Because the sigmoid closely tracks a
+rescaled Gaussian CDF ($|\mathrm{sigmoid}(1.7x)-\Phi(x)|<0.01$ for all
 $x$), fitted probit and logit models produce nearly identical probabilities on
 ordinary examples. Where they diverge is in the tails: on a confidently
 mislabeled outlier, the logit loss grows only linearly in the score difference,
@@ -4930,7 +4930,7 @@ pseudo-counts to the posterior mean and $a-1$ and $b-1$ to the mode.
        $P\bigl(X_j=\min_i X_i\bigr)=\lambda_j/\sum_i\lambda_i$.
     1. Let $V_1,\dots,V_K$ be independent $\mathrm{Exp}(1)$ variables and let
        $\mathbf z\in\mathbb R^K$ be a vector of logits. Use (b) to show that
-       $\operatorname{argmax}_k\,(z_k-\log V_k)$ is distributed according to
+       $\mathrm{argmax}_k\,(z_k-\log V_k)$ is distributed according to
        the softmax probabilities [Eq. 36.4.7](#eq_mdl-exp_family_softmax). Because
        $-\log V_k$ has the standard Gumbel distribution, this is a second
        proof that Gumbel noise gives the softmax.
@@ -4976,20 +4976,20 @@ pseudo-counts to the posterior mean and $a-1$ and $b-1$ to the mode.
        answer to the condition that $\bar T$ be an attainable mean.
 
 1. <a id="ex_mdl-distributions-probit-logit" name="ex_mdl-distributions-probit-logit"></a>[code] **Probit and logit.** For two classes with the score difference
-   $m=z_1-z_2$, the logit model gives $P(y=1)=\operatorname{sigmoid}(m)$ and
+   $m=z_1-z_2$, the logit model gives $P(y=1)=\mathrm{sigmoid}(m)$ and
    the probit model with noise scale $s$ gives
    $P(y=1)=\Phi\bigl(m/(\sqrt2\,s)\bigr)$.
     1. Show that the difference of two independent standard Gumbel variables
-       has the CDF $\operatorname{sigmoid}(x)$. The standard Gumbel
+       has the CDF $\mathrm{sigmoid}(x)$. The standard Gumbel
        distribution has variance $\pi^2/6$. Find the scale $c$ for which the
-       distribution with CDF $\operatorname{sigmoid}(cx)$ has variance 1,
+       distribution with CDF $\mathrm{sigmoid}(cx)$ has variance 1,
        like the standard Gaussian.
     1. Find numerically the scale $c$ that minimizes
-       $\max_x|\operatorname{sigmoid}(cx)-\Phi(x)|$, and the value of this
+       $\max_x|\mathrm{sigmoid}(cx)-\Phi(x)|$, and the value of this
        maximum. Why is this scale smaller than the one of (a)?
     1. An example of class 2 lies on the wrong side of the decision
        boundary, with $m>0$. Show that its negative log-likelihood
-       $-\log\operatorname{sigmoid}(-m)$ under the logit model lies between
+       $-\log\mathrm{sigmoid}(-m)$ under the logit model lies between
        $m$ and $m+e^{-m}$, and that its derivative with respect to $m$ is
        less than 1. Use the bounds
        $\frac{x}{1+x^2}\,\phi(x)\le1-\Phi(x)\le\frac{\phi(x)}{x}$ for $x>0$ to
@@ -5011,9 +5011,9 @@ pseudo-counts to the posterior mean and $a-1$ and $b-1$ to the mode.
    with $T(\mathbf x)=\mathbf x$, natural parameters $\mathbf z$ and
    $A(\mathbf z)=\log\sum_ke^{z_k}$.
     1. Compute $\nabla^2 A(\mathbf z)$ and show that it equals the
-       covariance $\operatorname{diag}(\mathbf p)-\mathbf p\mathbf p^\top$
+       covariance $\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top$
        of the one-hot vector $\mathbf x$. Every one-hot vector satisfies
-       $\mathbf x\mathbf x^\top=\operatorname{diag}(\mathbf x)$. Show that
+       $\mathbf x\mathbf x^\top=\mathrm{diag}(\mathbf x)$. Show that
        $\nabla^2A(\mathbf z)\,\mathbf 1=\mathbf 0$, and that the gradient of
        the negative log-likelihood of a dataset is orthogonal to $\mathbf 1$
        at every $\mathbf z$. Gradient descent with a small step size runs on
@@ -5658,7 +5658,7 @@ exponent never degrades (exercise
 
 Let us see this $1/\sqrt n$ rate in action on a concrete integral:
 $\int_0^1e^{-x^2}dx=\mathbb{E}[e^{-U^2}]$ for $U$ uniform on $[0,1]$. Its exact
-value is $\tfrac{\sqrt\pi}2\operatorname{erf}(1)=0.746824$. Below, we track the
+value is $\tfrac{\sqrt\pi}2\mathrm{erf}(1)=0.746824$. Below, we track the
 running average across powers of ten, comparing the actual error against the
 predicted scale $\sigma/\sqrt n$, where $\sigma=\mathrm{sd}(e^{-U^2})\approx0.2$
 is estimated from the samples.
@@ -6707,7 +6707,7 @@ for clustered test sets.
    $N$ evaluations in $d$ dimensions, a second-order grid has error of order
    $N^{-2/d}$ and Monte Carlo of order $N^{-1/2}$. Test this comparison on
    $f(\mathbf x)=\exp(-\|\mathbf x\|^2)$ over $[0,1]^d$, whose integral is
-   $\bigl(\tfrac{\sqrt\pi}{2}\operatorname{erf}(1)\bigr)^d$ by Fubini's product
+   $\bigl(\tfrac{\sqrt\pi}{2}\mathrm{erf}(1)\bigr)^d$ by Fubini's product
    rule ([Section 34.6](31_chapter_mdl-calculus.md#sec_mdl-integral_calculus)).
     1. Implement the midpoint rule on the full grid of $m^d$ cubes and the
        Monte Carlo average [Eq. 36.5.7](#eq_mdl-monte-carlo) over $N=m^d$ uniform
@@ -7404,7 +7404,7 @@ with respect to $\mu$ is $1/\sigma^2$, while its second derivative with
 respect to $\sigma$ is $-1/\sigma^2+3(x-\mu)^2/\sigma^4$, which has
 expectation $2/\sigma^2$. The mixed derivative $2(x-\mu)/\sigma^3$ has
 expectation zero, so the off-diagonal entries vanish and
-$I(\mu,\sigma)=\operatorname{diag}(1/\sigma^2,\,2/\sigma^2)$. The NLL curves
+$I(\mu,\sigma)=\mathrm{diag}(1/\sigma^2,\,2/\sigma^2)$. The NLL curves
 twice as sharply in $\sigma$ as in $\mu$, meaning the data pin down the scale
 more tightly than the mean. [Figure: Negative log-likelihood of a Gaussian's parameters $(\mu,\sigma)$ for…](#fig_mdl-prob-mle-fisher) shows this bowl
 for $30$ draws.
@@ -8085,13 +8085,13 @@ the MAP estimate still reduces the posterior to a single point.
    likelihood misbehaves when the best parameter sits on the edge of its
    range.
     1. Two labeled points, $x=-1$ with $y=0$ and $x=+1$ with $y=1$, are fit by
-       logistic regression $P(y=1\mid x)=\operatorname{sigmoid}(wx)$ without
+       logistic regression $P(y=1\mid x)=\mathrm{sigmoid}(wx)$ without
        a bias. Show that the NLL is $2\log(1+e^{-w})$, that it decreases for
        every $w$ and tends to $0$, and that no finite $w$ attains it. Which
        coin sequence of the text has the same problem, and what does
        $w\to\infty$ predict for a new point at $x=0.1$?
     1. Add the prior $w\sim\mathcal N(0,\tau^2)$. Show that the MAP estimate
-       solves $2\operatorname{sigmoid}(-w)=w/\tau^2$, and solve it
+       solves $2\mathrm{sigmoid}(-w)=w/\tau^2$, and solve it
        numerically for $\tau=1$. Generalize: for any linearly separable data
        set the logistic NLL has infimum $0$ and no minimizer, and a Gaussian
        prior restores a finite MAP estimate.
@@ -8110,7 +8110,7 @@ the MAP estimate still reduces the posterior to a single point.
 
 1. <a id="ex_mdl-maximum-likelihood-map-log-odds" name="ex_mdl-maximum-likelihood-map-log-odds"></a>**MAP in log-odds.** Parameterize the coin by its log-odds
    $\eta=\log\frac{\theta}{1-\theta}$, so that
-   $\theta=\operatorname{sigmoid}(\eta)$ and
+   $\theta=\mathrm{sigmoid}(\eta)$ and
    $\frac{d\theta}{d\eta}=\theta(1-\theta)$. Keep the uniform prior
    $\mathrm{Beta}(1,1)$ on $\theta$ and the sequence with $9$ heads and $4$
    tails.
@@ -8212,7 +8212,7 @@ the MAP estimate still reduces the posterior to a single point.
        understate the variance of $\hat\lambda$?
     1. Fit the Poisson regression $\log\lambda(x)=w_0+w_1x$ with one feature
        by Newton's method, which for this model reads
-       $\mathbf w\leftarrow\mathbf w+(\mathbf Z^\top\operatorname{diag}(\lambda_i)\mathbf Z)^{-1}\mathbf Z^\top(\mathbf y-\boldsymbol\lambda)$,
+       $\mathbf w\leftarrow\mathbf w+(\mathbf Z^\top\mathrm{diag}(\lambda_i)\mathbf Z)^{-1}\mathbf Z^\top(\mathbf y-\boldsymbol\lambda)$,
        with rows $(1, x_i)$ in $\mathbf Z$ and $\lambda_i=\lambda(x_i)$. An
        observation is now a pair $(x_i,y_i)$, and
        $\log p(y_i\mid x_i,\mathbf w)$ takes the place of
@@ -8824,10 +8824,10 @@ probability determined by a linear function of the input $x_i$,
 
 $$
 P(y_i=1\mid x_i,\boldsymbol\theta)
-=\operatorname{sigmoid}(\theta_0+\theta_1x_i)
-=\operatorname{sigmoid}(\mathbf z_i^\top\boldsymbol\theta),
+=\mathrm{sigmoid}(\theta_0+\theta_1x_i)
+=\mathrm{sigmoid}(\mathbf z_i^\top\boldsymbol\theta),
 \qquad
-\operatorname{sigmoid}(z)=\frac{1}{1+e^{-z}},
+\mathrm{sigmoid}(z)=\frac{1}{1+e^{-z}},
 $$
 
 where $\mathbf z_i=(1,x_i)^\top$. The predicted probability crosses $\tfrac12$
@@ -8841,8 +8841,8 @@ $$
 p(\boldsymbol\theta\mid\mathcal D)
 \propto
 \left[\prod_{i=1}^n
- \operatorname{sigmoid}(\mathbf z_i^\top\boldsymbol\theta)^{y_i}
- \big(1-\operatorname{sigmoid}(\mathbf z_i^\top\boldsymbol\theta)\big)^{1-y_i}\right]
+ \mathrm{sigmoid}(\mathbf z_i^\top\boldsymbol\theta)^{y_i}
+ \big(1-\mathrm{sigmoid}(\mathbf z_i^\top\boldsymbol\theta)\big)^{1-y_i}\right]
 \exp\!\left(-\frac{\|\boldsymbol\theta\|^2}{2\tau^2}\right).
 $$
 
@@ -8861,8 +8861,8 @@ $\widetilde p/p(\mathcal D)$.
 For our running dataset, we take $n=20$ inputs drawn uniformly from $[0,4]$ and
 generate labels from the true parameter vector $\boldsymbol\theta^\star=(-3,1.5)$,
 whose probability curve crosses $\tfrac12$ at $x=2$ and rises from
-$\operatorname{sigmoid}(-3)\approx0.05$ at $x=0$ to
-$\operatorname{sigmoid}(3)\approx0.95$ at $x=4$. We set the prior variance to
+$\mathrm{sigmoid}(-3)\approx0.05$ at $x=0$ to
+$\mathrm{sigmoid}(3)\approx0.95$ at $x=4$. We set the prior variance to
 $\tau^2=4$. With twenty data points, the posterior remains wide enough for
 every approximation effect in this section to stand out clearly. Rather than
 drawing a fresh dataset on each run, we fix one representative draw of twenty
@@ -8903,7 +8903,7 @@ Several methods below rely on the slope and curvature of $\log\widetilde p$, so
 it pays to derive them once up front. Differentiating each log-likelihood term
 $y_i\,\mathbf z_i^\top\boldsymbol\theta-\log(1+e^{\mathbf z_i^\top\boldsymbol\theta})$
 gives $(y_i-p_i)\,\mathbf z_i$, where
-$p_i=\operatorname{sigmoid}(\mathbf z_i^\top\boldsymbol\theta)$, while the
+$p_i=\mathrm{sigmoid}(\mathbf z_i^\top\boldsymbol\theta)$, while the
 Gaussian prior contributes $-\boldsymbol\theta/\tau^2$. Stacking the input rows
 $\mathbf z_i^\top$ into the $n\times2$ matrix $\mathbf Z$, we obtain the
 gradient
@@ -8916,7 +8916,7 @@ second time yields the negative Hessian
 $$
 \mathbf H(\boldsymbol\theta)
 =-\nabla^2\log\widetilde p(\boldsymbol\theta)
-=\mathbf Z^\top\operatorname{diag}\!\big(p_i(1-p_i)\big)\mathbf Z
+=\mathbf Z^\top\mathrm{diag}\!\big(p_i(1-p_i)\big)\mathbf Z
 +\tau^{-2}\mathbf I.
 $$
 
@@ -9109,10 +9109,10 @@ toward steeper lines, so its mean and its mode do not coincide.
 #### The Plug-in and the Posterior Predictive <a id="the-plug-in-and-the-posterior-predictive" name="the-plug-in-and-the-posterior-predictive"></a>
 
 We can now answer our opening question directly. The *plug-in* prediction
-$\operatorname{sigmoid}(\mathbf z_\star^\top\boldsymbol\theta_{\mathrm{MAP}})$
+$\mathrm{sigmoid}(\mathbf z_\star^\top\boldsymbol\theta_{\mathrm{MAP}})$
 relies on the mode alone, whereas the posterior predictive
 [Eq. 36.8.1](#eq_mdl-bayes-predictive) averages
-$\operatorname{sigmoid}(\mathbf z_\star^\top\boldsymbol\theta)$ across the grid
+$\mathrm{sigmoid}(\mathbf z_\star^\top\boldsymbol\theta)$ across the grid
 using the posterior weights. Let us compare both predictions at three test
 inputs, $x_\star\in\{-3,2,7\}$, lying below, inside, and above the training
 data, alongside the interval containing the middle 90% of predictions across
@@ -9181,7 +9181,7 @@ larger probabilities dominate the average.
 
 Which effect wins, and by how much? A quick back-of-the-envelope calculation
 estimates the size of the averaging effect. Where the probability is small,
-$\operatorname{sigmoid}(a)\approx e^a$, so the predictive probability is
+$\mathrm{sigmoid}(a)\approx e^a$, so the predictive probability is
 roughly the posterior average of $e^a$ for the logit
 $a=\mathbf z_\star^\top\boldsymbol\theta$. If $a$ were Gaussian with mean $\mu$
 and variance $s^2$, its moment generating function would give
@@ -9198,7 +9198,7 @@ posterior predictive one step at a time:
 | the posterior mean of the logit | $-6.06$ | $-0.57$ |
 | add $s^2/2$, as for a Gaussian logit | $-3.19$ | $+2.87$ |
 | average $e^a$ over the logit's actual distribution | $-3.66$ | $-0.47$ |
-| average $\operatorname{sigmoid}(a)$ instead of $e^a$: the predictive | $-3.98$ | $-0.32$ |
+| average $\mathrm{sigmoid}(a)$ instead of $e^a$: the predictive | $-3.98$ | $-0.32$ |
 
 Three downward corrections account for the entire difference between $2.87$ and
 $1.51$. First, the $s^2/2$ boost starts from the mean logit rather than the
@@ -9221,7 +9221,7 @@ while inside the data both effects remain negligible (Exercise
 
 Notice that the larger predictive probability is not necessarily closer to the
 data-generating truth. The true line gives
-$\operatorname{sigmoid}(-3-1.5\cdot3)=\operatorname{sigmoid}(-7.5)\approx0.0006$
+$\mathrm{sigmoid}(-3-1.5\cdot3)=\mathrm{sigmoid}(-7.5)\approx0.0006$
 at $x_\star=-3$, which lies below both the plug-in and the posterior predictive
 because twenty points cannot pin down the slope and the prior shrinks it toward
 zero. That true probability does fall comfortably inside the 90% posterior
@@ -9954,7 +9954,7 @@ target.
 #### A Mean-Field Gaussian Fit <a id="a-mean-field-gaussian-fit" name="a-mean-field-gaussian-fit"></a>
 
 The simplest variational family is the *mean-field* Gaussian
-$q=\mathcal N(\mathbf m,\operatorname{diag}(\mathbf s^2))$, which models the
+$q=\mathcal N(\mathbf m,\mathrm{diag}(\mathbf s^2))$, which models the
 parameters as independent. To compute gradients of the ELBO with respect to
 $\mathbf m$ and $\log\mathbf s$, we reparameterize a draw as
 $\boldsymbol\theta=\mathbf m+\mathbf s\odot\boldsymbol\epsilon$ with
@@ -10239,7 +10239,7 @@ unnormalized distributions.
        probability it places outside $[0,1]$.
     1. In the log-odds $\eta=\log(\theta/(1-\theta))$ the posterior density
        is proportional to
-       $\operatorname{sigmoid}(\eta)^{10}(1-\operatorname{sigmoid}(\eta))^5$,
+       $\mathrm{sigmoid}(\eta)^{10}(1-\mathrm{sigmoid}(\eta))^5$,
        because the Jacobian $d\theta/d\eta=\theta(1-\theta)$ adds one count to
        each side. Show that its mode is $\eta=\log2$, compute the curvature of
        the log density there, and map the central $95\%$ interval of the
@@ -10255,7 +10255,7 @@ unnormalized distributions.
    $\mathbf z_\star=(1,x_\star)^\top$ is Gaussian with mean
    $\mu_a=\mathbf z_\star^\top\boldsymbol\theta_{\mathrm{MAP}}$ and variance
    $s_a^2=\mathbf z_\star^\top\mathbf H^{-1}\mathbf z_\star$. The probit
-   approximation $\operatorname{sigmoid}(a)\approx\Phi(\lambda a)$ with
+   approximation $\mathrm{sigmoid}(a)\approx\Phi(\lambda a)$ with
    $\lambda^2=\pi/8$, where $\Phi$ is the standard normal c.d.f., turns the
    predictive integral [Eq. 36.8.1](#eq_mdl-bayes-predictive) into a closed form
    (MacKay, 1992).
@@ -10264,17 +10264,17 @@ unnormalized distributions.
        for $a\sim\mathcal N(\mu_a,s_a^2)$. *Hint:* write $\Phi(\lambda a)$ as
        $P(U\le\lambda a)$ for an independent standard normal $U$. Conclude
        that the moderated prediction
-       $\operatorname{sigmoid}\bigl(\mu_a/\sqrt{1+\pi s_a^2/8}\bigr)$ lies
-       between $\operatorname{sigmoid}(\mu_a)$ and $1/2$.
+       $\mathrm{sigmoid}\bigl(\mu_a/\sqrt{1+\pi s_a^2/8}\bigr)$ lies
+       between $\mathrm{sigmoid}(\mu_a)$ and $1/2$.
     1. Compute the moderated predictions at $x_\star\in\{-3,2,7\}$ from
        `theta_map` and `laplace_cov`, and compare them with the plug-in and
        posterior predictive values that your run prints.
     1. Compute three quantities at the same inputs: the plug-in
-       $\operatorname{sigmoid}(\mathbf z_\star^\top\boldsymbol\theta_{\mathrm{MAP}})$,
+       $\mathrm{sigmoid}(\mathbf z_\star^\top\boldsymbol\theta_{\mathrm{MAP}})$,
        the prediction at the posterior mean
-       $\operatorname{sigmoid}(\mathbf z_\star^\top\mathbb{E}[\boldsymbol\theta\mid\mathcal D])$,
+       $\mathrm{sigmoid}(\mathbf z_\star^\top\mathbb{E}[\boldsymbol\theta\mid\mathcal D])$,
        and the posterior predictive
-       $\mathbb{E}[\operatorname{sigmoid}(\mathbf z_\star^\top\boldsymbol\theta)\mid\mathcal D]$.
+       $\mathbb{E}[\mathrm{sigmoid}(\mathbf z_\star^\top\boldsymbol\theta)\mid\mathcal D]$.
        Which of the two steps, from mode to mean and from mean to average,
        moves the prediction away from $1/2$, and which toward it? Why are
        both steps small at $x_\star=2$ but not at $x_\star=-3$ or
@@ -12854,7 +12854,7 @@ the learned solution rather than of the whole function class.
    small excess risk, the mechanism that
    [Benign Overfitting](#subsec_mdl-benign-overfitting) describes in words. Let
    $\mathbf x\sim\mathcal N(\mathbf 0,\boldsymbol\Sigma)$ with
-   $\boldsymbol\Sigma=\operatorname{diag}(\lambda_1,\ldots,\lambda_p)$ and
+   $\boldsymbol\Sigma=\mathrm{diag}(\lambda_1,\ldots,\lambda_p)$ and
    $\lambda_1\ge\lambda_2\ge\cdots$, let
    $y=\langle\boldsymbol\theta^*,\mathbf x\rangle+\xi$ with
    $\xi\sim\mathcal N(0,\sigma^2)$, stack $n<p$ training inputs into
@@ -12866,7 +12866,7 @@ the learned solution rather than of the whole function class.
        $\boldsymbol\theta^{*\top}(\mathbf I-\mathbf P)\boldsymbol\Sigma
        (\mathbf I-\mathbf P)\boldsymbol\theta^*$, where
        $\mathbf P=\mathbf X^+\mathbf X$, and a variance term
-       $\sigma^2\operatorname{tr}\bigl((\mathbf X^+)^\top\boldsymbol\Sigma
+       $\sigma^2\mathrm{tr}\bigl((\mathbf X^+)^\top\boldsymbol\Sigma
        \mathbf X^+\bigr)$. Implement both terms; no test set is needed.
     1. The paper's effective ranks are
        $\rho_k=\sum_{i>k}\lambda_i/\lambda_{k+1}$ and
@@ -12981,7 +12981,7 @@ If we knew the true posterior $p(y\mid\mathbf x)$ (the probability of each
 label given the input), then the decision rule that is right most often
 simply picks the most probable label,
 
-$$\hat y=\operatorname*{argmax}_y\,p(y\mid\mathbf x).$$
+$$\hat y=\mathop{\mathrm{argmax}}_y\,p(y\mid\mathbf x).$$
 
 For Fashion-MNIST, $K=10$. If each of the 784 pixels is recorded as inked or
 blank, then $\mathbf x$ is one of $2^{784}$ binary patterns. Because
@@ -12994,7 +12994,7 @@ $p(y\mid\mathbf x)=p(\mathbf x\mid y)\,p(y)/p(\mathbf x)$. Since the
 denominator $p(\mathbf x)$ does not depend on $y$, it cannot change which
 class achieves the maximum:
 
-$$\hat y=\operatorname*{argmax}_y\,p(\mathbf x\mid y)\,p(y).$$
+$$\hat y=\mathop{\mathrm{argmax}}_y\,p(\mathbf x\mid y)\,p(y).$$
 
 For each class, the classifier multiplies how probable the image is under
 that class by how common the class is overall. We call this product
@@ -13066,7 +13066,7 @@ conditional dependencies among features adds edges between them (right).
 Substituting the factorization [Eq. 36.11.1](#eq_mdl-naive_assumption) into Bayes'
 rule yields the *naive Bayes rule* (Maron, 1961):
 
-$$\hat{y} = \operatorname*{argmax}_y \; p(y) \prod_{i=1}^d p(x_i\mid y).$$
+$$\hat{y} = \mathop{\mathrm{argmax}}_y \; p(y) \prod_{i=1}^d p(x_i\mid y).$$
 
 <p align="right">(36.11.2)</p>
 
@@ -13201,7 +13201,7 @@ increasing, it leaves the winning class unchanged
 in general). Defining the *class score* $s_y(\mathbf x)$ as the logarithm of
 the Bayes numerator, the decision rule becomes
 
-$$\hat{y} = \operatorname*{argmax}_y \; s_y(\mathbf x),\qquad s_y(\mathbf x)=\log p(y) + \sum_{i=1}^d \log p(x_i\mid y).$$
+$$\hat{y} = \mathop{\mathrm{argmax}}_y \; s_y(\mathbf x),\qquad s_y(\mathbf x)=\log p(y) + \sum_{i=1}^d \log p(x_i\mid y).$$
 
 <p align="right">(36.11.3)</p>
 
@@ -13244,7 +13244,7 @@ shapes ($784\times10$ weights and $10$ offsets). The two methods differ only
 in how they choose those numbers, by counting frequencies or by running
 gradient descent on $p(y\mid\mathbf x)$. For two classes, the posterior
 reduces to a sigmoid of the score difference,
-$p(y=1\mid\mathbf x)=\operatorname{sigmoid}\bigl((\mathbf w_1-\mathbf w_0)^\top\mathbf x+b_1-b_0\bigr)$,
+$p(y=1\mid\mathbf x)=\mathrm{sigmoid}\bigl((\mathbf w_1-\mathbf w_0)^\top\mathbf x+b_1-b_0\bigr)$,
 which is identical in form to logistic regression
 (exercise [Naive Bayes as logistic regression](#ex_mdl-naive-bayes-discussion-after-eqref-eq)).
 
@@ -13858,8 +13858,8 @@ in practice.
    $y\in\{0,1\}$ with the prior $\pi_1=p(y=1)$ and the Bernoulli parameters
    $\theta_{iy}=p(x_i=1\mid y)$.
     1. Show that the naive Bayes posterior is
-       $p(y=1\mid\mathbf x)=\operatorname{sigmoid}(\mathbf w^\top\mathbf x+b)$
-       with $\operatorname{sigmoid}(z)=1/(1+e^{-z})$ and
+       $p(y=1\mid\mathbf x)=\mathrm{sigmoid}(\mathbf w^\top\mathbf x+b)$
+       with $\mathrm{sigmoid}(z)=1/(1+e^{-z})$ and
        $w_i=\log\frac{\theta_{i1}(1-\theta_{i0})}{\theta_{i0}(1-\theta_{i1})}$.
        Express $b$ through the $\theta_{iy}$ and $\pi_1$. Which sign does $w_i$
        have for a pixel that is inked more often in class $1$ than in class

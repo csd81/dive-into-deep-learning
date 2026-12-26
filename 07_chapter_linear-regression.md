@@ -182,7 +182,7 @@ $$
 
 Dividing by $n$ puts the objective on a per-example scale, so that doubling the dataset size does not double the numerical magnitude of the loss or its gradients. Training the model means solving the optimization problem
 
-$$\mathbf{w}^*, b^* = \operatorname*{argmin}_{\mathbf{w},\, b}\  L(\mathbf{w}, b).$$
+$$\mathbf{w}^*, b^* = \mathop{\mathrm{argmin}}_{\mathbf{w},\, b}\  L(\mathbf{w}, b).$$
 
 Because errors are squared, a prediction off by $10$ incurs a hundred times the penalty of a prediction off by $1$, so a single corrupted label can dominate the fit. To see how severely, let us place twenty points on the line $y = 2x$, corrupt a single label to $y^{(6)} = 10{,}000$ (as a data-entry typo might), and fit a line through the origin $\hat{y} = wx$ in two ways: first by the closed-form squared-loss minimizer $w = \sum_i x^{(i)} y^{(i)} / \sum_i (x^{(i)})^2$, and second by minimizing the *mean absolute error* $\frac{1}{n}\sum_i |w x^{(i)} - y^{(i)}|$ over a fine grid of candidate slopes:
 
@@ -461,7 +461,7 @@ Linear regression predicts a continuous target via an affine combination of the 
        $(\mathbf{w}, b)$ under this loss in the form of
        [Eq. 2.1.6](#eq_linreg_batch_update), using $0$ where $|\cdot|$ has no
        derivative, at zero, and elsewhere its slope
-       $\operatorname{sign}(\cdot) = \pm 1$. A substitute of this kind is
+       $\mathrm{sign}(\cdot) = \pm 1$. A substitute of this kind is
        called a *subgradient*. Compare how the size of each example's
        contribution depends on its error under this loss and under the
        squared loss.
@@ -2819,7 +2819,7 @@ Adding a squared $\ell_2$ penalty $\frac{\lambda}{2}\|\mathbf{w}\|_2^2$ to the t
 1. **The $\ell_1$ update.** Replace the penalty
    $\frac{\lambda}{2}\|\mathbf{w}\|^2$ by $\lambda \sum_j |w_j|$.
     1. Derive the minibatch SGD update for $\mathbf{w}$, using the
-       subgradient $\operatorname{sign}(w_j)$ of exercise
+       subgradient $\mathrm{sign}(w_j)$ of exercise
        [Laplace noise](#ex_linear-regression-laplace-noise) in place of the
        derivative of $|w_j|$.
     1. Compare the change that the penalty alone makes to $w_j$ in one step

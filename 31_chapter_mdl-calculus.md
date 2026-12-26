@@ -1169,7 +1169,7 @@ for name, fn in [('d|x|/dx', torch.abs), ("ReLU'", torch.relu)]:
 For $\mathrm{ReLU}'(0)$, autograd returns $0$, the left-hand slope. For
 $\frac{d}{dx}|x|$ at $0$, it returns a fixed value chosen by convention.
 
-Here it returns $0$, following the convention $\operatorname{sign}(0)=0$.
+Here it returns $0$, following the convention $\mathrm{sign}(0)=0$.
 
 #### Subgradients and Optimality <a id="subgradients-and-optimality" name="subgradients-and-optimality"></a>
 
@@ -1374,7 +1374,7 @@ subgradient in floating point, the effect on training is negligible.
 1. <a id="ex_mdl-single-variable-calculus-newton-degenerate" name="ex_mdl-single-variable-calculus-newton-degenerate"></a>**Newton at degenerate minima.** For $p > 1$, the function
    $f_p(x) = |x|^p/p$ is convex with its unique minimum at $x = 0$.
     1. Show that $f_p$ is differentiable everywhere, including at $0$, with
-       $f_p'(x) = \operatorname{sign}(x)\,|x|^{p-1}$, and compute $f_p''(x)$
+       $f_p'(x) = \mathrm{sign}(x)\,|x|^{p-1}$, and compute $f_p''(x)$
        for $x \neq 0$. For which $p$ does $f_p''(0)$ exist, and what is its
        value?
     1. Show that Newton's method [Eq. 34.1.7](#eq_mdl-newton) maps every
@@ -1632,7 +1632,7 @@ predicts
 $f(0.01, \log 2 - 0.03) \approx \log 3 + \tfrac13 \cdot 0.01 - \tfrac23 \cdot 0.03 \approx 1.081946$.
 Notice that at *every* point $(x, y)$, the two entries of $\nabla f$ are
 positive and sum to one: the gradient of log-sum-exp is the softmax
-$\mathbf{p} = \operatorname{softmax}(x, y)$, with entries
+$\mathbf{p} = \mathrm{softmax}(x, y)$, with entries
 $e^x/(e^x+e^y)$ and $e^y/(e^x+e^y)$.
 
 It is worth pausing to see why differentiability asks for more than the mere
@@ -1776,7 +1776,7 @@ near a minimum.
 It is easy to overlook that "unit" in the proposition means unit *Euclidean*
 length, and that this is a modeling choice rather than a law of nature. If we
 instead constrain each coordinate of the step to have magnitude at most one,
-the steepest descent step becomes $-\operatorname{sign}(\nabla \ell)$ applied
+the steepest descent step becomes $-\mathrm{sign}(\nabla \ell)$ applied
 coordinate by coordinate. At $(0, \log 2)$, that step is $(-1, -1)$, with
 slope $-(\tfrac13 + \tfrac23) = -1$. Adaptive optimizers like Adam, which
 divide each coordinate of the update by a running estimate of its scale
@@ -1935,7 +1935,7 @@ where $\delta_{ij}$ is $1$ when $i = j$ and $0$ otherwise. In matrix form,
 
 $$
 \begin{aligned}
-\mathbf{H}_f &= \operatorname{diag}(\mathbf{p}) - \mathbf{p}\mathbf{p}^\top, \\
+\mathbf{H}_f &= \mathrm{diag}(\mathbf{p}) - \mathbf{p}\mathbf{p}^\top, \\
 \mathbf{H}_f(0, \log 2) &= \begin{bmatrix} \tfrac13 - \tfrac19 & -\tfrac29 \\ -\tfrac29 & \tfrac23 - \tfrac49 \end{bmatrix} = \frac{2}{9}\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}.
 \end{aligned}
 $$
@@ -2239,7 +2239,7 @@ whose proof takes real work. Notice also that the inconclusive case is not
 just a theoretical footnote: along a zero eigenvector the quadratic model is
 completely flat, leaving higher-order terms in charge. For example,
 $x^2 + y^4$ and $x^2 - y^4$ share the same Hessian
-$\operatorname{diag}(2, 0)$ at the origin, yet the first has a strict minimum
+$\mathrm{diag}(2, 0)$ at the origin, yet the first has a strict minimum
 there while the second has a saddle (Exercise
 [Flat directions](#ex_mdl-multivariable-calculus-flat) pushes this phenomenon even
 further). [Figure: Contours of the quadratic model…](#fig_mdl-cal-second-derivative-test) illustrates all four
@@ -2251,7 +2251,7 @@ cases on the quadratic models from our running examples.
 
 In [Figure: Contours of the quadratic model…](#fig_mdl-cal-second-derivative-test), panel (a) shows the Hessian
 of $\psi$ at $(-1/\sqrt{2}, 0)$, which equals
-$e^{-1/2}\operatorname{diag}(2\sqrt{2}, \sqrt{2})$, while panel (b) shows its
+$e^{-1/2}\mathrm{diag}(2\sqrt{2}, \sqrt{2})$, while panel (b) shows its
 negative at $(+1/\sqrt{2}, 0)$. Panel (c) shows the origin of
 $x^4 + y^4 - 4xy$, whose Hessian is
 $\left(\begin{smallmatrix} 0 & -4 \\ -4 & 0 \end{smallmatrix}\right)$. Panel
@@ -2480,11 +2480,11 @@ $\nabla f = \mathbf{0}$ with the Lagrange condition $\nabla f = \mu\nabla g$.
 
 1. <a id="ex_mdl-multivariable-calculus-flat" name="ex_mdl-multivariable-calculus-flat"></a>**Flat directions.**
     1. Give three functions of $(x, y)$ that have a critical point at the
-       origin with Hessian $\operatorname{diag}(2, 0)$ there: one with a
+       origin with Hessian $\mathrm{diag}(2, 0)$ there: one with a
        strict local minimum, one with a local minimum that is not strict, and
        one without a local minimum.
     1. The function $f(x, y) = (x - y^2)(x - 2y^2)$ also has Hessian
-       $\operatorname{diag}(2, 0)$ at the origin. Show that its restriction
+       $\mathrm{diag}(2, 0)$ at the origin. Show that its restriction
        to every line through the origin has a strict local minimum there.
        Sketch the region of the plane where $f < 0$, and show that the origin
        is nevertheless not a local minimum of $f$. What does this imply for
@@ -3287,7 +3287,7 @@ shape of $\mathbf W$. The first-order expansion then reads
 $$
 f(\mathbf W+\mathbf E)=f(\mathbf W)+\langle\nabla_{\mathbf W}f,\ \mathbf E\rangle+o(\|\mathbf E\|),
 \qquad
-\langle\mathbf A,\mathbf B\rangle=\operatorname{tr}(\mathbf A^\top\mathbf B)=\sum_{ij}A_{ij}B_{ij},
+\langle\mathbf A,\mathbf B\rangle=\mathrm{tr}(\mathbf A^\top\mathbf B)=\sum_{ij}A_{ij}B_{ij},
 $$
 
 <p align="right">(34.4.4)</p>
@@ -3378,13 +3378,13 @@ output $g=\mathbf w_2^\top\mathbf h$. The first map is already affine, so its
 Jacobian is $\mathbf W_1$; the bias shifts the value without changing the
 slope. The ReLU acts on each entry independently, with slope $1$ where $a_i>0$
 and $0$ where $a_i<0$, so its Jacobian is the diagonal matrix
-$\operatorname{diag}(\mathbf m)$ formed from the *mask* $\mathbf m$ of these
+$\mathrm{diag}(\mathbf m)$ formed from the *mask* $\mathbf m$ of these
 slopes. Finally, the output map has Jacobian $\mathbf w_2^\top$. At
 $\mathbf x=(1,1)$, where $\mathbf a=(3,-2)$ and $\mathbf m=(1,0)$, the chain
 rule multiplies the three factors:
 
 $$
-\mathbf J_g(\mathbf x)=\mathbf w_2^\top\operatorname{diag}(\mathbf m)\,\mathbf W_1
+\mathbf J_g(\mathbf x)=\mathbf w_2^\top\mathrm{diag}(\mathbf m)\,\mathbf W_1
 =\begin{pmatrix}2&-1\end{pmatrix}\begin{pmatrix}1&0\\0&0\end{pmatrix}\begin{pmatrix}1&2\\3&-1\end{pmatrix}
 =\begin{pmatrix}2&0\end{pmatrix}\begin{pmatrix}1&2\\3&-1\end{pmatrix}
 =\begin{pmatrix}2&4\end{pmatrix}.
@@ -3401,7 +3401,7 @@ ReLU is piecewise linear, a finite difference along each axis reproduces these
 entries exactly for any step small enough to keep the mask fixed (exercise
 [Jacobian of a ReLU network](#ex_mdl-matrix-calculus-relu-jacobian)).
 
-![The Jacobian of the 2-2-1 ReLU network at $\mathbf x=(1,1)$ is the product of three matrices. The second unit's pre-activation is $-2$, so its mask entry is $0$ and the second row of $\mathbf W_1$ never reaches the output: $\mathbf J_g=\mathbf w_2^\top\operatorname{diag}(1,0)\,\mathbf W_1=(2,\ 4)$.](img/mdl-cal-relu-net-jacobian.svg)
+![The Jacobian of the 2-2-1 ReLU network at $\mathbf x=(1,1)$ is the product of three matrices. The second unit's pre-activation is $-2$, so its mask entry is $0$ and the second row of $\mathbf W_1$ never reaches the output: $\mathbf J_g=\mathbf w_2^\top\mathrm{diag}(1,0)\,\mathbf W_1=(2,\ 4)$.](img/mdl-cal-relu-net-jacobian.svg)
 
 <a id="fig_mdl-cal-relu-net-jacobian" name="fig_mdl-cal-relu-net-jacobian"></a>
 
@@ -3409,7 +3409,7 @@ Every multilayer perceptron is built from the same two kinds of factors. A
 dense layer $\mathbf x\mapsto\mathbf W\mathbf x$ has Jacobian $\mathbf W$. An
 elementwise activation $\boldsymbol\varphi(\mathbf x)=(\varphi(x_1),\ldots,\varphi(x_n))$
 does not couple distinct coordinates, so its Jacobian is diagonal:
-$\mathbf J_{\boldsymbol\varphi}(\mathbf x)=\operatorname{diag}\bigl(\varphi'(x_1),\ldots,\varphi'(x_n)\bigr)$.
+$\mathbf J_{\boldsymbol\varphi}(\mathbf x)=\mathrm{diag}\bigl(\varphi'(x_1),\ldots,\varphi'(x_n)\bigr)$.
 This assumes that $\varphi$ is differentiable at every $x_i$; ReLU has no
 derivative at $0$, where frameworks supply a fixed value by convention
 ([Nondifferentiable Points](#sec_mdl-tangent-fails)). A network of depth $K$ is a composition
@@ -3426,14 +3426,14 @@ $$
 
 with each factor evaluated at the input of its own layer. For alternating dense
 layers and activations, this becomes
-$\mathbf J=\operatorname{diag}(\boldsymbol\varphi_K')\,\mathbf W_K\cdots
-\operatorname{diag}(\boldsymbol\varphi_1')\,\mathbf W_1$: weight matrices
+$\mathbf J=\mathrm{diag}(\boldsymbol\varphi_K')\,\mathbf W_K\cdots
+\mathrm{diag}(\boldsymbol\varphi_1')\,\mathbf W_1$: weight matrices
 interleaved with diagonal matrices. Because multiplying a vector by a diagonal
 matrix simply scales each entry, each activation factor costs $O(n)$
 operations rather than $O(n^2)$.
 
 Let us now define the 2-2-1 network in code, which we will reuse later in the
-section, and compare the product $\mathbf w_2^\top\operatorname{diag}(\mathbf m)\mathbf W_1$
+section, and compare the product $\mathbf w_2^\top\mathrm{diag}(\mathbf m)\mathbf W_1$
 against the gradient returned by automatic differentiation.
 
 <a id="mdl-matrix-calculus-the-jacobian-of-a-network" name="mdl-matrix-calculus-the-jacobian-of-a-network"></a>
@@ -3578,9 +3578,9 @@ $$
 $$
 
 which follows directly from the cyclic property of the trace,
-$\operatorname{tr}(\mathbf X\mathbf Y)=\operatorname{tr}(\mathbf Y\mathbf X)$:
-$\operatorname{tr}(\mathbf A^\top\mathbf B\mathbf C)=\operatorname{tr}\bigl((\mathbf B^\top\mathbf A)^\top\mathbf C\bigr)
-=\operatorname{tr}(\mathbf C\mathbf A^\top\mathbf B)=\operatorname{tr}\bigl((\mathbf A\mathbf C^\top)^\top\mathbf B\bigr)$.
+$\mathrm{tr}(\mathbf X\mathbf Y)=\mathrm{tr}(\mathbf Y\mathbf X)$:
+$\mathrm{tr}(\mathbf A^\top\mathbf B\mathbf C)=\mathrm{tr}\bigl((\mathbf B^\top\mathbf A)^\top\mathbf C\bigr)
+=\mathrm{tr}(\mathbf C\mathbf A^\top\mathbf B)=\mathrm{tr}\bigl((\mathbf A\mathbf C^\top)^\top\mathbf B\bigr)$.
 In words, a factor to the left of the variable moves across as its transpose on
 the left, while a factor to the right moves across as its transpose on the
 right. An elementwise factor moves across unchanged,
@@ -3857,7 +3857,7 @@ $$
 =\frac{\delta_{ij}e^{z_i}S-e^{z_i}e^{z_j}}{S^2}
 =p_i(\delta_{ij}-p_j),
 \qquad
-\mathbf J_{\operatorname{softmax}} = \operatorname{diag}(\mathbf p) - \mathbf p\mathbf p^\top.
+\mathbf J_{\mathrm{softmax}} = \mathrm{diag}(\mathbf p) - \mathbf p\mathbf p^\top.
 $$
 
 <p align="right">(34.4.10)</p>
@@ -3871,11 +3871,11 @@ because the probabilities sum to one. This must hold, since adding the same
 constant to every logit leaves $\mathbf p$ unchanged; consequently, the
 softmax Jacobian is always singular.
 
-Notice that $\mathbf J_{\operatorname{softmax}}$ is also symmetric, a property
+Notice that $\mathbf J_{\mathrm{softmax}}$ is also symmetric, a property
 an arbitrary Jacobian need not have. The reason is that it is actually a
 Hessian: softmax is the gradient of the log-sum-exp function
-$\operatorname{LSE}(\mathbf z)=\log\sum_k e^{z_k}$, our chapter's running
-example, because $\partial\operatorname{LSE}/\partial z_i=e^{z_i}/S=p_i$, and
+$\mathrm{LSE}(\mathbf z)=\log\sum_k e^{z_k}$, our chapter's running
+example, because $\partial\mathrm{LSE}/\partial z_i=e^{z_i}/S=p_i$, and
 the Jacobian of a gradient is its Hessian. What [Eq. 34.4.10](#eq_mdl-softmax-jacobian)
 adds to that two-logit formula is a clean statistical reading of the
 matrix. It is the covariance matrix of a one-hot vector drawn with
@@ -3995,7 +3995,7 @@ nonsymmetric matrix.
        how does the image of a small circle under $\mathbf g$ differ from the
        one in [Figure: A differentiable map is locally its Jacobian](#fig_mdl-cal-jacobian-ellipse)?
     1. Let $k$ hidden units be active at $\mathbf x$. Show that
-       $\operatorname{rank}\mathbf J_{\mathbf g}(\mathbf x)\le k$. For
+       $\mathrm{rank}\mathbf J_{\mathbf g}(\mathbf x)\le k$. For
        $n=m=2$ and $k=1$, what is the image of a small circle around
        $\mathbf x$?
     1. Describe the set of inputs at which some pre-activation is zero.
@@ -4042,13 +4042,13 @@ nonsymmetric matrix.
 4. **Softmax vector–Jacobian product.** A backward pass never forms the
    softmax Jacobian [Eq. 34.4.10](#eq_mdl-softmax-jacobian). It maps the adjoint
    $\mathbf u=\bar{\mathbf p}$ of the probabilities to the adjoint
-   $\bar{\mathbf z}=\mathbf J_{\operatorname{softmax}}^\top\mathbf u$ of the
+   $\bar{\mathbf z}=\mathbf J_{\mathrm{softmax}}^\top\mathbf u$ of the
    logits.
     1. Show that
-       $\mathbf J_{\operatorname{softmax}}^\top\mathbf u=\mathbf p\odot\bigl(\mathbf u-(\mathbf p^\top\mathbf u)\,\mathbf 1\bigr)$,
+       $\mathbf J_{\mathrm{softmax}}^\top\mathbf u=\mathbf p\odot\bigl(\mathbf u-(\mathbf p^\top\mathbf u)\,\mathbf 1\bigr)$,
        where $\odot$ is the elementwise product. For $n$ classes, count
        the operations of this formula and those of forming
-       $\mathbf J_{\operatorname{softmax}}$ and multiplying it by
+       $\mathbf J_{\mathrm{softmax}}$ and multiplying it by
        $\mathbf u$.
     1. Self-attention applies softmax to each row of an $n\times n$ score
        matrix $\mathbf S$ and produces the weights $\mathbf P$. How many
@@ -4070,8 +4070,8 @@ nonsymmetric matrix.
     1. Show that $\mathbf 1$ and $\hat{\mathbf x}$ are orthogonal and that
        $\|\hat{\mathbf x}\|^2=n$. Conclude that $\sigma\mathbf J$ is the
        orthogonal projection onto the complement of
-       $\operatorname{span}\{\mathbf 1,\hat{\mathbf x}\}$ and that
-       $\operatorname{rank}\mathbf J=n-2$ for $n\ge2$. Which two changes of
+       $\mathrm{span}\{\mathbf 1,\hat{\mathbf x}\}$ and that
+       $\mathrm{rank}\mathbf J=n-2$ for $n\ge2$. Which two changes of
        the input can LayerNorm not see, and why?
     1. Check (a) and the two null vectors against the Jacobian computed by
        automatic differentiation for a random $\mathbf x\in\mathbb R^5$, and print the eigenvalues of
@@ -4089,7 +4089,7 @@ nonsymmetric matrix.
     1. Expand $\det(\mathbf I+t\mathbf M)$ to first order in $t$ and use
        $\det(\mathbf A+d\mathbf A)=\det\mathbf A\,\det(\mathbf I+\mathbf A^{-1}d\mathbf A)$
        to derive Jacobi's formula
-       $d\det\mathbf A=\det\mathbf A\,\operatorname{tr}(\mathbf A^{-1}d\mathbf A)$
+       $d\det\mathbf A=\det\mathbf A\,\mathrm{tr}(\mathbf A^{-1}d\mathbf A)$
        for invertible $\mathbf A$. Conclude with
        [Eq. 34.4.7](#eq_mdl-differential-rule) that
        $\nabla_{\mathbf A}\log|\det\mathbf A|=\mathbf A^{-\top}$. Why does the
@@ -4115,7 +4115,7 @@ nonsymmetric matrix.
        theorem
        $\lambda'(0)=\mathbf q^\top\mathbf E\,\mathbf q$, and give
        $\nabla_{\mathbf S}\lambda$ for the inner product
-       $\operatorname{tr}(\mathbf A^\top\mathbf B)$.
+       $\mathrm{tr}(\mathbf A^\top\mathbf B)$.
     1. Apply (a) to
        $\sigma_1(\mathbf W)^2=\lambda_{\max}(\mathbf W^\top\mathbf W)$ to
        show that $\nabla_{\mathbf W}\sigma_1=\mathbf u_1\mathbf v_1^\top$
@@ -4124,7 +4124,7 @@ nonsymmetric matrix.
        needed? Consider $\mathbf W=\mathbf w\in\mathbb R^{n\times1}$ near
        $\mathbf w=\mathbf 0$. Check the formula by central differences on
        a random $5\times3$ matrix in NumPy.
-    1. Compute $\sigma_1(\mathbf I+t\operatorname{diag}(1,-1))$ for small
+    1. Compute $\sigma_1(\mathbf I+t\mathrm{diag}(1,-1))$ for small
        $t$ of both signs. Is $\sigma_1$ differentiable at the $2\times2$
        identity, and which hypothesis of (a) fails there?
 
@@ -4968,7 +4968,7 @@ softmax $\mathbf p$, so its Hessian is the softmax Jacobian
 one-hot vector $\mathbf e_J$ with $J$ drawn from $\mathbf p$). Therefore,
 
 $$
-\mathbf H=\operatorname{diag}(\mathbf p)-\mathbf p\mathbf p^\top,
+\mathbf H=\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top,
 \qquad
 \mathbf H\mathbf v=\mathbf p\odot\mathbf v-\mathbf p\,(\mathbf p^\top\mathbf v),
 $$
@@ -4991,7 +4991,7 @@ Notice that this is a genuine check, unlike testing on a quadratic
 $\tfrac12\mathbf x^\top\mathbf A\mathbf x$. For a quadratic, the gradient at
 $\mathbf v$ happens to equal $\mathbf H\mathbf v$, so a buggy implementation
 could still pass; for log-sum-exp, $\mathbf H$ varies with $\mathbf x$, and the
-gradient at $\mathbf v$, $\operatorname{softmax}(\mathbf v)=(0.574,0.348,0.078)$,
+gradient at $\mathbf v$, $\mathrm{softmax}(\mathbf v)=(0.574,0.348,0.078)$,
 is nowhere near $\mathbf H\mathbf v$.
 
 With both modes available, forward over reverse takes a single line
@@ -5199,7 +5199,7 @@ solve at the converged solution.
        the central difference is exact there for every $t$, up to rounding.
        (Hint: $\mathbf f$ is a polynomial of degree two in $x$.)
     1. Replacing $\varepsilon$ by the imaginary unit $i$ gives the complex-step
-       estimate $\operatorname{Im}\mathbf f(\mathbf x_0+it\mathbf e_2)/t$
+       estimate $\mathrm{Im}\mathbf f(\mathbf x_0+it\mathbf e_2)/t$
        (Squire & Trapp, 1998), valid for an $\mathbf f$ that extends
        analytically to complex arguments, as this one does. Expand
        $\mathbf f(\mathbf x_0+it\mathbf e_2)$ to third order in $t$ and show that
@@ -5213,18 +5213,18 @@ solve at the converged solution.
 1. [code] **Hyperparameter gradient.** Ridge regression with one penalty
    $\lambda_j>0$ per feature fits
 
-   $$\mathbf w^\star(\boldsymbol\lambda)=\operatorname*{argmin}_{\mathbf w}\ \|\mathbf X\mathbf w-\mathbf y\|^2+\sum_{j=1}^d\lambda_jw_j^2$$
+   $$\mathbf w^\star(\boldsymbol\lambda)=\mathop{\mathrm{argmin}}_{\mathbf w}\ \|\mathbf X\mathbf w-\mathbf y\|^2+\sum_{j=1}^d\lambda_jw_j^2$$
 
    on training data $(\mathbf X,\mathbf y)$, and its validation loss on
    data $(\mathbf X_{\text{v}},\mathbf y_{\text{v}})$ is
    $V(\boldsymbol\lambda)=\|\mathbf X_{\text{v}}\mathbf w^\star(\boldsymbol\lambda)-\mathbf y_{\text{v}}\|^2$.
     1. Show that $\mathbf w^\star$ solves
-       $\mathbf g(\mathbf w,\boldsymbol\lambda)=(\mathbf X^\top\mathbf X+\operatorname{diag}(\boldsymbol\lambda))\,\mathbf w-\mathbf X^\top\mathbf y=\mathbf 0$,
+       $\mathbf g(\mathbf w,\boldsymbol\lambda)=(\mathbf X^\top\mathbf X+\mathrm{diag}(\boldsymbol\lambda))\,\mathbf w-\mathbf X^\top\mathbf y=\mathbf 0$,
        and use [Eq. 34.5.10](#eq_mdl-implicit-grad) to derive
        $\partial\mathbf w^\star/\partial\boldsymbol\lambda$.
     1. Show that $\nabla_{\boldsymbol\lambda}V=-\mathbf a\odot\mathbf w^\star$,
        where $\mathbf a$ solves one linear system with the matrix
-       $\mathbf X^\top\mathbf X+\operatorname{diag}(\boldsymbol\lambda)$,
+       $\mathbf X^\top\mathbf X+\mathrm{diag}(\boldsymbol\lambda)$,
        and give its right-hand side. How many linear solves does the
        forward route through $\partial\mathbf w^\star/\partial\boldsymbol\lambda$
        need for $d$ penalties, and how many does this adjoint route need?
@@ -5294,7 +5294,7 @@ solve at the converged solution.
 
    where $\mathbf c$ depends on the layer's input. Let the loss be
    $\ell=\tfrac12\|\mathbf z^\star-\mathbf y\|^2$, and write
-   $\mathbf D=\operatorname{diag}\bigl(1-(z^\star_1)^2,\ldots,1-(z^\star_d)^2\bigr)$
+   $\mathbf D=\mathrm{diag}\bigl(1-(z^\star_1)^2,\ldots,1-(z^\star_d)^2\bigr)$
    for the derivative of $\tanh$ at the fixed point.
     1. Show that the map $\mathbf z\mapsto\tanh(\mathbf W\mathbf z+\mathbf c)$
        is a contraction when $\|\mathbf W\|_2<1$, so that the fixed point
@@ -6081,7 +6081,7 @@ that cannot be written in terms of elementary ones. Surprisingly, the integral
 over the entire real line can still be evaluated in closed form by taking a
 detour through two dimensions. The argument takes three steps and is the most
 elegant calculation in the section. (Normalized, the antiderivative is the
-**error function** $\operatorname{erf}(x)=\frac2{\sqrt\pi}\int_0^x
+**error function** $\mathrm{erf}(x)=\frac2{\sqrt\pi}\int_0^x
 e^{-t^2}\,dt$, which tends to $1$ as $x\to\infty$ by the result we are about
 to prove; standard libraries provide it as `math.erf`.)
 
@@ -6173,7 +6173,7 @@ from.
 Let us check step I numerically: do the expanding squares $[-b,b]^2$ really
 exhaust the plane and converge to $\pi$? The code below computes the
 two-dimensional grid sum over $[-b,b]^2$ at $\epsilon=0.01$ alongside the exact
-square volume $\bigl(\int_{-b}^b e^{-x^2}\,dx\bigr)^2=\pi\operatorname{erf}(b)^2$
+square volume $\bigl(\int_{-b}^b e^{-x^2}\,dx\bigr)^2=\pi\mathrm{erf}(b)^2$
 and the limiting value $\pi$.
 
 <a id="integral-gaussian" name="integral-gaussian"></a>
@@ -6188,7 +6188,7 @@ for b in [1, 2, 3, 6]:
           f'  pi={math.pi:.6f}')
 ```
 
-The grid sums track $\pi\operatorname{erf}(b)^2$ closely and climb to $\pi$; by
+The grid sums track $\pi\mathrm{erf}(b)^2$ closely and climb to $\pi$; by
 $b=3$, the volume left outside the square is only about $10^{-4}$. Agreement to
 four or more decimal places at $\epsilon=0.01$ has a simple explanation: for an
 even integrand on a symmetric interval, the left rule's first-order bias
@@ -6201,7 +6201,7 @@ $p(z)=e^{-z^2/2}/\sqrt{2\pi}$ into an error function:
 $$
 P(-1\le Z\le1)=\frac{1}{\sqrt{2\pi}}\int_{-1}^1e^{-z^2/2}\,dz
 =\frac{1}{\sqrt\pi}\int_{-1/\sqrt2}^{1/\sqrt2}e^{-t^2}\,dt
-=\operatorname{erf}\bigl(1/\sqrt2\bigr)\approx 0.683 .
+=\mathrm{erf}\bigl(1/\sqrt2\bigr)\approx 0.683 .
 $$
 
 Both questions we asked about the bell curve are now answered, and the apparent
@@ -6236,7 +6236,7 @@ and the standard normal normalizing constant $\sqrt{2\pi}$.
        $x=0$? What are the one-sided derivatives of the integral there?
     1. Write $\Phi(x)=\Phi(0)+\int_0^x \phi(t)\,dt$ to conclude that
        $\Phi'=\phi$. Then substitute $t=\sqrt2\,s$ to show that
-       $\Phi(x)=\tfrac12\bigl(1+\operatorname{erf}(x/\sqrt2)\bigr)$.
+       $\Phi(x)=\tfrac12\bigl(1+\mathrm{erf}(x/\sqrt2)\bigr)$.
     1. The GELU activation of [Section 4.1](09_chapter_multilayer-perceptrons.md#sec_mlp) is $x\Phi(x)$. Derive its
        derivative, find the points where the derivative is largest and
        smallest, and evaluate it there with `math.erf`. In which interval
@@ -6963,10 +6963,10 @@ gradient conveniently has the same shape as its matrix variable. Once we
 differentiate a matrix-valued function with respect to a matrix input, however,
 the full derivative becomes a four-index array. A standard way to keep the
 algebra linear and familiar is to flatten both matrices with the column-stacking
-operator $\operatorname{vec}$, turning the four-index tensor into an ordinary
+operator $\mathrm{vec}$, turning the four-index tensor into an ordinary
 Jacobian matrix. Under this flattening, a matrix differential
 $d\mathbf F=\mathbf A\,d\mathbf X\,\mathbf B$ becomes
-$d\operatorname{vec}\mathbf F=(\mathbf B^\top\otimes\mathbf A)\,d\operatorname{vec}\mathbf X$,
+$d\mathrm{vec}\mathbf F=(\mathbf B^\top\otimes\mathbf A)\,d\mathrm{vec}\mathbf X$,
 and the chain rule simply multiplies Kronecker products. Giles (2008b)
 provides a handy catalog of forward and reverse differentiation rules for
 matrix products, inverses, determinants, and standard matrix decompositions.
