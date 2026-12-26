@@ -111,12 +111,12 @@ To first order, the change is simply $\eta$ times the directional derivative
 $\nabla f(\mathbf{x})^\top \mathbf{d}$. We call $\mathbf{d}$ a **descent
 direction** at $\mathbf{x}$ whenever $\nabla f(\mathbf{x})^\top \mathbf{d} \lt  0$.
 
-**Proposition (descent directions, and the steepest one).** *Let $f$ be
-differentiable at $\mathbf{x}$ with $\nabla f(\mathbf{x}) \neq \mathbf{0}$.*
+**Proposition (descent directions, and the steepest one).** Let $f$ be
+differentiable at $\mathbf{x}$ with $\nabla f(\mathbf{x}) \neq \mathbf{0}$.
 
-1. *If $\nabla f(\mathbf{x})^\top \mathbf{d} \lt  0$, then
+1. If $\nabla f(\mathbf{x})^\top \mathbf{d} \lt  0$, then
    $f(\mathbf{x} + \eta\\,\mathbf{d}) \lt  f(\mathbf{x})$ for every sufficiently
-   small $\eta \gt  0$.*
+   small $\eta \gt  0$.
 2. *Among all unit vectors, the directional derivative is minimized uniquely by
    the normalized negative gradient:*
 
@@ -245,8 +245,8 @@ to $\eta$, whereas the quadratic curvature penalty
 $\tfrac{L}{2}\eta^2\\|\mathbf{g}\\|^2$ grows as $\eta^2$. For small $\eta$, the
 linear decrease wins; at $\eta = 2/L$, the two terms exactly cancel.
 
-**Proposition (descent lemma).** *If $f$ is $L$-smooth, then the gradient step
-[Eq. 35.1.2](#eq_mdl-opt-gd-step) satisfies*
+**Proposition (descent lemma).** If $f$ is $L$-smooth, then the gradient step
+[Eq. 35.1.2](#eq_mdl-opt-gd-step) satisfies
 
 $$
 f(\mathbf{x}\_{k+1}) \\;\le\\; f(\mathbf{x}\_k) - \eta \left(1 - \tfrac{L\eta}{2}\right) \\|\mathbf{g}\_k\\|^2.
@@ -256,10 +256,10 @@ $$
 
 <a id="eq_mdl-opt-descent-lemma" name="eq_mdl-opt-descent-lemma"></a>
 
-*In particular, $f$ strictly decreases whenever $0 \lt  \eta \lt  2/L$ and
+In particular, $f$ strictly decreases whenever $0 \lt  \eta \lt  2/L$ and
 $\mathbf{g}\_k \neq \mathbf{0}$. The guaranteed decrease is maximized at
 $\eta = 1/L$, where
-$f(\mathbf{x}\_{k+1}) \le f(\mathbf{x}\_k) - \tfrac{1}{2L}\\|\mathbf{g}\_k\\|^2$.*
+$f(\mathbf{x}\_{k+1}) \le f(\mathbf{x}\_k) - \tfrac{1}{2L}\\|\mathbf{g}\_k\\|^2$.
 
 **Proof.** We first establish the quadratic ceiling
 [Eq. 35.1.4](#eq_mdl-opt-quadratic-ceiling). Restrict $f$ to the line segment
@@ -332,9 +332,9 @@ Surprisingly, the descent lemma alone, without any convexity assumption, already
 places a quantitative limit on a long run: the gradient cannot stay large
 forever.
 
-**Proposition (gradient descent finds approximate stationary points).** *Let
+**Proposition (gradient descent finds approximate stationary points).** Let
 $f$ be $L$-smooth and bounded below by $f\_{\mathrm{low}}$, and run
-[Eq. 35.1.2](#eq_mdl-opt-gd-step) with $\eta = 1/L$. Then for every $K \ge 1$,*
+[Eq. 35.1.2](#eq_mdl-opt-gd-step) with $\eta = 1/L$. Then for every $K \ge 1$,
 
 $$
 \min\_{0 \le k \lt  K} \\|\nabla f(\mathbf{x}\_k)\\|^2 \\;\le\\; \frac{2L\\,\big(f(\mathbf{x}\_0) - f\_{\mathrm{low}}\big)}{K}.
@@ -659,9 +659,9 @@ $\rho(\eta) = \max\big(|1 - \eta\lambda\_{\min}|,\\, |1 - \eta\lambda\_{\max}|\b
 Once $\eta$ passes $1/\lambda\_{\max}$, increasing it further helps the slow
 mode at $\lambda\_{\min}$ while hurting the stiff mode at $\lambda\_{\max}$.
 
-**Proposition (optimal fixed step on a quadratic).** *For
+**Proposition (optimal fixed step on a quadratic).** For
 $f(\mathbf{x}) = \tfrac12 \mathbf{x}^\top \mathbf{A} \mathbf{x}$, the
-convergence factor $\rho(\eta) = \max\_i |1 - \eta\lambda\_i|$ is minimized by*
+convergence factor $\rho(\eta) = \max\_i |1 - \eta\lambda\_i|$ is minimized by
 
 $$
 \eta^\star = \frac{2}{\lambda\_{\min} + \lambda\_{\max}},
@@ -843,14 +843,14 @@ gradient descent's $0.82$ to $0.52$—reaching six digits in $27$ steps instead
 of $69$. Remarkably, the entire result follows from a single algebraic fact
 about one mode.
 
-**Proposition (heavy ball contracts every mode at $\sqrt\beta$).** *Let
+**Proposition (heavy ball contracts every mode at $\sqrt\beta$).** Let
 $0 \lt  \beta \lt  1$. On $f(u) = \tfrac{\lambda}{2}u^2$, the heavy-ball iterates
 obey $u\_{k+1} = (1 + \beta - \eta\lambda)u\_k - \beta u\_{k-1}$. Whenever
 $(1 - \sqrt\beta)^2 \le \eta\lambda \le (1 + \sqrt\beta)^2$, both roots of the
 characteristic polynomial have modulus $\sqrt\beta$, and
 $|u\_k| \le C\\,k\\,\beta^{k/2}$ for $k \ge 1$ and a constant $C$ depending on
 $u\_0$, $u\_1$, and $\eta\lambda$. The linear factor $k$ is needed only at the
-two endpoints, where the root is repeated.*
+two endpoints, where the root is repeated.
 
 **Proof.** Substitute the trial solution $u\_k = z^k$ into the recurrence and
 divide by $z^{k-1}$ to obtain the characteristic equation
@@ -972,12 +972,12 @@ Intuitively, if momentum is about to carry the iterate past the minimum, the
 gradient at the look-ahead point already points back uphill and applies the
 brakes before the overshoot occurs.
 
-**Proposition (Nesterov on quadratics).** *Let $\kappa = L/\mu$. With
+**Proposition (Nesterov on quadratics).** Let $\kappa = L/\mu$. With
 $\eta = 1/L$ and $\beta = (\sqrt\kappa - 1)/(\sqrt\kappa + 1)$, every mode of a
 quadratic with eigenvalues in $[\mu, L]$ has characteristic roots of modulus
 at most $1 - 1/\sqrt\kappa$, with a double root at the slow mode
 $\lambda = \mu$. Consequently, the error is bounded by
-$C\\,k\\,(1 - 1/\sqrt\kappa)^k$.*
+$C\\,k\\,(1 - 1/\sqrt\kappa)^k$.
 
 **Proof.** In a single mode with eigenvalue $\lambda$, write
 $a = 1 - \eta\lambda \in [0, 1 - 1/\kappa]$. The velocity update becomes

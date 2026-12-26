@@ -403,10 +403,10 @@ rarely finds it by hand. Here we are lucky. It turns out that for a Gaussian
 the equation collapses to two ordinary differential equations, one for the
 mean and one for the variance.
 
-**Proposition (Gaussian solutions of the OU equation).** *Let
+**Proposition (Gaussian solutions of the OU equation).** Let
 $p(x, t) = \mathcal{N}(x; m(t), v(t))$ be a Gaussian density with
 differentiable mean $m(t)$ and variance $v(t) \gt  0$. Then $p$ solves the OU
-Fokker--Planck equation if and only if*
+Fokker--Planck equation if and only if
 
 $$
 \dot{m} = -\theta m, \qquad \dot{v} = g^2 - 2\theta v.
@@ -816,9 +816,9 @@ The diffusion term is the divergence of a current, the density times
 $+\tfrac12 g^2\nabla\log p$. Moved to the left side of a continuity equation
 it appears with a minus sign, as a velocity $-\tfrac12 g^2\nabla\log p$.
 
-**Proposition (Fokker--Planck is a continuity equation).** *Wherever
+**Proposition (Fokker--Planck is a continuity equation).** Wherever
 $p\_t \gt  0$, the Fokker--Planck equation [Eq. 38.5.7](#eq_mdl-dyn-fokker-planck) is
-equivalent to*
+equivalent to
 
 $$
 \partial\_t p\_t + \nabla \cdot (p\_t\\, \mathbf{u}\_t) = 0, \qquad \mathbf{u}\_t(\mathbf{x}) = \mathbf{f}(\mathbf{x}, t) - \tfrac12 g(t)^2\\, \nabla \log p\_t(\mathbf{x}).
@@ -939,7 +939,7 @@ $$
 the **probability-flow ODE** (Song, 2021). The next proposition is
 the first of the two results that generative models take from this section.
 
-**Proposition (the deterministic twin).** *Let $p\_t$ be the marginal density
+**Proposition (the deterministic twin).** Let $p\_t$ be the marginal density
 of $d\mathbf{X} = \mathbf{f}\\,dt + g\\,d\mathbf{W}$,
 $\mathbf{X}\_0 \sim p\_0$, assumed smooth and positive, so that it solves the
 Fokker--Planck equation. Suppose that $\mathbf u\_t$ is
@@ -947,7 +947,7 @@ continuous in $t$, continuously differentiable in $\mathbf x$, and Lipschitz
 in $\mathbf x$ with a constant that does not depend on $t$. Let
 $\mathbf{x}(t)$ solve [Eq. 38.5.22](#eq_mdl-dyn-pf-ode) with
 $\mathbf{x}(0) \sim p\_0$. Then $\mathbf{x}(t) \sim p\_t$ for every $t$: the ODE
-and the SDE share all time-marginals.*
+and the SDE share all time-marginals.
 
 **Proof.** By the existence and uniqueness theorem of
 [Existence and Uniqueness](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-ode-existence-uniqueness), a field that is Lipschitz with a
@@ -1165,11 +1165,11 @@ $x-x=0$, and the cloud would spread like Brownian motion instead of staying
 put. So the reverse SDE needs the full factor $g^2$, twice the correction of
 the ODE. A family of samplers explains the factor.
 
-**Proposition (one family, marginals fixed).** *Let $p\_t$ be the marginal
+**Proposition (one family, marginals fixed).** Let $p\_t$ be the marginal
 density of the forward SDE, under the hypotheses of the deterministic-twin
 proposition and with $\mathbf f$ Lipschitz in $\mathbf x$. For any
 $\lambda \ge 0$, the reverse-time SDE with noise amplitude $\lambda g$ and
-drift*
+drift
 
 $$
 \mathbf{b}\_\lambda = \mathbf{f} - \tfrac{1 + \lambda^2}{2}\\, g^2\\, \nabla \log p\_t
@@ -1179,9 +1179,9 @@ $$
 
 <a id="eq_mdl-dyn-reverse-family" name="eq_mdl-dyn-reverse-family"></a>
 
-*has marginals $p\_t$ when started from $p\_T$. The choice $\lambda = 1$ is
+has marginals $p\_t$ when started from $p\_T$. The choice $\lambda = 1$ is
 Anderson's reverse SDE [Eq. 38.5.25](#eq_mdl-dyn-reverse-sde); the choice
-$\lambda = 0$ is the probability-flow ODE [Eq. 38.5.22](#eq_mdl-dyn-pf-ode).*
+$\lambda = 0$ is the probability-flow ODE [Eq. 38.5.22](#eq_mdl-dyn-pf-ode).
 
 The more noise a sampler injects, the larger its score correction.
 

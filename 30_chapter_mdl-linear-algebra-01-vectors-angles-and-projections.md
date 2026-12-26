@@ -129,8 +129,8 @@ length $5$, the residual has squared length $5$, and $10 = 5 + 5$.
 
 This pattern holds in every dimension.
 
-**Proposition (orthogonal projection).** *Let $\mathbf{w} \neq \mathbf{0}$.
-The multiple of $\mathbf{w}$ closest to $\mathbf{v}$ is*
+**Proposition (orthogonal projection).** Let $\mathbf{w} \neq \mathbf{0}$.
+The multiple of $\mathbf{w}$ closest to $\mathbf{v}$ is
 
 $$
 \mathrm{proj}\_{\mathbf{w}}\mathbf{v}
@@ -141,8 +141,8 @@ $$
 
 <a id="eq_mdl-projection" name="eq_mdl-projection"></a>
 
-*and the residual $\mathbf{r} = \mathbf{v} - \mathrm{proj}\_{\mathbf{w}}\mathbf{v}$
-satisfies $\mathbf{r}\cdot\mathbf{w} = 0$.*
+and the residual $\mathbf{r} = \mathbf{v} - \mathrm{proj}\_{\mathbf{w}}\mathbf{v}$
+satisfies $\mathbf{r}\cdot\mathbf{w} = 0$.
 
 **Proof.** We minimize the squared error as a function of $t$. Expanding the
 dot product of $\mathbf{v} - t\mathbf{w}$ with itself yields a quadratic in
@@ -223,7 +223,7 @@ Panel (a) of Figure: (a) The projection (shadow) of $\mathbf{v}=(1, 3)$ onto… 
 leg of a right triangle whose hypotenuse is $\mathbf{v}$. Pythagoras' theorem
 turns that picture into a proof that works in every dimension.
 
-**Proposition (Cauchy–Schwarz).** *For all vectors $\mathbf{v}, \mathbf{w}$,*
+**Proposition (Cauchy–Schwarz).** For all vectors $\mathbf{v}, \mathbf{w}$,
 
 $$
 |\mathbf{v}\cdot\mathbf{w}| \le \\|\mathbf{v}\\|\\,\\|\mathbf{w}\\|,
@@ -233,8 +233,8 @@ $$
 
 <a id="eq_mdl-cauchy-schwarz" name="eq_mdl-cauchy-schwarz"></a>
 
-*with equality if and only if $\mathbf{v}$ and $\mathbf{w}$ are collinear (one
-is a scalar multiple of the other).*
+with equality if and only if $\mathbf{v}$ and $\mathbf{w}$ are collinear (one
+is a scalar multiple of the other).
 
 **Proof.** If $\mathbf{w} = \mathbf{0}$, both sides vanish and the vectors are
 collinear. Otherwise, split $\mathbf{v}$ into its projection onto $\mathbf{w}$
@@ -478,14 +478,14 @@ $\mathbf{q}\_i\cdot\mathbf{q}\_j$. Throughout this chapter, we reserve the lette
 $\mathbf{Q}$ for a matrix with orthonormal columns. The following proposition
 is the workhorse result that the rest of the chapter draws on most.
 
-**Proposition (projection onto a subspace).** *Let $\mathbf{Q}$ have
+**Proposition (projection onto a subspace).** Let $\mathbf{Q}$ have
 orthonormal columns spanning $S$, and set $\mathbf{P} =
-\mathbf{Q}\mathbf{Q}^\top$. Then for every $\mathbf{x} \in \mathbb{R}^n$:*
-(i) *$\mathbf{P}\mathbf{x} \in S$, and the residual $\mathbf{x} -
-\mathbf{P}\mathbf{x}$ is orthogonal to every vector of $S$;*
-(ii) *$\mathbf{P}\mathbf{x}$ is the unique closest point of $S$ to
-$\mathbf{x}$;*
-(iii) *$\mathbf{P}^2 = \mathbf{P}$ and $\mathbf{P}^\top = \mathbf{P}$.*
+\mathbf{Q}\mathbf{Q}^\top$. Then for every $\mathbf{x} \in \mathbb{R}^n$:
+(i) $\mathbf{P}\mathbf{x} \in S$, and the residual $\mathbf{x} -
+\mathbf{P}\mathbf{x}$ is orthogonal to every vector of $S$;
+(ii) $\mathbf{P}\mathbf{x}$ is the unique closest point of $S$ to
+$\mathbf{x}$;
+(iii) $\mathbf{P}^2 = \mathbf{P}$ and $\mathbf{P}^\top = \mathbf{P}$.
 
 **Proof.** For (i), $\mathbf{P}\mathbf{x} = \mathbf{Q}(\mathbf{Q}^\top\mathbf{x})$
 is a linear combination of the columns of $\mathbf{Q}$, so it lies in $S$.
@@ -747,9 +747,9 @@ we cannot judge whether an observed cosine is meaningfully large. The cleanest
 baseline is a direction chosen uniformly at random on the unit sphere, with no
 preference for any region of space.
 
-**Proposition (near-orthogonality).** *Fix a unit vector $\mathbf{u} \in
+**Proposition (near-orthogonality).** Fix a unit vector $\mathbf{u} \in
 \mathbb{R}^d$ and let $\mathbf{v}$ be drawn uniformly from the unit sphere in
-$\mathbb{R}^d$. Then $\cos\theta = \mathbf{u}\cdot\mathbf{v}$ satisfies*
+$\mathbb{R}^d$. Then $\cos\theta = \mathbf{u}\cdot\mathbf{v}$ satisfies
 
 $$
 \mathbb{E}[\cos\theta] = 0,

@@ -1439,7 +1439,7 @@ linear regression.
 
        $$p(x)=\frac{\Gamma\bigl(\frac{\nu+1}{2}\bigr)}{\sqrt{\pi\nu}\\,\Gamma\bigl(\frac{\nu}{2}\bigr)}\Bigl(1+\frac{(x-\mu)^2}{\nu}\Bigr)^{-(\nu+1)/2},$$
 
-       *Student's $t$ distribution* with $\nu$ degrees of freedom. *Hint:*
+       Student's $t$ distribution with $\nu$ degrees of freedom. *Hint:*
        $\int\_0^\infty\tau^{a-1}e^{-c\tau}\\,d\tau=\Gamma(a)/c^a$ for $a,c\gt 0$.
     1. Show that $p(x)$ decays like $|x|^{-(\nu+1)}$, so that
        $\mathbb{E}|X-\mu|^k$ is finite only for $k\lt \nu$. Which distribution

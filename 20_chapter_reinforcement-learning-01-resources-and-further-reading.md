@@ -669,7 +669,7 @@ def backup(self, V):
 
 An *optimal* policy maximizes the value. In principle the best policy could depend on the start state, look at the whole history of the episode, or randomize. For a discounted finite MDP none of this is needed, as [Section 14.1](#sec_mdp) stated:
 
-**Proposition (a uniformly optimal policy exists).** *In a finite MDP with discount $0 \leq \gamma \lt  1$ there is a deterministic, stationary policy $\pi^\ast$ that is optimal at every state simultaneously: $V^{\pi^\ast}(s) \geq V^\pi(s)$ for all $s \in \mathcal{S}$ and all policies $\pi$, including stochastic policies and policies that depend on the history* (Puterman, 1994).
+**Proposition (a uniformly optimal policy exists).** In a finite MDP with discount $0 \leq \gamma \lt  1$ there is a deterministic, stationary policy $\pi^\ast$ that is optimal at every state simultaneously: $V^{\pi^\ast}(s) \geq V^\pi(s)$ for all $s \in \mathcal{S}$ and all policies $\pi$, including stochastic policies and policies that depend on the history (Puterman, 1994).
 
 The value of a policy that depends on the history is defined by the same expected return. We write $V^\ast \equiv V^{\pi^\ast}$ and $Q^\ast \equiv Q^{\pi^\ast}$, and ask which equation $V^\ast$ satisfies. Two comparisons give the answer. First, the expectation equation of $\pi^\ast$ says that $V^\ast(s)$ equals the bracket $r(s, a) + \gamma \sum\_{s'} P(s' \mid s, a) V^\ast(s')$ of the action $a = \pi^\ast(s)$, so $V^\ast(s)$ cannot exceed the largest bracket. Second, a policy that takes some action $a$ at $s$ once and follows $\pi^\ast$ afterwards has value equal to the bracket of $a$; by the proposition no policy beats $\pi^\ast$, so no bracket exceeds $V^\ast(s)$. Together, the two comparisons say that $V^\ast(s)$ is the largest bracket:
 
@@ -793,7 +793,7 @@ Slips change one thing. A slip can carry the agent back to a cell it came from, 
 
 All three answers rest on one property of $\mathcal{T}$: it brings any two tables closer together. We measure the distance between tables in the sup norm $\\|V\\|\_\infty = \max\_{s} |V(s)|$, the largest disagreement at any state.
 
-**Proposition (the Bellman operator is a $\gamma$-contraction).** *For any two tables $V, V': \mathcal{S} \to \mathbb{R}$,*
+**Proposition (the Bellman operator is a $\gamma$-contraction).** For any two tables $V, V': \mathcal{S} \to \mathbb{R}$,
 
 $$\\|\mathcal{T}V - \mathcal{T}V'\\|\_\infty \leq \gamma\\, \\|V - V'\\|\_\infty.$$
 
@@ -959,7 +959,7 @@ Both methods give $0.0078$. The `einsum` forms $P\_\pi$ by averaging the kernel'
 
 Evaluation and the greedy step together suggest a different algorithm, due to Howard (1960): evaluate the current policy exactly, act greedily with respect to its values, and repeat. The greedy step rests on the inequality $\max\_a Q^\pi(s, a) \geq V^\pi(s)$ from the start of the section, applied at every state at once.
 
-**Proposition (policy improvement).** *Let $\pi$ be any policy and let $\pi'$ be greedy with respect to $V^\pi$, that is, $\pi'(s) = \mathrm{argmax}\_a \big[ r(s, a) + \gamma \sum\_{s'} P(s' \mid s, a) V^\pi(s') \big]$. Then $V^{\pi'}(s) \geq V^\pi(s)$ at every state, and if equality holds everywhere, then both policies are optimal.*
+**Proposition (policy improvement).** Let $\pi$ be any policy and let $\pi'$ be greedy with respect to $V^\pi$, that is, $\pi'(s) = \mathrm{argmax}\_a \big[ r(s, a) + \gamma \sum\_{s'} P(s' \mid s, a) V^\pi(s') \big]$. Then $V^{\pi'}(s) \geq V^\pi(s)$ at every state, and if equality holds everywhere, then both policies are optimal.
 
 **Proof.** Greediness says that one step of $\pi'$ followed by the values of $\pi$ is at least as good as one step of $\pi$: $\mathcal{T}^{\pi'} V^\pi = \mathcal{T} V^\pi \geq \mathcal{T}^\pi V^\pi = V^\pi$. The operator $\mathcal{T}^{\pi'}$ is monotone, since its coefficients are probabilities: $V \leq U$ at every state implies $\mathcal{T}^{\pi'} V \leq \mathcal{T}^{\pi'} U$. Applying it repeatedly gives $V^\pi \leq \mathcal{T}^{\pi'} V^\pi \leq (\mathcal{T}^{\pi'})^2 V^\pi \leq \cdots$, and the sequence converges to the unique fixed point of $\mathcal{T}^{\pi'}$, which is $V^{\pi'}$. If $V^{\pi'} = V^\pi$, the first line reads $\mathcal{T}V^\pi = V^\pi$, so $V^\pi$ solves the optimality equation; its only solution is $V^\ast$, so $\pi$ is optimal. $\blacksquare$
 
@@ -1138,11 +1138,11 @@ $$\tilde r(s, a, s') = r(s, a) + \gamma \Phi(s') - \Phi(s),$$
 
 for a bounded function $\Phi$ on the states. Around a loop its terms cancel up to the discount, and the following proposition shows that it changes the value of every policy by the same amount.
 
-**Proposition (potential-based shaping).** *Let $0 \leq \gamma \lt  1$, let the terminal states be absorbing, as in `TabularMDP`, and let $\tilde V^\pi$ and $\tilde Q^\pi$ be the values under the shaped reward. Then for every policy $\pi$, state $s$ and action $a$,*
+**Proposition (potential-based shaping).** Let $0 \leq \gamma \lt  1$, let the terminal states be absorbing, as in `TabularMDP`, and let $\tilde V^\pi$ and $\tilde Q^\pi$ be the values under the shaped reward. Then for every policy $\pi$, state $s$ and action $a$,
 
 $$\tilde V^\pi(s) = V^\pi(s) - \Phi(s), \qquad \tilde Q^\pi(s, a) = Q^\pi(s, a) - \Phi(s).$$
 
-*In particular $\tilde V^\ast = V^\ast - \Phi$ and $\tilde Q^\ast(s, a) = Q^\ast(s, a) - \Phi(s)$, and the shaped and the original MDP have the same optimal policies* (Ng et al., 1999).
+In particular $\tilde V^\ast = V^\ast - \Phi$ and $\tilde Q^\ast(s, a) = Q^\ast(s, a) - \Phi(s)$, and the shaped and the original MDP have the same optimal policies (Ng et al., 1999).
 
 **Proof.** Along any trajectory the shaping terms of the first $T$ steps telescope:
 
@@ -1471,7 +1471,7 @@ $$\sum\_{n=1}^{\infty} \alpha\_n = \infty, \qquad \sum\_{n=1}^{\infty} \alpha\_n
 
 The first condition lets the steps travel any distance, so the initial value is forgotten. The second makes the accumulated noise finite. The sample mean $\alpha\_n = 1/n$ satisfies both. A constant step size violates the second, and its entry keeps fluctuating around the mean with a variance of order $\alpha$ for small $\alpha$.
 
-**Proposition (convergence of tabular Q-learning).** *Let the state and action sets be finite, the rewards bounded and $\gamma \lt  1$. If every pair $(s, a)$ is updated infinitely often and its step sizes satisfy the Robbins–Monro conditions, then $Q$ converges to $Q^\ast$ with probability one* (Watkins & Dayan, 1992; Jaakkola et al., 1994; Tsitsiklis, 1994).
+**Proposition (convergence of tabular Q-learning).** Let the state and action sets be finite, the rewards bounded and $\gamma \lt  1$. If every pair $(s, a)$ is updated infinitely often and its step sizes satisfy the Robbins–Monro conditions, then $Q$ converges to $Q^\ast$ with probability one (Watkins & Dayan, 1992; Jaakkola et al., 1994; Tsitsiklis, 1994).
 
 Averaging alone does not prove this, because the targets are computed from the table being learned and have no fixed mean. Residual-gradient descent also has an expected step that vanishes at a fixed point, the wrong one. What singles out Q-learning is the contraction: whatever the current errors, the expected step shrinks the largest of them, and the step-size conditions make the noise around these steps average out.
 
@@ -1517,7 +1517,7 @@ $$\pi\_e(a \mid s) = \begin{cases} 1 - \epsilon + \epsilon/|\mathcal{A}| & a = \
 
 <a id="epsilon_greedy" name="epsilon_greedy"></a>
 
-This is the *$\epsilon$-greedy* policy. It explores with probability $\epsilon$ and otherwise takes the greedy action, breaking ties in the argmax uniformly at random. The function draws one uniform number to decide which, then picks a random action or a random member of the set of maximizers:
+This is the $\epsilon$-greedy policy. It explores with probability $\epsilon$ and otherwise takes the greedy action, breaking ties in the argmax uniformly at random. The function draws one uniform number to decide which, then picks a random action or a random member of the set of maximizers:
 
 <a id="qlearning-the-implementation-3" name="qlearning-the-implementation-3"></a>
 

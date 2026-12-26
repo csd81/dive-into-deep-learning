@@ -47,10 +47,10 @@ Because nonnegative weights summing to one define a discrete probability
 distribution on the points $\mathbf{x}\_i$, the natural generalization replaces
 the finite average with an arbitrary expectation.
 
-**Proposition (Jensen's inequality).** *Let $f$ be convex on a convex set
+**Proposition (Jensen's inequality).** Let $f$ be convex on a convex set
 $C \subseteq \mathbb{R}^d$, and let $\mathbf{Z}$ be a random vector taking
 values in $C$, with $\mathbb{E}\\|\mathbf{Z}\\| \lt  \infty$ and mean
-$\mathbf{m} = \mathbb{E}[\mathbf{Z}]$ in the interior of $C$. Then*
+$\mathbf{m} = \mathbb{E}[\mathbf{Z}]$ in the interior of $C$. Then
 
 $$
 f\left(\mathbf{m}\right) \\;\le\\; \mathbb{E}\left[f(\mathbf{Z})\right].
@@ -60,8 +60,8 @@ $$
 
 <a id="eq_mdl-opt-jensen" name="eq_mdl-opt-jensen"></a>
 
-*If $f$ is strictly convex, equality holds if and only if
-$\mathbf{Z} = \mathbf{m}$ with probability one.*
+If $f$ is strictly convex, equality holds if and only if
+$\mathbf{Z} = \mathbf{m}$ with probability one.
 
 **Proof.** Because $\mathbf{m}$ lies in the interior of $C$, $f$ has at least
 one subgradient $\mathbf{g} \in \partial f(\mathbf{m})$. The supporting
@@ -96,15 +96,15 @@ In machine learning, the most frequent application of Jensen's inequality is
 proving that KL divergence is never negative; [Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory)
 meets this same result as Gibbs' inequality.
 
-**Corollary (nonnegativity of KL divergence).** *For probability
+**Corollary (nonnegativity of KL divergence).** For probability
 distributions $p$ and $q$ on a common finite alphabet, with $q(x) \gt  0$
-wherever $p(x) \gt  0$,*
+wherever $p(x) \gt  0$,
 
 $$
 D\_{\textrm{KL}}(p \\,\\|\\, q) \\;=\\; \sum\_x p(x) \log \frac{p(x)}{q(x)} \\;\ge\\; 0,
 $$
 
-*with equality if and only if $p = q$.*
+with equality if and only if $p = q$.
 
 **Proof.** Draw $Z \sim p$ and apply Jensen's inequality to the strictly
 convex function $-\log$ and the positive random variable $R = q(Z)/p(Z)$:
@@ -196,9 +196,9 @@ it need not even exist ($e^x$ approaches $0$ as $x \to -\infty$ without ever
 attaining it). Strict convexity rules out multiple minimizers, and strong
 convexity guarantees both existence and uniqueness.
 
-**Proposition (uniqueness).** *A strictly convex $f$ has at most one
+**Proposition (uniqueness).** A strictly convex $f$ has at most one
 minimizer. A continuous $\mu$-strongly convex $f$ on a nonempty closed convex
-set $C$ with nonempty interior has exactly one.*
+set $C$ with nonempty interior has exactly one.
 
 **Proof.** Suppose $\mathbf{x} \neq \mathbf{y}$ were both global minimizers
 with value $f^\star$. By the strict chord inequality at $\theta = \tfrac12$,
@@ -280,9 +280,9 @@ gap: whenever $f(\mathbf{x}\_k) - f^\star$ is still large, the gradient must be
 large enough to keep making progress, so the iterates cannot stall far from the
 optimum.
 
-**Proposition (gradient descent on smooth convex functions).** *Let $f$ be
+**Proposition (gradient descent on smooth convex functions).** Let $f$ be
 convex and $L$-smooth with a minimizer $\mathbf{x}^\star$. Gradient descent
-with $\eta = 1/L$ satisfies, for every $k \ge 1$,*
+with $\eta = 1/L$ satisfies, for every $k \ge 1$,
 
 $$
 f(\mathbf{x}\_k) - f(\mathbf{x}^\star) \\;\le\\; \frac{L\\, \\|\mathbf{x}\_0 - \mathbf{x}^\star\\|^2}{2k}.
@@ -343,9 +343,9 @@ every single step moves monotonically closer to every minimizer.
 
 Adding strong convexity transforms this $1/k$ decay into a geometric rate.
 
-**Proposition (linear rate under strong convexity).** *Let $f$ be
+**Proposition (linear rate under strong convexity).** Let $f$ be
 $\mu$-strongly convex and $L$-smooth, with minimizer $\mathbf{x}^\star$.
-Gradient descent with $\eta = 1/L$ satisfies*
+Gradient descent with $\eta = 1/L$ satisfies
 
 $$
 f(\mathbf{x}\_k) - f(\mathbf{x}^\star)
@@ -530,8 +530,8 @@ than $\log d$. Rather than force it into the composition rules, we can certify
 its convexity directly through its Hessian—which turns out to have a
 remarkably clean probabilistic interpretation.
 
-**Proposition (log-sum-exp is convex).** *The Hessian of $\mathrm{lse}$ at
-$\mathbf{x}$ is*
+**Proposition (log-sum-exp is convex).** The Hessian of $\mathrm{lse}$ at
+$\mathbf{x}$ is
 
 $$
 \nabla^2 \mathrm{lse}(\mathbf{x}) = \mathrm{diag}(\mathbf{s}) - \mathbf{s}\mathbf{s}^\top,
@@ -542,8 +542,8 @@ $$
 
 <a id="eq_mdl-opt-lse-hessian" name="eq_mdl-opt-lse-hessian"></a>
 
-*which is the covariance matrix of the one-hot encoding of a class drawn from
-$\mathbf{s}$. Since every covariance matrix is PSD, $\mathrm{lse}$ is convex.*
+which is the covariance matrix of the one-hot encoding of a class drawn from
+$\mathbf{s}$. Since every covariance matrix is PSD, $\mathrm{lse}$ is convex.
 
 **Proof.** Differentiating once gives
 $\partial\\, \mathrm{lse} / \partial x\_i = e^{x\_i} / \sum\_k e^{x\_k} = s\_i$, so
@@ -681,10 +681,10 @@ all $\mathbf{x}$, a condition introduced independently by Polyak and
 that the gradient is allowed to be small only where the loss is already close
 to optimal.
 
-**Proposition (linear rate under PL).** *Let $f$ be $L$-smooth, bounded
+**Proposition (linear rate under PL).** Let $f$ be $L$-smooth, bounded
 below with $f^\star = \inf f$, and satisfy the PL inequality with constant
 $\mu$. Then gradient descent with $\eta = 1/L$ satisfies
-$f(\mathbf{x}\_k) - f^\star \le (1 - \mu/L)^k\\,(f(\mathbf{x}\_0) - f^\star)$.*
+$f(\mathbf{x}\_k) - f^\star \le (1 - \mu/L)^k\\,(f(\mathbf{x}\_0) - f^\star)$.
 
 **Proof.** Repeat the second half of the strong-convexity proof verbatim:
 combining the descent lemma with the PL inequality yields

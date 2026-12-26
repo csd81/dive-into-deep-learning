@@ -5098,8 +5098,8 @@ possible shingles in a random order $\pi$, and let $h\_\pi(A)$ be the shingle
 of $A$ that comes first in this order, the *minimum* of $A$ under $\pi$. Two
 documents agree in this one value with a probability that we can compute.
 
-**Proposition.** *For a uniformly random order $\pi$ and non-empty sets $A$
-and $B$, $\Pr[h\_\pi(A) = h\_\pi(B)] = J(A, B)$.*
+**Proposition.** For a uniformly random order $\pi$ and non-empty sets $A$
+and $B$, $\Pr[h\_\pi(A) = h\_\pi(B)] = J(A, B)$.
 
 **Proof.** Let $x^\ast$ be the element of $A \cup B$ that comes first under
 $\pi$. The order is uniform, so every element of the union is equally likely

@@ -99,14 +99,14 @@ power*. That noise power depends on how widely individual example gradients
 scatter around their mean, as measured by their covariance matrix.
 
 **Proposition (minibatch gradients are unbiased with noise power
-$\mathrm{tr}\boldsymbol{\Sigma}/b$).** *Fix $\mathbf{x}$ and let*
+$\mathrm{tr}\boldsymbol{\Sigma}/b$).** Fix $\mathbf{x}$ and let
 
 $$
 \boldsymbol{\Sigma} = \frac{1}{n} \sum\_{i=1}^n \big(\nabla f\_i(\mathbf{x}) - \nabla f(\mathbf{x})\big)\big(\nabla f\_i(\mathbf{x}) - \nabla f(\mathbf{x})\big)^\top
 $$
 
-*be the covariance of a single uniformly drawn example gradient. If the $b$
-indices of $\mathcal{B}$ are independent and uniform on $\\{1, \ldots, n\\}$, then*
+be the covariance of a single uniformly drawn example gradient. If the $b$
+indices of $\mathcal{B}$ are independent and uniform on $\\{1, \ldots, n\\}$, then
 
 $$
 \mathbb{E}\big[\hat{\mathbf{g}}\_b(\mathbf{x})\big] = \nabla f(\mathbf{x}),
@@ -455,9 +455,9 @@ like $1/t^2$. Which effect dominates depends critically on $c$: if $c$ is too
 small, the step size shrinks faster than the iterate can contract toward the
 minimizer, so the schedule itself becomes the bottleneck rather than the noise.
 
-**Proposition (the constant of a $1/k$ schedule).** *On the scalar model with
+**Proposition (the constant of a $1/k$ schedule).** On the scalar model with
 curvature $\mu$ and step sizes $\eta\_k = c/(k + k\_0)$, if $2c\mu \gt  1$ then
-$k\\, e\_k \to A$, where*
+$k\\, e\_k \to A$, where
 
 $$
 A = \frac{c^2 \sigma^2}{2c\mu - 1}.
@@ -467,9 +467,9 @@ $$
 
 <a id="eq_mdl-opt-one-over-k-constant" name="eq_mdl-opt-one-over-k-constant"></a>
 
-*If $2c\mu \lt  1$, then $e\_k$ decays like $k^{-2c\mu}$, strictly slower than
+If $2c\mu \lt  1$, then $e\_k$ decays like $k^{-2c\mu}$, strictly slower than
 $1/k$, and at the boundary $2c\mu = 1$ it decays like $\log k / k$. For every
-$c \gt  0$, $e\_k \to 0$.*
+$c \gt  0$, $e\_k \to 0$.
 
 We omit the full proof here, deriving the constant $A$ by matching leading
 terms and sketching the other two regimes informally; exercise
@@ -650,7 +650,7 @@ for all $\mathbf{y}$ and every subgradient
 $\mathbf{s} \in \partial f(\mathbf{x})$ (which reduces to $\nabla f(\mathbf{x})$
 wherever $f$ is differentiable).
 
-**Proposition (SGD on a convex loss, averaged iterate).** *Let $f$ be convex
+**Proposition (SGD on a convex loss, averaged iterate).** Let $f$ be convex
 with a minimizer $\mathbf{x}^\star$ and optimal value
 $f^\star = f(\mathbf{x}^\star)$. Run
 $\mathbf{x}\_{k+1} = \mathbf{x}\_k - \eta\\, \mathbf{g}\_k$ from an initial point
@@ -658,7 +658,7 @@ satisfying $\\|\mathbf{x}\_0 - \mathbf{x}^\star\\| \le D$, where each stochastic
 gradient satisfies
 $\mathbb{E}[\mathbf{g}\_k \mid \mathbf{x}\_k] \in \partial f(\mathbf{x}\_k)$ and
 $\mathbb{E}[\\|\mathbf{g}\_k\\|^2 \mid \mathbf{x}\_k] \le G^2$. Then the averaged
-iterate $\bar{\mathbf{x}}\_K = \frac1K \sum\_{k=0}^{K-1} \mathbf{x}\_k$ satisfies*
+iterate $\bar{\mathbf{x}}\_K = \frac1K \sum\_{k=0}^{K-1} \mathbf{x}\_k$ satisfies
 
 $$
 \mathbb{E}\big[f(\bar{\mathbf{x}}\_K)\big] - f^\star \\;\le\\; \frac{D^2}{2\eta K} + \frac{\eta\\, G^2}{2},
@@ -668,8 +668,8 @@ $$
 
 <a id="eq_mdl-opt-convex-averaged" name="eq_mdl-opt-convex-averaged"></a>
 
-*and choosing $\eta = D/(G\sqrt{K})$ gives
-$\mathbb{E}[f(\bar{\mathbf{x}}\_K)] - f^\star \le DG/\sqrt{K}$.*
+and choosing $\eta = D/(G\sqrt{K})$ gives
+$\mathbb{E}[f(\bar{\mathbf{x}}\_K)] - f^\star \le DG/\sqrt{K}$.
 
 **Proof.** We track the squared distance to the minimizer. Expanding one update
 gives
@@ -771,11 +771,11 @@ provided that supremum is finite. It is finite for the bounded $\tanh$ model
 below, though it is infinite for least squares on all of $\mathbb{R}^d$, where
 the gradient noise grows with the distance from the minimizer.
 
-**Proposition (SGD finds approximate stationary points).** *Let $f$ be
+**Proposition (SGD finds approximate stationary points).** Let $f$ be
 $L$-smooth and bounded below by $f^\star$, set
 $\Delta = f(\mathbf{x}\_0) - f^\star$, and run SGD with stochastic gradients
 satisfying [Eq. 35.4.8](#eq_mdl-opt-sgd-oracle) and a constant step size
-$\eta \le 1/L$. Then*
+$\eta \le 1/L$. Then
 
 $$
 \frac{1}{K} \sum\_{k=0}^{K-1} \mathbb{E}\left[\\|\nabla f(\mathbf{x}\_k)\\|^2\right]
@@ -786,10 +786,10 @@ $$
 
 <a id="eq_mdl-opt-ghadimi-lan" name="eq_mdl-opt-ghadimi-lan"></a>
 
-*and choosing
+and choosing
 $\eta = \min\bigl(1/L,\ \sqrt{2\Delta/(L\sigma^2 K)}\bigr)$ ensures that for
 an index $R$ drawn uniformly from $\\{0, \ldots, K-1\\}$ independently of the
-run,*
+run,
 
 $$
 \mathbb{E}\left[\\|\nabla f(\mathbf{x}\_R)\\|^2\right]
@@ -989,8 +989,8 @@ $$
 while its variance shrinks to zero as the iterate and snapshot converge.
 
 **Proposition (SVRG variance is bounded by the distance to the snapshot).**
-*If each component $f\_i$ has an $L\_i$-Lipschitz gradient and
-$L\_{\max} = \max\_i L\_i$, then for a uniformly drawn index $i$,*
+If each component $f\_i$ has an $L\_i$-Lipschitz gradient and
+$L\_{\max} = \max\_i L\_i$, then for a uniformly drawn index $i$,
 
 $$
 \mathbb{E}\_i\big\\|\tilde{\mathbf{g}}\_i(\mathbf{x}) - \nabla f(\mathbf{x})\big\\|^2

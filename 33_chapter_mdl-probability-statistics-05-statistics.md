@@ -203,8 +203,8 @@ $n=2$, we get $\sigma^2/2$ on average, only half the true variance. Dividing by
 $n-1=1$ instead recovers $\sigma^2$ on average. Remarkably, the exact same
 $n-1$ correction removes the bias for every sample size $n$.
 
-**Proposition (unbiased sample variance).** *Let $x\_1,\ldots,x\_n$ be i.i.d.
-with mean $\mu$ and finite variance $\sigma^2$, and let $n\ge2$. Then*
+**Proposition (unbiased sample variance).** Let $x\_1,\ldots,x\_n$ be i.i.d.
+with mean $\mu$ and finite variance $\sigma^2$, and let $n\ge2$. Then
 
 $$
 s^2 = \frac{1}{n-1}\sum\_{i=1}^n (x\_i-\bar x)^2
@@ -291,8 +291,8 @@ $$
 Conveniently, the MSE decomposes cleanly into the two quantities we just
 defined.
 
-**Proposition (bias–variance decomposition).** *If $\hat\theta\_n$ has finite
-variance, then*
+**Proposition (bias–variance decomposition).** If $\hat\theta\_n$ has finite
+variance, then
 
 $$
 \textrm{MSE}(\hat\theta\_n) = \textrm{Bias}(\hat\theta\_n)^2 + \textrm{Var}(\hat\theta\_n) .
@@ -474,9 +474,9 @@ consistent.
 Applying this bound to the sample mean yields the foundational result that
 makes averaging work.
 
-**Proposition (weak law of large numbers).** *If $x\_1,\ldots,x\_n$ are i.i.d.
+**Proposition (weak law of large numbers).** If $x\_1,\ldots,x\_n$ are i.i.d.
 with mean $\mu$ and finite variance $\sigma^2$, then the sample mean
-$\bar x\_n=\frac1n\sum\_{i=1}^n x\_i$ satisfies*
+$\bar x\_n=\frac1n\sum\_{i=1}^n x\_i$ satisfies
 
 $$
 P\bigl(|\bar x\_n - \mu| \gt  \varepsilon\bigr) \le \frac{\sigma^2}{n\\,\varepsilon^2}
@@ -695,7 +695,7 @@ def perm_p(acc_a, acc_b, rng, R=2000):
 ```
 
 Including the observed labeling as one of the $R+1$ shuffles yields the
-*$p$-value*,
+$p$-value,
 
 $$
 p = \frac{1+\\#\\{r:\ |\textrm{gap}\_r|\ge|\textrm{gap}\_{\textrm{obs}}|\\}}{R+1} ,
@@ -820,10 +820,10 @@ distributed on $[0,1]$. This fact is worth proving: not only does it explain
 what a significance level means, it is also the key to understanding multiple
 testing later on.
 
-**Proposition ($p$-values are uniform under the null).** *Let the test
+**Proposition ($p$-values are uniform under the null).** Let the test
 statistic $T$ have a continuous c.d.f. $F$ under $H\_0$, and let $p=1-F(T)$
 (one-sided) or $p=2\min\\{F(T),1-F(T)\\}$ (two-sided). Then
-$P\_{H\_0}(p\le\alpha)=\alpha$ for every $\alpha\in[0,1]$.*
+$P\_{H\_0}(p\le\alpha)=\alpha$ for every $\alpha\in[0,1]$.
 
 **Proof.** We first show that $U=F(T)$ is uniform on $[0,1]$. For any
 $u\in(0,1)$, let $t\_u$ be the largest value of $t$ satisfying $F(t)=u$; such a
@@ -872,8 +872,8 @@ below predicts to be $0.72$.
 
 Before deriving that formula, it is worth guarding against two classic
 misreadings of a $p$-value (Wasserstein & Lazar, 2016). First, a $p$-value
-is the probability of seeing data at least this extreme *assuming $H\_0$ is
-true*; it is *not* the probability that $H\_0$ is true (which would require a
+is the probability of seeing data at least this extreme assuming $H\_0$ is
+true; it is *not* the probability that $H\_0$ is true (which would require a
 prior and Bayes' rule). Second, a large $p$-value does not prove that $H\_0$
 holds; it only tells us that the experiment failed to detect an effect,
 perhaps because it lacked the power to do so.
@@ -1039,7 +1039,7 @@ compare 20 new configurations against a baseline when none of them is actually
 better, testing each at $\alpha=0.05$. If the tests are independent, the
 probability that at least one configuration falsely looks significant is
 $1-0.95^{20}\approx0.64$. Cherry-picking only the winners, or repeatedly
-tweaking an analysis until $p\le\alpha$ (*$p$-hacking*), reliably turns pure
+tweaking an analysis until $p\le\alpha$ ($p$-hacking), reliably turns pure
 noise into publishable-looking gains.
 
 The simplest safeguard is the *Bonferroni correction* (Bonferroni, 1936):

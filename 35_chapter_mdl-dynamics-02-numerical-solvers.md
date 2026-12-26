@@ -111,13 +111,13 @@ order $h^2$. Reaching $T$ takes $T/h$ steps, their local errors accumulate,
 and each step may amplify the error already made. One power of $h$ is lost.
 The proof is short, and its structure matters more than its constant.
 
-**Proposition (Euler converges at order 1).** *Let $\mathbf{f}$ be
+**Proposition (Euler converges at order 1).** Let $\mathbf{f}$ be
 $L$-Lipschitz in $\mathbf{x}$, that is
 $\\|\mathbf f(\mathbf x,t)-\mathbf f(\mathbf y,t)\\|\le L\\|\mathbf x-\mathbf y\\|$
 for all $\mathbf x$, $\mathbf y$ and $t$, and let the solution of
 $\dot{\mathbf x}=\mathbf f(\mathbf x,t)$ from $\mathbf x(0)=\mathbf x\_0$
 satisfy $\\|\ddot{\mathbf{x}}(t)\\| \le M$ on $[0, T]$. Then the Euler iterates
-[Eq. 38.2.1](#eq_mdl-ode-euler-update) from the same start obey*
+[Eq. 38.2.1](#eq_mdl-ode-euler-update) from the same start obey
 
 $$
 \max\_{n \le T/h} \\|\mathbf{x}\_n - \mathbf{x}(t\_n)\\|
@@ -247,9 +247,9 @@ gains the factor $e^{h\lambda}$ over a time $h$. Each method multiplies $y$
 by a fixed function of $z=h\lambda$ per step, and we can compare that
 function with $e^z$.
 
-**Proposition (stability functions).** *On the test equation, with
+**Proposition (stability functions).** On the test equation, with
 $z=h\lambda$, one step of each method multiplies $y$ by its **stability
-function** $R(z)$:*
+function** $R(z)$:
 
 $$
 \begin{aligned}
@@ -455,9 +455,9 @@ $$
 This is **backward Euler**. The unknown $\mathbf x\_{n+1}$ stands on both
 sides, a nuisance we postpone until we have seen what the method achieves.
 
-**Proposition (backward Euler is stable at every step).** *On the test
+**Proposition (backward Euler is stable at every step).** On the test
 equation with $\mathrm{Re}\lambda\lt 0$, backward Euler has the stability
-function $R(z)=1/(1-z)$, and $|R(z)|\lt 1$ for every step $h\gt 0$.*
+function $R(z)=1/(1-z)$, and $|R(z)|\lt 1$ for every step $h\gt 0$.
 
 **Proof.** One step is $y\_{n+1}=y\_n+h\lambda y\_{n+1}$, so
 $y\_{n+1}=y\_n/(1-z)$, and

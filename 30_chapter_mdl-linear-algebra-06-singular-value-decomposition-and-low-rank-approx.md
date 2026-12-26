@@ -56,9 +56,9 @@ largest singular value, $\\|\mathbf{A}\\|\_2=\sigma\_1$, by
 With both norms expressed in terms of singular values, we can state the central
 approximation theorem of linear algebra.
 
-**Theorem (Eckart--Young--Mirsky).** *Let $\sigma\_i=0$ for $i\gt r$. For every
+**Theorem (Eckart--Young--Mirsky).** Let $\sigma\_i=0$ for $i\gt r$. For every
 $k\ge0$, the smallest spectral-norm error attainable by a matrix of rank at
-most $k$ is*
+most $k$ is
 
 $$
 \min\_{\mathrm{rank}\mathbf{B}\le k}\\|\mathbf{A}-\mathbf{B}\\|\_2 = \sigma\_{k+1},
@@ -68,9 +68,9 @@ $$
 
 <a id="eq_mdl-eckart-young" name="eq_mdl-eckart-young"></a>
 
-*and the smallest squared Frobenius error is
+and the smallest squared Frobenius error is
 $\min\_{\mathrm{rank}\mathbf{B}\le k}\\|\mathbf{A}-\mathbf{B}\\|\_F^2=\sum\_{i\gt k}\sigma\_i^2$.
-Both minima are attained at the truncated SVD $\mathbf{B}=\mathbf{A}\_k$.*
+Both minima are attained at the truncated SVD $\mathbf{B}=\mathbf{A}\_k$.
 
 In short, no rank-$k$ matrix can beat the truncated SVD in either norm: the best
 rank-$k$ approximation misses by the first singular value it omits (in the
@@ -95,7 +95,7 @@ The proof below simply carries this dimension count into $n$ dimensions.
 
 <a id="fig_mdl-la-svd-dimension-count" name="fig_mdl-la-svd-dimension-count"></a>
 
-**Proof (spectral norm).** *First, the truncation achieves $\sigma\_{k+1}$.* The
+**Proof (spectral norm).** First, the truncation achieves $\sigma\_{k+1}$. The
 residual
 $\mathbf{A}-\mathbf{A}\_k=\sum\_{i\gt k}\sigma\_i\mathbf{u}\_i\mathbf{v}\_i^\top$ is
 already in compact SVD form with largest singular value $\sigma\_{k+1}$, so
@@ -103,7 +103,7 @@ $\\|\mathbf{A}-\mathbf{A}\_k\\|\_2=\sigma\_{k+1}$ by
 [Eq. 33.5.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#eq_mdl-sigma1-variational). Likewise, [Eq. 33.5.9](#eq_mdl-frobenius-singular)
 gives $\\|\mathbf{A}-\mathbf{A}\_k\\|\_F^2=\sum\_{i\gt k}\sigma\_i^2$.
 
-*Second, no matrix of rank at most $k$ can do better.* If $k\ge r$ the error is
+Second, no matrix of rank at most $k$ can do better. If $k\ge r$ the error is
 zero and there is nothing to prove, so assume $k\lt r$ and let
 $\mathrm{rank}\mathbf{B}\le k$. By rank--nullity
 ([Section 33.2](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#sec_mdl-linear-maps)), the null space $\mathcal{K}=\ker\mathbf{B}$
@@ -153,9 +153,9 @@ spectral and Frobenius norms coincide), and no rank-one matrix can get closer.
 To complete the theorem for the Frobenius norm, we first harvest a general
 perturbation inequality from the spectral-norm bound we just proved.
 
-**Lemma (Weyl's inequality for singular values).** *For any two matrices
+**Lemma (Weyl's inequality for singular values).** For any two matrices
 $\mathbf{X},\mathbf{Y}$ of the same shape and indices $i,j\ge1$ with
-$i+j-1\le\min(m,n)$,*
+$i+j-1\le\min(m,n)$,
 
 $$
 \sigma\_{i+j-1}(\mathbf{X}+\mathbf{Y})\le\sigma\_i(\mathbf{X})+\sigma\_j(\mathbf{Y}) .
@@ -327,12 +327,12 @@ $\mathbf{C}=\tfrac1n\tilde{\mathbf{X}}^\top\tilde{\mathbf{X}}$. (Using the
 unbiased factor $\tfrac1{n-1}$ rescales every eigenvalue identically and changes
 neither the principal directions nor the fraction of variance they explain.)
 
-**Proposition (PCA via Rayleigh).** *Over all unit vectors $\mathbf{w}$, the
+**Proposition (PCA via Rayleigh).** Over all unit vectors $\mathbf{w}$, the
 projected variance
 $\tfrac1n\\|\tilde{\mathbf{X}}\mathbf{w}\\|^2=\mathbf{w}^\top\mathbf{C}\mathbf{w}$
 is maximized by the top eigenvector of $\mathbf{C}$, which is the top right
 singular vector $\mathbf{v}\_1$ of $\tilde{\mathbf{X}}$, with maximal variance
-$\sigma\_1^2/n$.*
+$\sigma\_1^2/n$.
 
 **Proof.** Projecting a centered point onto $\mathbf{w}$ yields the scalar
 coordinate $\tilde{\mathbf{x}}^\top\mathbf{w}$, whose empirical variance is
@@ -456,9 +456,9 @@ for $\mathbf{A}=(1\\;\\;1)$,
 $\mathbf{A}^{+}=\mathbf{v}\_1\sigma\_1^{-1}u\_1=(\tfrac12,\tfrac12)^\top$, so
 $\mathbf{A}^{+}\cdot2=(1,1)$.
 
-**Proposition (minimum-norm least squares).** *Among all minimizers of
+**Proposition (minimum-norm least squares).** Among all minimizers of
 $\\|\mathbf{A}\mathbf{x}-\mathbf{b}\\|$, the unique one of smallest norm is
-$\hat{\mathbf{x}}=\mathbf{A}^{+}\mathbf{b}$.*
+$\hat{\mathbf{x}}=\mathbf{A}^{+}\mathbf{b}$.
 
 **Proof.** Change variables to the singular bases by setting
 $\mathbf{y}=\mathbf{V}^\top\mathbf{x}$ and $\mathbf{c}=\mathbf{U}^\top\mathbf{b}$.
@@ -589,10 +589,10 @@ quadratic bowls in [The Rayleigh Quotient](30_chapter_mdl-linear-algebra-04-eige
 that $\kappa(\mathbf{A})$ is the exact worst-case amplification factor for
 relative errors in a linear solve.
 
-**Proposition (error amplification).** *Let $\mathbf{A}$ be square and
+**Proposition (error amplification).** Let $\mathbf{A}$ be square and
 invertible, $\mathbf{A}\mathbf{x}=\mathbf{b}$ with $\mathbf{b}\ne\mathbf{0}$,
 and let a perturbation $\delta\mathbf{b}$ shift the solution to
-$\mathbf{x}+\delta\mathbf{x}$. Then*
+$\mathbf{x}+\delta\mathbf{x}$. Then
 
 $$
 \frac{\\|\delta\mathbf{x}\\|}{\\|\mathbf{x}\\|}
@@ -603,8 +603,8 @@ $$
 
 <a id="eq_mdl-condition-bound" name="eq_mdl-condition-bound"></a>
 
-*and for every $\mathbf{A}$ there exist $\mathbf{b}$ and $\delta\mathbf{b}$
-that attain equality.*
+and for every $\mathbf{A}$ there exist $\mathbf{b}$ and $\delta\mathbf{b}$
+that attain equality.
 
 **Proof.** From $\mathbf{A}\\,\delta\mathbf{x}=\delta\mathbf{b}$ we have
 $\delta\mathbf{x}=\mathbf{A}^{-1}\delta\mathbf{b}$. The largest singular value
@@ -786,9 +786,9 @@ every training step would be prohibitively slow. Fortunately, we can transform
 the singular values without touching the singular vectors using nothing more
 than matrix multiplications.
 
-**Proposition (odd polynomials act on singular values).** *Let
+**Proposition (odd polynomials act on singular values).** Let
 $\mathbf{X}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ be a thin SVD and
-let $p(\sigma)=\sum\_j c\_j\sigma^{2j+1}$ be an odd polynomial. Then*
+let $p(\sigma)=\sum\_j c\_j\sigma^{2j+1}$ be an odd polynomial. Then
 
 $$
 p(\mathbf{X}) := \sum\_j c\_j\\,\mathbf{X}(\mathbf{X}^\top\mathbf{X})^j

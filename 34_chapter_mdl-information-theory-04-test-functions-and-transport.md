@@ -485,8 +485,8 @@ optimal transport, the dual replaces the search over joint distributions with
 a maximization over a single function, and that reformulation is what makes
 $W\_1$ practical in deep learning.
 
-**Proposition (Kantorovich--Rubinstein duality).** *For distributions $P$ and
-$Q$ on $\mathbb{R}^n$ with finite first moments,*
+**Proposition (Kantorovich--Rubinstein duality).** For distributions $P$ and
+$Q$ on $\mathbb{R}^n$ with finite first moments,
 
 $$
 W\_1(P, Q) = \sup\_{\\|g\\|\_{\textrm{Lip}} \leq 1}
@@ -497,8 +497,8 @@ $$
 
 <a id="eq_mdl-kr-dual" name="eq_mdl-kr-dual"></a>
 
-*where the supremum runs over all 1-Lipschitz functions $g$, meaning
-$|g(x) - g(y)| \leq \\|x - y\\|$ for all $x, y$.*
+where the supremum runs over all 1-Lipschitz functions $g$, meaning
+$|g(x) - g(y)| \leq \\|x - y\\|$ for all $x, y$.
 
 An infimum over couplings has turned into a supremum over a single test
 function: $W\_1$ is precisely the IPM [Eq. 37.4.1](#eq_mdl-ipm-def) over functions
@@ -538,8 +538,8 @@ between $x$ and $y$, so its distance $|x - y|$ equals the length of the
 interval of points it crosses. Summing over all parcels, the total transport
 cost is the integral over $t$ of the total mass crossing $t$.
 
-**Proposition ($W\_1$ on the line).** *For distributions $P$ and $Q$ on
-$\mathbb{R}$ with CDFs $F\_P$, $F\_Q$ and finite first moments,*
+**Proposition ($W\_1$ on the line).** For distributions $P$ and $Q$ on
+$\mathbb{R}$ with CDFs $F\_P$, $F\_Q$ and finite first moments,
 
 $$
 W\_1(P, Q) = \int\_{-\infty}^{\infty} \lvert F\_P(t) - F\_Q(t) \rvert \\, dt
@@ -1334,10 +1334,10 @@ it for a one-dimensional density, and then put it to work twice: first on the
 data distribution to remove the cross term, and second on the model
 distribution to test whether a sample came from $Q$.
 
-**Proposition (Stein's identity).** *Let $p \gt  0$ be a differentiable density
+**Proposition (Stein's identity).** Let $p \gt  0$ be a differentiable density
 on $\mathbb{R}$ with score $s = (\log p)'$, and let $g$ be differentiable with
 $g(x)\\, p(x) \to 0$ as $x \to \pm\infty$, $\mathbb{E}\_p|g'| \lt  \infty$, and
-$\mathbb{E}\_p|g\\, s| \lt  \infty$. Then*
+$\mathbb{E}\_p|g\\, s| \lt  \infty$. Then
 
 $$
 \mathbb{E}\_{x \sim p}\big[ g'(x) + g(x)\\, s(x) \big] = 0.

@@ -174,9 +174,9 @@ asymmetric perspective is especially natural when the two variables play
 different roles, such as an input and the output of a noisy encoder, and we
 will return to it in [The Information Bottleneck](#sec_mdl-information-bottleneck).
 
-**Proposition (properties of mutual information).** *For any pair $(X,Y)$,
+**Proposition (properties of mutual information).** For any pair $(X,Y)$,
 $I(X;Y)=I(Y;X)\ge0$, with equality if and only if $X$ and $Y$ are
-independent. When the entropies involved are finite,*
+independent. When the entropies involved are finite,
 
 $$
 I(X;Y)=H(X)+H(Y)-H(X,Y)=H(X)-H(X\mid Y)=H(Y)-H(Y\mid X).
@@ -260,9 +260,9 @@ relied on discreteness, $I(X;Y)=h(X)+h(Y)-h(X,Y)=h(Y)-h(Y\mid X)$ whenever
 these quantities are finite, where $h(Y\mid X)$ denotes the differential
 entropy of the conditional density $p(y\mid x)$, averaged over $x$.
 
-**Proposition (Gaussian mutual information).** *If $(X, Y)$ is bivariate
+**Proposition (Gaussian mutual information).** If $(X, Y)$ is bivariate
 Gaussian with variances $\sigma\_X^2,\sigma\_Y^2\gt 0$ and correlation coefficient
-$\rho$, $\rho^2\lt 1$, then*
+$\rho$, $\rho^2\lt 1$, then
 
 $$I(X; Y) = -\tfrac{1}{2} \log\left(1 - \rho^2\right).$$
 
@@ -291,7 +291,7 @@ $\rho \to \pm 1$, the joint density collapses onto a straight line and
 $I(X;Y) \to \infty$. Between those extremes, $\rho = 0.5$ yields $0.144$ nats,
 $\rho = 0.9$ yields $0.830$ nats, and $\rho = 0.99$ yields $1.959$ nats. The
 bivariate Gaussian with standard normal marginals and $\rho=0.9$ will reappear
-throughout this section; we refer to it as the *Gaussian pair at $\rho=0.9$*.
+throughout this section; we refer to it as the Gaussian pair at $\rho=0.9$.
 
 As the limit $\rho \to \pm 1$ shows, mutual information can indeed be infinite.
 This phenomenon will come up twice later—for deterministic layers of a neural
@@ -436,9 +436,9 @@ instead of Celsius, or recording a price on a logarithmic scale, changes
 nothing about how informative that variable is about anything else, so a
 principled measure of dependence should remain invariant.
 
-**Proposition (reparameterization invariance).** *Let $\phi$ and $\psi$ be
+**Proposition (reparameterization invariance).** Let $\phi$ and $\psi$ be
 invertible maps of the values of $X$ and of $Y$. Then
-$I(\phi(X);\psi(Y))=I(X;Y)$.*
+$I(\phi(X);\psi(Y))=I(X;Y)$.
 
 **Proof.** For discrete variables, invertible maps simply relabel the outcomes:
 the joint distribution of $(\phi(X), \psi(Y))$ assigns the same probabilities
@@ -550,15 +550,15 @@ layer), and $Z$ is then computed from $Y$ alone, possibly with fresh
 randomness. Equivalently, $X$ and $Z$ are conditionally independent given $Y$,
 so $I(X; Z \mid Y) = 0$.
 
-**Proposition (data-processing inequality).** *If $X \to Y \to Z$ is a
-Markov chain and the entropies involved are finite, then*
+**Proposition (data-processing inequality).** If $X \to Y \to Z$ is a
+Markov chain and the entropies involved are finite, then
 
 $$
 I(X; Z) \leq I(X; Y),
 $$
 
-*with equality if and only if $I(X; Y \mid Z) = 0$, that is, if and only if
-$X \to Z \to Y$ is also a Markov chain* (Cover & Thomas, 1999).
+with equality if and only if $I(X; Y \mid Z) = 0$, that is, if and only if
+$X \to Z \to Y$ is also a Markov chain (Cover & Thomas, 1999).
 
 **Proof.** Expand $I(X; Y, Z)$ by the chain rule in both orders:
 
@@ -679,10 +679,10 @@ Accurate prediction demands mutual information. A classifier that achieves
 $5\\%$ error across $1{,}000$ classes must receive an input carrying most of the
 label's entropy, and Fano's inequality tells us exactly how much.
 
-**Proposition (Fano's inequality).** *Let $Y$ take values in a set of $k$
+**Proposition (Fano's inequality).** Let $Y$ take values in a set of $k$
 elements, let $\hat Y=g(X)$ be any estimate of $Y$ computed from $X$ and
 taking values in the same set, and let $P\_e=P(\hat Y\ne Y)$ be its error
-probability. Then*
+probability. Then
 
 $$H\_b(P\_e) + P\_e \log(k - 1) \geq H(Y \mid X) = H(Y) - I(X; Y).$$
 
@@ -762,9 +762,9 @@ rate; like almost every model trained by maximum likelihood, it reports a
 cross-entropy loss instead. That loss yields a lower bound on mutual
 information as well, and the proof takes only three lines.
 
-**Proposition (a loss certifies information).** *Let $q(y\mid x)$ be any
+**Proposition (a loss certifies information).** Let $q(y\mid x)$ be any
 model of the label given the input, with cross-entropy loss
-$L=\mathbb{E}[-\log q(Y\mid X)]$ under $P\_{X,Y}$. Then*
+$L=\mathbb{E}[-\log q(Y\mid X)]$ under $P\_{X,Y}$. Then
 
 $$I(X;Y)\\;\ge\\;H(Y)-L,$$
 
@@ -772,7 +772,7 @@ $$I(X;Y)\\;\ge\\;H(Y)-L,$$
 
 <a id="eq_mdl-info-certificate" name="eq_mdl-info-certificate"></a>
 
-*and for $k$ balanced classes, $I(X;Y)\ge\log k-L$.*
+and for $k$ balanced classes, $I(X;Y)\ge\log k-L$.
 
 **Proof.** By definition, $I(X;Y)=H(Y)-H(Y\mid X)$. For each $x$, the
 cross-entropy of $q(\cdot\mid x)$ under $p(\cdot\mid x)$ exceeds the true
@@ -946,9 +946,9 @@ higher rate. The information bottleneck of
 [The Information Bottleneck](#sec_mdl-information-bottleneck) is formulated in exactly this
 Lagrangian form.
 
-**Proposition (Gaussian rate–distortion).** *For a source
+**Proposition (Gaussian rate–distortion).** For a source
 $X\sim\mathcal N(0,\sigma\_X^2)$ under squared error
-$d(x,\hat x)=(x-\hat x)^2$,*
+$d(x,\hat x)=(x-\hat x)^2$,
 
 $$
 R(D)=\frac12\log\frac{\sigma\_X^2}{D}
@@ -1103,8 +1103,8 @@ summary of $X$ that still predicts $Y$ as well as $X$ itself. Of course, when
 the encoder is restricted to a parametric family—as every neural network
 is—it may stop short of that ceiling.
 
-**Proposition (the bottleneck as a rate–distortion problem).** *If
-$Y\to X\to Z$ is a Markov chain, then*
+**Proposition (the bottleneck as a rate–distortion problem).** If
+$Y\to X\to Z$ is a Markov chain, then
 
 $$
 I(Y;Z)=I(X;Y)-\mathbb{E}\_{(x,z)\sim P\_{X,Z}}\Big[D\_{\textrm{KL}}\big(p(y\mid x)\\,\\|\\,p(y\mid z)\big)\Big].
@@ -1185,11 +1185,11 @@ optimal frontier; we use that result without proof. For any chosen $\beta$, the
 minimizer of the Lagrangian selects a single *operating point* along this
 frontier.
 
-**Proposition (operating point and collapse).** *In the Gaussian bottleneck
+**Proposition (operating point and collapse).** In the Gaussian bottleneck
 with $\rho^2\lt 1$, the Lagrangian $u-\beta\\,I(Y;Z)$ is convex in $u$, with
 derivative $1-\beta\rho^2$ at $u=0$. For $\beta\le1/\rho^2$ its minimum is
 $u=0$, the constant encoder. For $\beta\gt 1/\rho^2$ the minimizer and its label
-information are*
+information are
 
 $$
 u^\ast=\frac12\log\frac{\rho^2(\beta-1)}{1-\rho^2},\qquad I(Y;Z)^\ast=\frac12\log\frac{\beta-1}{\beta(1-\rho^2)}.

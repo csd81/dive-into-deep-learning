@@ -473,7 +473,7 @@ $$
 $$
 
 From the fifth step onward, the model relies exclusively on its own prior
-predictions. We refer to $\hat{x}\_{t+k}$ as a *$k$-step-ahead prediction*,
+predictions. We refer to $\hat{x}\_{t+k}$ as a $k$-step-ahead prediction,
 and to the process of chaining one-step predictions forward as a *rollout*.
 The code below rolls the linear model forward from $t = 604$—the last value
 used by the training split—through the end of the series.

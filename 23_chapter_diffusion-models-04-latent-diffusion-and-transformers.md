@@ -2116,11 +2116,11 @@ them jointly. Much of this section is about what that shortfall costs.
 
 #### The Posterior of the Absorbing Chain <a id="the-posterior-of-the-absorbing-chain" name="the-posterior-of-the-absorbing-chain"></a>
 
-**Proposition (posterior of the absorbing chain).** *Under the absorbing
+**Proposition (posterior of the absorbing chain).** Under the absorbing
 kernel with $\beta\_1 \gt  0$, so that $\bar{\alpha}\_t \lt  1$ for every
 $t \geq 1$, consider one position with clean value $\mathbf{x}\_0 \neq [\textrm{M}]$.
 If $\mathbf{x}\_t = \mathbf{x}\_0$, then $\mathbf{x}\_{t-1} = \mathbf{x}\_0$
-with probability one. If $\mathbf{x}\_t = [\textrm{M}]$, then*
+with probability one. If $\mathbf{x}\_t = [\textrm{M}]$, then
 
 $$
 \begin{aligned}
@@ -2167,9 +2167,9 @@ this form by Sahoo et al. (2024) and
 Shi et al. (2024), is the central one of the section: what
 they cost is a cross-entropy.
 
-**Proposition (masked diffusion bound).** *For the absorbing kernel with
+**Proposition (masked diffusion bound).** For the absorbing kernel with
 $\bar{\alpha}\_0 = 1$, $\bar{\alpha}\_t \lt  1$ for $t \geq 1$, and
-$\bar{\alpha}\_T = 0$, and the reverse model just described,*
+$\bar{\alpha}\_T = 0$, and the reverse model just described,
 
 $$
 \begin{aligned}

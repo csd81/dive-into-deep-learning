@@ -59,12 +59,12 @@ entries. Intuition suggests that if the off-diagonal entries are small, the
 eigenvalues should stay close to those diagonal entries. The following theorem
 makes that intuition exact, and its proof takes only three lines.
 
-**Theorem (Gershgorin** (Gershgorin, 1931)**).** *Let
+**Theorem (Gershgorin** (Gershgorin, 1931)**).** Let
 $\mathbf{A}=(a\_{ij})$ be any $n\times n$ matrix, and for each row $i$ let
 $r\_i=\sum\_{j\neq i}|a\_{ij}|$ be the sum of the absolute values of its
 off-diagonal entries. Let $\mathcal{D}\_i$ be the closed disc in the complex
 plane with centre $a\_{ii}$ and radius $r\_i$. Then every eigenvalue of
-$\mathbf{A}$ lies in the union $\bigcup\_i\mathcal{D}\_i$.*
+$\mathbf{A}$ lies in the union $\bigcup\_i\mathcal{D}\_i$.
 
 **Proof.** Suppose $\mathbf{A}\mathbf{v}=\lambda\mathbf{v}$ with
 $\mathbf{v}\neq\mathbf 0$, and pick an index $i$ where $\mathbf{v}$ has its
@@ -116,8 +116,8 @@ Figure: Gershgorin discs of the $3\times3$ matrix in the text (centres at the…
 <a id="fig_mdl-la-gershgorin" name="fig_mdl-la-gershgorin"></a>
 
 That split, with two eigenvalues in the overlapping pair and one in the
-isolated disc, is no accident. *If a union of $m$ discs is connected and disjoint from
-all the remaining discs, it contains exactly $m$ eigenvalues*, counted with
+isolated disc, is no accident. If a union of $m$ discs is connected and disjoint from
+all the remaining discs, it contains exactly $m$ eigenvalues, counted with
 multiplicity. The reason is continuity: as we scale the off-diagonal entries
 from zero up to their actual values, the eigenvalues start at the diagonal
 entries and move continuously, so they can never jump across the empty gap
@@ -559,7 +559,7 @@ This subsection adds a diagnostic for non-normality rather than a new
 phenomenon, and may be skipped on a first pass. Beyond transient growth, a
 second symptom of non-normality is extreme sensitivity of the eigenvalues to
 small perturbations. To make that sensitivity visible, the
-*$\varepsilon$-pseudospectrum* collects every complex number that becomes an
+$\varepsilon$-pseudospectrum collects every complex number that becomes an
 eigenvalue of $\mathbf{A}+\mathbf{E}$ for some perturbation $\mathbf{E}$ of
 spectral norm at most $\varepsilon$. Conveniently, the same set can be
 computed directly from the *resolvent* $(z\mathbf{I}-\mathbf{A})^{-1}$:
@@ -970,8 +970,8 @@ axes themselves. Instead, there are two orthonormal frames, one for the input
 space and one for the output space, and the singular value decomposition names
 both.
 
-**Theorem (singular value decomposition).** *Every real $m\times n$ matrix
-$\mathbf{A}$ can be written as*
+**Theorem (singular value decomposition).** Every real $m\times n$ matrix
+$\mathbf{A}$ can be written as
 
 $$
 \mathbf{A} = \mathbf{U}\\,\boldsymbol{\Sigma}\\,\mathbf{V}^\top,
@@ -981,12 +981,12 @@ $$
 
 <a id="eq_mdl-svd" name="eq_mdl-svd"></a>
 
-*where $\mathbf{U}\in\mathbb{R}^{m\times m}$ and
+where $\mathbf{U}\in\mathbb{R}^{m\times m}$ and
 $\mathbf{V}\in\mathbb{R}^{n\times n}$ are orthogonal
 ($\mathbf{U}^\top\mathbf{U}=\mathbf{I}$, $\mathbf{V}^\top\mathbf{V}=\mathbf{I}$)
 and $\boldsymbol{\Sigma}\in\mathbb{R}^{m\times n}$ is zero except for the
 non-negative entries $\sigma\_1\ge\sigma\_2\ge\cdots\ge\sigma\_{\min(m,n)}\ge0$ on
-its main diagonal.* The columns $\mathbf{v}\_i$ of $\mathbf{V}$ are the *right
+its main diagonal. The columns $\mathbf{v}\_i$ of $\mathbf{V}$ are the *right
 singular vectors*, the columns $\mathbf{u}\_i$ of $\mathbf{U}$ are the *left
 singular vectors*, and the diagonal entries $\sigma\_i$ are the *singular
 values*.

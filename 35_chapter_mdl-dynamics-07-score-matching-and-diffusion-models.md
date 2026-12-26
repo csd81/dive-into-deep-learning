@@ -352,13 +352,13 @@ and we write $\mathbf{x}\_t$ for a particle of it: draw $\mathbf{z}$ from
 $q$, then a point of its blob at time $t$. Which velocity moves the mixture?
 Everything in this section rests on the answer.
 
-**Proposition (the marginal velocity is a posterior mean).** *Suppose that
+**Proposition (the marginal velocity is a posterior mean).** Suppose that
 for each $\mathbf{z}$ the density $p\_t(\cdot \mid \mathbf{z})$ is positive and
 continuously differentiable in $(\mathbf{x}, t)$, that it satisfies the
 continuity equation
 $\partial\_t p\_t(\mathbf{x} \mid \mathbf{z}) = -\nabla \cdot \left( p\_t(\mathbf{x} \mid \mathbf{z})\\, \mathbf{u}\_t(\mathbf{x} \mid \mathbf{z}) \right)$
 with a continuously differentiable velocity, and that the integrals below may
-be differentiated under the integral sign. Define on $\\{p\_t \gt  0\\}$ the*
+be differentiated under the integral sign. Define on $\\{p\_t \gt  0\\}$ the
 **marginal velocity**
 
 $$
@@ -372,7 +372,7 @@ $$
 
 <a id="eq_mdl-marginal-velocity" name="eq_mdl-marginal-velocity"></a>
 
-*Then $(p\_t, \mathbf{u}\_t)$ satisfies the continuity equation.*
+Then $(p\_t, \mathbf{u}\_t)$ satisfies the continuity equation.
 
 The velocity of the cloud at $\mathbf{x}$ is the average of the velocities of
 the blobs that could have put a particle at $\mathbf{x}$, each weighted by how
@@ -419,17 +419,17 @@ $$
 It needs only a sample of $(t, \mathbf{z}, \mathbf{x})$ and the closed-form
 conditional velocity.
 
-**Theorem (CFM trains the marginal field).** *Let $\mathbf{u}\_t$ be the
+**Theorem (CFM trains the marginal field).** Let $\mathbf{u}\_t$ be the
 marginal velocity [Eq. 38.7.2](#eq_mdl-marginal-velocity) and suppose that
-$\mathbb{E}\\|\mathbf{u}\_t(\mathbf{x} \mid \mathbf{z})\\|^2 \lt  \infty$. Then*
+$\mathbb{E}\\|\mathbf{u}\_t(\mathbf{x} \mid \mathbf{z})\\|^2 \lt  \infty$. Then
 
 $$
 \mathcal{L}\_{\mathrm{CFM}}(\boldsymbol{\theta})
 = \mathcal{L}\_{\mathrm{FM}}(\boldsymbol{\theta}) + C
 $$
 
-*with $C$ independent of $\boldsymbol{\theta}$. In particular the two
-objectives have the same gradients and the same minimizers*
+with $C$ independent of $\boldsymbol{\theta}$. In particular the two
+objectives have the same gradients and the same minimizers
 (Lipman et al., 2022; Tong et al., 2023).
 
 **Proof.** Apply the regression lemma with $X = (\mathbf{x}, t)$, where
@@ -503,10 +503,10 @@ runs against it and stretches the cloud back to width $2$. With $s\_0 = 1$
 every $p\_t$ is the standard Gaussian and the cloud never moves:
 $u \equiv 0$.
 
-**Proposition (score–velocity identity).** *For the Gaussian path
+**Proposition (score–velocity identity).** For the Gaussian path
 [Eq. 38.7.4](#eq_mdl-gaussian-path), at any $t$ with $\alpha\_t, \sigma\_t \gt  0$ and on
 $\\{p\_t \gt  0\\}$, the marginal velocity is an affine function of the marginal
-score:*
+score:
 
 $$
 \mathbf{u}\_t(\mathbf{x})
@@ -1063,7 +1063,7 @@ segment of a pair, and $\mathbf{Z}\_t$ the trajectory of the flow that starts
 from the same noise point.
 
 **Proposition (reflow keeps the marginals and lowers the transport cost).**
-*Let the pair $(\mathbf{X}\_0, \mathbf{X}\_1)$ of a data point and a noise point have finite second moments, let $\mathbf{X}\_t = (1 - t) \mathbf{X}\_0 + t \mathbf{X}\_1$,
+Let the pair $(\mathbf{X}\_0, \mathbf{X}\_1)$ of a data point and a noise point have finite second moments, let $\mathbf{X}\_t = (1 - t) \mathbf{X}\_0 + t \mathbf{X}\_1$,
 let $\mathbf{u}\_t$ be the marginal velocity of this straight path, and let
 $\mathbf{Z}\_t$ solve $\dot{\mathbf{Z}}\_t = \mathbf{u}\_t(\mathbf{Z}\_t)$ backward in time from the noise end,
 $\mathbf{Z}\_1 = \mathbf{X}\_1$. Assume that
@@ -1071,7 +1071,7 @@ $\mathbf{X}\_t$ has a positive density for every $t \gt  0$ and that $\mathbf{u}
 continuously differentiable and Lipschitz in $\mathbf{x}$ with a constant
 independent of $t$, so that this flow exists. Then
 (i) $\mathbf{Z}\_t$ has the law of $\mathbf{X}\_t$ for every $t$, in particular $\mathbf{Z}\_0 \sim p\_0$;
-(ii) for every convex function $c$,*
+(ii) for every convex function $c$,
 
 $$
 \mathbb{E}\\, c(\mathbf{Z}\_1 - \mathbf{Z}\_0) \\;\le\\; \mathbb{E}\\, c(\mathbf{X}\_1 - \mathbf{X}\_0).
@@ -1370,7 +1370,7 @@ speed. This is the deepest fact of the section. It connects the static
 problem [Eq. 38.7.10](#eq_mdl-w2), which pairs endpoints, to the objects that flow
 matching trains, which are flows.
 
-**Theorem (Benamou–Brenier).** *Let $p\_0$ and $p\_1$ have finite second
+**Theorem (Benamou–Brenier).** Let $p\_0$ and $p\_1$ have finite second
 moments, and let one of them, here the noise $p\_1$, have a density. Call a
 pair $(p\_t, \mathbf{u}\_t)$ admissible if $\mathbf{u}\_t$ is continuously differentiable and Lipschitz in
 $\mathbf{x}$ with a constant independent of $t$, and the pair satisfies the
@@ -1379,7 +1379,7 @@ continuity equation with the endpoints $p\_0$ and $p\_1$.
 (ii) Join the pairs of an optimal coupling by straight segments. If the
 marginal velocity of this path is admissible, its kinetic energy is
 $W\_2^2(p\_0, p\_1)$, so that, with the minimum over admissible
-pairs,* (Benamou & Brenier, 2000)
+pairs, (Benamou & Brenier, 2000)
 
 $$
 W\_2^2(p\_0, p\_1)

@@ -259,11 +259,11 @@ training. A gradient step replaces a weight $w$ by $w-\eta g$. If the update
 $\eta g$ is small compared with the spacing around $w$, the sum simply rounds
 back to $w$, and the step vanishes without a trace.
 
-**Proposition (small updates vanish).** *Let $w\gt 0$ be a floating-point number
+**Proposition (small updates vanish).** Let $w\gt 0$ be a floating-point number
 with $2^e\le w\lt 2^{e+1}$ in a format with $p$ mantissa bits, and let
 $\Delta$ be real. If $|\Delta|\lt 2^{e-p-1}$, then $\mathrm{fl}(w+\Delta)=w$,
 except when $w=2^e$ and $\Delta\lt 0$; in that case the same holds for
-$|\Delta|\lt 2^{e-p-2}$.*
+$|\Delta|\lt 2^{e-p-2}$.
 
 **Proof.** In $[2^e, 2^{e+1}]$ the representable numbers are $2^{e-p}$ apart,
 so the neighbors of $w$ are $w\pm2^{e-p}$, except that below $w=2^e$ the
@@ -436,8 +436,8 @@ Log-sum-exp is the log-normalizer of every exponential-family model
 the cross-entropy loss. The shift [Eq. 35.8.5](#eq_mdl-opt-stable-lse) immediately
 tells us how close it sits to the largest logit:
 
-**Proposition (log-sum-exp sandwich).** *For every
-$\mathbf{z} \in \mathbb{R}^n$,*
+**Proposition (log-sum-exp sandwich).** For every
+$\mathbf{z} \in \mathbb{R}^n$,
 
 $$
 \max\_j z\_j \\;\le\\; \mathrm{lse}(\mathbf{z}) \\;\le\\; \max\_j z\_j + \log n .
@@ -818,9 +818,9 @@ Notice the asymmetry in the update of $M\_k$: it multiplies the deviation from
 the *old* mean by the deviation from the *new* mean. That asymmetry is
 precisely what makes the recursion exact:
 
-**Proposition (Welford's recursion).** *With $m\_0 = M\_0 = 0$, the
+**Proposition (Welford's recursion).** With $m\_0 = M\_0 = 0$, the
 recursions [Eq. 35.8.10](#eq_mdl-opt-welford) satisfy, for every $k \ge 1$ and in
-exact arithmetic,*
+exact arithmetic,
 
 $$
 m\_k = \frac{1}{k} \sum\_{i=1}^k x\_i,
@@ -1024,12 +1024,12 @@ data at all.
 The definition asks for a minimization over all changes of the data. Luckily,
 for changes of the matrix it has a closed form, computable from the residual.
 
-**Proposition (backward error from the residual).** *Let
+**Proposition (backward error from the residual).** Let
 $\hat{\mathbf x}\ne\mathbf 0$ and $\mathbf r=\mathbf b-\mathbf A\hat{\mathbf x}$.
 The smallest $\\|\Delta\mathbf A\\|\_2$ with
 $(\mathbf A+\Delta\mathbf A)\hat{\mathbf x}=\mathbf b$ is
 $\\|\mathbf r\\|/\\|\hat{\mathbf x}\\|$, attained by
-$\Delta\mathbf A=\mathbf r\hat{\mathbf x}^\top/\\|\hat{\mathbf x}\\|^2$.*
+$\Delta\mathbf A=\mathbf r\hat{\mathbf x}^\top/\\|\hat{\mathbf x}\\|^2$.
 
 **Proof.** Any such $\Delta\mathbf A$ satisfies
 $\Delta\mathbf A\hat{\mathbf x}=\mathbf b-\mathbf A\hat{\mathbf x}=\mathbf r$,
@@ -1063,11 +1063,11 @@ $\\|\mathbf A\\|=\sigma\_1$ and $\\|\mathbf A^{-1}\\|=1/\sigma\_d$
 ([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)).
 
 **Proposition (forward error $\le$ condition number $\times$ backward
-error).** *Let $\mathbf{A}$ be invertible, let
+error).** Let $\mathbf{A}$ be invertible, let
 $\mathbf{A}\mathbf{x} = \mathbf{b}$, and suppose the computed
 $\hat{\mathbf{x}}$ exactly solves a nearby system,
 $(\mathbf{A} + \Delta\mathbf{A})\\,\hat{\mathbf{x}} = \mathbf{b}$ with
-$\\|\Delta\mathbf{A}\\| \le \omega \\|\mathbf{A}\\|$. Then*
+$\\|\Delta\mathbf{A}\\| \le \omega \\|\mathbf{A}\\|$. Then
 
 $$
 \frac{\\|\hat{\mathbf{x}} - \mathbf{x}\\|}{\\|\hat{\mathbf{x}}\\|}
@@ -1211,8 +1211,8 @@ squares the condition number of the problem. By the rule of thumb, the normal
 equations can lose about $2\log\_{10}\kappa$ digits. A solve by QR
 ($\mathbf A=\mathbf Q\mathbf R$ with orthonormal $\mathbf Q$ and triangular
 $\mathbf R$) or by the SVD works on $\mathbf A$ directly and loses about
-$\log\_{10}\kappa$, *when the residual $\mathbf b-\mathbf A\mathbf w$ is
-small*. With a large residual the least-squares problem itself is more
+$\log\_{10}\kappa$, when the residual $\mathbf b-\mathbf A\mathbf w$ is
+small. With a large residual the least-squares problem itself is more
 sensitive: its condition number is about $\kappa+\kappa^2\tan\theta$, where
 $\theta$ is the angle between $\mathbf b$ and the column space of $\mathbf A$.
 QR and SVD then lose close to $2\log\_{10}\kappa$ digits too, but never more

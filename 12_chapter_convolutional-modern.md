@@ -2798,8 +2798,8 @@ training topology from inference topology. During training, every layer sums
 three parallel branches before the ReLU: a $3 \times 3$ convolution, a
 $1 \times 1$ convolution, and an identity path, each with its own batch
 normalization (Figure: Structural re-parameterization). Once training finishes, every
-branch is purely linear in its input, so all three are algebraically *fused
-into a single $3 \times 3$ convolution* that computes the exact same function.
+branch is purely linear in its input, so all three are algebraically fused
+into a single $3 \times 3$ convolution that computes the exact same function.
 We train a multi-branch residual network and deploy a fast plain VGG stack.
 
 ![Structural re-parameterization. At training time each RepVGG layer sums three branches, a $3 \times 3$ convolution, a $1 \times 1$ convolution, and an identity, each with batch normalization. For inference the branches are folded into one $3 \times 3$ convolution with a bias; the two networks compute the same function.](img/arch-repvgg-reparam.svg)

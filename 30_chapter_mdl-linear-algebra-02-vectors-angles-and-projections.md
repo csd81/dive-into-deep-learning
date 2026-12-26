@@ -707,7 +707,7 @@ one of the $\binom{5}{3} = 10$ triples of columns is linearly dependent.
 Remarkably, the number of dimensions that survive the map and the number of
 dimensions crushed to zero always add up to the dimension of the input space.
 
-**Proposition (rank--nullity).** *For an $m \times n$ matrix $\mathbf{A}$,*
+**Proposition (rank--nullity).** For an $m \times n$ matrix $\mathbf{A}$,
 
 $$
 \mathrm{rank}\mathbf{A} + \dim\ker\mathbf{A} = n.
@@ -772,9 +772,9 @@ hyperplane tests the matrix performs. In $\mathbf{C}$, row 3 is row 1 plus
 row 2 and row 4 is row 1 minus row 2, so the row rank is $2$, matching the
 column rank. That agreement is universal.
 
-**Proposition (row rank equals column rank).** *For every matrix
+**Proposition (row rank equals column rank).** For every matrix
 $\mathbf{A}$, the largest number of linearly independent rows equals the
-largest number of linearly independent columns.*
+largest number of linearly independent columns.
 
 **Proof.** Let $r = \mathrm{rank}\mathbf{A}$, and place a basis of
 $\mathrm{col}\mathbf{A}$ into the columns of an $m \times r$ matrix
@@ -871,12 +871,12 @@ When does an inverse exist in general? For a square matrix, the answer
 requires only the null space and rank--nullity, and the rest of this chapter
 relies on it more than on any other result in this section.
 
-**Proposition (invertible matrices).** *For an $n \times n$ matrix
-$\mathbf{A}$, the following are equivalent:*
-(i) *$\mathbf{A}$ is invertible;*
-(ii) *the columns of $\mathbf{A}$ are linearly independent;*
-(iii) *$\ker\mathbf{A} = \\{\mathbf{0}\\}$;*
-(iv) *$\mathrm{rank}\mathbf{A} = n$.*
+**Proposition (invertible matrices).** For an $n \times n$ matrix
+$\mathbf{A}$, the following are equivalent:
+(i) $\mathbf{A}$ is invertible;
+(ii) the columns of $\mathbf{A}$ are linearly independent;
+(iii) $\ker\mathbf{A} = \\{\mathbf{0}\\}$;
+(iv) $\mathrm{rank}\mathbf{A} = n$.
 
 **Proof.** Statements (ii) and (iii) are equivalent by fact 2 of
 [Column Space and Null Space](#subsec_mdl-column-null-space), and (iii) and (iv) are equivalent by

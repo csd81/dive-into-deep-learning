@@ -399,14 +399,14 @@ equality holds only when $X$ is constant with probability one
 inequality for just one function, the logarithm, which is strictly concave: the
 logarithm of an average is at least the average of the logarithms.
 
-**Proposition (Gibbs' inequality).** *For any distributions $P$ and $Q$ on
-the same space,*
+**Proposition (Gibbs' inequality).** For any distributions $P$ and $Q$ on
+the same space,
 
 $$
 D\_{\textrm{KL}}(P\\|Q) \geq 0,
 $$
 
-*with equality if and only if $P = Q$.*
+with equality if and only if $P = Q$.
 
 **Proof.** If $q(x) = 0$ for some $x$ with $p(x) \gt  0$, then the divergence is
 $+\infty$ and there is nothing to prove, so assume otherwise. Rewrite the
@@ -627,9 +627,9 @@ $$
 
 <a id="eq_mdl-irreducible-loss" name="eq_mdl-irreducible-loss"></a>
 
-*with equality if and only if $q(\cdot \mid \mathbf{x}) = p(\cdot \mid
+with equality if and only if $q(\cdot \mid \mathbf{x}) = p(\cdot \mid
 \mathbf{x})$ for almost every $\mathbf{x}$ (that is, for all inputs outside a
-set of probability zero).*
+set of probability zero).
 
 **Proof.** Condition on $\mathbf{x}$. The inner expectation over $y$ is the
 cross-entropy $\textrm{CE}(p(\cdot \mid \mathbf{x}), q(\cdot \mid \mathbf{x}))$,

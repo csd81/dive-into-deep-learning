@@ -173,10 +173,10 @@ would have to meet on the way (panel (a) of Figure: (a) On the line, trajectorie
 
 <a id="fig_mdl-dyn-flow-order" name="fig_mdl-dyn-flow-order"></a>
 
-**Proposition (flows on $\mathbb{R}$ preserve order).** *Let $f(x,t)$ be
+**Proposition (flows on $\mathbb{R}$ preserve order).** Let $f(x,t)$ be
 continuous in $t$ and globally Lipschitz in $x$, and write $\Phi\_t(x)$ for
 the solution at time $t$ started from $x$ at time $0$. Then for every $T\gt 0$
-the map $\Phi\_T$ is strictly increasing.*
+the map $\Phi\_T$ is strictly increasing.
 
 **Proof.** Let $x\lt y$ and suppose $\Phi\_T(x)\ge\Phi\_T(y)$. The function
 $g(t)=\Phi\_t(y)-\Phi\_t(x)$ is continuous with $g(0)\gt 0$ and $g(T)\le0$, so by
@@ -424,13 +424,13 @@ The general case keeps the shape of the scalar one: an adjoint that runs
 backward from the gradient of the loss, and a parameter gradient that
 integrates the adjoint against $\partial\mathbf{f}/\partial\boldsymbol\theta$.
 
-**Proposition (the adjoint equations).** *Let $\mathbf{f}$ be continuously
+**Proposition (the adjoint equations).** Let $\mathbf{f}$ be continuously
 differentiable in $\mathbf{x}$ and $\boldsymbol\theta$, let $\mathbf{x}(t)$
 solve $\dot{\mathbf{x}}=\mathbf{f}(\mathbf{x},\boldsymbol\theta,t)$ (the
 field $\mathbf{f}\_{\boldsymbol\theta}$, with its parameters written as an
 argument) on $[0,T]$ from a fixed $\mathbf{x}(0)$, and let
 $\mathcal{L}=\ell(\mathbf{x}(T))$ for a differentiable $\ell$. Then the
-adjoint state satisfies the linear ODE*
+adjoint state satisfies the linear ODE
 
 $$
 \dot{\mathbf{a}}(t) = -\left(\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right)^{\\!\top}\\! \mathbf{a}(t),
@@ -442,7 +442,7 @@ $$
 
 <a id="eq_mdl-ode-adjoint" name="eq_mdl-ode-adjoint"></a>
 
-*integrated backward from $T$, and the parameter gradient is the integral*
+integrated backward from $T$, and the parameter gradient is the integral
 
 $$
 \frac{\partial \mathcal{L}}{\partial \boldsymbol\theta}
@@ -453,8 +453,8 @@ $$
 
 <a id="eq_mdl-ode-adjoint-grad" name="eq_mdl-ode-adjoint-grad"></a>
 
-*with both partial derivatives evaluated along the trajectory
-$(\mathbf{x}(t),\boldsymbol\theta,t)$* (Chen et al., 2018).
+with both partial derivatives evaluated along the trajectory
+$(\mathbf{x}(t),\boldsymbol\theta,t)$ (Chen et al., 2018).
 
 **Proof (variational).** Perturb the parameters by an infinitesimal
 $\delta\boldsymbol\theta$. Because $\mathbf{f}$ is $C^1$, the solution is
@@ -741,8 +741,8 @@ minus the trace. The general case needs one fact about determinants: over a
 short step the flow map is close to the identity, and the determinant of a
 matrix close to the identity is governed by its trace.
 
-**Lemma.** *For any square matrix $\mathbf J$,
-$\det(\mathbf{I}+h\mathbf J)=1+h\mathrm{tr}\mathbf J+O(h^2)$.*
+**Lemma.** For any square matrix $\mathbf J$,
+$\det(\mathbf{I}+h\mathbf J)=1+h\mathrm{tr}\mathbf J+O(h^2)$.
 
 **Proof.** The permutation formula
 ([The Determinant in General](30_chapter_mdl-linear-algebra-03-matrices-as-linear-maps.md#subsec_mdl-determinant-general)) writes the determinant as a
@@ -752,7 +752,7 @@ least two off-diagonal entries, each of size $O(h)$, so it contributes
 $O(h^2)$. The identity permutation contributes
 $\prod\_i(1+hJ\_{ii})=1+h\sum\_iJ\_{ii}+O(h^2)$. $\blacksquare$
 
-**Proposition (instantaneous change of variables).** *Let
+**Proposition (instantaneous change of variables).** Let
 $\dot{\mathbf{x}}=\mathbf{f}(\mathbf{x},t)$ with $\mathbf{f}$ continuously
 differentiable in $(\mathbf{x},t)$ and globally Lipschitz in $\mathbf{x}$, so
 that each flow map $\Phi\_t$ is a $C^1$ bijection with a $C^1$ inverse (the
@@ -760,7 +760,7 @@ solution of a $C^1$ field is $C^1$ in its initial value
 (Hairer et al., 1993), and the inverse runs the field
 backward). Let $\mathbf{x}(0)\sim p\_0$ for a positive differentiable density
 $p\_0$. Then the density $p\_t$ of $\mathbf{x}(t)$ exists and is positive, and
-along each trajectory* (Chen et al., 2018)
+along each trajectory (Chen et al., 2018)
 
 $$
 \frac{d}{dt} \log p\_t(\mathbf{x}(t))
@@ -922,12 +922,12 @@ The trace has already replaced an $O(d^3)$ determinant by $d$ passes. A random
 projection replaces the $d$ passes by one, and returns an unbiased but noisy
 estimate (Hutchinson, 1989).
 
-**Proposition (Hutchinson estimator).** *For any matrix
+**Proposition (Hutchinson estimator).** For any matrix
 $\mathbf M\in\mathbb{R}^{d\times d}$ and any random vector
 $\boldsymbol\epsilon\in\mathbb{R}^d$ with
 $\mathbb{E}[\boldsymbol\epsilon\boldsymbol\epsilon^\top]=\mathbf{I}$, such as
 a standard Gaussian or a Rademacher vector with independent entries $\pm1$ of
-equal probability,*
+equal probability,
 
 $$
 \mathrm{tr}(\mathbf M) = \mathbb{E}\\!\left[\boldsymbol{\epsilon}^\top \mathbf M \boldsymbol{\epsilon}\right].
@@ -1145,8 +1145,8 @@ that training averages out and a single likelihood does not.
     1. Embed $\mathbb{R}$ in $\mathbb{R}^2$ as $x\mapsto(x,0)$. Show that
        every linear field $\dot{\mathbf{x}}=\mathbf C\mathbf{x}$ whose time-one map
        sends $(x,0)$ to $(-x,0)$ for every $x$ has $e^{\mathbf C}=-\mathbf{I}$.
-       *Hint: an eigenvalue $-1$ of $e^{\mathbf C}$ comes from an eigenvalue $\mu$ of
-       $\mathbf C$ with $e^{\mu}=-1$, which is not real.* Find such a field whose
+       Hint: an eigenvalue $-1$ of $e^{\mathbf C}$ comes from an eigenvalue $\mu$ of
+       $\mathbf C$ with $e^{\mu}=-1$, which is not real. Find such a field whose
        trajectories are ellipses rather than circles.
     1. Change the training cell to fit the map $x\mapsto-x$ on $64$ evenly
        spaced points of $[-1,1]$ with a field of input and output dimension
@@ -1197,8 +1197,8 @@ that training averages out and a single likelihood does not.
        from the result for the same time, with a negative horizon. Report
        the reconstruction error for $T=0.25$, $0.5$, $1$ and $2$, and
        compare its growth with $e^{50T}\delta$. Which $\delta$ fits? Why is
-       it nearer $10^{-17}$ than the $10^{-16}$ of the text? *Hint: how
-       large are the coordinates of $\mathbf{x}(T)$?*
+       it nearer $10^{-17}$ than the $10^{-16}$ of the text? Hint: how
+       large are the coordinates of $\mathbf{x}(T)$?
     1. Repeat with $\mathrm{diag}(-50,-1)$ itself. From $T=0.5$ on it
        reconstructs the start far more accurately than $\mathbf C$ does.
        Why?
@@ -1323,9 +1323,9 @@ that training averages out and a single likelihood does not.
        $\dot{\mathbf M}=\mathbf J(\mathbf{x}(t),t)\\,\mathbf M$ with $\mathbf M(0)=\mathbf{I}$.
     1. Prove Jacobi's formula
        $\tfrac{d}{dt}\det \mathbf M=\mathrm{tr}(\mathbf M^{-1}\dot{\mathbf M})\det \mathbf M$ for
-       invertible $\mathbf M(t)$. *Hint: write
+       invertible $\mathbf M(t)$. Hint: write
        $\det \mathbf M(t+h)=\det \mathbf M(t)\\,\det\big(\mathbf{I}+h\mathbf M^{-1}\dot{\mathbf M}+O(h^2)\big)$
-       and use the Lemma.*
+       and use the Lemma.
     1. Conclude that
        $\log|\det D\Phi\_T(\mathbf{x}\_0)|=\int\_0^T\mathrm{tr}\mathbf J(\mathbf{x}(t),t)\\,dt$,
        and derive [Eq. 38.3.9](#eq_mdl-ode-cnf-likelihood) from the discrete

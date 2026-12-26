@@ -378,9 +378,9 @@ $f$ over an interval from its derivative at individual points, and neither is
 built into the definition of the derivative. We prove the second claim first,
 as it is the simpler one.
 
-**Lemma (Fermat).** *If $f$ attains a local maximum or a local minimum at an
+**Lemma (Fermat).** If $f$ attains a local maximum or a local minimum at an
 interior point $\xi$ of an interval and is differentiable at $\xi$, then
-$f'(\xi)=0$.*
+$f'(\xi)=0$.
 
 **Proof.** At a local maximum, $f(\xi + \epsilon) - f(\xi) \le 0$ for all
 sufficiently small $\epsilon$ of either sign. The difference quotient is
@@ -406,8 +406,8 @@ every interior point. The absolute value $|x|$ on $[-1,1]$ satisfies
 $f(-1)=f(1)$, so its chord is horizontal, yet no interior point has slope $0$:
 the slope is $-1$ on the left, $+1$ on the right, and undefined at $0$.
 
-**Proposition (Mean Value Theorem).** *If $f$ is continuous on $[a,b]$ and
-differentiable on $(a,b)$, then there exists a point $\xi \in (a,b)$ such that*
+**Proposition (Mean Value Theorem).** If $f$ is continuous on $[a,b]$ and
+differentiable on $(a,b)$, then there exists a point $\xi \in (a,b)$ such that
 
 $$
 f'(\xi) = \frac{f(b) - f(a)}{b - a}.
@@ -435,14 +435,14 @@ In words, the average rate of change over an interval is always realized as an
 instantaneous rate of change at some point inside it. Two consequences will
 appear repeatedly throughout the chapter:
 
-1. *If $f'\gt 0$ on an interval, then $f$ is strictly increasing there.* For any
+1. If $f'\gt 0$ on an interval, then $f$ is strictly increasing there. For any
    $x\_1\lt x\_2$ in the interval, [Eq. 34.1.3](#eq_mdl-mvt) gives
    $f(x\_2)-f(x\_1)=f'(\xi)(x\_2-x\_1)\gt 0$ for some $\xi$ between them. By the same
    token, $f'\lt 0$ implies $f$ is strictly decreasing, and $f'=0$ implies $f$ is
    constant.
-2. *If $f'\lt 0$ on $(x\_0-\delta,x\_0)$ and $f'\gt 0$ on $(x\_0,x\_0+\delta)$ for some
+2. If $f'\lt 0$ on $(x\_0-\delta,x\_0)$ and $f'\gt 0$ on $(x\_0,x\_0+\delta)$ for some
    $\delta\gt 0$, and $f$ is continuous at $x\_0$, then $x\_0$ is a strict local
-   minimum.* Applying the first consequence on each side shows that $f$ falls
+   minimum. Applying the first consequence on each side shows that $f$ falls
    into $x\_0$ from the left and rises out of it to the right.
 
 Returning to our running function, $s'=\sigma\gt 0$ everywhere, so the softplus is
@@ -565,9 +565,9 @@ upward like a bowl; $f''\lt 0$ means the slope is decreasing, so the graph curve
 downward like a dome. At a stationary point, this sign tells a local minimum
 apart from a local maximum.
 
-**Proposition (second-derivative test).** *Let $f'(x\_0)=0$ and suppose
+**Proposition (second-derivative test).** Let $f'(x\_0)=0$ and suppose
 $f''(x\_0)$ exists. If $f''(x\_0)\gt 0$, then $x\_0$ is a strict local minimum; if
-$f''(x\_0)\lt 0$, it is a strict local maximum.*
+$f''(x\_0)\lt 0$, it is a strict local maximum.
 
 **Proof.** Because $f'(x\_0)=0$, the definition of $f''(x\_0)$ simplifies to
 $f''(x\_0)=\lim\_{\epsilon\to0}f'(x\_0+\epsilon)/\epsilon$. If this limit is
@@ -652,8 +652,8 @@ expressed in terms of a single unknown interior point. This is the centerpiece
 of the section: both the descent lemma and Newton's quadratic convergence rate
 fall out of its $n=1$ case.
 
-**Proposition (Lagrange remainder).** *If $f$ is $(n+1)$-times differentiable
-on an open interval containing $x\_0$ and $x$, with $x\neq x\_0$, then*
+**Proposition (Lagrange remainder).** If $f$ is $(n+1)$-times differentiable
+on an open interval containing $x\_0$ and $x$, with $x\neq x\_0$, then
 
 $$
 f(x) = P\_n(x) + R\_n(x), \qquad R\_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\\,(x - x\_0)^{n+1},
@@ -663,8 +663,8 @@ $$
 
 <a id="eq_mdl-lagrange" name="eq_mdl-lagrange"></a>
 
-*for some $\xi$ strictly between $x\_0$ and $x$. Note that the case $n = 0$
-recovers the Mean Value Theorem, $f(x) = f(x\_0) + f'(\xi)(x - x\_0)$.*
+for some $\xi$ strictly between $x\_0$ and $x$. Note that the case $n = 0$
+recovers the Mean Value Theorem, $f(x) = f(x\_0) + f'(\xi)(x - x\_0)$.
 
 **Proof.** The one clever step is choosing the right auxiliary function;
 everything after that is straightforward differentiation. Fix $x$ and treat
@@ -790,8 +790,8 @@ function, just as it did for $x^2$? The Lagrange remainder with $n=1$ answers
 yes. Among all results in this section, this is the one optimization theory
 uses most.
 
-**Proposition (descent lemma).** *Let $f$ be twice differentiable on an open
-interval $I$ containing $x$ and $x-\eta f'(x)$, with $|f''|\le L$ on $I$. Then*
+**Proposition (descent lemma).** Let $f$ be twice differentiable on an open
+interval $I$ containing $x$ and $x-\eta f'(x)$, with $|f''|\le L$ on $I$. Then
 
 $$
 f\bigl(x - \eta\\, f'(x)\bigr) \\;\le\\; f(x) - \eta\Bigl(1 - \frac{L\eta}{2}\Bigr)f'(x)^2.
@@ -801,9 +801,9 @@ $$
 
 <a id="eq_mdl-descent" name="eq_mdl-descent"></a>
 
-*In particular, $f$ strictly decreases whenever $0 \lt  \eta \lt  2/L$ and
+In particular, $f$ strictly decreases whenever $0 \lt  \eta \lt  2/L$ and
 $f'(x) \neq 0$, and the guaranteed decrease is maximized at $\eta = 1/L$,
-where it equals $f'(x)^2/(2L)$.*
+where it equals $f'(x)^2/(2L)$.
 
 **Proof.** For any step $u$, the Lagrange remainder with $n=1$ gives
 $f(x+u)=f(x)+f'(x)u+\tfrac12f''(\xi)u^2\le f(x)+f'(x)u+\tfrac L2u^2$. Setting
@@ -819,7 +819,7 @@ at $x$ and stays above it throughout $I$. The step $\eta=1/L$ simply jumps to
 the exact minimizer of this ceiling parabola (Figure: For $|f''|\le L$, $f(x) + f'(x)u + \frac{L}{2}u^2$ is a quadratic…).
 This bound is the workhorse of smooth optimization (Nesterov, 2018). In
 fact, it does not even require a second derivative: it holds whenever $f'$ is
-*$L$-Lipschitz*, meaning that slopes at any two points differ by at most $L$
+$L$-Lipschitz, meaning that slopes at any two points differ by at most $L$
 times their distance, $|f'(u)-f'(v)|\le L|u-v|$. That is the form used in
 multivariable optimization ([Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization)), and exercise
 [Smoothness of the logistic loss](#ex_mdl-single-variable-calculus-logistic-smoothness) proves it in one

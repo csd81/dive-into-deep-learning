@@ -1487,7 +1487,7 @@ How much damage has a decade of reuse done to the standard benchmarks? When Rech
 
 #### Uniform Convergence <a id="uniform-convergence" name="uniform-convergence"></a>
 
-How can we guarantee *a priori* that a classifier $f\_{\mathcal{S}}$ selected from a hypothesis class $\mathcal{F}$ by minimizing training error $\epsilon\_{\mathcal{S}}(f)$ on a training set $\mathcal{S}$ of size $n$ will generalize to the population? Since the learner picks $f\_{\mathcal{S}} \in \mathcal{F}$ after inspecting $\mathcal{S}$, we need the training error to stay close to the population error *simultaneously for every $f \in \mathcal{F}$* (*uniform convergence*). If $\mathcal{F}$ is finite ($|\mathcal{F}| \lt  \infty$), applying the union bound [Eq. 3.5.2](#eq_generalization-classification-union) across all $k = |\mathcal{F}|$ hypotheses on $\mathcal{S}$ yields, with probability at least $1 - \delta$,
+How can we guarantee *a priori* that a classifier $f\_{\mathcal{S}}$ selected from a hypothesis class $\mathcal{F}$ by minimizing training error $\epsilon\_{\mathcal{S}}(f)$ on a training set $\mathcal{S}$ of size $n$ will generalize to the population? Since the learner picks $f\_{\mathcal{S}} \in \mathcal{F}$ after inspecting $\mathcal{S}$, we need the training error to stay close to the population error simultaneously for every $f \in \mathcal{F}$ (*uniform convergence*). If $\mathcal{F}$ is finite ($|\mathcal{F}| \lt  \infty$), applying the union bound [Eq. 3.5.2](#eq_generalization-classification-union) across all $k = |\mathcal{F}|$ hypotheses on $\mathcal{S}$ yields, with probability at least $1 - \delta$,
 
 $$
 |\epsilon\_\mathcal{S}(f) - \epsilon(f)| \leq \sqrt{\frac{\log(2|\mathcal{F}|/\delta)}{2n}} \quad \textrm{for every } f \in \mathcal{F}.

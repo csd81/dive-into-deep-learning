@@ -858,7 +858,7 @@ for its discounted average over time, the *discounted state-occupancy distributi
 
 #### Statement and Proof <a id="statement-and-proof" name="statement-and-proof"></a>
 
-**Proposition (policy gradient theorem).** *For the objective $J(\theta) = \mathbb{E}\_{s\_0 \sim \mu\_0} [V^{\pi\_\theta}(s\_0)]$,*
+**Proposition (policy gradient theorem).** For the objective $J(\theta) = \mathbb{E}\_{s\_0 \sim \mu\_0} [V^{\pi\_\theta}(s\_0)]$,
 
 $$
 \begin{aligned}

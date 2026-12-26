@@ -69,7 +69,7 @@ Unlike a single-sample classifier whose zero threshold is fixed by the log loss,
 
 In the single-sample log-loss objective, maximizing $V(D)$ decoupled pointwise across $x$. In [Eq. 16.3.1](#eq_gan_rp), all points are coupled through the differences $D(x) - D(x')$, but concavity still yields a closed-form optimum.
 
-**Proposition.** *$\Phi(D)$ is concave in $D$, and when $p$ and $q$ share the same support, it is maximized by $D^\star(x) = \lambda(x) = \log(p(x)/q(x))$, uniquely up to an additive constant.*
+**Proposition.** $\Phi(D)$ is concave in $D$, and when $p$ and $q$ share the same support, it is maximized by $D^\star(x) = \lambda(x) = \log(p(x)/q(x))$, uniquely up to an additive constant.
 
 **Proof.** Because $D \mapsto D(x) - D(x')$ is linear and $\log \sigma$ is strictly concave, $\Phi(D)$ is concave in $D$ and strictly concave in the score differences. Taking the functional derivative of $\Phi(D)$ with respect to $D(t)$ (where $t$ appears both as the real sample $x$ and as the generated sample $x'$) and using $\tfrac{d}{du} \log \sigma(u) = \sigma(-u)$ gives:
 
@@ -131,17 +131,17 @@ V\_{P,Q}(\mathcal{D})
 \end{aligned}
 $$
 
-**Lemma (Lifting to Product Space).** *Let $P = p \otimes q$ and $Q = q \otimes p$. Then:*
+**Lemma (Lifting to Product Space).** Let $P = p \otimes q$ and $Q = q \otimes p$. Then:
 
-1. *The log density ratio on the product space separates additively: $\log \frac{dP}{dQ}(a\_1, a\_2) = \lambda(a\_1) - \lambda(a\_2)$.*
-2. *Every antisymmetric difference critic $\mathcal{D}(a\_1, a\_2) = D(a\_1) - D(a\_2)$ satisfies $V\_{P,Q}(\mathcal{D}) = 2\\,\Phi(D)$.*
-3. *Restricting $\mathcal{D}$ to difference critics $D(a\_1) - D(a\_2)$ does not reduce the supremum: $\sup\_{\mathcal{D}} V\_{P,Q}(\mathcal{D}) = \sup\_{D} V\_{P,Q}\big(D(a\_1) - D(a\_2)\big)$.*
+1. The log density ratio on the product space separates additively: $\log \frac{dP}{dQ}(a\_1, a\_2) = \lambda(a\_1) - \lambda(a\_2)$.
+2. Every antisymmetric difference critic $\mathcal{D}(a\_1, a\_2) = D(a\_1) - D(a\_2)$ satisfies $V\_{P,Q}(\mathcal{D}) = 2\\,\Phi(D)$.
+3. Restricting $\mathcal{D}$ to difference critics $D(a\_1) - D(a\_2)$ does not reduce the supremum: $\sup\_{\mathcal{D}} V\_{P,Q}(\mathcal{D}) = \sup\_{D} V\_{P,Q}\big(D(a\_1) - D(a\_2)\big)$.
 
 **Proof.** (1) follows immediately from $\frac{dP}{dQ}(a\_1, a\_2) = \frac{p(a\_1)q(a\_2)}{q(a\_1)p(a\_2)} = \frac{\rho(a\_1)}{\rho(a\_2)}$. For (2), under $Q$ we have $(a\_1, a\_2) \sim q \otimes p$ and $-\mathcal{D}(a\_1, a\_2) = D(a\_2) - D(a\_1)$, so both expectations in $V\_{P,Q}(\mathcal{D})$ equal $\Phi(D)$. For (3), the unconstrained maximizer of $V\_{P,Q}(\mathcal{D})$ is $\mathcal{D}^\star(a\_1, a\_2) = \log \frac{dP}{dQ}(a\_1, a\_2)$, which by (1) already has the difference form $\lambda(a\_1) - \lambda(a\_2)$. $\blacksquare$
 
 (Note that Property 3 relies specifically on the logarithmic link of the logistic payoff; for other payoffs such as least squares, the optimal pair critic is a nonlinear function of $\lambda(a\_1) - \lambda(a\_2)$ that is not additively separable; see Exercise [Separability of the pair critic](#ex_relativistic-separability-choice-loss-replace).)
 
-**Theorem.** *The calibrated pairing divergence $d\_{\mathrm{Rp}}(p, q) := \sup\_D \Phi(D) + \log 2$ satisfies*
+**Theorem.** The calibrated pairing divergence $d\_{\mathrm{Rp}}(p, q) := \sup\_D \Phi(D) + \log 2$ satisfies
 
 $$
 \begin{aligned}

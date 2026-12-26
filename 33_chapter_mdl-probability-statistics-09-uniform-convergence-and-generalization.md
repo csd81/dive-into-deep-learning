@@ -342,9 +342,9 @@ $\hat R\_S(g)=\frac1n\sum\_ig(z\_i)$ for $g\in\mathcal G$. The risk of a
 predictor is simply the risk of its corresponding loss function.
 
 **Proposition (uniform convergence via Rademacher complexity)**
-(Bartlett & Mendelson, 2002). *Let $S=(z\_1,\ldots,z\_n)$ be an i.i.d.
+(Bartlett & Mendelson, 2002). Let $S=(z\_1,\ldots,z\_n)$ be an i.i.d.
 sample and let $\mathcal G$ be a class of functions taking values in
-$[0,1]$. Then with probability at least $1-\delta$,*
+$[0,1]$. Then with probability at least $1-\delta$,
 
 $$
 R(g) \le \hat R\_S(g) + 2\\,\mathfrak R\_n(\mathcal G)
@@ -488,10 +488,10 @@ complexity term on classes we actually care about. For linear predictors
 with a bounded weight norm, the calculation takes just four lines, and its
 answer is surprisingly independent of the input dimension.
 
-**Proposition (Rademacher complexity of a norm-bounded linear class).** *Let
+**Proposition (Rademacher complexity of a norm-bounded linear class).** Let
 $\mathcal F=\\{\mathbf x\mapsto\langle\mathbf w,\mathbf x\rangle :
 \\|\mathbf w\\|\_2\le B\\}$ and suppose every sample input satisfies
-$\\|\mathbf x\_i\\|\_2\le r$. Then*
+$\\|\mathbf x\_i\\|\_2\le r$. Then
 
 $$
 \widehat{\mathfrak R}\_S(\mathcal F)
@@ -580,9 +580,9 @@ requires the complexity of the *loss* class $\mathcal G$, whereas our
 proposition bounded the *predictor* class $\mathcal F$. A Lipschitz loss
 bridges the two.
 
-**Lemma (contraction)** (Boucheron et al., 2013). *Let
+**Lemma (contraction)** (Boucheron et al., 2013). Let
 $\phi\_1,\ldots,\phi\_n:\mathbb{R}\to\mathbb{R}$ each be $L$-Lipschitz. Then
-for any function class $\mathcal F$ and points $\mathbf x\_1,\ldots,\mathbf x\_n$,*
+for any function class $\mathcal F$ and points $\mathbf x\_1,\ldots,\mathbf x\_n$,
 
 $$
 \mathbb{E}\_{\boldsymbol\varepsilon}\Bigl[\sup\_{f\in\mathcal F}\sum\_{i=1}^n
@@ -2506,7 +2506,7 @@ variables with power-law tails settle down far more slowly than the familiar
 $1/\sqrt{n}$ rate. If they do not approach a Gaussian, what
 do they converge to? When the tail $P(|X| \gt  x)$ decays like $x^{-\alpha}$ with
 $0 \lt  \alpha \lt  2$, the variance is infinite, and properly centered sums scaled
-by $n^{1/\alpha}$ rather than $\sqrt{n}$ converge to an *$\alpha$-stable* law.
+by $n^{1/\alpha}$ rather than $\sqrt{n}$ converge to an $\alpha$-stable law.
 The Cauchy distribution is the symmetric stable law with $\alpha = 1$, while
 the Gaussian sits at the boundary $\alpha = 2$. Gnedenko & Kolmogorov (1954)
 develop the classical theory of these limit laws.

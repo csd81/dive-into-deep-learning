@@ -170,7 +170,7 @@ $$
 
 <a id="eq_best-step" name="eq_best-step"></a>
 
-*(Replacing the scalar smoothness bound $L\mathbf{I}$ with the local Hessian $\mathbf{H}$ yields the exact same expressions with the curvature-weighted noise scale $\mathrm{tr}(\mathbf{H}\boldsymbol{\Sigma}) / (\nabla f^\top\mathbf{H}\nabla f)$ (McCandlish et al., 2018), for which $b\_{\text{noise}}$ in [Eq. 9.8.2](#eq_noise-scale) serves as a Hessian-free proxy.)*
+(Replacing the scalar smoothness bound $L\mathbf{I}$ with the local Hessian $\mathbf{H}$ yields the exact same expressions with the curvature-weighted noise scale $\mathrm{tr}(\mathbf{H}\boldsymbol{\Sigma}) / (\nabla f^\top\mathbf{H}\nabla f)$ (McCandlish et al., 2018), for which $b\_{\text{noise}}$ in [Eq. 9.8.2](#eq_noise-scale) serves as a Hessian-free proxy.)
 
 Because each step at batch size $b$ makes a fraction $(1 + b\_{\text{noise}}/b)^{-1}$ of the progress of an exact full-batch step, reaching a target loss that requires $S\_{\min}$ full-batch steps takes $S(b)$ steps and $E(b) = b\\,S(b)$ total training examples:
 
@@ -600,7 +600,7 @@ class MuMLP(MLP):
             {'params': hidden, 'lr': lr / self.m}])  # Rule 2: hidden LR / m
 ```
 
-*(Setting `base_width=8192` makes `MuMLP` identical to `MLP` at the largest width $n = 8{,}192$, allowing direct comparison with the SP sweep above; in production, `base_width` is set to the small proxy width and $m \gt  1$ scales up to the target model.)*
+(Setting `base_width=8192` makes `MuMLP` identical to `MLP` at the largest width $n = 8{,}192$, allowing direct comparison with the SP sweep above; in production, `base_width` is set to the small proxy width and $m \gt  1$ scales up to the target model.)
 
 #### The Coordinate Check and Learning-Rate Transfer <a id="subsec_scaling-coord-check" name="subsec_scaling-coord-check"></a>
 

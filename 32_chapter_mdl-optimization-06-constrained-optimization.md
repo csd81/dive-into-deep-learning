@@ -92,12 +92,12 @@ optimum.
 
 <a id="fig_mdl-opt-lagrange-tangency" name="fig_mdl-opt-lagrange-tangency"></a>
 
-**Proposition (Lagrange condition).** *Let $\mathbf{x}^\star$ be a local
+**Proposition (Lagrange condition).** Let $\mathbf{x}^\star$ be a local
 minimum of $f$ on $\\{\mathbf{x} : h(\mathbf{x}) = 0\\}$. Assume that $f$ is
 differentiable at $\mathbf{x}^\star$, that $h$ is continuously differentiable
 near $\mathbf{x}^\star$, and that $\nabla h(\mathbf{x}^\star) \neq \mathbf{0}$.
 Then there exists a unique scalar $\nu^\star$, the **Lagrange multiplier**,
-such that*
+such that
 
 $$
 \nabla f(\mathbf{x}^\star) + \nu^\star\\,\nabla h(\mathbf{x}^\star) = \mathbf{0}.
@@ -429,12 +429,12 @@ problem with differentiable $f$ and $g\_i$, every minimum is a KKT point
 Convexity also settles the second question, giving the single most useful
 result of this section.
 
-**Proposition (KKT sufficiency under convexity).** *In problem
+**Proposition (KKT sufficiency under convexity).** In problem
 [Eq. 35.6.3](#eq_mdl-opt-standard-problem), let $f$ and every $g\_i$ be convex and
 differentiable and every $h\_j$ affine. If
 $(\mathbf{x}^\star, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)$
 satisfies the KKT conditions [Eq. 35.6.5](#eq_mdl-opt-kkt), then $\mathbf{x}^\star$ is
-a global minimum.*
+a global minimum.
 
 **Proof.** Define
 $\varphi(\mathbf{x}) = \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)$.
@@ -560,8 +560,8 @@ that $\hat{\mathbf{x}} = \Pi\_C(\mathbf{y})$. Thus
 Every property we need for projected algorithms flows directly from it,
 beginning with the fact that projections never stretch distances.
 
-**Proposition (projections are nonexpansive).** *For a nonempty closed convex
-set $C$ and all $\mathbf{x}, \mathbf{y} \in \mathbb{R}^n$,*
+**Proposition (projections are nonexpansive).** For a nonempty closed convex
+set $C$ and all $\mathbf{x}, \mathbf{y} \in \mathbb{R}^n$,
 
 $$
 \\|\Pi\_C(\mathbf{x}) - \Pi\_C(\mathbf{y})\\| \\;\le\\; \\|\mathbf{x} - \mathbf{y}\\|.
@@ -637,11 +637,11 @@ the KKT conditions.
 Does the extra projection step slow gradient descent down? Remarkably, no—and
 nonexpansiveness gives a three-line proof.
 
-**Proposition (PGD contracts at least as fast as GD).** *Let $C$ be nonempty,
+**Proposition (PGD contracts at least as fast as GD).** Let $C$ be nonempty,
 closed, and convex, let $f$ be twice continuously differentiable with
 $\mu\mathbf{I} \preceq \nabla^2 f \preceq L\mathbf{I}$ for some
 $0 \lt  \mu \le L$, let $\mathbf{x}^\star$ be the minimizer of $f$ over $C$, and
-let $\eta \gt  0$. Then the iterates of [Eq. 35.6.8](#eq_mdl-opt-pgd) satisfy*
+let $\eta \gt  0$. Then the iterates of [Eq. 35.6.8](#eq_mdl-opt-pgd) satisfy
 
 $$
 \\|\mathbf{x}\_{k+1} - \mathbf{x}^\star\\| \\;\le\\; \rho\\, \\|\mathbf{x}\_k - \mathbf{x}^\star\\|,

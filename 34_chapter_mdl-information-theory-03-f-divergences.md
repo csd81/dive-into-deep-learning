@@ -225,19 +225,19 @@ the word *generator* for a network that produces samples, as in
 [Section 16.2](22_chapter_generative-adversarial-networks-01-notation.md#sec_gan_objectives).
 
 To pin down when the divergence equals zero, we need one mild refinement of
-convexity: we call $f$ *strictly convex at $1$* if some line through $(1, 0)$
+convexity: we call $f$ strictly convex at $1$ if some line through $(1, 0)$
 lies strictly below $f$ everywhere else, meaning $f(u) \gt  c\\,(u - 1)$ for all
 $u \neq 1$ and some slope $c$.
 
-**Proposition (non-negativity).** *For any convex $f$ with $f(1) = 0$ and
-$P \ll Q$,*
+**Proposition (non-negativity).** For any convex $f$ with $f(1) = 0$ and
+$P \ll Q$,
 
 $$
 D\_f(P\\|Q) \geq 0,
 $$
 
-*and if $f$ is strictly convex at $1$, then $D\_f(P\\|Q) = 0$ if and only if
-$P = Q$.*
+and if $f$ is strictly convex at $1$, then $D\_f(P\\|Q) = 0$ if and only if
+$P = Q$.
 
 **Proof.** Jensen's inequality ([Jensen's Inequality](32_chapter_mdl-optimization-03-convexity.md#subsec_mdl-jensen)) states that
 $\mathbb{E}[f(U)] \geq f(\mathbb{E}[U])$ for any convex $f$ and random variable
@@ -451,9 +451,9 @@ none other than the $\chi^2$ divergence,
 $\mathbb{E}\_Q[(u - 1)^2] = \sum\_x (p(x) - q(x))^2/q(x)$. Let
 $r = \max\_x |u(x) - 1|$ measure how far the density ratio strays from $1$.
 
-**Proposition (local quadratic).** *Let $P \ll Q$, let $0 \lt  r \lt  1$, let $f$ be
+**Proposition (local quadratic).** Let $P \ll Q$, let $0 \lt  r \lt  1$, let $f$ be
 three times differentiable on $[1 - r, 1 + r]$ with $|f'''| \leq B$ there, and
-let $|u(x) - 1| \leq r$ for every $x$ with $q(x) \gt  0$. Then*
+let $|u(x) - 1| \leq r$ for every $x$ with $q(x) \gt  0$. Then
 
 $$
 \left| D\_f(P\\|Q) - \frac{f''(1)}{2}\\, \chi^2(P\\|Q) \right|
@@ -755,7 +755,7 @@ guarantee is proved in terms of total variation, yet enforced through a bound
 on KL.
 
 **Proposition (Pinsker's inequality).** (Pinsker, 1964; Csiszar, 1967)
-*For distributions $P$ and $Q$ on a finite or countable set,*
+For distributions $P$ and $Q$ on a finite or countable set,
 
 $$
 \textrm{TV}(P, Q) \\;\leq\\; \sqrt{ \tfrac{1}{2}\\, D\_{\textrm{KL}}(P\\|Q) }.
@@ -872,8 +872,8 @@ Passing $P$ through the channel produces the output distribution
 $(P\kappa)(y) = \sum\_x \kappa(y \mid x)\\, p(x)$, and passing $Q$ produces
 $Q\kappa$ analogously.
 
-**Proposition (data processing for f-divergences).** *For any channel $\kappa$,
-convex $f$ with $f(1) = 0$, and $P \ll Q$ on a finite or countable set,*
+**Proposition (data processing for f-divergences).** For any channel $\kappa$,
+convex $f$ with $f(1) = 0$, and $P \ll Q$ on a finite or countable set,
 
 $$
 D\_f(P\kappa \\,\\|\\, Q\kappa) \\;\leq\\; D\_f(P\\|Q).
@@ -958,9 +958,9 @@ Now apply [Eq. 37.3.9](#eq_mdl-fenchel-young) *pointwise inside the divergence*,
 letting the slope vary with $x$. Specifically, pick any function $T(x)$, called
 the **critic**, and substitute $u = p(x)/q(x)$ and $t = T(x)$.
 
-**Proposition (critic bound).** *Let $f$ be convex and differentiable with
+**Proposition (critic bound).** Let $f$ be convex and differentiable with
 $f(1) = 0$, let $P \ll Q$, and let $T$ be any critic with
-$\mathbb{E}\_P|T| \lt  \infty$ and $\mathbb{E}\_Q|f^\ast(T)| \lt  \infty$. Then*
+$\mathbb{E}\_P|T| \lt  \infty$ and $\mathbb{E}\_Q|f^\ast(T)| \lt  \infty$. Then
 
 $$
 D\_f(P\\|Q) \\;\geq\\; \mathbb{E}\_{x \sim P}[T(x)] - \mathbb{E}\_{x \sim Q}[f^\ast(T(x))].
@@ -970,9 +970,9 @@ $$
 
 <a id="eq_mdl-f-gan-bound" name="eq_mdl-f-gan-bound"></a>
 
-*Moreover, the supremum of the right-hand side over all critics equals
+Moreover, the supremum of the right-hand side over all critics equals
 $D\_f(P\\|Q)$, and it is attained by $T^\star(x) = f'\big(p(x)/q(x)\big)$
-wherever $T^\star$ is finite*
+wherever $T^\star$ is finite
 (Nguyen et al., 2010; Nowozin et al., 2016).
 
 **Proof.** Multiply [Eq. 37.3.9](#eq_mdl-fenchel-young) at $u = p(x)/q(x)$ and

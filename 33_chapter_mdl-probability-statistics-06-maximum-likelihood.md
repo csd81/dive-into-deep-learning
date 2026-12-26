@@ -783,11 +783,11 @@ follows the exact same algebra with matrices, yielding the covariance
 $I^{-1}II^{-1}=I^{-1}$. A rigorous proof also bounds the Taylor remainder,
 which is the role of the integrable curvature bound in the proposition below.
 
-**Proposition (asymptotic normality).** *Under the regularity conditions, the
+**Proposition (asymptotic normality).** Under the regularity conditions, the
 conditions for consistency above, and a bound
 $\lVert\nabla^2\_{\boldsymbol{\theta}}\log p(x\mid\boldsymbol{\theta})\rVert\le M(x)$
 with $\mathbb{E}\_{\boldsymbol{\theta}^\star}[M(x)]\lt \infty$ for all
-$\boldsymbol{\theta}$ near $\boldsymbol{\theta}^\star$,*
+$\boldsymbol{\theta}$ near $\boldsymbol{\theta}^\star$,
 
 $$
 \sqrt{n}\\,\big(\hat{\boldsymbol{\theta}} - \boldsymbol{\theta}^\star\big)
@@ -860,9 +860,9 @@ which is right on average can break through. Recall from
 [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) that an estimator $\tilde\theta$ is *unbiased* if
 $\mathbb{E}\_\theta[\tilde\theta]=\theta$ for every $\theta$.
 
-**Proposition (Cramér--Rao bound).** *Under the regularity conditions, any
+**Proposition (Cramér--Rao bound).** Under the regularity conditions, any
 unbiased estimator $\tilde\theta$ of a scalar parameter from $n$ i.i.d.
-observations satisfies*
+observations satisfies
 
 $$
 \textrm{Var}\big(\tilde\theta\big) \\;\ge\\; \frac{1}{n\\,I(\theta)}
@@ -1587,9 +1587,9 @@ we can measure the exact gap between the ELBO and the true log-likelihood: it
 is a KL divergence, and both EM and variational inference rest on this single
 identity.
 
-**Proposition (the ELBO gap is a KL divergence).** *For every
+**Proposition (the ELBO gap is a KL divergence).** For every
 $\boldsymbol{\theta}$ and every distribution $q$ that puts no mass outside the
-support of the posterior $p(z\mid x,\boldsymbol{\theta})$,*
+support of the posterior $p(z\mid x,\boldsymbol{\theta})$,
 
 $$
 \log p(x\mid\boldsymbol{\theta})
@@ -1601,9 +1601,9 @@ $$
 
 <a id="eq_mdl-elbo-gap" name="eq_mdl-elbo-gap"></a>
 
-*Hence $\mathcal{L}(q,\boldsymbol{\theta}) \le \log p(x\mid\boldsymbol{\theta})$,
+Hence $\mathcal{L}(q,\boldsymbol{\theta}) \le \log p(x\mid\boldsymbol{\theta})$,
 with equality if and only if $q$ equals the posterior
-$p(z\mid x,\boldsymbol{\theta})$.*
+$p(z\mid x,\boldsymbol{\theta})$.
 
 **Proof.** Substitute Bayes' rule,
 $p(z\mid x,\boldsymbol{\theta}) = p(x,z\mid\boldsymbol{\theta})/p(x\mid\boldsymbol{\theta})$,
@@ -1665,8 +1665,8 @@ Why can we trust this alternating procedure? Because the geometry in
 Figure: The evidence and its lower bound guarantees that every single step improves (or at
 worst preserves) the true log-likelihood.
 
-**Proposition (EM never decreases the likelihood).** *Every EM iteration
-satisfies $\log P(X\mid\boldsymbol{\theta}^{(t+1)}) \ge \log P(X\mid\boldsymbol{\theta}^{(t)})$.*
+**Proposition (EM never decreases the likelihood).** Every EM iteration
+satisfies $\log P(X\mid\boldsymbol{\theta}^{(t+1)}) \ge \log P(X\mid\boldsymbol{\theta}^{(t)})$.
 
 **Proof.** Chain together three one-line facts:
 

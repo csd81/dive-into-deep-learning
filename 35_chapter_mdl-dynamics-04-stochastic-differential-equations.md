@@ -287,8 +287,8 @@ $\mathbb{E}[(\Delta W\_i)^2] = \Delta t\_i$, and these add up to $t$ however
 fine the mesh (Figure: Running sums of squared increments along one Brownian path for meshes…). The sum is random, but
 its fluctuations vanish in the limit.
 
-**Proposition (quadratic variation of Brownian motion).** *As the mesh
-$h\_{\max} \to 0$,*
+**Proposition (quadratic variation of Brownian motion).** As the mesh
+$h\_{\max} \to 0$,
 
 $$
 Q\_n \\;=\\; \sum\_{i=0}^{n-1} \left(W\_{t\_{i+1}} - W\_{t\_i}\right)^2
@@ -458,7 +458,7 @@ The fair-game argument shows that it has mean zero,
 $\mathbb{E}\\!\left[\int\_0^t H\\,dW\right] = 0$. Its variance is computable as
 well.
 
-**Proposition (Itô isometry).** *For a simple predictable $H$,*
+**Proposition (Itô isometry).** For a simple predictable $H$,
 
 $$
 \mathbb{E}\\!\left[\left(\int\_0^t H\_s\\,dW\_s\right)^{\\!2}\\,\right]
@@ -625,10 +625,10 @@ order. Collecting terms gives the chain rule of stochastic calculus. What we
 have given is a heuristic derivation, so we state the result as a theorem
 without proof.
 
-**Theorem (Itô's lemma).** *Let $X$ solve $dX = f\\,dt + g\\,dW$ under the
+**Theorem (Itô's lemma).** Let $X$ solve $dX = f\\,dt + g\\,dW$ under the
 conditions of the previous subsection, and let $\phi \in C^{1,2}$, once
 continuously differentiable in time and twice in the state. Then
-$Y\_t = \phi(X\_t, t)$ satisfies*
+$Y\_t = \phi(X\_t, t)$ satisfies
 
 $$
 d\phi \\;=\\; \left(\phi\_t + f\\,\phi\_x + \tfrac12 g^2\\,\phi\_{xx}\right) dt
@@ -1126,16 +1126,16 @@ A scheme has strong order $p$ if its strong error is at most
 $C\\,\Delta t^{p}$, and weak order $p$ likewise. The orders of
 Euler--Maruyama are classical.
 
-**Theorem (orders of Euler--Maruyama; stated without proof).** *Let $f$, $g$,
+**Theorem (orders of Euler--Maruyama; stated without proof).** Let $f$, $g$,
 and $\varphi$ be smooth, with the growth conditions and the moments of $X\_0$
-that Kloeden & Platen (1992) make precise.*
+that Kloeden & Platen (1992) make precise.
 
-1. *Euler--Maruyama has strong order $\tfrac12$:
-   $\mathbb{E}\\,|\hat{X}\_N - X\_T| \le C\\,\Delta t^{1/2}$.*
-2. *If the noise is additive, $g = g(t)$, the strong order is $1$:
-   $\mathbb{E}\\,|\hat{X}\_N - X\_T| \le C\\,\Delta t$.*
-3. *The weak order is $1$, for additive and multiplicative noise alike:
-   $|\mathbb{E}\\,\varphi(\hat{X}\_N) - \mathbb{E}\\,\varphi(X\_T)| \le C\\,\Delta t$.*
+1. Euler--Maruyama has strong order $\tfrac12$:
+   $\mathbb{E}\\,|\hat{X}\_N - X\_T| \le C\\,\Delta t^{1/2}$.
+2. If the noise is additive, $g = g(t)$, the strong order is $1$:
+   $\mathbb{E}\\,|\hat{X}\_N - X\_T| \le C\\,\Delta t$.
+3. The weak order is $1$, for additive and multiplicative noise alike:
+   $|\mathbb{E}\\,\varphi(\hat{X}\_N) - \mathbb{E}\\,\varphi(X\_T)| \le C\\,\Delta t$.
 
 A count of single-step errors explains the exponents. It is not a proof: it
 adds the errors of the steps as if each stayed where it was made, and the

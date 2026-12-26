@@ -233,9 +233,9 @@ equality constraint.
 Two fundamental properties of $q$ hold with no assumptions whatsoever on $f$,
 $g\_i$, or $h\_j$—not even convexity or differentiability.
 
-**Proposition (the dual function is concave).** *For any primal problem,
+**Proposition (the dual function is concave).** For any primal problem,
 $q(\boldsymbol{\lambda}, \boldsymbol{\nu})$ in [Eq. 35.7.2](#eq_mdl-opt-dual-function)
-is concave.*
+is concave.
 
 **Proof.** Fix any $\mathbf{x} \in \mathcal{D}$. Because the multipliers enter
 $\mathcal{L}$ linearly, the map
@@ -257,9 +257,9 @@ have.
 
 <a id="fig_mdl-opt-dual-envelope" name="fig_mdl-opt-dual-envelope"></a>
 
-**Proposition (weak duality).** *If $\mathbf{x}$ is feasible and
+**Proposition (weak duality).** If $\mathbf{x}$ is feasible and
 $\boldsymbol{\lambda} \succeq 0$, then
-$q(\boldsymbol{\lambda}, \boldsymbol{\nu}) \le f(\mathbf{x})$. Consequently,*
+$q(\boldsymbol{\lambda}, \boldsymbol{\nu}) \le f(\mathbf{x})$. Consequently,
 
 $$
 d^\star \\;=\\; \sup\_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} q(\boldsymbol{\lambda}, \boldsymbol{\nu})
@@ -314,13 +314,13 @@ why both are needed.
 
 #### Slater's Condition <a id="slater-s-condition" name="slater-s-condition"></a>
 
-**Proposition (Slater's condition implies strong duality).** *Suppose the
+**Proposition (Slater's condition implies strong duality).** Suppose the
 problem is convex ($f$ and every $g\_i$ convex, every $h\_j$ affine) and
 satisfies Slater's condition ([Constraint Qualifications and Sufficiency](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-constraint-qualifications)): there exists a
 feasible point $\bar{\mathbf{x}}$ in the relative interior of $\mathcal{D}$
 such that $g\_i(\bar{\mathbf{x}}) \lt  0$ for every inequality constraint $g\_i$
 that is not affine. Then $d^\star = p^\star$, and whenever $p^\star$ is finite,
-the dual optimum is attained.*
+the dual optimum is attained.
 
 This is the same constraint qualification introduced for convex problems in
 [Inequality Constraints and the KKT Conditions](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-kkt-conditions): at least one point must sit strictly
@@ -426,12 +426,12 @@ swap the order of minimization and maximization without changing the value.
 When both optima are attained, this swapability is equivalent to the existence
 of a saddle point of the Lagrangian.
 
-**Proposition (strong duality is a saddle point).** *Suppose strong duality
+**Proposition (strong duality is a saddle point).** Suppose strong duality
 holds and both optima are attained, at a primal optimum $\mathbf{x}^\star$ and
 a dual optimum $(\boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)$. Then
-$(\mathbf{x}^\star, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)$ is a*
-**saddle point** *of the Lagrangian: for all $\mathbf{x} \in \mathcal{D}$, all
-$\boldsymbol{\lambda} \succeq 0$, and all $\boldsymbol{\nu}$,*
+$(\mathbf{x}^\star, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)$ is a
+**saddle point** of the Lagrangian: for all $\mathbf{x} \in \mathcal{D}$, all
+$\boldsymbol{\lambda} \succeq 0$, and all $\boldsymbol{\nu}$,
 
 $$
 \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}, \boldsymbol{\nu})
@@ -443,9 +443,9 @@ $$
 
 <a id="eq_mdl-opt-saddle-point" name="eq_mdl-opt-saddle-point"></a>
 
-*Conversely, any saddle point of $\mathcal{L}$ over
+Conversely, any saddle point of $\mathcal{L}$ over
 $\mathbf{x} \in \mathcal{D}$ and $(\boldsymbol{\lambda} \succeq 0, \boldsymbol{\nu})$
-closes the duality gap, with saddle value $p^\star = d^\star$.*
+closes the duality gap, with saddle value $p^\star = d^\star$.
 
 **Proof.** By definition of $q$ and weak duality,
 
@@ -574,9 +574,9 @@ $p^\star(u)$, and the supporting line of slope $-\lambda^\star$ lies everywhere
 below it. The next proposition extends that geometric inequality to any number
 of constraints.
 
-**Proposition (multipliers are shadow prices).** *Suppose strong duality
+**Proposition (multipliers are shadow prices).** Suppose strong duality
 holds with dual optimum $(\boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)$.
-Then for all $\mathbf{u}$ and $\mathbf{v}$,*
+Then for all $\mathbf{u}$ and $\mathbf{v}$,
 
 $$
 p^\star(\mathbf{u}, \mathbf{v}) \\;\ge\\; p^\star(\mathbf{0}, \mathbf{0}) - \boldsymbol{\lambda}^{\star\top} \mathbf{u} - \boldsymbol{\nu}^{\star\top} \mathbf{v},
@@ -586,9 +586,9 @@ $$
 
 <a id="eq_mdl-opt-shadow-price" name="eq_mdl-opt-shadow-price"></a>
 
-*and if $p^\star$ is differentiable at $(\mathbf{0}, \mathbf{0})$, then
+and if $p^\star$ is differentiable at $(\mathbf{0}, \mathbf{0})$, then
 $\nabla\_{\mathbf{u}} p^\star = -\boldsymbol{\lambda}^\star$ and
-$\nabla\_{\mathbf{v}} p^\star = -\boldsymbol{\nu}^\star$ there.*
+$\nabla\_{\mathbf{v}} p^\star = -\boldsymbol{\nu}^\star$ there.
 
 **Proof.** Let $\mathbf{x}$ be any point feasible for the perturbed problem, so
 $g\_i(\mathbf{x}) \le u\_i$ and $h\_j(\mathbf{x}) = v\_j$. Using strong duality,

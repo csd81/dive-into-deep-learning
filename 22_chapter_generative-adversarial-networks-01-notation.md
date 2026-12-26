@@ -793,7 +793,7 @@ which determines the optimal value $\sup\_D V\_\ell(D) = 2\Delta\_\ell(p, q) - 2
 
 Recall from [The f-Divergence Template](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-divergences) that an $f$-divergence averages a convex function $f$ (with $f(1) = 0$) of the density ratio $\rho(x) = p(x)/q(x)$ under $q$: $D\_f(p \\,\\|\\, q) = \mathbb{E}\_{x \sim q}[f(\rho(x))]$.
 
-**Proposition.** *If the conditional Bayes risk $L$ is finite on $[0, 1]$, then*
+**Proposition.** If the conditional Bayes risk $L$ is finite on $[0, 1]$, then
 
 $$
 \begin{aligned}
@@ -802,7 +802,7 @@ $$
 \end{aligned}
 $$
 
-*where $f$ is convex on $[0, \infty)$ with $f(1) = 0$.*
+where $f$ is convex on $[0, \infty)$ with $f(1) = 0$.
 
 **Proof.** Substituting $u = \rho = p/q$ gives $m = q\\,(u+1)/2$ and $\eta = u/(u+1)$, so
 

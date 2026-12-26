@@ -248,7 +248,7 @@ Exercise [A support that moves](33_chapter_mdl-probability-statistics-06-maximum
 as the sample size grows.
 
 Heavy-tailed distributions fall outside the family for a second reason. The
-*Student-$t$* distribution arises by taking a Gaussian whose precision
+Student-$t$ distribution arises by taking a Gaussian whose precision
 $1/\sigma^2$ is itself random; averaging over that precision replaces the
 rapidly decaying $e^{-x^2}$ tails with polynomial ones (Exercise
 [The Student-$t$ as a Gamma scale mixture](33_chapter_mdl-probability-statistics-03-distributions.md#ex_mdl-distributions-student-t) derives its density). With unit scale
@@ -388,7 +388,7 @@ $$
 
 <a id="eq_mdl-exp_family_gibbs" name="eq_mdl-exp_family_gibbs"></a>
 
-*with equality if and only if $q=p$.*
+with equality if and only if $q=p$.
 
 **Proof.** Apply the tangent-line bound $\log u \le u-1$ with
 $u=p(\mathbf x)/q(\mathbf x)$ and sum over all outcomes with $q(\mathbf x)\gt 0$:
@@ -401,13 +401,13 @@ Equality in the first inequality requires $p=q$ wherever $q\gt 0$. That forces
 $\sum\_{q\gt 0}p=1$, leaving $p$ with no remaining probability mass outside the
 support of $q$, so $p=q$ everywhere. $\blacksquare$
 
-**Proposition (maximum entropy).** *Let
+**Proposition (maximum entropy).** Let
 $p(\mathbf x)=h(\mathbf x)\exp(\boldsymbol\eta^\top T(\mathbf x)-A(\boldsymbol\eta))$
 be a member of an exponential family, and let $q$ be any distribution (with
 a density, in the continuous case) that vanishes wherever $h$ vanishes, has a
 finite mean statistic $\mathbb{E}\_q[T(\mathbf x)]$, and matches $p$ on that
 mean: $\mathbb{E}\_q[T(\mathbf x)]=\mathbb{E}\_p[T(\mathbf x)]$. Then
-$H\_h[q]\le H\_h[p]$, with equality if and only if $q=p$.*
+$H\_h[q]\le H\_h[p]$, with equality if and only if $q=p$.
 
 **Proof.** Split the logarithm in $H\_h[q]$ by inserting $p$:
 $\log\frac qh=\log\frac qp+\log\frac ph$. The first term yields
@@ -442,7 +442,7 @@ maximizer. Three familiar distributions follow immediately as corollaries:
   $p\propto h$, provided $h$ has a finite sum. On a finite set with
   $h\equiv1$, this is the uniform distribution with entropy $\log K$; the fair
   die is the case $K=6$.
-* *Mean and variance on $\mathbb R$*: with $T(x)=(x,x^2)$ and constant $h$,
+* Mean and variance on $\mathbb R$: with $T(x)=(x,x^2)$ and constant $h$,
   the maximizer is the Gaussian. Because a constant $h$ shifts $H\_h$ by a
   fixed constant, the Gaussian has the largest entropy among all densities
   with a prescribed mean and variance.
@@ -793,9 +793,9 @@ decaying tail, such as a Gaussian or exponential distribution
 (Gumbel, 1954), and McFadden (1974) introduced it to model
 economic choice.
 
-**Proposition (Gumbel noise gives the softmax).** *If
+**Proposition (Gumbel noise gives the softmax).** If
 $\epsilon\_1,\dots,\epsilon\_K$ are independent standard Gumbel random
-variables, then the noisy argmax follows the softmax distribution,*
+variables, then the noisy argmax follows the softmax distribution,
 
 $$
 P\Bigl(\mathop{\mathrm{argmax}}\_j\\,(z\_j+\epsilon\_j)=k\Bigr) = \frac{e^{z\_k}}{\sum\_{j=1}^K e^{z\_j}} .
@@ -1018,8 +1018,8 @@ Be careful about one subtle distinction: how many flips the prior is worth
 depends on which summary you compute. When both posterior parameters exceed
 $1$, the posterior mode is $(a+x-1)/(a+b+n-2)$, so the prior contributes
 $a-1$ heads and $b-1$ tails to the mode. To keep the convention clear once
-and for all: *$a$ and $b$ are the pseudo-counts of the posterior mean, whereas
-$a-1$ and $b-1$ are those of the posterior mode*. Under the uniform prior
+and for all: $a$ and $b$ are the pseudo-counts of the posterior mean, whereas
+$a-1$ and $b-1$ are those of the posterior mode. Under the uniform prior
 $\mathrm{Beta}(1,1)$, the mean includes one imagined head and one imagined
 tail, while the mode includes none.
 
@@ -1106,11 +1106,11 @@ $$
 
 <a id="eq_mdl-exp_family_conjugate" name="eq_mdl-exp_family_conjugate"></a>
 
-*where $\boldsymbol\nu\in\mathbb R^d$ and $\kappa\in\mathbb R$ are chosen so
+where $\boldsymbol\nu\in\mathbb R^d$ and $\kappa\in\mathbb R$ are chosen so
 that the density is normalizable. After $n$ independent observations
 $\mathbf x\_1,\dots,\mathbf x\_n$, the posterior retains the exact same form,
 with $\boldsymbol\nu$ updated to $\boldsymbol\nu+\sum\_i T(\mathbf x\_i)$ and
-$\kappa$ updated to $\kappa+n$.*
+$\kappa$ updated to $\kappa+n$.
 
 **Proof.** Dropping factors that do not depend on $\boldsymbol\eta$, the
 likelihood contributes

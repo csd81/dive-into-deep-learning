@@ -233,9 +233,9 @@ Dividing by $\epsilon$ suggests that $F'(x)=f(x)$.
 
 <a id="fig_mdl-ftc-sliver" name="fig_mdl-ftc-sliver"></a>
 
-**Theorem (Fundamental theorem of calculus).** *Let $f$ be Riemann integrable
+**Theorem (Fundamental theorem of calculus).** Let $f$ be Riemann integrable
 on $[a,b]$, let $F(x)=\int\_a^x f(y)\\,dy$, and let $f$ be continuous at a point
-$x\in(a,b)$. Then $F$ is differentiable at $x$ and*
+$x\in(a,b)$. Then $F$ is differentiable at $x$ and
 
 $$
 \frac{dF}{dx}(x) = f(x).
@@ -282,8 +282,8 @@ we read off the definition. The theorem turns the problem of finding an area
 into the problem of finding an **antiderivative**, a function $G$ satisfying
 $G'=f$, which we can often read straight off the derivative table in
 [Computing Derivatives](31_chapter_mdl-calculus-01-single-variable-calculus.md#sec_mdl-derivative_table). Any antiderivative yields the definite
-integral via the **evaluation rule**: *if $f$ is continuous on $[a,b]$ and
-$G'=f$ on all of $[a,b]$, then*
+integral via the **evaluation rule**: if $f$ is continuous on $[a,b]$ and
+$G'=f$ on all of $[a,b]$, then
 
 $$
 \int\_a^b f(x)\\,dx = G(b) - G(a).
@@ -1127,9 +1127,9 @@ incomplete and gives the wrong answer. The Leibniz rule supplies the missing
 boundary terms: the interior change and the sweeping boundaries simply add
 (Figure: The Leibniz rule for $f(x,\theta)=x/\theta$ on $\[0,\theta\]$, the…).
 
-**Proposition (Leibniz rule).** *Let $f$ and $\partial\_\theta f$ be continuous
+**Proposition (Leibniz rule).** Let $f$ and $\partial\_\theta f$ be continuous
 on a region containing $\\{(x,\theta):x\in[a(\theta),b(\theta)]\\}$ for $\theta$
-in an open interval, and let $a$ and $b$ be differentiable. Then*
+in an open interval, and let $a$ and $b$ be differentiable. Then
 
 $$
 \frac{d}{d\theta} \int\_{a(\theta)}^{b(\theta)} f(x, \theta)\\,dx

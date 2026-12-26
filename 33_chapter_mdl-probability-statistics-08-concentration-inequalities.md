@@ -286,9 +286,9 @@ just $0$ and $1$. We would like the fair coin's exponential bound to hold for
 technical step of the section, and its proof rests on one elementary fact about
 variances.
 
-**Proposition (variance of a bounded variable).** *If $Y$ takes values in
+**Proposition (variance of a bounded variable).** If $Y$ takes values in
 $[a,b]$, then $\textrm{Var}(Y)\leq(b-a)^2/4$, with equality when $Y$ takes
-the values $a$ and $b$ with probability $\tfrac12$ each.*
+the values $a$ and $b$ with probability $\tfrac12$ each.
 
 **Proof.** The mean minimizes the expected squared deviation, since
 $\mathbb{E}[(Y-c)^2]=\textrm{Var}(Y)+(\mathbb{E}[Y]-c)^2$ for every choice of
@@ -306,9 +306,9 @@ endpoints $a$ and $b$. $\blacksquare$
 The fair coin on $[0,1]$ is precisely this extreme case, with variance
 $\tfrac14$. With this variance bound in hand, we can prove Hoeffding's lemma.
 
-**Proposition (Hoeffding's lemma).** *Let $X$ be a random variable with
+**Proposition (Hoeffding's lemma).** Let $X$ be a random variable with
 $\mathbb{E}[X]=0$ taking values in $[a,b]$. Then for every
-$\lambda\in\mathbb{R}$,*
+$\lambda\in\mathbb{R}$,
 
 $$
 \mathbb{E}\bigl[e^{\lambda X}\bigr] \leq \exp\\!\left(\frac{\lambda^2 (b-a)^2}{8}\right).
@@ -365,9 +365,9 @@ $\cosh(\lambda/2)\leq e^{\lambda^2/8}$ that we proved by Taylor series. With
 that single ingredient in place, our coin proof carries over verbatim to any
 average of independent bounded variables.
 
-**Proposition (Hoeffding's inequality).** *Let $X\_1,\ldots,X\_n$ be
+**Proposition (Hoeffding's inequality).** Let $X\_1,\ldots,X\_n$ be
 independent random variables with $X\_i\in[a,b]$, and let
-$\bar X = \frac1n\sum\_i X\_i$. Then for every $t\gt 0$,*
+$\bar X = \frac1n\sum\_i X\_i$. Then for every $t\gt 0$,
 
 $$
 P\bigl(|\bar X - \mathbb{E}[\bar X]| \geq t\bigr)
@@ -513,9 +513,9 @@ Hoeffding's interval for our 8.3% classifier was 2.5 times wider than the
 Gaussian interval because it knows only the range of a 0/1 loss and ignores its
 small variance. *Bernstein's inequality* incorporates both.
 
-**Proposition (Bernstein's inequality).** *Let $X\_1,\ldots,X\_n$ be
+**Proposition (Bernstein's inequality).** Let $X\_1,\ldots,X\_n$ be
 independent with $\textrm{Var}(X\_i)\leq\sigma^2$ and
-$|X\_i-\mathbb{E}[X\_i]|\leq M$. Then for every $t\gt 0$,*
+$|X\_i-\mathbb{E}[X\_i]|\leq M$. Then for every $t\gt 0$,
 
 $$
 P\bigl(|\bar X - \mathbb{E}[\bar X]| \geq t\bigr)
@@ -664,8 +664,8 @@ method to an average of sub-exponential variables, the optimization naturally
 splits at the boundary of this window. You may skip the proof on a first
 reading; the next subsection uses only the statement.
 
-**Proposition (sub-exponential tail bound).** *Let $X\_1,\ldots,X\_n$ be
-independent and $(\nu,\alpha)$-sub-exponential. Then for every $t\gt 0$,*
+**Proposition (sub-exponential tail bound).** Let $X\_1,\ldots,X\_n$ be
+independent and $(\nu,\alpha)$-sub-exponential. Then for every $t\gt 0$,
 
 $$
 P\bigl(|\bar X-\mathbb{E}[\bar X]|\geq t\bigr)
@@ -721,9 +721,9 @@ independent terms, each with mean $1$, so $\\|\mathbf x\\|^2/d$ is simply a samp
 mean. Because $x\_i^2$ is unbounded, Hoeffding's inequality does not apply, but
 our sub-exponential bound handles it cleanly.
 
-**Proposition (norm concentration).** *Let
+**Proposition (norm concentration).** Let
 $\mathbf x\sim\mathcal N(\mathbf 0,\mathbf I\_d)$. For every
-$0\lt \varepsilon\leq 1$,*
+$0\lt \varepsilon\leq 1$,
 
 $$
 P\\!\left(\Bigl|\frac{\\|\mathbf x\\|}{\sqrt d} - 1\Bigr| \geq \varepsilon\right)

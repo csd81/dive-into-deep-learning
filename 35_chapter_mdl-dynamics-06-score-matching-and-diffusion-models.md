@@ -98,10 +98,10 @@ gradient of anything. The objective has removed the normalizer, but it still
 contains $\nabla \log p$, the one field we do not know. Hyvärinen's
 integration by parts removes it.
 
-**Proposition (Hyvärinen's identity).** *Let $p$ be a smooth positive density
+**Proposition (Hyvärinen's identity).** Let $p$ be a smooth positive density
 and $\mathbf{s}\_{\boldsymbol{\theta}}$ a smooth vector field, with
 $p(\mathbf{x})\\, \mathbf{s}\_{\boldsymbol{\theta}}(\mathbf{x}) \to \mathbf{0}$
-as $\\|\mathbf{x}\\| \to \infty$ and all the expectations below finite. Then*
+as $\\|\mathbf{x}\\| \to \infty$ and all the expectations below finite. Then
 
 $$
 J\_{\mathrm{ESM}}(\boldsymbol{\theta})
@@ -114,9 +114,9 @@ $$
 
 <a id="eq_mdl-hyvarinen" name="eq_mdl-hyvarinen"></a>
 
-*where $\nabla \cdot \mathbf{s}\_{\boldsymbol{\theta}} = \sum\_i \partial s\_i / \partial x\_i$
+where $\nabla \cdot \mathbf{s}\_{\boldsymbol{\theta}} = \sum\_i \partial s\_i / \partial x\_i$
 is the divergence and $C = \tfrac12\mathbb{E}\_p\\|\nabla\log p\\|^2$ does not
-depend on $\boldsymbol{\theta}$.*
+depend on $\boldsymbol{\theta}$.
 
 **Proof.** Expand the square in [Eq. 38.6.1](#eq_mdl-esm-objective). The term
 $\tfrac12 \mathbb{E}\\|\nabla \log p\\|^2$ is the constant $C$, the term
@@ -248,10 +248,10 @@ squares connects the two, because it fits the target's conditional mean. The
 following lemma states that fact. It is elementary, and this section and the
 next both rest on it; the next applies it to a velocity.
 
-**Lemma (regression to the conditional mean).** *Let $(X, Y)$ be jointly
+**Lemma (regression to the conditional mean).** Let $(X, Y)$ be jointly
 distributed with $\mathbb{E}\\|Y\\|^2 \lt  \infty$, and let
 $\mathbf{m}(X) = \mathbb{E}[Y \mid X]$. Then for every measurable
-$\mathbf{v}$ with $\mathbb{E}\\|\mathbf{v}(X)\\|^2 \lt  \infty$,*
+$\mathbf{v}$ with $\mathbb{E}\\|\mathbf{v}(X)\\|^2 \lt  \infty$,
 
 $$
 \mathbb{E} \left\\| \mathbf{v}(X) - Y \right\\|^2
@@ -263,9 +263,9 @@ $$
 
 <a id="eq_mdl-regression-lemma" name="eq_mdl-regression-lemma"></a>
 
-*The second term does not involve $\mathbf{v}$: minimizing a least-squares
+The second term does not involve $\mathbf{v}$: minimizing a least-squares
 loss against the noisy target $Y$ is the same problem as minimizing it
-against the conditional mean $\mathbf{m}(X)$, up to an additive constant.*
+against the conditional mean $\mathbf{m}(X)$, up to an additive constant.
 
 **Proof.** Insert $\pm\mathbf{m}(X)$ and expand. The cross term is
 $2\\, \mathbb{E}\left[ (\mathbf{v}(X) - \mathbf{m}(X))^\top (\mathbf{m}(X) - Y) \right]$.
@@ -274,12 +274,12 @@ By the tower rule $\mathbb{E}[Z] = \mathbb{E}[\mathbb{E}[Z \mid X]]$
 fixed, and $\mathbb{E}[\mathbf{m}(X) - Y \mid X] = \mathbf{0}$ makes the cross
 term vanish. $\blacksquare$
 
-**Proposition (Vincent's theorem).** *Let the noising kernel
+**Proposition (Vincent's theorem).** Let the noising kernel
 $p\_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x})$ be differentiable in
 $\tilde{\mathbf{x}}$, with gradient and integral over $\mathbf{x}$
 interchangeable (both hold for the Gaussian kernel), and let the DSM target
 and $\mathbf{s}\_{\boldsymbol{\theta}}(\tilde{\mathbf{x}})$ have finite second
-moments. Then*
+moments. Then
 
 $$
 J\_{\mathrm{DSM}}(\boldsymbol{\theta})
@@ -287,10 +287,10 @@ J\_{\mathrm{DSM}}(\boldsymbol{\theta})
 \left[\\, \left\\| \mathbf{s}\_{\boldsymbol{\theta}}(\tilde{\mathbf{x}}) - \nabla \log p\_\sigma(\tilde{\mathbf{x}}) \right\\|^2 \right] + C,
 $$
 
-*with $C$ independent of $\boldsymbol{\theta}$. The right-hand side is the
+with $C$ independent of $\boldsymbol{\theta}$. The right-hand side is the
 explicit objective [Eq. 38.6.1](#eq_mdl-esm-objective) for $p\_\sigma$, so denoising
 and explicit score matching on the noised data have the same minimizers and
-the same gradients.*
+the same gradients.
 
 **Proof.** Apply the lemma with $X = \tilde{\mathbf{x}}$ and
 $Y = \nabla\_{\tilde{\mathbf{x}}} \log p\_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x})$.
@@ -426,8 +426,8 @@ curve. We need the bound only once, in the last subsection, where a sampler
 is steered toward a class, but the proof takes a few lines here, while the
 posterior is in front of us.
 
-**Proposition (curvature of a noised density).** *For any data distribution
-and any $\sigma \gt  0$,*
+**Proposition (curvature of a noised density).** For any data distribution
+and any $\sigma \gt  0$,
 
 $$
 \nabla^2 \log p\_\sigma(\tilde{\mathbf{x}})
@@ -438,7 +438,7 @@ $$
 
 <a id="eq_mdl-noised-curvature" name="eq_mdl-noised-curvature"></a>
 
-*so no eigenvalue of $-\nabla^2 \log p\_\sigma$ exceeds $1/\sigma^2$.*
+so no eigenvalue of $-\nabla^2 \log p\_\sigma$ exceeds $1/\sigma^2$.
 
 **Proof.** By Tweedie's formula [Eq. 38.6.6](#eq_mdl-tweedie),
 $\nabla \log p\_\sigma(\tilde{\mathbf{x}}) = (\mathbb{E}[\mathbf{x} \mid \tilde{\mathbf{x}}] - \tilde{\mathbf{x}})/\sigma^2$,
@@ -614,11 +614,11 @@ $\mathcal{N}(0, g^2/(2\theta))$ ([The Ornstein--Uhlenbeck Process](35_chapter_md
 here $\theta = 1/(2v)$ and $g = 1$ give the variance $v$. The proposition
 extends this to smooth targets whose score grows at most linearly.
 
-**Proposition (stationarity).** *Let $p$ be a smooth positive density whose
+**Proposition (stationarity).** Let $p$ be a smooth positive density whose
 score $\nabla \log p$ is locally Lipschitz and grows at most linearly, so
 that [Eq. 38.6.9](#eq_mdl-langevin) has a unique solution that does not explode and
 its Fokker–Planck equation has a unique solution for each initial density.
-If $\mathbf{X}\_0 \sim p$, then $\mathbf{X}\_t \sim p$ for all $t \ge 0$.*
+If $\mathbf{X}\_0 \sim p$, then $\mathbf{X}\_t \sim p$ for all $t \ge 0$.
 
 **Proof.** For an SDE $d\mathbf{X} = \mathbf{b}\\, dt + d\mathbf{W}$ with unit
 diffusion, the density $q\_t$ of $\mathbf{X}\_t$ solves the Fokker–Planck
@@ -924,9 +924,9 @@ subsection to remember; the DDPM training loss follows from it in two lines.
 In DDPM's own notation the marginal can also be verified directly on the
 chain, without the SDE.
 
-**Proposition (the $\bar{\alpha}$-marginal).** *Let
+**Proposition (the $\bar{\alpha}$-marginal).** Let
 $\bar{\alpha}\_t = \prod\_{s=1}^{t} (1 - \beta\_s)$. Then conditionally on
-$\mathbf{x}\_0$,*
+$\mathbf{x}\_0$,
 
 $$
 \mathbf{x}\_t = \sqrt{\bar{\alpha}\_t}\\; \mathbf{x}\_0 + \sqrt{1 - \bar{\alpha}\_t}\\; \boldsymbol{\epsilon},
@@ -1081,9 +1081,9 @@ $\bar{\mathbf{x}}\_t$ and $\bar\sigma\_t$ the bar marks the rescaled point and
 its noise level; the bar on $\bar\alpha\_t$ is DDPM's and means something
 else.
 
-**Proposition (DDIM is Euler's method).** *In the coordinates
+**Proposition (DDIM is Euler's method).** In the coordinates
 $(\bar\sigma, \bar{\mathbf{x}})$ the DDIM update
-[Eq. 38.6.14](#eq_mdl-ddim-update) reads*
+[Eq. 38.6.14](#eq_mdl-ddim-update) reads
 
 $$
 \bar{\mathbf{x}}\_{t'} = \bar{\mathbf{x}}\_t + (\bar\sigma\_{t'} - \bar\sigma\_t)\\, \boldsymbol{\epsilon}\_{\boldsymbol{\theta}}(\mathbf{x}\_t, t),
@@ -1093,12 +1093,12 @@ $$
 
 <a id="eq_mdl-ddim-euler" name="eq_mdl-ddim-euler"></a>
 
-*one Euler step of the ODE
+one Euler step of the ODE
 $d\bar{\mathbf{x}}/d\bar\sigma = \boldsymbol{\epsilon}\_{\boldsymbol{\theta}}$.
 If $\boldsymbol{\epsilon}\_{\boldsymbol{\theta}}$ is the exact noise prediction
 $\hat{\boldsymbol{\epsilon}}(\mathbf{x}\_t, t) = \mathbb{E}[\boldsymbol{\epsilon} \mid \mathbf{x}\_t]$,
 this ODE is the probability-flow ODE of the VP process, written in the
-coordinates $(\bar\sigma, \bar{\mathbf{x}})$.*
+coordinates $(\bar\sigma, \bar{\mathbf{x}})$.
 
 **Proof.** Step (i) is algebra; the substance is in (ii) and (iii), which
 show that the probability-flow ODE takes this form in the new coordinates.
@@ -1133,18 +1133,18 @@ stride holds $\boldsymbol{\epsilon}\_{\boldsymbol{\theta}}$ fixed while the
 exact $\hat{\boldsymbol{\epsilon}}$ changes along the trajectory. Two
 corollaries mark the extremes of this error.
 
-**Corollary (a point mass is integrated without error).** *If the data are a
+**Corollary (a point mass is integrated without error).** If the data are a
 single point $\mathbf{x}\_0$, every DDIM stride with the exact
 $\hat{\boldsymbol{\epsilon}}$ lands on the probability-flow trajectory,
-whatever its length.* Here $\hat{\boldsymbol{\epsilon}} = (\bar{\mathbf{x}} - \mathbf{x}\_0)/\bar\sigma$,
+whatever its length. Here $\hat{\boldsymbol{\epsilon}} = (\bar{\mathbf{x}} - \mathbf{x}\_0)/\bar\sigma$,
 and along a solution of $d\bar{\mathbf{x}}/d\bar\sigma = (\bar{\mathbf{x}} - \mathbf{x}\_0)/\bar\sigma$
 the ratio $(\bar{\mathbf{x}} - \mathbf{x}\_0)/\bar\sigma$ is constant. An
 Euler step for a constant right-hand side is exact.
 
-**Corollary (Gaussian data shrink).** *For data
+**Corollary (Gaussian data shrink).** For data
 $\mathbf{x}\_0 \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$ the exact flow is the
 identity, but one DDIM stride with the exact noise prediction multiplies every
-sample by*
+sample by
 
 $$
 \sqrt{\bar\alpha\_t \bar\alpha\_{t'}} + \sqrt{(1 - \bar\alpha\_t)(1 - \bar\alpha\_{t'})}
@@ -1152,7 +1152,7 @@ $$
 \qquad \bar\alpha\_t = \cos^2\phi\_t,
 $$
 
-*which is below $1$ for every stride of positive length.* The VP process
+which is below $1$ for every stride of positive length. The VP process
 leaves such data as they are: the marginal is
 $\mathcal{N}(\mathbf{0}, \mathbf{I})$ at every level, the score is
 $-\mathbf{x}$, and the probability-flow drift

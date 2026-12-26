@@ -229,13 +229,13 @@ possible. [Section 1.4](06_chapter_preliminaries-02-calculus.md#sec_calculus) id
 the angle between $\mathbf{v}$ and the gradient; the Cauchy–Schwarz inequality
 gives an even cleaner proof and confirms that the direction is unique.
 
-**Proposition (steepest ascent and descent).** *At any point where
+**Proposition (steepest ascent and descent).** At any point where
 $\nabla \ell \neq \mathbf{0}$, among all unit vectors $\mathbf{v}$, the
 directional derivative $\mathbf{v}\cdot\nabla \ell$ is maximized by
 $\mathbf{v} = \nabla\ell/\\|\nabla\ell\\|$ and minimized by
 $\mathbf{v} = -\nabla\ell/\\|\nabla\ell\\|$. Thus $+\nabla \ell$ is the
 direction of steepest ascent and $-\nabla \ell$ is the direction of steepest
-descent.*
+descent.
 
 **Proof.** The Cauchy–Schwarz inequality
 ([Section 33.1](30_chapter_mdl-linear-algebra-01-vectors-angles-and-projections.md#sec_mdl-geometry-linear-algebraic-ops)) states that
@@ -284,10 +284,10 @@ where $\ell$ takes a fixed value $c$. Because moving along a level set keeps
 $\ell$ constant, the directional derivative along any tangent direction should
 vanish.
 
-**Proposition (gradients are normal to level sets).** *Let $\ell$ be
+**Proposition (gradients are normal to level sets).** Let $\ell$ be
 differentiable at $\mathbf{x}$. Then $\nabla \ell(\mathbf{x})$ is orthogonal
 to every direction tangent at $\mathbf{x}$ to the level set
-$\\{\mathbf{x}' : \ell(\mathbf{x}') = c\\}$ passing through $\mathbf{x}$.*
+$\\{\mathbf{x}' : \ell(\mathbf{x}') = c\\}$ passing through $\mathbf{x}$.
 
 **Proof.** A vector $\mathbf{v}$ is *tangent* to the level set at $\mathbf{x}$
 if $\mathbf{v} = \boldsymbol{\gamma}'(0)$ for some differentiable curve
@@ -449,18 +449,18 @@ eigenvalues and orthogonal eigenvectors via the spectral theorem
 ([Section 33.3](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#sec_mdl-eigendecompositions)), which makes the second-derivative
 test possible.
 
-**Proposition (symmetry of the Hessian; Clairaut–Schwarz).** *Suppose the first
+**Proposition (symmetry of the Hessian; Clairaut–Schwarz).** Suppose the first
 partial derivatives of $f$ and the mixed partials
 $\frac{\partial^2 f}{\partial x\_i \partial x\_j}$ and
 $\frac{\partial^2 f}{\partial x\_j \partial x\_i}$ exist near $\mathbf{x}$, and
-suppose the mixed partials are continuous at $\mathbf{x}$. Then*
+suppose the mixed partials are continuous at $\mathbf{x}$. Then
 
 $$
 \frac{\partial^2 f}{\partial x\_i \partial x\_j}(\mathbf{x}) = \frac{\partial^2 f}{\partial x\_j \partial x\_i}(\mathbf{x}).
 $$
 
-*When this holds for all $i, j$, the Hessian is symmetric:
-$\mathbf{H}\_f = \mathbf{H}\_f^\top$.*
+When this holds for all $i, j$, the Hessian is symmetric:
+$\mathbf{H}\_f = \mathbf{H}\_f^\top$.
 
 **Proof.** The idea is to realize both mixed partials as limits of the *same*
 quantity, the symmetric second difference
@@ -677,21 +677,21 @@ at least $\lambda\_{\min}\\|\mathbf{v}\\|^2$. If the eigenvalues have mixed
 signs, the surface bends upward along some eigenvectors and downward along
 others.
 
-**Proposition (second-order conditions).** *Let $f$ be twice continuously
+**Proposition (second-order conditions).** Let $f$ be twice continuously
 differentiable near a critical point $\mathbf{x}\_0$, and write
-$\mathbf{H} = \mathbf{H}\_f(\mathbf{x}\_0)$.*
+$\mathbf{H} = \mathbf{H}\_f(\mathbf{x}\_0)$.
 
-1. *If $\mathbf{x}\_0$ is a local minimum, then $\mathbf{H} \succeq 0$ (all
-   eigenvalues are $\ge 0$).*
-2. *If $\mathbf{H} \succ 0$ (all eigenvalues are $\gt  0$), then $\mathbf{x}\_0$
-   is a strict local minimum.*
-3. *If $\mathbf{H}$ has eigenvalues of both signs, then $\mathbf{x}\_0$ is
+1. If $\mathbf{x}\_0$ is a local minimum, then $\mathbf{H} \succeq 0$ (all
+   eigenvalues are $\ge 0$).
+2. If $\mathbf{H} \succ 0$ (all eigenvalues are $\gt  0$), then $\mathbf{x}\_0$
+   is a strict local minimum.
+3. If $\mathbf{H}$ has eigenvalues of both signs, then $\mathbf{x}\_0$ is
    neither a local minimum nor a local maximum, regardless of any zero
-   eigenvalues: it is a saddle point.*
+   eigenvalues: it is a saddle point.
 
-*The corresponding statements for maxima follow by applying the proposition to
+The corresponding statements for maxima follow by applying the proposition to
 $-f$. When $\mathbf{H}$ is singular and semidefinite, neither case 2 nor case
-3 applies, and the second-derivative test is inconclusive.*
+3 applies, and the second-derivative test is inconclusive.
 
 **Proof.** (1) Suppose instead that $\mathbf{v}^\top\mathbf{H}\mathbf{v} \lt  0$
 for some direction $\mathbf{v}$. The one-variable slice
@@ -850,11 +850,11 @@ $\nabla f(\mathbf{x}^\star)$ is orthogonal to every tangent direction. By our
 level-set proposition, $\nabla g(\mathbf{x}^\star)$ is also orthogonal to
 every tangent direction, which forces the two gradients to align.
 
-**Proposition (Lagrange condition).** *Let $\mathbf{x}^\star$ be a local
+**Proposition (Lagrange condition).** Let $\mathbf{x}^\star$ be a local
 minimizer of $f$ on $\\{\mathbf{x} : g(\mathbf{x}) = c\\}$. Assume that $f$ is
 differentiable at $\mathbf{x}^\star$, that $g$ is continuously differentiable
 near $\mathbf{x}^\star$, and that $\nabla g(\mathbf{x}^\star) \neq \mathbf{0}$.
-Then there exists a scalar $\mu$, called the Lagrange multiplier, such that*
+Then there exists a scalar $\mu$, called the Lagrange multiplier, such that
 
 $$
 \nabla f(\mathbf{x}^\star) = \mu\\,\nabla g(\mathbf{x}^\star).

@@ -325,8 +325,8 @@ be this product. Using the characterization from
 [The Determinant in General](#subsec_mdl-determinant-general), we can turn that intuition into a
 three-line proof that handles the signs as well.
 
-**Proposition (multiplicativity of the determinant).** *For square matrices
-$\mathbf{A}$ and $\mathbf{B}$ of the same size,*
+**Proposition (multiplicativity of the determinant).** For square matrices
+$\mathbf{A}$ and $\mathbf{B}$ of the same size,
 
 $$
 \det(\mathbf{A}\mathbf{B}) = \det(\mathbf{A})\\,\det(\mathbf{B}).
@@ -397,10 +397,10 @@ area $ps - qr$ vanishes if and only if the two columns lie on the same line
 through the origin (or one of them is $\mathbf{0}$), which is to say, if and
 only if the columns are linearly dependent. The same holds in every dimension.
 
-**Proposition (invertibility and the determinant).** *An $n \times n$ matrix
+**Proposition (invertibility and the determinant).** An $n \times n$ matrix
 $\mathbf{A}$ is invertible if and only if $\det\mathbf{A} \neq 0$.
 Equivalently, $\det\mathbf{A} = 0$ if and only if the columns of $\mathbf{A}$
-are linearly dependent.*
+are linearly dependent.
 
 **Proof.** If $\mathbf{A}$ is invertible, then
 $\det\mathbf{A}\\,\det\mathbf{A}^{-1} = 1$ by consequence 3 of

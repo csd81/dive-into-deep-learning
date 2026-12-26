@@ -108,8 +108,8 @@ first symbol?", then "Is it the second?", then "Is it the third?". The
 previous section used $1$ for yes and obtained the mirror image,
 $1, 01, 001, 000$.
 
-**Proposition (Kraft inequality).** *A prefix-free binary code with
-codeword lengths $\ell\_1, \ldots, \ell\_k$ exists if and only if*
+**Proposition (Kraft inequality).** A prefix-free binary code with
+codeword lengths $\ell\_1, \ldots, \ell\_k$ exists if and only if
 
 $$
 \sum\_{i=1}^k 2^{-\ell\_i} \leq 1.
@@ -221,13 +221,13 @@ and equality holds only when $Q = P$. For our running pair, $P = (0.6, 0.3,
 0.1)$ and $Q = (0.2, 0.5, 0.3)$, the three quantities are
 $1.867 = 1.295 + 0.571$ bits (up to rounding in the last decimal place).
 
-**Proposition (entropy bounds the code length).** *Let $P$ be a
+**Proposition (entropy bounds the code length).** Let $P$ be a
 distribution with $p\_i \gt  0$ for all $i$ (symbols of zero probability need
 no codeword). Every prefix-free binary code satisfies
 $\mathbb{E}[\ell] \geq H\_2(P)$, with equality if and only if
-$p\_i = 2^{-\ell\_i}$ for every $i$. Conversely, the* Shannon code *with
+$p\_i = 2^{-\ell\_i}$ for every $i$. Conversely, the Shannon code with
 lengths $\ell\_i = \lceil \log\_2 (1/p\_i) \rceil$ is prefix-free and satisfies
-$\mathbb{E}[\ell] \lt  H\_2(P) + 1$.*
+$\mathbb{E}[\ell] \lt  H\_2(P) + 1$.
 
 **Proof.** For the lower bound, we compare the code against the probability
 distribution it implicitly defines. Let $Z = \sum\_i 2^{-\ell\_i}$, which
@@ -511,7 +511,7 @@ practical file format adds minor framing overhead, and if the model itself
 is fixed in advance, both sides must already possess it.)
 
 The simplest model that learns on the fly is a counting model. An
-*adaptive order-$m$ model* predicts each character from the $m$ characters
+adaptive order-$m$ model predicts each character from the $m$ characters
 immediately preceding it, its *context* $s$, using
 
 $$
@@ -829,14 +829,14 @@ $$
 
 <a id="eq_mdl-typical-set" name="eq_mdl-typical-set"></a>
 
-**Proposition (AEP).** *Let $X\_1, \ldots, X\_n$ be independent draws from a
+**Proposition (AEP).** Let $X\_1, \ldots, X\_n$ be independent draws from a
 distribution $P$ on a finite alphabet with binary entropy $H$, and let
 $\delta \gt  0$. Then: (i) $P(A\_\delta) \to 1$ as $n \to \infty$; (ii) every
 $x\_{1:n} \in A\_\delta$ satisfies
 $2^{-n(H+\delta)} \lt  P(x\_{1:n}) \lt  2^{-n(H-\delta)}$; and (iii)
 $|A\_\delta| \leq 2^{n(H+\delta)}$, while
 $|A\_\delta| \geq (1-\eta)\\,2^{n(H-\delta)}$ whenever
-$P(A\_\delta) \geq 1-\eta$.*
+$P(A\_\delta) \geq 1-\eta$.
 
 **Proof.** Part (i) is immediate from [Eq. 37.2.8](#eq_mdl-aep), and part (ii)
 simply exponentiates the defining inequality of $A\_\delta$. For part (iii),
@@ -994,10 +994,10 @@ least $2^{H\_{\textrm{rate}}}$. Because $\textrm{CE}$ is measured in nats
 while $H\_{\textrm{rate}}$ in [Eq. 37.2.7](#eq_mdl-entropy_rate) is measured in
 bits, a factor of $\ln 2$ converts between the two.
 
-**Proposition (perplexity floor).** *Let $X\_1, \ldots, X\_n$ be drawn from a
+**Proposition (perplexity floor).** Let $X\_1, \ldots, X\_n$ be drawn from a
 stationary source, let $q$ be any model, and let $\textrm{CE}$ and
 $\textrm{PPL}$ be the empirical loss and perplexity
-[Eq. 37.2.10](#eq_mdl-perplexity-def) on this text under $q$. Then*
+[Eq. 37.2.10](#eq_mdl-perplexity-def) on this text under $q$. Then
 
 $$
 \mathbb{E}[\textrm{CE}] \geq H\_{\textrm{rate}} \ln 2,

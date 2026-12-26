@@ -149,7 +149,7 @@ must state how they sample or weight unobserved pairs.
 ### Recommendation Tasks <a id="recommendation-tasks" name="recommendation-tasks"></a>
 
 The target determines the task. *Rating prediction* estimates a recorded
-explicit score. *Top-$n$ recommendation* ranks a candidate set from implicit
+explicit score. Top-$n$ recommendation ranks a candidate set from implicit
 events. *Next-item recommendation* conditions that ranking on an ordered
 history (Quadrana et al., 2018). *Click-through-rate
 prediction* estimates the click probability of a displayed impression from

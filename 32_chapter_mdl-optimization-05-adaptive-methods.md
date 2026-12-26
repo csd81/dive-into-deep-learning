@@ -309,13 +309,13 @@ In our opening example, $h\_2 = 1000\\, h\_1$, yet Adam crosses the valley as
 if that thousandfold ratio did not exist. The reason is an exact symmetry of
 the update, and it is the central result of this section.
 
-**Proposition (Adam ignores the scale of each coordinate).** *Let
+**Proposition (Adam ignores the scale of each coordinate).** Let
 $\epsilon = 0$ and let $\mathbf{C} = \mathrm{diag}(c\_1, \ldots, c\_d)$ with
 every $c\_i \gt  0$. Suppose two problems have gradients related by
 $\nabla \tilde{f}(\mathbf{x}) = \mathbf{C}\\, \nabla f(\mathbf{x})$ at every
 $\mathbf{x}$. Then Adam with the same $\beta\_1$, $\beta\_2$, step schedule,
 and starting point produces identical iterates on both problems, as long as
-the updates remain defined.*
+the updates remain defined.
 
 In other words, the second problem is the first with coordinate $i$'s
 gradient rescaled by a positive constant $c\_i$. We denote its quantities
@@ -618,8 +618,8 @@ indefinitely. Can that forgetting make even a simple convex problem
 unsolvable? Reddi et al. (2019) showed that it can, using a
 one-dimensional periodic sequence of convex losses.
 
-**Proposition (Adam need not converge).** *Let $C \gt  2$ and consider online
-optimization over $x \in [-1, 1]$ with the periodic losses*
+**Proposition (Adam need not converge).** Let $C \gt  2$ and consider online
+optimization over $x \in [-1, 1]$ with the periodic losses
 
 $$
 f\_t(x) =
@@ -633,12 +633,12 @@ $$
 
 <a id="eq_mdl-opt-reddi" name="eq_mdl-opt-reddi"></a>
 
-*Run Adam without bias correction, with $\beta\_1 = 0$,
+Run Adam without bias correction, with $\beta\_1 = 0$,
 $\beta\_2 = 1/(1 + C^2)$, step sizes $\eta\_t = \eta/\sqrt{t}$ satisfying
 $\eta \lt  \sqrt{1 - \beta\_2}$, and projection of each iterate back onto
 $[-1, 1]$, starting from $x\_1 = 1$. Then $x\_t \gt  0$ for every $t$ and
 $x\_{3k+1} = 1$ for every $k \ge 0$. Each three-step period adds at least
-$2C - 4 \gt  0$ to the regret, so the average regret never tends to zero.*
+$2C - 4 \gt  0$ to the regret, so the average regret never tends to zero.
 (Reddi et al., 2019)
 
 Here, projection onto $[-1, 1]$ is simply clipping
@@ -832,7 +832,7 @@ The pure-noise experiment has no stationary point because its gradients
 never settle. With exact gradients, however, an optimizer can come to rest,
 and at a fixed point $\lambda$ takes on a surprisingly different meaning.
 
-**Proposition (fixed points of coupled and decoupled decay).** *Let the
+**Proposition (fixed points of coupled and decoupled decay).** Let the
 gradient $\mathbf{g}(\mathbf{w}) = \nabla\ell(\mathbf{w})$ of a loss $\ell$
 be exact (noiseless), let $\epsilon \gt  0$, and call $\mathbf{w}$ a fixed
 point of an update if the update vanishes there once the moment estimates
@@ -840,7 +840,7 @@ have settled. (a) Adam on $\ell + \tfrac{\lambda}{2}\\|\mathbf{w}\\|^2$ has a
 fixed point at $\mathbf{w}$ if and only if
 $\nabla\ell(\mathbf{w}) + \lambda\mathbf{w} = \mathbf{0}$, the same
 stationary point as SGD on the penalized loss. (b) AdamW has a fixed point
-at $\mathbf{w}$ if and only if, for every coordinate $i$,*
+at $\mathbf{w}$ if and only if, for every coordinate $i$,
 
 $$
 \lambda\\, w\_i \bigl(|g\_i| + \epsilon\bigr) = -g\_i ,
@@ -851,10 +851,10 @@ $$
 
 <a id="eq_mdl-opt-adamw-fixed-point" name="eq_mdl-opt-adamw-fixed-point"></a>
 
-*Every fixed point of AdamW therefore lies strictly inside the box
+Every fixed point of AdamW therefore lies strictly inside the box
 $|w\_i| \lt  1/\lambda$, and as $\epsilon \to 0$ the condition reduces to a
 dichotomy: either $g\_i = 0$, or $|w\_i| = 1/\lambda$ with $w\_i$ opposite in
-sign to $g\_i$.*
+sign to $g\_i$.
 
 **Proof.** At a fixed point, the vector $\mathbf{u}$ fed into the moment
 averages is constant, so $\hat{\mathbf{m}}\_t \to \mathbf{u}$ and

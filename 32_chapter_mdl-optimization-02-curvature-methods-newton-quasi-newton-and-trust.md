@@ -136,11 +136,11 @@ little more than the fundamental theorem of calculus. Let
 $\mathbf{e}\_k = \mathbf{x}\_k - \mathbf{x}^\star$ denote the error at
 iteration $k$.
 
-**Proposition (quadratic convergence).** *Let $\nabla f(\mathbf{x}^\star) = \mathbf{0}$,
+**Proposition (quadratic convergence).** Let $\nabla f(\mathbf{x}^\star) = \mathbf{0}$,
 and suppose that on a ball around $\mathbf{x}^\star$ the Hessian satisfies
 $\nabla^2 f(\mathbf{x}) \succeq \mu\mathbf{I}$ and
 $\\|\nabla^2 f(\mathbf{x}) - \nabla^2 f(\mathbf{y})\\| \le L\_2\\|\mathbf{x} - \mathbf{y}\\|$.
-If $\mathbf{x}\_k$ lies in the ball, then*
+If $\mathbf{x}\_k$ lies in the ball, then
 
 $$
 \\|\mathbf{e}\_{k+1}\\| \\;\le\\; \frac{L\_2}{2\mu}\\, \\|\mathbf{e}\_k\\|^2.
@@ -520,9 +520,9 @@ exists even when $\mathbf{B}\_k$ has negative eigenvalues, because any
 continuous function achieves a minimum on a compact set. Better still, the
 exact solutions of this constrained problem have a clean characterization.
 
-**Proposition (solution of the subproblem).** *A step $\mathbf{p}$ with
+**Proposition (solution of the subproblem).** A step $\mathbf{p}$ with
 $\\|\mathbf{p}\\| \le \Delta$ solves [Eq. 35.2.6](#eq_mdl-opt-trust-region) if and only
-if there is a $\tau \ge 0$ with*
+if there is a $\tau \ge 0$ with
 
 $$
 (\mathbf{B} + \tau\mathbf{I})\\,\mathbf{p} = -\mathbf{g},
@@ -1002,8 +1002,8 @@ basins on the double well.
 
 <a id="fig_mdl-opt-local-equals-global" name="fig_mdl-opt-local-equals-global"></a>
 
-**Proposition (local minima are global).** *If $f$ is convex on a convex set
-$C$, every local minimizer of $f$ on $C$ is a global minimizer.*
+**Proposition (local minima are global).** If $f$ is convex on a convex set
+$C$, every local minimizer of $f$ on $C$ is a global minimizer.
 
 **Proof.** Let $\mathbf{x}^\star$ be a local minimizer and let
 $\mathbf{y} \in C$ be any other point. For sufficiently small $\theta \gt  0$, the
@@ -1145,14 +1145,14 @@ remembering: applying the tangent bound at the *intermediate* point of a chord
 makes the gradient terms cancel—the same trick we will use to prove Jensen's
 inequality.
 
-**Proposition (the three characterizations agree).** *Let $f$ be
+**Proposition (the three characterizations agree).** Let $f$ be
 differentiable on an open convex domain $C$. Then the chord condition
 [Eq. 35.3.2](#eq_mdl-opt-chord) and the first-order condition
 [Eq. 35.3.3](#eq_mdl-opt-first-order) are equivalent. If $f$ is twice
 differentiable, both are equivalent to $\nabla^2 f(\mathbf{x}) \succeq 0$ on
-$C$.*
+$C$.
 
-**Proof.** *(Chord $\Rightarrow$ first-order.)* Fix $\mathbf{x}, \mathbf{y} \in C$
+**Proof.** (Chord $\Rightarrow$ first-order.) Fix $\mathbf{x}, \mathbf{y} \in C$
 and $\theta \in (0, 1]$. Apply the chord inequality at the intermediate point
 $\mathbf{x} + \theta(\mathbf{y} - \mathbf{x})$, subtract $f(\mathbf{x})$ from
 both sides, and divide by $\theta$:
@@ -1166,7 +1166,7 @@ Letting $\theta \downarrow 0$, the left side approaches the directional
 derivative $\nabla f(\mathbf{x})^\top(\mathbf{y} - \mathbf{x})$, yielding
 [Eq. 35.3.3](#eq_mdl-opt-first-order).
 
-*(First-order $\Rightarrow$ chord.)* Set
+(First-order $\Rightarrow$ chord.) Set
 $\mathbf{z} = \theta\mathbf{x} + (1-\theta)\mathbf{y}$ and apply the tangent
 lower bound at $\mathbf{z}$ twice, once toward each endpoint:
 
@@ -1181,7 +1181,7 @@ The linear terms combine to
 $\nabla f(\mathbf{z})^\top(\theta\mathbf{x} + (1-\theta)\mathbf{y} - \mathbf{z}) = 0$,
 leaving [Eq. 35.3.2](#eq_mdl-opt-chord).
 
-*(Second-order $\Rightarrow$ first-order.)* Restrict $f$ to the line segment
+(Second-order $\Rightarrow$ first-order.) Restrict $f$ to the line segment
 between $\mathbf{x}$ and $\mathbf{y}$ by defining
 $g(t) = f(\mathbf{x} + t(\mathbf{y} - \mathbf{x}))$. Its second derivative is
 $g''(t) = (\mathbf{y} - \mathbf{x})^\top \nabla^2 f(\mathbf{x} + t(\mathbf{y} - \mathbf{x}))\\,(\mathbf{y} - \mathbf{x}) \ge 0$.
@@ -1190,7 +1190,7 @@ By Taylor's theorem with the Lagrange remainder
 $g(1) = g(0) + g'(0) + \tfrac12 g''(\tau)$ for some $\tau \in (0, 1)$. Dropping
 the nonnegative remainder yields [Eq. 35.3.3](#eq_mdl-opt-first-order).
 
-*(First-order $\Rightarrow$ second-order.)* Suppose for contradiction that
+(First-order $\Rightarrow$ second-order.) Suppose for contradiction that
 $\mathbf{v}^\top \nabla^2 f(\mathbf{x})\\, \mathbf{v} \lt  0$ for some
 $\mathbf{x} \in C$ and direction $\mathbf{v}$. Expanding $f$ along $\mathbf{v}$
 gives

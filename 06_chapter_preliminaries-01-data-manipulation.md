@@ -695,7 +695,7 @@ Real-world tabular datasets almost always arrive with missing values, categorica
     *Adapted from Kaggle Learn, [Intermediate Machine Learning](https://www.kaggle.com/learn/intermediate-machine-learning), Exercise 3.*
 
 1. [code] **Quantifying data leakage.** In the main text, we imputed missing `NumRooms` entries and standardized `NumRooms` and `Area` using the sample mean and standard deviation computed across all $10$ rows. Now partition `data` into a training set consisting of the first $8$ rows (`data.iloc[:8]`) and a test set consisting of the final $2$ rows (`data.iloc[8:]`).
-    1. Re-run the preprocessing pipeline so that the imputation mean and the standardization parameters ($\mu$ and $\sigma$) are computed *exclusively on the $8$ training rows*, and then use those training parameters unchanged to impute and standardize both the training split and the test split. Compare the resulting standardized test rows against the values obtained when $\mu$ and $\sigma$ were computed from all $10$ rows.
+    1. Re-run the preprocessing pipeline so that the imputation mean and the standardization parameters ($\mu$ and $\sigma$) are computed exclusively on the $8$ training rows, and then use those training parameters unchanged to impute and standardize both the training split and the test split. Compare the resulting standardized test rows against the values obtained when $\mu$ and $\sigma$ were computed from all $10$ rows.
     1. Explain precisely what information about the held-out test homes leaked into the training features under the whole-table recipe.
     1. Suppose a categorical or numerical feature happens to take a constant value across all training rows (so its training standard deviation is $\sigma = 0$), but varies on the test rows. What does the training-only standardization formula $(x - \mu)/\sigma$ produce on the training and test splits, and how should a robust preprocessing pipeline handle zero-variance features?
 
@@ -991,7 +991,7 @@ The result holds three $2 \times 4$ products, one per matrix in the stack, and `
 
 #### Euclidean Length and Angle <a id="euclidean-length-and-angle" name="euclidean-length-and-angle"></a>
 
-The *$\ell\_2$ norm* (or *Euclidean norm*) of $\mathbf{x} \in \mathbb{R}^n$ is
+The $\ell\_2$ norm (or *Euclidean norm*) of $\mathbf{x} \in \mathbb{R}^n$ is
 
 $$\\|\mathbf{x}\\|\_2 = \sqrt{\mathbf{x}^\top \mathbf{x}} = \sqrt{\sum\_{i=1}^n x\_i^2},$$
 
@@ -1036,7 +1036,7 @@ cosine(x, y), cosine(2 * x, y), torch.acos(cosine(x, y))
 
 #### The $\ell\_1$, $\ell\_p$, and Frobenius Norms <a id="the-1-p-and-frobenius-norms" name="the-1-p-and-frobenius-norms"></a>
 
-The *$\ell\_1$ norm* (or *Manhattan distance*) sums the absolute values of the components (Figure: The $\ell\_2$ norm of $\mathbf{x}$ is the length of the straight path…):
+The $\ell\_1$ norm (or *Manhattan distance*) sums the absolute values of the components (Figure: The $\ell\_2$ norm of $\mathbf{x}$ is the length of the straight path…):
 
 $$\\|\mathbf{x}\\|\_1 = \sum\_{i=1}^n |x\_i|.$$
 
@@ -1051,7 +1051,7 @@ x = torch.tensor([3.0, -4.0])
 torch.linalg.vector_norm(x), torch.abs(x).sum()
 ```
 
-Because $\ell\_2$ squares components while $\ell\_1$ does not, $\ell\_1$ loss is more robust to large outlier errors, and $\ell\_1$ weight penalties drive weights to exact zero (sparsity). Both belong to the family of *$\ell\_p$ norms* $\\|\mathbf{x}\\|\_p = (\sum\_{i=1}^n |x\_i|^p)^{1/p}$ ($p \geq 1$), with $\\|\mathbf{x}\\|\_\infty = \max\_i |x\_i|$ as $p \to \infty$. Any valid norm satisfies (i) absolute homogeneity $\\|\alpha\mathbf{x}\\| = |\alpha|\\|\mathbf{x}\\|$, (ii) the triangle inequality $\\|\mathbf{x} + \mathbf{y}\\| \leq \\|\mathbf{x}\\| + \\|\mathbf{y}\\|$, and (iii) positive definiteness ($\\|\mathbf{x}\\| \gt  0$ for $\mathbf{x} \neq \mathbf{0}$).
+Because $\ell\_2$ squares components while $\ell\_1$ does not, $\ell\_1$ loss is more robust to large outlier errors, and $\ell\_1$ weight penalties drive weights to exact zero (sparsity). Both belong to the family of $\ell\_p$ norms $\\|\mathbf{x}\\|\_p = (\sum\_{i=1}^n |x\_i|^p)^{1/p}$ ($p \geq 1$), with $\\|\mathbf{x}\\|\_\infty = \max\_i |x\_i|$ as $p \to \infty$. Any valid norm satisfies (i) absolute homogeneity $\\|\alpha\mathbf{x}\\| = |\alpha|\\|\mathbf{x}\\|$, (ii) the triangle inequality $\\|\mathbf{x} + \mathbf{y}\\| \leq \\|\mathbf{x}\\| + \\|\mathbf{y}\\|$, and (iii) positive definiteness ($\\|\mathbf{x}\\| \gt  0$ for $\mathbf{x} \neq \mathbf{0}$).
 
 For an $m \times n$ matrix $\mathbf{A}$, the *Frobenius norm* computes the $\ell\_2$ norm of its $mn$ entries:
 
@@ -1168,7 +1168,7 @@ Linear algebra expresses whole-minibatch models compactly: stacking $256$ flatte
     1. When $\mathbf{X}$ and $\mathbf{Y}$ each contain $10{,}000$ vectors in $\mathbb{R}^{128}$, how many intermediate floating-point numbers must the 3D-broadcasting method allocate compared with the matrix-product method? Which method should you use at scale?
     1. Explain why floating-point rounding in $\\|\mathbf{x}\_i\\|\_2^2 + \\|\mathbf{y}\_j\\|\_2^2 - 2\mathbf{x}\_i^\top\mathbf{y}\_j$ can occasionally produce tiny negative numbers (such as $-10^{-7}$) when $\mathbf{x}\_i = \mathbf{y}\_j$, and show how to clamp the output before taking a square root.
 
-    *Adapted from Stanford CS231n, [Assignment 1](https://cs231n.github.io/assignments2026/assignment1/) ($k$-nearest-neighbor distances), and fast.ai, [Deep Learning from the Foundations](https://github.com/fastai/course-v3/blob/master/files/dl-2019/notes/notes-2-8.md), Lesson 8.*
+    Adapted from Stanford CS231n, [Assignment 1](https://cs231n.github.io/assignments2026/assignment1/) ($k$-nearest-neighbor distances), and fast.ai, [Deep Learning from the Foundations](https://github.com/fastai/course-v3/blob/master/files/dl-2019/notes/notes-2-8.md), Lesson 8.
 
 1. [code] **Power iteration and convergence rate.** ● Implement normalized power iteration, repeatedly updating $\mathbf{v}\_{k+1} = \mathbf{A}\mathbf{v}\_k / \\|\mathbf{A}\mathbf{v}\_k\\|\_2$ from a random unit vector $\mathbf{v}\_0$, on the $3 \times 3$ symmetric matrix
 

@@ -257,8 +257,8 @@ some of its data and never reaches some of the windows it was meant to see.
 Each of these runs trains all the same, and each reports a loss.
 
 The remedy is one requirement, which this section turns into code and into
-tests: *the batch at step $t$ is a function of the files, the seed and $t$,
-and of nothing else.* It must not depend on how often the run was restarted
+tests: the batch at step $t$ is a function of the files, the seed and $t$,
+and of nothing else. It must not depend on how often the run was restarted
 or on how many GPUs share the work. The requirement has a second half, which
 concerns what is computed from the batch: neither the model's output for a
 document nor the loss of the step may depend on how the batch was packed or

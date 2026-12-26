@@ -261,9 +261,9 @@ and the overall variance should split into the spread within strips plus the
 spread between them. Both statements hold, and the second turns out to be
 especially useful.
 
-**Proposition (laws of total expectation and variance).** *Let $X,Y$ have a
+**Proposition (laws of total expectation and variance).** Let $X,Y$ have a
 joint density, and let $X$ have finite variance (for discrete pairs, the same
-identities hold with integrals replaced by sums). Then*
+identities hold with integrals replaced by sums). Then
 
 $$
 \begin{aligned}
@@ -325,8 +325,8 @@ to groups under the name analysis of variance. As we now show, the same
 decomposition also settles our regression question.
 
 **Proposition (the conditional mean is the best squared-error predictor).**
-*Let $X$ have finite variance, and let $h$ be any function with
-$\mathbb{E}[h(Y)^2]\lt \infty$. Then*
+Let $X$ have finite variance, and let $h$ be any function with
+$\mathbb{E}[h(Y)^2]\lt \infty$. Then
 
 $$
 \mathbb{E}\bigl[(X-h(Y))^2\bigr]
@@ -564,10 +564,10 @@ $$\rho(X, Y) = \frac{\textrm{Cov}(X, Y)}{\sigma\_{X}\sigma\_{Y}}.$$
 [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob) stated that $\rho$ always lies between $-1$ and $1$. Let us
 prove that bound and see exactly when equality holds.
 
-**Proposition (correlation bound).** *For any $X,Y$ with finite, nonzero
+**Proposition (correlation bound).** For any $X,Y$ with finite, nonzero
 variances, $-1\le\rho(X,Y)\le 1$. Equality holds if and only if $Y=cX+d$ with
 probability one for constants $c\ne0$ and $d$, with $\rho=1$ when $c\gt 0$ and
-$\rho=-1$ when $c\lt 0$.*
+$\rho=-1$ when $c\lt 0$.
 
 **Proof.** A variance is never negative, so $\textrm{Var}(tX+Y)\ge 0$ for every
 real $t$. Applying the variance-of-a-sum rule and the affine scaling rule turns
@@ -689,11 +689,11 @@ strips for $Y=e^X$.
 
 <a id="fig_mdl-prob-change-of-variables" name="fig_mdl-prob-change-of-variables"></a>
 
-**Proposition (change of variables in one dimension).** *Let $X$ have a
+**Proposition (change of variables in one dimension).** Let $X$ have a
 density $p\_X$ that is continuous on an open interval $I$ with $P(X\in I)=1$,
 and let $g:I\to\mathbb{R}$ be continuously differentiable with $g'\ne0$ on
 $I$, so that $g$ is strictly monotone and one-to-one. Then $Y=g(X)$ has the
-density*
+density
 
 $$
 p\_Y(y) = p\_X\\!\big(g^{-1}(y)\big)\\,\left|\frac{d g^{-1}}{dy}(y)\right|
@@ -703,7 +703,7 @@ $$
 
 <a id="eq_mdl-cov_density_1d" name="eq_mdl-cov_density_1d"></a>
 
-*on the interval $g(I)$, and $0$ outside it.*
+on the interval $g(I)$, and $0$ outside it.
 
 **Proof.** Suppose first that $g$ is increasing. Then $g(X)\le y$ holds
 precisely when $X\le g^{-1}(y)$, so the c.d.f.s satisfy $F\_Y(y)=F\_X(g^{-1}(y))$

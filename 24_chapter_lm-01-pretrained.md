@@ -5053,7 +5053,7 @@ Brown (2020) showed with GPT-3 that a model pretrained on enough
 text performs a task it was never trained for when a few solved examples,
 called *demonstrations*, precede the query. No weight changes. Acquiring a task
 from the context is called *in-context learning* (ICL). A prompt with $k$
-demonstrations is a *$k$-shot* prompt, and one with none is *zero-shot*.
+demonstrations is a $k$-shot prompt, and one with none is *zero-shot*.
 
 Every score in the rest of this part is measured through a prompt, so the
 5-shot accuracy on a model card belongs to a model and a prompt together. If
@@ -14771,7 +14771,7 @@ is not. For $\mathbf{x} = 3 \mathbf{w}\_1$ and $\lambda = 1$ the code is 2,
 and the reconstruction $2 \mathbf{w}\_1$ misses the input by 1, although the
 dictionary holds the direction of the input exactly.
 
-*Top-$k$* autoencoders (Gao et al., 2025) do without
+Top-$k$ autoencoders (Gao et al., 2025) do without
 the penalty. The encoder keeps the $k$ largest entries of $\mathbf{y}$ and
 sets all others to zero. Sparsity is then a setting, at most $k$ active
 features at every position, and nothing shrinks: the top-1 code of

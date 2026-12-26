@@ -323,8 +323,8 @@ def ksg_mi(x, y, m=5):
 Because every summand in [Eq. 37.7.1](#eq_mdl-ksg) depends solely on neighbor counts,
 counting alone places a hard ceiling on what KSG can report.
 
-**Proposition (sample-size ceiling of KSG).** *For any sample of $n$ points
-in which no two joint distances from the same point are equal,*
+**Proposition (sample-size ceiling of KSG).** For any sample of $n$ points
+in which no two joint distances from the same point are equal,
 
 $$\hat{I}\_{\textrm{KSG}} \leq \psi(n) - \psi(m),$$
 
@@ -332,7 +332,7 @@ $$\hat{I}\_{\textrm{KSG}} \leq \psi(n) - \psi(m),$$
 
 <a id="eq_mdl-ksg-ceiling" name="eq_mdl-ksg-ceiling"></a>
 
-*with equality when $Y = X$.*
+with equality when $Y = X$.
 
 **Proof.** Without distance ties, exactly $m - 1$ samples lie strictly closer
 to point $i$ than its $m$-th neighbor. Since the joint Chebyshev distance is
@@ -522,8 +522,8 @@ proof relies on a single tool, Gibbs' inequality
 The simplest variational bound replaces the unknown posterior $p(x \mid y)$ with
 a tractable model $q(x \mid y)$.
 
-**Proposition (Barber–Agakov bound).** *For any conditional density
-$q(x \mid y)$,*
+**Proposition (Barber–Agakov bound).** For any conditional density
+$q(x \mid y)$,
 
 $$I(X; Y) \geq H(X) + \mathbb{E}\_{(x,y) \sim P\_{X,Y}}\left[\log q(x \mid y)\right],$$
 
@@ -531,8 +531,8 @@ $$I(X; Y) \geq H(X) + \mathbb{E}\_{(x,y) \sim P\_{X,Y}}\left[\log q(x \mid y)\ri
 
 <a id="eq_mdl-ba_bound" name="eq_mdl-ba_bound"></a>
 
-*with equality if and only if $q(x \mid y) = p(x \mid y)$. For continuous
-$X$, the differential entropy $h(X)$ replaces $H(X)$.*
+with equality if and only if $q(x \mid y) = p(x \mid y)$. For continuous
+$X$, the differential entropy $h(X)$ replaces $H(X)$.
 
 **Proof.** Starting from $I(X; Y) = H(X) - H(X \mid Y)$, we subtract the
 right-hand side of [Eq. 37.7.3](#eq_mdl-ba_bound):
@@ -595,9 +595,9 @@ immediately bounds $I(X; Y)$. The Donsker–Varadhan bound achieves this using a
 arbitrary scoring function $T$, called a *critic* (as in
 [The Fenchel Conjugate and the Critic Bound](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-gan-dual)), with no normalization constraint whatsoever.
 
-**Proposition (Donsker–Varadhan bound).** *For distributions $P$ and $Q$ and
+**Proposition (Donsker–Varadhan bound).** For distributions $P$ and $Q$ and
 any function $T$ for which $\mathbb{E}\_P[T]$ is defined and
-$\mathbb{E}\_Q[e^T] \lt  \infty$,*
+$\mathbb{E}\_Q[e^T] \lt  \infty$,
 
 $$D\_{\textrm{KL}}(P \\| Q) \geq \mathbb{E}\_P[T] - \log \mathbb{E}\_Q\left[e^{T}\right],$$
 
@@ -605,10 +605,10 @@ $$D\_{\textrm{KL}}(P \\| Q) \geq \mathbb{E}\_P[T] - \log \mathbb{E}\_Q\left[e^{T
 
 <a id="eq_mdl-dv_bound" name="eq_mdl-dv_bound"></a>
 
-*with equality if and only if $T = \log \frac{dP}{dQ} + c$ for some constant
+with equality if and only if $T = \log \frac{dP}{dQ} + c$ for some constant
 $c$. When $P \ll Q$ and the divergence is finite, the supremum over $T$
 attains $D\_{\textrm{KL}}(P \\| Q)$, giving the Donsker–Varadhan
-representation of KL divergence* (Donsker & Varadhan, 1983).
+representation of KL divergence (Donsker & Varadhan, 1983).
 
 **Proof.** If $P$ is not absolutely continuous with respect to $Q$, the
 left-hand side is infinite and the inequality is trivial. Otherwise, use the
@@ -743,8 +743,8 @@ The following proposition confirms that minimizing the InfoNCE loss certifies a
 lower bound on mutual information, and shows where the $\log N$ ceiling comes
 from (Poole et al., 2019).
 
-**Proposition (InfoNCE bound).** *For any measurable critic $T$ and any
-$N \geq 1$,*
+**Proposition (InfoNCE bound).** For any measurable critic $T$ and any
+$N \geq 1$,
 
 $$I(X; Y) \geq \log N - \mathcal{L}\_{\textrm{NCE}}.$$
 
@@ -752,7 +752,7 @@ $$I(X; Y) \geq \log N - \mathcal{L}\_{\textrm{NCE}}.$$
 
 <a id="eq_mdl-infonce_bound" name="eq_mdl-infonce_bound"></a>
 
-*Moreover, the right-hand side is at most $\log N$.*
+Moreover, the right-hand side is at most $\log N$.
 
 **Proof.** Label the candidates $y\_1 = y^+, y\_2, \ldots, y\_N$ and collect them
 into a single random bag $V = (Y\_1, \ldots, Y\_N)$, where the negatives

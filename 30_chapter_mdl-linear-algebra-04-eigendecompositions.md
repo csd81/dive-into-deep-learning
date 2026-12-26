@@ -335,8 +335,8 @@ $$
 which in particular gives $\det(\mathbf B^{-1})=1/\det\mathbf B$ from
 $\mathbf B\mathbf B^{-1}=\mathbf I$.
 
-**Proposition (similar matrices share the characteristic polynomial).** *For
-every square $\mathbf A$ and every invertible $\mathbf B$,*
+**Proposition (similar matrices share the characteristic polynomial).** For
+every square $\mathbf A$ and every invertible $\mathbf B$,
 
 $$
 \det(\mathbf B\mathbf A\mathbf B^{-1}-\lambda\mathbf I)=\det(\mathbf A-\lambda\mathbf I).
@@ -433,9 +433,9 @@ independent eigenvectors. That was no coincidence: distinct eigenvalues always
 produce independent eigenvectors.
 
 **Proposition (distinct eigenvalues give independent eigenvectors).**
-*Eigenvectors belonging to distinct eigenvalues are linearly independent. In
+Eigenvectors belonging to distinct eigenvalues are linearly independent. In
 particular, any $n\times n$ matrix with $n$ distinct eigenvalues is
-diagonalizable.*
+diagonalizable.
 
 **Proof.** Suppose, for the sake of contradiction, that some eigenvectors
 $\mathbf{v}\_1,\ldots,\mathbf{v}\_m$ with distinct eigenvalues
@@ -466,8 +466,8 @@ its *algebraic multiplicity* $a(\lambda)$. The dimension of its eigenspace—the
 number of linearly independent eigenvectors it contributes—is its *geometric
 multiplicity* $g(\lambda)$.
 
-**Proposition.** *For every eigenvalue $\lambda$ of a square matrix,
-$1\le g(\lambda)\le a(\lambda)$.*
+**Proposition.** For every eigenvalue $\lambda$ of a square matrix,
+$1\le g(\lambda)\le a(\lambda)$.
 
 **Proof.** Because $\mathbf A-\lambda\mathbf I$ is singular, its null space is
 nontrivial, which gives $g\ge1$. For the upper bound, pick a basis
@@ -499,9 +499,9 @@ eigenvalue; each group is either zero or an eigenvector, and the proposition on
 distinct eigenvalues forces every group to vanish. A matrix therefore possesses
 at most $\sum\_\lambda g(\lambda)$ linearly independent eigenvectors. Over
 $\mathbb C$, the algebraic multiplicities sum to $n$ and $g(\lambda)\le a(\lambda)$
-for every $\lambda$, which gives a crisp criterion: *the eigenvectors of
+for every $\lambda$, which gives a crisp criterion: the eigenvectors of
 $\mathbf A$ span $\mathbb C^n$ if and only if $g(\lambda)=a(\lambda)$ for every
-complex eigenvalue $\lambda$*.
+complex eigenvalue $\lambda$.
 
 For a real matrix to have a basis of *real* eigenvectors, all of its
 eigenvalues must also be real. The $90^\circ$ rotation
@@ -777,8 +777,8 @@ spectral theorem guarantees that this holds for *every* real symmetric matrix.
 It is the central theorem of this chapter: positive definiteness, the Rayleigh
 quotient, and all of [Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank) rest on it.
 
-**Theorem (spectral theorem).** *Every real symmetric matrix $\mathbf{A}$ has
-real eigenvalues and an orthonormal basis of real eigenvectors. Equivalently,*
+**Theorem (spectral theorem).** Every real symmetric matrix $\mathbf{A}$ has
+real eigenvalues and an orthonormal basis of real eigenvectors. Equivalently,
 
 $$
 \mathbf{A} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^\top ,
@@ -788,8 +788,8 @@ $$
 
 <a id="eq_mdl-spectral" name="eq_mdl-spectral"></a>
 
-*where $\boldsymbol{\Lambda}=\mathrm{diag}(\lambda\_1,\ldots,\lambda\_n)$
-is real and $\mathbf{V}$ is orthogonal.*
+where $\boldsymbol{\Lambda}=\mathrm{diag}(\lambda\_1,\ldots,\lambda\_n)$
+is real and $\mathbf{V}$ is orthogonal.
 
 We prove this in three steps: first, every eigenvalue is real; second,
 eigenvectors for distinct eigenvalues are orthogonal; third, a full orthonormal
@@ -903,7 +903,7 @@ neither PD nor PSD because $\mathbf e\_2$ gives $-1$. Completing the square by
 hand quickly becomes impractical in higher dimensions, but the eigenvalues
 settle the question cleanly for any symmetric matrix.
 
-**Proposition (definiteness from eigenvalues).** *For symmetric $\mathbf{A}$,*
+**Proposition (definiteness from eigenvalues).** For symmetric $\mathbf{A}$,
 
 $$
 \mathbf{A}\succeq0 \iff \lambda\_i\ge0\ \textrm{for all } i,
@@ -1021,8 +1021,8 @@ $\mathbf{x}$ is an eigenvector, $R(\mathbf{x})$ equals its eigenvalue.
 Throughout this subsection we order the eigenvalues by their signed values,
 $\lambda\_1\ge\cdots\ge\lambda\_n$, rather than by magnitude.
 
-**Proposition (Rayleigh).** *For symmetric $\mathbf{A}$ with eigenvalues
-$\lambda\_1\ge\cdots\ge\lambda\_n$,*
+**Proposition (Rayleigh).** For symmetric $\mathbf{A}$ with eigenvalues
+$\lambda\_1\ge\cdots\ge\lambda\_n$,
 
 $$
 \lambda\_1 = \max\_{\mathbf{x}\neq\mathbf 0} R(\mathbf{x}),

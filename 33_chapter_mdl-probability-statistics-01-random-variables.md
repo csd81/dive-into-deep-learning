@@ -273,8 +273,8 @@ When a density exists, the c.d.f. and the density carry the same information:
 integrating $p$ produces $F$, and differentiating $F$ recovers $p$. This
 brings back our opening limit of shrinking bins, now established as a theorem.
 
-**Proposition (density is the derivative of the c.d.f.).** *If $X$ has a
-density $p$ that is continuous at $x$, then $F$ is differentiable at $x$ and*
+**Proposition (density is the derivative of the c.d.f.).** If $X$ has a
+density $p$ that is continuous at $x$, then $F$ is differentiable at $x$ and
 
 $$
 F'(x) = p(x).
@@ -284,8 +284,8 @@ $$
 
 <a id="eq_mdl-cdf_deriv" name="eq_mdl-cdf_deriv"></a>
 
-*In particular, the probability per unit length
-$P(x\le X\lt x+\epsilon)/\epsilon$ tends to $p(x)$ as $\epsilon\downarrow0$.*
+In particular, the probability per unit length
+$P(x\le X\lt x+\epsilon)/\epsilon$ tends to $p(x)$ as $\epsilon\downarrow0$.
 
 **Proof.** By [Eq. 36.1.3](#eq_mdl-cdf_def), $F$ is the area-so-far function of $p$.
 The fundamental theorem of calculus says that the derivative of an area-so-far
@@ -314,7 +314,7 @@ continuous distribution, we need a way to turn those uniform draws into
 samples from our target distribution.
 
 Our building block is the simplest density of all. A random variable $U$ is
-*uniform on $[0,1]$* if its density is $1$ on $[0,1]$ and $0$ elsewhere. Every
+uniform on $[0,1]$ if its density is $1$ on $[0,1]$ and $0$ elsewhere. Every
 subinterval of $[0,1]$ then has probability equal to its length, and the
 c.d.f. is simply $F\_U(u)=u$ for $0\le u\le 1$.
 
@@ -331,9 +331,9 @@ three quarters of the board lies beyond $0.5$.
 
 Remarkably, the quantile function is also a universal sampler.
 
-**Proposition (inverse-transform sampling).** *Let $F$ be a continuous c.d.f.
+**Proposition (inverse-transform sampling).** Let $F$ be a continuous c.d.f.
 that is strictly increasing on the interval $I$ where $0\lt F\lt 1$, and let
-$U$ be uniform on $[0,1]$. Then $X=F^{-1}(U)$ has c.d.f. $F$.*
+$U$ be uniform on $[0,1]$. Then $X=F^{-1}(U)$ has c.d.f. $F$.
 
 **Proof.** With probability one, $U$ lies in $(0,1)$, so $X$ is defined and
 lies in $I$. For $x$ in $I$, the events $F^{-1}(U)\le x$ and $U\le F(x)$
@@ -448,8 +448,8 @@ pull the average downward more than they shift the middle value.
 The property of expectation we use most often is linearity. We relied on it in
 [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob); here we prove it.
 
-**Proposition (linearity of expectation).** *For random variables $X,Y$ whose
-means exist and constants $c,d$,*
+**Proposition (linearity of expectation).** For random variables $X,Y$ whose
+means exist and constants $c,d$,
 
 $$
 \mathbb{E}[cX+d]=c\\,\mathbb{E}[X]+d,
@@ -584,8 +584,8 @@ The first bound uses only the mean and applies to any non-negative random
 variable. Its proof takes a single line, yet nearly every tail bound in this
 chapter comes from applying it to a well-chosen function of the variable.
 
-**Proposition (Markov's inequality).** *If $X\ge 0$ has a mean and $t\gt 0$,
-then*
+**Proposition (Markov's inequality).** If $X\ge 0$ has a mean and $t\gt 0$,
+then
 
 $$
 P(X \ge t) \le \frac{\mathbb{E}[X]}{t}.
@@ -619,8 +619,8 @@ Applying it to the squared deviation $(X-\mu\_X)^2$, whose mean is the
 variance, bounds both tails at once. This result is due to Bienaymé and
 Chebyshev (Chebyshev, 1867).
 
-**Proposition (Chebyshev's inequality).** *For any $X$ with finite, nonzero
-variance and any $\alpha\gt 0$,*
+**Proposition (Chebyshev's inequality).** For any $X$ with finite, nonzero
+variance and any $\alpha\gt 0$,
 
 $$P\bigl(|X - \mu\_X| \ge \alpha\sigma\_X\bigr) \le \frac{1}{\alpha^2}.$$
 

@@ -4868,9 +4868,9 @@ The collapse is the extreme of anisotropy, and the loss rejects it. More
 generally, a shared direction caps how far uniformity can fall, and the
 proof takes one line.
 
-**Proposition.** *For unit vectors drawn from one distribution, with
+**Proposition.** For unit vectors drawn from one distribution, with
 anisotropy $a$ (the mean cosine between two independent draws), the
-uniformity $\mathcal{U}\_t$ is at least $-2t(1 - a)$ for every $t \gt  0$.*
+uniformity $\mathcal{U}\_t$ is at least $-2t(1 - a)$ for every $t \gt  0$.
 
 **Proof.** The logarithm is concave, so $\log \mathbb{E}\\, e^{X} \geq
 \mathbb{E}\\, X$ by Jensen's inequality. Take $X = -t\\|\mathbf{z} -

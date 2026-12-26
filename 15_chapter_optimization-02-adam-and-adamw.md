@@ -71,7 +71,7 @@ $$
 
 <a id="eq_rmsprop" name="eq_rmsprop"></a>
 
-*(Note: following standard optimization notation, $\mathbf{v}\_t$ here denotes the second-moment squared-gradient average rather than the velocity vector of [Section 9.4](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_momentum).)* By forgetting ancient gradients, RMSProp maintains a non-vanishing step size even from a moderate learning rate $\eta = 0.4$:
+(Note: following standard optimization notation, $\mathbf{v}\_t$ here denotes the second-moment squared-gradient average rather than the velocity vector of [Section 9.4](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_momentum).) By forgetting ancient gradients, RMSProp maintains a non-vanishing step size even from a moderate learning rate $\eta = 0.4$:
 
 <a id="adam-rmsprop-forgetting-on-purpose-1" name="adam-rmsprop-forgetting-on-purpose-1"></a>
 

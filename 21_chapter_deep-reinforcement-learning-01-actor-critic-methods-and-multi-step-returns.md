@@ -892,7 +892,7 @@ $$\bar{L}(\theta) = \frac{1}{1-\gamma} \sum\_s d^{\pi\_{\theta\_{\textrm{old}}}}
 
 of which $\hat{L}$ is the sampled estimate, without the factor $\gamma^t$. Since the old policy's advantage averages to zero at every state, $\bar{L}(\theta\_{\textrm{old}}) = 0$. How far may $\theta$ move before $\bar{L}$ stops predicting the improvement? The answer is a bound in terms of the largest change of the action distribution at any state.
 
-**Proposition** (Kakade & Langford (2002); Schulman et al. (2015)). *For $\gamma \lt  1$ and $A\_{\max} = \max\_{s, a} \lvert A^{\textrm{old}}(s, a) \rvert$,*
+**Proposition** (Kakade & Langford (2002); Schulman et al. (2015)). For $\gamma \lt  1$ and $A\_{\max} = \max\_{s, a} \lvert A^{\textrm{old}}(s, a) \rvert$,
 
 $$
 \begin{aligned}
@@ -1389,9 +1389,9 @@ An on-policy batch of thousands of environment steps should inform more than one
        the policy change, which assumption of (b) do ratios violate that are
        measured on the very batch the policy was trained on?
 
-   *Adapted from John Schulman,
+   Adapted from John Schulman,
    [Approximating KL Divergence](http://joschu.net/blog/kl-approx.html),
-   estimators $k\_1$ and $k\_3$.*
+   estimators $k\_1$ and $k\_3$.
 
 1. [code] **KL early stopping.** ● Besides clipping, an implementation can
    stop reusing a batch once the policy has moved far enough. Spinning Up's

@@ -270,10 +270,10 @@ maps, that sum over paths becomes a matrix product.
 
 #### Composition as a Matrix Product <a id="composition-as-a-matrix-product" name="composition-as-a-matrix-product"></a>
 
-**Proposition (chain rule).** *If $\mathbf f:\mathbb R^n\to\mathbb R^p$ is
+**Proposition (chain rule).** If $\mathbf f:\mathbb R^n\to\mathbb R^p$ is
 differentiable at $\mathbf x$ and $\mathbf g:\mathbb R^p\to\mathbb R^m$ is
 differentiable at $\mathbf f(\mathbf x)$, then $\mathbf g\circ\mathbf f$ is
-differentiable at $\mathbf x$ and*
+differentiable at $\mathbf x$ and
 
 $$
 \mathbf J\_{\mathbf g\circ\mathbf f}(\mathbf x)
@@ -565,7 +565,7 @@ derivations are longer, but they leave no doubt about transposes;
 A fast sanity check on any matrix identity is to set every matrix to
 $1\times1$, in which case the formula must reduce to the familiar scalar rule.
 Our quadratic-form gradient passes, since $\frac{d}{dx}(ax^2)=2ax=(a+a)x$.
-This *$1\times1$ check* reliably catches a wrong coefficient or a missing term,
+This $1\times1$ check reliably catches a wrong coefficient or a missing term,
 but it is blind to transposes and factor order because $1\times1$ matrices
 commute and equal their own transposes. The shape rule catches most transpose
 errors, though unfortunately not when the factor is square—the exact pitfall we
@@ -614,18 +614,18 @@ $\bar{\mathbf Y}=\nabla\_{\mathbf Y}\ell$ for the adjoint of $\mathbf Y$—now a
 matrix of the same shape as $\mathbf Y$ holding the total derivative of the
 loss with respect to each entry of $\mathbf Y$.
 
-**Proposition (backward rule of a layer).** *Let $\mathbf Y=\mathbf F(\mathbf X)$
+**Proposition (backward rule of a layer).** Let $\mathbf Y=\mathbf F(\mathbf X)$
 be differentiable at $\mathbf X$ and let $\ell$ be a differentiable scalar
 function of $\mathbf Y$. Then the adjoint $\bar{\mathbf X}$ of the composite
-$\ell(\mathbf F(\mathbf X))$ is the unique matrix satisfying*
+$\ell(\mathbf F(\mathbf X))$ is the unique matrix satisfying
 
 $$
 \langle\bar{\mathbf X},\ d\mathbf X\rangle=\langle\bar{\mathbf Y},\ d\mathbf Y\rangle
 \quad\textit{for every } d\mathbf X,
 $$
 
-*where $d\mathbf Y$ is the first-order change of $\mathbf F$ caused by
-$d\mathbf X$.*
+where $d\mathbf Y$ is the first-order change of $\mathbf F$ caused by
+$d\mathbf X$.
 
 **Proof.** By the chain rule [Eq. 34.4.5](#eq_mdl-jacobian-chain) (viewing matrices
 as flattened vectors), the linear part of the composite is the linear part of
@@ -1215,12 +1215,12 @@ numbers. In either case, the $\varepsilon$-part obeys the chain rule: the
 incoming derivative $b$ of the argument is multiplied by the local derivative
 $\varphi'(a)$.
 
-**Proposition (dual numbers compute derivatives).** *Let $f$ be an expression
+**Proposition (dual numbers compute derivatives).** Let $f$ be an expression
 built from constants, the identity, sums, products, and primitives $\varphi$
 (such as $\sin$, $\exp$, $\log$). Suppose each primitive is differentiable at
 the argument it receives when $f$ is evaluated at $x$ (for $\log$, a positive
 argument). Then evaluating the same expression on the dual number
-$x+\varepsilon$ gives*
+$x+\varepsilon$ gives
 
 $$
 f(x + \varepsilon) = f(x) + f'(x)\\,\varepsilon.

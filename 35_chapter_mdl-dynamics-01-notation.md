@@ -251,17 +251,17 @@ Taylor term of $e^t$; for other fields the iterates look different, but they
 still converge, provided the field does not change too abruptly from point to
 point. The theorem makes "too abruptly" precise.
 
-**Theorem (Picard--Lindelöf).** *Let $\mathbf{f}(\mathbf{x}, t)$ be
+**Theorem (Picard--Lindelöf).** Let $\mathbf{f}(\mathbf{x}, t)$ be
 continuous in $t$ and globally Lipschitz in $\mathbf{x}$: there is an $L$
-with*
+with
 
 $$
 \\|\mathbf{f}(\mathbf{x}, t) - \mathbf{f}(\mathbf{y}, t)\\| \le L\\,\\|\mathbf{x} - \mathbf{y}\\|
 \qquad \textrm{for all } \mathbf{x}, \mathbf{y}, t.
 $$
 
-*Then the initial-value problem [Eq. 38.1.1](#eq_mdl-ode-ivp) has exactly one
-solution on $[0, T]$, for every $\mathbf{x}\_0$ and every $T\gt 0$*
+Then the initial-value problem [Eq. 38.1.1](#eq_mdl-ode-ivp) has exactly one
+solution on $[0, T]$, for every $\mathbf{x}\_0$ and every $T\gt 0$
 (Coddington & Levinson, 1955).
 
 This is the theorem that allows a model to be defined by a field. The
@@ -377,13 +377,13 @@ decay example suggests that the law also holds for negative times. It does,
 because running a field backward is the same theorem applied to a second
 field.
 
-**Corollary (the flow map is a bijection).** *Let $\mathbf f(\mathbf x)$ be
+**Corollary (the flow map is a bijection).** Let $\mathbf f(\mathbf x)$ be
 autonomous and globally Lipschitz. Then $\Phi\_t$ exists for every
 $t\in\mathbb R$, and each $\Phi\_t$ is a bijection of $\mathbb R^d$ with
 inverse $\Phi\_{-t}$. If instead $\mathbf f(\mathbf x,t)$ depends on time and
 satisfies the hypotheses of the theorem, then for every $T\gt 0$ the map that
 carries the state at time $0$ to the state at time $T$ is a bijection of
-$\mathbb R^d$.*
+$\mathbb R^d$.
 
 **Proof.** The field $\mathbf g(\mathbf y)=-\mathbf f(\mathbf y)$ is Lipschitz
 with the same $L$. A path $\mathbf x(t)$ solves $\dot{\mathbf x}=\mathbf f$ on
@@ -488,8 +488,8 @@ $\\|\mathbf C^k\\| \le \\|\mathbf C\\|^k$, and term by term the series is
 dominated by the scalar series for $e^{\\|\mathbf C\\|}$, which converges.
 
 **Proposition (the matrix exponential solves linear ODEs).**
-*$\mathbf{x}(t) = e^{\mathbf At}\mathbf{x}\_0$ is the unique solution of
-$\dot{\mathbf{x}} = \mathbf A\mathbf{x}$, $\mathbf{x}(0) = \mathbf{x}\_0$.*
+$\mathbf{x}(t) = e^{\mathbf At}\mathbf{x}\_0$ is the unique solution of
+$\dot{\mathbf{x}} = \mathbf A\mathbf{x}$, $\mathbf{x}(0) = \mathbf{x}\_0$.
 
 **Proof.** Differentiate the series [Eq. 38.1.5](#eq_mdl-ode-matrix-exp-series) with
 $\mathbf C = \mathbf At$ term by term (legitimate: on any bounded $t$-interval
