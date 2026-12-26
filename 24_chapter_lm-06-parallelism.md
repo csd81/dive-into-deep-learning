@@ -607,37 +607,350 @@ The claims that survive the noise are three: the from-scratch block matches the 
 
 ## Pipeline Parallelism <a id="sec_lm_pipeline_parallel" name="sec_lm_pipeline_parallel"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "6.4 Pipeline Parallelism · T3 (T0 simulator; T1 gloo)").
-Blueprint: docs/llm/blueprints/ch06_parallelism.md section 6.4.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+[Section 13.6](19_chapter_computational-performance.md#sec_multi_gpu_concise) cut a
+small model in two, left one half on each of two GPUs, and counted the bytes that
+crossed the cut: one microbatch's activations going forward and its gradient coming
+back. [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel) cut in the other
+direction, splitting every weight matrix so that each rank still runs every layer.
+Pipeline parallelism keeps the layers whole, as the exercise did, and orders them
+into $p$ stages, one stage per device. No weight is shared and no collective runs
+inside a layer; the only traffic is each microbatch's activations between adjacent
+stages and its gradients on the way back.
 
-**Idea:** A pipeline's cost is its bubble, and every schedule shrinks the bubble at the price of activation memory or of a split backward pass.
-**Opening:** The reader split a model in two in `sec_multi_gpu`'s pipeline exercise and counted the bytes crossing the cut. One concrete example: four stages and one batch, three GPUs idle at every moment; eight microbatches fill the gaps, but one device still waits while the others warm up and drain. The open question: how small the bubble can get, what each schedule holds in memory while it waits, and whether the bubble can reach zero.
-**Teaches:**
-- Stages, microbatches, fill and drain; GPipe (all forwards, then all backwards) and 1F1B (a warm-up of p-s-1 forwards, then alternating), which share the same bubble and differ in activation residency; the embedding and head on the end stages and the imbalance they cause.
-- Interleaved stages (v chunks per device) and the bubble divided by v at v times the messages; Llama 3's flexible grouping that removes the divisibility constraint.
-- Splitting the backward into input-gradient and weight-gradient halves (zero bubble) and running the weight half in the idle slots; bidirectional schedules (DualPipe) in one paragraph; what each needs in memory and in weight-version bookkeeping.
-- A schedule simulator (`d2l.PipelineSim`) with per-stage costs and an executor (`d2l.PipelineRunner`) from `isend` and `irecv`, each microbatch's loss scaled so the accumulated gradient equals the full-batch gradient, including an unequal last microbatch.
-**Derivation:** The bubble fraction (blueprint ch06 6.4 D1, D4). With p stages, m microbatches and equal per-stage forward time F and backward time B, the makespan of GPipe and of 1F1B is (m + p - 1)(F + B), the idle time per device (p - 1)(F + B), and the idle fraction (p - 1)/(m + p - 1); 1F1B holds at most p - s microbatches of activations on stage s against m for GPipe. Smallest numeric case: p = 4, m = 8 gives 3/11, and the simulator's makespans with unit costs are 33, 57 and 69 for (4, 8), (4, 16), (8, 16). With the backward split as B = B_i + W and W run in idle slots, the bubble falls to (p - 1)(F + B_i - W) for the unit-cost cases, which is (p - 1) against 3(p - 1) at F = B_i = W = 1; outside those cases the simulator is authoritative and the expression is a lower envelope.
-**Notebook:**
-1. Question: does the schedule simulator predict the step time and the peak activation memory of a four-stage run of Qwen3-8B under GPipe, 1F1B, interleaved and a zero-bubble schedule, within 10%?
-2. T0: `d2l.pipeline_schedule(policy, p, m, v)` for the four policies; the simulator's makespan, bubble and per-stage peak against the closed forms (exact for unit costs); the Gantt charts.
-3. The float64 oracle: `PipelineRunner` with GPipe and 1F1B on 4 gloo ranks against the full-batch reference in loss and every gradient within 1e-9, including an unequal last microbatch; `CommCounter` bytes equal to 2 m b s d e per interior stage.
-4. Calibration on the node: per-stage F, B_i and W of Qwen3-8B's 9-layer stages (committed to `lm-pp-calibration`); `d2l.balance_stages` against the naive 9/9/9/9 split for the head stage.
-5. T3: `torch.distributed.pipelining` with `ScheduleGPipe`, `Schedule1F1B`, `ScheduleInterleaved1F1B` and the zero-bubble schedule at m in {4, 8, 16}; measured per-rank timelines from `rank_log`; bubble and peak memory against the simulator.
-6. Reduced T1 configuration: 4 gloo ranks with sleep-calibrated stage costs (F = 20 ms, B = 40 ms) for the timing check and a 4-layer float64 stack for the numerical check.
-7. Claims that survive noise: the measured bubble is within 10% of the simulator at each m; GPipe's peak activation memory exceeds 1F1B's by the predicted factor; the trimmed partition lowers the slowest stage's time by the amount the calibration predicts.
-**Figures:** `fig_lm_par_pp_gantt` (three schedules on four stages, the bubble shaded); `fig_lm_par_pp_memory` (activations in flight per stage for GPipe and 1F1B); `fig_lm_par_pp_bubble` (plot: bubble against m for the four schedules, predicted and measured).
-**Restate / forward:** the two-stage exercise of `sec_multi_gpu` and `fig_splitting` (recapped in one paragraph); `subsec_mp-checkpointing` (activation memory and recomputation); `sec_gpt` (blocks as stages); 6.3's ratio for the TP-against-PP comparison. Forward: 6.7.
-**Exercises:** 6 to 8. Derive the stage balance with embedding and head on the end stages for 36 layers on 4 stages (derive); derive the bubble of the interleaved schedule at v = 2 and its message count (derive); measure activation memory per stage under 1F1B against the formula (measure); measure the hook overhead of the timeline and subtract it (measure); check that the zero-bubble expression fails for (F, B_i, W) = (1, 1.2, 0.8) and read the simulator's schedule to say why (check); open: a bidirectional schedule in the simulator and its memory.
-**Writer notes:** Pitfalls (blueprint 6.4): "1F1B has a smaller bubble than GPipe" is false, it has the same bubble and less memory; equal layer counts per stage make the head stage the bottleneck; m smaller than p leaves devices empty and m far larger adds per-microbatch overhead; FSDP re-gathering parameters per microbatch; measuring the bubble with the optimizer step or data loading inside; ignoring boundary latency when F is small; loss normalization across unequal microbatches. Risks: `torch.distributed.pipelining` schedule names change across versions (pin and re-verify; fallback: GPipe, 1F1B and interleaved from the library, the rest from the simulator); stage memory on 40 GB is tight (fallback sequence 2,048); the library offers `ScheduleZBVZeroBubble` and `ScheduleInterleavedZeroBubble` rather than a literal ZB-H1, so the notebook maps names to policies in a table; CUDA-event hooks add microseconds per action and the calibration subtracts them; `d2l.GPT` ties its embedding and head, so the float64 test builds the untied stack from `d2l.TransformerBlock`. Exports: `d2l.pipeline_schedule`, `d2l.PipelineSim`, `d2l.plot_gantt`, `d2l.PipelineRunner`, `d2l.balance_stages`, `d2l.pp_costs`; artifact `lm-pp-calibration`. A6b tasks 4 to 6 are scaffolded from this section. Detail: blueprint ch06 6.4 (D1 to D6, policies, risks). DualPipe is described, not simulated; the simulator's bidirectional variant is the open exercise.
-**Sources:**
-- Papers: [GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism](https://arxiv.org/abs/1811.06965) (microbatches and the bubble); [PipeDream: Fast and Efficient Pipeline Parallel DNN Training](https://arxiv.org/abs/1806.03377) (1F1B's origin and weight versioning); [Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM](https://arxiv.org/abs/2104.04473) (interleaved stages); [Zero Bubble Pipeline Parallelism](https://arxiv.org/abs/2401.10241) (the split backward); [DeepSeek-V3 Technical Report](https://arxiv.org/abs/2412.19437) (DualPipe in a training system); [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) (flexible grouping and stage trimming).
-- Code and documentation: [torch.distributed.pipelining](https://docs.pytorch.org/docs/stable/distributed.pipelining.html) (stages and schedules); [DualPipe](https://github.com/deepseek-ai/DualPipe) (the bidirectional reference).
-- Courses, tutorials and blogs: [Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook) (schedule diagrams); [Megatron Core developer guide](https://docs.nvidia.com/megatron-core/developer-guide/latest/index.html) (the PP knobs).
--->
+Take four stages and one batch. Stage 0 runs, then stage 1, then stage 2, then
+stage 3, and three of the four GPUs idle at every moment; the step is four
+forward passes and four backward passes in a row. Cut the batch into eight
+microbatches, and the picture changes. As soon as stage 0 finishes microbatch 0
+and sends it to stage 1, stage 0 starts microbatch 1 while stage 1 works on
+microbatch 0. The pipeline fills, runs with every stage busy for a while, and
+drains. Even then a device waits at the start while the work arrives and at the
+end while the last backward passes finish, and the amount of that waiting is the
+quantity every schedule in this section rearranges.
+
+A pipeline's cost is its bubble: the time a device spends waiting for work that
+its neighbours carry. Cutting a model into stages buys memory: each stage holds
+$1/p$ of the weights, gradients and optimizer state, so a model that fits no
+single card can fit a node. What it costs is idle time and the activations held
+between a forward pass and its backward. The sections below give the schedules
+in order of increasing machinery, keep track of what each holds in memory while
+it waits, and end with a simulator and a point-to-point executor that a reader
+can run on CPU ranks.
+
+### Stages, Microbatches and the Bubble <a id="pp-bubble" name="pp-bubble"></a>
+
+Write $p$ for the number of stages, $m$ for the number of microbatches, and $r$
+for a stage's index from 0 to $p - 1$. Each stage owns a slice of the model's
+blocks; at its boundaries it receives an activation tensor and returns one, and a
+microbatch is a slice of the global batch: $b$ sequences of $s$ tokens each over a
+residual stream of width $d$, in $e$ bytes per element, so one boundary message is
+$b s d e$ bytes. Let $F$ be the time one microbatch's forward pass takes on one
+stage and $B$ its backward pass, first with every stage equal. A device's useful
+work is then $m(F + B)$ per step. Everything it spends beyond that is waiting: at
+the start of the step for the first microbatch to arrive from the stage before it
+(the fill), at the end for the last gradients to travel back (the drain), and in
+any gap its schedule cannot fill.
+
+GPipe is the simplest schedule: every stage runs all $m$ forward passes before any
+stage runs a backward pass. Stage 0 sends each microbatch to stage 1 as it
+finishes; each stage does the same, so the last forward on the last stage ends at
+time $(m + p - 1)F$. The backward pass then starts at the last stage and travels
+back stage by stage, so the last backward on the first stage ends $(m + p - 1)B$
+later. The step therefore takes
+
+$$T\_{\text{pipe}} = (m + p - 1)(F + B),$$
+
+each device is idle for $(p - 1)(F + B)$, and the fraction of the step that is
+bubble is
+
+$$\text{bubble} = \frac{p - 1}{m + p - 1}.$$
+
+Two checks make the formula concrete. With $p = 4$ and $m = 1$ the fraction is
+$3/4$, which is the opening picture: one stage computes and three wait. With
+$p = 4$ and $m = 8$ it is $3/11$; and with $F = 1$ and $B = 2$, the simulator's
+makespans are 33, 57 and 69 time units for $(p, m)$ equal to $(4, 8)$,
+$(4, 16)$ and $(8, 16)$, each the closed form. Two regimes are visible from the
+formula. When $m < p$, some stages have no microbatch to work on for part of the
+step and the bubble stays at least one half. When $m$ is large the fraction falls like
+$(p - 1)/m$ but never reaches zero, and every microbatch adds its own boundary
+hand-off and kernel launches. The hand-off also carries the link's fixed latency
+$\alpha$ ([Section 22.5](24_chapter_lm-05-hardware.md#sec_lm_server_paths)); when $F$
+is not much larger than $\alpha$, the latency and not $F$ sets the pace, and the
+simulator takes a fixed-latency term $\alpha$ per message. A pipeline combined with the sharded
+state of [Sharded Data Parallelism at Scale](#sec_lm_fsdp) pays one more
+per-microbatch cost: each microbatch's forward re-gathers the stage's weights.
+
+### GPipe and 1F1B <a id="pp-schedules" name="pp-schedules"></a>
+
+GPipe's difficulty is memory. Its all-forwards-then-all-backwards order keeps the
+saved activations of all $m$ microbatches on every stage until the backward pass
+reaches them. The 1F1B schedule (one forward, one backward) begins the backward as
+soon as a microbatch's gradient can arrive. Its restriction is that a stage does
+not run a backward before its warm-up is over: stage $r$ runs
+$\min(m, p - r - 1)$ forwards first, then alternates one forward and one backward
+in each slot, and finishes the backwards still owed. The last stage has no
+warm-up; the first has the longest. The opening of $m = 8$ microbatches on four
+stages fills stage $r$'s warm-up with 3, 2, 1 and 0 forwards respectively.
+
+The two schedules share the bubble. A backward for microbatch $j$ on stage $r$
+cannot start before the backward of microbatch $j$ on stage $r + 1$, which cannot
+start before the last forward on stage $p - 1$, and the last forward on stage
+$p - 1$ cannot start before the first stage has finished all $m$ forwards. The
+same chain bounds both schedules, so for equal per-stage $F$ and $B$ both have the
+makespan $(m + p - 1)(F + B)$, the idle time $(p - 1)(F + B)$ per device, and the
+bubble fraction $(p - 1)/(m + p - 1)$. What 1F1B changes is activation residency.
+GPipe holds $m$ microbatches' saved activations on each stage; stage $r$ of 1F1B
+holds at most $p - r$ microbatches' worth (its warm-up forwards plus the one in
+steady state). With $a$ bytes of saved activations per microbatch per stage, the
+peak falls from $m a$ to $p - r$ times $a$, and on the first stage at $p = 4$,
+$m = 8$ from $8a$ to $4a$. So the frequently repeated claim that 1F1B has a
+smaller bubble than GPipe is false; it has a smaller memory, at the same step
+time. [Activation Checkpointing](19_chapter_computational-performance.md#subsec_mp-checkpointing)
+composes with both: recomputation lowers $a$ at the price of one extra forward
+pass per stage and does not change the bubble.
+
+| schedule | bubble (equal stages) | saved activations on stage $r$ | cost beyond compute |
+|---|---|---|---|
+| GPipe | $(p - 1)(F + B)$ | $m$ microbatches | none |
+| 1F1B | $(p - 1)(F + B)$ | at most $p - r$ microbatches | none |
+| interleaved, $v$ chunks | about $(p - 1)(F + B)/v$ | about $v$ times 1F1B | $v$ times the boundary messages |
+| zero bubble | $(p - 1)(F + B\_i - W)$ as an envelope | at most $p - r$ | split backward, weight versions |
+
+### Interleaved Stages <a id="pp-interleaved" name="pp-interleaved"></a>
+
+A device can own $v$ chunks of layers instead of one contiguous block. Chunk 0 of
+every device forms one virtual pipeline, chunk 1 forms another, and so on. A
+device runs the forward of chunk 0 for a microbatch, sends it to the next device's
+chunk 0, and while that is in flight runs chunk 1 of another microbatch. The
+pipeline now has $p v$ virtual stages on $p$ physical devices, and its bubble is
+the bubble of a longer pipeline divided by the number of chunks that share each
+device. For $m$ microbatches the bubble fraction falls from $(p - 1)/(m + p - 1)$
+to about $(p - 1)/(v m + p - 1)$: with $p = 4$, $v = 2$ and $m = 8$ the closed
+forms are $3/11$ and $3/19$, roughly half, and the ideal saving is a factor $v$.
+
+The price is paid in two currencies. Every stage boundary is crossed once per
+chunk per microbatch, so the messages multiply by $v$ and each one carries the
+link's latency $\alpha$; and each chunk has activations in flight in its own virtual
+pipeline, so the saved activations multiply, up to $v$ times the 1F1B figure.
+Interleaving also appears to require the model's blocks to divide evenly among
+chunks and stages. Megatron-LM's interleaved schedule assumes that even split;
+Llama 3's flexible grouping drops the divisibility requirement by letting a stage
+hold an uneven number of blocks and balancing the pipeline against measured
+per-stage times instead.
+
+### Zero-Bubble and Bidirectional Schedules <a id="pp-zero-bubble" name="pp-zero-bubble"></a>
+
+A layer's backward pass is two products with different destinations. The gradient
+with respect to the input, of time $B\_i$, must be sent to the previous stage; the
+gradient with respect to the weights, of time $W$, stays on the stage and feeds
+the optimizer. A schedule that treats them as one block of length $B = B\_i + W$
+makes the previous stage wait for the weight-gradient work it does not need. The
+zero-bubble schedule splits the backward and runs the weight-gradient half in the
+slots that would otherwise be idle, sending only the input-gradient half back.
+
+When the idle slots are long enough to hold the weight-gradient work (the
+motivating case is $F = B\_i = W = 1$, so $B = 2$), the idle time per device falls
+from $(p - 1)(F + B)$ to
+
+$$(p - 1)(F + B\_i - W),$$
+
+which at unit costs is $p - 1$ against $3(p - 1)$ without the split: for $p = 4$
+and $m = 8$, a makespan of 27 against 33. That expression is a lower envelope,
+not a law. When the slots and the weight-gradient work do not line up, the
+schedule cannot pack them and the simulator is authoritative; at
+$(F, B\_i, W) = (1, 1.2, 0.8)$, the exercise shows the expression and the
+simulator disagreeing and reads the simulator's schedule to see why. The saving
+has a bookkeeping price: a weight gradient computed several slots late belongs to
+an older version of the weights than the activations in flight, so the schedule
+must track weight versions (PipeDream's contribution), and the optimizer step
+waits for the last $W$. PyTorch's `torch.distributed.pipelining` ships the split
+backward as `ScheduleZBVZeroBubble` and its interleaved form as
+`ScheduleInterleavedZeroBubble`, not as a literal ZB-H1 policy; the notebook maps
+each library name to the policy it implements in a table.
+
+A bidirectional schedule goes further with the same observation that a device can
+work while its neighbour waits. DualPipe keeps two streams of microbatches moving
+in opposite directions through the stage chain: the forward pass of one stream
+fills the backward slot of the other, and the two streams meet in the middle.
+DeepSeek-V3 uses it with a chunked pipeline at scale and reports a smaller bubble
+and overlap of communication with computation. It needs the stage's weights and
+two directions of activation buffers alive at once, and like the zero-bubble
+schedule it buys its overlap with weight-version bookkeeping. This section
+describes it and does not simulate it; the bidirectional variant is an exercise.
+
+### Weighing the Stages <a id="pp-balance" name="pp-balance"></a>
+
+Until now every stage has had the same $F$ and $B$. A real model's stages do not.
+The first stage holds the embedding table, whose lookup costs memory traffic but no
+matrix product; the last stage holds the output head and the loss. The head's
+matrix product over a vocabulary of $V$ entries and width $d$ costs $2 V d$ FLOPs
+per token. For Qwen3-8B, $V = 151{,}936$, $d = 4{,}096$ and one transformer block
+holds $P\_L = 193$ million parameters, so the head's forward product alone is
+$V d / P\_L = 3.2$ times the $2 P\_L$ forward FLOPs of a block, and its backward
+doubles that. A split into four equal stages of nine blocks therefore leaves the
+last stage about three blocks' worth of compute heavier than the others; equal
+block counts make the head stage the bottleneck, not the balanced choice. The embedding adds
+its own memory and lookup time on the first stage, though little arithmetic.
+
+`d2l.pp_costs` and `d2l.balance_stages` replace the equal-count rule. The notebook
+calibrates each stage's $F\_r$, $B\_{i,r}$ and $W\_r$ once on the node and commits
+them to `lm-pp-calibration`; `balance_stages` uses those costs to choose how many
+blocks each stage takes so that the slowest stage's time is as small as it can be.
+It can move a block from the head stage to an interior one, and, like Llama 3's
+flexible grouping, it does not need the layer count divisible by $p$. The notebook
+compares the resulting partition against the naive 9/9/9/9 split for the head
+stage. Pipeline parallelism sits beside tensor parallelism as the other axis that
+cuts a model: the ratio $\rho\_{\text{TP}}$ of [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel)
+is fixed by width, degree and link and does not depend on tokens, whereas the
+bubble here depends on the microbatch count and disappears only as $m$ grows. A
+stage boundary carries activations, not weights, so pipeline parallelism is the
+cheaper axis to take across a slow link; composing the axes and placing them on a
+topology is the subject of [Composed Parallelism and Topology](#sec_lm_composing_parallelism).
+
+### A Schedule Simulator and an Executor <a id="pp-simulator" name="pp-simulator"></a>
+
+The schedules above are discrete-event objects, and the book writes them in a few
+lines of code. `d2l.pipeline_schedule(policy, p, m, v)` takes a policy in
+{`gpipe`, `1f1b`, `interleaved`, `zero_bubble`}, the stage count, the microbatch
+count and the chunk count, and returns each stage's ordered list of actions
+`("F", j)` and `("B", j)`; `d2l.PipelineSim` takes the same policy with per-stage
+costs from `d2l.pp_costs` and returns the makespan, the bubble fraction and the
+per-stage peak activation count, and `d2l.plot_gantt` draws the timeline with the
+bubble shaded. With equal costs $F = 1$ and $B = 2$, the simulator's makespans
+are exactly the closed forms above; with stored calibration it is the predictor
+the notebook compares measurements against.
+
+`d2l.PipelineRunner` executes the same action lists on $p$ ranks over gloo or
+NCCL. Each rank posts a non-blocking receive for the activation of the next
+microbatch it will run, runs the stage's forward or backward for the action,
+and posts a non-blocking send to the adjacent stage; the action plan is the
+simulator's, so a golden-schedule test can compare the batch composition in every
+slot of the live run with the simulator's. The scalar that matters is the loss
+weight: microbatch $j$ carries $n\_j$ target tokens and its loss is multiplied by
+$n\_j / \sum\_k n\_k$ before backward, so the sum of the microbatches' gradients is the
+gradient of the full batch, including the unequal last microbatch.
+
+```python
+def send_recv_pair(src, dst, tensor):
+    """Hand an activation forward or a gradient back along the stage chain."""
+    if dist.get_rank() == src:
+        dist.isend(tensor.contiguous(), dst=dst)
+    elif dist.get_rank() == dst:
+        buf = torch.empty_like(tensor)
+        dist.irecv(buf, src=src)
+        return buf
+
+# microbatch j's loss stands for its share of the batch's tokens
+weights = torch.tensor(n_tokens, dtype=torch.float64)
+weights = weights / weights.sum()
+```
+
+On four gloo ranks in float64, `PipelineRunner` with GPipe and with 1F1B matches a
+single-process full-batch reference in loss and in every parameter gradient within
+$10^{-9}$, including an unequal last microbatch; `CommCounter` from
+[Tensor and Sequence Parallelism](#sec_lm_tensor_parallel) counts $2 m b s d e$
+bytes per interior stage per step, one activation and one gradient of $b s d e$
+bytes for each microbatch. Because `d2l.GPT` ties its embedding and head, the
+oracle builds an untied four-layer stack from `d2l.TransformerBlock` and its
+embedding and head modules.
+
+### What the Notebook Measures <a id="pp-notebook" name="pp-notebook"></a>
+
+The notebook asks two questions: does the schedule simulator predict the step time
+and the peak activation memory of a four-stage run of Qwen3-8B under the four
+schedules within 10%, and do the point-to-point runs compute the same gradient as
+one process? It has three parts.
+
+The simulator part is T0 and runs on CPU: `d2l.pipeline_schedule(policy, p, m, v)`
+for the four policies, the makespan, bubble and per-stage peak compared with the
+closed forms exactly for equal unit costs (33, 57 and 69 for $F = 1$,
+$B = 2$), and the Gantt charts. The oracle part runs `PipelineRunner` with GPipe
+and 1F1B on four gloo ranks in float64 against the full-batch reference, on a
+four-layer stack built from `d2l.TransformerBlock`, and compares loss and every
+gradient within $10^{-9}$, with an unequal last microbatch included; the byte counter
+is checked against $2 m b s d e$ per interior stage exactly.
+
+The calibration and node part measures Qwen3-8B split into four stages of nine
+blocks, records per-stage $F$, $B\_i$ and $W$ to `lm-pp-calibration`, and compares
+`d2l.balance_stages` with the naive 9/9/9/9 split on the head stage. It then runs
+`torch.distributed.pipelining` with `ScheduleGPipe`, `Schedule1F1B`,
+`ScheduleInterleaved1F1B` and the zero-bubble schedule at $m$ in {4, 8, 16},
+reads per-rank timelines from `rank_log`, and compares measured bubble and peak
+memory with the simulator. Stage memory on a 40 GB card is tight, and the
+fallback is sequence length 2,048; CUDA-event hooks add microseconds per action
+and the calibration subtracts a measured constant for them. The reduced T1
+configuration is four gloo ranks with sleep-calibrated stage costs ($F = 20$ ms,
+$B = 40$ ms) for the timing check and the four-layer float64 stack for the
+numerical check; the T0 cells run as they are.
+
+The claims that survive the noise are three: the measured bubble is within 10% of
+the simulator at each $m$; GPipe's peak activation memory exceeds 1F1B's by the
+predicted factor; and the trimmed partition lowers the slowest stage's time by the
+amount the calibration predicts. Everything else the notebook prints is a
+diagnostic, shown so that a mismatch can be attributed to the schedule, the
+calibration or the library.
+
+<!-- Figure slot: fig_lm_par_pp_gantt: three schedules on four stages, the bubble shaded. -->
+<!-- Figure slot: fig_lm_par_pp_memory: activations in flight per stage for GPipe and 1F1B. -->
+<!-- Figure slot: fig_lm_par_pp_bubble: bubble against m for the four schedules, predicted and measured. -->
+
+### Summary <a id="summary-4" name="summary-4"></a>
+
+- Pipeline parallelism puts $p$ consecutive stages of a model on $p$ devices and
+  cuts the batch into $m$ microbatches; its cost is the bubble, the time a device
+  waits for work.
+- With equal per-stage forward time $F$ and backward time $B$, GPipe's and 1F1B's
+  makespan is $(m + p - 1)(F + B)$, the idle time per device is $(p - 1)(F + B)$,
+  and the bubble fraction is $(p - 1)/(m + p - 1)$: $3/4$ for one microbatch on
+  four stages and $3/11$ for eight.
+- GPipe runs all forwards before all backwards; 1F1B warms up
+  $\min(m, p - r - 1)$ forwards on stage $r$, then alternates. 1F1B has the same
+  bubble as GPipe and holds at most $p - r$ microbatches of activations instead of
+  $m$.
+- Interleaving $v$ chunks per device forms $p v$ virtual stages and cuts the
+  bubble by about $v$, at $v$ times the boundary messages and more activations in
+  flight; Llama 3's flexible grouping removes the divisibility requirement.
+- Splitting the backward into input-gradient and weight-gradient halves and running
+  the weight half in the idle slots gives an ideal bubble of
+  $(p - 1)(F + B\_i - W)$, a lower envelope with weight-version bookkeeping;
+  DualPipe's bidirectional streams are described, not simulated.
+- The embedding and output head sit on the end stages; the head's forward product
+  costs $V d / P\_L$, about 3.2 blocks for Qwen3-8B, so equal block counts make the
+  last stage the bottleneck and `d2l.balance_stages` balances calibrated costs.
+- `d2l.pipeline_schedule` and `d2l.PipelineSim` simulate the four policies and
+  match the closed forms; `d2l.PipelineRunner` executes them with `isend` and
+  `irecv`, weights each microbatch's loss by its share of the batch's tokens, and
+  matches the full-batch gradient within $10^{-9}$ on four float64 ranks.
+
+### Exercises <a id="exercises-4" name="exercises-4"></a>
+
+1. **(check) The same bubble.** Show from the dependency chain that GPipe and
+   1F1B have the same makespan $(m + p - 1)(F + B)$ for equal stages, and count
+   the microbatches whose activations stage $r$ holds at the peak of each
+   schedule. Then explain why a claim that 1F1B has a smaller bubble is false.
+1. **(derive) Stage balance with embedding and head.** For 36 blocks on 4 stages
+   with $P\_L = 193$ million and a head over $V = 151{,}936$ by $d = 4{,}096$, compute
+   the effective block count of the last stage under an equal 9/9/9/9 split, and
+   a partition in which the last stage carries the head and the first the
+   embedding. State what the first stage's embedding adds that is not FLOPs.
+1. **(derive) Interleaved bubble and messages.** Derive the bubble fraction
+   $(p - 1)/(v m + p - 1)$ of the interleaved schedule for $p = 4$, $v = 2$,
+   $m = 8$ against the plain schedule, and count the stage-boundary messages per
+   step per device.
+1. **(measure) Activation memory under 1F1B.** Measure the saved activations per
+   stage over one step for GPipe and 1F1B at $p = 4$, $m = 8$, and compare the
+   peaks with $m a$ and $(p - r) a$. Report how activation checkpointing changes
+   both.
+1. **(measure) Timeline hook overhead.** Measure the cost of the timeline hooks on
+   a step with the same schedule and subtract it from the calibration of $F$,
+   $B\_i$ and $W$. State whether the corrected costs move the bubble.
+1. **(check) When the zero-bubble formula fails.** Run the simulator at
+   $(F, B\_i, W) = (1, 1.2, 0.8)$ and compare its bubble with
+   $(p - 1)(F + B\_i - W)$. Read the simulator's schedule to say which idle slot
+   the weight-gradient half cannot fill.
+1. **(open) A bidirectional schedule.** Add a DualPipe-style bidirectional policy
+   to `d2l.pipeline_schedule`, two streams moving in opposite directions, and
+   report its bubble and its activation memory against 1F1B on the same
+   calibration.
 
 ## Context Parallelism <a id="sec_lm_context_parallel" name="sec_lm_context_parallel"></a>
 
