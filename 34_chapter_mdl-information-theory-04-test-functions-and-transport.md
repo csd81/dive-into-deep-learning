@@ -439,7 +439,7 @@ how far apart two distributions are.
 Consider two discrete distributions supported on the six points
 $0, 1, \ldots, 5$ of the real line, with $P$ concentrated on the left and $Q$
 on the right, as shown in the top left panel of
-[Figure: Transport on the line](#fig_mdl-ot-transport-plan). To reshape $P$ into $Q$, we must specify
+Figure: Transport on the line. To reshape $P$ into $Q$, we must specify
 how much mass moves from each source $x$ to each destination $y$. Such a
 *transport plan* is a joint distribution $\gamma$ over pairs $(x, y)$ whose
 marginals are $P$ and $Q$: the total mass leaving each $x$ equals $P(x)$, and
@@ -620,7 +620,7 @@ two equal-sized samples it reduces to the mean absolute difference of the
 sorted values (Exercise
 [One-dimensional transport](#ex_mdl-divergences-distances-eqref-eq-mdl-w1)a). It is remarkable that
 a full linear program collapses so cleanly. Let us verify this collapse on the
-six-point example from [Figure: Transport on the line](#fig_mdl-ot-transport-plan). Across the five
+six-point example from Figure: Transport on the line. Across the five
 intervals between adjacent atoms, the CDF gaps are $0.25$, $0.35$, $0.5$,
 $0.35$, and $0.25$, summing to $1.7$, the shaded area in the figure. The code
 below computes $W_1$ in three ways: by summing the five CDF gaps, by solving
@@ -756,7 +756,7 @@ and $\log \mathbf{b}$ (Exercise
 To see how small $\varepsilon$ must be, and how expensive a small
 $\varepsilon$ becomes, we apply Sinkhorn to the six-point example with the
 squared cost $C_{ij} = (x_i - x_j)^2$, where the monotone plan of
-[Figure: Transport on the line](#fig_mdl-ot-transport-plan) is the unique optimum and its ten active
+Figure: Transport on the line is the unique optimum and its ten active
 routes cost $W_2^2 = 3.5$. The cell below verifies this optimum with a linear
 program and runs Sinkhorn at three values of $\varepsilon$, reporting the
 iteration count, entropic cost, and number of routes carrying mass above
@@ -1157,7 +1157,7 @@ Each point therefore feels a weighted combination of the component springs.
 Near any mode, that mode's responsibility is close to $1$, so the point feels
 that mode's spring alone; along the valley between modes, the responsibilities
 smoothly hand control from one attractor to the next, as illustrated in
-[Figure: The score field of a two-component Gaussian mixture](#fig_mdl-score-field). We implement this formula directly below,
+Figure: The score field of a two-component Gaussian mixture. We implement this formula directly below,
 computing the responsibilities in log space for numerical stability.
 
 ![The score field of a two-component Gaussian mixture. Arrows show the gradient of the log-density: near each mode the field acts as a spring pulling toward that mode's mean, and along the valley between modes the responsibilities hand points off from one attractor to the other. Density contours are underlaid for reference.](img/mdl-it-score-field.svg)
@@ -1683,7 +1683,7 @@ training objectives in this book use KSD directly.
 
 Across the previous two sections we built three major families of distribution
 comparisons, and this section added two score-based comparisons.
-[Figure: The ratio, test-function, and transport families and their shared…](#fig_mdl-divergence-taxonomy) maps out the three families and the
+Figure: The ratio, test-function, and transport families and their shared… maps out the three families and the
 divergences they share. It omits the Fisher divergence, which lies outside all
 three families, as well as KSD: although KSD has the form of an integral
 probability metric (a supremum over test functions), its test class depends on

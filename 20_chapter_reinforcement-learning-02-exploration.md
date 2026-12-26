@@ -132,7 +132,7 @@ first twenty rounds and then ever more rarely. The schedule depends only on
 the round, not on anything the agent has learned.
 
 Each of these rules turns a row of value estimates into a distribution over
-actions, as [Figure: Three exploration rules applied to one row of action values…](#fig_rl_exploration) shows for a row of four action
+actions, as Figure: Three exploration rules applied to one row of action values… shows for a row of four action
 values, one per move of the lake.
 Greedy puts all probability on the largest estimate, and $\epsilon$-greedy
 spreads a fraction $\epsilon$ of it uniformly over all actions. A third rule,
@@ -251,7 +251,7 @@ average of $n(a)$ rewards shrinks, and it grows slowly with $t$ while arm $a$
 is not pulled, so no arm is given up for good. An arm is pulled either because
 its mean is high or because its mean is uncertain. Every arm is pulled once
 before the rule starts, since the bonus is undefined at $n(a) = 0$.
-[Figure: Optimism under uncertainty, with $\kappa = 0.5$](#fig_rl_ucb) shows the bonus and the indices of one run.
+Figure: Optimism under uncertainty, with $\kappa = 0.5$ shows the bonus and the indices of one run.
 
 ![Optimism under uncertainty, with $\kappa = 0.5$. (a) The bonus $\kappa\sqrt{\log t/n(a)}$ shrinks with an arm's count $n(a)$ and grows slowly with time $t$. (b) One run of the UCB rule on the ten arms after 2,000 pulls: each bar is an arm's estimate $\hat\mu(a)$ with its bonus on top, labeled by the arm's pull count, and the black marks are the true means. Nearly all pulls went to the best arm, whose index is the largest; the rarely tried arms keep indices close to it, so each will be tried again as $\log t$ grows.](img/mdl-rl-ucb.svg)
 
@@ -280,7 +280,7 @@ the Beta distribution $\mathrm{Beta}(1 + w, 1 + n - w)$. An arm with $3$ wins
 in $4$ pulls has the posterior $\mathrm{Beta}(4, 2)$, with mean $2/3$ but
 wide. An untried arm has the uniform $\mathrm{Beta}(1, 1)$, and its draw beats
 a draw from $\mathrm{Beta}(4, 2)$ with probability $1/3$.
-[Figure: One round of Thompson sampling with three arms: an untried arm, the…](#fig_rl_thompson) shows one such round, in which the untried arm even
+Figure: One round of Thompson sampling with three arms: an untried arm, the… shows one such round, in which the untried arm even
 beats an arm that has won $18$ of $20$ pulls. As pulls
 accumulate, the posteriors narrow, and each arm is pulled with the posterior
 probability that it is the best one. Thompson sampling also has logarithmic
@@ -407,7 +407,7 @@ Action $1$ moves one state on, action $0$ returns to the start, and entering
 the last state gives reward $1$ and ends the episode, which is cut after $2N$
 steps. To succeed, the agent must choose action $1$ in $N - 1$ consecutive
 steps, since a single action $0$ sends it back to the start
-([Figure: The chain with $N$ states](#fig_rl_chain)).
+(Figure: The chain with $N$ states).
 
 ![The chain with $N$ states. Action $1$ (blue) moves one state on, action $0$ (orange) returns to state $0$ from anywhere, and the only reward is the $1$ for entering the last state, which ends the episode.](img/mdl-rl-chain.svg)
 
@@ -1195,7 +1195,7 @@ print(f'a learner with the same error at every cell reaches the goal '
       f'{visitation(mdp, labeled)[-1][goal].sum():.3f}')
 ```
 
-The clone leaves the path in 17% of its episodes, always through a wrong action at state 0 into cell 1, or at state 9 or 14 into cell 10 ([Figure: Where this section's clone goes on the calm lake](#fig_rl_compounding_error)). Episodes that stay on the path reach the goal 72% of the time, and episodes that leave it 39% of the time. The loss splits accordingly. Of the 34 points, 24 are falls from the path itself ($0.828 \times 0.285$) and 10 are failures after leaving it ($0.172 \times 0.606$). A learner with the clone's error at every cell would reach the goal 73.5% of the time, so labels off the path can recover about 7.5 of the 34 points, less than the 10, because a labeled cell still errs 18% of the time. On this lake distribution shift accounts for about a fifth of the clone's loss. The rest is the 18% error itself, on the path and off it, which no change of data removes. On a longer path the clone leaves it far more often; exercise [DAgger on a longer path](#ex_imitation-dagger-s-budget) finds what that does to the two parts of the loss on the $8 \times 8$ lake.
+The clone leaves the path in 17% of its episodes, always through a wrong action at state 0 into cell 1, or at state 9 or 14 into cell 10 (Figure: Where this section's clone goes on the calm lake). Episodes that stay on the path reach the goal 72% of the time, and episodes that leave it 39% of the time. The loss splits accordingly. Of the 34 points, 24 are falls from the path itself ($0.828 \times 0.285$) and 10 are failures after leaving it ($0.172 \times 0.606$). A learner with the clone's error at every cell would reach the goal 73.5% of the time, so labels off the path can recover about 7.5 of the 34 points, less than the 10, because a labeled cell still errs 18% of the time. On this lake distribution shift accounts for about a fifth of the clone's loss. The rest is the 18% error itself, on the path and off it, which no change of data removes. On a longer path the clone leaves it far more often; exercise [DAgger on a longer path](#ex_imitation-dagger-s-budget) finds what that does to the two parts of the loss on the $8 \times 8$ lake.
 
 ![Where this section's clone goes on the calm lake. Blue arrows mark the expert's six-move path. Each cell shows the probability that the deployed clone, which samples its actions and disagrees with the expert with probability $\varepsilon = 0.18$ on the expert's states, enters the cell within the 100-step limit; darker cells are entered more often. The dashed arrows are the clone's exits from the path into cells where it has no data and acts uniformly: from 0 into 1, and from 9 or 14 into 10. The clone reaches the goal with probability $0.66$; the holes beside the path, 5 and 12, take most of the rest.](img/mdl-rl-compounding-error.svg)
 
@@ -1205,7 +1205,7 @@ The clone leaves the path in 17% of its episodes, always through a wrong action 
 
 #### Dataset Aggregation <a id="subsec_il_dagger" name="subsec_il_dagger"></a>
 
-More demonstrations cannot fix the shift, because the expert never visits the cells where the clone goes wrong. The learner has to visit them, and the expert has to label them. *DAgger*, short for dataset aggregation, does this (Ross et al., 2011): it runs the current learner, asks the expert which action it would have taken at each state the learner visited, adds these pairs to the dataset, and refits ([Figure: One round of DAgger](#fig_rl_dagger_loop)). The model, the loss, the optimizer and the stopping rule stay as they are; only the data change.
+More demonstrations cannot fix the shift, because the expert never visits the cells where the clone goes wrong. The learner has to visit them, and the expert has to label them. *DAgger*, short for dataset aggregation, does this (Ross et al., 2011): it runs the current learner, asks the expert which action it would have taken at each state the learner visited, adds these pairs to the dataset, and refits (Figure: One round of DAgger). The model, the loss, the optimizer and the stopping rule stay as they are; only the data change.
 
 ![One round of DAgger. The learner chooses the states and the expert supplies the labels: the learner is run, the expert names the action it would take in each state the learner visited, and these pairs join the dataset on which the learner is refit. The first dataset is the expert's own demonstrations.](img/mdl-rl-dagger-loop.svg)
 

@@ -293,7 +293,7 @@ soon as we write down their divergence functions.
 #### Common Divergence Functions <a id="common-divergence-functions" name="common-divergence-functions"></a>
 
 Each row of [Table: Common divergence functions](#tab_mdl-f-div-generators) corresponds to one choice of
-$f$, and [Figure: Six divergence functions, with the smooth curves shifted by…](#fig_mdl-f-div-generators) plots six of these curves side by
+$f$, and Figure: Six divergence functions, with the smooth curves shifted by… plots six of these curves side by
 side. The column $f''(1)$, recording the curvature at $u = 1$, will play a
 central role in the next subsection.
 
@@ -436,7 +436,7 @@ factors $2$, $4$, and $8$ come from?
 
 #### The Local Quadratic <a id="the-local-quadratic" name="the-local-quadratic"></a>
 
-The curves in [Figure: Six divergence functions, with the smooth curves shifted by…](#fig_mdl-f-div-generators) behave very differently far
+The curves in Figure: Six divergence functions, with the smooth curves shifted by… behave very differently far
 from $u = 1$. Near $u = 1$, however, they collapse into a single function up to
 a constant factor, which is perhaps the most surprising property of the entire
 family. Nothing later in this section depends on this subsection, so you can
@@ -714,7 +714,7 @@ parts of $p - q$ have equal total magnitude, so the right-hand side equals
 $\tfrac12 \sum_x |p(x) - q(x)|$; the same bound applies to $Q(A) - P(A)$.
 
 On our running pair, $A^\star$ consists of the first outcome alone, giving
-$\textrm{TV} = 0.6 - 0.2 = 0.4$, as we found earlier. [Figure: Two equal-variance densities and the regions where they disagree](#fig_mdl-tv-area)
+$\textrm{TV} = 0.6 - 0.2 = 0.4$, as we found earlier. Figure: Two equal-variance densities and the regions where they disagree
 illustrates the same geometry for two continuous densities. Total variation is
 also a true metric: both forms are manifestly symmetric, and the triangle
 inequality follows directly from the $\ell_1$ formula (Exercise
@@ -934,7 +934,7 @@ f^\ast(t) = \sup_{u}\\, \big( ut - f(u) \big),
 $$
 
 so that $-f^\ast(t)$ is the vertical intercept of the tangent line to $f$ with
-slope $t$ ([Figure: A convex divergence function, here $f(u)=u\log u$, is the upper…](#fig_mdl-f-gan-tangent-bound)). For $f(u) = u \log u$, the
+slope $t$ (Figure: A convex divergence function, here $f(u)=u\log u$, is the upper…). For $f(u) = u \log u$, the
 supremum occurs where $\log u + 1 = t$, giving $f^\ast(t) = e^{t-1}$. Because a
 convex function always lies above every one of its tangent lines, we obtain the
 Fenchel--Young inequality:

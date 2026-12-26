@@ -310,7 +310,7 @@ for eta in (0.01, 0.1, 0.25):
 For the two stable steps, the bounds are remarkably tight: $6.0102$ lies just
 under $6.012$, and $1.62$ sits cleanly below $1.8$. At $\eta = 0.25$, the bound
 $13.5$ lies well above the starting value $f = 7$, and indeed the step overshoots
-to $12.375$. [Figure: The descent lemma on the opening example](#fig_mdl-opt-descent-lemma-slice) plots both curves as
+to $12.375$. Figure: The descent lemma on the opening example plots both curves as
 functions of $\eta$. Along the search direction,
 $\mathbf{g}^\top\mathrm{diag}(1, 10)\\,\mathbf{g} = 1004$, so the true objective
 is the parabola $7 - 104\\,\eta + 502\\,\eta^2$, while the quadratic ceiling is
@@ -502,7 +502,7 @@ smallest.
 
 #### Ill-Conditioned Valleys <a id="ill-conditioned-valleys" name="ill-conditioned-valleys"></a>
 
-Before writing any algebra, look at [Figure: Gradient descent on two quadratics…](#fig_mdl-opt-gd-bowl-vs-valley),
+Before writing any algebra, look at Figure: Gradient descent on two quadratics…,
 which contrasts gradient descent on two quadratics. On a round bowl, the
 iterates march almost straight to the minimum. In an elongated valley, the
 walls are steep while the floor is flat: any step near the stability ceiling
@@ -548,7 +548,7 @@ singular-value ratio $\kappa(\mathbf{A})$ introduced in
 
 #### Per-Mode Contraction and the Stability Ceiling <a id="per-mode-contraction-and-the-stability-ceiling" name="per-mode-contraction-and-the-stability-ceiling"></a>
 
-The zigzagging in [Figure: Gradient descent on two quadratics…](#fig_mdl-opt-gd-bowl-vs-valley) comes directly from
+The zigzagging in Figure: Gradient descent on two quadratics… comes directly from
 the step-size ceiling enforced by the steepest direction. To pinpoint that
 ceiling and see how severely it slows down the flat direction, let us solve
 gradient descent on a quadratic exactly—starting, as always, with a single
@@ -692,7 +692,7 @@ $\eta = \eta^\star$. At $\eta^\star$, both endpoints equal
 $(\kappa - 1)/(\kappa + 1)$, and the V-shape keeps every interior eigenvalue
 below that height, so the bound is attained. $\blacksquare$
 
-[Figure: The per-mode contraction factors $|1-\eta\lambda|$ form a V with its…](#fig_mdl-opt-eta-tent) illustrates this proof on
+Figure: The per-mode contraction factors $|1-\eta\lambda|$ form a V with its… illustrates this proof on
 $\mathrm{diag}(1, 10)$: the optimal V is the one whose two endpoints sit at
 the same height. Here $\eta^\star = 2/11$ and $\rho = 9/11 = 0.818$, so gaining
 six digits takes $\log 10^6/\log(11/9) \approx 69$ steps. On the chapter's
@@ -785,7 +785,7 @@ so that both modes can contract at the same rate.
 
 The geometry of the valley immediately suggests what to change. Along the steep
 walls, consecutive gradients point in opposite directions (the zigzagging in
-[Figure: Gradient descent on two quadratics…](#fig_mdl-opt-gd-bowl-vs-valley)), so averaging recent gradients cancels
+Figure: Gradient descent on two quadratics…), so averaging recent gradients cancels
 the oscillation. Along the flat floor, consecutive gradients are small but
 consistently aligned, so accumulating them builds speed. One simple mechanism
 does both: give the iterate a velocity with memory. **Heavy-ball momentum**
@@ -820,7 +820,7 @@ depends on its two predecessors. A second-order recurrence of this form is the
 discrete counterpart of a damped harmonic oscillator—a heavy ball rolling in a
 bowl with friction $1 - \beta$—where $\beta$ controls the damping.
 
-[Figure: Heavy ball on the $\kappa=10$ valley $\tfrac12(x^2+10y^2)$, with all…](#fig_mdl-opt-momentum-damping) displays the three resulting regimes on
+Figure: Heavy ball on the $\kappa=10$ valley $\tfrac12(x^2+10y^2)$, with all… displays the three resulting regimes on
 $\mathrm{diag}(1, 10)$, all using gradient descent's optimal step
 $\eta = 2/11$. With too little momentum, the path zigzags much like plain
 gradient descent. With just the right amount, it settles smoothly after a
@@ -915,7 +915,7 @@ $\log(1/\rho) \approx 2/\sqrt\kappa$, reaching accuracy $\epsilon$ solves
 $k \approx \tfrac{\sqrt\kappa}{2}\big(\log\tfrac1\epsilon + \log k\big)$—the
 asymptotic law plus a correction of order $\sqrt\kappa\log\kappa$.
 
-[Figure: Heavy ball at the tuning of Eq. 35.1.14 on the $\kappa=10$ example](#fig_mdl-opt-hb-eigenvalues) makes this proof visual for $\kappa = 10$.
+Figure: Heavy ball at the tuning of Eq. 35.1.14 on the $\kappa=10$ example makes this proof visual for $\kappa = 10$.
 On the left, the modulus of the dominant root sits flat at $\sqrt\beta$ across
 the entire complex-root interval. On the right, in the complex plane, every
 mode's root pair lies squarely on the circle of radius
@@ -925,7 +925,7 @@ momentum lets the stiff and flat modes share a single small modulus instead of
 forcing the flat mode to crawl at $1 - 2/\kappa$.
 
 The proposition also explains the exact rates of the three trajectories in
-[Figure: Heavy ball on the $\kappa=10$ valley $\tfrac12(x^2+10y^2)$, with all…](#fig_mdl-opt-momentum-damping), where $\eta = 2/11$ places the two
+Figure: Heavy ball on the $\kappa=10$ valley $\tfrac12(x^2+10y^2)$, with all…, where $\eta = 2/11$ places the two
 modes at $\eta\lambda = 0.18$ and $1.82$. At $\beta = 0.85$, both modes lie
 strictly inside the interval: the contraction rate is $\sqrt{0.85} = 0.92$,
 and the complex roots produce the spiraling overshoot. The smallest $\beta$

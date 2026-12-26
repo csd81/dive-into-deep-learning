@@ -115,14 +115,14 @@ Thus, many more recent pretraining models adapt representation of the same token
 to different contexts.
 Among them is BERT, a much deeper self-supervised model based on the Transformer encoder.
 In this chapter, we will focus on how to pretrain such representations for text,
-as highlighted in [Figure: Pretrained text representations can be fed to various deep learning…](#fig_nlp-map-pretrain).
+as highlighted in Figure: Pretrained text representations can be fed to various deep learning….
 
 ![Pretrained text representations can be fed to various deep learning architectures for different downstream natural language processing applications. This chapter focuses on the upstream text representation pretraining.](img/nlp-map-pretrain.svg)
 
 <a id="fig_nlp-map-pretrain" name="fig_nlp-map-pretrain"></a>
 
 For sight of the big picture,
-[Figure: Pretrained text representations can be fed to various deep learning…](#fig_nlp-map-pretrain) shows that
+Figure: Pretrained text representations can be fed to various deep learning… shows that
 the pretrained text representations can be fed to
 a variety of deep learning architectures for different downstream natural language processing applications.
 We will cover them in [Natural Language Processing: Applications](26_chapter_natural-language-processing-applications.md#chap_nlp_app).
@@ -185,7 +185,7 @@ In the following, we will introduce these two models and their training methods.
 The *skip-gram* model assumes that a word can be used to generate its surrounding words in a text sequence.
 Take the text sequence "the", "man", "loves", "his", "son" as an example.
 Let's choose "loves" as the *center word* and set the context window size to 2.
-As shown in [Figure: The skip-gram model considers the conditional probability of…](#fig_skip_gram),
+As shown in Figure: The skip-gram model considers the conditional probability of…,
 given the center word "loves",
 the skip-gram model considers
 the conditional probability for generating the *context words*: "the", "man", "his", and "son",
@@ -293,7 +293,7 @@ For example,
 in the same text sequence "the", "man", "loves", "his", and "son", with "loves" as the center word and the context window size being 2,
 the continuous bag of words model
 considers
-the conditional probability of generating the center word "loves" based on the context words "the", "man", "his" and "son" (as shown in [Figure: The continuous bag of words model considers the conditional…](#fig_cbow)), which is
+the conditional probability of generating the center word "loves" based on the context words "the", "man", "his" and "son" (as shown in Figure: The continuous bag of words model considers the conditional…), which is
 
 $$P(\textrm{"loves"}\mid\textrm{"the"},\textrm{"man"},\textrm{"his"},\textrm{"son"}).$$
 
@@ -587,7 +587,7 @@ As an alternative approximate training method,
 *hierarchical softmax*
 uses the binary tree,
 a data structure
-illustrated in [Figure: Hierarchical softmax for approximate training, where each leaf node…](#fig_hi_softmax),
+illustrated in Figure: Hierarchical softmax for approximate training, where each leaf node…,
 where each leaf node
 of the tree represents
 a word in dictionary $\mathcal{V}$.
@@ -605,7 +605,7 @@ Let $n(w,j)$ be the $j^\textrm{th}$ node on this path,
 with its context word vector being
 $\mathbf{u}_{n(w, j)}$.
 For example,
-$L(w_3) = 4$ in [Figure: Hierarchical softmax for approximate training, where each leaf node…](#fig_hi_softmax).
+$L(w_3) = 4$ in Figure: Hierarchical softmax for approximate training, where each leaf node….
 Hierarchical softmax approximates the conditional probability in [Eq. 1](#eq_skip-gram-softmax) as
 
 $$P(w_o \mid w_c) = \prod_{j=1}^{L(w_o)-1} \sigma\left( [\\![  n(w_o, j+1) = \textrm{leftChild}(n(w_o, j)) ]\\!] \cdot \mathbf{u}_{n(w_o, j)}^\top \mathbf{v}_c\right),$$
@@ -2557,7 +2557,7 @@ such as predicting for every token vs. predicting for the entire sequence.
 Second,
 all the parameters of the pretrained Transformer encoder are fine-tuned,
 while the additional output layer will be trained from scratch.
-[Figure: A comparison of ELMo, GPT, and BERT](#fig_elmo-gpt-bert) depicts the differences among ELMo, GPT, and BERT.
+Figure: A comparison of ELMo, GPT, and BERT depicts the differences among ELMo, GPT, and BERT.
 
 ![A comparison of ELMo, GPT, and BERT.](img/elmo-gpt-bert.svg)
 
@@ -2635,7 +2635,7 @@ Common in the Transformer encoder,
 positional embeddings are added at every position of the BERT input sequence.
 However, different from the original Transformer encoder,
 BERT uses *learnable* positional embeddings.
-To sum up, [Figure: The embeddings of the BERT input sequence are the sum of the token…](#fig_bert-input) shows that
+To sum up, Figure: The embeddings of the BERT input sequence are the sum of the token… shows that
 the embeddings of the BERT input sequence are the sum
 of the token embeddings, segment embeddings, and positional embeddings.
 

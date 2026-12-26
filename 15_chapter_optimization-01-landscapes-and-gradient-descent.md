@@ -141,7 +141,7 @@ Unlike a convex quadratic bowl, a neural network loss surface is non-convex and 
 
 * **Local minimum:** all $d$ eigenvalues are strictly positive ($\mathbf{H} \succ \mathbf{0}$).
 * **Local maximum:** all $d$ eigenvalues are strictly negative ($\mathbf{H} \prec \mathbf{0}$).
-* **Saddle point:** $\mathbf{H}$ has both positive and negative eigenvalues, curving upward along some eigenvectors and downward along others, as illustrated by $f(x, y) = x^2 - y^2$ at the origin ([Figure: The saddle surface $z=x^2-y^2$ has a minimum along $x$ and a maximum…](#fig_mdl-opt-saddle)).
+* **Saddle point:** $\mathbf{H}$ has both positive and negative eigenvalues, curving upward along some eigenvectors and downward along others, as illustrated by $f(x, y) = x^2 - y^2$ at the origin (Figure: The saddle surface $z=x^2-y^2$ has a minimum along $x$ and a maximum…).
 * **Degenerate critical point:** $\mathbf{H}$ has zero eigenvalues and no eigenvalues of opposite sign, so higher-order derivatives determine whether the point is an extremum (like $x^4$) or an inflection point (like $x^3$).
 
 ![The saddle surface $z=x^2-y^2$ has a minimum along $x$ and a maximum along $y$ (left), as shown in the two cross-sections through the origin (right).](img/mdl-opt-saddle.svg)
@@ -156,7 +156,7 @@ Crucially, **strict saddle points** (critical points with at least one negative 
 
 <a id="fig_mdl-opt-tanh-flat" name="fig_mdl-opt-tanh-flat"></a>
 
-By contrast, **plateaus** arise without any critical point when activation derivatives saturate, as in $f(x) = \tanh(x)$ at $x = 4$ ([Figure: Minimizing $f(x)=\tanh x$ from $x=4$ stalls on an activation plateau…](#fig_mdl-opt-tanh-flat)), where $f'(4) = 1 - \tanh^2(4) \approx 0.0013$ causes gradient descent with $\eta = 1$ to spend $370$ steps creeping from $x = 4$ to $x = 2$. In deep networks, such vanishing gradients ([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)) are eliminated primarily by architectural design: non-saturating activations ([Activation Functions](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_activation-functions)), normalization layers ([Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm)), and residual connections ([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)), leaving ill-conditioning as the central challenge for the optimizer.
+By contrast, **plateaus** arise without any critical point when activation derivatives saturate, as in $f(x) = \tanh(x)$ at $x = 4$ (Figure: Minimizing $f(x)=\tanh x$ from $x=4$ stalls on an activation plateau…), where $f'(4) = 1 - \tanh^2(4) \approx 0.0013$ causes gradient descent with $\eta = 1$ to spend $370$ steps creeping from $x = 4$ to $x = 2$. In deep networks, such vanishing gradients ([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)) are eliminated primarily by architectural design: non-saturating activations ([Activation Functions](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_activation-functions)), normalization layers ([Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm)), and residual connections ([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)), leaving ill-conditioning as the central challenge for the optimizer.
 
 Even though a neural network loss is globally non-convex (for instance, permuting the $d$ hidden units of a layer yields $d!$ distinct parameter vectors with identical loss whose average collapses to a single-unit network of higher loss; Exercise [Permutation-symmetric minima and non-convexity](#ex_optimization-intro-permutation-symmetric-minima)), its local geometry around any iterate is governed by its Hessian spectrum. Empirical spectra of deep networks exhibit a massive bulk of eigenvalues near zero alongside a few large positive outlier eigenvalues (Ghorbani et al., 2019). The largest eigenvalue, called the **sharpness** $\lambda_{\max}$, caps the stable learning rate, while the flat bulk progresses at rate $\eta\lambda_i \ll 1$, reproducing the narrow-valley bottleneck in high dimensions.
 
@@ -1057,7 +1057,7 @@ def lr_sweep(make_model, make_optimizer, data, lrs, seed,  #@save
 
 ### Baseline Minibatch SGD Runs and Experimental Protocol <a id="baseline-minibatch-sgd-runs-and-experimental-protocol" name="baseline-minibatch-sgd-runs-and-experimental-protocol"></a>
 
-We now establish our baseline with constant-rate minibatch SGD ($2{,}000$ steps, no momentum or weight decay). On `TinyLM`, an untrained model starts slightly above the uniform-distribution cross-entropy $\ln 256 \approx 5.55$ nats/byte (at $\sim 5.71$ nats/byte due to initial logit variance; Exercise [Initial loss before training](#ex_test-models-initial-loss)). As reference landmarks on WikiText-103, a unigram byte-frequency table achieves $\sim 3.2$ nats/byte and a bigram byte-pair table achieves $\sim 2.5$ nats/byte (Exercise [Count-based $n$-gram landmarks](#ex_test-models-landmarks)). [Figure: Loss landmarks for byte-level language modeling on WikiText-103](#fig_opt_loss_landmarks) places these landmarks on one scale; every loss in this chapter can be read against it.
+We now establish our baseline with constant-rate minibatch SGD ($2{,}000$ steps, no momentum or weight decay). On `TinyLM`, an untrained model starts slightly above the uniform-distribution cross-entropy $\ln 256 \approx 5.55$ nats/byte (at $\sim 5.71$ nats/byte due to initial logit variance; Exercise [Initial loss before training](#ex_test-models-initial-loss)). As reference landmarks on WikiText-103, a unigram byte-frequency table achieves $\sim 3.2$ nats/byte and a bigram byte-pair table achieves $\sim 2.5$ nats/byte (Exercise [Count-based $n$-gram landmarks](#ex_test-models-landmarks)). Figure: Loss landmarks for byte-level language modeling on WikiText-103 places these landmarks on one scale; every loss in this chapter can be read against it.
 
 ![Loss landmarks for byte-level language modeling on WikiText-103. Gray: the untrained `TinyLM` and the uniform guess. Blue: unigram and bigram byte tables. Orange: `TinyLM` after $2{,}000$ steps of SGD, measured below, and after the best tuned runs later in this chapter.](img/mdl-opt-loss-landmarks.svg)
 
@@ -1199,7 +1199,7 @@ Two limiting cases explain why momentum simultaneously accelerates the flat coor
   $$\eta_\textrm{eff} = \frac{\eta}{1-\beta}.$$
 * **Alternating gradients (steep walls):** When successive gradients alternate in sign ($\mathbf{g}_{t-k} \approx (-1)^k \mathbf{g}$), the geometric series sums to $1 - \beta + \beta^2 - \cdots = \frac{1}{1+\beta}$, damped to an effective step size of $\frac{\eta}{1+\beta}$.
 
-[Figure: The velocity $v_t = \beta v_{t-1} + g_t$ (blue) for unit gradients…](#fig_opt_momentum_gain) shows both cases for gradients of unit size.
+Figure: The velocity $v_t = \beta v_{t-1} + g_t$ (blue) for unit gradients… shows both cases for gradients of unit size.
 
 ![The velocity $v_t = \beta v_{t-1} + g_t$ (blue) for unit gradients $g_t$ (gray bars) at $\beta = 0.5$. Left: gradients of the same sign add up, and $v_t$ approaches $1/(1-\beta) = 2$. Right: gradients of alternating sign largely cancel, and $v_t$ settles into an oscillation of amplitude $1/(1+\beta) = 2/3$.](img/mdl-opt-momentum-gain.svg)
 
@@ -1254,7 +1254,7 @@ $$x_{t+1} = (1 + \beta - \eta\lambda)\\, x_t - \beta\\, x_{t-1},$$
 
 <a id="eq_momentum-recurrence" name="eq_momentum-recurrence"></a>
 
-whose characteristic polynomial is $z^2 - (1 + \beta - \eta\lambda)z + \beta = 0$. By Vieta's formulas, the product of the two roots is $z_1 z_2 = \beta$. Whenever the discriminant $\Delta = (1 + \beta - \eta\lambda)^2 - 4\beta$ is non-positive (which occurs for all $\beta \ge \beta_{\text{c}}(\lambda) = (1 - \sqrt{\eta\lambda})^2$), the roots form a complex-conjugate pair of identical modulus $|z_1| = |z_2| = \sqrt{\beta}$, independent of the curvature $\lambda$ ([Figure: Per-step contraction factor of heavy-ball momentum along curvature…](#fig_opt_critical_damping)).
+whose characteristic polynomial is $z^2 - (1 + \beta - \eta\lambda)z + \beta = 0$. By Vieta's formulas, the product of the two roots is $z_1 z_2 = \beta$. Whenever the discriminant $\Delta = (1 + \beta - \eta\lambda)^2 - 4\beta$ is non-positive (which occurs for all $\beta \ge \beta_{\text{c}}(\lambda) = (1 - \sqrt{\eta\lambda})^2$), the roots form a complex-conjugate pair of identical modulus $|z_1| = |z_2| = \sqrt{\beta}$, independent of the curvature $\lambda$ (Figure: Per-step contraction factor of heavy-ball momentum along curvature…).
 
 ![Per-step contraction factor of heavy-ball momentum along curvature $\lambda$ as a function of $\beta$. Convergence is fastest at the critical damping threshold $\beta_\textrm{c} = (1 - \sqrt{\eta\lambda})^2$; below $\beta_\textrm{c}$ the mode is overdamped, while above $\beta_\textrm{c}$ it oscillates with modulus $\sqrt{\beta}$.](img/mdl-opt-critical-damping.svg)
 
@@ -1373,7 +1373,7 @@ Both predictions hold quantitatively:
 
 ### Nesterov Momentum <a id="nesterov-momentum" name="nesterov-momentum"></a>
 
-In the underdamped run ($\eta = 0.3, \beta = 0.8$), heavy-ball momentum overshot the minimum because it evaluated the gradient at the current position $\mathbf{x}_t$ rather than at the point where the velocity was about to carry it. Nesterov (1983) proposed evaluating the gradient at the **look-ahead point** $\mathbf{x}_t - \eta\beta\mathbf{v}_{t-1}$ ([Figure: One step of heavy-ball versus Nesterov momentum from the same iterate…](#fig_opt_nesterov_lookahead)):
+In the underdamped run ($\eta = 0.3, \beta = 0.8$), heavy-ball momentum overshot the minimum because it evaluated the gradient at the current position $\mathbf{x}_t$ rather than at the point where the velocity was about to carry it. Nesterov (1983) proposed evaluating the gradient at the **look-ahead point** $\mathbf{x}_t - \eta\beta\mathbf{v}_{t-1}$ (Figure: One step of heavy-ball versus Nesterov momentum from the same iterate…):
 
 $$
 \begin{aligned}

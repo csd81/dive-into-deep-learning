@@ -300,7 +300,7 @@ from the empirical frequencies to the model. For our coin, the floor is
 $H(9/13) = -\tfrac{9}{13}\log\tfrac{9}{13}-\tfrac{4}{13}\log\tfrac{4}{13} =
 0.617$ nats. A fair-coin model has cross-entropy $\log 2 = 0.693$ nats,
 leaving a KL gap of $0.076$ nats; a model with $\theta=0.9$ leaves a gap of
-$0.164$ nats. [Figure: Per-flip cross-entropy for the coin data ($9$ heads and $4$ tails) as…](#fig_mdl-mle-kl) plots the entire curve.
+$0.164$ nats. Figure: Per-flip cross-entropy for the coin data ($9$ heads and $4$ tails) as… plots the entire curve.
 
 ![Per-flip cross-entropy for the coin data ($9$ heads and $4$ tails) as a function of the model bias $\theta$. The loss never falls below the entropy of the observed frequencies, $0.617$ nats (dashed line), touches that floor at the MLE $9/13$, and exceeds it at any other $\theta$ by the KL divergence from the data frequencies to the model (orange): $0.076$ nats at $\theta=1/2$ and $0.164$ nats at $\theta=0.9$.](img/mdl-prob-mle-kl.svg)
 
@@ -438,7 +438,7 @@ minimize $\sum_i\lvert y_i-c\rvert$, a sum of V-shaped curves whose slope at
 $c$ equals the number of readings below $c$ minus the number above. That slope
 is negative to the left of the median and positive to the right, so the
 minimum sits at the median, $c=3$. Had the fifth reading been $5$, both noise
-models would have returned $3$. As [Figure: Fitting a single constant $c$ to the readings $1, 2, 3, 4, 100$](#fig_mdl-mle-gauss-laplace)
+models would have returned $3$. As Figure: Fitting a single constant $c$ to the readings $1, 2, 3, 4, 100$
 illustrates, the faulty reading drags the Gaussian fit all the way to $22$
 while leaving the Laplace fit untouched.
 
@@ -588,7 +588,7 @@ expectation $2/\sigma^2$. The mixed derivative $2(x-\mu)/\sigma^3$ has
 expectation zero, so the off-diagonal entries vanish and
 $I(\mu,\sigma)=\mathrm{diag}(1/\sigma^2,\\,2/\sigma^2)$. The NLL curves
 twice as sharply in $\sigma$ as in $\mu$, meaning the data pin down the scale
-more tightly than the mean. [Figure: Negative log-likelihood of a Gaussian's parameters $(\mu,\sigma)$ for…](#fig_mdl-prob-mle-fisher) shows this bowl
+more tightly than the mean. Figure: Negative log-likelihood of a Gaussian's parameters $(\mu,\sigma)$ for… shows this bowl
 for $30$ draws.
 
 ![Negative log-likelihood of a Gaussian's parameters $(\mu,\sigma)$ for $n=30$ draws from $\mathcal{N}(1, 1.5^2)$, with the MLE marked by the dot. The dashed ellipse shows $I(\hat\mu,\hat\sigma)^{-1}/n$: it closely traces the innermost contour, where the NLL sits one half above its minimum, and it is wider along $\mu$ than along $\sigma$.](img/mdl-prob-mle-fisher.svg)
@@ -1080,7 +1080,7 @@ Replacing the Gaussian prior with a *Laplace* prior
 $p(\boldsymbol{\theta})\propto e^{-\lVert\boldsymbol{\theta}\rVert_1/s}$ of
 scale $s$ produces the $L_1$ penalty $\lVert\boldsymbol{\theta}\rVert_1/s$,
 whose sharp kink at zero encourages exact zeros and thus sparse parameter
-vectors. [Figure: Maximum a posteriori balances data against prior](#fig_mdl-prob-map-prior) illustrates this tug-of-war in one
+vectors. Figure: Maximum a posteriori balances data against prior illustrates this tug-of-war in one
 dimension: the NLL pulls toward the MLE, the negative log-prior pulls toward
 the prior mean, and the MAP estimate settles in between.
 
@@ -1535,7 +1535,7 @@ to $x = 3$, and the posterior becomes $99.8\\%$ certain it belongs to the right
 component; place it at the midpoint $x = 0$, and the split is an even
 $50\\%$--$50\\%$. The soft guess is confident where the data are clear and
 appropriately undecided where the components overlap
-([Figure: Soft assignment as a ratio of density heights, for two equally…](#fig_mdl-prob-soft-resp)).
+(Figure: Soft assignment as a ratio of density heights, for two equally…).
 
 ![Soft assignment as a ratio of density heights, for two equally weighted components $\mathcal{N}(-1,1)$ and $\mathcal{N}(1,1)$. (a) At $x=0.5$ the densities have heights $h_1$ and $h_2$, and the left component receives the share $r_1=h_1/(h_1+h_2)=0.27$. (b) The two posterior probabilities $r_1(x)$ and $r_2(x)$: an even split at $x=0$, $0.27$ to $0.73$ at $x=0.5$, and $0.998$ for the right component at $x=3$.](img/mdl-prob-soft-resp.svg)
 
@@ -1627,7 +1627,7 @@ undecided guess $q = (\tfrac{1}{2}, \tfrac{1}{2})$, the ELBO evaluates to
 $-1.54$, and the missing $0.12$ nats are the exact KL divergence from
 $(\tfrac{1}{2}, \tfrac{1}{2})$ to the posterior $(0.27, 0.73)$. In other
 words, the bound falls short of the log-evidence by the mismatch between our
-guess and the true posterior, and by nothing else. [Figure: The evidence and its lower bound](#fig_mdl-prob-elbo)
+guess and the true posterior, and by nothing else. Figure: The evidence and its lower bound
 illustrates how this lower bound behaves as $\boldsymbol{\theta}$ varies.
 
 ![The evidence and its lower bound. For a fixed guess $q$, the ELBO $\mathcal{L}(q,\theta)$ lies below the evidence $\log p(x\mid\theta)$ at every $\theta$, and the vertical gap between the curves is the KL divergence from $q$ to the posterior $p(z\mid x,\theta)$. In EM, the E-step sets $q$ to the posterior at the current iterate $\theta^{(t)}$, closing the gap so the bound touches the evidence there; the M-step then climbs the bound to its peak $\theta^{(t+1)}$. Because the bound touches the evidence at $\theta^{(t)}$ and never rises above it, the evidence at $\theta^{(t+1)}$ is guaranteed to be at least as high as at $\theta^{(t)}$.](img/mdl-prob-elbo.svg)
@@ -1662,7 +1662,7 @@ alternates between these two coordinates (Dempster et al., 1977):
   with soft probabilities standing in for the missing oracle labels.
 
 Why can we trust this alternating procedure? Because the geometry in
-[Figure: The evidence and its lower bound](#fig_mdl-prob-elbo) guarantees that every single step improves (or at
+Figure: The evidence and its lower bound guarantees that every single step improves (or at
 worst preserves) the true log-likelihood.
 
 **Proposition (EM never decreases the likelihood).** *Every EM iteration
@@ -1811,7 +1811,7 @@ $$
 where the constant gathers the contribution of the other $n - 1$ points. As
 $\epsilon \to 0$, the negative log-likelihood plunges to $-\infty$: the global
 maximum-likelihood "solution" is simply an infinitely sharp spike perched on a
-single data point ([Figure: The degenerate maximum of a Gaussian mixture likelihood](#fig_mdl-prob-gmm-spikes)). Imposing a lower floor on the variances, or placing a prior
+single data point (Figure: The degenerate maximum of a Gaussian mixture likelihood). Imposing a lower floor on the variances, or placing a prior
 over them, eliminates these degenerate spikes. Once the set of parameters at
 least as good as the starting point is compact, every limit point of EM is
 guaranteed to be a stationary point of the regularized problem

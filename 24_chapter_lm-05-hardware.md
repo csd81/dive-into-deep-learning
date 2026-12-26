@@ -751,7 +751,7 @@ Everything so far came from datasheets. A datasheet is the vendor's
 statement of the best case, and a chip in a server runs at whatever clock,
 temperature and power limit it finds there. So we measure. The object is one
 card of *the box*, as this chapter calls the machine this book is built on:
-four RTX 4090 cards in one PCIe server ([Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…](19_chapter_computational-performance.md#fig_pcie_topology)). We
+four RTX 4090 cards in one PCIe server (Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…). We
 climb the memory hierarchy of [The Memory Hierarchy](19_chapter_computational-performance.md#subsec_hw-bytes) level by level, then
 the number formats, and compare each result with its datasheet figure.
 Microbenchmarks of this kind are an established way to dissect a GPU
@@ -2461,7 +2461,7 @@ of the care is in vain for a product with a single row.
 A decoder multiplies one row per user. Is it enough, then, to collect 164
 users and let the card run at its roof? Let us try the plan on Qwen3-8B and
 one RTX 4090 of the box, the server with four such cards on which this
-chapter measures ([Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…](19_chapter_computational-performance.md#fig_pcie_topology)). The problem is real: with
+chapter measures (Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…). The problem is real: with
 one user the arithmetic units have nothing to do for more than 99% of a
 step. The cure fails all the same. With many users the card runs out of
 memory long before the batch reaches the ridge, because every user brings a
@@ -3999,7 +3999,7 @@ first line is arithmetic on a configuration. The other two count the cards
 and the memory of the machine that runs the cell. For the outputs printed
 in this book that machine is *the box*, as this chapter calls the server on
 which the book is built: four RTX 4090 cards in PCIe slots
-([Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…](19_chapter_computational-performance.md#fig_pcie_topology)).
+(Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…).
 
 <a id="memory-tiers-opening" name="memory-tiers-opening"></a>
 
@@ -4033,8 +4033,8 @@ drives and object stores decide what may be parked or stored there.
 ### A Ladder of Tiers <a id="subsec_lm_hw_tier_ladder" name="subsec_lm_hw_tier_ladder"></a>
 
 [The Memory Hierarchy](19_chapter_computational-performance.md#subsec_hw-bytes) ranked the data paths of one GPU on two ladders,
-one for bandwidth ([Figure: Bandwidth of the data paths that a training job uses, late 2026](19_chapter_computational-performance.md#fig_bandwidth_ladder)) and one for latency
-([Figure: Latencies on a logarithmic scale](19_chapter_computational-performance.md#fig_latency_ladder)), and explained their steps by one rule: each
+one for bandwidth (Figure: Bandwidth of the data paths that a training job uses, late 2026) and one for latency
+(Figure: Latencies on a logarithmic scale), and explained their steps by one rule: each
 step away from the chip leaves fewer wires. We take the ladders as given
 and lengthen them. Downward they continue past the drive to the file
 systems that a cluster shares, to object stores and to hard disks. Sideways
@@ -4299,7 +4299,7 @@ and if each keeps state in host memory, all of their links carry traffic at
 the same time. Do four cards get four times the rate of one? The processor
 of the box, an EPYC 7502, has 128 PCIe lanes, enough for eight such links,
 so the wires are there. But the four links do not end in four independent
-places. [Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…](19_chapter_computational-performance.md#fig_pcie_topology) showed two *host bridges*, the points at
+places. Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in… showed two *host bridges*, the points at
 which PCIe attaches to the CPU, with two cards behind each, and every byte
 comes out of the same host memory. The next cell reports copies of 256 MiB
 on one card, on two cards behind one bridge, on two cards behind different
@@ -4485,7 +4485,7 @@ within = compare.fraction >= 0.8  # M8: within 20% of the datasheet
 assert within.tolist() == [True, False, False, True]  # GDDR, DRAM, link, NVMe
 ```
 
-The left panel is [Figure: Bandwidth of the data paths that a training job uses, late 2026](19_chapter_computational-performance.md#fig_bandwidth_ladder) with the lower steps added
+The left panel is Figure: Bandwidth of the data paths that a training job uses, late 2026 with the lower steps added
 and one machine marked on it, over more than five orders of magnitude from
 the shared memory of the GPU to a stream from the object store. The right
 panel does the same for latency, from nanoseconds to a tenth of a second.
@@ -5340,7 +5340,7 @@ from d2l import torch as d2l
 
 The machine we ask first is *the box*, as this chapter calls the machine
 this book is built on: four RTX 4090 cards in one PCIe server
-([Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…](19_chapter_computational-performance.md#fig_pcie_topology)). The command `nvidia-smi topo -m` prints, for
+(Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…). The command `nvidia-smi topo -m` prints, for
 every pair of devices, a code for what lies between them, and
 `nvidia-smi topo -p2p r` prints whether the driver lets one GPU read the
 memory of another. `hw_capture` runs such a command and returns its text, so
@@ -5494,7 +5494,7 @@ d2l.show_edges(g)
 ```
 
 Four GPUs, two host bridges and one CPU: the box is a small tree, the one
-that [Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…](19_chapter_computational-performance.md#fig_pcie_topology) draws. Two of its six edges have no rate.
+that Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in… draws. Two of its six edges have no rate.
 They lie inside the processor, and no datasheet states how fast a CPU moves
 bytes between two of its own host bridges. We shall have to measure them.
 
@@ -5528,7 +5528,7 @@ the box the answer is no for every pair. The driver then *stages* a copy
 from one card to another: the source card writes the bytes into a buffer in
 host memory over its own PCIe link, and the target card reads them from
 there over its link. This is the highlighted path of
-[Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…](19_chapter_computational-performance.md#fig_pcie_topology), up one link, through host memory and down
+Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…, up one link, through host memory and down
 another. Remember the word. Every transfer that we measure on the box is
 staged.
 
@@ -6442,7 +6442,7 @@ server will show is stated as predictions that two runs will settle.
 
 Every measurement that we have taken in this chapter was taken inside one
 machine: the box, as this chapter calls the four RTX 4090 cards in one PCIe
-server on which this book is built ([Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…](19_chapter_computational-performance.md#fig_pcie_topology)). The
+server on which this book is built (Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…). The
 previous section drew such a machine as a graph and closed with a rule of
 thumb: the way of splitting a model that talks most should get the fastest
 links. A large model outgrows any single server, however, and the links that
@@ -7702,7 +7702,7 @@ call for every layer.
 
 We need no cluster to see that the question is a real one. Two observations
 come from *the box*, as this chapter calls the machine this book is built
-on, four RTX 4090 cards in one PCIe server ([Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…](19_chapter_computational-performance.md#fig_pcie_topology)).
+on, four RTX 4090 cards in one PCIe server (Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…).
 The next cell prints them from a recorded run that we take apart later in
 this section.
 
@@ -9035,7 +9035,7 @@ power* (TDP), the heat that the cooling must be able to carry away, and the
 board enforces a limit with a power limiter that lowers clock and voltage
 when a load would exceed it. Our measurements run on the box, as this
 chapter calls the PCIe server with four RTX 4090 cards on which this book is
-built ([Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…](19_chapter_computational-performance.md#fig_pcie_topology)). On its cards the limit is a setting:
+built (Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…). On its cards the limit is a setting:
 450 W by default, movable between 150 and 510 W
 ([Measurements of One Chip](#subsec_lm_hw_measure)). What a card draws under a given load is a
 question for a measurement.
@@ -9587,7 +9587,7 @@ It is instructive to convert these numbers into joules per FLOP. At 365 W
 and 0.36 of 165 TFLOP/s, the whole board, memory and fans included, spends
 about 6 pJ on each useful FLOP. The matrix product at the limit, 448 W for
 roughly the 160 TFLOP/s measured in [Section 22.1](#sec_lm_accelerator_design),
-comes to about 3 pJ. The energy ladder of [Figure: Energy per operation in a 45 nm process](19_chapter_computational-performance.md#fig_energy_ladder) listed
+comes to about 3 pJ. The energy ladder of Figure: Energy per operation in a 45 nm process listed
 3.7 pJ for a single fp32 multiplication in a 45 nm process. A whole board
 now spends on a FLOP about what one bare multiplier spent then. The training
 step spends twice that, because it draws four fifths of the power and

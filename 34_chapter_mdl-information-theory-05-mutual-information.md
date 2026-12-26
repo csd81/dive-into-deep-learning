@@ -204,7 +204,7 @@ $X$ lowers the surprise in $Y$ from $H(Y)$ to $H(Y\mid X)$—for the flipped bit
 from $0.693$ down to $0.325$ nats. Nonnegativity also implies the
 subadditivity bound $H(X,Y)\le H(X)+H(Y)$, with equality only at independence:
 a pair never carries more surprise than its components taken separately.
-[Figure: Mutual information $I(X;Y)$ as the overlap of the entropies $H(X)$…](#fig_mdl-mi-overlap) illustrates these relationships visually; each
+Figure: Mutual information $I(X;Y)$ as the overlap of the entropies $H(X)$… illustrates these relationships visually; each
 identity in the proposition is simply a different way of reading off the area
 of the overlap.
 
@@ -424,7 +424,7 @@ The pair shares $1.141$ nats. This sits well below our Gaussian upper bound of
 $1.57$ nats because the density of $Y$—concentrated near zero with a long right
 tail—is far from Gaussian. At the same time, it exceeds the $0.830$ nats of the
 Gaussian pair at $\rho=0.9$, even though its linear correlation is zero.
-[Figure: Three pairs compared by correlation and by mutual information](#fig_mdl-mi-corr-vs-mi) compares all three cases side by side.
+Figure: Three pairs compared by correlation and by mutual information compares all three cases side by side.
 
 ![Three pairs compared by correlation and by mutual information. (a) A Gaussian pair with correlation $0.9$. (b) $Y=X^2+0.3\epsilon$, whose correlation vanishes by symmetry even though $X$ nearly determines $Y$; note the different vertical scale in (b). (c) An independent pair. Correlation cannot distinguish (b) from (c), whereas mutual information ranks (b) above (a).](img/mdl-it-mi-corr-vs-mi.svg)
 
@@ -482,7 +482,7 @@ information carried by its input.
 Let us extend the flipped bit by one step. Suppose $Z$ is produced by flipping
 $Y$ once more, independently, with probability $0.2$—a fair bit sent over two
 noisy lines in series, or a label followed by a noisy feature and a noisy copy
-of that feature ([Figure: Two flips in series: a fair bit $X$ is flipped with probability $0.1$…](#fig_mdl-it-bsc-chain)). Two flips in series act as a
+of that feature (Figure: Two flips in series: a fair bit $X$ is flipped with probability $0.1$…). Two flips in series act as a
 single flip: the bit arrives inverted if and only if exactly one of the two
 lines flips it, which happens with probability $0.1\cdot0.8+0.9\cdot0.2=0.26$.
 The pair $(X,Z)$ is therefore a flipped bit with $\delta=0.26$, giving
@@ -898,7 +898,7 @@ print('C:     ', '  '.join(f'{c:6.4f}' for c in C))
 
 An input that sends a $1$ only $10\\%$ of the time has only $H_b(0.1)=0.325$
 nats to offer and gets $0.146$ of them through—two fifths of what the uniform
-input achieves. The left panel of [Figure: Shannon's two operational curves, in nats](#fig_mdl-it-capacity-rd) plots the
+input achieves. The left panel of Figure: Shannon's two operational curves, in nats plots the
 capacity as a function of $\delta$. Neural networks contain channels of their
 own: dropout erases a feature with probability $\alpha$ and passes it through
 otherwise, and Exercise [Binary channels](#ex_mdl-information-theory-binary-channels)
@@ -1046,7 +1046,7 @@ $X$: it spends $\ln2=0.693$ nats and reconstructs $\pm\sqrt{2/\pi}$ (the mean
 of $|X|$), incurring squared error $1-2/\pi=0.363$, whereas the
 rate–distortion curve asks only $0.506$ nats for that distortion.
 
-The right panel of [Figure: Shannon's two operational curves, in nats](#fig_mdl-it-capacity-rd) shows the full curve. As
+The right panel of Figure: Shannon's two operational curves, in nats shows the full curve. As
 $D\to0$, the required rate climbs without bound—reflecting the infinite
 information in an exact copy of a continuous variable—and drops to $0$ once
 $D$ reaches $\sigma_X^2$. That steep climb near $D=0$ explains why modern image
@@ -1218,7 +1218,7 @@ because the frontier's slope never exceeds its initial value $\rho^2$. Above
 the threshold, increasing $\beta$ slides the operating point up the frontier
 toward the ceiling: $\beta=2$ gives $u^\ast=\tfrac12\ln(0.81/0.19)=0.725$ nats of
 rate and $0.484$ nats of label information, while $\beta=16$ reaches $2.079$
-and $0.798$ nats. [Figure: The information plane of the Gaussian bottleneck with $\rho = 0.9$](#fig_mdl-ib-tradeoff) plots this frontier and its
+and $0.798$ nats. Figure: The information plane of the Gaussian bottleneck with $\rho = 0.9$ plots this frontier and its
 operating points in the *information plane*, with rate $I(X;Z)$ on the
 horizontal axis and label information $I(Y;Z)$ on the vertical axis.
 
@@ -1393,7 +1393,7 @@ rate penalty becomes the familiar KL regularizer of a variational autoencoder.
     1. Which of the Markov chains $X \to Z \to Y$, $X \to Y \to Z$, and
        $Y \to X \to Z$ hold? What does the data-processing inequality
        therefore say about this triple?
-    1. In a three-variable version of [Figure: Mutual information $I(X;Y)$ as the overlap of the entropies $H(X)$…](#fig_mdl-mi-overlap), the
+    1. In a three-variable version of Figure: Mutual information $I(X;Y)$ as the overlap of the entropies $H(X)$…, the
        area common to all three disks would be the *interaction information*
        $I(X;Y;Z) = I(X;Y) - I(X;Y \mid Z)$. Prove that
        $I(X;Y;Z) = H(X) + H(Y) + H(Z) - H(X,Y) - H(X,Z) - H(Y,Z) + H(X,Y,Z)$,

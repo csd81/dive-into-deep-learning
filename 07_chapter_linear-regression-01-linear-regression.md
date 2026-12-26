@@ -52,7 +52,7 @@ $$\hat{\mathbf{y}} = \mathbf{X} \mathbf{w} + b,$$
 
 <a id="eq_linreg-y-vec" name="eq_linreg-y-vec"></a>
 
-where the scalar bias $b$ is added to every component of $\mathbf{X}\mathbf{w}$ via broadcasting ([Broadcasting](06_chapter_preliminaries-01-data-manipulation.md#subsec_broadcasting)). [Figure: The shapes in $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w} + b$, drawn…](#fig_linreg_design_matrix) shows the shapes involved. Searching for the best linear predictor now reduces to finding the parameters $(\mathbf{w}, b) \in \mathbb{R}^d \times \mathbb{R}$ that make $\hat{\mathbf{y}}$ match the observed labels $\mathbf{y} = (y^{(1)}, \ldots, y^{(n)})^\top$ as closely as possible. Even when the true relationship between features and labels is only approximately linear and is contaminated by unmeasured factors and measurement noise, a linear model frequently provides a fast, interpretable, and surprisingly competitive baseline.
+where the scalar bias $b$ is added to every component of $\mathbf{X}\mathbf{w}$ via broadcasting ([Broadcasting](06_chapter_preliminaries-01-data-manipulation.md#subsec_broadcasting)). Figure: The shapes in $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w} + b$, drawn… shows the shapes involved. Searching for the best linear predictor now reduces to finding the parameters $(\mathbf{w}, b) \in \mathbb{R}^d \times \mathbb{R}$ that make $\hat{\mathbf{y}}$ match the observed labels $\mathbf{y} = (y^{(1)}, \ldots, y^{(n)})^\top$ as closely as possible. Even when the true relationship between features and labels is only approximately linear and is contaminated by unmeasured factors and measurement noise, a linear model frequently provides a fast, interpretable, and surprisingly competitive baseline.
 
 ![The shapes in $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w} + b$, drawn for $n = 6$ examples and $d = 3$ features. Each row of $\mathbf{X}$ is one example and produces one entry of $\hat{\mathbf{y}}$ (shaded); $\mathbf{w}$ holds one weight per column, and the scalar $b$ is broadcast to all $n$ entries.](img/mdl-linreg-design-matrix.svg)
 
@@ -68,7 +68,7 @@ $$l^{(i)}(\mathbf{w}, b) = \frac{1}{2} \left(\hat{y}^{(i)} - y^{(i)}\right)^2.$$
 
 <a id="eq_mse" name="eq_mse"></a>
 
-The factor of $\frac{1}{2}$ is purely a cosmetic convenience: it cancels the factor of $2$ that drops down when we differentiate the square, leaving the location of the minimum unchanged. Because the difference $\hat{y}^{(i)} - y^{(i)}$ is squared, overestimates and underestimates of equal magnitude are penalized symmetrically, while large misses are penalized much more heavily than small ones: a prediction off by $3$ incurs nine times the loss of a prediction off by $1$. Geometrically ([Figure: Fitting a line to data by minimizing the sum of squared vertical…](#fig_fit_linreg)), each residual $\hat{y}^{(i)} - y^{(i)}$ is the vertical distance between the data point and the regression line, and $2\\,l^{(i)}$ is the area of the square built on that vertical segment.
+The factor of $\frac{1}{2}$ is purely a cosmetic convenience: it cancels the factor of $2$ that drops down when we differentiate the square, leaving the location of the minimum unchanged. Because the difference $\hat{y}^{(i)} - y^{(i)}$ is squared, overestimates and underestimates of equal magnitude are penalized symmetrically, while large misses are penalized much more heavily than small ones: a prediction off by $3$ incurs nine times the loss of a prediction off by $1$. Geometrically (Figure: Fitting a line to data by minimizing the sum of squared vertical…), each residual $\hat{y}^{(i)} - y^{(i)}$ is the vertical distance between the data point and the regression line, and $2\\,l^{(i)}$ is the area of the square built on that vertical segment.
 
 ![Fitting a line to data by minimizing the sum of squared vertical residuals.](img/fit-linreg.svg)
 
@@ -161,7 +161,7 @@ print(f'max |X^T r|: {float((X.T @ r).abs().max()):.0e}')
 
 #### Least Squares as Projection <a id="least-squares-as-projection" name="least-squares-as-projection"></a>
 
-Why are these called the *normal* equations? The identity [Eq. 2.1.5](#eq_linreg-pythagoras) with the vanishing cross term is literally the Pythagorean theorem in $\mathbb{R}^n$ ([Figure: Least squares as orthogonal projection in $\mathbb{R}^n$](#fig_linreg_projection)). As $\mathbf{w}$ ranges over $\mathbb{R}^d$, the possible prediction vectors $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}$ sweep out a $d$-dimensional subspace of $\mathbb{R}^n$: the column space (or span) of $\mathbf{X}$. Usually the observed label vector $\mathbf{y} \in \mathbb{R}^n$ does not lie in that subspace, because no linear combination of the $d$ feature columns reproduces all $n$ noisy observations.
+Why are these called the *normal* equations? The identity [Eq. 2.1.5](#eq_linreg-pythagoras) with the vanishing cross term is literally the Pythagorean theorem in $\mathbb{R}^n$ (Figure: Least squares as orthogonal projection in $\mathbb{R}^n$). As $\mathbf{w}$ ranges over $\mathbb{R}^d$, the possible prediction vectors $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}$ sweep out a $d$-dimensional subspace of $\mathbb{R}^n$: the column space (or span) of $\mathbf{X}$. Usually the observed label vector $\mathbf{y} \in \mathbb{R}^n$ does not lie in that subspace, because no linear combination of the $d$ feature columns reproduces all $n$ noisy observations.
 
 ![Least squares as orthogonal projection in $\mathbb{R}^n$. The column space of $\mathbf{X}$ contains every prediction vector $\mathbf{X}\mathbf{w}$; the closest point to $\mathbf{y}$ is the orthogonal projection $\hat{\mathbf{y}} = \mathbf{X}\hat{\mathbf{w}}$, whose residual $\mathbf{y} - \hat{\mathbf{y}}$ is perpendicular (normal) to every column of $\mathbf{X}$.](img/mdl-linreg-projection.svg)
 
@@ -199,7 +199,7 @@ Look at what each term does: the scalar $\mathbf{w}^\top\mathbf{x}^{(i)} + b - y
 
 #### Gradient Noise and the Learning Rate <a id="gradient-noise-and-the-learning-rate" name="gradient-noise-and-the-learning-rate"></a>
 
-How does the trajectory of minibatch SGD compare with full-batch gradient descent? Consider the contours of the empirical loss $L(\mathbf{w})$ around the least-squares solution $\hat{\mathbf{w}}$ ([Figure: Full-batch gradient descent (black) marches smoothly along the…](#fig_linreg_gd_sgd)). Full-batch gradient descent computes the gradient of $L$ over all $n$ examples at every step, marching smoothly across the elliptic contours into the minimum $\hat{\mathbf{w}}$ (provided $\eta$ is not so large that it overshoots and diverges).
+How does the trajectory of minibatch SGD compare with full-batch gradient descent? Consider the contours of the empirical loss $L(\mathbf{w})$ around the least-squares solution $\hat{\mathbf{w}}$ (Figure: Full-batch gradient descent (black) marches smoothly along the…). Full-batch gradient descent computes the gradient of $L$ over all $n$ examples at every step, marching smoothly across the elliptic contours into the minimum $\hat{\mathbf{w}}$ (provided $\eta$ is not so large that it overshoots and diverges).
 
 Minibatch SGD follows a different path. Even at the global minimum $\hat{\mathbf{w}}$, where the average gradient across all $n$ examples is zero, individual noisy examples still have nonzero residuals $\hat{y}^{(i)} - y^{(i)} \neq 0$. A random minibatch $\mathcal{B}_t$ almost never has its per-example gradients cancel out to zero. Consequently, at constant learning rate $\eta$, minibatch SGD quickly descends into a small neighborhood of $\hat{\mathbf{w}}$ and then fluctuates perpetually inside a *noise ball* around $\hat{\mathbf{w}}$ whose squared radius scales as $\eta / |\mathcal{B}|$.
 
@@ -284,7 +284,7 @@ $$y = \mathbf{w}^\top \mathbf{x} + b + \epsilon, \quad \epsilon \sim \mathcal{N}
 Under this model, the conditional mean $\mathbb{E}[y \mid \mathbf{x}]$ is indeed
 $\mathbf{w}^\top \mathbf{x} + b$ (matching [The Linear Model](#subsec_linear_model)), and
 labels scatter symmetrically around the line with the same noise scale $\sigma$
-at every input $\mathbf{x}$ ([Figure: The Gaussian noise model](#fig_linreg_gaussian_noise)).
+at every input $\mathbf{x}$ (Figure: The Gaussian noise model).
 
 ![The Gaussian noise model. For every input $x$, the label $y$ is drawn from a normal density $p(y \mid x)$ centered on the line $wx + b$, with the same width everywhere.](img/mdl-linreg-gaussian-noise.svg)
 
@@ -306,7 +306,7 @@ Look closely at the two terms on the right. The first term, $\frac{n}{2}\log(2\p
 
 What does the squared loss do when the noise is *not* Gaussian? The answer needs no likelihood at all. Fix an input $\mathbf{x}$ and ask which single number $c$ minimizes the expected squared error $\mathbb{E}[(y - c)^2 \mid \mathbf{x}]$. Setting the derivative $2(c - \mathbb{E}[y \mid \mathbf{x}])$ to zero gives the conditional mean $c = \mathbb{E}[y \mid \mathbf{x}]$, for any noise distribution with finite variance. The expected absolute error $\mathbb{E}[|y - c| \mid \mathbf{x}]$ is minimized by the conditional *median* instead. Tilt it, so that each unit of underestimation costs $q$ and each unit of overestimation costs $1 - q$, and the minimizer becomes the $q$-quantile; forecasters, who need a 90% demand level more often than a mean, call this the *pinball loss*. The corrupted label in [The Squared Loss](#subsec_linear-regression-loss-function) showed this difference: a mean follows one enormous value, and a median ignores it. Choosing a loss therefore means choosing which statistic of $y$ the model predicts, whatever the noise turns out to be.
 
-The maximum-likelihood connection adds a principled recipe for designing loss functions whenever Gaussian noise is *not* the right model of reality ([Figure: Three regression loss functions (right) and the noise densities…](#fig_linreg-loss-menu)):
+The maximum-likelihood connection adds a principled recipe for designing loss functions whenever Gaussian noise is *not* the right model of reality (Figure: Three regression loss functions (right) and the noise densities…):
 
 | Output type | Noise model | Loss (negative log-likelihood) | Statistic predicted |
 |:--|:--|:--|:--|
@@ -325,7 +325,7 @@ The maximum-likelihood connection adds a principled recipe for designing loss fu
 
 ### Linear Regression as a Neural Network <a id="linear-regression-as-a-neural-network" name="linear-regression-as-a-neural-network"></a>
 
-To connect linear regression to the deep architectures of later chapters, we can draw it as a single-layer neural network ([Figure: Linear regression is a single-layer neural network (a single…](#fig_single_neuron)). The diagram shows the input features $x_1, \ldots, x_d$ as nodes in the *input layer*, each wired with its own synaptic weight $w_1, \ldots, w_d$ into a single computing unit $o_1$ in the *output layer*, which sums the weighted inputs, adds the bias $b$, and emits $\hat{y} = o_1$.
+To connect linear regression to the deep architectures of later chapters, we can draw it as a single-layer neural network (Figure: Linear regression is a single-layer neural network (a single…). The diagram shows the input features $x_1, \ldots, x_d$ as nodes in the *input layer*, each wired with its own synaptic weight $w_1, \ldots, w_d$ into a single computing unit $o_1$ in the *output layer*, which sums the weighted inputs, adds the bias $b$, and emits $\hat{y} = o_1$.
 
 ![Linear regression is a single-layer neural network (a single artificial neuron).](img/singleneuron.svg)
 
@@ -799,7 +799,7 @@ def train(lr, num_epochs=10, batch_size=32):
 
 The loop ends by clearing each gradient, because PyTorch adds a new gradient to the stored one instead of replacing it ([Section 1.5](06_chapter_preliminaries-02-calculus.md#sec_autograd)).
 
-Notice that the core training loop is only a dozen lines of code, and those same four steps (forward pass $\rightarrow$ loss $\rightarrow$ backward pass $\rightarrow$ parameter update, drawn in [Figure: One step of minibatch SGD](#fig_linreg_sgd_cycle)) train every deep network in the rest of this book.
+Notice that the core training loop is only a dozen lines of code, and those same four steps (forward pass $\rightarrow$ loss $\rightarrow$ backward pass $\rightarrow$ parameter update, drawn in Figure: One step of minibatch SGD) train every deep network in the rest of this book.
 
 ![One step of minibatch SGD. The forward pass computes the predictions for a minibatch, the loss reduces them to a single number, the backward pass differentiates that number with respect to the parameters, and the update moves the parameters against the gradient. The cycle then repeats with the next minibatch.](img/mdl-linreg-sgd-cycle.svg)
 
@@ -991,7 +991,7 @@ A complete training loop requires only four primitives: a parameterized forward 
         bias $b^\ast = 4.2$ against $\delta$ on logarithmic axes. Explain the
         shape of the curve from the derivative of $l_\delta$ with respect
         to $y'$, and relate the result to the penalty curves
-        of [Figure: Three regression loss functions (right) and the noise densities…](#fig_linreg-loss-menu).
+        of Figure: Three regression loss functions (right) and the noise densities….
 
 [Discussions](https://d2l.discourse.group/t/43)
 
@@ -999,7 +999,7 @@ A complete training loop requires only four primitives: a parameterized forward 
 
 In [Section 2.3](#sec_linear_scratch), we implemented linear regression from raw tensors and trained it with a standalone twelve-line `train` function wired directly to one model and one dataset. As we move on to multilayer perceptrons, convolutional networks, recurrent networks, and Transformers, rewriting data loaders, epoch loops, metric averagers, and live plots in every section would bury the new ideas under repetitive plumbing.
 
-To keep our focus on modeling while keeping every line of the training harness transparent and modifiable, we organize the `d2l` library around three clean object-oriented abstractions ([Figure: The three core classes of the `d2l` training harness: `DataModule`…](#fig_oo_design)), inspired by frameworks like PyTorch Lightning (Falcon, 2019):
+To keep our focus on modeling while keeping every line of the training harness transparent and modifiable, we organize the `d2l` library around three clean object-oriented abstractions (Figure: The three core classes of the `d2l` training harness: `DataModule`…), inspired by frameworks like PyTorch Lightning (Falcon, 2019):
 
 1. **`Module` (models):** Holds trainable parameters, defines the `forward` pass, computes the `loss`, specifies `training_step` and `validation_step`, and returns its optimizer via `configure_optimizers`.
 2. **`DataModule` (data):** Encapsulates dataset downloading, preprocessing, and splitting, exposing `train_dataloader()` and `val_dataloader()` iterables.
@@ -1399,7 +1399,7 @@ final validation loss. Sorting `'loss'` first ensures consistent curve colors on
 the progress board across models.
 
 The two curves are not drawn at the same positions, and
-[Figure: One epoch on the progress board](#fig_oo_epoch_timeline) shows why. The training loss of epoch $e$ is a
+Figure: One epoch on the progress board shows why. The training loss of epoch $e$ is a
 mean over all minibatch steps of that epoch, each taken with different
 parameters, so `fit` draws it in the middle of the epoch, at $e + \frac{1}{2}$.
 The validation loss is computed once, with the parameters the epoch ends on, and
@@ -1446,7 +1446,7 @@ def prepare_batch(self, batch):
 
 Because this exact trainer will run every model throughout the rest of the book,
 it is slightly longer than bare linear regression requires—yet its algorithmic
-core is still the exact four-step SGD cycle of [Figure: One step of minibatch SGD](#fig_linreg_sgd_cycle)
+core is still the exact four-step SGD cycle of Figure: One step of minibatch SGD
 (forward pass, loss, backward pass, and parameter update),
 with a few forward-looking hooks for later chapters that remain dormant here.
 

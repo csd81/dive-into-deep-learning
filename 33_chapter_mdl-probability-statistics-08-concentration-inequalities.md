@@ -157,7 +157,7 @@ inequality chooses the linear majorant $g(x)=x/t$ for a nonnegative $X$, while
 Chebyshev's chooses the quadratic $g(x)=(x/t)^2$ (applied to the centered
 deviation $X-\mu$). Now notice that for any $\lambda\gt 0$, the exponential
 $e^{\lambda(x-t)}$ also lies above the indicator across the entire real line.
-Panel (a) of [Figure: A tail bound is the expectation of a function lying above the…](#fig_mdl-conc-majorants) compares all three majorants for a
+Panel (a) of Figure: A tail bound is the expectation of a function lying above the… compares all three majorants for a
 nonnegative $X$. Since the bound is simply the average of $g(X)$, what determines
 its tightness is how small $g$ stays where the probability mass of $X$ actually
 sits.
@@ -246,7 +246,7 @@ P\bigl(\hat p-\tfrac12\geq t\bigr)
 $$
 
 The exponent is a simple parabola in $\lambda$. Panel (b) of
-[Figure: A tail bound is the expectation of a function lying above the…](#fig_mdl-conc-majorants) plots it for $n=100$ and $t=0.1$, where it
+Figure: A tail bound is the expectation of a function lying above the… plots it for $n=100$ and $t=0.1$, where it
 equals $-10\lambda+12.5\lambda^2$. Any $\lambda\gt 0$ gives a valid bound, for
 example $e^{-0.875}\approx0.42$ at $\lambda=0.1$. The tightest bound sits at the
 vertex of the parabola, $\lambda=4t$, where the exponent simplifies to
@@ -793,7 +793,7 @@ like $r^{d-1}$. Multiplying density by surface area, the distribution of the
 radius $\\|\mathbf x\\|$ is proportional to $r^{d-1}e^{-r^2/2}$. As $r$ grows, the
 volume factor $r^{d-1}$ explodes while the density $e^{-r^2/2}$ plummets; their
 product peaks where the derivative of $(d-1)\log r-r^2/2$ vanishes, namely at
-$r=\sqrt{d-1}$. Panel (a) of [Figure: The thin shell](#fig_mdl-conc-shell) illustrates this
+$r=\sqrt{d-1}$. Panel (a) of Figure: The thin shell illustrates this
 competition between volume and density at $d=20$.
 
 At a typical point of norm $\sqrt d$, the pointwise density is $e^{-d/2}$ times
@@ -989,7 +989,7 @@ midpoint of the straight chord connecting two independent codes (norm close to
 $\sqrt{d/2}$) lie deep in the empty interior where the decoder was never
 trained. For this reason, practitioners typically interpolate between latent
 codes along a spherical arc rather than a straight line, as
-[Figure: Two ways to interpolate between latent codes…](#fig_mdl-conc-slerp-vs-lerp) illustrates (Exercise
+Figure: Two ways to interpolate between latent codes… illustrates (Exercise
 [Latent interpolation](#ex_mdl-concentration-generalization-latent-interpolation)).
 
 ![Two ways to interpolate between latent codes $\mathbf{z}_1,\mathbf{z}_2\sim\mathcal{N}(\mathbf{0},\mathbf{I}_d)$. (a) Both codes lie in the thin shell of radius $\sqrt d$ (shaded) and are nearly orthogonal. The straight chord (lerp) cuts through the interior, and its midpoint has norm about $\sqrt{d/2}$; the spherical arc (slerp) stays in the shell. (b) The norm along each path, divided by $\sqrt d$, for one random pair at $d=512$.](img/mdl-prob-conc-slerp-vs-lerp.svg)

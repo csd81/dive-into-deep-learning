@@ -54,7 +54,7 @@ Next, we inspect the tensor's *shape* tuple via `x.shape`, which lists its lengt
 x.shape
 ```
 
-[Figure: Tensors with zero, one, two, and three axes](#fig_ndarray_shapes) illustrates tensors of orders $0$ through $3$. A single number (*scalar*) is a $0^\textrm{th}$-order tensor with empty shape `()`. For any tensor, the size equals the product of the lengths in its shape tuple ($256 \times 1 \times 28 \times 28 = 200{,}704$ for our image minibatch).
+Figure: Tensors with zero, one, two, and three axes illustrates tensors of orders $0$ through $3$. A single number (*scalar*) is a $0^\textrm{th}$-order tensor with empty shape `()`. For any tensor, the size equals the product of the lengths in its shape tuple ($256 \times 1 \times 28 \times 28 = 200{,}704$ for our image minibatch).
 
 ![Tensors with zero, one, two, and three axes. The shape lists the length of each axis, and the size is the product of these lengths: 1, 4, 12, and 24 elements.](img/ndarray-rank-ladder.svg)
 
@@ -121,7 +121,7 @@ images.shape, images.dtype
 
 #### Reshaping <a id="reshaping" name="reshaping"></a>
 
-Calling `reshape` reconfigures a tensor's axes while preserving its element count and row-major order in memory ([Figure: Reshaping a vector of 12 elements into a $3 \times 4$ matrix](#fig_ndarray_reshape)). Here we reshape our 12-element vector `x` into a $3 \times 4$ matrix `X`:
+Calling `reshape` reconfigures a tensor's axes while preserving its element count and row-major order in memory (Figure: Reshaping a vector of 12 elements into a $3 \times 4$ matrix). Here we reshape our 12-element vector `x` into a $3 \times 4$ matrix `X`:
 
 ![Reshaping a vector of 12 elements into a $3 \times 4$ matrix. The elements keep their order and fill the matrix one row at a time.](img/ndarray-reshape.svg)
 
@@ -175,7 +175,7 @@ Elements and sub-tensors are accessed via $0$-based integer indexing (negative i
 X[-1], X[1:3]
 ```
 
-Notice the shape difference ([Figure: Indexing a $3 \times 4$ matrix](#fig_ndarray_index)): an integer index (`X[-1]`) collapses that axis to return a vector of shape `(4,)`, whereas a slice (`X[1:3]`) preserves the axis to return a matrix of shape `(2, 4)`.
+Notice the shape difference (Figure: Indexing a $3 \times 4$ matrix): an integer index (`X[-1]`) collapses that axis to return a vector of shape `(4,)`, whereas a slice (`X[1:3]`) preserves the axis to return a matrix of shape `(2, 4)`.
 
 ![Indexing a $3 \times 4$ matrix. The integer index `X[-1]` selects the last row and removes axis 0, leaving shape $(4,)$. The slice `X[1:3]` selects rows 1 and 2 and keeps axis 0, leaving shape $(2, 4)$.](img/ndarray-index-read.svg)
 
@@ -215,7 +215,7 @@ When we instead want to preserve the $3 \times 4$ shape of `X`, `where(mask, X, 
 torch.where(mask, X, 0)
 ```
 
-[Figure: Selecting entries of the $3 \times 4$ matrix `X`](#fig_ndarray_gather_mask) sets the three selections side by side. They differ in the shape they return: index tensors give one entry per row, a mask gives a vector whose length depends on the data, and `where` gives a tensor shaped like `X`.
+Figure: Selecting entries of the $3 \times 4$ matrix `X` sets the three selections side by side. They differ in the shape they return: index tensors give one entry per row, a mask gives a vector whose length depends on the data, and `where` gives a tensor shaped like `X`.
 
 ![Selecting entries of the $3 \times 4$ matrix `X`. (a) The index tensors `rows = (0, 1, 2)` and `cols = (3, 0, 2)` select one entry from each row. (b) The mask `(X > 2) & (X < 8)` extracts the five entries between $2$ and $8$ as a vector, whereas `where` keeps the shape of `X` and writes $0$ everywhere else.](img/ndarray-gather-mask.svg)
 
@@ -309,7 +309,7 @@ Rather than materializing physical copies, tensor libraries apply a two-step *br
 1. **Align shapes from the right:** Prepend $1$s on the left of the lower-order tensor's shape tuple until both shapes have the same length. Two aligned dimensions are compatible if they are equal or if one of them is $1$.
 2. **Stretch singleton axes:** Virtually replicate any length-$1$ axis to match the other tensor's length $k \gt  1$ without copying memory, then apply the elementwise operation.
 
-To watch both tensors stretch simultaneously ([Figure: Broadcasting stretches axes of length 1](#fig_ndarray_broadcasting)), let us construct a $3 \times 1$ column vector `a` and a $1 \times 2$ row vector `b`:
+To watch both tensors stretch simultaneously (Figure: Broadcasting stretches axes of length 1), let us construct a $3 \times 1$ column vector `a` and a $1 \times 2$ row vector `b`:
 
 ![Broadcasting stretches axes of length 1. The column `a` of shape $(3, 1)$ and the row `b` of shape $(1, 2)$ are both expanded to shape $(3, 2)$ (dashed: virtual copies) before the elementwise addition.](img/ndarray-broadcasting.svg)
 
@@ -344,7 +344,7 @@ except Exception as e:
 
 Thus, subtracting a $(28, 28)$ mean image from `images` of shape $(256, 1, 28, 28)$ broadcasts cleanly as $(1, 1, 28, 28)$, whereas adding a per-image vector of shape $(256,)$ to flattened images $(256, 784)$ fails unless reshaped to a column $(256, 1)$.
 
-An error message is the lucky outcome. Subtracting labels of shape $(3,)$ from predictions of shape $(3, 1)$ is legal under the same rules, and it returns a $3 \times 3$ matrix of all pairwise differences where we wanted three errors ([Figure: Broadcasting without an error message](#fig_ndarray_broadcast_bug)). A loss averaged over that matrix is still a single number, so nothing looks wrong until the model fails to learn.
+An error message is the lucky outcome. Subtracting labels of shape $(3,)$ from predictions of shape $(3, 1)$ is legal under the same rules, and it returns a $3 \times 3$ matrix of all pairwise differences where we wanted three errors (Figure: Broadcasting without an error message). A loss averaged over that matrix is still a single number, so nothing looks wrong until the model fails to learn.
 
 ![Broadcasting without an error message. (a) Predictions `y_hat` of shape $(3, 1)$ minus labels `y` of shape $(3,)$ give all nine pairwise differences; only the diagonal (solid) holds the three errors we wanted. (b) Once `y` is reshaped to $(3, 1)$, the same subtraction returns those three errors and nothing else.](img/ndarray-broadcast-bug.svg)
 
@@ -481,7 +481,7 @@ Consider our running example for this section: a small table of ten residential 
 2. **Categorical text fields:** the roof type is recorded as a word (`Slate` or `Tile`), whereas neural networks compute exclusively with numbers.
 3. **Incommensurate scales:** floor area in square feet is roughly $500$ times larger numerically than the room count.
 
-Each obstacle demands a statistical choice: discarding incomplete rows would throw away most of the table, encoding unordered roof types as `0, 1, 2` would invent a false ordering, and leaving square footage unscaled would let it dominate distances and gradients. The [pandas](https://pandas.pydata.org/) library (McKinney, 2010) is Python's standard tool for tabular data; below we walk through the preprocessing pipeline in [Figure: From a file to tensors. `read_csv` loads the text file into a…](#fig_pandas_pipeline), taking a raw CSV file to `float32` feature and target tensors.
+Each obstacle demands a statistical choice: discarding incomplete rows would throw away most of the table, encoding unordered roof types as `0, 1, 2` would invent a false ordering, and leaving square footage unscaled would let it dominate distances and gradients. The [pandas](https://pandas.pydata.org/) library (McKinney, 2010) is Python's standard tool for tabular data; below we walk through the preprocessing pipeline in Figure: From a file to tensors. `read_csv` loads the text file into a…, taking a raw CSV file to `float32` feature and target tensors.
 
 ![From a file to tensors. `read_csv` loads the text file into a DataFrame with gaps and text columns; imputation, encoding, and scaling make every entry a number; `to_numpy` hands the result to the framework as the tensors `X` and `y`.](img/pandas-pipeline.svg)
 
@@ -580,7 +580,7 @@ Missing values arise routinely when sensors drop out, survey respondents skip qu
 inputs.isna().sum()
 ```
 
-Three strategies are standard, each with a distinct statistical trade-off ([Figure: Three treatments of a missing room count, on the first four rows of…](#fig_pandas_missing)):
+Three strategies are standard, each with a distinct statistical trade-off (Figure: Three treatments of a missing room count, on the first four rows of…):
 
 * **Deletion** discards every row (or column) containing a missing value. It is effortless to implement, but it sacrifices data and biases the surviving sample whenever values are not missing completely at random (for instance, if studio apartments disproportionately omit room counts).
 * **Imputation** replaces each `NaN` with an estimate such as the column mean or median, preserving every row at the cost of substituting approximations that reduce the column's apparent spread.
@@ -645,13 +645,13 @@ inputs[numerical] = (inputs[numerical] - mu) / sigma
 inputs
 ```
 
-Row $6$ ($5$ rooms, $2{,}600$ square feet) now reads $(1.89, 1.70)$, about $1.7$ to $1.9$ standard deviations above average on both dimensions, while the three mean-imputed room counts in rows $1$, $4$, and $8$ sit at $0.0$. Notice the side effect shown in [Figure: The room counts before and after mean imputation](#fig_pandas_imputation_spread): placing three imputed rows at $\mu$ adds zero to the numerator of $\sigma$ while raising $n$ from $7$ to $10$, shrinking the room-count standard deviation from $1.11$ to $0.91$ and inflating the observed $z$-scores (from $1.54$ to $1.89$ on row $6$).
+Row $6$ ($5$ rooms, $2{,}600$ square feet) now reads $(1.89, 1.70)$, about $1.7$ to $1.9$ standard deviations above average on both dimensions, while the three mean-imputed room counts in rows $1$, $4$, and $8$ sit at $0.0$. Notice the side effect shown in Figure: The room counts before and after mean imputation: placing three imputed rows at $\mu$ adds zero to the numerator of $\sigma$ while raising $n$ from $7$ to $10$, shrinking the room-count standard deviation from $1.11$ to $0.91$ and inflating the observed $z$-scores (from $1.54$ to $1.89$ on row $6$).
 
 ![The room counts before and after mean imputation. The three imputed counts (orange) all land on the mean $\mu$ of the seven observed ones, so the column is less spread out than the data it came from: its standard deviation falls from $1.11$ to $0.91$.](img/pandas-imputation-spread.svg)
 
 <a id="fig_pandas_imputation_spread" name="fig_pandas_imputation_spread"></a>
 
-One methodological rule is paramount whenever a dataset is split into a *training set* and a *test set*: **all preprocessing statistics, including imputation means or medians, category vocabularies, and standardization $(\mu, \sigma)$, must be fitted exclusively on the training set** and applied unchanged to the test set ([Figure: The order of fitting and splitting](#fig_pandas_leakage)). Fitting statistics on the combined dataset leaks information from the held-out test split into training (*data leakage*) and inflates test scores; we enforce this rule on a full real-estate benchmark in [Section 4.7](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house) (see also Exercise 4).
+One methodological rule is paramount whenever a dataset is split into a *training set* and a *test set*: **all preprocessing statistics, including imputation means or medians, category vocabularies, and standardization $(\mu, \sigma)$, must be fitted exclusively on the training set** and applied unchanged to the test set (Figure: The order of fitting and splitting). Fitting statistics on the combined dataset leaks information from the held-out test split into training (*data leakage*) and inflates test scores; we enforce this rule on a full real-estate benchmark in [Section 4.7](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house) (see also Exercise 4).
 
 ![The order of fitting and splitting. (a) Statistics fitted on all rows have already seen the test set, so the test score comes out too optimistic. (b) Statistics fitted on the training split alone are applied unchanged to both splits, and the test set stays unseen.](img/pandas-leakage-split.svg)
 
@@ -709,7 +709,7 @@ Consider a linear image classifier sorting $28 \times 28$ grayscale clothing ima
 
 $$\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b},$$
 
-where $\mathbf{b}$ is added to every row via broadcasting ([Figure: The scores of a linear classifier for a minibatch of 256 images and…](#fig_la_matmul)).
+where $\mathbf{b}$ is added to every row via broadcasting (Figure: The scores of a linear classifier for a minibatch of 256 images and…).
 
 ![The scores of a linear classifier for a minibatch of 256 images and 10 categories. Row $i$ of $\mathbf{X}$ holds image $i$, column $j$ of $\mathbf{W}$ holds the weights of category $j$, and the two meet in the score $o_{ij}$.](img/linear-algebra-matmul.svg)
 
@@ -837,7 +837,7 @@ A * A
 
 #### Reductions Along Axes <a id="subsec_lin-alg-reduction" name="subsec_lin-alg-reduction"></a>
 
-Passing `axis=0` to `.sum()` sums over rows to produce a vector of column sums ($\sum_{i=1}^m a_{ij}$), whereas `axis=1` sums over columns to produce a vector of row sums ($\sum_{j=1}^n a_{ij}$); omitting `axis` sums all entries ([Figure: Reductions of a $2 \times 3$ matrix](#fig_la_reduce)):
+Passing `axis=0` to `.sum()` sums over rows to produce a vector of column sums ($\sum_{i=1}^m a_{ij}$), whereas `axis=1` sums over columns to produce a vector of row sums ($\sum_{j=1}^n a_{ij}$); omitting `axis` sums all entries (Figure: Reductions of a $2 \times 3$ matrix):
 
 ![Reductions of a $2 \times 3$ matrix. Summing over axis 0 leaves one sum per column, and summing over axis 1 leaves one sum per row; the reduced axis disappears from the shape. With `keepdims=True`, the row sums keep the shape $(2, 1)$, so broadcasting stretches them across the three columns and the division `A / sum_A` scales every row to sum to 1.](img/linear-algebra-reduce-axes.svg)
 
@@ -909,7 +909,7 @@ torch.sum(x * y)
 
 #### Matrix--Vector Products <a id="matrix-vector-products" name="matrix-vector-products"></a>
 
-Partitioning $\mathbf{A} \in \mathbb{R}^{m \times n}$ into its $m$ row vectors $\mathbf{a}_1^\top, \ldots, \mathbf{a}_m^\top \in \mathbb{R}^n$, the *matrix--vector product* $\mathbf{A}\mathbf{x}$ with $\mathbf{x} \in \mathbb{R}^n$ is the $m$-vector of row dot products ([Figure: The matrix--vector product $\mathbf{A}\mathbf{x}$ takes one dot…](#fig_la_matvec)):
+Partitioning $\mathbf{A} \in \mathbb{R}^{m \times n}$ into its $m$ row vectors $\mathbf{a}_1^\top, \ldots, \mathbf{a}_m^\top \in \mathbb{R}^n$, the *matrix--vector product* $\mathbf{A}\mathbf{x}$ with $\mathbf{x} \in \mathbb{R}^n$ is the $m$-vector of row dot products (Figure: The matrix--vector product $\mathbf{A}\mathbf{x}$ takes one dot…):
 
 $$
 \mathbf{A}\mathbf{x}
@@ -937,7 +937,7 @@ In Python, the infix operator `@` computes both matrix--vector and matrix--matri
 A.shape, x.shape, A @ x
 ```
 
-Viewed column by column, $\mathbf{A}\mathbf{x} = \sum_{j=1}^n x_j (\mathbf{A}\mathbf{e}_j)$ is a linear combination of the columns of $\mathbf{A}$, where the $j^\textrm{th}$ column $\mathbf{A}\mathbf{e}_j$ is the image of the $j^\textrm{th}$ standard basis vector $\mathbf{e}_j$. In $\mathbb{R}^2$, a $2 \times 2$ matrix maps the unit square spanned by $\mathbf{e}_1, \mathbf{e}_2$ onto the parallelogram spanned by its columns ([Figure: A $2 \times 2$ matrix maps the unit square (dashed) to the…](#fig_la_maps)).
+Viewed column by column, $\mathbf{A}\mathbf{x} = \sum_{j=1}^n x_j (\mathbf{A}\mathbf{e}_j)$ is a linear combination of the columns of $\mathbf{A}$, where the $j^\textrm{th}$ column $\mathbf{A}\mathbf{e}_j$ is the image of the $j^\textrm{th}$ standard basis vector $\mathbf{e}_j$. In $\mathbb{R}^2$, a $2 \times 2$ matrix maps the unit square spanned by $\mathbf{e}_1, \mathbf{e}_2$ onto the parallelogram spanned by its columns (Figure: A $2 \times 2$ matrix maps the unit square (dashed) to the…).
 
 ![A $2 \times 2$ matrix maps the unit square (dashed) to the parallelogram spanned by its columns $\mathbf{A}\mathbf{e}_1$ and $\mathbf{A}\mathbf{e}_2$. From left to right: a rotation by $90^\circ$, a scaling by 2 along $\mathbf{e}_1$ and by $1/2$ along $\mathbf{e}_2$, and a shear.](img/mdl-prelim-linear-maps.svg)
 
@@ -995,7 +995,7 @@ The *$\ell_2$ norm* (or *Euclidean norm*) of $\mathbf{x} \in \mathbb{R}^n$ is
 
 $$\\|\mathbf{x}\\|_2 = \sqrt{\mathbf{x}^\top \mathbf{x}} = \sqrt{\sum_{i=1}^n x_i^2},$$
 
-often abbreviated $\\|\mathbf{x}\\|$. For two planar vectors $\mathbf{x}, \mathbf{y}$ separated by angle $\theta$, equating the law of cosines $\\|\mathbf{x} - \mathbf{y}\\|^2 = \\|\mathbf{x}\\|^2 + \\|\mathbf{y}\\|^2 - 2\\|\mathbf{x}\\|\\|\mathbf{y}\\|\cos\theta$ with the bilinear expansion $(\mathbf{x} - \mathbf{y})^\top(\mathbf{x} - \mathbf{y}) = \\|\mathbf{x}\\|^2 - 2\mathbf{x}^\top\mathbf{y} + \\|\mathbf{y}\\|^2$ yields ([Figure: The dot product…](#fig_la_dot))
+often abbreviated $\\|\mathbf{x}\\|$. For two planar vectors $\mathbf{x}, \mathbf{y}$ separated by angle $\theta$, equating the law of cosines $\\|\mathbf{x} - \mathbf{y}\\|^2 = \\|\mathbf{x}\\|^2 + \\|\mathbf{y}\\|^2 - 2\\|\mathbf{x}\\|\\|\mathbf{y}\\|\cos\theta$ with the bilinear expansion $(\mathbf{x} - \mathbf{y})^\top(\mathbf{x} - \mathbf{y}) = \\|\mathbf{x}\\|^2 - 2\mathbf{x}^\top\mathbf{y} + \\|\mathbf{y}\\|^2$ yields (Figure: The dot product…)
 
 $$\mathbf{x}^\top \mathbf{y} = \\|\mathbf{x}\\| \\|\mathbf{y}\\| \cos\theta.$$
 
@@ -1011,7 +1011,7 @@ $$\cos\theta = \frac{\mathbf{x}^\top \mathbf{y}}{\\|\mathbf{x}\\| \\|\mathbf{y}\
 
 <a id="eq_cos_sim" name="eq_cos_sim"></a>
 
-which depends only on direction and ranges from $+1$ (aligned) through $0$ (orthogonal) to $-1$ (opposed) ([Figure: Two unit vectors at angle $\theta$: their dot product equals…](#fig_la_cosine)).
+which depends only on direction and ranges from $+1$ (aligned) through $0$ (orthogonal) to $-1$ (opposed) (Figure: Two unit vectors at angle $\theta$: their dot product equals…).
 
 ![The dot product $\mathbf{x}^\top\mathbf{y} = \\|\mathbf{x}\\|\\|\mathbf{y}\\|\cos\theta$ is the length of $\mathbf{x}$ times the signed length $\\|\mathbf{y}\\|\cos\theta$ of the projection of $\mathbf{y}$ onto the line through $\mathbf{x}$.](img/linear-algebra-dot.svg)
 
@@ -1036,7 +1036,7 @@ cosine(x, y), cosine(2 * x, y), torch.acos(cosine(x, y))
 
 #### The $\ell_1$, $\ell_p$, and Frobenius Norms <a id="the-1-p-and-frobenius-norms" name="the-1-p-and-frobenius-norms"></a>
 
-The *$\ell_1$ norm* (or *Manhattan distance*) sums the absolute values of the components ([Figure: The $\ell_2$ norm of $\mathbf{x}$ is the length of the straight path…](#fig_la_norms)):
+The *$\ell_1$ norm* (or *Manhattan distance*) sums the absolute values of the components (Figure: The $\ell_2$ norm of $\mathbf{x}$ is the length of the straight path…):
 
 $$\\|\mathbf{x}\\|_1 = \sum_{i=1}^n |x_i|.$$
 
@@ -1071,7 +1071,7 @@ What happens when a 50-layer network multiplies an input vector $\mathbf{x}$ by 
 
 $$\mathbf{A}\mathbf{v} = \lambda \mathbf{v} \quad \Longrightarrow \quad \mathbf{A}^k\mathbf{v} = \lambda^k\mathbf{v}.$$
 
-For our symmetric matrix $\mathbf{S} = \left[\begin{smallmatrix} 2 & 1 \\\\ 1 & 2 \end{smallmatrix}\right]$, $(1, 1)$ is an eigenvector with $\lambda = 3$ and $(-1, 1)$ is an eigenvector with $\lambda = 1$ ([Figure: Left: $\mathbf{S}$ maps the unit circle (dashed) to an ellipse whose…](#fig_la_eigen)).
+For our symmetric matrix $\mathbf{S} = \left[\begin{smallmatrix} 2 & 1 \\\\ 1 & 2 \end{smallmatrix}\right]$, $(1, 1)$ is an eigenvector with $\lambda = 3$ and $(-1, 1)$ is an eigenvector with $\lambda = 1$ (Figure: Left: $\mathbf{S}$ maps the unit circle (dashed) to an ellipse whose…).
 
 ![Left: $\mathbf{S}$ maps the unit circle (dashed) to an ellipse whose axes are its eigenvectors, stretched by $\lambda = 3$ and $\lambda = 1$, while $\mathbf{e}_1$ is turned to $\mathbf{S}\mathbf{e}_1 = (2, 1)$. Right: the directions of $\mathbf{S}^k\mathbf{e}_1$ for $k = 0, \ldots, 4$ approach the eigenvector $(1, 1)$ of the largest eigenvalue.](img/mdl-prelim-eigen.svg)
 

@@ -96,7 +96,7 @@ $$
 
 <a id="fig_mdl-opt-newton-model" name="fig_mdl-opt-newton-model"></a>
 
-[Figure: One Newton step on $f(x) = \tfrac14 x^4 + \tfrac12 x^2$ from $x_k = 1$](#fig_mdl-opt-newton-model) shows one such step in one dimension.
+Figure: One Newton step on $f(x) = \tfrac14 x^4 + \tfrac12 x^2$ from $x_k = 1$ shows one such step in one dimension.
 Notice that no step size appears in [Eq. 35.2.2](#eq_mdl-opt-newton-step): the
 inverse Hessian rescales each direction according to its curvature. More
 broadly, Newton's direction belongs to the family of preconditioned steps
@@ -645,7 +645,7 @@ algorithm has entered the basin where the Hessian is positive definite. From
 the next iterate on, the unconstrained Newton step fits inside the trust-region
 ball with $\tau = 0$, so the method seamlessly turns into Newton's method and
 converges quadratically to the minimum $(0, \pi)$ with $f = -1$. Six
-iterations are enough; [Figure: Newton's method and a trust-region method from $(0.5,0.3)$ on…](#fig_mdl-opt-trust-region-saddle) contrasts
+iterations are enough; Figure: Newton's method and a trust-region method from $(0.5,0.3)$ on… contrasts
 both trajectories.
 
 ![Newton's method and a trust-region method from $(0.5,0.3)$ on $\tfrac12 x^2 + \cos y$, where the Hessian is $\mathrm{diag}(1,-0.96)$. (a) The local quadratic model forms a saddle surface: Newton's step moves to its stationary point, whereas minimizing the model over the ball of radius $\Delta = 0.5$ follows the negative-curvature direction away from the saddle. (b) Newton's method converges quadratically to the saddle $(0,0)$ with $f = 1$, while the trust-region method (shown with its initial radius) reaches the minimum $(0,\pi)$ with $f = -1$ in six steps as its radius expands through $0.5, 1, 2$.](img/mdl-opt-trust-region-saddle.svg)
@@ -855,7 +855,7 @@ $$
 
 As $\theta$ moves from $1$ to $0$, the combination
 $\theta\mathbf{x} + (1-\theta)\mathbf{y}$ sweeps out the line segment from
-$\mathbf{x}$ to $\mathbf{y}$. [Figure: Convex versus nonconvex sets](#fig_mdl-opt-convex-vs-nonconvex-set)
+$\mathbf{x}$ to $\mathbf{y}$. Figure: Convex versus nonconvex sets
 contrasts a convex set with a nonconvex crescent and illustrates the two convex
 sets that appear most often in deep learning: the probability simplex and a
 half-space.
@@ -979,7 +979,7 @@ $f(\mathbf{y}) \le c$, the chord inequality immediately gives
 $f(\theta\mathbf{x} + (1-\theta)\mathbf{y}) \le \theta c + (1-\theta) c = c$.
 This is why any inequality constraint $g(\mathbf{x}) \le 0$ with a convex $g$
 automatically carves out a convex feasible region.
-[Figure: Epigraphs and sublevel sets](#fig_mdl-opt-epigraph-sublevel)(a) shows both sets for a parabola.
+Figure: Epigraphs and sublevel sets(a) shows both sets for a parabola.
 
 ![Epigraphs and sublevel sets. (a) The epigraph of the convex function $f(x) = \tfrac12 x^2 + \tfrac14$ (shaded, continuing upward without bound) is a convex set, so the chord between any two of its points stays inside it. Cutting the epigraph at height $c$ and projecting onto the $x$-axis gives the sublevel set $\\{f \le c\\}$. (b) Every sublevel set of $f(x) = \sqrt{|x|}$ is an interval, yet the epigraph is not convex: the midpoint of the chord lies below the graph.](img/mdl-opt-epigraph-sublevel.svg)
 
@@ -989,12 +989,12 @@ Be careful, though: the converse does not hold. Every sublevel set of
 $f(x) = \sqrt{|x|}$ is a convex interval $\\{|x| \le c^2\\}$, yet $f$ itself is
 not convex. At $x = 0$, $y = 1$, and $\theta = \tfrac12$, the graph sits at
 $\sqrt{1/2} \approx 0.71$ while the chord sits below it at $0.5$
-([Figure: Epigraphs and sublevel sets](#fig_mdl-opt-epigraph-sublevel)(b)).
+(Figure: Epigraphs and sublevel sets(b)).
 
 #### Local Minima Are Global <a id="subsec_mdl-local-global" name="subsec_mdl-local-global"></a>
 
 Remarkably, the chord condition alone is already enough to answer the question
-we posed at the opening. [Figure: (a) On a convex objective, gradient descent with a small fixed step…](#fig_mdl-opt-local-equals-global) contrasts
+we posed at the opening. Figure: (a) On a convex objective, gradient descent with a small fixed step… contrasts
 the two landscapes: a single basin on a convex objective versus two competing
 basins on the double well.
 
@@ -1096,7 +1096,7 @@ $y^2 - (2y - 1) = (y - 1)^2 \ge 0$ for every $y$. Pause to appreciate how
 strong a statement [Eq. 35.3.3](#eq_mdl-opt-first-order) is: a single gradient,
 computed at a single point $\mathbf{x}$, bounds $f$ from below at every other
 point in the domain. Almost every proof in the rest of this section rests on
-this one inequality. [Figure: Two equivalent conditions](#fig_mdl-opt-chord-above-graph) places the first
+this one inequality. Figure: Two equivalent conditions places the first
 two tests side by side: chords lie above the graph, while tangents lie below
 it.
 
@@ -1260,7 +1260,7 @@ Plain convexity still permits arbitrarily flat stretches, and on a flat stretch
 gradient descent can crawl arbitrarily slowly. To guarantee fast convergence,
 we need curvature that stays bounded away from zero everywhere. Three simple
 functions illustrate the hierarchy, shown in
-[Figure: (a) Convex, strictly convex, strongly convex: $x$ has chords on its…](#fig_mdl-opt-convexity-hierarchy)(a). The line $f(x) = x$ is convex but
+Figure: (a) Convex, strictly convex, strongly convex: $x$ has chords on its…(a). The line $f(x) = x$ is convex but
 not strictly convex, because its chords sit right on its graph. The quartic
 $x^4$ is strictly convex—its second derivative $12x^2$ vanishes only at $0$, so
 its slope increases strictly everywhere—yet $f''(0) = 0$ leaves it completely
@@ -1314,7 +1314,7 @@ $f(\mathbf{y}) \le f(\mathbf{x}) + \nabla f(\mathbf{x})^\top(\mathbf{y} - \mathb
 while strong convexity places a quadratic floor [Eq. 35.3.4](#eq_mdl-opt-strong-convexity)
 beneath it. Together they sandwich $f$ between two tangent parabolas of
 curvatures $\mu$ and $L$, as illustrated in
-[Figure: (a) Convex, strictly convex, strongly convex: $x$ has chords on its…](#fig_mdl-opt-convexity-hierarchy)(b) for
+Figure: (a) Convex, strictly convex, strongly convex: $x$ has chords on its…(b) for
 $f(x) = \tfrac12 x^2 + 3\log\cosh x$, whose second derivative
 $f''(x) = 1 + 3/\cosh^2 x$ ranges between $\mu = 1$ and $L = 4$.
 
@@ -1346,7 +1346,7 @@ The set of all subgradients at $\mathbf{x}$ is called the **subdifferential**,
 written $\partial f(\mathbf{x})$. Wherever a convex function $f$ is
 differentiable, the subdifferential collapses to a single vector,
 $\\{\nabla f(\mathbf{x})\\}$. At a corner, however, it fans out into a whole set
-of supporting slopes ([Figure: At the kink of $f(x) = |x|$ the gradient does not exist, but the…](#fig_mdl-opt-subgradient-fan)). For $f(x) = |x|$
+of supporting slopes (Figure: At the kink of $f(x) = |x|$ the gradient does not exist, but the…). For $f(x) = |x|$
 at $x = 0$, every slope $g \in [-1, 1]$ satisfies $|y| \ge g y$ for all $y$, so
 $\partial f(0) = [-1, 1]$; similarly, for the hinge loss $\max(0, 1 - z)$ at
 the kink $z = 1$, we get $\partial f(1) = [-1, 0]$.

@@ -39,7 +39,7 @@ beyond it: the Poisson limit and its waiting times, the central limit theorem,
 and the conditioning formula for Gaussian vectors. By contrast, the discrete
 uniform, Gamma, and Laplace distributions can be skimmed on a first reading.
 
-[Figure: Every distribution in this section grows out of a single coin flip](#fig_mdl-prob-family-tree) maps out how the distributions we will study
+Figure: Every distribution in this section grows out of a single coin flip maps out how the distributions we will study
 are constructed from one another.
 
 ![Every distribution in this section grows out of a single coin flip. Solid arrows construct a new distribution (through a sum, a waiting time, a random sign, a vector of coordinates, or equal probabilities), while dashed arrows take a limit as the number of trials or points grows. The Poisson and exponential distributions describe the same stream of events, counted in windows and timed between arrivals.](img/mdl-prob-family-tree.svg)
@@ -64,7 +64,7 @@ or $\\{0,1,2,\dots\\}$. Its distribution is specified by a probability mass
 function (pmf) $P(X=k)\ge0$ satisfying $\sum_k P(X=k)=1$. Its mean is
 $\mathbb{E}[X]=\sum_k k\\,P(X=k)$, and its variance is
 $\textrm{Var}(X)=\mathbb{E}[X^2]-\mathbb{E}[X]^2$.
-[Figure: Four probability mass functions on the running examples](#fig_mdl-prob-discrete-pmfs) previews the discrete distributions we
+Figure: Four probability mass functions on the running examples previews the discrete distributions we
 will meet in this part, evaluated on our running examples.
 
 ![Four probability mass functions on the running examples. Bernoulli$(9/13)$: a single flip of a coin matching the observed frequency of heads. Binomial$(13,\frac{1}{2})$: the number of heads in 13 fair flips, with the orange stem highlighting $P(X=9)=715/8192\approx0.087$. Poisson$(4)$: server requests per minute at an average rate of four. A categorical distribution over four classes produced by the logits $(2, 1, 0.1, -1)$, shown against the uniform probability $1/4$. The binomial and Poisson distributions peak near their means ($6.5$ and $4$) and share a vertical scale; the two panels with fewer outcomes share another.](img/mdl-prob-discrete-pmfs.svg)
@@ -510,7 +510,7 @@ the next request arrives?
 Remarkably, the two questions share an answer. Waiting more than one minute for
 the next request is the exact same event as observing zero requests during that
 minute, so $P(\text{wait}\gt 1)=P(N=0)=e^{-4}\approx0.018$, the Poisson
-probability we already computed. [Figure: One stream of requests arriving at an average rate of four per…](#fig_mdl-prob-poisson-timeline)
+probability we already computed. Figure: One stream of requests arriving at an average rate of four per…
 illustrates how both distributions describe a single stream of events.
 
 ![One stream of requests arriving at an average rate of four per minute, viewed two ways. (a) Event times over three minutes: the unit windows contain $N = 4$, $2$, and $5$ requests, while $T_1$, $T_2$, and $T_3$ are the first three waiting times. (b) The number of requests in a minute follows Poisson$(4)$, so a silent minute has probability $e^{-4}\approx0.018$. (c) The probability that a wait exceeds $t$ minutes is $e^{-4t}$, a straight line on a logarithmic axis; waiting longer than a minute and seeing a silent minute are the same event.](img/mdl-prob-poisson-timeline.svg)
@@ -965,7 +965,7 @@ maximizing the Laplace probability minimizes $\sum_i|x_i-\mu|$, which is
 achieved at the sample median. Whereas a single corrupted point can drag the
 sample mean arbitrarily far, it shifts the median by at most one rank.
 
-**Tails.** [Figure: Three densities with unit variance: the uniform on…](#fig_mdl-prob-continuous-pdfs) compares the uniform,
+**Tails.** Figure: Three densities with unit variance: the uniform on… compares the uniform,
 Gaussian, and Laplace densities scaled to have the same variance. At matched
 variance $\sigma^2=2b^2$, the probability that a Laplace variable lands more
 than three standard deviations from its center is
@@ -1070,7 +1070,7 @@ contours of any multivariate Gaussian are ellipsoids whose principal axes are
 the eigenvectors of $\boldsymbol\Sigma$, stretched in proportion to the
 standard deviations $\sqrt{\gamma_i}$. For our running example, they are
 ellipses tilted at $45^\circ$ with axis ratio $\sqrt3:1$
-([Figure: The running bivariate Gaussian with covariance $\boldsymbol{\Sigma}$…](#fig_mdl-prob-mvn-contours), left). Because
+(Figure: The running bivariate Gaussian with covariance $\boldsymbol{\Sigma}$…, left). Because
 $|\boldsymbol\Sigma|=\prod_i\gamma_i$, the density also splits in $\mathbf u$
 into a product of $d$ one-dimensional Gaussians: along the eigenvector
 directions, the coordinates are independent with variances $\gamma_i$. In the
@@ -1266,7 +1266,7 @@ covariance does not depend on the observed value at all. In our running
 example, $\mathbf B=\tfrac12$, so observing $x_2=2$ gives conditional mean
 $\tfrac12\cdot2=1$ and conditional variance $2-1\cdot\tfrac12\cdot1=\tfrac32$.
 Thus $x_1\mid x_2=2\sim\mathcal N(1,\tfrac32)$, matching the horizontal slice at $x_2=2$
-shown in [Figure: The running bivariate Gaussian with covariance $\boldsymbol{\Sigma}$…](#fig_mdl-prob-mvn-contours) (right).
+shown in Figure: The running bivariate Gaussian with covariance $\boldsymbol{\Sigma}$… (right).
 
 Notice how $\mathbf B$ is the linear regression matrix predicting
 $\mathbf x_1$ from $\mathbf x_2$: the multiple of $\mathbf x_2$ whose

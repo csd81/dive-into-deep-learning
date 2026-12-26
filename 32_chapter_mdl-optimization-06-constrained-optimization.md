@@ -78,7 +78,7 @@ $$
 Because the feasible set is a surface (a curve in two dimensions) rather than a
 full-dimensional region, every feasible move must stay on that surface.
 
-[Figure: Minimizing $f=\tfrac12\\|\mathbf{x}-\mathbf{y}\\|^2$ with…](#fig_mdl-opt-lagrange-tangency) illustrates the geometric signature of
+Figure: Minimizing $f=\tfrac12\\|\mathbf{x}-\mathbf{y}\\|^2$ with… illustrates the geometric signature of
 an optimum. Suppose we stand at a feasible point where a level set of $f$
 *crosses* the circle. Then $\nabla f$ has a nonzero component along the circle,
 so sliding along the circle opposite that component reduces $f$ without leaving
@@ -114,7 +114,7 @@ $g(\mathbf{x}) = c$ and the condition as $\nabla f = \mu\\,\nabla g$. Setting
 $h = g - c$ and $\nu = -\mu$ reconciles the two forms; we use the plus sign
 here because it matches the sign of the Lagrangian introduced next.
 
-Checking the tangent point $(0.6, 0.8)$ in [Figure: Minimizing $f=\tfrac12\\|\mathbf{x}-\mathbf{y}\\|^2$ with…](#fig_mdl-opt-lagrange-tangency),
+Checking the tangent point $(0.6, 0.8)$ in Figure: Minimizing $f=\tfrac12\\|\mathbf{x}-\mathbf{y}\\|^2$ with…,
 we have $\nabla f = \mathbf{x} - \mathbf{y} = (-2.4, -3.2)$ and
 $\nabla h = \mathbf{x} = (0.6, 0.8)$. The two vectors are indeed parallel, with
 $\nabla f = -4\\,\nabla h$, which gives $\nu^\star = 4$.
@@ -358,7 +358,7 @@ $\mathbf{x}^\star$ without exerting any force. In the ball-projection example,
 complementary slackness encodes the exact case split we carried out by hand,
 and at $(0.6, 0.8)$ we have $\lambda^\star g(\mathbf{x}^\star) = 4 \cdot 0 = 0$.
 
-[Figure: Geometry of the KKT conditions on a feasible region defined by two…](#fig_mdl-opt-kkt-active-set) shows the geometry of stationarity and
+Figure: Geometry of the KKT conditions on a feasible region defined by two… shows the geometry of stationarity and
 dual feasibility together. At the optimum, the descent direction $-\nabla f$
 must be a nonnegative linear combination of the outward normals of the active
 constraints. Equivalently, $-\nabla f$ lies inside the cone spanned by those
@@ -522,7 +522,7 @@ $$
 
 Geometrically, the *residual* vector $\mathbf{y} - \Pi_C(\mathbf{y})$ forms an
 angle of at least $90^\circ$ with the vector from $\Pi_C(\mathbf{y})$ to every
-point $\mathbf{x} \in C$ ([Figure: (a) The residual $\mathbf{y}-\Pi_C(\mathbf{y})$ makes an angle of at…](#fig_mdl-opt-projection-inequality), panel
+point $\mathbf{x} \in C$ (Figure: (a) The residual $\mathbf{y}-\Pi_C(\mathbf{y})$ makes an angle of at…, panel
 (a)). Put differently, the hyperplane through $\Pi_C(\mathbf{y})$ with normal
 $\mathbf{y} - \Pi_C(\mathbf{y})$ is a *supporting hyperplane* of $C$, keeping
 the entire set $C$ on its far side.
@@ -590,7 +590,7 @@ by Cauchy--Schwarz. Dividing by $\\|\mathbf{u} - \mathbf{v}\\|$ finishes the
 proof (and when $\\|\mathbf{u} - \mathbf{v}\\| = 0$ the claim is trivial).
 $\blacksquare$
 
-Panel (b) of [Figure: (a) The residual $\mathbf{y}-\Pi_C(\mathbf{y})$ makes an angle of at…](#fig_mdl-opt-projection-inequality) depicts this visually:
+Panel (b) of Figure: (a) The residual $\mathbf{y}-\Pi_C(\mathbf{y})$ makes an angle of at… depicts this visually:
 two points outside the disk are always at least as far apart as their
 projections. Convexity of $C$ is essential here. Take the nonconvex two-point
 set $C = \\{-1, 1\\}$: then $y = 0.01$ projects to $1$ while $y = -0.01$ projects
@@ -816,7 +816,7 @@ self-consistent only if the $k$-th score stays strictly above $\tau_k$:
 * $k = 3$: $\tau_3 \approx 0.067$, but $y_3 = -0.2 \lt  \tau_3$.
 
 The largest valid choice is $k = 2$, giving $\tau = 0.2$ and
-$\mathbf{x}^\star = (0.7, 0.3, 0)$ ([Figure: Projection of $\mathbf{y}=(0.9,0.5,-0.2)$ onto the probability…](#fig_mdl-opt-simplex-threshold)).
+$\mathbf{x}^\star = (0.7, 0.3, 0)$ (Figure: Projection of $\mathbf{y}=(0.9,0.5,-0.2)$ onto the probability…).
 For comparison, softmax applied to the same scores yields $(0.50, 0.33, 0.17)$,
 keeping every entry strictly positive.
 
@@ -994,7 +994,7 @@ $$
 Any input with magnitude at most $\lambda$ is snapped to exact zero, while
 larger inputs are shrunk toward zero by $\lambda$. For example, with
 $\lambda = 0.7$, $z = 0.5$ maps to $0$, $z = 2$ maps to $1.3$, and $z = -2$
-maps to $-1.3$ ([Figure: Soft-thresholding $\mathrm{prox}_{\lambda|\cdot|}(z)$ for…](#fig_mdl-opt-soft-threshold)). That dead zone
+maps to $-1.3$ (Figure: Soft-thresholding $\mathrm{prox}_{\lambda|\cdot|}(z)$ for…). That dead zone
 $[-\lambda, \lambda]$ is precisely how $\ell_1$
 regularization creates exact sparsity, whereas $\ell_2$ regularization only
 shrinks weights toward zero without ever zeroing them out.

@@ -80,7 +80,7 @@ oriented edges and bars within localized patches of the visual field—each
 neuron's *receptive field*
 (Hubel & Wiesel, 1959; Hubel & Wiesel, 1962; Hubel & Wiesel, 1968). Later,
 Field (1987) modeled these responses on natural images using a small bank
-of local filters swept across every image location ([Figure: Six receptive-field filters and their responses to a natural image…](#field_visual)).
+of local filters swept across every image location (Figure: Six receptive-field filters and their responses to a natural image…).
 
 ![Six receptive-field filters and their responses to a natural image, adapted from Field (1987). The left panel shows the filters, the middle panel the input image, and the right panel the filtered responses sampled at intervals proportional to each filter's size. Different filters respond to different local edge patterns.](img/field-visual.png)
 
@@ -175,7 +175,7 @@ hundred. What survives both constraints is a *convolutional layer*.
 
 ### Equivariance and Invariance <a id="equivariance-and-invariance" name="equivariance-and-invariance"></a>
 
-The children's game "Where's Waldo" ([Figure: Can you find Waldo (image courtesy of William Murphy (Infomatique))](#img_waldo)) captures the exact
+The children's game "Where's Waldo" (Figure: Can you find Waldo (image courtesy of William Murphy (Infomatique))) captures the exact
 challenge of visual perception. Each busy scene teems with distractions, with
 Waldo hiding somewhere unexpected, yet *what Waldo looks like* does not depend on
 *where he stands*. We can therefore sweep a single Waldo detector across the
@@ -215,7 +215,7 @@ $$
 
 <a id="eq_equivariance_invariance" name="eq_equivariance_invariance"></a>
 
-[Figure: Translation equivariance](#fig_why_conv_equivariance) illustrates translation equivariance as a
+Figure: Translation equivariance illustrates translation equivariance as a
 commuting diagram. Here $f$ matches a small template against every window of the
 image—the exact operation we are about to derive. Shifting first and matching
 second produces the identical map as matching first and shifting second.
@@ -237,7 +237,7 @@ Both constraints become crystal clear in one dimension, where we can draw the
 entire weight matrix. Consider an eight-sample signal $x_0, \ldots, x_7$ mapped
 by a fully connected layer to eight hidden units,
 $h_i = u_i + \sum_k W_{i,k} x_k$. Its $8 \times 8$ weight matrix has 64
-independent entries, shown in panel (a) of [Figure: Weights of a linear layer that maps a one-dimensional signal of 8…](#fig_why_conv_weight_sharing).
+independent entries, shown in panel (a) of Figure: Weights of a linear layer that maps a one-dimensional signal of 8….
 
 ![Weights of a linear layer that maps a one-dimensional signal of 8 samples (columns) to 8 hidden units (rows). Equal colors are equal weights; white is zero. (a) Fully connected: every weight is free. (b) Translation equivariant: a weight depends only on the offset between input and output, so the matrix is constant along each diagonal. (c) Equivariant and local: only the offsets $-1$, $0$, and $1$ have nonzero weights.](img/why-conv-weight-sharing.svg)
 
@@ -397,7 +397,7 @@ $[\mathbf{K}']_{a,b} = [\mathbf{K}]_{-a,-b}$:
 $$\sum_{a}\sum_{b} [\mathbf{K}]_{a, b}  [\mathbf{X}]_{i+a, j+b} = \sum_{a}\sum_{b} [\mathbf{K}']_{a, b}  [\mathbf{X}]_{i-a, j-b} = (\mathbf{K}' \ast \mathbf{X})(i, j).$$
 
 Flipping reverses the kernel along both axes, so that its top-left weight
-becomes the bottom-right one ([Figure: A $3 \times 3$ kernel $\mathbf{K}$ and its flipped copy…](#fig_conv_flipped_kernel)).
+becomes the bottom-right one (Figure: A $3 \times 3$ kernel $\mathbf{K}$ and its flipped copy…).
 
 ![A $3 \times 3$ kernel $\mathbf{K}$ and its flipped copy $\mathbf{K}'$, with rows and columns indexed by the offsets $a$ and $b$. The flip reverses both axes: the two shaded weights move from offsets $(-1, -1)$ and $(-1, 0)$ to $(1, 1)$ and $(1, 0)$. Cross-correlation with $\mathbf{K}$ is convolution with $\mathbf{K}'$.](img/conv-flipped-kernel.svg)
 
@@ -421,7 +421,7 @@ every spatial pixel, and a kernel sums over both the local spatial window and
 all input channels.
 
 Just as importantly, a single kernel produces only a single response map (like
-the Waldo score map in [Figure: A Waldo detector: the response of a kernel that matches Waldo peaks…](#fig_waldo_mask)), capturing just one visual
+the Waldo score map in Figure: A Waldo detector: the response of a kernel that matches Waldo peaks…), capturing just one visual
 pattern. Rich visual representations require detecting many patterns in
 parallel (oriented edges, corners, color contrasts, textures), so the hidden
 representation $\mathsf{H}$ also becomes a third-order tensor stacked along an
@@ -476,7 +476,7 @@ mappings for strong generalization on spatially structured data.
 ### Exercises <a id="exercises" name="exercises"></a>
 
 1. **Weight sharing on a ring.** Repeat the argument of
-   [Figure: Weights of a linear layer that maps a one-dimensional signal of 8…](#fig_why_conv_weight_sharing) for a signal of four samples on a
+   Figure: Weights of a linear layer that maps a one-dimensional signal of 8… for a signal of four samples on a
    periodic grid, where the sample after the last one is the first one
    again, so that a shift loses nothing.
     1. Feed the layer a single 1 at each sample in turn and write down the
@@ -598,7 +598,7 @@ detector) that have no center pixel.
 
 <a id="fig_correlation" name="fig_correlation"></a>
 
-In [Figure: Two-dimensional cross-correlation](#fig_correlation), we slide a $2 \times 2$ kernel across a
+In Figure: Two-dimensional cross-correlation, we slide a $2 \times 2$ kernel across a
 $3 \times 3$ input one pixel at a time, left to right and top to bottom. The
 window fits cleanly at four positions, yielding the $2 \times 2$ output:
 
@@ -642,7 +642,7 @@ def corr2d(X, K):  #@save
     return Y
 ```
 
-To verify `corr2d` against our hand calculation in [Figure: Two-dimensional cross-correlation](#fig_correlation),
+To verify `corr2d` against our hand calculation in Figure: Two-dimensional cross-correlation,
 we construct the $3 \times 3$ input tensor `X` and $2 \times 2$ kernel `K` and
 evaluate `corr2d(X, K)`.
 
@@ -654,7 +654,7 @@ K = d2l.tensor([[0.0, 1.0], [2.0, 3.0]])
 corr2d(X, K)
 ```
 
-The output reproduces [Figure: Two-dimensional cross-correlation](#fig_correlation) entry for entry (and as shown in
+The output reproduces Figure: Two-dimensional cross-correlation entry for entry (and as shown in
 [Section 6.1](#sec_why-conv), strict mathematical convolution with a flipped kernel
 $\mathbf{K}'$ learns the exact same family of layers, so we follow standard
 deep learning terminology and call cross-correlation "convolution").
@@ -809,15 +809,15 @@ output pixel at a time in Python is far too slow for real workloads. A classic
 remedy, and still one of the algorithms that libraries choose from, is to recast
 cross-correlation as a single large matrix multiplication, the exact operation
 GPUs execute at peak speed. Notice that every
-output entry in [Figure: Two-dimensional cross-correlation](#fig_correlation) is simply the dot product of the
+output entry in Figure: Two-dimensional cross-correlation is simply the dot product of the
 flattened $k_\textrm{h} k_\textrm{w}$-element kernel with the corresponding
 flattened input window. Extracting all
 $(n_\textrm{h}-k_\textrm{h}+1)(n_\textrm{w}-k_\textrm{w}+1)$ windows and
 stacking them as rows yields a patch matrix; multiplying it by the flattened
 kernel computes the entire cross-correlation in one shot. This standard layout
 transformation is called *im2col* ("image to columns", or rows here).
-[Figure: The cross-correlation of Figure: Two-dimensional cross-correlation as…](#fig_conv_im2col) carries it out on the example of
-[Figure: Two-dimensional cross-correlation](#fig_correlation).
+Figure: The cross-correlation of Figure: Two-dimensional cross-correlation as… carries it out on the example of
+Figure: Two-dimensional cross-correlation.
 
 ![The cross-correlation of Figure: Two-dimensional cross-correlation as one matrix product. Each of the four $2 \times 2$ windows of the input becomes a row of the patch matrix, and multiplying by the flattened kernel gives the flattened output. The shaded cells follow the first window to its row and to the output 19. The center pixel 4 lies in all four windows, so it appears in every row.](img/conv-im2col.svg)
 
@@ -825,7 +825,7 @@ transformation is called *im2col* ("image to columns", or rows here).
 
 The trade-off is extra workspace memory, since each interior pixel is duplicated
 into up to $k_\textrm{h} k_\textrm{w}$ patches. Below we verify on
-[Figure: Two-dimensional cross-correlation](#fig_correlation) that this single matrix multiply matches `corr2d`
+Figure: Two-dimensional cross-correlation that this single matrix multiply matches `corr2d`
 exactly:
 
 <a id="conv-layer-convolution-as-matrix-multiplication-1" name="conv-layer-convolution-as-matrix-multiplication-1"></a>
@@ -846,7 +846,7 @@ perfectly.
 
 Equivalently, we can unroll the *kernel* instead of the input into a sparse
 banded matrix $\mathbf{W}$ multiplying the flattened image—the exact 2D analog
-of panel (c) in [Figure: Weights of a linear layer that maps a one-dimensional signal of 8…](#fig_why_conv_weight_sharing), where every row repeats
+of panel (c) in Figure: Weights of a linear layer that maps a one-dimensional signal of 8…, where every row repeats
 the same handful of kernel weights. Seeing a convolution as a structured dense
 layer brings us full circle to the derivation of [Section 6.1](#sec_why-conv) (and the
 exercises build $\mathbf{W}$ explicitly).
@@ -859,11 +859,11 @@ Recall from [Channels](#subsec_why-conv-channels) that a convolutional layer's
 output is called a *feature map* (like our vertical edge map `Y`). For any
 element $x$ in a feature map, its *receptive field* is the region of the input
 image (or of an earlier layer) whose values can influence $x$ during forward
-propagation—borrowing the neurophysiology term from [Figure: Six receptive-field filters and their responses to a natural image…](#field_visual).
+propagation—borrowing the neurophysiology term from Figure: Six receptive-field filters and their responses to a natural image….
 
 #### Stacked Layers <a id="stacked-layers" name="stacked-layers"></a>
 
-In [Figure: Two-dimensional cross-correlation](#fig_correlation), the shaded output `19` has a $2 \times 2$ receptive
+In Figure: Two-dimensional cross-correlation, the shaded output `19` has a $2 \times 2$ receptive
 field covering the top-left four pixels of $\mathbf{X}$. Now stack a *second*
 $2 \times 2$ convolutional layer on top of the $2 \times 2$ output $\mathbf{Y}$
 to produce a single scalar $z$: $z$ depends on all four elements of $\mathbf{Y}$,
@@ -878,7 +878,7 @@ $$r = 1 + \sum_{i=1}^{L} (k_i - 1).$$
 
 For a stack of $L$ consecutive $3 \times 3$ layers, each layer adds 2 pixels,
 covering $(2L + 1) \times (2L + 1)$ inputs: $5 \times 5$ after two layers and
-$7 \times 7$ after three ([Figure: Receptive field of one unit after three one-dimensional layers with…](#fig_conv_receptive_field)). This linear
+$7 \times 7$ after three (Figure: Receptive field of one unit after three one-dimensional layers with…). This linear
 growth is actually a blessing rather than a reason to reach for huge kernels:
 three stacked $3 \times 3$ layers achieve the same $7 \times 7$ receptive field
 as a single $7 \times 7$ layer using far fewer parameters ($3 \times 9 = 27$
@@ -902,8 +902,8 @@ image, but their sensitivity concentrates heavily near the center.
 Counting paths explains the bell shape. An input at the edge of the receptive
 field reaches the output unit along a single chain of connections, whereas the
 center input can take many routes through the layers in between.
-[Figure: Number of paths from each unit to the top unit of Figure: Receptive…](#fig_conv_rf_paths) counts them for the tower of
-[Figure: Receptive field of one unit after three one-dimensional layers with…](#fig_conv_receptive_field): the center input has seven paths to the top
+Figure: Number of paths from each unit to the top unit of Figure: Receptive… counts them for the tower of
+Figure: Receptive field of one unit after three one-dimensional layers with…: the center input has seven paths to the top
 unit and each edge input has one. If all weights have a similar magnitude, the
 influence of an input grows with its number of paths.
 
@@ -998,7 +998,7 @@ layers widens each unit's receptive field linearly by $k_i - 1$ per layer.
        and normalize the resulting column profile to sum to one. How does
        the ratio of the profile's standard deviation to the theoretical
        side length $2L + 1$ change with depth?
-    1. [Figure: Number of paths from each unit to the top unit of Figure: Receptive…](#fig_conv_rf_paths) counts the paths for $L = 3$ in one
+    1. Figure: Number of paths from each unit to the top unit of Figure: Receptive… counts the paths for $L = 3$ in one
        dimension. Show that for general $L$ the expected squared input
        gradient, summed over rows, is proportional to the convolution of
        $L$ copies of the vector $(1, 1, 1)$. Derive how the standard
@@ -1063,7 +1063,7 @@ from d2l import torch as d2l
 #### Boundary Pixels <a id="boundary-pixels" name="boundary-pixels"></a>
 
 Even before successive layers trim away the perimeter of an image, pixels near
-the border are heavily underutilized. [Figure: Number of windows that contain each pixel when a $1\times 1$…](#img_conv_reuse) counts how many
+the border are heavily underutilized. Figure: Number of windows that contain each pixel when a $1\times 1$… counts how many
 sliding windows cover each pixel for an unpadded convolution. With a
 $k\times k$ kernel, any interior pixel at least $k-1$ steps from every border
 participates in $k^2$ windows, whereas an edge pixel appears in at most $k$
@@ -1081,7 +1081,7 @@ center of its input.
 
 The simplest remedy is to surround the input with a border of extra filler
 pixels (typically zeros) before sliding the kernel across it, a technique known
-as *padding*. In [Figure: Two-dimensional cross-correlation with one pixel of zero padding on…](#img_conv_pad), adding one row of zeros to the top
+as *padding*. In Figure: Two-dimensional cross-correlation with one pixel of zero padding on…, adding one row of zeros to the top
 and bottom and one column to the left and right expands a $3\times 3$ input
 into a $5\times 5$ grid, allowing a $2\times 2$ kernel to produce a
 $4\times 4$ output rather than a $2\times 2$ one. The shaded upper-left output
@@ -1195,9 +1195,9 @@ row and down each column. We call the step size along the height and width the
 *stride*. With vertical stride $s_\textrm{h}$ and horizontal stride
 $s_\textrm{w}$, the layer evaluates the kernel only at every $s_\textrm{h}$-th
 row and every $s_\textrm{w}$-th column, cutting the number of output elements
-by roughly a factor of $s_\textrm{h} s_\textrm{w}$. [Figure: Cross-correlation with strides of 3 and 2 for height and width…](#img_conv_stride)
+by roughly a factor of $s_\textrm{h} s_\textrm{w}$. Figure: Cross-correlation with strides of 3 and 2 for height and width…
 illustrates a vertical stride of 3 and a horizontal stride of 2 on the padded
-input from [Figure: Two-dimensional cross-correlation with one pixel of zero padding on…](#img_conv_pad) (an asymmetric choice that makes the two
+input from Figure: Two-dimensional cross-correlation with one pixel of zero padding on… (an asymmetric choice that makes the two
 axes easy to distinguish). Each shaded output matches the color of the window
 that produced it: the blue entry equals
 $0\times0+0\times1+1\times2+2\times3=8$ from a window shifted two columns to
@@ -1221,7 +1221,7 @@ $$\left(\left\lfloor\frac{n_\textrm{h}+2p_\textrm{h}-k_\textrm{h}}{s_\textrm{h}}
 
 Here the floor term counts how many full steps the window can take after its
 initial placement, and the $+1$ accounts for that starting position. Checking
-[Figure: Cross-correlation with strides of 3 and 2 for height and width…](#img_conv_stride) yields $\lfloor 3/3\rfloor+1=2$ rows and
+Figure: Cross-correlation with strides of 3 and 2 for height and width… yields $\lfloor 3/3\rfloor+1=2$ rows and
 $\lfloor 3/2\rfloor+1=2$ columns, and setting $s_\textrm{h}=s_\textrm{w}=1$
 recovers our earlier padding formula. When we pair stride with
 shape-preserving padding ($2p_\textrm{h}=k_\textrm{h}-1$), the output height
@@ -1309,7 +1309,7 @@ spans an *effective kernel size* of
 $$k' = k + (k-1)(d-1) = d(k-1)+1$$
 
 pixels along each axis, skipping $d-1$ pixels between consecutive taps. Setting
-$d=1$ recovers the ordinary dense convolution. [Figure: A $3\times 3$ kernel at dilation 1 and dilation 2](#fig_conv_dilation)
+$d=1$ recovers the ordinary dense convolution. Figure: A $3\times 3$ kernel at dilation 1 and dilation 2
 contrasts a $3\times 3$ kernel at $d=1$ and $d=2$: at dilation 2, the same
 nine weights cover a $5\times 5$ footprint by sampling every other pixel,
 while still requiring only nine multiplications per output location.
@@ -1354,7 +1354,7 @@ $1 + 2(1 + 2 + \cdots + 2^{L-1}) = 2^{L+1}-1$. Just like a strided stack, its
 receptive field grows exponentially with depth, yet every layer retains the
 full spatial resolution of the input.
 
-[Figure: Receptive field of the top unit of three stacked layers with kernel…](#fig_conv_rf_towers) illustrates these two strategies side by side.
+Figure: Receptive field of the top unit of three stacked layers with kernel… illustrates these two strategies side by side.
 Panel (a) shows our strided stack with strides $(2, 2, 1)$: the three layers
 add $2$, $4$, and $8$ pixels to the top unit's view, reaching 15 input pixels
 in total. Panel (b) achieves the exact same 15-pixel receptive field using
@@ -1433,7 +1433,7 @@ output-shape formula, [Eq. 6.3.2](#eq_conv_output_shape).
        the condition suffices.
 
 3. **Strides versus dilations.** Consider the two one-dimensional stacks of
-   [Figure: Receptive field of the top unit of three stacked layers with kernel…](#fig_conv_rf_towers), without padding, with kernels
+   Figure: Receptive field of the top unit of three stacked layers with kernel…, without padding, with kernels
    $\mathbf{w}_1, \mathbf{w}_2, \mathbf{w}_3$ of size 3 shared by both
    stacks and an elementwise nonlinearity after every layer.
     1. Write the output of each stack at position $i$ as a function of the
@@ -1500,7 +1500,7 @@ $$\mathbf{Y} = \sum_{c=1}^{c_\textrm{i}} \mathbf{X}_c \star \mathbf{K}_c.$$
 Each entry of the resulting two-dimensional output is therefore a weighted sum
 over the same spatial window across all input channels, combining
 $c_\textrm{i} k_\textrm{h} k_\textrm{w}$ scalar products.
-[Figure: Cross-correlation with two input channels: one cross-correlation per…](#fig_conv_multi_in) illustrates this calculation for two input
+Figure: Cross-correlation with two input channels: one cross-correlation per… illustrates this calculation for two input
 channels, where the shaded upper-left output entry equals
 $(1\times1+2\times2+4\times3+5\times4)+(0\times0+1\times1+3\times2+4\times3)=56$.
 
@@ -1530,7 +1530,7 @@ def corr2d_multi_in(X, K):
 ```
 
 Let us verify the implementation on the input and kernel tensors from
-[Figure: Cross-correlation with two input channels: one cross-correlation per…](#fig_conv_multi_in); the upper-left output entry should be 56.
+Figure: Cross-correlation with two input channels: one cross-correlation per…; the upper-left output entry should be 56.
 
 <a id="channels-multiple-input-channels-2" name="channels-multiple-input-channels-2"></a>
 
@@ -1657,7 +1657,7 @@ $c_\textrm{i}$-dimensional channel vector by a shared
 $c_\textrm{o}\times c_\textrm{i}$ weight matrix to produce a
 $c_\textrm{o}$-dimensional output vector. In other words, it acts as a fully
 connected layer applied independently at every pixel with weights tied across
-all spatial positions. [Figure: A $1\times 1$ convolution with three input channels and two output…](#fig_conv_1x1) depicts a $1\times 1$
+all spatial positions. Figure: A $1\times 1$ convolution with three input channels and two output… depicts a $1\times 1$
 convolution mapping 3 input channels to 2 output channels while leaving height
 and width intact.
 
@@ -1774,7 +1774,7 @@ and compute-efficient bottlenecks.
 
 1. [code] **Multi-channel im2col.** Extend the patch matrix of
    [Convolution as Matrix Multiplication](#subsec_conv_matmul) to several input and output channels.
-   Rebuild the two-channel `X` of [Figure: Cross-correlation with two input channels: one cross-correlation per…](#fig_conv_multi_in) and the
+   Rebuild the two-channel `X` of Figure: Cross-correlation with two input channels: one cross-correlation per… and the
    three-output-channel `K` of [Multiple Output Channels](#subsec_multi-output-channels),
    since later cells of this section overwrite both. Build the patch
    matrix, whose rows are input patches of shape
@@ -1830,7 +1830,7 @@ their arithmetic mean.
 
 <a id="fig_pooling" name="fig_pooling"></a>
 
-In [Figure: Max-pooling with a pooling window shape of $2\times 2$](#fig_pooling), a $2\times2$ window slides across a $3\times3$ input
+In Figure: Max-pooling with a pooling window shape of $2\times 2$, a $2\times2$ window slides across a $3\times3$ input
 with stride 1, moving from left to right and top to bottom. Because the window
 fits in two positions along each axis, the output has shape $2\times2$, with
 entries given by the maximum of each window:
@@ -1870,7 +1870,7 @@ def pool2d(X, pool_size, mode='max', stride=1):
     return Y
 ```
 
-Testing `pool2d` on the $3\times3$ tensor from [Figure: Max-pooling with a pooling window shape of $2\times 2$](#fig_pooling) confirms
+Testing `pool2d` on the $3\times3$ tensor from Figure: Max-pooling with a pooling window shape of $2\times 2$ confirms
 that max-pooling yields 4, 5, 7, and 8.
 
 <a id="pooling-maximum-pooling-and-average-pooling-2" name="pooling-maximum-pooling-and-average-pooling-2"></a>
@@ -1923,7 +1923,7 @@ one-pixel horizontal shift is absorbed whenever the response remains within
 its block (half of all starting columns) and shifts the output by one
 position otherwise. Local pooling therefore makes a representation *tolerant*
 to certain small shifts, not strictly invariant to them.
-[Figure: A single response moved through the four columns of a $4\times4$…](#fig_pooling_shift) illustrates the max-pooled outputs across all
+Figure: A single response moved through the four columns of a $4\times4$… illustrates the max-pooled outputs across all
 four column positions.
 
 ![A single response moved through the four columns of a $4\times4$ feature map (top), its $2\times2$ max-pooled map with stride 2 (middle), and its global maximum (bottom). Heavy lines mark the pooling blocks. The pooled response stays put while the response stays inside its block and jumps when it crosses into the next one; the global maximum never moves.](img/pooling-shift.svg)
@@ -1963,7 +1963,7 @@ when asking whether Waldo appears *anywhere* in an image? As we just saw, a
 small fixed window cannot guarantee it. Expanding the pooling window to cover
 the *entire* spatial extent of each feature map can: the maximum or mean over
 all spatial positions yields the exact same scalar regardless of where the
-response sits (bottom row of [Figure: A single response moved through the four columns of a $4\times4$…](#fig_pooling_shift)). This operation is
+response sits (bottom row of Figure: A single response moved through the four columns of a $4\times4$…). This operation is
 called *global pooling*, and it collapses each channel to a single number.
 
 Inside a full CNN, however, global pooling sits atop zero-padded convolutional
@@ -2208,7 +2208,7 @@ from d2l import torch as d2l
 ### The LeNet Architecture <a id="the-lenet-architecture" name="the-lenet-architecture"></a>
 
 At a high level, LeNet divides cleanly into two stages, illustrated in
-[Figure: Data flow in LeNet on one $28\times28$ Fashion-MNIST image, with the…](#img_lenet): a *convolutional encoder* built from two convolutional
+Figure: Data flow in LeNet on one $28\times28$ Fashion-MNIST image, with the…: a *convolutional encoder* built from two convolutional
 blocks, followed by a *dense classification head* consisting of three fully
 connected layers.
 
@@ -2287,7 +2287,7 @@ class LeNet(d2l.Classifier):  #@save
 
 Because a single mismatched padding value or a forgotten flatten layer shifts
 every downstream tensor shape, it is good practice to verify intermediate
-shapes before starting training. [Figure: Compressed notation for LeNet](#img_lenet_vert) diagrams LeNet in
+shapes before starting training. Figure: Compressed notation for LeNet diagrams LeNet in
 compressed notation alongside the expected tensor shape at each boundary. To
 check that our implementation matches this diagram, we pass a single-channel
 $28 \times 28$ dummy tensor through the model and print the output shape after
@@ -2314,7 +2314,7 @@ model = LeNet()
 model.layer_summary((1, 1, 28, 28))
 ```
 
-The printed shapes match [Figure: Compressed notation for LeNet](#img_lenet_vert) exactly and follow our
+The printed shapes match Figure: Compressed notation for LeNet exactly and follow our
 output-shape rules from [Section 6.3](#sec_padding). An unpadded $5\times5$ kernel
 reduces height and width by 4: our first convolutional layer adds 2 pixels of
 padding per side to preserve the $28\times28$ resolution, whereas the second

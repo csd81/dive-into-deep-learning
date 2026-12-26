@@ -560,7 +560,7 @@ $$
 
 <a id="eq_muon-ball" name="eq_muon-ball"></a>
 
-Different norm geometries yield fundamentally different update directions (Bernstein & Newhouse, 2024) ([Figure: Steepest descent directions under three norm balls: Euclidean…](#fig_opt_norm_balls) and [Table: Steepest descent under three norm geometries](#tab_muon_norms)):
+Different norm geometries yield fundamentally different update directions (Bernstein & Newhouse, 2024) (Figure: Steepest descent directions under three norm balls: Euclidean… and [Table: Steepest descent under three norm geometries](#tab_muon_norms)):
 
 1. **Euclidean ball ($\\|\mathbf{d}\\|_2 \le \eta$):** By Cauchy–Schwarz, the minimizer aligns with the negative gradient, $\mathbf{d}^\star = -\eta\\,\mathbf{g}/\\|\mathbf{g}\\|_2$, decreasing the linearized objective by $\eta\\|\mathbf{g}\\|_2$ (the direction of SGD).
 2. **Coordinate box ($\\|\mathbf{d}\\|_\infty = \max_i |d_i| \le \eta$):** Minimizing $\sum_i g_i d_i$ subject to $|d_i| \le \eta$ pushes every coordinate to its boundary, $\mathbf{d}^\star = -\eta\\,\mathrm{sign}(\mathbf{g})$, decreasing the linearized objective by the dual $\ell_1$ norm $\eta\\|\mathbf{g}\\|_1$. This is sign descent, the zero-memory ($\beta_1 = \beta_2 = 0$) limit of Adam ([Section 9.5](#sec_adam)).
@@ -597,7 +597,7 @@ since $\\|(\mathbf{U}^\top \mathbf{A} \mathbf{V})\\|_2 \le \\|\mathbf{A}\\|_2 \l
 
 <a id="fig_opt_norm_balls" name="fig_opt_norm_balls"></a>
 
-Whereas Adam equalizes update magnitudes across *individual matrix entries* (which can still collapse onto a rank-$1$ direction, as $\mathrm{sign}\\!\begin{bmatrix}3 & 1\\\\ 1 & 1\end{bmatrix} = \begin{bmatrix}1 & 1\\\\ 1 & 1\end{bmatrix}$ has singular values $2$ and $0$), spectral steepest descent $-\eta\mathbf{U}\mathbf{V}^\top$ moves with equal step size $\eta$ along every active singular direction $(\mathbf{u}_i, \mathbf{v}_i)$ of the gradient. [Figure: Singular values of a gradient matrix…](#fig_opt_muon_spectrum) shows what this does to the spectrum: a gradient dominated by a few directions becomes an update that weights all of them equally.
+Whereas Adam equalizes update magnitudes across *individual matrix entries* (which can still collapse onto a rank-$1$ direction, as $\mathrm{sign}\\!\begin{bmatrix}3 & 1\\\\ 1 & 1\end{bmatrix} = \begin{bmatrix}1 & 1\\\\ 1 & 1\end{bmatrix}$ has singular values $2$ and $0$), spectral steepest descent $-\eta\mathbf{U}\mathbf{V}^\top$ moves with equal step size $\eta$ along every active singular direction $(\mathbf{u}_i, \mathbf{v}_i)$ of the gradient. Figure: Singular values of a gradient matrix… shows what this does to the spectrum: a gradient dominated by a few directions becomes an update that weights all of them equally.
 
 ![Singular values of a gradient matrix $\mathbf{G} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ relative to the largest, $\sigma_i/\sigma_1$ (left), and of its orthogonalization $\mathbf{U}\mathbf{V}^\top$ (right). Orthogonalization keeps the singular vectors and sets every nonzero singular value to $1$, so the update moves by $\eta$ along each of them.](img/mdl-opt-muon-spectrum.svg)
 
@@ -653,7 +653,7 @@ $$
 
 <a id="eq_muon-quintic" name="eq_muon-quintic"></a>
 
-As shown in [Figure: Newton–Schulz polynomials acting on singular values](#fig_opt_ns_maps), five compositions of [Eq. 9.6.5](#eq_muon-quintic) lift every singular value in $[0.01, 1]$ into the narrow band $[0.68, 1.13]$ (and every singular value above $0.0015$ to at least $0.68$), trading exact asymptotic convergence to $1$ for rapid $5$-step inflation of small singular directions.
+As shown in Figure: Newton–Schulz polynomials acting on singular values, five compositions of [Eq. 9.6.5](#eq_muon-quintic) lift every singular value in $[0.01, 1]$ into the narrow band $[0.68, 1.13]$ (and every singular value above $0.0015$ to at least $0.68$), trading exact asymptotic convergence to $1$ for rapid $5$-step inflation of small singular directions.
 
 ![Newton–Schulz polynomials acting on singular values. Left: single application of the classical cubic vs. the tuned quintic Eq. 9.6.5. Right: five composed iterations on $[10^{-3}, 1]$ (alongside the multi-polynomial Polar Express variant (Amsel et al., 2026)).](img/mdl-opt-ns-maps.svg)
 
@@ -1133,7 +1133,7 @@ for name, schedule in [('cold start', peak),
 
 Cosine decay [Eq. 9.7.3](#eq_scheduler-cosine) requires fixing the total step horizon $T$ before step $1$: intermediate checkpoints are still at elevated learning rates, and extending training beyond $T$ requires restarting or splicing schedules. Combining a short warmup with a constant peak-rate plateau and a short final decay yields the **warmup–stable–decay (WSD)** schedule (Hu et al., 2024; Hagele et al., 2024).
 
-Geometrically, Wen et al. (2024) model the WSD trajectory via a **river valley** landscape ([Figure: The river-valley geometry of warmup–stable–decay (WSD): the high…](#fig_opt_river_valley)): during the high-rate plateau, the iterate oscillates across the steep transverse walls while making rapid progress down the flat longitudinal river bed; the short final decay damps the transverse oscillations (which have large curvature $\lambda_{\text{steep}}$ and therefore require only a small remaining budget $R \gtrsim 1/\lambda_{\text{steep}}$) and drops the iterate directly onto the valley floor.
+Geometrically, Wen et al. (2024) model the WSD trajectory via a **river valley** landscape (Figure: The river-valley geometry of warmup–stable–decay (WSD): the high…): during the high-rate plateau, the iterate oscillates across the steep transverse walls while making rapid progress down the flat longitudinal river bed; the short final decay damps the transverse oscillations (which have large curvature $\lambda_{\text{steep}}$ and therefore require only a small remaining budget $R \gtrsim 1/\lambda_{\text{steep}}$) and drops the iterate directly onto the valley floor.
 
 ![The river-valley geometry of warmup–stable–decay (WSD): the high constant plateau makes rapid progress downstream while oscillating across steep transverse walls, and a short decay branch quickly settles onto the valley floor.](img/mdl-opt-river-valley.svg)
 

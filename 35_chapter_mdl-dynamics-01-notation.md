@@ -153,7 +153,7 @@ $\tfrac{d}{dt}\\|\mathbf x\\|^2=2\mathbf x^\top\mathbf A\mathbf x
 length, so $\\|\mathbf x(t)\\|^2=e^{-t}\\|\mathbf x_0\\|^2$ and
 $\\|\mathbf x(t)\\|=e^{-t/2}\\|\mathbf x_0\\|$. A point loses length at rate
 $\tfrac12$ while it turns at unit speed: it spirals into the origin
-([Figure: An ODE as a velocity field](#fig_mdl-dyn-ode-field)). The eigenvalues of $\mathbf A$ are
+(Figure: An ODE as a velocity field). The eigenvalues of $\mathbf A$ are
 $-0.5\pm\mathrm i$. Their real part, $-\tfrac12$, gives the decay and their
 imaginary part, $\pm1$, the angular speed. This is no accident:
 [Linear ODEs and Stability](#sec_mdl-linear-odes-stability) shows that every linear equation of
@@ -222,7 +222,7 @@ $$
 
 since $\dot x_c=(t-c)/2=\sqrt{x_c}$ for $t\gt c$. A particle at rest may leave
 at any time. The solutions fan out from the axis, one for each departure
-time (panel (a) of [Figure: Two fields that the theorem below does not cover](#fig_mdl-dyn-uniqueness-fan)), and we shall call
+time (panel (a) of Figure: Two fields that the theorem below does not cover), and we shall call
 this picture the *fan*. A model defined by this field would not assign one
 output to its input. The cause is the slope of $\sqrt{|x|}$, which is unbounded at $0$: a
 small displacement $x$ produces the much larger velocity $\sqrt{|x|}$.
@@ -332,7 +332,7 @@ x(t) = \frac{x_0}{1 - x_0 t},
 $$
 
 which from a start $x_0\gt 0$ reaches infinity at the finite time $t=1/x_0$
-(panel (b) of [Figure: Two fields that the theorem below does not cover](#fig_mdl-dyn-uniqueness-fan)). The last step of the
+(panel (b) of Figure: Two fields that the theorem below does not cover). The last step of the
 proof shows why the theorem does not cover it. On the interval
 $|x|\le\rho$ the field is Lipschitz with $L=2\rho$, since
 $|x^2-y^2|=|x+y|\\,|x-y|$. The restart length $1/(2L)=1/(4\rho)$ therefore
@@ -664,7 +664,7 @@ iterated in discrete time instead of flowed, appears in
 [Complex Eigenvalues](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#subsec_mdl-complex-rotation).
 
 In two dimensions this leaves six pictures, and
-[Figure: Six planar linear systems](#fig_mdl-dyn-phase-portraits) draws one field of each kind. With
+Figure: Six planar linear systems draws one field of each kind. With
 real eigenvalues the origin is a **stable node** (both negative), an
 **unstable node** (both positive) or a **saddle** (one of each sign). With a
 complex pair it is a **stable spiral**, an **unstable spiral** or, when the
@@ -837,7 +837,7 @@ $t=\log2\approx0.69$, it equals $10(\tfrac12-\tfrac14)=2.5$, and
 $x_2=\tfrac14$, so a state that started with length $1$ now has length
 $\sqrt{2.5^2+0.25^2}\approx2.51$. From then on $x_1$ decays, in the long run
 like $10e^{-t}$, the rate of the slower mode
-([Figure: The length $\\|\mathbf x(t)\\|$ of the state of the triangular system…](#fig_mdl-dyn-nonnormal-transient)).
+(Figure: The length $\\|\mathbf x(t)\\|$ of the state of the triangular system…).
 
 ![The length $\\|\mathbf x(t)\\|$ of the state of the triangular system, started at $\mathbf x_0=(0,1)$, on a logarithmic axis. It rises to $2.51$ at $t=\log 2$ before it decays like $10e^{-t}$. Dashed: $\\|e^{\boldsymbol\Lambda t}\\|_2=e^{-t}$ for $\boldsymbol\Lambda=\mathrm{diag}(-1,-2)$, the greatest length that a unit start can have at time $t$ under the diagonal matrix with the same eigenvalues. The two curves end with the same slope, which is all that the eigenvalues determine.](img/mdl-dyn-nonnormal-transient.svg)
 
@@ -996,7 +996,7 @@ trajectory when no formula exists.
 1. <a id="ex_mdl-odes-solvers-uniqueness-exponent" name="ex_mdl-odes-solvers-uniqueness-exponent"></a>**One exponent, two failures.** Consider $\dot x=|x|^\alpha$ for
    $\alpha\gt 0$.
     1. For $0\lt \alpha\lt 1$, find every solution with $x(0)=0$, and check that
-       $\alpha=\tfrac12$ gives the fan of [Figure: Two fields that the theorem below does not cover](#fig_mdl-dyn-uniqueness-fan).
+       $\alpha=\tfrac12$ gives the fan of Figure: Two fields that the theorem below does not cover.
        Which hypothesis of the Picard--Lindelöf theorem fails, and at which
        point?
     1. For $\alpha=1$ the theorem applies. What is $L$, and what is the

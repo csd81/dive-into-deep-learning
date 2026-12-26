@@ -130,7 +130,7 @@ Gradient descent itself predates modern computing: Augustin-Louis Cauchy propose
 
 <a id="fig_opt_two_obstacles" name="fig_opt_two_obstacles"></a>
 
-[Figure: The two obstacles on a valley whose curvature is $20$ times larger…](#fig_opt_two_obstacles) shows both obstacles on the same two-dimensional valley. Every design choice in a modern optimizer targets one of them through three levers:
+Figure: The two obstacles on a valley whose curvature is $20$ times larger… shows both obstacles on the same two-dimensional valley. Every design choice in a modern optimizer targets one of them through three levers:
 
 * **Step direction:** Momentum ([Section 9.4](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_momentum)), adaptive coordinate-wise methods such as Adam and AdamW ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)), and matrix-level orthogonalized methods such as Muon ([Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon)) replace the raw gradient with a preconditioned or smoothed direction that travels faster along ill-conditioned valleys.
 * **Step-size schedule:** Learning-rate warmup, cosine or linear decay, and warmup–stable–decay (WSD) schedules ([Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler)) navigate the trade-off between rapid early traversal and low final noise.

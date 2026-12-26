@@ -26,7 +26,7 @@ from d2l import torch as d2l
 
 ### Selective Copying <a id="selective-copying" name="selective-copying"></a>
 
-The synthetic *selective copying* benchmark of Gu & Dao (2023) isolates content-dependent retention ([Figure: The selective copying task](#fig_selective_copy)). In our setup, a sequence consists of $1{,}024$ filler tokens (`0`), into which $4$ marked symbols (drawn uniformly from tokens `2..9`) are inserted at *random* positions, followed by $4$ query tokens (`1`) at the end. At the $j$-th query token, the model must output the $j$-th marked symbol in order (chance accuracy $1/8 = 0.125$). Because the symbol positions vary randomly from sequence to sequence, any time-invariant filter that weights inputs solely by lag $T - s$ must fail.
+The synthetic *selective copying* benchmark of Gu & Dao (2023) isolates content-dependent retention (Figure: The selective copying task). In our setup, a sequence consists of $1{,}024$ filler tokens (`0`), into which $4$ marked symbols (drawn uniformly from tokens `2..9`) are inserted at *random* positions, followed by $4$ query tokens (`1`) at the end. At the $j$-th query token, the model must output the $j$-th marked symbol in order (chance accuracy $1/8 = 0.125$). Because the symbol positions vary randomly from sequence to sequence, any time-invariant filter that weights inputs solely by lag $T - s$ must fail.
 
 ![The selective copying task. A few marked symbols (color) are scattered among filler tokens (grey) at positions that change from sequence to sequence; at the query tokens, the model must output the symbols in order.](img/mdl-modernrnn-selective-copy.svg)
 
@@ -147,7 +147,7 @@ $$
 
 <a id="fig_selective_ssm" name="fig_selective_ssm"></a>
 
-[Figure: One step of the selective SSM](#fig_selective_ssm) shows where the three projections act: $\boldsymbol{\Delta}_t$ scales the rows of the state, one channel each, while $\mathbf{B}_t$ and $\mathbf{C}_t$ act along its columns and are shared by all channels. Following Gu & Dao (2023), [Eq. 12.5.2](#eq_selective_ssm) retains the exact ZOH decay $e^{\Delta_{t,c}\boldsymbol{\lambda}}$ while approximating the ZOH input weight $(e^{\Delta\lambda} - 1)/\lambda$ by the first-order Euler weight $\Delta_{t,c}$ (which agrees when $\Delta|\lambda| \ll 1$ and allows large steps $\Delta_{t,c}$ to write with weight exceeding $1/|\lambda|$; see Exercise [The approximate write](#ex_mamba-approximate-write)). The shapes of all quantities in [Eq. 12.5.2](#eq_selective_ssm) are summarized below:
+Figure: One step of the selective SSM shows where the three projections act: $\boldsymbol{\Delta}_t$ scales the rows of the state, one channel each, while $\mathbf{B}_t$ and $\mathbf{C}_t$ act along its columns and are shared by all channels. Following Gu & Dao (2023), [Eq. 12.5.2](#eq_selective_ssm) retains the exact ZOH decay $e^{\Delta_{t,c}\boldsymbol{\lambda}}$ while approximating the ZOH input weight $(e^{\Delta\lambda} - 1)/\lambda$ by the first-order Euler weight $\Delta_{t,c}$ (which agrees when $\Delta|\lambda| \ll 1$ and allows large steps $\Delta_{t,c}$ to write with weight exceeding $1/|\lambda|$; see Exercise [The approximate write](#ex_mamba-approximate-write)). The shapes of all quantities in [Eq. 12.5.2](#eq_selective_ssm) are summarized below:
 
 | Quantity | Shape | Computed from |
 |---|---|---|
@@ -162,7 +162,7 @@ $$
 
 #### Projections, Convolution, and Gate <a id="projections-convolution-and-gate" name="projections-convolution-and-gate"></a>
 
-The `Mamba` block (Gu & Dao, 2023) wraps the selective SSM inside channel-mixing projections, a width-4 depthwise causal convolution, and a SwiGLU-style multiplicative output gate ([Figure: The Mamba layer](#fig_mamba_block)):
+The `Mamba` block (Gu & Dao, 2023) wraps the selective SSM inside channel-mixing projections, a width-4 depthwise causal convolution, and a SwiGLU-style multiplicative output gate (Figure: The Mamba layer):
 
 1. An input projection $\mathbf{W}_\textrm{in}$ expands the $d$-dimensional input into two branches of width $H = 2d$.
 2. The first branch passes through a width-4 depthwise causal convolution and SiLU activation before entering the selective SSM—allowing $\boldsymbol{\Delta}_t, \mathbf{B}_t, \mathbf{C}_t$ to condition on a 4-token local window rather than a single isolated token.
@@ -286,7 +286,7 @@ def forward(self, U):  # U: (batch_size, num_steps, num_channels)
     return torch.einsum('...n,...n->...', H, C) + self.D * U  # Sum over n
 ```
 
-The `Mamba` module wraps `SelectiveSSM` in the two-branch architecture of [Figure: The Mamba layer](#fig_mamba_block), expanding width $d$ to $2H = 4d$ via `W_in`, applying the causal depthwise `conv` and SiLU on the SSM branch, gating with `silu(Z)`, and projecting back via `W_out`:
+The `Mamba` module wraps `SelectiveSSM` in the two-branch architecture of Figure: The Mamba layer, expanding width $d$ to $2H = 4d$ via `W_in`, applying the causal depthwise `conv` and SiLU on the SSM branch, gating with `silu(Z)`, and projecting back via `W_out`:
 
 <a id="mamba-the-layer-3" name="mamba-the-layer-3"></a>
 
@@ -772,7 +772,7 @@ def linear_attention_dual(Q, K, V, a):
 
 #### Chunked Computation <a id="chunked-computation" name="chunked-computation"></a>
 
-Neither pure form is ideal for GPU training: the token-level recurrence runs $T$ tiny sequential steps, while the full dual form materializes a $T \times T$ matrix per head. *Chunking* gets the best of both worlds by partitioning the sequence into $T / m$ chunks of length $m$ ([Figure: The mask $\mathbf{L}$ of Eq. 12.6.5 for random decays, partitioned…](#fig_ms-semiseparable)). Because any cross-chunk decay $L_{ts}$ factors into (key decay to the end of its chunk) $\times$ (intermediate chunk decays) $\times$ (query decay from the start of its chunk), every off-diagonal block of $\mathbf{L}$ has rank $1$—and every off-diagonal block of $\mathbf{L} \odot \mathbf{Q}\mathbf{K}^\top$ has rank at most $d_k$, summarized completely by the $d_v \times d_k$ state matrix carried across chunk boundaries (Exercise [Rank-one blocks](#ex_ms-rank-one)).
+Neither pure form is ideal for GPU training: the token-level recurrence runs $T$ tiny sequential steps, while the full dual form materializes a $T \times T$ matrix per head. *Chunking* gets the best of both worlds by partitioning the sequence into $T / m$ chunks of length $m$ (Figure: The mask $\mathbf{L}$ of Eq. 12.6.5 for random decays, partitioned…). Because any cross-chunk decay $L_{ts}$ factors into (key decay to the end of its chunk) $\times$ (intermediate chunk decays) $\times$ (query decay from the start of its chunk), every off-diagonal block of $\mathbf{L}$ has rank $1$—and every off-diagonal block of $\mathbf{L} \odot \mathbf{Q}\mathbf{K}^\top$ has rank at most $d_k$, summarized completely by the $d_v \times d_k$ state matrix carried across chunk boundaries (Exercise [Rank-one blocks](#ex_ms-rank-one)).
 
 ![The mask $\mathbf{L}$ of Eq. 12.6.5 for random decays, partitioned into chunks. Diagonal blocks (outlined in blue) are small masked-attention products computed in parallel. Every block below the diagonal (outlined in orange) has rank one in $\mathbf{L}$ and rank at most $d_k$ in $\mathbf{L} \odot \mathbf{Q}\mathbf{K}^\top$, and is accounted for by the state passed from chunk to chunk (arrows); the shading fades as the decays compound.](img/mdl-modernrnn-semiseparable.svg)
 
@@ -894,7 +894,7 @@ def memory(self, X, Q, K, V, log_a):
     return chunked_linear_attention(Q, K, V, log_a, self.chunk_size)
 ```
 
-In the forward pass ([Figure: The gated linear attention layer](#fig_ms-gla-layer)):
+In the forward pass (Figure: The gated linear attention layer):
 
 1. A width-4 depthwise causal convolution and SiLU mix adjacent tokens into $(\mathbf{Q}, \mathbf{K}, \mathbf{V})$ so a value token at position $t$ can bind directly to the key token at position $t - 1$ inside a single layer ([Section 12.8](18_chapter_recurrent-modern-03-hybrid-architectures.md#sec_hybrids) ablates this convolution).
 2. Queries and keys are $\ell_2$-normalized to unit length (matching the setting of [Eq. 12.6.3](#eq_ms-capacity-law)).
@@ -1246,7 +1246,7 @@ $$
 
 <a id="eq_dn-transition" name="eq_dn-transition"></a>
 
-For a unit key $\mathbf{k}_t$, the symmetric matrix $\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top$ fixes every subspace orthogonal to $\mathbf{k}_t$ (eigenvalue $1$) and scales the direction $\mathbf{k}_t$ by eigenvalue $1 - \beta_t$ ([Figure: The transition $\mathbf{I} - \beta\mathbf{k}\mathbf{k}^\top$ acting…](#fig_dn-geometry)):
+For a unit key $\mathbf{k}_t$, the symmetric matrix $\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top$ fixes every subspace orthogonal to $\mathbf{k}_t$ (eigenvalue $1$) and scales the direction $\mathbf{k}_t$ by eigenvalue $1 - \beta_t$ (Figure: The transition $\mathbf{I} - \beta\mathbf{k}\mathbf{k}^\top$ acting…):
 
 - $\beta_t = 0$: identity (no write);
 - $\beta_t \in (0, 1)$: partial contraction along $\mathbf{k}_t$;
@@ -1346,7 +1346,7 @@ $$
 
 <a id="eq_dn-gated" name="eq_dn-gated"></a>
 
-The two gates do different jobs, and their joint settings give the layer three ways to treat a new pair ([Figure: One step of Gated DeltaNet on a $2 \times 2$ memory under three…](#fig_dn-gate-modes)). With $a_t$ near zero the layer flushes everything it has stored and keeps only the new pair, which is the right response to a change of topic. With $a_t \approx 1$ and $\beta_t = 1$ it replaces the value under the current key and leaves orthogonal keys untouched, as in the rebinding test above. With $a_t \approx 1$ and a small $\beta_t$ it moves the read only part of the way toward the new value, so that several writes under similar keys are averaged rather than the last one winning.
+The two gates do different jobs, and their joint settings give the layer three ways to treat a new pair (Figure: One step of Gated DeltaNet on a $2 \times 2$ memory under three…). With $a_t$ near zero the layer flushes everything it has stored and keeps only the new pair, which is the right response to a change of topic. With $a_t \approx 1$ and $\beta_t = 1$ it replaces the value under the current key and leaves orthogonal keys untouched, as in the rebinding test above. With $a_t \approx 1$ and a small $\beta_t$ it moves the read only part of the way toward the new value, so that several writes under similar keys are averaged rather than the last one winning.
 
 ![One step of Gated DeltaNet on a $2 \times 2$ memory under three settings of its gates. The arrows are the reads along the current key $\mathbf{k}_t$ (blue) and along an orthogonal key (purple), before the step (dashed) and after it (solid). A decay $a_t$ near zero flushes the memory, and only the new pair remains. With $a_t \approx 1$, a write strength $\beta_t = 1$ replaces the value under $\mathbf{k}_t$ by $\mathbf{v}_t$ and leaves the other key alone, while a small $\beta_t$ moves the read only part of the way toward $\mathbf{v}_t$.](img/mdl-modernrnn-gated-delta-modes.svg)
 

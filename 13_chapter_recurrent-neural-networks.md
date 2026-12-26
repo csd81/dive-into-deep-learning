@@ -229,7 +229,7 @@ There is, however, an immediate snag: the number of conditioning inputs in
 $x_{\lt t}$ grows with $t$, meaning that each time step presents a different
 number of features and cannot be fed directly into a fixed-input model. Two
 general strategies resolve this mismatch by compressing the history into a
-fixed-size representation ([Figure: Two ways to give a sequence model a fixed-size input](#fig_ar-vs-latent)). Both remain
+fixed-size representation (Figure: Two ways to give a sequence model a fixed-size input). Both remain
 autoregressive, differing only in how much of the past they retain.
 
 #### Fixed Windows <a id="fixed-windows" name="fixed-windows"></a>
@@ -394,7 +394,7 @@ yields $T - m$ examples in total, since the first $m$ entries lack sufficient
 history and are simply dropped (zero-padding is a common alternative). The
 `lag_features` method builds the entire feature matrix at once, with one
 column per lag, and the data loader uses the first 600 examples—just under
-one full period of the sine wave—for training. [Figure: Lag features and labels for $m = 4$ and $T = 1000$](#fig_lag-matrix) shows
+one full period of the sine wave—for training. Figure: Lag features and labels for $m = 4$ and $T = 1000$ shows
 the resulting table for our setting of $m = 4$ and $T = 1000$.
 
 ![Lag features and labels for $m = 4$ and $T = 1000$. Row $i$ pairs the four values $(x_i, \ldots, x_{i+3})$ with the label $x_{i+4}$, so the 996 rows end at $x_{1000}$. The first 600 rows are used for training and the remaining 396 for validation.](img/mdl-rnn-lag-matrix.svg)
@@ -843,7 +843,7 @@ vocabulary grows continually with the corpus: every proper name, typographical
 error, and inflection ("traveller", "travellers", "travelled") claims its own
 entry, most of which appear only once or twice ([Section 8.3](#sec_language-model)).
 Worse still, any word absent from the training set is *out of vocabulary*
-(OOV) at test time. [Figure: Tokenization granularities on one trade-off curve: a larger…](#fig_granularity_spectrum) illustrates this
+(OOV) at test time. Figure: Tokenization granularities on one trade-off curve: a larger… illustrates this
 fundamental trade-off: enlarging the vocabulary shortens the resulting
 sequences, and the central design question is where along this spectrum to
 operate. Subword tokenizers allow us to choose that operating point flexibly,
@@ -1014,7 +1014,7 @@ occurs earliest in the corpus.
 Two important properties emerge directly from this trace. First, merges
 compose hierarchically: because `hug` is formed from `h` and `ug`, the learned
 vocabulary defines a *merge tree* over the byte alphabet
-([Figure: The first three merges learned on the toy corpus form a tree over the…](#fig_merge_tree)), allowing any unseen text to be segmented by
+(Figure: The first three merges learned on the toy corpus form a tree over the…), allowing any unseen text to be segmented by
 replaying the learned merges. The word "hugs", for instance, splits cleanly
 into `hug` and `s`, while the rare word "bun" remains three raw bytes—any
 substring untouched by learned merges simply falls back to individual bytes.
@@ -1346,7 +1346,7 @@ regex.findall(BPETokenizer.GPT2_PATTERN,
 ```
 
 Enabling pre-tokenization requires only passing `pattern` to `BPETokenizer`;
-[Figure: Pre-tokenization in action on a real sentence](#fig_pretok_pipeline) illustrates the full pipeline from raw text to
+Figure: Pre-tokenization in action on a real sentence illustrates the full pipeline from raw text to
 token ids. Compared with the unconstrained run, every boundary-crossing
 composite vanishes, freeing those vocabulary slots for complete words paired
 with their leading spaces. The earliest merges now attach frequent letters to
@@ -2379,7 +2379,7 @@ through the input window, it predicts the next token at every position, so
 each window supplies $T$ supervised next-token targets. Every starting offset
 in the corpus except the final $T$ tokens defines a valid window, with
 adjacent windows overlapping in all but one token
-([Figure: The first two input windows of length $T = 5$ over the opening BPE…](#fig_lang_model_data)). During training, we sample minibatches of
+(Figure: The first two input windows of length $T = 5$ over the opening BPE…). During training, we sample minibatches of
 these windows at random to provide the shuffling that stochastic gradient
 descent requires.
 
@@ -2657,7 +2657,7 @@ Because the same five parameter tensors ($\mathbf{W}_{\textrm{xh}}$,
 $\mathbf{W}_{\textrm{hh}}$, $\mathbf{b}_\textrm{h}$ in the recurrent layer and
 $\mathbf{W}_{\textrm{hq}}$, $\mathbf{b}_\textrm{q}$ in the output layer) are
 reused at every step (starting from $\mathbf{H}_0 = \mathbf{0}$), the parameter
-count is completely independent of sequence length ([Figure: An RNN with a hidden state, unrolled across three adjacent time steps](#fig_rnn)). Viewed
+count is completely independent of sequence length (Figure: An RNN with a hidden state, unrolled across three adjacent time steps). Viewed
 in unrolled form, an RNN running over $T$ steps is a $T$-layer feedforward
 network whose layers all share the same weights.
 
@@ -2698,7 +2698,7 @@ past token at a cost that grows with sequence length.
 
 An RNN language model consumes one token id per step and predicts a
 distribution over the next token across all $q = |\mathcal{V}|$ vocabulary
-entries ([Figure: An RNN language model trained by teacher forcing over BPE tokens of…](#fig_rnn_train)). At step $t$, the $b$ token ids in the
+entries (Figure: An RNN language model trained by teacher forcing over BPE tokens of…). At step $t$, the $b$ token ids in the
 minibatch look up their corresponding rows in a learned embedding table
 $\mathbf{E} \in \mathbb{R}^{|\mathcal{V}| \times d}$ to form
 $\mathbf{X}_t \in \mathbb{R}^{b \times d}$ (mathematically identical to
@@ -2922,7 +2922,7 @@ $$\mathbf{g} \leftarrow \min\left(1, \frac{\theta}{\\|\mathbf{g}\\|}\right) \mat
 
 A gradient longer than $\theta$ is scaled back to length $\theta$ without
 changing its direction, and a shorter one is left alone
-([Figure: Gradient clipping as a projection onto the ball of radius $\theta$](#fig_grad-clipping)).
+(Figure: Gradient clipping as a projection onto the ball of radius $\theta$).
 
 ![Gradient clipping as a projection onto the ball of radius $\theta$. The long gradient $\mathbf{g}$ is rescaled to length $\theta$ along its own direction, whereas the gradient $\mathbf{g}'$ inside the ball is left unchanged.](img/mdl-rnn-grad-clipping.svg)
 
@@ -3622,7 +3622,7 @@ $$
 
 with $\mathbf{W}_\textrm{xh}\in\mathbb{R}^{d\times h}$,
 $\mathbf{W}_\textrm{hh}\in\mathbb{R}^{h\times h}$, and
-$\mathbf{W}_\textrm{hq}\in\mathbb{R}^{h\times q}$. [Figure: Forward pass (grey) and backward pass (red) of a linear RNN unrolled…](#fig_rnn_bptt)
+$\mathbf{W}_\textrm{hq}\in\mathbb{R}^{h\times q}$. Figure: Forward pass (grey) and backward pass (red) of a linear RNN unrolled…
 depicts three unrolled time steps of this network, showing the forward pass in
 grey and the backward pass in red.
 
@@ -3649,7 +3649,7 @@ $$
 <a id="eq_bptt_partial_L_ht_recur" name="eq_bptt_partial_L_ht_recur"></a>
 
 corresponding to the two incoming red arrows at each hidden state in
-[Figure: Forward pass (grey) and backward pass (red) of a linear RNN unrolled…](#fig_rnn_bptt). Unrolling [Eq. 8.5.2](#eq_bptt_partial_L_ht_recur) backward
+Figure: Forward pass (grey) and backward pass (red) of a linear RNN unrolled…. Unrolling [Eq. 8.5.2](#eq_bptt_partial_L_ht_recur) backward
 from $\mathbf{G}_T$ down to $\mathbf{G}_t$ yields
 
 $$
@@ -3820,7 +3820,7 @@ tokens requires retaining all $T$ forward hidden states in memory and
 traversing all $T$ steps for a single parameter update. *Truncated
 backpropagation through time* caps both memory and compute per update by
 slicing long streams into fixed-length segments of length $T_0$ and halting
-backpropagation at each segment boundary ([Figure: Full and truncated backpropagation through time over a token sequence](#fig_truncated_bptt)).
+backpropagation at each segment boundary (Figure: Full and truncated backpropagation through time over a token sequence).
 
 ![Full and truncated backpropagation through time over a token sequence. Both run the same forward pass (grey). Full backpropagation sends the gradient (red) back along the entire sequence. Truncation cuts the sequence into segments of four tokens and detaches the state at each boundary: its value crosses into the next segment, but no gradient flows back across.](img/mdl-rnn-truncated-bptt.svg)
 
@@ -3829,7 +3829,7 @@ backpropagation at each segment boundary ([Figure: Full and truncated backpropag
 Whether each window resets $\mathbf{H}_0 = \mathbf{0}$ (as in
 [An RNN Language Model from Scratch](#sec_rnn-scratch)) or carries the previous segment's final state
 forward while *detaching* it from the computational graph (as in
-[Figure: Full and truncated backpropagation through time over a token sequence](#fig_truncated_bptt)), no gradient ever crosses a segment boundary,
+Figure: Full and truncated backpropagation through time over a token sequence), no gradient ever crosses a segment boundary,
 imposing a hard learning horizon of at most $T_0$ steps (Jaeger, 2002). In
 a vanilla RNN, however, vanishing gradients already choke off the backward
 signal after roughly eight steps, well inside our 32-token window, so lengthening
@@ -4010,7 +4010,7 @@ Forcing the model to pick the single most probable path destroys that natural
 variety, whereas sampling preserves it by drawing directly from the learned
 distribution.
 
-[Figure: Two families of decoding rules](#fig_decoding-taskmap) organizes decoding strategies along this
+Figure: Two families of decoding rules organizes decoding strategies along this
 divide. Maximization methods (greedy decoding and beam search) remain the
 standard choice for constrained tasks with few valid outputs, while
 sampling methods augmented with temperature scaling or truncation are the
@@ -4122,7 +4122,7 @@ uncertain second step after $A$ (top continuation probability $0.3$) but a
 highly confident step after $B$ (top probability $0.9$). Greedy decoding
 immediately commits to $A$ and finishes with joint probability
 $0.5 \times 0.3 = 0.15$, missing the far more probable sequence beginning with
-$B$ at $0.4 \times 0.9 = 0.36$ ([Figure: The myopia of greedy decoding on a two-step example](#fig_greedy-myopia)).
+$B$ at $0.4 \times 0.9 = 0.36$ (Figure: The myopia of greedy decoding on a two-step example).
 
 ![The myopia of greedy decoding on a two-step example. Greedy decoding takes the more probable first token $A$ and ends with the sequence $AC$ at joint probability $0.5 \times 0.3 = 0.15$. The path through $B$, which it never explores, reaches $0.4 \times 0.9 = 0.36$.](img/mdl-rnn-greedy-myopia.svg)
 
@@ -4155,7 +4155,7 @@ exhaustive search.
 
 <a id="fig_beam-search" name="fig_beam-search"></a>
 
-[Figure: Beam search with beam width 2 over a five-token vocabulary](#fig_beam-search) illustrates beam search with $w = 2$ over a
+Figure: Beam search with beam width 2 over a five-token vocabulary illustrates beam search with $w = 2$ over a
 five-token vocabulary $\mathcal{V} = \\{A, B, C, D, E\\}$ across three steps
 (suppressing the shared prompt from the notation). Suppose $A$ and $C$ are the
 two most probable first tokens. At step 2, we score all ten extensions
@@ -4627,7 +4627,7 @@ recomputation of naive stateless decoding.
 
 1. **Beam search properties.**
     1. Take beam width 2, the five-token vocabulary of
-       [Figure: Beam search with beam width 2 over a five-token vocabulary](#fig_beam-search), and three steps. Assign conditional
+       Figure: Beam search with beam width 2 over a five-token vocabulary, and three steps. Assign conditional
        probabilities for which beam search does not return the most
        probable three-token sequence, and compute the probabilities of
        both sequences. What does your construction imply about how beam

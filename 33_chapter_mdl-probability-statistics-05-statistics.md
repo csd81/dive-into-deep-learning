@@ -267,7 +267,7 @@ $\sigma^2/n=16/30\approx0.533$ (standard error $0.73$). Now consider the
 toward $0$. Pulling toward zero introduces a bias of
 $c\theta-\theta=(c-1)\theta$, but it also compresses the variance to
 $c^2\sigma^2/n$. At $c=0.65$, the bias is $-0.35$, while the standard error
-drops sharply from $0.73$ to $0.47$. [Figure: Sampling distributions of two estimators of $\theta=1$ from 30 draws…](#fig_mdl-sampling-distribution)
+drops sharply from $0.73$ to $0.47$. Figure: Sampling distributions of two estimators of $\theta=1$ from 30 draws…
 shows both sampling distributions side by side.
 
 ![Sampling distributions of two estimators of $\theta=1$ from 30 draws of $\mathcal N(1,16)$. Left: the sample mean $\bar x$, with bias 0 and standard error 0.73. Right: the shrunk mean $0.65\\,\bar x$, with bias $-0.35$ and standard error 0.47. Bias is the offset of the center from $\theta$; standard error is the width.](img/mdl-prob-sampling-distribution.svg)
@@ -327,7 +327,7 @@ squared hypotenuse $\textrm{MSE}$. From this viewpoint, $\mathbb{E}[X]$ is the
 orthogonal projection of $X$ onto the subspace of constants, the same
 projection we met in [Section 33.1](30_chapter_mdl-linear-algebra-01-vectors-angles-and-projections.md#sec_mdl-geometry-linear-algebraic-ops) with
 expectation playing the role of the dot product.
-[Figure: The bias–variance decomposition as Pythagoras' theorem for estimators…](#fig_mdl-stat-mse-triangle) illustrates this right triangle.
+Figure: The bias–variance decomposition as Pythagoras' theorem for estimators… illustrates this right triangle.
 
 ![The bias–variance decomposition as Pythagoras' theorem for estimators of $\theta=1$ from 30 draws of $\mathcal N(1,16)$. Each estimator sits at horizontal coordinate $|\textrm{bias}|$ and vertical coordinate $\textrm{se}$, so its distance from the origin is $\sqrt{\textrm{MSE}}$. Shrinking $\bar x$ to $0.65\\,\bar x$ adds a horizontal leg of 0.35 but cuts the vertical leg from 0.73 to 0.47, reducing the hypotenuse to 0.59 and placing it inside the dashed circle of estimators as accurate as $\bar x$. The sample median is unbiased but lies outside the circle.](img/mdl-prob-stat-mse-triangle.svg)
 
@@ -402,7 +402,7 @@ helps most when the noise $\sigma^2/n$ is large relative to the signal
 $\theta^2$. For our running numbers ($\theta=1$, $\sigma=4$, $n=30$), the
 formula gives $c^\star=1/1.533\approx0.65$, the factor we chose earlier, and
 cuts the MSE from $0.533$ down to $0.348$.
-[Figure: Squared bias and variance of the shrunk mean $c\\,\bar x$ as functions…](#fig_mdl-bias-variance-u-curve) plots both error components and their
+Figure: Squared bias and variance of the shrunk mean $c\\,\bar x$ as functions… plots both error components and their
 sum against $c$. Here the classic U-shaped curve is exact, since it is simply
 the sum of a decreasing parabola and an increasing one.
 
@@ -776,7 +776,7 @@ its $q$-quantile, defined by $\Phi(z_q)=q$ (for instance,
 $z_{0.975}\approx1.96$). The two-sided $p$-value is $2(1-\Phi(|T|))$, so the
 condition $p\le\alpha$ is equivalent to $|T|\ge z_{1-\alpha/2}$. At
 $\alpha=0.05$, we reject $H_0$ whenever the sample mean lands more than $1.96$
-standard errors away from $0$. [Figure: Rejection region of the two-sided $z$-test at $\alpha=0.05$](#fig_mdl-statistical_significance)
+standard errors away from $0$. Figure: Rejection region of the two-sided $z$-test at $\alpha=0.05$
 highlights these two rejection tails.
 
 ![Rejection region of the two-sided $z$-test at $\alpha=0.05$. Under $H_0$, the standardized statistic follows a standard normal distribution: the central region holds probability $1-\alpha=0.95$, while the two tails beyond $\pm1.96$ together hold $\alpha$. Observing a statistic in either tail would be rare under $H_0$, so we reject $H_0$.](img/mdl-prob-significance.svg)
@@ -808,7 +808,7 @@ $$
 where $\beta$ is evaluated at a specific alternative, such as a true gap of 0.8
 percentage points. The complement $1-\beta$ is called the *power* of the test:
 the probability that the experiment actually detects that real effect.
-[Figure: The $2\times 2$ decision matrix of a hypothesis test, showing correct…](#fig_mdl-type-i-ii-matrix) summarizes the four possible outcomes.
+Figure: The $2\times 2$ decision matrix of a hypothesis test, showing correct… summarizes the four possible outcomes.
 
 ![The $2\times 2$ decision matrix of a hypothesis test, showing correct decisions on the diagonal, type I error (rate $\alpha$) and type II error (rate $\beta$) off the diagonal, and statistical power ($1-\beta$) in the correct-rejection cell.](img/mdl-prob-type-i-ii-matrix.svg)
 
@@ -947,7 +947,7 @@ Notice the steep $1/\delta^2$ scaling: cutting the target effect size in half
 requires four times as much data. For the standard benchmark of $\alpha=0.05$
 and power $0.8$, we have $z_{0.975}\approx1.960$ and $z_{0.8}\approx0.842$,
 which simplifies to the handy rule of thumb $n\approx7.85/\delta^2$.
-[Figure: Power of the two-sided $z$-test at $\alpha=0.05$ versus sample size…](#fig_mdl-power) plots the resulting power curves across effect sizes.
+Figure: Power of the two-sided $z$-test at $\alpha=0.05$ versus sample size… plots the resulting power curves across effect sizes.
 
 ![Power of the two-sided $z$-test at $\alpha=0.05$ versus sample size $n$, with one curve per standardized effect $\delta$. Each curve starts near $\alpha$ (dotted line), where the test rejects only by chance, and climbs toward $1$. The dashed line marks the $0.8$ power target, reached at $n\propto 1/\delta^2$: about 8 observations for $\delta=1$, rising to about 78,500 for $\delta=0.01$.](img/mdl-prob-power.svg)
 
@@ -1094,7 +1094,7 @@ $C_n$ shifts from one data set to the next. The probability $1-\alpha$ is a
 property of the *procedure*. Across many independent experiments, at least 95%
 of the resulting 95% confidence intervals will cover $\theta$. Any single
 interval you compute either contains $\theta$ or misses it, and the interval
-itself carries no hint of which happened. [Figure: One hundred 95% confidence intervals, each constructed from its own…](#fig_mdl-prob-coverage)
+itself carries no hint of which happened. Figure: One hundred 95% confidence intervals, each constructed from its own…
 illustrates this with 100 intervals drawn from 100 independent samples. Many
 intervals used in practice satisfy this guarantee only in the large-sample
 limit: an *asymptotic* $1-\alpha$ interval satisfies
@@ -1348,7 +1348,7 @@ data *with replacement*. The entire algorithm takes three steps:
 
 The standard deviation of those $R$ replicates estimates
 $\textrm{se}(\hat\theta)$, and their $\alpha/2$ and $1-\alpha/2$ quantiles form
-the *percentile confidence interval*. [Figure: The ordinary bootstrap](#fig_mdl-bootstrap) illustrates
+the *percentile confidence interval*. Figure: The ordinary bootstrap illustrates
 the workflow. Behind its simplicity lie two key assumptions: the observations
 are i.i.d., and the statistic varies smoothly under small perturbations of the
 data.

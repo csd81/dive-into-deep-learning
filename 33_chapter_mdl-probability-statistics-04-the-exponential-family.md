@@ -336,7 +336,7 @@ print('H =', round(-(p * np.log(p)).sum(), 3), ' log 6 =', round(np.log(6), 3))
 The resulting distribution is geometric across the faces: each face is
 $e^{0.371}\approx1.45$ times as likely as the face below it. Its entropy is
 $1.61$ nats, giving up only $0.18$ nats compared with the fair die, and
-setting $\eta=0$ recovers the fair die. [Figure: Maximum-entropy distributions of a die whose average roll is fixed at…](#fig_mdl-prob-maxent-die)
+setting $\eta=0$ recovers the fair die. Figure: Maximum-entropy distributions of a die whose average roll is fixed at…
 compares the exponential tilts for three different required means.
 
 ![Maximum-entropy distributions of a die whose average roll is fixed at $3.5$, $4.5$, and $5.5$ (black triangles). Each is an exponential tilt $p_k\propto e^{\eta k}$ of the uniform distribution; as the required mean rises, the tilt $\eta$ grows and the entropy $H$ falls.](img/mdl-prob-maxent-die.svg)
@@ -371,7 +371,7 @@ the corresponding integral for densities (Cover & Thomas, 1999).
 [Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory) studies entropy and this divergence in
 depth. All we need here is one elementary fact, proved by a single tangent
 line: because the logarithm is concave, $\log u\le u-1$ for every $u\gt 0$, with
-equality only at $u=1$ ([Figure: The tangent-line bound $\log u\le u-1$](#fig_mdl-prob-gibbs-tangent)).
+equality only at $u=1$ (Figure: The tangent-line bound $\log u\le u-1$).
 
 ![The tangent-line bound $\log u\le u-1$. The concave logarithm (blue) lies below its tangent at $u=1$ (orange) for every $u\gt 0$ and touches it only there.](img/mdl-prob-gibbs-tangent.svg)
 
@@ -624,7 +624,7 @@ log-odds tightly. Thirteen flips leave plenty of wiggle room: moving by
 $1/\sqrt{2.77}\approx0.60$ away from $\hat\eta\approx0.81$ raises the loss by
 only about half a nat. [Section 36.6](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-maximum_likelihood) identifies this
 curvature as the Fisher information and turns it into an error bar.
-[Figure: Left: the Bernoulli log-partition function $A(\eta)=\log(1+e^\eta)$…](#fig_mdl-prob-log-partition) illustrates both the tangent of $A$ at
+Figure: Left: the Bernoulli log-partition function $A(\eta)=\log(1+e^\eta)$… illustrates both the tangent of $A$ at
 $\hat\eta$ and the shape of the negative log-likelihood.
 
 ![Left: the Bernoulli log-partition function $A(\eta)=\log(1+e^\eta)$ with its asymptotes and its tangent at $\hat\eta=\log(9/4)$, whose slope is the mean $9/13$. Right: the negative log-likelihood $13A(\eta)-x\eta$ for $x=9$ heads in 13 flips, with its minimum at $\hat\eta$, and for $x=13$ heads, which decreases for every $\eta$ and has no finite minimizer.](img/mdl-prob-log-partition.svg)
@@ -1081,7 +1081,7 @@ $0.665$, and the standard deviation slightly to $0.111$. A grid handles the
 non-conjugate prior just as easily as the conjugate one, but only because
 $\theta$ is scalar; [Section 36.8](33_chapter_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayesian-computation) develops methods
 that scale to high-dimensional parameter vectors.
-[Figure: Bayesian updating of a coin's bias $\theta$](#fig_mdl-prob-beta-posterior) visualizes how the Beta posterior
+Figure: Bayesian updating of a coin's bias $\theta$ visualizes how the Beta posterior
 sharpens as flips accumulate.
 
 ![Bayesian updating of a coin's bias $\theta$. Left: the flat $\mathrm{Beta}(1,1)$ prior. Middle: the $\mathrm{Beta}(10,5)$ posterior after 9 heads in 13 flips of a coin with true bias $\theta^\ast=0.7$ (dashed), with mean $2/3$ and standard deviation $0.12$. Right: the $\mathrm{Beta}(91,41)$ posterior after 130 flips, with standard deviation $0.04$. Each update adds observed heads and tails to the pseudo-counts, and the posterior width shrinks like $1/\sqrt{n}$.](img/mdl-prob-beta-posterior.svg)

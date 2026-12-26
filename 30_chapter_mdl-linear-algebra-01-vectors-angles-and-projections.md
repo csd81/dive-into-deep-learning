@@ -69,7 +69,7 @@ points, turning a classification task such as separating t-shirts from trousers
 into a geometric problem of separating two clouds. Viewed as a *direction* (or
 displacement), the same vector instructs us to move $3$ steps right and $2$
 steps up. Because a displacement can start anywhere, all of the parallel arrows
-in [Figure: Two ways to read a vector: as a *point* with coordinates $(x, y)$…](#fig_mdl-la-vectors) represent the same vector.
+in Figure: Two ways to read a vector: as a *point* with coordinates $(x, y)$… represent the same vector.
 
 ![Two ways to read a vector: as a *point* with coordinates $(x, y)$ (left), or as a *direction*, an arrow that can start anywhere, so every arrow shown represents the same vector $(3, 2)$ (right).](img/mdl-la-vectors.svg)
 
@@ -77,7 +77,7 @@ in [Figure: Two ways to read a vector: as a *point* with coordinates $(x, y)$…
 
 The direction viewpoint makes vector addition immediate: follow the first
 arrow, then follow the second from its tip, as shown in
-[Figure: Vector addition visualized tip to tail: follow the first arrow, then…](#fig_mdl-la-vector-add).
+Figure: Vector addition visualized tip to tail: follow the first arrow, then….
 
 ![Vector addition visualized tip to tail: follow the first arrow, then follow the second from where the first ends.](img/mdl-la-vector-add.svg)
 
@@ -207,7 +207,7 @@ $$
 
 In our example it equals $5/\sqrt{5} = \sqrt{5}$, the length of $(2, 1)$. This
 signed length will reappear at the end of the section as the signed distance
-from a point to a hyperplane. [Figure: (a) The projection (shadow) of $\mathbf{v}=(1, 3)$ onto…](#fig_mdl-la-projection) illustrates the
+from a point to a hyperplane. Figure: (a) The projection (shadow) of $\mathbf{v}=(1, 3)$ onto… illustrates the
 entire geometry.
 
 ![(a) The projection (shadow) of $\mathbf{v}=(1, 3)$ onto $\mathbf{w}=(2, 1)$ is $(2, 1)$; the residual $(-1, 2)$ meets $\mathbf{w}$ at a right angle, so $\\|\mathbf{v}\\|^2 = 10 = 5 + 5$. (b) The Cauchy–Schwarz equality case: $\mathbf{v}$ is collinear with $\mathbf{w}$ and the residual vanishes.](img/mdl-la-projection.svg)
@@ -219,7 +219,7 @@ entire geometry.
 In $784$ dimensions there is no protractor. Can "the angle between two images"
 still mean anything? Surprisingly, the answer comes from a much simpler
 question: can the shadow of a vector ever be longer than the vector itself?
-Panel (a) of [Figure: (a) The projection (shadow) of $\mathbf{v}=(1, 3)$ onto…](#fig_mdl-la-projection) says no, because the shadow is a
+Panel (a) of Figure: (a) The projection (shadow) of $\mathbf{v}=(1, 3)$ onto… says no, because the shadow is a
 leg of a right triangle whose hypotenuse is $\mathbf{v}$. Pythagoras' theorem
 turns that picture into a proof that works in every dimension.
 
@@ -258,7 +258,7 @@ $\blacksquare$
 In plain terms, a vector's shadow is never longer than the vector itself, and
 matches its length only when nothing is left over in the residual. Where
 [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra) proved Cauchy–Schwarz algebraically, here it falls
-straight out of panel (a) of [Figure: (a) The projection (shadow) of $\mathbf{v}=(1, 3)$ onto…](#fig_mdl-la-projection), with panel (b)
+straight out of panel (a) of Figure: (a) The projection (shadow) of $\mathbf{v}=(1, 3)$ onto…, with panel (b)
 showing the equality case.
 
 Now we can define angles in any dimension. In the plane, the law of cosines
@@ -375,7 +375,7 @@ $$
    : a_1, \ldots, a_k \in \mathbb{R} \bigr\rbrace .
 $$
 
-In $\mathbb{R}^2$ ([Figure: Left: the span of a single nonzero vector $\mathbf{v}$ is the set of…](#fig_mdl-la-span)), the span of a single nonzero
+In $\mathbb{R}^2$ (Figure: Left: the span of a single nonzero vector $\mathbf{v}$ is the set of…), the span of a single nonzero
 vector is the line through the origin along its direction, while the span of
 two vectors not lying on a common line through the origin is the entire plane.
 In our line-fitting problem, the set of all candidate fits is
@@ -407,7 +407,7 @@ only when $a_1 = a_2 = 0$.
 A *basis* of a subspace is a linearly independent list of vectors that spans
 it. The familiar vectors $\mathbf{e}_1 = (1, 0)$ and $\mathbf{e}_2 = (0, 1)$
 form the *standard basis* of $\mathbb{R}^2$, though the slanted pair in
-[Figure: Left: the span of a single nonzero vector $\mathbf{v}$ is the set of…](#fig_mdl-la-span) is an equally good basis. A fundamental theorem of
+Figure: Left: the span of a single nonzero vector $\mathbf{v}$ is the set of… is an equally good basis. A fundamental theorem of
 linear algebra (which we use without proof) states that every basis of a given
 subspace has the same number of vectors; that shared count is the subspace's
 *dimension*. This gives a crisp meaning to the $d$ in "$d$-dimensional space":
@@ -458,7 +458,7 @@ projecting $\mathbf{y}$ onto $\mathbf{1}$ alone yields the constant fit
 $\mathbf{y}\cdot\mathbf{1}/\mathbf{1}\cdot\mathbf{1} = 2$ (the sample mean),
 whose residual $(4, -2, -2)$ has squared length $24$. Allowing a slope along
 $\mathbf{t}$ reduces the squared error from $24$ down to $6$.
-[Figure: Least squares as projection: the measurements $\mathbf{y}=(6, 0, 0)$…](#fig_mdl-la-least-squares) shows this projection in $\mathbb{R}^3$.
+Figure: Least squares as projection: the measurements $\mathbf{y}=(6, 0, 0)$… shows this projection in $\mathbb{R}^3$.
 
 ![Least squares as projection: the measurements $\mathbf{y}=(6, 0, 0)$ lie outside the plane of candidate lines $C\mathbf{1}+D\mathbf{t}$; the closest point in the plane is $(5, 2, -1)$ (the line $5-3t$), and the residual $(1, -2, 1)$ is perpendicular to both $\mathbf{1}$ and $\mathbf{t}$.](img/mdl-la-least-squares.svg)
 
@@ -782,7 +782,7 @@ probability is under $0.01$. Chebyshev is loose because it uses only the
 variance; sharper exponential bounds appear in
 [Section 36.9](33_chapter_mdl-probability-statistics-08-concentration-inequalities.md#sec_mdl-concentration-generalization).
 
-Low dimensions look completely different ([Figure: Histograms of the cosine between independent random unit vectors in…](#fig_mdl-la-cosine-highd)).
+Low dimensions look completely different (Figure: Histograms of the cosine between independent random unit vectors in…).
 In the plane ($d = 2$), the angle between a fixed direction and a random one is
 uniform on $[0, \pi]$, so landing within $0.1$ radians of orthogonal is just as
 likely as landing within $0.1$ radians of collinear (about $6\\%$ each). Yet the
@@ -954,7 +954,7 @@ $-1/\sqrt{5}$, while the point $(1, 1)$ has score
 $\mathbf{w}\cdot\mathbf{x} + b = 2$, placing it at signed distance
 $+2/\sqrt{5} \approx 0.89$ on the positive side; its closest point on the line
 is $(1, 1) - (2/5)(2, 1) = (0.2, 0.6)$. The point $(0, 1)$ scores $0$ and lies
-directly on the line ([Figure: The hyperplane $\mathbf{w}\cdot\mathbf{x}+b=0$ with normal…](#fig_mdl-la-hyperplane)).
+directly on the line (Figure: The hyperplane $\mathbf{w}\cdot\mathbf{x}+b=0$ with normal…).
 
 ![The hyperplane $\mathbf{w}\cdot\mathbf{x}+b=0$ with normal $\mathbf{w}$. Left: for $\mathbf{w}=(2, 1)$ and $b=-1$, the hyperplane is the line $2x+y=1$ at distance $1/\sqrt{5}$ from the origin; the point $(1, 1)$ lies at signed distance $2/\sqrt{5}$ on the side $\mathbf{w}$ points toward, and the shaded half-plane is $\mathbf{w}\cdot\mathbf{x}+b\gt 0$. Right: in three dimensions the same equation defines a plane.](img/mdl-la-hyperplane.svg)
 

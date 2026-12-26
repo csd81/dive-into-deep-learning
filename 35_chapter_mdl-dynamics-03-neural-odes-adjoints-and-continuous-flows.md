@@ -116,7 +116,7 @@ With $h=1$ and $\mathbf{f}(\cdot,t_l)=\mathbf{f}_{\boldsymbol\theta_l}$ the
 two updates are the same formula. A ResNet whose blocks have different
 weights is therefore a time-dependent field sampled at the layer times and
 integrated by Euler's method with unit steps
-([Figure: Left: a stack of residual blocks that share one field, each adding…](#fig_mdl-dyn-resnet-as-euler) draws the case in which all blocks
+(Figure: Left: a stack of residual blocks that share one field, each adding… draws the case in which all blocks
 share one field). Its horizon is its depth: ten blocks integrate the field
 to time $10$.
 
@@ -167,7 +167,7 @@ Invertibility is a gain, but it is also a constraint. Is a Neural ODE at
 least as expressive as the residual stack it came from? On the real line it
 is not, and a picture shows why. In the $(t,x)$ plane, trajectories
 of a Lipschitz field never cross. Two trajectories that swapped $-1$ and $1$
-would have to meet on the way (panel (a) of [Figure: (a) On the line, trajectories of a Lipschitz field never cross (here…](#fig_mdl-dyn-flow-order)).
+would have to meet on the way (panel (a) of Figure: (a) On the line, trajectories of a Lipschitz field never cross (here…).
 
 ![(a) On the line, trajectories of a Lipschitz field never cross (here $\dot x=-x$), so the time-$T$ map preserves order; the dashed pair that swaps $-1$ and $1$ would need two solutions through one point. (b) The residual step $x+f(x)$ with $f(x)=-2x$ swaps the points in one step: it is an Euler step with $hL=2$, not a flow. (c) One extra dimension removes the obstruction: the rotation by $\pi$ carries $(x,0)$ to $(-x,0)$ along half circles that pass without meeting (colours as in (b)).](img/mdl-dyn-flow-order.svg)
 
@@ -194,7 +194,7 @@ As a consequence, no Neural ODE on $\mathbb{R}$ realizes $x\mapsto-x$: that
 map sends $-1$ to $1$ and $1$ to $-1$, which reverses their order.
 
 The residual block $x+f(x)$ with $f(x)=-2x$ does realize it, in one step
-(panel (b) of [Figure: (a) On the line, trajectories of a Lipschitz field never cross (here…](#fig_mdl-dyn-flow-order)). That block is the Euler
+(panel (b) of Figure: (a) On the line, trajectories of a Lipschitz field never cross (here…). That block is the Euler
 step with $h=1$ of $\dot{x}=-2x$, whose exact flow $e^{-2t}x$ never reverses
 order. The two statements agree because one Euler step $x+hf(x)$ of a field
 with Lipschitz constant $L$ is guaranteed to be increasing when $hL\lt 1$: for
@@ -219,7 +219,7 @@ $$
 $$
 
 It carries $(x,0)$ to $(-x,0)$ along half circles, and trajectories pass each
-other in the plane without meeting (panel (c) of [Figure: (a) On the line, trajectories of a Lipschitz field never cross (here…](#fig_mdl-dyn-flow-order)).
+other in the plane without meeting (panel (c) of Figure: (a) On the line, trajectories of a Lipschitz field never cross (here…).
 Adding dimensions in this way is called *augmentation*
 (Dupont et al., 2019): the input $x$ is embedded as $(x,0)$, the
 flow runs in the plane, and the first coordinate is read out. A flow is a
@@ -412,7 +412,7 @@ $$
 
 The integrand is constant: $x$ grows forward, $a$ shrinks by the same factor
 when read forward, and their product stays at $x(T)^2$
-([Figure: The scalar adjoint for $\dot x=\theta x$ at $\theta=1$, $x_0=1$…](#fig_mdl-dyn-adjoint-timeline)). The gradient is the area under it.
+(Figure: The scalar adjoint for $\dot x=\theta x$ at $\theta=1$, $x_0=1$…). The gradient is the area under it.
 
 ![The scalar adjoint for $\dot x=\theta x$ at $\theta=1$, $x_0=1$, $T=1$: the state grows forward, the adjoint is integrated backward from the loss gradient $a(1)=x(1)$, and their product is constant; the parameter gradient is the shaded area, $Tx(T)^2=e^2$.](img/mdl-dyn-adjoint-timeline.svg)
 
@@ -725,7 +725,7 @@ by $e^{-t/2}$ ([Section 38.1](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-ode
 of $e^{-t/2}$ times its radius, so its area is multiplied by $e^{-t}$, and
 the density along each trajectory rises by $e^{t}$. Here
 $\mathrm{tr}\mathbf A=-1$, so the rate of change of the log-density is
-again minus the trace. [Figure: A disc of samples carried by the exact flows of three linear fields…](#fig_mdl-dyn-divergence-volume) draws this
+again minus the trace. Figure: A disc of samples carried by the exact flows of three linear fields… draws this
 beside a field that preserves area and one that expands it: the darkest
 disc of the spiral, at $t=1.2$, has $e^{-1.2}\approx0.30$ of the area of the
 lightest.

@@ -9,7 +9,7 @@ In [Chapter 3](08_chapter_linear-classification.md#chap_classification), softmax
 1. **Monotonicity:** Increasing feature $x_i$ always pushes $o_j$ in the same direction (up if $w_{ij} \gt  0$, down if $w_{ij} \lt  0$). Yet many real relationships are non-monotonic: human health risk rises whenever body temperature strays from $37^\circ\textrm{C}$ in *either* direction.
 2. **No feature interactions:** Increasing $x_i$ by one unit changes $o_j$ by $w_{ij}$ regardless of the values of every other coordinate. In an image, however, a bright pixel at $(13, 17)$ means completely different things depending on whether the neighboring pixels form a collar, a sleeve, or a handbag strap.
 
-[Figure: Health risk against body temperature](#fig_mdl-mlp-temperature-risk) plots the temperature example. The best linear score rises with temperature throughout, so it rates a patient with hypothermia as the safest of all.
+Figure: Health risk against body temperature plots the temperature example. The best linear score rises with temperature throughout, so it rates a patient with hypothermia as the safest of all.
 
 ![Health risk against body temperature. The risk is lowest near $37^\circ\textrm{C}$ and rises on both sides, whereas a linear score can only rise or fall. The dashed line is the least-squares linear fit over the plotted range.](img/mdl-mlp-temperature-risk.svg)
 
@@ -45,7 +45,7 @@ Notice the interaction: flipping $x_1$ from $0$ to $1$ increases $y$ when $x_2 =
 
 **Proof.** Suppose for contradiction that some $w_1, w_2, b$ classify all four corners correctly. The two class-1 points $(0, 1)$ and $(1, 0)$ require $w_2 + b \gt  0$ and $w_1 + b \gt  0$, whose sum gives $w_1 + w_2 + 2b \gt  0$. Meanwhile, the two class-0 points $(0, 0)$ and $(1, 1)$ require $b \leq 0$ and $w_1 + w_2 + b \leq 0$, whose sum gives $w_1 + w_2 + 2b \leq 0$, an immediate contradiction. $\blacksquare$
 
-Geometrically, both diagonals of the unit square share the midpoint $(1/2, 1/2)$ ([Figure: The four XOR points, labeled by class](#fig_mdl-mlp-xor-diagonals)), where any affine function equals the average of its values at either diagonal's endpoints, so no straight line can ever separate the two diagonals.
+Geometrically, both diagonals of the unit square share the midpoint $(1/2, 1/2)$ (Figure: The four XOR points, labeled by class), where any affine function equals the average of its values at either diagonal's endpoints, so no straight line can ever separate the two diagonals.
 
 ![The four XOR points, labeled by class. Each diagonal joins the two points of one class, and the two diagonals cross at $(1/2, 1/2)$, so no straight line separates the classes.](img/mdl-mlp-xor-diagonals.svg)
 
@@ -55,7 +55,7 @@ Geometrically, both diagonals of the unit square share the midpoint $(1/2, 1/2)$
 
 #### The Model <a id="the-model" name="the-model"></a>
 
-To escape linearity, an MLP inserts one or more *hidden layers* between the input features and the output layer ([Figure: An MLP with 4 inputs, 1 hidden layer of 5 hidden units, and 3 outputs](#fig_mlp)). For a minibatch design matrix $\mathbf{X} \in \mathbb{R}^{n \times d}$ ($n$ examples, $d$ input features), a single hidden layer of width $h$ holds weights $\mathbf{W}^{(1)} \in \mathbb{R}^{d \times h}$ and biases $\mathbf{b}^{(1)} \in \mathbb{R}^h$, while the output layer holds weights $\mathbf{W}^{(2)} \in \mathbb{R}^{h \times q}$ and biases $\mathbf{b}^{(2)} \in \mathbb{R}^q$. The two-layer (one-hidden-layer) MLP computes
+To escape linearity, an MLP inserts one or more *hidden layers* between the input features and the output layer (Figure: An MLP with 4 inputs, 1 hidden layer of 5 hidden units, and 3 outputs). For a minibatch design matrix $\mathbf{X} \in \mathbb{R}^{n \times d}$ ($n$ examples, $d$ input features), a single hidden layer of width $h$ holds weights $\mathbf{W}^{(1)} \in \mathbb{R}^{d \times h}$ and biases $\mathbf{b}^{(1)} \in \mathbb{R}^h$, while the output layer holds weights $\mathbf{W}^{(2)} \in \mathbb{R}^{h \times q}$ and biases $\mathbf{b}^{(2)} \in \mathbb{R}^q$. The two-layer (one-hidden-layer) MLP computes
 
 $$
 \begin{aligned}
@@ -106,7 +106,7 @@ for x, h, out in zip(X, H, o):
     print(f'x = {x}, h = {h}, o = {out}')
 ```
 
-Look at the geometry in [Figure: Solving XOR with two ReLU hidden units](#fig_mdl-mlp-xor): the hidden layer maps *both* class-1 corners $(0, 1)$ and $(1, 0)$ onto the exact same hidden point $(1, 0)$, allowing the straight line $h_1 - 2h_2 = 1/2$ in hidden space (right) to carve out the non-halfspace diagonal band $1/2 \lt  x_1 + x_2 \lt  3/2$ in input space (left).
+Look at the geometry in Figure: Solving XOR with two ReLU hidden units: the hidden layer maps *both* class-1 corners $(0, 1)$ and $(1, 0)$ onto the exact same hidden point $(1, 0)$, allowing the straight line $h_1 - 2h_2 = 1/2$ in hidden space (right) to carve out the non-halfspace diagonal band $1/2 \lt  x_1 + x_2 \lt  3/2$ in input space (left).
 
 ![Solving XOR with two ReLU hidden units. Left: in input space $(x_1, x_2)$, the network predicts class 1 inside the diagonal band $1/2 \lt  x_1 + x_2 \lt  3/2$. Right: in hidden space $(h_1, h_2)$, the two class-1 points collapse onto $(1, 0)$, where a single line $h_1 - 2h_2 = 1/2$ separates the classes.](img/mdl-mlp-xor.svg)
 
@@ -129,7 +129,7 @@ building a compositional hierarchy of representations from raw inputs to class l
 
 #### Universal Approximation <a id="universal-approximation" name="universal-approximation"></a>
 
-How rich is the class of functions computable by a single hidden layer ($K = 2$)? On the real line ($d = 1$), each ReLU hidden unit $a_j\\,\mathrm{ReLU}(x - t_j)$ contributes a *hinge* that is flat to the left of its knot $t_j$ and changes slope by $a_j$ to the right ([Figure: Approximating a smooth curve on an interval by a sum of ReLU hinges…](#fig_mdl-mlp-uat-hinges)). Summing $h$ hinges plus a constant produces any continuous piecewise-linear polyline with $h$ interior knots; since any continuous function on a closed bounded interval $[a, b]$ can be approximated uniformly to within any $\epsilon \gt  0$ by a fine enough polyline, a single wide enough ReLU hidden layer approximates any continuous 1D function to arbitrary precision.
+How rich is the class of functions computable by a single hidden layer ($K = 2$)? On the real line ($d = 1$), each ReLU hidden unit $a_j\\,\mathrm{ReLU}(x - t_j)$ contributes a *hinge* that is flat to the left of its knot $t_j$ and changes slope by $a_j$ to the right (Figure: Approximating a smooth curve on an interval by a sum of ReLU hinges…). Summing $h$ hinges plus a constant produces any continuous piecewise-linear polyline with $h$ interior knots; since any continuous function on a closed bounded interval $[a, b]$ can be approximated uniformly to within any $\epsilon \gt  0$ by a fine enough polyline, a single wide enough ReLU hidden layer approximates any continuous 1D function to arbitrary precision.
 
 ![Approximating a smooth curve on an interval by a sum of ReLU hinges $a_j\\,\mathrm{ReLU}(x - t_j)$, one hidden unit per slope change.](img/mdl-mlp-uat-hinges.svg)
 
@@ -145,7 +145,7 @@ Depth achieves exponential parameter efficiency by *composing* space-folding map
 
 $$g(z) = 2\\,\mathrm{ReLU}(z) - 4\\,\mathrm{ReLU}(z - 1/2),$$
 
-which rises from $0$ to $1$ on $[0, 1/2]$ and falls back to $0$ on $[1/2, 1]$ ([Figure: Composing the two-ReLU tent function $g$ with itself $m$ times…](#fig_mdl-mlp-depth-folding)). Composing $g$ with itself folds $[0, 1]$ in half at every layer: $g \circ g$ has $4$ linear pieces, $g \circ g \circ g$ has $8$, and the $m$-fold composition $g^{\circ m}$, computed by $m$ hidden layers of $2$ ReLU units ($2m$ total units), produces a sawtooth wave with $2^m$ linear pieces. Representing that same $2^m$-piece sawtooth with a *single* hidden layer requires at least $2^m - 1$ hidden units ($1{,}023$ units in one layer vs. $20$ units across $10$ layers when $m = 10$).
+which rises from $0$ to $1$ on $[0, 1/2]$ and falls back to $0$ on $[1/2, 1]$ (Figure: Composing the two-ReLU tent function $g$ with itself $m$ times…). Composing $g$ with itself folds $[0, 1]$ in half at every layer: $g \circ g$ has $4$ linear pieces, $g \circ g \circ g$ has $8$, and the $m$-fold composition $g^{\circ m}$, computed by $m$ hidden layers of $2$ ReLU units ($2m$ total units), produces a sawtooth wave with $2^m$ linear pieces. Representing that same $2^m$-piece sawtooth with a *single* hidden layer requires at least $2^m - 1$ hidden units ($1{,}023$ units in one layer vs. $20$ units across $10$ layers when $m = 10$).
 
 ![Composing the two-ReLU tent function $g$ with itself $m$ times doubles the number of linear segments at every layer, producing $2^m$ segments with only $2m$ hidden units.](img/mdl-mlp-depth-folding.svg)
 
@@ -157,7 +157,7 @@ While almost any non-polynomial $\phi$ suffices for universal approximation, opt
 
 $$\frac{\partial l}{\partial w^{(1)}_{ij}} = \frac{\partial l}{\partial h_j}\\,\phi'(z_j)\\,x_i.$$
 
-Wherever $\phi'(z_j) \approx 0$, gradient flow stalls. [Figure: Four activation functions $\phi(z)$ (left) and their derivatives…](#fig_mdl-mlp-activations) compares the four principal activations and their derivatives.
+Wherever $\phi'(z_j) \approx 0$, gradient flow stalls. Figure: Four activation functions $\phi(z)$ (left) and their derivatives… compares the four principal activations and their derivatives.
 
 ![Four activation functions $\phi(z)$ (left) and their derivatives $\phi'(z)$ (right): ReLU and GELU (top), sigmoid and $\tanh$ (bottom).](img/mdl-mlp-activations.svg)
 
@@ -181,7 +181,7 @@ Linear models are monotonic in every coordinate and cannot capture feature inter
    rank at most $\min(h_1, \ldots, h_{K-1})$. Use this result to give an
    example in which adding a hidden layer to a linear model strictly shrinks
    its function class.
-1. **XOR by hand.** [Figure: Solving XOR with two ReLU hidden units](#fig_mdl-mlp-xor) shows a two-unit ReLU network
+1. **XOR by hand.** Figure: Solving XOR with two ReLU hidden units shows a two-unit ReLU network
    that computes XOR by mapping the two inputs of class 1 to the same hidden
    point.
     1. Find weights for a two-unit ReLU network that also computes XOR but
@@ -200,7 +200,7 @@ Linear models are monotonic in every coordinate and cannot capture feature inter
 1. **Depth and linear pieces.** ● A one-hidden-layer ReLU network with $h$
    hidden units on the real line has at most $h + 1$ linear pieces, while
    each composition with the two-unit tent of
-   [Figure: Composing the two-ReLU tent function $g$ with itself $m$ times…](#fig_mdl-mlp-depth-folding) doubles the number of pieces. This
+   Figure: Composing the two-ReLU tent function $g$ with itself $m$ times… doubles the number of pieces. This
    problem makes the gain from depth exact for a network with three units
    per layer.
     1. Take three hidden units $\mathrm{ReLU}(w_j x + b_j)$ with input
@@ -274,7 +274,7 @@ import time
 
 #### The Parameters and Forward Pass <a id="the-parameters-and-forward-pass" name="the-parameters-and-forward-pass"></a>
 
-Flattening each $28 \times 28$ image to $d = 784$ features, a one-hidden-layer MLP with $h = 256$ hidden units and $q = 10$ outputs ([Figure: Architecture of our Fashion-MNIST MLP: a minibatch of $n$ images is…](#fig_mdl-mlp-arch)) allocates four parameter tensors:
+Flattening each $28 \times 28$ image to $d = 784$ features, a one-hidden-layer MLP with $h = 256$ hidden units and $q = 10$ outputs (Figure: Architecture of our Fashion-MNIST MLP: a minibatch of $n$ images is…) allocates four parameter tensors:
 
 $$\mathbf{W}^{(1)} \in \mathbb{R}^{784 \times 256}, \quad \mathbf{b}^{(1)} \in \mathbb{R}^{256}, \quad \mathbf{W}^{(2)} \in \mathbb{R}^{256 \times 10}, \quad \mathbf{b}^{(2)} \in \mathbb{R}^{10}.$$
 
@@ -571,7 +571,7 @@ from d2l import torch as d2l
 
 #### A Small Graph <a id="a-small-graph" name="a-small-graph"></a>
 
-To review reverse-mode differentiation in its barest form, consider the three-scalar expression $e = (a + b)\\,c$ at $a = 2, b = 1, c = -3$ ([Figure: Computational graph of $e = (a + b)\\,c$ at $a = 2, b = 1, c = -3$…](#fig_mdl-mlp-backprop-small)). The *forward pass* (left to right) computes $u = a + b = 3$ and $e = u\\,c = -9$. The *backward pass* (right to left) seeds $\partial e / \partial e = 1$ and applies one local derivative per node:
+To review reverse-mode differentiation in its barest form, consider the three-scalar expression $e = (a + b)\\,c$ at $a = 2, b = 1, c = -3$ (Figure: Computational graph of $e = (a + b)\\,c$ at $a = 2, b = 1, c = -3$…). The *forward pass* (left to right) computes $u = a + b = 3$ and $e = u\\,c = -9$. The *backward pass* (right to left) seeds $\partial e / \partial e = 1$ and applies one local derivative per node:
 
 - At the multiplication node $e = u\\,c$: $\partial e / \partial u = c = -3$ and $\partial e / \partial c = u = 3$.
 - At the addition node $u = a + b$: $\partial u / \partial a = \partial u / \partial b = 1$, so $\partial e / \partial a = \partial e / \partial b = -3$.
@@ -584,7 +584,7 @@ Notice two universal rules already visible here: (i) an addition node copies its
 
 #### The Graph of an MLP <a id="the-graph-of-an-mlp" name="the-graph-of-an-mlp"></a>
 
-Now consider our one-hidden-layer MLP ([Figure: Computational graph of the forward pass of a one-hidden-layer MLP…](#fig_forward)) on a minibatch $\mathbf{X} \in \mathbb{R}^{n \times d}$ with parameters $\mathbf{W}^{(1)} \in \mathbb{R}^{d \times h}$, $\mathbf{b}^{(1)} \in \mathbb{R}^h$, $\mathbf{W}^{(2)} \in \mathbb{R}^{h \times q}$, $\mathbf{b}^{(2)} \in \mathbb{R}^q$, and $\ell_2$ weight-decay penalty $s = \frac{\lambda}{2}(\\|\mathbf{W}^{(1)}\\|_{\textrm{F}}^2 + \\|\mathbf{W}^{(2)}\\|_{\textrm{F}}^2)$:
+Now consider our one-hidden-layer MLP (Figure: Computational graph of the forward pass of a one-hidden-layer MLP…) on a minibatch $\mathbf{X} \in \mathbb{R}^{n \times d}$ with parameters $\mathbf{W}^{(1)} \in \mathbb{R}^{d \times h}$, $\mathbf{b}^{(1)} \in \mathbb{R}^h$, $\mathbf{W}^{(2)} \in \mathbb{R}^{h \times q}$, $\mathbf{b}^{(2)} \in \mathbb{R}^q$, and $\ell_2$ weight-decay penalty $s = \frac{\lambda}{2}(\\|\mathbf{W}^{(1)}\\|_{\textrm{F}}^2 + \\|\mathbf{W}^{(2)}\\|_{\textrm{F}}^2)$:
 
 $$
 \begin{aligned}
@@ -670,7 +670,7 @@ $$
 
 <a id="eq_backprop-example" name="eq_backprop-example"></a>
 
-In the forward pass ([Figure: Forward values (black) and backward gradients (red) for the worked…](#fig_mdl-mlp-backprop-graph)), $\mathbf{Z} = \mathbf{X}\mathbf{W}^{(1)} = \begin{bmatrix} -1 & 2 \end{bmatrix}$, $\mathbf{H} = \mathrm{ReLU}(\mathbf{Z}) = \begin{bmatrix} 0 & 2 \end{bmatrix}$ (unit 1 is inactive), $o = \mathbf{H}\mathbf{W}^{(2)} = -2$, and $L = \frac{1}{2}(-2)^2 = 2$. In the backward pass, $\partial L / \partial o = o - y = -2$, and
+In the forward pass (Figure: Forward values (black) and backward gradients (red) for the worked…), $\mathbf{Z} = \mathbf{X}\mathbf{W}^{(1)} = \begin{bmatrix} -1 & 2 \end{bmatrix}$, $\mathbf{H} = \mathrm{ReLU}(\mathbf{Z}) = \begin{bmatrix} 0 & 2 \end{bmatrix}$ (unit 1 is inactive), $o = \mathbf{H}\mathbf{W}^{(2)} = -2$, and $L = \frac{1}{2}(-2)^2 = 2$. In the backward pass, $\partial L / \partial o = o - y = -2$, and
 
 $$
 \begin{aligned}
@@ -828,7 +828,7 @@ Backpropagation through a multilayer perceptron reduces to three local matrix ru
        letting each node pass its gradient to its parents. Make sure that
        gradients *accumulate* (`+=`, not `=`) when a value is used more than
        once.
-    1. Recompute the graph of [Figure: Computational graph of $e = (a + b)\\,c$ at $a = 2, b = 1, c = -3$…](#fig_mdl-mlp-backprop-small) and the
+    1. Recompute the graph of Figure: Computational graph of $e = (a + b)\\,c$ at $a = 2, b = 1, c = -3$… and the
        worked example [Eq. 4.3.4](#eq_backprop-example) with your engine (unroll
        the matrix products into scalars), and compare the gradients with
        those derived in this section.

@@ -61,7 +61,7 @@ def rpgan_loss_G(critic, real, fake):
 
 #### Shift Invariance and the Optimal Critic <a id="subsec_gan_rp_optimal_critic" name="subsec_gan_rp_optimal_critic"></a>
 
-Unlike a single-sample classifier whose zero threshold is fixed by the log loss, a pairwise ranking objective depends only on differences $D(x) - D(x')$ ([Figure: Single-sample thresholding (left) versus pairwise difference scoring…](#fig_gan_pairing)). Adding any constant $b$ to $D$ leaves $\Phi(D + b) = \Phi(D)$ unchanged. Consequently, the sign of an individual score $D(x')$ is arbitrary; the natural accuracy metric is instead the pairwise ranking accuracy $P(D(x) \gt  D(x'))$.
+Unlike a single-sample classifier whose zero threshold is fixed by the log loss, a pairwise ranking objective depends only on differences $D(x) - D(x')$ (Figure: Single-sample thresholding (left) versus pairwise difference scoring…). Adding any constant $b$ to $D$ leaves $\Phi(D + b) = \Phi(D)$ unchanged. Consequently, the sign of an individual score $D(x')$ is arbitrary; the natural accuracy metric is instead the pairwise ranking accuracy $P(D(x) \gt  D(x'))$.
 
 ![Single-sample thresholding (left) versus pairwise difference scoring (right). Shifting all critic scores by a constant $b$ alters single-sample classification against zero, but leaves pairwise differences $D(x) - D(x')$ invariant.](img/mdl-gan-pairing.svg)
 
@@ -1066,7 +1066,7 @@ $$s(n - 1) + k - 2p.$$
 
 With $k = 4, s = 2, p = 1$, each layer doubles the spatial resolution ($n \to 2n$); for the initial layer ($k = 4, s = 1, p = 0$), a $1 \times 1$ input expands to $4 \times 4$. Conversely, a strided convolution with $k = 4, s = 2, p = 1$ halves the spatial resolution.
 
-As shown in [Figure: The DCGAN architecture (Radford et al., 2015) (at base channel width…](#fig_gan_dcgan), the DCGAN generator chains five transposed convolutions across resolutions $1 \to 4 \to 8 \to 16 \to 32 \to 64$, halving the channel width at each stage before outputting 3 RGB channels. The discriminator mirrors this hierarchy with strided convolutions down to a single $1 \times 1$ logit.
+As shown in Figure: The DCGAN architecture (Radford et al., 2015) (at base channel width…, the DCGAN generator chains five transposed convolutions across resolutions $1 \to 4 \to 8 \to 16 \to 32 \to 64$, halving the channel width at each stage before outputting 3 RGB channels. The discriminator mirrors this hierarchy with strided convolutions down to a single $1 \times 1$ logit.
 
 ![The DCGAN architecture (Radford et al., 2015) (at base channel width 512 and $4 \times 4$ kernels). The generator maps a 100D latent vector through transposed convolutions to a $64 \times 64$ RGB image; the critic reverses the hierarchy with strided convolutions. Batch normalization is used in every block except the generator output layer and critic input block.](img/mdl-gan-dcgan.svg)
 
@@ -1208,9 +1208,9 @@ Over the years following DCGAN, large-scale image GANs accumulated numerous arch
 
 #### Architecture and Fan-In Initialization <a id="architecture-and-fan-in-initialization" name="architecture-and-fan-in-initialization"></a>
 
-We build a minimalist convolutional backbone ([Figure: The normalization-free convolutional backbone](#fig_gan_backbone)) without normalization layers or output $\tanh$:
+We build a minimalist convolutional backbone (Figure: The normalization-free convolutional backbone) without normalization layers or output $\tanh$:
 
-- The generator concatenates a learned $4 \times 4 \times 128$ constant tensor with a linear projection of $z$ ($4 \times 4 \times 100$, plus optional extra channels used for class conditioning in [Section 16.6](#sec_gan_conditional)) and upsamples four times ($4 \to 8 \to 16 \to 32 \to 64$) via bilinear interpolation followed by a $3 \times 3$ convolution and leaky ReLU ($\text{slope} = 0.2$). Bilinear upsampling followed by a $3 \times 3$ convolution avoids the checkerboard artifacts caused by uneven transposed-convolution overlap ([Figure: Overlap counts of a transposed convolution with stride 2](#fig_gan_transposed_overlap)) (Odena et al., 2016).
+- The generator concatenates a learned $4 \times 4 \times 128$ constant tensor with a linear projection of $z$ ($4 \times 4 \times 100$, plus optional extra channels used for class conditioning in [Section 16.6](#sec_gan_conditional)) and upsamples four times ($4 \to 8 \to 16 \to 32 \to 64$) via bilinear interpolation followed by a $3 \times 3$ convolution and leaky ReLU ($\text{slope} = 0.2$). Bilinear upsampling followed by a $3 \times 3$ convolution avoids the checkerboard artifacts caused by uneven transposed-convolution overlap (Figure: Overlap counts of a transposed convolution with stride 2) (Odena et al., 2016).
 - The critic mirrors this structure with $3 \times 3$ convolutions, leaky ReLU, and bilinear downsampling down to a $4 \times 4$ feature map $\phi(x)$ followed by a linear head.
 - To preserve activation variance across layers without batch normalization, all weights use He fan-in initialization (He et al., 2015) scaled for leaky ReLU of slope $0.2$: variance $2 / ((1 + 0.2^2)\\,n_{\mathrm{in}})$.
 
@@ -1825,7 +1825,7 @@ Conversely, note that each condition $c$ is weighted by its prior frequency $p(c
 
 #### Three Conditioning Mechanisms <a id="three-conditioning-mechanisms" name="three-conditioning-mechanisms"></a>
 
-[Figure: Three conditioning mechanisms for GANs](#fig_gan_conditioning) illustrates the three primary ways to feed a condition $c$ into a generator or discriminator:
+Figure: Three conditioning mechanisms for GANs illustrates the three primary ways to feed a condition $c$ into a generator or discriminator:
 
 1. *Concatenation* (Mirza & Osindero, 2014) embeds $c$ into a vector $e_c$ and concatenates it with the latent vector $z$ (or broadcasts and concatenates it with spatial feature maps).
 2. *Feature modulation* scales and shifts each channel of an intermediate feature map $h$ via learned functions of $c$: $a(c) \odot h + b(c)$. When $h$ is normalized first, this is *conditional batch normalization* (De-Vries et al., 2017; Brock et al., 2019) (or AdaIN / FiLM), injecting the condition at every resolution of the generator.

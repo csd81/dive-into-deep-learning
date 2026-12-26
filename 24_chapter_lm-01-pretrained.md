@@ -539,7 +539,7 @@ describe image and video inputs: this model also reads pictures. The weights
 are in a single *shard*, a safetensors file, next to an index that maps
 tensor names to shards. Larger models have several shards. One file is
 absent: many repositories carry a `generation_config.json` with default
-sampling settings, and this one has none. [Figure: What the repository of Qwen3.5-2B holds at one commit, and which…](#fig_lm_hub_repo) shows
+sampling settings, and this one has none. Figure: What the repository of Qwen3.5-2B holds at one commit, and which… shows
 which part of the library reads which file.
 
 ![What the repository of Qwen3.5-2B holds at one commit, and which loader reads each file. The dashed file is optional and absent here. The modeling code is part of the library, not of the repository. Reading the header of a shard takes two small range requests and no tensor data.](img/mdl-lm-pretrained-hub-repo.svg)
@@ -1092,7 +1092,7 @@ for m, t in text_configs.items():
 
 The table is long, and four things in it are worth reading first: the width
 `hidden_size`, the number of layers, the head fields, and the pattern of
-layer types in the lines below the table. [Figure: The layers of Qwen3.5-2B and of Gemma 4 E2B with the memory each…](#fig_lm_hf_layer_layout)
+layer types in the lines below the table. Figure: The layers of Qwen3.5-2B and of Gemma 4 E2B with the memory each…
 draws the two patterns, and the next two paragraphs read them against it.
 
 ![The layers of Qwen3.5-2B and of Gemma 4 E2B with the memory each keeps per sequence. Qwen3.5-2B keeps a cache that grows with the context in 6 of its 24 layers and a state of fixed size in the others. Gemma 4 E2B keeps a cache in 15 of its 35 layers, capped at the window in the sliding ones, and its last 20 layers reuse the keys and values of layers 13 and 14.](img/mdl-lm-pretrained-layer-layout.svg)
@@ -1677,7 +1677,7 @@ the weights are nearly all there is. Then read down the columns `kv_cache`
 and `activations`, which grow in proportion to the context.
 
 The lines under the table say that the memory of a hybrid per sequence is a
-slope plus a constant ([Figure: Memory held per sequence during generation, against context length…](18_chapter_recurrent-modern-03-hybrid-architectures.md#fig_hy-cache)). Below 536 tokens Qwen3.5-2B
+slope plus a constant (Figure: Memory held per sequence during generation, against context length…). Below 536 tokens Qwen3.5-2B
 holds more memory per sequence than a transformer of its shape would. At
 16,384 tokens it holds 0.27 of it, on the way to the quarter that its share
 of full-attention layers predicts. Gemma 4 E2B has the same form: a slope
@@ -1877,7 +1877,7 @@ building it.
 This agreement is owed to the allocator setting in the first cell of the
 section. The formula counts the bytes that tensors request, and an allocator
 can hold many more. PyTorch's allocator obtains memory in large segments and
-reuses freed blocks inside them ([Figure: The three memory views nest: the driver's allocation to the process…](10_chapter_builders-guide.md#fig_bg_allocator)). Unfortunately,
+reuses freed blocks inside them (Figure: The three memory views nest: the driver's allocation to the process…). Unfortunately,
 a tensor larger than every free block then needs a new segment, so a batch
 can run out of memory while gigabytes are free in pieces. With
 `expandable_segments` a segment grows in place, the allocator holds only 167
@@ -3145,7 +3145,7 @@ numbers reach the right places, is the business of the weight map.
 For GPT-2, the map from the released file to our model was a dictionary of
 names and one rule, a transpose ([Loading Pretrained GPT-2 (`124M`)](17_chapter_transformers-01-the-transformer-block.md#subsec_gpt-loading)). Qwen3 needs
 a dictionary of names and a permutation of four tensors per layer.
-[Figure: The weight map from the checkpoint of Qwen3-0.6B (left) to…](#fig_lm_weight_map) shows both. Most of its lines are plain
+Figure: The weight map from the checkpoint of Qwen3-0.6B (left) to… shows both. Most of its lines are plain
 renames. The four marked tensors are the hard part of the port, because
 getting them wrong produces no error message.
 
@@ -3248,7 +3248,7 @@ assert with_p <= 1e-5 and without > 1e-2
 ```
 
 The first line of the output is the index for a head of width 8, the case
-drawn in the inset of [Figure: The weight map from the checkpoint of Qwen3-0.6B (left) to…](#fig_lm_weight_map): rows 0 and 4 of the file
+drawn in the inset of Figure: The weight map from the checkpoint of Qwen3-0.6B (left) to…: rows 0 and 4 of the file
 become rows 0 and 1 of the port. With rows and gains permuted, the scores
 agree to fp32 rounding. With the gains forgotten, the largest difference is
 about 80% of the largest score. It is an easy mistake to make, since a
@@ -5122,7 +5122,7 @@ model so that its next token starts an answer. Qwen3's post-trained models may
 precede an answer with reasoning enclosed in `<think>` and `</think>`, called
 *thinking*. The argument `enable_thinking=False` appends an empty block of that
 kind after the prefix, four more tokens that tell the model that its thinking
-is already over ([Figure: A prompt as the model sees it](#fig_lm_chat_template)). Of the added tokens printed
+is already over (Figure: A prompt as the model sees it). Of the added tokens printed
 here, only the two markers of a message are *special tokens* in the sense of
 `skip_special_tokens=True`. The think tokens stay in a decoded reply.
 
@@ -5358,7 +5358,7 @@ Which token is $t_y$? Tokens of this vocabulary carry their leading space: in
 `Topic: Sports` the word is one token, and the space is part of it. A newline
 is a token of its own, and the word after it has no space. So the answer
 depends on what precedes the label, and this is the difference between the two
-halves of [Figure: A prompt as the model sees it](#fig_lm_chat_template). `d2l.label_token_ids` appends each
+halves of Figure: A prompt as the model sees it. `d2l.label_token_ids` appends each
 label word to the prompt, after a space, or directly if the prompt already
 ends in whitespace, and returns the first new token. It raises an error where
 a silent score would be wrong: when the last token of the prompt merges with
@@ -7260,7 +7260,7 @@ grade-school science, and take a single question: which gas do plants take in
 from the air to make their food? The options are oxygen, carbon dioxide,
 nitrogen and water vapor. How do we find out what a model answers?
 
-There are at least three ways ([Figure: One multiple-choice question under three scoring conventions](#fig_lm_scoring_conventions)). We can
+There are at least three ways (Figure: One multiple-choice question under three scoring conventions). We can
 compare the probabilities that the model assigns to the text of each answer.
 We can list the options behind the letters A to D and compare the
 probabilities of the four letters. Or we can let the model write, and look
@@ -10924,7 +10924,7 @@ three problems in turn.
 #### The Lifecycle of a Benchmark <a id="subsec_lm_benchmark_lifecycle" name="subsec_lm_benchmark_lifecycle"></a>
 
 A benchmark is useful for a limited time, and its history tends to follow the
-four stages of [Figure: The lifecycle of a benchmark (schematic)](#fig_lm_benchmark_lifecycle). When it is *introduced*,
+four stages of Figure: The lifecycle of a benchmark (schematic). When it is *introduced*,
 models score low and far apart, which is what its authors built it for. Then
 the field *climbs* it: the best published score rises quickly, often past the
 human baseline that the authors measured. Eventually the benchmark is
@@ -11036,7 +11036,7 @@ and found drops of up to 8% for some families of models and almost none for
 the strongest ones. Some overfitting exists, then, and it has to be measured
 model by model.
 
-[Figure: The lifecycle of a benchmark (schematic)](#fig_lm_benchmark_lifecycle) draws both effects. A shift moves the
+Figure: The lifecycle of a benchmark (schematic) draws both effects. A shift moves the
 whole curve of the fresh test set down by a constant offset. Overfitting
 would add a gap that opens while the field climbs the public set, which is
 the dashed curve, and on a fresh test set the two cannot be told apart. Only
@@ -13330,7 +13330,7 @@ In the attention-only model of [Section 10.7](16_chapter_attention-02-positional
 block added the outputs of its heads to the vector at each position, and
 the output layer scored the final vector against the embeddings. The
 sequence of these vectors was the *residual stream*
-([Figure: The residual stream](16_chapter_attention-02-positional-information.md#fig_residual-stream)). A block of Qwen3 adds twice
+(Figure: The residual stream). A block of Qwen3 adds twice
 ([Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block)): first the output of its attention layer,
 then the output of its feed-forward network, each computed from a
 normalized copy of the stream. The interpretability literature calls the
@@ -13355,7 +13355,7 @@ $$
 The identity holds for any network with skip connections and says nothing
 about how the blocks compute. Its use is that every term in it is a place
 where we can read or write. `d2l.intervene` names five such places in each
-block, which we call *sites*. The left half of [Figure: Activation patching](#fig_lm_patching)
+block, which we call *sites*. The left half of Figure: Activation patching
 shows them, and its right half belongs to [Clean and Corrupted Runs](#subsec_lm_patching).
 `attn_out` and `mlp_out` are the two additions. `resid_mid` and
 `resid_post` are the stream after each of them, so that `resid_post` of
@@ -14133,7 +14133,7 @@ differs between the two inputs.
 For recall, the two inputs are a *clean* prompt, "The Eiffel Tower is
 located in the city of", and a *corrupted* prompt, "The Colosseum is
 located in the city of". They differ only in the landmark, which this
-literature calls the *subject* of the prompt ([Figure: Activation patching](#fig_lm_patching),
+literature calls the *subject* of the prompt (Figure: Activation patching,
 right). We measure the behavior by the *logit difference* at the final
 position,
 
@@ -14727,7 +14727,7 @@ $\mathbf{z}$ follows the literature and our code. Logits, which had it
 until now, do not occur in the rest of the section. A *sparse autoencoder*
 (SAE) computes the code with one linear layer and a nonlinearity, its
 encoder, and is trained to reconstruct $\mathbf{x}$
-([Figure: A sparse autoencoder on the residual stream](#fig_lm_sae_splice)).
+(Figure: A sparse autoencoder on the residual stream).
 
 ![A sparse autoencoder on the residual stream. The encoder keeps the $k$ largest of many feature activations, and the decoder adds up the directions of these features. Splicing the reconstruction $\hat{\mathbf{x}}$ into the stream in place of $\mathbf{x}$ drops the error $\mathbf{x} - \hat{\mathbf{x}}$ (dotted) and shows what the dictionary loses. The figure also marks two interventions on a single feature, of which we use the second: setting $z_j$ to 0, and adding a multiple of the direction $\mathbf{w}_j$ to the stream.](img/mdl-lm-pretrained-sae-splice.svg)
 
@@ -18084,7 +18084,7 @@ GSM8K.
 #### Quantities the Protocol Withholds <a id="quantities-the-protocol-withholds" name="quantities-the-protocol-withholds"></a>
 
 The other limits are technical. Let us go back through the chapter and ask,
-method by method, what a client can still obtain. [Figure: What each kind of endpoint gives a client](#fig_lm_api_lost)
+method by method, what a client can still obtain. Figure: What each kind of endpoint gives a client
 does so for four kinds of endpoint, from weights that run in the book's own
 code to a closed model behind a router.
 

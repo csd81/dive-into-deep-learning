@@ -7,7 +7,7 @@ Part 3 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
 #### Area of a Parallelogram <a id="subsec_mdl-parallelogram-area" name="subsec_mdl-parallelogram-area"></a>
 
 By what factor does a matrix scale areas? Look back at
-[Figure: The running matrix…](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#fig_mdl-la-linear-map): our running matrix $\mathbf{A}$ sends the
+Figure: The running matrix…: our running matrix $\mathbf{A}$ sends the
 unit square (edges $\mathbf{e}_1$ and $\mathbf{e}_2$, area $1$) to the
 parallelogram with edges $\mathbf{a}_1 = (1, -1)$ and $\mathbf{a}_2 = (2, 3)$
 and corners $(0, 0)$, $(1, -1)$, $(3, 2)$, and $(2, 3)$. That parallelogram
@@ -15,7 +15,7 @@ sits snugly inside the bounding box $[0, 3] \times [-1, 3]$ of area $12$. The
 unused portion of the box consists of four right triangles with legs $1$ and
 $1$, $2$ and $3$, $1$ and $1$, and $2$ and $3$, whose areas sum to
 $\tfrac12 + 3 + \tfrac12 + 3 = 7$. Subtracting leaves an area of
-$12 - 7 = 5$ ([Figure: The image of the unit square under $\mathbf{A}$ has area $5$](#fig_mdl-la-parallelogram-area), panel (a)). The matrix
+$12 - 7 = 5$ (Figure: The image of the unit square under $\mathbf{A}$ has area $5$, panel (a)). The matrix
 $\mathbf{A}$ multiplies the area of the unit square by $5$.
 
 ![The image of the unit square under $\mathbf{A}$ has area $5$. (a) Bounding-box method: the box $[0, 3] \times [-1, 3]$ of area $12$ minus four right triangles of total area $7$. (b) Base times height: the base $\mathbf{a}_1 = (1, -1)$ has length $\sqrt{2}$, the unit normal $\mathbf{n} = (1, 1)/\sqrt{2}$ is perpendicular to it, and the height of $\mathbf{a}_2 = (2, 3)$ above the base line is $\mathbf{a}_2\cdot\mathbf{n} = 5/\sqrt{2}$.](img/mdl-la-parallelogram-area.svg)
@@ -76,7 +76,7 @@ matrix $\mathbf{B}$, we get $2 \cdot 2 - 1 \cdot 4 = 0$: the unit square
 flattens onto the line segment from $\mathbf{0}$ to $(3, 6)$, which has zero
 area.
 
-[Figure: The determinant as signed area for our three $2 \times 2$ examples](#fig_mdl-la-determinant) contrasts all three regimes: a positive
+Figure: The determinant as signed area for our three $2 \times 2$ examples contrasts all three regimes: a positive
 determinant preserves orientation, a negative determinant reverses it, and a
 zero determinant collapses the square.
 
@@ -134,7 +134,7 @@ $$
 $$
 
 Exchanging two edges of the box reverses its orientation, just as we saw in
-panel (b) of [Figure: The determinant as signed area for our three $2 \times 2$ examples](#fig_mdl-la-determinant).
+panel (b) of Figure: The determinant as signed area for our three $2 \times 2$ examples.
 
 Second, the three properties completely determine a formula. Expand each
 column in the standard basis as $\mathbf{a}_j = \sum_i a_{ij}\\,\mathbf{e}_i$
@@ -266,7 +266,7 @@ $$
  = \det\mathbf{D}_1\\,\det\mathbf{D}_2 .
 $$
 
-[Figure: Entries that enter the determinant](#fig_mdl-la-triangular-det) marks the entries that survive in each
+Figure: Entries that enter the determinant marks the entries that survive in each
 case.
 
 ![Entries that enter the determinant. (a) In an upper triangular matrix, the zeros below the diagonal rule out every permutation except the diagonal one, so the determinant is the product of the diagonal entries. (b) In a block upper triangular matrix, the zero block confines every surviving permutation to the diagonal blocks $\mathbf{D}_1$ and $\mathbf{D}_2$. The entries marked $\ast$ never enter.](img/mdl-la-triangular-det.svg)

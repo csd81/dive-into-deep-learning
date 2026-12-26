@@ -637,9 +637,9 @@ algorithms, and potential pitfalls one needs to be aware of.
     3. A stopped trial never reports an error at `max_epochs`. Should `bookkeeping` allow such a trial to become the incumbent? Sketch two learning curves for which the answer matters.
 4. `HPOTuner` records the runtime of every trial in `tuner.records`. Run the LeNet example for 10 trials with `functools.partial(hpo_objective_lenet, max_epochs=3)` as the objective.
     1. Plot the runtime of each trial against its batch size $B$, fit $\textrm{runtime} \approx a + b/B$ by least squares, and report $a$ and $b$. Which parts of a trial do the two terms account for? Why can the first trial be an outlier?
-    2. [Figure: Example any-time performance plot to compare two algorithms A and B](#fig_example_anytime_performance) measures cost in wall-clock time rather than in number of trials. Suppose two searchers find configurations of the same quality, but one of them prefers small batch sizes. How do their any-time curves differ? When is wall-clock time the better measure of cost for comparing searchers, and when is the number of trials?
+    2. Figure: Example any-time performance plot to compare two algorithms A and B measures cost in wall-clock time rather than in number of trials. Suppose two searchers find configurations of the same quality, but one of them prefers small batch sizes. How do their any-time curves differ? When is wall-clock time the better measure of cost for comparing searchers, and when is the number of trials?
 5. The section asks for repeated runs with different random seeds before HPO algorithms are compared. To keep the runs short, use `functools.partial(hpo_objective_lenet, max_epochs=3)` as the objective.
-    1. Run random search with `HPOTuner` three times for 5 trials each, seeding NumPy's global random number generator, which `scipy.stats` uses for sampling, differently each time. The three runs record their incumbent errors at different values of `cumulative_runtime`. Write a function that evaluates each `incumbent_trajectory` as a step function on a common grid of times and returns the mean and the standard deviation across runs, and plot both as in [Figure: Example any-time performance plot to compare two algorithms A and B](#fig_example_anytime_performance).
+    1. Run random search with `HPOTuner` three times for 5 trials each, seeding NumPy's global random number generator, which `scipy.stats` uses for sampling, differently each time. The three runs record their incumbent errors at different values of `cumulative_runtime`. Write a function that evaluates each `incumbent_trajectory` as a step function on a common grid of times and returns the mean and the standard deviation across runs, and plot both as in Figure: Example any-time performance plot to compare two algorithms A and B.
     2. The spread across runs has two sources: the configurations that the searcher samples and the randomness of training. Design an experiment with the same code that measures the second source alone, run it, and report which of the two sources dominates the spread of the final incumbent error.
     3. Let $\sigma$ be the standard deviation of the final incumbent error that you measured. How many runs per algorithm are needed before a difference of 0.005 between the mean final errors of two algorithms is twice the standard error of that difference?
 
@@ -655,14 +655,14 @@ multiple GPUs on the same machine or multiple machines with a single GPU. This
 begs the question: *How do we efficiently distribute random search?*
 
 In general, we distinguish between synchronous and asynchronous parallel
-hyperparameter optimization (see [Figure: Distributing the hyperparameter optimization process either…](#distributed_scheduling)). In the
+hyperparameter optimization (see Figure: Distributing the hyperparameter optimization process either…). In the
 synchronous setting, we wait for all concurrently running trials to finish,
 before we start the next batch. Consider configuration spaces that contain
 hyperparameters such as the number of filters or number of layers of a deep
 neural network. Hyperparameter configurations that contain a larger number of 
 layers of filters will naturally take more time to finish, and all other trials
 in the same batch will have to wait at synchronization points (grey area in
-[Figure: Distributing the hyperparameter optimization process either…](#distributed_scheduling)) before we can continue the optimization
+Figure: Distributing the hyperparameter optimization process either…) before we can continue the optimization
 process.
 
 In the asynchronous setting we immediately schedule a new trial as soon as resources
@@ -975,7 +975,7 @@ amount of compute required.
 In this section, we will show how the evaluation of hyperparameter configurations
 can be sped up. Methods such as random search allocate the same amount of
 resources (e.g., number of epochs, training data points) to each hyperparameter
-evaluation. [Figure: Learning curves of random hyperparameter configurations](#img_samples_lc) depicts learning curves of a set of neural
+evaluation. Figure: Learning curves of random hyperparameter configurations depicts learning curves of a set of neural
 networks trained with different hyperparameter configurations. After a few epochs we are
 already able to visually distinguish between well-performing and suboptimal
 configurations. However, the learning curves are noisy, and we might still require
@@ -1294,7 +1294,7 @@ networks with more filters, which implies idle worker time due to stragglers.
 Moreover, the number of slots in a rung level is not always a multiple of the number
 of workers, in which case some workers may even sit idle for a full batch.
 
-Figure [Figure: Synchronous successive halving with two workers](#synchronous_sh) shows the scheduling of synchronous SH with $\eta=2$
+Figure Figure: Synchronous successive halving with two workers shows the scheduling of synchronous SH with $\eta=2$
 for four different trials with two workers. We start with evaluating Trial-0 and
 Trial-1 for one epoch and immediately continue with the next two trials once they
 are finished. We first have to wait until Trial-2 finishes, which takes
@@ -1323,7 +1323,7 @@ reflect the distribution of metric values at this level better and better. If a
 worker is free, but no configuration can be promoted, we start a new configuration
 with $r = r_{\mathrm{min}}$, i.e the first rung level.
 
-[Figure: Asynchronous successive halving (ASHA) with two workers](#asha) shows the scheduling of the same configurations for ASHA. Once Trial-1
+Figure: Asynchronous successive halving (ASHA) with two workers shows the scheduling of the same configurations for ASHA. Once Trial-1
 finishes, we collect the results of two trials (i.e Trial-0 and Trial-1) and
 immediately promote the better of them (Trial-0) to the next rung level. After Trial-0
 finishes on rung 1, there are too few trials there in order to support a further

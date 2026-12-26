@@ -108,7 +108,7 @@ $$\textrm{bias} = \gamma^n e(n), \qquad \textrm{variance} = \sigma^2\\, \frac{1 
 
 for $n \leq 9$; the Monte Carlo target, $n = 10$, has no bias. At $n = 1$ the bias is $0.38$ and the variance $0.02$; at $n = 10$ the bias is zero and the variance $0.17$. The mean squared error, bias squared plus variance, falls from $0.17$ at $n = 1$ to $0.10$ at $n = 4$ and rises back to $0.17$ at $n = 10$.
 
-The best depth lies in the interior because deeper targets bootstrap from better-known states. A critic wrong by the same $0.5$ at every state would make the error monotone over the bootstrapped depths (exercise [Optimal bootstrap depth](#ex_actor-critic-optimal-bootstrap-depth)). [Figure: The family of bootstrapped targets](#fig_rl_td_mc_spectrum) draws the family of targets and the measured curves.
+The best depth lies in the interior because deeper targets bootstrap from better-known states. A critic wrong by the same $0.5$ at every state would make the error monotone over the bootstrapped depths (exercise [Optimal bootstrap depth](#ex_actor-critic-optimal-bootstrap-depth)). Figure: The family of bootstrapped targets draws the family of targets and the measured curves.
 
 ![The family of bootstrapped targets. Left: backup diagrams of depth one, two, $n$ and to termination, where the green node marks the state at which a target stops sampling and trusts the critic, with the weights $(1-\lambda)\lambda^{n-1}$ that the $\lambda$-return of this section puts on them at $\lambda = 0.9$; right: bias, variance and mean squared error of the depth-$n$ target on the ten-state chain of the text, measured over $20{,}000$ rollouts, with the smallest error at $n = 4$.](img/mdl-rl-td-mc-spectrum.svg)
 
@@ -126,7 +126,7 @@ $$w \leftarrow w + \alpha\\, \delta_t\\, \nabla_w \hat{V}_w(s_t), \qquad \theta 
 
 <a id="eq_actor_critic" name="eq_actor_critic"></a>
 
-with step size $\alpha$ for the critic, as for TD learning in [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning), and $\eta$ for the actor, as for the policy gradient in [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient). The critic's update is the semi-gradient step toward the one-step target. The actor's update is the policy-gradient step of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) with $\delta_t$ as the weight. One number does both jobs: $\delta_t$ tells the critic how wrong its prediction was, and it tells the actor whether the action just taken turned out better or worse than the critic expected ([Figure: The actor-critic loop: one transition produces one TD error, which…](#fig_rl_actor_critic_loop)). Because $\delta_t$ needs a single transition, [Eq. 15.1.2](#eq_actor_critic) can be applied at every step while the agent acts, the way Q-learning updated its table, and nothing has to terminate before learning starts.
+with step size $\alpha$ for the critic, as for TD learning in [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning), and $\eta$ for the actor, as for the policy gradient in [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient). The critic's update is the semi-gradient step toward the one-step target. The actor's update is the policy-gradient step of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) with $\delta_t$ as the weight. One number does both jobs: $\delta_t$ tells the critic how wrong its prediction was, and it tells the actor whether the action just taken turned out better or worse than the critic expected (Figure: The actor-critic loop: one transition produces one TD error, which…). Because $\delta_t$ needs a single transition, [Eq. 15.1.2](#eq_actor_critic) can be applied at every step while the agent acts, the way Q-learning updated its table, and nothing has to terminate before learning starts.
 
 ![The actor-critic loop: one transition produces one TD error, which corrects the critic's prediction and weights the actor's step.](img/mdl-rl-actor-critic-loop.svg)
 
@@ -787,7 +787,7 @@ $$
 \end{aligned}
 $$
 
-The first update takes the agent from indifference between the two actions to a strong preference for one of them. The second changes nothing that an observer of the agent could detect. The slope of the map from parameter to policy says why: $\sigma'(\theta)=\sigma(\theta)(1-\sigma(\theta))$ is $0.25$ at $\theta=0$ and about $0.0025$ at $\theta=6$. [Figure: Two parameter updates of the same size, $\Delta\theta = 2$](#fig_rl-policy-vs-parameter) draws both updates.
+The first update takes the agent from indifference between the two actions to a strong preference for one of them. The second changes nothing that an observer of the agent could detect. The slope of the map from parameter to policy says why: $\sigma'(\theta)=\sigma(\theta)(1-\sigma(\theta))$ is $0.25$ at $\theta=0$ and about $0.0025$ at $\theta=6$. Figure: Two parameter updates of the same size, $\Delta\theta = 2$ draws both updates.
 
 ![Two parameter updates of the same size, $\Delta\theta = 2$. Left: the map $\pi_\theta(a{=}1) = \sigma(\theta)$ with both updates and the slopes at their starting points. Right: the two action distributions before and after each update.](img/mdl-rl-policy-vs-parameter.svg)
 
@@ -920,7 +920,7 @@ $$
 
 <a id="eq_trpo_constraint" name="eq_trpo_constraint"></a>
 
-with a mean in place of the maximum over all states and a chosen budget, typically $\Delta_{\textrm{KL}} = 0.01$, in place of the conservative coefficient. It solves this problem with a second-order method, which exercise [TRPO from the pieces](#ex_ppo-trpo) builds from the pieces of this section. [Figure: Bounding a policy update](#fig_rl_trust_region) shows why the constraint lives in policy space.
+with a mean in place of the maximum over all states and a chosen budget, typically $\Delta_{\textrm{KL}} = 0.01$, in place of the conservative coefficient. It solves this problem with a second-order method, which exercise [TRPO from the pieces](#ex_ppo-trpo) builds from the pieces of this section. Figure: Bounding a policy update shows why the constraint lives in policy space.
 
 ![Bounding a policy update. Left: the surrogate $L$ is tangent to the true objective $J$ at $\theta_{\textrm{old}}$ but becomes inaccurate after a large policy change. The unconstrained maximizer of $L$ lowers $J$ from $0.82$ to $-0.38$, whereas the best point inside the shaded trust region, $D_{\textrm{KL}} \leq \Delta_{\textrm{KL}}$ (for one parameter an interval $\theta_{\textrm{old}} \pm \delta$), raises it to $1.52$. Right: for a three-action softmax policy, the second-order approximation $\frac{1}{2}\Delta\theta^\top F \Delta\theta \leq 0.02$ of the divergence constraint, with $F$ the Hessian of the divergence at $\theta_{\textrm{old}}$, is an ellipse in parameter space. Two parameter steps of equal Euclidean length change the policy by divergences of $0.009$ and $0.062$: the same parameter distance moves the policy about seven times as far in one direction as in the other.](img/mdl-rl-trust-region.svg)
 
@@ -941,7 +941,7 @@ $$
 
 <a id="eq_ppo_clip" name="eq_ppo_clip"></a>
 
-Consider one sample. If $\hat{A}_t \gt  0$, its contribution grows with $\rho_t$ only until $\rho_t = 1+\epsilon_{\textrm{clip}}$; beyond that the clipped term is the smaller one and its gradient is zero. If $\hat{A}_t \lt  0$, the threshold is $1-\epsilon_{\textrm{clip}}$. With the usual $\epsilon_{\textrm{clip}} = 0.2$ and an action the old policy chose with probability $0.5$, a sample with positive advantage stops rewarding the update once the new policy gives that action probability $0.6$; with negative advantage, once the probability falls to $0.4$. The minimum makes the limit one-sided: a change that lowers the objective is always counted, while further movement in the favorable direction adds nothing. [Figure: One sample's contribution to the clipped objective Eq. 15.2.9 against…](#fig_rl_ppo_clip) plots one sample's contribution for both signs of the advantage.
+Consider one sample. If $\hat{A}_t \gt  0$, its contribution grows with $\rho_t$ only until $\rho_t = 1+\epsilon_{\textrm{clip}}$; beyond that the clipped term is the smaller one and its gradient is zero. If $\hat{A}_t \lt  0$, the threshold is $1-\epsilon_{\textrm{clip}}$. With the usual $\epsilon_{\textrm{clip}} = 0.2$ and an action the old policy chose with probability $0.5$, a sample with positive advantage stops rewarding the update once the new policy gives that action probability $0.6$; with negative advantage, once the probability falls to $0.4$. The minimum makes the limit one-sided: a change that lowers the objective is always counted, while further movement in the favorable direction adds nothing. Figure: One sample's contribution to the clipped objective Eq. 15.2.9 against… plots one sample's contribution for both signs of the advantage.
 
 ![One sample's contribution to the clipped objective Eq. 15.2.9 against the ratio $\rho_t$. For positive advantage it stops increasing above $1+\epsilon_{\textrm{clip}}$; for negative advantage it stops increasing below $1-\epsilon_{\textrm{clip}}$. On the other side of one the minimum keeps the unclipped term, so a change that lowers the objective is never hidden.](img/mdl-rl-ppo-clip.svg)
 
@@ -1310,7 +1310,7 @@ An on-policy batch of thousands of environment steps should inform more than one
 
 1. <a id="ex_ppo-step-limits" name="ex_ppo-step-limits"></a>**Step limits for one logit.** ● Take the two-action policy
    $\pi_\theta(a{=}1) = \sigma(\theta)$ of
-   [Figure: Two parameter updates of the same size, $\Delta\theta = 2$](#fig_rl-policy-vs-parameter) and three ways of limiting an update
+   Figure: Two parameter updates of the same size, $\Delta\theta = 2$ and three ways of limiting an update
    $\theta \to \theta + \Delta$: a trust region on the divergence, PPO's clip,
    and a cap on $|\Delta|$.
     1. Expand $D_{\textrm{KL}}\big(\pi_\theta \Vert \pi_{\theta+\Delta}\big)$
@@ -1538,7 +1538,7 @@ To see what goes wrong we need a task whose true reward we know, so that we can 
 
 #### The Gridworld and Its Reference Policy <a id="the-gridworld-and-its-reference-policy" name="the-gridworld-and-its-reference-policy"></a>
 
-The world is a $4 \times 4$ grid with deterministic moves, shown in [Figure: The gridworld of this section](#fig_rl_reward_gridworld). An episode starts in the top-left cell and ends when it enters the goal in the bottom-right corner, which pays $+1$. Every other move costs $0.04$, and a move into either of the two hazard cells side by side in the second row, the *hazard lane*, costs $1.5$. The true reward $r^\ast(s, a)$ is the payment for the cell that action $a$ enters from state $s$. The cells are numbered row by row, so the start is state $0$, the hazards are states $5$ and $6$, and the goal is state $15$. The actions $0$ to $3$ move left, down, right and up, and a move into the wall leaves the agent where it is.
+The world is a $4 \times 4$ grid with deterministic moves, shown in Figure: The gridworld of this section. An episode starts in the top-left cell and ends when it enters the goal in the bottom-right corner, which pays $+1$. Every other move costs $0.04$, and a move into either of the two hazard cells side by side in the second row, the *hazard lane*, costs $1.5$. The true reward $r^\ast(s, a)$ is the payment for the cell that action $a$ enters from state $s$. The cells are numbered row by row, so the start is state $0$, the hazards are states $5$ and $6$, and the goal is state $15$. The actions $0$ to $3$ move left, down, right and up, and a move into the wall leaves the agent where it is.
 
 ![The gridworld of this section. (a) Episodes start in state 0 (S) and end in the goal, state 15 (G, $+1$); a move into a hazard cell, 5 or 6, costs $1.5$ and every other move $0.04$. Each cell shows in how many of the 1,000 reference trajectories it is visited. (b) The support of every state-action pair: each cell is split into four triangles for the moves left, down, right and up, shaded by the number of trajectories that contain the pair (log scale); a cross marks a pair that never occurs, and the eight moves into the hazard lane are outlined.](img/mdl-rl-reward-gridworld.svg)
 
@@ -1618,7 +1618,7 @@ print(f'moves into the hazards: in {episodes[into]} episodes, '
       f'fitted {np.round(r_hat[into], 2)}')
 ```
 
-The fit has an rms error of $0.19$ on the forty-six pairs of `core`. Nine pairs never occur: the four actions at the goal, where every episode has already ended, and the five marked with crosses in [Figure: The gridworld of this section](#fig_rl_reward_gridworld). Their fitted rewards stay at the initial value of zero. The moves into the hazard lane from above and from the sides occur in two to four of the thousand episodes each, and the two from below never occur. That is too few to move a fitted reward far from zero, where the weights started and where the weight decay pulls them; truly each costs $1.5$. A neural reward model would instead extrapolate according to its inductive bias, for better or worse (exercise [Neural reward models](#ex_regularized-neural-reward-models)).
+The fit has an rms error of $0.19$ on the forty-six pairs of `core`. Nine pairs never occur: the four actions at the goal, where every episode has already ended, and the five marked with crosses in Figure: The gridworld of this section. Their fitted rewards stay at the initial value of zero. The moves into the hazard lane from above and from the sides occur in two to four of the thousand episodes each, and the two from below never occur. That is too few to move a fitted reward far from zero, where the weights started and where the weight decay pulls them; truly each costs $1.5$. A neural reward model would instead extrapolate according to its inductive bias, for better or worse (exercise [Neural reward models](#ex_regularized-neural-reward-models)).
 
 #### Invariance to Shaping <a id="invariance-to-shaping" name="invariance-to-shaping"></a>
 
@@ -1704,7 +1704,7 @@ $$
 
 Gibbs' inequality, proved in [Chapter 37](34_chapter_mdl-information-theory.md#chap_mdl-information-theory), says the remaining divergence is nonnegative and zero exactly when $\pi = \pi^\star$. $\blacksquare$
 
-Thus the optimum multiplies the reference by an exponential tilt $e^{r/\beta}$ and renormalizes, and the value it achieves is a log-partition function. [Figure: The optimum of the penalized objective as a product](#fig_rl_kl_tilting) draws the product for five actions. The reference there is deliberately not monotone in the reward, and its dip at the second action survives a mild tilt: the optimum reweights the reference rather than ranking the actions by reward.
+Thus the optimum multiplies the reference by an exponential tilt $e^{r/\beta}$ and renormalizes, and the value it achieves is a log-partition function. Figure: The optimum of the penalized objective as a product draws the product for five actions. The reference there is deliberately not monotone in the reward, and its dip at the second action survives a mild tilt: the optimum reweights the reference rather than ranking the actions by reward.
 
 ![The optimum of the penalized objective as a product. Each row multiplies the reference $\pi_{\textrm{ref}} = (0.30,\ 0.10,\ 0.25,\ 0.20,\ 0.15)$ by the tilt $e^{r/\beta}$ for the reward $r = (0,\ 0.5,\ 1,\ 2,\ 3)$ and renormalizes, giving $\pi^\star$; the top row uses $\beta = 2$, the bottom $\beta = 0.2$. The reference's dip at $a_2$ survives into $\pi^\star$ in the top row and is overwhelmed in the bottom row. The margins annotate the two limits: $\beta \to \infty$ returns the reference, $\beta \to 0$ a point mass on the best action.](img/mdl-rl-kl-tilting.svg)
 
@@ -1733,7 +1733,7 @@ for beta in (5.0, 2.0, 0.5, 0.2):
           f'reward {pi @ r:.2f}, KL {(pi * np.log(pi / p_ref)).sum():.2f}')
 ```
 
-As $\beta$ falls from $5$ to $0.2$ the expected reward rises from $1.38$ to $2.99$ and the divergence from $0.02$ to $1.84$ nats. The two rows of [Figure: The optimum of the penalized objective as a product](#fig_rl_kl_tilting) are the optima at $\beta = 2$, with divergence $0.15$ nats, and at $\beta = 0.2$. We now compare each converged iterate with [Eq. 15.3.3](#eq_kl_optimum), and the achieved objective with $\beta \log Z$. `pi_star` evaluates the closed form, subtracting the largest reward inside the exponential so that it cannot overflow; the shift cancels in the normalization:
+As $\beta$ falls from $5$ to $0.2$ the expected reward rises from $1.38$ to $2.99$ and the divergence from $0.02$ to $1.84$ nats. The two rows of Figure: The optimum of the penalized objective as a product are the optima at $\beta = 2$, with divergence $0.15$ nats, and at $\beta = 0.2$. We now compare each converged iterate with [Eq. 15.3.3](#eq_kl_optimum), and the achieved objective with $\beta \log Z$. `pi_star` evaluates the closed form, subtracting the largest reward inside the exponential so that it cannot overflow; the shift cancels in the normalization:
 
 <a id="regularized-the-proposition-2" name="regularized-the-proposition-2"></a>
 
@@ -1795,7 +1795,7 @@ print(f'KL 0 pays {p_ref @ r:.2f}; the frontier ends at KL '
 d2l.plot(kl_f, front @ r, 'KL from the reference (nats)', 'expected reward')
 ```
 
-The frontier starts at the reference's average reward, $1.15$, and ends at the point mass on the best action, whose divergence is $\log(1/0.15) = 1.90$ nats. It is increasing and concave, with slope $\beta$ at the optimum for $\beta$ (exercise [Slope of the frontier](#ex_regularized-frontier-is-concave)), so each further nat yields less reward. The two rows of [Figure: The optimum of the penalized objective as a product](#fig_rl_kl_tilting) are two points on this curve. Best-of-$N$ sampling, which draws $N$ answers from the reference and keeps the one with the highest reward, moves along the same axis without any training: its divergence from the reference is at most $\log N - (N-1)/N$, about $1.8$ nats for $N = 16$ (Gao et al., 2023). On the gridworld we will trace the same kind of curve, but grade it with the true reward instead of the reward being optimized.
+The frontier starts at the reference's average reward, $1.15$, and ends at the point mass on the best action, whose divergence is $\log(1/0.15) = 1.90$ nats. It is increasing and concave, with slope $\beta$ at the optimum for $\beta$ (exercise [Slope of the frontier](#ex_regularized-frontier-is-concave)), so each further nat yields less reward. The two rows of Figure: The optimum of the penalized objective as a product are two points on this curve. Best-of-$N$ sampling, which draws $N$ answers from the reference and keeps the one with the highest reward, moves along the same axis without any training: its divergence from the reference is at most $\log N - (N-1)/N$, about $1.8$ nats for $N = 16$ (Gao et al., 2023). On the gridworld we will trace the same kind of curve, but grade it with the true reward instead of the reward being optimized.
 
 #### Trust Region versus Penalty <a id="trust-region-versus-penalty" name="trust-region-versus-penalty"></a>
 
@@ -1825,7 +1825,7 @@ At each state the policy faces a one-decision problem of the kind just solved. T
 
 At the last decision of an episode an action's worth is its reward, and the proposition applies verbatim: the optimum there is the reference tilted by $e^{r/\beta}$, and the state is worth $\beta \log Z$. One step earlier, an action's worth is its reward plus the worth of the state it leads to. That worth is what the optimal policy *there* achieves under the penalty, $\beta \log Z$, which is less than the best reward available there. The optimal policy at the last step takes that best action only with some probability and is charged the penalty as well.
 
-A two-step example makes the difference concrete. Let the five-action decision of [Figure: The optimum of the penalized objective as a product](#fig_rl_kl_tilting) with $\beta = 2$ be the last step of an episode; its value is $\beta \log Z = 1.44$, although its best reward is $3$. One step earlier the agent chooses between entering that decision, which pays nothing at once, and stopping with a sure reward of $2$; the reference picks each with probability one half, and there is no discount. The cell tilts the first decision once by the soft value $1.44$ and once by the best reward $3$, and evaluates the penalized objective of both two-step policies:
+A two-step example makes the difference concrete. Let the five-action decision of Figure: The optimum of the penalized objective as a product with $\beta = 2$ be the last step of an episode; its value is $\beta \log Z = 1.44$, although its best reward is $3$. One step earlier the agent chooses between entering that decision, which pays nothing at once, and stopping with a sure reward of $2$; the reference picks each with probability one half, and there is no discount. The cell tilts the first decision once by the soft value $1.44$ and once by the best reward $3$, and evaluates the penalized objective of both two-step policies:
 
 <a id="regularized-one-step-before-the-end" name="regularized-one-step-before-the-end"></a>
 

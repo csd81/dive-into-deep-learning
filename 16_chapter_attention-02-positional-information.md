@@ -201,7 +201,7 @@ $\mathbf{R}_0$ implies: (1) $\mathbf{R}_0 = \mathbf{I}$ (from $\mathbf{R}_0^\top
 $\mathbf{W}_q, \mathbf{W}_k$), any orthogonal matrix $\mathbf{R}_1$ decomposes
 into $2 \times 2$ planar rotations. RoPE partitions the $d_h$ coordinates of
 each query and key into $d_h/2$ pairs and rotates pair $m$ at position $i$ by
-$i\omega_m$ with $\omega_m = 10000^{-2m/d_h}$ ([Figure: Rotary embeddings rotate each two-dimensional feature pair of the…](#fig_rope-rotation)):
+$i\omega_m$ with $\omega_m = 10000^{-2m/d_h}$ (Figure: Rotary embeddings rotate each two-dimensional feature pair of the…):
 
 $$
 \begin{aligned}
@@ -685,7 +685,7 @@ Unmasked self-attention is permutation equivariant, satisfying $f(\boldsymbol{\P
     1. Show that the RoPE score [Eq. 10.4.4](#eq_rope-goal) equals
        $$\sum_{m=0}^{d_h/2-1} \\|\mathbf{q}^{(m)}\\|\\, \\|\mathbf{k}^{(m)}\\| \cos(\delta\\,\omega_m - \psi_m),$$
        where $\psi_m$ is the angle from $\mathbf{k}^{(m)}$ to
-       $\mathbf{q}^{(m)}$ (the $\varphi$ of [Figure: Rotary embeddings rotate each two-dimensional feature pair of the…](#fig_rope-rotation)
+       $\mathbf{q}^{(m)}$ (the $\varphi$ of Figure: Rotary embeddings rotate each two-dimensional feature pair of the…
        with the opposite sign).
     1. Choose the angles $\psi_m$ so that every pair contributes its
        maximum at the offset $\delta = -1$, the previous token. With all
@@ -887,7 +887,7 @@ $e^{5 - 5} + e^{2 - 5}$, yielding $s' = e^{-4} + e^{-2} + e^0 + e^{-3}
 the global maximum $5$ known in advance. After the final block,
 $\mathbf{o} / s$ equals $\mathrm{softmax}(\mathbf{a})\mathbf{V}$ up to
 floating-point round-off, while holding only one $n \times c$ score stripe in
-memory at a time ([Figure: Online softmax processes the score matrix one key block at a time](#fig_online-softmax), (Rabe & Staats, 2021)).
+memory at a time (Figure: Online softmax processes the score matrix one key block at a time, (Rabe & Staats, 2021)).
 
 ![Online softmax processes the score matrix one key block at a time. Of the scores, only the current $n \times c$ stripe is in memory, next to the running maxima, sums and outputs $\mathbf{m}, \mathbf{s}, \mathbf{O}$ of all queries; the full $n \times n$ matrix is never stored.](img/mdl-attention-online-softmax.svg)
 
@@ -1212,7 +1212,7 @@ layers, spanning up to $131{,}041$ tokens. However, theoretical reach differs fr
 full self-attention connects any two tokens in a single hop, a stack of
 windows requires $\lceil \Delta / (w - 1) \rceil$ sequential hops across
 layers to relay a fact across distance $\Delta$. A relayed fact is also
-diluted at every hop. [Figure: Stacked windows against one global layer](#fig_window-receptive-field) shows the smallest
+diluted at every hop. Figure: Stacked windows against one global layer shows the smallest
 case: under uniform window averaging ($w = 4$, $L = 4$), a token at the
 boundary $\Delta = 12$ arrives along a single four-hop path with weight
 $(1/4)^4 = 1/256$, compared to $1/13$ in a single global layer.
@@ -1272,7 +1272,7 @@ when *all* $b^2$ of its entries are masked out. At $n = 2{,}048$ and $b = w = 12
 mask visits $T(T+1)/2$ of the $T^2$ tiles ($53.1\\%$ for $T = n/b = 16$),
 whereas the sliding window visits only the diagonal tile and its left
 neighbor in each tile row ($2T - 1 = 31$ tiles, or $12.1\\%$;
-[Figure: Tiles visited by a fused kernel, for $T = 16$ tile rows](#fig_window-tiles)):
+Figure: Tiles visited by a fused kernel, for $T = 16$ tile rows):
 
 <a id="attention-at-scale-a-linear-cost-implementation-3" name="attention-at-scale-a-linear-cost-implementation-3"></a>
 
@@ -1354,7 +1354,7 @@ the tile count predicts. The count treats every visited tile as the same
 amount of work, so it is an upper bound on the gain and not an estimate of it.
 
 In FlexAttention every visited tile of a width-$b$ band is cut by the mask
-boundary ([Figure: Tiles visited by a fused kernel, for $T = 16$ tile rows](#fig_window-tiles)) and pays for elementwise masking,
+boundary (Figure: Tiles visited by a fused kernel, for $T = 16$ tile rows) and pays for elementwise masking,
 whereas the interior tiles of the causal triangle run unmasked.
 
 ### Linear Attention <a id="linear-attention" name="linear-attention"></a>
@@ -1809,7 +1809,7 @@ $$
 and the tied output head produces logits $\mathbf{z}_i = \mathbf{E}\\,
 \mathbf{h}_i^{(N)}$. The sequence $\mathbf{h}_i^{(0)}, \ldots,
 \mathbf{h}_i^{(N)}$ is the *residual stream* at position $i$
-([Figure: The residual stream](#fig_residual-stream)): a shared communication channel into which
+(Figure: The residual stream): a shared communication channel into which
 every head reads and writes additively.
 
 ![The residual stream. Each position carries a vector from its embedding to the output logits. The QK circuit determines the attention weights $\alpha_{3j}$, and the OV circuit determines the contribution of each attended vector to the destination stream.](img/mdl-attention-residual-stream.svg)
@@ -1845,7 +1845,7 @@ attention layers can express:
   position $j$ depends only on $\mathbf{e}_{x_j} = \mathbf{e}_{[\mathrm{B}]}$
   and knows nothing about its predecessor $x_{j-1} = [\mathrm{A}]$.
 
-  Two blocks solve this via *K-composition* ([Figure: The induction circuit spans two layers](#fig_induction-circuit),
+  Two blocks solve this via *K-composition* (Figure: The induction circuit spans two layers,
   Exercise [Paths through two blocks](#ex_what-attention-computes-paths)): in block 1, a
   *previous-token head* attends to offset $-1$ and writes $x_{j-1} =
   [\mathrm{A}]$ into the residual stream $\mathbf{h}_j^{(1)}$ at position $j$;
@@ -2021,7 +2021,7 @@ d2l.plot(steps, [[h[1] for h in hist_two], [h[1] for h in hist_one],
 ### Evidence for the Circuit <a id="evidence-for-the-circuit" name="evidence-for-the-circuit"></a>
 
 To verify whether `model_two` actually implements the two-step induction
-circuit of [Figure: The induction circuit spans two layers](#fig_induction-circuit), we inspect (1) its attention maps,
+circuit of Figure: The induction circuit spans two layers, we inspect (1) its attention maps,
 (2) its OV copy matrices, and (3) head ablations.
 
 #### Attention Patterns of the Learned Heads <a id="attention-patterns-of-the-learned-heads" name="attention-patterns-of-the-learned-heads"></a>
@@ -2375,7 +2375,7 @@ Each attention head acts on the residual stream through two matrices of rank at 
        are called *Q-composition* and *K-composition*, and the path of the
        first part is *V-composition* (Elhage et al., 2021).
        Which kind of term does the induction circuit of
-       [Figure: The induction circuit spans two layers](#fig_induction-circuit) rely on?
+       Figure: The induction circuit spans two layers rely on?
     1. Show that two blocks can match on the two-token prefix
        $(x_{i-1}, x_i)$ when block 1 contains heads that attend to offsets
        $-1$ and $-2$, and name the composition term that carries each half

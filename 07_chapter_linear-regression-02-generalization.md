@@ -214,7 +214,7 @@ added degree, starting around $\sigma^2(k+1)/n$ (the noise variance scaled by
 parameters per example; see exercise [Optimism of the training error](#ex_generalization-optimism)) and
 eventually rising orders of magnitude past the noise floor. Underfitting is
 error dominated by *bias*; overfitting is error dominated by *variance*. The
-idealized trade-off shown in [Figure: Training and test error against model complexity](#fig_capacity_vs_error) recurs across
+idealized trade-off shown in Figure: Training and test error against model complexity recurs across
 classical statistics and machine learning: training error drops steadily with
 complexity, while test error reaches its minimum at an intermediate sweet spot
 (never dropping below $\sigma^2$).
@@ -225,7 +225,7 @@ complexity, while test error reaches its minimum at an intermediate sweet spot
 
 #### Model Complexity <a id="model-complexity" name="model-complexity"></a>
 
-As [Figure: Training and test error against model complexity](#fig_capacity_vs_error) summarizes schematically, increasing model complexity (capacity) reduces bias while increasing variance. The optimal generalization performance sits at the sweet spot where the sum of squared bias and variance reaches its minimum. In classical parametric models, complexity is governed by the number of parameters $p$ and the magnitude of the weights $\\|\mathbf{w}\\|$; in deep learning ([Section 4.5](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_generalization_deep)), we will see how regularization, architecture design, and dataset scale reshape this curve.
+As Figure: Training and test error against model complexity summarizes schematically, increasing model complexity (capacity) reduces bias while increasing variance. The optimal generalization performance sits at the sweet spot where the sum of squared bias and variance reaches its minimum. In classical parametric models, complexity is governed by the number of parameters $p$ and the magnitude of the weights $\\|\mathbf{w}\\|$; in deep learning ([Section 4.5](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_generalization_deep)), we will see how regularization, architecture design, and dataset scale reshape this curve.
 
 #### Dataset Size <a id="dataset-size" name="dataset-size"></a>
 
@@ -262,7 +262,7 @@ We can never choose hyperparameters by minimizing training error, because traini
 
 #### Cross-Validation <a id="cross-validation" name="cross-validation"></a>
 
-When a dataset is small (say, $n = 20$ or $n = 100$ clinical records), carving off a fixed 20% validation set leaves too few examples to train on and too few to validate reliably. *$K$-fold cross-validation* ([Figure: In $K$-fold cross-validation ($K = 5$ shown), the dataset is…](#fig_kfold_cv)) makes every example do double duty. We partition the dataset randomly into $K$ equal-sized disjoint subsets (*folds*) $\mathcal{D}_1, \ldots, \mathcal{D}_K$ (typically $K = 5$ or $K = 10$). In round $i \in \\{1, \ldots, K\\}$, we train the model from scratch on the $K - 1$ folds $\mathcal{D} \setminus \mathcal{D}_i$ and evaluate its validation loss on the held-out fold $\mathcal{D}_i$. Averaging the $K$ held-out losses gives the $K$-fold cross-validation score, and once the winning hyperparameter is chosen, we retrain the model on all $n$ examples. (In the extreme case $K = n$, called *leave-one-out cross-validation*, each fold is a single data point; for linear least squares, a remarkable algebraic identity computes all $n$ leave-one-out residuals from a *single* fit without retraining $n$ times—see Exercise [Leave-one-out shortcut](#ex_generalization-leave-one-out-shortcut).)
+When a dataset is small (say, $n = 20$ or $n = 100$ clinical records), carving off a fixed 20% validation set leaves too few examples to train on and too few to validate reliably. *$K$-fold cross-validation* (Figure: In $K$-fold cross-validation ($K = 5$ shown), the dataset is…) makes every example do double duty. We partition the dataset randomly into $K$ equal-sized disjoint subsets (*folds*) $\mathcal{D}_1, \ldots, \mathcal{D}_K$ (typically $K = 5$ or $K = 10$). In round $i \in \\{1, \ldots, K\\}$, we train the model from scratch on the $K - 1$ folds $\mathcal{D} \setminus \mathcal{D}_i$ and evaluate its validation loss on the held-out fold $\mathcal{D}_i$. Averaging the $K$ held-out losses gives the $K$-fold cross-validation score, and once the winning hyperparameter is chosen, we retrain the model on all $n$ examples. (In the extreme case $K = n$, called *leave-one-out cross-validation*, each fold is a single data point; for linear least squares, a remarkable algebraic identity computes all $n$ leave-one-out residuals from a *single* fit without retraining $n$ times—see Exercise [Leave-one-out shortcut](#ex_generalization-leave-one-out-shortcut).)
 
 ![In $K$-fold cross-validation ($K = 5$ shown), the dataset is partitioned into $K$ folds; each round holds out one fold for validation (orange) and trains on the remaining $K - 1$ folds.](img/mdl-mlp-kfold.svg)
 
@@ -526,7 +526,7 @@ Look at the first term on the right: **before taking the usual data-driven gradi
 
 #### The $\ell_1$ Penalty and Sparsity <a id="the-1-penalty-and-sparsity" name="the-1-penalty-and-sparsity"></a>
 
-What if we replaced the squared $\ell_2$ norm $\\|\mathbf{w}\\|_2^2 = \sum_j w_j^2$ with the $\ell_1$ norm $\\|\mathbf{w}\\|_1 = \sum_j |w_j|$, a method known in statistics as the *Lasso* (Tibshirani, 1996)? Comparing the geometry of their constraint sets ([Figure: Constraint geometry of $\ell_2$ ridge regression (left) vs](#fig_ridge_geometry)) reveals a striking difference. Minimizing the data loss $L(\mathbf{w})$ subject to $\\|\mathbf{w}\\|_2^2 \leq r^2$ searches inside a smooth round disk (or sphere in $\mathbb{R}^d$), where the elliptical loss contours almost always touch the boundary at a point where *every* coordinate $w_j$ is small but nonzero. Minimizing $L(\mathbf{w})$ subject to $\\|\mathbf{w}\\|_1 \leq r$, by contrast, searches inside a sharp-cornered diamond (cross-polytope) whose vertices lie directly on the coordinate axes. Elliptical loss contours frequently collide with one of those sharp corners first, setting many coordinates $w_j$ to *exact zero* and performing automatic feature selection (*sparsity*).
+What if we replaced the squared $\ell_2$ norm $\\|\mathbf{w}\\|_2^2 = \sum_j w_j^2$ with the $\ell_1$ norm $\\|\mathbf{w}\\|_1 = \sum_j |w_j|$, a method known in statistics as the *Lasso* (Tibshirani, 1996)? Comparing the geometry of their constraint sets (Figure: Constraint geometry of $\ell_2$ ridge regression (left) vs) reveals a striking difference. Minimizing the data loss $L(\mathbf{w})$ subject to $\\|\mathbf{w}\\|_2^2 \leq r^2$ searches inside a smooth round disk (or sphere in $\mathbb{R}^d$), where the elliptical loss contours almost always touch the boundary at a point where *every* coordinate $w_j$ is small but nonzero. Minimizing $L(\mathbf{w})$ subject to $\\|\mathbf{w}\\|_1 \leq r$, by contrast, searches inside a sharp-cornered diamond (cross-polytope) whose vertices lie directly on the coordinate axes. Elliptical loss contours frequently collide with one of those sharp corners first, setting many coordinates $w_j$ to *exact zero* and performing automatic feature selection (*sparsity*).
 
 ![Constraint geometry of $\ell_2$ ridge regression (left) vs. $\ell_1$ Lasso regression (right). Elliptical contours of the data loss $L(\mathbf{w})$ expanding from the unregularized minimum $\hat{\mathbf{w}}$ typically meet the smooth $\ell_2$ circle away from the axes (keeping both weights nonzero), whereas they often hit a sharp corner of the $\ell_1$ diamond right on an axis (setting $w_2 = 0$).](img/mdl-linreg-ridge-geometry.svg)
 
@@ -717,7 +717,7 @@ $$
 \end{aligned}
 $$
 
-Each eigendirection $\mathbf{v}_j$ is multiplied by its own *shrinkage factor* ([Figure: The ridge shrinkage factor $\mu / (\mu + \lambda)$ along an…](#fig_ridge_shrinkage)):
+Each eigendirection $\mathbf{v}_j$ is multiplied by its own *shrinkage factor* (Figure: The ridge shrinkage factor $\mu / (\mu + \lambda)$ along an…):
 
 $$\frac{\mu_j}{\mu_j + \lambda} \in [0, 1).$$
 
@@ -988,7 +988,7 @@ Adding a squared $\ell_2$ penalty $\frac{\lambda}{2}\\|\mathbf{w}\\|_2^2$ to the
     1. Compute $\textrm{df}(\lambda)$ for the same values from the
        eigenvalues of [Shrinkage Along Eigenvectors](#subsec_wd-shrinkage), and plot the
        validation loss against $\textrm{df}(\lambda)$. Compare the shape
-       with [Figure: Training and test error against model complexity](#fig_capacity_vs_error).
+       with Figure: Training and test error against model complexity.
     1. Is the value $\lambda = \frac{1}{3}$ that the prior suggests close
        to the best value of the sweep? Generate data with noise
        $\sigma = 0.5$ and with $\sigma = 2$, recompute the prior's

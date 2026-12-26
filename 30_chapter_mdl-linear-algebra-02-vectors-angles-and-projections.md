@@ -263,7 +263,7 @@ $$
 Checking by rows confirms the result: $(1, 2)\cdot(2, -1) = 0$ and
 $(-1, 3)\cdot(2, -1) = -5$. Both views compute the same product, but the column
 view lets us see what $\mathbf{A}$ does to the entire plane at once.
-[Figure: The running matrix…](#fig_mdl-la-linear-map) illustrates this geometry: the unit square
+Figure: The running matrix… illustrates this geometry: the unit square
 spanned by $\mathbf{e}_1$ and $\mathbf{e}_2$ is carried to the parallelogram
 spanned by the two columns, and the grid point $\mathbf{v}$ lands on the
 corresponding point $\mathbf{A}\mathbf{v}$ of the transformed grid.
@@ -290,7 +290,7 @@ $f(\mathbf{x}) = f(\sum_j x_j\mathbf{e}_j) = \sum_j x_j f(\mathbf{e}_j)$.
 Linear maps from $\mathbb{R}^n$ to $\mathbb{R}^m$ and $m \times n$ matrices
 are therefore two ways of describing the same object.
 
-Linearity is also what keeps the grid in [Figure: The running matrix…](#fig_mdl-la-linear-map)
+Linearity is also what keeps the grid in Figure: The running matrix…
 looking like a grid. Every line $\mathbf{p} + t\mathbf{u}$ maps to
 $\mathbf{A}\mathbf{p} + t\\,\mathbf{A}\mathbf{u}$, which is again a line (or a
 single point if $\mathbf{A}\mathbf{u} = \mathbf{0}$), and the origin never
@@ -305,7 +305,7 @@ the origin alone, depending on its two columns. Every fully connected layer in
 a neural network is a rectangular map of this kind, followed by a bias shift
 and a nonlinearity.
 
-To build visual intuition, [Figure: Six ways a $2 \times 2$ matrix can transform the unit square (dashed)](#fig_mdl-la-map-gallery) displays six
+To build visual intuition, Figure: Six ways a $2 \times 2$ matrix can transform the unit square (dashed) displays six
 $2 \times 2$ matrices through their effect on the unit square. A $90^\circ$
 counter-clockwise rotation sends $\mathbf{e}_1$ to $\mathbf{e}_2$ and
 $\mathbf{e}_2$ to $-\mathbf{e}_1$, so its columns are $(0, 1)$ and $(-1, 0)$.
@@ -328,7 +328,7 @@ map followed by a translation.
 
 Two linear layers placed back to back, with no nonlinearity between them,
 collapse into a single linear map. Which matrix represents that combined map?
-Let us test this on two concrete maps from [Figure: Six ways a $2 \times 2$ matrix can transform the unit square (dashed)](#fig_mdl-la-map-gallery):
+Let us test this on two concrete maps from Figure: Six ways a $2 \times 2$ matrix can transform the unit square (dashed):
 the $90^\circ$ rotation $\mathbf{R}_{90}$ and the shear $\mathbf{T}$ (named
 for how it tilts the vertical axis),
 
@@ -353,7 +353,7 @@ $$
 \textrm{rotate, then shear: }\begin{bmatrix}1 & -1\\\\ 1 & 0\end{bmatrix}.
 $$
 
-They are not the same map, as [Figure: The order of composition matters](#fig_mdl-la-composition) makes clear.
+They are not the same map, as Figure: The order of composition matters makes clear.
 
 ![The order of composition matters. (a) Applying the shear $\mathbf{T}$ (dotted outline) followed by the rotation $\mathbf{R}_{90}$ produces $\mathbf{R}_{90}\mathbf{T}$. (b) Applying the rotation (dotted outline) followed by the shear produces $\mathbf{T}\mathbf{R}_{90}$. The labels show the final images of $\mathbf{e}_1$ (blue) and $\mathbf{e}_2$ (orange). Matrix products are always read from right to left.](img/mdl-la-composition.svg)
 
@@ -631,7 +631,7 @@ $(1, -2)$ must map to the difference of their outputs,
 $\mathbf{B}(1, -2) = \mathbf{0}$. The row view gives a second way to see why:
 both rows of $\mathbf{B}$, $(2, 1)$ and $(4, 2)$, are perpendicular to
 $(1, -2)$, so both hyperplane tests return zero.
-[Figure: The matrix…](#fig_mdl-la-null-collapse) shows both lines side by side.
+Figure: The matrix… shows both lines side by side.
 
 ![The matrix $\mathbf{B} = \left(\begin{smallmatrix}2 & 1\\\\ 4 & 2\end{smallmatrix}\right)$ collapsing the plane. (a) In the input plane, the dashed null-space line through $(1, -2)$ is perpendicular to the row direction $(2, 1)$; three inputs are marked: $\mathbf{x}_1 = (1, 1)$, $\mathbf{x}_2 = (0, 3)$, and $\mathbf{x}_3 = (1, -2)$ on the null-space line. (b) In the output plane (same scale), every output lands on the column space, the line $y = 2x$ spanned by $\mathbf{b}_1$ and $\mathbf{b}_2$; both $\mathbf{x}_1$ and $\mathbf{x}_2$ map to $(3, 6)$, while $\mathbf{x}_3$ collapses to the origin. Because distinct inputs share the same image, no inverse can exist.](img/mdl-la-null-collapse.svg)
 
@@ -732,7 +732,7 @@ written as a combination of $\mathbf{w}_1, \ldots, \mathbf{w}_k$. Within a
 basis, that is impossible unless every $c_i = 0$. Hence
 $\mathrm{col}\mathbf{A}$ has dimension $n - k$. $\blacksquare$
 
-[Figure: The basis in the proof of rank--nullity](#fig_mdl-la-rank-nullity) shows the basis that the proof builds. Each
+Figure: The basis in the proof of rank--nullity shows the basis that the proof builds. Each
 of its $n$ vectors either vanishes under $\mathbf{A}$ or contributes one
 dimension to the column space, and no vector does both.
 

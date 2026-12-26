@@ -284,7 +284,7 @@ $\mathbf{m}_t/\sqrt{\mathbf{v}_t}$ by the factor
 $(1 - \beta_1^t)/\sqrt{1 - \beta_2^t}$, which starts at $3.16$ at $t = 1$
 and, perhaps surprisingly, climbs to a peak of $6.6$ at $t = 12$. The
 first-moment average fills in roughly ten steps, whereas the second-moment
-average needs about a thousand. [Figure: Bias correction in Adam](#fig_mdl-opt-bias-correction) plots
+average needs about a thousand. Figure: Bias correction in Adam plots
 both the deficit and the resulting step inflation.
 
 ![Bias correction in Adam. Left: starting from zero, the running average $\mathbf{v}_t$ captures only the fraction $1-\beta_2^t$ of the squared-gradient scale ($63\\%$ at $t=1000$ for $\beta_2=0.999$); dividing by $1-\beta_2^t$ restores the full scale at every step. Right: without bias correction, the update $\mathbf{m}_t/\sqrt{\mathbf{v}_t}$ is inflated by $(1-\beta_1^t)/\sqrt{1-\beta_2^t}$, starting at $3.16$ at $t=1$, peaking at $6.6$ at $t=12$ as the numerator fills in ten steps while the denominator takes a thousand, and returning to $1$ only on the $1/(1-\beta_2)$ timescale. Uncorrected Adam thus takes its largest steps when its preconditioner rests on the fewest gradients.](img/mdl-opt-bias-correction.svg)
@@ -594,7 +594,7 @@ $\eta/\sqrt{2}$ with loss $f = 250\\,\eta^2 = 10$ (Exercise
 [Rotation sensitivity](#ex_mdl-adaptive-stochastic-methods-rotation-sensitivity) verifies
 this formula across the step-size grid). Momentum averages out these
 alternating steps, which is why the $\beta_1 = 0.9$ runs eventually reach
-the target tolerance. [Figure: Comparison on a two-dimensional valley ($\kappa=20$; the text's runs…](#fig_mdl-opt-per-coordinate) illustrates all
+the target tolerance. Figure: Comparison on a two-dimensional valley ($\kappa=20$; the text's runs… illustrates all
 three behaviors on a valley shallow enough to plot clearly.
 
 ![Comparison on a two-dimensional valley ($\kappa=20$; the text's runs use $\kappa=10^3$, whose contours are too thin to draw) from the same starting point. (a) Gradient descent with a single step size near the stability limit oscillates across the steep direction while crawling along the flat one. (b) Per-coordinate normalization (Adam with $\beta_1=0$) moves both coordinates at the same speed and curves smoothly into the minimum. (c) Rotating the valley and starting point by $45^\circ$ misaligns the coordinate axes from the curvature directions, leaving the iterate creeping along the valley floor ($f=0.19$ after 40 steps, versus $4\times10^{-7}$ in (b)).](img/mdl-opt-per-coordinate.svg)
@@ -963,7 +963,7 @@ shares $\sigma = 1$.
 
 Bias correction matters far more. Without it, the opening update jumps to
 $3.16\\,\eta$—matching the $(1 - \beta_1)/\sqrt{1 - \beta_2}$ factor in
-[Figure: Bias correction in Adam](#fig_mdl-opt-bias-correction)—and the transient stretches from ten
+Figure: Bias correction in Adam—and the transient stretches from ten
 steps to hundreds: the update is still around $0.75\\,\eta$ at $t = 100$ and
 $0.29\\,\eta$ at $t = 1000$, because the uncorrected $\mathbf{v}_t$ fills on
 the slow $1/(1 - \beta_2) = 1000$ timescale. An uncorrected optimizer would

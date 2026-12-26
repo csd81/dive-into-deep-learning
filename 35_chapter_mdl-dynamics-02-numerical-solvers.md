@@ -169,7 +169,7 @@ to it after raising the order.
 
 Euler commits to the slope at the start of the step while the trajectory
 curves away from it. Runge--Kutta methods measure the slope at points inside
-the step and combine the measurements. [Figure: One step of size $h=1$ on $\dot x=x$ from $x=1$](#fig_mdl-dyn-solver-geometry)
+the step and combine the measurements. Figure: One step of size $h=1$ on $\dot x=x$ from $x=1$
 shows one step of size $h=1$ on $\dot x=x$ from $x=1$.
 
 ![One step of size $h=1$ on $\dot x=x$ from $x=1$. (a) Euler follows the starting slope and lands at $2$. (b) The midpoint method takes a half step only to measure the slope there, $1.5$, and lands at $2.5$. (c) RK4 measures four slopes, $1$, $1.5$, $1.75$ and $2.75$, averages them with weights $\tfrac16(1,2,2,1)$ and lands at $2.708$; the exact value is $e=2.718$.](img/mdl-dyn-solver-geometry.svg)
@@ -314,7 +314,7 @@ def rk4(f, x0, T, n):
 
 On log--log axes, $\textrm{error} \approx C h^p$ is a line of slope $p$, so
 the measured slopes should be $1$ and $4$. We test this on the spiral
-$\dot{\mathbf x}=\mathbf A\mathbf x$ of [Figure: An ODE as a velocity field](35_chapter_mdl-dynamics-01-notation.md#fig_mdl-dyn-ode-field), whose
+$\dot{\mathbf x}=\mathbf A\mathbf x$ of Figure: An ODE as a velocity field, whose
 eigenvalues are $-0.5\pm\mathrm i$. A point on it loses length at rate
 $\tfrac12$ while it turns at unit speed, so from $\mathbf x_0=(2,0)$ the exact
 state at $T=2$ is $e^{-1}(2\cos 2,\\,2\sin 2)=(-0.306,\\,0.669)$, of length
@@ -527,7 +527,7 @@ half-plane $\mathrm{Re}z\lt 0$: it makes every decaying mode decay,
 whatever the step (Dahlquist, 1963). Backward Euler is A-stable, since
 its region is everything outside the closed unit disc around $+1$.
 
-[Figure: Stability regions in the complex plane of $z = h\lambda$ for the test…](#fig_mdl-dyn-stability-regions) marks the examples. The opening's
+Figure: Stability regions in the complex plane of $z = h\lambda$ for the test… marks the examples. The opening's
 step $h=0.05$ on $\dot x=-50x$ is the point $z=-2.5$, outside Euler's disc,
 and $h=0.01$ is $z=-0.5$, inside. The spiral, with $\lambda=-0.5\pm\mathrm i$,
 gives $|1+z|^2=(1-h/2)^2+h^2$, which is below $1$ if and only if $h\lt 0.8$; at
@@ -612,7 +612,7 @@ first). Its gradient flow $\dot{\mathbf x}=-\mathbf H\mathbf x$ has a steep
 mode with rate $-10$ and a flat one with rate $-1$. From $(1,1)$ we take
 $100$ steps of size $\eta$ with three solvers. Forward Euler is gradient descent, with its ceiling at
 $2/10=0.2$. RK4 reads the gradient four times per step, and since its region
-reaches $-2.79$ on the real axis ([Figure: Stability regions in the complex plane of $z = h\lambda$ for the test…](#fig_mdl-dyn-stability-regions)),
+reaches $-2.79$ on the real axis (Figure: Stability regions in the complex plane of $z = h\lambda$ for the test…),
 its ceiling should be $0.279$. Backward Euler,
 $\mathbf x_{k+1}=(\mathbf I+\eta\mathbf H)^{-1}\mathbf x_k$, should have none.
 For each run the cell prints the factors by which one step multiplies the two
@@ -745,9 +745,9 @@ ill-conditioning is stiffness.
 
 1. <a id="ex_mdl-odes-solvers-rotating-modes" name="ex_mdl-odes-solvers-rotating-modes"></a>**Rotating modes.** ● The stiff example has real eigenvalues. A complex
    eigenvalue $\lambda$ enters through $z = h\lambda$, the coordinate of
-   [Figure: Stability regions in the complex plane of $z = h\lambda$ for the test…](#fig_mdl-dyn-stability-regions), and its imaginary part can decide
+   Figure: Stability regions in the complex plane of $z = h\lambda$ for the test…, and its imaginary part can decide
    whether a step is stable.
-    1. For the spiral field of [Figure: An ODE as a velocity field](35_chapter_mdl-dynamics-01-notation.md#fig_mdl-dyn-ode-field), with
+    1. For the spiral field of Figure: An ODE as a velocity field, with
        eigenvalues $-0.5 \pm \mathrm i$, the text found that forward Euler
        decays for $h \lt  0.8$. Find the largest such step for Heun's method
        from its stability function in [Eq. 38.2.4](#eq_mdl-ode-stability-function)

@@ -646,7 +646,7 @@ the score of the real pair up, and the sum pushes the scores of the noise
 pairs down. A pair now costs $1 + K = 6$ inner products instead of 17,997.
 
 We call each scored pair of a center word with a context or noise word a
-*slot*; [Figure: Skip-gram with negative sampling](#fig_lm_sgns_pmi) shows the six slots of one observed
+*slot*; Figure: Skip-gram with negative sampling shows the six slots of one observed
 pair. `sgns_loss` computes [Eq. 19.1.1](#eq_lm_sgns_loss) as a binary
 cross-entropy and reports it per slot. At the start, when every score is
 zero, a slot costs $\log 2 \approx 0.693$.
@@ -934,7 +934,7 @@ finite. The cell minimizes the expected loss over one free score per pair
 by L-BFGS in float64, once with noise by frequency and once with $\alpha =
 0.75$. In the first case each score should be the pmi of its pair minus
 $\log 5 \approx 1.609$, the matrix on the right of
-[Figure: Skip-gram with negative sampling](#fig_lm_sgns_pmi).
+Figure: Skip-gram with negative sampling.
 
 <a id="word-embeddings-toy-pmi" name="word-embeddings-toy-pmi"></a>
 
@@ -2612,7 +2612,7 @@ class PooledClassifier(nn.Module):
 
 The same encoder serves all three tasks of this section. Only the input and
 the head change ([Table: One encoder, three heads](#tab_lm_bert_heads) and
-[Figure: One pretrained encoder and three heads, each fine-tuned on its own…](#fig_lm_encoder_heads)).
+Figure: One pretrained encoder and three heads, each fine-tuned on its own…).
 
 One encoder, three heads. Every head starts with the dense layer, GELU and norm of the pretrained masked-token head.
 
@@ -7365,7 +7365,7 @@ $$
 
 vectors instead of $N$: the centroids, then the probed cells. What the index
 gives up is exactness: a neighbor just across the border of an unprobed
-cell is never seen (right of [Figure: Product quantization and the inverted file](#fig_lm_ivf_pq)). `kmeans` alternately
+cell is never seen (right of Figure: Product quantization and the inverted file). `kmeans` alternately
 assigns each vector to its nearest centroid and moves each centroid to the
 mean of its vectors (Lloyd's algorithm), starting from k-means++ seeds,
 which spread the first centroids apart. `IVFIndex` stores the vectors cell
@@ -7471,7 +7471,7 @@ byte per block at $K = 256$, and the reconstruction $\hat{\mathbf{x}}$
 concatenates the chosen centroids. $M$ codebooks of $K$ entries name $K^M$
 reconstructions; this product of small codebooks gives the method its name.
 
-The smallest case can be done by hand (left of [Figure: Product quantization and the inverted file](#fig_lm_ivf_pq)).
+The smallest case can be done by hand (left of Figure: Product quantization and the inverted file).
 Take $m = 4$, $M = 2$ and $K = 2$,
 with codebooks $\\{(1, 0), (0, 1)\\}$ for the first two coordinates and
 $\\{(1, 1), (-1, 0)\\}$ for the last two. For
@@ -8967,7 +8967,7 @@ different amounts of text under the two chunkings.
 
 ### The Pipeline and Its Measurements <a id="subsec_lm_rag_pipeline" name="subsec_lm_rag_pipeline"></a>
 
-A pipeline over this set has five stages ([Figure: The five stages of the retrieval-augmented generator, top to bottom…](#fig_lm_rag_stages)).
+A pipeline over this set has five stages (Figure: The five stages of the retrieval-augmented generator, top to bottom…).
 The query is the question, or a rewrite of it. First-stage retrieval and
 the optional reranking come from [Section 19.4](#sec_lm_retrieval): BM25 and dense
 rankings fused by reciprocal ranks, then perhaps reordered by a
@@ -10605,7 +10605,7 @@ The order matters more than the names: the first question that holds
 decides, so every wrong answer gets exactly one class. The names, in turn,
 describe what the answer did, not why; *ignored* says that the fact was
 there and did not make it into the answer, which is all the rule can see.
-[Figure: The five stages of the retrieval-augmented generator, top to bottom…](#fig_lm_rag_stages) places each class beside its stage.
+Figure: The five stages of the retrieval-augmented generator, top to bottom… places each class beside its stage.
 
 <a id="rag-failures-failures-by-stage-1" name="rag-failures-failures-by-stage-1"></a>
 

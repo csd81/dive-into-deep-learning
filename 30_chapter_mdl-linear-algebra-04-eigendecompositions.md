@@ -106,7 +106,7 @@ to be complex, a case we take up in [Complex Eigenvalues](#subsec_mdl-complex-ro
 
 It is tempting to confuse eigenvectors with the axes of the ellipse produced
 when an invertible $2\times2$ matrix acts on the unit circle.
-[Figure: The unit circle (dashed) and its image (blue)](#fig_mdl-la-eig-ellipse) shows why the two concepts are distinct. For
+Figure: The unit circle (dashed) and its image (blue) shows why the two concepts are distinct. For
 the symmetric matrix $\mathbf S$, the eigenvectors do lie along the ellipse
 axes. For the upper-triangular matrix
 $\left(\begin{smallmatrix}1&1\\\\0&2\end{smallmatrix}\right)$, however, they do
@@ -283,7 +283,7 @@ it has dropped to $6\times10^{-7}$, and after 50 clicks it is below $10^{-30}$.
 As a sanity check, setting $k=3$ gives
 $(\tfrac13+\tfrac1{96},\ \tfrac23-\tfrac1{96})=(0.34375,0.65625)$, matching
 the third iterate we computed at the start.
-[Figure: The surfer's distributions $\mathbf p_k$ slide along $x+y=1$ toward…](#fig_mdl-la-markov-iterates) illustrates the geometry: because the
+Figure: The surfer's distributions $\mathbf p_k$ slide along $x+y=1$ toward… illustrates the geometry: because the
 entries of every $\mathbf p_k$ sum to one, the iterates slide along the line
 $x+y=1$ toward the point where the eigenvector of $\lambda=1$ intersects it.
 
@@ -530,7 +530,7 @@ $\left(\begin{smallmatrix}0&1\\\\0&0\end{smallmatrix}\right)\mathbf v=\mathbf 0$
 which forces $v_2=0$. The eigenspace is only the line spanned by $(1,0)$, so
 the geometric multiplicity is $1$. There is no eigenbasis, and the shear is not
 diagonalizable. Any matrix with $g(\lambda)\lt a(\lambda)$ for some eigenvalue is
-called *defective*. [Figure: The defective shear acting on the plane](#fig_mdl-la-defective-shear) makes the shortage
+called *defective*. Figure: The defective shear acting on the plane makes the shortage
 visible: the shear slides every horizontal line sideways in proportion to its
 height, leaving the horizontal axis as the sole line through the origin that
 keeps its direction. (By contrast, a diagonalizable $2\times2$ matrix with a
@@ -874,7 +874,7 @@ eigenvectors with the coordinate axes—a pure rotation, possibly combined with
 a reflection (for $\mathbf S$ above, $\det\mathbf V=-1$). Next,
 $\boldsymbol\Lambda$ stretches each coordinate axis by its eigenvalue. Finally,
 $\mathbf V$ turns the axes back. This proves what the left panel of
-[Figure: The unit circle (dashed) and its image (blue)](#fig_mdl-la-eig-ellipse) illustrated for $\mathbf S$, now for every
+Figure: The unit circle (dashed) and its image (blue) illustrated for $\mathbf S$, now for every
 symmetric matrix.
 
 Every matrix $\mathbf A$, rectangular or square, produces a symmetric matrix
@@ -977,7 +977,7 @@ transforms independent standard Gaussian samples $\mathbf z$ into samples
 $\mathbf L\mathbf z$ with covariance $\mathbf L\mathbf L^\top=\mathbf A$.
 
 Geometrically, the signs of the eigenvalues govern the shape of the surface
-$z=\mathbf{x}^\top\mathbf{A}\mathbf{x}$ ([Figure: The quadratic-form surface $z=\mathbf{x}^\top\mathbf{A}\mathbf{x}$…](#fig_mdl-la-psd)): a bowl when
+$z=\mathbf{x}^\top\mathbf{A}\mathbf{x}$ (Figure: The quadratic-form surface $z=\mathbf{x}^\top\mathbf{A}\mathbf{x}$…): a bowl when
 all eigenvalues are positive, a trough that is flat along any zero-eigenvalue
 direction, and a saddle when signs are mixed.
 

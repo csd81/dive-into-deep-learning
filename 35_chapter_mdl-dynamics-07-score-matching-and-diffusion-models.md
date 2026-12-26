@@ -269,7 +269,7 @@ that follow the definition of the Gaussian path in
 >
 > The flow-matching papers cited in this section, and their code, run time the
 > other way, from noise at $0$ to data at $1$
-> ([Figure: One clock and the papers' clock](#fig_mdl-dyn-time-conventions)). To compare a formula with theirs,
+> (Figure: One clock and the papers' clock). To compare a formula with theirs,
 > substitute $1 - t$ for their $t$, read their noise $\mathbf{x}_0$ as our
 > $\boldsymbol{\epsilon}$ and their data $\mathbf{x}_1$ as our
 > $\mathbf{x}_0$, and flip the sign of every velocity.
@@ -648,7 +648,7 @@ targets, weighted by how plausible each is from $x$, at the speed that
 arrives on time. At $(t, x) = (0.5, 0.5)$ the velocity is $-2.86$; at
 $(0.7, -1)$ it is $0.97$.
 Three properties can be read off [Eq. 38.7.6](#eq_mdl-two-point-velocity), and
-[Figure: Two data points at $\pm 2$ and standard Gaussian noise with…](#fig_mdl-dyn-two-point-flow) draws the first two.
+Figure: Two data points at $\pm 2$ and standard Gaussian noise with… draws the first two.
 
 * **At $t = 1$ the field is $u_1(x) = x$.** The noise sample carries no
   information about its target, so the posterior mean is the data mean $0$.
@@ -782,7 +782,7 @@ $\mathbb{E}\\,\varphi(\mathbf{x}_t)$ of a smooth test function $\varphi$
 
 Why does the flow bend? Two segments that cross at $(\mathbf{x}, t)$ feed
 the posterior mean [Eq. 38.7.2](#eq_mdl-marginal-velocity) two different
-directions ([Figure: Three data–noise pairs in one dimension joined by straight segments…](#fig_mdl-dyn-fm-paths)). A function has one value at
+directions (Figure: Three data–noise pairs in one dimension joined by straight segments…). A function has one value at
 each point, so the field averages them. An ODE whose field is Lipschitz in
 $\mathbf{x}$ has exactly one trajectory through each point
 ([Existence and Uniqueness](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-ode-existence-uniqueness)), so two trajectories of the
@@ -1269,10 +1269,10 @@ $$
 The distance separates the cost of shifting the mean from the cost of
 stretching the width. Between $\mathcal{N}(0, 4)$ and $\mathcal{N}(0, 1)$ it
 is $1$, against $5$ for independent pairs (panels (a) and (b) of
-[Figure: Three ways to move a Gaussian](#fig_mdl-dyn-couplings-energy)): the independent pairing spends four
+Figure: Three ways to move a Gaussian): the independent pairing spends four
 fifths of its cost moving mass past other mass.
 
-This explains where the trajectories of [Figure: Three data–noise pairs in one dimension joined by straight segments…](#fig_mdl-dyn-fm-paths) end.
+This explains where the trajectories of Figure: Three data–noise pairs in one dimension joined by straight segments… end.
 In one dimension the trajectories of a flow cannot cross, so a flow preserves
 order, and the order-preserving pairing is the optimal one. On a line, one
 round of reflow therefore reaches optimal transport
@@ -1286,7 +1286,7 @@ trajectories cross, and the cloud ends where it started, so
 $W_2^2(p_0, p_1) = 0$. Yet every particle moves, at speed
 $\tfrac{\pi}{2}\\|\mathbf{x}\\|$. It is a carousel: everyone travels, and the
 crowd as a whole goes nowhere (panel (c) of
-[Figure: Three ways to move a Gaussian](#fig_mdl-dyn-couplings-energy)).
+Figure: Three ways to move a Gaussian).
 
 Straightening the arcs does not cure this. Pair each $\mathbf{x}_0$ with its
 quarter turn $\mathbf{R}\mathbf{x}_0$ and join the two by a segment. The

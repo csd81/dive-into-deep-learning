@@ -100,7 +100,7 @@ can be: point masses at $x_0 = 2$ and at $x_0 = -2$.
 
 <a id="fig_mdl-dyn-sde-paths" name="fig_mdl-dyn-sde-paths"></a>
 
-[Figure: One failure, one usable process and the one we use, from the two…](#fig_mdl-dyn-sde-paths) draws the three. Only the first fails
+Figure: One failure, one usable process and the one we use, from the two… draws the three. Only the first fails
 outright. The second is usable, and is in use. Once its variance $2t$ is far
 larger than that of the data, the start hardly matters. Processes of this
 kind are called *variance-exploding*, because without a limiting law they
@@ -171,7 +171,7 @@ The limit process is called **Brownian motion** or the **Wiener process**
 That a process with these properties exists is Wiener's theorem, and that the
 rescaled walks converge to it is Donsker's theorem; we take both as given.
 The process spreads with standard deviation $\sqrt{t}$ forever
-([Figure: One coin-flip walk of $1000$ steps $\pm\sqrt{0.001}$, viewed on…](#fig_mdl-dyn-brownian-paths)), and its increments have the form
+(Figure: One coin-flip walk of $1000$ steps $\pm\sqrt{0.001}$, viewed on…), and its increments have the form
 
 $$
 \Delta W \\;=\\; W_{t + \Delta t} - W_t \\;=\\; \sqrt{\Delta t}\\;\xi,
@@ -227,7 +227,7 @@ The increment form [Eq. 38.4.2](#eq_mdl-sde-increment) is also a simulation reci
 take cumulative sums of $\sqrt{\Delta t}\\,\xi$ steps. We generate $20{,}000$
 paths on $[0, 1]$ in $500$ steps and put a question to them. At any one time
 $W_t \sim \mathcal{N}(0, t)$, so $95.4\\%$ of the paths lie inside
-$\pm 2\sqrt{t}$, the outer envelope of [Figure: One coin-flip walk of $1000$ steps $\pm\sqrt{0.001}$, viewed on…](#fig_mdl-dyn-brownian-paths).
+$\pm 2\sqrt{t}$, the outer envelope of Figure: One coin-flip walk of $1000$ steps $\pm\sqrt{0.001}$, viewed on….
 What fraction stays inside the envelope at all times? It is worth a guess
 before running the cell.
 
@@ -284,7 +284,7 @@ $$
 as the mesh shrinks: a smooth increment squared is of order $\Delta t^2$. A
 Brownian increment squared is of order $\Delta t$, since
 $\mathbb{E}[(\Delta W_i)^2] = \Delta t_i$, and these add up to $t$ however
-fine the mesh ([Figure: Running sums of squared increments along one Brownian path for meshes…](#fig_mdl-dyn-qv-convergence)). The sum is random, but
+fine the mesh (Figure: Running sums of squared increments along one Brownian path for meshes…). The sum is random, but
 its fluctuations vanish in the limit.
 
 **Proposition (quadratic variation of Brownian motion).** *As the mesh
@@ -548,7 +548,7 @@ velocity, and the **diffusion** coefficient $g$ sets the rate $g^2$ at which
 variance is pumped in. With $g \equiv 0$ the equation is the ODE of
 [Section 38.1](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers), and with $f \equiv 0$ and a constant $g$ it
 is the noise-only process $X_t = X_0 + g\\,W_t$ of
-[Figure: One failure, one usable process and the one we use, from the two…](#fig_mdl-dyn-sde-paths).
+Figure: One failure, one usable process and the one we use, from the two….
 
 What is a solution? For an ODE it is one curve. Here it is one curve for
 each Brownian path. If $f$ and $g$ are Lipschitz in $x$ and grow at most
@@ -559,7 +559,7 @@ The proof is a stochastic version of the Picard iteration of
 [Existence and Uniqueness](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-ode-existence-uniqueness), with the isometry in place of the
 integral bound. All the randomness therefore sits in $W$. Running the
 equation many times from the same start with fresh noise gives a cloud of
-paths like those of [Figure: One failure, one usable process and the one we use, from the two…](#fig_mdl-dyn-sde-paths), and what a generative
+paths like those of Figure: One failure, one usable process and the one we use, from the two…, and what a generative
 model cares about is the law of the cloud at each time.
 
 One distinction will matter when we simulate. Noise is **additive** if its
@@ -596,7 +596,7 @@ away.
 
 With $x = 0.7$ and $\Delta t = 0.25$ the step lands at $0.2$ or $1.2$, where
 $\phi$ is $0.04$ or $1.44$. The average $0.74$ lies above $\phi(0.7) = 0.49$
-by $0.25 = \Delta t$ ([Figure: The Itô correction as Jensen's gap](#fig_mdl-dyn-ito-jensen)). A convex function
+by $0.25 = \Delta t$ (Figure: The Itô correction as Jensen's gap). A convex function
 gains from symmetric noise, and because a squared Brownian increment is of
 order $dt$, the gain per unit time, $\tfrac12\phi''$, does not vanish in
 the limit.
@@ -751,7 +751,7 @@ with noise of constant amplitude $g$ added. Its authors wrote it for the
 velocity of a particle that is kicked by molecules and slowed by friction.
 The drift
 pulls excursions back toward zero at rate $\theta$, and the noise keeps
-producing new ones ([Figure: Mean reversion](#fig_mdl-dyn-ou-mean-reversion)). The recurrence
+producing new ones (Figure: Mean reversion). The recurrence
 of the opening is this process with $\theta = 1$ and $g = \sqrt{2}$, advanced
 on a grid with step $h = 0.01$ by freezing the drift over each step: one step
 multiplies by $1 - \theta h = 0.99$ and adds noise of standard deviation
@@ -1116,7 +1116,7 @@ at the final time. Strong accuracy matters when paths are coupled across
 resolutions, as in multilevel Monte Carlo, which makes most of its estimate
 on cheap coarse paths and corrects it with a few expensive fine ones
 (Exercise [Multilevel Monte Carlo](#ex_mdl-sdes-multilevel-monte-carlo)).
-[Figure: Strong versus weak convergence of Euler--Maruyama on the running…](#fig_mdl-dyn-strong-weak) shows the two notions side by side.
+Figure: Strong versus weak convergence of Euler--Maruyama on the running… shows the two notions side by side.
 
 ![Strong versus weak convergence of Euler--Maruyama on the running example from $X_0=2$ on $[0,1]$. Left: one coarse path ($16$ steps, orange) against a fine reference ($4096$ steps, blue) driven by the same Brownian increments; the strip below magnifies their gap at the coarse grid times, which is what the strong error measures. Right: the terminal histograms of $20{,}000$ paths at the two step sizes nearly match each other and the exact law (black), although at $16$ steps the variance is about $4\\%$ too large.](img/mdl-dyn-strong-weak.svg)
 

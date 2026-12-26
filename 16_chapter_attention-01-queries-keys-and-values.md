@@ -84,7 +84,7 @@ output
 
 $$\mathbf{o} = 0.67\\,(1, 3) + 0.24\\,(0, 0) + 0.09\\,(4, 1) \approx (1.0, 2.1).$$
 
-Notice two properties illustrated in [Figure: Soft lookup of the query $\mathbf{q} = (1, 1)$ in three key--value…](#fig_qkv). First, even though
+Notice two properties illustrated in Figure: Soft lookup of the query $\mathbf{q} = (1, 1)$ in three key--value…. First, even though
 $\mathbf{k}_1$ matches $\mathbf{q}$ exactly, it receives only two-thirds of
 the weight; scaling the scores by a factor of $10$ (to $0, -10, -20$)
 concentrates $99.995\\%$ of the weight on $\mathbf{k}_1$. Thus the magnitude
@@ -679,7 +679,7 @@ def causal_mask(num_queries, num_keys=None, device=None):  #@save
 
 When multiple constraints apply simultaneously, a pair is valid only if every
 constraint permits it, so boolean masks compose via logical AND (`&`) under
-broadcasting ([Figure: Masks compose by logical AND](#fig_mask-algebra)).
+broadcasting (Figure: Masks compose by logical AND).
 
 ![Masks compose by logical AND. For a sequence of length 6 with valid length 3, the padding mask stores one row of keys, which broadcasting repeats for every query (faint); the causal mask is a lower triangle; their AND allows a pair only if both do. Rows are queries, columns are keys, and filled entries are allowed.](img/mdl-attention-mask-algebra.svg)
 
@@ -731,7 +731,7 @@ Stacking $n$ queries into $\mathbf{Q} \in \mathbb{R}^{n \times d}$, $m$ keys
 into $\mathbf{K} \in \mathbb{R}^{m \times d}$, and $m$ values into
 $\mathbf{V} \in \mathbb{R}^{m \times d_v}$ expresses scaled dot-product
 attention as two matrix multiplications and a row-wise softmax
-([Figure: Shapes in scaled dot-product attention](#fig_attention-shapes)):
+(Figure: Shapes in scaled dot-product attention):
 
 $$\mathrm{softmax}\left(\frac{\mathbf{Q} \mathbf{K}^\top}{\sqrt{d}}\right) \mathbf{V} \in \mathbb{R}^{n \times d_v}.$$
 
@@ -1177,7 +1177,7 @@ For *gave*, the query $(1, 1)$ has dot product $2$ with each noun's key
 $(1, 1)$ and $0$ with *gave* and *"the"*. Dividing by $\sqrt{2}$ gives scaled
 scores $1.41$ on each noun and $0$ elsewhere, which softmax converts into
 weights $e^{1.41}/(3e^{1.41} + 2) \approx 0.29$ per noun and $0.07$ on *gave*
-and *"the"* ([Figure: One head of self-attention on "Alice gave Bob the book", with the…](#fig_self-attention)).
+and *"the"* (Figure: One head of self-attention on "Alice gave Bob the book", with the…).
 
 ![One head of self-attention on "Alice gave Bob the book", with the hand-set maps of the code above ($d_h = 2$). Every token emits a query, a key, and a value. The query of *gave*, $(1, 1)$, is scored against every key by $\mathbf{q} \cdot \mathbf{k}/\sqrt{2}$; the softmax turns the scores $1.41$ and $0$ into weights $0.29$ and $0.07$; the output of *gave* is the weighted sum of the values, which mark the five words.](img/mdl-attention-self-attention.svg)
 
@@ -1263,7 +1263,7 @@ dimension* (room) to hold all $2d_v$ retrieved coordinates (Exercise
 \approx 0.707$ root-mean-square relative error bound for one head, and show
 that two heads with distinct weightings—even soft ones such as $(0.88, 0.12)$
 and $(0.12, 0.88)$—allow a linear readout to invert the $2 \times 2$ mixing
-matrix up to floating-point precision ([Figure: One weighting per query against two](#fig_one-head-averages)).
+matrix up to floating-point precision (Figure: One weighting per query against two).
 
 <a id="multihead-attention-one-head-must-average-1" name="multihead-attention-one-head-must-average-1"></a>
 
@@ -1309,7 +1309,7 @@ $$
 <a id="eq_multihead-head" name="eq_multihead-head"></a>
 
 and concatenates their outputs before applying a final linear projection
-$\mathbf{W}_o \in \mathbb{R}^{H d_h \times d}$ ([Figure: Multi-head attention](#fig_multi-head-attention)):
+$\mathbf{W}_o \in \mathbb{R}^{H d_h \times d}$ (Figure: Multi-head attention):
 
 $$
 [\mathbf{Z}_1, \ldots, \mathbf{Z}_H]\\, \mathbf{W}_o \in \mathbb{R}^{n \times d}.
@@ -1352,7 +1352,7 @@ standard.
 
 #### Comparison with Convolution and Recurrence <a id="comparison-with-convolution-and-recurrence" name="comparison-with-convolution-and-recurrence"></a>
 
-[Figure: Sequence-layer connectivity for five tokens](#fig_cnn-rnn-self-attention) and [Table: Per-layer cost of mapping $n$ tokens of dimension $d$ to $n$ tokens…](#tab_cnn-rnn-attn) compare
+Figure: Sequence-layer connectivity for five tokens and [Table: Per-layer cost of mapping $n$ tokens of dimension $d$ to $n$ tokens…](#tab_cnn-rnn-attn) compare
 1D convolution ([Chapter 6](11_chapter_convolutional-neural-networks.md#chap_cnn)), recurrence ([Section 8.4](13_chapter_recurrent-neural-networks.md#sec_rnn)), and
 self-attention as sequence-to-sequence layers over $n$ tokens of width $d$.
 
@@ -1381,7 +1381,7 @@ cost once $n \gt  2d$ ($n \gt  1{,}536$ for GPT-2 small).
 In `MultiHeadAttention`, a single linear layer computes all $H$ head
 projections at once, and `split_heads` reshapes `(batch, length, H * d_h)`
 into `(batch, H, length, d_h)` so that `DotProductAttention` executes all
-heads in one batched operation ([Figure: Heads as slices of one projection](#fig_head-split)). Projections omit
+heads in one batched operation (Figure: Heads as slices of one projection). Projections omit
 additive biases by default (`bias=False`), following modern transformer
 conventions. The parameter `num_kv_heads` supports key--value head sharing
 ([Shared Keys and Values](#subsec_kv-head-sharing)).
@@ -1432,7 +1432,7 @@ class MultiHeadAttention(nn.Module):  #@save
 
 <a id="fig_head-split" name="fig_head-split"></a>
 
-The two reshape-and-transpose helpers `split_heads` and `merge_heads` ([Figure: Heads as slices of one projection](#fig_head-split)) fold the last dimension $H d_h$ into an explicit head axis `(batch, num_heads, length, width)` before attention and re-concatenate the $H$ head outputs afterward:
+The two reshape-and-transpose helpers `split_heads` and `merge_heads` (Figure: Heads as slices of one projection) fold the last dimension $H d_h$ into an explicit head axis `(batch, num_heads, length, width)` before attention and re-concatenate the $H$ head outputs afterward:
 
 <a id="multihead-attention-implementation-2" name="multihead-attention-implementation-2"></a>
 

@@ -25,7 +25,7 @@ $f(\mathbb{E}[Z]) = f(1) = 1$, whereas averaging $f$ over the outcomes gives
 $\mathbb{E}[f(Z)] = \tfrac12 \cdot 0 + \tfrac12 \cdot 4 = 2$. The gap of $1$ is
 simply the variance of $Z$; in fact, for $f(x) = x^2$ the difference
 $\mathbb{E}[Z^2] - (\mathbb{E}[Z])^2$ is always the variance. Look back at
-[Figure: Two equivalent conditions](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#fig_mdl-opt-chord-above-graph)(a): the chord inequality is making this
+Figure: Two equivalent conditions(a): the chord inequality is making this
 exact comparison for a two-point distribution with weights $\theta$ and
 $1 - \theta$, and the gap $\theta(1-\theta)(x - y)^2$ we computed earlier for
 $x^2$ is that distribution's variance.
@@ -638,7 +638,7 @@ many global minimizers exist.
 
 Consider $f(a, b) = (ab - 1)^2$: a linear model with two scalar weights stacked
 in sequence under a squared loss—the simplest possible "deep" network. As
-[Figure: The two-weight model $(ab-1)^2$](#fig_mdl-opt-factored-model) shows, its global minimizers form the
+Figure: The two-weight model $(ab-1)^2$ shows, its global minimizers form the
 hyperbola $\\{ab = 1\\}$. We proved in [Consequences of Convexity](#subsec_mdl-why-convexity-matters)
 that the minimizer set of any convex function must be convex, yet a hyperbola
 is manifestly not convex: the midpoint of the two minimizers $(1, 1)$ and

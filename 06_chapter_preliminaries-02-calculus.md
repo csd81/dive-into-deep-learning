@@ -4,7 +4,7 @@ Part 2 of 2 of [Preliminaries](06_chapter_preliminaries.md).
 
 ## Calculus <a id="sec_calculus" name="sec_calculus"></a>
 
-In Ancient Greece, Archimedes calculated the area of a circle by inscribing regular polygons with increasing numbers of sides $n \to \infty$ ([Figure: Regular polygons with 4, 5, 6, and 8 sides inscribed in a circle](#fig_circle_area)): as the triangles become thinner, their height approaches $r$ and their combined bases approach the circumference $2\pi r$, giving area $\frac{1}{2} r (2\pi r) = \pi r^2$. Approximating curved quantities by simple linear pieces in the limit of small steps lies at the root of both integral calculus and *differential calculus*.
+In Ancient Greece, Archimedes calculated the area of a circle by inscribing regular polygons with increasing numbers of sides $n \to \infty$ (Figure: Regular polygons with 4, 5, 6, and 8 sides inscribed in a circle): as the triangles become thinner, their height approaches $r$ and their combined bases approach the circumference $2\pi r$, giving area $\frac{1}{2} r (2\pi r) = \pi r^2$. Approximating curved quantities by simple linear pieces in the limit of small steps lies at the root of both integral calculus and *differential calculus*.
 
 ![Regular polygons with 4, 5, 6, and 8 sides inscribed in a circle. As the number of sides grows, the area of the polygon approaches the area of the circle.](img/polygon-circle.svg)
 
@@ -59,13 +59,13 @@ $$f'(x) = \lim_{h \rightarrow 0} \frac{f(x+h) - f(x)}{h}.$$
 
 <a id="eq_derivative" name="eq_derivative"></a>
 
-Geometrically, the difference quotient is the slope of the *secant line* through $P = (x, f(x))$ and $Q = (x+h, f(x+h))$; as $h \to 0$, the secant rotates into the *tangent line* at $P$ with slope $f'(x)$ ([Figure: The difference quotient $(f(x+h)-f(x))/h$ is the slope of the secant…](#fig_calc_secant_tangent)).
+Geometrically, the difference quotient is the slope of the *secant line* through $P = (x, f(x))$ and $Q = (x+h, f(x+h))$; as $h \to 0$, the secant rotates into the *tangent line* at $P$ with slope $f'(x)$ (Figure: The difference quotient $(f(x+h)-f(x))/h$ is the slope of the secant…).
 
 ![The difference quotient $(f(x+h)-f(x))/h$ is the slope of the secant through $P$ and $Q$. As $h \to 0$, $Q$ slides toward $P$ and the secant turns into the tangent at $P$, whose slope is $f'(x)$.](img/calculus-secant-tangent.svg)
 
 <a id="fig_calc_secant_tangent" name="fig_calc_secant_tangent"></a>
 
-Not every function is differentiable everywhere: $|x|$ has a corner at $x = 0$ (slope $-1$ from the left, $+1$ from the right). Even worse, discrete classification accuracy is flat ($f'(x) = 0$) almost everywhere and jumps discontinuously where a prediction flips, providing no gradient signal. That is why classifiers are trained by minimizing smooth surrogate losses such as cross-entropy ([Figure: The 0--1 error ($1$ for a wrong prediction, $0$ for a correct one)…](#fig_calc_surrogate)).
+Not every function is differentiable everywhere: $|x|$ has a corner at $x = 0$ (slope $-1$ from the left, $+1$ from the right). Even worse, discrete classification accuracy is flat ($f'(x) = 0$) almost everywhere and jumps discontinuously where a prediction flips, providing no gradient signal. That is why classifiers are trained by minimizing smooth surrogate losses such as cross-entropy (Figure: The 0--1 error ($1$ for a wrong prediction, $0$ for a correct one)…).
 
 ![The 0--1 error ($1$ for a wrong prediction, $0$ for a correct one) and a smooth surrogate loss, plotted against a score $z$ that is positive when the classifier is right. The 0--1 error is flat on either side of its jump, so its slope says nothing. The surrogate slopes downward everywhere and tells the parameters which way to move.](img/calculus-surrogate-loss.svg)
 
@@ -91,7 +91,7 @@ $$
 \end{aligned}
 $$
 
-[Figure: The product rule as the area of a rectangle](#fig_calc_product_rule) illustrates the product rule geometrically via the area of a $f(x) \times g(x)$ rectangle (full proofs appear in [Section 34.1](31_chapter_mdl-calculus-01-single-variable-calculus.md#sec_mdl-single_variable_calculus)). Applying these rules to $L(w) = 3w^2 - 4w + 2$ immediately gives $L'(w) = 6w - 4$, so $L'(1) = 2$.
+Figure: The product rule as the area of a rectangle illustrates the product rule geometrically via the area of a $f(x) \times g(x)$ rectangle (full proofs appear in [Section 34.1](31_chapter_mdl-calculus-01-single-variable-calculus.md#sec_mdl-single_variable_calculus)). Applying these rules to $L(w) = 3w^2 - 4w + 2$ immediately gives $L'(w) = 6w - 4$, so $L'(1) = 2$.
 
 ![The product rule as the area of a rectangle. When $x$ grows by $h$, the sides $f(x)$ and $g(x)$ grow by about $f'(x) h$ and $g'(x) h$, and the area grows by two thin strips and a corner of area $f'(x) g'(x) h^2$, which is negligible for small $h$.](img/calculus-product-rule.svg)
 
@@ -129,7 +129,7 @@ For a multivariate function $y = f(x_1, \ldots, x_n)$, the *partial derivative* 
 
 $$\frac{\partial f}{\partial x_i} = \lim_{h \rightarrow 0} \frac{f(x_1, \ldots, x_i + h, \ldots, x_n) - f(x_1, \ldots, x_i, \ldots, x_n)}{h}.$$
 
-At $(w_1, w_2) = (1, 0)$, holding $w_2 = 0$ fixed gives $L(w_1, 0) = 3w_1^2 - 4w_1 + 2$, so $\frac{\partial L}{\partial w_1}(1, 0) = 2$; holding $w_1 = 1$ fixed gives $L(1, w_2) = 5w_2^2 + 4w_2 + 1$, with derivative $10w_2 + 4$, so $\frac{\partial L}{\partial w_2}(1, 0) = 4$ ([Figure: The loss $L(w_1, w_2)$ of the line model near $\mathbf{w} = (1, 0)$…](#fig_calc_partial_slices)).
+At $(w_1, w_2) = (1, 0)$, holding $w_2 = 0$ fixed gives $L(w_1, 0) = 3w_1^2 - 4w_1 + 2$, so $\frac{\partial L}{\partial w_1}(1, 0) = 2$; holding $w_1 = 1$ fixed gives $L(1, w_2) = 5w_2^2 + 4w_2 + 1$, with derivative $10w_2 + 4$, so $\frac{\partial L}{\partial w_2}(1, 0) = 4$ (Figure: The loss $L(w_1, w_2)$ of the line model near $\mathbf{w} = (1, 0)$…).
 
 ![The loss $L(w_1, w_2)$ of the line model near $\mathbf{w} = (1, 0)$ (black dot). Holding $w_2 = 0$ cuts out the orange curve, the loss of the constant model; holding $w_1 = 1$ cuts out the green curve. Their tangents at the dot (dashed) have slopes $\partial L / \partial w_1 = 2$ and $\partial L / \partial w_2 = 4$.](img/calculus-partial-slices.svg)
 
@@ -217,13 +217,13 @@ $$f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x})^\top \
 
 <a id="eq_calculus-linear" name="eq_calculus-linear"></a>
 
-For a step $\mathbf{h} = t\mathbf{d}$ of length $t \gt  0$ along unit vector $\mathbf{d}$ ($\\|\mathbf{d}\\|_2 = 1$), [Eq. 1.3.4](06_chapter_preliminaries-01-data-manipulation.md#eq_dot_cos) gives $f(\mathbf{x} + t\mathbf{d}) - f(\mathbf{x}) \approx t\\,\\|\nabla f(\mathbf{x})\\|\cos\theta$. Thus $\nabla f(\mathbf{x})$ points in the direction of *steepest ascent* ($\theta = 0^\circ$), $-\nabla f(\mathbf{x})$ points in the direction of *steepest descent* ($\theta = 180^\circ$), and $\nabla f(\mathbf{x})$ is perpendicular to the level set passing through $\mathbf{x}$ ($\theta = 90^\circ$) ([Figure: Level sets of the loss $L(w_1, w_2)$ of the line model](#fig_calc_gradient_field)).
+For a step $\mathbf{h} = t\mathbf{d}$ of length $t \gt  0$ along unit vector $\mathbf{d}$ ($\\|\mathbf{d}\\|_2 = 1$), [Eq. 1.3.4](06_chapter_preliminaries-01-data-manipulation.md#eq_dot_cos) gives $f(\mathbf{x} + t\mathbf{d}) - f(\mathbf{x}) \approx t\\,\\|\nabla f(\mathbf{x})\\|\cos\theta$. Thus $\nabla f(\mathbf{x})$ points in the direction of *steepest ascent* ($\theta = 0^\circ$), $-\nabla f(\mathbf{x})$ points in the direction of *steepest descent* ($\theta = 180^\circ$), and $\nabla f(\mathbf{x})$ is perpendicular to the level set passing through $\mathbf{x}$ ($\theta = 90^\circ$) (Figure: Level sets of the loss $L(w_1, w_2)$ of the line model).
 
 ![Level sets of the loss $L(w_1, w_2)$ of the line model. The gradients (red) are perpendicular to the level set through their base points and point uphill. From $\mathbf{w} = (1, 0)$ (black dot), gradient descent with $\eta = 0.1$ (orange) starts along $-\nabla L$, which does not point at the minimum, and zigzags toward it.](img/calculus-gradient-field.svg)
 
 <a id="fig_calc_gradient_field" name="fig_calc_gradient_field"></a>
 
-This motivates *gradient descent*, $\mathbf{w} \leftarrow \mathbf{w} - \eta \nabla L(\mathbf{w})$: from $\mathbf{w} = (1, 0)$ with learning rate $\eta = 0.1$, one step moves to $(1, 0) - 0.1(2, 4) = (0.8, -0.4)$, cutting the loss from $1.0$ to $0.4$. Why does steepest descent zigzag across the valley in [Figure: Level sets of the loss $L(w_1, w_2)$ of the line model](#fig_calc_gradient_field) instead of pointing straight at the global minimum $\mathbf{w}^\ast = (7/6, -1/2)$? Because "steepest" is measured per unit of Euclidean step length $\\|\mathbf{h}\\|_2$, which depends on the units of each coordinate: stretching one feature axis flattens its contours and tilts $-\nabla L$ away from the minimum, which is why standardizing features ([Section 1.2](06_chapter_preliminaries-01-data-manipulation.md#sec_pandas)) and preconditioning curvature ([Chapter 9](15_chapter_optimization.md#chap_optimization)) matter so much in practice.
+This motivates *gradient descent*, $\mathbf{w} \leftarrow \mathbf{w} - \eta \nabla L(\mathbf{w})$: from $\mathbf{w} = (1, 0)$ with learning rate $\eta = 0.1$, one step moves to $(1, 0) - 0.1(2, 4) = (0.8, -0.4)$, cutting the loss from $1.0$ to $0.4$. Why does steepest descent zigzag across the valley in Figure: Level sets of the loss $L(w_1, w_2)$ of the line model instead of pointing straight at the global minimum $\mathbf{w}^\ast = (7/6, -1/2)$? Because "steepest" is measured per unit of Euclidean step length $\\|\mathbf{h}\\|_2$, which depends on the units of each coordinate: stretching one feature axis flattens its contours and tilts $-\nabla L$ away from the minimum, which is why standardizing features ([Section 1.2](06_chapter_preliminaries-01-data-manipulation.md#sec_pandas)) and preconditioning curvature ([Chapter 9](15_chapter_optimization.md#chap_optimization)) matter so much in practice.
 
 #### Matrix Calculus Identities <a id="matrix-calculus-identities" name="matrix-calculus-identities"></a>
 
@@ -257,7 +257,7 @@ $$\frac{\partial z}{\partial x_i} = \sum_{j=1}^m \frac{\partial z}{\partial u_j}
 
 where $\mathbf{J} \in \mathbb{R}^{m \times n}$ is the *Jacobian matrix* of $\mathbf{u}$ with respect to $\mathbf{x}$, with entries $J_{ji} = \frac{\partial u_j}{\partial x_i}$. For an affine map $\mathbf{u} = \mathbf{A}\mathbf{x} - \mathbf{y}$, the Jacobian is simply $\mathbf{J} = \mathbf{A}$.
 
-A small case is worth working by hand. Let $z = u^2 + v$ with $u = x_1 x_2$ and $v = x_2^2$, evaluated at $(x_1, x_2) = (1, 2)$. The input $x_2$ reaches $z$ along two paths, one through $u$ and one through $v$ ([Figure: The chain rule for $z = u^2 + v$ with $u = x_1 x_2$ and $v = x_2^2$…](#fig_calc_chain_paths)). Each path contributes the product of its local derivatives, and the two contributions add: $\partial z / \partial x_2 = 4 \cdot 1 + 1 \cdot 4 = 8$.
+A small case is worth working by hand. Let $z = u^2 + v$ with $u = x_1 x_2$ and $v = x_2^2$, evaluated at $(x_1, x_2) = (1, 2)$. The input $x_2$ reaches $z$ along two paths, one through $u$ and one through $v$ (Figure: The chain rule for $z = u^2 + v$ with $u = x_1 x_2$ and $v = x_2^2$…). Each path contributes the product of its local derivatives, and the two contributions add: $\partial z / \partial x_2 = 4 \cdot 1 + 1 \cdot 4 = 8$.
 
 ![The chain rule for $z = u^2 + v$ with $u = x_1 x_2$ and $v = x_2^2$ at $(x_1, x_2) = (1, 2)$. Each box shows the value of a variable (black) and the derivative of $z$ with respect to it (red), and each red arrow carries a local derivative. Derivatives multiply along a path and add where two paths meet, as they do at $x_2$.](img/calculus-parallel-dag.svg)
 
@@ -360,7 +360,7 @@ L
 
 Notice `grad_fn=<SumBackward0>` on `L`, recording the final operation in the computational graph.
 
-The recorded trace forms the *computational graph* shown in [Figure: The computational graph of…](#fig_autograd_graph), breaking the loss into four primitive operations: $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}$, $\mathbf{r} = \hat{\mathbf{y}} - \mathbf{y}$, $\mathbf{s} = \mathbf{r} \odot \mathbf{r}$, and $L = \sum_i s_i$.
+The recorded trace forms the *computational graph* shown in Figure: The computational graph of…, breaking the loss into four primitive operations: $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}$, $\mathbf{r} = \hat{\mathbf{y}} - \mathbf{y}$, $\mathbf{s} = \mathbf{r} \odot \mathbf{r}$, and $L = \sum_i s_i$.
 
 ![The computational graph of $L = \\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2$ at $\mathbf{w} = (1, 0)$, with one node for $\mathbf{w}$ and for each value computed from it; the constants $\mathbf{X}$ and $\mathbf{y}$ are not drawn, and $\mathbf{r} \odot \mathbf{r}$ is the elementwise square. Each node shows its value (black) and the gradient of $L$ with respect to it (red). The forward pass (blue) runs from left to right; the backward pass (red) starts from $1$ at $L$ and applies the local rule of each operation, from right to left.](img/autograd-comp-graph.svg)
 
@@ -383,7 +383,7 @@ L.backward()
 w.grad
 ```
 
-Because local backward rules require intermediate activations from the forward pass (such as $\mathbf{r}$ and $\mathbf{X}$), training consumes substantially more memory than inference ([Figure: Memory during a forward pass through four layers with outputs…](#fig_autograd_memory)).
+Because local backward rules require intermediate activations from the forward pass (such as $\mathbf{r}$ and $\mathbf{X}$), training consumes substantially more memory than inference (Figure: Memory during a forward pass through four layers with outputs…).
 
 ![Memory during a forward pass through four layers with outputs $\mathbf{h}_1, \ldots, \mathbf{h}_4$. (a) When gradients are tracked, every output is kept, because the backward pass (red) will need it. (b) When they are not, as during inference, an output can be freed as soon as the next layer has used it.](img/autograd-activation-memory.svg)
 
@@ -422,7 +422,7 @@ w.grad
 
 #### Detaching Values <a id="detaching-values" name="detaching-values"></a>
 
-*Detaching* a tensor creates a view or copy with the same numerical values but no link to its ancestors in the computational graph, so backpropagation treats it as a constant. Consider $u = x^2$ and $z = u x$ on $\mathbf{x} = (0, 1, 2, 3)$ ([Figure: The product $z = ux$ with $u = x^2$, (a) attached and (b) detached](#fig_autograd_detach)): when $u$ is attached, gradient flows along both paths to give $\partial z/\partial x = 3x^2$; when $u$ is detached to $c$, differentiating $z = c x$ treats $c$ as a constant and gives $\partial z/\partial x = c = x^2$ (essential whenever a network computes its own bootstrap target, as in deep Q-learning, [Section 15.4](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_dqn)).
+*Detaching* a tensor creates a view or copy with the same numerical values but no link to its ancestors in the computational graph, so backpropagation treats it as a constant. Consider $u = x^2$ and $z = u x$ on $\mathbf{x} = (0, 1, 2, 3)$ (Figure: The product $z = ux$ with $u = x^2$, (a) attached and (b) detached): when $u$ is attached, gradient flows along both paths to give $\partial z/\partial x = 3x^2$; when $u$ is detached to $c$, differentiating $z = c x$ treats $c$ as a constant and gives $\partial z/\partial x = c = x^2$ (essential whenever a network computes its own bootstrap target, as in deep Q-learning, [Section 15.4](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_dqn)).
 
 ![The product $z = ux$ with $u = x^2$, (a) attached and (b) detached. Blue arrows are operations of the forward pass; red arrows show the backward pass, labeled with the local derivatives it multiplies by. Detaching $u$ creates a constant $c$ with the same value and no connection to $x$.](img/autograd-detach.svg)
 
@@ -489,7 +489,7 @@ def f(a):
     return c
 ```
 
-For any nonzero scalar $a$ (at $a = 0$ the `while` loop would never terminate), `f(a)` performs a fixed sequence of multiplications by $2$ (and possibly $100$), so `f(a) = k * a` is piecewise linear with local slope $k = f(a)/a$ ([Figure: The graphs recorded by `f` for two inputs](#fig_autograd_dynamic)). Specifically, $a = 0.3$ doubles $12$ times to reach $0.3 \times 2^{12} = 1228.8 \ge 1000$ and takes the positive branch ($k = 2^{12} = 4096$), whereas $a = -0.75$ doubles $11$ times to $-1536$ and takes the `else` branch ($k = 100 \times 2^{11} = 204{,}800$). Autograd recovers both slopes:
+For any nonzero scalar $a$ (at $a = 0$ the `while` loop would never terminate), `f(a)` performs a fixed sequence of multiplications by $2$ (and possibly $100$), so `f(a) = k * a` is piecewise linear with local slope $k = f(a)/a$ (Figure: The graphs recorded by `f` for two inputs). Specifically, $a = 0.3$ doubles $12$ times to reach $0.3 \times 2^{12} = 1228.8 \ge 1000$ and takes the positive branch ($k = 2^{12} = 4096$), whereas $a = -0.75$ doubles $11$ times to $-1536$ and takes the `else` branch ($k = 100 \times 2^{11} = 204{,}800$). Autograd recovers both slopes:
 
 <a id="autograd-gradients-and-python-control-flow-2" name="autograd-gradients-and-python-control-flow-2"></a>
 
@@ -510,7 +510,7 @@ Keep in mind that autograd differentiates the *executed trace* rather than the a
 
 ### Forward and Reverse Mode <a id="subsec_autograd_fwd_rev" name="subsec_autograd_fwd_rev"></a>
 
-For a mapping $\mathbf{f} : \mathbb{R}^n \to \mathbb{R}^m$ with $m \times n$ Jacobian $\mathbf{J}$, the chain rule can be traversed in either direction ([Figure: Two ways to fill the $m \times n$ Jacobian $\mathbf{J}$ of a function…](#fig_autograd_fwd_rev); see Wengert (1964); Linnainmaa (1970) and [Section 34.5](31_chapter_mdl-calculus-03-matrix-calculus.md#sec_mdl-matrix-calculus-autodiff)):
+For a mapping $\mathbf{f} : \mathbb{R}^n \to \mathbb{R}^m$ with $m \times n$ Jacobian $\mathbf{J}$, the chain rule can be traversed in either direction (Figure: Two ways to fill the $m \times n$ Jacobian $\mathbf{J}$ of a function…; see Wengert (1964); Linnainmaa (1970) and [Section 34.5](31_chapter_mdl-calculus-03-matrix-calculus.md#sec_mdl-matrix-calculus-autodiff)):
 
 * **Reverse mode (vector--Jacobian product, VJP):** A reverse sweep seeded with $\mathbf{v} \in \mathbb{R}^m$ at the outputs computes $\mathbf{J}^\top \mathbf{v}$; seeding with the $j^\textrm{th}$ standard basis vector $\mathbf{v} = \mathbf{e}_j$ extracts row $j$ of $\mathbf{J}$ ($m$ sweeps for the full Jacobian).
 * **Forward mode (Jacobian--vector product, JVP):** A forward sweep seeded with a tangent $\mathbf{d} \in \mathbb{R}^n$ at the inputs propagates derivatives forward alongside values to compute $\mathbf{J}\mathbf{d}$; seeding with $\mathbf{d} = \mathbf{e}_i$ extracts column $i$ of $\mathbf{J}$ ($n$ sweeps for the full Jacobian, with constant $2\times$ memory overhead).
@@ -667,7 +667,7 @@ The set of all possible outcomes of a random experiment is its *sample space* $\
 * **Normalization:** $P(\mathcal{S}) = 1$;
 * **Countable additivity:** for mutually exclusive events $\mathcal{A}_1, \mathcal{A}_2, \ldots$ ($\mathcal{A}_i \cap \mathcal{A}_j = \emptyset$ for $i \neq j$), $P(\bigcup_i \mathcal{A}_i) = \sum_i P(\mathcal{A}_i)$.
 
-From these axioms follow the complement rule $P(\mathcal{A}') = 1 - P(\mathcal{A})$, $P(\emptyset) = 0$, and the inclusion--exclusion formula ([Figure: Two events $\mathcal{A}$ and $\mathcal{B}$ in a sample space…](#fig_prob_venn)):
+From these axioms follow the complement rule $P(\mathcal{A}') = 1 - P(\mathcal{A})$, $P(\emptyset) = 0$, and the inclusion--exclusion formula (Figure: Two events $\mathcal{A}$ and $\mathcal{B}$ in a sample space…):
 
 $$P(\mathcal{A} \cup \mathcal{B}) = P(\mathcal{A}) + P(\mathcal{B}) - P(\mathcal{A} \cap \mathcal{B}).$$
 
@@ -677,7 +677,7 @@ $$P(\mathcal{A} \cup \mathcal{B}) = P(\mathcal{A}) + P(\mathcal{B}) - P(\mathcal
 
 #### Random Variables and Distributions <a id="random-variables-and-distributions" name="random-variables-and-distributions"></a>
 
-A *random variable* $X$ maps outcomes in $\mathcal{S}$ to numerical values (for example, the number of heads in $100$ coin tosses maps $2^{100}$ sequences to $\\{0, \ldots, 100\\}$). A *discrete* random variable assigns probability mass $P(X = v)$ to each value $v$ (its *distribution* $P(X)$). A *continuous* random variable (such as a person's exact height) is described instead by a *probability density* $p(x)$ ([Figure: A discrete random variable puts probability on individual values…](#fig_prob_density)), where the probability of landing in $[a, b]$ is the area under the density curve, $P(a \leq X \leq b) = \int_a^b p(x)\\,dx$ ([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)).
+A *random variable* $X$ maps outcomes in $\mathcal{S}$ to numerical values (for example, the number of heads in $100$ coin tosses maps $2^{100}$ sequences to $\\{0, \ldots, 100\\}$). A *discrete* random variable assigns probability mass $P(X = v)$ to each value $v$ (its *distribution* $P(X)$). A *continuous* random variable (such as a person's exact height) is described instead by a *probability density* $p(x)$ (Figure: A discrete random variable puts probability on individual values…), where the probability of landing in $[a, b]$ is the area under the density curve, $P(a \leq X \leq b) = \int_a^b p(x)\\,dx$ ([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)).
 
 ![A discrete random variable puts probability on individual values (left). A continuous random variable has a density, and the probability of an interval is the area under the density (right).](img/probability-density.svg)
 
@@ -692,7 +692,7 @@ The *joint distribution* $P(X = x, Y = y)$ of two random variables gives the pro
 | rain | 0.25 | 0.05 |
 | no rain | 0.10 | 0.60 |
 
-Summing out one variable recovers the *marginal distribution* of the other (*marginalization*, [Figure: A joint distribution $P(X, Y)$ as a table](#fig_prob_joint)):
+Summing out one variable recovers the *marginal distribution* of the other (*marginalization*, Figure: A joint distribution $P(X, Y)$ as a table):
 
 $$P(X = x) = \sum_y P(X = x, Y = y),$$
 
@@ -737,7 +737,7 @@ $$
 \end{aligned}
 $$
 
-where the *covariance* $\textrm{Cov}(X, Y)$ and dimensionless *correlation* $\rho = \textrm{Cov}(X, Y)/(\sigma_X\sigma_Y) \in [-1, 1]$ measure linear co-movement ([Figure: Samples of three pairs of random variables, with positive, near-zero…](#fig_prob_covariance)). More generally, for a random vector $\mathbf{x} \in \mathbb{R}^d$ with mean $\boldsymbol{\mu} = \mathbb{E}[\mathbf{x}]$, collecting all pairwise covariances $\Sigma_{ij} = \textrm{Cov}(x_i, x_j)$ forms the symmetric $d \times d$ *covariance matrix* $\boldsymbol{\Sigma} = \mathbb{E}[(\mathbf{x}-\boldsymbol{\mu})(\mathbf{x}-\boldsymbol{\mu})^\top]$, and any linear combination $\mathbf{v}^\top\mathbf{x}$ has variance $\textrm{Var}(\mathbf{v}^\top\mathbf{x}) = \mathbf{v}^\top\boldsymbol{\Sigma}\mathbf{v}$.
+where the *covariance* $\textrm{Cov}(X, Y)$ and dimensionless *correlation* $\rho = \textrm{Cov}(X, Y)/(\sigma_X\sigma_Y) \in [-1, 1]$ measure linear co-movement (Figure: Samples of three pairs of random variables, with positive, near-zero…). More generally, for a random vector $\mathbf{x} \in \mathbb{R}^d$ with mean $\boldsymbol{\mu} = \mathbb{E}[\mathbf{x}]$, collecting all pairwise covariances $\Sigma_{ij} = \textrm{Cov}(x_i, x_j)$ forms the symmetric $d \times d$ *covariance matrix* $\boldsymbol{\Sigma} = \mathbb{E}[(\mathbf{x}-\boldsymbol{\mu})(\mathbf{x}-\boldsymbol{\mu})^\top]$, and any linear combination $\mathbf{v}^\top\mathbf{x}$ has variance $\textrm{Var}(\mathbf{v}^\top\mathbf{x}) = \mathbf{v}^\top\boldsymbol{\Sigma}\mathbf{v}$.
 
 ![Samples of three pairs of random variables, with positive, near-zero, and negative covariance.](img/probability-covariance.svg)
 
@@ -808,7 +808,7 @@ $$P(X \mid Y) = \frac{P(Y \mid X) P(X)}{P(Y)}.$$
 
 For a hypothesis $H$ and observed data $D$, Bayes' theorem updates the *prior* $P(H)$ via the *likelihood* $P(D \mid H)$ and evidence $P(D)$ to produce the *posterior* $P(H \mid D) \propto P(D \mid H)P(H)$.
 
-Two variables $X$ and $Y$ are *conditionally independent* given $Z$ ($X \perp Y \mid Z$) if $P(X, Y \mid Z) = P(X \mid Z)P(Y \mid Z)$. Conditioning can either remove or introduce dependence ([Figure: Conditioning changes dependence](#fig_prob_explaining_away)): observing a *common cause* $Z$ (such as a child's age) removes the correlation between shoe size and reading level, and observing the present state $Y$ in a *Markov chain* $X \to Y \to Z$ renders past $X$ and future $Z$ independent; conversely, conditioning on a *common effect* $Z$ (*explaining away*) couples two independent causes, as when learning that a hospitalized patient has a broken bone lowers the probability they were admitted for lung cancer.
+Two variables $X$ and $Y$ are *conditionally independent* given $Z$ ($X \perp Y \mid Z$) if $P(X, Y \mid Z) = P(X \mid Z)P(Y \mid Z)$. Conditioning can either remove or introduce dependence (Figure: Conditioning changes dependence): observing a *common cause* $Z$ (such as a child's age) removes the correlation between shoe size and reading level, and observing the present state $Y$ in a *Markov chain* $X \to Y \to Z$ renders past $X$ and future $Z$ independent; conversely, conditioning on a *common effect* $Z$ (*explaining away*) couples two independent causes, as when learning that a hospitalized patient has a broken bone lowers the probability they were admitted for lung cancer.
 
 ![Conditioning changes dependence. A common cause $Z$ makes $X$ and $Y$ dependent, and observing $Z$ removes the dependence. In a chain, $X$ and $Z$ are independent given $Y$. A common effect $Z$ makes its independent causes dependent once $Z$ is observed.](img/probability-explaining-away.svg)
 
@@ -827,13 +827,13 @@ If the population prevalence is $P(H = 1) = 0.0015$ ($P(H = 0) = 0.9985$) and th
 
 $$P(H = 1 \mid D_1 = 1) = \frac{P(D_1=1 \mid H=1) P(H=1)}{P(D_1=1)} = \frac{0.0015}{0.011485} = 0.1306.$$
 
-Out of $10{,}000$ people ([Figure: The HIV test applied to 10,000 people](#fig_prob_natural_freq)), all $15$ infected people test positive, but so do $1\\%$ of the $9{,}985$ healthy people ($\approx 100$ false alarms), leaving only $15 / 115 \approx 13\\%$ of positive tests truly infected.
+Out of $10{,}000$ people (Figure: The HIV test applied to 10,000 people), all $15$ infected people test positive, but so do $1\\%$ of the $9{,}985$ healthy people ($\approx 100$ false alarms), leaving only $15 / 115 \approx 13\\%$ of positive tests truly infected.
 
 ![The HIV test applied to 10,000 people. The 15 infected people test positive, and so do about 100 of the 9,985 healthy people, so only 15 of about 115 positive results are correct.](img/probability-natural-frequencies.svg)
 
 <a id="fig_prob_natural_freq" name="fig_prob_natural_freq"></a>
 
-Now suppose a follow-up test $D_2$ (with $P(D_2 = 1 \mid H = 1) = 0.98$ and false-positive rate $P(D_2 = 1 \mid H = 0) = 0.03$) also comes back positive. Assuming $D_1$ and $D_2$ are conditionally independent given $H$, the joint false-positive rate drops to $0.01 \cdot 0.03 = 0.0003$ while sensitivity is $1 \cdot 0.98 = 0.98$. Marginalizing gives $P(D_1 = 1, D_2 = 1) = 0.0003(0.9985) + 0.98(0.0015) = 0.00176955$, and Bayes' theorem raises the posterior probability of infection ([Figure: The probability that the patient has HIV: the prior, after one…](#fig_prob_update)) to
+Now suppose a follow-up test $D_2$ (with $P(D_2 = 1 \mid H = 1) = 0.98$ and false-positive rate $P(D_2 = 1 \mid H = 0) = 0.03$) also comes back positive. Assuming $D_1$ and $D_2$ are conditionally independent given $H$, the joint false-positive rate drops to $0.01 \cdot 0.03 = 0.0003$ while sensitivity is $1 \cdot 0.98 = 0.98$. Marginalizing gives $P(D_1 = 1, D_2 = 1) = 0.0003(0.9985) + 0.98(0.0015) = 0.00176955$, and Bayes' theorem raises the posterior probability of infection (Figure: The probability that the patient has HIV: the prior, after one…) to
 
 $$P(H = 1 \mid D_1 = 1, D_2 = 1) = \frac{0.98 \cdot 0.0015}{0.00176955} = 0.8307.$$
 
@@ -912,7 +912,7 @@ Probability reasons forward from a model to the likelihood of outcomes, whereas 
 
 1. **Factorizing a chain.** Let $X$, $Y$, and $Z$ be random variables such
    that $Z$ is conditionally independent of $X$ given $Y$, as in the chain
-   of [Figure: Conditioning changes dependence](#fig_prob_explaining_away).
+   of Figure: Conditioning changes dependence.
     1. Write the joint probability $P(X, Y, Z)$ as a product of factors that
        each involve at most two of the variables.
     1. Generalize to a sequence $X_1, \ldots, X_T$ in which each $X_t$
@@ -927,7 +927,7 @@ Probability reasons forward from a model to the likelihood of outcomes, whereas 
    $P(X = 1 \mid Z = 1)$, and $P(X = 1 \mid Z = 1, Y = 1)$. Use these values
    to decide whether $X$ and $Y$ are conditionally independent given
    $Z = 1$, and relate the change from the second value to the third
-   to [Figure: Conditioning changes dependence](#fig_prob_explaining_away).
+   to Figure: Conditioning changes dependence.
 
 1. **A second, correlated test.** ● Revisit
    [Example: Diagnostic Testing](#subsec_probability_hiv_app) with two new tests whose outcomes

@@ -176,7 +176,7 @@ $\mathbf u=(x_1,x_2)$ has $\nabla\cdot\mathbf u=1+1=2$, so every box of area
 $A$ loses fluid at the rate $2A$, wherever it sits. The rotation
 $\mathbf u=(-x_2,x_1)$ has $\nabla\cdot\mathbf u=0+0=0$: fluid circulates, and
 no box gains or loses any. A zero divergence therefore does not mean a zero
-field. [Figure: The divergence as net outflow, on the box of side $0.5$ centered at…](#fig_mdl-dyn-divergence-boxes) checks both statements on one box.
+field. Figure: The divergence as net outflow, on the box of side $0.5$ centered at… checks both statements on one box.
 
 ![The divergence as net outflow, on the box of side $0.5$ centered at $(0.6,0.4)$. Each green arrow is the normal component of the field at the midpoint of a side, drawn away from the side for outflow and onto it for inflow. (a) For $\mathbf u=(x_1,x_2)$ fluid enters through the left and bottom sides and leaves through the right and top; the outflow exceeds the inflow by $2\times$ the area. (b) For the rotation $\mathbf u=(-x_2,x_1)$ the inflow through the right and bottom sides equals the outflow through the other two.](img/mdl-dyn-divergence-boxes.svg)
 
@@ -606,7 +606,7 @@ toward the mean, and it is stiffer for smaller variance. With $\mu=0$,
 $v=0.25$ and $x=1$ it is $-4$, four times the pull at unit variance. For a
 general covariance the spring is
 $-\boldsymbol\Sigma^{-1}(\mathbf{x} - \boldsymbol{\mu})$.
-[Figure: The score $\mathbf{s}(\mathbf{x})=\nabla\log p(\mathbf{x})$ of a…](#fig_mdl-dyn-score-field) shows the score field of a two-mode density
+Figure: The score $\mathbf{s}(\mathbf{x})=\nabla\log p(\mathbf{x})$ of a… shows the score field of a two-mode density
 in two dimensions.
 
 ![The score $\mathbf{s}(\mathbf{x})=\nabla\log p(\mathbf{x})$ of a two-component Gaussian mixture, drawn over density contours. The arrows point uphill and vanish at critical points; the orange points mark the two modes, and the symmetry point between them is another zero, with different curvature. Arrows have the true length $\\|\nabla p\\|/p$, capped at $4$ in the far tails, where it grows without bound; they are short near the modes and the saddle.](img/mdl-dyn-score-field.svg)
@@ -736,7 +736,7 @@ The density at a point falls at the rate at which the current diverges there.
 In one dimension the balance reads
 $\partial_t \int_a^b q\\,dx = j(a) - j(b)$: what flows in at $a$ minus what
 flows out at $b$.
-[Figure: The continuity equation as a flux balance](#fig_mdl-dyn-fokker-planck-flux) draws it.
+Figure: The continuity equation as a flux balance draws it.
 
 ![The continuity equation as a flux balance. The velocity is here a constant drift $f$ and the density is written $p$: the density $p(x)$ (blue) is carried by $f$, giving the probability current $j(x)=f\\,p(x)$. On the window from $a$ to $b$ on the right flank of the bump, the mass inside (orange) grows at the rate $j(a)-j(b)$, the net inflow: more current enters at $a$ than leaves at $b$ because the density is higher at $a$.](img/mdl-dyn-fokker-planck-flux.svg)
 
@@ -878,7 +878,7 @@ motion produces. With $v_0=g=1$ and $t=3$ every particle doubles its distance
 from the center. A Brownian particle started at $x=1$ instead lands at $1$
 plus a draw of standard deviation $\sqrt3\approx1.73$. The two processes
 agree on the histogram at every time but move individual particles differently
-([Figure: The heat equation $\partial_tp=\frac12\partial_{xx}p$ from…](#fig_mdl-dyn-diffusion-outward-flow)).
+(Figure: The heat equation $\partial_tp=\frac12\partial_{xx}p$ from…).
 
 ![The heat equation $\partial_tp=\frac12\partial_{xx}p$ from $p_0=\mathcal N(0,1)$, solved as a flow. (a) The density at $t=0$ and at $t=3$, with the velocity $u_0(x)=x/2$ drawn as arrows on the axis: outward and proportional to distance. The particle at $x=1$ moves to $x=2$ by $t=3$, and the density it carries halves. (b) Flow trajectories $x(0)\sqrt{1+t}$, smooth and never crossing, against three Brownian paths from $x=1$ and their one-standard-deviation envelope $1\pm\sqrt t$.](img/mdl-dyn-diffusion-outward-flow.svg)
 
@@ -971,7 +971,7 @@ slope is bounded for $t$ in $[0,T]$.
 The marginals agree; the paths do not. An SDE path is jagged and crosses
 other paths. An ODE trajectory is smooth, and two trajectories never meet at
 the same point at the same time, by uniqueness (panel (b) of
-[Figure: The heat equation $\partial_tp=\frac12\partial_{xx}p$ from…](#fig_mdl-dyn-diffusion-outward-flow)).
+Figure: The heat equation $\partial_tp=\frac12\partial_{xx}p$ from…).
 
 The ODE also gives a likelihood. Integrating the log-density rule
 [Eq. 38.5.16](#eq_mdl-dyn-log-density-rule) with $q_t=p_t$ along a trajectory from $0$
@@ -1064,7 +1064,7 @@ backward, from noise to data. This may sound impossible: the heat equation
 cannot be solved backward from an arbitrary final density, because smoothing
 destroys detail that nothing can restore. We do not solve it backward. The
 forward family $p_t$ is given, and we ask only for a process that visits it
-in reverse order ([Figure: The forward marginals of the running mixture…](#fig_mdl-dyn-forward-reverse)); its drift will
+in reverse order (Figure: The forward marginals of the running mixture…); its drift will
 contain $\nabla\log p_t$, which carries the destroyed detail. The
 probability-flow ODE is one such process, integrated backward. For the SDE
 the answer is less obvious: the backward process is again a diffusion, and
@@ -1234,7 +1234,7 @@ this in mind ([Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-a
 sampler needs the same field $\nabla\log p_t$, so one estimate of the score
 serves the whole family.
 
-[Figure: Reverse-time trajectories from the same four starting points at…](#fig_mdl-dyn-lambda-family) shows three values of $\lambda$ on the
+Figure: Reverse-time trajectories from the same four starting points at… shows three values of $\lambda$ on the
 running mixture. The deterministic paths split toward the two modes near
 $\bar t\approx2.2$, that is, near forward time $0.78$, where the marginal
 stops being bimodal.

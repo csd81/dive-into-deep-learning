@@ -246,7 +246,7 @@ graph—is therefore the intersection of the half-spaces below these affine
 functions. Since any intersection of convex sets is convex, $q$ is concave.
 $\blacksquare$
 
-[Figure: The dual function of the clipping problem as a lower envelope](#fig_mdl-opt-dual-envelope) draws this construction for the clipping
+Figure: The dual function of the clipping problem as a lower envelope draws this construction for the clipping
 problem. Each dashed line is the Lagrangian of one fixed $\mathbf{x}$ as a
 function of $\lambda$, and $q$ is the curve that stays below all of them. The
 objective of the clipping problem happens to be convex, but the argument never
@@ -352,7 +352,7 @@ take a line $t + \lambda u = c$ of slope $-\lambda$ and push it upward from
 below until it just supports $\mathcal{A}$; its intercept on the vertical axis
 $u = 0$ is $q(\lambda)$. Because the entire set $\mathcal{A}$ lies on or above
 this supporting line, the intercept $q(\lambda)$ can never exceed $p^\star$.
-This is weak duality made visible ([Figure: The supporting-line geometry of duality](#fig_mdl-opt-primal-dual-gap)).
+This is weak duality made visible (Figure: The supporting-line geometry of duality).
 
 ![The supporting-line geometry of duality. Every $\mathbf{x}$ maps to $(g(\mathbf{x}),f(\mathbf{x}))$; the shaded set $\mathcal{A}$ contains these pairs and all points above and to the right of them. Evaluating the dual at $\lambda$ pushes a line of slope $-\lambda$ up until it supports $\mathcal{A}$ from below, and its intercept at $u=0$ is $q(\lambda)$. (a) The clipping problem: $\mathcal{A}$ is convex and $\mathbf{0}$ is strictly feasible, so the optimal supporting line touches at $(0,p^\star)$ with slope $-4$, giving $d^\star=p^\star=8$. (b) Minimizing $-x^2$ on $[0,1]$ subject to $x\le\tfrac12$: $\mathcal{A}$ is nonconvex, so the highest supporting line passes strictly below $(0,p^\star)$, leaving $d^\star=-\tfrac12\lt -\tfrac14=p^\star$.](img/mdl-opt-primal-dual-gap.svg)
 
@@ -393,7 +393,7 @@ Notice how cleanly the two hypotheses separate in the proof. Convexity is used
 once, to make $\mathcal{A}$ convex so that a supporting line exists at
 $(0, p^\star)$. Slater's condition is used once, to prevent that supporting
 line from being vertical, which would correspond to an infinite multiplier. In
-panel (a) of [Figure: The supporting-line geometry of duality](#fig_mdl-opt-primal-dual-gap), for the clipping problem,
+panel (a) of Figure: The supporting-line geometry of duality, for the clipping problem,
 a point of norm $\\|\mathbf{x}\\| = r$ has minimum objective $\tfrac12(5 - r)^2$
 and constraint value $u = \tfrac12(r^2 - 1)$, so the lower boundary of
 $\mathcal{A}$ is the curve $t = \tfrac12\bigl(5 - \sqrt{1 + 2u}\bigr)^2$. Its
@@ -568,7 +568,7 @@ At $(\mathbf{0}, \mathbf{0})$ we recover the original optimum
 $p^\star(\mathbf{0}, \mathbf{0})$, while taking $u_i \gt  0$ relaxes the $i$-th
 inequality constraint. We have already seen this function geometrically: for a
 single inequality constraint, $p^\star(u)$ is the lowest height $t$ that the
-set $\mathcal{A}$ in [Figure: The supporting-line geometry of duality](#fig_mdl-opt-primal-dual-gap) reaches at
+set $\mathcal{A}$ in Figure: The supporting-line geometry of duality reaches at
 horizontal coordinate $u$. The lower boundary of $\mathcal{A}$ is the graph of
 $p^\star(u)$, and the supporting line of slope $-\lambda^\star$ lies everywhere
 below it. The next proposition extends that geometric inequality to any number
@@ -789,7 +789,7 @@ line, $t = 2x - 2$, touches the parabola tangentially at $(2, 2)$, where
 $f'(2) = 2$. Lowering a line of slope $2$ until it touches the graph lands its
 vertical intercept at $-2$, and the number
 $\max_x (2x - \tfrac12 x^2) = 2$ is minus that intercept, as shown in
-[Figure: The convex conjugate as a supporting line](#fig_mdl-opt-conjugate-intercept)(a).
+Figure: The convex conjugate as a supporting line(a).
 
 ![The convex conjugate as a supporting line. (a) For $f(x)=\tfrac12x^2$ and slope $2$, lowering the dashed line of slope $2$ until it touches the graph lands at $x=2$ with intercept $-2$, giving $f^\ast(2)=2$. (b) For $f(x)=|x|$, a line of slope $\tfrac12$ supports the graph at the origin with intercept $0$, whereas a line of slope $2$ climbs faster than $|x|$ for every intercept, giving $f^\ast(\tfrac12)=0$ and $f^\ast(2)=+\infty$. Thus the conjugate is finite precisely for the slopes that admit a supporting line below the graph.](img/mdl-opt-conjugate-intercept.svg)
 
@@ -826,7 +826,7 @@ below the V-shaped graph, no matter how low its intercept. Whenever $|y| \le 1$,
 on the other hand, $yx - |x| \le 0$ with equality at $x = 0$, so the line of
 slope $y$ through the origin supports the graph. Therefore $f^\ast(y) = 0$ for
 $|y| \le 1$ and $f^\ast(y) = +\infty$ otherwise
-([Figure: The convex conjugate as a supporting line](#fig_mdl-opt-conjugate-intercept)(b)). In other words, the conjugate
+(Figure: The convex conjugate as a supporting line(b)). In other words, the conjugate
 of the absolute value is the *indicator function* of the interval $[-1, 1]$—the
 function equal to $0$ inside the set and $+\infty$ outside it.
 

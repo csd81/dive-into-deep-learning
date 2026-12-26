@@ -501,7 +501,7 @@ also be effective for recognizing chairs.
 
 ### Steps <a id="steps" name="steps"></a>
 
-In this section, we will introduce a common technique in transfer learning: *fine-tuning*. As shown in [Figure: Fine tuning](#fig_finetune), fine-tuning consists of the following four steps:
+In this section, we will introduce a common technique in transfer learning: *fine-tuning*. As shown in Figure: Fine tuning, fine-tuning consists of the following four steps:
 
 1. Pretrain a neural network model, i.e., the *source model*, on a source dataset (e.g., the ImageNet dataset).
 1. Create a new neural network model, i.e., the *target model*. This copies all model designs and their parameters on the source model except the output layer. We assume that these model parameters contain the knowledge learned from the source dataset and this knowledge will also be applicable to the target dataset. We also assume that the output layer of the source model is closely related to the labels of the source dataset; thus it is not used in the target model.
@@ -1112,7 +1112,7 @@ We know that the *Jaccard index* can measure the similarity between two sets. Gi
 $$J(\mathcal{A},\mathcal{B}) = \frac{\left|\mathcal{A} \cap \mathcal{B}\right|}{\left| \mathcal{A} \cup \mathcal{B}\right|}.$$
 
 In fact, we can consider the pixel area of any bounding box as a set of pixels. 
-In this way, we can measure the similarity of the two bounding boxes by the Jaccard index of their pixel sets. For two bounding boxes, we usually refer their Jaccard index as *intersection over union* (*IoU*), which is the ratio of their intersection area to their union area, as shown in [Figure: IoU is the ratio of the intersection area to the union area of two…](#fig_iou).
+In this way, we can measure the similarity of the two bounding boxes by the Jaccard index of their pixel sets. For two bounding boxes, we usually refer their Jaccard index as *intersection over union* (*IoU*), which is the ratio of their intersection area to their union area, as shown in Figure: IoU is the ratio of the intersection area to the union area of two….
 The range of an IoU is between 0 and 1:
 0 means that two bounding boxes do not overlap at all,
 while 1 indicates that the two bounding boxes are equal.
@@ -1191,10 +1191,10 @@ Let's define a matrix $\mathbf{X} \in \mathbb{R}^{n_a \times n_b}$, whose elemen
 
 Let's illustrate the above algorithm using a concrete
 example.
-As shown in [Figure: Assigning ground-truth bounding boxes to anchor boxes](#fig_anchor_label) (left), assuming that the maximum value in matrix $\mathbf{X}$ is $x_{23}$, we assign the ground-truth bounding box $B_3$ to the anchor box $A_2$.
+As shown in Figure: Assigning ground-truth bounding boxes to anchor boxes (left), assuming that the maximum value in matrix $\mathbf{X}$ is $x_{23}$, we assign the ground-truth bounding box $B_3$ to the anchor box $A_2$.
 Then, we discard all the elements in row 2 and column 3 of the matrix, find the largest $x_{71}$ in the remaining  elements (shaded area), and assign the ground-truth bounding box $B_1$ to the anchor box $A_7$. 
-Next, as shown in [Figure: Assigning ground-truth bounding boxes to anchor boxes](#fig_anchor_label) (middle), discard all the elements in row 7 and column 1 of the matrix, find the largest $x_{54}$ in the remaining  elements (shaded area), and assign the ground-truth bounding box $B_4$ to the anchor box $A_5$. 
-Finally, as shown in [Figure: Assigning ground-truth bounding boxes to anchor boxes](#fig_anchor_label) (right), discard all the elements in row 5 and column 4 of the matrix, find the largest $x_{92}$ in the remaining elements (shaded area), and assign the ground-truth bounding box $B_2$ to the anchor box $A_9$.
+Next, as shown in Figure: Assigning ground-truth bounding boxes to anchor boxes (middle), discard all the elements in row 7 and column 1 of the matrix, find the largest $x_{54}$ in the remaining  elements (shaded area), and assign the ground-truth bounding box $B_4$ to the anchor box $A_5$.
+Finally, as shown in Figure: Assigning ground-truth bounding boxes to anchor boxes (right), discard all the elements in row 5 and column 4 of the matrix, find the largest $x_{92}$ in the remaining elements (shaded area), and assign the ground-truth bounding box $B_2$ to the anchor box $A_9$.
 After that, we only need to traverse through
 the remaining anchor boxes $A_1, A_3, A_4, A_6, A_8$ and determine whether to assign them ground-truth bounding boxes according to the threshold.
 
@@ -2066,7 +2066,7 @@ are also applicable to other models.
 
 ### Model <a id="model" name="model"></a>
 
-[Figure: As a multiscale object detection model, single-shot multibox…](#fig_ssd) provides an overview of
+Figure: As a multiscale object detection model, single-shot multibox… provides an overview of
 the design of single-shot multibox detection.
 This model mainly consists of
 a base network
@@ -2100,7 +2100,7 @@ through layerwise representations of images by
 deep neural networks
 in [Multiscale Object Detection](#sec_multiscale-object-detection).
 Since
-multiscale feature maps closer to the top of [Figure: As a multiscale object detection model, single-shot multibox…](#fig_ssd)
+multiscale feature maps closer to the top of Figure: As a multiscale object detection model, single-shot multibox…
 are smaller but have larger receptive fields,
 they are suitable for detecting
 fewer but larger objects.
@@ -2120,7 +2120,7 @@ this is therefore a multiscale object detection model.
 
 In the following,
 we will describe the implementation details
-of different blocks in [Figure: As a multiscale object detection model, single-shot multibox…](#fig_ssd). To begin with, we discuss how to implement
+of different blocks in Figure: As a multiscale object detection model, single-shot multibox…. To begin with, we discuss how to implement
 the class and bounding box prediction.
 
 #### Class Prediction Layer <a id="class-prediction-layer" name="class-prediction-layer"></a>
@@ -2379,7 +2379,7 @@ the second to the fifth blocks
 are all
 those
 multiscale feature map blocks
-in [Figure: As a multiscale object detection model, single-shot multibox…](#fig_ssd).
+in Figure: As a multiscale object detection model, single-shot multibox….
 
 <a id="ssd-the-complete-model-1" name="ssd-the-complete-model-1"></a>
 
@@ -2418,7 +2418,7 @@ def blk_forward(X, blk, size, ratio, cls_predictor, bbox_predictor):
 ```
 
 Recall that
-in [Figure: As a multiscale object detection model, single-shot multibox…](#fig_ssd)
+in Figure: As a multiscale object detection model, single-shot multibox…
 a multiscale feature map block
 that is closer to the top
 is for detecting larger objects;
@@ -2828,7 +2828,7 @@ of this region proposal.
 
 <a id="fig_r-cnn" name="fig_r-cnn"></a>
 
-[Figure: The R-CNN model](#fig_r-cnn) shows the R-CNN model. More concretely, the R-CNN consists of the following four steps:
+Figure: The R-CNN model shows the R-CNN model. More concretely, the R-CNN consists of the following four steps:
 
 1. Perform *selective search* to extract multiple high-quality region proposals on the input image (Uijlings et al., 2013). These proposed regions are usually selected at multiple scales with different shapes and sizes. Each region proposal will be labeled with a class and a ground-truth bounding box.
 1. Choose a pretrained CNN and truncate it before the output layer. Resize each region proposal to the input size required by the network, and output the extracted features for the region proposal through forward propagation.
@@ -2867,7 +2867,7 @@ the entire image (Girshick, 2015).
 
 <a id="fig_fast_r-cnn" name="fig_fast_r-cnn"></a>
 
-[Figure: The fast R-CNN model](#fig_fast_r-cnn) describes the fast R-CNN model. Its major computations are as follows:
+Figure: The fast R-CNN model describes the fast R-CNN model. Its major computations are as follows:
 
 1. Compared with the R-CNN, in the fast R-CNN the input of the CNN for feature extraction is the entire image, rather than individual region proposals. Moreover, this CNN is trainable. Given an input image, let the shape of the CNN output be $1 \times c \times h_1 \times w_1$.
 1. Suppose that selective search generates $n$ region proposals. These region proposals (of different shapes) mark regions of interest (of different shapes) on the CNN output. Then these regions of interest further extract features of the same shape (say height $h_2$ and width $w_2$ are specified) in order to be easily concatenated. To achieve this, the fast R-CNN introduces the *region of interest (RoI) pooling* layer: the CNN output and region proposals are input into this layer, outputting concatenated features of shape $n \times c \times h_2 \times w_2$ that are further extracted for all the region proposals.
@@ -2898,7 +2898,7 @@ Therefore, the region of interest pooling layer can extract features of the same
 even when regions of interest have different shapes.
 
 As an illustrative example,
-in [Figure: A $2\times 2$ region of interest pooling layer](#fig_roi),
+in Figure: A $2\times 2$ region of interest pooling layer,
 the upper-left $3\times 3$ region of interest
 is selected on a $4 \times 4$ input.
 For this region of interest,
@@ -2970,7 +2970,7 @@ proposes to replace selective search with a *region proposal network* (Ren et al
 
 <a id="fig_faster_r-cnn" name="fig_faster_r-cnn"></a>
 
-[Figure: The faster R-CNN model](#fig_faster_r-cnn) shows the faster R-CNN model. Compared with the fast R-CNN,
+Figure: The faster R-CNN model shows the faster R-CNN model. Compared with the fast R-CNN,
 the faster R-CNN only changes
 the region proposal method
 from selective search to a region proposal network.
@@ -3015,7 +3015,7 @@ to further improve the accuracy of object detection (He et al., 2017).
 
 <a id="fig_mask_r-cnn" name="fig_mask_r-cnn"></a>
 
-As shown in [Figure: The mask R-CNN model](#fig_mask_r-cnn),
+As shown in Figure: The mask R-CNN model,
 the mask R-CNN
 is modified based on the faster R-CNN.
 Specifically,
@@ -3074,7 +3074,7 @@ recognizes and understands
 what are in images in pixel level:
 its labeling and prediction of semantic regions are
 in pixel level.
-[Figure: Labels of the dog, cat, and background of the image in semantic…](#fig_segmentation) shows the labels
+Figure: Labels of the dog, cat, and background of the image in semantic… shows the labels
 of the dog, cat, and background of the image in semantic segmentation.
 Compared with in object detection,
 the pixel-level borders labeled
@@ -3092,7 +3092,7 @@ namely image segmentation and instance segmentation.
 We will briefly
 distinguish them from semantic segmentation as follows.
 
-* *Image segmentation* divides an image into several constituent regions. The methods for this type of problem usually make use of the correlation between pixels in the image. It does not need label information about image pixels during training, and it cannot guarantee that the segmented regions will have the semantics that we hope to obtain during prediction. Taking the image in [Figure: Labels of the dog, cat, and background of the image in semantic…](#fig_segmentation) as input, image segmentation may divide the dog into two regions: one covers the mouth and eyes which are mainly black, and the other covers the rest of the body which is mainly yellow.
+* *Image segmentation* divides an image into several constituent regions. The methods for this type of problem usually make use of the correlation between pixels in the image. It does not need label information about image pixels during training, and it cannot guarantee that the segmented regions will have the semantics that we hope to obtain during prediction. Taking the image in Figure: Labels of the dog, cat, and background of the image in semantic… as input, image segmentation may divide the dog into two regions: one covers the mouth and eyes which are mainly black, and the other covers the rest of the body which is mainly yellow.
 * *Instance segmentation* is also called *simultaneous detection and segmentation*. It studies how to recognize the pixel-level regions of each object instance in an image. Different from semantic segmentation, instance segmentation needs to distinguish not only semantics, but also different object instances. For example, if there are two dogs in the image, instance segmentation needs to distinguish which of the two dogs a pixel belongs to.
 
 ### The Pascal VOC2012 Semantic Segmentation Dataset <a id="the-pascal-voc2012-semantic-segmentation-dataset" name="the-pascal-voc2012-semantic-segmentation-dataset"></a>
@@ -3483,7 +3483,7 @@ In the end, all the intermediate results
 are summed over to produce the output.
 
 As an example,
-[Figure: Transposed convolution with a $2\times 2$ kernel](#fig_trans_conv) illustrates
+Figure: Transposed convolution with a $2\times 2$ kernel illustrates
 how transposed convolution with a $2\times 2$ kernel is computed for a $2\times 2$ input tensor.
 
 ![Transposed convolution with a $2\times 2$ kernel. The shaded portions are a portion of an intermediate tensor as well as the input and kernel tensor elements used for the  computation.](img/trans_conv.svg)
@@ -3511,7 +3511,7 @@ the transposed convolution
 via the kernel, thereby
 producing an output
 that is larger than the input.
-We can construct the input tensor `X` and the kernel tensor `K` from [Figure: Transposed convolution with a $2\times 2$ kernel](#fig_trans_conv) to validate the output of the above implementation of the basic two-dimensional transposed convolution operation.
+We can construct the input tensor `X` and the kernel tensor `K` from Figure: Transposed convolution with a $2\times 2$ kernel to validate the output of the above implementation of the basic two-dimensional transposed convolution operation.
 
 <a id="transposed-conv-basic-operation-2" name="transposed-conv-basic-operation-2"></a>
 
@@ -3559,17 +3559,17 @@ tconv(X)
 In the transposed convolution,
 strides are specified for intermediate results (thus output), not for input.
 Using the same input and kernel tensors
-from [Figure: Transposed convolution with a $2\times 2$ kernel](#fig_trans_conv),
+from Figure: Transposed convolution with a $2\times 2$ kernel,
 changing the stride from 1 to 2
 increases both the height and width
 of intermediate tensors, hence the output tensor
-in [Figure: Transposed convolution with a $2\times 2$ kernel with stride of 2](#fig_trans_conv_stride2).
+in Figure: Transposed convolution with a $2\times 2$ kernel with stride of 2.
 
 ![Transposed convolution with a $2\times 2$ kernel with stride of 2. The shaded portions are a portion of an intermediate tensor as well as the input and kernel tensor elements used for the  computation.](img/trans_conv_stride2.svg)
 
 <a id="fig_trans_conv_stride2" name="fig_trans_conv_stride2"></a>
 
-The following code snippet can validate the transposed convolution output for stride of 2 in [Figure: Transposed convolution with a $2\times 2$ kernel with stride of 2](#fig_trans_conv_stride2).
+The following code snippet can validate the transposed convolution output for stride of 2 in Figure: Transposed convolution with a $2\times 2$ kernel with stride of 2.
 
 <a id="transposed-conv-padding-strides-and-multiple-channels-2" name="transposed-conv-padding-strides-and-multiple-channels-2"></a>
 
@@ -3713,7 +3713,7 @@ $\mathbf{W}^\top$ and $\mathbf{W}$, respectively.
 1. Is it efficient to use matrix multiplications to implement convolutions? Why?
 1. Derive the output height of a transposed convolution with input height $n$, kernel height $k$, padding $p$, and stride $s$ from the description in this section: the intermediate results are placed $s$ rows apart, and padding removes $p$ rows at each border. Check the formula on `conv` and `tconv` of this section (kernel 5, padding 2, stride 3): compute the height of `conv(X)` for the $16\times 16$ input, then the height of `tconv(conv(X))`. List all input heights that `conv` maps to the same output height, and give the number of extra rows (the `output_padding`) that `tconv` needs to restore each of them.
 1. Apply a transposed convolution with a $3\times 3$ kernel of ones and stride 2, without padding, to a $4\times 4$ input of ones, and report the $9\times 9$ output. Explain its checkerboard pattern by counting, for each output position, the input elements that contribute to it. Prove that for stride $s$ the interior of the output is constant if and only if $s$ divides the kernel size $k$, and check which of the kernel sizes 2, 3, and 4 give a constant interior for stride 2.
-1. Extend `trans_conv` with a `stride` argument and check it against the output in [Figure: Transposed convolution with a $2\times 2$ kernel with stride of 2](#fig_trans_conv_stride2). Then show that the same output results from three steps: insert $s-1$ zeros between neighboring input elements along rows and columns, pad the result with $k-1$ zeros on every side, and apply `d2l.corr2d` with the kernel rotated by 180 degrees. Prove the equivalence, verify it numerically for random inputs and kernels, and explain from it the name *fractionally-strided convolution*.
+1. Extend `trans_conv` with a `stride` argument and check it against the output in Figure: Transposed convolution with a $2\times 2$ kernel with stride of 2. Then show that the same output results from three steps: insert $s-1$ zeros between neighboring input elements along rows and columns, pad the result with $k-1$ zeros on every side, and apply `d2l.corr2d` with the kernel rotated by 180 degrees. Prove the equivalence, verify it numerically for random inputs and kernels, and explain from it the name *fractionally-strided convolution*.
 
 [Discussions](https://d2l.discourse.group/t/1450)
 
@@ -3764,7 +3764,7 @@ import torchvision
 ### The Model <a id="the-model" name="the-model"></a>
 
 Here we describe the basic design of the fully convolutional network model. 
-As shown in [Figure: Fully convolutional network](#fig_fcn),
+As shown in Figure: Fully convolutional network,
 this model first uses a CNN to extract image features,
 then transforms the number of channels into
 the number of classes
@@ -4105,7 +4105,7 @@ We will use neural networks
 to modify the content image
 to make it close to the style image in style.
 For example,
-the content image in [Figure: Given content and style images, style transfer outputs a synthesized…](#fig_style_transfer) is a landscape photo taken by us
+the content image in Figure: Given content and style images, style transfer outputs a synthesized… is a landscape photo taken by us
 in Mount Rainier National Park in the suburbs of Seattle, while the style image is an oil painting
 with the theme of autumn oak trees.
 In the output synthesized image,
@@ -4120,7 +4120,7 @@ in the content image.
 
 ### Method <a id="method" name="method"></a>
 
-[Figure: CNN-based style transfer process](#fig_style_transfer_model) illustrates
+Figure: CNN-based style transfer process illustrates
 the CNN-based style transfer method with a simplified example.
 First, we initialize the synthesized image,
 for example, into the content image.
@@ -4133,7 +4133,7 @@ This deep CNN uses multiple layers
 to extract
 hierarchical features for images.
 We can choose the output of some of these layers as content features or style features.
-Take [Figure: CNN-based style transfer process](#fig_style_transfer_model) as an example.
+Take Figure: CNN-based style transfer process as an example.
 The pretrained neural network here has 3 convolutional layers,
 where the second layer outputs the content features,
 and the first and third layers output the style features.
@@ -4562,7 +4562,7 @@ to practice the Kaggle competition of
 CIFAR-10 image classification.
 The web address of the competition is https://www.kaggle.com/c/cifar-10
 
-[Figure: CIFAR-10 image classification competition webpage information](#fig_kaggle_cifar10) shows the information on the competition's webpage.
+Figure: CIFAR-10 image classification competition webpage information shows the information on the competition's webpage.
 In order to submit the results,
 you need to register a Kaggle account.
 
@@ -4608,11 +4608,11 @@ The images in this dataset
 are all png color (RGB channels) image files,
 whose height and width are both 32 pixels.
 The images cover a total of 10 categories, namely airplanes, cars, birds, cats, deer, dogs, frogs, horses, boats, and trucks.
-The upper-left corner of [Figure: CIFAR-10 image classification competition webpage information](#fig_kaggle_cifar10) shows some images of airplanes, cars, and birds in the dataset.
+The upper-left corner of Figure: CIFAR-10 image classification competition webpage information shows some images of airplanes, cars, and birds in the dataset.
 
 #### Downloading the Dataset <a id="downloading-the-dataset-2" name="downloading-the-dataset-2"></a>
 
-After logging in to Kaggle, we can click the "Data" tab on the CIFAR-10 image classification competition webpage shown in [Figure: CIFAR-10 image classification competition webpage information](#fig_kaggle_cifar10) and download the dataset by clicking the "Download All" button.
+After logging in to Kaggle, we can click the "Data" tab on the CIFAR-10 image classification competition webpage shown in Figure: CIFAR-10 image classification competition webpage information and download the dataset by clicking the "Download All" button.
 After unzipping the downloaded file in `../data`, and unzipping `train.7z` and `test.7z` inside it, you will find the entire dataset in the following paths:
 
 * `../data/cifar-10/train/[1-50000].png`
@@ -4970,7 +4970,7 @@ the dataset for this competition is
 a subset of the ImageNet dataset.
 Unlike the images in the CIFAR-10 dataset in [Image Classification (CIFAR-10) on Kaggle](#sec_kaggle_cifar10),
 the images in the ImageNet dataset are both higher and wider in varying dimensions.
-[Figure: The dog breed identification competition website](#fig_kaggle_dog) shows the information on the competition's webpage. You need a Kaggle account
+Figure: The dog breed identification competition website shows the information on the competition's webpage. You need a Kaggle account
 to submit your results.
 
 ![The dog breed identification competition website. The competition dataset can be obtained by clicking the "Data" tab.](img/kaggle-dog.jpg)
@@ -5007,7 +5007,7 @@ such as Labradors, Poodles, Dachshunds, Samoyeds, Huskies, Chihuahuas, and Yorks
 
 After logging into Kaggle,
 you can click on the "Data" tab on the
-competition webpage shown in [Figure: The dog breed identification competition website](#fig_kaggle_dog) and download the dataset by clicking the "Download All" button.
+competition webpage shown in Figure: The dog breed identification competition website and download the dataset by clicking the "Download All" button.
 After unzipping the downloaded file in `../data`, you will find the entire dataset in the following paths:
 
 * ../data/dog-breed-identification/labels.csv

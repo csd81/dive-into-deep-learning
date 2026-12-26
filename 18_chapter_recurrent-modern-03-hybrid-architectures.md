@@ -244,7 +244,7 @@ During autoregressive generation, per-sequence memory determines both maximum se
 - **Grouped-query attention layer** ($n_\textrm{kv} = 8$ key–value heads of dimension $d_\textrm{head} = 128$ in 16-bit floats): stores $2 \times n_\textrm{kv} \times d_\textrm{head} \times 2 = 4\textrm{ KB}$ *per token*—reaching $512\textrm{ MB}$ per layer at $T = 128\textrm{K}$ tokens.
 - **Recurrent / matrix-state layer** (e.g., Mamba-2 at width $4{,}096$ with $8{,}192$ channels and state dimension $128$ in 16-bit floats): stores a fixed $8{,}192 \times 128 \times 2 = 2\textrm{ MB}$ *regardless of context length* (overtaken by the attention layer's KV cache after just $512$ tokens).
 
-In a hybrid architecture, only the attention layers accumulate a growing KV cache ([Figure: Memory held per sequence during generation, against context length…](#fig_hy-cache)). A 32-layer model with 4 attention layers (1 in 8, as in Jamba (Lieber et al., 2024)) cuts the 256K-token cache from $32\textrm{ GB}$ to $4\textrm{ GB}$, while 3-to-1 Gated DeltaNet hybrids such as Qwen3-Next (Qwen & Team, 2025) and Kimi Linear (Kimi & Team, 2025b) reduce the KV cache by $4\times$.
+In a hybrid architecture, only the attention layers accumulate a growing KV cache (Figure: Memory held per sequence during generation, against context length…). A 32-layer model with 4 attention layers (1 in 8, as in Jamba (Lieber et al., 2024)) cuts the 256K-token cache from $32\textrm{ GB}$ to $4\textrm{ GB}$, while 3-to-1 Gated DeltaNet hybrids such as Qwen3-Next (Qwen & Team, 2025) and Kimi Linear (Kimi & Team, 2025b) reduce the KV cache by $4\times$.
 
 ![Memory held per sequence during generation, against context length, for a 32-layer model with grouped-query attention (8 key–value heads of dimension 128) and Mamba-2-sized recurrent states, in 16-bit numbers. A transformer's cache reaches 32 GB at 256K tokens; a purely recurrent model stays at 64 MB at every length; a hybrid with 4 attention layers holds an eighth of the transformer's cache.](img/mdl-modernrnn-hybrid-cache.svg)
 
@@ -294,7 +294,7 @@ A fixed-size state of $M$ numbers at $b$ bits each can distinguish at most $2^{M
        no model of this size come close in practice?
 
 1. **Memory for many users.** A GPU with 80 GB serves a model of 32
-   layers, with the cache sizes of [Figure: Memory held per sequence during generation, against context length…](#fig_hy-cache), after 16 GB of
+   layers, with the cache sizes of Figure: Memory held per sequence during generation, against context length…, after 16 GB of
    the GPU's memory are taken by the weights.
     1. How many sequences of 128K tokens can the GPU serve at once with the
        transformer, the hybrid with 4 attention layers, and the recurrent

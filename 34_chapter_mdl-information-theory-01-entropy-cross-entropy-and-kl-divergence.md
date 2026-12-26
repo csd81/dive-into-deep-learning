@@ -121,7 +121,7 @@ proof). Choosing the constant multiple simply chooses the unit.
 
 <a id="fig_mdl-self-info-curve" name="fig_mdl-self-info-curve"></a>
 
-[Figure: Self-information $I(x) = -\log p(x)$ in nats as a function of the…](#fig_mdl-self-info-curve) plots the curve: it is decreasing and convex,
+Figure: Self-information $I(x) = -\log p(x)$ in nats as a function of the… plots the curve: it is decreasing and convex,
 hits zero at $p = 1$, and diverges as $p \to 0$. The fourth card report, the
 order of the entire deck, sits far out on this curve at $\ln 52!$. We can
 compute its value via the log-gamma function, $\ln 52! = \ln \Gamma(53)$,
@@ -273,7 +273,7 @@ H_b(p) = -p \log p - (1-p) \log(1-p),
 $$
 
 which is a function of the scalar $p$ rather than of a random variable.
-[Figure: The binary entropy $H_b(p)$ in nats, symmetric about…](#fig_mdl-bernoulli-entropy) plots this curve. The entropy vanishes at
+Figure: The binary entropy $H_b(p)$ in nats, symmetric about… plots this curve. The entropy vanishes at
 $p \in \\{0, 1\\}$, where the outcome is certain, and reaches its peak at the fair
 coin, $H_b(\tfrac12) = \ln 2 \approx 0.693$ nats (one bit). A biased coin with
 $p = 0.1$ has $H_b(0.1) \approx 0.325$ nats, because its outcome is much easier
@@ -393,7 +393,7 @@ $$
 
 In words, averaging first and applying $f$ second yields the larger value. When
 $X$ takes two values, this is simply the statement that the chord lies below the
-curve in [Figure: The binary entropy $H_b(p)$ in nats, symmetric about…](#fig_mdl-bernoulli-entropy). If $f$ is strictly concave,
+curve in Figure: The binary entropy $H_b(p)$ in nats, symmetric about…. If $f$ is strictly concave,
 equality holds only when $X$ is constant with probability one
 ([Jensen's Inequality](32_chapter_mdl-optimization-03-convexity.md#subsec_mdl-jensen) proves the general case). We need Jensen's
 inequality for just one function, the logarithm, which is strictly concave: the
@@ -503,7 +503,7 @@ Maximum likelihood on discrete data does precisely this: its average negative
 log-likelihood is the cross-entropy from the empirical data distribution to the
 model ([Cross-Entropy and the Entropy Floor](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#subsec_mdl-nll-crossentropy)).
 
-[Figure: The decomposition Eq. 37.1.5 for the dyadic source…](#fig_mdl-code-length-bars) illustrates this decomposition in the
+Figure: The decomposition Eq. 37.1.5 for the dyadic source… illustrates this decomposition in the
 questions game for the dyadic source $P$ and the uniform model
 $U = (\tfrac14, \tfrac14, \tfrac14, \tfrac14)$. Asking questions adapted to $P$
 takes $H_2(P) = 1.75$ questions on average. Asking two fixed questions under the
@@ -1066,7 +1066,7 @@ whereas the reverse direction gives
 $D_{\textrm{KL}}(Q\\|P) = -\ln 2 + 2 - \tfrac12 \approx 0.807$ nats, more than
 $2.5$ times larger.
 
-[Figure: Where the KL divergence between $\mathcal{N}(0,1)$ and…](#fig_mdl-kl-integrand) reveals where each divergence comes from. In both
+Figure: Where the KL divergence between $\mathcal{N}(0,1)$ and… reveals where each divergence comes from. In both
 directions, the integrand changes sign at $|x| = (8 \ln 2/3)^{1/2} \approx 1.36$,
 where the two densities cross. In panel (a), the wide model explains narrow
 data: it is too surprised in the core ($|x| \lt  1.36$, contributing $+0.424$) and
@@ -1141,7 +1141,7 @@ The standard errors come out to $0.0022$, $0.0012$, and $0.0047$, and every
 estimate lands within a few standard errors of the closed form. Notice that the
 direction sampling from the wide Gaussian is four times noisier than its
 reverse, meaning it requires sixteen times as many samples to reach the same
-accuracy. Panel (b) of [Figure: Where the KL divergence between $\mathcal{N}(0,1)$ and…](#fig_mdl-kl-integrand) explains why: most of
+accuracy. Panel (b) of Figure: Where the KL divergence between $\mathcal{N}(0,1)$ and… explains why: most of
 this divergence comes from the tails, where the log-ratio is large and samples
 are sparse. We will encounter this same sampling difficulty at a much larger
 scale in [Section 37.7](34_chapter_mdl-information-theory-06-estimating-mutual-information.md#sec_mdl-mi-estimation).
@@ -1208,7 +1208,7 @@ among all distributions on the non-negative integers with a given mean.
 
 Let us step back and see what remains open. Earlier, the discrete model $Q'$
 assigned zero probability to an outcome that actually occurred, making its KL
-divergence infinite; the narrow Gaussian of [Figure: Where the KL divergence between $\mathcal{N}(0,1)$ and…](#fig_mdl-kl-integrand) came
+divergence infinite; the narrow Gaussian of Figure: Where the KL divergence between $\mathcal{N}(0,1)$ and… came
 close, accumulating most of its divergence in tails it had nearly ruled out. A
 generative model that maps a few random numbers into an image places all of its
 probability mass on a thin surface inside pixel space. If real data do not lie

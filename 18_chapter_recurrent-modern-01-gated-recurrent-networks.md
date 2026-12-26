@@ -108,13 +108,13 @@ $$
 
 <a id="lstm_update" name="lstm_update"></a>
 
-Separating $\mathbf{c}_t$ from $\mathbf{h}_t$ lets a unit hold information silently until it is needed: for instance, if $c_{t-1} = 0.8$ with $f_t = 0.95$, $i_t = 0.1$, $\tilde{c}_t = -0.5$, and $o_t = 0.2$, the cell stays at $c_t = 0.71$ while exposing only $h_t = 0.2\tanh(0.71) = 0.12$ ([Figure: The LSTM memory cell](#fig_lstm_cell)).
+Separating $\mathbf{c}_t$ from $\mathbf{h}_t$ lets a unit hold information silently until it is needed: for instance, if $c_{t-1} = 0.8$ with $f_t = 0.95$, $i_t = 0.1$, $\tilde{c}_t = -0.5$, and $o_t = 0.2$, the cell stays at $c_t = 0.71$ while exposing only $h_t = 0.2\tanh(0.71) = 0.12$ (Figure: The LSTM memory cell).
 
 ![The LSTM memory cell. The previous output $\mathbf{h}_{t-1}$ and the input $\mathbf{x}_t$ feed four layers: three sigmoid gates and a $\tanh$ input node. The cell $\mathbf{c}_t$ is updated additively, scaled by the forget gate, and the output gate controls what the rest of the network sees.](img/mdl-modernrnn-lstm-cell.svg)
 
 <a id="fig_lstm_cell" name="fig_lstm_cell"></a>
 
-With the gates treated as fixed, the direct cell-to-cell Jacobian $\partial \mathbf{c}_t / \partial \mathbf{c}_{t-1}$ is simply $\textrm{diag}(\mathbf{f}_t)$ (the top rail in [Figure: The LSTM memory cell](#fig_lstm_cell)). The full derivative also includes indirect terms through $\mathbf{h}_{t-1}$ and the gates, but the cell rail provides an unattenuated highway whenever $\mathbf{f}_t$ stays near $1$.
+With the gates treated as fixed, the direct cell-to-cell Jacobian $\partial \mathbf{c}_t / \partial \mathbf{c}_{t-1}$ is simply $\textrm{diag}(\mathbf{f}_t)$ (the top rail in Figure: The LSTM memory cell). The full derivative also includes indirect terms through $\mathbf{h}_{t-1}$ and the gates, but the cell rail provides an unattenuated highway whenever $\mathbf{f}_t$ stays near $1$.
 
 #### Implementation <a id="implementation" name="implementation"></a>
 
@@ -204,7 +204,7 @@ $$
 
 <a id="gru_H" name="gru_H"></a>
 
-Equation [Eq. 12.1.8](#gru_H) is the gated sum [Eq. 12.1.2](#eq_lstm-gated-sum) with coupled forget and input gates ($f_t = z_t, i_t = 1 - z_t$). Because each coordinate convexly blends two values in $[-1, 1]$, $\mathbf{h}_t$ stays bounded in $[-1, 1]$ without an extra output $\tanh$ ([Figure: The GRU cell](#fig_gru_cell)), and a GRU layer requires $6d^2$ recurrent/input weights compared to an LSTM's $8d^2$. (Fused library GRUs apply $\mathbf{r}_t$ *after* multiplying by $\mathbf{W}_\textrm{hh}$ so all recurrent matrix products can be batched into one call; see the exercises.)
+Equation [Eq. 12.1.8](#gru_H) is the gated sum [Eq. 12.1.2](#eq_lstm-gated-sum) with coupled forget and input gates ($f_t = z_t, i_t = 1 - z_t$). Because each coordinate convexly blends two values in $[-1, 1]$, $\mathbf{h}_t$ stays bounded in $[-1, 1]$ without an extra output $\tanh$ (Figure: The GRU cell), and a GRU layer requires $6d^2$ recurrent/input weights compared to an LSTM's $8d^2$. (Fused library GRUs apply $\mathbf{r}_t$ *after* multiplying by $\mathbf{W}_\textrm{hh}$ so all recurrent matrix products can be batched into one call; see the exercises.)
 
 ![The GRU cell. The reset gate filters the previous state inside the candidate $\tilde{\mathbf{h}}_t$; the update gate blends the old state and the candidate.](img/mdl-modernrnn-gru-cell.svg)
 
@@ -391,7 +391,7 @@ The results confirm the analysis for the GRU and for every delay $T \ge 50$, and
 
 #### Gated Networks on Text <a id="subsec_deep-rnn" name="subsec_deep-rnn"></a>
 
-In [Comparing Against a Matched Recurrent Baseline](17_chapter_transformers-01-the-transformer-block.md#subsec_gpt-rnn-baseline), a single wide plain RNN fell behind a multi-block GPT after the first few bytes of context and never caught up. To compare sequence mixers on equal footing, without confounding recurrence against residual depth and positionwise MLPs, we place every mixer in this chapter inside the same pre-norm residual backbone (`SeqLM`), matching [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block): token embedding, a stack of blocks each applying `H = H + mixer(norm(H))` followed by a two-layer GELU MLP `H = H + mlp(H)`, and a final layer norm and linear output head ([Figure: The shared backbone `SeqLM`](#fig_seqlm_backbone)).
+In [Comparing Against a Matched Recurrent Baseline](17_chapter_transformers-01-the-transformer-block.md#subsec_gpt-rnn-baseline), a single wide plain RNN fell behind a multi-block GPT after the first few bytes of context and never caught up. To compare sequence mixers on equal footing, without confounding recurrence against residual depth and positionwise MLPs, we place every mixer in this chapter inside the same pre-norm residual backbone (`SeqLM`), matching [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block): token embedding, a stack of blocks each applying `H = H + mixer(norm(H))` followed by a two-layer GELU MLP `H = H + mlp(H)`, and a final layer norm and linear output head (Figure: The shared backbone `SeqLM`).
 
 ![The shared backbone `SeqLM`. A block adds the output of a mixer, and then of an MLP, to the residual stream, each after its own layer normalization. Only the mixer changes from one model of this chapter to the next; the language models stack $L = 4$ blocks.](img/mdl-modernrnn-seqlm-backbone.svg)
 
@@ -697,7 +697,7 @@ import collections
 
 ### The Encoder--Decoder Abstraction <a id="sec_encoder-decoder" name="sec_encoder-decoder"></a>
 
-Mapping one sequence to another of variable length (*sequence-to-sequence learning* or *sequence transduction*) splits naturally into two modules ([Figure: The encoder--decoder architecture: the encoder reads the source…](#fig_encoder_decoder)): an *encoder* that consumes the source sequence and summarizes it into a state, and a *decoder* that consumes that state and generates the target one token at a time. Everything the decoder learns about the source must pass through that state.
+Mapping one sequence to another of variable length (*sequence-to-sequence learning* or *sequence transduction*) splits naturally into two modules (Figure: The encoder--decoder architecture: the encoder reads the source…): an *encoder* that consumes the source sequence and summarizes it into a state, and a *decoder* that consumes that state and generates the target one token at a time. Everything the decoder learns about the source must pass through that state.
 
 ![The encoder--decoder architecture: the encoder reads the source sequence into a state, and the decoder generates the target sequence from that state.](img/mdl-modernrnn-encoder-decoder.svg)
 
@@ -824,7 +824,7 @@ class Reversal:
 
 In raw bit count, each of the 16 equiprobable letters carries $\log_2 16 = 4$ bits, so a length-$T$ string carries $4T$ bits (32 bits at $T = 8$; 256 bits at $T = 64$). In principle, 64 single-precision floats occupy 2,048 bits—room for 512 letters. How many letters can a trained GRU actually pack and unpack through 64 or 256 floats?
 
-Following [Figure: A GRU encoder--decoder on reversal, unrolled](#fig_seq2seq_details) and Cho et al. (2014), the GRU encoder's final state $\mathbf{c}$ both initializes the GRU decoder ($\mathbf{s}_0 = \mathbf{c}$) and is concatenated to the input embedding at every decoding step:
+Following Figure: A GRU encoder--decoder on reversal, unrolled and Cho et al. (2014), the GRU encoder's final state $\mathbf{c}$ both initializes the GRU decoder ($\mathbf{s}_0 = \mathbf{c}$) and is concatenated to the input embedding at every decoding step:
 
 $$\mathbf{s}_{t'} = g(y_{t'-1}, \mathbf{c}, \mathbf{s}_{t'-1}).$$
 
@@ -1057,7 +1057,7 @@ Because function composition is associative and the composite of any block of st
 
 #### The Doubling Schedule <a id="the-doubling-schedule" name="the-doubling-schedule"></a>
 
-[Figure: A parallel scan on eight steps](#fig_scan_tree) illustrates the parallel doubling schedule of Hillis & Steele (1986) on $T = 8$ steps. In round $r = 0, 1, \ldots, \lceil \log_2 T \rceil - 1$, every position combines with the position at stride $2^r$ behind it. After $\lceil \log_2 T \rceil$ rounds, every position holds its complete prefix.
+Figure: A parallel scan on eight steps illustrates the parallel doubling schedule of Hillis & Steele (1986) on $T = 8$ steps. In round $r = 0, 1, \ldots, \lceil \log_2 T \rceil - 1$, every position combines with the position at stride $2^r$ behind it. After $\lceil \log_2 T \rceil$ rounds, every position holds its complete prefix.
 
 ![A parallel scan on eight steps. Each box shows which steps its value
 combines, $(1{:}4)$ meaning steps 1 to 4. In every round each position
@@ -1447,7 +1447,7 @@ $$
 
 When $\lambda = -1$, we have $\bar{b} = 1 - \bar{a}$, so [Eq. 12.4.3](#eq_zoh) becomes the convex combination $h_t = \bar{a}\\, h_{t-1} + (1 - \bar{a})\\, x_t$, identical to the minimal GRU update ([The Minimal GRU](#subsec_mingru)) with $\bar{a} = e^{-\Delta}$ acting as the update gate. The step size $\Delta$ directly controls memory length: at $\lambda = -1$, $\Delta = 0.01$ gives $\bar{a} = 0.990$ (half-life 69 steps), $\Delta = 0.1$ gives $\bar{a} = 0.905$ (half-life 7 steps), and $\Delta = 1$ gives $\bar{a} = 0.37$.
 
-Parameterizing $\lambda = -e^\theta \lt  0$ and $\Delta \gt  0$ guarantees $\bar{a} = e^{\Delta\lambda} \in (0, 1)$, just like a sigmoid gate. What is new is the factored structure of the half-life $\ln 2 / (\Delta|\lambda|)$ ([Figure: Zero-order hold turns a real rate $\lambda \lt  0$ into a decay per step…](#fig_ssm_discretization)): the $N$ rates $\lambda_1, \ldots, \lambda_N$ spread the states of a channel across distinct relative timescales, while the single channel step size $\Delta$ dilates or compresses all $N$ timescales together.
+Parameterizing $\lambda = -e^\theta \lt  0$ and $\Delta \gt  0$ guarantees $\bar{a} = e^{\Delta\lambda} \in (0, 1)$, just like a sigmoid gate. What is new is the factored structure of the half-life $\ln 2 / (\Delta|\lambda|)$ (Figure: Zero-order hold turns a real rate $\lambda \lt  0$ into a decay per step…): the $N$ rates $\lambda_1, \ldots, \lambda_N$ spread the states of a channel across distinct relative timescales, while the single channel step size $\Delta$ dilates or compresses all $N$ timescales together.
 
 ![Zero-order hold turns a real rate $\lambda \lt  0$ into a decay per step $\bar{a} = e^{-\Delta|\lambda|}$, which depends only on the product $\Delta|\lambda|$. The labels give the half-life in steps, $\ln 2 / (\Delta|\lambda|)$. The shaded band is the range that the S4D initialization covers, with $\Delta$ between 0.001 and 0.1 and $|\lambda|$ between 1 and 16.](img/mdl-modernrnn-discretization.svg)
 
@@ -1455,7 +1455,7 @@ Parameterizing $\lambda = -e^\theta \lt  0$ and $\Delta \gt  0$ guarantees $\bar
 
 For a diagonal $\mathbf{A}$, ZOH applies elementwise: $\bar{a}_n = e^{\Delta \lambda_n}$ and $\bar{b}_n = (e^{\Delta \lambda_n} - 1) b_n / \lambda_n$ (computed via `expm1` to avoid catastrophic cancellation when $\Delta\lambda_n$ is small; for the dense matrix exponential $\bar{\mathbf{A}} = e^{\Delta\mathbf{A}}$, see [Linear Systems with an Input](35_chapter_mdl-dynamics-01-notation.md#subsec_mdl-ode-driven-linear)).
 
-Real-valued S4D initializes $\lambda_n = -n$ for $n = 1, \ldots, N$ (the diagonal of the HiPPO legendre projection matrix (Gu et al., 2020)) and draws each channel's step size $\Delta$ log-uniformly from $[0.001, 0.1]$. With $N = 16$, initial half-lives span from under half a step ($\Delta = 0.1, \lambda = -16$) to 693 steps ($\Delta = 0.001, \lambda = -1$), covering the shaded band of [Figure: Zero-order hold turns a real rate $\lambda \lt  0$ into a decay per step…](#fig_ssm_discretization) before a single gradient step is taken.
+Real-valued S4D initializes $\lambda_n = -n$ for $n = 1, \ldots, N$ (the diagonal of the HiPPO legendre projection matrix (Gu et al., 2020)) and draws each channel's step size $\Delta$ log-uniformly from $[0.001, 0.1]$. With $N = 16$, initial half-lives span from under half a step ($\Delta = 0.1, \lambda = -16$) to 693 steps ($\Delta = 0.001, \lambda = -1$), covering the shaded band of Figure: Zero-order hold turns a real rate $\lambda \lt  0$ into a decay per step… before a single gradient step is taken.
 
 #### The Convolutional Form <a id="subsec_ssm-conv" name="subsec_ssm-conv"></a>
 
@@ -1472,7 +1472,7 @@ $$
 
 <a id="eq_ssm_kernel" name="eq_ssm_kernel"></a>
 
-Each channel's impulse response $\mathbf{K} = (K_0, K_1, \ldots)$ is a linear combination of $N$ decaying exponentials. A time-invariant SSM therefore admits three equivalent views ([Figure: Three forms of one state space model](#fig_ssm_views)):
+Each channel's impulse response $\mathbf{K} = (K_0, K_1, \ldots)$ is a linear combination of $N$ decaying exponentials. A time-invariant SSM therefore admits three equivalent views (Figure: Three forms of one state space model):
 
 1. **Continuous-time ODE**, where parameters specify rates and step sizes;
 2. **Discrete recurrence**, used during autoregressive generation in $O(1)$ time and state per token;
@@ -1600,7 +1600,7 @@ All three views match to $\sim 10^{-7}$. Notice that for LTI layers, the FFT con
 
 To test whether initial timescales govern long-range memory, we return to the delayed recall benchmark of [Section 12.1](#sec_lstm) at delays of $T = 100$ and $T = 1{,}000$ steps, using identical blank fillers (`blank_fillers=True`) so the task tests pure retention duration rather than content-based filtering ([Section 12.5](18_chapter_recurrent-modern-02-selective-state-space-models.md#sec_mamba)).
 
-We compare four configurations, which cross the layer with its initial timescales ([Figure: The four configurations of the long-range recall experiment: two…](#fig_ssm-recall-design)):
+We compare four configurations, which cross the layer with its initial timescales (Figure: The four configurations of the long-range recall experiment: two…):
 
 1. **Default `minGRU`**, whose gates start near $1/2$;
 2. **Default `S4D`** ($d = 64, N = 16$, $\Delta \in [0.001, 0.1]$, half-lives up to 693 steps);

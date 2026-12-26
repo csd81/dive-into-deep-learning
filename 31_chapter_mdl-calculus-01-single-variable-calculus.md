@@ -66,7 +66,7 @@ from d2l import torch as d2l
 
 Zoom in far enough on the graph of a smooth function $f$ near a point $x$, and
 the curve becomes indistinguishable from a straight line
-([Figure: The curve $\sin(x^x)$ near $x_0=2$, shown in windows of half-width…](#fig_mdl-zoom-sequence)). The slope of that line is the derivative.
+(Figure: The curve $\sin(x^x)$ near $x_0=2$, shown in windows of half-width…). The slope of that line is the derivative.
 
 ![The curve $\sin(x^x)$ near $x_0=2$, shown in windows of half-width $0.6$, $0.06$, and $0.006$. As the window shrinks, the curve (solid) becomes indistinguishable from its tangent line (dashed).](img/mdl-cal-zoom-sequence.svg)
 
@@ -76,7 +76,7 @@ To capture that slope algebraically, we follow [Section 1.4](06_chapter_prelimin
 with the *secant* line through $(x, f(x))$ and $(x+\epsilon, f(x+\epsilon))$.
 Its slope is the *difference quotient* $\bigl(f(x+\epsilon)-f(x)\bigr)/\epsilon$.
 As $\epsilon$ shrinks toward zero, the secant rotates toward the tangent line
-([Figure: The difference quotient is the slope of the secant through…](#fig_mdl-secant-to-tangent)).
+(Figure: The difference quotient is the slope of the secant through…).
 
 ![The difference quotient is the slope of the secant through $(x, f(x))$ and $(x+\epsilon, f(x+\epsilon))$. As $\epsilon \to 0$, this slope approaches the tangent slope $f'(x)$.](img/mdl-cal-secant-to-tangent.svg)
 
@@ -391,7 +391,7 @@ minimum follows by the same argument with inequalities reversed. $\blacksquare$
 
 The first intuition requires a deeper tool: the Mean Value Theorem. Every error
 bound in the remainder of this section is obtained by applying this theorem to
-a well-chosen auxiliary function. Geometrically ([Figure: Over the interval from $a$ to $b$, the secant chord through the…](#fig_mdl-mvt)), it
+a well-chosen auxiliary function. Geometrically (Figure: Over the interval from $a$ to $b$, the secant chord through the…), it
 states that the chord joining the endpoints of the graph over $[a,b]$ is
 parallel to the tangent line at some interior point.
 
@@ -464,7 +464,7 @@ $$
 
 which is strictly negative whenever $f'(x)\neq0$. Regardless of whether the
 slope is positive or negative, stepping opposite to it lowers the linear model
-by an amount proportional to the squared slope ([Figure: One gradient-descent step on a 1-D bowl](#fig_mdl-gd-step)).
+by an amount proportional to the squared slope (Figure: One gradient-descent step on a 1-D bowl).
 
 ![One gradient-descent step on a 1-D bowl. At $x$ the tangent line has slope $f'(x)$; the step $-\eta f'(x)$ moves opposite the slope and lands at $x - \eta f'(x)$, lower on the curve, with the drop equal to $\eta f'(x)^2$ to first order.](img/mdl-cal-gd-step.svg)
 
@@ -589,7 +589,7 @@ eigenvalues of the matrix of second derivatives will play this same role.
 <a id="fig_mdl-second-derivative-test" name="fig_mdl-second-derivative-test"></a>
 
 When $f''(x_0)=0$ at a stationary point, the test is silent
-([Figure: The second-derivative test](#fig_mdl-second-derivative-test), bottom row): $x^3$, $x^4$, and
+(Figure: The second-derivative test, bottom row): $x^3$, $x^4$, and
 $-x^4$ all satisfy $f'(0)=f''(0)=0$, yet $0$ is an inflection point for the
 first, a minimum for the second, and a maximum for the third; higher-order
 derivatives decide such flat stationary points.
@@ -615,7 +615,7 @@ $$
 
 Because this parabola follows the bend of the sine curve, it stays accurate
 over a noticeably wider interval than the tangent line
-([Figure: The sine curve with its two local models at $x_0$: the tangent line…](#fig_mdl-best-parabola), drawn at a base point where $\sin x_0\neq0$
+(Figure: The sine curve with its two local models at $x_0$: the tangent line…, drawn at a base point where $\sin x_0\neq0$
 so the parabola has nonzero curvature).
 
 ![The sine curve with its two local models at $x_0$: the tangent line matches value and slope, while the best parabola also matches curvature and remains accurate over a wider interval.](img/mdl-cal-best-parabola.svg)
@@ -775,7 +775,7 @@ on all of $\mathbb R$. Be careful, though: having infinitely many derivatives
 does not guarantee that a function equals its Taylor series. For
 $f(x) = e^{-1/x^2}$ (extended by $f(0) = 0$), every single derivative vanishes
 at $0$, so its Taylor series at the origin is identically zero and agrees with
-$f$ only at $x=0$ ([Figure: The smooth function $f(x) = e^{-1/x^2}$ has every derivative equal to…](#fig_mdl-smooth-not-analytic)). Luckily, nothing we
+$f$ only at $x=0$ (Figure: The smooth function $f(x) = e^{-1/x^2}$ has every derivative equal to…). Luckily, nothing we
 do later depends on infinite series: we work exclusively with finite Taylor
 polynomials $P_n$, whose error [Eq. 34.1.5](#eq_mdl-lagrange) bounds directly.
 
@@ -816,7 +816,7 @@ Geometrically, the lemma replaces the unknown local curvature $f''(\xi)$ with
 its worst-case bound $L$. The resulting quadratic
 $f(x)+f'(x)u+\tfrac L2u^2$ acts as an upper-bounding parabola that touches $f$
 at $x$ and stays above it throughout $I$. The step $\eta=1/L$ simply jumps to
-the exact minimizer of this ceiling parabola ([Figure: For $|f''|\le L$, $f(x) + f'(x)u + \frac{L}{2}u^2$ is a quadratic…](#fig_mdl-descent-lemma)).
+the exact minimizer of this ceiling parabola (Figure: For $|f''|\le L$, $f(x) + f'(x)u + \frac{L}{2}u^2$ is a quadratic…).
 This bound is the workhorse of smooth optimization (Nesterov, 2018). In
 fact, it does not even require a second derivative: it holds whenever $f'$ is
 *$L$-Lipschitz*, meaning that slopes at any two points differ by at most $L$
@@ -869,7 +869,7 @@ $$
 
 This is a gradient step with an adaptive local step size $1/f''(x_t)$, and on
 any upward-opening parabola it lands on the exact minimizer in one step.
-[Figure: One Newton step on $f(x)=x^4/4-x$ from $x_t=2$](#fig_mdl-newton-step) illustrates one step on $f(x)=x^4/4-x$, whose
+Figure: One Newton step on $f(x)=x^4/4-x$ from $x_t=2$ illustrates one step on $f(x)=x^4/4-x$, whose
 minimizer is $x^\star=1$. At $x_t=2$, we have $f(2)=2$, $f'(2)=7$, and
 $f''(2)=12$, so the parabola's minimizer lies at $x_{t+1}=2-7/12=1.4167$.
 
@@ -1010,7 +1010,7 @@ below the graph of $f$. The set of all subgradients at $x$ is the
 where $f$ is differentiable, $\partial f(x)$ contains only the single number
 $f'(x)$. At a corner, it expands into the closed interval between the one-sided
 derivatives, corresponding to the fan of supporting lines in
-[Figure: Two corners and their subdifferentials: the fan of supporting lines…](#fig_mdl-relu-corner):
+Figure: Two corners and their subdifferentials: the fan of supporting lines…:
 
 $$
 \partial |x|(0) = [-1, 1], \qquad \partial\\, \mathrm{ReLU}(0) = [0, 1].
@@ -1025,7 +1025,7 @@ Every value returned by autograd above lies inside the corresponding interval.
 Our running function shows intuitively where this interval comes from. The
 sharpened softplus $\mathrm{softplus}_\beta(x)=\tfrac1\beta s(\beta x)$
 converges to $\mathrm{ReLU}(x)$ as $\beta\to\infty$, and its derivative is
-$\sigma(\beta x)$ ([Figure: Smoothing the corner](#fig_mdl-softplus-relu)). At $x=\pm0.1$, the slopes
+$\sigma(\beta x)$ (Figure: Smoothing the corner). At $x=\pm0.1$, the slopes
 are $0.40$ and $0.60$ when $\beta=4$, and sharpen to $0.17$ and $0.83$ when
 $\beta=16$. The subdifferential $[0,1]$ is precisely the set of slopes that
 these smooth approximations approach as $\beta\to\infty$ and $x\to0$ together.

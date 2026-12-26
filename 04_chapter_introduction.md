@@ -42,7 +42,7 @@ For each of these tasks, even elite programmers would struggle to write explicit
 
 Suppose you hop into a car, call out *"Hey Siri"*, and ask for directions to the nearest coffee shop. Within a second or two, the phone wakes up, transcribes your request, chooses a route, and estimates your arrival time. That brief exchange already engages several machine learning models.
 
-Consider just the first step: responding to a *wake word* such as *"Alexa"*, *"OK Google"*, or *"Hey Siri"* ([Figure: The two models behind a spoken request](#fig_wake_word)). Imagine sitting down in a quiet room with nothing but a computer and a code editor to write a wake-word recognizer from first principles. Every second, a phone microphone records roughly $16{,}000$ numbers (or $44{,}100$ on compact-disc audio), each measuring air-pressure amplitude at an instant. What explicit rule could map a one-second array of $16{,}000$ raw numbers reliably to $\\{\textrm{yes}, \textrm{no}\\}$ across different voices, accents, rooms, and background traffic? If you are stuck, do not worry. Nobody knows how to write that rule by hand either.
+Consider just the first step: responding to a *wake word* such as *"Alexa"*, *"OK Google"*, or *"Hey Siri"* (Figure: The two models behind a spoken request). Imagine sitting down in a quiet room with nothing but a computer and a code editor to write a wake-word recognizer from first principles. Every second, a phone microphone records roughly $16{,}000$ numbers (or $44{,}100$ on compact-disc audio), each measuring air-pressure amplitude at an instant. What explicit rule could map a one-second array of $16{,}000$ raw numbers reliably to $\\{\textrm{yes}, \textrm{no}\\}$ across different voices, accents, rooms, and background traffic? If you are stuck, do not worry. Nobody knows how to write that rule by hand either.
 
 ![The two models behind a spoken request. A small wake-word model on the phone listens continuously and answers yes or no. Once it fires, a large assistant model in a data center handles the request itself. Both are trained by the same recipe.](img/wake-word.svg)
 
@@ -50,7 +50,7 @@ Consider just the first step: responding to a *wake word* such as *"Alexa"*, *"O
 
 Here is the trick. Even though we cannot spell out the rule mapping sound waves to words, we can effortlessly label examples ourselves. We can therefore collect a *dataset* of thousands of audio snippets paired with labels indicating whether each snippet contains the wake word. Rather than hard-coding a recognizer, we write a flexible program whose input--output behavior is governed by adjustable numerical *parameters*, which act like knobs that we can turn. Once the parameters are fixed, we call the program a *model*; the set of all mappings reachable by turning the knobs is a *model family*; and the meta-program that adjusts the knobs using data is a *learning algorithm*.
 
-Chosen well, the same model family could recognize *"Alexa"* under one setting of its knobs and *"Apricot"* under another. With random knob settings, of course, it recognizes neither. *Training* is the iterative loop by which data guide the knobs toward useful values ([Figure: A typical training process](#fig_ml_loop)):
+Chosen well, the same model family could recognize *"Alexa"* under one setting of its knobs and *"Apricot"* under another. With random knob settings, of course, it recognizes neither. *Training* is the iterative loop by which data guide the knobs toward useful values (Figure: A typical training process):
 
 1. Initialize the model's parameters randomly, so it starts out knowing nothing.
 1. Sample examples from the dataset (audio snippets paired with $\\{\textrm{yes}, \textrm{no}\\}$ labels).
@@ -61,7 +61,7 @@ Chosen well, the same model family could recognize *"Alexa"* under one setting o
 
 <a id="fig_ml_loop" name="fig_ml_loop"></a>
 
-You can think of this paradigm as *programming with data*. Remarkably, looking back at [Figure: The two models behind a spoken request](#fig_wake_word), this exact same recipe powers both ends of your spoken request: the tiny wake-word detector running continuously on milliwatts on the phone (with roughly a hundred thousand parameters) and the conversational assistant in a data center (with hundreds of billions of parameters) capable of answering open-ended questions, translating languages, or debugging software.
+You can think of this paradigm as *programming with data*. Remarkably, looking back at Figure: The two models behind a spoken request, this exact same recipe powers both ends of your spoken request: the tiny wake-word detector running continuously on milliwatts on the phone (with roughly a hundred thousand parameters) and the conversational assistant in a data center (with hundreds of billions of parameters) capable of answering open-ended questions, translating languages, or debugging software.
 
 ## Key Components <a id="key-components" name="key-components"></a>
 
@@ -100,7 +100,7 @@ With these four components in hand, let us tour the main problem formulations yo
 
 ### Supervised Learning <a id="supervised-learning" name="supervised-learning"></a>
 
-In supervised learning, a dataset of feature--label pairs teaches a learning algorithm to output a model mapping new inputs to predicted labels ([Figure: Supervised learning](#fig_supervised_learning)), or probabilistically, to estimate the conditional distribution of the label given the features. A remarkably wide range of practical decisions fit this mold, from diagnosing tumors in CT scans to forecasting next hour's electricity demand.
+In supervised learning, a dataset of feature--label pairs teaches a learning algorithm to output a model mapping new inputs to predicted labels (Figure: Supervised learning), or probabilistically, to estimate the conditional distribution of the label given the features. A remarkably wide range of practical decisions fit this mold, from diagnosing tumors in CT scans to forecasting next hour's electricity demand.
 
 ![Supervised learning.](img/supervised-learning.svg)
 
@@ -114,15 +114,15 @@ Whenever the target is a continuous number, answering *how much?* or *how many?*
 
 Whenever the target picks from a discrete set of categories, answering *which one?*, the task is *classification*: *binary* for two classes (`{cat, dog}` or `{benign, malignant}`) and *multiclass* for more (such as digits `{0, ..., 9}`). Rather than emitting a brittle hard label, classifiers output a probability distribution across classes, expressing calibrated confidence ($90\\%$ cat, $10\\%$ dog) that can be trained smoothly via cross-entropy.
 
-Probabilities are not yet decisions, however, because different mistakes carry wildly different costs. Suppose you spot a mushroom in your yard ([Figure: Death cap---do not eat](#fig_death_cap)) and a photo classifier estimates a $0.2$ probability that it is a deadly death cap ($80\\%$ likely safe).
+Probabilities are not yet decisions, however, because different mistakes carry wildly different costs. Suppose you spot a mushroom in your yard (Figure: Death cap---do not eat) and a photo classifier estimates a $0.2$ probability that it is a deadly death cap ($80\\%$ likely safe).
 
 ![Death cap---do not eat!](img/death-cap.jpg)
 
 <a id="fig_death_cap" name="fig_death_cap"></a>
 
-Picking the most probable class says *"eat it"*---and you would be a fool to listen. A delicious dinner is not worth a $20\\%$ chance of liver failure: the expected loss of eating ($0.2 \times \infty + 0.8 \times 0 = \infty$) dwarfs the minor regret of tossing a good mushroom ($0.8$). Rational decisions weigh predicted probabilities by asymmetric action costs. Here that caution saves your life, as [Figure: Death cap---do not eat](#fig_death_cap) really is a death cap.
+Picking the most probable class says *"eat it"*---and you would be a fool to listen. A delicious dinner is not worth a $20\\%$ chance of liver failure: the expected loss of eating ($0.2 \times \infty + 0.8 \times 0 = \infty$) dwarfs the minor regret of tossing a good mushroom ($0.8$). Rational decisions weigh predicted probabilities by asymmetric action costs. Here that caution saves your life, as Figure: Death cap---do not eat really is a death cap.
 
-Multiclass classification also scales to huge label sets. At heart, a modern *language model* is a multiclass classifier over a vocabulary of roughly $100{,}000$ tokens, repeatedly answering one question: *given the text so far, which token comes next?* ([Figure: Next-token prediction as classification](#fig_next_token)). Sampling a token from that distribution, appending it to the prompt, and repeating generates coherent prose, equations, or code one token at a time.
+Multiclass classification also scales to huge label sets. At heart, a modern *language model* is a multiclass classifier over a vocabulary of roughly $100{,}000$ tokens, repeatedly answering one question: *given the text so far, which token comes next?* (Figure: Next-token prediction as classification). Sampling a token from that distribution, appending it to the prompt, and repeating generates coherent prose, equations, or code one token at a time.
 
 ![Next-token prediction as classification. Given the text so far, the model assigns a probability to every token in its vocabulary. Of about 100,000 classes, the five most probable are shown.](img/intro-next-token.svg)
 
@@ -130,7 +130,7 @@ Multiclass classification also scales to huge label sets. At heart, a modern *la
 
 #### Detection, Segmentation, and Tagging <a id="detection-segmentation-and-tagging" name="detection-segmentation-and-tagging"></a>
 
-Single-label classification assumes one category describes an entire input. Even a near-perfect cat-versus-dog classifier runs into trouble when handed an illustration of the *Town Musicians of Bremen* ([Figure: A donkey, a dog, a cat, and a rooster](#fig_stackedanimals)), showing a rooster perched on a cat standing on a dog standing on a donkey.
+Single-label classification assumes one category describes an entire input. Even a near-perfect cat-versus-dog classifier runs into trouble when handed an illustration of the *Town Musicians of Bremen* (Figure: A donkey, a dog, a cat, and a rooster), showing a rooster perched on a cat standing on a dog standing on a donkey.
 
 ![A donkey, a dog, a cat, and a rooster.](img/stackedanimals.png)
 
@@ -148,7 +148,7 @@ Naive predictive recommenders harbor subtle traps. Feedback is *censored*, becau
 
 Regression and image classification treat successive inputs as independent: once an example is scored, the model forgets it. Yet speech, text, video, and ICU vital-sign streams are *variable-length sequences* whose meaning lives in temporal order and long-range context. *Sequence-to-sequence* problems map an input sequence to an output sequence whose length and alignment can differ dramatically:
 
-* **Automatic speech recognition and synthesis.** A spoken phrase ([Figure: An audio recording and its transcript, sampled 44,100 times per…](#fig_speech)) spans tens of thousands of audio samples per second for just a handful of text characters, with no one-to-one alignment between samples and letters; text-to-speech runs the mapping in reverse.
+* **Automatic speech recognition and synthesis.** A spoken phrase (Figure: An audio recording and its transcript, sampled 44,100 times per…) spans tens of thousands of audio samples per second for just a handful of text characters, with no one-to-one alignment between samples and letters; text-to-speech runs the mapping in reverse.
 
 ![An audio recording and its transcript, sampled 44,100 times per second as on a compact disc. Each spoken word spans thousands of amplitude samples, so there is no one-to-one correspondence between input and output.](img/intro-speech.svg)
 
@@ -170,13 +170,13 @@ Human-annotated labels are expensive and task-specific; raw text, images, audio,
 
 * **Clustering and subspace estimation:** grouping photos or customer behaviors into coherent clusters without predefined categories, or finding low-dimensional coordinates (*principal component analysis* and nonlinear manifolds) that capture the essential degrees of freedom of high-dimensional observations.
 * **Representation learning:** embedding discrete symbols or multimodal objects into Euclidean space so semantic relationships become geometric, classically illustrated by vector analogies such as `"Rome"` $-$ `"Italy"` $+$ `"France"` $\approx$ `"Paris"`.
-* **Generative modeling:** whereas a *discriminative* model maps high-dimensional data to a label (photo in, `"cat"` out), a *generative* model learns the data distribution well enough to synthesize realistic new samples ([Figure: A discriminative model maps data to a label; a generative model maps…](#fig_discriminative_generative)). Following early breakthroughs with *variational autoencoders* (Kingma & Welling, 2014; Rezende, 2014), *generative adversarial networks* (Goodfellow et al., 2014), and *normalizing flows* (Dinh, 2014; Dinh, 2017), *diffusion* and flow-matching models (Sohl, 2015; Song, 2019; Ho, 2020; Song, 2021) now generate high-resolution images, audio, video, and molecular structures by learning to turn random noise step by step into structured data.
+* **Generative modeling:** whereas a *discriminative* model maps high-dimensional data to a label (photo in, `"cat"` out), a *generative* model learns the data distribution well enough to synthesize realistic new samples (Figure: A discriminative model maps data to a label; a generative model maps…). Following early breakthroughs with *variational autoencoders* (Kingma & Welling, 2014; Rezende, 2014), *generative adversarial networks* (Goodfellow et al., 2014), and *normalizing flows* (Dinh, 2014; Dinh, 2017), *diffusion* and flow-matching models (Sohl, 2015; Song, 2019; Ho, 2020; Song, 2021) now generate high-resolution images, audio, video, and molecular structures by learning to turn random noise step by step into structured data.
 
 ![A discriminative model maps data to a label; a generative model maps a description to data.](img/intro-generative.svg)
 
 <a id="fig_discriminative_generative" name="fig_discriminative_generative"></a>
 
-Most consequential of all has been *self-supervised learning*, which manufactures supervisory targets directly from unlabeled data: predicting the next token in web text, filling in masked words (Devlin et al., 2018), or reconstructing masked image patches (He, 2022). Predicting every next token across trillions of words forces a single network to internalize syntax, world knowledge, code structure, and reasoning patterns without a single manual label. Training such a general-purpose *base model* once is called *pretraining*; adapting it afterward via supervised *fine-tuning*, human-preference alignment, and tool access turns one pretrained backbone into a classifier, an assistant, or an autonomous coding agent ([Figure: Pretrain once, adapt many times](#fig_pretrain_adapt)).
+Most consequential of all has been *self-supervised learning*, which manufactures supervisory targets directly from unlabeled data: predicting the next token in web text, filling in masked words (Devlin et al., 2018), or reconstructing masked image patches (He, 2022). Predicting every next token across trillions of words forces a single network to internalize syntax, world knowledge, code structure, and reasoning patterns without a single manual label. Training such a general-purpose *base model* once is called *pretraining*; adapting it afterward via supervised *fine-tuning*, human-preference alignment, and tool access turns one pretrained backbone into a classifier, an assistant, or an autonomous coding agent (Figure: Pretrain once, adapt many times).
 
 ![Pretrain once, adapt many times. A single model is pretrained on web text by predicting the next token, with no labels. Fine-tuning on labeled examples, learning from human preferences, and access to tools turn the resulting base model into a classifier, an assistant, or an agent.](img/intro-pretrain-adapt.svg)
 
@@ -184,7 +184,7 @@ Most consequential of all has been *self-supervised learning*, which manufacture
 
 ### Interacting with an Environment <a id="interacting-with-an-environment" name="interacting-with-an-environment"></a>
 
-Supervised and self-supervised pretraining operate *offline*: data are collected once from the world, and learning proceeds inside a closed room ([Figure: Collecting data for supervised learning from an environment](#fig_data_collection)).
+Supervised and self-supervised pretraining operate *offline*: data are collected once from the world, and learning proceeds inside a closed room (Figure: Collecting data for supervised learning from an environment).
 
 ![Collecting data for supervised learning from an environment.](img/data-collection.svg)
 
@@ -194,7 +194,7 @@ Once a model is deployed into the world, however, that tidy separation breaks do
 
 ### Reinforcement Learning and Agents <a id="reinforcement-learning-and-agents" name="reinforcement-learning-and-agents"></a>
 
-When a system must choose *actions* whose consequences alter future states of the world, we enter *reinforcement learning* ([Figure: The interaction between reinforcement learning and an environment](#fig_rl-environment)). At each step, an *agent* receives an *observation*, selects an *action* according to its *policy*, and receives a scalar *reward* while the environment transitions to a new state.
+When a system must choose *actions* whose consequences alter future states of the world, we enter *reinforcement learning* (Figure: The interaction between reinforcement learning and an environment). At each step, an *agent* receives an *observation*, selects an *action* according to its *policy*, and receives a scalar *reward* while the environment transitions to a new state.
 
 ![The interaction between reinforcement learning and an environment.](img/rl-environment.svg)
 
@@ -234,7 +234,7 @@ Raw scale alone was not enough; several algorithmic and systems breakthroughs un
 
 What ultimately sets deep learning apart from classical pipelines is *end-to-end representation learning*. Before 2012, applied machine learning in vision or speech meant spending years hand-crafting domain-specific feature extractors, such as Canny edge detectors (Canny, 1987) or SIFT descriptors (Lowe, 2004), and feeding their fixed outputs to a shallow classifier. Deep learning replaces the entire pipeline with differentiable layers tuned jointly toward the final objective. Removing domain-specific feature engineering also dissolved the walls separating fields: variations of the same core architectures now translate speech (Xiong et al., 2018), forecast ten-day global weather in seconds, and predict three-dimensional structures for over two hundred million catalogued proteins---a breakthrough recognized with half of the 2024 Nobel Prize in Chemistry.
 
-Equally striking is *predictable scaling* ([Figure: Schematic of a scaling law](#fig_scaling_schematic)). As model size, dataset size, and training compute grow in tandem, cross-entropy loss follows a smooth power-law frontier on logarithmic axes (Kaplan, 2020; Hoffmann, 2022). Scaling up became a quantitative engineering discipline rather than a shot in the dark, illustrating what Rich Sutton (2019) termed the *bitter lesson*: general learning and search methods that scale with computation consistently overtake approaches built around hand-coded human heuristics. Of course, scale does not design itself; crafting architectures that use memory and compute efficiently, and objectives that elicit reliable behavior, motivates the Advanced and Language Models parts of this book.
+Equally striking is *predictable scaling* (Figure: Schematic of a scaling law). As model size, dataset size, and training compute grow in tandem, cross-entropy loss follows a smooth power-law frontier on logarithmic axes (Kaplan, 2020; Hoffmann, 2022). Scaling up became a quantitative engineering discipline rather than a shot in the dark, illustrating what Rich Sutton (2019) termed the *bitter lesson*: general learning and search methods that scale with computation consistently overtake approaches built around hand-coded human heuristics. Of course, scale does not design itself; crafting architectures that use memory and compute efficiently, and objectives that elicit reliable behavior, motivates the Advanced and Language Models parts of this book.
 
 ![Schematic of a scaling law. Loss against training compute on logarithmic axes for models of increasing size; each model levels off, and the envelope of the family, the best model for each budget, is a straight line. The axes carry only powers of ten because the figure is a sketch; measured curves are in Section 11.6.](img/intro-scaling.svg)
 

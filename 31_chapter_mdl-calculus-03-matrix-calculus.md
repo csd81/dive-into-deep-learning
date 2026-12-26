@@ -150,7 +150,7 @@ rule out such behavior: if every partial $\partial f_i/\partial x_j$ exists in
 a neighborhood of $\mathbf x$ and is continuous at $\mathbf x$, then $\mathbf f$
 is differentiable at $\mathbf x$ (Rudin, 1976).
 
-[Figure: A differentiable map is locally its Jacobian](#fig_mdl-cal-jacobian-ellipse) illustrates the definition geometrically:
+Figure: A differentiable map is locally its Jacobian illustrates the definition geometrically:
 near $\mathbf x_0$, the map acts like its Jacobian. A circle of radius $r$
 around $\mathbf x_0$ maps nearly onto the ellipse
 $\mathbf f(\mathbf x_0)+\mathbf J\boldsymbol\delta$ ($\\|\boldsymbol\delta\\|=r$),
@@ -339,7 +339,7 @@ $$
 
 The mask zeroes out the second entry of $\mathbf w_2^\top$, so the second row
 of $\mathbf W_1$ never reaches the output: the weights of an inactive unit
-contribute nothing to the derivative ([Figure: The Jacobian of the 2-2-1 ReLU network at $\mathbf x=(1,1)$ is the…](#fig_mdl-cal-relu-net-jacobian)).
+contribute nothing to the derivative (Figure: The Jacobian of the 2-2-1 ReLU network at $\mathbf x=(1,1)$ is the…).
 The resulting row $(2,4)$ matches the change $2\delta_1+4\delta_2$ from the
 opening. At a different input, the mask changes and so does the Jacobian. For
 instance, at $\mathbf x=(2,-3)$ the pre-activations are $(-4,5)$, the mask
@@ -447,7 +447,7 @@ $\mathbf J_2\mathbf J_1$ and then $\mathbf J_3(\mathbf J_2\mathbf J_1)$ costs
 $h^2n=10^9$ multiplications each, and the final product with $\mathbf u^\top$
 adds $hn=10^6$, totaling $2.001\times10^9$. Three million against two billion
 is a factor of about $670$, or $2h/3$
-([Figure: Two orders for $\mathbf u^\top\mathbf J_3\mathbf J_2\mathbf J_1$ with…](#fig_mdl-cal-jacobian-chain-order)).
+(Figure: Two orders for $\mathbf u^\top\mathbf J_3\mathbf J_2\mathbf J_1$ with…).
 
 ![Two orders for $\mathbf u^\top\mathbf J_3\mathbf J_2\mathbf J_1$ with $h=n=1000$. From the left every intermediate is a $1\times h$ row and every step is a matrix–vector product: $3\times10^6$ multiplications. From the right the first two steps are matrix–matrix products of $10^9$ multiplications each. The shapes, not the depth, decide the cost.](img/mdl-cal-jacobian-chain-order.svg)
 
@@ -708,7 +708,7 @@ examples. These three local rules are the building blocks from which
 perceptron.
 
 They also let us derive the weight-gradient matrix from the opening. Running
-the network of [Figure: The Jacobian of the 2-2-1 ReLU network at $\mathbf x=(1,1)$ is the…](#fig_mdl-cal-relu-net-jacobian) backward from
+the network of Figure: The Jacobian of the 2-2-1 ReLU network at $\mathbf x=(1,1)$ is the… backward from
 $\bar g=1$, one layer at a time, at $\mathbf x=(1,1)$:
 
 1. The output $g=\mathbf w_2^\top\mathbf h$ gives $\bar{\mathbf h}=\mathbf w_2=(2,-1)$
@@ -940,7 +940,7 @@ nonsymmetric matrix.
        $\mathbf x=(1,1)$, find the largest $r$ such that this holds for all
        $\boldsymbol\delta$ with $\\|\boldsymbol\delta\\|_\infty\lt r$. For $n=m=2$,
        how does the image of a small circle under $\mathbf g$ differ from the
-       one in [Figure: A differentiable map is locally its Jacobian](#fig_mdl-cal-jacobian-ellipse)?
+       one in Figure: A differentiable map is locally its Jacobian?
     1. Let $k$ hidden units be active at $\mathbf x$. Show that
        $\mathrm{rank}\mathbf J_{\mathbf g}(\mathbf x)\le k$. For
        $n=m=2$ and $k=1$, what is the image of a small circle around
@@ -1440,7 +1440,7 @@ $$
 and that the parenthesization of this product governs its cost: for three layers
 of width $1000$ multiplied by a row vector on the left, associating from the
 left takes $3\times10^6$ multiplications, whereas associating from the right
-takes $2\times10^9$ ([Figure: Two orders for $\mathbf u^\top\mathbf J_3\mathbf J_2\mathbf J_1$ with…](#fig_mdl-cal-jacobian-chain-order)). An automatic
+takes $2\times10^9$ (Figure: Two orders for $\mathbf u^\top\mathbf J_3\mathbf J_2\mathbf J_1$ with…). An automatic
 differentiation engine never materializes these Jacobian matrices explicitly.
 Instead, it propagates a seed vector through one step after another. Forward
 mode multiplies a column direction $\mathbf v$ in from the right; reverse mode
@@ -1473,7 +1473,7 @@ derivatives together takes at most a fixed multiple of the program's own
 operation count, between three and five depending on which operations are
 counted (Baur & Strassen, 1983). A scalar loss has a $1\times n$ Jacobian, a
 single row, so one reverse sweep seeded with $1$ returns the entire gradient at
-once. [Figure: The shape of the Jacobian decides the cheaper mode](#fig_mdl-cal-jacobian-shapes) illustrates this rule in terms of
+once. Figure: The shape of the Jacobian decides the cheaper mode illustrates this rule in terms of
 matrix shapes.
 
 ![The shape of the Jacobian decides the cheaper mode. A scalar loss has a $1\times n$ Jacobian: one row, one VJP, one backward pass. A map with one input has an $m\times 1$ Jacobian: one column, one JVP, one forward pass. A full $m\times n$ Jacobian costs $\min(m,n)$ passes with the cheaper mode.](img/mdl-cal-jacobian-shapes.svg)
@@ -1499,7 +1499,7 @@ depends only on the steps *before* $v$, whereas an adjoint depends on the steps
 coming from below and $\bar v=2v$ coming from above.
 
 This asymmetry dictates how each mode executes
-([Figure: Forward and reverse mode on a chain $x\to a\to b\to\ell$](#fig_mdl-cal-fwd-vs-rev)). Because tangents move in the same direction
+(Figure: Forward and reverse mode on a chain $x\to a\to b\to\ell$). Because tangents move in the same direction
 as the values, forward mode finishes in a single pass alongside the program
 itself; `Dual` never needs to remember past intermediates. Adjoints, however,
 travel against the flow of execution: computing the adjoint of a node requires
@@ -1595,7 +1595,7 @@ Direct differentiation of $y=(uv+u)^2$ confirms both answers:
 $\partial y/\partial u=2(uv+u)(v+1)=2(-4)(-2)=16$ and
 $\partial y/\partial v=2(uv+u)\\,u=2(-4)(2)=-16$. Notice how crucial
 accumulation is at two places in the graph: $r$ feeds both arguments of the
-final product, and $u$ feeds both $t$ and $r$ ([Figure: The tape of $y=(uv+u)^2$ at $u=2$, $v=-3$](#fig_mdl-cal-tape-dag)).
+final product, and $u$ feeds both $t$ and $r$ (Figure: The tape of $y=(uv+u)^2$ at $u=2$, $v=-3$).
 Overwriting instead of adding would leave $\bar r=-4$, and even with $\bar r$
 fixed it would leave $\bar u$ as either $-8$ or $24$, depending on which
 closure happened to run last. Because an adjoint sums over all outgoing edges
@@ -1815,7 +1815,7 @@ recomputed once, the extra compute is just one additional forward pass. For
 $T=400$, segment lengths $s=1,5,10,20,100,400$ yield peak memory
 $M=401,85,50,40,104,401$, with the minimum at $s=20=\sqrt{400}$. At $T=10^4$,
 segments of length $s=100$ store just $200$ values instead of $10{,}000$
-(Chen et al., 2016). [Figure: Gradient checkpointing on a tape of $T$ steps](#fig_mdl-cal-checkpointing) illustrates
+(Chen et al., 2016). Figure: Gradient checkpointing on a tape of $T$ steps illustrates
 this schedule.
 
 ![Gradient checkpointing on a tape of $T$ steps. Plain reverse mode (top) keeps all $T$ values until the backward sweep uses them. Checkpointing (bottom) keeps every $s$-th value; when the backward sweep reaches a segment, the segment is recomputed from its checkpoint and then swept. The memory is $T/s+s$, which is $2\sqrt T$ at $s=\sqrt T$, for one extra forward pass.](img/mdl-cal-checkpointing.svg)
@@ -2219,7 +2219,7 @@ solve at the converged solution.
        generalized `backprop` from $x_j$ with the seed
        $\partial x_T/\partial x_j$ returns $\partial x_T/\partial x_i$ in
        the adjoint of the leaf.
-    1. Implement the schedule of [Figure: Gradient checkpointing on a tape of $T$ steps](#fig_mdl-cal-checkpointing) with
+    1. Implement the schedule of Figure: Gradient checkpointing on a tape of $T$ steps with
        segments of $s$ steps: a forward pass in plain floats that stores
        $x_0,x_s,x_{2s},\ldots$, followed by a backward pass that re-records
        one segment at a time, from the last to the first, and applies (b).

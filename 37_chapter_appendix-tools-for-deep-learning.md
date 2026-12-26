@@ -216,7 +216,7 @@ Confusing these two orders causes many notebook bugs.
 
 <a id="fig_tools_kernel_state" name="fig_tools_kernel_state"></a>
 
-[Figure: The document orders cells top to bottom; the kernel accumulates state…](#fig_tools_kernel_state) shows the classic failure. During an
+Figure: The document orders cells top to bottom; the kernel accumulates state… shows the classic failure. During an
 editing session you executed a data-loading cell first, then wrote a
 model-definition cell *above* it, and everything worked because the kernel
 already held `data`. The document now tells a story that never happened. A
@@ -414,7 +414,7 @@ Notebooks interleave prose, code, and results while keeping expensive state in m
 ### Exercises <a id="exercises" name="exercises"></a>
 
 1. <a id="ex_interactive-development-out-of-order" name="ex_interactive-development-out-of-order"></a>[code] **Out-of-order execution.** Reproduce the failure of
-   [Figure: The document orders cells top to bottom; the kernel accumulates state…](#fig_tools_kernel_state) in a new notebook: run a cell that
+   Figure: The document orders cells top to bottom; the kernel accumulates state… in a new notebook: run a cell that
    defines `data`, insert a cell above it that uses `data`, and run the new
    cell. Restart and run all then stops with a `NameError`.
     1. Construct a pair of cells whose out-of-order execution changes a value
@@ -568,7 +568,7 @@ survive a new machine.
 
 <a id="fig_tools_hosted_lifecycle" name="fig_tools_hosted_lifecycle"></a>
 
-[Figure: A hosted runtime is temporary; notebooks, data, and checkpoints…](#fig_tools_hosted_lifecycle) shows the lifecycle. A runtime may stop
+Figure: A hosted runtime is temporary; notebooks, data, and checkpoints… shows the lifecycle. A runtime may stop
 after inactivity, hit a session limit, or come back with a different software
 image. Rerunning a setup cell costs little when the notebook records
 everything needed to reconstruct the runtime, and the book's notebooks are
@@ -990,7 +990,7 @@ sections of [Chapter 13](19_chapter_computational-performance.md#chap_performanc
 
 GPU rental is sold by three kinds of company, which differ less in the
 hardware than in what surrounds it and who operates it
-([Figure: Cloud options trade managed integration and governance for price…](#fig_tools_cloud_spectrum)).
+(Figure: Cloud options trade managed integration and governance for price…).
 
 ![Cloud options trade managed integration and governance for price dispersion and operational responsibility.](img/tools-cloud-spectrum.svg)
 
@@ -1142,7 +1142,7 @@ work on it must survive all three.
 
 <a id="fig_tools_cloud_lifecycle" name="fig_tools_cloud_lifecycle"></a>
 
-The workflow in [Figure: Provision compute, connect securely, checkpoint to durable storage…](#fig_tools_cloud_lifecycle) separates the lifetime
+The workflow in Figure: Provision compute, connect securely, checkpoint to durable storage… separates the lifetime
 of the machine from the lifetime of the work. Code is stored in Git and
 cloned onto the instance. Data and checkpoints are copied to durable object
 storage (S3, GCS, or the provider's volume product) on a schedule the job
@@ -1172,7 +1172,7 @@ Most of the book's notebooks require less than 8 GB of GPU memory and every sing
    [Natural Language Inference: Fine-Tuning BERT](26_chapter_natural-language-processing-applications.md#sec_natural-language-inference-bert) on a GPU, for example in a hosted
    notebook ([Section 39.2](#sec_hosted_notebooks)), once with its batch size and
    once with half of it. Record the peak of
-   each of the three views of GPU memory in [Figure: The three memory views nest: the driver's allocation to the process…](10_chapter_builders-guide.md#fig_bg_allocator) for
+   each of the three views of GPU memory in Figure: The three memory views nest: the driver's allocation to the process… for
    both runs.
     1. Which of the three views decides whether a run fits on a card, and
        why?
@@ -1334,7 +1334,7 @@ opposite directions, so the best machine depends on the workload.
 ### Workload Requirements <a id="workload-requirements" name="workload-requirements"></a>
 
 A purchase starts from the workload rather than from the card. For training,
-the question is whether peak memory ([Figure: Peak training memory, roughly to scale for a 7B model trained in BF16…](#fig_tools_memory_fit)) fits:
+the question is whether peak memory (Figure: Peak training memory, roughly to scale for a 7B model trained in BF16…) fits:
 
 ![Peak training memory, roughly to scale for a 7B model trained in BF16 with Adam: gradients, optimizer state, and activations come on top of the parameters, and the total must fit in accelerator memory with headroom to spare.](img/tools-memory-fit.svg)
 
@@ -1382,7 +1382,7 @@ although the Spark costs about twice as much and has far more compute.
 
 <a id="fig_tools_hardware_menu" name="fig_tools_hardware_menu"></a>
 
-[Figure: Discrete GPUs pair modest capacity with very high bandwidth…](#fig_tools_hardware_menu) places representative machines on these
+Figure: Discrete GPUs pair modest capacity with very high bandwidth… places representative machines on these
 two axes. They form two families: discrete GPUs, fast but small, and
 unified-memory systems, large but slow. The workstation-class RTX PRO 6000
 bridges the two at a high price.
@@ -1416,7 +1416,7 @@ fastest consumer card: about half the bandwidth of an H100, FP8 and FP4
 tensor cores, and enough memory for full fine-tunes up to about 2B
 parameters and QLoRA fine-tunes up to about 30B. NVIDIA specifies 1000 W of
 system power for it, the chassis must remove 575 W of heat, and the circuit
-must carry the whole system. A balanced build ([Figure: A balanced workstation feeds the GPU, stores data and checkpoints…](#fig_tools_workstation))
+must carry the whole system. A balanced build (Figure: A balanced workstation feeds the GPU, stores data and checkpoints…)
 adds a 16-core CPU, 64–128 GB of RAM, and fast NVMe storage, for roughly
 \$8,500–12,500 in all.
 
@@ -1442,7 +1442,7 @@ A second family of machines answers a different question: not how fast you
 can train, but how large a model you can *run* at home. These systems give
 the GPU direct access to a large pool of LPDDR5X, the memory of laptops and
 phones, which offers capacity at a fraction of the bandwidth of GDDR7 or HBM
-([Figure: Discrete GPUs copy between system RAM and VRAM; unified-memory…](#fig_tools_memory_path)). The decode bound predicts the trade-off:
+(Figure: Discrete GPUs copy between system RAM and VRAM; unified-memory…). The decode bound predicts the trade-off:
 large models fit but decode slowly. A mixture-of-experts (MoE) model runs
 only a few of its expert networks for each token, so it reads only its
 active parameters and decodes faster than a dense model of similar total
@@ -1849,7 +1849,7 @@ lists long-form references.
 
 A model is more than its weights. The tokenizer, preprocessing,
 configuration, license and revision all determine whether a result can be
-reproduced ([Figure: A reusable model artifact combines configuration, weights…](#fig_tools_model_artifact)).
+reproduced (Figure: A reusable model artifact combines configuration, weights…).
 
 ![A reusable model artifact combines configuration, weights, preprocessing, documentation, and an immutable revision.](img/tools-ecosystem-artifact.svg)
 
@@ -2079,7 +2079,7 @@ practices that keep a run of several weeks alive.
 
 Each technique below removes a limit of the one before it and adds
 communication, so we adopt them in order, the rungs of a *scaling ladder*
-([Figure: A practical scaling ladder progresses from one accelerator to…](#fig_tools_training_ladder)).
+(Figure: A practical scaling ladder progresses from one accelerator to…).
 
 ![A practical scaling ladder progresses from one accelerator to replication, sharding, and composed parallelism.](img/tools-training-ladder.svg)
 
@@ -2147,7 +2147,7 @@ usual reason a multi-GPU run reports a different accuracy.
 #### Training Memory <a id="training-memory" name="training-memory"></a>
 
 Most jobs outgrow one GPU because the training state does not fit, so the
-first calculation is a memory budget ([Figure: Sharding, checkpointing, accumulation, and offload reduce different…](#fig_tools_training_memory)).
+first calculation is a memory budget (Figure: Sharding, checkpointing, accumulation, and offload reduce different…).
 
 ![Sharding, checkpointing, accumulation, and offload reduce different memory terms and introduce different costs.](img/tools-training-memory.svg)
 

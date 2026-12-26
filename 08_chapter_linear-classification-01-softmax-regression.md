@@ -30,7 +30,7 @@ o_3 &= x_1 w_{13} + x_2 w_{23} + x_3 w_{33} + x_4 w_{43} + b_3.
 \end{aligned}
 $$
 
-Viewed as a neural network ([Figure: Softmax regression as a single-layer fully connected neural network](#fig_softmaxreg)), softmax regression is a single-layer fully connected network with $d$ inputs and $q$ output units ($d \cdot q$ weights and $q$ biases).
+Viewed as a neural network (Figure: Softmax regression as a single-layer fully connected neural network), softmax regression is a single-layer fully connected network with $d$ inputs and $q$ output units ($d \cdot q$ weights and $q$ biases).
 
 ![Softmax regression as a single-layer fully connected neural network. Each input $x_k$ connects to each output logit $o_j$ through weight $w_{kj}$.](img/softmaxreg.svg)
 
@@ -92,7 +92,7 @@ where $\mathbf{b}$ broadcasts across the $n$ rows of $\mathbf{O} \in \mathbb{R}^
 
 #### Decision Regions <a id="decision-regions" name="decision-regions"></a>
 
-Because softmax preserves the ordering of the affine logits $o_j = \mathbf{w}_j^\top\mathbf{x} + b_j$, softmax regression partitions the input space $\mathbb{R}^d$ into flat-sided convex polyhedra ([Figure: Decision regions of softmax regression in $\mathbb{R}^2$](#fig_mdl-clf-decision-regions)). Class $j$ wins wherever $o_j \geq o_k$ for all $k \neq j$, which is the intersection of $q - 1$ halfspaces $(\mathbf{w}_j - \mathbf{w}_k)^\top\mathbf{x} + (b_j - b_k) \geq 0$, and neighboring classes meet along the hyperplane where their two logits tie. Just as in linear regression, boundaries between classes are always *flat* hyperplanes; carving curved or non-convex decision regions requires hidden layers ([Chapter 4](09_chapter_multilayer-perceptrons.md#chap_perceptrons)).
+Because softmax preserves the ordering of the affine logits $o_j = \mathbf{w}_j^\top\mathbf{x} + b_j$, softmax regression partitions the input space $\mathbb{R}^d$ into flat-sided convex polyhedra (Figure: Decision regions of softmax regression in $\mathbb{R}^2$). Class $j$ wins wherever $o_j \geq o_k$ for all $k \neq j$, which is the intersection of $q - 1$ halfspaces $(\mathbf{w}_j - \mathbf{w}_k)^\top\mathbf{x} + (b_j - b_k) \geq 0$, and neighboring classes meet along the hyperplane where their two logits tie. Just as in linear regression, boundaries between classes are always *flat* hyperplanes; carving curved or non-convex decision regions requires hidden layers ([Chapter 4](09_chapter_multilayer-perceptrons.md#chap_perceptrons)).
 
 ![Decision regions of softmax regression in $\mathbb{R}^2$. Left: with three classes, the plane splits into three convex regions meeting along the lines where pairs of logits tie. Right: with two classes, contours of constant probability $\hat{y}_1 = \sigma(o)$ are parallel lines perpendicular to $\mathbf{w}_1 - \mathbf{w}_2$, with the decision boundary at $\hat{y}_1 = 1/2$.](img/mdl-clf-decision-regions.svg)
 
@@ -177,7 +177,7 @@ Although we evaluate classifiers by *accuracy* (or *error rate* $= 1 - \textrm{a
 
 $$m = o_y - \max_{j \neq y} o_j.$$
 
-The classifier makes an error ($m \lt  0$) or a correct prediction ($m \gt  0$) according to a discontinuous step function of $m$ ([Figure: Zero-one classification error and two-class cross-entropy loss (in…](#fig_mdl-clf-margin-losses)) whose derivative is zero everywhere it exists, starving gradient descent of any learning signal. Cross-entropy replaces that flat step with a smooth, strictly decreasing convex surrogate ($\log(1 + e^{-m})$ for $q = 2$) that upper-bounds the zero-one error (when measured in bits by dividing by $\log 2$) and supplies a nonzero gradient for every example.
+The classifier makes an error ($m \lt  0$) or a correct prediction ($m \gt  0$) according to a discontinuous step function of $m$ (Figure: Zero-one classification error and two-class cross-entropy loss (in…) whose derivative is zero everywhere it exists, starving gradient descent of any learning signal. Cross-entropy replaces that flat step with a smooth, strictly decreasing convex surrogate ($\log(1 + e^{-m})$ for $q = 2$) that upper-bounds the zero-one error (when measured in bits by dividing by $\log 2$) and supplies a nonzero gradient for every example.
 
 ![Zero-one classification error and two-class cross-entropy loss (in bits, $\log_2(1 + e^{-m})$) as functions of the margin $m = o_y - \max_{j \neq y} o_j$.](img/mdl-clf-margin-losses.svg)
 
@@ -185,13 +185,13 @@ The classifier makes an error ($m \lt  0$) or a correct prediction ($m \gt  0$) 
 
 #### Calibration and Temperature <a id="calibration-and-temperature" name="calibration-and-temperature"></a>
 
-Notice one consequence of the smooth curve in [Figure: Zero-one classification error and two-class cross-entropy loss (in…](#fig_mdl-clf-margin-losses): cross-entropy keeps decreasing even after $m \gt  0$ and the classification decision is already correct. If a training dataset is *linearly separable*, meaning some $(\mathbf{W}, \mathbf{b})$ classifies every training example correctly ($m^{(i)} \gt  0$ for all $i$), then multiplying $(\mathbf{W}, \mathbf{b})$ by any scale factor $c \gt  1$ multiplies every margin by $c$ and drives the training loss toward zero without bound (Exercise [Separable data](#ex_softmax-regression-separable)), pushing all predicted probabilities toward $0$ and $1$ without moving the decision boundary at all.
+Notice one consequence of the smooth curve in Figure: Zero-one classification error and two-class cross-entropy loss (in…: cross-entropy keeps decreasing even after $m \gt  0$ and the classification decision is already correct. If a training dataset is *linearly separable*, meaning some $(\mathbf{W}, \mathbf{b})$ classifies every training example correctly ($m^{(i)} \gt  0$ for all $i$), then multiplying $(\mathbf{W}, \mathbf{b})$ by any scale factor $c \gt  1$ multiplies every margin by $c$ and drives the training loss toward zero without bound (Exercise [Separable data](#ex_softmax-regression-separable)), pushing all predicted probabilities toward $0$ and $1$ without moving the decision boundary at all.
 
 More generally, scaling all logits by the inverse of a positive *temperature* $T \gt  0$ before applying the softmax,
 
 $$\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{o} / T),$$
 
-sharpens the distribution toward a one-hot argmax as $T \to 0$ and flattens it toward the uniform distribution $(1/q, \ldots, 1/q)$ as $T \to \infty$ ([Figure: Softmax probabilities for logits $\mathbf{o} = (1.0, 2.2, 0.3)$ at…](#fig_mdl-clf-temperature)), while leaving the ranking of the logits (and therefore the classifier's accuracy) unchanged. Whether a trained model's predicted probabilities match true empirical accuracy (*calibration*) is an empirical question we test on held-out data in [Section 3.4](#sec_classification).
+sharpens the distribution toward a one-hot argmax as $T \to 0$ and flattens it toward the uniform distribution $(1/q, \ldots, 1/q)$ as $T \to \infty$ (Figure: Softmax probabilities for logits $\mathbf{o} = (1.0, 2.2, 0.3)$ at…), while leaving the ranking of the logits (and therefore the classifier's accuracy) unchanged. Whether a trained model's predicted probabilities match true empirical accuracy (*calibration*) is an empirical question we test on held-out data in [Section 3.4](#sec_classification).
 
 ![Softmax probabilities for logits $\mathbf{o} = (1.0, 2.2, 0.3)$ at three temperatures: $T = 0.25$ (peaked), $T = 1$ (standard softmax), and $T = 4$ (nearly uniform).](img/mdl-clf-temperature.svg)
 
@@ -630,7 +630,7 @@ $$\textrm{accuracy} = \frac{1}{n} \sum_{i=1}^n \mathbf{1}\\!\Big(\mathop{\mathrm
 
 <a id="eq_accuracy" name="eq_accuracy"></a>
 
-Both metrics flow from the exact same logit vector ([Figure: Training (top) maps logits through softmax to the smooth…](#fig_mdl-clf-loss-accuracy)), and tracking both during validation is essential: if a model becomes overconfident on a few mistakes, its validation cross-entropy loss can rise even while its validation accuracy is still climbing.
+Both metrics flow from the exact same logit vector (Figure: Training (top) maps logits through softmax to the smooth…), and tracking both during validation is essential: if a model becomes overconfident on a few mistakes, its validation cross-entropy loss can rise even while its validation accuracy is still climbing.
 
 ![Training (top) maps logits through softmax to the smooth cross-entropy loss; evaluation (bottom) compares $\mathrm{argmax}_j o_j$ against the label $y$ to compute discrete accuracy.](img/mdl-clf-loss-accuracy.svg)
 
@@ -1501,7 +1501,7 @@ $$
 
 For continuous parameter families like linear halfspaces $f(\mathbf{x}) = \mathrm{sign}(\mathbf{w}^\top\mathbf{x} + b)$ on $\mathbb{R}^d$, $|\mathcal{F}| = \infty$, making [Eq. 3.5.3](#eq_generalization-classification-finite) vacuous. Yet Vapnik & Chervonenkis (1971) observed that on any finite set of $n$ points, two classifiers that produce the exact same binary $\pm 1$ labeling are indistinguishable on $\mathcal{S}$. We say that $\mathcal{F}$ *shatters* a set of $m$ points if functions in $\mathcal{F}$ can realize all $2^m$ possible binary labelings of those $m$ points. The *Vapnik--Chervonenkis (VC) dimension* $v = \mathrm{VC}(\mathcal{F})$ is the size of the largest set of points that $\mathcal{F}$ can shatter:
 
-- **Lines in the plane ($\mathbb{R}^2$) have VC dimension $3$ ([Figure: Lines in $\mathbb{R}^2$ shatter three non-collinear points (left, all…](#fig_mdl-clf-shattering)):** Any three non-collinear points can be shattered in all $2^3 = 8$ ways by a straight line, whereas no four points in $\mathbb{R}^2$ can ever be shattered (splitting opposite corners of a convex quadrilateral requires crossing diagonals, and a halfplane containing the three vertices of a triangle automatically contains any point inside it).
+- **Lines in the plane ($\mathbb{R}^2$) have VC dimension $3$ (Figure: Lines in $\mathbb{R}^2$ shatter three non-collinear points (left, all…):** Any three non-collinear points can be shattered in all $2^3 = 8$ ways by a straight line, whereas no four points in $\mathbb{R}^2$ can ever be shattered (splitting opposite corners of a convex quadrilateral requires crossing diagonals, and a halfplane containing the three vertices of a triangle automatically contains any point inside it).
 - **Linear halfspaces in $\mathbb{R}^d$ have VC dimension $d + 1$ (Exercise [VC dimension of linear classifiers](#ex_generalization-classification-linear-vc)):** They shatter the origin and the $d$ standard basis vectors, and by Radon's theorem no $d + 2$ points in $\mathbb{R}^d$ can be shattered.
 - **Unconstrained lookup-table memorizers have $v = \infty$:** They shatter every finite set of distinct points.
 

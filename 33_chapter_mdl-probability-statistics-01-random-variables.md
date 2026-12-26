@@ -209,7 +209,7 @@ $$P(X\in(a, b]) = \int_{a}^{b} p(x)\\,dx.$$
 Letting $a\to-\infty$ and $b\to\infty$ confirms that the total area under any
 density is $1$. In fact, these two conditions, non-negativity ($p\ge 0$) and
 unit total area, are all a function needs to qualify as a valid density.
-[Figure: A probability density $p(x)$](#fig_mdl-prob-pdf-area) illustrates this definition for a density with
+Figure: A probability density $p(x)$ illustrates this definition for a density with
 two peaks. Our dart passes the test as well: for $0\le a\lt b\le 1$, the integral
 $\int_a^b 2r\\,dr=b^2-a^2$ recovers the area-based probability $P(a\lt R\le b)$,
 confirming that $2r$ is indeed its density. In particular, the probability of
@@ -263,7 +263,7 @@ takes the upper value at every jump. More generally, every c.d.f. is
 combines both behaviors: the ReLU output mentioned earlier has a c.d.f. that
 is $0$ for $x\lt 0$, jumps to $\tfrac12$ at $x=0$, and then climbs smoothly
 toward $1$. A single function therefore unifies discrete, continuous, and
-mixed random variables; [Figure: Three cumulative distribution functions](#fig_mdl-prob-cdf-types) shows one of each.
+mixed random variables; Figure: Three cumulative distribution functions shows one of each.
 
 ![Three cumulative distribution functions. (a) The dart's distance from the center: $F(r)=r^2$ rises continuously from $0$ to $1$. (b) A fair coin reporting $0$ or $1$: a staircase that jumps by $\tfrac12$ at each atom and takes the upper value there (filled dots). (c) The ReLU of a standard Gaussian: $F$ is $0$ for $x\lt 0$, jumps to $\tfrac12$ at $x=0$, and from there follows the Gaussian c.d.f. $\Phi(x)$.](img/mdl-prob-cdf-types.svg)
 
@@ -298,7 +298,7 @@ $P(x\le X\lt x+\epsilon)=F(x+\epsilon)-F(x)$, and the ratio is simply a
 difference quotient of $F$. $\blacksquare$
 
 For the dart, $F'(r)=2r$ on $(0,1)$, recovering the density we found from the
-bins. [Figure: Left: a density $p$ with the area over the interval from $a$ to $b$…](#fig_mdl-prob-pdf-cdf) places the two functions side by side:
+bins. Figure: Left: a density $p$ with the area over the interval from $a$ to $b$… places the two functions side by side:
 the shaded area $\int_a^b p$ on the left equals the vertical rise $F(b)-F(a)$
 on the right.
 
@@ -355,7 +355,7 @@ hypothesis altogether and samples staircase c.d.f.s as well.
 For the dart, inverse-transform sampling gives $R=\sqrt{U}$. It is tempting to
 take the shortcut $R=U$, and we can see immediately why that fails without
 running a single line of code: $R=U$ places half the darts inside $r\lt 0.5$,
-where only a quarter belong. [Figure: Inverse-transform sampling](#fig_mdl-prob-inverse-transform) shows
+where only a quarter belong. Figure: Inverse-transform sampling shows
 the geometry of the construction on our two-bump density. Wherever the density
 is high, the c.d.f. rises steeply, so an evenly spaced set of levels on the
 vertical axis is compressed into a tight cluster of samples on the horizontal
@@ -604,7 +604,7 @@ $\mathbb{E}[X]\ge t\\,P(X\ge t)$. $\blacksquare$
 
 Geometrically, on $[0,\infty)$ the step function that is $0$ below $t$ and $t$
 from $t$ onward stays underneath the line $y=x$
-([Figure: Geometry of Markov's inequality](#fig_mdl-prob-markov-step)), so its average value
+(Figure: Geometry of Markov's inequality), so its average value
 $t\\,P(X\ge t)$ must stay underneath the average value of $X$. Setting $t$ to
 ten times the mean gives an immediate rule of thumb: at most a tenth of any
 non-negative population can exceed ten times its average, whether we are
@@ -660,7 +660,7 @@ symmetry its mean is $a$, and its variance is
 $\textrm{Var}(X)=\mathbb{E}[(X-a)^2]=4q+4q=8q$, so $\sigma_X=2\sqrt{2q}$. Take
 $\alpha=2$. As $q$ shrinks, the threshold $2\sigma_X=4\sqrt{2q}$ shrinks with
 it, while the two outer atoms stay fixed at distance $2$ from $a$.
-[Figure: Chebyshev's bound on the three-atom example: masses $q$, $1-2q$, $q$…](#fig_mdl-prob-chebyshev) shows the three resulting regimes. When
+Figure: Chebyshev's bound on the three-atom example: masses $q$, $1-2q$, $q$… shows the three resulting regimes. When
 $q\gt \tfrac18$, the threshold exceeds $2$, so neither outer atom falls in the
 tail and the probability is $0$. At $q=\tfrac18$, the threshold lands right at
 $2$, giving $\sigma_X=1$ and placing $a\pm 2$ two standard deviations from the
@@ -816,7 +816,7 @@ descends from it.
     1. Find the quantile function $F^{-1}(u)$ for $u \in (0, 1)$, the
        median, and the other two quartiles. Write down the
        inverse-transform sampler $X = F^{-1}(U)$ of
-       [Figure: Inverse-transform sampling](#fig_mdl-prob-inverse-transform) for this distribution.
+       Figure: Inverse-transform sampling for this distribution.
     1. Show that $\mathbb{E}[X] = \infty$. Clipping $X$ at a level $c \gt  1$, as
        gradient clipping does for a gradient norm, gives $\min(X, c)$.
        Compute $\mathbb{E}[\min(X, c)]$, and describe how it grows with $c$.

@@ -381,7 +381,7 @@ $$
 <a id="eq_mdl-tweedie" name="eq_mdl-tweedie"></a>
 
 The best denoiser under squared error moves the noisy point one step of size
-$\sigma^2$ up the score of the noised data ([Figure: Tweedie's formula for the mixture…](#fig_mdl-dyn-tweedie)).
+$\sigma^2$ up the score of the noised data (Figure: Tweedie's formula for the mixture…).
 For the Gaussian it reads
 $\tilde x - \sigma^2 \tilde x/(v + \sigma^2) = 0.8\\,\tilde x$, the slope
 just measured.
@@ -874,9 +874,9 @@ where $\bar{\mathbf{W}}$ is a Brownian motion running backward in time. For
 VP, $\mathbf{f} = -\tfrac12 \beta \mathbf{x}$ and $g^2 = \beta$.
 
 A generative model is thus a triple: a forward process, a learned score, and
-a sampler. [Figure: A two-moons distribution under the VP forward process at $t/T = 0$…](#fig_mdl-dyn-noising-denoising) shows the three at work
+a sampler. Figure: A two-moons distribution under the VP forward process at $t/T = 0$… shows the three at work
 in two dimensions, the companion of the forward and reverse densities of
-[Figure: The forward marginals of the running mixture…](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#fig_mdl-dyn-forward-reverse).
+Figure: The forward marginals of the running mixture….
 
 ![A two-moons distribution under the VP forward process at $t/T = 0$, $0.02$, and $1$ (top row, left to right), approaching an isotropic Gaussian. The bottom row traverses the same marginals in reverse, right to left; short arrows show the direction of the exact score $\nabla\log p_t$ of the noised data. At high noise the score is the pull toward the origin; at low noise it points toward the data.](img/mdl-dyn-noising-denoising.svg)
 
@@ -1221,7 +1221,7 @@ first-order method should. The mixture behaves the same way. Ten strides
 land on average $0.08$ from the 999-stride result, on a scale where the
 modes sit at $\pm 0.97$, and the KS statistic is $0.08$ as well. Fifty
 strides reduce both numbers to about $0.02$.
-[Figure: (a) Each forward pair $(x_0,\epsilon)$ of the standardized mixture…](#fig_mdl-dyn-ddim-strides) draws both experiments.
+Figure: (a) Each forward pair $(x_0,\epsilon)$ of the standardized mixture… draws both experiments.
 
 ![(a) Each forward pair $(x_0,\epsilon)$ of the standardized mixture owns one curve; the blue pair crossed the valley. From the same noise end, DDIM with the exact noise prediction follows the probability-flow ODE (10 strides, dots; 999 strides, one per level, dashed) into the other mode: it never sees the sample's own curve. (b) For unit-variance Gaussian data the exact flow is the identity (dashed); ten DDIM strides with the exact noise prediction shrink every sample by $0.83$, the Euler error of the Gaussian corollary.](img/mdl-dyn-ddim-strides.svg)
 

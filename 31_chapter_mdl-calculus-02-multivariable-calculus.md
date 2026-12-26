@@ -311,7 +311,7 @@ On a contour map, the gradient therefore crosses every contour at a right
 angle and points toward higher values. Moreover, if neighboring contours
 differ by $\Delta c$ and sit a distance $d$ apart, the slope across them is
 roughly $\Delta c/d$, so the gradient is longest wherever the contours are
-packed most tightly ([Figure: Contours of a loss $\ell$ (gray) with $\nabla \ell$ at several points](#fig_mdl-cal-gradient-field)).
+packed most tightly (Figure: Contours of a loss $\ell$ (gray) with $\nabla \ell$ at several points).
 
 ![Contours of a loss $\ell$ (gray) with $\nabla \ell$ at several points. Each gradient is normal to its contour, points toward larger values, and is longest where the contours are packed most tightly.](img/mdl-cal-gradient-field.svg)
 
@@ -338,7 +338,7 @@ $\nabla f(\mathbf{x}_0)\cdot(\mathbf{x}-\mathbf{x}_0) - (z - f(\mathbf{x}_0)) = 
 shows immediately that the vector $[\nabla f(\mathbf{x}_0), -1]^\top$ is
 normal to the tangent plane in $(\mathbf{x}, z)$-space. Dropping its height
 coordinate leaves $\nabla f(\mathbf{x}_0)$, which is the normal to the level
-curve in the base plane ([Figure: A surface $z = f(\mathbf{x})$ (blue) with its tangent plane at a…](#fig_mdl-tangent-plane)).
+curve in the base plane (Figure: A surface $z = f(\mathbf{x})$ (blue) with its tangent plane at a…).
 
 ![A surface $z = f(\mathbf{x})$ (blue) with its tangent plane at a point (orange). The vector $[-\nabla f, 1]$, the negative of $[\nabla f, -1]$, is normal to the plane (black arrow). Dropping the height coordinate leaves a multiple of $\nabla f$, which on the base plane (orange arrow) is normal to the level curve through the point (black).](img/mdl-cal-tangent-plane.svg)
 
@@ -614,7 +614,7 @@ earlier, $\psi(-1, 0) = -e^{-1}$ and $\nabla \psi(-1, 0) = (-e^{-1}, 0)$, and
 differentiating once more gives $\mathbf{H}_\psi(-1, 0) = 2e^{-1}\mathbf{I}$.
 Substituting these into [Eq. 34.2.9](#eq_mdl-second_taylor) yields the quadratic
 model $q(x, y) = e^{-1}\bigl(-1 - (x+1) + (x+1)^2 + y^2\bigr)$. As
-[Figure: The surface $z = xe^{-x^2-y^2}$ (blue) and its second-order Taylor…](#fig_mdl-taylor-quadratic) shows, the surface and its quadratic
+Figure: The surface $z = xe^{-x^2-y^2}$ (blue) and its second-order Taylor… shows, the surface and its quadratic
 approximation are nearly indistinguishable near $(-1, 0)$ before pulling apart
 farther away.
 
@@ -733,14 +733,14 @@ $x^2 + y^4$ and $x^2 - y^4$ share the same Hessian
 $\mathrm{diag}(2, 0)$ at the origin, yet the first has a strict minimum
 there while the second has a saddle (Exercise
 [Flat directions](#ex_mdl-multivariable-calculus-flat) pushes this phenomenon even
-further). [Figure: Contours of the quadratic model…](#fig_mdl-cal-second-derivative-test) illustrates all four
+further). Figure: Contours of the quadratic model… illustrates all four
 cases on the quadratic models from our running examples.
 
 ![Contours of the quadratic model $\tfrac12\mathbf{v}^\top\mathbf{H}\mathbf{v}$ (gray), its eigenvector directions with their eigenvalues (dashed), and descent arrows $-\mathbf{H}\mathbf{v}$ (red). (a) $\mathbf{H}\succ 0$: a minimum, every descent arrow points in. (b) $\mathbf{H}\prec 0$: a maximum. (c) Indefinite: a saddle; descent flows in along one eigenvector and out along the other. (d) Singular and semidefinite: the quadratic model is flat along the zero eigenvector, and second order is inconclusive.](img/mdl-cal-second-derivative-test.svg)
 
 <a id="fig_mdl-cal-second-derivative-test" name="fig_mdl-cal-second-derivative-test"></a>
 
-In [Figure: Contours of the quadratic model…](#fig_mdl-cal-second-derivative-test), panel (a) shows the Hessian
+In Figure: Contours of the quadratic model…, panel (a) shows the Hessian
 of $\psi$ at $(-1/\sqrt{2}, 0)$, which equals
 $e^{-1/2}\mathrm{diag}(2\sqrt{2}, \sqrt{2})$, while panel (b) shows its
 negative at $(+1/\sqrt{2}, 0)$. Panel (c) shows the origin of
@@ -900,7 +900,7 @@ $f = x^2 + 1/x^2$ grows without bound as $x \to 0$ or $|x| \to \infty$ on
 each branch, a global minimum must exist, so these two points are indeed the
 closest ones. At $(1, 1)$, the circle $x^2 + y^2 = 2$ kisses the hyperbola
 tangently, and $\nabla f = (2, 2) = 2\\,\nabla g$
-([Figure: The closest point of $xy = 1$ to the origin](#fig_mdl-lagrange-tangency)).
+(Figure: The closest point of $xy = 1$ to the origin).
 
 ![The closest point of $xy = 1$ to the origin. At $(1, 1)$ the circle $x^2+y^2=2$ is tangent to the hyperbola and $\nabla f = (2,2) = 2\nabla g$, so $\mu = 2$; the mirror solution $(-1,-1)$ is off the frame. At a feasible point that is not optimal the two gradients point in different directions, and $\nabla f$ keeps a component along the constraint.](img/mdl-cal-lagrange-tangency.svg)
 
@@ -1151,7 +1151,7 @@ $$
 
 <a id="eq_mdl-multi_func_def" name="eq_mdl-multi_func_def"></a>
 
-These equations define a directed acyclic graph ([Figure: The dependency graph of Eq. 34.3.1: each node represents a variable…](#fig_mdl-chain-1)),
+These equations define a directed acyclic graph (Figure: The dependency graph of Eq. 34.3.1: each node represents a variable…),
 where each node holds an intermediate value and each arrow indicates a direct
 functional dependence. There is nothing special about the squaring operations;
 we choose them simply because they keep all intermediate values and derivatives
@@ -1242,7 +1242,7 @@ $$
 <a id="eq_mdl-multi_func_def_2" name="eq_mdl-multi_func_def_2"></a>
 
 Here $f$ depends on $r$ and $s$, and also directly on $p$ through a skip edge
-([Figure: The dependency graph of Eq. 34.3.3: the input $y$ reaches $f$ by…](#fig_mdl-chain-2)). Consequently, the input $y$ reaches $f$ along
+(Figure: The dependency graph of Eq. 34.3.3: the input $y$ reaches $f$ by…). Consequently, the input $y$ reaches $f$ along
 three distinct paths: $y \to p \to r \to f$, the shortcut $y \to p \to f$, and
 $y \to q \to s \to f$. The local edge derivatives are
 $\partial f/\partial r = \partial f/\partial p = \partial f/\partial s = 1$,
@@ -1392,7 +1392,7 @@ we found earlier. Applying the same sweep to our four-input graph gives:
   $\bar{y} = \bar{z} = \bar{a}\cdot 2 - \bar{b}\cdot 6 = -68224$.
 
 A single *backward pass* thus produces the partial derivatives with respect to
-all four inputs at once ([Figure: (a) The forward pass records every node value and local edge…](#fig_mdl-cal-backward-sweep)). Let us run this
+all four inputs at once (Figure: (a) The forward pass records every node value and local edge…). Let us run this
 backward sweep in Python, reusing the edge derivatives from the previous cell.
 
 ![(a) The forward pass records every node value and local edge derivative. (b) The backward pass accumulates adjoints starting from $\bar f = 1$, giving $\bar a = 328\cdot 20 + 328\cdot(-16) = 1312$ and $\bar w = 1312\cdot 2 + 11808\cdot 6 = 73472$.](img/mdl-cal-backward-sweep.svg)

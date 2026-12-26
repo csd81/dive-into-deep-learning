@@ -120,7 +120,7 @@ afterwards. None of the coins is biased. The winner is off by 16 percentage
 points simply because we inspected 1,000 random fluctuations and kept the
 largest.
 
-[Figure: Expected histogram of the fraction of heads for 1,000 fair coins…](#fig_mdl-gen-best-of-many) makes the reason visible. Any individual
+Figure: Expected histogram of the fraction of heads for 1,000 fair coins… makes the reason visible. Any individual
 coin crosses the upper edge of the band with probability $0.0033$, a rare
 event on its own; among 1,000 coins, however, about $3.3$ are expected to do
 so. A tail that one coin almost never reaches becomes well populated once a
@@ -149,7 +149,7 @@ on this supremum are called *uniform convergence* bounds
 (Vapnik & Chervonenkis, 1971). Choosing after seeing the data becomes
 safe once the guarantee holds for all candidates before the data arrive,
 because whichever candidate we pick is already covered
-([Figure: Uniform convergence](#fig_mdl-gen-uniform-sup)).
+(Figure: Uniform convergence).
 
 ![Uniform convergence. The empirical risk $\hat R(f)$ (orange) stays within $t$ of the true risk $R(f)$ (blue) for every function in the class at once. The learner picks the minimizer $\hat f$ of the empirical risk, which sits in a downward dip below the true risk. The band covers that function as well, so $R(\hat f)\le\hat R(\hat f)+t$.](img/mdl-prob-gen-uniform-sup.svg)
 
@@ -308,7 +308,7 @@ contrast, a singleton class $\\{f\\}$ has complexity $0$: with nothing to
 choose from, $\mathbb{E}[\frac1n\sum_i\varepsilon_if(\mathbf x_i)]=0$.
 
 For a linear class, the best correlation has a clean geometric
-interpretation, previewed in [Figure: Rademacher complexity of a linear class for eight unit vectors in the…](#fig_mdl-gen-rademacher): it is the
+interpretation, previewed in Figure: Rademacher complexity of a linear class for eight unit vectors in the…: it is the
 length of a signed sum of the input vectors, divided by $n$. We prove this
 shortly in [The Linear Class](#subsec_mdl-linear-class).
 
@@ -533,7 +533,7 @@ All cross terms vanish because independent fair signs satisfy
 $\mathbb{E}[\varepsilon_i\varepsilon_j]=0$ for $i\ne j$. Multiplying by
 $B/n$ gives $Br/\sqrt n$. $\blacksquare$
 
-Panel (a) of [Figure: Rademacher complexity of a linear class for eight unit vectors in the…](#fig_mdl-gen-rademacher) illustrates the first step of
+Panel (a) of Figure: Rademacher complexity of a linear class for eight unit vectors in the… illustrates the first step of
 this proof: for any sign pattern, the optimal weight vector simply aligns
 with the signed sum of the inputs.
 
@@ -618,7 +618,7 @@ $$
 The ramp loss equals $1$ on a mistake ($u\le0$), drops to $0$ once a
 prediction is correct by at least the margin $\gamma$ ($u\ge\gamma$), and
 interpolates linearly in between. It upper-bounds the 0-1 loss everywhere
-and is $(1/\gamma)$-Lipschitz, as [Figure: The ramp loss $\phi_\gamma$ (blue) as a function of the margin…](#fig_mdl-gen-ramp-margin) shows.
+and is $(1/\gamma)$-Lipschitz, as Figure: The ramp loss $\phi_\gamma$ (blue) as a function of the margin… shows.
 
 ![The ramp loss $\phi_\gamma$ (blue) as a function of the margin $u=yf(\mathbf{x})$, together with the 0-1 loss $\mathbf{1}\\{u\le0\\}$ (dashed). The two agree except for $0\lt u\lt \gamma$ (shaded), where a prediction is correct by less than the margin and the ramp descends with slope $-1/\gamma$.](img/mdl-prob-gen-ramp-margin.svg)
 
@@ -1446,7 +1446,7 @@ $0$, while the product of the three marginals assigns it $\tfrac18$
 Drawn as a directed graph with an arrow from each variable to those it
 directly influences, the factorization forms a star: the label $y$ is the
 parent of every feature, and no edges connect the features to one another
-([Figure: Conditional-independence structures](#fig_mdl-naive-independence), left). A richer model that preserves
+(Figure: Conditional-independence structures, left). A richer model that preserves
 conditional dependencies among features adds edges between them (right).
 
 ![Conditional-independence structures. Left: in naive Bayes, the label $y$ is a parent of every feature and no edges connect the features, representing $p(\mathbf x\mid y)=\prod_i p(x_i\mid y)$. Right: a model that retains conditional dependence among features adds edges between them.](img/mdl-prob-naive-independence.svg)
@@ -1649,7 +1649,7 @@ boundary becomes quadratic in each $x_i$, though still without cross terms
 $x_ix_j$ (exercise [Gaussian class-conditionals](#ex_mdl-naive-bayes-gaussian-boundaries)).
 
 The Gaussian case lets us visualize how much the fitting method matters. In
-[Figure: Two routes to a linear classifier on the same data, where the two…](#fig_mdl-naive-genvdisc), the two features are strongly correlated
+Figure: Two routes to a linear classifier on the same data, where the two…, the two features are strongly correlated
 within each class, tilting both point clouds diagonally. Naive Bayes fits
 each class with an axis-aligned Gaussian (equal variances in both classes,
 so its boundary is a straight line). Because axis-aligned ellipses ignore
@@ -2233,7 +2233,7 @@ in practice.
     1. Replace the two factors $p(x_1\mid y)\\,p(x_2\mid y)$ by a joint table
        $p(x_1,x_2\mid y)$. In the language of Bayesian networks
        (Koller & Friedman, 2009), this adds the edge between $x_1$ and
-       $x_2$ that the right panel of [Figure: Conditional-independence structures](#fig_mdl-naive-independence)
+       $x_2$ that the right panel of Figure: Conditional-independence structures
        shows. Estimate this model from the four points and show that it
        classifies them correctly. Why is its class score no longer affine in
        $\mathbf x$?

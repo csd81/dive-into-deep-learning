@@ -264,7 +264,7 @@ about $p(x_i, y_i)\\,(2r_i)^2$ while the two strips hold about
 $p(x_i)\\,2r_i$ and $p(y_i)\\,2r_i$. When we divide the box fraction by the
 product of the two strip fractions, the geometric factors $2r_i$ cancel out.
 Taking the logarithm produces a local estimate of the pointwise mutual
-information computed purely by counting. [Figure: The KSG count at one sample point $i$ (the star), with $m = 3$](#fig_mdl-ksg-box) illustrates
+information computed purely by counting. Figure: The KSG count at one sample point $i$ (the star), with $m = 3$ illustrates
 these three counts at a single point.
 
 ![The KSG count at one sample point $i$ (the star), with $m = 3$. The box of half-width $r_i$ reaches the third nearest neighbor in the joint plane (the ring on its left edge, which lies in the horizontal strip and counts toward $n_y^{(i)}$ only), while two neighbors lie strictly inside. The vertical strip of the same half-width holds $n_x^{(i)}$ other samples and the horizontal strip holds $n_y^{(i)}$ (blue and green dots lie in one strip only). Each summand of the estimator is approximately $\log\frac{m/n}{(n_x/n)(n_y/n)}$, a pointwise mutual information computed from counts.](img/mdl-it-ksg-box.svg)
@@ -731,7 +731,7 @@ remaining examples in the batch serve as negatives.
 
 <a id="fig_mdl-infonce-pos-neg" name="fig_mdl-infonce-pos-neg"></a>
 
-[Figure: The InfoNCE task](#fig_mdl-infonce-pos-neg) illustrates the setup. In the smallest
+Figure: The InfoNCE task illustrates the setup. In the smallest
 nontrivial case, $N = 2$, the model faces a single negative and the loss
 reduces to binary cross-entropy: telling the true partner from one distractor.
 Even a perfect model can then demonstrate only that it chose the right option

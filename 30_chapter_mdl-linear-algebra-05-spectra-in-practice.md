@@ -109,7 +109,7 @@ other), whereas the disc centred at $1$ is completely separated from them,
 because $|4-1|=3\gt 1.5+0.5$. The actual eigenvalues are $3.99\pm0.96i$ and
 $1.03$: the complex conjugate pair sits inside the two discs centred at $4$,
 and the real eigenvalue sits inside the isolated disc centred at $1$.
-[Figure: Gershgorin discs of the $3\times3$ matrix in the text (centres at the…](#fig_mdl-la-gershgorin) displays the discs alongside the eigenvalues.
+Figure: Gershgorin discs of the $3\times3$ matrix in the text (centres at the… displays the discs alongside the eigenvalues.
 
 ![Gershgorin discs of the $3\times3$ matrix in the text (centres at the diagonal entries, radii given by the sums of the absolute off-diagonal entries in each row) and its eigenvalues (crosses). The two overlapping discs centred at 4 together hold two eigenvalues, the complex pair; the disjoint disc centred at 1 holds the third.](img/mdl-la-gershgorin.svg)
 
@@ -214,7 +214,7 @@ With $|\lambda_2/\lambda_1|=1/3$, the directional error drops by a factor of
 $3$ at every step: the sine of the angle to $\mathbf{v}_1$ is $0.316$,
 $0.110$, and $0.037$ for $k=1,2,3$. Meanwhile the Rayleigh-quotient error
 drops by a factor of $9$ per step: $0.2$, $0.024$, and $0.0027$.
-[Figure: Power iteration on…](#fig_mdl-la-power-iter) plots both curves on a logarithmic scale.
+Figure: Power iteration on… plots both curves on a logarithmic scale.
 
 ![Power iteration on $\mathbf S=\left(\begin{smallmatrix}2&1\\\\1&2\end{smallmatrix}\right)$ starting from $\mathbf e_1$. The direction error drops by a factor of 3 per step, whereas the eigenvalue estimate improves by a factor of 9 per step, the squared rate that comes from orthogonal eigenvectors. Dashed lines show $3^{-k}$ and $2\cdot9^{-k}$.](img/mdl-la-power-iter.svg)
 
@@ -505,7 +505,7 @@ yet because $0.8^k$ falls faster than $0.9^k$, their cancellation unravels
 and the sum initially grows. The first coordinate $40(0.9^k-0.8^k)$ peaks
 where its derivative with respect to $k$ vanishes, namely where
 $(9/8)^k=\ln 0.8/\ln 0.9$, which occurs at $k\approx 6.4$ with a height of
-about $10.8$. [Figure: Growth of $\mathbf M^k\mathbf e_2$ before decay](#fig_mdl-la-transient-cancel) illustrates the two
+about $10.8$. Figure: Growth of $\mathbf M^k\mathbf e_2$ before decay illustrates the two
 components at $k=0$ and at $k=6$. For comparison, the general bound
 [Eq. 33.4.4](#eq_mdl-nonnormal-power-bound) with unit eigenvectors has
 $\kappa_2(\mathbf{V})=80$ and predicts
@@ -545,7 +545,7 @@ $k=6$, whereas $\\|\boldsymbol{\Lambda}^k\\|_2$ never exceeds its starting
 value of $1$. Even though both matrices share the same eigenvalues, the normal
 matrix contracts from the very first step while the non-normal matrix grows
 more than ten-fold before decaying. The left panel of
-[Figure: Left: $\\|\mathbf M^k\\|_2$ and $\\|\boldsymbol\Lambda^k\\|_2$ for the…](#fig_mdl-la-transient-growth) plots both trajectories on a logarithmic
+Figure: Left: $\\|\mathbf M^k\\|_2$ and $\\|\boldsymbol\Lambda^k\\|_2$ for the… plots both trajectories on a logarithmic
 scale; past the peak, both curves eventually descend with the same slope
 $\log 0.9$, just as Gelfand's formula guarantees.
 
@@ -600,7 +600,7 @@ distance $0.1$ from $1$ to the eigenvalue $0.9$. For $\mathbf{M}$ it jumps to
 $200.3$: a tiny perturbation of size $1/200.3\approx 0.005$ already pushes an
 eigenvalue of $\mathbf{M}$ onto the unit circle, whereas $\boldsymbol{\Lambda}$
 requires a perturbation twenty times larger, of size $0.1$ (right panel of
-[Figure: Left: $\\|\mathbf M^k\\|_2$ and $\\|\boldsymbol\Lambda^k\\|_2$ for the…](#fig_mdl-la-transient-growth)). Because floating-point rounding acts
+Figure: Left: $\\|\mathbf M^k\\|_2$ and $\\|\boldsymbol\Lambda^k\\|_2$ for the…). Because floating-point rounding acts
 like a small perturbation to the matrix entries, the numerically computed
 eigenvalues of a strongly non-normal matrix can be surprisingly inaccurate.
 [Further Reading](30_chapter_mdl-linear-algebra-07-singular-value-decomposition-and-low-rank-approx.md#sec_mdl-linear-algebra-further-reading) follows this thread further
@@ -764,7 +764,7 @@ $2\sqrt{n}$.
        with spectral radius $1/2$ and $\\|\mathbf{A}\\|_2\gt t$.
 
 1. <a id="ex_mdl-eigendecomposition-power-iteration-rates" name="ex_mdl-eigendecomposition-power-iteration-rates"></a>[code] **Power-iteration rates.** Let $\mathbf{S}$ be the matrix
-   of [Figure: Power iteration on…](#fig_mdl-la-power-iter).
+   of Figure: Power iteration on….
     1. By [Eq. 33.4.2](#eq_mdl-power-iter), the misalignment between the iterate and
        $\mathbf{v}_1$ decays at the rate $|\lambda_2/\lambda_1|=1/3$. How many
        iterations reduce it by a factor of $100$?
@@ -776,7 +776,7 @@ $2\sqrt{n}$.
        At which rate does the Rayleigh quotient of the power iterates
        therefore approach $\lambda_1$? Where does the argument use that
        $\mathbf A$ is symmetric?
-    1. Repeat the experiment of [Figure: Power iteration on…](#fig_mdl-la-power-iter) for
+    1. Repeat the experiment of Figure: Power iteration on… for
        $\left(\begin{smallmatrix}1&0.1\\\\0.1&1\end{smallmatrix}\right)$, which
        has the same eigenvectors as $\mathbf S$ and the eigenvalues 1.1 and
        0.9, from a random start. Plot the sine of the angle to $\mathbf v_1$
@@ -916,7 +916,7 @@ picture of a cat, $400\times500$ pixels, is simply a matrix of 200,000 numbers.
 Like any matrix, it can be written as a sum of rank-one pieces, each formed by
 the outer product of a single column and a single row. Remarkably, just twenty
 well-chosen pieces (18,020 numbers, or 9% of the original data) reproduce the
-photograph with a relative error of only 8% ([Figure: Eckart--Young on a $400\times500$ photograph](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#fig_mdl-la-eckart-young)).
+photograph with a relative error of only 8% (Figure: Eckart--Young on a $400\times500$ photograph).
 Which twenty pieces achieve this, and could any other twenty do better? That same
 question arises across deep learning: it tells us how many parameters a
 fine-tuning adapter for a large model needs, and which directions in a dataset
@@ -1021,7 +1021,7 @@ $\mathbf{x}$ unfolds in three stages:
 Here "rotation" is convenient shorthand for an orthogonal map, which may also
 include a reflection.
 
-[Figure: The shear…](#fig_mdl-la-svd-action) illustrates these three stages for the shear
+Figure: The shear… illustrates these three stages for the shear
 $\mathbf{T}$. Its singular values are $\sigma_1=1.618$ and $\sigma_2=0.618$; the
 first right singular vector $\mathbf{v}_1$ points at $58.3^\circ$ above the
 $x$-axis, while its image direction $\mathbf{u}_1$ points at $31.7^\circ$. Because
@@ -1055,7 +1055,7 @@ $3\times3$, $3\times2$, and $2\times2$, whereas the thin factors have shapes
 $3\times2$, $2\times2$, and $2\times2$ (matching the compact SVD here because the
 matrix has full column rank). The full and thin forms differ
 whenever the matrix is not square, and the thin and compact forms whenever it
-is rank-deficient. [Figure: Shapes of the SVD factors of an $m\times n$ matrix of rank $r$, drawn…](#fig_mdl-la-svd-forms) draws a $6\times4$ matrix of
+is rank-deficient. Figure: Shapes of the SVD factors of an $m\times n$ matrix of rank $r$, drawn… draws a $6\times4$ matrix of
 rank 3, for which all three differ.
 
 ![Shapes of the SVD factors of an $m\times n$ matrix of rank $r$, drawn to scale for $m=6$, $n=4$, and $r=3$: (a) full, (b) thin, (c) compact, and (d) the dyadic sum of $r$ rank-one terms. Filled squares on the diagonal of $\boldsymbol{\Sigma}$ are positive singular values, and the dashed square is a zero singular value. The dashed parts of $\mathbf{U}$ and $\mathbf{V}^\top$ multiply only zeros of $\boldsymbol{\Sigma}$, so each smaller form drops some of them without changing the product.](img/mdl-la-svd-forms.svg)
@@ -1430,7 +1430,7 @@ $$
 Here the column space is the line $y=2x$ along $\mathbf{u}_1$, and the left null
 space is the perpendicular line along $\mathbf{u}_2$. In the input plane, the
 null space is the line along $(1,-2)$, perpendicular to the row $(2,1)$ that
-spans the row space. [Figure: The four fundamental subspaces](#fig_mdl-la-svd-subspaces) illustrates the general
+spans the row space. Figure: The four fundamental subspaces illustrates the general
 geometry; as we will see in [The Pseudoinverse and Least Squares](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-pseudoinverse), the
 pseudoinverse simply runs the bijection from the row space to the column space
 in reverse.

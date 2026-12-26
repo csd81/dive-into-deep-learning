@@ -82,7 +82,7 @@ order in the slice width $\epsilon$.
 
 The helper function `left_sum` implements this **left-endpoint rule** for any
 function $f$: divide $[a,b]$ into slices of width $\epsilon$ and evaluate $f$
-at the left end of each slice, as shown in [Figure: Left-endpoint rectangles under $f(x)=x/(1+x^2)$ on $\[0,2\]$ for slice…](#fig_mdl-riemann). We will
+at the left end of each slice, as shown in Figure: Left-endpoint rectangles under $f(x)=x/(1+x^2)$ on $\[0,2\]$ for slice…. We will
 use `left_sum` for every grid sum in this section, starting with a quick check
 on $x^2$.
 
@@ -145,7 +145,7 @@ $$
 $$
 
 We will see why its value is $\tfrac12\log5$ once we establish the evaluation
-rule [Eq. 34.6.4](#eq_mdl-ftc-eval). [Figure: Left-endpoint rectangles under $f(x)=x/(1+x^2)$ on $\[0,2\]$ for slice…](#fig_mdl-riemann) illustrates
+rule [Eq. 34.6.4](#eq_mdl-ftc-eval). Figure: Left-endpoint rectangles under $f(x)=x/(1+x^2)$ on $\[0,2\]$ for slice… illustrates
 left-endpoint rectangles under this curve at three slice widths.
 
 ![Left-endpoint rectangles under $f(x)=x/(1+x^2)$ on $[0,2]$ for slice widths $\epsilon=0.5$, $0.2$, and $0.05$. Each slice takes the height of $f$ at its left endpoint, and the rectangle sums approach the area $\tfrac12\log 5$ as $\epsilon\to0$.](img/mdl-cal-riemann.svg)
@@ -182,7 +182,7 @@ enter the Riemann sum with a minus sign. The integral therefore measures
 $\int_0^1(-1)\\,dx=-1$. By convention, integrating from right to left also
 negates the result, $\int_b^a f\\,dx=-\int_a^b f\\,dx$. This convention ensures
 that additivity holds regardless of how $a$, $b$, and $c$ are ordered.
-[Figure: Signed area](#fig_mdl-signed-area) illustrates both conventions on a single curve.
+Figure: Signed area illustrates both conventions on a single curve.
 
 ![Signed area. Lobes above the axis count positively and the lobe below counts negatively, so $\int_a^b f$ totals the shaded regions with their signs; reversing the limits traverses the same area from right to left and negates the total.](img/mdl-cal-signed-area.svg)
 
@@ -216,7 +216,7 @@ $$
 \int_{x_1}^{x_2} f(x)\\,dx = F(x_2) - F(x_1),
 $$
 
-as shown in [Figure: The area under $f$ from $x_1$ to $x_2$ as the difference of two areas…](#fig_mdl-area-subtract). Finding $F$ therefore solves the
+as shown in Figure: The area under $f$ from $x_1$ to $x_2$ as the difference of two areas…. Finding $F$ therefore solves the
 whole problem.
 
 ![The area under $f$ from $x_1$ to $x_2$ as the difference of two areas accumulated from the base point $a$ at the plot's left edge: $\int_{x_1}^{x_2} f\\,dx=\int_a^{x_2} f\\,dx-\int_a^{x_1} f\\,dx$.](img/mdl-cal-sub-area.svg)
@@ -224,7 +224,7 @@ whole problem.
 <a id="fig_mdl-area-subtract" name="fig_mdl-area-subtract"></a>
 
 How does $F$ change when we nudge $x$ slightly to the right?
-[Figure: The area-so-far $F(x)$ under $f(y)=y/(1+y^2)$ from $a=0$ to $x=1.2$…](#fig_mdl-ftc-sliver) shows the accumulated area up to $x$ alongside the
+Figure: The area-so-far $F(x)$ under $f(y)=y/(1+y^2)$ from $a=0$ to $x=1.2$… shows the accumulated area up to $x$ alongside the
 thin strip of width $\epsilon$ added by moving to $x+\epsilon$. That strip is
 nearly a rectangle of height $f(x)$, so $F(x+\epsilon)-F(x)\approx\epsilon f(x)$.
 Dividing by $\epsilon$ suggests that $F'(x)=f(x)$.
@@ -545,7 +545,7 @@ A single thin slice makes the stretch factor transparent. Partition $[a,b]$
 into slices of width $\epsilon$. The map $u$ carries the slice at $x$ to a
 slice of width approximately $\epsilon\\,u'(x)$ at $y=u(x)$, where the curve has
 height $f(y)=f(u(x))$. Its area is therefore $f(u(x))\\,u'(x)\\,\epsilon$, which
-is the quantity the $x$-integral sums ([Figure: A thin sliver under the substitution $y=u(x)$](#fig_mdl-rect-transform)).
+is the quantity the $x$-integral sums (Figure: A thin sliver under the substitution $y=u(x)$).
 
 ![A thin sliver under the substitution $y=u(x)$. Left, the $x$ side (the right-hand side of the formula): a sliver of width $\epsilon$ at $x$ and height $f(u(x))$. Right, the $y$ side: its image, of width $\epsilon\\,u'(x)$ and the same height. Matching the two areas requires the factor $du/dx$.](img/mdl-cal-rect-trans.svg)
 
@@ -580,7 +580,7 @@ two-dimensional bell surface $f(x,y)=e^{-x^2-y^2}$ over the square $[-2,2]^2$,
 which encloses a volume above the base plane. We approximate that volume just
 as we approximated areas: tile the base with $\epsilon\times\epsilon$ squares,
 erect on each square a column of height $f$, and sum the column volumes
-([Figure: The bell surface $z=e^{-x^2-y^2}$ over the square $\[-2,2\]^2$](#fig_mdl-bell-surface)). For a function $f$ on a rectangle
+(Figure: The bell surface $z=e^{-x^2-y^2}$ over the square $\[-2,2\]^2$). For a function $f$ on a rectangle
 $R=[a,b]\times[c,d]$, the limit of these box sums as $\epsilon\to0$ is the
 **double integral** $\iint_R f(x,y)\\,dx\\,dy$, the signed volume beneath the
 surface.
@@ -592,7 +592,7 @@ surface.
 How can we compute such a volume using our one-dimensional tools? Any finite
 sum can be totaled in whatever order we like. Indexing the grid squares by $i$
 along $x$ and $j$ along $y$, we can sum the boxes column by column
-([Figure: Totalling a grid of $\epsilon\times\epsilon$ cells with corner…](#fig_mdl-sum-order)):
+(Figure: Totalling a grid of $\epsilon\times\epsilon$ cells with corner…):
 
 $$
 \sum_{i,j}\epsilon^2 f(a+\epsilon i,c+\epsilon j)
@@ -601,7 +601,7 @@ $$
 
 The inner sum is the left-endpoint approximation to
 $\int_c^d f(a+\epsilon i,y)\\,dy$, the cross-sectional area of the surface at
-$x=a+\epsilon i$ (the highlighted column in [Figure: The bell surface $z=e^{-x^2-y^2}$ over the square $\[-2,2\]^2$](#fig_mdl-bell-surface)),
+$x=a+\epsilon i$ (the highlighted column in Figure: The bell surface $z=e^{-x^2-y^2}$ over the square $\[-2,2\]^2$),
 and the outer sum integrates that slice area across $x$.
 
 ![Totalling a grid of $\epsilon\times\epsilon$ cells with corner $(a,c)$, indexed by $i$ along $x$ and $j$ along $y$. (1) Sum each column, at fixed $i$, over $j$. (2) Add the column totals from left to right. Reordering a finite sum changes nothing; this discrete fact underlies iterated integration.](img/mdl-cal-sum-order.svg)
@@ -698,7 +698,7 @@ An infinitesimal cube of volume $d\mathbf x$ at $\mathbf x$ maps to an
 infinitesimal parallelepiped of volume
 $|\det\mathbf J_{\boldsymbol\phi}(\mathbf x)|\\,d\mathbf x$ at
 $\mathbf y=\boldsymbol\phi(\mathbf x)$, and the Jacobian determinant adjusts
-the integrand for that local distortion. [Figure: Left: one-dimensional substitution scales a segment of length…](#fig_mdl-cov-jacobian) places
+the integrand for that local distortion. Figure: Left: one-dimensional substitution scales a segment of length… places
 the one- and two-dimensional pictures side by side.
 
 ![Left: one-dimensional substitution scales a segment of length $\epsilon$ by $u'(x)$. Right: in two dimensions, a linear map $\boldsymbol\phi$ sends the unit square to a parallelogram whose area is the volume factor $|\det\mathbf J_{\boldsymbol\phi}|$.](img/mdl-cal-cov-jacobian.svg)
@@ -763,7 +763,7 @@ $$
 $$
 
 Geometrically, a polar cell with radial side $dr$ and arc length $r\\,d\theta$
-has area approximately $r\\,dr\\,d\theta$ ([Figure: A polar grid with one cell shaded: radial side $dr$ and arc side…](#fig_mdl-polar-cell)),
+has area approximately $r\\,dr\\,d\theta$ (Figure: A polar grid with one cell shaded: radial side $dr$ and arc side…),
 reflecting the fact that cells farther from the origin are wider. Crucially,
 this factor $r$ supplies the missing factor $x$ from our substitution example
 $\int_0^1 x\\,e^{-x^2}\\,dx$.
@@ -1125,7 +1125,7 @@ Gaussian tail decays faster than any polynomial grows.
 When the limits of integration also move with $\theta$, the plain swap is
 incomplete and gives the wrong answer. The Leibniz rule supplies the missing
 boundary terms: the interior change and the sweeping boundaries simply add
-([Figure: The Leibniz rule for $f(x,\theta)=x/\theta$ on $\[0,\theta\]$, the…](#fig_mdl-leibniz-boundary)).
+(Figure: The Leibniz rule for $f(x,\theta)=x/\theta$ on $\[0,\theta\]$, the…).
 
 **Proposition (Leibniz rule).** *Let $f$ and $\partial_\theta f$ be continuous
 on a region containing $\\{(x,\theta):x\in[a(\theta),b(\theta)]\\}$ for $\theta$

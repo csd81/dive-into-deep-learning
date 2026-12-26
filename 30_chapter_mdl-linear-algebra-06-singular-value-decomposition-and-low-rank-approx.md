@@ -88,7 +88,7 @@ top two right singular vectors of $\mathbf{A}$ span another plane. In
 $\mathbb{R}^3$, two planes through the origin must intersect in at least a line.
 Along that line, $\mathbf{B}$ outputs zero while $\mathbf{A}$ stretches every
 vector by at least $\sigma_2$, so $\mathbf{A}-\mathbf{B}$ must stretch some
-unit vector by at least $\sigma_2$ ([Figure: The dimension count behind Eckart--Young for $n=3$, $k=1$: the plane…](#fig_mdl-la-svd-dimension-count)).
+unit vector by at least $\sigma_2$ (Figure: The dimension count behind Eckart--Young for $n=3$, $k=1$: the plane…).
 The proof below simply carries this dimension count into $n$ dimensions.
 
 ![The dimension count behind Eckart--Young for $n=3$, $k=1$: the plane $\ker\mathbf{B}$ and the plane spanned by the top two right singular vectors must meet in a line. On that line $\mathbf{B}$ vanishes while $\mathbf{A}$ still stretches by at least $\sigma_2$.](img/mdl-la-svd-dimension-count.svg)
@@ -240,7 +240,7 @@ print(f'projection onto the 20 largest columns: rel. err {np.linalg.norm(img - p
 
 The spectral error matches $\sigma_{k+1}$ at every rank, as guaranteed, and
 rank 20 stores just 9% of the numbers at an 8% relative error. In
-[Figure: Eckart--Young on a $400\times500$ photograph](#fig_mdl-la-eckart-young), the cat appears as a bright blur at rank 1,
+Figure: Eckart--Young on a $400\times500$ photograph, the cat appears as a bright blur at rank 1,
 a recognizable silhouette with four paws at rank 5, and unmistakably a cat lying
 on its back by rank 20. The left panel reveals why so few pieces suffice: over
 the first hundred indices, the singular values decay roughly as a power law,
@@ -369,7 +369,7 @@ variance $\sum_{i\gt k}\sigma_i^2/n$ equals the mean squared reconstruction erro
 and the explained-variance ratio is simply the energy ratio
 [Eq. 33.5.12](#eq_mdl-energy-ratio) of $\tilde{\mathbf{X}}$.
 
-[Figure: A cloud of 300 points centered at $(1,0.6)$ with standard deviations…](#fig_mdl-la-pca) shows a cloud of 300 points with standard deviations
+Figure: A cloud of 300 points centered at $(1,0.6)$ with standard deviations… shows a cloud of 300 points with standard deviations
 3 and 0.8 along axes rotated by $\pi/5=36^\circ$, together with its two
 principal axes. In the population, the first direction holds
 $9/9.64\approx93.4\\%$ of the variance and aligns with the long axis. The cell
@@ -429,7 +429,7 @@ coordinate along the null-space direction $\mathbf{v}_2=(1,-1)/\sqrt2$ does not
 affect the residual at all. Setting that free coordinate to zero yields $(1,1)$,
 the foot of the perpendicular from the origin to the line, with norm $\sqrt2$;
 every other solution $(1+t,1-t)$ has strictly larger squared norm $2+2t^2$
-([Figure: Least squares with one equation and two unknowns](#fig_mdl-la-min-norm)).
+(Figure: Least squares with one equation and two unknowns).
 
 ![Least squares with one equation and two unknowns. Every point of the line solves $x_1+x_2=2$; the pseudoinverse returns the one closest to the origin, the foot of the perpendicular.](img/mdl-la-min-norm.svg)
 
@@ -682,7 +682,7 @@ ellipsoids with semi-axes proportional to $1/\sigma_i$ along the $\mathbf{v}_i$.
 The contours therefore have axis ratio $\kappa(\mathbf{A})$, while the Hessian
 itself has condition number $\kappa(\mathbf{A})^2$. On such a narrow valley,
 gradient descent zig-zags across the steep walls and makes slow progress along
-the floor ([Figure: Gradient descent on a well-conditioned quadratic bowl…](#fig_mdl-la-condition)), at a convergence rate governed by
+the floor (Figure: Gradient descent on a well-conditioned quadratic bowl…), at a convergence rate governed by
 $\kappa(\mathbf{H})$ that we derive in
 [Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization).
 
@@ -709,7 +709,7 @@ $\mathbf{B}\in\mathbb{R}^{m\times k}$ and $\mathbf{A}\in\mathbb{R}^{k\times n}$
 down-projection, not the generic matrix of earlier subsections). The adapter
 uses $k(m+n)$ trainable parameters instead of $mn$. For a $4096\times4096$
 layer with $k=8$, that drops the parameter count from $16{,}777{,}216$ to
-$8\cdot8192=65{,}536$, or just 0.39%. As [Figure: The LoRA architecture for one layer](#fig_mdl-la-lora) illustrates,
+$8\cdot8192=65{,}536$, or just 0.39%. As Figure: The LoRA architecture for one layer illustrates,
 the frozen weight and the low-rank bypass act in parallel on the same input and
 add their outputs.
 

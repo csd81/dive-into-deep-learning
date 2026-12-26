@@ -208,7 +208,7 @@ For an overparameterized linear system $\mathbf{H}\mathbf{w} = \mathbf{y}$ ($h \
 
 **Proposition.** Gradient descent on $L(\mathbf{w}) = \frac{1}{2}\\|\mathbf{H}\mathbf{w} - \mathbf{y}\\|_2^2$ initialized at $\mathbf{w}_0 = \mathbf{0}$ (with a converging step size) converges to the minimum-norm interpolator $\mathbf{w}^\star$.
 
-**Proof.** Every gradient $\nabla L(\mathbf{w}) = \mathbf{H}^\top(\mathbf{H}\mathbf{w} - \mathbf{y})$ lies in the row space of $\mathbf{H}$. Starting at $\mathbf{w}_0 = \mathbf{0}$, every iterate $\mathbf{w}_t$, and hence the limit $\mathbf{w}_{\infty} = \mathbf{H}^\top\mathbf{a}$, remains in the row space of $\mathbf{H}$ ([Figure: Gradient descent on an underdetermined linear equation…](#fig_mdl-mlp-min-norm)). Since $\mathbf{H}\mathbf{w}_{\infty} = \mathbf{H}\mathbf{H}^\top\mathbf{a} = \mathbf{y}$, we have $\mathbf{a} = (\mathbf{H}\mathbf{H}^\top)^{-1}\mathbf{y}$ and $\mathbf{w}_{\infty} = \mathbf{w}^\star$. Any other interpolator $\mathbf{w}^\star + \mathbf{v}$ has $\mathbf{H}\mathbf{v} = \mathbf{0}$ (so $\mathbf{v} \perp \mathbf{w}^\star$) and strictly larger norm $\\|\mathbf{w}^\star\\|_2^2 + \\|\mathbf{v}\\|_2^2$. $\blacksquare$
+**Proof.** Every gradient $\nabla L(\mathbf{w}) = \mathbf{H}^\top(\mathbf{H}\mathbf{w} - \mathbf{y})$ lies in the row space of $\mathbf{H}$. Starting at $\mathbf{w}_0 = \mathbf{0}$, every iterate $\mathbf{w}_t$, and hence the limit $\mathbf{w}_{\infty} = \mathbf{H}^\top\mathbf{a}$, remains in the row space of $\mathbf{H}$ (Figure: Gradient descent on an underdetermined linear equation…). Since $\mathbf{H}\mathbf{w}_{\infty} = \mathbf{H}\mathbf{H}^\top\mathbf{a} = \mathbf{y}$, we have $\mathbf{a} = (\mathbf{H}\mathbf{H}^\top)^{-1}\mathbf{y}$ and $\mathbf{w}_{\infty} = \mathbf{w}^\star$. Any other interpolator $\mathbf{w}^\star + \mathbf{v}$ has $\mathbf{H}\mathbf{v} = \mathbf{0}$ (so $\mathbf{v} \perp \mathbf{w}^\star$) and strictly larger norm $\\|\mathbf{w}^\star\\|_2^2 + \\|\mathbf{v}\\|_2^2$. $\blacksquare$
 
 ![Gradient descent on an underdetermined linear equation $\mathbf{h}^\top\mathbf{w} = y$ moves strictly perpendicular to the solution hyperplane, so starting from $\mathbf{0}$ (blue) lands at the minimum-norm solution $\mathbf{w}^\star$, whereas starting from $\mathbf{w}_0 \neq \mathbf{0}$ (orange) preserves the null-space component of $\mathbf{w}_0$.](img/mdl-mlp-min-norm.svg)
 
@@ -234,7 +234,7 @@ for name, w in (('zero', np.zeros(100)), ('random', rng.normal(size=100))):
 
 #### Maximum-Margin Classification under Logistic Loss <a id="maximum-margin-classification-under-logistic-loss" name="maximum-margin-classification-under-logistic-loss"></a>
 
-On linearly separable binary classification data ($y_i \in \\{-1, +1\\}$) under the logistic (cross-entropy) loss $\sum_i \log(1 + \exp(-y_i \mathbf{w}^\top\mathbf{x}_i))$, $\\|\mathbf{w}_t\\|_2 \to \infty$ as $t \to \infty$, and Soudry et al. (2018) proved that the *direction* $\mathbf{w}_t / \\|\mathbf{w}_t\\|_2$ converges (at a $1/\log t$ rate) to the hard-margin SVM *maximum-margin separator* ([Figure: Gradient descent on linearly separable logistic regression rotates…](#fig_mdl-mlp-max-margin)), because support vectors with the smallest margins dominate the exponentially decaying tail of $\log(1 + e^{-m})$ (see Exercise [Implicit bias of the logistic loss](#ex_generalization-deep-implicit-bias) for how layer rescaling complicates parameter-norm margins in multi-layer ReLU networks).
+On linearly separable binary classification data ($y_i \in \\{-1, +1\\}$) under the logistic (cross-entropy) loss $\sum_i \log(1 + \exp(-y_i \mathbf{w}^\top\mathbf{x}_i))$, $\\|\mathbf{w}_t\\|_2 \to \infty$ as $t \to \infty$, and Soudry et al. (2018) proved that the *direction* $\mathbf{w}_t / \\|\mathbf{w}_t\\|_2$ converges (at a $1/\log t$ rate) to the hard-margin SVM *maximum-margin separator* (Figure: Gradient descent on linearly separable logistic regression rotates…), because support vectors with the smallest margins dominate the exponentially decaying tail of $\log(1 + e^{-m})$ (see Exercise [Implicit bias of the logistic loss](#ex_generalization-deep-implicit-bias) for how layer rescaling complicates parameter-norm margins in multi-layer ReLU networks).
 
 ![Gradient descent on linearly separable logistic regression rotates $\mathbf{w}_t / \\|\mathbf{w}_t\\|_2$ toward the maximum-margin hyperplane (left) at a logarithmic rate that continues long after training accuracy reaches $100\\%$ (right).](img/mdl-mlp-max-margin.svg)
 
@@ -273,7 +273,7 @@ print(f'best validation accuracy after epoch {best + 1}: '
 print(f'after all 200 epochs: test accuracy {acc["test"][-1]:.3f}')
 ```
 
-One famous exception to early stopping is *grokking* (Power et al., 2022) ([Figure: Grokking (Power et al](#fig_grokking), Exercise [Grokking](#ex_generalization-deep-grokking)), where networks trained with weight decay on small algorithmic tasks (such as modular addition) memorize the training table rapidly while validation accuracy remains near chance for $100\times$ longer before suddenly jumping to $100\\%$.
+One famous exception to early stopping is *grokking* (Power et al., 2022) (Figure: Grokking (Power et al, Exercise [Grokking](#ex_generalization-deep-grokking)), where networks trained with weight decay on small algorithmic tasks (such as modular addition) memorize the training table rapidly while validation accuracy remains near chance for $100\times$ longer before suddenly jumping to $100\\%$.
 
 ![Grokking (Power et al. (2022)): on modular arithmetic, training accuracy saturates within $\sim 10^3$ steps while validation accuracy jumps to generalization only after $\sim 10^5$ steps.](img/mdl-mlp-grokking.svg)
 
@@ -391,7 +391,7 @@ Overparameterized neural networks can memorize completely random labels while ge
    predict $c = (a + b) \bmod 97$ from the pair $(a, b)$, using a random 50%
    of all pairs for training, with weight decay, for $10^5$ or more steps.
    Plot training and validation accuracy against the logarithm of the step
-   count, and compare with [Figure: Grokking (Power et al](#fig_grokking). How does the delay before
+   count, and compare with Figure: Grokking (Power et al. How does the delay before
    generalization change with the training fraction and with the
    weight-decay strength?
 
@@ -474,7 +474,7 @@ print(f'mean {float(d2l.reduce_mean(Y)):.3f}, '
 
 #### Defining and Training the Model from Scratch <a id="defining-and-training-the-model-from-scratch" name="defining-and-training-the-model-from-scratch"></a>
 
-We apply dropout to the outputs of each hidden layer right after its ReLU activation ([Figure: Dropout silences a random subset of hidden units ($h_2$ and $h_5$…](#fig_dropout2))—active *only* during training. Below we define our He-initialized two-hidden-layer classifier `DropoutMLPScratch` ($784 \to 256 \to 256 \to 10$) with separate dropout probabilities `dropout_1` and `dropout_2`:
+We apply dropout to the outputs of each hidden layer right after its ReLU activation (Figure: Dropout silences a random subset of hidden units ($h_2$ and $h_5$…)—active *only* during training. Below we define our He-initialized two-hidden-layer classifier `DropoutMLPScratch` ($784 \to 256 \to 256 \to 10$) with separate dropout probabilities `dropout_1` and `dropout_2`:
 
 ![Dropout silences a random subset of hidden units ($h_2$ and $h_5$ shown) and their incident connections on each training step.](img/dropout2.svg)
 

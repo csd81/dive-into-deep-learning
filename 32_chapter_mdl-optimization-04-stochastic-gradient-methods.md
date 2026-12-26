@@ -278,7 +278,7 @@ random kicks keep the same variance $\eta^2\sigma^2$, until the two balance at
 $e = V$. From then on the iterate never converges; instead, its distribution
 settles into a stationary **noise ball** around the minimizer whose
 root-mean-square radius, roughly $\sqrt{\eta\sigma^2/(2\lambda)}$, scales as
-$\sqrt{\eta}$. [Figure: Gradient descent and fixed-step SGD on $\tfrac12\\|\mathbf{x}\\|^2$…](#fig_mdl-opt-sgd-noise-ball) illustrates both phases on
+$\sqrt{\eta}$. Figure: Gradient descent and fixed-step SGD on $\tfrac12\\|\mathbf{x}\\|^2$… illustrates both phases on
 a two-dimensional quadratic bowl.
 
 ![Gradient descent and fixed-step SGD on $\tfrac12\\|\mathbf{x}\\|^2$ with $\eta=0.15$ and gradient noise of standard deviation $0.6$. The full-batch path converges to the minimizer, whereas SGD descends like gradient descent and then fluctuates inside a noise ball. Dashed circles mark the noise ball at this step size and at half the step size; their radii, drawn at three times the per-coordinate root-mean-square distance $\sqrt{\eta\sigma^2/(2\lambda)}$ to enclose the scatter, differ by a factor of $\sqrt{2}$.](img/mdl-opt-sgd-noise-ball.svg)
@@ -542,7 +542,7 @@ $$
 
 Iterating this update computes the exact expected loss curve across a budget of
 $K$ steps in $K$ multiplications. We compare four shapes over the same budget
-$K$, illustrated in [Figure: Schedule shapes over one budget $K$: constant, the $1/k$ decay…](#fig_mdl-opt-schedule-zoo): a constant step
+$K$, illustrated in Figure: Schedule shapes over one budget $K$: constant, the $1/k$ decay…: a constant step
 $\eta_0$; the $1/k$ schedule $c/(k + k_0)$ with $c = \eta_0 k_0$ so that it
 also starts at $\eta_0$; **cosine decay** (Loshchilov & Hutter, 2016); and
 **warmup--stable--decay** (WSD) (Hu et al., 2024), which holds $\eta_0$
@@ -635,7 +635,7 @@ factor and no exact noise floor, so we prove upper bounds rather than exact
 trajectories. Both bounds below share the same two-term structure: a transient
 term that decreases as $1/(\eta K)$ plus a noise term that grows as $\eta$.
 Balancing the two selects $\eta \propto 1/\sqrt{K}$, as shown in
-[Figure: The two-term bound $D^2/(2\eta K)+\eta G^2/2$ of Eq. 35.4.7 plotted…](#fig_mdl-opt-budget-tradeoff).
+Figure: The two-term bound $D^2/(2\eta K)+\eta G^2/2$ of Eq. 35.4.7 plotted….
 
 ![The two-term bound $D^2/(2\eta K)+\eta G^2/2$ of Eq. 35.4.7 plotted against the step size $\eta$ for $D=G=1$ and two budgets. The transient falls with $\eta$ while the floor rises with it; their sum reaches its minimum $DG/\sqrt{K}$ at $\eta^\star=D/(G\sqrt{K})$, so a $100\times$ larger budget lowers both the optimal step and the bound by $10\times$.](img/mdl-opt-budget-tradeoff.svg)
 

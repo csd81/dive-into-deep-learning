@@ -280,7 +280,7 @@ approximation is therefore $\mathcal N(3,3)$, with standard deviation
 $\sqrt{3}\approx1.73$. Because the exact posterior has mean $4$ and variance
 $4$, the Gaussian sits too far to the left, is too narrow, and even places
 $\Phi(-\sqrt3)\approx4.2\\%$ of its mass below $\theta=0$, where the true
-density is zero ([Figure: The Laplace approximation for a skewed one-dimensional posterior, the…](#fig_mdl-prob-bayes-laplace)).
+density is zero (Figure: The Laplace approximation for a skewed one-dimensional posterior, the…).
 
 Applying the same calculation to a coin that landed 9 heads and 4 tails under a
 uniform prior recovers the maximum likelihood estimate $9/13$ and its standard
@@ -697,7 +697,7 @@ $\widetilde p(\boldsymbol\theta)\gt 0$, and $\mathbb{E}_q|wh|\lt \infty$. For a
 central limit theorem, and hence $O(1/\sqrt N)$ error bars, we additionally need
 $\mathbb{E}_q[w^2]$ and $\mathbb{E}_q[w^2h^2]$ to be finite. Even when those
 conditions hold, the finite-sample ESS can be dangerously optimistic, as
-[Figure: Importance sampling of a two-mode target using two different…](#fig_mdl-prob-bayes-importance) illustrates.
+Figure: Importance sampling of a two-mode target using two different… illustrates.
 
 ![Importance sampling of a two-mode target using two different proposals; stems show the normalized weights of 24 draws. Left: a narrow proposal never visits the right-hand mode, so its weights look nearly uniform (ESS 23 of 24) even though its estimate is badly wrong. Right: a broader proposal covers both modes; its weights are less uniform (ESS 17 of 24), yet its estimate is far more accurate. The ESS measures weight inequality, not whether the proposal found all of the posterior mass.](img/mdl-prob-bayes-importance.svg)
 
@@ -816,7 +816,7 @@ move to $\boldsymbol\theta'$. If it moves downhill, we accept it with
 probability $\widetilde p(\boldsymbol\theta')/\widetilde p(\boldsymbol\theta)$
 and otherwise remain at $\boldsymbol\theta$. Crucially, a rejected proposal
 repeats the current state, and that repeat counts as the next state in the
-chain ([Figure: A Metropolis random walk on posterior contours](#fig_mdl-prob-bayes-metropolis)).
+chain (Figure: A Metropolis random walk on posterior contours).
 
 ![A Metropolis random walk on posterior contours. From the starting square, each step proposes a local move: uphill moves are always accepted (path), downhill moves are accepted probabilistically, and rejected proposals (crosses) leave the chain in place for another step. In the long run, the fraction of time spent in any region matches its posterior mass.](img/mdl-prob-bayes-metropolis.svg)
 
@@ -865,7 +865,7 @@ If we discarded rejections and recorded only accepted moves, the sequence would
 simply alternate $2, 1, 2, 1$, yielding $(\tfrac12,\tfrac12)$ instead of
 $(\tfrac14,\tfrac34)$. It is precisely the repeated visits to state $2$ after
 rejections that give state $2$ its proper weight
-([Figure: The two-state Metropolis chain with target $\pi=(1/4,3/4)$](#fig_mdl-prob-bayes-two-state)).
+(Figure: The two-state Metropolis chain with target $\pi=(1/4,3/4)$).
 
 ![The two-state Metropolis chain with target $\pi=(1/4,3/4)$. The probability flow from state 1 to state 2 is $\frac14\cdot1$ and the return flow is $\frac34\cdot\frac13$; both equal $1/4$, so the occupation $(1/4,3/4)$ is preserved at every step. The self-loop represents rejected moves from state 2; recording only accepted moves would give $(1/2,1/2)$.](img/mdl-prob-bayes-two-state.svg)
 
@@ -873,7 +873,7 @@ rejections that give state $2$ its proper weight
 
 #### Detailed Balance and Stationarity <a id="detailed-balance-and-stationarity" name="detailed-balance-and-stationarity"></a>
 
-[Figure: The two-state Metropolis chain with target $\pi=(1/4,3/4)$](#fig_mdl-prob-bayes-two-state) captures the core mechanism behind
+Figure: The two-state Metropolis chain with target $\pi=(1/4,3/4)$ captures the core mechanism behind
 Metropolis–Hastings: in one step, the probability mass flowing from state $1$
 to state $2$ equals the probability mass flowing back, so neither state gains
 nor loses probability. When this pairwise equilibrium holds for every pair of
@@ -1214,7 +1214,7 @@ all of the posterior's mass: forward KL is *mass-covering*. For a Gaussian
 family, minimizing forward KL simply matches the posterior's exact mean and
 covariance, but computing it requires expectations under the intractable
 posterior $p$, whereas reverse KL needs only expectations under $q$.
-[Figure: The direction of the KL divergence determines how an overly simple…](#fig_mdl-prob-bayes-kl-modes) contrasts the two behaviors on a bimodal
+Figure: The direction of the KL divergence determines how an overly simple… contrasts the two behaviors on a bimodal
 target.
 
 ![The direction of the KL divergence determines how an overly simple approximation fails. On a two-mode target, the reverse-KL Gaussian found by variational inference locks onto a single mode and underestimates uncertainty, whereas the forward-KL Gaussian covers both modes and places its peak in the low-density valley between them.](img/mdl-prob-bayes-kl-modes.svg)
@@ -1280,7 +1280,7 @@ A diagonal Gaussian cannot rotate its axes to align with a correlated
 posterior, and under reverse KL it pays a steep penalty for spilling into
 low-density corners. It therefore contracts to the width of a conditional slice
 through the posterior rather than the full marginal width
-([Figure: Diagonal Gaussians fitted to a correlated Gaussian posterior with…](#fig_mdl-prob-bayes-mean-field)). Notice that this contraction is
+(Figure: Diagonal Gaussians fitted to a correlated Gaussian posterior with…). Notice that this contraction is
 specifically a consequence of combining a factorized family with reverse KL: a
 full-covariance Gaussian fitted by the exact same ELBO objective to a Gaussian
 target recovers it without error. In our logistic regression example,

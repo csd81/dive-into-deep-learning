@@ -86,9 +86,9 @@ which analyze single text and relationships of text pairs, respectively.
 
 <a id="fig_nlp-map-app" name="fig_nlp-map-app"></a>
 
-As depicted in [Figure: Pretrained text representations can be fed to various deep learning…](#fig_nlp-map-app),
+As depicted in Figure: Pretrained text representations can be fed to various deep learning…,
 this chapter focuses on describing the basic ideas of designing natural language processing models using different types of deep learning architectures, such as MLPs, CNNs, RNNs, and attention.
-Though it is possible to combine any pretrained text representations with any architecture for either application in [Figure: Pretrained text representations can be fed to various deep learning…](#fig_nlp-map-app),
+Though it is possible to combine any pretrained text representations with any architecture for either application in Figure: Pretrained text representations can be fed to various deep learning…,
 we select a few representative combinations.
 Specifically, we will explore popular architectures based on RNNs and CNNs for sentiment analysis.
 For natural language inference, we choose attention and MLPs to demonstrate how to analyze text pairs.
@@ -327,7 +327,7 @@ that were pretrained
 on large-scale corpora
 may reduce overfitting of the model.
 As a specific example
-illustrated in [Figure: This section feeds pretrained GloVe to an RNN-based architecture for…](#fig_nlp-map-sa-rnn),
+illustrated in Figure: This section feeds pretrained GloVe to an RNN-based architecture for…,
 we will represent each token
 using the pretrained GloVe model,
 and feed these token representations
@@ -560,10 +560,10 @@ to demonstrate
 how to design a CNN architecture
 for representing single text (Kim, 2014).
 Compared with
-[Figure: This section feeds pretrained GloVe to an RNN-based architecture for…](#fig_nlp-map-sa-rnn)
+Figure: This section feeds pretrained GloVe to an RNN-based architecture for…
 that uses an RNN architecture with GloVe pretraining
 for sentiment analysis,
-the only difference in [Figure: This section feeds pretrained GloVe to a CNN-based architecture for…](#fig_nlp-map-sa-cnn)
+the only difference in Figure: This section feeds pretrained GloVe to a CNN-based architecture for…
 lies in
 the choice of the architecture.
 
@@ -601,17 +601,17 @@ based on the cross-correlation operation.
 
 <a id="fig_conv1d" name="fig_conv1d"></a>
 
-As shown in [Figure: One-dimensional cross-correlation operation](#fig_conv1d),
+As shown in Figure: One-dimensional cross-correlation operation,
 in the one-dimensional case,
 the convolution window
 slides from left to right
 across the input tensor.
 During sliding,
-the input subtensor (e.g., $0$ and $1$ in [Figure: One-dimensional cross-correlation operation](#fig_conv1d)) contained in the convolution window
+the input subtensor (e.g., $0$ and $1$ in Figure: One-dimensional cross-correlation operation) contained in the convolution window
 at a certain position
-and the kernel tensor (e.g., $1$ and $2$ in [Figure: One-dimensional cross-correlation operation](#fig_conv1d)) are multiplied elementwise.
+and the kernel tensor (e.g., $1$ and $2$ in Figure: One-dimensional cross-correlation operation) are multiplied elementwise.
 The sum of these multiplications
-gives the single scalar value (e.g., $0\times1+1\times2=2$ in [Figure: One-dimensional cross-correlation operation](#fig_conv1d))
+gives the single scalar value (e.g., $0\times1+1\times2=2$ in Figure: One-dimensional cross-correlation operation)
 at the corresponding position of the output tensor.
 
 We implement one-dimensional cross-correlation in the following `corr1d` function.
@@ -630,7 +630,7 @@ def corr1d(X, K):
     return Y
 ```
 
-We can construct the input tensor `X` and the kernel tensor `K` from [Figure: One-dimensional cross-correlation operation](#fig_conv1d) to validate the output of the above one-dimensional cross-correlation implementation.
+We can construct the input tensor `X` and the kernel tensor `K` from Figure: One-dimensional cross-correlation operation to validate the output of the above one-dimensional cross-correlation implementation.
 
 <a id="sentiment-analysis-cnn-one-dimensional-convolutions-2" name="sentiment-analysis-cnn-one-dimensional-convolutions-2"></a>
 
@@ -647,14 +647,14 @@ Then for each channel,
 perform a cross-correlation operation on the one-dimensional tensor of the input and the one-dimensional tensor of the convolution kernel,
 summing the results over all the channels
 to produce the one-dimensional output tensor.
-[Figure: One-dimensional cross-correlation operation with 3 input channels](#fig_conv1d_channel) shows a one-dimensional cross-correlation operation with 3 input channels.
+Figure: One-dimensional cross-correlation operation with 3 input channels shows a one-dimensional cross-correlation operation with 3 input channels.
 
 ![One-dimensional cross-correlation operation with 3 input channels. The shaded portions are the first output element as well as the input and kernel tensor elements used for the output computation: $0\times1+1\times2+1\times3+2\times4+2\times(-1)+3\times(-3)=2$.](img/conv1d-channel.svg)
 
 <a id="fig_conv1d_channel" name="fig_conv1d_channel"></a>
 
 We can implement the one-dimensional cross-correlation operation for multiple input channels
-and validate the results in [Figure: One-dimensional cross-correlation operation with 3 input channels](#fig_conv1d_channel).
+and validate the results in Figure: One-dimensional cross-correlation operation with 3 input channels.
 
 <a id="sentiment-analysis-cnn-one-dimensional-convolutions-3" name="sentiment-analysis-cnn-one-dimensional-convolutions-3"></a>
 
@@ -680,12 +680,12 @@ two-dimensional cross-correlations.
 To illustrate,
 an equivalent form of
 the multi-input-channel one-dimensional cross-correlation
-in [Figure: One-dimensional cross-correlation operation with 3 input channels](#fig_conv1d_channel)
+in Figure: One-dimensional cross-correlation operation with 3 input channels
 is
 the
 single-input-channel
 two-dimensional cross-correlation
-in [Figure: Two-dimensional cross-correlation operation with a single input…](#fig_conv1d_2d),
+in Figure: Two-dimensional cross-correlation operation with a single input…,
 where the height of the convolution kernel
 has to be the same as that of the input tensor.
 
@@ -693,7 +693,7 @@ has to be the same as that of the input tensor.
 
 <a id="fig_conv1d_2d" name="fig_conv1d_2d"></a>
 
-Both the outputs in [Figure: One-dimensional cross-correlation operation](#fig_conv1d) and [Figure: One-dimensional cross-correlation operation with 3 input channels](#fig_conv1d_channel) have only one channel.
+Both the outputs in Figure: One-dimensional cross-correlation operation and Figure: One-dimensional cross-correlation operation with 3 input channels have only one channel.
 Same as two-dimensional convolutions with multiple output channels described in [Multiple Output Channels](11_chapter_convolutional-neural-networks.md#subsec_multi-output-channels),
 we can also specify multiple output channels
 for one-dimensional convolutions.
@@ -747,7 +747,7 @@ into the output as follows:
 
 <a id="fig_conv1d_textcnn" name="fig_conv1d_textcnn"></a>
 
-[Figure: The model architecture of textCNN](#fig_conv1d_textcnn)
+Figure: The model architecture of textCNN
 illustrates the model architecture of textCNN
 with a concrete example.
 The input is a sentence with 11 tokens,
@@ -1144,7 +1144,7 @@ for X, Y in train_iter:
 
 We introduced the natural language inference task and the SNLI dataset in [Natural Language Inference and the Dataset](#sec_natural-language-inference-and-dataset). In view of many models that are based on complex and deep architectures, Parikh et al. (2016) proposed to address natural language inference with attention mechanisms and called it a "decomposable attention model".
 This results in a model without recurrent or convolutional layers, achieving the best result at the time on the SNLI dataset with much fewer parameters.
-In this section, we will describe and implement this attention-based method (with MLPs) for natural language inference, as depicted in [Figure: This section feeds pretrained GloVe to an architecture based on…](#fig_nlp-map-nli-attention).
+In this section, we will describe and implement this attention-based method (with MLPs) for natural language inference, as depicted in Figure: This section feeds pretrained GloVe to an architecture based on….
 
 ![This section feeds pretrained GloVe to an architecture based on attention and MLPs for natural language inference.](img/nlp-map-nli-attention.svg)
 
@@ -1164,7 +1164,7 @@ can be neatly accomplished by attention mechanisms.
 
 <a id="fig_nli_attention" name="fig_nli_attention"></a>
 
-[Figure: Natural language inference using attention mechanisms](#fig_nli_attention) depicts the natural language inference method using attention mechanisms.
+Figure: Natural language inference using attention mechanisms depicts the natural language inference method using attention mechanisms.
 At a high level, it consists of three jointly trained steps: attending, comparing, and aggregating.
 We will illustrate them step by step in the following.
 
@@ -1190,7 +1190,7 @@ Likewise, we may wish to align "i" in the premise with "i" in the hypothesis,
 and align "need" and "sleep" in the premise with "tired" in the hypothesis.
 Note that such alignment is *soft* using weighted average,
 where ideally large weights are associated with the tokens to be aligned.
-For ease of demonstration, [Figure: Natural language inference using attention mechanisms](#fig_nli_attention) shows such alignment in a *hard* way.
+For ease of demonstration, Figure: Natural language inference using attention mechanisms shows such alignment in a *hard* way.
 
 Now we describe the soft alignment using attention mechanisms in more detail.
 Denote by $\mathbf{A} = (\mathbf{a}_1, \ldots, \mathbf{a}_m)$
@@ -1280,7 +1280,7 @@ class Attend(nn.Module):
 
 In the next step, we compare a token in one sequence with the other sequence that is softly aligned with that token.
 Note that in soft alignment, all the tokens from one sequence, though with probably different attention weights, will be compared with a token in the other sequence.
-For ease of demonstration, [Figure: Natural language inference using attention mechanisms](#fig_nli_attention) pairs tokens with aligned tokens in a *hard* way.
+For ease of demonstration, Figure: Natural language inference using attention mechanisms pairs tokens with aligned tokens in a *hard* way.
 For example, suppose that the attending step determines that "need" and "sleep" in the premise are both aligned with "tired" in the hypothesis, the pair "tired--need sleep" will be compared.
 
 In the comparing step, we feed the concatenation (operator $[\cdot, \cdot]$) of tokens from one sequence and aligned tokens from the other sequence into a function $g$ (an MLP):
@@ -1537,7 +1537,7 @@ where the special classification token
 “&lt;cls&gt;” is used for sequence classification and 
 the special classification token 
 “&lt;sep&gt;” marks the end of single text or separates a pair of text.
-As shown in [Figure: Fine-tuning BERT for single text classification applications, such as…](#fig_bert-one-seq),
+As shown in Figure: Fine-tuning BERT for single text classification applications, such as…,
 in single text classification applications,
 the BERT representation of the special classification token 
 “&lt;cls&gt;” encodes the information of the entire input text sequence.
@@ -1568,8 +1568,8 @@ Examples from the Semantic Textual Similarity Benchmark dataset include (sentenc
 
 <a id="fig_bert-two-seqs" name="fig_bert-two-seqs"></a>
 
-Comparing with single text classification in [Figure: Fine-tuning BERT for single text classification applications, such as…](#fig_bert-one-seq),
-fine-tuning BERT for text pair classification in [Figure: Fine-tuning BERT for text pair classification or regression…](#fig_bert-two-seqs) 
+Comparing with single text classification in Figure: Fine-tuning BERT for single text classification applications, such as…,
+fine-tuning BERT for text pair classification in Figure: Fine-tuning BERT for text pair classification or regression…
 is different in the input representation.
 For text pair regression tasks such as semantic textual similarity,
 trivial changes can be applied such as outputting a continuous label value
@@ -1593,8 +1593,8 @@ should be tagged as
 <a id="fig_bert-tagging" name="fig_bert-tagging"></a>
 
 Fine-tuning BERT for text tagging applications
-is illustrated in [Figure: Fine-tuning BERT for text tagging applications, such as…](#fig_bert-tagging).
-Comparing with [Figure: Fine-tuning BERT for single text classification applications, such as…](#fig_bert-one-seq),
+is illustrated in Figure: Fine-tuning BERT for text tagging applications, such as….
+Comparing with Figure: Fine-tuning BERT for single text classification applications, such as…,
 the only distinction lies in that
 in text tagging, the BERT representation of *every token* of the input text
 is fed into the same extra fully connected layers to output the label of the token,
@@ -1641,7 +1641,7 @@ When predicting the end,
 any passage token of position $i$
 is transformed by the same fully connected layer
 into a scalar score $e_i$.
-[Figure: Fine-tuning BERT for question answering](#fig_bert-qa)
+Figure: Fine-tuning BERT for question answering
 depicts fine-tuning BERT for question answering.
 
 For question answering,
@@ -1681,7 +1681,7 @@ Now we revisit this task by fine-tuning BERT.
 As discussed in [Fine-Tuning BERT for Sequence-Level and Token-Level Applications](#sec_finetuning-bert),
 natural language inference is a sequence-level text pair classification problem,
 and fine-tuning BERT only requires an additional MLP-based architecture,
-as illustrated in [Figure: This section feeds pretrained BERT to an MLP-based architecture for…](#fig_nlp-map-nli-bert).
+as illustrated in Figure: This section feeds pretrained BERT to an MLP-based architecture for….
 
 ![This section feeds pretrained BERT to an MLP-based architecture for natural language inference.](img/nlp-map-nli-bert.svg)
 
@@ -1776,7 +1776,7 @@ For the downstream task natural language inference on the SNLI dataset,
 we define a customized dataset class `SNLIBERTDataset`.
 In each example,
 the premise and hypothesis form a pair of text sequence
-and is packed into one BERT input sequence as depicted in [Figure: Fine-tuning BERT for text pair classification or regression…](#fig_bert-two-seqs).
+and is packed into one BERT input sequence as depicted in Figure: Fine-tuning BERT for text pair classification or regression….
 Recall [Input Representation](25_chapter_natural-language-processing-pretraining.md#subsec_bert_input_rep) that segment IDs
 are used to distinguish the premise and the hypothesis in a BERT input sequence.
 With the predefined maximum length of a BERT input sequence (`max_len`),
@@ -1864,7 +1864,7 @@ test_iter = torch.utils.data.DataLoader(test_set, batch_size,
 
 ### Fine-Tuning BERT <a id="fine-tuning-bert" name="fine-tuning-bert"></a>
 
-As [Figure: Fine-tuning BERT for text pair classification or regression…](#fig_bert-two-seqs) indicates,
+As Figure: Fine-tuning BERT for text pair classification or regression… indicates,
 fine-tuning BERT for natural language inference
 requires only an extra MLP consisting of two fully connected layers
 (see `self.hidden` and `self.output`---named `self.output_layer` in the

@@ -88,7 +88,7 @@ ties, and standard arithmetic breaks ties toward the neighbor whose last bit
 is $0$: the midpoint $1.125$ therefore rounds to $1$, an error of $-0.111$.
 Notice that no relative error exceeds $1/8$. Rounding moves a number by at
 most half a gap, and in every octave half a gap is $1/8$ of the octave's
-smallest value. [Figure: Floating-point numbers on the real line for a toy format with two…](#fig_mdl-opt-fp-number-line) sketches this grid on the
+smallest value. Figure: Floating-point numbers on the real line for a toy format with two… sketches this grid on the
 real line.
 
 ![Floating-point numbers on the real line for a toy format with two mantissa bits (four values per octave, $\varepsilon_{\mathrm{mach}}=1/4$, smallest normal $0.25$). The absolute gap between neighbors doubles at every power of two while the relative gap stays near $\varepsilon_{\mathrm{mach}}$. Below the smallest normal, subnormal numbers continue with the same spacing down to zero; after the axis break, real formats end at their overflow thresholds (fp16 at $65504$, fp32 at about $3.4\times10^{38}$).](img/mdl-opt-fp-number-line.svg)
@@ -452,7 +452,7 @@ Log-sum-exp is therefore a *soft maximum*. In our two-class example,
 $\mathrm{lse}(0,t)=\log(1+e^t)$ stays within $\log 2\approx0.69$ of
 $\max(0,t)$, attaining the full gap at $t=0$ where the two logits tie and
 hugging the maximum closely as $|t|$ grows
-([Figure: Log-sum-exp as a soft maximum: $\mathrm{lse}(0,t)=\log(1+e^t)$ stays…](#fig_mdl-opt-softplus-max)).
+(Figure: Log-sum-exp as a soft maximum: $\mathrm{lse}(0,t)=\log(1+e^t)$ stays…).
 
 ![Log-sum-exp as a soft maximum: $\mathrm{lse}(0,t)=\log(1+e^t)$ stays within $\log 2$ of $\max(0,t)$, matching the sandwich bound for $n=2$. The gap peaks at $t=0$, where the two logits tie, and vanishes as $|t|$ grows.](img/mdl-opt-softplus-max.svg)
 
@@ -982,7 +982,7 @@ in the data, moves it to $(0,2)$. Each equation is a line in the plane, and
 the solution is where the lines cross. These two lines have slopes $-1$ and
 $-0.9999$ and meet at an angle of $0.003^\circ$, so shifting one of them
 slightly slides the crossing far along the other
-([Figure: A linear system is sensitive when its lines are nearly parallel](#fig_mdl-opt-two-lines)).
+(Figure: A linear system is sensitive when its lines are nearly parallel).
 
 ![A linear system is sensitive when its lines are nearly parallel. (a) Two perpendicular lines meet at $(1,1)$; shifting the second by $0.1$ moves the crossing by 5%: amplification $1$, $\kappa=1$. (b) The lines $x_1+x_2=2$ and $x_1+1.1x_2=2.1$ also meet at $(1,1)$, but the same shift moves the crossing to $(0,2)$, a 100% change from a 3.4% change in $\mathbf{b}$: amplification $29$, bounded by $\kappa\approx42$. The text's system, with $1.0001$ in place of $1.1$, has the same geometry at an angle of $0.003^\circ$ and $\kappa\approx4\times10^4$.](img/mdl-opt-two-lines.svg)
 
@@ -1318,7 +1318,7 @@ $$
 
 Ridge damps most the directions with small $\sigma_i$, and these are the very
 directions in which the unregularized solve amplifies data errors by
-$1/\sigma_i$. [Figure: Level sets of the least-squares objective before and after adding the…](#fig_mdl-opt-conditioning-ellipse) shows the effect on
+$1/\sigma_i$. Figure: Level sets of the least-squares objective before and after adding the… shows the effect on
 the level sets; each panel is centered on its own minimizer, so the shift of
 the minimizer toward the origin is not drawn.
 

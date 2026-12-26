@@ -316,7 +316,7 @@ $$
 <a id="eq_roofline" name="eq_roofline"></a>
 
 On log–log axes, the bound is a sloped bandwidth line meeting a flat compute
-roof at the *ridge point* $I^\ast = P/\beta$ ([Figure: The roofline of the RTX 4090](#fig_roofline)). Below
+roof at the *ridge point* $I^\ast = P/\beta$ (Figure: The roofline of the RTX 4090). Below
 $I^\ast$ an operation is *bandwidth-bound*: memory cannot keep the arithmetic
 units fed, so extra arithmetic on data already on chip is free. Above $I^\ast$ it
 is *compute-bound*: the arithmetic units are saturated, and moving fewer bytes
@@ -603,7 +603,7 @@ require larger operations to avoid becoming overhead-bound.
 #### Diagnosis and Fixes <a id="diagnosis-and-fixes" name="diagnosis-and-fixes"></a>
 
 In a full training step the three regimes mix, and the dominant share names
-the step's regime ([Figure: The three regimes, schematically](#fig_regimes)). [Table: Symptoms and standard fixes of the three regimes](#tab_perf_regimes)
+the step's regime (Figure: The three regimes, schematically). [Table: Symptoms and standard fixes of the three regimes](#tab_perf_regimes)
 summarizes the symptom and standard remedies for each regime.
 
 ![The three regimes, schematically. Where the time of a step goes, among
@@ -876,7 +876,7 @@ from d2l import torch as d2l
 ### The Memory Hierarchy <a id="subsec_hw-bytes" name="subsec_hw-bytes"></a>
 
 Every byte a program touches resides in a hierarchy of memories that trade
-capacity for speed ([Figure: The memory hierarchy in late 2026](#fig_memory_hierarchy)). On-die registers and
+capacity for speed (Figure: The memory hierarchy in late 2026). On-die registers and
 SRAM caches hold ~0.1 GB and deliver tens of TB/s. The GPU's off-die DRAM—*high-bandwidth
 memory* (HBM) on data-center cards or GDDR on consumer cards—holds tens to
 hundreds of GB at 1–8 TB/s. Host DRAM holds hundreds of GB at ~0.5 TB/s per
@@ -891,7 +891,7 @@ second.](img/mdl-perf-memory-hierarchy.svg)
 
 #### Bandwidth and Latency <a id="bandwidth-and-latency" name="bandwidth-and-latency"></a>
 
-[Figure: Bandwidth of the data paths that a training job uses, late 2026](#fig_bandwidth_ladder) ranks the data paths of a training job across
+Figure: Bandwidth of the data paths that a training job uses, late 2026 ranks the data paths of a training job across
 nearly three orders of magnitude, from 14 GB/s (NVMe) to 8 TB/s (NVIDIA B200
 HBM). One rule explains every step: **bandwidth equals the number of data
 wires times the bit rate per wire**. The RTX 4090 accesses its GDDR6X memory
@@ -914,7 +914,7 @@ orange.](img/mdl-perf-bandwidth-ladder.svg)
 <a id="fig_bandwidth_ladder" name="fig_bandwidth_ladder"></a>
 
 Bandwidth governs steady-state flow; *latency* is the time for the first byte
-to arrive ([Figure: Latencies on a logarithmic scale](#fig_latency_ladder), with RTX 4090 microbenchmarks from
+to arrive (Figure: Latencies on a logarithmic scale, with RTX 4090 microbenchmarks from
 Luo et al. (2024)). One eager operation dispatched from Python takes
 10–100 µs of host time (of which the hardware kernel launch is 1–5 µs). In
 10 µs the RTX 4090 can stream 10 MB, which is why small operations are
@@ -975,7 +975,7 @@ megabyte-scale shards rather than individual examples.
 
 Arithmetic units fill the interior of a silicon die (scaling with area,
 $O(n^2)$), whereas I/O pads sit along the perimeter, or *shoreline* (scaling
-with edge length, $O(n)$, [Figure: Compute is area, I/O is perimeter](#fig_shoreline)). Shrinking transistors has
+with edge length, $O(n)$, Figure: Compute is area, I/O is perimeter). Shrinking transistors has
 the same effect: logic density quadruples when feature size halves, while
 solder-bump pitch at the die edge shrinks much more slowly.
 
@@ -1008,7 +1008,7 @@ bandwidth-bound on an H100 or B200.
 #### Energy per Operation <a id="subsec_hw-energy" name="subsec_hw-energy"></a>
 
 Power sets a second hard cap on bandwidth. In a 45 nm CMOS process
-([Figure: Energy per operation in a 45 nm process](#fig_energy_ladder), Horowitz (2014)), an fp32 multiply costs
+(Figure: Energy per operation in a 45 nm process, Horowitz (2014)), an fp32 multiply costs
 3.7 pJ and an 8-bit integer add 0.03 pJ, whereas reading 64 bits from off-chip
 DRAM costs 1.3–2.6 nJ—roughly the energy of **500 fp32 multiplications**.
 On-chip SRAM reads lie in between (10–100 pJ depending on distance). While
@@ -1069,7 +1069,7 @@ bytes per value.](img/mdl-perf-float-formats.svg)
 
 <a id="fig_float_formats" name="fig_float_formats"></a>
 
-As [Figure: Floating-point formats drawn bit for bit. fp32, tf32, and bf16 share…](#fig_float_formats) illustrates, narrowing the format has two
+As Figure: Floating-point formats drawn bit for bit. fp32, tf32, and bf16 share… illustrates, narrowing the format has two
 roofline effects:
 
 1. **Halving the width halves the bytes moved** (speeding up bandwidth-bound
@@ -1142,7 +1142,7 @@ A `DataLoader` with `pin_memory=True` stages its minibatches in pinned memory.
 
 Data-center GPUs communicate over dedicated NVLink fabrics (450 GB/s per
 direction on H100, 900 GB/s on B200). Consumer RTX 4090 cards lack both NVLink
-and PCIe peer-to-peer (P2P) access: as [Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…](#fig_pcie_topology) shows,
+and PCIe peer-to-peer (P2P) access: as Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in… shows,
 every inter-GPU byte on our four-GPU workstation must travel up one PCIe 4.0
 link, through host DRAM, and down another, capping GPU-to-GPU transfers at the
 ~23 GB/s pinned-copy rate ($40\times$ slower than NVLink 5).
@@ -1240,7 +1240,7 @@ tokens/s.
 
 1. [code] **Latency and bandwidth, measured.** ● The block transfer model $t(n) = \alpha + n/\beta$ with $n_{1/2} = \alpha\beta$ ([The Memory Hierarchy](#subsec_hw-bytes)) describes a single synchronous call.
     1. Predict $n_{1/2}$ for the elementwise multiplication `x * 1.5` of [Three Regimes](#subsec_perf-regimes), taking $\alpha = h$ and $\beta$ from your measurements in [Section 13.1](#sec_perf_model).
-    1. Time `x * 1.5` for tensor sizes from 1 MB to 2 GB, plot achieved bandwidth against size on log–log axes, and relate the regime transitions to [Figure: Latencies on a logarithmic scale](#fig_latency_ladder) and the on-die L2 cache capacity in [Figure: The memory hierarchy in late 2026](#fig_memory_hierarchy).
+    1. Time `x * 1.5` for tensor sizes from 1 MB to 2 GB, plot achieved bandwidth against size on log–log axes, and relate the regime transitions to Figure: Latencies on a logarithmic scale and the on-die L2 cache capacity in Figure: The memory hierarchy in late 2026.
     1. Repeat the host-to-device measurement of [The Host](#subsec_hw-cpu) for transfers from 4 KB to 256 MB, and fit $\alpha$ and the asymptotic bandwidth.
 
 2. **Wires and rates.** [The Memory Hierarchy](#subsec_hw-bytes) writes bandwidth as the number of wires times the rate per wire.
@@ -1356,7 +1356,7 @@ os.environ['TEARDOWN_CUPTI'] = '1'
 
 The operations of a neural network form a directed *computation graph* whose
 nodes are primitive operations and whose edges carry tensors
-([Figure: The computation graph of a two-layer network with a loss](#fig_compute_graph)). While eager autograd ([Section 1.5](06_chapter_preliminaries-02-calculus.md#sec_autograd))
+(Figure: The computation graph of a two-layer network with a loss). While eager autograd ([Section 1.5](06_chapter_preliminaries-02-calculus.md#sec_autograd))
 records a backward tape during the forward pass, that record arrives too late
 to optimize the forward pass itself: by the time the tape exists, every
 operation has already paid host dispatch time $h$ and made its own round trip
@@ -1373,7 +1373,7 @@ before the forward pass can rewrite it.](img/mdl-perf-compute-graph.svg)
 
 Modern frameworks capture graphs by *tracing*: running the Python function
 once on symbolic *placeholders* that carry shape and dtype but no concrete
-numerical values ([Figure: Graph capture](#fig_compile_pipelines)). Every tensor operation on
+numerical values (Figure: Graph capture). Every tensor operation on
 a placeholder is recorded as a node in the graph, while ordinary Python control
 flow that depends only on static shapes or loop bounds unrolls during tracing.
 A compiler then lowers the captured graph into fused GPU kernels and caches
@@ -1471,7 +1471,7 @@ In eager execution, `gelu_ish(x)` runs eight elementwise kernels (six unary
 ops that each read one array and write one, plus two binary ops that each read
 two arrays and write one), moving $10 + 8 = 18$ arrays of size $nb$ bytes. A
 fused kernel reads `x` once, holds all seven intermediate values in registers,
-and writes the output once ([Figure: Memory traffic of `gelu_ish`](#fig_fusion)), cutting memory traffic by
+and writes the output once (Figure: Memory traffic of `gelu_ish`), cutting memory traffic by
 
 $$
 \frac{\textrm{bytes moved, eager}}{\textrm{bytes moved, fused}} =
@@ -1637,7 +1637,7 @@ the kernels run back to back.](img/mdl-perf-kernel-replay.svg)
 
 <a id="fig_kernel_replay" name="fig_kernel_replay"></a>
 
-[Figure: Host and device timelines for a stack of short kernels](#fig_kernel_replay) compares the two timelines. The kernels
+Figure: Host and device timelines for a stack of short kernels compares the two timelines. The kernels
 themselves take the same time in both; what the replay removes is the idle
 time between them.
 
@@ -1866,7 +1866,7 @@ print(f'{N / 1e9:.2f} billion parameters, 16N = {16 * N / 2**30:.1f} GiB')
 
 During the forward pass, layers save intermediate activations needed by the
 backward pass; during the backward pass, these activations are freed layer by
-layer as parameter gradients are produced ([Figure: The memory of a training step with Adam, in units of $4N$ bytes](#fig_memory_anatomy)).
+layer as parameter gradients are produced (Figure: The memory of a training step with Adam, in units of $4N$ bytes).
 Memory therefore peaks at the start of the backward pass.
 
 ![The memory of a training step with Adam, in units of $4N$ bytes. The
@@ -2352,7 +2352,7 @@ $2I^\ast/n$.
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
-1. <a id="ex_mp-peak" name="ex_mp-peak"></a>**Where the peak lands.** [Figure: The memory of a training step with Adam, in units of $4N$ bytes](#fig_memory_anatomy) places the peak
+1. <a id="ex_mp-peak" name="ex_mp-peak"></a>**Where the peak lands.** Figure: The memory of a training step with Adam, in units of $4N$ bytes places the peak
    of a training step at the start of the backward pass. Consider a stack of
    $n$ identical layers where each layer's parameters occupy $w$ bytes and
    its forward pass stores $a$ bytes of activations. Assume no gradients
@@ -2491,7 +2491,7 @@ torch.backends.cudnn.benchmark = True  # Time convolution algorithms per shape
 ### Three Ways to Split <a id="subsec_mg-splitting" name="subsec_mg-splitting"></a>
 
 A model and its minibatch can be partitioned across devices in three basic ways
-([Figure: Three ways to split a model across two devices, with the cells of…](#fig_splitting)):
+(Figure: Three ways to split a model across two devices, with the cells of…):
 
 * **Data parallelism** replicates the model on every device, splits the
   minibatch across devices, and sums gradients once per step. It works for any
@@ -2515,7 +2515,7 @@ width (tensor parallel).](img/mdl-perf-splitting.svg)
 ### Data Parallelism by Hand <a id="subsec_mg-byhand" name="subsec_mg-byhand"></a>
 
 One data-parallel step on $k$ devices has four stages
-([Figure: One data-parallel step on two GPUs](#fig_data_parallel)): split the minibatch into $k$ equal shards;
+(Figure: One data-parallel step on two GPUs): split the minibatch into $k$ equal shards;
 compute each shard's gradient on its own device; sum the $k$ gradients via an
 allreduce so every device holds the sum; and apply the identical parameter
 update on every device. Because all replicas start from identical parameters
@@ -2685,7 +2685,7 @@ The single-GPU and two-GPU updates agree to fp32 rounding error (~$10^{-7}$).
 A star allreduce routes all traffic through device 0, forcing the hub to send
 and receive $(k-1)S$ bytes for a gradient of size $S$. The hub's load grows
 with every device we add, while each of the other devices handles only $S$
-bytes in each direction ([Figure: Traffic of a star and of a ring allreduce for $k = 4$](#fig_star_vs_ring), left).
+bytes in each direction (Figure: Traffic of a star and of a ring allreduce for $k = 4$, left).
 
 ![Traffic of a star and of a ring allreduce for $k = 4$. The star's hub
 sends and receives $(k-1)S$ bytes; in a ring every device sends and receives
@@ -2698,7 +2698,7 @@ $k$.](img/mdl-perf-star-vs-ring.svg)
 the hub. It arranges the $k$ devices in a logical ring and distributes the
 traffic evenly among them, splitting each device's $S$-byte gradient into $k$
 chunks of $S/k$ bytes and running two phases of $k - 1$ steps each
-([Figure: Ring allreduce on four GPUs, computed step by step](#fig_ring_allreduce)):
+(Figure: Ring allreduce on four GPUs, computed step by step):
 
 1. **Reduce-scatter:** In each of $k - 1$ steps, every device sends one chunk
    to its successor and adds the chunk received from its predecessor into its
@@ -2865,7 +2865,7 @@ The GPU is idle for most of the step: LeNet at batch size 256 is
 overhead-bound, so its step time equals the host dispatch time
 $h_{\textrm{step}}$. Consequently, halving the batch from 256 to 128 on one
 GPU barely changes the step time, whereas driving two GPUs from one host thread
-takes roughly $2 h_{\textrm{step}}$ ([Figure: A host-bound step on two GPUs, drawn as one host that issues the work…](#fig_one_launcher)):
+takes roughly $2 h_{\textrm{step}}$ (Figure: A host-bound step on two GPUs, drawn as one host that issues the work…):
 
 <a id="multiple-gpus-lenet-on-one-and-two-gpus-1" name="multiple-gpus-lenet-on-one-and-two-gpus-1"></a>
 
@@ -3027,7 +3027,7 @@ communication.
 1. <a id="ex_mg-pipeline" name="ex_mg-pipeline"></a>**Data versus pipeline parallelism.** Consider a stack of $L$ bias-free
    linear layers of width $d$ in fp32 trained on two GPUs with batch size $B$.
    Data parallelism allreduces all weight gradients; two-stage pipeline
-   parallelism ([Figure: Three ways to split a model across two devices, with the cells of…](#fig_splitting)) places $L/2$ layers on each GPU and
+   parallelism (Figure: Three ways to split a model across two devices, with the cells of…) places $L/2$ layers on each GPU and
    sends $B \times d$ activations forward and gradients backward across the
    cut.
     1. Count the bytes transferred per step in each scheme, evaluate both for
@@ -3196,7 +3196,7 @@ def init_distributed():  #@save
 Production frameworks pack gradients into *buckets* of a few tens of megabytes
 in reverse layer order (the order in which backpropagation produces them) and
 launch each bucket's asynchronous allreduce as soon as its last gradient is
-ready (Li et al., 2020) ([Figure: Top: the allreduce waits for the whole backward pass](#fig_ddp_overlap)).
+ready (Li et al., 2020) (Figure: Top: the allreduce waits for the whole backward pass).
 
 ![Top: the allreduce waits for the whole backward pass. Bottom: the
 gradients are grouped into buckets, and each bucket's allreduce starts as
@@ -3606,7 +3606,7 @@ communication with backward computation.
     1. Express the weak-scaling efficiency $E(k) = t_1 / t_{\textrm{step}}(k)$ in terms of a single constant, calibrate it on the measured $E(2)$, and compare its prediction for $E(4)$ with the measured value in [Scaling on Four GPUs](#subsec_mgp-scaling).
     1. With gradient accumulation over $a$ micro-batches of 256 examples per GPU (communicating only on the last micro-batch), find the smallest $a$ that raises $E(4)$ to 95%, and state how the global batch size changes.
 
-3. <a id="ex_mgp-buckets" name="ex_mgp-buckets"></a>[code] **Bucket size.** ● Model bucket overlap ([Figure: Top: the allreduce waits for the whole backward pass](#fig_ddp_overlap))
+3. <a id="ex_mgp-buckets" name="ex_mgp-buckets"></a>[code] **Bucket size.** ● Model bucket overlap (Figure: Top: the allreduce waits for the whole backward pass)
    by assuming a backward pass of duration $t_b$ releases $n$ equal buckets at
    times $i\\,t_b/n$ ($i = 1, \ldots, n$), and each bucket's allreduce takes
    $\alpha + \tau/n$ sequentially, where $\tau = S\\,\beta_\textrm{link}$.
@@ -3705,7 +3705,7 @@ eliminates this redundancy in three cumulative stages ([Table: Training state pe
   bytes/parameter). Before a block runs in the forward or backward pass, an
   all-gather assembles its full weights; immediately after the block finishes,
   the non-owned weight shards are freed, and the block's gradients are
-  reduce-scattered ([Figure: The life of one block's weights under FSDP on one GPU](#fig_fsdp_lifecycle)).
+  reduce-scattered (Figure: The life of one block's weights under FSDP on one GPU).
 
 Training state per GPU at the end of the backward pass, with Adam in fp32 on $k$ GPUs, and for the GPT with 36 blocks and 1.92 billion parameters on $k = 2$.
 
@@ -3732,7 +3732,7 @@ Because FSDP performs two all-gathers (forward and backward) and one
 reduce-scatter of $S = 4N$ bytes per step—three collective phases where a ring
 allreduce performs two—it moves **$1.5\times$ the communication volume of data
 parallelism**. [Table: The collective operations behind data-parallel and sharded training](#tab_collectives) summarizes the four primary
-collectives used across parallel training, and [Figure: The four collectives as data movement between two GPUs, before and…](#fig_collectives)
+collectives used across parallel training, and Figure: The four collectives as data movement between two GPUs, before and…
 shows what each one moves between two GPUs.
 
 ![The four collectives as data movement between two GPUs, before and after.
@@ -3976,7 +3976,7 @@ GPUs to train a 36-block GPT whose 28.6 GiB state fits on neither card alone.
     $\mathbf{X} \in \mathbb{R}^{n \times d}$,
     $\mathbf{W}_1 \in \mathbb{R}^{d \times 4d}$, and
     $\mathbf{W}_2 \in \mathbb{R}^{4d \times d}$ across $k$ devices. Tensor
-    parallelism ([Figure: Three ways to split a model across two devices, with the cells of…](#fig_splitting), (Shoeybi, 2019)) splits
+    parallelism (Figure: Three ways to split a model across two devices, with the cells of…, (Shoeybi, 2019)) splits
     $\mathbf{W}_1$ column-wise and $\mathbf{W}_2$ row-wise.
     1. Show that each device can compute a partial $n \times d$ output without
        communication and that summing the $k$ partial outputs gives
@@ -4382,7 +4382,7 @@ For our 19M-parameter GPT, fp32 gradients occupy $S = 76\text{ MB}$, giving $t_{
 - *Compiled fp32 at batch 64 per GPU* ($t_{\textrm{step}}(1) \approx 22\text{ ms}$): the allreduce takes longer than the step itself. Equation [Eq. 13.8.1](#eq_ft-dp) predicts a *slowdown* on 2 GPUs ($\sim 0.85\times$) and only $\sim 1.3\times$ on 4 GPUs.
 - *Compiled bf16 at batch 512 per GPU* ($t_{\textrm{step}}(1) \approx 90\text{--}100\text{ ms}$): the step is much longer than the allreduce, predicting $\sim 1.5\times$ on 2 GPUs and $2.6\text{--}2.7\times$ on 4 GPUs.
 
-Because frameworks overlap gradient allreduce buckets with the backward pass ([Figure: Top: the allreduce waits for the whole backward pass](#fig_ddp_overlap)), [Eq. 13.8.1](#eq_ft-dp) is usually a lower bound on speedup, and the margin above it measures how much communication was hidden behind backward computation. It is not a guaranteed one: NCCL's copy kernels compete with the backward pass for the same GPU ([Scaling on Four GPUs](#subsec_mgp-scaling)), and this contention can eat the margin.
+Because frameworks overlap gradient allreduce buckets with the backward pass (Figure: Top: the allreduce waits for the whole backward pass), [Eq. 13.8.1](#eq_ft-dp) is usually a lower bound on speedup, and the margin above it measures how much communication was hidden behind backward computation. It is not a guaranteed one: NCCL's copy kernels compete with the backward pass for the same GPU ([Scaling on Four GPUs](#subsec_mgp-scaling)), and this contention can eat the margin.
 
 #### Measured Speedup <a id="measured-speedup" name="measured-speedup"></a>
 
@@ -4592,7 +4592,7 @@ A kernel profile classifies a training step's bottleneck and bounds the gain of 
     1. Classify each change in [A Single GPU](#subsec_ft-rungs), weak-scaling data parallelism, and switching to Muon ([Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon)) by whether it alters $E(b)$, token throughput, or both.
 
 1. <a id="ex_ft-width" name="ex_ft-width"></a>[code] **Width 256.** At `num_hiddens=256`, `d2l.GPT` matches the architecture trained in [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt).
-    1. For the $8{,}192 \times 256$ by $256 \times 256$ output projection $\mathbf{W}_o$, compute the arithmetic intensity in 4-byte tf32 and 2-byte bf16, place both on the RTX 4090 roofline ([Figure: The roofline of the RTX 4090](#fig_roofline)), and predict the bf16 speedup for this product.
+    1. For the $8{,}192 \times 256$ by $256 \times 256$ output projection $\mathbf{W}_o$, compute the arithmetic intensity in 4-byte tf32 and 2-byte bf16, place both on the RTX 4090 roofline (Figure: The roofline of the RTX 4090), and predict the bf16 speedup for this product.
     1. Run the baseline and the first two optimizations of [A Single GPU](#subsec_ft-rungs) at `num_hiddens=256`, profile them with `profile` and `account`, and compare the measured matrix-product speedup with your roofline prediction.
 
 1. <a id="ex_ft-order" name="ex_ft-order"></a>[code] **Order of the changes.** Each speedup ratio in the cumulative table depends on the optimizations applied before it.

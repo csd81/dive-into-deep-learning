@@ -108,7 +108,7 @@ $$
 <a id="eq_mdl-marginal" name="eq_mdl-marginal"></a>
 
 In words, the marginal density at $x$ is the joint density integrated up the
-vertical strip at $x$, as illustrated in [Figure: A continuous joint density $p_{X,Y}(x,y)$ shown by its contours, with…](#fig_mdl-prob-marginal): we
+vertical strip at $x$, as illustrated in Figure: A continuous joint density $p_{X,Y}(x,y)$ shown by its contours, with…: we
 simply *integrate out* the variable we do not need. For the dart, the vertical
 strip at $x$ crosses the board from $-\sqrt{1-x^2}$ to $\sqrt{1-x^2}$, giving
 
@@ -203,7 +203,7 @@ $p_{X\mid Y}(x\mid y)=4xy/(2y)=2x$ regardless of $y$, so $X\perp Y$. The dart
 is the opposite case: its conditional density is uniform at every $y$, yet it
 lives on a chord whose length depends on $y$.
 
-As [Figure: Conditioning as slicing](#fig_mdl-prob-conditional-slice) shows, having the same shape is not
+As Figure: Conditioning as slicing shows, having the same shape is not
 enough for independence. For a correlated pair, the conditional densities at
 three heights share the same shape but have shifted centers, so the pair is
 dependent; only when the joint density factorizes do all three slices coincide.
@@ -378,7 +378,7 @@ For a second example, draw a binary label $Z$ that equals $1$ with probability
 $0.2$ and $0$ with probability $0.8$. Given $Z=1$, draw $X$ from the normal
 distribution $\mathcal N(3,1)$ with mean $3$ and variance $1$; given $Z=0$,
 draw $X$ from $\mathcal N(-1,1)$. This mixture produces the two-bump density of
-[Figure: A probability density $p(x)$](33_chapter_mdl-probability-statistics-01-random-variables.md#fig_mdl-prob-pdf-area). Its overall mean is
+Figure: A probability density $p(x)$. Its overall mean is
 $0.2\cdot3+0.8\cdot(-1)=-0.2$. Within each component the variance is $1$, so
 $\mathbb{E}[\textrm{Var}(X\mid Z)]=1$. Between the components, $\mathbb{E}[X\mid
 Z]$ takes the values $3$ and $-1$, whose variance is
@@ -474,7 +474,7 @@ because the integrand is odd in $x$ while the disk is symmetric. Yet $X$ and
 $Y$ are dependent, as the shrinking chords showed. Covariance looks only for a
 linear trend, and the dart's circular dependence has none, so zero covariance
 does not imply independence ([Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob) gives a discrete example,
-$Y=X^2$). [Figure: The dart's coordinates are dependent, yet unpredictable in mean and…](#fig_mdl-prob-dart-three-questions) shows both facts on the
+$Y=X^2$). Figure: The dart's coordinates are dependent, yet unpredictable in mean and… shows both facts on the
 disk.
 
 ![The dart's coordinates are dependent, yet unpredictable in mean and uncorrelated. (a) The chord at height $Y=0.9$ confines $X$ to $|X|\le0.44$, while a chord near the middle is far longer, so $X$ depends on $Y$. Every chord is centered on $x=0$ (green dots), so $\mathbb{E}[X\mid Y]=0$. (b) The product $xy$ is positive on two quadrants and negative on the other two, all of equal area, so $\mathrm{Cov}(X,Y)=0$.](img/mdl-prob-dart-three-questions.svg)
@@ -482,7 +482,7 @@ disk.
 <a id="fig_mdl-prob-dart-three-questions" name="fig_mdl-prob-dart-three-questions"></a>
 
 Covariance also carries the units of both variables. In
-[Figure: Top row: scatter clouds of $(X,Y)$ pairs with covariance tuned…](#fig_mdl-prob-covariance), the bottom row plots the exact same draws as
+Figure: Top row: scatter clouds of $(X,Y)$ pairs with covariance tuned…, the bottom row plots the exact same draws as
 the top row, but with $Y$ restated in cents instead of dollars. Every sample
 covariance jumps by a factor of $100$, even though none of the point clouds
 changes shape. Without the units, only the sign of a covariance is meaningful;
@@ -599,7 +599,7 @@ The correlation measures how tightly $X$ and $Y$ hug a straight line, together
 with the sign of that line's slope, but it ignores the magnitude of the slope:
 $Y=0.5X$ and $Y=2X$ both have $\rho=1$. In the four-cell example, $\sigma_X=1$
 and $\sigma_Y=2$, so $\rho=(4\theta-2)/2=2\theta-1$, sweeping from $-1$ to $1$
-as $\theta$ goes from $0$ to $1$. [Figure: Correlation measures the tightness and sign of a linear relation, not…](#fig_mdl-prob-correlation) highlights
+as $\theta$ goes from $0$ to $1$. Figure: Correlation measures the tightness and sign of a linear relation, not… highlights
 two blind spots of $\rho$: two point clouds with the same correlation but
 different slopes, and a cloud lying on a parabola whose correlation is zero.
 
@@ -682,7 +682,7 @@ $$
 Wherever $g$ stretches the line, the same probability is spread over a wider
 interval, so the density must thin out by the stretch factor $|g'(x)|$;
 wherever $g$ compresses the line, the density must rise.
-[Figure: Change of variables](#fig_mdl-prob-change-of-variables) illustrates these two equal-area
+Figure: Change of variables illustrates these two equal-area
 strips for $Y=e^X$.
 
 ![Change of variables. An interval of width $\Delta x$ under $p_X$ (bottom) is mapped by $g$ to an interval of width $\Delta y=g'(x)\\,\Delta x$ under $p_Y$ (left). The two shaded areas are the same probability, so where $g$ stretches ($\Delta y\gt \Delta x$) the density $p_Y$ must be lower by the factor $|g'(x)|$. Here $X\sim\mathcal N(0,1)$ and $Y=e^X$.](img/mdl-prob-change-of-variables.svg)

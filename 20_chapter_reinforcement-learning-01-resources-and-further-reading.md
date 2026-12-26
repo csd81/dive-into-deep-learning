@@ -114,7 +114,7 @@ import gymnasium as gym
 
 ### The Model <a id="the-model" name="the-model"></a>
 
-[Figure: The lake](#fig_rl_gridworld) shows the lake: FrozenLake from the Gymnasium suite (Towers et al., 2024), which the tabular sections of this chapter share. The agent starts in the top-left cell and tries to reach the goal at the bottom right, which pays a reward of one. Four cells are holes, and entering a hole or the goal ends the attempt. On *slippery* ice a command moves the agent in the intended direction with probability $1/3$ and in each of the two perpendicular directions with probability $1/3$. A move off the edge of the grid leaves the agent where it is.
+Figure: The lake shows the lake: FrozenLake from the Gymnasium suite (Towers et al., 2024), which the tabular sections of this chapter share. The agent starts in the top-left cell and tries to reach the goal at the bottom right, which pays a reward of one. Four cells are holes, and entering a hole or the goal ends the attempt. On *slippery* ice a command moves the agent in the intended direction with probability $1/3$ and in each of the two perpendicular directions with probability $1/3$. A move off the edge of the grid leaves the agent where it is.
 
 ![The lake. (a) S marks the start, G the goal, and the gray cells marked H are holes; each cell carries its state index. On calm ice the shortest path takes six moves. (b) One command on slippery ice: from state $s = 9$ the action *down* lands in cell 13, 8 or 10 with probability $1/3$ each. The intended move is one of three equally likely outcomes, and the probabilities sum to one.](img/mdl-rl-gridworld.svg)
 
@@ -135,7 +135,7 @@ ARROWS = '<v>^'                        # one glyph per action, for printing
 env.unwrapped.P[9][DOWN]
 ```
 
-The output lists three outcomes, each of the form (probability, next state, reward, terminated). Commanded *down* from cell 9, the agent reaches 8, 13 or 10 with probability $1/3$ each, as in [Figure: The lake](#fig_rl_gridworld). In symbols, this table is the *transition kernel* $P(s' \mid s, a)$, the probability of reaching state $s'$ from state $s$ under action $a$. For each pair $(s, a)$ the numbers $P(\cdot \mid s, a)$ form a distribution, so $\sum_{s' \in \mathcal{S}} P(s' \mid s, a) = 1$.
+The output lists three outcomes, each of the form (probability, next state, reward, terminated). Commanded *down* from cell 9, the agent reaches 8, 13 or 10 with probability $1/3$ each, as in Figure: The lake. In symbols, this table is the *transition kernel* $P(s' \mid s, a)$, the probability of reaching state $s'$ from state $s$ under action $a$. For each pair $(s, a)$ the numbers $P(\cdot \mid s, a)$ form a distribution, so $\sum_{s' \in \mathcal{S}} P(s' \mid s, a) = 1$.
 
 The fourth ingredient is the *reward*. The simulator pays one for the step that enters the goal and zero for every other step, so the reward of a step depends on where the step lands. We work with its average over the landing cell, the *expected reward* $r(s, a)$ of action $a$ at state $s$; exercise [Expected rewards](#ex_mdp-expected-rewards) shows that the averaging changes no expected return. Together, the four objects form the MDP:
 
@@ -209,7 +209,7 @@ for g in [0.5, 0.9, 0.95, 0.99]:
     print(f'{g:>6} {1 / (1 - g):>20.0f} {t95:>18} {g**5:>8.3f}')
 ```
 
-At $\gamma = 0.95$, the discount used throughout this chapter, the horizon is 20 steps, 95 percent of the weight lies within 59 steps, and a goal reached in six moves is worth $\gamma^5 \approx 0.774$. At $\gamma = 0.5$ the same goal is worth about $0.03$. [Figure: Discounting defines an effective horizon](#fig_rl_return_discount) shows these quantities. The discount is part of the task, chosen by its designer: a small $\gamma$ makes the agent short-sighted, but exercise [Planning horizon and model error](#ex_mdp-planning-discount) shows that it can make planning with an inaccurate model more reliable.
+At $\gamma = 0.95$, the discount used throughout this chapter, the horizon is 20 steps, 95 percent of the weight lies within 59 steps, and a goal reached in six moves is worth $\gamma^5 \approx 0.774$. At $\gamma = 0.5$ the same goal is worth about $0.03$. Figure: Discounting defines an effective horizon shows these quantities. The discount is part of the task, chosen by its designer: a small $\gamma$ makes the agent short-sighted, but exercise [Planning horizon and model error](#ex_mdp-planning-discount) shows that it can make planning with an inaccurate model more reliable.
 
 ![Discounting defines an effective horizon. (a) The weight $\gamma^t$ of a reward $t$ steps away falls below $0.05$ at $t = 5$ for $\gamma = 0.5$, at $t = 29$ for $\gamma = 0.9$, at $t = 59$ for $\gamma = 0.95$, and only at $t = 299$ for $\gamma = 0.99$. (b) The horizon $1/(1-\gamma)$ on a logarithmic axis: two steps at $\gamma = 0.5$, twenty at $\gamma = 0.95$ and a hundred at $\gamma = 0.99$.](img/mdl-rl-return-discount.svg)
 
@@ -269,7 +269,7 @@ A state that ends the process is *terminal*; on the lake, the holes and the goal
 
 When every episode ends after finitely many steps, discounting is not needed to keep the return finite, and $\gamma = 1$ is allowed: the return is then the plain sum of the rewards of an episode with $T$ steps. On the lake not every episode ends, since the always-*up* policy circles the top row forever, but $\gamma = 1$ is still safe there: rewards are nonnegative and a trajectory collects at most one. It is not safe in general. With a reward of $+0.05$ per step, the same always-*up* policy would have an infinite undiscounted return. Tasks that never end, such as controlling the heating of a building, therefore use $\gamma \lt  1$. Maximizing the long-run reward per step is the other common choice for such tasks; this chapter does not treat it.
 
-Gymnasium separates two ways in which an episode can stop. `terminated=True` means that the process entered a terminal state: nothing more can happen, and the value of continuing is zero. `truncated=True` means that recording stopped, usually because of a time limit, while the agent stands in a state from which the process would go on. `gym.make` gives FrozenLake such a limit: after 100 steps the episode ends with `truncated=True`, even if the agent stands on frozen ice from where the goal can still be reached. [Figure: Two ways an episode stops](#fig_rl_termination) shows both cases. The sum of rewards of a truncated episode is therefore not its return, since it misses everything after the cut. A method that estimates the value of continuing from the last state must treat them differently: the value is zero after termination, and after truncation it is whatever the last state is worth, its *value* $V(s)$, the expected return from $s$ on, which [Section 14.2](#sec_valueiter) defines precisely. Every method in this chapter that estimates the value of continuing sets it to zero on `terminated` alone.
+Gymnasium separates two ways in which an episode can stop. `terminated=True` means that the process entered a terminal state: nothing more can happen, and the value of continuing is zero. `truncated=True` means that recording stopped, usually because of a time limit, while the agent stands in a state from which the process would go on. `gym.make` gives FrozenLake such a limit: after 100 steps the episode ends with `truncated=True`, even if the agent stands on frozen ice from where the goal can still be reached. Figure: Two ways an episode stops shows both cases. The sum of rewards of a truncated episode is therefore not its return, since it misses everything after the cut. A method that estimates the value of continuing from the last state must treat them differently: the value is zero after termination, and after truncation it is whatever the last state is worth, its *value* $V(s)$, the expected return from $s$ on, which [Section 14.2](#sec_valueiter) defines precisely. Every method in this chapter that estimates the value of continuing sets it to zero on `terminated` alone.
 
 ![Two ways an episode stops. (a) Terminated: the episode enters the hole $s_8$, a terminal state. Nothing follows, so the value of continuing from it, $V(s_8)$, is zero, and the target for the last step, $y_7$, the return counted from that step, is the last reward $r_7$ alone. (b) Truncated: the 100-step time limit cuts the recording while the agent stands on frozen ice, from where the process would go on. The unrecorded future is worth $V(s_{100})$, the value of continuing from the last recorded state, which is not zero, so an estimate of the return from the last step, $y_{99} = r_{99} + \gamma V(s_{100})$, must include it.](img/mdl-rl-termination.svg)
 
@@ -311,7 +311,7 @@ $$\tilde r(s, a, s') = r(s, a) + \gamma \Phi(s') - \Phi(s),$$
 
 <a id="eq_mdp_shaping" name="eq_mdp_shaping"></a>
 
-for some function $\Phi: \mathcal{S} \to \mathbb{R}$ called a *potential*, have this property. Around a loop that returns to its start, the differences $\Phi(s') - \Phi(s)$ cancel, so apart from the effect of discounting a loop earns nothing. This construction is called *potential-based shaping*. With $\Phi(s) = -0.3\\,\ell(s)$ it pays $0.315$ for the move from 13 to 14 and charges $0.27$ for the move back. Shuttling forever from cell 14 now collects $0.3$ in total, while entering the goal still collects $1.3$: the shaped reward keeps the goal ahead of the loop by exactly the one that the original reward pays. [Figure: Two bonuses on the cells 13 and 14 beside the goal G, on calm ice](#fig_rl_potential_shaping) puts the two bonuses side by side on this loop. Such a bonus is still useful: a potential spreads the goal's reward over the route, which gives a learner a signal long before it first reaches the goal.
+for some function $\Phi: \mathcal{S} \to \mathbb{R}$ called a *potential*, have this property. Around a loop that returns to its start, the differences $\Phi(s') - \Phi(s)$ cancel, so apart from the effect of discounting a loop earns nothing. This construction is called *potential-based shaping*. With $\Phi(s) = -0.3\\,\ell(s)$ it pays $0.315$ for the move from 13 to 14 and charges $0.27$ for the move back. Shuttling forever from cell 14 now collects $0.3$ in total, while entering the goal still collects $1.3$: the shaped reward keeps the goal ahead of the loop by exactly the one that the original reward pays. Figure: Two bonuses on the cells 13 and 14 beside the goal G, on calm ice puts the two bonuses side by side on this loop. Such a bonus is still useful: a potential spreads the goal's reward over the route, which gives a learner a signal long before it first reaches the goal.
 
 ![Two bonuses on the cells 13 and 14 beside the goal G, on calm ice. Each arrow carries the shaped reward of its move. (a) The approach bonus pays $0.3$ for the move toward the goal and nothing for the move back, so shuttling forever from cell 14 is worth $2.9$, more than the $1.3$ for entering the goal. (b) The potential $\Phi = -0.3\\,\ell$ pays $0.315$ for the move toward the goal and charges $0.27$ for the move back. Shuttling is now worth only $0.3$, and entering the goal is the better choice.](img/mdl-rl-potential-shaping.svg)
 
@@ -416,7 +416,7 @@ A Markov decision process writes a problem of acting over time as states, action
     1. `from_gym` accumulates probabilities with `+=` because several of
        Gymnasium's outcomes for one state-action pair can lead to the same
        next state. Find every pair at which this happens, and explain from
-       [Figure: The lake](#fig_rl_gridworld) why these pairs and no others. If the line
+       Figure: The lake why these pairs and no others. If the line
        that fills `P` assigned with `=` instead, which rows of `mdp.P` would
        no longer sum to one, and what would they sum to?
     1. Let $d^\pi_t$ be the distribution of $s_t$, starting from
@@ -461,7 +461,7 @@ A Markov decision process writes a problem of acting over time as states, action
 
        and that the ratio of the two sides tends to one as $\gamma \to 1$.
        Use the inequality to explain the step counts of
-       [Figure: Discounting defines an effective horizon](#fig_rl_return_discount) at $\gamma = 0.5$, $0.9$ and $0.99$.
+       Figure: Discounting defines an effective horizon at $\gamma = 0.5$, $0.9$ and $0.99$.
     1. Modify an MDP so that after every reward the process moves, with
        probability $1 - \gamma$, to an absorbing state with zero reward, and
        otherwise moves according to $P$. Show that the expected undiscounted
@@ -704,7 +704,7 @@ The two forms differ in what extraction needs. From $Q^\ast$ the optimal action 
 
 #### Backup Diagrams <a id="backup-diagrams" name="backup-diagrams"></a>
 
-The four equations share one structure: the value at a root is assembled from the values one step below it. [Figure: Backup diagrams](#fig_rl_backups) draws them side by side. The last diagram shows what a learner must do without the model: it cannot average over the environment's next states, so it uses the one transition it observed.
+The four equations share one structure: the value at a root is assembled from the values one step below it. Figure: Backup diagrams draws them side by side. The last diagram shows what a learner must do without the model: it cannot average over the environment's next states, so it uses the one transition it observed.
 
 ![Backup diagrams. Open circles are states, filled dots are state-action pairs, and each diagram shows how the value at the root is assembled from the values one step below it. Left to right: (a) the value function averages over the policy's actions and the environment's next states; (b) the action-value function fixes the first action and averages afterwards; (c) the optimality operator replaces the average over actions by a maximum, drawn as the arc; (d) a sampled backup cannot take the environment's average, so it uses the single observed transition, in blue, and keeps the maximum at the next state.](img/mdl-rl-backups.svg)
 
@@ -764,7 +764,7 @@ The iterates are more than stepping stones on the way to $V^\ast$. Each one answ
 
 #### Calm Ice <a id="calm-ice" name="calm-ice"></a>
 
-The smallest case is the lake without slips, where every command does what it says. The goal's reward is paid on the move into the goal, so a cell one move from the goal has value 1. A cell two moves away has value $\gamma$, because its best move reaches a cell of value 1 one step later. In general a cell whose shortest route around the holes takes $j$ moves has value $V^\ast(s) = \gamma^{j-1}$. Value iteration from $V_0 = 0$ finds these values one ring at a time. After sweep $k$, the cells within $k$ moves of the goal have nonzero values, each already final, and the others are still zero. [Figure: Value iteration on calm FrozenLake, whose values have a closed form](#fig_rl_value_wavefront) shows the first six sweeps.
+The smallest case is the lake without slips, where every command does what it says. The goal's reward is paid on the move into the goal, so a cell one move from the goal has value 1. A cell two moves away has value $\gamma$, because its best move reaches a cell of value 1 one step later. In general a cell whose shortest route around the holes takes $j$ moves has value $V^\ast(s) = \gamma^{j-1}$. Value iteration from $V_0 = 0$ finds these values one ring at a time. After sweep $k$, the cells within $k$ moves of the goal have nonzero values, each already final, and the others are still zero. Figure: Value iteration on calm FrozenLake, whose values have a closed form shows the first six sweeps.
 
 ![Value iteration on calm FrozenLake, whose values have a closed form. Sweep $k$ reaches the cells within $k$ moves of the goal, the orange outline marking the newly reached ones, and a cell $j$ moves from the goal has value $\gamma^{j-1}$. The start cell is six moves away, so its estimate stays at zero for five sweeps and equals $\gamma^5 = 0.774$ from the sixth on.](img/mdl-rl-value-wavefront.svg)
 
@@ -799,7 +799,7 @@ $$\\|\mathcal{T}V - \mathcal{T}V'\\|_\infty \leq \gamma\\, \\|V - V'\\|_\infty.$
 
 **Proof.** Fix $s$ and write $f(a)$ and $g(a)$ for the bracketed terms in $(\mathcal{T}V)(s)$ and $(\mathcal{T}V')(s)$. For every $a$, $|f(a) - g(a)| = \gamma\\, |\sum_{s'} P(s' \mid s, a)(V(s') - V'(s'))| \leq \gamma \\|V - V'\\|_\infty$, because the probabilities are nonnegative and sum to one. The difference between two maxima is bounded by the largest difference of their inputs, $|\max_a f(a) - \max_a g(a)| \leq \max_a |f(a) - g(a)|$, so $|(\mathcal{T}V)(s) - (\mathcal{T}V')(s)| \leq \gamma \\|V - V'\\|_\infty$ for every $s$. $\blacksquare$
 
-Thus one sweep shrinks the largest disagreement between any two tables by at least the factor $\gamma$, whatever the tables are. Applied to $V_k$ and to $V^\ast$, which $\mathcal{T}$ leaves in place, it says that every sweep shrinks the error of value iteration by at least $\gamma$. [Figure: Value iteration converges because the Bellman operator $\mathcal T$…](#fig_rl_contraction) shows this on an MDP with two states, where a table is a point in the plane.
+Thus one sweep shrinks the largest disagreement between any two tables by at least the factor $\gamma$, whatever the tables are. Applied to $V_k$ and to $V^\ast$, which $\mathcal{T}$ leaves in place, it says that every sweep shrinks the error of value iteration by at least $\gamma$. Figure: Value iteration converges because the Bellman operator $\mathcal T$… shows this on an MDP with two states, where a table is a point in the plane.
 
 ![Value iteration converges because the Bellman operator $\mathcal T$ is a contraction in the sup norm. The MDP has two states; in each the agent may stay or switch, staying in $s_1$ pays 1, every other choice pays 0, and $\gamma = 0.8$, so $V^\ast = (5, 4)$. The squares are the sup-norm balls of radius $\gamma^k r_0$ around $V^\ast$, where $r_0 = \\|V_0 - V^\ast\\|_\infty = 7$ for the start $V_0 = (-2, 3)$, and sweep $k$ lands inside the $k$-th square.](img/mdl-rl-contraction.svg)
 
@@ -998,7 +998,7 @@ print(f'its greedy policy already equals pi* from sweep {np.argmax(ok) + 1} '
 
 Policy iteration needed two exact solves. The greedy policy of the uniform policy's values is already $\pi^\ast$, and the second round only confirms that the greedy step gains nothing. Value iteration needed 10,496 backups to certify its values, but its greedy policy was already $\pi^\ast$ after 14 sweeps, or 896 backups. A policy depends only on which action value is largest, so it can settle long before the values do. Each round of policy iteration solves a linear system in 16 unknowns, which is cheap here; with many states, the cubic cost of a solve is what makes sweeps preferable (exercise [Backup budgets](#ex_value-iter-backup-budgets) compares the costs).
 
-Evaluation and improvement need not alternate in complete phases. *Generalized policy iteration* is the name for any scheme that interleaves steps that move the values toward $V^\pi$ with steps that move the policy toward the greedy one (Sutton & Barto, 2018). Policy iteration completes each evaluation before it improves; value iteration improves after a single sweep of evaluation. Methods that learn from experience take smaller and noisier steps of the same two kinds, computed from sampled transitions instead of the model. [Figure: Generalized policy iteration](#fig_rl_gpi) draws four such schemes.
+Evaluation and improvement need not alternate in complete phases. *Generalized policy iteration* is the name for any scheme that interleaves steps that move the values toward $V^\pi$ with steps that move the policy toward the greedy one (Sutton & Barto, 2018). Policy iteration completes each evaluation before it improves; value iteration improves after a single sweep of evaluation. Methods that learn from experience take smaller and noisier steps of the same two kinds, computed from sampled transitions instead of the model. Figure: Generalized policy iteration draws four such schemes.
 
 ![Generalized policy iteration. The line $V = V^\pi$ holds the value estimates that are exact for their policy, the line $\pi = \mathrm{greedy}(V)$ the policies that are greedy for their estimate, and both hold only at $(V^\ast, \pi^\ast)$. From the same start, policy iteration evaluates all the way to the first line before each improvement, value iteration takes one sweep toward it, sampled backups take short noisy steps, and methods that update a policy and its value estimate together move both coordinates a little at once. The axes stand for the spaces of value functions and policies; the drawing is schematic.](img/mdl-rl-gpi.svg)
 
@@ -1224,7 +1224,7 @@ Dynamic programming computes the best policy of a known MDP from the values of i
        descending order, on the slippery and the calm $4 \times 4$ and
        $8 \times 8$ maps. Compare the counts with those of `value_iteration`.
     1. Why does the order matter much more on calm ice than on slippery ice?
-       Explain the calm-ice counts with [Figure: Value iteration on calm FrozenLake, whose values have a closed form](#fig_rl_value_wavefront).
+       Explain the calm-ice counts with Figure: Value iteration on calm FrozenLake, whose values have a closed form.
 
     *Adapted from Sutton and Barto,
     [Reinforcement Learning: An Introduction](http://incompleteideas.net/book/RLbook2020.pdf),
@@ -1410,7 +1410,7 @@ $$\delta = r + \gamma \max_{a'} Q(s', a') - Q(s, a), \qquad Q(s, a) \leftarrow Q
 
 <a id="eq_td_error" name="eq_td_error"></a>
 
-The number $\delta$ is the *temporal-difference error* (Sutton, 1988): what the pair appears to be worth one step later, minus what the table said before the step. Panel (d) of [Figure: Backup diagrams](#fig_rl_backups) draws the substitution. The exact backup sums over every successor; the sampled one follows the single observed transition and keeps the maximum at the next state.
+The number $\delta$ is the *temporal-difference error* (Sutton, 1988): what the pair appears to be worth one step later, minus what the table said before the step. Panel (d) of Figure: Backup diagrams draws the substitution. The exact backup sums over every successor; the sampled one follows the single observed transition and keeps the maximum at the next state.
 
 Bootstrapping is a choice. *Monte Carlo* estimation waits until the episode ends and uses the realized return as the target for $Q(s_t, a_t)$. That target is unbiased for the value of the policy that generated the episode, but it carries the randomness of every later transition. A *temporal-difference* target looks one step ahead and trusts the table for the rest. It is biased while the table is inaccurate and usually far less variable (Sutton, 1988; Sutton & Barto, 2018). Q-learning adds the maximum to the one-step target, and with it estimates $Q^\ast$ instead of the value of the data-collecting policy.
 

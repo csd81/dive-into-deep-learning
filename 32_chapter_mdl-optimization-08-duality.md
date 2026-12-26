@@ -84,9 +84,9 @@ complementary slackness, $\alpha_i (1 - y_i(\mathbf{w}^\top\mathbf{x}_i + b)) = 
 tells us that any point with $\alpha_i \gt  0$ must satisfy
 $y_i(\mathbf{w}^\top\mathbf{x}_i + b) = 1$, lying right on one of the margin
 hyperplanes. These points are the **support vectors**. In
-[Figure: Maximum-margin separation of the eight points that the code cell…](#fig_mdl-opt-svm-margin) they can only be among the four ringed
+Figure: Maximum-margin separation of the eight points that the code cell… they can only be among the four ringed
 points. Their constraints are active and their normals balance $\nabla f$, as
-in [Figure: Geometry of the KKT conditions on a feasible region defined by two…](32_chapter_mdl-optimization-06-constrained-optimization.md#fig_mdl-opt-kkt-active-set), whereas every point with
+in Figure: Geometry of the KKT conditions on a feasible region defined by two…, whereas every point with
 $\alpha_i = 0$ drops out of $\mathbf{w}$ completely. Second, the training inputs enter
 [Eq. 35.7.11](#eq_mdl-opt-svm-dual) exclusively through inner products
 $\mathbf{x}_i^\top\mathbf{x}_j$. Replacing those inner products with a kernel
@@ -234,7 +234,7 @@ $$
 
 This is the classic **water-filling** rule. Imagine each channel as a basin
 whose floor sits at height $N_i$, and pour a volume $P$ of water into the
-collection of basins. As [Figure: Water-filling for the noise floors and budget in the code cell below…](#fig_mdl-opt-water-filling) illustrates, the
+collection of basins. As Figure: Water-filling for the noise floors and budget in the code cell below… illustrates, the
 water settles to a uniform surface level $\theta$, pouring the most power into
 the quietest channels and leaving any basin whose floor exceeds $\theta$
 completely dry. Because $\sum_i \max(\theta - N_i, 0)$ is continuous, piecewise
@@ -341,7 +341,7 @@ peaks at $-\tfrac12$, a full quarter below the primal optimum. Notice that a
 strictly feasible point certainly exists—$x = \tfrac14$ lies in the interior of
 $\mathcal{D}$ with $g(\tfrac14) = -\tfrac14 \lt  0$—so the gap is caused entirely
 by the lack of convexity, not by a failure of Slater's condition. Returning to
-panel (b) of [Figure: The supporting-line geometry of duality](32_chapter_mdl-optimization-07-duality.md#fig_mdl-opt-primal-dual-gap), the image curve
+panel (b) of Figure: The supporting-line geometry of duality, the image curve
 $\\{(u, -(u + \tfrac12)^2) : u \in [-\tfrac12, \tfrac12]\\}$ bends downward, so
 no supporting line below $\mathcal{A}$ can reach $(0, p^\star)$; the highest
 one, of slope $-1$, certifies only $-\tfrac12$.
@@ -518,7 +518,7 @@ minimizing $-x^2$ on $[0, 1]$ subject to $x \le \tfrac12$.
        only if the line of slope $-\tfrac\lambda2$ through
        $(w_\lambda^2, \ell(w_\lambda))$ lies below every point of the set
        $\\{(w^2, \ell(w)) : w \in \mathbb{R}\\}$. Use this and the
-       supporting-line picture of [Figure: The supporting-line geometry of duality](32_chapter_mdl-optimization-07-duality.md#fig_mdl-opt-primal-dual-gap) to
+       supporting-line picture of Figure: The supporting-line geometry of duality to
        explain the missing budgets.
     1. Pick a budget $r$ in the missing range at which the constraint is
        active. Compute the KKT multiplier $\lambda$ of the constrained

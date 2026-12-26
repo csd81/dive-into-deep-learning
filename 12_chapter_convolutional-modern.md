@@ -134,7 +134,7 @@ from d2l import torch as d2l
 
 ### Learned Features, Data, and Hardware <a id="learned-features-data-and-hardware" name="learned-features-data-and-hardware"></a>
 
-What did backpropagation discover on ImageNet that hand-crafted descriptors missed? [Figure: The 96 kernels of the first convolutional layer of AlexNet, learned…](#fig_filters) shows the 96 learned $11 \times 11$ kernels of AlexNet's first convolutional layer: oriented edge and frequency detectors alongside color-opponent blobs, found purely by minimizing classification loss and composed by deeper layers into textures, parts, and object categories.
+What did backpropagation discover on ImageNet that hand-crafted descriptors missed? Figure: The 96 kernels of the first convolutional layer of AlexNet, learned… shows the 96 learned $11 \times 11$ kernels of AlexNet's first convolutional layer: oriented edge and frequency detectors alongside color-opponent blobs, found purely by minimizing classification loss and composed by deeper layers into textures, parts, and object categories.
 
 ![The 96 kernels of the first convolutional layer of AlexNet, learned on ImageNet. Reproduction courtesy of Krizhevsky et al. (2012).](img/filters.png)
 
@@ -152,7 +152,7 @@ $$10^9 \cdot 3 \cdot 2 \cdot 1.2 \times 10^6 \cdot 90 \approx 6.5 \times 10^{17}
 
 ### The AlexNet Architecture <a id="the-alexnet-architecture" name="the-alexnet-architecture"></a>
 
-[Figure: LeNet as built in Section 6.6 (left) and AlexNet as built in this…](#fig_alexnet) compares LeNet ([Section 6.6](11_chapter_convolutional-neural-networks.md#sec_lenet)) side by side with
+Figure: LeNet as built in Section 6.6 (left) and AlexNet as built in this… compares LeNet ([Section 6.6](11_chapter_convolutional-neural-networks.md#sec_lenet)) side by side with
 the AlexNet variant we train on Fashion-MNIST below. Both follow the same
 high-level design, a stack of convolutional stages feeding into a dense
 classification head, but AlexNet scales up every dimension and modernizes three
@@ -164,7 +164,7 @@ critical components: the activation function, pooling, and regularization.
 
 #### Depth, Width, ReLU, and Dropout <a id="depth-width-relu-and-dropout" name="depth-width-relu-and-dropout"></a>
 
-AlexNet expands LeNet from five parameterized layers to eight—five convolutions and three dense layers ([Figure: LeNet as built in Section 6.6 (left) and AlexNet as built in this…](#fig_alexnet)). Because $224 \times 224$ inputs are eight times wider than $28 \times 28$ thumbnails, layer 1 uses an $11 \times 11$ kernel with stride 4, layer 2 uses a $5 \times 5$ kernel, and layers 3--5 use $3 \times 3$ kernels, with overlapping $3 \times 3$ stride-2 max-pooling after the first, second, and fifth convolutions. Channel widths grow from 96 to 384 (vs. 6 and 16 in LeNet), and the two hidden dense layers widen to 4096 units each (vs. 120 and 84). Our implementation omits two historical 2012 artifacts: splitting layers across two 3 GB GPUs and local response normalization (superseded by batch normalization in [Section 7.3](#sec_batch_norm)).
+AlexNet expands LeNet from five parameterized layers to eight—five convolutions and three dense layers (Figure: LeNet as built in Section 6.6 (left) and AlexNet as built in this…). Because $224 \times 224$ inputs are eight times wider than $28 \times 28$ thumbnails, layer 1 uses an $11 \times 11$ kernel with stride 4, layer 2 uses a $5 \times 5$ kernel, and layers 3--5 use $3 \times 3$ kernels, with overlapping $3 \times 3$ stride-2 max-pooling after the first, second, and fifth convolutions. Channel widths grow from 96 to 384 (vs. 6 and 16 in LeNet), and the two hidden dense layers widen to 4096 units each (vs. 120 and 84). Our implementation omits two historical 2012 artifacts: splitting layers across two 3 GB GPUs and local response normalization (superseded by batch normalization in [Section 7.3](#sec_batch_norm)).
 
 Three modeling choices make this larger network effective. The first two are AlexNet's own; the third is our update of it:
 
@@ -203,7 +203,7 @@ class AlexNet(d2l.Classifier):
             nn.init.zeros_(module.bias)
 ```
 
-To verify that our code matches [Figure: LeNet as built in Section 6.6 (left) and AlexNet as built in this…](#fig_alexnet), we feed a single-channel
+To verify that our code matches Figure: LeNet as built in Section 6.6 (left) and AlexNet as built in this…, we feed a single-channel
 $224 \times 224$ dummy image through `layer_summary` and inspect each output
 tensor shape.
 
@@ -303,7 +303,7 @@ architecture in [Section 7.2](#sec_blocks) likewise uses the highest peak rate a
 which it trains reliably). Below, `cosine_warmup` computes the multiplicative
 schedule factor at step $t$; we save it in `d2l` for reuse across the chapter
 and study learning-rate schedules systematically in [Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler).
-[Figure: The learning-rate schedule used throughout this chapter](#fig_cosine_warmup) shows the shape of the schedule.
+Figure: The learning-rate schedule used throughout this chapter shows the shape of the schedule.
 
 ![The learning-rate schedule used throughout this chapter. A linear warmup raises the rate from 0 to its peak $\eta_0$ over the first $t_\textrm{w}$ steps, here a tenth of training. The half-cosine of Eq. 7.1.1 then lowers it to 0 at the final step $T$, passing $\eta_0/2$ halfway through the decay.](img/arch-cosine-warmup.svg)
 
@@ -385,7 +385,7 @@ schedule as much as its larger capacity.
 Whereas LeNet's $5 \times 5$ kernels were too tiny to read visually
 ([Section 6.6](11_chapter_convolutional-neural-networks.md#sec_lenet)), AlexNet's 96 kernels of size $11 \times 11$ are large
 enough to interpret directly as small images, as we saw on ImageNet in
-[Figure: The 96 kernels of the first convolutional layer of AlexNet, learned…](#fig_filters). To see what our model learned on Fashion-MNIST, we
+Figure: The 96 kernels of the first convolutional layer of AlexNet, learned…. To see what our model learned on Fashion-MNIST, we
 subtract the initial random weights `K0` from the trained first-layer kernels
 and plot each weight difference on its own grayscale range.
 
@@ -402,7 +402,7 @@ Ten epochs shift the first-layer weights by only about 4% of their initial
 magnitude, so plotting the raw trained kernels would still look mostly like
 initial random noise. The *weight updates* themselves, however, are distinctly
 structured: smooth brightness gradients and broad oriented bars—low-frequency
-counterparts of the crisp ImageNet edge filters in [Figure: The 96 kernels of the first convolutional layer of AlexNet, learned…](#fig_filters). Both
+counterparts of the crisp ImageNet edge filters in Figure: The 96 kernels of the first convolutional layer of AlexNet, learned…. Both
 missing ingredients (fine high-frequency edges and color blobs) follow
 directly from the input data: our images are grayscale, and eightfold
 upsampling leaves no genuine detail finer than roughly eight pixels, which an
@@ -513,7 +513,7 @@ def vgg_block(num_convs, out_channels):
 
 A complete VGG network chains a sequence of these blocks together and attaches
 AlexNet's dense classification head—two 4096-unit hidden layers with dropout
-followed by the output layer. [Figure: AlexNet (left) and VGG-11 (right) for single-channel $224 \times 224$…](#fig_vgg) contrasts VGG-11 with AlexNet.
+followed by the output layer. Figure: AlexNet (left) and VGG-11 (right) for single-channel $224 \times 224$… contrasts VGG-11 with AlexNet.
 Five pooling stages halve a $224 \times 224$ input down to $7 \times 7$, while
 channel width doubles from stage to stage until reaching 512.
 
@@ -651,7 +651,7 @@ Because a $1 \times 1$ convolution applies the same fully connected layer
 independently at every pixel, following a spatial convolution with two
 $1 \times 1$ convolutions (each paired with ReLU) places a miniature
 one-hidden-layer MLP at every spatial location—hence the name *network in
-network*. [Figure: The head of VGG (left) and the end of NiN (right), both for ten…](#fig_nin) contrasts VGG's dense head with the end of NiN.
+network*. Figure: The head of VGG (left) and the end of NiN (right), both for ten… contrasts VGG's dense head with the end of NiN.
 
 ![The head of VGG (left) and the end of NiN (right), both for ten classes; the input is at the bottom. VGG flattens its last feature map into fully connected layers. After dropout, NiN's last block, a $3 \times 3$ convolution and two $1 \times 1$ convolutions with no ReLU after the last one, emits one channel per class, and global average pooling turns each channel into one score.](img/arch-nin.svg)
 
@@ -823,7 +823,7 @@ dimensionality-reduction bottleneck ahead of every expensive spatial filter.
 
 #### The Inception Block <a id="the-inception-block" name="the-inception-block"></a>
 
-As shown in [Figure: The Inception block; the input is at the bottom](#fig_inception), each Inception block splits its input
+As shown in Figure: The Inception block; the input is at the bottom, each Inception block splits its input
 across four parallel branches: (1) a $1 \times 1$ convolution; (2) a
 $1 \times 1$ channel reduction followed by a $3 \times 3$ convolution; (3) a
 $1 \times 1$ channel reduction followed by a $5 \times 5$ convolution; and
@@ -863,7 +863,7 @@ class Inception(nn.Module):
 
 GoogLeNet's first Inception block vividly illustrates the savings of $1 \times 1$
 channel reduction. On a $224 \times 224$ input, it receives 192 channels at
-$28 \times 28$ resolution ([Figure: The Inception block; the input is at the bottom](#fig_inception)). With branch widths
+$28 \times 28$ resolution (Figure: The Inception block; the input is at the bottom). With branch widths
 $c_1 = 64$, $c_2 = (96, 128)$, $c_3 = (16, 32)$, and $c_4 = 32$, it outputs
 $64 + 128 + 32 + 32 = 256$ channels at the same $28 \times 28$ resolution.
 Applying a $5 \times 5$ convolution directly from 192 channels to 32 would
@@ -1512,7 +1512,7 @@ with test-time inputs (for instance, after fine-tuning across domains),
 accuracy can degrade silently in ways that are notoriously hard to debug.
 
 Both limitations vanish if we compute normalization statistics *within each
-example independently*. [Figure: Normalization methods for activations with examples $N$, channels…](#fig_norm_axes) compares the resulting family
+example independently*. Figure: Normalization methods for activations with examples $N$, channels… compares the resulting family
 of normalization layers on a convolutional activation tensor with batch axis
 $N$, channel axis $C$, and spatial axes $H \cdot W$: every variant uses the
 exact same standardization formula and differs solely in which entries are
@@ -1542,7 +1542,7 @@ every batch size and in both training and prediction modes, requiring no
 running statistics at all. Note that in practice the exact axes pooled by
 "layer normalization" depend on the architecture: in convolutional tensors it
 may pool across all channels and spatial positions of an example (second panel
-of [Figure: Normalization methods for activations with examples $N$, channels…](#fig_norm_axes)), whereas Transformers normalize each token's
+of Figure: Normalization methods for activations with examples $N$, channels…), whereas Transformers normalize each token's
 feature vector independently and ConvNeXt ([Section 7.7](#sec_convnext)) similarly
 normalizes the channel vector at each individual pixel without pooling across
 space (rightmost panel).
@@ -1555,7 +1555,7 @@ channels and standardizes each example over each group's
 $(c/G) \cdot p \cdot q$ entries, followed by a per-channel learned scale and
 shift. It smoothly interpolates between two extremes: $G = 1$ pools across
 every channel and position (spatial layer normalization in
-[Figure: Normalization methods for activations with examples $N$, channels…](#fig_norm_axes)), whereas $G = c$ normalizes each channel of each
+Figure: Normalization methods for activations with examples $N$, channels…), whereas $G = c$ normalizes each channel of each
 example on its own, known as *instance normalization*. Intermediate choices
 (typically $G = 32$) provide enough elements per group for reliable statistics
 without forcing unrelated feature channels to share a single mean and
@@ -1690,17 +1690,17 @@ from d2l import torch as d2l
 
 ### Function Classes and Depth <a id="function-classes-and-depth" name="function-classes-and-depth"></a>
 
-Consider the *function class* $\mathcal{F}$ of an architecture—the set of input--output mappings achievable as its parameters vary. When is a larger architecture $\mathcal{F}'$ guaranteed to contain a solution with training loss at least as low as the best in $\mathcal{F}$? Whenever the classes are *nested*, $\mathcal{F} \subseteq \mathcal{F}'$ ([Figure: Function classes of increasing size](#fig_functionclasses)). If $\mathcal{F} \not\subseteq \mathcal{F}'$, a larger class can drift away from the target $f^\ast$.
+Consider the *function class* $\mathcal{F}$ of an architecture—the set of input--output mappings achievable as its parameters vary. When is a larger architecture $\mathcal{F}'$ guaranteed to contain a solution with training loss at least as low as the best in $\mathcal{F}$? Whenever the classes are *nested*, $\mathcal{F} \subseteq \mathcal{F}'$ (Figure: Function classes of increasing size). If $\mathcal{F} \not\subseteq \mathcal{F}'$, a larger class can drift away from the target $f^\ast$.
 
 ![Function classes of increasing size. On the left the classes are not nested: a larger class need not contain the functions of a smaller one, and need not come closer to the target $f^\ast$. On the right each class contains the previous ones, so the best function available can only improve as the class grows.](img/functionclasses.svg)
 
 <a id="fig_functionclasses" name="fig_functionclasses"></a>
 
-Adding a layer nests the function classes whenever the added layer can represent the identity mapping $f(\mathbf{x}) = \mathbf{x}$. A plain block $\mathbf{x} \mapsto \textrm{ReLU}(\textrm{BN}(\mathbf{W}\mathbf{x} + \mathbf{b}))$ *can* represent the identity on nonnegative inputs, so plain networks already lie in the nested right-hand panel of [Figure: Function classes of increasing size](#fig_functionclasses)—their degradation is not a capacity failure, but an optimization failure: SGD struggles to approximate the identity across dozens of nonlinear layers. A residual block reparameterizes the layer so the identity sits at the origin $g(\mathbf{x}) = 0$ where the residual branch weights vanish.
+Adding a layer nests the function classes whenever the added layer can represent the identity mapping $f(\mathbf{x}) = \mathbf{x}$. A plain block $\mathbf{x} \mapsto \textrm{ReLU}(\textrm{BN}(\mathbf{W}\mathbf{x} + \mathbf{b}))$ *can* represent the identity on nonnegative inputs, so plain networks already lie in the nested right-hand panel of Figure: Function classes of increasing size—their degradation is not a capacity failure, but an optimization failure: SGD struggles to approximate the identity across dozens of nonlinear layers. A residual block reparameterizes the layer so the identity sits at the origin $g(\mathbf{x}) = 0$ where the residual branch weights vanish.
 
 ### Residual Blocks <a id="subsec_residual-blks" name="subsec_residual-blks"></a>
 
-Instead of learning a target mapping $f(\mathbf{x})$ directly, a residual block ([Figure: A regular block (left) must learn the mapping $f(\mathbf{x})$ directly](#fig_residual_block)) learns the *residual* $g(\mathbf{x}) = f(\mathbf{x}) - \mathbf{x}$ and adds the input back through a *shortcut* (or *skip*) connection, outputting $\mathbf{x} + g(\mathbf{x})$. Driving the block to the identity requires only zeroing out the final layer of $g$.
+Instead of learning a target mapping $f(\mathbf{x})$ directly, a residual block (Figure: A regular block (left) must learn the mapping $f(\mathbf{x})$ directly) learns the *residual* $g(\mathbf{x}) = f(\mathbf{x}) - \mathbf{x}$ and adds the input back through a *shortcut* (or *skip*) connection, outputting $\mathbf{x} + g(\mathbf{x})$. Driving the block to the identity requires only zeroing out the final layer of $g$.
 
 ![A regular block (left) must learn the mapping $f(\mathbf{x})$ directly. A residual block (right) learns the residual mapping $g(\mathbf{x}) = f(\mathbf{x}) - \mathbf{x}$ and adds the input back, so the identity mapping $f(\mathbf{x}) = \mathbf{x}$ corresponds to $g(\mathbf{x}) = 0$.](img/arch-residual-concept.svg)
 
@@ -1743,7 +1743,7 @@ class Residual(nn.Module):  #@save
         return F.relu(Y)
 ```
 
-[Figure: The two variants of the ResNet block: with an identity shortcut when…](#fig_resnet_block) diagrams both configurations; passing
+Figure: The two variants of the ResNet block: with an identity shortcut when… diagrams both configurations; passing
 `use_1x1conv=True` or setting a stride greater than 1 activates the projection
 shortcut on the right.
 
@@ -1973,7 +1973,7 @@ linear layer add up to 18 parameterized layers. ResNet-34 uses `(3, 4, 6, 3)`
 blocks per stage, while deeper members (ResNet-50, -101, and -152) swap in
 three-layer *bottleneck* blocks ($1 \times 1 \to 3 \times 3 \to 1 \times 1$),
 which coincide with the single-group case of the ResNeXt block introduced
-below. [Figure: ResNet-18: a $7\times 7$ convolutional stem, four stages of two…](#fig_resnet18) diagrams ResNet-18 end to end.
+below. Figure: ResNet-18: a $7\times 7$ convolutional stem, four stages of two… diagrams ResNet-18 end to end.
 
 ![ResNet-18: a $7\times 7$ convolutional stem, four stages of two residual blocks each, where the first block of stages 2, 3, and 4 halves the resolution and doubles the channels, and a head of global average pooling and one fully connected layer. Shapes are those of a $96 \times 96$ input.](img/arch-resnet18.svg)
 
@@ -2081,7 +2081,7 @@ partitioned three of its five convolutional layers into two groups to fit
 across two GPUs.
 
 Because independent groups cannot exchange information on their own, the
-ResNeXt block ([Figure: The ResNeXt block: a grouped $3 \times 3$ convolution with…](#fig_resnext_block)) sandwiches a grouped $3 \times 3$
+ResNeXt block (Figure: The ResNeXt block: a grouped $3 \times 3$ convolution with…) sandwiches a grouped $3 \times 3$
 convolution between two dense $1 \times 1$ convolutions: the first projects
 $c$ input channels to $b$ *bottleneck* channels, and the second projects back
 to $c$ channels, mixing across all groups. The two $1 \times 1$ layers use
@@ -2092,7 +2092,7 @@ than the first $1 \times 1$ projection, and the shortcut matches `Residual`.
 To see what "wider at matched cost" looks like numerically, compare a standard
 ResNet-50 bottleneck block ($c = 256$, $b = 64$, $g = 1$), which uses
 $2 \cdot 256 \cdot 64 + 9 \cdot 64^2 = 69{,}632$ weights, against the ResNeXt
-block in [Figure: The ResNeXt block: a grouped $3 \times 3$ convolution with…](#fig_resnext_block) ($b = 128$, $g = 32$), which uses
+block in Figure: The ResNeXt block: a grouped $3 \times 3$ convolution with… ($b = 128$, $g = 32$), which uses
 $2 \cdot 256 \cdot 128 + 9 \cdot 128^2/32 = 70{,}144$ weights—doubling the
 internal bottleneck width for less than 1% extra weights. On ImageNet, this
 simple trade drops ResNet-50's top-1 error from 23.9% to 22.2%
@@ -2170,7 +2170,7 @@ $$
 where $[\cdot, \cdot]$ denotes channel-wise concatenation. Nothing is ever
 overwritten: $\mathbf{x}_k$ preserves the original block input together with
 the outputs of all $k$ preceding layers, directly connecting every layer to
-every earlier layer in the block. [Figure: A dense block with two layers and growth rate 32](#fig_densenet_block) illustrates a
+every earlier layer in the block. Figure: A dense block with two layers and growth rate 32 illustrates a
 two-layer dense block.
 
 ![A dense block with two layers and growth rate 32. Each layer appends its 32 output channels to its input, so a 64-channel input grows to 96 and then 128 channels, and every layer sees the outputs of all layers before it.](img/arch-densenet-block.svg)
@@ -2180,7 +2180,7 @@ two-layer dense block.
 Inside a dense block, each convolution adopts the pre-activation ordering
 (batch normalization $\to$ ReLU $\to$ bias-free convolution), explored for
 ResNet in the exercises below. The number of new channels appended by each
-layer (32 in [Figure: A dense block with two layers and growth rate 32](#fig_densenet_block)) is called the *growth rate*.
+layer (32 in Figure: A dense block with two layers and growth rate 32) is called the *growth rate*.
 Because channel width grows linearly inside every dense block, DenseNet
 inserts a *transition layer* between consecutive blocks—applying a
 $1 \times 1$ convolution to compress channel count and stride-2 average
@@ -2313,7 +2313,7 @@ every output channel reads every input channel through its own spatial filter.
 In [ResNeXt](#subsec_resnext), ResNeXt's grouped convolution broke that
 all-to-all coupling by partitioning channels into $g$ disjoint groups,
 restricting each output group to its matching input group and dividing both
-weights and multiply-adds by $g$. As [Figure: Input channels read by each output channel, for 8 input and 8 output…](#fig_conv_groups) illustrates,
+weights and multiply-adds by $g$. As Figure: Input channels read by each output channel, for 8 input and 8 output… illustrates,
 grouping turns the dense channel-connectivity matrix into a block-diagonal
 pattern.
 
@@ -2330,7 +2330,7 @@ spatial interaction. Chaining a depthwise $k\times k$ convolution and a
 *pointwise* $1\times 1$ convolution recovers both spatial filtering and
 channel mixing in two cheap steps, yielding a *depthwise-separable
 convolution* (Chollet, 2017; Howard, 2017).
-[Figure: Three input and three output channels with $3\times 3$ kernels](#fig_conv_depthwise) contrasts this two-stage factorization against
+Figure: Three input and three output channels with $3\times 3$ kernels contrasts this two-stage factorization against
 the dense convolution it replaces.
 
 ![Three input and three output channels with $3\times 3$ kernels. Top: a dense convolution, in which every output channel reads every input channel through a kernel stack of its own. Bottom: a depthwise convolution filters each channel separately, once for all output channels, and a pointwise convolution mixes the channels with one $1\times 1$ kernel stack per output channel.](img/arch-conv-depthwise.svg)
@@ -2353,7 +2353,7 @@ $$
 <a id="eq_depthwise_sep_ratio" name="eq_depthwise_sep_ratio"></a>
 
 and the exact same ratio holds for parameter counts. In
-[Figure: Three input and three output channels with $3\times 3$ kernels](#fig_conv_depthwise) ($c_\textrm{i} = c_\textrm{o} = k = 3$), the
+Figure: Three input and three output channels with $3\times 3$ kernels ($c_\textrm{i} = c_\textrm{o} = k = 3$), the
 dense layer uses $3 \cdot 27 = 81$ weights versus $27 + 9 = 36$ for the
 separable pair (ratio $1/3 + 1/9 = 4/9$). Adding one more output channel costs
 27 new weights in the dense layer versus only 3 in the separable layer. Once
@@ -2400,7 +2400,7 @@ any `groups` that divides both channel counts gives a grouped convolution.
 
 *MobileNet* (Howard, 2017) scaled depthwise-separable
 convolutions into a complete mobile-grade backbone. After a single dense stem
-convolution, every layer uses the block in [Figure: A depthwise-separable block from $c_\textrm{i}$ to $c_\textrm{o}$…](#fig_dws_block): a
+convolution, every layer uses the block in Figure: A depthwise-separable block from $c_\textrm{i}$ to $c_\textrm{o}$…: a
 depthwise $3 \times 3$ convolution followed by a pointwise $1 \times 1$
 convolution, each paired with batch normalization and ReLU. Spatial
 downsampling is handled directly by stride-2 depthwise convolutions (avoiding
@@ -2432,7 +2432,7 @@ $3 \times 3$ convolution filters that expanded space, and a linear
 $1 \times 1$ projection compresses back down to 24 channels. Crucially, the
 final projection omits ReLU: applying a ReLU to a very thin bottleneck zeroes
 out negative coordinates and permanently discards information that later
-layers cannot recover. [Figure: A ResNet bottleneck block (left) and a MobileNetV2 inverted…](#fig_inverted_bottleneck) places the standard
+layers cannot recover. Figure: A ResNet bottleneck block (left) and a MobileNetV2 inverted… places the standard
 and inverted bottlenecks side by side.
 
 ![A ResNet bottleneck block (left) and a MobileNetV2 inverted bottleneck (right); the input is at the bottom. The bottleneck narrows 256 channels to 64 for a dense $3 \times 3$ convolution and widens them again. The inverted bottleneck widens 24 channels to 144 for a depthwise $3 \times 3$ convolution, which learns one filter per channel, and projects back to 24 without a ReLU; the residual connection joins the thin ends.](img/arch-inverted-bottleneck.svg)
@@ -2450,7 +2450,7 @@ for weights. We will encounter this exact inverted-bottleneck geometry again
 
 To test depthwise-separable factorization firsthand on Fashion-MNIST, we build
 a compact MobileNetV1-style network using the clean block of
-[Figure: A depthwise-separable block from $c_\textrm{i}$ to $c_\textrm{o}$…](#fig_dws_block) so the factorization itself stays front and center.
+Figure: A depthwise-separable block from $c_\textrm{i}$ to $c_\textrm{o}$… so the factorization itself stays front and center.
 Because every convolution is followed by batch normalization, all convolutions
 omit biases, and all convolutional and linear weights use He initialization
 ([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)).
@@ -2797,7 +2797,7 @@ dense, highly optimized kernel per layer and a single live activation buffer.
 training topology from inference topology. During training, every layer sums
 three parallel branches before the ReLU: a $3 \times 3$ convolution, a
 $1 \times 1$ convolution, and an identity path, each with its own batch
-normalization ([Figure: Structural re-parameterization](#fig_repvgg_reparam)). Once training finishes, every
+normalization (Figure: Structural re-parameterization). Once training finishes, every
 branch is purely linear in its input, so all three are algebraically *fused
 into a single $3 \times 3$ convolution* that computes the exact same function.
 We train a multi-branch residual network and deploy a fast plain VGG stack.
@@ -2862,7 +2862,7 @@ whose kernel $\mathbf{W}^{\textrm{id}}_{o,i}$ equals 1 at the center tap when
 $i = o$ and 0 everywhere else. Third, by linearity of convolution, summing the
 outputs of three parallel convolutions on the same input is identical to a
 single convolution whose kernel is the sum of the three folded kernels and
-whose bias is the sum of the three folded biases ([Figure: The kernels of one output channel $o$ applied to the input channel…](#fig_repvgg_kernels)).
+whose bias is the sum of the three folded biases (Figure: The kernels of one output channel $o$ applied to the input channel…).
 
 ![The kernels of one output channel $o$ applied to the input channel $i = o$, after batch normalization has been folded into each branch (illustrative values; after folding, the identity's center entry is $\gamma_o/\sqrt{\sigma_o^2+\epsilon}$ rather than 1). The padded $1 \times 1$ kernel and the identity kernel are nonzero only at the center, so the fused kernel differs from the $3 \times 3$ branch only there. For $i \neq o$ the identity kernel is zero.](img/arch-repvgg-kernels.svg)
 
@@ -2969,7 +2969,7 @@ population-level architecture design spaces.
 
 1. [code] **Folding batch normalization with bias.** Extend `fuse_bn` to a preceding convolution that carries a nonzero bias $b_o$ using [Eq. 7.5.2](#eq_bn_fold), and verify numerically that the `Conv + BN` pair in inference mode agrees with the single folded convolution to within $10^{-6}$. Why can no fixed kernel and bias reproduce the output of `Conv + BN` when batch normalization runs in *training* mode?
 
-1. [code] **The MobileNetV2 inverted bottleneck.** ● MobileNetV2 (Sandler, 2018) replaces the block of [Figure: A depthwise-separable block from $c_\textrm{i}$ to $c_\textrm{o}$…](#fig_dws_block) with an inverted bottleneck: a $1 \times 1$ expansion by factor $t = 6$, a depthwise $3 \times 3$ convolution, a *linear* $1 \times 1$ projection (no ReLU), and a residual shortcut whenever input and output shapes match.
+1. [code] **The MobileNetV2 inverted bottleneck.** ● MobileNetV2 (Sandler, 2018) replaces the block of Figure: A depthwise-separable block from $c_\textrm{i}$ to $c_\textrm{o}$… with an inverted bottleneck: a $1 \times 1$ expansion by factor $t = 6$, a depthwise $3 \times 3$ convolution, a *linear* $1 \times 1$ projection (no ReLU), and a residual shortcut whenever input and output shapes match.
     1. Implement the inverted-bottleneck block with $t = 6$ and replace the blocks of `MiniMobileNet` with it, choosing stage widths so the total parameter count stays near 542,474. Train it under the setup of [Table: Mini-MobileNet against a dense VGG-style network with about the same…](#tab_dws_vs_dense) and compare validation accuracy and forward latency against `MiniMobileNet`.
     1. Add a ReLU after the final $1 \times 1$ projection, train both the linear and ReLU variants three times each, and check whether the linear projection outperforms the ReLU projection at this scale.
     1. For a $96 \times 96$ input, tabulate the number of elements in each block's input, output, and expanded interior tensor. Explain why an inference engine that fuses or tiles the expansion and depthwise filtering channel-by-channel never needs to materialize the full expanded tensor in RAM.
@@ -3689,7 +3689,7 @@ best viewed as a clean empirical finding.) Trimming three normalizations down
 to one adds 0.1 points, and switching that lone normalization from batch
 normalization to per-position *layer normalization* across channels
 ([Layer Normalization](#subsec_layer-normalization-in-bn)) adds another 0.1 points (81.5%).
-[Figure: The ResNet-50 bottleneck block and the ConvNeXt block that the…](#fig_resnet_vs_convnext_block) compares the original ResNet bottleneck
+Figure: The ResNet-50 bottleneck block and the ConvNeXt block that the… compares the original ResNet bottleneck
 against the resulting ConvNeXt block (including the learnable per-channel
 layer scale $\boldsymbol{\gamma}$ described below).
 
@@ -3702,7 +3702,7 @@ with a stride-2 convolution, Swin inserts dedicated patch-merging layers
 between stages. Adopting separate downsampling layers (a layer normalization
 followed by a $2 \times 2$ stride-2 convolution between stages, plus
 normalizations after the stem and before the linear head to stabilize
-training) completes the roadmap at 82.0%. [Figure: ConvNeXt-T](#fig_convnext) shows the
+training) completes the roadmap at 82.0%. Figure: ConvNeXt-T shows the
 assembled ConvNeXt-T backbone, stacking $(3, 3, 9, 3)$ blocks of widths
 $(96, 192, 384, 768)$ in the classic stem--body--head layout
 ([GoogLeNet: Multi-Branch Blocks](#sec_googlenet)).
@@ -4099,11 +4099,11 @@ Stage depths and widths of four hand-designed networks (ImageNet versions).
 
 The *AnyNet* design space of Radosavovic et al. (2020)
 locks in this macro template while leaving stage hyperparameters free
-([Figure: The AnyNet design space: a stem, a body of four stages, and a head](#fig_anynet_full)). Its stem is a single stride-2 $3 \times 3$
+(Figure: The AnyNet design space: a stem, a body of four stages, and a head). Its stem is a single stride-2 $3 \times 3$
 convolution emitting $c_0 = 32$ channels, followed by batch normalization and
 ReLU (reading RGB images on ImageNet and a single grayscale channel on
 Fashion-MNIST). Its body comprises four stages, where stage $i$ stacks $d_i$
-ResNeXt blocks ([Figure: The ResNeXt block: a grouped $3 \times 3$ convolution with…](#fig_resnext_block)): a $1 \times 1$ convolution
+ResNeXt blocks (Figure: The ResNeXt block: a grouped $3 \times 3$ convolution with…): a $1 \times 1$ convolution
 projects $c_i$ channels to $c_i / b_i$, a grouped $3 \times 3$ convolution
 processes groups of $g_i$ channels, and a second $1 \times 1$ convolution
 restores $c_i$ channels, with batch normalization after every convolution and
@@ -4261,7 +4261,7 @@ coincide.
 Using this lens, Radosavovic et al. (2020) sampled 500
 networks per space at ~400 million multiply-adds (400 MFLOPs), trained each
 for 10 ImageNet epochs, and plotted the resulting CDFs in
-[Figure: Error CDFs of design spaces, reproduced from Radosavovic et al](#fig_regnet-fig), tightening the unconstrained AnyNetX$_A$ space one
+Figure: Error CDFs of design spaces, reproduced from Radosavovic et al, tightening the unconstrained AnyNetX$_A$ space one
 rule at a time. Sharing a single bottleneck ratio $b$ across all four stages
 (AnyNetX$_B$) and then sharing a single group width $g$ (AnyNetX$_C$) leaves
 the error distribution untouched (mean error ~49%)—a major win in its own
@@ -4415,7 +4415,7 @@ inside a stage shares one width, RegNet quantizes each $u_j$ onto a geometric
 grid, much like the doubling widths of hand-crafted networks in
 [Table: Stage depths and widths of four hand-designed networks (ImageNet…](#tab_hand_designed_stages), grouping consecutive blocks that snap to
 the same quantized width into a single stage to form a clean staircase.
-[Figure: Quantized linear widths for RegNetX-200MF, a network of 13 blocks](#fig_regnet_staircase) shows the staircase of one RegNet, and problem
+Figure: Quantized linear widths for RegNetX-200MF, a network of 13 blocks shows the staircase of one RegNet, and problem
 [Quantized linear widths](#ex_cnn-design-quantized-widths) asks you to work out another.
 Surprisingly, the authors also found that $b = 1$ (no internal
 bottleneck compression at all) consistently outperforms the $b = 4$
@@ -4554,12 +4554,12 @@ Comparing *design spaces* shifts architectural analysis from single point estima
 
 ### Exercises <a id="exercises-8" name="exercises-8"></a>
 
-1. <a id="ex_cnn-design-four-stages" name="ex_cnn-design-four-stages"></a>[code] **Four stages at matched budget.** `RegNetX32` uses two stages on $96 \times 96$ Fashion-MNIST. Extend it to the four stages of [Figure: The AnyNet design space: a stem, a body of four stages, and a head](#fig_anynet_full), keeping widths and depths nondecreasing across stages and the total parameter count within 10% of `RegNetX32`. Compare validation accuracy and time per epoch against `RegNetX32`, and state the spatial feature-map resolution at which each of the four stages operates.
+1. <a id="ex_cnn-design-four-stages" name="ex_cnn-design-four-stages"></a>[code] **Four stages at matched budget.** `RegNetX32` uses two stages on $96 \times 96$ Fashion-MNIST. Extend it to the four stages of Figure: The AnyNet design space: a stem, a body of four stages, and a head, keeping widths and depths nondecreasing across stages and the total parameter count within 10% of `RegNetX32`. Compare validation accuracy and time per epoch against `RegNetX32`, and state the spatial feature-map resolution at which each of the four stages operates.
 
 1. <a id="ex_cnn-design-quantized-widths" name="ex_cnn-design-quantized-widths"></a>**Quantized linear widths.** Radosavovic et al. (2020) parameterize the block widths of a $d$-block network via the linear ramp $u_j = u_0 + a\\, j$ ($j = 0, \ldots, d-1$) of [RegNet](#subsec_regnet), then snap each block to a geometric grid with ratio $m$:
    $$s_j = \mathrm{round}\left(\frac{\log(u_j / u_0)}{\log m}\right), \qquad \tilde{u}_j = u_0\\, m^{s_j},$$
    grouping blocks with equal $\tilde{u}_j$ into a single stage.
-    1. [Figure: Quantized linear widths for RegNetX-200MF, a network of 13 blocks](#fig_regnet_staircase) shows the result for RegNetX-200MF. Repeat the computation for RegNetX-400MF, which has $d = 22$, $u_0 = 24$, $a = 24.48$, and $m = 2.54$ (the paper's $w_0, w_a, w_m$): compute the number of stages, the depth $d_i$ of each stage, and the stage widths rounded to the nearest multiple of 8.
+    1. Figure: Quantized linear widths for RegNetX-200MF, a network of 13 blocks shows the result for RegNetX-200MF. Repeat the computation for RegNetX-400MF, which has $d = 22$, $u_0 = 24$, $a = 24.48$, and $m = 2.54$ (the paper's $w_0, w_a, w_m$): compute the number of stages, the depth $d_i$ of each stage, and the stage widths rounded to the nearest multiple of 8.
     1. How do the number of stages and the staircase approximation $\tilde{u}_j \approx u_j$ behave as $m \to 1$ versus as $m$ becomes large?
     1. Which of your rounded stage widths from (a) are not divisible by a shared group width of $g = 16$, and how should they be adjusted?
 
@@ -4567,7 +4567,7 @@ Comparing *design spaces* shifts architectural analysis from single point estima
     1. Build `RegNetY32` with the stage configuration of `RegNetX32`. Predict the added parameter count using the $2c^2/r$ formula and verify it against `d2l.num_params`.
     1. Train `RegNetY32` on $96 \times 96$ Fashion-MNIST and compare its validation accuracy and time per epoch against `RegNetX32`. Why does `SE` add measurable wall-clock time despite adding almost zero multiply-adds?
 
-1. <a id="ex_cnn-design-vionet" name="ex_cnn-design-vionet"></a>[code] **Breaking the RegNet rules.** ● Implement three variants of `RegNetX32` at roughly matched parameter counts that each violate one AnyNetX$_E$ rule ([RegNet](#subsec_regnet)): (i) decreasing stage depths ($d_1 \gt  d_2$), (ii) unequal group widths across stages, and (iii) bottleneck compression $b_i \gt  1$ that differs across stages. Train each variant three times on Fashion-MNIST, compare against `RegNetX32`, and contrast your findings with the population CDFs in [Figure: Error CDFs of design spaces, reproduced from Radosavovic et al](#fig_regnet-fig). Why does testing a single hand-picked network per violation provide weaker evidence than comparing two empirical CDFs?
+1. <a id="ex_cnn-design-vionet" name="ex_cnn-design-vionet"></a>[code] **Breaking the RegNet rules.** ● Implement three variants of `RegNetX32` at roughly matched parameter counts that each violate one AnyNetX$_E$ rule ([RegNet](#subsec_regnet)): (i) decreasing stage depths ($d_1 \gt  d_2$), (ii) unequal group widths across stages, and (iii) bottleneck compression $b_i \gt  1$ that differs across stages. Train each variant three times on Fashion-MNIST, compare against `RegNetX32`, and contrast your findings with the population CDFs in Figure: Error CDFs of design spaces, reproduced from Radosavovic et al. Why does testing a single hand-picked network per violation provide weaker evidence than comparing two empirical CDFs?
 
 1. <a id="ex_cnn-design-convnext-space" name="ex_cnn-design-convnext-space"></a>[extended] **A ConvNeXt design space.** ● Build a two-stage AnyNet design space using `ConvNeXtBlock` ([Section 7.7](#sec_convnext), adding the expansion ratio $t \in \\{2, 4\\}$ as an argument) together with `ConvNeXt`'s stem and downsampling layers, sampling stage depths $d_i \in \\{1, 2, 4\\}$ and widths $c_i \in \\{32, 64, 128\\}$.
     1. Which of AnyNet's four per-stage degrees of freedom ($d_i, c_i, g_i, b_i$) have a direct counterpart in `ConvNeXtBlock`, and which are fixed by depthwise separability?

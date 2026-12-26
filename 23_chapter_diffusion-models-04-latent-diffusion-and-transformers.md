@@ -63,7 +63,7 @@ quantities of this trade. The *rate* is how many numbers the latent has, the
 *distortion* is how much the decoder loses, and the *modelability* is how
 well a generative model of the latents does. Our autoencoder maps 784
 numbers to a $7 \times 7$ grid with four channels, a rate of 196 numbers
-([Figure: Latent diffusion](#fig_diffusion-latent-pipeline)).
+(Figure: Latent diffusion).
 
 ![Latent diffusion. The encoder maps an image to a smaller latent, the diffusion model trains and samples on latents, and the decoder maps a sampled latent back to an image. Top: our autoencoder, from $28 \times 28 \times 1$ (784 numbers) to $7 \times 7 \times 4$ (196). Bottom: Stable Diffusion's, from $512 \times 512 \times 3$ (786,432) to $64 \times 64 \times 4$ (16,384).](img/mdl-diffusion-latent-pipeline.svg)
 
@@ -595,7 +595,7 @@ The linear layer starts at zero, hence the name *adaLN-Zero*. All gates are
 then zero, every block computes the identity, and the final layer, also
 zero, outputs zero. Training starts from a network that predicts zero
 velocity everywhere, and each block comes into play as its gates grow
-([Figure: The diffusion transformer](#fig_diffusion-dit-block)). Of everything in the block, the gates
+(Figure: The diffusion transformer). Of everything in the block, the gates
 that start at zero are the detail to remember. Peebles & Xie (2023)
 compared this design with appending the condition as extra tokens, with
 cross-attention to it, and with adaptive layer norm without the gates, and
@@ -1144,7 +1144,7 @@ noise's spread must survive as the spread of the data.
 How can a network learn $\Phi$ when nobody can tell it the values? Through
 an identity that only the true flow map satisfies, turned into a loss.
 There is one identity for each way of moving the two times along a
-trajectory ([Figure: The flow map](#fig_diffusion-flow-map)). Let $\mathbf{x}_\tau$ be the
+trajectory (Figure: The flow map). Let $\mathbf{x}_\tau$ be the
 trajectory through $\mathbf{x}$ at time $t$, and $s \leq r \leq t$.
 
 The *compositional* identity says that two jumps make one,
@@ -1750,7 +1750,7 @@ linear path the score is an affine function of the velocity
 ([Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths)), and a second diffusion model,
 trained alongside on the student's own samples, supplies
 $\nabla \log q_{\boldsymbol\theta, t}$
-([Figure: Distribution matching distillation](#fig_diffusion-dmd)). Such a student is bounded by
+(Figure: Distribution matching distillation). Such a student is bounded by
 its teacher's distribution rather than its trajectories; only a loss with
 real images in it, a critic as in adversarial distillation or added to
 distribution matching (Yin et al., 2024), lets a student
@@ -2040,7 +2040,7 @@ $$
 
 The chain never confuses one token with another; it only erases. A
 schedule with $\bar{\alpha}_T = 0$ ends at the fully masked sequence
-([Figure: The absorbing chain on nine tokens](#fig_diffusion-masking)), which carries no information about the
+(Figure: The absorbing chain on nine tokens), which carries no information about the
 data, as the Gaussian chain ends at pure noise. The other common choice, the
 *uniform kernel*, resamples a token uniformly from the vocabulary
 (Hoogeboom et al., 2021) (Exercise

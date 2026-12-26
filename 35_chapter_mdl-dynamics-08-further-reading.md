@@ -378,7 +378,7 @@ training alone.
 One warning before opening the references below: the MIT notes and course, the
 Flow Matching Guide, and the two flow-matching papers run time from noise at
 $0$ to data at $1$, whereas this chapter runs it the other way
-([Figure: One clock and the papers' clock](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#fig_mdl-dyn-time-conventions)).
+(Figure: One clock and the papers' clock).
 
 **Books and lecture notes**
 

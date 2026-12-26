@@ -42,7 +42,7 @@ $$
 
 <a id="eq_diffusion-mixture-score" name="eq_diffusion-mixture-score"></a>
 
-Each component pulls the point toward its own mean, and the pulls are averaged with the *responsibilities* $r_k(\mathbf{x})$, the posterior probabilities that $\mathbf{x}$ was drawn from component $k$ ([Figure: The score is the gradient of the log-density](#fig_diffusion-score-field)). The weights $\pi_k$ enter only through the responsibilities. Near a mode one responsibility is close to one whatever the weights are, so the weights change the score only in the valleys, where few points lie. The remark looks harmless, but it will decide what a score model can learn.
+Each component pulls the point toward its own mean, and the pulls are averaged with the *responsibilities* $r_k(\mathbf{x})$, the posterior probabilities that $\mathbf{x}$ was drawn from component $k$ (Figure: The score is the gradient of the log-density). The weights $\pi_k$ enter only through the responsibilities. Near a mode one responsibility is close to one whatever the weights are, so the weights change the score only in the valleys, where few points lie. The remark looks harmless, but it will decide what a score model can learn.
 
 ![The score is the gradient of the log-density. Left: a bimodal density in one dimension (top) and its score (bottom), zero at both modes and at the valley between them. Right: the running example, with its density as shaded contours and its score field as arrows that point toward the modes (arrow lengths clipped).](img/mdl-diffusion-score-field.svg)
 
@@ -226,7 +226,7 @@ $$
 
 <a id="eq_diffusion-tweedie" name="eq_diffusion-tweedie"></a>
 
-The best denoiser takes one step of size $\sigma^2$ up the score of the noisy density ([Figure: Tweedie's formula for the mixture…](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#fig_mdl-dyn-tweedie)). A denoiser, a score and a noise predictor are therefore three ways of writing one posterior mean:
+The best denoiser takes one step of size $\sigma^2$ up the score of the noisy density (Figure: Tweedie's formula for the mixture…). A denoiser, a score and a noise predictor are therefore three ways of writing one posterior mean:
 
 $$
 \begin{aligned}
@@ -459,7 +459,7 @@ for sigma in (0.0, 0.5, 1.0):
 
 Between the clean mixtures the Fisher divergence is about $10^{-5}$, four orders of magnitude below the errors of the trained networks, none of which fell below $0.1$, while the KL divergence is $0.07$ nats. A score model trained near the clean data therefore cannot learn the weights: a field with the wrong weights fits as well as one with the right weights ([The Score and the Fisher Divergence](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-fisher-divergence); Exercise [Score blindness to mixing weights](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#ex_mdl-divergences-distances-score-blindness) of [Section 37.5](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-scores)). A score can be excellent near the data and still know nothing about how often each mode occurs.
 
-Noise makes the weights visible. As $\sigma$ grows, the components spread into the valleys ([Figure: The running example blurred by Gaussian noise of growing standard…](#fig_diffusion-noise-ladder)), the responsibilities differ where $p_\sigma$ has mass, and the Fisher divergence rises to about $10^{-3}$ at $\sigma = 0.5$ and $10^{-2}$ at $\sigma = 1$, while the KL divergence barely changes. Even at $\sigma = 1$ this Fisher divergence is more than ten times smaller than any error in the sweep, so noise alone does not make the weights easy to learn. What it changes first is that chains can cross the valleys.
+Noise makes the weights visible. As $\sigma$ grows, the components spread into the valleys (Figure: The running example blurred by Gaussian noise of growing standard…), the responsibilities differ where $p_\sigma$ has mass, and the Fisher divergence rises to about $10^{-3}$ at $\sigma = 0.5$ and $10^{-2}$ at $\sigma = 1$, while the KL divergence barely changes. Even at $\sigma = 1$ this Fisher divergence is more than ten times smaller than any error in the sweep, so noise alone does not make the weights easy to learn. What it changes first is that chains can cross the valleys.
 
 ![The running example blurred by Gaussian noise of growing standard deviation $\sigma$; crosses mark the component means. As $\sigma$ grows, the valleys between the modes fill in, until at $\sigma = 2$ a single broad bump remains.](img/mdl-diffusion-noise-ladder.svg)
 
@@ -861,7 +861,7 @@ for name, path in (('vp', vp), ('linear', linear)):
           f'log-SNR {r2(path.log_snr(t))}')
 ```
 
-Halfway in time the VP path is already mostly noise, with $\alpha = 0.28$ and $\lambda \approx -2.5$, and at $t = 0.9$ it keeps two percent of the signal against the linear path's ten. It crosses $\lambda = 0$ near $t = 0.26$ and so spends three quarters of its time where noise dominates ([Figure: Two Gaussian paths on one clock](#fig_diffusion-paths)).
+Halfway in time the VP path is already mostly noise, with $\alpha = 0.28$ and $\lambda \approx -2.5$, and at $t = 0.9$ it keeps two percent of the signal against the linear path's ten. It crosses $\lambda = 0$ near $t = 0.26$ and so spends three quarters of its time where noise dominates (Figure: Two Gaussian paths on one clock).
 
 ![Two Gaussian paths on one clock. (a) The signal coefficient $\alpha_t$ (solid) and the noise coefficient $\sigma_t$ (dashed) of the variance-preserving path, with $\beta(t)$ rising from $0.1$ to $20$, and of the linear path. (b) Their log-SNR $\lambda_t$, clipped to $[-10, 10]$. The variance-preserving path reaches the noisy regime much earlier.](img/mdl-diffusion-paths.svg)
 
@@ -871,7 +871,7 @@ For small images this is wasteful. Nichol & Dhariwal (2021) observed that on ima
 
 > **The Clock**
 >
-> Data sit at $t = 0$ and noise at $t = 1$ throughout the book, and every sampler runs from $t = 1$ down to $0$. Flow-matching papers reverse time ([Figure: One clock and the papers' clock](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#fig_mdl-dyn-time-conventions)): substitute $1 - t$ for their $t$, read their noise $\mathbf{x}_0$ as our $\boldsymbol\epsilon$ and their data $\mathbf{x}_1$ as our $\mathbf{x}_0$, and flip the sign of every velocity.
+> Data sit at $t = 0$ and noise at $t = 1$ throughout the book, and every sampler runs from $t = 1$ down to $0$. Flow-matching papers reverse time (Figure: One clock and the papers' clock): substitute $1 - t$ for their $t$, read their noise $\mathbf{x}_0$ as our $\boldsymbol\epsilon$ and their data $\mathbf{x}_1$ as our $\mathbf{x}_0$, and flip the sign of every velocity.
 
 Papers on diffusion write the same quantities in several notations. [Table: Notation of the diffusion chapter](#tab_diffusion-notation) is for reference: it collects the symbols the chapter uses from here on and how papers write them. It can be skipped on a first reading and consulted when a paper's notation gets in the way.
 
@@ -920,7 +920,7 @@ $$
 
 in which the surviving signal is the product of the factors of all steps so far ([DDPM and the Variance-Preserving SDE](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-ddpm-discretized-sde) gives the induction). This closed form is why training never simulates the chain: any $\mathbf{x}_k$ is one Gaussian draw away from $\mathbf{x}_0$.
 
-Place the steps at the times $t_k = k/T$ and choose $\beta_k = 1 - \bar\alpha_{t_k} / \bar\alpha_{t_{k-1}}$. The product telescopes to $\bar\alpha_{t_k}$, and the chain is the VP path read on a grid. On a fine grid $\beta_k \approx \beta(t_k)/T$, so the step variances and the rate are one quantity, counted per step and per unit time. [Figure: The graphical model of a diffusion model](#fig_diffusion-forward-reverse) shows the forward chain and the reverse chain that generation runs.
+Place the steps at the times $t_k = k/T$ and choose $\beta_k = 1 - \bar\alpha_{t_k} / \bar\alpha_{t_{k-1}}$. The product telescopes to $\bar\alpha_{t_k}$, and the chain is the VP path read on a grid. On a fine grid $\beta_k \approx \beta(t_k)/T$, so the step variances and the rate are one quantity, counted per step and per unit time. Figure: The graphical model of a diffusion model shows the forward chain and the reverse chain that generation runs.
 
 ![The graphical model of a diffusion model. The forward process (top) is a fixed Markov chain of Gaussian transitions from the data $\mathbf{x}_0$ to noise $\mathbf{x}_T$; the reverse process (bottom) is a learned chain of Gaussian transitions whose means a network predicts.](img/mdl-diffusion-forward-reverse.svg)
 
@@ -1024,7 +1024,7 @@ $$
 
 <a id="eq_diffusion-cfm-loss" name="eq_diffusion-cfm-loss"></a>
 
-The two sides have the same minimizer, so a network trained on per-example velocities learns the marginal one ([Flow Matching](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching) gives the proof). We never need $\mathbf{u}_t$ to learn it, just as the denoiser never needed the score. [Figure: The conditional and the marginal views of the linear path on the…](#fig_diffusion-blueprint) shows both views on the mixture. With $\mathbf{x}_t = \mathbf{x}$ fixed, the conditional velocity $\boldsymbol\epsilon - \mathbf{x}_0$ of the linear path equals $(\mathbf{x} - \mathbf{x}_0)/t$, and the figure draws its negative, the direction in which a sampler moves.
+The two sides have the same minimizer, so a network trained on per-example velocities learns the marginal one ([Flow Matching](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching) gives the proof). We never need $\mathbf{u}_t$ to learn it, just as the denoiser never needed the score. Figure: The conditional and the marginal views of the linear path on the… shows both views on the mixture. With $\mathbf{x}_t = \mathbf{x}$ fixed, the conditional velocity $\boldsymbol\epsilon - \mathbf{x}_0$ of the linear path equals $(\mathbf{x} - \mathbf{x}_0)/t$, and the figure draws its negative, the direction in which a sampler moves.
 
 ![The conditional and the marginal views of the linear path on the mixture, computed exactly. (a) The conditional path of one clean point $\mathbf{x}_0$ from the heaviest mode: circles of radius $2\sigma_t$ around $\alpha_t\mathbf{x}_0$ at five times from $0$ to $1$. (b) The marginal path: contours of $p_t$ at the same times. (c) The conditional field $-(\mathbf{x} - \mathbf{x}_0)/t$ at $t = 0.5$, pointing toward that one point. (d) The marginal field $-\mathbf{u}_{0.5}(\mathbf{x})$, the posterior average of the conditional fields.](img/mdl-diffusion-blueprint.svg)
 

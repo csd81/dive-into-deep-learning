@@ -201,7 +201,7 @@ abstraction: the *module*. A module can represent an individual layer, a group
 of layers, or an entire model. It owns parameters, owns child modules, and
 defines a forward computation mapping inputs to outputs. Because modules nest
 inside other modules, any architecture forms a tree of modules
-([Figure: The module tree of the residual MLP that we build at the end of this…](#fig_blocks)). Every framework discovers all parameters by traversing
+(Figure: The module tree of the residual MLP that we build at the end of this…). Every framework discovers all parameters by traversing
 this tree, provided each child is properly *registered* with its parent.
 
 This section is hands-on, and readers who have already built custom modules can
@@ -465,7 +465,7 @@ class ResidualBlock(nn.Module):
 
 <a id="fig_bg_residual-block" name="fig_bg_residual-block"></a>
 
-[Figure: A residual block](#fig_bg_residual-block) depicts the wiring. Adding $\mathbf{x}$ and
+Figure: A residual block depicts the wiring. Adding $\mathbf{x}$ and
 $f(\mathbf{x})$ requires their shapes to match, so a residual block takes a
 single hidden width `num_hiddens`.
 
@@ -794,7 +794,7 @@ net(X).shape
 ```
 
 Parameters sit at the leaves of the module tree. The dotted path to any leaf
-([Figure: The module tree of the residual MLP that we build at the end of this…](#fig_blocks)) mirrors how we index into it in Python, which is handy
+(Figure: The module tree of the residual MLP that we build at the end of this…) mirrors how we index into it in Python, which is handy
 for inspecting a single layer during debugging. Optimizers and checkpoint
 writers, however, need *every* leaf at once, so each framework provides a
 full-tree traversal yielding all parameters alongside their paths.
@@ -1020,7 +1020,7 @@ million parameters, nearly a third of the entire network.
 
 <a id="fig_bg_weight-tying" name="fig_bg_weight-tying"></a>
 
-[Figure: One weight matrix W, two call sites: the embedding looks up a row by…](#fig_bg_weight-tying) illustrates the two call sites. We verify the
+Figure: One weight matrix W, two call sites: the embedding looks up a row by… illustrates the two call sites. We verify the
 mechanics on a miniature language model, `ToyLM`, with a 100-token vocabulary
 and hidden width $d = 16$.
 
@@ -1422,7 +1422,7 @@ being the standard linear-layer rule from [Section 4.4](09_chapter_multilayer-pe
 <a id="fig_bg_res-variance" name="fig_bg_res-variance"></a>
 
 Let $m_k$ denote the mean square of the entries of $\mathbf{x}_k$;
-[Figure: The mean square of the signal at each point of one residual block](#fig_bg_res-variance) follows it through the block. Passing
+Figure: The mean square of the signal at each point of one residual block follows it through the block. Passing
 through the first linear layer doubles $m_k$, and the ReLU halves it back to
 $m_k$ ([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)). The output projection then scales the mean
 square by $4d \cdot g^2/(4d) = g^2$, so the body output $f_k(\mathbf{x}_k)$ has
@@ -1474,7 +1474,7 @@ during training. Symmetry never freezes learning because the body's first layer
 retains its random weights: on the first backward pass, the output projection
 receives a nonzero gradient (since its ReLU inputs are nonzero), moving away
 from zero immediately, and from the second step onward gradients flow freely
-into the first layer as well. [Figure: Zeroing only the output projection $W_{\mathrm{out}}$ of a residual…](#fig_bg_zero-out-proj) lays out the three
+into the first layer as well. Figure: Zeroing only the output projection $W_{\mathrm{out}}$ of a residual… lays out the three
 stages and contrasts them with the all-zeros trap.
 
 ![Zeroing only the output projection $W_{\mathrm{out}}$ of a residual body. In the first forward pass the body outputs $f = 0$, so the block is the identity, but the hidden activations $\mathbf{h}$ are nonzero. The first backward pass therefore gives $W_{\mathrm{out}}$ the nonzero gradient $\boldsymbol{\delta}\mathbf{h}^\top$, where $\boldsymbol{\delta}$ is the gradient arriving at the body output, while $W_{\mathrm{in}}$ receives none. From the next step on both layers train. Bottom row: with both layers zeroed, $\mathbf{h} = 0$ and neither layer ever receives a gradient.](img/bg-zero-out-proj.svg)
@@ -1775,7 +1775,7 @@ zero. With $\mathbf{g}$ initialized to $\mathbf{1}$, the output always has root
 mean square close to 1 regardless of the input's scale. For example, for
 $\mathbf{x} = (3, 4)$, the mean square is $(9 + 16)/2 = 12.5$ and the RMS is
 $3.536$, yielding $(0.849, 1.131)$, and rescaling the input to $(300, 400)$
-produces the exact same output. Geometrically ([Figure: RMSNorm in two dimensions](#fig_bg_rmsnorm)),
+produces the exact same output. Geometrically (Figure: RMSNorm in two dimensions),
 RMSNorm preserves the direction of $\mathbf{x}$ while projecting it onto the
 sphere of radius $\sqrt{d}$, after which $\mathbf{g}$ stretches each coordinate
 axis.
@@ -1986,7 +1986,7 @@ directions: the forward pass still rounds to integers, while the backward pass
 pretends rounding were the identity function and passes the upstream gradient
 through unchanged (derivative 1). Although deliberately *not* the true
 derivative, it works well in practice because the staircase $\textrm{round}(x)$
-never deviates by more than $1/2$ from the identity ([Figure: The straight-through estimator](#fig_bg_ste)).
+never deviates by more than $1/2$ from the identity (Figure: The straight-through estimator).
 Since autograd cannot invent a surrogate derivative that differs from the
 forward function, we supply the backward rule explicitly.
 
@@ -2292,7 +2292,7 @@ $2^{16}$ and $2^{17}$ are spaced by $2^9 = 512$, so 90000 falls between
 $175 \cdot 512 = 89600$ and $176 \cdot 512 = 90112$ and rounds to the closer
 value, 90112.
 
-[Figure: Bit layouts of the formats in the table, aligned at the sign bit, so…](#fig_bg_float-formats) visualizes these bit budgets side by side (see
+Figure: Bit layouts of the formats in the table, aligned at the sign bit, so… visualizes these bit budgets side by side (see
 [Section 35.8](32_chapter_mdl-optimization-09-numerical-stability-and-conditioning.md#sec_mdl-numerical-stability-conditioning) for a deeper treatment of
 IEEE floating-point arithmetic).
 
@@ -2349,7 +2349,7 @@ In fp32, both increments register cleanly. In bf16, whose spacing near 1 is
 $2^{-7} \approx 0.0078$, both round right back to 1, leaving the weight
 completely frozen. In fp16 (spacing $2^{-10} \approx 0.00098$), the $10^{-3}$
 step survives (rounded to one grid step) while $10^{-4}$ disappears.
-[Figure: The bf16 grid (top) and the fp16 grid (bottom) near a weight of 1…](#fig_bg_update-swamping) draws both grids to one scale: an update
+Figure: The bf16 grid (top) and the fp16 grid (bottom) near a weight of 1… draws both grids to one scale: an update
 registers only if it carries the weight more than half a grid spacing away.
 Storing weights directly in 16 bits can therefore stall optimization even when
 every gradient is accurate, which is why training keeps master weights in fp32.
@@ -2431,7 +2431,7 @@ hardware speedups live in 16-bit arithmetic. *Mixed-precision training*
 parameter storage from computation. We keep fp32 *master weights* so every small
 update accumulates cleanly, cast them to 16 bits for the compute-heavy matrix
 multiplications and activations of the forward and backward passes, and keep
-sensitive reductions such as the loss in fp32. [Figure: One step of mixed-precision training: the fp32 master weights are…](#fig_bg_amp-loop)
+sensitive reductions such as the loss in fp32. Figure: One step of mixed-precision training: the fp32 master weights are…
 summarizes a single training step.
 
 ![One step of mixed-precision training: the fp32 master weights are cast to bf16 for the forward pass, which produces bf16 activations; the loss is computed in fp32; the backward pass produces gradients, and the optimizer applies them to the fp32 master weights. With fp16, the loss is also scaled up before the backward pass and the gradients are scaled back down before the update.](img/bg-amp-loop.svg)
@@ -2628,7 +2628,7 @@ and big gradients overflow to `inf`. *Dynamic loss scaling* automates the choice
 start with a large $S$, inspect the gradients on every step, and whenever an
 `inf` or NaN appears, skip the optimizer update and halve $S$; after a streak of
 clean steps, double $S$ to stay close to the top of fp16's range.
-[Figure: One step of dynamic loss scaling](#fig_bg_loss-scaling) shows one step of this loop.
+Figure: One step of dynamic loss scaling shows one step of this loop.
 
 ![One step of dynamic loss scaling. The loss is multiplied by $S$, the backward pass runs in fp16, and the gradients are divided by $S$ in fp32. If all of them are finite, the optimizer takes its step, and $S$ doubles after a streak of such steps. If any is `inf` or NaN, the step is skipped and $S$ is halved.](img/bg-loss-scaling.svg)
 
@@ -2962,7 +2962,7 @@ PyTorch's `weights_only` mode is such a restricted loader.
 
 The *safetensors* format stores strictly raw tensor data and metadata—never
 code. Its binary layout has just three contiguous segments
-([Figure: The safetensors file of the MLP below as one strip of bytes: an…](#fig_bg_safetensors_layout)): an 8-byte little-endian integer giving
+(Figure: The safetensors file of the MLP below as one strip of bytes: an…): an 8-byte little-endian integer giving
 the header length, a UTF-8 JSON header mapping each tensor name to its dtype,
 shape, and byte offsets, and the raw tensor buffers packed back to back. Loading
 executes zero code; the reader merely validates the JSON header and checks that
@@ -3042,7 +3042,7 @@ optimization history: discard them, and Adam behaves as if training had just
 started from scratch.
 
 A truly resumable training checkpoint therefore packs five distinct components
-([Figure: A checkpoint file's five compartments, each paired by an arrow with…](#fig_bg_checkpoint_contents)): (1) model state (parameters and
+(Figure: A checkpoint file's five compartments, each paired by an arrow with…): (1) model state (parameters and
 buffers), (2) optimizer state ($\mathbf{m}$ and $\mathbf{v}$), (3) random-number
 generator states so minibatch shuffling and dropout continue seamlessly, (4) the
 step counter governing Adam's bias correction and any learning-rate schedule,
@@ -3310,7 +3310,7 @@ mismatches silently.
 
 1. [code] **Safetensors header.** The header length of the MLP's
    safetensors file is the 8-byte little-endian integer at the start of the
-   file ([Figure: The safetensors file of the MLP below as one strip of bytes: an…](#fig_bg_safetensors_layout)).
+   file (Figure: The safetensors file of the MLP below as one strip of bytes: an…).
     1. Predict, then measure, how that length changes when the hidden width
        is doubled and when a third layer is added. Explain which parts of
        the header depend on tensor sizes at all.
@@ -3509,7 +3509,7 @@ Adding tensors on different devices raises an error immediately, preventing acci
 Moving tensors across devices is vastly slower than computing on them
 ([The Execution Queue](#subsec_async_dispatch) measures the gap), so silently copying
 mismatched operands would hide severe performance bugs. Instead, we copy `X`
-explicitly onto `Y`'s device ([Figure: X lives on GPU 0 and Y on GPU 1](#fig_copyto)) before adding them.
+explicitly onto `Y`'s device (Figure: X lives on GPU 0 and Y on GPU 1) before adding them.
 
 ![X lives on GPU 0 and Y on GPU 1. The copy Z of X on GPU 1 (dashed) lets Y + Z run entirely on GPU 1.](img/bg-copyto.svg)
 
@@ -3587,7 +3587,7 @@ Python needs a concrete value back on the host—printing a tensor, converting
 a scalar to a Python float, converting to NumPy, or branching on a tensor in an `if` statement.
 Every such *synchronization point* stalls Python until the GPU drains its queue
 up to that value, leaving the GPU idle while Python catches up
-([Figure: Python queues operations op1 through op4 and continues while the GPU…](#fig_bg_async_queue)). Logging the loss as a Python number after every minibatch
+(Figure: Python queues operations op1 through op4 and continues while the GPU…). Logging the loss as a Python number after every minibatch
 inserts a synchronization bubble on every step, which is why our `Trainer` keeps
 losses on-device inside a `d2l.Averager` and converts them to Python floats only
 once per epoch ([Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design)).
@@ -3675,7 +3675,7 @@ numbers, depending on which layer of the stack you query. Requesting memory
 directly from the CUDA driver is slow, so frameworks run an internal *caching
 allocator* that grabs large slabs from the driver and sub-allocates them to
 tensors, retaining freed slabs for reuse rather than releasing them immediately.
-This creates three nested memory views ([Figure: The three memory views nest: the driver's allocation to the process…](#fig_bg_allocator)): the bytes
+This creates three nested memory views (Figure: The three memory views nest: the driver's allocation to the process…): the bytes
 currently occupied by live tensors, the larger pool reserved by the framework's
 allocator, and the total memory assigned by the CUDA driver to the process (the
 figure displayed by `nvidia-smi`).
@@ -3771,7 +3771,7 @@ The readings trace the exact lifecycle of a training step: weights ($4N$ bytes)
 plus inputs sit in memory first; the forward pass adds the stored activations
 (~192 MiB, exceeding the weights); the backward pass consumes and frees those
 activations while materializing gradients ($4N$); and the first optimizer step
-allocates Adam's two moments ($8N$). [Figure: Memory in use after each stage of the first training step, for the…](#fig_bg_step-memory) draws the
+allocates Adam's two moments ($8N$). Figure: Memory in use after each stage of the first training step, for the… draws the
 four stages without the 16 MiB input batch. From step two onward, memory rises
 and falls within every step: the forward pass stores the activations on top of
 the weights and Adam's moments, and the backward pass replaces them with
@@ -3806,7 +3806,7 @@ Partitioning $K$ uniform layers into segments of $s$ layers stores only $K/s$
 segment boundaries plus $s$ live activations inside the active segment (about
 $K/s + s$ tensors instead of $K$). Choosing $s = \sqrt{K}$ drops peak activation
 memory from $O(K)$ down to $O(\sqrt{K})$. The trade-off is one extra forward
-pass per segment during backpropagation ([Figure: (a) Standard backpropagation stores the activations of every layer](#fig_bg_activation_checkpoint)).
+pass per segment during backpropagation (Figure: (a) Standard backpropagation stores the activations of every layer).
 Since a linear layer's backward pass computes two matrix products (input
 gradient and weight gradient) while its forward pass computes one, adding an
 extra forward pass increases total step compute from roughly 3 forward-pass
@@ -4037,7 +4037,7 @@ to CPU when no GPU is present.
    Where does the prediction break down, and what did it omit?
 
 2. **Checkpointing arithmetic.** Work out the schedule of
-   [Figure: (a) Standard backpropagation stores the activations of every layer](#fig_bg_activation_checkpoint) on paper for a stack of sixteen
+   Figure: (a) Standard backpropagation stores the activations of every layer on paper for a stack of sixteen
    `ResidualBlock`s of width 1024 at batch size 8192.
     1. Name the arrays inside one block that the backward pass must keep,
        and count their entries.
