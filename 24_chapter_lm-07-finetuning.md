@@ -11,40 +11,11 @@
 - [Fine-Tuning at Scale and Toolchains](#sec_lm_ft_multi_gpu)
 - [Merging and Retaining Capabilities](#sec_lm_merging)
 
-
 The reader has a pretrained model that continues text and a task it should do instead: follow an instruction, keep to a format, stop when the answer is complete, classify a message. Changing some weights on a few thousand examples is the oldest route, and the questions that remain are which weights may move, in what precision, on which examples, and what the base model forgets while they move.
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "Chapter 7 Fine-Tuning").
-Blueprint: docs/llm/blueprints/ch07_finetuning.md.
-The plan is a specification, not book text; this comment is replaced
-when the chapter is written.
+The sections follow the choices a reader makes in order. [Section 24.1](#sec_lm_full_finetuning) asks how much of the model should move and what each unfrozen block costs in memory and forgetting; [Section 24.2](#sec_lm_sft) makes a training prefix equal to the inference prompt token for token; [Section 24.3](#sec_lm_instruction_data) asks what makes an example worth training on at a fixed token budget; [Section 24.4](#sec_lm_lora) writes the update as two thin factors, and [Section 24.5](#sec_lm_qlora) stores the frozen weights in four bits while the adapters train in sixteen; [Section 24.6](#sec_lm_ft_multi_gpu) carries the recipe to one node of eight GPUs; and [Section 24.7](#sec_lm_merging) adds adapters together and measures what the sum forgets. Reward-based training is [Chapter 25](24_chapter_lm-08-rl.md#chap_lm_rl) and quantization for inference begins in [Chapter 28](24_chapter_lm-11-compression.md#chap_lm_compression); [Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp) derives the sharded training state that [Section 24.6](#sec_lm_ft_multi_gpu) runs without re-deriving.
 
-**Label:** `chap_lm_finetuning` · 7 sections · T1 to T3 (every T2 and T3 notebook carries a T1 flag).
-**Hook:** The reader has a pretrained model that continues text and a task it should do instead: follow an instruction, keep to a format, stop when the answer is complete, classify a message. Changing some weights on a few thousand examples is the oldest route, and the questions that remain are which weights may move, in what precision, on which examples, and what the base model forgets while they move.
-**Route:** How much of the model should move, and what does each unfrozen block cost in memory and forgetting (7.1)? How does a conversation become a training example whose training prefix equals the inference prompt token for token (7.2)? What makes an example worth training on at a fixed token budget (7.3)? Why does a rank-8 update do most of the work, and how is it scaled, merged and compared with its relatives (7.4)? Can the frozen weights sit in four bits while the adapters train in sixteen (7.5)? How does the same recipe reach a node of eight GPUs, and what does a toolchain change about it (7.6)? Do two adapters add up, and what keeps the sum from forgetting (7.7)?
-**Out of scope:** Reward-based training is Chapter 8 (`chap_lm_rl`); retrieval for new facts is 2.5 (`sec_lm_rag`); on-policy distillation is 9.2; pinning, licences and the toolchain landscape are `sec_software_ecosystem`; sharded training itself is 6.2 (`sec_lm_fsdp`), which 7.6 runs and does not re-derive; quantization for inference (activations, calibration, outliers, rotations, kernels) is Chapter 11 and 12.1, while 7.5 owns the weight quantizers the part reuses. Freezing (`subsec_freezing`), the 16-bytes-per-parameter ledger (`sec_memory_precision`, `subsec_adamw-memory`), schedules (`sec_scheduler`), SFT as behaviour cloning (`subsec_il_sft`) and the rank-$r$ parameter count (`subsec_mdl-low-rank-updates`) are restated in one sentence each.
-**Writer notes:**
-- *Running models.* The chapter works on the Qwen3 dense ladder through `d2l.load_hf` (Apache-2.0, revisions pinned): `Qwen/Qwen3-0.6B-Base` (596,049,920 parameters; 28 layers, hidden 1,024, 16 query and 8 key-value heads of dimension 128, SwiGLU 3,072, vocabulary 151,936, tied head) for every T1 notebook, `Qwen/Qwen3-1.7B-Base` (1,720,574,976; hidden 2,048, SwiGLU 6,144, tied) for 7.1 at T2 and the 7.5 comparison, `Qwen/Qwen3-8B-Base` (8,190,735,360; 36 layers, hidden 4,096, untied) as the QLoRA headline within 15 GiB, and `Qwen/Qwen3.8-27B` (Apache-2.0; a Gated DeltaNet and attention hybrid, the same weights as the part's judge) as the node-scale target of 7.6 with `Qwen/Qwen3-32B` (32,762,123,264, dense) as the fallback if the hybrid's kernels fail under FSDP2. The post-trained `Qwen/Qwen3-0.6B`, `Qwen3-1.7B` and `Qwen3-8B` are ceilings; `Qwen3-1.7B` is also 7.3's Magpie generator. The scorer in 7.3 is `Qwen/Qwen3.5-2B`; the judge everywhere is the part's judge after 1.5, Qwen3.8-27B in RedHat's W4A16 build (`RedHatAI/Qwen3.8-27B-INT4`), text-only, non-thinking, served by vLLM on one whole 24 GB card, with the bf16 weights on OpenRouter (`qwen/qwen3.8-27b`) as the fallback for readers with less memory. The book's own checkpoint (`d2l.load_qwen3`, 1.2) is the parity oracle for LoRA and QLoRA on a model the reader built; the reference model (`d2l.load_reference_model`, 4.2) is the non-Qwen model in 7.2's cross-tokenizer edge case and 7.7's incompatible-merge example; the book corpus and `d2l.book_qa` (2.4, 2.5) are the new-knowledge task of 7.7's exercise. The retention suite is Chapter 1's (`d2l.EvalSuite(['arc_challenge', 'gsm8k', 'mmlu_pro'], n=500, seed=0)`).
-- *The chat template.* 7.2 defines the part's template `d2l_chatml_v1` (decided 2026-10-29, blueprint ch07 §7.2 Risks): ChatML as in Qwen, each message rendered as `<|im_start|>{role}\n{content}<|im_end|>\n`, generation prompt exactly `<|im_start|>assistant\n`, no `<think>` block, no default system prompt; `<|im_end|>` (id 151645) is end-of-turn and stop, `<|endoftext|>` (151643) is pad and the packing separator, `<|im_start|>` is 151644; `generation_config.json` carries `eos_token_id=[151645, 151643]` and `pad_token_id=151643`. The loss mask supervises assistant content plus the closing `<|im_end|>` and nothing else (not the role header, not the newline after `<|im_end|>`, no user or system tokens). The same Jinja works for the reference model, where the two role tokens are ids 2 and 3. Chapter 8 renders every pair and rollout with it; one run never mixes templates.
-- *Library exports (`#@save`, PyTorch only).* 7.1: `d2l.ft_memory` (the memory ledger; 7.4, 7.5 and 7.6 add arguments and never change defaults), `d2l.freeze_until`, `d2l.layerwise_lr_groups`, `d2l.LastTokenClassifier`. 7.2: `d2l.CHATML_V1`, `d2l.render_chat`, `d2l.sft_loss`, `d2l.pack_examples`, `d2l.block_causal_mask`, `d2l.completion_logprobs`, `d2l.sft_collate`, `d2l.sft_train` (no trainer class; a `loss_fn(model, batch, num_items)` hook that 9.1 fills with a distillation loss). 7.3: `d2l.ngram_contamination`, `d2l.llm_rating`, `d2l.select_diverse`, `d2l.budget_subset`, `d2l.length_matched_sample`, `d2l.magpie_sample`. 7.4: `d2l.LoRALinear` (reserved name), `d2l.add_lora` (alias `d2l.apply_lora`), `d2l.LORA_TARGETS`, `d2l.lora_param_groups`, `d2l.merge_lora`, `d2l.unmerge_lora`, `d2l.lora_state_dict`, `d2l.load_lora_state_dict`, `d2l.lora_disabled`, and from the merged variants `d2l.pissa_init`, `d2l.DoRALinear`, `d2l.peft_param_table`. 7.5: `d2l.quantize_blockwise`, `d2l.quantize_nf4`, `d2l.dequantize` (reserved names), `d2l.QTensor`, `d2l.NF4_CODEBOOK`, `d2l.quantize_codebook`, `d2l.QuantLinear`, `d2l.quantize_model`, `d2l.loftq_init`, `d2l.quant_error_report`. 7.6: `d2l.fixed_batches`, `d2l.copy_lora_weights`, `d2l.compare_loss_traces`, `d2l.defaults_table`, `d2l.throughput`, `d2l.min_gpus`, `d2l.train_flops`, `d2l.fsdp_comm_time`, `d2l.parse_launch_logs`. 7.7: `d2l.task_vector`, `d2l.merge_task_arithmetic`, `d2l.merge_ties`, `d2l.dare`, `d2l.slerp`, `d2l.merge_slerp`, `d2l.compose_lora`, `d2l.interference_stats`. Imported: `d2l.chunked_lm_loss` (4.1), `d2l.flops_per_token` and `d2l.mfu` (4.2), `d2l.fake_quant_fp4` (4.3), `d2l.near_dedup` (3.3), `d2l.launch` (6.1), `d2l.fsdp_wrap` and `d2l.fsdp_train_step` (6.2), `d2l.chip_specs` (5.1), `d2l.safetensors_header` (1.1).
-- *Committed artifacts (`DATA_HUB`).* `lm-ch07-banking77-runs` (7.1); `lm-ch07-sft-fixtures`, `lm-sft-mix-v0`, `lm-sft-qwen3-0p6b` (7.2; the checkpoint Chapter 8 and A7 consume); `lm-ch07-instr-pool`, `lm-ch07-decontam-report`, `lm-ch07-magpie-qwen3-1p7b`, `lm-sft-mix-v1`, `lm-sft-qwen3-0p6b-v1` (7.3); `lm-ch07-lora-sweeps`, `lm-lora-r1-demo` (7.4; the latter is the input of 13.9 (serving many adapters)); `lm-ch07-quant-errors`, `lm-ch07-qlora-runs` (7.5); `lm-ch07-toolchain-configs`, `lm-ch07-toolchain-logs`, `lm-ch07-fsdp-27b-logs`, `lm-ch07-fsdp-ledger` (7.6, the last two from the T3 job); `lm-ch07-merge-adapters`, `lm-ch07-merge-evals` (7.7). The contract delivered to Chapter 8 (blueprint ch07 "Contract") is binding: the template, the special tokens, the mask, the `lm-sft-mix-v1` JSONL with `train`, `val` (2,000 conversations) and a disjoint `prompt_pool` of at least 20,000 first-turn prompts with reference answers, the checkpoint layout (bf16 safetensors in `Qwen3ForCausalLM` layout, merged if LoRA was used, with the template, `train_config.yaml`, `train_log.jsonl` and `eval.json` carrying per-item retention arrays), and the six utilities Chapter 8 imports. Chapter 8 must not assume reasoning, tool use, packing or LoRA.
-- *Assignment.* The chapter hosts A7 part 1 (`sec_lm_a7_sft`, T1, 8 to 12 student hours) at the end of 7.2: `render_chat` against 14 golden fixtures, the prefix invariant on 200 validation conversations, mask coverage by count, loss normalization under accumulation within `1e-6`, packing equivalence within `1e-4` with the unmasked leak detected above `1e-2`, a validation-loss band around the median of three staff runs (never narrower than 0.05 nats), an end-of-turn rate of at least 98% on 500 greedy completions, retention within the paired-bootstrap half-width, and a checkpoint that loads with `d2l.load_hf`. The token budget (default 8M supervised tokens, calibrated to 15 minutes) is the lever; a 2M-token fast path is allowed with a wider band.
-- *Compute.* T1 is one 16 GB GPU at 15 GiB: a 0.6B model at 16 bytes per parameter is 9.5 GB before activations, so full fine-tuning at T1 uses sequence 512, micro-batch 4, fp32 master weights and activation checkpointing, or the 8-bit AdamW arm; LoRA notebooks fit with a bf16 base and fp32 adapters. T2 (7.1) is one A100 40 GB (about 38 GiB usable): 1.7B full fine-tuning needs 27.5 GB static, which leaves 13.3 GB, so the loss is chunked and the micro-batch is 32 rows of 128 tokens. T3 (7.6) is one 8x A100 40 GB node, run once per release. The book environment is `torch==2.15.0` on Python 3.12 with PEFT and TRL pinned together (decided 2026-10-29); Unsloth and Axolotl cap `torch` below 2.15 and torchtune pins `torchdata`, so those toolchains run from committed scripts in their own environments and are read from logs. `flash-attn` wheels may be missing for the pin; SDPA with explicit masks, then FlexAttention, are the fallbacks.
-- *Cross-chapter consistency.* `d2l.chunked_lm_loss` is 4.1's and is imported, never redefined; `d2l.sft_loss` divides by the supervised-token count of the whole effective batch, computed before the first backward pass and all-reduced under DDP; the LoRA default scaling is $\alpha / r$ (PEFT's; decided 2026-10-29) with `rslora=True` as the option; the `QTensor` layout (codes packed along `in_features`, even element in the high nibble, one scale per block of 64 along the last axis) is the contract Chapters 11 and 12 read; the retention suite's task ids come from `d2l.EVAL_TASKS`; `d2l.paired_bootstrap` returns a `BootstrapResult` (`.mean`, `.ci`).
-**Teaching sources:**
-- [LoRA Without Regret](https://thinkingmachines.ai/blog/lora/) (Thinking Machines): the experimental protocol for LoRA against full fine-tuning (all layers including the MLP, the learning-rate ratio, capacity limits on large datasets, low rank sufficing for RL); 7.4's sweep design treats its numbers as hypotheses on the book's model and data.
-- [Practical Tips for Finetuning LLMs Using LoRA](https://magazine.sebastianraschka.com/p/practical-tips-for-finetuning-llms) (Sebastian Raschka): rank and alpha experiments with seed-variance caveats; 7.4's exercises.
-- [Hugging Face smol course](https://huggingface.co/learn/smol-course/en/unit0/1): the gentlest SFT and LoRA path in TRL for readers who need a library-first on-ramp (7.2, 7.6).
-- [PEFT documentation](https://huggingface.co/docs/peft/index), its [LoRA guide](https://huggingface.co/docs/peft/developer_guides/lora) and [quantization guide](https://huggingface.co/docs/peft/developer_guides/quantization): the configuration reference and oracle for 7.4 to 7.6.
-- [FSDP-QLoRA](https://www.answer.ai/posts/2024-03-06-fsdp-qlora.html) (Answer.AI): the engineering account of making quantized frozen weights shard; 7.6 and the memory story of 7.5.
-- [Hugging Face chat templating](https://huggingface.co/docs/transformers/chat_templating) and the [alignment handbook](https://github.com/huggingface/alignment-handbook): the serialization contract of 7.2 and recipes as configuration files for 7.6.
-- [Making LLMs even more accessible with bitsandbytes, 4-bit quantization and QLoRA](https://huggingface.co/blog/4bit-transformers-bitsandbytes): the practitioner's account of NF4 and double quantization for 7.5.
-- [torchtune](https://github.com/pytorch/torchtune): readable single-device and distributed recipes; its README states it is no longer actively maintained (checked 2026-10-28), so it is cited as a frozen, pinned reference.
-- [Tinker](https://thinkingmachines.ai/tinker/) (Thinking Machines): a hosted trainer for models larger than a node, cited in 7.6 and not run.
-- [Stanford CS336](https://cs336.stanford.edu/) with [assignment 5](https://github.com/stanford-cs336/assignment5-alignment), [CS224N Winter 2026](https://web.stanford.edu/class/cs224n/) and [CMU 11-711 Spring 2026](https://cmu-l3.github.io/anlp-spring2026): the SFT assignment pattern and the fine-tuning and PEFT lectures this chapter serves.
-**Further Reading:** none.
--->
+Running examples use the Qwen3 dense ladder through `d2l.load_hf`: Qwen3-0.6B-Base for every T1 notebook, Qwen3-1.7B-Base for the comparison at T2 in [Section 24.1](#sec_lm_full_finetuning) and in [Section 24.5](#sec_lm_qlora), Qwen3-8B-Base for the QLoRA headline within 15 GiB, and Qwen3.8-27B on a node of eight 40 GB GPUs for [Section 24.6](#sec_lm_ft_multi_gpu), with Qwen3-32B as the dense fallback. The book's own checkpoint `d2l.load_qwen3` and the reference model `d2l.load_reference_model` are the non-Qwen oracles, and every notebook commits its logs, adapters and queries to `DATA_HUB` so the analysis cells run without a GPU.
 
 ## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
 
@@ -62,14 +33,14 @@ has no notebook of further reading.
 
 **Templates, data and recipes**
 
-- The [Hugging Face smol course](https://huggingface.co/learn/smol-course/en/unit0/1) is the gentlest SFT and LoRA path in TRL for a library-first reader; read it beside [Full Fine-Tuning](#sec_lm_full_finetuning) and [Supervised Instruction Tuning](#sec_lm_sft).
-- [Hugging Face chat templating](https://huggingface.co/docs/transformers/chat_templating) documents the serialization contract of [Supervised Instruction Tuning](#sec_lm_sft), and the [alignment handbook](https://github.com/huggingface/alignment-handbook) shows recipes as configuration files for [Fine-Tuning at Scale and Toolchains](#sec_lm_ft_multi_gpu).
+- The [Hugging Face smol course](https://huggingface.co/learn/smol-course/en/unit0/1) is the gentlest SFT and LoRA path in TRL for a library-first reader; read it beside [Section 24.1](#sec_lm_full_finetuning) and [Section 24.2](#sec_lm_sft).
+- [Hugging Face chat templating](https://huggingface.co/docs/transformers/chat_templating) documents the serialization contract of [Section 24.2](#sec_lm_sft), and the [alignment handbook](https://github.com/huggingface/alignment-handbook) shows recipes as configuration files for [Section 24.6](#sec_lm_ft_multi_gpu).
 
 **Adapters and quantized fine-tuning**
 
-- The [PEFT documentation](https://huggingface.co/docs/peft/index), its [LoRA guide](https://huggingface.co/docs/peft/developer_guides/lora) and its [quantization guide](https://huggingface.co/docs/peft/developer_guides/quantization) are the configuration reference and oracle for [Low-Rank Adaptation](#sec_lm_lora) through [Fine-Tuning at Scale and Toolchains](#sec_lm_ft_multi_gpu).
-- [LoRA Without Regret](https://thinkingmachines.ai/blog/lora/) gives the experimental protocol for comparing adapters with full fine-tuning, and [Practical Tips for Finetuning LLMs Using LoRA](https://magazine.sebastianraschka.com/p/practical-tips-for-finetuning-llms) gives rank, alpha and seed-variance experiments; both accompany [Low-Rank Adaptation](#sec_lm_lora).
-- [Making LLMs even more accessible with bitsandbytes, 4-bit quantization and QLoRA](https://huggingface.co/blog/4bit-transformers-bitsandbytes) is the practitioner's account of NF4 and double quantization, and [FSDP-QLoRA](https://www.answer.ai/posts/2024-03-06-fsdp-qlora.html) the engineering account of sharding quantized frozen weights; read them with [Quantized Fine-Tuning](#sec_lm_qlora) and [Fine-Tuning at Scale and Toolchains](#sec_lm_ft_multi_gpu).
+- The [PEFT documentation](https://huggingface.co/docs/peft/index), its [LoRA guide](https://huggingface.co/docs/peft/developer_guides/lora) and its [quantization guide](https://huggingface.co/docs/peft/developer_guides/quantization) are the configuration reference and oracle for [Section 24.4](#sec_lm_lora) through [Section 24.6](#sec_lm_ft_multi_gpu).
+- [LoRA Without Regret](https://thinkingmachines.ai/blog/lora/) gives the experimental protocol for comparing adapters with full fine-tuning, and [Practical Tips for Finetuning LLMs Using LoRA](https://magazine.sebastianraschka.com/p/practical-tips-for-finetuning-llms) gives rank, alpha and seed-variance experiments; both accompany [Section 24.4](#sec_lm_lora).
+- [Making LLMs even more accessible with bitsandbytes, 4-bit quantization and QLoRA](https://huggingface.co/blog/4bit-transformers-bitsandbytes) is the practitioner's account of NF4 and double quantization, and [FSDP-QLoRA](https://www.answer.ai/posts/2024-03-06-fsdp-qlora.html) the engineering account of sharding quantized frozen weights; read them with [Section 24.5](#sec_lm_qlora) and [Section 24.6](#sec_lm_ft_multi_gpu).
 - [torchtune](https://github.com/pytorch/torchtune) offers readable single-device and distributed recipes as a frozen, pinned reference; [Tinker](https://thinkingmachines.ai/tinker/) is a hosted trainer for models larger than a node, cited and not run.
 
 ## Full Fine-Tuning <a id="sec_lm_full_finetuning" name="sec_lm_full_finetuning"></a>
@@ -87,7 +58,7 @@ the only costs. A model that moves every weight also forgets some of what it
 knew, and the forgetting can be measured on the same suite that measured the
 base model. This section builds the ledger that predicts memory before a run,
 measures both costs against unfreezing depth, and leaves the question of
-whether every weight must move at all to the low-rank adapters of 7.4.
+whether every weight must move at all to the low-rank adapters of [Section 24.4](#sec_lm_lora).
 
 ### Unfreezing Depth and Layer-Wise Learning Rates <a id="ft-unfreezing" name="ft-unfreezing"></a>
 
@@ -176,11 +147,13 @@ chapter are the rows of the table below.
 |---|---|---|---|---|---|
 | fp32 | 4 | 4 | 0 | 8 | 16 |
 | bf16 weights, fp32 master | 2 | 2 | 4 | 8 | 16 |
-| bf16 weights, fp32 master and fp32 gradient accumulator | 2 | 2 | 4 | 8 | 20 |
+| bf16 weights, fp32 master and fp32 gradient accumulator | 2 | 6 | 4 | 8 | 20 |
 | pure bf16 | 2 | 2 | 0 | 4 | 8 |
 | bf16 weights, fp32 master, 8-bit optimizer | 2 | 2 | 4 | 2 | 10 |
 
-The fp32 row is the classic ledger of [Memory and Precision](19_chapter_computational-performance.md#sec_memory_precision);
+The gradient-accumulator row keeps the bf16 gradient (2 bytes) and an fp32 accumulator (4 bytes), so $b\_g = 6$ for that row and the columns sum to its 20 bytes.
+
+The fp32 row is the classic ledger of [Section 13.4](19_chapter_computational-performance.md#sec_memory_precision);
 the bf16 rows are the ones that fit a smaller card. Qwen3-1.7B's
 $1{,}720{,}574{,}976$ parameters at 16 bytes are 27.5 GB before any activation,
 which leaves about 13 GB of a 40 GB card for activations and for the logits
@@ -189,7 +162,7 @@ Qwen3-8B's $8{,}190{,}735{,}360$ parameters are 131 GB and fit no single card.
 The 8-bit AdamW arm of `bitsandbytes.optim.AdamW8bit` lowers the two moments to
 two bytes in total, about 10 bytes per parameter, and brings 1.7B to 17.2 GB.
 The `d2l.ft_memory` function returns the ledger for any shape and scheme, with
-arguments for sharding and quantization reserved for 6.2 and 7.5 and with its
+arguments for sharding and quantization reserved for [Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp) and [Section 24.5](#sec_lm_qlora) and with its
 defaults unchanged.
 
 The logits term is often the term that surprises a reader. For a micro-batch of
@@ -231,7 +204,7 @@ shows stochastic rounding's mean matching $\Delta$.
 ### Forgetting and Retention <a id="ft-forgetting" name="ft-forgetting"></a>
 
 Fine-tuning is not free even when it fits. The model came with capabilities
-measured in [Evaluation Suites, Judges and Error Bars](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites);
+measured in [Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites);
 replacing part of its weights on one task can lower its score on the evaluation
 suite. The notebook measures a retention delta: the base model's suite score
 minus the fine-tuned model's, paired over the same evaluation items with a
@@ -240,7 +213,7 @@ zero is reported as no change, not as a small loss. The expectation is that
 unfreezing more blocks moves the model further from the base, so forgetting
 grows with the trainable fraction while task accuracy grows with it too; the
 experiment measures where the two curves cross. Replaying the base model's own
-text beside the task data is the standard remedy, and 7.7 measures how much
+text beside the task data is the standard remedy, and [Section 24.7](#sec_lm_merging) measures how much
 replay restores the suite at what cost in task accuracy.
 
 ### What the Notebook Measures <a id="ft-notebook" name="ft-notebook"></a>
@@ -308,7 +281,7 @@ chosen on the test split.
   $\eta = 10^{-5}$ cannot move weights above about $2.6 \times 10^{-3}$; the
   fp32 master copy or stochastic rounding removes the threshold.
 - Forgetting is the paired retention delta on the evaluation suite; it grows
-  with the trainable fraction, and replay is the remedy measured in 7.7.
+  with the trainable fraction, and replay is the remedy measured in [Section 24.7](#sec_lm_merging).
 - The notebook verifies the ledger within 3%, the chunked loss, pooling masks,
   freezing names and the `Trainer` alignment, and tests accuracy, memory and
   retention over unfreezing depth and data size.
@@ -336,7 +309,7 @@ chosen on the test split.
 1. **(open) The replay fraction.** Find the fraction of replay text that
    restores the evaluation suite to within its interval of the base model at
    the top-4 depth, and the task accuracy that fraction costs; this is the
-   bridge to [Merging and Retaining Capabilities](#sec_lm_merging).
+   bridge to [Section 24.7](#sec_lm_merging).
 
 ## Supervised Instruction Tuning <a id="sec_lm_sft" name="sec_lm_sft"></a>
 
@@ -350,11 +323,11 @@ training prefix of turn two is exactly the inference prompt of turn two. The
 question this section answers is how a conversation becomes a training example
 whose training prefix equals its inference prompt token for token; the question
 of where good conversations come from is left to
-[Instruction Data](#sec_lm_instruction_data).
+[Section 24.3](#sec_lm_instruction_data).
 
 ### The Template as Part of the Model <a id="sft-template" name="sft-template"></a>
 
-The part's serializer is `d2l_chatml_v1` and the function `d2l.render_chat`,
+The part's serializer is `d2l.CHATML_V1` and the function `d2l.render_chat`,
 which is the only place a conversation becomes token ids; the library's
 `apply_chat_template` is used only as a cross-check and never inside the
 training path. Each message is rendered as
@@ -458,7 +431,7 @@ are packed into one row. `d2l.pack_examples` places conversations, longest
 first when using best-fit-decreasing, into a row of fixed length;
 `d2l.block_causal_mask` builds the attention mask that allows attention within
 a conversation only and blocks it across conversation boundaries. The
-conventions are those of 4.1: document ids and position ids, with the mask
+conventions are those of [Section 21.1](24_chapter_lm-04-pretraining.md#sec_lm_data_path): document ids and position ids, with the mask
 computed from the document id rather than by resetting the cache by hand. With
 rotary positions, resetting positions per document is not needed for exactness:
 the attention scores depend on position differences within a document, so a
@@ -531,7 +504,7 @@ allowed with a wider band.
 
 ### Summary <a id="summary-2" name="summary-2"></a>
 
-- `d2l_chatml_v1` and `d2l.render_chat` are the only serializer: roles as
+- `d2l.CHATML_V1` and `d2l.render_chat` are the only serializer: roles as
   `<|im_start|>{role}\n{content}<|im_end|>\n`, generation prompt
   `<|im_start|>assistant\n`, no think block; `<|im_end|>` (151645) is
   end-of-turn, `<|endoftext|>` (151643) padding and packing, and the stop ids
@@ -666,8 +639,7 @@ With $L = 60$ and $n = 8$, the expectation is $22.8$ survivors at $\rho = 0.9$
 (certain detection), $3.05$ at $\rho = 0.7$ and $0.21$ at $\rho = 0.5$ (about
 19% detection). The notebook checks the curve by token-dropout paraphrases of
 1,000 GSM8K training questions, within a few percentage points at
-$\rho \le 0.7$, and measures false positives on the Chapter 1 development
-split. An $n$-gram filter is a useful door, not a guarantee against
+$\rho \le 0.7$, and measures false positives on the development split of [Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites). An $n$-gram filter is a useful door, not a guarantee against
 paraphrase; the funnel figure shows what each stage removes.
 
 <!-- Figure slot: fig_lm_ngram_detect: detection probability against preservation rate. -->
@@ -679,7 +651,7 @@ template and the user header, and let the generator continue. The generator
 writes a plausible user instruction and then its answer; `d2l.magpie_sample`
 collects pairs this way from Qwen3-1.7B, and every pair is decontaminated like
 the human data. Training on a model's own outputs narrows the distribution —
-the collapse of 3.5 — so generated data is an optional arm M here, not the
+the collapse of [Section 20.5](24_chapter_lm-03-data.md#sec_lm_synthetic_data) — so generated data is an optional arm M here, not the
 pool, and the generator's revision and sampling parameters are stored with the
 rows. The style and errors of Qwen3-1.7B are what Magpie transfers; the
 evaluation must show whether they help on instruction following, and the judge
@@ -689,7 +661,7 @@ that helps decide is not the generator.
 
 The notebook asks whether, at an equal supervised-token budget, a curated
 5,000-example subset beats a random one, and how much of the gap length
-explains. The student is Qwen3-0.6B-Base with the 7.2 recipe; the 80,000
+explains. The student is Qwen3-0.6B-Base with the [Section 24.2](#sec_lm_sft) recipe; the 80,000
 conversation pool comes from smol-smoltalk and is scored offline in a T2
 precompute of at most one hour, committed as `lm-ch07-instr-pool` with the
 quality, complexity and a 256-dimensional embedding per item. The arms are R
@@ -715,7 +687,7 @@ the two, and GSM8K is within noise; the decontamination flag rate is zero on
 every arm. Because the scorer and the judge come from one model family
 (Qwen3.5-2B and Qwen3.8-27B), the conclusions rest on IFEval and GSM8K, and the
 200-pair judged win rate is reported as supporting evidence only. The reused
-pieces are `d2l.near_dedup` (3.3), `d2l.embed_texts` (2.3) or the
+pieces are `d2l.near_dedup` ([Section 20.3](24_chapter_lm-03-data.md#sec_lm_dedup)), `d2l.embed_texts` ([Section 19.3](24_chapter_lm-02-encoders.md#sec_lm_text_embeddings)) or the
 Qwen3-Embedding-0.6B model truncated to 256 dimensions, `d2l.judge_pairwise`
 and `d2l.paired_bootstrap`. The curated mixture at the A7 budget becomes
 `lm-sft-mix-v1`, with its `val` and `prompt_pool` splits re-screened for
@@ -774,7 +746,7 @@ and the judge is Qwen3.8-27B in RedHat's W4A16 build on one whole 24 GB card.
 
 ## Low-Rank Adaptation <a id="sec_lm_lora" name="sec_lm_lora"></a>
 
-Take one weight delta from the full fine-tuning of 7.1 and look at its singular
+Take one weight delta from the full fine-tuning of [Section 24.1](#sec_lm_full_finetuning) and look at its singular
 values: they fall off within a few dozen directions, so the update could be
 written as two thin factors. That is the low-rank update of
 [Low-Rank Updates](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-low-rank-updates),
@@ -785,7 +757,7 @@ shows the output is unchanged, trains it for a hundred steps, and merges the
 factors back into the weight exactly. The questions are how many of the
 weights need to move, how the two factors should be scaled and trained, and
 what to do when even the frozen weights do not fit — the last answered by
-[Quantized Fine-Tuning](#sec_lm_qlora).
+[Section 24.5](#sec_lm_qlora).
 
 ### The Low-Rank Layer <a id="lora-layer" name="lora-layer"></a>
 
@@ -804,7 +776,7 @@ same product, restoring the original weight to within four ulp and bit-exactly
 when the original was kept; `merged_weight` returns the merged tensor for a
 quantized base without mutating the checkpoint. `d2l.lora_disabled` is a
 context manager that switches every adapter off for a forward pass, which is
-the reference policy of Chapter 8 at no extra memory: the reference is the same
+the reference policy of [Chapter 25](24_chapter_lm-08-rl.md#chap_lm_rl) at no extra memory: the reference is the same
 weights with the adapters turned off, not a second copy of the model. The
 state dict stores $A$, $B$, the rank, the alpha, the scaling rule and the
 target names, and round-trips.
@@ -865,7 +837,7 @@ notebook tests with the ratio {1, 16} at rank 16.
 
 Merging is exact in real arithmetic and lossy in bf16. The absorbed delta is
 lost when it falls below half an ulp of the base weight, the same threshold as
-in 7.1; a delta that is small relative to the large weights of a projection can
+in [Section 24.1](#sec_lm_full_finetuning); a delta that is small relative to the large weights of a projection can
 therefore vanish if the sum is computed and rounded in bf16. Merge in fp32 and
 cast once, or serve unmerged, and check both paths in `eval()`: with dropout
 above zero the merged and unmerged outputs agree only in evaluation mode. The
@@ -929,7 +901,7 @@ adapter agrees within bf16 tolerance with argmax above 99.9%; the state dict
 round-trips; and `lora_disabled` reproduces the base logits exactly.
 
 The claims that survive the noise are four: attention plus MLP at rank 8
-lands inside 7.1's interval; attention-only underperforms at matched
+lands inside the interval of [Section 24.1](#sec_lm_full_finetuning); attention-only underperforms at matched
 parameters; under $\alpha / r$ the best learning rate varies by less than a
 factor of two across ranks and the first 50 steps nearly coincide; and at the
 fixed rate $\alpha / r$ stops improving as rank grows while $\alpha / \sqrt{r}$
@@ -939,7 +911,7 @@ deviation, and the notebook prints "agrees" or "disagrees" against each
 source's claim. The reused pieces are `d2l.sft_train`, `d2l.render_chat`,
 `d2l.ft_memory` (which gains `lora_r` and `lora_targets`) and
 `d2l.load_qwen3`. A 150-step rank-8 adapter on the book's checkpoint is
-committed as `lm-lora-r1-demo` for 13.9 (serving many adapters). The T1 slot
+committed as `lm-lora-r1-demo` for [Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving) (Serving Many Adapters). The T1 slot
 allows at most 12 GiB; a bf16 base with fp32 adapters pays for casts, and bf16
 adapters with an fp32 master are not recommended.
 
@@ -998,7 +970,7 @@ adapters with an fp32 master are not recommended.
 ## Quantized Fine-Tuning <a id="sec_lm_qlora" name="sec_lm_qlora"></a>
 
 Qwen3-8B in bf16 is 16.4 GB of weights, more than a 15 GiB slot before a
-single activation, and under [Low-Rank Adaptation](#sec_lm_lora) those weights
+single activation, and under [Section 24.4](#sec_lm_lora) those weights
 never change: only the adapters train. Quantized fine-tuning stores those
 frozen weights at a few bits each and keeps the adapters in sixteen. The
 opening cell quantizes one projection to 16 levels, prints the error, and shows
@@ -1132,7 +1104,7 @@ checkpointing, micro-batch 1 to 2, sequence length 512 to 1,024, a paged 8-bit
 AdamW, at most 100 steps, and both `max_memory_allocated` and
 `max_memory_reserved` recorded. The comparison trains Qwen3-1.7B-Base for about
 180 steps of 8,000 tokens with identical data order and seeds {0, 1, 2}, at the
-learning rate chosen in 7.4: bf16 LoRA, QLoRA NF4 with double quantization, the
+learning rate chosen in [Section 24.4](#sec_lm_lora): bf16 LoRA, QLoRA NF4 with double quantization, the
 same with LoftQ for five iterations, and QLoRA with an int4 absmax grid at
 block 64.
 
@@ -1156,11 +1128,11 @@ equal storage, with the loss gap following in direction; and LoftQ reduces the
 step-0 loss gap, with a smaller or no advantage at the end. The reused pieces
 are `d2l.LoRALinear` (`merged_weight` for the quantized base), `d2l.add_lora`,
 `d2l.sft_train`, `d2l.ft_memory` (which gains `quant`), `d2l.fake_quant_fp4`
-from 4.3 for the MXFP4-like row of the storage table, and `d2l.Benchmark` with
+from [Section 21.3](24_chapter_lm-04-pretraining.md#sec_lm_low_precision) for the MXFP4-like row of the storage table, and `d2l.Benchmark` with
 `d2l.chip_specs` for the dequantization-cost cell. If no bitsandbytes wheel
 resolves against the pinned torch, the oracle and the paged-optimizer demo are
 skipped and torchao stays as the oracle. The layout of `QTensor` is the
-contract that Chapters 11 and 12 read; a chapter needing another nibble order
+contract that [Chapter 28](24_chapter_lm-11-compression.md#chap_lm_compression) and [Chapter 29](24_chapter_lm-12-inference.md#chap_lm_inference) read; a chapter needing another nibble order
 repacks with a documented function rather than changing the layout here.
 
 <!-- Figure slot: fig_lm_nf4_entropy: NF4's 16 levels beside the Lloyd-Max and int4 grids over a Gaussian. -->
@@ -1219,11 +1191,10 @@ repacks with a documented function rather than changing the layout here.
 
 A 27B model is 54 GB of bf16 weights. Sharded over eight 40 GB cards, LoRA
 fits with room to spare and full fine-tuning does not fit at all, and a ledger
-says so before any GPU is rented. The reader derived ZeRO-3's bytes per rank in
-advanced data parallel training and ran FSDP in
-[Sharded Data Parallelism at Scale](24_chapter_lm-06-parallelism.md#sec_lm_fsdp);
+says so before any GPU is rented. The reader derived ZeRO-3's bytes per rank in [Section 13.7](19_chapter_computational-performance.md#sec_sharding) and ran FSDP in
+[Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp);
 here the state being sharded is the frozen weights, the quantized codes of
-[Quantized Fine-Tuning](#sec_lm_qlora) and the adapters, not a dense training
+[Section 24.5](#sec_lm_qlora) and the adapters, not a dense training
 state. The closing question is what changes when the model fits no node, which
 the same ledger answers for a mixture of experts.
 
@@ -1313,7 +1284,7 @@ fine-tuning with checkpointing within 5% of `FlopCounterMode` on one layer.
 
 When the model fits no node, the same ledger is read from a released
 configuration. Qwen3.5-397B-A17B is analogous to the mixture of
-[Expert Parallelism](24_chapter_lm-06-parallelism.md#sec_lm_expert_parallel):
+[Section 23.6](24_chapter_lm-06-parallelism.md#sec_lm_expert_parallel):
 attention, shared experts and routed experts are the three groups that could
 carry adapters. Adapters on the attention and shared experts are sharded over
 FSDP ranks, but adapters on the routed experts multiply adapter memory by the
@@ -1329,7 +1300,7 @@ request (no weights are downloaded; about 403B parameters; Apache-2.0), groups
 it by module and sums the element counts, and evaluates LoRA on attention only,
 on attention plus shared experts, and on every expert, each in bf16 and NF4.
 `d2l.min_gpus` gives the 40 GB cards needed for each, and `d2l.fsdp_comm_time`
-with 6.6's dispatch model gives the per-step communication. The result is a
+with the dispatch model of [Section 23.6](24_chapter_lm-06-parallelism.md#sec_lm_expert_parallel) gives the per-step communication. The result is a
 table, not a run.
 
 ### What the Notebook Measures <a id="ft-scale-notebook" name="ft-scale-notebook"></a>
@@ -1348,7 +1319,7 @@ A3, Qwen3-8B-Base full fine-tuning with fp32 sharded parameters, 40 steps each
 kernel tier and a rank-0 memory snapshot recorded first. The fallback model is
 Qwen3-32B with its own ledger. The T1 reduction runs one-rank FSDP2 on
 `Qwen/Qwen3.5-0.8B-Base` with LoRA and QLoRA against the plain loop, plus the
-toolchain cells: the 7.4 recipe in PEFT with TRL (defaults, then aligned) and
+toolchain cells: the [Section 24.4](#sec_lm_lora) recipe in PEFT with TRL (defaults, then aligned) and
 in torchtune from its committed log, 20 steps each, and the ablation ladder on
 PEFT with TRL (SDPA against flash attention, Liger kernels, packing,
 checkpointing, `torch.compile`). The T2 pair checks two-rank correctness and
@@ -1392,11 +1363,11 @@ logits returning if the loss is not chunked; mixed dtypes in one FSDP unit,
 which the shard-safe view exists for; comparing arms with different masks or
 batches; one `nvidia-smi` reading instead of `max_memory_allocated`, the
 snapshot and the topology; and merging a 27B LoRA, which needs about 54 GB of
-host RAM out of band. The reused pieces are `d2l.launch` (6.1),
-`d2l.fsdp_wrap` and `d2l.fsdp_train_step` (6.2), `d2l.flops_per_token` and
-`d2l.mfu` (4.2, with MFU labelled "matmul-only" because the delta-rule kernels
-are invisible to the FLOP counter), `d2l.chip_specs` (5.1) and
-`d2l.safetensors_header` (1.1).
+host RAM out of band. The reused pieces are `d2l.launch` ([Section 23.1](24_chapter_lm-06-parallelism.md#sec_lm_multinode_jobs)),
+`d2l.fsdp_wrap` and `d2l.fsdp_train_step` ([Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp)), `d2l.flops_per_token` and
+`d2l.mfu` ([Section 21.2](24_chapter_lm-04-pretraining.md#sec_lm_reference_model), with MFU labelled "matmul-only" because the delta-rule kernels
+are invisible to the FLOP counter), `d2l.chip_specs` ([Section 22.1](24_chapter_lm-05-hardware.md#sec_lm_accelerator_design)) and
+`d2l.safetensors_header` ([Section 18.1](24_chapter_lm-01-pretrained.md#sec_lm_hf_models)).
 
 <!-- Figure slot: fig_lm_ft_fsdp_memory: predicted against measured peak memory per GPU for the three arms and the fallback model, with the 40 GB line. -->
 <!-- Figure slot: fig_lm_ft_fsdp_timeline: one step's compute and NCCL spans for A1 and A2 from the profiler. -->
@@ -1484,7 +1455,7 @@ initializations and plots the loss along the interpolation between them, where
 a loss barrier appears on the path between unrelated models and not between
 fine-tunes of one base. Second, the merge must be done in fp32 and cast once:
 merging in bf16 loses small deltas below half an ulp of the base weight, as in
-7.1. And averaging LoRA factors separately is not a merge of their products:
+[Section 24.1](#sec_lm_full_finetuning). And averaging LoRA factors separately is not a merge of their products:
 the exact operations are to merge the products or to concatenate the factors.
 Choosing $\lambda = 1/k$ out of habit is also wrong for task arithmetic, since
 the vectors add rather than average.
@@ -1546,7 +1517,7 @@ of the deltas. Averaging $A$ and $B$ separately is not exact, and
 `add_weighted_adapter` with `combination_type='cat'` agrees to $10^{-5}$ in
 fp32, while averaging factors does not represent the sum of the products.
 Merging into a quantized base is lossy, as
-[Quantized Fine-Tuning](#sec_lm_qlora) showed: merge in bf16 first.
+[Section 24.5](#sec_lm_qlora) showed: merge in bf16 first.
 
 ### What the Notebook Measures <a id="merge-notebook" name="merge-notebook"></a>
 
@@ -1582,7 +1553,7 @@ so the committed T2 evaluation cache is the fallback for finer claims. The SQL
 split shares schemas across train and test, and that caveat is printed; if the
 mathematics and SQL adapters interfere too little for TIES and DARE to show a
 gain, the notebook says so and keeps the interference diagnostics. The reused
-pieces are `d2l.lora_state_dict` and `d2l.merge_lora` (7.4),
+pieces are `d2l.lora_state_dict` and `d2l.merge_lora` ([Section 24.4](#sec_lm_lora)),
 `d2l.score_choices`, `d2l.EvalSuite`, `d2l.paired_bootstrap` and
 `d2l.load_reference_model` for the ancestry demo; the exercise uses
 `d2l.book_corpus`, `d2l.book_qa`, `d2l.BookRetriever` and `d2l.rag_judge`.
