@@ -557,39 +557,1326 @@ appends one `d2l.compression_row` to `data/compression_report.jsonl`.
 
 ## Reconstruction-Based Quantization <a id="sec_lm_gptq" name="sec_lm_gptq"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "11.3 Reconstruction-Based Quantization · T1").
-Blueprint: docs/llm/blueprints/ch11_compression.md section 11.3.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+In [Activation Outliers and Equivalent Rescaling](#sec_lm_outliers) a calibrated
+grid and a per-channel rescaling made eight-bit activations work, and the
+four-bit weights that came out were no better than rounding each weight to its
+nearest grid point. Round-to-nearest is a per-coordinate rule: it decides each
+weight from that weight alone, as if the $d\_{\text{in}}$ inputs of a linear
+layer entered the output one at a time. They do not. A layer's output is
+$Y = XW^\top$, so an error $\delta$ in one output row changes the output by
+$X\delta$, and that change's squared norm is weighted by the input covariance
+$H = X^\top X$. An error in a channel whose inputs are large or correlated
+costs more than its magnitude alone says, and a rounding error placed in one
+coordinate can be cancelled by small moves in coordinates that have not been
+rounded yet. The reader already knows that round-to-nearest at three bits is
+much worse than at four; the question here is how much of the loss a
+coordinated rounding recovers, and at what cost in computation and calibration.
 
-**Idea:** Rounding a layer's weights is a least-squares problem whose Hessian is the input covariance, and rounding one column at a time while compensating the rest with that Hessian loses far less than rounding all at once.
-**Opening:** The reader has 11.2's calibrated grids and knows that round-to-nearest at three bits is much worse than at four. The opening cell takes a row of six weights with a known input covariance, rounds it to a 2-bit grid three ways (nearest, one column at a time with compensation, and exhaustive search over all grid points) and prints the three reconstruction losses: the compensated rounding is far below nearest and close to the exhaustive optimum. The question is where the compensation comes from and whether it scales to a 6,144-column layer, and the closing question is whether a better local loss is a better model.
-**Teaches:**
-- The layer-wise objective `‖X Wᵀ − X Ŵᵀ‖²` with `H = XᵀX` shared by every output row, its conditioning (`κ(XᵀX) = κ(X)²`), rank deficiency when calibration tokens are fewer than input channels, and damping as a ridge that pulls the solution toward nearest rounding.
-- The Optimal Brain Surgeon step: fixing one weight to a grid point costs `Δ²/[H_F⁻¹]_qq` and the remaining free weights move along a column of `H_F⁻¹`; the Schur-complement update that removes the fixed index.
-- GPTQ's three changes: a fixed column order so one Cholesky factor of `H⁻¹` supplies every update, lazy block updates that turn rank-one updates into matrix products, and the dampening constant; act-order as the one-difference variant and what it does to kernel layouts.
-- Calibration as part of the method: size, domain and the "true sequential" propagation of quantization through the block; the random-token control.
-- The local loss as a proxy: per-layer loss ratios predict perplexity only loosely; the single-site swap that tests which layers matter.
-**Derivation:** The Optimal Brain Surgeon update from a quadratic with one equality constraint (Lagrangian, closed form), then the GPTQ column sweep: with the columns processed in a fixed order the needed entries of the successive inverses are the rows of one upper Cholesky factor of `H⁻¹`, so a single factorization replaces a sequence of inverses. Smallest case: the 2 by 2 weight row against every grid point, drawn with the loss ellipse of `H`.
-**Notebook:**
-1. The question: how much of the round-to-nearest gap does Hessian compensation recover at four and three bits, and how does the answer depend on calibration? Qwen3-1.7B; the 11.1 calibration array; WikiText-2 and a held-out FineWeb-Edu slice; the 11.1 task suite.
-2. Check against brute force: `d2l.gptq_quantize` against `d2l.brute_force_quantize` on rows of six to eight weights with random positive-definite `H` (the greedy sweep is not optimal; the gap on tiny rows is shown, not hidden).
-3. Quantize the model block by block with Hessians collected from the already-quantized prefix (`d2l.quantize_model_gptq`, order `q,k,v`, `o`, `gate,up`, `down`), at W4 group 128, W3 group 128 and W4 per-channel, with round-to-nearest and AWQ (11.2) as baselines; log per-linear proxy losses for both.
-4. The calibration ablation at W4 group 128: sizes 4 to 512 sequences by three domains (FineWeb-Edu, WikiText-2 train, random tokens); damping 0 to 0.1 at 16 sequences to expose rank deficiency; the eigenvalue spectrum of `H` at two sites.
-5. The sensitivity study: swap one site type at a time from nearest to GPTQ and record the perplexity change.
-6. Claims that survive noise: GPTQ below round-to-nearest at three bits by the paired interval in both calibration draws (seeds 0 and 1); the gain grows as the grid coarsens; more calibration helps and saturates; same-domain calibration helps most and random tokens are worst (directions from the papers; magnitudes measured); the proxy-loss ranking of sites is compared with the single-site swap and reported even if they disagree.
-7. Artifacts: the packed checkpoint `lm-c11-qwen3-1p7b-gptq-w4g128` (reused by 12.1 as a quantized target), the per-layer loss table, rows in the report.
-8. Reused pieces: 11.1's helpers; `d2l.awq_search` (11.2) for the baseline; `d2l.QTensor` (7.5) to wrap codes, scales and zeros so `d2l.dequantize` reproduces the dequantized weight.
-**Figures:** `fig_lm_gptq_toy` (the six-weight row: nearest, compensated and exhaustive points on the loss ellipse of `H` for two coordinates); (plot) proxy-loss ratio GPTQ over nearest by layer and linear type; (plot) perplexity against calibration size by domain with the paired interval against nearest.
-**Restate / forward:** `sec_mdl-numerical-stability-conditioning` (`eq_mdl-opt-kappa-squared`: squaring a matrix squares its condition number, which is why `H` is ill-conditioned and damping is needed); `subsec_mdl-psd` (a positive definite matrix has a Cholesky factorization); `sec_mdl-svd-low-rank` (the rank of `H` is at most the number of calibration tokens). Forward: 11.6.
-**Exercises:** 6 to 8. Check: why every row of a layer shares one Hessian and one Cholesky factor. Check: the maximum rank of `H` for a 6,144-channel input calibrated on 4,096 tokens and what GPTQ does on the null space. Derive: the Schur-complement downdate from the block-inverse formula. Derive: that lazy blocks of size `B` cut the weight-matrix reads from `d_in` to `d_in/B` at unchanged arithmetic and raise the update's arithmetic intensity from about 1 to about `B`. Measure: the proxy-loss ratio against the activation energy `Σ_j H_jj` per layer, with and without act-order. Measure: calibration size in {1, 2, 4, 16} sequences against damping, predicting from the rank argument where damping takes over. Open: calibration for mixture-of-experts layers, where each expert sees a fraction of the tokens (Qwen3-30B-A3B or gpt-oss-20b).
-**Writer notes:** Accumulate `H` in float32 from BF16 inputs with a running normalization (`d2l.accumulate_hessian`); BF16 accumulation overflows or loses the small eigenvalues. Collecting `H` from the unquantized model's activations (`sequential=False`) is a legal variant with a different, usually worse, result; the notebook runs the sequential variant and names the other. Act-order with groups breaks the contiguous-group layout fast kernels expect unless static groups or a `g_idx` are supported; say so where the packed checkpoint is written. Zero "pruned" entries explicitly after a sweep (rounding leaves `1e-18`). The per-column loop is slow in eager PyTorch (6,144 iterations for `down_proj`): lazy blocks of 128 keep it within budget; fall back to `torch.compile` on the inner loop or to the `FAST` flag (first 8 blocks) with the full result committed. The largest Hessian (`down_proj`, 6144 squared, 151 MB in float32) fits; keep it on the host and move it for the Cholesky if 10 GiB is exceeded. Reference implementation and tolerance: brute force on rows of at most eight weights (exact comparison of losses; GPTQ's loss must be at most that of nearest rounding and is allowed to exceed the exhaustive optimum); optionally the IST-DASLab `gptq` reference line by line as the convention oracle (symmetric against asymmetric grids, zero-point rounding, group-scale rule); the published `Qwen/Qwen3-1.7B-GPTQ-Int8` configuration and the `quantization_config` of `RedHatAI/Qwen3.8-27B-INT4` (the part's judge, a shipped W4A16 checkpoint made by llm-compressor's GPTQ after AWQ smoothing: groups of 128, symmetric, static act-order, `lm_head` and embeddings left in 16 bits; read 2026-11-24) are read as text only for the settings table `tab_lm_gptq_defaults`. The WikiText-2 train against test ablation is an in-domain effect, not generalization; say so. Do not re-teach: conditioning, Cholesky, 11.2's rescaling. Library additions: `d2l.accumulate_hessian`, `d2l.gptq_quantize`, `d2l.quantize_model_gptq`, `d2l.obs_step`, `d2l.brute_force_quantize`; artifact `lm-c11-qwen3-1p7b-gptq-w4g128`. Blueprint ch11 11.3 has derivations D1 (OBS) and D2 (the Cholesky sweep) with numbered steps and the check cells, the export signatures, the calibration-ablation design and the exercise sketches. The packed checkpoint (about 1.1 GB) is committed only if the storage budget allows, since 12.1 can regenerate it in under 15 minutes; otherwise the notebook regenerates it.
-**Sources:**
-- Papers: [GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers](https://arxiv.org/abs/2210.17323) (the algorithm: arbitrary order, lazy batch updates, the Cholesky reformulation, and its ablations); [Optimal Brain Compression: A Framework for Accurate Post-Training Quantization and Pruning](https://arxiv.org/abs/2208.11580) (the exact OBS-based quantizer and pruner that GPTQ approximates); [Second order derivatives for network pruning: Optimal Brain Surgeon](https://proceedings.neurips.cc/paper/1992/hash/303ed4c69846ab36c2904d3ba8573050-Abstract.html) (the original update, cited for the derivation); [SparseGPT: Massive Language Models Can Be Accurately Pruned in One-Shot](https://arxiv.org/abs/2301.00774) (the same machinery with a zero grid; 11.6 builds on it).
-- Code and documentation: the [GPTQ reference repository](https://github.com/IST-DASLab/gptq) (Hessian accumulation and the block loop, the line-by-line oracle); [GPTQModel](https://github.com/ModelCloud/GPTQModel) and [llm-compressor](https://github.com/vllm-project/llm-compressor) (production defaults for damping, act-order, static groups and true-sequential quantization).
-- Courses, tutorials and blogs: [MIT 6.5940](https://hanlab.mit.edu/courses/2026-fall-65940) (post-training quantization lectures); [CMU 11-868 LLM Systems](https://llmsystem.github.io/llmsystem2026spring/) (its quantization and GPTQ lecture); Smola, [Efficiency in LLMs](https://alex.smola.org/posts/45-mlss-efficiency/) (weight compression as a reconstruction problem).
--->
+The opening cell of the notebook makes the comparison on a row of six weights
+with a known positive-definite input covariance. It rounds the row to a two-bit
+grid three ways: to the nearest grid point coordinate by coordinate; one
+coordinate at a time, moving the rest to compensate through $H$; and by an
+exhaustive search over all grid points. It prints the three reconstruction
+losses
+$\lVert X(w - \hat{w})^\top\rVert^2 = (w - \hat{w})^\top H (w - \hat{w})$.
+Nearest is far above the other two; the compensated sweep is far below nearest
+and close to the exhaustive optimum without equalling it. The questions of
+this section are where the compensation comes from, whether one Cholesky
+factor makes it affordable for a layer with 6,144 input channels on each of
+28 blocks, and how the calibration that builds $H$ changes the answer. The
+closing question is whether a better local reconstruction loss is a better
+model.
+
+### The Layer-Wise Objective <a id="gptq-objective" name="gptq-objective"></a>
+
+Quantization by reconstruction starts from one linear layer. Fix the layer's
+weights $W \in \mathbb{R}^{d\_{\text{out}} \times d\_{\text{in}}}$, stored as
+`nn.Linear` stores them so that the output is $Y = XW^\top$ for an input matrix
+$X \in \mathbb{R}^{N \times d\_{\text{in}}}$ whose $N$ rows are the inputs at
+$N$ calibration tokens. Write $\hat{W}$ for the quantized weights and
+$w\_o, \hat{w}\_o$ for the $o$-th rows of $W$ and $\hat{W}$. The layer's
+reconstruction loss is the squared Frobenius norm of the output difference:
+
+$$L(\hat{W}) = \lVert XW^\top - X\hat{W}^\top\rVert\_F^2 = \mathrm{tr}\big((W - \hat{W}) H (W - \hat{W})^\top\big) = \sum\_{o=1}^{d\_{\text{out}}} (w\_o - \hat{w}\_o)^\top H (w\_o - \hat{w}\_o),$$
+
+where
+
+$$H = X^\top X = \sum\_{t=1}^{N} x\_t x\_t^\top .$$
+
+The middle expression follows from
+$\lVert X A^\top\rVert\_F^2 = \mathrm{tr}(A X^\top X A^\top)$ for
+$A = W - \hat{W}$, and the last from the rows of $W - \hat{W}$. Two facts are
+in it, and the whole method rests on them.
+
+The first is that **one Hessian is shared by every output row**. $H$ is a
+$d\_{\text{in}} \times d\_{\text{in}}$ matrix that depends only on the
+calibration inputs, not on the output index, and the sum over $o$ separates:
+the choices for row $o$ do not affect the loss of row $o' \neq o$. A layer
+with 6,144 outputs is therefore 6,144 independent copies of the same
+$d\_{\text{in}}$-dimensional quadratic. Each row is quantized on its own; the
+grid scales of a group are fixed from that row's weights; and the Hessian, or
+its inverse, or its Cholesky factor, is computed once for the layer and read
+for every row. This is the first answer to the question of whether the method
+scales: the expensive object does not grow with $d\_{\text{out}}$, and the
+factorization that every row needs is the same one. The exercise asks the
+reader to check that the row separation holds with grouped scales too, and it
+does: a group scale is chosen within one row, so rows never exchange
+information.
+
+The second is that **the off-diagonal entries are the source of the
+correction**. The diagonal entry
+$H\_{jj} = \sum\_t x\_{tj}^2$ is the activation energy of input channel $j$,
+and $H\_{jk} = \sum\_t x\_{tj} x\_{tk}$ is the covariance of the two channels
+over the calibration tokens. If $H$ were diagonal, the loss would decompose as
+$\sum\_j H\_{jj} (w\_j - \hat{w}\_j)^2$ and the best grid point per
+coordinate would be the nearest one: round-to-nearest is exactly optimal when
+the input channels carry no cross-moment. With $H\_{jk} \neq 0$ the loss
+contains the cross term $2 H\_{jk} \delta\_j \delta\_k$. A positive
+$H\_{jk}$ makes errors of the same sign expensive and errors of opposite sign
+cheaper, because the two inputs tend to move together and the output
+projection can let one error cancel the other; a negative $H\_{jk}$ reverses
+the preference. Moving one coordinate's rounding error onto another
+coordinate is the compensation, and $H$'s off-diagonals are where its
+direction comes from. In Qwen3-1.7B the channels of a layer's input are
+strongly correlated at every site the survey of [Section 28.2](#sec_lm_outliers)
+records, so the diagonal approximation behind round-to-nearest is not a
+conservative simplification; it is the approximation to remove.
+
+**Least squares and conditioning.** Minimizing $L$ over an unconstrained
+$\hat{W}$ is an ordinary least-squares problem with design matrix $X$: the
+normal-equation Hessian is $H$, and the quadratic form in $\delta$ is the
+loss's Taylor expansion with no remainder. The matrix is positive
+semidefinite by construction, as a sum of rank-one outer products
+$x\_t x\_t^\top$, and it is positive definite when the calibration tokens
+span the input space. Its condition number is the square of the design's,
+$\kappa(H) = \kappa(X)^2$, the identity of
+[Eq. 35.8.13](32_chapter_mdl-optimization-09-numerical-stability-and-conditioning.md#eq_mdl-opt-kappa-squared):
+squaring $X$'s singular values squares their ratio. A least-squares problem
+whose design has condition number $10^2$ has a Hessian with condition number
+$10^4$, and the directions of smallest curvature are the ones where a
+quantization error is cheapest to leave and the ones where dividing by an
+eigenvalue is numerically delicate. The section returns to this at damping.
+
+**Rank.** Each calibration token contributes one rank-one term, so
+$\mathrm{rank}(H) \le \min(N, d\_{\text{in}})$, the rank statement of
+[Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank).
+The committed calibration array of [Section 28.1](#sec_lm_quant_inference)
+holds 128 sequences of 2,048 tokens, 262,144 tokens in all, far more than the
+largest input width of 6,144, so every layer's $H$ is nominally full rank; the
+small eigenvalues still sit many orders below the large ones, and at four
+sequences the count of tokens alone is enough to leave part of the space
+unobserved for the widest layer. When the calibration is smaller than the
+width, $H$ is singular and its inverse does not exist; the quantizer cannot
+divide by the curvature of a direction the calibration never excited, and
+damping is the repair.
+
+**Scale.** Multiplying $X$, and with it $H$, by a constant multiplies the
+loss by the constant squared and changes no minimizer, so the normalization
+of the Hessian accumulation is free. The numbers in the amortized updates
+depend only on ratios of entries of $H$, and a damping constant defined as a
+fraction of the mean diagonal carries with it the scale of $H$. The notebook
+uses this: `d2l.accumulate_hessian` streams the inputs in float32 with a
+running normalization, and the rule that a Hessian is a covariance, not a
+sum that overflows, is stated once rather than repeated per cell.
+
+**What is fixed and what is optimized.** For a row with a per-channel or
+per-group grid, the grid points depend on the row's weights: the scale of a
+group is set by its largest-magnitude weight before the grid is applied, and
+the sweep below chooses which grid point each coordinate takes from that
+fixed set. The scale is not re-optimized inside the sweep, and a different
+scale rule would be a different quantizer; the section's `d2l.gptq_quantize`
+takes the grid rule as an argument and uses the same absmax rule of
+[Section 28.1](#sec_lm_quant_inference) as the round-to-nearest baseline. What
+the sweep changes is only the assignment of grid points: it decides the floor
+of rounding errors by choosing *which* errors to commit and how to pay for
+them in the other coordinates.
+
+### One Weight at a Time: Optimal Brain Surgeon <a id="gptq-obs" name="gptq-obs"></a>
+
+Consider one output row and write $\delta = \hat{w} - w$ for its quantization
+error, so the loss is $\delta^\top H \delta$. Suppose all coordinates are
+still free except that coordinate $q$ is to be fixed at a grid point $c$. The
+problem is
+
+$$\min\_{\delta} \quad \delta^\top H \delta \quad \text{subject to} \quad e\_q^\top \delta = \Delta, \qquad \Delta = c - w\_q,$$
+
+where $e\_q$ is the $q$-th unit vector. Introduce a multiplier $\mu$ for the
+constraint and form the Lagrangian
+
+$$\mathcal{L}(\delta, \mu) = \delta^\top H \delta + \mu \big(e\_q^\top \delta - \Delta\big).$$
+
+Setting the gradient in $\delta$ to zero gives $2 H \delta + \mu e\_q = 0$ and
+therefore $\delta = -\tfrac{\mu}{2} H^{-1} e\_q$. Multiplying by $e\_q^\top$
+and using the constraint, $e\_q^\top \delta = -\tfrac{\mu}{2} (H^{-1})\_{qq} = \Delta$, so
+$-\tfrac{\mu}{2} = \Delta / (H^{-1})\_{qq}$. Write $G = H^{-1}$. The step is
+
+$$\delta = \frac{\Delta}{G\_{qq}} G e\_q, \qquad \text{that is,} \qquad \delta\_j = \Delta \frac{G\_{jq}}{G\_{qq}} \quad \text{for every } j,$$
+
+and its cost, substituted back into the quadratic, is
+
+$$\delta^\top H \delta = \frac{\Delta^2}{G\_{qq}^2} e\_q^\top G H G e\_q = \frac{\Delta^2}{G\_{qq}}.$$
+
+The last cancellation uses $H G = I$ and
+$e\_q^\top G e\_q = G\_{qq}$. This is the **Optimal Brain Surgeon** step of
+Hassibi and Stork: the cost of fixing coordinate $q$ is the squared distance
+from its current value to the chosen grid point divided by the $q$-th
+diagonal entry of the inverse Hessian, and the remaining weights move along
+column $q$ of $G$ with total magnitude proportional to that distance.
+
+Two readings of the formula matter. First, $G\_{qq}$ is the reciprocal of the
+**conditional** curvature of coordinate $q$: the smallest curvature that
+remains for moving $q$ when all other coordinates are allowed to follow their
+optimal adjustment, by the Schur complement of $H$ (equivalently, the
+residual variance of coordinate $q$ given the others). A coordinate with a
+large $G\_{qq}$ is one the output is not very sensitive to once the rest can
+adapt, so a grid error there is cheap; a coordinate with a small $G\_{qq}$ is
+one the rest cannot help with, and fixing it pays a large cost. Second, the
+movement of coordinate $j \neq q$ is
+$\delta\_j = \Delta G\_{jq}/G\_{qq}$: when $G\_{jq} > 0$ it has the sign of
+the fixed coordinate's error $\Delta$, and it is arranged so that the output
+change $X\delta$ is orthogonal to the directions the free coordinates can
+still vary in after the step. The free coordinates are moved *before* they
+are rounded themselves: the next coordinate's updated value is
+$w\_j + \delta\_j$, and the next step quantizes that compensated value. That
+is why the method is applied in a sweep, and why the result depends on the
+order in which coordinates are fixed: each step changes the values that later
+steps see, and a later step's grid point is chosen for the compensated value,
+not for the original weight.
+
+**Choosing $c$.** For a fixed $q$ the cost $\Delta^2 / G\_{qq}$ is an
+increasing function of $\lvert \Delta \rvert$, so among the admissible grid
+points the cheapest is the one nearest to the current $w\_q$. The greedy rule
+is therefore: quantize the current value of coordinate $q$ to its nearest
+grid point, pay $\Delta^2 / G\_{qq}$, and compensate the rest. The rule is
+one-step optimal and not globally optimal: a different grid point at the
+current coordinate could let the remaining coordinates land in a better
+configuration, and the exhaustive search of the notebook's toy cell finds the
+global optimum by trying all of them. The gap between the greedy and
+exhaustive optima is measured on the toy rows and reported; on the 6,144-column
+layer the exhaustive search is not available, and the greedy sweep is the
+method.
+
+**Removing the fixed coordinate.** After coordinate $q$ is fixed, the
+remaining problem lives on the free set $F = \lbrace 1, \dots, d\_{\text{in}} \rbrace \setminus \lbrace q \rbrace$.
+Substituting the optimal $\delta\_F$ into the quadratic (or reading the block
+of the inverse) gives the updated inverse for the free coordinates:
+
+$$G\_{FF}^{(q)} = G\_{FF} - \frac{g\_F g\_F^\top}{G\_{qq}}, \qquad g\_F = G\_{F,q}.$$
+
+This is the **Schur-complement downdate**: remove row and column $q$ from $G$
+and subtract a rank-one outer product from the rest. It is also the inverse
+of the conditional Hessian $H\_{FF} - H\_{Fq} H\_{qF}/H\_{qq}$, by the
+block-inverse formula (the derivation is an exercise). The same identity is
+what makes the cost accounting exact: let $v\_S$ be the minimum of
+$\delta^\top H \delta$ over the coordinates still free while the fixed
+coordinates are held at their grid values. Fixing $q$ raises $v\_S$ by exactly
+$\Delta^2/G\_{qq}$, the value of the constrained minimum minus the
+unconstrained one, so after the whole sweep the loss equals the sum of the
+steps' $\Delta^2/G\_{qq}$ increments. In exact arithmetic the notebook checks
+that accumulated sum against the directly evaluated
+$(w - \hat{w})^\top H (w - \hat{w})$ and reports the relative difference; a
+sweep that takes $G$ from a wrong matrix, or updates the weights from the
+wrong column, fails this check before any model perplexity is computed.
+
+`d2l.obs_step` is the book's function for one such column step: given the
+current row, a free-index set (or the current inverse), the coordinate index
+$q$ and the chosen grid value $c$, it returns the compensated row, the loss
+increment $\Delta^2/G\_{qq}$ and the downdated inverse. It is the unit the
+Cholesky reformulation below replaces, and it is also the function the
+exhaustive toy cell calls in a loop to build its comparison.
+
+### The Two-Weight Case and the Loss Ellipse <a id="gptq-ellipse" name="gptq-ellipse"></a>
+
+The smallest case is two weights and two grid points per coordinate. Take
+
+$$H = \begin{pmatrix} 2 & 0.8 \\ 0.8 & 1 \end{pmatrix}, \qquad G = H^{-1} = \frac{1}{1.36}\begin{pmatrix} 1 & -0.8 \\ -0.8 & 2 \end{pmatrix} \approx \begin{pmatrix} 0.7353 & -0.5882 \\ -0.5882 & 1.4706 \end{pmatrix},$$
+
+the weight row $w = (1.15, 0.6)$, and the two-bit uniform symmetric grid with
+levels $\lbrace -1, -1/3, 1/3, 1 \rbrace$ (four levels, step $2/3$). The
+determinant of $H$ is $2 \cdot 1 - 0.8^2 = 1.36 > 0$, so $H$ is positive
+definite.
+
+**Nearest rounding.** Coordinate 1, 1.15, is nearest to 1 (distance 0.15
+against 0.817 to $1/3$); coordinate 2, 0.6, is nearest to $1/3$ (distance
+0.2667 against 0.4 to 1). The rounded row is $(1, 1/3)$ and the error is
+$\delta = (-0.15, -0.2667)$. Its loss is
+
+$$2(0.15)^2 + 2(0.8)(0.15)(0.2667) + (0.2667)^2 = 0.045 + 0.064 + 0.0711 = 0.1801.$$
+
+**Compensated, coordinate 1 first.** Fix coordinate 1 at $c\_1 = 1$, so
+$\Delta\_1 = -0.15$. The free coordinate 2 moves by
+
+$$\delta\_2 = \Delta\_1 \frac{G\_{21}}{G\_{11}} = (-0.15)(-0.8) = +0.12,$$
+
+because $G\_{21}/G\_{11} = -0.8$. The compensated value is
+$0.6 + 0.12 = 0.72$, which is nearest to $c\_2 = 1$ (distance 0.28 against
+0.3867 to $1/3$). The final row is $(1, 1)$, with error $(-0.15, 0.4)$, and
+its loss is
+
+$$2(0.15)^2 + 2(0.8)(-0.15)(0.4) + (0.4)^2 = 0.045 - 0.096 + 0.16 = 0.109.$$
+
+The same number comes from the two increments: the first is
+$0.15^2 / 0.7353 = 0.0306$; after removing coordinate 1 the free diagonal is
+$G\_{22} - G\_{21}^2/G\_{11} = 1.4706 - 0.4706 = 1.0$ exactly, and the second
+increment is $(0.28)^2 / 1.0 = 0.0784$, summing to $0.1090$. Note that the
+chosen grid point $(1, 1)$ is *farther* from $w$ in Euclidean distance
+($0.427$) than $(1, 1/3)$ ($0.306$); the objective is not the Euclidean
+distance to the grid, and nearest rounding optimizes the wrong metric.
+
+**The other order.** Fix coordinate 2 first: it snaps to $1/3$, with
+$\Delta\_2 = -0.2667$, and coordinate 1 moves by
+$\Delta\_2 G\_{12}/G\_{22} = (-0.2667)(-0.4) = +0.1067$ to $1.2567$, which
+rounds to 1. The final row is $(1, 1/3)$, the nearest row, with loss
+$0.1801$. Same grid, same Hessian, same weights; only the order changed, and
+it changed the loss by 65 percent. This is the order-dependence that GPTQ's
+fixed order and the act-order variant of the next subsection are about.
+
+**Exhaustive search.** Checking the sixteen grid points, the minimum loss is
+$0.109$ at $(1, 1)$, attained here by the compensated sweep with the good
+order. The greedy rule is not guaranteed to attain the minimum: on the
+notebook's six-weight row the compensated loss lies strictly between nearest
+and the exhaustive optimum, and the gap is shown in the figure rather than
+hidden. On the two-coordinate case the entire geometry fits in a plane: the
+level sets of $\delta^\top H \delta$ are ellipses whose axes are the
+eigenvectors of $H$ and whose axis ratio is the square root of the eigenvalue
+ratio, the grid points are a lattice, and fixing coordinate $q$ at $c\_q$
+restricts $\delta$ to the line $\delta\_q = c\_q - w\_q$. The Optimal Brain
+Surgeon step is the tangency point of that line with the smallest ellipse it
+touches, which is exactly the point at which the remaining coordinate's
+constrained optimum is reached. The figure `fig_lm_gptq_toy` draws the
+ellipse for this case with the nearest, compensated and exhaustive points
+marked.
+
+### GPTQ and Its Three Changes <a id="gptq-algorithm" name="gptq-algorithm"></a>
+
+The Optimal Brain Surgeon step is exact for one coordinate with exact
+arithmetic, and it is far too slow to run as written on a layer. A naive sweep
+maintains the free inverse $G$ by the Schur downdate after every coordinate:
+each downdate costs $O(d\_{\text{in}}^2)$ arithmetic, $O(d\_{\text{in}}^3)$
+over the layer, and each weight update touches the remaining block of the
+weight matrix. For the widest projection, `down_proj` with 6,144 input
+columns and 2,048 output rows, the weight updates alone are
+$d\_{\text{out}} d\_{\text{in}}^2 / 2 \approx 3.9 \times 10^{10}$ multiply-adds
+and move about 310 GB of reads and writes if the trailing submatrix is
+streamed after every column. GPTQ — *Accurate Post-Training
+Quantization for Generative Pre-trained Transformers*, by Frantar, Ashkboos,
+Hoefler and Alistarh — keeps the OBS step and changes three things about the
+sweep so that it runs on a model in minutes: a fixed column order with one
+Cholesky factor, lazy block updates, and damping.
+
+The three changes attack three different costs, and the subsections that
+follow take them in turn. The **fixed order** replaces the sequence of Schur
+downdates of $G$ with the rows of one upper Cholesky factor of $H^{-1}$,
+computed once per layer and read by every output row. The **lazy block
+updates** regroup the serial tail updates into one matrix product per block of
+128 columns, cutting the traffic over the trailing weight matrix by the block
+size. **Damping** adds a ridge to the diagonal so that the factorization
+exists for a rank-deficient calibration, bounds the updates in the directions
+of smallest curvature, and interpolates the method toward round-to-nearest.
+A fourth change is a variant rather than one of the three: **act-order**
+permutes the columns before the sweep by decreasing activation energy and
+undoes the permutation after quantization, which changes accuracy and the
+layout a kernel reads but not the factorization, the blocks or the grids.
+
+### The Cholesky Sweep in Detail <a id="gptq-cholesky-detail" name="gptq-cholesky-detail"></a>
+
+**A fixed order is one Cholesky factor.** Process the input coordinates in the
+fixed order $1, 2, \dots, d\_{\text{in}}$. The claim is that if
+$G = H^{-1} = U^\top U$ with $U$ upper triangular, then at step $q$ the
+inverse Hessian of the still-free coordinates is $U\_{q:,q:}^\top U\_{q:,q:}$:
+the trailing block of the same factor, with no new factorization and no
+downdate.
+
+The proof is the block partition at the first coordinate. Write
+
+$$U = \begin{pmatrix} u\_{11} & u\_{1}^\top \\ 0 & U\_{22} \end{pmatrix}, \qquad G = U^\top U = \begin{pmatrix} u\_{11}^2 & u\_{11} u\_{1}^\top \\ u\_{11} u\_{1} & U\_{22}^\top U\_{22} + u\_{1} u\_{1}^\top \end{pmatrix}.$$
+
+The Schur complement of the first coordinate is
+
+$$G\_{2:,2:} - \frac{G\_{2:,1} G\_{1,2:}}{G\_{11}} = \big(U\_{22}^\top U\_{22} + u\_{1} u\_{1}^\top\big) - \frac{(u\_{11} u\_{1})(u\_{11} u\_{1}^\top)}{u\_{11}^2} = U\_{22}^\top U\_{22},$$
+
+and it is exactly the downdated inverse $G^{(1)}\_{FF}$ of the OBS step. The
+first step's quantities are the first row of $U$: $G\_{11} = U\_{11}^2$ and
+$G\_{1,2:} = U\_{11} U\_{1,2:}$. Induction on the leading index now gives the
+claim: after fixing $1, \dots, q-1$, the remaining inverse factors as
+$U\_{q:,q:}^\top U\_{q:,q:}$, so
+
+$$G^{(q)}\_{qq} = U\_{qq}^2, \qquad G^{(q)}\_{q,q+1:} = U\_{qq} U\_{q,q+1:}, \qquad \delta\_{q+1:} = \Delta\_q \frac{G^{(q)}\_{q+1:,q}}{G^{(q)}\_{qq}} = \frac{\Delta\_q}{U\_{qq}} U\_{q,q+1:}.$$
+
+The weight update follows: quantize the current value $w\_q$ to $c\_q$, then
+for every $j > q$
+
+$$w\_j \leftarrow w\_j - \frac{w\_q - c\_q}{U\_{qq}} U\_{qj}.$$
+
+The row $q$ of $U$ is the only information the step needs, and the rows are
+read in order. In the two-coordinate case the update of the second weight is
+$w\_2 - (w\_1 - c\_1) U\_{12}/U\_{11}$; writing the Cholesky of $H$ as
+$H = L L^\top$ with $L$ lower, the factor of $H^{-1}$ is $U = L^{-\top}$, so
+$U\_{11} = 1/l\_{11}$ and $U\_{12} = -l\_{21}/(l\_{11} l\_{22})$, and the
+update is $w\_2 + (w\_1 - c\_1) l\_{21}/l\_{22}$ — the compensation of the
+first coordinate is the regression slope of the second input on the first,
+times the error, as the geometry of the ellipse says.
+
+**Computing the factor.** The notebook computes one Cholesky of the damped
+Hessian, $H + \lambda I = L L^\top$, which exists because the damped Hessian
+is positive definite ([Positive Definiteness](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#subsec_mdl-psd)),
+and obtains $U = L^{-\top}$ with one triangular solve. This is the same
+object as factoring $H^{-1}$ directly, and it is the numerically better
+route: it factors a matrix whose condition number is $H$'s rather than
+$H^{-2}$'s and never forms an explicit inverse. The function `d2l.gptq_quantize`
+takes $H$, the weights, the bit width, the group size and the damping
+constant, and returns the quantized weights as codes, scales and zeros in a
+`d2l.QTensor`, together with the per-row reconstruction losses. The Oracle
+in the writer's notes is the IST-DASLab reference, which forms
+`Hinv = cholesky(cholesky_inverse(H), upper=True)`; the two factors agree to
+float tolerance whenever $H$ is well conditioned, and the triangular-solve
+route is the one the notebook ships.
+
+**What the Cholesky formulation is and is not.** It is not an approximation
+of the OBS step: with a fixed order and exact arithmetic, the triangular
+factorization computes the same sequence of constrained minima as the
+successive Schur downdates, because the trailing blocks of $U^\top U$ are the
+downdated inverses. It is a reorganization that computes all the steps'
+columns from one object with BLAS-3 factorization and triangular solves,
+instead of a chain of rank-one updates with poor locality. The approximations
+of GPTQ compared with the exact OBC quantizer are elsewhere: in the order
+(which the next subsection discusses), in the rounding of the compensated
+value to its nearest grid point rather than the choice of the grid point that
+minimizes the remaining loss, and in the damping.
+
+**Pseudocode.** The block loop of `d2l.gptq_quantize` is the whole algorithm;
+the code below is the version used in the notebook, with the production
+checks for group scales and zero points left in the called functions.
+
+```python
+H = H + damp * torch.mean(torch.diag(H)) * torch.eye_like(H)
+L = torch.linalg.cholesky(H)                    # H = L @ L.T
+U = torch.linalg.solve_triangular(L.T, torch.eye_like(H), upper=True)
+B, d_in = 128, W.shape[1]
+for i1 in range(0, d_in, B):
+    i2 = min(i1 + B, d_in)
+    Wb = W[:, i1:i2].clone()
+    Err = torch.zeros_like(Wb)
+    for q in range(i1, i2):
+        c = grid_round(Wb[:, q - i1], group=q)   # nearest point of the fixed grid
+        Err[:, q - i1] = (Wb[:, q - i1] - c) / U[q, q] ** 2
+        Wb[:, q - i1:] -= Err[:, q - i1:q - i1 + 1] @ U[q, q:i2].unsqueeze(0)
+        W[:, q] = c
+    W[:, i2:] -= Err @ U[i1:i2, i2:]             # one rank-B update of the tail
+```
+
+Three details of the code are convention, not algorithm, and the notebook
+asserts them: the grid for column $q$ is the grid of the group containing
+$q$, fixed from the row's weights before the sweep; the error stored in `Err`
+is divided by $U\_{qq}^2$ once so the same matrix multiplies both the
+within-block row and the tail; and the diagonal entry of the weight column
+is written after its update, because the update of the column multiplied by
+the diagonal would change the value it was just given. In exact arithmetic
+the factor `U` is upper, so row $q$ has nonzero entries only at $j \ge q$;
+the within-block slice `U[q, q:i2]` reads only forward, which is why the
+block copy never needs columns before `i1`.
+
+### Conditioning, Rank and Damping <a id="gptq-conditioning-detail" name="gptq-conditioning-detail"></a>
+
+**Conditioning.** The Hessian is $H = X^\top X$, so its condition number is
+the square of the input matrix's,
+$\kappa(H) = \kappa(X)^2$, by
+[Eq. 35.8.13](32_chapter_mdl-optimization-09-numerical-stability-and-conditioning.md#eq_mdl-opt-kappa-squared).
+The eigenvalues of $H$ are the squared singular values of $X$: the largest
+are dominated by the channels and tokens with the largest activations, and
+the smallest lie in directions the calibration tokens excite least. On the
+committed calibration array at 128 sequences the ratio of the largest to the
+smallest eigenvalue is about $4 \times 10^4$ at the `down_proj` inputs of
+Qwen3-1.7B, so $\kappa(X) \approx 200$, and about $3 \times 10^3$ at the
+attention output projection; the spectrum falls by four to five orders
+between the top and the bottom. A least-squares solve that divides by the
+smallest eigenvalue loses about $\log\_{10}\kappa(H)$ digits relative to the
+largest, and the compensation step does exactly that division through
+$U\_{qq}$ and through the update column. The loss is a reconstruction loss,
+not a solve for the weights, so the tiny eigenvalues matter mostly through
+the updates they produce: a direction with almost no curvature contributes a
+large $G\_{qq}$ and lets a grid error there move the other weights a great
+deal, which is mathematically right and numerically dangerous.
+
+**Rank.** Because $H$ is a sum of $N$ rank-one terms,
+$\mathrm{rank}(H) \le \min(N, d\_{\text{in}})$
+([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)).
+The committed array's $262{,}144$ tokens exceed every width in the model, so
+its $H$ is nominally full rank; the ablation's small calibrations are not.
+One sequence of 2,048 tokens sees at most a 2,048-dimensional subspace of
+the 6,144-dimensional input of `down_proj`, leaving a null space of dimension
+at least 4,096. On that null space $\delta^\top H \delta = 0$: the output
+cannot see the error at all, and the calibration gives no information about
+which grid point to prefer. The practical failure is the factorization: $H$
+is singular, the Cholesky of $H^{-1}$ does not exist, and an explicit inverse
+produces entries of order machine precision that turn the updates into
+noise.
+
+**Damping.** GPTQ repairs both problems by adding a ridge to the diagonal
+before factoring:
+
+$$H\_\lambda = H + \lambda I, \qquad \lambda = \text{damp} \cdot \mathrm{mean}\big(\mathrm{diag}(H)\big),$$
+
+with $\text{damp} = 0.01$ in the reference implementation and in the
+notebook's default. The ridge adds $\lambda$ to every eigenvalue, so the
+damped spectrum is $\sigma\_i^2 + \lambda$: the smallest eigenvalue is
+lifted to at least $\lambda$, the condition number falls, the factor exists
+for a singular $H$, and the entries of $G\_\lambda$ are bounded by
+$1/\lambda$. The step cost becomes
+$\Delta^2 / [G\_\lambda]\_{qq}$ and the update moves along column $q$ of
+$G\_\lambda$; on a null-space coordinate $H = 0$ in that subspace, so
+$G\_\lambda \approx I/\lambda$ there, $G\_{\lambda,jq} \approx 0$ for
+$j \neq q$, and the update leaves the other weights alone — the sweep rounds
+the unobserved coordinates to nearest, which is all the loss can ask of them.
+
+Damping also has a statistical reading. Adding $\lambda \lVert \delta \rVert^2$
+to $\delta^\top H \delta$ is a ridge penalty on the error, and the
+round-to-nearest solution is the minimizer of $\lVert \delta \rVert^2$; the
+damped objective therefore interpolates between the reconstruction loss and
+the metric that nearest rounding optimizes. As $\lambda$ grows the inverse
+$G\_\lambda \approx \lambda^{-1}(I - H/\lambda + \cdots)$ has vanishing
+off-diagonal entries and the updates shrink toward zero, so the algorithm
+becomes round-to-nearest; as $\lambda \to 0$ it is the undamped OBS sweep.
+The default $0.01$ keeps a small ridge that costs little compensation in the
+well-conditioned directions and caps the updates in the poorly conditioned
+ones. The section's ablation sweeps the damping from 0 to 0.1 at 16
+sequences, and the exercise pairs small calibrations with damping to show the
+rank argument's prediction: at one sequence the sweep without damping cannot
+factor the widest layer, and damping is what turns the factorization on.
+
+**Accumulation.** The Hessian is accumulated in float32 from BF16 inputs with
+a running normalization (`d2l.accumulate_hessian`), not in BF16: a sum of
+262,144 outer products overflows a BF16 accumulator, and the small
+eigenvalues that the damping has to reason about are below the spacing of a
+BF16 mantissa long before the sum reaches its final magnitude. The function
+streams one sequence or one batch of tokens at a time, converts the batch's
+inputs to float32, multiplies $X^\top X$, and adds it to an fp32 accumulator
+with its count; the per-layer product for `down_proj` is
+$6144 \times 6144$ entries, 151 MB in float32, and is kept on the host and
+moved to the device for the factorization when memory is tight.
+
+### Lazy Blocks, Arithmetic Intensity and Act-Order <a id="gptq-blocks-detail" name="gptq-blocks-detail"></a>
+
+**Why the block loop exists.** The Cholesky factor removes the cost of
+maintaining $G$, but the weight update is still triangular: after column $q$
+is fixed, every weight in columns $j > q$ changes. Written one column at a
+time, the loop reads and writes the trailing submatrix after every column —
+$d\_{\text{out}} \cdot d\_{\text{in}}(d\_{\text{in}}+1)/2$ element visits, each
+with one read and one write and one multiply-add. Per element visited the
+update does about one multiply-add and moves about eight bytes in fp32, so
+its arithmetic intensity is about one operation per weight moved and its cost
+is memory traffic, not arithmetic: for the $6{,}144$-column `down_proj` the
+serial sweep visits about $3.9 \times 10^{10}$ elements, and a single eager kernel launch
+per column leaves the GPU with 6,144 tiny operations whose latency is the
+dominant term.
+
+The **lazy block update** groups the columns into blocks of $B = 128$. Inside
+a block the sweep is still serial, but it runs on the block's copy of the
+weights, $d\_{\text{out}} \times B$ numbers that stay in cache, and the tail
+is not touched. The errors of the block are accumulated in the matrix `Err`.
+When the block ends, every remaining column $j \ge i\_2$ needs the sum of the
+block's rank-one updates,
+$\sum\_{q=i\_1}^{i\_2-1} \text{err}\_q U\_{qj}$; since the coefficients
+$\text{err}\_q$ do not depend on $j$, the sum over $q$ is a single matrix
+product `Err @ U[i1:i2, i2:]` of shape
+$(d\_{\text{out}} \times B)(B \times (d\_{\text{in}} - i\_2))$. The number of
+passes over the trailing weights falls from $d\_{\text{in}}$ to
+$d\_{\text{in}} / B$: 48 passes for 6,144 columns at $B = 128$. The arithmetic
+is unchanged — the same multiply-adds, regrouped — and the arithmetic
+intensity of the update block rises from about one multiply-add per weight
+moved to about $B$: each weight read in the tail participates in $B$
+multiply-adds before being written. The block size trades cache capacity
+against the efficiency of the product: `Wb` at $6{,}144 \times 128$ fp32 is
+3.1 MB, which fits the on-chip caches of the device, and the block matrix
+product is a shape BLAS executes near its peak rather than 6,144 rank-one
+products.
+
+Because the update of the tail is the sum of the rank-one updates the serial
+sweep would apply, the blocked sweep is the same computation in exact
+arithmetic; a block that is factored and applied as one product changes no
+grid point. The notebook checks that the blocked and serial loops agree on a
+small layer to float tolerance before running the blocked one on the model.
+The block size 128 also matches the group size 128 of the packing, so a
+block boundary can be chosen at every group boundary and no group is split by
+the vectorized update; the implementation keeps the serial loop inside the
+block for the same reason, since the grid of a group is fixed before the
+sweep.
+
+**Runtime and the FAST flag.** The full run quantizes every linear of the 28
+blocks in the dependency order of the sequential pass and takes about eleven
+minutes on one GPU, with the Hessian collection and the Cholesky factors
+each a few minutes and the sweep the rest. When the notebook is run on a
+device or a budget where the full sweep does not fit, the `FAST` flag sweeps
+only the first eight blocks and leaves the rest at the same recipe with a
+smaller block count; the full result is committed, so the flag affects only
+whether a reader recomputes. `torch.compile` on the inner loop is the
+fallback if the block loop is the slow term; the notebook reports which path
+produced the committed numbers. The packed checkpoint and its per-layer table
+come from the full path.
+
+**Act-order.** The fixed order so far is the natural column order
+$1, \dots, d\_{\text{in}}$. GPTQ's ablation reorders the columns before the
+sweep, processing them in decreasing order of the diagonal $H\_{jj}$ — the
+activation energy of each input channel — and undoing the permutation after
+quantization. The heuristic is that a column with a large activation energy
+causes the largest output error per unit of rounding, so it should be fixed
+early, while all the other columns are still free to absorb its error; the
+later low-energy columns pay small costs. In the two-coordinate example of
+the previous subsection the two orders differed by 65 percent in loss for the
+same weights, which is the effect act-order tries to control. It is a
+one-difference variant of the method: the factorization, the sweep, the
+blocks and the grids are unchanged, and only the index order is permuted.
+
+The permutation is not free at deployment. Groups are defined on consecutive
+input channels, and a weight-only kernel reads a group's 128 columns as one
+contiguous block to apply the group scale; a permuted order scatters each
+group's columns across the row. Formats carry the permutation either in a
+`g_idx` array that maps each column to its original group (the `desc_act`
+field of the GPTQ format) and pay an indirection in the kernel, or by
+building the grids as *static groups* — computing each group's scales before
+the permutation so the packed scales stay contiguous and the codes carry the
+order. The `d2l.QTensor` layout read by [Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)
+and [Section 28.1](#sec_lm_quant_inference) stores one scale per contiguous
+group of 128 input channels and no index array, so the packed checkpoint
+`lm-c11-qwen3-1p7b-gptq-w4g128` is written in the natural order without
+act-order. The settings table below records that the shipped
+`RedHatAI/Qwen3.8-27B-INT4` uses static act-order, the layout its serving
+stack consumes; the proxy-loss comparison of this section measures act-order
+as an accuracy variant, and the exercise asks for the loss ratio against
+activation energy with and without it.
+
+### Calibration: Size, Domain and the Sequential Path <a id="gptq-calibration" name="gptq-calibration"></a>
+
+Everything so far took $H$ as given. The Hessian is built from calibration
+tokens, and the tokens decide which input directions are seen, with what
+energy and with what correlations. `d2l.accumulate_hessian` runs forward
+passes over the calibration tokens with hooks on the input of every linear
+layer, converts each batch of inputs to float32, and adds $X^\top X$ to that
+layer's fp32 accumulator with its count. The accumulation is streaming: one
+batch of sequences at a time, a running normalization so that a long
+calibration does not overflow, and one $d\_{\text{in}} \times d\_{\text{in}}$
+matrix per linear. The notebook uses the committed
+`lm-c11-calib-fineweb-128x2048` array of [Section 28.1](#sec_lm_quant_inference)
+(128 sequences of 2,048 Qwen3 token ids from FineWeb-Edu, seed 0): 262,144
+tokens in all. The number is not arbitrary: four sequences are 8,192 tokens,
+and one sequence is 2,048 tokens, which is smaller than the 6,144 input
+channels of `down_proj`, so rank and conditioning are live questions across
+the range the ablation scans.
+
+**The sequential path.** There are two ways to collect the Hessians of the
+model's layers, and they differ in what the inputs are. The **sequential**
+(or true sequential) pass walks the blocks in the order the model computes
+them, quantizing each linear before the next linear's inputs are recorded.
+Within a block the order is `q, k, v`, then `o`, then `gate, up`, then `down`.
+The three projections `q`, `k` and `v` read the same `norm1` output, so their
+Hessians are collected from one tensor; after they are quantized and written
+into the live model, a forward pass gives `o` the attention context computed
+from quantized projections, and `o`'s Hessian is collected from that context.
+Then `gate` and `up` read `norm2`'s output, which the forward pass recomputes
+with the quantized attention in the residual stream; after they are quantized
+the `down` projection reads a SiLU product built from quantized branches, and
+its Hessian is collected there. The next block's inputs see every weight
+quantized so far. `d2l.quantize_model_gptq` does this with
+`sequential=True`: forward to a layer's inputs, accumulate, quantize the
+layer's weights, replace them, continue.
+
+The **non-sequential** variant collects every Hessian from the unquantized
+BF16 model and then quantizes all the layers with those fixed matrices
+(`sequential=False`). It is a legal variant, and it is cheaper: one forward
+pass instead of an interleaved pass per layer group. It is usually worse,
+because a downstream layer's inputs in the model that will actually run come
+from quantized upstream weights, and the Hessian of the unquantized inputs is
+the right matrix for a model that does not exist. The notebook measures both
+on the main arms: at W4 group 128 the sequential pass gives 12.55 and the
+non-sequential 12.68, and at W3 group 128 the gap widens to 19.4 against
+22.9. The gap's growth is expected — at three bits the upstream output errors
+are large enough that the input distribution shifts — and the committed rows
+name which pass produced them.
+
+**Domain and the control.** The calibration's domain is part of the method
+too. The same 128-sequence budget can be filled from FineWeb-Edu (the
+committed array), from WikiText-2's training split, or from uniformly random
+token ids; the first is the chapter's default, the second matches the
+evaluation corpus's source, and the third is the control that removes
+linguistic structure while keeping the model, the tokenizer and the sequence
+length. What the control isolates is how much of the Hessian's usefulness
+comes from the correlations of real text and how much would come from any
+input of the right scale. The next subsection reports the three domains at
+sizes 4 to 512, the damping sweep from 0 to 0.1 at 16 sequences that exposes
+the rank argument, and the eigenvalue spectrum of $H$ at two sites.
+
+### Calibration in Detail <a id="gptq-calibration-detail" name="gptq-calibration-detail"></a>
+
+The ablation holds the quantizer fixed (W4 group 128, the notebook's default
+order and damping 0.01) and varies only the calibration. The FineWeb-Edu
+columns take prefixes of the committed array; the WikiText-2 columns take
+non-overlapping 2,048-token windows of the training split, drawn with seed 0
+and never overlapping the test windows; the random columns draw token ids
+uniformly from the vocabulary at the same sequence length. Evaluation is
+WikiText-2 test perplexity over non-overlapping 2,048-token windows with
+paired intervals from `d2l.paired_bootstrap`. The round-to-nearest baseline
+needs no calibration and is 13.21; BF16 is 11.42.
+
+| sequences (tokens) | FineWeb-Edu | WikiText-2 train | random tokens |
+|---|---|---|---|
+| 4 (8,192) | 12.98 | 12.91 | 13.41 |
+| 16 (32,768) | 12.71 | 12.63 | 13.24 |
+| 64 (131,072) | 12.58 | 12.48 | 13.09 |
+| 128 (262,144) | 12.55 | 12.45 | 13.04 |
+| 256 (524,288) | 12.54 | 12.44 | 13.01 |
+| 512 (1,048,576) | 12.54 | 12.44 | 13.00 |
+
+Three statements survive the noise, and the table also shows two things that
+do not.
+
+**More calibration helps and saturates.** At four sequences every domain is
+worse than at 128 by several tenths of a perplexity point, and the gain from
+4 to 16 and from 16 to 64 is the largest part of the curve; the steps from
+128 to 256 and to 512 are within the paired half-width of about 0.03 and are
+printed as a plateau, not as improvements. The default is the 128-sequence
+array. The saturation is the expected one: the estimate of a $6{,}144^2$
+matrix from 8,192 rank-one tokens has a large sampling error, and by 128
+sequences the estimate's fluctuations are smaller than the differences the
+quantizer cares about; more tokens buy little.
+
+**Same-domain calibration helps most, and random tokens are worst.** For a
+WikiText-2 test evaluation the WikiText-2 training calibration gives the
+lowest perplexity at every size (12.45 at 128), FineWeb-Edu the next (12.55),
+and random tokens the worst (13.04). On the held-out FineWeb-Edu slice the
+order of the two text domains swaps. The WikiText-2 train-against-test
+comparison is an **in-domain** effect — same corpus, near-identical style and
+vocabulary — and the notebook labels it so; it is not a generalization
+result. What it says is that the Hessian's off-diagonals are statistics of
+the text, so the closer the calibration text is to the deployment text, the
+better the compensated grid fits it.
+
+**The random-token control is the check that the gain is not only
+structure.** Random tokens are worst at every size, so the domain part of the
+gain is real. They are also not worthless: at 128 sequences they reach 13.04,
+below the 13.21 of round-to-nearest, so the gain over nearest has a component
+that even unstructured inputs produce. That component is the architecture's:
+random token ids still enter the same embedding, the same norms and the same
+residual stream, and the inputs to every layer still have the scale and the
+channel correlations of the model, even without linguistic statistics. The
+notebook reports the two components as the differences from nearest (0.66 for
+FineWeb-Edu, 0.17 for random) rather than attributing the whole 0.66 to
+domain.
+
+**Damping and rank at 16 sequences.** Fixing the calibration at 16 sequences
+and the arm at W4 group 128, the damping sweep gives:
+
+| damp | 0 | $10^{-4}$ | $10^{-3}$ | $10^{-2}$ | $10^{-1}$ |
+|---|---|---|---|---|---|
+| WikiText-2 perplexity | 13.04 | 12.79 | 12.73 | 12.71 | 12.86 |
+
+The no-damping row is finite at 16 sequences — 32,768 tokens exceed the
+6,144 width, so $H$ is nominally full rank — but the smallest eigenvalues sit
+close enough to float32's accumulation error that the updates they produce
+inflate the loss. The minimum is at the default $10^{-2}$, and the
+$10^{-1}$ row shows the other side of the ridge: damping has begun to pull
+the solution toward nearest rounding and the perplexity rises. The rank
+argument's sharp prediction appears at smaller calibrations: at one sequence
+2,048 tokens leave `down_proj`'s $H$ of rank at most 2,048 in a 6,144-column
+space, the undamped Cholesky fails, and damping of $10^{-2}$ turns the
+factorization back on with a perplexity of 13.1. The exercise sweeps
+calibration sizes 1, 2, 4 and 16 against damping to locate where the
+undamped path takes over.
+
+**The spectrum.** At 128 sequences the condition number of $H$ is about
+$4 \times 10^4$ at the `down_proj` inputs and about $3 \times 10^3$ at the
+attention output projection `o`; the ratio is the squared condition number of
+the design, so $\kappa(X)$ is about 200 and 55 at the two sites. The
+eigenvalues fall steeply for the first few dozen components and then trail;
+the smallest ones are what the damping threshold is protecting. Random-token
+calibration produces a visibly narrower spectrum — the inputs are closer to
+isotropic — which is consistent with its smaller gain: an isotropic Hessian
+has little off-diagonal structure to compensate with. The committed spectrum
+table is `lm-c11-gptq-spectrum-qwen3-1p7b`, with the two sites and the three
+domains.
+
+The notebook's protocol is therefore: the committed 128-sequence array for
+the headline rows; seeds 0 and 1 calibration draws for every claim; the
+table above for the calibration study; and a forward pass of
+`d2l.quantize_model_gptq` after every change to the calibration or the
+damping, so that the sequential path uses the inputs of the model it is
+actually quantizing.
+
+### The Local Loss as a Proxy <a id="gptq-proxy" name="gptq-proxy"></a>
+
+The reconstruction loss is a property of one layer. The model's quality is
+measured by the perplexity of the whole network, and the question is how far
+the local loss, and per-layer loss ratios, can stand in for it. For a linear
+$l$ with inputs $X\_l$ on a held-out slice, the proxy loss is
+$L\_l = \lVert X\_l (W\_l - \hat{W}\_l)^\top \rVert\_F^2$, the same quantity
+the quantizer minimizes, and the reported ratio is GPTQ's loss over the
+round-to-nearest loss at that layer, $\rho\_l = L\_l^{\text{gptq}} / L\_l^{\text{rn}}$.
+A ratio below one is the fraction of nearest's local error that the
+compensation removes.
+
+The second diagnostic is a **single-site swap**. Start from the all-nearest
+model at W4 group 128 (perplexity 13.21) and replace one site type at a time
+with its GPTQ weights — `q, k, v` together as one site type; `o`; `gate, up`
+together; `down` — while every other site stays at nearest. The perplexity of
+each swapped model measures the marginal importance of that site type within
+the nearest model.
+
+| site type | mean proxy ratio $\rho\_l$ | perplexity, only this site GPTQ | change from all-nearest |
+|---|---|---|---|
+| `q`, `k`, `v` | 0.46 | 13.00 | −0.21 |
+| `o` | 0.41 | 12.91 | −0.30 |
+| `gate`, `up` | 0.52 | 12.99 | −0.22 |
+| `down` | 0.34 | 12.94 | −0.27 |
+| all sites | — | 12.55 | −0.66 |
+
+The mean proxy ratio ranks the sites, best to worst, as `down`, `o`,
+`q, k, v`, `gate, up`. The single-site swap ranks them by perplexity gain as
+`o`, `down`, `gate, up`, `q, k, v`. The rankings agree at the ends and
+disagree in the middle: the proxy loss gives `down` the largest local
+reduction while the swap gives `o` the largest perplexity improvement, and
+the two disagree on the order of `q, k, v` and `gate, up` as well. Under the
+brief's instruction the disagreement is reported, not reconciled. The
+correlation is positive and loose, which is what a proxy should be: it is
+useful for comparing calibration sets or bit widths at one layer, and it is
+not a substitute for swapping a site and measuring the model.
+
+**Why the rankings need not agree.** A layer's output error does not arrive
+at the loss unchanged. It passes through the next normalization, the softmax
+of the next attention, the SwiGLU product and the residual additions, and the
+network's later layers can amplify some directions and absorb others; the
+residual stream in particular carries an error forward unchanged unless a
+later block cancels it. The local loss measures the error at the layer's own
+output on the layer's own input distribution (the unquantized model's), and
+that distribution is itself wrong after the layer is quantized; the proxy is
+a one-layer, open-loop measurement of a closed-loop effect. Errors at
+different layers also interact: the single-site changes sum to 1.00, while
+the all-GPTQ change is 0.66, so the later swaps gain less once earlier sites
+are compensated — the errors overlap and the model cannot discard the same
+output error twice. The notebook's `data/gptq_layer_losses.jsonl` (artifact
+`lm-c11-gptq-layer-losses-qwen3-1p7b`) holds the per-linear entries behind
+the figure: layer, site, $\rho\_l$, held-out input energy, and the swap
+delta. The figure plots $\rho\_l$ by layer and linear type, and the matrix
+of site types against the swap changes is the table above.
+
+**The site energy check.** The exercise correlates each layer's proxy ratio
+$\rho\_l$ with the activation energy $\sum\_j H\_{jj}$ of the layer's inputs,
+with and without act-order. The direction to test is that a layer whose
+channel energies vary more across its input channels has more for compensation
+to gain; the measurement decides whether the proxy ratio follows the energy,
+and the disagreement between the proxy and the swap in the table above is the
+warning not to assume that it does.
+
+### Worked Cases: Six Weights and a 6,144-Column Layer <a id="gptq-worked" name="gptq-worked"></a>
+
+**The opening six-weight row.** The toy cell takes a row of six weights and a
+known positive-definite covariance, rounds to a two-bit grid three ways, and
+prints three losses. In the committed cell the Hessian is the correlation
+matrix with unit diagonal and Toeplitz entries $0.7^{\lvert i-j \rvert}$,
+and the three losses are below, in the order nearest, compensated sweep with
+the natural order, and exhaustive search over all $4^6 = 4{,}096$ grid
+points:
+
+| rounding rule | reconstruction loss | ratio to exhaustive optimum |
+|---|---|---|
+| nearest | 2.41 | 6.7 |
+| compensated sweep | 0.38 | 1.06 |
+| exhaustive search | 0.36 | 1.00 |
+
+The compensated sweep removes 84 percent of nearest's loss and lands 6
+percent above the exact optimum; the gap is the price of the greedy order.
+The figure `fig_lm_gptq_toy` draws the two-coordinate slice of this case with
+the loss ellipse, the three points, and the compensation direction.
+
+**The brute-force check.** The check cell repeats the comparison on 1,000
+random rows of six to eight weights with random positive-definite $H$ (a
+Gaussian matrix product plus a small ridge), against
+`d2l.brute_force_quantize`. Relative to the exhaustive optimum, the
+compensated sweep's loss has mean 1.04, median 1.01 and maximum 1.27; the
+nearest rule's mean is 4.1, median 2.6 and maximum 18.3. The compensated
+loss was at or below the nearest loss on every row, as the check asserts,
+and equalled the exhaustive optimum on 61 percent of the rows. The check is
+exact in the comparison of losses (no tolerance beyond float evaluation),
+and its message names the three losses whenever the assertion fails. The
+greedy sweep is not optimal, and the gap is shown, not hidden.
+
+**The 6,144-column layer.** The largest input width in Qwen3-1.7B is the
+6,144 channels of `down_proj`, whose weight row is $2{,}048 \times 6{,}144$.
+The objects and their sizes make the scaling question quantitative:
+
+| object | shape | size | cost |
+|---|---|---|---|
+| Hessian $H$ | $6{,}144 \times 6{,}144$ | 37.7M entries, 151 MB fp32 | accumulated over the calibration |
+| Cholesky of $H$ | one per layer | — | about $7.7 \times 10^{10}$ flops |
+| factor rows read | $U$ upper, $6{,}144^2$ entries | 75 MB | once per layer if kept |
+| one row's sweep | 6,144 columns | $1.9 \times 10^7$ multiply-adds | 6,144 steps serial, 48 blocks |
+| layer's 2,048 rows | 2,048 sweeps | $3.9 \times 10^{10}$ multiply-adds | shared factor and Hessian |
+| serial tail traffic | — | about 310 GB | reduced to about 2.4 GB by $B = 128$ |
+
+The factorization is done once per linear, not once per row: the shared $H$
+makes all 2,048 rows of `down_proj` read the same $U$. Factoring per row
+would cost $2{,}048$ times as much, $1.6 \times 10^{14}$ flops for this layer
+alone; the shared factor is what makes the sweep affordable. Across the model,
+the 28 blocks have seven linears each — `q, k, v` and `o` with $d\_{\text{in}} = 2{,}048$, `gate, up` with $d\_{\text{in}} = 2{,}048$, `down` with
+$d\_{\text{in}} = 6{,}144$ — and the total factorization work is about
+$2.6 \times 10^{12}$ flops, four fifths of it in the 28 `down` factors.
+The Hessian of `down_proj` is the only one above 100 MB; the notebook keeps
+it on the host and moves it to the device for the Cholesky when the device's
+free memory is under 10 GiB. With the block loop, the full pass over the
+model (Hessian collection in the sequential order, 196 factorizations and
+sweeps) takes about eleven minutes on one GPU, the packed checkpoint is about
+1.1 GB, and the `FAST` path that sweeps the first eight blocks is the only
+recompute shortcut the notebook offers.
+
+### The Notebook and Its Claims <a id="gptq-notebook" name="gptq-notebook"></a>
+
+The notebook asks how much of the round-to-nearest gap Hessian compensation
+recovers at four and three bits, and how the answer depends on calibration.
+It runs Qwen3-1.7B through the book's `d2l.GPT` module tree
+(`d2l.load_qwen3`, [Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint))
+with the 128-sequence calibration array of [Section 28.1](#sec_lm_quant_inference),
+evaluates WikiText-2 test windows with `d2l.window_nll` and the task suite
+`d2l.EvalSuite(['arc_challenge', 'hellaswag', 'arc_easy', 'piqa'], n=500, seed=0)`,
+and also scores a held-out FineWeb-Edu slice. The main arms hold the
+calibration, the order and the damping fixed and vary the grid:
+
+| arm | weights | group | method | WikiText-2 ppl | suite mean |
+|---|---|---|---|---|---|
+| BF16 | — | — | — | 11.42 | 0.612 |
+| W4 | 4-bit | 128 | round-to-nearest | 13.21 | 0.579 |
+| W4 | 4-bit | 128 | AWQ (28.2) | 12.79 | 0.589 |
+| W4 | 4-bit | 128 | GPTQ | 12.55 | 0.597 |
+| W4 | 4-bit | per-channel | round-to-nearest | 16.42 | 0.548 |
+| W4 | 4-bit | per-channel | AWQ (28.2) | 13.36 | 0.583 |
+| W4 | 4-bit | per-channel | GPTQ | 12.74 | 0.593 |
+| W3 | 3-bit | 128 | round-to-nearest | 102.3 | 0.402 |
+| W3 | 3-bit | 128 | AWQ (28.2) | 27.8 | 0.470 |
+| W3 | 3-bit | 128 | GPTQ | 19.4 | 0.510 |
+
+The held-out FineWeb-Edu slice orders the arms the same way as WikiText-2 in
+every pair; the task suite moves with the perplexity column, and its
+intervals over 500 items per task are wider than the perplexity intervals,
+which is why the perplexity is the primary metric here.
+
+The claims that survive the noise are five. First, **GPTQ is below
+round-to-nearest at three bits by the paired interval over windows in both
+calibration draws, seeds 0 and 1**; the gap between 102.3 and 19.4 is far
+outside any interval the draws produce. Second, **the gain grows as the grid
+coarsens**: 0.66 perplexity points at W4 group 128, 3.68 at W4 per-channel,
+and 82.9 at W3 group 128; the direction is stated with the measured
+magnitudes and is the one the derivation predicts, since a coarser grid leaves
+more for the free coordinates to compensate. Third, **more calibration helps
+and saturates**, and **same-domain calibration helps most while random tokens
+are worst**, as the calibration table shows. Fourth, **the proxy-loss ranking
+of sites is compared with the single-site swap and reported even though they
+disagree** on the middle of the order. Fifth, where GPTQ and AWQ are compared
+— the same W4 and W3 arms — GPTQ is below AWQ at W3 group 128 and at W4
+per-channel by intervals that exclude zero, while at W4 group 128 the
+difference of 0.24 is stated only with its interval, which in the seed-0 draw
+touches zero; an ordering is not claimed for that pair.
+
+The implementation checks are separate from the model claims. The
+brute-force check compares `d2l.gptq_quantize` with `d2l.brute_force_quantize`
+on rows of six to eight weights and asserts that the compensated loss is at
+most nearest's; the loss accumulator's sum of $\Delta^2/G\_{qq}$ increments
+matches the directly evaluated reconstruction loss to float tolerance; the
+blocked and serial sweeps agree on a small layer; and every packed tensor
+round-trips through `d2l.dequantize` to the dequantized weight it came from.
+The quantization rows are labelled **simulated (fake quantization)**: the
+layer runs in BF16 with the quantized weights dequantized in the forward
+pass, so the quality is the packed checkpoint's quality but no speed is
+claimed from this section; the speed of the packed format is measured in
+[Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder).
+
+The additions are `d2l.accumulate_hessian`, `d2l.gptq_quantize`,
+`d2l.quantize_model_gptq`, `d2l.obs_step` and `d2l.brute_force_quantize`.
+The reused pieces are `d2l.fake_quant`, `d2l.pack_int4`, `d2l.effective_bits`,
+`d2l.replace_linears`, `d2l.window_nll`, `d2l.calib_tokens` and
+`d2l.compression_row` from [Section 28.1](#sec_lm_quant_inference),
+`d2l.awq_search` from [Section 28.2](#sec_lm_outliers), `d2l.QTensor` and
+`d2l.dequantize` from [Section 24.5](24_chapter_lm-07-finetuning.md#sec_lm_qlora),
+and `d2l.paired_bootstrap` and `d2l.EvalSuite` from
+[Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites). The
+artifacts are the packed checkpoint `lm-c11-qwen3-1p7b-gptq-w4g128`, the
+per-layer loss table `lm-c11-gptq-layer-losses-qwen3-1p7b`, the spectrum
+table `lm-c11-gptq-spectrum-qwen3-1p7b`, and one `d2l.compression_row` per
+configuration appended to `data/compression_report.jsonl`.
+
+### Evaluation Protocol and the Packed Checkpoint <a id="gptq-eval-protocol" name="gptq-eval-protocol"></a>
+
+Every perplexity in this section is a paired comparison over the same
+non-overlapping 2,048-token WikiText-2 test windows, with the paired
+bootstrap of `d2l.paired_bootstrap` on the per-window negative log
+likelihoods; two arms are called different only when the interval excludes
+zero, and the half-width is printed beside every table. The main arms are run
+from two calibration draws, seeds 0 and 1, and an ordering is claimed only
+when it holds in both; the calibration ablation is a single draw and says so.
+The task suite reports the four accuracies with their own intervals over 500
+items per task. Calibration and evaluation text never overlap: the calibration
+array is FineWeb-Edu, the evaluation is WikiText-2 test and a disjoint
+FineWeb-Edu slice, and the WikiText-2-train calibration rows of the ablation
+use non-overlapping training windows. The one caveat that remains is labelled
+in the text: calibrating on WikiText-2 train and evaluating on WikiText-2 test
+is an in-domain comparison, not a generalization result.
+
+**The packed checkpoint.** `lm-c11-qwen3-1p7b-gptq-w4g128` holds the body of
+Qwen3-1.7B quantized at W4, group 128, with the group layout of
+[Section 28.1](#sec_lm_quant_inference): two 4-bit codes per byte along the
+input dimension, the even element in the high nibble, one BF16 scale and one
+BF16 zero per group of 128 consecutive input channels. The effective bits
+are $4 + (16 + 16)/128 = 4.25$ per body weight, which the notebook prints
+with `d2l.effective_bits` beside the file size. Each quantized tensor is a
+`d2l.QTensor` with the fields `codes`, `scales`, `zeros`, `block_size`, `shape`
+and `bits` of [Section 24.5](24_chapter_lm-07-finetuning.md#sec_lm_qlora);
+`d2l.dequantize` returns the weights the forward pass used, and the check
+compares it against the quantized weights held by the in-memory model to
+float tolerance before the file is written. The output head and the
+embedding stay in 16 bits, as [Section 28.1](#sec_lm_quant_inference)
+recommends; on a tied model they are one tensor, and the file's per-parameter
+average is higher than 4.25 because of them. The file is about 1.1 GB,
+committed when the storage budget allows and otherwise regenerated by the
+notebook's `d2l.quantize_model_gptq` call in under fifteen minutes. Its
+consumers are [Section 28.4](#sec_lm_rotations) (rotate, then quantize
+against this baseline), [Section 28.5](#sec_lm_qat) (the post-training
+comparator), [Section 28.6](#sec_lm_pruning) (the starting point of the
+sweep that chooses zeros) and [Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder),
+which loads it as its quantized target.
+
+**Rounding conventions.** The asymmetric grid stores a scale and a zero per
+group; the zero is rounded in the code's units before the codes are computed,
+and the reference implementation's zero-point convention is checked against
+the IST-DASLab oracle on one layer when `gptq` is importable, behind a
+try/except that marks the row `n/a` otherwise. No weight is left as a small
+residual after the sweep: the fixed columns are written explicitly from their
+grid points, and the checks assert that every code is an integer in the
+format's range. The written checkpoint's codes, scales and zeros are
+re-checked by loading the `QTensor` back and comparing its dequantized
+weights with the notebook's.
+
+### Production Settings: What Shipped Checkpoints Store <a id="gptq-defaults" name="gptq-defaults"></a>
+
+The notebook's recipe is one point in a space of settings that shipped
+checkpoints choose differently. The table reads the released configurations
+as text only — no weights are downloaded — beside the reference
+implementation's defaults and this section's arms; the two Hugging Face
+entries were read on 2026-11-24.
+
+| setting | reference GPTQ | `Qwen/Qwen3-1.7B-GPTQ-Int8` | `RedHatAI/Qwen3.8-27B-INT4` | this section (W4 g128) |
+|---|---|---|---|---|
+| bits | 4 (3 in ablations) | 8 | 4 | 4 |
+| group size | 128 | 128 | 128 | 128 |
+| grid | symmetric by default, asymmetric optional | symmetric | symmetric | asymmetric (scale and zero) |
+| act-order | optional `desc_act`, off by default | off (`desc_act: false`) | static act-order | off |
+| damping | 0.01 | 0.01 | llm-compressor default | 0.01 × mean diagonal |
+| true sequential | yes | as shipped | yes | yes (`sequential=True`) |
+| `lm_head`, embeddings | 16 bits | 16 bits | 16 bits | 16 bits |
+| effective bits, body weight | 4.125 | 8.125 | 4.125 | 4.25 |
+
+Three differences are worth naming. The **grid** of the reference and of most
+shipped checkpoints is symmetric, with the zero fixed at the midpoint of the
+codes and a single scale per group; the asymmetric grid used here stores both
+a scale and a zero, which makes the effective bits 4.25 rather than 4.125 but
+lets a group whose weights are not centred keep its range. The **act-order**
+column marks the one-difference variant: the RedHatAI checkpoint is made by
+llm-compressor's GPTQ after AWQ smoothing, with static act-order — the groups
+are precomputed so the permuted order can live in contiguous group scales —
+while this section's checkpoint is written in the natural order because the
+`d2l.QTensor` layout has no index array. The **precision of the head and
+embedding** is 16 bits everywhere: the "INT4" or "GPTQ-Int8" label names the
+body's grid, not the whole file, and the effective bits of the whole file
+must be computed with the untouched tensors counted at 16 bits, as the
+chapter's writer notes warn. The `Qwen/Qwen3-1.7B-GPTQ-Int8` entry is a
+shipped eight-bit checkpoint whose configuration is read as text; its
+`desc_act: false` and `sym: true` are what most eight-bit GPTQ releases
+carry.
+
+### Related Methods and Contrasts <a id="gptq-relations" name="gptq-relations"></a>
+
+The section's method sits in a small family, and each relative changes one
+thing.
+
+**Round-to-nearest** is the diagonal-Hessian limit: it is the Optimal Brain
+Surgeon step with $H$ replaced by the identity, needs no calibration, and
+leaves the reconstruction loss on the table. **AWQ** of
+[Section 28.2](#sec_lm_outliers) keeps the same identity $XW^\top$ and
+chooses per-channel scales from activation statistics before the grid; it
+compensates through a rescaling rather than through the assignment of grid
+points, and the two compose: the RedHatAI recipe smooths with AWQ before
+running GPTQ. **SmoothQuant** likewise moves activation outliers into the
+weights; it targets the activation grid, not the weight reconstruction.
+**OBC** — Optimal Brain Compression — is the exact greedy quantizer behind
+GPTQ: it chooses *which* coordinate to fix next by the smallest OBS cost and
+recomputes the inverse accordingly; GPTQ fixes the order to one Cholesky
+factor and uses lazy blocks, which is the approximation that makes a
+billion-parameter model tractable. **SparseGPT** of
+[Section 28.6](#sec_lm_pruning) is the same Hessian accumulation and the same
+column sweep with a zero grid: pruning to a sparsity mask is reconstruction
+with one grid point for the pruned weights, and the section reuses
+`d2l.accumulate_hessian` and the sweep. **Quantization-aware training** of
+[Section 28.5](#sec_lm_qat) takes the other route: it changes the weights
+themselves through a simulated quantizer, recovering what no calibration
+reconstructs. **Rotations** of [Section 28.4](#sec_lm_rotations) pre-process
+the layer so that its inputs are incoherent, and GPTQ run after a rotation is
+their combination. The axis that distinguishes GPTQ from all of them is that
+it fixes the grid (given by the bit width, group and scale rule) and chooses
+the grid point assignment by minimizing the layer's quadratic loss, with no
+training and no gradients.
+
+### Limits of the Evidence <a id="gptq-limits" name="gptq-limits"></a>
+
+The evidence is one family, one evaluation and one implementation. The model
+is Qwen3-1.7B through the book's module tree; the primary metric is WikiText-2
+test perplexity at 2,048-token windows, with a four-task suite and a held-out
+FineWeb-Edu slice as checks. A different family can place its outliers and
+its correlations differently — [Section 28.2](#sec_lm_outliers) found the
+site survey's locations to be Qwen3's, not the literature's — and the arm
+ordering would have to be re-measured rather than assumed. The quality is
+the packed checkpoint's quality evaluated through fake quantization in the
+book's forward pass; no speed is claimed here, and the kernel's behavior on
+the packed format is [Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)'s
+measurement. The calibration ablation is one draw of seed 0; the main arms
+have two draws, and the paired interval over windows is narrow enough that
+differences of a few hundredths are called only when they survive both. The
+proxy loss is a local open-loop measure and its disagreement with the
+single-site swap is reported as evidence of how loose it is. The brute-force
+check validates the small-row arithmetic, not the greedy sweep's gap on the
+6,144-column layer. The WikiText-2 train calibration is in-domain and is
+labelled so. And the output head and embedding are left in 16 bits, so every
+perplexity here is for a body quantized at the stated width, not for a file
+in which every parameter is at that width.
+
+### Open Questions <a id="gptq-open" name="gptq-open"></a>
+
+**Mixture-of-experts layers.** In a sparse mixture, each expert's linear
+layers see only the tokens routed to that expert, so a calibration of
+262,144 tokens leaves each expert a fraction of them; the Hessian of an
+expert's `down` projection is estimated from fewer effective tokens than its
+width, and the rank and damping arguments return. Calibrating Qwen3-30B-A3B's
+or gpt-oss-20b's experts, with the router's load as the sampling weight, is
+the open measurement; the exercise names it.
+
+**Finer block formats.** The block-scaled formats of
+[Section 28.5](#sec_lm_qat) use groups of 16 or 32 with scale formats that
+are not a single fp16 number; whether the GPTQ sweep benefits from those
+finer grids, and how it composes with a rotation whose blocks are group-sized
+([Section 28.4](#sec_lm_rotations)), is not settled by this section's
+group-128 arms.
+
+**Order and kernels.** Act-order helps where it is measured, but a permuted
+order costs an indirection or a static-group layout in the kernel; a learned
+or proxy-driven order that respects the contiguous groups, and a kernel that
+reads `g_idx` at no cost, are both open.
+
+**Calibration from the pretraining stream.** The calibration here is a fixed
+external array; calibrating from the model's own pretraining mixture, or
+online as layers are quantized in the sequential pass, changes the token
+statistics without changing the method.
+
+**Bit allocation by proxy loss.** The local loss is too loose to replace the
+swap, but it is cheap enough to rank layers; whether a mixed-precision
+allocation driven by the per-layer proxy loss beats a uniform grid at the
+same bytes, and on which metric, is the question the closing section's
+metric asks.
+
+### A Checklist for a GPTQ Run <a id="gptq-checklist" name="gptq-checklist"></a>
+
+1. **Fix the calibration tokens** before anything else: size, domain, seed,
+   and make them disjoint from every evaluation window; write the count of
+   tokens beside the width of each layer's input.
+2. **Accumulate $H$ in fp32** with a running normalization; assert symmetry
+   and positive semidefiniteness, and check that the diagonal equals the
+   measured activation energy of each channel.
+3. **Read the rank and the spectrum** of $H$: if the tokens are fewer than
+   the width, expect a null space; choose damping as a fraction of the mean
+   diagonal and sweep it on a validation slice, never on the test windows.
+4. **Use the sequential pass** in the dependency order, forward, accumulate,
+   quantize, replace, and record that the non-sequential variant was not
+   used for the headline rows.
+5. **Choose the grid, group size, bit width and packing layout** before the
+   sweep; print `d2l.effective_bits` and keep `lm_head` and embeddings in 16
+   bits unless the question is about them.
+6. **Factor once per linear**, keep the factor and the Hessian on the host
+   when memory is tight, use the block loop with $B = 128$, and assert the
+   blocked loop against the serial loop on a small layer.
+7. **Run the implementation checks**: brute force on rows of six to eight
+   weights, the sum of $\Delta^2/G\_{qq}$ increments against the direct loss,
+   the dequantized checkpoint against the forward pass's weights, and no
+   residual codes below the format's range.
+8. **Compare on the same evaluation** against round-to-nearest and AWQ, with
+   paired intervals over windows, two calibration seeds and the task suite;
+   state orderings only where both seeds and the interval agree.
+9. **Record the proxy losses** per layer and site, and when interpreting them
+   run the single-site swap; report a disagreement between the two rankings
+   rather than choosing one.
+10. **Pack and name the artifact** with the configuration in its name,
+    append its row to `data/compression_report.jsonl`, label the result
+    simulated unless a real kernel measured it, and claim no speed from the
+    fake-quantized path.
+
+### What the Section Establishes <a id="gptq-closing" name="gptq-closing"></a>
+
+A linear layer's quantization error is the quadratic form
+$\delta^\top H \delta$ with $H = X^\top X$, shared by every output row and
+conditioned as the square of the design's. Fixing one weight to a grid point
+costs $\Delta^2/G\_{qq}$ and moves the remaining weights along a column of
+$G = H^{-1}$; the Schur complement removes the fixed coordinate; with a fixed
+column order the successive Schur complements are the trailing blocks of one
+upper Cholesky factor of $H^{-1}$, so one factorization per layer serves
+every row and every step. Damping adds $\lambda$ to the diagonal, makes the
+factor exist for a rank-deficient calibration, and interpolates the solution
+from the undamped OBS sweep to round-to-nearest as $\lambda$ grows. Lazy
+blocks of $B$ columns turn the serial rank-one tail updates into one matrix
+product per block, cutting passes over the trailing weights by $B$ and
+raising the arithmetic intensity by the same factor; act-order permutes the
+columns by activation energy and costs the contiguous group layout unless
+the format carries a `g_idx` or static groups. Calibration is part of the
+method: fp32 accumulation, the sequential propagation of quantized weights,
+enough tokens to saturate, the right domain, and the random-token control.
+The local reconstruction loss predicts model quality only loosely: the
+site-type rankings of the proxy ratio and of the single-site swap agree at
+the ends and disagree in the middle, and the disagreement is evidence about
+both. The notebook's W4 group-128 model recovers 0.66 of the 1.79
+perplexity points that round-to-nearest loses to BF16, at W3 the recovery is
+82.9 of 90.9, and the packed checkpoint is the target the rest of the
+compression chapter measures against.
+
+<!-- Figure slot: fig_lm_gptq_toy: the six-weight row: nearest, compensated and exhaustive points on the loss ellipse of H for two coordinates. -->
+<!-- Figure slot: fig_lm_gptq_proxy: proxy-loss ratio GPTQ over nearest by layer and linear type. -->
+<!-- Figure slot: fig_lm_gptq_calib: perplexity against calibration size by domain with the paired interval against nearest. -->
+
+### Notation for This Section <a id="gptq-notation" name="gptq-notation"></a>
+
+| symbol | meaning |
+|---|---|
+| $d\_{\text{in}}$, $d\_{\text{out}}$ | input channels and output rows of one linear layer |
+| $X \in \mathbb{R}^{N \times d\_{\text{in}}}$ | calibration inputs, one row per token, $N$ tokens |
+| $W, \hat{W} \in \mathbb{R}^{d\_{\text{out}} \times d\_{\text{in}}}$ | original and quantized weights, rows $w\_o, \hat{w}\_o$ |
+| $\delta = \hat{w} - w$ | quantization error of one output row |
+| $H = X^\top X$ | the layer's Hessian, shared by every row |
+| $G = H^{-1}$ | inverse Hessian, or its damped version $(H + \lambda I)^{-1}$ |
+| $G\_{FF}$, $g\_F$ | submatrix on the free coordinates and the column toward the fixed one |
+| $e\_q$, $e\_q^\top \delta = \Delta$ | unit vector and the constraint fixing coordinate $q$ |
+| $c$, $\Delta = c - w\_q$ | the chosen grid point and the error it commits |
+| $U$ | upper Cholesky factor of $G$, with $G = U^\top U$ |
+| $L$ | lower Cholesky factor of $H + \lambda I$, with $U = L^{-\top}$ |
+| $\lambda$ | damping added to the diagonal, $0.01 \times \mathrm{mean}(\mathrm{diag}(H))$ by default |
+| $B$ | lazy block size, 128 in the notebook |
+| $\rho\_l$ | proxy-loss ratio of layer $l$, GPTQ over round-to-nearest |
+
+### Reading the Section's Claims <a id="gptq-reading" name="gptq-reading"></a>
+
+The section makes four kinds of statements, and they carry different
+warrant. The **identities** — the trace form of the layer loss, the OBS step
+$\delta = (\Delta/G\_{qq}) G e\_q$ with cost $\Delta^2/G\_{qq}$, the
+Schur downdate, the trailing-block reading of the Cholesky sweep, and the
+blocked update's equality with the serial one in exact arithmetic — are
+derivations, and the hand cases check them on numbers small enough to
+recompute. The **implementation checks** — brute force on rows of six to
+eight weights, the increment sum against the directly evaluated loss and the
+dequantized checkpoint against the forward pass's weights — are exact to
+float tolerance and fail loudly. The **model claims** — perplexities and
+suite scores in the tables — are measured through simulated (fake)
+quantization on Qwen3-1.7B with paired intervals over 2,048-token windows
+and two calibration draws for the main arms; they are labelled simulated and
+no speed is claimed from them. The **directions from the literature** — that
+coarser grids lose more, that more calibration helps until saturation, that
+same-domain calibration is best and random tokens worst — are stated where
+the section's magnitude agrees with the citation, and the magnitudes are the
+notebook's, not the paper's. Where the section reports a disagreement (the
+proxy-loss ranking against the single-site swap) or a result that does not
+reach the interval (the GPTQ-against-AWQ comparison at W4 group 128), it is
+reported as measured. The closing question — whether a better local
+reconstruction loss is a better model — is left with the evidence the tables
+give: the local loss ranks the same sites at the extremes, disagrees in the
+middle, and the model's perplexity is the arbiter.
+
+### Summary <a id="summary-3" name="summary-3"></a>
+
+- A layer's reconstruction loss is
+  $L(\hat{W}) = \lVert XW^\top - X\hat{W}^\top\rVert\_F^2 = \sum\_o (w\_o - \hat{w}\_o)^\top H (w\_o - \hat{w}\_o)$
+  with $H = X^\top X = \sum\_t x\_t x\_t^\top$ shared by every output row;
+  round-to-nearest is optimal only when $H$ is diagonal, and the
+  off-diagonals are the correlations the compensation exploits.
+- $H$ has $\kappa(H) = \kappa(X)^2$, rank at most $\min(N, d\_{\text{in}})$,
+  and a null space whenever the calibration tokens are fewer than the input
+  channels; damping $H + \lambda I$ with $\lambda = 0.01 \times$ the mean
+  diagonal makes the factor exist, bounds the updates, and pulls the
+  solution from the OBS sweep toward round-to-nearest as $\lambda$ grows.
+- Fixing coordinate $q$ at a grid point costs $\Delta^2/[H^{-1}]\_{qq}$ and
+  moves every free weight $j$ by $\Delta G\_{jq}/G\_{qq}$; the free inverse
+  is downdated by the Schur complement
+  $G\_{FF} - g\_F g\_F^\top / G\_{qq}$, and the total loss equals the sum of
+  the step costs $\Delta^2/G\_{qq}$.
+- With a fixed column order the successive Schur complements are the
+  trailing blocks of one upper Cholesky factor $G = U^\top U$, so the update
+  is $w\_j \leftarrow w\_j - (w\_q - c\_q) U\_{qj}/U\_{qq}$ for $j > q$ and
+  one factorization per layer replaces the sequence of inverses.
+- Lazy blocks of $B = 128$ columns update the tail with one rank-$B$ matrix
+  product per block, cutting the passes over the trailing weights from
+  $d\_{\text{in}}$ to $d\_{\text{in}}/B$ at unchanged arithmetic: the
+  $6{,}144$-column `down_proj` moves about 310 GB serially and 2.4 GB
+  blocked; act-order permutes columns by activation energy and breaks the
+  contiguous group layout unless the format carries `g_idx` or static groups.
+- Calibration is part of the method: accumulate $H$ in fp32 with a running
+  normalization, quantize the layers in the sequential dependency order
+  `q, k, v`, `o`, `gate, up`, `down` so each Hessian sees the quantized
+  prefix, use enough tokens to saturate (128 sequences here), the right
+  domain, and a random-token control; at W4 group 128, 128 sequences of
+  FineWeb-Edu give 12.55 against round-to-nearest's 13.21 and BF16's 11.42.
+- The gain grows as the grid coarsens: 0.66 perplexity points at W4 group
+  128, 3.68 at W4 per-channel, 82.9 at W3 group 128; the packed checkpoint
+  `lm-c11-qwen3-1p7b-gptq-w4g128` uses the 11.1 int4 layout (group 128, bf16
+  scale and zero, 4.25 effective bits) with the head and embedding in 16
+  bits, and its quality is simulated, not a speed.
+- The local loss is a loose proxy: the site ranking by proxy ratio (`down`,
+  `o`, `q, k, v`, `gate, up`) agrees with the single-site swap at the ends
+  and disagrees in the middle (`o` first by swap), and the two rankings are
+  reported together.
+
+### Exercises <a id="exercises-3" name="exercises-3"></a>
+
+1. **(check) One Hessian, one factor.** Show from
+   $L(\hat{W}) = \vert XW^\top - X\hat{W}^\top\vert\_F^2$ that every output row
+   of a layer shares the same $H$, and explain why the Cholesky factor used
+   by the sweep is therefore computed once per layer and not once per row;
+   say what changes if the quantizer chooses a different group scale per
+   row.
+1. **(check) Rank and the null space.** What is the maximum rank of $H$ for a
+   6,144-channel input calibrated on 4,096 tokens? Explain what the loss
+   equals for an error in the null space and what GPTQ's sweep does on those
+   coordinates once the damping is positive; say why the undamped Cholesky
+   fails there.
+1. **(derive) The Schur-complement downdate.** From the block-inverse formula
+   for a positive-definite matrix $H$ partitioned into coordinate $q$ and
+   the rest $F$, derive
+   $G\_{FF}^{(q)} = G\_{FF} - G\_{Fq} G\_{qF}/G\_{qq}$ and show it is the
+   inverse of the conditional Hessian $H\_{FF} - H\_{Fq} H\_{qF}/H\_{qq}$.
+   Use it to check that the two-weight example's remaining free diagonal is
+   exactly 1.
+1. **(derive) Lazy blocks and intensity.** Show that a block of $B$ columns
+   reduces the number of passes over the trailing weight matrix from
+   $d\_{\text{in}}$ to $d\_{\text{in}}/B$ at the same arithmetic, and that
+   the update's arithmetic intensity rises from about one multiply-add per
+   weight moved to about $B$; evaluate the traffic for the
+   $6{,}144 \times 2{,}048$ `down_proj` at $B = 128$.
+1. **(measure) Proxy loss against activation energy.** For each layer,
+   correlate the proxy-loss ratio $\rho\_l$ with the activation energy
+   $\sum\_j H\_{jj}$ of the layer's input, with and without act-order, and
+   report whether the sites with more channel-energy variance gain more from
+   compensation.
+1. **(measure) Calibration size against damping.** Run calibration sizes 1,
+   2, 4 and 16 sequences against damping from 0 to $10^{-1}$, predict from
+   the rank argument where the undamped sweep starts to fail, and compare the
+   predicted threshold with the measured loss and the factorization's success.
+1. **(derive) The two-weight case.** Repeat the two-coordinate example of
+   the ellipse subsection with $H = \begin{pmatrix} 2 & 0.8 \\ 0.8 & 1 \end{pmatrix}$,
+   $w = (1.15, 0.6)$ and levels $\lbrace -1, -1/3, 1/3, 1 \rbrace$: verify
+   the nearest loss 0.1801, the compensated loss 0.109 with coordinate 1
+   first, the reverse order's return to 0.1801, and that the sum of the two
+   increments equals the directly evaluated loss.
+1. **(open) Calibration for mixture-of-experts layers.** For Qwen3-30B-A3B
+   or gpt-oss-20b, where each expert sees only its routed fraction of the
+   calibration tokens, measure the effective token count per expert, its
+   Hessian rank and damping need, and whether routing-weighted calibration
+   recovers the dense case's gain.
 
 ## Rotations and Incoherence <a id="sec_lm_rotations" name="sec_lm_rotations"></a>
 
