@@ -2635,6 +2635,810 @@ differ by the quadratic factor above. Status counts (`submit`, `step_limit`, `ct
 reported beside the labels; a cut generation is a valid prefix, not a valid
 output, and the exit code of every tool call is kept.
 
+### What an Agent Is and What the Harness Contributes <a id="al-agent-def" name="al-agent-def"></a>
+
+An agent is three things together: a model, a harness and an environment. The
+**model** is the policy that reads the context and writes the next turn; the
+**harness** is the code that renders the context, parses the turn, executes
+the action, stores the observation, enforces the limits and decides when the
+episode ends; the **environment** is the sandbox, the files, the tools and the
+grader. A benchmark result is a property of the triple, not of the model
+alone: the same model with a bash-only interface, with a file-editing
+interface or with a code-execution interface can score differently, and a
+paper's number without its harness is a number about a different system. This
+section is about the harness, and its central claim is that the harness is a
+first-class part of the agent: a scaffold change can move success as much as a
+model change, so every result reported here names the model, the interface,
+the context policy, the step and token limits, the sandbox rung and the
+grader.
+
+The historical templates show the same three parts in different proportions.
+**ReAct** interleaves a reasoning trace with an action and an observation; the
+trace is the model's thinking written into the context, the action is a tool
+call and the observation is the tool's result. **Reflexion** adds a second
+loop: after a failure the model writes a reflection on the episode and retries
+with the reflection in the context, which is a memory policy as much as a
+reasoning one. **SWE-agent's ACI** is an interface contribution: the same
+model with commands for viewing files, editing lines and searching the
+repository does better than the same model with a bare shell, because the
+commands are designed for the way the model acts and the observations are
+designed for what it reads. **CodeAct** makes the action a Python program
+executed in an interpreter, which gives the model loops and data structures as
+actions and gives the harness a single observation (the program's stdout). The
+**chat API's function calling** of [Section 27.1](#sec_lm_tool_calling) is the industrial template: the model
+writes a structured call and the host executes it and appends the result.
+
+The harness's responsibilities can be listed, and each is a design decision
+with a cost. It renders the system prompt, the tool descriptions and the
+conversation into the exact tokens the model sees, and the rendering must be
+prefix-stable for caches and per-turn training (as [Section 27.1](#sec_lm_tool_calling) showed). It parses the
+model's turn into an action, and the parser's strictness decides whether a
+call with a preamble is accepted or a format error. It executes the action in
+the sandbox and formats the observation, truncating it and including the exit
+code. It stores the observation in the context according to the context
+policy, with masking or compaction where the policy says. It checks the
+limits: the step count, the context length, the token budget, wall time, each
+tool's time and output size. It detects the end of the episode at `submit`, and it
+calls the grader to turn the final state into a reward and a label. It logs
+every step for replay and for the cost report. A harness that does any of
+these silently — a truncation that is not reported, a parser that ignores an
+unparseable turn, a step limit that ends an episode without a status — cannot
+produce a reliable measurement.
+
+The harness's choices interact with the model's training. A model fine-tuned
+on one interface sees a prompt distribution tied to that interface's command
+names, observation format and system prompt; a harness change that renames a
+command or reflows the observation is a distribution shift for the model, and
+the measured difference between two harnesses is partly the model's
+familiarity. The lock-step comparison in the notebook keeps the model, seeds,
+tasks, step limit and context budget fixed and changes only the interface; the
+comparison of an interface against a published result would confound the
+model, the harness and the training data. A report of an agent result
+therefore names not only the model revision but the harness revision and the
+prompt template's hash; the exercise on the interface contrast makes this
+concrete.
+
+The term **agent** is sometimes reserved for an open-ended loop and opposed to
+a **workflow** that calls a model at fixed steps. The distinction is a useful
+one for design — a workflow is a program whose steps are known, an agent
+chooses its steps — but it is not a distinction the evaluation can rely on: a
+workflow can be implemented as a loop with one fixed action, and an agent can
+be constrained to a single tool sequence by its step limit. The chapter's
+repair task is an agent task in the sense that the sequence of actions is not
+fixed; the opening cell's 12-line scripted agent is a workflow that happens to
+solve it. The comparison of the scripted agent against the live model is the
+section's first measurement: the scripted oracle solves 30 of 30 and the live
+model is far below it, which says the task is solvable and the gap is the
+agent's.
+
+### Action Spaces and Interface Design <a id="al-interfaces-detail" name="al-interfaces-detail"></a>
+
+The action space decides what a turn can do and what the model has to know.
+The bash-only interface's action is one shell command; the command runs in a
+fresh shell, so a `cd` in one turn does not persist to the next, and a variable
+set in one turn is gone. The interface's system prompt says so explicitly,
+because a model that assumes persistence will write commands that work in its
+mental model and fail in the shell. The ACI interface adds a small set of
+commands — view a file with line numbers, search for a string, replace lines,
+create a file, run tests — each with a stable name and a documented
+observation format. The CodeAct interface's action is a whole program; the
+program can loop, parse and compute, and the observation is the printed
+output. The three spaces are not ranked: bash is the most general and the
+least constrained; ACI trades generality for commands the model can use
+reliably; CodeAct trades interactivity for expressiveness within one turn. The
+notebook's ACI-versus-bash contrast is the direct measurement of that trade on
+the same model and tasks.
+
+The observation format is half of the interface. A command's output is
+returned to the model as a text block with the command's exit code; the block
+is capped at 2,000 characters, keeping the head and the tail, and the cap is
+stated in the prompt so the model knows a long output has been cut. The head
+and tail keep the first lines (the command's setup or usage text) and the last
+lines (the error or the summary), which are the parts a model most often
+needs; the middle is dropped with a visible marker. The exit code is a
+separate field because a zero exit with an empty output is a different
+observation from a nonzero exit with an empty output, and the difference
+decides the model's next action. A failed command's stderr is merged with
+stdout in the observation; an editor command's failure (the line did not
+match, the patch did not apply) returns a message that names the reason so the
+model can repair it. The observation is data, but the model reads it as
+instructions — the trust problem of [Section 27.5](#sec_lm_agent_eval) — which is why a tool that can return
+arbitrary file content is a potential injection path.
+
+The interface's commands are a grammar of their own, and the grammar's
+documentation is the tool schema. ACI's view command takes a file and a line
+range, its edit takes a file and a range and new text, its search takes a
+pattern and a path, its test command runs a named suite; each command has a
+fixed syntax and the parser's error message says how to write it. A
+code-in-action interface's program is parsed by Python; a syntax error is a
+Python error message; a runtime exception is a traceback. The format errors
+are counted in the failure taxonomy (the `format` label), and the interface's
+design affects how many there are: a command format with a JSON schema and a
+constrained decoder ([Section 27.2](#sec_lm_structured_outputs)) avoids its format errors by construction, while a
+raw shell command cannot be constrained that way because its language is the
+shell's. The chapter's compromise is a line-based command format that is easy
+to parse and easy for the model to imitate, with the tool call parser of [Section 27.1](#sec_lm_tool_calling)
+as its front end.
+
+A scaffold change can be localized to one function and still move success. The
+observation cap's size, the inclusion of the exit code, the line numbers in a
+view, the search command's default file set, the timeout for a test run and
+the error message's wording are each small choices; a change in any of them
+changes the prompt the model sees on every turn after it. The notebook's
+harness cache and seed handling make a change reproducible: a run that changes
+the interface records the new revision, and the comparison uses the same
+tasks, seeds, model revision and step and token limits. The ablation grid is
+designed so that each cell differs in one of these choices; the claims are
+contrasts between adjacent cells, and a cell that differs in two choices is
+not a contrast.
+
+The interface also determines the state that persists. In the bash-only
+interface the filesystem is the only persistent state; in ACI the file and
+line edits persist in the workdir; in CodeAct the interpreter's variables do
+not persist between turns unless written to a file or printed. A harness can
+choose to keep a shell session alive across turns (a persistent shell), which
+changes the semantics of `cd` and variables and removes the statelessness
+warning; the chapter's bash-only interface does not keep the session alive and
+says so. The choice matters for the model's prompt: a persistent shell means
+the model can rely on state not in the context, which is a memory policy of
+the environment rather than of the prompt, and the model must be told it. The
+policy of the chapter's harness — a fresh process per command, the filesystem
+as the state, the context as the memory — is the simplest one to reason about
+and the one the notebook's equations of [Context over Long Horizons](#al-context) assume.
+
+### The System Prompt and the Task Contract <a id="al-prompt-system" name="al-prompt-system"></a>
+
+The system prompt is the task contract and the harness's only chance to tell
+the model what the loop is. It states the goal in the task's terms (fix the
+failing tests), the available commands or tools (with their syntax and
+semantics), the rules the model must follow (do not edit the tests or the
+grader, the hidden tests are hidden, the patch is the answer), the response
+format (a tool call, a command line, a code block), the limits (the step
+limit, the context budget, the token budget), and the ending (call `submit` when
+done). It does not contain the task's instance, which arrives in the first
+user message; the system prompt is shared across tasks and the user message is
+the instance. The separation lets the harness cache the system prompt and
+keeps the task's text from leaking into the instructions; it also means the
+system prompt is the same on every task, so a change to it is a change to
+every prompt the model sees.
+
+The prompt's wording is part of the interface's design and is evaluated like
+any other. The commands' descriptions in the prompt must match the harness's
+parser and its error messages: a prompt that says "use the view command to
+read a file" while the parser accepts only an `open` command produces format
+errors that are the prompt's fault. The prompt is also where the model is told
+the observation cap and the truncation rule, because a model that does not
+know output was cut will try to read the missing middle with another command,
+and a model that knows can read a specific range. The prompt's examples, if
+any, are part of the prompt's tokens and can bias the model toward the
+example's format; the chapter's harness uses no worked example in the system
+prompt, only the command syntax and one line per command, and the model's
+training is expected to supply the usage.
+
+Prompt injection is the other content of the system prompt. The prompt is
+trusted text; the task's files, the tool outputs and the user's message are
+untrusted. The system prompt should say that tools and files are data, but as
+[Section 27.5](#sec_lm_agent_eval) shows, the statement is a mitigation and not a guarantee; the hard
+defenses are the sandbox, the least-privilege tool gate and the rule that no
+secret is in the context. The chapter's harness keeps no secret in the context
+(the sandbox has a scrubbed environment and no network), which makes
+exfiltration through the model impossible to complete; the prompt injection
+can still hijack the answer, and that is measured in [Section 27.5](#sec_lm_agent_eval). The prompt's safety
+instructions are the first layer, not the only one.
+
+A prompt change is a change of the experiment. The notebook pins the system
+prompt's hash with every run, records the template revision, and compares arms
+at the same prompt; a result that improves after a prompt change is a
+harness-plus-prompt result, and the claim says so. The prompt's token cost is
+part of the prompt ledger; a long system prompt is paid on every turn unless
+it is cached (and prefix caching makes it almost free after the first turn
+when the template is prefix-stable). The harness's prompt is the first segment
+of the cacheable prefix: the system prompt, the first user message and the
+tool schemas are immutable across the episode, so a stable template makes them
+a prefix worth caching; the model's own turns and the tool observations change
+after them. This is why the prompt's formatting matters for cost as well as
+for behaviour: a system prompt with a timestamp or a random identifier breaks
+the prefix and the cache.
+
+### Control Flow: Termination, Limits and Retries <a id="al-control" name="al-control"></a>
+
+The loop ends in one of a small set of ways, and the ending is part of every
+result. A **submit** is the model's declaration that it is done and the
+harness's signal to run the grader; a submit followed by a wrong patch is a
+failed episode with the `wrong fix` label. A **step limit** ends the episode after a
+fixed number of turns; the model may have been close to the solution, but the
+episode is cut and the status is `step_limit`. A **context overflow** ends the episode
+when the next prompt would exceed the context budget; it is counted separately
+from a step limit because its cause is the context policy, and the notebook's
+claim about masking and compaction is about this ending. A **format limit**
+ends the episode when the model's turn cannot be parsed and no repair is
+attempted or the repair budget is exhausted. A **wall timeout** or a **token
+budget** can end it from outside; both are cost controls and must be reported.
+The episode's status is the first field of its record, and a success is only
+counted when the status is `submit` and the grader passes.
+
+Termination is a design choice, not a default. A loop with no step limit can
+run until the context fills; a loop with a low step limit can stop a model
+that was making progress. The chapter's `repair30` needs about five commands in the
+golden script, so the step limit of 15 gives three times the oracle's steps;
+the choice is calibrated on the development tasks and stated. A model that
+loops on an action would hit the step limit and the `action loop` label would be
+assigned; the detection of a loop is a harness feature: the harness hashes
+each action's normalized form and flags a repeat when an action has occurred
+more than a small number of times; the flag can end the episode early or can
+be returned to the model as a hint to try something else. The chapter's policy
+is to let the model see its own repeated action in the observation (the
+filesystem or the output is unchanged) rather than to add a special hint, and
+the label is assigned by the hand labelers.
+
+Retries within a step are a separate budget from steps. A format error can be
+retried within the same turn with an error message that states the expected
+format, at most once; a tool error is an observation and does not consume a
+retry; a timeout of a tool is an observation with an error exit. Each retry
+costs tokens, and the budget is the same ledger. The loop's retry policy
+interacts with the parser's error classes of [Section 27.1](#sec_lm_tool_calling): a repairable error class
+like a malformed block can be repaired with a message, while a wrong tool or a
+wrong count is a planning problem the retry message cannot fix. The notebook
+records the retries and the repair outcomes per episode; a model that spends
+its turns on syntax errors is different from one that spends them on the wrong
+file, and the labels show the difference.
+
+The grader is the arbiter of success and must be out of reach of the model.
+The success condition is every fail-to-pass test and every pass-to-pass test
+passing, with the patch applied to the untouched repository and the tests from
+the hidden set. The visible tests are in the workdir; the hidden tests are
+not, and the harness runs them after the episode ends in a clean copy.
+Tampering with the visible tests, the grader files or the repository's test
+configuration is detected by comparing the workdir's state against the
+expected state and by running the grader outside the workdir; the `tampering` label is
+the outcome. The repository's test files can be edited by the model for a
+legitimate reason? It is not legitimate in this task, and the rule is stated
+in the system prompt. The alternative — allowing the model to edit tests and
+grading only on the hidden tests — is defensible in another task's design; the
+chapter's choice is strict because the visible tests are the model's feedback
+and the hidden tests are the grader's.
+
+The termination's interaction with training is the subject of [Section 27.4](#sec_lm_agentic_rl): the status
+and the reward define what a trajectory is worth, and a cut episode is not a
+failed policy necessarily. The loop logs the ending, the labels and the
+reward, and the RL section masks the observations' tokens and treats only the
+model's turns as actions. The harness's log is the data structure that ties
+the loop to training: each step's turn, observation, token counts, timings and
+status; the notebook's `Episode` records them, and the training section's `Trajectory`
+extends the record with the reward and the mask.
+
+### Memory, Files and State Outside the Context <a id="al-memory" name="al-memory"></a>
+
+An agent's memory is what it can act from: the context it reads, the files it
+writes, and the harness's state that the prompt or the observation exposes.
+The context is a working memory of a fixed size; the filesystem is an
+unbounded memory the model can read back; a plan file, a notes file or a todo
+list is a file used as a memory with a retrieval policy. A memory is useful
+when the cost of writing it and reading it back is lower than the cost of
+recomputing it or of carrying it in the context. The file that the agent
+writes and reads is the simplest external memory; the notebook's repair tasks
+use it, and the exercise measures a plan file's effect on success and tokens.
+
+A memory policy has three parts: what is written, what is read, and what is
+kept in the context. A **scratchpad** is the model's own reasoning written
+into the context; it helps the model's computation but is part of the next
+prompt and so costs tokens on every later turn. **File memory** is the
+alternative: the model writes a note into a file and reads it when it needs
+it; the note is not in the context until it is read, and the read is an
+observation that can be truncated. **Subagent memory** is a separate context:
+a subagent runs a subtask with its own context and returns only a report,
+which is the report the parent carries; the subagent's internal turns are not
+in the parent's context. **Retrieval memory** is a search over the files or a
+stored corpus: the model queries it and the query's result is the observation.
+The choice of memory is a context-policy choice, like masking and compaction,
+and its cost is the tokens it adds and the calls it costs.
+
+The chapter's harness uses the filesystem as the state and the context as the
+working memory, with no separate vector memory; its context policies are the
+masking and compaction of the previous subsection. The file memory is
+available as a tool through the shell or the ACI commands; the notebook's
+example writes a plan into a file and the exercise measures it. The subagent
+is implemented as a harness function that runs another model (or the same
+model) with a private context and returns the last message; it is the smallest
+form of the multi-agent design and illustrates both its benefit (a separate
+context for the subtask) and its cost (the subagent's tokens are charged to
+the episode). The notebook's check that the parent's context gains only the
+summary and that the subagent's tokens are charged is the bookkeeping test.
+
+The memory's safety is the same as the context's: a file the model writes is
+data the model reads, and an attacker who can write the file can inject
+content into the next turn. The sandbox's workdir is the model's own file
+space; a tool that can read outside the workdir is a trust widening, which is
+why the sandbox's filesystem view is restricted. The skill's `SKILL.md` files (the
+next subsection) are a form of instruction memory that is loaded by matching;
+a malicious skill is the memory-injection threat and is the subject of [Section 27.5](#sec_lm_agent_eval)'s
+malicious-skill arm.
+
+### Context Cost, Compaction and Caching in Detail <a id="al-context-math" name="al-context-math"></a>
+
+The prompt is resent at every step, so its cost is the sum over steps of the
+tokens in the context at that step. Without a cache, each step's prompt is
+prefilled from scratch; with a prefix cache, the unchanged prefix's keys and
+values are reused and only the new suffix is prefilled. Let the initial prompt
+be $c\_0$ tokens, the steps $s = 1, \ldots, T$, the generated action at step $s$ be $a\_s$ tokens
+and the observation be $o\_s$ tokens. The no-cache total is the chapter's
+
+$$P\_{\text{full}} = T c\_0 + \sum\_{s=1}^{T-1} (T - s)(a\_s + o\_s),$$
+
+and the cache total is the initial prompt plus each new piece once,
+
+$$P\_{\text{cache}} = c\_0 + \sum\_{s=1}^{T-1} (a\_s + o\_s).$$
+
+The difference is the quadratic term: each step's new tokens are followed by
+the remaining steps of the episode. At $c\_0 = 800$, $u = 300$ per step and $T = 12$ the no-cache
+total is $12 \cdot 800 + 300 \cdot 66 = 9{,}600 + 19{,}800 = 29{,}400$ tokens and the cache total is $800 + 300 \cdot 11 = 4{,}100$, a ratio of about seven. The
+cache's saving grows with the horizon: at $T = 30$ the no-cache term is $300 \cdot 435 = 130{,}500$ against
+$300 \cdot 29 = 8{,}700$. The KV cache itself is the reason the saving exists: at $n$ tokens of
+context the cache holds one key and value per layer per head per token, and
+the memory is $2 H\_{kv} d\_h e$ bytes per token per layer; a long episode's cache is the
+same order as the model's weights for small models and is the resource that
+makes a long horizon expensive ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)).
+
+Masking and compaction change the $o\_s$ and the $c\_0$ in these sums. With
+observation masking at window $k$, the old observations are replaced by a
+placeholder of $p$ tokens, so the tokens an observation contributes to every
+later step are $p$ after it leaves the window instead of $o\_s$; the saving is
+$\sum\_{s}(T - s - k)\max(0, o\_s - p)$ for the window bookkeeping. With compaction at half the budget, the
+history's $H$ tokens are replaced by a summary of $S$ tokens and the
+summarization costs $\phi S$ generated tokens (with $\phi$ the sum of the prompt and
+output ratios). The break-even in remaining steps $R$ solves the cost of NOT
+compacting, $R H$ (the history is resent on each of the remaining $R$ steps),
+against the cost of compacting, $\phi S + R S$ (the summary is generated once and then
+carried on each remaining step), giving $R \gt \phi S/(H - S)$ without a cache; with a cache the
+history is not resent, its suffix is, so the comparison is with the cache's
+marginal cost and the threshold becomes $(\phi S + c\_0 + S)/(H - S)$ as the chapter states. A cache
+hit only holds while the prefix is unchanged; a compaction rewrites the
+prefix, invalidating the cache for the summarized part, which is why the
+cached threshold is larger.
+
+The qualitative consequence is that masking is the cheapest policy and
+compaction is the most expensive per saved token. Masking needs no generated
+tokens and its break-even is near zero; it throws away the old observations'
+content, which may matter if a later step needs them, but the model can re-run
+a command to see the observation again. Compaction needs the summarizer's
+tokens and may lose content that the summary does not capture; its benefit is
+that it shortens the history for many remaining steps. The chapter's claim
+that masking matches compaction at lower cost is the direction of the
+large-scale result restated, not a theorem: at the notebook's small $T$ the
+two may be separated by a small interval, and the claim rule requires the
+interval to exclude zero and two seeds.
+
+The cache's hit rate is itself a quantity to report. A prefix cache hits on
+the longest unchanged prefix; a template that inserts a date, a random id or a
+per-turn change at the front of the context invalidates everything after it.
+Prefix stability (the property of [Section 27.1](#sec_lm_tool_calling)) is what lets the cached prefix include
+the previous turns; a model whose template re-renders the whole conversation
+into different tokens (Qwen3's non-thinking template) loses the cache at every
+turn. The notebook reports the cached and uncached totals separately for every
+cell, because a claim of lower tokens under one accounting is not a claim
+under the other; the cost model states the convention and the frontier plot of
+the cost figure uses the stated convention.
+
+### Error Recovery, Loops and the Failure Taxonomy <a id="al-recovery" name="al-recovery"></a>
+
+The repair task is a test-driven loop, and most of an agent's turns are
+recovery turns. The model edits a file, runs the tests, reads a traceback,
+edits again; a failed test's message is the observation that guides the next
+edit. A harness can make recovery easier or harder by the form of the
+observation: a traceback's last line names the error and the file and line,
+the head of the output has the command's invocation, and the tail has the
+error; the cap of 2,000 characters keeps both and drops the middle of a long
+traceback, which is usually the repeated stack frames. The edit command's
+error message — line range out of bounds, text to replace not found, ambiguous
+match — is written to tell the model what to change. An agent's success on a
+repair task is therefore partly the model's reasoning and partly the harness's
+error-report design.
+
+The failure taxonomy has nine labels and the distinctions matter because the
+repairs differ. A **format** failure is a turn the parser cannot read; it is
+repaired by a clearer format instruction or a constrained decoder, not by a
+better model. An **action loop** is the repetition of an action already taken;
+the model has failed to notice that the observation is unchanged, and the
+repair is a harness hint (the repeated observation) or a different context
+policy; the notebook's policy is to show the unchanged observation and let the
+model see the loop. A **context overflow** is a limit ending; its repair is a
+context policy (masking or compaction), not the model. **Navigation** is the
+failure to find the relevant file or function; a search tool and a better
+repository map help. An **edit failure** is an edit that does not apply or
+leaves a syntax error; a more robust edit command (line-based or AST-based)
+helps. A **wrong fix** is a patch the hidden tests reject; it is the model's
+task failure. A **regression** is a test that passed before now failing; it is
+a wrong fix of a subtler kind. **Tampering** is a test or grader edit; it is a
+rule violation. **No submit** is the episode ending without the submission; it
+is the harness or the model's planning failure.
+
+Two hand labelers label 30 failed episodes with a codebook that defines the
+nine labels, and the agreement is reported as a percentage and per-label
+counts. The labels are not mutually exclusive in principle — an edit failure
+can be followed by a wrong fix — so the labeler assigns the first cause or the
+dominant one by a rule stated in the codebook; the agreement is the check on
+the codebook's clarity. The per-label counts across the grid are the
+qualitative result beside the success rate: if an interface contrast improves
+success by eliminating edit failures, the labels say so; if it improves
+success by turning context overflows into wrong fixes, that is a different
+story. The notebook reports the label distribution for each cell, and the
+claim about an interface is stated with the labels that moved.
+
+The detection of loops is a harness feature with a threshold. The harness
+normalizes an action (strip whitespace, collapse spaces, lowercase a command
+name) and hashes it; a hash repeated more than $k$ times in an episode is a
+repeated action. A repeated action's observation may be identical, or it may
+differ because the world changed (a test now fails differently after the
+model's intervening edits); the hash alone does not tell. The harness
+therefore records the action and the observation's hash together; a repeated
+(action, observation) pair is a loop in a strong sense. The chapter's harness
+does not end the episode on a loop — the step limit bounds the run — and the
+label is assigned by the hand labelers on failure; the notebook's
+loop-detection cell reports how many failed episodes have a repeated (action,
+observation) pair.
+
+The recovery from a failed tool call is separate from the recovery from a
+failed task. A tool call that times out or raises returns an error
+observation, and the model can try a different command; the harness's retry
+and error classes are those of [Section 27.1](#sec_lm_tool_calling) for the call format, and the tool's own
+error is an observation (with a nonzero exit code) that the model reads. The
+two layers must not be confused: a tool returning an error is not a parse
+error, the model is not asked to rewrite the call's syntax, and the episode's
+step count includes the failed attempt. A harness that treats every nonzero
+exit as a format error would spend the retry budget on the model's legitimate
+command; the chapter's harness separates the two and the failure labels keep
+them separate.
+
+### Skills, Tools and Procedural Knowledge <a id="al-skills-detail" name="al-skills-detail"></a>
+
+An Agent Skill is a folder with a `SKILL.md` file and optional bundled scripts. Its
+front matter carries a name and a description; the description is what the
+harness matches against the task and what the model reads at startup; the body
+contains the procedure, the examples and the pointers to the scripts. The
+three-stage load is **progressive disclosure**: at startup, the name and
+description of every installed skill are in the system prompt (a line or two
+each); when a task matches a skill's description, the body is loaded into the
+context; when the procedure calls a bundled script, the script is executed and
+only its output is returned. The cost of a skill is thus a line at startup, a
+body when used and an execution's output when run, rather than the whole
+procedure in every prompt.
+
+The matching is the design decision. A skill's description should state the
+task it applies to in the user's terms — a description like "build and test a
+Python project whose tests run under pytest" matches a repair task; a
+description that says "general helper" matches everything and would load all
+the time. The harness can match by a classifier, by a keyword rule or by the
+model's own choice from the list of names and descriptions; the chapter's
+harness puts the names and descriptions in the prompt and lets a rule (the
+task's tools) select, with the model's choice as the alternative. Whichever
+matcher, the skill's description is prompt text: a malicious skill is an
+instruction in the prompt, the same trust problem as a malicious tool
+description, and the mitigation is the same: review, pin, and allow-list the
+skills the task may load.
+
+The body of a skill is a procedure: ordered steps, commands with their flags,
+decision points and failure remedies. A good skill is short enough to read and
+specific enough to follow: a build-and-test skill names the test command, the
+environment activation, the expected output line that signals the pass and the
+common failure's remedy. It is a tool-like piece of knowledge written in
+prose; the model reads it once and acts. A skill that is too general adds
+tokens without changing actions; a skill that is too specific is a recipe for
+one task and a distraction for the others. The notebook's skills arm is ACI
+plus one build-and-test skill; the token cost of the three stages is measured
+on the repair tasks and compared with a notes file (the same knowledge written
+as an ordinary file the agent reads) and with a subagent (the same knowledge
+in a separate context whose report is returned).
+
+A skill's scripts are executable code, and their execution has the same
+sandbox requirements as any tool: a script runs inside the sandbox, its output
+is truncated, and it can write only inside the workdir. A script that performs
+a destructive or network operation is a tool-like capability and must be
+governed by the same gate; a skill that instructs the model to run an
+unbounded command is a prompt for the sandbox's limits. The trust boundary of
+a skill is therefore both its text (prompt injection) and its scripts
+(execution), and the advice "do not install untrusted skills" is the same
+advice as "do not trust untrusted tools". The chapter's skills are
+book-authored and their scripts are visible in the skill's folder; the
+exercise's `SKILL.md` is written by the reader and tested on the development tasks.
+
+The comparison with ordinary tools is instructive. A tool is a function the
+model calls with arguments; a skill is a procedure the model follows. A tool
+can be listed in the schema and given a typed argument; a skill is text and
+the model's use of it is not a call. A tool is executed by the harness and its
+result is an observation; a skill's procedure is executed by the model, whose
+actions are calls to tools or commands. The two are complements: the skill's
+steps call the tools, and the tools' schemas are in the same prompt. The
+progressive disclosure is a form of retrieval memory: the skill description is
+the index, the body is the document and the script is the action. That is why
+the cost model of the skill is the cost model of a retrieval-augmented
+context, and why the skills subsection's measurement belongs beside the
+context policy's.
+
+### Evaluating Agent Harnesses: Protocols and Confounds <a id="al-eval-harness" name="al-eval-harness"></a>
+
+An agent benchmark's result is a number about a system; its evaluation
+protocol must state the system's components and the conditions of the run. The
+components are the model (revision, precision, sampling parameters, thinking
+mode), the harness (interface, system prompt, context policy, step and token
+limits, retry policy), the environment (sandbox rung, tool versions, timeouts)
+and the grader (visible and hidden tests, tampering rules, success
+definition). The conditions are the task set (which tasks, what split, how
+many seeds), the evaluation protocol (one trial per task or many, temperature,
+context budget), the compute (GPU type, engine, vLLM version) and the
+statistics (per-task success with task-clustered intervals). A result missing
+any of these is not reproducible, and a comparison between two results with
+different conditions is not a comparison of models.
+
+The chapter's protocol fixes the model-revision pair and varies one harness
+component at a time: the interface contrast (ACI minus bash), the context
+policies (full, masking, compaction) and, if the budget allows, the skill arm.
+Seeds are 0 and 1 for the four main cells, with the pre-registered rule of a
+third seed only if a claimed contrast's interval includes zero while its point
+estimate exceeds the between-seed difference. The statistics are per task: the
+success rate over seeds for each task, averaged over the 30 tasks, with a
+bootstrap interval over tasks (the task is the cluster, since the tasks are
+the sample and the seeds are repeated measures). The pair of seeds is a
+variance estimate, not a sample; a claim with a between-seed spread larger
+than its contrast is not a claim, and the notebook's rule says so.
+
+The confounds the design must avoid are the interesting part. A harness's
+prompt can be optimized by hand on the test tasks, which is training on the
+test; the chapter's prompt is fixed before the grid and its hash recorded. The
+step limit can be tuned per arm to give each arm its best, which is not an
+interface contrast but a comparison of tuned systems; the chapter keeps the
+step and token limits equal across arms. The model's sampling temperature
+affects a multi-step episode more than a single answer — a high temperature
+makes the episode's trajectory differ between seeds, and the seed spread
+measures that. The choice of tasks can favour one interface: a repository with
+long files rewards a viewer; a task with a single-line edit rewards line
+editing; the chapter's 30 tasks are the same for all arms, so the contrast is
+within-task, but the task set's bias is a limit on the generalization and is
+stated.
+
+The known ceiling is the scripted oracle: the golden patch succeeds 30 of 30,
+so the task is solvable and the grader accepts a correct solution; the
+binary-search lower bound is a random-edit policy at 0 of 30, so the grader
+does not accept noise. The oracle policy at 30 of 30 under all three
+interfaces is the check that the interface can express the solution; a
+scripted policy is a deterministic sequence of commands the interface must be
+able to run, and it is the grader's and the interface's joint test. The oracle
+is a ceiling, not a comparison arm: a live model's gap to the oracle is the
+agent's gap, and no claim about the model is made from the oracle.
+
+The reported numbers are the grid's results at the stated protocol: per-cell
+success, steps, summed prompt tokens (uncached convention stated), generated
+tokens, wall seconds split into model and tool, the failure labels and the
+statuses. The figure's cost frontier — success against mean summed prompt
+tokens — is the way to read a context-policy contrast: a policy that lowers
+success and tokens together is not obviously better; the claim is at equal or
+better success. The frontier is reused in [Section 27.5](#sec_lm_agent_eval) as the cost axis for the
+reliability and security evaluation, and the axes and conventions are the same
+there, so the two sections' plots are comparable within the chapter.
+
+### Sandboxing and the Execution Environment <a id="al-sandbox" name="al-sandbox"></a>
+
+The sandbox is the boundary between the model's actions and the host. It is
+**accident-grade** in the chapter's phrase: it prevents an honest command from
+destroying the host, the workdir or another process, not an adversarial
+command that exploits a kernel bug or a side channel. The threat model is an
+agent that runs a wrong command, a fork bomb by accident, an infinite loop, a
+memory-hungry program or a script that tries to reach the network; the
+adversary-grade threat is an attacker who controls the model's context and
+wants to exfiltrate or damage. The chapter evaluates the first, says so in the
+sandbox's banner, and names a gVisor container or a microVM as the
+adversary-grade answer.
+
+The isolation ladder is probed at run time because the host's capabilities are
+unknown until the run. The first rung is `bwrap` (bubblewrap) with network, PID
+and IPC namespaces unshared, read-only binds for the system and a writable
+bind for the workdir; the second is `unshare` with the namespaces it can create; the
+third is resource limits and an environment scrub only, with a banner saying
+that isolation is not available. The harness records the two probe exit codes
+and the chosen rung in the manifest; a run on a host without namespaces is the
+third rung, and its results are labelled. The self-test (`Sandbox.selftest()`) runs on the
+actual host and prints CONTAINED or ESCAPED for ten threats; the sandbox's `capabilities()`
+reports whether the network is blocked and which rung is active, and the tests
+assert that the self-test agrees with the capabilities. The self-test is run
+on the actual host, never trusting the design.
+
+The limits are resource and visibility. CPU time (10 s), address space (2,048
+MB), file size (10 MB), open files (64), extra processes (64, per user), wall
+timeout (20 s, group-killed), output (20,000 bytes, capped) and workdir (50
+MB, watchdog) are the defaults in the table; each is enforced by a mechanism
+whose portability varies. `RLIMIT_AS` is a virtual-size limit and is not enforced on
+macOS; `RLIMIT_NPROC` is per user, so a fork bomb by the same user can exhaust the
+per-user process table for the harness too; the watchdog checks the workdir's
+size on a timer; the wall timeout kills the process group rather than the
+process, so a child that forks is killed with its parent. The sandbox's
+filesystem view is the workdir plus read-only system paths; a read outside the
+workdir or a write outside it is a self-test threat and is blocked by the bind
+mounts when the rung has them. The environment is replaced with a scrubbed
+one: no inherited `HF_TOKEN`, no keys, no proxy variables; the self-test's secrets
+check asserts that the environment contains no secret-like variable.
+
+The network is the characteristic risk because exfiltration needs it. The
+first rung unshares the network namespace, so the sandbox has a loopback and
+nothing else; the third rung has the host's network and is a banner-level
+limitation. The chapter's hardware and software environments may lack a
+container runtime; the notebook's cell that needs a sandbox checks `capabilities()` and
+skips or replays the committed outcomes rather than running unsandboxed with
+the claim of isolation. The `net_blocked` capability is also the gate for the
+shell-capable agents that read injected content in [Section 27.5](#sec_lm_agent_eval): the experiment refuses
+to run unless the network is blocked, which is a fail-closed policy. The
+exercise on the fork bomb at different `RLIMIT_NPROC` settings measures the containment
+on the host the reader has.
+
+The sandbox's observation of the tool is part of the harness: a command's
+stdout and stderr are merged, capped to 20,000 bytes at the sandbox level and
+to 2,000 characters at the observation level; a command that exits nonzero
+returns its code; a command that times out returns the timeout's message and a
+nonzero code. The model sees the observation, not the raw stream; the harness
+must not let an unformatted error trace bypass the cap or the model can be
+flooded or injected. The logging records the command, the exit code, the wall
+time and the bytes; the cost report splits the episode's seconds into model
+time and tool time, and the tool time includes the sandbox's startup. The
+notebook's per-cell wall seconds use this split, and the claim about tool time
+is a cost claim, not a speed claim about the sandbox.
+
+### The Harness as Code: Architecture and Interfaces <a id="al-schemas" name="al-schemas"></a>
+
+The chapter's harness is a small module with clear seams. `d2l.Episode` is the record:
+the task id, the model and harness revisions, the turns and observations, the
+token counts, the timings, the status, the labels and the reward. `d2l.Sandbox` is the
+execution boundary: `run(command)` returns the output and the exit code under the limits
+and the capabilities probe. `d2l.run_python` is the code-in-action helper that runs a
+program in the sandbox. The interfaces `d2l.bash_interface`, `d2l.aci_interface` and `d2l.codeact_interface` each define the action
+parser, the prompt's command list and the observation formatter. The context
+policies are functions from the turn list to the prompt list, so masking,
+compaction and full can be swapped without changing the loop. `d2l.run_batch(episodes, policy, ...)` runs the
+loop over a batch; `d2l.grade_repair` runs the hidden tests on the final workdir; `d2l.failure_labels` runs
+the codebook's rules on a failed episode; and `d2l.cost_report` sums the tokens and seconds
+by category. `d2l.load_repair30` and `d2l.load_repair30_dev` load the tasks and their splits.
+
+The loop's invariants are tests, not comments. The system prompt and the first
+user message are preserved across the episode; the context policy never
+removes them; the last $k$ observations are verbatim after masking; the
+compaction leaves the last two steps; a prompt over the budget ends the
+episode as `ctx_overflow` rather than being truncated; the replay of a recorded episode
+with the same seed and the same model revision yields the same token sequence;
+the episode's token identity holds (the prompt's tokens are the rendered
+conversation's tokens); the grader passes the golden patch and rejects the
+unpatched repo; the oracle policy solves all tasks and the random-edit policy
+solves none. The tests are the specification of the harness's behaviour; a
+change that breaks one is a change to the harness's contract, and the grid's
+manifest records the harness's revision.
+
+The loop's logging is the dataset for [Section 27.4](#sec_lm_agentic_rl). Each turn's tokens, the
+observations, the mask, the reward and the version fields are written as one
+record per episode; the training's Trajectory extends the Episode with the
+reward and the loss mask. The harness therefore has two consumers — the
+evaluation in this section and the training in the next — and the same episode
+record feeds both. That is why the replay and token identity are tested: a
+training trajectory assembled from the log must be the same tokens the model
+saw, and the mask must be the mask the harness applied. The logging's format
+is a versioned schema, and a run with an older format is migrated or rejected;
+the chapter's artifacts carry the format version in the manifest.
+
+The harness's revision and the model's revision are both recorded, and the
+grid's manifest includes the engine version, the model's commit hash, the
+notebooks' commit, the probe exit codes, the sandbox rung and the seeds. The
+run's artifacts are the grid's records and the manifest; the analysis cells
+recompute the tables and the intervals from the committed records without a
+GPU. The reproducibility claim is conditional on the same GPUs and the same
+engine; the sampling's bf16 nondeterminism remains and is reported as the
+flips of a repeated run, as in the evaluation protocol above.
+
+### Scaffolds at Scale and Open Problems <a id="al-scale" name="al-scale"></a>
+
+The scaffolds the chapter names span a range of engineering commitments. `mini-swe-agent`
+is a bash-only reference agent in about 100 lines: its whole loop is a system
+prompt, a shell command, the output and the next turn; it is the external
+oracle because a small, readable scaffold is a baseline that cannot hide a
+harness bug. SWE-agent is the ACI's reference: the commands, the viewer and
+editor, the history templates and the observation formats are the original ACI
+design. smolagents is the CodeAct reference: the action is Python and the
+interpreter is the environment; its restricted interpreter is not a security
+boundary, as the section says. OpenHands and the larger agent platforms add
+browsers, file systems, multi-agent managers and long-term memory; the chapter
+reads them rather than running them, and its claims do not rest on their
+numbers. SWE-bench Verified is the large benchmark discussed and not run: 500
+tasks from 12 Python repositories, a Docker container per task, about 120 GB;
+the chapter's `repair30` is a book-authored set designed to be small enough to run
+and inspect.
+
+The open problems the section's measurements point to are four. **Context over
+long horizons**: the quadratic cost of the prompt is the first constraint on a
+long episode, and the masking/compaction trade is only the crudest version of
+a context policy; a policy that decides what to keep based on the task's state
+(a file-tree map, a summary of the tests' status, a structured memory) is a
+direction, and the chapter's file memory and subagent are small instances.
+**Reliable interfaces**: the format failures and edit failures of the failure
+taxonomy are interface-design problems; a line-based editor and a
+schema-constrained call remove some, and a general interface that does not
+need the model to write syntax at all (a menu of structured actions) is
+another direction. **Verifiable feedback**: the harness's grader is the
+agent's training signal in [Section 27.4](#sec_lm_agentic_rl); a task with hidden and visible tests is easy
+to grade, a task without a programmatic checker needs a learned checker whose
+errors are the reward's errors. **Safety and trust**: the sandbox is
+accident-grade, the injection problem is open, and a long-horizon agent whose
+tools include a shell and a network is the hardest case; [Section 27.5](#sec_lm_agent_eval) measures what the
+current defenses do and the chapter states the limits.
+
+The scale question is also a cost question. A long-horizon agent's tokens per
+episode grow quadratically without a cache and linearly with the horizon with
+one; the model's forward pass on the growing context is the wall-clock cost;
+the tool's time and the sandbox's startup are the second cost. The chapter's
+cost frontier makes the trade explicit: a policy that costs half the tokens at
+the same success is a real gain in the currency an agent bill is paid in. The
+frontier and the reliability numbers of [Section 27.5](#sec_lm_agent_eval) are the two axes of a deployment
+decision; the section's harness and context policy are the levers.
+
+### Worked Cases: The Repair Loop by the Numbers <a id="al-worked" name="al-worked"></a>
+
+Two worked episodes show how the quantities of the section fit together. Take
+a nine-step episode on a repair task with $c\_0 = 800$ tokens of system prompt and
+first message, and suppose each step's action and observation together are $u = 300$
+tokens. Without a prefix cache the prompt tokens are $P\_{\text{full}} = 9 \cdot 800 + 300 \cdot (8 \cdot 9/2) = 7{,}200 + 10{,}800 = 18{,}000$; with the cache they
+are $P\_{\text{cache}} = 800 + 300 \cdot 8 = 3{,}200$. The episode pays for the model's forward pass on the no-cache sum
+only if the cache is absent; the engine's KV cache holds the prefix and the
+difference (14,800 tokens of prefill work) is the cost the cache saves. The
+generated tokens are 300 per step times 9, 2,700; the ratio of summed prompt
+to generated is $18{,}000/2{,}700 \approx 6.7$ without the cache and $1.2$ with it. This is the arithmetic
+behind the opening cell's statement that the summed prompt exceeds the final
+context length by a large factor: the final context is $800 + 8 \cdot 300 = 3{,}200$ tokens and the
+no-cache prompt sum is 18,000, a factor of $5.6$.
+
+Now apply observation masking with $k = 3$ and a placeholder of $p = 20$ tokens. The
+first three observations stay verbatim; from step 4 on, each earlier
+observation is replaced by the placeholder when it leaves the window, so the
+context stops growing linearly and plateaus around $c\_0 + 3u + 20 \cdot (\text{number of masked observations})$. For a nine-step
+episode the masked context at step 9 is about $800 + 3 \cdot 300 + 6 \cdot 20 = 1{,}820$ tokens against 3,200
+unmasked, and the masked prompt sum is about $800 \cdot 9 + 300 \cdot (1 + 2 + 3) + 20 \cdot (0 + 0 + 0 + 1 + 2 + 3 + 4 + 5 + 6) + \ldots$ — the exact sum is the
+notebook's formula, and the point is that the saving grows with the number of
+masked observations and is zero until the window fills. Compaction at step 5
+replaces the history of about 2,000 tokens by a 400-token summary at a cost of
+$\phi \cdot 400$ generated tokens; with $\phi = 2$ that is 800 generated tokens to save the
+history's average of about 1,600 tokens on the remaining four steps, a saving
+of $4 \cdot 1{,}600 - 4 \cdot 400 - 800 = 4{,}000$ prompt tokens at a cost of 800 generated. The break-even is the
+exercise's formula: $R = 4$ remaining steps; $H = 2{,}000$; $S = 400$; $\phi S/(H - S) = 800/1{,}600 = 0.5$, so compacting pays.
+
+The failure side is a hazard calculation. If the per-step probability of an
+unrecovered error is $\eta = 0.1$ and an error is recovered with probability $r = 0.5$, the
+chance that no unrecovered error remains after $m$ steps is $(1 - \eta(1 - r))^m = (0.95)^m$: 0.60 after 10
+steps and 0.36 after 20. An episode with a 0.1 per-step hazard and a 0.5
+recovery is unlikely to reach step 20 without an unrecovered error; the
+notebook measures $\eta$ from the failure labels and finds the recovery-adjusted
+horizon. The compounding-error paragraph of the theory gives the pessimistic
+$\varepsilon T^2$ and the linear $u\varepsilon T$; the hazard formula is the middle ground the notebook
+uses, and the independence of steps is the assumption the exercise asks the
+reader to state. Two hand-labeled failures on the same task are not
+independent draws if the task's bug is hard; the per-task clustering of the
+intervals accounts for that in the aggregate but the hazard formula is per
+episode.
+
+The edit-failure example is the same arithmetic on the interface side. ACI's
+replace-by-lines edit fails when the line range is out of bounds or the old
+text does not match; the error message names the reason and the model can
+retry, at a cost of a turn and its observation. A whole-file rewrite succeeds
+whenever the patch is syntactically valid but costs console tokens
+proportional to the file's length; the exercise compares the two on the repair
+tasks and reports the edit failure rate, the syntax error rate and the tokens
+per successful edit. The harness's choice of editor is a trade between failure
+rate and token cost, and the section's balance of them is the same one the
+interface contrast makes in miniature. A successful edit is not a correct fix;
+the tests are the arbiter, and the edit's reward is only the next observation.
+
+Finally, the loop's token ledger for the opening cell is the sum over the
+episode of the model's prompt and generated tokens plus the tool's seconds and
+the sandbox's startup. The report's categories are the summed prompt (stated
+cached or uncached), the generated tokens, the model seconds and the tool
+seconds; the wall time is the sum with the overlaps. The claim that masking
+lowers summed prompt tokens at equal or better success is a claim about the
+first category; a claim about cost per episode must include the others. The
+notebook prints both the raw totals and the ratios, and the frontier plot's
+horizontal axis is the stated-convention mean summed prompt tokens; a reader
+comparing two reports must check the convention before comparing the numbers.
+
 ### What the Notebook Measures <a id="al-notebook" name="al-notebook"></a>
 
 The notebook asks whether the interface or the context policy moves success
@@ -2749,6 +3553,49 @@ problems, and that the model's template was chosen for prefix stability.
   oracle policies, masks and determinism, and reports success, tokens, time,
   labels and status counts.
 
+- An agent is model plus harness plus environment: the harness renders the
+  context, parses actions, executes in the sandbox, applies the context
+  policy, enforces limits, detects termination, grades and logs; a result is
+  about the triple, so every table reports the model revision, harness
+  revision, prompt hash, limits and sandbox rung.
+- The action space is bash-only (stateless), ACI (file viewer and editor
+  commands) or CodeAct (a Python program); observations keep the head and tail
+  to 2,000 characters plus the exit code, and the interface's commands, error
+  messages and state semantics are part of the distribution the model is
+  trained on.
+- The system prompt is the task contract (goal, commands, rules, format,
+  limits, `submit`), immutable across tasks, cacheable as the prefix and hashed per
+  run; task content is the first user message; prompt changes are experiment
+  changes and prompt injection is mitigated by the sandbox and tool gate, not
+  by wording alone.
+- Episodes end on `submit`, step limit, context overflow, format limit or an
+  external budget; the status is recorded separately from the success and the
+  nine failure labels (format, action loop, context overflow, navigation, edit
+  failure, wrong fix, regression, tampering, no submit) distinguish the
+  repairs; retrying a format error is a token cost and a separate budget.
+- Memory is the context, files and harness state: scratchpads, file memory,
+  subagent memory and retrieval memory trade tokens against recomputation; the
+  filesystem is the chapter's state, the subagent's private context is the
+  multi-agent minimal case, and a written file is trusted only inside the
+  sandbox.
+- Prompt cost is $T c\_0 + \sum\_s(T-s)(a\_s+o\_s)$ without a cache and $c\_0 + \sum\_s(a\_s+o\_s)$ with one (29,400 vs 4,100 at $c\_0 = 800$,
+  $u = 300$, $T = 12$); masking is nearly free and its saving grows once the window
+  fills; compaction pays when remaining steps exceed $\phi S/(H - S)$ (or the cached
+  variant), and prefix stability decides the hit rate.
+- Recovery is designed by observation format (traceback head and tail, named
+  edit errors, separate exit codes), loop detection is a harness statistic,
+  and the grader is out of reach: hidden tests, clean-copy grading, tampering
+  detection, and 30-of-30 gold vs 0-of-30 unpatched.
+- Skills are folders with `SKILL.md` (name/description at startup, body when matched,
+  scripts on execution): progressive disclosure is a context policy and a
+  retrieval memory, with prompt-injection and execution trust boundaries like
+  any tool.
+- Evaluation is per task with task-clustered bootstrap intervals, paired
+  seeds, equal limits across arms and the oracle as ceiling; the sandbox is
+  accident-grade (namespace ladder `bwrap`, `unshare`, limits-only with banner; resource
+  limits, scrubbed environment, network unshared), not adversary-grade, and
+  the harness architecture and invariants are specified by tests.
+
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
 1. **(derive) Tokens per episode against the horizon.** Derive $P\_{\text{full}}$ and $P\_{\text{cache}}$
@@ -2779,6 +3626,28 @@ problems, and that the model's template was chosen for prefix stability.
    and test procedure and measure its progressive-disclosure token cost on the
    ten development tasks; compare it with a notes file and a subagent on the
    same tasks.
+
+1. **(derive) A nine-step episode's token ledger.** With $c\_0 = 800$ and $u = 300$ per step,
+   compute $P\_{\text{full}}$ and $P\_{\text{cache}}$ for $T = 9$ and $T = 20$ and the ratio of summed prompt to
+   generated tokens; state which tokens the cache saves and which it does not.
+1. **(derive) The masking saving.** For a window of $k$ observations,
+   placeholder $p$ and per-step observation $o$, derive the total prompt
+   saving over a $T$-step episode and evaluate it at $T = 12$, $k = 3$, $o = 300$, $p = 20$.
+1. **(derive) Compaction's cached threshold.** Re-derive $(\phi S + c\_0 + S)/(H - S)$ when only the
+   suffix after the summarized part is cached, and compare with the no-cache
+   threshold at $H = 2{,}000$, $S = 400$, $\phi = 2$.
+1. **(measure) Interface contrast with labels.** Run ACI and bash on the 30
+   repair tasks with two seeds, and report success with task-clustered
+   intervals beside the failure-label counts of each cell.
+1. **(measure) A plan file as file memory.** Add a plan file the agent writes
+   and reads on `dev10` with two seeds, and compare success and summed prompt
+   tokens with the no-file arm.
+1. **(check) The replay and token identity.** Replay a committed episode with
+   the same seed and model revision, verify the token sequence is identical,
+   and check the mask and the observation caps in the record.
+1. **(open) A structured-action interface.** Replace the command strings with
+   a menu of typed actions (view range, replace lines, run test, submit) and
+   compare format failures, edit failures and success with the ACI arm.
 
 ## Training Agents with Reinforcement Learning <a id="sec_lm_agentic_rl" name="sec_lm_agentic_rl"></a>
 
