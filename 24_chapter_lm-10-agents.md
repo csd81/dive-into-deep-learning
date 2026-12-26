@@ -3796,6 +3796,878 @@ by a `numref` or a shared heading, and the filters remove verbatim answers,
 closed-book-solvable items, items whose gold chunk is not retrievable in the
 top 10 and near-duplicates.
 
+### Multi-Turn RL: What Changes from Single-Turn GRPO <a id="arl-multiturn-rl" name="arl-multiturn-rl"></a>
+
+The GRPO of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) samples $K$ responses from a fixed prompt and gives each a
+terminal reward from a checker; the prompt is fixed and the only stochastic
+part is the response. An agent episode has the same structure with two
+differences: the environment's observations enter the trajectory between the
+agent's turns, and the reward arrives at the end of a sequence whose length
+and content depend on the agent's own actions. The group is now a group of $K$
+trajectories for one prompt, each with its own sequence of turns $y^{(m)}$ and
+observations $o^{(m)}$; the reward is the agent's success on the task; the policy
+only predicts the agent's own tokens. The training loss is the masked loss of
+[The Episode as an MDP with Masked Observations](#arl-mask): the clipped surrogate on the agent tokens with the group advantage,
+normalized by the count of agent tokens, divided by the group size.
+
+The first change is the trajectory's variable structure. In single-turn GRPO
+the responses all start at the same prompt and have variable lengths; in the
+multi-turn case the trajectories diverge into different observations as the
+turns proceed, and the token sequences after the first observation are
+different for every trajectory. The policy's log-probabilities are computed on
+the concatenated token sequence of each trajectory; the environment's tokens
+are present in the input (they are the state) but have mask zero (they are not
+actions). The group's rewards are on the whole trajectory; the advantage of
+trajectory $j$ is the standardized $r\_j - \bar r$ (or its Dr. GRPO variant), and it
+multiplies every masked token in that trajectory. The group baseline thus
+compares whole trajectories with different numbers of turns and different
+lengths, which is the correct comparison for the task's success, but the
+variance is larger because a trajectory's reward depends on the observations
+that the model's own earlier actions drew.
+
+The second change is that the trajectory's observations are draws from a
+stochastic environment. The derivation of the mask is exactly this point: the
+probability of a full trajectory factorizes into the policy's factors (on
+agent tokens) and the environment's factors (on observations), and the
+environment's factors do not depend on the policy parameters, so their scores
+are zero in the gradient. If the environment is deterministic (a calculator, a
+file system in a given state) the factorization still holds, because the
+deterministic transition is a degenerate probability distribution whose factor
+does not depend on the parameters; the mask is still needed because the score
+of an observation token under the policy is not zero. The deterministic case
+is a useful test because the intuition "there is no randomness, so no bias" is
+wrong: the unmasked gradient has a nonzero observation term whenever the
+reward correlates with the observation, and in a deterministic environment the
+observation correlates with the earlier action that produced it (the open
+file, the chosen search query) as strongly as it likes.
+
+The third change is the cost of the rollout. Single-turn generation samples
+$K$ responses of a fixed maximum length; a multi-turn episode is a sequence of
+turns and environment steps, and the environment step can be a search
+(milliseconds to seconds) or a test run (seconds). The rollout is dominated by
+the environment and the model's sequential turns, and the trainer waits for
+whole episodes. The environment idle fraction — the fraction of rollout wall
+time when the model is not running — is the diagnostic of the section, and the
+asynchronous rollouts of [Section 25.5](24_chapter_lm-08-rl.md#sec_lm_rl_systems) are the systems response. The training batch is a
+batch of episodes whose turns and lengths differ; the padding and the packing
+of the trajectories are the same problem as single-turn but with the mask.
+
+The fourth change is the reward's location. A single-turn GRPO reward is a
+scalar for the response; an agent's reward can be the outcome at the end
+(success or failure of the hidden tests) or a turn-level reward (a penalty for
+each search, a bonus for a correct intermediate answer). The reward's
+causality is what the turn-level objective must respect: an earlier reward
+cannot depend on later turns, and the reward-to-go to a token includes only
+the rewards after it. The section's main run uses the outcome reward and
+optional turn penalties (the search bonus, the overlong penalt'); the shaping
+forms are the next-to-next subsection's subject.
+
+The fifth difference is that the cold start matters more. A base model may
+almost never solve a task, so the groups are degenerate and the gradient is
+zero; a small supervised fine-tune on execution-verified trajectories (the
+trace generator of [Section 27.1](#sec_lm_tool_calling)) or a shaped reward for the first steps is what gives
+the group contrast. The notebook's floor risk is met by one of these, and the
+measures — the degenerate-group fraction, the accuracy on the development set,
+and the fraction without a final answer — are logged before any RL step is
+judged.
+
+### Why the Mask Is Exact: Derivation and Counterexamples <a id="arl-mask-math" name="arl-mask-math"></a>
+
+The mask's justification is the score-function identity applied to a
+trajectory whose probability is a product. Let the trajectory's tokens be $a\_1, \ldots, a\_T$,
+with a mask $\kappa\_t \in \\{0, 1\\}$ equal to one on the agent's tokens and zero on the prompt and
+the observations. The trajectory's probability is
+
+$$P\_\theta(\tau) = \prod\_{t: \kappa\_t = 1} \pi\_\theta(a\_t \mid h\_t) \prod\_{t: \kappa\_t = 0} P\_{\text{env}}(a\_t \mid h\_t),$$
+
+where $h\_t$ is the history before position $t$ and $P\_{\text{env}}$ is the environment's
+distribution over observations given the history. The log-probability's
+derivative with respect to $\theta$ is the sum over the masked positions only,
+because the environment's factors have no $\theta$. The policy gradient's
+score-function form for an objective $J(\theta) = \mathbb{E}\_{\tau \sim P\_\theta}[R(\tau)]$ is the expectation of $R$ times this
+score; the expectation over the trajectory can be taken by sampling $\tau \sim P\_\theta$ or by
+importance sampling from an old policy. The estimator that samples from $\pi\_{\theta\_{\text{old}}}$
+and weights by the ratio $\rho\_t = \pi\_\theta(a\_t\mid h\_t)/\pi\_{\theta\_{\text{old}}}(a\_t\mid h\_t)$ on the masked positions is the importance-sampled
+gradient; the surrogate loss's gradient equals it inside the clip.
+
+The unmasked gradient's bias is computable. Suppose the mask is dropped; the
+score includes $\sum\_{t:\kappa\_t=0} \nabla\_\theta \log \pi\_\theta(a\_t\mid h\_t)$ for the observation tokens. The expectation of each
+observation token's score under the trajectory distribution is zero if the
+observation is drawn from $P\_{\text{env}}$ independent of $\theta$ — the same zero-mean identity
+as for a single sampled token. The bias enters through the correlation with
+the reward: the total expectation is $\mathbb{E}[R(\tau)\sum\_{t:\kappa\_t=0}\nabla\log\pi\_\theta(a\_t\mid h\_t)]$, which is not zero because $R$
+correlates with the observation contents (the reward depends on the answer the
+observation informed, and the observation is a function of the agent's earlier
+action). The estimator's expectation is then $\nabla J + \mathbb{E}[R \sum\_{\text{obs}}\nabla \log\pi]$; the second term is the bias.
+The toy in the notebook computes both expectations exactly on three-outcome
+queries and observations and prints the nonzero bias of the unmasked
+estimator; the masked estimator's expectation equals the exact gradient.
+
+A baseline that depends on the observation is biased for the same reason. The
+policy gradient estimator with a baseline $b(\tau)$ is unbiased if $b$ does not
+depend on the sampled action at the position it weights: $\mathbb{E}[\nabla\log\pi\_\theta(a\_t\mid h\_t) b(h\_t)] = 0$ for any $b$ that
+is a function of the history $h\_t$. A baseline that reads a future observation
+$o\_{m}$ (which is drawn after the action at turn $m$) correlates with the action
+and its expectation is not zero; the bias is the covariance. A
+history-dependent baseline such as the value of the state $V(h\_t)$ is admissible; a
+baseline that uses the reward of the trajectory is not a baseline at all for
+that trajectory. The chapter's group baseline uses the whole trajectory's
+reward and is therefore not a per-token baseline; it is the sample mean of the
+$K$ trajectories of the same prompt, and its dependence on the other
+trajectories is the group method's variance reduction, as in the single-turn
+case.
+
+The deterministic environment is the case where the intuition fails. Take an
+environment that returns a fixed function of the agent's query, no randomness;
+the observation token's score under the policy is still $\nabla\log\pi\_\theta(o\mid h)$ at the position
+where the environment's text is placed in the input, and in the loss the mask
+zero removes it. In a computation where the observation is appended as
+ordinary tokens and the loss computes the score over the whole concatenated
+sequence, the observation's contribution is nonzero in the unmasked sum; the
+masked loss's gradient is the exact one. The notebook's check on a
+deterministic calculator is the smallest example; the random-observation toy
+is the general one.
+
+The DAgger connection completes the argument. DAgger's bound comes from
+collecting states under the learner's policy, where the states are the
+environment's observations and the learner's actions; the mask is the
+gradient-level counterpart of the same fact: only the actions that generated
+the state distribution have a gradient, and the environment's transition is
+the derivative-free part. The on-policy sampling of the multi-turn run is the
+state-distribution correction; the mask is the score-level correction; and the
+two together are what make the multi-turn policy gradient the policy gradient
+of the data distribution instead of the gradient of a model that predicts
+observations. The section's T1 mask ablation — masked against all-ones, three
+seeds — measures the consequence: with the all-ones mask, the observation
+log-probability rises and the reward does not, the drift the derivation
+predicts.
+
+### Credit Assignment Across Turns <a id="arl-credit" name="arl-credit"></a>
+
+An episode with $M$ turns has one outcome reward and many decisions; the
+credit assignment problem is which of the earlier turns' tokens should receive
+the advantage. The group method's answer is the whole-trajectory advantage:
+all agent tokens in the trajectory get the same $A\_j$, regardless of which turn
+made the decision. A turn-level reward $r\_m$ would let the advantage vary by
+turn, with the reward-to-go $G\_m = \sum\_{m' \ge m} r\_{m'}$ replacing the trajectory reward for tokens in
+turn $m$. The causality is the same as the single-turn GAE: a token's
+advantage is the expected return from that token on, not the whole episode's
+reward if the episode's later reward has already been credited to earlier
+tokens by the group baseline.
+
+Token-level returns in an agentic episode mirror the single-turn token-level
+returns of [Section 25.2](24_chapter_lm-08-rl.md#sec_lm_rlhf_ppo). With $\gamma = 1$ and the terminal reward $R$ at the end, every agent
+token's return is $R$ unless there are turn-level rewards; with a per-turn
+reward, the return at a token in turn $m$ is the sum of the rewards from turn
+$m$ to the end and the terminal reward. GAE with the value function of the
+state would interpolate, but the agent's value function is estimate on the
+history, and the group baseline is usually the cheaper baseline. The chapter's
+main run uses the trajectory reward and the group baseline; the turn-level
+rewards are in the table as an option and the exercise computes the
+reward-to-go.
+
+Potential-based shaping is the principled form of a turn-level bonus. A reward
+$r\_m + \gamma \Phi(h\_{m+1}) - \Phi(h\_m)$ leaves the optimal policy unchanged if the potential $\Phi$ is a function of
+the state, by the heading of [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo)'s precedent: the telescoping sum over an
+episode is $\Phi(h\_{M+1}) - \Phi(h\_0)$. A search bonus that is not a potential difference — a fixed
+bonus for every call — changes the optimal policy: it makes the agent search
+even when the answer is known, which is the behavior the "retrieval-hit bonus"
+exercise measures. A potential that rewards the discovery of the gold chunk is
+a shaping that can be designed to be policy-invariant if it is written as a
+difference of a state potential; a process reward that pays for each
+intermediate correct step is a separate reward, and its policy effect is the
+subject of the shaping table.
+
+The variance of the trajectory-level advantage grows with the number of turns
+because the reward depends on more decisions. If each turn's decision has a
+chance of error, the trajectory's reward is a product-like function of the
+turns, and the group's contrast is the contrast of the whole product. The
+group baseline reduces the variance by comparing same-prompt trajectories, but
+the trajectories differ in observation branches that the same prompt cannot
+control; the variance is the price of the sparse outcome reward. Turn-level
+rewards reduce the variance but change the objective; a process reward model
+is a learned dense reward whose errors are the reward's errors, as [Section 26.4](24_chapter_lm-09-reasoning.md#sec_lm_verifiers)
+discusses. The chapter's position is the sparse outcome reward plus the group
+baseline, with the shaping forms as measured options.
+
+A worked two-turn case makes the difference. Suppose the first turn chooses
+between two queries $q\_1, q\_2$, the environment returns an observation that makes the
+answer correct with probability $0.8$ if the query was $q\_1$ and $0.2$ if $q\_2$, and
+the second turn answers. The trajectory-level advantage of a success depends
+on the query the trajectory chose; the success of a $q\_2$ trajectory is a lucky
+outcome that the whole-trajectory advantage credits to the $q\_2$ tokens. The
+turn-level reward that pays for a correct intermediate observation (if one
+could be verified) would credit the first turn separately. The group's average
+over $K$ trajectories of the same prompt compares success rates; the first
+turn's credit is the difference in success rates between $q\_1$ and $q\_2$, which is
+the correct signal with the trajectory reward as long as the second turn's
+choices are averaged over the group. The worked case shows that the
+whole-trajectory reward is not wrong when the group averages the later turns;
+it is noisier when the later turns' luck varies.
+
+The turn-level extension also changes the aggregation's length dependence.
+With trajectory rewards, the per-token coefficient under token-mean is $1/\sum\_t \kappa\_t$ per
+token; a sixteen-turn trajectory has more masked tokens than a four-turn one,
+so the same advantage is divided more. Under sequence-mean each trajectory is
+divided by its own masked count and the trajectories are averaged, so a
+shorter trajectory's tokens have larger per-token weight. The table of
+aggregations is the same as the single-turn table with the "response" replaced
+by "trajectory"; the reading is the same: token-mean weights every agent token
+equally and lets long trajectories dominate the total, sequence-mean gives
+each trajectory equal weight and penalizes long failures less.
+
+### Reward Design for Agentic Tasks <a id="arl-reward-design" name="arl-reward-design"></a>
+
+The evidence environment in this section is the search agent; the reward
+design question applies to every agentic task. An outcome reward is a function
+of the final state: the hidden tests pass for a repair task, the exact match
+for a question, the checker's verdict for an arithmetic problem. The outcome
+is the reward whose optimization target is the task; it is sparse, and its
+variance is the price. A **dense** reward adds a value for intermediate
+states: the fraction of tests passing, the rank of the gold chunk, the F1 of a
+partial answer. The dense reward's design is the reward's effect on the
+policy: a test-fraction reward can reward writing tests that pass trivially,
+an F1 reward can reward hedging, a chunk-rank bonus can reward searching more
+than the task needs.
+
+The chapter's search reward is the exact match of the final answer and
+optionally an F1 of the answer's tokens; the exact match is strict (the
+normalized answer equals the gold) and the F1 is a token-overlap partial
+credit. The `d2l.em_reward` and `d2l.f1_reward` functions implement the two; the `d2l.sloppy_reward` is the
+deliberately lenient baseline for the hacking probe, which accepts a response
+listing several candidate answers. The comparison of the strict and sloppy
+rewards measures the loophole: the lenient verifier's optimal policy hedges
+with a list, so the strict verifier's accuracy is the honest metric and the
+lenient policy's listing rate is the symptom. The search bonus (a positive
+term for a search hit) and the search penalty (a negative term for each
+search) are the two turn-level shaping examples; the penalty controls the
+search count, the bonus can induce useless searching.
+
+The grader is part of the reward design. A repair task's grader runs the
+hidden tests on a clean copy of the repository; the visible tests are the
+model's feedback and the hidden tests are the reward. The reward is 1 for all
+fail-to-pass and pass-to-pass hidden tests passing and 0 otherwise; a
+partial-reward grader (fraction of tests) would change the policy, and the
+chapter's main result uses the binary. Editing the tests or the grader is
+tampering and is excluded from positive reward by a check outside the policy's
+workdir; the episode is graded against the untouched tests. The reward can be
+gamed by the model editing the visible tests to make them pass, which is why
+the visible tests are not the reward and the grader detects the edit.
+
+Reward normalization matters across tasks and runs. The group advantage
+standardizes within a group, so the reward's scale is normalized inside a
+batch; but the meaning of the reward's differences between yes/no tasks of
+different difficulty is a property of the task distribution. The claim that
+the RL agent beats prompting is paired on the same test questions, so the
+difficulty cancels. A reward that adds a constant per task or a length penalty
+changes the ranking across the group only through its differences; the search
+penalty is scaled so that a search costs a stated fraction of the outcome. The
+notebook logs the reward distribution per step, the fraction of groups whose
+rewards are all equal, and the mean reward of correct responses, so a reward
+that is mostly constant is visible.
+
+The verifier hacking probe is the chapter's minimal test of reward design.
+Train with the strict reward and with the sloppy reward on the same data and
+seeds; measure strict exact match, response length and the fraction of
+responses listing three or more candidate answers. The sloppy reward's
+learning of the hedging behavior is the measurement of the reward's exploit;
+the strict reward's no-listing is the control. The exercise's retrieval-hit
+bonus is a second design: a gold-chunk bonus can make the agent retrieve when
+its own knowledge would suffice, and the exercise compares mean searches and
+exact match with the plain outcome reward. The verifier's design and the
+policy's incentive are the same table: for each reward term, what behavior
+does it pay for, and is that behavior the task's goal?
+
+The reward design is also a safety question. An agent rewarded by a hidden
+test that it can edit, by a retrieval hit that it can fake, or by a judge that
+it can persuade is an agent with an incentive to tamper outside its task. The
+chapter's grader and its tamper check are the mechanical defense; the broader
+statement is the [Section 27.5](#sec_lm_agent_eval) trust problem. The safest reward is the one computed
+outside the agent's control from the final state; a reward that depends on
+what the agent reports about itself (a self-reported test result, a
+self-reported search) is a reward the agent can produce without doing the
+work.
+
+### Rollout Generation and Environment Interfaces <a id="arl-rollout-env" name="arl-rollout-env"></a>
+
+The rollout is a sequence of tokens the policy samples and tokens the
+environment appends. The interface is token-in, token-out: the policy's
+sampled token ids are concatenated into a token list, the environment's
+observation is tokenized once and appended, and the concatenation is the input
+for the next turn. The concatenation is append-only, which is what makes a
+prefix cache usable and what makes the trajectory's token identity testable; a
+re-rendering of the history through a template (the prefix-unstable case of
+[Section 27.1](#sec_lm_tool_calling)) would change the earlier tokens and lose both properties. The tokenizer's
+special-token parsing is turned off when the observation is appended, so a
+passage that literally contains `<|im_end|>` is data and does not produce a special
+token id; the notebook's check asserts exactly that.
+
+The environment interface has four methods and a state. `reset()` returns the
+initial observation and the prompt; `step(action)` applies the action and returns the
+observation, the reward, the termination flag and the metadata; `state()` returns
+the current state for the grader; and the history of turns is kept by the
+harness. The action is the model's text; the environment parses it (a search
+query, a calculator expression, a shell command) and returns a string
+observation. The termination is the environment's (the answer was submitted,
+the tests passed, the turn limit reached), and the harness's termination (step
+limit, context overflow) is layered on top. The reward is computed by the
+environment or by the grader after the episode; the notebook's `d2l.search_rollout` returns the
+trajectory record with the turns, the observations, the reward and the mask.
+
+The observation's tokenization and length are design choices with training
+consequences. An observation is tokenized once and its ids are appended; the
+tokens are the environment's, not the policy's, and the mask is zero on them.
+The observation's length is capped (`obs_tokens = 200` in the search env), and the truncation
+is visible in the text; a long observation is a context cost on every later
+turn and a mask of zeros that still occupies the context. The observation's
+content is the retrieved passages; a passage that is a near-duplicate or a
+spam is data the model must read; the retriever's quality is part of the
+environment. The environment's observation tokens also count in the
+throughput's generation-free work: the prefill for the next turn includes
+them, and the cache makes the prefill linear in the new tokens.
+
+The template's stability decides how the trajectory is built. The notebook
+concatenates the Qwen3 sampled ids because the template is not prefix-stable;
+the template's rendering would change earlier tokens. Qwen3.5-0.8B is the
+prefix-stable alternative behind a flag, and its rendering can be re-derived.
+The trajectory's token identity is the question the training's mask
+presupposes: the tokens the trainer sees must be the tokens the engine
+sampled, in the same order, with the same special tokens. The notebook reports
+the tokenization round-trip mismatch fraction — decode-then-encode ids differ
+from the sampled ids — as a quality number for the rollout interface; a
+nonzero fraction means the trainer's log-probabilities are not of the same
+sequence the engine sampled, and the ratio's denominator is wrong.
+
+Truncation and malformed episodes are kept in the batch. An episode cut by the
+length cap or by a malformed model turn gets reward 0 and its tokens are still
+in the batch; dropping it would reward giving up (the policy could avoid the
+negative reward by being unparseable). The mask is on the agent's tokens
+including the malformed turn's tokens, so the gradient pushes away from the
+unparseable action. The environment's error (the search raised, the sandbox
+timed out) is an observation with an error message and the episode continues;
+an environment that fails repeatedly is a throughput and a reliability
+question, counted in the logs.
+
+### Rollout Throughput and Asynchronous Training <a id="arl-async" name="arl-async"></a>
+
+The trainer's step waits for rollouts, and the rollout is mostly environment.
+In a search episode the model generates a short query and an answer, while the
+retriever takes its own time; in a software episode the model generates
+commands and the sandbox runs tests for seconds; the environment idle fraction
+is the fraction of the wall time in which the model is not computing. The
+notebook measures this fraction and the rollouts per second; the training's
+throughput is bounded by the slower of the model's generation and the
+environment's response, and the GPU-hour cost of the step is dominated by the
+waiting. The systems answer is asynchronous rollouts with a bounded staleness,
+the subject of [Section 25.5](24_chapter_lm-08-rl.md#sec_lm_rl_systems) for the single-turn case and applied here to episodes.
+
+The throughput model of an agentic step has two servers: the engine that
+samples the model's turns and the environment workers that execute the
+actions. The engine's time per token is the decode cost; the environment's
+time per episode is the sum of the tool latencies; the policy's turns are
+interleaved with both. If the engine and the environment are serialized per
+episode, the episode's wall time is the sum; if many episodes run
+concurrently, the environment's latency overlaps the engine's decode of
+others. The trainer's step consumes a batch of finished episodes; the batch's
+wall time is the time of its slowest episode unless the episodes are sorted or
+the batch is filled as episodes complete. The `d2l.search_rollout` loop runs the episodes for a
+prompt group concurrently; the group's time is the max over $K$ episodes, and
+the synchronous group is the batch's unit.
+
+Asynchronous training decouples the producer (rollout workers plus
+environment) from the consumer (trainer). The worker produces a finished group
+stamped with the policy version it sampled; the trainer consumes the group
+when it is ready and updates the policy; the queue of versioned groups is the
+input side. The lag in optimizer steps is the version difference; the policy's
+samples are from an older policy, so the loss uses the importance ratio with
+the old log-probabilities computed by the sampling engine (or the trainer's
+own recomputation at the sampled version), and the effect of the lag is the
+ESS decay and clipping discussion of [Section 25.5](24_chapter_lm-08-rl.md#sec_lm_rl_systems). The agentic extension is that the
+lag is larger because the episode's environment time is longer: a group
+sampled at version $v$ can arrive after the trainer has moved several steps.
+The chapter refers to the systems section for the correction and to the
+group's version stamp for the measurement; the notebook's T3 run decouples the
+rollout from the trainer and measures the lag.
+
+The environment workers need isolation from the training process for the same
+reasons as the sandbox: a tool's crash should not take the trainer, a
+command's memory should be capped, and the environment's filesystem should be
+the episode's workdir. The worker pool's process count, the per-episode
+timeout and the per-tool timeout are throughput parameters; a pool too small
+serializes the environment, a pool too large contends on memory; the
+notebook's environment latency measurement includes the sandbox's startup,
+which is why the pool reuses a warm sandbox for a batch of episodes when the
+environment is the same. The chapter's T1 configuration runs the episodes
+sequentially in one process; the T3 asynchronous layout is the same logic with
+the pool and the queue.
+
+The search latency against the sandboxed `pytest` run is the section's throughput
+contrast. A search tool answers in milliseconds to seconds depending on the
+retriever; a test run costs seconds and its output is large. The environment's
+latency is part of every episode's wall clock beside the model time, and the
+cost report splits the seconds into model and tool. A claim about tokens per
+episode is about the model's work; a claim about wall time must include the
+tool's; the notebook prints both, and the exercise's measurement of the idle
+fraction is the diagnostic of which dominates. The asynchronous rollout with a
+staleness cap is the response to environment idle, and [Section 25.5](24_chapter_lm-08-rl.md#sec_lm_rl_systems) owns its designs;
+this section adds only that the agentic environment's idle time is larger than
+a simulator's and that the lag must be version-stamped per group.
+
+### Group Advantages over Trajectories <a id="arl-group" name="arl-group"></a>
+
+The group baseline in an agentic task is a group of trajectories for one
+prompt. Sample $K$ episodes from the current policy for the prompt; each
+episode $j$ gets a reward $r\_j$ from the environment or the grader; the group's
+standardized advantage for trajectory $j$ is $\hat{A}\_j = (r\_j - \bar r)/\sigma\_r$ with the population standard
+deviation over the $K$ trajectories. Every masked agent token in trajectory
+$j$ gets the same $\hat{A}\_j$. The baseline compares trajectories of the same prompt,
+so the prompt's difficulty cancels; the trajectories differ in their
+observations because they chose different actions, which is the source of the
+variance and the point of the comparison.
+
+The group's statistics are the single-turn statistics with trajectories in
+place of responses. With binary rewards and a success probability $p$, the
+probability of a degenerate group is again $p^K + (1 - p)^K$; the group has contrast only
+when both successes and failures occur. In an agentic task the success
+probability is often low for a base model — the floor problem of the section —
+so the degenerate fraction can be most of the groups; the notebook's dynamic
+sampling discards the degenerate groups, which changes the prompt distribution
+toward intermediate difficulty, or a cold-start SFT raises $p$ before the RL.
+The number of trajectories per prompt $K = 8$ is the group size at T3; a larger
+$K$ gives a better baseline and a higher degenerate probability at the
+extremes; the notebook's choice and its calibration are reported.
+
+The group standard deviation's expectation is a function of $p$ for binary
+rewards, as [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) computed: the expected sample standard deviation is smaller
+than $\sqrt{p(1-p)}$ by a factor $w\_K(p)$ that up-weights easy and hard prompts. The Dr. GRPO
+arm removes the standardization and pays for it in the scale; the chapter's
+main arm uses the standardization and reports the length and entropy curves
+for the unstandardized arm in the aggregation table. In the agentic case the
+reward's variance has another source: the environment's stochastic
+observations. The group baseline does not remove the observation noise; a
+group of trajectories with the same actions can still get different rewards if
+the environment is stochastic, and the reward's variance includes the
+environment's. The worst case is a stochastic environment with a binary
+reward: the success probability is the product of the model's chance and the
+environment's, and the group contrast measures the product.
+
+The group's computation is per prompt, so the batching must keep the group
+together. A batch of prompts, with $K$ trajectories each, gives $P \times K$
+trajectories; the loss's group advantages are indexed by the group id. The `d2l.group_advantages_by_id`
+function computes the advantages per group and sets degenerate groups to zero;
+the token-level loss multiplies the per-token ratio by the trajectory's
+advantage. A trajectory's length is the number of masked tokens; if a
+trajectory is truncated at the turn limit, the reward is 0 and its masked
+tokens still receive the negative advantage, which trains against the
+trajectory that fails; the truncated trajectory is not discarded. The group's
+batch is the unit of the version stamp in the asynchronous layout; a group's
+trajectories are sampled at the same policy version, so the ratio's
+denominator is the same for all of them.
+
+The per-prompt groups share more than the single-turn groups when the
+environment's observations are shared or when the prompt's tasks are similar.
+The chapter's test questions are clustered by source section; the interval
+over test questions clusters by the section, not by the prompt, so the "group"
+is not the statistical cluster. The variance of the group baseline within a
+prompt is what the group removes; the variance across prompts is what the
+clustered bootstrap estimates. The two levels must not be confused: the group
+advantage is a within-prompt contrast, the claim is a between-prompt average
+over questions, and the paired comparison of two arms uses the same questions.
+
+### The Masked Loss and Its Implementation <a id="arl-loss-impl" name="arl-loss-impl"></a>
+
+The masked loss is the clipped surrogate of [Section 25.2](24_chapter_lm-08-rl.md#sec_lm_rlhf_ppo) with the agent-token mask and
+the group advantage. For a batch of trajectories, each token position $t$ has
+a mask $\kappa\_t$, a ratio $\rho\_t = \pi\_\theta(a\_t\mid h\_t)/\pi\_{\theta\_{\text{old}}}(a\_t\mid h\_t)$ and an advantage $A\_t = \hat{A}\_{j(t)}$; the loss is
+
+$$\mathcal{L}(\theta) = -\frac{1}{\sum\_t \kappa\_t}\sum\_t \kappa\_t \min\left(\rho\_t A\_t, \mathrm{clip}(\rho\_t, 1-\epsilon, 1+\epsilon)A\_t\right),$$
+
+with the denominator the count of masked tokens in the batch. The
+normalization is the token-mean aggregation: each agent token has equal
+weight. The `d2l.masked_pg_loss` function computes this with a mask argument; with an all-ones
+mask it reduces to the plain GRPO token loss of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr), and at a large clip bound
+it reduces to minus $A$ times the sum of log-probabilities, the exercises' two
+limits. The implementation must not compute the ratio or the loss on the
+masked positions and then zero them: the masked positions' log-probabilities
+are still part of the forward pass's computation graph, and a naive sum over
+them costs memory and can produce NaN gradients; the mask selects before the
+loss's exponential, and the log-softmax is computed in fp32 over the
+vocabulary.
+
+The old log-probabilities come from where the ratio's denominator is defined.
+On-policy in the synchronous loop the denominator is the log-probability the
+trainer computed on the same tokens before the update (the old policy is the
+current policy); in an asynchronous loop the denominator is the
+log-probability the sampling engine computed, or the trainer's recomputation
+at the old version. The choice matters: the ratio must compare the same
+quantity at the same tokens; the trainer's forward and the engine's sampling
+differ by a bf16 gap that [The Trainer-Engine Gap and Off-Policy Corrections](#arl-noise) measures. The notebook's trajectory record
+stores the old log-probabilities explicitly (`old_logprobs`), so the loss's ratio's
+denominator is a recorded number, not a recomputation that can silently
+change.
+
+The sequence-level mask and the token-level loss interact with the sequence's
+padding. A batch of variable-length trajectories is padded to the longest; the
+pad positions have mask zero and no ratio; the denominator counts only the
+masked agent tokens; the padding's position ids and attention mask must be
+right, because the transformer's output at a masked position depends on the
+attention pattern and a wrong position id can change the log-probabilities of
+the real tokens. The mask is a boolean tensor of the same shape as the input
+ids; the loss computes the token log-probability via the shifted labels and
+multiplies by the mask. The `d2l.assemble_trajectory` and `d2l.Trajectory` structures carry the prompt ids, the
+token ids, the mask, the old log-probabilities, the reward, the group id and
+the metadata; a trajectory's concatenated token ids are the tokens the model
+saw, and the mask's sum is the count of agent tokens. The notebook's mask
+check asserts the sum and the observation positions' mask zeros.
+
+The per-turn alternative to the token-level loss is a sequence-level
+likelihood ratio: the ratio of the product of the token ratios over a
+trajectory, clipped once per trajectory, the GSPO idea applied to episodes.
+The sequence ratio has the property that a trajectory whose individual token
+ratios stay inside the band can still have a product outside; the per-token
+clip is the standard GRPO choice and the sequence ratio the alternative in the
+exercise. The multi-turn case adds a third tuple: the ratio over the agent
+tokens of one turn (the turn-level sequence ratio). None of the three is the
+objective's derivation's unique choice; they are approximations of the policy
+gradient's importance weighting, and the chapter's main arm uses the
+token-level clip.
+
+The numerical implementation's traps are the same as single-turn plus two. The
+first is the mask's dtype: a boolean mask multiplies a float loss as 1/0; a
+float mask has to be exactly 0/1; an int mask used in a sum must not be used
+in a division without a cast. The second is the denominator's granularity: the
+per-batch denominator `sum(kappa)` is the token-mean across the whole batch; a
+per-trajectory denominator (sequence mean) is a different aggregation and must
+be computed per trajectory and then averaged. The third is the group-advantage
+computation's population standard deviation (divided by $K$, not $K - 1$), which
+differs by $\sqrt{K/(K-1)}$ and is observable in the fixture; the fourth is the
+zero-variance group's advantage, which must be exact zero, not a small number
+divided by a small number.
+
+### The Trainer-Engine Gap and Off-Policy Corrections <a id="arl-noise" name="arl-noise"></a>
+
+The engine that samples a trajectory and the trainer that computes the loss
+disagree on log-probabilities. The engine's decode kernels, its precision and
+its attention backend produce a distribution slightly different from the
+trainer's forward pass; the same tokens can have log-probabilities that differ
+by a small bf16-level gap even at the same weights. The gap is the floor of
+every ratio: a ratio computed as trainer-log-prob minus engine-log-prob is not
+one at the first step, so the clipped loss's "ratio at step 0 is 1" property
+fails by the gap. The notebook measures the gap at lag zero on 256 responses —
+the mean, the standard deviation and the fraction beyond 0.1 — before any lag
+experiment or correction, and reports it as the floor of the analysis.
+
+The gap has two remedies in the section's design. The simplest is to have the
+trainer recompute the old log-probabilities on the sampled tokens at the old
+policy's weights before the update, so the numerator and the denominator are
+both the trainer's function; the recomputation's cost is one forward pass over
+the trajectories, and its accuracy is the trainer's own. The engine's sampled
+tokens are still the samples; only the denominator's value is the trainer's.
+The second is to keep the engine's log-probabilities and accept the gap as a
+numerical variance, clipping the ratio; this is cheaper but the ratio's floor
+is the gap. The chapter's main run uses the trainer's recomputation for the
+old log-probabilities and the engine's output only for the sampled tokens; the
+gap measurement is the check that the two distributions are close enough that
+the sampled tokens are plausible under the trainer's model.
+
+The off-policy correction for lag is the importance ratio and its truncation.
+The trajectory's tokens were sampled by the policy at version $v$; the current
+trainer is at version $v + k$; the ratio per token is $\pi\_\theta(a\_t\mid h\_t)/\pi\_{v}(a\_t\mid h\_t)$ where the denominator is
+the sampling version's log-probability. As the lag grows the ratio's spread
+grows: the log-ratio is a sum of $|y|$ per-token terms, each with variance $s^2$,
+so the sequence log-ratio has variance $|y| s^2$; with $s^2$ growing linearly in the
+lag, the effective sample size halves at the lag $k\_{1/2}$ of [Section 25.5](24_chapter_lm-08-rl.md#sec_lm_rl_systems). The truncated
+importance correction clips the ratio at a threshold and the
+variance-controlled update scales the learning rate by the ESS fraction; the
+chapter refers to the systems section for the formulas and reports the ESS at
+the measured lag in the T3 logs. The exercise's lag-16 correction is the
+comparison of the two.
+
+The ratio's denominator and the old log-probabilities are two different
+"old"s. In the synchronous loop the old log-probability is the trainer's own
+before the update; in an asynchronous loop the sampler's version is the old
+policy and the trainer's current is the new; the ratio is between the current
+and the sampling version. The "old" in the PPO clip is the policy at the start
+of the minibatch epochs, and the number of PPO epochs on stale data multiplies
+the off-policy gap. The agentic loop's epoch count is usually one over one
+minibatch; the sequence is so long that the per-token ratio's drift over a few
+epochs is the risk, and the notebook's clip fraction is the symptom to watch.
+
+The measurement of the gap and the corrections is the section's contribution
+to the reproducibility of RLVR at scale. The trainer-engine gap is a property
+of the pair of systems, not of the algorithm; it changes with the engine
+version, the kernel, the precision and the batch shape. The notebook pins the
+engine and trainer versions, records the gap's statistics at lag zero, and
+reports the ratio's distribution at each step of the run. A report of an
+agentic RL result without the gap statistics and the version stamps is missing
+the numbers that say whether the ratio's deviation from one is the algorithm's
+or the systems'.
+
+### Search Agents and Tool-Use Tasks <a id="arl-search-agent" name="arl-search-agent"></a>
+
+The search agent's environment is a retriever over the book corpus with a
+small tool interface: a query returns the top-$k$ passages, the passages are
+observations, the answer is a text turn and the reward is the exact match with
+the gold short answer. The environment's state is the set of retrieved
+passages and the turn count; the action is the query text or the answer; the
+reward is the final answer's exact match (and optionally the F1). The
+section's training data is the question set `lm-book-search-qa`: questions and short answers
+written by Qwen3-8B from the gold chunks, 60% one-hop and 40% two-hop,
+filtered for verbatim answers, closed-book solvability, gold-chunk
+retrievability in the top 10 and near-duplicates, audited by a 100-item manual
+check and split by source section. The four evaluation conditions are
+closed-book, prompted agent (no training), single-turn RAG (one retrieval, one
+answer) and the RL agent.
+
+The multi-turn advantage the RL is meant to learn is the second search on the
+two-hop questions. A single-turn RAG gets one query and one retrieval; a
+two-hop question's first passage names an entity whose own passage is needed,
+so the agent must search once, read the intermediate entity from the passage,
+search for it and then answer. A prompted agent with the same tool can do the
+same, but it is not trained to; the RL's group reward compares trajectories
+that searched once with those that searched twice, and the group advantage
+credits the search strategy only when it changes the answer's correctness. The
+notebook's logged mean searches on the two-hop items and the fraction of
+two-hop items with at least two searches are the behavior evidence; the
+exact-match test is the outcome evidence.
+
+The policy's action space is the search query and the answer in text; the
+environment's observation is the retrieved passages, truncated to `obs_tokens = 200` tokens.
+The passages are the observations, and their tokens are masked. The answer
+turn's text is scored by exact match after normalization; a missing answer
+turn (the episode ends at the turn limit) gets reward 0 and the fraction of
+no-answer episodes is logged. The reward's strictness and the answer format
+are the reward design's first choices: the exact match requires a short answer
+in the expected form, and the model's final answer has to be extractable; the
+section's `d2l.em_reward` extracts and normalizes.
+
+The search agent's evaluation is clustered by source section, because the
+questions from one section share the source text and the retrieval difficulty.
+The four conditions are paired on the same test questions; the condition
+contrast, not the absolute accuracy, is the claim. The closed-book condition
+is the model's own knowledge baseline; the single-turn RAG is the retriever's
+contribution; the prompted agent is the model's zero-shot tool use; the RL
+agent's difference from the prompted agent is the trained behavior. A claim
+that RL beats prompting is a claim on the paired difference with the interval
+clustered by section and, for the T3 single run, reported as one run; the T1's
+three seeds give the spread.
+
+The search agent is also the chapter's smallest instance of the agentic RL
+recipe: the environment is code, the reward is a checker, the action is text,
+the observation is text and the policy is a language model. The same recipe is
+applied to the software agent of the next subsection, where the actions are
+shell commands, the observations are command outputs and the reward is hidden
+tests; the search agent's simpler observations and cheaper environment make it
+the place where the mask, the grouping, the aggregation and the versioning are
+tested before the software agent's cost.
+
+### Software Agents, Environments and Verification <a id="arl-sw-eval" name="arl-sw-eval"></a>
+
+The software agent is the repair task of [Section 27.3](#sec_lm_agent_loops) trained with RL: the environment
+is the sandbox with a repository, the actions are commands or edits, the
+observations are the command outputs, the reward is the hidden tests' verdict
+on the final workdir. The reward is sparse and binary, as the task's grader
+defines; the environment's steps are slow (tests take seconds), the
+observation is large, and the trajectory's turns include both the model's
+messages and the sandbox's outputs. The mask is the agent's tokens; the tool
+outputs are never actions; the reward arrives at the end of the episode. The
+reward is computed by the grader on a clean copy so the model cannot edit the
+tests; tampering is detected and the episode scores zero.
+
+The training signal for a software agent is limited by the task's difficulty
+and by the environment's cost. A base 4B model's success on the repair tasks
+is low, so the groups are mostly degenerate; the cold-start SFT on
+execution-verified traces (from the trace generator of [Section 27.1](#sec_lm_tool_calling) or a teacher
+model's successful episodes) is the standard first stage. A process reward — a
+partial credit for the visible tests passing or for a decreasing count of
+failing tests — is the dense alternative, and its design is the reward-design
+subsection's problem. A unit-test-based reward that runs the hidden tests is
+the cleanest, but it is expensive: the hidden tests run once per episode at
+the end; the visible tests are the model's feedback during the episode and
+their pass count is a feature of the state, not the reward.
+
+The environments at scale are the software-engineering benchmarks: SWE-bench
+Verified's 500 tasks from 12 repositories with a Docker container each (about
+120 GB), the smaller book-authored `repair30`, and the synthesized environments of
+SWE-smith. SWE-RL uses rule-based rewards on mined pull requests — the patch's
+tests as the reward without a human-labelled test set — and the pull-request
+history as the environment synthesis. The chapter's own run is on `repair30` at T1
+(small model) or the software agent's exercise; the large benchmarks are
+discussed as the scaling direction, with the caveat that their containers and
+their hidden tests are a heavy environment per task and their task
+distributions differ from the book's.
+
+The verification of a software agent's episode has four layers, as the harness
+section described: the parser's format check, the sandbox's execution, the
+grader's hidden tests and the tampering check. The RL reward's source is the
+last two; the failure labels' distinction between a wrong fix and a regression
+requires the grader's per-test results, not only the binary reward. A binary
+reward gives no gradient to a trajectory that fixed four tests and broke one;
+the failure label gives the analysis the shape of the failure, and a dense
+reward could give the policy the signal; the chapter's main result uses the
+binary with the cold start and leaves the dense design as an exercise. The
+exercise's software-agent run on `repair30` with the hidden-test reward is the
+smallest version of the full loop.
+
+The software environment's cost is the chapter's main throughput fact: a test
+run takes seconds and its output is large; the agent's turns wait for the
+sandbox. The asynchronous rollout's environment latency dominates the step,
+and the tool's output's tokenization is a cost in every later turn. The
+design's pressure is toward a cheaper verifier — the visible tests instead of
+the hidden ones, a subset of tests, a faster test runner — and each
+substitution changes the reward's meaning. The chapter's combination of the
+exact-hidden-test reward with the cheap environment of `repair30` is the compromise
+for a book-sized run; the large benchmarks' costs are the reason the chapter
+reads their results rather than reproducing them.
+
+### Scaling and Stability of Agentic RL <a id="arl-train-scaling" name="arl-train-scaling"></a>
+
+The agentic RL's scaling has three axes: the model, the environment and the
+data. The model's scale is the same as the single-turn GRPO's — the accuracy
+against compute follows the sigmoid of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) — but the compute is dominated by
+the rollout's environment and the multi-turn's sequential turns. The
+environment's scale is its fidelity: a search over the book corpus is cheap
+and deterministic in its corpus, a software container is expensive and its
+tests are the environment. The data's scale is the question set's coverage of
+the task distribution: the two-hop questions' synthesis, the repair tasks' bug
+classes and the teacher's traces' coverage are the coverage the RL can learn.
+The chapter's notebooks are small along all three axes; the claims are about
+the recipe, and the scaling references are the literature's.
+
+The stability issues of multi-turn RL are the single-turn ones plus the
+environment's. The degenerate-group fraction is higher because the base
+model's success is low; the identity of the groups' masks changes with the
+observation branches; the clip fraction can rise when the observations push
+the policy's log-probabilities (the model's distribution over the observation
+tokens is not trained, but its hidden states are); the KL to the initial
+policy rises with the turns; and the entropy of the agent's tokens falls as
+the policy commits to a search strategy. The notebook's logged panel — reward,
+development exact match, mean searches, fraction without a final answer,
+length, clip fraction, KL, observation log-probability — is the diagnostic set
+for these; the mask ablation's observation log-probability is the specific
+monitor the derivation predicts. RAGEN's reported multi-turn instabilities are
+the reference for the shape of these curves; the chapter's T1 envelope of
+three seeds is the noise scale.
+
+The data synthesis is the loop that closes the scaling. The question generator
+writes questions from the gold chunks, the filters remove the bad ones, the
+100-item audit estimates the error rate, the questions that are too easy
+(closed-book solvable) or unretrievable (gold not in top 10) are removed, and
+the split is by source section. A synthesis error rate above about 10%
+triggers a tighter verbatim filter or a second-model answer check; the audit's
+error rate is the reported quality of the environment. The same loop applies
+to the repair tasks: the task synthesis, the hidden tests' validity (the gold
+patch passes, the unpatched fails), the visible tests' quality, and the audit
+are the environment's data card. The environment's quality is the ceiling of
+the RL's claim: the agent cannot learn beyond what the reward and the
+environment can verify.
+
+The seeds and the claims are the final scaling discipline. The T3 run is a
+single run with one seed; its claim is stated as one run, and the T1's three
+seeds give the envelope. A claim that the RL agent beats prompting requires
+the paired interval over the test questions (clustered by section) to exclude
+zero and the difference to exceed the T1 between-seed spread in relative
+terms. The reward curve of a single run is not evidence; the T1 envelope is.
+The notebook's claim rule and the T3/T1 split are the protocol that makes the
+small-scale result interpretable; the large-scale references are directions,
+not the chapter's predictions.
+
+### Worked Cases: Mask, Group and Aggregation by Numbers <a id="arl-worked" name="arl-worked"></a>
+
+A two-turn episode makes the mask's arithmetic concrete. Suppose the prompt is
+120 tokens, the first agent turn is 30 tokens, the first observation is 150
+tokens, the second agent turn is 20 tokens, the second observation is 150
+tokens and the final agent turn is 40 tokens. The concatenated sequence has
+$120 + 30 + 150 + 20 + 150 + 40 = 510$ tokens, and the mask is one on the agent turns only: $30 + 20 + 40 = 90$ masked tokens, a
+fraction $90/510 \approx 17.6$% of the sequence. The observation tokens are $150 + 150 = 300$, more than half
+the sequence; a loss that did not mask them would have most of its gradient on
+environment text. Under the token-mean aggregation the loss's denominator is
+the batch's masked count, so each of the 90 agent tokens carries the same
+weight; under the sequence-mean aggregation the trajectory is normalized by
+its own 90, and the trajectories are averaged. The `d2l.masked_pg_loss` check on this fixture
+is the exercise's arithmetic: the mask sums to 90, the observations' positions
+have mask zero, and the loss reduces to the plain GRPO loss when the mask is
+all ones.
+
+The group's numbers on a binary reward follow the same formulas as the
+single-turn case. With $K = 8$ trajectories and $m = 3$ successes, a success receives
+$(3 - \bar r)/\sigma$ where $\bar r = 3/8$ and $\sigma = \sqrt{(3/8)(5/8)}$; the standardized advance is $+\sqrt{5/3} = 1.2910$ and a failure receives
+$-\sqrt{3/5} = -0.7746$. The three successes in the group have masked lengths that differ: if the
+successful trajectories are 90, 110 and 70 token follow-ups and the failures
+are 40 to 160, the token-mean denominator is the batch's total masked count,
+while the sequence-mean weights each trajectory by its own length. A short
+successful trajectory (70 masked tokens) with the same advantage contributes
+its tokens at a higher per-token weight under sequence-mean than a long one;
+the number of searches behaves in the same direction, since a shorter
+trajectory is one that searched less. The group's zero-variance probability at
+$p = 0.1$ is $0.1^8 + 0.9^8 = 0.430$, so at a 10% success rate four groups in ten carry no gradient; the
+notebook's calibration of the prompt mix and the dynamic filter's distribution
+shift are the response.
+
+The advantage's variance under the lag illustrates the ESS floor. Suppose the
+per-token log-ratio variance between the sampling policy and the current
+policy is $s^2 = 0.01$ per token and the trajectory's masked length is 90 tokens. At
+lag $k = 1$ the sequence log-ratio variance is $\varsigma^2 = 90 \cdot 0.01 = 0.9$, so the ESS fraction is $e^{-0.9} \approx 0.407$; at
+lag $k = 4$ it is $e^{-3.6} \approx 0.027$; the half-ESS lag solves $k T s^2 = \ln 2$, so $k\_{1/2} = \ln 2 / 0.9 \approx 0.77$: the ESS halves before
+one full optimizer step at this variance. The numbers are the chapter's
+small-case illustration of why lag matters for a long trajectory: a 90-token
+trajectory accumulates the per-token variance 90 times, so even a small
+per-token drift is a large sequence drift. The exercise's lag estimate with
+the measured per-token variance is the real number; the point is the scaling
+in the sequence length, which is the agentic addition to the single-turn ESS.
+
+The aggregation table on two trajectories shows the difference. Take the
+batch's two members: one with masked length 90 and advantage $+1$, one with
+masked length 30 and advantage $-1$. Under token-mean, the denominator is 120,
+so the first trajectory's tokens carry $1/120$ each and the second's $-1/120$ each: the
+total weight is $90/120$ in one direction and $30/120$ in the other. Under
+sequence-mean, the first trajectory is divided by 90 and the second by 30, so
+each of the first's tokens carries $1/(2 \cdot 90) = 1/180$ and each of the second's $-1/(2 \cdot 30) = -1/60$: the
+shorter trajectory's tokens carry three times the per-token weight. The
+constant divisor $1/L\_{\max}$ with $L\_{\max} = 90$ gives the first's tokens $1/90$ and the second's
+$-1/90$, the first trajectory dominating by length. Which one is right depends on
+what an episode's cost should be: token-mean says every token in the batch is
+a sample, sequence-mean says every trajectory is a sample, the constant says
+the horizon is fixed. The agentic run's table reports all three and the claims
+use token-mean; the sequence-mean's "rewards shorter responses" reading is the
+same as single-turn.
+
+The F1 and exact-match reward numbers close the arithmetic. A short answer
+"The answer is 12." against the gold "12" has an exact match after
+normalization and an F1 near one if the extraction removes the wrapper; a
+hedged answer "12 or 13" fails the exact match and has an F1 of about one half
+if the tokens are split. The sloppy reward that accepts the hedge pays it, the
+strict reward does not; the strict-versus-sloppy probe's listing rate is the
+measurement. The search bonus example of 0.1 per gold-hit: a trajectory with
+two searches, one hit, and a correct final answer gets the outcome reward plus
+0.1; its group's advantage is shifted relative to a no-search success by the
+bonus's difference, so the policy searches more; the policy's mean searches
+and exact match are the two numbers the exercise reports. Each term of the
+reward is a payment for a behavior, and the worked cases make the payment's
+arithmetic explicit.
+
+The opening cell's numbers are the worked cases on a real model. Qwen3-1.7B
+zero-shot on 100 development questions of `lm-book-search-qa` with `search_book` prints an exact match
+close to zero, a mean number of searches above one and a substantial fraction
+of episodes without a final answer; the single-turn RAG baseline with the same
+retriever is the comparison. The RL claim is the difference between the
+trained agent and the prompted agent on the same questions, with the four
+conditions reported together. The exercise on the deterministic calculator
+asks the reader to show that even a deterministic observation needs the mask;
+the exercise on the lag asks for the numbers of the worked case; and the
+exercise on the process verifier is the direction beyond the chapter's exact
+rewards. Together the worked cases are the arithmetic a reader uses to check a
+reported agentic-RL table: the masked fraction of a trajectory, the group's
+degenerate fraction, the advantage's size, the ESS at the measured lag and the
+aggregation's weight on a short trajectory.
+
+The reader can use the worked cases as a checklist for any reported agentic-RL
+table: the masked fraction, the group's degenerate fraction, the advantage's
+magnitude, the ESS at the measured lag and the aggregation's weight on a short
+trajectory. A table that omits one of these numbers is missing the quantity
+that the comparison depends on, and the check is arithmetic before it is
+trust.
+
 ### What the Notebook Measures <a id="arl-notebook" name="arl-notebook"></a>
 
 The notebook asks whether GRPO with outcome rewards and masked environment
@@ -3906,6 +4778,48 @@ tightened or a second-model answer check is added.
   loss identities, special tokens, determinism and retokenization, and reports
   the four-condition test with clustered intervals.
 
+- Multi-turn GRPO samples groups of trajectories for one prompt; only agent
+  tokens are actions, observations are environment transitions with mask zero,
+  the trajectory probability factorizes into policy and environment factors,
+  and the masked score on agent tokens is the only parameter-dependent term.
+- The mask is exact: only the environment's factors lack $\theta$, an unmasked loss
+  adds $\mathbb{E}[R\sum\_{\text{obs}}\nabla\log\pi]$ which is nonzero whenever reward correlates with an observation
+  (even in a deterministic environment), and a baseline must depend on
+  history, not on a future observation; the two-turn toy checks the masked
+  estimator to $10^{-12}$ and the Qwen3 check to $10^{-5}$ relative.
+- Turn-level rewards equal the trajectory reward plus shaping with
+  reward-to-go and history-dependent baselines; potential-based shaping leaves
+  the optimal policy unchanged while a flat search bonus does not; token-mean,
+  sequence-mean and constant-divisor aggregations weight trajectories
+  differently, sequence mean over-weighting short (and cheap) trajectories.
+- Reward design: outcome rewards are sparse and exact; dense rewards (F1, test
+  fraction, chunk rank, search bonuses) buy signal and add exploit surface;
+  strict `d2l.em_reward` versus `d2l.sloppy_reward` measures hedging; the grader is out of the model's
+  workdir so test editing scores zero, and the tamper check is the mechanical
+  defense.
+- Rollouts are token-in, token-out and append-only (template unstableness
+  forces concatenating the sampled ids, the literal `<|im_end|>` in an observation
+  yields no special id); observations are tokenized once with mask zero and
+  capped; truncated or malformed episodes get reward 0 and stay in the batch;
+  the trainer-engine log-probability gap is measured before any ratio is
+  trusted.
+- Throughput is bounded by the environment (idle fraction, search latency
+  versus sandboxed pytest); asynchronous rollouts carry versioned group stamps
+  with a staleness bound, lag grows with the episode's environment time, and
+  the systems section owns the corrections.
+- Group advantages over trajectories standardize within the prompt, degenerate
+  groups have probability $p^K + (1-p)^K$ (43% at $p = 0.1$, $K = 8$), dynamic sampling changes the
+  prompt distribution, and the masked loss normalizes by the batch's
+  masked-token count with the exact-zero advantage in degenerate groups and
+  population standard deviation.
+- Search agents (exact-match short answers, one-hop and two-hop questions,
+  four conditions closed-book/prompted/RAG/RL) and software agents
+  (hidden-test binary reward, cold start on verified traces, visible tests as
+  feedback, tampering zero) are the two environments; verification stays
+  external to the model's edit, and scaling is bounded by environment cost,
+  base success and data synthesis quality (100-item audit, filters, seed
+  envelopes, single T3 run reported as one run).
+
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
 1. **(derive) Turn-level rewards and the observation baseline.** Show that
@@ -3936,6 +4850,32 @@ tightened or a second-model answer check is added.
    with a hidden-test reward, or replace exact match with a learned verifier;
    report reward, pass rate and the failure labels against the human-label
    agreement of [Section 27.3](#sec_lm_agent_loops).
+
+1. **(derive) The mask fraction and the denominators.** For the
+   120/30/150/20/150/40 episode, compute the masked fraction, the token-mean
+   and the sequence-mean per-token weights for two trajectories of masked
+   lengths 90 and 30 with advantages $+1$ and $-1$.
+1. **(derive) The unmasked bias on a two-turn toy.** With a policy over two
+   queries, a stochastic observation in $\\{0,1\\}$ and a reward that depends on the
+   observation, compute the unmasked estimator's expectation and show its
+   difference from the masked exact gradient.
+1. **(derive) Lag and the halving ESS.** Using per-token log-ratio variance
+   $s^2 = 0.01$ and a masked length of 90, compute the ESS fraction at lags 1 and 4 and
+   the halving lag $k\_{1/2}$; state the dependence on the trajectory length.
+1. **(measure) Outcome against F1 reward.** Train at T1 with exact match and
+   with F1 on the same questions and seeds, and report exact match, response
+   length and the listing rate of the two arms.
+1. **(measure) Group size against degenerate fraction.** At a fixed rollout
+   budget of 512 trajectories, run $K \in \\{2, 4, 8, 16\\}$ with $P = 512/K$ prompts and report the
+   degenerate fraction, mean searches and exact match.
+1. **(check) The masked loss limits.** Check that `d2l.masked_pg_loss` reduces to the plain
+   GRPO token loss with an all-ones mask and to minus $A$ times the summed
+   log-probabilities at a large clip; show the population-standard-deviation
+   fixture.
+1. **(open) A learned process verifier.** Replace the exact-match outcome on
+   the search agent with a learned verifier or a test-fraction dense reward on
+   the repair agent, and report the reward curve, exact match, label
+   distribution and the verifier's own error.
 
 ## Evaluating and Securing Agents <a id="sec_lm_agent_eval" name="sec_lm_agent_eval"></a>
 
