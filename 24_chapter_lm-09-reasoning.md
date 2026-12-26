@@ -2641,6 +2641,984 @@ FLOPs; equal steps or student-only FLOPs hide the teacher. The grid $C$ is set
 in FLOPs from the measured ledger of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr), to be measured, and the SFT arm's
 student-only curve is the solid one while the all-in curve is dashed.
 
+### The Staged Pipeline in Detail <a id="reason-pipelines-detail" name="reason-pipelines-detail"></a>
+
+The pipeline's four stages are the chapter's most concrete object, and each
+stage has a different data source, a different objective, and a different
+cost. The **base model** is a pretrained language model; its competences on
+the task are the starting point. **Cold-start SFT** fits a few thousand
+verified traces, usually a stronger teacher's reasoning filtered by a
+verifier; its objective is the cross-entropy on the traces' supervised tokens;
+its data are the teacher's traces; its signal is imitation. **Reinforcement
+learning with verifiable rewards** samples responses from the policy and gives
+them a scalar correctness reward (and optionally a small format reward); its
+objective is the clipped GRPO surrogate; its data are the policy's own
+samples; its signal is the verifier's verdict. **Rejection-sampling SFT**
+samples from the policy, keeps the verified-correct responses and fits them
+with cross-entropy; its data are the policy's own correct samples and its
+signal is the imitation of itself. **Distillation** trains a smaller student
+on a larger model's traces or logits; its data are the teacher's, not the
+student's, and its signal is the teacher's distribution.
+
+The R1-Zero pipeline is RL from the base model with no SFT stage: the base's
+prompts are the task prompts, its responses are sampled with the think
+format's prompt, the verifier scores them, and the group's advantage is the
+reward. The cold-start-SFT pipeline runs SFT on the teacher's verified traces
+and then RL: the SFT gives the student the format and some reasoning
+behaviour; the RL then optimizes the verifier's reward. The four-stage
+pipeline adds rejection-sampling SFT between the RL stages: the RL's samples
+that pass the verifier become SFT data for the next RL stage. The distillation
+pipeline trains the student on the teacher's traces and uses no RL. The four
+pipelines are the columns of the table; the section's notebook runs SFT,
+RL-from-base, and SFT-then-RL at T3, with rejection-sampling SFT and reference
+resets at the T2 reduction.
+
+What each stage changes is measurable and distinct. SFT on verified traces
+changes the format first: the `<think>` and `#### answer` markers appear after a few hundred
+steps because the traces all have them; the response length tracks the
+teacher's; the accuracy improves to the student's imitation ceiling. RL from
+the base changes the length (the policy learns to write longer traces because
+the verifier's reward correlates with length on the training), the answer
+rate, the reflection markers and the pass@1; it does not necessarily add a
+capability the base lacked. Rejection-sampling SFT copies the correct samples'
+text and removes the negative evidence; it changes the pass@1 toward the
+correct samples' distribution and can shorten responses if the filter keeps
+the shortest. Distillation's change is the teacher's distribution's imitation,
+the Section 26.1 method's.
+
+The **pipeline's compute allocation** is the design's budget question. A
+pipeline with a fixed FLOP budget splits it among the stages: how many FLOPs
+for the SFT's teacher-trace generation and the SFT's training, how many for
+the RL's rollouts and updates, how many for the rejection-sampling's sampling
+and SFT. The sources' recipes differ: R1-Zero allocates everything to RL; the
+cold-start pipeline allocates a small SFT budget and the rest to RL; the
+four-stage pipeline allocates the RL budget in two rounds with the
+rejection-sampling in between. The notebook's grid is a split of the total $C$
+FLOPs; the exercise's compute split is the optimization over the split. The
+teacher's tokens are counted in the all-in ledger: the SFT's trace generation
+is a teacher's cost, and an SFT arm's student-only FLOPs hide it.
+
+The pipeline's **order** matters in ways the diagnostics reveal. The
+SFT-before-RL pipeline's format is from the SFT; the RL's format reward is
+then redundant or cheap. The RL-from-base pipeline's format is inferred by the
+RL: the reward or the prompt's format instruction teaches it; the format's
+emergence from the RL is the R1-Zero finding's qualitative result. The
+rejection-sampling stage's placement after RL uses the RL's improved samples;
+its placement before RL would train on the base's correct samples, which are
+rare. The stage's data's distribution is the stage's state; the pipeline's
+order is the composition of the stages' distributions. The chapter's staged
+table's rows are the order's points; a stage's contribution is measured by the
+difference between the pipelines that differ in that stage.
+
+The pipeline's **reproducibility** fields are the recipe's details: the base
+model's revision, the teacher's model, the SFT's number of traces, epochs and
+learning rate, the RL's GRPO settings, the rejection-sampling's keeping rule,
+the verifier's rules and the evaluation's splits. The chapter's table lists
+them; a pipeline's report without them is a recipe without quantities. The
+stage's data and signal are the table's columns; the notebook's rows are the
+stages' measured effects. The source recipes' claimed effects are copied into
+the notebook's claims only after the notebook's own measurement; the chapter
+does not assign a change to a method by assertion.
+
+### Reasoning Formats and the `<think>` Contract <a id="reason-format" name="reason-format"></a>
+
+A reasoning model's output is a text with a structure: a thinking segment
+inside `<think>...</think>`, an answer line after it (for the chapter's arithmetic, `#### <integer>`), and
+the end-of-turn token. The **format** is a contract between the prompt, the
+model's output and the verifier's extraction. The prompt states the format:
+the chapter's SFT and evaluation prompts use `d2l.CHATML_V1`; the RL-from-base arm uses
+the plain-text prompt "Show your reasoning in `<think>` tags, then write `#### answer`" with
+no chat template. The two prompts differ; the template's equality between
+training and evaluation is checked in each arm's own format. The verifier's
+extraction reads the `####` line's integer; the format reward pays for the
+markers' presence.
+
+The format's components are the markers and the parser's tolerance. The `<think>`
+tags open and close the reasoning segment; the `####` marker precedes the answer;
+the end-of-turn ends the response. The parser's job is to extract the answer
+from the last `####` line (or the last boxed answer in the other chapter's
+verifiers) and to score the markers' presence. The marker counts of `d2l.behavior_stats` count
+the `<think>` occurrences, the `####` occurrences, the answer's presence and the
+reflection markers. The format's contract is the parser's; a response that
+omits the end-of-turn is truncated, a response without `####` is answer-missing,
+a response with the markers but the wrong answer is a wrong answer. The
+diagnostic panel's format rate, answer-missing rate and truncation rate are
+the categories.
+
+The **format reward** is a small reward for the markers' presence (the
+notebook's weight 0.1 beside the verifier's 0/1 correctness). The format
+reward's virtue is the early training's signal: before the policy can solve
+any problem, the format reward teaches the format, and the RL's other signals
+can then build on it. Its vice is that it is cheap to hack: a response that
+emits the markers without the reasoning earns the format reward, and the
+format reward's maximum is reached before the accuracy moves. The notebook's
+check is that the format reward saturates before the accuracy moves: if the
+format reward rises to its maximum in the first steps while the accuracy stays
+zero, the reward's role is the format's teaching and the accuracy's rise must
+come from the verifier's signal. The exercise's saturation-step comparison is
+the measurement.
+
+The format's **first-token** importance is the template's. A response's first
+tokens are conditioned on the prompt's end; Qwen3's non-thinking template
+inserts an empty `<think></think>` block that `d2l.CHATML_V1` does not; the prompt's format instruction
+and the template's rendering decide the first tokens' distribution. The
+chapter's notebook prints the teacher's log-probability of the first 8
+response tokens with and without the empty think block; the first-token
+rewards of a distillation (Section 26.2's configuration) depend on it. The
+format's template and the prompt's instruction must agree: an arm trained with
+the plain-text prompt and evaluated with the chat template's prompt is a
+distribution shift at the first token.
+
+Format's **interaction with the verifier** is the answer extraction's
+accuracy. The verifier's canonicalization reads the integer after `####`; a
+response with the answer in another form (a boxed number, a prose number) is a
+formatting miss even if the reasoning is right. The config news' answer line
+is the contract; the extraction's fallback (the last number in the response)
+is a lenient rule that the reward-hacking section warns about. The verifier's
+exactness is the reason the prompt's format instruction is stated and the
+training's responses are formatted; the evaluation's format-following is part
+of the metric set (answer-missing rate, format rate).
+
+The format's **safety and legal** dimensions are not this section's; the
+truncation and the answer-missing rates are the diagnostic. A model whose
+output is a long incoherent trace is not a reasoning model whatever the
+markers; the diagnostic's length and marker rate are the surface, and the
+capability's pass@64 is the substance. The format's contract is the
+observable; the section's claim is about the observable and the accuracy, not
+about the internal algorithm.
+
+### The Dynamics of RL from a Base Model <a id="reason-rl-dynamics" name="reason-rl-dynamics"></a>
+
+RL from a base model's dynamics are the section's measured effects: the
+length, the format, the marker rate, the answer rate, the entropy, the pass@1
+and the pass@64. The **signal** is the group's advantage; for a binary reward
+with success probability $p$, a group of $K$ responses carries a nonzero
+advantage only when it is mixed, with probability $P(\text{mixed}) = 1 - p^K - (1-p)^K$. At $K = 8$ the values are
+0.149 at $p = 0.02$, 0.337 at 0.05, 0.832 at 0.2 and 0.992 at 0.5; the function is
+symmetric around 0.5 and falls rapidly at the extremes. A base model whose
+pass rate is 0.02 on the harder problems produces a mixed group one time in
+seven; the other six groups have no gradient. The difficulty's selection is
+therefore the base's measured pass rate's calibration before any optimizer
+change is blamed; the check cell's 200,000 groups for the four probabilities
+and $K \in \\{4, 8, 16\\}$ is the simulation matching the formula within three standard errors.
+
+The **advantage's sign distribution** is the binary reward's: with $m$
+successes in a group of $K$, the successes receive the positive standardized
+advantage and the failures the negative; the successes' share is $m/K$. The
+group's expected advantage for a success is positive and for a failure
+negative; the update pushes the success tokens' probabilities up and the
+failure tokens' down. The group's mean baseline's $(K-1)/K$ shrinkage, the
+leave-one-out's removal and the $(K-1)/K$ factor are the single-turn results
+restated in the section; the RL-from-base's own dynamics are the longer
+responses' emergence.
+
+**Length growth** is the RL's first dynamical effect. The policy's responses
+grow during RL because the verifier's reward's correlation with the correct
+traces' length is a signal the policy can learn: a longer trace is more likely
+to contain the correct answer's derivation, and the group's positive
+advantages reward the longer successful traces. The length's growth is not
+necessarily the reasoning's growth; the diagnostic's mean length of correct
+and incorrect responses distinguishes them: the incorrect responses' length
+grows faster if the policy learns to write longer failures, which the
+notebook's length curves test. The position-KL figure's flat-then-jump shape
+is the offline failure; the on-policy length's growth is the RL's response.
+The max-token cap of 1,024 (2,048 for the teacher) bounds the length; the
+truncation rate is the cap's hit rate and is reported separately because a
+truncated response looks like a failure.
+
+**Entropy's fall** is the second dynamical effect. The policy's token entropy
+falls as the RL sharpens the distribution: the successes' positive advantage
+pushes the high-probability tokens up (the covariance formula of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)); the
+entropy's decline's rate is the policy's narrowing. The entropy's fall lowers
+the sample diversity, which lowers the mixed groups' probability at the
+extremes and the pass@64's sampling coverage. The diagnostic's entropy row and
+the pass@64's test are the two views of the same narrowing.
+
+The **capability versus sharpening** question is the section's open question.
+A base model may already solve a problem under some sample; RL may sharpen the
+sampling distribution without adding a new ability. Pass@$k$ at large $k$
+tests capability: the base's pass@64 is the base's sampling's coverage; the
+RL's pass@64's change is the ability's change. If the RL improves pass@1 but
+leaves pass@64 unchanged, the RL's gain is the sharpening; if pass@64 rises,
+the RL added a capability (or the sampling's coverage changed). The notebook
+compares pass@1, pass@8 and pass@64 at the three splits with 200 problems and
+$n = 64$; the pass@$k$ estimator of [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval) is the estimator's form, and the intervals
+account for the problem's clustering. The evaluation's claim is the
+seen-unseen gap's difference between the arms; the claim's direction is not
+asserted at one seed.
+
+The **reflection markers** are the RL's learned behaviours the notebook
+counts: the markers such as "wait", "let me check" or the self-correction's
+phrases are counted by `d2l.behavior_stats`; the marker rate's rise is a surface behaviour, not
+an internal algorithm's evidence. The responses are inspected: the marker's
+correlation with the correctness and the length is the check. The marker
+count's rise is a measurement; the claim that the RL learned a new reasoning
+algorithm is not made from the count. The section's measured effects are
+length, format, marker rate, pass@1 and pass@64; the capability's question is
+left to the pass@64.
+
+The **group settings** the dynamics rest on are the GRPO's restatements: the
+group mean baseline, the leave-one-out, the divisor, the asymmetric clip and
+the format reward's weight; the KL term's coefficient; the sampling
+temperature 1.0 (the RL's rollouts) and the response cap. The dynamics'
+comparison across the arms is at matched compute; the SFT arm's curve is
+plotted twice because the teacher's tokens are a cost. The learning rate, the
+batch, the group size and the number of steps are the run's settings; the
+exercise's format reward saturation and the length curves are the
+measurements.
+
+### Rejection-Sampling SFT: Derivation, Variants and Bias <a id="reason-rft-math" name="reason-rft-math"></a>
+
+Rejection-sampling fine-tuning samples $K$ responses per prompt from the
+policy, keeps the responses the verifier marks correct, and fits them with the
+ordinary cross-entropy. Its expected gradient is the policy gradient weighted
+by the reward: for a response $y$ with reward $R(y) \in \\{0,1\\}$, the loss's gradient is $\mathbb{E}\_{y\sim Q}[\mathbf{1}[R(y) = 1]\nabla\_\theta \log Q\_\theta(y)]$
+(up to the sign and the normalizing constant), which is the REINFORCE gradient
+without a baseline. The identity is exact when the sampling is from the policy
+and the cross-entropy's score equals the log-probability's gradient: the kept
+responses' expected score gradient is the policy gradient with the reward as
+the weight. The four-prompt verifier toy of [Section 15.8](21_chapter_reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) checks it: the exact RFT
+gradient equals the exact policy gradient to $10^{-12}$.
+
+GRPO differs in three ways from the RFT's uncentered REINFORCE: it subtracts
+the group mean, keeping the negative evidence (the rejected responses'
+negative advantages) that the RFT discards; it divides by the group standard
+deviation, normalizing the advantage's scale; and for a group of $K$ its
+centered update is smaller by $(K-1)/K$ than the uncentered one (the
+self-inclusion's shrinkage). The toy checks the factor $(K-1)/K$ at $K = 2$: the
+GRPO-centered update equals half the uncentered one. The three differences are
+the same as the single-turn [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)'s, restated for the reasoning pipeline: the
+RFT's positive-only signal is a special case of the RL's centered signal.
+
+The **variants** of the rejection-sampling filter are the design's choices.
+The **all-correct** filter keeps every verified-correct response (the
+chapter's default); the **best-of-$K$** filter keeps the single best per
+problem (if a scoring's rank exists); the **shortest-correct** filter keeps
+the shortest correct response per problem (the exercise's fourth arm); the
+**majority** filter keeps the responses whose answer is the group's majority
+(Majority-Vote RFT); the **diverse** filter keeps the correct responses with
+distinct answers or traces. The filters change the distribution: the
+all-correct filter's weight is the success probability's conditioned
+distribution; the shortest-correct filter shortens the responses; the
+best-of-$K$ filter's distribution is the selected sample's. The exercise's
+shortest-first filter is the comparison against the other arms' accuracy,
+length and pass@64.
+
+The **bias** of the rejection-sampling's gradient is the sampling's bias.
+RFT's expectation is the REINFORCE gradient with the reward's one; the
+reward's expectation is the policy's expected reward, so RFT is the policy
+gradient's on-policy estimator with the baseline zero. The gradient's variance
+is the reward's variability; the group's baseline's absence makes RFT's
+variance larger than GRPO's, and the positive-only signal's lack of the
+negative evidence makes it slower on the wrong responses. The RFT's data's
+distribution is the correct samples' distribution, which is the policy's
+conditioned distribution; a policy whose successes are rare produces few RFT
+samples, and the filter's yield is the success rate's $K$-sample's probability
+$1 - (1-p)^K$. The yield's arithmetic is the mixed group's complement; the RFT's data
+yield at $p = 0.02$ and $K = 8$ is $1 - 0.98^8 \approx 0.149$ per problem, the same as the mixed group's
+probability.
+
+The **iterative** variants: the rejection-sampling's one round keeps the
+current policy's correct samples and fits them; the next round's policy is the
+fitted one, and the process iterates. The iteration's fixed point is the
+distribution where every correct response is kept; the filter's repeated
+application can concentrate on the correct responses' modes (the mode-seeking
+direction) or cover (the all-correct filter's). The exercise's "two rounds" at
+the T2 reduction is the iteration's measurement; the chapter's pipeline's
+four-stage's second RL's data is the first RL's rejection-sampling's.
+
+The **comparison's fairness** at matched compute: the RFT's sampling cost is
+$K$ samples' generation per prompt; its training cost is the cross-entropy on
+the kept samples; the GRPO's cost is the same $K$ samples' generation plus the
+clipped surrogate's training on all $K$ (the reward's baseline). The two arms'
+common sampling makes the comparison at matched samples natural; the RFT's
+data's yield is the filter's cost; the chapter's grid's compute-matched
+comparison is the total FLOPs' matching.
+
+### Matched Compute and the FLOP Grid <a id="reason-compute" name="reason-compute"></a>
+
+The comparisons' axis is matched compute, and the chapter's ledger is the same
+as [Section 26.1](#sec_lm_distillation)'s: $2 N\_{\text{ne}}$ FLOPs per generated or scored token, $6 N\_{\text{ne}}$ per trained token,
+attention excluded, the teacher's tokens included in the all-in count. The two
+accounting conventions — student-only and all-in — differ by the teacher's
+trace generation for the SFT arm and the teacher's scoring for the
+distillation; the SFT arm is plotted twice (solid student-only, dashed all-in)
+because the choice of convention changes the curve's position. The
+RL-from-base arm has no teacher; its all-in equals its student-only; the SFT's
+all-in is the student's training plus the teacher's trace generation's $2 N\_{\text{ne}}^{\text{teacher}}$ per
+generated token; the comparison at the same all-in FLOPs is the fair one.
+
+The FLOP grid $C$ is set from the measured ledger of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr); the evaluations are
+every $C/8$ FLOPs on 500 problems per split; the grid's interpolation is
+log-linear (`d2l.compute_matched_grid`) and never extrapolates beyond the measured points. The
+interpolation's log-linear in FLOPs: between two measured FLOPs' points the
+accuracy is linearly interpolated in $\log(\text{FLOPs})$; the accuracy-versus-FLOPs curve's
+points are the measurements' evaluations, and the matched-compute comparison
+reads the curves at the same FLOPs. The extrapolation's prohibition is the
+honest boundary: a curve below the highest measured FLOPs is not used; the
+matched-compute's comparison is only within the measured range.
+
+The **compute split** of the pipeline: the total $C$ is split among the stages
+(SFT's teacher-trace generation and training, RL's rollouts and updates,
+rejection-sampling's sampling and SFT); the exercise's split finds the split
+that minimizes the all-in FLOPs for a target unseen accuracy. The split's
+optimization is a grid over the splits' fractions; the notebook's committed
+grid has the measured points; the exercise's interpolation is the analysis.
+The 10/90 split of the SFT-then-RL arm (10% of the budget to SFT, 90% to RL)
+is the chapter's chosen split; its comparison with the all-RL and all-SFT arms
+is the pipeline's compute trade.
+
+The **matched-step versus matched-compute** difference: the arms' steps differ
+in the FLOPs per step (the RL's $K$ samples vs the SFT's training's tokens),
+so equal steps are not equal work; the chapter's grid is in FLOPs. The RL's
+$K = 8$ samples per prompt generate eight times the SFT's per-prompt tokens; the
+SFT's one pass over its traces has its own cost; the grid's FLOPs normalize
+the work. The `d2l.ComputeLedger`'s counts: the RL's generated tokens, its trained tokens, the
+teacher's scored tokens (for the SFT's traces' generation) and the training's
+six times the parameters; the FLOPs' sum.
+
+The **evaluation grid**: every $C/8$ FLOPs, eight points per arm, on 500
+problems per split (the three splits), pass@1 (greedy and sampled), pass@8,
+pass@64, length, truncation, answer-missing, marker rate, entropy. The
+evaluation's sampling at temperature 1.0 (pass@8, pass@64), the greedy
+accuracy; the pass@$k$ estimator at $n = 64$ on 200 problems for the $k \in \\{1, 8, 64\\}$ claims.
+The evaluation's cost is on the same ledger? The evaluation's generated tokens
+(pass@64's 64 samples) are the evaluation's cost, not the training's; the
+chapter's tables report the evaluation's cost separately.
+
+The **claims' rule** on the grid: the seen-unseen gap's difference between
+arms; the difference exceeds twice the maximum seed spread of the T2 reduction
+(at T3, one seed); the paired interval clustered by template excludes zero;
+otherwise "not resolved at one seed". The grid's interpolation; the
+no-extrapolation; the all-in convention; the seed and cluster rule. The table
+of claims is the chapter's, and the numbers are the measurement's; the
+section's narrative about the RL's sharpening versus capability is qualified
+by the grid's comparisons.
+
+### Evaluation: Seen/Unseen Gaps, pass@k and Seeds <a id="reason-eval" name="reason-eval"></a>
+
+The evaluation's splits are three: the seen distribution (the training
+templates' problems), the unseen templates (`test_unseen_templates`), and the harder problems
+(`test_harder`), plus GSM8K test (public) where the chapter's arithmetic tasks allow.
+The seen-unseen gap is the accuracy's difference; the gap's comparison between
+the arms (SFT against RL) is the section's hypothesis. The unseen-template
+split is the generalization's test because the training's templates are the
+seen set; the harder split is the length and difficulty's test; the GSM8K test
+is the public benchmark's number. The evaluation runs on 500 problems per
+split at the grid's points; the pass@$k$ claims on 200 problems with $n = 64$
+samples.
+
+The **pass@$k$ estimator** is the unbiased estimator of [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval)'s reliability
+section: with $n$ samples and $c$ correct, $1 - \binom{n-c}{k}/\binom{n}{k}$ for the chance at least one of
+$k$ is correct. The evaluation reports pass@1 (greedy and sampled), pass@8 and
+pass@64; the pass@64's value's meaning is the sampling's coverage: a base
+model with high pass@64 and low pass@1 has the capability under some sample
+and a sharpening problem; the RL's pass@1's rise with pass@64's unchanged is
+the sharpening's story. The estimator's intervals at $n = 64$ on 200 problems: the
+cluster by problem, the bootstrap; the accuracy at pass@1 is a proportion with
+its binomial's interval.
+
+The **seeds**: T3 has one seed per arm; T2 has three seeds. The claim's rule
+at T3: a difference exceeds twice the maximum seed spread of the T2 reduction
+and the paired interval (clustered by template) excludes zero; otherwise the
+table says "not resolved at one seed". The T2 seed spread's role is the noise
+scale; the T3's single run's claim is a comparison whose disproof is the T2's
+spread. The evaluation's intervals are the paired bootstrap over the problems,
+clustered by template, from [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics); the same template's problems are correlated,
+and the cluster is the template.
+
+The **confounders**: the templates are part of the arm (the SFT, SFT-then-RL,
+RFT and evaluation prompts use `d2l.CHATML_V1`; the RL-from-base uses the plain-text
+prompt). The teacher's traces' re-rendering; the teacher's model (Qwen3.5-4B
+thinking) and its sampling parameters; the student's size (1.7B at T3, 0.6B at
+T2); the trace counts and epochs; the RL's hyperparameters; the optimizer's
+bf16 weights and fp32 state. Each arm's table reports its fields; a comparison
+only within the same evaluation settings is the claim.
+
+The **report's metrics**: accuracy at 1 (greedy and sampled), pass@8, pass@64,
+mean tokens, truncation rate, answer-missing rate, marker rate, entropy; the
+compute ledger's FLOPs and wall-clock; the checkpoints' revisions. The paper's
+evaluation card of [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval) is the agent's analogue; the reasoning's card's fields
+are the accuracy at the splits plus the format diagnostics. The table's rows
+are the arms; the columns are the metrics; the claim's rule is the table's
+reading. The section's summary bullets and the exercise's pass@1 against
+pass@64 by stage are the readings.
+
+### Prolonged RL, Entropy Collapse and Reference Resets <a id="reason-resets" name="reason-resets"></a>
+
+Prolonged RL extends an arm threefold on its own GPU pair with no reset, and
+the section's measurement is the plateau. The accuracy plateaus while the
+response length keeps growing and the policy's entropy falls: the three curves
+move apart, and the entropy's fall is the mechanism's. The policy's token
+entropy falls because the positive advantages concentrate on high-probability
+tokens (the covariance formula of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)); the narrower distribution's samples
+agree more, the mixed groups' probability falls at the extremes, and the
+accuracy's curve flattens. The length keeps growing because the policy can
+extend the trace without an accuracy gain; the verifier's reward's correlation
+with length saturates on the easy problems and the policy's length growth is
+the reward's side effect. The diagnostic panel's separated curves are the
+plateau's picture.
+
+The **reference reset** restores the KL reference every $C/4$ FLOPs through `d2l.grpo_train_with_reset(policy, tasks, cfg, reset_every, reward_fn=None)`.
+The trainer is [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)'s unchanged: the per-token KL penalty's reference is reset,
+not the policy. The reset's effect is on the KL term: a policy that has
+drifted far from the original reference's penalty is relaxed when the
+reference becomes the current policy (the KL term's zero point moves), so the
+policy's distance from the reference is allow to re-open and the entropy's
+fall's constraint is relaxed. The reset's trade: the reference's anchor's
+strength's loss; the drift from the original reference can accumulate; the
+section's reset is a tool to measure the anchor's effect. The exercise's reset
+variant at the T2 reduction is the measurement; the reset's FLOP cadence $C/4$
+is the section's choice.
+
+The **reset's mathematics**: the KL penalty in the RL's reward is $\beta(\log\pi\_\theta - \log\pi\_{\text{ref}})$ per
+token (or the $k\_3$ loss); resetting $\pi\_{\text{ref}} \leftarrow \pi\_\theta$ zeroes the penalty at the current
+policy and measures the drift from the reset point instead of the original. If
+the drift's penalty is the entropy collapse's cause, the reset's relaxation
+raises the entropy and the length's growth; if the accuracy's plateau is the
+task's difficulty, the reset does not move the accuracy. The experiment's
+separation is the diagnostic's comparison of the reset and no-reset arms'
+entropy, length, accuracy. The reset is not the same as the on-policy
+distillation of [Section 26.2](#sec_lm_onpolicy_distillation): the reset's reference is the current policy; the
+distillation's teacher is a fixed teacher. The two methods' effects on the
+metrics differ.
+
+The **entropy collapse's diagnosis**: the section's entropy is the token-level
+entropy of the policy's distribution over the vocabulary at the sampled
+states; the collapse is its fall. The remedies the literature names: the
+asymmetric clip band (raising only the upper bound lets rare tokens grow), an
+entropy bonus (adding $-\beta\_H H$ to the objective), the reference reset, a
+temperature's increase, or a stop before the collapse. The chapter's
+notebook's reset and the asymmetric clip are the remedies it measures; the
+entropy bonus is an exercise's alternative. The diagnostic's entropy and
+zero-variance group fraction are the symptoms; the remedy's choice is the
+design.
+
+The **prolonged RL's scaling**: the threefold extension's FLOPs, the plateau's
+level, the length's growth and the entropy's decline are the prolonged RL's
+data. The chapter's claim: no accuracy gain past the plateau; the length's
+growth and entropy's fall are not the capability's. The "not resolved at one
+seed" rule applies to the prolonged arm's comparisons; the T2's envelope is
+the noise scale.
+
+### Trace Data: Teachers, Filtering and Rendering <a id="reason-data" name="reason-data"></a>
+
+The trace data's source is a stronger model's reasoning. The notebook's trace
+teacher is Qwen3.5-4B in thinking mode, sampling at temperature 0.6, top-p
+0.95 and top-k 20 and never greedy, producing about 4,000 verified traces with
+up to four per problem. The teacher's thinking mode is the source of the
+reasoning traces; its samples' format is the teacher's own (`<think>` blocks and the
+answer line), and its traces are re-rendered through `d2l.CHATML_V1` for the student's
+template. The teacher's output is the student's SFT's target; the teacher's
+model's revision, its sampling parameters and its template are the data's
+provenance fields. The licence table names Qwen3 and OpenR1 as Apache-2.0 and
+DeepSeek-R1-Distill-Qwen-1.5B as MIT; derived weights of released reasoning
+models are not redistributed.
+
+The **verification** of the traces is the filter's core. The teacher's sample
+is verified by the same exact-answer verifier as the RL's reward: the trace's
+extracted answer is compared with the gold integer; a correct verdict keeps
+the trace, a wrong one discards it. The teacher's 4,000 verified traces are
+the kept ones; the teacher's yield's rate is the filter's cost. The verified
+traces' distribution is the teacher's correct-reasoning distribution; the
+incorrect traces are excluded, which is the data's selection. The `OpenR1-Math-220k` optional
+candidate traces have their own provenance; the optional arm's licence and
+filter are reported.
+
+The **rendering** is the template's step. The teacher's traces are generated
+under the teacher's template (Qwen's template with thinking enabled); the
+student's training and evaluation use `d2l.CHATML_V1`; the traces are re-rendered through
+the student's template. The re-rendering's tokenization is the student's; the
+teacher's original tokenization is discarded. The trace length's cap of 1,024
+student tokens (2,048 for the teacher) truncates the long traces; the dropped
+fraction is recorded in the all-in ledger. The trace's supervision mask is
+[Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft)'s: the assistant content plus the end-of-turn token is supervised; the
+prompt is not. The teacher's template's empty think block and the student's
+template's difference is the first-token check's subject.
+
+The **data's quality** levers: the teacher's model size (the larger the
+better, at a cost); the number of traces (4,000 in the notebook); the trace
+length's distribution (capping at 1,024 tokens); the verification's exactness
+(the strict verifier's false-negative rate); the problems' coverage (the train
+split's templates versus the evaluation's seen/unseen/harder splits); and the
+decontamination (the (template, numbers) pairs are disjoint between train and
+every test split, asserted by the generator). The data's mixture: the
+notebook's traces are from the teacher's verified samples; the SFT-then-RL's
+500 traces are a smaller warm-up set. The count's choice is the stage's
+compute allocation's; the quality's choice is the teacher's and the filter's.
+
+The **teacher's traces' length and the student's capacity**: a student smaller
+than the teacher cannot fit the teacher's full reasoning; the trace cap's
+truncation and the student's size are the limitation's two faces. The 1.7B
+student's trace cap of 1,024 tokens; the 0.6B student at the T2 reduction; the
+teacher's 2,048 tokens' cap. The distillation of [Section 26.1](#sec_lm_distillation) has the same capacity's
+trade; the trace data's quality is the teacher's reasoning's quality and the
+student's capacity's ceiling.
+
+The **data's place in the pipeline**: the cold-start SFT's data are the
+teacher's traces; the RL's data are the policy's samples (no teacher's
+traces); the rejection-sampling's data are the policy's correct samples; the
+distillation's data are the teacher's traces (and logits). Each stage's data's
+source is the prefix table's column; the pipeline's data pipeline is the
+sequence of the stages' sources. The data's licence and provenance are the
+artifacts' manifest's fields; the checkpoint's table is the licence's.
+
+### Capability versus Sharpening: pass@64 and the Signal <a id="reason-capability" name="reason-capability"></a>
+
+The section's open question — whether RL adds capability or sharpens the
+sampling distribution — is answered by pass@$k$ at large $k$. Pass@1 is the
+probability a single sample is correct; pass@64 is the probability at least
+one of 64 samples is correct. A base model that solves a problem under some
+sample but rarely under a single sample has a high pass@64 and a low pass@1:
+the capability is present in the distribution's support, and the sampling's
+sharpening is the pass@1's change. If the RL raises pass@1 while pass@64 is
+unchanged, the RL has sharpened the sampling distribution; if pass@64 rises,
+the RL's sampling coverage has changed — a new ability or a broader mode. The
+distinction is the support versus the mass; the estimators at $n = 64$ measure the
+coverage.
+
+The **pass@$k$ estimator's arithmetic**: with $n = 64$ samples and $c$ correct,
+pass@64 is $1$ if $c \ge 1$ and $0$ otherwise (the indicator of any correct sample);
+pass@8 is $1 - \binom{64-c}{8}/\binom{64}{8}$; pass@1 is $c/64$ (the sampled accuracy) or the greedy accuracy.
+The estimator's expectation under the sampling distribution is the true
+pass@$k$; the interval is over the 200 problems (the problem's cluster). The
+base's and the RL's estimators' comparison: the difference at matched compute,
+with the seeds' envelope and the paired interval's rule.
+
+The **capability's ceiling**: the pass@64's maximum is one; a base whose
+pass@64 is already high and pass@1 is low leaves the RL little capability to
+add and much sharpening to do. The RL's improvement's decomposition: the
+pass@1's change can be from the sharpening (the correct samples' mass) or the
+capability (the support's expansion). The evaluation's three splits' pass@64's
+values; the base's, the SFT's, the RL's; the differences. The notebook's claim
+rule is the seen-unseen gap's difference; the pass@64's support is the
+capability's diagnostic.
+
+The **marker rate's evidence is weaker**: the reflection markers' count is a
+surface behaviour; a rising marker count is not evidence of a new internal
+algorithm. The responses are inspected; the markers' correlation with
+correctness and length is the check. The section's measured effects are the
+length, the format, the marker rate and the pass@1; the capability's question
+is the pass@64's. The distinction between the surface's marker and the
+capability's support is the section's caution.
+
+The **RL's signal and the capability**: the group's mixed probability's
+formula ($1 - p^K - (1-p)^K$) is the RL's signal's probability; a task whose $p$ is near zero
+has no signal and no capability's learning; a task whose $p$ is high has
+signal but little capability to add. The difficulty's calibration (the base's
+pass rate between 0.2 and 0.6) is the signal's design; the capability's
+diagnosis at the extremes is the pass@64's. The exercise's pass@1 against
+pass@64 by stage is the section's decomposition.
+
+The **evaluation's limits**: pass@64 at 200 problems and 64 samples is the
+evaluation's cost (12,800 samples); the sampling's temperature and the cap's
+truncation; the base's and the RL's samples' costs' comparison at matched
+compute. The evaluation's pass@64's interval is wide at 200 problems; the
+claim's rule's "not resolved at one seed" applies. The capability's question's
+answer is the section's estimate under the sampling's settings; the sampling's
+temperature's change changes the support's measured values.
+
+### Practical Choices and Troubleshooting <a id="reason-troubleshoot" name="reason-troubleshoot"></a>
+
+The section's practical choices are the recipe's hyperparameters, and each has
+a diagnostic. **Cold-start SFT**: the traces' count (about 4,000; the
+SFT-then-RL's 500 traces), the epochs (two for the SFT arm; one for the
+warm-up), the learning rate ($10^{-5}$), the sequence length (1,024 tokens' cap),
+the mask (assistant's tokens plus the end of turn). The SFT arm's diagnostics:
+the format rate (the `<think>` markers' presence), the mean tokens (the teacher's
+length), the pass@1 (the imitation's ceiling). A SFT whose format rate is low
+is the template's or the data's problem; a SFT whose length is much longer
+than the teacher's is the mask's or the truncation's.
+
+**RL from the base**: the group size $K = 8$, the prompts per step, the response
+cap (1,024 student tokens), the sampling temperature (1.0), the format
+reward's weight (0.1), the KL coefficient and the clip's settings; the base's
+prompt is the plain-text "Show your reasoning in `<think>` tags, then write `#### answer`".
+The arm's diagnostics: the mixed group's fraction (the signal's), the format
+reward's saturation's step, the answer-missing rate, the truncation rate, the
+entropy's decline, the length's growth and the pass@1 and pass@64. The
+troubleshooting table:
+
+| symptom | likely cause | check |
+|---|---|---|
+| all groups zero-variance from the start | base's pass rate near zero | pilot's pass rate; difficulty's calibration; cold-start SFT |
+| format reward saturates before any accuracy move | the format's cheap reward; the accuracy's signal absent | the format reward's weight; the verifier's reward's variance |
+| answer-missing rate high | the format's prompt; the extraction's mismatch | the prompt's instruction; the extraction's parser |
+| truncation rate high | the length cap; the length's growth | the cap (1,024); the truncation's count; the response's length |
+| entropy collapses | the update's size; the high-probability tokens' advantage | the entropy's curve; the asymmetric clip; the reset |
+| length grows with no accuracy gain | the length's side effect; the reward's saturation | the length's curves of correct and incorrect; the plateau |
+| pass@1 rises but pass@64 flat | the sharpening; no capability's change | the pass@64's value; the evaluation's seeds |
+
+The **troubleshooting's order**: check the signal first (the mixed group's
+fraction), then the format (the saturation, the answer-missing), then the
+accuracy (the pass@1 and pass@64), then the dynamics (the length and entropy).
+A run whose mixed groups are rare has no signal, whatever the optimizer's
+settings; a run whose format reward saturates before the accuracy's move needs
+the verifier's signal; the diagnostics' order is the checklist.
+
+The **RL's settings' sensitivity**: the group size $K$'s change (4, 8, 16)
+changes the signal's probability and the sampling's cost; the format reward's
+weight's change changes the format's speed and the hacking; the KL
+coefficient's change changes the drift's constraint; the clip's change changes
+the update's size; the learning rate's change changes the speed; the prompts
+per step changes the batch's size. The exercise's settings' comparison is the
+measurement; the defaults are the notebook's.
+
+The **mask and template's checks**: the assistant's tokens' mask (the prompt's
+tokens are not supervised); the template's equality between the training and
+the evaluation; the think block's empty block's first-token effect; the
+end-of-turn's supervision; the truncation's mask's last token's `-100` for the
+first of a packed segment. The checks are the SFT's; the errors are silent;
+the format's rate is the diagnostic.
+
+The **compute's plan**: the T3's two GPUs per arm (one rollout, one training),
+the 1.7B's full fine-tuning's 27.5 GB state, the 38 GiB's cap's fallback (the
+response cap 1,024 to 768; the arm to the T2 reduction), the T3's one seed and
+the T2's three; the grid's FLOPs; the evaluations' cadence. The plan's choices
+are the notebook's; the budget's cut (the RFT arm and the reset variant's T3)
+is stated.
+
+### The Reasoning Pipeline in Context: Related Methods and Comparisons <a id="reason-relations" name="reason-relations"></a>
+
+The reasoning pipeline's stages are instances of the chapter's earlier
+methods, and placing them together makes the methods' relations visible.
+**Cold-start SFT** is supervised instruction tuning on a particular mixture
+(the teacher's verified traces), with the completion-only mask of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft).
+**RLVR** is the GRPO of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) with the arithmetic verifier and the format
+reward; its group's baseline, its divisors and its clip are the single-turn
+method's. **Rejection-sampling SFT** is the self-training variant of SFT; its
+gradient is the policy gradient without a baseline, and its relation to GRPO
+is the three differences the toy checks. **Distillation** is [Section 26.1](#sec_lm_distillation)'s and [Section 26.2](#sec_lm_onpolicy_distillation)'s;
+the trace-based distillation is the sequence-level/teacher-prefix form, and
+the on-policy distillation is the student-prefix dense-reward form. The
+pipeline's stages' order is not a hierarchy: the four-stage pipeline's second
+RL is the rejection-sampling's data's consumer, and the distillation is the
+alternative to the RL.
+
+The **comparisons** the section makes: SFT against RL at matched compute (the
+seen-unseen gap); SFT then RL against RL from the base (the format's warm
+start's effect); RFT against GRPO (the baseline's effect); the distillation
+against the RL (the dense reward's token efficiency, [Section 26.2](#sec_lm_onpolicy_distillation)'s hypothesis); the
+reference's reset against the no-reset (the anchor's effect on the plateau);
+the prolonged RL against the short (the plateau's existence). Each
+comparison's confounders (the templates, the teacher, the seeds, the compute)
+are the earlier subsections' checks; the paired interval and the seed rule are
+the claims'.
+
+The **related literature**: the reasoning models' reports (R1's R1-Zero and
+the cold-start stages; the Qwen3 and other families' post-training) are the
+sources of the pipeline's table. The GRPO's origin, the DAPO's aggregation,
+the Dr. GRPO's removal of the standard deviation, the GSPO's sequence ratio
+and the CISPO's clipping are the RLVR section's relatives; the reasoning
+pipeline's RL stage inherits them. Rejection-sampling fine-tuning's relation
+to the policy gradient is the chapter's derivation; the "self-training" and
+"STaR"-style literatures are the relatives. The distillation's amount's link
+to the teacher's traces is the [Section 26.1](#sec_lm_distillation) and [Section 26.2](#sec_lm_onpolicy_distillation) family's. The test-time methods
+(the next sections' parallel and sequential compute) are the complements: a
+model's capability can be bought with training tokens or with test-time
+tokens, and the chapter's comparisons are the cost's trade.
+
+The **differences from the agentic RL of [Section 27.4](24_chapter_lm-10-agents.md#sec_lm_agentic_rl)**: the reasoning's episode is
+single-turn (a prompt and a response) with the trace's tokens all the
+policy's; the agent's episode is multi-turn with the observations masked. The
+reasoning's verifier is the arithmetic checker; the agent's is the hidden
+tests. The reasoning's reward is the terminal correctness; the agent's is the
+task's outcome. The two sections share the GRPO's core, the mask's (for the
+agent), the group's baseline and the clipped surrogate; the reasoning's trace
+data and the agent's environment are the differences. The agentic RL's mask
+derivation applies to the reasoning's single-turn case trivially (the mask is
+all the response's tokens).
+
+The **diagnostic's comparison across the relations**: the entropy's fall is
+the RL's; the length's growth is the RL's; the format's rate is the SFT's; the
+pass@64's change is the capability's. The on-policy distillation's per-token
+KL and the RL's KL penalty are two views of the drift; the resets' and the
+distillation's references are different anchors. The cross-section
+comparison's metric set is the chapter's common panel: accuracy, pass@k,
+length, truncation, entropy, KL, FLOPs. The relations' table is the section's
+summary's row; the methods' names and their places.
+
+### Worked Cases: Mixed Groups, Resets and the Grid <a id="reason-worked" name="reason-worked"></a>
+
+The **mixed group's probability** is the first worked number. At $p = 0.1$ and $K = 8$:
+$1 - 0.1^8 - 0.9^8 = 1 - 10^{-8} - 0.430467 \approx 0.5695$; at $K = 32$: $0.9^{32} = 0.034337$, $0.1^{32} \approx 0$, so the probability is $\approx 0.9657$; the exercise's check values
+0.570 and 0.966 match. At $p = 0.5$ the probability is $1 - 2 \cdot 0.5^K$: at $K = 8$, $1 - 2/256 = 0.992$; at $K = 4$,
+$0.875$. The easy and hard ends of the difficulty range need the larger group or
+a curriculum; the section's $K = 8$ is the single-turn default. The simulation's
+200,000 groups at the four probabilities and $K \in \\{4, 8, 16\\}$ matches the formula within
+three standard errors.
+
+The **RFT–GRPO factor**: at $K = 2$ the shrinkage $(K-1)/K = 0.5$; the toy's exact RFT
+gradient equals the policy gradient to $10^{-12}$ and the GRPO-centered update equals
+half it. The factor's general $K$: $(K-1)/K$; at $K = 8$, $0.875$. The standard deviation's
+normalization's effect: for binary rewards the expected standard deviation is
+a function of $p$ (the $w\_K(p)$ weight of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr): 2.33 at $p = 0.1$, 1.96 at $0.3$, 1.86 at
+$0.5$, $K = 8$); the standardization up-weights the easy and hard prompts. The
+RFT's lack of the standardization is its unnormalized REINFORCE's scale.
+
+The **pass@$k$ numbers**: with $p = 0.3$ and $n = 8$ samples, the stub's pass@8 equals
+$1 - 0.7^8 = 1 - 0.057648 = 0.942352$; the evaluation's pass@8 at 200 problems with $n = 64$ uses the unbiased
+estimator $1 - \binom{n-c}{8}/\binom{n}{8}$. The pass@64 at $n = 64$ is the indicator of any correct sample; the
+base's and the RL's values' difference is the capability's question. The
+pass@1 at $p = 0.3$ is 0.3; the ratio pass@64/pass@1's interpretation: the
+sampling's coverage's width.
+
+The **compute's numbers**: the 1.7B student's full fine-tuning state is 27.5
+GB (16 bytes per parameter); the T3's two GPUs per arm (one rollout, one
+training) leave about 10 GB per training GPU after the state, so gradient
+checkpointing and the chunked loss are required; if the peak exceeds 38 GiB
+the response cap is shortened from 1,024 to 768 tokens. A step's FLOPs: the 64
+prompts by $K = 8$ samples of 1,024 tokens generate $64 \cdot 8 \cdot 1{,}024 = 524{,}288$ tokens; at $2 N\_{\text{ne}}$ per
+generated token with $N\_{\text{ne}} \approx 1.4 \cdot 10^9$ that is about $1.47 \cdot 10^{15}$ FLOPs for the generation, and the
+training over the same tokens at $6 N\_{\text{ne}}$ is about $4.4 \cdot 10^{15}$ FLOPs (the attention
+excluded). The SFT arm's teacher-trace generation's tokens are in the all-in
+ledger; the student-only's curve hides them.
+
+The **evaluation's numbers**: 500 problems per split at each of eight
+evaluations; 200 problems with $n = 64$ for the pass@$k$ claims; the grid's $C/8$
+cadence; the log-linear interpolation between measured points; the T3's one
+seed and the T2's three; the claim's "twice the maximum seed spread" and the
+clustered interval's zero exclusion. The numbers are the chapter's grid's
+arithmetic; the reader's check's values are the mixed group's, the factor's,
+the pass@8's and the FLOPs'. A table that disagrees with them has a different
+convention or a wrong entry.
+
+### Open Questions: Training Reasoning Models <a id="reason-open" name="reason-open"></a>
+
+The pipeline's stage attribution is the first open question. The four-stage
+pipeline's gains' attribution to the stages is measured by the arms that
+differ in one stage; the interactions (the SFT's format's effect on the RL's
+speed, the RL's length's effect on the RFT's data) are the composition's open
+question. The chapter's grid's arms are a partial design; the stage's compute
+split's optimization is the exercise's; the larger question is which stage's
+mechanism is the gain's source. The notebook's claim is a difference's
+existence, not the mechanism's explanation.
+
+The RL's capability versus sharpening is the second. The pass@64's evidence
+decomposes the change into the support's and the mass's; the base's and the
+RL's pass@64's values are the measurement; the mechanism (the RL's reward's
+structure, the base's priors) is the open theoretical question. The scaling of
+the sharpening (how pass@1 and pass@64 move with the compute) is the
+empirical's.
+
+The trace data's source is the third. The teacher's quality (a larger teacher,
+a different teacher, a verifier-filtered mixture) and the teacher's errors (a
+wrong trace that passes the verifier? the verifier's exactness) bound the
+SFT's ceiling. The synthetic traces' diversity and the teacher's coverage are
+the data's. The distillation's on-policy form uses the student's prefixes; the
+trace SFT uses the teacher's; the prefix's choice's trade is [Section 26.2](#sec_lm_onpolicy_distillation)'s.
+
+The evaluation's claims at one seed is the fourth. The T3's single seed, the
+T2's three-seed envelope, the "twice the maximum seed spread" rule and the
+clustered interval are the section's compromise with the compute's cost. The
+evaluation's pass@64's cost (the 64 samples per problem) and the splits'
+coverage; the benchmark's contamination and leakage; the templates'
+seen/unseen/unseen-hard categories. The field's benchmarks change; the
+chapter's arithmetic's splits are the book's.
+
+The length and entropy's dynamics is the fifth. The plateau, the length's
+growth and the entropy's collapse are the prolonged RL's; the remedies (the
+reset, the asymmetric clip, the entropy bonus, the temperature) are the
+section's measured or the exercise's. The theory, the open question: which
+objective's terms cause the collapse and which remedy is the principled one.
+The on-policy distillation's reverse KL's mode-seeking and the RL's KL penalty
+are the chapter's two anchors; the distillation's and the RL's dynamics'
+comparison is the chapter's open direction.
+
+The **fifth's** relation to the chapter's next sections: the process reward
+models, the test-time compute and the sequential compute are the complements
+to the training-time's pipeline. Whether the capability comes from the
+training's tokens, the data's quality or the test-time's sampling is the
+chapter's overarching question; the section's pipeline is the training-time's
+answer's part. The open questions are the chapter's research's directions; the
+section's code and committed logs are the starting point.
+
+### Limits of the Section's Evidence <a id="reason-limits" name="reason-limits"></a>
+
+The section's comparisons are at one scale and one data family, and the
+reading must keep their limits. The arithmetic tasks' templates are the
+chapter's generated ones; a reasoning task in another domain (code, geometry,
+logic) has different verifiers, traces and difficulty distributions. The `test_unseen_templates`
+and `test_harder` splits probe the generalization within the arithmetic family; they do
+not replace a domain's own evaluation. The T3's one seed and the T2's three
+are the compute's compromise; the "not resolved at one seed" rule is the
+claim's honesty, not a guarantee that the noise is small. The reader should
+read the numbers as the chapter's measurements and the methods' ordering's
+evidence at that scale.
+
+The **stage attribution's** limit: the arms differ in more than the stages'
+labels. The SFT's traces' teacher, the RL's template (the plain-text prompt)
+and the SFT's `d2l.CHATML_V1` differ; the templates are part of the arm, as the section
+says, and the SFT-versus-RL comparison's interpretation must include the
+template's effect. The teacher-trace generation's cost is in the all-in
+ledger; the student-only's curve is the alternative convention. The
+comparisons' matched compute is the FLOPs' accounting's; the wall-clock's
+ordering can differ because the decode's memory-bound's time is not the FLOPs'
+order. The section's rule is the FLOPs' grid with the wall-clock beside.
+
+The **verifier's** limit: the arithmetic checker's exactness is the section's
+strength, and the exactness's coverage (the canonical answer forms, the boxed
+answers, the hedge) is [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)'s. A task whose verifier is learned or lenient has
+the reward hacking's risk; the format reward's 0.1 is cheap to hack, and its
+saturation's check is the guard. The truncated responses' reward is zero and
+the answer-missing's is zero; the diagnostics separate the two. The RL's
+reward's coverage of the task's behaviours is the verifier's design's, not the
+section's.
+
+The **data's** limit: the teacher's traces are one teacher's reasoning; the
+teacher's errors (a wrong trace passing the verifier?) are the SFT's ceiling;
+the teacher's style and biases are copied. The traces' 4,000 count and the
+500-trace warm-up are the chapter's numbers; the trace lengths' cap's
+truncation's fraction is recorded. The teacher's licences (the checkpoint
+table) and the derived weights' redistribution's restriction are the data's
+legal's fields. The `OpenR1-Math-220k`'s optional traces' provenance is the optional arm's.
+
+The **evaluation's** limit: the pass@$k$ at $n = 64$ on 200 problems is the
+sampling's coverage's measure; the pass@64's indicator's noise at the base's
+low pass rates is the interval's width; the 500-problem splits' accuracy's
+intervals are the binomial's plus the cluster's. The sampling's temperature
+(1.0) and the response cap (1,024) are the evaluation's settings; the greedy
+accuracy is a different number from the sampled's. The chapter's claims are
+the differences that pass the rule; the absolute levels are less robust. The
+exercise's pass@1 against pass@64 by stage is the section's diagnostic read.
+
+The **generalization's** limit: the section's question — the seen-unseen gap's
+difference — is the generalization's test within the arithmetic's templates; a
+model's general reasoning's claim needs the domain's evaluations. The
+chapter's later sections' test-time compute's methods use the same families;
+the chapter's cross-section's comparisons are the book's. The section's open
+questions list the directions; the reader's extension to a new domain would
+need the verifier, the traces and the splits rebuilt for the domain, and the
+template's and the format's contracts re-checked.
+
+### A Checklist for a Reasoning Training Run <a id="reason-checklist" name="reason-checklist"></a>
+
+A reasoning training run's checklist is the section's fields. **The base**:
+the model, its revision, its template, the format's contract (the think tags,
+the answer marker `####`, the end of turn); the base's pass rate on the training
+distribution (the difficulty's pilot); the base's pass@64 on the unseen split
+(the capability's baseline). **The traces**: the teacher (model, revision,
+thinking mode, temperature 0.6, top-p 0.95, top-k 20, never greedy), the count
+(about 4,000; the warm-up's 500), the verification (the exact verifier, the
+keep rule), the re-rendering (the student's template), the length's cap
+(1,024; the teacher's 2,048), the dropped fraction, the licence. **The SFT**:
+the epochs (two; the warm-up's one), the learning rate ($10^{-5}$), the mask (the
+assistant's tokens plus the end of turn), the sequence length. **The RL**: the
+GRPO's settings (K = 8, the group's baseline, the divisor, the clip), the
+format reward's weight (0.1), the sampling's temperature (1.0), the response
+cap (1,024), the KL's coefficient, the prompts per step (64 at T3's design),
+the learning rate, the optimizer (AdamW, bf16 weights, fp32 state), the
+reset's cadence ($C/4$ for the reset arm). **The rejection-sampling**: the
+rounds (two at T2), the filter (all-correct; the exercise's shortest-correct),
+the SFT's settings. **The evaluation**: the splits (seen, unseen templates,
+harder, GSM8K test), the grid ($C/8$ FLOPs), the 500 problems, the 200 problems
+with $n = 64$ for pass@$k$, the pass@1/8/64, the length, truncation,
+answer-missing, marker rate, entropy, the FLOPs ledger (student-only and
+all-in), the seeds (T3's one, T2's three), the claim's rule. **The checks**:
+the RFT identity, the signal simulation, the format reward's 12 strings, the
+stub pass@8, the (template, numbers) disjointness, the task log-probability's
+checks. **The licences**: the checkpoint table.
+
+The checklist's order is the run's order: the base's pilot, the traces'
+generation and verification, the SFT, the RL, the rejection-sampling, the
+evaluations. The section's notebook follows it; the table's arms are the
+checklist's variants. A reader who fills the checklist has the run's report;
+the claims' rule's tests are the report's reading.
+
+The checklist's common failures: the template's mismatch (the teacher's
+re-rendering or the arm's template), the mask's leak (the prompt's tokens in
+the SFT's loss), the format reward's saturation (the hacking's check), the
+base's pass rate near zero (the mixed group's signal), the length's cap's
+truncation (the dropped fraction's report), the seeds' rule (the T3's single
+seed's claim), the teacher's tokens' omission (the all-in ledger's
+convention). Each failure has its check in the sections' tests; the
+checklist's fields are the checks' targets.
+
+The section's place in the chapter: the pipeline is the training-time's
+reasoning; the next section's process supervision is the step-level's reward;
+the test-time's sections are the sampling's compute. The three are the
+capability's three sources (the training's data and reward, the step-level's
+signal, the test-time's tokens), and the chapter's cost ledger compares them.
+The reasoning training's checklist is the training-time's part; the chapter's
+overarching question is the three sources' allocation.
+
+### Reading the Section's Claims <a id="reason-reading" name="reason-reading"></a>
+
+The section's claims are the seen-unseen gap's differences between the arms at
+matched compute, under the paired interval clustered by template and the seed
+rule. A reader should read them with the following conditions in mind. The
+template of each arm is part of the arm: the SFT, SFT-then-RL, RFT and
+evaluation prompts use `d2l.CHATML_V1`; the RL-from-base uses the plain-text prompt with
+the `<think>` format instruction. The comparison of the SFT arm against the RL arm
+therefore includes the template's difference as well as the method's; the
+section states this and the reader should not attribute the whole difference
+to the method. The `d2l.CHATML_V1` and the plain-text prompt's first-token distributions
+differ; the format's contract is the same (the markers and the answer line)
+but the rendering is not.
+
+The compute's convention is the second condition: the SFT arm's curve is drawn
+twice, student-only and all-in, and the teacher's trace-generation tokens are
+in the all-in count. A comparison of the SFT's student-only curve with the
+RL's curve is not a comparison at matched all-in compute; the section's claim
+uses the all-in. The wall-clock is beside the FLOPs because the decode's
+memory-bound's time can reorder the phases; the claims are on the FLOPs' grid
+with the wall-clock reported.
+
+The third condition is the evaluation's sampling: the pass@1 is reported both
+greedy and sampled; the pass@8 and pass@64 at $n = 64$ are the pass@$k$
+estimator's; the 200-problem subset is the pass@$k$ claims' sample, the
+500-problem splits are the accuracy's. The greedy accuracy and the sampled
+accuracy differ; the pass@$k$'s estimator assumes the samples are independent
+draws from the policy, and the temperature's 1.0 and the cap's truncation are
+the sampling's settings. The seed's rule: at T3 one seed per arm; a difference
+is stated only if it exceeds twice the maximum seed spread of the T2 reduction
+and the paired interval excludes zero; otherwise the table says "not resolved
+at one seed".
+
+The fourth condition is the base's capability: the pass@64's value is the
+base's sampling coverage; the RL's pass@1's rise with the pass@64's flatness
+is the sharpening. A reader who reads only the pass@1's rise and calls it "the
+RL learned reasoning" has skipped the pass@64's check and the marker count's
+caution. The section's language is the measured effects' language: length,
+format, marker rate, pass@1, pass@64; the internal algorithm is not a measured
+object.
+
+The fifth condition is the data's and the teacher's scope: the arithmetic
+family's templates, the teacher's verified traces, the 1,024-token cap, the
+trace count and the licences. The results are the chapter's at its scale; the
+domain's extension needs its own verifier, traces and splits. The section's
+claims are the measurement's; the collection's comparisons across sections
+(the process supervision and the test-time compute) use the same splits and
+the same ledger, which is what makes the chapter's table comparable across the
+sections.
+
+A reader who applies the checklist to a reported reasoning training run can
+compare it with the section: the fields should match, the diagnose's order
+should be the same, and the claims' conditions should be stated. The
+checklist's absence is the report's gap; the section's own report fills it,
+and the numbers' checks are the worked cases' arithmetic.
+
+The section's closing advice is to read a reasoning result's numbers through
+the checklist and the diagnostics before the method's name. Length, format,
+marker rate, pass@1 and pass@64 each move for a different reason; the mixed
+group's probability measures the signal; the template and the compute
+convention decide the comparison; and the stages' data and signals decide what
+a difference can mean. A result that reports only an accuracy and a method's
+name has the picture's smallest part.
+
+The section's four pipelines, its diagnostic panel and its compute ledger are
+one argument: the training-time recipe for reasoning is a sequence of stages
+whose effects are separable and measurable, and the reported claims must be
+read under the section's conditions. The reader's next section adds the
+step-level rewards for the cases where the final verifier's sparse signal is
+not enough; the test-time sections then price the tokens spent at inference.
+
+The checklist's fields and the worked numbers are the section's compact form:
+a reader who has them can reproduce the comparisons' arithmetic, check a
+reported table for consistency and place a new reasoning result within the
+chapter's family of methods without re-deriving the stage's design from
+scratch.
+
 ### What the Notebook Measures <a id="reason-notebook" name="reason-notebook"></a>
 
 The notebook asks whether, at matched compute, SFT on teacher traces or RL
@@ -2742,6 +3720,47 @@ of released reasoning models are not redistributed.
   stub pass@8, and states a difference only under the T3 seed-spread and
   clustered-interval rule.
 
+- A reasoning model is a staged pipeline — cold-start SFT on verified traces,
+  RLVR with a small format reward, rejection-sampling SFT and distillation —
+  with each stage's data and signal; the R1-Zero, cold-start, four-stage and
+  distillation pipelines are the table's rows, and a stage's contribution is
+  measured by the arms differing in it.
+- Reasoning's format is a contract (`<think>` tags, `#### answer`, end of turn) stated by the
+  prompt and parsed by the verifier; the format reward of weight 0.1 teaches
+  the format early but saturates before accuracy; the template's first-token
+  effect and the answer-missing/truncation rates are its diagnostics.
+- RL from a base model changes length, format, reflection markers and pass@1;
+  a mixed group's probability is $1 - p^K - (1-p)^K$ (0.149, 0.337, 0.832, 0.992 at $K = 8$ for
+  $p = 0.02, 0.05, 0.2, 0.5$), so the difficulty is calibrated to the base's pass rate; pass@64
+  separates capability from sharpening and a rising marker count is not
+  evidence of a new algorithm.
+- Rejection-sampling SFT is REINFORCE without a baseline: its gradient equals
+  the policy gradient to $10^{-12}$ on the toy, GRPO differs by the group mean
+  (negative evidence), the standardization and the $(K-1)/K$ shrinkage; iterative
+  RFT, its yield $1-(1-p)^K$, and the filter variants (all-correct, best-of-$K$,
+  shortest-correct, majority) are the design choices.
+- Compute is compared at matched FLOPs via the ledger ($2N\_{\text{ne}}$ per
+  generated/scored token, $6N\_{\text{ne}}$ per trained token), with student-only and all-in
+  curves (teacher tokens included), a log-linear matched grid $C/8$ with no
+  extrapolation, and a 10/90 split for SFT-then-RL.
+- Prolonged RL plateaus while length grows and entropy falls; the reference
+  reset every $C/4$ through `d2l.grpo_train_with_reset` relaxes the anchor, and the entropy's remedies
+  (asymmetric clip, entropy bonus, reset, temperature) are the diagnostics'
+  responses.
+- Evaluation uses the seen/unseen-templates/harder splits and public GSM8K
+  test at 500 problems, pass@1/8/64 at $n=64$ on 200 problems, 200,000-group
+  signal simulation, template-clustered paired intervals, the T2 three-seed
+  envelope and the T3 single-seed rule ("not resolved at one seed"); claims
+  are the seen-unseen gap differences, not the absolute levels.
+- Trace data are a thinking teacher's (Qwen3.5-4B, temperature 0.6, top-p
+  0.95, top-k 20, never greedy) verified traces, re-rendered through `d2l.CHATML_V1`,
+  capped at 1,024 student tokens (2,048 teacher) with the dropped fraction
+  recorded, and (template, numbers) disjointness asserted.
+- Limitations: one arithmetic family and scale, template confounds in the
+  arms, the verifier's coverage, the teacher's errors and licences, the
+  pass@64 noise at low pass rates, and the generalization beyond the
+  arithmetic templates left to the later sections.
+
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
 1. **(derive) The compute split of a three-stage pipeline.** On the committed
@@ -2766,6 +3785,28 @@ of released reasoning models are not redistributed.
 1. **(open) RFT with a shortest-first filter.** Add a fourth arm at T1 that
    keeps the shortest correct sample per problem in rejection-sampling SFT;
    report accuracy, mean length and pass@64 against the other arms.
+
+1. **(derive) Mixed-group probabilities.** Evaluate $1 - p^K - (1-p)^K$ at $p = 0.1$ for $K = 8$ and $K = 32$
+   (check 0.570 and 0.966); say which $K$ the easy and hard ends need.
+1. **(derive) The RFT–GRPO factor at general $K$.** Show the GRPO-centered
+   update equals $(K-1)/K$ times the uncentered one; evaluate at $K = 2$ and $K = 8$, and
+   state the role of the standardization.
+1. **(derive) The yield of rejection sampling.** With success probability $p$
+   and $K$ samples per prompt, derive the probability of at least one correct
+   sample and evaluate at $p = 0.02$, $K = 8$ (compare 0.149).
+1. **(measure) Pass@1 against pass@64 by stage.** On `test_unseen_templates`, compute greedy
+   accuracy and pass@64 for base, SFT, RL and SFT-then-RL; say which stage
+   buys pass@1 and which pass@64.
+1. **(measure) Format-reward saturation.** Find the step at which `d2l.format_reward`
+   saturates and compare it with the first accuracy gain; say whether the
+   format reward could be the cause.
+1. **(check) The compute ledger's all-in convention.** For a step with 64
+   prompts, $K = 8$, 1,024-token responses and a 1.7B student, compute the
+   generated and trained FLOPs and the teacher's trace-generation FLOPs;
+   compare student-only and all-in curves.
+1. **(open) A shortest-correct RFT arm.** Add a T1 arm keeping the shortest
+   correct sample per problem in rejection-sampling SFT; report accuracy, mean
+   length and pass@64 against the other arms.
 
 ## Verifiers and Process Supervision <a id="sec_lm_verifiers" name="sec_lm_verifiers"></a>
 
