@@ -235,7 +235,7 @@ Example configuration space of a multi-layer perceptron.
 | learning rate       | float       |      $[10^{-6},10^{-1}]$       |    yes    |
 | batch size          | integer     |           $[8,256]$            |    yes    |
 | momentum            | float       |           $[0,0.99]$           |    no     |
-| activation function | categorical | $\{\textrm{tanh}, \textrm{relu}\}$ |     -     |
+| activation function | categorical | $\\{\textrm{tanh}, \textrm{relu}\\}$ |     -     |
 | number of units     | integer     |          $[32, 1024]$          |    yes    |
 | number of layers    | integer     |            $[1, 6]$            |    no     |
 
@@ -327,7 +327,7 @@ depends on a small subset of the hyperparameters (Bergstra, 2012).
 2. Random search draws $n$ configurations independently from the configuration space. Let $F$ be the cumulative distribution function of the validation error of a single random configuration, and assume that $F$ is continuous.
     1. Show that, with probability $1-(1-q)^n$, the best of the $n$ configurations has an error below $F^{-1}(q)$, that is, it lies in the best fraction $q$ of the configuration space as measured by the sampling distribution. How many trials does random search need to find a configuration in the best 5% with probability 0.95?
     2. Let $y_1, \ldots, y_n$ be the $n$ validation errors. Show that $F(\min_i y_i)$ has expectation $1/(n+1)$. How many trials are needed for this expectation to drop to 0.01?
-    3. Now let the evaluations be noisy, $y_i = f(\mathbf{x}_i) + \epsilon_i$ as in [The Optimization Problem](#sec_definition_hpo), and suppose that all $n$ configurations have the same value $f(\mathbf{x}_i) = f_0$. Show that $\mathbb{E}[\min_i y_i] < f_0$ for $n \geq 2$. What does this imply for the validation error that random search reports for its best configuration? How would you obtain an unbiased estimate of the error of that configuration?
+    3. Now let the evaluations be noisy, $y_i = f(\mathbf{x}_i) + \epsilon_i$ as in [The Optimization Problem](#sec_definition_hpo), and suppose that all $n$ configurations have the same value $f(\mathbf{x}_i) = f_0$. Show that $\mathbb{E}[\min_i y_i] \lt  f_0$ for $n \geq 2$. What does this imply for the validation error that random search reports for its best configuration? How would you obtain an unbiased estimate of the error of that configuration?
 3. Evaluate `hpo_objective_softmax_classification` at the nine learning rates `np.logspace(-4, 0, 9)` and plot the validation error against the learning rate on a logarithmic axis (`d2l.plot` takes the argument `xscale='log'`).
     1. Report the range of learning rates, at the resolution of your grid, whose validation error lies within 0.01 of the smallest error you observed.
     2. Compute the probability that one draw from `config_space["learning_rate"]` falls in this range, and the same probability under a uniform distribution on $[10^{-4}, 1]$. For each of the two distributions, how many trials of random search are needed to sample at least one learning rate in this range with probability 0.95?
@@ -950,7 +950,7 @@ modifications.
 3. A searcher that learns from earlier results, such as Bayesian optimization, faces a problem under asynchronous scheduling that random search does not: when a worker becomes free, other trials are still running. Suppose that the searcher fits a Gaussian process regression model ([Gaussian Processes](39_chapter_gaussian-processes.md#chap_gp)) to the validation errors observed so far, and proposes the configuration that minimizes an acquisition function.
     1. If the acquisition function is the posterior mean $\mu(\mathbf{x})$, explain why several workers that become free before any new result arrives all receive the same configuration.
     2. A common remedy treats every pending configuration $\mathbf{x}_p$ as if it had been observed with value $\mu(\mathbf{x}_p)$. Show, using the posterior update for one additional observation, that this leaves the posterior mean unchanged everywhere and reduces the posterior variance near $\mathbf{x}_p$.
-    3. Does the remedy help a searcher that minimizes $\mu(\mathbf{x})$? Does it help one that minimizes $\mu(\mathbf{x}) - \kappa \sigma(\mathbf{x})$ for some $\kappa > 0$, where $\sigma(\mathbf{x})$ is the posterior standard deviation?
+    3. Does the remedy help a searcher that minimizes $\mu(\mathbf{x})$? Does it help one that minimizes $\mu(\mathbf{x}) - \kappa \sigma(\mathbf{x})$ for some $\kappa \gt  0$, where $\sigma(\mathbf{x})$ is the posterior standard deviation?
 4. Consider the `DropoutMLP` model implemented in [Section 4.6](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout), and used in Exercise 1 of [Hyperparameter Optimization API](#sec_api_hpo).
     1. Implement an objective function `hpo_objective_dropoutmlp_synetune` to be used with Syne Tune. Make sure that your function reports the validation error after every epoch.
     2. Using the setup of Exercise 1 in [Hyperparameter Optimization API](#sec_api_hpo), compare random search to Bayesian optimization. If you use SageMaker, feel free to use Syne Tune's benchmarking facilities in order to run experiments in parallel. Hint: Bayesian optimization is provided as `syne_tune.optimizer.baselines.BayesianOptimization`.
@@ -1035,10 +1035,10 @@ least one trial reaches $r_{\mathrm{max}}$ epochs.
 
 More formally, consider a minimum budget $r_{\mathrm{min}}$ (for example 1 epoch), a maximum
 budget $r_{\mathrm{max}}$, for example `max_epochs` in our previous example, and a halving
-constant $\eta\in\{2, 3, \dots\}$. For simplicity, assume that
+constant $\eta\in\\{2, 3, \dots\\}$. For simplicity, assume that
 $r_{\mathrm{max}} = r_{\mathrm{min}} \eta^K$, with $K \in \mathbb{N}$. The number of initial
 configurations is then $N = \eta^K$. Let us define the set of rungs
-$\mathcal{R} = \{ r_{\mathrm{min}}, r_{\mathrm{min}}\eta, r_{\mathrm{min}}\eta^2, \dots, r_{\mathrm{max}} \}$.
+$\mathcal{R} = \\{ r_{\mathrm{min}}, r_{\mathrm{min}}\eta, r_{\mathrm{min}}\eta^2, \dots, r_{\mathrm{max}} \\}$.
 
 One round of successive halving proceeds as follows. We start with running $N$
 trials until the first rung $r_{\mathrm{min}}$. Sorting the validation errors, we keep
@@ -1259,11 +1259,11 @@ multi-fidelity HPO algorithm.
 2. The last paragraph of [Successive Halving](#sec_mf_hpo_sh) describes what happens when `suggest` is called while a rung still waits for a result, and states that promoted configurations are inserted at the beginning of `self.queue` so that they take precedence over the configurations of the next round. Take the settings of the experiment in this section and two workers that share one `SuccessiveHalvingScheduler`. Seven of the eight results at rung $r_{\mathrm{min}}$ have arrived, the eighth trial is still running, the queue is empty, and the free worker calls `suggest`.
     1. Write down the contents of `self.queue` after this call to `suggest`, after the call to `update` with the eighth result, and after each of the next two calls to `suggest`. Which configurations do the next two calls return?
     2. Does this agree with the description in the text? If it does not, change one line of `suggest` or `update` so that promoted configurations are returned first. Check your change by driving the scheduler for two simulated workers with an objective that returns a random number instead of training a model.
-3. Successive halving can discard the best configuration when noise makes it look worse than others at a low rung. Model the observed validation error of configuration $i$ at rung $r$ as $f_i + \epsilon_i$ with independent $\epsilon_i \sim \mathcal{N}(0, \sigma_r^2)$, and suppose that the best configuration is better than each of the other $n - 1$ configurations at the rung by at least $\Delta > 0$.
-    1. Let $M$ be the number of other configurations whose observed error is smaller than that of the best one. Show that $\mathbb{E}[M] \leq (n-1)\,\Phi(-\Delta/(\sqrt{2}\sigma_r))$, where $\Phi$ is the cumulative distribution function of the standard normal distribution.
-    2. The best configuration is discarded only if $M \geq n/\eta$. Use Markov's inequality to show that the probability of this event is at most $\eta\,\Phi(-\Delta/(\sqrt{2}\sigma_r))$. This argument follows the analysis of successive halving by Karnin (2013).
+3. Successive halving can discard the best configuration when noise makes it look worse than others at a low rung. Model the observed validation error of configuration $i$ at rung $r$ as $f_i + \epsilon_i$ with independent $\epsilon_i \sim \mathcal{N}(0, \sigma_r^2)$, and suppose that the best configuration is better than each of the other $n - 1$ configurations at the rung by at least $\Delta \gt  0$.
+    1. Let $M$ be the number of other configurations whose observed error is smaller than that of the best one. Show that $\mathbb{E}[M] \leq (n-1)\\,\Phi(-\Delta/(\sqrt{2}\sigma_r))$, where $\Phi$ is the cumulative distribution function of the standard normal distribution.
+    2. The best configuration is discarded only if $M \geq n/\eta$. Use Markov's inequality to show that the probability of this event is at most $\eta\\,\Phi(-\Delta/(\sqrt{2}\sigma_r))$. This argument follows the analysis of successive halving by Karnin (2013).
     3. Suppose that $\sigma_r = \sigma/\sqrt{r}$. Which rung contributes most to the probability of losing the best configuration during one round? What does this imply for the choice of $r_{\mathrm{min}}$?
-4. Successive halving needs a choice of $r_{\mathrm{min}}$: a small value lets us try many configurations but ranks them by unreliable early errors, while a large value ranks them reliably but tries few. *Hyperband* (Li, 2017) runs successive halving in several brackets. With $r_{\mathrm{max}} = r_{\mathrm{min}}\eta^K$, bracket $s \in \{K, K-1, \ldots, 0\}$ starts $\lceil (K+1)\eta^s/(s+1) \rceil$ configurations at resource $r_{\mathrm{max}}\eta^{-s}$.
+4. Successive halving needs a choice of $r_{\mathrm{min}}$: a small value lets us try many configurations but ranks them by unreliable early errors, while a large value ranks them reliably but tries few. *Hyperband* (Li, 2017) runs successive halving in several brackets. With $r_{\mathrm{max}} = r_{\mathrm{min}}\eta^K$, bracket $s \in \\{K, K-1, \ldots, 0\\}$ starts $\lceil (K+1)\eta^s/(s+1) \rceil$ configurations at resource $r_{\mathrm{max}}\eta^{-s}$.
     1. Show that `SuccessiveHalvingScheduler` with `r_min` set to $r_{\mathrm{max}}\eta^{-s}$ and `prefact` set to $(K+1)/(s+1)$ starts bracket $s$ with this number of configurations, up to rounding.
     2. For $\eta = 3$, $r_{\mathrm{min}} = 1$ and $r_{\mathrm{max}} = 27$, list for every bracket its starting resource, its number of configurations at each rung, and the total number of epochs it trains when every trial starts from scratch. What do you observe about the totals?
     3. Which bracket do you expect to return the best configuration when the ranking after one epoch already predicts the ranking after 27 epochs, and which when it does not?

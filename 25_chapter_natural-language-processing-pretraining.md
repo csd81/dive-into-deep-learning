@@ -158,7 +158,7 @@ they are usually not a good choice.
 A main reason is that one-hot word vectors cannot accurately express the similarity between different words, such as the *cosine similarity* that we often use.
 For vectors $\mathbf{x}, \mathbf{y} \in \mathbb{R}^d$, their cosine similarity is the cosine of the angle between them:
 
-$$\frac{\mathbf{x}^\top \mathbf{y}}{\|\mathbf{x}\| \|\mathbf{y}\|} \in [-1, 1].$$
+$$\frac{\mathbf{x}^\top \mathbf{y}}{\\|\mathbf{x}\\| \\|\mathbf{y}\\|} \in [-1, 1].$$
 
 Since the cosine similarity between one-hot vectors of any two different words is 0,
 one-hot vectors cannot encode similarities among words.
@@ -224,7 +224,7 @@ $$P(w_o \mid w_c) = \frac{\exp(\mathbf{u}_o^\top \mathbf{v}_c)}{ \sum_{i \in \ma
 
 <a id="eq_skip-gram-softmax" name="eq_skip-gram-softmax"></a>
 
-where the vocabulary index set $\mathcal{V} = \{0, 1, \ldots, |\mathcal{V}|-1\}$.
+where the vocabulary index set $\mathcal{V} = \\{0, 1, \ldots, |\mathcal{V}|-1\\}$.
 Given a text sequence of length $T$, where the word at time step $t$ is denoted as $w^{(t)}$,
 assume that
 context words are independently generated
@@ -267,7 +267,7 @@ $$\log P(w_o \mid w_c) =\mathbf{u}_o^\top \mathbf{v}_c - \log\left(\sum_{i \in \
 Through differentiation, we can obtain its gradient
 with respect to the center word vector $\mathbf{v}_c$ as
 
-$$\begin{aligned}\frac{\partial \log P(w_o \mid w_c)}{\partial \mathbf{v}_c}&= \mathbf{u}_o - \frac{\sum_{j \in \mathcal{V}} \exp(\mathbf{u}_j^\top \mathbf{v}_c)\mathbf{u}_j}{\sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)}\\&= \mathbf{u}_o - \sum_{j \in \mathcal{V}} \left(\frac{\exp(\mathbf{u}_j^\top \mathbf{v}_c)}{ \sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)}\right) \mathbf{u}_j\\&= \mathbf{u}_o - \sum_{j \in \mathcal{V}} P(w_j \mid w_c) \mathbf{u}_j.\end{aligned}$$
+$$\begin{aligned}\frac{\partial \log P(w_o \mid w_c)}{\partial \mathbf{v}_c}&= \mathbf{u}_o - \frac{\sum_{j \in \mathcal{V}} \exp(\mathbf{u}_j^\top \mathbf{v}_c)\mathbf{u}_j}{\sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)}\\\\&= \mathbf{u}_o - \sum_{j \in \mathcal{V}} \left(\frac{\exp(\mathbf{u}_j^\top \mathbf{v}_c)}{ \sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)}\right) \mathbf{u}_j\\\\&= \mathbf{u}_o - \sum_{j \in \mathcal{V}} P(w_j \mid w_c) \mathbf{u}_j.\end{aligned}$$
 
 <p align="right">(3)</p>
 
@@ -321,7 +321,7 @@ $$P(w_c \mid w_{o_1}, \ldots, w_{o_{2m}}) = \frac{\exp\left(\frac{1}{2m}\mathbf{
 
 <a id="eq_cbow-full" name="eq_cbow-full"></a>
 
-For brevity, let $\mathcal{W}_o= \{w_{o_1}, \ldots, w_{o_{2m}}\}$ and $\bar{\mathbf{v}}_o = \left(\mathbf{v}_{o_1} + \ldots + \mathbf{v}_{o_{2m}} \right)/(2m)$. Then [Eq. 4](#eq_cbow-full) can be simplified as
+For brevity, let $\mathcal{W}_o= \\{w_{o_1}, \ldots, w_{o_{2m}}\\}$ and $\bar{\mathbf{v}}_o = \left(\mathbf{v}_{o_1} + \ldots + \mathbf{v}_{o_{2m}} \right)/(2m)$. Then [Eq. 4](#eq_cbow-full) can be simplified as
 
 $$P(w_c \mid \mathcal{W}_o) = \frac{\exp\left(\mathbf{u}_c^\top \bar{\mathbf{v}}_o\right)}{\sum_{i \in \mathcal{V}} \exp\left(\mathbf{u}_i^\top \bar{\mathbf{v}}_o\right)}.$$
 
@@ -345,7 +345,7 @@ $$  -\sum_{t=1}^T \log P(w^{(t)} \mid  w^{(t-m)}, \ldots, w^{(t-1)}, w^{(t+1)}, 
 
 Notice that
 
-$$\log\,P(w_c \mid \mathcal{W}_o) = \mathbf{u}_c^\top \bar{\mathbf{v}}_o - \log\,\left(\sum_{i \in \mathcal{V}} \exp\left(\mathbf{u}_i^\top \bar{\mathbf{v}}_o\right)\right).$$
+$$\log\\,P(w_c \mid \mathcal{W}_o) = \mathbf{u}_c^\top \bar{\mathbf{v}}_o - \log\\,\left(\sum_{i \in \mathcal{V}} \exp\left(\mathbf{u}_i^\top \bar{\mathbf{v}}_o\right)\right).$$
 
 Through differentiation, we can obtain its gradient
 with respect to any context word vector $\mathbf{v}_{o_i}$($i = 1, \ldots, 2m$)
@@ -353,7 +353,7 @@ as
 
 $$
 \begin{aligned}
-\frac{\partial \log\, P(w_c \mid \mathcal{W}_o)}{\partial \mathbf{v}_{o_i}}
+\frac{\partial \log\\, P(w_c \mid \mathcal{W}_o)}{\partial \mathbf{v}_{o_i}}
 &= \frac{1}{2m} \left(\mathbf{u}_c - \sum_{j \in \mathcal{V}} \frac{\exp(\mathbf{u}_j^\top \bar{\mathbf{v}}_o)\mathbf{u}_j}{ \sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \bar{\mathbf{v}}_o)} \right) \\
 &= \frac{1}{2m}\left(\mathbf{u}_c - \sum_{j \in \mathcal{V}} P(w_j \mid \mathcal{W}_o) \mathbf{u}_j \right).
 \end{aligned}
@@ -565,8 +565,8 @@ $$
 -\log P(w^{(t+j)} \mid w^{(t)})
 =& -\log P(D=1\mid w^{(t)}, w^{(t+j)}) \\
 &\quad - \sum_{k=1,\ w_k \sim P(w)}^K \log P(D=0\mid w^{(t)}, w_k)\\
-=&-  \log\, \sigma\left(\mathbf{u}_{i_{t+j}}^\top \mathbf{v}_{i_t}\right) - \sum_{k=1,\ w_k \sim P(w)}^K \log\left(1-\sigma\left(\mathbf{u}_{h_k}^\top \mathbf{v}_{i_t}\right)\right)\\
-=&-  \log\, \sigma\left(\mathbf{u}_{i_{t+j}}^\top \mathbf{v}_{i_t}\right) - \sum_{k=1,\ w_k \sim P(w)}^K \log\sigma\left(-\mathbf{u}_{h_k}^\top \mathbf{v}_{i_t}\right).
+=&-  \log\\, \sigma\left(\mathbf{u}_{i_{t+j}}^\top \mathbf{v}_{i_t}\right) - \sum_{k=1,\ w_k \sim P(w)}^K \log\left(1-\sigma\left(\mathbf{u}_{h_k}^\top \mathbf{v}_{i_t}\right)\right)\\
+=&-  \log\\, \sigma\left(\mathbf{u}_{i_{t+j}}^\top \mathbf{v}_{i_t}\right) - \sum_{k=1,\ w_k \sim P(w)}^K \log\sigma\left(-\mathbf{u}_{h_k}^\top \mathbf{v}_{i_t}\right).
 \end{aligned}
 $$
 
@@ -608,11 +608,11 @@ For example,
 $L(w_3) = 4$ in [Figure: Hierarchical softmax for approximate training, where each leaf node…](#fig_hi_softmax).
 Hierarchical softmax approximates the conditional probability in [Eq. 1](#eq_skip-gram-softmax) as
 
-$$P(w_o \mid w_c) = \prod_{j=1}^{L(w_o)-1} \sigma\left( [\![  n(w_o, j+1) = \textrm{leftChild}(n(w_o, j)) ]\!] \cdot \mathbf{u}_{n(w_o, j)}^\top \mathbf{v}_c\right),$$
+$$P(w_o \mid w_c) = \prod_{j=1}^{L(w_o)-1} \sigma\left( [\\![  n(w_o, j+1) = \textrm{leftChild}(n(w_o, j)) ]\\!] \cdot \mathbf{u}_{n(w_o, j)}^\top \mathbf{v}_c\right),$$
 
 where function $\sigma$
 is defined in Eq. 6,
-and $\textrm{leftChild}(n)$ is the left child node of node $n$: if $x$ is true, $[\![x]\!] = 1$; otherwise $[\![x]\!] = -1$.
+and $\textrm{leftChild}(n)$ is the left child node of node $n$: if $x$ is true, $[\\![x]\\!] = 1$; otherwise $[\\![x]\\!] = -1$.
 
 To illustrate,
 let's calculate
@@ -814,7 +814,7 @@ and the constant $t$ is a hyperparameter
 ($10^{-4}$ in the experiment). 
 We can see that only when
 the relative frequency
-$f(w_i) > t$  can the (high-frequency) word $w_i$ be discarded, 
+$f(w_i) \gt  t$  can the (high-frequency) word $w_i$ be discarded,
 and the higher the relative frequency of the word, 
 the greater the probability of being discarded.
 
@@ -1207,7 +1207,7 @@ for batch in data_iter:
     1. Predict the total number of tokens in `subsampled` from `counter`,
        and compare it with the actual number.
 1. `get_centers_and_contexts` draws the context window size of every center
-   word uniformly from $\{1, \ldots, W\}$, where $W$ is `max_window_size`.
+   word uniformly from $\\{1, \ldots, W\\}$, where $W$ is `max_window_size`.
     1. Ignoring sentence boundaries, show that a word at distance
        $d \leq W$ from the center word is one of its context words with
        probability $(W - d + 1)/W$, and that a center word has $W + 1$
@@ -1594,7 +1594,7 @@ for any index $i$
 vectors $\mathbf{v}_i$ and $\mathbf{u}_i$
 represent word $w_i$
 as the center word and context word,
-respectively, and $\mathcal{V} = \{0, 1, \ldots, |\mathcal{V}|-1\}$
+respectively, and $\mathcal{V} = \\{0, 1, \ldots, |\mathcal{V}|-1\\}$
 is the index set of the vocabulary.
 
 Consider word $w_i$
@@ -1615,7 +1615,7 @@ that take $w_i$ as their center word
 in the two context windows
 are
 $k, j, m, k$ and $k, l, k, j$.
-Thus, multiset $\mathcal{C}_i = \{j, j, k, k, k, k, l, m\}$, where
+Thus, multiset $\mathcal{C}_i = \\{j, j, k, k, k, k, l, m\\}$, where
 multiplicities of elements $j, k, l, m$
 are 2, 4, 1, 1, respectively.
 
@@ -1630,7 +1630,7 @@ Using such global corpus statistics,
 the loss function of the skip-gram model
 is equivalent to
 
-$$-\sum_{i\in\mathcal{V}}\sum_{j\in\mathcal{V}} x_{ij} \log\,q_{ij}.$$
+$$-\sum_{i\in\mathcal{V}}\sum_{j\in\mathcal{V}} x_{ij} \log\\,q_{ij}.$$
 
 <p align="right">(10)</p>
 
@@ -1649,13 +1649,13 @@ context word $w_j$ given center word $w_i$,
 [Eq. 10](#eq_skipgram-x_ij)
 can be rewritten as
 
-$$-\sum_{i\in\mathcal{V}} x_i \sum_{j\in\mathcal{V}} p_{ij} \log\,q_{ij}.$$
+$$-\sum_{i\in\mathcal{V}} x_i \sum_{j\in\mathcal{V}} p_{ij} \log\\,q_{ij}.$$
 
 <p align="right">(11)</p>
 
 <a id="eq_skipgram-p_ij" name="eq_skipgram-p_ij"></a>
 
-In [Eq. 11](#eq_skipgram-p_ij), $-\sum_{j\in\mathcal{V}} p_{ij} \log\,q_{ij}$ calculates
+In [Eq. 11](#eq_skipgram-p_ij), $-\sum_{j\in\mathcal{V}} p_{ij} \log\\,q_{ij}$ calculates
 the cross-entropy
 of
 the conditional distribution $p_{ij}$
@@ -1697,20 +1697,20 @@ to the skip-gram model based on squared loss (Pennington et al., 2014):
 
 1. Use variables $p'_{ij}=x_{ij}$ and $q'_{ij}=\exp(\mathbf{u}_j^\top \mathbf{v}_i)$
 that are not probability distributions
-and take the logarithm of both, so the squared loss term is $\left(\log\,p'_{ij} - \log\,q'_{ij}\right)^2 = \left(\mathbf{u}_j^\top \mathbf{v}_i - \log\,x_{ij}\right)^2$.
+and take the logarithm of both, so the squared loss term is $\left(\log\\,p'_{ij} - \log\\,q'_{ij}\right)^2 = \left(\mathbf{u}_j^\top \mathbf{v}_i - \log\\,x_{ij}\right)^2$.
 2. Add two scalar model parameters for each word $w_i$: the center word bias $b_i$ and the context word bias $c_i$.
 3. Replace the weight of each loss term with the weight function $h(x_{ij})$, where $h(x)$ is increasing in the interval of $[0, 1]$.
 
 Putting all things together, training GloVe is to minimize the following loss function:
 
-$$\sum_{i\in\mathcal{V}} \sum_{j\in\mathcal{V}} h(x_{ij}) \left(\mathbf{u}_j^\top \mathbf{v}_i + b_i + c_j - \log\,x_{ij}\right)^2.$$
+$$\sum_{i\in\mathcal{V}} \sum_{j\in\mathcal{V}} h(x_{ij}) \left(\mathbf{u}_j^\top \mathbf{v}_i + b_i + c_j - \log\\,x_{ij}\right)^2.$$
 
 <p align="right">(12)</p>
 
 <a id="eq_glove-loss" name="eq_glove-loss"></a>
 
 For the weight function, a suggested choice is:
-$h(x) = (x/c) ^\alpha$ (e.g $\alpha = 0.75$) if $x < c$ (e.g., $c = 100$); otherwise $h(x) = 1$.
+$h(x) = (x/c) ^\alpha$ (e.g $\alpha = 0.75$) if $x \lt  c$ (e.g., $c = 100$); otherwise $h(x) = 1$.
 In this case,
 because $h(0)=0$,
 the squared loss term for any $x_{ij}=0$ can be omitted
@@ -1733,7 +1733,7 @@ Therefore, $x_{ij}=x_{ji}$.
 Unlike word2vec
 that fits the asymmetric conditional probability
 $p_{ij}$,
-GloVe fits the symmetric $\log \, x_{ij}$.
+GloVe fits the symmetric $\log \\, x_{ij}$.
 Therefore, the center word vector and
 the context word vector of any word are mathematically equivalent in the GloVe model.
 However in practice, owing to different initialization values,
@@ -1813,10 +1813,10 @@ $$f(\mathbf{v}_j, \mathbf{v}_k, \mathbf{u}_i) = \frac{\exp\left(\mathbf{v}_j^\to
 Now let's pick
 $\exp\left(\mathbf{v}_j^\top \mathbf{u}_i\right) \approx \alpha p_{ji}$,
 where $\alpha$ is a constant.
-Since $p_{ji}=x_{ji}/x_j$, after taking the logarithm on both sides we get $\mathbf{v}_j^\top \mathbf{u}_i \approx \log\,\alpha + \log\,x_{ji} - \log\,x_j$.
+Since $p_{ji}=x_{ji}/x_j$, after taking the logarithm on both sides we get $\mathbf{v}_j^\top \mathbf{u}_i \approx \log\\,\alpha + \log\\,x_{ji} - \log\\,x_j$.
 Renaming $j \to i$ and $i \to j$ so that the final relation is stated in the conventional form (center word $w_i$, context word $w_j$) and absorbing $-\log\alpha + \log x_i$ into bias terms ($b_i$ for the center word and $c_j$ for the context word), we obtain
 
-$$\mathbf{u}_j^\top \mathbf{v}_i + b_i + c_j \approx \log\, x_{ij}.$$
+$$\mathbf{u}_j^\top \mathbf{v}_i + b_i + c_j \approx \log\\, x_{ij}.$$
 
 <p align="right">(14)</p>
 
@@ -1864,7 +1864,7 @@ the GloVe loss function in
        $f\left((\mathbf{v}_j - \mathbf{v}_k)^\top \mathbf{u}_i\right)$ as
        $f(\mathbf{v}_j^\top \mathbf{u}_i) / f(\mathbf{v}_k^\top \mathbf{u}_i)$
        for all vectors, that is, $f(a - b) = f(a) / f(b)$ for all real $a$
-       and $b$. Show that every continuous $f > 0$ with this property is
+       and $b$. Show that every continuous $f \gt  0$ with this property is
        $f(x) = \exp(\lambda x)$ for some constant $\lambda$.
     1. Explain why the value of $\lambda$ does not matter for the model.
 1. Let $\mathbf{A}$ be an invertible $d \times d$ matrix.
@@ -2443,7 +2443,7 @@ get_analogy('do', 'did', 'go', glove_6b50d)
        report the answers.
     1. Show that ranking words $d$ by the cosine similarity of
        $\textrm{vec}(d)$ and $\mathbf{x}$ is the same as ranking them by
-       $\|\textrm{vec}(b)\| \cos(d, b) - \|\textrm{vec}(a)\| \cos(d, a) + \|\textrm{vec}(c)\| \cos(d, c)$,
+       $\\|\textrm{vec}(b)\\| \cos(d, b) - \\|\textrm{vec}(a)\\| \cos(d, a) + \\|\textrm{vec}(c)\\| \cos(d, c)$,
        where $\cos(d, b)$ is the cosine similarity of $\textrm{vec}(d)$ and
        $\textrm{vec}(b)$. Use this to explain the answers of the previous
        part.

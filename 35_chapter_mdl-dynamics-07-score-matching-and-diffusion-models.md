@@ -7,14 +7,14 @@ Part 7 of 8 of [Dynamics: Differential Equations and Generative Flows](35_chapte
 1. <a id="ex_mdl-score-matching-diffusion-flow-langevin-stationarity" name="ex_mdl-score-matching-diffusion-flow-langevin-stationarity"></a>[code] **Langevin discretization bias.** For the Gaussian target
    $p = \mathcal{N}(0, v)$, the Langevin sampler of [Eq. 38.6.9](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#eq_mdl-langevin)
    with step $h$ is the linear recursion
-   $x \leftarrow (1 - \tfrac{h}{2v})\, x + \sqrt{h}\, \xi$.
+   $x \leftarrow (1 - \tfrac{h}{2v})\\, x + \sqrt{h}\\, \xi$.
     1. Find the step sizes for which the recursion has a stationary
        distribution, compute its variance, and expand the bias to first order
        in $h$.
     1. Treat each mode of the mixture in the cell that defines `langevin`
        as a separate Gaussian with
        $v = 0.25$, and predict the stationary $\mathbb{E}[X^2]$ at
-       $h \in \{0.01, 0.1, 0.25, 0.5\}$. Compare each predicted bias with the
+       $h \in \\{0.01, 0.1, 0.25, 0.5\\}$. Compare each predicted bias with the
        Monte Carlo standard error of an estimate from 10,000 chains. Then run
        `langevin` for 2,000 steps at each of these step sizes from the
        initial points `rng.normal(0.0, 3.0, 10000)` of `warm`. From which
@@ -27,7 +27,7 @@ Part 7 of 8 of [Dynamics: Differential Equations and Generative Flows](35_chapte
 
 1. <a id="ex_mdl-score-matching-diffusion-flow-annealing" name="ex_mdl-score-matching-diffusion-flow-annealing"></a>[code] **Annealing out of one mode.** In the cell that defines
    `langevin`, chains started in one mode of
-   $0.8\, \mathcal{N}(-2, 0.5^2) + 0.2\, \mathcal{N}(2, 0.5^2)$ stay there,
+   $0.8\\, \mathcal{N}(-2, 0.5^2) + 0.2\\, \mathcal{N}(2, 0.5^2)$ stay there,
    and the broad start leaves almost half of the mass on the right. Annealed
    Langevin dynamics first runs the sampler on smoothed densities $p_\sigma$,
    here the mixture with component variance $0.25 + \sigma^2$, for the
@@ -41,8 +41,8 @@ Part 7 of 8 of [Dynamics: Differential Equations and Generative Flows](35_chapte
        the component variance $0.25 + \sigma^2$ as `var`, for 10,000 chains
        started at $-2$ and again for 10,000 chains started at $+2$. Do this
        once with the fixed step $h = 0.01$ and once with
-       $h = 0.04\, (0.25 + \sigma^2)$, which equals $0.01$ at $\sigma = 0$.
-       Report the fraction of chains with $X > 0$ at the end of each of the
+       $h = 0.04\\, (0.25 + \sigma^2)$, which equals $0.01$ at $\sigma = 0$.
+       Report the fraction of chains with $X \gt  0$ at the end of each of the
        four runs. Which step rule forgets the start? Its fraction comes close
        to the target $0.2$ without reaching it. Compute the mass of
        $p_\sigma$ to the right of zero at each level, and say at which level
@@ -58,7 +58,7 @@ Part 7 of 8 of [Dynamics: Differential Equations and Generative Flows](35_chapte
     1. The text obtains the floor [Eq. 38.6.7](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#eq_mdl-dsm-floor), the Bayes risk
        of the regression, from the lemma with $\mathbf{v} = \mathbf{0}$. Use
        Tweedie's formula [Eq. 38.6.6](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#eq_mdl-tweedie) to show that it also equals
-       $\mathbb{E}\, \mathrm{tr} \textrm{Cov}[\mathbf{x} \mid \tilde{\mathbf{x}}] / \sigma^4$,
+       $\mathbb{E}\\, \mathrm{tr} \textrm{Cov}[\mathbf{x} \mid \tilde{\mathbf{x}}] / \sigma^4$,
        and check that the two expressions agree for
        $\mathbf{x} \sim \mathcal{N}(\mathbf{0}, v \mathbf{I})$. What does the
        floor do as $\sigma \to 0$ for data with a smooth density, and what
@@ -75,30 +75,30 @@ Part 7 of 8 of [Dynamics: Differential Equations and Generative Flows](35_chapte
        error.
 
 1. <a id="ex_mdl-score-matching-diffusion-flow-weightings" name="ex_mdl-score-matching-diffusion-flow-weightings"></a>**Weightings across noise levels.** ● Consider the VP-SDE with the linear
-   schedule $\beta(t) = \beta_{\min} + t\, (\beta_{\max} - \beta_{\min})$ on
+   schedule $\beta(t) = \beta_{\min} + t\\, (\beta_{\max} - \beta_{\min})$ on
    $[0, 1]$, with $\beta_{\min} = 0.1$ and $\beta_{\max} = 20$, so that
    $\bar{\alpha}(t) = \exp\big(-\beta_{\min} t - \tfrac12 (\beta_{\max} - \beta_{\min}) t^2\big)$
    and $\sigma_t^2 = 1 - \bar{\alpha}(t)$. Let the data in $\mathbb{R}^d$
-   have a smooth density, and assume that $\mathbb{E} \| \nabla \log p_t \|^2$
+   have a smooth density, and assume that $\mathbb{E} \\| \nabla \log p_t \\|^2$
    stays bounded as $t \to 0$. Write $R(t)$ for the Bayes risk of the
    noise-conditional DSM loss [Eq. 38.6.10](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#eq_mdl-ncsm-loss) at level $t$, the
    floor [Eq. 38.6.7](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#eq_mdl-dsm-floor) with $\sigma_t$ in place of $\sigma$.
     1. Show that $R(t) \approx d / (\beta_{\min} t)$ as $t \to 0$.
-    1. Find the behavior of $w(t)\, R(t)$ as $t \to 0$ for $w = 1$, for
+    1. Find the behavior of $w(t)\\, R(t)$ as $t \to 0$ for $w = 1$, for
        the DDPM weighting $w = \sigma_t^2$, and for the likelihood weighting
        $w = g^2 = \beta(t)$. For which weightings is
-       $\int_0^1 w(t)\, R(t)\, dt$ finite, and which noise levels does
+       $\int_0^1 w(t)\\, R(t)\\, dt$ finite, and which noise levels does
        each weighting emphasize?
     1. Training draws $t$ uniformly from $[\varepsilon, 1]$. For the likelihood
-       weighting, show that the second moment of $w(t)\, R(t)$ under this
+       weighting, show that the second moment of $w(t)\\, R(t)$ under this
        draw grows like $1/\varepsilon$.
        Song et al. (2021) (Section 5.1) instead draw $t$ from
        the density proportional to $\beta(t) / \sigma_t^2$ on
        $[\varepsilon, 1]$ and multiply the DSM term at the drawn level by
-       $c\, \sigma_t^2$, with the constant
-       $c = \tfrac{1}{1 - \varepsilon} \int_\varepsilon^1 \beta(r) / \sigma_r^2\, dr$.
+       $c\\, \sigma_t^2$, with the constant
+       $c = \tfrac{1}{1 - \varepsilon} \int_\varepsilon^1 \beta(r) / \sigma_r^2\\, dr$.
        Show that this estimate is unbiased for the likelihood-weighted loss
-       and that its value at the optimum, $c\, \sigma_t^2\, R(t)$, stays
+       and that its value at the optimum, $c\\, \sigma_t^2\\, R(t)$, stays
        bounded as $t \to 0$.
 
 1. <a id="ex_mdl-score-matching-diffusion-flow-guidance-levels" name="ex_mdl-score-matching-diffusion-flow-guidance-levels"></a>[code] **Guidance by noise level.** ● In the cell that defines
@@ -108,16 +108,16 @@ Part 7 of 8 of [Dynamics: Differential Equations and Generative Flows](35_chapte
        class itself. Check it. At the last level of the chain, $t = 0$ in
        `cfg_sample`, the class posterior of the right mode is a logistic
        function of $x$. Write it, and compute by quadrature the mean of the
-       tilted density proportional to $p_t(x)\, p_t(y \mid x)^{\gamma}$ at
-       that level for $\gamma \in \{1, 3, 10\}$. How far is each mean from
+       tilted density proportional to $p_t(x)\\, p_t(y \mid x)^{\gamma}$ at
+       that level for $\gamma \in \\{1, 3, 10\\}$. How far is each mean from
        $m$, and how far are the printed means?
     1. Modify `cfg_sample` so that it uses $\gamma = 10$ only on the steps
-       $t \ge 500$, only on $200 \le t < 500$, or only on $t < 200$, and
+       $t \ge 500$, only on $200 \le t \lt  500$, or only on $t \lt  200$, and
        $\gamma = 1$ on the others. Which band of noise levels produces the
        shift? Relate the answer to the separation
-       $\sqrt{\bar{\alpha}_t}\, m / \sqrt{v_t}$ of the two noised classes,
+       $\sqrt{\bar{\alpha}_t}\\, m / \sqrt{v_t}$ of the two noised classes,
        where $m$ and $v_0$ are the variables `m` and `v0`, and
-       $v_t = \bar{\alpha}_t\, v_0 + 1 - \bar{\alpha}_t$ is the noised
+       $v_t = \bar{\alpha}_t\\, v_0 + 1 - \bar{\alpha}_t$ is the noised
        component variance, the variable `v` of `cfg_sample`.
     1. Kynkaanniemi et al. (2024) find on image models that
        guidance is harmful at high noise levels, largely unnecessary at low
@@ -126,14 +126,14 @@ Part 7 of 8 of [Dynamics: Differential Equations and Generative Flows](35_chapte
        exhibit?
 
 1. <a id="ex_mdl-score-matching-diffusion-flow-guided-marginals" name="ex_mdl-score-matching-diffusion-flow-guided-marginals"></a>**Guided densities and noised marginals.** ● The guided field
-   [Eq. 38.6.17](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#eq_mdl-cfg) with $\gamma > 1$ is the score of the tilted density
-   $\tilde{p}_t(\mathbf{x}) \propto p_t(\mathbf{x})\, p_t(y \mid \mathbf{x})^{\gamma}$.
+   [Eq. 38.6.17](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#eq_mdl-cfg) with $\gamma \gt  1$ is the score of the tilted density
+   $\tilde{p}_t(\mathbf{x}) \propto p_t(\mathbf{x})\\, p_t(y \mid \mathbf{x})^{\gamma}$.
    Call a density a noised marginal at level $t$ if it is the law of
-   $\sqrt{\bar{\alpha}_t}\, \mathbf{x}_0 + \sigma_t \boldsymbol{\epsilon}$,
+   $\sqrt{\bar{\alpha}_t}\\, \mathbf{x}_0 + \sigma_t \boldsymbol{\epsilon}$,
    with $\sigma_t^2 = 1 - \bar{\alpha}_t$, for some clean distribution of
    $\mathbf{x}_0$.
     1. Apply [Eq. 38.6.8](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#eq_mdl-noised-curvature) to the clean variable
-       $\sqrt{\bar{\alpha}_t}\, \mathbf{x}_0$ to show that a noised marginal
+       $\sqrt{\bar{\alpha}_t}\\, \mathbf{x}_0$ to show that a noised marginal
        $p_t$ has
 
        $$\nabla^2 \log p_t(\mathbf{x}) = -\frac{\mathbf{I}}{\sigma_t^2} + \frac{\bar{\alpha}_t}{\sigma_t^4} \textrm{Cov}\left[ \mathbf{x}_0 \mid \mathbf{x}_t = \mathbf{x} \right].$$
@@ -141,12 +141,12 @@ Part 7 of 8 of [Dynamics: Differential Equations and Generative Flows](35_chapte
        Conclude that no eigenvalue of $-\nabla^2 \log p_t$ exceeds
        $1 / \sigma_t^2$, whatever the clean distribution.
     1. In `cfg_sample`, the two noised classes are
-       $\mathcal{N}(\pm \sqrt{\bar{\alpha}_t}\, m, v_t)$, where $m$ and $v_0$
+       $\mathcal{N}(\pm \sqrt{\bar{\alpha}_t}\\, m, v_t)$, where $m$ and $v_0$
        are the variables `m` and `v0`, and
-       $v_t = \bar{\alpha}_t\, v_0 + \sigma_t^2$ is the noised component
+       $v_t = \bar{\alpha}_t\\, v_0 + \sigma_t^2$ is the noised component
        variance. The label $y$ names the right class. Show that
-       $-(\log \tilde{p}_t)''(x) = 1/v_t + (\gamma - 1)\, a_t^2\, \varsigma(a_t x)\, (1 - \varsigma(a_t x))$,
-       where $a_t = 2 \sqrt{\bar{\alpha}_t}\, m / v_t$ and
+       $-(\log \tilde{p}_t)''(x) = 1/v_t + (\gamma - 1)\\, a_t^2\\, \varsigma(a_t x)\\, (1 - \varsigma(a_t x))$,
+       where $a_t = 2 \sqrt{\bar{\alpha}_t}\\, m / v_t$ and
        $\varsigma(u) = 1 / (1 + e^{-u})$ is the logistic function.
     1. Find the smallest $\gamma$ for which $\tilde{p}_t$ violates the bound of
        (a) at some $x$. Evaluate it at the levels $t = 0$, $100$, and $500$ of
@@ -163,32 +163,32 @@ Part 7 of 8 of [Dynamics: Differential Equations and Generative Flows](35_chapte
    Lu et al. (2022), who take this route for the SDE (their
    Proposition C.1) and for the probability-flow ODE (their Theorem 3.1).
    Let the forward SDE
-   $d\mathbf{x} = \mathbf{f}(\mathbf{x}, t)\, dt + g(t)\, d\mathbf{W}$ have
+   $d\mathbf{x} = \mathbf{f}(\mathbf{x}, t)\\, dt + g(t)\\, d\mathbf{W}$ have
    marginals $p_t$ on $[0, T]$. In reverse time $\bar t = T - t$, the exact
    reversal and the model are
 
-   $$\begin{aligned}d\mathbf{x} &= \left[ -\mathbf{f} + g^2\, \nabla \log p_t \right] d\bar t + g\, d\mathbf{B}_{\bar t}, \\ d\mathbf{x} &= \left[ -\mathbf{f} + g^2\, \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}, t) \right] d\bar t + g\, d\mathbf{B}_{\bar t},\end{aligned}$$
+   $$\begin{aligned}d\mathbf{x} &= \left[ -\mathbf{f} + g^2\\, \nabla \log p_t \right] d\bar t + g\\, d\mathbf{B}_{\bar t}, \\\\ d\mathbf{x} &= \left[ -\mathbf{f} + g^2\\, \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}, t) \right] d\bar t + g\\, d\mathbf{B}_{\bar t},\end{aligned}$$
 
    evaluated at $t = T - \bar t$. The first has marginals $p_t$; the second,
    started from a prior $\pi$ at $\bar t = 0$, has marginals $q_t$. Assume that
    all densities are smooth and positive and decay fast enough for every
    integration by parts.
     1. Write both Fokker–Planck equations in $\bar t$ in the form
-       $\partial_{\bar t} \rho = -\nabla \cdot (\rho\, \mathbf{u})$, and identify
+       $\partial_{\bar t} \rho = -\nabla \cdot (\rho\\, \mathbf{u})$, and identify
        the velocities $\mathbf{u}_p$ and $\mathbf{u}_q$.
     1. Show that
-       $\frac{d}{d\bar t} D_{\textrm{KL}}(p_t \,\|\, q_t) = \mathbb{E}_{p_t}\left[ (\mathbf{u}_p - \mathbf{u}_q)^\top \nabla \log (p_t / q_t) \right]$.
+       $\frac{d}{d\bar t} D_{\textrm{KL}}(p_t \\,\\|\\, q_t) = \mathbb{E}_{p_t}\left[ (\mathbf{u}_p - \mathbf{u}_q)^\top \nabla \log (p_t / q_t) \right]$.
     1. Bound the right-hand side by
-       $\tfrac12 g^2\, \mathbb{E}_{p_t} \| \mathbf{s}_{\boldsymbol{\theta}} - \nabla \log p_t \|^2$,
+       $\tfrac12 g^2\\, \mathbb{E}_{p_t} \\| \mathbf{s}_{\boldsymbol{\theta}} - \nabla \log p_t \\|^2$,
        integrate over $\bar t$, and obtain
 
-       $$\begin{aligned}D_{\textrm{KL}}(p_0 \,\|\, q_0) &\le D_{\textrm{KL}}(p_T \,\|\, \pi) \\ &\quad + \frac12 \int_0^T g(t)^2\, \mathbb{E}_{p_t} \left\| \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}, t) - \nabla \log p_t(\mathbf{x}) \right\|^2 dt.\end{aligned}$$
+       $$\begin{aligned}D_{\textrm{KL}}(p_0 \\,\\|\\, q_0) &\le D_{\textrm{KL}}(p_T \\,\\|\\, \pi) \\\\ &\quad + \frac12 \int_0^T g(t)^2\\, \mathbb{E}_{p_t} \left\\| \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}, t) - \nabla \log p_t(\mathbf{x}) \right\\|^2 dt.\end{aligned}$$
 
        Under which condition on $q_t$ is the bound of the derivative tight?
     1. Repeat (a) and (b) for the probability-flow ODE with
        $\mathbf{s}_{\boldsymbol{\theta}}$ in place of the score. Which term
        that made (c) possible is missing, and why does the score loss alone no
-       longer bound $D_{\textrm{KL}}(p_0 \,\|\, q_0)$?
+       longer bound $D_{\textrm{KL}}(p_0 \\,\\|\\, q_0)$?
 
 1. <a id="ex_mdl-score-matching-diffusion-flow-learned-noise" name="ex_mdl-score-matching-diffusion-flow-learned-noise"></a>[extended] **Learned noise prediction.** ●● The cell that defines
    `fit_eps` learns the noise prediction with 17 fixed features and a
@@ -308,7 +308,7 @@ $p_0$ the data and $p_1$ the noise. A velocity field $\mathbf{u}_t$
 velocity field changes by the net inflow of mass,
 
 $$
-\partial_t p_t + \nabla \cdot (p_t\, \mathbf{u}_t) = 0 .
+\partial_t p_t + \nabla \cdot (p_t\\, \mathbf{u}_t) = 0 .
 $$
 
 Then, for a Lipschitz field, integrating
@@ -326,7 +326,7 @@ natural objective is the **flow-matching loss**
 $$
 \mathcal{L}_{\mathrm{FM}}(\boldsymbol{\theta})
 = \mathbb{E}_{t \sim \mathcal{U}[0,1],\ \mathbf{x} \sim p_t}
-\left[\, \left\| \mathbf{u}_{\boldsymbol{\theta}}(\mathbf{x}, t) - \mathbf{u}_t(\mathbf{x}) \right\|^2 \right].
+\left[\\, \left\\| \mathbf{u}_{\boldsymbol{\theta}}(\mathbf{x}, t) - \mathbf{u}_t(\mathbf{x}) \right\\|^2 \right].
 $$
 
 <p align="right">(38.7.1)</p>
@@ -347,7 +347,7 @@ it if $\mathbf{z}$ is a data point, on its own noise point if $\mathbf{z}$
 is a pair. Each blob comes with a velocity
 $\mathbf{u}_t(\mathbf{x} \mid \mathbf{z})$ that we know in closed form. The
 path is the mixture of the blobs,
-$p_t(\mathbf{x}) = \int p_t(\mathbf{x} \mid \mathbf{z})\, q(\mathbf{z})\, d\mathbf{z}$,
+$p_t(\mathbf{x}) = \int p_t(\mathbf{x} \mid \mathbf{z})\\, q(\mathbf{z})\\, d\mathbf{z}$,
 and we write $\mathbf{x}_t$ for a particle of it: draw $\mathbf{z}$ from
 $q$, then a point of its blob at time $t$. Which velocity moves the mixture?
 Everything in this section rests on the answer.
@@ -356,16 +356,16 @@ Everything in this section rests on the answer.
 for each $\mathbf{z}$ the density $p_t(\cdot \mid \mathbf{z})$ is positive and
 continuously differentiable in $(\mathbf{x}, t)$, that it satisfies the
 continuity equation
-$\partial_t p_t(\mathbf{x} \mid \mathbf{z}) = -\nabla \cdot \left( p_t(\mathbf{x} \mid \mathbf{z})\, \mathbf{u}_t(\mathbf{x} \mid \mathbf{z}) \right)$
+$\partial_t p_t(\mathbf{x} \mid \mathbf{z}) = -\nabla \cdot \left( p_t(\mathbf{x} \mid \mathbf{z})\\, \mathbf{u}_t(\mathbf{x} \mid \mathbf{z}) \right)$
 with a continuously differentiable velocity, and that the integrals below may
-be differentiated under the integral sign. Define on $\{p_t > 0\}$ the*
+be differentiated under the integral sign. Define on $\\{p_t \gt  0\\}$ the*
 **marginal velocity**
 
 $$
 \mathbf{u}_t(\mathbf{x})
 = \mathbb{E}\left[ \mathbf{u}_t(\mathbf{x} \mid \mathbf{z}) \mid \mathbf{x}_t = \mathbf{x} \right]
-= \int \mathbf{u}_t(\mathbf{x} \mid \mathbf{z})\,
-\frac{p_t(\mathbf{x} \mid \mathbf{z})\, q(\mathbf{z})}{p_t(\mathbf{x})}\, d\mathbf{z}.
+= \int \mathbf{u}_t(\mathbf{x} \mid \mathbf{z})\\,
+\frac{p_t(\mathbf{x} \mid \mathbf{z})\\, q(\mathbf{z})}{p_t(\mathbf{x})}\\, d\mathbf{z}.
 $$
 
 <p align="right">(38.7.2)</p>
@@ -384,9 +384,9 @@ conditional continuity equation, and pull the divergence out of the integral:
 $$
 \begin{aligned}
 \partial_t p_t(\mathbf{x})
-&= \int \partial_t p_t(\mathbf{x} \mid \mathbf{z})\, q(\mathbf{z})\, d\mathbf{z} \\
-&= -\nabla \cdot \int p_t(\mathbf{x} \mid \mathbf{z})\, \mathbf{u}_t(\mathbf{x} \mid \mathbf{z})\, q(\mathbf{z})\, d\mathbf{z}
-= -\nabla \cdot \left( p_t(\mathbf{x})\, \mathbf{u}_t(\mathbf{x}) \right).
+&= \int \partial_t p_t(\mathbf{x} \mid \mathbf{z})\\, q(\mathbf{z})\\, d\mathbf{z} \\
+&= -\nabla \cdot \int p_t(\mathbf{x} \mid \mathbf{z})\\, \mathbf{u}_t(\mathbf{x} \mid \mathbf{z})\\, q(\mathbf{z})\\, d\mathbf{z}
+= -\nabla \cdot \left( p_t(\mathbf{x})\\, \mathbf{u}_t(\mathbf{x}) \right).
 \end{aligned}
 $$
 
@@ -409,7 +409,7 @@ therefore regress on the per-sample quantity, which is what the
 $$
 \mathcal{L}_{\mathrm{CFM}}(\boldsymbol{\theta})
 = \mathbb{E}_{t,\ \mathbf{z} \sim q,\ \mathbf{x} \sim p_t(\cdot \mid \mathbf{z})}
-\left[\, \left\| \mathbf{u}_{\boldsymbol{\theta}}(\mathbf{x}, t) - \mathbf{u}_t(\mathbf{x} \mid \mathbf{z}) \right\|^2 \right].
+\left[\\, \left\\| \mathbf{u}_{\boldsymbol{\theta}}(\mathbf{x}, t) - \mathbf{u}_t(\mathbf{x} \mid \mathbf{z}) \right\\|^2 \right].
 $$
 
 <p align="right">(38.7.3)</p>
@@ -421,7 +421,7 @@ conditional velocity.
 
 **Theorem (CFM trains the marginal field).** *Let $\mathbf{u}_t$ be the
 marginal velocity [Eq. 38.7.2](#eq_mdl-marginal-velocity) and suppose that
-$\mathbb{E}\|\mathbf{u}_t(\mathbf{x} \mid \mathbf{z})\|^2 < \infty$. Then*
+$\mathbb{E}\\|\mathbf{u}_t(\mathbf{x} \mid \mathbf{z})\\|^2 \lt  \infty$. Then*
 
 $$
 \mathcal{L}_{\mathrm{CFM}}(\boldsymbol{\theta})
@@ -439,8 +439,8 @@ hypothesis. The law of $X$ is $t \sim \mathcal{U}[0,1]$ and
 $\mathbf{x} \sim p_t$, and the conditional mean of $Y$ given $X$ is the
 marginal velocity, by its definition [Eq. 38.7.2](#eq_mdl-marginal-velocity). The
 lemma splits $\mathcal{L}_{\mathrm{CFM}}$ into
-$\mathbb{E}\| \mathbf{u}_{\boldsymbol{\theta}}(X) - \mathbf{u}_t(\mathbf{x}) \|^2 = \mathcal{L}_{\mathrm{FM}}$
-and $C = \mathbb{E}\| Y - \mathbf{u}_t(\mathbf{x}) \|^2$, which does not
+$\mathbb{E}\\| \mathbf{u}_{\boldsymbol{\theta}}(X) - \mathbf{u}_t(\mathbf{x}) \\|^2 = \mathcal{L}_{\mathrm{FM}}$
+and $C = \mathbb{E}\\| Y - \mathbf{u}_t(\mathbf{x}) \\|^2$, which does not
 involve $\boldsymbol{\theta}$. $\blacksquare$
 
 The proof is one line because the lemma does the work, and the theorem needs
@@ -475,7 +475,7 @@ a network that has learned the noise has learned the other three.
 Condition on a data point, $\mathbf{z} = \mathbf{x}_0$, and take the path
 
 $$
-\mathbf{x}_t = \alpha_t\, \mathbf{x}_0 + \sigma_t\, \boldsymbol{\epsilon},
+\mathbf{x}_t = \alpha_t\\, \mathbf{x}_0 + \sigma_t\\, \boldsymbol{\epsilon},
 \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),
 $$
 
@@ -494,24 +494,24 @@ $x_0 \sim \mathcal{N}(0, s_0^2)$ in one dimension on the cosine path
 $\alpha_t = \cos\frac{\pi t}{2}$, $\sigma_t = \sin\frac{\pi t}{2}$. The
 marginal is $\mathcal{N}(0, s_t^2)$ with
 $s_t^2 = \alpha_t^2 s_0^2 + \sigma_t^2$, the score is $-x/s_t^2$, and the
-velocity is $u_t(x) = (\dot{s}_t/s_t)\, x$: a Gaussian cloud only stretches
+velocity is $u_t(x) = (\dot{s}_t/s_t)\\, x$: a Gaussian cloud only stretches
 or shrinks (Exercise [Kinetic energy of Gaussian paths](#ex_mdl-flow-matching-transport-kinetic-energy)).
 With $s_0 = 2$ at $t = \tfrac12$ we get $s_t^2 = 2.5$, and a particle at $x$
-has velocity $-0.94\, x$. The field points inward because noising shrinks
+has velocity $-0.94\\, x$. The field points inward because noising shrinks
 this cloud, from width $2$ at $t = 0$ to width $1$ at $t = 1$. A sampler
 runs against it and stretches the cloud back to width $2$. With $s_0 = 1$
 every $p_t$ is the standard Gaussian and the cloud never moves:
 $u \equiv 0$.
 
 **Proposition (score–velocity identity).** *For the Gaussian path
-[Eq. 38.7.4](#eq_mdl-gaussian-path), at any $t$ with $\alpha_t, \sigma_t > 0$ and on
-$\{p_t > 0\}$, the marginal velocity is an affine function of the marginal
+[Eq. 38.7.4](#eq_mdl-gaussian-path), at any $t$ with $\alpha_t, \sigma_t \gt  0$ and on
+$\\{p_t \gt  0\\}$, the marginal velocity is an affine function of the marginal
 score:*
 
 $$
 \mathbf{u}_t(\mathbf{x})
-= \frac{\dot{\alpha}_t}{\alpha_t}\, \mathbf{x}
-- \left( \sigma_t \dot{\sigma}_t - \sigma_t^2\, \frac{\dot{\alpha}_t}{\alpha_t} \right)
+= \frac{\dot{\alpha}_t}{\alpha_t}\\, \mathbf{x}
+- \left( \sigma_t \dot{\sigma}_t - \sigma_t^2\\, \frac{\dot{\alpha}_t}{\alpha_t} \right)
 \nabla \log p_t(\mathbf{x}).
 $$
 
@@ -522,7 +522,7 @@ $$
 The velocity is a multiple of the position plus a multiple of the score, and
 the schedule alone fixes both multiples. The data enter only through the
 score. The bracket in front of the score equals
-$\sigma_t^2\, \frac{d}{dt} \log(\sigma_t/\alpha_t)$, which is positive
+$\sigma_t^2\\, \frac{d}{dt} \log(\sigma_t/\alpha_t)$, which is positive
 whenever the ratio of noise to signal is growing, as it is on every path we
 use. The identity can then be solved for the score, and each field
 determines the other.
@@ -536,8 +536,8 @@ Taking the posterior mean as in [Eq. 38.7.2](#eq_mdl-marginal-velocity),
 
 $$
 \mathbf{u}_t(\mathbf{x})
-= \frac{\dot{\sigma}_t}{\sigma_t}\, \mathbf{x}
-+ \left( \dot{\alpha}_t - \alpha_t\, \frac{\dot{\sigma}_t}{\sigma_t} \right) \hat{\mathbf{x}}_0.
+= \frac{\dot{\sigma}_t}{\sigma_t}\\, \mathbf{x}
++ \left( \dot{\alpha}_t - \alpha_t\\, \frac{\dot{\sigma}_t}{\sigma_t} \right) \hat{\mathbf{x}}_0.
 $$
 
 The marginal score is the posterior mean of the scores of the kernels, which
@@ -548,9 +548,9 @@ $(\alpha_t \mathbf{x}_0 - \mathbf{x})/\sigma_t^2$, so
 $$
 \begin{aligned}
 \nabla \log p_t(\mathbf{x})
-&= \mathbb{E}\left[ \frac{\alpha_t \mathbf{x}_0 - \mathbf{x}}{\sigma_t^2} \,\middle|\, \mathbf{x}_t = \mathbf{x} \right]
+&= \mathbb{E}\left[ \frac{\alpha_t \mathbf{x}_0 - \mathbf{x}}{\sigma_t^2} \\,\middle|\\, \mathbf{x}_t = \mathbf{x} \right]
 = \frac{\alpha_t \hat{\mathbf{x}}_0 - \mathbf{x}}{\sigma_t^2}, \\
-\hat{\mathbf{x}}_0 &= \frac{\mathbf{x} + \sigma_t^2\, \nabla \log p_t(\mathbf{x})}{\alpha_t}.
+\hat{\mathbf{x}}_0 &= \frac{\mathbf{x} + \sigma_t^2\\, \nabla \log p_t(\mathbf{x})}{\alpha_t}.
 \end{aligned}
 $$
 
@@ -564,22 +564,22 @@ $\sigma_t \dot{\sigma}_t = -\alpha_t \dot{\alpha}_t$ and the coefficient of
 the score collapses to $\dot{\alpha}_t/\alpha_t$:
 $\mathbf{u}_t(\mathbf{x}) = \frac{\dot{\alpha}_t}{\alpha_t}\big(\mathbf{x} + \nabla \log p_t(\mathbf{x})\big)$.
 For the variance-preserving SDE of the previous section,
-$\alpha_t = \exp\big(-\tfrac12 \int_0^t \beta(s)\, ds\big)$, so
+$\alpha_t = \exp\big(-\tfrac12 \int_0^t \beta(s)\\, ds\big)$, so
 $\dot{\alpha}_t/\alpha_t = -\tfrac12 \beta(t)$ and the velocity is
 $-\tfrac12 \beta(t) \big(\mathbf{x} + \nabla \log p_t(\mathbf{x})\big)$.
 This is the probability-flow velocity
 $\mathbf{f} - \tfrac12 g^2 \nabla \log p_t$ ([The Continuity Equation and the Probability-Flow ODE](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-continuity-equation))
-with $\mathbf{f} = -\tfrac12 \beta\, \mathbf{x}$
+with $\mathbf{f} = -\tfrac12 \beta\\, \mathbf{x}$
 and $g^2 = \beta$. On this path the flow-matching velocity and the
 probability-flow ODE are the same field on the same clock. The cosine path
 of the Gaussian example is variance-preserving too, so we can check the
 form on it: $\nabla \log p_t = -x/s_t^2$ gives
-$\frac{\dot\alpha_t}{\alpha_t}(1 - 1/s_t^2)\, x = \alpha_t \dot{\alpha}_t (s_0^2 - 1)\, x / s_t^2$,
+$\frac{\dot\alpha_t}{\alpha_t}(1 - 1/s_t^2)\\, x = \alpha_t \dot{\alpha}_t (s_0^2 - 1)\\, x / s_t^2$,
 the stretching rate $\dot{s}_t/s_t$ found above.
 
 On the straight path $\alpha_t = 1 - t$, $\sigma_t = t$, which the rest of
 the section uses, the identity reads
-$\mathbf{u}_t(\mathbf{x}) = -\big(\mathbf{x} + t\, \nabla \log p_t(\mathbf{x})\big)/(1 - t)$.
+$\mathbf{u}_t(\mathbf{x}) = -\big(\mathbf{x} + t\\, \nabla \log p_t(\mathbf{x})\big)/(1 - t)$.
 
 The same posterior mean underlies the targets that networks are trained on in
 practice ([Table: Network targets on a Gaussian path](#tab_mdl-score-noise-velocity)).
@@ -591,10 +591,10 @@ Network targets on a Gaussian path. Each row gives the quantity a network predic
 | Network predicts | Posterior mean | From the score $\mathbf{s} = \nabla \log p_t$ |
 | :-- | :-- | :-- |
 | score $\mathbf{s}_{\boldsymbol{\theta}}$ | $\nabla \log p_t(\mathbf{x})$ | $\mathbf{s}$ |
-| noise $\hat{\boldsymbol{\epsilon}}$ | $\mathbb{E}[\boldsymbol{\epsilon} \mid \mathbf{x}_t = \mathbf{x}]$ | $-\sigma_t\, \mathbf{s}$ |
-| clean point $\hat{\mathbf{x}}_0$ | $\mathbb{E}[\mathbf{x}_0 \mid \mathbf{x}_t = \mathbf{x}]$ | $(\mathbf{x} + \sigma_t^2\, \mathbf{s})/\alpha_t$ |
+| noise $\hat{\boldsymbol{\epsilon}}$ | $\mathbb{E}[\boldsymbol{\epsilon} \mid \mathbf{x}_t = \mathbf{x}]$ | $-\sigma_t\\, \mathbf{s}$ |
+| clean point $\hat{\mathbf{x}}_0$ | $\mathbb{E}[\mathbf{x}_0 \mid \mathbf{x}_t = \mathbf{x}]$ | $(\mathbf{x} + \sigma_t^2\\, \mathbf{s})/\alpha_t$ |
 | velocity $\mathbf{u}_{\boldsymbol{\theta}}$ | $\mathbb{E}[\dot{\mathbf{x}}_t \mid \mathbf{x}_t = \mathbf{x}]$ | the identity [Eq. 38.7.5](#eq_mdl-score-velocity) |
-| $\mathbf{v}$-prediction $\hat{\mathbf{v}}$ | $\mathbb{E}[\alpha_t \boldsymbol{\epsilon} - \sigma_t \mathbf{x}_0 \mid \mathbf{x}_t = \mathbf{x}]$ | $-\tfrac{\sigma_t}{\alpha_t}\, \mathbf{x} - \sigma_t\, \tfrac{\alpha_t^2 + \sigma_t^2}{\alpha_t}\, \mathbf{s}$ |
+| $\mathbf{v}$-prediction $\hat{\mathbf{v}}$ | $\mathbb{E}[\alpha_t \boldsymbol{\epsilon} - \sigma_t \mathbf{x}_0 \mid \mathbf{x}_t = \mathbf{x}]$ | $-\tfrac{\sigma_t}{\alpha_t}\\, \mathbf{x} - \sigma_t\\, \tfrac{\alpha_t^2 + \sigma_t^2}{\alpha_t}\\, \mathbf{s}$ |
 
 Each row is a $t$-dependent affine function of the same posterior mean, so a
 network trained on any row defines all of them. Which row is easiest to learn
@@ -615,14 +615,14 @@ $a = 2$: the two modes of the chapter's running mixture with their width
 removed. The noise is $\epsilon \sim \mathcal{N}(0, 1)$, drawn
 independently of $x_0$. We take the Gaussian path with $\alpha_t = 1 - t$
 and $\sigma_t = t$, which joins each data point to its noise point by a
-straight line at constant speed: $x_t = (1 - t)\, x_0 + t\, \epsilon$, with
+straight line at constant speed: $x_t = (1 - t)\\, x_0 + t\\, \epsilon$, with
 velocity $\dot{x}_t = \epsilon - x_0$.
 
 Take the data point as the conditioning variable, $\mathbf{z} = x_0$. Given
-$x_0$, the position $x_t$ is $\mathcal{N}((1 - t)\, x_0, t^2)$, a positive
-density for $t > 0$, so the marginal-velocity proposition applies.
+$x_0$, the position $x_t$ is $\mathcal{N}((1 - t)\\, x_0, t^2)$, a positive
+density for $t \gt  0$, so the marginal-velocity proposition applies.
 Eliminating
-$\epsilon = (x - (1 - t)\, x_0)/t$ expresses the velocity as a function of
+$\epsilon = (x - (1 - t)\\, x_0)/t$ expresses the velocity as a function of
 the current position, $u_t(x \mid x_0) = (x - x_0)/t$. Run backward in time,
 the particle heads for its data point at the speed that arrives exactly at
 $t = 0$.
@@ -631,12 +631,12 @@ To average this velocity we need the posterior of $x_0$ at a point $x$. The
 posterior odds of $+a$ against $-a$ at $x$ are the ratio of the two Gaussian
 densities. In the exponent the terms $x^2$ and $(1 - t)^2 a^2$ cancel and
 only the cross term survives, so the odds are
-$\exp\big(2 (1 - t)\, a x / t^2\big)$ and the posterior mean is
-$\mathbb{E}[x_0 \mid x_t = x] = a \tanh\big((1 - t)\, a x / t^2\big)$. The
+$\exp\big(2 (1 - t)\\, a x / t^2\big)$ and the posterior mean is
+$\mathbb{E}[x_0 \mid x_t = x] = a \tanh\big((1 - t)\\, a x / t^2\big)$. The
 marginal velocity is therefore
 
 $$
-u_t(x) = \frac{x - a \tanh\!\big(\frac{(1 - t)\, a x}{t^2}\big)}{t}.
+u_t(x) = \frac{x - a \tanh\\!\big(\frac{(1 - t)\\, a x}{t^2}\big)}{t}.
 $$
 
 <p align="right">(38.7.6)</p>
@@ -659,10 +659,10 @@ Three properties can be read off [Eq. 38.7.6](#eq_mdl-two-point-velocity), and
 * **The origin first attracts, then repels.** As $t$ falls, a sampler moves
   against $u_t$, so a positive slope at the origin pulls particles toward
   it and a negative slope pushes them away. The slope is
-  $\partial_x u_t(0) = \big(1 - (1 - t)\, a^2/t^2\big)/t$: $+0.56$ at
-  $t = 0.9$, zero at $t^* = 2\sqrt{2} - 2 \approx 0.83$ (the root of
-  $(1 - t)\, a^2 = t^2$), $-0.31$ at $t = 0.8$ and $-14$ at $t = 0.5$.
-  Particles near $0$ drift toward $0$ until $t$ falls to $t^*$ and leave for
+  $\partial_x u_t(0) = \big(1 - (1 - t)\\, a^2/t^2\big)/t$: $+0.56$ at
+  $t = 0.9$, zero at $t^\ast = 2\sqrt{2} - 2 \approx 0.83$ (the root of
+  $(1 - t)\\, a^2 = t^2$), $-0.31$ at $t = 0.8$ and $-14$ at $t = 0.5$.
+  Particles near $0$ drift toward $0$ until $t$ falls to $t^\ast$ and leave for
   a mode only later, so the flow chooses a mode late. Far from the origin the
   $\tanh$ saturates and $u_t \approx (x \mp a)/t$, the conditional velocity
   itself.
@@ -670,15 +670,15 @@ Three properties can be read off [Eq. 38.7.6](#eq_mdl-two-point-velocity), and
   mean square $a^2 + 1 = 5$. Of this,
   $C = \mathbb{E}_t \mathbb{E}_x \textrm{Var}(x_0 \mid x_t)/t^2 \approx 2.0$
   is floor, with
-  $\textrm{Var}(x_0 \mid x_t = x) = a^2 \mathrm{sech}^2\big((1 - t)\, a x/t^2\big)$,
+  $\textrm{Var}(x_0 \mid x_t = x) = a^2 \mathrm{sech}^2\big((1 - t)\\, a x/t^2\big)$,
   and the remaining $3.0$ is the mean square of the marginal velocity.
-  Nearly all of $C$ comes from $t > 0.5$, where the two blobs overlap and a
+  Nearly all of $C$ comes from $t \gt  0.5$, where the two blobs overlap and a
   position does not tell which point its particle is bound for. Below
   $t = 0.4$ it does, and only about a thousandth of the floor is collected
   there, although the conditional velocity $(x - x_0)/t$ grows without bound
   (Exercise [Late decisions](#ex_mdl-flow-matching-transport-late-decisions)).
 
-![Two data points at $\pm 2$ and standard Gaussian noise with independent pairing; sampling runs from the noise at $t=1$ (right) to the data at $t=0$ (left). (a) Trajectories of the exact marginal flow over the one-standard-deviation bands of the two conditional blobs: until $t$ falls to $t^*=0.83$ every trajectory moves toward $0$, and those that start near $0$ leave for a mode only below $t\approx 0.6$. (b) The velocity $u_t(x)$ is $x$ at $t=1$, its slope at the origin turns negative and steep as $t$ falls, and it tends to $(x\mp 2)/t$ away from the origin.](img/mdl-dyn-two-point-flow.svg)
+![Two data points at $\pm 2$ and standard Gaussian noise with independent pairing; sampling runs from the noise at $t=1$ (right) to the data at $t=0$ (left). (a) Trajectories of the exact marginal flow over the one-standard-deviation bands of the two conditional blobs: until $t$ falls to $t^\ast=0.83$ every trajectory moves toward $0$, and those that start near $0$ leave for a mode only below $t\approx 0.6$. (b) The velocity $u_t(x)$ is $x$ at $t=1$, its slope at the origin turns negative and steep as $t$ falls, and it tends to $(x\mp 2)/t$ away from the origin.](img/mdl-dyn-two-point-flow.svg)
 
 <a id="fig_mdl-dyn-two-point-flow" name="fig_mdl-dyn-two-point-flow"></a>
 
@@ -738,7 +738,7 @@ $\boldsymbol{\epsilon}$, drawn independently, and joins them by a straight
 line traversed at constant speed:
 
 $$
-\mathbf{x}_t = (1 - t)\, \mathbf{x}_0 + t\, \boldsymbol{\epsilon},
+\mathbf{x}_t = (1 - t)\\, \mathbf{x}_0 + t\\, \boldsymbol{\epsilon},
 \qquad
 \mathbf{u}_t(\mathbf{x}_t \mid \mathbf{z}) = \dot{\mathbf{x}}_t = \boldsymbol{\epsilon} - \mathbf{x}_0,
 \qquad \mathbf{z} = (\mathbf{x}_0, \boldsymbol{\epsilon}).
@@ -756,8 +756,8 @@ $$
 \begin{aligned}
 \mathcal{L}_{\mathrm{RF}}(\boldsymbol{\theta})
 &= \mathbb{E}_{t,\ \mathbf{x}_0 \sim p_0,\ \boldsymbol{\epsilon} \sim p_1} \\
-&\quad \left[\, \left\| \mathbf{u}_{\boldsymbol{\theta}}\big( (1 - t) \mathbf{x}_0 + t \boldsymbol{\epsilon},\ t \big)
-- (\boldsymbol{\epsilon} - \mathbf{x}_0) \right\|^2 \right].
+&\quad \left[\\, \left\\| \mathbf{u}_{\boldsymbol{\theta}}\big( (1 - t) \mathbf{x}_0 + t \boldsymbol{\epsilon},\ t \big)
+- (\boldsymbol{\epsilon} - \mathbf{x}_0) \right\\|^2 \right].
 \end{aligned}
 $$
 
@@ -777,7 +777,7 @@ marginal-velocity proposition would apply. Conditioning on the pair is what
 lets us change the pairing later, but given the pair, a point sliding along
 a line has no density, so the proposition does not apply as stated. Its
 conclusion still holds, by the same computation applied to the expectation
-$\mathbb{E}\,\varphi(\mathbf{x}_t)$ of a smooth test function $\varphi$
+$\mathbb{E}\\,\varphi(\mathbf{x}_t)$ of a smooth test function $\varphi$
 (Exercise [Reflow preserves marginals and can stall](#ex_mdl-flow-matching-transport-reflow-fixed-points)).
 
 Why does the flow bend? Two segments that cross at $(\mathbf{x}, t)$ feed
@@ -810,7 +810,7 @@ the **squared energy distance** (Szekely & Rizzo, 2013) between laws $P$
 and $Q$ with finite first moments,
 
 $$
-\mathcal{E}^2(P, Q) = 2\, \mathbb{E}\|X - Y\| - \mathbb{E}\|X - X'\| - \mathbb{E}\|Y - Y'\|,
+\mathcal{E}^2(P, Q) = 2\\, \mathbb{E}\\|X - Y\\| - \mathbb{E}\\|X - X'\\| - \mathbb{E}\\|Y - Y'\\|,
 $$
 
 where $X, X' \sim P$ and $Y, Y' \sim Q$ are independent. It compares the
@@ -908,7 +908,7 @@ $\boldsymbol{\epsilon} - \mathbf{x}_0$ given $\mathbf{x}_t$, averaged over
 $t$. Can we know it before we train? For a finite data set we can, without
 any network. Given $\mathbf{x}_t$, the posterior of $\mathbf{x}_0$ puts on
 each training point $\mathbf{x}_0'$ a weight proportional to
-$\exp\big(-\|\mathbf{x}_t - (1 - t)\, \mathbf{x}_0'\|^2 / 2t^2\big)$. The
+$\exp\big(-\\|\mathbf{x}_t - (1 - t)\\, \mathbf{x}_0'\\|^2 / 2t^2\big)$. The
 target is $\boldsymbol{\epsilon} - \mathbf{x}_0 = (\mathbf{x}_t - \mathbf{x}_0)/t$,
 so its conditional variance is the posterior variance of $\mathbf{x}_0$
 divided by $t^2$. The function `pairing_floor` averages this quantity over
@@ -1056,7 +1056,7 @@ called **reflow** (Liu et al., 2022).
 Does re-pairing do any harm? It could spoil the endpoint laws, or pair
 points that lie farther apart than before. It does neither. How far a
 pairing moves its points is measured by its *transport cost*
-$\mathbb{E}\, c(\mathbf{x}_1 - \mathbf{x}_0)$, the mean over the pairs of a
+$\mathbb{E}\\, c(\mathbf{x}_1 - \mathbf{x}_0)$, the mean over the pairs of a
 convex function $c$ of the displacement, such as its squared length. In the
 statement capitals denote random paths: $\mathbf{X}_t$ is the straight
 segment of a pair, and $\mathbf{Z}_t$ the trajectory of the flow that starts
@@ -1067,14 +1067,14 @@ from the same noise point.
 let $\mathbf{u}_t$ be the marginal velocity of this straight path, and let
 $\mathbf{Z}_t$ solve $\dot{\mathbf{Z}}_t = \mathbf{u}_t(\mathbf{Z}_t)$ backward in time from the noise end,
 $\mathbf{Z}_1 = \mathbf{X}_1$. Assume that
-$\mathbf{X}_t$ has a positive density for every $t > 0$ and that $\mathbf{u}_t$ is
+$\mathbf{X}_t$ has a positive density for every $t \gt  0$ and that $\mathbf{u}_t$ is
 continuously differentiable and Lipschitz in $\mathbf{x}$ with a constant
 independent of $t$, so that this flow exists. Then
 (i) $\mathbf{Z}_t$ has the law of $\mathbf{X}_t$ for every $t$, in particular $\mathbf{Z}_0 \sim p_0$;
 (ii) for every convex function $c$,*
 
 $$
-\mathbb{E}\, c(\mathbf{Z}_1 - \mathbf{Z}_0) \;\le\; \mathbb{E}\, c(\mathbf{X}_1 - \mathbf{X}_0).
+\mathbb{E}\\, c(\mathbf{Z}_1 - \mathbf{Z}_0) \\;\le\\; \mathbb{E}\\, c(\mathbf{X}_1 - \mathbf{X}_0).
 $$
 
 <p align="right">(38.7.9)</p>
@@ -1097,11 +1097,11 @@ inequality twice:
 
 $$
 \begin{aligned}
-\mathbb{E}\, c(\mathbf{Z}_1 - \mathbf{Z}_0)
-&= \mathbb{E}\, c\Big(\int_0^1 \mathbf{u}_t(\mathbf{Z}_t)\, dt\Big)
-\le \int_0^1 \mathbb{E}\, c\big(\mathbf{u}_t(\mathbf{Z}_t)\big)\, dt \\
-&= \int_0^1 \mathbb{E}\, c\big(\mathbb{E}[\mathbf{X}_1 - \mathbf{X}_0 \mid \mathbf{X}_t]\big)\, dt
-\le \mathbb{E}\, c(\mathbf{X}_1 - \mathbf{X}_0).
+\mathbb{E}\\, c(\mathbf{Z}_1 - \mathbf{Z}_0)
+&= \mathbb{E}\\, c\Big(\int_0^1 \mathbf{u}_t(\mathbf{Z}_t)\\, dt\Big)
+\le \int_0^1 \mathbb{E}\\, c\big(\mathbf{u}_t(\mathbf{Z}_t)\big)\\, dt \\
+&= \int_0^1 \mathbb{E}\\, c\big(\mathbb{E}[\mathbf{X}_1 - \mathbf{X}_0 \mid \mathbf{X}_t]\big)\\, dt
+\le \mathbb{E}\\, c(\mathbf{X}_1 - \mathbf{X}_0).
 \end{aligned}
 $$
 
@@ -1110,20 +1110,20 @@ equality uses (i) to replace $\mathbf{Z}_t$ by $\mathbf{X}_t$ and then the defin
 marginal velocity. The last inequality is the conditional Jensen inequality.
 $\blacksquare$
 
-With $c = \|\cdot\|^2$ the last step loses exactly the conditional variance,
+With $c = \\|\cdot\\|^2$ the last step loses exactly the conditional variance,
 so the cost falls at least by the floor of the old pairing:
-$\mathbb{E}\|\mathbf{Z}_1 - \mathbf{Z}_0\|^2 \le \mathbb{E}\|\mathbf{X}_1 - \mathbf{X}_0\|^2 - C$.
+$\mathbb{E}\\|\mathbf{Z}_1 - \mathbf{Z}_0\\|^2 \le \mathbb{E}\\|\mathbf{X}_1 - \mathbf{X}_0\\|^2 - C$.
 The floor $C$, a nuisance in training, is the saving that one round of
 reflow guarantees. Where no segments cross, the floor is zero and re-pairing
 has nothing to gain.
 
 The hypotheses are stronger than our examples allow. For the two points, and
 for any finite training set paired independently with Gaussian noise, the
-marginal field is Lipschitz on $[\delta, 1]$ for each $\delta > 0$ but not
+marginal field is Lipschitz on $[\delta, 1]$ for each $\delta \gt  0$ but not
 up to $t = 0$: the slope $-14$ of the two-point field at $t = 0.5$ grows
 without bound as $t \to 0$. The proof then covers the flow down to time
 $\delta$ only: it gives (i) for $t \ge \delta$, and (ii) in the form
-$\mathbb{E}\, c\big((\mathbf{Z}_1 - \mathbf{Z}_\delta)/(1 - \delta)\big) \le \mathbb{E}\, c(\mathbf{X}_1 - \mathbf{X}_0)$.
+$\mathbb{E}\\, c\big((\mathbf{Z}_1 - \mathbf{Z}_\delta)/(1 - \delta)\big) \le \mathbb{E}\\, c(\mathbf{X}_1 - \mathbf{X}_0)$.
 The limit $\delta \to 0$ we do not prove, and in this sense the examples
 that follow go beyond the proposition.
 
@@ -1227,7 +1227,7 @@ cheapest plan under squared distance,
 
 $$
 W_2^2(p_0, p_1) = \min_{\pi \in \Pi(p_0, p_1)}\ \mathbb{E}_{(\mathbf{x}_0, \mathbf{x}_1) \sim \pi}
-\left[\, \| \mathbf{x}_1 - \mathbf{x}_0 \|^2 \right],
+\left[\\, \\| \mathbf{x}_1 - \mathbf{x}_0 \\|^2 \right],
 $$
 
 <p align="right">(38.7.10)</p>
@@ -1249,7 +1249,7 @@ a convex function of one variable never decreases, so the optimal map keeps
 the points in order.
 
 The smallest case is a Gaussian in one dimension, with data
-$\mathcal{N}(m, s^2)$, $s > 0$, and noise $\mathcal{N}(0, 1)$. The sorted
+$\mathcal{N}(m, s^2)$, $s \gt  0$, and noise $\mathcal{N}(0, 1)$. The sorted
 pairing sends each quantile to the same quantile, $x_0 = m + s\epsilon$, and
 costs $\mathbb{E}(m + s\epsilon - \epsilon)^2 = m^2 + (s - 1)^2$. The
 independent pairing costs $\mathbb{E}(\epsilon - x_0)^2 = m^2 + 1 + s^2$. In
@@ -1281,10 +1281,10 @@ round of reflow therefore reaches optimal transport
 In two dimensions, freedom from crossings is not enough. Rotate a standard
 Gaussian cloud about the origin by a quarter turn in unit time, with the
 field that assigns to the point $(\xi_1, \xi_2)$ the velocity
-$\tfrac{\pi}{2}\, (-\xi_2, \xi_1)$. No two
+$\tfrac{\pi}{2}\\, (-\xi_2, \xi_1)$. No two
 trajectories cross, and the cloud ends where it started, so
 $W_2^2(p_0, p_1) = 0$. Yet every particle moves, at speed
-$\tfrac{\pi}{2}\|\mathbf{x}\|$. It is a carousel: everyone travels, and the
+$\tfrac{\pi}{2}\\|\mathbf{x}\\|$. It is a carousel: everyone travels, and the
 crowd as a whole goes nowhere (panel (c) of
 [Figure: Three ways to move a Gaussian](#fig_mdl-dyn-couplings-energy)).
 
@@ -1293,7 +1293,7 @@ quarter turn $\mathbf{R}\mathbf{x}_0$ and join the two by a segment. The
 segments $\big((1 - t)\mathbf{I} + t\mathbf{R}\big)\mathbf{x}_0$ never cross,
 because that matrix is invertible for every $t$, and each is traversed at
 constant speed. So $C = 0$ and reflow leaves the pairing unchanged, yet it
-costs $\mathbb{E}\|\mathbf{R}\mathbf{x}_0 - \mathbf{x}_0\|^2 = 4$ against
+costs $\mathbb{E}\\|\mathbf{R}\mathbf{x}_0 - \mathbf{x}_0\\|^2 = 4$ against
 $W_2^2 = 0$. On a line, crossings are the only way to waste motion. In the
 plane a pairing can be straight, crossing-free and still wrong. Brenier's
 theorem says what this one lacks. An optimal map is the gradient of a convex
@@ -1310,17 +1310,17 @@ to $\mathbf{x}_0$ in unit time along some path $\mathbf{x}_t$. By Jensen's
 inequality for the time average,
 
 $$
-\int_0^1 \|\dot{\mathbf{x}}_t\|^2\, dt
-\;\ge\; \Big\| \int_0^1 \dot{\mathbf{x}}_t\, dt \Big\|^2
-= \|\mathbf{x}_1 - \mathbf{x}_0\|^2,
+\int_0^1 \\|\dot{\mathbf{x}}_t\\|^2\\, dt
+\\;\ge\\; \Big\\| \int_0^1 \dot{\mathbf{x}}_t\\, dt \Big\\|^2
+= \\|\mathbf{x}_1 - \mathbf{x}_0\\|^2,
 $$
 
 with equality only if the velocity is constant. The integral of the squared
 speed is smallest on the straight line at constant speed, and it charges for
 every detour and every change of pace. Its mean over the particles is the
 **kinetic energy** of a flow,
-$\int_0^1 \mathbb{E}\|\mathbf{u}_t(\mathbf{x}_t)\|^2\, dt$. The carousel has
-kinetic energy $(\pi/2)^2\, \mathbb{E}\|\mathbf{x}\|^2 = \pi^2/2 \approx 4.9$,
+$\int_0^1 \mathbb{E}\\|\mathbf{u}_t(\mathbf{x}_t)\\|^2\\, dt$. The carousel has
+kinetic energy $(\pi/2)^2\\, \mathbb{E}\\|\mathbf{x}\\|^2 = \pi^2/2 \approx 4.9$,
 all of it wasted.
 
 Kinetic energy also ranks flows with the same endpoints. Take three flows
@@ -1330,7 +1330,7 @@ independent pairing, and the cosine path of
 [Score, Noise, and Velocity](#sec_mdl-score-velocity-dictionary). Which is cheapest, and does a
 flow assembled from straight segments beat one that is not? All three have
 Gaussian marginals $\mathcal{N}(0, s_t^2)$, so their velocity is
-$(\dot{s}_t/s_t)\, x$ and the kinetic energy is $\int_0^1 \dot{s}_t^2\, dt$
+$(\dot{s}_t/s_t)\\, x$ and the kinetic energy is $\int_0^1 \dot{s}_t^2\\, dt$
 (Exercise [Kinetic energy of Gaussian paths](#ex_mdl-flow-matching-transport-kinetic-energy)). The cell
 first checks the two pairing costs, $5$ and $1$, by sorting samples.
 
@@ -1383,7 +1383,7 @@ pairs,* (Benamou & Brenier, 2000)
 
 $$
 W_2^2(p_0, p_1)
-= \min_{(p_t, \mathbf{u}_t)}\ \int_0^1 \int \| \mathbf{u}_t(\mathbf{x}) \|^2\, p_t(\mathbf{x})\, d\mathbf{x}\, dt .
+= \min_{(p_t, \mathbf{u}_t)}\ \int_0^1 \int \\| \mathbf{u}_t(\mathbf{x}) \\|^2\\, p_t(\mathbf{x})\\, d\mathbf{x}\\, dt .
 $$
 
 <p align="right">(38.7.12)</p>
@@ -1413,10 +1413,10 @@ Jensen's inequality for the time average bounds it by the kinetic energy:
 $$
 \begin{aligned}
 W_2^2(p_0, p_1)
-&\le \mathbb{E} \left\| \mathbf{Z}_1 - \mathbf{Z}_0 \right\|^2
-= \mathbb{E} \left\| \int_0^1 \mathbf{u}_t(\mathbf{Z}_t)\, dt \right\|^2 \\
-&\le \int_0^1 \mathbb{E} \left\| \mathbf{u}_t(\mathbf{Z}_t) \right\|^2 dt
-= \int_0^1\!\! \int \|\mathbf{u}_t\|^2\, p_t\, d\mathbf{x}\, dt .
+&\le \mathbb{E} \left\\| \mathbf{Z}_1 - \mathbf{Z}_0 \right\\|^2
+= \mathbb{E} \left\\| \int_0^1 \mathbf{u}_t(\mathbf{Z}_t)\\, dt \right\\|^2 \\
+&\le \int_0^1 \mathbb{E} \left\\| \mathbf{u}_t(\mathbf{Z}_t) \right\\|^2 dt
+= \int_0^1\\!\\! \int \\|\mathbf{u}_t\\|^2\\, p_t\\, d\mathbf{x}\\, dt .
 \end{aligned}
 $$
 
@@ -1429,8 +1429,8 @@ the continuity equation with the right endpoints, and by the conditional
 Jensen inequality its kinetic energy is
 
 $$
-\int_0^1 \mathbb{E}\big\|\mathbb{E}[\mathbf{X}_1 - \mathbf{X}_0 \mid \mathbf{X}_t]\big\|^2\, dt
-\le \mathbb{E}\|\mathbf{X}_1 - \mathbf{X}_0\|^2 = W_2^2(p_0, p_1).
+\int_0^1 \mathbb{E}\big\\|\mathbb{E}[\mathbf{X}_1 - \mathbf{X}_0 \mid \mathbf{X}_t]\big\\|^2\\, dt
+\le \mathbb{E}\\|\mathbf{X}_1 - \mathbf{X}_0\\|^2 = W_2^2(p_0, p_1).
 $$
 
 The two bounds meet. $\blacksquare$
@@ -1655,10 +1655,10 @@ data.
        $\cos \tfrac{\pi t}{2}$ and $\sin \tfrac{\pi t}{2}$, both with
        independent endpoints and $p_1 = \mathcal{N}(\mathbf{0}, \mathbf{I})$.
     1. For $p_1 = \mathcal{N}(\mathbf{0}, \mathbf{I})$, independent
-       endpoints, and $c_t > 0$, show that the interpolant has the same
+       endpoints, and $c_t \gt  0$, show that the interpolant has the same
        marginal velocity as the interpolant with $c \equiv 0$ and
        $\sqrt{b_t^2 + c_t^2}$ in place of $b_t$.
-    1. For $c_t > 0$, show that
+    1. For $c_t \gt  0$, show that
        $\nabla \log p_t(\mathbf{x}) = -\mathbb{E}[\mathbf{w} \mid \mathbf{x}_t = \mathbf{x}] / c_t$.
        What does interior noise provide when $p_1$ is an arbitrary
        distribution rather than a Gaussian?
@@ -1667,13 +1667,13 @@ data.
     1. Give the point $+a$ the weight $w$ and the point $-a$ the weight
        $1 - w$. Repeat the derivation of [Eq. 38.7.6](#eq_mdl-two-point-velocity)
        and show that the posterior mean becomes
-       $a \tanh\big((1 - t)\, a x/t^2 + \tfrac12 \log\tfrac{w}{1 - w}\big)$.
+       $a \tanh\big((1 - t)\\, a x/t^2 + \tfrac12 \log\tfrac{w}{1 - w}\big)$.
        Where does one Euler step from $t = 1$ to $t = 0$ land now?
     1. For equal weights, show that
-       $\partial_x u_t(0) = \big(1 - (1 - t)\, a^2/t^2\big)/t$
+       $\partial_x u_t(0) = \big(1 - (1 - t)\\, a^2/t^2\big)/t$
        and that, as $t$ falls, the origin turns from attracting to repelling
-       at $t^* = \tfrac12\big(\sqrt{a^4 + 4a^2} - a^2\big)$, which is
-       $2\sqrt{2} - 2 \approx 0.83$ for $a = 2$. How does $t^*$ behave as
+       at $t^\ast = \tfrac12\big(\sqrt{a^4 + 4a^2} - a^2\big)$, which is
+       $2\sqrt{2} - 2 \approx 0.83$ for $a = 2$. How does $t^\ast$ behave as
        $a \to \infty$ and as $a \to 0$? Interpret both limits.
     1. Show that away from the origin the slope $\partial_x u_t$ tends to
        $1/t$, and that an Euler step from $t = h$ down to $t = 0$ lands
@@ -1682,7 +1682,7 @@ data.
        times?
     1. The floor is
        $C = \mathbb{E}_t \mathbb{E}_x \textrm{Var}(x_0 \mid x_t)/t^2$ with
-       $\textrm{Var}(x_0 \mid x_t = x) = a^2 \mathrm{sech}^2\big((1 - t)\, a x/t^2\big)$.
+       $\textrm{Var}(x_0 \mid x_t = x) = a^2 \mathrm{sech}^2\big((1 - t)\\, a x/t^2\big)$.
        Show that $C \le a^2 + 1$. Then explain why the times near $t = 0$
        contribute almost nothing to $C$ although the conditional velocity
        $(x - x_0)/t$ is unbounded there. Use the fact that the density of
@@ -1690,8 +1690,8 @@ data.
 
 1. <a id="ex_mdl-flow-matching-transport-kinetic-energy" name="ex_mdl-flow-matching-transport-kinetic-energy"></a>**Kinetic energy of Gaussian paths.**
     1. Show that if $p_t = \mathcal{N}(0, s_t^2)$ in one dimension, the
-       velocity $u_t(x) = (\dot{s}_t/s_t)\, x$ satisfies the continuity
-       equation, and that its kinetic energy is $\int_0^1 \dot{s}_t^2\, dt$.
+       velocity $u_t(x) = (\dot{s}_t/s_t)\\, x$ satisfies the continuity
+       equation, and that its kinetic energy is $\int_0^1 \dot{s}_t^2\\, dt$.
        Why does a Gaussian cloud need no other velocity?
     1. For data $\mathcal{N}(0, 4)$ and noise $\mathcal{N}(0, 1)$, write
        down $s_t$ for the three flows of the cell: the straight flow of the
@@ -1714,7 +1714,7 @@ data.
     1. Show that its cost is $a^2 - 2a\sqrt{2/\pi} + 1$, about $1.81$ for
        $a = 2$, against $a^2 + 1 = 5$ for the independent pairing, and
        explain why this cost is $W_2^2$.
-    1. Show that the reflowed segments $(1 - t)\, a \mathrm{sign}(\epsilon) + t\, \epsilon$
+    1. Show that the reflowed segments $(1 - t)\\, a \mathrm{sign}(\epsilon) + t\\, \epsilon$
        never cross, so that the floor of the second round is $C = 0$, and
        write down its field. Is one Euler step of it exact?
     1. Integrate the closed-form field with RK4 from $20{,}000$ Gaussian
@@ -1724,8 +1724,8 @@ data.
     1. The floor of the independent pairing is $C \approx 2.03$ for $a = 2$.
        Compute it by quadrature from the formula in part (d) of Exercise
        [Late decisions](#ex_mdl-flow-matching-transport-late-decisions), and find the
-       time above which $99\%$ of it is collected. Check the bound
-       $\mathbb{E}\|\mathbf{Z}_1 - \mathbf{Z}_0\|^2 \le \mathbb{E}\|\mathbf{X}_1 - \mathbf{X}_0\|^2 - C$ of the
+       time above which $99\\%$ of it is collected. Check the bound
+       $\mathbb{E}\\|\mathbf{Z}_1 - \mathbf{Z}_0\\|^2 \le \mathbb{E}\\|\mathbf{X}_1 - \mathbf{X}_0\\|^2 - C$ of the
        reflow proposition. How much slack does it leave here?
 
 1. <a id="ex_mdl-flow-matching-transport-minibatch-ot" name="ex_mdl-flow-matching-transport-minibatch-ot"></a>[code] **Minibatch optimal-transport pairing.** Replace
@@ -1780,11 +1780,11 @@ data.
     1. Prove part (i) of the reflow proposition in detail for the straight
        path, whose conditional laws are point masses. For a smooth test
        function $\varphi$ with compact support, show that
-       $\frac{d}{dt}\mathbb{E}\,\varphi(\mathbf{X}_t) = \mathbb{E}\big[\nabla\varphi(\mathbf{X}_t) \cdot \mathbf{u}_t(\mathbf{X}_t)\big]$,
+       $\frac{d}{dt}\mathbb{E}\\,\varphi(\mathbf{X}_t) = \mathbb{E}\big[\nabla\varphi(\mathbf{X}_t) \cdot \mathbf{u}_t(\mathbf{X}_t)\big]$,
        which is the continuity equation in weak form. Where is the tower
        property used, and where the Lipschitz hypothesis?
     1. Let $\pi_k$ be the pairing after $k$ rounds. Show that
-       $\mathbb{E}_{\pi_k}\|\mathbf{x}_1 - \mathbf{x}_0\|^2$ is non-increasing
+       $\mathbb{E}_{\pi_k}\\|\mathbf{x}_1 - \mathbf{x}_0\\|^2$ is non-increasing
        and bounded below by $W_2^2$, hence convergent.
     1. Show that if a round changes nothing, $\pi_{k+1} = \pi_k$, then $C = 0$
        for $\pi_k$. Identify the fixed point in one dimension.
@@ -1793,9 +1793,9 @@ data.
        rotation. Show that the segments
        $\big((1 - t)\mathbf{I} + t\mathbf{R}\big)\mathbf{x}_0$ never cross
        (the matrix is invertible for every $t$, because its eigenvalues are
-       $(1 - t) \pm \mathrm{i}\, t$), so that $C = 0$ and reflow changes
+       $(1 - t) \pm \mathrm{i}\\, t$), so that $C = 0$ and reflow changes
        nothing, while the cost is
-       $\mathbb{E}\|\mathbf{R}\mathbf{x}_0 - \mathbf{x}_0\|^2 = 4$ against
+       $\mathbb{E}\\|\mathbf{R}\mathbf{x}_0 - \mathbf{x}_0\\|^2 = 4$ against
        $W_2^2 = 0$. For which matrices $\mathbf{A}$ is the linear map
        $\mathbf{x} \mapsto \mathbf{A}\mathbf{x}$ the gradient of a convex
        function, and hence an optimal pairing of
@@ -1804,9 +1804,9 @@ data.
 1. <a id="ex_mdl-flow-matching-transport-stochastic-sampler" name="ex_mdl-flow-matching-transport-stochastic-sampler"></a>[code] **A stochastic sampler for a flow-matching model.** ●
     1. On the straight path $\alpha_t = 1 - t$, $\sigma_t = t$, invert
        [Eq. 38.7.5](#eq_mdl-score-velocity) to get
-       $\nabla \log p_t(\mathbf{x}) = -\big(\mathbf{x} + (1 - t)\, \mathbf{u}_t(\mathbf{x})\big)/t$.
+       $\nabla \log p_t(\mathbf{x}) = -\big(\mathbf{x} + (1 - t)\\, \mathbf{u}_t(\mathbf{x})\big)/t$.
     1. Show that for every $g \ge 0$ the SDE
-       $d\mathbf{X} = \big[\mathbf{u}_t(\mathbf{X}) - \tfrac12 g^2 \nabla \log p_t(\mathbf{X})\big] dt + g\, d\bar{\mathbf{W}}$,
+       $d\mathbf{X} = \big[\mathbf{u}_t(\mathbf{X}) - \tfrac12 g^2 \nabla \log p_t(\mathbf{X})\big] dt + g\\, d\bar{\mathbf{W}}$,
        integrated from $t = 1$ down to $t = 0$ with a Brownian motion
        $\bar{\mathbf{W}}$ that runs backward in time, has the marginals
        $p_t$. Substitute $\tau = 1 - t$, write the Fokker–Planck equation in
@@ -1814,7 +1814,7 @@ data.
        the score term enter with a minus sign here? A trained velocity field
        therefore defines a family of stochastic samplers.
     1. Implement the sampler with Euler–Maruyama for the trained two-moons
-       field, with $g \in \{0, \tfrac12, 1\}$ and $K \in \{8, 32, 128\}$
+       field, with $g \in \\{0, \tfrac12, 1\\}$ and $K \in \\{8, 32, 128\\}$
        steps. Evaluate the score at $t = 1, 1 - 1/K, \ldots, 1/K$ only,
        because it is singular at $t = 0$, and report the squared energy
        distance of each run. Which $g$

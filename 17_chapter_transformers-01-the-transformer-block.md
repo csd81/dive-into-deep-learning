@@ -34,8 +34,8 @@ In the **pre-norm** arrangement used by modern Transformers ([Figure: The transf
 
 $$
 \begin{aligned}
-\mathbf{H} &= \mathbf{X} + \textrm{Attn}\!\bigl(\textrm{Norm}(\mathbf{X})\bigr), \\
-\mathbf{Y} &= \mathbf{H} + \textrm{FFN}\!\bigl(\textrm{Norm}(\mathbf{H})\bigr).
+\mathbf{H} &= \mathbf{X} + \textrm{Attn}\\!\bigl(\textrm{Norm}(\mathbf{X})\bigr), \\
+\mathbf{Y} &= \mathbf{H} + \textrm{FFN}\\!\bigl(\textrm{Norm}(\mathbf{H})\bigr).
 \end{aligned}
 $$
 
@@ -55,8 +55,8 @@ The original 2017 Transformer (Vaswani et al., 2017) and BERT (Devlin et al., 20
 
 $$
 \begin{aligned}
-\mathbf{H} &= \textrm{Norm}\!\bigl(\mathbf{X} + \textrm{Attn}(\mathbf{X})\bigr), \\
-\mathbf{Y} &= \textrm{Norm}\!\bigl(\mathbf{H} + \textrm{FFN}(\mathbf{H})\bigr).
+\mathbf{H} &= \textrm{Norm}\\!\bigl(\mathbf{X} + \textrm{Attn}(\mathbf{X})\bigr), \\
+\mathbf{Y} &= \textrm{Norm}\\!\bigl(\mathbf{H} + \textrm{FFN}(\mathbf{H})\bigr).
 \end{aligned}
 $$
 
@@ -94,11 +94,11 @@ class MiniBlock(nn.Module):
 
 #### Signal Propagation and Token Collapse at Initialization <a id="subsec_signal-propagation" name="subsec_signal-propagation"></a>
 
-Consider passing a batch of random unit-variance token vectors $\mathbf{X}^{(0)} \in \mathbb{R}^{B \times n \times d}$ through $L = 32$ freshly initialized blocks. The function `signal_stats` below draws every weight matrix of the stack afresh, with Xavier initialization as in the 2017 Transformer, or with $\mathcal{N}(0, \textrm{std}^2)$ entries if `std` is given. At each block $\ell \in \{1, \dots, L\}$, we track three quantities:
+Consider passing a batch of random unit-variance token vectors $\mathbf{X}^{(0)} \in \mathbb{R}^{B \times n \times d}$ through $L = 32$ freshly initialized blocks. The function `signal_stats` below draws every weight matrix of the stack afresh, with Xavier initialization as in the 2017 Transformer, or with $\mathcal{N}(0, \textrm{std}^2)$ entries if `std` is given. At each block $\ell \in \\{1, \dots, L\\}$, we track three quantities:
 
 1. **Stream standard deviation** across all entries of $\mathbf{X}^{(\ell)}$;
 2. **Token spread**, measured as the standard deviation across the $n$ sequence positions (which vanishes if all $n$ tokens collapse onto the same vector); and
-3. **Query gradient norm** $\|\partial \mathcal{L} / \partial W_q^{(\ell)}\|_F$ flowing back from a unit scalar loss at the top of the stack:
+3. **Query gradient norm** $\\|\partial \mathcal{L} / \partial W_q^{(\ell)}\\|_F$ flowing back from a unit scalar loss at the top of the stack:
 
 <a id="transformer-block-signal-propagation-at-initialization-1" name="transformer-block-signal-propagation-at-initialization-1"></a>
 
@@ -135,7 +135,7 @@ Why does post-norm lose token diversity across depth? Split each token into the 
 
 <a id="fig_mdl-transformers-token-collapse" name="fig_mdl-transformers-token-collapse"></a>
 
-Let $\rho = n\|\boldsymbol{\mu}\|^2 / \sum_i \|\boldsymbol{\delta}_i\|^2$ be the ratio of shared to token-specific energy. Each block multiplies $\rho$ by $1 + g^4$. The token spread, the fraction of the stream's norm that lies in the deviations, is $s = (1 + \rho)^{-1/2}$, and $n$ independent random tokens start at $\rho_0 = 1/(n-1)$. After $k$ blocks we thus expect
+Let $\rho = n\\|\boldsymbol{\mu}\\|^2 / \sum_i \\|\boldsymbol{\delta}_i\\|^2$ be the ratio of shared to token-specific energy. Each block multiplies $\rho$ by $1 + g^4$. The token spread, the fraction of the stream's norm that lies in the deviations, is $s = (1 + \rho)^{-1/2}$, and $n$ independent random tokens start at $\rho_0 = 1/(n-1)$. After $k$ blocks we thus expect
 
 $$
 s_k \approx \Bigl(1 + \frac{(1 + g^4)^k}{n - 1}\Bigr)^{-1/2}.
@@ -186,7 +186,7 @@ Under standard Xavier post-norm (`post-norm`), token spread collapses to nearly 
 
 #### Gradients at Initialization <a id="gradients-at-initialization" name="gradients-at-initialization"></a>
 
-Token collapse is a property of the forward pass, but it also decides which weights can learn. We plot the gradient norm $\|\partial \mathcal{L} / \partial W_q^{(\ell)}\|_F$ of the query projection across block index $\ell \in \{1, \dots, 32\}$:
+Token collapse is a property of the forward pass, but it also decides which weights can learn. We plot the gradient norm $\\|\partial \mathcal{L} / \partial W_q^{(\ell)}\\|_F$ of the query projection across block index $\ell \in \\{1, \dots, 32\\}$:
 
 <a id="transformer-block-signal-propagation-at-initialization-2" name="transformer-block-signal-propagation-at-initialization-2"></a>
 
@@ -239,7 +239,7 @@ for name, v in (('x', x), ('3x', 3 * x), ('x + 10', x + 10)):
 
 Pre-norm normalizes the input $\mathbf{X}$ entering the attention sublayer, but inside attention the queries $\mathbf{Q} = \textrm{Norm}(\mathbf{X})\mathbf{W}_q$ and keys $\mathbf{K} = \textrm{Norm}(\mathbf{X})\mathbf{W}_k$ are multiplied by learned projection matrices $\mathbf{W}_q, \mathbf{W}_k$. If the singular values of $\mathbf{W}_q$ and $\mathbf{W}_k$ grow during training, the scaled dot-product logits $\mathbf{q}_i^\top \mathbf{k}_j / \sqrt{d_h}$ grow quadratically with weight scale, pushing softmax into one-hot saturation where its gradients vanish (Henry et al., 2020; Dehghani et al., 2023).
 
-**QK-Norm** applies per-head `RMSNorm` of width $d_h$ to $\mathbf{Q}$ and $\mathbf{K}$ immediately before computing attention scores. By Cauchy--Schwarz, two vectors of unit RMS have dot product bounded by $d_h$, so the scaled logit $\mathbf{q}_i^\top \mathbf{k}_j / \sqrt{d_h}$ is bounded in magnitude by $\sqrt{d_h}$ (and has unit variance for random directions) regardless of how large $\|\mathbf{W}_q\|$ and $\|\mathbf{W}_k\|$ grow:
+**QK-Norm** applies per-head `RMSNorm` of width $d_h$ to $\mathbf{Q}$ and $\mathbf{K}$ immediately before computing attention scores. By Cauchy--Schwarz, two vectors of unit RMS have dot product bounded by $d_h$, so the scaled logit $\mathbf{q}_i^\top \mathbf{k}_j / \sqrt{d_h}$ is bounded in magnitude by $\sqrt{d_h}$ (and has unit variance for random directions) regardless of how large $\\|\mathbf{W}_q\\|$ and $\\|\mathbf{W}_k\\|$ grow:
 
 <a id="transformer-block-normalizing-queries-and-keys" name="transformer-block-normalizing-queries-and-keys"></a>
 
@@ -378,8 +378,8 @@ A **Transformer block** separates **token mixing** (multi-head attention across 
 ### Exercises <a id="exercises" name="exercises"></a>
 
 1. **Scale invariance of RMSNorm and its Jacobian.** Let $\mathbf{y} = \textrm{RMSNorm}(\mathbf{x})$ act as in [Eq. 11.1.4](#eq_rmsnorm) with $\epsilon = 0$ and $\boldsymbol{\gamma} = \mathbf{1}$.
-   1. Show that $\textrm{RMSNorm}(c\mathbf{x}) = \textrm{RMSNorm}(\mathbf{x})$ for every scalar $c > 0$.
-   2. Differentiate $\mathbf{y} = \sqrt{d}\, \mathbf{x} / \|\mathbf{x}\|_2$ to show that the Jacobian is $J(\mathbf{x}) = \frac{\sqrt{d}}{\|\mathbf{x}\|_2}\bigl(\mathbf{I} - \frac{\mathbf{x}\mathbf{x}^\top}{\|\mathbf{x}\|_2^2}\bigr)$, and verify that $J(\mathbf{x})\mathbf{x} = \mathbf{0}$. Why must any radial perturbation parallel to $\mathbf{x}$ lie in the null space of $J(\mathbf{x})$?
+   1. Show that $\textrm{RMSNorm}(c\mathbf{x}) = \textrm{RMSNorm}(\mathbf{x})$ for every scalar $c \gt  0$.
+   2. Differentiate $\mathbf{y} = \sqrt{d}\\, \mathbf{x} / \\|\mathbf{x}\\|_2$ to show that the Jacobian is $J(\mathbf{x}) = \frac{\sqrt{d}}{\\|\mathbf{x}\\|_2}\bigl(\mathbf{I} - \frac{\mathbf{x}\mathbf{x}^\top}{\\|\mathbf{x}\\|_2^2}\bigr)$, and verify that $J(\mathbf{x})\mathbf{x} = \mathbf{0}$. Why must any radial perturbation parallel to $\mathbf{x}$ lie in the null space of $J(\mathbf{x})$?
 
 2. **Unrolled residual stream and gradient identity path.** Number the $2L$ sublayers of an $L$-block pre-norm stack as $f_1, f_2, \dots, f_{2L}$, where odd indices are attention sublayers and even indices are FFN sublayers.
    1. Unroll [Eq. 11.1.1](#eq_preln-block) to express $\mathbf{X}^{(L)}$ explicitly as $\mathbf{X}^{(0)} + \sum_{m=1}^{2L} f_m(\textrm{Norm}(\mathbf{X}^{(m-1)/2}))$.
@@ -387,7 +387,7 @@ A **Transformer block** separates **token mixing** (multi-head attention across 
 
 3. **QK-Norm inside `TransformerBlock`.** Write an `attn_factory` that wraps `d2l.MultiHeadAttention` and applies an RMSNorm of width `d // h` to queries and keys per head before computing attention scores. Verify on a 16-block stack with projection weights multiplied by $4\times$ (or $16\times$) that attention entropy remains bounded away from zero.
 
-4. <a id="ex_transformer-block-stream-variance" name="ex_transformer-block-stream-variance"></a>**Stream variance budget across depth.** In the pre-norm arrangement, every sublayer adds an update to the residual stream. Modify `signal_stats` so that `W_o` and `W_2` are drawn with std $0.02/\sqrt{2L}$ and all other matrices with std $0.02$, and compare against all matrices at std $0.02$ for $L \in \{8, 16, 32, 64\}$. Verify that the final stream RMS grows with $L$ without the scaling but stays near a constant under the $1/\sqrt{2L}$ rule.
+4. <a id="ex_transformer-block-stream-variance" name="ex_transformer-block-stream-variance"></a>**Stream variance budget across depth.** In the pre-norm arrangement, every sublayer adds an update to the residual stream. Modify `signal_stats` so that `W_o` and `W_2` are drawn with std $0.02/\sqrt{2L}$ and all other matrices with std $0.02$, and compare against all matrices at std $0.02$ for $L \in \\{8, 16, 32, 64\\}$. Verify that the final stream RMS grows with $L$ without the scaling but stays near a constant under the $1/\sqrt{2L}$ rule.
 
 5. <a id="ex_transformer-block-ffn-width-rounding" name="ex_transformer-block-ffn-width-rounding"></a>**Rate of token collapse.** The prediction [Eq. 11.1.3](#eq_collapse-rate) has no factor for the FFN, on the argument that only the attention sublayer mixes across tokens while the FFN acts position-wise.
    1. Modify `MiniBlock` so that the attention sublayer is skipped ($\mathbf{H} = \textrm{Norm}(\mathbf{X})$) and only the post-norm FFN runs, and re-run `signal_stats(pre_norm=False)` (remove its gradient lines, since no attention weight is used any more). How much token spread is left after 32 blocks?
@@ -400,7 +400,7 @@ A **Transformer block** separates **token mixing** (multi-head attention across 
 
 A single `TransformerBlock` ([Section 11.1](#sec_transformer-block)) maps a sequence of $d$-dimensional token representations to a sequence of the same shape $(B, T, d)$. To turn a stack of causal Transformer blocks into an autoregressive **Generative Pre-trained Transformer (GPT)** (Radford et al., 2018; Radford et al., 2019; Brown, 2020), we wrap $L$ blocks between two boundary layers ([Figure: A GPT from bottom to top](#fig_gpt-stack)):
 
-1. **Input embedding:** A token embedding table $\mathbf{E} \in \mathbb{R}^{V \times d}$ maps discrete token IDs $x_1, \dots, x_T \in \{0, \dots, V-1\}$ to vectors in $\mathbb{R}^d$ (optionally adding learned absolute position embeddings $\mathbf{P} \in \mathbb{R}^{T_{\max} \times d}$ when rotary position embeddings are not used inside attention).
+1. **Input embedding:** A token embedding table $\mathbf{E} \in \mathbb{R}^{V \times d}$ maps discrete token IDs $x_1, \dots, x_T \in \\{0, \dots, V-1\\}$ to vectors in $\mathbb{R}^d$ (optionally adding learned absolute position embeddings $\mathbf{P} \in \mathbb{R}^{T_{\max} \times d}$ when rotary position embeddings are not used inside attention).
 2. **Final normalization and language-modeling head:** After $L$ causal `TransformerBlock` layers, a final normalization layer stabilizes the residual stream $\mathbf{H}^{(L)}$ and a linear head projects each position $t$ to next-token logits $\mathbf{Z} = \textrm{Norm}(\mathbf{H}^{(L)})\mathbf{E}^\top \in \mathbb{R}^{B \times T \times V}$, **tying** the output projection weights to the input embedding table $\mathbf{E}$ (Press & Wolf, 2017; Inan et al., 2017).
 
 <a id="gpt-a-gpt-from-scratch" name="gpt-a-gpt-from-scratch"></a>
@@ -595,7 +595,7 @@ print(f'{d2l.num_params(model) / 1e6:.2f}M parameters; loss before '
 
 #### The Training Recipe (`LMOptimizer`) <a id="the-training-recipe-lmoptimizer" name="the-training-recipe-lmoptimizer"></a>
 
-Modern LLM pretraining pairs **AdamW** ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam), using standard momentum parameters $\beta_1 = 0.9, \beta_2 = 0.999$ by default, or $\beta_2 = 0.95$ in large-batch runs) with **selective weight decay** (applying weight decay $\lambda = 0.1$ only to 2D linear projection matrices while exempting embeddings, biases, and 1D normalization scales), **linear warmup followed by cosine learning-rate decay** ([Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler)), and **global gradient-norm clipping** ($\|\nabla \mathcal{L}\|_2 \le 1.0$):
+Modern LLM pretraining pairs **AdamW** ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam), using standard momentum parameters $\beta_1 = 0.9, \beta_2 = 0.999$ by default, or $\beta_2 = 0.95$ in large-batch runs) with **selective weight decay** (applying weight decay $\lambda = 0.1$ only to 2D linear projection matrices while exempting embeddings, biases, and 1D normalization scales), **linear warmup followed by cosine learning-rate decay** ([Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler)), and **global gradient-norm clipping** ($\\|\nabla \mathcal{L}\\|_2 \le 1.0$):
 
 <a id="gpt-training-the-model-2" name="gpt-training-the-model-2"></a>
 
@@ -714,7 +714,7 @@ With 500 warmup steps the sublayer outputs stay smaller than the stream, and the
 
 #### Comparing Against a Matched Recurrent Baseline <a id="subsec_gpt-rnn-baseline" name="subsec_gpt-rnn-baseline"></a>
 
-How does our 6-block `GPT` compare against the recurrent language model (`d2l.RNNLM`, [An RNN Language Model from Scratch](13_chapter_recurrent-neural-networks.md#sec_rnn-scratch)) given the **same parameter count** ($d_{\textrm{rnn}} = 1920$, $\approx 4.7\textrm{M}$ parameters) and training steps? We sweep the RNN learning rate across $\{10^{-3}, 2\times 10^{-3}, 4\times 10^{-3}\}$ and compare validation loss as a function of window position $t \in \{0, \dots, 127\}$ (`loss_by_position`):
+How does our 6-block `GPT` compare against the recurrent language model (`d2l.RNNLM`, [An RNN Language Model from Scratch](13_chapter_recurrent-neural-networks.md#sec_rnn-scratch)) given the **same parameter count** ($d_{\textrm{rnn}} = 1920$, $\approx 4.7\textrm{M}$ parameters) and training steps? We sweep the RNN learning rate across $\\{10^{-3}, 2\times 10^{-3}, 4\times 10^{-3}\\}$ and compare validation loss as a function of window position $t \in \\{0, \dots, 127\\}$ (`loss_by_position`):
 
 <a id="gpt-against-a-recurrent-network-1" name="gpt-against-a-recurrent-network-1"></a>
 
@@ -735,7 +735,7 @@ def loss_by_position(model, data):
     return (total / count).tolist()
 ```
 
-We now train two `RNNLM` seeds at each candidate peak learning rate $\{10^{-3}, 2\times 10^{-3}, 4\times 10^{-3}\}$ and compare the best recurrent run against `GPT` across window positions $t \in \{0, 1, 4, 16, 64, 127\}$:
+We now train two `RNNLM` seeds at each candidate peak learning rate $\\{10^{-3}, 2\times 10^{-3}, 4\times 10^{-3}\\}$ and compare the best recurrent run against `GPT` across window positions $t \in \\{0, 1, 4, 16, 64, 127\\}$:
 
 <a id="gpt-against-a-recurrent-network" name="gpt-against-a-recurrent-network"></a>
 
@@ -762,7 +762,7 @@ At position $t = 0$ (where only a single byte of context is available), `GPT` an
 
 ### Sampling from the Model <a id="subsec_gpt-sampling" name="subsec_gpt-sampling"></a>
 
-Autoregressive generation (`GPT.generate`) appends one token at a time: at each step it feeds the current prefix through the model, divides the final position's logits $\mathbf{z}_t$ by a **temperature** $\tau > 0$, optionally masks all but the **top-$k$** highest logits to $-\infty$ (Fan et al., 2018), and samples the next token from $\textrm{softmax}(\mathbf{z}_t / \tau)$ (greedy decoding, the limit $\tau \to 0$, is the case `top_k=1`):
+Autoregressive generation (`GPT.generate`) appends one token at a time: at each step it feeds the current prefix through the model, divides the final position's logits $\mathbf{z}_t$ by a **temperature** $\tau \gt  0$, optionally masks all but the **top-$k$** highest logits to $-\infty$ (Fan et al., 2018), and samples the next token from $\textrm{softmax}(\mathbf{z}_t / \tau)$ (greedy decoding, the limit $\tau \to 0$, is the case `top_k=1`):
 
 <a id="gpt-sampling-from-the-model-1" name="gpt-sampling-from-the-model-1"></a>
 
@@ -940,7 +940,7 @@ A **decoder-only GPT** places $L$ causal `TransformerBlock` layers between a tok
 
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
-1. <a id="ex_gpt-recipe" name="ex_gpt-recipe"></a>**Ablating the training recipe (`LMOptimizer`).** `LMOptimizer` combines four ingredients: selective weight decay ($\lambda = 0.1$ on 2D weight matrices only), linear warmup (100 steps), cosine decay, and global gradient clipping ($\|\nabla \mathcal{L}\|_2 \le 1.0$). Train our 6-block byte-level `GPT` for 1,000 steps while disabling one ingredient at a time: (a) applying weight decay to *all* parameters including embeddings and RMSNorm gains, (b) no warmup (`warmup=0`), (c) constant learning rate (`lr=2e-3` throughout), and (d) no gradient clipping. Which single change hurts validation loss the most?
+1. <a id="ex_gpt-recipe" name="ex_gpt-recipe"></a>**Ablating the training recipe (`LMOptimizer`).** `LMOptimizer` combines four ingredients: selective weight decay ($\lambda = 0.1$ on 2D weight matrices only), linear warmup (100 steps), cosine decay, and global gradient clipping ($\\|\nabla \mathcal{L}\\|_2 \le 1.0$). Train our 6-block byte-level `GPT` for 1,000 steps while disabling one ingredient at a time: (a) applying weight decay to *all* parameters including embeddings and RMSNorm gains, (b) no warmup (`warmup=0`), (c) constant learning rate (`lr=2e-3` throughout), and (d) no gradient clipping. Which single change hurts validation loss the most?
 
 2. <a id="ex_gpt-checkpoint-mismatches" name="ex_gpt-checkpoint-mismatches"></a>**Auditing the GPT-2 checkpoint tensor map.** The GPT-2 `model.safetensors` file holds 148 weight/bias tensors (plus 12 legacy causal mask buffers `h.i.attn.bias`). Write a short check verifying that `d2l.num_params(gpt2)` equals the total element count of the 148 parameter tensors in the file ($124{,}439{,}808$), and explain from your framework's linear-layer weight layout whether `c_attn.weight` must be transposed on load.
 
@@ -949,12 +949,12 @@ A **decoder-only GPT** places $L$ causal `TransformerBlock` layers between a tok
    2. Why does tying the input and output embeddings ($\mathbf{W}_{\textrm{LM}} = \mathbf{E}^\top$) force the symmetric matrix $\mathbf{E}\mathbf{E}^\top$ to assign its largest diagonal entry to $x_{t+1} = x_t$ if all rows of $\mathbf{E}$ have equal norm, and how does the untied or 1-block model break this symmetry?
 
 4. <a id="ex_gpt-bits-per-byte" name="ex_gpt-bits-per-byte"></a>**Comparing bits-per-byte across tokenizers (Byte-level GPT vs. BPE GPT-2).** A byte-level model reports cross-entropy in nats/byte, whereas GPT-2 reports cross-entropy in nats/subword-token.
-   1. Show that on any passage of $N_B$ UTF-8 bytes that `enc.encode` tokenizes into $N_T$ subword tokens, the exact **bits-per-byte (bpb)** of a subword model with mean per-token negative log-likelihood $\mathcal{L}_{\textrm{tok}}$ (in nats/token) is $\textrm{bpb} = \frac{N_T \, \mathcal{L}_{\textrm{tok}}}{N_B \ln 2}$.
+   1. Show that on any passage of $N_B$ UTF-8 bytes that `enc.encode` tokenizes into $N_T$ subword tokens, the exact **bits-per-byte (bpb)** of a subword model with mean per-token negative log-likelihood $\mathcal{L}_{\textrm{tok}}$ (in nats/token) is $\textrm{bpb} = \frac{N_T \\, \mathcal{L}_{\textrm{tok}}}{N_B \ln 2}$.
    2. Evaluate both our 4.8M-parameter byte-level `model` and pretrained 124M-parameter `gpt2` in bits-per-byte on the first 10,000 bytes of the WikiText-103 validation set.
 
-5. **Top-$p$ (nucleus) sampling.** Extend `GPT.generate` with an optional `top_p` argument ($0 < p < 1$) (Holtzman et al., 2020) that sorts the temperature-scaled probabilities in descending order and masks out tokens beyond the smallest prefix whose cumulative probability exceeds $p$. Compare completions from `gpt2` on the prompt `"Alan Turing theorized that computers would"` using `top_p=0.9, temperature=0.8` versus unfiltered `temperature=1.2`.
+5. **Top-$p$ (nucleus) sampling.** Extend `GPT.generate` with an optional `top_p` argument ($0 \lt  p \lt  1$) (Holtzman et al., 2020) that sorts the temperature-scaled probabilities in descending order and masks out tokens beyond the smallest prefix whose cumulative probability exceeds $p$. Compare completions from `gpt2` on the prompt `"Alan Turing theorized that computers would"` using `top_p=0.9, temperature=0.8` versus unfiltered `temperature=1.2`.
 
-6. <a id="ex_gpt-qk-norm-sensitivity" name="ex_gpt-qk-norm-sensitivity"></a>**Learning-rate stability with QK-Norm.** Train our 6-block byte-level `GPT` across peak learning rates $\eta \in \{2\times 10^{-3}, 6\times 10^{-3}, 1.5\times 10^{-2}\}$ with standard `CausalAttention` versus a variant that applies `RMSNorm(d_h)` to `q` and `k` inside `CausalAttention.qkv` ([Query--Key Normalization (QK-Norm)](#subsec_qk-norm)). How does QK-Norm shift the maximum stable learning rate?
+6. <a id="ex_gpt-qk-norm-sensitivity" name="ex_gpt-qk-norm-sensitivity"></a>**Learning-rate stability with QK-Norm.** Train our 6-block byte-level `GPT` across peak learning rates $\eta \in \\{2\times 10^{-3}, 6\times 10^{-3}, 1.5\times 10^{-2}\\}$ with standard `CausalAttention` versus a variant that applies `RMSNorm(d_h)` to `q` and `k` inside `CausalAttention.qkv` ([Query--Key Normalization (QK-Norm)](#subsec_qk-norm)). How does QK-Norm shift the maximum stable learning rate?
 
 [Discussions](https://d2l.discourse.group/t/36775)
 
@@ -985,7 +985,7 @@ from d2l import torch as d2l
 
 #### The Cached Forward Pass <a id="subsec_kv-cache-cached-forward" name="subsec_kv-cache-cached-forward"></a>
 
-Why do we cache keys and values $(\mathbf{K}_{1:t}, \mathbf{V}_{1:t})$ at each block rather than queries $\mathbf{Q}_{1:t}$ or residual states $\mathbf{H}_{1:t}$? Under causal masking, query $\mathbf{q}_s$ ($s < t$) is used only when emitting token $s+1$ and is never referenced again. And caching the *post-RoPE* keys $\mathbf{k}_s$ and values $\mathbf{v}_s$ (each of shape $(B, H_{\textrm{kv}}, 1, d_h)$) means past tokens never need to be re-projected by $\mathbf{W}_k, \mathbf{W}_v$ or re-rotated by RoPE.
+Why do we cache keys and values $(\mathbf{K}_{1:t}, \mathbf{V}_{1:t})$ at each block rather than queries $\mathbf{Q}_{1:t}$ or residual states $\mathbf{H}_{1:t}$? Under causal masking, query $\mathbf{q}_s$ ($s \lt  t$) is used only when emitting token $s+1$ and is never referenced again. And caching the *post-RoPE* keys $\mathbf{k}_s$ and values $\mathbf{v}_s$ (each of shape $(B, H_{\textrm{kv}}, 1, d_h)$) means past tokens never need to be re-projected by $\mathbf{W}_k, \mathbf{W}_v$ or re-rotated by RoPE.
 
 `init_cache` pre-allocates zeroed key and value buffers `ks, vs` of shape $(B, H_{\textrm{kv}}, T_{\max}, d_h)$ for each of the $L$ blocks. [Figure: The cache buffer of one block during the step at position $t$ (one…](#fig_mdl-transformers-kv-buffer) shows one such buffer in the middle of generation: the slots before position $t$ are filled, the current step writes slot $t$, and the remaining slots are still zero and hidden by the mask.
 
@@ -1193,7 +1193,7 @@ for name, gen in (('naive ', model.generate),
 For a model with $L$ blocks, batch size $B$, sequence length $n$, and $H_{\textrm{kv}}$ key--value heads of width $d_h$ stored at $b$ bytes per number ($b = 4$ for FP32, $2$ for BF16/FP16, $1$ for FP8), each block stores two tensors ($\mathbf{K}$ and $\mathbf{V}$) of shape $(B, H_{\textrm{kv}}, n, d_h)$. The total KV cache footprint is therefore
 
 $$
-M_{\textrm{KV}}(n, B) \;=\; 2 \, b \, B \, L \, n \, H_{\textrm{kv}} \, d_h \;\;\textrm{bytes}.
+M_{\textrm{KV}}(n, B) \\;=\\; 2 \\, b \\, B \\, L \\, n \\, H_{\textrm{kv}} \\, d_h \\;\\;\textrm{bytes}.
 $$
 
 <p align="right">(11.3.1)</p>
@@ -1260,17 +1260,17 @@ print(f'FLOPs per byte: decode {flops / moved:.2f}, '
 
 #### Batched Decoding <a id="subsec_kv-cache-batching" name="subsec_kv-cache-batching"></a>
 
-Because a single-stream decode step ($B = 1$) spends its time streaming the model's weight bytes $M_{\textrm{weights}} = b_w N_{\textrm{params}}$ from HBM, decoding a batch of $B$ sequences simultaneously reuses each weight read across all $B$ tokens while reading $B$ distinct KV caches ($B \, M_{\textrm{KV}}(n, 1)$ bytes). At memory bandwidth $\mathcal{B}_{\textrm{HBM}}$ (bytes/s), the bandwidth-limited decode throughput (tokens/s) is
+Because a single-stream decode step ($B = 1$) spends its time streaming the model's weight bytes $M_{\textrm{weights}} = b_w N_{\textrm{params}}$ from HBM, decoding a batch of $B$ sequences simultaneously reuses each weight read across all $B$ tokens while reading $B$ distinct KV caches ($B \\, M_{\textrm{KV}}(n, 1)$ bytes). At memory bandwidth $\mathcal{B}_{\textrm{HBM}}$ (bytes/s), the bandwidth-limited decode throughput (tokens/s) is
 
 $$
-\textrm{Throughput}(B, n) \;\le\; \frac{B \, \mathcal{B}_{\textrm{HBM}}}{M_{\textrm{weights}} + B \, M_{\textrm{KV}}(n, 1)}.
+\textrm{Throughput}(B, n) \\;\le\\; \frac{B \\, \mathcal{B}_{\textrm{HBM}}}{M_{\textrm{weights}} + B \\, M_{\textrm{KV}}(n, 1)}.
 $$
 
 <p align="right">(11.3.2)</p>
 
 <a id="eq_kv-cache-batch-throughput" name="eq_kv-cache-batch-throughput"></a>
 
-At small batch sizes ($B \, M_{\textrm{KV}} \ll M_{\textrm{weights}}$), throughput grows nearly linearly with $B$ ("free batching"); as $B$ or $n$ grows large ($B \, M_{\textrm{KV}} \gg M_{\textrm{weights}}$), KV cache reads dominate HBM traffic and throughput saturates at the **KV-bandwidth ceiling** $\mathcal{B}_{\textrm{HBM}} / M_{\textrm{KV}}(n, 1)$:
+At small batch sizes ($B \\, M_{\textrm{KV}} \ll M_{\textrm{weights}}$), throughput grows nearly linearly with $B$ ("free batching"); as $B$ or $n$ grows large ($B \\, M_{\textrm{KV}} \gg M_{\textrm{weights}}$), KV cache reads dominate HBM traffic and throughput saturates at the **KV-bandwidth ceiling** $\mathcal{B}_{\textrm{HBM}} / M_{\textrm{KV}}(n, 1)$:
 
 <a id="kv-cache-batched-decoding" name="kv-cache-batched-decoding"></a>
 
@@ -1291,7 +1291,7 @@ d2l.plot(batches, measured + bounds, 'batch size', 'tokens per second',
 
 Because both memory capacity ([Eq. 11.3.1](#eq_kv-cache-bytes)) and the large-batch decode throughput ceiling ([Eq. 11.3.2](#eq_kv-cache-batch-throughput)) are governed by the per-sequence cache size $M_{\textrm{KV}}(n, 1) = 2 b L n H_{\textrm{kv}} d_h$, modern Transformer architectures compress the product $n \cdot H_{\textrm{kv}} \cdot d_h$ along three orthogonal axes:
 
-1. **Fewer key--value heads ($H_{\textrm{kv}} < H$):** Grouped-query attention (GQA) (Ainslie et al., 2023) and multi-query attention (MQA) (Shazeer, 2019) share each key--value head across $G = H / H_{\textrm{kv}}$ query heads ([Figure: Query heads and the key--value heads they read](#fig_gqa)).
+1. **Fewer key--value heads ($H_{\textrm{kv}} \lt  H$):** Grouped-query attention (GQA) (Ainslie et al., 2023) and multi-query attention (MQA) (Shazeer, 2019) share each key--value head across $G = H / H_{\textrm{kv}}$ query heads ([Figure: Query heads and the key--value heads they read](#fig_gqa)).
 2. **Narrower per-token representations ($2 H_{\textrm{kv}} d_h \to r$):** Low-rank key--value projections and Multi-Head Latent Attention (MLA) (Liu et al., 2024) compress all heads' keys and values into a low-dimensional latent vector ([Axis 2: Low-Rank Key--Value Projections](#subsec_kv-cache-low-rank)).
 3. **Shorter cached context ($n \to w + s$):** Sliding-window attention evicts tokens older than a window $w$, while keeping $s \ge 1$ initial **attention sink** tokens (Xiao et al., 2024) so the softmax denominator remains stable ([Axis 3: Sliding Windows and Attention Sinks](#subsec_kv-cache-sinks)).
 
@@ -1301,9 +1301,9 @@ Because both memory capacity ([Eq. 11.3.1](#eq_kv-cache-bytes)) and the large-ba
 
 #### Axis 1: Grouped-Query Attention and Checkpoint Uptraining <a id="subsec_kv-cache-gqa-quality" name="subsec_kv-cache-gqa-quality"></a>
 
-Our `CausalAttention` class ([Section 11.2](#sec_gpt)) already accepts `num_kv_heads`: setting $H_{\textrm{kv}} = H / G$ shrinks $\mathbf{W}_{qkv}$ and cuts $M_{\textrm{KV}}$ by a factor of $G = H / H_{\textrm{kv}}$. Moreover, Ainslie et al. (2023) showed that an existing multi-head checkpoint ($H_{\textrm{kv}} = H$) can be converted into a GQA or MQA model by **mean-pooling** each group of $G$ key and value projection heads (`pool_heads`) and **uptraining** for a small fraction ($\sim 5\text{--}10\%$) of the original training budget.
+Our `CausalAttention` class ([Section 11.2](#sec_gpt)) already accepts `num_kv_heads`: setting $H_{\textrm{kv}} = H / G$ shrinks $\mathbf{W}_{qkv}$ and cuts $M_{\textrm{KV}}$ by a factor of $G = H / H_{\textrm{kv}}$. Moreover, Ainslie et al. (2023) showed that an existing multi-head checkpoint ($H_{\textrm{kv}} = H$) can be converted into a GQA or MQA model by **mean-pooling** each group of $G$ key and value projection heads (`pool_heads`) and **uptraining** for a small fraction ($\sim 5\text{--}10\\%$) of the original training budget.
 
-We compare training our 6-block byte-level `GPT` ($H = 8$) from scratch for 1,000 steps at $H_{\textrm{kv}} \in \{8, 2\}$ (and at $H_{\textrm{kv}} = 2$ for only 50 steps) against converting the trained $H_{\textrm{kv}} = 8$ checkpoint down to $H_{\textrm{kv}} = 2$, by mean-pooling and by keeping the first head of each group, both zero-shot (0 steps) and after 50 and 100 steps ($10\%$) of uptraining, in two runs:
+We compare training our 6-block byte-level `GPT` ($H = 8$) from scratch for 1,000 steps at $H_{\textrm{kv}} \in \\{8, 2\\}$ (and at $H_{\textrm{kv}} = 2$ for only 50 steps) against converting the trained $H_{\textrm{kv}} = 8$ checkpoint down to $H_{\textrm{kv}} = 2$, by mean-pooling and by keeping the first head of each group, both zero-shot (0 steps) and after 50 and 100 steps ($10\\%$) of uptraining, in two runs:
 
 <a id="kv-cache-reduction-cache-size-and-validation-loss-1" name="kv-cache-reduction-cache-size-and-validation-loss-1"></a>
 
@@ -1328,7 +1328,7 @@ def pool_heads(target, source, pool):
     return target.to(next(source.parameters()).device)
 ```
 
-We now train our 6-block byte-level `GPT` on `WikiText103` at $H_{\textrm{kv}} \in \{8, 2\}$ and evaluate `pool_heads` with both `'mean'` and `'first'` head pooling across $0$, $50$, and $100$ uptraining steps:
+We now train our 6-block byte-level `GPT` on `WikiText103` at $H_{\textrm{kv}} \in \\{8, 2\\}$ and evaluate `pool_heads` with both `'mean'` and `'first'` head pooling across $0$, $50$, and $100$ uptraining steps:
 
 <a id="kv-cache-cache-against-quality" name="kv-cache-cache-against-quality"></a>
 
@@ -1413,7 +1413,7 @@ with torch.inference_mode():
 print(f'full attention: loss {full:.2f}, perplexity {full.exp():.0f}')
 ```
 
-Using the next 1,024 tokens of the book (`calib`) to fit an empirical PCA/SVD basis $\mathbf{U}_i \in \mathbb{R}^{2d \times r}$ for each layer's concatenated key--value rows (`fit_bases`) and projecting the keys and values of the evaluated passage `x` onto the top $r \in \{512, 256, 128\}$ directions (`projected`) measures how compressible GPT-2's KV cache is even without retraining:
+Using the next 1,024 tokens of the book (`calib`) to fit an empirical PCA/SVD basis $\mathbf{U}_i \in \mathbb{R}^{2d \times r}$ for each layer's concatenated key--value rows (`fit_bases`) and projecting the keys and values of the evaluated passage `x` onto the top $r \in \\{512, 256, 128\\}$ directions (`projected`) measures how compressible GPT-2's KV cache is even without retraining:
 
 <a id="kv-cache-low-rank-keys-and-values" name="kv-cache-low-rank-keys-and-values"></a>
 
@@ -1449,7 +1449,7 @@ with torch.inference_mode():
               f'perplexity {loss.exp():.0f}')
 ```
 
-Because each block computes its $2d$ keys and values from one $d$-dimensional input with one matrix and one bias, they lie in an affine subspace of only $d = 768$ dimensions, the "of 768" in the output. Even post-hoc linear projection compresses GPT-2's KV vectors by $6\times$ ($r = 256$ out of $2d = 1536$) with no measurable degradation (3.61 against 3.58 nats), while $r = 128$ costs more than half a nat; when the low-rank bottleneck is trained end-to-end as in DeepSeek-V2/V3's **Multi-Head Latent Attention (MLA)** (Liu et al., 2024), a single 512-dimensional latent vector replaces all heads' keys and values at $>16\times$ compression.
+Because each block computes its $2d$ keys and values from one $d$-dimensional input with one matrix and one bias, they lie in an affine subspace of only $d = 768$ dimensions, the "of 768" in the output. Even post-hoc linear projection compresses GPT-2's KV vectors by $6\times$ ($r = 256$ out of $2d = 1536$) with no measurable degradation (3.61 against 3.58 nats), while $r = 128$ costs more than half a nat; when the low-rank bottleneck is trained end-to-end as in DeepSeek-V2/V3's **Multi-Head Latent Attention (MLA)** (Liu et al., 2024), a single 512-dimensional latent vector replaces all heads' keys and values at $\gt 16\times$ compression.
 
 #### Axis 3: Sliding Windows and Attention Sinks <a id="subsec_kv-cache-sinks" name="subsec_kv-cache-sinks"></a>
 
@@ -1480,9 +1480,9 @@ print('block ' + ''.join(f'{i:6d}' for i in range(len(masses))))
 print('weight' + ''.join(f'{m:6.2f}' for m in torch.stack(masses).tolist()))
 ```
 
-In the middle and upper layers of GPT-2, queries place **30% to nearly 60% of their entire attention weight on token 0**, regardless of what word sits at position 0. Because softmax probabilities must sum to $1$, attention heads use the earliest token(s), the only positions visible to *every* causal query, as a default **attention sink** (Xiao et al., 2024) when no local token matches. Once a pure sliding window slides past position 0 ($t \ge w$), removing token 0 from the softmax denominator forces that $30\text{--}60\%$ probability mass onto the remaining window tokens and scrambles the residual stream.
+In the middle and upper layers of GPT-2, queries place **30% to nearly 60% of their entire attention weight on token 0**, regardless of what word sits at position 0. Because softmax probabilities must sum to $1$, attention heads use the earliest token(s), the only positions visible to *every* causal query, as a default **attention sink** (Xiao et al., 2024) when no local token matches. Once a pure sliding window slides past position 0 ($t \ge w$), removing token 0 from the softmax denominator forces that $30\text{--}60\\%$ probability mass onto the remaining window tokens and scrambles the residual stream.
 
-Keeping just $s \in \{1, 4\}$ initial sink tokens fixed at the front of the cache alongside the $w = 256$ most recent tokens ($w + s$ cached tokens in total) restores GPT-2's validation loss almost completely to its full-context baseline:
+Keeping just $s \in \\{1, 4\\}$ initial sink tokens fixed at the front of the cache alongside the $w = 256$ most recent tokens ($w + s$ cached tokens in total) restores GPT-2's validation loss almost completely to its full-context baseline:
 
 <a id="kv-cache-a-window-needs-a-sink-2" name="kv-cache-a-window-needs-a-sink-2"></a>
 
@@ -1511,7 +1511,7 @@ Summary of KV cache reduction mechanisms along the three factors of $M_{\textrm{
 
 | Method | Factor reduced | Stored numbers per sequence | Needs training? |
 |:--|:--|:--|:--|
-| **Shared KV heads (GQA, MQA)** (Shazeer, 2019; Ainslie et al., 2023) | Heads $H_{\textrm{kv}} < H$ | $2 L n H_{\textrm{kv}} d_h$ | Yes: train from scratch or uptrain ($\sim 5\text{--}10\%$) |
+| **Shared KV heads (GQA, MQA)** (Shazeer, 2019; Ainslie et al., 2023) | Heads $H_{\textrm{kv}} \lt  H$ | $2 L n H_{\textrm{kv}} d_h$ | Yes: train from scratch or uptrain ($\sim 5\text{--}10\\%$) |
 | **Low-rank latent (MLA)** (Liu et al., 2024) | Width $2 H_{\textrm{kv}} d_h \to r$ | $\approx L n r$ (plus a small rotary key) | Yes for MLA; a post-hoc SVD basis works to $\sim 6\times$ |
 | **Sliding window with sinks** (Xiao et al., 2024) | Length $n \to w + s$ | $2 L (w + s) H_{\textrm{kv}} d_h$ | Works zero-shot on pretrained models when $s \ge 1$ |
 
@@ -1526,7 +1526,7 @@ Summary of KV cache reduction mechanisms along the three factors of $M_{\textrm{
    2. On an 8-GPU node with $8 \times 80 = 640\textrm{ GB}$ of total HBM (of which $140\textrm{ GB}$ holds the BF16 model weights), what is the maximum batch size $B$ of $128\textrm{K}$-token sequences that can fit in the remaining $500\textrm{ GB}$ under GQA ($H_{\textrm{kv}} = 8$) versus MHA ($H_{\textrm{kv}} = 64$)?
 
 2. <a id="ex_kv-cache-70b-batch" name="ex_kv-cache-70b-batch"></a>**Batched decode throughput and the KV-bandwidth ceiling.** Serve the 70B model of [Exercise: Cache memory and batch limits of a 70B model](#ex_kv-cache-70b) at context length $n = 32{,}768$ on a system with aggregate HBM bandwidth $\mathcal{B}_{\textrm{HBM}} = 24\textrm{ TB/s}$ and $M_{\textrm{weights}} = 140\textrm{ GB}$.
-   1. Evaluate the bandwidth upper bound [Eq. 11.3.2](#eq_kv-cache-batch-throughput) at batch sizes $B \in \{1, 8, 32, 128, 512\}$ for both GQA ($H_{\textrm{kv}} = 8$) and MHA ($H_{\textrm{kv}} = 64$).
+   1. Evaluate the bandwidth upper bound [Eq. 11.3.2](#eq_kv-cache-batch-throughput) at batch sizes $B \in \\{1, 8, 32, 128, 512\\}$ for both GQA ($H_{\textrm{kv}} = 8$) and MHA ($H_{\textrm{kv}} = 64$).
    2. At what batch size $B_{1/2}$ does each configuration reach half of its asymptotic ceiling $\lim_{B \to \infty} \textrm{Throughput}(B, n) = \mathcal{B}_{\textrm{HBM}} / M_{\textrm{KV}}(n, 1)$?
 
 3. <a id="ex_kv-cache-shared-reads" name="ex_kv-cache-shared-reads"></a>**Prefix sharing across $K$ completions.** Suppose $K = 16$ sequences in a batch share a common system prompt of $n_{\textrm{shared}} = 4096$ tokens and each has generated $n_{\textrm{unique}} = 256$ unique tokens. Modify the denominator of [Eq. 11.3.2](#eq_kv-cache-batch-throughput) when the shared prefix KV cache is stored and read **once** per step for all $K$ sequences, and compute the resulting throughput speedup at $K = 16$ for the 70B GQA model.
@@ -1547,7 +1547,7 @@ Summary of KV cache reduction mechanisms along the three factors of $M_{\textrm{
 
 ## Encoders, Decoders, and Cross-Attention <a id="sec_transformer" name="sec_transformer"></a>
 
-Every Transformer stack we have built so far has been a **causal decoder** ([Section 11.2](#sec_gpt)): a triangular mask restricts token $i$ to attending to prefix positions $j \le i$, turning a single forward pass into $T$ parallel next-token predictions. Causal masking is essential when generating tokens one by one, since future tokens do not yet exist at inference time. When the *entire* input sequence is already available, as when embedding a document for retrieval, classifying tokens, encoding a source sentence for translation, or encoding an image patch grid ([Section 11.5](#sec_vision-transformer)), forbidding position $i$ from reading positions $j > i$ discards half of the surrounding context.
+Every Transformer stack we have built so far has been a **causal decoder** ([Section 11.2](#sec_gpt)): a triangular mask restricts token $i$ to attending to prefix positions $j \le i$, turning a single forward pass into $T$ parallel next-token predictions. Causal masking is essential when generating tokens one by one, since future tokens do not yet exist at inference time. When the *entire* input sequence is already available, as when embedding a document for retrieval, classifying tokens, encoding a source sentence for translation, or encoding an image patch grid ([Section 11.5](#sec_vision-transformer)), forbidding position $i$ from reading positions $j \gt  i$ discards half of the surrounding context.
 
 Depending on which tokens are available at the start of the computation and whether the input and output belong to the same sequence, the same `TransformerBlock` ([Section 11.1](#sec_transformer-block)) supports three canonical wirings ([Figure: The three wirings and their attention patterns (query position runs…](#fig_three-wirings)):
 
@@ -1611,10 +1611,10 @@ Why can a bidirectional stack not be trained with the next-token prediction obje
 
 <a id="fig_mdl-transformers-leakage" name="fig_mdl-transformers-leakage"></a>
 
-**Masked Language Modeling (MLM)**, introduced in **BERT** (Devlin et al., 2018), replaces next-token prediction with a cloze task: randomly select a subset of positions $M \subset \{1, \dots, n\}$ (typically $p = 15\%$ of tokens), replace each $x_i$ ($i \in M$) with a dedicated `<mask>` token ID in the corrupted input $\tilde{\mathbf{x}}$, and minimize the cross-entropy of reconstructing the original tokens *only at the masked positions* $i \in M$:
+**Masked Language Modeling (MLM)**, introduced in **BERT** (Devlin et al., 2018), replaces next-token prediction with a cloze task: randomly select a subset of positions $M \subset \\{1, \dots, n\\}$ (typically $p = 15\\%$ of tokens), replace each $x_i$ ($i \in M$) with a dedicated `<mask>` token ID in the corrupted input $\tilde{\mathbf{x}}$, and minimize the cross-entropy of reconstructing the original tokens *only at the masked positions* $i \in M$:
 
 $$
-\mathcal{L}_{\textrm{MLM}}(\boldsymbol{\theta}) \;=\; -\frac{1}{|M|} \sum_{i \in M} \log P_{\boldsymbol{\theta}}(x_i \mid \tilde{\mathbf{x}}).
+\mathcal{L}_{\textrm{MLM}}(\boldsymbol{\theta}) \\;=\\; -\frac{1}{|M|} \sum_{i \in M} \log P_{\boldsymbol{\theta}}(x_i \mid \tilde{\mathbf{x}}).
 $$
 
 <p align="right">(11.4.1)</p>
@@ -1669,7 +1669,7 @@ print('masked loss at step 500/1000/2000: ' + '/'.join(
 
 #### Loss by Available Context <a id="subsec_mlm-loss-by-position" name="subsec_mlm-loss-by-position"></a>
 
-In [Comparing Against a Matched Recurrent Baseline](#subsec_gpt-rnn-baseline), a causal language model's per-position validation loss decreased monotonically from left ($t = 0$, one byte of context) to right ($t = T - 1$, full prefix context). What does `loss_by_position` look like for a bidirectional `MaskedLM` when we evaluate reconstruction loss at each window position $t \in \{0, \dots, n-1\}$?
+In [Comparing Against a Matched Recurrent Baseline](#subsec_gpt-rnn-baseline), a causal language model's per-position validation loss decreased monotonically from left ($t = 0$, one byte of context) to right ($t = T - 1$, full prefix context). What does `loss_by_position` look like for a bidirectional `MaskedLM` when we evaluate reconstruction loss at each window position $t \in \\{0, \dots, n-1\\}$?
 
 <a id="encoders-decoders-what-the-second-side-is-worth-1" name="encoders-decoders-what-the-second-side-is-worth-1"></a>
 
@@ -1725,7 +1725,7 @@ for pos in (11, 22, 28):
 
 #### A Sequence-to-Sequence Task with Known Alignment <a id="subsec_reversal-task" name="subsec_reversal-task"></a>
 
-To study an **encoder--decoder** ([Figure: The three wirings and their attention patterns (query position runs…](#fig_three-wirings), right) on a clean sequence-to-sequence alignment problem, we train on string reversal over an alphabet of $V = 16$ letters (`a`--`p`) and length $T = 12$: given source string $\mathbf{x} = (x_1, \dots, x_T)$, the decoder receives $\textrm{dec\_in} = (\texttt{<bos>}, x_T, x_{T-1}, \dots, x_2)$ and predicts the reversed string $\mathbf{y} = (x_T, x_{T-1}, \dots, x_1)$:
+To study an **encoder--decoder** ([Figure: The three wirings and their attention patterns (query position runs…](#fig_three-wirings), right) on a clean sequence-to-sequence alignment problem, we train on string reversal over an alphabet of $V = 16$ letters (`a`--`p`) and length $T = 12$: given source string $\mathbf{x} = (x_1, \dots, x_T)$, the decoder receives $\textrm{dec\\_in} = (\texttt{\textless bos\textgreater}, x_T, x_{T-1}, \dots, x_2)$ and predicts the reversed string $\mathbf{y} = (x_T, x_{T-1}, \dots, x_1)$:
 
 <a id="encoders-decoders-a-task-whose-alignment-we-know" name="encoders-decoders-a-task-whose-alignment-we-know"></a>
 
@@ -1948,7 +1948,7 @@ class PerceiverEncoder(nn.Module):
 ### Choosing Among the Three Wirings <a id="subsec_encdec-choosing" name="subsec_encdec-choosing"></a>
 
 * **Encoder-only (`is_causal=False`)** gives every token full bidirectional context in a single pass, making it the standard backbone for dense text embeddings, reranking, token classification, and non-autoregressive vision backbones ([Section 11.5](#sec_vision-transformer)).
-* **Decoder-only (`is_causal=True`)** trains on $100\%$ of sequence tokens via next-token prediction (versus $15\%$ in MLM) and processes prompts and generated continuations in a single unified parameter stack and KV cache ([Section 11.3](#sec_kv-cache)), making it the dominant architecture for general-purpose language models.
+* **Decoder-only (`is_causal=True`)** trains on $100\\%$ of sequence tokens via next-token prediction (versus $15\\%$ in MLM) and processes prompts and generated continuations in a single unified parameter stack and KV cache ([Section 11.3](#sec_kv-cache)), making it the dominant architecture for general-purpose language models.
 * **Encoder--decoder (with cross-attention)** shines when the input and output have different modalities or lengths—such as speech spectrograms to text in Whisper (Radford, 2023), or high-resolution visual/sensor arrays compressed through a fixed-size latent cross-attention interface ([Figure: A latent bottleneck with input length $N$, $M$ learned latents, width…](#fig_latent-bottleneck)).
 
 ### Summary <a id="summary-4" name="summary-4"></a>
@@ -1957,17 +1957,17 @@ The same `TransformerBlock` can be wired as a **bidirectional encoder** (`is_cau
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
-1. <a id="ex_encdec-masking-recipe" name="ex_encdec-masking-recipe"></a>**BERT's 80 / 10 / 10 masking recipe.** `mask_tokens` replaces every selected position ($15\%$ of bytes) with `<mask>`. Because `<mask>` never appears at fine-tuning or inference time, Devlin et al. (2018) replace selected tokens with `<mask>` $80\%$ of the time, with a uniformly random vocabulary token $10\%$ of the time, and leave the original token unchanged $10\%$ of the time. Implement this 80 / 10 / 10 rule in `mask_tokens` and explain why keeping $10\%$ unmasked and $10\%$ random forces the encoder to maintain accurate representations at *unmasked* tokens as well as `<mask>` tokens.
+1. <a id="ex_encdec-masking-recipe" name="ex_encdec-masking-recipe"></a>**BERT's 80 / 10 / 10 masking recipe.** `mask_tokens` replaces every selected position ($15\\%$ of bytes) with `<mask>`. Because `<mask>` never appears at fine-tuning or inference time, Devlin et al. (2018) replace selected tokens with `<mask>` $80\\%$ of the time, with a uniformly random vocabulary token $10\\%$ of the time, and leave the original token unchanged $10\\%$ of the time. Implement this 80 / 10 / 10 rule in `mask_tokens` and explain why keeping $10\\%$ unmasked and $10\\%$ random forces the encoder to maintain accurate representations at *unmasked* tokens as well as `<mask>` tokens.
 
 2. <a id="ex_encdec-padding" name="ex_encdec-padding"></a>**Padding masks on ragged sequence-to-sequence batches.** When a batch contains variable-length source strings of lengths $(s_1, \dots, s_B) \le S$ and target strings of lengths $(t_1, \dots, t_B) \le T_{\textrm{dec}}$, three boolean masks are needed: (a) a $(B, 1, S, S)$ encoder padding mask, (b) a $(B, 1, T_{\textrm{dec}}, T_{\textrm{dec}})$ decoder causal + padding mask, and (c) a $(B, 1, T_{\textrm{dec}}, S)$ rectangular cross-attention source-padding mask. Write a helper `make_seq2seq_masks(src_len, tgt_len, S, T_dec)` that constructs all three masks and verify that appending padded tokens to `src` in `EncoderDecoder` does not alter the non-padded decoder logits.
 
-3. **Varying the MLM masking fraction $p$.** Train `MaskedLM` for 2,000 steps at masking fractions $p \in \{0.05, 0.15, 0.30, 0.50\}$ and evaluate all four models on the same $p = 0.15$ validation set `masked.val_dataloader()`. How does $p$ trade off the number of supervised gradient signals per batch against the amount of uncorrupted context available around each mask?
+3. **Varying the MLM masking fraction $p$.** Train `MaskedLM` for 2,000 steps at masking fractions $p \in \\{0.05, 0.15, 0.30, 0.50\\}$ and evaluate all four models on the same $p = 0.15$ validation set `masked.val_dataloader()`. How does $p$ trade off the number of supervised gradient signals per batch against the amount of uncorrupted context available around each mask?
 
 4. <a id="ex_encdec-times-arrow" name="ex_encdec-times-arrow"></a>**Forward vs. backward direction of time in causal and bidirectional models.** A causal language model processes text left-to-right ($x_1 \to x_n$). Reverse every byte window in `WikiText103` so a causal model predicts right-to-left ($x_n \to x_1$), train for 1,000 steps, and compare its average per-byte validation loss and its `loss_by_position` curve against the left-to-right causal model and the bidirectional `MaskedLM`. Why is the total joint log-likelihood $\sum_{t=1}^n \log P(x_t \mid \textrm{past})$ theoretically invariant to time reversal, and where does the bidirectional model gain its advantage over both one-sided directions?
 
 5. <a id="ex_encdec-depth-heads" name="ex_encdec-depth-heads"></a>**Content-addressed vs. position-addressed cross-attention alignment.** In our string reversal experiment, every letter in a random string can repeat, so position is required to distinguish duplicate letters. Modify `sample_batch` so each length-12 string is a random permutation of 12 *distinct* letters, and train `EncoderDecoder` with the position term removed from the encoder's forward pass. Why does a 1-layer encoder without position embeddings fail on string reversal even when all 12 letters are distinct, whereas a sorting task (outputting the input letters in alphabetical order `a..p`) succeeds without any encoder positional embeddings?
 
-6. <a id="ex_encdec-perceiver-reversal" name="ex_encdec-perceiver-reversal"></a>**Perceiver IO for sequence-to-sequence reversal.** Perceiver IO (Jaegle et al., 2022) pairs a `PerceiverEncoder` ($M$ learned latent queries attending to the $N$-token input) with a cross-attention **decoder** in which $N_{\textrm{out}}$ target position embeddings $\mathbf{Q}_{\textrm{out}} \in \mathbb{R}^{N_{\textrm{out}} \times d}$ cross-attend to the $M$ latent vectors $\mathbf{Z}^{(L)} \in \mathbb{R}^{B \times M \times d}$. Build a `PerceiverAutoencoder` that encodes a 12-letter string into $M \in \{2, 4, 8, 12\}$ latents ($d = 128$) and decodes the reversed string in one parallel cross-attention readout pass. How does reversal accuracy vary with the bottleneck size $M$?
+6. <a id="ex_encdec-perceiver-reversal" name="ex_encdec-perceiver-reversal"></a>**Perceiver IO for sequence-to-sequence reversal.** Perceiver IO (Jaegle et al., 2022) pairs a `PerceiverEncoder` ($M$ learned latent queries attending to the $N$-token input) with a cross-attention **decoder** in which $N_{\textrm{out}}$ target position embeddings $\mathbf{Q}_{\textrm{out}} \in \mathbb{R}^{N_{\textrm{out}} \times d}$ cross-attend to the $M$ latent vectors $\mathbf{Z}^{(L)} \in \mathbb{R}^{B \times M \times d}$. Build a `PerceiverAutoencoder` that encodes a 12-letter string into $M \in \\{2, 4, 8, 12\\}$ latents ($d = 128$) and decodes the reversed string in one parallel cross-attention readout pass. How does reversal accuracy vary with the bottleneck size $M$?
 
 [Discussions](https://d2l.discourse.group/t/36777)
 
@@ -2126,7 +2126,7 @@ model = vit()
 pos_init = model.pos_embedding[0, 1:].detach().clone()  # The initial noise
 ```
 
-Fitting `model` for 10 epochs with `d2l.Trainer` reaches roughly $89\%$ validation accuracy on the upsampled $96 \times 96$ Fashion-MNIST images:
+Fitting `model` for 10 epochs with `d2l.Trainer` reaches roughly $89\\%$ validation accuracy on the upsampled $96 \times 96$ Fashion-MNIST images:
 
 <a id="vision-transformer-a-first-run-2" name="vision-transformer-a-first-run-2"></a>
 
@@ -2299,13 +2299,13 @@ On a small 60,000-image dataset without data augmentation or large-scale pretrai
 
 2. **`<cls>` readout vs. global average pooling.** Replace the `<cls>` token readout in `ViT` with global average pooling across the $m = 36$ patch tokens (`self.head(X[:, 1:].mean(1))`, or removing `cls_token` altogether and averaging all 36 tokens). Train for 10 epochs on Fashion-MNIST and compare validation accuracy against `<cls>` readout.
 
-3. <a id="ex_vision-transformer-position-information" name="ex_vision-transformer-position-information"></a>**Exact permutation invariance without positional embeddings.** Set `model.pos_embedding` to all zeros and switch `model` to evaluation mode (disabling dropout). Prove algebraically, and verify numerically on a validation batch to within $10^{-6}$, that applying `shuffle_patches(X, perm)` for any permutation `perm` of $\{0, \dots, 35\}$ leaves the output logits `model(X)` completely unchanged.
+3. <a id="ex_vision-transformer-position-information" name="ex_vision-transformer-position-information"></a>**Exact permutation invariance without positional embeddings.** Set `model.pos_embedding` to all zeros and switch `model` to evaluation mode (disabling dropout). Prove algebraically, and verify numerically on a validation batch to within $10^{-6}$, that applying `shuffle_patches(X, perm)` for any permutation `perm` of $\\{0, \dots, 35\\}$ leaves the output logits `model(X)` completely unchanged.
 
 4. <a id="ex_vision-transformer-grid-test" name="ex_vision-transformer-grid-test"></a>**Statistical permutation test for 2D grid discovery.** Let $\Delta$ be the difference in `grid_similarity` between adjacent patches (grid distance 1) and patches at grid distance $\ge 4$ for the trained `model.pos_embedding`. Compute the null distribution of $\Delta$ across 1,000 random permutations of the 36 rows of `pos_embedding`, and report the empirical $p$-value. Is the faint grid structure of the learned positional embeddings distinguishable from chance?
 
-5. **Sub-patch vs. whole-patch translation sensitivity.** In a CNN, shifting an input image by $s$ pixels shifts the internal feature maps by $s$ pixels (up to pooling stride). In `ViT` ($p = 16$), shifting an image by $s = 16$ pixels (one full patch width) merely shifts each patch into the adjacent patch slot, whereas shifting by $s = 8$ pixels (half a patch) cuts across every $16 \times 16$ patch boundary. Evaluate the validation accuracy of our trained `ViT` and `CompactResNet` on validation images shifted right by $s \in \{0, 2, 4, 8, 12, 16\}$ pixels (zero-padding the left border). Why does `ViT` show a non-monotonic dip at $s = 8$ relative to $s = 16$?
+5. **Sub-patch vs. whole-patch translation sensitivity.** In a CNN, shifting an input image by $s$ pixels shifts the internal feature maps by $s$ pixels (up to pooling stride). In `ViT` ($p = 16$), shifting an image by $s = 16$ pixels (one full patch width) merely shifts each patch into the adjacent patch slot, whereas shifting by $s = 8$ pixels (half a patch) cuts across every $16 \times 16$ patch boundary. Evaluate the validation accuracy of our trained `ViT` and `CompactResNet` on validation images shifted right by $s \in \\{0, 2, 4, 8, 12, 16\\}$ pixels (zero-padding the left border). Why does `ViT` show a non-monotonic dip at $s = 8$ relative to $s = 16$?
 
-6. **Mean attention distance across depth.** Dosovitskiy et al. (2021) define a head's **mean attention distance** as the attention-weighted average 2D Euclidean pixel distance $\sum_{i,j=1}^{36} \alpha_{ij} \, d_{\textrm{pixel}}(i, j) / 36$ between query patch $i$ and key patch $j$. Compute the mean attention distance for each of the 8 heads in blocks 1 and 2 of our trained `ViT`. Do early-layer heads attend more locally than deeper-layer heads, analogous to the growing receptive field of a CNN?
+6. **Mean attention distance across depth.** Dosovitskiy et al. (2021) define a head's **mean attention distance** as the attention-weighted average 2D Euclidean pixel distance $\sum_{i,j=1}^{36} \alpha_{ij} \\, d_{\textrm{pixel}}(i, j) / 36$ between query patch $i$ and key patch $j$. Compute the mean attention distance for each of the 8 heads in blocks 1 and 2 of our trained `ViT`. Do early-layer heads attend more locally than deeper-layer heads, analogous to the growing receptive field of a CNN?
 
 [Discussions](https://d2l.discourse.group/t/36778)
 

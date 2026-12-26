@@ -21,11 +21,11 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        threshold for declaring two embeddings related scale with $n$ and $d$?
 
 1. <a id="ex_mdl-geometry-linear-algebraic-ops-nearest-centroid" name="ex_mdl-geometry-linear-algebraic-ops-nearest-centroid"></a>**Nearest means and invariance.** The nearest-mean rule assigns
-   $\mathbf{x}$ to class $1$ when $\mathbf{w}\cdot\mathbf{x} + b > 0$, where
+   $\mathbf{x}$ to class $1$ when $\mathbf{w}\cdot\mathbf{x} + b \gt  0$, where
    $\mathbf{w} = \bar{\mathbf{x}}_1 - \bar{\mathbf{x}}_0$ and
    $b = -\mathbf{w}\cdot\tfrac12(\bar{\mathbf{x}}_0 + \bar{\mathbf{x}}_1)$.
     1. Suppose every training and test image undergoes the same transformation
-       $\mathbf{x} \mapsto c\mathbf{Q}\mathbf{x} + \mathbf{z}$, where $c > 0$,
+       $\mathbf{x} \mapsto c\mathbf{Q}\mathbf{x} + \mathbf{z}$, where $c \gt  0$,
        $\mathbf{Q}$ is square with $\mathbf{Q}^\top\mathbf{Q} = \mathbf{I}$,
        and $\mathbf{z}$ is a fixed vector, and we recompute the class means and
        $b$. Show that no prediction changes, and connect this to the rescaling
@@ -36,7 +36,7 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        predicted class flips under such a $\mathbf{D}$.
     1. With $q$ classes under the nearest-mean rule, show that the region
        assigned to class $i$ is the intersection of the $q - 1$ half-spaces
-       $(\bar{\mathbf{x}}_i - \bar{\mathbf{x}}_j)\cdot\mathbf{x} + b_{ij} > 0$
+       $(\bar{\mathbf{x}}_i - \bar{\mathbf{x}}_j)\cdot\mathbf{x} + b_{ij} \gt  0$
        for $j \neq i$, and find $b_{ij}$. Compare this with the pairwise
        boundaries
        $(\mathbf{w}_i - \mathbf{w}_j)\cdot\mathbf{x} + (b_i - b_j) = 0$ of a
@@ -50,7 +50,7 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        $\mathbf{x} - \mathbf{P}\mathbf{x}$ is orthogonal to it. Deduce via
        Pythagoras' theorem that $\mathbf{P}\mathbf{x}$ is the closest point in
        the column space, without invoking an orthonormal basis.
-    1. The matrix $\mathbf{P}_{\mathrm{o}} = \left(\begin{smallmatrix}1&1\\0&0\end{smallmatrix}\right)$
+    1. The matrix $\mathbf{P}_{\mathrm{o}} = \left(\begin{smallmatrix}1&1\\\\0&0\end{smallmatrix}\right)$
        satisfies $\mathbf{P}_{\mathrm{o}}^2 = \mathbf{P}_{\mathrm{o}}$ but is
        not symmetric. For $\mathbf{x} = (1, 1)$, compute
        $\mathbf{P}_{\mathrm{o}}\mathbf{x}$ and the orthogonal projection of
@@ -61,7 +61,7 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        decomposes every $\mathbf{x}$ as
        $\mathbf{P}\mathbf{x} + (\mathbf{x} - \mathbf{P}\mathbf{x})$, with the
        first term in the column space of $\mathbf{P}$ and the second in its
-       null space $\{\mathbf{z} : \mathbf{P}\mathbf{z} = \mathbf{0}\}$. Show
+       null space $\\{\mathbf{z} : \mathbf{P}\mathbf{z} = \mathbf{0}\\}$. Show
        that these two subspaces are orthogonal if and only if
        $\mathbf{P}^\top = \mathbf{P}$.
 
@@ -78,7 +78,7 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
 
    the squared separation between the projected class means divided by the
    within-class variance of the projections. When $\mathbf{C}$ is positive
-   definite ($\mathbf{v}^\top\mathbf{C}\mathbf{v} > 0$ for all
+   definite ($\mathbf{v}^\top\mathbf{C}\mathbf{v} \gt  0$ for all
    $\mathbf{v} \neq \mathbf{0}$), its inverse $\mathbf{C}^{-1}$ exists and the
    maximizer is $\mathbf{w} \propto \mathbf{C}^{-1}\boldsymbol{\Delta}$.
    (This problem uses the matrix inverse from [Inverses](#subsec_mdl-inverses),
@@ -92,7 +92,7 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        $\bar s^2 = \mathrm{tr}(\mathbf{C})/784$ be the average pixel
        variance. For these images, $\mathbf{C}$ has a condition number of about
        $10^9$ because some border pixels are nearly constant. For
-       $\gamma \in \{10^{-4}, 10^{-2}, 1, 10^{2}, 10^{4}\}$, form the
+       $\gamma \in \\{10^{-4}, 10^{-2}, 1, 10^{2}, 10^{4}\\}$, form the
        regularized normal
        $\mathbf{w}_\gamma = (\mathbf{C} + \gamma\bar s^2\mathbf{I})^{-1}\boldsymbol{\Delta}$,
        place the boundary at the midpoint of the two means, and evaluate both
@@ -107,19 +107,19 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
 1. <a id="ex_mdl-geometry-linear-algebraic-ops-gram-schmidt" name="ex_mdl-geometry-linear-algebraic-ops-gram-schmidt"></a>[code] **Gram–Schmidt in floating point.** ● The Gram–Schmidt process can be
    executed in two algebraically equivalent orders. Classical Gram–Schmidt
    (CGS) computes $\mathbf{q}_j$ by normalizing
-   $\mathbf{a}_j - \sum_{i<j}(\mathbf{q}_i\cdot\mathbf{a}_j)\,\mathbf{q}_i$, as
+   $\mathbf{a}_j - \sum_{i\lt j}(\mathbf{q}_i\cdot\mathbf{a}_j)\\,\mathbf{q}_i$, as
    in our two-vector example. Modified Gram–Schmidt (MGS) initializes
    $\mathbf{v} = \mathbf{a}_j$, updates
-   $\mathbf{v} \leftarrow \mathbf{v} - (\mathbf{q}_i\cdot\mathbf{v})\,\mathbf{q}_i$
+   $\mathbf{v} \leftarrow \mathbf{v} - (\mathbf{q}_i\cdot\mathbf{v})\\,\mathbf{q}_i$
    sequentially for $i = 1, \ldots, j-1$, and then normalizes $\mathbf{v}$.
     1. Show that CGS and MGS produce identical vectors in exact arithmetic.
     1. Implement both algorithms and run them on the Hilbert matrices
        $\mathbf{H}_n$ with entries $1/(i + j - 1)$ for $n = 4, 6, 8, 10, 12$,
        whose columns are nearly linearly dependent. Plot the Frobenius norm
-       $\|\mathbf{Q}^\top\mathbf{Q} - \mathbf{I}\|_F$ against $n$ for CGS, MGS,
+       $\\|\mathbf{Q}^\top\mathbf{Q} - \mathbf{I}\\|_F$ against $n$ for CGS, MGS,
        and `np.linalg.qr`. For each method, at what $n$ does
        $\mathbf{P} = \mathbf{Q}\mathbf{Q}^\top$ fail to act as a projector, as
-       measured by $\|\mathbf{P}^2 - \mathbf{P}\|_F$?
+       measured by $\\|\mathbf{P}^2 - \mathbf{P}\\|_F$?
     1. Apply the CGS subtraction step twice to each column, running the second
        pass on the vector left by the first. How close to orthonormal are the
        resulting columns compared with a single pass of CGS and with MGS?
@@ -149,20 +149,20 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        (Welch, 1974):
 
        $$
-       \mu^2 \ge \frac{n - d}{d\,(n - 1)}.
+       \mu^2 \ge \frac{n - d}{d\\,(n - 1)}.
        $$
 
        Evaluate this bound for $d = 32$ with $n = 64$ and $n = 512$.
     1. A union bound over all pairs shows that independent random directions
        keep $\mu \le \varepsilon$ for $n$ on the order of
        $e^{d\varepsilon^2/4}$ ([Section 36.9](33_chapter_mdl-probability-statistics-08-concentration-inequalities.md#sec_mdl-concentration-generalization)).
-       For $d = 32$ and $n \in \{64, 128, 256, 512\}$, compute $\mu$ for random
+       For $d = 32$ and $n \in \\{64, 128, 256, 512\\}$, compute $\mu$ for random
        unit vectors and compare it against the Welch bound.
     1. Reduce $\mu$ directly by optimization: minimize
        $\sum_{i \neq j}(\mathbf{u}_i\cdot\mathbf{u}_j)^{p}$ for an even power
        such as $p = 10$ via gradient steps on $\mathbf{U}$, renormalizing every
-       row after each step. For $d \in \{16, 32, 48, 64\}$ and
-       $n \in \{d, 2d, 4d, 8d, 16d\}$, plot $\mu$ against $n$ for random
+       row after each step. For $d \in \\{16, 32, 48, 64\\}$ and
+       $n \in \\{d, 2d, 4d, 8d, 16d\\}$, plot $\mu$ against $n$ for random
        vectors, optimized vectors, and the Welch bound.
     1. Use these curves to estimate, for each $d$, the largest $n$ for which
        optimized directions keep $\mu \le 0.2$. How does this capacity grow
@@ -193,11 +193,11 @@ nonlinearity even sees them.
 
 Even a square matrix can lose information. Consider the running matrix of this
 chapter,
-$\mathbf{A} = \left(\begin{smallmatrix}1 & 2\\ -1 & 3\end{smallmatrix}\right)$.
+$\mathbf{A} = \left(\begin{smallmatrix}1 & 2\\\\ -1 & 3\end{smallmatrix}\right)$.
 It sends $(2, -1)$ to $(0, -5)$, and there is another matrix that sends
 $(0, -5)$ right back to $(2, -1)$. In fact, that second matrix undoes
 $\mathbf{A}$ on every input, so $\mathbf{A}$ loses nothing. Contrast this with
-$\mathbf{B} = \left(\begin{smallmatrix}2 & 1\\ 4 & 2\end{smallmatrix}\right)$,
+$\mathbf{B} = \left(\begin{smallmatrix}2 & 1\\\\ 4 & 2\end{smallmatrix}\right)$,
 which sends both $(1, 1)$ and $(0, 3)$ to $(3, 6)$. Given only the output
 $(3, 6)$, we have no way to tell which input produced it, so no matrix can
 reverse $\mathbf{B}$.
@@ -238,10 +238,10 @@ and apply it to $\mathbf{x} = (x, y)$. Collecting the terms that multiply $x$
 and those that multiply $y$ gives
 
 $$
-\mathbf{A}\mathbf{x} = \begin{bmatrix}p & q \\ r & s\end{bmatrix}\begin{bmatrix}x \\ y\end{bmatrix}
- = \begin{bmatrix}px+qy\\ rx+sy\end{bmatrix}
- = x\begin{bmatrix}p \\ r\end{bmatrix} + y\begin{bmatrix}q \\s\end{bmatrix}
- = x\,\mathbf{A}\mathbf{e}_1 + y\,\mathbf{A}\mathbf{e}_2.
+\mathbf{A}\mathbf{x} = \begin{bmatrix}p & q \\\\ r & s\end{bmatrix}\begin{bmatrix}x \\\\ y\end{bmatrix}
+ = \begin{bmatrix}px+qy\\\\ rx+sy\end{bmatrix}
+ = x\begin{bmatrix}p \\\\ r\end{bmatrix} + y\begin{bmatrix}q \\\\s\end{bmatrix}
+ = x\\,\mathbf{A}\mathbf{e}_1 + y\\,\mathbf{A}\mathbf{e}_2.
 $$
 
 Thus $\mathbf{A}\mathbf{x}$ is simply a weighted sum of the two columns of
@@ -257,7 +257,7 @@ Since the input $\mathbf{v} = (2, -1)$ is $2\mathbf{e}_1 - \mathbf{e}_2$, its
 image is the exact same combination of the columns:
 
 $$
-\mathbf{A}\mathbf{v} = 2\,(1, -1) - (2, 3) = (0, -5).
+\mathbf{A}\mathbf{v} = 2\\,(1, -1) - (2, 3) = (0, -5).
 $$
 
 Checking by rows confirms the result: $(1, 2)\cdot(2, -1) = 0$ and
@@ -268,7 +268,7 @@ spanned by $\mathbf{e}_1$ and $\mathbf{e}_2$ is carried to the parallelogram
 spanned by the two columns, and the grid point $\mathbf{v}$ lands on the
 corresponding point $\mathbf{A}\mathbf{v}$ of the transformed grid.
 
-![The running matrix $\mathbf{A} = \left(\begin{smallmatrix}1 & 2\\ -1 & 3\end{smallmatrix}\right)$ acting on the plane. (a) The input grid, shaded unit square, basis vectors, and input $\mathbf{v} = (2, -1)$. (b) Its image: $\mathbf{e}_1$ goes to $(1, -1)$, $\mathbf{e}_2$ to $(2, 3)$, and $\mathbf{v}$ to $(0, -5)$. Lines remain lines, the origin stays fixed, and equally spaced points stay equally spaced. The shaded square maps to the shaded parallelogram, whose area leads to the determinant. Panel (b) is drawn at one-third the scale of (a).](img/mdl-la-linear-map.svg)
+![The running matrix $\mathbf{A} = \left(\begin{smallmatrix}1 & 2\\\\ -1 & 3\end{smallmatrix}\right)$ acting on the plane. (a) The input grid, shaded unit square, basis vectors, and input $\mathbf{v} = (2, -1)$. (b) Its image: $\mathbf{e}_1$ goes to $(1, -1)$, $\mathbf{e}_2$ to $(2, 3)$, and $\mathbf{v}$ to $(0, -5)$. Lines remain lines, the origin stays fixed, and equally spaced points stay equally spaced. The shaded square maps to the shaded parallelogram, whose area leads to the determinant. Panel (b) is drawn at one-third the scale of (a).](img/mdl-la-linear-map.svg)
 
 <a id="fig_mdl-la-linear-map" name="fig_mdl-la-linear-map"></a>
 
@@ -276,13 +276,13 @@ The same column picture holds in any dimension. An $m \times n$ matrix maps
 vectors in $\mathbb{R}^n$ to vectors in $\mathbb{R}^m$, and it is *linear*:
 
 $$
-\mathbf{A}(\alpha\mathbf{x} + \beta\mathbf{y}) = \alpha\,\mathbf{A}\mathbf{x} + \beta\,\mathbf{A}\mathbf{y}
+\mathbf{A}(\alpha\mathbf{x} + \beta\mathbf{y}) = \alpha\\,\mathbf{A}\mathbf{x} + \beta\\,\mathbf{A}\mathbf{y}
 \quad \textrm{for all } \mathbf{x}, \mathbf{y} \in \mathbb{R}^n \textrm{ and } \alpha, \beta \in \mathbb{R}.
 $$
 
 In words, the image of a weighted sum is the same weighted sum of the images.
 Writing any input as $\mathbf{x} = \sum_j x_j \mathbf{e}_j$ gives
-$\mathbf{A}\mathbf{x} = \sum_j x_j\,\mathbf{A}\mathbf{e}_j$, where multiplying
+$\mathbf{A}\mathbf{x} = \sum_j x_j\\,\mathbf{A}\mathbf{e}_j$, where multiplying
 by $\mathbf{e}_j$ picks out column $j$. Conversely, every map
 $f : \mathbb{R}^n \to \mathbb{R}^m$ that satisfies this linearity rule can be
 written as a matrix whose $j$-th column is $f(\mathbf{e}_j)$, because
@@ -292,7 +292,7 @@ are therefore two ways of describing the same object.
 
 Linearity is also what keeps the grid in [Figure: The running matrix…](#fig_mdl-la-linear-map)
 looking like a grid. Every line $\mathbf{p} + t\mathbf{u}$ maps to
-$\mathbf{A}\mathbf{p} + t\,\mathbf{A}\mathbf{u}$, which is again a line (or a
+$\mathbf{A}\mathbf{p} + t\\,\mathbf{A}\mathbf{u}$, which is again a line (or a
 single point if $\mathbf{A}\mathbf{u} = \mathbf{0}$), and the origin never
 moves: $\mathbf{A}\mathbf{0} = \mathbf{0}$.
 
@@ -333,9 +333,9 @@ the $90^\circ$ rotation $\mathbf{R}_{90}$ and the shear $\mathbf{T}$ (named
 for how it tilts the vertical axis),
 
 $$
-\mathbf{R}_{90} = \begin{bmatrix}0 & -1\\ 1 & 0\end{bmatrix},
+\mathbf{R}_{90} = \begin{bmatrix}0 & -1\\\\ 1 & 0\end{bmatrix},
 \qquad
-\mathbf{T} = \begin{bmatrix}1 & 1\\ 0 & 1\end{bmatrix}.
+\mathbf{T} = \begin{bmatrix}1 & 1\\\\ 0 & 1\end{bmatrix}.
 $$
 
 Both matrices will reappear throughout the chapter. Let us track where the
@@ -348,9 +348,9 @@ $\mathbf{e}_2$ to $(-1, 0)$, which the shear leaves unchanged. The two
 composites are therefore
 
 $$
-\textrm{shear, then rotate: }\begin{bmatrix}0 & -1\\ 1 & 1\end{bmatrix},
+\textrm{shear, then rotate: }\begin{bmatrix}0 & -1\\\\ 1 & 1\end{bmatrix},
 \qquad
-\textrm{rotate, then shear: }\begin{bmatrix}1 & -1\\ 1 & 0\end{bmatrix}.
+\textrm{rotate, then shear: }\begin{bmatrix}1 & -1\\\\ 1 & 0\end{bmatrix}.
 $$
 
 They are not the same map, as [Figure: The order of composition matters](#fig_mdl-la-composition) makes clear.
@@ -423,7 +423,7 @@ $(\cos\phi, \sin\phi)$ and $\mathbf{e}_2$ to $(-\sin\phi, \cos\phi)$, so its
 matrix is
 
 $$
-\mathbf{R}_\phi = \begin{bmatrix}\cos\phi & -\sin\phi\\ \sin\phi & \cos\phi\end{bmatrix}.
+\mathbf{R}_\phi = \begin{bmatrix}\cos\phi & -\sin\phi\\\\ \sin\phi & \cos\phi\end{bmatrix}.
 $$
 
 Its columns have unit length, $\sqrt{\cos^2\phi + \sin^2\phi} = 1$, and zero
@@ -448,7 +448,7 @@ angle between $(1, 1)$ and $(1, -1)$ into
 $\arccos(-99/101) \approx 169^\circ$
 ([Exercise: Maps that preserve angles](30_chapter_mdl-linear-algebra-03-matrices-as-linear-maps.md#ex_mdl-geometry-linear-algebraic-ops-angle-preserving)). Second, the
 name "orthogonal" is reserved for square matrices. A tall $n \times k$ matrix
-with $k < n$ orthonormal columns still preserves lengths, but it embeds
+with $k \lt  n$ orthonormal columns still preserves lengths, but it embeds
 $\mathbb{R}^k$ into a larger space $\mathbb{R}^n$ and therefore has no
 two-sided inverse ([Inverses](#subsec_mdl-inverses)).
 
@@ -457,13 +457,13 @@ An orthogonal map preserves every dot product:
 $$
 (\mathbf{Q}\mathbf{x})\cdot(\mathbf{Q}\mathbf{y})
  = (\mathbf{Q}\mathbf{x})^\top(\mathbf{Q}\mathbf{y})
- = \mathbf{x}^\top\mathbf{Q}^\top\mathbf{Q}\,\mathbf{y}
+ = \mathbf{x}^\top\mathbf{Q}^\top\mathbf{Q}\\,\mathbf{y}
  = \mathbf{x}^\top\mathbf{y}
  = \mathbf{x}\cdot\mathbf{y}.
 $$
 
 Setting $\mathbf{y} = \mathbf{x}$ gives
-$\|\mathbf{Q}\mathbf{x}\| = \|\mathbf{x}\|$, so lengths are unchanged; and
+$\\|\mathbf{Q}\mathbf{x}\\| = \\|\mathbf{x}\\|$, so lengths are unchanged; and
 because angles depend only on dot products and lengths, angles are unchanged
 as well. If you rotate an entire set of embedding vectors by the same
 orthogonal matrix, every pairwise cosine similarity stays identical.
@@ -495,7 +495,7 @@ the head by $h$, the query position by $i$, the key position by $t$, and the
 feature dimension within a head by $j$, the attention scores are
 
 $$
-s_{bhit} = \sum_j q_{bhij}\, k_{bhtj},
+s_{bhit} = \sum_j q_{bhij}\\, k_{bhtj},
 $$
 
 where $q_{bhij}$ and $k_{bhtj}$ are entries of the four-axis query and key
@@ -612,7 +612,7 @@ Which outputs can a matrix actually produce, and which inputs does it erase?
 To see both at once, examine our singular example
 
 $$
-\mathbf{B} = \begin{bmatrix} 2 & 1 \\ 4 & 2 \end{bmatrix}.
+\mathbf{B} = \begin{bmatrix} 2 & 1 \\\\ 4 & 2 \end{bmatrix}.
 $$
 
 Its columns are $\mathbf{b}_1 = (2, 4)$ and $\mathbf{b}_2 = (1, 2)$, so one
@@ -621,7 +621,7 @@ output of $\mathbf{B}$ is a weighted sum of its columns, every output
 collapses to a scalar multiple of $\mathbf{b}_2$:
 
 $$
-a_1\mathbf{b}_1 + a_2\mathbf{b}_2 = (2a_1 + a_2)\,\mathbf{b}_2.
+a_1\mathbf{b}_1 + a_2\mathbf{b}_2 = (2a_1 + a_2)\\,\mathbf{b}_2.
 $$
 
 Thus $\mathbf{B}$ sends the entire two-dimensional plane onto the single line
@@ -633,7 +633,7 @@ both rows of $\mathbf{B}$, $(2, 1)$ and $(4, 2)$, are perpendicular to
 $(1, -2)$, so both hyperplane tests return zero.
 [Figure: The matrix…](#fig_mdl-la-null-collapse) shows both lines side by side.
 
-![The matrix $\mathbf{B} = \left(\begin{smallmatrix}2 & 1\\ 4 & 2\end{smallmatrix}\right)$ collapsing the plane. (a) In the input plane, the dashed null-space line through $(1, -2)$ is perpendicular to the row direction $(2, 1)$; three inputs are marked: $\mathbf{x}_1 = (1, 1)$, $\mathbf{x}_2 = (0, 3)$, and $\mathbf{x}_3 = (1, -2)$ on the null-space line. (b) In the output plane (same scale), every output lands on the column space, the line $y = 2x$ spanned by $\mathbf{b}_1$ and $\mathbf{b}_2$; both $\mathbf{x}_1$ and $\mathbf{x}_2$ map to $(3, 6)$, while $\mathbf{x}_3$ collapses to the origin. Because distinct inputs share the same image, no inverse can exist.](img/mdl-la-null-collapse.svg)
+![The matrix $\mathbf{B} = \left(\begin{smallmatrix}2 & 1\\\\ 4 & 2\end{smallmatrix}\right)$ collapsing the plane. (a) In the input plane, the dashed null-space line through $(1, -2)$ is perpendicular to the row direction $(2, 1)$; three inputs are marked: $\mathbf{x}_1 = (1, 1)$, $\mathbf{x}_2 = (0, 3)$, and $\mathbf{x}_3 = (1, -2)$ on the null-space line. (b) In the output plane (same scale), every output lands on the column space, the line $y = 2x$ spanned by $\mathbf{b}_1$ and $\mathbf{b}_2$; both $\mathbf{x}_1$ and $\mathbf{x}_2$ map to $(3, 6)$, while $\mathbf{x}_3$ collapses to the origin. Because distinct inputs share the same image, no inverse can exist.](img/mdl-la-null-collapse.svg)
 
 <a id="fig_mdl-la-null-collapse" name="fig_mdl-la-null-collapse"></a>
 
@@ -646,7 +646,7 @@ reachable outputs. The *null space*, also called the *kernel* and written
 $\ker\mathbf{A}$, is the set of all inputs that $\mathbf{A}$ sends to zero:
 
 $$
-\ker\mathbf{A} = \{\mathbf{x} \in \mathbb{R}^n : \mathbf{A}\mathbf{x} = \mathbf{0}\}.
+\ker\mathbf{A} = \\{\mathbf{x} \in \mathbb{R}^n : \mathbf{A}\mathbf{x} = \mathbf{0}\\}.
 $$
 
 It is a subspace of $\mathbb{R}^n$: if
@@ -792,7 +792,7 @@ $$
 <a id="eq_mdl-row-rank" name="eq_mdl-row-rank"></a>
 
 Now read the same product by rows. Row $i$ of $\mathbf{A}$ is
-$\sum_k g_{ik}\,(\textrm{row } k \textrm{ of } \mathbf{H})$, so every row of
+$\sum_k g_{ik}\\,(\textrm{row } k \textrm{ of } \mathbf{H})$, so every row of
 $\mathbf{A}$ lies in the span of the $r$ rows of $\mathbf{H}$. Thus the row
 rank of $\mathbf{A}$ is at most $r$. Repeating the argument for
 $\mathbf{A}^\top$, whose columns are the rows of $\mathbf{A}$, shows that the
@@ -830,7 +830,7 @@ $\mathbf{x}$. For a $2 \times 2$ matrix with entries $p, q, r, s$ satisfying
 $ps - qr \neq 0$, there is an explicit formula:
 
 $$
-\mathbf{A}^{-1} = \frac{1}{ps - qr}\begin{bmatrix} s & -q \\ -r & p \end{bmatrix}.
+\mathbf{A}^{-1} = \frac{1}{ps - qr}\begin{bmatrix} s & -q \\\\ -r & p \end{bmatrix}.
 $$
 
 <p align="right">(33.2.5)</p>
@@ -838,21 +838,21 @@ $$
 <a id="eq_mdl-inverse-2x2" name="eq_mdl-inverse-2x2"></a>
 
 A quick multiplication confirms it: multiplying
-$\left(\begin{smallmatrix}s & -q\\ -r & p\end{smallmatrix}\right)$ by
-$\mathbf{A}$ in either order yields $(ps - qr)\,\mathbf{I}$, and dividing by
+$\left(\begin{smallmatrix}s & -q\\\\ -r & p\end{smallmatrix}\right)$ by
+$\mathbf{A}$ in either order yields $(ps - qr)\\,\mathbf{I}$, and dividing by
 $ps - qr$ leaves $\mathbf{I}$. The condition $ps - qr \neq 0$ cannot be
 dropped. If $ps - qr = 0$, that product is the zero matrix; multiplying both
 sides by a hypothetical inverse $\mathbf{A}^{-1}$ would force
-$\left(\begin{smallmatrix}s & -q\\ -r & p\end{smallmatrix}\right) =
+$\left(\begin{smallmatrix}s & -q\\\\ -r & p\end{smallmatrix}\right) =
 \mathbf{0}$, and hence $\mathbf{A} = \mathbf{0}$, which plainly has no
 inverse. We will meet the quantity $ps - qr$ again as a signed area in
 [Area of a Parallelogram](30_chapter_mdl-linear-algebra-03-matrices-as-linear-maps.md#subsec_mdl-parallelogram-area). For our running matrix,
 $ps - qr = 3 + 2 = 5$, so
 
 $$
-\mathbf{A}^{-1} = \frac{1}{5}\begin{bmatrix} 3 & -2 \\ 1 & 1 \end{bmatrix},
+\mathbf{A}^{-1} = \frac{1}{5}\begin{bmatrix} 3 & -2 \\\\ 1 & 1 \end{bmatrix},
 \qquad
-\mathbf{A}^{-1}(0, -5) = \tfrac15\,(10, -5) = (2, -1).
+\mathbf{A}^{-1}(0, -5) = \tfrac15\\,(10, -5) = (2, -1).
 $$
 
 Sure enough, $\mathbf{A}^{-1}$ reverses the worked example of
@@ -875,7 +875,7 @@ relies on it more than on any other result in this section.
 $\mathbf{A}$, the following are equivalent:*
 (i) *$\mathbf{A}$ is invertible;*
 (ii) *the columns of $\mathbf{A}$ are linearly independent;*
-(iii) *$\ker\mathbf{A} = \{\mathbf{0}\}$;*
+(iii) *$\ker\mathbf{A} = \\{\mathbf{0}\\}$;*
 (iv) *$\mathrm{rank}\mathbf{A} = n$.*
 
 **Proof.** Statements (ii) and (iii) are equivalent by fact 2 of
@@ -907,16 +907,16 @@ This immediately settles the claim left open in
 $\mathbf{Q}$ (satisfying $\mathbf{Q}^\top\mathbf{Q} = \mathbf{I}$), if
 $\mathbf{Q}\mathbf{c} = \mathbf{0}$, then
 $\mathbf{c} = \mathbf{Q}^\top\mathbf{Q}\mathbf{c} = \mathbf{0}$, so
-$\ker\mathbf{Q} = \{\mathbf{0}\}$. By the proposition, $\mathbf{Q}$ is
+$\ker\mathbf{Q} = \\{\mathbf{0}\\}$. By the proposition, $\mathbf{Q}$ is
 invertible, its left inverse $\mathbf{Q}^\top$ must equal $\mathbf{Q}^{-1}$,
 and therefore $\mathbf{Q}\mathbf{Q}^\top = \mathbf{I}$.
 
 A square matrix that has no inverse is called *singular*; $\mathbf{B}$ is our
 standard example. Rectangular matrices never have a two-sided inverse at all.
-The rank of an $m \times n$ matrix is at most $\min(m, n)$. When $m > n$, the
-column space has dimension at most $n < m$, so the map is not *onto*: some
-targets in $\mathbb{R}^m$ can never be hit. When $n > m$, rank--nullity
-forces a null space of dimension at least $n - m > 0$, so the map is not
+The rank of an $m \times n$ matrix is at most $\min(m, n)$. When $m \gt  n$, the
+column space has dimension at most $n \lt  m$, so the map is not *onto*: some
+targets in $\mathbb{R}^m$ can never be hit. When $n \gt  m$, rank--nullity
+forces a null space of dimension at least $n - m \gt  0$, so the map is not
 *one-to-one*: distinct inputs collide. Running a map backwards requires both
 properties, and the beauty of the proposition above is that for a square
 matrix, either one guarantees the other.
@@ -936,8 +936,8 @@ as much work, before you even multiply by $\mathbf{b}$. Second, `solve` is
 *backward stable*: its computed solution is the exact solution to a slightly
 perturbed system whose entries differ from $\mathbf{A}$ and $\mathbf{b}$ only
 at the level of floating-point rounding. Consequently, its residual
-$\|\mathbf{A}\mathbf{x} - \mathbf{b}\|$ stays on the order of machine
-precision times $\|\mathbf{A}\|\,\|\mathbf{x}\|$ (using the spectral norm of
+$\\|\mathbf{A}\mathbf{x} - \mathbf{b}\\|$ stays on the order of machine
+precision times $\\|\mathbf{A}\\|\\,\\|\mathbf{x}\\|$ (using the spectral norm of
 [Norms](06_chapter_preliminaries-01-data-manipulation.md#subsec_lin-algebra-norms)). Computing `inv(A) @ b` carries no such
 guarantee; its residual can be larger by a factor up to the *condition number*
 $\kappa(\mathbf{A})$, which measures how close $\mathbf{A}$ is to being

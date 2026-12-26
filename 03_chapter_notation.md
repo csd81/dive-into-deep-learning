@@ -69,11 +69,11 @@ Because the alphabet is finite, a few standard letters carry more than one meani
 * $\langle \mathbf{x}, \mathbf{y} \rangle$: the inner (dot) product of vectors $\mathbf{x}$ and $\mathbf{y}$, also written $\mathbf{x}^\top \mathbf{y}$
 * $\odot$: the Hadamard (elementwise) product
 * $[\cdot, \cdot]$: concatenation of vectors or matrices
-* $\|\cdot\|_p$: the $\ell_p$ vector norm
-* $\|\cdot\|$: the Euclidean ($\ell_2$) norm
-* $\|\mathbf{X}\|_2$: the spectral (operator) norm of matrix $\mathbf{X}$, equal to its largest singular value
-* $\|\mathbf{X}\|_F$: the Frobenius norm of matrix $\mathbf{X}$, equal to the $\ell_2$ norm of its entries
-* $\|\mathbf{X}\|_*$: the nuclear (trace) norm of matrix $\mathbf{X}$, equal to the sum of its singular values
+* $\\|\cdot\\|_p$: the $\ell_p$ vector norm
+* $\\|\cdot\\|$: the Euclidean ($\ell_2$) norm
+* $\\|\mathbf{X}\\|_2$: the spectral (operator) norm of matrix $\mathbf{X}$, equal to its largest singular value
+* $\\|\mathbf{X}\\|_F$: the Frobenius norm of matrix $\mathbf{X}$, equal to the $\ell_2$ norm of its entries
+* $\\|\mathbf{X}\\|_\ast$: the nuclear (trace) norm of matrix $\mathbf{X}$, equal to the sum of its singular values
 * $\mathrm{diag}(\mathbf{x})$: the diagonal matrix with the entries of vector $\mathbf{x}$ on its main diagonal
 * $\mathrm{rank}\mathbf{X}$, $\mathrm{tr}\mathbf{X}$, $\det\mathbf{X}$: the rank, trace, and determinant of matrix $\mathbf{X}$
 * $\lambda_i$, $\lambda_{\max}(\mathbf{X})$: an eigenvalue of a square matrix, and the largest eigenvalue of a symmetric matrix $\mathbf{X}$
@@ -90,8 +90,8 @@ Because the alphabet is finite, a few standard letters carry more than one meani
 * $\mathbf{J}$, $\frac{\partial \mathbf{f}}{\partial \mathbf{x}}$: the Jacobian matrix of vector-valued function $\mathbf{f}$ with respect to $\mathbf{x}$
 * $\nabla^2 f$: the Hessian matrix of $f$, containing its second-order partial derivatives
 * $\nabla \cdot \mathbf{f}$, $\Delta f$: the divergence of vector field $\mathbf{f}$ and the Laplacian of scalar function $f$
-* $\int_a^b f(x) \,dx$: the definite integral of $f$ from $a$ to $b$ with respect to $x$
-* $\int f(x) \,dx$: the indefinite integral (antiderivative) of $f$ with respect to $x$
+* $\int_a^b f(x) \\,dx$: the definite integral of $f$ from $a$ to $b$ with respect to $x$
+* $\int f(x) \\,dx$: the indefinite integral (antiderivative) of $f$ with respect to $x$
 
 ## Probability and Information Theory <a id="probability-and-information-theory" name="probability-and-information-theory"></a>
 
@@ -113,14 +113,14 @@ Because the alphabet is finite, a few standard letters carry more than one meani
 * $\mathcal{N}(\mu, \sigma^2)$: the univariate Gaussian (normal) distribution with mean $\mu$ and variance $\sigma^2$; $\mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ denotes its multivariate form
 * $H(X)$, $h(X)$: the Shannon entropy of a discrete random variable $X$, and the differential entropy of a continuous random variable $X$
 * $I(X; Y)$: the mutual information between random variables $X$ and $Y$
-* $D_{\textrm{KL}}(P\|Q)$: the Kullback–Leibler (KL) divergence (relative entropy) from distribution $P$ to distribution $Q$
+* $D_{\textrm{KL}}(P\\|Q)$: the Kullback–Leibler (KL) divergence (relative entropy) from distribution $P$ to distribution $Q$
 
 ## Data, Models, and Training <a id="data-models-and-training" name="data-models-and-training"></a>
 
 * $n$: the number of examples in a dataset
 * $d$: the number of input features (dimensionality of an example)
 * $\mathbf{x}^{(i)}$, $y^{(i)}$: the feature vector and target label of the $i^\textrm{th}$ example
-* $\mathcal{D}$: a dataset, such as $\{(\mathbf{x}^{(i)}, y^{(i)})\}_{i=1}^n$
+* $\mathcal{D}$: a dataset, such as $\\{(\mathbf{x}^{(i)}, y^{(i)})\\}_{i=1}^n$
 * $\mathbf{X} \in \mathbb{R}^{n \times d}$: a design matrix or minibatch matrix, arranged with one example per row
 * $\mathcal{B}$: a minibatch of examples, of size $|\mathcal{B}|$
 * $\hat{y}$: a model's prediction of target $y$
@@ -130,7 +130,7 @@ Because the alphabet is finite, a few standard letters carry more than one meani
 * $l$, $\ell$: a per-example loss function
 * $L$: the empirical loss averaged over a dataset or minibatch
 * $\eta$: the learning rate (step size) of a gradient-based optimizer
-* $\lambda$: the regularization strength of an $\ell_2$ weight-decay penalty $\frac{\lambda}{2}\|\mathbf{w}\|^2$
+* $\lambda$: the regularization strength of an $\ell_2$ weight-decay penalty $\frac{\lambda}{2}\\|\mathbf{w}\\|^2$
 * $t$, $T$: a discrete or continuous time step $t$, and the total length $T$ of a sequence
 * $\mathbf{x}_t$, $\mathbf{h}_t$: the input and hidden state at time step $t$
 
@@ -141,7 +141,7 @@ These symbols are introduced in [Chapter 10](16_chapter_attention.md#chap_attent
 * $\mathbf{q}$, $\mathbf{k}_i$, $\mathbf{v}_i$: a query vector, and the key and value vectors of item $i$ ([Section 10.1](16_chapter_attention-01-queries-keys-and-values.md#sec_queries-keys-values))
 * $a(\mathbf{q}, \mathbf{k})$: an attention scoring function, such as $\mathbf{q}^\top \mathbf{k} / \sqrt{d}$ for scaled dot-product attention
 * $\alpha(\mathbf{q}, \mathbf{k}_i)$: the attention weight assigned to key $i$, obtained by applying the softmax function to the scores across all keys
-* $\mathbf{Q}$, $\mathbf{K}$, $\mathbf{V}$: the stacked matrices of $n$ queries, $m$ keys, and $m$ values (one per row), which scaled dot-product attention maps to $\mathrm{softmax}(\mathbf{Q}\mathbf{K}^\top / \sqrt{d})\,\mathbf{V}$ ([Section 10.2](16_chapter_attention-01-queries-keys-and-values.md#sec_attention-scoring-functions))
+* $\mathbf{Q}$, $\mathbf{K}$, $\mathbf{V}$: the stacked matrices of $n$ queries, $m$ keys, and $m$ values (one per row), which scaled dot-product attention maps to $\mathrm{softmax}(\mathbf{Q}\mathbf{K}^\top / \sqrt{d})\\,\mathbf{V}$ ([Section 10.2](16_chapter_attention-01-queries-keys-and-values.md#sec_attention-scoring-functions))
 * $d$, $d_v$: the dimension (width) of queries and keys ($d$), and of values ($d_v$)
 * $H$, $d_h$: the number of attention heads and the per-head dimension, $d_h = d/H$ ([Section 10.3](16_chapter_attention-01-queries-keys-and-values.md#sec_multihead-attention))
 
@@ -169,7 +169,7 @@ These symbols are used across [Chapter 14](20_chapter_reinforcement-learning.md#
 * $\pi(a \mid s)$: a stochastic policy giving the probability of selecting action $a$ in state $s$; for a deterministic policy, $\pi(s)$ denotes the chosen action
 * $\pi_\theta$, $J(\theta)$: a parameterized policy with parameters $\theta$, and its expected discounted return
 * $V^\pi(s)$, $Q^\pi(s, a)$: the state-value and action-value functions under policy $\pi$ (the expected return starting from state $s$, and starting from state $s$ after taking action $a$)
-* $V^*$, $Q^*$: the optimal state-value and action-value functions
+* $V^\ast$, $Q^\ast$: the optimal state-value and action-value functions
 * $A^\pi(s, a)$: the advantage function, $A^\pi(s, a) = Q^\pi(s, a) - V^\pi(s)$
 * $\delta_t$: the temporal-difference (TD) error at step $t$
 * $\epsilon$: the exploration probability in $\epsilon$-greedy action selection

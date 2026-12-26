@@ -943,7 +943,7 @@ Colab and Kaggle lend free, temporary notebook runtimes with bounded access to G
        expected share of wall time spent on checkpoints and lost
        computation is smallest at
 
-       $$\tau^* = \sqrt{2 \delta M},$$
+       $$\tau^\ast = \sqrt{2 \delta M},$$
 
        the interval of Young (1974).
     1. Show that the expected wall time to complete one segment, $\tau$
@@ -952,9 +952,9 @@ Colab and Kaggle lend free, temporary notebook runtimes with bounded access to G
        $$\mathbb{E}[T] = M e^{R/M} \left(e^{(\tau + \delta)/M} - 1\right).$$
 
        Minimize $\mathbb{E}[T]/\tau$ numerically for
-       $\delta/M \in \{0.01, 0.05, 0.1, 0.25, 0.5\}$. By how much does
-       $\tau^*$ miss the exact optimum? By how much does the expected wall
-       time at $\tau^*$ exceed the minimum? Explain why the two
+       $\delta/M \in \\{0.01, 0.05, 0.1, 0.25, 0.5\\}$. By how much does
+       $\tau^\ast$ miss the exact optimum? By how much does the expected wall
+       time at $\tau^\ast$ exceed the minimum? Explain why the two
        discrepancies differ so much in size.
     1. Write a Monte Carlo simulation of the process and check the
        formula for $\mathbb{E}[T]$ at one setting of $\delta/M$ and $R/M$.
@@ -2321,7 +2321,7 @@ Distributed training partitions the batch, the training state, the layers, or th
    tokens and a global batch of $2^{22} \approx 4.2$ million tokens, that
    is, 1,024 sequences per optimizer step. Each GPU holds at most 4
    sequences per microbatch.
-    1. For $N_{\textrm{ranks}} \in \{32, 64, 128, 256\}$, choose
+    1. For $N_{\textrm{ranks}} \in \\{32, 64, 128, 256\\}$, choose
        $B_{\textrm{device}}$ and $N_{\textrm{accumulation}}$ in
        [Eq. 39.6.1](#eq_global_batch) so that the global batch stays at 1,024
        sequences with as few accumulation steps as possible. What is the
@@ -2340,7 +2340,7 @@ Distributed training partitions the batch, the training state, the layers, or th
        global batch and the number of optimizer steps for a fixed number of
        tokens change? For adaptive methods such as Adam,
        [Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size) scales the learning rate with the square
-       root of the batch, $\eta(b) = \sqrt{b/b_0}\,\eta_0$, where $\eta_0$
+       root of the batch, $\eta(b) = \sqrt{b/b_0}\\,\eta_0$, where $\eta_0$
        is tuned at batch size $b_0$. Which learning rate does this rule
        suggest if the larger batch is kept, and what happens to a warmup
        that is specified in steps?
@@ -2452,14 +2452,14 @@ Distributed training partitions the batch, the training state, the layers, or th
        largest number of microbatches whose activations it holds at once.
     1. Generate GPipe and 1F1B orders for any $p$ and $m$, deriving the
        number of warm-up forward passes that each stage of 1F1B needs. Run
-       them for $p \in \{2, 4, 8\}$ and $m \in \{1, 4, 8, 32\}$. From the
+       them for $p \in \\{2, 4, 8\\}$ and $m \in \\{1, 4, 8, 32\\}$. From the
        results, derive the bubble fraction and the activation memory of
        each schedule as functions of $p$ and $m$.
     1. In the interleaved assignment of
        Narayanan et al. (2021), each device holds $v$
        nonconsecutive chunks of layers. A microbatch then passes through
        $pv$ stages and visits every device $v$ times, each at $1/v$ of the
-       cost. Simulate it for $v \in \{1, 2, 4\}$ with all forward passes
+       cost. Simulate it for $v \in \\{1, 2, 4\\}$ with all forward passes
        first. How do the bubble fraction and the number of point-to-point
        transfers per step depend on $v$?
     1. With data parallelism of degree $d$ around the pipeline and
@@ -2706,7 +2706,7 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
    tokens, the step, and hence the time per output token of every
    sequence, takes about
 
-   $$t(b) = \frac{B_w + b\, n\, B_\textrm{kv}}{\beta},$$
+   $$t(b) = \frac{B_w + b\\, n\\, B_\textrm{kv}}{\beta},$$
 
    where $B_\textrm{kv}$ is the cache size per token.
     1. Every layer stores one key and one value vector per key--value head
@@ -2714,7 +2714,7 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
        d_h \cdot (\textrm{bytes per element})$ ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)).
        Compute $B_\textrm{kv}$. Evaluate the TPOT and the throughput
        $b / t(b)$ at $n = 2048$ for
-       $b \in \{1, 8, 64, 256\}$. Which value does the throughput approach
+       $b \in \\{1, 8, 64, 256\\}$. Which value does the throughput approach
        as $b$ grows, and which term of $t(b)$ sets it? Count 2 FLOPs per
        parameter and token for the 8.2 billion parameters, and check with
        the bf16 rate that the step at $b = 256$ is still bound by memory
@@ -2798,7 +2798,7 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
     1. Admit requests first come, first served when the cache can hold the
        prompt plus `max_tokens`, the most that a request can ever need.
        Reject an arriving request when 50 requests already wait. For
-       $\lambda \in \{0.05, 0.1, 0.15, 0.2\}$, report the tokens generated
+       $\lambda \in \\{0.05, 0.1, 0.15, 0.2\\}$, report the tokens generated
        per step, the p50 and p95 TTFT, and the rejected fraction.
     1. Admit a request instead whenever the cache can hold its prompt plus
        one token. When the active sequences outgrow the cache, preempt the
@@ -2841,7 +2841,7 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
        expectation. A draft step takes a fraction $c$ of the time of a
        target step, and the scoring pass takes one target step. Derive the
        expected speedup over plain decoding, and find the best $\gamma$ for
-       $c = 0.05$ and $\alpha \in \{0.6, 0.8, 0.9\}$.
+       $c = 0.05$ and $\alpha \in \\{0.6, 0.8, 0.9\\}$.
     1. The scoring pass takes one target step only while it is bound by
        memory traffic. A server decodes $b$ sequences together, and each
        sequence scores $\gamma + 1$ positions per round. Ignore the cache,
@@ -3202,7 +3202,7 @@ A single Markdown source per section generates the website, PDFs, per-framework 
    probability $p = 0.9$ on every commit before the first bad commit $k$
    and with probability $q = 0.3$ on $k$ and every later commit,
    independently across runs. Commit 0 is known good, commit 64 is known
-   bad, and $k$ is uniform on $\{1, \ldots, 64\}$.
+   bad, and $k$ is uniform on $\\{1, \ldots, 64\\}$.
     1. With one run per test, what is the probability that `git bisect`
        names $k$?
     1. Repeat each test $m$ times and call the commit good when the number
@@ -3218,8 +3218,8 @@ A single Markdown source per section generates the website, PDFs, per-framework 
        stop making progress on a discrete set of commits? Change the choice
        of the test commit to fix this, and compare the mean number of runs
        and the error rate with (b).
-    1. Treat one run as a channel from $\{\text{good}, \text{bad}\}$ to
-       $\{\text{pass}, \text{fail}\}$ and compute its capacity
+    1. Treat one run as a channel from $\\{\text{good}, \text{bad}\\}$ to
+       $\\{\text{pass}, \text{fail}\\}$ and compute its capacity
        $C = \max_{p(x)} I(X; Y)$, the largest mutual information between
        input and output over all input distributions
        ([Section 37.6](34_chapter_mdl-information-theory-05-mutual-information.md#sec_mdl-mutual-information)). Each run reveals at most

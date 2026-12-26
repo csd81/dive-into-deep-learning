@@ -7,29 +7,29 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
 1. <a id="ex_mdl-svd-low-rank-norms-singular-values" name="ex_mdl-svd-low-rank-norms-singular-values"></a>**Norms and the maximum stretch.** The text obtained
    [Eq. 33.5.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#eq_mdl-sigma1-variational) from the spectral theorem. The maximum
    stretch can also build the SVD on its own.
-    1. Let $\sigma_1=\max_{\|\mathbf{x}\|=1}\|\mathbf{A}\mathbf{x}\|$, assume
-       $\sigma_1>0$, and build an SVD without the spectral theorem. (i) Show
+    1. Let $\sigma_1=\max_{\\|\mathbf{x}\\|=1}\\|\mathbf{A}\mathbf{x}\\|$, assume
+       $\sigma_1\gt 0$, and build an SVD without the spectral theorem. (i) Show
        that the maximum is attained at some unit $\mathbf{v}_1$, and set
        $\mathbf{u}_1=\mathbf{A}\mathbf{v}_1/\sigma_1$. (ii) For a unit
        $\mathbf{w}\perp\mathbf{v}_1$, the function
-       $t\mapsto\|\mathbf{A}(\mathbf{v}_1+t\mathbf{w})\|^2/(1+t^2)$ has a
+       $t\mapsto\\|\mathbf{A}(\mathbf{v}_1+t\mathbf{w})\\|^2/(1+t^2)$ has a
        maximum at $t=0$, so its derivative there vanishes. Deduce
        $\mathbf{u}_1^\top\mathbf{A}\mathbf{w}=0$: $\mathbf{A}$ maps
        $\mathbf{v}_1^\perp$ into $\mathbf{u}_1^\perp$. (iii) Recurse on the
        restriction of $\mathbf{A}$ to $\mathbf{v}_1^\perp$. Where did
        compactness of the unit sphere enter?
     1. Show that
-       $\|\mathbf{A}\|_2 \le \|\mathbf{A}\|_F \le \sqrt{r}\,\|\mathbf{A}\|_2$
+       $\\|\mathbf{A}\\|_2 \le \\|\mathbf{A}\\|_F \le \sqrt{r}\\,\\|\mathbf{A}\\|_2$
        with $r = \mathrm{rank}\mathbf{A}$. Which matrices attain
        equality on each side?
-    1. The ratio $\|\mathbf{A}\|_F^2/\|\mathbf{A}\|_2^2$ is called the *stable
+    1. The ratio $\\|\mathbf{A}\\|_F^2/\\|\mathbf{A}\\|_2^2$ is called the *stable
        rank* of $\mathbf{A}$; by (b) it lies between 1 and
        $\mathrm{rank}\mathbf{A}$. Compute it in closed form for the
        decaying spectrum $\sigma_i=e^{-i/12}$, $i=0,\ldots,255$ (a geometric
        series), and show that rank 18 is needed to hold 95% of the energy of
        this spectrum. Then estimate the stable rank of the $400\times500$ Gaussian
        matrix of [Measuring and Controlling the Spectrum](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-spectrum-control) from
-       $\|\mathbf{G}\|_F^2\approx mn$ and $\sigma_1\approx\sqrt m+\sqrt n$,
+       $\\|\mathbf{G}\\|_F^2\approx mn$ and $\sigma_1\approx\sqrt m+\sqrt n$,
        and compare it with the rank of about 270 that holds 95% of its
        energy. Why can the stable rank be far below the rank?
 
@@ -43,7 +43,7 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        $|\sigma_i(\mathbf{W}+\boldsymbol{\Delta})-\sigma_i(\mathbf{W})|\le\sigma_1(\boldsymbol{\Delta})$
        for every $i$.
     1. Take $\mathbf{W} = \mathrm{diag}(1, 2)$ and
-       $\boldsymbol{\Delta} = 0.1\,\mathbf{1}\mathbf{1}^\top$. Compute the
+       $\boldsymbol{\Delta} = 0.1\\,\mathbf{1}\mathbf{1}^\top$. Compute the
        singular values of $\mathbf{W}+\boldsymbol{\Delta}$ and compare each
        change with $\sigma_1(\boldsymbol{\Delta})$.
     1. Now let $\mathrm{rank}\boldsymbol{\Delta}\le k$. The Frobenius
@@ -67,7 +67,7 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        $\tfrac1n\mathbf{X}^\top\mathbf{X} = \mathbf{C}+\bar{\mathbf{x}}\bar{\mathbf{x}}^\top$.
     1. Generate a cloud like the one of [Principal Component Analysis](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-pca) (300 points
        with standard deviations 3 and 0.8 along axes rotated by $\pi/5$) and
-       shift every point by $c\,(1,-1)/\sqrt2$ for $c\in\{0, 1, 3, 10, 30\}$.
+       shift every point by $c\\,(1,-1)/\sqrt2$ for $c\in\\{0, 1, 3, 10, 30\\}$.
        For each $c$, compute the top right singular vector of the
        *uncentered* data, its angle to the principal axis
        $(\cos\frac\pi5, \sin\frac\pi5)$, and the ratio
@@ -95,15 +95,15 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
 1. <a id="ex_mdl-svd-low-rank-ridgeless-gradient-descent" name="ex_mdl-svd-low-rank-ridgeless-gradient-descent"></a>[code] **Ridgeless limit and gradient descent.** An overparameterized
    linear model has more parameters than equations, so least squares has
    infinitely many minimizers. Part (a) holds for every shape and rank;
-   (b) and (c) use $\mathbf{A}\in\mathbb{R}^{m\times n}$ with $m < n$.
+   (b) and (c) use $\mathbf{A}\in\mathbb{R}^{m\times n}$ with $m \lt  n$.
     1. Use the filter form [Eq. 33.5.14](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#eq_mdl-ridge-filter) to show that
        $(\mathbf{A}^\top\mathbf{A}+\lambda\mathbf{I})^{-1}\mathbf{A}^\top\to\mathbf{A}^{+}$
        as $\lambda\to0^{+}$, for a matrix $\mathbf{A}$ of any shape and
        rank. Why does $(\mathbf{A}^\top\mathbf{A})^{-1}\mathbf{A}^\top$ not
-       exist when $m<n$?
-    1. Gradient descent on $\tfrac12\|\mathbf{A}\mathbf{x}-\mathbf{b}\|^2$
-       with step size $0 < \eta < 2/\sigma_1^2$ updates
-       $\mathbf{x}_{t+1} = \mathbf{x}_t-\eta\,\mathbf{A}^\top(\mathbf{A}\mathbf{x}_t-\mathbf{b})$.
+       exist when $m\lt n$?
+    1. Gradient descent on $\tfrac12\\|\mathbf{A}\mathbf{x}-\mathbf{b}\\|^2$
+       with step size $0 \lt  \eta \lt  2/\sigma_1^2$ updates
+       $\mathbf{x}_{t+1} = \mathbf{x}_t-\eta\\,\mathbf{A}^\top(\mathbf{A}\mathbf{x}_t-\mathbf{b})$.
        Show that $\mathbf{x}_t-\mathbf{x}_0$ stays in the row space of
        $\mathbf{A}$ and that $\mathbf{x}_t$ converges to
        $\mathbf{A}^{+}\mathbf{b}+(\mathbf{I}-\mathbf{A}^{+}\mathbf{A})\mathbf{x}_0$.
@@ -117,10 +117,10 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
 1. <a id="ex_mdl-svd-low-rank-newton-schulz-basin" name="ex_mdl-svd-low-rank-newton-schulz-basin"></a>[code] **Newton--Schulz basin.** The Newton--Schulz iteration
    $\mathbf{X}\leftarrow\tfrac12(3\mathbf{X}-\mathbf{X}\mathbf{X}^\top\mathbf{X})$
    of [Orthogonalized Updates](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-orthogonalized-updates) starts from
-   $\mathbf{X} = \mathbf{M}/\|\mathbf{M}\|_F$.
+   $\mathbf{X} = \mathbf{M}/\\|\mathbf{M}\\|_F$.
     1. Let $\mathbf{X} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ be a
        thin SVD. Show directly, without [Eq. 33.5.18](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#eq_mdl-odd-polynomial), that
-       one step produces $\mathbf{U}\,p(\boldsymbol{\Sigma})\,\mathbf{V}^\top$
+       one step produces $\mathbf{U}\\,p(\boldsymbol{\Sigma})\\,\mathbf{V}^\top$
        with $p(\sigma) = \tfrac12(3\sigma-\sigma^3)$ applied to every diagonal
        entry.
     1. Show that $(0,\sqrt3)$ is the immediate basin of 1: $p$ maps it into
@@ -130,11 +130,11 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        Expand $p(1-e)$ in powers of $e$. How fast does the distance to 1
        shrink once it is small?
     1. For a $6\times4$ Gaussian $\mathbf{M}$, count the steps until
-       $\|\mathbf{X}-\mathbf{U}\mathbf{V}^\top\|_F < 10^{-6}$ when the
-       iteration starts from $\mathbf{M}/c$ with $c = \|\mathbf{M}\|_F$ and
+       $\\|\mathbf{X}-\mathbf{U}\mathbf{V}^\top\\|_F \lt  10^{-6}$ when the
+       iteration starts from $\mathbf{M}/c$ with $c = \\|\mathbf{M}\\|_F$ and
        with $c = \sigma_1(\mathbf{M})$. Compare both counts with
        $\log_{3/2}(1/s_{\min})+4$, where $s_{\min}$ is the smallest singular
-       value after scaling. Why does Muon divide by $\|\mathbf{M}\|_F$
+       value after scaling. Why does Muon divide by $\\|\mathbf{M}\\|_F$
        although $\sigma_1(\mathbf{M})$ saves a step?
     1. Start the iteration from $\mathbf{M}/c$ with
        $c = \sigma_1(\mathbf{M})/2$ and with $c = \sigma_1(\mathbf{M})/2.5$.
@@ -155,14 +155,14 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        over orthogonal $\mathbf{R}$.
     1. Two embedding spaces that differ by a rotation can be aligned from
        paired points $\mathbf{X},\mathbf{Y}\in\mathbb{R}^{d\times N}$ by
-       minimizing $\|\mathbf{R}\mathbf{X}-\mathbf{Y}\|_F$ over orthogonal
+       minimizing $\\|\mathbf{R}\mathbf{X}-\mathbf{Y}\\|_F$ over orthogonal
        $\mathbf{R}$. Use (b) to show that the minimizer is the polar factor of
        $\mathbf{Y}\mathbf{X}^\top$. Test it with $d = 50$, $N = 1000$, a random
        orthogonal $\mathbf{R}$ (the $\mathbf{Q}$ factor of a QR decomposition
        of a Gaussian matrix), Gaussian $\mathbf{X}$, and
        $\mathbf{Y} = \mathbf{R}\mathbf{X}+\mathbf{E}$, where $\mathbf{E}$ has
-       i.i.d. $\mathcal{N}(0, s^2)$ entries for $s\in\{0, 0.1, 1, 3\}$.
-       Compare $\|\hat{\mathbf{R}}-\mathbf{R}\|_F/\sqrt d$ for this estimate
+       i.i.d. $\mathcal{N}(0, s^2)$ entries for $s\in\\{0, 0.1, 1, 3\\}$.
+       Compare $\\|\hat{\mathbf{R}}-\mathbf{R}\\|_F/\sqrt d$ for this estimate
        and for the unconstrained least-squares estimate
        $\mathbf{Y}\mathbf{X}^{+}$.
 
@@ -175,34 +175,34 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        $\mathbf{U}\mathrm{diag}(\sigma_1,\ldots,\sigma_{500})\mathbf{V}^\top$
        with random orthonormal $\mathbf{U}$ and $\mathbf{V}$, once with the
        fast decay $\sigma_i = e^{-i/5}$ and once with the slow decay
-       $\sigma_i = 1/i$. For $k = 20$ and $p\in\{0, 5, 10\}$, divide the
+       $\sigma_i = 1/i$. For $k = 20$ and $p\in\\{0, 5, 10\\}$, divide the
        spectral-norm error of the rank-$k$ result by $\sigma_{k+1}$, the
        minimum of [Eq. 33.5.10](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#eq_mdl-eckart-young), and average over 10 draws of
        $\boldsymbol\Omega$. Why does oversampling alone suffice for one
        spectrum but not for the other?
     1. Replace $\mathbf{Y}$ by
        $(\mathbf{A}\mathbf{A}^\top)^q\mathbf{A}\boldsymbol\Omega$ for
-       $q\in\{1, 2\}$. How do the ratios change for each spectrum? Explain
+       $q\in\\{1, 2\\}$. How do the ratios change for each spectrum? Explain
        the effect of $q$ with the singular values of
        $(\mathbf{A}\mathbf{A}^\top)^q\mathbf{A}$. How many products with
        $\mathbf{A}$ or $\mathbf{A}^\top$ does each variant cost?
 
 1. <a id="ex_mdl-svd-low-rank-optimal-hard-threshold" name="ex_mdl-svd-low-rank-optimal-hard-threshold"></a>[code] **Optimal hard threshold.** ●● The threshold
-   $\tfrac{4}{\sqrt3}\sqrt n\,\sigma_{\text{noise}}$ of
+   $\tfrac{4}{\sqrt3}\sqrt n\\,\sigma_{\text{noise}}$ of
    Gavish & Donoho (2014) follows from the behavior of a single signal
-   component. Let $\mathbf{A} = \theta\,\mathbf{u}\mathbf{v}^\top+\mathbf{N}$
-   be $n\times n$, with unit vectors $\mathbf{u},\mathbf{v}$, $\theta > 0$,
+   component. Let $\mathbf{A} = \theta\\,\mathbf{u}\mathbf{v}^\top+\mathbf{N}$
+   be $n\times n$, with unit vectors $\mathbf{u},\mathbf{v}$, $\theta \gt  0$,
    and $\mathbf{N}$ with i.i.d. Gaussian entries
-   $\mathcal{N}(0, \sigma_{\text{noise}}^2)$. Write $x = \theta/(\sqrt n\,\sigma_{\text{noise}})$
+   $\mathcal{N}(0, \sigma_{\text{noise}}^2)$. Write $x = \theta/(\sqrt n\\,\sigma_{\text{noise}})$
    and let $(\sigma_1, \hat{\mathbf{u}}, \hat{\mathbf{v}})$ be the top singular
    triple of $\mathbf{A}$, with the sign of the pair chosen so that
    $\mathbf{u}^\top\hat{\mathbf{u}}\ge0$. As $n\to\infty$,
    Benaych-Georges & Nadakuditi (2012) show that $\sigma_1$ tends to the
-   bulk edge $2\sqrt n\,\sigma_{\text{noise}}$ and the singular vectors become
+   bulk edge $2\sqrt n\\,\sigma_{\text{noise}}$ and the singular vectors become
    orthogonal to $\mathbf{u}$ and $\mathbf{v}$ when $x\le1$, and that for
-   $x > 1$
+   $x \gt  1$
 
-   $$\frac{\sigma_1}{\sqrt n\,\sigma_{\text{noise}}}\to x+\frac1x,\qquad
+   $$\frac{\sigma_1}{\sqrt n\\,\sigma_{\text{noise}}}\to x+\frac1x,\qquad
    (\mathbf{u}^\top\hat{\mathbf{u}})^2\to1-\frac1{x^2},\qquad
    (\mathbf{v}^\top\hat{\mathbf{v}})^2\to1-\frac1{x^2}.$$
 
@@ -211,18 +211,18 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
    [Spikes above the bulk](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#ex_mdl-eigendecomposition-spiked-covariance)
    of [Section 33.3](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#sec_mdl-eigendecompositions).
 
-    1. Two estimates of the signal $\theta\,\mathbf{u}\mathbf{v}^\top$ are
+    1. Two estimates of the signal $\theta\\,\mathbf{u}\mathbf{v}^\top$ are
        the rank-one truncation $\sigma_1\hat{\mathbf{u}}\hat{\mathbf{v}}^\top$
        and the zero matrix. Express the squared Frobenius error of each in
        terms of $\theta$, $\sigma_1$, $\mathbf{u}^\top\hat{\mathbf{u}}$ and
        $\mathbf{v}^\top\hat{\mathbf{v}}$.
     1. Use the limits to show that the truncation has the smaller asymptotic
-       error exactly when $x > \sqrt3$, and that the singular value at
-       $x = \sqrt3$ is $\tfrac{4}{\sqrt3}\sqrt n\,\sigma_{\text{noise}}$. Which
+       error exactly when $x \gt  \sqrt3$, and that the singular value at
+       $x = \sqrt3$ is $\tfrac{4}{\sqrt3}\sqrt n\\,\sigma_{\text{noise}}$. Which
        signal strengths produce a singular value above the noise edge that
        should nevertheless be discarded?
     1. Check (a) and (b) for $n = 500$ and $\sigma_{\text{noise}} = 1/\sqrt n$,
-       with $x\in\{0.5, 1.2, 1.5, \sqrt3, 2, 3\}$ and 10 draws each: compare
+       with $x\in\\{0.5, 1.2, 1.5, \sqrt3, 2, 3\\}$ and 10 draws each: compare
        $\sigma_1$, the squared cosines, and both errors with their limits.
 
 [Discussions](https://d2l.discourse.group/t/36826)
@@ -347,11 +347,11 @@ Golub & Van-Loan (1996) supply the production engineering details.
 
 In [Pseudospectra](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#subsec_mdl-pseudospectra), we saw that for a non-normal matrix,
 eigenvalues inside the unit disc do not prevent large transient growth in
-$\|\mathbf{A}^k\|_2$. The Kreiss matrix theorem turns the visual intuition of
+$\\|\mathbf{A}^k\\|_2$. The Kreiss matrix theorem turns the visual intuition of
 pseudospectra into a quantitative bound. Defining the Kreiss constant as
-$K(\mathbf{A})=\sup_{|z|>1}(|z|-1)\|(z\mathbf{I}-\mathbf{A})^{-1}\|_2$, the
+$K(\mathbf{A})=\sup_{|z|\gt 1}(|z|-1)\\|(z\mathbf{I}-\mathbf{A})^{-1}\\|_2$, the
 theorem brackets the worst-case power norm for any $n\times n$ matrix:
-$K(\mathbf{A})\le\sup_k\|\mathbf{A}^k\|_2\le e\,n\,K(\mathbf{A})$. You can
+$K(\mathbf{A})\le\sup_k\\|\mathbf{A}^k\\|_2\le e\\,n\\,K(\mathbf{A})$. You can
 prove the lower bound in an exercise in [Section 33.4](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-spectra-in-practice);
 the upper bound guarantees that a matrix whose pseudospectra hug the unit disc
 closely cannot experience unbounded transient growth.
@@ -415,7 +415,7 @@ an empirical correlation rather than a proven theorem.
 A movie-ratings matrix might have only a few percent of its entries observed,
 whereas the Eckart--Young theorem ([Best Low-Rank Approximation](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-eckart-young)) requires
 knowing the entire matrix up front. Matrix completion bridges this gap by
-minimizing the *nuclear norm* $\|\mathbf{Z}\|_*=\sum_i\sigma_i$, which serves
+minimizing the *nuclear norm* $\\|\mathbf{Z}\\|_\ast=\sum_i\sigma_i$, which serves
 as a convex stand-in for matrix rank in the same way that the $\ell_1$ norm
 stands in for vector sparsity, subject to matching all observed entries.
 Candes & Recht (2009) prove that this convex optimization problem recovers

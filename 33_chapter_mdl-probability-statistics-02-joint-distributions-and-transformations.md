@@ -70,12 +70,12 @@ the probability of landing in a small square of side $\epsilon$ at $(x,y)$ as
 roughly its area times the density,
 
 $$
-P\bigl(X\in[x,x+\epsilon],\ Y\in[y,y+\epsilon]\bigr)\approx\epsilon^2\,p_{X,Y}(x,y).
+P\bigl(X\in[x,x+\epsilon],\ Y\in[y,y+\epsilon]\bigr)\approx\epsilon^2\\,p_{X,Y}(x,y).
 $$
 
 As in one dimension, tiling a region $\mathcal D$ of the plane with such
 squares leads to the property we take as the formal definition: $p_{X,Y}\ge0$,
-and $P((X,Y)\in\mathcal{D})=\iint_{\mathcal{D}} p_{X,Y}(x,y)\,dx\,dy$, so that
+and $P((X,Y)\in\mathcal{D})=\iint_{\mathcal{D}} p_{X,Y}(x,y)\\,dx\\,dy$, so that
 the total volume under the joint density over the whole plane equals $1$. For
 $n$ variables, the same definition holds with $n$-dimensional boxes and
 $n$-fold integrals.
@@ -88,19 +88,19 @@ edge of the board ties the two coordinates together.
 
 Often we know a joint density, yet we only care about the distribution of one
 coordinate on its own, called its *marginal distribution*. A thin vertical
-strip $X\in[x,x+\epsilon]$ has probability about $\epsilon\,p_X(x)$. Slicing
+strip $X\in[x,x+\epsilon]$ has probability about $\epsilon\\,p_X(x)$. Slicing
 that strip into small squares along $y$ and adding their probabilities gives
 
 $$
-\epsilon\,p_X(x) \approx \sum_i P\bigl(X\in[x,x{+}\epsilon],\ Y\in[\epsilon i,\epsilon(i{+}1)]\bigr)
-                 \approx \sum_i \epsilon^{2}\,p_{X,Y}(x,\epsilon i).
+\epsilon\\,p_X(x) \approx \sum_i P\bigl(X\in[x,x{+}\epsilon],\ Y\in[\epsilon i,\epsilon(i{+}1)]\bigr)
+                 \approx \sum_i \epsilon^{2}\\,p_{X,Y}(x,\epsilon i).
 $$
 
 Canceling one factor of $\epsilon$ and recognizing the remaining sum as a
 Riemann sum in $y$, we obtain
 
 $$
-p_X(x) = \int_{-\infty}^\infty p_{X, Y}(x, y)\,dy.
+p_X(x) = \int_{-\infty}^\infty p_{X, Y}(x, y)\\,dy.
 $$
 
 <p align="right">(36.2.1)</p>
@@ -113,11 +113,11 @@ simply *integrate out* the variable we do not need. For the dart, the vertical
 strip at $x$ crosses the board from $-\sqrt{1-x^2}$ to $\sqrt{1-x^2}$, giving
 
 $$
-p_X(x)=\int_{-\sqrt{1-x^2}}^{\sqrt{1-x^2}}\frac1\pi\,dy=\frac2\pi\sqrt{1-x^2},
+p_X(x)=\int_{-\sqrt{1-x^2}}^{\sqrt{1-x^2}}\frac1\pi\\,dy=\frac2\pi\sqrt{1-x^2},
 \qquad -1\le x\le 1,
 $$
 
-which traces out a semicircle. As a quick check, $\int_{-1}^1\sqrt{1-x^2}\,dx$
+which traces out a semicircle. As a quick check, $\int_{-1}^1\sqrt{1-x^2}\\,dx$
 is the area of half the unit disk, $\pi/2$, so $p_X$ indeed integrates to $1$.
 Even though the joint density is flat, the marginal density is curved: a
 vertical strip through the middle of the board is longer than one near the rim.
@@ -139,8 +139,8 @@ rule to the denominator gives
 
 $$
 P\bigl(X\in[x,x+\epsilon]\bigm| Y\in[y,y+\epsilon]\bigr)
-\approx\frac{\epsilon^2\,p_{X,Y}(x,y)}{\epsilon\,p_Y(y)}
-=\epsilon\,\frac{p_{X,Y}(x,y)}{p_Y(y)}.
+\approx\frac{\epsilon^2\\,p_{X,Y}(x,y)}{\epsilon\\,p_Y(y)}
+=\epsilon\\,\frac{p_{X,Y}(x,y)}{p_Y(y)}.
 $$
 
 Inside the strip, the probability of a short $x$-interval is its length
@@ -148,14 +148,14 @@ $\epsilon$ times $p_{X,Y}(x,y)/p_Y(y)$. That ratio is the probability per unit
 length of $X$ given $Y=y$, so we define the *conditional density* as
 
 $$
-p_{X\mid Y}(x\mid y) = \frac{p_{X,Y}(x,y)}{p_Y(y)}, \qquad p_Y(y) > 0.
+p_{X\mid Y}(x\mid y) = \frac{p_{X,Y}(x,y)}{p_Y(y)}, \qquad p_Y(y) \gt  0.
 $$
 
 <p align="right">(36.2.2)</p>
 
 <a id="eq_mdl-cond_density" name="eq_mdl-cond_density"></a>
 
-For every fixed $y$ with $p_Y(y)>0$, this is a valid density in $x$: it is
+For every fixed $y$ with $p_Y(y)\gt 0$, this is a valid density in $x$: it is
 non-negative, and by the marginal rule [Eq. 36.2.1](#eq_mdl-marginal) it integrates
 to $p_Y(y)/p_Y(y)=1$. Geometrically, we slice the joint density along the
 horizontal line $Y=y$ and rescale that cross-section to unit area. For the
@@ -172,12 +172,12 @@ $y$. Because that chord shrinks as $|y|$ grows, observing $Y$ changes
 the distribution of $X$.
 
 Rearranging [Eq. 36.2.2](#eq_mdl-cond_density) gives the *chain rule*
-$p_{X,Y}(x,y)=p_{X\mid Y}(x\mid y)\,p_Y(y)$. Writing the joint density both
-ways, $p_{X\mid Y}\,p_Y=p_{Y\mid X}\,p_X$, and solving for $p_{X\mid Y}$ yields
+$p_{X,Y}(x,y)=p_{X\mid Y}(x\mid y)\\,p_Y(y)$. Writing the joint density both
+ways, $p_{X\mid Y}\\,p_Y=p_{Y\mid X}\\,p_X$, and solving for $p_{X\mid Y}$ yields
 *Bayes' rule for densities*,
 
 $$
-p_{X\mid Y}(x\mid y) = \frac{p_{Y\mid X}(y\mid x)\,p_X(x)}{p_Y(y)}.
+p_{X\mid Y}(x\mid y) = \frac{p_{Y\mid X}(y\mid x)\\,p_X(x)}{p_Y(y)}.
 $$
 
 <p align="right">(36.2.3)</p>
@@ -189,16 +189,16 @@ identity turns a model of how $Y$ is generated from $X$ into a distribution
 over $X$ after seeing $Y$.
 
 In the special case where observing $Y$ tells us nothing new about $X$, so that
-$p_{X\mid Y}(x\mid y)=p_X(x)$ whenever $p_Y(y)>0$, we call the two variables
+$p_{X\mid Y}(x\mid y)=p_X(x)$ whenever $p_Y(y)\gt 0$, we call the two variables
 *independent* and write $X\perp Y$. By the chain rule, independence is
 equivalent to saying that the joint density factorizes,
-$p_{X,Y}(x,y)=p_X(x)\,p_Y(y)$ (up to sets of probability zero): multiply by
+$p_{X,Y}(x,y)=p_X(x)\\,p_Y(y)$ (up to sets of probability zero): multiply by
 $p_Y(y)$ to go one way and divide by it to go the other.
 
 Intuitively, independence means that the conditional density of $X$ is the same
 function of $x$, with the same location and the same shape, at every height
 $y$. Consider the joint density $p_{X,Y}(x,y)=4xy$ on the unit square
-$[0,1]^2$. Its marginal is $p_Y(y)=\int_0^1 4xy\,dx=2y$, which gives
+$[0,1]^2$. Its marginal is $p_Y(y)=\int_0^1 4xy\\,dx=2y$, which gives
 $p_{X\mid Y}(x\mid y)=4xy/(2y)=2x$ regardless of $y$, so $X\perp Y$. The dart
 is the opposite case: its conditional density is uniform at every $y$, yet it
 lives on a chord whose length depends on $y$.
@@ -213,9 +213,9 @@ dependent; only when the joint density factorizes do all three slices coincide.
 <a id="fig_mdl-prob-conditional-slice" name="fig_mdl-prob-conditional-slice"></a>
 
 Independence also gives a clean formula for the density of a sum. When
-$X\perp Y$, the pair $(X,X+Y)$ has joint density $p_X(x)\,p_Y(s-x)$ at $(x,s)$,
+$X\perp Y$, the pair $(X,X+Y)$ has joint density $p_X(x)\\,p_Y(s-x)$ at $(x,s)$,
 and integrating out $x$ via [Eq. 36.2.1](#eq_mdl-marginal) leaves the *convolution*
-$p_{X+Y}(s)=\int p_X(x)\,p_Y(s-x)\,dx$.
+$p_{X+Y}(s)=\int p_X(x)\\,p_Y(s-x)\\,dx$.
 
 #### Conditional Expectation <a id="subsec_mdl-conditional-expectation" name="subsec_mdl-conditional-expectation"></a>
 
@@ -232,7 +232,7 @@ predicting the average of $X$ inside each strip. Accordingly, the *conditional
 expectation* of $X$ given $Y=y$ is the mean of the conditional density,
 
 $$
-\mathbb{E}[X\mid Y{=}y] = \int x\,p_{X\mid Y}(x\mid y)\,dx.
+\mathbb{E}[X\mid Y{=}y] = \int x\\,p_{X\mid Y}(x\mid y)\\,dx.
 $$
 
 <p align="right">(36.2.4)</p>
@@ -243,12 +243,12 @@ It is simply the average of $X$ among all outcomes with $Y=y$. As $y$ varies,
 $\mathbb{E}[X\mid Y{=}y]$ traces out a function of $y$; evaluated at the random
 variable $Y$, it becomes a random variable $\mathbb{E}[X\mid Y]$ that depends
 on $Y$ alone. The same strip average defines
-$\mathbb{E}[g(X,Y)\mid Y{=}y]=\int g(x,y)\,p_{X\mid Y}(x\mid y)\,dx$ for any
+$\mathbb{E}[g(X,Y)\mid Y{=}y]=\int g(x,y)\\,p_{X\mid Y}(x\mid y)\\,dx$ for any
 function $g$. Because a factor $h(Y)$ is constant within each strip, it pulls
 straight out of the conditional expectation:
 
 $$
-\mathbb{E}[h(Y)\,g(X,Y)\mid Y]=h(Y)\,\mathbb{E}[g(X,Y)\mid Y].
+\mathbb{E}[h(Y)\\,g(X,Y)\mid Y]=h(Y)\\,\mathbb{E}[g(X,Y)\mid Y].
 $$
 
 Similarly, the spread of $X$ within a strip is the *conditional variance*
@@ -278,13 +278,13 @@ $$
 
 **Proof.** For the first identity, known as the *tower property*, write out the
 inner expectation and apply the chain rule
-$p_{X\mid Y}(x\mid y)\,p_Y(y)=p_{X,Y}(x,y)$ to reassemble the strips into the
+$p_{X\mid Y}(x\mid y)\\,p_Y(y)=p_{X,Y}(x,y)$ to reassemble the strips into the
 joint density:
 
 $$
 \mathbb{E}\bigl[\mathbb{E}[X\mid Y]\bigr]
- = \int\!\Bigl(\int x\,p_{X\mid Y}(x\mid y)\,dx\Bigr)p_Y(y)\,dy
- = \iint x\,p_{X,Y}(x,y)\,dx\,dy
+ = \int\\!\Bigl(\int x\\,p_{X\mid Y}(x\mid y)\\,dx\Bigr)p_Y(y)\\,dy
+ = \iint x\\,p_{X,Y}(x,y)\\,dx\\,dy
  = \mathbb{E}[X].
 $$
 
@@ -326,7 +326,7 @@ decomposition also settles our regression question.
 
 **Proposition (the conditional mean is the best squared-error predictor).**
 *Let $X$ have finite variance, and let $h$ be any function with
-$\mathbb{E}[h(Y)^2]<\infty$. Then*
+$\mathbb{E}[h(Y)^2]\lt \infty$. Then*
 
 $$
 \mathbb{E}\bigl[(X-h(Y))^2\bigr]
@@ -383,7 +383,7 @@ $0.2\cdot3+0.8\cdot(-1)=-0.2$. Within each component the variance is $1$, so
 $\mathbb{E}[\textrm{Var}(X\mid Z)]=1$. Between the components, $\mathbb{E}[X\mid
 Z]$ takes the values $3$ and $-1$, whose variance is
 $0.2\cdot0.8\cdot(3-(-1))^2=2.56$. The total variance is therefore $3.56$, and
-the label $Z$ explains $2.56/3.56=72\%$ of it. In a sample of one million
+the label $Z$ explains $2.56/3.56=72\\%$ of it. In a sample of one million
 draws, the empirical within- and between-component terms will land near $1$ and
 $2.56$. Before running the code, ask yourself: will their sum match the sample
 variance only roughly, or exactly?
@@ -423,7 +423,7 @@ no rescaling can fix.
 deviations from their means. For discrete $X,Y$ taking $(x_i,y_j)$ with
 probability $p_{ij}$, it is
 
-$$\sigma_{XY} = \textrm{Cov}(X, Y) = \sum_{i, j} (x_i - \mu_X)(y_j-\mu_Y)\,p_{ij} = \mathbb{E}[XY] - \mathbb{E}[X]\,\mathbb{E}[Y],$$
+$$\sigma_{XY} = \textrm{Cov}(X, Y) = \sum_{i, j} (x_i - \mu_X)(y_j-\mu_Y)\\,p_{ij} = \mathbb{E}[XY] - \mathbb{E}[X]\\,\mathbb{E}[Y],$$
 
 <p align="right">(36.2.7)</p>
 
@@ -435,7 +435,7 @@ $\textrm{Cov}(X,X)=\textrm{Var}(X)$. Throughout this section we assume both
 variances are finite; since $|xy|\le(x^2+y^2)/2$, the expectation of $XY$ is
 then guaranteed to exist.
 
-As a concrete example, let $X\in\{1,3\}$ and $Y\in\{-1,3\}$ with joint
+As a concrete example, let $X\in\\{1,3\\}$ and $Y\in\\{-1,3\\}$ with joint
 probabilities
 
 $$
@@ -460,7 +460,7 @@ For continuous variables with a joint density, the sum becomes a double
 integral,
 
 $$
-\sigma_{XY} = \iint (x-\mu_X)(y-\mu_Y)\,p_{X,Y}(x, y)\,dx\,dy ,
+\sigma_{XY} = \iint (x-\mu_X)(y-\mu_Y)\\,p_{X,Y}(x, y)\\,dx\\,dy ,
 $$
 
 <p align="right">(36.2.8)</p>
@@ -469,7 +469,7 @@ $$
 
 averaging the product of deviations over the joint density. For our dart, both
 coordinates have mean $0$, and
-$\textrm{Cov}(X,Y)=\mathbb{E}[XY]=\frac1\pi\iint_{\textrm{disk}}xy\,dx\,dy=0$,
+$\textrm{Cov}(X,Y)=\mathbb{E}[XY]=\frac1\pi\iint_{\textrm{disk}}xy\\,dx\\,dy=0$,
 because the integrand is odd in $x$ while the disk is symmetric. Yet $X$ and
 $Y$ are dependent, as the shrinking chords showed. Covariance looks only for a
 linear trend, and the dart's circular dependence has none, so zero covariance
@@ -495,22 +495,22 @@ the correlation coefficient below removes the units altogether.
 Covariance is linear in each argument. Adding a constant shifts both the
 variable and its mean by the same amount, so shifts drop out of the deviations,
 while multiplicative factors pull straight out:
-$\textrm{Cov}(cX+d,Y)=c\,\textrm{Cov}(X,Y)$. Likewise, the deviation of a sum
+$\textrm{Cov}(cX+d,Y)=c\\,\textrm{Cov}(X,Y)$. Likewise, the deviation of a sum
 is the sum of the deviations, so
 $\textrm{Cov}(X+Z,Y)=\textrm{Cov}(X,Y)+\textrm{Cov}(Z,Y)$ by linearity of
 expectation, and the same rules hold in the second slot. Moreover, independent
 variables always have zero covariance: whenever the joint density factorizes,
 the double integral for $\mathbb{E}[XY]$ splits into
-$\mathbb{E}[X]\,\mathbb{E}[Y]$.
+$\mathbb{E}[X]\\,\mathbb{E}[Y]$.
 
 Covariance also completes the rule for the variance of a sum. Write
 $\tilde X=X-\mu_X$ and $\tilde Y=Y-\mu_Y$. By linearity, $X+Y$ has mean
 $\mu_X+\mu_Y$ and therefore deviation $\tilde X+\tilde Y$. Expanding
-$\mathbb{E}[(\tilde X+\tilde Y)^2]=\mathbb{E}[\tilde X^2]+2\,\mathbb{E}[\tilde X\tilde Y]+\mathbb{E}[\tilde Y^2]$
+$\mathbb{E}[(\tilde X+\tilde Y)^2]=\mathbb{E}[\tilde X^2]+2\\,\mathbb{E}[\tilde X\tilde Y]+\mathbb{E}[\tilde Y^2]$
 yields
 
 $$
-\textrm{Var}(X+Y) = \textrm{Var}(X) + \textrm{Var}(Y) + 2\,\textrm{Cov}(X, Y).
+\textrm{Var}(X+Y) = \textrm{Var}(X) + \textrm{Var}(Y) + 2\\,\textrm{Cov}(X, Y).
 $$
 
 <p align="right">(36.2.9)</p>
@@ -566,15 +566,15 @@ prove that bound and see exactly when equality holds.
 
 **Proposition (correlation bound).** *For any $X,Y$ with finite, nonzero
 variances, $-1\le\rho(X,Y)\le 1$. Equality holds if and only if $Y=cX+d$ with
-probability one for constants $c\ne0$ and $d$, with $\rho=1$ when $c>0$ and
-$\rho=-1$ when $c<0$.*
+probability one for constants $c\ne0$ and $d$, with $\rho=1$ when $c\gt 0$ and
+$\rho=-1$ when $c\lt 0$.*
 
 **Proof.** A variance is never negative, so $\textrm{Var}(tX+Y)\ge 0$ for every
 real $t$. Applying the variance-of-a-sum rule and the affine scaling rule turns
 this into a quadratic in $t$,
 
 $$
-\textrm{Var}(tX+Y) = \textrm{Var}(X)\,t^2 + 2\,\textrm{Cov}(X,Y)\,t + \textrm{Var}(Y) \;\ge\; 0
+\textrm{Var}(tX+Y) = \textrm{Var}(X)\\,t^2 + 2\\,\textrm{Cov}(X,Y)\\,t + \textrm{Var}(Y) \\;\ge\\; 0
 \quad\textrm{for every } t.
 $$
 
@@ -582,17 +582,17 @@ A quadratic with a positive leading coefficient that never dips below zero can
 have at most one real root, so its discriminant must be non-positive:
 
 $$
-\bigl(2\,\textrm{Cov}(X,Y)\bigr)^2 - 4\,\textrm{Var}(X)\,\textrm{Var}(Y)\le 0,
+\bigl(2\\,\textrm{Cov}(X,Y)\bigr)^2 - 4\\,\textrm{Var}(X)\\,\textrm{Var}(Y)\le 0,
 \qquad\textrm{that is}\qquad
-\textrm{Cov}(X,Y)^2 \le \textrm{Var}(X)\,\textrm{Var}(Y).
+\textrm{Cov}(X,Y)^2 \le \textrm{Var}(X)\\,\textrm{Var}(Y).
 $$
 
 Dividing both sides by $\sigma_X^2\sigma_Y^2$ gives $\rho^2\le 1$. If
 $\rho^2=1$, the discriminant vanishes and the quadratic has a double root
 $t^\star$ satisfying $\textrm{Var}(t^\star X+Y)=0$. A random variable with zero
 variance is constant with probability one, so $Y=-t^\star X+d$ with probability
-one, and $t^\star\ne0$ because $\textrm{Var}(Y)>0$. Conversely, if $Y=cX+d$
-with $c\ne0$, then $\textrm{Cov}(X,Y)=c\,\textrm{Var}(X)$ and
+one, and $t^\star\ne0$ because $\textrm{Var}(Y)\gt 0$. Conversely, if $Y=cX+d$
+with $c\ne0$, then $\textrm{Cov}(X,Y)=c\\,\textrm{Var}(X)$ and
 $\sigma_Y=|c|\sigma_X$, giving $\rho=c/|c|=\pm1$. $\blacksquare$
 
 The correlation measures how tightly $X$ and $Y$ hug a straight line, together
@@ -608,15 +608,15 @@ different slopes, and a cloud lying on a parabola whose correlation is zero.
 <a id="fig_mdl-prob-correlation" name="fig_mdl-prob-correlation"></a>
 
 Notice that the proof above is the classic proof of the Cauchy--Schwarz
-inequality $|\mathbf u^\top\mathbf v|\le\|\mathbf u\|\,\|\mathbf v\|$, and this
+inequality $|\mathbf u^\top\mathbf v|\le\\|\mathbf u\\|\\,\\|\mathbf v\\|$, and this
 is no coincidence: correlation is literally a cosine. On the space of mean-zero
 random variables with finite variance, the expected product acts as an inner
 product (treating two variables as identical when they agree with probability
 one). For the centered variables $\tilde X$ and $\tilde Y$, this inner product
 is $\langle \tilde X,\tilde Y\rangle=\mathbb{E}[\tilde X\tilde Y]=\textrm{Cov}(X,Y)$,
 the induced length is the standard deviation
-$\|\tilde X\|=\sqrt{\mathbb{E}[\tilde X^2]}=\sigma_X$, and the correlation is
-the cosine $\langle \tilde X,\tilde Y\rangle/(\|\tilde X\|\,\|\tilde Y\|)$.
+$\\|\tilde X\\|=\sqrt{\mathbb{E}[\tilde X^2]}=\sigma_X$, and the correlation is
+the cosine $\langle \tilde X,\tilde Y\rangle/(\\|\tilde X\\|\\,\\|\tilde Y\\|)$.
 Geometrically, uncorrelated variables are orthogonal, and $\rho=\pm1$ means
 they are parallel.
 
@@ -645,10 +645,10 @@ deviation $\mathbf a^\top(\mathbf X-\boldsymbol\mu)$, so
 $$
 \textrm{Var}(\mathbf a^\top\mathbf X)
  = \mathbb{E}\bigl[\mathbf a^\top(\mathbf X-\boldsymbol\mu)(\mathbf X-\boldsymbol\mu)^\top\mathbf a\bigr]
- = \mathbf a^\top \boldsymbol\Sigma\,\mathbf a \;\ge\; 0 .
+ = \mathbf a^\top \boldsymbol\Sigma\\,\mathbf a \\;\ge\\; 0 .
 $$
 
-In words, the quadratic form $\mathbf a^\top\boldsymbol\Sigma\,\mathbf a$ is
+In words, the quadratic form $\mathbf a^\top\boldsymbol\Sigma\\,\mathbf a$ is
 simply the variance of the data projected onto the direction $\mathbf a$, and a
 variance can never be negative. For the dart,
 $\boldsymbol\Sigma=\mathrm{diag}(\tfrac14,\tfrac14)$: its coordinates are
@@ -671,12 +671,12 @@ already shows why. Its distance can be generated as $R=\sqrt U$ with $U$
 uniform on $[0,1]$, yet this map turns the flat density of $U$ into the slanted
 density $2r$. The reason is that probability mass, not density height, is
 conserved under a transformation. A narrow interval of width $\Delta x$ around
-$x$ carries probability about $p_X(x)\,\Delta x$, and $g$ sends it to an
-interval of width about $\Delta y=|g'(x)|\,\Delta x$ around $y=g(x)$, which
+$x$ carries probability about $p_X(x)\\,\Delta x$, and $g$ sends it to an
+interval of width about $\Delta y=|g'(x)|\\,\Delta x$ around $y=g(x)$, which
 must carry the same probability:
 
 $$
-p_Y(y)\,|g'(x)|\,\Delta x\approx p_X(x)\,\Delta x .
+p_Y(y)\\,|g'(x)|\\,\Delta x\approx p_X(x)\\,\Delta x .
 $$
 
 Wherever $g$ stretches the line, the same probability is spread over a wider
@@ -685,7 +685,7 @@ wherever $g$ compresses the line, the density must rise.
 [Figure: Change of variables](#fig_mdl-prob-change-of-variables) illustrates these two equal-area
 strips for $Y=e^X$.
 
-![Change of variables. An interval of width $\Delta x$ under $p_X$ (bottom) is mapped by $g$ to an interval of width $\Delta y=g'(x)\,\Delta x$ under $p_Y$ (left). The two shaded areas are the same probability, so where $g$ stretches ($\Delta y>\Delta x$) the density $p_Y$ must be lower by the factor $|g'(x)|$. Here $X\sim\mathcal N(0,1)$ and $Y=e^X$.](img/mdl-prob-change-of-variables.svg)
+![Change of variables. An interval of width $\Delta x$ under $p_X$ (bottom) is mapped by $g$ to an interval of width $\Delta y=g'(x)\\,\Delta x$ under $p_Y$ (left). The two shaded areas are the same probability, so where $g$ stretches ($\Delta y\gt \Delta x$) the density $p_Y$ must be lower by the factor $|g'(x)|$. Here $X\sim\mathcal N(0,1)$ and $Y=e^X$.](img/mdl-prob-change-of-variables.svg)
 
 <a id="fig_mdl-prob-change-of-variables" name="fig_mdl-prob-change-of-variables"></a>
 
@@ -696,7 +696,7 @@ $I$, so that $g$ is strictly monotone and one-to-one. Then $Y=g(X)$ has the
 density*
 
 $$
-p_Y(y) = p_X\!\big(g^{-1}(y)\big)\,\left|\frac{d g^{-1}}{dy}(y)\right|
+p_Y(y) = p_X\\!\big(g^{-1}(y)\big)\\,\left|\frac{d g^{-1}}{dy}(y)\right|
 $$
 
 <p align="right">(36.2.13)</p>
@@ -708,7 +708,7 @@ $$
 **Proof.** Suppose first that $g$ is increasing. Then $g(X)\le y$ holds
 precisely when $X\le g^{-1}(y)$, so the c.d.f.s satisfy $F_Y(y)=F_X(g^{-1}(y))$
 for $y\in g(I)$. Differentiating via the chain rule and $F_X' = p_X$
-([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)) gives $p_Y(y)=p_X(g^{-1}(y))\,\frac{dg^{-1}}{dy}(y)$.
+([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)) gives $p_Y(y)=p_X(g^{-1}(y))\\,\frac{dg^{-1}}{dy}(y)$.
 If $g$ is decreasing instead, then $g(X)\le y$ holds when $X\ge g^{-1}(y)$, so
 $F_Y(y)=1-F_X(g^{-1}(y))$. Its derivative introduces a minus sign, which
 cancels the negative sign of $dg^{-1}/dy$; taking the absolute value covers
@@ -731,11 +731,11 @@ When $g$ is not one-to-one, several input points can map to the same output
 $y$, and their probability contributions simply add:
 
 $$
-p_Y(y)=\sum_{x:\,g(x)=y}\frac{p_X(x)}{|g'(x)|},
+p_Y(y)=\sum_{x:\\,g(x)=y}\frac{p_X(x)}{|g'(x)|},
 $$
 
 for values $y$ with finitely many preimages, each satisfying $g'(x)\ne0$. For
-$Y=X^2$ and $y>0$, the two preimages $\pm\sqrt y$ both have $|g'|=2\sqrt y$, so
+$Y=X^2$ and $y\gt 0$, the two preimages $\pm\sqrt y$ both have $|g'|=2\sqrt y$, so
 $p_Y(y)=[p_X(\sqrt y)+p_X(-\sqrt y)]/(2\sqrt y)$. The hypothesis $g'\ne0$
 really matters. The ReLU activation has $g'=0$ on the entire negative half-line
 $(-\infty,0)$, collapsing all of that mass onto the single point $0$ and
@@ -744,11 +744,11 @@ producing a point atom rather than a pure density
 
 As a worked example, let $X\sim\mathcal N(0,1)$ have the standard normal
 density $p_X(x)=e^{-x^2/2}/\sqrt{2\pi}$, and set $Y=e^X$. Here
-$g^{-1}(y)=\log y$ and $|dg^{-1}/dy|=1/y$ for $y>0$, so the change-of-variables
+$g^{-1}(y)=\log y$ and $|dg^{-1}/dy|=1/y$ for $y\gt 0$, so the change-of-variables
 rule produces the *log-normal* density
 
 $$
-p_Y(y) = \frac{1}{y\sqrt{2\pi}}\,\exp\!\Big(-\tfrac12(\log y)^2\Big), \qquad y>0.
+p_Y(y) = \frac{1}{y\sqrt{2\pi}}\\,\exp\\!\Big(-\tfrac12(\log y)^2\Big), \qquad y\gt 0.
 $$
 
 The leading factor $1/y$ is the change-of-variables correction. Setting the
@@ -756,12 +756,12 @@ derivative of $\log p_Y(y)=-\log y-\tfrac12(\log y)^2+\textrm{const}$ to zero
 gives $\log y=-1$, so the true density peaks at $y=e^{-1}\approx0.368$. By
 contrast, the naive guess $p_X(\log y)$ peaks at $y=1$, and it is not even a
 valid density: substituting $y=e^x$, its total area is
-$\int p_X(x)\,e^x\,dx=\mathbb{E}[e^X]=e^{1/2}\approx1.65$ (completing the
+$\int p_X(x)\\,e^x\\,dx=\mathbb{E}[e^X]=e^{1/2}\approx1.65$ (completing the
 square gives $x-x^2/2=\tfrac12-\tfrac12(x-1)^2$).
 
 The same calculation gives all moments
 $\mathbb{E}[Y^k]=\mathbb{E}[e^{kX}]=e^{k^2/2}$, every one of them finite. Even
-so, the upper tail $P(Y>t)=P(X>\log t)$ decays more slowly than any exponential
+so, the upper tail $P(Y\gt t)=P(X\gt \log t)$ decays more slowly than any exponential
 in $t$. The log-normal distribution is therefore heavy-tailed, yet unlike the
 Cauchy distribution it still has finite moments of every order.
 
@@ -785,7 +785,7 @@ d2l.plot(mids, [hist, p_X(np.log(mids)) / mids, p_X(np.log(mids))],
 The histogram tracks the log-normal density closely up to sampling noise, with
 its peak well to the left of $y=1$, near $e^{-1}$. The naive curve puts the
 peak in the wrong place: because it equals the true density multiplied by $y$,
-it falls below the data for $y<1$ and rises above it for $y>1$, by a factor
+it falls below the data for $y\lt 1$ and rises above it for $y\gt 1$, by a factor
 that keeps growing into the tail.
 
 #### The Multivariate Rule <a id="the-multivariate-rule" name="the-multivariate-rule"></a>
@@ -809,7 +809,7 @@ $|\det J_{g^{-1}}|$, so substituting $\mathbf x=g^{-1}(\mathbf y)$ in an
 integral over the preimage of a region $\mathcal D$ gives
 
 $$
-\int_{g^{-1}(\mathcal D)} f(\mathbf x)\,d\mathbf x=\int_{\mathcal D} f\bigl(g^{-1}(\mathbf y)\bigr)\,\bigl|\det J_{g^{-1}}(\mathbf y)\bigr|\,d\mathbf y .
+\int_{g^{-1}(\mathcal D)} f(\mathbf x)\\,d\mathbf x=\int_{\mathcal D} f\bigl(g^{-1}(\mathbf y)\bigr)\\,\bigl|\det J_{g^{-1}}(\mathbf y)\bigr|\\,d\mathbf y .
 $$
 
 Now let $\mathbf Y=g(\mathbf X)$. The event $\mathbf Y\in\mathcal D$ is the
@@ -817,15 +817,15 @@ same as the event $\mathbf X\in g^{-1}(\mathcal D)$, so applying the theorem
 with $f=p_{\mathbf X}$ yields
 
 $$
-P(\mathbf Y\in \mathcal D)=\int_{g^{-1}(\mathcal D)}p_{\mathbf X}(\mathbf x)\,d\mathbf x
-=\int_{\mathcal D} p_{\mathbf X}\bigl(g^{-1}(\mathbf y)\bigr)\,\bigl|\det J_{g^{-1}}(\mathbf y)\bigr|\,d\mathbf y .
+P(\mathbf Y\in \mathcal D)=\int_{g^{-1}(\mathcal D)}p_{\mathbf X}(\mathbf x)\\,d\mathbf x
+=\int_{\mathcal D} p_{\mathbf X}\bigl(g^{-1}(\mathbf y)\bigr)\\,\bigl|\det J_{g^{-1}}(\mathbf y)\bigr|\\,d\mathbf y .
 $$
 
 The integrand on the right is therefore the density of $\mathbf Y$:
 
 $$
 \begin{aligned}
-p_{\mathbf Y}(\mathbf y) &= p_{\mathbf X}\!\big(g^{-1}(\mathbf y)\big)\,\big|\det J_{g^{-1}}(\mathbf y)\big|, \\
+p_{\mathbf Y}(\mathbf y) &= p_{\mathbf X}\\!\big(g^{-1}(\mathbf y)\big)\\,\big|\det J_{g^{-1}}(\mathbf y)\big|, \\
 \log p_{\mathbf Y}(\mathbf y) &= \log p_{\mathbf X}(\mathbf x) - \log\big|\det J_{g}(\mathbf x)\big| \\
 &\quad\textrm{(equivalently, at }\mathbf x = g^{-1}(\mathbf y)\textrm{)}.
 \end{aligned}
@@ -856,7 +856,7 @@ rule yields
 
 $$
 p_{R,\Theta}(r,\theta)=\frac1\pi\cdot r=2r\cdot\frac{1}{2\pi},
-\qquad 0\le r\le1,\ 0\le\theta<2\pi .
+\qquad 0\le r\le1,\ 0\le\theta\lt 2\pi .
 $$
 
 The joint density factorizes cleanly. The angle $\Theta$ is uniform on
@@ -902,7 +902,7 @@ uncorrelated, while in polar coordinates they become two independent variables.
     1. Show that $Y \sim \mathcal{N}(0, 1)$ by computing its c.d.f., and
        that $\textrm{Cov}(X, Y) = 0$.
     1. Compare $P(|X| \le 1, |Y| \le 1)$ with
-       $P(|X| \le 1)\,P(|Y| \le 1)$. Are $X$ and $Y$ independent?
+       $P(|X| \le 1)\\,P(|Y| \le 1)$. Are $X$ and $Y$ independent?
     1. Show that $X + Y$ has an atom at $0$, so that $X + Y$ is not
        Gaussian. With probability one the point $(X, Y)$ lies on one of the
        two lines $y = \pm x$, and a double integral over a line is zero,
@@ -919,7 +919,7 @@ uncorrelated, while in polar coordinates they become two independent variables.
        $$\textrm{Var}\Bigl(\frac1n\sum_{i=1}^n Y_i\Bigr) = \sigma^2\Bigl(\rho + \frac{1-\rho}{n}\Bigr).$$
 
        What does averaging achieve as $n \to \infty$?
-    1. Use $\mathbf{a}^\top \boldsymbol\Sigma\, \mathbf{a} \ge 0$ for the
+    1. Use $\mathbf{a}^\top \boldsymbol\Sigma\\, \mathbf{a} \ge 0$ for the
        covariance matrix $\boldsymbol\Sigma$ of $Y_1, \ldots, Y_n$ to show
        that $\rho \ge -1/(n-1)$. Give variables that attain this bound.
 
@@ -933,7 +933,7 @@ uncorrelated, while in polar coordinates they become two independent variables.
        $\log p_Y$ as a function of $z = \mathrm{logit}(y)$ simplifies
        the computation.
     1. Modify the `#random-variables-change-of-variables` cell to compare a
-       histogram of $Y$ with $p_Y$ for $s \in \{1, \sqrt{2}, 3\}$. What does
+       histogram of $Y$ with $p_Y$ for $s \in \\{1, \sqrt{2}, 3\\}$. What does
        the histogram at $s = 3$ imply for the derivative
        $\mathrm{sigmoid}'(X) = Y(1 - Y)$, through which
        backpropagation passes the gradient of these units?
@@ -959,7 +959,7 @@ uncorrelated, while in polar coordinates they become two independent variables.
    layer of RealNVP (Dinh, 2017) maps $\mathbf{x} \in
    \mathbb{R}^2$ to
 
-   $$y_1 = x_1, \qquad y_2 = x_2\, e^{s(x_1)} + t(x_1),$$
+   $$y_1 = x_1, \qquad y_2 = x_2\\, e^{s(x_1)} + t(x_1),$$
 
    where $s$ and $t$ are arbitrary functions, for example small neural
    networks.

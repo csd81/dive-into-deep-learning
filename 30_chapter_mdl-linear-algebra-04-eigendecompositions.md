@@ -23,7 +23,7 @@ this vector by a fixed matrix,
 $$
 \mathbf p_{k+1}=\mathbf P\mathbf p_k,
 \qquad
-\mathbf P=\begin{pmatrix}1/2&1/4\\1/2&3/4\end{pmatrix},
+\mathbf P=\begin{pmatrix}1/2&1/4\\\\1/2&3/4\end{pmatrix},
 $$
 
 whose columns record the click probabilities from each page and therefore sum
@@ -41,7 +41,7 @@ own as a scalar power $\lambda^k$.
 
 In [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra) we already met eigenvectors as the directions
 that a matrix only stretches: the symmetric matrix
-$\mathbf S=\left(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\right)$
+$\mathbf S=\left(\begin{smallmatrix}2&1\\\\1&2\end{smallmatrix}\right)$
 stretches $(1,1)$ by 3 and $(1,-1)$ by 1, and for any symmetric matrix we had
 $\mathbf A^k\mathbf x=\sum_i c_i\lambda_i^k\mathbf v_i$. Here we drop the
 symmetry requirement. We learn how to find the eigenvalues of an arbitrary
@@ -89,7 +89,7 @@ $$
 <a id="eq_mdl-eigpair" name="eq_mdl-eigpair"></a>
 
 In geometric terms, $\mathbf A$ only stretches an eigenvector by the factor
-$\lambda$, reversing its direction when $\lambda<0$. For the surfer's matrix
+$\lambda$, reversing its direction when $\lambda\lt 0$. For the surfer's matrix
 $\mathbf P$, the eigenpairs $(\lambda,\mathbf v)$ are $(1,(1,2))$ and
 $(\tfrac14,(1,-1))$. We exclude the zero vector from being an eigenvector
 because it trivially satisfies [Eq. 33.3.1](#eq_mdl-eigpair) for every $\lambda$.
@@ -109,7 +109,7 @@ when an invertible $2\times2$ matrix acts on the unit circle.
 [Figure: The unit circle (dashed) and its image (blue)](#fig_mdl-la-eig-ellipse) shows why the two concepts are distinct. For
 the symmetric matrix $\mathbf S$, the eigenvectors do lie along the ellipse
 axes. For the upper-triangular matrix
-$\left(\begin{smallmatrix}1&1\\0&2\end{smallmatrix}\right)$, however, they do
+$\left(\begin{smallmatrix}1&1\\\\0&2\end{smallmatrix}\right)$, however, they do
 not: its eigenvectors are $(1,0)$ with $\lambda=1$ and $(1,1)$ with
 $\lambda=2$, whereas the ellipse axes point at $58^\circ$ and $-32^\circ$
 ([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank) shows how to compute them). The ellipse axes
@@ -119,7 +119,7 @@ two sets of directions always coincide, as the spectral theorem of
 [The Spectral Theorem](#subsec_mdl-spectral-theorem) proves; for general matrices they need
 not.
 
-![The unit circle (dashed) and its image (blue). Left: for the symmetric matrix $\left(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\right)$, the unit eigenvectors (green) lie along the ellipse axes, and their images (red) are scaled by 3 and 1 (for $\lambda=1$ the two arrows coincide). Right: for the upper-triangular matrix $\left(\begin{smallmatrix}1&1\\0&2\end{smallmatrix}\right)$, the eigenvectors $(1,0)$ and $(1,1)$ do not align with the ellipse axes (grey).](img/mdl-la-eig-ellipse.svg)
+![The unit circle (dashed) and its image (blue). Left: for the symmetric matrix $\left(\begin{smallmatrix}2&1\\\\1&2\end{smallmatrix}\right)$, the unit eigenvectors (green) lie along the ellipse axes, and their images (red) are scaled by 3 and 1 (for $\lambda=1$ the two arrows coincide). Right: for the upper-triangular matrix $\left(\begin{smallmatrix}1&1\\\\0&2\end{smallmatrix}\right)$, the eigenvectors $(1,0)$ and $(1,1)$ do not align with the ellipse axes (grey).](img/mdl-la-eig-ellipse.svg)
 
 <a id="fig_mdl-la-eig-ellipse" name="fig_mdl-la-eig-ellipse"></a>
 
@@ -207,16 +207,16 @@ $\mathbf V$, and place their eigenvalues on the diagonal of
 $\boldsymbol\Lambda$:
 
 $$
-\mathbf V=\begin{pmatrix}1&1\\2&-1\end{pmatrix},
+\mathbf V=\begin{pmatrix}1&1\\\\2&-1\end{pmatrix},
 \qquad
-\boldsymbol\Lambda=\begin{pmatrix}1&0\\0&1/4\end{pmatrix}.
+\boldsymbol\Lambda=\begin{pmatrix}1&0\\\\0&1/4\end{pmatrix}.
 $$
 
 Written side by side as columns, the two eigenvector equations
 $\mathbf P\mathbf v_i=\lambda_i\mathbf v_i$ compactly read
 $\mathbf P\mathbf V=\mathbf V\boldsymbol\Lambda$. Because
 $\det\mathbf V=-1-2=-3\neq0$, the matrix $\mathbf V$ is invertible, with
-$\mathbf V^{-1}=\tfrac13\left(\begin{smallmatrix}1&1\\2&-1\end{smallmatrix}\right)$.
+$\mathbf V^{-1}=\tfrac13\left(\begin{smallmatrix}1&1\\\\2&-1\end{smallmatrix}\right)$.
 Multiplying on the right by $\mathbf V^{-1}$ yields
 
 $$
@@ -266,8 +266,8 @@ gives the closed-form distribution after any number of clicks $k$:
 
 $$
 \mathbf p_k=\mathbf P^k\mathbf p_0
-=\frac13\begin{pmatrix}1\\2\end{pmatrix}
-+\frac23\Bigl(\frac14\Bigr)^k\begin{pmatrix}1\\-1\end{pmatrix}.
+=\frac13\begin{pmatrix}1\\\\2\end{pmatrix}
++\frac23\Bigl(\frac14\Bigr)^k\begin{pmatrix}1\\\\-1\end{pmatrix}.
 $$
 
 <p align="right">(33.3.5)</p>
@@ -277,7 +277,7 @@ $$
 This completely settles the opening question. As $k$ grows, the second term
 vanishes and the distribution approaches $\boldsymbol\pi=(1/3,2/3)$: in the
 long run, the surfer spends twice as much time on page 2 as on page 1. The
-remaining error is $\tfrac23\,4^{-k}$ in each entry and always points along the
+remaining error is $\tfrac23\\,4^{-k}$ in each entry and always points along the
 eigenvector $(1,-1)$. Every click divides that error by $4$, so after 10 clicks
 it has dropped to $6\times10^{-7}$, and after 50 clicks it is below $10^{-30}$.
 As a sanity check, setting $k=3$ gives
@@ -329,7 +329,7 @@ basis cannot alter a matrix's eigenvalues. It relies on the multiplicativity of
 the determinant from [Section 33.2](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#sec_mdl-linear-maps),
 
 $$
-\det(\mathbf X\mathbf Y)=\det\mathbf X\,\det\mathbf Y,
+\det(\mathbf X\mathbf Y)=\det\mathbf X\\,\det\mathbf Y,
 $$
 
 which in particular gives $\det(\mathbf B^{-1})=1/\det\mathbf B$ from
@@ -350,7 +350,7 @@ $$
 and factor out $\mathbf B$ and $\mathbf B^{-1}$:
 $\det(\mathbf B\mathbf A\mathbf B^{-1}-\lambda\mathbf I)
 =\det\bigl(\mathbf B(\mathbf A-\lambda\mathbf I)\mathbf B^{-1}\bigr)
-=\det\mathbf B\,\det(\mathbf A-\lambda\mathbf I)\,\det\mathbf B^{-1}
+=\det\mathbf B\\,\det(\mathbf A-\lambda\mathbf I)\\,\det\mathbf B^{-1}
 =\det(\mathbf A-\lambda\mathbf I)$. $\blacksquare$
 
 Similar matrices therefore have the same eigenvalues with the same
@@ -448,12 +448,12 @@ apply $\mathbf{A}$ to the relation and subtract $\lambda_m$ times the original
 relation:
 
 $$
-\mathbf 0 = \mathbf{A}\!\sum_i c_i\mathbf{v}_i - \lambda_m\!\sum_i c_i\mathbf{v}_i
-   = \sum_{i=1}^{m-1} c_i(\lambda_i-\lambda_m)\,\mathbf{v}_i .
+\mathbf 0 = \mathbf{A}\\!\sum_i c_i\mathbf{v}_i - \lambda_m\\!\sum_i c_i\mathbf{v}_i
+   = \sum_{i=1}^{m-1} c_i(\lambda_i-\lambda_m)\\,\mathbf{v}_i .
 $$
 
 The $\mathbf{v}_m$ term drops out, leaving a shorter relation. Yet it is still
-nontrivial: any other nonzero coefficient $c_i$ ($i<m$) survives as
+nontrivial: any other nonzero coefficient $c_i$ ($i\lt m$) survives as
 $c_i(\lambda_i-\lambda_m)\neq0$ because the eigenvalues are distinct. This
 contradicts the minimality of our chosen relation. When $\mathbf A$ has $n$
 distinct eigenvalues, its $n$ independent eigenvectors form a basis of
@@ -478,7 +478,7 @@ $\lambda\mathbf v_1,\ldots,\lambda\mathbf v_g$, so in this new basis the matrix
 takes a block upper-triangular form:
 
 $$
-\mathbf B^{-1}\mathbf A\mathbf B=\begin{pmatrix}\lambda\mathbf I_g&\mathbf X\\\mathbf 0&\mathbf Y\end{pmatrix}.
+\mathbf B^{-1}\mathbf A\mathbf B=\begin{pmatrix}\lambda\mathbf I_g&\mathbf X\\\\\\mathbf 0&\mathbf Y\end{pmatrix}.
 $$
 
 By [Eq. 33.3.6](#eq_mdl-similar-charpoly), this matrix has the same characteristic
@@ -505,7 +505,7 @@ complex eigenvalue $\lambda$*.
 
 For a real matrix to have a basis of *real* eigenvectors, all of its
 eigenvalues must also be real. The $90^\circ$ rotation
-$\mathbf R_{90}=\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)$
+$\mathbf R_{90}=\left(\begin{smallmatrix}0&-1\\\\1&0\end{smallmatrix}\right)$
 shows why that extra requirement is essential: its eigenvalues $\pm i$ each
 satisfy $g=a=1$, so it has a full complex eigenbasis, yet no real eigenvector
 at all.
@@ -526,10 +526,10 @@ $$
 
 Its characteristic polynomial is $(1-\lambda)^2$, so $\lambda=1$ has algebraic
 multiplicity $2$. Yet $(\mathbf{T}-\mathbf{I})\mathbf{v}=\mathbf 0$ becomes
-$\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)\mathbf v=\mathbf 0$,
+$\left(\begin{smallmatrix}0&1\\\\0&0\end{smallmatrix}\right)\mathbf v=\mathbf 0$,
 which forces $v_2=0$. The eigenspace is only the line spanned by $(1,0)$, so
 the geometric multiplicity is $1$. There is no eigenbasis, and the shear is not
-diagonalizable. Any matrix with $g(\lambda)<a(\lambda)$ for some eigenvalue is
+diagonalizable. Any matrix with $g(\lambda)\lt a(\lambda)$ for some eigenvalue is
 called *defective*. [Figure: The defective shear acting on the plane](#fig_mdl-la-defective-shear) makes the shortage
 visible: the shear slides every horizontal line sideways in proportion to its
 height, leaving the horizontal axis as the sole line through the origin that
@@ -542,7 +542,7 @@ preserves every direction.)
 <a id="fig_mdl-la-defective-shear" name="fig_mdl-la-defective-shear"></a>
 
 Iterating the shear shows how defectiveness changes the behavior of matrix
-powers: $\mathbf T^k=\left(\begin{smallmatrix}1&k\\0&1\end{smallmatrix}\right)$,
+powers: $\mathbf T^k=\left(\begin{smallmatrix}1&k\\\\0&1\end{smallmatrix}\right)$,
 so $\mathbf T^k\mathbf e_2=(k,1)$ grows without bound even though the only
 eigenvalue is $1$. No pure eigen-expansion can produce that linear factor $k$.
 The next subsection explains where it comes from.
@@ -630,12 +630,12 @@ Consider the planar rotation by an angle $\theta$
 
 $$
 \mathbf{R}_\theta = \begin{pmatrix}\cos\theta & -\sin\theta\\
-                            \sin\theta & \phantom{-}\cos\theta\end{pmatrix}.
+                            \sin\theta & \hspace{0.5em}\cos\theta\end{pmatrix}.
 $$
 
 Whenever $\theta$ is not a multiple of $\pi$, $\mathbf{R}_\theta$ turns every
 nonzero real vector, leaving no real eigenvector. Its characteristic polynomial
-$\lambda^2-2\cos\theta\,\lambda+1$ has the complex conjugate roots
+$\lambda^2-2\cos\theta\\,\lambda+1$ has the complex conjugate roots
 $\lambda=\cos\theta\pm i\sin\theta=e^{\pm i\theta}$. Here the modulus
 $|\lambda|=1$ reflects that $\mathbf{R}_\theta$ preserves lengths, while the
 argument $\pm\theta$ records the rotation angle.
@@ -644,20 +644,20 @@ Now look at the chapter's running $2\times2$ matrix, which shows no obvious
 rotation in its entries:
 
 $$
-\mathbf A=\begin{pmatrix}1&2\\-1&3\end{pmatrix},
+\mathbf A=\begin{pmatrix}1&2\\\\-1&3\end{pmatrix},
 \qquad \mathrm{tr}\mathbf A=4,\quad \det\mathbf A=5 .
 $$
 
 Its characteristic polynomial is $\lambda^2-4\lambda+5$, whose roots are
-$\lambda=2\pm i=\sqrt5\,e^{\pm i\theta}$ with
+$\lambda=2\pm i=\sqrt5\\,e^{\pm i\theta}$ with
 $\theta=\arctan\tfrac12\approx26.6^\circ$. To find an eigenvector for $2+i$,
 read off the second row of $\mathbf A-(2+i)\mathbf I$, which gives
 $-w_1+(1-i)w_2=0$. Setting $w_2=1$ yields
 
 $$
-\mathbf w=\begin{pmatrix}1-i\\1\end{pmatrix}
-=\underbrace{\begin{pmatrix}1\\1\end{pmatrix}}_{\mathbf u}
-+i\underbrace{\begin{pmatrix}-1\\0\end{pmatrix}}_{\mathbf v}.
+\mathbf w=\begin{pmatrix}1-i\\\\1\end{pmatrix}
+=\underbrace{\begin{pmatrix}1\\\\1\end{pmatrix}}_{\mathbf u}
++i\underbrace{\begin{pmatrix}-1\\\\0\end{pmatrix}}_{\mathbf v}.
 $$
 
 Where is the rotation hiding? Take any real matrix $\mathbf{A}$ with a complex
@@ -673,23 +673,23 @@ $$
 \mathbf{A}\mathbf{v} = b\mathbf{u} + a\mathbf{v}.
 $$
 
-Both images stay inside $\mathrm{span}\{\mathbf{u},\mathbf{v}\}$, so
+Both images stay inside $\mathrm{span}\\{\mathbf{u},\mathbf{v}\\}$, so
 this subspace is invariant under $\mathbf{A}$. Moreover, it is a genuine
 two-dimensional plane. If $\mathbf u$ and $\mathbf v$ were linearly dependent,
 their span would be a single line (not zero, because $\mathbf w\neq\mathbf 0$)
 mapped into itself, on which $\mathbf A$ would act by multiplying by some real
 scalar $\mu$. That would force $\mathbf A\mathbf w=\mu\mathbf w$, making
 $\lambda=\mu$ real and contradicting $b\neq0$. Placing $\mathbf{v}$ and
-$\mathbf{u}$ as the columns of $\mathbf{B}=[\mathbf{v}\;\;\mathbf{u}]$ turns
+$\mathbf{u}$ as the columns of $\mathbf{B}=[\mathbf{v}\\;\\;\mathbf{u}]$ turns
 the two identities into
-$\mathbf{A}\mathbf{B}=\mathbf{B}\left(\begin{smallmatrix}a & -b\\ b & \phantom{-}a\end{smallmatrix}\right)$,
+$\mathbf{A}\mathbf{B}=\mathbf{B}\left(\begin{smallmatrix}a & -b\\\\ b & \hspace{0.5em}a\end{smallmatrix}\right)$,
 or equivalently,
 
 $$
 \mathbf{B}^{-1}\mathbf{A}\mathbf{B}
-= \begin{pmatrix} a & -b\\ b & \phantom{-}a \end{pmatrix}
-= \underbrace{\sqrt{a^2+b^2}}_{r}\,
-  \begin{pmatrix} \cos\theta & -\sin\theta\\ \sin\theta & \phantom{-}\cos\theta \end{pmatrix},
+= \begin{pmatrix} a & -b\\\\ b & \hspace{0.5em}a \end{pmatrix}
+= \underbrace{\sqrt{a^2+b^2}}_{r}\\,
+  \begin{pmatrix} \cos\theta & -\sin\theta\\\\ \sin\theta & \hspace{0.5em}\cos\theta \end{pmatrix},
 \qquad \theta=\arg(a+ib).
 $$
 
@@ -703,12 +703,12 @@ and rotates by the argument $\theta$. Because the derivation used only
 $\mathbf A\mathbf w=\lambda\mathbf w$, this block is independent of how
 $\mathbf w$ is scaled or rotated in phase. The connection also works in
 reverse: if we identify $(x,y)\in\mathbb{R}^2$ with the complex number
-$x+iy$, then the block maps $(x,y)$ to $(ax-by,\,bx+ay)$, which is simply
+$x+iy$, then the block maps $(x,y)$ to $(ax-by,\\,bx+ay)$, which is simply
 complex multiplication by $a+ib$.
 
 For our running matrix $\mathbf A$, we have
-$\mathbf B=\left(\begin{smallmatrix}-1&1\\0&1\end{smallmatrix}\right)$ and
-$\mathbf B^{-1}\mathbf A\mathbf B=\left(\begin{smallmatrix}2&-1\\1&2\end{smallmatrix}\right)$,
+$\mathbf B=\left(\begin{smallmatrix}-1&1\\\\0&1\end{smallmatrix}\right)$ and
+$\mathbf B^{-1}\mathbf A\mathbf B=\left(\begin{smallmatrix}2&-1\\\\1&2\end{smallmatrix}\right)$,
 which scales by $\sqrt5$ and rotates by $26.6^\circ$. One might expect every
 step to lengthen a vector by the factor $\sqrt5\approx2.24$. Let us compute
 the block from the eigenvector returned by `eig` and track the actual lengths
@@ -735,7 +735,7 @@ print(f'average rate ||A^20 x||^(1/20) = {np.linalg.norm(x20) ** (1 / 20):.3f}')
 ```
 
 Regardless of which eigenvector `eig` chooses, the resulting block is
-$\left(\begin{smallmatrix}2&-1\\1&2\end{smallmatrix}\right)$. Yet the vector
+$\left(\begin{smallmatrix}2&-1\\\\1&2\end{smallmatrix}\right)$. Yet the vector
 lengths do *not* grow by a steady factor of $2.24$ at each step. Along the
 trajectory $(1,0)\to(1,-1)\to(-1,-4)\to(-9,-11)\to(-31,-24)$, the per-step
 norm ratios swing between roughly $1.4$ and $3.5$. The reason is that the
@@ -743,7 +743,7 @@ scaling is uniform only in the coordinates $(\mathbf v,\mathbf u)$, which are
 not orthonormal. Back in standard coordinates, the iterates spiral outward
 along stretched ellipses, completing a full turn roughly every
 $2\pi/\theta\approx13.6$ steps. Only the long-run geometric average
-$\|\mathbf A^k\mathbf x\|^{1/k}$ settles at $\sqrt5$ (reaching $2.25$ by
+$\\|\mathbf A^k\mathbf x\\|^{1/k}$ settles at $\sqrt5$ (reaching $2.25$ by
 $k=20$). The motion is a rigid rotation and uniform scaling in standard
 coordinates only when the matrix is *normal*, a property we define in
 [Normal Matrices](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#subsec_mdl-normal-matrices).
@@ -765,10 +765,10 @@ shortages of eigenvectors. The symmetric matrix $\mathbf S$ from
 $(1,1)/\sqrt2$ and $(1,-1)/\sqrt2$ are perpendicular, giving
 
 $$
-\mathbf S=\begin{pmatrix}2&1\\1&2\end{pmatrix}
-=\underbrace{\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}}_{\mathbf V}
-\begin{pmatrix}3&0\\0&1\end{pmatrix}
-\underbrace{\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}}_{\mathbf V^\top}.
+\mathbf S=\begin{pmatrix}2&1\\\\1&2\end{pmatrix}
+=\underbrace{\frac1{\sqrt2}\begin{pmatrix}1&1\\\\1&-1\end{pmatrix}}_{\mathbf V}
+\begin{pmatrix}3&0\\\\0&1\end{pmatrix}
+\underbrace{\frac1{\sqrt2}\begin{pmatrix}1&1\\\\1&-1\end{pmatrix}}_{\mathbf V^\top}.
 $$
 
 Because the eigenvector matrix $\mathbf V$ is orthogonal
@@ -794,8 +794,8 @@ is real and $\mathbf{V}$ is orthogonal.*
 We prove this in three steps: first, every eigenvalue is real; second,
 eigenvectors for distinct eigenvalues are orthogonal; third, a full orthonormal
 eigenbasis always exists. For complex vectors we use the Hermitian inner
-product $\langle\mathbf x,\mathbf y\rangle=\mathbf x^*\mathbf y$, where
-$\mathbf x^*$ is the conjugate transpose (which reduces to the ordinary dot
+product $\langle\mathbf x,\mathbf y\rangle=\mathbf x^\ast\mathbf y$, where
+$\mathbf x^\ast$ is the conjugate transpose (which reduces to the ordinary dot
 product on real vectors). The only external fact we borrow is that the
 characteristic polynomial has at least one complex root (the fundamental
 theorem of algebra), ensuring that at least one eigenpair exists over
@@ -805,16 +805,16 @@ part (iii).
 **Proof, part (i): the eigenvalues are real.** Suppose
 $\mathbf{A}\mathbf{v}=\lambda\mathbf{v}$ with $\mathbf{v}\neq\mathbf 0$,
 allowing complex entries for the moment. Because $\mathbf{A}$ is real and
-symmetric, $\mathbf A^*=\mathbf A^\top=\mathbf A$, and therefore
+symmetric, $\mathbf A^\ast=\mathbf A^\top=\mathbf A$, and therefore
 
 $$
-\lambda\,\mathbf{v}^*\mathbf{v}
-   = \mathbf{v}^*\mathbf{A}\mathbf{v}
-   = (\mathbf{A}\mathbf{v})^*\mathbf{v}
-   = \bar\lambda\,\mathbf{v}^*\mathbf{v}.
+\lambda\\,\mathbf{v}^\ast\mathbf{v}
+   = \mathbf{v}^\ast\mathbf{A}\mathbf{v}
+   = (\mathbf{A}\mathbf{v})^\ast\mathbf{v}
+   = \bar\lambda\\,\mathbf{v}^\ast\mathbf{v}.
 $$
 
-Since $\mathbf{v}^*\mathbf{v}=\|\mathbf v\|^2>0$, we can divide both sides by
+Since $\mathbf{v}^\ast\mathbf{v}=\\|\mathbf v\\|^2\gt 0$, we can divide both sides by
 it to obtain $\lambda=\bar\lambda$: the eigenvalue must be real. Its
 eigenvector can then be chosen real as well, because it solves the real
 homogeneous system $(\mathbf A-\lambda\mathbf I)\mathbf v=\mathbf 0$.
@@ -838,8 +838,8 @@ $\lambda\neq\mu$, we must have $\langle\mathbf{u},\mathbf{v}\rangle=0$.
 $\blacksquare$
 
 **Proof, part (iii): an orthonormal eigenbasis.** We argue by induction on $n$;
-for $n=1$ the claim is immediate. For $n>1$, part (i) supplies a real
-eigenpair $(\lambda_1,\mathbf{v}_1)$ with $\|\mathbf{v}_1\|=1$. Consider the
+for $n=1$ the claim is immediate. For $n\gt 1$, part (i) supplies a real
+eigenpair $(\lambda_1,\mathbf{v}_1)$ with $\\|\mathbf{v}_1\\|=1$. Consider the
 $(n-1)$-dimensional orthogonal complement $U=\mathbf{v}_1^{\perp}$. Symmetry
 ensures that $\mathbf{A}$ maps $U$ back into itself: for any $\mathbf{x}\in U$,
 
@@ -865,7 +865,7 @@ they lie in $U$, so they are orthogonal to $\mathbf v_1$; and they are
 eigenvectors of $\mathbf A$, because
 $\mathbf A\mathbf Q\mathbf V'=\mathbf Q\mathbf C\mathbf V'=\mathbf Q\mathbf V'\boldsymbol\Lambda'$.
 Appending them to $\mathbf v_1$ gives the orthogonal matrix
-$\mathbf V=[\mathbf v_1\;\mathbf Q\mathbf V']$ satisfying
+$\mathbf V=[\mathbf v_1\\;\mathbf Q\mathbf V']$ satisfying
 $\mathbf A\mathbf V=\mathbf V\boldsymbol\Lambda$. $\blacksquare$
 
 Geometrically, [Eq. 33.3.11](#eq_mdl-spectral) breaks any symmetric linear map into
@@ -879,7 +879,7 @@ symmetric matrix.
 
 Every matrix $\mathbf A$, rectangular or square, produces a symmetric matrix
 $\mathbf A^\top\mathbf A$. Its quadratic form
-$\mathbf x^\top\mathbf A^\top\mathbf A\mathbf x=\|\mathbf A\mathbf x\|^2$ can
+$\mathbf x^\top\mathbf A^\top\mathbf A\mathbf x=\\|\mathbf A\mathbf x\\|^2$ can
 never be negative—a property that we name, test, and exploit next.
 
 #### Positive Definiteness <a id="subsec_mdl-psd" name="subsec_mdl-psd"></a>
@@ -898,7 +898,7 @@ and *positive definite* (PD), written $\mathbf{A}\succ0$, if the inequality
 is strict for every nonzero $\mathbf{x}$. For instance,
 $\mathbf x^\top\mathbf S\mathbf x=2x_1^2+2x_1x_2+2x_2^2=x_1^2+x_2^2+(x_1+x_2)^2$
 is strictly positive whenever $\mathbf x\neq\mathbf 0$, so $\mathbf S\succ0$,
-whereas $\left(\begin{smallmatrix}1&0\\0&-1\end{smallmatrix}\right)$ is
+whereas $\left(\begin{smallmatrix}1&0\\\\0&-1\end{smallmatrix}\right)$ is
 neither PD nor PSD because $\mathbf e_2$ gives $-1$. Completing the square by
 hand quickly becomes impractical in higher dimensions, but the eigenvalues
 settle the question cleanly for any symmetric matrix.
@@ -908,7 +908,7 @@ settle the question cleanly for any symmetric matrix.
 $$
 \mathbf{A}\succeq0 \iff \lambda_i\ge0\ \textrm{for all } i,
 \qquad
-\mathbf{A}\succ0 \iff \lambda_i>0\ \textrm{for all } i .
+\mathbf{A}\succ0 \iff \lambda_i\gt 0\ \textrm{for all } i .
 $$
 
 **Proof.** Apply the spectral theorem to write
@@ -920,8 +920,8 @@ $$
 \mathbf{x}^\top\mathbf{A}\mathbf{x}
   = \mathbf{x}^\top\mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^\top\mathbf{x}
   = \mathbf{y}^\top\boldsymbol{\Lambda}\mathbf{y}
-  = \sum_{i=1}^{n}\lambda_i\,y_i^2
-  = \sum_{i=1}^{n}\lambda_i\,(\mathbf{v}_i^\top\mathbf{x})^2 .
+  = \sum_{i=1}^{n}\lambda_i\\,y_i^2
+  = \sum_{i=1}^{n}\lambda_i\\,(\mathbf{v}_i^\top\mathbf{x})^2 .
 $$
 
 <p align="right">(33.3.12)</p>
@@ -947,19 +947,19 @@ most appearances of positive definiteness in deep learning:
   $\mathbf{A}\mathbf{x}=\mathbf 0$, then
   $\mathbf{x}^\top\mathbf{A}\mathbf{x}=0$, which forces $\mathbf{x}=\mathbf 0$.
 * **Gram and covariance matrices are PSD.** For any matrix $\mathbf{X}$,
-  $\mathbf{x}^\top\mathbf{X}^\top\mathbf{X}\mathbf{x}=\|\mathbf{X}\mathbf{x}\|^2\ge0$,
+  $\mathbf{x}^\top\mathbf{X}^\top\mathbf{X}\mathbf{x}=\\|\mathbf{X}\mathbf{x}\\|^2\ge0$,
   so $\mathbf X^\top\mathbf X\succeq0$. It is strictly PD if and only if
   $\mathbf{X}$ has full column rank (so that $\mathbf{X}\mathbf{x}=\mathbf 0$
   implies $\mathbf{x}=\mathbf 0$). Because the sample covariance of centered
   data is a Gram matrix divided by the number of samples, it is always PSD.
 * **A PD Hessian guarantees a strict local minimum.** Suppose $f$ is twice
-  continuously differentiable with $\nabla f(\mathbf x^*)=\mathbf 0$, and its
-  Hessian $\nabla^2 f(\mathbf x^*)$ (the symmetric matrix of second partial
+  continuously differentiable with $\nabla f(\mathbf x^\ast)=\mathbf 0$, and its
+  Hessian $\nabla^2 f(\mathbf x^\ast)$ (the symmetric matrix of second partial
   derivatives) is PD. For any small step $\boldsymbol\delta$, the second-order
   Taylor expansion ([The Second-Order Taylor Approximation](31_chapter_mdl-calculus-02-multivariable-calculus.md#subsec_mdl-second-order-taylor)) reads
-  $f(\mathbf x^*+\boldsymbol\delta)=f(\mathbf x^*)+\tfrac12\boldsymbol\delta^\top\nabla^2 f(\mathbf x^*)\boldsymbol\delta+o(\|\boldsymbol\delta\|^2)$.
+  $f(\mathbf x^\ast+\boldsymbol\delta)=f(\mathbf x^\ast)+\tfrac12\boldsymbol\delta^\top\nabla^2 f(\mathbf x^\ast)\boldsymbol\delta+o(\\|\boldsymbol\delta\\|^2)$.
   By [Eq. 33.3.12](#eq_mdl-quadform), the quadratic term is at least
-  $\tfrac12\lambda_{\min}\|\boldsymbol\delta\|^2>0$, so $\mathbf x^*$ is a
+  $\tfrac12\lambda_{\min}\\|\boldsymbol\delta\\|^2\gt 0$, so $\mathbf x^\ast$ is a
   strict local minimum. Note that this condition is sufficient rather than
   necessary: $f(x)=x^4$ has a strict minimum at $0$ even though its second
   derivative there is $0$.
@@ -969,7 +969,7 @@ factorization*: $\mathbf{A}\succ0$ if and only if
 $\mathbf{A}=\mathbf{L}\mathbf{L}^\top$ for a lower-triangular matrix
 $\mathbf{L}$ with positive diagonal entries. One direction is immediate: such
 an $\mathbf{L}$ is invertible, so
-$\mathbf{x}^\top\mathbf{A}\mathbf{x}=\|\mathbf{L}^\top\mathbf{x}\|^2>0$ for
+$\mathbf{x}^\top\mathbf{A}\mathbf{x}=\\|\mathbf{L}^\top\mathbf{x}\\|^2\gt 0$ for
 every nonzero $\mathbf{x}$. Attempting a Cholesky factorization is the standard
 numerical way to test positive definiteness, and it is considerably cheaper
 than computing all eigenvalues. As a bonus, the same factor $\mathbf{L}$
@@ -981,7 +981,7 @@ $z=\mathbf{x}^\top\mathbf{A}\mathbf{x}$ ([Figure: The quadratic-form surface $z=
 all eigenvalues are positive, a trough that is flat along any zero-eigenvalue
 direction, and a saddle when signs are mixed.
 
-![The quadratic-form surface $z=\mathbf{x}^\top\mathbf{A}\mathbf{x}$ for three diagonal matrices takes its shape from the eigenvalue signs: a bowl when all $\lambda_i>0$ (positive definite), a trough when one $\lambda_i=0$ (positive semidefinite), and a saddle for mixed signs (indefinite).](img/mdl-la-psd.svg)
+![The quadratic-form surface $z=\mathbf{x}^\top\mathbf{A}\mathbf{x}$ for three diagonal matrices takes its shape from the eigenvalue signs: a bowl when all $\lambda_i\gt 0$ (positive definite), a trough when one $\lambda_i=0$ (positive semidefinite), and a saddle for mixed signs (indefinite).](img/mdl-la-psd.svg)
 
 <a id="fig_mdl-la-psd" name="fig_mdl-la-psd"></a>
 
@@ -1034,7 +1034,7 @@ $$
 
 **Proof.** Rescaling $\mathbf{x}$ leaves $R(\mathbf{x})$ unchanged, so we may
 restrict attention to unit vectors. Setting $\mathbf{y}=\mathbf{V}^\top\mathbf{x}$
-preserves the norm ($\|\mathbf y\|=\|\mathbf x\|=1$) and turns
+preserves the norm ($\\|\mathbf y\\|=\\|\mathbf x\\|=1$) and turns
 [Eq. 33.3.12](#eq_mdl-quadform) into $R(\mathbf x)=\sum_i\lambda_i y_i^2$. This is a
 weighted average of the eigenvalues with non-negative weights $y_i^2$ summing
 to $1$. Every average lies between its smallest and largest values, so
@@ -1058,7 +1058,7 @@ guides you through the proof).
 Two applications of the extreme eigenvalues recur throughout this book. First,
 for any matrix $\mathbf A$, the largest Rayleigh quotient of
 $\mathbf A^\top\mathbf A$ is
-$\max_{\mathbf x\neq\mathbf 0}\|\mathbf A\mathbf x\|^2/\|\mathbf x\|^2$, the
+$\max_{\mathbf x\neq\mathbf 0}\\|\mathbf A\mathbf x\\|^2/\\|\mathbf x\\|^2$, the
 square of the largest factor by which $\mathbf A$ can stretch a vector.
 Second, consider gradient descent on a convex quadratic
 $f(\mathbf x)=\tfrac12\mathbf x^\top\mathbf A\mathbf x$ with
@@ -1066,8 +1066,8 @@ $\mathbf A\succ0$, whose update is
 $\mathbf x\leftarrow(\mathbf I-\eta\mathbf A)\mathbf x$. By
 [Eq. 33.3.4](#eq_mdl-eig-power-expansion), each eigen-coordinate is multiplied by
 $1-\eta\lambda_i$ at every step, so the iteration converges from every starting
-point if and only if $|1-\eta\lambda_i|<1$ for all $i$—that is,
-$0<\eta<2/\lambda_{\max}$. The largest eigenvalue thus caps the step size (it
+point if and only if $|1-\eta\lambda_i|\lt 1$ for all $i$—that is,
+$0\lt \eta\lt 2/\lambda_{\max}$. The largest eigenvalue thus caps the step size (it
 is the smoothness constant $L$ of [Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization)),
 and for step sizes $\eta\le1/\lambda_{\max}$ the smallest eigenvalue dictates
 the slowest contraction rate, $1-\eta\lambda_{\min}$. Their ratio
@@ -1101,7 +1101,7 @@ $$
 
 known as the *Marchenko--Pastur bulk* (Marchenko & Pastur, 1967), and
 provided the noise has a finite fourth moment, the extreme eigenvalues converge
-right to its edges. When $c>1$, the matrix $\mathbf C$ has rank at most $n<d$,
+right to its edges. When $c\gt 1$, the matrix $\mathbf C$ has rank at most $n\lt d$,
 so at least $d-n$ eigenvalues are identically zero in addition to the bulk. Even
 with four samples per dimension ($c=1/4$), pure-noise eigenvalues spread all
 the way across $[0.25,2.25]$: the sample variance along the loudest random
@@ -1157,7 +1157,7 @@ above the upper bulk edge signal real structure.
    [Eq. 33.3.7](#eq_mdl-det-eig) and [Eq. 33.3.8](#eq_mdl-tr-eig) fix both eigenvalues of
    a $2\times2$ matrix through their sum and product.
     1. Find the eigenvalues of
-       $\left(\begin{smallmatrix}4&1\\1&4\end{smallmatrix}\right)$ from its
+       $\left(\begin{smallmatrix}4&1\\\\1&4\end{smallmatrix}\right)$ from its
        trace and determinant alone, without forming the characteristic
        polynomial. Then find its eigenvectors. Do the same for the surfer's
        matrix $\mathbf P$, whose trace is $5/4$ and determinant $1/4$.
@@ -1166,16 +1166,16 @@ above the upper bulk edge signal real structure.
        conditions on trace and determinant characterize positive
        semidefiniteness?
     1. Each of the matrices
-       $\left(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\right)$,
-       $\left(\begin{smallmatrix}1&2\\2&1\end{smallmatrix}\right)$, and
-       $\left(\begin{smallmatrix}1&1\\1&1\end{smallmatrix}\right)$ is the
+       $\left(\begin{smallmatrix}2&1\\\\1&2\end{smallmatrix}\right)$,
+       $\left(\begin{smallmatrix}1&2\\\\2&1\end{smallmatrix}\right)$, and
+       $\left(\begin{smallmatrix}1&1\\\\1&1\end{smallmatrix}\right)$ is the
        Hessian of the quadratic $f(\mathbf{x})=\tfrac12\mathbf{x}^\top\mathbf{A}\mathbf{x}$
        at its critical point $\mathbf{0}$. Use (b) to decide for each $f$
        whether the origin is a strict minimum, a minimum that is not strict,
        or a saddle point. For the saddle point, give a direction along which
        $f$ decreases.
     1. Show that the Cholesky factor $\mathbf{L}$ of
-       $\left(\begin{smallmatrix}a&b\\b&c\end{smallmatrix}\right)$ has the
+       $\left(\begin{smallmatrix}a&b\\\\b&c\end{smallmatrix}\right)$ has the
        diagonal entries $\sqrt a$ and $\sqrt{(ac-b^2)/a}$. Why do the
        conditions under which a factor with positive diagonal exists coincide
        with the test of (b)?
@@ -1184,7 +1184,7 @@ above the upper bulk edge signal real structure.
    diagonalizable matrix equals the number of its nonzero eigenvalues,
    counted with multiplicity.
     1. Find the rank and the eigenvalues of
-       $\mathbf{N}=\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)$.
+       $\mathbf{N}=\left(\begin{smallmatrix}0&1\\\\0&0\end{smallmatrix}\right)$.
        Which step of the argument for diagonalizable matrices fails for
        $\mathbf{N}$?
     1. Let $g_0$ be the geometric multiplicity of the eigenvalue $0$ of an
@@ -1218,7 +1218,7 @@ above the upper bulk edge signal real structure.
        $\mathrm{rank}\mathbf{C}\le n-1$. How many zero
        eigenvalues does the sample covariance of $512$-dimensional embeddings
        computed from a minibatch of $256$ examples have at least? This is the
-       case $c=d/n>1$ of [Sample Covariance and the Marchenko--Pastur Law](#subsec_mdl-sample-covariance-mp). Which
+       case $c=d/n\gt 1$ of [Sample Covariance and the Marchenko--Pastur Law](#subsec_mdl-sample-covariance-mp). Which
        operations on $\mathbf{C}$ does it rule out?
 
    *Adapted from Gilbert Strang,
@@ -1227,13 +1227,13 @@ above the upper bulk edge signal real structure.
 
 1. <a id="ex_mdl-eigendecomposition-computed-eigenvalue-accuracy" name="ex_mdl-eigendecomposition-computed-eigenvalue-accuracy"></a>[code] **Accuracy of computed eigenvalues.** ● The algorithm behind
    `np.linalg.eigvals` is backward stable: it returns the exact eigenvalues of
-   a matrix $\mathbf{A}+\mathbf{E}$ with $\|\mathbf{E}\|_2$ of the order of
-   $\epsilon_{\textrm{mach}}\|\mathbf{A}\|_2$, where
+   a matrix $\mathbf{A}+\mathbf{E}$ with $\\|\mathbf{E}\\|_2$ of the order of
+   $\epsilon_{\textrm{mach}}\\|\mathbf{A}\\|_2$, where
    $\epsilon_{\textrm{mach}}\approx2.2\times10^{-16}$ in double precision
    (Golub & Van-Loan, 1996). A small perturbation can move a defective
    eigenvalue by a fractional power of $\varepsilon$.
     1. Let $\mathbf{e}_1,\ldots,\mathbf{e}_m$ be the standard basis vectors.
-       Show that $\mathbf{J}_m(\lambda)+\varepsilon\,\mathbf{e}_m\mathbf{e}_1^\top$,
+       Show that $\mathbf{J}_m(\lambda)+\varepsilon\\,\mathbf{e}_m\mathbf{e}_1^\top$,
        which places $\varepsilon$ in the lower-left corner of the Jordan
        block, has the eigenvalues $\lambda+\varepsilon^{1/m}\omega$, where
        $\omega$ ranges over the $m$-th roots of unity.
@@ -1245,9 +1245,9 @@ above the upper bulk edge signal real structure.
        with the symmetric matrix $\mathbf{Q}(2\mathbf{I})\mathbf{Q}^\top$.
     1. Let $\mathbf{A}$ and $\mathbf{E}$ be symmetric. Use the Rayleigh
        proposition of [The Rayleigh Quotient](#subsec_mdl-rayleigh) to show that
-       $\lambda_{\max}(\mathbf{A}+\mathbf{E})\le\lambda_{\max}(\mathbf{A})+\|\mathbf{E}\|_2$
+       $\lambda_{\max}(\mathbf{A}+\mathbf{E})\le\lambda_{\max}(\mathbf{A})+\\|\mathbf{E}\\|_2$
        and
-       $\lambda_{\min}(\mathbf{A}+\mathbf{E})\ge\lambda_{\min}(\mathbf{A})-\|\mathbf{E}\|_2$.
+       $\lambda_{\min}(\mathbf{A}+\mathbf{E})\ge\lambda_{\min}(\mathbf{A})-\\|\mathbf{E}\\|_2$.
        How does this explain the symmetric result of (b)?
     1. Prove the Courant--Fischer theorem
        $\lambda_j=\max_{\dim U=j}\ \min_{\mathbf 0\neq\mathbf x\in U}R(\mathbf x)$
@@ -1257,7 +1257,7 @@ above the upper bulk edge signal real structure.
        dimension $n-j+1$, so the intersection is at least a line; for the
        lower bound take $U=\mathrm{span}(\mathbf v_1,\ldots,\mathbf v_j)$.
        Deduce Weyl's inequality
-       $|\lambda_j(\mathbf A+\mathbf E)-\lambda_j(\mathbf A)|\le\|\mathbf E\|_2$
+       $|\lambda_j(\mathbf A+\mathbf E)-\lambda_j(\mathbf A)|\le\\|\mathbf E\\|_2$
        for every $j$, which extends (c) to all eigenvalues.
 
 1. <a id="ex_mdl-eigendecomposition-spiked-covariance" name="ex_mdl-eigendecomposition-spiked-covariance"></a>[code] **Spikes above the bulk.** ●
@@ -1271,15 +1271,15 @@ above the upper bulk edge signal real structure.
 
    $$
    \lambda_{\max}\to\begin{cases}(1+\sqrt c)^2, & \beta\le\sqrt c,\\
-   (1+\beta)\left(1+c/\beta\right), & \beta>\sqrt c.\end{cases}
+   (1+\beta)\left(1+c/\beta\right), & \beta\gt \sqrt c.\end{cases}
    $$
 
     1. For $n=2000$ and $d=500$, compute the largest eigenvalue of
-       $\mathbf{C}$ for $\beta\in\{0,0.3,0.5,0.7,1,2\}$, averaged over five
+       $\mathbf{C}$ for $\beta\in\\{0,0.3,0.5,0.7,1,2\\}$, averaged over five
        draws, and compare with the prediction.
     1. Fix $d=500$ and $\beta=0.4$. Use the formula to find the sample size
        $n$ above which the largest eigenvalue leaves the bulk. Then increase
-       the number of samples through $n\in\{500,1000,2000,4000,8000\}$, and
+       the number of samples through $n\in\\{500,1000,2000,4000,8000\\}$, and
        compare the largest eigenvalue with the bulk edge, with the prediction,
        and with the largest eigenvalue for $\beta=0$ at the same $n$. Why is
        the separation hard to see at $n=4000$?
@@ -1287,7 +1287,7 @@ above the upper bulk edge signal real structure.
        the bulk edge. How large must the variance of a direction be at
        $c=1/4$ for it to be kept? How many samples per dimension are
        needed to detect a direction whose variance exceeds the others by
-       $10\%$?
+       $10\\%$?
 
 [Discussions](https://d2l.discourse.group/t/1086)
 

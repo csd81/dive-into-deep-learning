@@ -18,9 +18,9 @@ with two inputs, two ReLU hidden units, and one output,
 
 $$
 g(\mathbf x)=\mathbf w_2^\top\boldsymbol\varphi(\mathbf W_1\mathbf x+\mathbf b),\qquad
-\mathbf W_1=\begin{pmatrix}1&2\\3&-1\end{pmatrix},\quad
-\mathbf b=\begin{pmatrix}0\\-4\end{pmatrix},\quad
-\mathbf w_2=\begin{pmatrix}2\\-1\end{pmatrix},
+\mathbf W_1=\begin{pmatrix}1&2\\\\3&-1\end{pmatrix},\quad
+\mathbf b=\begin{pmatrix}0\\\\-4\end{pmatrix},\quad
+\mathbf w_2=\begin{pmatrix}2\\\\-1\end{pmatrix},
 $$
 
 where $\boldsymbol\varphi$ applies $\max(0,\cdot)$ to each entry. At
@@ -30,9 +30,9 @@ is $g=6$. A training step raises three questions about this output. First, if
 the input moves by a small $\boldsymbol\delta$, the output changes by
 $2\delta_1+4\delta_2$, a row of two numbers that is the transpose of the column
 gradient. Second, if the weight matrix moves by $\Delta\mathbf W_1$, the output
-changes by $2\,\Delta W_{11}+2\,\Delta W_{12}$ and not at all through the
+changes by $2\\,\Delta W_{11}+2\\,\Delta W_{12}$ and not at all through the
 second row, so the derivative with respect to a matrix is itself a matrix,
-$\left(\begin{smallmatrix}2&2\\0&0\end{smallmatrix}\right)$. Third, the hidden
+$\left(\begin{smallmatrix}2&2\\\\0&0\end{smallmatrix}\right)$. Third, the hidden
 layer $\mathbf x\mapsto\boldsymbol\varphi(\mathbf W_1\mathbf x+\mathbf b)$ maps
 a vector to a vector. Neither a scalar slope nor a gradient vector describes
 its derivative, yet the output depends on $\mathbf W_1$ only through that layer.
@@ -81,7 +81,7 @@ and in the next section, returning to the network once the definition is in
 place:
 
 $$
-\mathbf f(x,y)=\begin{pmatrix}x+\sin y\\ y+x^2/2\end{pmatrix},\qquad
+\mathbf f(x,y)=\begin{pmatrix}x+\sin y\\\\ y+x^2/2\end{pmatrix},\qquad
 \mathbf x_0=(0.5,\ 0.5).
 $$
 
@@ -93,8 +93,8 @@ these four numbers in a matrix with one row per output and one column per
 input,
 
 $$
-\mathbf J(\mathbf x_0)=\begin{pmatrix}1&\cos 0.5\\0.5&1\end{pmatrix}
-=\begin{pmatrix}1&0.8776\\0.5&1\end{pmatrix}.
+\mathbf J(\mathbf x_0)=\begin{pmatrix}1&\cos 0.5\\\\0.5&1\end{pmatrix}
+=\begin{pmatrix}1&0.8776\\\\0.5&1\end{pmatrix}.
 $$
 
 Column $j$ records how both outputs respond when input $j$ moves. This matrix
@@ -104,14 +104,14 @@ for small $\boldsymbol\delta$, and no other matrix approximates $\mathbf f$ as
 closely.
 
 In one variable, the derivative is the slope of the best straight-line fit,
-$f(x+\delta)\approx f(x)+f'(x)\,\delta$. The vector-valued generalization rests
+$f(x+\delta)\approx f(x)+f'(x)\\,\delta$. The vector-valued generalization rests
 on the same local approximation. We say that $\mathbf f:\mathbb R^n\to\mathbb R^m$
 is *differentiable* at $\mathbf x$ if there is a matrix
 $\mathbf J\in\mathbb R^{m\times n}$ such that
 
 $$
 \mathbf f(\mathbf x+\boldsymbol\delta)
-   = \mathbf f(\mathbf x) + \mathbf J\,\boldsymbol\delta + o(\|\boldsymbol\delta\|),
+   = \mathbf f(\mathbf x) + \mathbf J\\,\boldsymbol\delta + o(\\|\boldsymbol\delta\\|),
 $$
 
 <p align="right">(34.4.1)</p>
@@ -119,7 +119,7 @@ $$
 <a id="eq_mdl-jacobian-linearization" name="eq_mdl-jacobian-linearization"></a>
 
 meaning that the error of the linear model $\mathbf f(\mathbf x)+\mathbf J\boldsymbol\delta$
-divided by $\|\boldsymbol\delta\|$ tends to zero as $\boldsymbol\delta\to\mathbf 0$.
+divided by $\\|\boldsymbol\delta\\|$ tends to zero as $\boldsymbol\delta\to\mathbf 0$.
 Whenever such a matrix exists, it is unique. We call it the *Jacobian*
 $\mathbf J_{\mathbf f}(\mathbf x)$, and its entries are simply the partial
 derivatives:
@@ -132,7 +132,7 @@ $$
 
 <a id="eq_mdl-jacobian-entries" name="eq_mdl-jacobian-entries"></a>
 
-To see why, substitute the perturbation $\boldsymbol\delta=t\,\mathbf e_j$ (a
+To see why, substitute the perturbation $\boldsymbol\delta=t\\,\mathbf e_j$ (a
 small step along coordinate axis $j$) into [Eq. 34.4.1](#eq_mdl-jacobian-linearization)
 and look at component $i$. Dividing by $t$ and letting $t\to0$ leaves
 $\partial f_i/\partial x_j$ in the $(i,j)$ slot, regardless of which matrix
@@ -153,7 +153,7 @@ is differentiable at $\mathbf x$ (Rudin, 1976).
 [Figure: A differentiable map is locally its Jacobian](#fig_mdl-cal-jacobian-ellipse) illustrates the definition geometrically:
 near $\mathbf x_0$, the map acts like its Jacobian. A circle of radius $r$
 around $\mathbf x_0$ maps nearly onto the ellipse
-$\mathbf f(\mathbf x_0)+\mathbf J\boldsymbol\delta$ ($\|\boldsymbol\delta\|=r$),
+$\mathbf f(\mathbf x_0)+\mathbf J\boldsymbol\delta$ ($\\|\boldsymbol\delta\\|=r$),
 whose semi-axes are $r$ times the singular values of $\mathbf J$ (as shown in
 [Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank), any matrix maps the unit circle to an ellipse
 with these semi-axes). Here the singular values are $1.706$ and $0.329$, so the
@@ -161,12 +161,12 @@ circle of radius $0.35$ becomes an ellipse with semi-axes $0.60$ and $0.12$.
 The largest gap between the true image and the ellipse is $0.061$ at $r=0.35$
 and $0.015$ at $r=0.175$: halving the radius cuts the gap fourfold.
 
-![A differentiable map is locally its Jacobian. Two circles of radius $0.35$ and $0.175$ around $\mathbf x_0=(0.5,0.5)$ (left) and their images under $\mathbf f(x,y)=(x+\sin y,\ y+x^2/2)$ (right, blue) against the ellipses $\mathbf f(\mathbf x_0)+\mathbf J(\mathbf x_0)\boldsymbol\delta$ (orange, dashed). The semi-axes of each ellipse are the radius times the singular values $1.71$ and $0.33$ of $\mathbf J$. Halving the radius cuts the largest gap between image and ellipse from $0.061$ to $0.015$, the $o(\|\boldsymbol\delta\|)$ remainder.](img/mdl-cal-jacobian-ellipse.svg)
+![A differentiable map is locally its Jacobian. Two circles of radius $0.35$ and $0.175$ around $\mathbf x_0=(0.5,0.5)$ (left) and their images under $\mathbf f(x,y)=(x+\sin y,\ y+x^2/2)$ (right, blue) against the ellipses $\mathbf f(\mathbf x_0)+\mathbf J(\mathbf x_0)\boldsymbol\delta$ (orange, dashed). The semi-axes of each ellipse are the radius times the singular values $1.71$ and $0.33$ of $\mathbf J$. Halving the radius cuts the largest gap between image and ellipse from $0.061$ to $0.015$, the $o(\\|\boldsymbol\delta\\|)$ remainder.](img/mdl-cal-jacobian-ellipse.svg)
 
 <a id="fig_mdl-cal-jacobian-ellipse" name="fig_mdl-cal-jacobian-ellipse"></a>
 
 The definition guarantees that the error of the linear model divided by
-$\|\boldsymbol\delta\|$ tends to zero, but it does not say how fast. Let us
+$\\|\boldsymbol\delta\\|$ tends to zero, but it does not say how fast. Let us
 shrink a perturbation tenfold at a time and inspect that ratio.
 
 <a id="matrix-calculus-autodiff-jacobian-finite-diff" name="matrix-calculus-autodiff-jacobian-finite-diff"></a>
@@ -189,10 +189,10 @@ for s in [1, 0.1, 0.01, 0.001]:
 ```
 
 The ratio drops from $0.09$ to $0.009$, $0.0009$, and $0.00009$. It tends to
-zero, confirming the $o(\|\boldsymbol\delta\|)$ remainder in the definition.
+zero, confirming the $o(\\|\boldsymbol\delta\\|)$ remainder in the definition.
 Notice that it also falls tenfold for every tenfold reduction in
-$\|\boldsymbol\delta\|$, which means the error itself falls a hundredfold and
-is $O(\|\boldsymbol\delta\|^2)$. The definition promises only the first
+$\\|\boldsymbol\delta\\|$, which means the error itself falls a hundredfold and
+is $O(\\|\boldsymbol\delta\\|^2)$. The definition promises only the first
 property; the faster quadratic decay holds because $\mathbf f$ has continuous
 second derivatives.
 
@@ -206,12 +206,12 @@ a column, and how a derivative with respect to a matrix should be arranged.
 For a scalar-valued function $f:\mathbb R^n\to\mathbb R$ ($m=1$), the Jacobian
 is a single row, $\partial f/\partial\mathbf x=[\partial f/\partial x_1,\ldots,\partial f/\partial x_n]$,
 and [Eq. 34.4.1](#eq_mdl-jacobian-linearization) becomes the first-order expansion
-$f(\mathbf x+\boldsymbol\delta)\approx f(\mathbf x)+(\partial f/\partial\mathbf x)\,\boldsymbol\delta$.
+$f(\mathbf x+\boldsymbol\delta)\approx f(\mathbf x)+(\partial f/\partial\mathbf x)\\,\boldsymbol\delta$.
 In [Section 34.2](31_chapter_mdl-calculus-02-multivariable-calculus.md#sec_mdl-multivariable_calculus) we wrote the gradient as a column
 vector. The two are simply transposes of each other,
 
 $$
-\nabla_{\mathbf x} f = \Bigl(\frac{\partial f}{\partial\mathbf x}\Bigr)^{\!\top},
+\nabla_{\mathbf x} f = \Bigl(\frac{\partial f}{\partial\mathbf x}\Bigr)^{\\!\top},
 $$
 
 <p align="right">(34.4.3)</p>
@@ -232,7 +232,7 @@ $p\times q$ matrix with entries $\partial f/\partial W_{ij}$, matching the
 shape of $\mathbf W$. The first-order expansion then reads
 
 $$
-f(\mathbf W+\mathbf E)=f(\mathbf W)+\langle\nabla_{\mathbf W}f,\ \mathbf E\rangle+o(\|\mathbf E\|),
+f(\mathbf W+\mathbf E)=f(\mathbf W)+\langle\nabla_{\mathbf W}f,\ \mathbf E\rangle+o(\\|\mathbf E\\|),
 \qquad
 \langle\mathbf A,\mathbf B\rangle=\mathrm{tr}(\mathbf A^\top\mathbf B)=\sum_{ij}A_{ij}B_{ij},
 $$
@@ -246,8 +246,8 @@ the same shape entry by entry and sums the products, just like the ordinary dot
 product of the matrices flattened into vectors. In words, the first-order
 change in $f$ is the sum over all entries of "sensitivity times nudge". In our
 opening example, $\nabla_{\mathbf W_1}g$ is the $2\times2$ matrix
-$\left(\begin{smallmatrix}2&2\\0&0\end{smallmatrix}\right)$, and
-$\langle\nabla_{\mathbf W_1}g,\Delta\mathbf W_1\rangle=2\,\Delta W_{11}+2\,\Delta W_{12}$
+$\left(\begin{smallmatrix}2&2\\\\0&0\end{smallmatrix}\right)$, and
+$\langle\nabla_{\mathbf W_1}g,\Delta\mathbf W_1\rangle=2\\,\Delta W_{11}+2\\,\Delta W_{12}$
 recovers the change we found earlier. This gives a single sanity check for
 every formula in the section: a gradient always has the shape of its variable.
 If a derived gradient does not, a transpose is missing.
@@ -277,7 +277,7 @@ differentiable at $\mathbf x$ and*
 
 $$
 \mathbf J_{\mathbf g\circ\mathbf f}(\mathbf x)
-   = \mathbf J_{\mathbf g}\!\bigl(\mathbf f(\mathbf x)\bigr)\,\mathbf J_{\mathbf f}(\mathbf x).
+   = \mathbf J_{\mathbf g}\\!\bigl(\mathbf f(\mathbf x)\bigr)\\,\mathbf J_{\mathbf f}(\mathbf x).
 $$
 
 <p align="right">(34.4.5)</p>
@@ -289,22 +289,22 @@ J_{\mathbf f}(\mathbf x)$, and $\mathbf B=\mathbf J_{\mathbf g}(\mathbf y)$.
 The idea is simply to substitute the linear model for $\mathbf f$ into the
 linear model for $\mathbf g$. By [Eq. 34.4.1](#eq_mdl-jacobian-linearization),
 $\mathbf f(\mathbf x+\boldsymbol\delta)=\mathbf y+\mathbf A\boldsymbol\delta
-+o(\|\boldsymbol\delta\|)$. Calling that displacement
-$\boldsymbol\eta=\mathbf A\boldsymbol\delta+o(\|\boldsymbol\delta\|)$ and
++o(\\|\boldsymbol\delta\\|)$. Calling that displacement
+$\boldsymbol\eta=\mathbf A\boldsymbol\delta+o(\\|\boldsymbol\delta\\|)$ and
 passing it to $\mathbf g$ gives
 
 $$
 \mathbf g\bigl(\mathbf f(\mathbf x+\boldsymbol\delta)\bigr)
-   = \mathbf g(\mathbf y) + \mathbf B\,\boldsymbol\eta + o(\|\boldsymbol\eta\|)
-   = \mathbf g(\mathbf y) + \mathbf B\mathbf A\,\boldsymbol\delta + o(\|\boldsymbol\delta\|).
+   = \mathbf g(\mathbf y) + \mathbf B\\,\boldsymbol\eta + o(\\|\boldsymbol\eta\\|)
+   = \mathbf g(\mathbf y) + \mathbf B\mathbf A\\,\boldsymbol\delta + o(\\|\boldsymbol\delta\\|).
 $$
 
 The second equality relies on two facts. First, multiplying an
-$o(\|\boldsymbol\delta\|)$ remainder by the fixed matrix $\mathbf B$ leaves it
-$o(\|\boldsymbol\delta\|)$. Second, because
-$\|\boldsymbol\eta\|\le\|\mathbf A\|\,\|\boldsymbol\delta\|+o(\|\boldsymbol\delta\|)$
-is bounded by a constant multiple of $\|\boldsymbol\delta\|$, the remainder
-$o(\|\boldsymbol\eta\|)$ from $\mathbf g$ is also $o(\|\boldsymbol\delta\|)$;
+$o(\\|\boldsymbol\delta\\|)$ remainder by the fixed matrix $\mathbf B$ leaves it
+$o(\\|\boldsymbol\delta\\|)$. Second, because
+$\\|\boldsymbol\eta\\|\le\\|\mathbf A\\|\\,\\|\boldsymbol\delta\\|+o(\\|\boldsymbol\delta\\|)$
+is bounded by a constant multiple of $\\|\boldsymbol\delta\\|$, the remainder
+$o(\\|\boldsymbol\eta\\|)$ from $\mathbf g$ is also $o(\\|\boldsymbol\delta\\|)$;
 this is the one step that is not purely algebraic. The coefficient of
 $\boldsymbol\delta$ is therefore a matrix satisfying
 [Eq. 34.4.1](#eq_mdl-jacobian-linearization), and by uniqueness it is the Jacobian of
@@ -323,17 +323,17 @@ maps: the affine transformation $\mathbf a=\mathbf W_1\mathbf x+\mathbf b$, the
 ReLU activation $\mathbf h=\boldsymbol\varphi(\mathbf a)$, and the linear
 output $g=\mathbf w_2^\top\mathbf h$. The first map is already affine, so its
 Jacobian is $\mathbf W_1$; the bias shifts the value without changing the
-slope. The ReLU acts on each entry independently, with slope $1$ where $a_i>0$
-and $0$ where $a_i<0$, so its Jacobian is the diagonal matrix
+slope. The ReLU acts on each entry independently, with slope $1$ where $a_i\gt 0$
+and $0$ where $a_i\lt 0$, so its Jacobian is the diagonal matrix
 $\mathrm{diag}(\mathbf m)$ formed from the *mask* $\mathbf m$ of these
 slopes. Finally, the output map has Jacobian $\mathbf w_2^\top$. At
 $\mathbf x=(1,1)$, where $\mathbf a=(3,-2)$ and $\mathbf m=(1,0)$, the chain
 rule multiplies the three factors:
 
 $$
-\mathbf J_g(\mathbf x)=\mathbf w_2^\top\mathrm{diag}(\mathbf m)\,\mathbf W_1
-=\begin{pmatrix}2&-1\end{pmatrix}\begin{pmatrix}1&0\\0&0\end{pmatrix}\begin{pmatrix}1&2\\3&-1\end{pmatrix}
-=\begin{pmatrix}2&0\end{pmatrix}\begin{pmatrix}1&2\\3&-1\end{pmatrix}
+\mathbf J_g(\mathbf x)=\mathbf w_2^\top\mathrm{diag}(\mathbf m)\\,\mathbf W_1
+=\begin{pmatrix}2&-1\end{pmatrix}\begin{pmatrix}1&0\\\\0&0\end{pmatrix}\begin{pmatrix}1&2\\\\3&-1\end{pmatrix}
+=\begin{pmatrix}2&0\end{pmatrix}\begin{pmatrix}1&2\\\\3&-1\end{pmatrix}
 =\begin{pmatrix}2&4\end{pmatrix}.
 $$
 
@@ -343,12 +343,12 @@ contribute nothing to the derivative ([Figure: The Jacobian of the 2-2-1 ReLU ne
 The resulting row $(2,4)$ matches the change $2\delta_1+4\delta_2$ from the
 opening. At a different input, the mask changes and so does the Jacobian. For
 instance, at $\mathbf x=(2,-3)$ the pre-activations are $(-4,5)$, the mask
-flips to $(0,1)$, and $\mathbf J_g=(0,\ -1)\,\mathbf W_1=(-3,\ 1)$. Because
+flips to $(0,1)$, and $\mathbf J_g=(0,\ -1)\\,\mathbf W_1=(-3,\ 1)$. Because
 ReLU is piecewise linear, a finite difference along each axis reproduces these
 entries exactly for any step small enough to keep the mask fixed (exercise
 [Jacobian of a ReLU network](#ex_mdl-matrix-calculus-relu-jacobian)).
 
-![The Jacobian of the 2-2-1 ReLU network at $\mathbf x=(1,1)$ is the product of three matrices. The second unit's pre-activation is $-2$, so its mask entry is $0$ and the second row of $\mathbf W_1$ never reaches the output: $\mathbf J_g=\mathbf w_2^\top\mathrm{diag}(1,0)\,\mathbf W_1=(2,\ 4)$.](img/mdl-cal-relu-net-jacobian.svg)
+![The Jacobian of the 2-2-1 ReLU network at $\mathbf x=(1,1)$ is the product of three matrices. The second unit's pre-activation is $-2$, so its mask entry is $0$ and the second row of $\mathbf W_1$ never reaches the output: $\mathbf J_g=\mathbf w_2^\top\mathrm{diag}(1,0)\\,\mathbf W_1=(2,\ 4)$.](img/mdl-cal-relu-net-jacobian.svg)
 
 <a id="fig_mdl-cal-relu-net-jacobian" name="fig_mdl-cal-relu-net-jacobian"></a>
 
@@ -364,7 +364,7 @@ $\mathbf f=\mathbf f_K\circ\cdots\circ\mathbf f_1$, and iterating
 [Eq. 34.4.5](#eq_mdl-jacobian-chain) turns its derivative into a single product,
 
 $$
-\mathbf J = \mathbf J_K\,\mathbf J_{K-1}\cdots\mathbf J_1,
+\mathbf J = \mathbf J_K\\,\mathbf J_{K-1}\cdots\mathbf J_1,
 $$
 
 <p align="right">(34.4.6)</p>
@@ -373,8 +373,8 @@ $$
 
 with each factor evaluated at the input of its own layer. For alternating dense
 layers and activations, this becomes
-$\mathbf J=\mathrm{diag}(\boldsymbol\varphi_K')\,\mathbf W_K\cdots
-\mathrm{diag}(\boldsymbol\varphi_1')\,\mathbf W_1$: weight matrices
+$\mathbf J=\mathrm{diag}(\boldsymbol\varphi_K')\\,\mathbf W_K\cdots
+\mathrm{diag}(\boldsymbol\varphi_1')\\,\mathbf W_1$: weight matrices
 interleaved with diagonal matrices. Because multiplying a vector by a diagonal
 matrix simply scales each entry, each activation factor costs $O(n)$
 operations rather than $O(n^2)$.
@@ -497,7 +497,7 @@ and matrix variables. We can read [Eq. 34.4.7](#eq_mdl-differential-rule) in two
 ways. Given the gradient, it tells us how $f$ responds to a nudge. Given $f$,
 it gives a direct recipe for the gradient: compute $df$ using the ordinary
 rules of differentiation, rearrange it into the form
-$\langle\mathbf M,\,d\mathbf x\rangle$, and read off $\nabla f=\mathbf M$.
+$\langle\mathbf M,\\,d\mathbf x\rangle$, and read off $\nabla f=\mathbf M$.
 This reading is unambiguous because a linear function of $d\mathbf x$ can be
 written as $\langle\mathbf M,d\mathbf x\rangle$ for only one $\mathbf M$:
 setting $d\mathbf x$ to the matrix with a single $1$ in position $(i,j)$ and
@@ -505,10 +505,10 @@ zeros elsewhere isolates $M_{ij}$.
 
 Four familiar rules suffice to compute $df$. First, the differential is linear.
 Second, it obeys the product rule
-$d(\mathbf A\mathbf B)=d\mathbf A\,\mathbf B+\mathbf A\,d\mathbf B$, because
+$d(\mathbf A\mathbf B)=d\mathbf A\\,\mathbf B+\mathbf A\\,d\mathbf B$, because
 expanding $(\mathbf A+d\mathbf A)(\mathbf B+d\mathbf B)$ differs from
-$\mathbf A\mathbf B+d\mathbf A\,\mathbf B+\mathbf A\,d\mathbf B$ only by the
-second-order term $d\mathbf A\,d\mathbf B$. Third, it commutes with
+$\mathbf A\mathbf B+d\mathbf A\\,\mathbf B+\mathbf A\\,d\mathbf B$ only by the
+second-order term $d\mathbf A\\,d\mathbf B$. Third, it commutes with
 transposition, $d(\mathbf A^\top)=(d\mathbf A)^\top$. Fourth, a scalar function
 applied entry by entry obeys the scalar chain rule in every entry,
 $d\varphi(\mathbf X)=\varphi'(\mathbf X)\odot d\mathbf X$, where $\odot$
@@ -536,14 +536,14 @@ since both sides equal $\sum_{ij}A_{ij}B_{ij}C_{ij}$.
 
 The two simplest cases take one line each. For a linear form,
 $d(\mathbf a^\top\mathbf x)=\mathbf a^\top d\mathbf x=\langle\mathbf a,d\mathbf x\rangle$,
-so $\nabla_{\mathbf x}\,\mathbf a^\top\mathbf x=\mathbf a$. For a quadratic
+so $\nabla_{\mathbf x}\\,\mathbf a^\top\mathbf x=\mathbf a$. For a quadratic
 form, the product rule hits both copies of $\mathbf x$:
 
 $$
 \begin{aligned}
 d(\mathbf x^\top\mathbf A\mathbf x)
-&=d\mathbf x^\top\mathbf A\mathbf x+\mathbf x^\top\mathbf A\,d\mathbf x
-=\mathbf x^\top\mathbf A^\top d\mathbf x+\mathbf x^\top\mathbf A\,d\mathbf x \\
+&=d\mathbf x^\top\mathbf A\mathbf x+\mathbf x^\top\mathbf A\\,d\mathbf x
+=\mathbf x^\top\mathbf A^\top d\mathbf x+\mathbf x^\top\mathbf A\\,d\mathbf x \\
 &=\bigl\langle(\mathbf A+\mathbf A^\top)\mathbf x,\ d\mathbf x\bigr\rangle.
 \end{aligned}
 $$
@@ -552,7 +552,7 @@ In the second equality we transposed a $1\times1$ matrix:
 $d\mathbf x^\top\mathbf A\mathbf x$ is a scalar, so it equals its own
 transpose $\mathbf x^\top\mathbf A^\top d\mathbf x$. Reading off the
 coefficient yields
-$\nabla_{\mathbf x}\,\mathbf x^\top\mathbf A\mathbf x=(\mathbf A+\mathbf A^\top)\mathbf x$,
+$\nabla_{\mathbf x}\\,\mathbf x^\top\mathbf A\mathbf x=(\mathbf A+\mathbf A^\top)\mathbf x$,
 which simplifies to $2\mathbf A\mathbf x$ whenever $\mathbf A$ is symmetric.
 
 Writing out indices offers a second route. Entry by entry, the same derivative
@@ -571,22 +571,22 @@ commute and equal their own transposes. The shape rule catches most transpose
 errors, though unfortunately not when the factor is square—the exact pitfall we
 warned about at the start of the section. For square factors, only a numerical
 check will catch the mistake. Take
-$\mathbf A=\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)$ and
+$\mathbf A=\left(\begin{smallmatrix}0&1\\\\0&0\end{smallmatrix}\right)$ and
 $\mathbf x=(1,2)$. Then $\mathbf x^\top\mathbf A\mathbf x=x_1x_2$, whose true
 gradient $(x_2,x_1)=(2,1)$ equals $(\mathbf A+\mathbf A^\top)\mathbf x$. The
 naive guess $2\mathbf A\mathbf x=(4,0)$, suggested by the scalar rule $2ax$,
 passes the $1\times1$ check, has the right shape, and is still wrong.
 
 The differential method handles matrix variables with no extra effort. For the
-least-squares loss $\ell=\|\mathbf W\mathbf x-\mathbf y\|^2$ with residual
+least-squares loss $\ell=\\|\mathbf W\mathbf x-\mathbf y\\|^2$ with residual
 $\mathbf r=\mathbf W\mathbf x-\mathbf y$, varying $\mathbf W$ gives
-$d\mathbf r=d\mathbf W\,\mathbf x$, and the move rule shifts $\mathbf x$ to the
+$d\mathbf r=d\mathbf W\\,\mathbf x$, and the move rule shifts $\mathbf x$ to the
 other side:
-$d\ell=2\mathbf r^\top d\mathbf r=\langle 2\mathbf r,\ d\mathbf W\,\mathbf x\rangle
+$d\ell=2\mathbf r^\top d\mathbf r=\langle 2\mathbf r,\ d\mathbf W\\,\mathbf x\rangle
 =\langle2\mathbf r\mathbf x^\top,\ d\mathbf W\rangle$. Therefore,
 
 $$
-\nabla_{\mathbf W}\|\mathbf W\mathbf x-\mathbf y\|^2 = 2\,(\mathbf W\mathbf x-\mathbf y)\,\mathbf x^\top,
+\nabla_{\mathbf W}\\|\mathbf W\mathbf x-\mathbf y\\|^2 = 2\\,(\mathbf W\mathbf x-\mathbf y)\\,\mathbf x^\top,
 $$
 
 <p align="right">(34.4.8)</p>
@@ -595,7 +595,7 @@ $$
 
 a rank-one outer product of the residual with the input, automatically in the
 shape of $\mathbf W$. When $\mathbf x$ varies instead,
-$d\mathbf r=\mathbf W\,d\mathbf x$ and
+$d\mathbf r=\mathbf W\\,d\mathbf x$ and
 $\nabla_{\mathbf x}\ell=2\mathbf W^\top\mathbf r$. In both cases, the gradient
 is twice the residual multiplied by the transpose of whichever factor
 multiplies the variable.
@@ -636,8 +636,8 @@ $\langle\mathbf M,d\mathbf X\rangle$ for a unique matrix $\mathbf M$. By
 [Eq. 34.4.7](#eq_mdl-differential-rule), $\mathbf M=\bar{\mathbf X}$. $\blacksquare$
 
 In practice, applying this proposition comes down to applying the move rule.
-For a vector layer with $d\mathbf y=\mathbf J\,d\mathbf x$, it gives
-$\langle\bar{\mathbf y},\mathbf J\,d\mathbf x\rangle=\langle\mathbf J^\top\bar{\mathbf y},d\mathbf x\rangle$,
+For a vector layer with $d\mathbf y=\mathbf J\\,d\mathbf x$, it gives
+$\langle\bar{\mathbf y},\mathbf J\\,d\mathbf x\rangle=\langle\mathbf J^\top\bar{\mathbf y},d\mathbf x\rangle$,
 so $\bar{\mathbf x}=\mathbf J^\top\bar{\mathbf y}$: the backward rule of a
 layer is simply the transpose of its linearization. The transpose of a linear
 map is also called its adjoint, which is where the name comes from. Written as
@@ -653,14 +653,14 @@ layouts together. A minibatch $\mathbf X\in\mathbb R^{n\times d}$ with one
 example per row (the convention throughout the main text) multiplies the weight
 matrix $\mathbf W\in\mathbb R^{d\times q}$ to produce
 $\mathbf Y=\mathbf X\mathbf W$. The product rule gives
-$d\mathbf Y=d\mathbf X\,\mathbf W+\mathbf X\,d\mathbf W$, and the move rule
+$d\mathbf Y=d\mathbf X\\,\mathbf W+\mathbf X\\,d\mathbf W$, and the move rule
 splits the inner product into one term per variable:
-$\langle\bar{\mathbf Y},d\mathbf X\,\mathbf W\rangle+\langle\bar{\mathbf Y},\mathbf X\,d\mathbf W\rangle
+$\langle\bar{\mathbf Y},d\mathbf X\\,\mathbf W\rangle+\langle\bar{\mathbf Y},\mathbf X\\,d\mathbf W\rangle
 =\langle\bar{\mathbf Y}\mathbf W^\top,d\mathbf X\rangle+\langle\mathbf X^\top\bar{\mathbf Y},d\mathbf W\rangle$.
 Reading off both coefficients gives
 
 $$
-\bar{\mathbf X}=\bar{\mathbf Y}\,\mathbf W^\top,\qquad
+\bar{\mathbf X}=\bar{\mathbf Y}\\,\mathbf W^\top,\qquad
 \bar{\mathbf W}=\mathbf X^\top\bar{\mathbf Y}.
 $$
 
@@ -672,7 +672,7 @@ For a single example written as a column vector, $\mathbf y=\mathbf W\mathbf x$,
 the exact same calculation yields
 
 $$
-\bar{\mathbf W}=\bar{\mathbf y}\,\mathbf x^\top,\qquad
+\bar{\mathbf W}=\bar{\mathbf y}\\,\mathbf x^\top,\qquad
 \bar{\mathbf x}=\mathbf W^\top\bar{\mathbf y},
 $$
 
@@ -716,7 +716,7 @@ $\bar g=1$, one layer at a time, at $\mathbf x=(1,1)$:
 2. The ReLU gives $\bar{\mathbf a}=\mathbf m\odot\bar{\mathbf h}=(2,0)$, and the
    bias gives $\bar{\mathbf b}=\bar{\mathbf a}=(2,0)$.
 3. The affine map $\mathbf a=\mathbf W_1\mathbf x+\mathbf b$ gives
-   $\bar{\mathbf W}_1=\bar{\mathbf a}\,\mathbf x^\top=\left(\begin{smallmatrix}2&2\\0&0\end{smallmatrix}\right)$
+   $\bar{\mathbf W}_1=\bar{\mathbf a}\\,\mathbf x^\top=\left(\begin{smallmatrix}2&2\\\\0&0\end{smallmatrix}\right)$
    and $\bar{\mathbf x}=\mathbf W_1^\top\bar{\mathbf a}=(2,4)$.
 
 Notice that $\bar{\mathbf x}$ is the transpose of the Jacobian row $(2,4)$ we
@@ -781,7 +781,7 @@ so that is what a numerical check must draw.
 
 The matrix-product rule handles losses in which both factors of a product are
 unknown just as easily, such as the matrix-factorization loss
-$\|\mathbf X-\mathbf U\mathbf V\|_F^2$ in exercise
+$\\|\mathbf X-\mathbf U\mathbf V\\|_F^2$ in exercise
 [Backward rules of a matrix product](#ex_mdl-matrix-calculus-matmul-rules). In every case, the backward rule
 multiplies the incoming adjoint by the transposes of whatever multiplied the
 variable on the forward pass. Notice also which forward values each rule
@@ -842,7 +842,7 @@ $\partial\ell/\partial\mathbf p=(-y_i/p_i)_i$ by
 
 $$
 \frac{\partial\ell}{\partial z_j}
-   = -\sum_i \frac{y_i}{p_i}\,p_i(\delta_{ij}-p_j)
+   = -\sum_i \frac{y_i}{p_i}\\,p_i(\delta_{ij}-p_j)
    = -y_j + p_j\sum_i y_i
    = p_j - y_j,
 \qquad\text{that is,}\qquad
@@ -859,7 +859,7 @@ target, the formula written as $\hat{\mathbf y}-\mathbf y$ in
 $\sum_iy_i=1$, the result holds for any probability vector $\mathbf y$, not
 just one-hot labels—so label smoothing and distillation targets obey the exact
 same formula. For a target that does not sum to one, the gradient is instead
-$(\sum_iy_i)\,\mathbf p-\mathbf y$. At $\mathbf z=(1,-0.5,2)$, for example, we
+$(\sum_iy_i)\\,\mathbf p-\mathbf y$. At $\mathbf z=(1,-0.5,2)$, for example, we
 have $\mathbf p=(0.254,\ 0.057,\ 0.690)$; with the second class as the target,
 the gradient is $(0.254,\ -0.943,\ 0.690)$.
 
@@ -923,7 +923,7 @@ nonsymmetric matrix.
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
 1. <a id="ex_mdl-matrix-calculus-relu-jacobian" name="ex_mdl-matrix-calculus-relu-jacobian"></a>**Jacobian of a ReLU network.** Let
-   $\mathbf g(\mathbf x)=\mathbf W_2\,\boldsymbol\varphi(\mathbf W_1\mathbf x+\mathbf b)$
+   $\mathbf g(\mathbf x)=\mathbf W_2\\,\boldsymbol\varphi(\mathbf W_1\mathbf x+\mathbf b)$
    with $\mathbf W_1\in\mathbb R^{h\times n}$, $\mathbf b\in\mathbb R^h$,
    $\mathbf W_2\in\mathbb R^{m\times h}$, and the elementwise ReLU
    $\boldsymbol\varphi$. Assume that no entry of the pre-activation
@@ -933,12 +933,12 @@ nonsymmetric matrix.
    where the diagonal matrix $\mathbf M(\mathbf x)$ has the entry $1$ for
    each active hidden unit and $0$ for each inactive one.
     1. Show that
-       $\mathbf g(\mathbf x+\boldsymbol\delta)=\mathbf g(\mathbf x)+\mathbf J_{\mathbf g}(\mathbf x)\,\boldsymbol\delta$
+       $\mathbf g(\mathbf x+\boldsymbol\delta)=\mathbf g(\mathbf x)+\mathbf J_{\mathbf g}(\mathbf x)\\,\boldsymbol\delta$
        holds exactly for every sufficiently small $\boldsymbol\delta$, so
        that the remainder in [Eq. 34.4.1](#eq_mdl-jacobian-linearization)
        vanishes identically. For the 2-2-1 network of this section at
        $\mathbf x=(1,1)$, find the largest $r$ such that this holds for all
-       $\boldsymbol\delta$ with $\|\boldsymbol\delta\|_\infty<r$. For $n=m=2$,
+       $\boldsymbol\delta$ with $\\|\boldsymbol\delta\\|_\infty\lt r$. For $n=m=2$,
        how does the image of a small circle under $\mathbf g$ differ from the
        one in [Figure: A differentiable map is locally its Jacobian](#fig_mdl-cal-jacobian-ellipse)?
     1. Let $k$ hidden units be active at $\mathbf x$. Show that
@@ -967,7 +967,7 @@ nonsymmetric matrix.
     1. For a scalar output, $d_K=1$, compare the optimum with the reverse
        order on a few thousand random dimension vectors, with $K$ between
        $2$ and $6$ and each of $d_0,\ldots,d_{K-1}$ drawn uniformly from
-       $\{1,\ldots,10\}$. Characterize the vectors for which some other
+       $\\{1,\ldots,10\\}$. Characterize the vectors for which some other
        order is cheaper.
 
 3. <a id="ex_mdl-matrix-calculus-matmul-rules" name="ex_mdl-matrix-calculus-matmul-rules"></a>[code] **Backward rules of a matrix product.**
@@ -979,7 +979,7 @@ nonsymmetric matrix.
        $\mathbf X\in\mathbb R^{3\times4}$, $\mathbf W\in\mathbb R^{4\times2}$
        and a random adjoint $\bar{\mathbf Y}$. Count the multiplications of the
        forward product and of the two backward products.
-    1. For the factorization loss $\|\mathbf X-\mathbf U\mathbf V\|_F^2$ with
+    1. For the factorization loss $\\|\mathbf X-\mathbf U\mathbf V\\|_F^2$ with
        $\mathbf R=\mathbf X-\mathbf U\mathbf V$, check
        $\nabla_{\mathbf U}=-2\mathbf R\mathbf V^\top$ and
        $\nabla_{\mathbf V}=-2\mathbf U^\top\mathbf R$ numerically. Then write
@@ -992,7 +992,7 @@ nonsymmetric matrix.
    $\bar{\mathbf z}=\mathbf J_{\mathrm{softmax}}^\top\mathbf u$ of the
    logits.
     1. Show that
-       $\mathbf J_{\mathrm{softmax}}^\top\mathbf u=\mathbf p\odot\bigl(\mathbf u-(\mathbf p^\top\mathbf u)\,\mathbf 1\bigr)$,
+       $\mathbf J_{\mathrm{softmax}}^\top\mathbf u=\mathbf p\odot\bigl(\mathbf u-(\mathbf p^\top\mathbf u)\\,\mathbf 1\bigr)$,
        where $\odot$ is the elementwise product. For $n$ classes, count
        the operations of this formula and those of forming
        $\mathbf J_{\mathrm{softmax}}$ and multiplying it by
@@ -1008,16 +1008,16 @@ nonsymmetric matrix.
 1. [code] **The LayerNorm Jacobian.** Layer normalization
    (Ba et al., 2016) maps $\mathbf x\in\mathbb R^n$ to
    $\hat{\mathbf x}=(\mathbf x-\mu\mathbf 1)/\sigma$ with
-   $\mu=\frac1n\sum_ix_i$ and $\sigma^2=\frac1n\sum_i(x_i-\mu)^2>0$ (no
+   $\mu=\frac1n\sum_ix_i$ and $\sigma^2=\frac1n\sum_i(x_i-\mu)^2\gt 0$ (no
    learned scale and no $\epsilon$).
     1. Show by the differential method that
        $\mathbf J=\frac1\sigma\bigl(\mathbf I-\frac1n\mathbf 1\mathbf 1^\top-\frac1n\hat{\mathbf x}\hat{\mathbf x}^\top\bigr)$.
        *Hint:* $d\mu=\frac1n\mathbf 1^\top d\mathbf x$ and
        $d\sigma=\frac1n\hat{\mathbf x}^\top d\mathbf x$.
     1. Show that $\mathbf 1$ and $\hat{\mathbf x}$ are orthogonal and that
-       $\|\hat{\mathbf x}\|^2=n$. Conclude that $\sigma\mathbf J$ is the
+       $\\|\hat{\mathbf x}\\|^2=n$. Conclude that $\sigma\mathbf J$ is the
        orthogonal projection onto the complement of
-       $\mathrm{span}\{\mathbf 1,\hat{\mathbf x}\}$ and that
+       $\mathrm{span}\\{\mathbf 1,\hat{\mathbf x}\\}$ and that
        $\mathrm{rank}\mathbf J=n-2$ for $n\ge2$. Which two changes of
        the input can LayerNorm not see, and why?
     1. Check (a) and the two null vectors against the Jacobian computed by
@@ -1034,9 +1034,9 @@ nonsymmetric matrix.
    $-\log|\det\mathbf A|$, so maximum-likelihood training differentiates
    $\log|\det\mathbf A|$ with respect to $\mathbf A$.
     1. Expand $\det(\mathbf I+t\mathbf M)$ to first order in $t$ and use
-       $\det(\mathbf A+d\mathbf A)=\det\mathbf A\,\det(\mathbf I+\mathbf A^{-1}d\mathbf A)$
+       $\det(\mathbf A+d\mathbf A)=\det\mathbf A\\,\det(\mathbf I+\mathbf A^{-1}d\mathbf A)$
        to derive Jacobi's formula
-       $d\det\mathbf A=\det\mathbf A\,\mathrm{tr}(\mathbf A^{-1}d\mathbf A)$
+       $d\det\mathbf A=\det\mathbf A\\,\mathrm{tr}(\mathbf A^{-1}d\mathbf A)$
        for invertible $\mathbf A$. Conclude with
        [Eq. 34.4.7](#eq_mdl-differential-rule) that
        $\nabla_{\mathbf A}\log|\det\mathbf A|=\mathbf A^{-\top}$. Why does the
@@ -1060,14 +1060,14 @@ nonsymmetric matrix.
        implicit function theorem gives this because $\lambda$ is simple).
        Differentiate both equations at $t=0$ to show the Hellmann--Feynman
        theorem
-       $\lambda'(0)=\mathbf q^\top\mathbf E\,\mathbf q$, and give
+       $\lambda'(0)=\mathbf q^\top\mathbf E\\,\mathbf q$, and give
        $\nabla_{\mathbf S}\lambda$ for the inner product
        $\mathrm{tr}(\mathbf A^\top\mathbf B)$.
     1. Apply (a) to
        $\sigma_1(\mathbf W)^2=\lambda_{\max}(\mathbf W^\top\mathbf W)$ to
        show that $\nabla_{\mathbf W}\sigma_1=\mathbf u_1\mathbf v_1^\top$
-       when $\sigma_1>0$ is simple, where $\mathbf u_1$ and $\mathbf v_1$
-       are the top left and right singular vectors. Why is $\sigma_1>0$
+       when $\sigma_1\gt 0$ is simple, where $\mathbf u_1$ and $\mathbf v_1$
+       are the top left and right singular vectors. Why is $\sigma_1\gt 0$
        needed? Consider $\mathbf W=\mathbf w\in\mathbb R^{n\times1}$ near
        $\mathbf w=\mathbf 0$. Check the formula by central differences on
        a random $5\times3$ matrix in NumPy.
@@ -1175,7 +1175,7 @@ derivatives fell straight out of multiplication. The same holds for any product.
 Multiplying two dual numbers and dropping the $\varepsilon^2$ term gives
 
 $$
-(a+b\varepsilon)(c+d\varepsilon) = ac + (ad+bc)\,\varepsilon.
+(a+b\varepsilon)(c+d\varepsilon) = ac + (ad+bc)\\,\varepsilon.
 $$
 
 <p align="right">(34.5.2)</p>
@@ -1188,12 +1188,12 @@ numbers simply is the product rule.
 
 A skeptical reader may object that no number can be nonzero and still have a
 zero square. No real number can, of course, but a matrix easily can. Take
-$\varepsilon=\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)$. Then
+$\varepsilon=\left(\begin{smallmatrix}0&1\\\\0&0\end{smallmatrix}\right)$. Then
 $\varepsilon^2=\mathbf 0$, the dual number $a+b\varepsilon$ becomes the
 $2\times2$ matrix
-$\left(\begin{smallmatrix}a&b\\0&a\end{smallmatrix}\right)$, and ordinary
+$\left(\begin{smallmatrix}a&b\\\\0&a\end{smallmatrix}\right)$, and ordinary
 matrix multiplication
-$\left(\begin{smallmatrix}a&b\\0&a\end{smallmatrix}\right)\left(\begin{smallmatrix}c&d\\0&c\end{smallmatrix}\right)=\left(\begin{smallmatrix}ac&ad+bc\\0&ac\end{smallmatrix}\right)$
+$\left(\begin{smallmatrix}a&b\\\\0&a\end{smallmatrix}\right)\left(\begin{smallmatrix}c&d\\\\0&c\end{smallmatrix}\right)=\left(\begin{smallmatrix}ac&ad+bc\\\\0&ac\end{smallmatrix}\right)$
 reproduces [Eq. 34.5.2](#eq_mdl-dual-mul). Dual numbers are just as concrete as
 $2\times2$ matrices, much as complex numbers are as concrete as rotations and
 scalings of the plane.
@@ -1204,11 +1204,11 @@ $a+b\varepsilon$ into the series kills every term from $(b\varepsilon)^2$
 onward, leaving only the linear approximation:
 
 $$
-\varphi(a+b\varepsilon)=\varphi(a)+\varphi'(a)\,b\,\varepsilon .
+\varphi(a+b\varepsilon)=\varphi(a)+\varphi'(a)\\,b\\,\varepsilon .
 $$
 
-Thus $e^{a+b\varepsilon}=e^a+e^a b\,\varepsilon$ and
-$\sin(a+b\varepsilon)=\sin a+(\cos a)\,b\,\varepsilon$ are forced by the
+Thus $e^{a+b\varepsilon}=e^a+e^a b\\,\varepsilon$ and
+$\sin(a+b\varepsilon)=\sin a+(\cos a)\\,b\\,\varepsilon$ are forced by the
 algebra itself. For a primitive that is merely differentiable at $a$ rather than
 analytic, we adopt the formula above as the definition of its action on dual
 numbers. In either case, the $\varepsilon$-part obeys the chain rule: the
@@ -1223,7 +1223,7 @@ argument). Then evaluating the same expression on the dual number
 $x+\varepsilon$ gives*
 
 $$
-f(x + \varepsilon) = f(x) + f'(x)\,\varepsilon.
+f(x + \varepsilon) = f(x) + f'(x)\\,\varepsilon.
 $$
 
 <p align="right">(34.5.3)</p>
@@ -1238,7 +1238,7 @@ $h(x+\varepsilon)=h(x)+h'(x)\varepsilon$. Their sum has $\varepsilon$-part
 $g'+h'=(g+h)'$. By [Eq. 34.5.2](#eq_mdl-dual-mul), their product has
 $\varepsilon$-part $g'h+gh'=(gh)'$. Finally, applying a primitive $\varphi$ to
 $g$ produces, by the rule above with $a=g(x)$ and $b=g'(x)$, the
-$\varepsilon$-part $\varphi'(g(x))\,g'(x)=(\varphi\circ g)'(x)$. Every way of
+$\varepsilon$-part $\varphi'(g(x))\\,g'(x)=(\varphi\circ g)'(x)$. Every way of
 combining subexpressions preserves the property, so the full expression
 satisfies [Eq. 34.5.3](#eq_mdl-dual-eval). $\blacksquare$
 
@@ -1360,7 +1360,7 @@ $m\times n$ Jacobian $\mathbf J$. What does a single forward pass compute?
 Suppose we seed the inputs with an arbitrary direction $\mathbf v$, setting
 input $j$ to $x_j+v_j\varepsilon$. Applying our proposition to the
 one-dimensional slice $t\mapsto f_i(\mathbf x+t\mathbf v)$ shows that output $i$
-emerges as $f_i(\mathbf x)+(\nabla f_i\cdot\mathbf v)\,\varepsilon$. Collecting
+emerges as $f_i(\mathbf x)+(\nabla f_i\cdot\mathbf v)\\,\varepsilon$. Collecting
 the $\varepsilon$-parts across all $m$ outputs therefore produces the vector
 $\mathbf J\mathbf v$, known as the *Jacobian--vector product* (JVP). When
 $\mathbf v$ is the $j$-th standard basis vector $\mathbf e_j$, the JVP picks out
@@ -1372,8 +1372,8 @@ $(0.5,0.5)$. Its Jacobian, whose row $i$ holds the partial derivatives of
 output $i$, is
 
 $$
-\mathbf J=\begin{pmatrix}1&\cos y\\ x&1\end{pmatrix}
-=\begin{pmatrix}1&0.877583\\0.5&1\end{pmatrix}.
+\mathbf J=\begin{pmatrix}1&\cos y\\\\ x&1\end{pmatrix}
+=\begin{pmatrix}1&0.877583\\\\0.5&1\end{pmatrix}.
 $$
 
 Two forward passes, seeded first with $\mathbf e_1$ and then with $\mathbf e_2$,
@@ -1430,7 +1430,7 @@ Jacobian of a $K$-step program $\mathbf f=\mathbf f_K\circ\cdots\circ\mathbf f_1
 is the product of the step Jacobians,
 
 $$
-\mathbf J = \mathbf J_K\,\mathbf J_{K-1}\cdots\mathbf J_1,
+\mathbf J = \mathbf J_K\\,\mathbf J_{K-1}\cdots\mathbf J_1,
 $$
 
 <p align="right">(34.5.4)</p>
@@ -1519,7 +1519,7 @@ We can build a working reverse-mode engine in about forty lines of Python. Each
 node on the tape stores its forward value, its parent nodes, and a small
 backward closure. Given the node's own adjoint $g$, that closure adds the
 node's contribution to each parent's adjoint: for $c=a+b$ it adds $g$ to both
-parents, while for $c=ab$ it adds $b\,g$ to $\bar a$ and $a\,g$ to $\bar b$.
+parents, while for $c=ab$ it adds $b\\,g$ to $\bar a$ and $a\\,g$ to $\bar b$.
 The function `backprop` topologically sorts the graph so that every node appears
 after its parents, seeds the output adjoint with $1$, and invokes the closures
 in reverse order. Just like `Dual`, the class maintains an `ops` counter across
@@ -1586,14 +1586,14 @@ derivative:
 | node | outgoing edges and their contributions | adjoint |
 |----|----|----|
 | $y$ | none: the seed | $\bar y=1$ |
-| $r$ | both arguments of $y=r\cdot r$: $\bar y\,r+\bar y\,r$ | $\bar r=-8$ |
+| $r$ | both arguments of $y=r\cdot r$: $\bar y\\,r+\bar y\\,r$ | $\bar r=-8$ |
 | $t$ | $r=t+u$: $\bar r\cdot1$ | $\bar t=-8$ |
 | $u$ | $r=t+u$ and $t=uv$: $\bar r\cdot1+\bar t\cdot v$ | $\bar u=-8+24=16$ |
 | $v$ | $t=uv$: $\bar t\cdot u$ | $\bar v=-16$ |
 
 Direct differentiation of $y=(uv+u)^2$ confirms both answers:
 $\partial y/\partial u=2(uv+u)(v+1)=2(-4)(-2)=16$ and
-$\partial y/\partial v=2(uv+u)\,u=2(-4)(2)=-16$. Notice how crucial
+$\partial y/\partial v=2(uv+u)\\,u=2(-4)(2)=-16$. Notice how crucial
 accumulation is at two places in the graph: $r$ feeds both arguments of the
 final product, and $u$ feeds both $t$ and $r$ ([Figure: The tape of $y=(uv+u)^2$ at $u=2$, $v=-3$](#fig_mdl-cal-tape-dag)).
 Overwriting instead of adding would leave $\bar r=-4$, and even with $\bar r$
@@ -1698,7 +1698,7 @@ $\mathbf h_k=\mathbf W_k\mathbf h_{k-1}$ with weight matrix $\mathbf W_k$ of
 shape $d_k\times d_{k-1}$, that rule reads
 
 $$
-\nabla_{\mathbf W_k}\ell=\bar{\mathbf h}_k\,\mathbf h_{k-1}^\top,
+\nabla_{\mathbf W_k}\ell=\bar{\mathbf h}_k\\,\mathbf h_{k-1}^\top,
 $$
 
 <p align="right">(34.5.6)</p>
@@ -1710,7 +1710,7 @@ from below. Intuitively, a weight matters in proportion to both how strongly its
 output affects the loss and how large its input activation was. What matters for
 our cost analysis is how much arithmetic this rule takes.
 
-Forming the outer product $\bar{\mathbf h}_k\,\mathbf h_{k-1}^\top$ takes
+Forming the outer product $\bar{\mathbf h}_k\\,\mathbf h_{k-1}^\top$ takes
 $d_kd_{k-1}$ multiplications, the same count as the forward matrix--vector
 product $\mathbf W_k\mathbf h_{k-1}$. Passing the adjoint down to the previous
 layer, $\bar{\mathbf h}_{k-1}^\top=\bar{\mathbf h}_k^\top\mathbf W_k$, takes
@@ -1725,7 +1725,7 @@ layer alone. That is why no framework trains neural networks in forward mode.
 
 Because we built both engines ourselves, we can measure their operation counts
 directly instead of relying on asymptotic arguments. Take
-$f(\mathbf x)=(\sum_j x_j^2)^2$ on $n=200$ inputs $x_j=0.01\,j$ for
+$f(\mathbf x)=(\sum_j x_j^2)^2$ on $n=200$ inputs $x_j=0.01\\,j$ for
 $j=1,\ldots,200$. We choose a polynomial built solely from $+$ and $\times$ so
 that `Var` can record it without adding `exp` and `log` closures (which would
 mirror the methods of `Dual`). Its gradient is
@@ -1895,7 +1895,7 @@ $\mathbf v$:
 
 $$
 \mathbf H\mathbf v
-   = \mathbf J_{\nabla \ell}\,\mathbf v
+   = \mathbf J_{\nabla \ell}\\,\mathbf v
    = \left.\frac{d}{dt}\right|_{t=0}\nabla \ell(\mathbf x + t\mathbf v).
 $$
 
@@ -1917,7 +1917,7 @@ one-hot vector $\mathbf e_J$ with $J$ drawn from $\mathbf p$). Therefore,
 $$
 \mathbf H=\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top,
 \qquad
-\mathbf H\mathbf v=\mathbf p\odot\mathbf v-\mathbf p\,(\mathbf p^\top\mathbf v),
+\mathbf H\mathbf v=\mathbf p\odot\mathbf v-\mathbf p\\,(\mathbf p^\top\mathbf v),
 $$
 
 <p align="right">(34.5.9)</p>
@@ -1977,7 +1977,7 @@ Start with the simplest possible case: a single equation in one unknown,
 $g(x,\theta)=x^2-\theta=0$, whose solution is $x^\star=\sqrt\theta$. Instead of
 differentiating the closed form, differentiate the identity
 $x^\star(\theta)^2-\theta\equiv0$ directly with respect to $\theta$. That gives
-$2x^\star\,dx^\star/d\theta-1=0$, and solving for the derivative yields
+$2x^\star\\,dx^\star/d\theta-1=0$, and solving for the derivative yields
 
 $$
 \frac{dx^\star}{d\theta}=\frac{1}{2x^\star}=\frac{1}{2\sqrt\theta},
@@ -2002,7 +2002,7 @@ $\frac{\partial\mathbf g}{\partial\mathbf x}\frac{\partial\mathbf x^\star}{\part
 
 $$
 \frac{\partial\mathbf x^\star}{\partial\boldsymbol\theta}
-   = -\Bigl(\frac{\partial\mathbf g}{\partial\mathbf x}\Bigr)^{\!-1}
+   = -\Bigl(\frac{\partial\mathbf g}{\partial\mathbf x}\Bigr)^{\\!-1}
      \frac{\partial\mathbf g}{\partial\boldsymbol\theta}.
 $$
 
@@ -2158,15 +2158,15 @@ solve at the converged solution.
        $O(t^2)$ error of the complex step?
 
 1. [code] **Hyperparameter gradient.** Ridge regression with one penalty
-   $\lambda_j>0$ per feature fits
+   $\lambda_j\gt 0$ per feature fits
 
-   $$\mathbf w^\star(\boldsymbol\lambda)=\mathop{\mathrm{argmin}}_{\mathbf w}\ \|\mathbf X\mathbf w-\mathbf y\|^2+\sum_{j=1}^d\lambda_jw_j^2$$
+   $$\mathbf w^\star(\boldsymbol\lambda)=\mathop{\mathrm{argmin}}_{\mathbf w}\ \\|\mathbf X\mathbf w-\mathbf y\\|^2+\sum_{j=1}^d\lambda_jw_j^2$$
 
    on training data $(\mathbf X,\mathbf y)$, and its validation loss on
    data $(\mathbf X_{\text{v}},\mathbf y_{\text{v}})$ is
-   $V(\boldsymbol\lambda)=\|\mathbf X_{\text{v}}\mathbf w^\star(\boldsymbol\lambda)-\mathbf y_{\text{v}}\|^2$.
+   $V(\boldsymbol\lambda)=\\|\mathbf X_{\text{v}}\mathbf w^\star(\boldsymbol\lambda)-\mathbf y_{\text{v}}\\|^2$.
     1. Show that $\mathbf w^\star$ solves
-       $\mathbf g(\mathbf w,\boldsymbol\lambda)=(\mathbf X^\top\mathbf X+\mathrm{diag}(\boldsymbol\lambda))\,\mathbf w-\mathbf X^\top\mathbf y=\mathbf 0$,
+       $\mathbf g(\mathbf w,\boldsymbol\lambda)=(\mathbf X^\top\mathbf X+\mathrm{diag}(\boldsymbol\lambda))\\,\mathbf w-\mathbf X^\top\mathbf y=\mathbf 0$,
        and use [Eq. 34.5.10](#eq_mdl-implicit-grad) to derive
        $\partial\mathbf w^\star/\partial\boldsymbol\lambda$.
     1. Show that $\nabla_{\boldsymbol\lambda}V=-\mathbf a\odot\mathbf w^\star$,
@@ -2208,7 +2208,7 @@ solve at the converged solution.
        what does that cost in memory?
 
 1. [code] **Checkpointing on the tape.** ● Let
-   $x_k=x_{k-1}-0.01\,x_{k-1}^2$ for $k=1,\ldots,T$ with $T=400$ and
+   $x_k=x_{k-1}-0.01\\,x_{k-1}^2$ for $k=1,\ldots,T$ with $T=400$ and
    $x_0=1$, and differentiate $x_T$ with respect to $x_0$. `Var` has no
    subtraction, so record each step as `x + (-0.01) * x * x`.
     1. Record the chain on the tape with plain `backprop` and count the
@@ -2224,7 +2224,7 @@ solve at the converged solution.
        $x_0,x_s,x_{2s},\ldots$, followed by a backward pass that re-records
        one segment at a time, from the last to the first, and applies (b).
        Check that the result equals the gradient of (a).
-    1. For $s\in\{1,5,10,20,100,400\}$, report the number of stored
+    1. For $s\in\\{1,5,10,20,100,400\\}$, report the number of stored
        checkpoints, the largest tape in steps, and the number of evaluations of the
        step $x\mapsto x-0.01x^2$, the first forward pass included. Confirm
        the memory $T/s+s$ of [Eq. 34.5.7](#eq_mdl-ad-checkpoint-memory), that is
@@ -2240,11 +2240,11 @@ solve at the converged solution.
    $$\mathbf z^\star=\tanh(\mathbf W\mathbf z^\star+\mathbf c),$$
 
    where $\mathbf c$ depends on the layer's input. Let the loss be
-   $\ell=\tfrac12\|\mathbf z^\star-\mathbf y\|^2$, and write
+   $\ell=\tfrac12\\|\mathbf z^\star-\mathbf y\\|^2$, and write
    $\mathbf D=\mathrm{diag}\bigl(1-(z^\star_1)^2,\ldots,1-(z^\star_d)^2\bigr)$
    for the derivative of $\tanh$ at the fixed point.
     1. Show that the map $\mathbf z\mapsto\tanh(\mathbf W\mathbf z+\mathbf c)$
-       is a contraction when $\|\mathbf W\|_2<1$, so that the fixed point
+       is a contraction when $\\|\mathbf W\\|_2\lt 1$, so that the fixed point
        exists and is unique, and that $\mathbf I-\mathbf D\mathbf W$ is
        then invertible. Use [Eq. 34.5.10](#eq_mdl-implicit-grad) to derive
        $\nabla_{\mathbf W}\ell$, and show that it equals
@@ -2253,8 +2253,8 @@ solve at the converged solution.
        $(\mathbf I-\mathbf D\mathbf W)^\top\mathbf a=\mathbf z^\star-\mathbf y$.
     1. Take $d=20$, a standard normal $\mathbf G\in\mathbb R^{d\times d}$,
        $\mathbf S=\mathbf G+\mathbf G^\top$, and
-       $\mathbf W=\rho\,\mathbf S/\|\mathbf S\|_2$ for
-       $\rho\in\{0.5,0.9,0.99\}$, and draw the entries of $\mathbf c$ and
+       $\mathbf W=\rho\\,\mathbf S/\\|\mathbf S\\|_2$ for
+       $\rho\in\\{0.5,0.9,0.99\\}$, and draw the entries of $\mathbf c$ and
        $\mathbf y$ independently from $\mathcal N(0,0.1^2)$. In NumPy,
        compute $\mathbf z^\star$ by fixed-point iteration and the gradient
        of (a) with one linear solve. Check a few of its entries against
@@ -2264,7 +2264,7 @@ solve at the converged solution.
        Implement this backward sweep by hand, one VJP per iteration. Plot
        against $K$ the error of the unrolled gradient relative to the
        gradient of (b), together with the forward error
-       $\|\mathbf z_K-\mathbf z^\star\|$. Compare the decay rate of both
+       $\\|\mathbf z_K-\mathbf z^\star\\|$. Compare the decay rate of both
        errors with the spectral radius of $\mathbf D\mathbf W$. How does
        the ratio of the two errors behave as $K$ grows, and why? How does
        the memory of each gradient scale with $K$?
@@ -2286,7 +2286,7 @@ solve at the converged solution.
     1. Derive the product
        $(a,b,c)(a',b',c')=(aa',\ ab'+ba',\ ac'+bb'+ca')$, and show that for an
        analytic $\varphi$,
-       $\varphi(a+b\varepsilon+c\varepsilon^2)=\varphi(a)+\varphi'(a)\,b\,\varepsilon+\bigl(\varphi'(a)\,c+\tfrac12\varphi''(a)\,b^2\bigr)\varepsilon^2$.
+       $\varphi(a+b\varepsilon+c\varepsilon^2)=\varphi(a)+\varphi'(a)\\,b\\,\varepsilon+\bigl(\varphi'(a)\\,c+\tfrac12\varphi''(a)\\,b^2\bigr)\varepsilon^2$.
     1. Implement `Dual2` with `__add__`, `__mul__`, `sin`, and `exp`, and
        evaluate $f(x)=\sin(x^2)+e^x$ on $(1.3,1,0)$. Show that the result is
        $(f(1.3),\ f'(1.3),\ \tfrac12f''(1.3))$, and check

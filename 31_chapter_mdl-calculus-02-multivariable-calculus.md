@@ -74,15 +74,15 @@ $\ell$ is *differentiable* at $\mathbf{w}$ if there exists a linear map
 $\Lambda$ such that
 
 $$
-\ell(\mathbf{w} + \boldsymbol{\epsilon}) = \ell(\mathbf{w}) + \Lambda(\boldsymbol{\epsilon}) + o(\|\boldsymbol{\epsilon}\|),
+\ell(\mathbf{w} + \boldsymbol{\epsilon}) = \ell(\mathbf{w}) + \Lambda(\boldsymbol{\epsilon}) + o(\\|\boldsymbol{\epsilon}\\|),
 $$
 
 <p align="right">(34.2.2)</p>
 
 <a id="eq_mdl-differentiable" name="eq_mdl-differentiable"></a>
 
-where $o(\|\boldsymbol{\epsilon}\|)$ denotes any remainder that, when divided
-by $\|\boldsymbol{\epsilon}\|$, tends to zero as
+where $o(\\|\boldsymbol{\epsilon}\\|)$ denotes any remainder that, when divided
+by $\\|\boldsymbol{\epsilon}\\|$, tends to zero as
 $\boldsymbol{\epsilon} \to \mathbf{0}$.
 
 Whenever such a linear map $\Lambda$ exists, the partial derivatives determine
@@ -102,7 +102,7 @@ We call this column vector $\nabla_{\mathbf{w}}\ell$ of partial derivatives
 the *gradient* of $\ell$. Substituting it back into
 [Eq. 34.2.2](#eq_mdl-differentiable) gives the multivariable linear approximation
 
-$$\ell(\mathbf{w} + \boldsymbol{\epsilon}) = \ell(\mathbf{w}) + \boldsymbol{\epsilon}\cdot \nabla_{\mathbf{w}} \ell(\mathbf{w}) + o(\|\boldsymbol{\epsilon}\|).$$
+$$\ell(\mathbf{w} + \boldsymbol{\epsilon}) = \ell(\mathbf{w}) + \boldsymbol{\epsilon}\cdot \nabla_{\mathbf{w}} \ell(\mathbf{w}) + o(\\|\boldsymbol{\epsilon}\\|).$$
 
 <p align="right">(34.2.3)</p>
 
@@ -144,8 +144,8 @@ neighborhood of $\mathbf{w}$ and are continuous at $\mathbf{w}$
 continuous everywhere, it is differentiable everywhere.
 
 The definition of differentiability promises only that the approximation error
-is $o(\|\boldsymbol{\epsilon}\|)$, meaning it shrinks faster than
-$\|\boldsymbol{\epsilon}\|$. How much faster is it in practice? Before
+is $o(\\|\boldsymbol{\epsilon}\\|)$, meaning it shrinks faster than
+$\\|\boldsymbol{\epsilon}\\|$. How much faster is it in practice? Before
 running the next cell, guess by what factor the error of the linear model
 shrinks when we cut the step $\boldsymbol{\epsilon} = (0.01, -0.03)$ by a
 factor of ten. The experiment below uses plain NumPy to check.
@@ -176,7 +176,7 @@ for scale in [1, 0.1, 0.01]:
           f'true {true:.8f}, gap {true - linear:.3e}')
 ```
 
-At $\|\boldsymbol{\epsilon}\| \approx 0.03$, the linear model misses the true
+At $\\|\boldsymbol{\epsilon}\\| \approx 0.03$, the linear model misses the true
 value by $1.79 \times 10^{-4}$ (only in the fourth decimal place), and each
 tenfold reduction in the step shrinks the gap by a factor of a hundred. That
 means the error is second order in the step, which is considerably tighter
@@ -189,7 +189,7 @@ So far we have used the gradient to predict small steps. It also gives the
 exact instantaneous slope along any direction, not just along the coordinate
 axes. Take any unit vector $\mathbf{u}$, substitute
 $\boldsymbol{\epsilon} = h\mathbf{u}$ into [Eq. 34.2.3](#eq_mdl-nabla_use), divide
-by $h$, and let $h \to 0$. The $o(\|h\mathbf{u}\|)$ remainder vanishes,
+by $h$, and let $h \to 0$. The $o(\\|h\mathbf{u}\\|)$ remainder vanishes,
 leaving
 
 $$
@@ -210,7 +210,7 @@ range of behavior. Along the diagonal $\mathbf{u} = (1, 1)/\sqrt{2}$, the
 slope is $(\tfrac13 + \tfrac23)/\sqrt{2} = 1/\sqrt{2} \approx 0.707$. In
 fact, this slope is the same at *every* point, because
 $f(x+t, y+t) = \log\bigl(e^t(e^x+e^y)\bigr) = f(x, y) + t$: moving a distance
-$\sqrt{2}\,t$ along the diagonal always raises $f$ by $t$. Pointing directly
+$\sqrt{2}\\,t$ along the diagonal always raises $f$ by $t$. Pointing directly
 against the gradient, along $\mathbf{u} = -(1, 2)/\sqrt{5}$, gives the slope
 $-(\tfrac13 + \tfrac43)/\sqrt{5} = -\sqrt{5}/3 \approx -0.745$. Finally,
 along $\mathbf{u} = (2, -1)/\sqrt{5}$, the slope is
@@ -232,36 +232,36 @@ gives an even cleaner proof and confirms that the direction is unique.
 **Proposition (steepest ascent and descent).** *At any point where
 $\nabla \ell \neq \mathbf{0}$, among all unit vectors $\mathbf{v}$, the
 directional derivative $\mathbf{v}\cdot\nabla \ell$ is maximized by
-$\mathbf{v} = \nabla\ell/\|\nabla\ell\|$ and minimized by
-$\mathbf{v} = -\nabla\ell/\|\nabla\ell\|$. Thus $+\nabla \ell$ is the
+$\mathbf{v} = \nabla\ell/\\|\nabla\ell\\|$ and minimized by
+$\mathbf{v} = -\nabla\ell/\\|\nabla\ell\\|$. Thus $+\nabla \ell$ is the
 direction of steepest ascent and $-\nabla \ell$ is the direction of steepest
 descent.*
 
 **Proof.** The Cauchy–Schwarz inequality
 ([Section 33.1](30_chapter_mdl-linear-algebra-01-vectors-angles-and-projections.md#sec_mdl-geometry-linear-algebraic-ops)) states that
-$|\mathbf{v}\cdot\mathbf{g}| \le \|\mathbf{v}\|\|\mathbf{g}\|$, with equality
+$|\mathbf{v}\cdot\mathbf{g}| \le \\|\mathbf{v}\\|\\|\mathbf{g}\\|$, with equality
 if and only if $\mathbf{v}$ and $\mathbf{g}$ are collinear. For a unit vector
 $\mathbf{v}$ and $\mathbf{g} = \nabla \ell$, this reads
 
 $$
--\|\nabla \ell\| \;\le\; \mathbf{v}\cdot\nabla \ell \;\le\; \|\nabla \ell\|.
+-\\|\nabla \ell\\| \\;\le\\; \mathbf{v}\cdot\nabla \ell \\;\le\\; \\|\nabla \ell\\|.
 $$
 
 Each bound is attained uniquely by a unit vector collinear with $\nabla \ell$:
-the upper bound by $\mathbf{v} = \nabla \ell/\|\nabla \ell\|$ and the lower
-bound by $\mathbf{v} = -\nabla \ell/\|\nabla \ell\|$. $\blacksquare$
+the upper bound by $\mathbf{v} = \nabla \ell/\\|\nabla \ell\\|$ and the lower
+bound by $\mathbf{v} = -\nabla \ell/\\|\nabla \ell\\|$. $\blacksquare$
 
 In our running example at $(0, \log 2)$, the steepest descent direction is
-$-(1, 2)/\sqrt{5}$, with slope $-\|\nabla f\| = -\sqrt{5}/3 \approx -0.745$,
+$-(1, 2)/\sqrt{5}$, with slope $-\\|\nabla f\\| = -\sqrt{5}/3 \approx -0.745$,
 the most negative of the three slopes we computed a moment ago. Taking a step
 along $-\nabla_{\mathbf{w}} \ell$ gives the familiar gradient-descent update
 
 $$
-\mathbf{w} \leftarrow \mathbf{w} - \eta\,\nabla_{\mathbf{w}} \ell(\mathbf{w}).
+\mathbf{w} \leftarrow \mathbf{w} - \eta\\,\nabla_{\mathbf{w}} \ell(\mathbf{w}).
 $$
 
 Notice that the update does not normalize the gradient. Its step length is
-$\eta\|\nabla\ell\|$, which naturally shrinks as the gradient gets smaller
+$\eta\\|\nabla\ell\\|$, which naturally shrinks as the gradient gets smaller
 near a minimum.
 
 It is easy to overlook that "unit" in the proposition means unit *Euclidean*
@@ -287,7 +287,7 @@ vanish.
 **Proposition (gradients are normal to level sets).** *Let $\ell$ be
 differentiable at $\mathbf{x}$. Then $\nabla \ell(\mathbf{x})$ is orthogonal
 to every direction tangent at $\mathbf{x}$ to the level set
-$\{\mathbf{x}' : \ell(\mathbf{x}') = c\}$ passing through $\mathbf{x}$.*
+$\\{\mathbf{x}' : \ell(\mathbf{x}') = c\\}$ passing through $\mathbf{x}$.*
 
 **Proof.** A vector $\mathbf{v}$ is *tangent* to the level set at $\mathbf{x}$
 if $\mathbf{v} = \boldsymbol{\gamma}'(0)$ for some differentiable curve
@@ -302,7 +302,7 @@ $\mathbf{v}\cdot\nabla \ell(\mathbf{x}) = 0$. $\blacksquare$
 
 Let us check this on our running example. The level set of $f$ passing through
 $(0, \log 2)$ is the curve $e^x + e^y = 3$. Differentiating along it gives
-$e^x\,dx + e^y\,dy = 0$, so the tangent direction at $(0, \log 2)$ is
+$e^x\\,dx + e^y\\,dy = 0$, so the tangent direction at $(0, \log 2)$ is
 $(e^y, -e^x) = (2, -1)$. Taking the dot product with the gradient confirms
 $(2, -1)\cdot(\tfrac13, \tfrac23) = 0$, the direction of zero slope we found
 earlier.
@@ -353,9 +353,9 @@ Throughout this discussion, suppose $f$ is defined on all of $\mathbb{R}^n$
 and differentiable at $\mathbf{x}_0$.
 
 If $\nabla f(\mathbf{x}_0) \neq \mathbf{0}$, we can step against it by setting
-$\boldsymbol{\epsilon} = -\eta\nabla f(\mathbf{x}_0)$ with $\eta > 0$. By
+$\boldsymbol{\epsilon} = -\eta\nabla f(\mathbf{x}_0)$ with $\eta \gt  0$. By
 [Eq. 34.2.3](#eq_mdl-nabla_use), the resulting change in $f$ is
-$-\eta\|\nabla f(\mathbf{x}_0)\|^2 + o(\eta)$, which is strictly negative for
+$-\eta\\|\nabla f(\mathbf{x}_0)\\|^2 + o(\eta)$, which is strictly negative for
 every sufficiently small $\eta$. Thus $\mathbf{x}_0$ cannot be a local
 minimum; repeating the argument with $+\eta$ shows it cannot be a local
 maximum either. Therefore, **at any local minimum or maximum,
@@ -365,11 +365,11 @@ sufficient, and the next example shows what else we need to be sure we have
 found a global extremum.
 
 Consider $\psi(x, y) = x e^{-x^2-y^2}$, a surface with a positive hill for
-$x > 0$ and a matching negative pit for $x < 0$. Its partial derivatives are
+$x \gt  0$ and a matching negative pit for $x \lt  0$. Its partial derivatives are
 
 $$
-\frac{\partial \psi}{\partial x} = (1 - 2x^2)\,e^{-x^2-y^2}, \qquad
-\frac{\partial \psi}{\partial y} = -2xy\,e^{-x^2-y^2}.
+\frac{\partial \psi}{\partial x} = (1 - 2x^2)\\,e^{-x^2-y^2}, \qquad
+\frac{\partial \psi}{\partial y} = -2xy\\,e^{-x^2-y^2}.
 $$
 
 Setting the second partial to zero forces either $x = 0$ or $y = 0$. Since
@@ -380,7 +380,7 @@ $\psi(\mp 1/\sqrt{2}, 0) = \mp e^{-1/2}/\sqrt{2} \approx \mp 0.4289$.
 
 To conclude that $(-1/\sqrt{2}, 0)$ is the *global* minimum, however, we also
 need to know that a global minimum exists at all. Outside the disc of radius
-$R = 2$, the exponential decay forces $|\psi| \le R e^{-R^2} < 0.04$, whereas
+$R = 2$, the exponential decay forces $|\psi| \le R e^{-R^2} \lt  0.04$, whereas
 inside the disc $\psi(-1/\sqrt{2}, 0) \approx -0.43$. Because $\psi$ is
 continuous, it attains its minimum on the closed disc; since that minimum is
 below $-0.04$, it cannot lie on the boundary and must be a global minimum of
@@ -409,7 +409,7 @@ $$
 
 which we collect into the *Hessian* matrix
 
-$$\mathbf{H}_f(\mathbf{x}) = \begin{bmatrix} \frac{\partial^2 f}{\partial x_1 \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial^2 f}{\partial x_n \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_n \partial x_n} \\ \end{bmatrix}.$$
+$$\mathbf{H}_f(\mathbf{x}) = \begin{bmatrix} \frac{\partial^2 f}{\partial x_1 \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\\\ \vdots & \ddots & \vdots \\\\ \frac{\partial^2 f}{\partial x_n \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_n \partial x_n} \\\\ \end{bmatrix}.$$
 
 <p align="right">(34.2.6)</p>
 
@@ -427,7 +427,7 @@ where $\delta_{ij}$ is $1$ when $i = j$ and $0$ otherwise. In matrix form,
 $$
 \begin{aligned}
 \mathbf{H}_f &= \mathrm{diag}(\mathbf{p}) - \mathbf{p}\mathbf{p}^\top, \\
-\mathbf{H}_f(0, \log 2) &= \begin{bmatrix} \tfrac13 - \tfrac19 & -\tfrac29 \\ -\tfrac29 & \tfrac23 - \tfrac49 \end{bmatrix} = \frac{2}{9}\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}.
+\mathbf{H}_f(0, \log 2) &= \begin{bmatrix} \tfrac13 - \tfrac19 & -\tfrac29 \\\\ -\tfrac29 & \tfrac23 - \tfrac49 \end{bmatrix} = \frac{2}{9}\begin{bmatrix} 1 & -1 \\\\ -1 & 1 \end{bmatrix}.
 \end{aligned}
 $$
 
@@ -484,9 +484,9 @@ $\sigma$ between $0$ and $h$ such that
 
 $$
 \begin{aligned}
-\varphi(h)-\varphi(0) &= h\,\varphi'(\tau)
+\varphi(h)-\varphi(0) &= h\\,\varphi'(\tau)
 = h\Bigl[\frac{\partial f}{\partial x_i}(\mathbf{x}+\tau\mathbf{e}_i+h\mathbf{e}_j) - \frac{\partial f}{\partial x_i}(\mathbf{x}+\tau\mathbf{e}_i)\Bigr] \\
-&= h^2\,\frac{\partial^2 f}{\partial x_j \partial x_i}(\mathbf{x}+\tau\mathbf{e}_i+\sigma\mathbf{e}_j).
+&= h^2\\,\frac{\partial^2 f}{\partial x_j \partial x_i}(\mathbf{x}+\tau\mathbf{e}_i+\sigma\mathbf{e}_j).
 \end{aligned}
 $$
 
@@ -494,7 +494,7 @@ Thus
 $\Delta_h = \frac{\partial^2 f}{\partial x_j \partial x_i}(\boldsymbol{\xi}_h)$
 at a point $\boldsymbol{\xi}_h$ inside the square with corners $\mathbf{x}$
 and $\mathbf{x} + h\mathbf{e}_i + h\mathbf{e}_j$, at distance at most
-$\sqrt{2}\,|h|$ from $\mathbf{x}$. Swapping the roles of $i$ and $j$ leaves
+$\sqrt{2}\\,|h|$ from $\mathbf{x}$. Swapping the roles of $i$ and $j$ leaves
 $\Delta_h$ unchanged and yields
 $\Delta_h = \frac{\partial^2 f}{\partial x_i \partial x_j}(\boldsymbol{\xi}'_h)$
 at another point of the same square. Letting $h \to 0$, continuity of the
@@ -518,12 +518,12 @@ origin gives
 
 $$
 f(0,0) = a, \qquad
-\nabla f (0,0) = \begin{bmatrix}b_1 \\ b_2\end{bmatrix}, \qquad
-\mathbf{H}_f (0,0) = \begin{bmatrix}2 c_{11} & c_{12} \\ c_{12} & 2c_{22}\end{bmatrix},
+\nabla f (0,0) = \begin{bmatrix}b_1 \\\\ b_2\end{bmatrix}, \qquad
+\mathbf{H}_f (0,0) = \begin{bmatrix}2 c_{11} & c_{12} \\\\ c_{12} & 2c_{22}\end{bmatrix},
 $$
 
 and assembling these pieces recovers the polynomial exactly:
-$f(\mathbf{x}) = f(\mathbf{0}) + \nabla f(\mathbf{0}) \cdot \mathbf{x} + \tfrac12\mathbf{x}^\top \mathbf{H}_f(\mathbf{0})\, \mathbf{x}$.
+$f(\mathbf{x}) = f(\mathbf{0}) + \nabla f(\mathbf{0}) \cdot \mathbf{x} + \tfrac12\mathbf{x}^\top \mathbf{H}_f(\mathbf{0})\\, \mathbf{x}$.
 The factor of $\tfrac12$ simply cancels the factor of $2$ produced when we
 differentiate a square.
 
@@ -534,10 +534,10 @@ $\mathbf{x}$. Write the displacement as
 $\boldsymbol{\delta} = \mathbf{x} - \mathbf{x}_0$, and consider the
 single-variable slice $\varphi(t) = f(\mathbf{x}_0 + t\boldsymbol{\delta})$.
 By the linear model [Eq. 34.2.3](#eq_mdl-nabla_use), its first derivative is
-$\varphi'(t) = \sum_i \frac{\partial f}{\partial x_i}(\mathbf{x}_0 + t\boldsymbol{\delta})\,\delta_i$.
+$\varphi'(t) = \sum_i \frac{\partial f}{\partial x_i}(\mathbf{x}_0 + t\boldsymbol{\delta})\\,\delta_i$.
 Because each partial derivative in this sum is itself differentiable, applying
 the same step once more gives the second derivative:
-$\varphi''(t) = \sum_{i,j} \delta_j\frac{\partial^2 f}{\partial x_j\partial x_i}(\mathbf{x}_0 + t\boldsymbol{\delta})\,\delta_i = \boldsymbol{\delta}^\top \mathbf{H}_f(\mathbf{x}_0 + t\boldsymbol{\delta})\,\boldsymbol{\delta}$.
+$\varphi''(t) = \sum_{i,j} \delta_j\frac{\partial^2 f}{\partial x_j\partial x_i}(\mathbf{x}_0 + t\boldsymbol{\delta})\\,\delta_i = \boldsymbol{\delta}^\top \mathbf{H}_f(\mathbf{x}_0 + t\boldsymbol{\delta})\\,\boldsymbol{\delta}$.
 
 Now apply the one-variable Taylor theorem with Lagrange remainder
 ([The Taylor Polynomial](31_chapter_mdl-calculus-01-single-variable-calculus.md#subsec_mdl-taylor-series)) of degree one to $\varphi$ between $0$ and $1$: there
@@ -546,7 +546,7 @@ $\varphi(1) = \varphi(0) + \varphi'(0) + \tfrac12\varphi''(\tau)$. Translating
 back to $f$ gives
 
 $$
-f(\mathbf{x}) = f(\mathbf{x}_0) + \nabla f(\mathbf{x}_0)\cdot\boldsymbol{\delta} + \tfrac{1}{2}\boldsymbol{\delta}^\top \mathbf{H}_f(\boldsymbol{\xi})\,\boldsymbol{\delta}, \qquad \boldsymbol{\xi} = \mathbf{x}_0 + \tau\boldsymbol{\delta}.
+f(\mathbf{x}) = f(\mathbf{x}_0) + \nabla f(\mathbf{x}_0)\cdot\boldsymbol{\delta} + \tfrac{1}{2}\boldsymbol{\delta}^\top \mathbf{H}_f(\boldsymbol{\xi})\\,\boldsymbol{\delta}, \qquad \boldsymbol{\xi} = \mathbf{x}_0 + \tau\boldsymbol{\delta}.
 $$
 
 This identity is exact, at the cost of evaluating the Hessian at an unknown
@@ -554,13 +554,13 @@ intermediate point $\boldsymbol{\xi}$ on the segment rather than at
 $\mathbf{x}_0$. Because the second partials are continuous, replacing
 $\mathbf{H}_f(\boldsymbol{\xi})$ by $\mathbf{H}_f(\mathbf{x}_0)$ changes the
 quadratic term by at most
-$\tfrac12\|\mathbf{H}_f(\boldsymbol{\xi}) - \mathbf{H}_f(\mathbf{x}_0)\|\,\|\boldsymbol{\delta}\|^2 = o(\|\boldsymbol{\delta}\|^2)$.
+$\tfrac12\\|\mathbf{H}_f(\boldsymbol{\xi}) - \mathbf{H}_f(\mathbf{x}_0)\\|\\,\\|\boldsymbol{\delta}\\|^2 = o(\\|\boldsymbol{\delta}\\|^2)$.
 That yields the *second-order Taylor approximation*:
 
 $$
 \begin{aligned}
 f(\mathbf{x}) &= f(\mathbf{x}_0) + \nabla f (\mathbf{x}_0) \cdot (\mathbf{x}-\mathbf{x}_0) \\
-&\quad + \frac{1}{2}(\mathbf{x}-\mathbf{x}_0)^\top \mathbf{H}_f (\mathbf{x}_0) (\mathbf{x}-\mathbf{x}_0) + o(\|\mathbf{x}-\mathbf{x}_0\|^2).
+&\quad + \frac{1}{2}(\mathbf{x}-\mathbf{x}_0)^\top \mathbf{H}_f (\mathbf{x}_0) (\mathbf{x}-\mathbf{x}_0) + o(\\|\mathbf{x}-\mathbf{x}_0\\|^2).
 \end{aligned}
 $$
 
@@ -653,7 +653,7 @@ and jumping directly to *its* minimum at each step is Newton's method, which
 At a critical point $\mathbf{x}_0$, the linear term in
 [Eq. 34.2.9](#eq_mdl-second_taylor) disappears. Near $\mathbf{x}_0$, the function
 therefore behaves like its quadratic term up to an error of
-$o(\|\mathbf{x} - \mathbf{x}_0\|^2)$, so whether $f$ rises or falls as we
+$o(\\|\mathbf{x} - \mathbf{x}_0\\|^2)$, so whether $f$ rises or falls as we
 move away in a direction $\mathbf{v}$ is governed by the sign of
 $\mathbf{v}^\top\mathbf{H}\mathbf{v}$, provided that curvature is nonzero.
 
@@ -664,7 +664,7 @@ eigenvectors $\mathbf{q}_i$ with real eigenvalues $\lambda_i$. Expanded in
 this basis, the quadratic form becomes a simple weighted sum of squares:
 
 $$
-\mathbf{v}^\top \mathbf{H}\mathbf{v} = \sum_{i=1}^n \lambda_i \,(\mathbf{q}_i^\top \mathbf{v})^2.
+\mathbf{v}^\top \mathbf{H}\mathbf{v} = \sum_{i=1}^n \lambda_i \\,(\mathbf{q}_i^\top \mathbf{v})^2.
 $$
 
 <p align="right">(34.2.10)</p>
@@ -672,8 +672,8 @@ $$
 <a id="eq_mdl-quadform-eig" name="eq_mdl-quadform-eig"></a>
 
 From this formula we can read the local geometry at a glance. If every
-$\lambda_i > 0$, the curvature is strictly positive in every direction and is
-at least $\lambda_{\min}\|\mathbf{v}\|^2$. If the eigenvalues have mixed
+$\lambda_i \gt  0$, the curvature is strictly positive in every direction and is
+at least $\lambda_{\min}\\|\mathbf{v}\\|^2$. If the eigenvalues have mixed
 signs, the surface bends upward along some eigenvectors and downward along
 others.
 
@@ -683,7 +683,7 @@ $\mathbf{H} = \mathbf{H}_f(\mathbf{x}_0)$.*
 
 1. *If $\mathbf{x}_0$ is a local minimum, then $\mathbf{H} \succeq 0$ (all
    eigenvalues are $\ge 0$).*
-2. *If $\mathbf{H} \succ 0$ (all eigenvalues are $> 0$), then $\mathbf{x}_0$
+2. *If $\mathbf{H} \succ 0$ (all eigenvalues are $\gt  0$), then $\mathbf{x}_0$
    is a strict local minimum.*
 3. *If $\mathbf{H}$ has eigenvalues of both signs, then $\mathbf{x}_0$ is
    neither a local minimum nor a local maximum, regardless of any zero
@@ -693,11 +693,11 @@ $\mathbf{H} = \mathbf{H}_f(\mathbf{x}_0)$.*
 $-f$. When $\mathbf{H}$ is singular and semidefinite, neither case 2 nor case
 3 applies, and the second-derivative test is inconclusive.*
 
-**Proof.** (1) Suppose instead that $\mathbf{v}^\top\mathbf{H}\mathbf{v} < 0$
+**Proof.** (1) Suppose instead that $\mathbf{v}^\top\mathbf{H}\mathbf{v} \lt  0$
 for some direction $\mathbf{v}$. The one-variable slice
 $\varphi(t) = f(\mathbf{x}_0 + t\mathbf{v})$ has
 $\varphi'(0) = \nabla f(\mathbf{x}_0)\cdot\mathbf{v} = 0$ and
-$\varphi''(0) = \mathbf{v}^\top\mathbf{H}\mathbf{v} < 0$. By the
+$\varphi''(0) = \mathbf{v}^\top\mathbf{H}\mathbf{v} \lt  0$. By the
 single-variable second-derivative test, $\varphi$ has a strict local maximum
 at $t = 0$, so $f$ takes values strictly below $f(\mathbf{x}_0)$ arbitrarily
 close to $\mathbf{x}_0$, contradicting the assumption that $\mathbf{x}_0$ is a
@@ -711,18 +711,18 @@ for some $\boldsymbol{\xi}$ on the segment from $\mathbf{x}_0$ to
 $\mathbf{x}_0 + \boldsymbol{\delta}$. Split the Hessian as
 $\mathbf{H}_f(\boldsymbol{\xi}) = \mathbf{H} + \bigl(\mathbf{H}_f(\boldsymbol{\xi}) - \mathbf{H}\bigr)$.
 By [Eq. 34.2.10](#eq_mdl-quadform-eig), the leading term satisfies
-$\boldsymbol{\delta}^\top\mathbf{H}\boldsymbol{\delta} \ge \lambda_{\min}\|\boldsymbol{\delta}\|^2$.
+$\boldsymbol{\delta}^\top\mathbf{H}\boldsymbol{\delta} \ge \lambda_{\min}\\|\boldsymbol{\delta}\\|^2$.
 By continuity of the second partials,
-$\|\mathbf{H}_f(\boldsymbol{\xi}) - \mathbf{H}\| \le \tfrac12\lambda_{\min}$
+$\\|\mathbf{H}_f(\boldsymbol{\xi}) - \mathbf{H}\\| \le \tfrac12\lambda_{\min}$
 for all sufficiently small $\boldsymbol{\delta}$. Combining the two bounds
 gives
-$f(\mathbf{x}_0 + \boldsymbol{\delta}) - f(\mathbf{x}_0) \ge \tfrac12\bigl(\lambda_{\min} - \tfrac12\lambda_{\min}\bigr)\|\boldsymbol{\delta}\|^2 = \tfrac14\lambda_{\min}\|\boldsymbol{\delta}\|^2 > 0$
+$f(\mathbf{x}_0 + \boldsymbol{\delta}) - f(\mathbf{x}_0) \ge \tfrac12\bigl(\lambda_{\min} - \tfrac12\lambda_{\min}\bigr)\\|\boldsymbol{\delta}\\|^2 = \tfrac14\lambda_{\min}\\|\boldsymbol{\delta}\\|^2 \gt  0$
 for every sufficiently small $\boldsymbol{\delta} \neq \mathbf{0}$.
 
-(3) Along an eigenvector with $\lambda > 0$, the slice $\varphi$ satisfies
-$\varphi'(0) = 0$ and $\varphi''(0) = \lambda > 0$, so $f$ takes strictly
+(3) Along an eigenvector with $\lambda \gt  0$, the slice $\varphi$ satisfies
+$\varphi'(0) = 0$ and $\varphi''(0) = \lambda \gt  0$, so $f$ takes strictly
 larger values than $f(\mathbf{x}_0)$ arbitrarily close to $\mathbf{x}_0$. Along
-an eigenvector with $\lambda < 0$, it takes strictly smaller values.
+an eigenvector with $\lambda \lt  0$, it takes strictly smaller values.
 $\blacksquare$
 
 Of the three statements, the second is the one to remember, and the only one
@@ -745,7 +745,7 @@ of $\psi$ at $(-1/\sqrt{2}, 0)$, which equals
 $e^{-1/2}\mathrm{diag}(2\sqrt{2}, \sqrt{2})$, while panel (b) shows its
 negative at $(+1/\sqrt{2}, 0)$. Panel (c) shows the origin of
 $x^4 + y^4 - 4xy$, whose Hessian is
-$\left(\begin{smallmatrix} 0 & -4 \\ -4 & 0 \end{smallmatrix}\right)$. Panel
+$\left(\begin{smallmatrix} 0 & -4 \\\\ -4 & 0 \end{smallmatrix}\right)$. Panel
 (d) reuses the log-sum-exp Hessian [Eq. 34.2.7](#eq_mdl-lse-hessian) purely as an
 example matrix: log-sum-exp itself has no critical point, because its
 gradient, the softmax, never vanishes.
@@ -842,7 +842,7 @@ level sets, without any second derivatives at all.
 
 Suppose $f$ and $g$ are differentiable. At a feasible point, the admissible
 infinitesimal moves are the directions $\mathbf{v}$ tangent to the constraint
-surface $\{g = c\}$. At a constrained local minimizer $\mathbf{x}^\star$, no
+surface $\\{g = c\\}$. At a constrained local minimizer $\mathbf{x}^\star$, no
 admissible move can decrease $f$ to first order, so
 $\mathbf{v}\cdot\nabla f(\mathbf{x}^\star) \ge 0$ for every tangent direction
 $\mathbf{v}$. Because $-\mathbf{v}$ is tangent as well, we must have equality:
@@ -851,13 +851,13 @@ level-set proposition, $\nabla g(\mathbf{x}^\star)$ is also orthogonal to
 every tangent direction, which forces the two gradients to align.
 
 **Proposition (Lagrange condition).** *Let $\mathbf{x}^\star$ be a local
-minimizer of $f$ on $\{\mathbf{x} : g(\mathbf{x}) = c\}$. Assume that $f$ is
+minimizer of $f$ on $\\{\mathbf{x} : g(\mathbf{x}) = c\\}$. Assume that $f$ is
 differentiable at $\mathbf{x}^\star$, that $g$ is continuously differentiable
 near $\mathbf{x}^\star$, and that $\nabla g(\mathbf{x}^\star) \neq \mathbf{0}$.
 Then there exists a scalar $\mu$, called the Lagrange multiplier, such that*
 
 $$
-\nabla f(\mathbf{x}^\star) = \mu\,\nabla g(\mathbf{x}^\star).
+\nabla f(\mathbf{x}^\star) = \mu\\,\nabla g(\mathbf{x}^\star).
 $$
 
 <p align="right">(34.2.11)</p>
@@ -865,11 +865,11 @@ $$
 <a id="eq_mdl-lagrange-condition" name="eq_mdl-lagrange-condition"></a>
 
 **Proof.** The proof relies on one geometric fact about the constraint set.
-Under the last two hypotheses, $\{g = c\}$ is a smooth surface near
+Under the last two hypotheses, $\\{g = c\\}$ is a smooth surface near
 $\mathbf{x}^\star$, and every vector $\mathbf{v}$ satisfying
 $\nabla g(\mathbf{x}^\star)\cdot\mathbf{v} = 0$ is the velocity
 $\boldsymbol{\gamma}'(0)$ of a differentiable curve $\boldsymbol{\gamma}$
-lying in $\{g = c\}$ with $\boldsymbol{\gamma}(0) = \mathbf{x}^\star$
+lying in $\\{g = c\\}$ with $\boldsymbol{\gamma}(0) = \mathbf{x}^\star$
 (Rudin, 1976). Along such a curve, the one-variable function
 $t \mapsto f(\boldsymbol{\gamma}(t))$ has a local minimum at $t = 0$, so its
 derivative there must vanish. Just as in the level-set proof, that derivative
@@ -899,7 +899,7 @@ candidates $(1, 1)$ and $(-1, -1)$, both with $f = 2$. Because
 $f = x^2 + 1/x^2$ grows without bound as $x \to 0$ or $|x| \to \infty$ on
 each branch, a global minimum must exist, so these two points are indeed the
 closest ones. At $(1, 1)$, the circle $x^2 + y^2 = 2$ kisses the hyperbola
-tangently, and $\nabla f = (2, 2) = 2\,\nabla g$
+tangently, and $\nabla f = (2, 2) = 2\\,\nabla g$
 ([Figure: The closest point of $xy = 1$ to the origin](#fig_mdl-lagrange-tangency)).
 
 ![The closest point of $xy = 1$ to the origin. At $(1, 1)$ the circle $x^2+y^2=2$ is tangent to the hyperbola and $\nabla f = (2,2) = 2\nabla g$, so $\mu = 2$; the mirror solution $(-1,-1)$ is off the frame. At a feasible point that is not optimal the two gradients point in different directions, and $\nabla f$ keeps a component along the constraint.](img/mdl-cal-lagrange-tangency.svg)
@@ -977,13 +977,13 @@ $\nabla f = \mathbf{0}$ with the Lagrange condition $\nabla f = \mu\nabla g$.
     1. The function $f(x, y) = (x - y^2)(x - 2y^2)$ also has Hessian
        $\mathrm{diag}(2, 0)$ at the origin. Show that its restriction
        to every line through the origin has a strict local minimum there.
-       Sketch the region of the plane where $f < 0$, and show that the origin
+       Sketch the region of the plane where $f \lt  0$, and show that the origin
        is nevertheless not a local minimum of $f$. What does this imply for
        testing a critical point by probing the loss along a few directions?
     1. The *monkey saddle* $f(x, y) = x^3 - 3xy^2$ has a critical point at
        the origin. Compute its Hessian there, write $f$ in polar coordinates,
        and find the directions along which $f$ decreases. How does
-       $\|\nabla f\|$ scale with the distance to the origin, compared with the
+       $\\|\nabla f\\|$ scale with the distance to the origin, compared with the
        saddle $x^2 - y^2$? What does this imply for gradient descent started
        near each of the two saddles?
 
@@ -996,7 +996,7 @@ $\nabla f = \mathbf{0}$ with the Lagrange condition $\nabla f = \mu\nabla g$.
     1. For $n = 2$, show that $s = (a_{11} + a_{22})/2$,
        $d = (a_{11} - a_{22})/2$, and $a_{12}$ are independent standard normal
        variables, and that $\mathbf{A} \succ 0$ exactly when
-       $s > \sqrt{d^2 + a_{12}^2}$. Use the rotational symmetry of the
+       $s \gt  \sqrt{d^2 + a_{12}^2}$. Use the rotational symmetry of the
        standard normal distribution in three dimensions to compute
        $P(\mathbf{A} \succ 0)$ exactly, and compare it with $2^{-2}$.
     1. Estimate $P(\mathbf{A} \succ 0)$ by Monte Carlo for
@@ -1019,14 +1019,14 @@ $\nabla f = \mathbf{0}$ with the Lagrange condition $\nabla f = \mu\nabla g$.
 
 1. [extended] **Saddles of a linear network.** ●● Let $\mathbf{A}$ be a
    symmetric $n \times n$ matrix with eigenvalues
-   $\lambda_1 > \lambda_2 > \cdots > \lambda_n > 0$ and orthonormal
+   $\lambda_1 \gt  \lambda_2 \gt  \cdots \gt  \lambda_n \gt  0$ and orthonormal
    eigenvectors $\mathbf{q}_1, \ldots, \mathbf{q}_n$. A linear network with
    one hidden unit, input weights $\mathbf{v}$, and output weights
    $\mathbf{u}$ maps $\mathbf{x}$ to $\mathbf{u}\mathbf{v}^\top\mathbf{x}$.
    Trained on whitened inputs ($\mathbb{E}[\mathbf{x}\mathbf{x}^\top] = \mathbf{I}$)
    with targets $\mathbf{A}\mathbf{x}$, half its expected squared error is
 
-   $$\ell(\mathbf{u}, \mathbf{v}) = \tfrac12 \|\mathbf{A} - \mathbf{u}\mathbf{v}^\top\|_F^2.$$
+   $$\ell(\mathbf{u}, \mathbf{v}) = \tfrac12 \\|\mathbf{A} - \mathbf{u}\mathbf{v}^\top\\|_F^2.$$
 
    Baldi & Hornik (1989) showed that the local minima of such linear
    networks are global. This problem derives the complete set of critical
@@ -1040,7 +1040,7 @@ $\nabla f = \mathbf{0}$ with the Lagrange condition $\nabla f = \mu\nabla g$.
        $\mathbf{v} = (\lambda_i / \alpha)\mathbf{q}_i$ with $\alpha \neq 0$,
        and compute $\ell$ at each of them.
     1. Compute the eigenvalues of the $2n \times 2n$ Hessian at the balanced
-       point $\mathbf{u} = \mathbf{v} = \sqrt{\lambda_i}\,\mathbf{q}_i$ and at
+       point $\mathbf{u} = \mathbf{v} = \sqrt{\lambda_i}\\,\mathbf{q}_i$ and at
        the origin. (In the eigenvector basis, the Hessian splits into
        $2 \times 2$ blocks, one for each pair of coordinates along
        $\mathbf{q}_j$ in $\mathbf{u}$ and in $\mathbf{v}$.) How many
@@ -1067,21 +1067,21 @@ $\nabla f = \mathbf{0}$ with the Lagrange condition $\nabla f = \mu\nabla g$.
 1. <a id="ex_mdl-multivariable-calculus-rayleigh" name="ex_mdl-multivariable-calculus-rayleigh"></a>**Lagrange multipliers and the Rayleigh quotient.** Let $\mathbf{A}$ be a
    symmetric $n \times n$ matrix. Maximize $f(\mathbf{x}) =
    \mathbf{x}^\top\mathbf{A}\mathbf{x}$ subject to $g(\mathbf{x}) =
-   \|\mathbf{x}\|^2 = 1$.
+   \\|\mathbf{x}\\|^2 = 1$.
     1. Write the Lagrange condition and show that it reads
        $\mathbf{A}\mathbf{x} = \mu\mathbf{x}$: every constrained critical point
        is a unit eigenvector, and its multiplier is the eigenvalue.
     1. Show that $f(\mathbf{x}) = \mu$ at every constrained critical point.
        Why does a constrained maximum exist? Conclude that the maximum is
        $\lambda_{\max}(\mathbf{A})$ and the minimum $\lambda_{\min}(\mathbf{A})$.
-    1. For $\mathbf{A} = \left(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\right)$
+    1. For $\mathbf{A} = \left(\begin{smallmatrix} 2 & 1 \\\\ 1 & 2 \end{smallmatrix}\right)$
        find the maximizers and minimizers and their values, and check at a
        maximizer that the level set of $f$ through it is tangent to the unit
        circle.
     1. Which hypothesis of the Lagrange proposition does
-       $g(\mathbf{x}) = \|\mathbf{x}\|^2$ satisfy at every point of the unit
+       $g(\mathbf{x}) = \\|\mathbf{x}\\|^2$ satisfy at every point of the unit
        sphere? Now minimize the linear function $\mathbf{c}^\top\mathbf{x}$,
-       $\mathbf{c} \neq \mathbf{0}$, subject to $\|\mathbf{x}\|^2 = 0$. What is
+       $\mathbf{c} \neq \mathbf{0}$, subject to $\\|\mathbf{x}\\|^2 = 0$. What is
        the minimizer, and why does no multiplier $\mu$ satisfy
        $\nabla f = \mu\nabla g$ there?
 
@@ -1173,7 +1173,7 @@ $v + \epsilon\frac{\partial v}{\partial a}$. Substituting both shifts into the
 first-order linear approximation ([Differentiability and the Gradient](#subsec_mdl-gradient)) of $f$ yields
 
 $$
-f\!\left(u + \epsilon\tfrac{\partial u}{\partial a},\, v + \epsilon\tfrac{\partial v}{\partial a}\right)
+f\\!\left(u + \epsilon\tfrac{\partial u}{\partial a},\\, v + \epsilon\tfrac{\partial v}{\partial a}\right)
 \approx f(u, v) + \epsilon\left[\frac{\partial f}{\partial u}\frac{\partial u}{\partial a} + \frac{\partial f}{\partial v}\frac{\partial v}{\partial a}\right].
 $$
 
@@ -1215,7 +1215,7 @@ all other parents held fixed. Then the total derivative of an output $f$ with
 respect to an input $x$ is
 
 $$
-\frac{\mathrm{d} f}{\mathrm{d} x} = \sum_{\text{directed paths } x \to \cdots \to f} \;\; \prod_{\text{edges on the path}} (\text{edge derivative}).
+\frac{\mathrm{d} f}{\mathrm{d} x} = \sum_{\text{directed paths } x \to \cdots \to f} \\;\\; \prod_{\text{edges on the path}} (\text{edge derivative}).
 $$
 
 <p align="right">(34.3.2)</p>
@@ -1316,7 +1316,7 @@ from the input $w$ forward through the graph gives
 $$
 \begin{aligned}
 \frac{\mathrm{d} f}{\mathrm{d} w} &= \frac{\partial f}{\partial u}\Bigl(\frac{\partial u}{\partial a}\frac{\partial a}{\partial w} + \frac{\partial u}{\partial b}\frac{\partial b}{\partial w}\Bigr) + \frac{\partial f}{\partial v}\Bigl(\frac{\partial v}{\partial a}\frac{\partial a}{\partial w} + \frac{\partial v}{\partial b}\frac{\partial b}{\partial w}\Bigr) \\
-&= 328\,(20\cdot 2 + 20 \cdot 6) + 328\,(-16 \cdot 2 + 16 \cdot 6) \\
+&= 328\\,(20\cdot 2 + 20 \cdot 6) + 328\\,(-16 \cdot 2 + 16 \cdot 6) \\
 &= 328 \cdot 224 = 73472.
 \end{aligned}
 $$
@@ -1370,7 +1370,7 @@ recursion:
 
 $$
 \bar{f} = 1, \qquad
-\bar{n} = \sum_{\text{children } c \text{ of } n} \bar{c}\,\frac{\partial c}{\partial n}.
+\bar{n} = \sum_{\text{children } c \text{ of } n} \bar{c}\\,\frac{\partial c}{\partial n}.
 $$
 
 <p align="right">(34.3.4)</p>
@@ -1515,7 +1515,7 @@ respect to many parameters is always done backward.
        Veit et al. (2016) found that almost all of the
        gradient flows along the paths through $5$ to $17$ blocks. What
        fraction of all paths are these? Now assume that
-       $g_l'(x_l) = c > 0$ for every block. Which value of $c$ makes the
+       $g_l'(x_l) = c \gt  0$ for every block. Which value of $c$ makes the
        paths through about $11$ blocks contribute the most to
        $\partial x_m / \partial x_0$, and what share of the derivative do the
        paths through $5$ to $17$ blocks then carry?

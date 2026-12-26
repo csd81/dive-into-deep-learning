@@ -29,7 +29,7 @@ Five comparisons of the point masses $\delta_0$ and $\delta_d$. The MMD row uses
 
 | comparison | $d = 0.01$ | $d = 1$ | $d = 100$ |
 |:----|----:|----:|----:|
-| KL divergence $D_{\textrm{KL}}(P\|Q)$ | $\infty$ | $\infty$ | $\infty$ |
+| KL divergence $D_{\textrm{KL}}(P\\|Q)$ | $\infty$ | $\infty$ | $\infty$ |
 | Jensen--Shannon divergence | $\log 2$ | $\log 2$ | $\log 2$ |
 | total variation distance | $1$ | $1$ | $1$ |
 | maximum mean discrepancy $\textrm{MMD}^2$ | $0.0001$ | $0.79$ | $2.00$ |
@@ -85,7 +85,7 @@ from scipy import integrate, optimize
 
 We can check every entry of [Table: Five comparisons of the point masses $\delta_0$ and $\delta_d$](#tab_mdl-point-mass-table) directly in code.
 The next cell represents $\delta_0$ and $\delta_d$ as the probability vectors
-$(1, 0)$ and $(0, 1)$ on the two-point support $\{0, d\}$ and evaluates each
+$(1, 0)$ and $(0, 1)$ on the two-point support $\\{0, d\\}$ and evaluates each
 comparison from its definition. Three of these definitions follow in this
 section and the other two in the next.
 
@@ -131,18 +131,18 @@ D(P, Q) \geq 0, \qquad D(P, Q) = 0 \quad \textrm{if and only if} \quad P = Q.
 $$
 
 Nothing else is required. A **metric**, like the Euclidean distance
-$\|\mathbf{x} - \mathbf{y}\|$ between two vectors
+$\\|\mathbf{x} - \mathbf{y}\\|$ between two vectors
 ([Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra)), must additionally be symmetric,
 $D(P, Q) = D(Q, P)$, and obey the triangle inequality,
 $D(P, R) \leq D(P, Q) + D(Q, R)$. KL divergence is a divergence: Gibbs'
 inequality ([Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory)) guarantees that
-$D_{\textrm{KL}}(P\|Q) \geq 0$, with equality only when $P = Q$. It fails both
+$D_{\textrm{KL}}(P\\|Q) \geq 0$, with equality only when $P = Q$. It fails both
 metric axioms, however, and a pair of univariate Gaussians shows both failures
 immediately. As we computed in that section, the KL divergence between two
 Gaussians is
 
 $$
-D_{\textrm{KL}}\big(\mathcal{N}(\mu_1, \sigma_1^2) \,\big\|\, \mathcal{N}(\mu_2, \sigma_2^2)\big)
+D_{\textrm{KL}}\big(\mathcal{N}(\mu_1, \sigma_1^2) \\,\big\\|\\, \mathcal{N}(\mu_2, \sigma_2^2)\big)
 = \log\frac{\sigma_2}{\sigma_1} + \frac{\sigma_1^2 + (\mu_1 - \mu_2)^2}{2\sigma_2^2} - \frac{1}{2}.
 $$
 
@@ -151,12 +151,12 @@ $$
 <a id="eq_mdl-dd-gaussian-kl" name="eq_mdl-dd-gaussian-kl"></a>
 
 For $P = \mathcal{N}(0, 1)$ and $Q = \mathcal{N}(0, 4)$, this formula gives
-$D_{\textrm{KL}}(P\|Q) \approx 0.318$ nats in one direction and
-$D_{\textrm{KL}}(Q\|P) \approx 0.807$ nats in the other, so KL is not
+$D_{\textrm{KL}}(P\\|Q) \approx 0.318$ nats in one direction and
+$D_{\textrm{KL}}(Q\\|P) \approx 0.807$ nats in the other, so KL is not
 symmetric. The triangle inequality fails for a different reason. Take three
 unit-variance Gaussians centered at $0$, $1$, and $2$: the formula gives
 $D_{\textrm{KL}} = \tfrac{1}{2}$ for each adjacent pair, yet $2$ for the outer
-pair, and $2 > \tfrac{1}{2} + \tfrac{1}{2}$. Because KL grows like the *square*
+pair, and $2 \gt  \tfrac{1}{2} + \tfrac{1}{2}$. Because KL grows like the *square*
 of the distance between the means, it behaves like a squared Euclidean distance
 rather than a true length.
 
@@ -177,8 +177,8 @@ First, rewrite KL as an expectation under $Q$ of a function of the density
 ratio $u(x) = p(x)/q(x)$:
 
 $$
-D_{\textrm{KL}}(P\|Q) = \sum_x p(x) \log\frac{p(x)}{q(x)}
-= \sum_x q(x)\, \frac{p(x)}{q(x)} \log\frac{p(x)}{q(x)}
+D_{\textrm{KL}}(P\\|Q) = \sum_x p(x) \log\frac{p(x)}{q(x)}
+= \sum_x q(x)\\, \frac{p(x)}{q(x)} \log\frac{p(x)}{q(x)}
 = \mathbb{E}_{x \sim Q}\big[u(x) \log u(x)\big].
 $$
 
@@ -190,7 +190,7 @@ $0.6$, and $\tfrac13$, weighted by $0.2$, $0.5$, and $0.3$:
 
 $$
 \begin{aligned}
-0.2\,(3 \log 3) &+ 0.5\,(0.6 \log 0.6) + 0.3\,\big(\tfrac13 \log \tfrac13\big) \\
+0.2\\,(3 \log 3) &+ 0.5\\,(0.6 \log 0.6) + 0.3\\,\big(\tfrac13 \log \tfrac13\big) \\
 &= 0.659 - 0.153 - 0.110 = 0.396 \textrm{ nats},
 \end{aligned}
 $$
@@ -209,7 +209,7 @@ $P \ll Q$, so that an expectation under $Q$ sees all of $P$. The
 **f-divergence** of $P$ with respect to $Q$ is (Csiszar, 1967)
 
 $$
-D_f(P\|Q) = \mathbb{E}_{x \sim Q}\!\left[ f\!\left( \frac{p(x)}{q(x)} \right) \right].
+D_f(P\\|Q) = \mathbb{E}_{x \sim Q}\\!\left[ f\\!\left( \frac{p(x)}{q(x)} \right) \right].
 $$
 
 <p align="right">(37.3.2)</p>
@@ -226,38 +226,38 @@ the word *generator* for a network that produces samples, as in
 
 To pin down when the divergence equals zero, we need one mild refinement of
 convexity: we call $f$ *strictly convex at $1$* if some line through $(1, 0)$
-lies strictly below $f$ everywhere else, meaning $f(u) > c\,(u - 1)$ for all
+lies strictly below $f$ everywhere else, meaning $f(u) \gt  c\\,(u - 1)$ for all
 $u \neq 1$ and some slope $c$.
 
 **Proposition (non-negativity).** *For any convex $f$ with $f(1) = 0$ and
 $P \ll Q$,*
 
 $$
-D_f(P\|Q) \geq 0,
+D_f(P\\|Q) \geq 0,
 $$
 
-*and if $f$ is strictly convex at $1$, then $D_f(P\|Q) = 0$ if and only if
+*and if $f$ is strictly convex at $1$, then $D_f(P\\|Q) = 0$ if and only if
 $P = Q$.*
 
 **Proof.** Jensen's inequality ([Jensen's Inequality](32_chapter_mdl-optimization-03-convexity.md#subsec_mdl-jensen)) states that
 $\mathbb{E}[f(U)] \geq f(\mathbb{E}[U])$ for any convex $f$ and random variable
 $U$. Apply it to $U = u(x)$ with $x \sim Q$. Everything rests on a single
 identity: the density ratio averages to one under $Q$, since
-$\mathbb{E}_Q[u] = \sum_x q(x)\, p(x)/q(x) = \sum_x p(x) = 1$. Therefore
+$\mathbb{E}_Q[u] = \sum_x q(x)\\, p(x)/q(x) = \sum_x p(x) = 1$. Therefore
 
 $$
-D_f(P\|Q) = \mathbb{E}_Q[f(u)] \geq f(\mathbb{E}_Q[u]) = f(1) = 0.
+D_f(P\\|Q) = \mathbb{E}_Q[f(u)] \geq f(\mathbb{E}_Q[u]) = f(1) = 0.
 $$
 
-For the equality case, take the supporting line $c\,(u - 1)$ lying strictly
-below $f$ away from $1$. Then $D_f(P\|Q) \geq \mathbb{E}_Q[c\,(u - 1)] = 0$,
-and the gap is the expectation of $f(u) - c\,(u - 1)$, which is strictly
-positive wherever $u \neq 1$. Hence $D_f(P\|Q) = 0$ forces $u(x) = 1$ at every
-$x$ with $q(x) > 0$, meaning $P = Q$. $\blacksquare$
+For the equality case, take the supporting line $c\\,(u - 1)$ lying strictly
+below $f$ away from $1$. Then $D_f(P\\|Q) \geq \mathbb{E}_Q[c\\,(u - 1)] = 0$,
+and the gap is the expectation of $f(u) - c\\,(u - 1)$, which is strictly
+positive wherever $u \neq 1$. Hence $D_f(P\\|Q) = 0$ forces $u(x) = 1$ at every
+$x$ with $q(x) \gt  0$, meaning $P = Q$. $\blacksquare$
 
 The identity $\mathbb{E}_Q[u] = 1$ that powered this proof has a second handy
-consequence we will use repeatedly: adding any multiple $c\,(u - 1)$ to $f$
-leaves every divergence unchanged, because $\mathbb{E}_Q[c\,(u - 1)] = 0$. The
+consequence we will use repeatedly: adding any multiple $c\\,(u - 1)$ to $f$
+leaves every divergence unchanged, because $\mathbb{E}_Q[c\\,(u - 1)] = 0$. The
 functions $u \log u$ and $u \log u - u + 1$, for example, define the same KL
 divergence.
 
@@ -265,20 +265,20 @@ So far we have assumed $P \ll Q$, yet our opening point-mass example violates
 that condition. A generative model starts training in the same regime, with its
 samples and the data occupying disjoint regions, so we must extend $D_f$ to
 handle zeros in $q$. Outcomes with $p(x) = q(x) = 0$ contribute nothing. Where
-$p(x) = 0 < q(x)$, the contribution is simply $q(x)\, f(0)$, as the definition
-already says. Where $q(x) = 0 < p(x)$, the ratio blows up, so we define the
-contribution as the limit of $q\, f(p/q)$ as $q \downarrow 0$. Substituting
-$t = p/q$ rewrites this as $p\, f(t)/t$, whose limit is $p(x)\, f'(\infty)$
+$p(x) = 0 \lt  q(x)$, the contribution is simply $q(x)\\, f(0)$, as the definition
+already says. Where $q(x) = 0 \lt  p(x)$, the ratio blows up, so we define the
+contribution as the limit of $q\\, f(p/q)$ as $q \downarrow 0$. Substituting
+$t = p/q$ rewrites this as $p\\, f(t)/t$, whose limit is $p(x)\\, f'(\infty)$
 with $f'(\infty) := \lim_{t \to \infty} f(t)/t$. For a convex function $f$, the
 secant $f(t)/t$ and the derivative $f'(t)$ share the same limit at infinity,
 which explains the notation. Either $f(0)$ or $f'(\infty)$ may be $+\infty$.
 
 Now apply this rule to the point masses $\delta_0$ and $\delta_d$ for any
-$d \neq 0$. At $x = 0$ we have $q = 0 < p = 1$, and at $x = d$ we have
-$p = 0 < q = 1$, so
+$d \neq 0$. At $x = 0$ we have $q = 0 \lt  p = 1$, and at $x = d$ we have
+$p = 0 \lt  q = 1$, so
 
 $$
-D_f(\delta_0 \| \delta_d) = f(0) + f'(\infty) \qquad \textrm{for every } d \neq 0.
+D_f(\delta_0 \\| \delta_d) = f(0) + f'(\infty) \qquad \textrm{for every } d \neq 0.
 $$
 
 Notice that $d$ has vanished from the right-hand side. This tells us something
@@ -316,14 +316,14 @@ Common divergence functions. Each row gives the function $f$ of one divergence, 
 <a id="fig_mdl-f-div-generators" name="fig_mdl-f-div-generators"></a>
 
 **Reverse KL** uses $f(u) = -\log u$, because
-$\mathbb{E}_Q[-\log(p/q)] = \mathbb{E}_Q[\log(q/p)] = D_{\textrm{KL}}(Q\|P)$.
+$\mathbb{E}_Q[-\log(p/q)] = \mathbb{E}_Q[\log(q/p)] = D_{\textrm{KL}}(Q\\|P)$.
 Swapping the arguments of KL is therefore just another choice of $f$, so both
 directions sit side by side in the same table. Exercise
 [Divergence functions and argument order](#ex_mdl-divergences-distances-recover-kl-reverse-kl)a gives the general
 recipe for swapping the arguments of any f-divergence.
 
 **Total variation** uses $f(u) = \tfrac{1}{2}|u - 1|$, which simplifies to
-$\sum_x q(x)\, \tfrac12 |p(x)/q(x) - 1| = \tfrac{1}{2}\sum_x |p(x) - q(x)|$.
+$\sum_x q(x)\\, \tfrac12 |p(x)/q(x) - 1| = \tfrac{1}{2}\sum_x |p(x) - q(x)|$.
 We write it as $\textrm{TV}(P, Q)$. It is half the $\ell_1$ distance between
 the probability vectors; on our running pair,
 $\textrm{TV} = \tfrac12(0.4 + 0.2 + 0.2) = 0.4$. We will unpack what this
@@ -333,7 +333,7 @@ $f(0) + f'(\infty) = \tfrac12 + \tfrac12 = 1$, accounting for the third row of
 [Table: Five comparisons of the point masses $\delta_0$ and $\delta_d$](#tab_mdl-point-mass-table).
 
 **Pearson's $\chi^2$ divergence** uses the parabola $f(u) = (u - 1)^2$, giving
-$\chi^2(P\|Q) = \sum_x q(x)\,\big(p(x)/q(x) - 1\big)^2
+$\chi^2(P\\|Q) = \sum_x q(x)\\,\big(p(x)/q(x) - 1\big)^2
 = \sum_x (p(x) - q(x))^2 / q(x)$. On the running pair, it evaluates to
 $0.16/0.2 + 0.04/0.5 + 0.04/0.3 = 1.0133$. Notice how heavily a mismatch is
 weighted where $Q$ is small: the first outcome alone, where $q = 0.2$,
@@ -345,8 +345,8 @@ mass function $m$):
 
 $$
 \textrm{JS}(P, Q)
-= \frac{1}{2} D_{\textrm{KL}}(P \,\|\, M)
-+ \frac{1}{2} D_{\textrm{KL}}(Q \,\|\, M).
+= \frac{1}{2} D_{\textrm{KL}}(P \\,\\|\\, M)
++ \frac{1}{2} D_{\textrm{KL}}(Q \\,\\|\\, M).
 $$
 
 <p align="right">(37.3.3)</p>
@@ -357,13 +357,13 @@ Because $M$ puts mass wherever either $P$ or $Q$ does, the ratios $p/m$ and
 $q/m$ can never blow up: $p/m = 2p/(p + q) \leq 2$, so each KL term is at most
 $\log 2$. Hence JS is symmetric and bounded, $0 \leq \textrm{JS}(P, Q) \leq \log 2$,
 and it hits its ceiling $\log 2$ only when $P$ and $Q$ have disjoint supports
-(where $p/m = 2$ wherever $p > 0$). Remarkably, its square root is a true
+(where $p/m = 2$ wherever $p \gt  0$). Remarkably, its square root is a true
 metric (Endres & Schindelin, 2003). Writing [Eq. 37.3.3](#eq_mdl-js-def) in terms
 of the ratio $u$ yields the divergence function in the table (Exercise
 [Divergence functions and argument order](#ex_mdl-divergences-distances-recover-kl-reverse-kl)c), which satisfies
 $f(0) = f'(\infty) = \tfrac12 \log 2$. Their sum is $\log 2$, the second row of
 [Table: Five comparisons of the point masses $\delta_0$ and $\delta_d$](#tab_mdl-point-mass-table). Our single identity
-$D_f(\delta_0\|\delta_d) = f(0) + f'(\infty)$ has now explained all three
+$D_f(\delta_0\\|\delta_d) = f(0) + f'(\infty)$ has now explained all three
 frozen rows.
 
 The **squared Hellinger divergence** is
@@ -397,7 +397,7 @@ family to Rényi's divergence).
 
 Let us evaluate the first six rows on our running pair in both argument orders.
 KL should print $0.396$ and $0.365$ nats, matching
-[Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory), while TV and $\chi^2(P\|Q)$ should match
+[Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory), while TV and $\chi^2(P\\|Q)$ should match
 the hand calculations above.
 
 <a id="divergences-distances-f-table" name="divergences-distances-f-table"></a>
@@ -442,7 +442,7 @@ a constant factor, which is perhaps the most surprising property of the entire
 family. Nothing later in this section depends on this subsection, so you can
 skip it on a first reading.
 
-Because adding a linear term $c\,(u - 1)$ leaves every divergence unchanged,
+Because adding a linear term $c\\,(u - 1)$ leaves every divergence unchanged,
 neither the value $f(1) = 0$ nor the slope $f'(1)$ affects $D_f$. The first
 property that distinguishes one smooth divergence function from another is its
 curvature $f''(1)$. Near $u = 1$, every smooth $f$ looks like the parabola
@@ -451,13 +451,13 @@ none other than the $\chi^2$ divergence,
 $\mathbb{E}_Q[(u - 1)^2] = \sum_x (p(x) - q(x))^2/q(x)$. Let
 $r = \max_x |u(x) - 1|$ measure how far the density ratio strays from $1$.
 
-**Proposition (local quadratic).** *Let $P \ll Q$, let $0 < r < 1$, let $f$ be
+**Proposition (local quadratic).** *Let $P \ll Q$, let $0 \lt  r \lt  1$, let $f$ be
 three times differentiable on $[1 - r, 1 + r]$ with $|f'''| \leq B$ there, and
-let $|u(x) - 1| \leq r$ for every $x$ with $q(x) > 0$. Then*
+let $|u(x) - 1| \leq r$ for every $x$ with $q(x) \gt  0$. Then*
 
 $$
-\left| D_f(P\|Q) - \frac{f''(1)}{2}\, \chi^2(P\|Q) \right|
-\leq \frac{B r}{6}\, \chi^2(P\|Q).
+\left| D_f(P\\|Q) - \frac{f''(1)}{2}\\, \chi^2(P\\|Q) \right|
+\leq \frac{B r}{6}\\, \chi^2(P\\|Q).
 $$
 
 <p align="right">(37.3.5)</p>
@@ -469,21 +469,21 @@ $f(u) = f'(1)(u - 1) + \tfrac12 f''(1)(u - 1)^2 + R(u)$ with
 $|R(u)| \leq B |u - 1|^3 / 6$. Take $\mathbb{E}_Q$ term by term. The linear
 term vanishes because $\mathbb{E}_Q[u - 1] = 0$, eliminating the only
 first-order difference between one $f$ and another. The quadratic term becomes
-$\tfrac12 f''(1)\, \chi^2(P\|Q)$, and the remainder satisfies
-$\mathbb{E}_Q|R| \leq \tfrac{B}{6}\,\mathbb{E}_Q|u - 1|^3 \leq \tfrac{B r}{6}\, \mathbb{E}_Q(u - 1)^2 = \tfrac{B r}{6}\,\chi^2$.
+$\tfrac12 f''(1)\\, \chi^2(P\\|Q)$, and the remainder satisfies
+$\mathbb{E}_Q|R| \leq \tfrac{B}{6}\\,\mathbb{E}_Q|u - 1|^3 \leq \tfrac{B r}{6}\\, \mathbb{E}_Q(u - 1)^2 = \tfrac{B r}{6}\\,\chi^2$.
 $\blacksquare$
 
-In short, $D_f \approx \tfrac12 f''(1)\, \chi^2$ with a relative error
+In short, $D_f \approx \tfrac12 f''(1)\\, \chi^2$ with a relative error
 proportional to $r$: whenever $P$ is close to $Q$, all smooth f-divergences are
 scalar multiples of one another. The factors $2$, $4$, and $8$ we applied to
 KL, squared Hellinger, and JS are simply $2/f''(1)$, and the target all three
-products approximate is $\chi^2(P\|Q) = 1.013$. On our running pair they still
+products approximate is $\chi^2(P\\|Q) = 1.013$. On our running pair they still
 fall about a quarter short, which is no surprise: the largest ratio is $3$, so
-$r = 2$, outside the proposition's hypothesis $r < 1$. To watch the quadratic
+$r = 2$, outside the proposition's hypothesis $r \lt  1$. To watch the quadratic
 approximation tighten, let us slide $P$ toward $Q$ along the line segment
-$P_t = Q + t\,(P - Q)$. This scales every $u - 1$ by $t$, giving $r = 2t$. For
+$P_t = Q + t\\,(P - Q)$. This scales every $u - 1$ by $t$, giving $r = 2t$. For
 four smooth divergences, we print the ratio
-$D_f(P_t\|Q) / \big(\tfrac12 f''(1)\, \chi^2(P_t\|Q)\big)$, which should
+$D_f(P_t\\|Q) / \big(\tfrac12 f''(1)\\, \chi^2(P_t\\|Q)\big)$, which should
 converge to $1$ at a rate proportional to $t$.
 
 <a id="mdl-divergences-distances-the-local-quadratic" name="mdl-divergences-distances-the-local-quadratic"></a>
@@ -499,13 +499,13 @@ for t in (0.5, 0.1, 0.01):
                                      for name, r in zip(curvature, ratios)))
 ```
 
-At $t = 0.5$, the four divergences sit at roughly $75\%$ to $85\%$ of their
-quadratic approximations; at $t = 0.1$ they exceed $91\%$, and at $t = 0.01$
-they exceed $99\%$. Between the last two rows $t$ drops tenfold and each
+At $t = 0.5$, the four divergences sit at roughly $75\\%$ to $85\\%$ of their
+quadratic approximations; at $t = 0.1$ they exceed $91\\%$, and at $t = 0.01$
+they exceed $99\\%$. Between the last two rows $t$ drops tenfold and each
 shortfall drops nearly tenfold too, matching the linear factor $r$ in the
 proposition. The bound itself is conservative: for KL at $t = 0.1$ we have
 $r = 0.2$ and $|f'''(u)| = 1/u^2 \leq 1/0.8^2$, which allows a relative error
-of about $10\%$, whereas the actual gap is only $4\%$. The takeaway for
+of about $10\\%$, whereas the actual gap is only $4\\%$. The takeaway for
 optimization is practical: smooth f-divergences disagree meaningfully only on
 distant distributions, which is the regime early in training when the model is
 still far from the data.
@@ -513,16 +513,16 @@ still far from the data.
 Inside a parametric family, this common local quadratic is governed by the
 Fisher information matrix
 $\mathbf{I}(\boldsymbol{\theta}) = \mathbb{E}\big[\nabla_{\boldsymbol{\theta}}
-\log q_{\boldsymbol{\theta}}\, \nabla_{\boldsymbol{\theta}} \log
+\log q_{\boldsymbol{\theta}}\\, \nabla_{\boldsymbol{\theta}} \log
 q_{\boldsymbol{\theta}}^\top\big]$ of [Section 36.6](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-maximum_likelihood). For
 a small parameter step $\mathbf{h}$, the density ratio of
 $q_{\boldsymbol{\theta} + \mathbf{h}}$ to $q_{\boldsymbol{\theta}}$ expands as
 $u \approx 1 + \mathbf{h}^\top \nabla_{\boldsymbol{\theta}} \log q_{\boldsymbol{\theta}}$.
 Therefore
-$\chi^2(q_{\boldsymbol{\theta} + \mathbf{h}}\| q_{\boldsymbol{\theta}}) =
-\mathbb{E}[(u - 1)^2] \approx \mathbf{h}^\top \mathbf{I}(\boldsymbol{\theta})\,
+$\chi^2(q_{\boldsymbol{\theta} + \mathbf{h}}\\| q_{\boldsymbol{\theta}}) =
+\mathbb{E}[(u - 1)^2] \approx \mathbf{h}^\top \mathbf{I}(\boldsymbol{\theta})\\,
 \mathbf{h}$, so every smooth $D_f$ has Hessian
-$f''(1)\, \mathbf{I}(\boldsymbol{\theta})$ at $\mathbf{h} = \mathbf{0}$. The
+$f''(1)\\, \mathbf{I}(\boldsymbol{\theta})$ at $\mathbf{h} = \mathbf{0}$. The
 natural gradient of [Section 35.5](32_chapter_mdl-optimization-05-adaptive-methods.md#sec_mdl-adaptive-stochastic-methods), though
 usually motivated by KL divergence, would yield the same update under any
 smooth f-divergence. Total variation is the lone exception in our table: its
@@ -540,13 +540,13 @@ we fit a model $Q_{\boldsymbol{\theta}}$ (with density $q_{\boldsymbol{\theta}}$
 to a target $P$ that lies outside the model family, they push the model in
 opposite directions:
 
-* **Forward KL**, $D_{\textrm{KL}}(P \,\|\, Q_{\boldsymbol{\theta}}) = \mathbb{E}_P[\log(p/q_{\boldsymbol{\theta}})]$,
+* **Forward KL**, $D_{\textrm{KL}}(P \\,\\|\\, Q_{\boldsymbol{\theta}}) = \mathbb{E}_P[\log(p/q_{\boldsymbol{\theta}})]$,
   takes its expectation over the *truth*. Whenever $q_{\boldsymbol{\theta}}(x) \to 0$
-  at a point where $p(x) > 0$, the divergence blows up. Forward KL is therefore
+  at a point where $p(x) \gt  0$, the divergence blows up. Forward KL is therefore
   *zero-avoiding*, or *mode-covering*: the model must stretch to cover every
   mode of the data, that is, every region where $p$ concentrates, even if that
   forces it to spill mass across empty regions $P$ never visits.
-* **Reverse KL**, $D_{\textrm{KL}}(Q_{\boldsymbol{\theta}} \,\|\, P) = \mathbb{E}_{Q_{\boldsymbol{\theta}}}[\log(q_{\boldsymbol{\theta}}/p)]$,
+* **Reverse KL**, $D_{\textrm{KL}}(Q_{\boldsymbol{\theta}} \\,\\|\\, P) = \mathbb{E}_{Q_{\boldsymbol{\theta}}}[\log(q_{\boldsymbol{\theta}}/p)]$,
   takes its expectation over the *model*. Here the model is penalized heavily
   for placing mass where the truth has none, while any mode the model ignores
   contributes nothing to the objective. Reverse KL is therefore *zero-forcing*,
@@ -563,7 +563,7 @@ from the model and the density of the target, and it works even when the target
 density is known only up to a normalizing constant. Variational inference
 ([Section 36.7](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo)) sits in this setting: its target $P$ is a
 posterior with an intractable normalizer, so it minimizes
-$D_{\textrm{KL}}(Q_{\boldsymbol{\theta}}\|P)$ over tractable approximations
+$D_{\textrm{KL}}(Q_{\boldsymbol{\theta}}\\|P)$ over tractable approximations
 $Q_{\boldsymbol{\theta}}$.
 
 When samples and densities are available on both sides, however, the direction
@@ -581,12 +581,12 @@ needed. Because forward KL equals a constant minus $\mathbb{E}_P[\log q(X)]$,
 its minimizer is the maximum-likelihood Gaussian with $P$ replacing the
 empirical distribution, and maximum likelihood in an exponential family matches
 the expected sufficient statistics ([Maximum Likelihood as Moment Matching](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-moment-matching)):
-$\mu^* = \mathbb{E}_P[X]$ and $(\sigma^*)^2 = \textrm{Var}_P(X)$, provided the
+$\mu^\ast = \mathbb{E}_P[X]$ and $(\sigma^\ast)^2 = \textrm{Var}_P(X)$, provided the
 variance is finite. Reverse KL has no such closed-form solution, and it can
 have a separate local minimum near each mode.
 
 For the bimodal mixture
-$P = 0.7\,\mathcal{N}(-2, 0.6^2) + 0.3\,\mathcal{N}(2, 0.6^2)$, we can predict
+$P = 0.7\\,\mathcal{N}(-2, 0.6^2) + 0.3\\,\mathcal{N}(2, 0.6^2)$, we can predict
 the forward fit in advance. Its mean is $0.7(-2) + 0.3(2) = -0.8$. Its variance
 is the within-component variance plus the between-component variance, which for
 weights $w_1$, $w_2$ and means separated by $\Delta$ equals $w_1 w_2 \Delta^2$,
@@ -650,7 +650,7 @@ modes, putting substantial mass in the valley between them where $P$ has almost
 none. The first reverse fit lands at $\mu = -1.998$, $\sigma = 0.603$: it hugs
 the dominant component and leaves almost no mass on the minor one. Its reverse
 KL, $0.356$ nats, is close to $\log(1/0.7) \approx 0.357$, the cost of treating
-the $70\%$ component as if it were the entire distribution. When started near
+the $70\\%$ component as if it were the entire distribution. When started near
 the minor mode, the optimizer settles instead on $\mu = +1.995$, with reverse
 KL $1.202$ nats, close to $\log(1/0.3) \approx 1.204$. Which mode a variational
 approximation captures therefore depends on its initialization.
@@ -696,7 +696,7 @@ that $P$ and $Q$ assign to any event $A$:
 
 $$
 \textrm{TV}(P, Q) = \frac{1}{2} \sum_x \lvert p(x) - q(x) \rvert
-= \sup_{A} \,\lvert P(A) - Q(A) \rvert.
+= \sup_{A} \\,\lvert P(A) - Q(A) \rvert.
 $$
 
 <p align="right">(37.3.6)</p>
@@ -705,7 +705,7 @@ $$
 
 If $\textrm{TV}(P, Q) = 0.03$, no event whatsoever can separate the two
 distributions by more than three percentage points. The supremum is achieved by
-the event $A^\star = \{x : p(x) > q(x)\}$ of outcomes that $P$ favors over $Q$.
+the event $A^\star = \\{x : p(x) \gt  q(x)\\}$ of outcomes that $P$ favors over $Q$.
 To verify this, pick any event $A$. Then
 $P(A) - Q(A) = \sum_{x \in A} (p(x) - q(x)) \leq \sum_{x \in A^\star} (p(x) - q(x))$,
 because switching from $A$ to $A^\star$ only adds non-negative terms and drops
@@ -720,7 +720,7 @@ also a true metric: both forms are manifestly symmetric, and the triangle
 inequality follows directly from the $\ell_1$ formula (Exercise
 [Metrics among divergences](#ex_mdl-divergences-distances-prove-that-total-variation)a).
 
-![Two equal-variance densities and the regions where they disagree. The lobe where $p > q$ and the lobe where $q > p$ have equal area, and that common area is the total variation distance. The event attaining the supremum is $A^\star = \{p > q\}$, here the half-line left of the crossing: guessing $P$ there and $Q$ elsewhere is the optimal single-sample test.](img/mdl-it-tv-area.svg)
+![Two equal-variance densities and the regions where they disagree. The lobe where $p \gt  q$ and the lobe where $q \gt  p$ have equal area, and that common area is the total variation distance. The event attaining the supremum is $A^\star = \\{p \gt  q\\}$, here the half-line left of the crossing: guessing $P$ there and $Q$ elsewhere is the optimal single-sample test.](img/mdl-it-tv-area.svg)
 
 <a id="fig_mdl-tv-area" name="fig_mdl-tv-area"></a>
 
@@ -739,7 +739,7 @@ with equality at $A = A^\star$. Every test takes this form for some $A$ (a
 randomized test merely averages deterministic ones and cannot do better), so
 even the optimal tester beats a fair coin flip by at most $\textrm{TV}/2$. On
 our running pair, the optimal test answers "$P$" on the first outcome and is
-right $70\%$ of the time. Both the discriminator of a GAN (trying to tell real
+right $70\\%$ of the time. Both the discriminator of a GAN (trying to tell real
 data from generated samples) and a detector of machine-generated text are
 testers of this kind, and total variation sets a hard ceiling on how accurate
 either can be from a single sample.
@@ -758,7 +758,7 @@ on KL.
 *For distributions $P$ and $Q$ on a finite or countable set,*
 
 $$
-\textrm{TV}(P, Q) \;\leq\; \sqrt{ \tfrac{1}{2}\, D_{\textrm{KL}}(P\|Q) }.
+\textrm{TV}(P, Q) \\;\leq\\; \sqrt{ \tfrac{1}{2}\\, D_{\textrm{KL}}(P\\|Q) }.
 $$
 
 <p align="right">(37.3.7)</p>
@@ -767,13 +767,13 @@ $$
 
 **Proof.** *Step 1: two outcomes.* Write $\textrm{Ber}(a)$ for a coin with
 heads probability $a$. For $a \in [0, 1]$ and $b \in (0, 1)$, we have
-$D_{\textrm{KL}}(\textrm{Ber}(a)\|\textrm{Ber}(b)) = a \log\frac{a}{b} + (1-a) \log\frac{1-a}{1-b}$
+$D_{\textrm{KL}}(\textrm{Ber}(a)\\|\textrm{Ber}(b)) = a \log\frac{a}{b} + (1-a) \log\frac{1-a}{1-b}$
 and $\textrm{TV}(\textrm{Ber}(a), \textrm{Ber}(b)) = |a - b|$. We therefore
 need to show that
-$\rho(a) = D_{\textrm{KL}}(\textrm{Ber}(a)\|\textrm{Ber}(b)) - 2(a - b)^2$ is
+$\rho(a) = D_{\textrm{KL}}(\textrm{Ber}(a)\\|\textrm{Ber}(b)) - 2(a - b)^2$ is
 non-negative. Fix $b$. Clearly $\rho(b) = 0$, the first derivative
 $\rho'(a) = \log\frac{a}{b} - \log\frac{1-a}{1-b} - 4(a - b)$ also vanishes at
-$a = b$, and for $0 < a < 1$ the second derivative is
+$a = b$, and for $0 \lt  a \lt  1$ the second derivative is
 
 $$
 \rho''(a) = \frac{1}{a(1-a)} - 4 \geq 0,
@@ -785,7 +785,7 @@ $0 \log 0 = 0$) at the endpoints $a = 0$ and $a = 1$ as well. If $b$ is $0$ or
 $1$, the KL divergence is infinite unless $a = b$, so the inequality holds
 trivially.
 
-*Step 2: reduction to two outcomes.* Let $A^\star = \{p > q\}$, and set
+*Step 2: reduction to two outcomes.* Let $A^\star = \\{p \gt  q\\}$, and set
 $a = P(A^\star)$ and $b = Q(A^\star)$, so that $\textrm{TV}(P, Q) = a - b$.
 Coarsening the space by merging all outcomes inside $A^\star$ into one bucket
 and all outcomes outside $A^\star$ into another can only *decrease* KL. That
@@ -799,8 +799,8 @@ which is itself one application of Jensen's inequality to $t \mapsto t\log t$.
 Applying it separately to $A^\star$ and its complement gives
 
 $$
-D_{\textrm{KL}}(P\|Q) \;\geq\; D_{\textrm{KL}}(\textrm{Ber}(a)\|\textrm{Ber}(b)) \;\geq\; 2(a - b)^2
-= 2\,\textrm{TV}(P, Q)^2,
+D_{\textrm{KL}}(P\\|Q) \\;\geq\\; D_{\textrm{KL}}(\textrm{Ber}(a)\\|\textrm{Ber}(b)) \\;\geq\\; 2(a - b)^2
+= 2\\,\textrm{TV}(P, Q)^2,
 $$
 
 which rearranges to [Eq. 37.3.7](#eq_mdl-pinsker). $\blacksquare$
@@ -810,10 +810,10 @@ $0.4 \leq \sqrt{0.396/2} = 0.445$, and we can trace Step 2 by hand. Merging the
 second and third outcomes collapses the pair to two coins, $(0.6, 0.4)$ and
 $(0.2, 0.8)$. Their TV distance remains $0.4$, their KL divergence drops from
 $0.396$ to $0.6 \log 3 + 0.4 \log \tfrac12 = 0.382$ nats, and Step 1 lower
-bounds that by $2\,(0.4)^2 = 0.32$.
+bounds that by $2\\,(0.4)^2 = 0.32$.
 
 For a coin of bias $0.6$ compared with a fair coin, KL is
-$0.6 \log 1.2 + 0.4 \log 0.8 = 0.0201$ nats, while $2\,(0.1)^2 = 0.02$: for
+$0.6 \log 1.2 + 0.4 \log 0.8 = 0.0201$ nats, while $2\\,(0.1)^2 = 0.02$: for
 nearly equal coins, Pinsker's inequality is almost tight. Crucially, however,
 there is no useful converse. A model that puts $q = 0$ on a single rare outcome
 has infinite KL even when its TV distance is tiny. The bound also becomes
@@ -850,7 +850,7 @@ d2l.plot([kl_pq[:2000], grid], [tv[:2000], np.sqrt(grid / 2)], 'KL (nats)',
 
 Every point in the scatter plot falls beneath the curve $\sqrt{\textrm{KL}/2}$.
 The median pair sits near $0.8$ of the bound, and the tightest of the $10{,}000$
-random pairs comes within a few hundredths of $1$. Once $\textrm{KL} > 2$, the
+random pairs comes within a few hundredths of $1$. Once $\textrm{KL} \gt  2$, the
 curve rises above $1$ and the bound becomes vacuous. For nearly fair coins, the
 ratio climbs through $0.9899$, $0.9999$, and $0.999999$, confirming that the
 constant $\tfrac{1}{2}$ cannot be tightened further (Exercise
@@ -869,14 +869,14 @@ The same principle holds for every f-divergence and
 every form of processing. A *channel* $\kappa(y \mid x)$ is any rule,
 deterministic or randomized, that transforms an input $x$ into an output $y$.
 Passing $P$ through the channel produces the output distribution
-$(P\kappa)(y) = \sum_x \kappa(y \mid x)\, p(x)$, and passing $Q$ produces
+$(P\kappa)(y) = \sum_x \kappa(y \mid x)\\, p(x)$, and passing $Q$ produces
 $Q\kappa$ analogously.
 
 **Proposition (data processing for f-divergences).** *For any channel $\kappa$,
 convex $f$ with $f(1) = 0$, and $P \ll Q$ on a finite or countable set,*
 
 $$
-D_f(P\kappa \,\|\, Q\kappa) \;\leq\; D_f(P\|Q).
+D_f(P\kappa \\,\\|\\, Q\kappa) \\;\leq\\; D_f(P\\|Q).
 $$
 
 <p align="right">(37.3.8)</p>
@@ -884,15 +884,15 @@ $$
 <a id="eq_mdl-f-div-dpi" name="eq_mdl-f-div-dpi"></a>
 
 **Proof.** Since $\sum_y \kappa(y \mid x) = 1$, we can expand
-$D_f(P\|Q) = \sum_y \sum_x \kappa(y \mid x)\, q(x)\, f\big(p(x)/q(x)\big)$. Fix
-an output $y$ with $(Q\kappa)(y) > 0$. The normalized weights
-$\kappa(y \mid x)\, q(x) / (Q\kappa)(y)$ sum to one over $x$, and averaging the
+$D_f(P\\|Q) = \sum_y \sum_x \kappa(y \mid x)\\, q(x)\\, f\big(p(x)/q(x)\big)$. Fix
+an output $y$ with $(Q\kappa)(y) \gt  0$. The normalized weights
+$\kappa(y \mid x)\\, q(x) / (Q\kappa)(y)$ sum to one over $x$, and averaging the
 density ratios $p(x)/q(x)$ under these weights yields
 $(P\kappa)(y)/(Q\kappa)(y)$. Applying Jensen's inequality to the inner sum
 therefore bounds it below by
-$(Q\kappa)(y)\, f\big((P\kappa)(y)/(Q\kappa)(y)\big)$, which is the $y$-th term
-of $D_f(P\kappa\|Q\kappa)$. Any output $y$ with $(Q\kappa)(y) = 0$ must have
-$\kappa(y \mid x) = 0$ wherever $q(x) > 0$, hence $(P\kappa)(y) = 0$ as well,
+$(Q\kappa)(y)\\, f\big((P\kappa)(y)/(Q\kappa)(y)\big)$, which is the $y$-th term
+of $D_f(P\kappa\\|Q\kappa)$. Any output $y$ with $(Q\kappa)(y) = 0$ must have
+$\kappa(y \mid x) = 0$ wherever $q(x) \gt  0$, hence $(P\kappa)(y) = 0$ as well,
 contributing nothing to either side. Summing over $y$ completes the proof.
 $\blacksquare$
 
@@ -930,17 +930,17 @@ The key tool is the convex conjugate from [The Convex Conjugate](32_chapter_mdl-
 For a convex function $f$, its conjugate is defined by
 
 $$
-f^*(t) = \sup_{u}\, \big( ut - f(u) \big),
+f^\ast(t) = \sup_{u}\\, \big( ut - f(u) \big),
 $$
 
-so that $-f^*(t)$ is the vertical intercept of the tangent line to $f$ with
+so that $-f^\ast(t)$ is the vertical intercept of the tangent line to $f$ with
 slope $t$ ([Figure: A convex divergence function, here $f(u)=u\log u$, is the upper…](#fig_mdl-f-gan-tangent-bound)). For $f(u) = u \log u$, the
-supremum occurs where $\log u + 1 = t$, giving $f^*(t) = e^{t-1}$. Because a
+supremum occurs where $\log u + 1 = t$, giving $f^\ast(t) = e^{t-1}$. Because a
 convex function always lies above every one of its tangent lines, we obtain the
 Fenchel--Young inequality:
 
 $$
-f(u) \geq ut - f^*(t) \quad \textrm{for all } t,
+f(u) \geq ut - f^\ast(t) \quad \textrm{for all } t,
 $$
 
 <p align="right">(37.3.9)</p>
@@ -950,7 +950,7 @@ $$
 with equality whenever $t$ matches the slope of $f$ at $u$, namely
 $t = f'(u)$.
 
-![A convex divergence function, here $f(u)=u\log u$, is the upper envelope of its tangent lines. The tangent of slope $t$ has vertical intercept $-f^*(t)$, here $-e^{t-1}$. Keeping a single tangent gives the Fenchel--Young lower bound, and taking the supremum over slopes recovers $f(u)$. Applying this inequality pointwise to the density ratio yields the critic bound.](img/mdl-it-f-gan-tangent-bound.svg)
+![A convex divergence function, here $f(u)=u\log u$, is the upper envelope of its tangent lines. The tangent of slope $t$ has vertical intercept $-f^\ast(t)$, here $-e^{t-1}$. Keeping a single tangent gives the Fenchel--Young lower bound, and taking the supremum over slopes recovers $f(u)$. Applying this inequality pointwise to the density ratio yields the critic bound.](img/mdl-it-f-gan-tangent-bound.svg)
 
 <a id="fig_mdl-f-gan-tangent-bound" name="fig_mdl-f-gan-tangent-bound"></a>
 
@@ -960,10 +960,10 @@ the **critic**, and substitute $u = p(x)/q(x)$ and $t = T(x)$.
 
 **Proposition (critic bound).** *Let $f$ be convex and differentiable with
 $f(1) = 0$, let $P \ll Q$, and let $T$ be any critic with
-$\mathbb{E}_P|T| < \infty$ and $\mathbb{E}_Q|f^*(T)| < \infty$. Then*
+$\mathbb{E}_P|T| \lt  \infty$ and $\mathbb{E}_Q|f^\ast(T)| \lt  \infty$. Then*
 
 $$
-D_f(P\|Q) \;\geq\; \mathbb{E}_{x \sim P}[T(x)] - \mathbb{E}_{x \sim Q}[f^*(T(x))].
+D_f(P\\|Q) \\;\geq\\; \mathbb{E}_{x \sim P}[T(x)] - \mathbb{E}_{x \sim Q}[f^\ast(T(x))].
 $$
 
 <p align="right">(37.3.10)</p>
@@ -971,7 +971,7 @@ $$
 <a id="eq_mdl-f-gan-bound" name="eq_mdl-f-gan-bound"></a>
 
 *Moreover, the supremum of the right-hand side over all critics equals
-$D_f(P\|Q)$, and it is attained by $T^\star(x) = f'\big(p(x)/q(x)\big)$
+$D_f(P\\|Q)$, and it is attained by $T^\star(x) = f'\big(p(x)/q(x)\big)$
 wherever $T^\star$ is finite*
 (Nguyen et al., 2010; Nowozin et al., 2016).
 
@@ -979,8 +979,8 @@ wherever $T^\star$ is finite*
 $t = T(x)$ by $q(x) \geq 0$:
 
 $$
-q(x)\, f\!\left(\frac{p(x)}{q(x)}\right)
-\;\geq\; p(x)\, T(x) - q(x)\, f^*(T(x)).
+q(x)\\, f\\!\left(\frac{p(x)}{q(x)}\right)
+\\;\geq\\; p(x)\\, T(x) - q(x)\\, f^\ast(T(x)).
 $$
 
 Summing (or integrating) over $x$ yields [Eq. 37.3.10](#eq_mdl-f-gan-bound). Because
@@ -989,11 +989,11 @@ $T^\star(x) = f'(p(x)/q(x))$ turns the inequality into an equality at every
 $x$, and therefore in expectation as well. $\blacksquare$
 
 Both terms on the right-hand side of [Eq. 37.3.10](#eq_mdl-f-gan-bound) are simple
-expectations, of $T$ over real data and of $f^*(T)$ over generated samples,
+expectations, of $T$ over real data and of $f^\ast(T)$ over generated samples,
 requiring no explicit densities at all. We can therefore parameterize $T$ as a
 neural network and train it on minibatches to maximize the bound. For KL
 divergence, the bound reads
-$D_{\textrm{KL}}(P\|Q) \geq \mathbb{E}_P[T] - \mathbb{E}_Q[e^{T - 1}]$ for
+$D_{\textrm{KL}}(P\\|Q) \geq \mathbb{E}_P[T] - \mathbb{E}_Q[e^{T - 1}]$ for
 every critic $T$. The **f-GAN** of Nowozin et al. (2016) (after
 which [Eq. 37.3.10](#eq_mdl-f-gan-bound) is also called the f-GAN bound) turns this
 variational form into a two-player game: the critic maximizes the bound so that
@@ -1004,12 +1004,12 @@ it tracks the divergence, while the generator producing $Q$ minimizes it.
 
 The original GAN of Goodfellow et al. (2014) falls right
 out of this framework when we choose $f(u) = u\log u - (u+1)\log(u+1)$. Its
-convex conjugate is $f^*(t) = -\log(1 - e^t)$ for $t < 0$. If we write the
+convex conjugate is $f^\ast(t) = -\log(1 - e^t)$ for $t \lt  0$. If we write the
 critic as the logarithm of a discriminator $D(x) \in (0, 1)$, setting
 $T = \log D$, the critic bound becomes the familiar binary cross-entropy game:
 
 $$
-\mathbb{E}_P[T] - \mathbb{E}_Q[f^*(T)]
+\mathbb{E}_P[T] - \mathbb{E}_Q[f^\ast(T)]
 = \mathbb{E}_{x \sim P}[\log D(x)] + \mathbb{E}_{x \sim Q}[\log(1 - D(x))].
 $$
 
@@ -1020,7 +1020,7 @@ Jensen--Shannon divergence function $f_{\textrm{JS}}$ in
 $f(u) = 2 f_{\textrm{JS}}(u) - (u - 1)\log 2 - \log 4$: twice the
 Jensen--Shannon function, plus a linear term in $u - 1$ (which changes no
 divergence) and the constant $f(1) = -\log 4$ (which only shifts the value). At
-$D^\star$, the minimax game therefore achieves $2\,\textrm{JS}(P, Q) - \log 4$,
+$D^\star$, the minimax game therefore achieves $2\\,\textrm{JS}(P, Q) - \log 4$,
 which on our running pair equals $2(0.0911) - 1.386 = -1.204$.
 
 #### Limits of the Bound <a id="limits-of-the-bound" name="limits-of-the-bound"></a>
@@ -1032,14 +1032,14 @@ critic closes that gap as it trains.
 
 On our discrete running pair, expectations are simple sums and a critic is just
 a vector of three numbers, one per outcome. Take the $\chi^2$ divergence, with
-$f(u) = (u-1)^2$, conjugate $f^*(t) = t + t^2/4$, and optimal critic
+$f(u) = (u-1)^2$, conjugate $f^\ast(t) = t + t^2/4$, and optimal critic
 $T^\star = 2(p/q - 1)$. (Here the conjugate takes the supremum over all real
 $u$; Exercise [Conjugates and critics](#ex_mdl-divergences-distances-derive-convex-conjugate)a
 derives it and checks that this loses nothing at $T^\star$.) Starting from
 $T = 0$, where the bound is $0$, we run gradient ascent with step size $1$ on
 the bound, whose derivative with respect to $T(x)$ is
-$p(x) - q(x)\,\big(1 + T(x)/2\big)$. By the proposition, the ascent must climb
-from below toward $\chi^2(P\|Q) = 1.0133$. As a sanity check, the final line
+$p(x) - q(x)\\,\big(1 + T(x)/2\big)$. By the proposition, the ascent must climb
+from below toward $\chi^2(P\\|Q) = 1.0133$. As a sanity check, the final line
 also evaluates an overconfident critic $2T^\star$ that points in the right
 direction but overshoots by a factor of two.
 
@@ -1067,9 +1067,9 @@ d2l.plot(np.arange(51), [bounds, [exact] * 51], 'ascent steps', 'value',
          legend=['bound', 'chi^2(P||Q)'], figsize=(4.5, 2.8))
 ```
 
-After five steps, the critic certifies $0.70$ out of $1.01$ (about $70\%$ of
-the true divergence); after ten steps it reaches $90\%$, and after twenty
-steps $99\%$. At no point does the bound overshoot the true value. Even the
+After five steps, the critic certifies $0.70$ out of $1.01$ (about $70\\%$ of
+the true divergence); after ten steps it reaches $90\\%$, and after twenty
+steps $99\\%$. At no point does the bound overshoot the true value. Even the
 overconfident critic $2T^\star$ reports zero, no better than an untrained
 critic. With exact expectations, any adversarial divergence estimate is an
 underestimate, and the number itself never reveals how much is missing. When
@@ -1121,31 +1121,31 @@ supports lie.
 1. <a id="ex_mdl-divergences-distances-recover-kl-reverse-kl" name="ex_mdl-divergences-distances-recover-kl-reverse-kl"></a>**Divergence functions and argument order.** Each row of
    [Table: Common divergence functions](#tab_mdl-f-div-generators) is one choice of $f$ in the
    template [Eq. 37.3.2](#eq_mdl-f-div-def).
-    1. For a divergence function $f$, define $f^\diamond(u) = u\, f(1/u)$. Show that
+    1. For a divergence function $f$, define $f^\diamond(u) = u\\, f(1/u)$. Show that
        $f^\diamond$ is convex with $f^\diamond(1) = 0$ and that
-       $D_f(Q\|P) = D_{f^\diamond}(P\|Q)$. Compute $f^\diamond$ for the KL
+       $D_f(Q\\|P) = D_{f^\diamond}(P\\|Q)$. Compute $f^\diamond$ for the KL
        function $u \log u$ and for the $\chi^2$ function $(u - 1)^2$, and
        write the divergence that the second one defines as a sum over $x$.
-    1. Adding $c\,(u - 1)$ to $f$ does not change the divergence.
+    1. Adding $c\\,(u - 1)$ to $f$ does not change the divergence.
        Show that $D_f$ is symmetric whenever
-       $f^\diamond(u) = f(u) + c\,(u - 1)$ for some constant $c$. Check this
+       $f^\diamond(u) = f(u) + c\\,(u - 1)$ for some constant $c$. Check this
        condition for the rows of [Table: Common divergence functions](#tab_mdl-f-div-generators) that are
        marked symmetric, and show that
-       $D_{f_\alpha}(Q\|P) = D_{f_{1-\alpha}}(P\|Q)$ for the
+       $D_{f_\alpha}(Q\\|P) = D_{f_{1-\alpha}}(P\\|Q)$ for the
        function [Eq. 37.3.4](#eq_mdl-alpha-generator). Use this identity to
        confirm the entry of the $\alpha$-divergence row in the "Symmetric?"
        column.
     1. Expand [Eq. 37.3.3](#eq_mdl-js-def) in terms of the ratio $u = p/q$ and
        recover the Jensen--Shannon
        function of [Table: Common divergence functions](#tab_mdl-f-div-generators).
-    1. *Rényi divergence.* For $\alpha > 0$, $\alpha \neq 1$, define
-       $D_\alpha(P\|Q) = \frac{1}{\alpha - 1} \log \sum_x p(x)^\alpha\,
+    1. *Rényi divergence.* For $\alpha \gt  0$, $\alpha \neq 1$, define
+       $D_\alpha(P\\|Q) = \frac{1}{\alpha - 1} \log \sum_x p(x)^\alpha\\,
        q(x)^{1-\alpha}$ (Renyi, 1961). Show that
-       $\sum_x p^\alpha q^{1-\alpha} = 1 + \alpha(\alpha - 1)\,
-       D_{f_\alpha}(P\|Q)$ and that $D_\alpha$ is an increasing function of
+       $\sum_x p^\alpha q^{1-\alpha} = 1 + \alpha(\alpha - 1)\\,
+       D_{f_\alpha}(P\\|Q)$ and that $D_\alpha$ is an increasing function of
        $D_{f_\alpha}$. Deduce that $D_\alpha \geq 0$ and that $D_\alpha$
        satisfies the data-processing inequality [Eq. 37.3.8](#eq_mdl-f-div-dpi).
-       Find $\lim_{\alpha \to 0} D_\alpha(P\|Q)$, and explain why it is $0$
+       Find $\lim_{\alpha \to 0} D_\alpha(P\\|Q)$, and explain why it is $0$
        whenever $p$ and $q$ are positive on the same outcomes. Why does the
        Rényi family therefore *not* reach reverse KL as $\alpha \to 0$, while
        $D_{f_\alpha}$ does?
@@ -1163,9 +1163,9 @@ supports lie.
 
 1. <a id="ex_mdl-divergences-distances-mode-dropping" name="ex_mdl-divergences-distances-mode-dropping"></a>**Cost of dropping a mode.** A model $Q$ misses part of a data
    distribution $P$.
-    1. Let $P = (1 - w)\, Q + w R$ with $0 < w < 1$, where $R$ is a
+    1. Let $P = (1 - w)\\, Q + w R$ with $0 \lt  w \lt  1$, where $R$ is a
        distribution on a set to which $Q$ assigns probability zero. Compute
-       $D_{\textrm{KL}}(P\|Q)$, $D_{\textrm{KL}}(Q\|P)$,
+       $D_{\textrm{KL}}(P\\|Q)$, $D_{\textrm{KL}}(Q\\|P)$,
        $\textrm{TV}(P, Q)$ and $d_{\mathrm{H}}^2(P, Q)$ as functions of $w$.
        Which direction of KL penalizes the missing mass? How do the finite
        divergences behave as $w \to 0$?
@@ -1173,13 +1173,13 @@ supports lie.
        $P = w_1 \mathcal{N}(m_1, s^2) + w_2 \mathcal{N}(m_2, s^2)$ with
        separation $\Delta = |m_2 - m_1|$, and let the model
        $Q = \mathcal{N}(m_1, s^2)$ keep only the first component. Show that
-       $D_{\textrm{KL}}(Q\|P) \leq \log(1/w_1)$ for every $\Delta$, with
+       $D_{\textrm{KL}}(Q\\|P) \leq \log(1/w_1)$ for every $\Delta$, with
        equality in the limit $\Delta \to \infty$, and relate the limit to
        (a). Use the bound to explain the two reverse-KL values, $0.356$ and
        $1.202$ nats, that the fit of a Gaussian to the mixture prints.
     1. Assume that the components are well separated, so that almost every
        $x$ has non-negligible density under at most one of them. Show that
-       $D_{\textrm{KL}}(P\|Q) \approx w_2 \Delta^2 / (2 s^2)
+       $D_{\textrm{KL}}(P\\|Q) \approx w_2 \Delta^2 / (2 s^2)
        + w_1 \log w_1 + w_2 \log w_2$. Evaluate the approximation for
        the mixture of that experiment, and check it
        with `kl(log_p(x), log_q(x, [-2.0, np.log(0.6)]), x)`. The experiment
@@ -1190,27 +1190,27 @@ supports lie.
 
 1. <a id="ex_mdl-divergences-distances-sharpness-pinsker-coins-biases" name="ex_mdl-divergences-distances-sharpness-pinsker-coins-biases"></a>**Local quadratic regime.** The proposition
    [Eq. 37.3.5](#eq_mdl-f-div-local) bounds the gap between $D_f$ and
-   $\tfrac12 f''(1)\, \chi^2$.
+   $\tfrac12 f''(1)\\, \chi^2$.
     1. Exercise [Gaussian KL divergence](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#ex_mdl-information-theory-gaussian-kl)b of
        [Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory) finds the order at which the two
        directions of the Gaussian KL divergence first differ. Which property
        of the KL and reverse-KL functions explains that order? Carry the
        Taylor expansion of the proof one term further, and show that the
        ratio which the local-quadratic experiment prints is
-       $1 + c\, t\, f'''(1)/f''(1) + O(t^2)$ with
-       $c = \mathbb{E}_Q[(u - 1)^3] / \big(3 \chi^2(P\|Q)\big)$, about $0.49$
+       $1 + c\\, t\\, f'''(1)/f''(1) + O(t^2)$ with
+       $c = \mathbb{E}_Q[(u - 1)^3] / \big(3 \chi^2(P\\|Q)\big)$, about $0.49$
        for the running pair. Compute $f'''(1)/f''(1)$ for the four functions.
        Why is the shortfall of reverse KL at $t = 0.01$ twice that of KL, and
        why do squared Hellinger and JS print the same value there?
     1. The total-variation function $\tfrac{1}{2}|u - 1|$ has no second
-       derivative at $1$. Let $P_t = Q + t\,(P - Q)$ for
+       derivative at $1$. Let $P_t = Q + t\\,(P - Q)$ for
        $t \in (0, 1]$. How do $\textrm{TV}(P_t, Q)$ and
-       $\chi^2(P_t\|Q)$ scale with $t$? Explain from this why Pinsker's
+       $\chi^2(P_t\\|Q)$ scale with $t$? Explain from this why Pinsker's
        inequality [Eq. 37.3.7](#eq_mdl-pinsker) bounds TV by the square root of
        KL and not by a multiple of KL.
     1. Let $P$ and $Q$ be coins with heads probabilities $b$ and
        $b + \delta$. Use the proposition to show that
-       $D_{\textrm{KL}}(P\|Q) = \delta^2 / \big(2 b (1 - b)\big) + O(\delta^3)$.
+       $D_{\textrm{KL}}(P\\|Q) = \delta^2 / \big(2 b (1 - b)\big) + O(\delta^3)$.
        Exercise [Two-part code for a coin](34_chapter_mdl-information-theory-02-codes-compression-and-perplexity.md#ex_mdl-information-theory-two-part-coin)a of
        [Section 37.2](34_chapter_mdl-information-theory-02-codes-compression-and-perplexity.md#sec_mdl-coding-compression) obtains the same expansion
        directly from the Bernoulli KL divergence. The factor
@@ -1224,42 +1224,42 @@ supports lie.
        $\delta^2$ and not $\delta$?
 
 1. <a id="ex_mdl-divergences-distances-hellinger-bretagnolle-huber" name="ex_mdl-divergences-distances-hellinger-bretagnolle-huber"></a>**Hellinger bounds and testing.** ● Pinsker's inequality is vacuous
-   once $D_{\textrm{KL}} > 2$. Let
+   once $D_{\textrm{KL}} \gt  2$. Let
    $\textrm{BC}(P, Q) = \sum_x \sqrt{p(x) q(x)} = 1 - \tfrac{1}{2} d_{\mathrm{H}}^2(P, Q)$
    be the Bhattacharyya coefficient.
     1. Prove that $\tfrac{1}{2} d_{\mathrm{H}}^2(P, Q) \leq \textrm{TV}(P, Q)$,
-       using $|p - q| = |\sqrt{p} - \sqrt{q}|\,(\sqrt{p} + \sqrt{q})$.
+       using $|p - q| = |\sqrt{p} - \sqrt{q}|\\,(\sqrt{p} + \sqrt{q})$.
     1. Prove that
        $\textrm{TV}(P, Q) \leq d_{\mathrm{H}}(P, Q) \sqrt{1 - \tfrac{1}{4} d_{\mathrm{H}}^2(P, Q)}$
        with the Cauchy--Schwarz inequality of
        [Section 33.1](30_chapter_mdl-linear-algebra-01-vectors-angles-and-projections.md#sec_mdl-geometry-linear-algebraic-ops), and rewrite the
        bound as $\textrm{TV}^2 \leq 1 - \textrm{BC}^2$.
     1. Use Jensen's inequality to show that
-       $\textrm{BC}(P, Q) \geq e^{-D_{\textrm{KL}}(P\|Q)/2}$, and conclude
+       $\textrm{BC}(P, Q) \geq e^{-D_{\textrm{KL}}(P\\|Q)/2}$, and conclude
        the Bretagnolle--Huber inequality
-       $\textrm{TV}(P, Q) \leq \sqrt{1 - e^{-D_{\textrm{KL}}(P\|Q)}}$
+       $\textrm{TV}(P, Q) \leq \sqrt{1 - e^{-D_{\textrm{KL}}(P\\|Q)}}$
        (Bretagnolle & Huber, 1978; Canonne, 2022). For which values of
        $D_{\textrm{KL}}$ is it tighter than [Eq. 37.3.7](#eq_mdl-pinsker)?
     1. A test sees $n$ independent samples, all from $P$ or all from $Q$,
        each case with probability $\tfrac{1}{2}$. Use (c) and the
        additivity of KL over independent samples from
        [The Chain Rule for KL Divergence](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#subsec_mdl-kl-chain-rule) to show that every test
-       errs with probability at least $\tfrac{1}{4} e^{-n D_{\textrm{KL}}(P\|Q)}$.
+       errs with probability at least $\tfrac{1}{4} e^{-n D_{\textrm{KL}}(P\\|Q)}$.
        How many samples does an error probability of at most $\eta$
        require? Why can Pinsker's inequality not give a bound of this kind?
 
 1. <a id="ex_mdl-divergences-distances-derive-convex-conjugate" name="ex_mdl-divergences-distances-derive-convex-conjugate"></a>**Conjugates and critics.** The critic bound [Eq. 37.3.10](#eq_mdl-f-gan-bound)
-   needs the conjugate $f^*$ of the divergence function.
-    1. Derive the conjugate $f^*(t) = t + t^2/4$ of the $\chi^2$ function
+   needs the conjugate $f^\ast$ of the divergence function.
+    1. Derive the conjugate $f^\ast(t) = t + t^2/4$ of the $\chi^2$ function
        $f(u) = (u - 1)^2$, taking the supremum over $u \in \mathbb{R}$, and
        its optimal critic $T^\star = 2(p/q - 1)$. Redo the computation over
        the function's domain $u \in (0, \infty)$, and show that the
        supremum is $t + t^2/4$ for $t \geq -2$ and $-1$ for $t \leq -2$.
     1. Use the $\mathbb{R}$-conjugate. Show that for every critic $T$ the
-       gap between $\chi^2(P\|Q)$ and the bound equals
+       gap between $\chi^2(P\\|Q)$ and the bound equals
        $\tfrac{1}{4} \mathbb{E}_Q\big[(T - T^\star)^2\big]$. Deduce that a
-       scaled critic $T = c\,T^\star$ certifies
-       $\chi^2(P\|Q)\,(2c - c^2)$, which explains the value that the
+       scaled critic $T = c\\,T^\star$ certifies
+       $\chi^2(P\\|Q)\\,(2c - c^2)$, which explains the value that the
        experiment prints for $2T^\star$. Show that one ascent step of the
        experiment multiplies $T(x) - T^\star(x)$ by $1 - q(x)/2$. Which
        outcome of the running pair accounts for most of the gap after ten

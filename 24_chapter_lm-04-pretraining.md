@@ -1155,7 +1155,7 @@ backpropagates $R s_r / n$, and the average that DDP takes over the ranks
 gives
 
 $$
-\frac{1}{R} \sum_{r} \nabla \frac{R\, s_r}{n} = \nabla \frac{\sum_r s_r}{n}.
+\frac{1}{R} \sum_{r} \nabla \frac{R\\, s_r}{n} = \nabla \frac{\sum_r s_r}{n}.
 $$
 
 The factor $R$ cancels against the average, and what remains is the gradient
@@ -1518,7 +1518,7 @@ of the uniform share of its attention on other documents.
    permutation of all window indices, 8 bytes per window. For a corpus of
    four trillion tokens at $T = 4{,}096$ this is about 8 GB in every
    process.
-    1. Build a keyed bijection on $\{0, \ldots, M - 1\}$ from a Feistel
+    1. Build a keyed bijection on $\\{0, \ldots, M - 1\\}$ from a Feistel
        network on the next power of four, with a keyed hash as its round
        function, and return to the domain by cycle walking: apply the network
        again until the result is below $M$. Check that it is a bijection for
@@ -2910,11 +2910,11 @@ project them to the head. (Rotary positions rotate queries and keys and
 change no length, so we leave them out.) How large can $s_{ij}$ become?
 RMSNorm gives every input a length of at most $g\sqrt{d}$, where $g$ is the
 largest entry of its gain. A matrix stretches a vector by at most its
-largest singular value, the spectral norm $\|\mathbf{W}\|_2$. The
+largest singular value, the spectral norm $\\|\mathbf{W}\\|_2$. The
 Cauchy–Schwarz inequality then gives
 
 $$
-|s_{ij}| \le \frac{g^2 d\, \|\mathbf{W}_Q\|_2\, \|\mathbf{W}_K\|_2}{\sqrt{d_h}}.
+|s_{ij}| \le \frac{g^2 d\\, \\|\mathbf{W}_Q\\|_2\\, \\|\mathbf{W}_K\\|_2}{\sqrt{d_h}}.
 $$
 
 <p align="right">(21.2.3)</p>
@@ -2933,7 +2933,7 @@ single key.
 QK-norm ([Query--Key Normalization (QK-Norm)](17_chapter_transformers-01-the-transformer-block.md#subsec_qk-norm)) removes the dependence on the weights.
 It normalizes every query and every key to unit RMS and multiplies them by
 learned gains $\mathbf{g}_q$ and $\mathbf{g}_k$, so that
-$|s_{ij}| \le \sqrt{d_h}\,\|\mathbf{g}_q\|_\infty \|\mathbf{g}_k\|_\infty$
+$|s_{ij}| \le \sqrt{d_h}\\,\\|\mathbf{g}_q\\|_\infty \\|\mathbf{g}_k\\|_\infty$
 however large the projections become. The cell samples $10^5$ pairs of
 random inputs for both cases. For QK-norm it also multiplies the inputs by
 1,000.
@@ -2986,7 +2986,7 @@ changes: the two weights can only grow together. The logit itself changes
 at the rate
 
 $$
-\dot s = \dot a\, b + a\, \dot b = -G\,(a^2 + b^2), \qquad a^2 + b^2 \ge 2|s|.
+\dot s = \dot a\\, b + a\\, \dot b = -G\\,(a^2 + b^2), \qquad a^2 + b^2 \ge 2|s|.
 $$
 
 As long as the loss asks for a larger logit, the logit grows at a rate at
@@ -3003,7 +3003,7 @@ $\dot{\mathbf{W}}_K = -\mathbf{G}^\top\mathbf{W}_Q$, and
 $$
 \mathbf{W}_Q^\top\mathbf{W}_Q - \mathbf{W}_K^\top\mathbf{W}_K = \textrm{const},
 \qquad
-\dot{\mathbf{M}} = -\mathbf{G}\,\mathbf{W}_K\mathbf{W}_K^\top - \mathbf{W}_Q\mathbf{W}_Q^\top\,\mathbf{G}.
+\dot{\mathbf{M}} = -\mathbf{G}\\,\mathbf{W}_K\mathbf{W}_K^\top - \mathbf{W}_Q\mathbf{W}_Q^\top\\,\mathbf{G}.
 $$
 
 <p align="right">(21.2.4)</p>
@@ -3890,7 +3890,7 @@ Now the numbers with clipping. Clipping reduced the summed excess in every
 row that had a real excess, by a factor of two to six at
 $\beta_2 = 0.95$ and by a factor of about sixty for the random batch at
 0.999. For the peak there is a natural prediction: clipping a gradient of
-norm $n > 1$ to norm 1 should cut the damage by the factor $n$. The table
+norm $n \gt  1$ to norm 1 should cut the damage by the factor $n$. The table
 prints the norm relative to the median and not $n$ itself, so we quote the
 factors from the recorded norms. At $\beta_2 = 0.999$ the prediction holds.
 The gradient of the random batch was scaled down 24-fold and its peak falls
@@ -4033,7 +4033,7 @@ memory for the squared gradient, clipping and clean data help.
        per unit of summed learning rate in the two stretches. What does the
        comparison say about what the decay does?
 
-1. **QK-clip on paper.** A head has largest logit $S > \tau$. QK-clip
+1. **QK-clip on paper.** A head has largest logit $S \gt  \tau$. QK-clip
    multiplies its query projection by $(\tau/S)^{\alpha}$ and its key
    projection by $(\tau/S)^{1-\alpha}$.
     1. Show that every logit of the head is multiplied by $\tau/S$ for any
@@ -4074,7 +4074,7 @@ memory for the squared gradient, clipping and clean data help.
        expected in the first steps.
     1. Suppose that the gradients of a coordinate have mean zero, a fixed
        variance, and a correlation of $\rho^{k}$ between two steps that lie
-       $k$ apart, with $-1 < \rho < 1$. Show that the update RMS is
+       $k$ apart, with $-1 \lt  \rho \lt  1$. Show that the update RMS is
        $\sqrt{(1-\beta_1)(1+\beta_1\rho)/((1+\beta_1)(1-\beta_1\rho))}$
        learning rates. Which $\rho$ would account for the 0.85 of the noise
        value that the key projection shows, and how could you measure
@@ -4234,7 +4234,7 @@ gradient of the loss with respect to $\mathbf{Y}$, which we write
 $\textrm{d}\mathbf{Y}$ as the code does, and computes two more products,
 
 $$
-\textrm{d}\mathbf{X} = \textrm{d}\mathbf{Y}\,\mathbf{W}
+\textrm{d}\mathbf{X} = \textrm{d}\mathbf{Y}\\,\mathbf{W}
 \qquad\textrm{and}\qquad
 \textrm{d}\mathbf{W} = \textrm{d}\mathbf{Y}^\top\mathbf{X}.
 $$
@@ -4383,7 +4383,7 @@ over that range, which is reasonable as long as the data is spread over
 many grid values, its mean square is that of a uniform distribution of
 width $s\Delta(z)$:
 
-$$\mathbb{E}\bigl[(\hat{x} - x)^2\bigr] \approx \frac{s^2\,\Delta(z)^2}{12}.$$
+$$\mathbb{E}\bigl[(\hat{x} - x)^2\bigr] \approx \frac{s^2\\,\Delta(z)^2}{12}.$$
 
 <p align="right">(21.3.1)</p>
 
@@ -4395,7 +4395,7 @@ behave differently.
 
 From $z = 1$ upward the grid is that of a floating-point number with $m$
 mantissa bits, here $m = 1$: between a power of two $2^e$ and the next one,
-the spacing is $\Delta = 2^{-m}\,2^e$. For an entry in that range the ratio
+the spacing is $\Delta = 2^{-m}\\,2^e$. For an entry in that range the ratio
 $\Delta/z$ lies between $2^{-m}/2$, just below the next power of two, and
 $2^{-m}$, at $2^e$ itself. Now $x = sz$, so by [Eq. 21.3.1](#eq_lm_lowp_uniform)
 the error is $\Delta^2/(12 z^2)$ times $x^2$, which lies between
@@ -4485,7 +4485,7 @@ mean squared error of $s^2\Delta_{\min}^2/12$. Divided by their variance
 $\sigma^2$ this is
 
 $$
-\textrm{NMSE} \approx \frac{\rho^2\,\Delta_{\min}^2}{12\,Q^2} = \frac{\rho^2}{1728}.
+\textrm{NMSE} \approx \frac{\rho^2\\,\Delta_{\min}^2}{12\\,Q^2} = \frac{\rho^2}{1728}.
 $$
 
 <p align="right">(21.3.2)</p>
@@ -5086,7 +5086,7 @@ slower, and we write $\kappa \geq 1$ for the factor by which they are.
 fp8 wins when it saves more than it spends. Dividing both times by $6Mn$
 leaves a condition on the width alone:
 
-$$n > n^* = \kappa\,\eta\,\frac{P}{\beta_{\textrm{mem}}}\,\frac{r}{r-1}.$$
+$$n \gt  n^\ast = \kappa\\,\eta\\,\frac{P}{\beta_{\textrm{mem}}}\\,\frac{r}{r-1}.$$
 
 <p align="right">(21.3.3)</p>
 
@@ -5097,11 +5097,11 @@ $6n^2$ FLOPs of products, so the width of a layer is the arithmetic
 intensity of its casts, in FLOPs per byte. And $P/\beta_{\textrm{mem}}$ is
 the ridge point of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model), about 164 FLOPs per byte for
 bf16 on the RTX 4090. With $r = 2$ and $\kappa = \eta = 1$ the crossover
-lies at $n^* \approx 330$: under ideal casts, fp8 would win for every
+lies at $n^\ast \approx 330$: under ideal casts, fp8 would win for every
 layer wider than twice the ridge point. Real casts are less tidy.
 The two backward products need $\mathbf{X}$ and $\textrm{d}\mathbf{Y}$ in a
 second memory layout, and the two transposed copies read and write another
-$4Mn$ bytes, which moves the crossover to $n^* \approx 550\kappa$. As for
+$4Mn$ bytes, which moves the crossover to $n^\ast \approx 550\kappa$. As for
 $\kappa$, we have to measure it.
 
 The cell times the training step of one linear layer, the forward product
@@ -5348,7 +5348,7 @@ on offer.
 Is the loss of the fp8 arms the loss of bf16? The four bf16 seeds have a
 mean and a standard deviation $\hat\sigma$. If fp8 changed nothing, an fp8
 run would be one more draw from the same distribution, and one more draw
-falls within $t_3\,\hat\sigma\sqrt{1 + 1/4}$ of the mean with a probability
+falls within $t_3\\,\hat\sigma\sqrt{1 + 1/4}$ of the mean with a probability
 of 95%. Here $t_3 = 3.18$ is the quantile of Student's distribution for
 three degrees of freedom, and the root adds the uncertainty of a mean of
 four runs to the spread of a single run.
@@ -5747,10 +5747,10 @@ moves small until the averages hold more than one batch.
 The second is the rate itself. With a constant learning rate $\eta$ the
 weights do not settle in a minimum. They fluctuate around it, and
 [Section 9.2](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_sgd) showed that for SGD on a quadratic loss the fluctuation
-raises the expected loss above the minimum $\ell^*$ by an amount
+raises the expected loss above the minimum $\ell^\ast$ by an amount
 proportional to the rate,
 
-$$\mathbb{E}[\ell] - \ell^* \approx \frac{\eta\,\textrm{tr}\,\boldsymbol{\Sigma}}{4b},$$
+$$\mathbb{E}[\ell] - \ell^\ast \approx \frac{\eta\\,\textrm{tr}\\,\boldsymbol{\Sigma}}{4b},$$
 
 where $\boldsymbol{\Sigma}$ is the covariance of the gradients of single
 examples and $b$ the batch size. The decay at the end of a run removes
@@ -5796,13 +5796,13 @@ afterwards. The model has one weight $\theta$. The base model is at
 $\theta = 0$, a minimum of the general loss, and the domain would like
 the weight at $\theta = \Delta$:
 
-$$\ell_{\textrm{g}}(\theta) = \tfrac{1}{2}\,h_{\textrm{g}}\,\theta^2, \qquad \ell_{\textrm{d}}(\theta) = \tfrac{1}{2}\,h_{\textrm{d}}\,(\theta - \Delta)^2.$$
+$$\ell_{\textrm{g}}(\theta) = \tfrac{1}{2}\\,h_{\textrm{g}}\\,\theta^2, \qquad \ell_{\textrm{d}}(\theta) = \tfrac{1}{2}\\,h_{\textrm{d}}\\,(\theta - \Delta)^2.$$
 
 The curvatures $h_{\textrm{g}}$ and $h_{\textrm{d}}$ say how steeply each
 loss rises away from its minimum. Wherever training ends, it ends at some
 fraction $s$ of the way, $\theta = s\Delta$. There the general loss has
 risen by $\tfrac12 h_{\textrm{g}}\Delta^2 s^2$ and the domain loss has
-fallen by $\tfrac12 h_{\textrm{d}}\Delta^2\,(1 - (1 - s)^2)$. We write
+fallen by $\tfrac12 h_{\textrm{d}}\Delta^2\\,(1 - (1 - s)^2)$. We write
 both as fractions of their values at $s = 1$, where the model has gone
 all the way. The forgetting is then $\phi = s^2$ and the gain
 $\gamma = 2s - s^2$, and eliminating $s$ leaves a relation in which
@@ -5827,15 +5827,15 @@ of the new one. The first steps away from a minimum are nearly free. It
 is the last ones that are expensive.
 
 How does a run choose its $s$? Replay with a share $r$ of general data
-minimizes the mixture $(1 - r)\,\ell_{\textrm{d}} + r\,\ell_{\textrm{g}}$,
+minimizes the mixture $(1 - r)\\,\ell_{\textrm{d}} + r\\,\ell_{\textrm{g}}$,
 whose minimum lies at
 
-$$s = \frac{(1 - r)\,h_{\textrm{d}}}{(1 - r)\,h_{\textrm{d}} + r\,h_{\textrm{g}}}.$$
+$$s = \frac{(1 - r)\\,h_{\textrm{d}}}{(1 - r)\\,h_{\textrm{d}} + r\\,h_{\textrm{g}}}.$$
 
 The weight stops earlier the larger the share of replay and the steeper
 the general loss is against that of the domain. Stopping early, or
 training at a lower rate for the same number of steps, also ends at some
-$s < 1$. With one weight there is a single road from $0$ to $\Delta$, and
+$s \lt  1$. With one weight there is a single road from $0$ to $\Delta$, and
 every method picks a point of the same curve. Replay is then no better
 than stopping early, which is a little disappointing. One dimension is
 too few to show what replay is for.
@@ -5845,7 +5845,7 @@ $\mathbf{H}_{\textrm{g}}$ and $\mathbf{H}_{\textrm{d}}$, the base at the
 origin and the optimum of the domain at
 $\boldsymbol{\theta}_{\textrm{d}}$, the minimum of the mixture is
 
-$$\boldsymbol{\theta}_r = \bigl((1 - r)\,\mathbf{H}_{\textrm{d}} + r\,\mathbf{H}_{\textrm{g}}\bigr)^{-1} (1 - r)\,\mathbf{H}_{\textrm{d}}\,\boldsymbol{\theta}_{\textrm{d}},$$
+$$\boldsymbol{\theta}_r = \bigl((1 - r)\\,\mathbf{H}_{\textrm{d}} + r\\,\mathbf{H}_{\textrm{g}}\bigr)^{-1} (1 - r)\\,\mathbf{H}_{\textrm{d}}\\,\boldsymbol{\theta}_{\textrm{d}},$$
 
 an average of the two optima in which each is weighted by its share and
 its curvature. Take $\mathbf{H}_{\textrm{g}} = \textrm{diag}(10, 0.1)$,
@@ -7056,7 +7056,7 @@ the model meets, and the entropy of its predictions, which is the
 surprise that it expects. With $\lambda$ for one over the temperature,
 the two are tied by an identity,
 
-$$\textrm{mean loss} - \textrm{mean entropy} = \lambda\,\frac{\textrm{d}}{\textrm{d}\lambda}\,\textrm{mean loss},$$
+$$\textrm{mean loss} - \textrm{mean entropy} = \lambda\\,\frac{\textrm{d}}{\textrm{d}\lambda}\\,\textrm{mean loss},$$
 
 which Exercise [Entropy, loss and temperature](#ex_lm_continued_pretraining-calibration) derives
 in two lines. Read it at temperature one. A model whose entropy equals
@@ -7212,7 +7212,7 @@ temperature repairs.
        the model moved at that point?
     1. Gradient flow on $\ell_{\textrm{d}}$ starts at the base model and is
        stopped at time $u$. Show that it ends on the same curve, and
-       express $s$ by $u$. For $h_{\textrm{g}} = 10\,h_{\textrm{d}}$,
+       express $s$ by $u$. For $h_{\textrm{g}} = 10\\,h_{\textrm{d}}$,
        which replay share ends at the same point as a flow stopped at
        $s = 1/2$?
     1. Two runs without replay give the points C and A of a concave curve
@@ -7225,7 +7225,7 @@ temperature repairs.
    several weights.
     1. Derive $\boldsymbol{\theta}_r$ by setting the gradient of the
        mixture to zero.
-    1. Show that for $\mathbf{H}_{\textrm{g}} = c\,\mathbf{H}_{\textrm{d}}$
+    1. Show that for $\mathbf{H}_{\textrm{g}} = c\\,\mathbf{H}_{\textrm{d}}$
        the replay solutions lie on the straight line from the base to
        $\boldsymbol{\theta}_{\textrm{d}}$. Conclude that for
        $\mathbf{H}_{\textrm{d}} = \mathbf{I}$ replay then offers nothing
@@ -7310,7 +7310,7 @@ temperature repairs.
     1. Before running anything, sketch forgetting and gain against $r$
        for the example with two weights. Where does the first tenth of
        replay take most of its effect?
-    1. Run the small-scale experiment at $r \in \{0, 0.1, 0.25, 0.5\}$.
+    1. Run the small-scale experiment at $r \in \\{0, 0.1, 0.25, 0.5\\}$.
        The cell with `ARMS_T1` trains instead of loading stored
        results when the environment variable `D2L_RERUN` is set to
        `cpt-t1`, and it then trains every arm of `ARMS_T1`, so reduce the
@@ -7467,14 +7467,14 @@ queries and keys of a head of width $d_h$ into $d_h/2$ pairs of
 coordinates and rotate pair $m$ at position $i$ by the angle $i\omega_m$.
 The frequencies $\omega_m = 10000^{-2m/d_h}$ fall geometrically from one
 radian per token to about $10^{-4}$. An attention score then depends on
-the positions $i$ and $j$ only through the angles $(i - j)\,\omega_m$.
+the positions $i$ and $j$ only through the angles $(i - j)\\,\omega_m$.
 
 Let $T_0$ be the trained window, $T$ the window we want and $s = T/T_0$
 the *scale*; here $T_0 = 4{,}096$ and $s = 4$. The trouble with a longer
 window is confined to the slow pairs. Pair $m$ turns
 $r_m = T_0\omega_m/2\pi$ times within the trained window. A fast pair has
 been round the circle many times, and no gap can show it an angle that it
-has not seen. A pair with $r_m < 1$ has seen only an arc, and a gap longer
+has not seen. A pair with $r_m \lt  1$ has seen only an arc, and a gap longer
 than $T_0$ takes it beyond that arc. The three schemes of
 [Extending a Trained Model's Context](16_chapter_attention-02-positional-information.md#subsec_pos-context-extension) differ in which pairs they slow
 down.
@@ -7484,7 +7484,7 @@ down.
   in training. The fast pairs are slowed with the rest, however, and they
   are the ones that tell neighbouring tokens apart.
 - *NTK-aware scaling* raises the base from $10000$ to
-  $10000\,s^{d_h/(d_h-2)}$, which multiplies $\omega_m$ by
+  $10000\\,s^{d_h/(d_h-2)}$, which multiplies $\omega_m$ by
   $s^{-2m/(d_h-2)}$. The fastest pair is unchanged, the slowest is divided
   by $s$, and the others lie on a geometric curve between the two.
 - *YaRN* (Peng et al., 2024) decides pair by pair from the
@@ -7674,7 +7674,7 @@ profiler agrees with the formula because it counts the same products.
 
 The first consequence is a schedule. A token at 8K costs 2.19 GFLOP, so a
 run that spends 40 of its 100 million tokens at 8K before it moves to 16K
-saves $0.4\,(1 - 2.19/3.55) = 15\%$ of its compute. Production recipes
+saves $0.4\\,(1 - 2.19/3.55) = 15\\%$ of its compute. Production recipes
 lengthen the window in such stages. The largest Llama 3 model went from 8K
 to 128K in six of them and moved on whenever short-context evaluations had
 recovered and a needle test was solved at the new length
@@ -8562,7 +8562,7 @@ only a task that needs distant tokens shows whether the model uses them.
 1. <a id="ex_lm_long_context-temperature" name="ex_lm_long_context-temperature"></a>**Temperature and entropy.** A query attends to $n$ keys with weights
    $p_j \propto \exp(\lambda z_j)$.
     1. Show that the entropy $H$ of the weights satisfies
-       $\mathrm{d}H/\mathrm{d}\lambda = -\lambda\,\textrm{Var}_p(z)$, so
+       $\mathrm{d}H/\mathrm{d}\lambda = -\lambda\\,\textrm{Var}_p(z)$, so
        that sharpening always lowers it.
     1. For scores of small variance $\sigma^2$ show that
        $H \approx \ln n - \lambda^2\sigma^2/2$. YaRN at $s = 4$ raises
@@ -8575,7 +8575,7 @@ only a task that needs distant tokens shows whether the model uses them.
        would offset.
 
 1. **The cost of a schedule.** For the reference model,
-   $F(T) = 0.83 + 0.166\,T/1{,}000$ GFLOP per token.
+   $F(T) = 0.83 + 0.166\\,T/1{,}000$ GFLOP per token.
     1. A schedule reads 20% of its tokens at 4K, 30% at 8K and 50% at 16K.
        How much compute does it save against a run at 16K throughout?
     1. At which window does the attention share reach 0.9, and at which
@@ -8822,7 +8822,7 @@ prompt costs the same forward pass and may be counted as demand.) The
 lifetime cost of the model in FLOPs is therefore
 
 $$
-C_{\textrm{life}}(N, D) = N\,(6D + 2D_{\textrm{inf}}).
+C_{\textrm{life}}(N, D) = N\\,(6D + 2D_{\textrm{inf}}).
 $$
 
 <p align="right">(21.6.2)</p>
@@ -8847,8 +8847,8 @@ must make up for it with more tokens, that is, with a smaller $\Delta_D$.
 
 Where on the contour is the cost lowest? It is easiest to think in
 percentages. With 1% more parameters the power law $A/N^\alpha$ falls by
-$\alpha$ percent, so the loss falls by $0.01\,\alpha\Delta_N$. Likewise 1%
-more tokens lower the loss by $0.01\,\beta\Delta_D$. Now the costs of the
+$\alpha$ percent, so the loss falls by $0.01\\,\alpha\Delta_N$. Likewise 1%
+more tokens lower the loss by $0.01\\,\beta\Delta_D$. Now the costs of the
 two steps. Both bills in [Eq. 21.6.2](#eq_lm_bud_cost) are proportional to $N$,
 so 1% more parameters cost 1% more, whatever the demand. Tokens enter the
 training bill alone, so 1% more tokens raise the lifetime cost by only
@@ -8859,7 +8859,7 @@ move cost from one side to the other and reach the target for less. Hence
 $\alpha\Delta_N = \beta\Delta_D / s$, or
 
 $$
-\alpha\,\Delta_N = \beta\,\Delta_D \left(1 + \frac{D_{\textrm{inf}}}{3D}\right).
+\alpha\\,\Delta_N = \beta\\,\Delta_D \left(1 + \frac{D_{\textrm{inf}}}{3D}\right).
 $$
 
 <p align="right">(21.6.3)</p>
@@ -9157,7 +9157,7 @@ $$
 and since it produces $b$ tokens, the rate of decoding is at most
 
 $$
-r_{\textrm{dec}} = \frac{b}{\max(t_{\textrm{mem}},\, t_{\textrm{cmp}})}
+r_{\textrm{dec}} = \frac{b}{\max(t_{\textrm{mem}},\\, t_{\textrm{cmp}})}
 $$
 
 <p align="right">(21.6.4)</p>
@@ -9309,7 +9309,7 @@ cost per kernel and $n_k$ the number of kernels in a step, counted in a
 profiler trace. A step at batch 1 should then take about
 
 $$
-t_{\textrm{step}} \approx \frac{Nw + Tk}{\beta_{\textrm{mem}}} + n_k\,c,
+t_{\textrm{step}} \approx \frac{Nw + Tk}{\beta_{\textrm{mem}}} + n_k\\,c,
 $$
 
 <p align="right">(21.6.5)</p>
@@ -9372,7 +9372,7 @@ whatever its width.
 
 When are the two terms equal? When the bytes of the weights take as long
 as the kernels. For a thousand kernels that is
-$0.85\,\textrm{ms} \times 918\,\textrm{GB/s} \approx 780$ MB, or 390
+$0.85\\,\textrm{ms} \times 918\\,\textrm{GB/s} \approx 780$ MB, or 390
 million parameters in bf16. Below roughly 400 million parameters a batch-1
 decoding step on this card consists mostly of kernels starting.
 
@@ -9537,21 +9537,21 @@ If $U$ unique tokens are read for $E$ epochs, that is, with $R = E - 1$
 repetitions, the model learns about as much as from
 
 $$
-D' = U + U R^* \left(1 - e^{-R/R^*}\right)
+D' = U + U R^\ast \left(1 - e^{-R/R^\ast}\right)
 $$
 
 <p align="right">(21.6.6)</p>
 
 <a id="eq_lm_bud_effective" name="eq_lm_bud_effective"></a>
 
-fresh tokens, where $R^* \approx 15.4$ is a constant that the authors
+fresh tokens, where $R^\ast \approx 15.4$ is a constant that the authors
 fitted to their runs. (The $E$ of this subsection counts epochs, as in
 [Temperature Sampling and Repetition](24_chapter_lm-03-data.md#subsec_lm_mix_temperature). It is not the `E` of the code, which
 is the floor $L_\infty$.) The form is a summary of experiments and has no
 derivation. Its derivative is what a planner needs. One more epoch at
-epoch $E$ adds $dD'/dE = U e^{-(E-1)/R^*}$ effective tokens, so the worth
+epoch $E$ adds $dD'/dE = U e^{-(E-1)/R^\ast}$ effective tokens, so the worth
 of an epoch, measured in epochs of fresh text, decays exponentially on a
-scale of $R^*$ epochs. The cell checks `d2l.effective_tokens`, the function
+scale of $R^\ast$ epochs. The cell checks `d2l.effective_tokens`, the function
 of [Temperature Sampling and Repetition](24_chapter_lm-03-data.md#subsec_lm_mix_temperature), in two ways: one epoch must be
 worth $U$, and the derivative must agree with finite differences. Then it
 evaluates the derivative at the 4th, the 16th and the 40th epoch.
@@ -9585,7 +9585,7 @@ falling, so from the fortieth epoch on it takes about 26 further passes to
 learn as much as from one epoch of new text, and all the passes that could
 ever follow are worth 1.2 epochs together. In the plot the effective tokens
 leave the dotted line of fresh data early and flatten under the dashed
-limit $U(1 + R^*) = 16.4\,U$. However often a corpus is read, it is never
+limit $U(1 + R^\ast) = 16.4\\,U$. However often a corpus is read, it is never
 worth more than 16.4 corpora of its size read once. The approach to the
 limit is expensive, too: the worth of ten epochs of fresh text takes 14.5
 epochs of repeated text.
@@ -9604,7 +9604,7 @@ For the budget this means that the $D$ of the contour counts effective
 tokens, while the training bill counts the tokens that are processed, $UE$.
 With enough fresh text the two agree, and nothing in this section changes.
 When text is short, each further reduction of $\Delta_D$ costs more than
-the law says, and below $\Delta_D = B\,(16.4\,U)^{-\beta}$ it cannot be had
+the law says, and below $\Delta_D = B\\,(16.4\\,U)^{-\beta}$ it cannot be had
 at any cost. The wall moves to the right, and the optimum moves back toward
 larger models. Exercise [Budgets under repeated data](#ex_lm_budgets-repeated) works this out.
 
@@ -10038,7 +10038,7 @@ A model is paid for twice, in training and for every token that it
 generates. When both bills are counted, the cheapest model that reaches a
 given loss is smaller and reads more tokens per parameter than the training
 rule prescribes, and the first-order condition
-$\alpha\Delta_N = \beta\Delta_D\,(1 + D_{\textrm{inf}}/3D)$ says by how
+$\alpha\Delta_N = \beta\Delta_D\\,(1 + D_{\textrm{inf}}/3D)$ says by how
 much. The minimum is shallow, with a wall on the side of small models, and
 the two published sets of constants disagree about its tokens per
 parameter by a factor of four. Decoding is bound by memory: in seconds of
@@ -10054,9 +10054,9 @@ cannot supply the constants.
 
 1. <a id="ex_lm_budgets-break-even" name="ex_lm_budgets-break-even"></a>**The break-even demand.** Two finished models reach the same loss, a
    larger one with $(N_c, D_c)$ and a smaller one with $(N_s, D_s)$, where
-   $N_s < N_c$ and $N_sD_s > N_cD_c$.
+   $N_s \lt  N_c$ and $N_sD_s \gt  N_cD_c$.
     1. Show that their lifetime costs [Eq. 21.6.2](#eq_lm_bud_cost) are equal at
-       the demand $D_{\textrm{even}} = 3\,(N_sD_s - N_cD_c)/(N_c - N_s)$.
+       the demand $D_{\textrm{even}} = 3\\,(N_sD_s - N_cD_c)/(N_c - N_s)$.
     1. Evaluate it for the first and the third row of the table of optima
        and compare with the value in the legend of the plot.
     1. Explain without calculation why the break-even demand of the
@@ -10065,7 +10065,7 @@ cannot supply the constants.
 
 1. <a id="ex_lm_budgets-llama" name="ex_lm_budgets-llama"></a>**The demand that justifies a model.** Solve [Eq. 21.6.3](#eq_lm_bud_foc) for
    the demand: a model with $(N, D)$ is lifetime-optimal for its own loss
-   at $D_{\textrm{inf}} = 3D\,(\alpha\Delta_N/(\beta\Delta_D) - 1)$.
+   at $D_{\textrm{inf}} = 3D\\,(\alpha\Delta_N/(\beta\Delta_D) - 1)$.
     1. Evaluate this for Llama 3 8B, with 8 billion parameters and 15
        trillion tokens, under both sets of constants in `FITS`. How many
        times its training tokens would the model have to generate?
@@ -10080,12 +10080,12 @@ cannot supply the constants.
    tokens of [Eq. 21.6.6](#eq_lm_bud_effective).
     1. Repeat the argument that led to [Eq. 21.6.3](#eq_lm_bud_foc) with $E$ in
        place of $D$. Show that the condition becomes
-       $\alpha\Delta_N = \beta\Delta_D\,(1 + D_{\textrm{inf}}/(3UE))\,\rho(E)$
-       with $\rho(E) = UE\,e^{-(E-1)/R^*}/D'(E)$, and that
+       $\alpha\Delta_N = \beta\Delta_D\\,(1 + D_{\textrm{inf}}/(3UE))\\,\rho(E)$
+       with $\rho(E) = UE\\,e^{-(E-1)/R^\ast}/D'(E)$, and that
        $\rho(1) = 1$ and $\rho$ decreases in $E$.
-    1. In which direction does $\rho < 1$ move the optimal size, and why?
+    1. In which direction does $\rho \lt  1$ move the optimal size, and why?
     1. Show that the wall moves to
-       $N_{\min} = (A/(\ell - L_\infty - B\,(U(1 + R^*))^{-\beta}))^{1/\alpha}$.
+       $N_{\min} = (A/(\ell - L_\infty - B\\,(U(1 + R^\ast))^{-\beta}))^{1/\alpha}$.
        For Hoffmann's constants and $\ell = 2.0$, how many unique tokens
        are needed for the target to be reachable at all?
 

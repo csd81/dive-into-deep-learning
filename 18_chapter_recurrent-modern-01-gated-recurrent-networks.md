@@ -30,7 +30,7 @@ Recall from [Vanishing and Exploding Gradients](13_chapter_recurrent-neural-netw
 $$\mathbf{h}_t = \tanh(\mathbf{W}_\textrm{hh} \mathbf{h}_{t-1} +
 \mathbf{W}_\textrm{xh} \mathbf{x}_t + \mathbf{b}_\textrm{h}).$$
 
-A perturbation to $\mathbf{h}_{t-k}$ reaches $\mathbf{h}_t$ multiplied by a chain of $k$ step Jacobians $\mathbf{J}_s = \textrm{diag}(1 - \mathbf{h}_s^2)\,\mathbf{W}_\textrm{hh}$:
+A perturbation to $\mathbf{h}_{t-k}$ reaches $\mathbf{h}_t$ multiplied by a chain of $k$ step Jacobians $\mathbf{J}_s = \textrm{diag}(1 - \mathbf{h}_s^2)\\,\mathbf{W}_\textrm{hh}$:
 
 $$
 \frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_{t-k}} = \mathbf{J}_t
@@ -41,9 +41,9 @@ $$
 
 <a id="eq_lstm-jacobian-product" name="eq_lstm-jacobian-product"></a>
 
-For a single scalar unit, each factor is $w(1 - h_s^2)$ of magnitude at most $|w|$. When $|w| < 1$, the product shrinks at least as fast as $|w|^k$ (at $w = 0.9$, to about $4\%$ over 30 steps and $\le 0.003\%$ over 100 steps).
+For a single scalar unit, each factor is $w(1 - h_s^2)$ of magnitude at most $|w|$. When $|w| \lt  1$, the product shrinks at least as fast as $|w|^k$ (at $w = 0.9$, to about $4\\%$ over 30 steps and $\le 0.003\\%$ over 100 steps).
 
-For a matrix $\mathbf{W}_\textrm{hh}$, if its largest singular value is below $1$, every factor contracts every vector and the product must vanish. Over many steps, matrix powers scale as $\rho^k$, where the *spectral radius* $\rho$ (the largest eigenvalue magnitude) satisfies $\rho \le \|\mathbf{W}_\textrm{hh}\|_2$. If $\rho \approx 1$ and the state remains small so $\tanh$ is nearly linear, components along the leading eigenvectors can survive for many steps—a borderline regime we will observe in our experiments below. Away from $\rho \approx 1$, gradients either explode (which gradient clipping can cap) or vanish (which no post-hoc rescaling can recover).
+For a matrix $\mathbf{W}_\textrm{hh}$, if its largest singular value is below $1$, every factor contracts every vector and the product must vanish. Over many steps, matrix powers scale as $\rho^k$, where the *spectral radius* $\rho$ (the largest eigenvalue magnitude) satisfies $\rho \le \\|\mathbf{W}_\textrm{hh}\\|_2$. If $\rho \approx 1$ and the state remains small so $\tanh$ is nearly linear, components along the leading eigenvectors can survive for many steps—a borderline regime we will observe in our experiments below. Away from $\rho \approx 1$, gradients either explode (which gradient clipping can cap) or vanish (which no post-hoc rescaling can recover).
 
 #### An Additive Memory <a id="an-additive-memory" name="an-additive-memory"></a>
 
@@ -53,7 +53,7 @@ The simplest recurrence with unit Jacobian is a pure running sum, $c_t = c_{t-1}
 
 To retain relevant inputs while discarding irrelevant ones, we let the network choose at each step a retention fraction $f_t \in (0, 1)$ and an input fraction $i_t \in (0, 1)$ multiplying new candidate content $\tilde{c}_t$:
 
-$$c_t = f_t\, c_{t-1} + i_t\, \tilde{c}_t.$$
+$$c_t = f_t\\, c_{t-1} + i_t\\, \tilde{c}_t.$$
 
 <p align="right">(12.1.2)</p>
 
@@ -356,7 +356,7 @@ for name, W in (('LeCun normal', rng.normal(0, n ** -0.5, (n, n))),
           f' largest singular value {np.linalg.norm(W, 2):.2f}')
 ```
 
-The LeCun normal matrix has spectral radius $1.02$ (sitting right at the $\rho \approx 1$ borderline where leading eigenmodes neither vanish nor explode when states are small), whereas the uniform default-scale matrix has spectral radius $0.62$ (shrinking states by $\sim 0.6$ per step). Now we train two seeds of all six models across delays $T \in \{20, 50, 100, 200\}$.
+The LeCun normal matrix has spectral radius $1.02$ (sitting right at the $\rho \approx 1$ borderline where leading eigenmodes neither vanish nor explode when states are small), whereas the uniform default-scale matrix has spectral radius $0.62$ (shrinking states by $\sim 0.6$ per step). Now we train two seeds of all six models across delays $T \in \\{20, 50, 100, 200\\}$.
 
 <a id="lstm-delayed-recall-5" name="lstm-delayed-recall-5"></a>
 
@@ -553,7 +553,7 @@ Three findings stand out from the table:
 
 ### Summary <a id="summary" name="summary"></a>
 
-In a plain recurrent network, signals and gradients pass through a product of step Jacobians governed by a single shared matrix $\mathbf{W}_\textrm{hh}$, surviving over long horizons only when its spectral radius sits near $1$. Gated recurrent networks introduce an elementwise additive memory path $c_t = f_t c_{t-1} + i_t \tilde{c}_t$ controlled by learned sigmoid gates. The LSTM separates an internal memory cell $\mathbf{c}_t$ (guarded by input, forget, and output gates) from the exposed state $\mathbf{h}_t$, while the GRU couples the forget and input gates ($1 - \mathbf{z}_t$) and filters the recurrent state via a reset gate $\mathbf{r}_t$ on a single state vector. On synthetic delayed recall, initializing forget/update gates near $1$ (`init_keep_gate`) is decisive, turning chance accuracy at $T \ge 50$ into $100\%$ recall at $T = 200$. On byte-level WikiText-103 inside a residual backbone (`SeqLM`), LSTM and GRU mixers outperform both equal-width and parameter-matched plain RNNs by $0.03$–$0.05$ nats/byte, but their dependence on $\mathbf{h}_{t-1}$ inside the gates still forces $T$ sequential steps during training.
+In a plain recurrent network, signals and gradients pass through a product of step Jacobians governed by a single shared matrix $\mathbf{W}_\textrm{hh}$, surviving over long horizons only when its spectral radius sits near $1$. Gated recurrent networks introduce an elementwise additive memory path $c_t = f_t c_{t-1} + i_t \tilde{c}_t$ controlled by learned sigmoid gates. The LSTM separates an internal memory cell $\mathbf{c}_t$ (guarded by input, forget, and output gates) from the exposed state $\mathbf{h}_t$, while the GRU couples the forget and input gates ($1 - \mathbf{z}_t$) and filters the recurrent state via a reset gate $\mathbf{r}_t$ on a single state vector. On synthetic delayed recall, initializing forget/update gates near $1$ (`init_keep_gate`) is decisive, turning chance accuracy at $T \ge 50$ into $100\\%$ recall at $T = 200$. On byte-level WikiText-103 inside a residual backbone (`SeqLM`), LSTM and GRU mixers outperform both equal-width and parameter-matched plain RNNs by $0.03$–$0.05$ nats/byte, but their dependence on $\mathbf{h}_{t-1}$ inside the gates still forces $T$ sequential steps during training.
 
 ### Exercises <a id="exercises" name="exercises"></a>
 
@@ -584,7 +584,7 @@ In a plain recurrent network, signals and gradients pass through a product of st
    $\mathbf{c}_t$ again before the output gate.
     1. Starting from $\mathbf{c}_0 = \mathbf{0}$, show that every entry of
        $\mathbf{c}_t$ is smaller than $t$ in magnitude. Show further that if
-       every forget-gate value is at most $f_\textrm{max} < 1$ and every
+       every forget-gate value is at most $f_\textrm{max} \lt  1$ and every
        input-gate value at most $i_\textrm{max}$, every entry stays below
        $i_\textrm{max} / (1 - f_\textrm{max})$ in magnitude, whatever $t$
        is.
@@ -723,7 +723,7 @@ Because human evaluation is too slow to run inside a training loop, machine tran
 
 **chrF** compares character $n$-grams (with spaces stripped) for orders $n = 1, \ldots, 6$, avoiding tokenization sensitivity and granting partial credit for shared stems or near-miss inflections. For each order $n$, precision is the fraction of candidate $n$-grams present in the reference, and recall is the fraction of reference $n$-grams present in the candidate (using multiset intersection `p & r` so repeated $n$-grams are clipped at their reference count). Averaging precision and recall across the six orders to obtain $P$ and $R$, chrF computes the $F_\beta$-score:
 
-$$F_\beta = \frac{(1 + \beta^2)\, P R}{\beta^2 P + R}.$$
+$$F_\beta = \frac{(1 + \beta^2)\\, P R}{\beta^2 P + R}.$$
 
 With $\beta = 2$, recall weighs more heavily than precision.
 
@@ -750,7 +750,7 @@ def chrf(pred, label, n=6, beta=2):  #@save
 
 **BLEU** (Papineni et al., 2002) measures clipped word $n$-gram precisions $p_n$ ($n = 1, \ldots, k$) and multiplies their weighted geometric mean by a *brevity penalty* so short, high-precision fragments cannot game the score:
 
-$$\text{BLEU} = \exp\!\left(\min\!\left(0, 1 - \frac{\text{len}_{\text{label}}}{\text{len}_{\text{pred}}}\right)\right) \prod_{n=1}^{k} p_n^{1/2^n}.$$
+$$\text{BLEU} = \exp\\!\left(\min\\!\left(0, 1 - \frac{\text{len}_{\text{label}}}{\text{len}_{\text{pred}}}\right)\right) \prod_{n=1}^{k} p_n^{1/2^n}.$$
 
 <p align="right">(12.2.2)</p>
 
@@ -876,7 +876,7 @@ def reversal_accuracy(num_hiddens, length):
         return (model(X).argmax(-1) == Y).float().mean().item()
 ```
 
-We run two seeds for state widths 64 and 256 across lengths $T \in \{8, 16, 32, 64\}$ (chance accuracy is $1/16 \approx 0.06$).
+We run two seeds for state widths 64 and 256 across lengths $T \in \\{8, 16, 32, 64\\}$ (chance accuracy is $1/16 \approx 0.06$).
 
 <a id="seq2seq-the-fixed-state-bottleneck-4" name="seq2seq-the-fixed-state-bottleneck-4"></a>
 
@@ -914,7 +914,7 @@ The encoder--decoder architecture maps a variable-length source sequence to a va
        this section with the correct previous letters as input. Use Fano's
        inequality ([Fano's Inequality](34_chapter_mdl-information-theory-05-mutual-information.md#subsec_mdl-fano)) and the chain rule of mutual
        information to show that at least
-       $T\,(4 - H_\textrm{b}(1 - p) - (1 - p)\log_2 15)$ bits about the
+       $T\\,(4 - H_\textrm{b}(1 - p) - (1 - p)\log_2 15)$ bits about the
        string came through $\mathbf{c}$, where $H_\textrm{b}$ is the binary
        entropy in bits.
     1. Evaluate this bound for each entry of the table and compare it with
@@ -966,7 +966,7 @@ from d2l import torch as d2l
 
 Start with a scalar state $h_t$ that retains a fixed fraction $a \in (0, 1)$ of its previous value and adds the input $x_t$:
 
-$$h_t = a\, h_{t-1} + x_t, \qquad h_0 = 0.$$
+$$h_t = a\\, h_{t-1} + x_t, \qquad h_0 = 0.$$
 
 <p align="right">(12.3.1)</p>
 
@@ -1119,7 +1119,7 @@ print(f'max deviation: '
       f'{(linear_scan(a, b) - sequential_scan(a, b)).abs().max():.1e}')
 ```
 
-The parallel scan and sequential loop agree to float32 rounding tolerance ($< 10^{-6}$).
+The parallel scan and sequential loop agree to float32 rounding tolerance ($\lt  10^{-6}$).
 
 ### A Linear Recurrent Language Model <a id="a-linear-recurrent-language-model" name="a-linear-recurrent-language-model"></a>
 
@@ -1233,7 +1233,7 @@ for g in (0.5, 0.9, 0.99):
           f'{(Z > g).float().mean():7.1%}')
 ```
 
-Training increases the share of gates with half-life $\ge 7$ bytes ($g > 0.9$) more than tenfold (from $\sim 1\%$ to about $18\%$), matching the word-level timescales needed over 128-byte windows, while almost no gates reach $g > 0.99$ (half-life 69 bytes) from zero-bias initialization.
+Training increases the share of gates with half-life $\ge 7$ bytes ($g \gt  0.9$) more than tenfold (from $\sim 1\\%$ to about $18\\%$), matching the word-level timescales needed over 128-byte windows, while almost no gates reach $g \gt  0.99$ (half-life 69 bytes) from zero-bias initialization.
 
 ### Cost against Attention <a id="subsec_linear-recurrence-cost" name="subsec_linear-recurrence-cost"></a>
 
@@ -1278,7 +1278,7 @@ def time_call(layer, T):
                                 warmup=1, repeats=3).time
 ```
 
-Sweeping `time_call` across sequence lengths $T \in \{512, 1024, 2048, 4096, 8192, 16384\}$ compares the wall-clock runtime of `GRU`, `minGRU`, and `attention` on log–log axes:
+Sweeping `time_call` across sequence lengths $T \in \\{512, 1024, 2048, 4096, 8192, 16384\\}$ compares the wall-clock runtime of `GRU`, `minGRU`, and `attention` on log–log axes:
 
 <a id="linear-recurrence-cost-against-attention-2" name="linear-recurrence-cost-against-attention-2"></a>
 
@@ -1300,7 +1300,7 @@ The empirical scaling curves match [Table: Cost of one layer of width $d$ on $T$
 - **`minGRU`:** nearly flat across the entire 32-fold increase in sequence length.
 - **`attention`:** nearly flat up to $T \approx 2{,}048$ where $O(Td^2)$ projections and memory traffic dominate, then bending upward toward $2\times$ per doubling once the $O(T^2 d)$ attention term takes over.
 
-The doubling scan of `minGRU` grows by under $50\%$; `attention`, faster at short lengths, crosses it near $T = 4{,}096$ and trails it by about $2.5\times$ at $T = 16{,}384$.
+The doubling scan of `minGRU` grows by under $50\\%$; `attention`, faster at short lengths, crosses it near $T = 4{,}096$ and trails it by about $2.5\times$ at $T = 16{,}384$.
 
 What `minGRU` still lacks is a structured way to initialize and control multi-timescale memories—the question [Section 12.4](#sec_ssm) addresses via continuous-time state space models.
 
@@ -1402,20 +1402,20 @@ from d2l import torch as d2l
 
 Start with a scalar state $h(t)$ that decays at rate $\lambda$ while driven by an input signal $x(t)$:
 
-$$h'(t) = \lambda\, h(t) + x(t).$$
+$$h'(t) = \lambda\\, h(t) + x(t).$$
 
 <p align="right">(12.4.1)</p>
 
 <a id="eq_ssm_scalar" name="eq_ssm_scalar"></a>
 
-With $x(t) = 0$, the solution is $h(t) = e^{\lambda t} h(0)$. Stability requires $\lambda < 0$, so that $h(t)$ decays exponentially (at $\lambda = -1$, a fraction $e^{-1} \approx 0.37$ remains after one unit of continuous time), whereas $\lambda > 0$ grows without bound. Crucially, $\lambda$ is a decay rate *per unit of time*, not per token step.
+With $x(t) = 0$, the solution is $h(t) = e^{\lambda t} h(0)$. Stability requires $\lambda \lt  0$, so that $h(t)$ decays exponentially (at $\lambda = -1$, a fraction $e^{-1} \approx 0.37$ remains after one unit of continuous time), whereas $\lambda \gt  0$ grows without bound. Crucially, $\lambda$ is a decay rate *per unit of time*, not per token step.
 
 A *state space model* (SSM) generalizes [Eq. 12.4.1](#eq_ssm_scalar) to an $N$-dimensional state vector $\mathbf{h}(t) \in \mathbb{R}^N$ driven by a scalar input $x(t)$ and projected to a scalar output $y(t)$:
 
 $$
 \begin{aligned}
-\mathbf{h}'(t) &= \mathbf{A}\, \mathbf{h}(t) + \mathbf{B}\, x(t), \\
-y(t) &= \mathbf{C}\, \mathbf{h}(t) + D\, x(t),
+\mathbf{h}'(t) &= \mathbf{A}\\, \mathbf{h}(t) + \mathbf{B}\\, x(t), \\
+y(t) &= \mathbf{C}\\, \mathbf{h}(t) + D\\, x(t),
 \end{aligned}
 $$
 
@@ -1425,7 +1425,7 @@ $$
 
 where $\mathbf{B} \in \mathbb{R}^N$ projects the input into the state, the *state matrix* $\mathbf{A} \in \mathbb{R}^{N \times N}$ evolves the state, $\mathbf{C} \in \mathbb{R}^{1 \times N}$ reads it out, and $D \in \mathbb{R}$ is a direct skip connection.
 
-We restrict $\mathbf{A} = \textrm{diag}(\lambda_1, \ldots, \lambda_N)$ to be diagonal, reducing [Eq. 12.4.2](#eq_ssm_cont) to $N$ independent copies of [Eq. 12.4.1](#eq_ssm_scalar) evolving at rates $\lambda_1, \ldots, \lambda_N$ and linearly combined by $\mathbf{C}$. While a dense $\mathbf{A}$ costs $O(N^2)$ per step and $O(N^3)$ per associative scan combine, a diagonal $\mathbf{A}$ costs $O(N)$ scalar operations. Over the complex numbers, almost every matrix is diagonalizable and $\mathbf{B}, \mathbf{C}$ absorb the eigenvector change of basis, so diagonal structure sacrifices almost no expressive power (Gu et al., 2022). Using *real* rates $\lambda_n < 0$ drops oscillatory modes ($\lambda = -\alpha + i\omega$, explored in the exercises) in exchange for purely real arithmetic.
+We restrict $\mathbf{A} = \textrm{diag}(\lambda_1, \ldots, \lambda_N)$ to be diagonal, reducing [Eq. 12.4.2](#eq_ssm_cont) to $N$ independent copies of [Eq. 12.4.1](#eq_ssm_scalar) evolving at rates $\lambda_1, \ldots, \lambda_N$ and linearly combined by $\mathbf{C}$. While a dense $\mathbf{A}$ costs $O(N^2)$ per step and $O(N^3)$ per associative scan combine, a diagonal $\mathbf{A}$ costs $O(N)$ scalar operations. Over the complex numbers, almost every matrix is diagonalizable and $\mathbf{B}, \mathbf{C}$ absorb the eigenvector change of basis, so diagonal structure sacrifices almost no expressive power (Gu et al., 2022). Using *real* rates $\lambda_n \lt  0$ drops oscillatory modes ($\lambda = -\alpha + i\omega$, explored in the exercises) in exchange for purely real arithmetic.
 
 An SSM layer processes a $d$-dimensional input sequence by running one such $N$-state system independently per coordinate (*channel*), giving a total layer state of $d \times N$ numbers—$N$ times larger than a minGRU of width $d$.
 
@@ -1435,7 +1435,7 @@ To apply [Eq. 12.4.2](#eq_ssm_cont) to a discrete token sequence, we sample the 
 
 $$
 \begin{aligned}
-h_t &= \bar{a}\, h_{t-1} + \bar{b}\, x_t, \\
+h_t &= \bar{a}\\, h_{t-1} + \bar{b}\\, x_t, \\
 \bar{a} &= e^{\Delta \lambda}, \qquad
 \bar{b} = \frac{e^{\Delta \lambda} - 1}{\lambda}.
 \end{aligned}
@@ -1445,17 +1445,17 @@ $$
 
 <a id="eq_zoh" name="eq_zoh"></a>
 
-When $\lambda = -1$, we have $\bar{b} = 1 - \bar{a}$, so [Eq. 12.4.3](#eq_zoh) becomes the convex combination $h_t = \bar{a}\, h_{t-1} + (1 - \bar{a})\, x_t$, identical to the minimal GRU update ([The Minimal GRU](#subsec_mingru)) with $\bar{a} = e^{-\Delta}$ acting as the update gate. The step size $\Delta$ directly controls memory length: at $\lambda = -1$, $\Delta = 0.01$ gives $\bar{a} = 0.990$ (half-life 69 steps), $\Delta = 0.1$ gives $\bar{a} = 0.905$ (half-life 7 steps), and $\Delta = 1$ gives $\bar{a} = 0.37$.
+When $\lambda = -1$, we have $\bar{b} = 1 - \bar{a}$, so [Eq. 12.4.3](#eq_zoh) becomes the convex combination $h_t = \bar{a}\\, h_{t-1} + (1 - \bar{a})\\, x_t$, identical to the minimal GRU update ([The Minimal GRU](#subsec_mingru)) with $\bar{a} = e^{-\Delta}$ acting as the update gate. The step size $\Delta$ directly controls memory length: at $\lambda = -1$, $\Delta = 0.01$ gives $\bar{a} = 0.990$ (half-life 69 steps), $\Delta = 0.1$ gives $\bar{a} = 0.905$ (half-life 7 steps), and $\Delta = 1$ gives $\bar{a} = 0.37$.
 
-Parameterizing $\lambda = -e^\theta < 0$ and $\Delta > 0$ guarantees $\bar{a} = e^{\Delta\lambda} \in (0, 1)$, just like a sigmoid gate. What is new is the factored structure of the half-life $\ln 2 / (\Delta|\lambda|)$ ([Figure: Zero-order hold turns a real rate $\lambda < 0$ into a decay per step…](#fig_ssm_discretization)): the $N$ rates $\lambda_1, \ldots, \lambda_N$ spread the states of a channel across distinct relative timescales, while the single channel step size $\Delta$ dilates or compresses all $N$ timescales together.
+Parameterizing $\lambda = -e^\theta \lt  0$ and $\Delta \gt  0$ guarantees $\bar{a} = e^{\Delta\lambda} \in (0, 1)$, just like a sigmoid gate. What is new is the factored structure of the half-life $\ln 2 / (\Delta|\lambda|)$ ([Figure: Zero-order hold turns a real rate $\lambda \lt  0$ into a decay per step…](#fig_ssm_discretization)): the $N$ rates $\lambda_1, \ldots, \lambda_N$ spread the states of a channel across distinct relative timescales, while the single channel step size $\Delta$ dilates or compresses all $N$ timescales together.
 
-![Zero-order hold turns a real rate $\lambda < 0$ into a decay per step $\bar{a} = e^{-\Delta|\lambda|}$, which depends only on the product $\Delta|\lambda|$. The labels give the half-life in steps, $\ln 2 / (\Delta|\lambda|)$. The shaded band is the range that the S4D initialization covers, with $\Delta$ between 0.001 and 0.1 and $|\lambda|$ between 1 and 16.](img/mdl-modernrnn-discretization.svg)
+![Zero-order hold turns a real rate $\lambda \lt  0$ into a decay per step $\bar{a} = e^{-\Delta|\lambda|}$, which depends only on the product $\Delta|\lambda|$. The labels give the half-life in steps, $\ln 2 / (\Delta|\lambda|)$. The shaded band is the range that the S4D initialization covers, with $\Delta$ between 0.001 and 0.1 and $|\lambda|$ between 1 and 16.](img/mdl-modernrnn-discretization.svg)
 
 <a id="fig_ssm_discretization" name="fig_ssm_discretization"></a>
 
 For a diagonal $\mathbf{A}$, ZOH applies elementwise: $\bar{a}_n = e^{\Delta \lambda_n}$ and $\bar{b}_n = (e^{\Delta \lambda_n} - 1) b_n / \lambda_n$ (computed via `expm1` to avoid catastrophic cancellation when $\Delta\lambda_n$ is small; for the dense matrix exponential $\bar{\mathbf{A}} = e^{\Delta\mathbf{A}}$, see [Linear Systems with an Input](35_chapter_mdl-dynamics-01-notation.md#subsec_mdl-ode-driven-linear)).
 
-Real-valued S4D initializes $\lambda_n = -n$ for $n = 1, \ldots, N$ (the diagonal of the HiPPO legendre projection matrix (Gu et al., 2020)) and draws each channel's step size $\Delta$ log-uniformly from $[0.001, 0.1]$. With $N = 16$, initial half-lives span from under half a step ($\Delta = 0.1, \lambda = -16$) to 693 steps ($\Delta = 0.001, \lambda = -1$), covering the shaded band of [Figure: Zero-order hold turns a real rate $\lambda < 0$ into a decay per step…](#fig_ssm_discretization) before a single gradient step is taken.
+Real-valued S4D initializes $\lambda_n = -n$ for $n = 1, \ldots, N$ (the diagonal of the HiPPO legendre projection matrix (Gu et al., 2020)) and draws each channel's step size $\Delta$ log-uniformly from $[0.001, 0.1]$. With $N = 16$, initial half-lives span from under half a step ($\Delta = 0.1, \lambda = -16$) to 693 steps ($\Delta = 0.001, \lambda = -1$), covering the shaded band of [Figure: Zero-order hold turns a real rate $\lambda \lt  0$ into a decay per step…](#fig_ssm_discretization) before a single gradient step is taken.
 
 #### The Convolutional Form <a id="subsec_ssm-conv" name="subsec_ssm-conv"></a>
 
@@ -1463,7 +1463,7 @@ When $\bar{a}_n$, $\bar{b}_n$, and $\mathbf{C}$ do not vary with token position 
 
 $$
 \begin{aligned}
-y_t &= \sum_{k=0}^{t-1} K_k\, x_{t-k} + D x_t, \\
+y_t &= \sum_{k=0}^{t-1} K_k\\, x_{t-k} + D x_t, \\
 K_k &= \sum_{n=1}^{N} c_n \bar{a}_n^k \bar{b}_n.
 \end{aligned}
 $$
@@ -1486,7 +1486,7 @@ Each channel's impulse response $\mathbf{K} = (K_0, K_1, \ldots)$ is a linear co
 
 What does a multi-state diagonal SSM add beyond setting a minGRU's initial gate biases to match S4D's decays? First, the single step size $\Delta$ per channel scales all $N$ timescales together, which [Section 12.5](18_chapter_recurrent-modern-02-selective-state-space-models.md#sec_mamba) will make input-dependent. Second, combining $N$ states via the readout $\mathbf{C}$ lets each channel shape a convolutional kernel $K_k = \sum_{n=1}^N c_n \bar{a}_n^k \bar{b}_n$ that is a sum of $N$ exponentials rather than a single monotone decay.
 
-How closely can $N$ real exponentials approximate a non-monotone delay kernel? Suppose a channel needs to read the input from 20 steps back: either a sharp spike ($K_{20} = 1$, zero elsewhere) or a smooth Gaussian bump around lag 20. A single state ($N = 1$) always peaks at lag $0$. Below we fit the readout weights $\mathbf{c}$ of $N \in \{1, 4, 16\}$ states (at S4D rates $\lambda_n = -n$ and fixed $\Delta = 0.05$) by least squares and inspect both the relative residual error $\|\mathbf{K} - \textrm{target}\| / \|\textrm{target}\|$ and the magnitude of the required readout weights $|\mathbf{c}|_\infty$.
+How closely can $N$ real exponentials approximate a non-monotone delay kernel? Suppose a channel needs to read the input from 20 steps back: either a sharp spike ($K_{20} = 1$, zero elsewhere) or a smooth Gaussian bump around lag 20. A single state ($N = 1$) always peaks at lag $0$. Below we fit the readout weights $\mathbf{c}$ of $N \in \\{1, 4, 16\\}$ states (at S4D rates $\lambda_n = -n$ and fixed $\Delta = 0.05$) by least squares and inspect both the relative residual error $\\|\mathbf{K} - \textrm{target}\\| / \\|\textrm{target}\\|$ and the magnitude of the required readout weights $|\mathbf{c}|_\infty$.
 
 <a id="ssm-what-the-continuous-time-view-adds" name="ssm-what-the-continuous-time-view-adds"></a>
 
@@ -1518,7 +1518,7 @@ With $N = 1$, the kernel peaks at lag 0 and misses both targets. With $N = 16$, 
 
 #### The S4D Layer <a id="the-s4d-layer" name="the-s4d-layer"></a>
 
-The `S4D` layer maintains $N$ real states for each of its $d$ channels. It parameterizes rates as $\lambda_n = -e^{\theta_n} < 0$ (`log_neg_rate`) and step sizes via `log_dt`, fixes $\mathbf{B} = \mathbf{1}$ (since only the product $b_n c_n$ enters [Eq. 12.4.4](#eq_ssm_kernel) and $\mathbf{C}$ is learned), and computes $(\bar{\mathbf{a}}, \bar{\mathbf{b}})$ in `discretize` via [Eq. 12.4.3](#eq_zoh).
+The `S4D` layer maintains $N$ real states for each of its $d$ channels. It parameterizes rates as $\lambda_n = -e^{\theta_n} \lt  0$ (`log_neg_rate`) and step sizes via `log_dt`, fixes $\mathbf{B} = \mathbf{1}$ (since only the product $b_n c_n$ enters [Eq. 12.4.4](#eq_ssm_kernel) and $\mathbf{C}$ is learned), and computes $(\bar{\mathbf{a}}, \bar{\mathbf{b}})$ in `discretize` via [Eq. 12.4.3](#eq_zoh).
 
 <a id="ssm-the-s4d-layer-1" name="ssm-the-s4d-layer-1"></a>
 
@@ -1664,7 +1664,7 @@ Yet time-invariant dynamics have a fundamental blind spot: every token at lag $k
 
 ### Summary <a id="summary-4" name="summary-4"></a>
 
-Discretizing a continuous-time diagonal state space model $\mathbf{h}'(t) = \mathbf{A}\mathbf{h}(t) + \mathbf{B}x(t)$ with rates $\lambda_n < 0$ under zero-order hold at step size $\Delta$ yields a linear recurrence with decays $\bar{a}_n = e^{\Delta\lambda_n}$ and half-lives $\ln 2 / (\Delta|\lambda_n|)$. Initializing $\lambda_n = -n$ and drawing $\Delta$ log-uniformly across $[0.001, 0.1]$ equips each channel of `S4D` with $N$ exponentially decaying states spanning half-lives from under 1 step to nearly 700 steps. Because its parameters are time-invariant, `S4D` can be evaluated equivalently as an $O(1)$-state recurrence at inference time or as a causal convolution via the FFT during training. On 1,000-step delayed recall, starting with long-timescale decays (whether in `S4D` or transferred to `minGRU` gate biases) is the decisive factor that enables learning, though fixed dynamics still cannot selectively ignore irrelevant inputs.
+Discretizing a continuous-time diagonal state space model $\mathbf{h}'(t) = \mathbf{A}\mathbf{h}(t) + \mathbf{B}x(t)$ with rates $\lambda_n \lt  0$ under zero-order hold at step size $\Delta$ yields a linear recurrence with decays $\bar{a}_n = e^{\Delta\lambda_n}$ and half-lives $\ln 2 / (\Delta|\lambda_n|)$. Initializing $\lambda_n = -n$ and drawing $\Delta$ log-uniformly across $[0.001, 0.1]$ equips each channel of `S4D` with $N$ exponentially decaying states spanning half-lives from under 1 step to nearly 700 steps. Because its parameters are time-invariant, `S4D` can be evaluated equivalently as an $O(1)$-state recurrence at inference time or as a causal convolution via the FFT during training. On 1,000-step delayed recall, starting with long-timescale decays (whether in `S4D` or transferred to `minGRU` gate biases) is the decisive factor that enables learning, though fixed dynamics still cannot selectively ignore irrelevant inputs.
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
@@ -1676,14 +1676,14 @@ Discretizing a continuous-time diagonal state space model $\mathbf{h}'(t) = \mat
    ([Stiffness and Implicit Methods](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-stiffness-implicit) studies the two Euler rules as
    solvers of a differential equation).
     1. For each rule, find the step sizes $\Delta$ for which every
-       $\lambda < 0$ gives $|\bar{a}| < 1$. Which rule can make a stable
+       $\lambda \lt  0$ gives $|\bar{a}| \lt  1$. Which rule can make a stable
        continuous system unstable?
     1. Show that backward Euler with $\lambda = -1$ gives the update $h_t =
        z h_{t-1} + (1 - z) x_t$ with $z = \sigma(-\log\Delta)$, the blend of
        a GRU whose update gate has the negative logarithm of the step size as
        its pre-activation.
     1. Simulate the response of each rule to a unit step input for
-       $\lambda = -1$ and $\Delta \in \{0.1, 1, 3\}$, and compare with the
+       $\lambda = -1$ and $\Delta \in \\{0.1, 1, 3\\}$, and compare with the
        exact solution $1 - e^{-t}$.
 
 1. [code] **Delays and kernels.** Use `fit_kernel` to study which memories
@@ -1701,10 +1701,10 @@ Discretizing a continuous-time diagonal state space model $\mathbf{h}'(t) = \mat
        weights of the least-squares fits predict?
 
 1. [code] **Complex rates.** A state with the complex rate $\lambda =
-   -\alpha + i\omega$, $\alpha > 0$, decays while it rotates.
+   -\alpha + i\omega$, $\alpha \gt  0$, decays while it rotates.
     1. Show that the zero-order hold gives $\bar{a} = e^{-\alpha\Delta}
        e^{i\omega\Delta}$, and that two states with conjugate rates, input
-       weights, and readout weights contribute a real kernel $K_k = r\,
+       weights, and readout weights contribute a real kernel $K_k = r\\,
        e^{-\alpha\Delta k} \cos(\omega\Delta k + \varphi)$ for some $r \ge 0$
        and $\varphi$. How many real parameters does such a pair have, and
        how many does a pair of real states have?

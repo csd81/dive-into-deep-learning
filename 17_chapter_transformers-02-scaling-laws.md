@@ -6,7 +6,7 @@ Part 2 of 2 of [Transformers](17_chapter_transformers.md).
 
 When pretraining a Transformer language model ([Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt)), two macroscopic quantities determine the compute bill: the number of **non-embedding parameters $N$** in the $L$ Transformer blocks, and the number of **training tokens $D$** streamed through the optimizer. Because each token requires a predictable number of floating-point operations (FLOPs) per parameter, a fixed training compute budget $C$ (in FLOPs) forces a direct trade-off between model size $N$ and data budget $D$: should we train a larger model for fewer steps, or a smaller model on more tokens?
 
-Empirical **neural scaling laws** (Kaplan, 2020) revealed that validation cross-entropy loss follows a smooth power-law surface $\mathcal{L}(N, D)$ across orders of magnitude in $N$ and $D$. Hoffmann (2022) then showed that minimizing loss at fixed pretraining compute $C \approx 6 N D$ requires scaling model parameters $N^*(C)$ and training tokens $D^*(C)$ in **equal proportion** ($N^* \propto C^{1/2}, D^* \propto C^{1/2}$, with roughly $D^* / N^* \approx 20$ tokens per parameter, [Figure: Loss contours of the Chinchilla law with the refit constants of…](#fig_mdl-transformers-chinchilla)). This section derives the parameter census $N \approx 12 L d^2$ and the FLOP rule $C \approx 6 N D$, verifies both against exact operator counters, runs a 15-model scaling grid across 5 sizes and 3 token budgets on WikiText-103, and explains why accounting for **inference cost** shifts modern open models toward training smaller models far past the Chinchilla ratio.
+Empirical **neural scaling laws** (Kaplan, 2020) revealed that validation cross-entropy loss follows a smooth power-law surface $\mathcal{L}(N, D)$ across orders of magnitude in $N$ and $D$. Hoffmann (2022) then showed that minimizing loss at fixed pretraining compute $C \approx 6 N D$ requires scaling model parameters $N^\ast(C)$ and training tokens $D^\ast(C)$ in **equal proportion** ($N^\ast \propto C^{1/2}, D^\ast \propto C^{1/2}$, with roughly $D^\ast / N^\ast \approx 20$ tokens per parameter, [Figure: Loss contours of the Chinchilla law with the refit constants of…](#fig_mdl-transformers-chinchilla)). This section derives the parameter census $N \approx 12 L d^2$ and the FLOP rule $C \approx 6 N D$, verifies both against exact operator counters, runs a 15-model scaling grid across 5 sizes and 3 token budgets on WikiText-103, and explains why accounting for **inference cost** shifts modern open models toward training smaller models far past the Chinchilla ratio.
 
 <a id="scaling-laws-scaling-laws-and-the-modern-recipe" name="scaling-laws-scaling-laws-and-the-modern-recipe"></a>
 
@@ -36,7 +36,7 @@ In a dense $L$-block `GPT` of hidden width $d$ with standard multi-head attentio
 - Each `SwiGLU` FFN holds three matrices ($\mathbf{W}_g, \mathbf{W}_1 \in \mathbb{R}^{d \times \frac{8}{3}d}$ and $\mathbf{W}_2 \in \mathbb{R}^{\frac{8}{3}d \times d}$): **$8 d^2$** parameters.
 - Each block therefore holds **$12 d^2$** matrix parameters (plus $2d$ `RMSNorm` gains), and $L$ blocks hold
 
-  $$N \;=\; 12 L d^2$$
+  $$N \\;=\\; 12 L d^2$$
 
   non-embedding matrix parameters, while the tied token embedding table adds $V d$ parameters:
 
@@ -76,7 +76,7 @@ Why does one training token consume approximately $6 N$ FLOPs across the $N = 12
 Adding the forward and backward passes gives the fundamental training compute approximation (Kaplan, 2020):
 
 $$
-C \;\approx\; 6 N D.
+C \\;\approx\\; 6 N D.
 $$
 
 <p align="right">(11.6.1)</p>
@@ -115,7 +115,7 @@ The measured backward pass is about twice the forward pass ($2.0\text{--}2.1\tim
 
 #### Five Model Sizes Across Three Data Budgets <a id="subsec_scaling-laws-five-sizes" name="subsec_scaling-laws-five-sizes"></a>
 
-To observe scaling behavior firsthand, we train a grid of **15 models** on WikiText-103: five architectures spanning $N \in [0.3\textrm{M}, 14\textrm{M}]$ non-embedding parameters (`(d, L, H)` from `(96, 3, 4)` up to `(384, 8, 8)`) crossed with three step budgets $s \in \{500, 1000, 2000\}$ steps (corresponding to $D \in \{4.10\textrm{M}, 8.19\textrm{M}, 16.38\textrm{M}\}$ training bytes):
+To observe scaling behavior firsthand, we train a grid of **15 models** on WikiText-103: five architectures spanning $N \in [0.3\textrm{M}, 14\textrm{M}]$ non-embedding parameters (`(d, L, H)` from `(96, 3, 4)` up to `(384, 8, 8)`) crossed with three step budgets $s \in \\{500, 1000, 2000\\}$ steps (corresponding to $D \in \\{4.10\textrm{M}, 8.19\textrm{M}, 16.38\textrm{M}\\}$ training bytes):
 
 <a id="scaling-laws-a-corpus-bigger-than-a-novella" name="scaling-laws-a-corpus-bigger-than-a-novella"></a>
 
@@ -196,19 +196,19 @@ Two patterns stand out:
 Hoffmann (2022) (and the refit of Besiroglu et al. (2024)) model the validation loss surface $\mathcal{L}(N, D)$ as the sum of an irreducible text-entropy floor $L_\infty$ and two power-law penalties in $N$ and $D$:
 
 $$
-\mathcal{L}(N, D) \;=\; L_\infty \;+\; \frac{A}{N^\alpha} \;+\; \frac{B}{D^\beta}.
+\mathcal{L}(N, D) \\;=\\; L_\infty \\;+\\; \frac{A}{N^\alpha} \\;+\\; \frac{B}{D^\beta}.
 $$
 
 <p align="right">(11.6.2)</p>
 
 <a id="eq_chinchilla_law" name="eq_chinchilla_law"></a>
 
-#### The Compute-Optimal Split ($N^*(C)$ and $D^*(C)$) <a id="the-compute-optimal-split-n-c-and-d-c" name="the-compute-optimal-split-n-c-and-d-c"></a>
+#### The Compute-Optimal Split ($N^\ast(C)$ and $D^\ast(C)$) <a id="the-compute-optimal-split-n-c-and-d-c" name="the-compute-optimal-split-n-c-and-d-c"></a>
 
-Minimizing [Eq. 11.6.2](#eq_chinchilla_law) with respect to $N$ and $D$ subject to $C = 6 N D$ (substituting $D = C / (6N)$ and setting $\partial \mathcal{L} / \partial N = 0$) yields power-law scaling for both the optimal model size $N^*(C)$ and optimal token budget $D^*(C)$:
+Minimizing [Eq. 11.6.2](#eq_chinchilla_law) with respect to $N$ and $D$ subject to $C = 6 N D$ (substituting $D = C / (6N)$ and setting $\partial \mathcal{L} / \partial N = 0$) yields power-law scaling for both the optimal model size $N^\ast(C)$ and optimal token budget $D^\ast(C)$:
 
 $$
-N^*(C) \;=\; G \left(\frac{C}{6}\right)^a, \qquad D^*(C) \;=\; G^{-1} \left(\frac{C}{6}\right)^b,
+N^\ast(C) \\;=\\; G \left(\frac{C}{6}\right)^a, \qquad D^\ast(C) \\;=\\; G^{-1} \left(\frac{C}{6}\right)^b,
 $$
 
 <p align="right">(11.6.3)</p>
@@ -219,8 +219,8 @@ where
 
 $$
 \begin{aligned}
-a &\;=\; \frac{\beta}{\alpha + \beta}, \qquad b \;=\; \frac{\alpha}{\alpha + \beta}, \\
-G &\;=\; \left(\frac{\alpha A}{\beta B}\right)^{\frac{1}{\alpha + \beta}}.
+a &\\;=\\; \frac{\beta}{\alpha + \beta}, \qquad b \\;=\\; \frac{\alpha}{\alpha + \beta}, \\
+G &\\;=\\; \left(\frac{\alpha A}{\beta B}\right)^{\frac{1}{\alpha + \beta}}.
 \end{aligned}
 $$
 
@@ -232,9 +232,9 @@ $$
 
 <a id="fig_mdl-transformers-chinchilla" name="fig_mdl-transformers-chinchilla"></a>
 
-Because $\alpha \approx \beta \approx 0.34\text{--}0.37$, the exponents satisfy $a \approx b \approx 0.5$: when training compute $C$ increases by $100\times$, both model size $N^*$ and training tokens $D^*$ increase by $\sim 10\times$, keeping the compute-optimal ratio $D^* / N^* \approx 20$ tokens per parameter roughly constant.
+Because $\alpha \approx \beta \approx 0.34\text{--}0.37$, the exponents satisfy $a \approx b \approx 0.5$: when training compute $C$ increases by $100\times$, both model size $N^\ast$ and training tokens $D^\ast$ increase by $\sim 10\times$, keeping the compute-optimal ratio $D^\ast / N^\ast \approx 20$ tokens per parameter roughly constant.
 
-This was not the first answer to the question. Two years earlier, Kaplan (2020) had fitted power laws of the same kind and concluded that most of any extra compute should go into the model: $N^* \propto C^{0.73}$, which leaves only $D^* \propto C^{0.27}$ for data ([Figure: Compute-optimal model size against training compute under the two…](#fig_mdl-transformers-kaplan-chinchilla)). The two studies disagree mainly because of the learning-rate schedule. Kaplan et al. used one schedule for all runs and read the losses of smaller token budgets off intermediate checkpoints, where the learning rate had not yet decayed. This makes training on fewer tokens look worse than it is, so data appears to help less than it does. Their models were also small, at most $1.5\textrm{B}$ parameters. Hoffmann et al. trained models of up to $16\textrm{B}$ parameters and matched the cosine schedule to the length of each run. Our grid above did the same, which is why each of its 15 runs has a cosine horizon of its own (Exercise [Cosine decay horizon vs. fixed step horizon](#ex_scaling-laws-frozen-learning-rate) measures what happens otherwise).
+This was not the first answer to the question. Two years earlier, Kaplan (2020) had fitted power laws of the same kind and concluded that most of any extra compute should go into the model: $N^\ast \propto C^{0.73}$, which leaves only $D^\ast \propto C^{0.27}$ for data ([Figure: Compute-optimal model size against training compute under the two…](#fig_mdl-transformers-kaplan-chinchilla)). The two studies disagree mainly because of the learning-rate schedule. Kaplan et al. used one schedule for all runs and read the losses of smaller token budgets off intermediate checkpoints, where the learning rate had not yet decayed. This makes training on fewer tokens look worse than it is, so data appears to help less than it does. Their models were also small, at most $1.5\textrm{B}$ parameters. Hoffmann et al. trained models of up to $16\textrm{B}$ parameters and matched the cosine schedule to the length of each run. Our grid above did the same, which is why each of its 15 runs has a cosine horizon of its own (Exercise [Cosine decay horizon vs. fixed step horizon](#ex_scaling-laws-frozen-learning-rate) measures what happens otherwise).
 
 ![Compute-optimal model size against training compute under the two published exponents, $0.73$ (Kaplan et al.) and $0.5$ (Hoffmann et al.). Both lines are drawn through the same model at $10^{18}$ FLOPs, and only their slopes come from the papers. A $100\times$ larger budget calls for a $29\times$ larger model under the first exponent and a $10\times$ larger one under the second. The square marks Chinchilla.](img/mdl-transformers-kaplan-chinchilla.svg)
 
@@ -282,28 +282,28 @@ for name, (N, D) in reported.items():
 
 ### Summary <a id="summary-6" name="summary-6"></a>
 
-A dense $L$-layer Transformer of width $d$ with SwiGLU ($d_{\textrm{ff}} \approx \frac{8}{3}d$) contains **$N \approx 12 L d^2$** non-embedding matrix parameters ($4 L d^2$ in attention and $8 L d^2$ in the FFN) and consumes **$C \approx 6 N D$** training FLOPs over $D$ tokens ($2 N D$ forward and $4 N D$ backward, [Eq. 11.6.1](#eq_six_nd)). Under the **Chinchilla scaling law** $\mathcal{L}(N, D) = L_\infty + A N^{-\alpha} + B D^{-\beta}$ ([Eq. 11.6.2](#eq_chinchilla_law)), minimizing validation loss at fixed pretraining compute $C = 6 N D$ scales parameters and tokens with exponents $a = \beta/(\alpha+\beta) \approx 0.5$ and $b = \alpha/(\alpha+\beta) \approx 0.5$ ([Eq. 11.6.3](#eq_chinchilla_optimum)--[Eq. 11.6.4](#eq_chinchilla_allocation)), yielding roughly $D^* / N^* \approx 20$ tokens per parameter. Accounting for **lifetime inference compute** ($2 N D_{\textrm{inf}}$) and serving latency shifts the total-compute optimum along the constant-loss contour toward smaller models $N$ over-trained on hundreds or thousands of tokens per parameter.
+A dense $L$-layer Transformer of width $d$ with SwiGLU ($d_{\textrm{ff}} \approx \frac{8}{3}d$) contains **$N \approx 12 L d^2$** non-embedding matrix parameters ($4 L d^2$ in attention and $8 L d^2$ in the FFN) and consumes **$C \approx 6 N D$** training FLOPs over $D$ tokens ($2 N D$ forward and $4 N D$ backward, [Eq. 11.6.1](#eq_six_nd)). Under the **Chinchilla scaling law** $\mathcal{L}(N, D) = L_\infty + A N^{-\alpha} + B D^{-\beta}$ ([Eq. 11.6.2](#eq_chinchilla_law)), minimizing validation loss at fixed pretraining compute $C = 6 N D$ scales parameters and tokens with exponents $a = \beta/(\alpha+\beta) \approx 0.5$ and $b = \alpha/(\alpha+\beta) \approx 0.5$ ([Eq. 11.6.3](#eq_chinchilla_optimum)--[Eq. 11.6.4](#eq_chinchilla_allocation)), yielding roughly $D^\ast / N^\ast \approx 20$ tokens per parameter. Accounting for **lifetime inference compute** ($2 N D_{\textrm{inf}}$) and serving latency shifts the total-compute optimum along the constant-loss contour toward smaller models $N$ over-trained on hundreds or thousands of tokens per parameter.
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
 1. **Attention-score FLOP correction ($1 + T / (6d)$).** Equation [Eq. 11.6.1](#eq_six_nd) omits the attention score/value products $\mathbf{Q}\mathbf{K}^\top$ and $\mathbf{A}\mathbf{V}$, and the output head $\mathbf{H}^{(L)}\mathbf{E}^\top$.
    1. Show that in an $L$-block model of width $d$ and window length $T$, the forward attention dot products perform $4 L T^2 d$ FLOPs per window ($4 L T d$ FLOPs per token), and forward + backward attention dot products perform $12 L T d$ FLOPs per token (or $6 L T d$ when causal symmetry is exploited by FlashAttention).
-   2. Take the ratio of $6 L T d$ to $6 N = 72 L d^2$ to show that causal attention adds a relative FLOP fraction of $T / (12 d)$ (or $T / (6 d)$ without causal tile skipping). At what context length $T^*$ does attention match the linear-projection FLOPs of Llama 3 8B ($d = 4096$)?
+   2. Take the ratio of $6 L T d$ to $6 N = 72 L d^2$ to show that causal attention adds a relative FLOP fraction of $T / (12 d)$ (or $T / (6 d)$ without causal tile skipping). At what context length $T^\ast$ does attention match the linear-projection FLOPs of Llama 3 8B ($d = 4096$)?
 
-2. <a id="ex_scaling-laws-embedding-count" name="ex_scaling-laws-embedding-count"></a>**Total vs. non-embedding parameters in the scaling grid.** Each model in our 5-size WikiText-103 sweep used a byte vocabulary ($V = 256$), where $V d$ is at most about $7\%$ of $12 L d^2$. Repeat `census` for the same five `(d, L, H)` backbones if they instead used a BPE vocabulary of $V = 128{,}256$ tokens (Llama 3). What fraction of total parameters would the embedding table represent in the smallest (`d=96, L=3`) versus largest (`d=384, L=8`) model, and why do Kaplan (2020) fit power laws against $N_{\textrm{non-emb}} = 12 L d^2$ rather than $N_{\textrm{total}}$?
+2. <a id="ex_scaling-laws-embedding-count" name="ex_scaling-laws-embedding-count"></a>**Total vs. non-embedding parameters in the scaling grid.** Each model in our 5-size WikiText-103 sweep used a byte vocabulary ($V = 256$), where $V d$ is at most about $7\\%$ of $12 L d^2$. Repeat `census` for the same five `(d, L, H)` backbones if they instead used a BPE vocabulary of $V = 128{,}256$ tokens (Llama 3). What fraction of total parameters would the embedding table represent in the smallest (`d=96, L=3`) versus largest (`d=384, L=8`) model, and why do Kaplan (2020) fit power laws against $N_{\textrm{non-emb}} = 12 L d^2$ rather than $N_{\textrm{total}}$?
 
-3. <a id="ex_scaling-laws-frozen-learning-rate" name="ex_scaling-laws-frozen-learning-rate"></a>**Cosine decay horizon vs. fixed step horizon.** In our 15-run scaling study, each budget $s \in \{500, 1000, 2000\}$ ran a cosine schedule of its own, which decays the learning rate to zero at step $s$ (matching the schedule to the length of the run was the crucial correction of Hoffmann (2022) to Kaplan (2020)). Re-run the three budgets for the medium model `(192, 4, 6)` using a single fixed cosine horizon `num_steps=2000` inside `LMOptimizer` and merely reading off the validation loss at steps 500, 1000, and 2000. By how much does failing to decay the learning rate at $s = 500$ and $s = 1000$ overestimate the loss of short runs?
+3. <a id="ex_scaling-laws-frozen-learning-rate" name="ex_scaling-laws-frozen-learning-rate"></a>**Cosine decay horizon vs. fixed step horizon.** In our 15-run scaling study, each budget $s \in \\{500, 1000, 2000\\}$ ran a cosine schedule of its own, which decays the learning rate to zero at step $s$ (matching the schedule to the length of the run was the crucial correction of Hoffmann (2022) to Kaplan (2020)). Re-run the three budgets for the medium model `(192, 4, 6)` using a single fixed cosine horizon `num_steps=2000` inside `LMOptimizer` and merely reading off the validation loss at steps 500, 1000, and 2000. By how much does failing to decay the learning rate at $s = 500$ and $s = 1000$ overestimate the loss of short runs?
 
 4. <a id="ex_scaling-laws-fit-grid" name="ex_scaling-laws-fit-grid"></a>**Fitting the Chinchilla law to our 15-point grid.** Using `scipy.optimize.minimize` (or grid search + nonlinear least squares), fit the parameters $(L_\infty, A, B, \alpha, \beta)$ of [Eq. 11.6.2](#eq_chinchilla_law) to the 15 `(N, D, val_loss)` points measured in our WikiText-103 sweep. What scaling exponents $a = \beta/(\alpha+\beta)$ and $b = \alpha/(\alpha+\beta)$ does the byte-level 15-point grid produce?
 
 5. <a id="ex_scaling-laws-training-for-inference" name="ex_scaling-laws-training-for-inference"></a>**Lifetime compute optimization with inference demand $D_{\textrm{inf}}$.** A model of size $N$ trained on $D$ tokens and deployed to serve $D_{\textrm{inf}}$ inference tokens consumes total lifetime FLOPs $C_{\textrm{tot}}(N, D) = 6 N D + 2 N D_{\textrm{inf}}$.
-   1. Using Lagrange multipliers on $\mathcal{L}(N, D) = L_\infty + A N^{-\alpha} + B D^{-\beta} = \mathcal{L}_{\textrm{target}}$, show that at the lifetime-compute minimum $(N^*, D^*)$, the marginal ratio satisfies
+   1. Using Lagrange multipliers on $\mathcal{L}(N, D) = L_\infty + A N^{-\alpha} + B D^{-\beta} = \mathcal{L}_{\textrm{target}}$, show that at the lifetime-compute minimum $(N^\ast, D^\ast)$, the marginal ratio satisfies
 
-      $$\frac{\beta B (D^*)^{-\beta}}{\alpha A (N^*)^{-\alpha}} \;=\; \frac{6 N^* D^*}{6 N^* D^* + 2 N^* D_{\textrm{inf}}} \;=\; \frac{1}{1 + \frac{D_{\textrm{inf}}}{3 D^*}}.$$
+      $$\frac{\beta B (D^\ast)^{-\beta}}{\alpha A (N^\ast)^{-\alpha}} \\;=\\; \frac{6 N^\ast D^\ast}{6 N^\ast D^\ast + 2 N^\ast D_{\textrm{inf}}} \\;=\\; \frac{1}{1 + \frac{D_{\textrm{inf}}}{3 D^\ast}}.$$
 
-   2. Verify that when $D_{\textrm{inf}} = 0$ this recovers the Chinchilla balance $\alpha A (N^*)^{-\alpha} = \beta B (D^*)^{-\beta}$, and solve numerically for $(N^*, D^*)$ at $\mathcal{L}_{\textrm{target}} = \mathcal{L}(70\textrm{B}, 1.4\textrm{T})$ when $D_{\textrm{inf}} \in \{10\textrm{T}, 100\textrm{T}, 500\textrm{T}\}$ tokens.
+   2. Verify that when $D_{\textrm{inf}} = 0$ this recovers the Chinchilla balance $\alpha A (N^\ast)^{-\alpha} = \beta B (D^\ast)^{-\beta}$, and solve numerically for $(N^\ast, D^\ast)$ at $\mathcal{L}_{\textrm{target}} = \mathcal{L}(70\textrm{B}, 1.4\textrm{T})$ when $D_{\textrm{inf}} \in \\{10\textrm{T}, 100\textrm{T}, 500\textrm{T}\\}$ tokens.
 
-6. **Activation checkpointing and the $8 N D$ rule.** Full block-level activation checkpointing saves only the input $\mathbf{X}^{(\ell-1)}$ to each block during the forward pass ($2 N D$ FLOPs) and recomputes each block's forward pass once during backpropagation before computing the backward matrix products ($4 N D$ FLOPs). Show that activation checkpointing changes the pretraining compute formula from $C \approx 6 N D$ to $C \approx 8 N D$, and find how replacing $6$ with $8$ in [Eq. 11.6.3](#eq_chinchilla_optimum) scales $N^*(C)$ and $D^*(C)$ at fixed FLOP budget $C$.
+6. **Activation checkpointing and the $8 N D$ rule.** Full block-level activation checkpointing saves only the input $\mathbf{X}^{(\ell-1)}$ to each block during the forward pass ($2 N D$ FLOPs) and recomputes each block's forward pass once during backpropagation before computing the backward matrix products ($4 N D$ FLOPs). Show that activation checkpointing changes the pretraining compute formula from $C \approx 6 N D$ to $C \approx 8 N D$, and find how replacing $6$ with $8$ in [Eq. 11.6.3](#eq_chinchilla_optimum) scales $N^\ast(C)$ and $D^\ast(C)$ at fixed FLOP budget $C$.
 
 [Discussions](https://d2l.discourse.group/t/36780)
 
@@ -311,7 +311,7 @@ A dense $L$-layer Transformer of width $d$ with SwiGLU ($d_{\textrm{ff}} \approx
 
 In a dense Transformer ([Section 11.6](#sec_scaling-laws)), every token uses every parameter: doubling model capacity $N \approx 12 L d^2$ doubles the training cost ($6 N$ FLOPs/token) and doubles the inference compute ($2 N$ FLOPs/token). Can we grow a model's stored parameter capacity $N_{\textrm{total}}$ without growing the active parameters $N_{\textrm{active}}$ executed per token?
 
-Recall from [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block) that the feed-forward network holds two-thirds of a dense block's parameters ($8 d^2$ out of $12 d^2$) and acts **position-wise** on each token vector $\mathbf{x} \in \mathbb{R}^d$ independently. A **Sparse Mixture-of-Experts (MoE)** layer (Jacobs et al., 1991; Shazeer et al., 2017; Lepikhin et al., 2021; Fedus, 2022) exploits this independence ([Figure: A mixture-of-experts layer with eight experts, two of which are…](#fig_moe-layer)): it replaces a block's single FFN with a bank of $E$ parallel FFN **experts** $\{\textrm{FFN}_1, \dots, \textrm{FFN}_E\}$ and uses a lightweight linear **router** $\mathbf{W}_r \in \mathbb{R}^{d \times E}$ to dispatch each token $\mathbf{x}$ to only its top-$k$ experts ($1 \le k \ll E$).
+Recall from [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block) that the feed-forward network holds two-thirds of a dense block's parameters ($8 d^2$ out of $12 d^2$) and acts **position-wise** on each token vector $\mathbf{x} \in \mathbb{R}^d$ independently. A **Sparse Mixture-of-Experts (MoE)** layer (Jacobs et al., 1991; Shazeer et al., 2017; Lepikhin et al., 2021; Fedus, 2022) exploits this independence ([Figure: A mixture-of-experts layer with eight experts, two of which are…](#fig_moe-layer)): it replaces a block's single FFN with a bank of $E$ parallel FFN **experts** $\\{\textrm{FFN}_1, \dots, \textrm{FFN}_E\\}$ and uses a lightweight linear **router** $\mathbf{W}_r \in \mathbb{R}^{d \times E}$ to dispatch each token $\mathbf{x}$ to only its top-$k$ experts ($1 \le k \ll E$).
 
 <a id="moe-mixture-of-experts" name="moe-mixture-of-experts"></a>
 
@@ -365,10 +365,10 @@ Notice how $N_{\textrm{total}}$ and $N_{\textrm{active}}$ govern different syste
 
 #### Top-$k$ Routing <a id="top-k-routing" name="top-k-routing"></a>
 
-For each token $\mathbf{x} \in \mathbb{R}^d$, the router computes probabilities $\mathbf{p}(\mathbf{x}) = \textrm{softmax}(\mathbf{x}\mathbf{W}_r) \in \Delta^{E-1}$, selects the set $T(\mathbf{x}) \subset \{1, \dots, E\}$ of $k$ highest-scoring experts, keeps their raw probabilities as weights, $g_e(\mathbf{x}) = p_e(\mathbf{x})$ (renormalizing them over $T(\mathbf{x})$ would leave a top-1 router without a gradient; Exercise [Router gradient under $k = 1$ vs. $k > 1$ renormalization](#ex_moe-router-gradient)), and forms the weighted sum:
+For each token $\mathbf{x} \in \mathbb{R}^d$, the router computes probabilities $\mathbf{p}(\mathbf{x}) = \textrm{softmax}(\mathbf{x}\mathbf{W}_r) \in \Delta^{E-1}$, selects the set $T(\mathbf{x}) \subset \\{1, \dots, E\\}$ of $k$ highest-scoring experts, keeps their raw probabilities as weights, $g_e(\mathbf{x}) = p_e(\mathbf{x})$ (renormalizing them over $T(\mathbf{x})$ would leave a top-1 router without a gradient; Exercise [Router gradient under $k = 1$ vs. $k \gt  1$ renormalization](#ex_moe-router-gradient)), and forms the weighted sum:
 
 $$
-\textrm{MoE}(\mathbf{x}) \;=\; \sum_{e \in T(\mathbf{x})} g_e(\mathbf{x}) \, \textrm{FFN}_e(\mathbf{x}).
+\textrm{MoE}(\mathbf{x}) \\;=\\; \sum_{e \in T(\mathbf{x})} g_e(\mathbf{x}) \\, \textrm{FFN}_e(\mathbf{x}).
 $$
 
 <p align="right">(11.7.1)</p>
@@ -381,7 +381,7 @@ $$
 
 #### Dispatching Tokens to Fixed-Capacity Expert Buffers <a id="dispatching-tokens-to-fixed-capacity-expert-buffers" name="dispatching-tokens-to-fixed-capacity-expert-buffers"></a>
 
-In compiled or distributed training, each expert $e \in \{1, \dots, E\}$ pre-allocates a fixed buffer of capacity $S = \lceil \gamma \cdot n k / E \rceil$ slots for a batch of $n$ tokens, where $n k / E$ is the perfectly balanced load per expert and $\gamma \ge 1$ is the **capacity factor** ($\gamma = E$ disables dropping by setting $S = n k$). If more than $S$ token--expert assignments target expert $e$, the excess assignments are **dropped** (contributing zero to [Eq. 11.7.1](#eq_moe-layer), so those tokens pass through the surrounding block's residual skip connection). [Figure: Dispatching six tokens to four experts, top-2 each, with capacity…](#fig_mdl-transformers-moe-capacity) follows six tokens through this dispatch.
+In compiled or distributed training, each expert $e \in \\{1, \dots, E\\}$ pre-allocates a fixed buffer of capacity $S = \lceil \gamma \cdot n k / E \rceil$ slots for a batch of $n$ tokens, where $n k / E$ is the perfectly balanced load per expert and $\gamma \ge 1$ is the **capacity factor** ($\gamma = E$ disables dropping by setting $S = n k$). If more than $S$ token--expert assignments target expert $e$, the excess assignments are **dropped** (contributing zero to [Eq. 11.7.1](#eq_moe-layer), so those tokens pass through the surrounding block's residual skip connection). [Figure: Dispatching six tokens to four experts, top-2 each, with capacity…](#fig_mdl-transformers-moe-capacity) follows six tokens through this dispatch.
 
 ![Dispatching six tokens to four experts, top-2 each, with capacity factor $\gamma = 1.25$, so $S = 4$ slots per expert. Assignments queue per expert in token order. The fifth and sixth assignments to expert 1 fall past its $S$ slots and are dropped, so tokens 5 and 6 get only their second expert. A token whose every assignment is dropped keeps only its residual.](img/mdl-transformers-moe-capacity.svg)
 
@@ -490,7 +490,7 @@ Even at initialization, random router weights send more tokens to some experts t
 1. **Switch auxiliary load-balancing loss** (Fedus, 2022): Let $f_e = \frac{1}{n k} \sum_{t=1}^n \mathbb{I}[e \in T(\mathbf{x}_t)]$ be the empirical fraction of routed slots dispatched to expert $e$ in a batch of $n$ tokens, and let $\bar{p}_e = \frac{1}{n}\sum_{t=1}^n p_e(\mathbf{x}_t)$ be the mean router probability assigned to expert $e$. Adding $\alpha \mathcal{L}_{\textrm{aux}}$ to the training loss, where
 
    $$
-   \mathcal{L}_{\textrm{aux}} \;=\; E \sum_{e=1}^{E} f_e \, \bar{p}_e,
+   \mathcal{L}_{\textrm{aux}} \\;=\\; E \sum_{e=1}^{E} f_e \\, \bar{p}_e,
    $$
 
    <p align="right">(11.7.2)</p>
@@ -502,7 +502,7 @@ Even at initialization, random router weights send more tokens to some experts t
 2. **Loss-free dynamic router bias control** (Wang et al. (2024), used in DeepSeek-V3 (Liu et al., 2024)): Because $\nabla \mathcal{L}_{\textrm{aux}}$ pushes token representations toward uniform routing even when specialization would lower language-modeling loss, this method balances the load without an auxiliary gradient (DeepSeek-V3 keeps only a very small sequence-wise balance loss next to it). Instead, each expert maintains a non-differentiable selection bias $b_e$ added *only* inside top-$k$ selection ($T(\mathbf{x}) = \textrm{argtop}_k(\mathbf{p}(\mathbf{x}) + \mathbf{b})$, leaving the gating weights $g_e(\mathbf{x})$ unbiased), updated after each step by a sign controller with rate $\eta_b$:
 
    $$
-   b_e \;\leftarrow\; b_e \;+\; \eta_b \, \textrm{sign}\!\left(\frac{1}{E} - f_e\right).
+   b_e \\;\leftarrow\\; b_e \\;+\\; \eta_b \\, \textrm{sign}\\!\left(\frac{1}{E} - f_e\right).
    $$
 
    <p align="right">(11.7.3)</p>
@@ -641,7 +641,7 @@ for name, kwargs in arms.items():
           f'{a[2]:3.1f}x {b[2]:3.1f}x  {a[3]:3.0%} {b[3]:3.0%}')
 ```
 
-Plotting the ranked expert token shares averaged across both MoE layers against the uniform $1/8 = 12.5\%$ reference line visualizes how both balancing mechanisms prevent routing collapse:
+Plotting the ranked expert token shares averaged across both MoE layers against the uniform $1/8 = 12.5\\%$ reference line visualizes how both balancing mechanisms prevent routing collapse:
 
 <a id="moe-three-runs-one-budget-4" name="moe-three-runs-one-budget-4"></a>
 
@@ -655,7 +655,7 @@ d2l.plot(ranks, mean_shares + [[1 / 8] * 8], 'expert, busiest first',
          legend_loc='outside')
 ```
 
-Without balancing (`no balancing`), the 3 busiest experts capture about $70\%$ of all routed tokens while the idlest receives almost none, and under a capacity factor $\gamma = 1.25$ a quarter to a third of all assignments are dropped. Freezing the router (`frozen router`) ends somewhat less skewed, but the fresh model (`initialization`) is already about as lopsided as the unbalanced one, so at this scale much of the skew comes from the inputs rather than from feedback between expert learning and router updates; two runs per row cannot separate the two (Exercise [Disentangling positive feedback from input distribution skew](#ex_moe-feedback)). Both the Switch auxiliary loss and the loss-free bias controller hold every expert near the ideal $1/E = 12.5\%$ share (the busiest below twice it, with at most a few percent dropped at $\gamma = 1.25$).
+Without balancing (`no balancing`), the 3 busiest experts capture about $70\\%$ of all routed tokens while the idlest receives almost none, and under a capacity factor $\gamma = 1.25$ a quarter to a third of all assignments are dropped. Freezing the router (`frozen router`) ends somewhat less skewed, but the fresh model (`initialization`) is already about as lopsided as the unbalanced one, so at this scale much of the skew comes from the inputs rather than from feedback between expert learning and router updates; two runs per row cannot separate the two (Exercise [Disentangling positive feedback from input distribution skew](#ex_moe-feedback)). Both the Switch auxiliary loss and the loss-free bias controller hold every expert near the ideal $1/E = 12.5\\%$ share (the busiest below twice it, with at most a few percent dropped at $\gamma = 1.25$).
 
 ### Mixture-of-Experts Language Models <a id="mixture-of-experts-language-models" name="mixture-of-experts-language-models"></a>
 
@@ -733,9 +733,9 @@ Routed-expert configurations of released MoE language models.
 
 ### Exercises <a id="exercises-7" name="exercises-7"></a>
 
-1. <a id="ex_moe-router-gradient" name="ex_moe-router-gradient"></a>**Router gradient under $k = 1$ vs. $k > 1$ renormalization.** Many MoE layers renormalize the selected probabilities by their sum: $g_e(\mathbf{x}) = p_e(\mathbf{x}) / \sum_{j \in T(\mathbf{x})} p_j(\mathbf{x})$.
-   1. Show that if you apply this same renormalization when $k = 1$, then $g_{e^*}(\mathbf{x}) = p_e(\mathbf{x}) / p_e(\mathbf{x}) \equiv 1$ is constant, so $\partial \textrm{MoE}(\mathbf{x}) / \partial \mathbf{W}_r = \mathbf{0}$ and the router never receives a task-loss gradient.
-   2. Verify in code that our `MoELayer` avoids this by weighting each selected expert by its raw probability (so $g_{e^*}(\mathbf{x}) = p_{e^*}(\mathbf{x})$ as in Switch Transformer (Fedus, 2022)).
+1. <a id="ex_moe-router-gradient" name="ex_moe-router-gradient"></a>**Router gradient under $k = 1$ vs. $k \gt  1$ renormalization.** Many MoE layers renormalize the selected probabilities by their sum: $g_e(\mathbf{x}) = p_e(\mathbf{x}) / \sum_{j \in T(\mathbf{x})} p_j(\mathbf{x})$.
+   1. Show that if you apply this same renormalization when $k = 1$, then $g_{e^\ast}(\mathbf{x}) = p_e(\mathbf{x}) / p_e(\mathbf{x}) \equiv 1$ is constant, so $\partial \textrm{MoE}(\mathbf{x}) / \partial \mathbf{W}_r = \mathbf{0}$ and the router never receives a task-loss gradient.
+   2. Verify in code that our `MoELayer` avoids this by weighting each selected expert by its raw probability (so $g_{e^\ast}(\mathbf{x}) = p_{e^\ast}(\mathbf{x})$ as in Switch Transformer (Fedus, 2022)).
 
 2. **Minimum and gradient of the Switch auxiliary loss.** Consider $\mathcal{L}_{\textrm{aux}} = E \sum_{e=1}^E f_e \bar{p}_e$ ([Eq. 11.7.2](#eq_moe-aux)), where $f_e$ is treated as a stop-gradient constant and $\sum_e \bar{p}_e = 1$.
    1. Compute $\partial \mathcal{L}_{\textrm{aux}} / \partial s_{t,e}$ with respect to token $t$'s router logit $s_{t,e} = (\mathbf{x}_t \mathbf{W}_r)_e$, and show that it vanishes if and only if all empirical loads are equal ($f_1 = \dots = f_E = 1/E$).
@@ -743,7 +743,7 @@ Routed-expert configurations of released MoE language models.
 
 3. <a id="ex_moe-feedback" name="ex_moe-feedback"></a>**Disentangling positive feedback from input distribution skew.** In `balancing_run`, compare the `frozen router` arm against `no balancing` at steps $100, 200, 400, 800$. Starting from the fresh model's top-expert share (already about a third in our byte-level model), does the trainable router's top-expert share move further from it than the frozen router's, over enough seeds to tell, and what happens if you initialize all expert output projections `W_2` to zero so all experts produce identical outputs on early steps?
 
-4. <a id="ex_moe-bias-controller" name="ex_moe-bias-controller"></a>**Step-size dynamics of the loss-free bias controller.** Run `balancing_run` with `bias_rate` $\eta_b \in \{10^{-4}, 10^{-3}, 10^{-2}, 10^{-1}\}$ and plot the top-expert share and validation loss across training steps. Why does an overly large controller step size ($\eta_b = 10^{-1}$) cause expert loads to oscillate from step to step?
+4. <a id="ex_moe-bias-controller" name="ex_moe-bias-controller"></a>**Step-size dynamics of the loss-free bias controller.** Run `balancing_run` with `bias_rate` $\eta_b \in \\{10^{-4}, 10^{-3}, 10^{-2}, 10^{-1}\\}$ and plot the top-expert share and validation loss across training steps. Why does an overly large controller step size ($\eta_b = 10^{-1}$) cause expert loads to oscillate from step to step?
 
 5. <a id="ex_moe-data-regime" name="ex_moe-data-regime"></a>**Overfitting of MoE in the tiny-data regime.** Repeat the 6,000-step `dense` vs. `MoE` comparison ([MoE GPT vs. Dense GPT at Matched Active Parameters](#subsec_moe-gpt)), but restrict `data.train` to only its first $65{,}536$ bytes ($64\textrm{ KB}$) so the models pass over the same text hundreds of times. Plot both training loss and validation loss for `dense` and `MoE`: why does the $2.26\textrm{M}$-parameter MoE memorize the small corpus much faster and start overfitting earlier than the $0.43\textrm{M}$-parameter dense model even though both use the exact same FLOPs per token?
 

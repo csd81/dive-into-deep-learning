@@ -59,10 +59,10 @@ from d2l import torch as d2l
 
 ### Discrete Distributions <a id="discrete-distributions" name="discrete-distributions"></a>
 
-A discrete random variable takes values in a countable set, such as $\{0,1\}$
-or $\{0,1,2,\dots\}$. Its distribution is specified by a probability mass
+A discrete random variable takes values in a countable set, such as $\\{0,1\\}$
+or $\\{0,1,2,\dots\\}$. Its distribution is specified by a probability mass
 function (pmf) $P(X=k)\ge0$ satisfying $\sum_k P(X=k)=1$. Its mean is
-$\mathbb{E}[X]=\sum_k k\,P(X=k)$, and its variance is
+$\mathbb{E}[X]=\sum_k k\\,P(X=k)$, and its variance is
 $\textrm{Var}(X)=\mathbb{E}[X^2]-\mathbb{E}[X]^2$.
 [Figure: Four probability mass functions on the running examples](#fig_mdl-prob-discrete-pmfs) previews the discrete distributions we
 will meet in this part, evaluated on our running examples.
@@ -83,7 +83,7 @@ with probability $p$ and $0$ with probability $1-p$, where $0\le p\le1$. Both
 cases combine neatly into a single formula:
 
 $$
-P(X=x) = p^{x}(1-p)^{1-x}, \qquad x\in\{0,1\}.
+P(X=x) = p^{x}(1-p)^{1-x}, \qquad x\in\\{0,1\\}.
 $$
 
 <p align="right">(36.3.1)</p>
@@ -148,7 +148,7 @@ Multiplying the number of orderings by the probability of any one ordering
 gives the binomial pmf:
 
 $$
-P(X=k) = \binom{n}{k}\,p^k(1-p)^{n-k}, \qquad k=0,1,\dots,n.
+P(X=k) = \binom{n}{k}\\,p^k(1-p)^{n-k}, \qquad k=0,1,\dots,n.
 $$
 
 <p align="right">(36.3.3)</p>
@@ -165,10 +165,10 @@ $$
 
 The probability of seeing 9 heads *or more* is
 $(715+286+78+13+1)/8192$, which equals $1093/8192\approx0.133$. Whether a tail probability of
-$13.3\%$ is enough reason to doubt the fairness of the coin is a statistical
+$13.3\\%$ is enough reason to doubt the fairness of the coin is a statistical
 question that we set aside for now.
 
-**Mean and variance.** Computing $\sum_k k\,P(X=k)$ directly from the pmf would
+**Mean and variance.** Computing $\sum_k k\\,P(X=k)$ directly from the pmf would
 be tedious. Instead, the sum representation [Eq. 36.3.2](#eq_mdl-binomial_sum) gives
 both moments in one line. Because expectation is linear for any collection of
 random variables, dependent or not,
@@ -205,7 +205,7 @@ of consecutive probabilities, where all factorials cancel:
 
 $$
 \frac{\binom{n}{k+1}}{\binom nk}
-= \frac{k!\,(n-k)!}{(k+1)!\,(n-k-1)!} = \frac{n-k}{k+1},
+= \frac{k!\\,(n-k)!}{(k+1)!\\,(n-k-1)!} = \frac{n-k}{k+1},
 \qquad\text{so}\qquad
 \frac{P(X=k+1)}{P(X=k)} = \frac{n-k}{k+1}\cdot\frac{p}{1-p}.
 $$
@@ -215,7 +215,7 @@ heads, we can pick any of the $n-k$ remaining tails and flip it to a head;
 each resulting set of $k+1$ heads is reached in $k+1$ ways, and the factor
 $p/(1-p)$ swaps the probability of a tail for that of a head. Starting from
 $P(X=0)=(1-p)^n$ and multiplying repeatedly by this ratio generates the entire
-pmf. Moreover, the ratio exceeds $1$ while $k+1<(n+1)p$ and drops below $1$
+pmf. Moreover, the ratio exceeds $1$ while $k+1\lt (n+1)p$ and drops below $1$
 thereafter, proving that the binomial pmf rises smoothly to a single peak near
 its mean and then falls.
 
@@ -269,10 +269,10 @@ factors, three of which have elementary limits:
 $$
 \begin{aligned}
 \binom{n}{k}\Bigl(\frac\lambda n\Bigr)^k\Bigl(1-\frac\lambda n\Bigr)^{n-k}
-&= \underbrace{\frac{n(n-1)\cdots(n-k+1)}{n^k}}_{\to\,1}
+&= \underbrace{\frac{n(n-1)\cdots(n-k+1)}{n^k}}_{\to\\,1}
   \cdot \frac{\lambda^k}{k!} \\
-&\quad\cdot \underbrace{\Bigl(1-\frac\lambda n\Bigr)^{n}}_{\to\,e^{-\lambda}}
-  \cdot \underbrace{\Bigl(1-\frac\lambda n\Bigr)^{-k}}_{\to\,1} .
+&\quad\cdot \underbrace{\Bigl(1-\frac\lambda n\Bigr)^{n}}_{\to\\,e^{-\lambda}}
+  \cdot \underbrace{\Bigl(1-\frac\lambda n\Bigr)^{-k}}_{\to\\,1} .
 \end{aligned}
 $$
 
@@ -282,7 +282,7 @@ exponential function; and the last approaches $1$ because $k$ is held fixed.
 The same argument works for any sequence of success probabilities $p_n$ with
 $np_n\to\lambda$, since $(1-p_n)^n\to e^{-\lambda}$ still holds. This result
 is known as the *law of rare events*, and the surviving factors give the
-*Poisson* pmf with rate $\lambda>0$:
+*Poisson* pmf with rate $\lambda\gt 0$:
 
 $$
 P(X=k) = \frac{\lambda^k e^{-\lambda}}{k!}, \qquad k=0,1,2,\dots
@@ -303,7 +303,7 @@ against $k!$, and shifting the index to $j=k-1$ leaves the total probability
 of a Poisson variable:
 
 $$
-\mathbb{E}[X] = \sum_{k\ge1} k\,\frac{e^{-\lambda}\lambda^k}{k!}
+\mathbb{E}[X] = \sum_{k\ge1} k\\,\frac{e^{-\lambda}\lambda^k}{k!}
 = \lambda\sum_{k\ge1}\frac{e^{-\lambda}\lambda^{k-1}}{(k-1)!}
 = \lambda\sum_{j\ge0}\frac{e^{-\lambda}\lambda^{j}}{j!} = \lambda .
 $$
@@ -394,7 +394,7 @@ A classifier with $K$ classes, or a language model predicting the next token
 from a vocabulary, chooses among more than two outcomes. The categorical
 distribution is simply a $K$-sided coin.
 
-A *categorical* random variable takes values in $\{1,\dots,K\}$ with
+A *categorical* random variable takes values in $\\{1,\dots,K\\}$ with
 probabilities specified by a vector $\mathbf p=(p_1,\dots,p_K)$, where
 $p_k\ge0$ and $\sum_k p_k=1$:
 
@@ -429,8 +429,8 @@ binary cross-entropy fits a Bernoulli distribution, softmax cross-entropy fits
 a categorical distribution to each label.
 
 **The discrete uniform.** The simplest categorical distribution gives every
-outcome the same probability. On $\{1,\dots,n\}$ with $p_k=1/n$, this is the
-*discrete uniform* distribution $\mathrm{Unif}\{1,\dots,n\}$: a fair die, or an
+outcome the same probability. On $\\{1,\dots,n\\}$ with $p_k=1/n$, this is the
+*discrete uniform* distribution $\mathrm{Unif}\\{1,\dots,n\\}$: a fair die, or an
 index drawn uniformly at random. Its mean and variance follow from the standard
 sums $\sum_{i=1}^n i=\tfrac{n(n+1)}2$ and
 $\sum_{i=1}^n i^2=\tfrac{n(n+1)(2n+1)}6$:
@@ -454,7 +454,7 @@ The count vector $\mathbf x=(x_1,\dots,x_K)$, constrained by $\sum_k x_k=n$,
 has pmf
 
 $$
-P(\mathbf x) = \frac{n!}{x_1!\cdots x_K!}\,\prod_{k=1}^{K} p_k^{x_k}.
+P(\mathbf x) = \frac{n!}{x_1!\cdots x_K!}\\,\prod_{k=1}^{K} p_k^{x_k}.
 $$
 
 <p align="right">(36.3.7)</p>
@@ -464,7 +464,7 @@ $$
 As with the binomial, the leading multinomial coefficient counts the number of
 orderings of $n$ draws that yield the counts $\mathbf x$, and the product gives
 the probability of any single ordering. For $K=2$, the coefficient reduces to
-$\binom{n}{x_1}$ and we recover the binomial ($13!/(9!\,4!)=715$). Looking at
+$\binom{n}{x_1}$ and we recover the binomial ($13!/(9!\\,4!)=715$). Looking at
 any single class $k$ in isolation, each draw either lands in class $k$ or does
 not, so $x_k\sim\mathrm{Binomial}(n,p_k)$ with $\mathbb{E}[x_k]=np_k$ and
 $\textrm{Var}(x_k)=np_k(1-p_k)$. Across all classes jointly, the count vector
@@ -495,7 +495,7 @@ The empirical frequencies match $\mathbf p$ to within about a percentage point.
 ### Continuous Distributions <a id="continuous-distributions" name="continuous-distributions"></a>
 
 A continuous random variable is described by a probability density function
-$p(x)\ge0$ satisfying $\int p(x)\,dx=1$. Probabilities are areas under the
+$p(x)\ge0$ satisfying $\int p(x)\\,dx=1$. Probabilities are areas under the
 density curve, and expectations and variances are integrals, as in
 [Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables). We begin with the exponential distribution,
 because the Poisson process has already handed it to us.
@@ -509,7 +509,7 @@ the next request arrives?
 
 Remarkably, the two questions share an answer. Waiting more than one minute for
 the next request is the exact same event as observing zero requests during that
-minute, so $P(\text{wait}>1)=P(N=0)=e^{-4}\approx0.018$, the Poisson
+minute, so $P(\text{wait}\gt 1)=P(N=0)=e^{-4}\approx0.018$, the Poisson
 probability we already computed. [Figure: One stream of requests arriving at an average rate of four per…](#fig_mdl-prob-poisson-timeline)
 illustrates how both distributions describe a single stream of events.
 
@@ -523,17 +523,17 @@ exceeds $t$ if and only if the interval $[0,t]$ contains zero events. Since the
 count in $[0,t]$ follows $\mathrm{Poisson}(\lambda t)$, we obtain
 
 $$
-P(T>t) = P\bigl(N(t)=0\bigr) = e^{-\lambda t}, \qquad t\ge0 .
+P(T\gt t) = P\bigl(N(t)=0\bigr) = e^{-\lambda t}, \qquad t\ge0 .
 $$
 
 The cumulative distribution function is therefore $F(t)=1-e^{-\lambda t}$, and
 differentiating it gives the density of the *exponential* distribution with
-rate $\lambda>0$:
+rate $\lambda\gt 0$:
 
 $$
 p(t) = \lambda e^{-\lambda t}\quad (t\ge0),
 \qquad
-p(t) = 0\quad (t<0),
+p(t) = 0\quad (t\lt 0),
 \qquad
 F(t) = 1 - e^{-\lambda t},
 \qquad T\sim\mathrm{Exp}(\lambda).
@@ -550,13 +550,13 @@ same distribution: the gaps between consecutive arrivals are independent
 $\mathrm{Exp}(\lambda)$ random variables.
 
 **Mean and variance.** Two quick integrations by parts give the moments. Using
-$\int_0^\infty u\,e^{-u}\,du=[-ue^{-u}]_0^\infty+\int_0^\infty e^{-u}\,du=1$
+$\int_0^\infty u\\,e^{-u}\\,du=[-ue^{-u}]_0^\infty+\int_0^\infty e^{-u}\\,du=1$
 and
-$\int_0^\infty u^2e^{-u}\,du=[-u^2e^{-u}]_0^\infty+2\int_0^\infty u\,e^{-u}\,du=2$,
+$\int_0^\infty u^2e^{-u}\\,du=[-u^2e^{-u}]_0^\infty+2\int_0^\infty u\\,e^{-u}\\,du=2$,
 the substitution $u=\lambda t$ yields
 
 $$
-\mathbb{E}[T] = \int_0^\infty t\,\lambda e^{-\lambda t}\,dt = \frac1\lambda,
+\mathbb{E}[T] = \int_0^\infty t\\,\lambda e^{-\lambda t}\\,dt = \frac1\lambda,
 \qquad
 \mathbb{E}[T^2] = \frac{2}{\lambda^2},
 \qquad
@@ -575,11 +575,11 @@ a request. What is the probability that you will have to wait at least $t$
 minutes more?
 
 $$
-P(T>s+t \mid T>s)
-= \frac{P(T>s+t)}{P(T>s)}
+P(T\gt s+t \mid T\gt s)
+= \frac{P(T\gt s+t)}{P(T\gt s)}
 = \frac{e^{-\lambda(s+t)}}{e^{-\lambda s}}
 = e^{-\lambda t}
-= P(T>t).
+= P(T\gt t).
 $$
 
 Time already spent waiting tells you nothing at all about the remaining wait.
@@ -598,7 +598,7 @@ process: the $k$-th arrival occurs after time $t$ if and only if at most $k-1$
 events occur in $[0,t]$, so
 
 $$
-P(T_k>t) = P\bigl(N(t)\le k-1\bigr) = \sum_{j=0}^{k-1} e^{-\lambda t}\frac{(\lambda t)^j}{j!}.
+P(T_k\gt t) = P\bigl(N(t)\le k-1\bigr) = \sum_{j=0}^{k-1} e^{-\lambda t}\frac{(\lambda t)^j}{j!}.
 $$
 
 When we differentiate the $j$-th term with respect to $t$, the product rule
@@ -609,20 +609,20 @@ entire sum telescopes, leaving only the first piece of the final ($j=k-1$)
 term:
 
 $$
-p(t) = -\frac{d}{dt}P(T_k>t) = \frac{\lambda^k\,t^{k-1}e^{-\lambda t}}{(k-1)!},
-\qquad t>0 .
+p(t) = -\frac{d}{dt}P(T_k\gt t) = \frac{\lambda^k\\,t^{k-1}e^{-\lambda t}}{(k-1)!},
+\qquad t\gt 0 .
 $$
 
 For $k=1$, we recover the exponential density. To extend this family beyond
 integer $k$, we replace $(k-1)!$ with the *Gamma function*
-$\Gamma(z)=\int_0^\infty u^{z-1}e^{-u}\,du$ for $z>0$. Integration by parts
-shows that $\Gamma(z+1)=z\,\Gamma(z)$, and since $\Gamma(1)=1$, we have
+$\Gamma(z)=\int_0^\infty u^{z-1}e^{-u}\\,du$ for $z\gt 0$. Integration by parts
+shows that $\Gamma(z+1)=z\\,\Gamma(z)$, and since $\Gamma(1)=1$, we have
 $\Gamma(n+1)=n!$ for every nonnegative integer $n$. This defines the *Gamma
-distribution* with shape $\alpha>0$ and rate $\beta>0$:
+distribution* with shape $\alpha\gt 0$ and rate $\beta\gt 0$:
 
 $$
-p(t) = \frac{\beta^{\alpha}\,t^{\alpha-1}e^{-\beta t}}{\Gamma(\alpha)},
-\qquad t>0,
+p(t) = \frac{\beta^{\alpha}\\,t^{\alpha-1}e^{-\beta t}}{\Gamma(\alpha)},
+\qquad t\gt 0,
 \qquad T\sim\mathrm{Gamma}(\alpha,\beta).
 $$
 
@@ -632,11 +632,11 @@ $$
 
 Substituting $u=\beta t$ reduces the integral of $p(t)$ to
 $\Gamma(\alpha)/\Gamma(\alpha)=1$, and the same substitution yields
-$\mathbb{E}[T]=\Gamma(\alpha+1)/(\beta\,\Gamma(\alpha))=\alpha/\beta$ and
+$\mathbb{E}[T]=\Gamma(\alpha+1)/(\beta\\,\Gamma(\alpha))=\alpha/\beta$ and
 $\textrm{Var}(T)=\alpha/\beta^2$. When $\alpha=k$ and $\beta=\lambda$, these
 match the moments of the $k$-th waiting time. For our web server, the 4th
 request arrives after an average of $1$ minute with standard deviation $0.5$
-minutes, and $P(T_4>1)=P(N(1)\le3)\approx0.43$: in 43% of minutes, fewer than
+minutes, and $P(T_4\gt 1)=P(N(1)\le3)\approx0.43$: in 43% of minutes, fewer than
 four requests arrive, even though four is the average.
 
 **Sampling.** Recall from [Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables) that the
@@ -670,7 +670,7 @@ print(f'mean wait {gaps.mean():.3f} min,   minutes with at most 3 requests '
 The simulated counts indeed have mean and variance close to $4$. Both the
 fraction of silent minutes and the fraction of waits longer than a minute sit
 right around $e^{-4}$, and the fraction of minutes with at most three requests
-matches the Gamma prediction $P(T_4>1)\approx0.43$. Generating exponential gaps
+matches the Gamma prediction $P(T_4\gt 1)\approx0.43$. Generating exponential gaps
 reproduces Poisson counts.
 
 #### Uniform <a id="uniform" name="uniform"></a>
@@ -679,11 +679,11 @@ Every sampler in this section starts from the same raw material: a number drawn
 uniformly at random from $[0,1)$. That distribution, generalized to any finite
 interval, is the continuous uniform distribution.
 
-The *uniform* distribution $U(a,b)$ on an interval $[a,b]$ with $a<b$ has a
+The *uniform* distribution $U(a,b)$ on an interval $[a,b]$ with $a\lt b$ has a
 constant density, fixed by the requirement that it integrate to one:
 
 $$
-p(x) = \begin{cases}\frac{1}{b-a} & x\in[a,b],\\ 0 & \text{otherwise.}\end{cases}
+p(x) = \begin{cases}\frac{1}{b-a} & x\in[a,b],\\\\ 0 & \text{otherwise.}\end{cases}
 $$
 
 <p align="right">(36.3.10)</p>
@@ -696,9 +696,9 @@ variance, it is cleaner to center the interval at its midpoint so that it runs
 from $-c$ to $c$ with $c=\tfrac{b-a}2$:
 
 $$
-\mathbb{E}[X] = \int_a^b \frac{x}{b-a}\,dx = \frac{b^2-a^2}{2(b-a)} = \frac{a+b}{2},
+\mathbb{E}[X] = \int_a^b \frac{x}{b-a}\\,dx = \frac{b^2-a^2}{2(b-a)} = \frac{a+b}{2},
 \qquad
-\textrm{Var}(X) = \int_{-c}^{c} \frac{y^2}{2c}\,dy = \frac{c^2}{3} = \frac{(b-a)^2}{12}.
+\textrm{Var}(X) = \int_{-c}^{c} \frac{y^2}{2c}\\,dy = \frac{c^2}{3} = \frac{(b-a)^2}{12}.
 $$
 
 In particular, $U(0,1)$ has mean $\tfrac12$ and variance $\tfrac1{12}$, while
@@ -725,8 +725,8 @@ distance $x$ from the mean, so $k=np+x$. Substituting this into the binomial's
 successive ratio gives
 
 $$
-\frac{P(X=k+1)}{P(X=k)} = \frac{(n-k)\,p}{(k+1)\,q}
-= \frac{(nq-x)\,p}{(np+x+1)\,q}
+\frac{P(X=k+1)}{P(X=k)} = \frac{(n-k)\\,p}{(k+1)\\,q}
+= \frac{(nq-x)\\,p}{(np+x+1)\\,q}
 = \frac{1-x/(nq)}{1+(x+1)/(np)} .
 $$
 
@@ -770,29 +770,29 @@ earliest form of the central limit theorem.
 **The normalizer.** To determine the constant $C$, we use the fact that the
 probabilities must sum to one. Since integer counts are spaced $1$ apart, the
 sum of the bell over all $k$ is closely approximated by the integral
-$e^C\int_{-\infty}^\infty e^{-x^2/(2npq)}\,dx$. Everything therefore reduces to
-evaluating $I=\int_{-\infty}^\infty e^{-x^2/2}\,dx$. At first glance this
+$e^C\int_{-\infty}^\infty e^{-x^2/(2npq)}\\,dx$. Everything therefore reduces to
+evaluating $I=\int_{-\infty}^\infty e^{-x^2/2}\\,dx$. At first glance this
 integral looks hopeless, because $e^{-x^2/2}$ has no elementary antiderivative.
 The classic trick is to compute $I^2$ instead: as a double integral over the
 plane, switching to polar coordinates $x=r\cos\theta$, $y=r\sin\theta$ with
-area element $dx\,dy=r\,dr\,d\theta$ makes the integrand elementary:
+area element $dx\\,dy=r\\,dr\\,d\theta$ makes the integrand elementary:
 
 $$
 \begin{aligned}
-I^2 &= \int_{-\infty}^{\infty}\!\int_{-\infty}^{\infty} e^{-(x^2+y^2)/2}\,dx\,dy
-= \int_0^{2\pi}\!\!\int_0^\infty e^{-r^2/2}\,r\,dr\,d\theta \\
-&= 2\pi\,\Bigl[-e^{-r^2/2}\Bigr]_0^\infty = 2\pi .
+I^2 &= \int_{-\infty}^{\infty}\\!\int_{-\infty}^{\infty} e^{-(x^2+y^2)/2}\\,dx\\,dy
+= \int_0^{2\pi}\\!\\!\int_0^\infty e^{-r^2/2}\\,r\\,dr\\,d\theta \\
+&= 2\pi\\,\Bigl[-e^{-r^2/2}\Bigr]_0^\infty = 2\pi .
 \end{aligned}
 $$
 
 Hence $I=\sqrt{2\pi}$. The extra factor of $r$ from the polar Jacobian gives
-$r\,e^{-r^2/2}$ the elementary antiderivative $-e^{-r^2/2}$, which
-$e^{-x^2/2}$ alone lacks. Changing variables via $x=\sqrt{npq}\,u$ then gives
-$\int_{-\infty}^\infty e^{-x^2/(2npq)}\,dx=\sqrt{2\pi npq}$, fixing
+$r\\,e^{-r^2/2}$ the elementary antiderivative $-e^{-r^2/2}$, which
+$e^{-x^2/2}$ alone lacks. Changing variables via $x=\sqrt{npq}\\,u$ then gives
+$\int_{-\infty}^\infty e^{-x^2/(2npq)}\\,dx=\sqrt{2\pi npq}$, fixing
 $e^C=1/\sqrt{2\pi npq}$ and leaving
 
 $$
-P(X=np+x)\approx \frac{1}{\sqrt{2\pi npq}}\,e^{-x^2/(2npq)} .
+P(X=np+x)\approx \frac{1}{\sqrt{2\pi npq}}\\,e^{-x^2/(2npq)} .
 $$
 
 Let us test this on our 13 fair flips, where $npq=3.25$ and $k=9$ corresponds
@@ -814,7 +814,7 @@ print(f'n = 13, k = 9: bell {np.exp(-2.5**2 / 6.5) / np.sqrt(np.pi * 6.5):.4f},'
 ```
 
 At $n=13$ and $k=9$, the bell is only about 3% low, and its relative error at
-the peak falls from $1.7\%$ at $n=13$ to $0.25\%$ at $n=100$ and $0.03\%$ at
+the peak falls from $1.7\\%$ at $n=13$ to $0.25\\%$ at $n=100$ and $0.03\\%$ at
 $n=1000$, shrinking roughly like $1/n$.
 
 **The standard Gaussian.** The parabolic exponent suggests a natural rescaling.
@@ -825,28 +825,28 @@ $P(X=k)\approx\phi(y)/\sqrt{npq}$ at $y=(k-np)/\sqrt{npq}$: a smooth density
 $\phi(y)$ multiplied by the grid spacing, where
 
 $$
-\phi(y) = \frac{1}{\sqrt{2\pi}}\,e^{-y^2/2}.
+\phi(y) = \frac{1}{\sqrt{2\pi}}\\,e^{-y^2/2}.
 $$
 
 This is the density of the *standard Gaussian* $\mathcal N(0,1)$, the limiting
 distribution of the standardized binomial. It integrates to one because
 $I=\sqrt{2\pi}$, and its mean is $0$ by symmetry around the origin. For the
-variance, integrating by parts with $u=x$ and $dv=x\,e^{-x^2/2}\,dx$ gives
+variance, integrating by parts with $u=x$ and $dv=x\\,e^{-x^2/2}\\,dx$ gives
 
 $$
-\int_{-\infty}^{\infty} x^2\,\frac{e^{-x^2/2}}{\sqrt{2\pi}}\,dx
-= \frac{1}{\sqrt{2\pi}}\Bigl(\bigl[-x\,e^{-x^2/2}\bigr]_{-\infty}^{\infty}
-+ \int_{-\infty}^{\infty} e^{-x^2/2}\,dx\Bigr) = 0 + 1 = 1 .
+\int_{-\infty}^{\infty} x^2\\,\frac{e^{-x^2/2}}{\sqrt{2\pi}}\\,dx
+= \frac{1}{\sqrt{2\pi}}\Bigl(\bigl[-x\\,e^{-x^2/2}\bigr]_{-\infty}^{\infty}
++ \int_{-\infty}^{\infty} e^{-x^2/2}\\,dx\Bigr) = 0 + 1 = 1 .
 $$
 
 Thus the standard Gaussian has variance $1$. Shifting $Y$ by $\mu$ and scaling
-by $\sigma>0$ produces $X=\mu+\sigma Y$. By the change-of-variables formula of
+by $\sigma\gt 0$ produces $X=\mu+\sigma Y$. By the change-of-variables formula of
 [Section 36.2](33_chapter_mdl-probability-statistics-02-joint-distributions-and-transformations.md#sec_mdl-joint-distributions), its density is
 $\phi((x-\mu)/\sigma)/\sigma$, which defines the general *Gaussian* (or normal)
 distribution:
 
 $$
-p(x) = \frac{1}{\sqrt{2\pi\sigma^2}}\,\exp\!\Bigl(-\frac{(x-\mu)^2}{2\sigma^2}\Bigr),
+p(x) = \frac{1}{\sqrt{2\pi\sigma^2}}\\,\exp\\!\Bigl(-\frac{(x-\mu)^2}{2\sigma^2}\Bigr),
 \qquad X\sim\mathcal N(\mu,\sigma^2).
 $$
 
@@ -862,12 +862,12 @@ the width of the bell.
 little about coin flips entered the final shape beyond their mean and variance.
 In fact, the general theorem needs nothing else. Let $X_1,X_2,\dots$ be
 independent and identically distributed random variables with mean $\mu$ and
-finite variance $0<\sigma^2<\infty$, and let $S_n=\sum_{i=1}^n X_i$. Then for
+finite variance $0\lt \sigma^2\lt \infty$, and let $S_n=\sum_{i=1}^n X_i$. Then for
 every real number $y$,
 
 $$
 \lim_{n\to\infty} P\Bigl(\frac{S_n-n\mu}{\sigma\sqrt n}\le y\Bigr) = \Phi(y)
-= \int_{-\infty}^{y}\phi(u)\,du .
+= \int_{-\infty}^{y}\phi(u)\\,du .
 $$
 
 <p align="right">(36.3.12)</p>
@@ -927,14 +927,14 @@ absolute error, corresponds to a heavier-tailed noise distribution
 
 To construct it, take a fair random sign $S$ with
 $P(S=1)=P(S=-1)=\tfrac12$, together with an independent exponential variable
-$E$ of mean $b>0$ (rate $1/b$), and set $X=\mu+SE$. Whenever $S=1$, $X$ lies
-above $\mu$ with $X-\mu=E$, so for $x>\mu$ the density is
+$E$ of mean $b\gt 0$ (rate $1/b$), and set $X=\mu+SE$. Whenever $S=1$, $X$ lies
+above $\mu$ with $X-\mu=E$, so for $x\gt \mu$ the density is
 $\tfrac12\cdot\tfrac1b e^{-(x-\mu)/b}$. By symmetry, the same expression holds
 below $\mu$ with $x-\mu$ replaced by $|x-\mu|$. This gives the *Laplace*
 distribution:
 
 $$
-p(x) = \frac{1}{2b}\,e^{-|x-\mu|/b},
+p(x) = \frac{1}{2b}\\,e^{-|x-\mu|/b},
 \qquad X\sim\mathrm{Laplace}(\mu,b).
 $$
 
@@ -947,7 +947,7 @@ density is symmetric around $\mu$, comes to a sharp peak there, and decays
 exponentially on both sides.
 
 **Mean and variance.** Both moments follow immediately from $X=\mu+SE$. By
-independence, $\mathbb{E}[SE]=\mathbb{E}[S]\,\mathbb{E}[E]=0$, so
+independence, $\mathbb{E}[SE]=\mathbb{E}[S]\\,\mathbb{E}[E]=0$, so
 $\mathbb{E}[X]=\mu$. And since $S^2=1$ always, the variance is simply the
 exponential's second moment, $2/\lambda^2$ with $\lambda=1/b$:
 
@@ -959,7 +959,7 @@ $$
 as $y\sim\mathrm{Laplace}(\hat y,b)$, its negative log-probability is
 $-\log p(y)=|y-\hat y|/b+\log 2b$, which is the absolute error up to scaling
 and a constant. Used as a prior over model weights, the Laplace density yields
-the $\ell_1$ penalty $\|\mathbf w\|_1$ of the LASSO (Tibshirani, 1996).
+the $\ell_1$ penalty $\\|\mathbf w\\|_1$ of the LASSO (Tibshirani, 1996).
 Moreover, when fitting a location parameter $\mu$ to data $x_1,\dots,x_m$,
 maximizing the Laplace probability minimizes $\sum_i|x_i-\mu|$, which is
 achieved at the sample median. Whereas a single corrupted point can drag the
@@ -969,7 +969,7 @@ sample mean arbitrarily far, it shifts the median by at most one rank.
 Gaussian, and Laplace densities scaled to have the same variance. At matched
 variance $\sigma^2=2b^2$, the probability that a Laplace variable lands more
 than three standard deviations from its center is
-$P(|X-\mu|>3\sigma)=e^{-3\sigma/b}=e^{-3\sqrt2}\approx0.014$, compared with
+$P(|X-\mu|\gt 3\sigma)=e^{-3\sigma/b}=e^{-3\sqrt2}\approx0.014$, compared with
 $0.0027$ for the Gaussian: roughly five times as much tail mass.
 
 ![Three densities with unit variance: the uniform on $[-\sqrt{3},\sqrt{3}]$, the standard Gaussian, and the Laplace with $b=1/\sqrt{2}$. (a) Densities on a linear scale. (b) The same densities on a logarithmic scale, where the Gaussian is a parabola, the Laplace forms two straight lines, and the uniform is a flat plateau ending at $\pm\sqrt{3}$. Beyond three standard deviations, the Laplace carries about five times the tail probability of the Gaussian.](img/mdl-prob-continuous-pdfs.svg)
@@ -1006,7 +1006,7 @@ under nearly every operation we care about. As our running example, consider a
 pair of coordinates with variance $2$ each and covariance $1$:
 
 $$
-\boldsymbol\Sigma = \begin{pmatrix}2&1\\1&2\end{pmatrix}.
+\boldsymbol\Sigma = \begin{pmatrix}2&1\\\\1&2\end{pmatrix}.
 $$
 
 #### Contours and Eigenvectors <a id="subsec_mdl-mvn-contours" name="subsec_mdl-mvn-contours"></a>
@@ -1018,7 +1018,7 @@ is
 
 $$
 p(\mathbf x) = \frac{1}{(2\pi)^{d/2}|\boldsymbol\Sigma|^{1/2}}
-\exp\!\Bigl(-\tfrac12(\mathbf x-\boldsymbol\mu)^\top\boldsymbol\Sigma^{-1}(\mathbf x-\boldsymbol\mu)\Bigr),
+\exp\\!\Bigl(-\tfrac12(\mathbf x-\boldsymbol\mu)^\top\boldsymbol\Sigma^{-1}(\mathbf x-\boldsymbol\mu)\Bigr),
 $$
 
 <p align="right">(36.3.14)</p>
@@ -1054,13 +1054,13 @@ $\boldsymbol\Sigma\mathbf v_1=(3,3)/\sqrt2=3\mathbf v_1$).
 orthonormal basis of eigenvectors,
 $\boldsymbol\Sigma=\mathbf V\mathrm{diag}(\gamma_1,\dots,\gamma_d)\mathbf V^\top$
 with $\mathbf V^\top\mathbf V=\mathbf I$, and positive definiteness ensures
-that every eigenvalue satisfies $\gamma_i>0$. Passing to the eigen-coordinates
+that every eigenvalue satisfies $\gamma_i\gt 0$. Passing to the eigen-coordinates
 $\mathbf u=\mathbf V^\top(\mathbf x-\boldsymbol\mu)$ turns the quadratic form
 into a simple weighted sum of squares:
 
 $$
 (\mathbf x-\boldsymbol\mu)^\top\boldsymbol\Sigma^{-1}(\mathbf x-\boldsymbol\mu)
-= \mathbf u^\top\mathrm{diag}(\gamma_1^{-1},\dots,\gamma_d^{-1})\,\mathbf u
+= \mathbf u^\top\mathrm{diag}(\gamma_1^{-1},\dots,\gamma_d^{-1})\\,\mathbf u
 = \sum_{i=1}^d \frac{u_i^2}{\gamma_i}.
 $$
 
@@ -1102,13 +1102,13 @@ let $\mathbf A$ be an invertible $d\times d$ matrix, and let
 $\mathbf b\in\mathbb R^d$. Then
 
 $$
-\mathbf A\mathbf x+\mathbf b\sim\mathcal N\bigl(\mathbf A\boldsymbol\mu+\mathbf b,\;\mathbf A\boldsymbol\Sigma\mathbf A^\top\bigr).
+\mathbf A\mathbf x+\mathbf b\sim\mathcal N\bigl(\mathbf A\boldsymbol\mu+\mathbf b,\\;\mathbf A\boldsymbol\Sigma\mathbf A^\top\bigr).
 $$
 
 **Proof.** By linearity of expectation, the stated mean and covariance hold
 for any distribution with finite second moments:
 $\mathbb{E}[(\mathbf A\mathbf x-\mathbf A\boldsymbol\mu)(\mathbf A\mathbf x-\mathbf A\boldsymbol\mu)^\top]$
-equals $\mathbf A\,\mathbb{E}[(\mathbf x-\boldsymbol\mu)(\mathbf x-\boldsymbol\mu)^\top]\,\mathbf A^\top
+equals $\mathbf A\\,\mathbb{E}[(\mathbf x-\boldsymbol\mu)(\mathbf x-\boldsymbol\mu)^\top]\\,\mathbf A^\top
 =\mathbf A\boldsymbol\Sigma\mathbf A^\top$. It remains only to check that the
 transformed density is Gaussian. By the change-of-variables formula of
 [Section 36.2](33_chapter_mdl-probability-statistics-02-joint-distributions-and-transformations.md#sec_mdl-joint-distributions), the density of
@@ -1119,14 +1119,14 @@ rewrites as
 $-\tfrac12\mathbf c^\top\mathbf A^{-\top}\boldsymbol\Sigma^{-1}\mathbf A^{-1}\mathbf c
 =-\tfrac12\mathbf c^\top(\mathbf A\boldsymbol\Sigma\mathbf A^\top)^{-1}\mathbf c$,
 while the normalizing factor satisfies
-$|\det\mathbf A|\,|\boldsymbol\Sigma|^{1/2}=|\mathbf A\boldsymbol\Sigma\mathbf A^\top|^{1/2}$.
+$|\det\mathbf A|\\,|\boldsymbol\Sigma|^{1/2}=|\mathbf A\boldsymbol\Sigma\mathbf A^\top|^{1/2}$.
 Thus $p_{\mathbf y}$ is the Gaussian density with the claimed mean and
 covariance. $\blacksquare$
 
 Invertibility is necessary here. If
-$\mathbf A=\left(\begin{smallmatrix}1&1\\1&1\end{smallmatrix}\right)$, the
+$\mathbf A=\left(\begin{smallmatrix}1&1\\\\1&1\end{smallmatrix}\right)$, the
 two output coordinates are always identical and
-$\mathbf A\boldsymbol\Sigma\mathbf A^\top=\left(\begin{smallmatrix}6&6\\6&6\end{smallmatrix}\right)$
+$\mathbf A\boldsymbol\Sigma\mathbf A^\top=\left(\begin{smallmatrix}6&6\\\\6&6\end{smallmatrix}\right)$
 is singular. The resulting random vector lives entirely along the line
 $y_1=y_2$ and has no two-dimensional density in the plane.
 
@@ -1139,7 +1139,7 @@ $\mathbf L\mathbf L^\top=\boldsymbol\Sigma$, $\mathbf L$ is necessarily
 invertible (since $\boldsymbol\Sigma$ is positive definite), and our
 proposition guarantees that $\mathbf x=\boldsymbol\mu+\mathbf L\mathbf z$ is
 Gaussian with mean $\boldsymbol\mu$ and covariance
-$\mathbf L\,\mathbf I\,\mathbf L^\top=\boldsymbol\Sigma$.
+$\mathbf L\\,\mathbf I\\,\mathbf L^\top=\boldsymbol\Sigma$.
 
 In short, multiplying by a matrix factor turns independent noise into
 correlated noise. Because $\mathbf x$ is a smooth, differentiable function of
@@ -1192,7 +1192,7 @@ $\mathbf x=(\mathbf x_1,\mathbf x_2)$ and partition its mean and covariance
 conformably:
 
 $$
-\boldsymbol\mu = \begin{pmatrix}\boldsymbol\mu_1\\\boldsymbol\mu_2\end{pmatrix},
+\boldsymbol\mu = \begin{pmatrix}\boldsymbol\mu_1\\\\\\boldsymbol\mu_2\end{pmatrix},
 \qquad
 \boldsymbol\Sigma = \begin{pmatrix}\boldsymbol\Sigma_{11} & \boldsymbol\Sigma_{12}\\
 \boldsymbol\Sigma_{21} & \boldsymbol\Sigma_{22}\end{pmatrix}.
@@ -1214,7 +1214,7 @@ construction, the residual is uncorrelated with $\mathbf x_2$:
 $\textrm{Cov}(\mathbf r,\mathbf x_2)=\boldsymbol\Sigma_{12}-\mathbf B\boldsymbol\Sigma_{22}=\mathbf 0$.
 The linear map $\mathbf x\mapsto(\mathbf r,\mathbf x_2)$ corresponds to the
 square block matrix
-$\left(\begin{smallmatrix}\mathbf I&-\mathbf B\\\mathbf 0&\mathbf I\end{smallmatrix}\right)$,
+$\left(\begin{smallmatrix}\mathbf I&-\mathbf B\\\\\\mathbf 0&\mathbf I\end{smallmatrix}\right)$,
 whose determinant is $1$, so $(\mathbf r,\mathbf x_2)$ is jointly Gaussian by
 our proposition on invertible linear maps. Since its off-diagonal covariance
 blocks vanish ($\textrm{Cov}(\mathbf r,\mathbf x_2)=\mathbf 0$), its covariance
@@ -1288,7 +1288,7 @@ $(\mathbf r,\mathbf x_2)$ is *jointly* Gaussian. Without joint Gaussianity,
 the conclusion breaks down. For example, let $Z\sim\mathcal N(0,1)$ and let
 $S$ be an independent fair random sign. Then $SZ$ is also marginally
 $\mathcal N(0,1)$ and satisfies
-$\textrm{Cov}(SZ,Z)=\mathbb{E}[S]\,\mathbb{E}[Z^2]=0$, yet $|SZ|=|Z|$, so
+$\textrm{Cov}(SZ,Z)=\mathbb{E}[S]\\,\mathbb{E}[Z^2]=0$, yet $|SZ|=|Z|$, so
 the two variables are strongly dependent.
 
 We can also check Gaussian conditioning directly on our Cholesky samples,
@@ -1332,7 +1332,7 @@ labels.
 | $\mathrm{Poisson}(\lambda)$ | $\lambda^k e^{-\lambda}/k!$ | $\lambda$ | $\lambda$ | many rare independent chances; mean equals variance |
 | $\mathrm{Categorical}(\mathbf p)$ | $p_k$ | $\mathbf p$ | $\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top$ | one of $K$ outcomes |
 | $\mathrm{Multinomial}(n,\mathbf p)$ | [Eq. 36.3.7](#eq_mdl-multinomial_pmf) | $n\mathbf p$ | $n\bigl(\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top\bigr)$ | $n$ fixed, independent draws |
-| $\mathrm{Unif}\{1,\dots,n\}$ | $1/n$ | $(n+1)/2$ | $(n^2-1)/12$ | equally likely values |
+| $\mathrm{Unif}\\{1,\dots,n\\}$ | $1/n$ | $(n+1)/2$ | $(n^2-1)/12$ | equally likely values |
 | $\mathrm{Exp}(\lambda)$ | $\lambda e^{-\lambda t}$, $t\ge0$ | $1/\lambda$ | $1/\lambda^2$ | constant event rate (no ageing) |
 | $\mathrm{Gamma}(\alpha,\beta)$ | $\beta^\alpha t^{\alpha-1}e^{-\beta t}/\Gamma(\alpha)$ | $\alpha/\beta$ | $\alpha/\beta^2$ | time of the $\alpha$-th event (integer $\alpha$) |
 | $U(a,b)$ | $1/(b-a)$ on $[a,b]$ | $(a+b)/2$ | $(b-a)^2/12$ | equal-length intervals equally likely |
@@ -1378,7 +1378,7 @@ linear regression.
        limit of $\alpha$ and $\beta$ does the Poisson reappear?
     1. Show that $X$ has the *negative binomial* pmf
 
-       $$P(X=k)=\frac{\Gamma(k+\alpha)}{k!\,\Gamma(\alpha)}\Bigl(\frac{\beta}{1+\beta}\Bigr)^{\alpha}\Bigl(\frac{1}{1+\beta}\Bigr)^{k},\qquad k=0,1,2,\dots,$$
+       $$P(X=k)=\frac{\Gamma(k+\alpha)}{k!\\,\Gamma(\alpha)}\Bigl(\frac{\beta}{1+\beta}\Bigr)^{\alpha}\Bigl(\frac{1}{1+\beta}\Bigr)^{k},\qquad k=0,1,2,\dots,$$
 
        by integrating out $\lambda$ with the help of the Gamma normalizer.
     1. A count dataset has sample mean $2$ and sample variance $6$. Choose
@@ -1387,14 +1387,14 @@ linear regression.
 
 1. <a id="ex_mdl-distributions-memoryless-converse" name="ex_mdl-distributions-memoryless-converse"></a>**Converse of memorylessness.** ● The exponential distribution is
    memoryless. This problem proves the converse.
-    1. Let $X>0$ be a continuous random variable whose survival function
-       $G(t)=P(X>t)$ satisfies $G(s+t)=G(s)\,G(t)$ for all $s,t\ge0$. Show
-       that $G(t)=e^{-\lambda t}$ for some $\lambda>0$. Start from $G(1)$,
+    1. Let $X\gt 0$ be a continuous random variable whose survival function
+       $G(t)=P(X\gt t)$ satisfies $G(s+t)=G(s)\\,G(t)$ for all $s,t\ge0$. Show
+       that $G(t)=e^{-\lambda t}$ for some $\lambda\gt 0$. Start from $G(1)$,
        extend the formula to rational $t$, and then use that $G$ is
        nonincreasing. Why can $G(1)$ be neither $0$ nor $1$?
-    1. Let $X$ take values in $\{1,2,\dots\}$ and satisfy
-       $P(X>s+t\mid X>s)=P(X>t)$ for all integers $s,t\ge0$. Show that $X$ is
-       geometric, $P(X>t)=(1-p)^t$ for some $p\in(0,1]$.
+    1. Let $X$ take values in $\\{1,2,\dots\\}$ and satisfy
+       $P(X\gt s+t\mid X\gt s)=P(X\gt t)$ for all integers $s,t\ge0$. Show that $X$ is
+       geometric, $P(X\gt t)=(1-p)^t$ for some $p\in(0,1]$.
 
 1. <a id="ex_mdl-distributions-word-burstiness" name="ex_mdl-distributions-word-burstiness"></a>[extended] **Burstiness of word counts.** ●● Church & Gale (1995)
    found that word counts in text vary across documents more than a Poisson
@@ -1422,7 +1422,7 @@ linear regression.
        $P(X\ge2\mid X\ge1)$, with the predictions of both fitted models. What
        does the adaptation measure, and why does a Poisson model
        underestimate it for a name such as "traveller"?
-    1. Repeat (a) for chunk lengths $L\in\{100,250,500,2000\}$. Assume that
+    1. Repeat (a) for chunk lengths $L\in\\{100,250,500,2000\\}$. Assume that
        the rate of a word in a chunk is $L$ times a per-word rate drawn from a
        Gamma distribution with a fixed shape. Use problem
        [Gamma--Poisson mixture](#ex_mdl-distributions-gamma-poisson-mixture)a to predict how the
@@ -1433,18 +1433,18 @@ linear regression.
    (inverse variance) is itself random has heavier tails than any Gaussian.
    The result is Student's $t$ distribution, which
    [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) uses for the mean of a small sample. Let $\tau\sim\mathrm{Gamma}(\nu/2,\nu/2)$ with the density
-   [Eq. 36.3.9](#eq_mdl-gamma_pdf) (shape and rate both $\nu/2$, for some $\nu>0$),
+   [Eq. 36.3.9](#eq_mdl-gamma_pdf) (shape and rate both $\nu/2$, for some $\nu\gt 0$),
    and let $X\mid\tau\sim\mathcal N(\mu,1/\tau)$.
     1. Integrate $\tau$ out to show that $X$ has the density
 
-       $$p(x)=\frac{\Gamma\bigl(\frac{\nu+1}{2}\bigr)}{\sqrt{\pi\nu}\,\Gamma\bigl(\frac{\nu}{2}\bigr)}\Bigl(1+\frac{(x-\mu)^2}{\nu}\Bigr)^{-(\nu+1)/2},$$
+       $$p(x)=\frac{\Gamma\bigl(\frac{\nu+1}{2}\bigr)}{\sqrt{\pi\nu}\\,\Gamma\bigl(\frac{\nu}{2}\bigr)}\Bigl(1+\frac{(x-\mu)^2}{\nu}\Bigr)^{-(\nu+1)/2},$$
 
        *Student's $t$ distribution* with $\nu$ degrees of freedom. *Hint:*
-       $\int_0^\infty\tau^{a-1}e^{-c\tau}\,d\tau=\Gamma(a)/c^a$ for $a,c>0$.
+       $\int_0^\infty\tau^{a-1}e^{-c\tau}\\,d\tau=\Gamma(a)/c^a$ for $a,c\gt 0$.
     1. Show that $p(x)$ decays like $|x|^{-(\nu+1)}$, so that
-       $\mathbb{E}|X-\mu|^k$ is finite only for $k<\nu$. Which distribution
+       $\mathbb{E}|X-\mu|^k$ is finite only for $k\lt \nu$. Which distribution
        of [Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables) is the case $\nu=1$?
-    1. Show that $\textrm{Var}(X)=\nu/(\nu-2)$ for $\nu>2$ by the law of total
+    1. Show that $\textrm{Var}(X)=\nu/(\nu-2)$ for $\nu\gt 2$ by the law of total
        variance,
 
        $$
@@ -1453,12 +1453,12 @@ linear regression.
 
     1. [code] Draw $10^5$ samples for $\nu=3$ and $\mu=0$ by the mixture
        recipe (first $\tau$, then $X$), and compare the fraction with
-       $|X|>3$ with the Gaussian's $0.0027$. Then draw $10^4$ sample means of
+       $|X|\gt 3$ with the Gaussian's $0.0027$. Then draw $10^4$ sample means of
        20 draws each and compare their standard deviation with
        $\sqrt{3/20}$.
 
 1. <a id="ex_mdl-distributions-two-factors" name="ex_mdl-distributions-two-factors"></a>**Two factors of one covariance.** ● Let
-   $\boldsymbol\Sigma=\left(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\right)$.
+   $\boldsymbol\Sigma=\left(\begin{smallmatrix}2&1\\\\1&2\end{smallmatrix}\right)$.
     1. Compute the Cholesky factor $\mathbf L$ by hand, and the eigen-factor
        $\mathbf M=\mathbf V\mathrm{diag}(\sqrt{\gamma_1},\sqrt{\gamma_2})$
        from the eigenvectors and eigenvalues found in the text.

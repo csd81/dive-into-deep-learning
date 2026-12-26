@@ -69,7 +69,7 @@ logarithms in this section are natural.
 
 The variational bounds we will derive rely on the *pointwise mutual information*
 ([Pointwise Mutual Information](34_chapter_mdl-information-theory-05-mutual-information.md#subsec_mdl-pmi)),
-$\textrm{pmi}(x, y) = \log \frac{p(x, y)}{p(x)\,p(y)}$, which measures how much
+$\textrm{pmi}(x, y) = \log \frac{p(x, y)}{p(x)\\,p(y)}$, which measures how much
 more likely a specific pair $(x, y)$ is under the joint distribution than under
 independence. For our standard Gaussian pair, the pmi is a simple quadratic
 function:
@@ -80,7 +80,7 @@ Two identities follow immediately from this definition. First, averaging
 $\textrm{pmi}(x, y)$ over pairs drawn from the joint distribution gives
 $I(X; Y)$. Second, averaging its exponential $e^{\textrm{pmi}(x, y)}$ over
 *independent* draws of $x$ and $y$ gives $1$, because
-$p(x)\,p(y)\,e^{\textrm{pmi}(x, y)} = p(x, y)$ integrates to $1$. Let us verify
+$p(x)\\,p(y)\\,e^{\textrm{pmi}(x, y)} = p(x, y)$ integrates to $1$. Let us verify
 both identities on samples. For the second identity, we break the dependence by
 pairing each $x$ with the $y$ from the next sample in the array. We call these
 *mismatched pairs*; each one is an independent draw from $P_X \otimes P_Y$, and
@@ -164,7 +164,7 @@ of states it can distinguish.
 Let us implement this estimator as `binned_mi` and test it on $200{,}000$
 samples from four distributions using $b = 10$, $40$, and $160$: an independent
 pair, the Gaussian pair at $\rho = 0.9$ and $\rho = 0.99$, and the parabolic
-pair $Y = X^2 + 0.3\,\epsilon$ from
+pair $Y = X^2 + 0.3\\,\epsilon$ from
 [Mutual Information and Correlation](34_chapter_mdl-information-theory-05-mutual-information.md#sec_mdl-mi-nonlinear-correlation), which has zero linear correlation
 yet shares $1.141$ nats.
 
@@ -256,12 +256,12 @@ local estimate of the joint probability mass near $(x_i, y_i)$.
 
 Next, we measure the two marginal probabilities at the exact same scale $r_i$.
 Let $n_x^{(i)}$ be the number of other samples falling strictly inside the
-vertical strip $|x - x_i| < r_i$, and let $n_y^{(i)}$ be the number falling
-strictly inside the horizontal strip $|y - y_i| < r_i$. Sharing the half-width
+vertical strip $|x - x_i| \lt  r_i$, and let $n_y^{(i)}$ be the number falling
+strictly inside the horizontal strip $|y - y_i| \lt  r_i$. Sharing the half-width
 $r_i$ is what lets raw counts stand in for probability densities: if the
 densities are roughly constant across the box, the box holds probability mass
-about $p(x_i, y_i)\,(2r_i)^2$ while the two strips hold about
-$p(x_i)\,2r_i$ and $p(y_i)\,2r_i$. When we divide the box fraction by the
+about $p(x_i, y_i)\\,(2r_i)^2$ while the two strips hold about
+$p(x_i)\\,2r_i$ and $p(y_i)\\,2r_i$. When we divide the box fraction by the
 product of the two strip fractions, the geometric factors $2r_i$ cancel out.
 Taking the logarithm produces a local estimate of the pointwise mutual
 information computed purely by counting. [Figure: The KSG count at one sample point $i$ (the star), with $m = 3$](#fig_mdl-ksg-box) illustrates
@@ -286,7 +286,7 @@ $$\hat{I}_{\textrm{KSG}} = \psi(m) + \psi(n) - \frac{1}{n} \sum_{i=1}^{n} \left(
 <a id="eq_mdl-ksg" name="eq_mdl-ksg"></a>
 
 Because $\psi(j) \approx \log j$ for large $j$, each summand is approximately
-$\log\frac{m\,n}{n_x^{(i)}\, n_y^{(i)}}$, matching the local log ratio of the
+$\log\frac{m\\,n}{n_x^{(i)}\\, n_y^{(i)}}$, matching the local log ratio of the
 box fraction to the product of the strip fractions. The $+1$ inside the strip
 terms aligns them with the box: $\psi(m)$ corresponds to a box whose boundary
 passes through its $m$-th neighbor, so a strip containing $n_x^{(i)}$ points
@@ -337,7 +337,7 @@ $$\hat{I}_{\textrm{KSG}} \leq \psi(n) - \psi(m),$$
 **Proof.** Without distance ties, exactly $m - 1$ samples lie strictly closer
 to point $i$ than its $m$-th neighbor. Since the joint Chebyshev distance is
 the larger of the two coordinate distances, each of these $m - 1$ points
-satisfies both $|x_j - x_i| < r_i$ and $|y_j - y_i| < r_i$, so it lies in both
+satisfies both $|x_j - x_i| \lt  r_i$ and $|y_j - y_i| \lt  r_i$, so it lies in both
 strips: $n_x^{(i)} \geq m - 1$ and $n_y^{(i)} \geq m - 1$. Because $\psi$ is
 strictly increasing, every summand is at most
 $\psi(m) + \psi(n) - 2\psi(m) = \psi(n) - \psi(m)$. When $Y = X$, the joint
@@ -398,7 +398,7 @@ $13.3$. Notice that the sample-size ceiling is not what stops it here, since
 $3$ nats is less than half of the $6.1$-nat ceiling printed for $Y = X$.
 
 The average strip counts expose why the estimate stalls. Each summand is
-approximately $\log\frac{m\,n}{n_x n_y}$, so the estimate can climb only if
+approximately $\log\frac{m\\,n}{n_x n_y}$, so the estimate can climb only if
 the marginal strips empty out. They drop from about $70$ points at $d = 1$ to
 about $31$ at $d = 4$, and then level off near $26$. To keep boxes as local at
 $d = 16$ as they were at $d = 1$, we would need $m/n = 0.05^{32}$, requiring a
@@ -500,7 +500,7 @@ network's true mutual information (Exercise
 
 Because counting cannot measure large mutual information in high dimensions,
 variational methods change the goal. Rather than estimating the unknown
-densities in $\log\frac{p(x, y)}{p(x)\,p(y)}$ directly, we introduce an
+densities in $\log\frac{p(x, y)}{p(x)\\,p(y)}$ directly, we introduce an
 auxiliary model arranged so that its expected score is guaranteed to be a
 *lower bound* on $I(X; Y)$, no matter how imperfect the model is. Training the
 model to maximize that expectation tightens the bound without ever overshooting
@@ -541,7 +541,7 @@ $$
 \begin{aligned}
 I(X; Y) - H(X) - \mathbb{E}\left[\log q(x \mid y)\right]
 &= \mathbb{E}\left[\log \frac{p(x \mid y)}{q(x \mid y)}\right] \\
-&= \mathbb{E}_{y}\left[D_{\textrm{KL}}\big(p(\cdot \mid y) \,\|\, q(\cdot \mid y)\big)\right]
+&= \mathbb{E}_{y}\left[D_{\textrm{KL}}\big(p(\cdot \mid y) \\,\\|\\, q(\cdot \mid y)\big)\right]
 \geq 0.
 \end{aligned}
 $$
@@ -597,9 +597,9 @@ arbitrary scoring function $T$, called a *critic* (as in
 
 **Proposition (Donsker–Varadhan bound).** *For distributions $P$ and $Q$ and
 any function $T$ for which $\mathbb{E}_P[T]$ is defined and
-$\mathbb{E}_Q[e^T] < \infty$,*
+$\mathbb{E}_Q[e^T] \lt  \infty$,*
 
-$$D_{\textrm{KL}}(P \| Q) \geq \mathbb{E}_P[T] - \log \mathbb{E}_Q\left[e^{T}\right],$$
+$$D_{\textrm{KL}}(P \\| Q) \geq \mathbb{E}_P[T] - \log \mathbb{E}_Q\left[e^{T}\right],$$
 
 <p align="right">(37.7.4)</p>
 
@@ -607,28 +607,28 @@ $$D_{\textrm{KL}}(P \| Q) \geq \mathbb{E}_P[T] - \log \mathbb{E}_Q\left[e^{T}\ri
 
 *with equality if and only if $T = \log \frac{dP}{dQ} + c$ for some constant
 $c$. When $P \ll Q$ and the divergence is finite, the supremum over $T$
-attains $D_{\textrm{KL}}(P \| Q)$, giving the Donsker–Varadhan
+attains $D_{\textrm{KL}}(P \\| Q)$, giving the Donsker–Varadhan
 representation of KL divergence* (Donsker & Varadhan, 1983).
 
 **Proof.** If $P$ is not absolutely continuous with respect to $Q$, the
 left-hand side is infinite and the inequality is trivial. Otherwise, use the
 critic to reweight $Q$: define the *tilted distribution* $\tilde{Q}$ with
-density $\tilde{q}(x) = q(x)\, e^{T(x)} / Z$, where $Z = \mathbb{E}_Q[e^T]$ is
+density $\tilde{q}(x) = q(x)\\, e^{T(x)} / Z$, where $Z = \mathbb{E}_Q[e^T]$ is
 the normalizing constant. Then
 
 $$
 \begin{aligned}
-D_{\textrm{KL}}(P \| Q) - \left(\mathbb{E}_P[T] - \log Z\right)
+D_{\textrm{KL}}(P \\| Q) - \left(\mathbb{E}_P[T] - \log Z\right)
 &= \mathbb{E}_P\left[\log \frac{p}{q} - T + \log Z\right] \\
 &= \mathbb{E}_P\left[\log \frac{p}{\tilde{q}}\right]
-= D_{\textrm{KL}}(P \| \tilde{Q}) \geq 0
+= D_{\textrm{KL}}(P \\| \tilde{Q}) \geq 0
 \end{aligned}
 $$
 
 by Gibbs' inequality. Equality holds if and only if $P = \tilde{Q}$, which
 means $p/q = e^{T}/Z$, or equivalently $T = \log(p/q) + \log Z$. $\blacksquare$
 
-The slack in the bound is simply $D_{\textrm{KL}}(P \| \tilde{Q})$, so a critic
+The slack in the bound is simply $D_{\textrm{KL}}(P \\| \tilde{Q})$, so a critic
 is accurate precisely when tilting $Q$ by $e^T$ reproduces $P$. Notice also
 that shifting $T$ by any constant $c$ cancels between the two terms. Setting
 $P = P_{X,Y}$ and $Q = P_X \otimes P_Y$ gives a lower bound on mutual
@@ -655,11 +655,11 @@ $\overline{T} - \log \overline{e^T}$ *upward* on average, an undesirable
 property for an estimator of a lower bound.
 
 We can eliminate the logarithm using the elementary tangent inequality
-$\log z \leq z/e$, which holds for all $z > 0$ with equality at $z = e$.
+$\log z \leq z/e$, which holds for all $z \gt  0$ with equality at $z = e$.
 Applying it to $Z = \mathbb{E}_Q[e^T]$ in [Eq. 37.7.4](#eq_mdl-dv_bound) gives, for
 every critic $T$,
 
-$$I(X; Y) \geq \mathbb{E}_{P_{X,Y}}[T] - e^{-1}\, \mathbb{E}_{P_X \otimes P_Y}\left[e^{T}\right].$$
+$$I(X; Y) \geq \mathbb{E}_{P_{X,Y}}[T] - e^{-1}\\, \mathbb{E}_{P_X \otimes P_Y}\left[e^{T}\right].$$
 
 <p align="right">(37.7.5)</p>
 
@@ -667,19 +667,19 @@ $$I(X; Y) \geq \mathbb{E}_{P_{X,Y}}[T] - e^{-1}\, \mathbb{E}_{P_X \otimes P_Y}\l
 
 This is the *NWJ bound* (Nguyen et al., 2010). For any fixed
 critic $T$, NWJ is never larger than DV, matching it only when $Z = e$. It is
-tight at $T^* = 1 + \textrm{pmi}$: whereas DV is invariant to adding a constant
+tight at $T^\ast = 1 + \textrm{pmi}$: whereas DV is invariant to adding a constant
 to the critic, NWJ pins that constant to $1$. Writing
-$e^{-1}\, \mathbb{E}_Q[e^T] = \mathbb{E}_Q[e^{T-1}]$ shows that NWJ is simply
+$e^{-1}\\, \mathbb{E}_Q[e^T] = \mathbb{E}_Q[e^{T-1}]$ shows that NWJ is simply
 the general f-divergence dual bound of [The Fenchel Conjugate and the Critic Bound](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-gan-dual) specialized
 to the KL divergence,
-$D_{\textrm{KL}}(P \| Q) \geq \mathbb{E}_P[T] - \mathbb{E}_Q[e^{T-1}]$,
+$D_{\textrm{KL}}(P \\| Q) \geq \mathbb{E}_P[T] - \mathbb{E}_Q[e^{T-1}]$,
 derived there from the convex conjugate of $u \log u$. For KL divergence,
 Donsker–Varadhan strictly sharpens that general bound.
 
 Because no logarithm wraps the second expectation, evaluating
 [Eq. 37.7.5](#eq_mdl-nwj_bound) on a minibatch yields an *unbiased* estimate of the
 lower bound. Unbiased, however, does not mean reliable. At the optimal critic,
-$e^{T^*-1} = e^{\textrm{pmi}}$ is the density ratio $p(x,y)/(p(x)p(y))$. Its
+$e^{T^\ast-1} = e^{\textrm{pmi}}$ is the density ratio $p(x,y)/(p(x)p(y))$. Its
 expectation over independent pairs is $1$, but when $X$ and $Y$ are strongly
 dependent, that expectation is dominated by a tiny fraction of huge values
 mixed among many values near zero. Any batch that happens to miss those rare
@@ -787,7 +787,7 @@ $$
 \end{aligned}
 $$
 
-Thus $q(v \mid x) = p(v)\, \gamma(x, v)$ is a valid conditional probability
+Thus $q(v \mid x) = p(v)\\, \gamma(x, v)$ is a valid conditional probability
 distribution over bags.
 
 *Step 3: apply Barber–Agakov to the bag.* Because $Y_1$ has marginal $P_Y$ and
@@ -815,7 +815,7 @@ $\ln 10$ nats. Increasing $N$ raises the ceiling, which is one motivation
 given for the large batches of contrastive methods such as CPC, SimCLR, and
 CLIP. It is not the whole story: as we will see at the end of the section, a
 tighter bound is not what makes a representation good. The loss is
-minimized by any critic of the form $T^*(x, y) = \textrm{pmi}(x, y) + c(x)$,
+minimized by any critic of the form $T^\ast(x, y) = \textrm{pmi}(x, y) + c(x)$,
 where $c(x)$ is an arbitrary function of the anchor alone (Exercise
 [Optimal InfoNCE critic](#ex_mdl-mutual-information-optimal-critic)).
 
@@ -922,14 +922,14 @@ cannot be read off such a number.
 #### Exact Critics Compared <a id="subsec_mdl-exact-critics" name="subsec_mdl-exact-critics"></a>
 
 We can now compare DV, NWJ, and InfoNCE on equal footing: batch size $N = 128$,
-each given the exact optimal critic $T^* = 1 + \textrm{pmi}$ (adding a constant
+each given the exact optimal critic $T^\ast = 1 + \textrm{pmi}$ (adding a constant
 leaves InfoNCE unchanged). DV and NWJ draw their independent pairs from the $N$
 mismatched pairs of the batch, and the heavy-tailed behavior we noted earlier
 lets us predict what will happen before running a single line of code.
 
 A typical joint pair has pmi close to $I$. Under the product distribution
 $P_X \otimes P_Y$, such a pair occurs with probability roughly $e^{-I}$, since
-$p(x)\,p(y) = p(x, y)\,e^{-\textrm{pmi}}$. In other words, roughly one
+$p(x)\\,p(y) = p(x, y)\\,e^{-\textrm{pmi}}$. In other words, roughly one
 mismatched pair in $e^I$ looks plausible enough to pass for a genuine pair.
 Each of these *rare pairs* carries a huge weight $e^{\textrm{pmi}} \approx e^I$,
 and together they account for the entire expectation $\mathbb{E}[e^{\textrm{pmi}}] = 1$.
@@ -940,7 +940,7 @@ As long as a batch contains several rare pairs, its sample average of
 $e^{\textrm{pmi}}$ stays near $1$ and all three bounds should agree. Once the
 expected count $N e^{-I}$ drops below $1$, most batches contain no rare pairs
 at all. Call such a batch *starved*. On a starved batch, the average of
-$e^{\textrm{pmi}}$ is close to zero: NWJ then reports the batch mean of $T^*$
+$e^{\textrm{pmi}}$ is close to zero: NWJ then reports the batch mean of $T^\ast$
 minus almost nothing (about $I + 1$, one nat too high), while DV subtracts the
 logarithm of a tiny number and overshoots by many nats.
 
@@ -949,7 +949,7 @@ counterweight is a *hit* batch, one that happens to contain a mismatched pair
 with $e^{\textrm{pmi}} \geq N$. A single such pair adds at least $1$ to the
 batch mean of $e^{\textrm{pmi}}$ and drags NWJ down by at least a nat, leaving
 it near $I$ or occasionally far below. At $I = 6$, a rare pair has
-$e^{\textrm{pmi}} \approx e^6 = 403 > N$, so every batch that contains one is a
+$e^{\textrm{pmi}} \approx e^6 = 403 \gt  N$, so every batch that contains one is a
 hit batch. With an average of $0.3$ rare pairs per batch, roughly one batch in
 four should be hit, while most of the remaining batches are starved.
 
@@ -965,7 +965,7 @@ Let us test these predictions by drawing $200$ batches at each level of $I$.
 Because heavy-tailed distributions distort sample means and standard
 deviations, we report the median and interquartile range for each bound, along
 with the sample mean for NWJ. The final two columns track the fraction of
-starved batches (mean $e^{\textrm{pmi}} < 0.1$) and the fraction of hit batches
+starved batches (mean $e^{\textrm{pmi}} \lt  0.1$) and the fraction of hit batches
 ($\max e^{\textrm{pmi}} \geq N$), and the plot compares the three medians.
 
 <a id="mutual-information-perfect-critic-bounds" name="mutual-information-perfect-critic-bounds"></a>
@@ -1107,7 +1107,7 @@ def critic_np(a, b):
 
 To separate critic error from bound slack cleanly, we evaluate both the learned
 critic and the exact critic on the *same* held-out batches. Below, we partition
-the evaluation pool into disjoint batches of size $N \in \{2, 8, 32, 128\}$ and
+the evaluation pool into disjoint batches of size $N \in \\{2, 8, 32, 128\\}$ and
 average the InfoNCE bound across them. Notice that a critic trained at $N = 128$
 can be evaluated at any other batch size, because the optimal critic
 $\textrm{pmi}(x, y) + c(x)$ does not depend on $N$.
@@ -1206,7 +1206,7 @@ representation.
    for every $\rho$, although a typical independent pair has
    $e^{\textrm{pmi}}$ near $0$ when $\rho$ is close to $1$.
     1. Show that
-       $\mathbb{E}_Q[e^{2\,\textrm{pmi}}] = \int p^2/q = 1/(1 - \rho^2) = e^{2I}$,
+       $\mathbb{E}_Q[e^{2\\,\textrm{pmi}}] = \int p^2/q = 1/(1 - \rho^2) = e^{2I}$,
        so that $e^{\textrm{pmi}}$ has variance $e^{2I} - 1$ under $Q$.
        *Hint:* the integrand is proportional to a Gaussian density with
        precision matrix $2\boldsymbol{\Sigma}^{-1} - \mathbf{I}$, where
@@ -1217,7 +1217,7 @@ representation.
        the batch mean of $e^{\textrm{pmi}}$ over the permuted pairs, with
        expectation $e^{2I}/N$: $0.43$, $23$ and $1270$ at $I = 2, 4, 6$ with
        $N = 128$. Why does `np.roll` avoid this?
-    1. For the NWJ critic $T^* = 1 + \textrm{pmi}$, show that the batch
+    1. For the NWJ critic $T^\ast = 1 + \textrm{pmi}$, show that the batch
        estimate has mean $I$ when the mismatched pairs are independent draws,
        and that its mismatched-pair term then has variance $(e^{2I} - 1)/N$:
        standard deviations of $0.65$, $4.8$ and $36$ nats at $I = 2, 4, 6$
@@ -1229,7 +1229,7 @@ representation.
    Gaussian pair with correlation $\rho$, whose information is
    $-\tfrac{1}{2}\log(1 - \rho^2)$, and the decoders
    $q(x \mid y) = \mathcal{N}(x; a y, s^2)$ with parameters $a \in \mathbb{R}$
-   and $s^2 > 0$. In the bound [Eq. 37.7.3](#eq_mdl-ba_bound), use the
+   and $s^2 \gt  0$. In the bound [Eq. 37.7.3](#eq_mdl-ba_bound), use the
    differential entropy $h(X) = \tfrac{1}{2}\log(2\pi e)$.
     1. Evaluate the right-hand side of [Eq. 37.7.3](#eq_mdl-ba_bound) as a
        function of $a$ and $s^2$. Maximize it over both parameters and show
@@ -1237,34 +1237,34 @@ representation.
     1. The text fixes $s^2 = 1$, which is what training with the squared
        error alone amounts to, and finds the best bound $\rho^2/2$. Show
        that its gap to the true information is
-       $D_{\textrm{KL}}\big(\mathcal{N}(0, 1 - \rho^2) \,\|\, \mathcal{N}(0, 1)\big)$,
+       $D_{\textrm{KL}}\big(\mathcal{N}(0, 1 - \rho^2) \\,\\|\\, \mathcal{N}(0, 1)\big)$,
        as the proof of the proposition says it must be. How does the gap
        behave as $\rho \to 1$?
     1. Let $\hat{x}(y)$ be any predictor of $X$ with mean squared error $D$.
        Use the decoder $\mathcal{N}(x; \hat{x}(y), D)$ to show that
        $I(X; Y) \geq -\tfrac{1}{2}\log D$. What is the corresponding bound
        when $X \sim \mathcal{N}(0, v)$? Compare it with the Gaussian
-       rate–distortion function $R(D) = \tfrac{1}{2}\log(v/D)$ for $D < v$
+       rate–distortion function $R(D) = \tfrac{1}{2}\log(v/D)$ for $D \lt  v$
        of [Rate–Distortion](34_chapter_mdl-information-theory-05-mutual-information.md#subsec_mdl-rate-distortion), the least information any
        description of $X$ needs to reach squared error $D$.
 
 1. <a id="ex_mdl-mutual-information-temperature" name="ex_mdl-mutual-information-temperature"></a>**Temperature of a cosine critic.** SimCLR-style systems score candidates
    with $T(x, y) = s(x, y)/\tau$, where
    $s(x, y) = \textrm{sim}(z_x, z_y) \in [-1, 1]$ is a cosine similarity and
-   $\tau > 0$ is the temperature. For one anchor $x$, write
+   $\tau \gt  0$ is the temperature. For one anchor $x$, write
    $s_j = s(x, y_j)$, with $y_1 = y^+$ the positive, and let $\ell$ be the
    loss inside the expectation [Eq. 37.7.6](#eq_mdl-infonce_def).
     1. Show that
        $\mathcal{L}_{\textrm{NCE}} \geq \log\big(1 + (N-1)e^{-2/\tau}\big)$,
-       and hence $\hat{I}_{\textrm{NCE}} < 2/\tau$ for every $N$. Evaluate
+       and hence $\hat{I}_{\textrm{NCE}} \lt  2/\tau$ for every $N$. Evaluate
        the ceiling $\log N - \log\big(1 + (N-1)e^{-2/\tau}\big)$ for $N = 4096$
-       and $\tau \in \{1, 0.5, 0.1\}$ (you should find about $2.0$, $4.0$ and
+       and $\tau \in \\{1, 0.5, 0.1\\}$ (you should find about $2.0$, $4.0$ and
        $8.3$ nats). When does the temperature rather than the batch size
        limit the bound?
     1. Show that $\partial \ell / \partial s_j = p_j/\tau$ for every negative
        $j \geq 2$, where $p_j$ is the softmax probability of candidate $j$.
        Express $\partial \ell / \partial s_1$ through the $p_j$.
-    1. Show that $\tau \ell \to \max\{0, \max_{j \geq 2} s_j - s_1\}$ as
+    1. Show that $\tau \ell \to \max\\{0, \max_{j \geq 2} s_j - s_1\\}$ as
        $\tau \to 0$, and that
 
        $$\ell = \log N - \frac{1}{\tau}\Big(s_1 - \frac{1}{N}\sum_{j=1}^N s_j\Big) + O(\tau^{-2}) \quad \textrm{as } \tau \to \infty.$$
@@ -1360,17 +1360,17 @@ representation.
    embeddings have enough dimensions for every score $s(w, o)$ to be chosen
    independently.
     1. Show that $\ell$ is minimized at
-       $s^*(w, o) = \log \frac{p(w, o)}{p(w)\, P(o)} - \log K$, which equals
+       $s^\ast(w, o) = \log \frac{p(w, o)}{p(w)\\, P(o)} - \log K$, which equals
        $\textrm{pmi}(w, o) - \log K$ when $P$ is the unigram distribution
        $p(o)$ (Levy & Goldberg, 2014).
     1. word2vec draws noise words with probability proportional to their
-       count raised to the power $0.75$. Show that $s^*$ then differs from
+       count raised to the power $0.75$. Show that $s^\ast$ then differs from
        $\textrm{pmi}(w, o) - \log K$ by a term that depends on $o$ alone.
        For which context words is this term negative? How does it act on
        pairs of rare words, such as the "sri lanka" of Exercise
        [Rare pairs and PMI](34_chapter_mdl-information-theory-05-mutual-information.md#ex_mdl-mutual-information-rare-pairs) of
        [Section 37.6](34_chapter_mdl-information-theory-05-mutual-information.md#sec_mdl-mutual-information)?
-    1. Compare $s^*$ with the optimal InfoNCE critic of Exercise
+    1. Compare $s^\ast$ with the optimal InfoNCE critic of Exercise
        [Optimal InfoNCE critic](#ex_mdl-mutual-information-optimal-critic)b. Why does the
        binary classification of negative sampling fix the additive term that
        InfoNCE leaves free?
@@ -1389,12 +1389,12 @@ representation.
     1. Fix a random vector $\mathbf{w} \in \mathbb{R}^{12}$ and let $Y = 1$
        when $\mathbf{w}^\top \mathbf{x}$ exceeds its median over the $4096$
        patterns. Train the tanh network, with a softmax over its two output
-       units, by SGD with the cross-entropy loss on a random $85\%$ of the
+       units, by SGD with the cross-entropy loss on a random $85\\%$ of the
        patterns. Plot the trajectory of every hidden layer in the
        information plane $\big(I(X;Z), I(Y;Z)\big)$ over training.
     1. Repeat (b) with ReLU hidden units, binning each unit into $30$ equal
        intervals between $0$ and its largest activation over the run.
-    1. Record the fraction of tanh units with $|z| > 0.99$ during training.
+    1. Record the fraction of tanh units with $|z| \gt  0.99$ during training.
        Does the decrease of the binned $I(X;Z)$ in (b) track this fraction?
        Which conclusions about compression survive the change of activation
        in (c) (Saxe et al., 2018)?
@@ -1443,7 +1443,7 @@ $\mathbf{q}$ splits the held-out log-loss into two pieces:
 
 $$
 \mathbb{E}\big[-\log q_y\big]
-= \mathbb{E}_{\mathbf{q}}\big[D_{\textrm{KL}}\big(\bar{\mathbf{p}}(\mathbf{q}) \,\|\, \mathbf{q}\big)\big]
+= \mathbb{E}_{\mathbf{q}}\big[D_{\textrm{KL}}\big(\bar{\mathbf{p}}(\mathbf{q}) \\,\\|\\, \mathbf{q}\big)\big]
 + \mathbb{E}_{\mathbf{q}}\big[H\big(\bar{\mathbf{p}}(\mathbf{q})\big)\big].
 $$
 
@@ -1466,7 +1466,7 @@ differential entropy: switching units from meters to centimeters shifts it up
 by $\ln 100$. A KL divergence, by contrast, does not budge, because both
 densities inside the ratio rescale by the same factor. We can give entropy the
 same coordinate invariance by measuring it against a reference density $m$,
-defining $-\int p \log(p/m)\,dx = -D_{\textrm{KL}}(p\|m)$. Ordinary
+defining $-\int p \log(p/m)\\,dx = -D_{\textrm{KL}}(p\\|m)$. Ordinary
 differential entropy $h$ is just the special case $m = 1$ in whatever units we
 happened to pick. Because a uniform density of one per meter is not the same
 measure as one per centimeter, that $\ln 100$ shift was really a hidden change
@@ -1584,7 +1584,7 @@ divergence that composes cleanly across independent steps. The Rényi
 divergence of order $\alpha$ (Renyi, 1961),
 
 $$
-D_\alpha(P\|Q) = \frac{1}{\alpha - 1}\log\sum_x p(x)^\alpha q(x)^{1-\alpha},
+D_\alpha(P\\|Q) = \frac{1}{\alpha - 1}\log\sum_x p(x)^\alpha q(x)^{1-\alpha},
 $$
 
 has this property. Notice that the logarithm sits *outside* the sum,
@@ -1610,7 +1610,7 @@ $\alpha$-divergences.
 In [Section 37.3](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-divergences-distances), a quick Taylor expansion showed
 that every smooth f-divergence between $q_{\boldsymbol\theta + \mathbf{h}}$
 and $q_{\boldsymbol\theta}$ reduces, to second order, to the quadratic form
-$\tfrac12 f''(1)\, \mathbf{h}^\top \mathbf{I}(\boldsymbol\theta)\, \mathbf{h}$
+$\tfrac12 f''(1)\\, \mathbf{h}^\top \mathbf{I}(\boldsymbol\theta)\\, \mathbf{h}$
 in the Fisher information matrix. That might look like an algebraic
 coincidence, yet Chentsov's theorem shows that it could not have turned out
 any other way. A positive-definite quadratic form assigns a length to every
@@ -1692,7 +1692,7 @@ distribution $P$, each particle $y$ moves in small steps along the velocity
 field
 
 $$
-v(y) = \mathbb{E}_{x \sim P}\big[k(x, y)\, s_Q(x) + \nabla_x k(x, y)\big].
+v(y) = \mathbb{E}_{x \sim P}\big[k(x, y)\\, s_Q(x) + \nabla_x k(x, y)\big].
 $$
 
 The two terms inside the expectation play complementary roles. The first is a
@@ -1702,8 +1702,8 @@ that pushes $y$ away from its neighbors, taking over the role of random noise
 in Langevin dynamics; without it, every particle would collapse onto a single
 mode. When normalized to the unit ball of the reproducing kernel Hilbert space
 from [The Kernel Stein Discrepancy](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-ksd), this velocity field is the steepest descent
-direction for $D_{\textrm{KL}}(P\|Q)$, reducing the KL divergence at rate
-$\|v\| = \mathrm{KSD}(P, Q)$. Remarkably, the same Stein operator serves both
+direction for $D_{\textrm{KL}}(P\\|Q)$, reducing the KL divergence at rate
+$\\|v\\| = \mathrm{KSD}(P, Q)$. Remarkably, the same Stein operator serves both
 as a goodness-of-fit test and as a particle transport rule. Although the
 particles still require many small steps, the updates are deterministic and
 the particles spread out cooperatively, which makes the method well suited to

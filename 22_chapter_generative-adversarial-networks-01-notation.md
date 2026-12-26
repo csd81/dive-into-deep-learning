@@ -13,14 +13,14 @@ Notation used in this chapter.
 | symbol | meaning | first used | common alternative |
 |:--|:--|:--|:--|
 | $p$, $q$, $m = \tfrac12(p + q)$ | data, generator, and balanced mixture densities | [Section 16.1](#sec_basic_gan) | $p_{\textrm{data}}$, $p_g$ |
-| $x \sim p$, $x' \sim q$; $y \in \{0, 1\}$ | real sample, generated sample, and source label ($1$ = real) | [Section 16.1](#sec_basic_gan) | |
+| $x \sim p$, $x' \sim q$; $y \in \\{0, 1\\}$ | real sample, generated sample, and source label ($1$ = real) | [Section 16.1](#sec_basic_gan) | |
 | $z \in \mathbb{R}^{d_z}$, $G$ | latent vector and generator network ($x' = G(z)$) | [Section 16.1](#sec_basic_gan) | |
 | $D$; $V(D)$ | critic/discriminator realness logit; minimax value function | [Section 16.1](#sec_basic_gan) | |
 | $\rho = p/q$, $\lambda = \log(p/q)$ | density ratio and log density ratio | [Section 16.1](#sec_basic_gan) | |
 | $w_{\textrm{sat}}$, $w_{\textrm{ns}}$, $w_{\textrm{Rp}}$ | per-sample generator gradient weights (saturating, non-saturating, relativistic) | [Section 16.1](#sec_basic_gan), [Section 16.3](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_relativistic) | |
 | $\eta = p/(p + q)$ | Bayes class posterior $P(y = 1 \mid x)$ | [Section 16.2](#sec_gan_objectives) | |
 | $\ell$, $L(\eta)$, $\Delta_\ell(p, q)$ | margin payoff, conditional Bayes risk, and Bayes-risk gap | [Section 16.2](#sec_gan_objectives) | |
-| $D_f(p \,\|\, q)$; $k(x, x')$ | $f$-divergence with convex function $f$; positive-definite kernel | [Section 16.2](#sec_gan_objectives) | |
+| $D_f(p \\,\\|\\, q)$; $k(x, x')$ | $f$-divergence with convex function $f$; positive-definite kernel | [Section 16.2](#sec_gan_objectives) | |
 | $\Phi(D)$, $d_{\mathrm{Rp}}(p, q)$ | relativistic pairing objective and pairing divergence | [Section 16.3](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_relativistic) | |
 | $R_1$, $R_2$; $\gamma$ | zero-centered gradient penalties at real and generated samples; penalty weight | [Section 16.4](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_convergence) | |
 | $c$, $e_c$, $\phi(x)$ | conditioning variable, condition embedding, and feature representation | [Section 16.5](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_dcgan), [Section 16.6](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_conditional) | |
@@ -56,14 +56,14 @@ Maximum likelihood estimation requires evaluating the model's log-density $\log 
 Moreover, high test log-likelihood does not guarantee realistic samples (Theis et al., 2016). Consider a mixture of the true data distribution with uniform or Gaussian noise:
 
 $$
-\tilde p \;=\; 0.01\, p_{\textrm{data}} + 0.99\, p_{\textrm{noise}}.
+\tilde p \\;=\\; 0.01\\, p_{\textrm{data}} + 0.99\\, p_{\textrm{noise}}.
 $$
 
 <p align="right">(16.1.1)</p>
 
 <a id="eq_gan_noise_mixture" name="eq_gan_noise_mixture"></a>
 
-Because $\tilde p(x) \geq 0.01\, p_{\textrm{data}}(x)$ everywhere, its expected log-likelihood falls short of the true data distribution by at most $\log 100 \approx 4.6$ nats—a negligible difference for images, whose log-likelihoods span thousands of nats. Yet 99% of samples drawn from $\tilde p$ are pure noise. Evaluating a sample generator therefore requires inspecting its samples directly.
+Because $\tilde p(x) \geq 0.01\\, p_{\textrm{data}}(x)$ everywhere, its expected log-likelihood falls short of the true data distribution by at most $\log 100 \approx 4.6$ nats—a negligible difference for images, whose log-likelihoods span thousands of nats. Yet 99% of samples drawn from $\tilde p$ are pure noise. Evaluating a sample generator therefore requires inspecting its samples directly.
 
 #### Discriminating Real from Generated Samples <a id="discriminating-real-from-generated-samples" name="discriminating-real-from-generated-samples"></a>
 
@@ -82,7 +82,7 @@ As shown in [Figure: Adversarial training](#fig_gan), training alternates betwee
 Training the discriminator by binary cross-entropy (log loss) on balanced real and generated samples yields the minimax value function of Goodfellow et al. (2014):
 
 $$
-V(D) \;=\; \mathbb{E}_{x \sim p}\big[\log \sigma(D(x))\big] + \mathbb{E}_{x' \sim q}\big[\log \sigma(-D(x'))\big].
+V(D) \\;=\\; \mathbb{E}_{x \sim p}\big[\log \sigma(D(x))\big] + \mathbb{E}_{x' \sim q}\big[\log \sigma(-D(x'))\big].
 $$
 
 <p align="right">(16.1.2)</p>
@@ -106,7 +106,7 @@ $$
 
 <a id="eq_gan_dstar" name="eq_gan_dstar"></a>
 
-Thus, the optimal discriminator outputs the Bayes posterior $P(y = 1 \mid x)$, and its logit $D^\star(x)$ equals the *log density ratio* $\lambda(x) = \log \rho(x)$, where $\rho(x) = p(x)/q(x)$. Even though $q(x)$ has no closed-form density, binary classification estimates $\log(p/q)$ directly from samples. Furthermore, the log-loss objective uniquely pins down the additive constant of $D^\star$: shifting $D^\star$ by any nonzero constant $b$ strictly decreases $V$ (Exercise [Excess loss and the additive constant](#ex_gan-log-loss-game-identifies)), so $D^\star(x) > 0$ precisely where $p(x) > q(x)$.
+Thus, the optimal discriminator outputs the Bayes posterior $P(y = 1 \mid x)$, and its logit $D^\star(x)$ equals the *log density ratio* $\lambda(x) = \log \rho(x)$, where $\rho(x) = p(x)/q(x)$. Even though $q(x)$ has no closed-form density, binary classification estimates $\log(p/q)$ directly from samples. Furthermore, the log-loss objective uniquely pins down the additive constant of $D^\star$: shifting $D^\star$ by any nonzero constant $b$ strictly decreases $V$ (Exercise [Excess loss and the additive constant](#ex_gan-log-loss-game-identifies)), so $D^\star(x) \gt  0$ precisely where $p(x) \gt  q(x)$.
 
 For example, for two unit-variance Gaussians $p = \mathcal{N}(0, 1)$ and $q = \mathcal{N}(\mu, 1)$, the optimal logit is affine in $x$:
 
@@ -123,14 +123,14 @@ Substituting the optimal discriminator $\sigma(D^\star) = p/(2m)$ and $\sigma(-D
 $$
 \begin{aligned}
 V(D^\star) &= \int p \log \frac{p}{2m} + \int q \log \frac{q}{2m} \\
-&= D_{\textrm{KL}}(p \,\|\, m) + D_{\textrm{KL}}(q \,\|\, m) - 2 \log 2 .
+&= D_{\textrm{KL}}(p \\,\\|\\, m) + D_{\textrm{KL}}(q \\,\\|\\, m) - 2 \log 2 .
 \end{aligned}
 $$
 
-Using the definition of the Jensen–Shannon divergence, $\mathrm{JS}(p, q) = \tfrac12 D_{\textrm{KL}}(p \,\|\, m) + \tfrac12 D_{\textrm{KL}}(q \,\|\, m)$, we obtain:
+Using the definition of the Jensen–Shannon divergence, $\mathrm{JS}(p, q) = \tfrac12 D_{\textrm{KL}}(p \\,\\|\\, m) + \tfrac12 D_{\textrm{KL}}(q \\,\\|\\, m)$, we obtain:
 
 $$
-\max_D V(D) = 2\,\mathrm{JS}(p, q) - 2 \log 2 .
+\max_D V(D) = 2\\,\mathrm{JS}(p, q) - 2 \log 2 .
 $$
 
 <p align="right">(16.1.4)</p>
@@ -139,10 +139,10 @@ $$
 
 Because $\mathrm{JS}(p, q) \geq 0$ with equality if and only if $q = p$, minimizing $\max_D V(D)$ uniquely recovers the data distribution $q = p$ at the global minimum $-2\log 2$ (where $D^\star(x) = 0$ everywhere and the discriminator is reduced to random guessing).
 
-Expanding $D_{\textrm{KL}}(p \,\|\, m)$ and $D_{\textrm{KL}}(q \,\|\, m)$ in terms of differential entropies provides an information-theoretic interpretation:
+Expanding $D_{\textrm{KL}}(p \\,\\|\\, m)$ and $D_{\textrm{KL}}(q \\,\\|\\, m)$ in terms of differential entropies provides an information-theoretic interpretation:
 
 $$
-\mathrm{JS}(p, q) \;=\; H(m) - \frac{H(p) + H(q)}{2} \;=\; I(x; y).
+\mathrm{JS}(p, q) \\;=\\; H(m) - \frac{H(p) + H(q)}{2} \\;=\\; I(x; y).
 $$
 
 <p align="right">(16.1.5)</p>
@@ -173,8 +173,8 @@ In the literal minimax formulation, the generator minimizes $\mathbb{E}_z[\log \
 
 $$
 \begin{aligned}
-&\nabla_\theta \, \mathbb{E}_z\big[\log \sigma(-D(G(z)))\big] \\
-&\qquad = -\,\mathbb{E}_z\big[\sigma(D(x'))\, \nabla_\theta D(G(z))\big].
+&\nabla_\theta \\, \mathbb{E}_z\big[\log \sigma(-D(G(z)))\big] \\
+&\qquad = -\\,\mathbb{E}_z\big[\sigma(D(x'))\\, \nabla_\theta D(G(z))\big].
 \end{aligned}
 $$
 
@@ -185,7 +185,7 @@ To avoid this saturation, Goodfellow et al. (2014) trained the generator to maxi
 $$
 \begin{aligned}
 &\nabla_\theta \Big({-\mathbb{E}_z\big[\log \sigma(D(G(z)))\big]}\Big) \\
-&\qquad = -\,\mathbb{E}_z\big[\sigma(-D(x'))\, \nabla_\theta D(G(z))\big].
+&\qquad = -\\,\mathbb{E}_z\big[\sigma(-D(x'))\\, \nabla_\theta D(G(z))\big].
 \end{aligned}
 $$
 
@@ -219,13 +219,13 @@ $$
 \end{aligned}
 $$
 
-With $D$ fixed at $\lambda$, the first term on the right has the same gradient with respect to $q$ as the reverse KL divergence $D_{\textrm{KL}}(q \,\|\, p) = \mathbb{E}_q[\log(q/p)]$, while the second term is minus the minimax loss, whose gradient is by the envelope theorem that of $2\,\mathrm{JS}(p, q) = D_{\textrm{KL}}(p \,\|\, m) + D_{\textrm{KL}}(q \,\|\, m)$ (Arjovsky & Bottou, 2017) (Exercise [Generator weights and their divergences](#ex_gan-generator-weight-divergences)). Combining the integrals using $\log(q/p) - \log(q/m) = \log(m/p)$ and $p + q = 2m$ yields:
+With $D$ fixed at $\lambda$, the first term on the right has the same gradient with respect to $q$ as the reverse KL divergence $D_{\textrm{KL}}(q \\,\\|\\, p) = \mathbb{E}_q[\log(q/p)]$, while the second term is minus the minimax loss, whose gradient is by the envelope theorem that of $2\\,\mathrm{JS}(p, q) = D_{\textrm{KL}}(p \\,\\|\\, m) + D_{\textrm{KL}}(q \\,\\|\\, m)$ (Arjovsky & Bottou, 2017) (Exercise [Generator weights and their divergences](#ex_gan-generator-weight-divergences)). Combining the integrals using $\log(q/p) - \log(q/m) = \log(m/p)$ and $p + q = 2m$ yields:
 
 $$
 \begin{aligned}
-&D_{\textrm{KL}}(q \,\|\, p) - D_{\textrm{KL}}(p \,\|\, m) - D_{\textrm{KL}}(q \,\|\, m) \\
+&D_{\textrm{KL}}(q \\,\\|\\, p) - D_{\textrm{KL}}(p \\,\\|\\, m) - D_{\textrm{KL}}(q \\,\\|\\, m) \\
 &\qquad = \int q \log \frac{m}{p} + \int p \log \frac{m}{p} \\
-&\qquad = \int (p + q) \log \frac{m}{p} \;=\; 2\, D_{\textrm{KL}}(m \,\|\, p).
+&\qquad = \int (p + q) \log \frac{m}{p} \\;=\\; 2\\, D_{\textrm{KL}}(m \\,\\|\\, p).
 \end{aligned}
 $$
 
@@ -233,22 +233,22 @@ $$
 
 <a id="eq_gan_ns_divergence" name="eq_gan_ns_divergence"></a>
 
-Thus, against an optimal critic, the non-saturating generator descends $2\,D_{\textrm{KL}}(m \,\|\, p)$, the *softened reverse KL divergence* (Shannon et al., 2020), which shares the unique global minimum $q = p$.
+Thus, against an optimal critic, the non-saturating generator descends $2\\,D_{\textrm{KL}}(m \\,\\|\\, p)$, the *softened reverse KL divergence* (Shannon et al., 2020), which shares the unique global minimum $q = p$.
 
-Inspecting $2\,D_{\textrm{KL}}(m \,\|\, p)$ reveals an asymmetry in how errors are penalized:
+Inspecting $2\\,D_{\textrm{KL}}(m \\,\\|\\, p)$ reveals an asymmetry in how errors are penalized:
 
-- Where $q(x) > 0$ but $p(x) = 0$ (spurious samples outside the data support), $m(x) > 0 = p(x)$ and $D_{\textrm{KL}}(m \,\|\, p) = \infty$, heavily penalizing unrealistic samples.
-- Where $p(x) > 0$ but $q(x) = 0$ (dropped modes of the data), $m(x) = p(x)/2$ and the integrand contributes only $p(x) \log \tfrac12$, a small finite penalty.
+- Where $q(x) \gt  0$ but $p(x) = 0$ (spurious samples outside the data support), $m(x) \gt  0 = p(x)$ and $D_{\textrm{KL}}(m \\,\\|\\, p) = \infty$, heavily penalizing unrealistic samples.
+- Where $p(x) \gt  0$ but $q(x) = 0$ (dropped modes of the data), $m(x) = p(x)/2$ and the integrand contributes only $p(x) \log \tfrac12$, a small finite penalty.
 
 #### Mode Dropping <a id="subsec_gan_mode_dropping" name="subsec_gan_mode_dropping"></a>
 
-When a generator covers only a subset of the modes of a multimodal distribution $p$, it exhibits *mode dropping* (or *mode collapse*). Suppose $p$ is an equal mixture of two disjoint modes and $q$ matches one mode perfectly while omitting the other. On the covered mode, $p = q/2$, so $D_{\textrm{KL}}(q \,\|\, p) = \log 2 \approx 0.69$ nats, $\mathrm{JS}(p, q) \approx 0.22$ nats, and $2\,D_{\textrm{KL}}(m \,\|\, p) \approx 0.26$ nats. Dropping half of the data distribution costs only a quarter of a nat. By contrast, maximum likelihood minimizes the forward KL divergence $D_{\textrm{KL}}(p \,\|\, q)$, which is infinite whenever any part of $p$ is assigned zero density.
+When a generator covers only a subset of the modes of a multimodal distribution $p$, it exhibits *mode dropping* (or *mode collapse*). Suppose $p$ is an equal mixture of two disjoint modes and $q$ matches one mode perfectly while omitting the other. On the covered mode, $p = q/2$, so $D_{\textrm{KL}}(q \\,\\|\\, p) = \log 2 \approx 0.69$ nats, $\mathrm{JS}(p, q) \approx 0.22$ nats, and $2\\,D_{\textrm{KL}}(m \\,\\|\\, p) \approx 0.26$ nats. Dropping half of the data distribution costs only a quarter of a nat. By contrast, maximum likelihood minimizes the forward KL divergence $D_{\textrm{KL}}(p \\,\\|\\, q)$, which is infinite whenever any part of $p$ is assigned zero density.
 
 Worse still, at the optimal discriminator response $D^\star(x) = \log(p(x)/q(x)) = -\log 2$ on the covered mode, $D^\star$ is constant across the support of $q$, so $\nabla_\theta D^\star(G(z)) = 0$: the local gradient on the covered mode vanishes and provides no signal pointing toward the missing mode. Even with an imperfect discriminator that assigns, say, $D = 3$ to generated samples on the covered mode and $D = 5$ to real samples on the uncovered mode, each generated sample is weighted only against the fixed zero threshold via $\sigma(-3) \approx 0.05$, and the higher scores on the uncovered real mode never enter the generator update. [Section 16.3](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_relativistic) examines whether comparing generated scores directly against real scores helps address this.
 
 ### Verifying the Theory on a 2D Gaussian <a id="verifying-the-theory-on-a-2d-gaussian" name="verifying-the-theory-on-a-2d-gaussian"></a>
 
-To test the theoretical predictions quantitatively, we first train a linear generator on 2D Gaussian data, where $p$, $q$, $\lambda(x) = \log(p(x)/q(x))$, and $D_{\textrm{KL}}(q \,\|\, p)$ can all be computed in closed form.
+To test the theoretical predictions quantitatively, we first train a linear generator on 2D Gaussian data, where $p$, $q$, $\lambda(x) = \log(p(x)/q(x))$, and $D_{\textrm{KL}}(q \\,\\|\\, p)$ can all be computed in closed form.
 
 #### Alternating Update Rules <a id="alternating-update-rules" name="alternating-update-rules"></a>
 
@@ -396,11 +396,11 @@ Within 10 epochs, the discriminator loss rises to the equilibrium value $2\log 2
 
 #### Quantifying the Fit in Nats <a id="subsec_gan_fit" name="subsec_gan_fit"></a>
 
-Because $G(z) = z A_q + \mu_q$ defines a Gaussian $q = \mathcal{N}(\mu_q, \Sigma_q)$ with $\Sigma_q = A_q^\top A_q$, we can evaluate the exact KL divergence $D_{\textrm{KL}}(q \,\|\, p)$ in $d_x$ dimensions (Kullback, 1959):
+Because $G(z) = z A_q + \mu_q$ defines a Gaussian $q = \mathcal{N}(\mu_q, \Sigma_q)$ with $\Sigma_q = A_q^\top A_q$, we can evaluate the exact KL divergence $D_{\textrm{KL}}(q \\,\\|\\, p)$ in $d_x$ dimensions (Kullback, 1959):
 
 $$
 \begin{aligned}
-&D_{\textrm{KL}}\big(\mathcal{N}(\mu_0, \Sigma_0) \,\|\, \mathcal{N}(\mu_1, \Sigma_1)\big) \\
+&D_{\textrm{KL}}\big(\mathcal{N}(\mu_0, \Sigma_0) \\,\\|\\, \mathcal{N}(\mu_1, \Sigma_1)\big) \\
 &\qquad = \tfrac12 \Big[ \mathrm{tr}(\Sigma_1^{-1} \Sigma_0)
 + (\mu_1 - \mu_0)^\top \Sigma_1^{-1} (\mu_1 - \mu_0) \\
 &\qquad\qquad - d_x + \log \tfrac{\det \Sigma_1}{\det \Sigma_0} \Big].
@@ -432,11 +432,11 @@ for name, net in [('at initialization', make_nets()[0]),
           f'{kl_gaussians(mu_q, Sigma_q, mu_p, Sigma_p):.3f} nats')
 ```
 
-Without ever evaluating the density of $q$, adversarial training reduces $D_{\textrm{KL}}(q \,\|\, p)$ from $\sim 8$ nats at initialization (dominated by the low entropy of the initial $\mathcal{N}(0, 0.02^2)$ weights) to a few hundredths of a nat.
+Without ever evaluating the density of $q$, adversarial training reduces $D_{\textrm{KL}}(q \\,\\|\\, p)$ from $\sim 8$ nats at initialization (dominated by the low entropy of the initial $\mathcal{N}(0, 0.02^2)$ weights) to a few hundredths of a nat.
 
 #### Verifying the Learned Log Density Ratio <a id="subsec_gan_verify_critic" name="subsec_gan_verify_critic"></a>
 
-To test whether a trained discriminator accurately recovers $\lambda(x) = \log(p(x)/q(x))$ ([Eq. 16.1.3](#eq_gan_dstar)), we fix a generator $q$ with $A_q = [[1, 2], [-0.5, 0.5]]$ and $\mu_q = (1.5, 1.5)$ ($D_{\textrm{KL}}(q \,\|\, p) \approx 3.4$ nats) and train a fresh discriminator against this frozen $q$ for 2,000 steps.
+To test whether a trained discriminator accurately recovers $\lambda(x) = \log(p(x)/q(x))$ ([Eq. 16.1.3](#eq_gan_dstar)), we fix a generator $q$ with $A_q = [[1, 2], [-0.5, 0.5]]$ and $\mu_q = (1.5, 1.5)$ ($D_{\textrm{KL}}(q \\,\\|\\, p) \approx 3.4$ nats) and train a fresh discriminator against this frozen $q$ for 2,000 steps.
 
 <a id="gan-verifying-the-optimal-critic-1" name="gan-verifying-the-optimal-critic-1"></a>
 
@@ -489,11 +489,11 @@ d2l.plot([lam[:200], lam[200:], lims], [D_out[:200], D_out[200:], lims],
          fmts=('C0.', 'C1.', 'k--'), figsize=(4.2, 3.4))
 ```
 
-The learned logits closely track the true log density ratio ($\text{correlation} \approx 0.98$, $R^2 > 0.90$). Deviations appear only at extreme negative values of $\lambda$ (generated samples where $p(x) \approx 0$): the piecewise-linear leaky-ReLU network extrapolates linearly rather than quadratically into the tails, and because $\tfrac{d}{dD}[-\log \sigma(-D)] = \sigma(D) \ll 1$ when $D \ll 0$, the log loss exerts almost no gradient to steepen the discriminator further once it is already confident.
+The learned logits closely track the true log density ratio ($\text{correlation} \approx 0.98$, $R^2 \gt  0.90$). Deviations appear only at extreme negative values of $\lambda$ (generated samples where $p(x) \approx 0$): the piecewise-linear leaky-ReLU network extrapolates linearly rather than quadratically into the tails, and because $\tfrac{d}{dD}[-\log \sigma(-D)] = \sigma(D) \ll 1$ when $D \ll 0$, the log loss exerts almost no gradient to steepen the discriminator further once it is already confident.
 
 #### Saturating versus Non-Saturating Generator Loss <a id="subsec_gan_saturation" name="subsec_gan_saturation"></a>
 
-To compare the saturating and non-saturating weights ([Eq. 16.1.6](#eq_gan_weights)) when the generator starts far from the data, we shift the initial generator bias by $(-6, 6)$ ($\sim 8$ units from the data mean, $D_{\textrm{KL}}(q \,\|\, p) \approx 345$ nats) and compare `update_G` against `update_G_saturating`, which minimizes $\mathbb{E}_z[\log \sigma(-D(G(z)))]$ directly.
+To compare the saturating and non-saturating weights ([Eq. 16.1.6](#eq_gan_weights)) when the generator starts far from the data, we shift the initial generator bias by $(-6, 6)$ ($\sim 8$ units from the data mean, $D_{\textrm{KL}}(q \\,\\|\\, p) \approx 345$ nats) and compare `update_G` against `update_G_saturating`, which minimizes $\mathbb{E}_z[\log \sigma(-D(G(z)))]$ directly.
 
 <a id="gan-saturating-and-non-saturating-losses-compared-2" name="gan-saturating-and-non-saturating-losses-compared-2"></a>
 
@@ -566,7 +566,7 @@ d2l.plot(epochs, [runs['non-saturating'][0][:, 0],
 fig.tight_layout()
 ```
 
-In the first two epochs, both discriminators easily separate the distant generated points from the data, driving the discriminator loss near zero and $D(x') \ll 0$. Because $w_{\textrm{sat}}(x') = \sigma(D(x')) \approx 0$, the saturating generator stalls completely (still $335\text{--}340$ nats from the data after 20 epochs). By contrast, the non-saturating weight $w_{\textrm{ns}}(x') = \sigma(-D(x')) \approx 1$ preserves the discriminator's spatial gradient $\nabla_\theta D(G(z))$, pulling the generator onto the data distribution within 20 epochs ($D_{\textrm{KL}}(q \,\|\, p)$ of a few hundredths of a nat). Note that $w_{\textrm{ns}}$ only rescales $\nabla_\theta D$; it relies on the leaky-ReLU discriminator having a nonzero spatial slope at $x'$.
+In the first two epochs, both discriminators easily separate the distant generated points from the data, driving the discriminator loss near zero and $D(x') \ll 0$. Because $w_{\textrm{sat}}(x') = \sigma(D(x')) \approx 0$, the saturating generator stalls completely (still $335\text{--}340$ nats from the data after 20 epochs). By contrast, the non-saturating weight $w_{\textrm{ns}}(x') = \sigma(-D(x')) \approx 1$ preserves the discriminator's spatial gradient $\nabla_\theta D(G(z))$, pulling the generator onto the data distribution within 20 epochs ($D_{\textrm{KL}}(q \\,\\|\\, p)$ of a few hundredths of a nat). Note that $w_{\textrm{ns}}$ only rescales $\nabla_\theta D$; it relies on the leaky-ReLU discriminator having a nonzero spatial slope at $x'$.
 
 ### Training an MLP GAN on Fashion-MNIST <a id="subsec_gan_fashion_mnist" name="subsec_gan_fashion_mnist"></a>
 
@@ -648,27 +648,27 @@ The generated images capture recognizable garment silhouettes (shirts, trousers,
 
 ### Summary <a id="summary" name="summary"></a>
 
-A generative adversarial network trains an implicit generator $x' = G(z)$ without an explicit likelihood by pairing it with a discriminator (or critic) $D$ that separates real data $x \sim p$ from generated samples $x' \sim q$. Under binary log loss, the optimal discriminator logit recovers the log density ratio $D^\star(x) = \lambda(x) = \log(p(x)/q(x))$, and the optimal value function reduces to $\max_D V(D) = 2\,\mathrm{JS}(p, q) - 2\log 2$, where $\mathrm{JS}(p, q) = I(x; y) \in [0, \log 2]$ is the mutual information between a sample from $m = (p + q)/2$ and its source label. When generated samples are confidently rejected ($D(x') \ll 0$), the literal minimax generator weight $w_{\textrm{sat}}(x') = \sigma(D(x'))$ vanishes exponentially, whereas the non-saturating generator loss $-\mathbb{E}[\log \sigma(D(G(z)))]$ maintains near-unit weight $w_{\textrm{ns}}(x') = \sigma(-D(x')) \approx 1$. Against an optimal discriminator, the non-saturating loss descends $2\,D_{\textrm{KL}}(m \,\|\, p)$, which heavily penalizes out-of-support samples while assigning only a bounded penalty to dropped modes.
+A generative adversarial network trains an implicit generator $x' = G(z)$ without an explicit likelihood by pairing it with a discriminator (or critic) $D$ that separates real data $x \sim p$ from generated samples $x' \sim q$. Under binary log loss, the optimal discriminator logit recovers the log density ratio $D^\star(x) = \lambda(x) = \log(p(x)/q(x))$, and the optimal value function reduces to $\max_D V(D) = 2\\,\mathrm{JS}(p, q) - 2\log 2$, where $\mathrm{JS}(p, q) = I(x; y) \in [0, \log 2]$ is the mutual information between a sample from $m = (p + q)/2$ and its source label. When generated samples are confidently rejected ($D(x') \ll 0$), the literal minimax generator weight $w_{\textrm{sat}}(x') = \sigma(D(x'))$ vanishes exponentially, whereas the non-saturating generator loss $-\mathbb{E}[\log \sigma(D(G(z)))]$ maintains near-unit weight $w_{\textrm{ns}}(x') = \sigma(-D(x')) \approx 1$. Against an optimal discriminator, the non-saturating loss descends $2\\,D_{\textrm{KL}}(m \\,\\|\\, p)$, which heavily penalizes out-of-support samples while assigning only a bounded penalty to dropped modes.
 
 ### Exercises <a id="exercises" name="exercises"></a>
 
-1. <a id="ex_gan-log-loss-game-identifies" name="ex_gan-log-loss-game-identifies"></a>**Excess loss and the additive constant.** Let $\eta = p / (p + q)$ and let $D_{\textrm{b}}(a \,\|\, u)$ be the KL divergence between Bernoulli distributions with parameters $a$ and $u$.
-    1. Show that every critic satisfies $V(D^\star) - V(D) = 2\, \mathbb{E}_{m}\big[D_{\textrm{b}}(\eta \,\|\, \sigma(D))\big]$, so that $D^\star$ is the unique maximizer of [Eq. 16.1.2](#eq_gan_V) up to $m$-null sets.
-    1. Conclude that $V(D^\star + b) < V(D^\star)$ for every constant $b \neq 0$.
+1. <a id="ex_gan-log-loss-game-identifies" name="ex_gan-log-loss-game-identifies"></a>**Excess loss and the additive constant.** Let $\eta = p / (p + q)$ and let $D_{\textrm{b}}(a \\,\\|\\, u)$ be the KL divergence between Bernoulli distributions with parameters $a$ and $u$.
+    1. Show that every critic satisfies $V(D^\star) - V(D) = 2\\, \mathbb{E}_{m}\big[D_{\textrm{b}}(\eta \\,\\|\\, \sigma(D))\big]$, so that $D^\star$ is the unique maximizer of [Eq. 16.1.2](#eq_gan_V) up to $m$-null sets.
+    1. Conclude that $V(D^\star + b) \lt  V(D^\star)$ for every constant $b \neq 0$.
     1. Expand to second order in $b$ to show
 
-       $$V(D^\star + b) - V(D^\star) = -\frac{b^2}{2} \int \frac{p q}{p + q}\, dx + O(b^3),$$
+       $$V(D^\star + b) - V(D^\star) = -\frac{b^2}{2} \int \frac{p q}{p + q}\\, dx + O(b^3),$$
 
        with coefficient in $[0, \tfrac12]$. When $p$ and $q$ are nearly disjoint, how tightly do finite samples pin down the additive constant of $D$?
 
 1. <a id="ex_gan-measure-zero-supports" name="ex_gan-measure-zero-supports"></a>**Supports of measure zero.**
     1. A generator $G(z) = z v + \mu_q$ with a 1D latent $z \in \mathbb{R}$ places its samples on a line in $\mathbb{R}^2$. Show that $\mathrm{JS}(p, q) = \log 2$ against the 2D Gaussian data distribution $p = \mathcal{N}(\mu_p, A^\top A)$ for every $v$ and $\mu_q$.
     1. Show that $\mathrm{JS}(\hat p, q) = \log 2$ for the empirical distribution $\hat p$ of the 1,000 training points and every continuous density $q$ (including $q = p$).
-    1. For a $\kappa$-Lipschitz critic $D$, use Kantorovich–Rubinstein duality ([Optimal Transport and the Wasserstein Distance](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-optimal-transport)) to show that replacing $p$ by $\hat p$ in [Eq. 16.1.2](#eq_gan_V) changes $V(D)$ by at most $\kappa\, W_1(\hat p, p)$. Why does restricting the Lipschitz constant make training on empirical samples informative?
+    1. For a $\kappa$-Lipschitz critic $D$, use Kantorovich–Rubinstein duality ([Optimal Transport and the Wasserstein Distance](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-optimal-transport)) to show that replacing $p$ by $\hat p$ in [Eq. 16.1.2](#eq_gan_V) changes $V(D)$ by at most $\kappa\\, W_1(\hat p, p)$. Why does restricting the Lipschitz constant make training on empirical samples informative?
 
 1. <a id="ex_gan-dead-critic" name="ex_gan-dead-critic"></a>[code] **Saturating critic activations.** ● Replace the leaky-ReLU activations in `make_nets` with $\tanh$ units and hidden widths of 5 and 3.
-    1. Rerun the non-saturating arm of [Saturating versus Non-Saturating Generator Loss](#subsec_gan_saturation) for five seeds and record the final $D_{\textrm{KL}}(q \,\|\, p)$ and critic loss.
-    1. For a stalled run, inspect the hidden activations and $\|\nabla_x D(x)\|$ at real and generated samples. Why does saturating the critic's hidden units prevent the non-saturating generator loss from recovering?
+    1. Rerun the non-saturating arm of [Saturating versus Non-Saturating Generator Loss](#subsec_gan_saturation) for five seeds and record the final $D_{\textrm{KL}}(q \\,\\|\\, p)$ and critic loss.
+    1. For a stalled run, inspect the hidden activations and $\\|\nabla_x D(x)\\|$ at real and generated samples. Why does saturating the critic's hidden units prevent the non-saturating generator loss from recovering?
     1. Both a converged generator ($q = p$) and a constant critic ($D(x) = 0$) yield a critic loss of $2\log 2$. Which diagnostic in this section distinguishes the two?
 
 1. <a id="ex_gan-class-coverage" name="ex_gan-class-coverage"></a>[code] **Class coverage of the Fashion-MNIST generator.** ●
@@ -676,16 +676,16 @@ A generative adversarial network trains an implicit generator $x' = G(z)$ withou
     1. Repeat for generators trained for 5 and 40 epochs. Does longer training make the class distribution more uniform?
     1. How does forced classification into 10 classes bias the histogram when some generated images are blurry or ambiguous? Relate your findings to mode dropping ([Mode Dropping](#subsec_gan_mode_dropping)).
 
-1. <a id="ex_gan-generator-weight-divergences" name="ex_gan-generator-weight-divergences"></a>**Generator weights and their divergences.** ●● A generator loss $\mathbb{E}_z[g(D(G(z)))]$ with fixed critic $D$ has gradient $-\mathbb{E}_z[w(D)\, \nabla_\theta D(G(z))]$ where $w = -g'$. Assume $D$ is held at the optimal log density ratio $\lambda = \log(p / q_{\theta_0})$ for the current generator $q_{\theta_0}$, and write $\rho = e^D = p / q_{\theta_0}$.
-    1. Using $\int \nabla_\theta q_\theta = 0$, show that the unweighted loss $\mathbb{E}_z[-D(G(z))]$ ($w = 1$) has gradient $\nabla_\theta D_{\textrm{KL}}(q_\theta \,\|\, p)$ at $\theta = \theta_0$.
-    1. For the $f$-divergence $D_f(p \,\|\, q_\theta) = \mathbb{E}_{q_\theta}[f(p/q_\theta)]$ ([The f-Divergence Template](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-divergences)), show that $\nabla_\theta D_f\big|_{\theta_0} = -\mathbb{E}_z\big[\rho^2 f''(\rho)\, \nabla_\theta D(G(z))\big]$, so a weight function $w$ corresponds to the $f$-divergence satisfying $\rho^2 f''(\rho) = w(\log \rho)$.
+1. <a id="ex_gan-generator-weight-divergences" name="ex_gan-generator-weight-divergences"></a>**Generator weights and their divergences.** ●● A generator loss $\mathbb{E}_z[g(D(G(z)))]$ with fixed critic $D$ has gradient $-\mathbb{E}_z[w(D)\\, \nabla_\theta D(G(z))]$ where $w = -g'$. Assume $D$ is held at the optimal log density ratio $\lambda = \log(p / q_{\theta_0})$ for the current generator $q_{\theta_0}$, and write $\rho = e^D = p / q_{\theta_0}$.
+    1. Using $\int \nabla_\theta q_\theta = 0$, show that the unweighted loss $\mathbb{E}_z[-D(G(z))]$ ($w = 1$) has gradient $\nabla_\theta D_{\textrm{KL}}(q_\theta \\,\\|\\, p)$ at $\theta = \theta_0$.
+    1. For the $f$-divergence $D_f(p \\,\\|\\, q_\theta) = \mathbb{E}_{q_\theta}[f(p/q_\theta)]$ ([The f-Divergence Template](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-divergences)), show that $\nabla_\theta D_f\big|_{\theta_0} = -\mathbb{E}_z\big[\rho^2 f''(\rho)\\, \nabla_\theta D(G(z))\big]$, so a weight function $w$ corresponds to the $f$-divergence satisfying $\rho^2 f''(\rho) = w(\log \rho)$.
     1. Identify the divergences corresponding to $w_{\textrm{sat}}$, $w = 1$, $w(t) = e^t$ (Goodfellow, 2016), and $w_{\textrm{ns}}$ (Theorem 2.5 of Arjovsky & Bottou (2017)).
-    1. Use [Eq. 16.1.7](#eq_gan_ns_divergence) to evaluate $2\,D_{\textrm{KL}}(m \,\|\, p)$ when $p$ has $K$ equal disjoint modes and $q$ covers only one of them, and compare its growth in $K$ with $D_{\textrm{KL}}(q \,\|\, p) = \log K$.
+    1. Use [Eq. 16.1.7](#eq_gan_ns_divergence) to evaluate $2\\,D_{\textrm{KL}}(m \\,\\|\\, p)$ when $p$ has $K$ equal disjoint modes and $q$ covers only one of them, and compare its growth in $K$ with $D_{\textrm{KL}}(q \\,\\|\\, p) = \log K$.
 
    *Adapted from Stefano Ermon and Aditya Grover's [CS236: Deep Generative Models](https://cs236.stanford.edu).*
 
 1. <a id="ex_gan-finite-sample-critic" name="ex_gan-finite-sample-critic"></a>[extended] **Finite samples and critic capacity.** ●● When the sample size exceeds the number of critic parameters by a factor of $\tilde O(1/\epsilon^2)$, the empirical critic value concentrates within $\epsilon$ of its population value (Arora et al., 2017). Fix the generator to the true data distribution ($G(z) = z A + \mu_p$, so $q = p$).
-    1. Train 2-hidden-layer critics of width 4, 16, 128, and 1,024 on $n \in \{100, 1000, 10000\}$ fixed training points from $p$ (Adam at $10^{-3}$, 4,000 steps of batch size 256). Plot the generalization gap between the training loss and the population loss on fresh draws against parameter count.
+    1. Train 2-hidden-layer critics of width 4, 16, 128, and 1,024 on $n \in \\{100, 1000, 10000\\}$ fixed training points from $p$ (Adam at $10^{-3}$, 4,000 steps of batch size 256). Plot the generalization gap between the training loss and the population loss on fresh draws against parameter count.
     1. The Fashion-MNIST critic in [Training an MLP GAN on Fashion-MNIST](#subsec_gan_fashion_mnist) has $\sim 530{,}000$ parameters and trains on 60,000 images. Design and run a test using the Fashion-MNIST test set to check whether its sub-$2\log 2$ loss reflects memorization of the training set or genuine discrepancy between $p$ and $q$.
 
 [Discussions](https://d2l.discourse.group/t/36808)
@@ -719,8 +719,8 @@ In [Section 16.1](#sec_basic_gan), the critic received $\log \sigma(D(x))$ on re
 
 $$
 \begin{aligned}
-d(p, q) &= \sup_{T \in \mathcal{T}} \Big\{ \mathbb{E}_{x \sim p}\big[\ell_p(T(x))\big] \\
-&\qquad\qquad + \mathbb{E}_{x' \sim q}\big[\ell_q(T(x'))\big] \Big\}.
+d(p, q) &= \sup_{T \in \mathcal{T}} \Bigl\lbrace  \mathbb{E}_{x \sim p}\big[\ell_p(T(x))\big] \\
+&\qquad\qquad + \mathbb{E}_{x' \sim q}\big[\ell_q(T(x'))\big] \Bigr\rbrace .
 \end{aligned}
 $$
 
@@ -728,7 +728,7 @@ $$
 
 <a id="eq_gan_template" name="eq_gan_template"></a>
 
-Setting $\ell_p(t) = \log \sigma(t)$ and $\ell_q(t) = \log \sigma(-t)$ with $\mathcal{T}$ unconstrained recovers $2\,\mathrm{JS}(p, q) - 2\log 2$. Throughout this section, the critic maximizes the sum of expected payoffs (equivalently, minimizes the negative payoffs, which we refer to as the critic loss).
+Setting $\ell_p(t) = \log \sigma(t)$ and $\ell_q(t) = \log \sigma(-t)$ with $\mathcal{T}$ unconstrained recovers $2\\,\mathrm{JS}(p, q) - 2\log 2$. Throughout this section, the critic maximizes the sum of expected payoffs (equivalently, minimizes the negative payoffs, which we refer to as the critic loss).
 
 [Table: Taxonomy of adversarial objectives by critic input and function-class…](#tab_gan_objective_families) organizes the chapter's objectives along two axes: whether the critic scores individual samples or real–generated pairs, and whether the critic class $\mathcal{T}$ is unconstrained or regularized.
 
@@ -741,7 +741,7 @@ Taxonomy of adversarial objectives by critic input and function-class constraint
 | **single-sample critic** | classification losses (logistic, least squares, hinge) $\to$ $f$-divergences of $p/q$ | linear payoffs on an RKHS ball (MMD) or Lipschitz ball ($W_1$); hinge loss with spectral normalization |
 | **pairwise critic** | relativistic pairing loss (RpGAN, [Section 16.3](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_relativistic)) | pairing loss with zero-centered gradient penalties $R_1 + R_2$ (R3GAN, [Section 16.4](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_convergence), [Section 16.5](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_dcgan)) |
 
-Note that for any fixed critic $T$, the expectation inside [Eq. 16.2.1](#eq_gan_template) is linear in the distribution $q$. Because the supremum of a family of linear functionals is convex, $d(p, q)$ is always convex in the probability measure $q$ for fixed $p$. However, because the set of distributions $\{q_\theta\}$ parameterized by a neural network $G_\theta$ is not convex, convexity in distribution space does not imply convexity in the generator parameters $\theta$ (Exercise [Convexity in distribution space versus parameter space](#ex_objectives-convexity-parameterization)).
+Note that for any fixed critic $T$, the expectation inside [Eq. 16.2.1](#eq_gan_template) is linear in the distribution $q$. Because the supremum of a family of linear functionals is convex, $d(p, q)$ is always convex in the probability measure $q$ for fixed $p$. However, because the set of distributions $\\{q_\theta\\}$ parameterized by a neural network $G_\theta$ is not convex, convexity in distribution space does not imply convexity in the generator parameters $\theta$ (Exercise [Convexity in distribution space versus parameter space](#ex_objectives-convexity-parameterization)).
 
 ### Classification Losses and $f$-Divergences <a id="classification-losses-and-f-divergences" name="classification-losses-and-f-divergences"></a>
 
@@ -760,7 +760,7 @@ Each loss assigns a different nonnegative divergence to the same pair $(p, q)$ b
 Symmetric classification losses apply a single margin payoff $\ell$ to $D(x)$ on real samples and to $-D(x')$ on generated samples ($\ell_p(t) = \ell(t)$, $\ell_q(t) = \ell(-t)$):
 
 $$
-V_\ell(D) \;=\; \mathbb{E}_{x \sim p}\big[\ell(D(x))\big] + \mathbb{E}_{x' \sim q}\big[\ell(-D(x'))\big].
+V_\ell(D) \\;=\\; \mathbb{E}_{x \sim p}\big[\ell(D(x))\big] + \mathbb{E}_{x' \sim q}\big[\ell(-D(x'))\big].
 $$
 
 <p align="right">(16.2.2)</p>
@@ -770,7 +770,7 @@ $$
 Here the signed score $t$ ($+D(x)$ on real data, $-D(x')$ on generated data) is the classification *margin*. At each point $x$, $p(x)\ell(t) + q(x)\ell(-t) = 2m(x)\big[\eta(x)\ell(t) + (1 - \eta(x))\ell(-t)\big]$, where $m = (p+q)/2$ and $\eta(x) = p(x)/(p(x)+q(x))$. The minimum pointwise expected loss at posterior $\eta$ is the *conditional Bayes risk*:
 
 $$
-L(\eta) \;=\; \inf_{t} \Big\{ \eta \, \big({-\ell(t)}\big) + (1 - \eta)\, \big({-\ell(-t)}\big) \Big\}.
+L(\eta) \\;=\\; \inf_{t} \Bigl\lbrace  \eta \\, \big({-\ell(t)}\big) + (1 - \eta)\\, \big({-\ell(-t)}\big) \Bigr\rbrace .
 $$
 
 <p align="right">(16.2.3)</p>
@@ -780,7 +780,7 @@ $$
 As an infimum of affine functions of $\eta$, $L(\eta)$ is concave on $[0, 1]$. A constant critic ($t = 0$) achieves risk $L(\tfrac12)$. The reduction in risk from observing $x$ is the *Bayes-risk gap*:
 
 $$
-\Delta_\ell(p, q) \;=\; L(\tfrac12) - \mathbb{E}_{x \sim m}\big[L(\eta(x))\big],
+\Delta_\ell(p, q) \\;=\\; L(\tfrac12) - \mathbb{E}_{x \sim m}\big[L(\eta(x))\big],
 $$
 
 <p align="right">(16.2.4)</p>
@@ -791,26 +791,26 @@ which determines the optimal value $\sup_D V_\ell(D) = 2\Delta_\ell(p, q) - 2L(\
 
 #### Bayes-Risk Gaps as $f$-Divergences <a id="bayes-risk-gaps-as-f-divergences" name="bayes-risk-gaps-as-f-divergences"></a>
 
-Recall from [The f-Divergence Template](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-divergences) that an $f$-divergence averages a convex function $f$ (with $f(1) = 0$) of the density ratio $\rho(x) = p(x)/q(x)$ under $q$: $D_f(p \,\|\, q) = \mathbb{E}_{x \sim q}[f(\rho(x))]$.
+Recall from [The f-Divergence Template](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-divergences) that an $f$-divergence averages a convex function $f$ (with $f(1) = 0$) of the density ratio $\rho(x) = p(x)/q(x)$ under $q$: $D_f(p \\,\\|\\, q) = \mathbb{E}_{x \sim q}[f(\rho(x))]$.
 
 **Proposition.** *If the conditional Bayes risk $L$ is finite on $[0, 1]$, then*
 
 $$
 \begin{aligned}
-\Delta_\ell(p, q) &= D_f(p \,\|\, q) \\
-\textrm{with}\quad f(u) &= L(\tfrac12) - \frac{u+1}{2}\, L\!\left(\frac{u}{u+1}\right),
+\Delta_\ell(p, q) &= D_f(p \\,\\|\\, q) \\
+\textrm{with}\quad f(u) &= L(\tfrac12) - \frac{u+1}{2}\\, L\\!\left(\frac{u}{u+1}\right),
 \end{aligned}
 $$
 
 *where $f$ is convex on $[0, \infty)$ with $f(1) = 0$.*
 
-**Proof.** Substituting $u = \rho = p/q$ gives $m = q\,(u+1)/2$ and $\eta = u/(u+1)$, so
+**Proof.** Substituting $u = \rho = p/q$ gives $m = q\\,(u+1)/2$ and $\eta = u/(u+1)$, so
 
 $$
-\mathbb{E}_{x \sim m}\big[L(\eta(x))\big] = \int q \, \frac{u+1}{2}\, L\!\left(\frac{u}{u+1}\right),
+\mathbb{E}_{x \sim m}\big[L(\eta(x))\big] = \int q \\, \frac{u+1}{2}\\, L\\!\left(\frac{u}{u+1}\right),
 $$
 
-and moving $L(\tfrac12) = \int q\, L(\tfrac12)$ inside the integral yields $\Delta_\ell(p, q) = \mathbb{E}_q[f(\rho)]$. Writing the concave function $L(v) = \inf_j \{\alpha_j v + \beta_j\}$ as the lower envelope of its tangent lines shows that $(u+1)L(u/(u+1)) = \inf_j \{\alpha_j u + \beta_j(u+1)\}$ is concave in $u$; hence $f(u)$ is convex, and $f(1) = L(\tfrac12) - L(\tfrac12) = 0$. $\blacksquare$
+and moving $L(\tfrac12) = \int q\\, L(\tfrac12)$ inside the integral yields $\Delta_\ell(p, q) = \mathbb{E}_q[f(\rho)]$. Writing the concave function $L(v) = \inf_j \\{\alpha_j v + \beta_j\\}$ as the lower envelope of its tangent lines shows that $(u+1)L(u/(u+1)) = \inf_j \\{\alpha_j u + \beta_j(u+1)\\}$ is concave in $u$; hence $f(u)$ is convex, and $f(1) = L(\tfrac12) - L(\tfrac12) = 0$. $\blacksquare$
 
 Thus, every symmetric classification loss with an unconstrained critic evaluates an $f$-divergence, and its optimal critic $D^\star(x)$ is a monotone *link function* of the log density ratio $\lambda(x) = \log(p(x)/q(x))$.
 
@@ -829,23 +829,23 @@ Classification losses with an unconstrained critic: margin loss $-\ell(t)$, Baye
 | squared hinge | $\max(0, 1 - t)^2$ | $4\eta(1-\eta)$ | $\tfrac{1}{2}\int \frac{(p-q)^2}{p+q}$ | $\tanh(\lambda/2)$ | $-D$ |
 | hinge | $\max(0, 1 - t)$ | $2\min(\eta, 1-\eta)$ | $\mathrm{TV}(p,q)$ | $\mathrm{sign} \lambda$ | $-D$ |
 
-In LSGAN (Mao et al., 2017), the critic regresses onto targets $1$ (real) and $0$ (fake), which under $t = 2D - 1$ corresponds to squared margin loss $\tfrac14(1 - t)^2$ and evaluates one-quarter of the Vincze–Le Cam divergence $\chi^2(p \,\|\, m) = \tfrac12 \int (p-q)^2/(p+q)$. The hinge loss (Lim & Ye, 2017) evaluates total variation $\mathrm{TV}(p, q) = \tfrac12 \int |p - q|$, and its optimal critic outputs $\mathrm{sign} \lambda$ (with any value in $[-1, 1]$ optimal at $\eta = \tfrac12$). The squared hinge loss shares the hinge margin and generator objective $-D(x')$, but its smooth link $\tanh(\lambda/2)$ preserves the magnitude of $\lambda$. In practice, each loss uses a non-saturating generator objective (final column) that shares the equilibrium $q = p$.
+In LSGAN (Mao et al., 2017), the critic regresses onto targets $1$ (real) and $0$ (fake), which under $t = 2D - 1$ corresponds to squared margin loss $\tfrac14(1 - t)^2$ and evaluates one-quarter of the Vincze–Le Cam divergence $\chi^2(p \\,\\|\\, m) = \tfrac12 \int (p-q)^2/(p+q)$. The hinge loss (Lim & Ye, 2017) evaluates total variation $\mathrm{TV}(p, q) = \tfrac12 \int |p - q|$, and its optimal critic outputs $\mathrm{sign} \lambda$ (with any value in $[-1, 1]$ optimal at $\eta = \tfrac12$). The squared hinge loss shares the hinge margin and generator objective $-D(x')$, but its smooth link $\tanh(\lambda/2)$ preserves the magnitude of $\lambda$. In practice, each loss uses a non-saturating generator objective (final column) that shares the equilibrium $q = p$.
 
 #### The Fenchel–Young Variational Bound ($f$-GAN) <a id="the-fenchelyoung-variational-bound-f-gan" name="the-fenchelyoung-variational-bound-f-gan"></a>
 
-Because [Eq. 16.2.2](#eq_gan_margin) applies the same payoff to $D$ and $-D$, its Bayes risk satisfies $L(\eta) = L(1 - \eta)$, so every classification gap $\Delta_\ell(p, q)$ is symmetric in $p$ and $q$ and bounded above by $L(\tfrac12)$ (Exercise [Symmetric $f$-divergences from classification losses](#ex_objectives-divergences-a-loss-can-reach)). Reaching asymmetric or unbounded $f$-divergences such as the forward KL divergence $D_{\textrm{KL}}(p \,\|\, q)$ requires asymmetric payoffs $\ell_p \neq \ell_q$.
+Because [Eq. 16.2.2](#eq_gan_margin) applies the same payoff to $D$ and $-D$, its Bayes risk satisfies $L(\eta) = L(1 - \eta)$, so every classification gap $\Delta_\ell(p, q)$ is symmetric in $p$ and $q$ and bounded above by $L(\tfrac12)$ (Exercise [Symmetric $f$-divergences from classification losses](#ex_objectives-divergences-a-loss-can-reach)). Reaching asymmetric or unbounded $f$-divergences such as the forward KL divergence $D_{\textrm{KL}}(p \\,\\|\\, q)$ requires asymmetric payoffs $\ell_p \neq \ell_q$.
 
-Let $f^*(t) = \sup_u \{ut - f(u)\}$ be the *convex conjugate* of a convex divergence function $f$. By the Fenchel–Young inequality, $f(u) \geq ut - f^*(t)$ for all $u, t$, with equality when $t = f'(u)$. Setting $u = \rho(x) = p(x)/q(x)$ and $t = T(x)$ and taking the expectation under $q$ (using $\mathbb{E}_q[\rho\, T] = \mathbb{E}_p[T]$) yields the variational lower bound of $f$-GAN (Nowozin et al., 2016) ([The Fenchel Conjugate and the Critic Bound](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-gan-dual)):
+Let $f^\ast(t) = \sup_u \\{ut - f(u)\\}$ be the *convex conjugate* of a convex divergence function $f$. By the Fenchel–Young inequality, $f(u) \geq ut - f^\ast(t)$ for all $u, t$, with equality when $t = f'(u)$. Setting $u = \rho(x) = p(x)/q(x)$ and $t = T(x)$ and taking the expectation under $q$ (using $\mathbb{E}_q[\rho\\, T] = \mathbb{E}_p[T]$) yields the variational lower bound of $f$-GAN (Nowozin et al., 2016) ([The Fenchel Conjugate and the Critic Bound](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-gan-dual)):
 
 $$
-D_f(p \,\|\, q) \;\geq\; \mathbb{E}_{x \sim p}\big[T(x)\big] - \mathbb{E}_{x' \sim q}\big[f^*(T(x'))\big].
+D_f(p \\,\\|\\, q) \\;\geq\\; \mathbb{E}_{x \sim p}\big[T(x)\big] - \mathbb{E}_{x' \sim q}\big[f^\ast(T(x'))\big].
 $$
 
 <p align="right">(16.2.5)</p>
 
 <a id="eq_gan_fgan_bound" name="eq_gan_fgan_bound"></a>
 
-This matches our template [Eq. 16.2.1](#eq_gan_template) with $\ell_p(t) = t$ and $\ell_q(t) = -f^*(t)$, and is tight at the optimal critic $T^\star(x) = f'(\rho(x))$ (Exercise [Jensen–Shannon convex conjugate](#ex_objectives-variational-bound-eqref-eq)). For the forward KL divergence, $f(u) = u \log u$ has conjugate $f^*(t) = e^{t-1}$ and optimal critic $T^\star(x) = 1 + \log \rho(x) = 1 + \lambda(x)$.
+This matches our template [Eq. 16.2.1](#eq_gan_template) with $\ell_p(t) = t$ and $\ell_q(t) = -f^\ast(t)$, and is tight at the optimal critic $T^\star(x) = f'(\rho(x))$ (Exercise [Jensen–Shannon convex conjugate](#ex_objectives-variational-bound-eqref-eq)). For the forward KL divergence, $f(u) = u \log u$ has conjugate $f^\ast(t) = e^{t-1}$ and optimal critic $T^\star(x) = 1 + \log \rho(x) = 1 + \lambda(x)$.
 
 #### Verifying Critic Link Functions Empirically <a id="subsec_gan_objectives_critics" name="subsec_gan_objectives_critics"></a>
 
@@ -1000,7 +1000,7 @@ All four networks track their predicted theoretical links of $\lambda(x)$: the i
 Whereas $f$-divergences pair an unconstrained critic with nonlinear payoffs, *integral probability metrics* (IPMs) use linear payoffs $\ell_p(t) = t$ and $\ell_q(t) = -t$ while restricting the critic to a symmetric function class $\mathcal{F}$ ([Integral Probability Metrics and MMD](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-ipm-mmd)):
 
 $$
-d_{\mathcal{F}}(p, q) \;=\; \sup_{T \in \mathcal{F}} \Big\{ \mathbb{E}_{x \sim p}\big[T(x)\big] - \mathbb{E}_{x' \sim q}\big[T(x')\big] \Big\}.
+d_{\mathcal{F}}(p, q) \\;=\\; \sup_{T \in \mathcal{F}} \Bigl\lbrace  \mathbb{E}_{x \sim p}\big[T(x)\big] - \mathbb{E}_{x' \sim q}\big[T(x')\big] \Bigr\rbrace .
 $$
 
 <p align="right">(16.2.6)</p>
@@ -1011,13 +1011,13 @@ Without a constraint on $\mathcal{F}$, scaling $T$ by an arbitrary positive cons
 
 #### Maximum Mean Discrepancy (MMD) <a id="maximum-mean-discrepancy-mmd" name="maximum-mean-discrepancy-mmd"></a>
 
-Given a positive-definite kernel $k(x, x')$, such as the Gaussian RBF kernel $k(x, x') = \exp(-\|x - x'\|^2/(2s^2))$ with bandwidth $s$, choosing $\mathcal{F}$ to be the unit ball of the reproducing kernel Hilbert space (RKHS) associated with $k$ yields the *Maximum Mean Discrepancy* (Gretton et al., 2012) ([Integral Probability Metrics and MMD](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-ipm-mmd)), whose squared value has a closed form in terms of pairwise kernel expectations:
+Given a positive-definite kernel $k(x, x')$, such as the Gaussian RBF kernel $k(x, x') = \exp(-\\|x - x'\\|^2/(2s^2))$ with bandwidth $s$, choosing $\mathcal{F}$ to be the unit ball of the reproducing kernel Hilbert space (RKHS) associated with $k$ yields the *Maximum Mean Discrepancy* (Gretton et al., 2012) ([Integral Probability Metrics and MMD](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-ipm-mmd)), whose squared value has a closed form in terms of pairwise kernel expectations:
 
 $$
 \begin{aligned}
 \mathrm{MMD}^2(p, q)
 &= \mathbb{E}_{x, \tilde x \sim p}\big[k(x, \tilde x)\big] + \mathbb{E}_{x', \tilde x' \sim q}\big[k(x', \tilde x')\big] \\
-&\quad - 2\, \mathbb{E}_{x \sim p,\, x' \sim q}\big[k(x, x')\big].
+&\quad - 2\\, \mathbb{E}_{x \sim p,\\, x' \sim q}\big[k(x, x')\big].
 \end{aligned}
 $$
 
@@ -1042,34 +1042,34 @@ def mmd2_unbiased(K_pp, K_qq, K_pq):
 
 #### Wasserstein-1 Distance ($W_1$) <a id="wasserstein-1-distance-w1" name="wasserstein-1-distance-w1"></a>
 
-Choosing $\mathcal{F}$ to be the class of *1-Lipschitz* functions ($|T(x) - T(y)| \leq \|x - y\|$ for all $x, y$) yields the *Wasserstein-1* (or *Earth Mover's*) distance via Kantorovich–Rubinstein duality ([Optimal Transport and the Wasserstein Distance](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-optimal-transport)):
+Choosing $\mathcal{F}$ to be the class of *1-Lipschitz* functions ($|T(x) - T(y)| \leq \\|x - y\\|$ for all $x, y$) yields the *Wasserstein-1* (or *Earth Mover's*) distance via Kantorovich–Rubinstein duality ([Optimal Transport and the Wasserstein Distance](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-optimal-transport)):
 
 $$
-W_1(p, q) \;=\; \inf_{\pi \in \Pi(p, q)} \mathbb{E}_{(x, x') \sim \pi}\big[\|x - x'\|\big],
+W_1(p, q) \\;=\\; \inf_{\pi \in \Pi(p, q)} \mathbb{E}_{(x, x') \sim \pi}\big[\\|x - x'\\|\big],
 $$
 
-where $\Pi(p, q)$ is the set of joint transport plans with marginals $p$ and $q$. An optimal 1-Lipschitz critic (a *Kantorovich potential*) has unit gradient norm along the optimal transport rays from $q$ to $p$. In 1D, $W_1(p, q) = \int_{-\infty}^\infty |F_p(t) - F_q(t)|\,dt$, so shifting a distribution by $\mu$ gives $W_1(p, q) = |\mu|$ with constant unit slope at any separation.
+where $\Pi(p, q)$ is the set of joint transport plans with marginals $p$ and $q$. An optimal 1-Lipschitz critic (a *Kantorovich potential*) has unit gradient norm along the optimal transport rays from $q$ to $p$. In 1D, $W_1(p, q) = \int_{-\infty}^\infty |F_p(t) - F_q(t)|\\,dt$, so shifting a distribution by $\mu$ gives $W_1(p, q) = |\mu|$ with constant unit slope at any separation.
 
 In higher dimensions, Wasserstein GANs (WGANs) approximate the 1-Lipschitz constraint on a neural network critic $T$ via three main mechanisms:
 
 1. *Weight clipping* (Arjovsky et al., 2017) clamps weights to $[-c, c]$, enforcing $\kappa$-Lipschitzness for an architecture-dependent constant $\kappa$ at the cost of restricting capacity.
-2. *Gradient penalty* (WGAN-GP) (Gulrajani et al., 2017) adds $\gamma\,\mathbb{E}[(\|\nabla_x T(\tilde x)\| - 1)^2]$ at random interpolants $\tilde x = u x + (1-u)x'$ between real and generated samples.
+2. *Gradient penalty* (WGAN-GP) (Gulrajani et al., 2017) adds $\gamma\\,\mathbb{E}[(\\|\nabla_x T(\tilde x)\\| - 1)^2]$ at random interpolants $\tilde x = u x + (1-u)x'$ between real and generated samples.
 3. *Spectral normalization* (Miyato et al., 2018) normalizes each weight matrix by its largest singular value $\sigma_{\max}(W)$, bounding the Lipschitz constant of every linear layer by $1$.
 
-Notice that the hinge loss bridges the two families: when $|D(x)| \leq 1$, its payoffs are linear, so an unconstrained hinge critic corresponds to the IPM over functions bounded by $|D(x)| \leq 1$ (evaluating $2\,\mathrm{TV}(p, q) - 2$). Combining the hinge loss with spectral normalization (making $D$ both bounded and $\kappa$-Lipschitz, as in SAGAN and BigGAN) yields a critic whose value grows linearly like $\kappa\,W_1$ up to separation $2/\kappa$ before saturating.
+Notice that the hinge loss bridges the two families: when $|D(x)| \leq 1$, its payoffs are linear, so an unconstrained hinge critic corresponds to the IPM over functions bounded by $|D(x)| \leq 1$ (evaluating $2\\,\mathrm{TV}(p, q) - 2$). Combining the hinge loss with spectral normalization (making $D$ both bounded and $\kappa$-Lipschitz, as in SAGAN and BigGAN) yields a critic whose value grows linearly like $\kappa\\,W_1$ up to separation $2/\kappa$ before saturating.
 
 #### Sample Complexity in High Dimensions <a id="subsec_gan_objectives_estimation" name="subsec_gan_objectives_estimation"></a>
 
-Fixed-kernel MMD and empirical $W_1$ differ sharply in sample complexity: the unbiased $\mathrm{MMD}^2$ estimator converges at the dimension-independent rate $O(n^{-1/2})$ (Gretton et al., 2012) (although the quantity being estimated, the $\mathrm{MMD}^2$ of a given shift under a fixed kernel, can itself shrink as the dimension grows (Ramdas et al., 2015)), whereas the plug-in empirical $W_1$ distance in dimension $d_x > 2$ suffers from the curse of dimensionality at rate $O(n^{-1/d_x})$ (Weed & Bach, 2019). Meanwhile, variational $f$-divergence estimators can suffer from high variance when $\rho = p/q$ is large: for example, in the forward-KL dual bound, the variance of $e^{T^\star(x') - 1} = \rho(x')$ under $q$ equals $\chi^2(p \,\|\, q)$, which can diverge even when $D_{\textrm{KL}}(p \,\|\, q) < \infty$ (Exercise [Sample complexity and dimension](#ex_objectives-estimation-and-dimension)).
+Fixed-kernel MMD and empirical $W_1$ differ sharply in sample complexity: the unbiased $\mathrm{MMD}^2$ estimator converges at the dimension-independent rate $O(n^{-1/2})$ (Gretton et al., 2012) (although the quantity being estimated, the $\mathrm{MMD}^2$ of a given shift under a fixed kernel, can itself shrink as the dimension grows (Ramdas et al., 2015)), whereas the plug-in empirical $W_1$ distance in dimension $d_x \gt  2$ suffers from the curse of dimensionality at rate $O(n^{-1/d_x})$ (Weed & Bach, 2019). Meanwhile, variational $f$-divergence estimators can suffer from high variance when $\rho = p/q$ is large: for example, in the forward-KL dual bound, the variance of $e^{T^\star(x') - 1} = \rho(x')$ under $q$ equals $\chi^2(p \\,\\|\\, q)$, which can diverge even when $D_{\textrm{KL}}(p \\,\\|\\, q) \lt  \infty$ (Exercise [Sample complexity and dimension](#ex_objectives-estimation-and-dimension)).
 
 ### Gradients Far from and Near the Data <a id="subsec_gan_objectives_gradients" name="subsec_gan_objectives_gradients"></a>
 
 #### Divergence Slope versus Separation <a id="subsec_gan_objectives_separation" name="subsec_gan_objectives_separation"></a>
 
-To see how the population divergences behave as two distributions separate, consider $p = \mathcal{N}(0, 1)$ and $q = \mathcal{N}(\mu, 1)$ as a function of the separation $\mu > 0$. Here $W_1(p, q) = \mu$ has constant derivative $1$, $\mathrm{JS}(p, q)$ can be integrated numerically, and $\mathrm{MMD}^2(p, q)$ under the Gaussian RBF kernel of bandwidth $s$ has the exact Gaussian integral:
+To see how the population divergences behave as two distributions separate, consider $p = \mathcal{N}(0, 1)$ and $q = \mathcal{N}(\mu, 1)$ as a function of the separation $\mu \gt  0$. Here $W_1(p, q) = \mu$ has constant derivative $1$, $\mathrm{JS}(p, q)$ can be integrated numerically, and $\mathrm{MMD}^2(p, q)$ under the Gaussian RBF kernel of bandwidth $s$ has the exact Gaussian integral:
 
 $$
-\mathrm{MMD}^2(p, q) \;=\; \frac{2s}{\sqrt{s^2 + 2}} \left( 1 - \exp\!\left( -\frac{\mu^2}{2(s^2 + 2)} \right) \right),
+\mathrm{MMD}^2(p, q) \\;=\\; \frac{2s}{\sqrt{s^2 + 2}} \left( 1 - \exp\\!\left( -\frac{\mu^2}{2(s^2 + 2)} \right) \right),
 $$
 
 <p align="right">(16.2.8)</p>
@@ -1205,7 +1205,7 @@ def train_shift(critic_loss, gen_loss, seed, gp=0.0, one_sided=False,
     return np.array(thetas), np.array(grads), D
 ```
 
-We compare six configurations across three seeds each: saturating logistic, non-saturating logistic, hinge, WGAN-GP ($\gamma = 10$, two-sided penalty $(|T'| - 1)^2$), WGAN-GP with a one-sided penalty $\max(0, |T'| - 1)^2$, and median-bandwidth MMD. For each run we report the median generator gradient magnitude over the first 100 steps, the trajectory of $\theta$, the *arrival* step (first step where $|\theta| < 0.5$), and the *farthest* excursion $\max |\theta|$ after arrival.
+We compare six configurations across three seeds each: saturating logistic, non-saturating logistic, hinge, WGAN-GP ($\gamma = 10$, two-sided penalty $(|T'| - 1)^2$), WGAN-GP with a one-sided penalty $\max(0, |T'| - 1)^2$, and median-bandwidth MMD. For each run we report the median generator gradient magnitude over the first 100 steps, the trajectory of $\theta$, the *arrival* step (first step where $|\theta| \lt  0.5$), and the *farthest* excursion $\max |\theta|$ after arrival.
 
 <a id="objectives-separated-start-runs" name="objectives-separated-start-runs"></a>
 
@@ -1238,7 +1238,7 @@ The results clarify how practical neural critics differ from unconstrained theor
 - **Saturating vs. non-saturating logistic:** As in [Section 16.1](#sec_basic_gan), the saturating generator gradient is tiny ($\sim 0.01$) and $\theta$ barely moves from $6.0$ to $5.76$, whereas the non-saturating generator receives a strong gradient ($\sim 3$) and reaches the target before step 400.
 - **Hinge critic:** Although the theoretical optimal hinge critic $\mathrm{sign} \lambda$ has zero slope inside both clouds, a finite ReLU MLP interpolates smoothly across the gap with slope $1.1\text{--}1.7$, driving the generator to the target by steps $700\text{--}950$.
 - **Median-bandwidth MMD:** Besides the saturating arm, this is the only one that has not arrived by step 1,500, where $\theta \approx 1.3$. The generator is slow here, but it has not stalled. Because the median heuristic keeps the bandwidth comparable to the separation, the gradient never vanishes. At $\sim 0.2$ it is about six times smaller than the slope of the $W_1$ critics in the next item, and plain gradient steps of size $0.01$ need correspondingly longer.
-- **Two-sided vs. one-sided WGAN-GP:** Both $W_1$ arms pull the generator inward at slope $\approx 1.26$ (minimizing $-ad + 10(a-1)^2$ gives $a = 1 + d/20$) and arrive near step 500. After arrival, however, every two-sided `W1 + GP` run overshoots heavily (`farthest` $> 1$, up to $> 7$), whereas no one-sided run ever moves farther out than its arrival point (`farthest` $\le 0.5$), and by step 1,000 every one is within $0.06$ of the origin. Why? Once $\theta$ crosses $0$, the critic must reverse its slope from negative to positive. Because the two-sided penalty $(|T'| - 1)^2$ penalizes a flat critic ($T' = 0$) by $\gamma$, it creates a potential barrier at zero slope that traps the critic on the old slope sign ($1 - d/20$) or causes all ReLU units to die, as confirmed by inspecting the critic slopes and active ReLU counts at step 1,500 below:
+- **Two-sided vs. one-sided WGAN-GP:** Both $W_1$ arms pull the generator inward at slope $\approx 1.26$ (minimizing $-ad + 10(a-1)^2$ gives $a = 1 + d/20$) and arrive near step 500. After arrival, however, every two-sided `W1 + GP` run overshoots heavily (`farthest` $\gt  1$, up to $\gt  7$), whereas no one-sided run ever moves farther out than its arrival point (`farthest` $\le 0.5$), and by step 1,000 every one is within $0.06$ of the origin. Why? Once $\theta$ crosses $0$, the critic must reverse its slope from negative to positive. Because the two-sided penalty $(|T'| - 1)^2$ penalizes a flat critic ($T' = 0$) by $\gamma$, it creates a potential barrier at zero slope that traps the critic on the old slope sign ($1 - d/20$) or causes all ReLU units to die, as confirmed by inspecting the critic slopes and active ReLU counts at step 1,500 below:
 
 <a id="objectives-separated-start-w1-critics" name="objectives-separated-start-w1-critics"></a>
 
@@ -1266,7 +1266,7 @@ The one-sided penalty $\max(0, |T'| - 1)^2$ imposes no penalty when $|T'| \leq 1
 
 #### Comparing Five Objectives on a 2D Gaussian Mixture <a id="subsec_gan_objectives_testbed" name="subsec_gan_objectives_testbed"></a>
 
-Next, we compare five objectives when the generator and data supports overlap: non-saturating logistic, least squares, hinge, squared hinge, and multi-bandwidth MMD ($s \in \{0.5, 1.0, 2.0\}$). The generator `MixtureGenerator` parameterizes a 3-component Gaussian mixture initialized with displaced means `mu_0` and narrower scales `A_0 = 0.4 * I` ($\mathrm{JS}(p, q_0) \approx 0.53$ nats).
+Next, we compare five objectives when the generator and data supports overlap: non-saturating logistic, least squares, hinge, squared hinge, and multi-bandwidth MMD ($s \in \\{0.5, 1.0, 2.0\\}$). The generator `MixtureGenerator` parameterizes a 3-component Gaussian mixture initialized with displaced means `mu_0` and narrower scales `A_0 = 0.4 * I` ($\mathrm{JS}(p, q_0) \approx 0.53$ nats).
 
 <a id="objectives-five-losses-on-a-gaussian-mixture-1" name="objectives-five-losses-on-a-gaussian-mixture-1"></a>
 
@@ -1337,7 +1337,7 @@ def train_toy(critic_loss, gen_loss, seed=0, steps=6000, batch=256, lr=1e-3):
     return np.array(trace)
 ```
 
-For each of three seeds per objective, we report the median $\mathrm{JS}(p, q_t)$ over the final 2,000 steps and the first step reaching $\mathrm{JS}(p, q_t) < 0.1$ and $< 0.01$ nats.
+For each of three seeds per objective, we report the median $\mathrm{JS}(p, q_t)$ over the final 2,000 steps and the first step reaching $\mathrm{JS}(p, q_t) \lt  0.1$ and $\lt  0.01$ nats.
 
 <a id="objectives-one-testbed-four-losses-6" name="objectives-one-testbed-four-losses-6"></a>
 
@@ -1370,30 +1370,30 @@ Every single-sample adversarial objective takes a supremum of expected payoffs o
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
 1. <a id="ex_objectives-convexity-parameterization" name="ex_objectives-convexity-parameterization"></a>[code] **Convexity in distribution space versus parameter space.** Every objective of the form [Eq. 16.2.1](#eq_gan_template) is convex in $q$, but a parametric generator varies $\theta$ rather than $q$ directly. Use `normal_pdf`, `js_1d`, and `xs`.
-    1. Let $p = \mathcal{N}(0, 1)$ and $q_0 = \mathcal{N}(8, 1)$. Verify via second differences that $\mathrm{JS}(p, q_t)$ is convex in $t \in [0, 1]$ along the linear mixture path $q_t = (1 - t)\, q_0 + t\, p$.
-    1. Now let $p = 0.7\, \mathcal{N}(-4, 1) + 0.3\, \mathcal{N}(4, 1)$ and $q_\theta = \mathcal{N}(\theta, 1)$. Plot $\mathrm{JS}(p, q_\theta)$ for $\theta \in [-6, 6]$ and identify its local minima and maxima.
+    1. Let $p = \mathcal{N}(0, 1)$ and $q_0 = \mathcal{N}(8, 1)$. Verify via second differences that $\mathrm{JS}(p, q_t)$ is convex in $t \in [0, 1]$ along the linear mixture path $q_t = (1 - t)\\, q_0 + t\\, p$.
+    1. Now let $p = 0.7\\, \mathcal{N}(-4, 1) + 0.3\\, \mathcal{N}(4, 1)$ and $q_\theta = \mathcal{N}(\theta, 1)$. Plot $\mathrm{JS}(p, q_\theta)$ for $\theta \in [-6, 6]$ and identify its local minima and maxima.
     1. Why do these nonconvex features in $\theta$ not contradict convexity in $q$?
 
 1. <a id="ex_objectives-variational-bound-eqref-eq" name="ex_objectives-variational-bound-eqref-eq"></a>**Jensen–Shannon convex conjugate.** Twice the Jensen–Shannon divergence corresponds to the divergence function $f(u) = u \log u - (u + 1) \log \frac{u + 1}{2}$.
-    1. Derive its convex conjugate $f^*(t) = -\log(2 - e^t)$ with domain $t < \log 2$.
+    1. Derive its convex conjugate $f^\ast(t) = -\log(2 - e^t)$ with domain $t \lt  \log 2$.
     1. Show that under the reparameterization $T(x) = \log(2 \sigma(D(x)))$, the optimal critic $T^\star = f'(\rho)$ corresponds to $D^\star = \lambda$, and the variational bound [Eq. 16.2.5](#eq_gan_fgan_bound) becomes $2 \log 2 + V(D)$, where $V(D)$ is the classic log-loss GAN objective of [Section 16.1](#sec_basic_gan).
 
 1. <a id="ex_objectives-plateaus-lag" name="ex_objectives-plateaus-lag"></a>[code] **Generator weights and critic lag on the Gaussian mixture.** ● Use `train_toy` and the five objectives of [Comparing Five Objectives on a 2D Gaussian Mixture](#subsec_gan_objectives_testbed).
-    1. Pair the logistic critic loss with the linear generator loss $-D(x')$ (weight $w = 1$) and compare it with the non-saturating loss $-\log \sigma(D(x'))$ across three seeds by the first step at which $\mathrm{JS}(p, q_t) < 0.1$ nats. Explain the difference using their per-sample weights.
+    1. Pair the logistic critic loss with the linear generator loss $-D(x')$ (weight $w = 1$) and compare it with the non-saturating loss $-\log \sigma(D(x'))$ across three seeds by the first step at which $\mathrm{JS}(p, q_t) \lt  0.1$ nats. Explain the difference using their per-sample weights.
     1. Test whether the slightly higher final $\mathrm{JS}$ of the hinge loss is due to critic lag or minibatch noise by running two controls over three seeds: (i) 5 critic updates per generator update, and (ii) $4\times$ larger critic batch size.
 
-1. <a id="ex_objectives-estimation-and-dimension" name="ex_objectives-estimation-and-dimension"></a>[code] **Sample complexity and dimension.** ● Let $p = \mathcal{N}(\mathbf{0}, \mathbf{I}_{d_x})$ and $q = \mathcal{N}(\boldsymbol{\mu}, \mathbf{I}_{d_x})$ with $\|\boldsymbol{\mu}\| = 1$, so $W_1(p, q) = 1$ in every dimension $d_x$.
-    1. Estimate $W_1$ from two samples of size $n$ via optimal linear assignment (`scipy.optimize.linear_sum_assignment`) for $d_x \in \{1, 2, 10, 50\}$ and $n \in \{100, 400, 1600\}$, and plot the relative error against $n$ on log–log axes. Compare with the unbiased $\mathrm{MMD}^2$ estimator using an RBF kernel of bandwidth $s = \sqrt{d_x}$.
+1. <a id="ex_objectives-estimation-and-dimension" name="ex_objectives-estimation-and-dimension"></a>[code] **Sample complexity and dimension.** ● Let $p = \mathcal{N}(\mathbf{0}, \mathbf{I}_{d_x})$ and $q = \mathcal{N}(\boldsymbol{\mu}, \mathbf{I}_{d_x})$ with $\\|\boldsymbol{\mu}\\| = 1$, so $W_1(p, q) = 1$ in every dimension $d_x$.
+    1. Estimate $W_1$ from two samples of size $n$ via optimal linear assignment (`scipy.optimize.linear_sum_assignment`) for $d_x \in \\{1, 2, 10, 50\\}$ and $n \in \\{100, 400, 1600\\}$, and plot the relative error against $n$ on log–log axes. Compare with the unbiased $\mathrm{MMD}^2$ estimator using an RBF kernel of bandwidth $s = \sqrt{d_x}$.
     1. Measure the empirical $W_1$ distance between two independent samples of size $n = 256$ drawn from the *same* distribution $p$ in dimension $d_x = 50$.
-    1. Evaluate the forward-KL variational bound [Eq. 16.2.5](#eq_gan_fgan_bound) for `critics['forward KL']` by quadrature on `grid_2d` and compare it with the true $D_{\textrm{KL}}(p \,\|\, q) \approx 0.16$ nats and with minibatch estimates of size 512. Why can a finite minibatch from $q$ overestimate the bound when $T(x')$ overshoots $1 + \lambda(x')$ in regions where $q(x')$ is small?
+    1. Evaluate the forward-KL variational bound [Eq. 16.2.5](#eq_gan_fgan_bound) for `critics['forward KL']` by quadrature on `grid_2d` and compare it with the true $D_{\textrm{KL}}(p \\,\\|\\, q) \approx 0.16$ nats and with minibatch estimates of size 512. Why can a finite minibatch from $q$ overestimate the bound when $T(x')$ overshoots $1 + \lambda(x')$ in regions where $q(x')$ is small?
 
-1. <a id="ex_objectives-divergences-a-loss-can-reach" name="ex_objectives-divergences-a-loss-can-reach"></a>**Symmetric $f$-divergences from classification losses.** ●● Every margin classification loss [Eq. 16.2.2](#eq_gan_margin) has a symmetric Bayes risk $L(\eta) = L(1 - \eta)$ and thus evaluates a symmetric $f$-divergence. Conversely (Nguyen et al. (2009), Corollary 3), let $f$ be convex on $(0, \infty)$ with $f(1) = 0$, $f(u) = u f(1/u)$, and $f(0) = \lim_{u \to 0} f(u) < \infty$, and define
+1. <a id="ex_objectives-divergences-a-loss-can-reach" name="ex_objectives-divergences-a-loss-can-reach"></a>**Symmetric $f$-divergences from classification losses.** ●● Every margin classification loss [Eq. 16.2.2](#eq_gan_margin) has a symmetric Bayes risk $L(\eta) = L(1 - \eta)$ and thus evaluates a symmetric $f$-divergence. Conversely (Nguyen et al. (2009), Corollary 3), let $f$ be convex on $(0, \infty)$ with $f(1) = 0$, $f(u) = u f(1/u)$, and $f(0) = \lim_{u \to 0} f(u) \lt  \infty$, and define
 
    $$
-   L(\eta) = 2 f(0) - 2 (1 - \eta)\, f\!\left( \frac{\eta}{1 - \eta} \right), \qquad 0 < \eta < 1.
+   L(\eta) = 2 f(0) - 2 (1 - \eta)\\, f\\!\left( \frac{\eta}{1 - \eta} \right), \qquad 0 \lt  \eta \lt  1.
    $$
 
-    1. Show that $L(\eta)$ is concave, symmetric about $\tfrac12$, vanishes as $\eta \to 0$ or $1$, and has Bayes-risk gap $\Delta_\ell(p, q) = D_f(p \,\|\, q)$.
+    1. Show that $L(\eta)$ is concave, symmetric about $\tfrac12$, vanishes as $\eta \to 0$ or $1$, and has Bayes-risk gap $\Delta_\ell(p, q) = D_f(p \\,\\|\\, q)$.
     1. For differentiable $L$ and $\hat\eta = \sigma(t)$, define the real-sample loss $-\ell(t) = L(\hat\eta) + (1 - \hat\eta) L'(\hat\eta)$. Show that $-\ell(-t) = L(\hat\eta) - \hat\eta L'(\hat\eta)$, that the conditional risk is minimized at $\hat\eta = \eta$ with value $L(\eta)$, and that $-\ell(t) \geq 0$.
     1. Verify that applying this construction to the Jensen–Shannon divergence recovers the logistic loss.
 

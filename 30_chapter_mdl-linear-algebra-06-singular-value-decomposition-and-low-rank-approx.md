@@ -13,7 +13,7 @@ natural candidate is to keep the first $k$ terms. This gives the *truncated
 SVD*,
 
 $$
-\mathbf{A}_k = \sum_{i=1}^{k}\sigma_i\,\mathbf{u}_i\mathbf{v}_i^\top .
+\mathbf{A}_k = \sum_{i=1}^{k}\sigma_i\\,\mathbf{u}_i\mathbf{v}_i^\top .
 $$
 
 <p align="right">(33.5.8)</p>
@@ -29,16 +29,16 @@ rank-$k$ matrix do even better?
 
 **Matrix norms as singular values.** To measure approximation error, we need a
 matrix norm. The Frobenius norm from [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra),
-$\|\mathbf{A}\|_F^2=\sum_{ij}a_{ij}^2$, sums the squared lengths of the columns
+$\\|\mathbf{A}\\|_F^2=\sum_{ij}a_{ij}^2$, sums the squared lengths of the columns
 of $\mathbf{A}$, which are the diagonal entries of $\mathbf{A}^\top\mathbf{A}$;
-thus $\|\mathbf{A}\|_F^2=\mathrm{tr}(\mathbf{A}^\top\mathbf{A})$.
+thus $\\|\mathbf{A}\\|_F^2=\mathrm{tr}(\mathbf{A}^\top\mathbf{A})$.
 Substituting the SVD and using the cyclic property of the trace
 ([Section 33.2](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#sec_mdl-linear-maps)) to move $\mathbf{V}$ across, we find
 
 $$
-\|\mathbf{A}\|_F^2
+\\|\mathbf{A}\\|_F^2
   = \mathrm{tr}(\mathbf{V}\boldsymbol{\Sigma}^\top\boldsymbol{\Sigma}\mathbf{V}^\top)
-  = \mathrm{tr}(\boldsymbol{\Sigma}^\top\boldsymbol{\Sigma}\,\mathbf{V}^\top\mathbf{V})
+  = \mathrm{tr}(\boldsymbol{\Sigma}^\top\boldsymbol{\Sigma}\\,\mathbf{V}^\top\mathbf{V})
   = \sum_i \sigma_i^2 .
 $$
 
@@ -50,18 +50,18 @@ The Frobenius norm is therefore the square root of the sum of squared singular
 values, which immediately tells us that multiplying on either side by an
 orthogonal matrix never changes it. For the shear,
 $1+1+0+1=3=\varphi^2+\varphi^{-2}$. Meanwhile, the spectral norm is simply the
-largest singular value, $\|\mathbf{A}\|_2=\sigma_1$, by
+largest singular value, $\\|\mathbf{A}\\|_2=\sigma_1$, by
 [Eq. 33.5.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#eq_mdl-sigma1-variational).
 
 With both norms expressed in terms of singular values, we can state the central
 approximation theorem of linear algebra.
 
-**Theorem (Eckart--Young--Mirsky).** *Let $\sigma_i=0$ for $i>r$. For every
+**Theorem (Eckart--Young--Mirsky).** *Let $\sigma_i=0$ for $i\gt r$. For every
 $k\ge0$, the smallest spectral-norm error attainable by a matrix of rank at
 most $k$ is*
 
 $$
-\min_{\mathrm{rank}\mathbf{B}\le k}\|\mathbf{A}-\mathbf{B}\|_2 = \sigma_{k+1},
+\min_{\mathrm{rank}\mathbf{B}\le k}\\|\mathbf{A}-\mathbf{B}\\|_2 = \sigma_{k+1},
 $$
 
 <p align="right">(33.5.10)</p>
@@ -69,7 +69,7 @@ $$
 <a id="eq_mdl-eckart-young" name="eq_mdl-eckart-young"></a>
 
 *and the smallest squared Frobenius error is
-$\min_{\mathrm{rank}\mathbf{B}\le k}\|\mathbf{A}-\mathbf{B}\|_F^2=\sum_{i>k}\sigma_i^2$.
+$\min_{\mathrm{rank}\mathbf{B}\le k}\\|\mathbf{A}-\mathbf{B}\\|_F^2=\sum_{i\gt k}\sigma_i^2$.
 Both minima are attained at the truncated SVD $\mathbf{B}=\mathbf{A}_k$.*
 
 In short, no rank-$k$ matrix can beat the truncated SVD in either norm: the best
@@ -97,18 +97,18 @@ The proof below simply carries this dimension count into $n$ dimensions.
 
 **Proof (spectral norm).** *First, the truncation achieves $\sigma_{k+1}$.* The
 residual
-$\mathbf{A}-\mathbf{A}_k=\sum_{i>k}\sigma_i\mathbf{u}_i\mathbf{v}_i^\top$ is
+$\mathbf{A}-\mathbf{A}_k=\sum_{i\gt k}\sigma_i\mathbf{u}_i\mathbf{v}_i^\top$ is
 already in compact SVD form with largest singular value $\sigma_{k+1}$, so
-$\|\mathbf{A}-\mathbf{A}_k\|_2=\sigma_{k+1}$ by
+$\\|\mathbf{A}-\mathbf{A}_k\\|_2=\sigma_{k+1}$ by
 [Eq. 33.5.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#eq_mdl-sigma1-variational). Likewise, [Eq. 33.5.9](#eq_mdl-frobenius-singular)
-gives $\|\mathbf{A}-\mathbf{A}_k\|_F^2=\sum_{i>k}\sigma_i^2$.
+gives $\\|\mathbf{A}-\mathbf{A}_k\\|_F^2=\sum_{i\gt k}\sigma_i^2$.
 
 *Second, no matrix of rank at most $k$ can do better.* If $k\ge r$ the error is
-zero and there is nothing to prove, so assume $k<r$ and let
+zero and there is nothing to prove, so assume $k\lt r$ and let
 $\mathrm{rank}\mathbf{B}\le k$. By rank--nullity
 ([Section 33.2](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#sec_mdl-linear-maps)), the null space $\mathcal{K}=\ker\mathbf{B}$
 has dimension at least $n-k$. Meanwhile, the span
-$\mathcal{V}=\mathrm{span}\{\mathbf{v}_1,\ldots,\mathbf{v}_{k+1}\}$ of
+$\mathcal{V}=\mathrm{span}\\{\mathbf{v}_1,\ldots,\mathbf{v}_{k+1}\\}$ of
 the top $k+1$ right singular vectors has dimension $k+1$. Because these two
 dimensions add to more than $n$, the subspaces must share a nonzero vector:
 
@@ -131,14 +131,14 @@ $\mathbf{A}\mathbf{v}_i=\sigma_i\mathbf{u}_i$ together with the orthonormality
 of the $\mathbf{u}_i$,
 
 $$
-\|\mathbf{A}\mathbf{x}\|^2 = \Bigl\|\sum_{i\le k+1}c_i\sigma_i\mathbf{u}_i\Bigr\|^2
+\\|\mathbf{A}\mathbf{x}\\|^2 = \Bigl\\|\sum_{i\le k+1}c_i\sigma_i\mathbf{u}_i\Bigr\\|^2
    = \sum_{i\le k+1} c_i^2\sigma_i^2
    \ge \sigma_{k+1}^2 \sum_{i\le k+1} c_i^2
    = \sigma_{k+1}^2 .
 $$
 
 Hence
-$\|\mathbf{A}-\mathbf{B}\|_2\ge\|(\mathbf{A}-\mathbf{B})\mathbf{x}\|=\|\mathbf{A}\mathbf{x}\|\ge\sigma_{k+1}$.
+$\\|\mathbf{A}-\mathbf{B}\\|_2\ge\\|(\mathbf{A}-\mathbf{B})\mathbf{x}\\|=\\|\mathbf{A}\mathbf{x}\\|\ge\sigma_{k+1}$.
 $\blacksquare$
 
 The geometry is worth repeating in one sentence: any rank-$k$ competitor
@@ -146,7 +146,7 @@ $\mathbf{B}$ must annihilate at least one direction inside the span of the top
 $k+1$ right singular vectors, and $\mathbf{A}$ stretches every direction in that
 span by at least $\sigma_{k+1}$. For the shear $\mathbf{T}$ with $k=1$, the
 truncation
-$\mathbf{T}_1=\varphi\,\mathbf{u}_1\mathbf{v}_1^\top=\tfrac{1}{\sqrt5}\left(\begin{smallmatrix}\varphi&\varphi^2\\1&\varphi\end{smallmatrix}\right)\approx\left(\begin{smallmatrix}0.724&1.171\\0.447&0.724\end{smallmatrix}\right)$
+$\mathbf{T}_1=\varphi\\,\mathbf{u}_1\mathbf{v}_1^\top=\tfrac{1}{\sqrt5}\left(\begin{smallmatrix}\varphi&\varphi^2\\\\1&\varphi\end{smallmatrix}\right)\approx\left(\begin{smallmatrix}0.724&1.171\\\\0.447&0.724\end{smallmatrix}\right)$
 misses by $1/\varphi=0.618$ in both norms (the residual has rank one, so its
 spectral and Frobenius norms coincide), and no rank-one matrix can get closer.
 
@@ -169,17 +169,17 @@ $$
 [Eq. 33.5.8](#eq_mdl-truncated-svd) (with $\mathbf{X}_0=\mathbf{0}$). Their sum
 $\mathbf{X}_{i-1}+\mathbf{Y}_{j-1}$ has rank at most $i+j-2$, so applying the
 spectral-norm lower bound to $\mathbf{X}+\mathbf{Y}$ with $k=i+j-2$ gives
-$\sigma_{i+j-1}(\mathbf{X}+\mathbf{Y})\le\|\mathbf{X}+\mathbf{Y}-\mathbf{X}_{i-1}-\mathbf{Y}_{j-1}\|_2$.
+$\sigma_{i+j-1}(\mathbf{X}+\mathbf{Y})\le\\|\mathbf{X}+\mathbf{Y}-\mathbf{X}_{i-1}-\mathbf{Y}_{j-1}\\|_2$.
 By the triangle inequality and the achievability half of Eckart--Young, the
 right-hand side is at most
-$\|\mathbf{X}-\mathbf{X}_{i-1}\|_2+\|\mathbf{Y}-\mathbf{Y}_{j-1}\|_2=\sigma_i(\mathbf{X})+\sigma_j(\mathbf{Y})$.
+$\\|\mathbf{X}-\mathbf{X}_{i-1}\\|_2+\\|\mathbf{Y}-\mathbf{Y}_{j-1}\\|_2=\sigma_i(\mathbf{X})+\sigma_j(\mathbf{Y})$.
 $\blacksquare$
 
 In words, adding $\mathbf{Y}$ to $\mathbf{X}$ can lift the $(i+j-1)$-th
 singular value above the $i$-th singular value of $\mathbf{X}$ by at most
 $\sigma_j(\mathbf{Y})$. Setting $j=1$ and applying the inequality in both
 directions shows that perturbing a matrix by $\mathbf{Y}$ moves no singular
-value by more than $\|\mathbf{Y}\|_2$ (Horn & Johnson, 2012); Exercise
+value by more than $\\|\mathbf{Y}\\|_2$ (Horn & Johnson, 2012); Exercise
 [Weyl perturbation bound](30_chapter_mdl-linear-algebra-07-singular-value-decomposition-and-low-rank-approx.md#ex_mdl-svd-low-rank-weyl-perturbation) works out the details.
 
 **Proof (Frobenius norm).** Apply Weyl's lemma with
@@ -190,19 +190,19 @@ $\sigma_{k+i}(\mathbf{A})\le\sigma_i(\mathbf{A}-\mathbf{B})$ for every $i\ge1$.
 Squaring and summing over $i$, then applying [Eq. 33.5.9](#eq_mdl-frobenius-singular),
 
 $$
-\|\mathbf{A}-\mathbf{B}\|_F^2=\sum_{i\ge1}\sigma_i(\mathbf{A}-\mathbf{B})^2
-  \ge\sum_{i\ge1}\sigma_{k+i}(\mathbf{A})^2=\sum_{j>k}\sigma_j(\mathbf{A})^2 ,
+\\|\mathbf{A}-\mathbf{B}\\|_F^2=\sum_{i\ge1}\sigma_i(\mathbf{A}-\mathbf{B})^2
+  \ge\sum_{i\ge1}\sigma_{k+i}(\mathbf{A})^2=\sum_{j\gt k}\sigma_j(\mathbf{A})^2 ,
 $$
 
 which the truncation $\mathbf{A}_k$ attains. $\blacksquare$
 
 **Uniqueness of the minimizer.** One subtle difference separates the two norms.
 In the spectral norm, the best rank-$k$ approximation is never unique when
-$k\ge1$ and $\sigma_{k+1}>0$: for $\mathbf{A}=\mathrm{diag}(3,2,1)$ and
+$k\ge1$ and $\sigma_{k+1}\gt 0$: for $\mathbf{A}=\mathrm{diag}(3,2,1)$ and
 $k=1$, every matrix $\mathbf{B}=\mathrm{diag}(3+t,0,0)$ with $|t|\le1$
-gives $\|\mathbf{A}-\mathbf{B}\|_2=\max(|t|,2,1)=2=\sigma_2$. In the Frobenius
+gives $\\|\mathbf{A}-\mathbf{B}\\|_2=\max(|t|,2,1)=2=\sigma_2$. In the Frobenius
 norm, by contrast, $\mathbf{A}_k$ is the *unique* minimizer whenever
-$\sigma_k>\sigma_{k+1}$ or $\sigma_{k+1}=0$ (in which case $\mathbf{A}_k=\mathbf{A}$)
+$\sigma_k\gt \sigma_{k+1}$ or $\sigma_{k+1}=0$ (in which case $\mathbf{A}_k=\mathbf{A}$)
 (Golub & Van-Loan, 1996). This uniqueness is one reason principal component
 analysis, which we meet next, is formulated in the Frobenius norm.
 
@@ -256,7 +256,7 @@ retained by the rank-$k$ truncation is
 
 $$
 \frac{\sum_{i\le k}\sigma_i^2}{\sum_{i}\sigma_i^2}
-  = 1 - \frac{\|\mathbf{A}-\mathbf{A}_k\|_F^2}{\|\mathbf{A}\|_F^2} ,
+  = 1 - \frac{\\|\mathbf{A}-\mathbf{A}_k\\|_F^2}{\\|\mathbf{A}\\|_F^2} ,
 $$
 
 <p align="right">(33.5.12)</p>
@@ -265,7 +265,7 @@ $$
 
 meaning the relative Frobenius error is the square root of one minus the energy
 ratio. Retaining 95% of the energy thus corresponds to a relative error of
-$\sqrt{0.05}\approx22\%$, while retaining 99% brings the error down to 10%. One
+$\sqrt{0.05}\approx22\\%$, while retaining 99% brings the error down to 10%. One
 must read this ratio with care, however. On the photograph, $\sigma_1^2$ alone
 accounts for 89% of the energy because a constant image has rank one (all rows
 identical) and the photograph's average brightness is large, so the first dyad
@@ -296,8 +296,8 @@ Signal components whose singular values rise well above the upper edge stand out
 cleanly from the noise bulk, while weaker ones disappear into it. For square
 matrices with a known noise level, Gavish and Donoho proved that the
 asymptotically optimal hard threshold is
-$\tfrac{4}{\sqrt3}\sqrt n\,\sigma_{\text{noise}}\approx2.309\sqrt n\,\sigma_{\text{noise}}$,
-sitting slightly above the noise edge $2\sqrt n\,\sigma_{\text{noise}}$
+$\tfrac{4}{\sqrt3}\sqrt n\\,\sigma_{\text{noise}}\approx2.309\sqrt n\\,\sigma_{\text{noise}}$,
+sitting slightly above the noise edge $2\sqrt n\\,\sigma_{\text{noise}}$
 (Gavish & Donoho, 2014). Exercise
 [Optimal hard threshold](30_chapter_mdl-linear-algebra-07-singular-value-decomposition-and-low-rank-approx.md#ex_mdl-svd-low-rank-optimal-hard-threshold)
 derives the constant $4/\sqrt3$.
@@ -315,7 +315,7 @@ answer, and it is simply the truncated SVD of the centered data.
 **Centering.** First fix any $k$-dimensional subspace with orthogonal projector
 $\mathbf{P}$, and ask which offset $\mathbf{c}$ minimizes the total squared
 reconstruction error
-$\sum_i\|(\mathbf{I}-\mathbf{P})(\mathbf{x}_i-\mathbf{c})\|^2$. This objective
+$\sum_i\\|(\mathbf{I}-\mathbf{P})(\mathbf{x}_i-\mathbf{c})\\|^2$. This objective
 is a convex quadratic in $\mathbf{c}$, and its gradient
 $-2(\mathbf{I}-\mathbf{P})\sum_i(\mathbf{x}_i-\mathbf{c})$ vanishes at the
 sample mean $\mathbf{c}=\bar{\mathbf{x}}$, regardless of $\mathbf{P}$. The
@@ -329,14 +329,14 @@ neither the principal directions nor the fraction of variance they explain.)
 
 **Proposition (PCA via Rayleigh).** *Over all unit vectors $\mathbf{w}$, the
 projected variance
-$\tfrac1n\|\tilde{\mathbf{X}}\mathbf{w}\|^2=\mathbf{w}^\top\mathbf{C}\mathbf{w}$
+$\tfrac1n\\|\tilde{\mathbf{X}}\mathbf{w}\\|^2=\mathbf{w}^\top\mathbf{C}\mathbf{w}$
 is maximized by the top eigenvector of $\mathbf{C}$, which is the top right
 singular vector $\mathbf{v}_1$ of $\tilde{\mathbf{X}}$, with maximal variance
 $\sigma_1^2/n$.*
 
 **Proof.** Projecting a centered point onto $\mathbf{w}$ yields the scalar
 coordinate $\tilde{\mathbf{x}}^\top\mathbf{w}$, whose empirical variance is
-$\tfrac1n\sum_i(\tilde{\mathbf{x}}_i^\top\mathbf{w})^2=\tfrac1n\|\tilde{\mathbf{X}}\mathbf{w}\|^2=\mathbf{w}^\top\mathbf{C}\mathbf{w}$.
+$\tfrac1n\sum_i(\tilde{\mathbf{x}}_i^\top\mathbf{w})^2=\tfrac1n\\|\tilde{\mathbf{X}}\mathbf{w}\\|^2=\mathbf{w}^\top\mathbf{C}\mathbf{w}$.
 By the Rayleigh proposition of [The Rayleigh Quotient](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#subsec_mdl-rayleigh), this quadratic
 form is maximized by the top eigenvector of $\mathbf{C}$, with value
 $\lambda_1(\mathbf{C})$. By [Eq. 33.5.6](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#eq_mdl-svd-gram),
@@ -349,7 +349,7 @@ Among unit vectors orthogonal to $\mathbf{v}_1$, the variance is maximized by
 $\mathbf{v}_2$, and continuing inductively gives the top $k$ *principal
 directions* $\mathbf{v}_1,\ldots,\mathbf{v}_k$, with component $i$ explaining
 variance $\sigma_i^2/n$. Now check the reconstruction error. Projecting every
-centered point onto $\mathrm{span}\{\mathbf{v}_1,\ldots,\mathbf{v}_k\}$
+centered point onto $\mathrm{span}\\{\mathbf{v}_1,\ldots,\mathbf{v}_k\\}$
 corresponds to right-multiplying $\tilde{\mathbf{X}}$ by
 $\mathbf{V}_k\mathbf{V}_k^\top$. Since $\mathbf{V}^\top\mathbf{V}_k$ selects
 the first $k$ columns of the identity,
@@ -365,14 +365,14 @@ Projecting onto the top $k$ principal directions is therefore identical to
 taking the rank-$k$ truncated SVD of the centered data. By Eckart--Young in the
 Frobenius norm, no other projection, and indeed no other rank-$k$ matrix at all, can
 reconstruct the centered points with smaller squared error. The discarded
-variance $\sum_{i>k}\sigma_i^2/n$ equals the mean squared reconstruction error,
+variance $\sum_{i\gt k}\sigma_i^2/n$ equals the mean squared reconstruction error,
 and the explained-variance ratio is simply the energy ratio
 [Eq. 33.5.12](#eq_mdl-energy-ratio) of $\tilde{\mathbf{X}}$.
 
 [Figure: A cloud of 300 points centered at $(1,0.6)$ with standard deviations…](#fig_mdl-la-pca) shows a cloud of 300 points with standard deviations
 3 and 0.8 along axes rotated by $\pi/5=36^\circ$, together with its two
 principal axes. In the population, the first direction holds
-$9/9.64\approx93.4\%$ of the variance and aligns with the long axis. The cell
+$9/9.64\approx93.4\\%$ of the variance and aligns with the long axis. The cell
 below checks how accurately a finite sample of 300 points recovers these values.
 
 ![A cloud of 300 points centered at $(1,0.6)$ with standard deviations 3 and 0.8 along axes rotated by $36^\circ$, and its principal axes drawn from the mean, each two standard deviations $2\sigma_i/\sqrt{n}$ long. The first axis points along the direction of largest variance.](img/mdl-la-pca.svg)
@@ -413,7 +413,7 @@ solution introduced in [Section 33.1](30_chapter_mdl-linear-algebra-01-vectors-a
 the target as $\mathbf{b}$ instead of $\mathbf{y}$),
 
 $$
-\min_{\mathbf{x}} \|\mathbf{A}\mathbf{x}-\mathbf{b}\|^2 ,
+\min_{\mathbf{x}} \\|\mathbf{A}\mathbf{x}-\mathbf{b}\\|^2 ,
 $$
 
 and whenever multiple $\mathbf{x}$ achieve the same minimum residual, we choose
@@ -422,7 +422,7 @@ the one with the smallest norm.
 Consider the simplest underdetermined example first: a single equation in two
 unknowns, $x_1+x_2=2$. Its solutions form an entire line, and the residual is
 zero everywhere on it. Which point on the line should we pick? Here
-$\mathbf{A}=(1\;\;1)$, which has one nonzero singular value $\sigma_1=\sqrt2$,
+$\mathbf{A}=(1\\;\\;1)$, which has one nonzero singular value $\sigma_1=\sqrt2$,
 right singular vector $\mathbf{v}_1=(1,1)/\sqrt2$, and $u_1=1$. The equation
 fixes the coordinate of $\mathbf{x}$ along $\mathbf{v}_1$ to $\sqrt2$, while the
 coordinate along the null-space direction $\mathbf{v}_2=(1,-1)/\sqrt2$ does not
@@ -441,7 +441,7 @@ orthogonal factors. The *Moore--Penrose pseudoinverse* of $\mathbf{A}$ is
 $$
 \mathbf{A}^{+} = \mathbf{V}\boldsymbol{\Sigma}^{+}\mathbf{U}^\top,
 \qquad
-\boldsymbol{\Sigma}^{+}_{ii} = \begin{cases} 1/\sigma_i & \sigma_i>0,\\ 0 & \sigma_i=0,\end{cases}
+\boldsymbol{\Sigma}^{+}_{ii} = \begin{cases} 1/\sigma_i & \sigma_i\gt 0,\\\\ 0 & \sigma_i=0,\end{cases}
 $$
 
 <p align="right">(33.5.13)</p>
@@ -451,13 +451,13 @@ $$
 where $\boldsymbol{\Sigma}^{+}$ has shape $n\times m$, the transpose shape of
 $\boldsymbol{\Sigma}$. Geometrically, $\mathbf{A}^{+}$ reverses every stretch
 that can be reversed and sends the left null space to zero. For the shear,
-$\mathbf{T}^{+}=\mathbf{T}^{-1}=\left(\begin{smallmatrix}1&-1\\0&1\end{smallmatrix}\right)$;
-for $\mathbf{A}=(1\;\;1)$,
+$\mathbf{T}^{+}=\mathbf{T}^{-1}=\left(\begin{smallmatrix}1&-1\\\\0&1\end{smallmatrix}\right)$;
+for $\mathbf{A}=(1\\;\\;1)$,
 $\mathbf{A}^{+}=\mathbf{v}_1\sigma_1^{-1}u_1=(\tfrac12,\tfrac12)^\top$, so
 $\mathbf{A}^{+}\cdot2=(1,1)$.
 
 **Proposition (minimum-norm least squares).** *Among all minimizers of
-$\|\mathbf{A}\mathbf{x}-\mathbf{b}\|$, the unique one of smallest norm is
+$\\|\mathbf{A}\mathbf{x}-\mathbf{b}\\|$, the unique one of smallest norm is
 $\hat{\mathbf{x}}=\mathbf{A}^{+}\mathbf{b}$.*
 
 **Proof.** Change variables to the singular bases by setting
@@ -465,25 +465,25 @@ $\mathbf{y}=\mathbf{V}^\top\mathbf{x}$ and $\mathbf{c}=\mathbf{U}^\top\mathbf{b}
 Because $\mathbf{U}$ is orthogonal, it preserves Euclidean norms, so
 
 $$
-\|\mathbf{A}\mathbf{x}-\mathbf{b}\|^2
-   = \|\mathbf{U}^\top(\mathbf{A}\mathbf{x}-\mathbf{b})\|^2
-   = \|\boldsymbol{\Sigma}\mathbf{y}-\mathbf{c}\|^2
-   = \sum_{i\le r}(\sigma_i y_i - c_i)^2 + \sum_{i> r} c_i^2 .
+\\|\mathbf{A}\mathbf{x}-\mathbf{b}\\|^2
+   = \\|\mathbf{U}^\top(\mathbf{A}\mathbf{x}-\mathbf{b})\\|^2
+   = \\|\boldsymbol{\Sigma}\mathbf{y}-\mathbf{c}\\|^2
+   = \sum_{i\le r}(\sigma_i y_i - c_i)^2 + \sum_{i\gt  r} c_i^2 .
 $$
 
 Rotating into the singular bases decouples the system into independent scalar
 equations. The first sum is minimized term by term by setting $y_i=c_i/\sigma_i$
 for $i\le r$. The second sum is a fixed constant, the component of $\mathbf{b}$
 outside the column space, which no choice of $\mathbf{x}$ can reduce. Meanwhile,
-the coordinates $y_i$ for $i>r$ do not enter the residual at all, and since
-$\|\mathbf{x}\|=\|\mathbf{y}\|$, setting them to zero gives the unique minimizer
+the coordinates $y_i$ for $i\gt r$ do not enter the residual at all, and since
+$\\|\mathbf{x}\\|=\\|\mathbf{y}\\|$, setting them to zero gives the unique minimizer
 of smallest norm. That choice is $\mathbf{y}=\boldsymbol{\Sigma}^{+}\mathbf{c}$,
 which translates back to
 $\hat{\mathbf{x}}=\mathbf{V}\boldsymbol{\Sigma}^{+}\mathbf{U}^\top\mathbf{b}=\mathbf{A}^{+}\mathbf{b}$.
 $\blacksquare$
 
 In the singular bases, minimizing the residual and minimizing the norm govern
-completely disjoint coordinates ($i\le r$ versus $i>r$), so both goals are
+completely disjoint coordinates ($i\le r$ versus $i\gt r$), so both goals are
 achieved simultaneously. When $\mathbf{A}$ is square and invertible, every
 $\sigma_i$ is positive and
 $\mathbf{A}^{+}=\mathbf{V}\boldsymbol{\Sigma}^{-1}\mathbf{U}^\top=\mathbf{A}^{-1}$.
@@ -492,8 +492,8 @@ a tiny $\sigma_i$ multiplies any noise in $\mathbf{b}$ along $\mathbf{u}_i$ by
 $1/\sigma_i$.
 
 Two standard remedies tame these unstable directions. *Ridge regression*
-minimizes $\|\mathbf{A}\mathbf{x}-\mathbf{b}\|^2+\lambda\|\mathbf{x}\|^2$ for
-$\lambda>0$, giving
+minimizes $\\|\mathbf{A}\mathbf{x}-\mathbf{b}\\|^2+\lambda\\|\mathbf{x}\\|^2$ for
+$\lambda\gt 0$, giving
 $\mathbf{x}_\lambda=(\mathbf{A}^\top\mathbf{A}+\lambda\mathbf{I})^{-1}\mathbf{A}^\top\mathbf{b}$.
 The *truncated pseudoinverse* $\mathbf{x}_k$ instead keeps only the first $k$
 singular terms of $\mathbf{A}^{+}\mathbf{b}$. Substituting the SVD and noting
@@ -502,10 +502,10 @@ $\mathbf{A}^\top\mathbf{A}+\lambda\mathbf{I}=\mathbf{V}(\boldsymbol{\Sigma}^\top
 both solutions take a transparent filter form:
 
 $$
-\mathbf{x}_\lambda = \sum_{i\le r}\frac{\sigma_i^2}{\sigma_i^2+\lambda}\,
-   \frac{\mathbf{u}_i^\top\mathbf{b}}{\sigma_i}\,\mathbf{v}_i,
+\mathbf{x}_\lambda = \sum_{i\le r}\frac{\sigma_i^2}{\sigma_i^2+\lambda}\\,
+   \frac{\mathbf{u}_i^\top\mathbf{b}}{\sigma_i}\\,\mathbf{v}_i,
 \qquad
-\mathbf{x}_k = \sum_{i\le k}\frac{\mathbf{u}_i^\top\mathbf{b}}{\sigma_i}\,\mathbf{v}_i .
+\mathbf{x}_k = \sum_{i\le k}\frac{\mathbf{u}_i^\top\mathbf{b}}{\sigma_i}\\,\mathbf{v}_i .
 $$
 
 <p align="right">(33.5.14)</p>
@@ -562,7 +562,7 @@ finite-precision rounding. Before trusting a computed solution, we need to know
 how much a tiny change in the data can alter the answer. A simple $2\times2$
 system reveals how dramatic the amplification can be. Consider
 $\mathbf{K}\mathbf{x}=\mathbf{b}$ with
-$\mathbf{K}=\left(\begin{smallmatrix}1&1\\1&1.0001\end{smallmatrix}\right)$
+$\mathbf{K}=\left(\begin{smallmatrix}1&1\\\\1&1.0001\end{smallmatrix}\right)$
 and $\mathbf{b}=(2,2.0001)$. Its exact solution is $\mathbf{x}=(1,1)$. Now
 nudge $b_2$ by just $10^{-4}$, to $2.0002$: the solution jumps all the way to
 $(0,2)$. A perturbation of roughly three parts in $10^5$ in the data has
@@ -595,8 +595,8 @@ and let a perturbation $\delta\mathbf{b}$ shift the solution to
 $\mathbf{x}+\delta\mathbf{x}$. Then*
 
 $$
-\frac{\|\delta\mathbf{x}\|}{\|\mathbf{x}\|}
-   \le \kappa(\mathbf{A})\,\frac{\|\delta\mathbf{b}\|}{\|\mathbf{b}\|},
+\frac{\\|\delta\mathbf{x}\\|}{\\|\mathbf{x}\\|}
+   \le \kappa(\mathbf{A})\\,\frac{\\|\delta\mathbf{b}\\|}{\\|\mathbf{b}\\|},
 $$
 
 <p align="right">(33.5.16)</p>
@@ -606,18 +606,18 @@ $$
 *and for every $\mathbf{A}$ there exist $\mathbf{b}$ and $\delta\mathbf{b}$
 that attain equality.*
 
-**Proof.** From $\mathbf{A}\,\delta\mathbf{x}=\delta\mathbf{b}$ we have
+**Proof.** From $\mathbf{A}\\,\delta\mathbf{x}=\delta\mathbf{b}$ we have
 $\delta\mathbf{x}=\mathbf{A}^{-1}\delta\mathbf{b}$. The largest singular value
 of $\mathbf{A}^{-1}=\mathbf{V}\boldsymbol{\Sigma}^{-1}\mathbf{U}^\top$ is
 $1/\sigma_n$, so [Eq. 33.5.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#eq_mdl-sigma1-variational) gives
-$\|\delta\mathbf{x}\|\le\sigma_n^{-1}\|\delta\mathbf{b}\|$. Likewise,
-$\mathbf{b}=\mathbf{A}\mathbf{x}$ gives $\|\mathbf{b}\|\le\sigma_1\|\mathbf{x}\|$.
+$\\|\delta\mathbf{x}\\|\le\sigma_n^{-1}\\|\delta\mathbf{b}\\|$. Likewise,
+$\mathbf{b}=\mathbf{A}\mathbf{x}$ gives $\\|\mathbf{b}\\|\le\sigma_1\\|\mathbf{x}\\|$.
 Combining the two inequalities yields
 
 $$
-\frac{\|\delta\mathbf{x}\|}{\|\mathbf{x}\|}
-   \le \frac{\sigma_1}{\sigma_n}\,\frac{\|\delta\mathbf{b}\|}{\|\mathbf{b}\|}
-   = \kappa(\mathbf{A})\,\frac{\|\delta\mathbf{b}\|}{\|\mathbf{b}\|} .
+\frac{\\|\delta\mathbf{x}\\|}{\\|\mathbf{x}\\|}
+   \le \frac{\sigma_1}{\sigma_n}\\,\frac{\\|\delta\mathbf{b}\\|}{\\|\mathbf{b}\\|}
+   = \kappa(\mathbf{A})\\,\frac{\\|\delta\mathbf{b}\\|}{\\|\mathbf{b}\\|} .
 $$
 
 Equality holds in both bounds simultaneously when $\mathbf{b}=\mathbf{u}_1$
@@ -630,7 +630,7 @@ The relative error in the data is therefore amplified by at most $\kappa$. With
 $\kappa=10^4$, a relative error of $10^{-8}$ in $\mathbf{b}$ can grow into
 $10^{-4}$ in $\mathbf{x}$, costing four digits of accuracy. In our $2\times2$
 example, the relative change in $\mathbf{b}$ is
-$10^{-4}/\|\mathbf{b}\|\approx3.5\times10^{-5}$, so the bound allows a relative
+$10^{-4}/\\|\mathbf{b}\\|\approx3.5\times10^{-5}$, so the bound allows a relative
 change of $1.41$ in $\mathbf{x}$, and the realized change is $1.0$. The
 perturbation $(0,10^{-4})$ places $1/\sqrt2$ of its length along the most
 amplified direction $\mathbf{u}_2\approx(1,-1)/\sqrt2$, while $\mathbf{b}$
@@ -676,7 +676,7 @@ would already inflate the condition number to $\kappa^2=55.8$.
 
 **Conditioning and the shape of a bowl.** A large condition number also shows
 up directly in optimization as elongated level sets. For a full-column-rank
-least-squares objective $\tfrac12\|\mathbf{A}\mathbf{x}-\mathbf{b}\|^2$, the
+least-squares objective $\tfrac12\\|\mathbf{A}\mathbf{x}-\mathbf{b}\\|^2$, the
 Hessian is $\mathbf{H}=\mathbf{A}^\top\mathbf{A}$, whose level sets are
 ellipsoids with semi-axes proportional to $1/\sigma_i$ along the $\mathbf{v}_i$.
 The contours therefore have axis ratio $\kappa(\mathbf{A})$, while the Hessian
@@ -713,7 +713,7 @@ $8\cdot8192=65{,}536$, or just 0.39%. As [Figure: The LoRA architecture for one 
 the frozen weight and the low-rank bypass act in parallel on the same input and
 add their outputs.
 
-![The LoRA architecture for one layer. The pretrained $\mathbf{W}$ (all $mn = 16.8$M parameters for $m=n=4096$) stays frozen; a parallel bypass first compresses the input to $k=8$ dimensions with $\mathbf{A}$ and then expands back with $\mathbf{B}$, so only $k(m+n) \approx 65.5$K parameters (about $0.39\%$) are trained. The two branches add: $\mathbf{h} = \mathbf{W}\mathbf{x} + \mathbf{B}\mathbf{A}\mathbf{x}$. After training, $\mathbf{B}\mathbf{A}$ can be merged into $\mathbf{W}$, so deployment costs nothing extra.](img/mdl-la-lora.svg)
+![The LoRA architecture for one layer. The pretrained $\mathbf{W}$ (all $mn = 16.8$M parameters for $m=n=4096$) stays frozen; a parallel bypass first compresses the input to $k=8$ dimensions with $\mathbf{A}$ and then expands back with $\mathbf{B}$, so only $k(m+n) \approx 65.5$K parameters (about $0.39\\%$) are trained. The two branches add: $\mathbf{h} = \mathbf{W}\mathbf{x} + \mathbf{B}\mathbf{A}\mathbf{x}$. After training, $\mathbf{B}\mathbf{A}$ can be merged into $\mathbf{W}$, so deployment costs nothing extra.](img/mdl-la-lora.svg)
 
 <a id="fig_mdl-la-lora" name="fig_mdl-la-lora"></a>
 
@@ -721,7 +721,7 @@ What does Eckart--Young tell us here, and what does it *not* tell us? If full
 fine-tuning would produce an update with singular values
 $\sigma_1\ge\sigma_2\ge\cdots$, then Eckart--Young guarantees that no rank-$k$
 adapter can approximate that specific update closer than $\sigma_{k+1}$ in the
-spectral norm or $(\sum_{i>k}\sigma_i^2)^{1/2}$ in the Frobenius norm. It does
+spectral norm or $(\sum_{i\gt k}\sigma_i^2)^{1/2}$ in the Frobenius norm. It does
 *not* dictate which adapter gradient descent actually learns. LoRA succeeds
 whenever *some* low-rank update achieves low loss—even if it is not the closest
 rank-$k$ approximation to the full fine-tuning update. That such low-rank
@@ -746,8 +746,8 @@ orthogonal factor times a symmetric stretch:
 $$
 \mathbf{A}
   = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top
-  = (\mathbf{U}\mathbf{V}^\top)\,(\mathbf{V}\boldsymbol{\Sigma}\mathbf{V}^\top)
-  = \mathbf{Q}\,\mathbf{P}.
+  = (\mathbf{U}\mathbf{V}^\top)\\,(\mathbf{V}\boldsymbol{\Sigma}\mathbf{V}^\top)
+  = \mathbf{Q}\\,\mathbf{P}.
 $$
 
 <p align="right">(33.5.17)</p>
@@ -761,21 +761,21 @@ matrix thus decomposes into a symmetric stretch followed by an orthogonal map,
 the matrix analogue of writing a complex number in polar form as
 $z=e^{i\theta}|z|$. Note that $\mathbf{Q}$ need not be a pure rotation: when
 $\mathbf{A}$ is invertible, $\det\mathbf{Q}=\mathrm{sign}\det\mathbf{A}$,
-so $\mathbf{Q}$ includes a reflection whenever $\det\mathbf{A}<0$. For the
+so $\mathbf{Q}$ includes a reflection whenever $\det\mathbf{A}\lt 0$. For the
 shear $\mathbf{T}$, [Eq. 33.5.4](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#eq_mdl-shear-svd) yields
-$\mathbf{Q}=\mathbf{R}_{31.7^\circ}\mathbf{R}_{58.3^\circ}^\top=\mathbf{R}_{-26.6^\circ}=\tfrac{1}{\sqrt5}\left(\begin{smallmatrix}2&1\\-1&2\end{smallmatrix}\right)$
+$\mathbf{Q}=\mathbf{R}_{31.7^\circ}\mathbf{R}_{58.3^\circ}^\top=\mathbf{R}_{-26.6^\circ}=\tfrac{1}{\sqrt5}\left(\begin{smallmatrix}2&1\\\\-1&2\end{smallmatrix}\right)$
 (since $\tan26.6^\circ=\tfrac12$) and
-$\mathbf{P}=\tfrac{1}{\sqrt5}\left(\begin{smallmatrix}2&1\\1&3\end{smallmatrix}\right)$.
+$\mathbf{P}=\tfrac{1}{\sqrt5}\left(\begin{smallmatrix}2&1\\\\1&3\end{smallmatrix}\right)$.
 Checking the product confirms
-$\mathbf{Q}\mathbf{P}=\tfrac15\left(\begin{smallmatrix}5&5\\0&5\end{smallmatrix}\right)=\mathbf{T}$
-and $\mathbf{P}^2=\left(\begin{smallmatrix}1&1\\1&2\end{smallmatrix}\right)=\mathbf{T}^\top\mathbf{T}$.
+$\mathbf{Q}\mathbf{P}=\tfrac15\left(\begin{smallmatrix}5&5\\\\0&5\end{smallmatrix}\right)=\mathbf{T}$
+and $\mathbf{P}^2=\left(\begin{smallmatrix}1&1\\\\1&2\end{smallmatrix}\right)=\mathbf{T}^\top\mathbf{T}$.
 
 For a rectangular matrix $\mathbf{M}$ with thin SVD
 $\mathbf{M}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$, the polar factor is
 still $\mathbf{U}\mathbf{V}^\top$: it shares the singular vectors of
 $\mathbf{M}$ and has all singular values equal to 1, so its columns (when
 $m\ge n$) or its rows (when $m\le n$) are orthonormal. When $\mathbf{M}$ is
-rank-deficient ($r<\min(m,n)$), the polar factor is not unique, and the natural
+rank-deficient ($r\lt \min(m,n)$), the polar factor is not unique, and the natural
 canonical choice is $\mathbf{U}_r\mathbf{V}_r^\top$ from the compact SVD.
 Exercise [Polar factor and Procrustes](30_chapter_mdl-linear-algebra-07-singular-value-decomposition-and-low-rank-approx.md#ex_mdl-svd-low-rank-polar-procrustes) shows that for a square
 matrix, $\mathbf{U}\mathbf{V}^\top$ is also the closest orthogonal matrix to
@@ -791,8 +791,8 @@ $\mathbf{X}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ be a thin SVD and
 let $p(\sigma)=\sum_j c_j\sigma^{2j+1}$ be an odd polynomial. Then*
 
 $$
-p(\mathbf{X}) := \sum_j c_j\,\mathbf{X}(\mathbf{X}^\top\mathbf{X})^j
-  = \mathbf{U}\,p(\boldsymbol{\Sigma})\,\mathbf{V}^\top .
+p(\mathbf{X}) := \sum_j c_j\\,\mathbf{X}(\mathbf{X}^\top\mathbf{X})^j
+  = \mathbf{U}\\,p(\boldsymbol{\Sigma})\\,\mathbf{V}^\top .
 $$
 
 <p align="right">(33.5.18)</p>
@@ -822,8 +822,8 @@ $p(1)=1$. In fact, $p$ maps the entire interval $(0,\sqrt3)$ into $(0,1]$, so
 every starting value in this *immediate basin* of 1 converges to 1, whereas
 larger starting values can behave erratically (Exercise
 [Newton--Schulz basin](30_chapter_mdl-linear-algebra-07-singular-value-decomposition-and-low-rank-approx.md#ex_mdl-svd-low-rank-newton-schulz-basin)). Scaling the initial matrix
-as $\mathbf{X}_0=\mathbf{M}/\|\mathbf{M}\|_F$ guarantees that every singular
-value starts inside $(0,1]$, because $\|\mathbf{M}\|_F\ge\sigma_1(\mathbf{M})$.
+as $\mathbf{X}_0=\mathbf{M}/\\|\mathbf{M}\\|_F$ guarantees that every singular
+value starts inside $(0,1]$, because $\\|\mathbf{M}\\|_F\ge\sigma_1(\mathbf{M})$.
 Any zero singular value stays zero (since $p(0)=0$), so a rank-deficient
 $\mathbf{M}$ converges cleanly to $\mathbf{U}_r\mathbf{V}_r^\top$.
 
@@ -834,7 +834,7 @@ $p(1-e)=1-\tfrac32e^2+\tfrac12e^3$: the error roughly squares at every step,
 shrinking from order one to $10^{-6}$ in about four additional steps. Gluing
 the two phases together predicts roughly $\log_{3/2}(1/s_{\min})+4$ steps,
 governed by the smallest normalized singular value
-$s_{\min}=\sigma_{\min}(\mathbf{M})/\|\mathbf{M}\|_F$. Let us test this rough
+$s_{\min}=\sigma_{\min}(\mathbf{M})/\\|\mathbf{M}\\|_F$. Let us test this rough
 estimate on a random $6\times4$ matrix standing in for the momentum.
 
 <a id="mdl-svd-low-rank-the-svd-in-modern-deep-learning-1" name="mdl-svd-low-rank-the-svd-in-modern-deep-learning-1"></a>
@@ -871,11 +871,11 @@ without ever paying for a full SVD.
 
 **Spectral normalization.** By [Eq. 33.5.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#eq_mdl-sigma1-variational), a linear
 layer $\mathbf{x}\mapsto\mathbf{W}\mathbf{x}$ satisfies
-$\|\mathbf{W}\mathbf{x}-\mathbf{W}\mathbf{x}'\|\le\sigma_1\|\mathbf{x}-\mathbf{x}'\|$,
+$\\|\mathbf{W}\mathbf{x}-\mathbf{W}\mathbf{x}'\\|\le\sigma_1\\|\mathbf{x}-\mathbf{x}'\\|$,
 with equality whenever $\mathbf{x}-\mathbf{x}'$ aligns with $\mathbf{v}_1$. The
 smallest constant bounding how much a map can amplify input differences is its
 *Lipschitz constant*, so here the Lipschitz constant is simply
-$\sigma_1=\|\mathbf{W}\|_2$. Dividing $\mathbf{W}$ by $\sigma_1$ caps the
+$\sigma_1=\\|\mathbf{W}\\|_2$. Dividing $\mathbf{W}$ by $\sigma_1$ caps the
 layer's stretch at 1, a technique that stabilizes the training of GAN
 discriminators (Miyato et al., 2018). Rather than computing a
 full SVD, $\sigma_1$ is estimated via power iteration on
@@ -883,7 +883,7 @@ $\mathbf{W}^\top\mathbf{W}$ ([Power Iteration](30_chapter_mdl-linear-algebra-05-
 practice, one alternates $\mathbf{u}\leftarrow\mathbf{W}\mathbf{v}$ and
 $\mathbf{v}\leftarrow\mathbf{W}^\top\mathbf{u}$, normalizing at each half-step;
 together they perform one multiplication by $\mathbf{W}^\top\mathbf{W}$, with
-$\|\mathbf{W}\mathbf{v}\|$ as the estimate of $\sigma_1$. Each round pulls
+$\\|\mathbf{W}\mathbf{v}\\|$ as the estimate of $\sigma_1$. Each round pulls
 $\mathbf{v}$ closer to $\mathbf{v}_1$, shrinking the error by roughly
 $(\sigma_2/\sigma_1)^2$. Miyato et al. (2018) found
 empirically that a single round per training step suffices when warm-started
@@ -950,8 +950,8 @@ chapter.
 ### Summary <a id="summary-5" name="summary-5"></a>
 
 Every real matrix $\mathbf{A}$, regardless of its shape, admits an orthonormal
-input basis $\{\mathbf{v}_i\}$ and an orthonormal output basis
-$\{\mathbf{u}_i\}$ between which it acts as a simple list of non-negative
+input basis $\\{\mathbf{v}_i\\}$ and an orthonormal output basis
+$\\{\mathbf{u}_i\\}$ between which it acts as a simple list of non-negative
 stretches, $\mathbf{A}\mathbf{v}_i=\sigma_i\mathbf{u}_i$ with
 $\sigma_1\ge\sigma_2\ge\cdots\ge0$. The factorization follows from applying the
 spectral theorem to the Gram matrix $\mathbf{A}^\top\mathbf{A}$, with
@@ -959,8 +959,8 @@ $\sigma_i=\sqrt{\lambda_i(\mathbf{A}^\top\mathbf{A})}$.
 
 From that single ordered list of singular values, five core quantities fall out
 at once: the rank (the number of positive $\sigma_i$), the spectral and
-Frobenius norms ($\|\mathbf{A}\|_2=\sigma_1$ and
-$\|\mathbf{A}\|_F^2=\sum_i\sigma_i^2$), the optimal rank-$k$ approximation
+Frobenius norms ($\\|\mathbf{A}\\|_2=\sigma_1$ and
+$\\|\mathbf{A}\\|_F^2=\sum_i\sigma_i^2$), the optimal rank-$k$ approximation
 given by the truncated SVD $\mathbf{A}_k$ (Eckart--Young, which becomes
 principal component analysis on centered data), the Moore--Penrose
 pseudoinverse $\mathbf{A}^{+}$ that returns the minimum-norm least-squares

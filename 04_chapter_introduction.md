@@ -24,7 +24,7 @@
 - [Exercises](#exercises)
 
 
-Until recently, nearly every computer program that you interacted with during an ordinary day was coded up as a rigid set of rules specifying how it should behave. Say that we wanted to write an application to run an online store. After huddling around a whiteboard for a few hours, we might settle on the broad strokes of a working design: users interact with the store through a browser or mobile app; a database tracks inventories, customer carts, and past orders; and at the heart of the system, the *business logic* spells out rules mapping every anticipated event to the corresponding action. When a customer clicks to add an item to their cart, the program inserts a row linking that user's ID to the product's ID. We step through corner cases (what happens if someone checks out with an empty cart?), fix a few bugs in testing, and launch the system *before* ever seeing a real customer. When you can devise explicit rules that work $100\%$ of the time, you should not be worrying about machine learning.
+Until recently, nearly every computer program that you interacted with during an ordinary day was coded up as a rigid set of rules specifying how it should behave. Say that we wanted to write an application to run an online store. After huddling around a whiteboard for a few hours, we might settle on the broad strokes of a working design: users interact with the store through a browser or mobile app; a database tracks inventories, customer carts, and past orders; and at the heart of the system, the *business logic* spells out rules mapping every anticipated event to the corresponding action. When a customer clicks to add an item to their cart, the program inserts a row linking that user's ID to the product's ID. We step through corner cases (what happens if someone checks out with an empty cart?), fix a few bugs in testing, and launch the system *before* ever seeing a real customer. When you can devise explicit rules that work $100\\%$ of the time, you should not be worrying about machine learning.
 
 Fortunately for the machine learning community, many tasks that we would love to automate do not bend so easily to human ingenuity. Imagine returning to that whiteboard with the smartest programmers you know to tackle any of the following problems:
 
@@ -42,7 +42,7 @@ For each of these tasks, even elite programmers would struggle to write explicit
 
 Suppose you hop into a car, call out *"Hey Siri"*, and ask for directions to the nearest coffee shop. Within a second or two, the phone wakes up, transcribes your request, chooses a route, and estimates your arrival time. That brief exchange already engages several machine learning models.
 
-Consider just the first step: responding to a *wake word* such as *"Alexa"*, *"OK Google"*, or *"Hey Siri"* ([Figure: The two models behind a spoken request](#fig_wake_word)). Imagine sitting down in a quiet room with nothing but a computer and a code editor to write a wake-word recognizer from first principles. Every second, a phone microphone records roughly $16{,}000$ numbers (or $44{,}100$ on compact-disc audio), each measuring air-pressure amplitude at an instant. What explicit rule could map a one-second array of $16{,}000$ raw numbers reliably to $\{\textrm{yes}, \textrm{no}\}$ across different voices, accents, rooms, and background traffic? If you are stuck, do not worry. Nobody knows how to write that rule by hand either.
+Consider just the first step: responding to a *wake word* such as *"Alexa"*, *"OK Google"*, or *"Hey Siri"* ([Figure: The two models behind a spoken request](#fig_wake_word)). Imagine sitting down in a quiet room with nothing but a computer and a code editor to write a wake-word recognizer from first principles. Every second, a phone microphone records roughly $16{,}000$ numbers (or $44{,}100$ on compact-disc audio), each measuring air-pressure amplitude at an instant. What explicit rule could map a one-second array of $16{,}000$ raw numbers reliably to $\\{\textrm{yes}, \textrm{no}\\}$ across different voices, accents, rooms, and background traffic? If you are stuck, do not worry. Nobody knows how to write that rule by hand either.
 
 ![The two models behind a spoken request. A small wake-word model on the phone listens continuously and answers yes or no. Once it fires, a large assistant model in a data center handles the request itself. Both are trained by the same recipe.](img/wake-word.svg)
 
@@ -53,7 +53,7 @@ Here is the trick. Even though we cannot spell out the rule mapping sound waves 
 Chosen well, the same model family could recognize *"Alexa"* under one setting of its knobs and *"Apricot"* under another. With random knob settings, of course, it recognizes neither. *Training* is the iterative loop by which data guide the knobs toward useful values ([Figure: A typical training process](#fig_ml_loop)):
 
 1. Initialize the model's parameters randomly, so it starts out knowing nothing.
-1. Sample examples from the dataset (audio snippets paired with $\{\textrm{yes}, \textrm{no}\}$ labels).
+1. Sample examples from the dataset (audio snippets paired with $\\{\textrm{yes}, \textrm{no}\\}$ labels).
 1. Adjust the parameters slightly so the model's predictions better match the labels on those examples.
 1. Repeat Steps 2 and 3 until performance stops improving.
 
@@ -112,15 +112,15 @@ Whenever the target is a continuous number, answering *how much?* or *how many?*
 
 #### Classification <a id="classification" name="classification"></a>
 
-Whenever the target picks from a discrete set of categories, answering *which one?*, the task is *classification*: *binary* for two classes (`{cat, dog}` or `{benign, malignant}`) and *multiclass* for more (such as digits `{0, ..., 9}`). Rather than emitting a brittle hard label, classifiers output a probability distribution across classes, expressing calibrated confidence ($90\%$ cat, $10\%$ dog) that can be trained smoothly via cross-entropy.
+Whenever the target picks from a discrete set of categories, answering *which one?*, the task is *classification*: *binary* for two classes (`{cat, dog}` or `{benign, malignant}`) and *multiclass* for more (such as digits `{0, ..., 9}`). Rather than emitting a brittle hard label, classifiers output a probability distribution across classes, expressing calibrated confidence ($90\\%$ cat, $10\\%$ dog) that can be trained smoothly via cross-entropy.
 
-Probabilities are not yet decisions, however, because different mistakes carry wildly different costs. Suppose you spot a mushroom in your yard ([Figure: Death cap---do not eat](#fig_death_cap)) and a photo classifier estimates a $0.2$ probability that it is a deadly death cap ($80\%$ likely safe).
+Probabilities are not yet decisions, however, because different mistakes carry wildly different costs. Suppose you spot a mushroom in your yard ([Figure: Death cap---do not eat](#fig_death_cap)) and a photo classifier estimates a $0.2$ probability that it is a deadly death cap ($80\\%$ likely safe).
 
 ![Death cap---do not eat!](img/death-cap.jpg)
 
 <a id="fig_death_cap" name="fig_death_cap"></a>
 
-Picking the most probable class says *"eat it"*---and you would be a fool to listen. A delicious dinner is not worth a $20\%$ chance of liver failure: the expected loss of eating ($0.2 \times \infty + 0.8 \times 0 = \infty$) dwarfs the minor regret of tossing a good mushroom ($0.8$). Rational decisions weigh predicted probabilities by asymmetric action costs. Here that caution saves your life, as [Figure: Death cap---do not eat](#fig_death_cap) really is a death cap.
+Picking the most probable class says *"eat it"*---and you would be a fool to listen. A delicious dinner is not worth a $20\\%$ chance of liver failure: the expected loss of eating ($0.2 \times \infty + 0.8 \times 0 = \infty$) dwarfs the minor regret of tossing a good mushroom ($0.8$). Rational decisions weigh predicted probabilities by asymmetric action costs. Here that caution saves your life, as [Figure: Death cap---do not eat](#fig_death_cap) really is a death cap.
 
 Multiclass classification also scales to huge label sets. At heart, a modern *language model* is a multiclass classifier over a vocabulary of roughly $100{,}000$ tokens, repeatedly answering one question: *given the text so far, which token comes next?* ([Figure: Next-token prediction as classification](#fig_next_token)). Sampling a token from that distribution, appending it to the prompt, and repeating generates coherent prose, equations, or code one token at a time.
 
@@ -224,7 +224,7 @@ Datasets, the largest models trained on them, and the compute spent on one train
 
 Raw scale alone was not enough; several algorithmic and systems breakthroughs unlocked modern deep learning:
 
-* **End-to-end visual hierarchies.** In 2012, AlexNet, an eight-layer convolutional network trained on two gaming GPUs, cut the ImageNet top-5 error rate from roughly $26\%$ to $15\%$ (Krizhevsky et al., 2012) (soon driven below $3\%$ (Hu et al., 2018)). Learned filters trained directly on pixels outperformed decades of hand-engineered vision pipelines, aided by regularization techniques such as *dropout* (Bishop, 1995; Srivastava et al., 2014).
+* **End-to-end visual hierarchies.** In 2012, AlexNet, an eight-layer convolutional network trained on two gaming GPUs, cut the ImageNet top-5 error rate from roughly $26\\%$ to $15\\%$ (Krizhevsky et al., 2012) (soon driven below $3\\%$ (Hu et al., 2018)). Learned filters trained directly on pixels outperformed decades of hand-engineered vision pipelines, aided by regularization techniques such as *dropout* (Bishop, 1995; Srivastava et al., 2014).
 * **Attention and the Transformer.** *Attention mechanisms* (Bahdanau et al., 2014) freed sequence models from squeezing arbitrarily long inputs into a single fixed-size vector, acting instead as learnable content-based lookup. Built purely around attention, the *Transformer* (Vaswani et al., 2017) unified modeling across language (Devlin et al., 2018; Brown, 2020), vision (Dosovitskiy et al., 2021; Liu, 2021), speech (Gulati, 2020), and decision-making (Chen, 2021).
 * **Foundation models, alignment, and reasoning.** Next-token pretraining on web-scale corpora (Brown, 2020; Hoffmann, 2022), followed by preference alignment (Christiano et al., 2017; Ouyang, 2022) and reinforcement learning against code and math verifiers (DeepSeekAI, 2025), turned language models into general-purpose assistants and multi-step reasoning agents.
 * **Deep generative synthesis.** Adversarial training (Goodfellow et al., 2014) and iterative denoising via *diffusion models* (Sohl, 2015; Ho, 2020; Song, 2021) made photorealistic synthesis of images, audio, and video from text descriptions routine (Rombach et al., 2022; Ramesh, 2022; Saharia, 2022).
@@ -260,7 +260,7 @@ Machine learning builds programs whose behavior improves through data and intera
     1. Writing a one-paragraph summary of a news article.
     1. Grouping genes by their expression patterns across many experiments when no groups are defined in advance.
     1. Adjusting a building's heating every ten minutes to reduce energy use while keeping rooms comfortable, learning only from the energy readings and comfort complaints that follow each adjustment.
-1. **Decision threshold.** A classifier outputs the probability $p$ that a mushroom is a death cap. Eating a death cap incurs a loss of $L > 0$, and discarding an edible mushroom incurs a loss of $1$. Eating an edible mushroom and discarding a death cap incur no loss.
+1. **Decision threshold.** A classifier outputs the probability $p$ that a mushroom is a death cap. Eating a death cap incurs a loss of $L \gt  0$, and discarding an edible mushroom incurs a loss of $1$. Eating an edible mushroom and discarding a death cap incur no loss.
     1. Derive, as a function of $L$, the threshold on $p$ above which discarding the mushroom has a lower expected loss than eating it.
     1. Evaluate the threshold for $L = 1$ and for $L = 1000$, and compare each threshold with the rule that simply picks the more probable class.
 1. **Algorithms, data, and computation.** Using [Table: Datasets, the largest models trained on them, and the compute spent…](#tab_intro_decade), where $n$ is the dataset size (examples or tokens), $p$ is the parameter count of the largest model, and $c$ is the compute of one training run in floating-point operations:

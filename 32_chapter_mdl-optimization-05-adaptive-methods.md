@@ -16,7 +16,7 @@ how an optimizer can choose a separate step size for each coordinate from the
 gradients alone—and where that strategy breaks down.
 
 Our running example illustrates how much is at stake. Consider the narrow
-valley $f(\mathbf{x}) = \tfrac12\bigl(x_1^2 + 1000\, x_2^2\bigr)$ starting at
+valley $f(\mathbf{x}) = \tfrac12\bigl(x_1^2 + 1000\\, x_2^2\bigr)$ starting at
 $(1, 1)$. Gradient descent with the optimal single step size,
 $\eta = 2/1001$, needs 6,160 steps to drive $f$ below $10^{-8}$, because a
 step small enough to keep $x_2$ stable is a thousand times too small for
@@ -77,7 +77,7 @@ $$
 Because each partial derivative depends only on its own coordinate, nothing
 forces the two coordinates to share a step size. With a separate step
 $\eta_i$ for each coordinate, $x_i$ updates to
-$x_i - \eta_i h_i x_i = (1 - \eta_i h_i)\, x_i$, and choosing
+$x_i - \eta_i h_i x_i = (1 - \eta_i h_i)\\, x_i$, and choosing
 $\eta_i = 1/h_i$ sends every coordinate to zero in a single step. For
 $h = (1, 1000)$, the ideal steps are $1$ and $10^{-3}$. This is Newton's
 method for a diagonal Hessian, and the condition number vanishes from the
@@ -121,7 +121,7 @@ square root:
 $$
 \mathbf{s}_t = \mathbf{s}_{t-1} + \mathbf{g}_t \odot \mathbf{g}_t,
 \qquad
-\mathbf{x}_{t+1} = \mathbf{x}_t - \frac{\eta}{\sqrt{\mathbf{s}_t} + \epsilon}\, \mathbf{g}_t,
+\mathbf{x}_{t+1} = \mathbf{x}_t - \frac{\eta}{\sqrt{\mathbf{s}_t} + \epsilon}\\, \mathbf{g}_t,
 $$
 
 <p align="right">(35.5.1)</p>
@@ -136,7 +136,7 @@ history rather than the global step count.
 
 *The metric view.* Steepest descent depends on how we measure step length.
 Under the weighted norm
-$\|\mathbf{d}\|_{\mathbf{P}} = \sqrt{\mathbf{d}^\top \mathbf{P}\, \mathbf{d}}$
+$\\|\mathbf{d}\\|_{\mathbf{P}} = \sqrt{\mathbf{d}^\top \mathbf{P}\\, \mathbf{d}}$
 for a positive definite matrix $\mathbf{P}$, the steepest descent direction
 is $-\mathbf{P}^{-1}\nabla f$ (Exercise
 [Preconditioned descent directions](32_chapter_mdl-optimization-01-notation.md#ex_mdl-gradient-based-optimization-show-that-is-de) of
@@ -160,7 +160,7 @@ hindsight. An algorithm learns in this framework when its average regret
 (regret divided by $T$) tends to zero.
 
 On a convex set of Euclidean diameter $D_2$ with bounded gradients
-$\|\mathbf{g}_t\| \le G$, online gradient descent with a tuned global step
+$\\|\mathbf{g}_t\\| \le G$, online gradient descent with a tuned global step
 size achieves regret of order $D_2 G \sqrt{T}$
 (proved in Exercise [Regret of online gradient descent](#ex_mdl-adaptive-stochastic-methods-regret-ogd)).
 AdaGrad, by contrast, achieves regret of order (Duchi et al., 2011)
@@ -173,7 +173,7 @@ where $D_\infty$ is the diameter of the set in the $\ell_\infty$ norm. Each
 of the $d$ coordinates pays only for its own gradient history rather than
 for the worst-case gradient norm across all coordinates.
 
-On the box $[-1, 1]^d$, we have $D_2 = \sqrt{d}\, D_\infty$. When gradient
+On the box $[-1, 1]^d$, we have $D_2 = \sqrt{d}\\, D_\infty$. When gradient
 mass concentrates on a small subset of coordinates, AdaGrad's bound is up to
 a factor of $\sqrt{d}$ smaller; when the mass is spread evenly across
 coordinates, the two bounds match. For one-hot gradients that hit coordinate
@@ -207,9 +207,9 @@ all-time sum with an exponential moving average, keeping the scale estimate
 responsive to recent gradients:
 
 $$
-\mathbf{v}_t = \beta_2\, \mathbf{v}_{t-1} + (1 - \beta_2)\, \mathbf{g}_t^2,
+\mathbf{v}_t = \beta_2\\, \mathbf{v}_{t-1} + (1 - \beta_2)\\, \mathbf{g}_t^2,
 \qquad
-\mathbf{x}_{t+1} = \mathbf{x}_t - \frac{\eta}{\sqrt{\mathbf{v}_t} + \epsilon}\, \mathbf{g}_t .
+\mathbf{x}_{t+1} = \mathbf{x}_t - \frac{\eta}{\sqrt{\mathbf{v}_t} + \epsilon}\\, \mathbf{g}_t .
 $$
 
 <p align="right">(35.5.2)</p>
@@ -233,13 +233,13 @@ the update reads
 
 $$
 \begin{aligned}
-\mathbf{m}_t &= \beta_1\, \mathbf{m}_{t-1} + (1 - \beta_1)\, \mathbf{g}_t,
+\mathbf{m}_t &= \beta_1\\, \mathbf{m}_{t-1} + (1 - \beta_1)\\, \mathbf{g}_t,
 \qquad &
 \hat{\mathbf{m}}_t &= \mathbf{m}_t / (1 - \beta_1^t), \\
-\mathbf{v}_t &= \beta_2\, \mathbf{v}_{t-1} + (1 - \beta_2)\, \mathbf{g}_t^2,
+\mathbf{v}_t &= \beta_2\\, \mathbf{v}_{t-1} + (1 - \beta_2)\\, \mathbf{g}_t^2,
 \qquad &
 \hat{\mathbf{v}}_t &= \mathbf{v}_t / (1 - \beta_2^t), \\
-\mathbf{x}_{t+1} &= \mathbf{x}_t - \eta\; \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon},
+\mathbf{x}_{t+1} &= \mathbf{x}_t - \eta\\; \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon},
 \end{aligned}
 $$
 
@@ -256,14 +256,14 @@ that plain RMSProp steps along directly.
 
 Dividing by $1 - \beta_2^t$ compensates for starting from
 $\mathbf{v}_0 = \mathbf{0}$. Unrolling the recursion gives
-$\mathbf{v}_t = (1 - \beta_2) \sum_{\tau \le t} \beta_2^{\,t-\tau}\, \mathbf{g}_\tau^2$.
+$\mathbf{v}_t = (1 - \beta_2) \sum_{\tau \le t} \beta_2^{\\,t-\tau}\\, \mathbf{g}_\tau^2$.
 If the squared-gradient scale is stationary, with
 $\mathbb{E}[\mathbf{g}_\tau^2] = \overline{\mathbf{g}^2}$ for every $\tau$,
 summing the geometric series yields
 
 $$
 \mathbb{E}[\mathbf{v}_t]
-= (1 - \beta_2)\, \overline{\mathbf{g}^2} \sum_{\tau=1}^{t} \beta_2^{\,t-\tau}
+= (1 - \beta_2)\\, \overline{\mathbf{g}^2} \sum_{\tau=1}^{t} \beta_2^{\\,t-\tau}
 = \left(1 - \beta_2^t\right) \overline{\mathbf{g}^2} .
 $$
 
@@ -277,8 +277,8 @@ shows that $\hat{\mathbf{m}}_t$ is unbiased for the mean gradient.
 
 Without this correction, the initialization deficit is both large and
 long-lived: at the default $\beta_2 = 0.999$, $\mathbf{v}_{10}$ captures
-only about $1\%$ of its stationary target, and even at $t = 1000$ it has
-reached just $63\%$ ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)). More striking is how the error
+only about $1\\%$ of its stationary target, and even at $t = 1000$ it has
+reached just $63\\%$ ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)). More striking is how the error
 evolves over time. Dropping both bias corrections mis-scales the update
 $\mathbf{m}_t/\sqrt{\mathbf{v}_t}$ by the factor
 $(1 - \beta_1^t)/\sqrt{1 - \beta_2^t}$, which starts at $3.16$ at $t = 1$
@@ -287,7 +287,7 @@ first-moment average fills in roughly ten steps, whereas the second-moment
 average needs about a thousand. [Figure: Bias correction in Adam](#fig_mdl-opt-bias-correction) plots
 both the deficit and the resulting step inflation.
 
-![Bias correction in Adam. Left: starting from zero, the running average $\mathbf{v}_t$ captures only the fraction $1-\beta_2^t$ of the squared-gradient scale ($63\%$ at $t=1000$ for $\beta_2=0.999$); dividing by $1-\beta_2^t$ restores the full scale at every step. Right: without bias correction, the update $\mathbf{m}_t/\sqrt{\mathbf{v}_t}$ is inflated by $(1-\beta_1^t)/\sqrt{1-\beta_2^t}$, starting at $3.16$ at $t=1$, peaking at $6.6$ at $t=12$ as the numerator fills in ten steps while the denominator takes a thousand, and returning to $1$ only on the $1/(1-\beta_2)$ timescale. Uncorrected Adam thus takes its largest steps when its preconditioner rests on the fewest gradients.](img/mdl-opt-bias-correction.svg)
+![Bias correction in Adam. Left: starting from zero, the running average $\mathbf{v}_t$ captures only the fraction $1-\beta_2^t$ of the squared-gradient scale ($63\\%$ at $t=1000$ for $\beta_2=0.999$); dividing by $1-\beta_2^t$ restores the full scale at every step. Right: without bias correction, the update $\mathbf{m}_t/\sqrt{\mathbf{v}_t}$ is inflated by $(1-\beta_1^t)/\sqrt{1-\beta_2^t}$, starting at $3.16$ at $t=1$, peaking at $6.6$ at $t=12$ as the numerator fills in ten steps while the denominator takes a thousand, and returning to $1$ only on the $1/(1-\beta_2)$ timescale. Uncorrected Adam thus takes its largest steps when its preconditioner rests on the fewest gradients.](img/mdl-opt-bias-correction.svg)
 
 <a id="fig_mdl-opt-bias-correction" name="fig_mdl-opt-bias-correction"></a>
 
@@ -295,24 +295,24 @@ Even an unbiased $\hat{\mathbf{v}}_t$ does not make the step size itself
 unbiased. Because Adam divides by $\sqrt{\hat{\mathbf{v}}_t}$ rather than
 $\hat{\mathbf{v}}_t$, concavity of the square root biases the denominator
 downward: by Jensen's inequality,
-$\mathbb{E}\sqrt{\hat{v}_t} < \sqrt{\mathbb{E}[\hat{v}_t]}$ unless
+$\mathbb{E}\sqrt{\hat{v}_t} \lt  \sqrt{\mathbb{E}[\hat{v}_t]}$ unless
 $\hat{v}_t$ is constant. The first step is the extreme case. At $t = 1$,
 $\hat{m}_1 = g_1$ and $\sqrt{\hat{v}_1} = |g_1|$, so the ratio is
 $\mathrm{sign}(g_1)$ and the step has magnitude $\eta$ in every coordinate,
-whatever the gradient, rather than $\eta\,|g_1|/\sigma$ for a gradient of
+whatever the gradient, rather than $\eta\\,|g_1|/\sigma$ for a gradient of
 scale $\sigma$. We examine how much this matters in
 [Warmup](#subsec_mdl-schedules-warmup).
 
 #### Scale Invariance <a id="scale-invariance" name="scale-invariance"></a>
 
-In our opening example, $h_2 = 1000\, h_1$, yet Adam crosses the valley as
+In our opening example, $h_2 = 1000\\, h_1$, yet Adam crosses the valley as
 if that thousandfold ratio did not exist. The reason is an exact symmetry of
 the update, and it is the central result of this section.
 
 **Proposition (Adam ignores the scale of each coordinate).** *Let
 $\epsilon = 0$ and let $\mathbf{C} = \mathrm{diag}(c_1, \ldots, c_d)$ with
-every $c_i > 0$. Suppose two problems have gradients related by
-$\nabla \tilde{f}(\mathbf{x}) = \mathbf{C}\, \nabla f(\mathbf{x})$ at every
+every $c_i \gt  0$. Suppose two problems have gradients related by
+$\nabla \tilde{f}(\mathbf{x}) = \mathbf{C}\\, \nabla f(\mathbf{x})$ at every
 $\mathbf{x}$. Then Adam with the same $\beta_1$, $\beta_2$, step schedule,
 and starting point produces identical iterates on both problems, as long as
 the updates remain defined.*
@@ -332,8 +332,8 @@ problem is
 $c_i \hat{m}_{t,i}/(c_i \sqrt{\hat{v}_{t,i}}) = \hat{m}_{t,i}/\sqrt{\hat{v}_{t,i}}$.
 The updates therefore coincide, giving $\tilde{\mathbf{x}}_{t+1} = \mathbf{x}_{t+1}$. $\blacksquare$
 
-On the diagonal quadratic, $\nabla f(\mathbf{x}) = \mathrm{diag}(h)\,\mathbf{x}$
-is simply the gradient of the round bowl $\tfrac12\|\mathbf{x}\|^2$
+On the diagonal quadratic, $\nabla f(\mathbf{x}) = \mathrm{diag}(h)\\,\mathbf{x}$
+is simply the gradient of the round bowl $\tfrac12\\|\mathbf{x}\\|^2$
 multiplied by $\mathbf{C} = \mathrm{diag}(h)$. Consequently, Adam on the
 $1000{:}1$ valley traces, step for step, the exact same trajectory as Adam
 on the round bowl—and on the bowl, two coordinates started at equal values
@@ -353,7 +353,7 @@ $\eta = 0.1$, this factor tightens from $0.9$ at $t = 1$ to $0.67$ at
 $t = 48$ as $\hat{v}_t$ catches up with the shrinking iterates. The iterates
 themselves are completely independent of $h_2/h_1$. Only the stopping test
 depends on the curvature ratio, because
-$f(\mathbf{x}_t) = \tfrac12(h_1 + h_2)\, x_t^2$ weights the common iterate
+$f(\mathbf{x}_t) = \tfrac12(h_1 + h_2)\\, x_t^2$ weights the common iterate
 by the curvatures. Making the valley far narrower should therefore add only
 a handful of geometric contraction steps, never a factor of $\kappa$.
 
@@ -364,12 +364,12 @@ checks both predictions directly.
 
 In short, Adam measures every coordinate in units of its own gradient size,
 making coordinate-wise scaling invisible to it. Three caveats bound this
-invariance. First, $\epsilon > 0$ breaks the symmetry once a coordinate's
+invariance. First, $\epsilon \gt  0$ breaks the symmetry once a coordinate's
 gradients shrink to the order of $\epsilon$. Second, the
 proposition says nothing about a change of basis that mixes coordinates,
 which we test next on the rotated valley. Third, Adam is not in general sign
 descent: its update reduces to the **sign step**
-$\eta\,\mathrm{sign}(\mathbf{g}_t)$ in only three special cases—at $t = 1$;
+$\eta\\,\mathrm{sign}(\mathbf{g}_t)$ in only three special cases—at $t = 1$;
 when $\beta_1 = \beta_2 = 0$ (Exercise
 [Rotation sensitivity](#ex_mdl-adaptive-stochastic-methods-rotation-sensitivity)d); and, for
 $\beta_1 = 0$, whenever each coordinate's gradient magnitude stays constant
@@ -386,12 +386,12 @@ gradient descent at its optimal single step size; heavy ball at its optimal
 step size and momentum; Adam with $\beta_1 = 0$, which only rescales; and
 Adam with its default momentum $\beta_1 = 0.9$. To rotate the problem by an
 angle $\theta$, we replace $\mathrm{diag}(h)$ with
-$\mathbf{A}_\theta = \mathbf{R}_\theta\, \mathrm{diag}(h)\, \mathbf{R}_\theta^\top$,
+$\mathbf{A}_\theta = \mathbf{R}_\theta\\, \mathrm{diag}(h)\\, \mathbf{R}_\theta^\top$,
 where $\mathbf{R}_\theta$ is the $2 \times 2$ rotation matrix, and rotate
 the starting point alongside it, $\mathbf{x}_0 = \mathbf{R}_\theta (1, 1)^\top$,
 so that the initial point retains the same components along both curvature
 axes. At $\theta = \pi/4$, this gives
-$\mathbf{A} = \left(\begin{smallmatrix}500.5 & -499.5\\ -499.5 & 500.5\end{smallmatrix}\right)$.
+$\mathbf{A} = \left(\begin{smallmatrix}500.5 & -499.5\\\\ -499.5 & 500.5\end{smallmatrix}\right)$.
 The code below defines the valley, a loop that counts steps to reach the
 target tolerance, and the three optimizer updates.
 
@@ -487,7 +487,7 @@ Two features stand out. The first is robustness: a hundredfold change in
 $\eta$ shifts the iteration count by only a quarter, and the two largest
 step sizes that cycled forever without momentum now converge cleanly because
 the momentum average damps the alternating signs. Heavy ball enjoys no such
-margin: its optimal step size sits within $0.1\%$ of its stability limit
+margin: its optimal step size sits within $0.1\\%$ of its stability limit
 $(2 + 2\beta)/\lambda_{\max}$ (Exercise
 [Edge of stability with momentum](32_chapter_mdl-optimization-01-notation.md#ex_mdl-gradient-based-optimization-edge-of-stability-momentum)a of
 [Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization)), so its 296-step result
@@ -588,9 +588,9 @@ valley—the loss drops to about $10^{-3}$ around $t = 1{,}700$, at which
 point the steep mode begins to oscillate. That steady oscillation locks the
 gradient magnitude in place, driving $\hat{\mathbf{v}}_t \to \mathbf{g}_t^2$
 so that the update collapses to the sign step
-$\eta\,\mathrm{sign}(\mathbf{g}_t)$ of length $\eta\sqrt{2}$ across the
+$\eta\\,\mathrm{sign}(\mathbf{g}_t)$ of length $\eta\sqrt{2}$ across the
 valley. The iterate is trapped forever in a two-cycle of amplitude
-$\eta/\sqrt{2}$ with loss $f = 250\,\eta^2 = 10$ (Exercise
+$\eta/\sqrt{2}$ with loss $f = 250\\,\eta^2 = 10$ (Exercise
 [Rotation sensitivity](#ex_mdl-adaptive-stochastic-methods-rotation-sensitivity) verifies
 this formula across the step-size grid). Momentum averages out these
 alternating steps, which is why the $\beta_1 = 0.9$ runs eventually reach
@@ -618,13 +618,13 @@ indefinitely. Can that forgetting make even a simple convex problem
 unsolvable? Reddi et al. (2019) showed that it can, using a
 one-dimensional periodic sequence of convex losses.
 
-**Proposition (Adam need not converge).** *Let $C > 2$ and consider online
+**Proposition (Adam need not converge).** *Let $C \gt  2$ and consider online
 optimization over $x \in [-1, 1]$ with the periodic losses*
 
 $$
 f_t(x) =
 \begin{cases}
-C\,x, & t \bmod 3 = 1, \\
+C\\,x, & t \bmod 3 = 1, \\
 -x, & \textrm{otherwise}.
 \end{cases}
 $$
@@ -635,26 +635,26 @@ $$
 
 *Run Adam without bias correction, with $\beta_1 = 0$,
 $\beta_2 = 1/(1 + C^2)$, step sizes $\eta_t = \eta/\sqrt{t}$ satisfying
-$\eta < \sqrt{1 - \beta_2}$, and projection of each iterate back onto
-$[-1, 1]$, starting from $x_1 = 1$. Then $x_t > 0$ for every $t$ and
+$\eta \lt  \sqrt{1 - \beta_2}$, and projection of each iterate back onto
+$[-1, 1]$, starting from $x_1 = 1$. Then $x_t \gt  0$ for every $t$ and
 $x_{3k+1} = 1$ for every $k \ge 0$. Each three-step period adds at least
-$2C - 4 > 0$ to the regret, so the average regret never tends to zero.*
+$2C - 4 \gt  0$ to the regret, so the average regret never tends to zero.*
 (Reddi et al., 2019)
 
 Here, projection onto $[-1, 1]$ is simply clipping
 ([Section 35.6](32_chapter_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality) treats projection in
 general). Because the gradients over each three-step period sum to
-$C - 2 > 0$, the best fixed point in hindsight is $x^\star = -1$. Yet Adam
+$C - 2 \gt  0$, the best fixed point in hindsight is $x^\star = -1$. Yet Adam
 returns to $x = +1$, the worst point in the interval, at the start of every
 period. Each period costs Adam at least $C - 2$ (it incurs $C$ on the first
 step at $x = 1$, and at least $-1$ on each of the other two), whereas
 $x^\star = -1$ incurs $-(C - 2)$, producing a regret increment of at least
 $2C - 4$ per period. The proof proceeds by induction over periods; Exercise
 [The Reddi example by hand](#ex_mdl-adaptive-stochastic-methods-reddi-by-hand) works through the
-key step, where $\eta < \sqrt{1 - \beta_2}$ ensures that the downward step
+key step, where $\eta \lt  \sqrt{1 - \beta_2}$ ensures that the downward step
 stays inside $(0, 1]$. Nor is this failure an artifact of setting
 $\beta_1 = 0$: the same paper constructs, for every fixed pair with
-$\beta_1 < \sqrt{\beta_2}$, both an online convex sequence and a stochastic
+$\beta_1 \lt  \sqrt{\beta_2}$, both an online convex sequence and a stochastic
 convex problem on which Adam fails to converge.
 
 We can see the mechanism directly in a single period with $C = 4$ and
@@ -664,16 +664,16 @@ the values $15.12$, $1.83$, and $1.05$, so $\sqrt{v}$ is $3.89$, $1.35$, and
 $1.02$. The three resulting displacements $-\eta g_t/\sqrt{v_t}$ are
 
 $$
--1.03\,\eta, \qquad +0.74\,\eta, \qquad +0.98\,\eta,
+-1.03\\,\eta, \qquad +0.74\\,\eta, \qquad +0.98\\,\eta,
 $$
 
-yielding a net drift of $+0.69\,\eta$ per period toward $+1$. Normalization
+yielding a net drift of $+0.69\\,\eta$ per period toward $+1$. Normalization
 caps the rare large gradient $+C$ to a move of roughly $\eta$—barely larger
 than the move from a gradient of size $1$—and $v$ forgets the $C^2$ spike
 within two steps. Together, the two $-1$ gradients therefore push $x$
 farther upward than the single $+C$ gradient pulls it downward. By contrast,
-plain SGD with step $\eta g_t/C$ moves by $-\eta$, $+0.25\,\eta$, and
-$+0.25\,\eta$, for a net $-0.5\,\eta$ toward the optimum. Unlike the noise
+plain SGD with step $\eta g_t/C$ moves by $-\eta$, $+0.25\\,\eta$, and
+$+0.25\\,\eta$, for a net $-0.5\\,\eta$ toward the optimum. Unlike the noise
 floor of constant-step SGD ([Section 35.4](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#sec_mdl-stochastic-gradient-methods)),
 Adam's wrong-way drift does not disappear as the step size shrinks: it
 points toward $+1$ at every step size.
@@ -684,8 +684,8 @@ $\tilde{\mathbf{v}}_t = \max(\tilde{\mathbf{v}}_{t-1}, \mathbf{v}_t)$ of the
 uncorrected average. The effective step $\eta_t/\sqrt{\tilde{v}_t}$ is then
 nonincreasing, so a large gradient is never forgotten. In our periodic
 example, $\tilde{v}$ remains pinned at $15.12$ throughout, changing the
-three displacements to $-1.03\,\eta$, $+0.26\,\eta$, and $+0.26\,\eta$—a net
-$-0.51\,\eta$ toward the optimum. Adam should therefore converge to $+1$,
+three displacements to $-1.03\\,\eta$, $+0.26\\,\eta$, and $+0.26\\,\eta$—a net
+$-0.51\\,\eta$ toward the optimum. Adam should therefore converge to $+1$,
 while AMSGrad and SGD converge to $-1$. The cell below tests all three with
 the same $1/\sqrt{t}$ decay starting from $x = 0$, the midpoint of the
 interval, so that Adam is not even initialized at the bad endpoint.
@@ -715,7 +715,7 @@ for name, update in updates.items():
 ```
 
 Here `alpha` plays the role of $\eta$ in the proposition, and
-$\eta = 0.5 < \sqrt{16/17}$, so the step-size hypothesis holds. Even from
+$\eta = 0.5 \lt  \sqrt{16/17}$, so the step-size hypothesis holds. Even from
 the midpoint of the interval, Adam still marches straight to $+1$: from
 $t \approx 300$ onward it returns to $+1$ at every period and never drops
 below $0.97$. Meanwhile, AMSGrad and SGD steadily approach the optimum $-1$
@@ -731,22 +731,22 @@ learning problems.
 Almost every modern training recipe includes weight decay, which forces an
 adaptive optimizer to make a design choice: should the decay term pass
 through the preconditioner? Under SGD, the distinction does not exist.
-Adding an $\ell_2$ penalty $\tfrac{\lambda}{2}\|\mathbf{w}\|^2$ to the loss
+Adding an $\ell_2$ penalty $\tfrac{\lambda}{2}\\|\mathbf{w}\\|^2$ to the loss
 adds $\lambda \mathbf{w}$ to the gradient, and the resulting update
-$\mathbf{w}_t - \eta\,(\mathbf{g}_t + \lambda \mathbf{w}_t) = (1 - \eta\lambda)\, \mathbf{w}_t - \eta\, \mathbf{g}_t$
+$\mathbf{w}_t - \eta\\,(\mathbf{g}_t + \lambda \mathbf{w}_t) = (1 - \eta\lambda)\\, \mathbf{w}_t - \eta\\, \mathbf{g}_t$
 is simultaneously a gradient step on the loss and a uniform shrinkage of the
 weights ([Decoupled Weight Decay (AdamW)](15_chapter_optimization-02-adam-and-adamw.md#sec_adamw), which writes
 $\mathbf{x}$ for the weights). Inside Adam, however, those two mechanisms
 diverge. Feeding the penalized gradient into [Eq. 35.5.3](#eq_mdl-opt-adam) and
 isolating the decay term (setting $\beta_1 = 0$ for clarity, so the update
-is $-\eta\,(\mathbf{g}_t + \lambda\mathbf{w}_t)/(\sqrt{\hat{\mathbf{v}}_t} + \epsilon)$),
+is $-\eta\\,(\mathbf{g}_t + \lambda\mathbf{w}_t)/(\sqrt{\hat{\mathbf{v}}_t} + \epsilon)$),
 the per-step shrinkage of coordinate $i$ becomes
 
 $$
 \textrm{coupled ($\ell_2$ through Adam):}\quad
-\frac{\eta\,\lambda}{\sqrt{\hat{v}_{t,i}} + \epsilon}\; w_{t,i}
+\frac{\eta\\,\lambda}{\sqrt{\hat{v}_{t,i}} + \epsilon}\\; w_{t,i}
 \qquad \textrm{versus} \qquad
-\textrm{decoupled:}\quad \eta\,\lambda\, w_{t,i} .
+\textrm{decoupled:}\quad \eta\\,\lambda\\, w_{t,i} .
 $$
 
 <p align="right">(35.5.6)</p>
@@ -762,7 +762,7 @@ loss gradient passes through the preconditioner while weight decay acts
 directly on the parameters:
 
 $$
-\mathbf{w}_{t+1} = (1 - \eta\lambda)\, \mathbf{w}_t - \eta\; \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon}.
+\mathbf{w}_{t+1} = (1 - \eta\lambda)\\, \mathbf{w}_t - \eta\\; \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon}.
 $$
 
 <p align="right">(35.5.7)</p>
@@ -834,16 +834,16 @@ and at a fixed point $\lambda$ takes on a surprisingly different meaning.
 
 **Proposition (fixed points of coupled and decoupled decay).** *Let the
 gradient $\mathbf{g}(\mathbf{w}) = \nabla\ell(\mathbf{w})$ of a loss $\ell$
-be exact (noiseless), let $\epsilon > 0$, and call $\mathbf{w}$ a fixed
+be exact (noiseless), let $\epsilon \gt  0$, and call $\mathbf{w}$ a fixed
 point of an update if the update vanishes there once the moment estimates
-have settled. (a) Adam on $\ell + \tfrac{\lambda}{2}\|\mathbf{w}\|^2$ has a
+have settled. (a) Adam on $\ell + \tfrac{\lambda}{2}\\|\mathbf{w}\\|^2$ has a
 fixed point at $\mathbf{w}$ if and only if
 $\nabla\ell(\mathbf{w}) + \lambda\mathbf{w} = \mathbf{0}$, the same
 stationary point as SGD on the penalized loss. (b) AdamW has a fixed point
 at $\mathbf{w}$ if and only if, for every coordinate $i$,*
 
 $$
-\lambda\, w_i \bigl(|g_i| + \epsilon\bigr) = -g_i ,
+\lambda\\, w_i \bigl(|g_i| + \epsilon\bigr) = -g_i ,
 \qquad g_i = \partial_i \ell(\mathbf{w}).
 $$
 
@@ -852,7 +852,7 @@ $$
 <a id="eq_mdl-opt-adamw-fixed-point" name="eq_mdl-opt-adamw-fixed-point"></a>
 
 *Every fixed point of AdamW therefore lies strictly inside the box
-$|w_i| < 1/\lambda$, and as $\epsilon \to 0$ the condition reduces to a
+$|w_i| \lt  1/\lambda$, and as $\epsilon \to 0$ the condition reduces to a
 dichotomy: either $g_i = 0$, or $|w_i| = 1/\lambda$ with $w_i$ opposite in
 sign to $g_i$.*
 
@@ -860,12 +860,12 @@ sign to $g_i$.*
 averages is constant, so $\hat{\mathbf{m}}_t \to \mathbf{u}$ and
 $\hat{\mathbf{v}}_t \to \mathbf{u}^2$. (a) For coupled Adam,
 $\mathbf{u} = \mathbf{g} + \lambda\mathbf{w}$, and coordinate $i$'s update
-approaches $-\eta\, u_i/(|u_i| + \epsilon)$, which vanishes if and only if
+approaches $-\eta\\, u_i/(|u_i| + \epsilon)$, which vanishes if and only if
 $u_i = 0$. (b) For AdamW, $\mathbf{u} = \mathbf{g}$, so coordinate $i$'s
-update approaches $-\eta\lambda w_i - \eta\, g_i/(|g_i| + \epsilon)$;
+update approaches $-\eta\lambda w_i - \eta\\, g_i/(|g_i| + \epsilon)$;
 setting this to zero and multiplying through by $(|g_i| + \epsilon)/\eta$
 yields [Eq. 35.5.8](#eq_mdl-opt-adamw-fixed-point). Taking absolute values gives
-$|w_i| = |g_i|/\bigl(\lambda(|g_i| + \epsilon)\bigr) < 1/\lambda$. Letting
+$|w_i| = |g_i|/\bigl(\lambda(|g_i| + \epsilon)\bigr) \lt  1/\lambda$. Letting
 $\epsilon \to 0$ turns the condition into $\lambda w_i |g_i| = -g_i$, which
 holds precisely when $g_i = 0$ or $\lambda w_i = -\mathrm{sign}(g_i)$.
 $\blacksquare$
@@ -900,7 +900,7 @@ directly to constrained optimization.
 At step $t = 1$, Adam's bias-corrected moments are
 $\hat{\mathbf{m}}_1 = \mathbf{g}_1$ and
 $\hat{\mathbf{v}}_1 = \mathbf{g}_1^2$, so the update is simply
-$\eta\,\mathrm{sign}(\mathbf{g}_1)$—a step of full size $\eta$ in every
+$\eta\\,\mathrm{sign}(\mathbf{g}_1)$—a step of full size $\eta$ in every
 coordinate. A coordinate whose gradient is $10^{-6}$ moves just as far as
 one whose gradient is $10^3$, on the evidence of a single minibatch.
 **Warmup** ramps the step size up from near zero over the opening steps of
@@ -944,9 +944,9 @@ for name, r in rms.items():
     print(f'{name + ":":24s}' + ''.join(f'{r[t - 1]:6.2f}' for t in ts))
 ```
 
-Standard Adam starts with an RMS update of $1.00\,\eta$, drops to
-$0.33\,\eta$ by $t = 10$, and settles within about fifty steps at
-$\sqrt{(1 - \beta_1)/(1 + \beta_1)}\,\eta = 0.23\,\eta$—the steady-state
+Standard Adam starts with an RMS update of $1.00\\,\eta$, drops to
+$0.33\\,\eta$ by $t = 10$, and settles within about fifty steps at
+$\sqrt{(1 - \beta_1)/(1 + \beta_1)}\\,\eta = 0.23\\,\eta$—the steady-state
 size of an exponential moving average of independent unit noise. On a pure
 noise coordinate, Adam's opening steps are therefore roughly four times
 larger than their steady-state size, and this transient lasts about ten
@@ -962,14 +962,14 @@ coordinates of different scales, an effect hidden when every coordinate
 shares $\sigma = 1$.
 
 Bias correction matters far more. Without it, the opening update jumps to
-$3.16\,\eta$—matching the $(1 - \beta_1)/\sqrt{1 - \beta_2}$ factor in
+$3.16\\,\eta$—matching the $(1 - \beta_1)/\sqrt{1 - \beta_2}$ factor in
 [Figure: Bias correction in Adam](#fig_mdl-opt-bias-correction)—and the transient stretches from ten
-steps to hundreds: the update is still around $0.75\,\eta$ at $t = 100$ and
-$0.29\,\eta$ at $t = 1000$, because the uncorrected $\mathbf{v}_t$ fills on
+steps to hundreds: the update is still around $0.75\\,\eta$ at $t = 100$ and
+$0.29\\,\eta$ at $t = 1000$, because the uncorrected $\mathbf{v}_t$ fills on
 the slow $1/(1 - \beta_2) = 1000$ timescale. An uncorrected optimizer would
 need a thousand-step warmup merely to undo its own zero initialization. With
 bias correction in place, a linear ramp over just $20$ steps tames what
-remains, keeping the warmup curve below $0.26\,\eta$ throughout.
+remains, keeping the warmup curve below $0.26\\,\eta$ throughout.
 
 That accounts for warmups of tens of steps, not the thousands of steps often
 used in large-scale training. Longer warmups respond to a second mechanism
@@ -987,7 +987,7 @@ network and measures the opening step sizes directly.
 
 Our rotated valley defeated every diagonal preconditioner. All of the
 methods in this section share the preconditioned form
-$\mathbf{x}_{t+1} = \mathbf{x}_t - \eta\, \mathbf{P}_t^{-1} \mathbf{g}_t$
+$\mathbf{x}_{t+1} = \mathbf{x}_t - \eta\\, \mathbf{P}_t^{-1} \mathbf{g}_t$
 for a positive definite matrix $\mathbf{P}_t$: gradient descent uses
 $\mathbf{P} = \mathbf{I}$, Newton's method uses the Hessian $\nabla^2 f$,
 and Adam uses a diagonal matrix estimated from past gradients. A full
@@ -1012,7 +1012,7 @@ where the **Kronecker product** $\mathbf{B} \otimes \mathbf{D}$ is the block
 matrix whose $(i, j)$ block is $b_{ij}\mathbf{D}$.
 
 The outer-product curvature of this layer—the block of the Fisher
-information matrix $\mathbb{E}[\nabla\log p\,\nabla\log p^\top]$ (which we will
+information matrix $\mathbb{E}[\nabla\log p\\,\nabla\log p^\top]$ (which we will
 study in [Section 36.6](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-maximum_likelihood)) corresponding to $\mathbf{W}$—is
 therefore
 $\mathbb{E}\bigl[(\mathbf{a}\mathbf{a}^\top) \otimes (\boldsymbol{\delta}\boldsymbol{\delta}^\top)\bigr]$.
@@ -1031,7 +1031,7 @@ unstacked gradient matrix. For symmetric invertible factors,
 
 $$
 \bigl(\mathbf{S}_{\mathrm{in}} \otimes \mathbf{S}_{\mathrm{out}}\bigr)^{-1} \mathrm{vec}(\mathbf{V})
-= \mathrm{vec}\bigl(\mathbf{S}_{\mathrm{out}}^{-1}\, \mathbf{V}\, \mathbf{S}_{\mathrm{in}}^{-1}\bigr).
+= \mathrm{vec}\bigl(\mathbf{S}_{\mathrm{out}}^{-1}\\, \mathbf{V}\\, \mathbf{S}_{\mathrm{in}}^{-1}\bigr).
 $$
 
 <p align="right">(35.5.9)</p>
@@ -1039,10 +1039,10 @@ $$
 <a id="eq_mdl-opt-kronecker" name="eq_mdl-opt-kronecker"></a>
 
 To verify this identity, write column $j$ of the product
-$\mathbf{D}\mathbf{V}\mathbf{B}$ as $\sum_k b_{kj}\, \mathbf{D}\mathbf{v}_k$,
+$\mathbf{D}\mathbf{V}\mathbf{B}$ as $\sum_k b_{kj}\\, \mathbf{D}\mathbf{v}_k$,
 where $\mathbf{v}_k$ is column $k$ of $\mathbf{V}$. Stacking these columns
-produces the block product $(\mathbf{B}^\top \otimes \mathbf{D})\,\mathrm{vec}(\mathbf{V})$,
-so $\mathrm{vec}(\mathbf{D}\mathbf{V}\mathbf{B}) = (\mathbf{B}^\top \otimes \mathbf{D})\,\mathrm{vec}(\mathbf{V})$.
+produces the block product $(\mathbf{B}^\top \otimes \mathbf{D})\\,\mathrm{vec}(\mathbf{V})$,
+so $\mathrm{vec}(\mathbf{D}\mathbf{V}\mathbf{B}) = (\mathbf{B}^\top \otimes \mathbf{D})\\,\mathrm{vec}(\mathbf{V})$.
 Using $(\mathbf{B} \otimes \mathbf{D})^{-1} = \mathbf{B}^{-1} \otimes \mathbf{D}^{-1}$
 together with the symmetry of the factors, setting
 $\mathbf{B} = \mathbf{S}_{\mathrm{in}}^{-1}$ and
@@ -1069,7 +1069,7 @@ operations to roughly $1.4 \times 10^{11}$.
 The Kronecker identity leaves two choices open: which matrices to factor,
 and what exponent to apply to them. Modern structured optimizers share the
 two-sided preconditioning form
-$\mathbf{G} \mapsto \mathbf{P}_{\mathrm{l}}^{-a}\mathbf{G}\,\mathbf{P}_{\mathrm{r}}^{-a}$
+$\mathbf{G} \mapsto \mathbf{P}_{\mathrm{l}}^{-a}\mathbf{G}\\,\mathbf{P}_{\mathrm{r}}^{-a}$
 applied to a layer's gradient matrix $\mathbf{G}$ (bold, distinguishing it
 from the scalar gradient bound $G$ of the regret analysis). Together, they
 form a natural progression from Adam's diagonal scaling to matrix-level
@@ -1096,8 +1096,8 @@ $\mathbf{G} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ (assumed square
 and invertible),
 
 $$
-\bigl(\mathbf{G}\mathbf{G}^\top\bigr)^{-1/4}\, \mathbf{G}\, \bigl(\mathbf{G}^\top\mathbf{G}\bigr)^{-1/4}
-= \mathbf{U}\boldsymbol{\Sigma}^{-1/2}\, \boldsymbol{\Sigma}\, \boldsymbol{\Sigma}^{-1/2}\mathbf{V}^\top
+\bigl(\mathbf{G}\mathbf{G}^\top\bigr)^{-1/4}\\, \mathbf{G}\\, \bigl(\mathbf{G}^\top\mathbf{G}\bigr)^{-1/4}
+= \mathbf{U}\boldsymbol{\Sigma}^{-1/2}\\, \boldsymbol{\Sigma}\\, \boldsymbol{\Sigma}^{-1/2}\mathbf{V}^\top
 = \mathbf{U}\mathbf{V}^\top ,
 $$
 
@@ -1159,12 +1159,12 @@ equalizing the singular directions of a layer's update.
    [Preconditioned descent directions](32_chapter_mdl-optimization-01-notation.md#ex_mdl-gradient-based-optimization-show-that-is-de)b of
    [Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization) showed that the steepest
    descent direction under the norm
-   $\|\mathbf{d}\|_{\mathbf{P}} = \sqrt{\mathbf{d}^\top \mathbf{P} \mathbf{d}}$
+   $\\|\mathbf{d}\\|_{\mathbf{P}} = \sqrt{\mathbf{d}^\top \mathbf{P} \mathbf{d}}$
    is proportional to $-\mathbf{P}^{-1}\nabla f$.
     1. Set $\mathbf{P}_t = \mathrm{diag}\bigl(\sqrt{\mathbf{s}_t}\bigr) + \epsilon \mathbf{I}$
        with $\mathbf{s}_t = \sum_{\tau \le t} \mathbf{g}_\tau^2$ and
        recover [Eq. 35.5.1](#eq_mdl-opt-adagrad).
-    1. Replace the objective $f$ by $cf$ for a constant $c > 0$ and set
+    1. Replace the objective $f$ by $cf$ for a constant $c \gt  0$ and set
        $\epsilon = 0$. How does the AdaGrad update change? How would it
        change if $\mathbf{P}_t$ were built from $\mathbf{s}_t$ instead of
        $\sqrt{\mathbf{s}_t}$? Compare both with gradient descent and with
@@ -1177,7 +1177,7 @@ equalizing the singular directions of a layer's update.
 1. <a id="ex_mdl-adaptive-stochastic-methods-concentrated-gradients" name="ex_mdl-adaptive-stochastic-methods-concentrated-gradients"></a>**Concentrated gradients and AdaGrad's bound.** Up to constant factors,
    projected online gradient descent with a tuned global step has regret
    $D_2 G \sqrt{T}$ on a convex set of Euclidean diameter $D_2$ when
-   $\|\mathbf{g}_t\| \le G$
+   $\\|\mathbf{g}_t\\| \le G$
    (Exercise [Regret of online gradient descent](#ex_mdl-adaptive-stochastic-methods-regret-ogd)).
    Diagonal AdaGrad has regret
    $D_\infty \sum_{i=1}^{d} \sqrt{\sum_{t=1}^{T} g_{t,i}^2}$, where
@@ -1190,7 +1190,7 @@ equalizing the singular directions of a layer's update.
        root with Jensen's inequality, and show that the ratio of the AdaGrad
        bound to the gradient-descent bound is at most $\sum_i \sqrt{p_i}/\sqrt{d}$.
     1. Evaluate the ratio for uniform $p_i$ and for Zipf frequencies
-       $p_i \propto i^{-\alpha}$ with $d = 10^4$ and $\alpha \in \{1, 2, 3\}$.
+       $p_i \propto i^{-\alpha}$ with $d = 10^4$ and $\alpha \in \\{1, 2, 3\\}$.
     1. Word frequencies in natural text follow Zipf's law with
        $\alpha \approx 1$, and your ratio there is about $0.63$. How much of
        the factor $\sqrt{d}$ of [Per-Coordinate Step Sizes](#subsec_mdl-per-coordinate) does a
@@ -1210,8 +1210,8 @@ equalizing the singular directions of a layer's update.
        $\tilde{v}_t = \max(\tilde{v}_{t-1}, v_t)$. Show that its effective
        step $\eta_t/\sqrt{\tilde{v}_t}$ is nonincreasing in $t$ whenever
        $\eta_t$ is. Compute its three displacements in the periodic regime
-       and show that the net displacement is $-0.51\,\eta$.
-    1. The proposition needs $\eta < \sqrt{1 - \beta_2}$ for the steps
+       and show that the net displacement is $-0.51\\,\eta$.
+    1. The proposition needs $\eta \lt  \sqrt{1 - \beta_2}$ for the steps
        $\eta_t = \eta/\sqrt{t}$. Show where this is used: starting a period
        at $x = 1$, use $v \ge (1-\beta_2)C^2$ after the $+C$ gradient to show
        that the first step of the period lands in $(0, 1)$, so that the
@@ -1222,18 +1222,18 @@ equalizing the singular directions of a layer's update.
    $\mathbf{x}_{t+1} = \Pi_{\mathcal{C}}(\mathbf{x}_t - \eta_t \mathbf{g}_t)$
    with $\mathbf{g}_t = \nabla f_t(\mathbf{x}_t)$, where $\Pi_{\mathcal{C}}$
    is the Euclidean projection onto a closed convex set $\mathcal{C}$ of
-   diameter $D$, $\|\mathbf{g}_t\| \le G$, and the steps $\eta_t$ are
+   diameter $D$, $\\|\mathbf{g}_t\\| \le G$, and the steps $\eta_t$ are
    nonincreasing (Zinkevich, 2003).
     1. Prove that the regret satisfies
 
-       $$\sum_{t=1}^{T} f_t(\mathbf{x}_t) - \min_{\mathbf{x} \in \mathcal{C}} \sum_{t=1}^{T} f_t(\mathbf{x}) \;\le\; \frac{D^2}{2\eta_T} + \frac{G^2}{2} \sum_{t=1}^{T} \eta_t.$$
+       $$\sum_{t=1}^{T} f_t(\mathbf{x}_t) - \min_{\mathbf{x} \in \mathcal{C}} \sum_{t=1}^{T} f_t(\mathbf{x}) \\;\le\\; \frac{D^2}{2\eta_T} + \frac{G^2}{2} \sum_{t=1}^{T} \eta_t.$$
 
        Start from $f_t(\mathbf{x}_t) - f_t(\mathbf{x}) \le \mathbf{g}_t^\top(\mathbf{x}_t - \mathbf{x})$
        and use that the projection does not increase distances to points
        of $\mathcal{C}$.
     1. Show that $\eta_t = D/(G\sqrt{t})$ gives regret at most
        $\tfrac32 DG\sqrt{T}$, and that for $\eta_t = c/t$ the bound grows
-       linearly in $T$ for every $c > 0$.
+       linearly in $T$ for every $c \gt  0$.
     1. Combine these two bounds with the decay rates of Exercise
        [AdaGrad from the metric view](#ex_mdl-adaptive-stochastic-methods-adagrad-metric-view)c to
        explain why AdaGrad divides by $\sqrt{\mathbf{s}_t}$ rather than
@@ -1247,7 +1247,7 @@ equalizing the singular directions of a layer's update.
        that their step counts do not depend on $\theta$.
     1. For $\beta_1 = 0$ at $\theta = \pi/4$, print $f$ after $40{,}000$
        steps at each $\eta$ of the table's grid and compare it with the
-       value $250\,\eta^2$ of the text. Which component of Adam supplies
+       value $250\\,\eta^2$ of the text. Which component of Adam supplies
        what survives of its advantage over gradient descent?
     1. Print Adam's effective per-coordinate steps at $\theta = \pi/16$.
        Why does even this small rotation remove most of the step-size ratio
@@ -1269,18 +1269,18 @@ equalizing the singular directions of a layer's update.
 
 1. <a id="ex_mdl-adaptive-stochastic-methods-adamw-linf" name="ex_mdl-adaptive-stochastic-methods-adamw-linf"></a>[extended] **AdamW's implicit $\ell_\infty$ constraint.** ●● The
    proposition of [Decoupled Weight Decay](#subsec_mdl-decoupled-weight-decay) found that the
-   fixed points of AdamW lie in the box $|w_i| < 1/\lambda$ and, as
+   fixed points of AdamW lie in the box $|w_i| \lt  1/\lambda$ and, as
    $\epsilon \to 0$, on its boundary wherever the gradient does not vanish.
    Xie & Li (2024) prove that if full-batch AdamW with
    $\beta_1 \le \beta_2$ and a nonincreasing step schedule with divergent
    sum converges, its limit is a KKT point of
    $\min_{\mathbf{w}} \ell(\mathbf{w})$ subject to
-   $\|\mathbf{w}\|_\infty \le 1/\lambda$.
+   $\\|\mathbf{w}\\|_\infty \le 1/\lambda$.
     1. A feasible $\mathbf{w}$ is a KKT point of this problem
        ([Section 35.6](32_chapter_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality) derives the
        conditions in general) when every
        coordinate satisfies $\partial_i \ell(\mathbf{w}) = 0$ if
-       $|w_i| < 1/\lambda$ and $w_i\, \partial_i \ell(\mathbf{w}) \le 0$ if
+       $|w_i| \lt  1/\lambda$ and $w_i\\, \partial_i \ell(\mathbf{w}) \le 0$ if
        $|w_i| = 1/\lambda$. Show that at such a
        point no feasible direction decreases $\ell$ to first order.
     1. Set $\epsilon = 0$, the setting of the theorem, in the AdamW
@@ -1294,11 +1294,11 @@ equalizing the singular directions of a layer's update.
        so that the unregularized loss has no finite minimizer. Run
        full-batch AdamW with $\epsilon = 10^{-16}$ for $5 \times 10^4$
        steps, with $\eta$ decaying from $10^{-2}$ to $0$ by a cosine
-       schedule, for $\lambda \in \{0.05, 0.1, 0.2\}$. Compare the result
+       schedule, for $\lambda \in \\{0.05, 0.1, 0.2\\}$. Compare the result
        with the solution of the box-constrained problem computed by
        projected gradient descent, which here clips every coordinate to
        $[-1/\lambda, 1/\lambda]$ after each gradient step, and with Adam on
-       $\ell + \tfrac{\lambda}{2}\|\mathbf{w}\|^2$.
+       $\ell + \tfrac{\lambda}{2}\\|\mathbf{w}\\|^2$.
     1. Repeat the AdamW runs with minibatch gradients of size $10$ and $50$.
        Where does the iterate end up relative to the box, and why?
     1. What does $\lambda$ control in AdamW according to these results, and
@@ -1307,7 +1307,7 @@ equalizing the singular directions of a layer's update.
 
 1. **The Kronecker identity and its cost.** Use column stacking for
    $\mathrm{vec}$.
-    1. Prove $\mathrm{vec}(\mathbf{D}\mathbf{V}\mathbf{B}) = (\mathbf{B}^\top \otimes \mathbf{D})\,\mathrm{vec}(\mathbf{V})$
+    1. Prove $\mathrm{vec}(\mathbf{D}\mathbf{V}\mathbf{B}) = (\mathbf{B}^\top \otimes \mathbf{D})\\,\mathrm{vec}(\mathbf{V})$
        by writing out column $j$ of the product, and prove
        $(\mathbf{B} \otimes \mathbf{D})(\mathbf{B}' \otimes \mathbf{D}') = (\mathbf{B}\mathbf{B}') \otimes (\mathbf{D}\mathbf{D}')$.
     1. Deduce [Eq. 35.5.9](#eq_mdl-opt-kronecker) for symmetric invertible
@@ -1321,7 +1321,7 @@ equalizing the singular directions of a layer's update.
     1. For a single gradient $\mathbf{G} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$,
        set $\mathbf{P}_{\mathrm{l}} = \mathbf{G}\mathbf{G}^\top$ and
        $\mathbf{P}_{\mathrm{r}} = \mathbf{G}^\top\mathbf{G}$. Show that the
-       Shampoo step $\mathbf{P}_{\mathrm{l}}^{-1/4}\mathbf{G}\,\mathbf{P}_{\mathrm{r}}^{-1/4}$
+       Shampoo step $\mathbf{P}_{\mathrm{l}}^{-1/4}\mathbf{G}\\,\mathbf{P}_{\mathrm{r}}^{-1/4}$
        equals $\mathbf{U}\mathbf{V}^\top$. What must the inverse fourth root
        mean when $\mathbf{G}$ is not square, and which singular vectors does
        the result keep?

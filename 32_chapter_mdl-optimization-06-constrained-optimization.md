@@ -19,11 +19,11 @@ Gradient clipping offers the simplest concrete example. Suppose we want to clip
 the vector $\mathbf{y} = (3, 4)$ so that its norm is at most $1$. Rescaling it
 to unit length returns $(0.6, 0.8)$, which is the point of the unit disk
 closest to $\mathbf{y}$. In other words, $(0.6, 0.8)$ minimizes the squared
-distance $f(\mathbf{x}) = \tfrac12\|\mathbf{x} - \mathbf{y}\|^2$ over the disk
-$\|\mathbf{x}\| \le 1$, reaching the optimal value $f = 8$. Yet the gradient
+distance $f(\mathbf{x}) = \tfrac12\\|\mathbf{x} - \mathbf{y}\\|^2$ over the disk
+$\\|\mathbf{x}\\| \le 1$, reaching the optimal value $f = 8$. Yet the gradient
 there is $(-2.4, -3.2)$, nowhere near zero. What makes $(0.6, 0.8)$ optimal is
 that no *allowed* direction lowers $f$: every move that keeps
-$\|\mathbf{x}\| \le 1$ either increases $f$ or leaves it unchanged to first
+$\\|\mathbf{x}\\| \le 1$ either increases $f$ or leaves it unchanged to first
 order. To handle problems like this, we need both a replacement for the
 zero-gradient condition and a replacement for plain gradient descent, which on
 its own would step right out of the feasible set.
@@ -32,7 +32,7 @@ The replacement for "the gradient is zero" introduces one scalar per
 constraint, called its *multiplier*, which measures how hard the optimum
 presses against that constraint. At $(0.6, 0.8)$ the boundary pushes back with
 strength $4$ along the outward normal, so that
-$(-2.4, -3.2) + 4\,(0.6, 0.8) = \mathbf{0}$. Multipliers give us the
+$(-2.4, -3.2) + 4\\,(0.6, 0.8) = \mathbf{0}$. Multipliers give us the
 first-order optimality conditions: Lagrange's condition for equality
 constraints, and the Karush--Kuhn--Tucker (KKT) conditions for inequalities.
 Meanwhile, the projection that mapped $(3, 4)$ to $(0.6, 0.8)$ suggests a
@@ -65,20 +65,20 @@ from d2l import torch as d2l
 
 Equality constraints are simpler than inequalities, so let us start by
 replacing the solid disk of the clipping example with its boundary: minimize
-$f(\mathbf{x}) = \tfrac12\|\mathbf{x} - \mathbf{y}\|^2$ with
+$f(\mathbf{x}) = \tfrac12\\|\mathbf{x} - \mathbf{y}\\|^2$ with
 $\mathbf{y} = (3, 4)$ over the unit circle, written as
-$h(\mathbf{x}) = \tfrac12(\|\mathbf{x}\|^2 - 1) = 0$. More generally, we want
+$h(\mathbf{x}) = \tfrac12(\\|\mathbf{x}\\|^2 - 1) = 0$. More generally, we want
 to minimize a differentiable objective $f : \mathbb{R}^n \to \mathbb{R}$
 subject to a single equality constraint,
 
 $$
-\min_{\mathbf{x}}\; f(\mathbf{x}) \quad \textrm{subject to} \quad h(\mathbf{x}) = 0.
+\min_{\mathbf{x}}\\; f(\mathbf{x}) \quad \textrm{subject to} \quad h(\mathbf{x}) = 0.
 $$
 
 Because the feasible set is a surface (a curve in two dimensions) rather than a
 full-dimensional region, every feasible move must stay on that surface.
 
-[Figure: Minimizing $f=\tfrac12\|\mathbf{x}-\mathbf{y}\|^2$ with…](#fig_mdl-opt-lagrange-tangency) illustrates the geometric signature of
+[Figure: Minimizing $f=\tfrac12\\|\mathbf{x}-\mathbf{y}\\|^2$ with…](#fig_mdl-opt-lagrange-tangency) illustrates the geometric signature of
 an optimum. Suppose we stand at a feasible point where a level set of $f$
 *crosses* the circle. Then $\nabla f$ has a nonzero component along the circle,
 so sliding along the circle opposite that component reduces $f$ without leaving
@@ -88,19 +88,19 @@ circle leaves $f$ unchanged to first order. Since tangent curves share parallel
 normal vectors, $\nabla f$ must be a scalar multiple of $\nabla h$ at the
 optimum.
 
-![Minimizing $f=\tfrac12\|\mathbf{x}-\mathbf{y}\|^2$ with $\mathbf{y}=(3,4)$ on the unit circle $h(\mathbf{x})=0$. Where a level set crosses the circle, $\nabla f$ has a component along the constraint, giving a feasible descent direction. At $\mathbf{x}^\star=(0.6,0.8)$ the level set is tangent to the circle and $\nabla f=-4\,\nabla h$. The antipode $(-0.6,-0.8)$ also satisfies the tangency condition, with $\nu=-6$, and is the maximum.](img/mdl-opt-lagrange-tangency.svg)
+![Minimizing $f=\tfrac12\\|\mathbf{x}-\mathbf{y}\\|^2$ with $\mathbf{y}=(3,4)$ on the unit circle $h(\mathbf{x})=0$. Where a level set crosses the circle, $\nabla f$ has a component along the constraint, giving a feasible descent direction. At $\mathbf{x}^\star=(0.6,0.8)$ the level set is tangent to the circle and $\nabla f=-4\\,\nabla h$. The antipode $(-0.6,-0.8)$ also satisfies the tangency condition, with $\nu=-6$, and is the maximum.](img/mdl-opt-lagrange-tangency.svg)
 
 <a id="fig_mdl-opt-lagrange-tangency" name="fig_mdl-opt-lagrange-tangency"></a>
 
 **Proposition (Lagrange condition).** *Let $\mathbf{x}^\star$ be a local
-minimum of $f$ on $\{\mathbf{x} : h(\mathbf{x}) = 0\}$. Assume that $f$ is
+minimum of $f$ on $\\{\mathbf{x} : h(\mathbf{x}) = 0\\}$. Assume that $f$ is
 differentiable at $\mathbf{x}^\star$, that $h$ is continuously differentiable
 near $\mathbf{x}^\star$, and that $\nabla h(\mathbf{x}^\star) \neq \mathbf{0}$.
 Then there exists a unique scalar $\nu^\star$, the **Lagrange multiplier**,
 such that*
 
 $$
-\nabla f(\mathbf{x}^\star) + \nu^\star\,\nabla h(\mathbf{x}^\star) = \mathbf{0}.
+\nabla f(\mathbf{x}^\star) + \nu^\star\\,\nabla h(\mathbf{x}^\star) = \mathbf{0}.
 $$
 
 <p align="right">(35.6.1)</p>
@@ -110,14 +110,14 @@ $$
 In words, the gradient of the objective is balanced by a multiple of the
 constraint's normal vector. This is the same Lagrange condition proved in
 [Constrained Optimization and Lagrange Multipliers](31_chapter_mdl-calculus-02-multivariable-calculus.md#subsec_mdl-lagrange), where the constraint is written as
-$g(\mathbf{x}) = c$ and the condition as $\nabla f = \mu\,\nabla g$. Setting
+$g(\mathbf{x}) = c$ and the condition as $\nabla f = \mu\\,\nabla g$. Setting
 $h = g - c$ and $\nu = -\mu$ reconciles the two forms; we use the plus sign
 here because it matches the sign of the Lagrangian introduced next.
 
-Checking the tangent point $(0.6, 0.8)$ in [Figure: Minimizing $f=\tfrac12\|\mathbf{x}-\mathbf{y}\|^2$ with…](#fig_mdl-opt-lagrange-tangency),
+Checking the tangent point $(0.6, 0.8)$ in [Figure: Minimizing $f=\tfrac12\\|\mathbf{x}-\mathbf{y}\\|^2$ with…](#fig_mdl-opt-lagrange-tangency),
 we have $\nabla f = \mathbf{x} - \mathbf{y} = (-2.4, -3.2)$ and
 $\nabla h = \mathbf{x} = (0.6, 0.8)$. The two vectors are indeed parallel, with
-$\nabla f = -4\,\nabla h$, which gives $\nu^\star = 4$.
+$\nabla f = -4\\,\nabla h$, which gives $\nu^\star = 4$.
 
 The assumption $\nabla h(\mathbf{x}^\star) \neq \mathbf{0}$ is our first
 example of a **constraint qualification**, and it is essential rather than a
@@ -138,7 +138,7 @@ stationarity of a single function of $(\mathbf{x}, \nu)$, called the
 objective:
 
 $$
-\mathcal{L}(\mathbf{x}, \nu) = f(\mathbf{x}) + \nu\, h(\mathbf{x}).
+\mathcal{L}(\mathbf{x}, \nu) = f(\mathbf{x}) + \nu\\, h(\mathbf{x}).
 $$
 
 <p align="right">(35.6.2)</p>
@@ -148,7 +148,7 @@ $$
 Setting all partial derivatives of $\mathcal{L}$ to zero yields
 
 $$
-\nabla_{\mathbf{x}} \mathcal{L} = \nabla f + \nu\, \nabla h = \mathbf{0}
+\nabla_{\mathbf{x}} \mathcal{L} = \nabla f + \nu\\, \nabla h = \mathbf{0}
 \qquad\textrm{and}\qquad
 \frac{\partial \mathcal{L}}{\partial \nu} = h(\mathbf{x}) = 0,
 $$
@@ -161,8 +161,8 @@ Let us solve the unit-circle problem using the Lagrangian. Stationarity with
 respect to $\mathbf{x}$ gives
 $\nabla_{\mathbf{x}}\mathcal{L} = (\mathbf{x} - \mathbf{y}) + \nu\mathbf{x} = \mathbf{0}$,
 so $\mathbf{x} = \mathbf{y}/(1 + \nu)$ must lie on the line through the origin
-and $\mathbf{y}$. Enforcing feasibility, $\|\mathbf{x}\| = 1$, then requires
-$|1 + \nu| = \|\mathbf{y}\| = 5$, which produces two solutions:
+and $\mathbf{y}$. Enforcing feasibility, $\\|\mathbf{x}\\| = 1$, then requires
+$|1 + \nu| = \\|\mathbf{y}\\| = 5$, which produces two solutions:
 
 * $\nu = 4$: $\mathbf{x} = (0.6, 0.8)$, at distance $4$ from $\mathbf{y}$, with $f = 8$;
 * $\nu = -6$: $\mathbf{x} = (-0.6, -0.8)$, at distance $6$ from $\mathbf{y}$, with $f = 18$.
@@ -187,23 +187,23 @@ linear combination of the constraint gradients.
 
 The simplest constrained problem with a linear constraint asks for the point on
 a hyperplane closest to the origin: minimize
-$f(\mathbf{x}) = \tfrac12\|\mathbf{x}\|^2$ subject to
+$f(\mathbf{x}) = \tfrac12\\|\mathbf{x}\\|^2$ subject to
 $h(\mathbf{x}) = \mathbf{a}^\top\mathbf{x} - b = 0$. Setting the gradient of
-$\mathcal{L} = \tfrac12\|\mathbf{x}\|^2 + \nu(\mathbf{a}^\top\mathbf{x} - b)$
+$\mathcal{L} = \tfrac12\\|\mathbf{x}\\|^2 + \nu(\mathbf{a}^\top\mathbf{x} - b)$
 to zero gives $\mathbf{x} + \nu\mathbf{a} = \mathbf{0}$, so the closest point
 must lie along the normal vector $\mathbf{a}$. Substituting
 $\mathbf{x} = -\nu\mathbf{a}$ into the constraint yields
-$-\nu\|\mathbf{a}\|^2 = b$, which fixes $\nu^\star = -b/\|\mathbf{a}\|^2$. The
+$-\nu\\|\mathbf{a}\\|^2 = b$, which fixes $\nu^\star = -b/\\|\mathbf{a}\\|^2$. The
 solution and optimal value are therefore
 
 $$
-\mathbf{x}^\star = \frac{b}{\|\mathbf{a}\|^2}\,\mathbf{a},
+\mathbf{x}^\star = \frac{b}{\\|\mathbf{a}\\|^2}\\,\mathbf{a},
 \qquad
-p^\star = \frac{b^2}{2\,\|\mathbf{a}\|^2}.
+p^\star = \frac{b^2}{2\\,\\|\mathbf{a}\\|^2}.
 $$
 
-Geometrically, the nearest point sits at distance $b/\|\mathbf{a}\|$ along the
-unit normal $\mathbf{a}/\|\mathbf{a}\|$, matching the projection formula of
+Geometrically, the nearest point sits at distance $b/\\|\mathbf{a}\\|$ along the
+unit normal $\mathbf{a}/\\|\mathbf{a}\\|$, matching the projection formula of
 [Section 33.1](30_chapter_mdl-linear-algebra-01-vectors-angles-and-projections.md#sec_mdl-geometry-linear-algebraic-ops).
 
 For $\mathbf{a} = (3, 4)$ and $b = 5$, we land on $(0.6, 0.8)$ once again, this
@@ -225,12 +225,12 @@ a probability at least $0$, or a resource budget not exceeded. We write
 inequality constraints in the standard form
 
 $$
-\min_{\mathbf{x}}\; f(\mathbf{x}) \quad \textrm{subject to} \quad g_i(\mathbf{x}) \le 0,\; i = 1, \ldots, m,
+\min_{\mathbf{x}}\\; f(\mathbf{x}) \quad \textrm{subject to} \quad g_i(\mathbf{x}) \le 0,\\; i = 1, \ldots, m,
 $$
 
 so that each $g_i$ is negative strictly inside its region and zero along its
 boundary. At a solution $\mathbf{x}^\star$, every inequality falls into one
-of two regimes. If $g_i(\mathbf{x}^\star) < 0$, the constraint is
+of two regimes. If $g_i(\mathbf{x}^\star) \lt  0$, the constraint is
 **inactive**: the solution lies strictly inside the region, so locally the
 constraint has no effect. If $g_i(\mathbf{x}^\star) = 0$, the constraint is
 **active**: the solution sits right on the boundary, where the inequality acts
@@ -238,29 +238,29 @@ like an equality.
 
 Gradient clipping illustrates both regimes cleanly. Suppose we project a vector
 $\mathbf{y}$ onto the Euclidean ball of radius $r$ by minimizing
-$f(\mathbf{x}) = \tfrac12\|\mathbf{x} - \mathbf{y}\|^2$ subject to
-$g(\mathbf{x}) = \tfrac12(\|\mathbf{x}\|^2 - r^2) \le 0$. Introducing a
+$f(\mathbf{x}) = \tfrac12\\|\mathbf{x} - \mathbf{y}\\|^2$ subject to
+$g(\mathbf{x}) = \tfrac12(\\|\mathbf{x}\\|^2 - r^2) \le 0$. Introducing a
 multiplier $\lambda$, stationarity of $f + \lambda g$ yields
 $(\mathbf{x} - \mathbf{y}) + \lambda\mathbf{x} = \mathbf{0}$, so
 $\mathbf{x} = \mathbf{y}/(1 + \lambda)$ is always a radial rescaling of
-$\mathbf{y}$. Which regime applies depends on $\|\mathbf{y}\|$:
+$\mathbf{y}$. Which regime applies depends on $\\|\mathbf{y}\\|$:
 
-* If $\|\mathbf{y}\| \le r$, then $\mathbf{y}$ is already feasible and
+* If $\\|\mathbf{y}\\| \le r$, then $\mathbf{y}$ is already feasible and
   minimizes $f$ outright. The constraint is inactive, $\lambda^\star = 0$, and
   $\mathbf{x}^\star = \mathbf{y}$; for example, $\mathbf{y} = (0.3, 0.4)$ with
   $r = 1$ stays untouched.
-* If $\|\mathbf{y}\| > r$, no interior point can be optimal, because any
+* If $\\|\mathbf{y}\\| \gt  r$, no interior point can be optimal, because any
   interior minimum would have to be an unconstrained minimum of $f$, and the
   only unconstrained minimum is the infeasible point $\mathbf{y}$. The
-  constraint must therefore be active, and $\|\mathbf{x}^\star\| = r$ forces
-  $\lambda^\star = \|\mathbf{y}\|/r - 1 > 0$. For $\mathbf{y} = (3, 4)$ and
+  constraint must therefore be active, and $\\|\mathbf{x}^\star\\| = r$ forces
+  $\lambda^\star = \\|\mathbf{y}\\|/r - 1 \gt  0$. For $\mathbf{y} = (3, 4)$ and
   $r = 1$, we get $\lambda^\star = 4$, $\mathbf{x}^\star = (0.6, 0.8)$, and
   $p^\star = \tfrac12 \cdot 4^2 = 8$.
 
 Both cases collapse into a single formula,
 
 $$
-\mathbf{x}^\star = \frac{\mathbf{y}}{\max\left(1,\; \|\mathbf{y}\|/r\right)},
+\mathbf{x}^\star = \frac{\mathbf{y}}{\max\left(1,\\; \\|\mathbf{y}\\|/r\right)},
 $$
 
 which leaves short vectors alone and rescales long ones to norm $r$. Applied to
@@ -288,7 +288,7 @@ the multiplier $\lambda^\star = 4$ giving the ratio of their lengths.
 Notice the geometric meaning of the multiplier's sign. Because $g(\mathbf{x})$
 increases as we leave the ball, its gradient $\nabla g = \mathbf{x}$ points
 outward. Stationarity written as $-\nabla f = \lambda\nabla g$ with
-$\lambda > 0$ says that the downhill direction $-\nabla f$ pulls outward,
+$\lambda \gt  0$ says that the downhill direction $-\nabla f$ pulls outward,
 while the boundary wall pushes back. If $-\nabla f$ pointed inward instead, we
 could step into the interior of the ball to lower $f$, so the point could not
 be optimal. A negative multiplier is therefore ruled out: $\lambda = -6$ would
@@ -302,8 +302,8 @@ Combining inequality and equality constraints gives the general optimization
 problem
 
 $$
-\min_{\mathbf{x}}\; f(\mathbf{x}) \quad \textrm{subject to} \quad
-g_i(\mathbf{x}) \le 0,\; i = 1, \ldots, m, \qquad h_j(\mathbf{x}) = 0,\; j = 1, \ldots, p.
+\min_{\mathbf{x}}\\; f(\mathbf{x}) \quad \textrm{subject to} \quad
+g_i(\mathbf{x}) \le 0,\\; i = 1, \ldots, m, \qquad h_j(\mathbf{x}) = 0,\\; j = 1, \ldots, p.
 $$
 
 <p align="right">(35.6.3)</p>
@@ -315,7 +315,7 @@ inequality multipliers required to be nonnegative:
 
 $$
 \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu})
-= f(\mathbf{x}) + \sum_{i=1}^m \lambda_i\, g_i(\mathbf{x}) + \sum_{j=1}^p \nu_j\, h_j(\mathbf{x}),
+= f(\mathbf{x}) + \sum_{i=1}^m \lambda_i\\, g_i(\mathbf{x}) + \sum_{j=1}^p \nu_j\\, h_j(\mathbf{x}),
 \qquad \lambda_i \ge 0.
 $$
 
@@ -337,7 +337,7 @@ $$
 &\textrm{dual feasibility:}
 && \lambda_i^\star \ge 0, \\
 &\textrm{complementary slackness:}
-&& \lambda_i^\star\, g_i(\mathbf{x}^\star) = 0 \quad \textrm{for every } i.
+&& \lambda_i^\star\\, g_i(\mathbf{x}^\star) = 0 \quad \textrm{for every } i.
 \end{aligned}
 $$
 
@@ -350,7 +350,7 @@ gradients, satisfaction of the constraints themselves, and the one-way sign
 restriction on inequality multipliers. The fourth, **complementary slackness**,
 states that for each $i$ at least one of $\lambda_i^\star$ and
 $g_i(\mathbf{x}^\star)$ must vanish. Consequently, every inactive constraint
-($g_i(\mathbf{x}^\star) < 0$) automatically gets $\lambda_i^\star = 0$ and
+($g_i(\mathbf{x}^\star) \lt  0$) automatically gets $\lambda_i^\star = 0$ and
 drops out of the stationarity equation. Keep in mind a subtle asymmetry: a
 positive multiplier guarantees that a constraint is active, but an active
 constraint can still have $\lambda_i^\star = 0$ if it happens to touch
@@ -364,7 +364,7 @@ must be a nonnegative linear combination of the outward normals of the active
 constraints. Equivalently, $-\nabla f$ lies inside the cone spanned by those
 outward normals (the *normal cone*), while inactive constraints contribute nothing.
 
-![Geometry of the KKT conditions on a feasible region defined by two inequality constraints. In (a), one constraint is active at $\mathbf{x}^\star$ and the other is inactive: $-\nabla f$ aligns with the active outward normal with $\lambda_1 > 0$, while $\lambda_2 = 0$. In (b), both constraints are active at a corner, so $-\nabla f$ must lie in the shaded normal cone spanned by both outward normals. Orange arcs show level sets of $f$ around its unconstrained minimizer (+).](img/mdl-opt-kkt-active-set.svg)
+![Geometry of the KKT conditions on a feasible region defined by two inequality constraints. In (a), one constraint is active at $\mathbf{x}^\star$ and the other is inactive: $-\nabla f$ aligns with the active outward normal with $\lambda_1 \gt  0$, while $\lambda_2 = 0$. In (b), both constraints are active at a corner, so $-\nabla f$ must lie in the shaded normal cone spanned by both outward normals. Orange arcs show level sets of $f$ around its unconstrained minimizer (+).](img/mdl-opt-kkt-active-set.svg)
 
 <a id="fig_mdl-opt-kkt-active-set" name="fig_mdl-opt-kkt-active-set"></a>
 
@@ -389,7 +389,7 @@ common general condition is the *linear independence constraint qualification*
 [Eq. 35.6.3](#eq_mdl-opt-standard-problem) with $f$, $g_i$, and $h_j$ continuously
 differentiable. If the gradients of all active inequality constraints together
 with the gradients of all equality constraints,
-$\{\nabla g_i(\mathbf{x}^\star) : g_i(\mathbf{x}^\star) = 0\} \cup \{\nabla h_j(\mathbf{x}^\star) : j = 1, \ldots, p\}$,
+$\\{\nabla g_i(\mathbf{x}^\star) : g_i(\mathbf{x}^\star) = 0\\} \cup \\{\nabla h_j(\mathbf{x}^\star) : j = 1, \ldots, p\\}$,
 are linearly independent, then multipliers satisfying [Eq. 35.6.5](#eq_mdl-opt-kkt)
 are guaranteed to exist (Nocedal & Wright (2006), chapter 12). LICQ
 directly generalizes $\nabla h(\mathbf{x}^\star) \neq \mathbf{0}$, and
@@ -405,7 +405,7 @@ $\bar{\mathbf{x}}$ such that
 
 $$
 \begin{aligned}
-g_i(\bar{\mathbf{x}}) &< 0 \quad\textrm{for every } g_i \textrm{ that is not affine}, \\
+g_i(\bar{\mathbf{x}}) &\lt  0 \quad\textrm{for every } g_i \textrm{ that is not affine}, \\
 g_i(\bar{\mathbf{x}}) &\le 0 \quad\textrm{for every affine } g_i, \\
 h_j(\bar{\mathbf{x}}) &= 0 \quad\textrm{for every } j.
 \end{aligned}
@@ -421,7 +421,7 @@ feasibility already satisfies Slater's condition. (When $f$ or some $g_i$ is
 defined only on a subset of $\mathbb{R}^n$, which will not occur here,
 $\bar{\mathbf{x}}$ must also lie in the relative interior of that domain.) For
 the Euclidean ball, $\bar{\mathbf{x}} = \mathbf{0}$ immediately works because
-$g(\mathbf{0}) = -r^2/2 < 0$. Whenever Slater's condition holds for a convex
+$g(\mathbf{0}) = -r^2/2 \lt  0$. Whenever Slater's condition holds for a convex
 problem with differentiable $f$ and $g_i$, every minimum is a KKT point
 (Boyd & Vandenberghe, 2004). The deeper reason is strong duality, which
 [Strong Duality](32_chapter_mdl-optimization-07-duality.md#subsec_mdl-strong-duality) derives from the very same condition.
@@ -446,8 +446,8 @@ feasible $\mathbf{x}$. Since $\lambda_i^\star \ge 0$, $g_i(\mathbf{x}) \le 0$,
 and $h_j(\mathbf{x}) = 0$, we have
 
 $$
-f(\mathbf{x}) \;\ge\; f(\mathbf{x}) + \sum_i \lambda_i^\star g_i(\mathbf{x}) + \sum_j \nu_j^\star h_j(\mathbf{x})
-= \varphi(\mathbf{x}) \;\ge\; \varphi(\mathbf{x}^\star)
+f(\mathbf{x}) \\;\ge\\; f(\mathbf{x}) + \sum_i \lambda_i^\star g_i(\mathbf{x}) + \sum_j \nu_j^\star h_j(\mathbf{x})
+= \varphi(\mathbf{x}) \\;\ge\\; \varphi(\mathbf{x}^\star)
 = f(\mathbf{x}^\star),
 $$
 
@@ -480,7 +480,7 @@ For a nonempty closed convex set $C \subseteq \mathbb{R}^n$, the
 closest to $\mathbf{y}$,
 
 $$
-\Pi_C(\mathbf{y}) = \mathop{\mathrm{argmin}}_{\mathbf{x} \in C}\; \tfrac12 \|\mathbf{x} - \mathbf{y}\|^2.
+\Pi_C(\mathbf{y}) = \mathop{\mathrm{argmin}}_{\mathbf{x} \in C}\\; \tfrac12 \\|\mathbf{x} - \mathbf{y}\\|^2.
 $$
 
 Why does a unique minimizer always exist? Because we can intersect $C$ with a
@@ -491,18 +491,18 @@ out ties, making $\Pi_C$ a well-defined map.
 
 We have already computed two projections in closed form: onto a hyperplane (the
 closest-point problem) and onto a ball (the clipping formula). Projection onto
-a half-space $\{\mathbf{x} : \mathbf{a}^\top\mathbf{x} \ge b\}$ follows
+a half-space $\\{\mathbf{x} : \mathbf{a}^\top\mathbf{x} \ge b\\}$ follows
 immediately from the hyperplane formula. If $\mathbf{y}$ already satisfies the
 inequality, we leave it alone; if it violates it, we move straight along
 $\mathbf{a}$ onto the boundary hyperplane:
 
 $$
-\Pi(\mathbf{y}) = \mathbf{y} + \frac{\max(0,\; b - \mathbf{a}^\top\mathbf{y})}{\|\mathbf{a}\|^2}\,\mathbf{a}.
+\Pi(\mathbf{y}) = \mathbf{y} + \frac{\max(0,\\; b - \mathbf{a}^\top\mathbf{y})}{\\|\mathbf{a}\\|^2}\\,\mathbf{a}.
 $$
 
 Projections onto closed convex sets obey a remarkably clean geometric
 characterization. Let $\hat{\mathbf{x}} = \Pi_C(\mathbf{y})$ be the minimizer
-of $\tfrac12\|\mathbf{x} - \mathbf{y}\|^2$ over $C$. For any other point
+of $\tfrac12\\|\mathbf{x} - \mathbf{y}\\|^2$ over $C$. For any other point
 $\mathbf{x} \in C$, convexity guarantees that the entire line segment from
 $\hat{\mathbf{x}}$ to $\mathbf{x}$ stays inside $C$. Moving from
 $\hat{\mathbf{x}}$ toward $\mathbf{x}$ therefore cannot decrease the objective
@@ -512,7 +512,7 @@ Flipping the sign gives the **obtuse-angle inequality** (or variational
 inequality):
 
 $$
-\left(\mathbf{y} - \Pi_C(\mathbf{y})\right)^\top \left(\mathbf{x} - \Pi_C(\mathbf{y})\right) \;\le\; 0
+\left(\mathbf{y} - \Pi_C(\mathbf{y})\right)^\top \left(\mathbf{x} - \Pi_C(\mathbf{y})\right) \\;\le\\; 0
 \qquad \textrm{for all } \mathbf{x} \in C.
 $$
 
@@ -527,28 +527,28 @@ point $\mathbf{x} \in C$ ([Figure: (a) The residual $\mathbf{y}-\Pi_C(\mathbf{y}
 $\mathbf{y} - \Pi_C(\mathbf{y})$ is a *supporting hyperplane* of $C$, keeping
 the entire set $C$ on its far side.
 
-![(a) The residual $\mathbf{y}-\Pi_C(\mathbf{y})$ makes an angle of at least $90^\circ$ with every direction into $C$, so $C$ lies entirely on the far side of the supporting line through $\Pi_C(\mathbf{y})$. (b) Projection onto a closed convex set never increases distances: $\|\mathbf{u}-\mathbf{v}\|\le\|\mathbf{x}-\mathbf{x}'\|$.](img/mdl-opt-projection-inequality.svg)
+![(a) The residual $\mathbf{y}-\Pi_C(\mathbf{y})$ makes an angle of at least $90^\circ$ with every direction into $C$, so $C$ lies entirely on the far side of the supporting line through $\Pi_C(\mathbf{y})$. (b) Projection onto a closed convex set never increases distances: $\\|\mathbf{u}-\mathbf{v}\\|\le\\|\mathbf{x}-\mathbf{x}'\\|$.](img/mdl-opt-projection-inequality.svg)
 
 <a id="fig_mdl-opt-projection-inequality" name="fig_mdl-opt-projection-inequality"></a>
 
 Let us check this inequality on our running example. For $\mathbf{y} = (3, 4)$
 projected onto the unit disk, the residual is
-$(2.4, 3.2) = 4\,(0.6, 0.8)$—once again, the multiplier times the outward
-normal. For any $\mathbf{x}$ with $\|\mathbf{x}\| \le 1$,
+$(2.4, 3.2) = 4\\,(0.6, 0.8)$—once again, the multiplier times the outward
+normal. For any $\mathbf{x}$ with $\\|\mathbf{x}\\| \le 1$,
 
 $$
-(2.4, 3.2)^\top\bigl(\mathbf{x} - (0.6, 0.8)\bigr) = 4\,(0.6x_1 + 0.8x_2) - 4 \;\le\; 4\,\|\mathbf{x}\| - 4 \;\le\; 0,
+(2.4, 3.2)^\top\bigl(\mathbf{x} - (0.6, 0.8)\bigr) = 4\\,(0.6x_1 + 0.8x_2) - 4 \\;\le\\; 4\\,\\|\mathbf{x}\\| - 4 \\;\le\\; 0,
 $$
 
 where the first inequality uses Cauchy--Schwarz,
-$\mathbf{u}^\top\mathbf{v} \le \|\mathbf{u}\|\,\|\mathbf{v}\|$. The supporting
+$\mathbf{u}^\top\mathbf{v} \le \\|\mathbf{u}\\|\\,\\|\mathbf{v}\\|$. The supporting
 line here is $3x_1 + 4x_2 = 5$, the very hyperplane from our closest-point
 example.
 
 Just as importantly, the obtuse-angle inequality is also *sufficient*. Suppose
 some point $\hat{\mathbf{x}} \in C$ satisfies
 [Eq. 35.6.7](#eq_mdl-opt-proj-variational), and write
-$\varphi(\mathbf{x}) = \tfrac12\|\mathbf{x} - \mathbf{y}\|^2$, whose gradient
+$\varphi(\mathbf{x}) = \tfrac12\\|\mathbf{x} - \mathbf{y}\\|^2$, whose gradient
 at $\hat{\mathbf{x}}$ is $\hat{\mathbf{x}} - \mathbf{y}$. Because a convex
 differentiable function always lies above its tangent planes
 ([Section 35.3](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#sec_mdl-convexity)), we have
@@ -564,7 +564,7 @@ beginning with the fact that projections never stretch distances.
 set $C$ and all $\mathbf{x}, \mathbf{y} \in \mathbb{R}^n$,*
 
 $$
-\|\Pi_C(\mathbf{x}) - \Pi_C(\mathbf{y})\| \;\le\; \|\mathbf{x} - \mathbf{y}\|.
+\\|\Pi_C(\mathbf{x}) - \Pi_C(\mathbf{y})\\| \\;\le\\; \\|\mathbf{x} - \mathbf{y}\\|.
 $$
 
 **Proof.** Set $\mathbf{u} = \Pi_C(\mathbf{x})$ and $\mathbf{v} = \Pi_C(\mathbf{y})$.
@@ -582,18 +582,18 @@ $(\mathbf{x} - \mathbf{y} - (\mathbf{u} - \mathbf{v}))^\top(\mathbf{v} - \mathbf
 which rearranges to
 
 $$
-\|\mathbf{u} - \mathbf{v}\|^2 \;\le\; (\mathbf{x} - \mathbf{y})^\top (\mathbf{u} - \mathbf{v})
-\;\le\; \|\mathbf{x} - \mathbf{y}\|\, \|\mathbf{u} - \mathbf{v}\|
+\\|\mathbf{u} - \mathbf{v}\\|^2 \\;\le\\; (\mathbf{x} - \mathbf{y})^\top (\mathbf{u} - \mathbf{v})
+\\;\le\\; \\|\mathbf{x} - \mathbf{y}\\|\\, \\|\mathbf{u} - \mathbf{v}\\|
 $$
 
-by Cauchy--Schwarz. Dividing by $\|\mathbf{u} - \mathbf{v}\|$ finishes the
-proof (and when $\|\mathbf{u} - \mathbf{v}\| = 0$ the claim is trivial).
+by Cauchy--Schwarz. Dividing by $\\|\mathbf{u} - \mathbf{v}\\|$ finishes the
+proof (and when $\\|\mathbf{u} - \mathbf{v}\\| = 0$ the claim is trivial).
 $\blacksquare$
 
 Panel (b) of [Figure: (a) The residual $\mathbf{y}-\Pi_C(\mathbf{y})$ makes an angle of at…](#fig_mdl-opt-projection-inequality) depicts this visually:
 two points outside the disk are always at least as far apart as their
 projections. Convexity of $C$ is essential here. Take the nonconvex two-point
-set $C = \{-1, 1\}$: then $y = 0.01$ projects to $1$ while $y = -0.01$ projects
+set $C = \\{-1, 1\\}$: then $y = 0.01$ projects to $1$ while $y = -0.01$ projects
 to $-1$, turning an input gap of $0.02$ into an output gap of $2$—and at
 $y = 0$ the projection is not even unique. Projecting onto a nonconvex set can
 be both discontinuous and multivalued.
@@ -604,7 +604,7 @@ be both discontinuous and multivalued.
 by projecting after every gradient step:
 
 $$
-\mathbf{x}_{k+1} = \Pi_C\left(\mathbf{x}_k - \eta\, \nabla f(\mathbf{x}_k)\right).
+\mathbf{x}_{k+1} = \Pi_C\left(\mathbf{x}_k - \eta\\, \nabla f(\mathbf{x}_k)\right).
 $$
 
 <p align="right">(35.6.8)</p>
@@ -613,15 +613,15 @@ $$
 
 Every iterate stays feasible by construction. Better yet, the fixed points of
 PGD are precisely the constrained stationary points. For any differentiable
-$f$, closed convex $C$, and step size $\eta > 0$, the fixed-point equation
+$f$, closed convex $C$, and step size $\eta \gt  0$, the fixed-point equation
 $\mathbf{x}^\star = \Pi_C(\mathbf{x}^\star - \eta \nabla f(\mathbf{x}^\star))$
 holds if and only if $\mathbf{x}^\star \in C$ satisfies the obtuse-angle
 inequality [Eq. 35.6.7](#eq_mdl-opt-proj-variational) with
 $\mathbf{y} = \mathbf{x}^\star - \eta\nabla f(\mathbf{x}^\star)$. Cancelling
-$\mathbf{x}^\star$ and dividing by $\eta > 0$ turns that inequality into
+$\mathbf{x}^\star$ and dividing by $\eta \gt  0$ turns that inequality into
 
 $$
-\nabla f(\mathbf{x}^\star)^\top (\mathbf{x} - \mathbf{x}^\star) \;\ge\; 0
+\nabla f(\mathbf{x}^\star)^\top (\mathbf{x} - \mathbf{x}^\star) \\;\ge\\; 0
 \qquad \textrm{for all } \mathbf{x} \in C.
 $$
 
@@ -630,7 +630,7 @@ general constrained first-order condition, reducing to
 $\nabla f(\mathbf{x}^\star) = \mathbf{0}$ when $C = \mathbb{R}^n$. When $f$ is
 convex, the tangent-plane inequality immediately makes this condition
 sufficient for a global minimum; when $f$ is nonconvex, it certifies
-stationarity. And when $C = \{\mathbf{x} : g_i(\mathbf{x}) \le 0\}$ for
+stationarity. And when $C = \\{\mathbf{x} : g_i(\mathbf{x}) \le 0\\}$ for
 differentiable convex $g_i$ satisfying Slater's condition, it is equivalent to
 the KKT conditions.
 
@@ -640,12 +640,12 @@ nonexpansiveness gives a three-line proof.
 **Proposition (PGD contracts at least as fast as GD).** *Let $C$ be nonempty,
 closed, and convex, let $f$ be twice continuously differentiable with
 $\mu\mathbf{I} \preceq \nabla^2 f \preceq L\mathbf{I}$ for some
-$0 < \mu \le L$, let $\mathbf{x}^\star$ be the minimizer of $f$ over $C$, and
-let $\eta > 0$. Then the iterates of [Eq. 35.6.8](#eq_mdl-opt-pgd) satisfy*
+$0 \lt  \mu \le L$, let $\mathbf{x}^\star$ be the minimizer of $f$ over $C$, and
+let $\eta \gt  0$. Then the iterates of [Eq. 35.6.8](#eq_mdl-opt-pgd) satisfy*
 
 $$
-\|\mathbf{x}_{k+1} - \mathbf{x}^\star\| \;\le\; \rho\, \|\mathbf{x}_k - \mathbf{x}^\star\|,
-\qquad \rho = \max\left(|1 - \eta\mu|,\; |1 - \eta L|\right).
+\\|\mathbf{x}_{k+1} - \mathbf{x}^\star\\| \\;\le\\; \rho\\, \\|\mathbf{x}_k - \mathbf{x}^\star\\|,
+\qquad \rho = \max\left(|1 - \eta\mu|,\\; |1 - \eta L|\right).
 $$
 
 <p align="right">(35.6.9)</p>
@@ -660,18 +660,18 @@ $\mathbf{x}_k - \eta\nabla f(\mathbf{x}_k)$ and $\mathbf{b}$ strips away the
 projection altogether,
 
 $$
-\|\mathbf{x}_{k+1} - \mathbf{x}^\star\| \;\le\; \left\|(\mathbf{x}_k - \mathbf{x}^\star) - \eta\left(\nabla f(\mathbf{x}_k) - \nabla f(\mathbf{x}^\star)\right)\right\|.
+\\|\mathbf{x}_{k+1} - \mathbf{x}^\star\\| \\;\le\\; \left\\|(\mathbf{x}_k - \mathbf{x}^\star) - \eta\left(\nabla f(\mathbf{x}_k) - \nabla f(\mathbf{x}^\star)\right)\right\\|.
 $$
 
 (iii) By the fundamental theorem of calculus along the segment joining
 $\mathbf{x}^\star$ to $\mathbf{x}_k$, we have
 $\nabla f(\mathbf{x}_k) - \nabla f(\mathbf{x}^\star) = \bar{\mathbf{H}}(\mathbf{x}_k - \mathbf{x}^\star)$,
 where
-$\bar{\mathbf{H}} = \int_0^1 \nabla^2 f(\mathbf{x}^\star + t(\mathbf{x}_k - \mathbf{x}^\star))\,dt$.
+$\bar{\mathbf{H}} = \int_0^1 \nabla^2 f(\mathbf{x}^\star + t(\mathbf{x}_k - \mathbf{x}^\star))\\,dt$.
 This averaged Hessian is symmetric with all eigenvalues in $[\mu, L]$, so every
 eigenvalue of $\mathbf{I} - \eta\bar{\mathbf{H}}$ has the form $1 - \eta h$
 with $h \in [\mu, L]$ and magnitude at most $\rho$. The right-hand side is
-therefore at most $\rho\,\|\mathbf{x}_k - \mathbf{x}^\star\|$. $\blacksquare$
+therefore at most $\rho\\,\\|\mathbf{x}_k - \mathbf{x}^\star\\|$. $\blacksquare$
 
 Once step (ii) removes the projection, all that remains is the contraction of
 unconstrained gradient descent. For a quadratic
@@ -679,25 +679,25 @@ $f = \tfrac12\mathbf{x}^\top\mathbf{A}\mathbf{x}$, we have
 $\bar{\mathbf{H}} = \mathbf{A}$, and step (iii) recovers the exact per-mode
 factor $|1 - \eta\lambda_i(\mathbf{A})|$ from
 [Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization), which is strictly less than $1$
-whenever $0 < \eta < 2/L$. For a convex $L$-smooth $f$ that is not strongly
+whenever $0 \lt  \eta \lt  2/L$. For a convex $L$-smooth $f$ that is not strongly
 convex, PGD with $\eta = 1/L$ likewise preserves gradient descent's $O(1/k)$
 objective-value rate (Nesterov, 2018).
 
 Let us test how tight the contraction factor $\rho$ is in practice. Consider
 the ill-conditioned quadratic
-$f(\mathbf{x}) = \tfrac12(x_1^2 + 1000\,x_2^2)$ with condition number
+$f(\mathbf{x}) = \tfrac12(x_1^2 + 1000\\,x_2^2)$ with condition number
 $\kappa = 10^3$, minimized over the half-space $x_1 + x_2 \ge 1$ (written
 $g(\mathbf{x}) = 1 - x_1 - x_2 \le 0$). We can solve the KKT conditions by
 hand: the unconstrained minimizer $\mathbf{0}$ is infeasible, so the constraint
-must be active. Stationarity, $(x_1, 1000\,x_2) - \lambda(1, 1) = \mathbf{0}$,
+must be active. Stationarity, $(x_1, 1000\\,x_2) - \lambda(1, 1) = \mathbf{0}$,
 gives $x_1 = \lambda$ and $x_2 = \lambda/1000$, and plugging these into
 $x_1 + x_2 = 1$ yields $\lambda^\star = 1000/1001 \approx 0.999$,
-$\mathbf{x}^\star = (1000/1001,\; 1/1001) \approx (0.999, 0.001)$, and
+$\mathbf{x}^\star = (1000/1001,\\; 1/1001) \approx (0.999, 0.001)$, and
 $p^\star = 500/1001 \approx 0.4995$.
 
 Now run PGD with step size $\eta = 0.0015$, safely below the stability limit
 $2/L = 0.002$. The proposition guarantees a per-step factor of
-$\rho = \max(1 - \eta,\ |1 - 1000\,\eta|) = 0.9985$. Starting from $(3, 4)$ at
+$\rho = \max(1 - \eta,\ |1 - 1000\\,\eta|) = 0.9985$. Starting from $(3, 4)$ at
 distance $4.47$ from $\mathbf{x}^\star$, that bound predicts up to
 $\log(4.47 \times 10^6)/\log(1/\rho) \approx 10{,}200$ steps to reach distance
 $10^{-6}$. The code below runs PGD and inspects the worst single-step ratio,
@@ -741,7 +741,7 @@ unconstrained gradient descent. Reaching the boundary line from $x_1 = 3$
 takes roughly $\log 3 / \eta \approx 730$ steps. From step $733$ onward, every
 update hits the boundary and is projected onto the line $x_1 + x_2 = 1$. Along
 that line, the quadratic has curvature $(1 + 1000)/2 = 500.5$, so the distance
-to $\mathbf{x}^\star$ shrinks by $1 - 500.5\,\eta = 0.249$ per step—the exact
+to $\mathbf{x}^\star$ shrinks by $1 - 500.5\\,\eta = 0.249$ per step—the exact
 rate of one-dimensional gradient descent along the line—and just a handful of
 additional steps finish the run. While $\rho$ must guard against the worst
 curvature anywhere in the plane, once the constraint becomes active only the
@@ -756,7 +756,7 @@ entries, and max-norm constraints on the rows of a weight matrix rescale each
 row onto a ball after every update. Perhaps the most famous deep learning
 application is generating adversarial examples via projected gradient ascent
 on an input perturbation $\boldsymbol{\delta}$ with
-$\|\boldsymbol{\delta}\|_\infty \le \epsilon$, where projection simply clips
+$\\|\boldsymbol{\delta}\\|_\infty \le \epsilon$, where projection simply clips
 each entry to $[-\epsilon, \epsilon]$ (Madry et al., 2018).
 Keep in mind that gradient clipping also uses a ball projection, but it
 projects the *gradient vector* rather than the parameters, so it is not PGD
@@ -768,13 +768,13 @@ curvature grows with the gradient ([Relaxed Smoothness and Gradient Clipping](32
 #### Projection onto the Simplex <a id="projection-onto-the-simplex" name="projection-onto-the-simplex"></a>
 
 Attention weights and class probabilities live on the **probability simplex**
-$\Delta = \{\mathbf{x} : \mathbf{x} \ge 0,\; \sum_i x_i = 1\}$. Given a vector
+$\Delta = \\{\mathbf{x} : \mathbf{x} \ge 0,\\; \sum_i x_i = 1\\}$. Given a vector
 of real scores $\mathbf{y}$, how do we find the closest point on $\Delta$? The
 problem
 
 $$
-\min_{\mathbf{x}}\; \tfrac12\|\mathbf{x} - \mathbf{y}\|^2
-\quad \textrm{subject to} \quad \textstyle\sum_i x_i = 1, \;\; -x_i \le 0,
+\min_{\mathbf{x}}\\; \tfrac12\\|\mathbf{x} - \mathbf{y}\\|^2
+\quad \textrm{subject to} \quad \textstyle\sum_i x_i = 1, \\;\\; -x_i \le 0,
 $$
 
 is a small **quadratic program** (QP)—a convex quadratic objective subject to
@@ -782,14 +782,14 @@ affine constraints—and the KKT conditions collapse it to finding a single
 scalar. Introduce a multiplier $\tau$ for the sum constraint and multipliers
 $\lambda_i \ge 0$ for the nonnegativity constraints $-x_i \le 0$. Stationarity
 gives $x_i - y_i + \tau - \lambda_i = 0$, and complementary slackness splits
-the coordinates into two groups. Wherever $x_i > 0$, we must have
+the coordinates into two groups. Wherever $x_i \gt  0$, we must have
 $\lambda_i = 0$ and thus $x_i = y_i - \tau$. Wherever $x_i = 0$, stationarity
 gives $\lambda_i = \tau - y_i$, and dual feasibility $\lambda_i \ge 0$ forces
 $y_i \le \tau$. Putting both cases together gives
 
 $$
-x_i^\star = \max(y_i - \tau,\, 0),
-\qquad \textrm{with } \tau \textrm{ set by } \sum_i \max(y_i - \tau,\, 0) = 1.
+x_i^\star = \max(y_i - \tau,\\, 0),
+\qquad \textrm{with } \tau \textrm{ set by } \sum_i \max(y_i - \tau,\\, 0) = 1.
 $$
 
 <p align="right">(35.6.10)</p>
@@ -811,9 +811,9 @@ survive above zero. Then the budget $\sum_{j \le k}(y_j - \tau) = 1$ predicts
 the candidate threshold $\tau_k = (\sum_{j \le k} y_j - 1)/k$, which is
 self-consistent only if the $k$-th score stays strictly above $\tau_k$:
 
-* $k = 1$: $\tau_1 = -0.1$, and $y_1 = 0.9 > \tau_1$;
-* $k = 2$: $\tau_2 = 0.2$, and $y_2 = 0.5 > \tau_2$;
-* $k = 3$: $\tau_3 \approx 0.067$, but $y_3 = -0.2 < \tau_3$.
+* $k = 1$: $\tau_1 = -0.1$, and $y_1 = 0.9 \gt  \tau_1$;
+* $k = 2$: $\tau_2 = 0.2$, and $y_2 = 0.5 \gt  \tau_2$;
+* $k = 3$: $\tau_3 \approx 0.067$, but $y_3 = -0.2 \lt  \tau_3$.
 
 The largest valid choice is $k = 2$, giving $\tau = 0.2$ and
 $\mathbf{x}^\star = (0.7, 0.3, 0)$ ([Figure: Projection of $\mathbf{y}=(0.9,0.5,-0.2)$ onto the probability…](#fig_mdl-opt-simplex-threshold)).
@@ -825,23 +825,23 @@ keeping every entry strictly positive.
 <a id="fig_mdl-opt-simplex-threshold" name="fig_mdl-opt-simplex-threshold"></a>
 
 Two simple observations turn this hand check into a general algorithm. First,
-the *support* $\{i : x_i^\star > 0\}$ always consists of the largest scores:
-if $y_i > y_j$ and $x_j^\star > 0$, then
-$x_i^\star \ge y_i - \tau > y_j - \tau = x_j^\star > 0$. (The *active* sign
+the *support* $\\{i : x_i^\star \gt  0\\}$ always consists of the largest scores:
+if $y_i \gt  y_j$ and $x_j^\star \gt  0$, then
+$x_i^\star \ge y_i - \tau \gt  y_j - \tau = x_j^\star \gt  0$. (The *active* sign
 constraints are the remaining zero coordinates.) Second, once the scores are
-sorted as $u_1 \ge \cdots \ge u_n$, the test $u_k > \tau_k$ holds for every
+sorted as $u_1 \ge \cdots \ge u_n$, the test $u_k \gt  \tau_k$ holds for every
 $k$ up to the true support size and fails beyond it. Indeed, rearranging
-$u_k > \tau_k$ gives $\sum_{j < k}(u_j - u_k) < 1$, which is just
-$\varphi(u_k) < 1 = \varphi(\tau)$; because $\varphi$ is strictly decreasing,
-this is equivalent to $u_k > \tau$. We therefore sort $\mathbf{y}$, pick the
-largest $k$ with $u_k > \tau_k$, and set $\tau = \tau_k$, taking $O(n \log n)$
+$u_k \gt  \tau_k$ gives $\sum_{j \lt  k}(u_j - u_k) \lt  1$, which is just
+$\varphi(u_k) \lt  1 = \varphi(\tau)$; because $\varphi$ is strictly decreasing,
+this is equivalent to $u_k \gt  \tau$. We therefore sort $\mathbf{y}$, pick the
+largest $k$ with $u_k \gt  \tau_k$, and set $\tau = \tau_k$, taking $O(n \log n)$
 time (Held et al., 1974; Duchi et al., 2008).
 
 When applied to attention scores, this simplex projection is known as
 *sparsemax* (Martins & Astudillo, 2016), because it assigns exact zero
 weight to low-scoring positions. Softmax and sparsemax differ by just one
 regularization term: expanding the squared distance shows that sparsemax
-maximizes $\mathbf{y}^\top\mathbf{x} - \tfrac12\|\mathbf{x}\|^2$ over
+maximizes $\mathbf{y}^\top\mathbf{x} - \tfrac12\\|\mathbf{x}\\|^2$ over
 $\Delta$, whereas softmax maximizes $\mathbf{y}^\top\mathbf{x} + H(\mathbf{x})$,
 replacing the quadratic penalty with Shannon entropy
 ([Section 35.7](32_chapter_mdl-optimization-07-duality.md#sec_mdl-lagrangian-duality)).
@@ -898,15 +898,15 @@ A hard boundary is not the only way to keep weights under control. The
 $\ell_1$ penalty added to a least-squares loss,
 
 $$
-F(\mathbf{w}) = \tfrac12\|\mathbf{A}\mathbf{w} - \mathbf{b}\|^2 + \lambda\|\mathbf{w}\|_1,
+F(\mathbf{w}) = \tfrac12\\|\mathbf{A}\mathbf{w} - \mathbf{b}\\|^2 + \lambda\\|\mathbf{w}\\|_1,
 \qquad \mathbf{A} \in \mathbb{R}^{n \times d},
 $$
 
 whose minimizer typically sets many coordinates to exact zero. We write the
 penalty weight as $\lambda$ on purpose, because it acts like the Lagrange
-multiplier for a norm constraint $\|\mathbf{w}\|_1 \le c$: every minimizer of
+multiplier for a norm constraint $\\|\mathbf{w}\\|_1 \le c$: every minimizer of
 $F$ also minimizes the least-squares loss under the $\ell_1$ budget $c$ that it
-uses, and conversely every budget $c > 0$ corresponds to some penalty $\lambda$.
+uses, and conversely every budget $c \gt  0$ corresponds to some penalty $\lambda$.
 [Weight Decay and Norm Constraints](32_chapter_mdl-optimization-07-duality.md#subsec_mdl-weight-decay-duality) proves both directions, for the
 lasso and for $\ell_2$ weight decay alike.
 
@@ -934,13 +934,13 @@ print(f'L = lambda_max(A^T A) = {L:.1f};  |a_j|^2 range from '
 ```
 
 Here $L$ typically lands between $130$ and $190$, while the squared column
-norms $\|\mathbf{a}_j\|^2$ of $\mathbf{A}$ sit around $100$.
+norms $\\|\mathbf{a}_j\\|^2$ of $\mathbf{A}$ sit around $100$.
 
 The most naive algorithm to try is subgradient descent. Recall from
 [Section 35.3](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#sec_mdl-convexity) that the subgradients of $|w|$ are
 $\mathrm{sign}(w)$ for $w \neq 0$ and the entire interval $[-1, 1]$ at the
 kink $w = 0$. Picking $\mathrm{sign}(\mathbf{w})$ at each step gives the update
-$\mathbf{w} \leftarrow \mathbf{w} - \eta\left(\mathbf{A}^\top(\mathbf{A}\mathbf{w} - \mathbf{b}) + \lambda\,\mathrm{sign}(\mathbf{w})\right)$.
+$\mathbf{w} \leftarrow \mathbf{w} - \eta\left(\mathbf{A}^\top(\mathbf{A}\mathbf{w} - \mathbf{b}) + \lambda\\,\mathrm{sign}(\mathbf{w})\right)$.
 Does it recover the five zeros?
 
 <a id="mdl-constrained-optimization-duality-soft-thresholding-and-the-proximal-operator-2" name="mdl-constrained-optimization-duality-soft-thresholding-and-the-proximal-operator-2"></a>
@@ -963,7 +963,7 @@ zero, and the five *null* coordinates (those planted at zero) flip sign on
 nearly every iteration, bouncing back and forth at an amplitude of about
 $\eta\lambda$. The culprit is the kink at zero. At the true lasso solution, the
 smooth gradient on a null coordinate has magnitude strictly smaller than
-$\lambda$. Near zero, the penalty term $-\eta\lambda\,\mathrm{sign}(w_j)$
+$\lambda$. Near zero, the penalty term $-\eta\lambda\\,\mathrm{sign}(w_j)$
 therefore dominates the step and kicks the coordinate across zero by about
 $\eta\lambda$ every time. Because subgradient descent commits to a single slope
 out of the interval $[-\lambda, \lambda]$ at each step, a fixed step size can
@@ -975,16 +975,16 @@ $\lambda|x| + \tfrac12(x - z)^2$ over $x \in \mathbb{R}$. Because the objective
 is convex, $x$ is optimal if and only if $0$ belongs to its set of subgradients:
 
 * If $x \neq 0$, the objective is differentiable at $x$, so
-  $\lambda\,\mathrm{sign}(x) + x - z = 0$. When $x > 0$ this gives
-  $x = z - \lambda$, which requires $z > \lambda$; when $x < 0$ it gives
-  $x = z + \lambda$, which requires $z < -\lambda$.
+  $\lambda\\,\mathrm{sign}(x) + x - z = 0$. When $x \gt  0$ this gives
+  $x = z - \lambda$, which requires $z \gt  \lambda$; when $x \lt  0$ it gives
+  $x = z + \lambda$, which requires $z \lt  -\lambda$.
 * If $x = 0$, the subgradients form the interval $[-\lambda, \lambda] - z$,
   which contains $0$ if and only if $|z| \le \lambda$.
 
 These two cases partition the real line and combine into **soft-thresholding**,
 
 $$
-\mathrm{prox}_{\lambda|\cdot|}(z) \;=\; \mathrm{sign}(z)\, \max\left(|z| - \lambda,\, 0\right).
+\mathrm{prox}_{\lambda|\cdot|}(z) \\;=\\; \mathrm{sign}(z)\\, \max\left(|z| - \lambda,\\, 0\right).
 $$
 
 <p align="right">(35.6.11)</p>
@@ -1008,7 +1008,7 @@ Soft-thresholding is one instance of a much more general operation. The
 against staying close to a reference point $\mathbf{z}$:
 
 $$
-\mathrm{prox}_{\psi}(\mathbf{z}) \;=\; \mathop{\mathrm{argmin}}_{\mathbf{x}}\; \left( \psi(\mathbf{x}) + \tfrac12\, \|\mathbf{x} - \mathbf{z}\|^2 \right).
+\mathrm{prox}_{\psi}(\mathbf{z}) \\;=\\; \mathop{\mathrm{argmin}}_{\mathbf{x}}\\; \left( \psi(\mathbf{x}) + \tfrac12\\, \\|\mathbf{x} - \mathbf{z}\\|^2 \right).
 $$
 
 <p align="right">(35.6.12)</p>
@@ -1016,7 +1016,7 @@ $$
 <a id="eq_mdl-opt-prox" name="eq_mdl-opt-prox"></a>
 
 This map is well defined for every *proper closed convex* function $\psi$—that
-is, convex, taking values in $\mathbb{R} \cup \{+\infty\}$, finite at least
+is, convex, taking values in $\mathbb{R} \cup \\{+\infty\\}$, finite at least
 somewhere, and having a closed epigraph. Under those conditions, the objective
 in [Eq. 35.6.12](#eq_mdl-opt-prox) is $1$-strongly convex and therefore has a unique
 minimizer (Parikh & Boyd, 2014).
@@ -1029,7 +1029,7 @@ know:
   $C$ and $+\infty$ outside), any minimizer must lie in $C$, so the proximal
   operator reduces to the Euclidean projection $\mathrm{prox}_\psi = \Pi_C$.
   Proximal operators are projections generalized from sets to functions.
-* When $\psi = \lambda\|\cdot\|_1$, the objective separates completely across
+* When $\psi = \lambda\\|\cdot\\|_1$, the objective separates completely across
   coordinates, so the proximal operator applies soft-thresholding
   [Eq. 35.6.11](#eq_mdl-opt-soft-threshold) coordinate by coordinate.
 
@@ -1044,24 +1044,24 @@ the identity.
 The lasso objective has the composite form $F = s + \psi$, combining a smooth
 loss $s$ with a nonsmooth penalty $\psi$ whose proximal operator is cheap to
 evaluate. Suppose $s$ is convex with an $L$-Lipschitz gradient, $\psi$ is
-proper closed convex, and $0 < \eta \le 1/L$. By the descent lemma
+proper closed convex, and $0 \lt  \eta \le 1/L$. By the descent lemma
 ([Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization), with $1/\eta \ge L$), $s$ is
 bounded above by the quadratic model
-$s(\mathbf{x}_k) + \nabla s(\mathbf{x}_k)^\top(\mathbf{x} - \mathbf{x}_k) + \tfrac{1}{2\eta}\|\mathbf{x} - \mathbf{x}_k\|^2$.
+$s(\mathbf{x}_k) + \nabla s(\mathbf{x}_k)^\top(\mathbf{x} - \mathbf{x}_k) + \tfrac{1}{2\eta}\\|\mathbf{x} - \mathbf{x}_k\\|^2$.
 Rather than linearizing $\psi$ as well, we minimize this quadratic upper bound
 on $s$ together with the *exact* $\psi$. Completing the square shows that the
 minimizer is
 
 $$
-\mathop{\mathrm{argmin}}_{\mathbf{x}}\; \psi(\mathbf{x}) + \frac{1}{2\eta}\left\|\mathbf{x} - \left(\mathbf{x}_k - \eta\nabla s(\mathbf{x}_k)\right)\right\|^2
-\;=\; \mathrm{prox}_{\eta\psi}\left(\mathbf{x}_k - \eta\, \nabla s(\mathbf{x}_k)\right),
+\mathop{\mathrm{argmin}}_{\mathbf{x}}\\; \psi(\mathbf{x}) + \frac{1}{2\eta}\left\\|\mathbf{x} - \left(\mathbf{x}_k - \eta\nabla s(\mathbf{x}_k)\right)\right\\|^2
+\\;=\\; \mathrm{prox}_{\eta\psi}\left(\mathbf{x}_k - \eta\\, \nabla s(\mathbf{x}_k)\right),
 $$
 
 which is an ordinary gradient step on the smooth part followed by a proximal
 step on the kinked part. Iterating this update,
 
 $$
-\mathbf{x}_{k+1} = \mathrm{prox}_{\eta\psi}\left(\mathbf{x}_k - \eta\, \nabla s(\mathbf{x}_k)\right),
+\mathbf{x}_{k+1} = \mathrm{prox}_{\eta\psi}\left(\mathbf{x}_k - \eta\\, \nabla s(\mathbf{x}_k)\right),
 $$
 
 <p align="right">(35.6.13)</p>
@@ -1069,13 +1069,13 @@ $$
 <a id="eq_mdl-opt-ista" name="eq_mdl-opt-ista"></a>
 
 gives **proximal gradient descent**, known as **ISTA** (the iterative
-shrinkage-thresholding algorithm) when $\psi = \lambda\|\cdot\|_1$. It
+shrinkage-thresholding algorithm) when $\psi = \lambda\\|\cdot\\|_1$. It
 subsumes both projected gradient descent (take $\psi$ to be the indicator of
 $C$) and plain gradient descent (take $\psi = 0$).
 
 Even though $F$ is not differentiable, proximal gradient descent with
 $\eta = 1/L$ achieves the same $O(1/k)$ rate as smooth gradient descent:
-$F(\mathbf{x}_k) - F^\star \le L\|\mathbf{x}_0 - \mathbf{x}^\star\|^2/(2k)$
+$F(\mathbf{x}_k) - F^\star \le L\\|\mathbf{x}_0 - \mathbf{x}^\star\\|^2/(2k)$
 (Beck & Teboulle (2009), Theorem 3.1). Moreover, if $s$ is twice
 continuously differentiable and $\mu$-strongly convex
 ($\mu\mathbf{I} \preceq \nabla^2 s$), our PGD contraction proof carries over
@@ -1105,7 +1105,7 @@ descent—ISTA recovers the exact support, setting all five null coordinates to
 zero and leaving the three active coordinates nonzero. Those three entries sit
 within about $0.05$ of the planted values; they cannot get much closer, because
 the $\ell_1$ penalty shrinks even the true lasso solution toward zero by
-roughly $\lambda/\|\mathbf{a}_j\|^2 \approx 0.03$.
+roughly $\lambda/\\|\mathbf{a}_j\\|^2 \approx 0.03$.
 
 #### Coordinate Descent <a id="subsec_mdl-coordinate-descent" name="subsec_mdl-coordinate-descent"></a>
 
@@ -1117,14 +1117,14 @@ On the lasso, minimizing along a single coordinate $w_j$ while holding all
 others fixed reduces to the exact one-dimensional problem we just solved. Let
 $\mathbf{r}_{-j} = \mathbf{b} - \sum_{i \neq j}\mathbf{a}_i w_i$ be the
 residual computed without coordinate $j$. The $j$-th subproblem,
-$\tfrac12\|\mathbf{a}_j w_j - \mathbf{r}_{-j}\|^2 + \lambda|w_j|$, equals
-$\|\mathbf{a}_j\|^2\left(\tfrac12(w_j - c_j/\|\mathbf{a}_j\|^2)^2 + (\lambda/\|\mathbf{a}_j\|^2)|w_j|\right)$
+$\tfrac12\\|\mathbf{a}_j w_j - \mathbf{r}_{-j}\\|^2 + \lambda|w_j|$, equals
+$\\|\mathbf{a}_j\\|^2\left(\tfrac12(w_j - c_j/\\|\mathbf{a}_j\\|^2)^2 + (\lambda/\\|\mathbf{a}_j\\|^2)|w_j|\right)$
 up to an additive constant, where $c_j = \mathbf{a}_j^\top\mathbf{r}_{-j}$.
-Soft-thresholding with threshold $\lambda/\|\mathbf{a}_j\|^2$ solves it in
+Soft-thresholding with threshold $\lambda/\\|\mathbf{a}_j\\|^2$ solves it in
 closed form:
 
 $$
-w_j \leftarrow \frac{\mathrm{sign}(c_j)\,\max(|c_j| - \lambda,\, 0)}{\|\mathbf{a}_j\|^2},
+w_j \leftarrow \frac{\mathrm{sign}(c_j)\\,\max(|c_j| - \lambda,\\, 0)}{\\|\mathbf{a}_j\\|^2},
 \qquad c_j = \mathbf{a}_j^\top\mathbf{r}_{-j}.
 $$
 
@@ -1144,7 +1144,7 @@ coordinate-wise smoothness constants $L_j$,
 
 $$
 f(\mathbf x+t\mathbf e_j)
-\le f(\mathbf x)+t\,\partial_jf(\mathbf x)+\tfrac12L_jt^2,
+\le f(\mathbf x)+t\\,\partial_jf(\mathbf x)+\tfrac12L_jt^2,
 $$
 
 <p align="right">(35.6.15)</p>
@@ -1164,7 +1164,7 @@ $$
 
 Because $L_j$ measures curvature along a single axis, it can be substantially
 smaller than the global smoothness constant $L$, allowing larger steps: in our
-lasso problem, $L_j = \|\mathbf{a}_j\|^2 \approx 100$, compared with
+lasso problem, $L_j = \\|\mathbf{a}_j\\|^2 \approx 100$, compared with
 $L \in [130, 190]$. For a positive-definite quadratic
 $f(\mathbf x)=\tfrac12\mathbf x^\top\mathbf{A}\mathbf x-\mathbf b^\top\mathbf x$,
 the upper bound is exact with $L_j = A_{jj}$, and the update
@@ -1296,25 +1296,25 @@ lasso with exact zeros that subgradient descent cannot attain.
 
 1. <a id="ex_mdl-constrained-projected-fixed-points" name="ex_mdl-constrained-projected-fixed-points"></a>**Projected fixed points.** For a closed convex set $C$, the fixed points
    of projected gradient descent [Eq. 35.6.8](#eq_mdl-opt-pgd) are the constrained
-   stationary points, whatever the step size $\eta > 0$.
-    1. Let $C = \{\mathbf{x} : \mathbf{x} \ge 0\}$. Show that
+   stationary points, whatever the step size $\eta \gt  0$.
+    1. Let $C = \\{\mathbf{x} : \mathbf{x} \ge 0\\}$. Show that
        $\mathbf{x}^\star$ is a fixed point if and only if, for every
        coordinate $i$, either $\partial f / \partial x_i (\mathbf{x}^\star) = 0$
        and $x_i^\star \ge 0$, or
-       $\partial f / \partial x_i (\mathbf{x}^\star) > 0$ and $x_i^\star = 0$.
+       $\partial f / \partial x_i (\mathbf{x}^\star) \gt  0$ and $x_i^\star = 0$.
        Show that these conditions are the KKT conditions for the constraints
        $-x_i \le 0$, and express the multipliers through
        $\nabla f(\mathbf{x}^\star)$.
     1. Gradient clipping updates
-       $\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\,\Pi_{B_c}(\nabla f(\mathbf{x}_k))$,
-       where $B_c = \{\mathbf{z} : \|\mathbf{z}\| \le c\}$. Find the fixed
+       $\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\\,\Pi_{B_c}(\nabla f(\mathbf{x}_k))$,
+       where $B_c = \\{\mathbf{z} : \\|\mathbf{z}\\| \le c\\}$. Find the fixed
        points of this update and compare them with those of projected
        gradient descent onto the parameter ball
-       $\{\mathbf{x} : \|\mathbf{x}\| \le r\}$. Which of the two updates
+       $\\{\mathbf{x} : \\|\mathbf{x}\\| \le r\\}$. Which of the two updates
        solves a constrained problem?
     1. Binary weights restrict a parameter to the nonconvex set
-       $C = \{-1, 1\}$, and projecting onto $C$ rounds to the nearer element
-       (to $1$ at a tie). Let $f(x) = \tfrac12 (x - a)^2$ with $0 < a < 1$.
+       $C = \\{-1, 1\\}$, and projecting onto $C$ rounds to the nearer element
+       (to $1$ at a tie). Let $f(x) = \tfrac12 (x - a)^2$ with $0 \lt  a \lt  1$.
        For which step sizes is $x = 1$ a fixed point of
        [Eq. 35.6.8](#eq_mdl-opt-pgd), and for which is $x = -1$ one? What do the
        iterates do when $\eta$ exceeds both ranges? Which point minimizes
@@ -1329,8 +1329,8 @@ lasso with exact zeros that subgradient descent cannot attain.
    computes the simplex projection [Eq. 35.6.10](#eq_mdl-opt-simplex), which is
    sparsemax; its first output is the projected vector.
     1. Show that adding the same constant to every score leaves the
-       projection unchanged. Divide the scores by a temperature $T > 0$, and
-       let $u_1 > u_2$ be the two largest entries of $\mathbf{y}$. Show that
+       projection unchanged. Divide the scores by a temperature $T \gt  0$, and
+       let $u_1 \gt  u_2$ be the two largest entries of $\mathbf{y}$. Show that
        the projection of $\mathbf{y} / T$ is one-hot exactly when
        $T \le u_1 - u_2$, and find its limit as $T \to \infty$. Plot the
        number of nonzero entries of the projection of $\mathbf{y} / T$
@@ -1343,13 +1343,13 @@ lasso with exact zeros that subgradient descent cannot attain.
        does the backward pass through sparsemax need for an input of length
        $n$?
     1. Show that the projection onto the $\ell_1$ ball
-       $\{\mathbf{x} : \|\mathbf{x}\|_1 \le z\}$ keeps the signs of
-       $\mathbf{y}$ and, when $\|\mathbf{y}\|_1 > z$, equals
-       $\mathrm{sign}(\mathbf{y}) \odot z\,\Pi_\Delta(|\mathbf{y}| / z)$
+       $\\{\mathbf{x} : \\|\mathbf{x}\\|_1 \le z\\}$ keeps the signs of
+       $\mathbf{y}$ and, when $\\|\mathbf{y}\\|_1 \gt  z$, equals
+       $\mathrm{sign}(\mathbf{y}) \odot z\\,\Pi_\Delta(|\mathbf{y}| / z)$
        (Duchi et al., 2008). Implement it with
        `project_simplex`. Certify the result with the variational inequality
        $(\mathbf{y} - \hat{\mathbf{x}})^\top(\mathbf{x} - \hat{\mathbf{x}}) \le 0$,
-       checked at the $2n$ points $\pm z\,\mathbf{e}_i$. Why do these points
+       checked at the $2n$ points $\pm z\\,\mathbf{e}_i$. Why do these points
        suffice?
 
 1. **Second-order conditions on the sphere.** ● The Lagrange condition is a
@@ -1358,19 +1358,19 @@ lasso with exact zeros that subgradient descent cannot attain.
     1. Let $f$ and $h$ be twice continuously differentiable, and let
        $\mathbf{x}^\star$ satisfy [Eq. 35.6.1](#eq_mdl-opt-lagrange-condition) with
        multiplier $\nu^\star$. For every curve $\mathbf{x}(t)$ on
-       $\{h = 0\}$ with $\mathbf{x}(0) = \mathbf{x}^\star$ and
+       $\\{h = 0\\}$ with $\mathbf{x}(0) = \mathbf{x}^\star$ and
        $\dot{\mathbf{x}}(0) = \mathbf{v}$, show that
 
-       $$\left.\frac{d^2}{dt^2} f(\mathbf{x}(t))\right|_{t=0} = \mathbf{v}^\top \nabla^2_{\mathbf{x}} \mathcal{L}(\mathbf{x}^\star, \nu^\star)\, \mathbf{v},$$
+       $$\left.\frac{d^2}{dt^2} f(\mathbf{x}(t))\right|_{t=0} = \mathbf{v}^\top \nabla^2_{\mathbf{x}} \mathcal{L}(\mathbf{x}^\star, \nu^\star)\\, \mathbf{v},$$
 
        with the Lagrangian [Eq. 35.6.2](#eq_mdl-opt-lagrangian-eq). Conclude that
-       $\mathbf{v}^\top \nabla^2_{\mathbf{x}} \mathcal{L}\, \mathbf{v} \ge 0$
+       $\mathbf{v}^\top \nabla^2_{\mathbf{x}} \mathcal{L}\\, \mathbf{v} \ge 0$
        for every tangent direction $\mathbf{v}$ at a local minimum. Why is the
        Hessian of $f$ alone the wrong matrix for this test? Conversely,
        positive definiteness on the tangent space implies a strict local
        minimum (Nocedal & Wright (2006), chapter 12).
     1. Let $\mathbf{A}$ be symmetric with distinct eigenvalues
-       $a_1 < a_2 < \cdots < a_n$ and unit eigenvectors
+       $a_1 \lt  a_2 \lt  \cdots \lt  a_n$ and unit eigenvectors
        $\mathbf{q}_1, \ldots, \mathbf{q}_n$, and minimize
        $f(\mathbf{x}) = \mathbf{x}^\top \mathbf{A} \mathbf{x}$ subject to
        $\mathbf{x}^\top \mathbf{x} = 1$. Show that the Lagrange points are
@@ -1380,23 +1380,23 @@ lasso with exact zeros that subgradient descent cannot attain.
        maxima, and which are saddles? How many independent descent directions
        does $\mathbf{q}_i$ have?
     1. Projected gradient descent onto the sphere,
-       $\mathbf{x} \leftarrow (\mathbf{x} - \eta \nabla f(\mathbf{x})) / \|\mathbf{x} - \eta \nabla f(\mathbf{x})\|$,
+       $\mathbf{x} \leftarrow (\mathbf{x} - \eta \nabla f(\mathbf{x})) / \\|\mathbf{x} - \eta \nabla f(\mathbf{x})\\|$,
        projects onto a nonconvex set. Show that for this $f$ it is the power
-       iteration for $\mathbf{I} - 2\eta \mathbf{A}$. Assume $a_1 + a_n > 0$.
+       iteration for $\mathbf{I} - 2\eta \mathbf{A}$. Assume $a_1 + a_n \gt  0$.
        From a random start, what do the iterates $\mathbf{x}_k$ and the values
-       $f(\mathbf{x}_k)$ do? How does the answer depend on $\eta > 0$?
+       $f(\mathbf{x}_k)$ do? How does the answer depend on $\eta \gt  0$?
 
 1. <a id="ex_mdl-constrained-group-lasso-prox" name="ex_mdl-constrained-group-lasso-prox"></a>**Block soft-thresholding (the group lasso).** The penalty
-   $\lambda\|\mathbf{w}\|_2$ on a whole vector is kinked only at
-   $\mathbf{w} = \mathbf{0}$. Its subgradients are $\mathbf{w}/\|\mathbf{w}\|$
+   $\lambda\\|\mathbf{w}\\|_2$ on a whole vector is kinked only at
+   $\mathbf{w} = \mathbf{0}$. Its subgradients are $\mathbf{w}/\\|\mathbf{w}\\|$
    for $\mathbf{w} \neq \mathbf{0}$ and every vector of the unit ball at
    $\mathbf{0}$ (times $\lambda$).
     1. Show that
-       $\mathrm{prox}_{\lambda\|\cdot\|_2}(\mathbf{z}) = \max\left(0,\; 1 - \lambda/\|\mathbf{z}\|\right)\mathbf{z}$.
+       $\mathrm{prox}_{\lambda\\|\cdot\\|_2}(\mathbf{z}) = \max\left(0,\\; 1 - \lambda/\\|\mathbf{z}\\|\right)\mathbf{z}$.
     1. Compare the zero pattern with that of coordinatewise
        soft-thresholding [Eq. 35.6.11](#eq_mdl-opt-soft-threshold). When does the block prox return
        exactly $\mathbf{0}$, and can it zero a single coordinate of a block?
-    1. What does the penalty $\lambda\sum_u\|\mathbf{w}_u\|_2$, summed over the
+    1. What does the penalty $\lambda\sum_u\\|\mathbf{w}_u\\|_2$, summed over the
        vectors $\mathbf{w}_u$ of outgoing weights of the hidden units $u$ of a
        network, do to the network?
     1. [code] Verify (a) against a brute-force minimization on a 2-D grid for
@@ -1405,21 +1405,21 @@ lasso with exact zeros that subgradient descent cannot attain.
        appeared in this section?
 
 1. <a id="ex_mdl-convexity-moreau-decomposition" name="ex_mdl-convexity-moreau-decomposition"></a>**Moreau decomposition.** ● The *convex conjugate* of $\psi$ is
-   $\psi^*(\mathbf{y}) = \sup_{\mathbf{x}}\left(\mathbf{y}^\top\mathbf{x} - \psi(\mathbf{x})\right)$.
+   $\psi^\ast(\mathbf{y}) = \sup_{\mathbf{x}}\left(\mathbf{y}^\top\mathbf{x} - \psi(\mathbf{x})\right)$.
    For a proper closed convex $\psi$, two facts connect it with the proximal
    operator [Eq. 35.6.12](#eq_mdl-opt-prox): $\mathbf{x} = \mathrm{prox}_\psi(\mathbf{z})$
    exactly when $\mathbf{z} - \mathbf{x} \in \partial \psi(\mathbf{x})$ (the
    set of subgradients), and $\mathbf{y} \in \partial \psi(\mathbf{x})$
-   exactly when $\mathbf{x} \in \partial \psi^*(\mathbf{y})$
+   exactly when $\mathbf{x} \in \partial \psi^\ast(\mathbf{y})$
    (Parikh & Boyd, 2014).
     1. Derive the Moreau decomposition
-       $\mathbf{z} = \mathrm{prox}_\psi(\mathbf{z}) + \mathrm{prox}_{\psi^*}(\mathbf{z})$.
-    1. The conjugate of $\psi = \lambda\|\cdot\|_1$ is the indicator of the box
-       $\{\mathbf{y} : \|\mathbf{y}\|_\infty \le \lambda\}$. Show that the
+       $\mathbf{z} = \mathrm{prox}_\psi(\mathbf{z}) + \mathrm{prox}_{\psi^\ast}(\mathbf{z})$.
+    1. The conjugate of $\psi = \lambda\\|\cdot\\|_1$ is the indicator of the box
+       $\\{\mathbf{y} : \\|\mathbf{y}\\|_\infty \le \lambda\\}$. Show that the
        decomposition writes soft-thresholding
        [Eq. 35.6.11](#eq_mdl-opt-soft-threshold) as $\mathbf{z}$ minus a clipped
        copy of $\mathbf{z}$.
-    1. The conjugate of $\psi = \lambda\|\cdot\|_2$ is the indicator of the
+    1. The conjugate of $\psi = \lambda\\|\cdot\\|_2$ is the indicator of the
        $\ell_2$ ball of radius $\lambda$, whose prox is the projection onto
        the ball, the clip-by-norm map of gradient clipping. Use the
        decomposition to recover the block soft-thresholding formula of the
@@ -1432,13 +1432,13 @@ lasso with exact zeros that subgradient descent cannot attain.
    [Eq. 35.6.13](#eq_mdl-opt-ista) for $F = s + \psi$. With
    $\mathbf{v}_1 = \mathbf{x}_0$ and $t_1 = 1$, it iterates for $k \ge 1$
 
-   $$\begin{aligned}\mathbf{x}_k &= \mathrm{prox}_{\eta \psi}\bigl(\mathbf{v}_k - \eta \nabla s(\mathbf{v}_k)\bigr), \\ t_{k+1} &= \tfrac12\Bigl(1 + \sqrt{1 + 4t_k^2}\Bigr), \\ \mathbf{v}_{k+1} &= \mathbf{x}_k + \frac{t_k - 1}{t_{k+1}}\,(\mathbf{x}_k - \mathbf{x}_{k-1}).\end{aligned}$$
+   $$\begin{aligned}\mathbf{x}_k &= \mathrm{prox}_{\eta \psi}\bigl(\mathbf{v}_k - \eta \nabla s(\mathbf{v}_k)\bigr), \\\\ t_{k+1} &= \tfrac12\Bigl(1 + \sqrt{1 + 4t_k^2}\Bigr), \\\\ \mathbf{v}_{k+1} &= \mathbf{x}_k + \frac{t_k - 1}{t_{k+1}}\\,(\mathbf{x}_k - \mathbf{x}_{k-1}).\end{aligned}$$
 
    With $\eta = 1/L$ its objective gap satisfies
-   $F(\mathbf{x}_k) - F^\star \le 2L\|\mathbf{x}_0 - \mathbf{x}^\star\|^2/(k+1)^2$,
+   $F(\mathbf{x}_k) - F^\star \le 2L\\|\mathbf{x}_0 - \mathbf{x}^\star\\|^2/(k+1)^2$,
    against $O(1/k)$ for ISTA.
     1. Show that the prox is nonexpansive,
-       $\|\mathrm{prox}_{\eta\psi}(\mathbf{u}) - \mathrm{prox}_{\eta\psi}(\mathbf{v})\| \le \|\mathbf{u} - \mathbf{v}\|$,
+       $\\|\mathrm{prox}_{\eta\psi}(\mathbf{u}) - \mathrm{prox}_{\eta\psi}(\mathbf{v})\\| \le \\|\mathbf{u} - \mathbf{v}\\|$,
        by adding the two subgradient inequalities that characterize
        $\mathrm{prox}_{\eta\psi}(\mathbf{u})$ and
        $\mathrm{prox}_{\eta\psi}(\mathbf{v})$, as in the proof for

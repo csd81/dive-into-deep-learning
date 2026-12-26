@@ -77,7 +77,7 @@ $(\mathbf I+t\mathbf A/n)^n$ of [Section 38.1](35_chapter_mdl-dynamics-01-notati
 method before it had a name: $n$ steps of length $t/n$ along a linear field.
 The expansion found there,
 $(1+\lambda t/n)^n\approx e^{\lambda t}\bigl(1-\tfrac{(\lambda t)^2}{2n}\bigr)$,
-gives the dollar's error with $\lambda t=1$. It is about $e/(2n)=1.36\,h$.
+gives the dollar's error with $\lambda t=1$. It is about $e/(2n)=1.36\\,h$.
 Error proportional to $h$ is what we will call order one.
 
 For a general field $\mathbf f(\mathbf x,t)$, with step size $h$ and grid
@@ -85,7 +85,7 @@ $t_n = nh$, where $n$ from here on counts the steps taken so far,
 **forward Euler** is
 
 $$
-\mathbf{x}_{n+1} = \mathbf{x}_n + h\, \mathbf{f}(\mathbf{x}_n, t_n) .
+\mathbf{x}_{n+1} = \mathbf{x}_n + h\\, \mathbf{f}(\mathbf{x}_n, t_n) .
 $$
 
 <p align="right">(38.2.1)</p>
@@ -95,12 +95,12 @@ $$
 The method follows the arrow at the current point for time $h$, then reads the
 field again. Equivalently, it is the Taylor expansion of the true solution cut
 after the linear term, and the error of one step is the first term dropped. If
-$\|\ddot{\mathbf{x}}(t)\| \le M$ along the solution, then
+$\\|\ddot{\mathbf{x}}(t)\\| \le M$ along the solution, then
 
 $$
-\mathbf{x}(t_{n+1}) = \mathbf{x}(t_n) + h\,\mathbf{f}(\mathbf{x}(t_n), t_n) + \mathbf{r}_n,
+\mathbf{x}(t_{n+1}) = \mathbf{x}(t_n) + h\\,\mathbf{f}(\mathbf{x}(t_n), t_n) + \mathbf{r}_n,
 \qquad
-\|\mathbf{r}_n\| \le \tfrac{M h^2}{2}.
+\\|\mathbf{r}_n\\| \le \tfrac{M h^2}{2}.
 $$
 
 The remainder $\mathbf r_n$ is the **local error**: what one step loses when
@@ -113,27 +113,27 @@ The proof is short, and its structure matters more than its constant.
 
 **Proposition (Euler converges at order 1).** *Let $\mathbf{f}$ be
 $L$-Lipschitz in $\mathbf{x}$, that is
-$\|\mathbf f(\mathbf x,t)-\mathbf f(\mathbf y,t)\|\le L\|\mathbf x-\mathbf y\|$
+$\\|\mathbf f(\mathbf x,t)-\mathbf f(\mathbf y,t)\\|\le L\\|\mathbf x-\mathbf y\\|$
 for all $\mathbf x$, $\mathbf y$ and $t$, and let the solution of
 $\dot{\mathbf x}=\mathbf f(\mathbf x,t)$ from $\mathbf x(0)=\mathbf x_0$
-satisfy $\|\ddot{\mathbf{x}}(t)\| \le M$ on $[0, T]$. Then the Euler iterates
+satisfy $\\|\ddot{\mathbf{x}}(t)\\| \le M$ on $[0, T]$. Then the Euler iterates
 [Eq. 38.2.1](#eq_mdl-ode-euler-update) from the same start obey*
 
 $$
-\max_{n \le T/h} \|\mathbf{x}_n - \mathbf{x}(t_n)\|
-\;\le\; \frac{M h}{2L}\left(e^{LT} - 1\right)
-\;=\; O(h).
+\max_{n \le T/h} \\|\mathbf{x}_n - \mathbf{x}(t_n)\\|
+\\;\le\\; \frac{M h}{2L}\left(e^{LT} - 1\right)
+\\;=\\; O(h).
 $$
 
-**Proof.** Let $\varepsilon_n = \|\mathbf{x}_n - \mathbf{x}(t_n)\|$, and
+**Proof.** Let $\varepsilon_n = \\|\mathbf{x}_n - \mathbf{x}(t_n)\\|$, and
 subtract the Taylor identity above from the update
 [Eq. 38.2.1](#eq_mdl-ode-euler-update):
 
 $$
 \begin{aligned}
 \varepsilon_{n+1}
-&\le \underbrace{\|\mathbf{x}_n - \mathbf{x}(t_n)\| + h\,\|\mathbf{f}(\mathbf{x}_n, t_n) - \mathbf{f}(\mathbf{x}(t_n), t_n)\|}_{\le\, (1 + hL)\, \varepsilon_n \textrm{ by Lipschitz}} \\
-&\quad + \underbrace{\|\mathbf{r}_n\|}_{\le\, Mh^2/2} .
+&\le \underbrace{\\|\mathbf{x}_n - \mathbf{x}(t_n)\\| + h\\,\\|\mathbf{f}(\mathbf{x}_n, t_n) - \mathbf{f}(\mathbf{x}(t_n), t_n)\\|}_{\le\\, (1 + hL)\\, \varepsilon_n \textrm{ by Lipschitz}} \\
+&\quad + \underbrace{\\|\mathbf{r}_n\\|}_{\le\\, Mh^2/2} .
 \end{aligned}
 $$
 
@@ -150,7 +150,7 @@ $$
 using $(1 + hL)^n \le e^{nhL} \le e^{LT}$. $\blacksquare$
 
 For $\dot x=x$ on $[0,1]$ we have $M=\max|\ddot x|=e$ and $L=1$, so the bound
-is $\tfrac e2(e-1)h=2.3\,h$, against the true error $1.36\,h$: the right
+is $\tfrac e2(e-1)h=2.3\\,h$, against the true error $1.36\\,h$: the right
 order, with a pessimistic constant. The structure of the bound recurs for
 every solver. A local error of order $h^{p+1}$ per step becomes a global
 error of order $h^p$ after $T/h$ steps, inflated by the factor $e^{LT}$ that
@@ -182,11 +182,11 @@ The simplest improvement, the **midpoint method**, takes half an Euler step
 only to measure the slope there, and then takes the real step with that
 slope. Writing $\mathbf f(\mathbf x)$ for a field that does not depend on
 time, it is
-$\mathbf{x}_{n+1} = \mathbf{x}_n + h\,\mathbf{f}\!\left(\mathbf{x}_n + \tfrac{h}{2}\mathbf{f}(\mathbf{x}_n)\right)$.
+$\mathbf{x}_{n+1} = \mathbf{x}_n + h\\,\mathbf{f}\\!\left(\mathbf{x}_n + \tfrac{h}{2}\mathbf{f}(\mathbf{x}_n)\right)$.
 One Taylor line in one dimension shows why it helps:
 
 $$
-x + h f\!\left(x + \tfrac{h}{2} f(x)\right)
+x + h f\\!\left(x + \tfrac{h}{2} f(x)\right)
 = x + h f + \tfrac{h^2}{2} f' f + O(h^3).
 $$
 
@@ -200,7 +200,7 @@ method** takes a full trial Euler step instead and averages the slopes at the
 two ends of the step:
 
 $$
-\mathbf{x}_{n+1} = \mathbf{x}_n + \tfrac{h}{2}\Bigl[\mathbf{f}(\mathbf{x}_n) + \mathbf{f}\bigl(\mathbf{x}_n + h\,\mathbf{f}(\mathbf{x}_n)\bigr)\Bigr] .
+\mathbf{x}_{n+1} = \mathbf{x}_n + \tfrac{h}{2}\Bigl[\mathbf{f}(\mathbf{x}_n) + \mathbf{f}\bigl(\mathbf{x}_n + h\\,\mathbf{f}(\mathbf{x}_n)\bigr)\Bigr] .
 $$
 
 <p align="right">(38.2.2)</p>
@@ -218,10 +218,10 @@ Kutta in 1901:
 
 $$
 \begin{aligned}
-\mathbf{k}_1 &= \mathbf{f}(\mathbf{x}_n,\, t_n), \\
-\mathbf{k}_2 &= \mathbf{f}(\mathbf{x}_n + \tfrac{h}{2}\mathbf{k}_1,\, t_n + \tfrac{h}{2}), \\
-\mathbf{k}_3 &= \mathbf{f}(\mathbf{x}_n + \tfrac{h}{2}\mathbf{k}_2,\, t_n + \tfrac{h}{2}), \\
-\mathbf{k}_4 &= \mathbf{f}(\mathbf{x}_n + h\,\mathbf{k}_3,\, t_n + h), \\
+\mathbf{k}_1 &= \mathbf{f}(\mathbf{x}_n,\\, t_n), \\
+\mathbf{k}_2 &= \mathbf{f}(\mathbf{x}_n + \tfrac{h}{2}\mathbf{k}_1,\\, t_n + \tfrac{h}{2}), \\
+\mathbf{k}_3 &= \mathbf{f}(\mathbf{x}_n + \tfrac{h}{2}\mathbf{k}_2,\\, t_n + \tfrac{h}{2}), \\
+\mathbf{k}_4 &= \mathbf{f}(\mathbf{x}_n + h\\,\mathbf{k}_3,\\, t_n + h), \\
 \mathbf{x}_{n+1} &= \mathbf{x}_n + \tfrac{h}{6}\left(\mathbf{k}_1 + 2\mathbf{k}_2 + 2\mathbf{k}_3 + \mathbf{k}_4\right).
 \end{aligned}
 $$
@@ -317,7 +317,7 @@ the measured slopes should be $1$ and $4$. We test this on the spiral
 $\dot{\mathbf x}=\mathbf A\mathbf x$ of [Figure: An ODE as a velocity field](35_chapter_mdl-dynamics-01-notation.md#fig_mdl-dyn-ode-field), whose
 eigenvalues are $-0.5\pm\mathrm i$. A point on it loses length at rate
 $\tfrac12$ while it turns at unit speed, so from $\mathbf x_0=(2,0)$ the exact
-state at $T=2$ is $e^{-1}(2\cos 2,\,2\sin 2)=(-0.306,\,0.669)$, of length
+state at $T=2$ is $e^{-1}(2\cos 2,\\,2\sin 2)=(-0.306,\\,0.669)$, of length
 $0.736$ ([Section 38.1](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers)).
 
 <a id="mdl-numerical-solvers-runge-kutta-methods-1" name="mdl-numerical-solvers-runge-kutta-methods-1"></a>
@@ -338,7 +338,7 @@ of the length, that is by $1.84/n$.
 
 For RK4 the fraction comes from the stability function. One step is off by
 the fraction $|z|^5/120$, with $|z|=|\lambda T|/n=\sqrt5/n$, and the errors
-of $n$ steps add. The sum is $5^{5/2}/(120\,n^4)$ of the length, or
+of $n$ steps add. The sum is $5^{5/2}/(120\\,n^4)$ of the length, or
 $0.343/n^4$. The cell halves the step six times, from $8$ steps to $512$.
 
 <a id="odes-solvers-euler-rk4-order" name="odes-solvers-euler-rk4-order"></a>
@@ -385,7 +385,7 @@ the two-step **Adams--Bashforth method**, reads the field once per step and
 extrapolates from the last two readings:
 
 $$
-\mathbf{x}_{n+1} = \mathbf{x}_n + h\Bigl[\tfrac32\,\mathbf{f}(\mathbf{x}_n) - \tfrac12\,\mathbf{f}(\mathbf{x}_{n-1})\Bigr] .
+\mathbf{x}_{n+1} = \mathbf{x}_n + h\Bigl[\tfrac32\\,\mathbf{f}(\mathbf{x}_n) - \tfrac12\\,\mathbf{f}(\mathbf{x}_{n-1})\Bigr] .
 $$
 
 <p align="right">(38.2.5)</p>
@@ -411,7 +411,7 @@ different question: whether the errors of many steps die out or compound. For
 Euler and RK4 the answer caps the step size, however little accuracy we need.
 
 The smallest system that shows the problem has two decoupled modes,
-$\dot{\mathbf x}=\mathrm{diag}(-50,-1)\,\mathbf x$ from $(1,1)$, followed to
+$\dot{\mathbf x}=\mathrm{diag}(-50,-1)\\,\mathbf x$ from $(1,1)$, followed to
 $T=1$. By then the fast mode has decayed to $e^{-50}\approx10^{-22}$ and the
 slow one stands at $e^{-1}=0.368$. After $t\approx0.1$ only the slow mode is
 left, and steps of $h=0.1$ would follow it well. Yet the fast coordinate is
@@ -423,13 +423,13 @@ sets the step.
 
 Which steps are allowed? The stability function answers. On the test
 equation $\dot y=\lambda y$, whose solution decays if and only if
-$\mathrm{Re}\lambda<0$, a method turns $y_0$ into $R(z)^ny_0$ after $n$
-steps. The computed mode therefore decays if and only if $|R(z)|<1$. For
-forward Euler this reads $|1+z|<1$, and for a real $\lambda<0$ it is
-$-2<h\lambda<0$, or
+$\mathrm{Re}\lambda\lt 0$, a method turns $y_0$ into $R(z)^ny_0$ after $n$
+steps. The computed mode therefore decays if and only if $|R(z)|\lt 1$. For
+forward Euler this reads $|1+z|\lt 1$, and for a real $\lambda\lt 0$ it is
+$-2\lt h\lambda\lt 0$, or
 
 $$
-h < \frac{2}{|\lambda|} .
+h \lt  \frac{2}{|\lambda|} .
 $$
 
 For the bowl, $2/|\lambda|=2/50=0.04$ is the learning rate above which the
@@ -437,11 +437,11 @@ iterates of the opening grew.
 
 Below the limit we also get what the error bound of Euler's method lacked,
 an analysis for a field that contracts. A step now multiplies the error
-already made by $|1+h\lambda|<1$, where the general proof could only bound
+already made by $|1+h\lambda|\lt 1$, where the general proof could only bound
 this factor by $1+hL$. For $h\le1/|\lambda|$ the geometric sum of that proof
 stays below $1/(h|\lambda|)$, and the bound becomes $Mh/(2|\lambda|)$: the
 old bound without its exponential. For the bowl's equation from $x_0=1$,
-where $M=2500$, that is $25\,h$, within a factor of three of the true error.
+where $M=2500$, that is $25\\,h$, within a factor of three of the true error.
 
 #### Backward Euler <a id="backward-euler" name="backward-euler"></a>
 
@@ -449,20 +449,20 @@ A shorter step is one way out. The other looks odd at first: take Euler's
 step with the slope at the *end* of the step,
 
 $$
-\mathbf{x}_{n+1} = \mathbf{x}_n + h\,\mathbf{f}(\mathbf{x}_{n+1}, t_{n+1}) .
+\mathbf{x}_{n+1} = \mathbf{x}_n + h\\,\mathbf{f}(\mathbf{x}_{n+1}, t_{n+1}) .
 $$
 
 This is **backward Euler**. The unknown $\mathbf x_{n+1}$ stands on both
 sides, a nuisance we postpone until we have seen what the method achieves.
 
 **Proposition (backward Euler is stable at every step).** *On the test
-equation with $\mathrm{Re}\lambda<0$, backward Euler has the stability
-function $R(z)=1/(1-z)$, and $|R(z)|<1$ for every step $h>0$.*
+equation with $\mathrm{Re}\lambda\lt 0$, backward Euler has the stability
+function $R(z)=1/(1-z)$, and $|R(z)|\lt 1$ for every step $h\gt 0$.*
 
 **Proof.** One step is $y_{n+1}=y_n+h\lambda y_{n+1}$, so
 $y_{n+1}=y_n/(1-z)$, and
-$|1-z|\ge\mathrm{Re}(1-z)=1-\mathrm{Re}z>1$ when
-$\mathrm{Re}z<0$. $\blacksquare$
+$|1-z|\ge\mathrm{Re}(1-z)=1-\mathrm{Re}z\gt 1$ when
+$\mathrm{Re}z\lt 0$. $\blacksquare$
 
 The reason can be seen without the algebra. Forward Euler extrapolates with
 the slope at the point where it stands, and on a steep mode that slope, held
@@ -504,15 +504,15 @@ for n in [10, 20, 25, 50, 100]:
     print(f'{T / n:5.2f} {fwd[0]:10.1e} {fwd[1]:9.4f} {bwd[0]:10.1e} {bwd[1]:9.4f}')
 ```
 
-At $h=0.1$ both methods have the slow mode within about $5\%$ of the truth
+At $h=0.1$ both methods have the slow mode within about $5\\%$ of the truth
 ($0.349$ and $0.386$ against $0.368$), accurate enough for many purposes.
 Forward Euler nonetheless returns $4^{10}\approx10^6$ for the fast component,
 whose true value is $10^{-22}$. At $h=0.05$ its factor is the opening's
 $-1.5$, applied twenty times. At $h=0.04$ the factor is $-1$, and the fast
 component flips sign at every step and never shrinks. (The zero in the row
 $h=0.02$ is exact: there $1-50h=0$, and one step removes the fast mode.)
-Forward Euler needs $h<0.04$, a step at which its slow mode is already within
-about $2\%$. We asked for $5\%$, and stability made us compute $2\%$.
+Forward Euler needs $h\lt 0.04$, a step at which its slow mode is already within
+about $2\\%$. We asked for $5\\%$, and stability made us compute $2\\%$.
 
 Backward Euler is stable at every step size. Its slow-mode error is the
 $O(h)$ error of a first-order method, so stability does not bring accuracy.
@@ -521,17 +521,17 @@ $O(h)$ error of a first-order method, so stability does not bring accuracy.
 
 Forward Euler has a step-size limit and backward Euler has none. Where do
 other methods stand? A plot of the $z$ plane shows all of them at once. The
-**stability region** of a method is the set $\{z:|R(z)|<1\}$ where its update
+**stability region** of a method is the set $\\{z:|R(z)|\lt 1\\}$ where its update
 decays. A method is **A-stable** if its region contains the whole open left
-half-plane $\mathrm{Re}z<0$: it makes every decaying mode decay,
+half-plane $\mathrm{Re}z\lt 0$: it makes every decaying mode decay,
 whatever the step (Dahlquist, 1963). Backward Euler is A-stable, since
 its region is everything outside the closed unit disc around $+1$.
 
 [Figure: Stability regions in the complex plane of $z = h\lambda$ for the test…](#fig_mdl-dyn-stability-regions) marks the examples. The opening's
 step $h=0.05$ on $\dot x=-50x$ is the point $z=-2.5$, outside Euler's disc,
 and $h=0.01$ is $z=-0.5$, inside. The spiral, with $\lambda=-0.5\pm\mathrm i$,
-gives $|1+z|^2=(1-h/2)^2+h^2$, which is below $1$ if and only if $h<0.8$; at
-$h=0.8$ its two points $-0.4\pm0.8\,\mathrm i$ lie on the circle. A pure
+gives $|1+z|^2=(1-h/2)^2+h^2$, which is below $1$ if and only if $h\lt 0.8$; at
+$h=0.8$ its two points $-0.4\pm0.8\\,\mathrm i$ lie on the circle. A pure
 rotation puts $z$ on the imaginary axis, which touches Euler's disc only at
 the origin, so forward Euler makes an undamped oscillation grow at every
 step size (Exercises [Rotating modes](#ex_mdl-odes-solvers-rotating-modes) and
@@ -540,7 +540,7 @@ step size (Exercises [Rotating modes](#ex_mdl-odes-solvers-rotating-modes) and
 left half-plane, which is the behaviour backward Euler imitates and forward
 Euler does not.
 
-![Stability regions in the complex plane of $z = h\lambda$ for the test equation $\dot{y} = \lambda y$; a decaying mode sits in the left half-plane. Forward Euler decays only inside the disc $\lvert 1 + z \rvert < 1$, whose real slice is $-2 < h\lambda < 0$; RK4 enlarges it to a lobed region reaching $\approx -2.79$ on the real axis; backward Euler is stable everywhere except the disc around $+1$, in particular on the entire left half-plane, which is A-stability. The marked points are the opening's $h=0.05$ step, its $h=0.01$ step, and the spiral at $h=0.8$, on the edge of Euler's disc.](img/mdl-dyn-stability-regions.svg)
+![Stability regions in the complex plane of $z = h\lambda$ for the test equation $\dot{y} = \lambda y$; a decaying mode sits in the left half-plane. Forward Euler decays only inside the disc $\lvert 1 + z \rvert \lt  1$, whose real slice is $-2 \lt  h\lambda \lt  0$; RK4 enlarges it to a lobed region reaching $\approx -2.79$ on the real axis; backward Euler is stable everywhere except the disc around $+1$, in particular on the entire left half-plane, which is A-stability. The marked points are the opening's $h=0.05$ step, its $h=0.01$ step, and the spiral at $h=0.8$, on the edge of Euler's disc.](img/mdl-dyn-stability-regions.svg)
 
 <a id="fig_mdl-dyn-stability-regions" name="fig_mdl-dyn-stability-regions"></a>
 
@@ -550,7 +550,7 @@ and a polynomial other than a constant grows without bound as $z$ runs out
 along the negative real axis. Higher order therefore does not cure
 stiffness. RK4's region ends on the real axis at $z=-2.79$, the negative
 root of $R_{\textrm{RK4}}(z)=1$. On the bowl's equation it allows
-$h<2.79/50=0.056$ where Euler allows $0.04$, and it reads the field four
+$h\lt 2.79/50=0.056$ where Euler allows $0.04$, and it reads the field four
 times per step. This is why implicit methods are kept for stiff fields,
 while explicit ones are the default everywhere else. The stiff field that
 readers of this book meet most often is the gradient of a loss whose
@@ -568,13 +568,13 @@ $$
 
 a field that vanishes at the critical points of $\mathcal L$ and along
 whose trajectories the loss only falls:
-$\tfrac{d}{dt}\mathcal L(\mathbf{x}(t)) = \nabla \mathcal L^\top \dot{\mathbf{x}} = -\|\nabla \mathcal L\|^2 \le 0$.
+$\tfrac{d}{dt}\mathcal L(\mathbf{x}(t)) = \nabla \mathcal L^\top \dot{\mathbf{x}} = -\\|\nabla \mathcal L\\|^2 \le 0$.
 Gradient descent with learning rate $\eta$,
-$\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\, \nabla \mathcal L(\mathbf{x}_k)$,
+$\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\\, \nabla \mathcal L(\mathbf{x}_k)$,
 is forward Euler [Eq. 38.2.1](#eq_mdl-ode-euler-update) on this flow with $h = \eta$.
 
 [Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization) derives the learning-rate
-ceiling $\eta<2/\lambda_{\max}(\mathbf H)$ on a quadratic with Hessian
+ceiling $\eta\lt 2/\lambda_{\max}(\mathbf H)$ on a quadratic with Hessian
 $\mathbf H$ and studies the speed below it. We do not repeat the study of
 the speed. The ceiling we derive once more, in three arrows, because the
 route is what the solver view adds. Write
@@ -586,12 +586,12 @@ decaying mode with rate $-\lambda_i$, a copy of the test equation:
 $$
 \begin{aligned}
 \dot{\mathbf{x}} = -\nabla \mathcal L(\mathbf{x})
-\;\;&\xrightarrow{\textrm{linearize}}\;\;
+\\;\\;&\xrightarrow{\textrm{linearize}}\\;\\;
 \dot{\boldsymbol{\delta}} = -\mathbf H\boldsymbol{\delta} \\
-&\xrightarrow{\textrm{Euler}, \, h = \eta}\;\;
-\boldsymbol{\delta}_{k+1} = (\mathbf I - \eta \mathbf H)\,\boldsymbol{\delta}_k
-\;\;\xrightarrow{\textrm{stability}}\;\;
-\eta < \frac{2}{\lambda_{\max}(\mathbf H)} .
+&\xrightarrow{\textrm{Euler}, \\, h = \eta}\\;\\;
+\boldsymbol{\delta}_{k+1} = (\mathbf I - \eta \mathbf H)\\,\boldsymbol{\delta}_k
+\\;\\;\xrightarrow{\textrm{stability}}\\;\\;
+\eta \lt  \frac{2}{\lambda_{\max}(\mathbf H)} .
 \end{aligned}
 $$
 
@@ -673,7 +673,7 @@ Backward Euler only improves as the step grows, since its factors
 $1/(1+\eta\lambda_i)$ shrink. The catch is the solve. Its step
 $\mathbf x_{k+1}=\mathbf x_k-\eta\nabla\mathcal L(\mathbf x_{k+1})$ says that
 the gradient of
-$\mathcal L(\mathbf x)+\tfrac1{2\eta}\|\mathbf x-\mathbf x_k\|^2$ vanishes at
+$\mathcal L(\mathbf x)+\tfrac1{2\eta}\\|\mathbf x-\mathbf x_k\\|^2$ vanishes at
 $\mathbf x_{k+1}$, which for a convex loss makes it the proximal step
 $\mathrm{prox}_{\eta\mathcal L}(\mathbf x_k)$ of
 [Soft-Thresholding and the Proximal Operator](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-proximal-operators), applied to the loss itself. On our
@@ -683,7 +683,7 @@ set out to solve.
 
 The valley is the stiff system of [Stiffness and Implicit Methods](#sec_mdl-stiffness-implicit) in a
 milder form, with rates $10$ and $1$ in place of $50$ and $1$, and $\eta$ in
-place of $h$. At any $\eta<0.2$ the flat factor $1-\eta$ of gradient descent
+place of $h$. At any $\eta\lt 0.2$ the flat factor $1-\eta$ of gradient descent
 stays above $0.8$ (the table prints $0.81$ at $\eta=0.19$), so the flat
 direction loses less than a fifth of its length per step, however well the
 steep one does. In general it loses less than the fraction
@@ -705,13 +705,13 @@ A numerical solver replaces a trajectory by steps, and two properties judge
 it. Its order $p$ says how fast the error falls with the step: a local error
 $O(h^{p+1})$ accumulates to a global error $O(h^p)$, with $p=1$ for Euler and
 $p=4$ for RK4. Its stability region says which steps do not blow up: forward
-Euler needs $|1+h\lambda|<1$, backward Euler is stable on the whole left
+Euler needs $|1+h\lambda|\lt 1$, backward Euler is stable on the whole left
 half-plane and solves an equation at every step, and a system is stiff when
 a fast mode that has long decayed still sets the step. On a linear field
 both properties are read from the stability function $R(h\lambda)$, the
 factor by which one step multiplies a mode. Gradient descent is forward
 Euler on $\dot{\mathbf x}=-\nabla\mathcal L$, so its ceiling
-$\eta<2/\lambda_{\max}(\mathbf H)$ is the edge of Euler's region, and
+$\eta\lt 2/\lambda_{\max}(\mathbf H)$ is the edge of Euler's region, and
 ill-conditioning is stiffness.
 
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
@@ -722,12 +722,12 @@ ill-conditioning is stiffness.
    $\mathbf{k}_2 = \mathbf{f}(\mathbf{x} + h\mathbf{k}_1)$ of Heun's method:
    the Euler value $\mathbf{x} + h\mathbf{k}_1$ and the Heun value
    $\mathbf{x} + \tfrac{h}{2}(\mathbf{k}_1 + \mathbf{k}_2)$ differ by
-   $\Delta = \tfrac{h}{2}\|\mathbf{k}_2 - \mathbf{k}_1\|$. A controller
+   $\Delta = \tfrac{h}{2}\\|\mathbf{k}_2 - \mathbf{k}_1\\|$. A controller
    accepts the step, keeping the Heun value, when $\Delta \le \texttt{tol}$,
    and in either case continues with the step size
 
    $$
-   h \leftarrow h \min\!\Big(2,\ \max\!\big(0.2,\ 0.9\sqrt{\texttt{tol}/\Delta}\,\big)\Big).
+   h \leftarrow h \min\\!\Big(2,\ \max\\!\big(0.2,\ 0.9\sqrt{\texttt{tol}/\Delta}\\,\big)\Big).
    $$
 
     1. Which order of the local error does the exponent $1/2$ assume?
@@ -749,17 +749,17 @@ ill-conditioning is stiffness.
    whether a step is stable.
     1. For the spiral field of [Figure: An ODE as a velocity field](35_chapter_mdl-dynamics-01-notation.md#fig_mdl-dyn-ode-field), with
        eigenvalues $-0.5 \pm \mathrm i$, the text found that forward Euler
-       decays for $h < 0.8$. Find the largest such step for Heun's method
+       decays for $h \lt  0.8$. Find the largest such step for Heun's method
        from its stability function in [Eq. 38.2.4](#eq_mdl-ode-stability-function)
        (the condition is a cubic in $h$; solve it numerically), and for RK4.
        Heun's method reads the field twice per step and RK4 four times.
        Which of the three methods covers the most time per field evaluation
        without growing?
     1. For the rotational field
-       $\dot{\mathbf{x}} = \left(\begin{smallmatrix}0&-b\\b&0\end{smallmatrix}\right)\mathbf{x}$,
-       show that forward Euler multiplies $\|\mathbf{x}\|$ by
+       $\dot{\mathbf{x}} = \left(\begin{smallmatrix}0&-b\\\\b&0\end{smallmatrix}\right)\mathbf{x}$,
+       show that forward Euler multiplies $\\|\mathbf{x}\\|$ by
        $\sqrt{1 + h^2 b^2}$ per step and that backward Euler divides it by the
-       same factor. By which factor does each method change $\|\mathbf{x}\|$
+       same factor. By which factor does each method change $\\|\mathbf{x}\\|$
        over one revolution, that is $2\pi/(hb)$ steps, when $hb = 0.1$?
     1. The stability function of RK4 is the last formula in
        [Eq. 38.2.4](#eq_mdl-ode-stability-function), and its square modulus on the
@@ -767,7 +767,7 @@ ill-conditioning is stiffness.
        $|R(\mathrm iy)|^2 = 1 - y^6/72 + y^8/576$ for real $y$, and find the
        range of $hb$ for which RK4 does not amplify the rotation.
     1. An explicit Runge--Kutta method with $s$ stages computes
-       $\mathbf{k}_i = \mathbf{f}\big(\mathbf{x}_n + h\sum_{j<i} a_{ij}\mathbf{k}_j\big)$
+       $\mathbf{k}_i = \mathbf{f}\big(\mathbf{x}_n + h\sum_{j\lt i} a_{ij}\mathbf{k}_j\big)$
        for $i = 1, \ldots, s$ and
        $\mathbf{x}_{n+1} = \mathbf{x}_n + h\sum_{i} b_i\mathbf{k}_i$, as RK4
        does in [Eq. 38.2.3](#eq_mdl-ode-rk4-update). Show that its stability
@@ -777,11 +777,11 @@ ill-conditioning is stiffness.
 1. <a id="ex_mdl-odes-solvers-stiff-newton" name="ex_mdl-odes-solvers-stiff-newton"></a>[code] **Implicit steps on a stiff nonlinear field.** ● The text's stiff
    system is linear and diagonal, so each backward-Euler step was one linear
    solve. Take instead the damped pendulum
-   $\dot\phi=\omega$, $\dot\omega=-\sin\phi-c\,\omega$ of
+   $\dot\phi=\omega$, $\dot\omega=-\sin\phi-c\\,\omega$ of
    [Linearization at Fixed Points](35_chapter_mdl-dynamics-01-notation.md#subsec_mdl-ode-linearization) with the heavy damping $c=50$, from
    $(\phi,\omega)=(1,0)$ to $T=2$.
     1. Compute the eigenvalues of its Jacobian
-       $\mathbf J(\phi,\omega)=\left(\begin{smallmatrix}0&1\\-\cos\phi&-c\end{smallmatrix}\right)$
+       $\mathbf J(\phi,\omega)=\left(\begin{smallmatrix}0&1\\\\-\cos\phi&-c\end{smallmatrix}\right)$
        at the bottom, $(0,0)$, and the step-size limits of forward Euler and
        RK4 that they imply.
     1. Show that after the fast transient the motion nearly satisfies
@@ -811,8 +811,8 @@ ill-conditioning is stiffness.
        the exact flow does, while forward Euler's matrix has determinant
        $1+h^2$.
     1. Show that the eigenvalues of $\mathbf S_h$ are distinct and lie on the
-       unit circle if and only if $0<h<2$. What happens at $h=2$ and for
-       $h>2$?
+       unit circle if and only if $0\lt h\lt 2$. What happens at $h=2$ and for
+       $h\gt 2$?
     1. Show that $q^2+p^2+hqp$ is conserved exactly by the update. What does
        its level set through $(1,0)$ look like, and how far from the origin
        can the computed orbit get at $h=0.5$ and at $h=1$? (Hint: the axes of
@@ -820,7 +820,7 @@ ill-conditioning is stiffness.
        $\sqrt{(2+h)/(2-h)}$.)
     1. Integrate from $(1,0)$ to $T=200$ with forward Euler, backward Euler
        and symplectic Euler at $h=0.1$ and $h=1$, and report the largest and
-       smallest $\|(q,p)\|$ along each run.
+       smallest $\\|(q,p)\\|$ along each run.
     1. The update is the exact flow of $\dot q=p$ with $p$ frozen, for time
        $h$, followed by the exact flow of $\dot p=-q$ with $q$ frozen. Write
        the two generators $\mathbf P$ and $\mathbf Q$, whose sum is the
@@ -845,22 +845,22 @@ ill-conditioning is stiffness.
    again a gradient field, of the modified loss
 
    $$
-   \tilde{\mathcal L}(\mathbf{x}) = \mathcal L(\mathbf{x}) + \frac{\eta}{4}\|\nabla \mathcal L(\mathbf{x})\|^2 .
+   \tilde{\mathcal L}(\mathbf{x}) = \mathcal L(\mathbf{x}) + \frac{\eta}{4}\\|\nabla \mathcal L(\mathbf{x})\\|^2 .
    $$
 
     1. Expand the exact flow of $\tilde{\mathbf{f}}$ over time $\eta$ to
        second order, and show that
-       $\mathbf{f}_1 = -\tfrac12(\partial\mathbf{f}/\partial\mathbf{x})\,\mathbf{f}$.
+       $\mathbf{f}_1 = -\tfrac12(\partial\mathbf{f}/\partial\mathbf{x})\\,\mathbf{f}$.
        Derive $\tilde{\mathcal L}$ for $\mathbf{f} = -\nabla \mathcal L$.
        Which regions of parameter space does the added term penalize?
-    1. For $\mathcal L(x) = \tfrac{\lambda}{2}x^2$ with $0 < \eta\lambda < 1$,
+    1. For $\mathcal L(x) = \tfrac{\lambda}{2}x^2$ with $0 \lt  \eta\lambda \lt  1$,
        show that the iterates of gradient descent lie exactly on the gradient
        flow of $\tfrac{\tilde{\lambda}}{2}x^2$ with
        $\tilde{\lambda} = -\log(1 - \eta\lambda)/\eta$. Expand
        $\tilde{\lambda}$ in $\eta$ and compare it with the curvature of
        $\tilde{\mathcal L}$.
     1. Gradient descent on this quadratic still converges for
-       $1 < \eta\lambda < 2$, with iterates that alternate in sign.
+       $1 \lt  \eta\lambda \lt  2$, with iterates that alternate in sign.
        Trajectories of a scalar autonomous field with a Lipschitz constant
        cannot cross, so the time-$\eta$ map of such a field preserves order.
        Conclude that no such field takes the values of the iterates at the
@@ -895,11 +895,11 @@ ill-conditioning is stiffness.
        corresponding $\beta$ and compare the two conditions for small
        $\eta\lambda$.
     1. The heavy-ball recurrence on this quadratic converges if and only if
-       $0 < \eta\lambda < 2(1 + \beta)$ for $0 \le \beta < 1$ (Exercise
+       $0 \lt  \eta\lambda \lt  2(1 + \beta)$ for $0 \le \beta \lt  1$ (Exercise
        [Edge of stability with momentum](32_chapter_mdl-optimization-01-notation.md#ex_mdl-gradient-based-optimization-edge-of-stability-momentum)a
        of [Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization) asks for the proof).
        Translate the condition into one on $h$, $m$, $c$, and $\lambda$. The
-       ODE decays for every $\lambda > 0$, but its discretization does not.
+       ODE decays for every $\lambda \gt  0$, but its discretization does not.
        What is the largest stable step $h$ as $c \to 0$, in terms of the
        angular frequency $\sqrt{\lambda/m}$ of the oscillator? Which
        eigenvalue of the Hessian of an ill-conditioned quadratic sets the

@@ -27,7 +27,7 @@ that the rest of the book uses.
 
 The probability-flow ODE of the VP process with a learned score
 ([Scores Across Noise Levels](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-based-generative-modeling)),
-$\dot{\mathbf x}=-\tfrac12\beta\,\mathbf x-\tfrac12\beta\,\mathbf s_{\boldsymbol\theta}(\mathbf x,t)$,
+$\dot{\mathbf x}=-\tfrac12\beta\\,\mathbf x-\tfrac12\beta\\,\mathbf s_{\boldsymbol\theta}(\mathbf x,t)$,
 is semilinear: a linear term known in closed form plus a learned part. A
 Runge--Kutta step discretizes both, so the linear term adds to its error
 and, through the stability limit of [Stiffness and Implicit Methods](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-stiffness-implicit),
@@ -131,7 +131,7 @@ choice; Kidger (2022) (ch. 5) compares the two.
 A flow trained by likelihood has no reason to be cheap to integrate: the
 likelihood depends on where each point ends up, not on the route it took.
 Finlay et al. (2020) therefore penalize the kinetic
-energy $\int\mathbb{E}\|\mathbf f_{\boldsymbol\theta}\|^2\,dt$ during
+energy $\int\mathbb{E}\\|\mathbf f_{\boldsymbol\theta}\\|^2\\,dt$ during
 training. Between two fixed endpoints the straight path at constant speed
 has the least kinetic energy, so the penalty straightens the paths, and a
 solver crosses a straight path in few steps. Flow matching pursues the same
@@ -150,7 +150,7 @@ times, so an observation that arrives afterwards cannot change the course.
 A neural controlled differential equation
 (Kidger et al., 2020) lets every observation act. It drives
 the state by the interpolated data path $\mathbf X_t$ itself,
-$d\mathbf z=\mathbf f_{\boldsymbol\theta}(\mathbf z)\,d\mathbf X_t$, with a
+$d\mathbf z=\mathbf f_{\boldsymbol\theta}(\mathbf z)\\,d\mathbf X_t$, with a
 matrix-valued $\mathbf f_{\boldsymbol\theta}$. The equation has the form of
 an SDE with the data in place of the Brownian path, but the interpolated
 path is smooth, so the integral is the ordinary one. Its Euler step,
@@ -178,7 +178,7 @@ A point on a gradient flow descends its loss
 deterministically, by the Fokker--Planck equation. Does it descend anything?
 It does when the drift is a gradient, $\mathbf f=-\nabla V$, and $g$ is
 constant. The density then descends the free energy
-$\mathcal F(p)=\int Vp\,d\mathbf x+\tfrac{g^2}2\int p\log p\,d\mathbf x$.
+$\mathcal F(p)=\int Vp\\,d\mathbf x+\tfrac{g^2}2\int p\log p\\,d\mathbf x$.
 The first term is the mean potential energy, which is lowest when all the
 mass sits at the bottom of $V$. The second is the negative entropy, which is
 lowest when the mass is spread out. The drift serves the first and the noise
@@ -190,10 +190,10 @@ between two densities has to be the Wasserstein-2 distance, which measures
 the cost of transporting one into the other. The backward Euler step of
 [Gradient Descent as a Solver](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-gd-as-solver) shows where the distance enters: for a convex
 loss it minimizes
-$\mathcal L(\mathbf x)+\tfrac1{2\eta}\|\mathbf x-\mathbf x_k\|^2$. The JKO
+$\mathcal L(\mathbf x)+\tfrac1{2\eta}\\|\mathbf x-\mathbf x_k\\|^2$. The JKO
 scheme (Jordan et al., 1998) is this step with densities in
 place of points and the cost of transport in place of the squared distance,
-$p_{k+1}=\arg\min_p\,\mathcal F(p)+\tfrac1{2\eta}W_2^2(p,p_k)$. As
+$p_{k+1}=\arg\min_p\\,\mathcal F(p)+\tfrac1{2\eta}W_2^2(p,p_k)$. As
 $\eta\to0$ its steps converge to the solution of the Fokker--Planck
 equation.
 
@@ -201,7 +201,7 @@ Langevin dynamics is the case to remember. Its drift is half the score of
 its target and its noise has $g=1$ ([Sampling with a Score](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-langevin-sampling)).
 Write $p_\infty$ for the target, to keep $p$ for the density of the cloud.
 Then $V=-\tfrac12\log p_\infty$, and the free energy is
-$\tfrac12D_{\textrm{KL}}(p\,\|\,p_\infty)$. A cloud of Langevin particles
+$\tfrac12D_{\textrm{KL}}(p\\,\\|\\,p_\infty)$. A cloud of Langevin particles
 runs gradient descent on its KL divergence to the target, with distance
 measured by transport. This is why transport, from the continuity equation
 to Benamou--Brenier (Benamou & Brenier, 2000), keeps reappearing in the
@@ -217,8 +217,8 @@ has a short memory and a smooth path, and for a smooth path there is only
 one integral, the ordinary one. Wong & Zakai (1965) proved that as such
 paths approach a Brownian path, the solutions of the ordinary equations
 converge to the Stratonovich solution. In one dimension the Stratonovich
-reading of $dX=f\,dt+g\,dW$ is the Itô equation with the drift
-$f+\tfrac12g\,\partial_xg$.
+reading of $dX=f\\,dt+g\\,dW$ is the Itô equation with the drift
+$f+\tfrac12g\\,\partial_xg$.
 
 The two readings agree for the additive noise of diffusion models. For
 multiplicative noise they differ, and the theorem says how to choose. An
@@ -234,14 +234,14 @@ Gradient descent is forward Euler on the gradient flow
 discretization? A minibatch gradient is the full gradient plus noise, with a
 covariance $\boldsymbol\Sigma$ that shrinks as $1/B$ with the batch size
 $B$. Li et al. (2017) propose the SDE
-$d\boldsymbol\theta=-\nabla\mathcal L\,dt+\sqrt{\eta}\,\boldsymbol\Sigma^{1/2}d\mathbf W$.
+$d\boldsymbol\theta=-\nabla\mathcal L\\,dt+\sqrt{\eta}\\,\boldsymbol\Sigma^{1/2}d\mathbf W$.
 Take an Euler--Maruyama step of length $\eta$. It multiplies the noise
 coefficient by another $\sqrt\eta$, and the result is one step of stochastic
 gradient descent with learning rate $\eta$.
 
 The learning rate therefore appears twice, as the length of the step and
 inside the noise. When $\boldsymbol\Sigma$ is the same multiple
-$c\,\mathbf I$ of the identity everywhere, the free energy above applies
+$c\\,\mathbf I$ of the identity everywhere, the free energy above applies
 with $V=\mathcal L$ and $g^2=\eta c$, which weighs the entropy against the
 loss. In this sense the learning rate is a temperature. On a quadratic loss
 the iterates settle into the stationary Gaussian of an OU process
@@ -265,7 +265,7 @@ Girsanov's theorem (Oksendal, 2003) gives this divergence in closed
 form for two processes with the same $g$ and the drifts $\mathbf f$ and
 $\mathbf f'$. The KL divergence between their path laws is the KL divergence
 between their starting laws plus
-$\tfrac12\int\mathbb{E}\|\mathbf f-\mathbf f'\|^2/g^2\,dt$, with the
+$\tfrac12\int\mathbb{E}\\|\mathbf f-\mathbf f'\\|^2/g^2\\,dt$, with the
 expectation over paths of the first process. The condition on $g$ cannot be
 dropped: two processes with different $g$ can be told apart from a single
 path, by its quadratic variation ([Quadratic Variation](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-quadratic-variation)),

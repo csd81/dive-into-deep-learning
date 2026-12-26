@@ -475,7 +475,7 @@ $p(w, o) = X_{wo} / \sum_{w', o'} X_{w'o'}$ for the share of all pairs
 that are $(w, o)$, and $p(w)$ and $p(o)$ for its row and column sums.
 Then
 
-$$\textrm{pmi}(w, o) = \log \frac{p(w, o)}{p(w)\, p(o)}$$
+$$\textrm{pmi}(w, o) = \log \frac{p(w, o)}{p(w)\\, p(o)}$$
 
 is positive for pairs that attract and negative for pairs that repel.
 
@@ -616,8 +616,8 @@ of the neighbors. The model scores a pair by the inner product $s(w, o) =
 \mathbf{u}_o^\top \mathbf{v}_w$. That GPT used one table for both ends,
 reading tokens in and scoring them out. Skip-gram does not tie its
 tables, and for a good reason. With one table, a word's score with itself
-would be $\|\mathbf{v}_w\|^2$, which is never negative, so the model would
-give every word at least even odds, $\sigma(\|\mathbf{v}_w\|^2) \geq 1/2$
+would be $\\|\mathbf{v}_w\\|^2$, which is never negative, so the model would
+give every word at least even odds, $\sigma(\\|\mathbf{v}_w\\|^2) \geq 1/2$
 in the notation below, of being its own neighbor. Yet most words of our
 slice never occur within five positions of themselves.
 
@@ -684,7 +684,7 @@ say little about either word, and would take most of the training time.
 So each occurrence of a word that makes up a share $f(w)$ of the text is
 discarded with probability
 
-$$\max\left(1 - \sqrt{t / f(w)},\, 0\right), \quad t = 10^{-4}.$$
+$$\max\left(1 - \sqrt{t / f(w)},\\, 0\right), \quad t = 10^{-4}.$$
 
 Words rarer than $t$ are always kept, and a word that makes up 1% of the
 text is kept with probability $\sqrt{10^{-4}/10^{-2}} = 0.1$. The decision
@@ -876,7 +876,7 @@ dimensions for every score $s(w, o)$ to be chosen freely. For a table of
 100 columns this is a bold assumption, and we return to it. The loss,
 summed over the corpus, then separates into one logistic regression per
 pair. The pair $(w, o)$ is a positive example $X_{wo}$ times. It is a
-noise pair about $K\, n_w\, P(o)$ times, where $n_w = \sum_o X_{wo}$
+noise pair about $K\\, n_w\\, P(o)$ times, where $n_w = \sum_o X_{wo}$
 counts the observed pairs with center $w$: each of these $n_w$ pairs
 draws $K$ noise words, and each draw is $o$ with probability $P(o)$.
 
@@ -885,7 +885,7 @@ positives and $b$ negatives incurs the loss $-a \log \sigma(s) - b \log
 \sigma(-s)$. Since $\sigma'(s) = \sigma(s)(1 - \sigma(s))$ and
 $\sigma(-s) = 1 - \sigma(s)$, its derivative is
 
-$$-a\,\big(1 - \sigma(s)\big) + b\, \sigma(s),$$
+$$-a\\,\big(1 - \sigma(s)\big) + b\\, \sigma(s),$$
 
 which vanishes where $\sigma(s) = a/(a + b)$, that is at $s = \log(a/b)$.
 The best score is the logarithm of the ratio of the two counts. In our
@@ -893,7 +893,7 @@ case the ratio is $X_{wo} / (K n_w P(o))$, and since
 $X_{wo}/n_w = p(w, o)/p(w)$, its logarithm splits into three terms. The
 optimum is
 
-$$s^*(w, o) = \log \frac{X_{wo}}{K\, n_w\, P(o)} = \textrm{pmi}(w, o) - \log K + \log \frac{p(o)}{P(o)}.$$
+$$s^\ast(w, o) = \log \frac{X_{wo}}{K\\, n_w\\, P(o)} = \textrm{pmi}(w, o) - \log K + \log \frac{p(o)}{P(o)}.$$
 
 <p align="right">(19.1.2)</p>
 
@@ -913,7 +913,7 @@ in full, for any noise distribution (Exercise
 
 With $\alpha = 0.75$ the offset stays, and it depends on the context word
 alone. A rare word is drawn as noise more often than its frequency,
-$P(o) > p(o)$, so the offset lowers its scores. The word2vec authors
+$P(o) \gt  p(o)$, so the offset lowers its scores. The word2vec authors
 chose the 0.75 power because it worked better than 0 or 1; the optimum
 shows why it works (Levy et al., 2015). It counteracts the
 best-known weakness of PMI, which gives two rare words that meet once a
@@ -1093,7 +1093,7 @@ algebra, with no learning rate to choose and no noise to draw.
 GloVe (Pennington et al., 2014) fits the logarithm of the
 counts directly, by weighted least squares. In our notation it minimizes
 
-$$\sum_{w, o:\, X_{wo} > 0} h(X_{wo}) \big(\mathbf{u}_o^\top \mathbf{v}_w + b_w + c_o - \log X_{wo}\big)^2, \qquad h(x) = \min\big((x / x_{\max})^{0.75},\, 1\big),$$
+$$\sum_{w, o:\\, X_{wo} \gt  0} h(X_{wo}) \big(\mathbf{u}_o^\top \mathbf{v}_w + b_w + c_o - \log X_{wo}\big)^2, \qquad h(x) = \min\big((x / x_{\max})^{0.75},\\, 1\big),$$
 
 <p align="right">(19.1.3)</p>
 
@@ -1230,7 +1230,7 @@ the choice of method. We test this on our slice.
 
 Does any setting move $\rho$ as much as the choice of method? To find
 out, the 23 stored runs vary both: SGNS with noise exponents $\alpha \in
-\{0, 0.75, 1\}$, with and without subsampling, in three seeds each;
+\\{0, 0.75, 1\\}$, with and without subsampling, in three seeds each;
 GloVe in three seeds; and SVD-PPMI, which needs no seed, with context
 exponents 1 and 0.75. The cell prints $\rho$ of seed 0 with its interval
 and the range over the seeds. As a live check, its last line sets the
@@ -1849,7 +1849,7 @@ cannot have two meanings; vectors computed from context come next.
 ### Exercises <a id="exercises" name="exercises"></a>
 
 1. **Subsampling and the optimum.** Each occurrence of a word $w$ of
-   relative frequency $f(w) > t$ is kept with probability $r_w =
+   relative frequency $f(w) \gt  t$ is kept with probability $r_w =
    \sqrt{t/f(w)}$; rarer words have $r_w = 1$.
     1. Show that the expected number of kept occurrences of $w$ in a corpus
        of $N$ tokens is $N\sqrt{t f(w)}$. Subsampling thus replaces a
@@ -1859,7 +1859,7 @@ cannot have two meanings; vectors computed from context come next.
        survives with probability $r_w r_o$, and keep the noise distribution
        $P$ computed from the full counts, as the code does. Show that the
        free-score optimum on the subsampled text is
-       $s^*(w, o) + \log r_o - \log \bar r_w$, where $\bar r_w = \sum_{o'}
+       $s^\ast(w, o) + \log r_o - \log \bar r_w$, where $\bar r_w = \sum_{o'}
        r_{o'} X_{wo'} / \sum_{o'} X_{wo'}$. Why does the keep rate of the
        center word cancel?
     1. Which scores does subsampling lower the most, and how does its
@@ -1891,7 +1891,7 @@ cannot have two meanings; vectors computed from context come next.
 
 1. [code] **Analogy accuracy and width.** ● Download the Google analogy set
    `questions-words.txt` (Apache-2.0) and train SGNS on the slice with
-   `DIM` $\in \{25, 50, 100, 300\}$, three seeds each.
+   `DIM` $\in \\{25, 50, 100, 300\\}$, three seeds each.
     1. Report the number of covered questions and the 3CosAdd accuracy with
        and without excluding the query words, with the seed range. At
        which width does the difference between the two protocols shrink?
@@ -1941,7 +1941,7 @@ cannot have two meanings; vectors computed from context come next.
        linear function of the one-hot vector of rank at most $d$. Under a
        linear model, when can it differ from one-hot features at all?
     1. Fit the linear model of [Section 4.7](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house) with one-hot
-       features and with tables of width $d \in \{2, 4, 32\}$, and then
+       features and with tables of width $d \in \\{2, 4, 32\\}$, and then
        with a small MLP on top of each. Compare the $k$-fold validation
        errors of that section over three seeds.
     1. Plot the rows of the width-2 table, and say whether neighborhoods
@@ -2556,7 +2556,7 @@ class:
 
 $$
 \bar{\mathbf{h}} = \frac{1}{T} \sum_{t=1}^{T} \mathbf{h}_t, \qquad
-\mathbf{z} = \mathbf{W}_\textrm{c}\, \textrm{LN}\big(\textrm{GELU}(\mathbf{W}_\textrm{d} \bar{\mathbf{h}})\big) + \mathbf{b}_\textrm{c}.
+\mathbf{z} = \mathbf{W}_\textrm{c}\\, \textrm{LN}\big(\textrm{GELU}(\mathbf{W}_\textrm{d} \bar{\mathbf{h}})\big) + \mathbf{b}_\textrm{c}.
 $$
 
 That is a mean, a dense layer $\mathbf{W}_\textrm{d}$ of size
@@ -3711,7 +3711,7 @@ with $N$ parameters, $N_\textrm{emb}$ of them in the embedding table,
 therefore spends about
 
 $$
-C = 2\, (N - N_\textrm{emb})\, T
+C = 2\\, (N - N_\textrm{emb})\\, T
 $$
 
 <p align="right">(19.2.2)</p>
@@ -4532,7 +4532,7 @@ d2l.lm_free()
 So the answer to the opening guess is 6%: mean pooling puts a relevant
 passage among the first ten for 6% of the questions, against BM25's 96%.
 For scale, ten passages drawn at random would contain a relevant one for
-about $10 \times 1.35 / 5{,}324 \approx 0.25\%$ of the questions. The
+about $10 \times 1.35 / 5{,}324 \approx 0.25\\%$ of the questions. The
 average is about 25 times better than chance and still of little use. Our
 `load_array` question lands on the book's page of utility functions, one
 heading above the passage on training utilities that answers it. The
@@ -4558,14 +4558,14 @@ the same way. For unit vectors $\mathbf{z}_1, \ldots, \mathbf{z}_n$, expand
 the squared length of their sum:
 
 $$
-\Big\|\sum_{i=1}^n \mathbf{z}_i\Big\|^2 = \sum_{i=1}^n \|\mathbf{z}_i\|^2 + \sum_{i \neq j} \mathbf{z}_i^\top \mathbf{z}_j = n + n(n-1)\,\bar c,
+\Big\\|\sum_{i=1}^n \mathbf{z}_i\Big\\|^2 = \sum_{i=1}^n \\|\mathbf{z}_i\\|^2 + \sum_{i \neq j} \mathbf{z}_i^\top \mathbf{z}_j = n + n(n-1)\\,\bar c,
 $$
 
 where $\bar c$ is the mean cosine over the $n(n-1)$ ordered pairs. Solving
 for $\bar c$, with $\bar{\mathbf{z}}$ the mean vector,
 
 $$
-\bar c = \frac{n \|\bar{\mathbf{z}}\|^2 - 1}{n - 1} \approx \|\bar{\mathbf{z}}\|^2.
+\bar c = \frac{n \\|\bar{\mathbf{z}}\\|^2 - 1}{n - 1} \approx \\|\bar{\mathbf{z}}\\|^2.
 $$
 
 <p align="right">(19.3.1)</p>
@@ -4786,14 +4786,14 @@ $$
 $$
 
 As $B$ grows, with the passages drawn from the data, the average tends to
-$\mathbb{E}_{\mathbf{d}}\, e^{\mathbf{q}_i^\top \mathbf{d}/\tau}$; the
+$\mathbb{E}_{\mathbf{d}}\\, e^{\mathbf{q}_i^\top \mathbf{d}/\tau}$; the
 positive is one term of $B$, and its share vanishes. For unit vectors,
-$\mathbf{q}^\top \mathbf{d} = 1 - \tfrac{1}{2}\|\mathbf{q} - \mathbf{d}\|^2$.
+$\mathbf{q}^\top \mathbf{d} = 1 - \tfrac{1}{2}\\|\mathbf{q} - \mathbf{d}\\|^2$.
 Substituting this in both terms, the constants $-1/\tau$ and $+1/\tau$
 cancel, and averaging over questions gives
 
 $$
-\lim_{B \to \infty} \big(\ell - \log B\big) = \frac{1}{2\tau}\, \mathbb{E}\big[\|\mathbf{q} - \mathbf{d}^+\|^2\big] + \mathbb{E}_{\mathbf{q}} \Big[\log \mathbb{E}_{\mathbf{d}}\, e^{-\|\mathbf{q} - \mathbf{d}\|^2/(2\tau)}\Big],
+\lim_{B \to \infty} \big(\ell - \log B\big) = \frac{1}{2\tau}\\, \mathbb{E}\big[\\|\mathbf{q} - \mathbf{d}^+\\|^2\big] + \mathbb{E}_{\mathbf{q}} \Big[\log \mathbb{E}_{\mathbf{d}}\\, e^{-\\|\mathbf{q} - \mathbf{d}\\|^2/(2\tau)}\Big],
 $$
 
 <p align="right">(19.3.4)</p>
@@ -4812,7 +4812,7 @@ embedders by their passages alone, Wang and Isola measure the same kernel
 on two independent passages $\mathbf{z}$ and $\mathbf{z}'$,
 
 $$
-\mathcal{U}_t = \log \mathbb{E}\, e^{-t\|\mathbf{z} - \mathbf{z}'\|^2},
+\mathcal{U}_t = \log \mathbb{E}\\, e^{-t\\|\mathbf{z} - \mathbf{z}'\\|^2},
 $$
 
 which also falls as the vectors spread out. The loss's own kernel has
@@ -4870,11 +4870,11 @@ proof takes one line.
 
 **Proposition.** *For unit vectors drawn from one distribution, with
 anisotropy $a$ (the mean cosine between two independent draws), the
-uniformity $\mathcal{U}_t$ is at least $-2t(1 - a)$ for every $t > 0$.*
+uniformity $\mathcal{U}_t$ is at least $-2t(1 - a)$ for every $t \gt  0$.*
 
-**Proof.** The logarithm is concave, so $\log \mathbb{E}\, e^{X} \geq
-\mathbb{E}\, X$ by Jensen's inequality. Take $X = -t\|\mathbf{z} -
-\mathbf{z}'\|^2 = -t(2 - 2\mathbf{z}^\top \mathbf{z}')$, whose expectation
+**Proof.** The logarithm is concave, so $\log \mathbb{E}\\, e^{X} \geq
+\mathbb{E}\\, X$ by Jensen's inequality. Take $X = -t\\|\mathbf{z} -
+\mathbf{z}'\\|^2 = -t(2 - 2\mathbf{z}^\top \mathbf{z}')$, whose expectation
 is $-2t(1 - a)$. $\blacksquare$
 
 The uniformity $\mathcal{U}_t$ is never above 0, its worst value, and while
@@ -5570,7 +5570,7 @@ Training moved pairs apart: the alignment, the mean squared distance within
 pairs, grows from 0.19 for raw mean pooling to 0.60. That seems to
 contradict the pull of the alignment term, until we compare it with how far
 apart passages lie in general. For unit vectors
-$\|\mathbf{z} - \mathbf{z}'\|^2 = 2 - 2\,\mathbf{z}^\top \mathbf{z}'$, so
+$\\|\mathbf{z} - \mathbf{z}'\\|^2 = 2 - 2\\,\mathbf{z}^\top \mathbf{z}'$, so
 two random passages lie at mean squared distance $2 - 2a$, with $a$ the
 anisotropy. The table sets the two distances side by side
 ([Table: Mean squared distance between a question and its relevant passage…](#tab_lm_emb_distances)).
@@ -5621,7 +5621,7 @@ with $\ell^{(k)}$ the loss [Eq. 19.3.2](#eq_lm_infonce) on the first $k$
 coordinates, renormalized, and $\mathcal{K}$ a set of widths. Each prefix
 must then be an embedding on its own, as each doll of a Russian nesting set
 is a complete doll. Our Matryoshka model was trained with
-$\mathcal{K} = \{768, 512, 256, 128, 64\}$. Qwen3-Embedding supports such
+$\mathcal{K} = \\{768, 512, 256, 128, 64\\}$. Qwen3-Embedding supports such
 prefixes: its model card allows any width from 32 to 1,024 coordinates.
 
 *Quantization* keeps all coordinates at lower precision. The simplest form,
@@ -5988,7 +5988,7 @@ Matryoshka training kept its advantage on its own data but not on the book.
     1. For a finite batch whose negatives are drawn independently from the
        passages, show that the expectation over batches of
        $\log \frac{1}{B - 1}\sum_{j \neq i} e^{c_{ij}/\tau}$ is at most
-       $\log \mathbb{E}_{\mathbf{d}}\, e^{\mathbf{q}_i^\top \mathbf{d}/\tau}$.
+       $\log \mathbb{E}_{\mathbf{d}}\\, e^{\mathbf{q}_i^\top \mathbf{d}/\tau}$.
        Which way does the positive's own term push the finite-batch value?
        Does a small batch overstate or understate the uniformity term?
     1. Show that the uniformity of [Eq. 19.3.4](#eq_lm_align_uniform), with the
@@ -6005,7 +6005,7 @@ Matryoshka training kept its advantage on its own data but not on the book.
        version with the logarithm inside.
 
 1. <a id="ex_lm_emb-temperature" name="ex_lm_emb-temperature"></a>[code] **Temperature.** ● Train the contrastive model at
-   $\tau \in \{0.02, 0.05, 0.1, 0.2\}$ with $B = 64$ and the chosen learning
+   $\tau \in \\{0.02, 0.05, 0.1, 0.2\\}$ with $B = 64$ and the chosen learning
    rate, with seeds 0, 1 and 2 each, and report Recall@10 on the dev
    questions with paired, document-clustered intervals against
    $\tau = 0.05$.
@@ -6599,7 +6599,7 @@ read first.
 #### The Inverted Index <a id="the-inverted-index" name="the-inverted-index"></a>
 
 Write the index as a matrix $\mathbf{W}$ with one row for every term of the
-vocabulary and one column for every chunk, and $W_{td} > 0$ only if term $t$
+vocabulary and one column for every chunk, and $W_{td} \gt  0$ only if term $t$
 occurs in chunk $d$. Stored row by row as a sparse matrix, row $t$ lists the
 chunks that contain $t$. A chunk is a list of words; the index turns this
 around into a list of chunks for every word, hence the name *inverted
@@ -6649,7 +6649,7 @@ more about it than one that uses it once, but not five times more. And a long
 chunk contains many words by chance. BM25 turns each intuition into a factor:
 
 $$
-W_{td} = \mathrm{idf}(t)\, \frac{\mathrm{tf}_{td}}{\mathrm{tf}_{td} + k_1 \left(1 - b + b\, |d| / \overline{|d|}\right)}, \qquad \mathrm{idf}(t) = \log\left(1 + \frac{N - \mathrm{df}_t + 0.5}{\mathrm{df}_t + 0.5}\right).
+W_{td} = \mathrm{idf}(t)\\, \frac{\mathrm{tf}_{td}}{\mathrm{tf}_{td} + k_1 \left(1 - b + b\\, |d| / \overline{|d|}\right)}, \qquad \mathrm{idf}(t) = \log\left(1 + \frac{N - \mathrm{df}_t + 0.5}{\mathrm{df}_t + 0.5}\right).
 $$
 
 <p align="right">(19.4.1)</p>
@@ -7360,7 +7360,7 @@ question finds its $n_{\text{probe}}$ nearest centroids and scans only their
 cells. With cells of equal size it compares
 
 $$
-n_{\text{list}} + n_{\text{probe}}\, \frac{N}{n_{\text{list}}}
+n_{\text{list}} + n_{\text{probe}}\\, \frac{N}{n_{\text{list}}}
 $$
 
 vectors instead of $N$: the centroids, then the probed cells. What the index
@@ -7473,8 +7473,8 @@ reconstructions; this product of small codebooks gives the method its name.
 
 The smallest case can be done by hand (left of [Figure: Product quantization and the inverted file](#fig_lm_ivf_pq)).
 Take $m = 4$, $M = 2$ and $K = 2$,
-with codebooks $\{(1, 0), (0, 1)\}$ for the first two coordinates and
-$\{(1, 1), (-1, 0)\}$ for the last two. For
+with codebooks $\\{(1, 0), (0, 1)\\}$ for the first two coordinates and
+$\\{(1, 1), (-1, 0)\\}$ for the last two. For
 $\mathbf{x} = (0.9, 0.2, -0.8, 0.1)$ the first block is nearest to $(1, 0)$
 (squared distance 0.05 against 1.45) and the second to $(-1, 0)$ (0.05
 against 4.05), so the code is $(0, 1)$ and $\hat{\mathbf{x}} = (1, 0, -1, 0)$.
@@ -7494,14 +7494,14 @@ coordinates and therefore over blocks. For a question $\mathbf{y}$, kept
 exact,
 
 $$
-\|\mathbf{y} - \hat{\mathbf{x}}\|^2 = \sum_{j=1}^{M} \big\|\mathbf{y}^{(j)} - \mathbf{c}_{j,i_j}\big\|^2 = \sum_{j=1}^{M} T_j[i_j].
+\\|\mathbf{y} - \hat{\mathbf{x}}\\|^2 = \sum_{j=1}^{M} \big\\|\mathbf{y}^{(j)} - \mathbf{c}_{j,i_j}\big\\|^2 = \sum_{j=1}^{M} T_j[i_j].
 $$
 
 <p align="right">(19.4.3)</p>
 
 <a id="eq_lm_adc" name="eq_lm_adc"></a>
 
-The table $T_j[i] = \|\mathbf{y}^{(j)} - \mathbf{c}_{j,i}\|^2$ has $MK$
+The table $T_j[i] = \\|\mathbf{y}^{(j)} - \mathbf{c}_{j,i}\\|^2$ has $MK$
 entries and depends only on the question, so it is built once per question
 with $Km$ multiply-adds, the cost of 256 exact distances at $K = 256$; after
 that each code costs $M$ look-ups, whatever $m$ is. Only the stored vectors
@@ -7514,12 +7514,12 @@ for the quantization error. The triangle inequality bounds the error for
 every question at once,
 
 $$
-\big|\, \|\mathbf{y} - \mathbf{x}\| - \|\mathbf{y} - \hat{\mathbf{x}}\| \,\big| \le \|\mathbf{e}\|,
+\big|\\, \\|\mathbf{y} - \mathbf{x}\\| - \\|\mathbf{y} - \hat{\mathbf{x}}\\| \\,\big| \le \\|\mathbf{e}\\|,
 $$
 
 so a vector that is quantized well is ranked well. In the hand case the
 error of the distance, $|\sqrt{1.30} - \sqrt{2}| = 0.27$, stays below
-$\|\mathbf{e}\| = \sqrt{0.10} = 0.32$. Like the distance, $\|\mathbf{e}\|^2$
+$\\|\mathbf{e}\\| = \sqrt{0.10} = 0.32$. Like the distance, $\\|\mathbf{e}\\|^2$
 is a sum over blocks, so the mean squared error of the quantizer is the sum
 of the distortions of its $M$ codebooks, each minimized by its own k-means.
 
@@ -7527,7 +7527,7 @@ On average we can say more. Substituting
 $\mathbf{y} - \mathbf{x} = (\mathbf{y} - \hat{\mathbf{x}}) - \mathbf{e}$ gives
 
 $$
-\|\mathbf{y} - \mathbf{x}\|^2 = \|\mathbf{y} - \hat{\mathbf{x}}\|^2 - 2\,(\mathbf{y} - \hat{\mathbf{x}})^\top \mathbf{e} + \|\mathbf{e}\|^2.
+\\|\mathbf{y} - \mathbf{x}\\|^2 = \\|\mathbf{y} - \hat{\mathbf{x}}\\|^2 - 2\\,(\mathbf{y} - \hat{\mathbf{x}})^\top \mathbf{e} + \\|\mathbf{e}\\|^2.
 $$
 
 At convergence each centroid is the mean of its cell, so each block of
@@ -7541,7 +7541,7 @@ distortion, and by the same amount for every question. A single pair can go
 either way: the hand case overestimates. A shift that is the same for every
 vector would leave the ranking alone. What reorders neighbors is the part
 that changes from vector to vector: the cross term, which averages to zero
-but not for each vector, and $\|\mathbf{e}\|^2$. The bound limits both
+but not for each vector, and $\\|\mathbf{e}\\|^2$. The bound limits both
 together: two neighbors closer together than their quantization errors can
 swap places.
 
@@ -7957,7 +7957,7 @@ Is the probing to blame, or the coding? Sixty-four probes still stop at
 builds IVF-PQ with 64-byte codes for 1 to 1,024 cells and probes every
 cell, so that no neighbor is missed for lying in an unprobed cell; one
 cell is plain product quantization. For each it prints recall against
-exact search, the mean squared error $\|\mathbf{e}\|^2$ of the codes, and
+exact search, the mean squared error $\\|\mathbf{e}\\|^2$ of the codes, and
 the share of each question's ten exact neighbors that lie in the cell of
 the nearest one.
 
@@ -8407,7 +8407,7 @@ loses.
    stops, whether more links per layer should raise recall at a fixed
    $\mathit{efSearch}$, and what they should cost. Then, for HNSW on the
    stress collection, measure recall against exact search and p50 latency for
-   $\mathit{efSearch} \in \{16, 32, 64, 128, 256, 512\}$ at 8, 16, 32 and 64
+   $\mathit{efSearch} \in \\{16, 32, 64, 128, 256, 512\\}$ at 8, 16, 32 and 64
    links per layer (Faiss's `M`), and record the build time and the bytes
    per vector for each link count. Which reaches a recall of 0.95 at the
    lowest latency, what does it cost in memory and build time, and where
@@ -10162,7 +10162,7 @@ when its context holds a relevant chunk. Let $h$ be the share of hits among
 the answerable questions, and $a_1$ and $a_0$ the accuracy on hits and on
 misses. Then the accuracy on the answerable questions is
 
-$$\textrm{accuracy} = h\, a_1 + (1 - h)\, a_0.$$
+$$\textrm{accuracy} = h\\, a_1 + (1 - h)\\, a_0.$$
 
 <p align="right">(19.5.1)</p>
 
@@ -10204,7 +10204,7 @@ before any accuracy is read; and a measurement of each stage on its own,
 between a floor without passages and a ceiling with only the right ones. On
 this book the baseline answers 0.91 of the `dev` questions against 0.32
 without passages. Retrieval is nearly solved, the decomposition
-$h\,a_1 + (1-h)\,a_0$ leaves a perfect retriever almost nothing to add, and
+$h\\,a_1 + (1-h)\\,a_0$ leaves a perfect retriever almost nothing to add, and
 most wrong answers had a relevant passage in the context: the generator
 limits accuracy. Greedy decoding in bf16 also depends on the batch, which
 changed 40% of the answers and not accuracy.
@@ -11148,7 +11148,7 @@ probability $p(z \mid x) = \mathrm{softmax}(\mathbf{s})_z$, and the
 generator reads one document at a time. *RAG-Sequence* draws one document
 for the whole answer:
 
-$$p_S(y \mid x) = \sum_z p(z \mid x) \prod_{t=1}^{n} p(y_t \mid x, z, y_{<t}).$$
+$$p_S(y \mid x) = \sum_z p(z \mid x) \prod_{t=1}^{n} p(y_t \mid x, z, y_{\lt t}).$$
 
 <p align="right">(19.6.1)</p>
 
@@ -11156,7 +11156,7 @@ $$p_S(y \mid x) = \sum_z p(z \mid x) \prod_{t=1}^{n} p(y_t \mid x, z, y_{<t}).$$
 
 *RAG-Token* may draw a new document for every token:
 
-$$p_T(y \mid x) = \prod_{t=1}^{n} \sum_z p(z \mid x)\, p(y_t \mid x, z, y_{<t}).$$
+$$p_T(y \mid x) = \prod_{t=1}^{n} \sum_z p(z \mid x)\\, p(y_t \mid x, z, y_{\lt t}).$$
 
 <p align="right">(19.6.2)</p>
 
@@ -11189,7 +11189,7 @@ $p(z \mid x)$ over $\mathcal{K}$; Exercise [The truncation error and recall](#ex
 that the bound below survives.) The dropped terms are nonnegative and each
 $L_z$ is at most $\max_z L_z$, so
 
-$$0 \le p_S - p_S^{(k)} = \sum_{z \notin \mathcal{K}} p(z \mid x)\, L_z \le (1 - m_k) \max_z L_z.$$
+$$0 \le p_S - p_S^{(k)} = \sum_{z \notin \mathcal{K}} p(z \mid x)\\, L_z \le (1 - m_k) \max_z L_z.$$
 
 <p align="right">(19.6.3)</p>
 
@@ -11217,7 +11217,7 @@ $$\frac{\partial \log p_S(y \mid x)}{\partial s_z} = p(z \mid x, y) - p(z \mid x
 $s_z$ is $e^{s_z} L_z / \sum_{z'} e^{s_{z'}} L_{z'}$, the posterior; that of
 the second is $e^{s_z} / \sum_{z'} e^{s_{z'}}$, the prior. $\blacksquare$
 
-Let us read the result. Since the posterior is $p(z \mid x)\, L_z / p_S$,
+Let us read the result. Since the posterior is $p(z \mid x)\\, L_z / p_S$,
 the gradient is $p(z \mid x)(L_z / p_S - 1)$: a document's score rises
 when it explains the answer better than the documents do on average,
 weighted by the retriever's probabilities, and falls when it explains it
@@ -11377,10 +11377,10 @@ retrieval remains open.
 1. <a id="ex_lm_rag-topk" name="ex_lm_rag-topk"></a>**The truncation error and recall.** Start from [Eq. 19.6.3](#eq_lm_rag_topk).
     1. Show that the bound is tight: give scores and likelihoods for which
        $p_S - p_S^{(k)} = (1 - m_k) \max_z L_z$.
-    1. Suppose exactly one document $z^*$ answers each question, and the
+    1. Suppose exactly one document $z^\ast$ answers each question, and the
        retriever is calibrated: $p(z \mid x)$ is the probability that $z$ is
-       $z^*$. Show that the expectation of $1 - m_k$ over questions equals
-       the probability that $z^*$ is not in the top $k$, one minus
+       $z^\ast$. Show that the expectation of $1 - m_k$ over questions equals
+       the probability that $z^\ast$ is not in the top $k$, one minus
        Recall@$k$.
     1. The baseline's five chunks hold a relevant one for 213 of the 220
        answerable questions, so Recall@5 $\approx 0.97$. What would the
@@ -11527,7 +11527,7 @@ $$
 $$
 
 and a passage $d$ is scored against a question $q$ by the sparse inner product
-$\sum_j \phi_j(q)\, \phi_j(d)$. The logarithm compresses a large logit, so
+$\sum_j \phi_j(q)\\, \phi_j(d)$. The logarithm compresses a large logit, so
 that no single term dominates the vector. It is a soft cousin of BM25's
 saturation, but it acts on each position's weight, not on how often the term
 occurs. Because the head scores the whole vocabulary, a passage can receive
@@ -11639,7 +11639,7 @@ the first thing to measure.
 How many different answers can one vector per document give? The smallest
 case shows the problem. Embed every document as a single number $x_i$ and
 the question as a number $q$. The score $q x_i$ ranks the documents by $x_i$
-when $q > 0$ and by $-x_i$ when $q < 0$, so however many documents there
+when $q \gt  0$ and by $-x_i$ when $q \lt  0$, so however many documents there
 are, only two top-$k$ sets can ever be returned: the $k$ largest and the $k$
 smallest. In two dimensions the ranking of $n$ documents changes only where
 the direction of $\mathbf{q}$ crosses a line perpendicular to some difference

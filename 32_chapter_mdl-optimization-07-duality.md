@@ -17,13 +17,13 @@ multipliers of the KKT conditions actually measure.
 
 To see the difficulty concretely, return to the clipping problem of
 [Inequality Constraints and the KKT Conditions](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-kkt-conditions). There we minimized the squared distance
-$\tfrac12\|\mathbf{x} - \mathbf{x}_0\|^2$ to the target $\mathbf{x}_0 = (3, 4)$
-over the unit disk $\|\mathbf{x}\| \le 1$, finding the optimum
+$\tfrac12\\|\mathbf{x} - \mathbf{x}_0\\|^2$ to the target $\mathbf{x}_0 = (3, 4)$
+over the unit disk $\\|\mathbf{x}\\| \le 1$, finding the optimum
 $\mathbf{x}^\star = (0.6, 0.8)$ with optimal value $8$. (We write
 $\mathbf{x}_0$ here instead of $\mathbf{y}$, reserving $\mathbf{y}$ for labels
 and for the argument of the convex conjugate later.) Now imagine an iterative
 solver stops at $\mathbf{x} = (0.55, 0.835)$. This point is feasible, since
-$\|\mathbf{x}\|^2 = 0.9997 \le 1$, and achieves an objective value of $8.01$.
+$\\|\mathbf{x}\\|^2 = 0.9997 \le 1$, and achieves an objective value of $8.01$.
 How can we tell whether $8.01$ is nearly optimal, or whether some other point
 in the disk reaches $7$? The gradient at the true optimum is $(-2.4, -3.2)$,
 nowhere near zero, and the disk contains infinitely many points, so checking
@@ -31,7 +31,7 @@ them one by one is out of the question.
 
 The key idea is to fold the constraint into the objective. Add a nonnegative
 multiple $\lambda \ge 0$ of the constraint function
-$\tfrac12(\|\mathbf{x}\|^2 - 1)$ to the objective. At every feasible point this
+$\tfrac12(\\|\mathbf{x}\\|^2 - 1)$ to the objective. At every feasible point this
 added term is nonpositive, so minimizing the modified objective over *all* of
 $\mathbb{R}^2$ must yield a value no larger than the constrained optimum. Each
 choice of $\lambda \ge 0$ thus produces a lower bound through an unconstrained
@@ -76,15 +76,15 @@ feasible point, every inequality constraint function is nonpositive.
 #### A Lower Bound from One Multiplier <a id="a-lower-bound-from-one-multiplier" name="a-lower-bound-from-one-multiplier"></a>
 
 Recall the clipping problem: minimize
-$f(\mathbf{x}) = \tfrac12\|\mathbf{x} - \mathbf{x}_0\|^2$ with
+$f(\mathbf{x}) = \tfrac12\\|\mathbf{x} - \mathbf{x}_0\\|^2$ with
 $\mathbf{x}_0 = (3, 4)$, subject to
-$g(\mathbf{x}) = \tfrac12(\|\mathbf{x}\|^2 - 1) \le 0$. Including the factor of
+$g(\mathbf{x}) = \tfrac12(\\|\mathbf{x}\\|^2 - 1) \le 0$. Including the factor of
 $\tfrac12$ in $g$ simply makes its gradient equal to $\mathbf{x}$. From the KKT
 conditions we already know the solution:
-$\mathbf{x}^\star = \mathbf{x}_0 / \|\mathbf{x}_0\| = (0.6, 0.8)$ with optimal
+$\mathbf{x}^\star = \mathbf{x}_0 / \\|\mathbf{x}_0\\| = (0.6, 0.8)$ with optimal
 value $p^\star = \tfrac12(5 - 1)^2 = 8$, and optimal multiplier
 $\lambda^\star = 4$, determined by the stationarity condition
-$\nabla f(\mathbf{x}^\star) + \lambda^\star \mathbf{x}^\star = (-2.4, -3.2) + 4\,(0.6, 0.8) = \mathbf{0}$.
+$\nabla f(\mathbf{x}^\star) + \lambda^\star \mathbf{x}^\star = (-2.4, -3.2) + 4\\,(0.6, 0.8) = \mathbf{0}$.
 
 Now pick any multiplier $\lambda \ge 0$ and any feasible point $\mathbf{x}$.
 Because $g(\mathbf{x}) \le 0$ and $\lambda \ge 0$, their product
@@ -96,13 +96,13 @@ every feasible $\mathbf{x}$, it also holds for the best feasible $\mathbf{x}$:
 
 $$
 \min_{\mathbf{x} \in \mathbb{R}^2} \bigl[ f(\mathbf{x}) + \lambda g(\mathbf{x}) \bigr]
-\;\le\; \min_{\|\mathbf{x}\| \le 1} f(\mathbf{x}) \;=\; p^\star
+\\;\le\\; \min_{\\|\mathbf{x}\\| \le 1} f(\mathbf{x}) \\;=\\; p^\star
 \qquad \textrm{for every } \lambda \ge 0 .
 $$
 
 Let us evaluate the left-hand side explicitly. The function being minimized is
 the Lagrangian
-$\mathcal{L}(\mathbf{x}, \lambda) = \tfrac12\|\mathbf{x} - \mathbf{x}_0\|^2 + \tfrac\lambda2(\|\mathbf{x}\|^2 - 1)$.
+$\mathcal{L}(\mathbf{x}, \lambda) = \tfrac12\\|\mathbf{x} - \mathbf{x}_0\\|^2 + \tfrac\lambda2(\\|\mathbf{x}\\|^2 - 1)$.
 For any $\lambda \ge 0$, this is a convex quadratic in $\mathbf{x}$ with
 Hessian $(1 + \lambda)\mathbf{I}$, so its unique minimizer occurs where the
 gradient $(\mathbf{x} - \mathbf{x}_0) + \lambda \mathbf{x}$ vanishes:
@@ -110,14 +110,14 @@ $\mathbf{x}(\lambda) = \mathbf{x}_0 / (1 + \lambda)$. Increasing $\lambda$
 shrinks $\mathbf{x}_0$ more strongly toward the origin. Substituting
 $\mathbf{x}(\lambda)$ back into the Lagrangian—using
 $\mathbf{x}(\lambda) - \mathbf{x}_0 = -\lambda\mathbf{x}_0 / (1 + \lambda)$ and
-$\|\mathbf{x}_0\|^2 = 25$—gives
-$\tfrac12\|\mathbf{x}(\lambda) - \mathbf{x}_0\|^2 = \tfrac{25}{2}\lambda^2/(1+\lambda)^2$
-and $\tfrac\lambda2\|\mathbf{x}(\lambda)\|^2 = \tfrac{25}{2}\lambda/(1+\lambda)^2$.
+$\\|\mathbf{x}_0\\|^2 = 25$—gives
+$\tfrac12\\|\mathbf{x}(\lambda) - \mathbf{x}_0\\|^2 = \tfrac{25}{2}\lambda^2/(1+\lambda)^2$
+and $\tfrac\lambda2\\|\mathbf{x}(\lambda)\\|^2 = \tfrac{25}{2}\lambda/(1+\lambda)^2$.
 Combining these two fractions cancels a factor of $(1 + \lambda)$, leaving the
 minimum value as a simple function of $\lambda$:
 
 $$
-q(\lambda) \;=\; \frac{25}{2}\,\frac{\lambda}{1 + \lambda} \;-\; \frac{\lambda}{2}.
+q(\lambda) \\;=\\; \frac{25}{2}\\,\frac{\lambda}{1 + \lambda} \\;-\\; \frac{\lambda}{2}.
 $$
 
 <p align="right">(35.7.1)</p>
@@ -135,7 +135,7 @@ $q(8) = 7.11$. Every single one of these values is a valid lower bound on
 $p^\star$. Differentiating gives
 $q'(\lambda) = \tfrac{25}{2(1 + \lambda)^2} - \tfrac12$, which vanishes when
 $(1 + \lambda)^2 = 25$, or $\lambda = 4$. Since
-$q''(\lambda) = -25/(1 + \lambda)^3 < 0$, $\lambda = 4$ is the unique maximum,
+$q''(\lambda) = -25/(1 + \lambda)^3 \lt  0$, $\lambda = 4$ is the unique maximum,
 attaining $q(4) = 10 - 2 = 8 = p^\star$. The best lower bound equals the true
 optimum, and the multiplier that achieves it is the KKT multiplier. This
 certifies that the solver's value of $8.01$ is within $0.01$ of optimal; even
@@ -145,11 +145,11 @@ $0.135$.
 Why does $\lambda = 4$ hit the optimum? Look at the constraint value at the
 Lagrangian minimizer:
 $g(\mathbf{x}(\lambda)) = \tfrac12\bigl(25/(1 + \lambda)^2 - 1\bigr)$. When
-$\lambda < 4$, the multiplier is too weak to pull the minimizer inside the
+$\lambda \lt  4$, the multiplier is too weak to pull the minimizer inside the
 unit disk (for example, $\mathbf{x}(1) = (1.5, 2)$ has norm $2.5$), so
-$g(\mathbf{x}(\lambda)) > 0$ and the bound reflects an infeasible point. When
-$\lambda > 4$, the multiplier pulls the minimizer too far inside (for example,
-$\mathbf{x}(8)$ has norm $\tfrac59$), so $\lambda g(\mathbf{x}(\lambda)) < 0$
+$g(\mathbf{x}(\lambda)) \gt  0$ and the bound reflects an infeasible point. When
+$\lambda \gt  4$, the multiplier pulls the minimizer too far inside (for example,
+$\mathbf{x}(8)$ has norm $\tfrac59$), so $\lambda g(\mathbf{x}(\lambda)) \lt  0$
 drags the bound back down. Right at $\lambda = 4$, the minimizer
 $\mathbf{x}(4) = (0.6, 0.8)$ lands on the boundary circle, the penalty term
 $\lambda g(\mathbf{x}(\lambda))$ vanishes, and the bound coincides with the
@@ -185,8 +185,8 @@ apply the same construction to the general constrained problem from
 [Inequality Constraints and the KKT Conditions](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-kkt-conditions),
 
 $$
-\min_{\mathbf{x} \in \mathcal{D}}\; f(\mathbf{x}) \quad \textrm{subject to} \quad
-g_i(\mathbf{x}) \le 0,\; i = 1, \ldots, m, \qquad h_j(\mathbf{x}) = 0,\; j = 1, \ldots, p,
+\min_{\mathbf{x} \in \mathcal{D}}\\; f(\mathbf{x}) \quad \textrm{subject to} \quad
+g_i(\mathbf{x}) \le 0,\\; i = 1, \ldots, m, \qquad h_j(\mathbf{x}) = 0,\\; j = 1, \ldots, p,
 $$
 
 with optimal value $p^\star$, defined as the infimum of $f$ over all feasible
@@ -198,7 +198,7 @@ section. The Lagrangian introduces one multiplier per constraint,
 
 $$
 \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu})
-= f(\mathbf{x}) + \sum_{i=1}^m \lambda_i\, g_i(\mathbf{x}) + \sum_{j=1}^p \nu_j\, h_j(\mathbf{x}),
+= f(\mathbf{x}) + \sum_{i=1}^m \lambda_i\\, g_i(\mathbf{x}) + \sum_{j=1}^p \nu_j\\, h_j(\mathbf{x}),
 $$
 
 with $\lambda_i \ge 0$ for inequalities and $\nu_j \in \mathbb{R}$ unconstrained
@@ -210,7 +210,7 @@ lower-bound construction into a function of $(\boldsymbol{\lambda}, \boldsymbol{
 The **Lagrange dual function** is
 
 $$
-q(\boldsymbol{\lambda}, \boldsymbol{\nu}) = \inf_{\mathbf{x} \in \mathcal{D}}\; \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu}).
+q(\boldsymbol{\lambda}, \boldsymbol{\nu}) = \inf_{\mathbf{x} \in \mathcal{D}}\\; \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu}).
 $$
 
 <p align="right">(35.7.2)</p>
@@ -225,7 +225,7 @@ not be attained, and it can even be $-\infty$. For example, suppose we minimize
 $x$ subject to $-x \le 0$: the Lagrangian $(1 - \lambda)x$ is unbounded below
 unless $\lambda = 1$, so $q(1) = 0$ and $q(\lambda) = -\infty$ for all other
 $\lambda$. A bound of $-\infty$ is trivially valid but useless. The set of
-multipliers where $q(\boldsymbol{\lambda}, \boldsymbol{\nu}) > -\infty$ is
+multipliers where $q(\boldsymbol{\lambda}, \boldsymbol{\nu}) \gt  -\infty$ is
 called the *effective domain* of $q$; when we derive the support vector machine
 dual below, this implicit domain restriction will surface as an explicit
 equality constraint.
@@ -262,8 +262,8 @@ $\boldsymbol{\lambda} \succeq 0$, then
 $q(\boldsymbol{\lambda}, \boldsymbol{\nu}) \le f(\mathbf{x})$. Consequently,*
 
 $$
-d^\star \;=\; \sup_{\boldsymbol{\lambda} \succeq 0,\, \boldsymbol{\nu}} q(\boldsymbol{\lambda}, \boldsymbol{\nu})
-\;\le\; \inf_{\mathbf{x}\ \textrm{feasible}} f(\mathbf{x}) \;=\; p^\star.
+d^\star \\;=\\; \sup_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} q(\boldsymbol{\lambda}, \boldsymbol{\nu})
+\\;\le\\; \inf_{\mathbf{x}\ \textrm{feasible}} f(\mathbf{x}) \\;=\\; p^\star.
 $$
 
 <p align="right">(35.7.3)</p>
@@ -276,9 +276,9 @@ $g_i(\mathbf{x}) \le 0$) and $\nu_j h_j(\mathbf{x}) = 0$. Therefore,
 
 $$
 q(\boldsymbol{\lambda}, \boldsymbol{\nu})
-\;\le\; \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu})
-\;=\; f(\mathbf{x}) + \sum_i \lambda_i g_i(\mathbf{x}) + \sum_j \nu_j h_j(\mathbf{x})
-\;\le\; f(\mathbf{x}).
+\\;\le\\; \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu})
+\\;=\\; f(\mathbf{x}) + \sum_i \lambda_i g_i(\mathbf{x}) + \sum_j \nu_j h_j(\mathbf{x})
+\\;\le\\; f(\mathbf{x}).
 $$
 
 Taking the supremum over $(\boldsymbol{\lambda}, \boldsymbol{\nu})$ with
@@ -318,7 +318,7 @@ why both are needed.
 problem is convex ($f$ and every $g_i$ convex, every $h_j$ affine) and
 satisfies Slater's condition ([Constraint Qualifications and Sufficiency](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-constraint-qualifications)): there exists a
 feasible point $\bar{\mathbf{x}}$ in the relative interior of $\mathcal{D}$
-such that $g_i(\bar{\mathbf{x}}) < 0$ for every inequality constraint $g_i$
+such that $g_i(\bar{\mathbf{x}}) \lt  0$ for every inequality constraint $g_i$
 that is not affine. Then $d^\star = p^\star$, and whenever $p^\star$ is finite,
 the dual optimum is attained.*
 
@@ -328,7 +328,7 @@ inside all curved inequality constraints. (See
 Boyd & Vandenberghe (2004), section 5.3.2 for the full proof in multiple
 dimensions.) The clipping problem satisfies Slater's condition effortlessly:
 both $f$ and $g$ are convex, and the origin $\mathbf{0}$ satisfies
-$g(\mathbf{0}) = -\tfrac12 < 0$. Thus $q(4) = p^\star$ was guaranteed before we
+$g(\mathbf{0}) = -\tfrac12 \lt  0$. Thus $q(4) = p^\star$ was guaranteed before we
 ever computed a derivative.
 
 To understand *why* convexity and strict feasibility close the gap, consider a
@@ -338,8 +338,8 @@ of its constraint value and objective value, and collect all points lying above
 and to the right of these pairs:
 
 $$
-\mathcal{A} = \bigl\{ (u, t) : u \ge g(\mathbf{x}),\ t \ge f(\mathbf{x})
-\ \textrm{for some } \mathbf{x} \in \mathcal{D} \bigr\}.
+\mathcal{A} = \bigl\lbrace  (u, t) : u \ge g(\mathbf{x}),\ t \ge f(\mathbf{x})
+\ \textrm{for some } \mathbf{x} \in \mathcal{D} \bigr\rbrace .
 $$
 
 In this $(u, t)$-plane, feasible points correspond to $u \le 0$, so the primal
@@ -354,14 +354,14 @@ $u = 0$ is $q(\lambda)$. Because the entire set $\mathcal{A}$ lies on or above
 this supporting line, the intercept $q(\lambda)$ can never exceed $p^\star$.
 This is weak duality made visible ([Figure: The supporting-line geometry of duality](#fig_mdl-opt-primal-dual-gap)).
 
-![The supporting-line geometry of duality. Every $\mathbf{x}$ maps to $(g(\mathbf{x}),f(\mathbf{x}))$; the shaded set $\mathcal{A}$ contains these pairs and all points above and to the right of them. Evaluating the dual at $\lambda$ pushes a line of slope $-\lambda$ up until it supports $\mathcal{A}$ from below, and its intercept at $u=0$ is $q(\lambda)$. (a) The clipping problem: $\mathcal{A}$ is convex and $\mathbf{0}$ is strictly feasible, so the optimal supporting line touches at $(0,p^\star)$ with slope $-4$, giving $d^\star=p^\star=8$. (b) Minimizing $-x^2$ on $[0,1]$ subject to $x\le\tfrac12$: $\mathcal{A}$ is nonconvex, so the highest supporting line passes strictly below $(0,p^\star)$, leaving $d^\star=-\tfrac12<-\tfrac14=p^\star$.](img/mdl-opt-primal-dual-gap.svg)
+![The supporting-line geometry of duality. Every $\mathbf{x}$ maps to $(g(\mathbf{x}),f(\mathbf{x}))$; the shaded set $\mathcal{A}$ contains these pairs and all points above and to the right of them. Evaluating the dual at $\lambda$ pushes a line of slope $-\lambda$ up until it supports $\mathcal{A}$ from below, and its intercept at $u=0$ is $q(\lambda)$. (a) The clipping problem: $\mathcal{A}$ is convex and $\mathbf{0}$ is strictly feasible, so the optimal supporting line touches at $(0,p^\star)$ with slope $-4$, giving $d^\star=p^\star=8$. (b) Minimizing $-x^2$ on $[0,1]$ subject to $x\le\tfrac12$: $\mathcal{A}$ is nonconvex, so the highest supporting line passes strictly below $(0,p^\star)$, leaving $d^\star=-\tfrac12\lt -\tfrac14=p^\star$.](img/mdl-opt-primal-dual-gap.svg)
 
 <a id="fig_mdl-opt-primal-dual-gap" name="fig_mdl-opt-primal-dual-gap"></a>
 
 With this geometry in place, the proof of strong duality for a single
 inequality constraint becomes transparent.
 
-**Proof (one inequality constraint with $g(\bar{\mathbf{x}}) < 0$, $p^\star$ finite).**
+**Proof (one inequality constraint with $g(\bar{\mathbf{x}}) \lt  0$, $p^\star$ finite).**
 First, $\mathcal{A}$ is convex. Take any two points $(u_1, t_1)$ and
 $(u_2, t_2)$ in $\mathcal{A}$, contributed by $\mathbf{x}_1$ and $\mathbf{x}_2$,
 and any $\theta \in [0, 1]$. By convexity of $g$, the midpoint
@@ -372,7 +372,7 @@ $(u_1, t_1)$ and $(u_2, t_2)$ belongs to $\mathcal{A}$.
 
 Second, $(0, p^\star)$ lies on the boundary of $\mathcal{A}$: it is a limit of
 points in $\mathcal{A}$, whereas $(0, p^\star - \varepsilon) \notin \mathcal{A}$
-for every $\varepsilon > 0$. Every boundary point of a convex set admits a
+for every $\varepsilon \gt  0$. Every boundary point of a convex set admits a
 supporting line: there exists a nonzero vector $(\lambda, \gamma) \neq (0, 0)$
 such that $\gamma t + \lambda u \ge \gamma p^\star$ for all
 $(u, t) \in \mathcal{A}$ (Boyd & Vandenberghe (2004), section 2.5.2; this
@@ -380,11 +380,11 @@ is the same geometric fact that produces subgradients in
 [Section 35.3](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#sec_mdl-convexity)). Because $\mathcal{A}$ extends indefinitely upward
 and to the right, we must have $\gamma \ge 0$ and $\lambda \ge 0$.
 
-Could $\gamma = 0$? If so, the supporting line is vertical and $\lambda > 0$,
+Could $\gamma = 0$? If so, the supporting line is vertical and $\lambda \gt  0$,
 forcing $\lambda u \ge 0$ (and thus $u \ge 0$) throughout $\mathcal{A}$. That
 contradicts the strictly feasible point $\bar{\mathbf{x}}$, which contributes
-$u = g(\bar{\mathbf{x}}) < 0$. Therefore $\gamma > 0$. Dividing by $\gamma$
-yields $t + (\lambda/\gamma)\,u \ge p^\star$ for all $(u, t) \in \mathcal{A}$,
+$u = g(\bar{\mathbf{x}}) \lt  0$. Therefore $\gamma \gt  0$. Dividing by $\gamma$
+yields $t + (\lambda/\gamma)\\,u \ge p^\star$ for all $(u, t) \in \mathcal{A}$,
 which means $q(\lambda/\gamma) \ge p^\star$. Combined with weak duality,
 $q(\lambda/\gamma) = p^\star$: the dual optimum is attained and equals
 $p^\star$. $\blacksquare$
@@ -394,7 +394,7 @@ once, to make $\mathcal{A}$ convex so that a supporting line exists at
 $(0, p^\star)$. Slater's condition is used once, to prevent that supporting
 line from being vertical, which would correspond to an infinite multiplier. In
 panel (a) of [Figure: The supporting-line geometry of duality](#fig_mdl-opt-primal-dual-gap), for the clipping problem,
-a point of norm $\|\mathbf{x}\| = r$ has minimum objective $\tfrac12(5 - r)^2$
+a point of norm $\\|\mathbf{x}\\| = r$ has minimum objective $\tfrac12(5 - r)^2$
 and constraint value $u = \tfrac12(r^2 - 1)$, so the lower boundary of
 $\mathcal{A}$ is the curve $t = \tfrac12\bigl(5 - \sqrt{1 + 2u}\bigr)^2$. Its
 slope at $u = 0$ is $-4$, matching the optimal supporting line of slope
@@ -409,8 +409,8 @@ even mentioning the dual function. Observe that we can rewrite the primal
 problem as a min--max problem: for any $\mathbf{x} \in \mathcal{D}$,
 
 $$
-\sup_{\boldsymbol{\lambda} \succeq 0,\, \boldsymbol{\nu}} \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu})
-= \begin{cases} f(\mathbf{x}) & \textrm{if } \mathbf{x} \textrm{ is feasible}, \\ +\infty & \textrm{otherwise}. \end{cases}
+\sup_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu})
+= \begin{cases} f(\mathbf{x}) & \textrm{if } \mathbf{x} \textrm{ is feasible}, \\\\ +\infty & \textrm{otherwise}. \end{cases}
 $$
 
 If $\mathbf{x}$ violates any constraint, we can scale the corresponding
@@ -435,8 +435,8 @@ $\boldsymbol{\lambda} \succeq 0$, and all $\boldsymbol{\nu}$,*
 
 $$
 \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}, \boldsymbol{\nu})
-\;\le\; \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)
-\;\le\; \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star).
+\\;\le\\; \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)
+\\;\le\\; \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star).
 $$
 
 <p align="right">(35.7.4)</p>
@@ -453,8 +453,8 @@ $$
 d^\star
 = q(\boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)
 = \inf_{\mathbf{x}} \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)
-\;\le\; \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)
-\;\le\; f(\mathbf{x}^\star)
+\\;\le\\; \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)
+\\;\le\\; f(\mathbf{x}^\star)
 = p^\star,
 $$
 
@@ -478,11 +478,11 @@ is a saddle point, then
 
 $$
 \begin{aligned}
-\inf_{\mathbf{x}} \sup_{\boldsymbol{\lambda} \succeq 0,\, \boldsymbol{\nu}} \mathcal{L}
-&\le \sup_{\boldsymbol{\lambda} \succeq 0,\, \boldsymbol{\nu}} \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}, \boldsymbol{\nu})
+\inf_{\mathbf{x}} \sup_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} \mathcal{L}
+&\le \sup_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}, \boldsymbol{\nu})
 = \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star) \\
 &= \inf_{\mathbf{x}} \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)
-\le \sup_{\boldsymbol{\lambda} \succeq 0,\, \boldsymbol{\nu}} \inf_{\mathbf{x}} \mathcal{L},
+\le \sup_{\boldsymbol{\lambda} \succeq 0,\\, \boldsymbol{\nu}} \inf_{\mathbf{x}} \mathcal{L},
 \end{aligned}
 $$
 
@@ -561,11 +561,11 @@ $\mathbf{u} \in \mathbb{R}^m$ and $\mathbf{v} \in \mathbb{R}^p$, define the
 perturbed optimal value
 
 $$
-p^\star(\mathbf{u}, \mathbf{v}) = \inf\,\{ f(\mathbf{x}) : g_i(\mathbf{x}) \le u_i,\; h_j(\mathbf{x}) = v_j \}.
+p^\star(\mathbf{u}, \mathbf{v}) = \inf\\,\\{ f(\mathbf{x}) : g_i(\mathbf{x}) \le u_i,\\; h_j(\mathbf{x}) = v_j \\}.
 $$
 
 At $(\mathbf{0}, \mathbf{0})$ we recover the original optimum
-$p^\star(\mathbf{0}, \mathbf{0})$, while taking $u_i > 0$ relaxes the $i$-th
+$p^\star(\mathbf{0}, \mathbf{0})$, while taking $u_i \gt  0$ relaxes the $i$-th
 inequality constraint. We have already seen this function geometrically: for a
 single inequality constraint, $p^\star(u)$ is the lowest height $t$ that the
 set $\mathcal{A}$ in [Figure: The supporting-line geometry of duality](#fig_mdl-opt-primal-dual-gap) reaches at
@@ -579,7 +579,7 @@ holds with dual optimum $(\boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)$.
 Then for all $\mathbf{u}$ and $\mathbf{v}$,*
 
 $$
-p^\star(\mathbf{u}, \mathbf{v}) \;\ge\; p^\star(\mathbf{0}, \mathbf{0}) - \boldsymbol{\lambda}^{\star\top} \mathbf{u} - \boldsymbol{\nu}^{\star\top} \mathbf{v},
+p^\star(\mathbf{u}, \mathbf{v}) \\;\ge\\; p^\star(\mathbf{0}, \mathbf{0}) - \boldsymbol{\lambda}^{\star\top} \mathbf{u} - \boldsymbol{\nu}^{\star\top} \mathbf{v},
 $$
 
 <p align="right">(35.7.5)</p>
@@ -613,7 +613,7 @@ gradient must vanish there. $\blacksquare$
 The optimal multiplier $\lambda_i^\star$ is called the **shadow price** of
 constraint $i$: it measures the rate at which the optimal value improves as the
 constraint is relaxed. Notice that [Eq. 35.7.5](#eq_mdl-opt-shadow-price) is global,
-holding for perturbations of *any* size. Relaxing constraint $i$ by $u_i > 0$
+holding for perturbations of *any* size. Relaxing constraint $i$ by $u_i \gt  0$
 can lower the optimal value by at most $\lambda_i^\star u_i$, whereas
 tightening it by the same amount raises the optimal value by at least
 $\lambda_i^\star u_i$; to first order, when $p^\star$ is differentiable, the
@@ -637,13 +637,13 @@ squared radius, rather than the radius $r$ itself. Per unit of radius, the
 chain rule gives $\mathrm{d}p^\star / \mathrm{d}r = -(5 - r)$, which equals $r$
 times the derivative with respect to $u$ and matches $-\lambda^\star$ only
 because $r = 1$. Rescaling a constraint rescales its multiplier accordingly:
-writing $\|\mathbf{x}\|^2 - 1 \le 0$ without the factor of $\tfrac12$ would
+writing $\\|\mathbf{x}\\|^2 - 1 \le 0$ without the factor of $\tfrac12$ would
 halve the multiplier to $2$.
 
 The closest-point problem of [The Closest Point on a Hyperplane](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-closest-point) illustrates the
-equality case. There, the minimum of $\tfrac12\|\mathbf{x}\|^2$ over the
+equality case. There, the minimum of $\tfrac12\\|\mathbf{x}\\|^2$ over the
 hyperplane $\mathbf{a}^\top\mathbf{x} = b$ is
-$p^\star(b) = b^2 / (2\|\mathbf{a}\|^2)$, and
+$p^\star(b) = b^2 / (2\\|\mathbf{a}\\|^2)$, and
 $\partial p^\star / \partial b = -\nu^\star$ is simply
 [Eq. 35.7.5](#eq_mdl-opt-shadow-price) applied to the perturbation
 $h(\mathbf{x}) = \mathbf{a}^\top\mathbf{x} - b = v$, which shifts the
@@ -658,34 +658,34 @@ imposing a hard norm constraint on the weights. Using the book's convention,
 these two problems are
 
 $$
-\min_{\mathbf{w}}\; \ell(\mathbf{w}) + \frac{\lambda}{2} \|\mathbf{w}\|^2
+\min_{\mathbf{w}}\\; \ell(\mathbf{w}) + \frac{\lambda}{2} \\|\mathbf{w}\\|^2
 \qquad \textrm{and} \qquad
-\min_{\mathbf{w}}\; \ell(\mathbf{w}) \quad \textrm{subject to} \quad \tfrac12\|\mathbf{w}\|^2 \le \tfrac12 r^2 .
+\min_{\mathbf{w}}\\; \ell(\mathbf{w}) \quad \textrm{subject to} \quad \tfrac12\\|\mathbf{w}\\|^2 \le \tfrac12 r^2 .
 $$
 
 At a stationary point of the penalized problem,
 $\nabla\ell(\mathbf{w}) + \lambda\mathbf{w} = \mathbf{0}$. For the constrained
 problem, introducing a multiplier $\lambda \ge 0$ for
-$g(\mathbf{w}) = \tfrac12\|\mathbf{w}\|^2 - \tfrac12 r^2$ produces the KKT
+$g(\mathbf{w}) = \tfrac12\\|\mathbf{w}\\|^2 - \tfrac12 r^2$ produces the KKT
 stationarity condition $\nabla\ell(\mathbf{w}) + \lambda\mathbf{w} = \mathbf{0}$:
 the very same equation, with the weight-decay coefficient playing the role of
 the Lagrange multiplier.
 
 When the loss $\ell$ is *convex*, this equivalence works in both directions.
 Going from penalty to constraint, let $\mathbf{w}_\lambda$ minimize the
-penalized objective and choose the norm budget $r = \|\mathbf{w}_\lambda\|$.
+penalized objective and choose the norm budget $r = \\|\mathbf{w}_\lambda\\|$.
 Then $\mathbf{w}_\lambda$ is feasible, the constraint is active (satisfying
 complementary slackness), and KKT stationarity holds automatically. Because the
 KKT conditions are sufficient for convex problems
 ([Inequality Constraints and the KKT Conditions](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-kkt-conditions)), $\mathbf{w}_\lambda$ solves the
 constrained problem.
 
-Going from constraint to penalty, take any budget $r > 0$. The origin
+Going from constraint to penalty, take any budget $r \gt  0$. The origin
 $\mathbf{w} = \mathbf{0}$ is strictly feasible, so Slater's condition holds. If
 the constrained minimum is attained at $\mathbf{w}^\star$, KKT necessity yields
 a multiplier $\lambda^\star(r) \ge 0$, and $\mathbf{w}^\star$ minimizes the
-convex penalized objective $\ell(\mathbf{w}) + \tfrac{\lambda^\star}{2}\|\mathbf{w}\|^2$.
-Whenever $\lambda^\star > 0$, the quadratic term makes this objective strictly
+convex penalized objective $\ell(\mathbf{w}) + \tfrac{\lambda^\star}{2}\\|\mathbf{w}\\|^2$.
+Whenever $\lambda^\star \gt  0$, the quadratic term makes this objective strictly
 convex, so $\mathbf{w}^\star$ is its unique minimizer; when the budget is
 slack, $\lambda^\star = 0$ and the penalized problem reduces to unregularized
 minimization. By the shadow-price proposition,
@@ -694,13 +694,13 @@ weight-decay coefficient is the marginal reduction in training loss per unit of
 half squared norm.
 
 In fact, neither direction depends on the $\ell_2$ norm specifically. Replace
-$\tfrac12\|\mathbf{w}\|^2$ by any convex penalty $\Omega(\mathbf{w})$, such as
-the $\ell_1$ norm $\|\mathbf{w}\|_1$ used in the lasso
+$\tfrac12\\|\mathbf{w}\\|^2$ by any convex penalty $\Omega(\mathbf{w})$, such as
+the $\ell_1$ norm $\\|\mathbf{w}\\|_1$ used in the lasso
 ([Soft-Thresholding and the Proximal Operator](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-proximal-operators)). Any minimizer $\mathbf{w}_\lambda$
 of $\ell + \lambda\Omega$ solves the constrained problem with budget
 $\Omega(\mathbf{w}) \le \Omega(\mathbf{w}_\lambda)$, since every $\mathbf{w}$
 within that budget satisfies
-$\ell(\mathbf{w}) \ge \ell(\mathbf{w}_\lambda) + \lambda\,(\Omega(\mathbf{w}_\lambda) - \Omega(\mathbf{w})) \ge \ell(\mathbf{w}_\lambda)$.
+$\ell(\mathbf{w}) \ge \ell(\mathbf{w}_\lambda) + \lambda\\,(\Omega(\mathbf{w}_\lambda) - \Omega(\mathbf{w})) \ge \ell(\mathbf{w}_\lambda)$.
 Conversely, for convex $\ell$ and any budget strictly above $\inf \Omega$,
 Slater's condition holds, and the saddle-point proposition ensures that any
 constrained minimizer also minimizes $\ell + \lambda^\star\Omega$.
@@ -714,17 +714,17 @@ certain norm budgets may be unattainable by *any* penalty weight $\lambda$
 It is worth noting a third interpretation of the same quadratic term. For a
 squared loss with noise variance $\sigma^2$ and an isotropic Gaussian prior
 $\mathcal{N}(\mathbf{0}, \tau^2\mathbf{I})$ on the weights, the penalty
-$\tfrac\lambda2\|\mathbf{w}\|^2$ with $\lambda = \sigma^2/\tau^2$ is the
+$\tfrac\lambda2\\|\mathbf{w}\\|^2$ with $\lambda = \sigma^2/\tau^2$ is the
 negative log-prior up to a constant and overall scale
 ([Section 36.6](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-maximum_likelihood)). Thus a single number $\lambda$ can be
 read three ways: as a weight-decay coefficient, as a Lagrange multiplier for a
 norm budget, and as a ratio of noise to prior variance.
 
 Let us verify this equivalence numerically. For the convex least-squares loss
-$\ell(\mathbf{w}) = \tfrac12\|\mathbf{A}\mathbf{w} - \mathbf{b}\|^2$ on random
+$\ell(\mathbf{w}) = \tfrac12\\|\mathbf{A}\mathbf{w} - \mathbf{b}\\|^2$ on random
 data, we solve the penalized problem in closed form via
 $(\mathbf{A}^\top\mathbf{A} + \lambda\mathbf{I})\mathbf{w} = \mathbf{A}^\top\mathbf{b}$,
-set $r = \|\mathbf{w}_\lambda\|$, and then solve the constrained problem using
+set $r = \\|\mathbf{w}_\lambda\\|$, and then solve the constrained problem using
 projected gradient descent with step size $1/\lambda_{\max}(\mathbf{A}^\top\mathbf{A})$,
 projecting onto the $r$-ball by clipping. Does the constrained solver recover
 the same weights, and does the multiplier computed from stationarity—taking the
@@ -791,29 +791,29 @@ vertical intercept at $-2$, and the number
 $\max_x (2x - \tfrac12 x^2) = 2$ is minus that intercept, as shown in
 [Figure: The convex conjugate as a supporting line](#fig_mdl-opt-conjugate-intercept)(a).
 
-![The convex conjugate as a supporting line. (a) For $f(x)=\tfrac12x^2$ and slope $2$, lowering the dashed line of slope $2$ until it touches the graph lands at $x=2$ with intercept $-2$, giving $f^*(2)=2$. (b) For $f(x)=|x|$, a line of slope $\tfrac12$ supports the graph at the origin with intercept $0$, whereas a line of slope $2$ climbs faster than $|x|$ for every intercept, giving $f^*(\tfrac12)=0$ and $f^*(2)=+\infty$. Thus the conjugate is finite precisely for the slopes that admit a supporting line below the graph.](img/mdl-opt-conjugate-intercept.svg)
+![The convex conjugate as a supporting line. (a) For $f(x)=\tfrac12x^2$ and slope $2$, lowering the dashed line of slope $2$ until it touches the graph lands at $x=2$ with intercept $-2$, giving $f^\ast(2)=2$. (b) For $f(x)=|x|$, a line of slope $\tfrac12$ supports the graph at the origin with intercept $0$, whereas a line of slope $2$ climbs faster than $|x|$ for every intercept, giving $f^\ast(\tfrac12)=0$ and $f^\ast(2)=+\infty$. Thus the conjugate is finite precisely for the slopes that admit a supporting line below the graph.](img/mdl-opt-conjugate-intercept.svg)
 
 <a id="fig_mdl-opt-conjugate-intercept" name="fig_mdl-opt-conjugate-intercept"></a>
 
 The **convex conjugate** (also known as the Fenchel--Legendre transform) of a
-function $f : \mathbb{R}^n \to \mathbb{R} \cup \{+\infty\}$ records this
-negated intercept for every slope vector $\mathbf{y}$ (we use an asterisk $*$
+function $f : \mathbb{R}^n \to \mathbb{R} \cup \\{+\infty\\}$ records this
+negated intercept for every slope vector $\mathbf{y}$ (we use an asterisk $\ast$
 for conjugates and a star $\star$ for optima):
 
 $$
-f^*(\mathbf{y}) \;=\; \sup_{\mathbf{x}} \;\left( \mathbf{y}^\top \mathbf{x} - f(\mathbf{x}) \right).
+f^\ast(\mathbf{y}) \\;=\\; \sup_{\mathbf{x}} \\;\left( \mathbf{y}^\top \mathbf{x} - f(\mathbf{x}) \right).
 $$
 
 <p align="right">(35.7.6)</p>
 
 <a id="eq_mdl-opt-conjugate" name="eq_mdl-opt-conjugate"></a>
 
-In geometric terms, $f^*(\mathbf{y})$ is minus the vertical intercept of the
+In geometric terms, $f^\ast(\mathbf{y})$ is minus the vertical intercept of the
 highest affine function of slope $\mathbf{y}$ that lies everywhere below the
 graph of $f$. Rather than describing $f$ by its point values, the conjugate
 describes $f$ by its family of supporting lines. For $f(x) = \tfrac12 x^2$ and
 any slope $y$, the supremum is attained at $x = y$, giving
-$f^*(y) = \tfrac12 y^2$: the quadratic is its own conjugate.
+$f^\ast(y) = \tfrac12 y^2$: the quadratic is its own conjugate.
 
 Allowing $f$ to take the value $+\infty$ is a convenient way to encode a
 restricted domain: points where $f(\mathbf{x}) = +\infty$ never contribute to
@@ -821,29 +821,29 @@ the supremum, and convexity of such an extended-valued function simply means
 convexity of its epigraph.
 
 The supremum itself can also be $+\infty$. Take $f(x) = |x|$ and slope $y = 2$.
-For $x > 0$, $2x - |x| = x$ grows without bound: no line of slope $2$ can stay
+For $x \gt  0$, $2x - |x| = x$ grows without bound: no line of slope $2$ can stay
 below the V-shaped graph, no matter how low its intercept. Whenever $|y| \le 1$,
 on the other hand, $yx - |x| \le 0$ with equality at $x = 0$, so the line of
-slope $y$ through the origin supports the graph. Therefore $f^*(y) = 0$ for
-$|y| \le 1$ and $f^*(y) = +\infty$ otherwise
+slope $y$ through the origin supports the graph. Therefore $f^\ast(y) = 0$ for
+$|y| \le 1$ and $f^\ast(y) = +\infty$ otherwise
 ([Figure: The convex conjugate as a supporting line](#fig_mdl-opt-conjugate-intercept)(b)). In other words, the conjugate
 of the absolute value is the *indicator function* of the interval $[-1, 1]$—the
 function equal to $0$ inside the set and $+\infty$ outside it.
 
 Two immediate properties follow straight from [Eq. 35.7.6](#eq_mdl-opt-conjugate).
-First, $f^*$ is *always* convex, regardless of whether $f$ is convex. For each
+First, $f^\ast$ is *always* convex, regardless of whether $f$ is convex. For each
 fixed $\mathbf{x}$, the expression $\mathbf{y}^\top\mathbf{x} - f(\mathbf{x})$
 is affine in $\mathbf{y}$, and the pointwise supremum of affine functions is
 convex because its epigraph is the intersection of the half-spaces above them
 (the exact mirror image of the argument that made $q$ concave).
 
-Second, because $f^*(\mathbf{y})$ is the supremum over all $\mathbf{x}$, we
-have $f^*(\mathbf{y}) \ge \mathbf{y}^\top\mathbf{x} - f(\mathbf{x})$ for every
+Second, because $f^\ast(\mathbf{y})$ is the supremum over all $\mathbf{x}$, we
+have $f^\ast(\mathbf{y}) \ge \mathbf{y}^\top\mathbf{x} - f(\mathbf{x})$ for every
 $\mathbf{x}$ and $\mathbf{y}$. Rearranging gives the **Fenchel--Young
 inequality**,
 
 $$
-\mathbf{y}^\top \mathbf{x} \;\le\; f(\mathbf{x}) + f^*(\mathbf{y})
+\mathbf{y}^\top \mathbf{x} \\;\le\\; f(\mathbf{x}) + f^\ast(\mathbf{y})
 \qquad \textrm{for all } \mathbf{x}, \mathbf{y}.
 $$
 
@@ -857,33 +857,33 @@ happens precisely when $\mathbf{y} = \nabla f(\mathbf{x})$, since
 $\mathbf{x} \mapsto \mathbf{y}^\top\mathbf{x} - f(\mathbf{x})$ is then concave
 and maximized where its gradient vanishes. Convexity matters here: the
 nonconvex double well $\phi_0(x) = (x^2 - 1)^2$ has $\phi_0'(0) = 0$, yet
-$\phi_0^*(0) = -\min \phi_0 = 0$ and $\phi_0(0) + \phi_0^*(0) = 1 > 0$,
+$\phi_0^\ast(0) = -\min \phi_0 = 0$ and $\phi_0(0) + \phi_0^\ast(0) = 1 \gt  0$,
 because $x = 0$ is a local maximum rather than a point where a horizontal line
 supports the graph from below. For the self-conjugate pair
-$\tfrac12\|\mathbf{x}\|^2$, Fenchel--Young reduces to the familiar inequality
-$\mathbf{y}^\top\mathbf{x} \le \tfrac12\|\mathbf{x}\|^2 + \tfrac12\|\mathbf{y}\|^2$.
+$\tfrac12\\|\mathbf{x}\\|^2$, Fenchel--Young reduces to the familiar inequality
+$\mathbf{y}^\top\mathbf{x} \le \tfrac12\\|\mathbf{x}\\|^2 + \tfrac12\\|\mathbf{y}\\|^2$.
 
 Does passing to the conjugate lose any information? For any convex function $f$
 that is *proper* (never $-\infty$ and not identically $+\infty$) and *closed*
 (its epigraph is a closed set), its supporting lines determine the graph
-completely, and taking the conjugate a second time recovers $f$: $f^{**} = f$
+completely, and taking the conjugate a second time recovers $f$: $f^{\ast\ast} = f$
 (Rockafellar, 1970). When $f$ is nonconvex (and bounded below by at least
-one affine function), $f^{**}$ is the tightest closed convex function lying
+one affine function), $f^{\ast\ast}$ is the tightest closed convex function lying
 below $f$—its convex envelope
 (Exercise [Conjugate pairs](32_chapter_mdl-optimization-08-duality.md#ex_mdl-convexity-conjugate-pairs)d).
 
 Here are the four conjugate pairs we use in this section and its exercises:
 
-- $\tfrac12\|\mathbf{x}\|^2$ and $\tfrac12\|\mathbf{y}\|^2$, the self-conjugate
+- $\tfrac12\\|\mathbf{x}\\|^2$ and $\tfrac12\\|\mathbf{y}\\|^2$, the self-conjugate
   pair;
 - $\tfrac12\mathbf{x}^\top\mathbf{A}\mathbf{x}$ and
   $\tfrac12\mathbf{y}^\top\mathbf{A}^{-1}\mathbf{y}$ for $\mathbf{A} \succ 0$
   (attained at $\mathbf{x} = \mathbf{A}^{-1}\mathbf{y}$);
-- $e^x$ and $y \log y - y$ for $y > 0$, taking the value $0$ at $y = 0$ and
-  $+\infty$ for $y < 0$ (attained at $x = \log y$, so for instance
-  $f^*(1) = -1$ and $f^*(e) = 0$);
-- $\lambda\|\mathbf{x}\|_1$ and the indicator of the box
-  $\{\mathbf{y} : \|\mathbf{y}\|_\infty \le \lambda\}$, the vector version of
+- $e^x$ and $y \log y - y$ for $y \gt  0$, taking the value $0$ at $y = 0$ and
+  $+\infty$ for $y \lt  0$ (attained at $x = \log y$, so for instance
+  $f^\ast(1) = -1$ and $f^\ast(e) = 0$);
+- $\lambda\\|\mathbf{x}\\|_1$ and the indicator of the box
+  $\\{\mathbf{y} : \\|\mathbf{y}\\|_\infty \le \lambda\\}$, the vector version of
   the absolute value above.
 
 #### Duals of Linearly Constrained Problems <a id="duals-of-linearly-constrained-problems" name="duals-of-linearly-constrained-problems"></a>
@@ -891,14 +891,14 @@ Here are the four conjugate pairs we use in this section and its exercises:
 Now return to the linearly constrained problem that motivated the conjugate:
 minimize $f(\mathbf{x})$ subject to $\mathbf{A}\mathbf{x} \preceq \mathbf{b}$.
 Pulling a minus sign out of the infimum turns it directly into the supremum
-defining $f^*$:
+defining $f^\ast$:
 
 $$
 \begin{aligned}
 q(\boldsymbol{\lambda})
 &= \inf_{\mathbf{x}} \left[ f(\mathbf{x}) + (\mathbf{A}^\top\boldsymbol{\lambda})^\top\mathbf{x} \right] - \mathbf{b}^\top\boldsymbol{\lambda} \\
 &= -\sup_{\mathbf{x}} \left[ (-\mathbf{A}^\top\boldsymbol{\lambda})^\top\mathbf{x} - f(\mathbf{x}) \right] - \mathbf{b}^\top\boldsymbol{\lambda} \\
-&= -f^*(-\mathbf{A}^\top\boldsymbol{\lambda}) - \mathbf{b}^\top\boldsymbol{\lambda}.
+&= -f^\ast(-\mathbf{A}^\top\boldsymbol{\lambda}) - \mathbf{b}^\top\boldsymbol{\lambda}.
 \end{aligned}
 $$
 
@@ -908,22 +908,22 @@ $$
 
 For equality constraints $\mathbf{A}\mathbf{x} = \mathbf{b}$, the exact same
 three lines yield
-$q(\boldsymbol{\nu}) = -f^*(-\mathbf{A}^\top\boldsymbol{\nu}) - \mathbf{b}^\top\boldsymbol{\nu}$,
+$q(\boldsymbol{\nu}) = -f^\ast(-\mathbf{A}^\top\boldsymbol{\nu}) - \mathbf{b}^\top\boldsymbol{\nu}$,
 with $\boldsymbol{\nu}$ unconstrained in sign. Notice that this gives a second
-explanation for why $q$ is concave: $f^*$ is convex, its argument is linear in
+explanation for why $q$ is concave: $f^\ast$ is convex, its argument is linear in
 $\boldsymbol{\lambda}$, and the minus sign flips convexity to concavity.
 
 Let us try [Eq. 35.7.8](#eq_mdl-opt-dual-conjugate) on the smallest possible example:
 finding the point closest to the origin in a half-plane,
-$\min_{\mathbf{x}} \tfrac12\|\mathbf{x}\|^2$ subject to
+$\min_{\mathbf{x}} \tfrac12\\|\mathbf{x}\\|^2$ subject to
 $\mathbf{a}^\top\mathbf{x} \le b$, with $\mathbf{a} = (1, 2)$ and $b = -1$.
-Since the origin violates the constraint ($\mathbf{a}^\top\mathbf{0} = 0 > -1$),
+Since the origin violates the constraint ($\mathbf{a}^\top\mathbf{0} = 0 \gt  -1$),
 the constraint must bind at the optimum. Plugging
-$f^*(\mathbf{y}) = \tfrac12\|\mathbf{y}\|^2$ and $\|\mathbf{a}\|^2 = 5$ into
+$f^\ast(\mathbf{y}) = \tfrac12\\|\mathbf{y}\\|^2$ and $\\|\mathbf{a}\\|^2 = 5$ into
 [Eq. 35.7.8](#eq_mdl-opt-dual-conjugate) gives the dual function in one step:
 
 $$
-q(\lambda) = -\tfrac12 \lambda^2 \|\mathbf{a}\|^2 - b\lambda = \lambda - \tfrac52 \lambda^2 .
+q(\lambda) = -\tfrac12 \lambda^2 \\|\mathbf{a}\\|^2 - b\lambda = \lambda - \tfrac52 \lambda^2 .
 $$
 
 Setting $q'(\lambda) = 1 - 5\lambda = 0$ yields $\lambda^\star = \tfrac15$ and
@@ -933,7 +933,7 @@ $\mathbf{x} = -\lambda^\star\mathbf{a} = (-0.2, -0.4)$. Checking directly,
 $\mathbf{a}^\top\mathbf{x} = -1 = b$ and
 $f(\mathbf{x}) = \tfrac12(0.04 + 0.16) = \tfrac1{10} = d^\star$, so weak
 duality certifies that $\mathbf{x}$ is optimal. This matches the projection
-formula $(b / \|\mathbf{a}\|^2)\,\mathbf{a}$ from
+formula $(b / \\|\mathbf{a}\\|^2)\\,\mathbf{a}$ from
 [The Closest Point on a Hyperplane](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-closest-point), obtained here for a different hyperplane—and
 where the primal had two variables, the dual had one and fell in a single line.
 
@@ -943,12 +943,12 @@ Throughout deep learning, softmax converts raw scores into probabilities by
 exponentiating and normalizing. Why exponentials, rather than some other
 positive function? The conjugate of the log-sum-exp function,
 $\mathrm{lse}(\mathbf{x}) = \log \sum_i e^{x_i}$, gives a clean answer. Let
-$\Delta = \{\mathbf{p} : \mathbf{p} \succeq 0,\ \mathbf{1}^\top\mathbf{p} = 1\}$
+$\Delta = \\{\mathbf{p} : \mathbf{p} \succeq 0,\ \mathbf{1}^\top\mathbf{p} = 1\\}$
 denote the probability simplex and $H(\mathbf{p}) = -\sum_i p_i \log p_i$ the
 Shannon entropy.
 
 To compute
-$\mathrm{lse}^*(\mathbf{p}) = \sup_{\mathbf{x}} \bigl(\mathbf{p}^\top\mathbf{x} - \mathrm{lse}(\mathbf{x})\bigr)$,
+$\mathrm{lse}^\ast(\mathbf{p}) = \sup_{\mathbf{x}} \bigl(\mathbf{p}^\top\mathbf{x} - \mathrm{lse}(\mathbf{x})\bigr)$,
 first check when the supremum can be finite. If any coordinate $p_i$ is
 negative, sending $x_i \to -\infty$ drives $\mathbf{p}^\top\mathbf{x}$ to
 $+\infty$ while $\mathrm{lse}(\mathbf{x})$ stays bounded, so the supremum is
@@ -956,10 +956,10 @@ $+\infty$. If $\mathbf{1}^\top\mathbf{p} \neq 1$, shifting all coordinates by a
 constant $\mathbf{x} = c\mathbf{1}$ gives
 $c(\mathbf{1}^\top\mathbf{p} - 1) - \log n$ (since
 $\mathrm{lse}(c\mathbf{1}) = c + \log n$), which again blows up as
-$c \to \pm\infty$. Hence $\mathrm{lse}^*(\mathbf{p})$ is finite only on the
+$c \to \pm\infty$. Hence $\mathrm{lse}^\ast(\mathbf{p})$ is finite only on the
 probability simplex $\Delta$.
 
-For $\mathbf{p}$ in the interior of $\Delta$ (all $p_i > 0$), setting the
+For $\mathbf{p}$ in the interior of $\Delta$ (all $p_i \gt  0$), setting the
 gradient with respect to $\mathbf{x}$ to zero gives
 $\mathrm{softmax}(\mathbf{x}) = \mathbf{p}$, which is solved by
 $\mathbf{x} = \log\mathbf{p}$ (up to an additive constant), yielding the value
@@ -968,12 +968,12 @@ some $p_i = 0$, no finite maximizer exists because softmax outputs are always
 strictly positive; nevertheless, sending those coordinates $x_i \to -\infty$
 approaches the same value, so the formula extends continuously to all of
 $\Delta$ under the standard convention $0 \log 0 = 0$. Because $\mathrm{lse}$
-is convex and finite everywhere, $\mathrm{lse}^{**} = \mathrm{lse}$, giving the
+is convex and finite everywhere, $\mathrm{lse}^{\ast\ast} = \mathrm{lse}$, giving the
 conjugate pair
 
 $$
 \begin{aligned}
-\mathrm{lse}^*(\mathbf{p}) &=
+\mathrm{lse}^\ast(\mathbf{p}) &=
 \begin{cases}
 \sum_i p_i \log p_i = -H(\mathbf{p}), & \mathbf{p} \in \Delta, \\
 +\infty, & \textrm{otherwise,}
@@ -991,7 +991,7 @@ is the maximum of an expected score $\mathbf{p}^\top\mathbf{x}$ plus an entropy
 bonus $H(\mathbf{p})$ over all distributions on $n$ outcomes. Which
 distribution achieves this maximum? By the equality condition of Fenchel--Young,
 it is $\mathbf{p} = \nabla\mathrm{lse}(\mathbf{x})$, whose $i$-th entry is
-$\partial\,\mathrm{lse}/\partial x_i = e^{x_i} / \sum_j e^{x_j}$—precisely the
+$\partial\\,\mathrm{lse}/\partial x_i = e^{x_i} / \sum_j e^{x_j}$—precisely the
 softmax (whose Hessian we computed in [Section 35.3](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#sec_mdl-convexity)). Put another
 way, among all distributions achieving the same expected score
 $\mathbf{p}^\top\mathbf{x}$, softmax is the one with the largest entropy,

@@ -172,8 +172,8 @@ $0$, as known from a first calculus course.
 #### A Table of Common Derivatives <a id="a-table-of-common-derivatives" name="a-table-of-common-derivatives"></a>
 
 The following formulas hold wherever the right-hand sides are defined: the
-power rule for every real $n$ when $x>0$ and for integer $n$ wherever $x^n$
-is defined, and the logarithm for $x>0$.
+power rule for every real $n$ when $x\gt 0$ and for integer $n$ wherever $x^n$
+is defined, and the logarithm for $x\gt 0$.
 
 * **Derivative of constants.** $\frac{d}{dx}c = 0$.
 * **Derivative of linear functions.** $\frac{d}{dx}(ax) = a$.
@@ -184,15 +184,15 @@ is defined, and the logarithm for $x>0$.
 * **Derivative of cosine.** $\frac{d}{dx}\cos(x) = -\sin(x)$.
 
 The exponential entry rests on a one-line observation that also reveals what
-makes the base $e$ special. For any $a>0$, the difference quotient of $a^x$
+makes the base $e$ special. For any $a\gt 0$, the difference quotient of $a^x$
 factors cleanly as
 
 $$
-\frac{a^{x+\epsilon}-a^x}{\epsilon} = a^x\,\frac{a^\epsilon-1}{\epsilon},
+\frac{a^{x+\epsilon}-a^x}{\epsilon} = a^x\\,\frac{a^\epsilon-1}{\epsilon},
 $$
 
 where the second factor is simply the difference quotient at $0$. Thus, if
-$a^x$ is differentiable at $0$ with slope $c_a$, then $\frac{d}{dx}a^x=c_a\,a^x$
+$a^x$ is differentiable at $0$ with slope $c_a$, then $\frac{d}{dx}a^x=c_a\\,a^x$
 for every $x$: the slope of an exponential is always proportional to its
 height, with a single proportionality constant per base. Numerically, at
 $\epsilon=10^{-6}$ we find $(2^\epsilon-1)/\epsilon=0.69315$ for base $2$ and
@@ -208,9 +208,9 @@ compositions. Let $g$ and $h$ be differentiable at $x$ (for the chain rule,
 assume $h$ is differentiable at $x$ and $g$ is differentiable at $h(x)$). Then:
 
 * **Sum rule.** $\frac{d}{dx}\bigl(g(x) + h(x)\bigr) = g'(x) + h'(x)$.
-* **Product rule.** $\frac{d}{dx}\bigl(g(x)\, h(x)\bigr) = g(x)h'(x) + g'(x)h(x)$.
+* **Product rule.** $\frac{d}{dx}\bigl(g(x)\\, h(x)\bigr) = g(x)h'(x) + g'(x)h(x)$.
 * **Quotient rule.** $\frac{d}{dx}\frac{g(x)}{h(x)} = \frac{g'(x)h(x) - g(x)h'(x)}{h(x)^2}$, where $h(x)\neq 0$.
-* **Chain rule.** $\frac{d}{dx}g(h(x)) = g'(h(x))\, h'(x)$.
+* **Chain rule.** $\frac{d}{dx}g(h(x)) = g'(h(x))\\, h'(x)$.
 
 The sum and product rules are routine; only the chain rule requires real care,
 because the naive argument divides by $h(x+\epsilon)-h(x)$, which can vanish
@@ -236,7 +236,7 @@ know:
 
 $$
 \frac{g(x+\epsilon)h(x+\epsilon)-g(x)h(x)}{\epsilon}
-= g(x+\epsilon)\,\frac{h(x+\epsilon)-h(x)}{\epsilon} + h(x)\,\frac{g(x+\epsilon)-g(x)}{\epsilon}.
+= g(x+\epsilon)\\,\frac{h(x+\epsilon)-h(x)}{\epsilon} + h(x)\\,\frac{g(x+\epsilon)-g(x)}{\epsilon}.
 $$
 
 As $\epsilon\to0$, continuity gives $g(x+\epsilon)\to g(x)$, so the right-hand
@@ -250,7 +250,7 @@ $\rho(0)=0$, tends to $0$ as $t\to0$. For every $t$, including $t=0$, we can
 therefore write
 
 $$
-g(h(x)+t) = g(h(x)) + \bigl(g'(h(x)) + \rho(t)\bigr)\,t.
+g(h(x)+t) = g(h(x)) + \bigl(g'(h(x)) + \rho(t)\bigr)\\,t.
 $$
 
 Now set $t=h(x+\epsilon)-h(x)=\epsilon h'(x)+o(\epsilon)$. By continuity of
@@ -261,11 +261,11 @@ $$
 \begin{aligned}
 g(h(x+\epsilon)) - g(h(x))
 &= \bigl(g'(h(x)) + \rho(t)\bigr)\bigl(\epsilon h'(x) + o(\epsilon)\bigr) \\
-&= \epsilon\, g'(h(x))\, h'(x) + o(\epsilon),
+&= \epsilon\\, g'(h(x))\\, h'(x) + o(\epsilon),
 \end{aligned}
 $$
 
-because every term other than $g'(h(x))\,\epsilon h'(x)$ contains a factor
+because every term other than $g'(h(x))\\,\epsilon h'(x)$ contains a factor
 that vanishes faster than $\epsilon$. Applying the converse of the linear
 approximation finishes the proof. $\blacksquare$
 
@@ -285,7 +285,7 @@ hold whenever $f'$ is continuous and nonzero near $x$. Differentiating both
 sides of $g(f(x))=x$ with the chain rule gives
 
 $$
-g'(f(x))\,f'(x) = 1, \qquad\text{so}\qquad g'(y) = \frac{1}{f'(g(y))} \quad\text{at } y = f(x).
+g'(f(x))\\,f'(x) = 1, \qquad\text{so}\qquad g'(y) = \frac{1}{f'(g(y))} \quad\text{at } y = f(x).
 $$
 
 In other words, the slope of the inverse is the reciprocal of the slope of $f$,
@@ -302,10 +302,10 @@ $\epsilon^{1/3}/\epsilon=\epsilon^{-2/3}$ grows without bound and the graph has
 a vertical tangent there.
 
 With the logarithm in hand, the chain rule settles the remaining two entries
-of the table. Writing $a^x=e^{x\log a}$ gives $\frac{d}{dx}a^x=(\log a)\,a^x$,
+of the table. Writing $a^x=e^{x\log a}$ gives $\frac{d}{dx}a^x=(\log a)\\,a^x$,
 identifying the constant $c_a=\log a$; indeed, $\log 2=0.69315$ and
 $\log 10=2.30259$ are the constants we measured numerically above. Similarly,
-writing $x^n=e^{n\log x}$ for $x>0$ yields
+writing $x^n=e^{n\log x}$ for $x\gt 0$ yields
 $\frac{d}{dx}x^n=e^{n\log x}\cdot\frac{n}{x}=nx^{n-1}$ for every real $n$.
 
 #### The Softplus, the Sigmoid, and the Logit <a id="the-softplus-the-sigmoid-and-the-logit" name="the-softplus-the-sigmoid-and-the-logit"></a>
@@ -330,7 +330,7 @@ at $p=\tfrac12$, the sigmoid is steepest at the origin, where
 $\sigma(0)=\tfrac12$ and $\sigma'(0)=\tfrac14$. The inverse of $\sigma$ is the
 *logit* function $\mathrm{logit}(p)=\log\frac{p}{1-p}$, and the inverse-function
 rule immediately gives
-$\mathrm{logit}'(p)=1/\sigma'(\mathrm{logit}\,p)=\frac{1}{p(1-p)}$. At
+$\mathrm{logit}'(p)=1/\sigma'(\mathrm{logit}\\,p)=\frac{1}{p(1-p)}$. At
 $p=\tfrac12$, this equals $4=1/\tfrac14$, matching the reciprocal of the
 sigmoid's slope.
 
@@ -384,7 +384,7 @@ $f'(\xi)=0$.*
 
 **Proof.** At a local maximum, $f(\xi + \epsilon) - f(\xi) \le 0$ for all
 sufficiently small $\epsilon$ of either sign. The difference quotient is
-therefore $\le 0$ for $\epsilon > 0$ and $\ge 0$ for $\epsilon < 0$. Because
+therefore $\le 0$ for $\epsilon \gt  0$ and $\ge 0$ for $\epsilon \lt  0$. Because
 $f$ is differentiable at $\xi$, both one-sided limits must equal $f'(\xi)$, and
 the only number that is simultaneously $\le 0$ and $\ge 0$ is zero. A local
 minimum follows by the same argument with inequalities reversed. $\blacksquare$
@@ -435,17 +435,17 @@ In words, the average rate of change over an interval is always realized as an
 instantaneous rate of change at some point inside it. Two consequences will
 appear repeatedly throughout the chapter:
 
-1. *If $f'>0$ on an interval, then $f$ is strictly increasing there.* For any
-   $x_1<x_2$ in the interval, [Eq. 34.1.3](#eq_mdl-mvt) gives
-   $f(x_2)-f(x_1)=f'(\xi)(x_2-x_1)>0$ for some $\xi$ between them. By the same
-   token, $f'<0$ implies $f$ is strictly decreasing, and $f'=0$ implies $f$ is
+1. *If $f'\gt 0$ on an interval, then $f$ is strictly increasing there.* For any
+   $x_1\lt x_2$ in the interval, [Eq. 34.1.3](#eq_mdl-mvt) gives
+   $f(x_2)-f(x_1)=f'(\xi)(x_2-x_1)\gt 0$ for some $\xi$ between them. By the same
+   token, $f'\lt 0$ implies $f$ is strictly decreasing, and $f'=0$ implies $f$ is
    constant.
-2. *If $f'<0$ on $(x_0-\delta,x_0)$ and $f'>0$ on $(x_0,x_0+\delta)$ for some
-   $\delta>0$, and $f$ is continuous at $x_0$, then $x_0$ is a strict local
+2. *If $f'\lt 0$ on $(x_0-\delta,x_0)$ and $f'\gt 0$ on $(x_0,x_0+\delta)$ for some
+   $\delta\gt 0$, and $f$ is continuous at $x_0$, then $x_0$ is a strict local
    minimum.* Applying the first consequence on each side shows that $f$ falls
    into $x_0$ from the left and rises out of it to the right.
 
-Returning to our running function, $s'=\sigma>0$ everywhere, so the softplus is
+Returning to our running function, $s'=\sigma\gt 0$ everywhere, so the softplus is
 strictly increasing on all of $\mathbb R$.
 
 ### Gradient Descent in One Variable <a id="gradient-descent-in-one-variable" name="gradient-descent-in-one-variable"></a>
@@ -455,11 +455,11 @@ strictly increasing on all of $\mathbb R$.
 The linear approximation predicts how $f$ responds to any small step
 $\epsilon$: $f(x+\epsilon)\approx f(x)+\epsilon f'(x)$. To decrease $f$, we
 should choose $\epsilon$ with the sign opposite to the slope. Setting
-$\epsilon=-\eta f'(x)$ for a positive *step size* $\eta>0$, the linear model
+$\epsilon=-\eta f'(x)$ for a positive *step size* $\eta\gt 0$, the linear model
 predicts the change
 
 $$
-f\bigl(x-\eta f'(x)\bigr) - f(x) \approx -\eta\, f'(x)^2,
+f\bigl(x-\eta f'(x)\bigr) - f(x) \approx -\eta\\, f'(x)^2,
 $$
 
 which is strictly negative whenever $f'(x)\neq0$. Regardless of whether the
@@ -473,7 +473,7 @@ by an amount proportional to the squared slope ([Figure: One gradient-descent st
 Iterating this update gives one-dimensional **gradient descent**:
 
 $$
-x_{t+1} = x_t - \eta\, f'(x_t).
+x_{t+1} = x_t - \eta\\, f'(x_t).
 $$
 
 <p align="right">(34.1.4)</p>
@@ -482,13 +482,13 @@ $$
 
 Each step moves against the local slope, and the iteration comes to rest at a
 *stationary point*, where $f'(x_t)=0$. In a neural network, every coordinate of
-the weight update $w_i\leftarrow w_i-\eta\,\partial\ell/\partial w_i$ takes
+the weight update $w_i\leftarrow w_i-\eta\\,\partial\ell/\partial w_i$ takes
 this form, with all coordinates updated simultaneously. On our logistic loss
 starting at $w=0$, the slope is $\ell'(0)=-\tfrac12$, so a step of size $\eta$
 moves the weight by $\epsilon=\eta/2$ and predicts a loss drop of $\eta/4$.
 
 Notice a glaring limitation of the linear model: its predicted change
-$-\eta f'(x)^2$ is negative for every $\eta > 0$, no matter how huge. In
+$-\eta f'(x)^2$ is negative for every $\eta \gt  0$, no matter how huge. In
 reality, too large a step can overshoot the minimum and land higher than where
 it began. The tangent line cannot warn us of this danger because it knows
 nothing about how the curve bends. The simplest bowl, $f(x)=x^2$, already
@@ -500,17 +500,17 @@ For $f(x)=x^2$, the slope is $f'(x)=2x$, so the gradient-descent update
 simplifies to
 
 $$
-x_{t+1} = x_t - \eta\,(2x_t) = (1 - 2\eta)\, x_t.
+x_{t+1} = x_t - \eta\\,(2x_t) = (1 - 2\eta)\\, x_t.
 $$
 
 Every step multiplies the current iterate by the same factor $1-2\eta$, giving
 the closed form $x_t=(1-2\eta)^t x_0$. The iterates therefore converge to the
-minimum $x = 0$ if and only if $|1 - 2\eta| < 1$, which is $0 < \eta < 1$.
+minimum $x = 0$ if and only if $|1 - 2\eta| \lt  1$, which is $0 \lt  \eta \lt  1$.
 Within this convergent range, a small $\eta$ creeps monotonically toward $0$,
 $\eta = \tfrac12$ lands on the minimum in a single step, and
-$\tfrac12 < \eta < 1$ overshoots and oscillates inward. Right at the boundary
+$\tfrac12 \lt  \eta \lt  1$ overshoots and oscillates inward. Right at the boundary
 $\eta = 1$, the iterates bounce forever between $+x_0$ and $-x_0$, and for
-$\eta > 1$ they blow up.
+$\eta \gt  1$ they blow up.
 
 Let us run ten steps from $x_0=1$ across five step sizes, one from each regime,
 to see these trajectories side by side.
@@ -560,14 +560,14 @@ $$
 f^{(n)}(x) = \frac{d^{n}f}{dx^{n}} = \left(\frac{d}{dx}\right)^{n} f.
 $$
 
-Geometrically, $f''>0$ means the slope is increasing, so the graph curves
-upward like a bowl; $f''<0$ means the slope is decreasing, so the graph curves
+Geometrically, $f''\gt 0$ means the slope is increasing, so the graph curves
+upward like a bowl; $f''\lt 0$ means the slope is decreasing, so the graph curves
 downward like a dome. At a stationary point, this sign tells a local minimum
 apart from a local maximum.
 
 **Proposition (second-derivative test).** *Let $f'(x_0)=0$ and suppose
-$f''(x_0)$ exists. If $f''(x_0)>0$, then $x_0$ is a strict local minimum; if
-$f''(x_0)<0$, it is a strict local maximum.*
+$f''(x_0)$ exists. If $f''(x_0)\gt 0$, then $x_0$ is a strict local minimum; if
+$f''(x_0)\lt 0$, it is a strict local maximum.*
 
 **Proof.** Because $f'(x_0)=0$, the definition of $f''(x_0)$ simplifies to
 $f''(x_0)=\lim_{\epsilon\to0}f'(x_0+\epsilon)/\epsilon$. If this limit is
@@ -575,7 +575,7 @@ positive, then the quotient $f'(x_0+\epsilon)/\epsilon$ must be positive for
 all sufficiently small $\epsilon\neq0$. Hence $f'(x_0+\epsilon)$ shares the
 sign of $\epsilon$: negative just to the left of $x_0$ and positive just to
 the right. By the second consequence of the Mean Value Theorem, $x_0$ is a
-strict local minimum. The case $f''(x_0)<0$ follows identically with all signs
+strict local minimum. The case $f''(x_0)\lt 0$ follows identically with all signs
 reversed. $\blacksquare$
 
 Notice where the real work happened in that proof: turning a local sign
@@ -584,7 +584,7 @@ Theorem. Note also that the test certifies only a neighborhood of $x_0$, not
 the entire domain. When we move to many variables, the signs of the
 eigenvalues of the matrix of second derivatives will play this same role.
 
-![The second-derivative test. Rows: $f''(0)>0$ (a bowl, minimum), $f''(0)<0$ (a dome, maximum), and $f''(0)=0$, where $x^3$, $x^4$, and $-x^4$ share $f'(0)=f''(0)=0$ yet have an inflection point, a minimum, and a maximum at $0$. Columns: $f''$, $f'$, $f$.](img/mdl-cal-second-derivative-1d.svg)
+![The second-derivative test. Rows: $f''(0)\gt 0$ (a bowl, minimum), $f''(0)\lt 0$ (a dome, maximum), and $f''(0)=0$, where $x^3$, $x^4$, and $-x^4$ share $f'(0)=f''(0)=0$ yet have an inflection point, a minimum, and a maximum at $0$. Columns: $f''$, $f'$, $f$.](img/mdl-cal-second-derivative-1d.svg)
 
 <a id="fig_mdl-second-derivative-test" name="fig_mdl-second-derivative-test"></a>
 
@@ -610,7 +610,7 @@ $f(x) = \sin(x)$, where $\sin'=\cos$ and $\sin''=-\sin$, the best-fitting
 parabola at $x_0$ is
 
 $$
-q(x) = \sin(x_0) + \cos(x_0)\,(x - x_0) - \tfrac{1}{2}\sin(x_0)\,(x-x_0)^2.
+q(x) = \sin(x_0) + \cos(x_0)\\,(x - x_0) - \tfrac{1}{2}\sin(x_0)\\,(x-x_0)^2.
 $$
 
 Because this parabola follows the bend of the sine curve, it stays accurate
@@ -656,7 +656,7 @@ fall out of its $n=1$ case.
 on an open interval containing $x_0$ and $x$, with $x\neq x_0$, then*
 
 $$
-f(x) = P_n(x) + R_n(x), \qquad R_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\,(x - x_0)^{n+1},
+f(x) = P_n(x) + R_n(x), \qquad R_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\\,(x - x_0)^{n+1},
 $$
 
 <p align="right">(34.1.5)</p>
@@ -671,7 +671,7 @@ everything after that is straightforward differentiation. Fix $x$ and treat
 the base point $t$ as the variable: for $t$ between $x_0$ and $x$, define
 
 $$
-G(t) = f(x) - \sum_{k=0}^{n} \frac{f^{(k)}(t)}{k!}\,(x-t)^k - M\,\frac{(x-t)^{n+1}}{(n+1)!},
+G(t) = f(x) - \sum_{k=0}^{n} \frac{f^{(k)}(t)}{k!}\\,(x-t)^k - M\\,\frac{(x-t)^{n+1}}{(n+1)!},
 $$
 
 which is the error at $x$ of the Taylor polynomial centered at $t$, minus a
@@ -695,7 +695,7 @@ in pairs (the sum telescopes), leaving only the highest-order derivative and the
 derivative of the $M$ term:
 
 $$
-G'(t) = -\frac{f^{(n+1)}(t)}{n!}\,(x-t)^n + M\,\frac{(x-t)^n}{n!}.
+G'(t) = -\frac{f^{(n+1)}(t)}{n!}\\,(x-t)^n + M\\,\frac{(x-t)^n}{n!}.
 $$
 
 Third, evaluate at $t=\xi$. Because $\xi$ lies strictly between $x_0$ and $x$,
@@ -761,7 +761,7 @@ the function itself. For $e^x$, every derivative equals $e^x$, so
 [Eq. 34.1.5](#eq_mdl-lagrange) around $x_0=0$ gives
 
 $$
-\bigl|e^x - P_n(x)\bigr| = \frac{e^{\xi}\,|x|^{n+1}}{(n+1)!} \le \frac{e^{|x|}\,|x|^{n+1}}{(n+1)!}.
+\bigl|e^x - P_n(x)\bigr| = \frac{e^{\xi}\\,|x|^{n+1}}{(n+1)!} \le \frac{e^{|x|}\\,|x|^{n+1}}{(n+1)!}.
 $$
 
 For any fixed $x$, the right-hand side vanishes as $n\to\infty$ because
@@ -794,14 +794,14 @@ uses most.
 interval $I$ containing $x$ and $x-\eta f'(x)$, with $|f''|\le L$ on $I$. Then*
 
 $$
-f\bigl(x - \eta\, f'(x)\bigr) \;\le\; f(x) - \eta\Bigl(1 - \frac{L\eta}{2}\Bigr)f'(x)^2.
+f\bigl(x - \eta\\, f'(x)\bigr) \\;\le\\; f(x) - \eta\Bigl(1 - \frac{L\eta}{2}\Bigr)f'(x)^2.
 $$
 
 <p align="right">(34.1.6)</p>
 
 <a id="eq_mdl-descent" name="eq_mdl-descent"></a>
 
-*In particular, $f$ strictly decreases whenever $0 < \eta < 2/L$ and
+*In particular, $f$ strictly decreases whenever $0 \lt  \eta \lt  2/L$ and
 $f'(x) \neq 0$, and the guaranteed decrease is maximized at $\eta = 1/L$,
 where it equals $f'(x)^2/(2L)$.*
 
@@ -809,7 +809,7 @@ where it equals $f'(x)^2/(2L)$.*
 $f(x+u)=f(x)+f'(x)u+\tfrac12f''(\xi)u^2\le f(x)+f'(x)u+\tfrac L2u^2$. Setting
 $u=-\eta f'(x)$ turns the right-hand side into
 $f(x)-\eta(1-L\eta/2)f'(x)^2$. The factor $1-L\eta/2$ is positive whenever
-$\eta<2/L$, and the quadratic $\eta(1-L\eta/2)$ attains its maximum at
+$\eta\lt 2/L$, and the quadratic $\eta(1-L\eta/2)$ attains its maximum at
 $\eta=1/L$. $\blacksquare$
 
 Geometrically, the lemma replaces the unknown local curvature $f''(\xi)$ with
@@ -833,7 +833,7 @@ Let us check the lemma on two familiar functions. For $x^2$, we have $L=2$, so
 $2/L=1$ recovers the exact stability threshold we found from the closed form.
 For the logistic loss,
 $\ell''(w)=\sigma(-w)\bigl(1-\sigma(-w)\bigr)\le\tfrac14$ with equality at
-$w=0$, so $L=\tfrac14$ and every step size $\eta<8$ is guaranteed to decrease
+$w=0$, so $L=\tfrac14$ and every step size $\eta\lt 8$ is guaranteed to decrease
 $\ell$ from any starting weight. Starting from $w=0$ with $\eta=1$ moves to
 $w_1=0.5$: the bound guarantees a loss at most
 $0.693147-(1-\tfrac18)\cdot\tfrac14=0.4744$, and the actual value is
@@ -852,10 +852,10 @@ single leap. The local model at $x_t$ is the second-order Taylor polynomial
 $P_2$,
 
 $$
-q(x) = f(x_t) + f'(x_t)\,(x - x_t) + \tfrac{1}{2}f''(x_t)\,(x - x_t)^2.
+q(x) = f(x_t) + f'(x_t)\\,(x - x_t) + \tfrac{1}{2}f''(x_t)\\,(x - x_t)^2.
 $$
 
-Whenever $f''(x_t)>0$, this parabola opens upward and has a unique minimizer.
+Whenever $f''(x_t)\gt 0$, this parabola opens upward and has a unique minimizer.
 Setting $q'(x) = f'(x_t) + f''(x_t)(x - x_t) = 0$ and solving for $x$ yields
 the update of **Newton's method**:
 
@@ -912,11 +912,11 @@ The Lagrange remainder explains why the error squares. Let $x^\star$ be a
 stationary point and let $e_t=x_t-x^\star$ denote the error at step $t$.
 Applying [Eq. 34.1.5](#eq_mdl-lagrange) with $n=1$ to $f'$ around the base point
 $x_t$ and evaluating at $x^\star$ gives
-$0=f'(x_t)-f''(x_t)\,e_t+\tfrac12f'''(\xi_t)\,e_t^2$. Dividing through by
+$0=f'(x_t)-f''(x_t)\\,e_t+\tfrac12f'''(\xi_t)\\,e_t^2$. Dividing through by
 $f''(x_t)\neq0$ and substituting Newton's update [Eq. 34.1.7](#eq_mdl-newton) leaves
 
 $$
-e_{t+1} = \frac{f'''(\xi_t)}{2f''(x_t)}\,e_t^2
+e_{t+1} = \frac{f'''(\xi_t)}{2f''(x_t)}\\,e_t^2
 $$
 
 <p align="right">(34.1.8)</p>
@@ -933,7 +933,7 @@ close enough to a minimizer with positive curvature, appears in
 
 That qualification "close enough" is essential, even for a strictly convex
 function. Consider $f(x)=x\arctan x-\tfrac12\log(1+x^2)$, which has
-$f'(x)=\arctan x$ and $f''(x)=1/(1+x^2)>0$, so it is strictly convex with a
+$f'(x)=\arctan x$ and $f''(x)=1/(1+x^2)\gt 0$, so it is strictly convex with a
 unique global minimum at $0$. Starting from $x_0=1.4$, the second loop above
 prints $-1.41, 1.45, -1.55, 1.85, -2.89, 8.71$: Newton's method diverges
 wildly. Starting slightly closer at $x_0=1.3$, it converges smoothly ($-1.16$,
@@ -960,7 +960,7 @@ immediately. For $f(x) = |x|$ at $x = 0$,
 
 $$
 \frac{|0+\epsilon| - |0|}{\epsilon} = \frac{|\epsilon|}{\epsilon} =
-\begin{cases} +1 & \epsilon > 0, \\ -1 & \epsilon < 0. \end{cases}
+\begin{cases} +1 & \epsilon \gt  0, \\\\ -1 & \epsilon \lt  0. \end{cases}
 $$
 
 The quotient is constant on either side of $0$, but the two constants disagree.
@@ -997,7 +997,7 @@ tangent. A number $g$ is called a **subgradient** of a convex function $f$ at
 $x$ if
 
 $$
-f(y) \ge f(x) + g\,(y - x) \quad \textrm{for all } y,
+f(y) \ge f(x) + g\\,(y - x) \quad \textrm{for all } y,
 $$
 
 <p align="right">(34.1.9)</p>
@@ -1013,12 +1013,12 @@ derivatives, corresponding to the fan of supporting lines in
 [Figure: Two corners and their subdifferentials: the fan of supporting lines…](#fig_mdl-relu-corner):
 
 $$
-\partial |x|(0) = [-1, 1], \qquad \partial\, \mathrm{ReLU}(0) = [0, 1].
+\partial |x|(0) = [-1, 1], \qquad \partial\\, \mathrm{ReLU}(0) = [0, 1].
 $$
 
 Every value returned by autograd above lies inside the corresponding interval.
 
-![Two corners and their subdifferentials: the fan of supporting lines through the origin of $|x|$ (left) and of $\mathrm{ReLU}$ (right), with slopes running over $\partial|x|(0)$ and $\partial\,\mathrm{ReLU}(0)$ respectively. Off each corner there is a single tangent and the subdifferential collapses to the ordinary derivative.](img/mdl-cal-relu-corner.svg)
+![Two corners and their subdifferentials: the fan of supporting lines through the origin of $|x|$ (left) and of $\mathrm{ReLU}$ (right), with slopes running over $\partial|x|(0)$ and $\partial\\,\mathrm{ReLU}(0)$ respectively. Off each corner there is a single tangent and the subdifferential collapses to the ordinary derivative.](img/mdl-cal-relu-corner.svg)
 
 <a id="fig_mdl-relu-corner" name="fig_mdl-relu-corner"></a>
 
@@ -1136,9 +1136,9 @@ bounded.
 
 Applied at order $n=1$, the Lagrange remainder gives the descent lemma: if
 $|f''|\le L$ on the step interval and $f'(x)\neq0$, every gradient step with
-$0<\eta<2/L$ strictly lowers $f$. Replacing the global bound $L$ with the local
+$0\lt \eta\lt 2/L$ strictly lowers $f$. Replacing the global bound $L$ with the local
 curvature $f''(x_t)$ gives Newton's step $-f'/f''$, which squares the error
-near a minimizer with $f''>0$ but can diverge far from it, even on a strictly
+near a minimizer with $f''\gt 0$ but can diverge far from it, even on a strictly
 convex function. Finally, at nondifferentiable corners of a convex function,
 the subdifferential $\partial f(x)$ replaces the derivative and
 $0\in\partial f(x)$ characterizes global minima; autograd selects one element
@@ -1155,7 +1155,7 @@ subgradient in floating point, the effect on training is negligible.
        twice differentiable $f$ with an $L$-Lipschitz $f'$ satisfies
        $|f''| \le L$.
     1. Logistic regression with one weight $w$, inputs $a_i \in \mathbb{R}$,
-       and labels $y_i \in \{-1, 1\}$ minimizes
+       and labels $y_i \in \\{-1, 1\\}$ minimizes
 
        $$\ell(w) = \frac{1}{n}\sum_{i=1}^{n} \log\bigl(1 + e^{-y_i a_i w}\bigr).$$
 
@@ -1166,14 +1166,14 @@ subgradient in floating point, the effect on training is negligible.
     1. Prove the descent lemma when $f$ is only differentiable and $f'$ is
        $L$-Lipschitz on the interval of the step. For $u=-\eta f'(x)$ let
        $\psi(t)=f(x+tu)-f(x)-tf'(x)u-\tfrac L2t^2u^2$. Show that $\psi(0)=0$
-       and $\psi'(t)=u\,\bigl(f'(x+tu)-f'(x)\bigr)-Ltu^2\le0$ for
+       and $\psi'(t)=u\\,\bigl(f'(x+tu)-f'(x)\bigr)-Ltu^2\le0$ for
        $t\in[0,1]$, and conclude $\psi(1)\le0$ from the Mean Value Theorem.
        This is the form of the lemma that optimization uses for functions of
        many variables.
 1. **Entropy extremes.** The binary entropy of a coin that shows heads with
    probability $p$ is
 
-   $$H(p) = -p\log p - (1-p)\log(1-p), \qquad 0 < p < 1.$$
+   $$H(p) = -p\log p - (1-p)\log(1-p), \qquad 0 \lt  p \lt  1.$$
 
     1. Find the minimum of $f(x) = x\log x$ on $x \ge 0$, where $f(0) = 0$ is
        the limiting value. Why does the minimum not lie at the boundary
@@ -1187,28 +1187,28 @@ subgradient in floating point, the effect on training is negligible.
        the slope of $H$ Lipschitz on the whole domain, so that
        [Eq. 34.1.6](#eq_mdl-descent) certifies one step size of gradient descent on
        $-H$ for every starting point?
-1. <a id="ex_mdl-single-variable-calculus-newton-degenerate" name="ex_mdl-single-variable-calculus-newton-degenerate"></a>**Newton at degenerate minima.** For $p > 1$, the function
+1. <a id="ex_mdl-single-variable-calculus-newton-degenerate" name="ex_mdl-single-variable-calculus-newton-degenerate"></a>**Newton at degenerate minima.** For $p \gt  1$, the function
    $f_p(x) = |x|^p/p$ is convex with its unique minimum at $x = 0$.
     1. Show that $f_p$ is differentiable everywhere, including at $0$, with
-       $f_p'(x) = \mathrm{sign}(x)\,|x|^{p-1}$, and compute $f_p''(x)$
+       $f_p'(x) = \mathrm{sign}(x)\\,|x|^{p-1}$, and compute $f_p''(x)$
        for $x \neq 0$. For which $p$ does $f_p''(0)$ exist, and what is its
        value?
     1. Show that Newton's method [Eq. 34.1.7](#eq_mdl-newton) maps every
-       $x_t \neq 0$ to $x_{t+1} = \frac{p-2}{p-1}\,x_t$. For which $p$ does
+       $x_t \neq 0$ to $x_{t+1} = \frac{p-2}{p-1}\\,x_t$. For which $p$ does
        the iteration converge? How fast does it converge for $p = 4$?
     1. Which hypothesis of the local convergence statement in
        [Newton's Method](#subsec_mdl-newton) fails for $p = 4/3$, and which fails for
        $p = 4$?
     1. For $p = 4/3$, the damped update
        $x_{t+1} = x_t - \alpha f_p'(x_t)/f_p''(x_t)$ shortens the Newton step
-       by a factor $\alpha > 0$. For which $\alpha$ does it converge from
+       by a factor $\alpha \gt  0$. For which $\alpha$ does it converge from
        every $x_0$, and at what rate?
 
     *Adapted from MIT 18.01SC,
     [Session 33 problems](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/resources/mit18_01scf10_ex33prb/),
     "Cube Root of x".*
 1. [code] **Minimizers at kinks.** A support vector machine with one weight
-   $x$, weight decay $\lambda > 0$, and a single training example whose label
+   $x$, weight decay $\lambda \gt  0$, and a single training example whose label
    times input equals $1$ minimizes
 
    $$F(x) = \max(0, 1 - x) + \frac{\lambda}{2}x^2.$$
@@ -1219,7 +1219,7 @@ subgradient in floating point, the effect on training is negligible.
        convex function $h$ adds $q'$ to every subgradient,
        $\partial(q + h)(x) = q'(x) + \partial h(x)$. Use the optimality
        condition [Eq. 34.1.10](#eq_mdl-subopt) to find the minimizer of $F$ for
-       every $\lambda > 0$. For which $\lambda$ does it sit at the kink?
+       every $\lambda \gt  0$. For which $\lambda$ does it sit at the kink?
     1. Take $\lambda = 1/2$ and run the subgradient method
        $x_{t+1} = x_t - \eta_t g_t$ from $x_0 = 0$ for $10^4$ steps, where
        $g_t$ is the value that autograd returns for $F'(x_t)$ when the hinge
@@ -1227,7 +1227,7 @@ subgradient in floating point, the effect on training is negligible.
        $\eta_t = 0.1$ and $\eta_t = 0.01$ with the decaying steps
        $\eta_t = 0.5/\sqrt{t+1}$. How does the final distance to the
        minimizer depend on the schedule?
-    1. The kink $\{x = 1\}$ is a single point, which a draw from a density
+    1. The kink $\\{x = 1\\}$ is a single point, which a draw from a density
        hits with probability zero. What do (b) and (c) imply for the argument
        in [Kinks in a Network](#subsec_mdl-nonsmooth-training) that training rarely meets
        a kink?
@@ -1241,7 +1241,7 @@ subgradient in floating point, the effect on training is negligible.
        argument not cover $\mathrm{ReLU}(x) - \mathrm{ReLU}(-x)$?
     1. Show that for every real $c$,
 
-       $$k_c(x) = \mathrm{ReLU}(x) + \mathrm{ReLU}(-x) + c\,\bigl(x - \mathrm{ReLU}(x) + \mathrm{ReLU}(-x)\bigr) = |x|.$$
+       $$k_c(x) = \mathrm{ReLU}(x) + \mathrm{ReLU}(-x) + c\\,\bigl(x - \mathrm{ReLU}(x) + \mathrm{ReLU}(-x)\bigr) = |x|.$$
 
        Predict the value that autograd returns for $k_c'(0)$, and check the
        prediction for $c = 0$, $1$, and $5$. For which $c$ is the returned
@@ -1261,8 +1261,8 @@ subgradient in floating point, the effect on training is negligible.
        the smallest $L$ for which $f'$ is $L$-Lipschitz on $[-R, R]$. Which
        starting points $x_0$ does the descent lemma [Eq. 34.1.6](#eq_mdl-descent)
        cover for a given $\eta$? Why does no fixed $\eta$ cover all of them?
-    1. Show that the iterates converge to $0$ if $\eta x_0^2 < 2$ and
-       diverge if $\eta x_0^2 > 2$. What happens at $\eta x_0^2 = 2$? Compare
+    1. Show that the iterates converge to $0$ if $\eta x_0^2 \lt  2$ and
+       diverge if $\eta x_0^2 \gt  2$. What happens at $\eta x_0^2 = 2$? Compare
        this threshold with the starting points covered in (a).
     1. Show that $1/x_{t+1}^2 = 1/x_t^2 + 2\eta + O(x_t^2)$, and conclude that
        $x_t^2 \approx 1/(x_0^{-2} + 2\eta t)$. Check the prediction for
@@ -1275,8 +1275,8 @@ subgradient in floating point, the effect on training is negligible.
    $D_0f(x)=\frac{f(x+\epsilon)-f(x-\epsilon)}{2\epsilon}$ both approximate
    $f'(x)$.
     1. Use the Lagrange remainder [Eq. 34.1.5](#eq_mdl-lagrange) to show
-       $D_+f(x)-f'(x)=\tfrac12f''(\xi)\,\epsilon$ and
-       $D_0f(x)-f'(x)=\tfrac16f'''(\xi')\,\epsilon^2$ for some $\xi$, $\xi'$
+       $D_+f(x)-f'(x)=\tfrac12f''(\xi)\\,\epsilon$ and
+       $D_0f(x)-f'(x)=\tfrac16f'''(\xi')\\,\epsilon^2$ for some $\xi$, $\xi'$
        near $x$, where $f$ is three times continuously differentiable (the
        continuity of $f'''$ merges two remainder points into one). Expand
        $f(x\pm\epsilon)$ to the needed order and subtract.
@@ -1290,25 +1290,25 @@ subgradient in floating point, the effect on training is negligible.
    gradient-check exercise of [Section 34.3](31_chapter_mdl-calculus-02-multivariable-calculus.md#sec_mdl-chain-rule-graphs)
    balances it against the truncation error of (a).
 1. [code] **Gradient descent past $2/L$.** ●● On $f(x) = x^2$, every step
-   size $\eta > 2/L$ diverges. On other functions, gradient descent past this
+   size $\eta \gt  2/L$ diverges. On other functions, gradient descent past this
    threshold can settle into an oscillation instead (Chen & Bruna, 2023),
    a one-dimensional version of the edge of stability
    (Cohen et al., 2021). Let $x^\star$ be a local minimizer of a
-   four times continuously differentiable $f$ with $f''(x^\star) > 0$, and
+   four times continuously differentiable $f$ with $f''(x^\star) \gt  0$, and
    write $T(x) = x - \eta f'(x)$ for one step of [Eq. 34.1.4](#eq_mdl-gd-loop).
     1. Use [Eq. 34.1.3](#eq_mdl-mvt) to show that iterates that start close enough
-       to $x^\star$ converge to it if $\eta < 2/f''(x^\star)$. Show that if
-       $\eta > 2/f''(x^\star)$, every iterate in some neighborhood of
+       to $x^\star$ converge to it if $\eta \lt  2/f''(x^\star)$. Show that if
+       $\eta \gt  2/f''(x^\star)$, every iterate in some neighborhood of
        $x^\star$, other than $x^\star$ itself, is followed by one farther
        from $x^\star$.
     1. A period-2 orbit is a pair $a \neq b$ with $T(a) = b$ and $T(b) = a$.
        Show that for every period-2 orbit there is a point $\xi$ strictly
        between $a$ and $b$ with $f''(\xi) = 2/\eta$.
-    1. Let $\eta = (1 + \delta)\,2/f''(x^\star)$ with a small $\delta > 0$.
+    1. Let $\eta = (1 + \delta)\\,2/f''(x^\star)$ with a small $\delta \gt  0$.
        Expand $T(T(x))$ around $x^\star$ to third order, and show that a
        period-2 orbit near $x^\star$ exists and attracts nearby iterates if
 
-       $$3 f'''(x^\star)^2 - f''(x^\star)\, f''''(x^\star) > 0.$$
+       $$3 f'''(x^\star)^2 - f''(x^\star)\\, f''''(x^\star) \gt  0.$$
 
        Derive the half-width $|a - b|/2$ of the orbit to leading order in
        $\delta$.
@@ -1317,9 +1317,9 @@ subgradient in floating point, the effect on training is negligible.
        each step size $\eta \in [0.9, 1.5]$, and plot the last $100$
        iterates against $\eta$. Compare the half-width of the orbit near
        $\eta = 1$ with (c). Compare the range of $\eta$ with a stable
-       period-2 orbit with the range $1 < \eta < \sqrt{4.5} - 1$ in which
+       period-2 orbit with the range $1 \lt  \eta \lt  \sqrt{4.5} - 1$ in which
        Chen & Bruna (2023) prove convergence to the orbit from almost
-       every $0 < x_0 < 1$.
+       every $0 \lt  x_0 \lt  1$.
     1. Predict from (c) what gradient descent with $\eta = 2.02$ does on
        $\log\cosh x$ and on $x^2/2 + x^4/4$, both of which have
        $x^\star = 0$ and $f''(x^\star) = 1$. Confirm the predictions by

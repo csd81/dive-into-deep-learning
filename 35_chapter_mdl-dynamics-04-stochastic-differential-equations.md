@@ -14,15 +14,15 @@ process solves a differential equation too, but not one that ordinary
 calculus can handle.
 
 Let us begin with a case small enough to follow by hand. Take one number,
-$x_0 = 2$. At each step keep $99\%$ of it and add an independent Gaussian
+$x_0 = 2$. At each step keep $99\\%$ of it and add an independent Gaussian
 draw of standard deviation $\sqrt{0.02} \approx 0.14$:
 
 $$
-x_{k+1} = 0.99\, x_k + \sqrt{0.02}\; \xi_k, \qquad \xi_k \sim \mathcal{N}(0, 1).
+x_{k+1} = 0.99\\, x_k + \sqrt{0.02}\\; \xi_k, \qquad \xi_k \sim \mathcal{N}(0, 1).
 $$
 
 After $400$ steps the mean is $2 \cdot 0.99^{400} \approx 0.036$, and the
-variance is close to $1$, where the $2\%$ that a step removes balances the
+variance is close to $1$, where the $2\\%$ that a step removes balances the
 $0.02$ that it adds. Any other start ends in the same place, a draw from
 nearly $\mathcal{N}(0, 1)$. One feature of the recurrence looks odd. If it
 describes a process in continuous time with time step $h = 0.01$, then the
@@ -69,7 +69,7 @@ Starting from data distributed as $p_0 = p_{\textrm{data}}$, it must end at
 one known distribution, whatever the data looked like,
 
 $$
-p_0 = p_{\textrm{data}} \;\longrightarrow\; p_T \approx \mathcal{N}(\mathbf{0}, \mathbf{I}),
+p_0 = p_{\textrm{data}} \\;\longrightarrow\\; p_T \approx \mathcal{N}(\mathbf{0}, \mathbf{I}),
 $$
 
 so that generation always knows where to start. No fixed flow does this for
@@ -84,15 +84,15 @@ can be: point masses at $x_0 = 2$ and at $x_0 = -2$.
   two starts at $\pm 2e^{-3} = \pm 0.0996$ at $t = 3$. They approach the
   point $0$, which is not a Gaussian, and at every finite time they are still
   two distinct points.
-- **Noise alone**, $dX = \sqrt{2}\, dW$, which means
-  $X_t = x_0 + \sqrt{2}\, W_t$ for a noise $W$ whose variance grows linearly
+- **Noise alone**, $dX = \sqrt{2}\\, dW$, which means
+  $X_t = x_0 + \sqrt{2}\\, W_t$ for a noise $W$ whose variance grows linearly
   in time (the next subsection constructs it). The distribution of $X_t$,
   its *law*, is $\mathcal{N}(x_0, 2t)$: each cloud keeps its center at
   $\pm 2$ while its standard deviation $\sqrt{2t}$ grows without bound ($2.45$ at $t = 3$). The
   start is forgotten only relative to this growing width, and there is no
   limiting law.
-- **Both together**, $dX = -X\,dt + \sqrt{2}\, dW$. From either start the law
-  at $t = 3$ is $\mathcal{N}(\pm 0.0996,\, 0.9975)$, as
+- **Both together**, $dX = -X\\,dt + \sqrt{2}\\, dW$. From either start the law
+  at $t = 3$ is $\mathcal{N}(\pm 0.0996,\\, 0.9975)$, as
   [The Ornstein--Uhlenbeck Process](#sec_mdl-ornstein-uhlenbeck) proves. The two laws are nearly
   indistinguishable from each other and from $\mathcal{N}(0, 1)$.
 
@@ -112,8 +112,8 @@ In general, a forward process of this kind is a deterministic vector field
 plus a noise term. For data in $\mathbb{R}^d$ we write
 
 $$
-d\mathbf{X} \;=\; \underbrace{\mathbf{f}(\mathbf{X}, t)\,dt}_{\textrm{drift}}
-\;+\; \underbrace{g(t)\,d\mathbf{W}}_{\textrm{diffusion}},
+d\mathbf{X} \\;=\\; \underbrace{\mathbf{f}(\mathbf{X}, t)\\,dt}_{\textrm{drift}}
+\\;+\\; \underbrace{g(t)\\,d\mathbf{W}}_{\textrm{diffusion}},
 $$
 
 <p align="right">(38.4.1)</p>
@@ -135,22 +135,22 @@ root in our recurrence.
 
 Fix a step duration $\Delta t$ and let a walker take independent steps of size
 $\pm\sqrt{\Delta t}$, each sign chosen by a fair coin. After $k$ steps, at time
-$t = k\,\Delta t$, the position is a sum of $k$ independent mean-zero steps of
+$t = k\\,\Delta t$, the position is a sum of $k$ independent mean-zero steps of
 variance $\Delta t$ apiece. Variances of independent terms add
 ([Covariance](33_chapter_mdl-probability-statistics-02-joint-distributions-and-transformations.md#subsec_mdl-covariance)), so
 
 $$
-\mathbb{E}\!\left[W^{(\Delta t)}_t\right] = 0,
+\mathbb{E}\\!\left[W^{(\Delta t)}_t\right] = 0,
 \qquad
-\textrm{Var}\!\left(W^{(\Delta t)}_t\right) = k\,\Delta t = t,
+\textrm{Var}\\!\left(W^{(\Delta t)}_t\right) = k\\,\Delta t = t,
 $$
 
 whatever the step size. With $\Delta t = 0.01$, for instance, $100$ steps of
 $\pm 0.1$ give variance $100 \cdot 0.01 = 1$ at time $1$. Steps of $\pm 0.01$
 on the same clock would give variance $0.01$, and steps of $\pm 1$ would give
-$100$. In general, steps of size $c\,\Delta t^{a}$ give variance
-$c^2\, t\, \Delta t^{2a - 1}$ at time $t$,
-which tends to $0$ for $a > \tfrac12$ and to $\infty$ for $a < \tfrac12$.
+$100$. In general, steps of size $c\\,\Delta t^{a}$ give variance
+$c^2\\, t\\, \Delta t^{2a - 1}$ at time $t$,
+which tends to $0$ for $a \gt  \tfrac12$ and to $\infty$ for $a \lt  \tfrac12$.
 Only the square root leaves a finite nonzero variance in the limit, which is
 why it returns in the noise term of every numerical scheme below.
 
@@ -163,9 +163,9 @@ The limit process is called **Brownian motion** or the **Wiener process**
 (Wiener, 1923). It is defined by four properties:
 
 1. $W_0 = 0$;
-2. **independent increments**: for $s < t$, the increment $W_t - W_s$ is
+2. **independent increments**: for $s \lt  t$, the increment $W_t - W_s$ is
    independent of the entire path up to time $s$;
-3. **Gaussian increments**: $W_t - W_s \sim \mathcal{N}(0,\, t - s)$;
+3. **Gaussian increments**: $W_t - W_s \sim \mathcal{N}(0,\\, t - s)$;
 4. continuous sample paths.
 
 That a process with these properties exists is Wiener's theorem, and that the
@@ -174,7 +174,7 @@ The process spreads with standard deviation $\sqrt{t}$ forever
 ([Figure: One coin-flip walk of $1000$ steps $\pm\sqrt{0.001}$, viewed on…](#fig_mdl-dyn-brownian-paths)), and its increments have the form
 
 $$
-\Delta W \;=\; W_{t + \Delta t} - W_t \;=\; \sqrt{\Delta t}\;\xi,
+\Delta W \\;=\\; W_{t + \Delta t} - W_t \\;=\\; \sqrt{\Delta t}\\;\xi,
 \qquad \xi \sim \mathcal{N}(0, 1),
 $$
 
@@ -206,7 +206,7 @@ nowhere differentiable, a theorem of Paley, Wiener, and Zygmund
 $$
 \left|\frac{\Delta W}{\Delta t}\right|
 = \frac{|\xi|}{\sqrt{\Delta t}}
-\;\longrightarrow\; \infty
+\\;\longrightarrow\\; \infty
 \quad \textrm{in probability as } \Delta t \to 0,
 $$
 
@@ -224,9 +224,9 @@ meaning.
 #### Simulation of Brownian Paths <a id="simulation-of-brownian-paths" name="simulation-of-brownian-paths"></a>
 
 The increment form [Eq. 38.4.2](#eq_mdl-sde-increment) is also a simulation recipe:
-take cumulative sums of $\sqrt{\Delta t}\,\xi$ steps. We generate $20{,}000$
+take cumulative sums of $\sqrt{\Delta t}\\,\xi$ steps. We generate $20{,}000$
 paths on $[0, 1]$ in $500$ steps and put a question to them. At any one time
-$W_t \sim \mathcal{N}(0, t)$, so $95.4\%$ of the paths lie inside
+$W_t \sim \mathcal{N}(0, t)$, so $95.4\\%$ of the paths lie inside
 $\pm 2\sqrt{t}$, the outer envelope of [Figure: One coin-flip walk of $1000$ steps $\pm\sqrt{0.001}$, viewed on…](#fig_mdl-dyn-brownian-paths).
 What fraction stays inside the envelope at all times? It is worth a guess
 before running the cell.
@@ -248,7 +248,7 @@ for stride in (10, 1):                       # same paths, coarse then fine grid
           f'{inside[:, stride - 1::stride].all(axis=1).mean():.3f}')
 ```
 
-At the single time $t = 1$ the fraction is about $95\%$, as it must be. But
+At the single time $t = 1$ the fraction is about $95\\%$, as it must be. But
 only about seven paths in ten are inside at each of $50$ equally spaced
 times, and only a little over half at all $500$. A band that holds at each
 time does not hold for a path: every look is another chance to find the path
@@ -268,17 +268,17 @@ square of a small change is negligible. For Brownian motion this fails, and
 the result of this subsection says by how much. It is the one on which the
 rest of the section rests.
 
-Take a partition $0 = t_0 < t_1 < \cdots < t_n = t$ with increments
+Take a partition $0 = t_0 \lt  t_1 \lt  \cdots \lt  t_n = t$ with increments
 $\Delta t_i = t_{i+1} - t_i$ and mesh $h_{\max} = \max_i \Delta t_i$, and add
 up the squared increments of a path along it. For a differentiable path $x$
 with $|x'| \le M$, the mean value theorem gives
-$|\Delta x_i| \le M\, \Delta t_i$, so
+$|\Delta x_i| \le M\\, \Delta t_i$, so
 
 $$
 \sum_{i} (\Delta x_i)^2
-\;\le\; M^2 \sum_i \Delta t_i^2
-\;\le\; M^2\, h_{\max}\, t
-\;\longrightarrow\; 0
+\\;\le\\; M^2 \sum_i \Delta t_i^2
+\\;\le\\; M^2\\, h_{\max}\\, t
+\\;\longrightarrow\\; 0
 $$
 
 as the mesh shrinks: a smooth increment squared is of order $\Delta t^2$. A
@@ -291,10 +291,10 @@ its fluctuations vanish in the limit.
 $h_{\max} \to 0$,*
 
 $$
-Q_n \;=\; \sum_{i=0}^{n-1} \left(W_{t_{i+1}} - W_{t_i}\right)^2
-\;\longrightarrow\; t
+Q_n \\;=\\; \sum_{i=0}^{n-1} \left(W_{t_{i+1}} - W_{t_i}\right)^2
+\\;\longrightarrow\\; t
 \quad \textrm{in mean square:} \quad
-\mathbb{E}\!\left[(Q_n - t)^2\right] \to 0.
+\mathbb{E}\\!\left[(Q_n - t)^2\right] \to 0.
 $$
 
 <p align="right">(38.4.3)</p>
@@ -304,14 +304,14 @@ $$
 **Proof.** Each increment is $\mathcal{N}(0, \Delta t_i)$, so
 $\mathbb{E}[(\Delta W_i)^2] = \Delta t_i$ and
 $\mathbb{E}[Q_n] = \sum_i \Delta t_i = t$ for every partition. For the
-spread, a Gaussian has fourth moment $3\,\Delta t_i^2$, so
-$\textrm{Var}\!\left((\Delta W_i)^2\right) = 3\Delta t_i^2 - \Delta t_i^2
+spread, a Gaussian has fourth moment $3\\,\Delta t_i^2$, so
+$\textrm{Var}\\!\left((\Delta W_i)^2\right) = 3\Delta t_i^2 - \Delta t_i^2
 = 2\Delta t_i^2$; the increments are independent, so their variances add:
 
 $$
-\mathbb{E}\!\left[(Q_n - t)^2\right] = \textrm{Var}(Q_n)
-= \sum_i 2\,\Delta t_i^2
-\;\le\; 2\,h_{\max} \sum_i \Delta t_i = 2\,h_{\max}\, t \;\longrightarrow\; 0,
+\mathbb{E}\\!\left[(Q_n - t)^2\right] = \textrm{Var}(Q_n)
+= \sum_i 2\\,\Delta t_i^2
+\\;\le\\; 2\\,h_{\max} \sum_i \Delta t_i = 2\\,h_{\max}\\, t \\;\longrightarrow\\; 0,
 $$
 
 and mean-square convergence follows. $\blacksquare$
@@ -329,7 +329,7 @@ The proposition is usually written as the **Itô multiplication table**, the
 working rules for products of differentials:
 
 $$
-(dW)^2 = dt, \qquad dW\,dt = 0, \qquad (dt)^2 = 0.
+(dW)^2 = dt, \qquad dW\\,dt = 0, \qquad (dt)^2 = 0.
 $$
 
 <p align="right">(38.4.4)</p>
@@ -337,12 +337,12 @@ $$
 <a id="eq_mdl-sde-ito-table" name="eq_mdl-sde-ito-table"></a>
 
 The first rule is [Eq. 38.4.3](#eq_mdl-sde-qv) in shorthand, and it is a statement
-about sums. A single squared increment is $\Delta t\,\xi^2$, which is rarely
+about sums. A single squared increment is $\Delta t\\,\xi^2$, which is rarely
 close to $\Delta t$: about one time in four it is below a tenth of
 $\Delta t$, and about one time in six it is above twice $\Delta t$. Only the
 sum over many steps settles, as the proof showed. (For the coin-flip walk
 every squared step equals $\Delta t$, and nothing needs to settle.) The other
-two rules record that $dW\,dt$, of size $\Delta t^{3/2}$, and $(dt)^2$ vanish
+two rules record that $dW\\,dt$, of size $\Delta t^{3/2}$, and $(dt)^2$ vanish
 faster than $\Delta t$ and contribute nothing in the limit.
 
 At fine meshes the fluctuations are so small that a single path shows the
@@ -350,7 +350,7 @@ limit. We sample a path on $2^{18}$ intervals of $[0, 1]$, view it on coarser
 subgrids, and print its sum of squares next to the predicted standard
 deviation. For comparison we print the same sum for the smooth path
 $x(t) = \sin 2\pi t$ next to $2\pi^2/n$, the mesh $1/n$ times
-$\int_0^1 x'(t)^2\,dt = 2\pi^2$.
+$\int_0^1 x'(t)^2\\,dt = 2\pi^2$.
 
 <a id="sdes-quadratic-variation" name="sdes-quadratic-variation"></a>
 
@@ -378,7 +378,7 @@ on.
 #### The Itô Integral <a id="sec_mdl-ito-integral" name="sec_mdl-ito-integral"></a>
 
 The rough path forces us to define integrals against $dW$ directly. We start
-with the simplest one, $\int_0^t W\,dW$, and find that the usual Riemann-sum
+with the simplest one, $\int_0^t W\\,dW$, and find that the usual Riemann-sum
 definition does not single out an answer.
 
 For a smooth integrator, Riemann sums with the integrand evaluated at the left
@@ -387,9 +387,9 @@ the same limit. Here they do not. With $W$ itself as the integrand, the
 right-endpoint sum exceeds the left-endpoint sum by
 
 $$
-\sum_i W_{t_{i+1}}\,\Delta W_i - \sum_i W_{t_i}\,\Delta W_i
+\sum_i W_{t_{i+1}}\\,\Delta W_i - \sum_i W_{t_i}\\,\Delta W_i
 = \sum_i \left(W_{t_{i+1}} - W_{t_i}\right)\Delta W_i = \sum_i (\Delta W_i)^2
-\;\longrightarrow\; t,
+\\;\longrightarrow\\; t,
 $$
 
 by the proposition just proved. The two discretizations of "the same"
@@ -431,9 +431,9 @@ coming increment. A fair game explains why. Think of
 $\Delta W_i$ as the outcome of the $i$-th fair bet and of $H_i$ as the stake
 placed on it. A gambler must choose the stake from what is known at time
 $t_i$, before the bet is settled, and the total winnings are
-$\sum_i H_i\,\Delta W_i$. Because the increment $\Delta W_i$ is independent of
+$\sum_i H_i\\,\Delta W_i$. Because the increment $\Delta W_i$ is independent of
 everything known at $t_i$, including $H_i$, each bet has expected winnings
-$\mathbb{E}[H_i\,\Delta W_i] = \mathbb{E}[H_i]\,\mathbb{E}[\Delta W_i] = 0$, so
+$\mathbb{E}[H_i\\,\Delta W_i] = \mathbb{E}[H_i]\\,\mathbb{E}[\Delta W_i] = 0$, so
 no betting strategy has positive expected winnings. A stake that could peek at
 the outcome would make money on average. The right-endpoint sum places such
 a stake, and its mean is indeed $t$, not zero.
@@ -442,12 +442,12 @@ The definition writes this rule down. An integrand is *predictable* if its
 value on each interval is decided before the increment over that interval is
 drawn. A **simple predictable process** $H$ is
 constant on each interval, $H_s = H_i$ for $s \in (t_i, t_{i+1}]$, where $H_i$
-is determined by the path up to time $t_i$ and $\mathbb{E}[H_i^2] < \infty$.
+is determined by the path up to time $t_i$ and $\mathbb{E}[H_i^2] \lt  \infty$.
 Its **Itô integral** is the sum of the winnings,
 
 $$
-\int_0^t H_s \, dW_s
-\;=\; \sum_i H_i\left(W_{t_{i+1}}-W_{t_i}\right).
+\int_0^t H_s \\, dW_s
+\\;=\\; \sum_i H_i\left(W_{t_{i+1}}-W_{t_i}\right).
 $$
 
 <p align="right">(38.4.5)</p>
@@ -455,14 +455,14 @@ $$
 <a id="eq_mdl-sde-ito-integral" name="eq_mdl-sde-ito-integral"></a>
 
 The fair-game argument shows that it has mean zero,
-$\mathbb{E}\!\left[\int_0^t H\,dW\right] = 0$. Its variance is computable as
+$\mathbb{E}\\!\left[\int_0^t H\\,dW\right] = 0$. Its variance is computable as
 well.
 
 **Proposition (Itô isometry).** *For a simple predictable $H$,*
 
 $$
-\mathbb{E}\!\left[\left(\int_0^t H_s\,dW_s\right)^{\!2}\,\right]
-\;=\; \int_0^t \mathbb{E}\!\left[H_s^2\right] ds.
+\mathbb{E}\\!\left[\left(\int_0^t H_s\\,dW_s\right)^{\\!2}\\,\right]
+\\;=\\; \int_0^t \mathbb{E}\\!\left[H_s^2\right] ds.
 $$
 
 <p align="right">(38.4.6)</p>
@@ -471,22 +471,22 @@ $$
 
 **Proof.** Expand the square of the sum in
 [Eq. 38.4.5](#eq_mdl-sde-ito-integral). The step that needs care is the cross terms.
-A cross term with $i < j$ contains the factor $\Delta W_j$, which is
+A cross term with $i \lt  j$ contains the factor $\Delta W_j$, which is
 independent of everything known at time $t_j$, including the product
-$H_i\,\Delta W_i\,H_j$. So the expectation factorizes:
-$\mathbb{E}\!\left[H_i\,\Delta W_i\, H_j\, \Delta W_j\right] =
-\mathbb{E}\!\left[H_i\,\Delta W_i\, H_j\right]\mathbb{E}[\Delta W_j] = 0$.
+$H_i\\,\Delta W_i\\,H_j$. So the expectation factorizes:
+$\mathbb{E}\\!\left[H_i\\,\Delta W_i\\, H_j\\, \Delta W_j\right] =
+\mathbb{E}\\!\left[H_i\\,\Delta W_i\\, H_j\right]\mathbb{E}[\Delta W_j] = 0$.
 A diagonal term factorizes the same way into
-$\mathbb{E}\!\left[H_i^2\right]\mathbb{E}\!\left[(\Delta W_i)^2\right] =
-\mathbb{E}\!\left[H_i^2\right]\Delta t_i$. Summing the diagonal gives
-$\sum_i \mathbb{E}[H_i^2]\,\Delta t_i = \int_0^t \mathbb{E}[H_s^2]\,ds$.
+$\mathbb{E}\\!\left[H_i^2\right]\mathbb{E}\\!\left[(\Delta W_i)^2\right] =
+\mathbb{E}\\!\left[H_i^2\right]\Delta t_i$. Summing the diagonal gives
+$\sum_i \mathbb{E}[H_i^2]\\,\Delta t_i = \int_0^t \mathbb{E}[H_s^2]\\,ds$.
 $\blacksquare$
 
 The isometry also carries the definition beyond step processes, to
-integrands such as $H = W$ itself. It says that $H \mapsto \int H\,dW$
-preserves the norm $\|H\|^2 = \int_0^t \mathbb{E}[H_s^2]\,ds$. So if simple
+integrands such as $H = W$ itself. It says that $H \mapsto \int H\\,dW$
+preserves the norm $\\|H\\|^2 = \int_0^t \mathbb{E}[H_s^2]\\,ds$. So if simple
 predictable processes converge to $H$ in this norm, their integrals converge
-in mean square, and the limit is taken as the definition of $\int_0^t H\,dW$.
+in mean square, and the limit is taken as the definition of $\int_0^t H\\,dW$.
 The zero mean and the isometry survive the limit and hold for every
 predictable $H$ of finite norm, and the left-endpoint sums of a continuous
 integrand of this kind converge to its integral. We do not prove these
@@ -496,7 +496,7 @@ The integral we started from now has a value, the limit of its left-endpoint
 sums:
 
 $$
-\int_0^t W_s\,dW_s = \tfrac12\left(W_t^2 - t\right).
+\int_0^t W_s\\,dW_s = \tfrac12\left(W_t^2 - t\right).
 $$
 
 <p align="right">(38.4.7)</p>
@@ -507,7 +507,7 @@ This is the answer of ordinary calculus minus $t/2$. The $-t/2$ gives it the
 mean zero that a fair game must have, since $\mathbb{E}[W_t^2] = t$. The
 isometry can be checked on it too. It turns the variance of a noise integral
 into an ordinary integral of a second moment, here
-$\int_0^1 \mathbb{E}[W_s^2]\,ds = \int_0^1 s\,ds = \tfrac12$ at $t = 1$, and
+$\int_0^1 \mathbb{E}[W_s^2]\\,ds = \int_0^1 s\\,ds = \tfrac12$ at $t = 1$, and
 the closed form agrees: $W_1^2$ is a squared standard normal, with variance
 $2$, so $\textrm{Var}\big(\tfrac12(W_1^2 - 1)\big) = \tfrac14 \cdot 2 = \tfrac12$.
 
@@ -528,7 +528,7 @@ With the integral in hand, the forward-process template
 equation** is written
 
 $$
-dX = f(X, t)\,dt + g(X, t)\,dW,
+dX = f(X, t)\\,dt + g(X, t)\\,dW,
 $$
 
 <p align="right">(38.4.8)</p>
@@ -538,22 +538,22 @@ $$
 and the differential form is shorthand for the integral equation
 
 $$
-X_t = X_0 + \int_0^t f(X_s, s)\,ds + \int_0^t g(X_s, s)\,dW_s,
+X_t = X_0 + \int_0^t f(X_s, s)\\,ds + \int_0^t g(X_s, s)\\,dW_s,
 $$
 
 an ordinary integral plus an Itô integral. Over a short step, with the
-coefficients frozen at its start, $\mathbb{E}[dX] = f\,dt$ and
-$\textrm{Var}(dX) = g^2\,dt$. So the **drift** $f$ is the conditional mean
+coefficients frozen at its start, $\mathbb{E}[dX] = f\\,dt$ and
+$\textrm{Var}(dX) = g^2\\,dt$. So the **drift** $f$ is the conditional mean
 velocity, and the **diffusion** coefficient $g$ sets the rate $g^2$ at which
 variance is pumped in. With $g \equiv 0$ the equation is the ODE of
 [Section 38.1](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers), and with $f \equiv 0$ and a constant $g$ it
-is the noise-only process $X_t = X_0 + g\,W_t$ of
+is the noise-only process $X_t = X_0 + g\\,W_t$ of
 [Figure: One failure, one usable process and the one we use, from the two…](#fig_mdl-dyn-sde-paths).
 
 What is a solution? For an ODE it is one curve. Here it is one curve for
 each Brownian path. If $f$ and $g$ are Lipschitz in $x$ and grow at most
 linearly, $|f(x, t)| + |g(x, t)| \le C(1 + |x|)$, and $X_0$ is independent of
-$W$ with $\mathbb{E}[X_0^2] < \infty$, then the start and the Brownian path
+$W$ with $\mathbb{E}[X_0^2] \lt  \infty$, then the start and the Brownian path
 determine the solution path uniquely (Oksendal (2003), Theorem 5.2.1).
 The proof is a stochastic version of the Picard iteration of
 [Existence and Uniqueness](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-ode-existence-uniqueness), with the isometry in place of the
@@ -575,8 +575,8 @@ but it decides how accurately a simulated path follows the true one
 
 To compute with an SDE we need the chain rule: if $X$ solves an SDE, what
 equation does a function $\phi(X_t, t)$ solve? The ordinary chain rule would
-give $d(W^2) = 2W\,dW$, and we know that this is wrong, since
-$\int_0^t 2W\,dW = W_t^2 - t$ by [Eq. 38.4.7](#eq_mdl-sde-wdw). Something is
+give $d(W^2) = 2W\\,dW$, and we know that this is wrong, since
+$\int_0^t 2W\\,dW = W_t^2 - t$ by [Eq. 38.4.7](#eq_mdl-sde-wdw). Something is
 missing.
 
 One step of a walk shows where the missing term comes from, and what it is
@@ -587,7 +587,7 @@ average of $\phi$ after the step is
 $$
 \tfrac12\left[(x + \sqrt{\Delta t})^2 + (x - \sqrt{\Delta t})^2\right]
 = x^2 + \Delta t
-= \phi(x) + \tfrac12\phi''(x)\,\Delta t ,
+= \phi(x) + \tfrac12\phi''(x)\\,\Delta t ,
 $$
 
 since $\phi'' = 2$. The rise comes from the square of the step, which for a
@@ -601,23 +601,23 @@ gains from symmetric noise, and because a squared Brownian increment is of
 order $dt$, the gain per unit time, $\tfrac12\phi''$, does not vanish in
 the limit.
 
-![The Itô correction as Jensen's gap. One step of $\pm\sqrt{\Delta t}$ from $x$ moves a convex $\phi$ to an average that lies above $\phi(x)$ by $\tfrac12\phi''(x)\,\Delta t$; here $\phi=x^2$, $x=0.7$, $\Delta t=0.25$, and the gap is $0.25$.](img/mdl-dyn-ito-jensen.svg)
+![The Itô correction as Jensen's gap. One step of $\pm\sqrt{\Delta t}$ from $x$ moves a convex $\phi$ to an average that lies above $\phi(x)$ by $\tfrac12\phi''(x)\\,\Delta t$; here $\phi=x^2$, $x=0.7$, $\Delta t=0.25$, and the gap is $0.25$.](img/mdl-dyn-ito-jensen.svg)
 
 <a id="fig_mdl-dyn-ito-jensen" name="fig_mdl-dyn-ito-jensen"></a>
 
 The general formula comes from the same computation. Let $X$ solve
-$dX = f\,dt + g\,dW$ and let $\phi(x, t)$ be smooth. A small change of
+$dX = f\\,dt + g\\,dW$ and let $\phi(x, t)$ be smooth. A small change of
 $\phi$, expanded to second order because first order is no longer enough, is
 
 $$
-d\phi = \phi_t\,dt + \phi_x\,dX + \tfrac12 \phi_{xx}\,(dX)^2 + \cdots.
+d\phi = \phi_t\\,dt + \phi_x\\,dX + \tfrac12 \phi_{xx}\\,(dX)^2 + \cdots.
 $$
 
-Substitute $dX = f\,dt + g\,dW$ and multiply out $(dX)^2$ with the table
+Substitute $dX = f\\,dt + g\\,dW$ and multiply out $(dX)^2$ with the table
 [Eq. 38.4.4](#eq_mdl-sde-ito-table):
 
 $$
-(dX)^2 = f^2 (dt)^2 + 2 f g\, dt\, dW + g^2 (dW)^2 = g^2\,dt.
+(dX)^2 = f^2 (dt)^2 + 2 f g\\, dt\\, dW + g^2 (dW)^2 = g^2\\,dt.
 $$
 
 The drift and cross terms vanish, and the noise term survives at first
@@ -625,14 +625,14 @@ order. Collecting terms gives the chain rule of stochastic calculus. What we
 have given is a heuristic derivation, so we state the result as a theorem
 without proof.
 
-**Theorem (Itô's lemma).** *Let $X$ solve $dX = f\,dt + g\,dW$ under the
+**Theorem (Itô's lemma).** *Let $X$ solve $dX = f\\,dt + g\\,dW$ under the
 conditions of the previous subsection, and let $\phi \in C^{1,2}$, once
 continuously differentiable in time and twice in the state. Then
 $Y_t = \phi(X_t, t)$ satisfies*
 
 $$
-d\phi \;=\; \left(\phi_t + f\,\phi_x + \tfrac12 g^2\,\phi_{xx}\right) dt
-\;+\; g\,\phi_x \, dW.
+d\phi \\;=\\; \left(\phi_t + f\\,\phi_x + \tfrac12 g^2\\,\phi_{xx}\right) dt
+\\;+\\; g\\,\phi_x \\, dW.
 $$
 
 <p align="right">(38.4.9)</p>
@@ -641,21 +641,21 @@ $$
 
 This is the working formula of the subject: the ordinary chain rule, plus
 half the second derivative times the rate at which variance arrives. The new
-term $\tfrac12 g^2 \phi_{xx}\,dt$ is called the **Itô correction**. The proof
+term $\tfrac12 g^2 \phi_{xx}\\,dt$ is called the **Itô correction**. The proof
 has to control the remainder terms of the Taylor expansion in mean square
 (Oksendal (2003), chapter 4), and it needs both derivatives in the
 state: the lemma does not apply as stated to a function with a kink, such as
 $\phi(x) = |x|$.
 
 **Example 1: $W^2$.** Take $X = W$ (so $f = 0$, $g = 1$) and $\phi(x) = x^2$.
-The lemma gives $d(W^2) = 2W\,dW + dt$, with the $dt$ that the ordinary chain
-rule dropped. In integrated form this is $W_t^2 = \int_0^t 2W_s\,dW_s + t$,
+The lemma gives $d(W^2) = 2W\\,dW + dt$, with the $dt$ that the ordinary chain
+rule dropped. In integrated form this is $W_t^2 = \int_0^t 2W_s\\,dW_s + t$,
 which is [Eq. 38.4.7](#eq_mdl-sde-wdw) again. One line of the lemma has replaced
 the telescoping sums.
 
 The correction can be watched as it accumulates. On any grid the gap between
-$W_t^2$ and the left-endpoint sum for $\int_0^t 2W\,dW$ telescopes,
-$W_t^2 - \sum_{t_i < t} 2W_{t_i}\Delta W_i = \sum_{t_i < t} (\Delta W_i)^2$, so it
+$W_t^2$ and the left-endpoint sum for $\int_0^t 2W\\,dW$ telescopes,
+$W_t^2 - \sum_{t_i \lt  t} 2W_{t_i}\Delta W_i = \sum_{t_i \lt  t} (\Delta W_i)^2$, so it
 is the running quadratic variation and should follow the line $t$. We reuse
 the path of the left and right sums.
 
@@ -671,28 +671,28 @@ d2l.plot(t_lr, [W_lr**2, ito, ito + t_lr], 't', 'value',
                  '$\\int_0^t 2W\\,dW + t$'], figsize=(5, 3))
 ```
 
-The curve labeled naive is the Itô integral $\int_0^t 2W\,dW$, which the
+The curve labeled naive is the Itô integral $\int_0^t 2W\\,dW$, which the
 ordinary chain rule would take for $W_t^2$. It sags below $W_t^2$, and adding
 $t$ puts it back on top. Along the whole path the gap usually stays within
 about $0.1$ of $t$, since by the proof of [Eq. 38.4.3](#eq_mdl-sde-qv) its standard
-deviation at time $t$ is $\sqrt{2t\,\Delta t} \le 0.045$ on this grid. At
+deviation at time $t$ is $\sqrt{2t\\,\Delta t} \le 0.045$ on this grid. At
 $t = 1$ the gap is the sum of squared increments that the earlier cell
 printed.
 
 **Example 2: geometric Brownian motion.** The SDE
-$dX = \mu X\,dt + \nu X\,dW$ with $X_0 > 0$ models a quantity that grows at
+$dX = \mu X\\,dt + \nu X\\,dW$ with $X_0 \gt  0$ models a quantity that grows at
 mean rate $\mu$ with noise proportional to its size. It is Samuelson's model
 of a stock price (Samuelson, 1965), on which the option-pricing formula
 of Black and Scholes rests (Black & Scholes, 1973). Its noise is
 multiplicative. Apply the lemma to
 $\phi(x) = \log x$, with $\phi' = 1/x$, $\phi'' = -1/x^2$, and
-$g^2 = \nu^2 x^2$. The logarithm is smooth only for $x > 0$, so assume for
+$g^2 = \nu^2 x^2$. The logarithm is smooth only for $x \gt  0$, so assume for
 the moment that $X$ stays positive:
 
 $$
-d\log X = \left(\mu - \tfrac12\nu^2\right) dt + \nu\, dW,
+d\log X = \left(\mu - \tfrac12\nu^2\right) dt + \nu\\, dW,
 \qquad\textrm{so}\qquad
-X_t = X_0 \exp\!\left(\left(\mu - \tfrac12\nu^2\right) t + \nu W_t\right).
+X_t = X_0 \exp\\!\left(\left(\mu - \tfrac12\nu^2\right) t + \nu W_t\right).
 $$
 
 <p align="right">(38.4.10)</p>
@@ -701,7 +701,7 @@ $$
 
 The formula we obtain is positive, and the lemma applied to it as a function
 of $W_t$ and $t$ confirms that it solves the equation, which removes the
-assumption. The $-\tfrac12\nu^2$ is the correction with $\phi'' < 0$: a concave function
+assumption. The $-\tfrac12\nu^2$ is the correction with $\phi'' \lt  0$: a concave function
 loses from symmetric noise. Noise therefore lowers the typical growth rate
 $\mu - \tfrac12\nu^2$ below the mean growth rate $\mu$, and
 Exercise [Geometric Brownian motion and the $-\nu^2/2$ correction](#ex_mdl-sdes-geometric-brownian-motion-correction) shows how
@@ -710,16 +710,16 @@ errors against this exact solution.
 
 In several dimensions the pattern is the same, and we take the result as
 given (Oksendal, 2003). For
-$d\mathbf{X} = \mathbf{f}\,dt + \mathbf{G}\,d\mathbf{W}$
+$d\mathbf{X} = \mathbf{f}\\,dt + \mathbf{G}\\,d\mathbf{W}$
 with $\mathbf{X} \in \mathbb{R}^d$, a matrix $\mathbf{G}$, and a Brownian
 motion $\mathbf{W}$ whose coordinates are independent scalar Brownian
-motions, the multiplication table reads $dW_i\, dW_j = \delta_{ij}\,dt$,
+motions, the multiplication table reads $dW_i\\, dW_j = \delta_{ij}\\,dt$,
 and a twice continuously differentiable $\phi$ satisfies
 
 $$
-d\phi(\mathbf{X}) \;=\; \nabla\phi \cdot d\mathbf{X}
-\;+\; \tfrac12 \sum_{i,j} \left(\mathbf{G} \mathbf{G}^\top\right)_{ij}
-\frac{\partial^2\phi}{\partial x_i\, \partial x_j} \; dt .
+d\phi(\mathbf{X}) \\;=\\; \nabla\phi \cdot d\mathbf{X}
+\\;+\\; \tfrac12 \sum_{i,j} \left(\mathbf{G} \mathbf{G}^\top\right)_{ij}
+\frac{\partial^2\phi}{\partial x_i\\, \partial x_j} \\; dt .
 $$
 
 <p align="right">(38.4.11)</p>
@@ -728,9 +728,9 @@ $$
 
 The correction weights each second derivative by the covariance rate
 $\mathbf{G}\mathbf{G}^\top$ of the noise. The diffusion-model SDEs of this
-chapter treat every coordinate alike, $\mathbf{G} = g(t)\,\mathbf{I}$, and for
+chapter treat every coordinate alike, $\mathbf{G} = g(t)\\,\mathbf{I}$, and for
 them it reduces to
-$\tfrac12 g(t)^2 \sum_i \partial^2\phi/\partial x_i^2\; dt$, a multiple of the
+$\tfrac12 g(t)^2 \sum_i \partial^2\phi/\partial x_i^2\\; dt$, a multiple of the
 Laplacian of $\phi$. The next section needs the lemma in this form.
 
 ### The Ornstein--Uhlenbeck Process <a id="sec_mdl-ornstein-uhlenbeck" name="sec_mdl-ornstein-uhlenbeck"></a>
@@ -739,7 +739,7 @@ The running example now gets its name and its solution. The
 Ornstein--Uhlenbeck (OU) process (Uhlenbeck & Ornstein, 1930) is
 
 $$
-dX = -\theta X \, dt + g\,dW, \qquad \theta > 0,
+dX = -\theta X \\, dt + g\\,dW, \qquad \theta \gt  0,
 $$
 
 <p align="right">(38.4.12)</p>
@@ -774,8 +774,8 @@ the one the rest of the book uses most.
 [Eq. 38.4.12](#eq_mdl-sde-ou),*
 
 $$
-X_t \mid X_0 = x_0 \;\sim\; \mathcal{N}\!\left(
-x_0\, e^{-\theta t},\;
+X_t \mid X_0 = x_0 \\;\sim\\; \mathcal{N}\\!\left(
+x_0\\, e^{-\theta t},\\;
 \frac{g^2}{2\theta}\left(1 - e^{-2\theta t}\right)
 \right).
 $$
@@ -793,17 +793,17 @@ $\phi_t = \theta e^{\theta t} x$, $\phi_x = e^{\theta t}$, and
 $\phi_{xx} = 0$, so there is no correction:
 
 $$
-d\!\left(e^{\theta t} X_t\right)
+d\\!\left(e^{\theta t} X_t\right)
 = \left(\theta e^{\theta t} X_t - \theta e^{\theta t} X_t\right) dt
-+ e^{\theta t} g\,dW_t
-= g\, e^{\theta t}\,dW_t.
++ e^{\theta t} g\\,dW_t
+= g\\, e^{\theta t}\\,dW_t.
 $$
 
 The drift cancels, and integrating from $0$ to $t$ and multiplying by
 $e^{-\theta t}$ gives
 
 $$
-X_t = X_0\, e^{-\theta t} + g \int_0^t e^{-\theta (t - s)}\, dW_s .
+X_t = X_0\\, e^{-\theta t} + g \int_0^t e^{-\theta (t - s)}\\, dW_s .
 $$
 
 <p align="right">(38.4.14)</p>
@@ -817,7 +817,7 @@ isometry [Eq. 38.4.6](#eq_mdl-sde-ito-isometry) gives its variance:
 
 $$
 \textrm{Var}(X_t \mid X_0)
-= g^2 \int_0^t e^{-2\theta (t - s)}\, ds
+= g^2 \int_0^t e^{-2\theta (t - s)}\\, ds
 = \frac{g^2}{2\theta}\left(1 - e^{-2\theta t}\right).
 \qquad \blacksquare
 $$
@@ -834,7 +834,7 @@ $$
 \alpha_t = e^{-\theta t}, \qquad
 \sigma_t^2 = \frac{g^2}{2\theta}\left(1 - e^{-2\theta t}\right),
 \qquad\textrm{so that}\qquad
-X_t \mid X_0 = x_0 \sim \mathcal{N}\!\left(\alpha_t x_0,\, \sigma_t^2\right).
+X_t \mid X_0 = x_0 \sim \mathcal{N}\\!\left(\alpha_t x_0,\\, \sigma_t^2\right).
 $$
 
 <p align="right">(38.4.15)</p>
@@ -844,8 +844,8 @@ $$
 The data enter only through the mean $\alpha_t x_0$, and the noise only
 through the variance $\sigma_t^2$. For the running example ($\theta = 1$,
 $g = \sqrt{2}$, $\sigma_t^2 = 1 - e^{-2t}$) started at $x_0 = 2$, the kernel is
-$\mathcal{N}(1.213,\, 0.795^2)$ at $t = 0.5$, $\mathcal{N}(0.736,\, 0.930^2)$
-at $t = 1$, and $\mathcal{N}(0.037,\, 1.000^2)$ at $t = 4$. Because the kernel is
+$\mathcal{N}(1.213,\\, 0.795^2)$ at $t = 0.5$, $\mathcal{N}(0.736,\\, 0.930^2)$
+at $t = 1$, and $\mathcal{N}(0.037,\\, 1.000^2)$ at $t = 4$. Because the kernel is
 Gaussian at every time and for every start, everything about the noised
 state given its start is known in closed form, including the gradient of its
 log-density, $-(x-\alpha_t x_0)/\sigma_t^2$. Generation will turn out to
@@ -881,7 +881,7 @@ for t, X in X_ou_snap.items():
 
 Means and standard deviations agree with the kernel within two or three
 standard errors (about $0.01$ for a mean and $0.007$ for a standard deviation
-from $10{,}000$ samples). About $95\%$ of the cloud lies inside the band at
+from $10{,}000$ samples). About $95\\%$ of the cloud lies inside the band at
 every time, as for any Gaussian. The cloud that began as the single point
 $2$ widens quickly and then stops widening. At this sample size the
 discretization cannot be seen.
@@ -894,7 +894,7 @@ $t \to \infty$ the mean $x_0 e^{-\theta t}$ decays to zero and the variance
 approaches $g^2/(2\theta)$, so
 
 $$
-X_t \mid X_0 = x_0 \;\longrightarrow\; \mathcal{N}\!\left(0, \, \frac{g^2}{2\theta}\right)
+X_t \mid X_0 = x_0 \\;\longrightarrow\\; \mathcal{N}\\!\left(0, \\, \frac{g^2}{2\theta}\right)
 \quad \textrm{in distribution, for every } x_0 .
 $$
 
@@ -907,7 +907,7 @@ sum of $X_0 e^{-\theta t}$ and an independent Gaussian of variance
 $\sigma_t^2$, hence Gaussian with mean zero and variance
 
 $$
-e^{-2\theta t}\,\frac{g^2}{2\theta}
+e^{-2\theta t}\\,\frac{g^2}{2\theta}
 + \frac{g^2}{2\theta}\left(1 - e^{-2\theta t}\right)
 = \frac{g^2}{2\theta}.
 $$
@@ -942,7 +942,7 @@ models fix it to $1$ by choosing
 $$
 g^2 = 2\theta
 \qquad \Longrightarrow \qquad
-X_t \mid X_0 = x_0 \;\longrightarrow\; \mathcal{N}(0, 1).
+X_t \mid X_0 = x_0 \\;\longrightarrow\\; \mathcal{N}(0, 1).
 $$
 
 The running example makes this choice. With it
@@ -950,7 +950,7 @@ $\sigma_t^2 = 1 - \alpha_t^2$, so one coefficient describes the kernel.
 
 So far the start was a single number $x_0$. Let it now be a draw $X_0$ from
 the data. In distribution, the solution [Eq. 38.4.14](#eq_mdl-sde-ou-solution) then
-reads $X_t = \alpha_t X_0 + \sqrt{1 - \alpha_t^2}\,\epsilon$ with a
+reads $X_t = \alpha_t X_0 + \sqrt{1 - \alpha_t^2}\\,\epsilon$ with a
 standard Gaussian $\epsilon$ independent of $X_0$. The law of this $X_t$,
 which is the kernel averaged over the data, is called the *marginal* at
 time $t$. Most papers write it with another letter. They follow the
@@ -960,7 +960,7 @@ which writes $\bar{\alpha}_t$ for our $\alpha_t^2 = e^{-2\theta t}$. The
 main text does the same, and so do we:
 
 $$
-X_t \;=\; \sqrt{\bar{\alpha}_t}\; X_0 \;+\; \sqrt{1 - \bar{\alpha}_t}\;
+X_t \\;=\\; \sqrt{\bar{\alpha}_t}\\; X_0 \\;+\\; \sqrt{1 - \bar{\alpha}_t}\\;
 \epsilon, \qquad \epsilon \sim \mathcal{N}(0, 1)
 \textrm{ independent of } X_0 .
 $$
@@ -1004,7 +1004,7 @@ Diffusion models usually let the rate vary with time. The **VP-SDE** of
 score-based diffusion (Song, 2021),
 
 $$
-dX = -\tfrac12 \beta(t)\, X \, dt + \sqrt{\beta(t)}\; dW,
+dX = -\tfrac12 \beta(t)\\, X \\, dt + \sqrt{\beta(t)}\\; dW,
 $$
 
 <p align="right">(38.4.17)</p>
@@ -1015,7 +1015,7 @@ is an OU process with time-dependent rate $\theta(t) = \beta(t)/2$ and noise
 amplitude $g(t)^2 = \beta(t)$; the running example is the constant schedule
 $\beta = 2$. It keeps $g^2 = 2\theta$ at every instant, so
 the variance stays at $1$ along the whole schedule, and its marginal is
-[Eq. 38.4.16](#eq_mdl-sde-vp-marginal) with $\bar{\alpha}_t = e^{-\int_0^t \beta(s)\,ds}$
+[Eq. 38.4.16](#eq_mdl-sde-vp-marginal) with $\bar{\alpha}_t = e^{-\int_0^t \beta(s)\\,ds}$
 (Exercise [Exact transitions of linear SDEs](#ex_mdl-sdes-exact-vp-discretization) proves that its
 transitions are exact Gaussians). This is the variance-preserving path of
 [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths), the forward process that a diffusion
@@ -1027,14 +1027,14 @@ model learns to reverse.
 
 Most SDEs have no closed-form solution, so we need to simulate them. Our
 recurrence already shows how. To simulate [Eq. 38.4.8](#eq_mdl-sde-general) on a
-grid $t_n = n\,\Delta t$ we freeze the coefficients over each step, as forward Euler does for ODEs
+grid $t_n = n\\,\Delta t$ we freeze the coefficients over each step, as forward Euler does for ODEs
 ([Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta)), and add a Gaussian kick whose size the
 increment form [Eq. 38.4.2](#eq_mdl-sde-increment) dictates. The
 **Euler--Maruyama** update (Maruyama, 1955) is
 
 $$
-\hat{X}_{n+1} = \hat{X}_n + f(\hat{X}_n, t_n)\,\Delta t
-+ g(\hat{X}_n, t_n)\,\sqrt{\Delta t}\;\xi_n,
+\hat{X}_{n+1} = \hat{X}_n + f(\hat{X}_n, t_n)\\,\Delta t
++ g(\hat{X}_n, t_n)\\,\sqrt{\Delta t}\\;\xi_n,
 \qquad \xi_n \sim \mathcal{N}(0, 1) \textrm{ i.i.d.},
 $$
 
@@ -1050,8 +1050,8 @@ the scheme is forward Euler.
 For the OU process the step reads
 
 $$
-\hat{X}_{n+1} = (1 - \theta\,\Delta t)\,\hat{X}_n + g\sqrt{\Delta t}\;\xi_n
-= 0.99\,\hat{X}_n + 0.1414\,\xi_n ,
+\hat{X}_{n+1} = (1 - \theta\\,\Delta t)\\,\hat{X}_n + g\sqrt{\Delta t}\\;\xi_n
+= 0.99\\,\hat{X}_n + 0.1414\\,\xi_n ,
 $$
 
 <p align="right">(38.4.19)</p>
@@ -1066,14 +1066,14 @@ For this process we could have done better. With $g^2 = 2\theta$ the kernel
 $\mathcal{N}(e^{-\theta\Delta t}x, 1 - e^{-2\theta\Delta t})$, and sampling
 from it is the forward step of DDPM
 ([Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths)),
-$x_k = \sqrt{1 - \beta_k}\, x_{k-1} + \sqrt{\beta_k}\,\epsilon_k$ with
+$x_k = \sqrt{1 - \beta_k}\\, x_{k-1} + \sqrt{\beta_k}\\,\epsilon_k$ with
 $\beta_k = 1 - e^{-2\theta\Delta t}$. DDPM's step is therefore exact at every
 step size, and Euler--Maruyama is its first-order approximation. At
 $\theta = 1$ and $\Delta t = 0.01$ the exact step multiplies by
 $e^{-0.01} = 0.99005$ and adds noise of variance
 $\beta_k = 1 - e^{-0.02} = 0.0198$, against $0.99$ and $0.02$. The two betas
 should not be confused. The $\beta_k$ of the step is the fraction of the
-variance that one step replaces by noise. It is about $\beta(t)\,\Delta t$
+variance that one step replaces by noise. It is about $\beta(t)\\,\Delta t$
 for the rate $\beta(t)$ of [Eq. 38.4.17](#eq_mdl-sde-vp-sde), here $0.0198$ against
 $2 \cdot 0.01$. Exact steps need a linear equation
 (Exercise [Exact transitions of linear SDEs](#ex_mdl-sdes-exact-vp-discretization)). A general drift has
@@ -1106,10 +1106,10 @@ that the band experiment told apart.
 
 Let $N = T/\Delta t$ be the number of steps, so that $\hat{X}_N$ approximates
 $X_T$. Drive the scheme and the exact solution with the same Brownian
-increments. The **strong error** $\mathbb{E}\,|\hat{X}_N - X_T|$ measures
+increments. The **strong error** $\mathbb{E}\\,|\hat{X}_N - X_T|$ measures
 pathwise tracking: does the simulated trajectory follow the true trajectory
 driven by that noise? The **weak error**
-$|\mathbb{E}\,\varphi(\hat{X}_N) - \mathbb{E}\,\varphi(X_T)|$, for smooth test
+$|\mathbb{E}\\,\varphi(\hat{X}_N) - \mathbb{E}\\,\varphi(X_T)|$, for smooth test
 functions $\varphi$, measures only whether the law at time $T$ comes out
 right. A generative model needs weak accuracy, since it only uses the samples
 at the final time. Strong accuracy matters when paths are coupled across
@@ -1118,12 +1118,12 @@ on cheap coarse paths and corrects it with a few expensive fine ones
 (Exercise [Multilevel Monte Carlo](#ex_mdl-sdes-multilevel-monte-carlo)).
 [Figure: Strong versus weak convergence of Euler--Maruyama on the running…](#fig_mdl-dyn-strong-weak) shows the two notions side by side.
 
-![Strong versus weak convergence of Euler--Maruyama on the running example from $X_0=2$ on $[0,1]$. Left: one coarse path ($16$ steps, orange) against a fine reference ($4096$ steps, blue) driven by the same Brownian increments; the strip below magnifies their gap at the coarse grid times, which is what the strong error measures. Right: the terminal histograms of $20{,}000$ paths at the two step sizes nearly match each other and the exact law (black), although at $16$ steps the variance is about $4\%$ too large.](img/mdl-dyn-strong-weak.svg)
+![Strong versus weak convergence of Euler--Maruyama on the running example from $X_0=2$ on $[0,1]$. Left: one coarse path ($16$ steps, orange) against a fine reference ($4096$ steps, blue) driven by the same Brownian increments; the strip below magnifies their gap at the coarse grid times, which is what the strong error measures. Right: the terminal histograms of $20{,}000$ paths at the two step sizes nearly match each other and the exact law (black), although at $16$ steps the variance is about $4\\%$ too large.](img/mdl-dyn-strong-weak.svg)
 
 <a id="fig_mdl-dyn-strong-weak" name="fig_mdl-dyn-strong-weak"></a>
 
 A scheme has strong order $p$ if its strong error is at most
-$C\,\Delta t^{p}$, and weak order $p$ likewise. The orders of
+$C\\,\Delta t^{p}$, and weak order $p$ likewise. The orders of
 Euler--Maruyama are classical.
 
 **Theorem (orders of Euler--Maruyama; stated without proof).** *Let $f$, $g$,
@@ -1131,27 +1131,27 @@ and $\varphi$ be smooth, with the growth conditions and the moments of $X_0$
 that Kloeden & Platen (1992) make precise.*
 
 1. *Euler--Maruyama has strong order $\tfrac12$:
-   $\mathbb{E}\,|\hat{X}_N - X_T| \le C\,\Delta t^{1/2}$.*
+   $\mathbb{E}\\,|\hat{X}_N - X_T| \le C\\,\Delta t^{1/2}$.*
 2. *If the noise is additive, $g = g(t)$, the strong order is $1$:
-   $\mathbb{E}\,|\hat{X}_N - X_T| \le C\,\Delta t$.*
+   $\mathbb{E}\\,|\hat{X}_N - X_T| \le C\\,\Delta t$.*
 3. *The weak order is $1$, for additive and multiplicative noise alike:
-   $|\mathbb{E}\,\varphi(\hat{X}_N) - \mathbb{E}\,\varphi(X_T)| \le C\,\Delta t$.*
+   $|\mathbb{E}\\,\varphi(\hat{X}_N) - \mathbb{E}\\,\varphi(X_T)| \le C\\,\Delta t$.*
 
 A count of single-step errors explains the exponents. It is not a proof: it
 adds the errors of the steps as if each stayed where it was made, and the
 proofs must also control how the later dynamics carry an early error forward.
 
 Euler--Maruyama freezes $g$ over the step, but $g$ moves with the path. At a
-time $s$ inside the step the path has moved by about $g\,(W_s - W_{t_n})$, so
+time $s$ inside the step the path has moved by about $g\\,(W_s - W_{t_n})$, so
 the noise coefficient there is about
-$g + g\,\partial_x g\,(W_s - W_{t_n})$. The largest term that the scheme
+$g + g\\,\partial_x g\\,(W_s - W_{t_n})$. The largest term that the scheme
 leaves out is the integral of the second part against $dW$, which is
 [Eq. 38.4.7](#eq_mdl-sde-wdw) for the Brownian motion $W_s - W_{t_n}$ that starts
 afresh at $t_n$:
 
 $$
-g\,\partial_x g \int_{t_n}^{t_{n+1}} \left(W_s - W_{t_n}\right) dW_s
-= \tfrac12\, g\,\partial_x g\left((\Delta W)^2 - \Delta t\right).
+g\\,\partial_x g \int_{t_n}^{t_{n+1}} \left(W_s - W_{t_n}\right) dW_s
+= \tfrac12\\, g\\,\partial_x g\left((\Delta W)^2 - \Delta t\right).
 $$
 
 Milstein's scheme puts this term back (Milstein, 1975). Its random
@@ -1159,12 +1159,12 @@ factor is the rule for squares seen a step at a time: $(\Delta W)^2 = \Delta t$
 is true in sums, and off by something of mean zero and size $\Delta t$ in
 every step. The $N = T/\Delta t$ steps contribute uncorrelated terms of this
 kind, which add like a random walk to
-$\sqrt{N}\,\Delta t = \sqrt{T\,\Delta t}$. That is order $\tfrac12$.
+$\sqrt{N}\\,\Delta t = \sqrt{T\\,\Delta t}$. That is order $\tfrac12$.
 
 For additive noise $\partial_x g = 0$ removes this term. The next omitted
 stochastic terms have size $\Delta t^{3/2}$ per step and add to
-$\sqrt{N}\,\Delta t^{3/2} = O(\Delta t)$, as do the deterministic remainders,
-$N\,\Delta t^2 = O(\Delta t)$, and the order is $1$. For the weak error only
+$\sqrt{N}\\,\Delta t^{3/2} = O(\Delta t)$, as do the deterministic remainders,
+$N\\,\Delta t^2 = O(\Delta t)$, and the order is $1$. For the weak error only
 means matter. Every omitted stochastic term has mean zero, the bias of one step is
 of order $\Delta t^2$, and $N$ steps give $O(\Delta t)$, whatever the noise.
 
@@ -1220,15 +1220,15 @@ $\hat{X}_{n+1}$. So the simulated marginal is Gaussian at every step, with mean
 and variance
 
 $$
-m_{n+1} = (1 - \theta\,\Delta t)\,m_n,
+m_{n+1} = (1 - \theta\\,\Delta t)\\,m_n,
 \qquad
-v_{n+1} = (1 - \theta\,\Delta t)^2\, v_n + g^2\,\Delta t .
+v_{n+1} = (1 - \theta\\,\Delta t)^2\\, v_n + g^2\\,\Delta t .
 $$
 
 The mean is multiplied by $1 - \theta\Delta t$ per step where the exact
 solution multiplies by $e^{-\theta\Delta t}$ ($0.900$ against $0.905$ at
 $\Delta t = 0.1$). The variance recursion sums a geometric series,
-$v_n = g^2\Delta t\,(1 - a^{2n})/(1 - a^2)$ with $a = 1 - \theta\Delta t$
+$v_n = g^2\Delta t\\,(1 - a^{2n})/(1 - a^2)$ with $a = 1 - \theta\Delta t$
 and $v_0 = 0$, whose limit is the fixed point $v_\infty$ found earlier.
 Evaluating these closed forms at $T = 1$ from $X_0 = 2$ for six step counts
 gives the errors of the simulated law with no sampling error to blur their
@@ -1255,7 +1255,7 @@ print(f'weak-order slopes:  mean {s_m:.2f},  variance {s_v:.2f}')
 
 At $10$ steps the simulated law has mean $0.697$ and variance $0.925$,
 against the exact $0.736$ and $0.865$ (the kernel
-$\mathcal{N}(0.736,\, 0.930^2)$ from before), and at $320$ steps it has
+$\mathcal{N}(0.736,\\, 0.930^2)$ from before), and at $320$ steps it has
 $0.735$ and $0.866$. Both fitted slopes are $1.01$: halving the step halves
 the error of the simulated law, which is weak order $1$.
 
@@ -1281,10 +1281,10 @@ so it is driven by noise. Noise that survives the limit of small steps has
 size $\sqrt{\Delta t}$, and the squares of its increments add up to the
 elapsed time, $(dW)^2 = dt$. An integral against $dW$ therefore depends on
 where its integrand is evaluated, and Itô's left endpoint gives it mean zero
-and the isometry $\mathbb{E}[(\int H\,dW)^2] = \int \mathbb{E}[H^2]\,ds$.
+and the isometry $\mathbb{E}[(\int H\\,dW)^2] = \int \mathbb{E}[H^2]\\,ds$.
 For the same reason the chain rule gains the correction
-$\tfrac12 g^2 \phi_{xx}\,dt$. With these tools the Ornstein--Uhlenbeck
-process $dX = -\theta X\,dt + g\,dW$ is solved: given its start $x_0$ it is
+$\tfrac12 g^2 \phi_{xx}\\,dt$. With these tools the Ornstein--Uhlenbeck
+process $dX = -\theta X\\,dt + g\\,dW$ is solved: given its start $x_0$ it is
 Gaussian at every time, with mean $x_0 e^{-\theta t}$ and variance
 $\tfrac{g^2}{2\theta}(1 - e^{-2\theta t})$, and with $g^2 = 2\theta$ it is
 the variance-preserving forward process of diffusion models. Equations
@@ -1296,9 +1296,9 @@ both.
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
 1. <a id="ex_mdl-sdes-infinite-total-variation" name="ex_mdl-sdes-infinite-total-variation"></a>**Infinite total variation.** The total variation of a path $x$ along a
-   partition $0 = t_0 < t_1 < \cdots < t_n = t$ is
+   partition $0 = t_0 \lt  t_1 \lt  \cdots \lt  t_n = t$ is
    $V_n = \sum_i |x(t_{i+1}) - x(t_i)|$. Pathwise integrals
-   $\int H\,dx$, defined as limits of sums $\sum_i H(s_i)\,\Delta x_i$ with
+   $\int H\\,dx$, defined as limits of sums $\sum_i H(s_i)\\,\Delta x_i$ with
    arbitrary evaluation points $s_i \in [t_i, t_{i+1}]$, exist for every
    continuous $H$ when $V_n$ stays bounded as the mesh shrinks.
     1. Let $x = W$ and use the uniform partition with $\Delta t_i = t/n$.
@@ -1312,20 +1312,20 @@ both.
        then give a second proof that Brownian paths have unbounded total
        variation?
     1. Let $x$ be continuous with bounded total variation. Show that the
-       left-endpoint sums $\sum_i x(t_i)\,\Delta x_i$ and the right-endpoint
-       sums $\sum_i x(t_{i+1})\,\Delta x_i$ both converge to
+       left-endpoint sums $\sum_i x(t_i)\\,\Delta x_i$ and the right-endpoint
+       sums $\sum_i x(t_{i+1})\\,\Delta x_i$ both converge to
        $\tfrac12\left(x(t)^2 - x(0)^2\right)$. Compare with the two limits
        for $x = W$ in [The Itô Integral](#sec_mdl-ito-integral). Which step of your
        argument fails for a Brownian path?
 
 1. <a id="ex_mdl-sdes-brownian-scaling-exit-times" name="ex_mdl-sdes-brownian-scaling-exit-times"></a>[code] **Brownian scaling and exit times.**
-    1. For $c > 0$ let $\tilde{W}_t = W_{ct}/\sqrt{c}$. Check properties 1–4
+    1. For $c \gt  0$ let $\tilde{W}_t = W_{ct}/\sqrt{c}$. Check properties 1–4
        of [From Random Walks to the Wiener Process](#sec_mdl-wiener-process) and conclude that $\tilde{W}$ is a
        Brownian motion. Which property of the $\pm\sqrt{\Delta t}$ walk does
        this make exact?
-    1. Let $\tau_a$ be the first time $|W_t|$ reaches a level $a > 0$. Use (a)
+    1. Let $\tau_a$ be the first time $|W_t|$ reaches a level $a \gt  0$. Use (a)
        to show that $\tau_a$ has the same distribution as $a^2 \tau_1$, so
-       that $\mathbb{E}[\tau_a] = a^2\, \mathbb{E}[\tau_1]$.
+       that $\mathbb{E}[\tau_a] = a^2\\, \mathbb{E}[\tau_1]$.
     1. Granting $\mathbb{E}[\tau_1] = 1$ (it follows from
        $\mathbb{E}[W_{\tau}^2] = \mathbb{E}[\tau]$, a consequence of
        [Eq. 38.4.7](#eq_mdl-sde-wdw) and the zero mean of the Itô integral up to a
@@ -1343,7 +1343,7 @@ both.
        what does that say about the limit $n \to \infty$?
 
 1. <a id="ex_mdl-sdes-geometric-brownian-motion-correction" name="ex_mdl-sdes-geometric-brownian-motion-correction"></a>**Geometric Brownian motion and the $-\nu^2/2$ correction.** Consider
-   $dX = \mu X\,dt + \nu X\,dW$ with $X_0 > 0$ and its solution, given
+   $dX = \mu X\\,dt + \nu X\\,dW$ with $X_0 \gt  0$ and its solution, given
    by [Eq. 38.4.10](#eq_mdl-sde-gbm).
     1. Using $\mathbb{E}\big[e^{\lambda Z}\big] = e^{\lambda^2 v/2}$ for
        $Z \sim \mathcal{N}(0, v)$, show that
@@ -1353,7 +1353,7 @@ both.
     1. Take $\mu = 0.1$ and $\nu = 0.6$. What happens to the mean, to the
        median, and to a typical path as $t \to \infty$? How can these
        statements hold at the same time?
-    1. For which $\nu$, at a fixed $\mu > 0$, does the median stop growing?
+    1. For which $\nu$, at a fixed $\mu \gt  0$, does the median stop growing?
        Check the condition for the parameters of (b) on $100$ paths
        simulated with `euler_maruyama` to $t = 20$ at $\Delta t = 10^{-2}$:
        what fraction of the paths ends below $X_0$, and what fraction does
@@ -1366,20 +1366,20 @@ both.
 1. <a id="ex_mdl-sdes-milstein-correction" name="ex_mdl-sdes-milstein-correction"></a>[code] **Strong order and Milstein's correction.** As
    [Strong and Weak Convergence](#sec_mdl-sde-strong-weak) explains, Euler--Maruyama omits the
    Milstein term
-   $\tfrac12 g\,\partial_x g\left((\Delta W)^2 - \Delta t\right)$, and its
+   $\tfrac12 g\\,\partial_x g\left((\Delta W)^2 - \Delta t\right)$, and its
    strong order is $\tfrac12$ unless that term vanishes.
     1. By [Eq. 38.4.10](#eq_mdl-sde-gbm), $Y = \log X$ satisfies an SDE with
        additive noise. Apply `euler_maruyama` to that SDE with the
        increments `dW_f` and the step sizes of the strong-order
        experiment, exponentiate the endpoints, and measure the strong error against
        `gbm_exact`. Explain the result.
-    1. Use Itô's lemma to show that for $dX = f(X)\,dt + g(X)\,dW$ with
-       $g > 0$, the variable $Y = \psi(X)$ with $\psi' = 1/g$ has unit
+    1. Use Itô's lemma to show that for $dX = f(X)\\,dt + g(X)\\,dW$ with
+       $g \gt  0$, the variable $Y = \psi(X)$ with $\psi' = 1/g$ has unit
        additive noise, and find its drift.
     1. Milstein's scheme (Milstein, 1975) adds that term to the
        Euler--Maruyama step,
 
-       $$\hat X_{n+1} = \hat X_n + f\,\Delta t + g\,\Delta W_n + \tfrac12\, g\,\partial_x g\left((\Delta W_n)^2 - \Delta t\right),$$
+       $$\hat X_{n+1} = \hat X_n + f\\,\Delta t + g\\,\Delta W_n + \tfrac12\\, g\\,\partial_x g\left((\Delta W_n)^2 - \Delta t\right),$$
 
        with $f$, $g$, and $\partial_x g$ evaluated at $(\hat X_n, t_n)$.
        Implement it for the geometric Brownian motion of the strong-order
@@ -1399,18 +1399,18 @@ both.
        $\mathbb{E}[X_t \mid X_0]$ forgets the data.
     1. Suppose instead that the data have variance $s^2$. Find
        $\textrm{Var}(X_t)$. For $s = 2$ and $\theta = 1$, how long must
-       the process run before $\textrm{Var}(X_T)$ is within $1\%$ of
+       the process run before $\textrm{Var}(X_T)$ is within $1\\%$ of
        the variance of the reference $\mathcal{N}(0, 1)$?
 
 1. <a id="ex_mdl-sdes-ito-versus-stratonovich" name="ex_mdl-sdes-ito-versus-stratonovich"></a>[code] **Itô versus Stratonovich.** ● The left- and right-endpoint sums
-   for $\int_0^t W\,dW$ add up to $W_t^2$ on every partition
+   for $\int_0^t W\\,dW$ add up to $W_t^2$ on every partition
    ([The Itô Integral](#sec_mdl-ito-integral)), so their average equals
    $\tfrac12 W_t^2$. Sums of this kind define the Stratonovich integral
    (Stratonovich, 1966), which obeys the ordinary chain rule.
     1. Heun's method of [Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta) carries over to
        SDEs if the noise term is treated like a second slope. The predictor
        is the Euler--Maruyama step
-       $\tilde{X} = \hat X_n + f(\hat X_n)\,\Delta t + g(\hat X_n)\,\Delta W_n$,
+       $\tilde{X} = \hat X_n + f(\hat X_n)\\,\Delta t + g(\hat X_n)\\,\Delta W_n$,
        and the corrector averages both coefficients:
 
        $$\hat X_{n+1} = \hat X_n + \tfrac12\left[f(\hat X_n) + f(\tilde{X})\right]\Delta t + \tfrac12\left[g(\hat X_n) + g(\tilde{X})\right]\Delta W_n.$$
@@ -1428,34 +1428,34 @@ both.
        the form [Eq. 38.4.1](#eq_mdl-sde-template)?
 
 1. <a id="ex_mdl-sdes-exact-vp-discretization" name="ex_mdl-sdes-exact-vp-discretization"></a>**Exact transitions of linear SDEs.** ● Consider the linear SDE
-   $dX = -\theta(t) X\,dt + g(t)\,dW$ with continuous $\theta$ and
-   $g$, and let $\Theta(t) = \int_0^t \theta(u)\,du$.
+   $dX = -\theta(t) X\\,dt + g(t)\\,dW$ with continuous $\theta$ and
+   $g$, and let $\Theta(t) = \int_0^t \theta(u)\\,du$.
     1. Apply Itô's lemma to $\phi(x, t) = e^{\Theta(t)} x$ and show that,
        given $X_s$, the state $X_t$ at a later time $t$ is Gaussian with mean
        $e^{-(\Theta(t) - \Theta(s))} X_s$ and variance
-       $\int_s^t e^{-2(\Theta(t) - \Theta(u))}\, g(u)^2\, du$.
+       $\int_s^t e^{-2(\Theta(t) - \Theta(u))}\\, g(u)^2\\, du$.
     1. Specialize (a) to the VP-SDE [Eq. 38.4.17](#eq_mdl-sde-vp-sde) and show that
        a transition of any length maps a unit-variance state to a
        unit-variance state. Conversely, assume for the linear SDE of (a) that
        $\textrm{Var}(X_t) = 1$ for every $t \ge 0$ whenever
        $\textrm{Var}(X_0) = 1$, and show that
-       $g(t)^2 = 2\,\theta(t)$ at every $t$.
+       $g(t)^2 = 2\\,\theta(t)$ at every $t$.
     1. Consider the semilinear SDE
-       $dX = \left(-\theta X + q(X)\right)dt + g\,dW$ with constants
-       $\theta, g > 0$ and a smooth function $q$. The exponential
+       $dX = \left(-\theta X + q(X)\right)dt + g\\,dW$ with constants
+       $\theta, g \gt  0$ and a smooth function $q$. The exponential
        Euler--Maruyama step holds $q$ at the value $q(\hat X_n)$ over a step
        of length $\Delta t$ and solves the remaining linear SDE exactly, by
        the method of (a). Write the step. Show that it agrees with the
        Euler--Maruyama step [Eq. 38.4.18](#eq_mdl-sde-em) to first order in
        $\Delta t$ and that it is exact when $q$ is constant. For
        $q \equiv 0$, Euler--Maruyama damps the mean only for
-       $\Delta t < 2/\theta$ ([Stiffness and Implicit Methods](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-stiffness-implicit)). What
+       $\Delta t \lt  2/\theta$ ([Stiffness and Implicit Methods](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-stiffness-implicit)). What
        limits the step size of the exponential step?
     1. Exact steps have zero weak error at every step size. Which property
        of the drift and the diffusion of the VP-SDE makes them available?
        The generative sampler of a diffusion model simulates,
        backward in time, an SDE whose drift is
-       $-\tfrac12\beta(t)\,x - \beta(t)\,\nabla \log p_t(x)$: the VP drift
+       $-\tfrac12\beta(t)\\,x - \beta(t)\\,\nabla \log p_t(x)$: the VP drift
        plus a multiple of $\nabla \log p_t$, the *score* of the forward
        marginal, which is a nonlinear function of $x$ for non-Gaussian data.
        Why can its steps not be made exact? Exponential integrators for
@@ -1476,11 +1476,11 @@ both.
    orders as the strong error of that section.
     1. Plain Monte Carlo averages $\varphi(\hat X_N)$ over $M$
        independent paths at a cost of $MT/\Delta t$ steps. Assume a weak
-       bias $c_1\,\Delta t$ and a variance $v$ of $\varphi(\hat X_N)$.
+       bias $c_1\\,\Delta t$ and a variance $v$ of $\varphi(\hat X_N)$.
        Show that a mean squared error below $\varepsilon^2$ costs order
        $\varepsilon^{-3}$ steps at the best choice of $M$ and $\Delta t$.
     1. Let $P_l$ be $\varphi$ of the Euler--Maruyama endpoint with step
-       $h_l = T\,2^{-l}$, and write
+       $h_l = T\\,2^{-l}$, and write
        $\mathbb{E}[P_L] = \mathbb{E}[P_0] + \sum_{l=1}^{L}\mathbb{E}[P_l - P_{l-1}]$.
        Each term is estimated from $M_l$ independent pairs in which the coarse
        path uses the sums of consecutive pairs of fine increments, as in
@@ -1500,14 +1500,14 @@ both.
     1. Implement both estimators for $\mathbb{E}[X_T] = X_0 e^{\mu T}$ of the
        geometric Brownian motion of the strong-order experiment, with $M_l$ from
        (c) and your measured $V_l$. For
-       $\varepsilon \in \{0.2, 0.1, 0.05, 0.02\}$, record the total number of
+       $\varepsilon \in \\{0.2, 0.1, 0.05, 0.02\\}$, record the total number of
        steps each estimator uses and check its error over a few repetitions.
        Plot $\varepsilon^2$ times the cost against $\varepsilon$. Repeat with
        the Milstein scheme of Exercise [Strong order and Milstein's correction](#ex_mdl-sdes-milstein-correction)c
        in place of Euler--Maruyama. `euler_maruyama` stores every path in
        full, so simulate large $M_l$ in batches.
     1. Repeat the measurement of (b) for the discontinuous
-       $\varphi(x) = \mathbf{1}(x > X_0)$. Why does $V_l$ decay more slowly,
+       $\varphi(x) = \mathbf{1}(x \gt  X_0)$. Why does $V_l$ decay more slowly,
        and what does the slower decay do to the cost?
 
 [Discussions](https://d2l.discourse.group/t/36838)

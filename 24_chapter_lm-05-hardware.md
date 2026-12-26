@@ -362,7 +362,7 @@ chip; and control logic. Their areas add up to at most one reticle:
 
 $$
 A_\textrm{matrix} + A_\textrm{SRAM} + A_\textrm{PHY} + A_\textrm{control}
-\;\le\; A_\textrm{reticle} \approx 858\ \textrm{mm}^2.
+\\;\le\\; A_\textrm{reticle} \approx 858\ \textrm{mm}^2.
 $$
 
 <p align="right">(22.1.1)</p>
@@ -479,7 +479,7 @@ matter.
 
 The *ridge point* $R = P / \beta$, in FLOP per byte, is the arithmetic a
 chip can do in the time it reads one byte ([Section 13.1](19_chapter_computational-performance.md#sec_perf_model) wrote it
-$I^*$). An operation must do at least $R$ FLOPs with every byte it moves, or
+$I^\ast$). An operation must do at least $R$ FLOPs with every byte it moves, or
 the arithmetic units wait for memory. The ridge point is 164 FLOP/byte on
 the RTX 4090 and 295 on the H100.
 
@@ -591,7 +591,7 @@ $k_\textrm{KV} = 2 \cdot 36 \cdot 8 \cdot 128 \cdot 2$ bytes, or 144 KiB. The
 step cannot finish before these bytes have been read, so it takes at least
 
 $$
-t_\textrm{step} \;\ge\; \frac{W + b L k_\textrm{KV}}{\beta}.
+t_\textrm{step} \\;\ge\\; \frac{W + b L k_\textrm{KV}}{\beta}.
 $$
 
 The numerator is also what the step keeps in memory, so it cannot exceed
@@ -600,7 +600,7 @@ added sequence yields tokens. When the card is full,
 $W + b L k_\textrm{KV} = C$ and
 
 $$
-t_\textrm{step} \;\ge\; \frac{C}{\beta}.
+t_\textrm{step} \\;\ge\\; \frac{C}{\beta}.
 $$
 
 <p align="right">(22.1.2)</p>
@@ -702,7 +702,7 @@ of a chip. Let a chip have $S_c$ bytes of SRAM, of which a fraction $\eta$
 can hold weights while the rest holds activations and buffers. A model of
 $W$ bytes then occupies $N_c = \lceil W / (\eta S_c) \rceil$ chips. A token
 passes through them in turn, and if it spends a time $t_\textrm{stage}$ in
-each, it costs $N_c\, t_\textrm{stage}$ chip-seconds, which a rental price
+each, it costs $N_c\\, t_\textrm{stage}$ chip-seconds, which a rental price
 turns into dollars. We take $\eta = 0.8$. It is our assumption and not a
 vendor's figure, and the cell prints it.
 
@@ -1311,8 +1311,8 @@ has been accumulated is rescaled:
 $$
 \begin{aligned}
 m' &= \max\big(m, \max\nolimits_j a_j\big), \\
-s' &= s\, e^{m - m'} + \sum\nolimits_j e^{a_j - m'}, \\
-\mathbf{o}' &= \mathbf{o}\, e^{m - m'} + \sum\nolimits_j e^{a_j - m'}\, \mathbf{v}_j.
+s' &= s\\, e^{m - m'} + \sum\nolimits_j e^{a_j - m'}, \\
+\mathbf{o}' &= \mathbf{o}\\, e^{m - m'} + \sum\nolimits_j e^{a_j - m'}\\, \mathbf{v}_j.
 \end{aligned}
 $$
 
@@ -1474,7 +1474,7 @@ $b_\textrm{el} T_k (T_m + T_n)$ bytes and performs $2 T_m T_n T_k$ FLOPs, so
 the intensity of the tile, in FLOPs per byte loaded, is
 
 $$
-I(T_m, T_n) \;=\; \frac{2\, T_m T_n}{b_\textrm{el}\,(T_m + T_n)},
+I(T_m, T_n) \\;=\\; \frac{2\\, T_m T_n}{b_\textrm{el}\\,(T_m + T_n)},
 $$
 
 and for a square tile of side $T$ it is $T / b_\textrm{el}$. The depth of
@@ -1493,7 +1493,7 @@ keeps the tensor cores busy if its intensity reaches $R$, which for a square
 tile requires
 
 $$
-T \;\ge\; b_\textrm{el} R.
+T \\;\ge\\; b_\textrm{el} R.
 $$
 
 <p align="right">(22.2.1)</p>
@@ -1501,7 +1501,7 @@ $$
 <a id="eq_lm_hw_tile_roof" name="eq_lm_hw_tile_roof"></a>
 
 The $T^2$ accumulators of the tile are kept in fp32, at 4 bytes each, so
-they occupy $4 T^2 \ge 4\, b_\textrm{el}^2 R^2$ bytes. This second
+they occupy $4 T^2 \ge 4\\, b_\textrm{el}^2 R^2$ bytes. This second
 inequality is the one to remember. The on-chip memory that a tile needs
 grows with the *square* of the ridge point. A chip generation that adds
 arithmetic faster than bandwidth asks its kernels for quadratically more
@@ -2039,8 +2039,8 @@ bytes for the $4 L^2 d_h$ FLOPs of the two products, and the intensity
 against DRAM is
 
 $$
-\frac{4 L^2 d_h}{(L / T_q)\; 2 L d_h\, b_\textrm{el}}
-\;=\; \frac{2\, T_q}{b_\textrm{el}}.
+\frac{4 L^2 d_h}{(L / T_q)\\; 2 L d_h\\, b_\textrm{el}}
+\\;=\\; \frac{2\\, T_q}{b_\textrm{el}}.
 $$
 
 The sequence length, the head dimension and the size of the key tile have
@@ -2367,7 +2367,7 @@ can help a product with one row.
    your GPU (128 on an RTX 4090, 108 on an A100).
     1. `d2l.tile_matmul` uses a tile of 128 × 128. For $K = 4{,}096$ and
        $N = 128$, how many tiles and how many waves does a product with
-       $M = 128\, n_\textrm{SM}$ rows have? And one with 128 rows more?
+       $M = 128\\, n_\textrm{SM}$ rows have? And one with 128 rows more?
     1. Predict the ratio of the two times, then measure it with
        `d2l.Benchmark`.
     1. Run the larger product with `tile=(128, 64)`. How many tiles are
@@ -2637,7 +2637,7 @@ Qwen3-8B. The bytes read have the cell after this one to themselves.
 A fourth kind of byte belongs to the context and not to the model. The
 key–value cache holds a key and a value for every layer, key–value head and
 token ([Memory Capacity and the Hardware Roofline](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-memory)):
-$k_\textrm{KV} = 2\, n_\textrm{layers} H_\textrm{kv}\, d_h\, b_\textrm{el}$
+$k_\textrm{KV} = 2\\, n_\textrm{layers} H_\textrm{kv}\\, d_h\\, b_\textrm{el}$
 bytes per token for $H_\textrm{kv}$ heads of width $d_h$ at $b_\textrm{el}$
 bytes per number. (That section wrote $L$ for the number of layers. In this
 chapter $L$ is the context length in tokens.) Qwen3-8B has 36 layers and 8
@@ -2713,8 +2713,8 @@ vocabulary of $V$ tokens and $H$ query heads of width $d_h$, the FLOPs of a
 prefill are
 
 $$
-F_\textrm{prefill}(n) \;=\; 2 N_\textrm{body}\, n
-\;+\; 2\, n_\textrm{layers} H d_h\, n^2 \;+\; 2 V d.
+F_\textrm{prefill}(n) \\;=\\; 2 N_\textrm{body}\\, n
+\\;+\\; 2\\, n_\textrm{layers} H d_h\\, n^2 \\;+\\; 2 V d.
 $$
 
 The first term is the matrix products of the layers. The second is
@@ -2729,7 +2729,7 @@ The quadratic term is the famous one. When does it matter? The two terms
 that depend on $n$ are equal at the *crossover prompt length*
 
 $$
-n_\times \;=\; \frac{N_\textrm{body}}{n_\textrm{layers} H d_h}.
+n_\times \\;=\\; \frac{N_\textrm{body}}{n_\textrm{layers} H d_h}.
 $$
 
 A wide model has many matrix parameters for each attention dimension, so its
@@ -2935,16 +2935,16 @@ as long as the slower of its arithmetic and its memory traffic.
 A step serves $b$ sequences, each with $L$ tokens of context, and produces
 one new token for each of them. (We write $b$ for the batch, which
 [Section 13.1](19_chapter_computational-performance.md#sec_perf_model) called $B$.) The arithmetic is $b$ tokens times the
-matrix parameters, $2 N_\textrm{act}\, b$ FLOPs. The memory traffic is what
+matrix parameters, $2 N_\textrm{act}\\, b$ FLOPs. The memory traffic is what
 [The Sweep-Time Floor](#subsec_lm_hw_sweep_floor) counted: the weights once, $W$ bytes
 whatever the batch, and for each sequence its own cache of
 $L k_\textrm{KV}$ bytes. And the bytes that are read must also fit, in the
 usable part $\mu C$ of memory:
 
 $$
-t(b, L) \;=\; \max\left(\frac{2 N_\textrm{act}\, b}{P},\;
+t(b, L) \\;=\\; \max\left(\frac{2 N_\textrm{act}\\, b}{P},\\;
 \frac{W + b L k_\textrm{KV}}{\beta}\right)
-\quad\textrm{subject to}\quad W + b L k_\textrm{KV} \;\le\; \mu C.
+\quad\textrm{subject to}\quad W + b L k_\textrm{KV} \\;\le\\; \mu C.
 $$
 
 <p align="right">(22.3.1)</p>
@@ -3016,7 +3016,7 @@ the maximum equal and solve for $b$. With the ridge point $R = P / \beta$
 this gives
 
 $$
-b^* \;=\; \frac{W}{2 N_\textrm{act} / R \;-\; L k_\textrm{KV}}.
+b^\ast \\;=\\; \frac{W}{2 N_\textrm{act} / R \\;-\\; L k_\textrm{KV}}.
 $$
 
 <p align="right">(22.3.2)</p>
@@ -3027,19 +3027,19 @@ It is instructive to read the denominator as a budget. $2 N_\textrm{act} / R$
 is the number of bytes that memory delivers in the time that the matrix
 units spend on one token. Every sequence in the batch contributes this many
 bytes of reading time and uses $L k_\textrm{KV}$ of them on its own cache.
-What is left over goes toward the weights, and $b^*$ is the number of
+What is left over goes toward the weights, and $b^\ast$ is the number of
 sequences whose leftovers add up to $W$.
 
 Take no context at all, $L = 0$, and bf16 weights. The step reads two bytes
 for each of the $N_\textrm{act}$ parameters, so $W = 2 N_\textrm{act}$ and
-$b^* = R$. The batch at which decode turns compute-bound is the ridge point,
+$b^\ast = R$. The batch at which decode turns compute-bound is the ridge point,
 counted in sequences. [Section 13.1](19_chapter_computational-performance.md#sec_perf_model) found this turn for one
 matrix, between a batch of 128 and one of 256, and it now holds for a whole
 model. With enough context, on the other hand, nothing is left over. Beyond
 the critical context
 
 $$
-L_\textrm{crit} \;=\; \frac{2 N_\textrm{act}}{R\, k_\textrm{KV}}
+L_\textrm{crit} \\;=\\; \frac{2 N_\textrm{act}}{R\\, k_\textrm{KV}}
 $$
 
 <p align="right">(22.3.3)</p>
@@ -3104,7 +3104,7 @@ d2l.show_table(pd.DataFrame(limits).replace(math.inf, 'none'), digits=0)
 ```
 
 The first row is the ridge point of each chip, and the fourth row repeats
-it: at $L = 0$, $b^*$ equals $R$, as derived. $L_\textrm{crit}$ is 626
+it: at $L = 0$, $b^\ast$ equals $R$, as derived. $L_\textrm{crit}$ is 626
 tokens for Qwen3-8B on the RTX 4090 and 512 tokens by the datasheet of the
 A100. The row below counts the embedding table among the multiplied
 parameters, as one does when the parameter count comes from a model card;
@@ -3113,7 +3113,7 @@ is 63 tokens. The small model has a fourteenth of the weights and more than
 three quarters of the cache per token, 112 KiB, so its budget is spent after
 one paragraph of text.
 
-Now compare $b^*$ with the wall. At 512 tokens of context the RTX 4090 would
+Now compare $b^\ast$ with the wall. At 512 tokens of context the RTX 4090 would
 turn compute-bound at a batch of 898, and it holds 69. At 2,048 tokens no
 such batch exists and the card holds 17. At 8,192 tokens it holds 4. The
 cell asserts that the wall comes first at every context of the table, on
@@ -3558,7 +3558,7 @@ $t = (W + b L k_\textrm{KV}) / \beta$. Solving $u = 1/t$ for the batch gives
 $b L k_\textrm{KV} = \beta / u - W$, and multiplying by $u$ we obtain
 
 $$
-T_\textrm{gpu} \;=\; \frac{\beta - W u}{L k_\textrm{KV}}.
+T_\textrm{gpu} \\;=\\; \frac{\beta - W u}{L k_\textrm{KV}}.
 $$
 
 <p align="right">(22.3.4)</p>
@@ -3821,7 +3821,7 @@ it.
        [Eq. 22.3.1](#eq_lm_hw_decode_step) are equal numerically, once with
        uniform coverage and once with `cov.coverage`. By what factor is the
        value of `b_star` too small, and why does the measured router give
-       the smaller $b^*$ of the two? (`cov.coverage` holds its value beyond
+       the smaller $b^\ast$ of the two? (`cov.coverage` holds its value beyond
        the largest batch that was drawn, 256 sequences of prose. Say what
        that assumes about the router.)
 
@@ -3883,7 +3883,7 @@ it.
    allocate `d2l.hw_static_cache(model, b, L)` for several $L$ between 512
    and 8,192.
     1. Record `torch.cuda.memory_allocated()` after each allocation, fit a
-       line in $L$, and compare its slope with $b\, k_\textrm{KV}$ from
+       line in $L$, and compare its slope with $b\\, k_\textrm{KV}$ from
        `kv_bytes_per_token`.
     1. Run `d2l.hw_decode_bench` at each $L$ and fit the step time against
        $L$. What bandwidth does the slope correspond to, and how does it
@@ -3922,7 +3922,7 @@ it.
        the three contexts of this section. Which of the three features of
        the line move: the point where it reaches zero, its slope, or its
        end?
-    1. At which contexts does $b^*$ now come before $b_\textrm{max}$ on the
+    1. At which contexts does $b^\ast$ now come before $b_\textrm{max}$ on the
        RTX 4090, so that the compute roof caps the line? What does the cost
        per million tokens become there?
     1. A compressed cache has to be expanded before attention can use it,
@@ -4252,7 +4252,7 @@ an assumption here.) When a GPU reads host memory, the data come back in
 packets that carry 20 bytes besides their payload: a header of 12 bytes and
 8 bytes of framing, sequence number and checksum. Packets that write to
 host memory have a longer header and carry 24. With 20 bytes of overhead,
-payloads of 256 bytes leave $256/276 = 93\%$ of the line rate for data, and
+payloads of 256 bytes leave $256/276 = 93\\%$ of the line rate for data, and
 payloads of 128 bytes leave 86%.
 
 Acknowledgments and flow-control packets travel on the same wires. A study
@@ -4522,7 +4522,7 @@ of the bandwidth; it is the $n_{1/2}$ of [The Memory Hierarchy](19_chapter_compu
 a poor target. Solving $\eta(s) = 0.9$ gives
 
 $$
-s_{90} = 9\,\alpha\beta,
+s_{90} = 9\\,\alpha\beta,
 $$
 
 so a read has to be nine times the half-bandwidth size to get nine tenths
@@ -4612,9 +4612,9 @@ transfer runs while the GPU computes, the step takes the longer of the two
 times, and the GPU never waits for the link provided that
 
 $$
-\frac{F}{P_\textrm{eff}} \;\geq\; \frac{S}{\beta_\textrm{link}},
+\frac{F}{P_\textrm{eff}} \\;\geq\\; \frac{S}{\beta_\textrm{link}},
 \qquad\textrm{that is,}\qquad
-\frac{F}{S} \;\geq\; R_\textrm{link} = \frac{P_\textrm{eff}}{\beta_\textrm{link}}.
+\frac{F}{S} \\;\geq\\; R_\textrm{link} = \frac{P_\textrm{eff}}{\beta_\textrm{link}}.
 $$
 
 <p align="right">(22.4.2)</p>
@@ -4662,7 +4662,7 @@ The offload condition reads
 $6NT / P_\textrm{eff} \geq 2N / \beta_\textrm{link}$, or
 
 $$
-T \;\geq\; T_\textrm{link} = \frac{P_\textrm{eff}}{3\,\beta_\textrm{link}}
+T \\;\geq\\; T_\textrm{link} = \frac{P_\textrm{eff}}{3\\,\beta_\textrm{link}}
 = \frac{R_\textrm{link}}{3}.
 $$
 
@@ -4702,7 +4702,7 @@ per parameter. Its update hides behind the step if $6NT / P_\textrm{eff}
 \geq N s_\textrm{adam}$, which gives a second threshold of the same kind,
 
 $$
-T \;\geq\; T_\textrm{cpu} = \frac{P_\textrm{eff}\, s_\textrm{adam}}{6},
+T \\;\geq\\; T_\textrm{cpu} = \frac{P_\textrm{eff}\\, s_\textrm{adam}}{6},
 $$
 
 again without $N$. What sets $s_\textrm{adam}$? The arithmetic of AdamW
@@ -4891,14 +4891,14 @@ are.
 A cache that is not in use is another matter. Suppose that a prefix of $n$
 tokens has been computed before: a system prompt that every request shares,
 a long document, the earlier turns of a conversation. Its cache occupies
-$n\,k_\textrm{KV}$ bytes, at 144 KiB per token for Qwen3-8B. When a request
+$n\\,k_\textrm{KV}$ bytes, at 144 KiB per token for Qwen3-8B. When a request
 arrives that begins with this prefix, the server can load the cache from
 the tier on which it was parked, or it can run the prefill again.
 
-Which is faster? Loading takes $\alpha + n\,k_\textrm{KV} / \beta$, with
+Which is faster? Loading takes $\alpha + n\\,k_\textrm{KV} / \beta$, with
 the latency and the bandwidth of the tier. Recomputing takes a prefill,
 whose FLOPs [Requirements of the Three Workloads](#subsec_lm_hw_cards) counted in two terms. The matrices
-of the layers contribute $2 N_\textrm{body}\, n$. Here $N_\textrm{body}$
+of the layers contribute $2 N_\textrm{body}\\, n$. Here $N_\textrm{body}$
 counts the parameters of the layers alone, 6.95 billion of the 8.2 for
 Qwen3-8B, because the embedding is a lookup and the output head runs for
 the last token only. Attention adds a term that grows with $n^2$ and equals
@@ -4906,16 +4906,16 @@ the first at the crossover length $n_\times$, about 47,000 tokens for this
 model. If we set the latency aside, loading is the faster of the two when
 
 $$
-\frac{n\,k_\textrm{KV}}{\beta} \;<\;
-\frac{2 N_\textrm{body}\, n\,(1 + n / n_\times)}{P_\textrm{eff}}.
+\frac{n\\,k_\textrm{KV}}{\beta} \\;\lt \\;
+\frac{2 N_\textrm{body}\\, n\\,(1 + n / n_\times)}{P_\textrm{eff}}.
 $$
 
 The length $n$ cancels except in the correction for attention, and what
 remains is a condition on the bandwidth of the tier:
 
 $$
-\beta \;>\; \frac{k_\textrm{KV}\, P_\textrm{eff}}
-{2 N_\textrm{body}\,(1 + n / n_\times)}.
+\beta \\;\gt \\; \frac{k_\textrm{KV}\\, P_\textrm{eff}}
+{2 N_\textrm{body}\\,(1 + n / n_\times)}.
 $$
 
 <p align="right">(22.4.4)</p>
@@ -5682,7 +5682,7 @@ multiplies the algorithm bandwidth by the number of bytes that the link of
 each GPU carries per byte of the message. For $k$ GPUs,
 
 $$
-\textrm{bus bandwidth} \;=\; \phi\, \frac{S}{t},
+\textrm{bus bandwidth} \\;=\\; \phi\\, \frac{S}{t},
 \qquad
 \phi =
 \begin{cases}
@@ -5919,7 +5919,7 @@ $S/k$ bytes for each of the $k/2$ GPUs of the other group, and all of them
 leave through one uplink:
 
 $$
-\frac{k}{2} \cdot \frac{k}{2} \cdot \frac{S}{k} \;=\; \frac{kS}{4}
+\frac{k}{2} \cdot \frac{k}{2} \cdot \frac{S}{k} \\;=\\; \frac{kS}{4}
 \quad \textrm{bytes per direction.}
 $$
 
@@ -5927,7 +5927,7 @@ The uplink needs at least $kS/(4\beta_u)$ for these bytes. Dividing by the
 time on the crossbar gives
 
 $$
-\frac{t_\textrm{tree}}{t_\textrm{crossbar}} \;\geq\;
+\frac{t_\textrm{tree}}{t_\textrm{crossbar}} \\;\geq\\;
 \frac{k^2}{4(k-1)} \cdot \frac{\beta}{\beta_u}.
 $$
 
@@ -6336,8 +6336,8 @@ server will show is stated as predictions that two runs will settle.
        estimates of $\alpha$, and explain the difference from the closed
        form.
 
-1. <a id="ex_lm_hw_paths-ring-order" name="ex_lm_hw_paths-ring-order"></a>**A ring in the wrong order.** Four GPUs form the groups $\{0, 1\}$ and
-   $\{2, 3\}$ of a two-level tree, and a ring all-reduce visits them in the
+1. <a id="ex_lm_hw_paths-ring-order" name="ex_lm_hw_paths-ring-order"></a>**A ring in the wrong order.** Four GPUs form the groups $\\{0, 1\\}$ and
+   $\\{2, 3\\}$ of a two-level tree, and a ring all-reduce visits them in the
    order 0, 2, 1, 3.
     1. How many edges of the ring join the groups, and how many bytes per
        direction does an uplink carry? Compare with the $1.5S$ of the ring
@@ -6354,7 +6354,7 @@ server will show is stated as predictions that two runs will settle.
    equal size, each below one uplink of rate $\beta_u$, and let all uplinks
    meet in an ideal switch.
     1. Show that an all-to-all of $S$ bytes per GPU puts
-       $(k/g)(1 - 1/g)\,S$ bytes per direction on an uplink. Check the
+       $(k/g)(1 - 1/g)\\,S$ bytes per direction on an uplink. Check the
        cases $g = 2$ and $g = k$ against the text.
     1. How large must $\beta_u / \beta$ be for the all-to-all to run as on a
        crossbar? Evaluate it for $k = 8$, $g = 2$ and for $k = 64$, $g = 8$.
@@ -6653,7 +6653,7 @@ Take two kinds of switch, all of radix $r$. *Leaf* switches hold the
 endpoints, and *spine* switches join the leaves. A leaf divides its ports
 into $r_\downarrow$ that face down to endpoints and $r_\uparrow$ that face
 up, one to each spine. There are thus $r_\uparrow$ spines. Every spine
-spends one port on each leaf, so there are $r$ leaves and $r\, r_\downarrow$
+spends one port on each leaf, so there are $r$ leaves and $r\\, r_\downarrow$
 endpoints. If a leaf has as many ports up as down,
 $r_\uparrow = r_\downarrow = r/2$, then every byte that enters it from below
 can leave it above, and the network joins $r^2/2$ endpoints with
@@ -6676,7 +6676,7 @@ leaf more ports down than up. The ratio $o = r_\downarrow / r_\uparrow$ is
 the *oversubscription* of the leaf. The saving has a cost that is easy to
 state. When all $r_\downarrow$ endpoints of one leaf send to other leaves at
 once, they share $r_\uparrow$ uplinks, and each endpoint gets
-$\beta\, r_\uparrow / r_\downarrow = \beta / o$ of its port's $\beta$.
+$\beta\\, r_\uparrow / r_\downarrow = \beta / o$ of its port's $\beta$.
 Traffic between two endpoints of the same leaf never touches an uplink and
 keeps the full rate. Oversubscription is therefore invisible to a job whose
 nodes share a leaf, and it takes effect the moment a job spans two. It is
@@ -6931,7 +6931,7 @@ pass (Shoeybi et al., 2019). The count has five steps.
    where $d$ is the width of the model, of $b_\textrm{el}$ bytes each.
 1. *The bytes sent.* In a ring all-reduce every chip sends $2(t-1)/t$ times
    the message ([Ring Allreduce](19_chapter_computational-performance.md#subsec_mg-ring)). Four all-reduces send
-   $8\,\frac{t-1}{t}\, d\, b_\textrm{el}$ bytes per chip, token and layer.
+   $8\\,\frac{t-1}{t}\\, d\\, b_\textrm{el}$ bytes per chip, token and layer.
 1. *The time to send them.* A link that carries $\beta$ bytes per second in
    one direction needs these bytes divided by $\beta$.
 1. *The arithmetic.* Training costs 6 FLOPs per token for every parameter of
@@ -6942,8 +6942,8 @@ pass (Shoeybi et al., 2019). The count has five steps.
 1. *The ratio.* We divide the time of step 3 by the time of step 4:
 
 $$
-\rho_\textrm{tp} \;=\; \frac{8\,\frac{t-1}{t}\, d\, b_\textrm{el} \,/\, \beta}{6 N_\textrm{layer} \,/\, (t\, P_\textrm{eff})}
-\;=\; \frac{4}{3}\,(t-1)\,\frac{d\, b_\textrm{el}}{N_\textrm{layer}}\, R_\textrm{link},
+\rho_\textrm{tp} \\;=\\; \frac{8\\,\frac{t-1}{t}\\, d\\, b_\textrm{el} \\,/\\, \beta}{6 N_\textrm{layer} \\,/\\, (t\\, P_\textrm{eff})}
+\\;=\\; \frac{4}{3}\\,(t-1)\\,\frac{d\\, b_\textrm{el}}{N_\textrm{layer}}\\, R_\textrm{link},
 \qquad R_\textrm{link} = \frac{P_\textrm{eff}}{\beta}.
 $$
 
@@ -6958,7 +6958,7 @@ the bytes that it sends stay nearly the same. The second compares the bytes
 of an activation with the parameters of a layer. Since $N_\textrm{layer}$
 grows as $d^2$, this factor falls as $1/d$: a wide model is easier to split
 than a narrow one. The third, $R_\textrm{link}$, is the ridge point
-$P / \beta$ of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model), there written $I^*$, with a link in
+$P / \beta$ of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model), there written $I^\ast$, with a link in
 the place of the memory. It counts the FLOPs that the chip could have done
 while the link moved one byte. [The Offload Condition](#subsec_lm_hw_offload) computed it
 for the link between a GPU and host memory, where it decided which state
@@ -6983,7 +6983,7 @@ $b_\textrm{el} = 2$. An A100 at 0.4 of its 312 TFLOP/s delivers just under
 $R_\textrm{link} = 416$ FLOP per byte. For $t = 8$,
 
 $$
-\rho_\textrm{tp} \;=\; \frac{4}{3} \cdot 7 \cdot \frac{4{,}096 \cdot 2}{1.93 \cdot 10^{8}} \cdot 416 \;\approx\; 0.16.
+\rho_\textrm{tp} \\;=\\; \frac{4}{3} \cdot 7 \cdot \frac{4{,}096 \cdot 2}{1.93 \cdot 10^{8}} \cdot 416 \\;\approx\\; 0.16.
 $$
 
 Eight A100s that share every matrix over NVLink spend a sixth as much time
@@ -7011,30 +7011,30 @@ will do here; an exercise asks for the details.
 Expert parallelism of degree $e$ sends each token to its experts and
 collects the results, forward and backward. These are four all-to-all
 exchanges per layer, in which every chip sends a different piece to every
-other ([Table: The collective operations behind data-parallel and sharded training](19_chapter_computational-performance.md#tab_collectives)). A token travels as $d\, b_\textrm{el}$
+other ([Table: The collective operations behind data-parallel and sharded training](19_chapter_computational-performance.md#tab_collectives)). A token travels as $d\\, b_\textrm{el}$
 bytes to each of its $K$ experts, and a fraction $1 - 1/e$ of the experts
 sit on another chip. The arithmetic to set against these bytes is that of
 the experts. An expert of inner width $d_\textrm{ff}$ has
-$3\, d\, d_\textrm{ff}$ parameters, and at six FLOPs for each parameter of
-each of the $K$ experts a token costs $18\, K d\, d_\textrm{ff}$ FLOPs. The
+$3\\, d\\, d_\textrm{ff}$ parameters, and at six FLOPs for each parameter of
+each of the $K$ experts a token costs $18\\, K d\\, d_\textrm{ff}$ FLOPs. The
 count gives every chip the full rate of its link during an all-to-all, which
 is true of a switch and not of a tree or a torus
 ([Section 22.5](#sec_lm_server_paths)).
 
 Pipeline parallelism sends a token's activation to the next stage in the
 forward pass and a gradient of the same size to the previous stage in the
-backward pass, $2 d\, b_\textrm{el}$ bytes against the $6 N_\textrm{stage}$
+backward pass, $2 d\\, b_\textrm{el}$ bytes against the $6 N_\textrm{stage}$
 FLOPs of the parameters of one stage. Data parallelism sends the gradient of
-all $N$ parameters around a ring once per step, $2\,\frac{k-1}{k}\, N b_g$
+all $N$ parameters around a ring once per step, $2\\,\frac{k-1}{k}\\, N b_g$
 bytes at $b_g$ bytes per element, against $6 N n_\textrm{tok}$ FLOPs for the
 $n_\textrm{tok}$ tokens that one replica processes in a step. Dividing as
 before,
 
 $$
 \begin{aligned}
-\rho_\textrm{ep} &= \frac{2\, b_\textrm{el}}{9\, d_\textrm{ff}} \left(1 - \frac{1}{e}\right) R_\textrm{link}, \\
-\rho_\textrm{pp} &= \frac{d\, b_\textrm{el}}{3\, N_\textrm{stage}}\, R_\textrm{link}, \\
-\rho_\textrm{dp} &= \frac{b_g}{3\, n_\textrm{tok}}\, \frac{k-1}{k}\, R_\textrm{link}.
+\rho_\textrm{ep} &= \frac{2\\, b_\textrm{el}}{9\\, d_\textrm{ff}} \left(1 - \frac{1}{e}\right) R_\textrm{link}, \\
+\rho_\textrm{pp} &= \frac{d\\, b_\textrm{el}}{3\\, N_\textrm{stage}}\\, R_\textrm{link}, \\
+\rho_\textrm{dp} &= \frac{b_g}{3\\, n_\textrm{tok}}\\, \frac{k-1}{k}\\, R_\textrm{link}.
 \end{aligned}
 $$
 
@@ -7166,7 +7166,7 @@ matrices, $e$ such groups share the experts, and $p$ such groups form a
 pipeline. The $k$ replicas of data parallelism are counted differently. Each
 of the $e$ groups that share the experts works on its own part of the batch.
 It is a replica of everything but the experts, and it is counted among the
-$k$. A job therefore holds $t\,p\,k$ chips, and the `ep8 pp4 dp256` that we
+$k$. A job therefore holds $t\\,p\\,k$ chips, and the `ep8 pp4 dp256` that we
 shall meet below describes 1,024 of them, not 8,192.
 
 An axis runs on the scale-up link if all the chips that it spans fit in one
@@ -7174,7 +7174,7 @@ domain, and on the scale-out network otherwise. It *fits* if its ratio,
 after overlap, is at most a threshold $\epsilon$, for which we take 0.15.
 
 Overlap is the fraction $f$ of an axis's communication that proceeds while
-the chip computes, and the ratio that counts is $\rho\,(1 - f)$. The
+the chip computes, and the ratio that counts is $\rho\\,(1 - f)$. The
 calculator assumes $f = 0$ for tensor parallelism, whose next matrix product
 has to wait for the sum, 0.5 for expert parallelism, and 0.9 for pipeline
 and data parallelism, whose messages can travel while other layers or other
@@ -7419,7 +7419,7 @@ none on data parallelism for the dense model.
 
 Look once more at the verdict that the looser threshold changed. Its 0.21 is
 what an overlap of 0.9 leaves of a ratio of 2.1, and here the rule
-$\rho\,(1 - f)$ overreaches. A chip that sends for two seconds and computes
+$\rho\\,(1 - f)$ overreaches. A chip that sends for two seconds and computes
 for one does not finish its step in less than two, whatever the schedule. A
 fixed overlap is a fair model of small ratios only. A ratio above one can
 shed at most the one second of arithmetic that there is to hide behind.
@@ -7554,7 +7554,7 @@ behind the same link is granted a smaller one.
     1. Derive $\rho_\textrm{ep}$, $\rho_\textrm{pp}$ and $\rho_\textrm{dp}$
        of [Eq. 22.6.2](#eq_lm_hw_rho_axes) from the bytes and FLOPs that the text
        names. Where do $K$ and $d$ cancel in $\rho_\textrm{ep}$?
-    1. Write $N_\textrm{layer} = c\, d^2$, compute $c$ for Qwen3-8B, and
+    1. Write $N_\textrm{layer} = c\\, d^2$, compute $c$ for Qwen3-8B, and
        express $\rho_\textrm{tp}$ through $c$ and $d$. A model with the same
        $c$ is twice as wide. Which degree of tensor parallelism gives it the
        ratio that Qwen3-8B has at degree 8?
@@ -7612,7 +7612,7 @@ behind the same link is granted a smaller one.
     1. Compute its training state at 16 bytes per parameter. Does it fit the
        memory of one GB200 NVL72?
     1. Call `layout_fit` on the row `systems.loc['GB200 NVL72']` with
-       `mfu=0.4` for every layout of powers of two with $t\, e\, p \le 72$
+       `mfu=0.4` for every layout of powers of two with $t\\, e\\, p \le 72$
        and $k = 1$, at a number of tokens per step that you choose. List the
        layouts in which every axis fits, with their memory per chip.
     1. Which of the two tests fails first as the degrees shrink, the ratio
@@ -7622,7 +7622,7 @@ behind the same link is granted a smaller one.
 1. <a id="ex_lm_hw_net-overlap" name="ex_lm_hw_net-overlap"></a>**Overlap and its limit.** A chip computes for one second per step, and
    one of its axes sends for $\rho$ seconds.
     1. How long is the step under the best possible schedule? Which overlap
-       $f$ in $\rho\,(1 - f)$ does this schedule correspond to, as a
+       $f$ in $\rho\\,(1 - f)$ does this schedule correspond to, as a
        function of $\rho$?
     1. Which entries of the table of ratios can no schedule bring under
        $\epsilon = 0.15$?
@@ -7790,7 +7790,7 @@ bytes to its neighbor. Hence
 
 $$
 T_\textrm{ring} = 2(G-1)\Bigl(\alpha + \frac{S}{G\beta}\Bigr)
-= 2(G-1)\,\alpha + \frac{2(G-1)}{G}\,\frac{S}{\beta}.
+= 2(G-1)\\,\alpha + \frac{2(G-1)}{G}\\,\frac{S}{\beta}.
 $$
 
 <p align="right">(22.7.1)</p>
@@ -7810,7 +7810,7 @@ then travels down the same edges. If a leaf is $d$ hops from the root, the
 round trip takes $2d$ steps, and $d$ is about $\log_2 G$: 20 steps for 1,024
 ranks, where the ring had 2,046. The bytes are another matter. If every rank
 waits for a whole message before it sends anything, each hop carries all $S$
-bytes, one hop after the other, and the transfer takes $2d\,S/\beta$. This
+bytes, one hop after the other, and the transfer takes $2d\\,S/\beta$. This
 was the tree of [Collectives on the Box](#subsec_lm_hw_box_collectives). Two refinements
 repair it (Sanders et al., 2009), and NCCL has used both since its
 version 2.4.
@@ -7832,7 +7832,7 @@ rank then moves $\tfrac{3}{2}S$ bytes as an inner rank of one tree and
 $\tfrac{1}{2}S$ as a leaf of the other, $2S$ in each direction, and
 
 $$
-T_\textrm{tree} = 2d\,\alpha + \frac{2S}{\beta}.
+T_\textrm{tree} = 2d\\,\alpha + \frac{2S}{\beta}.
 $$
 
 <p align="right">(22.7.2)</p>
@@ -7885,21 +7885,21 @@ say where they change places. Subtract [Eq. 22.7.2](#eq_lm_hw_tree_time) from
 
 $$
 T_\textrm{ring} - T_\textrm{tree}
-= 2\alpha\,(G - 1 - d) - \frac{2S}{G\beta}.
+= 2\alpha\\,(G - 1 - d) - \frac{2S}{G\beta}.
 $$
 
 The tree saves $2(G - 1 - d)$ steps, and the ring saves one part in $G$ of
 the bytes. The difference vanishes at
 
 $$
-S^* = G\,\alpha\beta\,(G - 1 - d),
+S^\ast = G\\,\alpha\beta\\,(G - 1 - d),
 $$
 
 <p align="right">(22.7.3)</p>
 
 <a id="eq_lm_hw_ring_tree" name="eq_lm_hw_ring_tree"></a>
 
-and the tree is the faster algorithm for every message smaller than $S^*$.
+and the tree is the faster algorithm for every message smaller than $S^\ast$.
 It is instructive to read the three factors one by one. The product
 $\alpha\beta$ is the half-bandwidth size of
 [Link Measurements](#subsec_lm_hw_measure_links), the size of a message that spends as
@@ -7913,8 +7913,8 @@ message.
 Let us put in numbers for 16 ranks behind NICs of 200 Gb/s, that is,
 $\beta = 25$ GB/s, with $\alpha = 10$ µs, so that $\alpha\beta$ is 250 kB.
 If every rank sits in a node of its own, the tree is binary with $d = 4$,
-and $S^* = 16 \times 250\ \textrm{kB} \times 11 = 44$ MB. On two nodes of
-eight GPUs NCCL's tree has $d = 7 + 1 = 8$, and $S^*$ falls to
+and $S^\ast = 16 \times 250\ \textrm{kB} \times 11 = 44$ MB. On two nodes of
+eight GPUs NCCL's tree has $d = 7 + 1 = 8$, and $S^\ast$ falls to
 $16 \times 250\ \textrm{kB} \times 7 = 28$ MB. In both cases we give every
 hop the same rate and the same latency, inside a node and between nodes.
 For the rate this does little harm, since both algorithms have to wait for
@@ -7939,10 +7939,10 @@ for n_nodes, g in ((16, 1), (2, 8)):  # one rank per node; two nodes of 8
 
 On 16 ranks the two algorithms change places at a few tens of megabytes,
 where either of them takes two to four milliseconds. Below that size the
-tree is faster, above it the ring. Since $S^*$ grows with the square of the
+tree is faster, above it the ring. Since $S^\ast$ grows with the square of the
 number of ranks, the territory of the ring shrinks quickly as a cluster
 grows (exercise [The crossover on larger clusters](#ex_lm_hw_coll-crossover)). For 1,024 ranks in nodes
-of eight the same count gives $d = 14$ and an $S^*$ of about 260 GB, and
+of eight the same count gives $d = 14$ and an $S^\ast$ of about 260 GB, and
 hardly any call of a training step sends a message of that size. It was for
 such clusters that NCCL acquired its trees. The ring is an algorithm for few
 ranks and large messages.
@@ -7973,8 +7973,8 @@ stage is a ring over the $n$ nodes, the three stages take
 
 $$
 T_\textrm{hier} =
-2(g-1)\Bigl(\alpha_\textrm{in} + \frac{S}{g\,\beta_\textrm{in}}\Bigr)
-+ 2(n-1)\Bigl(\alpha_\textrm{out} + \frac{S}{g\,n\,\beta_\textrm{out}}\Bigr),
+2(g-1)\Bigl(\alpha_\textrm{in} + \frac{S}{g\\,\beta_\textrm{in}}\Bigr)
++ 2(n-1)\Bigl(\alpha_\textrm{out} + \frac{S}{g\\,n\\,\beta_\textrm{out}}\Bigr),
 $$
 
 <p align="right">(22.7.4)</p>
@@ -7993,7 +7993,7 @@ the ratio of the two times is
 
 $$
 \frac{T_\textrm{ring}}{T_\textrm{hier}}
-= \frac{2(G-1)/G}{2(n-1)/(g\,n)} = \frac{G-1}{n-1}.
+= \frac{2(G-1)/G}{2(n-1)/(g\\,n)} = \frac{G-1}{n-1}.
 $$
 
 For two nodes of eight this is 15, and as the number of nodes grows it falls
@@ -8118,7 +8118,7 @@ where the rails meet. Since version 2.12 NCCL prefers the route that
 it PXN: the sender first hands the bytes over NVLink to GPU $j$ of its own
 node, whose NIC is on the right rail, and the message then stays on one
 rail. The detour through a neighbor is the shorter way. On either route a
-NIC carries $(1 - g/G)\,S$ bytes in each direction, which on a large cluster
+NIC carries $(1 - g/G)\\,S$ bytes in each direction, which on a large cluster
 is nearly the whole message, and `d2l.a2a_inter_node_time` turns this count
 into a time. With the ring and the hierarchical forms above, it is what
 [Parallelism Beyond One Node](24_chapter_lm-06-parallelism.md#chap_lm_parallelism) uses to compute the communication time of
@@ -8248,8 +8248,8 @@ A formula of two terms is most likely to fail where the terms are equal, so
 we test there and far away on either side. We take 4 to 32 ranks, each in a
 node of its own, so that the trees are binary and $d = \lceil \log_2 G
 \rceil$. For the tree the two terms are equal at the *balance size*
-$S_b = d\,\alpha\beta$, which lies between 0.5 and 1.25 MB here. The cell
-simulates ring and tree at $0.01\,S_b$, at $S_b$ and at $100\,S_b$, with
+$S_b = d\\,\alpha\beta$, which lies between 0.5 and 1.25 MB here. The cell
+simulates ring and tree at $0.01\\,S_b$, at $S_b$ and at $100\\,S_b$, with
 1,000 chunks per half, and tabulates by how many percent the simulated time
 deviates from the formula.
 
@@ -8411,7 +8411,7 @@ four channels, and each runs its ring in the order 0, 1, 2, 3. The tree of
 the first channel is the chain 3, 2, 1, 0: inside one node, as we said,
 NCCL's tree does not branch. This limits what the box can show. With
 $d = G - 1 = 3$ the tree has as many steps as the ring,
-[Eq. 22.7.3](#eq_lm_hw_ring_tree) gives $S^* = 0$, and the crossover of ring and
+[Eq. 22.7.3](#eq_lm_hw_ring_tree) gives $S^\ast = 0$, and the crossover of ring and
 tree cannot appear on a single node.
 
 Then comes NCCL's own model of the machine, a latency and a bandwidth for
@@ -8543,7 +8543,7 @@ rows of the tuner's table did. Ring/Simple should overtake Ring/LL at
 
 $$
 S_\times = \frac{\alpha_\textrm{Simple} - \alpha_\textrm{LL}}
-{\phi\,\bigl(1/\beta_\textrm{LL} - 1/\beta_\textrm{Simple}\bigr)},
+{\phi\\,\bigl(1/\beta_\textrm{LL} - 1/\beta_\textrm{Simple}\bigr)},
 \qquad \phi = \frac{2(G-1)}{G}.
 $$
 
@@ -8759,12 +8759,12 @@ d2l.show_pair_fits(d2l.fit_pairs(d2l.hw_campaign_log('cluster-nccl')))
 We commit to three predictions now, so that the run can contradict us.
 
 First, forced Ring and forced Tree change places within a factor of two of
-the $S^*$ of [Eq. 22.7.3](#eq_lm_hw_ring_tree) with $G = 16$ and $d = 8$. The
+the $S^\ast$ of [Eq. 22.7.3](#eq_lm_hw_ring_tree) with $G = 16$ and $d = 8$. The
 formula wants the latency of one step and the rate of one link, and a fit
 of a whole call delivers neither. For $\alpha$ we shall take the fitted
 latency of forced Ring divided by its $2(G-1) = 30$ steps, and for $\beta$
 the rate of one rail, which [RDMA between Two Nodes](#subsec_lm_hw_two_nodes) measures in the
-same run. With the values of our example $S^*$ is 28 MB. If a hop inside a
+same run. With the values of our example $S^\ast$ is 28 MB. If a hop inside a
 node costs much less than a hop between nodes, it rises toward 56 MB
 (exercise [The crossover on larger clusters](#ex_lm_hw_coll-crossover)). A crossover between 14 and 56
 MB therefore confirms the count. No crossover at all, or one at a few
@@ -8801,7 +8801,7 @@ latency of a step, plus the bytes on its busiest link divided by the rate of
 that link. A ring sends the fewest bytes, $2(G-1)S/G$ per rank, but needs
 $2(G-1)$ steps. A double binary tree sends $2S$ in $2d$ steps, with $d$
 about $\log_2 G$, and is the faster of the two below
-$S^* = G\alpha\beta(G-1-d)$. In our example this is 28 to 44 MB for 16
+$S^\ast = G\alpha\beta(G-1-d)$. In our example this is 28 to 44 MB for 16
 ranks, and for a thousand ranks it exceeds nearly every message that a
 training step sends. Between nodes a hierarchical all-reduce adds up inside
 each node first and then all-reduces a slice of $S/g$ on each NIC. Against
@@ -8836,15 +8836,15 @@ will settle.
 
 1. <a id="ex_lm_hw_coll-crossover" name="ex_lm_hw_coll-crossover"></a>**The crossover on larger clusters.** Take nodes of eight GPUs with
    $\alpha = 10$ µs and $\beta = 25$ GB/s, as in the text.
-    1. Compute $S^*$ of [Eq. 22.7.3](#eq_lm_hw_ring_tree) for 2, 4 and 16 nodes,
+    1. Compute $S^\ast$ of [Eq. 22.7.3](#eq_lm_hw_ring_tree) for 2, 4 and 16 nodes,
        with NCCL's $d = (g-1) + \lceil \log_2 n \rceil$.
     1. The gradient of a model with $N$ parameters has $4N$ bytes in fp32.
        On each of the three clusters, from which $N$ on is the ring the
        faster algorithm for an all-reduce of the whole gradient?
     1. The text used one $\alpha$ for all hops. Let a hop inside a node
        cost $\alpha_\textrm{in}$ and a hop between nodes
-       $\alpha_\textrm{out} > \alpha_\textrm{in}$. Every step of a ring
-       waits for its slowest hop. Rederive $S^*$. Does a small
+       $\alpha_\textrm{out} \gt  \alpha_\textrm{in}$. Every step of a ring
+       waits for its slowest hop. Rederive $S^\ast$. Does a small
        $\alpha_\textrm{in}$ favor the ring or the tree?
 
 1. <a id="ex_lm_hw_coll-in-network" name="ex_lm_hw_coll-in-network"></a>**Reduction in the network.** Every GPU has one link of rate $\beta$ per
@@ -8889,7 +8889,7 @@ will settle.
        arrange the runs so that slow drifts of the machine cancel?
 
 1. <a id="ex_lm_hw_coll-chunks" name="ex_lm_hw_coll-chunks"></a>[code] **Chunks.** Run `sim_collective` for the tree on 16 ranks at
-   $S = 100\,S_b$, with 10, 100 and 1,000 chunks per half.
+   $S = 100\\,S_b$, with 10, 100 and 1,000 chunks per half.
     1. How does the deviation from [Eq. 22.7.2](#eq_lm_hw_tree_time) depend on the
        number of chunks?
     1. A chunk can be forwarded only after it has arrived completely.
@@ -9016,7 +9016,7 @@ voltage follows the clock, the dynamic power grows as the cube of the clock,
 and the power of the chip is
 
 $$
-P(f) \;=\; P_s + k f^3
+P(f) \\;=\\; P_s + k f^3
 $$
 
 <p align="right">(22.8.1)</p>
@@ -9097,7 +9097,7 @@ its rate is proportional to the clock. The energy that it spends per unit of
 work is then proportional to
 
 $$
-\frac{P(f)}{f} \;=\; \frac{P_s}{f} + k f^2 .
+\frac{P(f)}{f} \\;=\\; \frac{P_s}{f} + k f^2 .
 $$
 
 The two terms pull in opposite directions. Static power is drawn for as long
@@ -9108,8 +9108,8 @@ patience. Setting the derivative $-P_s / f^2 + 2 k f$ to zero gives the
 clock of least energy,
 
 $$
-f^* \;=\; \left(\frac{P_s}{2k}\right)^{1/3},
-\qquad P(f^*) \;=\; \tfrac{3}{2}\, P_s .
+f^\ast \\;=\\; \left(\frac{P_s}{2k}\right)^{1/3},
+\qquad P(f^\ast) \\;=\\; \tfrac{3}{2}\\, P_s .
 $$
 
 <p align="right">(22.8.2)</p>
@@ -9123,7 +9123,7 @@ nothing should crawl.
 A numerical case shows the sizes involved. Its numbers are invented for the
 purpose and are those of no card. Suppose that a chip draws 80 W of static
 power and 300 W in total at its top clock of 1.4 GHz. Then
-$k = 220 / 1.4^3 = 80$ W/GHz$^3$ and $f^* = (80 / 160)^{1/3} = 0.79$ GHz,
+$k = 220 / 1.4^3 = 80$ W/GHz$^3$ and $f^\ast = (80 / 160)^{1/3} = 0.79$ GHz,
 where the chip draws 120 W. It works at 57% of its top rate on 40% of the
 power, which is 1.4 times the work per joule. A job that can wait saves
 almost 30% of its energy.
@@ -9205,9 +9205,9 @@ assert near or knee or (fit.edge and fit.f_star <= fit.f_min + fit.step)  # E4
 ```
 
 The fit returns a static power of 168 W and $k = 16.2$ W/GHz$^3$, hence
-$f^* = 1.73$ GHz, where the model draws 252 W. The measurement disagrees.
+$f^\ast = 1.73$ GHz, where the model draws 252 W. The measurement disagrees.
 The least energy per FLOP is at the 2.10 GHz lock, more than one step of the
-sweep above $f^*$. The model misses, and the plot shows how. Up to 2.1 GHz
+sweep above $f^\ast$. The model misses, and the plot shows how. Up to 2.1 GHz
 the measured power (circles) rises along a straight line. Above that clock
 it rises 1.8 times as steeply, and we call this bend the *knee* of the power
 curve. The cubic, which has to pass through both parts, lies above the
@@ -9258,8 +9258,8 @@ data-center card (C-T2 is the code of that planned run, on one A100 PCIe
 card with 40 GB). Our reading of the curve says what to look for there, and
 it can fail. If a voltage floor lies within the sweep of the A100, its power
 curve will bend as ours did, and its least energy per FLOP will lie at the
-bend, wherever a cubic fit puts $f^*$. If its voltage follows the clock
-throughout, the curve will show no knee, and $f^*$ will lie within one step
+bend, wherever a cubic fit puts $f^\ast$. If its voltage follows the clock
+throughout, the curve will show no knee, and $f^\ast$ will lie within one step
 of the measured minimum. A knee with the minimum elsewhere would refute the
 reading, and so would a smooth curve whose minimum the cubic misses by more
 than a step. The sweep on that card has eight locks from 360 to 1,410 MHz,
@@ -9416,7 +9416,7 @@ over a window, divided by its token rate $T_\textrm{gpu}$, the tokens per
 second that the card produces:
 
 $$
-E_\textrm{tok} \;=\; \frac{\bar P}{T_\textrm{gpu}} .
+E_\textrm{tok} \\;=\\; \frac{\bar P}{T_\textrm{gpu}} .
 $$
 
 <p align="right">(22.8.3)</p>
@@ -9457,7 +9457,7 @@ bandwidth $\beta$ bounds the step, it lasts
 $(W + b L k_\textrm{KV}) / \beta$ and yields $b$ tokens, so that
 
 $$
-E_\textrm{tok} \;=\; \frac{\bar P}{\beta}
+E_\textrm{tok} \\;=\\; \frac{\bar P}{\beta}
 \left(\frac{W}{b} + L k_\textrm{KV}\right).
 $$
 
@@ -9547,7 +9547,7 @@ $\textrm{MFU} \cdot P_\textrm{peak} / F_\textrm{tok}$ tokens per second, and
 by [Eq. 22.8.3](#eq_lm_hw_energy_token)
 
 $$
-E_\textrm{tok} \;=\; \frac{\bar P\, F_\textrm{tok}}
+E_\textrm{tok} \\;=\\; \frac{\bar P\\, F_\textrm{tok}}
 {\textrm{MFU} \cdot P_\textrm{peak}} .
 $$
 
@@ -9671,7 +9671,7 @@ share, and the fraction of the paid wall time that advances the model is
 called the *goodput* $g$. A million tokens therefore cost
 
 $$
-c_\textrm{train} \;=\; 10^6\, \frac{c_s\, F_\textrm{tok}}
+c_\textrm{train} \\;=\\; 10^6\\, \frac{c_s\\, F_\textrm{tok}}
 {\textrm{MFU} \cdot g \cdot P_\textrm{peak}} .
 $$
 
@@ -9688,7 +9688,7 @@ tokens, and from here on it is the utilization, as the code and the outputs
 of this section write it. Then
 
 $$
-c_\textrm{serve} \;=\; 10^6\, \frac{c_s}{T_\textrm{gpu}\, u} .
+c_\textrm{serve} \\;=\\; 10^6\\, \frac{c_s}{T_\textrm{gpu}\\, u} .
 $$
 
 <p align="right">(22.8.6)</p>
@@ -9860,7 +9860,7 @@ faster than the prefill runs.
 The same division prices any design. [Section 22.1](#sec_lm_accelerator_design)
 described chips that hold the weights of a model in their own SRAM, spread
 over $N_c$ chips through which a token passes in turn, and counted
-$N_c\, t_\textrm{stage}$ chip-seconds per token for them. Multiplied by the
+$N_c\\, t_\textrm{stage}$ chip-seconds per token for them. Multiplied by the
 price of a chip-second this is the cost of a token, provided that every one
 of the $N_c$ chips always has a token to work on. An exercise works out what
 an idle pipeline costs.
@@ -9872,9 +9872,9 @@ life, used or not: its purchase price spread over its life, its electricity
 at the meter, and its operation. Per hour this is
 
 $$
-h_\textrm{own} \;=\; \frac{\textrm{purchase price}}{\textrm{life}}
-\;+\; \textrm{power} \times \textrm{PUE} \times \textrm{electricity price}
-\;+\; \textrm{operations} .
+h_\textrm{own} \\;=\\; \frac{\textrm{purchase price}}{\textrm{life}}
+\\;+\\; \textrm{power} \times \textrm{PUE} \times \textrm{electricity price}
+\\;+\\; \textrm{operations} .
 $$
 
 A rented chip costs its rent $r$ in every hour in which it is used, and
@@ -9884,7 +9884,7 @@ cheaper choice when this is less than $r$, which is the case above the
 *break-even utilization*
 
 $$
-u^* \;=\; \frac{h_\textrm{own}}{r} .
+u^\ast \\;=\\; \frac{h_\textrm{own}}{r} .
 $$
 
 <p align="right">(22.8.7)</p>
@@ -9907,7 +9907,7 @@ def owned_vs_rented(capex, life_h, power_kw, pue, elec_per_kwh, ops_per_h,
     return dict(owned_per_used_h=h_own, u_star=h_own / rent_per_h)
 ```
 
-The cell evaluates $u^*$ for two chips. One is a card of the box, at a
+The cell evaluates $u^\ast$ for two chips. One is a card of the box, at a
 quarter of the assumed price of a four-card server, against its marketplace
 rent. The other is an H100, at a quoted purchase price per GPU, which is the
 midpoint of a wide range, against the median of its on-demand rents. The
@@ -9947,7 +9947,7 @@ busy for more than two fifths of its hours is cheaper to own than to rent on
 demand, if the assumptions hold.
 
 In both plots the rent leads. This is a property of the formula and tells us
-nothing about the data: $u^*$ is inversely proportional to $r$, whereas each
+nothing about the data: $u^\ast$ is inversely proportional to $r$, whereas each
 of the other inputs moves only its own share of $h_\textrm{own}$. The order
 of the remaining bars is data. For the card of the box the three inputs of
 the electricity bill come next, ahead of the purchase. For the H100 the life
@@ -9980,7 +9980,7 @@ d2l.check_cost_units()
 
 The units are those that the formulas claim: dollars per token, which the
 functions multiply by a million, dollars per hour, and a pure number for
-$u^*$. For the factors without a unit the better test is a number that can
+$u^\ast$. For the factors without a unit the better test is a number that can
 be checked by hand, such as the count of GPU-hours above.
 
 Every dollar figure for a data-center chip in this section stands on two
@@ -10048,7 +10048,7 @@ rests on an assumed MFU and an assumed goodput.
     1. A step spends a time $t_m$ that does not depend on the clock and a
        time $w / f$ that does. Write its energy under
        [Eq. 22.8.1](#eq_lm_hw_power_model) and show that its energy-optimal clock
-       lies below $f^*$. Where does the optimum go as $w \to 0$, and what
+       lies below $f^\ast$. Where does the optimum go as $w \to 0$, and what
        stops a real chip from following it there?
 
 1. <a id="ex_lm_hw_energy-own-card" name="ex_lm_hw_energy-own-card"></a>[code] **Your card at rest and at its limit.** Sample the power, the SM
@@ -10129,7 +10129,7 @@ rests on an assumed MFU and an assumed goodput.
        clocks that your card supports, fit the result with `d2l.dvfs_fit`
        and plot it with `d2l.plot_dvfs`. Does the power curve of your card
        have a knee, and is the least energy per FLOP at the knee or at
-       $f^*$?
+       $f^\ast$?
     1. At three of the locks, time a decode step for one user of the largest
        model whose weights fit your card, and record its power. By how much
        does it slow, compared with the matrix product? Does the result agree

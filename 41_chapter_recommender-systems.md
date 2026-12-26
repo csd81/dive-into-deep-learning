@@ -265,7 +265,7 @@ print(f'matrix sparsity: {sparsity:f}')
 print(data.head(5))
 ```
 
-Each record contains a user identifier, item identifier, rating, and timestamp. Placing the observed ratings in an $m\times n$ user--item matrix leaves most entries missing: the observed fraction is $100{,}000/(943\cdot1{,}682)$, or about $6.3\%$. Missing is not the numerical value zero, nor does it mean dislike. A separate observation mask is therefore required whenever the matrix is represented densely.
+Each record contains a user identifier, item identifier, rating, and timestamp. Placing the observed ratings in an $m\times n$ user--item matrix leaves most entries missing: the observed fraction is $100{,}000/(943\cdot1{,}682)$, or about $6.3\\%$. Missing is not the numerical value zero, nor does it mean dislike. A separate observation mask is therefore required whenever the matrix is represented densely.
 
 We then plot the distribution of the count of different ratings. As expected, it appears to be a normal distribution, with most ratings centered at 3-4.
 
@@ -469,8 +469,8 @@ We fit the model only on the observed set $\mathcal K$ and regularize all learne
 $$
 \underset{\mathbf P,\mathbf Q,\mathbf b^{(u)},\mathbf b^{(i)}}{\mathrm{argmin}}
 \sum_{(u,i)\in\mathcal K}(R_{ui}-\hat R_{ui})^2
-+\lambda\left(\|\mathbf P\|_F^2+\|\mathbf Q\|_F^2
-+\|\mathbf b^{(u)}\|_2^2+\|\mathbf b^{(i)}\|_2^2\right).
++\lambda\left(\\|\mathbf P\\|_F^2+\\|\mathbf Q\\|_F^2
++\\|\mathbf b^{(u)}\\|_2^2+\\|\mathbf b^{(i)}\\|_2^2\right).
 $$
 
 The loss does not treat missing entries as zero ratings. The coefficient
@@ -639,27 +639,27 @@ scores
    step, including the embedding rows of users who do not occur in the
    minibatch. Many SGD implementations instead minimize
    $\sum_{(u,i)\in\mathcal K}\big[(R_{ui}-\hat R_{ui})^2
-   +\lambda(\|\mathbf p_u\|^2+\|\mathbf q_i\|^2)\big]$. For a user with $n_u$
+   +\lambda(\\|\mathbf p_u\\|^2+\\|\mathbf q_i\\|^2)\big]$. For a user with $n_u$
    training ratings, count per epoch how often $\mathbf p_u$ is pulled toward
    zero under each scheme and under the objective of the text, which penalizes
-   $\|\mathbf P\|_F^2$ once. Which scheme regularizes frequent users more
+   $\\|\mathbf P\\|_F^2$ once. Which scheme regularizes frequent users more
    strongly than rare ones?
-1. Train `MF` with $k \in \{1, 5, 30, 100\}$ and weight decay
-   $\in \{0, 10^{-5}, 10^{-3}\}$, and tabulate the final training loss and the
+1. Train `MF` with $k \in \\{1, 5, 30, 100\\}$ and weight decay
+   $\in \\{0, 10^{-5}, 10^{-3}\\}$, and tabulate the final training loss and the
    test RMSE. The model has $(m+n)(k+1)$ parameters: at which $k$ does it
    have more parameters than training ratings? Does the test RMSE start to
    rise at the same $k$ for every weight decay?
 1. Show that replacing $\mathbf P$ by $\mathbf P\mathbf A$ and $\mathbf Q$ by
    $\mathbf Q\mathbf A^{-\top}$ leaves every prediction unchanged for any
    invertible $\mathbf A$, and that the regularizer
-   $\|\mathbf P\|_F^2+\|\mathbf Q\|_F^2$ is unchanged only for orthogonal
+   $\\|\mathbf P\\|_F^2+\\|\mathbf Q\\|_F^2$ is unchanged only for orthogonal
    $\mathbf A$. Then prove that
-   $\min\{\tfrac12(\|\mathbf P\|_F^2+\|\mathbf Q\|_F^2) :
-   \mathbf P\mathbf Q^\top=\mathbf X\}=\|\mathbf X\|_*$, the sum of the
+   $\min\\{\tfrac12(\\|\mathbf P\\|_F^2+\\|\mathbf Q\\|_F^2) :
+   \mathbf P\mathbf Q^\top=\mathbf X\\}=\\|\mathbf X\\|_\ast$, the sum of the
    singular values of $\mathbf X$ ([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)). For the
    upper bound, split the singular values evenly between the factors of the
    SVD $\mathbf X=\mathbf U\boldsymbol\Sigma\mathbf V^\top$. For the lower
-   bound, write $\|\mathbf X\|_*=\mathrm{tr}(\mathbf U^\top\mathbf X
+   bound, write $\\|\mathbf X\\|_\ast=\mathrm{tr}(\mathbf U^\top\mathbf X
    \mathbf V)$ and apply the Cauchy--Schwarz inequality to
    $\langle\mathbf U^\top\mathbf P,\mathbf V^\top\mathbf Q\rangle_F$. What
    does this say about the rank of the matrices that the regularized objective
@@ -693,13 +693,13 @@ version.
 Let $\mathbf R\in\mathbb R^{m\times n}$ contain ratings from $m$ users for
 $n$ items, and let $M_{ui}=1$ when $R_{ui}$ is observed and $0$ otherwise.
 For item $i$, the network input is the filled vector
-$\mathbf x_i=\mathbf M_{*i}\odot\mathbf R_{*i}\in\mathbb R^m$. Zero is only a
+$\mathbf x_i=\mathbf M_{\asti}\odot\mathbf R_{\asti}\in\mathbb R^m$. Zero is only a
 computational filler; $\mathbf M$ determines which entries are missing. With a
 hidden width $h$, item-based AutoRec computes
 
 $$
 h_\theta(\mathbf x_i)
-=f\!\left(\mathbf Wg(\mathbf V\mathbf x_i+\boldsymbol\mu)+\mathbf b\right),
+=f\\!\left(\mathbf Wg(\mathbf V\mathbf x_i+\boldsymbol\mu)+\mathbf b\right),
 $$
 
 where $\mathbf V\in\mathbb R^{h\times m}$,
@@ -713,7 +713,7 @@ $$
 \underset{\theta}{\mathrm{minimize}}\quad
 \sum_{i=1}^n\sum_{u=1}^m
 M_{ui}\big(R_{ui}-h_\theta(\mathbf x_i)_u\big)^2
-+\lambda\big(\|\mathbf W\|_F^2+\|\mathbf V\|_F^2\big).
++\lambda\big(\\|\mathbf W\\|_F^2+\\|\mathbf V\\|_F^2\big).
 $$
 
 Masking removes loss terms for unobserved *outputs*. It does not restrict an
@@ -866,7 +866,7 @@ print(f'train loss {total_loss / n:.3f}, test RMSE {test_rmse:.3f}')
    random split used here and AutoRec on the `seq-aware` split, and tabulate
    the four test RMSEs. Does the comparison in the summary hold on a shared
    split?
-1. Train AutoRec with hidden width $h\in\{50, 200, 500, 1000\}$ and dropout
+1. Train AutoRec with hidden width $h\in\\{50, 200, 500, 1000\\}$ and dropout
    rates $0.05$ and $0.5$, and tabulate the test RMSE. Compare the number of
    parameters at each width with the number of training ratings. Which
    setting overfits, and does the larger dropout rate change the best width?
@@ -908,20 +908,20 @@ Let $D$ denote the collection of such triples. The posterior factorizes into a
 pairwise likelihood and a parameter prior,
 
 $$
-p(\Theta \mid >_u )  \propto  p(>_u \mid \Theta) p(\Theta)
+p(\Theta \mid \gt _u )  \propto  p(\gt _u \mid \Theta) p(\Theta)
 $$
 
-Here $\Theta$ contains the recommender parameters and $>_u$ denotes the latent
+Here $\Theta$ contains the recommender parameters and $\gt _u$ denotes the latent
 ordering for user $u$. With a logistic likelihood for each observed ordering
 constraint, the log posterior is
 
 $$
 \begin{aligned}
-\textrm{BPR-OPT} : &= \ln p(\Theta \mid >_u) \\
-         & \propto \ln p(>_u \mid \Theta) p(\Theta) \\
+\textrm{BPR-OPT} : &= \ln p(\Theta \mid \gt _u) \\
+         & \propto \ln p(\gt _u \mid \Theta) p(\Theta) \\
          &= \ln \prod_{(u, i, j) \in D} \sigma(\hat{y}_{ui} - \hat{y}_{uj}) p(\Theta) \\
          &= \sum_{(u, i, j) \in D} \ln \sigma(\hat{y}_{ui} - \hat{y}_{uj}) + \ln p(\Theta) \\
-         &= \sum_{(u, i, j) \in D} \ln \sigma(\hat{y}_{ui} - \hat{y}_{uj}) - \lambda_\Theta \|\Theta \|^2
+         &= \sum_{(u, i, j) \in D} \ln \sigma(\hat{y}_{ui} - \hat{y}_{uj}) - \lambda_\Theta \\|\Theta \\|^2
 \end{aligned}
 $$
 
@@ -929,7 +929,7 @@ Here $I_u^+$ is the set of observed positive items, $I$ is the item catalog,
 and $j$ is sampled from $I\setminus I_u^+$. The scores $\hat y_{ui}$ and
 $\hat y_{uj}$ come from any differentiable recommender. We use a zero-mean
 isotropic Gaussian prior with precision $2\lambda_\Theta$, equivalently
-$p(\Theta)\propto\exp(-\lambda_\Theta\|\Theta\|^2)$. If
+$p(\Theta)\propto\exp(-\lambda_\Theta\\|\Theta\\|^2)$. If
 $\lambda_\Theta$ instead denoted the prior variance, the regularization
 coefficient would be its inverse, up to a factor of $1/2$.
 
@@ -969,7 +969,7 @@ $$
  \sum_{(u, i, j) \in D} \max( m - \hat{y}_{ui} + \hat{y}_{uj}, 0)
 $$
 
-where $m>0$ is the required score margin. For each sampled triple, the loss is
+where $m\gt 0$ is the required score margin. For each sampled triple, the loss is
 zero once the observed item's score exceeds the sampled unobserved item's score
 by at least $m$. As with BPR, this is a constraint induced by the sampling
 procedure, not evidence that the unobserved item is disliked.
@@ -1006,15 +1006,15 @@ fixed margin and zero gradient once that margin is satisfied.
    $d=0$, and after the hinge margin is satisfied.
 2. `BPRLoss` takes the logarithm of a sigmoid. Evaluate the loss and its
    gradient with respect to $d$ in 32-bit floats for
-   $d\in\{-10, -50, -90, -100, -120\}$, and find where each stops being
+   $d\in\\{-10, -50, -90, -100, -120\\}$, and find where each stops being
    finite or correct. Rewrite the loss with the identity
    $-\ln\sigma(d)=\ln(1+e^{-d})$, evaluated stably as the softplus of $-d$,
    and check that the two versions agree for moderate $d$.
 3. For one user, let $I^+$ be the observed items and $I^-$ the unobserved
    ones, and define the AUC as the fraction of pairs
-   $(i,j)\in I^+\times I^-$ with $\hat y_{ui}>\hat y_{uj}$. Show that
-   $\mathbf 1\{d\le 0\}\le-\log_2\sigma(d)$ for every $d$. Conclude that the
-   BPR loss summed over all such pairs and divided by $|I^+|\,|I^-|\ln 2$ is
+   $(i,j)\in I^+\times I^-$ with $\hat y_{ui}\gt \hat y_{uj}$. Show that
+   $\mathbf 1\\{d\le 0\\}\le-\log_2\sigma(d)$ for every $d$. Conclude that the
+   BPR loss summed over all such pairs and divided by $|I^+|\\,|I^-|\ln 2$ is
    an upper bound on $1-\textrm{AUC}$. For which score differences is the
    bound tight?
 4. Suppose unobserved items are sampled uniformly or in proportion to item
@@ -1049,7 +1049,7 @@ The multilayer perceptron (MLP) branch uses separate embeddings $\mathbf{U}_u$ a
 $$
 \begin{aligned}
 \mathbf{z}^{(1)} &= [\mathbf{U}_u;\mathbf{V}_i], \\
-\mathbf{z}^{(\ell)} &= \alpha_\ell\!\left(\mathbf{W}^{(\ell)}\mathbf{z}^{(\ell-1)}+\mathbf{b}^{(\ell)}\right), \qquad \ell=2,\ldots,L,
+\mathbf{z}^{(\ell)} &= \alpha_\ell\\!\left(\mathbf{W}^{(\ell)}\mathbf{z}^{(\ell-1)}+\mathbf{b}^{(\ell)}\right), \qquad \ell=2,\ldots,L,
 \end{aligned}
 $$
 
@@ -1164,13 +1164,13 @@ class PRDataset(torch.utils.data.Dataset):
 For each user $u$, the final observed item $g_u$ is held out and ranked within an evaluation candidate set $C_u$ that contains $g_u$ and items not observed in the training history. The candidate set is part of the protocol: ranking against every item and ranking against a sampled subset generally produce different values. The hit rate at cutoff $\ell$ is
 
 $$
-\mathrm{Hit}@\ell = \frac{1}{|\mathcal{U}|}\sum_{u\in\mathcal{U}}\mathbf{1}\{\mathrm{rank}_u(g_u)\leq\ell\}.
+\mathrm{Hit}@\ell = \frac{1}{|\mathcal{U}|}\sum_{u\in\mathcal{U}}\mathbf{1}\\{\mathrm{rank}_u(g_u)\leq\ell\\}.
 $$
 
 It records whether the held-out item appears among the first $\ell$ candidates, then averages over users. The corresponding per-user AUC is the fraction of other candidates scored below the held-out item:
 
 $$
-\mathrm{AUC}=\frac{1}{|\mathcal{U}|}\sum_{u\in\mathcal{U}}\frac{1}{|C_u|-1}\sum_{j\in C_u\setminus\{g_u\}}\mathbf{1}\{\hat y_{u g_u}>\hat y_{uj}\}.
+\mathrm{AUC}=\frac{1}{|\mathcal{U}|}\sum_{u\in\mathcal{U}}\frac{1}{|C_u|-1}\sum_{j\in C_u\setminus\\{g_u\\}}\mathbf{1}\\{\hat y_{u g_u}\gt \hat y_{uj}\\}.
 $$
 
 The formula assigns no credit to ties; a protocol that awards half credit must say so explicitly. Hit rate and AUC answer different questions, and neither corrects for the fact that a held-out click reflects both exposure and preference.
@@ -1326,7 +1326,7 @@ train_ranking(net, train_iter, test_iter, loss, optimizer, None, num_users,
    the user. Report its hit rate and AUC next to those of NeuMF. How much of
    NeuMF's AUC above 0.5 does popularity alone account for?
 1. Show that the GMF branch alone, with readout $\mathbf h$, computes
-   $\mathbf p_u^\top\mathrm{diag}(\mathbf h)\,\mathbf q_i$ and therefore
+   $\mathbf p_u^\top\mathrm{diag}(\mathbf h)\\,\mathbf q_i$ and therefore
    represents exactly the scores of a dot-product model with $k$ factors.
    Then show that if the MLP branch has no activation functions, its
    contribution to the score has the form $f(u)+g(i)$, and that $f(u)$
@@ -1362,16 +1362,16 @@ Caser (Tang & Wang, 2018) represents the last $L$ items as a matrix and applies 
 Let $S^u=(S_1^u,\ldots,S_{|S^u|}^u)$ be user $u$'s interactions in chronological order. To score the item at time $t$, Caser embeds the preceding $L$ items as the rows of
 
 $$
-\mathbf{E}^{(u, t)} = \begin{bmatrix} \mathbf{q}_{S_{t-L}^u} \\ \vdots \\ \mathbf{q}_{S_{t-2}^u} \\ \mathbf{q}_{S_{t-1}^u} \end{bmatrix},
+\mathbf{E}^{(u, t)} = \begin{bmatrix} \mathbf{q}_{S_{t-L}^u} \\\\ \vdots \\\\ \mathbf{q}_{S_{t-2}^u} \\\\ \mathbf{q}_{S_{t-1}^u} \end{bmatrix},
 $$
 
 where $\mathbf{Q}\in\mathbb{R}^{n\times k}$ is the item-embedding matrix and $\mathbf{q}_i$ is its $i$th row. Thus $\mathbf{E}^{(u,t)}\in\mathbb{R}^{L\times k}$ has time along its rows and embedding coordinates along its columns. The image analogy is useful only for specifying the filter shapes; neither axis is spatial.
 
-For horizontal filter $j$, choose a height $h_j\in\{1,\ldots,L\}$ and weights $\mathbf{F}^j\in\mathbb{R}^{h_j\times k}$. The filter scores each consecutive block of $h_j$ items, and max pooling retains its strongest response:
+For horizontal filter $j$, choose a height $h_j\in\\{1,\ldots,L\\}$ and weights $\mathbf{F}^j\in\mathbb{R}^{h_j\times k}$. The filter scores each consecutive block of $h_j$ items, and max pooling retains its strongest response:
 
 $$
 \begin{aligned}
-c_{j,s} &= \rho\!\left(\langle\mathbf{F}^j,\mathbf{E}^{(u,t)}_{s:s+h_j-1,:}\rangle+a_j\right),\\
+c_{j,s} &= \rho\\!\left(\langle\mathbf{F}^j,\mathbf{E}^{(u,t)}_{s:s+h_j-1,:}\rangle+a_j\right),\\
 o_j &= \max_s c_{j,s}, \qquad j=1,\ldots,d,
 \end{aligned}
 $$
@@ -1639,7 +1639,7 @@ d2l.train_ranking(net, train_iter, test_iter, loss, trainer,
    and AUC of the full model and of the two ablations. Is the difference
    between them larger than the change you observe when you retrain the full
    model with a different random seed?
-1. Train Caser with $L\in\{1, 3, 5, 10\}$. With $L=1$ the window holds only
+1. Train Caser with $L\in\\{1, 3, 5, 10\\}$. With $L=1$ the window holds only
    the previous item, so the model is a first-order Markov model plus a user
    embedding. Report the hit rate, the AUC, and the number of training
    windows `len(train_seq_data)` for each $L$, and explain why a change in
@@ -1649,11 +1649,11 @@ d2l.train_ranking(net, train_iter, test_iter, loss, trainer,
 
 ## Feature-Rich Recommender Systems <a id="feature-rich-recommender-systems" name="feature-rich-recommender-systems"></a>
 
-In click-through-rate (CTR) prediction, one example is an impression: an item was displayed to a user in a particular context. Its input $\mathbf{x}$ contains user, item, and context features, and its label $y\in\{0,1\}$ records whether the impression produced a click. A model outputs a logit $s(\mathbf{x})$ or probability $\hat p(\mathbf{x})=\sigma(s(\mathbf{x}))$ and is commonly trained with binary log loss. Unlike interaction-only collaborative filtering, this formulation can use item attributes, device type, time, and other features that may support predictions when a user--item history is sparse (McMahan et al., 2013).
+In click-through-rate (CTR) prediction, one example is an impression: an item was displayed to a user in a particular context. Its input $\mathbf{x}$ contains user, item, and context features, and its label $y\in\\{0,1\\}$ records whether the impression produced a click. A model outputs a logit $s(\mathbf{x})$ or probability $\hat p(\mathbf{x})=\sigma(s(\mathbf{x}))$ and is commonly trained with binary log loss. Unlike interaction-only collaborative filtering, this formulation can use item attributes, device type, time, and other features that may support predictions when a user--item history is sparse (McMahan et al., 2013).
 
 For a collection of impressions, the empirical click-through rate is
 
-$$ \textrm{CTR} = \frac{\#\textrm{Clicks}} {\#\textrm{Impressions}} \times 100 \% .$$
+$$ \textrm{CTR} = \frac{\\#\textrm{Clicks}} {\\#\textrm{Impressions}} \times 100 \\% .$$
 
 This aggregate rate is not itself a measure of model quality: it also changes with the population, candidate-selection policy, and display position. The prediction task is to estimate a conditional probability for each impression. Evaluation should therefore use a proper scoring rule such as held-out log loss, and any train/test split should respect the time or policy shift the model is expected to face.
 
@@ -1813,7 +1813,7 @@ $$
  \end{aligned}
 $$
 
-The two inner sums can be accumulated in one pass. The cost is therefore $O(kd)$ for a dense vector and $O(k\,\mathrm{nnz}(\mathbf{x}))$ when only nonzero entries are visited.
+The two inner sums can be accumulated in one pass. The cost is therefore $O(kd)$ for a dense vector and $O(k\\,\mathrm{nnz}(\mathbf{x}))$ when only nonzero entries are visited.
 
 To learn the FM model, we can use the MSE loss for regression task, the cross-entropy loss for classification tasks, and the BPR loss for ranking task. Standard optimizers such as stochastic gradient descent and Adam are viable for optimization.
 
@@ -1903,7 +1903,7 @@ d2l.train_ch13(net, train_iter, test_iter, loss, optimizer, num_epochs, devices)
 ### Summary <a id="summary-9" name="summary-9"></a>
 
 * A second-order FM parameterizes every pair coefficient as an inner product of feature vectors, sharing parameters across sparse feature pairs.
-* Its pairwise score costs $O(k\,\mathrm{nnz}(\mathbf{x}))$ using the square-of-sum identity.
+* Its pairwise score costs $O(k\\,\mathrm{nnz}(\mathbf{x}))$ using the square-of-sum identity.
 
 ### Exercises <a id="exercises-9" name="exercises-9"></a>
 
@@ -1916,11 +1916,11 @@ d2l.train_ch13(net, train_iter, test_iter, loss, optimizer, num_epochs, devices)
    different fields.
 1. Show that the derivative of the pairwise term with respect to $v_{i,l}$ is
    $x_i\sum_j v_{j,l}x_j-v_{i,l}x_i^2$. Explain how the sums computed in the
-   forward pass give the gradient for all $k\,\mathrm{nnz}(\mathbf x)$ active
-   embedding coordinates in $O(k\,\mathrm{nnz}(\mathbf x))$ time.
+   forward pass give the gradient for all $k\\,\mathrm{nnz}(\mathbf x)$ active
+   embedding coordinates in $O(k\\,\mathrm{nnz}(\mathbf x))$ time.
 1. `train_ch13` reports accuracy only. Record the training and test log loss
    after every epoch and find the epoch at which the test log loss is lowest.
-   Then train with $k\in\{2, 8, 20\}$ and a model without the pairwise term,
+   Then train with $k\in\\{2, 8, 20\\}$ and a model without the pairwise term,
    which is logistic regression on the same features, and report the lowest
    test log loss of each. How much does the pairwise term improve on logistic
    regression on this dataset?
@@ -1932,10 +1932,10 @@ d2l.train_ch13(net, train_iter, test_iter, loss, optimizer, num_epochs, devices)
 1. Show that no second-order FM, for any $k$, represents the three-way
    interaction $x_1x_2x_3$ of three binary features exactly on all eight
    inputs. A third-order term
-   $\sum_{i<j<l}\sum_{f=1}^k v_{i,f}v_{j,f}v_{l,f}\,x_ix_jx_l$ fixes this.
+   $\sum_{i\lt j\lt l}\sum_{f=1}^k v_{i,f}v_{j,f}v_{l,f}\\,x_ix_jx_l$ fixes this.
    Using the identity $e_3=(p_1^3-3p_1p_2+2p_3)/6$ for the third elementary
    symmetric polynomial of numbers $a_1,\ldots,a_d$, where
-   $p_m=\sum_i a_i^m$, compute this term in $O(k\,\mathrm{nnz}(\mathbf x))$
+   $p_m=\sum_i a_i^m$, compute this term in $O(k\\,\mathrm{nnz}(\mathbf x))$
    time.
 
 [Discussions](https://d2l.discourse.group/t/406)
@@ -1953,7 +1953,7 @@ Suppose an example contains one categorical value from each of $f$ fields. A sha
 $$\mathbf{z}^{(0)}=[\mathbf{e}_1;\mathbf{e}_2;\cdots;\mathbf{e}_f]\in\mathbb{R}^{fk}.$$
 
 $$
-\mathbf{z}^{(\ell)}=\alpha_\ell\!\left(\mathbf{W}^{(\ell)}\mathbf{z}^{(\ell-1)}+\mathbf{b}^{(\ell)}\right), \qquad \ell=1,\ldots,L.
+\mathbf{z}^{(\ell)}=\alpha_\ell\\!\left(\mathbf{W}^{(\ell)}\mathbf{z}^{(\ell-1)}+\mathbf{b}^{(\ell)}\right), \qquad \ell=1,\ldots,L.
 $$
 
 Let $s_{\mathrm{FM}}$ be the FM logit and $s_{\mathrm{DNN}}=\mathbf{a}^\top\mathbf{z}^{(L)}+b$ the deep-branch logit. Their sum determines the click probability:
@@ -2062,8 +2062,8 @@ On this particular split and optimization setting, the plotted DeepFM run reache
 ### Exercises <a id="exercises-10" name="exercises-10"></a>
 
 1. Write the FM pairwise term
-   $\sum_{a<b}\langle\mathbf e_a,\mathbf e_b\rangle$ as a quadratic form
-   $\mathbf z^{(0)\top}\mathbf A\,\mathbf z^{(0)}$ in the concatenated
+   $\sum_{a\lt b}\langle\mathbf e_a,\mathbf e_b\rangle$ as a quadratic form
+   $\mathbf z^{(0)\top}\mathbf A\\,\mathbf z^{(0)}$ in the concatenated
    embeddings and give $\mathbf A$. A ReLU MLP computes a piecewise linear
    function of $\mathbf z^{(0)}$. Show that the largest error of any such
    function as an approximation of the pairwise term on the ball of radius

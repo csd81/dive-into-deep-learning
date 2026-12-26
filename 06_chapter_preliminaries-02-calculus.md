@@ -77,7 +77,7 @@ Given $y = f(x)$, we write $f'(x) = y' = \frac{dy}{dx} = \frac{df}{dx} = \frac{d
 
 $$
 \frac{d}{dx} C = 0, \quad \frac{d}{dx} x^n = n x^{n-1}, \quad
-\frac{d}{dx} e^x = e^x, \quad \frac{d}{dx} \log x = \frac{1}{x} \quad (x > 0),
+\frac{d}{dx} e^x = e^x, \quad \frac{d}{dx} \log x = \frac{1}{x} \quad (x \gt  0),
 $$
 
 and combinations of differentiable functions $f, g$ obey
@@ -101,13 +101,13 @@ $$
 
 Multiplying $\frac{f(x+h) - f(x)}{h} \approx f'(x)$ by $h$ gives the *first-order linear approximation*
 
-$$f(x + h) \approx f(x) + f'(x)\, h.$$
+$$f(x + h) \approx f(x) + f'(x)\\, h.$$
 
 <p align="right">(1.4.2)</p>
 
 <a id="eq_calculus-linear-1d" name="eq_calculus-linear-1d"></a>
 
-Because $L'(1) = 2 > 0$, decreasing $w$ lowers the loss. Stepping opposite the derivative via $w \leftarrow w - \eta L'(w)$ with step size $\eta = 0.1$ moves $w$ from $1$ to $1 - 0.1(2) = 0.8$ and drops $L$ from $1$ to $L(0.8) = 0.72$, close to the tangent prediction $1 + 2(-0.2) = 0.60$ (the $0.12$ gap is the neglected quadratic curvature $3h^2$). At any smooth local minimum, the tangent must be horizontal ($f'(x) = 0$); setting $L'(w) = 6w - 4 = 0$ gives the unique global minimizer $w^* = 2/3$, the sample mean of the three labels $1, 1, 0$.
+Because $L'(1) = 2 \gt  0$, decreasing $w$ lowers the loss. Stepping opposite the derivative via $w \leftarrow w - \eta L'(w)$ with step size $\eta = 0.1$ moves $w$ from $1$ to $1 - 0.1(2) = 0.8$ and drops $L$ from $1$ to $L(0.8) = 0.72$, close to the tangent prediction $1 + 2(-0.2) = 0.60$ (the $0.12$ gap is the neglected quadratic curvature $3h^2$). At any smooth local minimum, the tangent must be horizontal ($f'(x) = 0$); setting $L'(w) = 6w - 4 = 0$ gives the unique global minimizer $w^\ast = 2/3$, the sample mean of the three labels $1, 1, 0$.
 
 <a id="calculus-visualization-utilities-5" name="calculus-visualization-utilities-5"></a>
 
@@ -137,7 +137,7 @@ At $(w_1, w_2) = (1, 0)$, holding $w_2 = 0$ fixed gives $L(w_1, 0) = 3w_1^2 - 4w
 
 In matrix--vector form ([Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra)), writing each example as a row $(1, \textrm{input}_i)$ of $\mathbf{X}$ gives
 
-$$\mathbf{X} = \begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \end{bmatrix}, \quad \mathbf{y} = \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}, \quad L(\mathbf{w}) = \|\mathbf{X}\mathbf{w} - \mathbf{y}\|^2.$$
+$$\mathbf{X} = \begin{bmatrix} 1 & 0 \\\\ 1 & 1 \\\\ 1 & 2 \end{bmatrix}, \quad \mathbf{y} = \begin{bmatrix} 1 \\\\ 1 \\\\ 0 \end{bmatrix}, \quad L(\mathbf{w}) = \\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2.$$
 
 We can check these partial derivatives numerically by defining `line_loss(w)` and a finite-difference helper `numerical_gradient(f, w, h=1e-6)` that perturbs one coordinate of `w` at a time by $h = 10^{-6}$ in `float64`:
 
@@ -205,7 +205,7 @@ d2l.plot(h, [quotient_error(loss, 1, 2, h), quotient_error(loss, 1, 2, h32),
          figsize=(5, 3.5))
 ```
 
-Balancing $3h \approx \epsilon / h$ puts the optimal step at $h^* \approx \sqrt{\epsilon / 3}$, losing half the format's digits (best error $\sim 10^{-8}$ at $h \approx 10^{-8}$ in `float64`, and $\sim 10^{-4}$ at $h \approx 10^{-4}$ in `float32`). Analytical differentiation via the chain rule avoids both the $O(n)$ cost and the $\sqrt{\epsilon}$ precision loss, leaving `float64` finite differences for unit-test gradient checking.
+Balancing $3h \approx \epsilon / h$ puts the optimal step at $h^\ast \approx \sqrt{\epsilon / 3}$, losing half the format's digits (best error $\sim 10^{-8}$ at $h \approx 10^{-8}$ in `float64`, and $\sim 10^{-4}$ at $h \approx 10^{-4}$ in `float32`). Analytical differentiation via the chain rule avoids both the $O(n)$ cost and the $\sqrt{\epsilon}$ precision loss, leaving `float64` finite differences for unit-test gradient checking.
 
 #### The Gradient and Steepest Descent <a id="the-gradient-and-steepest-descent" name="the-gradient-and-steepest-descent"></a>
 
@@ -217,13 +217,13 @@ $$f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x})^\top \
 
 <a id="eq_calculus-linear" name="eq_calculus-linear"></a>
 
-For a step $\mathbf{h} = t\mathbf{d}$ of length $t > 0$ along unit vector $\mathbf{d}$ ($\|\mathbf{d}\|_2 = 1$), [Eq. 1.3.4](06_chapter_preliminaries-01-data-manipulation.md#eq_dot_cos) gives $f(\mathbf{x} + t\mathbf{d}) - f(\mathbf{x}) \approx t\,\|\nabla f(\mathbf{x})\|\cos\theta$. Thus $\nabla f(\mathbf{x})$ points in the direction of *steepest ascent* ($\theta = 0^\circ$), $-\nabla f(\mathbf{x})$ points in the direction of *steepest descent* ($\theta = 180^\circ$), and $\nabla f(\mathbf{x})$ is perpendicular to the level set passing through $\mathbf{x}$ ($\theta = 90^\circ$) ([Figure: Level sets of the loss $L(w_1, w_2)$ of the line model](#fig_calc_gradient_field)).
+For a step $\mathbf{h} = t\mathbf{d}$ of length $t \gt  0$ along unit vector $\mathbf{d}$ ($\\|\mathbf{d}\\|_2 = 1$), [Eq. 1.3.4](06_chapter_preliminaries-01-data-manipulation.md#eq_dot_cos) gives $f(\mathbf{x} + t\mathbf{d}) - f(\mathbf{x}) \approx t\\,\\|\nabla f(\mathbf{x})\\|\cos\theta$. Thus $\nabla f(\mathbf{x})$ points in the direction of *steepest ascent* ($\theta = 0^\circ$), $-\nabla f(\mathbf{x})$ points in the direction of *steepest descent* ($\theta = 180^\circ$), and $\nabla f(\mathbf{x})$ is perpendicular to the level set passing through $\mathbf{x}$ ($\theta = 90^\circ$) ([Figure: Level sets of the loss $L(w_1, w_2)$ of the line model](#fig_calc_gradient_field)).
 
 ![Level sets of the loss $L(w_1, w_2)$ of the line model. The gradients (red) are perpendicular to the level set through their base points and point uphill. From $\mathbf{w} = (1, 0)$ (black dot), gradient descent with $\eta = 0.1$ (orange) starts along $-\nabla L$, which does not point at the minimum, and zigzags toward it.](img/calculus-gradient-field.svg)
 
 <a id="fig_calc_gradient_field" name="fig_calc_gradient_field"></a>
 
-This motivates *gradient descent*, $\mathbf{w} \leftarrow \mathbf{w} - \eta \nabla L(\mathbf{w})$: from $\mathbf{w} = (1, 0)$ with learning rate $\eta = 0.1$, one step moves to $(1, 0) - 0.1(2, 4) = (0.8, -0.4)$, cutting the loss from $1.0$ to $0.4$. Why does steepest descent zigzag across the valley in [Figure: Level sets of the loss $L(w_1, w_2)$ of the line model](#fig_calc_gradient_field) instead of pointing straight at the global minimum $\mathbf{w}^* = (7/6, -1/2)$? Because "steepest" is measured per unit of Euclidean step length $\|\mathbf{h}\|_2$, which depends on the units of each coordinate: stretching one feature axis flattens its contours and tilts $-\nabla L$ away from the minimum, which is why standardizing features ([Section 1.2](06_chapter_preliminaries-01-data-manipulation.md#sec_pandas)) and preconditioning curvature ([Chapter 9](15_chapter_optimization.md#chap_optimization)) matter so much in practice.
+This motivates *gradient descent*, $\mathbf{w} \leftarrow \mathbf{w} - \eta \nabla L(\mathbf{w})$: from $\mathbf{w} = (1, 0)$ with learning rate $\eta = 0.1$, one step moves to $(1, 0) - 0.1(2, 4) = (0.8, -0.4)$, cutting the loss from $1.0$ to $0.4$. Why does steepest descent zigzag across the valley in [Figure: Level sets of the loss $L(w_1, w_2)$ of the line model](#fig_calc_gradient_field) instead of pointing straight at the global minimum $\mathbf{w}^\ast = (7/6, -1/2)$? Because "steepest" is measured per unit of Euclidean step length $\\|\mathbf{h}\\|_2$, which depends on the units of each coordinate: stretching one feature axis flattens its contours and tilts $-\nabla L$ away from the minimum, which is why standardizing features ([Section 1.2](06_chapter_preliminaries-01-data-manipulation.md#sec_pandas)) and preconditioning curvature ([Chapter 9](15_chapter_optimization.md#chap_optimization)) matter so much in practice.
 
 #### Matrix Calculus Identities <a id="matrix-calculus-identities" name="matrix-calculus-identities"></a>
 
@@ -231,13 +231,13 @@ Three vector gradient identities ([Section 34.4](31_chapter_mdl-calculus-03-matr
 
 $$
 \begin{aligned}
-\nabla_{\mathbf{x}}\, (\mathbf{a}^\top \mathbf{x}) &= \mathbf{a}, \qquad
-\nabla_{\mathbf{x}}\, (\mathbf{x}^\top \mathbf{A} \mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top)\mathbf{x}, \\
-\nabla_{\mathbf{x}} \|\mathbf{x}\|^2 &= 2\mathbf{x}.
+\nabla_{\mathbf{x}}\\, (\mathbf{a}^\top \mathbf{x}) &= \mathbf{a}, \qquad
+\nabla_{\mathbf{x}}\\, (\mathbf{x}^\top \mathbf{A} \mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top)\mathbf{x}, \\
+\nabla_{\mathbf{x}} \\|\mathbf{x}\\|^2 &= 2\mathbf{x}.
 \end{aligned}
 $$
 
-Expanding $L(\mathbf{w}) = \|\mathbf{X}\mathbf{w} - \mathbf{y}\|^2 = \mathbf{w}^\top(\mathbf{X}^\top\mathbf{X})\mathbf{w} - 2(\mathbf{X}^\top\mathbf{y})^\top\mathbf{w} + \mathbf{y}^\top\mathbf{y}$ and applying these rules gives
+Expanding $L(\mathbf{w}) = \\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2 = \mathbf{w}^\top(\mathbf{X}^\top\mathbf{X})\mathbf{w} - 2(\mathbf{X}^\top\mathbf{y})^\top\mathbf{w} + \mathbf{y}^\top\mathbf{y}$ and applying these rules gives
 
 $$\nabla L(\mathbf{w}) = 2\mathbf{X}^\top \mathbf{X} \mathbf{w} - 2\mathbf{X}^\top \mathbf{y} = 2\mathbf{X}^\top (\mathbf{X}\mathbf{w} - \mathbf{y}).$$
 
@@ -245,7 +245,7 @@ $$\nabla L(\mathbf{w}) = 2\mathbf{X}^\top \mathbf{X} \mathbf{w} - 2\mathbf{X}^\t
 
 <a id="eq_calculus-line-grad" name="eq_calculus-line-grad"></a>
 
-In words, each component of the gradient is twice the dot product of the corresponding feature column of $\mathbf{X}$ with the residual vector $\mathbf{r} = \mathbf{X}\mathbf{w} - \mathbf{y}$; at the optimum $\nabla L(\mathbf{w}^*) = \mathbf{0}$, the prediction errors are orthogonal to every feature.
+In words, each component of the gradient is twice the dot product of the corresponding feature column of $\mathbf{X}$ with the residual vector $\mathbf{r} = \mathbf{X}\mathbf{w} - \mathbf{y}$; at the optimum $\nabla L(\mathbf{w}^\ast) = \mathbf{0}$, the prediction errors are orthogonal to every feature.
 
 ### The Chain Rule <a id="subsec_calculus-chain-rule" name="subsec_calculus-chain-rule"></a>
 
@@ -263,7 +263,7 @@ A small case is worth working by hand. Let $z = u^2 + v$ with $u = x_1 x_2$ and 
 
 <a id="fig_calc_chain_paths" name="fig_calc_chain_paths"></a>
 
-Decomposing our line loss $L(\mathbf{w}) = \|\mathbf{X}\mathbf{w} - \mathbf{y}\|^2$ into two stages, namely (1) inner residuals $\mathbf{r} = \mathbf{X}\mathbf{w} - \mathbf{y}$ with Jacobian $\mathbf{J} = \mathbf{X}$ and (2) outer squared norm $L = \|\mathbf{r}\|^2$ with gradient $\nabla_{\mathbf{r}} L = 2\mathbf{r}$, the multivariate chain rule recovers $\nabla_{\mathbf{w}} L = \mathbf{X}^\top(2\mathbf{r})$ in two passes:
+Decomposing our line loss $L(\mathbf{w}) = \\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2$ into two stages, namely (1) inner residuals $\mathbf{r} = \mathbf{X}\mathbf{w} - \mathbf{y}$ with Jacobian $\mathbf{J} = \mathbf{X}$ and (2) outer squared norm $L = \\|\mathbf{r}\\|^2$ with gradient $\nabla_{\mathbf{r}} L = 2\mathbf{r}$, the multivariate chain rule recovers $\nabla_{\mathbf{w}} L = \mathbf{X}^\top(2\mathbf{r})$ in two passes:
 
 <a id="calculus-functions-of-many-variables" name="calculus-functions-of-many-variables"></a>
 
@@ -281,21 +281,21 @@ The derivative $f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$ gives the slope 
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
-1. **Differentiating $x^x$ when both base and exponent vary.** For $x > 0$, consider the function $f(x) = x^x$, in which $x$ appears in both the base and the exponent.
+1. **Differentiating $x^x$ when both base and exponent vary.** For $x \gt  0$, consider the function $f(x) = x^x$, in which $x$ appears in both the base and the exponent.
     1. Explain why applying the power rule alone (treating the exponent as constant to get $x \cdot x^{x-1} = x^x$) and applying the exponential rule alone (treating the base as constant to get $x^x \log x$) are both incorrect.
     1. Rewrite $x^x = e^{x \log x}$ and apply the chain rule and product rule to find $f'(x)$. Notice that the true derivative is the *sum* of the two naive answers from Part 1; explain why this happens using the two-variable chain rule applied to $g(u, v) = u^v$ along $u = x, v = x$.
 
 1. **Why squared error yields the mean and absolute error yields the median.** Suppose a single-parameter model predicts the constant value $w \in \mathbb{R}$ for $n$ training examples with scalar labels $y_1, \ldots, y_n$.
-    1. Differentiate the sum of squared errors $L_2(w) = \sum_{i=1}^n (w - y_i)^2$ with respect to $w$, set the derivative to zero, and prove that the unique minimizer is the sample *mean* $w^* = \frac{1}{n}\sum_{i=1}^n y_i$.
-    1. Now consider the sum of absolute errors $L_1(w) = \sum_{i=1}^n |w - y_i|$. Show that at any point $w$ not equal to one of the labels $y_i$, the derivative $L_1'(w)$ equals the number of labels strictly less than $w$ minus the number of labels strictly greater than $w$. At which values of $w$ does $L_1'(w)$ fail to exist? Conclude that $L_1(w)$ is minimized by any sample *median* of $\{y_1, \ldots, y_n\}$.
-    1. For the four labels $\{1, 1, 0, 10\}$, compute the $L_2$ minimizer (mean) and the $L_1$ minimizer (median). What happens to each minimizer if the outlier label $10$ is corrupted to $100$?
+    1. Differentiate the sum of squared errors $L_2(w) = \sum_{i=1}^n (w - y_i)^2$ with respect to $w$, set the derivative to zero, and prove that the unique minimizer is the sample *mean* $w^\ast = \frac{1}{n}\sum_{i=1}^n y_i$.
+    1. Now consider the sum of absolute errors $L_1(w) = \sum_{i=1}^n |w - y_i|$. Show that at any point $w$ not equal to one of the labels $y_i$, the derivative $L_1'(w)$ equals the number of labels strictly less than $w$ minus the number of labels strictly greater than $w$. At which values of $w$ does $L_1'(w)$ fail to exist? Conclude that $L_1(w)$ is minimized by any sample *median* of $\\{y_1, \ldots, y_n\\}$.
+    1. For the four labels $\\{1, 1, 0, 10\\}$, compute the $L_2$ minimizer (mean) and the $L_1$ minimizer (median). What happens to each minimizer if the outlier label $10$ is corrupted to $100$?
 
-1. **Gradient of the Euclidean norm.** Compute the gradient $\nabla_{\mathbf{x}} f(\mathbf{x})$ of the unsquared Euclidean norm $f(\mathbf{x}) = \|\mathbf{x}\|_2 = \sqrt{\sum_{i=1}^n x_i^2}$ for any nonzero vector $\mathbf{x} \neq \mathbf{0}$, and verify that $\|\nabla_{\mathbf{x}} f(\mathbf{x})\|_2 = 1$ everywhere it exists. What happens to the gradient at the origin $\mathbf{x} = \mathbf{0}$, and why?
+1. **Gradient of the Euclidean norm.** Compute the gradient $\nabla_{\mathbf{x}} f(\mathbf{x})$ of the unsquared Euclidean norm $f(\mathbf{x}) = \\|\mathbf{x}\\|_2 = \sqrt{\sum_{i=1}^n x_i^2}$ for any nonzero vector $\mathbf{x} \neq \mathbf{0}$, and verify that $\\|\nabla_{\mathbf{x}} f(\mathbf{x})\\|_2 = 1$ everywhere it exists. What happens to the gradient at the origin $\mathbf{x} = \mathbf{0}$, and why?
 
-1. **Step-size stability of gradient descent.** Consider minimizing the isotropic quadratic bowl $f(\mathbf{x}) = \|\mathbf{x}\|_2^2$ via the gradient descent update $\mathbf{x}_{k+1} = \mathbf{x}_k - \eta \nabla f(\mathbf{x}_k)$ with learning rate $\eta > 0$.
+1. **Step-size stability of gradient descent.** Consider minimizing the isotropic quadratic bowl $f(\mathbf{x}) = \\|\mathbf{x}\\|_2^2$ via the gradient descent update $\mathbf{x}_{k+1} = \mathbf{x}_k - \eta \nabla f(\mathbf{x}_k)$ with learning rate $\eta \gt  0$.
     1. Starting from $\mathbf{x}_0 = (1, 1)^\top$, compute $\mathbf{x}_1$ and the new objective value $f(\mathbf{x}_1)$ after a single step for three choices of learning rate: $\eta = 0.1$, $\eta = 1.0$, and $\eta = 2.0$.
-    1. Write $\mathbf{x}_{k+1}$ in closed form in terms of $\mathbf{x}_k$ and $\eta$. For what range of learning rates $\eta > 0$ does a gradient descent step strictly decrease $f(\mathbf{x})$ from any nonzero starting point $\mathbf{x}_k \neq \mathbf{0}$? Which special value of $\eta$ jumps directly to the global minimum $\mathbf{x}^* = \mathbf{0}$ in a single step, and what happens when $\eta > 1$?
-    1. Characterize the stationary points $\mathbf{x}$ at which a gradient descent step leaves the parameter vector unchanged ($\mathbf{x}_{k+1} = \mathbf{x}_k$), both for $f(\mathbf{x}) = \|\mathbf{x}\|_2^2$ and for a general differentiable objective $f$.
+    1. Write $\mathbf{x}_{k+1}$ in closed form in terms of $\mathbf{x}_k$ and $\eta$. For what range of learning rates $\eta \gt  0$ does a gradient descent step strictly decrease $f(\mathbf{x})$ from any nonzero starting point $\mathbf{x}_k \neq \mathbf{0}$? Which special value of $\eta$ jumps directly to the global minimum $\mathbf{x}^\ast = \mathbf{0}$ in a single step, and what happens when $\eta \gt  1$?
+    1. Characterize the stationary points $\mathbf{x}$ at which a gradient descent step leaves the parameter vector unchanged ($\mathbf{x}_{k+1} = \mathbf{x}_k$), both for $f(\mathbf{x}) = \\|\mathbf{x}\\|_2^2$ and for a general differentiable objective $f$.
 
 1. [code] **Central differences versus forward differences.** ● The one-sided *forward difference* $\frac{f(x+h) - f(x)}{h}$ analyzed in this section has truncation error $O(h)$. The symmetric *central difference*
 
@@ -303,12 +303,12 @@ The derivative $f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$ gives the slope 
 
    evaluates $f$ at $x+h$ and $x-h$ so that the $O(h)$ quadratic terms cancel out. Write a central-difference version of `quotient_error` and evaluate it across our logarithmic grid of $h$ values in `float64`:
     1. For the quadratic loss $L(w) = 3w^2 - 4w + 2$ at $w = 1$, plot the forward-difference and central-difference error curves on the same log--log axes. Why does the central-difference error drop straight to machine epsilon ($\sim 10^{-16}$) even at large $h = 10^{-1}$ on a quadratic function?
-    1. Now repeat the comparison on a non-quadratic function, $f(x) = e^x$ at $x = 0$ (where $f'(0) = 1$). Compare the slope of the large-$h$ truncation branch of the central-difference curve against the slope-$1$ forward-difference branch, identify the optimal step size $h^*$ and minimum achievable error for each method, and explain both using the Taylor expansion $e^{\pm h} = 1 \pm h + \frac{h^2}{2} \pm \frac{h^3}{6} + \cdots$.
+    1. Now repeat the comparison on a non-quadratic function, $f(x) = e^x$ at $x = 0$ (where $f'(0) = 1$). Compare the slope of the large-$h$ truncation branch of the central-difference curve against the slope-$1$ forward-difference branch, identify the optimal step size $h^\ast$ and minimum achievable error for each method, and explain both using the Taylor expansion $e^{\pm h} = 1 \pm h + \frac{h^2}{2} \pm \frac{h^3}{6} + \cdots$.
 
 1. [code] **Gradient checking in `float64` versus `float32`.** ● Although finite differences are far too slow for training, central finite differences are the gold standard for unit-testing hand-derived or custom-kernel gradients.
     1. Write a function `central_gradient(f, x, h=1e-5)` that estimates $\nabla f(\mathbf{x})$ for $f: \mathbb{R}^n \to \mathbb{R}$ via central differences. Use it in `float64` to test the quadratic-form gradient identity $\nabla_{\mathbf{x}}(\mathbf{x}^\top \mathbf{A} \mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top)\mathbf{x}$ on a random *non-symmetric* $5 \times 5$ matrix $\mathbf{A}$ at a random vector $\mathbf{x} \in \mathbb{R}^5$, and report the maximum relative error across the five coordinates.
     1. Now run the same check against the *buggy* formula $2\mathbf{A}\mathbf{x}$ (a common mistake made when forgetting that $\mathbf{A}$ is not symmetric). How large is the relative error now?
-    1. Finally, repeat the check of the correct formula $(\mathbf{A} + \mathbf{A}^\top)\mathbf{x}$ in 32-bit `float32` using framework tensors across $h \in \{10^{-1}, 10^{-2}, \ldots, 10^{-6}\}$. Which $h$ achieves the smallest relative error in `float32`, why does it differ from the forward-difference optimum $h^* \approx 10^{-4}$, and what relative-error threshold cleanly separates a correct gradient implementation from a buggy one in `float32`?
+    1. Finally, repeat the check of the correct formula $(\mathbf{A} + \mathbf{A}^\top)\mathbf{x}$ in 32-bit `float32` using framework tensors across $h \in \\{10^{-1}, 10^{-2}, \ldots, 10^{-6}\\}$. Which $h$ achieves the smallest relative error in `float32`, why does it differ from the forward-difference optimum $h^\ast \approx 10^{-4}$, and what relative-error threshold cleanly separates a correct gradient implementation from a buggy one in `float32`?
 
 [Discussions](https://d2l.discourse.group/t/33)
 
@@ -326,7 +326,7 @@ import torch
 
 #### The Forward Pass <a id="the-forward-pass" name="the-forward-pass"></a>
 
-We first set up the line model $L(\mathbf{w}) = \|\mathbf{X}\mathbf{w} - \mathbf{y}\|^2$ at $\mathbf{w} = (1, 0)$ from [Section 1.4](#sec_calculus) using framework tensors, writing only the forward pass:
+We first set up the line model $L(\mathbf{w}) = \\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2$ at $\mathbf{w} = (1, 0)$ from [Section 1.4](#sec_calculus) using framework tensors, writing only the forward pass:
 
 <a id="autograd-a-simple-function-1" name="autograd-a-simple-function-1"></a>
 
@@ -362,7 +362,7 @@ Notice `grad_fn=<SumBackward0>` on `L`, recording the final operation in the com
 
 The recorded trace forms the *computational graph* shown in [Figure: The computational graph of…](#fig_autograd_graph), breaking the loss into four primitive operations: $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w}$, $\mathbf{r} = \hat{\mathbf{y}} - \mathbf{y}$, $\mathbf{s} = \mathbf{r} \odot \mathbf{r}$, and $L = \sum_i s_i$.
 
-![The computational graph of $L = \|\mathbf{X}\mathbf{w} - \mathbf{y}\|^2$ at $\mathbf{w} = (1, 0)$, with one node for $\mathbf{w}$ and for each value computed from it; the constants $\mathbf{X}$ and $\mathbf{y}$ are not drawn, and $\mathbf{r} \odot \mathbf{r}$ is the elementwise square. Each node shows its value (black) and the gradient of $L$ with respect to it (red). The forward pass (blue) runs from left to right; the backward pass (red) starts from $1$ at $L$ and applies the local rule of each operation, from right to left.](img/autograd-comp-graph.svg)
+![The computational graph of $L = \\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2$ at $\mathbf{w} = (1, 0)$, with one node for $\mathbf{w}$ and for each value computed from it; the constants $\mathbf{X}$ and $\mathbf{y}$ are not drawn, and $\mathbf{r} \odot \mathbf{r}$ is the elementwise square. Each node shows its value (black) and the gradient of $L$ with respect to it (red). The forward pass (blue) runs from left to right; the backward pass (red) starts from $1$ at $L$ and applies the local rule of each operation, from right to left.](img/autograd-comp-graph.svg)
 
 <a id="fig_autograd_graph" name="fig_autograd_graph"></a>
 
@@ -661,7 +661,7 @@ To know *how fast* $\hat{p}$ settles—and whether $56/100$ is suspicious—we n
 
 #### Sample Spaces and Events <a id="sample-spaces-and-events" name="sample-spaces-and-events"></a>
 
-The set of all possible outcomes of a random experiment is its *sample space* $\mathcal{S}$ (for one die roll, $\mathcal{S} = \{1, 2, 3, 4, 5, 6\}$). An *event* is any subset $\mathcal{A} \subseteq \mathcal{S}$ (such as "rolling an even number," $\mathcal{A} = \{2, 4, 6\}$, or "at least $5$," $\mathcal{B} = \{5, 6\}$). A *probability* function $P$ assigns a real number to every event $\mathcal{A} \subseteq \mathcal{S}$ subject to Kolmogorov's three axioms (Kolmogorov, 1933):
+The set of all possible outcomes of a random experiment is its *sample space* $\mathcal{S}$ (for one die roll, $\mathcal{S} = \\{1, 2, 3, 4, 5, 6\\}$). An *event* is any subset $\mathcal{A} \subseteq \mathcal{S}$ (such as "rolling an even number," $\mathcal{A} = \\{2, 4, 6\\}$, or "at least $5$," $\mathcal{B} = \\{5, 6\\}$). A *probability* function $P$ assigns a real number to every event $\mathcal{A} \subseteq \mathcal{S}$ subject to Kolmogorov's three axioms (Kolmogorov, 1933):
 
 * **Nonnegativity:** $P(\mathcal{A}) \geq 0$;
 * **Normalization:** $P(\mathcal{S}) = 1$;
@@ -677,7 +677,7 @@ $$P(\mathcal{A} \cup \mathcal{B}) = P(\mathcal{A}) + P(\mathcal{B}) - P(\mathcal
 
 #### Random Variables and Distributions <a id="random-variables-and-distributions" name="random-variables-and-distributions"></a>
 
-A *random variable* $X$ maps outcomes in $\mathcal{S}$ to numerical values (for example, the number of heads in $100$ coin tosses maps $2^{100}$ sequences to $\{0, \ldots, 100\}$). A *discrete* random variable assigns probability mass $P(X = v)$ to each value $v$ (its *distribution* $P(X)$). A *continuous* random variable (such as a person's exact height) is described instead by a *probability density* $p(x)$ ([Figure: A discrete random variable puts probability on individual values…](#fig_prob_density)), where the probability of landing in $[a, b]$ is the area under the density curve, $P(a \leq X \leq b) = \int_a^b p(x)\,dx$ ([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)).
+A *random variable* $X$ maps outcomes in $\mathcal{S}$ to numerical values (for example, the number of heads in $100$ coin tosses maps $2^{100}$ sequences to $\\{0, \ldots, 100\\}$). A *discrete* random variable assigns probability mass $P(X = v)$ to each value $v$ (its *distribution* $P(X)$). A *continuous* random variable (such as a person's exact height) is described instead by a *probability density* $p(x)$ ([Figure: A discrete random variable puts probability on individual values…](#fig_prob_density)), where the probability of landing in $[a, b]$ is the area under the density curve, $P(a \leq X \leq b) = \int_a^b p(x)\\,dx$ ([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)).
 
 ![A discrete random variable puts probability on individual values (left). A continuous random variable has a density, and the probability of an interval is the area under the density (right).](img/probability-density.svg)
 
@@ -714,25 +714,25 @@ Successive coin tosses are independent, whereas rain and umbrellas are not ($0.2
 
 The *expectation* (or *mean*) of a discrete random variable $X$ is its probability-weighted average:
 
-$$\mathbb{E}[X] = \sum_x x \, P(X = x),$$
+$$\mathbb{E}[X] = \sum_x x \\, P(X = x),$$
 
-and for any function $f$, $\mathbb{E}[f(X)] = \sum_x f(x)\,P(X = x)$. For an investment returning $0\times$ with probability $0.5$, $2\times$ with probability $0.4$, and $10\times$ with probability $0.1$, $\mathbb{E}[X] = 0.5(0) + 0.4(2) + 0.1(10) = 1.8$. For a coin-toss indicator $X = \mathbf{1}(\textrm{heads}) \in \{0, 1\}$, $\mathbb{E}[X] = 1\cdot p + 0\cdot(1-p) = p$.
+and for any function $f$, $\mathbb{E}[f(X)] = \sum_x f(x)\\,P(X = x)$. For an investment returning $0\times$ with probability $0.5$, $2\times$ with probability $0.4$, and $10\times$ with probability $0.1$, $\mathbb{E}[X] = 0.5(0) + 0.4(2) + 0.1(10) = 1.8$. For a coin-toss indicator $X = \mathbf{1}(\textrm{heads}) \in \\{0, 1\\}$, $\mathbb{E}[X] = 1\cdot p + 0\cdot(1-p) = p$.
 
-Expectation is always *linear*: $\mathbb{E}[aX + bY] = a\,\mathbb{E}[X] + b\,\mathbb{E}[Y]$ holds whether or not $X$ and $Y$ are independent. Consequently, the sample frequency $\hat{p} = \frac{1}{n}\sum_{i=1}^n X_i$ satisfies $\mathbb{E}[\hat{p}] = \frac{1}{n}\sum_{i=1}^n \mathbb{E}[X_i] = p$, making $\hat{p}$ an *unbiased* estimator of $p$.
+Expectation is always *linear*: $\mathbb{E}[aX + bY] = a\\,\mathbb{E}[X] + b\\,\mathbb{E}[Y]$ holds whether or not $X$ and $Y$ are independent. Consequently, the sample frequency $\hat{p} = \frac{1}{n}\sum_{i=1}^n X_i$ satisfies $\mathbb{E}[\hat{p}] = \frac{1}{n}\sum_{i=1}^n \mathbb{E}[X_i] = p$, making $\hat{p}$ an *unbiased* estimator of $p$.
 
 #### Variance and Sums of Independent Variables <a id="variance-and-sums-of-independent-variables" name="variance-and-sums-of-independent-variables"></a>
 
 To measure spread around $\mu = \mathbb{E}[X]$, the *variance* averages the squared deviations, and the *standard deviation* $\sigma = \sqrt{\textrm{Var}(X)}$ restores the original units:
 
-$$\textrm{Var}(X) = \mathbb{E}\left[(X - \mu)^2\right] = \mathbb{E}[X^2] - \mu^2, \qquad \textrm{Var}(aX + b) = a^2\,\textrm{Var}(X).$$
+$$\textrm{Var}(X) = \mathbb{E}\left[(X - \mu)^2\right] = \mathbb{E}[X^2] - \mu^2, \qquad \textrm{Var}(aX + b) = a^2\\,\textrm{Var}(X).$$
 
-For our investment, $\mathbb{E}[X^2] = 0.5(0) + 0.4(4) + 0.1(100) = 11.6$, so $\textrm{Var}(X) = 11.6 - 1.8^2 = 8.36$ ($\sigma \approx 2.9$). For a single coin-toss indicator $X \in \{0, 1\}$, $X^2 = X$, so $\textrm{Var}(X) = p - p^2 = p(1 - p)$, which reaches its maximum $1/4$ at $p = 0.5$. When estimating variance from $n$ observations around their sample mean as in [Section 1.2](06_chapter_preliminaries-01-data-manipulation.md#sec_pandas), dividing by $n - 1$ (*Bessel's correction*) compensates for the slight downward bias of dividing by $n$.
+For our investment, $\mathbb{E}[X^2] = 0.5(0) + 0.4(4) + 0.1(100) = 11.6$, so $\textrm{Var}(X) = 11.6 - 1.8^2 = 8.36$ ($\sigma \approx 2.9$). For a single coin-toss indicator $X \in \\{0, 1\\}$, $X^2 = X$, so $\textrm{Var}(X) = p - p^2 = p(1 - p)$, which reaches its maximum $1/4$ at $p = 0.5$. When estimating variance from $n$ observations around their sample mean as in [Section 1.2](06_chapter_preliminaries-01-data-manipulation.md#sec_pandas), dividing by $n - 1$ (*Bessel's correction*) compensates for the slight downward bias of dividing by $n$.
 
 For a sum of two random variables, expanding $\mathbb{E}[(X - \mu_X + Y - \mu_Y)^2]$ gives
 
 $$
 \begin{aligned}
-\textrm{Var}(X + Y) &= \textrm{Var}(X) + \textrm{Var}(Y) + 2\,\textrm{Cov}(X, Y), \\
+\textrm{Var}(X + Y) &= \textrm{Var}(X) + \textrm{Var}(Y) + 2\\,\textrm{Cov}(X, Y), \\
 \textrm{Cov}(X, Y) &= \mathbb{E}\left[(X - \mu_X)(Y - \mu_Y)\right],
 \end{aligned}
 $$
@@ -761,7 +761,7 @@ $$\textrm{Var}(\hat{p}) = \frac{p(1-p)}{n}.$$
 
 <a id="eq_prob_var_phat" name="eq_prob_var_phat"></a>
 
-Taking the square root gives the *standard error* of $\hat{p}$: $\sqrt{p(1-p)/n}$, which for a fair coin ($p = 0.5$) is $0.5/\sqrt{n}$ ($0.05$ at $n = 100$; $0.005$ at $n = 10{,}000$). Because of the $1/\sqrt{n}$ rate, halving the error requires $4\times$ the data. More generally, the average of any $n$ independent draws with variance $\sigma^2$ has standard error $\sigma/\sqrt{n}$. Simulating $1000$ repetitions at each $n \in \{10, 100, 1000, 10000\}$ confirms the $0.5/\sqrt{n}$ line of slope $-1/2$:
+Taking the square root gives the *standard error* of $\hat{p}$: $\sqrt{p(1-p)/n}$, which for a fair coin ($p = 0.5$) is $0.5/\sqrt{n}$ ($0.05$ at $n = 100$; $0.005$ at $n = 10{,}000$). Because of the $1/\sqrt{n}$ rate, halving the error requires $4\times$ the data. More generally, the average of any $n$ independent draws with variance $\sigma^2$ has standard error $\sigma/\sqrt{n}$. Simulating $1000$ repetitions at each $n \in \\{10, 100, 1000, 10000\\}$ confirms the $0.5/\sqrt{n}$ line of slope $-1/2$:
 
 <a id="probability-a-simple-example-tossing-coins-6" name="probability-a-simple-example-tossing-coins-6"></a>
 
@@ -790,7 +790,7 @@ def fraction_as_far(heads, n, num_experiments=1000):
 fraction_as_far(56, 100), fraction_as_far(5600, 10000)
 ```
 
-Roughly a quarter of fair 100-toss runs deviate by $6$ or more heads, so $56/100$ is no evidence of bias, whereas zero out of $1000$ fair 10,000-toss runs come anywhere near $5{,}600$. Two general theorems quantify these tail probabilities: *Chebyshev's inequality* ([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)) guarantees $P(|X - \mu| \geq k\sigma) \leq 1/k^2$ for any distribution with finite variance, while the *central limit theorem* ([Section 36.3](33_chapter_mdl-probability-statistics-03-distributions.md#sec_mdl-distributions)) shows that averages of independent draws approach a Gaussian bell curve, landing within $2$ standard errors about $95\%$ of the time. The same arithmetic governs model evaluation: a classifier with true accuracy $0.9$ has standard error $\sqrt{0.9 \cdot 0.1 / 256} \approx 0.019$ on a single $256$-image minibatch (so $\pm 2\%$ swings are ordinary noise), versus $0.003$ across a $10{,}000$-image test set.
+Roughly a quarter of fair 100-toss runs deviate by $6$ or more heads, so $56/100$ is no evidence of bias, whereas zero out of $1000$ fair 10,000-toss runs come anywhere near $5{,}600$. Two general theorems quantify these tail probabilities: *Chebyshev's inequality* ([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)) guarantees $P(|X - \mu| \geq k\sigma) \leq 1/k^2$ for any distribution with finite variance, while the *central limit theorem* ([Section 36.3](33_chapter_mdl-probability-statistics-03-distributions.md#sec_mdl-distributions)) shows that averages of independent draws approach a Gaussian bell curve, landing within $2$ standard errors about $95\\%$ of the time. The same arithmetic governs model evaluation: a classifier with true accuracy $0.9$ has standard error $\sqrt{0.9 \cdot 0.1 / 256} \approx 0.019$ on a single $256$-image minibatch (so $\pm 2\\%$ swings are ordinary noise), versus $0.003$ across a $10{,}000$-image test set.
 
 Notice finally that collecting more data shrinks *epistemic uncertainty* (uncertainty about the model parameter $p$, decaying as $1/\sqrt{n}$), but never reduces *aleatoric uncertainty* (the intrinsic 50/50 randomness of the next coin toss itself, or an inherently ambiguous image) (Der-Kiureghian & Ditlevsen, 2009).
 
@@ -798,7 +798,7 @@ Notice finally that collecting more data shrinks *epistemic uncertainty* (uncert
 
 #### Conditioning, Bayes' Theorem, and Conditional Independence <a id="conditioning-bayes-theorem-and-conditional-independence" name="conditioning-bayes-theorem-and-conditional-independence"></a>
 
-Restricting attention to outcomes where $X = x$ ($P(X = x) > 0$) and renormalizing defines the *conditional probability* of $Y = y$ given $X = x$:
+Restricting attention to outcomes where $X = x$ ($P(X = x) \gt  0$) and renormalizing defines the *conditional probability* of $Y = y$ given $X = x$:
 
 $$P(Y = y \mid X = x) = \frac{P(X = x, Y = y)}{P(X = x)} \quad \Longrightarrow \quad P(X, Y) = P(Y \mid X) P(X).$$
 
@@ -816,7 +816,7 @@ Two variables $X$ and $Y$ are *conditionally independent* given $Z$ ($X \perp Y 
 
 #### Example: Diagnostic Testing <a id="subsec_probability_hiv_app" name="subsec_probability_hiv_app"></a>
 
-Suppose a patient takes an HIV screening test $D_1 \in \{0, 1\}$ with true HIV status $H \in \{0, 1\}$. The test has $100\%$ sensitivity and a $1\%$ false-positive rate:
+Suppose a patient takes an HIV screening test $D_1 \in \\{0, 1\\}$ with true HIV status $H \in \\{0, 1\\}$. The test has $100\\%$ sensitivity and a $1\\%$ false-positive rate:
 
 | $P(D_1 \mid H)$ | $H=1$ (HIV) | $H=0$ (healthy) |
 |:--|--:|--:|
@@ -827,7 +827,7 @@ If the population prevalence is $P(H = 1) = 0.0015$ ($P(H = 0) = 0.9985$) and th
 
 $$P(H = 1 \mid D_1 = 1) = \frac{P(D_1=1 \mid H=1) P(H=1)}{P(D_1=1)} = \frac{0.0015}{0.011485} = 0.1306.$$
 
-Out of $10{,}000$ people ([Figure: The HIV test applied to 10,000 people](#fig_prob_natural_freq)), all $15$ infected people test positive, but so do $1\%$ of the $9{,}985$ healthy people ($\approx 100$ false alarms), leaving only $15 / 115 \approx 13\%$ of positive tests truly infected.
+Out of $10{,}000$ people ([Figure: The HIV test applied to 10,000 people](#fig_prob_natural_freq)), all $15$ infected people test positive, but so do $1\\%$ of the $9{,}985$ healthy people ($\approx 100$ false alarms), leaving only $15 / 115 \approx 13\\%$ of positive tests truly infected.
 
 ![The HIV test applied to 10,000 people. The 15 infected people test positive, and so do about 100 of the 9,985 healthy people, so only 15 of about 115 positive results are correct.](img/probability-natural-frequencies.svg)
 
@@ -855,7 +855,7 @@ H[D1 & D2].to(torch.float32).mean()  # Exact value: 0.8307
 
 ### Summary <a id="summary-6" name="summary-6"></a>
 
-Probability reasons forward from a model to the likelihood of outcomes, whereas statistics reasons backward from observed data to infer properties of the underlying process. Built on Kolmogorov's three axioms, joint distributions $P(X, Y)$ marginalize by summing out variables and factorize as $P(X)P(Y)$ when variables are independent. Expectation $\mathbb{E}[X]$ is always linear, while variance $\textrm{Var}(X) = \mathbb{E}[(X-\mu)^2]$ adds across independent variables, giving the average of $n$ independent draws standard error $\sigma/\sqrt{n}$: measuring deviations in standard errors shows why $56/100$ heads ($1.2$ standard errors) is routine chance whereas $5{,}600/10{,}000$ ($12$ standard errors) is decisive, and why collecting more data shrinks *epistemic* uncertainty as $1/\sqrt{n}$ while leaving *aleatoric* uncertainty unchanged. Finally, Bayes' theorem $P(H \mid D) = P(D \mid H)P(H)/P(D)$ updates prior beliefs in light of evidence, explaining why a single positive test for a rare condition ($0.15\%$ prevalence, $1\%$ false-positive rate) yields only a $13.1\%$ posterior until a second conditionally independent test raises it to $83.1\%$.
+Probability reasons forward from a model to the likelihood of outcomes, whereas statistics reasons backward from observed data to infer properties of the underlying process. Built on Kolmogorov's three axioms, joint distributions $P(X, Y)$ marginalize by summing out variables and factorize as $P(X)P(Y)$ when variables are independent. Expectation $\mathbb{E}[X]$ is always linear, while variance $\textrm{Var}(X) = \mathbb{E}[(X-\mu)^2]$ adds across independent variables, giving the average of $n$ independent draws standard error $\sigma/\sqrt{n}$: measuring deviations in standard errors shows why $56/100$ heads ($1.2$ standard errors) is routine chance whereas $5{,}600/10{,}000$ ($12$ standard errors) is decisive, and why collecting more data shrinks *epistemic* uncertainty as $1/\sqrt{n}$ while leaving *aleatoric* uncertainty unchanged. Finally, Bayes' theorem $P(H \mid D) = P(D \mid H)P(H)/P(D)$ updates prior beliefs in light of evidence, explaining why a single positive test for a rare condition ($0.15\\%$ prevalence, $1\\%$ false-positive rate) yields only a $13.1\\%$ posterior until a second conditionally independent test raises it to $83.1\\%$.
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
@@ -906,7 +906,7 @@ Probability reasons forward from a model to the likelihood of outcomes, whereas 
        $Z_i = 0$ otherwise, so that the difference in accuracy is the average
        of the $Z_i$. Compute the standard error of this average and compare
        it with your answer to the previous part.
-    1. Use $\textrm{Var}(X - Y) = \textrm{Var}(X) + \textrm{Var}(Y) - 2\,\textrm{Cov}(X, Y)$
+    1. Use $\textrm{Var}(X - Y) = \textrm{Var}(X) + \textrm{Var}(Y) - 2\\,\textrm{Cov}(X, Y)$
        to explain the difference. What sign does the covariance between the
        two classifiers' correctness on an image have, and why?
 
@@ -922,7 +922,7 @@ Probability reasons forward from a model to the likelihood of outcomes, whereas 
        variables?
 
 1. **Conditioning on a common effect.** Toss two independent fair coins, and
-   let $X, Y \in \{0, 1\}$ indicate heads on each. Let $Z = \max(X, Y)$
+   let $X, Y \in \\{0, 1\\}$ indicate heads on each. Let $Z = \max(X, Y)$
    indicate that at least one coin came up heads. Compute $P(X = 1)$,
    $P(X = 1 \mid Z = 1)$, and $P(X = 1 \mid Z = 1, Y = 1)$. Use these values
    to decide whether $X$ and $Y$ are conditionally independent given
@@ -938,7 +938,7 @@ Probability reasons forward from a model to the likelihood of outcomes, whereas 
    $$P(D_i = 1 \mid H = 0) = 0.1, \quad P(D_i = 0 \mid H = 1) = 0.01 \quad \textrm{for } i = 1, 2.$$
 
    For $H = 1$, the joint distribution factorizes as
-   $P(D_1, D_2 \mid H = 1) = P(D_1 \mid H = 1)\, P(D_2 \mid H = 1)$. For
+   $P(D_1, D_2 \mid H = 1) = P(D_1 \mid H = 1)\\, P(D_2 \mid H = 1)$. For
    $H = 0$, the outcomes are coupled through
    $P(D_1 = D_2 = 1 \mid H = 0) = 0.02$. The baseline probability is
    $P(H = 1) = 0.0015$ as before.

@@ -8,10 +8,10 @@ In practice, the minibatch size $b$ is often chosen to fill accelerator memory a
 
 In [Section 9.2](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_sgd), we saw that a minibatch of $b$ examples reduces the gradient sampling variance to $\mathrm{tr}(\boldsymbol{\Sigma})/b$. This implies two distinct regimes:
 
-1. **Small-batch (noise-dominated) regime:** When sampling noise is larger than the true gradient, doubling $b$ halves the noise variance, allowing a larger learning rate that cuts the required step count $S(b)$ in half while keeping total examples processed $E(b) = b\,S(b)$ constant (*perfect linear scaling*).
+1. **Small-batch (noise-dominated) regime:** When sampling noise is larger than the true gradient, doubling $b$ halves the noise variance, allowing a larger learning rate that cuts the required step count $S(b)$ in half while keeping total examples processed $E(b) = b\\,S(b)$ constant (*perfect linear scaling*).
 2. **Large-batch (curvature-dominated) regime:** Once $b$ is large enough that the minibatch gradient closely approximates the true full-batch gradient, further increasing $b$ yields diminishing reductions in $S(b)$ while multiplying the data and compute cost $E(b)$ linearly.
 
-McCandlish et al. (2018) showed that the transition between these two regimes occurs at the **critical batch size** $b_{\text{crit}}$, which is predicted by the **gradient-noise scale** $b_{\text{noise}} = \mathrm{tr}(\boldsymbol{\Sigma}) / \|\nabla f\|^2$. In this section, we build a two-batch estimator for $b_{\text{noise}}$, derive the step-versus-data trade-off frontier and the learning-rate scaling rules for SGD ($\eta \propto b$) and Adam ($\eta \propto \sqrt{b}$), and test both predictions on `TinyLM` and `FashionCNN`.
+McCandlish et al. (2018) showed that the transition between these two regimes occurs at the **critical batch size** $b_{\text{crit}}$, which is predicted by the **gradient-noise scale** $b_{\text{noise}} = \mathrm{tr}(\boldsymbol{\Sigma}) / \\|\nabla f\\|^2$. In this section, we build a two-batch estimator for $b_{\text{noise}}$, derive the step-versus-data trade-off frontier and the learning-rate scaling rules for SGD ($\eta \propto b$) and Adam ($\eta \propto \sqrt{b}$), and test both predictions on `TinyLM` and `FashionCNN`.
 
 <a id="batch-size" name="batch-size"></a>
 
@@ -34,9 +34,9 @@ import random
 
 #### Signal, Noise, and a Two-Batch Estimator <a id="subsec_batch-size-estimator" name="subsec_batch-size-estimator"></a>
 
-Let $\nabla f(\mathbf{x})$ denote the exact full-dataset gradient and $\hat{\mathbf{g}}_b$ denote a minibatch gradient averaged over $b$ independent examples, with per-example gradient covariance $\boldsymbol{\Sigma}$. Because $\mathbb{E}[\hat{\mathbf{g}}_b] = \nabla f$ and $\mathbb{E}[\|\hat{\mathbf{g}}_b - \nabla f\|^2] = \mathrm{tr}(\boldsymbol{\Sigma})/b$, the expected squared norm of the minibatch gradient decomposes into signal power $\|\nabla f\|^2$ plus noise power $\mathrm{tr}(\boldsymbol{\Sigma})/b$:
+Let $\nabla f(\mathbf{x})$ denote the exact full-dataset gradient and $\hat{\mathbf{g}}_b$ denote a minibatch gradient averaged over $b$ independent examples, with per-example gradient covariance $\boldsymbol{\Sigma}$. Because $\mathbb{E}[\hat{\mathbf{g}}_b] = \nabla f$ and $\mathbb{E}[\\|\hat{\mathbf{g}}_b - \nabla f\\|^2] = \mathrm{tr}(\boldsymbol{\Sigma})/b$, the expected squared norm of the minibatch gradient decomposes into signal power $\\|\nabla f\\|^2$ plus noise power $\mathrm{tr}(\boldsymbol{\Sigma})/b$:
 
-$$\mathbb{E}\big[\|\hat{\mathbf{g}}_b\|^2\big] = \|\nabla f\|^2 + \frac{\mathrm{tr} \boldsymbol{\Sigma}}{b}.$$
+$$\mathbb{E}\big[\\|\hat{\mathbf{g}}_b\\|^2\big] = \\|\nabla f\\|^2 + \frac{\mathrm{tr} \boldsymbol{\Sigma}}{b}.$$
 
 <p align="right">(9.8.1)</p>
 
@@ -44,19 +44,19 @@ $$\mathbb{E}\big[\|\hat{\mathbf{g}}_b\|^2\big] = \|\nabla f\|^2 + \frac{\mathrm{
 
 The signal power and noise power are equal at the **simple gradient-noise scale** (McCandlish et al., 2018):
 
-$$b_{\textrm{noise}} = \frac{\mathrm{tr} \boldsymbol{\Sigma}}{\|\nabla f\|^2}.$$
+$$b_{\textrm{noise}} = \frac{\mathrm{tr} \boldsymbol{\Sigma}}{\\|\nabla f\\|^2}.$$
 
 <p align="right">(9.8.2)</p>
 
 <a id="eq_noise-scale" name="eq_noise-scale"></a>
 
-We can estimate both $\mathrm{tr}\boldsymbol{\Sigma}$ and $\|\nabla f\|^2$ without a full pass over the dataset by measuring the mean squared gradient norm $N_b = \mathbb{E}[\|\hat{\mathbf{g}}_b\|^2]$ at two batch sizes $b_{\text{s}} < b_{\text{l}}$ and solving the two-by-two linear system [Eq. 9.8.1](#eq_sqnorm-bias):
+We can estimate both $\mathrm{tr}\boldsymbol{\Sigma}$ and $\\|\nabla f\\|^2$ without a full pass over the dataset by measuring the mean squared gradient norm $N_b = \mathbb{E}[\\|\hat{\mathbf{g}}_b\\|^2]$ at two batch sizes $b_{\text{s}} \lt  b_{\text{l}}$ and solving the two-by-two linear system [Eq. 9.8.1](#eq_sqnorm-bias):
 
 $$
 \mathrm{tr} \boldsymbol{\Sigma} \approx
 \frac{N_{b_{\textrm{s}}} - N_{b_{\textrm{l}}}}{1/b_{\textrm{s}} - 1/b_{\textrm{l}}},
 \qquad
-\|\nabla f\|^2 \approx
+\\|\nabla f\\|^2 \approx
 \frac{b_{\textrm{l}} N_{b_{\textrm{l}}} - b_{\textrm{s}} N_{b_{\textrm{s}}}}{b_{\textrm{l}} - b_{\textrm{s}}}.
 $$
 
@@ -136,7 +136,7 @@ d2l.train_steps(cnn, fashion, optimizer, num_steps=200)
 print(f'after 200 steps of Adam: {noise_scale(cnn, sample_fashion):.0f}')
 ```
 
-On `TinyLM` at initialization, every window demands the same coarse unigram adjustment, so the signal $\|\nabla f\|^2$ is large and $b_{\text{noise}} \approx 2$ sequences. Once common byte statistics are learned (by step $500$), $\|\nabla f\|^2$ drops while inter-sequence variance $\mathrm{tr}\boldsymbol{\Sigma}$ persists, causing $b_{\text{noise}}$ to grow more than tenfold to $\sim 50\text{--}150$ sequences.
+On `TinyLM` at initialization, every window demands the same coarse unigram adjustment, so the signal $\\|\nabla f\\|^2$ is large and $b_{\text{noise}} \approx 2$ sequences. Once common byte statistics are learned (by step $500$), $\\|\nabla f\\|^2$ drops while inter-sequence variance $\mathrm{tr}\boldsymbol{\Sigma}$ persists, causing $b_{\text{noise}}$ to grow more than tenfold to $\sim 50\text{--}150$ sequences.
 
 `FashionCNN` behaves differently. Its ten classes are balanced, so an untrained network finds no adjustment that every image agrees on, and the noise scale is of the order of $100$ images from the first step. Over the $200$ steps the estimate moves by less than a factor of two, in either direction depending on the run, and stays of the order of $100$ images.
 
@@ -144,12 +144,12 @@ On `TinyLM` at initialization, every window demands the same coarse unigram adju
 
 #### Optimal Step Size and the Efficiency Frontier <a id="optimal-step-size-and-the-efficiency-frontier" name="optimal-step-size-and-the-efficiency-frontier"></a>
 
-Taking expectations of the $L$-smooth descent bound $f(\mathbf{x} - \eta\hat{\mathbf{g}}_b) - f(\mathbf{x}) \le -\eta\nabla f^\top \hat{\mathbf{g}}_b + \frac{L}{2}\eta^2\|\hat{\mathbf{g}}_b\|^2$ and substituting [Eq. 9.8.1](#eq_sqnorm-bias) gives
+Taking expectations of the $L$-smooth descent bound $f(\mathbf{x} - \eta\hat{\mathbf{g}}_b) - f(\mathbf{x}) \le -\eta\nabla f^\top \hat{\mathbf{g}}_b + \frac{L}{2}\eta^2\\|\hat{\mathbf{g}}_b\\|^2$ and substituting [Eq. 9.8.1](#eq_sqnorm-bias) gives
 
 $$
-\mathbb{E}\big[f(\mathbf{x} - \eta\, \hat{\mathbf{g}}_b)\big] - f(\mathbf{x})
-\leq -\eta\, \|\nabla f\|^2
-+ \frac{L}{2}\, \eta^2 \Big(\|\nabla f\|^2 + \frac{\mathrm{tr} \boldsymbol{\Sigma}}{b}\Big).
+\mathbb{E}\big[f(\mathbf{x} - \eta\\, \hat{\mathbf{g}}_b)\big] - f(\mathbf{x})
+\leq -\eta\\, \\|\nabla f\\|^2
++ \frac{L}{2}\\, \eta^2 \Big(\\|\nabla f\\|^2 + \frac{\mathrm{tr} \boldsymbol{\Sigma}}{b}\Big).
 $$
 
 <p align="right">(9.8.3)</p>
@@ -161,8 +161,8 @@ Minimizing the right-hand side over $\eta$ yields the optimal step size $\eta_{\
 $$
 \begin{aligned}
 \eta_{\textrm{opt}}(b) &= \frac{1}{L} \cdot \frac{1}{1 + b_{\textrm{noise}} / b}, \\
-f(\mathbf{x}) - \mathbb{E}\big[f(\mathbf{x} - \eta_{\textrm{opt}}\, \hat{\mathbf{g}}_b)\big]
-&\geq \frac{\|\nabla f\|^2}{2L} \cdot \frac{1}{1 + b_{\textrm{noise}} / b}.
+f(\mathbf{x}) - \mathbb{E}\big[f(\mathbf{x} - \eta_{\textrm{opt}}\\, \hat{\mathbf{g}}_b)\big]
+&\geq \frac{\\|\nabla f\\|^2}{2L} \cdot \frac{1}{1 + b_{\textrm{noise}} / b}.
 \end{aligned}
 $$
 
@@ -172,7 +172,7 @@ $$
 
 *(Replacing the scalar smoothness bound $L\mathbf{I}$ with the local Hessian $\mathbf{H}$ yields the exact same expressions with the curvature-weighted noise scale $\mathrm{tr}(\mathbf{H}\boldsymbol{\Sigma}) / (\nabla f^\top\mathbf{H}\nabla f)$ (McCandlish et al., 2018), for which $b_{\text{noise}}$ in [Eq. 9.8.2](#eq_noise-scale) serves as a Hessian-free proxy.)*
 
-Because each step at batch size $b$ makes a fraction $(1 + b_{\text{noise}}/b)^{-1}$ of the progress of an exact full-batch step, reaching a target loss that requires $S_{\min}$ full-batch steps takes $S(b)$ steps and $E(b) = b\,S(b)$ total training examples:
+Because each step at batch size $b$ makes a fraction $(1 + b_{\text{noise}}/b)^{-1}$ of the progress of an exact full-batch step, reaching a target loss that requires $S_{\min}$ full-batch steps takes $S(b)$ steps and $E(b) = b\\,S(b)$ total training examples:
 
 $$
 \frac{S(b)}{S_{\min}} = 1 + \frac{b_{\textrm{noise}}}{b},
@@ -195,8 +195,8 @@ When increasing the batch size from $b_0$ to $b$ in the noise-dominated regime (
 
 $$
 \begin{aligned}
-\eta(b) &= \frac{b}{b_0}\, \eta_0 \;\; \textrm{(SGD)}, \\
-\eta(b) &= \sqrt{\frac{b}{b_0}}\, \eta_0 \;\; \textrm{(Adam / AdamW)}.
+\eta(b) &= \frac{b}{b_0}\\, \eta_0 \\;\\; \textrm{(SGD)}, \\
+\eta(b) &= \sqrt{\frac{b}{b_0}}\\, \eta_0 \\;\\; \textrm{(Adam / AdamW)}.
 \end{aligned}
 $$
 
@@ -235,7 +235,7 @@ def train_to_target(model, data, optimizer, X_eval, Y_eval, target,
     return steps if reached(steps) else float('inf')
 ```
 
-We first run `train_to_target` on `TinyLM` (target validation loss $1.9$ nats/byte) across $b \in \{4, 16, 64, 256\}$ sequences from a shared initialization, scaling the Adam learning rate as $\eta = 0.003\sqrt{b / 64}$:
+We first run `train_to_target` on `TinyLM` (target validation loss $1.9$ nats/byte) across $b \in \\{4, 16, 64, 256\\}$ sequences from a shared initialization, scaling the Adam learning rate as $\eta = 0.003\sqrt{b / 64}$:
 
 <a id="batch-size-the-language-model" name="batch-size-the-language-model"></a>
 
@@ -260,7 +260,7 @@ d2l.plot(lm_bs, [lm_steps, [lm_steps[0] * lm_bs[0] / b for b in lm_bs]],
          yscale='log', legend=['measured', 'perfect scaling'])
 ```
 
-We repeat the step-to-target sweep on `FashionCNN` (target loss $0.35$) across $b \in \{8, 32, 128, 512, 2048\}$ images, scaling $\eta = 0.004\sqrt{\min(b, 512)/256}$ up to $b = 512$:
+We repeat the step-to-target sweep on `FashionCNN` (target loss $0.35$) across $b \in \\{8, 32, 128, 512, 2048\\}$ images, scaling $\eta = 0.004\sqrt{\min(b, 512)/256}$ up to $b = 512$:
 
 <a id="batch-size-the-cnn" name="batch-size-the-cnn"></a>
 
@@ -303,7 +303,7 @@ for name, (S_min, b_crit) in fits.items():
     print(f'{name:10s}  S_min = {S_min:4.0f} steps  b_crit = {b_crit:4.0f}')
 ```
 
-Normalizing each run's example count $E(b) = b\,S(b)$ by $E_{\min} = b_{\text{crit}} S_{\min}$ and step count by $S_{\min}$ plots both models against the universal Pareto frontier [Eq. 9.8.5](#eq_steps-examples):
+Normalizing each run's example count $E(b) = b\\,S(b)$ by $E_{\min} = b_{\text{crit}} S_{\min}$ and step count by $S_{\min}$ plots both models against the universal Pareto frontier [Eq. 9.8.5](#eq_steps-examples):
 
 <a id="batch-size-the-bill-in-examples" name="batch-size-the-bill-in-examples"></a>
 
@@ -378,20 +378,20 @@ d2l.plot(adam_lrs, [adam_small, adam_big], 'learning rate', 'final loss',
 
 1. **Saturate hardware arithmetic first:** Increase $b$ at least until per-step execution time begins to scale linearly with $b$ ([Section 9.2](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_sgd)).
 2. **Estimate $b_{\text{noise}}$ post-warmup:** Measure `noise_scale` after the initial loss drop (e.g., a few hundred steps into training), as $b_{\text{noise}}$ can start very small at initialization and grow by $1\text{--}2$ orders of magnitude during training, as it did for `TinyLM` (motivating batch-size warmup ramps in large pretraining runs such as GPT-3 (Brown, 2020)).
-3. **Position $b$ relative to $b_{\text{crit}} \approx b_{\text{noise}}$:** When compute/data is the bottleneck, choose $b \lesssim 0.3\,b_{\text{crit}}$; when wall-clock time across parallel accelerators is the bottleneck, choose $b \approx b_{\text{crit}}$ (where $S = 2S_{\min}$ and $E = 2E_{\min}$), and avoid $b \gg b_{\text{crit}}$.
+3. **Position $b$ relative to $b_{\text{crit}} \approx b_{\text{noise}}$:** When compute/data is the bottleneck, choose $b \lesssim 0.3\\,b_{\text{crit}}$; when wall-clock time across parallel accelerators is the bottleneck, choose $b \approx b_{\text{crit}}$ (where $S = 2S_{\min}$ and $E = 2E_{\min}$), and avoid $b \gg b_{\text{crit}}$.
 4. **Scale $\eta$ via [Eq. 9.8.6](#eq_lr-rules):** Scale $\eta \propto b$ for SGD/Momentum and $\eta \propto \sqrt{b}$ for AdamW up to $b_{\text{crit}}$, paired with linear warmup ([Learning-Rate Warmup](15_chapter_optimization-02-adam-and-adamw.md#subsec_scheduler-warmup)).
 
 ### Summary <a id="summary-8" name="summary-8"></a>
 
-The **gradient-noise scale** $b_{\text{noise}} = \mathrm{tr}(\boldsymbol{\Sigma}) / \|\nabla f\|^2$ marks the batch size at which sampling noise power equals signal power, and can be estimated online without full-dataset passes from squared gradient norms at two batch sizes $b_{\text{s}} < b_{\text{l}}$ ([Eq. 9.8.1](#eq_sqnorm-bias)). Under tuned learning rates, the steps $S(b)$ and examples $E(b) = b\,S(b)$ required to reach a target loss follow the hyperbolic trade-off $S(b)/S_{\min} = 1 + b_{\text{crit}}/b$ and $E(b)/E_{\min} = 1 + b/b_{\text{crit}}$ around the knee $b_{\text{crit}} \approx b_{\text{noise}}$, separating a data-efficient small-batch regime ($b \ll b_{\text{crit}}$) from a step-saturated large-batch regime ($b \gg b_{\text{crit}}$). Below $b_{\text{crit}}$, the optimal learning rate scales linearly ($\eta \propto b$) for SGD and momentum and as the square root ($\eta \propto \sqrt{b}$) for Adam and AdamW, leveling off once $b$ passes $b_{\text{crit}}$.
+The **gradient-noise scale** $b_{\text{noise}} = \mathrm{tr}(\boldsymbol{\Sigma}) / \\|\nabla f\\|^2$ marks the batch size at which sampling noise power equals signal power, and can be estimated online without full-dataset passes from squared gradient norms at two batch sizes $b_{\text{s}} \lt  b_{\text{l}}$ ([Eq. 9.8.1](#eq_sqnorm-bias)). Under tuned learning rates, the steps $S(b)$ and examples $E(b) = b\\,S(b)$ required to reach a target loss follow the hyperbolic trade-off $S(b)/S_{\min} = 1 + b_{\text{crit}}/b$ and $E(b)/E_{\min} = 1 + b/b_{\text{crit}}$ around the knee $b_{\text{crit}} \approx b_{\text{noise}}$, separating a data-efficient small-batch regime ($b \ll b_{\text{crit}}$) from a step-saturated large-batch regime ($b \gg b_{\text{crit}}$). Below $b_{\text{crit}}$, the optimal learning rate scales linearly ($\eta \propto b$) for SGD and momentum and as the square root ($\eta \propto \sqrt{b}$) for Adam and AdamW, leveling off once $b$ passes $b_{\text{crit}}$.
 
 ### Exercises <a id="exercises-8" name="exercises-8"></a>
 
-1. <a id="ex_batch-size-fixed-rate" name="ex_batch-size-fixed-rate"></a>**Larger batch size at an unchanged learning rate.** Using [Eq. 9.8.3](#eq_noisy-step) and [Eq. 9.8.4](#eq_best-step), show that if $\eta$ is held fixed at $\eta_0 = \eta_{\text{opt}}(b_0)$ while the batch size is increased to $b > b_0$, the guaranteed single-step decrease improves by factor $2 - (1 + b_{\text{noise}}/b)/(1 + b_{\text{noise}}/b_0) < 2$, never more than doubling even as $b \to \infty$.
+1. <a id="ex_batch-size-fixed-rate" name="ex_batch-size-fixed-rate"></a>**Larger batch size at an unchanged learning rate.** Using [Eq. 9.8.3](#eq_noisy-step) and [Eq. 9.8.4](#eq_best-step), show that if $\eta$ is held fixed at $\eta_0 = \eta_{\text{opt}}(b_0)$ while the batch size is increased to $b \gt  b_0$, the guaranteed single-step decrease improves by factor $2 - (1 + b_{\text{noise}}/b)/(1 + b_{\text{noise}}/b_0) \lt  2$, never more than doubling even as $b \to \infty$.
 
 1. <a id="ex_batch-size-time-optimal-compute-optimal" name="ex_batch-size-time-optimal-compute-optimal"></a>**Time-optimal vs. compute-optimal batch size.** If one step at batch size $b$ takes wall-clock time $t(b) = t_0(1 + b/b_{\text{sat}})$, use [Eq. 9.8.5](#eq_steps-examples) to derive the batch size $b^\star$ that minimizes total wall-clock time $T(b) = t(b)S(b)$ and compute its data overhead $E(b^\star)/E_{\min}$.
 
-1. <a id="ex_batch-size-noise-scale-over-training" name="ex_batch-size-noise-scale-over-training"></a>[code] **Evolution of signal and noise over training.** Modify `noise_scale` to return $\mathrm{tr}\boldsymbol{\Sigma}$, $\|\nabla f\|^2$, and their ratio $b_{\text{noise}}$ separately, track all three on `TinyLM` at steps $0, 25, 50, 100, 200, 500, 1000, 2000, 3000$, and verify that the $100\times$ growth in $b_{\text{noise}}$ is driven primarily by the drop in signal $\|\nabla f\|^2$ rather than an increase in $\mathrm{tr}\boldsymbol{\Sigma}$.
+1. <a id="ex_batch-size-noise-scale-over-training" name="ex_batch-size-noise-scale-over-training"></a>[code] **Evolution of signal and noise over training.** Modify `noise_scale` to return $\mathrm{tr}\boldsymbol{\Sigma}$, $\\|\nabla f\\|^2$, and their ratio $b_{\text{noise}}$ separately, track all three on `TinyLM` at steps $0, 25, 50, 100, 200, 500, 1000, 2000, 3000$, and verify that the $100\times$ growth in $b_{\text{noise}}$ is driven primarily by the drop in signal $\\|\nabla f\\|^2$ rather than an increase in $\mathrm{tr}\boldsymbol{\Sigma}$.
 
 1. <a id="ex_batch-size-past-elbow" name="ex_batch-size-past-elbow"></a>[code] **Scaling past the critical batch size.** Extend the `TinyLM` step-to-target sweep of [Empirical Verification: Steps to Target and Scaling Rules](#subsec_batch-size-steps) to $b = 1{,}024$ under the square-root rule $\eta \propto \sqrt{b}$ versus clamping $\eta$ at its $b = 256$ value, and explain why continuing to scale $\eta$ above $b_{\text{crit}}$ degrades convergence.
 
@@ -401,7 +401,7 @@ The **gradient-noise scale** $b_{\text{noise}} = \mathrm{tr}(\boldsymbol{\Sigma}
 
 Neural networks are developed at small scale and deployed at large scale. Because a multi-billion-parameter pretraining run cannot afford a grid search over learning rates, practitioners tune hyperparameters on a small **proxy model** of the same architectural family and transfer them to the target scale.
 
-Under the **standard parametrization** (SP) used by default in deep learning frameworks, where layer weights are initialized with variance $1/\text{fan-in}$ and all layers share a single global learning rate $\eta$, the optimal learning rate *does not transfer across model width*. As layer width $n$ increases, a single Adam step changes hidden-layer pre-activations by $O(\eta n)$ because the $n$ terms in the matrix-vector product $\Delta\mathbf{W}\,\mathbf{h}$ align in sign with the incoming activations $\mathbf{h}$. Consequently, the optimal learning rate drifts downward as the model widens.
+Under the **standard parametrization** (SP) used by default in deep learning frameworks, where layer weights are initialized with variance $1/\text{fan-in}$ and all layers share a single global learning rate $\eta$, the optimal learning rate *does not transfer across model width*. As layer width $n$ increases, a single Adam step changes hidden-layer pre-activations by $O(\eta n)$ because the $n$ terms in the matrix-vector product $\Delta\mathbf{W}\\,\mathbf{h}$ align in sign with the incoming activations $\mathbf{h}$. Consequently, the optimal learning rate drifts downward as the model widens.
 
 The **Maximal Update Parametrization** ($\mu\text{P}$, Yang & Hu (2021); Yang et al. (2022)) eliminates this drift by scaling the learning rate and output multiplier of each layer according to its fan-in and fan-out growth, ensuring that every hidden layer experiences $\Theta(1)$ feature updates as width $n \to \infty$. In this section, we measure the learning-rate drift under SP across a $64\times$ range of MLP widths ($n = 128$ to $8{,}192$), derive the first-step scaling rule, implement $\mu\text{P}$ and verify it with the one-step **coordinate check** (Yang et al., 2022; Dey et al., 2024), demonstrate zero-shot learning-rate transfer across widths, and extend the rules to Transformers, spectral-norm optimizers, and depth.
 
@@ -426,7 +426,7 @@ import random
 
 #### A Family of Widths and Learning-Rate Drift <a id="subsec_scaling-sweep" name="subsec_scaling-sweep"></a>
 
-Consider a three-hidden-layer ReLU MLP on Fashion-MNIST whose hidden width $n$ varies across $\{128, 512, 2048, 8192\}$ (from $1.35 \times 10^5$ to $1.41 \times 10^8$ parameters). Note how each weight matrix scales with $n$:
+Consider a three-hidden-layer ReLU MLP on Fashion-MNIST whose hidden width $n$ varies across $\\{128, 512, 2048, 8192\\}$ (from $1.35 \times 10^5$ to $1.41 \times 10^8$ parameters). Note how each weight matrix scales with $n$:
 
 * **Input layer (`fc_in`, $784 \to n$):** fan-in is fixed ($784$), fan-out grows with $n$.
 * **Hidden layers (`fc_h1`, `fc_h2`, $n \to n$):** both fan-in and fan-out grow with $n$.
@@ -519,7 +519,7 @@ def plot_sweep(loss, lrs):
              legend=[f'width {w}' for w in loss])
 ```
 
-We now execute `sweep` on `MLP` across widths $n \in \{128, 512, 2048, 8192\}$ and $10$ log-spaced learning rates $\eta \in \{2^{-14}, \ldots, 2^{-5}\}$ over two shared seeds:
+We now execute `sweep` on `MLP` across widths $n \in \\{128, 512, 2048, 8192\\}$ and $10$ log-spaced learning rates $\eta \in \\{2^{-14}, \ldots, 2^{-5}\\}$ over two shared seeds:
 
 <a id="scaling-the-sweep" name="scaling-the-sweep"></a>
 
@@ -538,14 +538,14 @@ Under standard parametrization, the U-shaped loss curves shift steadily to the l
 
 To see why $\eta^\star$ must fall with width $n$, consider a square hidden weight matrix $\mathbf{W} \in \mathbb{R}^{n \times n}$ mapping activation vector $\mathbf{h} \in \mathbb{R}^n$ to $\mathbf{z} = \mathbf{W}\mathbf{h}$. Because $W_{ij} \sim \mathcal{N}(0, 1/n)$ is independent of $\mathbf{h}$ at initialization, each coordinate $z_i$ has variance $\Theta(1)$ independent of $n$.
 
-For a single example with backpropagated output gradient $\boldsymbol{\delta} = \partial \ell / \partial \mathbf{z}$, the weight gradient is the outer product $\mathbf{G} = \boldsymbol{\delta}\mathbf{h}^\top$. On step $1$, Adam's bias-corrected update is $\Delta\mathbf{W} = -\eta\,\mathrm{sign}(\mathbf{G}) = -\eta\,\mathrm{sign}(\boldsymbol{\delta})\mathrm{sign}(\mathbf{h})^\top$. Evaluated on the same activation vector $\mathbf{h}$, the resulting shift in pre-activation $z_i$ is
+For a single example with backpropagated output gradient $\boldsymbol{\delta} = \partial \ell / \partial \mathbf{z}$, the weight gradient is the outer product $\mathbf{G} = \boldsymbol{\delta}\mathbf{h}^\top$. On step $1$, Adam's bias-corrected update is $\Delta\mathbf{W} = -\eta\\,\mathrm{sign}(\mathbf{G}) = -\eta\\,\mathrm{sign}(\boldsymbol{\delta})\mathrm{sign}(\mathbf{h})^\top$. Evaluated on the same activation vector $\mathbf{h}$, the resulting shift in pre-activation $z_i$ is
 
 $$
 \begin{aligned}
-(\Delta\mathbf{W}\, \mathbf{h})_i
-&= -\eta \sum_{j=1}^{n} \mathrm{sign}(\delta_i h_j)\, h_j
-= -\eta\, \mathrm{sign}(\delta_i) \sum_{j=1}^{n} |h_j| \\
-&= -\eta\, \mathrm{sign}(\delta_i)\, n\, \overline{|h|},
+(\Delta\mathbf{W}\\, \mathbf{h})_i
+&= -\eta \sum_{j=1}^{n} \mathrm{sign}(\delta_i h_j)\\, h_j
+= -\eta\\, \mathrm{sign}(\delta_i) \sum_{j=1}^{n} |h_j| \\
+&= -\eta\\, \mathrm{sign}(\delta_i)\\, n\\, \overline{|h|},
 \end{aligned}
 $$
 
@@ -553,7 +553,7 @@ $$
 
 <a id="eq_scaling_first_step" name="eq_scaling_first_step"></a>
 
-where $\overline{|h|} = \frac{1}{n}\sum_{j=1}^n |h_j| = \Theta(1)$. Because $\Delta W_{ij}$ is correlated with $h_j$, all $n$ terms in the sum share the same sign and add coherently ($O(n)$) rather than cancelling like random-sign initialization terms ($O(\sqrt{n})$). To keep the feature update $(\Delta\mathbf{W}\,\mathbf{h})_i = \Theta(1)$ invariant to width $n$, the learning rate of a hidden matrix with fan-in $n$ must scale as **$\eta \propto 1/n$** (log–log slope $-1$; the empirical slope of $-0.7$ to $-0.8$ on the full MLP reflects a compromise between the $n \times n$ hidden matrices and the fixed-fan-in input layer and biases).
+where $\overline{|h|} = \frac{1}{n}\sum_{j=1}^n |h_j| = \Theta(1)$. Because $\Delta W_{ij}$ is correlated with $h_j$, all $n$ terms in the sum share the same sign and add coherently ($O(n)$) rather than cancelling like random-sign initialization terms ($O(\sqrt{n})$). To keep the feature update $(\Delta\mathbf{W}\\,\mathbf{h})_i = \Theta(1)$ invariant to width $n$, the learning rate of a hidden matrix with fan-in $n$ must scale as **$\eta \propto 1/n$** (log–log slope $-1$; the empirical slope of $-0.7$ to $-0.8$ on the full MLP reflects a compromise between the $n \times n$ hidden matrices and the fixed-fan-in input layer and biases).
 
 ### Maximal Update Parametrization ($\mu\text{P}$) <a id="maximal-update-parametrization" name="maximal-update-parametrization"></a>
 
@@ -562,8 +562,8 @@ where $\overline{|h|} = \frac{1}{n}\sum_{j=1}^n |h_j| = \Theta(1)$. Because $\De
 Rather than forcing a single global learning rate across layers with different fan-in scaling, **Maximal Update Parametrization** ($\mu\text{P}$, Yang & Hu (2021); Yang et al. (2022)) scales each layer relative to a reference **base width** $n_{\text{base}}$ via the **width multiplier** $m = n / n_{\text{base}}$ ([Table: Maximal Update Parametrization ($\mu\text{P}$) rules for Adam…](#tab_mup-rules)):
 
 1. **Input weights and 1D biases/norms (fixed fan-in):** Keep initial variance $1/\text{fan-in}$ and learning rate $\eta$ unchanged.
-2. **Hidden matrices (fan-in and fan-out $\propto n$):** Keep initial variance $1/\text{fan-in} = 1/n$ and scale the Adam learning rate as **$\eta / m$**, so that $(\eta / m)\,n\,\overline{|h|} = \eta\,n_{\text{base}}\,\overline{|h|} = \Theta(1)$ at every width.
-3. **Output readout matrix (fan-in $\propto n$, fixed fan-out):** Because both $\Delta\mathbf{W}_{\text{out}}\,\mathbf{h}$ and $\mathbf{W}_{\text{out}}\,\Delta\mathbf{h}$ sum $n$ correlated terms into the output logits, $\mathbf{W}_{\text{out}}$ must have entry magnitude $O(1/n)$ rather than $O(1/\sqrt{n})$. Fixing the unscaled weight initialization variance at $1/n_{\text{base}}$, multiplying the output logits by **$1/m$** in the forward pass, and keeping the Adam learning rate at $\eta$ ensures that both the effective output weights and their updates scale as $O(1/n)$, producing $\Theta(1)$ logit updates at every width.
+2. **Hidden matrices (fan-in and fan-out $\propto n$):** Keep initial variance $1/\text{fan-in} = 1/n$ and scale the Adam learning rate as **$\eta / m$**, so that $(\eta / m)\\,n\\,\overline{|h|} = \eta\\,n_{\text{base}}\\,\overline{|h|} = \Theta(1)$ at every width.
+3. **Output readout matrix (fan-in $\propto n$, fixed fan-out):** Because both $\Delta\mathbf{W}_{\text{out}}\\,\mathbf{h}$ and $\mathbf{W}_{\text{out}}\\,\Delta\mathbf{h}$ sum $n$ correlated terms into the output logits, $\mathbf{W}_{\text{out}}$ must have entry magnitude $O(1/n)$ rather than $O(1/\sqrt{n})$. Fixing the unscaled weight initialization variance at $1/n_{\text{base}}$, multiplying the output logits by **$1/m$** in the forward pass, and keeping the Adam learning rate at $\eta$ ensures that both the effective output weights and their updates scale as $O(1/n)$, producing $\Theta(1)$ logit updates at every width.
 
 Maximal Update Parametrization ($\mu\text{P}$) rules for Adam relative to base width $n_{\textrm{base}}$ with width multiplier $m = n/n_{\textrm{base}}$.
 
@@ -600,11 +600,11 @@ class MuMLP(MLP):
             {'params': hidden, 'lr': lr / self.m}])  # Rule 2: hidden LR / m
 ```
 
-*(Setting `base_width=8192` makes `MuMLP` identical to `MLP` at the largest width $n = 8{,}192$, allowing direct comparison with the SP sweep above; in production, `base_width` is set to the small proxy width and $m > 1$ scales up to the target model.)*
+*(Setting `base_width=8192` makes `MuMLP` identical to `MLP` at the largest width $n = 8{,}192$, allowing direct comparison with the SP sweep above; in production, `base_width` is set to the small proxy width and $m \gt  1$ scales up to the target model.)*
 
 #### The Coordinate Check and Learning-Rate Transfer <a id="subsec_scaling-coord-check" name="subsec_scaling-coord-check"></a>
 
-To verify a $\mu\text{P}$ implementation before launching a sweep, the **coordinate check** (Yang et al., 2022; Dey et al., 2024) takes a single Adam step across widths $n \in \{128, 256, \ldots, 8192\}$ and measures the mean absolute activation $\overline{|h_\ell|}$ of each layer via `activations` and `coord_check`:
+To verify a $\mu\text{P}$ implementation before launching a sweep, the **coordinate check** (Yang et al., 2022; Dey et al., 2024) takes a single Adam step across widths $n \in \\{128, 256, \ldots, 8192\\}$ and measures the mean absolute activation $\overline{|h_\ell|}$ of each layer via `activations` and `coord_check`:
 
 <a id="scaling-the-coordinate-check-1" name="scaling-the-coordinate-check-1"></a>
 
@@ -629,7 +629,7 @@ def coord_check(arch, widths, lr, seed, num_steps=1):
     return list(zip(*sizes))
 ```
 
-Running `coord_check` on the standard-parametrization `MLP` across seven widths $n \in \{128, 256, \ldots, 8192\}$ at width $128$'s optimal learning rate `lr_128` reveals severe activation blow-up with width:
+Running `coord_check` on the standard-parametrization `MLP` across seven widths $n \in \\{128, 256, \ldots, 8192\\}$ at width $128$'s optimal learning rate `lr_128` reveals severe activation blow-up with width:
 
 <a id="scaling-the-coordinate-check-2" name="scaling-the-coordinate-check-2"></a>
 
@@ -706,17 +706,17 @@ Maximal Update Parametrization ($\mu\text{P}$) rules for a Transformer under Ada
 
 #### The Spectral Scaling Condition and Muon <a id="the-spectral-scaling-condition-and-muon" name="the-spectral-scaling-condition-and-muon"></a>
 
-As Yang et al. (2023) show, all $\mu\text{P}$ rules can be unified under a single operator-norm principle: for a layer mapping $\mathbf{h} \in \mathbb{R}^{d_{\text{in}}}$ with $\|\mathbf{h}\|_2 = \Theta(\sqrt{d_{\text{in}}})$ to $\mathbf{z} \in \mathbb{R}^{d_{\text{out}}}$ with $\|\mathbf{z}\|_2 = \Theta(\sqrt{d_{\text{out}}})$, preserving $\Theta(1)$ entrywise activations and updates requires both the weight matrix $\mathbf{W}$ and its update $\Delta\mathbf{W}$ to have spectral norm
+As Yang et al. (2023) show, all $\mu\text{P}$ rules can be unified under a single operator-norm principle: for a layer mapping $\mathbf{h} \in \mathbb{R}^{d_{\text{in}}}$ with $\\|\mathbf{h}\\|_2 = \Theta(\sqrt{d_{\text{in}}})$ to $\mathbf{z} \in \mathbb{R}^{d_{\text{out}}}$ with $\\|\mathbf{z}\\|_2 = \Theta(\sqrt{d_{\text{out}}})$, preserving $\Theta(1)$ entrywise activations and updates requires both the weight matrix $\mathbf{W}$ and its update $\Delta\mathbf{W}$ to have spectral norm
 
 $$
-\|\Delta\mathbf{W}\|_2 = \Theta\!\left(\sqrt{\frac{d_{\textrm{out}}}{d_{\textrm{in}}}}\right).
+\\|\Delta\mathbf{W}\\|_2 = \Theta\\!\left(\sqrt{\frac{d_{\textrm{out}}}{d_{\textrm{in}}}}\right).
 $$
 
 <p align="right">(9.9.2)</p>
 
 <a id="eq_spectral_condition" name="eq_spectral_condition"></a>
 
-For a square $n \times n$ hidden matrix, [Eq. 9.9.2](#eq_spectral_condition) requires $\|\Delta\mathbf{W}\|_2 = \Theta(1)$. Under Adam, a rank-$1$ sign update has $\|\Delta\mathbf{W}\|_2 = \Theta(\eta n)$, requiring $\eta \propto 1/n$. Under Muon ([Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon)), the orthogonalized update $\mathrm{NS}_5(\cdot)$ has unit spectral norm by construction; if scaled by $\sqrt{d_{\text{out}}/d_{\text{in}}}$ (Bernstein, 2025), its learning rate transfers across widths directly with no $1/m$ correction (whereas the AdamW-matched factor $0.2\sqrt{\max(d_{\text{out}}, d_{\text{in}})}$ of [Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon) has spectral norm $\Theta(\eta\sqrt{n})$ and therefore scales as $\eta \propto 1/\sqrt{n}$; Exercise [Spectral norm condition across layers and optimizers](#ex_scaling-spectral)).
+For a square $n \times n$ hidden matrix, [Eq. 9.9.2](#eq_spectral_condition) requires $\\|\Delta\mathbf{W}\\|_2 = \Theta(1)$. Under Adam, a rank-$1$ sign update has $\\|\Delta\mathbf{W}\\|_2 = \Theta(\eta n)$, requiring $\eta \propto 1/n$. Under Muon ([Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon)), the orthogonalized update $\mathrm{NS}_5(\cdot)$ has unit spectral norm by construction; if scaled by $\sqrt{d_{\text{out}}/d_{\text{in}}}$ (Bernstein, 2025), its learning rate transfers across widths directly with no $1/m$ correction (whereas the AdamW-matched factor $0.2\sqrt{\max(d_{\text{out}}, d_{\text{in}})}$ of [Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon) has spectral norm $\Theta(\eta\sqrt{n})$ and therefore scales as $\eta \propto 1/\sqrt{n}$; Exercise [Spectral norm condition across layers and optimizers](#ex_scaling-spectral)).
 
 #### Depth, Weight Decay, and Finite Size <a id="subsec_scaling-depth" name="subsec_scaling-depth"></a>
 
@@ -736,11 +736,11 @@ Under standard parametrization (SP), a single Adam step changes the output of a 
 
 1. <a id="ex_scaling-breaking-mup" name="ex_scaling-breaking-mup"></a>[code] **Diagnosing broken $\mu\text{P}$ rules with the coordinate check.** Set `base_width=128` in `MuMLP` and use `coord_check` at `lr_128` to test three deliberate bugs one at a time: (a) omitting the $1/m$ logit multiplier, (b) omitting the $\eta/m$ hidden learning-rate scaling, and (c) scaling the hidden learning rate by $\eta/m^2$. Identify which errors `coord_check` catches immediately and why over-shrinking updates ($\eta/m^2$) requires a multi-step loss sweep to detect.
 
-1. <a id="ex_scaling-base" name="ex_scaling-base"></a>[code] **Effect of the reference base width.** Rerun the $\mu\text{P}$ sweep with `base_width=128` across widths $\{128, 512, 2048, 8192\}$, verify that the log–log slope of $\eta^\star(n)$ remains near zero, and identify which constant ratio (input-to-hidden learning-rate ratio vs. initial logit scale) accounts for the loss difference at width $8{,}192$.
+1. <a id="ex_scaling-base" name="ex_scaling-base"></a>[code] **Effect of the reference base width.** Rerun the $\mu\text{P}$ sweep with `base_width=128` across widths $\\{128, 512, 2048, 8192\\}$, verify that the log–log slope of $\eta^\star(n)$ remains near zero, and identify which constant ratio (input-to-hidden learning-rate ratio vs. initial logit scale) accounts for the loss difference at width $8{,}192$.
 
 1. <a id="ex_scaling-spectral" name="ex_scaling-spectral"></a>**Spectral norm condition across layers and optimizers.** ● Using [Eq. 9.9.2](#eq_spectral_condition), verify that the $\mu\text{P}$ rules of [Table: Maximal Update Parametrization ($\mu\text{P}$) rules for Adam…](#tab_mup-rules) give input, hidden, and output layers updates of spectral norm $\Theta(\sqrt{d_{\text{out}}/d_{\text{in}}})$ under a rank-$1$ Adam step, and derive the width scaling of $\eta$ required for Muon ([Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon)) on the four block matrices of `TinyLM`.
 
-1. <a id="ex_scaling-tinylm" name="ex_scaling-tinylm"></a>[code] **Implementing $\mu\text{P}$ and the coordinate check on `TinyLM`.** ● Apply [Table: Maximal Update Parametrization ($\mu\text{P}$) rules for a…](#tab_mup-transformer) to `d2l.TinyLM` across `d_model` $\in \{64, 128, 256, 512, 1024\}$ (`num_heads=2`, `base_width=64`) and verify with a one-step coordinate check at $\eta = 3 \times 10^{-3}$ that all sublayer output and logit magnitudes remain flat with width.
+1. <a id="ex_scaling-tinylm" name="ex_scaling-tinylm"></a>[code] **Implementing $\mu\text{P}$ and the coordinate check on `TinyLM`.** ● Apply [Table: Maximal Update Parametrization ($\mu\text{P}$) rules for a…](#tab_mup-transformer) to `d2l.TinyLM` across `d_model` $\in \\{64, 128, 256, 512, 1024\\}$ (`num_heads=2`, `base_width=64`) and verify with a one-step coordinate check at $\eta = 3 \times 10^{-3}$ that all sublayer output and logit magnitudes remain flat with width.
 
 [Discussions](https://d2l.discourse.group/t/36766)
 
@@ -752,7 +752,7 @@ Even at extreme scale (such as the $540$-billion-parameter PaLM model trained ac
 
 1. **Guards against transient instabilities:** Global-norm **gradient clipping** ([An RNN Language Model from Scratch](13_chapter_recurrent-neural-networks.md#sec_rnn-scratch)) caps anomalous steps under SGD and protects AdamW's second-moment accumulator $\mathbf{v}_t$ from transient gradient spikes, paired with checkpoint-and-rewind recovery.
 2. **Iterate smoothing:** Maintaining an **exponential moving average (EMA)** of model weights eliminates high-frequency noise-ball fluctuations without requiring a full learning-rate decay to zero.
-3. **Systematic calibration from short proxy runs:** Selecting the batch size from device throughput and $b_{\text{noise}}$ ([Section 9.8](#sec_batch_size)), adopting battle-tested optimizer defaults, and calibrating the peak learning rate on a short run ($10\%$ of the horizon) before executing the full warmup-and-decay schedule ([Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler)).
+3. **Systematic calibration from short proxy runs:** Selecting the batch size from device throughput and $b_{\text{noise}}$ ([Section 9.8](#sec_batch_size)), adopting battle-tested optimizer defaults, and calibrating the peak learning rate on a short run ($10\\%$ of the horizon) before executing the full warmup-and-decay schedule ([Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler)).
 
 In this section, we examine each of these three pillars and assemble them into a complete end-to-end configuration for an untuned $3.3$-million-parameter, $4$-block `TinyLM`.
 
@@ -775,17 +775,17 @@ import random
 
 ### Gradient Clipping and Spike Recovery <a id="gradient-clipping-and-spike-recovery" name="gradient-clipping-and-spike-recovery"></a>
 
-As introduced for recurrent networks in [An RNN Language Model from Scratch](13_chapter_recurrent-neural-networks.md#sec_rnn-scratch), global-norm **gradient clipping** treats the concatenated gradient across all parameters as a single vector $\mathbf{g}$ and rescales it whenever its Euclidean norm $\|\mathbf{g}\|_2$ exceeds a threshold $\theta$:
+As introduced for recurrent networks in [An RNN Language Model from Scratch](13_chapter_recurrent-neural-networks.md#sec_rnn-scratch), global-norm **gradient clipping** treats the concatenated gradient across all parameters as a single vector $\mathbf{g}$ and rescales it whenever its Euclidean norm $\\|\mathbf{g}\\|_2$ exceeds a threshold $\theta$:
 
 $$
-\mathbf{g} \leftarrow \min\left(1,\; \frac{\theta}{\|\mathbf{g}\|_2}\right) \mathbf{g}.
+\mathbf{g} \leftarrow \min\left(1,\\; \frac{\theta}{\\|\mathbf{g}\\|_2}\right) \mathbf{g}.
 $$
 
 <p align="right">(9.10.1)</p>
 
 <a id="eq_practice_clip" name="eq_practice_clip"></a>
 
-Because the scaling factor $\theta / \|\mathbf{g}\|_2$ is global, clipping preserves the relative direction across all layers while capping the Euclidean norm of the gradient entering the optimizer at $\theta$.
+Because the scaling factor $\theta / \\|\mathbf{g}\\|_2$ is global, clipping preserves the relative direction across all layers while capping the Euclidean norm of the gradient entering the optimizer at $\theta$.
 
 <a id="practice-gradient-clipping-1" name="practice-gradient-clipping-1"></a>
 
@@ -832,7 +832,7 @@ def run(seed, lr, max_norm, num_steps=2000):
     return losses, torch.stack(optimizer.norms).cpu().numpy()
 ```
 
-We now test $(\eta, \theta) \in \{(1.0, \infty), (1.0, 1.0), (0.3, \infty), (3.0, 1.0)\}$ across two seeds, logging how many steps trigger clipping ($\|\mathbf{g}_t\|_2 > \theta$), the last step on which clipping fires, and the median gradient norm:
+We now test $(\eta, \theta) \in \\{(1.0, \infty), (1.0, 1.0), (0.3, \infty), (3.0, 1.0)\\}$ across two seeds, logging how many steps trigger clipping ($\\|\mathbf{g}_t\\|_2 \gt  \theta$), the last step on which clipping fires, and the median gradient norm:
 
 <a id="practice-a-nan-averted-2" name="practice-a-nan-averted-2"></a>
 
@@ -853,11 +853,11 @@ for seed in seeds:
         print(line)
 ```
 
-At $\eta = 1.0$, clipping at $\theta = 1.0$ fires on only the first few dozen steps (all before step $50$) and never fires again over the remaining $1{,}950$ steps (where the median gradient norm is $\sim 0.25$), rescuing the run from `inf` down to $\sim 1.61\text{--}1.64$ nats. Here clipping acts as a **guard**: it intervenes on $<2\%$ of steps to prevent early transient blow-up (and handle heavy-tailed gradient noise (Zhang et al., 2020)). By contrast, at $\eta = 3.0$, clipping fires on every step for as long as the gradient norm stays finite, and the run still fails to train (its loss stalls at $100\text{--}200$ nats or overflows to `inf`): when clipping is permanently active as a **brake**, the learning rate $\eta$ is simply too large (Godbole et al., 2023). In practice, set $\theta$ roughly $3\text{--}5\times$ above the steady-state median gradient norm (typically $\theta = 1.0$) and monitor the clipping fraction.
+At $\eta = 1.0$, clipping at $\theta = 1.0$ fires on only the first few dozen steps (all before step $50$) and never fires again over the remaining $1{,}950$ steps (where the median gradient norm is $\sim 0.25$), rescuing the run from `inf` down to $\sim 1.61\text{--}1.64$ nats. Here clipping acts as a **guard**: it intervenes on $\lt 2\\%$ of steps to prevent early transient blow-up (and handle heavy-tailed gradient noise (Zhang et al., 2020)). By contrast, at $\eta = 3.0$, clipping fires on every step for as long as the gradient norm stays finite, and the run still fails to train (its loss stalls at $100\text{--}200$ nats or overflows to `inf`): when clipping is permanently active as a **brake**, the learning rate $\eta$ is simply too large (Godbole et al., 2023). In practice, set $\theta$ roughly $3\text{--}5\times$ above the steady-state median gradient norm (typically $\theta = 1.0$) and monitor the clipping fraction.
 
 #### Clipping Under AdamW and Operational Spike Recovery <a id="subsec_practice-spikes" name="subsec_practice-spikes"></a>
 
-Under AdamW ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)), a single anomalous gradient $g \gg \sqrt{v_{t-1}}$ already produces a bounded step of at most $\eta(1-\beta_1)/\sqrt{1-\beta_2}$ ($\approx 3.2\,\eta$ at $\beta_2 = 0.999$, or $0.45\,\eta$ at $\beta_2 = 0.95$). Instead of bounding the immediate step, **clipping under AdamW protects the second-moment state $\mathbf{v}_t$**: an unclipped $100\times$ gradient spike injects $(1-\beta_2) \times 10^4$ times the normal squared gradient into $v_t$, inflating the denominator $\sqrt{\hat{v}_t}$ and paralyzing learning for the next $\sim 1/(1-\beta_2)$ steps ($1{,}000$ steps at $\beta_2 = 0.999$; $20$ steps at $\beta_2 = 0.95$).
+Under AdamW ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)), a single anomalous gradient $g \gg \sqrt{v_{t-1}}$ already produces a bounded step of at most $\eta(1-\beta_1)/\sqrt{1-\beta_2}$ ($\approx 3.2\\,\eta$ at $\beta_2 = 0.999$, or $0.45\\,\eta$ at $\beta_2 = 0.95$). Instead of bounding the immediate step, **clipping under AdamW protects the second-moment state $\mathbf{v}_t$**: an unclipped $100\times$ gradient spike injects $(1-\beta_2) \times 10^4$ times the normal squared gradient into $v_t$, inflating the denominator $\sqrt{\hat{v}_t}$ and paralyzing learning for the next $\sim 1/(1-\beta_2)$ steps ($1{,}000$ steps at $\beta_2 = 0.999$; $20$ steps at $\beta_2 = 0.95$).
 
 When a sudden loss spike occurs despite gradient clipping (and auxiliary logit regularizers such as PaLM's $z$-loss $10^{-4}\log^2(\sum_j e^{o_j})$; Exercise [Softmax logit drift and PaLM's $z$-loss](#ex_practice-logit-drift)), the standard operational remedy (Chowdhery, 2022; Zhang, 2022) is to **rewind to a checkpoint saved $\sim 100$ steps prior to the spike and skip the $200\text{--}500$ minibatches surrounding the trigger**, which requires checkpointing the model weights, optimizer moments $(\mathbf{m}_t, \mathbf{v}_t)$, scheduler step counter, and data-stream cursor at regular intervals.
 
@@ -866,7 +866,7 @@ When a sudden loss spike occurs despite gradient clipping (and auxiliary logit r
 At a constant or non-zero learning rate, stochastic iterates fluctuate continuously around the optimum inside the noise ball ([Section 9.2](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_sgd)), where a mode of curvature $\lambda_{\text{curv}}$ has autocorrelation time $\sim 1/(\eta\lambda_{\text{curv}})$ steps. Maintaining an **exponential moving average (EMA)** $\bar{\mathbf{x}}_t$ of the live parameters $\mathbf{x}_t$ with decay coefficient $\alpha \in [0.99, 0.9999]$ (Polyak & Juditsky, 1992),
 
 $$
-\bar{\mathbf{x}}_t = \alpha\, \bar{\mathbf{x}}_{t-1} + (1 - \alpha)\, \mathbf{x}_t,
+\bar{\mathbf{x}}_t = \alpha\\, \bar{\mathbf{x}}_{t-1} + (1 - \alpha)\\, \mathbf{x}_t,
 $$
 
 <p align="right">(9.10.2)</p>
@@ -957,7 +957,7 @@ d2l.plot(list(range(1, num_epochs + 1)), [live, avg, decayed], 'epoch',
                  'cosine decay, live weights'], legend_loc='outside')
 ```
 
-At a constant learning rate, the live weights jitter over a test-accuracy band of a few percentage points across the last five epochs, and occasionally far more when a single epoch goes badly, whereas their EMA rises smoothly along the top of the band to about $91\%$—matching the final accuracy of the cosine-decayed run without ever lowering the learning rate. Thus, during the constant plateau of a WSD schedule, weight EMA is a cheap approximation to a cooldown branch ([Branching Off the Plateau](15_chapter_optimization-02-adam-and-adamw.md#subsec_scheduler-branching)): it costs no extra steps. It is not a full replacement. On language models, averaging along the plateau recovers part of the cooldown gain, not all of it (Hagele et al., 2024).
+At a constant learning rate, the live weights jitter over a test-accuracy band of a few percentage points across the last five epochs, and occasionally far more when a single epoch goes badly, whereas their EMA rises smoothly along the top of the band to about $91\\%$—matching the final accuracy of the cosine-decayed run without ever lowering the learning rate. Thus, during the constant plateau of a WSD schedule, weight EMA is a cheap approximation to a cooldown branch ([Branching Off the Plateau](15_chapter_optimization-02-adam-and-adamw.md#subsec_scheduler-branching)): it costs no extra steps. It is not a full replacement. On language models, averaging along the plateau recovers part of the cooldown gain, not all of it (Hagele et al., 2024).
 
 ### A Worked End-to-End Configuration <a id="a-worked-end-to-end-configuration" name="a-worked-end-to-end-configuration"></a>
 
@@ -974,16 +974,16 @@ Published optimizer configurations for four large language model pretraining run
 | OLMo 2 7B (OLMo, 2025) | AdamW | 0.9, 0.95 | $3{\times}10^{-4}$, cosine to $3{\times}10^{-5}$ | 2k steps | 1.0 | 0.1 (no emb) | 1,024 seqs |
 | Kimi K2 (Kimi & Team, 2025) | MuonClip | — | $2{\times}10^{-4}$, WSD cosine to $2{\times}10^{-5}$ | 500 steps | — | 0.1 | 67M tokens |
 
-Diagnosing optimization failures from logged metrics (loss, pre-clip gradient norm, clipping fraction, and relative step size $\|\Delta\mathbf{W}\|_{\text{RMS}}/\|\mathbf{W}\|_{\text{RMS}}$).
+Diagnosing optimization failures from logged metrics (loss, pre-clip gradient norm, clipping fraction, and relative step size $\\|\Delta\mathbf{W}\\|_{\text{RMS}}/\\|\mathbf{W}\\|_{\text{RMS}}$).
 
 <a id="tab_practice_symptoms" name="tab_practice_symptoms"></a>
 
 | Logged symptom | Diagnosis | Primary remedy |
 |:--|:--|:--|
 | Loss diverges in first few steps with exploding gradient norms | Step size exceeds initial local sharpness $2/L$ | Add linear warmup or global-norm clipping |
-| Loss stalls high under Adam; initial relative weight updates $>10\%$ | Cold-start step corrupts initialization | Add linear warmup ($1\%\text{--}5\%$ of steps) |
+| Loss stalls high under Adam; initial relative weight updates $\gt 10\\%$ | Cold-start step corrupts initialization | Add linear warmup ($1\\%\text{--}5\\%$ of steps) |
 | Loss stalls high under Adam even behind warmup | Peak learning rate $\eta_0$ too large | Lower $\eta_0$ by $2\text{--}3\times$ |
-| Clipping fires on $>20\%\text{--}50\%$ of steps throughout training | Clipping acting as a constant brake | Lower $\eta_0$ before adjusting $\theta$ |
+| Clipping fires on $\gt 20\\%\text{--}50\\%$ of steps throughout training | Clipping acting as a constant brake | Lower $\eta_0$ before adjusting $\theta$ |
 | Loss plateaus early with high step-to-step variance | Stationary noise ball at current $\eta / b$ | Decay $\eta_t \to 0$, evaluate weight EMA, or increase $b$ |
 | Loss descends smoothly at constant slope until final step | Under-budgeted cumulative travel $B_T$ | Increase peak $\eta_0$ or total steps $T$ |
 
@@ -991,8 +991,8 @@ Following [Table: Published optimizer configurations for four large language mod
 
 1. **Batch size:** $b = 256$ sequences (where hardware throughput saturates and comparable to the post-warmup gradient-noise scale $b_{\text{noise}} \sim 100\text{--}200$).
 2. **Optimizer & guards:** AdamW with $(\beta_1, \beta_2) = (0.9, 0.95)$, decoupled weight decay $\lambda = 0.1$ applied exclusively to 2D hidden matrices ([Parameters Exempt from Weight Decay and Optimizer State Memory](15_chapter_optimization-02-adam-and-adamw.md#subsec_adamw-what-not-to-decay)), global-norm gradient clipping at $\theta = 1.0$, and a short-window weight EMA ($\alpha = 0.995$).
-3. **Peak learning rate calibration:** Three $300$-step ($10\%$-horizon) trial runs across $\eta \in \{10^{-3}, 3 \times 10^{-3}, 10^{-2}\}$ identify $\eta_0 = 3 \times 10^{-3}$ as optimal (with $<5\%$ of steps clipped, confirming that $\theta = 1.0$ acts purely as a guard).
-4. **Schedule:** $60$-step linear warmup ($2\%$ of $T = 3{,}000$) followed by cosine decay to zero, which lowers validation loss by $0.05\text{--}0.06$ nats below the constant-rate baseline ($<0.01$-nat seed spread).
+3. **Peak learning rate calibration:** Three $300$-step ($10\\%$-horizon) trial runs across $\eta \in \\{10^{-3}, 3 \times 10^{-3}, 10^{-2}\\}$ identify $\eta_0 = 3 \times 10^{-3}$ as optimal (with $\lt 5\\%$ of steps clipped, confirming that $\theta = 1.0$ acts purely as a guard).
+4. **Schedule:** $60$-step linear warmup ($2\\%$ of $T = 3{,}000$) followed by cosine decay to zero, which lowers validation loss by $0.05\text{--}0.06$ nats below the constant-rate baseline ($\lt 0.01$-nat seed spread).
 
 We first define `tiny_lm(seed)` to instantiate the $4$-block, width-$256$, $4$-head `TinyLM` and `sample_lm(b)` to draw random training windows for noise-scale estimation:
 
@@ -1039,7 +1039,7 @@ def train(seed, schedule, num_steps, max_norm=1.0, alpha=0.995):
     return losses, model, ema, float(clip_rate)
 ```
 
-At $b = 256$, we measure `d2l.noise_scale` at initialization, run three $300$-step ($10\%$-horizon) proxy trials across $\eta \in \{10^{-3}, 3 \times 10^{-3}, 10^{-2}\}$ to select the peak learning rate `peak`, and re-estimate `noise_scale` after $300$ steps:
+At $b = 256$, we measure `d2l.noise_scale` at initialization, run three $300$-step ($10\\%$-horizon) proxy trials across $\eta \in \\{10^{-3}, 3 \times 10^{-3}, 10^{-2}\\}$ to select the peak learning rate `peak`, and re-estimate `noise_scale` after $300$ steps:
 
 <a id="practice-a-worked-configuration-4" name="practice-a-worked-configuration-4"></a>
 
@@ -1083,17 +1083,17 @@ print(f'spread between the seeds: configured {abs(c1 - c2):.3f}, '
 
 ### Summary <a id="summary-10" name="summary-10"></a>
 
-**Global-norm gradient clipping** ($\mathbf{g} \leftarrow \min(1, \theta/\|\mathbf{g}\|_2)\mathbf{g}$) acts as a **guard** when it fires on a small fraction ($<5\%$) of early or anomalous steps, preventing initial blow-up under SGD and protecting AdamW's second-moment buffer $\mathbf{v}_t$ from gradient spikes, whereas continuous firing signals that $\eta$ is too large and clipping has become a **brake**. **Exponential moving averaging (EMA)** of model weights ($\bar{\mathbf{x}}_t = \alpha\bar{\mathbf{x}}_{t-1} + (1-\alpha)\mathbf{x}_t$) smooths out stationary noise-ball fluctuations without modifying the live trajectory, matching the accuracy of a full cosine decay on constant-rate runs. Reliable large-scale training combines hardware-saturated batch sizes positioned near $b_{\text{noise}}$, AdamW with $(\beta_1, \beta_2) = (0.9, 0.95)$ and decoupled weight decay $\lambda = 0.1$ restricted to 2D weight matrices, global-norm clipping at $\theta = 1.0$, short-horizon peak-LR calibration, and linear warmup followed by cosine or WSD cooldown.
+**Global-norm gradient clipping** ($\mathbf{g} \leftarrow \min(1, \theta/\\|\mathbf{g}\\|_2)\mathbf{g}$) acts as a **guard** when it fires on a small fraction ($\lt 5\\%$) of early or anomalous steps, preventing initial blow-up under SGD and protecting AdamW's second-moment buffer $\mathbf{v}_t$ from gradient spikes, whereas continuous firing signals that $\eta$ is too large and clipping has become a **brake**. **Exponential moving averaging (EMA)** of model weights ($\bar{\mathbf{x}}_t = \alpha\bar{\mathbf{x}}_{t-1} + (1-\alpha)\mathbf{x}_t$) smooths out stationary noise-ball fluctuations without modifying the live trajectory, matching the accuracy of a full cosine decay on constant-rate runs. Reliable large-scale training combines hardware-saturated batch sizes positioned near $b_{\text{noise}}$, AdamW with $(\beta_1, \beta_2) = (0.9, 0.95)$ and decoupled weight decay $\lambda = 0.1$ restricted to 2D weight matrices, global-norm clipping at $\theta = 1.0$, short-horizon peak-LR calibration, and linear warmup followed by cosine or WSD cooldown.
 
 ### Exercises <a id="exercises-10" name="exercises-10"></a>
 
-1. <a id="ex_practice-clipping-regimes" name="ex_practice-clipping-regimes"></a>[code] **Clipping regimes: guard vs. brake.** Sweep $\theta \in \{0.01, 0.1, 0.5, 1.0, 4.0, \infty\}$ at $\eta = 1.0$ with `run` on `TinyLM`, recording the final loss and clipping fraction, and compare clipping against replacing clipping with a $20$-step or $100$-step linear warmup.
+1. <a id="ex_practice-clipping-regimes" name="ex_practice-clipping-regimes"></a>[code] **Clipping regimes: guard vs. brake.** Sweep $\theta \in \\{0.01, 0.1, 0.5, 1.0, 4.0, \infty\\}$ at $\eta = 1.0$ with `run` on `TinyLM`, recording the final loss and clipping fraction, and compare clipping against replacing clipping with a $20$-step or $100$-step linear warmup.
 
-1. <a id="ex_practice-logit-drift" name="ex_practice-logit-drift"></a>**Softmax logit drift and PaLM's $z$-loss.** For output logits $\mathbf{o} \in \mathbb{R}^V$ and partition function $Z = \sum_{j=1}^V e^{o_j}$, show that the cross-entropy gradient has zero sum ($\mathbf{1}^\top \nabla_{\mathbf{o}}\ell_{\text{CE}} = 0$) whereas adding the auxiliary penalty $10^{-4}\log^2 Z$ (Chowdhery, 2022) introduces a restoring gradient $2 \times 10^{-4}(\log Z)\,\mathbf{p}$ that pulls $\log Z$ toward $0$ without altering the uniform-shift invariance of $\mathbf{p} = \mathrm{softmax}(\mathbf{o})$.
+1. <a id="ex_practice-logit-drift" name="ex_practice-logit-drift"></a>**Softmax logit drift and PaLM's $z$-loss.** For output logits $\mathbf{o} \in \mathbb{R}^V$ and partition function $Z = \sum_{j=1}^V e^{o_j}$, show that the cross-entropy gradient has zero sum ($\mathbf{1}^\top \nabla_{\mathbf{o}}\ell_{\text{CE}} = 0$) whereas adding the auxiliary penalty $10^{-4}\log^2 Z$ (Chowdhery, 2022) introduces a restoring gradient $2 \times 10^{-4}(\log Z)\\,\mathbf{p}$ that pulls $\log Z$ toward $0$ without altering the uniform-shift invariance of $\mathbf{p} = \mathrm{softmax}(\mathbf{o})$.
 
-1. <a id="ex_practice-averaging-window" name="ex_practice-averaging-window"></a>[code] **Weight EMA window and start time.** Sweep the EMA decay $\alpha \in \{0.9, 0.99, 0.999, 0.9999\}$ and start epoch `start` $\in \{0, 5, 10\}$ on `train_fashion` at constant $\eta = 0.3$, relating the accuracy trajectories to the effective window $1/(1-\alpha)$ in epochs.
+1. <a id="ex_practice-averaging-window" name="ex_practice-averaging-window"></a>[code] **Weight EMA window and start time.** Sweep the EMA decay $\alpha \in \\{0.9, 0.99, 0.999, 0.9999\\}$ and start epoch `start` $\in \\{0, 5, 10\\}$ on `train_fashion` at constant $\eta = 0.3$, relating the accuracy trajectories to the effective window $1/(1-\alpha)$ in epochs.
 
-1. <a id="ex_practice-worked-configuration" name="ex_practice-worked-configuration"></a>[code] **Ablating the worked configuration.** ● On the $4$-block width-$256$ `TinyLM` of `train`, run two-seed ablations testing: (a) WSD late linear decay vs. cosine decay, (b) removing warmup or removing gradient clipping, (c) shifting the peak rate to $10^{-3}$ or $10^{-2}$, and (d) evaluating the weight EMA of the constant-rate baseline at $\alpha \in \{0.995, 0.999\}$.
+1. <a id="ex_practice-worked-configuration" name="ex_practice-worked-configuration"></a>[code] **Ablating the worked configuration.** ● On the $4$-block width-$256$ `TinyLM` of `train`, run two-seed ablations testing: (a) WSD late linear decay vs. cosine decay, (b) removing warmup or removing gradient clipping, (c) shifting the peak rate to $10^{-3}$ or $10^{-2}$, and (d) evaluating the weight EMA of the constant-rate baseline at $\alpha \in \\{0.995, 0.999\\}$.
 
 [Discussions](https://d2l.discourse.group/t/36767)
 
@@ -1111,7 +1111,7 @@ This section collects foundational textbooks, survey papers, and recent research
 
 #### Visualizing High-Dimensional Loss Landscapes and Mode Connectivity <a id="subsec_optimization-fr-connected-minima" name="subsec_optimization-fr-connected-minima"></a>
 
-Low-dimensional cross-sections of neural network loss surfaces can be misleading unless perturbation directions are normalized filter-by-filter to remove positive-homogeneity scale invariances ($c\,\mathbf{W}_1$ and $c^{-1}\mathbf{W}_2$ compute the same ReLU network). Using filter-normalized slices, Li et al. (2018) showed that residual connections ([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)) transform jagged, non-convex surfaces into smooth basins.
+Low-dimensional cross-sections of neural network loss surfaces can be misleading unless perturbation directions are normalized filter-by-filter to remove positive-homogeneity scale invariances ($c\\,\mathbf{W}_1$ and $c^{-1}\mathbf{W}_2$ compute the same ReLU network). Using filter-normalized slices, Li et al. (2018) showed that residual connections ([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)) transform jagged, non-convex surfaces into smooth basins.
 
 While linear interpolation between two independently trained networks crosses a high-loss barrier, Garipov et al. (2018) and Draxler et al. (2018) discovered **mode connectivity**: simple piecewise-linear curves with a single bend connect independent minima along paths of uniformly low training and test loss. Entezari et al. (2022) and Ainsworth et al. (2023) demonstrated that after aligning hidden units via permutation symmetry ([Section 9.1](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_gd)), the linear barrier between wide networks nearly vanishes.
 
@@ -1131,7 +1131,7 @@ To apply second-order methods to deep networks without forming the $d \times d$ 
 
 #### Stochastic Convergence Rates and Variance Reduction <a id="stochastic-convergence-rates-and-variance-reduction" name="stochastic-convergence-rates-and-variance-reduction"></a>
 
-For general convex objectives, minibatch SGD achieves the minimax-optimal $O(1/\sqrt{T})$ rate (Nemirovski & Yudin, 1983) ([Rates for a Fixed Budget](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-fixed-budget-rates)), while on non-convex smooth objectives it guarantees $\min_{t \le T} \mathbb{E}[\|\nabla f(\mathbf{x}_t)\|^2] = O(1/\sqrt{T})$ (Ghadimi & Lan, 2013) ([Random Iterates on Nonconvex Losses](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-nonconvex-sgd)). Polyak–Ruppert iterate averaging (Polyak & Juditsky, 1992) achieves optimal asymptotic covariance ([Weight Averaging (EMA)](#subsec_practice-weight-averaging)). On finite datasets, **SVRG** (Johnson & Zhang, 2013) ([Variance Reduction](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#sec_mdl-variance-reduction)) eliminates the stationary noise ball via periodic full-dataset control variates, though data augmentation and rapidly shifting features limit its effectiveness in deep learning.
+For general convex objectives, minibatch SGD achieves the minimax-optimal $O(1/\sqrt{T})$ rate (Nemirovski & Yudin, 1983) ([Rates for a Fixed Budget](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-fixed-budget-rates)), while on non-convex smooth objectives it guarantees $\min_{t \le T} \mathbb{E}[\\|\nabla f(\mathbf{x}_t)\\|^2] = O(1/\sqrt{T})$ (Ghadimi & Lan, 2013) ([Random Iterates on Nonconvex Losses](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-nonconvex-sgd)). Polyak–Ruppert iterate averaging (Polyak & Juditsky, 1992) achieves optimal asymptotic covariance ([Weight Averaging (EMA)](#subsec_practice-weight-averaging)). On finite datasets, **SVRG** (Johnson & Zhang, 2013) ([Variance Reduction](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#sec_mdl-variance-reduction)) eliminates the stationary noise ball via periodic full-dataset control variates, though data augmentation and rapidly shifting features limit its effectiveness in deep learning.
 
 ### Matrix and Structural Optimizers <a id="matrix-and-structural-optimizers" name="matrix-and-structural-optimizers"></a>
 

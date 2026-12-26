@@ -14,13 +14,13 @@ Suppose an online retailer wants to sort product photos into ten apparel categor
 
 #### Class Labels <a id="subsec_classification-problem" name="subsec_classification-problem"></a>
 
-Let us start with a concrete $2 \times 2$ grayscale image classification problem with four scalar pixel features $x_1, x_2, x_3, x_4$ and three categories: cat ($1$), chicken ($2$), and dog ($3$). In general, with $q$ classes, an example's label is an integer $y \in \{1, \ldots, q\}$.
+Let us start with a concrete $2 \times 2$ grayscale image classification problem with four scalar pixel features $x_1, x_2, x_3, x_4$ and three categories: cat ($1$), chicken ($2$), and dog ($3$). In general, with $q$ classes, an example's label is an integer $y \in \\{1, \ldots, q\\}$.
 
-To represent unordered categories without imposing a false numerical ordering, statisticians use a *one-hot encoding*: a vector $\mathbf{y} \in \{0, 1\}^q$ with a $1$ in the coordinate of the true class ($y_y = 1$) and $0$ everywhere else. In our three-class example, a cat is $(1, 0, 0)$, a chicken is $(0, 1, 0)$, and a dog is $(0, 0, 1)$. Every pair of distinct classes now sits at the same Euclidean distance $\sqrt{2}$, and $\mathbf{y}$ is itself a valid probability distribution—the degenerate distribution placing all of its mass on the true class—which we can compare directly against our model's predicted distribution $\hat{\mathbf{y}}$. (In equations we use $1$-based class index $y$ and one-hot vector $\mathbf{y}$; in Python code we store the $0$-based integer index directly.)
+To represent unordered categories without imposing a false numerical ordering, statisticians use a *one-hot encoding*: a vector $\mathbf{y} \in \\{0, 1\\}^q$ with a $1$ in the coordinate of the true class ($y_y = 1$) and $0$ everywhere else. In our three-class example, a cat is $(1, 0, 0)$, a chicken is $(0, 1, 0)$, and a dog is $(0, 0, 1)$. Every pair of distinct classes now sits at the same Euclidean distance $\sqrt{2}$, and $\mathbf{y}$ is itself a valid probability distribution—the degenerate distribution placing all of its mass on the true class—which we can compare directly against our model's predicted distribution $\hat{\mathbf{y}}$. (In equations we use $1$-based class index $y$ and one-hot vector $\mathbf{y}$; in Python code we store the $0$-based integer index directly.)
 
 #### Linear Scores <a id="linear-scores" name="linear-scores"></a>
 
-To score all $q$ classes simultaneously, softmax regression assigns each class $j \in \{1, \ldots, q\}$ its own affine function of the input features. Writing $w_{kj}$ for the weight connecting feature $k$ to class $j$ and $b_j$ for class $j$'s bias, our $2 \times 2$ image classifier computes three unnormalized scores (*logits*):
+To score all $q$ classes simultaneously, softmax regression assigns each class $j \in \\{1, \ldots, q\\}$ its own affine function of the input features. Writing $w_{kj}$ for the weight connecting feature $k$ to class $j$ and $b_j$ for class $j$'s bias, our $2 \times 2$ image classifier computes three unnormalized scores (*logits*):
 
 $$
 \begin{aligned}
@@ -52,7 +52,7 @@ $$\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{o}) \quad \textrm{where} \quad \ha
 
 <a id="eq_softmax_y_and_o" name="eq_softmax_y_and_o"></a>
 
-For $\mathbf{o} = (1.0, 2.2, 0.3)$, the exponentials are $(2.72, 9.03, 1.35)$ with sum $13.09$, giving $\hat{\mathbf{y}} = (0.21, 0.69, 0.10)$: a $69\%$ predicted probability for chicken. Because $\exp$ is strictly increasing, softmax preserves the order of the logits, so the most probable class is always the class with the largest logit:
+For $\mathbf{o} = (1.0, 2.2, 0.3)$, the exponentials are $(2.72, 9.03, 1.35)$ with sum $13.09$, giving $\hat{\mathbf{y}} = (0.21, 0.69, 0.10)$: a $69\\%$ predicted probability for chicken. Because $\exp$ is strictly increasing, softmax preserves the order of the logits, so the most probable class is always the class with the largest logit:
 
 $$\mathop{\mathrm{argmax}}_j \hat{y}_j = \mathop{\mathrm{argmax}}_j o_j.$$
 
@@ -104,7 +104,7 @@ Keep in mind our core structural assumption: each example belongs to *exactly on
 
 #### Maximum Likelihood <a id="maximum-likelihood" name="maximum-likelihood"></a>
 
-How should we measure the discrepancy between our predicted probability distribution $\hat{\mathbf{y}}$ and the observed label $y$? Following the maximum-likelihood principle of [Section 2.1](07_chapter_linear-regression-01-linear-regression.md#sec_linear_regression), we interpret $\hat{y}_j = P(y = j \mid \mathbf{x})$ as the conditional probability of class $j$. Using the one-hot vector $\mathbf{y} \in \{0, 1\}^q$, we can write the probability assigned to the observed class $y$ as
+How should we measure the discrepancy between our predicted probability distribution $\hat{\mathbf{y}}$ and the observed label $y$? Following the maximum-likelihood principle of [Section 2.1](07_chapter_linear-regression-01-linear-regression.md#sec_linear_regression), we interpret $\hat{y}_j = P(y = j \mid \mathbf{x})$ as the conditional probability of class $j$. Using the one-hot vector $\mathbf{y} \in \\{0, 1\\}^q$, we can write the probability assigned to the observed class $y$ as
 
 $$P(y \mid \mathbf{x}) = \hat{y}_y = \prod_{j=1}^q \hat{y}_j^{y_j}.$$
 
@@ -123,7 +123,7 @@ $$
 
 This objective is the *cross-entropy loss*. Notice how it behaves:
 
-- Because $\hat{y}_y \in (0, 1)$, $l(\mathbf{y}, \hat{\mathbf{y}}) > 0$ always. It approaches $0$ as $\hat{y}_y \to 1$ and diverges to $+\infty$ as $\hat{y}_y \to 0$ (heavily penalizing confident mistakes).
+- Because $\hat{y}_y \in (0, 1)$, $l(\mathbf{y}, \hat{\mathbf{y}}) \gt  0$ always. It approaches $0$ as $\hat{y}_y \to 1$ and diverges to $+\infty$ as $\hat{y}_y \to 0$ (heavily penalizing confident mistakes).
 - On our image with logits $(1.0, 2.2, 0.3)$ and probabilities $(0.21, 0.69, 0.10)$, if the true label is chicken ($y = 2$), the loss is $-\log 0.69 \approx 0.37$ nats; if the image is actually a dog ($y = 3$), the loss jumps sixfold to $-\log 0.10 \approx 2.30$ nats.
 
 #### The Gradient <a id="subsec_softmax_and_derivatives" name="subsec_softmax_and_derivatives"></a>
@@ -143,15 +143,15 @@ The first term, $\log \sum_{k=1}^q \exp(o_k)$, is the *log-sum-exp* function—a
 $$
 \begin{aligned}
 \frac{\partial l}{\partial o_j} &= \frac{\exp(o_j)}{\sum_{k=1}^q \exp(o_k)} - y_j = \mathrm{softmax}(\mathbf{o})_j - y_j, \\
-\textrm{or} \quad \nabla_{\mathbf{o}}\, l &= \hat{\mathbf{y}} - \mathbf{y}.
+\textrm{or} \quad \nabla_{\mathbf{o}}\\, l &= \hat{\mathbf{y}} - \mathbf{y}.
 \end{aligned}
 $$
 
-Just as in linear regression under squared loss, **the gradient with respect to the natural parameters $\mathbf{o}$ is simply prediction minus observation, $\hat{\mathbf{y}} - \mathbf{y}$** (a universal property of exponential-family generalized linear models; see [Generalized Linear Models](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-glm)). On our chicken image ($\mathbf{y} = (0, 1, 0)$), $\nabla_{\mathbf{o}}\, l = (0.21, -0.31, 0.10)$: one gradient descent step boosts the chicken's logit while pushing down the cat and dog logits in exact proportion to the probability mass each rival wrongly claimed. By the chain rule through $\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b}$, the minibatch gradient with respect to $\mathbf{W}$ is $\frac{1}{n}\mathbf{X}^\top(\hat{\mathbf{Y}} - \mathbf{Y})$, and the loss is globally *convex* in $(\mathbf{W}, \mathbf{b})$ (its Hessian with respect to $\mathbf{o}$ is the covariance matrix of a categorical draw from $\hat{\mathbf{y}}$; see Exercise [Softmax Hessian](#ex_softmax-regression-hessian)).
+Just as in linear regression under squared loss, **the gradient with respect to the natural parameters $\mathbf{o}$ is simply prediction minus observation, $\hat{\mathbf{y}} - \mathbf{y}$** (a universal property of exponential-family generalized linear models; see [Generalized Linear Models](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-glm)). On our chicken image ($\mathbf{y} = (0, 1, 0)$), $\nabla_{\mathbf{o}}\\, l = (0.21, -0.31, 0.10)$: one gradient descent step boosts the chicken's logit while pushing down the cat and dog logits in exact proportion to the probability mass each rival wrongly claimed. By the chain rule through $\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b}$, the minibatch gradient with respect to $\mathbf{W}$ is $\frac{1}{n}\mathbf{X}^\top(\hat{\mathbf{Y}} - \mathbf{Y})$, and the loss is globally *convex* in $(\mathbf{W}, \mathbf{b})$ (its Hessian with respect to $\mathbf{o}$ is the covariance matrix of a categorical draw from $\hat{\mathbf{y}}$; see Exercise [Softmax Hessian](#ex_softmax-regression-hessian)).
 
 | | Linear regression | Softmax regression |
 |:--|--|--|
-| **Target** | continuous $y \in \mathbb{R}$ | class $y \in \{1, \ldots, q\}$, one-hot $\mathbf{y}$ |
+| **Target** | continuous $y \in \mathbb{R}$ | class $y \in \\{1, \ldots, q\\}$, one-hot $\mathbf{y}$ |
 | **Prediction** | $\hat{y} = \mathbf{w}^\top \mathbf{x} + b$ | $\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{W}^\top \mathbf{x} + \mathbf{b})$ |
 | **Probabilistic model** | Gaussian $\mathcal{N}(\hat{y}, \sigma^2)$ | categorical $\mathrm{Cat}(\hat{\mathbf{y}})$ |
 | **Loss (NLL)** | $\frac{1}{2}(\hat{y} - y)^2$ | $-\sum_{j=1}^q y_j \log \hat{y}_j = -\log \hat{y}_y$ |
@@ -167,7 +167,7 @@ which ranges from $0$ (when one outcome is certain) to $\log q$ (when all $q$ ou
 
 $$H(\mathbf{p}, \hat{\mathbf{p}}) = -\sum_{j=1}^q p_j \log \hat{p}_j.$$
 
-By *Gibbs' inequality*, $H(\mathbf{p}, \hat{\mathbf{p}}) \geq H(\mathbf{p})$ with equality if and only if $\hat{\mathbf{p}} = \mathbf{p}$ (their gap is the Kullback--Leibler divergence $D_{\mathrm{KL}}(\mathbf{p} \,\|\, \hat{\mathbf{p}}) = H(\mathbf{p}, \hat{\mathbf{p}}) - H(\mathbf{p}) \geq 0$). Comparing $H(\mathbf{p}, \hat{\mathbf{p}})$ with [Eq. 3.1.4](#eq_l_cross_entropy), our per-example loss $l(\mathbf{y}, \hat{\mathbf{y}}) = H(\mathbf{y}, \hat{\mathbf{y}})$ is literally the cross-entropy between the empirical label distribution $\mathbf{y}$ and the predicted distribution $\hat{\mathbf{y}}$. Better still, when an input is inherently ambiguous, say a blurry photo that is $60\%$ likely to be a shirt and $40\%$ likely to be a T-shirt, Gibbs' inequality guarantees that the expected cross-entropy loss is uniquely minimized when the model reports the true calibrated probabilities $(0.6, 0.4)$ rather than an overconfident guess.
+By *Gibbs' inequality*, $H(\mathbf{p}, \hat{\mathbf{p}}) \geq H(\mathbf{p})$ with equality if and only if $\hat{\mathbf{p}} = \mathbf{p}$ (their gap is the Kullback--Leibler divergence $D_{\mathrm{KL}}(\mathbf{p} \\,\\|\\, \hat{\mathbf{p}}) = H(\mathbf{p}, \hat{\mathbf{p}}) - H(\mathbf{p}) \geq 0$). Comparing $H(\mathbf{p}, \hat{\mathbf{p}})$ with [Eq. 3.1.4](#eq_l_cross_entropy), our per-example loss $l(\mathbf{y}, \hat{\mathbf{y}}) = H(\mathbf{y}, \hat{\mathbf{y}})$ is literally the cross-entropy between the empirical label distribution $\mathbf{y}$ and the predicted distribution $\hat{\mathbf{y}}$. Better still, when an input is inherently ambiguous, say a blurry photo that is $60\\%$ likely to be a shirt and $40\\%$ likely to be a T-shirt, Gibbs' inequality guarantees that the expected cross-entropy loss is uniquely minimized when the model reports the true calibrated probabilities $(0.6, 0.4)$ rather than an overconfident guess.
 
 ### Accuracy and Confidence <a id="accuracy-and-confidence" name="accuracy-and-confidence"></a>
 
@@ -177,7 +177,7 @@ Although we evaluate classifiers by *accuracy* (or *error rate* $= 1 - \textrm{a
 
 $$m = o_y - \max_{j \neq y} o_j.$$
 
-The classifier makes an error ($m < 0$) or a correct prediction ($m > 0$) according to a discontinuous step function of $m$ ([Figure: Zero-one classification error and two-class cross-entropy loss (in…](#fig_mdl-clf-margin-losses)) whose derivative is zero everywhere it exists, starving gradient descent of any learning signal. Cross-entropy replaces that flat step with a smooth, strictly decreasing convex surrogate ($\log(1 + e^{-m})$ for $q = 2$) that upper-bounds the zero-one error (when measured in bits by dividing by $\log 2$) and supplies a nonzero gradient for every example.
+The classifier makes an error ($m \lt  0$) or a correct prediction ($m \gt  0$) according to a discontinuous step function of $m$ ([Figure: Zero-one classification error and two-class cross-entropy loss (in…](#fig_mdl-clf-margin-losses)) whose derivative is zero everywhere it exists, starving gradient descent of any learning signal. Cross-entropy replaces that flat step with a smooth, strictly decreasing convex surrogate ($\log(1 + e^{-m})$ for $q = 2$) that upper-bounds the zero-one error (when measured in bits by dividing by $\log 2$) and supplies a nonzero gradient for every example.
 
 ![Zero-one classification error and two-class cross-entropy loss (in bits, $\log_2(1 + e^{-m})$) as functions of the margin $m = o_y - \max_{j \neq y} o_j$.](img/mdl-clf-margin-losses.svg)
 
@@ -185,9 +185,9 @@ The classifier makes an error ($m < 0$) or a correct prediction ($m > 0$) accord
 
 #### Calibration and Temperature <a id="calibration-and-temperature" name="calibration-and-temperature"></a>
 
-Notice one consequence of the smooth curve in [Figure: Zero-one classification error and two-class cross-entropy loss (in…](#fig_mdl-clf-margin-losses): cross-entropy keeps decreasing even after $m > 0$ and the classification decision is already correct. If a training dataset is *linearly separable*, meaning some $(\mathbf{W}, \mathbf{b})$ classifies every training example correctly ($m^{(i)} > 0$ for all $i$), then multiplying $(\mathbf{W}, \mathbf{b})$ by any scale factor $c > 1$ multiplies every margin by $c$ and drives the training loss toward zero without bound (Exercise [Separable data](#ex_softmax-regression-separable)), pushing all predicted probabilities toward $0$ and $1$ without moving the decision boundary at all.
+Notice one consequence of the smooth curve in [Figure: Zero-one classification error and two-class cross-entropy loss (in…](#fig_mdl-clf-margin-losses): cross-entropy keeps decreasing even after $m \gt  0$ and the classification decision is already correct. If a training dataset is *linearly separable*, meaning some $(\mathbf{W}, \mathbf{b})$ classifies every training example correctly ($m^{(i)} \gt  0$ for all $i$), then multiplying $(\mathbf{W}, \mathbf{b})$ by any scale factor $c \gt  1$ multiplies every margin by $c$ and drives the training loss toward zero without bound (Exercise [Separable data](#ex_softmax-regression-separable)), pushing all predicted probabilities toward $0$ and $1$ without moving the decision boundary at all.
 
-More generally, scaling all logits by the inverse of a positive *temperature* $T > 0$ before applying the softmax,
+More generally, scaling all logits by the inverse of a positive *temperature* $T \gt  0$ before applying the softmax,
 
 $$\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{o} / T),$$
 
@@ -199,7 +199,7 @@ sharpens the distribution toward a one-hot argmax as $T \to 0$ and flattens it t
 
 ### Summary <a id="summary" name="summary"></a>
 
-Softmax regression predicts unordered discrete categories by computing one affine logit per class, $\mathbf{o} = \mathbf{W}^\top\mathbf{x} + \mathbf{b}$, and normalizing them into probabilities $\hat{y}_j = \exp(o_j)/\sum_k \exp(o_k)$, partitioning input space into convex polyhedral decision regions bounded by hyperplanes. Because the softmax operator depends only on pairwise logit differences $o_i - o_j = \log(\hat{y}_i/\hat{y}_j)$, it is invariant to uniform shifts of $\mathbf{o}$ and reduces to binary logistic regression when $q = 2$. Maximizing the categorical likelihood of one-hot targets $\mathbf{y}$ yields the convex cross-entropy loss $l(\mathbf{y}, \hat{\mathbf{y}}) = -\log \hat{y}_y = \log\sum_k \exp(o_k) - o_y$, a smooth upper bound on zero-one classification error whose gradient with respect to the logits collapses to the residual $\hat{\mathbf{y}} - \mathbf{y}$. Dividing the logits by a temperature $T > 0$ tunes prediction confidence between a deterministic argmax and a uniform distribution without altering class rankings or accuracy.
+Softmax regression predicts unordered discrete categories by computing one affine logit per class, $\mathbf{o} = \mathbf{W}^\top\mathbf{x} + \mathbf{b}$, and normalizing them into probabilities $\hat{y}_j = \exp(o_j)/\sum_k \exp(o_k)$, partitioning input space into convex polyhedral decision regions bounded by hyperplanes. Because the softmax operator depends only on pairwise logit differences $o_i - o_j = \log(\hat{y}_i/\hat{y}_j)$, it is invariant to uniform shifts of $\mathbf{o}$ and reduces to binary logistic regression when $q = 2$. Maximizing the categorical likelihood of one-hot targets $\mathbf{y}$ yields the convex cross-entropy loss $l(\mathbf{y}, \hat{\mathbf{y}}) = -\log \hat{y}_y = \log\sum_k \exp(o_k) - o_y$, a smooth upper bound on zero-one classification error whose gradient with respect to the logits collapses to the residual $\hat{\mathbf{y}} - \mathbf{y}$. Dividing the logits by a temperature $T \gt  0$ tunes prediction confidence between a deterministic argmax and a uniform distribution without altering class rankings or accuracy.
 
 ### Exercises <a id="exercises" name="exercises"></a>
 
@@ -226,7 +226,7 @@ Softmax regression predicts unordered discrete categories by computing one affin
    write the cross-entropy loss as a function of the logits,
    $l(\mathbf{y}, \mathbf{o}) = g(\mathbf{o}) - \mathbf{y}^\top \mathbf{o}$
    with $g(\mathbf{o}) = \log \sum_k \exp(o_k)$.
-    1. Compute the Hessian $\partial^2_{\mathbf{o}}\, l(\mathbf{y}, \mathbf{o})$
+    1. Compute the Hessian $\partial^2_{\mathbf{o}}\\, l(\mathbf{y}, \mathbf{o})$
        and show that it does not depend on $\mathbf{y}$.
     1. Let $\mathbf{e}_Y$ be the one-hot vector of a class $Y$ drawn from
        $\mathrm{softmax}(\mathbf{o})$. Compute the covariance matrix of
@@ -254,12 +254,12 @@ Softmax regression predicts unordered discrete categories by computing one affin
    is the log-sum-exp of [The Gradient](#subsec_softmax_and_derivatives) with two
    arguments, so its gradient is the softmax of $(a, b)$.
     1. Prove that
-       $$\max(a, b) < \mathrm{lse}(a, b) \leq \max(a, b) + \log 2,$$
+       $$\max(a, b) \lt  \mathrm{lse}(a, b) \leq \max(a, b) + \log 2,$$
        with equality on the right exactly when $a = b$, and show that the
        gap to $\max(a, b)$ can be made arbitrarily small. Hint: without
        loss of generality set $b = 0$ and $a \geq 0$.
-    1. Prove that for every $\lambda > 0$
-       $$\max(a, b) < \lambda^{-1} \mathrm{lse}(\lambda a, \lambda b) \leq \max(a, b) + \lambda^{-1} \log 2,$$
+    1. Prove that for every $\lambda \gt  0$
+       $$\max(a, b) \lt  \lambda^{-1} \mathrm{lse}(\lambda a, \lambda b) \leq \max(a, b) + \lambda^{-1} \log 2,$$
        and conclude that
        $\lambda^{-1} \mathrm{lse}(\lambda a, \lambda b) \to \max(a, b)$
        as $\lambda \to \infty$.
@@ -270,7 +270,7 @@ Softmax regression predicts unordered discrete categories by computing one affin
 1. <a id="ex_softmax-regression-temperature" name="ex_softmax-regression-temperature"></a>**Temperature.** Let $P = \mathrm{softmax}(\mathbf{o})$, and let the
    distribution at temperature $T$ be $\mathrm{softmax}(\mathbf{o}/T)$.
    Suppose we pick another distribution $Q$ with $Q(i) \propto P(i)^\alpha$
-   for $\alpha > 0$.
+   for $\alpha \gt  0$.
     1. Which choice of $\alpha$ corresponds to doubling the temperature?
        Which choice corresponds to halving it?
     1. Suppose that exactly $s$ of the $q$ logits attain the largest value.
@@ -289,7 +289,7 @@ Softmax regression predicts unordered discrete categories by computing one affin
    $(\mathbf{W}, \mathbf{b})$ classify every training example correctly and
    without ties: on each example, the logit of the true class strictly
    exceeds every other logit. Consider the scaled parameters
-   $(c\mathbf{W}, c\mathbf{b})$ for $c > 0$.
+   $(c\mathbf{W}, c\mathbf{b})$ for $c \gt  0$.
     1. Show that the cross-entropy loss of every training example strictly
        decreases as $c$ grows and tends to $0$ as $c \to \infty$.
     1. Conclude that the training loss has no minimizer and that every
@@ -297,13 +297,13 @@ Softmax regression predicts unordered discrete categories by computing one affin
        unbounded norm.
     1. Add the weight decay penalty of [Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay), applied
        to both weights and biases,
-       $\frac{\lambda}{2}(\|\mathbf{W}\|^2 + \|\mathbf{b}\|^2)$ with
-       $\lambda > 0$, to the training loss. Show that the penalized loss
+       $\frac{\lambda}{2}(\\|\mathbf{W}\\|^2 + \\|\mathbf{b}\\|^2)$ with
+       $\lambda \gt  0$, to the training loss. Show that the penalized loss
        has a minimizer.
 
 1. **Squared error on probabilities.** Instead of cross-entropy, we could
    fit the predicted probabilities to the one-hot label with the squared
-   loss $\frac{1}{2}\|\hat{\mathbf{y}} - \mathbf{y}\|^2$.
+   loss $\frac{1}{2}\\|\hat{\mathbf{y}} - \mathbf{y}\\|^2$.
     1. Show that the derivatives of the softmax are
        $\partial \hat{y}_k / \partial o_j = \hat{y}_k(\mathbf{1}(j = k) - \hat{y}_j)$,
        and use them to compute the gradient of the squared loss with
@@ -319,7 +319,7 @@ Softmax regression predicts unordered discrete categories by computing one affin
 1. <a id="ex_softmax-regression-gumbel-max-trick" name="ex_softmax-regression-gumbel-max-trick"></a>[code] **Gumbel-max trick.** ● Suppose that a label is generated by
    perturbing every logit with independent noise and reporting the class
    with the largest perturbed score,
-   $y = \mathop{\mathrm{argmax}}_i \, (o_i + \gamma_i)$. Gaussian noise gives
+   $y = \mathop{\mathrm{argmax}}_i \\, (o_i + \gamma_i)$. Gaussian noise gives
    the probit model, whose class probabilities have no closed form; one
    other noise distribution reproduces the softmax probabilities exactly.
    Let $\gamma_1, \ldots, \gamma_q$ be i.i.d. draws from the standard
@@ -327,13 +327,13 @@ Softmax regression predicts unordered discrete categories by computing one affin
    whose CDF is $P(\gamma \leq z) = \exp(-\exp(-z))$.
     1. Show that $P(o_k + \gamma_k \leq z) = \exp(-\exp(o_k)\exp(-z))$.
     1. Show that
-       $P\left(\mathrm{argmax}_i \, (o_i + \gamma_i) = k\right) = \mathrm{softmax}(\mathbf{o})_k$.
+       $P\left(\mathrm{argmax}_i \\, (o_i + \gamma_i) = k\right) = \mathrm{softmax}(\mathbf{o})_k$.
        Hint: condition on the value of $o_k + \gamma_k$ and use the
        substitution $u = \exp(-z)$.
     1. Conclude that scaling the noise, $\gamma_i \mapsto T\gamma_i$,
        samples from $\mathrm{softmax}(\mathbf{o}/T)$.
     1. Verify your result numerically: for $\mathbf{o} = (1.0, 2.2, 0.3)$
-       and $T \in \{0.25, 1, 4\}$, draw $10^5$ samples of
+       and $T \in \\{0.25, 1, 4\\}$, draw $10^5$ samples of
        $\mathrm{argmax}_i (o_i + T\gamma_i)$ and confirm that the
        label frequencies match $\mathrm{softmax}(\mathbf{o}/T)$ up to Monte
        Carlo error.
@@ -342,9 +342,9 @@ Softmax regression predicts unordered discrete categories by computing one affin
 
 ## Image Classification Data <a id="sec_fashion_mnist" name="sec_fashion_mnist"></a>
 
-To train and test softmax regression, we need an image classification benchmark that is rich enough to separate weak models from strong ones yet compact enough to train in seconds inside an interactive notebook. Classic [MNIST](https://en.wikipedia.org/wiki/MNIST_database) handwritten digits (LeCun et al., 1998) ($70{,}000$ grayscale $28 \times 28$ images across 10 digit classes) was a landmark benchmark in the 1990s, but today even trivial models clear $97\%$ accuracy and convolutional networks exceed $99\%$, leaving almost no headroom to see architectural improvements work. At the opposite extreme, ImageNet (Deng et al., 2009) ($1.2$ million color photos across $1{,}000$ categories) requires hours of GPU compute per run.
+To train and test softmax regression, we need an image classification benchmark that is rich enough to separate weak models from strong ones yet compact enough to train in seconds inside an interactive notebook. Classic [MNIST](https://en.wikipedia.org/wiki/MNIST_database) handwritten digits (LeCun et al., 1998) ($70{,}000$ grayscale $28 \times 28$ images across 10 digit classes) was a landmark benchmark in the 1990s, but today even trivial models clear $97\\%$ accuracy and convolutional networks exceed $99\\%$, leaving almost no headroom to see architectural improvements work. At the opposite extreme, ImageNet (Deng et al., 2009) ($1.2$ million color photos across $1{,}000$ categories) requires hours of GPU compute per run.
 
-*Fashion-MNIST* (Xiao et al., 2017) hits the sweet spot: it keeps MNIST's footprint ($60{,}000$ training and $10{,}000$ test grayscale images of size $28 \times 28$ across $10$ balanced classes) while replacing digits with articles of clothing (T-shirt, trouser, pullover, dress, coat, sandal, shirt, sneaker, bag, and ankle boot). On Fashion-MNIST, linear softmax regression reaches roughly $83\%$ accuracy while convolutional networks climb past $90\%$. In this section, we build the `FashionMNIST(d2l.DataModule)` class that feeds our image classifiers across the next several chapters.
+*Fashion-MNIST* (Xiao et al., 2017) hits the sweet spot: it keeps MNIST's footprint ($60{,}000$ training and $10{,}000$ test grayscale images of size $28 \times 28$ across $10$ balanced classes) while replacing digits with articles of clothing (T-shirt, trouser, pullover, dress, coat, sandal, shirt, sneaker, bag, and ankle boot). On Fashion-MNIST, linear softmax regression reaches roughly $83\\%$ accuracy while convolutional networks climb past $90\\%$. In this section, we build the `FashionMNIST(d2l.DataModule)` class that feeds our image classifiers across the next several chapters.
 
 <a id="image-classification-dataset-the-image-classification-dataset" name="image-classification-dataset-the-image-classification-dataset"></a>
 
@@ -513,7 +513,7 @@ Even a quick visual scan previews what our linear classifier is up against: trou
 
 ### Summary <a id="summary-2" name="summary-2"></a>
 
-Fashion-MNIST provides $60{,}000$ training and $10{,}000$ test grayscale $28 \times 28$ images across $10$ balanced clothing categories, making it rich enough to separate linear models ($\sim 83\%$) from convolutional networks ($>90\%$) while small enough to train in seconds. Our `FashionMNIST(d2l.DataModule)` pipeline rescales raw `uint8` pixels to `float32` in $[0, 1]$, supports optional spatial resizing, and delivers reshuffled minibatches alongside integer labels in each framework's native channel layout. Benchmarking the standalone loader sets a lower bound on epoch time, and inspecting a labeled gallery catches silent shape or label mismatches before training starts.
+Fashion-MNIST provides $60{,}000$ training and $10{,}000$ test grayscale $28 \times 28$ images across $10$ balanced clothing categories, making it rich enough to separate linear models ($\sim 83\\%$) from convolutional networks ($\gt 90\\%$) while small enough to train in seconds. Our `FashionMNIST(d2l.DataModule)` pipeline rescales raw `uint8` pixels to `float32` in $[0, 1]$, supports optional spatial resizing, and delivers reshuffled minibatches alongside integer labels in each framework's native channel layout. Benchmarking the standalone loader sets a lower bound on epoch time, and inspecting a labeled gallery catches silent shape or label mismatches before training starts.
 
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
@@ -559,7 +559,7 @@ Fashion-MNIST provides $60{,}000$ training and $10{,}000$ test grayscale $28 \ti
 
 ## Softmax Regression Implementation <a id="sec_softmax_scratch" name="sec_softmax_scratch"></a>
 
-Just as we implemented linear regression both from scratch and concisely in [Chapter 2](07_chapter_linear-regression.md#chap_regression), we now build softmax regression on Fashion-MNIST both ways. We start from raw tensors—implementing the rowwise softmax, vectorized cross-entropy loss, and `SoftmaxRegressionScratch` parameters ($\mathbf{W} \in \mathbb{R}^{784 \times 10}, \mathbf{b} \in \mathbb{R}^{10}$) alongside the reusable `Classifier(d2l.Module)` base class—train to roughly $83\%$ validation accuracy, and inspect what the linear model learned through its $10 \times 10$ confusion matrix and $28 \times 28$ weight templates. In [Concise Implementation](#sec_softmax_concise), we then replace manual tensors and probability clamping with a built-in linear layer and a shifted *log-sum-exp* cross-entropy loss computed directly from raw logits, eliminating floating-point overflow and underflow at once.
+Just as we implemented linear regression both from scratch and concisely in [Chapter 2](07_chapter_linear-regression.md#chap_regression), we now build softmax regression on Fashion-MNIST both ways. We start from raw tensors—implementing the rowwise softmax, vectorized cross-entropy loss, and `SoftmaxRegressionScratch` parameters ($\mathbf{W} \in \mathbb{R}^{784 \times 10}, \mathbf{b} \in \mathbb{R}^{10}$) alongside the reusable `Classifier(d2l.Module)` base class—train to roughly $83\\%$ validation accuracy, and inspect what the linear model learned through its $10 \times 10$ confusion matrix and $28 \times 28$ weight templates. In [Concise Implementation](#sec_softmax_concise), we then replace manual tensors and probability clamping with a built-in linear layer and a shifted *log-sum-exp* cross-entropy loss computed directly from raw logits, eliminating floating-point overflow and underflow at once.
 
 <a id="softmax-regression-scratch-softmax-regression-implementation-from-scratch" name="softmax-regression-scratch-softmax-regression-implementation-from-scratch"></a>
 
@@ -604,7 +604,7 @@ Y_hat, d2l.reduce_sum(Y_hat, 1)
 
 #### Overflow <a id="overflow" name="overflow"></a>
 
-Why should you never deploy this three-line `softmax` formula in production? Because in 32-bit floating point (`float32`), numbers top out near $3.4 \times 10^{38}$, so $\exp(o)$ overflows to `inf` as soon as $o > 88.7$. Feed `softmax` the logits $(1000, 0, 0)$ and $\infty / \infty$ evaluates to `NaN`, even though the true probability distribution is $(1, 0, 0)$ to machine precision.
+Why should you never deploy this three-line `softmax` formula in production? Because in 32-bit floating point (`float32`), numbers top out near $3.4 \times 10^{38}$, so $\exp(o)$ overflows to `inf` as soon as $o \gt  88.7$. Feed `softmax` the logits $(1000, 0, 0)$ and $\infty / \infty$ evaluates to `NaN`, even though the true probability distribution is $(1, 0, 0)$ to machine precision.
 
 As we proved in [Section 3.1](#sec_softmax), softmax is invariant to shifting every logit in a row by the same constant. Subtracting the row maximum $o_{\max} = \max_k o_k$ before exponentiating ensures every exponent $o_j - o_{\max}$ is $\leq 0$ (and the largest is $0$), making overflow impossible. Every framework's built-in softmax applies this shift internally:
 
@@ -624,7 +624,7 @@ For our Fashion-MNIST scratch run below, pixel values lie in $[0, 1]$ and weight
 
 While gradient descent optimizes the smooth cross-entropy loss, humans judge a classifier by its *accuracy*—the fraction of examples where the top-scoring class matches the true label $y^{(i)}$:
 
-$$\textrm{accuracy} = \frac{1}{n} \sum_{i=1}^n \mathbf{1}\!\Big(\mathop{\mathrm{argmax}}_j o^{(i)}_j = y^{(i)}\Big).$$
+$$\textrm{accuracy} = \frac{1}{n} \sum_{i=1}^n \mathbf{1}\\!\Big(\mathop{\mathrm{argmax}}_j o^{(i)}_j = y^{(i)}\Big).$$
 
 <p align="right">(3.3.1)</p>
 
@@ -788,7 +788,7 @@ points recorded in `trainer.history['val_loss'][-1]` and
 trainer.evaluate(model, data)
 ```
 
-Our classifier gets roughly $83\%$ of the validation images right; passing `train=True` evaluates the exact same weights across all $60{,}000$ training images:
+Our classifier gets roughly $83\\%$ of the validation images right; passing `train=True` evaluates the exact same weights across all $60{,}000$ training images:
 
 <a id="softmax-regression-scratch-the-training-run-2" name="softmax-regression-scratch-the-training-run-2"></a>
 
@@ -796,7 +796,7 @@ Our classifier gets roughly $83\%$ of the validation images right; passing `trai
 trainer.evaluate(model, data, train=True)
 ```
 
-After 10 epochs, validation accuracy settles near $83\%$ (varying by $\pm 1\%$ across random seeds) and training accuracy sits near $84\%$. That tiny $1\%$ generalization gap reflects the restricted capacity of a linear classifier: $7{,}850$ parameters cannot memorize $60{,}000$ images ([Section 3.5](#chap_classification_generalization)).
+After 10 epochs, validation accuracy settles near $83\\%$ (varying by $\pm 1\\%$ across random seeds) and training accuracy sits near $84\\%$. That tiny $1\\%$ generalization gap reflects the restricted capacity of a linear classifier: $7{,}850$ parameters cannot memorize $60{,}000$ images ([Section 3.5](#chap_classification_generalization)).
 
 #### Misclassified Images <a id="misclassified-images" name="misclassified-images"></a>
 
@@ -826,13 +826,13 @@ data.visualize([X[wrong], y[wrong]], labels=labels)
 
 To summarize the error pattern across all $10{,}000$ validation images, we tally the $10 \times 10$ *confusion matrix* $\mathbf{N} \in \mathbb{R}^{q \times q}$, where rows index the predicted class $\hat{c}^{(m)} = \mathrm{argmax}_j o^{(m)}_j$ and columns index the true class $y^{(m)}$:
 
-$$N_{ij} = \sum_{m=1}^n \mathbf{1}\big(\hat{c}^{(m)} = i\big)\, \mathbf{1}\big(y^{(m)} = j\big).$$
+$$N_{ij} = \sum_{m=1}^n \mathbf{1}\big(\hat{c}^{(m)} = i\big)\\, \mathbf{1}\big(y^{(m)} = j\big).$$
 
 <p align="right">(3.3.2)</p>
 
 <a id="eq_confusion-matrix" name="eq_confusion-matrix"></a>
 
-(Placing true classes in the columns and predicted classes in the rows makes column-normalized conditional probabilities multiply cleanly as $\boldsymbol{\mu} = \mathbf{C}\mathbf{p}$ when we study label shift in [Section 3.6](08_chapter_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift).) Using one-hot matrices $\mathbf{P}, \mathbf{Y} \in \{0, 1\}^{n \times q}$ for a minibatch's predicted and true classes, the product $\mathbf{P}^\top\mathbf{Y}$ accumulates all $100$ counts in a single matrix multiplication per minibatch:
+(Placing true classes in the columns and predicted classes in the rows makes column-normalized conditional probabilities multiply cleanly as $\boldsymbol{\mu} = \mathbf{C}\mathbf{p}$ when we study label shift in [Section 3.6](08_chapter_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift).) Using one-hot matrices $\mathbf{P}, \mathbf{Y} \in \\{0, 1\\}^{n \times q}$ for a minibatch's predicted and true classes, the product $\mathbf{P}^\top\mathbf{Y}$ accumulates all $100$ counts in a single matrix multiplication per minibatch:
 
 <a id="softmax-regression-scratch-the-confusion-matrix-1" name="softmax-regression-scratch-the-confusion-matrix-1"></a>
 
@@ -879,7 +879,7 @@ for k in np.argsort(mistakes, axis=None)[::-1][:5]:
     print(f'{names[j]} taken for {names[i]}: {int(mistakes[i, j])}')
 ```
 
-The confusion matrix confirms what our visual inspection in [Section 3.2](#sec_fashion_mnist) predicted: trousers, bags, and footwear are recognized $\sim 90\%$ of the time or better, whereas the five largest off-diagonal confusions all occur among the four look-alike upper-body tops (T-shirt, pullover, coat, and shirt)—with shirts recognized only about half the time or less because their silhouette sits right in the middle of the other three.
+The confusion matrix confirms what our visual inspection in [Section 3.2](#sec_fashion_mnist) predicted: trousers, bags, and footwear are recognized $\sim 90\\%$ of the time or better, whereas the five largest off-diagonal confusions all occur among the four look-alike upper-body tops (T-shirt, pullover, coat, and shirt)—with shirts recognized only about half the time or less because their silhouette sits right in the middle of the other three.
 
 #### The Learned Templates <a id="the-learned-templates" name="the-learned-templates"></a>
 
@@ -894,7 +894,7 @@ v = np.abs(templates).max()
 d2l.show_images(templates, 2, 5, titles=names, cmap='RdBu_r', vmin=-v, vmax=v);
 ```
 
-Each template is a recognizable ghostly silhouette of its garment—notice the blue negative channel between the trouser legs that penalizes dresses, and the similar torso shapes of the four tops that differ mainly around the collar and sleeves. Because a linear layer can only take a single fixed global dot product per class, subtle local features like collars or buttons cannot overcome overall silhouette overlap; breaking past $\sim 83\%$ requires nonlinear hidden layers ([Chapter 4](09_chapter_multilayer-perceptrons.md#chap_perceptrons)) and spatial convolutions ([Chapter 6](11_chapter_convolutional-neural-networks.md#chap_cnn)).
+Each template is a recognizable ghostly silhouette of its garment—notice the blue negative channel between the trouser legs that penalizes dresses, and the similar torso shapes of the four tops that differ mainly around the collar and sleeves. Because a linear layer can only take a single fixed global dot product per class, subtle local features like collars or buttons cannot overcome overall silhouette overlap; breaking past $\sim 83\\%$ requires nonlinear hidden layers ([Chapter 4](09_chapter_multilayer-perceptrons.md#chap_perceptrons)) and spatial convolutions ([Chapter 6](11_chapter_convolutional-neural-networks.md#chap_cnn)).
 
 ### Concise Implementation <a id="sec_softmax_concise" name="sec_softmax_concise"></a>
 
@@ -929,7 +929,7 @@ class SoftmaxRegression(d2l.Classifier):  #@save
 
 Why does `SoftmaxRegression.forward` stop at the logits instead of returning probabilities? Recall the twin floating-point hazards of computing $\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{o})$ first and $-\log \hat{y}_y$ second in `float32`:
 
-1. **Overflow:** $\exp(o)$ overflows to `inf` for $o > 88.7$. Subtracting $o_{\max} = \max_k o_k$ from every logit fixes overflow because every shifted exponent $o_k - o_{\max}$ is $\leq 0$.
+1. **Overflow:** $\exp(o)$ overflows to `inf` for $o \gt  88.7$. Subtracting $o_{\max} = \max_k o_k$ from every logit fixes overflow because every shifted exponent $o_k - o_{\max}$ is $\leq 0$.
 2. **Underflow:** Even after shifting by $o_{\max}$, any class whose logit sits more than $104$ below $o_{\max}$ (such as the second class, label 1 in code, in $\mathbf{o} = (0, -200, 0)$) has $\exp(o_y - o_{\max})$ underflow to exact `0.0` in float32. Taking $\log(0.0)$ then produces `-inf` (or, with our scratch `1e-12` clamp, caps the loss at $27.6$ and **zeroes out the gradient**, leaving the model unable to learn from a confident blunder).
 
 We avoid both overflow and underflow by *never materializing intermediate probabilities at all*. Combining the logarithm and the shifted softmax algebraically via the *LogSumExp trick* turns the division into a subtraction:
@@ -969,7 +969,7 @@ SoftmaxRegression(num_outputs=3, lr=0.1).loss(O, y, averaged=False)
 
 #### Training <a id="training" name="training"></a>
 
-Training `SoftmaxRegression` with `d2l.Trainer` takes four lines and reproduces our $\sim 83\%$ validation accuracy with rock-solid numerical stability:
+Training `SoftmaxRegression` with `d2l.Trainer` takes four lines and reproduces our $\sim 83\\%$ validation accuracy with rock-solid numerical stability:
 
 <a id="softmax-regression-concise-training" name="softmax-regression-concise-training"></a>
 
@@ -982,7 +982,7 @@ trainer.fit(model, data)
 
 ### Summary <a id="summary-3" name="summary-3"></a>
 
-Implementing softmax regression from scratch introduces the reusable `Classifier` base class, which pairs smooth cross-entropy optimization during training with discrete $\mathrm{argmax}$ accuracy during validation, reaching roughly $83\%$ validation accuracy on Fashion-MNIST in ten epochs. Accumulating one-hot products $\mathbf{P}^\top\mathbf{Y}$ builds the $10 \times 10$ confusion matrix and reveals that linear errors concentrate among the four upper-body garments whose learned $28 \times 28$ weight templates overlap strongly. Because computing `softmax` and `log` separately overflows for large positive logits and underflows to $\log 0$ for large negative logits, our concise implementation returns raw logits from `forward` and evaluates the shifted log-sum-exp cross-entropy $o_{\max} + \log\sum_k \exp(o_k - o_{\max}) - o_y$, guaranteeing finite values and intact gradients across all logit magnitudes.
+Implementing softmax regression from scratch introduces the reusable `Classifier` base class, which pairs smooth cross-entropy optimization during training with discrete $\mathrm{argmax}$ accuracy during validation, reaching roughly $83\\%$ validation accuracy on Fashion-MNIST in ten epochs. Accumulating one-hot products $\mathbf{P}^\top\mathbf{Y}$ builds the $10 \times 10$ confusion matrix and reveals that linear errors concentrate among the four upper-body garments whose learned $28 \times 28$ weight templates overlap strongly. Because computing `softmax` and `log` separately overflows for large positive logits and underflows to $\log 0$ for large negative logits, our concise implementation returns raw logits from `forward` and evaluates the shifted log-sum-exp cross-entropy $o_{\max} + \log\sum_k \exp(o_k - o_{\max}) - o_y$, guaranteeing finite values and intact gradients across all logit magnitudes.
 
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
@@ -994,7 +994,7 @@ Implementing softmax regression from scratch introduces the reusable `Classifier
     1. Use it as the `loss` of `SoftmaxRegressionScratch` and confirm that
        training is unchanged.
     1. Time both versions on random probability matrices with $256$ rows
-       and $q \in \{10, 10^3, 10^5\}$ columns, and state how the memory
+       and $q \in \\{10, 10^3, 10^5\\}$ columns, and state how the memory
        that each version allocates grows with $q$.
     1. Describe a setting in which the inner-product form applies but the
        indexing form does not.
@@ -1016,7 +1016,7 @@ Implementing softmax regression from scratch introduces the reusable `Classifier
        and the templates with those of the text.
     1. Show that after one SGD step from zero weights, column $j$ of
        $\mathbf{W}$ is proportional to
-       $\sum_i \big(y^{(i)}_j - \tfrac{1}{10}\big)\, \mathbf{x}^{(i)}$ over
+       $\sum_i \big(y^{(i)}_j - \tfrac{1}{10}\big)\\, \mathbf{x}^{(i)}$ over
        the first minibatch: the sum of the images of class $j$ minus a
        tenth of the sum of all images.
     1. Compute the mean image of each class over the training set and
@@ -1049,7 +1049,7 @@ Implementing softmax regression from scratch introduces the reusable `Classifier
     1. In single precision, evaluate the naive expression
        `log(1 + exp(x))`, the rewritten expression, and the rewritten
        expression with `log1p` in place of `log(1 + ...)`, for
-       $x \in \{-100, -20, -5, 0, 5, 20, 100\}$. Compare each value with a
+       $x \in \\{-100, -20, -5, 0, 5, 20, 100\\}$. Compare each value with a
        double-precision reference, and report where each version
        overflows and where it loses all relative accuracy.
     1. Compute the derivative of the naive expression at $x = -20$ by
@@ -1073,9 +1073,9 @@ Implementing softmax regression from scratch introduces the reusable `Classifier
 
 ## Measuring Classifiers <a id="sec_classification" name="sec_classification"></a>
 
-Our Fashion-MNIST softmax regression model classifies roughly $83\%$ of validation images correctly. Does higher accuracy always mean a better classifier? Only when every class is equally important and every type of error carries the exact same cost. In real deployments, three everyday conditions break that symmetry:
+Our Fashion-MNIST softmax regression model classifies roughly $83\\%$ of validation images correctly. Does higher accuracy always mean a better classifier? Only when every class is equally important and every type of error carries the exact same cost. In real deployments, three everyday conditions break that symmetry:
 
-1. **Class imbalance:** When the positive class of interest is rare (say, $1\%$ of patients have a disease or $0.1\%$ of transactions are fraudulent), a useless classifier that always predicts the majority class scores $99\%$ or $99.9\%$ accuracy while catching zero positives.
+1. **Class imbalance:** When the positive class of interest is rare (say, $1\\%$ of patients have a disease or $0.1\\%$ of transactions are fraudulent), a useless classifier that always predicts the majority class scores $99\\%$ or $99.9\\%$ accuracy while catching zero positives.
 2. **Asymmetric error costs:** Missing a life-threatening illness (a false negative) is vastly costlier than ordering a follow-up test (a false positive).
 3. **Probability-driven decisions:** Downstream decision rules act directly on the numerical predicted probabilities $\hat{\mathbf{y}}$, which are trustworthy only if the classifier is *calibrated*.
 
@@ -1096,22 +1096,22 @@ from d2l import torch as d2l
 
 #### Class Imbalance <a id="class-imbalance" name="class-imbalance"></a>
 
-Suppose we screen $100{,}000$ people for a disease with $1\%$ prevalence ($1{,}000$ sick and $99{,}000$ healthy). A trivial rule that ignores every test result and always predicts *healthy* achieves $99\%$ accuracy while detecting not a single sick patient. Now compare it against a real screening test that detects $90\%$ of sick patients while falsely flagging $5\%$ of healthy ones:
+Suppose we screen $100{,}000$ people for a disease with $1\\%$ prevalence ($1{,}000$ sick and $99{,}000$ healthy). A trivial rule that ignores every test result and always predicts *healthy* achieves $99\\%$ accuracy while detecting not a single sick patient. Now compare it against a real screening test that detects $90\\%$ of sick patients while falsely flagging $5\\%$ of healthy ones:
 
 | | sick (positive) | healthy (negative) |
 |:--|--:|--:|
 | **predicted sick** | $900$ (TP) | $4{,}950$ (FP) |
 | **predicted healthy** | $100$ (FN) | $94{,}050$ (TN) |
 
-In this $2 \times 2$ binary confusion matrix, the four cells are *true positives* ($\textrm{TP} = 900$), *false positives* ($\textrm{FP} = 4{,}950$), *false negatives* ($\textrm{FN} = 100$), and *true negatives* ($\textrm{TN} = 94{,}050$). Summing the diagonal gives $94{,}950 / 100{,}000 = 95\%$ accuracy, so raw accuracy ranks the useless "always-healthy" rule ($99\%$) ahead of a lifesaving test ($95\%$).
+In this $2 \times 2$ binary confusion matrix, the four cells are *true positives* ($\textrm{TP} = 900$), *false positives* ($\textrm{FP} = 4{,}950$), *false negatives* ($\textrm{FN} = 100$), and *true negatives* ($\textrm{TN} = 94{,}050$). Summing the diagonal gives $94{,}950 / 100{,}000 = 95\\%$ accuracy, so raw accuracy ranks the useless "always-healthy" rule ($99\\%$) ahead of a lifesaving test ($95\\%$).
 
 To evaluate performance on the positive class specifically, we pair two ratios: *recall* (or *sensitivity* / *true-positive rate*), the fraction of true positives caught, and *precision* (or *positive predictive value*), the fraction of positive flags that are truly positive:
 
 $$\textrm{recall} = \frac{\textrm{TP}}{\textrm{TP} + \textrm{FN}}, \qquad \textrm{precision} = \frac{\textrm{TP}}{\textrm{TP} + \textrm{FP}}.$$
 
-Reading down the first column gives $\textrm{recall} = 900 / 1{,}000 = 0.90$ (versus $0$ for "always healthy"). Reading across the first row gives $\textrm{precision} = 900 / 5{,}850 \approx 0.15$: only $15\%$ of flagged people are actually sick, because $5\%$ false alarms from the huge healthy majority ($4{,}950$) outnumber the $900$ true positives (the Bayes' theorem effect from [Example: Diagnostic Testing](06_chapter_preliminaries-02-calculus.md#subsec_probability_hiv_app)). In two-stage clinical screening, $90\%$ recall with $15\%$ precision is ideal: the cheap first test catches almost every sick patient and sends only the $5{,}850$ flagged patients to a definitive follow-up test.
+Reading down the first column gives $\textrm{recall} = 900 / 1{,}000 = 0.90$ (versus $0$ for "always healthy"). Reading across the first row gives $\textrm{precision} = 900 / 5{,}850 \approx 0.15$: only $15\\%$ of flagged people are actually sick, because $5\\%$ false alarms from the huge healthy majority ($4{,}950$) outnumber the $900$ true positives (the Bayes' theorem effect from [Example: Diagnostic Testing](06_chapter_preliminaries-02-calculus.md#subsec_probability_hiv_app)). In two-stage clinical screening, $90\\%$ recall with $15\\%$ precision is ideal: the cheap first test catches almost every sick patient and sends only the $5{,}850$ flagged patients to a definitive follow-up test.
 
-Let us hold our test's intrinsic recall ($0.90$) and false-alarm rate ($0.05$) fixed while sweeping the disease prevalence across $\{0.1\%, 1\%, 10\%, 50\%\}$:
+Let us hold our test's intrinsic recall ($0.90$) and false-alarm rate ($0.05$) fixed while sweeping the disease prevalence across $\\{0.1\\%, 1\\%, 10\\%, 50\\%\\}$:
 
 <a id="classification-beyond-accuracy" name="classification-beyond-accuracy"></a>
 
@@ -1130,21 +1130,21 @@ Notice what changes and what stays fixed: recall and false-alarm rate are proper
 
 Suppose missing a sick patient costs $\kappa_{\textrm{FN}} = 100$ whereas a false alarm costs $\kappa_{\textrm{FP}} = 1$ (and correct calls cost $0$). Weighted by these penalties, the "always-healthy" rule incurs an expected cost of $100 \times 1{,}000 / 100{,}000 = 1.00$ per person, whereas our screening test costs $(100 \times 100 + 1 \times 4{,}950) / 100{,}000 \approx 0.15$ per person, nearly seven times lower.
 
-More generally, if a classifier estimates probability $p = P(\textrm{sick} \mid \mathbf{x})$ for an individual, predicting *healthy* has expected cost $p\,\kappa_{\textrm{FN}}$ and predicting *sick* has expected cost $(1 - p)\,\kappa_{\textrm{FP}}$. Predicting *sick* minimizes expected cost whenever
+More generally, if a classifier estimates probability $p = P(\textrm{sick} \mid \mathbf{x})$ for an individual, predicting *healthy* has expected cost $p\\,\kappa_{\textrm{FN}}$ and predicting *sick* has expected cost $(1 - p)\\,\kappa_{\textrm{FP}}$. Predicting *sick* minimizes expected cost whenever
 
-$$p \, \kappa_\textrm{FN} > (1 - p)\, \kappa_\textrm{FP}, \quad \textrm{that is,} \quad p > \frac{\kappa_\textrm{FP}}{\kappa_\textrm{FP} + \kappa_\textrm{FN}}.$$
+$$p \\, \kappa_\textrm{FN} \gt  (1 - p)\\, \kappa_\textrm{FP}, \quad \textrm{that is,} \quad p \gt  \frac{\kappa_\textrm{FP}}{\kappa_\textrm{FP} + \kappa_\textrm{FN}}.$$
 
 <p align="right">(3.4.1)</p>
 
 <a id="eq_cost-threshold" name="eq_cost-threshold"></a>
 
-Equal costs ($\kappa_{\textrm{FN}} = \kappa_{\textrm{FP}}$) recover the familiar $1/2$ threshold (argmax classification). With $\kappa_{\textrm{FN}} = 100$ and $\kappa_{\textrm{FP}} = 1$, however, the optimal threshold drops to $1/101 \approx 0.01$: even a $2\%$ predicted risk warrants flagging the patient. Lowering the threshold raises recall at the expense of precision (when costs are unspecified, practitioners often summarize the trade-off via the harmonic mean of precision and recall, the *F1 score* $= 2\,\textrm{precision}\cdot\textrm{recall}/(\textrm{precision} + \textrm{recall})$, or sweep all thresholds via ROC and precision--recall curves; see Exercises [ROC curves](#ex_classification-roc-curves) and [Exercise: AUC as ranking probability](#ex_classification-auc-ranking-probability)).
+Equal costs ($\kappa_{\textrm{FN}} = \kappa_{\textrm{FP}}$) recover the familiar $1/2$ threshold (argmax classification). With $\kappa_{\textrm{FN}} = 100$ and $\kappa_{\textrm{FP}} = 1$, however, the optimal threshold drops to $1/101 \approx 0.01$: even a $2\\%$ predicted risk warrants flagging the patient. Lowering the threshold raises recall at the expense of precision (when costs are unspecified, practitioners often summarize the trade-off via the harmonic mean of precision and recall, the *F1 score* $= 2\\,\textrm{precision}\cdot\textrm{recall}/(\textrm{precision} + \textrm{recall})$, or sweep all thresholds via ROC and precision--recall curves; see Exercises [ROC curves](#ex_classification-roc-curves) and [Exercise: AUC as ranking probability](#ex_classification-auc-ranking-probability)).
 
 ### Calibration <a id="calibration" name="calibration"></a>
 
 #### Reliability Diagrams <a id="reliability-diagrams" name="reliability-diagrams"></a>
 
-Cost-sensitive decision rules like [Eq. 3.4.1](#eq_cost-threshold) act directly on the numerical value of $p$, which means they rely on the classifier being *calibrated*: among all examples where the classifier predicts confidence $\hat{p} \approx 0.80$, roughly $80\%$ should actually be correct.
+Cost-sensitive decision rules like [Eq. 3.4.1](#eq_cost-threshold) act directly on the numerical value of $p$, which means they rely on the classifier being *calibrated*: among all examples where the classifier predicts confidence $\hat{p} \approx 0.80$, roughly $80\\%$ should actually be correct.
 
 In a $q$-class problem, we check top-class calibration by recording each validation prediction's *confidence* $\hat{p}^{(i)} = \max_j \hat{y}^{(i)}_j$ and correctness indicator $c^{(i)} = \mathbf{1}(\mathrm{argmax}_j \hat{y}^{(i)}_j = y^{(i)})$, partitioning the examples into confidence bins $[0, 0.1), [0.1, 0.2), \ldots, [0.9, 1.0]$, and comparing each bin's mean confidence $\bar{p}_b$ against its empirical accuracy $a_b$. Plotting $a_b$ against $\bar{p}_b$ gives a *reliability diagram* (where a perfectly calibrated model lies along the diagonal $a_b = \bar{p}_b$), and their sample-weighted average gap defines the *expected calibration error* (ECE):
 
@@ -1215,11 +1215,11 @@ d2l.plot([mean_conf[used], [0, 1]], [acc[used], [0, 1]], 'mean confidence',
          fmts=('o-', 'k:'), figsize=(3.5, 3.5))
 ```
 
-Across all well-populated bins ($n_b \geq 100$), empirical accuracy tracks mean confidence within eight percentage points, sitting slightly *above* the diagonal (average confidence $\sim 81\%$ vs. accuracy $\sim 83\%$, for an ECE below $0.03$). Unlike deep overparameterized networks, which frequently become severely overconfident, shallow softmax regression on Fashion-MNIST is already well calibrated (slightly underconfident).
+Across all well-populated bins ($n_b \geq 100$), empirical accuracy tracks mean confidence within eight percentage points, sitting slightly *above* the diagonal (average confidence $\sim 81\\%$ vs. accuracy $\sim 83\\%$, for an ECE below $0.03$). Unlike deep overparameterized networks, which frequently become severely overconfident, shallow softmax regression on Fashion-MNIST is already well calibrated (slightly underconfident).
 
 #### Temperature Scaling <a id="temperature-scaling" name="temperature-scaling"></a>
 
-When a reliability diagram reveals miscalibration, *temperature scaling* (Guo et al., 2017) offers a one-parameter post-hoc fix: hold the trained weights fixed, divide the logits by a scalar temperature $T > 0$ ([Section 3.1](#sec_softmax)), and fit $T$ to minimize cross-entropy on a held-out validation split. Because dividing by $T > 0$ preserves logit ordering, temperature scaling never alters a single class prediction or changes accuracy; it only rescales confidence ($T > 1$ damps overconfidence; $T < 1$ sharpens underconfidence). Let us fit $T$ on the first half of our Fashion-MNIST validation set and check the ECE on the second half:
+When a reliability diagram reveals miscalibration, *temperature scaling* (Guo et al., 2017) offers a one-parameter post-hoc fix: hold the trained weights fixed, divide the logits by a scalar temperature $T \gt  0$ ([Section 3.1](#sec_softmax)), and fit $T$ to minimize cross-entropy on a held-out validation split. Because dividing by $T \gt  0$ preserves logit ordering, temperature scaling never alters a single class prediction or changes accuracy; it only rescales confidence ($T \gt  1$ damps overconfidence; $T \lt  1$ sharpens underconfidence). Let us fit $T$ on the first half of our Fashion-MNIST validation set and check the ECE on the second half:
 
 <a id="classification-temperature-scaling" name="classification-temperature-scaling"></a>
 
@@ -1243,7 +1243,7 @@ Consistent with our slightly underconfident reliability curve, the fitted temper
 
 ### Summary <a id="summary-4" name="summary-4"></a>
 
-Raw accuracy is an adequate figure of merit only when classes are balanced and all errors cost the same. When positive examples are rare, true negatives dominate overall accuracy, so we separate positive detection into *recall* ($\textrm{TP}/(\textrm{TP}+\textrm{FN})$, an intrinsic property of the classifier) and *precision* ($\textrm{TP}/(\textrm{TP}+\textrm{FP})$, which scales with population prevalence via Bayes' theorem). When false negatives and false positives carry unequal costs $\kappa_{\textrm{FN}}$ and $\kappa_{\textrm{FP}}$, expected cost is minimized by predicting positive whenever $p > \kappa_{\textrm{FP}}/(\kappa_{\textrm{FP}} + \kappa_{\textrm{FN}})$, a rule that relies on the predicted probabilities being calibrated. Reliability diagrams and expected calibration error audit that agreement, and fitting a single post-hoc temperature $T > 0$ on held-out data rescales confidence without changing accuracy.
+Raw accuracy is an adequate figure of merit only when classes are balanced and all errors cost the same. When positive examples are rare, true negatives dominate overall accuracy, so we separate positive detection into *recall* ($\textrm{TP}/(\textrm{TP}+\textrm{FN})$, an intrinsic property of the classifier) and *precision* ($\textrm{TP}/(\textrm{TP}+\textrm{FP})$, which scales with population prevalence via Bayes' theorem). When false negatives and false positives carry unequal costs $\kappa_{\textrm{FN}}$ and $\kappa_{\textrm{FP}}$, expected cost is minimized by predicting positive whenever $p \gt  \kappa_{\textrm{FP}}/(\kappa_{\textrm{FP}} + \kappa_{\textrm{FN}})$, a rule that relies on the predicted probabilities being calibrated. Reliability diagrams and expected calibration error audit that agreement, and fitting a single post-hoc temperature $T \gt  0$ on held-out data rescales confidence without changing accuracy.
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
@@ -1256,7 +1256,7 @@ Raw accuracy is an adequate figure of merit only when classes are balanced and a
        Check that it reduces to [Eq. 3.4.1](#eq_cost-threshold) for two classes.
     1. Let a correct guess cost $0$ and a wrong guess cost $\lambda_s$,
        and allow the classifier to *abstain* instead of guessing, at a
-       fixed cost $\lambda_r < \lambda_s$. Derive the threshold on the
+       fixed cost $\lambda_r \lt  \lambda_s$. Derive the threshold on the
        top-class probability above which guessing beats abstaining.
     1. In medical diagnosis, deferring to a specialist is cheap relative to
        a misdiagnosis, say $\lambda_r/\lambda_s = 0.05$. Compute the
@@ -1271,10 +1271,10 @@ Raw accuracy is an adequate figure of merit only when classes are balanced and a
 
 1. **Class-weighted loss.** In the screening example of
    [The Limits of Accuracy](#subsec_beyond-accuracy), missing a sick patient costs much
-   more than a false alarm. Give each class $j$ a weight $w_j > 0$ and
+   more than a false alarm. Give each class $j$ a weight $w_j \gt  0$ and
    train $f$ on the class-weighted average loss
 
-   $$\frac{1}{n} \sum_{i=1}^n w_{y^{(i)}}\, l\big(f(\mathbf{x}^{(i)}), y^{(i)}\big),$$
+   $$\frac{1}{n} \sum_{i=1}^n w_{y^{(i)}}\\, l\big(f(\mathbf{x}^{(i)}), y^{(i)}\big),$$
 
    where $l$ is the cross-entropy loss and $y^{(i)}$ is the class of
    example $i$, so that every example of class $j$ counts $w_j$ times.
@@ -1282,19 +1282,19 @@ Raw accuracy is an adequate figure of merit only when classes are balanced and a
        class-conditional densities $p(\mathbf{x} \mid y)$. Show that the
        expected class-weighted loss is proportional to the expected
        unweighted loss under the distribution with the same
-       class-conditionals and class prior proportional to $w_y\, p(y)$.
+       class-conditionals and class prior proportional to $w_y\\, p(y)$.
        Name the change to the training data, rather than to the loss,
        that has the same effect.
     1. Fix an input $\mathbf{x}$ with class probabilities
        $p(j \mid \mathbf{x})$, and suppose the model can output any
        distribution $\hat{\mathbf{y}}$. Show that the expected weighted loss
-       $$-\sum_j w_j\, p(j \mid \mathbf{x}) \log \hat{y}_j$$
-       is minimized by $\hat{y}_j \propto w_j\, p(j \mid \mathbf{x})$.
+       $$-\sum_j w_j\\, p(j \mid \mathbf{x}) \log \hat{y}_j$$
+       is minimized by $\hat{y}_j \propto w_j\\, p(j \mid \mathbf{x})$.
     1. For the two classes healthy and sick, find the threshold on
        $p(\textrm{sick} \mid \mathbf{x})$ above which the $\arg\max$ of
        this $\hat{\mathbf{y}}$ is sick, and choose the weights so that the
        threshold equals that of [Eq. 3.4.1](#eq_cost-threshold). Explain why
-       choosing $w_\textrm{sick} > w_\textrm{healthy}$ raises recall, and
+       choosing $w_\textrm{sick} \gt  w_\textrm{healthy}$ raises recall, and
        what it does to the number of false positives.
 1. **Calibration and usefulness.** A ten-class problem has the same number
    of examples in every class.
@@ -1310,14 +1310,14 @@ Raw accuracy is an adequate figure of merit only when classes are balanced and a
 1. <a id="ex_classification-roc-curves" name="ex_classification-roc-curves"></a>[code] **ROC curves.** A binary classifier that outputs a score
    $s \in (0, 1)$ for the positive class can be thresholded at any
    $\tau \in [0, 1]$, not just $\frac{1}{2}$: predict positive whenever
-   $s > \tau$. The *receiver operating characteristic* (ROC) curve plots
+   $s \gt  \tau$. The *receiver operating characteristic* (ROC) curve plots
    the true-positive rate (recall) against the false-positive rate
    $\textrm{FP}/(\textrm{FP}+\textrm{TN})$ as $\tau$ sweeps from $1$ down
    to $0$. Simulate $1000$ positive and $1000$ negative examples with
    scores $s = \sigma(z)$, where $\sigma(z) = 1/(1 + \exp(-z))$ is the
    sigmoid, $z \sim \mathcal{N}(\mu, 1)$ for positives, and
    $z \sim \mathcal{N}(0, 1)$ for negatives.
-    1. Compute and plot the ROC curve for $\mu \in \{0, 1, 2\}$, and state
+    1. Compute and plot the ROC curve for $\mu \in \\{0, 1, 2\\}$, and state
        which points of the plot the endpoints $\tau = 1$ and $\tau = 0$
        give.
     1. Show that a classifier whose scores are independent of the labels
@@ -1360,10 +1360,10 @@ Raw accuracy is an adequate figure of merit only when classes are balanced and a
 
 ## Generalization in Classification <a id="chap_classification_generalization" name="chap_classification_generalization"></a>
 
-Our Fashion-MNIST classifier achieved roughly $83\%$ accuracy on $10{,}000$ validation images. How far can we trust that number as a guarantee of performance on future garments? Two fundamental obstacles stand in the way:
+Our Fashion-MNIST classifier achieved roughly $83\\%$ accuracy on $10{,}000$ validation images. How far can we trust that number as a guarantee of performance on future garments? Two fundamental obstacles stand in the way:
 
 1. **Finite-sample uncertainty and test-set reuse:** Even a fresh test set of $n = 10{,}000$ images is only a finite random sample, and worse still, in real development we consult the same evaluation split repeatedly as we compare models and tune hyperparameters.
-2. **Memorization vs. learning:** In high dimensions where every training image is distinct, a lookup-table memorizer achieves $100\%$ training accuracy while guessing randomly on every new image. Why does a low training error for a *linear* classifier certify low population error when a memorizer's zero training error certifies nothing?
+2. **Memorization vs. learning:** In high dimensions where every training image is distinct, a lookup-table memorizer achieves $100\\%$ training accuracy while guessing randomly on every new image. Why does a low training error for a *linear* classifier certify low population error when a memorizer's zero training error certifies nothing?
 
 Where [Section 2.6](07_chapter_linear-regression-02-generalization.md#sec_generalization_basics) introduced overfitting and validation splits qualitatively for regression, this section makes generalization quantitative for classification: we derive exact and asymptotic confidence intervals for a test set of size $n$, quantify how selection bias and adaptive overfitting inflate scores under test-set reuse, and introduce the *Vapnik--Chervonenkis (VC) dimension* and *uniform convergence* from statistical learning theory.
 
@@ -1382,7 +1382,7 @@ from d2l import torch as d2l
 
 #### Empirical and Population Error <a id="empirical-and-population-error" name="empirical-and-population-error"></a>
 
-Fix a single classifier $f$ *before* drawing an independent test set $\mathcal{D} = \{(\mathbf{x}^{(i)}, y^{(i)})\}_{i=1}^n$ i.i.d. from the population distribution $P(X, Y)$. Its *empirical error* on $\mathcal{D}$ and its true *population error* are
+Fix a single classifier $f$ *before* drawing an independent test set $\mathcal{D} = \\{(\mathbf{x}^{(i)}, y^{(i)})\\}_{i=1}^n$ i.i.d. from the population distribution $P(X, Y)$. Its *empirical error* on $\mathcal{D}$ and its true *population error* are
 
 $$\epsilon_\mathcal{D}(f) = \frac{1}{n}\sum_{i=1}^n \mathbf{1}\left(f(\mathbf{x}^{(i)}) \neq y^{(i)}\right), \qquad \epsilon(f) = P\left(f(X) \neq Y\right).$$
 
@@ -1394,11 +1394,11 @@ For our Fashion-MNIST classifier ($\epsilon(f) \approx 0.17$) on $n = 10{,}000$ 
 
 #### Confidence Intervals and Hoeffding's Inequality <a id="confidence-intervals-and-hoeffding-s-inequality" name="confidence-intervals-and-hoeffding-s-inequality"></a>
 
-To convert the standard error into a $95\%$ confidence interval $\epsilon_{\mathcal{D}}(f) \pm r$, we have two tools:
+To convert the standard error into a $95\\%$ confidence interval $\epsilon_{\mathcal{D}}(f) \pm r$, we have two tools:
 
 1. **Asymptotic normal interval (Central Limit Theorem):** For large $n$, $\epsilon_{\mathcal{D}}(f)$ is approximately normal, falling within $1.96$ standard errors of $\epsilon(f)$ with probability $\approx 0.95$:
    $$P\left(|\epsilon_\mathcal{D}(f) - \epsilon(f)| \leq 1.96\sqrt{\frac{\epsilon(f)(1 - \epsilon(f))}{n}}\right) \approx 0.95.$$
-   At $\epsilon \approx 0.17$ and $n = 10{,}000$, the $95\%$ normal radius is $1.96 \times 0.0038 \approx 0.007$ ($\pm 0.7$ percentage points); in the worst case ($\epsilon = 1/2$), guaranteeing a $95\%$ radius $\leq 0.01$ takes $n \geq (1.96 \times 0.5 / 0.01)^2 = 9{,}604$ examples. This is a useful way to read the $10{,}000$-example test sets of MNIST, Fashion-MNIST, and CIFAR-10: they pin accuracy to about one point.
+   At $\epsilon \approx 0.17$ and $n = 10{,}000$, the $95\\%$ normal radius is $1.96 \times 0.0038 \approx 0.007$ ($\pm 0.7$ percentage points); in the worst case ($\epsilon = 1/2$), guaranteeing a $95\\%$ radius $\leq 0.01$ takes $n \geq (1.96 \times 0.5 / 0.01)^2 = 9{,}604$ examples. This is a useful way to read the $10{,}000$-example test sets of MNIST, Fashion-MNIST, and CIFAR-10: they pin accuracy to about one point.
 2. **Finite-sample Hoeffding interval:** Because the normal approximation can undercover badly when $\epsilon(f)$ is very close to $0$ (where a small test set may observe zero mistakes and collapse the plug-in normal radius to $0$), *Hoeffding's inequality* (Hoeffding, 1963) uses only the fact that each error lies in $[0, 1]$ to give an exact bound valid for every $n$ and every distribution ([Section 36.9](33_chapter_mdl-probability-statistics-08-concentration-inequalities.md#sec_mdl-concentration-generalization)):
    $$
    P\left(|\epsilon_\mathcal{D}(f) - \epsilon(f)| \geq t\right) \leq 2\exp\left(-2nt^2\right).
@@ -1408,9 +1408,9 @@ To convert the standard error into a $95\%$ confidence interval $\epsilon_{\math
 
 <a id="eq_generalization-classification-hoeffding" name="eq_generalization-classification-hoeffding"></a>
 
-   Setting the right-hand side to $\delta = 0.05$ yields the $95\%$ Hoeffding radius $r = \sqrt{\log(2/\delta)/(2n)}$ (requiring $n \geq \log(40)/(2 \times 0.01^2) \approx 18{,}445$ examples for $r \leq 0.01$, roughly twice the normal prescription: both assume the worst-case variance $1/4$, but Hoeffding's exponential tail bound holds for every $n$ and is looser than the exact normal quantile).
+   Setting the right-hand side to $\delta = 0.05$ yields the $95\\%$ Hoeffding radius $r = \sqrt{\log(2/\delta)/(2n)}$ (requiring $n \geq \log(40)/(2 \times 0.01^2) \approx 18{,}445$ examples for $r \leq 0.01$, roughly twice the normal prescription: both assume the worst-case variance $1/4$, but Hoeffding's exponential tail bound holds for every $n$ and is looser than the exact normal quantile).
 
-Let us simulate $10{,}000$ independent test sets across sizes $n \in [100, 10{,}000]$ for two classifiers (one with $\epsilon = 0.17$ and one with $\epsilon = 0.01$) and plot the empirical coverage of both $95\%$ intervals:
+Let us simulate $10{,}000$ independent test sets across sizes $n \in [100, 10{,}000]$ for two classifiers (one with $\epsilon = 0.17$ and one with $\epsilon = 0.01$) and plot the empirical coverage of both $95\\%$ intervals:
 
 <a id="generalization-classification-the-test-set-2" name="generalization-classification-the-test-set-2"></a>
 
@@ -1433,7 +1433,7 @@ d2l.plot(ns, curves + [[0.95] * len(ns)], 'test set size n', 'coverage',
          fmts=('C0-', 'C0--', 'C1-', 'C1--', 'k:'), figsize=(4.5, 3))
 ```
 
-At $\epsilon = 0.17$, the plug-in normal interval stays close to $95\%$ coverage at every $n$; at $\epsilon = 0.01$ and small $n$, the normal interval drops to $\sim 63\%$ coverage whenever zero-error test sets occur, whereas Hoeffding's conservative interval exceeds $95\%$ coverage everywhere.
+At $\epsilon = 0.17$, the plug-in normal interval stays close to $95\\%$ coverage at every $n$; at $\epsilon = 0.01$ and small $n$, the normal interval drops to $\sim 63\\%$ coverage whenever zero-error test sets occur, whereas Hoeffding's conservative interval exceeds $95\\%$ coverage everywhere.
 
 ### Test Set Reuse <a id="test-set-reuse" name="test-set-reuse"></a>
 
@@ -1479,7 +1479,7 @@ print(f'majority vote: {(vote == labels).mean():.3f}, '
       f'best single guesser: {accuracy[:1000].max():.3f}')
 ```
 
-Without ever seeing an individual test label, using only $1{,}000$ scalar accuracy queries, the majority vote of pure coin flippers jumps to $\sim 70\%$ test accuracy while still having $50\%$ population accuracy on any new data. (In fact, $O(n)$ queries can reconstruct every test label; see Exercise [Leaking a test set](#ex_generalization-classification-leaking-test-set).) This is why hyperparameter tuning and architecture exploration belong on a validation split (Exercise [A validation split for Fashion-MNIST](#ex_generalization-classification-validation-split)), leaving the test set for one-shot final evaluation.
+Without ever seeing an individual test label, using only $1{,}000$ scalar accuracy queries, the majority vote of pure coin flippers jumps to $\sim 70\\%$ test accuracy while still having $50\\%$ population accuracy on any new data. (In fact, $O(n)$ queries can reconstruct every test label; see Exercise [Leaking a test set](#ex_generalization-classification-leaking-test-set).) This is why hyperparameter tuning and architecture exploration belong on a validation split (Exercise [A validation split for Fashion-MNIST](#ex_generalization-classification-validation-split)), leaving the test set for one-shot final evaluation.
 
 How much damage has a decade of reuse done to the standard benchmarks? When Recht et al. (2019) collected fresh test sets for CIFAR-10 and ImageNet, accuracies fell by $3$ to $15$ points, yet the ranking of the models barely changed. The worst case above is possible, but ordinary model development had overfit these test sets far less than the theory permits. The drop itself is better explained by a small change in the data distribution, which is the subject of [Section 3.6](08_chapter_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift).
 
@@ -1487,7 +1487,7 @@ How much damage has a decade of reuse done to the standard benchmarks? When Rech
 
 #### Uniform Convergence <a id="uniform-convergence" name="uniform-convergence"></a>
 
-How can we guarantee *a priori* that a classifier $f_{\mathcal{S}}$ selected from a hypothesis class $\mathcal{F}$ by minimizing training error $\epsilon_{\mathcal{S}}(f)$ on a training set $\mathcal{S}$ of size $n$ will generalize to the population? Since the learner picks $f_{\mathcal{S}} \in \mathcal{F}$ after inspecting $\mathcal{S}$, we need the training error to stay close to the population error *simultaneously for every $f \in \mathcal{F}$* (*uniform convergence*). If $\mathcal{F}$ is finite ($|\mathcal{F}| < \infty$), applying the union bound [Eq. 3.5.2](#eq_generalization-classification-union) across all $k = |\mathcal{F}|$ hypotheses on $\mathcal{S}$ yields, with probability at least $1 - \delta$,
+How can we guarantee *a priori* that a classifier $f_{\mathcal{S}}$ selected from a hypothesis class $\mathcal{F}$ by minimizing training error $\epsilon_{\mathcal{S}}(f)$ on a training set $\mathcal{S}$ of size $n$ will generalize to the population? Since the learner picks $f_{\mathcal{S}} \in \mathcal{F}$ after inspecting $\mathcal{S}$, we need the training error to stay close to the population error *simultaneously for every $f \in \mathcal{F}$* (*uniform convergence*). If $\mathcal{F}$ is finite ($|\mathcal{F}| \lt  \infty$), applying the union bound [Eq. 3.5.2](#eq_generalization-classification-union) across all $k = |\mathcal{F}|$ hypotheses on $\mathcal{S}$ yields, with probability at least $1 - \delta$,
 
 $$
 |\epsilon_\mathcal{S}(f) - \epsilon(f)| \leq \sqrt{\frac{\log(2|\mathcal{F}|/\delta)}{2n}} \quad \textrm{for every } f \in \mathcal{F}.
@@ -1523,7 +1523,7 @@ This theorem answers our conceptual puzzle: because linear classifiers in $\math
 
 ### Summary <a id="summary-5" name="summary-5"></a>
 
-On an untouched test set of $n$ examples, a fixed classifier's empirical error $\epsilon_{\mathcal{D}}(f)$ has standard error $\sqrt{\epsilon(1-\epsilon)/n} \leq 0.5/\sqrt{n}$, so pinning accuracy to within one percentage point at $95\%$ confidence requires roughly $10{,}000$ test examples under the normal approximation or $18{,}500$ under Hoeffding's finite-sample bound. Reusing the same test set to select among $k$ fixed models widens that uncertainty slowly as $\sqrt{\log(2k/\delta)/(2n)}$, whereas adaptive design guided by past test scores can overfit a test set in far fewer queries. To bound generalization from training error alone, statistical learning theory measures hypothesis-class capacity by the VC dimension $v$—the largest set of points the class can shatter ($v = d + 1$ for linear halfspaces in $\mathbb{R}^d$)—yielding a uniform $O(\sqrt{v/n})$ bound that explains why linear models cannot memorize large datasets while remaining vacuous for overparameterized deep networks.
+On an untouched test set of $n$ examples, a fixed classifier's empirical error $\epsilon_{\mathcal{D}}(f)$ has standard error $\sqrt{\epsilon(1-\epsilon)/n} \leq 0.5/\sqrt{n}$, so pinning accuracy to within one percentage point at $95\\%$ confidence requires roughly $10{,}000$ test examples under the normal approximation or $18{,}500$ under Hoeffding's finite-sample bound. Reusing the same test set to select among $k$ fixed models widens that uncertainty slowly as $\sqrt{\log(2k/\delta)/(2n)}$, whereas adaptive design guided by past test scores can overfit a test set in far fewer queries. To bound generalization from training error alone, statistical learning theory measures hypothesis-class capacity by the VC dimension $v$—the largest set of points the class can shatter ($v = d + 1$ for linear halfspaces in $\mathbb{R}^d$)—yielding a uniform $O(\sqrt{v/n})$ bound that explains why linear models cannot memorize large datasets while remaining vacuous for overparameterized deep networks.
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
@@ -1568,7 +1568,7 @@ On an untouched test set of $n$ examples, a fixed classifier's empirical error $
    models on the 10,000 test images. Hold out 10,000 of the 60,000 training
    images as a validation split instead, and train softmax regression on
    the remaining 50,000.
-    1. Choose the learning rate from $\{0.01, 0.03, 0.1, 0.3, 1\}$ by its
+    1. Choose the learning rate from $\\{0.01, 0.03, 0.1, 0.3, 1\\}$ by its
        accuracy on the validation split.
     1. Evaluate the selected model once on the test images, and compare its
        test accuracy with its validation accuracy. Is the difference within
@@ -1582,7 +1582,7 @@ On an untouched test set of $n$ examples, a fixed classifier's empirical error $
    $\mathbb{R}^d$.
     1. Show that they shatter the $d+1$ points
        $\mathbf{0}, \mathbf{e}_1, \ldots, \mathbf{e}_d$. Given arbitrary
-       labels $y_0, y_1, \ldots, y_d \in \{\pm 1\}$, construct $b$ and
+       labels $y_0, y_1, \ldots, y_d \in \\{\pm 1\\}$, construct $b$ and
        $\mathbf{w}$ that produce them. Hint: $f(\mathbf{0})$ depends on $b$
        alone, so choose $b$ first.
     1. Let $\mathbf{x}_1, \ldots, \mathbf{x}_{d+2} \in \mathbb{R}^d$. Show
@@ -1590,13 +1590,13 @@ On an untouched test set of $n$ examples, a fixed classifier's empirical error $
        each $\mathbf{x}_i$ with a 1 appended, are linearly dependent, so that
        $\sum_i a_i [\mathbf{x}_i, 1] = \mathbf{0}$ for some $a_i$ that are
        not all zero. Let $I$ be the indices with
-       $a_i > 0$ and $J$ those with $a_i < 0$. Show that neither is empty and
+       $a_i \gt  0$ and $J$ those with $a_i \lt  0$. Show that neither is empty and
        that no linear classifier labels the points in $I$ with $+1$ and those
        in $J$ with $-1$. Hint: evaluate
        $\sum_i a_i (\mathbf{w}^\top \mathbf{x}_i + b)$ in two ways.
     1. Conclude that the VC dimension is $d + 1$, and show that the convex
-       hulls of $\{\mathbf{x}_i : i \in I\}$ and
-       $\{\mathbf{x}_j : j \in J\}$ intersect.
+       hulls of $\\{\mathbf{x}_i : i \in I\\}$ and
+       $\\{\mathbf{x}_j : j \in J\\}$ intersect.
 
 1. **VC dimension of polynomials.** What is the VC dimension of the class
    of classifiers $f(x) = \mathrm{sign}(p(x))$ with $p$ a polynomial

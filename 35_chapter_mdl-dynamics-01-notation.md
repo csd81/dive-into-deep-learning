@@ -21,9 +21,9 @@ Notation for the dynamics chapter.
 | $\Phi_t$; $\Phi_{s\to t}$ | flow map, $\Phi_t(\mathbf x_0)=\mathbf x(t)$; the map from the state at time $s$ to the state at time $t$ | [Section 38.1](#sec_mdl-odes-solvers) |
 | $L$ | Lipschitz constant of $\mathbf f$ | [Section 38.1](#sec_mdl-odes-solvers) |
 | $T$ | final time (horizon) | [Section 38.1](#sec_mdl-odes-solvers) |
-| $\mathbf A$; $\lambda_j=a_j+\mathrm i\,b_j$; $\mathbf V$, $\boldsymbol\Lambda$ | matrix of a linear field $\dot{\mathbf x}=\mathbf A\mathbf x$; its eigenvalues; matrix of eigenvectors, diagonal matrix of eigenvalues | [Section 38.1](#sec_mdl-odes-solvers) |
+| $\mathbf A$; $\lambda_j=a_j+\mathrm i\\,b_j$; $\mathbf V$, $\boldsymbol\Lambda$ | matrix of a linear field $\dot{\mathbf x}=\mathbf A\mathbf x$; its eigenvalues; matrix of eigenvectors, diagonal matrix of eigenvalues | [Section 38.1](#sec_mdl-odes-solvers) |
 | $\lambda$ | an eigenvalue of $\mathbf A$ or of a Jacobian; for the reverse-time samplers, the multiple $\lambda g$ of the noise amplitude that they inject | [Section 38.1](#sec_mdl-odes-solvers); [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow) |
-| $\mathbf K$ | matrix $\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)$ of the rotation $\dot{\mathbf x}=\mathbf K\mathbf x$ | [Section 38.1](#sec_mdl-odes-solvers) |
+| $\mathbf K$ | matrix $\left(\begin{smallmatrix}0&-1\\\\1&0\end{smallmatrix}\right)$ of the rotation $\dot{\mathbf x}=\mathbf K\mathbf x$ | [Section 38.1](#sec_mdl-odes-solvers) |
 | $\mathbf J$ | Jacobian of $\mathbf f$ | [Section 38.1](#sec_mdl-odes-solvers) |
 | $\mathbf x^\star$ | fixed point of a field, $\mathbf f(\mathbf x^\star)=\mathbf 0$; for a gradient flow, a critical point of the loss | [Section 38.1](#sec_mdl-odes-solvers) |
 | $\mathbf u(t)$, $\mathbf B$ | an input and its matrix, in $\dot{\mathbf x}=\mathbf A\mathbf x+\mathbf B\mathbf u(t)$ | [Section 38.1](#sec_mdl-odes-solvers) |
@@ -40,7 +40,7 @@ Notation for the dynamics chapter.
 | $\mathbf X_t$ ($X_t$ in one dimension) | state of a stochastic process at time $t$, a random variable; $\mathbf x$ is a value it takes | [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
 | $\mathbf W_t$ | Brownian motion | [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
 | $g$, $g(t)$; $\mathbf G$ | noise amplitude of an SDE (its diffusion coefficient), constant or varying in time; noise matrix | [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
-| $\theta$ | rate of the OU process $dX=-\theta X\,dt+g\,dW$; in the scalar example of [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf), the parameter of $\dot x=\theta x$ | [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf); [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
+| $\theta$ | rate of the OU process $dX=-\theta X\\,dt+g\\,dW$; in the scalar example of [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf), the parameter of $\dot x=\theta x$ | [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf); [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
 | $\alpha_t$, $\sigma_t$ | mean factor and standard deviation of $\mathbf X_t$ given $\mathbf X_0$; $\sigma_t$ is the noise level | [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
 | $\phi$ | a smooth function of the state: the function in Itô's lemma and the test function behind the Fokker--Planck equation (elsewhere an angle) | [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes) |
 | $\psi$ | a smooth scalar field, in the vector-calculus preliminaries | [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow) |
@@ -121,7 +121,7 @@ turned by a right angle,
 $$
 \dot{\mathbf x}=\mathbf K\mathbf x,
 \qquad
-\mathbf K=\begin{pmatrix}0&-1\\1&0\end{pmatrix},
+\mathbf K=\begin{pmatrix}0&-1\\\\1&0\end{pmatrix},
 $$
 
 that is $\dot x_1=-x_2$ and $\dot x_2=x_1$. The velocity is perpendicular to
@@ -129,12 +129,12 @@ the position, because $\mathbf x^\top\mathbf K\mathbf x=-x_1x_2+x_2x_1=0$, so
 the length of $\mathbf x$ never changes:
 
 $$
-\frac{d}{dt}\|\mathbf x\|^2=2\,\mathbf x^\top\dot{\mathbf x}
-=2\,\mathbf x^\top\mathbf K\mathbf x=0 .
+\frac{d}{dt}\\|\mathbf x\\|^2=2\\,\mathbf x^\top\dot{\mathbf x}
+=2\\,\mathbf x^\top\mathbf K\mathbf x=0 .
 $$
 
-A point moves on a circle, and since its speed $\|\mathbf K\mathbf x\|$
-equals its radius $\|\mathbf x\|$ it turns at one radian per unit of time:
+A point moves on a circle, and since its speed $\\|\mathbf K\mathbf x\\|$
+equals its radius $\\|\mathbf x\\|$ it turns at one radian per unit of time:
 one revolution takes $2\pi$.
 
 Adding half of the decay to the rotation gives the equation that serves as
@@ -144,14 +144,14 @@ $$
 \dot{\mathbf x}=\mathbf A\mathbf x,
 \qquad
 \mathbf A=-\tfrac12\mathbf I+\mathbf K
-=\begin{pmatrix}-0.5&-1\\1&-0.5\end{pmatrix}.
+=\begin{pmatrix}-0.5&-1\\\\1&-0.5\end{pmatrix}.
 $$
 
 The rotation part does not change the length and the decay part shrinks it:
-$\tfrac{d}{dt}\|\mathbf x\|^2=2\mathbf x^\top\mathbf A\mathbf x
-=-\|\mathbf x\|^2$. This is the decay equation again, now for the squared
-length, so $\|\mathbf x(t)\|^2=e^{-t}\|\mathbf x_0\|^2$ and
-$\|\mathbf x(t)\|=e^{-t/2}\|\mathbf x_0\|$. A point loses length at rate
+$\tfrac{d}{dt}\\|\mathbf x\\|^2=2\mathbf x^\top\mathbf A\mathbf x
+=-\\|\mathbf x\\|^2$. This is the decay equation again, now for the squared
+length, so $\\|\mathbf x(t)\\|^2=e^{-t}\\|\mathbf x_0\\|^2$ and
+$\\|\mathbf x(t)\\|=e^{-t/2}\\|\mathbf x_0\\|$. A point loses length at rate
 $\tfrac12$ while it turns at unit speed: it spirals into the origin
 ([Figure: An ODE as a velocity field](#fig_mdl-dyn-ode-field)). The eigenvalues of $\mathbf A$ are
 $-0.5\pm\mathrm i$. Their real part, $-\tfrac12$, gives the decay and their
@@ -159,7 +159,7 @@ imaginary part, $\pm1$, the angular speed. This is no accident:
 [Linear ODEs and Stability](#sec_mdl-linear-odes-stability) shows that every linear equation of
 this kind is a sum of decays, growths and rotations, one for each eigenvalue.
 
-![An ODE as a velocity field. The faint grid arrows are the field $\mathbf{f}(\mathbf{x})=\mathbf{A}\mathbf{x}$ with $\mathbf{A}=\left(\begin{smallmatrix}-0.5&-1\\1&-0.5\end{smallmatrix}\right)$ and eigenvalues $-0.5\pm\mathrm{i}$. The two coloured curves are trajectories: each follows the local arrow at every instant and spirals into the origin, the one point where the field vanishes (a fixed point).](img/mdl-dyn-ode-field.svg)
+![An ODE as a velocity field. The faint grid arrows are the field $\mathbf{f}(\mathbf{x})=\mathbf{A}\mathbf{x}$ with $\mathbf{A}=\left(\begin{smallmatrix}-0.5&-1\\\\1&-0.5\end{smallmatrix}\right)$ and eigenvalues $-0.5\pm\mathrm{i}$. The two coloured curves are trajectories: each follows the local arrow at every instant and spirals into the origin, the one point where the field vanishes (a fixed point).](img/mdl-dyn-ode-field.svg)
 
 <a id="fig_mdl-dyn-ode-field" name="fig_mdl-dyn-ode-field"></a>
 
@@ -195,7 +195,7 @@ Integrating both sides from $0$ to $t$ ([Section 34.6](31_chapter_mdl-calculus-0
 gives the equivalent **integral form**
 
 $$
-\mathbf{x}(t) = \mathbf{x}_0 + \int_0^t \mathbf{f}(\mathbf{x}(s), s)\,ds .
+\mathbf{x}(t) = \mathbf{x}_0 + \int_0^t \mathbf{f}(\mathbf{x}(s), s)\\,ds .
 $$
 
 <p align="right">(38.1.2)</p>
@@ -216,11 +216,11 @@ $$
 x_c(t) =
 \begin{cases}
 0, & t \le c, \\
-(t - c)^2/4, & t > c,
+(t - c)^2/4, & t \gt  c,
 \end{cases}
 $$
 
-since $\dot x_c=(t-c)/2=\sqrt{x_c}$ for $t>c$. A particle at rest may leave
+since $\dot x_c=(t-c)/2=\sqrt{x_c}$ for $t\gt c$. A particle at rest may leave
 at any time. The solutions fan out from the axis, one for each departure
 time (panel (a) of [Figure: Two fields that the theorem below does not cover](#fig_mdl-dyn-uniqueness-fan)), and we shall call
 this picture the *fan*. A model defined by this field would not assign one
@@ -236,7 +236,7 @@ form [Eq. 38.1.2](#eq_mdl-ode-integral-form): guess a path, read off the velocit
 that the field prescribes along it, add them up from the start to obtain a
 new path, and repeat. This is **Picard iteration**. For
 $\dot x=x$ with $x_0=1$, start from the constant path $\varphi_0\equiv1$ and
-set $\varphi_{k+1}(t)=1+\int_0^t\varphi_k(s)\,ds$:
+set $\varphi_{k+1}(t)=1+\int_0^t\varphi_k(s)\\,ds$:
 
 $$
 \varphi_1(t) = 1 + t,
@@ -256,18 +256,18 @@ continuous in $t$ and globally Lipschitz in $\mathbf{x}$: there is an $L$
 with*
 
 $$
-\|\mathbf{f}(\mathbf{x}, t) - \mathbf{f}(\mathbf{y}, t)\| \le L\,\|\mathbf{x} - \mathbf{y}\|
+\\|\mathbf{f}(\mathbf{x}, t) - \mathbf{f}(\mathbf{y}, t)\\| \le L\\,\\|\mathbf{x} - \mathbf{y}\\|
 \qquad \textrm{for all } \mathbf{x}, \mathbf{y}, t.
 $$
 
 *Then the initial-value problem [Eq. 38.1.1](#eq_mdl-ode-ivp) has exactly one
-solution on $[0, T]$, for every $\mathbf{x}_0$ and every $T>0$*
+solution on $[0, T]$, for every $\mathbf{x}_0$ and every $T\gt 0$*
 (Coddington & Levinson, 1955).
 
 This is the theorem that allows a model to be defined by a field. The
 constant $L$ bounds how fast the arrows may change from point to point.
 Decay has $L=1$, and a linear field $\mathbf A\mathbf x$ has
-$L=\|\mathbf A\|$, where the norm of a matrix is, here and in the rest of
+$L=\\|\mathbf A\\|$, where the norm of a matrix is, here and in the rest of
 the section, its spectral norm: the largest factor by which the matrix
 stretches a vector ([Normal Matrices](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#subsec_mdl-normal-matrices)). The fan is what
 happens when no such $L$ exists near $0$. The proof shows that the Picard
@@ -277,7 +277,7 @@ iterates converge, and that they converge to the only solution.
 problem if and only if it is a fixed point of the **Picard operator**
 
 $$
-(P\boldsymbol{\varphi})(t) = \mathbf{x}_0 + \int_0^t \mathbf{f}(\boldsymbol{\varphi}(s), s)\,ds .
+(P\boldsymbol{\varphi})(t) = \mathbf{x}_0 + \int_0^t \mathbf{f}(\boldsymbol{\varphi}(s), s)\\,ds .
 $$
 
 In words, $P$ is one round of Picard iteration: it reads the velocities along
@@ -288,13 +288,13 @@ start.)
 
 The step that is not routine pulls the Lipschitz bound through the
 integral. For two paths on $[0,\delta]$, write
-$d(\boldsymbol\varphi,\boldsymbol\psi)=\max_{t\le\delta}\|\boldsymbol\varphi(t)-\boldsymbol\psi(t)\|$.
+$d(\boldsymbol\varphi,\boldsymbol\psi)=\max_{t\le\delta}\\|\boldsymbol\varphi(t)-\boldsymbol\psi(t)\\|$.
 Then for $t\le\delta$,
 
 $$
-\|(P\boldsymbol{\varphi})(t) - (P\boldsymbol{\psi})(t)\|
-\le \int_0^t L\,\|\boldsymbol{\varphi}(s) - \boldsymbol{\psi}(s)\|\,ds
-\le L\,\delta\; d(\boldsymbol\varphi,\boldsymbol\psi) .
+\\|(P\boldsymbol{\varphi})(t) - (P\boldsymbol{\psi})(t)\\|
+\le \int_0^t L\\,\\|\boldsymbol{\varphi}(s) - \boldsymbol{\psi}(s)\\|\\,ds
+\le L\\,\delta\\; d(\boldsymbol\varphi,\boldsymbol\psi) .
 $$
 
 With $\delta=1/(2L)$, every application of $P$ halves the distance between
@@ -331,11 +331,11 @@ $$
 x(t) = \frac{x_0}{1 - x_0 t},
 $$
 
-which from a start $x_0>0$ reaches infinity at the finite time $t=1/x_0$
+which from a start $x_0\gt 0$ reaches infinity at the finite time $t=1/x_0$
 (panel (b) of [Figure: Two fields that the theorem below does not cover](#fig_mdl-dyn-uniqueness-fan)). The last step of the
 proof shows why the theorem does not cover it. On the interval
 $|x|\le\rho$ the field is Lipschitz with $L=2\rho$, since
-$|x^2-y^2|=|x+y|\,|x-y|$. The restart length $1/(2L)=1/(4\rho)$ therefore
+$|x^2-y^2|=|x+y|\\,|x-y|$. The restart length $1/(2L)=1/(4\rho)$ therefore
 shrinks as the solution grows, and the restarts can add up to a finite time.
 A field that is Lipschitz only on bounded sets guarantees a solution only
 for a while.
@@ -381,7 +381,7 @@ field.
 autonomous and globally Lipschitz. Then $\Phi_t$ exists for every
 $t\in\mathbb R$, and each $\Phi_t$ is a bijection of $\mathbb R^d$ with
 inverse $\Phi_{-t}$. If instead $\mathbf f(\mathbf x,t)$ depends on time and
-satisfies the hypotheses of the theorem, then for every $T>0$ the map that
+satisfies the hypotheses of the theorem, then for every $T\gt 0$ the map that
 carries the state at time $0$ to the state at time $T$ is a bijection of
 $\mathbb R^d$.*
 
@@ -445,7 +445,7 @@ generative flow needs, and the fields of many neural networks qualify. A
 field built from linear maps and Lipschitz activations, such as
 $\mathbf f(\mathbf x)=\mathbf W_2\tanh(\mathbf W_1\mathbf x+\mathbf b_1)+\mathbf b_2$,
 is globally Lipschitz, with $L$ at most the product of the weight norms and
-the activations' constants ($\|\mathbf W_2\|\,\|\mathbf W_1\|$ here). The
+the activations' constants ($\\|\mathbf W_2\\|\\,\\|\mathbf W_1\\|$ here). The
 model of [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf), whose field may also depend on
 time, is therefore well-posed, and by the corollary its map from input to
 output is a bijection.
@@ -483,9 +483,9 @@ $$
 
 The series converges for every matrix. Stretching by one matrix and then by
 another stretches by at most the product of the two factors,
-$\|\mathbf C\mathbf D\|\le\|\mathbf C\|\,\|\mathbf D\|$, so
-$\|\mathbf C^k\| \le \|\mathbf C\|^k$, and term by term the series is
-dominated by the scalar series for $e^{\|\mathbf C\|}$, which converges.
+$\\|\mathbf C\mathbf D\\|\le\\|\mathbf C\\|\\,\\|\mathbf D\\|$, so
+$\\|\mathbf C^k\\| \le \\|\mathbf C\\|^k$, and term by term the series is
+dominated by the scalar series for $e^{\\|\mathbf C\\|}$, which converges.
 
 **Proposition (the matrix exponential solves linear ODEs).**
 *$\mathbf{x}(t) = e^{\mathbf At}\mathbf{x}_0$ is the unique solution of
@@ -497,15 +497,15 @@ the differentiated series still converges uniformly, by the same domination):
 
 $$
 \frac{d}{dt} e^{\mathbf At}
-= \sum_{k=1}^{\infty} \frac{\mathbf A^k\, t^{k-1}}{(k-1)!}
+= \sum_{k=1}^{\infty} \frac{\mathbf A^k\\, t^{k-1}}{(k-1)!}
 = \mathbf A \sum_{j=0}^{\infty} \frac{(\mathbf At)^j}{j!}
-= \mathbf A\, e^{\mathbf At}.
+= \mathbf A\\, e^{\mathbf At}.
 $$
 
 So $\mathbf{x}(t) = e^{\mathbf At}\mathbf{x}_0$ satisfies the ODE, and at
 $t = 0$ the series collapses to $\mathbf I$, so $\mathbf{x}(0) = \mathbf{x}_0$.
 Uniqueness is Picard--Lindelöf: the field $\mathbf{x} \mapsto \mathbf A\mathbf{x}$
-is Lipschitz with $L = \|\mathbf A\|$. $\blacksquare$
+is Lipschitz with $L = \\|\mathbf A\\|$. $\blacksquare$
 
 An infinite series of matrix powers is not yet a formula we can read. The
 eigendecomposition turns it into $d$ scalar exponentials. Recall from
@@ -524,7 +524,7 @@ each adjacent $\mathbf V^{-1} \mathbf V$ cancels, and summing the series
 $$
 e^{\mathbf At} = \mathbf V e^{\boldsymbol\Lambda t} \mathbf V^{-1},
 \qquad
-e^{\boldsymbol\Lambda t} = \mathrm{diag}\!\left(e^{\lambda_1 t}, \ldots, e^{\lambda_d t}\right).
+e^{\boldsymbol\Lambda t} = \mathrm{diag}\\!\left(e^{\lambda_1 t}, \ldots, e^{\lambda_d t}\right).
 $$
 
 <p align="right">(38.1.6)</p>
@@ -536,7 +536,7 @@ It says that the system decouples. Expand the start in the eigenbasis,
 $\mathbf{x}_0 = \sum_j c_j \mathbf{v}_j$; then
 
 $$
-\mathbf{x}(t) = \sum_{j=1}^{d} c_j\, e^{\lambda_j t}\, \mathbf{v}_j .
+\mathbf{x}(t) = \sum_{j=1}^{d} c_j\\, e^{\lambda_j t}\\, \mathbf{v}_j .
 $$
 
 Along each eigendirection the system is the scalar equation
@@ -558,21 +558,21 @@ $\sin t$:
 
 $$
 e^{\mathbf At}
-=e^{-t/2}\left(\cos t\,\mathbf I+\sin t\,\mathbf K\right)
-=e^{-t/2}\begin{pmatrix}\cos t&-\sin t\\\sin t&\cos t\end{pmatrix}.
+=e^{-t/2}\left(\cos t\\,\mathbf I+\sin t\\,\mathbf K\right)
+=e^{-t/2}\begin{pmatrix}\cos t&-\sin t\\\\\\sin t&\cos t\end{pmatrix}.
 $$
 
 The flow shrinks by $e^{-t/2}$ and turns by $t$ radians, as we found from the
 field itself. From $\mathbf x_0=(2,0)$ at $t=2$ the state is
-$e^{-1}(2\cos2,\,2\sin2)=(-0.306,\,0.669)$, with length $2e^{-1}=0.736$. For this $\mathbf A$ the eigenvectors and eigenvalues
+$e^{-1}(2\cos2,\\,2\sin2)=(-0.306,\\,0.669)$, with length $2e^{-1}=0.736$. For this $\mathbf A$ the eigenvectors and eigenvalues
 $-0.5\pm\mathrm i$ are complex, but the product
 $\mathbf Ve^{\boldsymbol\Lambda t}\mathbf V^{-1}$ is real.
 
 A word of caution: when the two matrices do not commute, the split fails.
-For $\mathbf P=\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)$ and
+For $\mathbf P=\left(\begin{smallmatrix}0&1\\\\0&0\end{smallmatrix}\right)$ and
 $\mathbf Q=\mathbf P^\top$, which both square to zero,
 $e^{\mathbf P}e^{\mathbf Q}=(\mathbf I+\mathbf P)(\mathbf I+\mathbf Q)
-=\left(\begin{smallmatrix}2&1\\1&1\end{smallmatrix}\right)$,
+=\left(\begin{smallmatrix}2&1\\\\1&1\end{smallmatrix}\right)$,
 whereas $e^{\mathbf P+\mathbf Q}$ has $\cosh1\approx1.54$ in both diagonal
 entries.
 
@@ -580,7 +580,7 @@ There is a third route to $e^{\mathbf At}$, which needs neither a series nor
 eigenvectors: the compound-interest limit $(\mathbf I+t\mathbf A/n)^n$ as
 $n\to\infty$. Each factor moves the state along the field for the short time
 $t/n$. How fast does the limit arrive? In the eigenbasis the product is
-$\mathbf V\,\mathrm{diag}\bigl((1+\lambda_jt/n)^n\bigr)\mathbf V^{-1}$, so
+$\mathbf V\\,\mathrm{diag}\bigl((1+\lambda_jt/n)^n\bigr)\mathbf V^{-1}$, so
 it is enough to ask one eigenvalue. Since $\log(1+z)=z-z^2/2+\cdots$,
 
 $$
@@ -611,7 +611,7 @@ for n in [2 ** 10, 2 ** 16, 2 ** 24]:          # compounding (I + tA/n)^n
     print(f'n = 2^{int(np.log2(n))}: error {err:.1e}, n * error = {n * err:.2f}')
 ```
 
-The state $(-0.3062,\,0.6690)$ and its length $0.735759$ agree with the
+The state $(-0.3062,\\,0.6690)$ and its length $0.735759$ agree with the
 values computed by hand. The compounding converges at the predicted rate and
 no faster: the largest entry of its error, multiplied by $n$, stays at
 $0.90$ from $n=2^{10}$ to $n=2^{24}$. This is compound interest with a matrix
@@ -622,17 +622,17 @@ $5\times10^{-8}$.
 #### Stability from Eigenvalues <a id="stability-from-eigenvalues" name="stability-from-eigenvalues"></a>
 
 The decoupled form tells us at a glance whether a linear system settles down.
-Write each eigenvalue as $\lambda_j = a_j + \mathrm i\, b_j$. Its mode has
+Write each eigenvalue as $\lambda_j = a_j + \mathrm i\\, b_j$. Its mode has
 magnitude $|e^{\lambda_j t}| = e^{a_j t}$, since
 $e^{\mathrm i b_jt}=\cos b_jt+\mathrm i\sin b_jt$ has modulus one. The real
 part sets growth or decay; the imaginary part sets rotation. For a
 diagonalizable $\mathbf A$ this gives the following classification.
 
-* If $\mathrm{Re}\lambda_j < 0$ for all $j$, every mode decays, and
+* If $\mathrm{Re}\lambda_j \lt  0$ for all $j$, every mode decays, and
   $\mathbf{x}(t) \to \mathbf{0}$ from every start: the origin is
   **asymptotically stable**. The slowest mode sets the decay rate
   $-\max_j \mathrm{Re}\lambda_j$.
-* If $\mathrm{Re}\lambda_j > 0$ for some $j$, that mode grows
+* If $\mathrm{Re}\lambda_j \gt  0$ for some $j$, that mode grows
   exponentially, and every start with a component along $\mathbf v_j$
   escapes: the origin is **unstable**.
 * In between, a mode with $\mathrm{Re}\lambda_j=0$ neither grows nor
@@ -656,7 +656,7 @@ in the basis $(\mathbf q,\mathbf p)$ it is the matrix
 $a\mathbf I+b\mathbf K$. The computation for the spiral then gives
 
 $$
-e^{(a\mathbf I+b\mathbf K)t}=e^{at}\left(\cos bt\,\mathbf I+\sin bt\,\mathbf K\right):
+e^{(a\mathbf I+b\mathbf K)t}=e^{at}\left(\cos bt\\,\mathbf I+\sin bt\\,\mathbf K\right):
 $$
 
 scaling by $e^{at}$ composed with rotation by the angle $bt$. The same block,
@@ -671,7 +671,7 @@ complex pair it is a **stable spiral**, an **unstable spiral** or, when the
 real part is zero, a **center**. (A zero eigenvalue is left out: it gives a
 whole line of points at rest.) The stable spiral is our running example.
 
-![Six planar linear systems. Top row, real eigenvalues: a stable node (both negative), an unstable node (both positive) and a saddle (opposite signs), with the eigendirections dashed; trajectories enter or leave along them. Bottom row, a complex pair $a\pm\mathrm{i}b$: a stable spiral ($a<0$), an unstable spiral ($a>0$) and a center ($a=0$, closed orbits).](img/mdl-dyn-phase-portraits.svg)
+![Six planar linear systems. Top row, real eigenvalues: a stable node (both negative), an unstable node (both positive) and a saddle (opposite signs), with the eigendirections dashed; trajectories enter or leave along them. Bottom row, a complex pair $a\pm\mathrm{i}b$: a stable spiral ($a\lt 0$), an unstable spiral ($a\gt 0$) and a center ($a=0$, closed orbits).](img/mdl-dyn-phase-portraits.svg)
 
 <a id="fig_mdl-dyn-phase-portraits" name="fig_mdl-dyn-phase-portraits"></a>
 
@@ -714,7 +714,7 @@ to $t$ and multiplying by $e^{\mathbf At}$ yields
 
 $$
 \mathbf x(t)=e^{\mathbf At}\mathbf x_0
-+\int_0^t e^{\mathbf A(t-s)}\,\mathbf B\mathbf u(s)\,ds .
++\int_0^t e^{\mathbf A(t-s)}\\,\mathbf B\mathbf u(s)\\,ds .
 $$
 
 <p align="right">(38.1.7)</p>
@@ -738,11 +738,11 @@ step. The grid states therefore obey a linear recurrence, without any
 approximation:
 
 $$
-\mathbf x_{n+1}=\bar{\mathbf A}\,\mathbf x_n+\bar{\mathbf B}\,\mathbf u_n,
+\mathbf x_{n+1}=\bar{\mathbf A}\\,\mathbf x_n+\bar{\mathbf B}\\,\mathbf u_n,
 \qquad
 \bar{\mathbf A}=e^{\mathbf Ah},
 \qquad
-\bar{\mathbf B}=\int_0^h e^{\mathbf A\tau}\,d\tau\;\mathbf B
+\bar{\mathbf B}=\int_0^h e^{\mathbf A\tau}\\,d\tau\\;\mathbf B
 =\mathbf A^{-1}\bigl(e^{\mathbf Ah}-\mathbf I\bigr)\mathbf B ,
 $$
 
@@ -751,13 +751,13 @@ $$
 <a id="eq_mdl-ode-zoh" name="eq_mdl-ode-zoh"></a>
 
 where the last form needs $\mathbf A$ to be invertible. In one dimension
-these are $\bar a=e^{h\lambda}$ and $\bar b=(e^{h\lambda}-1)\,b/\lambda$, the
+these are $\bar a=e^{h\lambda}$ and $\bar b=(e^{h\lambda}-1)\\,b/\lambda$, the
 coefficients on which the state space models of [Discretization](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#subsec_zoh) are
 built (there the step is $\Delta$ and the state is $h$).
 
 The point to remember is that
-$|e^{h\lambda}|=e^{h\mathrm{Re}\lambda}<1$ for every step $h>0$
-whenever $\mathrm{Re}\lambda<0$: the exact recurrence is stable
+$|e^{h\lambda}|=e^{h\mathrm{Re}\lambda}\lt 1$ for every step $h\gt 0$
+whenever $\mathrm{Re}\lambda\lt 0$: the exact recurrence is stable
 whenever the equation is. Compare the factor $1+h\lambda$ of one compounding
 period, which follows the field for a time $h$ without looking again. On
 $\dot x=-50x$ with $h=0.05$ the exact factor is $e^{-2.5}=0.08$, while
@@ -814,11 +814,11 @@ no step size that training might choose makes the recurrence grow.
 #### Transient Growth <a id="subsec_mdl-ode-transient-growth" name="subsec_mdl-ode-transient-growth"></a>
 
 One caveat to the verdict by eigenvalues is still owed. When every mode
-decays, the state goes to zero, but its length $\|\mathbf x(t)\|$ need not
+decays, the state goes to zero, but its length $\\|\mathbf x(t)\\|$ need not
 decrease on the way. A triangular matrix shows it:
 
 $$
-\dot{\mathbf x}=\begin{pmatrix}-1&10\\0&-2\end{pmatrix}\mathbf x,
+\dot{\mathbf x}=\begin{pmatrix}-1&10\\\\0&-2\end{pmatrix}\mathbf x,
 \qquad \mathbf x_0=(0,1),
 $$
 
@@ -828,7 +828,7 @@ a decay equation with an input, and [Eq. 38.1.7](#eq_mdl-ode-variation-of-consta
 gives
 
 $$
-x_1(t)=10\int_0^te^{-(t-s)}e^{-2s}\,ds=10\left(e^{-t}-e^{-2t}\right).
+x_1(t)=10\int_0^te^{-(t-s)}e^{-2s}\\,ds=10\left(e^{-t}-e^{-2t}\right).
 $$
 
 The first coordinate starts at $0$ and rises until its derivative
@@ -837,16 +837,16 @@ $t=\log2\approx0.69$, it equals $10(\tfrac12-\tfrac14)=2.5$, and
 $x_2=\tfrac14$, so a state that started with length $1$ now has length
 $\sqrt{2.5^2+0.25^2}\approx2.51$. From then on $x_1$ decays, in the long run
 like $10e^{-t}$, the rate of the slower mode
-([Figure: The length $\|\mathbf x(t)\|$ of the state of the triangular system…](#fig_mdl-dyn-nonnormal-transient)).
+([Figure: The length $\\|\mathbf x(t)\\|$ of the state of the triangular system…](#fig_mdl-dyn-nonnormal-transient)).
 
-![The length $\|\mathbf x(t)\|$ of the state of the triangular system, started at $\mathbf x_0=(0,1)$, on a logarithmic axis. It rises to $2.51$ at $t=\log 2$ before it decays like $10e^{-t}$. Dashed: $\|e^{\boldsymbol\Lambda t}\|_2=e^{-t}$ for $\boldsymbol\Lambda=\mathrm{diag}(-1,-2)$, the greatest length that a unit start can have at time $t$ under the diagonal matrix with the same eigenvalues. The two curves end with the same slope, which is all that the eigenvalues determine.](img/mdl-dyn-nonnormal-transient.svg)
+![The length $\\|\mathbf x(t)\\|$ of the state of the triangular system, started at $\mathbf x_0=(0,1)$, on a logarithmic axis. It rises to $2.51$ at $t=\log 2$ before it decays like $10e^{-t}$. Dashed: $\\|e^{\boldsymbol\Lambda t}\\|_2=e^{-t}$ for $\boldsymbol\Lambda=\mathrm{diag}(-1,-2)$, the greatest length that a unit start can have at time $t$ under the diagonal matrix with the same eigenvalues. The two curves end with the same slope, which is all that the eigenvalues determine.](img/mdl-dyn-nonnormal-transient.svg)
 
 <a id="fig_mdl-dyn-nonnormal-transient" name="fig_mdl-dyn-nonnormal-transient"></a>
 
 The reason is the one of [Transient Growth](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#subsec_mdl-transient-growth), which treats
 the discrete-time case in full: the eigenvectors $\mathbf v_1=(1,0)$ and
-$\mathbf v_2=(0.995,\,-0.0995)$ span lines only $5.7^\circ$ apart, so the
-short vector $\mathbf x_0=10.0\,\mathbf v_1-10.05\,\mathbf v_2$ is the
+$\mathbf v_2=(0.995,\\,-0.0995)$ span lines only $5.7^\circ$ apart, so the
+short vector $\mathbf x_0=10.0\\,\mathbf v_1-10.05\\,\mathbf v_2$ is the
 difference of two long ones. They decay at different rates, and the
 cancellation stops before both have died away. Eigenvalues give the
 asymptotic rate of decay, not the size of the transient. This is worth
@@ -867,7 +867,7 @@ $\boldsymbol\delta(t)=\mathbf x(t)-\mathbf x^\star$, Taylor's theorem
 $$
 \dot{\boldsymbol{\delta}}
 = \mathbf{f}(\mathbf{x}^\star + \boldsymbol{\delta})
-= \mathbf J\,\boldsymbol{\delta} + o(\|\boldsymbol{\delta}\|),
+= \mathbf J\\,\boldsymbol{\delta} + o(\\|\boldsymbol{\delta}\\|),
 \qquad
 \mathbf J = \frac{\partial \mathbf{f}}{\partial \mathbf{x}}(\mathbf{x}^\star) .
 $$
@@ -896,9 +896,9 @@ angular velocity $\omega=\dot\phi$ it becomes a first-order system, written
 here with its Jacobian:
 
 $$
-\dot\phi=\omega,\qquad \dot\omega=-\sin\phi-c\,\omega,
+\dot\phi=\omega,\qquad \dot\omega=-\sin\phi-c\\,\omega,
 \qquad
-\mathbf J(\phi,\omega)=\begin{pmatrix}0&1\\-\cos\phi&-c\end{pmatrix}.
+\mathbf J(\phi,\omega)=\begin{pmatrix}0&1\\\\-\cos\phi&-c\end{pmatrix}.
 $$
 
 The fixed points have $\omega=0$ and $\sin\phi=0$: the pendulum hanging at
@@ -906,8 +906,8 @@ $\phi=0$ and balanced upright at $\phi=\pi$.
 
 * At the bottom, $\mathbf J$ has characteristic polynomial
   $\lambda^2+c\lambda+1$, with roots
-  $\lambda=-c/2\pm\mathrm i\sqrt{1-c^2/4}$ for $c<2$. At $c=0.5$ they are
-  $-0.25\pm0.97\,\mathrm i$, a stable spiral. This is the ring-down of a
+  $\lambda=-c/2\pm\mathrm i\sqrt{1-c^2/4}$ for $c\lt 2$. At $c=0.5$ they are
+  $-0.25\pm0.97\\,\mathrm i$, a stable spiral. This is the ring-down of a
   released pendulum: it swings with period about $2\pi/0.97$ while its
   amplitude decays like $e^{-t/4}$.
 * At the top, the polynomial is $\lambda^2+c\lambda-1$, whose roots
@@ -929,7 +929,7 @@ We could tell the two apart only because we could solve them. Lyapunov's
 idea, from 1892, decides such cases without a solution: find a quantity that
 the motion can only decrease. A **Lyapunov function** for a fixed point
 $\mathbf x^\star$ is a continuously differentiable function $V$ of the state
-with $V(\mathbf x^\star)=0$ and $V(\mathbf x)>0$ at every other point
+with $V(\mathbf x^\star)=0$ and $V(\mathbf x)\gt 0$ at every other point
 nearby, whose value does not rise along any trajectory:
 
 $$
@@ -947,17 +947,17 @@ is stable. Under $\dot x=x^3$ it is $+2x^4$: now $x^2$ grows along every
 trajectory, and the origin is unstable.
 
 We have in fact used the idea already. For the spiral the squared length
-$V=\|\mathbf x\|^2$ obeyed $\dot V=-V$. For gradient descent in continuous
+$V=\\|\mathbf x\\|^2$ obeyed $\dot V=-V$. For gradient descent in continuous
 time the loss, measured from its value at an isolated minimum, is a Lyapunov
 function near that minimum, since
-$\tfrac{d}{dt}\mathcal L=\nabla\mathcal L^\top\dot{\mathbf x}=-\|\nabla\mathcal L\|^2$
+$\tfrac{d}{dt}\mathcal L=\nabla\mathcal L^\top\dot{\mathbf x}=-\\|\nabla\mathcal L\\|^2$
 (Exercise [A gradient flow cannot circle](#ex_mdl-odes-solvers-gradient-flow-orbits)). And the
 pendulum has its energy $E=\tfrac12\omega^2+1-\cos\phi$, kinetic plus
 potential, which is zero at the bottom and changes at the rate
 
 $$
-\dot E=\omega\,\dot\omega+\sin\phi\,\dot\phi
-=\omega(-\sin\phi-c\,\omega)+\omega\sin\phi=-c\,\omega^2\le0 .
+\dot E=\omega\\,\dot\omega+\sin\phi\\,\dot\phi
+=\omega(-\sin\phi-c\\,\omega)+\omega\sin\phi=-c\\,\omega^2\le0 .
 $$
 
 Damping can only remove energy. This holds for swings of any size, far from
@@ -994,14 +994,14 @@ trajectory when no formula exists.
 ### Exercises <a id="exercises" name="exercises"></a>
 
 1. <a id="ex_mdl-odes-solvers-uniqueness-exponent" name="ex_mdl-odes-solvers-uniqueness-exponent"></a>**One exponent, two failures.** Consider $\dot x=|x|^\alpha$ for
-   $\alpha>0$.
-    1. For $0<\alpha<1$, find every solution with $x(0)=0$, and check that
+   $\alpha\gt 0$.
+    1. For $0\lt \alpha\lt 1$, find every solution with $x(0)=0$, and check that
        $\alpha=\tfrac12$ gives the fan of [Figure: Two fields that the theorem below does not cover](#fig_mdl-dyn-uniqueness-fan).
        Which hypothesis of the Picard--Lindelöf theorem fails, and at which
        point?
     1. For $\alpha=1$ the theorem applies. What is $L$, and what is the
        solution from $x(0)=0$?
-    1. For $\alpha>1$ and $x_0>0$, solve the equation as the text solved
+    1. For $\alpha\gt 1$ and $x_0\gt 0$, solve the equation as the text solved
        $\dot x=x^2$ (differentiate $x^{1-\alpha}$) and find the time at which
        the solution reaches infinity. Which hypothesis fails now? Show that
        the solution from $x(0)=0$ is unique all the same. (Two solutions both
@@ -1020,17 +1020,17 @@ trajectory when no formula exists.
    the kind of field that a Neural ODE integrates
    ([Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf)).
     1. Show that $\mathbf{f}$ is Lipschitz with constant
-       $L = \|\mathbf W_2\|\,\|\mathbf W_1\|$ in the spectral norm. Which
+       $L = \\|\mathbf W_2\\|\\,\\|\mathbf W_1\\|$ in the spectral norm. Which
        property of $\tanh$ does the proof use? Does the bound change when
        $\tanh$ is replaced by ReLU?
     1. Let $\mathbf{x}(t)$ and $\mathbf{y}(t)$ be two trajectories of an
        autonomous field with Lipschitz constant $L$. Differentiate
-       $\|\mathbf{x}(t) - \mathbf{y}(t)\|^2$ and show that
+       $\\|\mathbf{x}(t) - \mathbf{y}(t)\\|^2$ and show that
 
        $$
-       e^{-Lt}\|\mathbf{x}(0) - \mathbf{y}(0)\|
-       \le \|\mathbf{x}(t) - \mathbf{y}(t)\|
-       \le e^{Lt}\|\mathbf{x}(0) - \mathbf{y}(0)\| .
+       e^{-Lt}\\|\mathbf{x}(0) - \mathbf{y}(0)\\|
+       \le \\|\mathbf{x}(t) - \mathbf{y}(t)\\|
+       \le e^{Lt}\\|\mathbf{x}(0) - \mathbf{y}(0)\\| .
        $$
 
        What does the lower bound imply for two trajectories that start at
@@ -1038,38 +1038,38 @@ trajectory when no formula exists.
        constants of $\Phi_T$ and of its inverse?
 
 1. <a id="ex_mdl-odes-solvers-repeated-eigenvalue" name="ex_mdl-odes-solvers-repeated-eigenvalue"></a>**A repeated eigenvalue.** The matrix
-   $\mathbf A=\left(\begin{smallmatrix}\lambda&1\\0&\lambda\end{smallmatrix}\right)$
+   $\mathbf A=\left(\begin{smallmatrix}\lambda&1\\\\0&\lambda\end{smallmatrix}\right)$
    with real $\lambda$ has a single eigenvalue and only one eigendirection,
    so [Eq. 38.1.6](#eq_mdl-ode-matrix-exp-eig) does not apply to it.
     1. Write $\mathbf A=\lambda\mathbf I+\mathbf N$ and use
        $\mathbf N^2=\mathbf 0$ to show that
-       $e^{\mathbf At}=e^{\lambda t}\left(\begin{smallmatrix}1&t\\0&1\end{smallmatrix}\right)$.
+       $e^{\mathbf At}=e^{\lambda t}\left(\begin{smallmatrix}1&t\\\\0&1\end{smallmatrix}\right)$.
        Why may the exponential be split here?
     1. From $\mathbf x_0=(0,1)$ the first coordinate is $te^{\lambda t}$. For
-       $\lambda<0$, find its peak and the time at which it occurs. For which
+       $\lambda\lt 0$, find its peak and the time at which it occurs. For which
        $\lambda$ does the factor $t$ change the verdict that the sign of
        $\lambda$ alone would give?
     1. Let the two eigenvalues of the matrix of
        [Transient Growth](#subsec_mdl-ode-transient-growth) approach each other. For
-       $\left(\begin{smallmatrix}-1&10\\0&-1-\varepsilon\end{smallmatrix}\right)$
+       $\left(\begin{smallmatrix}-1&10\\\\0&-1-\varepsilon\end{smallmatrix}\right)$
        and $\mathbf x_0=(0,1)$, compute $x_1(t)$ and its limit as
        $\varepsilon\to0$. What happens to the angle between the two
        eigendirections in this limit, and what does that say about a matrix
        that cannot be diagonalized?
 
 1. <a id="ex_mdl-odes-solvers-zero-order-hold" name="ex_mdl-odes-solvers-zero-order-hold"></a>[code] **The zero-order hold.** Consider the scalar equation
-   $\dot x=\lambda x+b\,u(t)$ with $\lambda<0$. (The exercise on
+   $\dot x=\lambda x+b\\,u(t)$ with $\lambda\lt 0$. (The exercise on
    discretization rules in [Section 12.4](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#sec_ssm) compares the hold with three
    other ways to turn this equation into a recurrence.)
     1. Specialize [Eq. 38.1.8](#eq_mdl-ode-zoh) to one dimension to obtain
-       $\bar a=e^{h\lambda}$ and $\bar b=(e^{h\lambda}-1)\,b/\lambda$, and
+       $\bar a=e^{h\lambda}$ and $\bar b=(e^{h\lambda}-1)\\,b/\lambda$, and
        find the limit of $\bar b$ as $\lambda\to0$. Show that for a constant
        input the recurrence and the equation settle at the same value.
     1. On the samples $u(t_n)$ of a moving input, the recurrence solves the
        equation driven by a staircase. Argue that the staircase is, on
        average, the input delayed by $h/2$, and conclude that to first order
        in $h$ the error at time $T$ has size
-       $\tfrac h2\bigl|\int_0^Te^{\lambda(T-s)}\,b\,u'(s)\,ds\bigr|$.
+       $\tfrac h2\bigl|\int_0^Te^{\lambda(T-s)}\\,b\\,u'(s)\\,ds\bigr|$.
        Evaluate this for $\lambda=-1$, $b=1$, $u=\sin$ and $T=2$. How close
        is it to the three errors that the cell of
        [Linear Systems with an Input](#subsec_mdl-ode-driven-linear) prints for $\lambda=-1$?
@@ -1080,15 +1080,15 @@ trajectory when no formula exists.
 1. <a id="ex_mdl-odes-solvers-transient-growth" name="ex_mdl-odes-solvers-transient-growth"></a>[code] **Transient growth and nonnormality.** ● The text shows one matrix
    with transient growth. This exercise finds how the growth depends on the
    angle between the eigenvectors, and meets it again in momentum.
-    1. For $\mathbf A_\nu=\left(\begin{smallmatrix}-1&\nu\\0&-2\end{smallmatrix}\right)$
+    1. For $\mathbf A_\nu=\left(\begin{smallmatrix}-1&\nu\\\\0&-2\end{smallmatrix}\right)$
        and $\mathbf x_0=(0,1)$, show that $x_1(t)=\nu(e^{-t}-e^{-2t})$ and find
        the peak of $x_1$ and the time at which it occurs. Find numerically the
-       smallest $\nu$ for which $\|\mathbf x(t)\|$ ever exceeds
-       $\|\mathbf x_0\|$.
+       smallest $\nu$ for which $\\|\mathbf x(t)\\|$ ever exceeds
+       $\\|\mathbf x_0\\|$.
     1. Compute the angle between the two eigenvectors of $\mathbf A_\nu$ as a
        function of $\nu$, express $\mathbf x_0$ in the eigenbasis, and explain
        the growth as the cancellation of two large components.
-    1. Compute $\max_t\|e^{\mathbf A_\nu t}\|_2$ for $\nu=1,5,10,20$ numerically
+    1. Compute $\max_t\\|e^{\mathbf A_\nu t}\\|_2$ for $\nu=1,5,10,20$ numerically
        and compare it with the peak of the trajectory from $(0,1)$. Why can
        the first never be smaller than the second?
     1. Heavy-ball momentum on $\mathcal L(x)=\tfrac\lambda2x^2$ is the
@@ -1096,14 +1096,14 @@ trajectory when no formula exists.
        Exercise [Heavy ball as a discretized ODE](35_chapter_mdl-dynamics-02-numerical-solvers.md#ex_mdl-odes-solvers-heavy-ball-ode) of
        [Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta) derives from a damped oscillator.
        It is the linear map $(x_{k+1},x_k)=\mathbf M(x_k,x_{k-1})$ with
-       $\mathbf M=\left(\begin{smallmatrix}1+\beta-\eta\lambda&-\beta\\1&0\end{smallmatrix}\right)$.
+       $\mathbf M=\left(\begin{smallmatrix}1+\beta-\eta\lambda&-\beta\\\\1&0\end{smallmatrix}\right)$.
        Show that $\mathbf M$ is not normal, that is,
        $\mathbf M\mathbf M^\top\ne\mathbf M^\top\mathbf M$ (normal matrices
        have orthogonal eigenvectors and no transient growth,
        [Transient Growth](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#subsec_mdl-transient-growth)). For $\beta=0.9$, compute its
        eigenvalues at $\eta\lambda=0.1$ and at $\eta\lambda=3$, and check
        that their modulus is $\sqrt\beta\approx0.95$ in both cases. Run both
-       from rest, $x_0=x_{-1}=1$. In which run does $\|(x_{k+1},x_k)\|$ grow
+       from rest, $x_0=x_{-1}=1$. In which run does $\\|(x_{k+1},x_k)\\|$ grow
        before it decays, for how many steps and to what peak, and what
        happens to the loss in its first step? What does this say about
        reading the first iterations of a momentum run as divergence?
@@ -1112,11 +1112,11 @@ trajectory when no formula exists.
    differentiable and bounded below, and consider the gradient flow
    $\dot{\mathbf x}=-\nabla\mathcal L(\mathbf x)$.
     1. Show that
-       $\tfrac{d}{dt}\mathcal L(\mathbf x(t))=-\|\nabla\mathcal L(\mathbf x(t))\|^2$.
+       $\tfrac{d}{dt}\mathcal L(\mathbf x(t))=-\\|\nabla\mathcal L(\mathbf x(t))\\|^2$.
        Conclude that no trajectory returns to a point it has left, so that a
        gradient flow has no closed orbit and no center.
     1. Integrate the identity from $0$ to $T$ and show that
-       $\min_{t\le T}\|\nabla\mathcal L(\mathbf x(t))\|^2\le(\mathcal L(\mathbf x_0)-\inf\mathcal L)/T$.
+       $\min_{t\le T}\\|\nabla\mathcal L(\mathbf x(t))\\|^2\le(\mathcal L(\mathbf x_0)-\inf\mathcal L)/T$.
        Which assumptions on the loss did this bound not need?
     1. The game $\min_{x_1}\max_{x_2}x_1x_2$, in which $x_1$ descends and
        $x_2$ ascends the value $x_1x_2$, has the field $\dot x_1=-x_2$,

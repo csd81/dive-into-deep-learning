@@ -105,7 +105,7 @@ step of the ODE $\dot{\mathbf{x}}=\mathbf{f}(\mathbf{x},t)$:
 $$
 \mathbf{x}_{l+1}=\mathbf{x}_l+\mathbf{f}_{\boldsymbol\theta_l}(\mathbf{x}_l)
 \qquad\textrm{and}\qquad
-\mathbf{x}_{n+1}=\mathbf{x}_n+h\,\mathbf{f}(\mathbf{x}_n,t_n).
+\mathbf{x}_{n+1}=\mathbf{x}_n+h\\,\mathbf{f}(\mathbf{x}_n,t_n).
 $$
 
 <p align="right">(38.3.1)</p>
@@ -132,10 +132,10 @@ is how one parameter vector serves blocks that differ.) With $N$ steps of
 size $h=T/N$ at the times $t_n=nh$,
 
 $$
-\mathbf{x}_{n+1}=\mathbf{x}_n+h\,\mathbf{f}_{\boldsymbol\theta}(\mathbf{x}_n,t_n),
+\mathbf{x}_{n+1}=\mathbf{x}_n+h\\,\mathbf{f}_{\boldsymbol\theta}(\mathbf{x}_n,t_n),
 \qquad
-\mathbf{x}_N\;\xrightarrow{\;N\to\infty\;}\;
-\mathbf{x}(T)=\mathbf{x}_0+\int_0^T\mathbf{f}_{\boldsymbol\theta}(\mathbf{x}(t),t)\,dt .
+\mathbf{x}_N\\;\xrightarrow{\\;N\to\infty\\;}\\;
+\mathbf{x}(T)=\mathbf{x}_0+\int_0^T\mathbf{f}_{\boldsymbol\theta}(\mathbf{x}(t),t)\\,dt .
 $$
 
 <p align="right">(38.3.2)</p>
@@ -175,11 +175,11 @@ would have to meet on the way (panel (a) of [Figure: (a) On the line, trajectori
 
 **Proposition (flows on $\mathbb{R}$ preserve order).** *Let $f(x,t)$ be
 continuous in $t$ and globally Lipschitz in $x$, and write $\Phi_t(x)$ for
-the solution at time $t$ started from $x$ at time $0$. Then for every $T>0$
+the solution at time $t$ started from $x$ at time $0$. Then for every $T\gt 0$
 the map $\Phi_T$ is strictly increasing.*
 
-**Proof.** Let $x<y$ and suppose $\Phi_T(x)\ge\Phi_T(y)$. The function
-$g(t)=\Phi_t(y)-\Phi_t(x)$ is continuous with $g(0)>0$ and $g(T)\le0$, so by
+**Proof.** Let $x\lt y$ and suppose $\Phi_T(x)\ge\Phi_T(y)$. The function
+$g(t)=\Phi_t(y)-\Phi_t(x)$ is continuous with $g(0)\gt 0$ and $g(T)\le0$, so by
 the intermediate value theorem $g(s)=0$ for some $s\in(0,T]$: the two
 trajectories meet at time $s$ at a point $z$. Now run time backward from $s$.
 Both reversed trajectories $\tau\mapsto\Phi_{s-\tau}(x)$ and
@@ -197,25 +197,25 @@ The residual block $x+f(x)$ with $f(x)=-2x$ does realize it, in one step
 (panel (b) of [Figure: (a) On the line, trajectories of a Lipschitz field never cross (here…](#fig_mdl-dyn-flow-order)). That block is the Euler
 step with $h=1$ of $\dot{x}=-2x$, whose exact flow $e^{-2t}x$ never reverses
 order. The two statements agree because one Euler step $x+hf(x)$ of a field
-with Lipschitz constant $L$ is guaranteed to be increasing when $hL<1$: for
-$x>y$,
+with Lipschitz constant $L$ is guaranteed to be increasing when $hL\lt 1$: for
+$x\gt y$,
 
 $$
-\big(x+hf(x)\big)-\big(y+hf(y)\big)\;\ge\;(x-y)-hL\,(x-y)\;=\;(1-hL)(x-y),
+\big(x+hf(x)\big)-\big(y+hf(y)\big)\\;\ge\\;(x-y)-hL\\,(x-y)\\;=\\;(1-hL)(x-y),
 $$
 
-which is positive when $hL<1$. Here $hL=2$, so the step may reverse order.
+which is positive when $hL\lt 1$. Here $hL=2$, so the step may reverse order.
 A finite step is not a flow, and the proposition does not constrain it.
 
 One more dimension removes the obstruction. The rotation field
 $\dot{\mathbf{x}}=\mathbf K\mathbf{x}$ of [Section 38.1](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers),
-with $\mathbf K=\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)$,
-has the flow $e^{s\mathbf K}=\cos s\,\mathbf{I}+\sin s\,\mathbf K$, which
+with $\mathbf K=\left(\begin{smallmatrix}0&-1\\\\1&0\end{smallmatrix}\right)$,
+has the flow $e^{s\mathbf K}=\cos s\\,\mathbf{I}+\sin s\\,\mathbf K$, which
 turns the plane by the angle $s$. Run $\pi$ times as fast, as
 $\dot{\mathbf{x}}=\pi \mathbf K\mathbf{x}$, it has the time-one map
 
 $$
-\Phi_1=e^{\pi \mathbf K}=\cos\pi\,\mathbf{I}+\sin\pi\,\mathbf K=-\mathbf{I}.
+\Phi_1=e^{\pi \mathbf K}=\cos\pi\\,\mathbf{I}+\sin\pi\\,\mathbf K=-\mathbf{I}.
 $$
 
 It carries $(x,0)$ to $(-x,0)$ along half circles, and trajectories pass each
@@ -239,7 +239,7 @@ Let us try this on a task that is deliberately easy: carry $64$ points of
 the unit circle to the matching points of the ellipse centred at $(1.5,0)$
 with semi-axes $1.2$ and $0.4$, a stretch and a shift. The exact flow of the
 affine field
-$\dot{\mathbf{x}}=\mathrm{diag}(\ln1.2,\ln0.4)\,\mathbf{x}+\mathbf{c}$ does
+$\dot{\mathbf{x}}=\mathrm{diag}(\ln1.2,\ln0.4)\\,\mathbf{x}+\mathbf{c}$ does
 this without error for a suitable $\mathbf{c}$, so whatever error we find
 will not be for want of a solution. Will the trained field still reach the
 targets when it is integrated accurately, or only with the ten steps it was
@@ -329,7 +329,7 @@ $0.055$ at $N=10$, $0.0055$ at $N=100$ and $0.00055$ at $N=1000$, tenfold
 less per tenfold more steps. Each pair of a forward and a backward Euler step
 leaves a residual of order $h^2$, and $N$ of them add up to $O(h)$, Euler's
 order. Running the field backward undoes the exact flow. It undoes the
-Euler program only in the limit $h\to0$. An Euler program with $hL<1$ does
+Euler program only in the limit $h\to0$. An Euler program with $hL\lt 1$ does
 have an inverse, since each of its steps is then a bijection (Exercise
 [Log-determinant of a residual step](#ex_mdl-odes-solvers-residual-logdet)). But that inverse is made of
 implicit steps, not of Euler steps with $-h$.
@@ -339,7 +339,7 @@ a few thousandths of their targets. Surprisingly, finer steps make the
 Euler-trained field worse: its error *rises* to about $0.02$ and then stops
 changing. Training fitted the ten-step program. The exact time-one flow of
 that field, which $N=1000$ approximates, lands $0.02$ from the targets,
-under $2\%$ of the ellipse's long semi-axis: the field defines a flow close
+under $2\\%$ of the ellipse's long semi-axis: the field defines a flow close
 to its ten-step program, not equal to it.
 
 The RK4-trained field prints the same error at ten, a hundred and a
@@ -381,29 +381,29 @@ Before the general statement we work one example to the end, an example in
 which every quantity has a closed form. Take $\dot{x}=\theta x$ with
 $x(0)=x_0$ and the loss $\mathcal{L}=\tfrac12x(T)^2$ on the endpoint.
 Directly,
-$x(T)=e^{\theta T}x_0$, so $\partial x(T)/\partial\theta=T\,x(T)$ and
+$x(T)=e^{\theta T}x_0$, so $\partial x(T)/\partial\theta=T\\,x(T)$ and
 
 $$
-\frac{\partial\mathcal{L}}{\partial\theta}=x(T)\,\frac{\partial x(T)}{\partial\theta}=T\,x(T)^2 .
+\frac{\partial\mathcal{L}}{\partial\theta}=x(T)\\,\frac{\partial x(T)}{\partial\theta}=T\\,x(T)^2 .
 $$
 
 With $\theta=T=x_0=1$ this is $e^2=7.389$.
 
 The adjoint reaches the same number by another route. A nudge $\delta$ to
 the state at time $t$ grows to $e^{\theta(T-t)}\delta$ by time $T$ and
-changes the loss by $x(T)\,e^{\theta(T-t)}\delta$, so
+changes the loss by $x(T)\\,e^{\theta(T-t)}\delta$, so
 $a(t)=e^{\theta(T-t)}x(T)$. This adjoint solves the ODE $\dot{a}=-\theta a$
 backward from the final value $a(T)=x(T)$, which is the derivative of the
 loss $\ell(x)=\tfrac12x^2$ at $x(T)$. A change $\delta\theta$ of the
-parameter alters the velocity by $x(t)\,\delta\theta$ at every instant,
+parameter alters the velocity by $x(t)\\,\delta\theta$ at every instant,
 since $\partial f/\partial\theta=x$, and the adjoint converts each of these
 nudges into a change of the loss. Summing over time,
 
 $$
-\int_0^T a(t)\,\frac{\partial f}{\partial\theta}\,dt
-=\int_0^T e^{\theta(T-t)}x(T)\;e^{\theta t}x_0\,dt
-=\int_0^T x(T)^2\,dt
-=T\,x(T)^2 .
+\int_0^T a(t)\\,\frac{\partial f}{\partial\theta}\\,dt
+=\int_0^T e^{\theta(T-t)}x(T)\\;e^{\theta t}x_0\\,dt
+=\int_0^T x(T)^2\\,dt
+=T\\,x(T)^2 .
 $$
 
 <p align="right">(38.3.3)</p>
@@ -433,7 +433,7 @@ $\mathcal{L}=\ell(\mathbf{x}(T))$ for a differentiable $\ell$. Then the
 adjoint state satisfies the linear ODE*
 
 $$
-\dot{\mathbf{a}}(t) = -\left(\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right)^{\!\top}\! \mathbf{a}(t),
+\dot{\mathbf{a}}(t) = -\left(\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right)^{\\!\top}\\! \mathbf{a}(t),
 \qquad
 \mathbf{a}(T) = \nabla \ell(\mathbf{x}(T)),
 $$
@@ -446,7 +446,7 @@ $$
 
 $$
 \frac{\partial \mathcal{L}}{\partial \boldsymbol\theta}
-= \int_0^T \left(\frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\right)^{\!\top}\! \mathbf{a}(t)\, dt,
+= \int_0^T \left(\frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\right)^{\\!\top}\\! \mathbf{a}(t)\\, dt,
 $$
 
 <p align="right">(38.3.5)</p>
@@ -465,8 +465,8 @@ rule):
 
 $$
 \delta\dot{\mathbf{x}}
-= \frac{\partial \mathbf{f}}{\partial \mathbf{x}}\,\delta\mathbf{x}
-+ \frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\,\delta\boldsymbol\theta,
+= \frac{\partial \mathbf{f}}{\partial \mathbf{x}}\\,\delta\mathbf{x}
++ \frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\\,\delta\boldsymbol\theta,
 \qquad
 \delta\mathbf{x}(0) = \mathbf{0}.
 $$
@@ -478,10 +478,10 @@ $$
 \begin{aligned}
 \frac{d}{dt}\left(\mathbf{a}^\top \delta\mathbf{x}\right)
 &= \dot{\mathbf{a}}^\top \delta\mathbf{x} + \mathbf{a}^\top \delta\dot{\mathbf{x}} \\
-&= -\mathbf{a}^\top \frac{\partial \mathbf{f}}{\partial \mathbf{x}}\,\delta\mathbf{x}
-+ \mathbf{a}^\top \frac{\partial \mathbf{f}}{\partial \mathbf{x}}\,\delta\mathbf{x}
-+ \mathbf{a}^\top \frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\,\delta\boldsymbol\theta
-= \mathbf{a}^\top \frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\,\delta\boldsymbol\theta .
+&= -\mathbf{a}^\top \frac{\partial \mathbf{f}}{\partial \mathbf{x}}\\,\delta\mathbf{x}
++ \mathbf{a}^\top \frac{\partial \mathbf{f}}{\partial \mathbf{x}}\\,\delta\mathbf{x}
++ \mathbf{a}^\top \frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\\,\delta\boldsymbol\theta
+= \mathbf{a}^\top \frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\\,\delta\boldsymbol\theta .
 \end{aligned}
 $$
 
@@ -491,7 +491,7 @@ $\delta\mathbf{x}(0)=\mathbf{0}$ at the left endpoint:
 
 $$
 \mathbf{a}(T)^\top \delta\mathbf{x}(T)
-= \int_0^T \mathbf{a}(t)^\top \frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\, dt \;\delta\boldsymbol\theta .
+= \int_0^T \mathbf{a}(t)^\top \frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\\, dt \\;\delta\boldsymbol\theta .
 $$
 
 The left side is $\nabla\ell(\mathbf{x}(T))^\top\delta\mathbf{x}(T)=\delta\mathcal{L}$,
@@ -523,17 +523,17 @@ Backpropagation through the Euler program can now be set beside the adjoint
 ODE, line by line. To keep the formulas short, let the field be autonomous
 and write $\mathbf J=\partial\mathbf{f}/\partial\mathbf{x}$ for its
 Jacobian. Differentiate the program
-$\mathbf{x}_{n+1}=\mathbf{x}_n+h\,\mathbf{f}(\mathbf{x}_n,\boldsymbol\theta)$
+$\mathbf{x}_{n+1}=\mathbf{x}_n+h\\,\mathbf{f}(\mathbf{x}_n,\boldsymbol\theta)$
 by the chain rule, with $\mathbf{a}_n=\partial\mathcal{L}/\partial\mathbf{x}_n$.
 The Jacobian of one step is $\mathbf{I}+h\mathbf J(\mathbf{x}_n)$, so
 
 $$
 \begin{aligned}
-\mathbf{a}_n &= \big(\mathbf{I}+h\mathbf J(\mathbf{x}_n)\big)^{\!\top}\mathbf{a}_{n+1},
+\mathbf{a}_n &= \big(\mathbf{I}+h\mathbf J(\mathbf{x}_n)\big)^{\\!\top}\mathbf{a}_{n+1},
 \qquad
 \mathbf{a}_N = \nabla\ell(\mathbf{x}_N), \\
 \frac{\partial\mathcal{L}}{\partial\boldsymbol\theta}
-&= \sum_{n=0}^{N-1}h\left(\frac{\partial\mathbf{f}}{\partial\boldsymbol\theta}(\mathbf{x}_n)\right)^{\!\top}\mathbf{a}_{n+1}.
+&= \sum_{n=0}^{N-1}h\left(\frac{\partial\mathbf{f}}{\partial\boldsymbol\theta}(\mathbf{x}_n)\right)^{\\!\top}\mathbf{a}_{n+1}.
 \end{aligned}
 $$
 
@@ -545,7 +545,7 @@ Compare this with one explicit Euler step of the adjoint ODE
 [Eq. 38.3.4](#eq_mdl-ode-adjoint) from $t_{n+1}$ back to $t_n$:
 
 $$
-\mathbf{a}_n=\mathbf{a}_{n+1}+h\,\mathbf J(\mathbf{x}_{n+1})^\top\mathbf{a}_{n+1}.
+\mathbf{a}_n=\mathbf{a}_{n+1}+h\\,\mathbf J(\mathbf{x}_{n+1})^\top\mathbf{a}_{n+1}.
 $$
 
 The two updates differ only in where the Jacobian is evaluated: at the start
@@ -562,15 +562,15 @@ in $h$. Of everything in this subsection, this is the statement to keep.
 
 The scalar example shows both gradients at once. For $\dot{x}=\theta x$
 the Euler program is $x_N=(1+h\theta)^Nx_0$, so
-$\partial x_N/\partial\theta=Nh(1+h\theta)^{N-1}x_0=T\,x_N/(1+h\theta)$ and
+$\partial x_N/\partial\theta=Nh(1+h\theta)^{N-1}x_0=T\\,x_N/(1+h\theta)$ and
 the discrete adjoint gives
-$\partial\mathcal{L}/\partial\theta=T\,x_N^2/(1+h\theta)$. With
+$\partial\mathcal{L}/\partial\theta=T\\,x_N^2/(1+h\theta)$. With
 $\theta=T=x_0=1$ this is $6.116$ at $N=10$, $7.244$ at $N=100$ and $7.374$
 at $N=1000$, against the exact $e^2=7.389$. The gaps $1.27$, $0.145$ and
 $0.0148$ shrink tenfold per tenfold $N$.
 
 The spiral field of [Section 38.1](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers), $\dot{\mathbf{x}}=\mathbf A\mathbf{x}$
-with $\mathbf A=\left(\begin{smallmatrix}-0.5&-1\\1&-0.5\end{smallmatrix}\right)$,
+with $\mathbf A=\left(\begin{smallmatrix}-0.5&-1\\\\1&-0.5\end{smallmatrix}\right)$,
 gives the same check in two dimensions with every ingredient in closed form.
 For a linear field the Jacobian is $\mathbf A$ at every point, so the two
 recursions displayed above are one and the same. What is left to measure is
@@ -578,13 +578,13 @@ the error that both have against the flow, where the states, the adjoint
 and the sum are all Euler's.
 
 Take $\boldsymbol\theta$ to be the entries of $\mathbf A$ and
-$\mathcal{L}=\tfrac12\|\mathbf{x}(T)\|^2$. The trajectory is
+$\mathcal{L}=\tfrac12\\|\mathbf{x}(T)\\|^2$. The trajectory is
 $e^{\mathbf At}\mathbf{x}_0$, the adjoint is
 $\mathbf{a}(t)=e^{\mathbf A^\top(T-t)}\mathbf{x}(T)$ (the solution of
 $\dot{\mathbf{a}}=-\mathbf A^\top\mathbf{a}$), and since
 $\partial\mathbf{f}/\partial A_{ij}=x_j\mathbf{e}_i$, the gradient
 [Eq. 38.3.5](#eq_mdl-ode-adjoint-grad) becomes
-$\partial\mathcal{L}/\partial \mathbf A=\int_0^T\mathbf{a}(t)\,\mathbf{x}(t)^\top dt$.
+$\partial\mathcal{L}/\partial \mathbf A=\int_0^T\mathbf{a}(t)\\,\mathbf{x}(t)^\top dt$.
 
 The cell writes the backward sweep [Eq. 38.3.6](#eq_mdl-ode-discrete-adjoint) by
 hand, for $T=2$. Its first line of output tests the sweep against central
@@ -642,7 +642,7 @@ $\mathbf{x}(T)$ alongside $\mathbf{a}$, which keeps the memory constant in
 $N$ at the cost of one more field evaluation per step. The second option
 sounds too good, and the smallest case shows why: it amplifies errors.
 
-For $\dot{x}=-\lambda x$ with $\lambda>0$, the backward integration solves
+For $\dot{x}=-\lambda x$ with $\lambda\gt 0$, the backward integration solves
 $\dot{x}=+\lambda x$. An absolute error $\delta$ in the stored $x(T)$
 therefore becomes $e^{\lambda T}\delta$ by the time it reaches $t=0$.
 
@@ -764,7 +764,7 @@ along each trajectory* (Chen et al., 2018)
 
 $$
 \frac{d}{dt} \log p_t(\mathbf{x}(t))
-= -\mathrm{tr}\!\left(\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right)\!(\mathbf{x}(t), t).
+= -\mathrm{tr}\\!\left(\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right)\\!(\mathbf{x}(t), t).
 $$
 
 <p align="right">(38.3.8)</p>
@@ -775,7 +775,7 @@ $$
 the bijection $\Phi_t$, and it is positive because $p_0$ is and the Jacobian
 of a map with a differentiable inverse is nonsingular. Over a short interval
 the flow advances by the map
-$\Phi_{t\to t+h}(\mathbf{x})=\mathbf{x}+\int_t^{t+h}\mathbf{f}(\mathbf{x}(s),s)\,ds$.
+$\Phi_{t\to t+h}(\mathbf{x})=\mathbf{x}+\int_t^{t+h}\mathbf{f}(\mathbf{x}(s),s)\\,ds$.
 Differentiating in $\mathbf{x}$ and using the continuity of $\mathbf J$, its Jacobian
 is $\mathbf{I}+h\mathbf J+o(h)$, where $\mathbf J=\partial\mathbf{f}/\partial\mathbf{x}$ is
 evaluated at $(\mathbf{x}(t),t)$ and $o(h)$ stands for terms that vanish
@@ -788,7 +788,7 @@ dropped:
 $$
 \begin{aligned}
 \log p_{t+h}(\mathbf{x}(t+h))
-&= \log p_t(\mathbf{x}(t)) - \log\det\!\big(\mathbf{I} + h\mathbf J + o(h)\big) \\
+&= \log p_t(\mathbf{x}(t)) - \log\det\\!\big(\mathbf{I} + h\mathbf J + o(h)\big) \\
 &= \log p_t(\mathbf{x}(t)) - h \mathrm{tr} \mathbf J + o(h),
 \end{aligned}
 $$
@@ -804,13 +804,13 @@ trace.
 The trace of the Jacobian is the *divergence* $\nabla\cdot\mathbf{f}$ of
 the field, the local rate at which the flow expands volume. Where the field
 spreads samples apart
-($\mathrm{tr}\mathbf J>0$) the log-density along each trajectory falls,
+($\mathrm{tr}\mathbf J\gt 0$) the log-density along each trajectory falls,
 and where it compresses them, it rises. Integrating
 [Eq. 38.3.8](#eq_mdl-ode-instant-cov) along a trajectory gives
 
 $$
 \log p_T(\mathbf{x}(T))
-= \log p_0(\mathbf{x}(0)) - \int_0^T \mathrm{tr}\!\left(\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right) dt .
+= \log p_0(\mathbf{x}(0)) - \int_0^T \mathrm{tr}\\!\left(\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right) dt .
 $$
 
 <p align="right">(38.3.9)</p>
@@ -863,17 +863,17 @@ $\mathbf{f}(\mathbf{x})=\mathbf W_2\tanh(\mathbf W_1\mathbf{x}+\mathbf{b}_1)$ wi
 units and random weights. Its Jacobian and trace are explicit:
 
 $$
-\mathbf J=\mathbf W_2\,\mathrm{diag}(\mathbf{s})\,\mathbf W_1,
+\mathbf J=\mathbf W_2\\,\mathrm{diag}(\mathbf{s})\\,\mathbf W_1,
 \qquad
 \mathbf{s}=1-\tanh^2(\mathbf W_1\mathbf{x}+\mathbf{b}_1),
 \qquad
-\mathrm{tr}\mathbf J=\sum_is_i\,(\mathbf W_1\mathbf W_2)_{ii},
+\mathrm{tr}\mathbf J=\sum_is_i\\,(\mathbf W_1\mathbf W_2)_{ii},
 $$
 
 using the cyclic property
-$\mathrm{tr}\big(\mathbf W_2\,\mathrm{diag}(\mathbf{s})\,\mathbf W_1\big)=\mathrm{tr}\big(\mathrm{diag}(\mathbf{s})\,\mathbf W_1\mathbf W_2\big)$.
+$\mathrm{tr}\big(\mathbf W_2\\,\mathrm{diag}(\mathbf{s})\\,\mathbf W_1\big)=\mathrm{tr}\big(\mathrm{diag}(\mathbf{s})\\,\mathbf W_1\mathbf W_2\big)$.
 The cell integrates the pair
-$(\mathbf{x},\int\mathrm{tr}\mathbf J\,dt)$ with RK4 to $T=1$ and
+$(\mathbf{x},\int\mathrm{tr}\mathbf J\\,dt)$ with RK4 to $T=1$ and
 keeps the path. It prints the smallest and the largest trace met on the
 way, and then compares the integral with $\log|\det D\Phi_T|$, where the
 Jacobian $D\Phi_T$ of the flow map is computed from central finite
@@ -930,7 +930,7 @@ a standard Gaussian or a Rademacher vector with independent entries $\pm1$ of
 equal probability,*
 
 $$
-\mathrm{tr}(\mathbf M) = \mathbb{E}\!\left[\boldsymbol{\epsilon}^\top \mathbf M \boldsymbol{\epsilon}\right].
+\mathrm{tr}(\mathbf M) = \mathbb{E}\\!\left[\boldsymbol{\epsilon}^\top \mathbf M \boldsymbol{\epsilon}\right].
 $$
 
 <p align="right">(38.3.11)</p>
@@ -939,7 +939,7 @@ $$
 
 **Proof.** $\mathbb{E}[\boldsymbol\epsilon^\top \mathbf M\boldsymbol\epsilon]
 =\mathbb{E}[\mathrm{tr}(\mathbf M\boldsymbol\epsilon\boldsymbol\epsilon^\top)]
-=\mathrm{tr}(\mathbf M\,\mathbb{E}[\boldsymbol\epsilon\boldsymbol\epsilon^\top])
+=\mathrm{tr}(\mathbf M\\,\mathbb{E}[\boldsymbol\epsilon\boldsymbol\epsilon^\top])
 =\mathrm{tr}(\mathbf M)$, by the cyclic property of the trace and its
 linearity, which lets it commute with the expectation. $\blacksquare$
 
@@ -949,7 +949,7 @@ with $\boldsymbol\epsilon$ as the seed; no Jacobian is formed. For the
 one-hidden-layer field the product is explicit,
 
 $$
-\boldsymbol\epsilon^\top \mathbf J=\big((\boldsymbol\epsilon^\top \mathbf W_2)\odot\mathbf{s}\big)\,\mathbf W_1,
+\boldsymbol\epsilon^\top \mathbf J=\big((\boldsymbol\epsilon^\top \mathbf W_2)\odot\mathbf{s}\big)\\,\mathbf W_1,
 $$
 
 and it costs about as much as evaluating $\mathbf{f}$. A CNF evaluates one
@@ -971,7 +971,7 @@ random one-hidden-layer part with $64$ tanh units and a pull toward the
 origin,
 $\mathbf{f}(\mathbf{x})=\mathbf W_2\tanh(\mathbf W_1\mathbf{x}+\mathbf{b}_1)-\mathbf{x}$.
 Its Jacobian is
-$\mathbf W_2\,\mathrm{diag}(\mathbf{s})\,\mathbf W_1-\mathbf{I}$, so the
+$\mathbf W_2\\,\mathrm{diag}(\mathbf{s})\\,\mathbf W_1-\mathbf{I}$, so the
 pull contributes $-50$ to the trace and the random part a number of order
 one. The pull also adds $-\boldsymbol\epsilon^\top\boldsymbol\epsilon$ to
 every estimate. For a Rademacher probe this is $-50$ exactly, and all the
@@ -1034,10 +1034,10 @@ high dimension resembles is the subject of Exercise
 [Variance of the Hutchinson estimator](#ex_mdl-odes-solvers-hutchinson-variance).
 
 A likelihood needs more than one trace. It needs the integral
-$\int_0^T\mathrm{tr}\mathbf J\,dt$ along a trajectory, one estimate
+$\int_0^T\mathrm{tr}\mathbf J\\,dt$ along a trajectory, one estimate
 per solver step, and the probes can be supplied in two ways: one probe held
 for the whole solve, or a fresh one at every step. What should we expect? A
-held probe sees the sum $\sum_nh\,\mathbf J(\mathbf x_n)$ as one matrix and
+held probe sees the sum $\sum_nh\\,\mathbf J(\mathbf x_n)$ as one matrix and
 estimates its trace once, so its noise is that of a single estimate whatever
 $N$ is. Fresh probes make independent errors, each weighted by $h=1/N$, so
 the noise of their sum falls like $1/\sqrt N$. The next cell follows one
@@ -1124,7 +1124,7 @@ that training averages out and a single likelihood does not.
 
 1. <a id="ex_mdl-odes-solvers-flow-expressivity" name="ex_mdl-odes-solvers-flow-expressivity"></a>[code] **What a flow cannot represent.** ● Two trajectories of a field
    with Lipschitz constant $L$ satisfy
-   $e^{-Lt}\|\mathbf{x}-\mathbf{y}\|\le\|\Phi_t(\mathbf{x})-\Phi_t(\mathbf{y})\|\le e^{Lt}\|\mathbf{x}-\mathbf{y}\|$
+   $e^{-Lt}\\|\mathbf{x}-\mathbf{y}\\|\le\\|\Phi_t(\mathbf{x})-\Phi_t(\mathbf{y})\\|\le e^{Lt}\\|\mathbf{x}-\mathbf{y}\\|$
    (Exercise [Separation of trajectories](35_chapter_mdl-dynamics-01-notation.md#ex_mdl-odes-solvers-trajectory-separation) of
    [Section 38.1](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers)), and [Order Preservation on the Line](#subsec_mdl-flow-order)
    showed that no flow on $\mathbb{R}$ reverses order
@@ -1139,7 +1139,7 @@ that training averages out and a single likelihood does not.
        exact time-$T$ flow of a field with Lipschitz constant $L$ can do this
        only if $LT\ge\ln2.5\approx0.92$, whereas the long axis, stretched from
        $2$ to $2.4$, gives only $LT\ge\ln1.2$. A one-hidden-layer tanh field
-       has $L\le\|\mathbf W_2\|_2\|\mathbf W_1\|_2$ because $\tanh$ is $1$-Lipschitz.
+       has $L\le\\|\mathbf W_2\\|_2\\|\mathbf W_1\\|_2$ because $\tanh$ is $1$-Lipschitz.
        Compute this bound for the RK4-trained field and check the
        inequality.
     1. Embed $\mathbb{R}$ in $\mathbb{R}^2$ as $x\mapsto(x,0)$. Show that
@@ -1157,29 +1157,29 @@ that training averages out and a single likelihood does not.
     1. Train the one-dimensional model once more with $N=1$ and $h=1$, and
        evaluate it with $N=1$ and with $N=100$ steps of size $h=0.01$.
        Relate the two results to the proposition and to the condition
-       $hL<1$.
+       $hL\lt 1$.
 
 1. <a id="ex_mdl-odes-solvers-running-loss-adjoint" name="ex_mdl-odes-solvers-running-loss-adjoint"></a>**Adjoint with a running loss.** ● The adjoint equations
    [Eq. 38.3.4](#eq_mdl-ode-adjoint) and [Eq. 38.3.5](#eq_mdl-ode-adjoint-grad) treat a
    loss on the endpoint. Regularizers such as the kinetic energy
-   $\int_0^T\|\mathbf{f}(\mathbf{x}(t),\boldsymbol\theta,t)\|^2\,dt$ of
+   $\int_0^T\\|\mathbf{f}(\mathbf{x}(t),\boldsymbol\theta,t)\\|^2\\,dt$ of
    Finlay et al. (2020) accumulate a cost along the
    trajectory. Let
 
    $$
-   \mathcal{L} = \ell_T(\mathbf{x}(T)) + \int_0^T \ell(\mathbf{x}(t), \boldsymbol\theta, t)\,dt .
+   \mathcal{L} = \ell_T(\mathbf{x}(T)) + \int_0^T \ell(\mathbf{x}(t), \boldsymbol\theta, t)\\,dt .
    $$
 
     1. Extend the variational proof of [Eq. 38.3.4](#eq_mdl-ode-adjoint) to show
        that the adjoint acquires a source term,
        $\dot{\mathbf{a}} = -(\partial\mathbf{f}/\partial\mathbf{x})^\top\mathbf{a} - \nabla_{\mathbf{x}}\ell$
        with $\mathbf{a}(T) = \nabla\ell_T(\mathbf{x}(T))$, and that
-       $\partial\mathcal{L}/\partial\boldsymbol\theta = \int_0^T \big((\partial\mathbf{f}/\partial\boldsymbol\theta)^\top\mathbf{a} + \nabla_{\boldsymbol\theta}\ell\big)\,dt$.
+       $\partial\mathcal{L}/\partial\boldsymbol\theta = \int_0^T \big((\partial\mathbf{f}/\partial\boldsymbol\theta)^\top\mathbf{a} + \nabla_{\boldsymbol\theta}\ell\big)\\,dt$.
     1. Finlay et al. (2020) instead append a
        coordinate $E$ with $\dot{E} = \ell$ and $E(0) = 0$ to the state, and
        add $E(T)$ to the endpoint loss. Apply [Eq. 38.3.4](#eq_mdl-ode-adjoint) to
        the extended state $(\mathbf{x},E)$ and show that it reproduces (a).
-    1. For the kinetic energy, $\ell = \|\mathbf{f}\|^2$. Write
+    1. For the kinetic energy, $\ell = \\|\mathbf{f}\\|^2$. Write
        $\nabla_{\mathbf{x}}\ell$ as a vector--Jacobian product. How many
        reverse-mode passes through $\mathbf{f}$ does one step of the adjoint
        ODE then require?
@@ -1191,7 +1191,7 @@ that training averages out and a single likelihood does not.
    rate $\lambda$ then amplifies an error $\delta$ in the stored
    $\mathbf{x}(T)$ to $e^{\lambda T}\delta$.
     1. Let $\mathbf R$ be the rotation by $0.6$ radians and
-       $\mathbf C=\mathbf R\,\mathrm{diag}(-50,-1)\,\mathbf R^\top$. Integrate
+       $\mathbf C=\mathbf R\\,\mathrm{diag}(-50,-1)\\,\mathbf R^\top$. Integrate
        $\dot{\mathbf{x}}=\mathbf C\mathbf{x}$ from $(1,1)$ to time $T$ with
        $2000$ RK4 steps (`solve` with `rk4_step`), then integrate backward
        from the result for the same time, with a negative horizon. Report
@@ -1215,15 +1215,15 @@ that training averages out and a single likelihood does not.
    $F(\mathbf{x})=\mathbf{x}+\mathbf{g}(\mathbf{x})$ needs its exact
    log-determinant, as in the invertible residual networks of
    Behrmann et al. (2019).
-    1. Let $\mathbf{g}$ be Lipschitz with constant $c<1$. For $d=1$ the
+    1. Let $\mathbf{g}$ be Lipschitz with constant $c\lt 1$. For $d=1$ the
        one-line argument of [Order Preservation on the Line](#subsec_mdl-flow-order) (an Euler step
-       is increasing when $hL<1$) shows that $F$ is strictly increasing,
+       is increasing when $hL\lt 1$) shows that $F$ is strictly increasing,
        hence injective. For general $d$, write $F(\mathbf{x})=\mathbf{y}$ as
        a fixed-point equation for $\mathbf{x}$ and use the Banach
        fixed-point theorem, as in the proof of Picard--Lindelöf, to show
        that $F$ is a bijection of $\mathbb{R}^d$. How fast does the
        fixed-point iteration converge?
-    1. Show that $\|\mathbf J_{\mathbf{g}}\|\le c$, where $\mathbf J_{\mathbf{g}}$ is the
+    1. Show that $\\|\mathbf J_{\mathbf{g}}\\|\le c$, where $\mathbf J_{\mathbf{g}}$ is the
        Jacobian of $\mathbf{g}$, and use the eigenvalues of $\mathbf J_{\mathbf{g}}$
        to show that
 
@@ -1249,11 +1249,11 @@ that training averages out and a single likelihood does not.
    $\boldsymbol{\epsilon}$. Let $\mathbf S=(\mathbf M+\mathbf M^\top)/2$, so that
    $\boldsymbol{\epsilon}^\top \mathbf M\boldsymbol{\epsilon}=\boldsymbol{\epsilon}^\top \mathbf S\boldsymbol{\epsilon}$.
     1. Show that the variance of
-       $\boldsymbol{\epsilon}^\top \mathbf M\boldsymbol{\epsilon}$ is $2\|\mathbf S\|_F^2$
+       $\boldsymbol{\epsilon}^\top \mathbf M\boldsymbol{\epsilon}$ is $2\\|\mathbf S\\|_F^2$
        for Gaussian probes and $2\sum_{i\neq j}S_{ij}^2$ for Rademacher
        probes. For which matrices is a single Rademacher probe exact?
     1. Form the Jacobian
-       $\mathbf J=\mathbf W_2\,\mathrm{diag}(\mathbf{s})\,\mathbf W_1-\mathbf{I}$
+       $\mathbf J=\mathbf W_2\\,\mathrm{diag}(\mathbf{s})\\,\mathbf W_1-\mathbf{I}$
        of the field with the pull explicitly, from the weights and the point
        of the Hutchinson experiment (it is $50\times50$). Evaluate both
        variances and compare their square roots with the two one-probe
@@ -1287,9 +1287,9 @@ that training averages out and a single likelihood does not.
        For a linear field the two coincide, and the text said that the gap
        to the gradient of the flow is then Euler's own error. Make this
        precise for the scalar program $x_N=(1+h\theta)^Nx_0$: show that the
-       recursion computes the gradient $T\,x_N^2/(1+h\theta)$ that the text
+       recursion computes the gradient $T\\,x_N^2/(1+h\theta)$ that the text
        found, and that this equals
-       $T\,x(T)^2\big(1-h\theta(1+\theta T)\big)+O(h^2)$.
+       $T\\,x(T)^2\big(1-h\theta(1+\theta T)\big)+O(h^2)$.
     1. Differentiate one Heun step
        $\mathbf{x}_{n+1}=\mathbf{x}_n+\tfrac{h}{2}\big[\mathbf{f}(\mathbf{x}_n)+\mathbf{f}(\mathbf{u}_n)\big]$
        with $\mathbf{u}_n=\mathbf{x}_n+h\mathbf{f}(\mathbf{x}_n)$ to obtain
@@ -1320,14 +1320,14 @@ that training averages out and a single likelihood does not.
     1. Differentiate
        $\tfrac{d}{dt}\Phi_t(\mathbf{x}_0)=\mathbf{f}(\Phi_t(\mathbf{x}_0),t)$
        with respect to $\mathbf{x}_0$ to obtain the variational equation
-       $\dot{\mathbf M}=\mathbf J(\mathbf{x}(t),t)\,\mathbf M$ with $\mathbf M(0)=\mathbf{I}$.
+       $\dot{\mathbf M}=\mathbf J(\mathbf{x}(t),t)\\,\mathbf M$ with $\mathbf M(0)=\mathbf{I}$.
     1. Prove Jacobi's formula
        $\tfrac{d}{dt}\det \mathbf M=\mathrm{tr}(\mathbf M^{-1}\dot{\mathbf M})\det \mathbf M$ for
        invertible $\mathbf M(t)$. *Hint: write
-       $\det \mathbf M(t+h)=\det \mathbf M(t)\,\det\big(\mathbf{I}+h\mathbf M^{-1}\dot{\mathbf M}+O(h^2)\big)$
+       $\det \mathbf M(t+h)=\det \mathbf M(t)\\,\det\big(\mathbf{I}+h\mathbf M^{-1}\dot{\mathbf M}+O(h^2)\big)$
        and use the Lemma.*
     1. Conclude that
-       $\log|\det D\Phi_T(\mathbf{x}_0)|=\int_0^T\mathrm{tr}\mathbf J(\mathbf{x}(t),t)\,dt$,
+       $\log|\det D\Phi_T(\mathbf{x}_0)|=\int_0^T\mathrm{tr}\mathbf J(\mathbf{x}(t),t)\\,dt$,
        and derive [Eq. 38.3.9](#eq_mdl-ode-cnf-likelihood) from the discrete
        change of variables [Eq. 38.3.7](#eq_mdl-ode-discrete-cov) applied to the
        bijection $\Phi_T$. For a linear field the result is the

@@ -12,7 +12,7 @@ variable tell us about the other?
 
 The standard measure of dependence, the correlation coefficient, detects only
 linear relationships. Consider $X\sim\mathcal N(0,1)$ and let
-$Y=X^2+0.3\,\epsilon$, where $\epsilon\sim\mathcal N(0,1)$ is independent
+$Y=X^2+0.3\\,\epsilon$, where $\epsilon\sim\mathcal N(0,1)$ is independent
 noise. Because $X^3$ is symmetric around zero,
 $\textrm{Cov}(X,Y)=\mathbb{E}[X^3]=0$, so the correlation between $X$ and $Y$
 is zero. Yet $X$ nearly determines $Y$: once we know $X$, $Y$ varies only by
@@ -24,7 +24,7 @@ bivariate Gaussian with correlation $0.9$.
 What we want is a measure that equals zero if and only if two variables are
 independent, grows as their dependence strengthens, and remains unchanged when
 either variable is re-expressed in different coordinates. We already have the
-exact tool needed to build it: the KL divergence $D_{\textrm{KL}}(P\|Q)$ from
+exact tool needed to build it: the KL divergence $D_{\textrm{KL}}(P\\|Q)$ from
 [Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory), which by Gibbs' inequality is always
 nonnegative and vanishes only when $P=Q$. Taking $P$ to be the true joint
 distribution of the pair and $Q$ to be the product distribution the pair would
@@ -72,12 +72,12 @@ throughout the section.
 Let $X$ be a fair bit, and let $Y$ be a copy of $X$ that is flipped with
 probability $\delta=0.1$. We can read $X$ as a bit sent over a noisy line and
 $Y$ as the bit received, or read $Y$ as a binary label and $X$ as a noisy
-feature that agrees with it $90\%$ of the time. Because the table is symmetric,
+feature that agrees with it $90\\%$ of the time. Because the table is symmetric,
 nothing below depends on which interpretation we choose. With rows indexing
-$x\in\{0,1\}$ and columns indexing $y\in\{0,1\}$, the joint distribution is
+$x\in\\{0,1\\}$ and columns indexing $y\in\\{0,1\\}$, the joint distribution is
 
 $$
-p_{X,Y}=\begin{pmatrix}0.45&0.05\\0.05&0.45\end{pmatrix},
+p_{X,Y}=\begin{pmatrix}0.45&0.05\\\\0.05&0.45\end{pmatrix},
 $$
 
 and summing rows and columns gives the marginals $p_X=p_Y=(\tfrac12,\tfrac12)$.
@@ -105,7 +105,7 @@ The *conditional entropy* measures the surprise remaining in $Y$ once $X$ is
 known. It is the average entropy of the conditional rows
 $p(y\mid x)=p_{X,Y}(x,y)/p_X(x)$:
 
-$$H(Y \mid X) = - \mathbb{E}_{(x, y) \sim P_{X,Y}} [\log p(y \mid x)] = \sum_x p_X(x)\, H(Y \mid X = x).$$
+$$H(Y \mid X) = - \mathbb{E}_{(x, y) \sim P_{X,Y}} [\log p(y \mid x)] = \sum_x p_X(x)\\, H(Y \mid X = x).$$
 
 <p align="right">(37.6.2)</p>
 
@@ -125,11 +125,11 @@ the surprise in $X$ plus the additional surprise in $Y$ once $X$ is known.
 Conditional entropy captures the part of the surprise in $Y$ that $X$ cannot
 explain. What we want now is the part the two variables share. If $X$ and $Y$
 were independent, their joint distribution would be the product of their
-marginals, $P_X \otimes P_Y$, placing $p_X(x)\,p_Y(y)$ in every cell. The
+marginals, $P_X \otimes P_Y$, placing $p_X(x)\\,p_Y(y)$ in every cell. The
 *mutual information* is the KL divergence from the actual joint distribution to
 that independent product:
 
-$$I(X; Y) = D_{\textrm{KL}}\big(P_{X,Y} \,\|\, P_X \otimes P_Y\big) = \mathbb{E}_{(x, y) \sim P_{X,Y}} \left[ \log\frac{p_{X, Y}(x, y)}{p_X(x)\, p_Y(y)} \right].$$
+$$I(X; Y) = D_{\textrm{KL}}\big(P_{X,Y} \\,\\|\\, P_X \otimes P_Y\big) = \mathbb{E}_{(x, y) \sim P_{X,Y}} \left[ \log\frac{p_{X, Y}(x, y)}{p_X(x)\\, p_Y(y)} \right].$$
 
 <p align="right">(37.6.3)</p>
 
@@ -160,7 +160,7 @@ $p(y\mid x)/p_Y(y)$, rewriting the expectation over pairs as an average over
 $x$ of the KL divergence between the conditional and marginal distributions of
 $Y$:
 
-$$I(X;Y)=\mathbb{E}_{x\sim P_X}\Big[D_{\textrm{KL}}\big(p(y\mid x)\,\|\,p_Y(y)\big)\Big].$$
+$$I(X;Y)=\mathbb{E}_{x\sim P_X}\Big[D_{\textrm{KL}}\big(p(y\mid x)\\,\\|\\,p_Y(y)\big)\Big].$$
 
 <p align="right">(37.6.4)</p>
 
@@ -186,7 +186,7 @@ $$
 unchanged, which proves symmetry. Nonnegativity and the equality condition
 follow immediately from Gibbs' inequality applied to $P_{X,Y}$ and
 $P_X \otimes P_Y$: the KL divergence is nonnegative and vanishes if and only if
-$p_{X,Y}(x,y) = p_X(x)\,p_Y(y)$ everywhere, which is the definition of
+$p_{X,Y}(x,y) = p_X(x)\\,p_Y(y)$ everywhere, which is the definition of
 independence. To obtain the entropy identities, split the logarithm of the
 ratio into three terms and take expectations:
 
@@ -261,8 +261,8 @@ these quantities are finite, where $h(Y\mid X)$ denotes the differential
 entropy of the conditional density $p(y\mid x)$, averaged over $x$.
 
 **Proposition (Gaussian mutual information).** *If $(X, Y)$ is bivariate
-Gaussian with variances $\sigma_X^2,\sigma_Y^2>0$ and correlation coefficient
-$\rho$, $\rho^2<1$, then*
+Gaussian with variances $\sigma_X^2,\sigma_Y^2\gt 0$ and correlation coefficient
+$\rho$, $\rho^2\lt 1$, then*
 
 $$I(X; Y) = -\tfrac{1}{2} \log\left(1 - \rho^2\right).$$
 
@@ -315,7 +315,7 @@ does seeing the word *new* make the next word *york* much more likely than
 chance? The summand inside [Eq. 37.6.3](#eq_mdl-mut_ent_def) answers this directly.
 It is the *pointwise mutual information*,
 
-$$\textrm{pmi}(x, y) = \log\frac{p_{X, Y}(x, y)}{p_X(x)\, p_Y(y)},$$
+$$\textrm{pmi}(x, y) = \log\frac{p_{X, Y}(x, y)}{p_X(x)\\, p_Y(y)},$$
 
 <p align="right">(37.6.6)</p>
 
@@ -387,13 +387,13 @@ $\rho(X,Y)=0$ does not imply independence. Mutual information, by contrast,
 vanishes if and only if the variables are independent. Returning to our opening
 example makes this difference concrete.
 
-Let $X \sim \mathcal{N}(0, 1)$ and $Y = X^2 + 0.3\,\epsilon$ with independent
+Let $X \sim \mathcal{N}(0, 1)$ and $Y = X^2 + 0.3\\,\epsilon$ with independent
 $\epsilon \sim \mathcal{N}(0,1)$, a pair whose correlation is $\rho=0$. Writing
 $I(X;Y)=h(Y)-h(Y\mid X)$ lets us evaluate the mutual information using
 one-dimensional integrals. Conditioned on $X=x$, the only randomness left in
 $Y$ is the additive noise, and shifting a distribution by the known constant
 $x^2$ leaves differential entropy unchanged, so
-$h(Y\mid X)=h(0.3\,\epsilon)=\tfrac12\ln(2\pi e\cdot0.09)=0.215$ nats. Before
+$h(Y\mid X)=h(0.3\\,\epsilon)=\tfrac12\ln(2\pi e\cdot0.09)=0.215$ nats. Before
 computing $h(Y)$ numerically, we can bound it analytically: $Y$ has variance
 $\textrm{Var}(X^2)+0.09=2.09$, and among all densities with a given variance
 the Gaussian maximizes differential entropy
@@ -401,7 +401,7 @@ the Gaussian maximizes differential entropy
 $h(Y)\le\tfrac12\ln(2\pi e\cdot2.09)=1.79$ nats and thus
 $I(X;Y)\le1.79-0.215=1.57$ nats. Because the marginal density of $Y$ is a
 continuous mixture over $x$,
-$p_Y(y)=\int\mathcal N(x;0,1)\,\mathcal N(y;x^2,0.09)\,dx$, with no closed
+$p_Y(y)=\int\mathcal N(x;0,1)\\,\mathcal N(y;x^2,0.09)\\,dx$, with no closed
 form, we integrate it numerically to obtain $h(Y)$.
 
 <a id="mdl-mutual-information-mutual-information-as-nonlinear-correlation-1" name="mdl-mutual-information-mutual-information-as-nonlinear-correlation-1"></a>
@@ -449,7 +449,7 @@ smoothness assumption. Suppose $\phi$ and $\psi$ are continuously
 differentiable with continuously differentiable inverses, and change variables
 via $(x, y) \mapsto (\phi(x), \psi(y))$. The joint density of the transformed
 pair at $(\phi(x),\psi(y))$ is
-$p_{X,Y}(x,y)\,|\det D\phi(x)|^{-1}|\det D\psi(y)|^{-1}$, while the two
+$p_{X,Y}(x,y)\\,|\det D\phi(x)|^{-1}|\det D\psi(y)|^{-1}$, while the two
 marginal densities pick up the factors $|\det D\phi(x)|^{-1}$ and
 $|\det D\psi(y)|^{-1}$. Those Jacobian factors cancel in the density ratio, so
 the integrand of [Eq. 37.6.3](#eq_mdl-mut_ent_def) takes the same value at
@@ -506,7 +506,7 @@ $$I(X; Y \mid Z) = H(X \mid Z) - H(X \mid Y, Z),$$
 where $H(X\mid Y,Z)$ is the conditional entropy of $X$ given the pair $(Y,Z)$.
 Writing each conditional entropy as an expectation and combining the logarithms
 yields the divergence form
-$I(X; Y \mid Z) = \mathbb{E}_{z}\big[D_{\textrm{KL}}(P_{X,Y \mid z}\,\|\, P_{X \mid z} \otimes P_{Y \mid z})\big]$,
+$I(X; Y \mid Z) = \mathbb{E}_{z}\big[D_{\textrm{KL}}(P_{X,Y \mid z}\\,\\|\\, P_{X \mid z} \otimes P_{Y \mid z})\big]$,
 which is simply the ordinary mutual information averaged over the conditional
 distributions for each value of $z$. Because it is an expectation of KL
 divergences, $I(X; Y \mid Z)$ is always nonnegative, and it equals zero if and
@@ -517,8 +517,8 @@ about $X$ into two pieces. Subtracting and adding $H(X\mid Z)$ inside
 $I(X;Y,Z)=H(X)-H(X\mid Y,Z)$ gives
 
 $$
-I(X; Y, Z) = \underbrace{H(X) - H(X \mid Z)}_{I(X;\, Z)}
-+ \underbrace{H(X \mid Z) - H(X \mid Y, Z)}_{I(X;\, Y \mid Z)}.
+I(X; Y, Z) = \underbrace{H(X) - H(X \mid Z)}_{I(X;\\, Z)}
++ \underbrace{H(X \mid Z) - H(X \mid Y, Z)}_{I(X;\\, Y \mid Z)}.
 $$
 
 This identity is the *chain rule for mutual information*, and it holds in full
@@ -657,7 +657,7 @@ $I(Y;X)=\ln2$, yet no straight line separates two concentric circles. The best
 linear classifier places its decision boundary tangent to the inner circle: it
 classifies the entire inner circle correctly, along with the one third of the
 outer circle that lies beyond the line, achieving an accuracy of $2/3$. Now
-apply a single nonlinear feature $Z=\|X\|^2$, which takes only the values $1$
+apply a single nonlinear feature $Z=\\|X\\|^2$, which takes only the values $1$
 and $4$. A simple threshold between them classifies every point perfectly, even
 though $I(Y;Z)=\ln2$ is no larger than $I(Y;X)$. The transformation added no
 information, yet made all of it linearly readable. Exercise
@@ -676,7 +676,7 @@ injects noise or produces a discrete output.
 #### Fano's Inequality <a id="subsec_mdl-fano" name="subsec_mdl-fano"></a>
 
 Accurate prediction demands mutual information. A classifier that achieves
-$5\%$ error across $1{,}000$ classes must receive an input carrying most of the
+$5\\%$ error across $1{,}000$ classes must receive an input carrying most of the
 label's entropy, and Fano's inequality tells us exactly how much.
 
 **Proposition (Fano's inequality).** *Let $Y$ take values in a set of $k$
@@ -702,7 +702,7 @@ The proof turns this intuition into an exact bound using a single device: an
 indicator variable for whether an error occurred. The rest is just the chain
 rule.
 
-**Proof.** Let $W = \mathbf{1}\{\hat Y \neq Y\}$ be the error indicator. We
+**Proof.** Let $W = \mathbf{1}\\{\hat Y \neq Y\\}$ be the error indicator. We
 expand $H(W, Y \mid \hat Y)$, the remaining uncertainty about both the error and
 the true label given the estimate, in two ways. First, $W$ is completely
 determined by $(Y,\hat Y)$ and therefore adds no entropy, so
@@ -750,8 +750,8 @@ for p_e in (0.01, 0.05, 0.2, 0.5):
     print(f'P_e = {p_e:4.2f}: I(X;Y) >= {need:.3f} of log k = {np.log(k):.3f} nats')
 ```
 
-Reaching $5\%$ error requires at least $6.36$ of the $6.91$ nats of label
-entropy ($92\%$ of the total), and even a classifier that is wrong half the time
+Reaching $5\\%$ error requires at least $6.36$ of the $6.91$ nats of label
+entropy ($92\\%$ of the total), and even a classifier that is wrong half the time
 needs $2.76$ nats, or two fifths of the total.
 
 #### The Loss Certificate <a id="subsec_mdl-loss-certificate" name="subsec_mdl-loss-certificate"></a>
@@ -766,7 +766,7 @@ information as well, and the proof takes only three lines.
 model of the label given the input, with cross-entropy loss
 $L=\mathbb{E}[-\log q(Y\mid X)]$ under $P_{X,Y}$. Then*
 
-$$I(X;Y)\;\ge\;H(Y)-L,$$
+$$I(X;Y)\\;\ge\\;H(Y)-L,$$
 
 <p align="right">(37.6.9)</p>
 
@@ -777,7 +777,7 @@ $$I(X;Y)\;\ge\;H(Y)-L,$$
 **Proof.** By definition, $I(X;Y)=H(Y)-H(Y\mid X)$. For each $x$, the
 cross-entropy of $q(\cdot\mid x)$ under $p(\cdot\mid x)$ exceeds the true
 conditional entropy of $p(\cdot\mid x)$ by
-$D_{\textrm{KL}}(p(\cdot\mid x)\,\|\,q(\cdot\mid x))\ge0$
+$D_{\textrm{KL}}(p(\cdot\mid x)\\,\\|\\,q(\cdot\mid x))\ge0$
 ([Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory)). Averaging over $x$ yields
 $H(Y\mid X)\le L$, and subtracting from $H(Y)$ completes the proof.
 $\blacksquare$
@@ -811,7 +811,7 @@ for c in (0.6, 0.8, 0.9, 0.99):
 Only the calibrated model ($c=0.9$) certifies the full $0.368$ nats. An
 overconfident model ($c=0.99$) pays a steep penalty whenever it errs and
 certifies only $0.22$ nats, while an underconfident one ($c=0.6$) certifies
-$0.14$ nats. Yet all four models make identical hard predictions and err $10\%$
+$0.14$ nats. Yet all four models make identical hard predictions and err $10\\%$
 of the time, so Fano's inequality, which sees only the error rate, certifies the
 full $0.368$ nats for every one of them. Cross-entropy loss sees the predicted
 probabilities as well, and penalizes miscalibration. Both results upper-bound
@@ -896,7 +896,7 @@ print('delta: ', '  '.join(f'{d:6.2f}' for d in deltas))
 print('C:     ', '  '.join(f'{c:6.4f}' for c in C))
 ```
 
-An input that sends a $1$ only $10\%$ of the time has only $H_b(0.1)=0.325$
+An input that sends a $1$ only $10\\%$ of the time has only $H_b(0.1)=0.325$
 nats to offer and gets $0.146$ of them through—two fifths of what the uniform
 input achieves. The left panel of [Figure: Shannon's two operational curves, in nats](#fig_mdl-it-capacity-rd) plots the
 capacity as a function of $\delta$. Neural networks contain channels of their
@@ -922,7 +922,7 @@ average distortion of at most $D$. How few nats per sample are required? The
 encoder $p(\hat x\mid x)$ must retain to stay within the distortion budget:
 
 $$
-R(D)=\inf_{p(\hat x\mid x):\;\mathbb{E}[d(X,\hat X)]\le D} I(X;\hat X).
+R(D)=\inf_{p(\hat x\mid x):\\;\mathbb{E}[d(X,\hat X)]\le D} I(X;\hat X).
 $$
 
 <p align="right">(37.6.12)</p>
@@ -936,8 +936,8 @@ $R(D)$ can achieve average distortion $D$, whereas no code below $R(D)$ can
 (Shannon, 1959).
 
 In practice, it is usually easier to replace the hard distortion constraint
-with a penalty, minimizing $I(X;\hat X)+\lambda\,\mathbb{E}[d(X,\hat X)]$ over
-all encoders for a multiplier $\lambda>0$. Every encoder corresponds to a point
+with a penalty, minimizing $I(X;\hat X)+\lambda\\,\mathbb{E}[d(X,\hat X)]$ over
+all encoders for a multiplier $\lambda\gt 0$. Every encoder corresponds to a point
 in the distortion–rate plane lying on or above the curve $R(D)$, and the
 penalized objective is constant along straight lines of slope $-\lambda$.
 Because $R(D)$ is convex, the minimum occurs where a line of slope $-\lambda$
@@ -952,7 +952,7 @@ $d(x,\hat x)=(x-\hat x)^2$,*
 
 $$
 R(D)=\frac12\log\frac{\sigma_X^2}{D}
-\quad (0<D<\sigma_X^2),
+\quad (0\lt D\lt \sigma_X^2),
 \qquad R(D)=0\quad(D\ge\sigma_X^2).
 $$
 
@@ -986,9 +986,9 @@ error $X-\hat X$ has variance at most $\mathbb{E}[(X-\hat X)^2]\le D$. When
 $D\ge\sigma_X^2$, a constant encoder that transmits nothing and always outputs
 the mean $0$ already meets the budget, so $R(D)=0$.
 
-It remains to construct an encoder that achieves this bound for $D<\sigma_X^2$.
+It remains to construct an encoder that achieves this bound for $D\lt \sigma_X^2$.
 Set $\sigma_X^2=1$ and add independent Gaussian noise: $Z=X+\sigma\epsilon$
-with $\epsilon\sim\mathcal N(0,1)$ and $\sigma>0$. Then
+with $\epsilon\sim\mathcal N(0,1)$ and $\sigma\gt 0$. Then
 $\textrm{Cov}(X,Z)=1$ and $\textrm{Var}(Z)=1+\sigma^2$, giving squared
 correlation $\rho_{XZ}^2=1/(1+\sigma^2)$. Applying [Eq. 37.6.5](#eq_mdl-gaussian_mi)
 gives the mutual information retained by this encoder:
@@ -1077,23 +1077,23 @@ bottleneck* (Tishby et al., 1999) seeks a representation $Z$ that
 retains as little of $X$ as possible while preserving as much about $Y$ as
 possible:
 
-$$\min_{p(z \mid x)}\; I(X; Z) - \beta\, I(Y; Z).$$
+$$\min_{p(z \mid x)}\\; I(X; Z) - \beta\\, I(Y; Z).$$
 
 <p align="right">(37.6.15)</p>
 
 <a id="eq_mdl-ib_lagrangian" name="eq_mdl-ib_lagrangian"></a>
 
 Here $I(X;Z)$ is the rate—how much information the representation keeps about
-the input—while $I(Y;Z)$, weighted by $\beta>0$, is the information it keeps
+the input—while $I(Y;Z)$, weighted by $\beta\gt 0$, is the information it keeps
 about the label. Because the encoder sees only $X$, the variables form a Markov
 chain $Y\to X\to Z$, and the data-processing inequality constrains
-$I(Y; Z) \leq \min\{I(X; Y),\, I(X; Z)\}$. A representation can never know more
+$I(Y; Z) \leq \min\\{I(X; Y),\\, I(X; Z)\\}$. A representation can never know more
 about the label than the input does, nor can it predict well without keeping
 input information.
 
 The multiplier $\beta$ governs the trade-off, and its two extremes are easy to
 understand. Whenever $\beta\le1$, keeping nothing is optimal: by the inequality
-above, $I(X;Z)-\beta I(Y;Z)\ge(1-\beta)\,I(X;Z)\ge0$, and a constant encoder
+above, $I(X;Z)-\beta I(Y;Z)\ge(1-\beta)\\,I(X;Z)\ge0$, and a constant encoder
 that ignores $X$ completely achieves $I(X;Z)=I(Y;Z)=0$. When the constant
 encoder is optimal, we say the bottleneck *collapses*. Conversely, as $\beta$
 grows large, the label term dominates and the encoder preserves whatever helps
@@ -1107,7 +1107,7 @@ is—it may stop short of that ceiling.
 $Y\to X\to Z$ is a Markov chain, then*
 
 $$
-I(Y;Z)=I(X;Y)-\mathbb{E}_{(x,z)\sim P_{X,Z}}\Big[D_{\textrm{KL}}\big(p(y\mid x)\,\|\,p(y\mid z)\big)\Big].
+I(Y;Z)=I(X;Y)-\mathbb{E}_{(x,z)\sim P_{X,Z}}\Big[D_{\textrm{KL}}\big(p(y\mid x)\\,\\|\\,p(y\mid z)\big)\Big].
 $$
 
 <p align="right">(37.6.16)</p>
@@ -1118,14 +1118,14 @@ $$
 $I(Y;Z)+I(Y;X\mid Z)=I(Y;X)+I(Y;Z\mid X)$. The Markov property gives
 $I(Y;Z\mid X)=0$. Writing the remaining conditional mutual information in KL
 form yields
-$I(Y;X\mid Z)=\mathbb{E}_{(x,z)}\big[D_{\textrm{KL}}(p(y\mid x,z)\,\|\,p(y\mid z))\big]$,
+$I(Y;X\mid Z)=\mathbb{E}_{(x,z)}\big[D_{\textrm{KL}}(p(y\mid x,z)\\,\\|\\,p(y\mid z))\big]$,
 and the Markov property simplifies $p(y\mid x,z)$ to $p(y\mid x)$.
 $\blacksquare$
 
 Substituting [Eq. 37.6.16](#eq_mdl-ib-as-rd) into the objective turns
 [Eq. 37.6.15](#eq_mdl-ib_lagrangian) into
-$I(X;Z)+\beta\,\mathbb{E}[d(X,Z)]-\beta I(X;Y)$, with distortion
-$d(x,z)=D_{\textrm{KL}}(p(y\mid x)\,\|\,p(y\mid z))$. Since the final term
+$I(X;Z)+\beta\\,\mathbb{E}[d(X,Z)]-\beta I(X;Y)$, with distortion
+$d(x,z)=D_{\textrm{KL}}(p(y\mid x)\\,\\|\\,p(y\mid z))$. Since the final term
 $\beta I(X;Y)$ does not depend on the encoder, the information bottleneck is
 precisely the Lagrangian form of a rate–distortion problem. Instead of asking a
 designer to hand-craft a distortion metric, the label supplies it
@@ -1142,7 +1142,7 @@ to be our Gaussian pair at $\rho = 0.9$, for which $I(X; Y) = 0.830$ nats, and
 use the additive-noise encoder from [Rate–Distortion](#subsec_mdl-rate-distortion):
 
 $$
-Z = X + \sigma\, \epsilon, \qquad \epsilon \sim \mathcal{N}(0, 1),
+Z = X + \sigma\\, \epsilon, \qquad \epsilon \sim \mathcal{N}(0, 1),
 $$
 
 parameterized solely by the noise scale $\sigma$. The rate $I(X;Z)$ is already
@@ -1172,7 +1172,7 @@ of rate:
 
 $$
 I(Y;Z)=-\tfrac12\log\big(1-\rho^2(1-e^{-2u})\big),\qquad
-\frac{d\,I(Y;Z)}{du}=\frac{\rho^2}{\rho^2+(1-\rho^2)\,e^{2u}}.
+\frac{d\\,I(Y;Z)}{du}=\frac{\rho^2}{\rho^2+(1-\rho^2)\\,e^{2u}}.
 $$
 
 The derivative decreases monotonically from $\rho^2$ at $u=0$ toward $0$, so
@@ -1186,13 +1186,13 @@ minimizer of the Lagrangian selects a single *operating point* along this
 frontier.
 
 **Proposition (operating point and collapse).** *In the Gaussian bottleneck
-with $\rho^2<1$, the Lagrangian $u-\beta\,I(Y;Z)$ is convex in $u$, with
+with $\rho^2\lt 1$, the Lagrangian $u-\beta\\,I(Y;Z)$ is convex in $u$, with
 derivative $1-\beta\rho^2$ at $u=0$. For $\beta\le1/\rho^2$ its minimum is
-$u=0$, the constant encoder. For $\beta>1/\rho^2$ the minimizer and its label
+$u=0$, the constant encoder. For $\beta\gt 1/\rho^2$ the minimizer and its label
 information are*
 
 $$
-u^*=\frac12\log\frac{\rho^2(\beta-1)}{1-\rho^2},\qquad I(Y;Z)^*=\frac12\log\frac{\beta-1}{\beta(1-\rho^2)}.
+u^\ast=\frac12\log\frac{\rho^2(\beta-1)}{1-\rho^2},\qquad I(Y;Z)^\ast=\frac12\log\frac{\beta-1}{\beta(1-\rho^2)}.
 $$
 
 <p align="right">(37.6.18)</p>
@@ -1216,7 +1216,7 @@ the way to $\beta\le1/\rho^2=1.235$. Below that threshold, every nat of rate
 adds $1$ to the objective while reducing it by at most $\beta\rho^2\le1$,
 because the frontier's slope never exceeds its initial value $\rho^2$. Above
 the threshold, increasing $\beta$ slides the operating point up the frontier
-toward the ceiling: $\beta=2$ gives $u^*=\tfrac12\ln(0.81/0.19)=0.725$ nats of
+toward the ceiling: $\beta=2$ gives $u^\ast=\tfrac12\ln(0.81/0.19)=0.725$ nats of
 rate and $0.484$ nats of label information, while $\beta=16$ reaches $2.079$
 and $0.798$ nats. [Figure: The information plane of the Gaussian bottleneck with $\rho = 0.9$](#fig_mdl-ib-tradeoff) plots this frontier and its
 operating points in the *information plane*, with rate $I(X;Z)$ on the
@@ -1274,7 +1274,7 @@ gives $I(Y;Z)\ge H(Y)-L_Z$.
 Because we want to *minimize* the rate $I(X;Z)$, we need an upper bound on it
 instead. Write the rate in the conditional form
 [Eq. 37.6.4](#eq_mdl-mi-conditional-form),
-$I(X;Z)=\mathbb{E}_x\big[D_{\textrm{KL}}(p(z\mid x)\,\|\,p(z))\big]$. While
+$I(X;Z)=\mathbb{E}_x\big[D_{\textrm{KL}}(p(z\mid x)\\,\\|\\,p(z))\big]$. While
 the encoder $p(z\mid x)$ is known, the aggregated marginal $p(z)$ is not, since
 it averages $p(z\mid x)$ over the unknown data distribution. Replace $p(z)$ by
 any fixed prior density $r(z)$ of our choice, such as a standard normal. Using
@@ -1282,7 +1282,7 @@ the identity
 $\log\frac{p(z\mid x)}{r(z)}=\log\frac{p(z\mid x)}{p(z)}+\log\frac{p(z)}{r(z)}$
 and taking expectations over $x$ and $z$ gives
 
-$$\mathbb{E}_x\Big[D_{\textrm{KL}}\big(p(z\mid x)\,\|\,r(z)\big)\Big]=I(X;Z)+D_{\textrm{KL}}\big(p(z)\,\|\,r(z)\big)\;\ge\;I(X;Z).$$
+$$\mathbb{E}_x\Big[D_{\textrm{KL}}\big(p(z\mid x)\\,\\|\\,r(z)\big)\Big]=I(X;Z)+D_{\textrm{KL}}\big(p(z)\\,\\|\\,r(z)\big)\\;\ge\\;I(X;Z).$$
 
 <p align="right">(37.6.19)</p>
 
@@ -1322,7 +1322,7 @@ how much about mutual information can be estimated from samples alone.
 
 Mutual information is the KL divergence between a joint distribution and the
 product of its marginals,
-$I(X;Y)=D_{\textrm{KL}}(P_{X,Y}\,\|\,P_X\otimes P_Y)$; it vanishes if and only
+$I(X;Y)=D_{\textrm{KL}}(P_{X,Y}\\,\\|\\,P_X\otimes P_Y)$; it vanishes if and only
 if $X$ and $Y$ are independent and is invariant under invertible
 reparameterizations of either variable. Unlike linear correlation, it detects
 nonlinear dependence—assigning $1.14$ nats to $X$ and $Y=X^2+0.3\epsilon$ even
@@ -1345,7 +1345,7 @@ rate penalty becomes the familiar KL regularizer of a variational autoencoder.
    [Eq. 37.6.6](#eq_mdl-pmi_def) corrects co-occurrence counts for the frequencies
    of the two words ([Pointwise Mutual Information](#subsec_mdl-pmi)).
     1. Show that
-       $\textrm{pmi}(x, y) \leq \min\{-\log p_X(x), -\log p_Y(y)\}$. When is
+       $\textrm{pmi}(x, y) \leq \min\\{-\log p_X(x), -\log p_Y(y)\\}$. When is
        each of the two bounds attained?
     1. Extend `counts` by a fourth first word *sri* and a fourth second word
        *lanka* that occur only in the bigram "sri lanka", with count $2$.
@@ -1353,7 +1353,7 @@ rate penalty becomes the familiar KL regularizer of a variational autoencoder.
        "sri lanka", and repeat with count $1$. Zero counts give
        $\textrm{pmi} = -\infty$ and make `(p * pmi).sum()` return `nan`, so
        restrict sums to the nonzero cells, as `mutual_information` does.
-    1. Compare the contributions $p_{X,Y}(x, y)\,\textrm{pmi}(x, y)$ of "new
+    1. Compare the contributions $p_{X,Y}(x, y)\\,\textrm{pmi}(x, y)$ of "new
        york" and "sri lanka" to $I(X;Y)$. Then add $1$ to every count and
        recompute both pmi values. Which of these scores would you use to rank
        collocations, and why?
@@ -1361,12 +1361,12 @@ rate penalty becomes the familiar KL regularizer of a variational autoencoder.
 1. <a id="ex_mdl-mutual-information-usable-information" name="ex_mdl-mutual-information-usable-information"></a>**Information versus usable information.** A label $Y$ is a fair bit.
    Given $Y = 0$ the input $X \in \mathbb{R}^2$ is uniform on the circle of
    radius $1$, and given $Y = 1$ it is uniform on the circle of radius $2$.
-   A representation computes $Z = \|X\|^2$.
-    1. Show that $I(Y;Z) = I(Y;X) = \ln 2$, although $x \mapsto \|x\|^2$ is
+   A representation computes $Z = \\|X\\|^2$.
+    1. Show that $I(Y;Z) = I(Y;X) = \ln 2$, although $x \mapsto \\|x\\|^2$ is
        not invertible. Which condition for equality in the data-processing
        inequality of [The Data-Processing Inequality](#subsec_mdl-dpi) holds?
     1. Show that no linear classifier
-       $\hat y = \mathbf{1}(\mathbf{w}^\top \mathbf{x} + b > 0)$ classifies
+       $\hat y = \mathbf{1}(\mathbf{w}^\top \mathbf{x} + b \gt  0)$ classifies
        every input correctly, whereas a threshold on $Z$ does.
     1. The layers of a network form a Markov chain
        $X \to Z_1 \to Z_2 \to \cdots$. Show that the error of the best
@@ -1411,9 +1411,9 @@ rate penalty becomes the familiar KL regularizer of a variational autoencoder.
 1. <a id="ex_mdl-mutual-information-dpi-from-f-divergence" name="ex_mdl-mutual-information-dpi-from-f-divergence"></a>[code] **Data processing from $f$-divergences.** For any channel
    $\kappa$ that maps an input to a random output, and any two
    distributions $P$ and $Q$ of the input, the output distributions satisfy
-   $D_f(P\kappa\,\|\,Q\kappa)\le D_f(P\,\|\,Q)$ for every $f$-divergence
+   $D_f(P\kappa\\,\\|\\,Q\kappa)\le D_f(P\\,\\|\\,Q)$ for every $f$-divergence
    ([Data Processing](34_chapter_mdl-information-theory-03-f-divergences.md#subsec_mdl-f-div-data-processing)). The KL divergence and
-   $\chi^2(P\|Q)=\sum_x p(x)^2/q(x)-1$ are two of them.
+   $\chi^2(P\\|Q)=\sum_x p(x)^2/q(x)-1$ are two of them.
     1. Let $X\to Y\to Z$ be a Markov chain. Take $P=P_{X,Y}$,
        $Q=P_X\otimes P_Y$, and the channel $\kappa$ that maps $(x,y)$ to
        $(x,z)$ with $z\sim p(z\mid y)$. Show that $P\kappa=P_{X,Z}$ and
@@ -1425,7 +1425,7 @@ rate penalty becomes the familiar KL regularizer of a variational autoencoder.
        table from the product of its marginals, before and after the second
        flip.
     1. Show that for a fair input through the flip channel with probability
-       $\delta$, $\chi^2(P_{X,Y}\,\|\,P_X\otimes P_Y)=(1-2\delta)^2$, and
+       $\delta$, $\chi^2(P_{X,Y}\\,\\|\\,P_X\otimes P_Y)=(1-2\delta)^2$, and
        check your numbers from (c). Conclude that a further flip with
        probability $\delta'$ multiplies this divergence by
        $(1-2\delta')^2$, here by $0.36$. Is the ratio $I(X;Z)/I(X;Y)$ from
@@ -1490,8 +1490,8 @@ rate penalty becomes the familiar KL regularizer of a variational autoencoder.
        nats and in bits. Show that at high signal-to-noise ratio each
        doubling of $P$ adds about $\tfrac12\ln2$ nats, half a bit.
     1. A diffusion model replaces a coordinate $X$ of the data, scaled so
-       that $\mathbb{E}[X^2]=1$, by $\sqrt{a}\,X+\sqrt{1-a}\,\epsilon$ with
-       $0<a<1$ and independent $\epsilon\sim\mathcal N(0,1)$. Show that the
+       that $\mathbb{E}[X^2]=1$, by $\sqrt{a}\\,X+\sqrt{1-a}\\,\epsilon$ with
+       $0\lt a\lt 1$ and independent $\epsilon\sim\mathcal N(0,1)$. Show that the
        noised coordinate carries at most $\tfrac12\log\frac{1}{1-a}$ nats
        about $X$, whatever the distribution of $X$, and evaluate the bound at
        $a=0.5$ and $a=0.01$. For which data is it attained?
@@ -1501,7 +1501,7 @@ rate penalty becomes the familiar KL regularizer of a variational autoencoder.
    [The Gaussian Information Bottleneck](#subsec_mdl-gaussian-bottleneck), so that
    $p(z\mid x)=\mathcal N(z;x,\sigma^2)$, and let the prior be
    $r=\mathcal N(0,1)$. Use
-   $D_{\textrm{KL}}\big(\mathcal N(\mu,s^2)\,\|\,\mathcal N(0,1)\big)=\tfrac12(\mu^2+s^2-1-\log s^2)$.
+   $D_{\textrm{KL}}\big(\mathcal N(\mu,s^2)\\,\\|\\,\mathcal N(0,1)\big)=\tfrac12(\mu^2+s^2-1-\log s^2)$.
     1. Compute the three terms of [Eq. 37.6.19](#eq_mdl-vib-rate-bound) and check
        the identity. By how many nats does the KL penalty overstate the rate
        at $\sigma=1$?

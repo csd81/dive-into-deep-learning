@@ -66,7 +66,7 @@ A neural network defines a density most flexibly through an energy: an
 *energy-based model* is
 $p_{\boldsymbol{\theta}}(\mathbf{x}) = e^{-E_{\boldsymbol{\theta}}(\mathbf{x})}/Z_{\boldsymbol{\theta}}$
 with a network $E_{\boldsymbol{\theta}}$ and the normalizer
-$Z_{\boldsymbol{\theta}} = \int e^{-E_{\boldsymbol{\theta}}(\mathbf{x})}\, d\mathbf{x}$
+$Z_{\boldsymbol{\theta}} = \int e^{-E_{\boldsymbol{\theta}}(\mathbf{x})}\\, d\mathbf{x}$
 (LeCun et al., 2006). Maximum likelihood needs
 $\nabla_{\boldsymbol{\theta}} \log Z_{\boldsymbol{\theta}}$, a
 $d$-dimensional integral that changes with every update of
@@ -80,8 +80,8 @@ between the two fields, weighted by where the data are:
 
 $$
 J_{\mathrm{ESM}}(\boldsymbol{\theta})
-= \tfrac{1}{2}\, \mathbb{E}_{\mathbf{x} \sim p}
-\left[\, \left\| \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}) - \nabla \log p(\mathbf{x}) \right\|^2 \right].
+= \tfrac{1}{2}\\, \mathbb{E}_{\mathbf{x} \sim p}
+\left[\\, \left\\| \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}) - \nabla \log p(\mathbf{x}) \right\\|^2 \right].
 $$
 
 <p align="right">(38.6.1)</p>
@@ -100,13 +100,13 @@ integration by parts removes it.
 
 **Proposition (Hyvärinen's identity).** *Let $p$ be a smooth positive density
 and $\mathbf{s}_{\boldsymbol{\theta}}$ a smooth vector field, with
-$p(\mathbf{x})\, \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}) \to \mathbf{0}$
-as $\|\mathbf{x}\| \to \infty$ and all the expectations below finite. Then*
+$p(\mathbf{x})\\, \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}) \to \mathbf{0}$
+as $\\|\mathbf{x}\\| \to \infty$ and all the expectations below finite. Then*
 
 $$
 J_{\mathrm{ESM}}(\boldsymbol{\theta})
 = \mathbb{E}_{\mathbf{x} \sim p}
-\left[\, \tfrac{1}{2} \| \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}) \|^2
+\left[\\, \tfrac{1}{2} \\| \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}) \\|^2
 + \nabla \cdot \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}) \right] + C,
 $$
 
@@ -115,26 +115,26 @@ $$
 <a id="eq_mdl-hyvarinen" name="eq_mdl-hyvarinen"></a>
 
 *where $\nabla \cdot \mathbf{s}_{\boldsymbol{\theta}} = \sum_i \partial s_i / \partial x_i$
-is the divergence and $C = \tfrac12\mathbb{E}_p\|\nabla\log p\|^2$ does not
+is the divergence and $C = \tfrac12\mathbb{E}_p\\|\nabla\log p\\|^2$ does not
 depend on $\boldsymbol{\theta}$.*
 
 **Proof.** Expand the square in [Eq. 38.6.1](#eq_mdl-esm-objective). The term
-$\tfrac12 \mathbb{E}\|\nabla \log p\|^2$ is the constant $C$, the term
-$\tfrac12 \mathbb{E}\|\mathbf{s}_{\boldsymbol{\theta}}\|^2$ appears unchanged
+$\tfrac12 \mathbb{E}\\|\nabla \log p\\|^2$ is the constant $C$, the term
+$\tfrac12 \mathbb{E}\\|\mathbf{s}_{\boldsymbol{\theta}}\\|^2$ appears unchanged
 in [Eq. 38.6.2](#eq_mdl-hyvarinen), and it remains to transform the cross term. In
 one dimension,
 
 $$
--\mathbb{E}_{x \sim p}\left[ s_{\boldsymbol{\theta}}(x)\, (\log p)'(x) \right]
-= -\int s_{\boldsymbol{\theta}}(x)\, \frac{p'(x)}{p(x)}\, p(x)\, dx
-= -\int s_{\boldsymbol{\theta}}(x)\, p'(x)\, dx,
+-\mathbb{E}_{x \sim p}\left[ s_{\boldsymbol{\theta}}(x)\\, (\log p)'(x) \right]
+= -\int s_{\boldsymbol{\theta}}(x)\\, \frac{p'(x)}{p(x)}\\, p(x)\\, dx
+= -\int s_{\boldsymbol{\theta}}(x)\\, p'(x)\\, dx,
 $$
 
 and integrating by parts with the boundary term
-$\left[ s_{\boldsymbol{\theta}} \, p \right]_{-\infty}^{\infty} = 0$ leaves
-$+\int s_{\boldsymbol{\theta}}'(x)\, p(x)\, dx = \mathbb{E}_p[s_{\boldsymbol{\theta}}']$.
+$\left[ s_{\boldsymbol{\theta}} \\, p \right]_{-\infty}^{\infty} = 0$ leaves
+$+\int s_{\boldsymbol{\theta}}'(x)\\, p(x)\\, dx = \mathbb{E}_p[s_{\boldsymbol{\theta}}']$.
 This is Stein's identity
-$\mathbb{E}_p[s_{\boldsymbol{\theta}}' + s_{\boldsymbol{\theta}}\, (\log p)'] = 0$
+$\mathbb{E}_p[s_{\boldsymbol{\theta}}' + s_{\boldsymbol{\theta}}\\, (\log p)'] = 0$
 of [Stein's Identity](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-stein-discrepancy): the derivative has moved from the
 unknown density onto the model. In $d$ dimensions, apply the same step to each
 coordinate $i$, with $s_i$ in place of $s_{\boldsymbol{\theta}}$ and
@@ -186,7 +186,7 @@ Implicit score matching has two limits. The proof needs the boundary term to
 vanish. For data on a bounded interval it does not, and the implicit
 objective then picks the wrong field. The second
 limit is cost. The divergence is the trace of the Jacobian,
-$\nabla \cdot \mathbf{s}_{\boldsymbol{\theta}} = \mathrm{tr}\, (\partial \mathbf{s}_{\boldsymbol{\theta}} / \partial \mathbf{x})$.
+$\nabla \cdot \mathbf{s}_{\boldsymbol{\theta}} = \mathrm{tr}\\, (\partial \mathbf{s}_{\boldsymbol{\theta}} / \partial \mathbf{x})$.
 Computing it exactly takes one reverse-mode pass per row of the Jacobian, $d$
 passes in all, and $d$ is in the millions for images. Hutchinson's estimator
 ([Continuous Normalizing Flows](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-continuous-normalizing-flows)) replaces the trace by one
@@ -204,12 +204,12 @@ $$
 \begin{aligned}
 \tilde{\mathbf{x}} &= \mathbf{x} + \sigma \boldsymbol{\epsilon}, \qquad
 \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}), \\
-p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x}) &= \mathcal{N}(\tilde{\mathbf{x}};\, \mathbf{x},\, \sigma^2 \mathbf{I}).
+p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x}) &= \mathcal{N}(\tilde{\mathbf{x}};\\, \mathbf{x},\\, \sigma^2 \mathbf{I}).
 \end{aligned}
 $$
 
 The noised marginal
-$p_\sigma(\tilde{\mathbf{x}}) = \int p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x})\, p(\mathbf{x})\, d\mathbf{x}$
+$p_\sigma(\tilde{\mathbf{x}}) = \int p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x})\\, p(\mathbf{x})\\, d\mathbf{x}$
 is the data density blurred by a Gaussian, and it approaches $p$ as $\sigma$
 shrinks. Its score is as unknown as the data score. The score of the
 *conditional*, however, follows from the logarithm of a Gaussian density:
@@ -231,9 +231,9 @@ matching** (DSM) uses it as a regression target:
 $$
 \begin{aligned}
 J_{\mathrm{DSM}}(\boldsymbol{\theta})
-&= \tfrac12\,\mathbb{E}_{\mathbf{x} \sim p,\ \tilde{\mathbf{x}} \sim p_\sigma(\cdot \mid \mathbf{x})} \\
-&\quad \left[\, \left\| \mathbf{s}_{\boldsymbol{\theta}}(\tilde{\mathbf{x}})
-- \nabla_{\tilde{\mathbf{x}}} \log p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x}) \right\|^2 \right].
+&= \tfrac12\\,\mathbb{E}_{\mathbf{x} \sim p,\ \tilde{\mathbf{x}} \sim p_\sigma(\cdot \mid \mathbf{x})} \\
+&\quad \left[\\, \left\\| \mathbf{s}_{\boldsymbol{\theta}}(\tilde{\mathbf{x}})
+- \nabla_{\tilde{\mathbf{x}}} \log p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x}) \right\\|^2 \right].
 \end{aligned}
 $$
 
@@ -249,14 +249,14 @@ following lemma states that fact. It is elementary, and this section and the
 next both rest on it; the next applies it to a velocity.
 
 **Lemma (regression to the conditional mean).** *Let $(X, Y)$ be jointly
-distributed with $\mathbb{E}\|Y\|^2 < \infty$, and let
+distributed with $\mathbb{E}\\|Y\\|^2 \lt  \infty$, and let
 $\mathbf{m}(X) = \mathbb{E}[Y \mid X]$. Then for every measurable
-$\mathbf{v}$ with $\mathbb{E}\|\mathbf{v}(X)\|^2 < \infty$,*
+$\mathbf{v}$ with $\mathbb{E}\\|\mathbf{v}(X)\\|^2 \lt  \infty$,*
 
 $$
-\mathbb{E} \left\| \mathbf{v}(X) - Y \right\|^2
-= \mathbb{E} \left\| \mathbf{v}(X) - \mathbf{m}(X) \right\|^2
-+ \mathbb{E} \left\| Y - \mathbf{m}(X) \right\|^2.
+\mathbb{E} \left\\| \mathbf{v}(X) - Y \right\\|^2
+= \mathbb{E} \left\\| \mathbf{v}(X) - \mathbf{m}(X) \right\\|^2
++ \mathbb{E} \left\\| Y - \mathbf{m}(X) \right\\|^2.
 $$
 
 <p align="right">(38.6.5)</p>
@@ -268,7 +268,7 @@ loss against the noisy target $Y$ is the same problem as minimizing it
 against the conditional mean $\mathbf{m}(X)$, up to an additive constant.*
 
 **Proof.** Insert $\pm\mathbf{m}(X)$ and expand. The cross term is
-$2\, \mathbb{E}\left[ (\mathbf{v}(X) - \mathbf{m}(X))^\top (\mathbf{m}(X) - Y) \right]$.
+$2\\, \mathbb{E}\left[ (\mathbf{v}(X) - \mathbf{m}(X))^\top (\mathbf{m}(X) - Y) \right]$.
 By the tower rule $\mathbb{E}[Z] = \mathbb{E}[\mathbb{E}[Z \mid X]]$
 ([Section 36.2](33_chapter_mdl-probability-statistics-02-joint-distributions-and-transformations.md#sec_mdl-joint-distributions)) we may first average over $Y$ with $X$
 fixed, and $\mathbb{E}[\mathbf{m}(X) - Y \mid X] = \mathbf{0}$ makes the cross
@@ -283,8 +283,8 @@ moments. Then*
 
 $$
 J_{\mathrm{DSM}}(\boldsymbol{\theta})
-= \tfrac12\,\mathbb{E}_{\tilde{\mathbf{x}} \sim p_\sigma}
-\left[\, \left\| \mathbf{s}_{\boldsymbol{\theta}}(\tilde{\mathbf{x}}) - \nabla \log p_\sigma(\tilde{\mathbf{x}}) \right\|^2 \right] + C,
+= \tfrac12\\,\mathbb{E}_{\tilde{\mathbf{x}} \sim p_\sigma}
+\left[\\, \left\\| \mathbf{s}_{\boldsymbol{\theta}}(\tilde{\mathbf{x}}) - \nabla \log p_\sigma(\tilde{\mathbf{x}}) \right\\|^2 \right] + C,
 $$
 
 *with $C$ independent of $\boldsymbol{\theta}$. The right-hand side is the
@@ -302,9 +302,9 @@ Bayes' rule and then exchanging gradient and integral,
 $$
 \begin{aligned}
 \mathbb{E}\left[ Y \mid \tilde{\mathbf{x}} \right]
-&= \int \frac{\nabla_{\tilde{\mathbf{x}}}\, p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x})}{p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x})}
-\; \frac{p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x})\, p(\mathbf{x})}{p_\sigma(\tilde{\mathbf{x}})}\, d\mathbf{x} \\
-&= \frac{\nabla_{\tilde{\mathbf{x}}} \int p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x})\, p(\mathbf{x})\, d\mathbf{x}}{p_\sigma(\tilde{\mathbf{x}})}
+&= \int \frac{\nabla_{\tilde{\mathbf{x}}}\\, p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x})}{p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x})}
+\\; \frac{p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x})\\, p(\mathbf{x})}{p_\sigma(\tilde{\mathbf{x}})}\\, d\mathbf{x} \\
+&= \frac{\nabla_{\tilde{\mathbf{x}}} \int p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x})\\, p(\mathbf{x})\\, d\mathbf{x}}{p_\sigma(\tilde{\mathbf{x}})}
 = \nabla \log p_\sigma(\tilde{\mathbf{x}}).
 \end{aligned}
 $$
@@ -336,7 +336,7 @@ $-\tilde x/(v + \sigma^2)$. Bayes' rule for two Gaussians gives the posterior
 of the clean point,
 
 $$
-x \mid \tilde x \;\sim\; \mathcal{N}\Big(\frac{v}{v + \sigma^2}\,\tilde x,\ \frac{v \sigma^2}{v + \sigma^2}\Big),
+x \mid \tilde x \\;\sim\\; \mathcal{N}\Big(\frac{v}{v + \sigma^2}\\,\tilde x,\ \frac{v \sigma^2}{v + \sigma^2}\Big),
 $$
 
 a shrinkage of the noisy point toward the data mean, with a spread that does
@@ -347,7 +347,7 @@ the marginal score, as Vincent's theorem says. The best possible mean squared
 error, the second term of [Eq. 38.6.5](#eq_mdl-regression-lemma), is the posterior
 variance of the target, $\textrm{Var}(x \mid \tilde x)/\sigma^4 = \tfrac{1}{\sigma^2} - \tfrac{1}{v + \sigma^2}$.
 With $v = 1$ and $\sigma = 0.5$ the floor is $4 - 0.8 = 3.2$, and the posterior
-mean of the clean point is $0.8\,\tilde x$. A Monte Carlo run on 100,000
+mean of the clean point is $0.8\\,\tilde x$. A Monte Carlo run on 100,000
 pairs checks both numbers.
 
 <a id="mdl-score-matching-diffusion-flow-denoising-score-matching" name="mdl-score-matching-diffusion-flow-denoising-score-matching"></a>
@@ -373,7 +373,7 @@ $\mathbb{E}[(\mathbf{x} - \tilde{\mathbf{x}})/\sigma^2 \mid \tilde{\mathbf{x}}] 
 gives
 
 $$
-\mathbb{E}[\mathbf{x} \mid \tilde{\mathbf{x}}] = \tilde{\mathbf{x}} + \sigma^2\, \nabla \log p_\sigma(\tilde{\mathbf{x}}).
+\mathbb{E}[\mathbf{x} \mid \tilde{\mathbf{x}}] = \tilde{\mathbf{x}} + \sigma^2\\, \nabla \log p_\sigma(\tilde{\mathbf{x}}).
 $$
 
 <p align="right">(38.6.6)</p>
@@ -383,7 +383,7 @@ $$
 The best denoiser under squared error moves the noisy point one step of size
 $\sigma^2$ up the score of the noised data ([Figure: Tweedie's formula for the mixture…](#fig_mdl-dyn-tweedie)).
 For the Gaussian it reads
-$\tilde x - \sigma^2 \tilde x/(v + \sigma^2) = 0.8\,\tilde x$, the slope
+$\tilde x - \sigma^2 \tilde x/(v + \sigma^2) = 0.8\\,\tilde x$, the slope
 just measured.
 
 ![Tweedie's formula for the mixture $\tfrac12\mathcal{N}(-2, 0.5^2) + \tfrac12\mathcal{N}(2, 0.5^2)$ noised at $\sigma = 0.5$. A noisy observation $\tilde{x}$ lies in the low-density valley of the noised density $p_\sigma$. The posterior of the clean point is bimodal but asymmetric, and the step $\tilde{x} + \sigma^2 \nabla \log p_\sigma(\tilde{x})$ lands on its mean $\hat{x}_0 = \mathbb{E}[x \mid \tilde{x}]$, the optimal denoiser.](img/mdl-dyn-tweedie.svg)
@@ -391,18 +391,18 @@ just measured.
 <a id="fig_mdl-dyn-tweedie" name="fig_mdl-dyn-tweedie"></a>
 
 The floor is general as well. At the optimum the mean squared error
-$2J_{\mathrm{DSM}}$ equals $\mathbb{E}\|Y - \mathbf{m}(X)\|^2$, the average
+$2J_{\mathrm{DSM}}$ equals $\mathbb{E}\\|Y - \mathbf{m}(X)\\|^2$, the average
 posterior variance of the target and the *Bayes risk* of the regression. To
 compute it, apply the lemma [Eq. 38.6.5](#eq_mdl-regression-lemma) to the field
 $\mathbf{v} = \mathbf{0}$, which gives
-$\mathbb{E}\|Y\|^2 = \mathbb{E}\|\mathbf{m}(X)\|^2 + \mathbb{E}\|Y - \mathbf{m}(X)\|^2$.
+$\mathbb{E}\\|Y\\|^2 = \mathbb{E}\\|\mathbf{m}(X)\\|^2 + \mathbb{E}\\|Y - \mathbf{m}(X)\\|^2$.
 The target $Y = -\boldsymbol{\epsilon}/\sigma$ has
-$\mathbb{E}\|Y\|^2 = d/\sigma^2$ in $d$ dimensions, and its conditional mean
+$\mathbb{E}\\|Y\\|^2 = d/\sigma^2$ in $d$ dimensions, and its conditional mean
 is the score, so
 
 $$
-\mathbb{E}\left\| Y - \nabla \log p_\sigma(\tilde{\mathbf{x}}) \right\|^2
-= \frac{d}{\sigma^2} - \mathbb{E}_{\tilde{\mathbf{x}} \sim p_\sigma} \left\| \nabla \log p_\sigma(\tilde{\mathbf{x}}) \right\|^2 .
+\mathbb{E}\left\\| Y - \nabla \log p_\sigma(\tilde{\mathbf{x}}) \right\\|^2
+= \frac{d}{\sigma^2} - \mathbb{E}_{\tilde{\mathbf{x}} \sim p_\sigma} \left\\| \nabla \log p_\sigma(\tilde{\mathbf{x}}) \right\\|^2 .
 $$
 
 <p align="right">(38.6.7)</p>
@@ -427,11 +427,11 @@ is steered toward a class, but the proof takes a few lines here, while the
 posterior is in front of us.
 
 **Proposition (curvature of a noised density).** *For any data distribution
-and any $\sigma > 0$,*
+and any $\sigma \gt  0$,*
 
 $$
 \nabla^2 \log p_\sigma(\tilde{\mathbf{x}})
-= -\frac{\mathbf{I}}{\sigma^2} + \frac{1}{\sigma^4}\, \textrm{Cov}\left[ \mathbf{x} \mid \tilde{\mathbf{x}} \right],
+= -\frac{\mathbf{I}}{\sigma^2} + \frac{1}{\sigma^4}\\, \textrm{Cov}\left[ \mathbf{x} \mid \tilde{\mathbf{x}} \right],
 $$
 
 <p align="right">(38.6.8)</p>
@@ -443,16 +443,16 @@ $$
 **Proof.** By Tweedie's formula [Eq. 38.6.6](#eq_mdl-tweedie),
 $\nabla \log p_\sigma(\tilde{\mathbf{x}}) = (\mathbb{E}[\mathbf{x} \mid \tilde{\mathbf{x}}] - \tilde{\mathbf{x}})/\sigma^2$,
 so it remains to differentiate the posterior mean
-$\mathbb{E}[\mathbf{x} \mid \tilde{\mathbf{x}}] = \int \mathbf{x}\, p(\mathbf{x} \mid \tilde{\mathbf{x}})\, d\mathbf{x}$.
+$\mathbb{E}[\mathbf{x} \mid \tilde{\mathbf{x}}] = \int \mathbf{x}\\, p(\mathbf{x} \mid \tilde{\mathbf{x}})\\, d\mathbf{x}$.
 The posterior depends on $\tilde{\mathbf{x}}$ through Bayes' rule, which
 gives
 $\nabla_{\tilde{\mathbf{x}}} \log p(\mathbf{x} \mid \tilde{\mathbf{x}}) = \nabla_{\tilde{\mathbf{x}}} \log p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x}) - \nabla \log p_\sigma(\tilde{\mathbf{x}}) = (\mathbf{x} - \mathbb{E}[\mathbf{x} \mid \tilde{\mathbf{x}}])/\sigma^2$.
 Differentiating under the integral with
-$\nabla p = p\, \nabla \log p$, the Jacobian of the posterior mean is
+$\nabla p = p\\, \nabla \log p$, the Jacobian of the posterior mean is
 
 $$
-\int \mathbf{x}\, \frac{(\mathbf{x} - \mathbb{E}[\mathbf{x} \mid \tilde{\mathbf{x}}])^\top}{\sigma^2}\, p(\mathbf{x} \mid \tilde{\mathbf{x}})\, d\mathbf{x}
-= \frac{1}{\sigma^2}\, \textrm{Cov}\left[ \mathbf{x} \mid \tilde{\mathbf{x}} \right].
+\int \mathbf{x}\\, \frac{(\mathbf{x} - \mathbb{E}[\mathbf{x} \mid \tilde{\mathbf{x}}])^\top}{\sigma^2}\\, p(\mathbf{x} \mid \tilde{\mathbf{x}})\\, d\mathbf{x}
+= \frac{1}{\sigma^2}\\, \textrm{Cov}\left[ \mathbf{x} \mid \tilde{\mathbf{x}} \right].
 $$
 
 Subtracting the Jacobian $\mathbf{I}$ of $\tilde{\mathbf{x}}$ and dividing
@@ -596,7 +596,7 @@ noise. The drift pulls it toward high density, and the noise keeps it from
 collapsing onto a mode. **Langevin dynamics** is the SDE
 
 $$
-d\mathbf{X} = \tfrac{1}{2} \nabla \log p(\mathbf{X})\, dt + d\mathbf{W},
+d\mathbf{X} = \tfrac{1}{2} \nabla \log p(\mathbf{X})\\, dt + d\mathbf{W},
 $$
 
 <p align="right">(38.6.9)</p>
@@ -608,8 +608,8 @@ $\mathbf{W}$. The claim is that $p$ is its stationary law.
 
 For the Gaussian $p = \mathcal{N}(0, v)$, with score $-x/v$, we already
 know this. Then [Eq. 38.6.9](#eq_mdl-langevin) reads
-$dX = -\tfrac{X}{2v}\, dt + dW$, an Ornstein–Uhlenbeck process. An OU
-process $dX = -\theta X\, dt + g\, dW$ has the stationary law
+$dX = -\tfrac{X}{2v}\\, dt + dW$, an Ornstein–Uhlenbeck process. An OU
+process $dX = -\theta X\\, dt + g\\, dW$ has the stationary law
 $\mathcal{N}(0, g^2/(2\theta))$ ([The Ornstein--Uhlenbeck Process](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-ornstein-uhlenbeck)), and
 here $\theta = 1/(2v)$ and $g = 1$ give the variance $v$. The proposition
 extends this to smooth targets whose score grows at most linearly.
@@ -620,15 +620,15 @@ that [Eq. 38.6.9](#eq_mdl-langevin) has a unique solution that does not explode 
 its Fokker–Planck equation has a unique solution for each initial density.
 If $\mathbf{X}_0 \sim p$, then $\mathbf{X}_t \sim p$ for all $t \ge 0$.*
 
-**Proof.** For an SDE $d\mathbf{X} = \mathbf{b}\, dt + d\mathbf{W}$ with unit
+**Proof.** For an SDE $d\mathbf{X} = \mathbf{b}\\, dt + d\mathbf{W}$ with unit
 diffusion, the density $q_t$ of $\mathbf{X}_t$ solves the Fokker–Planck
 equation
-$\partial_t q = -\nabla \cdot (q\, \mathbf{b}) + \tfrac12 \Delta q$
+$\partial_t q = -\nabla \cdot (q\\, \mathbf{b}) + \tfrac12 \Delta q$
 ([The Fokker--Planck Equation](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck)). Substitute $\mathbf{b} = \tfrac12 \nabla \log p$
-and $q = p$, and use $p\, \nabla \log p = \nabla p$:
+and $q = p$, and use $p\\, \nabla \log p = \nabla p$:
 
 $$
--\nabla \cdot \left( \tfrac{1}{2}\, p\, \nabla \log p \right) + \tfrac{1}{2} \Delta p
+-\nabla \cdot \left( \tfrac{1}{2}\\, p\\, \nabla \log p \right) + \tfrac{1}{2} \Delta p
 = -\tfrac{1}{2} \nabla \cdot (\nabla p) + \tfrac{1}{2} \Delta p = 0.
 $$
 
@@ -649,14 +649,14 @@ To sample, we discretize. The Euler–Maruyama step of
 [Eq. 38.6.9](#eq_mdl-langevin) with step $h$ is the **Langevin sampler**
 
 $$
-\mathbf{x} \leftarrow \mathbf{x} + \tfrac{h}{2}\, \mathbf{s}(\mathbf{x}) + \sqrt{h}\, \boldsymbol{\xi},
+\mathbf{x} \leftarrow \mathbf{x} + \tfrac{h}{2}\\, \mathbf{s}(\mathbf{x}) + \sqrt{h}\\, \boldsymbol{\xi},
 \qquad \boldsymbol{\xi} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),
 $$
 
 which needs only a score $\mathbf{s}$, exact or learned. The discretized
 chain does not inherit the stationarity of the SDE. For the Gaussian the
 step is the linear recursion
-$x \leftarrow (1 - \tfrac{h}{2v})\, x + \sqrt{h}\, \xi$, whose stationary
+$x \leftarrow (1 - \tfrac{h}{2v})\\, x + \sqrt{h}\\, \xi$, whose stationary
 variance $V$ solves $V = (1 - \tfrac{h}{2v})^2 V + h$. Hence
 $V = v/(1 - h/(4v))$, and the sampler overstates the variance by about $h/4$
 (Exercise [Langevin discretization bias](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#ex_mdl-score-matching-diffusion-flow-langevin-stationarity)
@@ -664,7 +664,7 @@ measures this).
 
 A Gaussian has one mode, and one mode hides the difficulty. Let us give the
 sampler the lopsided mixture of [Time Reversal](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-time-reversal),
-$p = 0.8\, \mathcal{N}(-2, 0.5^2) + 0.2\, \mathcal{N}(2, 0.5^2)$, and let us
+$p = 0.8\\, \mathcal{N}(-2, 0.5^2) + 0.2\\, \mathcal{N}(2, 0.5^2)$, and let us
 give it the exact score of $p$, not a fit, so that whatever goes wrong is
 the sampler's doing. A fifth of the mass of $p$ lies right of zero, and
 $\mathbb{E}X^2 = 4 + 0.25 = 4.25$ whatever the weights. We run 10,000 chains
@@ -787,7 +787,7 @@ The coefficient $\alpha_t$ shrinks the signal and $\sigma_t$ scales the
 noise. The two processes differ only in these two numbers.
 
 * The **variance-exploding (VE)** SDE
-  $d\mathbf{X} = \sqrt{\tfrac{d}{dt}\sigma^2(t)}\; d\mathbf{W}$, with
+  $d\mathbf{X} = \sqrt{\tfrac{d}{dt}\sigma^2(t)}\\; d\mathbf{W}$, with
   $\sigma^2(t)$ increasing and $\sigma(0) = 0$, adds noise without shrinking
   the data: $\alpha_t = 1$ and $\sigma_t = \sigma(t)$. It is the continuous
   version of the sequence of noise levels that annealed Langevin dynamics
@@ -796,10 +796,10 @@ noise. The two processes differ only in these two numbers.
   a time-dependent rate,
 
   $$
-  d\mathbf{X} = -\tfrac12 \beta(t)\, \mathbf{X}\, dt + \sqrt{\beta(t)}\; d\mathbf{W},
+  d\mathbf{X} = -\tfrac12 \beta(t)\\, \mathbf{X}\\, dt + \sqrt{\beta(t)}\\; d\mathbf{W},
   $$
 
-  with $\alpha_t = e^{-\frac12 \int_0^t \beta(r)\, dr}$ and
+  with $\alpha_t = e^{-\frac12 \int_0^t \beta(r)\\, dr}$ and
   $\sigma_t^2 = 1 - \alpha_t^2$, so that unit-variance data keep unit
   variance at every $t$ ([Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes)).
 
@@ -808,13 +808,13 @@ once, as the coordinates in which DDIM turns out to be simple.
 
 With a Gaussian kernel at every $t$, the conditional score is
 $-\boldsymbol{\epsilon}/\sigma_t$, and DSM applies at each level. Averaging
-over levels with a weight $w(t) > 0$ gives the **noise-conditional DSM loss**
+over levels with a weight $w(t) \gt  0$ gives the **noise-conditional DSM loss**
 
 $$
 \mathcal{L}(\boldsymbol{\theta})
-= \tfrac12\, \mathbb{E}_{t}\, w(t)\; \mathbb{E}_{\mathbf{x}_0,\, \boldsymbol{\epsilon}}
-\left[\, \left\| \mathbf{s}_{\boldsymbol{\theta}}(\alpha_t \mathbf{x}_0 + \sigma_t \boldsymbol{\epsilon}, t)
-+ \frac{\boldsymbol{\epsilon}}{\sigma_t} \right\|^2 \right],
+= \tfrac12\\, \mathbb{E}_{t}\\, w(t)\\; \mathbb{E}_{\mathbf{x}_0,\\, \boldsymbol{\epsilon}}
+\left[\\, \left\\| \mathbf{s}_{\boldsymbol{\theta}}(\alpha_t \mathbf{x}_0 + \sigma_t \boldsymbol{\epsilon}, t)
++ \frac{\boldsymbol{\epsilon}}{\sigma_t} \right\\|^2 \right],
 $$
 
 <p align="right">(38.6.10)</p>
@@ -831,7 +831,7 @@ For any positive $w$ the population minimizer is
 $\mathbf{s}(\cdot, t) = \nabla \log p_t$ at every $t$, by Vincent's theorem at
 each level, provided the network can represent it. What the weight changes
 is the size of each level's contribution. By [Eq. 38.6.7](#eq_mdl-dsm-floor) the
-floor at level $t$ is $d/\sigma_t^2 - \mathbb{E}\|\nabla \log p_t\|^2$,
+floor at level $t$ is $d/\sigma_t^2 - \mathbb{E}\\|\nabla \log p_t\\|^2$,
 which grows like $d/\sigma_t^2$ at small $\sigma_t$. An unweighted loss is
 therefore dominated by its least noisy levels.
 
@@ -850,20 +850,20 @@ we can compute contains the floor on top of this error, and under the
 likelihood weighting the floor is troublesome. For the VP process
 $g^2 = \beta$, and the weighted floor grows like $d/t$ as $t \to 0$, so its
 integral down to $t = 0$ is infinite. Training therefore starts at a small
-time $\varepsilon > 0$ (Exercise
+time $\varepsilon \gt  0$ (Exercise
 [Weightings across noise levels](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#ex_mdl-score-matching-diffusion-flow-weightings)).
 
 Generation needs nothing new. The two samplers run with the learned field in
 place of the exact score. For a forward SDE
-$d\mathbf{X} = \mathbf{f}(\mathbf{X}, t)\, dt + g(t)\, d\mathbf{W}$ on
+$d\mathbf{X} = \mathbf{f}(\mathbf{X}, t)\\, dt + g(t)\\, d\mathbf{W}$ on
 $[0, T]$, we start from the Gaussian that approximates $p_T$ and integrate
 either the reverse-time SDE ([Time Reversal](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-time-reversal)) or the
 probability-flow ODE ([The Probability-Flow ODE](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-probability-flow-ode)) from $t = T$ down to $0$:
 
 $$
-d\mathbf{X} = \big[\mathbf{f} - g^2\, \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{X}, t)\big]\, dt + g\, d\bar{\mathbf{W}},
+d\mathbf{X} = \big[\mathbf{f} - g^2\\, \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{X}, t)\big]\\, dt + g\\, d\bar{\mathbf{W}},
 \qquad
-\frac{d\mathbf{x}}{dt} = \mathbf{f} - \tfrac12 g^2\, \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}, t),
+\frac{d\mathbf{x}}{dt} = \mathbf{f} - \tfrac12 g^2\\, \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}, t),
 $$
 
 <p align="right">(38.6.11)</p>
@@ -892,7 +892,7 @@ Markov chain of $N = 1000$ noising steps with a schedule
 $\beta_1, \ldots, \beta_N \in (0, 1)$,
 
 $$
-\mathbf{x}_t = \sqrt{1 - \beta_t}\; \mathbf{x}_{t-1} + \sqrt{\beta_t}\; \boldsymbol{\epsilon}_t,
+\mathbf{x}_t = \sqrt{1 - \beta_t}\\; \mathbf{x}_{t-1} + \sqrt{\beta_t}\\; \boldsymbol{\epsilon}_t,
 \qquad \boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I})\ \textrm{i.i.d.},
 $$
 
@@ -902,17 +902,17 @@ $$
 
 which shrinks the state slightly and adds a little noise at each step. In
 this subsection and the next, $t$ counts levels, $t = 0, 1, \ldots, N$, and
-level $t$ stands for the time $t\, \Delta$ of the SDE, with $\Delta = T/N$.
+level $t$ stands for the time $t\\, \Delta$ of the SDE, with $\Delta = T/N$.
 
 How is the chain related to the VP-SDE? With
-$\beta_t = \beta((t-1)\Delta)\, \Delta$ the step agrees to first order in
+$\beta_t = \beta((t-1)\Delta)\\, \Delta$ the step agrees to first order in
 $\beta_t$ with the Euler–Maruyama step
-$(1 - \tfrac12 \beta_t)\, \mathbf{x}_{t-1} + \sqrt{\beta_t}\, \boldsymbol{\epsilon}_t$
+$(1 - \tfrac12 \beta_t)\\, \mathbf{x}_{t-1} + \sqrt{\beta_t}\\, \boldsymbol{\epsilon}_t$
 of the VP-SDE. More is true, and [The Euler--Maruyama Scheme](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-euler-maruyama) showed it
 for a constant rate: the step is an *exact* transition of the VP process,
 over an interval of almost the same length. Between any two times the VP kernel has the form we wrote from
 time $0$, with the integral of $\beta$ taken between those times. Take an
-interval on which $\int \beta(r)\, dr = -\log(1 - \beta_t)$. The mean
+interval on which $\int \beta(r)\\, dr = -\log(1 - \beta_t)$. The mean
 coefficient of its kernel is $e^{-\frac12 \int \beta} = \sqrt{1 - \beta_t}$
 and the variance is $1 - (1 - \beta_t) = \beta_t$, the law of
 [Eq. 38.6.12](#eq_mdl-ddpm-forward) given $\mathbf{x}_{t-1}$. For the largest step
@@ -929,7 +929,7 @@ $\bar{\alpha}_t = \prod_{s=1}^{t} (1 - \beta_s)$. Then conditionally on
 $\mathbf{x}_0$,*
 
 $$
-\mathbf{x}_t = \sqrt{\bar{\alpha}_t}\; \mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\; \boldsymbol{\epsilon},
+\mathbf{x}_t = \sqrt{\bar{\alpha}_t}\\; \mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\\; \boldsymbol{\epsilon},
 \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}).
 $$
 
@@ -943,9 +943,9 @@ Assume [Eq. 38.6.13](#eq_mdl-ddpm-marginal) at $t - 1$ and substitute it into
 
 $$
 \mathbf{x}_t
-= \sqrt{(1 - \beta_t) \bar{\alpha}_{t-1}}\; \mathbf{x}_0
-+ \sqrt{(1 - \beta_t) (1 - \bar{\alpha}_{t-1})}\; \boldsymbol{\epsilon}'
-+ \sqrt{\beta_t}\; \boldsymbol{\epsilon}_t,
+= \sqrt{(1 - \beta_t) \bar{\alpha}_{t-1}}\\; \mathbf{x}_0
++ \sqrt{(1 - \beta_t) (1 - \bar{\alpha}_{t-1})}\\; \boldsymbol{\epsilon}'
++ \sqrt{\beta_t}\\; \boldsymbol{\epsilon}_t,
 $$
 
 with $\boldsymbol{\epsilon}'$ and $\boldsymbol{\epsilon}_t$ independent
@@ -965,12 +965,12 @@ $\mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}_t, t) = -\boldsymbol{\epsilon}_{\bo
 Then
 
 $$
-\left\| \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}_t, t) + \frac{\boldsymbol{\epsilon}}{\sigma_t} \right\|^2
-= \frac{1}{\sigma_t^2} \left\| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_{\boldsymbol{\theta}}(\mathbf{x}_t, t) \right\|^2,
+\left\\| \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}_t, t) + \frac{\boldsymbol{\epsilon}}{\sigma_t} \right\\|^2
+= \frac{1}{\sigma_t^2} \left\\| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_{\boldsymbol{\theta}}(\mathbf{x}_t, t) \right\\|^2,
 $$
 
 so the DDPM *simple loss*
-$\tfrac12\mathbb{E}_{t, \mathbf{x}_0, \boldsymbol{\epsilon}} \| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_{\boldsymbol{\theta}}(\mathbf{x}_t, t) \|^2$
+$\tfrac12\mathbb{E}_{t, \mathbf{x}_0, \boldsymbol{\epsilon}} \\| \boldsymbol{\epsilon} - \boldsymbol{\epsilon}_{\boldsymbol{\theta}}(\mathbf{x}_t, t) \\|^2$
 is the noise-conditional DSM loss [Eq. 38.6.10](#eq_mdl-ncsm-loss) with weight
 $w(t) = \sigma_t^2 = 1 - \bar{\alpha}_t$. "Predict the noise you added" is
 denoising score matching with a weight that cancels the $1/\sigma_t^2$
@@ -983,12 +983,12 @@ The third part is the sampler. *Ancestral sampling* steps through the levels
 from $N$ down to $1$,
 
 $$
-\mathbf{x}_{t-1} = \frac{\mathbf{x}_t + \beta_t\, \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}_t, t)}{\sqrt{1 - \beta_t}} + \sqrt{\beta_t}\; \boldsymbol{\xi},
+\mathbf{x}_{t-1} = \frac{\mathbf{x}_t + \beta_t\\, \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}_t, t)}{\sqrt{1 - \beta_t}} + \sqrt{\beta_t}\\; \boldsymbol{\xi},
 \qquad \boldsymbol{\xi} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),
 $$
 
 without the noise in the last step. To first order in $\beta_t$ this is
-$\mathbf{x}_t + \tfrac12 \beta_t \mathbf{x}_t + \beta_t \mathbf{s}_{\boldsymbol{\theta}} + \sqrt{\beta_t}\, \boldsymbol{\xi}$,
+$\mathbf{x}_t + \tfrac12 \beta_t \mathbf{x}_t + \beta_t \mathbf{s}_{\boldsymbol{\theta}} + \sqrt{\beta_t}\\, \boldsymbol{\xi}$,
 the Euler–Maruyama step of the reverse SDE in [Eq. 38.6.11](#eq_mdl-score-samplers)
 for the VP process. The model was first derived by a different route
 (Sohl, 2015; Ho, 2020), as a bound on the log-likelihood of a
@@ -1043,16 +1043,16 @@ marginal [Eq. 38.6.13](#eq_mdl-ddpm-marginal),
 
 $$
 \hat{\mathbf{x}}_0
-= \frac{\mathbf{x}_t - \sqrt{1 - \bar{\alpha}_t}\; \boldsymbol{\epsilon}_{\boldsymbol{\theta}}(\mathbf{x}_t, t)}{\sqrt{\bar{\alpha}_t}}.
+= \frac{\mathbf{x}_t - \sqrt{1 - \bar{\alpha}_t}\\; \boldsymbol{\epsilon}_{\boldsymbol{\theta}}(\mathbf{x}_t, t)}{\sqrt{\bar{\alpha}_t}}.
 $$
 
-To move to any earlier level $t' < t$, DDIM rebuilds the sample from this
+To move to any earlier level $t' \lt  t$, DDIM rebuilds the sample from this
 guess and the *same* noise estimate, with the coefficients of level $t'$:
 
 $$
 \mathbf{x}_{t'}
-= \sqrt{\bar{\alpha}_{t'}}\; \hat{\mathbf{x}}_0
-+ \sqrt{1 - \bar{\alpha}_{t'}}\; \boldsymbol{\epsilon}_{\boldsymbol{\theta}}(\mathbf{x}_t, t).
+= \sqrt{\bar{\alpha}_{t'}}\\; \hat{\mathbf{x}}_0
++ \sqrt{1 - \bar{\alpha}_{t'}}\\; \boldsymbol{\epsilon}_{\boldsymbol{\theta}}(\mathbf{x}_t, t).
 $$
 
 <p align="right">(38.6.14)</p>
@@ -1061,7 +1061,7 @@ $$
 
 The update is deterministic: no fresh noise enters. Read literally, it moves
 a sample along the forward curve
-$\sqrt{\bar\alpha_t}\,\mathbf{x}_0 + \sqrt{1 - \bar\alpha_t}\,\boldsymbol{\epsilon}$
+$\sqrt{\bar\alpha_t}\\,\mathbf{x}_0 + \sqrt{1 - \bar\alpha_t}\\,\boldsymbol{\epsilon}$
 of the pair $(\hat{\mathbf{x}}_0, \boldsymbol{\epsilon}_{\boldsymbol{\theta}})$.
 But a network trained by least squares returns the conditional mean
 $\mathbb{E}[\boldsymbol{\epsilon} \mid \mathbf{x}_t]$, not the noise that
@@ -1086,7 +1086,7 @@ $(\bar\sigma, \bar{\mathbf{x}})$ the DDIM update
 [Eq. 38.6.14](#eq_mdl-ddim-update) reads*
 
 $$
-\bar{\mathbf{x}}_{t'} = \bar{\mathbf{x}}_t + (\bar\sigma_{t'} - \bar\sigma_t)\, \boldsymbol{\epsilon}_{\boldsymbol{\theta}}(\mathbf{x}_t, t),
+\bar{\mathbf{x}}_{t'} = \bar{\mathbf{x}}_t + (\bar\sigma_{t'} - \bar\sigma_t)\\, \boldsymbol{\epsilon}_{\boldsymbol{\theta}}(\mathbf{x}_t, t),
 $$
 
 <p align="right">(38.6.15)</p>
@@ -1118,7 +1118,7 @@ terms cancel and
 $d\bar{\mathbf{x}}/dt = -\tfrac{\beta}{2\bar\alpha}\nabla\log\bar p_t$.
 Since $\bar\sigma^2 = 1/\bar\alpha - 1$, we have
 $d\bar\sigma/dt = \beta/(2\bar\alpha\bar\sigma)$, and dividing gives
-$d\bar{\mathbf{x}}/d\bar\sigma = -\bar\sigma\, \nabla \log \bar p(\bar{\mathbf{x}})$.
+$d\bar{\mathbf{x}}/d\bar\sigma = -\bar\sigma\\, \nabla \log \bar p(\bar{\mathbf{x}})$.
 
 (iii) Tweedie's formula for the kernel
 $\mathcal{N}(\mathbf{x}_0, \bar\sigma^2\mathbf{I})$ reads
@@ -1158,7 +1158,7 @@ $\mathcal{N}(\mathbf{0}, \mathbf{I})$ at every level, the score is
 $-\mathbf{x}$, and the probability-flow drift
 $-\tfrac12 \beta \mathbf{x} - \tfrac12 \beta (-\mathbf{x})$ vanishes, so no
 sample of the exact flow moves. By Tweedie,
-$\hat{\boldsymbol{\epsilon}}(\mathbf{x}_t, t) = \sqrt{1 - \bar\alpha_t}\, \mathbf{x}_t$,
+$\hat{\boldsymbol{\epsilon}}(\mathbf{x}_t, t) = \sqrt{1 - \bar\alpha_t}\\, \mathbf{x}_t$,
 and substituting into [Eq. 38.6.14](#eq_mdl-ddim-update) gives the factor. Writing
 $\bar\alpha_t = \cos^2\phi_t$ turns it into the cosine of the angle advanced.
 In the bar coordinates the exact solution is
@@ -1173,8 +1173,8 @@ spaced strides of the DDPM schedule; 999 strides step through its 1,000
 levels one at a time. How much of this error survives on data that are not
 Gaussian? To see, DDIM runs on the standardized mixture with
 its exact noise prediction
-$\hat{\epsilon} = -\sqrt{1 - \bar\alpha_t}\, \nabla \log p_t$, where the
-noised law at level $t$ has modes $\pm\sqrt{\bar\alpha_t}\, m$ and component
+$\hat{\epsilon} = -\sqrt{1 - \bar\alpha_t}\\, \nabla \log p_t$, where the
+noised law at level $t$ has modes $\pm\sqrt{\bar\alpha_t}\\, m$ and component
 variance $\bar\alpha_t v_0 + 1 - \bar\alpha_t$, with $m = 0.970$ and
 $v_0 = 0.243^2$ the clean values. We compare 10 and 50 strides with 999
 from the same initial draws in two ways: by the mean distance between paired
@@ -1246,7 +1246,7 @@ The model is the one that worked at a single level, the 17 fixed features,
 now fitted separately at each of the 50 levels that a 50-stride DDIM run
 visits. At each level we noise 4,096 clean draws four times and regress the
 noise $\epsilon$ on the features of the noisy point, evaluated at
-$\sqrt{4.25}\, x_t$ so that the bumps cover the standardized data as they
+$\sqrt{4.25}\\, x_t$ so that the bumps cover the standardized data as they
 covered the original. A small weight decay
 ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)) handles the bumps that no pair reaches at a
 given level: least squares would leave their weights arbitrary, as it left
@@ -1317,7 +1317,7 @@ follows densities that no noised data could have.
 On the standardized mixture with equal weights, let $y$ be "the right mode",
 so that we want samples from the class $\mathcal{N}(m, v_0)$ alone, with
 $m = 0.970$ and $v_0 = 0.243^2$. Bayes' rule at noise level $t$,
-$p_t(\mathbf{x} \mid y) \propto p_t(\mathbf{x})\, p_t(y \mid \mathbf{x})$,
+$p_t(\mathbf{x} \mid y) \propto p_t(\mathbf{x})\\, p_t(y \mid \mathbf{x})$,
 becomes additive for scores, because the evidence $p(y)$ does not depend on
 $\mathbf{x}$:
 
@@ -1341,13 +1341,13 @@ by a **guidance scale** $\gamma$:
 $$
 \begin{aligned}
 \tilde{\mathbf{s}}(\mathbf{x}, t)
-&= \nabla \log p_t(\mathbf{x}) + \gamma\, \nabla \log p_{\boldsymbol{\phi}}(y \mid \mathbf{x}, t), \\
+&= \nabla \log p_t(\mathbf{x}) + \gamma\\, \nabla \log p_{\boldsymbol{\phi}}(y \mid \mathbf{x}, t), \\
 \tilde{\mathbf{s}} &= \nabla \log \tilde p_t,\qquad
-\tilde p_t(\mathbf{x}) \propto p_t(\mathbf{x})\, p_{\boldsymbol{\phi}}(y \mid \mathbf{x}, t)^{\gamma}.
+\tilde p_t(\mathbf{x}) \propto p_t(\mathbf{x})\\, p_{\boldsymbol{\phi}}(y \mid \mathbf{x}, t)^{\gamma}.
 \end{aligned}
 $$
 
-With $\gamma = 1$ this is Bayes' rule. With $\gamma > 1$ the guided field is
+With $\gamma = 1$ this is Bayes' rule. With $\gamma \gt  1$ the guided field is
 the score of a *tilted* density that raises the classifier's probability to
 a power. **Classifier-free guidance (CFG)** (Ho & Salimans, 2022) reads
 [Eq. 38.6.16](#eq_mdl-guidance-bayes) from right to left,
@@ -1368,18 +1368,18 @@ $$
 
 <a id="eq_mdl-cfg" name="eq_mdl-cfg"></a>
 
-equivalently $(1 - \gamma)\, \mathbf{s}_\varnothing + \gamma\, \mathbf{s}_y$,
-which for $\gamma > 1$ extrapolates past the conditional score.
+equivalently $(1 - \gamma)\\, \mathbf{s}_\varnothing + \gamma\\, \mathbf{s}_y$,
+which for $\gamma \gt  1$ extrapolates past the conditional score.
 
-One fact limits the interpretation of $\gamma > 1$. The tilted density
+One fact limits the interpretation of $\gamma \gt  1$. The tilted density
 $\tilde p_t$ is in general not the noised marginal of *any* clean
 distribution. The marginal $p_t$ is the law of
-$\sqrt{\bar\alpha_t}\, \mathbf{x}_0$ noised at scale $\sigma_t$, so by the
+$\sqrt{\bar\alpha_t}\\, \mathbf{x}_0$ noised at scale $\sigma_t$, so by the
 curvature bound [Eq. 38.6.8](#eq_mdl-noised-curvature) no eigenvalue of
 $-\nabla^2 \log p_t$ exceeds $1/\sigma_t^2$, whatever the data. Raising the
 classifier to the power $\gamma$ adds curvature, most of it midway between
 the classes. For the mixture the bound fails there once
-$\gamma > 1 + v_0 v_t/(\sigma_t^2 m^2)$, where
+$\gamma \gt  1 + v_0 v_t/(\sigma_t^2 m^2)$, where
 $v_t = \bar\alpha_t v_0 + \sigma_t^2$ is the variance of a noised class
 (Exercise [Guided densities and noised marginals](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#ex_mdl-score-matching-diffusion-flow-guided-marginals)).
 This threshold is $1.0625$ at the noisiest levels and $1.09$ at $t = 100$.
@@ -1392,8 +1392,8 @@ distribution, as it did for $p$. They are not, so nothing tells us in
 advance where a guided chain ends. Let us look. We run the ancestral chain
 of [DDPM and the Variance-Preserving SDE](#sec_mdl-ddpm-discretized-sde) on exact scores, the unconditional
 score of the mixture and the class-conditional score, that of the single
-Gaussian $\mathcal{N}(\sqrt{\bar\alpha_t}\, m,\ v_t)$, combined by
-[Eq. 38.6.17](#eq_mdl-cfg) at $\gamma \in \{1, 3, 10\}$.
+Gaussian $\mathcal{N}(\sqrt{\bar\alpha_t}\\, m,\ v_t)$, combined by
+[Eq. 38.6.17](#eq_mdl-cfg) at $\gamma \in \\{1, 3, 10\\}$.
 
 <a id="mdl-score-matching-diffusion-flow-guidance-steering-with-bayes-rule" name="mdl-score-matching-diffusion-flow-guidance-steering-with-bayes-rule"></a>
 
@@ -1422,7 +1422,7 @@ standard deviation are within about $0.01$ of the exact $0.970$ and $0.243$.
 At $\gamma = 3$ and $10$ there is no mass left to move between modes, so the
 guidance moves the mode itself, to about $1.03$ and then to between $1.07$
 and $1.08$, away from the class boundary. The width hardly changes and
-stays within about $5\%$ of $0.24$.
+stays within about $5\\%$ of $0.24$.
 
 This is where the broken bound shows. At the clean level the classes are
 eight standard deviations apart and the classifier is certain, so the tilted
@@ -1433,7 +1433,7 @@ because the densities whose scores it follows do not belong to one process.
 The shift is produced at intermediate levels, where the noised classes
 overlap (Exercise
 [Guidance by noise level](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#ex_mdl-score-matching-diffusion-flow-guidance-levels)). Guidance
-with $\gamma > 1$ thus moves samples away from the other class, beyond where
+with $\gamma \gt  1$ thus moves samples away from the other class, beyond where
 the class itself sits. A class with a single Gaussian mode has little
 diversity to lose; on images the loss is measurable
 ([Classifier-Free Guidance](23_chapter_diffusion-models-02-sampling-by-integration.md#subsec_diffusion-images-guided)).
@@ -1460,6 +1460,6 @@ its loss. DDIM is Euler's method for the probability-flow ODE in the
 coordinates $(\bar\sigma, \bar{\mathbf{x}})$, exact for a point mass and too
 contractive for Gaussian data. Run on scores fitted by least squares at
 every level, DDIM returned the weights $0.8$ and $0.2$ that a single level
-could not. Guidance is Bayes' rule on scores, and for $\gamma > 1$ it
+could not. Guidance is Bayes' rule on scores, and for $\gamma \gt  1$ it
 follows densities that curve more sharply than any noised density can.
 

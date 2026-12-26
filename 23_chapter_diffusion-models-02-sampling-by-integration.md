@@ -62,18 +62,18 @@ Both losses are at their floors: neither network has much left to learn from the
 Let us start with what a velocity field does to a density. Take a cloud of points distributed as $p_t$ and let every point move for a short time with the velocity $\mathbf{u}_t(\mathbf{x})$ at its position. No point is created or destroyed, so the density at $\mathbf{x}$ can change only by the mass that flows in minus the mass that flows out. The mass crossing a small window per unit time is the density times the velocity, $p_t \mathbf{u}_t$. What this flow carries out of a small box around $\mathbf{x}$, net and per unit volume, is its divergence $\nabla \cdot (p_t \mathbf{u}_t) = \sum_i \partial (p_t u_{t,i}) / \partial x_i$, and the density there falls at exactly that rate. This is the *continuity equation* of fluid mechanics:
 
 $$
-\frac{\partial p_t(\mathbf{x})}{\partial t} = -\nabla \cdot \big(p_t(\mathbf{x})\, \mathbf{u}_t(\mathbf{x})\big).
+\frac{\partial p_t(\mathbf{x})}{\partial t} = -\nabla \cdot \big(p_t(\mathbf{x})\\, \mathbf{u}_t(\mathbf{x})\big).
 $$
 
 When a density and a field satisfy it, points that follow the field keep the density of the path at every time, forward or backward. Does the marginal velocity of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) satisfy it together with $p_t$?
 
-Take one clean point $\mathbf{x}_0$ first. Its noisy versions form the Gaussian cloud $\mathcal{N}(\alpha_t \mathbf{x}_0, \sigma_t^2 \mathbf{I})$, and each point of the cloud moves with the conditional velocity $\dot\alpha_t \mathbf{x}_0 + \dot\sigma_t \boldsymbol\epsilon$, where $\boldsymbol\epsilon = (\mathbf{x} - \alpha_t \mathbf{x}_0)/\sigma_t$ is the noise that put it at $\mathbf{x}$. This field, call it $\mathbf{u}_t(\mathbf{x} \mid \mathbf{x}_0)$, moves this one cloud correctly: a point that keeps its noise $\boldsymbol\epsilon$ sits at $\alpha_t \mathbf{x}_0 + \sigma_t \boldsymbol\epsilon$ at every time, a draw from the cloud, so the cloud and its field satisfy the continuity equation. The marginal density $p_t$ is the average of the clouds over the data, and the equation is linear in the density, so averaging the clouds' equations gives one for $p_t$ with the averaged mass flow on the right. By Bayes' rule, $p(\mathbf{x}_0)\, p_t(\mathbf{x} \mid \mathbf{x}_0) = p_t(\mathbf{x})\, p(\mathbf{x}_0 \mid \mathbf{x}_t = \mathbf{x})$, so this flow is
+Take one clean point $\mathbf{x}_0$ first. Its noisy versions form the Gaussian cloud $\mathcal{N}(\alpha_t \mathbf{x}_0, \sigma_t^2 \mathbf{I})$, and each point of the cloud moves with the conditional velocity $\dot\alpha_t \mathbf{x}_0 + \dot\sigma_t \boldsymbol\epsilon$, where $\boldsymbol\epsilon = (\mathbf{x} - \alpha_t \mathbf{x}_0)/\sigma_t$ is the noise that put it at $\mathbf{x}$. This field, call it $\mathbf{u}_t(\mathbf{x} \mid \mathbf{x}_0)$, moves this one cloud correctly: a point that keeps its noise $\boldsymbol\epsilon$ sits at $\alpha_t \mathbf{x}_0 + \sigma_t \boldsymbol\epsilon$ at every time, a draw from the cloud, so the cloud and its field satisfy the continuity equation. The marginal density $p_t$ is the average of the clouds over the data, and the equation is linear in the density, so averaging the clouds' equations gives one for $p_t$ with the averaged mass flow on the right. By Bayes' rule, $p(\mathbf{x}_0)\\, p_t(\mathbf{x} \mid \mathbf{x}_0) = p_t(\mathbf{x})\\, p(\mathbf{x}_0 \mid \mathbf{x}_t = \mathbf{x})$, so this flow is
 
 $$
 \begin{aligned}
-\mathbb{E}_{\mathbf{x}_0}\big[p_t(\mathbf{x} \mid \mathbf{x}_0)\, \mathbf{u}_t(\mathbf{x} \mid \mathbf{x}_0)\big]
-&= p_t(\mathbf{x})\, \mathbb{E}\big[\dot\alpha_t \mathbf{x}_0 + \dot\sigma_t \boldsymbol\epsilon \,\big|\, \mathbf{x}_t = \mathbf{x}\big] \\
-&= p_t(\mathbf{x})\, \mathbf{u}_t(\mathbf{x}).
+\mathbb{E}_{\mathbf{x}_0}\big[p_t(\mathbf{x} \mid \mathbf{x}_0)\\, \mathbf{u}_t(\mathbf{x} \mid \mathbf{x}_0)\big]
+&= p_t(\mathbf{x})\\, \mathbb{E}\big[\dot\alpha_t \mathbf{x}_0 + \dot\sigma_t \boldsymbol\epsilon \\,\big|\\, \mathbf{x}_t = \mathbf{x}\big] \\
+&= p_t(\mathbf{x})\\, \mathbf{u}_t(\mathbf{x}).
 \end{aligned}
 $$
 
@@ -110,10 +110,10 @@ Let the data be a single point $\mathbf{x}_0$. On the linear path ($\alpha_t = 1
 Any distribution is a mixture of point masses, and its trajectories bend wherever the posterior is undecided. At $t = 1$ it is entirely undecided. A point of pure noise says nothing about the clean point it came from, so the posterior is the prior and
 
 $$
-\mathbf{u}_1(\mathbf{x}) = \mathbb{E}\big[\boldsymbol\epsilon - \mathbf{x}_0 \,\big|\, \mathbf{x}_1 = \mathbf{x}\big] = \mathbf{x} - \mathbb{E}[\mathbf{x}_0].
+\mathbf{u}_1(\mathbf{x}) = \mathbb{E}\big[\boldsymbol\epsilon - \mathbf{x}_0 \\,\big|\\, \mathbf{x}_1 = \mathbf{x}\big] = \mathbf{x} - \mathbb{E}[\mathbf{x}_0].
 $$
 
-One Euler step of length one therefore sends every start to the mean of the data. For our mixture we can predict the result before running anything: $0.5\,(-2.5, -1.5) + 0.3\,(2.5, -1.5) + 0.2\,(0, 2.5) = (-0.5, -0.7)$, a point between the modes, more than four standard deviations from the nearest one. To see what more steps do, we run Euler's method on the exact field of the mixture on the linear path, `mix.velocity`, from five fixed starts, the origin and four points at distance $1.5$ from it, with one, ten and a hundred steps.
+One Euler step of length one therefore sends every start to the mean of the data. For our mixture we can predict the result before running anything: $0.5\\,(-2.5, -1.5) + 0.3\\,(2.5, -1.5) + 0.2\\,(0, 2.5) = (-0.5, -0.7)$, a point between the modes, more than four standard deviations from the nearest one. To see what more steps do, we run Euler's method on the exact field of the mixture on the linear path, `mix.velocity`, from five fixed starts, the origin and four points at distance $1.5$ from it, with one, ten and a hundred steps.
 
 <a id="gaussian-paths-the-probability-flow-ode-and-euler-s-method" name="gaussian-paths-the-probability-flow-ode-and-euler-s-method"></a>
 
@@ -142,7 +142,7 @@ The one-step column is the prediction: all five starts land on $(-0.50, -0.70)$,
 Euler steps in $t$ depend on the path. On the VP path the noise level is still $\sigma_t = 0.96$ at $t = 0.5$ and has fallen to $0.32$ by $t = 0.1$ ([Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths)): the first half of the time removes almost no noise, and two thirds of it go in the next two fifths of the time. A step in $t$ moves at the rate it finds at its start, and on such a curve a long step misses badly (Exercise [One step in two coordinate systems](#ex_integration-coordinates)). The library's sampler therefore takes its steps in coordinates in which every Gaussian path looks the same. Divide the path by $\alpha_t$:
 
 $$
-\bar{\mathbf{x}} = \frac{\mathbf{x}_t}{\alpha_t} = \mathbf{x}_0 + \bar\sigma\, \boldsymbol\epsilon,
+\bar{\mathbf{x}} = \frac{\mathbf{x}_t}{\alpha_t} = \mathbf{x}_0 + \bar\sigma\\, \boldsymbol\epsilon,
 \qquad \bar\sigma = \frac{\sigma_t}{\alpha_t}.
 $$
 
@@ -155,7 +155,7 @@ $$
 Taking the posterior mean of the first equation gives $\bar{\mathbf{x}}_t = \hat{\mathbf{x}}_0 + \bar\sigma_t \hat{\boldsymbol\epsilon}$, so an Euler step from $\bar\sigma_t$ down to $\bar\sigma_s$ is $\bar{\mathbf{x}}_s = \bar{\mathbf{x}}_t + (\bar\sigma_s - \bar\sigma_t)\hat{\boldsymbol\epsilon} = \hat{\mathbf{x}}_0 + \bar\sigma_s \hat{\boldsymbol\epsilon}$, and multiplied by $\alpha_s$,
 
 $$
-\mathbf{x}_s = \alpha_s\, \hat{\mathbf{x}}_0 + \sigma_s\, \hat{\boldsymbol\epsilon}.
+\mathbf{x}_s = \alpha_s\\, \hat{\mathbf{x}}_0 + \sigma_s\\, \hat{\boldsymbol\epsilon}.
 $$
 
 Thus a step predicts the clean point and the noise, and places them at the next level. [Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers) will meet this update again under the name DDIM. On the linear path it is the Euler step in $t$ itself, as substituting $\mathbf{x}_t = (1 - t)\hat{\mathbf{x}}_0 + t\hat{\boldsymbol\epsilon}$ into $\mathbf{x}_t - (t - s)(\hat{\boldsymbol\epsilon} - \hat{\mathbf{x}}_0)$ shows. On other paths it is a different method, and for data made of one point it is exact at any step length, where the Euler step in $t$ on the VP stride above is far off (Exercise [One step in two coordinate systems](#ex_integration-coordinates)).
@@ -242,7 +242,7 @@ print(f'ode_sample against the loop on the exact field: {exact:.0e}')
 d2l.scatter_panels(samples, ['1 step', '10 steps', '100 steps'], data=data);
 ```
 
-A single step collapses every initial point onto the data mean $\approx (-0.5, -0.7)$ (up to a small network approximation error of a few hundredths at $t = 1$). Ten Euler steps separate the three modes with weights near $0.5, 0.3, 0.2$, but leave $\approx 3\%$ strays (versus $1.1\%$–$1.5\%$ for the true data) and slightly narrow the within-mode spread ($0.45$ versus $0.48$–$0.49$). Running 10 Euler steps with the exact `oracle` yields the same mode weights (within $0.003$) and a spread of $0.46$. The exact field narrows the modes almost as much as the network does, so the narrowing comes from the solver. The strays have two sources: the oracle leaves $2\%$–$3\%$, more than the data but fewer than the network, so the solver and the network both contribute. With 100 Euler steps, the learned network matches the true data's strays ($\approx 1.3\%$), spread, and mode weights within Monte Carlo error, while `ode_sample` on the exact oracle matches the explicit Euler loop to single-precision floating-point accuracy ($10^{-4}$).
+A single step collapses every initial point onto the data mean $\approx (-0.5, -0.7)$ (up to a small network approximation error of a few hundredths at $t = 1$). Ten Euler steps separate the three modes with weights near $0.5, 0.3, 0.2$, but leave $\approx 3\\%$ strays (versus $1.1\\%$–$1.5\\%$ for the true data) and slightly narrow the within-mode spread ($0.45$ versus $0.48$–$0.49$). Running 10 Euler steps with the exact `oracle` yields the same mode weights (within $0.003$) and a spread of $0.46$. The exact field narrows the modes almost as much as the network does, so the narrowing comes from the solver. The strays have two sources: the oracle leaves $2\\%$–$3\\%$, more than the data but fewer than the network, so the solver and the network both contribute. With 100 Euler steps, the learned network matches the true data's strays ($\approx 1.3\\%$), spread, and mode weights within Monte Carlo error, while `ode_sample` on the exact oracle matches the explicit Euler loop to single-precision floating-point accuracy ($10^{-4}$).
 
 ### The Ancestral Chain and the Reverse SDE <a id="the-ancestral-chain-and-the-reverse-sde" name="the-ancestral-chain-and-the-reverse-sde"></a>
 
@@ -250,10 +250,10 @@ DDPM samples differently. It runs the reverse chain of [Figure: The graphical mo
 
 #### The Ancestral Step <a id="the-ancestral-step" name="the-ancestral-step"></a>
 
-The reversal of a small forward step is nearly Gaussian (Sohl, 2015), and given the clean point it is exactly Gaussian. For $s < t$, Bayes' rule makes $q(\mathbf{x}_s \mid \mathbf{x}_t, \mathbf{x}_0)$ proportional to the product of two Gaussians in $\mathbf{x}_s$, the forward step $q(\mathbf{x}_t \mid \mathbf{x}_s)$ and the noising $q(\mathbf{x}_s \mid \mathbf{x}_0)$, so it is Gaussian with a mean linear in $\mathbf{x}_t$ and $\mathbf{x}_0$. Ho et al.'s step puts $\hat{\mathbf{x}}_0$ for $\mathbf{x}_0$ in that mean and adds fresh noise with the variance $\beta = 1 - \alpha_t^2/\alpha_s^2$ that the forward step from $s$ to $t$ adds. It is called *ancestral* because each $\mathbf{x}_s$ is drawn given its parent $\mathbf{x}_t$, as in ancestral sampling of a graphical model. On the VP path, substituting $\hat{\mathbf{x}}_0 = (\mathbf{x}_t - \sigma_t \hat{\boldsymbol\epsilon})/\alpha_t$ and the score $\nabla \log p_t = -\hat{\boldsymbol\epsilon}/\sigma_t$ into the mean and simplifying, the step reads
+The reversal of a small forward step is nearly Gaussian (Sohl, 2015), and given the clean point it is exactly Gaussian. For $s \lt  t$, Bayes' rule makes $q(\mathbf{x}_s \mid \mathbf{x}_t, \mathbf{x}_0)$ proportional to the product of two Gaussians in $\mathbf{x}_s$, the forward step $q(\mathbf{x}_t \mid \mathbf{x}_s)$ and the noising $q(\mathbf{x}_s \mid \mathbf{x}_0)$, so it is Gaussian with a mean linear in $\mathbf{x}_t$ and $\mathbf{x}_0$. Ho et al.'s step puts $\hat{\mathbf{x}}_0$ for $\mathbf{x}_0$ in that mean and adds fresh noise with the variance $\beta = 1 - \alpha_t^2/\alpha_s^2$ that the forward step from $s$ to $t$ adds. It is called *ancestral* because each $\mathbf{x}_s$ is drawn given its parent $\mathbf{x}_t$, as in ancestral sampling of a graphical model. On the VP path, substituting $\hat{\mathbf{x}}_0 = (\mathbf{x}_t - \sigma_t \hat{\boldsymbol\epsilon})/\alpha_t$ and the score $\nabla \log p_t = -\hat{\boldsymbol\epsilon}/\sigma_t$ into the mean and simplifying, the step reads
 
 $$
-\mathbf{x}_s = \frac{\mathbf{x}_t + \beta\, \nabla \log p_t(\mathbf{x}_t)}{\sqrt{1 - \beta}} + \sqrt{\beta}\, \mathbf{z},
+\mathbf{x}_s = \frac{\mathbf{x}_t + \beta\\, \nabla \log p_t(\mathbf{x}_t)}{\sqrt{1 - \beta}} + \sqrt{\beta}\\, \mathbf{z},
 \qquad \mathbf{z} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}).
 $$
 
@@ -261,30 +261,30 @@ $$
 
 <a id="eq_diffusion-ancestral-score" name="eq_diffusion-ancestral-score"></a>
 
-Is this a new sampler or the old one with noise added? It is instructive to expand $1/\sqrt{1 - \beta} \approx 1 + \beta/2$ and keep the terms of first order in $\beta$, together with the noise $\sqrt\beta\, \mathbf{z}$. The step then splits into two:
+Is this a new sampler or the old one with noise added? It is instructive to expand $1/\sqrt{1 - \beta} \approx 1 + \beta/2$ and keep the terms of first order in $\beta$, together with the noise $\sqrt\beta\\, \mathbf{z}$. The step then splits into two:
 
 $$
 \begin{aligned}
-\mathbf{x}_s &\approx \Big[ \mathbf{x}_t + \tfrac{\beta}{2} \nabla \log p_t(\mathbf{x}_t) + \sqrt{\beta}\, \mathbf{z} \Big] \\
+\mathbf{x}_s &\approx \Big[ \mathbf{x}_t + \tfrac{\beta}{2} \nabla \log p_t(\mathbf{x}_t) + \sqrt{\beta}\\, \mathbf{z} \Big] \\
 &\quad + \tfrac{\beta}{2} \big( \mathbf{x}_t + \nabla \log p_t(\mathbf{x}_t) \big).
 \end{aligned}
 $$
 
-The bracket is the Langevin step $\mathbf{x} \leftarrow \mathbf{x} + \frac{h}{2} \nabla \log p + \sqrt{h}\, \boldsymbol\xi$ of [Section 17.1](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-denoising) with step size $h = \beta$ on the density $p_t$: it leaves $p_t$ in place and pulls stray points back toward it. The second term is one Euler step of the probability-flow ODE from $t$ back to $s$. On the VP path the marginal velocity is $\mathbf{u}_t = -\tfrac12 \beta(t)\, (\mathbf{x} + \nabla \log p_t)$: this is the score–velocity identity of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) with $\dot\alpha_t/\alpha_t = -\beta(t)/2$ and $\alpha_t^2 + \sigma_t^2 = 1$. Here $\beta(t) = 0.1 + 19.9\, t$ is the rate of the VP schedule, and a short step has $\beta \approx \beta(t)\, (t - s)$. The Euler step from $t$ back to $s$ therefore moves the point by $-(t - s)\, \mathbf{u}_t = \tfrac12 \beta(t)\, (t - s)\, (\mathbf{x}_t + \nabla \log p_t) \approx \tfrac{\beta}{2} (\mathbf{x}_t + \nabla \log p_t)$, which is the second term. An ancestral step is a flow step plus a Langevin correction at the current noise level. The chain does what the ODE does, and its Langevin half pulls points back toward $p_t$, which can undo part of an earlier error; whether it does so in practice is measured in [Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers), where [Figure: The two ends of the DDIM family on the three-mode mixture with the…](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#fig_diffusion-two-samplers) draws deterministic and noisy trajectories from the same starting points.
+The bracket is the Langevin step $\mathbf{x} \leftarrow \mathbf{x} + \frac{h}{2} \nabla \log p + \sqrt{h}\\, \boldsymbol\xi$ of [Section 17.1](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-denoising) with step size $h = \beta$ on the density $p_t$: it leaves $p_t$ in place and pulls stray points back toward it. The second term is one Euler step of the probability-flow ODE from $t$ back to $s$. On the VP path the marginal velocity is $\mathbf{u}_t = -\tfrac12 \beta(t)\\, (\mathbf{x} + \nabla \log p_t)$: this is the score–velocity identity of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) with $\dot\alpha_t/\alpha_t = -\beta(t)/2$ and $\alpha_t^2 + \sigma_t^2 = 1$. Here $\beta(t) = 0.1 + 19.9\\, t$ is the rate of the VP schedule, and a short step has $\beta \approx \beta(t)\\, (t - s)$. The Euler step from $t$ back to $s$ therefore moves the point by $-(t - s)\\, \mathbf{u}_t = \tfrac12 \beta(t)\\, (t - s)\\, (\mathbf{x}_t + \nabla \log p_t) \approx \tfrac{\beta}{2} (\mathbf{x}_t + \nabla \log p_t)$, which is the second term. An ancestral step is a flow step plus a Langevin correction at the current noise level. The chain does what the ODE does, and its Langevin half pulls points back toward $p_t$, which can undo part of an earlier error; whether it does so in practice is measured in [Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers), where [Figure: The two ends of the DDIM family on the three-mode mixture with the…](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#fig_diffusion-two-samplers) draws deterministic and noisy trajectories from the same starting points.
 
 #### The Reverse SDE <a id="the-reverse-sde" name="the-reverse-sde"></a>
 
-In continuous time the reversal becomes exact. No code in this section needs that limit, but papers write their samplers in its notation, so it is worth one piece of notation. A *stochastic differential equation* (SDE) $d\mathbf{x} = \mathbf{f}(\mathbf{x}, t)\, dt + g(t)\, d\mathbf{W}$ is shorthand for the limit, as $\Delta t \to 0$, of the steps
+In continuous time the reversal becomes exact. No code in this section needs that limit, but papers write their samplers in its notation, so it is worth one piece of notation. A *stochastic differential equation* (SDE) $d\mathbf{x} = \mathbf{f}(\mathbf{x}, t)\\, dt + g(t)\\, d\mathbf{W}$ is shorthand for the limit, as $\Delta t \to 0$, of the steps
 
 $$
-\mathbf{x} \leftarrow \mathbf{x} + \mathbf{f}\, \Delta t + g \sqrt{\Delta t}\, \mathbf{z}, \qquad \mathbf{z} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}):
+\mathbf{x} \leftarrow \mathbf{x} + \mathbf{f}\\, \Delta t + g \sqrt{\Delta t}\\, \mathbf{z}, \qquad \mathbf{z} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}):
 $$
 
-a deterministic *drift* $\mathbf{f}$ plus Gaussian noise whose variance grows in proportion to the time step. The forward chain of DDPM is such a step with $\Delta t = 1/T$, $\mathbf{f} = -\tfrac12 \beta(t)\, \mathbf{x}$ and $g^2 = \beta(t)$, because $\sqrt{1 - \beta_k} \approx 1 - \beta_k/2$ and $\beta_k \approx \beta(t)\, \Delta t$. Anderson (1982) showed that such a process is reversed, from $t = 1$ down to $t = 0$, by the steps $\mathbf{x} \leftarrow \mathbf{x} - [\mathbf{f} - g^2 \nabla \log p_t(\mathbf{x})]\, \Delta t + g \sqrt{\Delta t}\, \mathbf{z}$ in the limit $\Delta t \to 0$: in that limit they have the same marginals $p_t$ as the forward process. Papers write the reversal as an SDE in which time runs backward,
+a deterministic *drift* $\mathbf{f}$ plus Gaussian noise whose variance grows in proportion to the time step. The forward chain of DDPM is such a step with $\Delta t = 1/T$, $\mathbf{f} = -\tfrac12 \beta(t)\\, \mathbf{x}$ and $g^2 = \beta(t)$, because $\sqrt{1 - \beta_k} \approx 1 - \beta_k/2$ and $\beta_k \approx \beta(t)\\, \Delta t$. Anderson (1982) showed that such a process is reversed, from $t = 1$ down to $t = 0$, by the steps $\mathbf{x} \leftarrow \mathbf{x} - [\mathbf{f} - g^2 \nabla \log p_t(\mathbf{x})]\\, \Delta t + g \sqrt{\Delta t}\\, \mathbf{z}$ in the limit $\Delta t \to 0$: in that limit they have the same marginals $p_t$ as the forward process. Papers write the reversal as an SDE in which time runs backward,
 
 $$
 \begin{aligned}
-d\mathbf{x} &= \big[ \mathbf{f} - g^2 \nabla \log p_t(\mathbf{x}) \big]\, dt + g\, d\bar{\mathbf{W}}, \\
+d\mathbf{x} &= \big[ \mathbf{f} - g^2 \nabla \log p_t(\mathbf{x}) \big]\\, dt + g\\, d\bar{\mathbf{W}}, \\
 \textrm{with the same marginals as}\quad
 \frac{d\mathbf{x}}{dt} &= \mathbf{f} - \tfrac12 g^2 \nabla \log p_t(\mathbf{x}),
 \end{aligned}
@@ -294,7 +294,7 @@ $$
 
 <a id="eq_diffusion-reverse" name="eq_diffusion-reverse"></a>
 
-where $d\bar{\mathbf{W}}$ stands for the fresh noise of each backward step. Why do the two share their marginals? Their backward steps differ by $\tfrac12 g^2 \nabla \log p_t\, \Delta t + g \sqrt{\Delta t}\, \mathbf{z}$, which is a Langevin step of size $h = g^2 \Delta t$ on $p_t$, and a Langevin step leaves $p_t$ in place: the split of the ancestral step, in continuous time. For the VP path the ODE on the right is $\mathbf{u}_t = -\tfrac12 \beta(t)\, (\mathbf{x} + \nabla \log p_t)$, the probability-flow ODE [Eq. 17.3.1](#eq_diffusion-flow-ode) of that path. The reversed steps read $\mathbf{x} + \tfrac12 \beta(t) \Delta t\, \mathbf{x} + \beta(t) \Delta t\, \nabla \log p_t + \sqrt{\beta(t) \Delta t}\, \mathbf{z}$, which is the expanded ancestral step with $\beta = \beta(t)\, \Delta t$: the ancestral chain is, to first order, the simplest discretization of the reverse SDE, the Euler--Maruyama method ([The Euler--Maruyama Scheme](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-euler-maruyama)). Between the ODE, which adds no noise, and the SDE lies a whole family of samplers with the same marginals: the more noise a sampler injects, the stronger the score term in its drift that pulls the extra spread back ([Time Reversal](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-time-reversal), [Figure: Reverse-time trajectories from the same four starting points at…](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#fig_mdl-dyn-lambda-family)).
+where $d\bar{\mathbf{W}}$ stands for the fresh noise of each backward step. Why do the two share their marginals? Their backward steps differ by $\tfrac12 g^2 \nabla \log p_t\\, \Delta t + g \sqrt{\Delta t}\\, \mathbf{z}$, which is a Langevin step of size $h = g^2 \Delta t$ on $p_t$, and a Langevin step leaves $p_t$ in place: the split of the ancestral step, in continuous time. For the VP path the ODE on the right is $\mathbf{u}_t = -\tfrac12 \beta(t)\\, (\mathbf{x} + \nabla \log p_t)$, the probability-flow ODE [Eq. 17.3.1](#eq_diffusion-flow-ode) of that path. The reversed steps read $\mathbf{x} + \tfrac12 \beta(t) \Delta t\\, \mathbf{x} + \beta(t) \Delta t\\, \nabla \log p_t + \sqrt{\beta(t) \Delta t}\\, \mathbf{z}$, which is the expanded ancestral step with $\beta = \beta(t)\\, \Delta t$: the ancestral chain is, to first order, the simplest discretization of the reverse SDE, the Euler--Maruyama method ([The Euler--Maruyama Scheme](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-euler-maruyama)). Between the ODE, which adds no noise, and the SDE lies a whole family of samplers with the same marginals: the more noise a sampler injects, the stronger the score term in its drift that pulls the extra spread back ([Time Reversal](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-time-reversal), [Figure: Reverse-time trajectories from the same four starting points at…](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#fig_mdl-dyn-lambda-family)).
 
 `ancestral_sample` takes the exact step, not its first-order form, on any path and with any predictor `pred(x, alpha, sigma) -> (x0, eps)`. It moves to the mean of $\mathbf{x}_s$ given $\mathbf{x}_t$ and $\hat{\mathbf{x}}_0$, and adds noise with the variance $\sigma_t^2 - (\alpha_t/\alpha_s)^2 \sigma_s^2$ of the forward step from $s$ to $t$, which is $\beta$ on the VP path.
 
@@ -354,7 +354,7 @@ d2l.scatter_panels([runs[k][:2000] for k in runs],
                    list(runs), lim=4.5, size=2.4);
 ```
 
-In both samplers, the trained network and the exact oracle send only $0.2\%$ to $0.5\%$ of the 20,000 initial points to different modes, and every mode weight of a network run lies within $0.004$ of its paired oracle run (on the order of the binomial standard error $\approx 0.0035$). Both samplers also match the true data's spread (within $0.01$) and stray fraction ($\approx 1.1\%$, the Gaussian tail beyond $3s$).
+In both samplers, the trained network and the exact oracle send only $0.2\\%$ to $0.5\\%$ of the 20,000 initial points to different modes, and every mode weight of a network run lies within $0.004$ of its paired oracle run (on the order of the binomial standard error $\approx 0.0035$). Both samplers also match the true data's spread (within $0.01$) and stray fraction ($\approx 1.1\\%$, the Gaussian tail beyond $3s$).
 
 At 100–200 steps on the mixture, the deterministic ODE and the stochastic ancestral chain achieve virtually identical distributional accuracy. They differ in their structural properties: the probability-flow ODE defines a deterministic, invertible bijection between noise $\mathbf{x}_1$ and data $\mathbf{x}_0$, enabling latent interpolation and exact likelihood evaluation, whereas the ancestral chain injects Langevin noise that can damp discretization or score errors along the trajectory ([Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers)). [Table: The models of this chapter: the target and path that train the…](#tab_diffusion_models) summarizes how the major generative models of this chapter combine a path, a target, and a sampler.
 
@@ -380,23 +380,23 @@ The marginal velocity $\mathbf{u}_t(\mathbf{x}) = \mathbb{E}[\dot\alpha_t \mathb
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
 1. <a id="ex_integration-coordinates" name="ex_integration-coordinates"></a>**One step in two coordinate systems.**
-    1. On the linear path, show that the step $\mathbf{x}_s = \alpha_s \hat{\mathbf{x}}_0 + \sigma_s \hat{\boldsymbol\epsilon}$ equals the Euler step $\mathbf{x}_t - (t - s)\, \mathbf{u}_t(\mathbf{x}_t)$ in $t$.
-    1. Let the data be the single point $\mathbf{x}_0 = \mathbf{0}$, on any Gaussian path. Show that $\hat{\boldsymbol\epsilon} = \mathbf{x}/\sigma_t$, that the exact trajectory through $\mathbf{x}_t$ is $\mathbf{x}_s = (\sigma_s/\sigma_t)\, \mathbf{x}_t$, and that the step of the first part follows it exactly for every $s < t$.
-    1. On the VP path the marginal velocity of these data is $\mathbf{u}_t(\mathbf{x}) = (\dot\sigma_t/\sigma_t)\, \mathbf{x}$, with $d\sigma_t^2/dt = \beta(t)\, \alpha_t^2$ and $\beta(t) = 0.1 + 19.9\, t$. Take one step from $t = 0.5$, where $\alpha_t \approx 0.28$ and $\sigma_t \approx 0.96$, to $s = 0.1$, where $\sigma_s \approx 0.32$. By what factor does the Euler step in $t$ multiply $\mathbf{x}$, and by what factor should it? What does this suggest about the coordinates in which a sampler with few steps should work?
+    1. On the linear path, show that the step $\mathbf{x}_s = \alpha_s \hat{\mathbf{x}}_0 + \sigma_s \hat{\boldsymbol\epsilon}$ equals the Euler step $\mathbf{x}_t - (t - s)\\, \mathbf{u}_t(\mathbf{x}_t)$ in $t$.
+    1. Let the data be the single point $\mathbf{x}_0 = \mathbf{0}$, on any Gaussian path. Show that $\hat{\boldsymbol\epsilon} = \mathbf{x}/\sigma_t$, that the exact trajectory through $\mathbf{x}_t$ is $\mathbf{x}_s = (\sigma_s/\sigma_t)\\, \mathbf{x}_t$, and that the step of the first part follows it exactly for every $s \lt  t$.
+    1. On the VP path the marginal velocity of these data is $\mathbf{u}_t(\mathbf{x}) = (\dot\sigma_t/\sigma_t)\\, \mathbf{x}$, with $d\sigma_t^2/dt = \beta(t)\\, \alpha_t^2$ and $\beta(t) = 0.1 + 19.9\\, t$. Take one step from $t = 0.5$, where $\alpha_t \approx 0.28$ and $\sigma_t \approx 0.96$, to $s = 0.1$, where $\sigma_s \approx 0.32$. By what factor does the Euler step in $t$ multiply $\mathbf{x}$, and by what factor should it? What does this suggest about the coordinates in which a sampler with few steps should work?
 1. <a id="ex_gaussian-paths-ancestral-first-order" name="ex_gaussian-paths-ancestral-first-order"></a>**The ancestral step to first order, for Gaussian data.** ● Let the data be $\mathcal{N}(\mathbf{0}, v_0 \mathbf{I})$, so that on the VP path $p_t = \mathcal{N}(\mathbf{0}, v_t \mathbf{I})$ with $v_t = \alpha_t^2 v_0 + \sigma_t^2$.
     1. Show that one ancestral step [Eq. 17.3.2](#eq_diffusion-ancestral-score) from $t$ to $s$ with the exact score and $\beta = 1 - \alpha_t^2/\alpha_s^2$ maps $p_t$ to $\mathcal{N}\big(\mathbf{0}, (v_s + \delta)\mathbf{I}\big)$ with $\delta = \beta^2 (1/v_t - 1)/(1 - \beta)$.
     1. For which data is the step exact? Is the variance too large or too small for data narrower than the standard Gaussian, such as one component of the mixture, $v_0 = 0.25$?
     1. How does the error accumulated over the chain change when the grid is refined to twice as many steps, each with about half the $\beta$?
-1. <a id="ex_gaussian-paths-gaussian-reversal" name="ex_gaussian-paths-gaussian-reversal"></a>**Step size and Gaussian reversal.** ● The ancestral chain uses Gaussian transitions, which are justified for small steps. This problem measures how small. Write $\sigma_{t|s}^2 = \sigma_t^2 - (\alpha_t/\alpha_s)^2 \sigma_s^2$ for the variance of the forward step from $s$ to $t > s$.
-    1. Show that the exact reversal is the mixture $q(\mathbf{x}_s \mid \mathbf{x}_t) = \mathbb{E}_{\mathbf{x}_0 \mid \mathbf{x}_t}\big[q(\mathbf{x}_s \mid \mathbf{x}_t, \mathbf{x}_0)\big]$ and that its covariance is $\tau^2 \mathbf{I} + c^2\, \textrm{Cov}[\mathbf{x}_0 \mid \mathbf{x}_t]$, where $\tau^2 = \sigma_{t|s}^2 \sigma_s^2/\sigma_t^2$ is the variance of $q(\mathbf{x}_s \mid \mathbf{x}_t, \mathbf{x}_0)$ and $c = \alpha_s \sigma_{t|s}^2/\sigma_t^2$ is the coefficient of $\mathbf{x}_0$ in its mean.
+1. <a id="ex_gaussian-paths-gaussian-reversal" name="ex_gaussian-paths-gaussian-reversal"></a>**Step size and Gaussian reversal.** ● The ancestral chain uses Gaussian transitions, which are justified for small steps. This problem measures how small. Write $\sigma_{t|s}^2 = \sigma_t^2 - (\alpha_t/\alpha_s)^2 \sigma_s^2$ for the variance of the forward step from $s$ to $t \gt  s$.
+    1. Show that the exact reversal is the mixture $q(\mathbf{x}_s \mid \mathbf{x}_t) = \mathbb{E}_{\mathbf{x}_0 \mid \mathbf{x}_t}\big[q(\mathbf{x}_s \mid \mathbf{x}_t, \mathbf{x}_0)\big]$ and that its covariance is $\tau^2 \mathbf{I} + c^2\\, \textrm{Cov}[\mathbf{x}_0 \mid \mathbf{x}_t]$, where $\tau^2 = \sigma_{t|s}^2 \sigma_s^2/\sigma_t^2$ is the variance of $q(\mathbf{x}_s \mid \mathbf{x}_t, \mathbf{x}_0)$ and $c = \alpha_s \sigma_{t|s}^2/\sigma_t^2$ is the coefficient of $\mathbf{x}_0$ in its mean.
     1. Let the data be $\pm 1$ with equal probability in one dimension, and let $x_t = 0$. Show that the reversal is the equal mixture of $\mathcal{N}(\pm c, \tau^2)$, which is bimodal exactly when $\zeta^2 = c^2/\tau^2$ exceeds one, and that $\zeta^2 = \alpha_s^2 \sigma_{t|s}^2 / (\sigma_t^2 \sigma_s^2)$. How does $\zeta$ shrink as the step $t - s$ is refined?
     1. Evaluate $\zeta$ on the VP path from $t = 0.5$ to $s = 0.495$, $0.45$ and $0.3$, and for one step from $t = 0.3$ to $s = 0$. Which reversals are bimodal? What does a Gaussian transition with the optimal mean produce at $x_t = 0$ in the last case, and what should it produce?
 1. <a id="ex_gaussian-paths-commitment-time" name="ex_gaussian-paths-commitment-time"></a>[code] **Commitment time.** ● When along the path does a sample decide its mode? Biroli et al. (2024) measure this by cloning: start at a point of $p_t$, run two copies of the reverse chain with independent noise, and record whether they end in the same mode.
-    1. Draw $2{,}000$ clean points, noise them to $\mathbf{x}_t$ on the VP path for $t = 0.9, 0.7, 0.5, 0.4, 0.3, 0.2, 0.1$, and run two copies of `ancestral_sample(pred_eps, x_t, vp, steps, t_start=t)` from each with about $200\, t$ steps. Plot the fraction $\varphi(t)$ of pairs whose ends have the same nearest mean. Which value does $\varphi$ approach as $t \to 1$, and why?
+    1. Draw $2{,}000$ clean points, noise them to $\mathbf{x}_t$ on the VP path for $t = 0.9, 0.7, 0.5, 0.4, 0.3, 0.2, 0.1$, and run two copies of `ancestral_sample(pred_eps, x_t, vp, steps, t_start=t)` from each with about $200\\, t$ steps. Plot the fraction $\varphi(t)$ of pairs whose ends have the same nearest mean. Which value does $\varphi$ approach as $t \to 1$, and why?
     1. Let $\Lambda$ be the largest eigenvalue of the covariance of the data. Biroli et al. define the speciation time by $\alpha_t^2 \Lambda = 1$, where the signal along the top principal direction stops dominating the noise. Compute it for the mixture and compare it with your curve and with the annealing ladder of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths), whose coarse levels decided the mode weights. Exercise [Late decisions](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#ex_mdl-flow-matching-transport-late-decisions) of [Section 38.7](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching-transport) and Exercise [Mode merging](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#ex_mdl-fokker-planck-probability-flow-mode-merging) of [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow) work out the same question for two modes in one dimension.
-1. <a id="ex_gaussian-paths-same-ratio-same-flow" name="ex_gaussian-paths-same-ratio-same-flow"></a>**Same ratio, same flow.** ● Let two Gaussian paths have coefficients related by $\alpha^B_t = c_t\, \alpha^A_t$ and $\sigma^B_t = c_t\, \sigma^A_t$ for a smooth positive function $c_t$, so that they have the same log-SNR at every time.
-    1. Show that $p^B_t(\mathbf{y}) = c_t^{-d}\, p^A_t(\mathbf{y}/c_t)$. Use the score–velocity identity of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths), $\mathbf{u}_t(\mathbf{x}) = (\dot\alpha_t/\alpha_t)\, \mathbf{x} - \big(\sigma_t \dot\sigma_t - \sigma_t^2 \dot\alpha_t/\alpha_t\big) \nabla \log p_t(\mathbf{x})$, to show that $\mathbf{u}^B_t(\mathbf{y}) = (\dot c_t / c_t)\, \mathbf{y} + c_t\, \mathbf{u}^A_t(\mathbf{y}/c_t)$. Conclude that the trajectories of the probability-flow ODE are related by $\mathbf{y}_t = c_t\, \mathbf{x}_t$.
-    1. Let $\tau(t)$ be increasing. Show that the path $p_{\tau(t)}$ is generated by the field $\dot\tau(t)\, \mathbf{u}_{\tau(t)}$, with the same trajectories as $\mathbf{u}$.
+1. <a id="ex_gaussian-paths-same-ratio-same-flow" name="ex_gaussian-paths-same-ratio-same-flow"></a>**Same ratio, same flow.** ● Let two Gaussian paths have coefficients related by $\alpha^B_t = c_t\\, \alpha^A_t$ and $\sigma^B_t = c_t\\, \sigma^A_t$ for a smooth positive function $c_t$, so that they have the same log-SNR at every time.
+    1. Show that $p^B_t(\mathbf{y}) = c_t^{-d}\\, p^A_t(\mathbf{y}/c_t)$. Use the score–velocity identity of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths), $\mathbf{u}_t(\mathbf{x}) = (\dot\alpha_t/\alpha_t)\\, \mathbf{x} - \big(\sigma_t \dot\sigma_t - \sigma_t^2 \dot\alpha_t/\alpha_t\big) \nabla \log p_t(\mathbf{x})$, to show that $\mathbf{u}^B_t(\mathbf{y}) = (\dot c_t / c_t)\\, \mathbf{y} + c_t\\, \mathbf{u}^A_t(\mathbf{y}/c_t)$. Conclude that the trajectories of the probability-flow ODE are related by $\mathbf{y}_t = c_t\\, \mathbf{x}_t$.
+    1. Let $\tau(t)$ be increasing. Show that the path $p_{\tau(t)}$ is generated by the field $\dot\tau(t)\\, \mathbf{u}_{\tau(t)}$, with the same trajectories as $\mathbf{u}$.
     1. Find the change of time $\tau(t)$ for which the cosine path $(\cos\frac{\pi\tau}{2}, \sin\frac{\pi\tau}{2})$ at time $\tau(t)$ has the log-SNR of the linear path at time $t$, and show that $c_t = 1/\sqrt{(1 - t)^2 + t^2}$. Where along the path is the rescaling largest?
     1. What does the probability-flow ODE of the cosine path do to data distributed as $\mathcal{N}(\mathbf{0}, \mathbf{I})$, and why? What does that of the linear path do to the same data?
 
@@ -632,7 +632,7 @@ def conditional(net, c):  #@save
 The loss is that of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) with images in
 place of points. We draw a clean image $\mathbf{x}_0$ in $[-1, 1]$ with its
 label, a time $t$ uniform on $[0, 1]$ and noise $\boldsymbol{\epsilon}$,
-and form $\mathbf{x}_t = (1 - t)\, \mathbf{x}_0 + t\, \boldsymbol{\epsilon}$
+and form $\mathbf{x}_t = (1 - t)\\, \mathbf{x}_0 + t\\, \boldsymbol{\epsilon}$
 on the linear path. The network's output is regressed onto the conditional
 velocity $\boldsymbol{\epsilon} - \mathbf{x}_0$, with the squared error
 averaged over the pixels. The only addition is label dropout, which
@@ -728,7 +728,7 @@ A sampler asks the network the same question at every level of noise: which
 clean image lies behind this one? To see what it can still answer at each
 level, the first row below noises one test image, an ankle boot, at six
 times on the linear path. The second row shows the clean image
-$\hat{\mathbf{x}}_0 = \mathbf{x}_t - t\, \mathbf{u}_{\boldsymbol{\theta}}(\mathbf{x}_t, t, c)$
+$\hat{\mathbf{x}}_0 = \mathbf{x}_t - t\\, \mathbf{u}_{\boldsymbol{\theta}}(\mathbf{x}_t, t, c)$
 that the network implies at each of them, given the label. We can predict
 both ends of the second row. At $t = 0$ the input is the image. At $t = 1$
 it is pure noise, and a network trained with squared error predicts the
@@ -795,7 +795,7 @@ lies nearer its center (Polyak & Juditsky, 1992). `d2l.EMA` of
 [Section 16.5](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_dcgan) keeps an exponential moving average. After every update
 it moves the average a small step toward the current weights,
 
-$$\bar{\boldsymbol{\theta}} \leftarrow \bar{\boldsymbol{\theta}} + \big(1 - 2^{-1/n_{1/2}}\big)\, (\boldsymbol{\theta} - \bar{\boldsymbol{\theta}}),$$
+$$\bar{\boldsymbol{\theta}} \leftarrow \bar{\boldsymbol{\theta}} + \big(1 - 2^{-1/n_{1/2}}\big)\\, (\boldsymbol{\theta} - \bar{\boldsymbol{\theta}}),$$
 
 so that the weights of $n_{1/2}$ updates ago count half as much as the
 current ones; $n_{1/2}$ is the *half-life*. We use $n_{1/2} = 1000$, which
@@ -828,7 +828,7 @@ $\mathcal{N}(\boldsymbol{\mu}_q, \boldsymbol{\Sigma}_q)$ to the features of
 real and generated images and reports the squared Wasserstein-2 distance
 between them, given in [Section 16.5](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_dcgan):
 
-$$\mathrm{FD} = \|\boldsymbol{\mu}_p - \boldsymbol{\mu}_q\|^2 + \mathrm{tr}\Big(\boldsymbol{\Sigma}_p + \boldsymbol{\Sigma}_q - 2\big(\boldsymbol{\Sigma}_p^{1/2} \boldsymbol{\Sigma}_q \boldsymbol{\Sigma}_p^{1/2}\big)^{1/2}\Big).$$
+$$\mathrm{FD} = \\|\boldsymbol{\mu}_p - \boldsymbol{\mu}_q\\|^2 + \mathrm{tr}\Big(\boldsymbol{\Sigma}_p + \boldsymbol{\Sigma}_q - 2\big(\boldsymbol{\Sigma}_p^{1/2} \boldsymbol{\Sigma}_q \boldsymbol{\Sigma}_p^{1/2}\big)^{1/2}\Big).$$
 
 <p align="right">(17.4.1)</p>
 
@@ -998,7 +998,7 @@ time. Some do not: shirts, pullovers and coats were hard to tell apart. The
 slider of the introduction asks for more, a sampler that follows the label
 more closely than the trained network does. To see where such a sampler could
 come from, let us look at what a label does to a score. Bayes' rule at time
-$t$ reads $p_t(\mathbf{x} \mid c) = p_t(\mathbf{x})\, p_t(c \mid \mathbf{x})
+$t$ reads $p_t(\mathbf{x} \mid c) = p_t(\mathbf{x})\\, p_t(c \mid \mathbf{x})
 / p(c)$, where $p_t(c \mid \mathbf{x})$ is the probability that a noisy image
 $\mathbf{x}$ at time $t$ came from a clean image of class $c$, and $p(c)$
 drops out of the gradient of the logarithm:
@@ -1015,14 +1015,14 @@ classifier's log-probability. *Classifier guidance*
 classifier $p_{\boldsymbol{\phi}}(c \mid \mathbf{x}, t)$ and multiplies it
 by a *guidance scale* $\gamma$:
 
-$$\tilde{\mathbf{s}}(\mathbf{x}, t) = \nabla_{\mathbf{x}} \log p_t(\mathbf{x}) + \gamma\, \nabla_{\mathbf{x}} \log p_{\boldsymbol{\phi}}(c \mid \mathbf{x}, t).$$
+$$\tilde{\mathbf{s}}(\mathbf{x}, t) = \nabla_{\mathbf{x}} \log p_t(\mathbf{x}) + \gamma\\, \nabla_{\mathbf{x}} \log p_{\boldsymbol{\phi}}(c \mid \mathbf{x}, t).$$
 
 <p align="right">(17.4.3)</p>
 
 <a id="eq_diffusion-classifier-guidance" name="eq_diffusion-classifier-guidance"></a>
 
 With $\gamma = 1$ this is Bayes' rule; Dhariwal & Nichol (2021) found
-that samples matched their classes much better with $\gamma > 1$. The
+that samples matched their classes much better with $\gamma \gt  1$. The
 classifier must be trained on noisy images, since the sampler evaluates its
 gradient at $\mathbf{x}_t$, where a classifier of clean images gives
 meaningless gradients. The appendix treats the rule on a one-dimensional
@@ -1049,7 +1049,7 @@ Our network predicts velocities, not scores, but at a fixed point
 $(\mathbf{x}, t)$ the velocity is an affine function of the score. On the
 linear path the dictionary of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) gives
 
-$$\mathbf{u}_t(\mathbf{x}) = -\frac{\mathbf{x} + t\, \nabla_{\mathbf{x}} \log p_t(\mathbf{x})}{1 - t}.$$
+$$\mathbf{u}_t(\mathbf{x}) = -\frac{\mathbf{x} + t\\, \nabla_{\mathbf{x}} \log p_t(\mathbf{x})}{1 - t}.$$
 
 The term $-\mathbf{x}/(1-t)$ does not depend on the label, and the weights
 $1 - \gamma$ and $\gamma$ sum to one, so it passes through the combination
@@ -1087,9 +1087,9 @@ def cfg(net, c, gamma):  #@save
 
 The affine argument holds for every target of the dictionary (Exercise
 [Equivalent guidance rules](#ex_image-diffusion-equivalent-guidance)). Ho & Salimans (2022)
-write the rule as $(1 + w)\, \mathbf{u}_c - w\, \mathbf{u}_\varnothing$, so
+write the rule as $(1 + w)\\, \mathbf{u}_c - w\\, \mathbf{u}_\varnothing$, so
 their $w$ is our $\gamma - 1$. [Figure: Classifier-free guidance on the three-mode mixture at one noise level](#fig_diffusion-guidance) draws the
-rule on the running example: for $\gamma > 1$ the guided prediction lies on
+rule on the running example: for $\gamma \gt  1$ the guided prediction lies on
 the line through the unconditional and the conditional one, beyond the
 conditional one.
 
@@ -1113,7 +1113,7 @@ for gamma, imgs in samples.items():
     print(f'gamma {gamma:.2f}: FD {fd:5.2f}, class agreement {agree:.3f}')
 ```
 
-Without class conditioning ($\gamma = 0$), the class agreement is $10\%$ (chance) and the FD rises to $2.7$–$2.8$, more than three times the conditional FD at $\gamma = 1$ ($\approx 0.8$, with nearly $90\%$ class agreement). To separate how much of the $\gamma = 0$ FD increase comes from skewed class proportions versus degraded image quality within each class, the next cell compares the mean term $\|\boldsymbol{\mu}_p - \boldsymbol{\mu}_q\|^2$ of [Eq. 17.4.1](#eq_diffusion-fd), inspects the generated class histogram, and computes the FD of 5,000 real training images resampled to match the $\gamma = 0$ class proportions.
+Without class conditioning ($\gamma = 0$), the class agreement is $10\\%$ (chance) and the FD rises to $2.7$–$2.8$, more than three times the conditional FD at $\gamma = 1$ ($\approx 0.8$, with nearly $90\\%$ class agreement). To separate how much of the $\gamma = 0$ FD increase comes from skewed class proportions versus degraded image quality within each class, the next cell compares the mean term $\\|\boldsymbol{\mu}_p - \boldsymbol{\mu}_q\\|^2$ of [Eq. 17.4.1](#eq_diffusion-fd), inspects the generated class histogram, and computes the FD of 5,000 real training images resampled to match the $\gamma = 0$ class proportions.
 
 <a id="image-diffusion-classifier-free-guidance-3" name="image-diffusion-classifier-free-guidance-3"></a>
 
@@ -1137,9 +1137,9 @@ for name, f in (('uniform', f_real[:5000]), ('gamma 0', f_real[mixed])):
           f'{d2l.fid_score(f, f_test[:5000]):.2f}')
 ```
 
-Although the unconditional sampler overproduces pullovers ($13\%$–$14\%$) and underproduces sandals ($6\%$–$7\%$), imposing this same class skew on real images raises the FD by only $0.2$–$0.3$ (from $0.19$ to $0.4$–$0.5$), accounting for less than a sixth of the $1.9$ FD gap between $\gamma = 1$ and $\gamma = 0$. The remaining gap arises because the unconditional field $\mathbf{u}_{\boldsymbol\theta}(\mathbf{x}_t, t, \varnothing)$, trained on only $10\%$ of the minibatches across all ten classes simultaneously, produces more malformed or ambiguous garments. Because [Eq. 17.4.4](#eq_diffusion-cfg) can be written as $\mathbf{u}_c + (\gamma - 1)(\mathbf{u}_c - \mathbf{u}_\varnothing)$, any error in the unconditional baseline $\mathbf{u}_\varnothing$ enters guided samples with weight $1 - \gamma$.
+Although the unconditional sampler overproduces pullovers ($13\\%$–$14\\%$) and underproduces sandals ($6\\%$–$7\\%$), imposing this same class skew on real images raises the FD by only $0.2$–$0.3$ (from $0.19$ to $0.4$–$0.5$), accounting for less than a sixth of the $1.9$ FD gap between $\gamma = 1$ and $\gamma = 0$. The remaining gap arises because the unconditional field $\mathbf{u}_{\boldsymbol\theta}(\mathbf{x}_t, t, \varnothing)$, trained on only $10\\%$ of the minibatches across all ten classes simultaneously, produces more malformed or ambiguous garments. Because [Eq. 17.4.4](#eq_diffusion-cfg) can be written as $\mathbf{u}_c + (\gamma - 1)(\mathbf{u}_c - \mathbf{u}_\varnothing)$, any error in the unconditional baseline $\mathbf{u}_\varnothing$ enters guided samples with weight $1 - \gamma$.
 
-Increasing $\gamma$ beyond $1$ illustrates the diversity–typicality trade-off. Mild guidance ($\gamma = 1.25$) raises class agreement by about five percentage points (to $93\%$–$94\%$) without increasing the FD beyond run-to-run noise. For $\gamma \ge 1.5$, class agreement climbs past $96\%$ (exceeding $99\%$ at $\gamma = 3$ and $4$, higher than the classifier's accuracy on real test images), while the FD rises steadily to $5.5$–$6$ as within-class diversity collapses onto high-contrast canonical prototypes:
+Increasing $\gamma$ beyond $1$ illustrates the diversity–typicality trade-off. Mild guidance ($\gamma = 1.25$) raises class agreement by about five percentage points (to $93\\%$–$94\\%$) without increasing the FD beyond run-to-run noise. For $\gamma \ge 1.5$, class agreement climbs past $96\\%$ (exceeding $99\\%$ at $\gamma = 3$ and $4$, higher than the classifier's accuracy on real test images), while the FD rises steadily to $5.5$–$6$ as within-class diversity collapses onto high-contrast canonical prototypes:
 
 <a id="image-diffusion-classifier-free-guidance-2" name="image-diffusion-classifier-free-guidance-2"></a>
 
@@ -1156,12 +1156,12 @@ In practice, text-to-image systems use strong guidance scales because a human us
 At $\gamma = 1$ the sampler draws from the class and at $\gamma = 0$ from
 all images; at any other scale the rule of [Eq. 17.4.4](#eq_diffusion-cfg) was
 never derived from a distribution. Let us look for one anyway. The guided
-score $\nabla \log p_t(\mathbf{x}) + \gamma\, \nabla \log p_t(c \mid \mathbf{x})$
+score $\nabla \log p_t(\mathbf{x}) + \gamma\\, \nabla \log p_t(c \mid \mathbf{x})$
 is the gradient of the logarithm of the *tilted* density
 
-$$\tilde{p}_t(\mathbf{x}) \propto p_t(\mathbf{x})\, p_t(c \mid \mathbf{x})^{\gamma} \propto p_t(\mathbf{x})^{1 - \gamma}\, p_t(\mathbf{x} \mid c)^{\gamma}.$$
+$$\tilde{p}_t(\mathbf{x}) \propto p_t(\mathbf{x})\\, p_t(c \mid \mathbf{x})^{\gamma} \propto p_t(\mathbf{x})^{1 - \gamma}\\, p_t(\mathbf{x} \mid c)^{\gamma}.$$
 
-For $\gamma > 1$ the classifier's probability is raised to a power, which
+For $\gamma \gt  1$ the classifier's probability is raised to a power, which
 shifts mass toward the images about which the classifier is most certain;
 equivalently, part of the unconditional density is divided out, which pushes
 samples away from regions that the class shares with the others.
@@ -1170,7 +1170,7 @@ How large is this effect? The smallest case answers it in closed form. Let
 the images of class $c$ be distributed as
 $\mathcal{N}(\boldsymbol{\mu}_c, s^2\mathbf{I})$, and caricature all images
 together by one broader Gaussian $\mathcal{N}(\mathbf{0}, S^2\mathbf{I})$,
-$S^2 > s^2$. This is the boldest assumption of the section, since a mixture
+$S^2 \gt  s^2$. This is the boldest assumption of the section, since a mixture
 of ten classes is no Gaussian; it is also the one that makes every answer
 exact. The logarithm of a Gaussian is a quadratic, so the tilt of the
 clean images, $\gamma \log p(\mathbf{x} \mid c) + (1 - \gamma) \log
@@ -1178,11 +1178,11 @@ p(\mathbf{x})$ up to a constant, is again the logarithm of a Gaussian.
 Collecting its quadratic and linear terms gives the inverse variance $1/v$
 and the mean,
 
-$$\frac{1}{v} = \frac{\gamma}{s^2} - \frac{\gamma - 1}{S^2}, \qquad \textrm{mean} = \frac{\gamma v}{s^2}\, \boldsymbol{\mu}_c.$$
+$$\frac{1}{v} = \frac{\gamma}{s^2} - \frac{\gamma - 1}{S^2}, \qquad \textrm{mean} = \frac{\gamma v}{s^2}\\, \boldsymbol{\mu}_c.$$
 
 The class's inverse variance is counted $\gamma$ times and that of all images
-subtracted $\gamma - 1$ times. For $\gamma > 1$ the result exceeds $1/s^2$ by
-$(\gamma - 1)(1/s^2 - 1/S^2) > 0$, and the factor in front of
+subtracted $\gamma - 1$ times. For $\gamma \gt  1$ the result exceeds $1/s^2$ by
+$(\gamma - 1)(1/s^2 - 1/S^2) \gt  0$, and the factor in front of
 $\boldsymbol{\mu}_c$ exceeds one: guidance narrows the class and pushes it
 away from the mean of all images. In one dimension, with $\mu_c = 1$,
 $s = 0.5$ and $S^2 = 2$, the scale $\gamma = 4$ shrinks the standard
@@ -1199,7 +1199,7 @@ a class shrunk more than twentyfold, to less than a tenth of the width of
 the tilted Gaussian.
 
 The tilt at $t = 0$ is not the distribution the sampler follows, because the
-tilted densities at $t > 0$ are not the noised versions of it, nor of any
+tilted densities at $t \gt  0$ are not the noised versions of it, nor of any
 other clean distribution. A density obtained by adding Gaussian noise of
 variance $\sigma_t^2$ cannot curve more sharply than the noise itself: no
 eigenvalue of $-\nabla^2 \log p_t$ exceeds $1/\sigma_t^2$
@@ -1207,7 +1207,7 @@ eigenvalue of $-\nabla^2 \log p_t$ exceeds $1/\sigma_t^2$
 path $\sigma_t = t$, and the two Gaussians stay Gaussian, with variances
 $(1 - t)^2 s^2 + t^2$ and $(1 - t)^2 S^2 + t^2$. The same calculation as at
 $t = 0$ shows that the tilt breaks the bound near $t = 1$ whenever
-$\gamma > S^2/(S^2 - s^2)$, which is $8/7$ in our example. At
+$\gamma \gt  S^2/(S^2 - s^2)$, which is $8/7$ in our example. At
 $\gamma = 1.5$ it does so for every $t$ above 0.47, and at $\gamma = 4$ for
 every $t$ above 0.24 (Exercise [Guidance on Gaussian classes](#ex_image-diffusion-gaussian-guidance)).
 Over much of its path the guided sampler follows fields that pull harder
@@ -1233,7 +1233,7 @@ the question of [Section 17.5](23_chapter_diffusion-models-03-samplers-inversion
 
 ### Summary <a id="summary-4" name="summary-4"></a>
 
-A denoising U-Net pairs low-resolution bottleneck layers, which capture global context with most of the parameters and a fraction of the arithmetic, with full-resolution skip connections that preserve sharp spatial edges, injecting time and class embeddings into every residual block. Sampling from an exponential moving average (EMA) of the weights substantially reduces the Fréchet distance compared with using the final Adam iterate, while the Fréchet distance itself carries a positive $O(1/n)$ finite-sample bias and must always be read against the reference floor between disjoint real sets of the same size $n$. Finally, random label dropout trains conditional and unconditional fields inside a single network so that classifier-free guidance $\tilde{\mathbf{u}} = \mathbf{u}_\varnothing + \gamma(\mathbf{u}_c - \mathbf{u}_\varnothing)$ can steer generation: mild scales ($\gamma \approx 1.25$) raise class agreement without hurting FD, whereas larger scales ($\gamma > 1.5$) trade sample diversity for typicality because high-noise tilted scores contract variance more sharply than any Gaussian-convolved density.
+A denoising U-Net pairs low-resolution bottleneck layers, which capture global context with most of the parameters and a fraction of the arithmetic, with full-resolution skip connections that preserve sharp spatial edges, injecting time and class embeddings into every residual block. Sampling from an exponential moving average (EMA) of the weights substantially reduces the Fréchet distance compared with using the final Adam iterate, while the Fréchet distance itself carries a positive $O(1/n)$ finite-sample bias and must always be read against the reference floor between disjoint real sets of the same size $n$. Finally, random label dropout trains conditional and unconditional fields inside a single network so that classifier-free guidance $\tilde{\mathbf{u}} = \mathbf{u}_\varnothing + \gamma(\mathbf{u}_c - \mathbf{u}_\varnothing)$ can steer generation: mild scales ($\gamma \approx 1.25$) raise class agreement without hurting FD, whereas larger scales ($\gamma \gt  1.5$) trade sample diversity for typicality because high-noise tilted scores contract variance more sharply than any Gaussian-convolved density.
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
@@ -1249,7 +1249,7 @@ A denoising U-Net pairs low-resolution bottleneck layers, which capture global c
        $\gamma$ produce the same guided velocity.
     1. Every target of the dictionary (the noise, the clean image, the score,
        $\mathbf{v}$ and the velocity) is, at a fixed $(\mathbf{x}, t)$, an
-       affine function $a(\mathbf{x}, t) + b(t)\, \hat{\mathbf{x}}_0$ of the
+       affine function $a(\mathbf{x}, t) + b(t)\\, \hat{\mathbf{x}}_0$ of the
        posterior mean $\hat{\mathbf{x}}_0$. Show that applying the rule to
        any one target and converting gives the same guided prediction as
        applying it to any other. Which property of the weights $1 - \gamma$
@@ -1260,15 +1260,15 @@ A denoising U-Net pairs low-resolution bottleneck layers, which capture global c
    classifier of noisy images, but one can also steer with a classifier of
    clean images applied to the network's estimate of the clean image.
     1. Report the accuracy of the feature network `cnn` on test images noised
-       to $\mathbf{x}_t$ at $t \in \{0.25, 0.5, 0.75\}$ of the linear path.
+       to $\mathbf{x}_t$ at $t \in \\{0.25, 0.5, 0.75\\}$ of the linear path.
        How do these accuracies explain why the text asks for a classifier
        trained on noisy images?
     1. Use the posterior mean $\hat{\mathbf{x}}_0(\mathbf{x}_t)$ of the
        unconditional prediction (`cfg(ema, c, 0.0)`) as the classifier's
        input instead, and add
-       $\gamma\, \nabla_{\mathbf{x}_t} \log p_{\textrm{cnn}}(c \mid \hat{\mathbf{x}}_0(\mathbf{x}_t))$
+       $\gamma\\, \nabla_{\mathbf{x}_t} \log p_{\textrm{cnn}}(c \mid \hat{\mathbf{x}}_0(\mathbf{x}_t))$
        to the unconditional score, converted to a velocity with the
-       dictionary. Sample 1,000 images at $\gamma \in \{1, 3, 10\}$ with
+       dictionary. Sample 1,000 images at $\gamma \in \\{1, 3, 10\\}$ with
        50 Euler steps.
     1. Score the samples with `fd_and_agreement`. The class agreement is
        now measured by the same network that steered the sampler. Train a
@@ -1279,7 +1279,7 @@ A denoising U-Net pairs low-resolution bottleneck layers, which capture global c
    Kynkaanniemi et al. (2024) apply guidance only within
    an interval of noise levels and use $\gamma = 1$ elsewhere. They measure
    the noise level by $\bar\sigma_t = \sigma_t / \alpha_t$ and found
-   $0.28 < \bar\sigma_t \leq 2.9$ best for one of their ImageNet models.
+   $0.28 \lt  \bar\sigma_t \leq 2.9$ best for one of their ImageNet models.
     1. Find the times $t$ of the linear path at which $\bar\sigma_t$ equals
        $0.28$ and $2.9$.
     1. Write a version of `cfg` that applies the scale $\gamma$ only for
@@ -1303,16 +1303,16 @@ A denoising U-Net pairs low-resolution bottleneck layers, which capture global c
        matter most and at which they hardly matter.
     1. Train both networks for 5,000 updates. For 1,000 test images,
        compute the squared error of the clean image implied by each
-       network's velocity, $\hat{\mathbf{x}}_0 = \mathbf{x}_t - t\, \hat{\mathbf{u}}$,
-       at $t \in \{0.1, 0.3, 0.5, 0.7, 0.9\}$, and plot both curves.
+       network's velocity, $\hat{\mathbf{x}}_0 = \mathbf{x}_t - t\\, \hat{\mathbf{u}}$,
+       at $t \in \\{0.1, 0.3, 0.5, 0.7, 0.9\\}$, and plot both curves.
     1. Compare the FD of 5,000 samples of each network. Does the error
        curve of (b) predict the difference?
 1. <a id="ex_image-diffusion-thresholding" name="ex_image-diffusion-thresholding"></a>[code] **Thresholding the predicted image.** ● The guided velocity implies a
-   clean image $\hat{\mathbf{x}}_0 = \mathbf{x}_t - t\, \tilde{\mathbf{u}}$
+   clean image $\hat{\mathbf{x}}_0 = \mathbf{x}_t - t\\, \tilde{\mathbf{u}}$
    on the linear path. Saharia (2022) trace the
    saturated samples of large guidance scales to predictions
    $\hat{\mathbf{x}}_0$ outside the range of the data.
-    1. For $\gamma \in \{1, 4, 16\}$, record at every Euler step the fraction
+    1. For $\gamma \in \\{1, 4, 16\\}$, record at every Euler step the fraction
        of pixels of $\hat{\mathbf{x}}_0$ outside $[-1, 1]$ and plot it
        against $t$. Where along the path does the prediction leave the
        range, and how does $\gamma$ change this?
@@ -1324,22 +1324,22 @@ A denoising U-Net pairs low-resolution bottleneck layers, which capture global c
        both.
     1. Define the *saturation* of a set of images as the fraction of its
        pixels equal to $1$ after clamping. Compare saturation, FD and class
-       agreement of the three samplers at $\gamma \in \{4, 8, 16\}$.
+       agreement of the three samplers at $\gamma \in \\{4, 8, 16\\}$.
 1. <a id="ex_image-diffusion-gaussian-guidance" name="ex_image-diffusion-gaussian-guidance"></a>**Guidance on Gaussian classes.** ● Take the Gaussian classes of this
    section: class $c$ distributed as
    $\mathcal{N}(\boldsymbol{\mu}_c, s^2 \mathbf{I})$ and all images as
-   $\mathcal{N}(\mathbf{0}, S^2 \mathbf{I})$ with $S^2 > s^2$, noised on the
+   $\mathcal{N}(\mathbf{0}, S^2 \mathbf{I})$ with $S^2 \gt  s^2$, noised on the
    linear path.
     1. Derive the inverse variance and the mean of the tilted Gaussian at
        $t = 0$ given in the text. Then show that at every $t$ the guided
        score $\gamma \nabla \log p_t(\mathbf{x} \mid c) + (1 - \gamma) \nabla \log p_t(\mathbf{x})$
        is the score of a Gaussian, find its variance, and show that it falls
-       below $t^2$ near $t = 1$ exactly when $\gamma > S^2/(S^2 - s^2)$.
+       below $t^2$ near $t = 1$ exactly when $\gamma \gt  S^2/(S^2 - s^2)$.
     1. In one dimension, with $\mu_c = 1$, $s^2 = 0.25$ and $S^2 = 2$, the
        guided velocity is affine in $x$ at every $t$. Write down the ODEs
        for the mean and the variance, integrate them from
        $\mathcal{N}(0, 1)$ at $t = 0.999$ to $t = 0$ for
-       $\gamma \in \{1, 2, 4\}$, and check the text's endpoint at
+       $\gamma \in \\{1, 2, 4\\}$, and check the text's endpoint at
        $\gamma = 4$ (mean 1.23, standard deviation 0.02). Compare each
        endpoint with the tilted Gaussian at $t = 0$, and explain the
        difference with the bound of the text.
@@ -1347,7 +1347,7 @@ A denoising U-Net pairs low-resolution bottleneck layers, which capture global c
        [The truncation trick and the precision–recall trade-off](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#ex_conditional-biggan-s-truncation-trick) of
        [Section 16.6](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_conditional), applied to the
        generator $\boldsymbol{\mu}_c + s \mathbf{z}$, and sampling from
-       $p(\mathbf{x} \mid c)^{1/T}$ at a temperature $T < 1$ also narrow the
+       $p(\mathbf{x} \mid c)^{1/T}$ at a temperature $T \lt  1$ also narrow the
        class. Which of the three methods moves the class mean as well, and
        why?
 

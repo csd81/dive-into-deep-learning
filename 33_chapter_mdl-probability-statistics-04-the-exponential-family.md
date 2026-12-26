@@ -78,7 +78,7 @@ $p=e^\eta/(1+e^\eta)$, so $1-p=1/(1+e^\eta)$ and
 $\log(1-p)=-\log(1+e^\eta)$. Exponentiating both sides gives
 
 $$
-P(X=x) = \exp\bigl(x\eta - \log(1+e^\eta)\bigr), \qquad x\in\{0,1\}.
+P(X=x) = \exp\bigl(x\eta - \log(1+e^\eta)\bigr), \qquad x\in\\{0,1\\}.
 $$
 
 The coin's probability is now the exponential of a linear function of $x$,
@@ -126,7 +126,7 @@ A family of distributions is an *exponential family* if its probability mass
 or density function can be written as
 
 $$
-p(\mathbf x\mid\boldsymbol\eta) = h(\mathbf x)\,\exp\bigl(\boldsymbol\eta^\top T(\mathbf x) - A(\boldsymbol\eta)\bigr).
+p(\mathbf x\mid\boldsymbol\eta) = h(\mathbf x)\\,\exp\bigl(\boldsymbol\eta^\top T(\mathbf x) - A(\boldsymbol\eta)\bigr).
 $$
 
 <p align="right">(36.4.1)</p>
@@ -136,14 +136,14 @@ $$
 In this form, the data and the parameters interact only through the inner
 product $\boldsymbol\eta^\top T(\mathbf x)$. The *base measure*
 $h(\mathbf x)\ge0$ assigns a fixed weight to each outcome independently of the
-parameters, and the region where $h>0$ defines the support of the distribution.
+parameters, and the region where $h\gt 0$ defines the support of the distribution.
 The *natural parameters* $\boldsymbol\eta\in\mathbb R^d$ are the adjustable
 parameters, and the *sufficient statistics* $T(\mathbf x)\in\mathbb R^d$ are
 the features of the data they multiply. The *log-partition function* is the
 logarithm of the normalizing constant,
 
 $$
-A(\boldsymbol\eta) = \log\int h(\mathbf x)\,\exp\bigl(\boldsymbol\eta^\top T(\mathbf x)\bigr)\,d\mathbf x,
+A(\boldsymbol\eta) = \log\int h(\mathbf x)\\,\exp\bigl(\boldsymbol\eta^\top T(\mathbf x)\bigr)\\,d\mathbf x,
 $$
 
 <p align="right">(36.4.2)</p>
@@ -184,13 +184,13 @@ statistics. Expanding the square in its exponent and collecting the terms in
 $x$ and $x^2$ gives
 
 $$
-\frac{1}{\sqrt{2\pi}}\exp\Bigl(\underbrace{\tfrac{\mu}{\sigma^2}}_{\eta_1}\,x
-+ \underbrace{\bigl(-\tfrac{1}{2\sigma^2}\bigr)}_{\eta_2}\,x^2
+\frac{1}{\sqrt{2\pi}}\exp\Bigl(\underbrace{\tfrac{\mu}{\sigma^2}}_{\eta_1}\\,x
++ \underbrace{\bigl(-\tfrac{1}{2\sigma^2}\bigr)}_{\eta_2}\\,x^2
 - \underbrace{\bigl(\tfrac{\mu^2}{2\sigma^2}+\log\sigma\bigr)}_{A(\boldsymbol\eta)}\Bigr),
 $$
 
 so $T(x)=(x,x^2)^\top$ and $h(x)=1/\sqrt{2\pi}$. Notice that the second
-natural parameter must be strictly negative: when $\eta_2<0$, the factor
+natural parameter must be strictly negative: when $\eta_2\lt 0$, the factor
 $e^{\eta_2 x^2}$ supplies the Gaussian's rapid tail decay, whereas for
 $\eta_2\ge0$ the normalizing integral for $A$ diverges.
 [Table: Members of the exponential family](#tab_mdl-exp-family-members) collects these and several other common
@@ -230,10 +230,10 @@ classic exceptions fail for illuminatingly different reasons.
 First, consider the uniform distribution $U(0,\theta)$, whose density is
 $1/\theta$ on $[0,\theta]$ and zero outside. Here the support itself moves with
 the parameter $\theta$. By contrast, every exponential family has a fixed
-support, the set where $h>0$, because the exponential factor never vanishes. A
+support, the set where $h\gt 0$, because the exponential factor never vanishes. A
 moving support changes estimation fundamentally. Suppose we observe three
 draws: $0.1$, $0.2$, and $0.9$. The likelihood is $\theta^{-3}$ whenever
-$\theta\ge0.9$ and $0$ whenever $\theta<0.9$ (a smaller $\theta$ could never
+$\theta\ge0.9$ and $0$ whenever $\theta\lt 0.9$ (a smaller $\theta$ could never
 have generated $0.9$), so the maximum-likelihood estimate is the sample
 maximum, $\hat\theta=\max_i x_i=0.9$.
 
@@ -294,7 +294,7 @@ entropy, $\log K$, a fact we will prove in a moment.
 
 E. T. Jaynes framed the problem with a concrete puzzle (Jaynes, 1957).
 Suppose someone tells you that a six-sided die averages $4.5$ rather than
-$3.5$, and nothing else. Many distributions on $\{1,\dots,6\}$ have mean
+$3.5$, and nothing else. Many distributions on $\\{1,\dots,6\\}$ have mean
 $4.5$. Putting probability $1/2$ on $3$ and $1/2$ on $6$ is one of them, yet
 it boldly asserts that $1$, $2$, $4$, and $5$ can never occur, a claim with no
 support in what we were told. Its entropy is only $\log2\approx0.69$.
@@ -364,16 +364,16 @@ densities. Setting $h\equiv1$ recovers the ordinary entropy defined above.
 
 The proof compares any candidate distribution $q$ directly against a member
 $p$ of the exponential family. Given two distributions $p$ and $q$ on the same
-space, with $p(\mathbf x)>0$ wherever $q(\mathbf x)>0$, the
+space, with $p(\mathbf x)\gt 0$ wherever $q(\mathbf x)\gt 0$, the
 *Kullback--Leibler divergence* of $q$ from $p$ is
-$D_{\textrm{KL}}(q\|p)=\sum q\log(q/p)$ summed over outcomes with $q>0$, or
+$D_{\textrm{KL}}(q\\|p)=\sum q\log(q/p)$ summed over outcomes with $q\gt 0$, or
 the corresponding integral for densities (Cover & Thomas, 1999).
 [Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory) studies entropy and this divergence in
 depth. All we need here is one elementary fact, proved by a single tangent
-line: because the logarithm is concave, $\log u\le u-1$ for every $u>0$, with
+line: because the logarithm is concave, $\log u\le u-1$ for every $u\gt 0$, with
 equality only at $u=1$ ([Figure: The tangent-line bound $\log u\le u-1$](#fig_mdl-prob-gibbs-tangent)).
 
-![The tangent-line bound $\log u\le u-1$. The concave logarithm (blue) lies below its tangent at $u=1$ (orange) for every $u>0$ and touches it only there.](img/mdl-prob-gibbs-tangent.svg)
+![The tangent-line bound $\log u\le u-1$. The concave logarithm (blue) lies below its tangent at $u=1$ (orange) for every $u\gt 0$ and touches it only there.](img/mdl-prob-gibbs-tangent.svg)
 
 <a id="fig_mdl-prob-gibbs-tangent" name="fig_mdl-prob-gibbs-tangent"></a>
 
@@ -381,7 +381,7 @@ equality only at $u=1$ ([Figure: The tangent-line bound $\log u\le u-1$](#fig_md
 negative,*
 
 $$
-D_{\textrm{KL}}(q\|p) = \sum_{\mathbf x:\,q(\mathbf x)>0} q(\mathbf x)\log\frac{q(\mathbf x)}{p(\mathbf x)} \ge 0,
+D_{\textrm{KL}}(q\\|p) = \sum_{\mathbf x:\\,q(\mathbf x)\gt 0} q(\mathbf x)\log\frac{q(\mathbf x)}{p(\mathbf x)} \ge 0,
 $$
 
 <p align="right">(36.4.3)</p>
@@ -391,14 +391,14 @@ $$
 *with equality if and only if $q=p$.*
 
 **Proof.** Apply the tangent-line bound $\log u \le u-1$ with
-$u=p(\mathbf x)/q(\mathbf x)$ and sum over all outcomes with $q(\mathbf x)>0$:
+$u=p(\mathbf x)/q(\mathbf x)$ and sum over all outcomes with $q(\mathbf x)\gt 0$:
 
 $$
--D_{\textrm{KL}}(q\|p) = \sum_{q>0} q\log\frac pq \le \sum_{q>0} q\Bigl(\frac pq-1\Bigr) = \sum_{q>0} p - 1 \le 0.
+-D_{\textrm{KL}}(q\\|p) = \sum_{q\gt 0} q\log\frac pq \le \sum_{q\gt 0} q\Bigl(\frac pq-1\Bigr) = \sum_{q\gt 0} p - 1 \le 0.
 $$
 
-Equality in the first inequality requires $p=q$ wherever $q>0$. That forces
-$\sum_{q>0}p=1$, leaving $p$ with no remaining probability mass outside the
+Equality in the first inequality requires $p=q$ wherever $q\gt 0$. That forces
+$\sum_{q\gt 0}p=1$, leaving $p$ with no remaining probability mass outside the
 support of $q$, so $p=q$ everywhere. $\blacksquare$
 
 **Proposition (maximum entropy).** *Let
@@ -411,8 +411,8 @@ $H_h[q]\le H_h[p]$, with equality if and only if $q=p$.*
 
 **Proof.** Split the logarithm in $H_h[q]$ by inserting $p$:
 $\log\frac qh=\log\frac qp+\log\frac ph$. The first term yields
-$-D_{\textrm{KL}}(q\|p)\le0$ by Gibbs' inequality, which applies because $p>0$
-wherever $h>0$. The second term is linear in the sufficient statistic,
+$-D_{\textrm{KL}}(q\\|p)\le0$ by Gibbs' inequality, which applies because $p\gt 0$
+wherever $h\gt 0$. The second term is linear in the sufficient statistic,
 $\log\frac ph=\boldsymbol\eta^\top T-A(\boldsymbol\eta)$, so $q$ enters only
 through its mean of $T$:
 
@@ -423,7 +423,7 @@ $$
 
 The middle equality uses the mean constraint, and the last repeats the same
 calculation with $p$ in place of $q$. Combining the two terms gives
-$H_h[q]=H_h[p]-D_{\textrm{KL}}(q\|p)\le H_h[p]$, with equality only when
+$H_h[q]=H_h[p]-D_{\textrm{KL}}(q\\|p)\le H_h[p]$, with equality only when
 $q=p$. $\blacksquare$
 
 The key step is the second one: because $\log(p/h)$ is linear in $T$, the
@@ -446,7 +446,7 @@ maximizer. Three familiar distributions follow immediately as corollaries:
   the maximizer is the Gaussian. Because a constant $h$ shifts $H_h$ by a
   fixed constant, the Gaussian has the largest entropy among all densities
   with a prescribed mean and variance.
-* *Mean on the counts* $\{0,1,2,\dots\}$ with $T(k)=k$: taking $h(k)=1/k!$
+* *Mean on the counts* $\\{0,1,2,\dots\\}$ with $T(k)=k$: taking $h(k)=1/k!$
   makes the maximizer of $H_h$ with mean $m$ the Poisson distribution with
   rate $\lambda=m$, whereas taking $h\equiv1$ yields the geometric
   distribution $p_k=(1-r)r^k$ with $r=m/(1+m)$. The base measure decides which
@@ -491,7 +491,7 @@ $$
 
 **Proof.** Differentiate [Eq. 36.4.2](#eq_mdl-log_partition) under the integral
 sign. This interchange is justified in the interior of the set of natural
-parameters where $A(\boldsymbol\eta)<\infty$ (Folland, 1999); that set is
+parameters where $A(\boldsymbol\eta)\lt \infty$ (Folland, 1999); that set is
 convex (by Hölder's inequality), and we take $\boldsymbol\eta$ in its interior
 from here on. Writing
 $Z(\boldsymbol\eta)=e^{A(\boldsymbol\eta)}=\int h(\mathbf x)e^{\boldsymbol\eta^\top T(\mathbf x)}d\mathbf x$,
@@ -499,7 +499,7 @@ the chain rule gives $\nabla A = (\nabla Z)/Z$, where
 
 $$
 \nabla_{\boldsymbol\eta} Z
-= \int h(\mathbf x)\,T(\mathbf x)\,e^{\boldsymbol\eta^\top T(\mathbf x)}\,d\mathbf x .
+= \int h(\mathbf x)\\,T(\mathbf x)\\,e^{\boldsymbol\eta^\top T(\mathbf x)}\\,d\mathbf x .
 $$
 
 Dividing by $Z=e^{A}$ brings the factor $e^{-A}$ inside the integral,
@@ -508,8 +508,8 @@ completing the density [Eq. 36.4.1](#eq_mdl-exp_family):
 $$
 \begin{aligned}
 \nabla_{\boldsymbol\eta} A
-&= \frac{1}{Z}\int h(\mathbf x)\,T(\mathbf x)\,e^{\boldsymbol\eta^\top T(\mathbf x)}\,d\mathbf x \\
-&= \int T(\mathbf x)\,\underbrace{h(\mathbf x)\,e^{\boldsymbol\eta^\top T(\mathbf x) - A(\boldsymbol\eta)}}_{p(\mathbf x\mid\boldsymbol\eta)}\,d\mathbf x
+&= \frac{1}{Z}\int h(\mathbf x)\\,T(\mathbf x)\\,e^{\boldsymbol\eta^\top T(\mathbf x)}\\,d\mathbf x \\
+&= \int T(\mathbf x)\\,\underbrace{h(\mathbf x)\\,e^{\boldsymbol\eta^\top T(\mathbf x) - A(\boldsymbol\eta)}}_{p(\mathbf x\mid\boldsymbol\eta)}\\,d\mathbf x
 = \mathbb{E}[T(\mathbf x)] . \quad\blacksquare
 \end{aligned}
 $$
@@ -520,7 +520,7 @@ interchange, produces the covariance matrix of the sufficient statistics:
 $$
 \nabla^2 A
 = \frac{\nabla^2 Z}{Z} - \frac{(\nabla Z)(\nabla Z)^\top}{Z^2}
-= \mathbb{E}[T\,T^\top] - \mathbb{E}[T]\,\mathbb{E}[T]^\top
+= \mathbb{E}[T\\,T^\top] - \mathbb{E}[T]\\,\mathbb{E}[T]^\top
 = \textrm{Cov}(T).
 $$
 
@@ -573,7 +573,7 @@ likelihood from [Eq. 36.4.1](#eq_mdl-exp_family) gives
 
 $$
 -\sum_{i=1}^{n} \log p(\mathbf x_i\mid\boldsymbol\eta)
-= n\,A(\boldsymbol\eta) - \boldsymbol\eta^\top \sum_{i=1}^{n} T(\mathbf x_i)
+= n\\,A(\boldsymbol\eta) - \boldsymbol\eta^\top \sum_{i=1}^{n} T(\mathbf x_i)
 - \sum_{i=1}^{n} \log h(\mathbf x_i).
 $$
 
@@ -684,7 +684,7 @@ gives
 
 $$
 \nabla_{\mathbf W}\bigl(-\log p(y\mid\mathbf x)\bigr)
-= \mathbf x\,\bigl(\boldsymbol\mu(\mathbf x) - T(y)\bigr)^\top .
+= \mathbf x\\,\bigl(\boldsymbol\mu(\mathbf x) - T(y)\bigr)^\top .
 $$
 
 <p align="right">(36.4.6)</p>
@@ -705,7 +705,7 @@ simply by swapping the exponential family:
 | label $y$ | family | $T(y)$ | mean $\boldsymbol\mu(\mathbf x)$ | model |
 |:--|:--|:--|:--|:--|
 | real number | Gaussian, variance 1 | $y$ | $\eta$ | linear regression |
-| yes or no | Bernoulli | $y \in \{0, 1\}$ | $\mathrm{sigmoid}(\eta)$ | logistic regression |
+| yes or no | Bernoulli | $y \in \\{0, 1\\}$ | $\mathrm{sigmoid}(\eta)$ | logistic regression |
 | one of $K$ classes | categorical | one-hot $\mathbf y$ | $\mathrm{softmax}(\boldsymbol\eta)$ | softmax regression |
 | count | Poisson | $y$ | $e^{\eta}$ | Poisson regression |
 
@@ -760,19 +760,19 @@ independent random noise $\epsilon_k$ to every score and pick the option with
 the highest perturbed score:
 
 $$
-y = \mathop{\mathrm{argmax}}_{k}\,(z_k+\epsilon_k).
+y = \mathop{\mathrm{argmax}}_{k}\\,(z_k+\epsilon_k).
 $$
 
 Under this model, the probability of class $k$ is the chance that option $k$
 wins the noisy contest, so its formula is determined by the distribution of
 the noise. Gaussian noise is the first thing most people try. With two options
 and $\epsilon_k\sim\mathcal N(0,s^2)$, option 1 wins whenever
-$\epsilon_2-\epsilon_1<z_1-z_2$. Because the difference
+$\epsilon_2-\epsilon_1\lt z_1-z_2$. Because the difference
 $\epsilon_2-\epsilon_1$ is itself Gaussian with variance $2s^2$, the winning
 probability is
 
 $$
-P(y=1) = \Phi\Bigl(\frac{z_1-z_2}{\sqrt2\,s}\Bigr),
+P(y=1) = \Phi\Bigl(\frac{z_1-z_2}{\sqrt2\\,s}\Bigr),
 $$
 
 where $\Phi$ denotes the standard Gaussian CDF (and $\phi$ its density). This
@@ -798,7 +798,7 @@ $\epsilon_1,\dots,\epsilon_K$ are independent standard Gumbel random
 variables, then the noisy argmax follows the softmax distribution,*
 
 $$
-P\Bigl(\mathop{\mathrm{argmax}}_j\,(z_j+\epsilon_j)=k\Bigr) = \frac{e^{z_k}}{\sum_{j=1}^K e^{z_j}} .
+P\Bigl(\mathop{\mathrm{argmax}}_j\\,(z_j+\epsilon_j)=k\Bigr) = \frac{e^{z_k}}{\sum_{j=1}^K e^{z_j}} .
 $$
 
 **Proof.** Let $S=\sum_j e^{z_j}$. Each perturbed score $z_j+\epsilon_j$ has
@@ -810,8 +810,8 @@ Multiplying by the density $e^{z_k}e^{-t}\exp(-e^{z_k}e^{-t})$ of
 $t=z_k+\epsilon_k$, integrating over $t$, and substituting $v=e^{-t}$ yields
 
 $$
-P(y=k) = \int_{-\infty}^{\infty} e^{z_k}e^{-t}\exp\bigl(-Se^{-t}\bigr)\,dt
-= e^{z_k}\int_0^{\infty} e^{-Sv}\,dv = \frac{e^{z_k}}{S} . \quad\blacksquare
+P(y=k) = \int_{-\infty}^{\infty} e^{z_k}e^{-t}\exp\bigl(-Se^{-t}\bigr)\\,dt
+= e^{z_k}\int_0^{\infty} e^{-Sv}\\,dv = \frac{e^{z_k}}{S} . \quad\blacksquare
 $$
 
 The calculation succeeds because a product of Gumbel CDFs is still a Gumbel
@@ -833,7 +833,7 @@ For the remainder of [Origins of the Softmax](#subsec_mdl-softmax-origins), we f
 text and use $T$ to denote a temperature rather than a sufficient statistic.
 Because
 $\mathrm{argmax}_k(z_k+T\epsilon_k)=\mathrm{argmax}_k(z_k/T+\epsilon_k)$
-for any $T>0$, scaling the Gumbel noise by $T$ samples from
+for any $T\gt 0$, scaling the Gumbel noise by $T$ samples from
 $\mathrm{softmax}(\mathbf z/T)$: noisier decisions correspond to higher
 temperatures. Let us test the Gumbel-max trick directly by drawing $10^5$
 choices over four logits at $T=1$ and $T=2$ and comparing the empirical win
@@ -863,7 +863,7 @@ With two options, the difference of two independent standard Gumbel random
 variables follows the logistic distribution, whose CDF is
 $\mathrm{sigmoid}(x)=1/(1+e^{-x})$, so this *logit* model yields
 $P(y=1)=\mathrm{sigmoid}(z_1-z_2)$. Because the sigmoid closely tracks a
-rescaled Gaussian CDF ($|\mathrm{sigmoid}(1.7x)-\Phi(x)|<0.01$ for all
+rescaled Gaussian CDF ($|\mathrm{sigmoid}(1.7x)-\Phi(x)|\lt 0.01$ for all
 $x$), fitted probit and logit models produce nearly identical probabilities on
 ordinary examples. Where they diverge is in the tails: on a confidently
 mislabeled outlier, the logit loss grows only linearly in the score difference,
@@ -898,7 +898,7 @@ the logit $z_k$ as the statistic. Among all distributions on the $K$ classes
 achieving a prescribed average logit (strictly between the smallest and
 largest entries of $\mathbf z$), the maximum-entropy distribution is
 $p_k\propto e^{\eta z_k}$. Whenever the target average exceeds the unweighted
-mean of the logits, $\eta>0$, and setting $T=1/\eta$ recovers
+mean of the logits, $\eta\gt 0$, and setting $T=1/\eta$ recovers
 $\mathrm{softmax}(\mathbf z/T)$. As $T$ cools from $\infty$ down to $0$, the
 average logit rises smoothly from the mean of the logits to their maximum. For
 the logits $\mathbf z=(2,1,0.1,-1)$ in our simulation, the standard softmax
@@ -935,7 +935,7 @@ From here on, we treat the bias itself as an unknown random quantity and
 denote it by $\theta$, matching the notation of the upcoming sections. A
 distribution over $\theta$ before seeing the data is a *prior*. Bayes' rule
 multiplies the prior by the likelihood and normalizes the result,
-$p(\theta\mid x)\propto p(\theta)\,P(x\mid\theta)$, producing the *posterior*.
+$p(\theta\mid x)\propto p(\theta)\\,P(x\mid\theta)$, producing the *posterior*.
 A prior is *conjugate* to a likelihood when the posterior belongs to the very
 same family of distributions as the prior, so that observing data merely
 updates its parameters.
@@ -946,10 +946,10 @@ A prior on a coin's bias must be a density supported on $[0,1]$. Viewed as a
 function of $\theta$, the likelihood of $x$ heads in $n$ flips is
 $\theta^x(1-\theta)^{n-x}$, so a prior with the same algebraic form combines
 with it simply by adding exponents. Its normalizing constant uses the Gamma
-function $\Gamma(z)=\int_0^\infty t^{z-1}e^{-t}\,dt$ from
+function $\Gamma(z)=\int_0^\infty t^{z-1}e^{-t}\\,dt$ from
 [Section 36.3](33_chapter_mdl-probability-statistics-03-distributions.md#sec_mdl-distributions), which generalizes the factorial via
-$\Gamma(z+1)=z\,\Gamma(z)$ and $\Gamma(n+1)=n!$. The *Beta* distribution with
-parameters $a,b>0$ has the density
+$\Gamma(z+1)=z\\,\Gamma(z)$ and $\Gamma(n+1)=n!$. The *Beta* distribution with
+parameters $a,b\gt 0$ has the density
 
 $$
 \mathrm{Beta}(\theta\mid a,b) = \frac{\theta^{a-1}(1-\theta)^{b-1}}{B(a,b)}, \qquad 0\le\theta\le1,
@@ -966,12 +966,12 @@ $a$ by one:
 
 $$
 \mathbb{E}[\theta]
-= \frac{1}{B(a,b)}\int_0^1 \theta^{a}(1-\theta)^{b-1}\,d\theta
+= \frac{1}{B(a,b)}\int_0^1 \theta^{a}(1-\theta)^{b-1}\\,d\theta
 = \frac{B(a+1,b)}{B(a,b)}
 = \frac{a}{a+b},
 $$
 
-where we used $\Gamma(a+1)=a\,\Gamma(a)$ and
+where we used $\Gamma(a+1)=a\\,\Gamma(a)$ and
 $\Gamma(a+b+1)=(a+b)\Gamma(a+b)$ to cancel the Gamma factors. Applying the
 same trick twice yields the variance; writing $m=a/(a+b)$ for the mean,
 
@@ -995,7 +995,7 @@ which, once normalized, is again a Beta density with parameters shifted by the
 observed counts:
 
 $$
-\theta \mid x \;\sim\; \mathrm{Beta}\bigl(a+x,\ b+n-x\bigr).
+\theta \mid x \\;\sim\\; \mathrm{Beta}\bigl(a+x,\ b+n-x\bigr).
 $$
 
 <p align="right">(36.4.9)</p>
@@ -1040,7 +1040,7 @@ rate, the same scaling we will see for standard errors in
 What probability should we assign to the next flip landing heads? Given
 $\theta$, that probability is $\theta$; averaging over our posterior beliefs
 yields
-$P(\text{heads}\mid x)=\int_0^1\theta\,p(\theta\mid x)\,d\theta=\mathbb{E}[\theta\mid x]$.
+$P(\text{heads}\mid x)=\int_0^1\theta\\,p(\theta\mid x)\\,d\theta=\mathbb{E}[\theta\mid x]$.
 For our coin, that predictive probability is $2/3$: Laplace's rule directly
 gives the probability of the next head.
 
@@ -1099,7 +1099,7 @@ sufficient statistics.
 [Eq. 36.4.1](#eq_mdl-exp_family) and the prior on its natural parameters*
 
 $$
-p(\boldsymbol\eta) \propto \exp\bigl(\boldsymbol\nu^\top\boldsymbol\eta - \kappa\,A(\boldsymbol\eta)\bigr),
+p(\boldsymbol\eta) \propto \exp\bigl(\boldsymbol\nu^\top\boldsymbol\eta - \kappa\\,A(\boldsymbol\eta)\bigr),
 $$
 
 <p align="right">(36.4.10)</p>
@@ -1144,10 +1144,10 @@ Two more widely used conjugate pairs follow the same pattern, one for event
 rates and one for categorical probabilities over words or classes. Viewed as a
 function of the rate $\lambda$, the likelihood of $n$ Poisson counts
 $x_1,\dots,x_n$ is proportional to $\lambda^{\sum_i x_i}e^{-n\lambda}$. The
-matching conjugate prior is the *Gamma* distribution with shape $a>0$ and rate
-$b>0$, whose density is
+matching conjugate prior is the *Gamma* distribution with shape $a\gt 0$ and rate
+$b\gt 0$, whose density is
 $\mathrm{Gamma}(\lambda\mid a,b)=\frac{b^a}{\Gamma(a)}\lambda^{a-1}e^{-b\lambda}$
-for $\lambda>0$ (with mean $a/b$). Multiplying prior and likelihood yields the
+for $\lambda\gt 0$ (with mean $a/b$). Multiplying prior and likelihood yields the
 posterior $\mathrm{Gamma}\bigl(a+\sum_i x_i,\ b+n\bigr)$, so the prior
 encodes $a$ imagined events spread across $b$ imagined time periods. Exercise
 [Conjugate priors from natural parameters](#ex_mdl-distributions-conjugate-recipe) derives this pair directly from
@@ -1155,7 +1155,7 @@ the general proposition.
 
 To generalize the Beta prior from two outcomes to $K$ categories, we use the
 *Dirichlet* distribution, a density over probability vectors $\mathbf p$ with
-$p_k\ge0$ and $\sum_k p_k=1$. With concentration parameters $a_k>0$, its
+$p_k\ge0$ and $\sum_k p_k=1$. With concentration parameters $a_k\gt 0$, its
 density is
 
 $$
@@ -1219,17 +1219,17 @@ pseudo-counts to the posterior mean and $a-1$ and $b-1$ to the mode.
        $P\bigl(X_j=\min_i X_i\bigr)=\lambda_j/\sum_i\lambda_i$.
     1. Let $V_1,\dots,V_K$ be independent $\mathrm{Exp}(1)$ variables and let
        $\mathbf z\in\mathbb R^K$ be a vector of logits. Use (b) to show that
-       $\mathrm{argmax}_k\,(z_k-\log V_k)$ is distributed according to
+       $\mathrm{argmax}_k\\,(z_k-\log V_k)$ is distributed according to
        the softmax probabilities [Eq. 36.4.7](#eq_mdl-exp_family_softmax). Because
        $-\log V_k$ has the standard Gumbel distribution, this is a second
        proof that Gumbel noise gives the softmax.
 
 1. <a id="ex_mdl-distributions-max-entropy-integers" name="ex_mdl-distributions-max-entropy-integers"></a>**Maximum entropy on the integers.** Consider distributions
-   $(p_0,p_1,p_2,\dots)$ on $\{0,1,2,\dots\}$ with a fixed mean $m>0$.
+   $(p_0,p_1,p_2,\dots)$ on $\\{0,1,2,\dots\\}$ with a fixed mean $m\gt 0$.
     1. Maximize the Shannon entropy $H[p]=-\sum_k p_k\log p_k$ subject to
-       $\sum_k p_k=1$ and $\sum_k k\,p_k=m$, using Lagrange multipliers
+       $\sum_k p_k=1$ and $\sum_k k\\,p_k=m$, using Lagrange multipliers
        ([Equality Constraints and Lagrange Multipliers](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-lagrange-multipliers)). Show that the stationary
-       point is a geometric distribution $p_k=(1-r)\,r^k$, and express $r$
+       point is a geometric distribution $p_k=(1-r)\\,r^k$, and express $r$
        through $m$.
     1. Repeat the derivation for the entropy relative to $h(k)=1/k!$,
        $H_h[p]=-\sum_k p_k\log\bigl(p_k/h(k)\bigr)$, and show that the
@@ -1257,7 +1257,7 @@ pseudo-counts to the posterior mean and $a-1$ and $b-1$ to the mode.
     1. The Laplace distribution with a fixed location $\mu$ and scale $b$ has
        the sufficient statistic $T(x)=|x-\mu|$. Write it in the form
        [Eq. 36.4.1](#eq_mdl-exp_family), and use $A$ to compute
-       $\mathbb{E}\,|x-\mu|$ and $\textrm{Var}|x-\mu|$. Check the result
+       $\mathbb{E}\\,|x-\mu|$ and $\textrm{Var}|x-\mu|$. Check the result
        against the Laplace variance $2b^2$.
     1. For $n$ Gaussian observations, write the two moment-matching
        equations $\nabla A(\hat{\boldsymbol\eta})=\bar T$ and solve them for
@@ -1267,7 +1267,7 @@ pseudo-counts to the posterior mean and $a-1$ and $b-1$ to the mode.
 1. <a id="ex_mdl-distributions-probit-logit" name="ex_mdl-distributions-probit-logit"></a>[code] **Probit and logit.** For two classes with the score difference
    $m=z_1-z_2$, the logit model gives $P(y=1)=\mathrm{sigmoid}(m)$ and
    the probit model with noise scale $s$ gives
-   $P(y=1)=\Phi\bigl(m/(\sqrt2\,s)\bigr)$.
+   $P(y=1)=\Phi\bigl(m/(\sqrt2\\,s)\bigr)$.
     1. Show that the difference of two independent standard Gumbel variables
        has the CDF $\mathrm{sigmoid}(x)$. The standard Gumbel
        distribution has variance $\pi^2/6$. Find the scale $c$ for which the
@@ -1277,13 +1277,13 @@ pseudo-counts to the posterior mean and $a-1$ and $b-1$ to the mode.
        $\max_x|\mathrm{sigmoid}(cx)-\Phi(x)|$, and the value of this
        maximum. Why is this scale smaller than the one of (a)?
     1. An example of class 2 lies on the wrong side of the decision
-       boundary, with $m>0$. Show that its negative log-likelihood
+       boundary, with $m\gt 0$. Show that its negative log-likelihood
        $-\log\mathrm{sigmoid}(-m)$ under the logit model lies between
        $m$ and $m+e^{-m}$, and that its derivative with respect to $m$ is
        less than 1. Use the bounds
-       $\frac{x}{1+x^2}\,\phi(x)\le1-\Phi(x)\le\frac{\phi(x)}{x}$ for $x>0$ to
+       $\frac{x}{1+x^2}\\,\phi(x)\le1-\Phi(x)\le\frac{\phi(x)}{x}$ for $x\gt 0$ to
        show that its negative log-likelihood
-       $-\log\Phi\bigl(-m/(\sqrt2\,s)\bigr)$ under the probit model grows like
+       $-\log\Phi\bigl(-m/(\sqrt2\\,s)\bigr)$ under the probit model grows like
        $m^2/(4s^2)$, and that its derivative grows linearly in $m$.
     1. Draw 100 inputs $x\sim\mathcal N(1,1)$ of class 1 and 100 inputs
        $x\sim\mathcal N(-1,1)$ of class 2, and let $m=wx+b$. Fit $(w,b)$ by
@@ -1295,7 +1295,7 @@ pseudo-counts to the posterior mean and $a-1$ and $b-1$ to the mode.
        `scipy.special.log_ndtr`.
 
 1. <a id="ex_mdl-distributions-minimal-categorical" name="ex_mdl-distributions-minimal-categorical"></a>**Minimal categorical family.** ● Code a categorical outcome as a one-hot
-   vector $\mathbf x\in\{0,1\}^K$ with class probabilities
+   vector $\mathbf x\in\\{0,1\\}^K$ with class probabilities
    $\mathbf p=\mathrm{softmax}(\mathbf z)$, written as an exponential family
    with $T(\mathbf x)=\mathbf x$, natural parameters $\mathbf z$ and
    $A(\mathbf z)=\log\sum_ke^{z_k}$.
@@ -1303,7 +1303,7 @@ pseudo-counts to the posterior mean and $a-1$ and $b-1$ to the mode.
        covariance $\mathrm{diag}(\mathbf p)-\mathbf p\mathbf p^\top$
        of the one-hot vector $\mathbf x$. Every one-hot vector satisfies
        $\mathbf x\mathbf x^\top=\mathrm{diag}(\mathbf x)$. Show that
-       $\nabla^2A(\mathbf z)\,\mathbf 1=\mathbf 0$, and that the gradient of
+       $\nabla^2A(\mathbf z)\\,\mathbf 1=\mathbf 0$, and that the gradient of
        the negative log-likelihood of a dataset is orthogonal to $\mathbf 1$
        at every $\mathbf z$. Gradient descent with a small step size runs on
        the logits from a starting point $\mathbf z_0$, and every class
@@ -1313,7 +1313,7 @@ pseudo-counts to the posterior mean and $a-1$ and $b-1$ to the mode.
     1. Fix $z_K=0$. This gives a minimal representation with
        $\boldsymbol\eta=(z_1,\dots,z_{K-1})$ and
        $T(\mathbf x)=(x_1,\dots,x_{K-1})$. Show that $\nabla^2A(\boldsymbol\eta)$
-       is positive definite whenever every $p_k>0$. Given class counts
+       is positive definite whenever every $p_k\gt 0$. Given class counts
        $n_1,\dots,n_K$, solve the moment-matching condition
        $\nabla A(\hat{\boldsymbol\eta})=\bar T$ for the maximum-likelihood
        $\hat{\boldsymbol\eta}$. What happens when some class has $n_k=0$?
@@ -1342,7 +1342,7 @@ pseudo-counts to the posterior mean and $a-1$ and $b-1$ to the mode.
 1. <a id="ex_mdl-distributions-conjugate-recipe" name="ex_mdl-distributions-conjugate-recipe"></a>**Conjugate priors from natural parameters.** ● For a scalar natural
    parameter $\eta$, the conjugate prior
    [Eq. 36.4.10](#eq_mdl-exp_family_conjugate) reads
-   $p(\eta)\propto\exp\bigl(\nu\,\eta-\kappa\,A(\eta)\bigr)$, and $n$
+   $p(\eta)\propto\exp\bigl(\nu\\,\eta-\kappa\\,A(\eta)\bigr)$, and $n$
    observations update it by $\nu\to\nu+\sum_i T(x_i)$ and
    $\kappa\to\kappa+n$.
     1. For the Poisson, $\eta=\log\lambda$ and $A(\eta)=e^\eta$. Change

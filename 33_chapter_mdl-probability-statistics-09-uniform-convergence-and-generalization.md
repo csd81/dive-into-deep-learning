@@ -62,7 +62,7 @@ more data we need once the choice depends on the sample.
 
 Let us first state the single-function guarantee in the notation we will use
 throughout this section. A sample
-$S=\{(\mathbf x_1,y_1),\ldots,(\mathbf x_n,y_n)\}$ consists of $n$
+$S=\\{(\mathbf x_1,y_1),\ldots,(\mathbf x_n,y_n)\\}$ consists of $n$
 independent draws from an unknown distribution, and a loss $\ell$ taking
 values in $[0,1]$ scores each prediction, for instance the 0-1 loss, which is
 $1$ for a mistake and $0$ otherwise.
@@ -264,8 +264,8 @@ class achieves with random signs,
 
 $$
 \widehat{\mathfrak R}_S(\mathcal F)
- = \mathbb{E}_{\boldsymbol\varepsilon}\!\left[\,
-   \sup_{f\in\mathcal F}\ \frac1n \sum_{i=1}^n \varepsilon_i\, f(\mathbf x_i)
+ = \mathbb{E}_{\boldsymbol\varepsilon}\\!\left[\\,
+   \sup_{f\in\mathcal F}\ \frac1n \sum_{i=1}^n \varepsilon_i\\, f(\mathbf x_i)
  \right],
 $$
 
@@ -291,7 +291,7 @@ such ceiling: if it can interpolate every sign pattern on the sample, its
 complexity is at least $1$, and can be larger still.
 
 To get a feel for the numbers, consider the simplest nontrivial class: the
-two constant functions $\{+1,-1\}$. Its best correlation with a sign vector
+two constant functions $\\{+1,-1\\}$. Its best correlation with a sign vector
 is $\max(\bar\varepsilon,-\bar\varepsilon)=|\bar\varepsilon|$, where
 $\bar\varepsilon$ is the sample average of the signs. For $n=2$, the four
 equally likely patterns $(+,+),(+,-),(-,+),(-,-)$ give
@@ -304,7 +304,7 @@ $\widehat{\mathfrak R}_S\approx\sqrt{2/(\pi n)}$; at $n=100$, the exact
 value is $0.0796$ compared with $0.0798$ from the normal approximation. Even
 a class with just two functions correlates with noise at rate $1/\sqrt n$,
 simply because the average of $n$ random signs fluctuates at that scale. By
-contrast, a singleton class $\{f\}$ has complexity $0$: with nothing to
+contrast, a singleton class $\\{f\\}$ has complexity $0$: with nothing to
 choose from, $\mathbb{E}[\frac1n\sum_i\varepsilon_if(\mathbf x_i)]=0$.
 
 For a linear class, the best correlation has a clean geometric
@@ -312,7 +312,7 @@ interpretation, previewed in [Figure: Rademacher complexity of a linear class fo
 length of a signed sum of the input vectors, divided by $n$. We prove this
 shortly in [The Linear Class](#subsec_mdl-linear-class).
 
-![Rademacher complexity of a linear class for eight unit vectors in the plane and the class of unit-norm linear functions. (a) For a single sign pattern, filled dots denote $+1$ and hollow dots $-1$. The best correlation is achieved by the unit weight vector $\mathbf w^*$ aligned with the signed sum $\mathbf s=\sum_i\varepsilon_i\mathbf x_i$, and equals $\|\mathbf s\|/n=0.27$. (b) The exact distribution of the best correlation across all 256 sign patterns. Its mean, the empirical Rademacher complexity, is 0.316, compared with the bound $Br/\sqrt n=0.354$ proved in the text.](img/mdl-prob-gen-rademacher.svg)
+![Rademacher complexity of a linear class for eight unit vectors in the plane and the class of unit-norm linear functions. (a) For a single sign pattern, filled dots denote $+1$ and hollow dots $-1$. The best correlation is achieved by the unit weight vector $\mathbf w^\ast$ aligned with the signed sum $\mathbf s=\sum_i\varepsilon_i\mathbf x_i$, and equals $\\|\mathbf s\\|/n=0.27$. (b) The exact distribution of the best correlation across all 256 sign patterns. Its mean, the empirical Rademacher complexity, is 0.316, compared with the bound $Br/\sqrt n=0.354$ proved in the text.](img/mdl-prob-gen-rademacher.svg)
 
 <a id="fig_mdl-gen-rademacher" name="fig_mdl-gen-rademacher"></a>
 
@@ -333,7 +333,7 @@ the models we fit, whereas the quantities whose averages we compare are the
 losses. We therefore define the *loss class*
 
 $$
-\mathcal G=\bigl\{(\mathbf x,y)\mapsto\ell(f(\mathbf x),y):f\in\mathcal F\bigr\},
+\mathcal G=\bigl\lbrace (\mathbf x,y)\mapsto\ell(f(\mathbf x),y):f\in\mathcal F\bigr\rbrace ,
 $$
 
 whose functions take values in $[0,1]$. Writing $z=(\mathbf x,y)$ for a
@@ -347,7 +347,7 @@ sample and let $\mathcal G$ be a class of functions taking values in
 $[0,1]$. Then with probability at least $1-\delta$,*
 
 $$
-R(g) \le \hat R_S(g) + 2\,\mathfrak R_n(\mathcal G)
+R(g) \le \hat R_S(g) + 2\\,\mathfrak R_n(\mathcal G)
  + \sqrt{\frac{\log(1/\delta)}{2n}}
 \qquad\textrm{simultaneously for every } g\in\mathcal G .
 $$
@@ -389,7 +389,7 @@ II. *Sign swap.* Swapping $z_i$ with $z'_i$ leaves the joint distribution of
 $(S,S')$ completely unchanged, since both points are independent draws from
 the same distribution. Yet that swap negates the $i$-th difference
 $g(z'_i)-g(z_i)$ for every $g\in\mathcal G$ simultaneously. Consequently,
-for any fixed choice of signs $\varepsilon_1,\ldots,\varepsilon_n\in\{-1,+1\}$,
+for any fixed choice of signs $\varepsilon_1,\ldots,\varepsilon_n\in\\{-1,+1\\}$,
 multiplying the $i$-th difference by $\varepsilon_i$ does not change the
 right-hand side of [Eq. 36.10.4](#eq_mdl-symmetrization). Averaging over random
 signs leaves it unchanged as well:
@@ -405,10 +405,10 @@ the right-hand side is bounded above by
 
 $$
 \mathbb{E}_{S',\boldsymbol\varepsilon}\Bigl[\sup_{g}\ \frac1n\sum_i
- \varepsilon_i\,g(z'_i)\Bigr]
+ \varepsilon_i\\,g(z'_i)\Bigr]
  + \mathbb{E}_{S,\boldsymbol\varepsilon}\Bigl[\sup_{g}\ \frac1n\sum_i
- (-\varepsilon_i)\,g(z_i)\Bigr]
- = 2\,\mathfrak R_n(\mathcal G),
+ (-\varepsilon_i)\\,g(z_i)\Bigr]
+ = 2\\,\mathfrak R_n(\mathcal G),
 $$
 
 because $-\boldsymbol\varepsilon$ has the same distribution as
@@ -464,16 +464,16 @@ At the opposite extreme, any loss class taking values in $[0,1]$ satisfies
 $\mathfrak R_n(\mathcal G)\le\tfrac12$. When equality holds, the complexity
 term $2\mathfrak R_n(\mathcal G)$ equals $1$, and the bound becomes vacuous,
 allowing any risk up to 100%. For binary classifiers taking values in
-$\{-1,+1\}$ under the 0-1 loss $g(\mathbf x,y)=(1-yf(\mathbf x))/2$, the
+$\\{-1,+1\\}$ under the 0-1 loss $g(\mathbf x,y)=(1-yf(\mathbf x))/2$, the
 loss complexity and predictor complexity stand in an exact factor-of-two
 ratio. Expanding the correlation gives
 $\sum_i\varepsilon_ig(z_i)=\tfrac12\sum_i\varepsilon_i+\tfrac12\sum_i(-\varepsilon_iy_i)f(\mathbf x_i)$.
 The first sum has mean zero and does not depend on $f$, while for fixed
-labels $y_i\in\{-1,+1\}$, the products $-\varepsilon_iy_i$ are again
+labels $y_i\in\\{-1,+1\\}$, the products $-\varepsilon_iy_i$ are again
 independent fair random signs. Taking the supremum and expectation yields
 
 $$
-\widehat{\mathfrak R}_S(\mathcal G)=\tfrac12\,\widehat{\mathfrak R}_S(\mathcal F).
+\widehat{\mathfrak R}_S(\mathcal G)=\tfrac12\\,\widehat{\mathfrak R}_S(\mathcal F).
 $$
 
 Therefore, if a binary predictor class can fit every sign pattern on the
@@ -489,14 +489,14 @@ with a bounded weight norm, the calculation takes just four lines, and its
 answer is surprisingly independent of the input dimension.
 
 **Proposition (Rademacher complexity of a norm-bounded linear class).** *Let
-$\mathcal F=\{\mathbf x\mapsto\langle\mathbf w,\mathbf x\rangle :
-\|\mathbf w\|_2\le B\}$ and suppose every sample input satisfies
-$\|\mathbf x_i\|_2\le r$. Then*
+$\mathcal F=\\{\mathbf x\mapsto\langle\mathbf w,\mathbf x\rangle :
+\\|\mathbf w\\|_2\le B\\}$ and suppose every sample input satisfies
+$\\|\mathbf x_i\\|_2\le r$. Then*
 
 $$
 \widehat{\mathfrak R}_S(\mathcal F)
- = \frac Bn\,\mathbb{E}_{\boldsymbol\varepsilon}\Bigl\|\sum_{i=1}^n\varepsilon_i\mathbf x_i\Bigr\|
- \le \frac{B\,r}{\sqrt n}.
+ = \frac Bn\\,\mathbb{E}_{\boldsymbol\varepsilon}\Bigl\\|\sum_{i=1}^n\varepsilon_i\mathbf x_i\Bigr\\|
+ \le \frac{B\\,r}{\sqrt n}.
 $$
 
 <p align="right">(36.10.5)</p>
@@ -509,23 +509,23 @@ weight vector $\mathbf w$ of length $B$ pointing in the direction of the
 signed sum:
 
 $$
-\sup_{\|\mathbf w\|\le B}\ \frac1n\sum_{i=1}^n
+\sup_{\\|\mathbf w\\|\le B}\ \frac1n\sum_{i=1}^n
  \varepsilon_i \langle\mathbf w,\mathbf x_i\rangle
- = \sup_{\|\mathbf w\|\le B}\ \frac1n
+ = \sup_{\\|\mathbf w\\|\le B}\ \frac1n
    \Bigl\langle\mathbf w,\ \sum_i \varepsilon_i\mathbf x_i\Bigr\rangle
- = \frac Bn\,\Bigl\|\sum_{i=1}^n \varepsilon_i\mathbf x_i\Bigr\| .
+ = \frac Bn\\,\Bigl\\|\sum_{i=1}^n \varepsilon_i\mathbf x_i\Bigr\\| .
 $$
 
 Taking the expectation over $\boldsymbol\varepsilon$ yields the equality in
 the proposition. To obtain the upper bound, invoke the concavity of the
-square root ($\mathbb{E}\|\cdot\|\le\sqrt{\mathbb{E}\|\cdot\|^2}$) and
+square root ($\mathbb{E}\\|\cdot\\|\le\sqrt{\mathbb{E}\\|\cdot\\|^2}$) and
 expand the squared norm:
 
 $$
-\mathbb{E}_{\boldsymbol\varepsilon}\Bigl\|\sum_i\varepsilon_i\mathbf x_i\Bigr\|
- \le \sqrt{\sum_{i,j} \mathbb{E}[\varepsilon_i\varepsilon_j]\,
+\mathbb{E}_{\boldsymbol\varepsilon}\Bigl\\|\sum_i\varepsilon_i\mathbf x_i\Bigr\\|
+ \le \sqrt{\sum_{i,j} \mathbb{E}[\varepsilon_i\varepsilon_j]\\,
    \langle\mathbf x_i,\mathbf x_j\rangle}
- = \sqrt{\sum_i \|\mathbf x_i\|^2}
+ = \sqrt{\sum_i \\|\mathbf x_i\\|^2}
  \le r\sqrt n .
 $$
 
@@ -538,7 +538,7 @@ this proof: for any sign pattern, the optimal weight vector simply aligns
 with the signed sum of the inputs.
 
 Remarkably, only one step in this proof introduces any slack. Because the
-identity $\mathbb{E}\|\sum_i\varepsilon_i\mathbf x_i\|^2=\sum_i\|\mathbf x_i\|^2$
+identity $\mathbb{E}\\|\sum_i\varepsilon_i\mathbf x_i\\|^2=\sum_i\\|\mathbf x_i\\|^2$
 is exact, the entire gap comes from replacing the mean length of the signed
 sum by its root-mean-square length. That inequality is tight whenever the
 length varies little across sign patterns. For the eight points in the
@@ -555,7 +555,7 @@ dimension $d$ does not appear at all. It enters only indirectly through $B$
 and $r$. In this bound, the capacity of a linear model is governed by the
 product of its weight norm and its input radius, whether it operates on ten
 features or on a million. This gives a clean theoretical motivation for
-weight decay ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)): keeping $\|\mathbf w\|$ small
+weight decay ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)): keeping $\\|\mathbf w\\|$ small
 shrinks the function class that contains the trained model. Nor is this
 dimension-free behavior restricted to linear models: a two-layer ReLU
 network whose output weights have $\ell_1$ norm at most $B_1$ and whose
@@ -570,8 +570,8 @@ valid, and a union bound over a ladder of radii resolves it. Apply the
 theorem to each radius $B_j=2^j$ with failure probability
 $\delta_j=\delta/(j(j+1))$ (which sum to $\delta$), and evaluate the bound
 at the smallest $B_j$ containing the fitted weight vector. For
-$\|\mathbf w\|>1$, this costs at most a factor of $2$ in the complexity
-term and adds a mild $\sqrt{\log\log\|\mathbf w\|/n}$ penalty (exercise
+$\\|\mathbf w\\|\gt 1$, this costs at most a factor of $2$ in the complexity
+term and adds a mild $\sqrt{\log\log\\|\mathbf w\\|/n}$ penalty (exercise
 [Margin bound](#ex_mdl-concentration-generalization-margin-bound)).
 
 One link remains before we can turn [Eq. 36.10.5](#eq_mdl-linear-rademacher) into a
@@ -586,9 +586,9 @@ for any function class $\mathcal F$ and points $\mathbf x_1,\ldots,\mathbf x_n$,
 
 $$
 \mathbb{E}_{\boldsymbol\varepsilon}\Bigl[\sup_{f\in\mathcal F}\sum_{i=1}^n
- \varepsilon_i\,\phi_i\bigl(f(\mathbf x_i)\bigr)\Bigr]
- \le L\,\mathbb{E}_{\boldsymbol\varepsilon}\Bigl[\sup_{f\in\mathcal F}
- \sum_{i=1}^n\varepsilon_i\,f(\mathbf x_i)\Bigr].
+ \varepsilon_i\\,\phi_i\bigl(f(\mathbf x_i)\bigr)\Bigr]
+ \le L\\,\mathbb{E}_{\boldsymbol\varepsilon}\Bigl[\sup_{f\in\mathcal F}
+ \sum_{i=1}^n\varepsilon_i\\,f(\mathbf x_i)\Bigr].
 $$
 
 <p align="right">(36.10.6)</p>
@@ -600,7 +600,7 @@ distances by at most $L$ can multiply its Rademacher complexity by at most
 $L$. Allowing each $\phi_i$ to be different is precisely what a supervised
 loss requires: at example $i$, $\phi_i$ is the map $u\mapsto\ell(u,y_i)$
 with the label $y_i$ held fixed. No centering condition is needed, because
-adding a constant $c$ to $\phi_i$ shifts the sum by $c\,\varepsilon_i$,
+adding a constant $c$ to $\phi_i$ shifts the sum by $c\\,\varepsilon_i$,
 which has expectation zero. We state the contraction lemma without proof.
 
 The uniform convergence theorem also requires losses bounded in $[0,1]$.
@@ -612,7 +612,7 @@ the outset: the *ramp loss* applied to the classification margin
 $u=yf(\mathbf x)$,
 
 $$
-\phi_\gamma(u)=\min\bigl\{1,\max\{0,\,1-u/\gamma\}\bigr\}.
+\phi_\gamma(u)=\min\bigl\lbrace 1,\max\\{0,\\,1-u/\gamma\\}\bigr\rbrace .
 $$
 
 The ramp loss equals $1$ on a mistake ($u\le0$), drops to $0$ once a
@@ -620,17 +620,17 @@ prediction is correct by at least the margin $\gamma$ ($u\ge\gamma$), and
 interpolates linearly in between. It upper-bounds the 0-1 loss everywhere
 and is $(1/\gamma)$-Lipschitz, as [Figure: The ramp loss $\phi_\gamma$ (blue) as a function of the margin…](#fig_mdl-gen-ramp-margin) shows.
 
-![The ramp loss $\phi_\gamma$ (blue) as a function of the margin $u=yf(\mathbf{x})$, together with the 0-1 loss $\mathbf{1}\{u\le0\}$ (dashed). The two agree except for $0<u<\gamma$ (shaded), where a prediction is correct by less than the margin and the ramp descends with slope $-1/\gamma$.](img/mdl-prob-gen-ramp-margin.svg)
+![The ramp loss $\phi_\gamma$ (blue) as a function of the margin $u=yf(\mathbf{x})$, together with the 0-1 loss $\mathbf{1}\\{u\le0\\}$ (dashed). The two agree except for $0\lt u\lt \gamma$ (shaded), where a prediction is correct by less than the margin and the ramp descends with slope $-1/\gamma$.](img/mdl-prob-gen-ramp-margin.svg)
 
 <a id="fig_mdl-gen-ramp-margin" name="fig_mdl-gen-ramp-margin"></a>
 
 Write $\hat R_\gamma(\mathbf w)=\frac1n\sum_i\phi_\gamma(y_i\langle\mathbf w,\mathbf x_i\rangle)$
 for the empirical ramp loss on the sample. When every input satisfies
-$\|\mathbf x\|\le r$, combining the contraction lemma with our linear-class
+$\\|\mathbf x\\|\le r$, combining the contraction lemma with our linear-class
 proposition bounds the loss-class complexity by $Br/(\gamma\sqrt n)$.
 Plugging this into [Eq. 36.10.3](#eq_mdl-rademacher-bound) yields a *margin bound*:
 with probability at least $1-\delta$, simultaneously for every $\mathbf w$
-with $\|\mathbf w\|\le B$,
+with $\\|\mathbf w\\|\le B$,
 
 $$
 P\bigl(y\langle\mathbf w,\mathbf x\rangle\le0\bigr)
@@ -650,7 +650,7 @@ than measuring it on a specific dataset). The complexity term is $0.089$ and
 the confidence term is $0.005$, totaling $0.095$. Thus, with $B=10\gamma/r$
 fixed in advance, any linear classifier in the class that separates its
 training set with margin $\gamma$ is guaranteed, with 95% confidence, to
-have a true error rate below $9.5\%$. By contrast, forcing a linear model to
+have a true error rate below $9.5\\%$. By contrast, forcing a linear model to
 fit random labels with margin $\gamma$ drives $Br/\gamma$ upward: past
 $Br/\gamma\approx10.6$ the two penalty terms exceed $0.1$, and near
 $Br/\gamma\approx110$ the complexity term alone reaches $1$, rendering the
@@ -722,7 +722,7 @@ print(f'r = {r:.1f}, B r / sqrt(n) with B = largest ||w||: '
 
 Each fit has a weight norm near $1$, and the rows of $\boldsymbol\Phi$ have
 average length near $\sqrt p=10$, placing a typical fit at
-$\|\mathbf w\|r/\sqrt n\approx1.4$. Across 2,000 sign patterns, the largest
+$\\|\mathbf w\\|r/\sqrt n\approx1.4$. Across 2,000 sign patterns, the largest
 weight norm falls between $1.3$ and $1.8$ and the longest row between $11$
 and $12.5$, so the ball enclosing all 2,000 fits has $Br/\sqrt n$ between
 $2$ and $3$. Interpolating pure noise therefore requires a norm only 1.5 to
@@ -788,11 +788,11 @@ The singular value decomposition illuminates all three regimes: below, at,
 and above the threshold. Suppose $\boldsymbol\Phi$ has full rank
 $q=\min(n,p)$ and singular value decomposition
 $\boldsymbol\Phi=\sum_{i=1}^q\sigma_i\mathbf u_i\mathbf v_i^\top$, with
-$\sigma_1\ge\cdots\ge\sigma_q>0$. Then the pseudoinverse solution is
+$\sigma_1\ge\cdots\ge\sigma_q\gt 0$. Then the pseudoinverse solution is
 
 $$
 \mathbf w=\boldsymbol\Phi^+\mathbf y=\sum_{i=1}^{q}
- \frac{\langle\mathbf u_i,\mathbf y\rangle}{\sigma_i}\,\mathbf v_i .
+ \frac{\langle\mathbf u_i,\mathbf y\rangle}{\sigma_i}\\,\mathbf v_i .
 $$
 
 <p align="right">(36.10.8)</p>
@@ -806,7 +806,7 @@ of $\mathbf y$ falls along $\mathbf u_q$ enters $\mathbf w$ magnified by
 $1/\sigma_{\min}$, and this amplification hits both label noise and the
 part of the true target that the features approximate poorly.
 
-When $p<n$, the fitted predictions $\boldsymbol\Phi\mathbf w$ simply project
+When $p\lt n$, the fitted predictions $\boldsymbol\Phi\mathbf w$ simply project
 $\mathbf y$ onto the $p$-dimensional span of the $\mathbf u_i$, leaving the
 remainder as training residual. At $p=n$, however, those $n$ directions
 span all of $\mathbb{R}^n$: the fit becomes exact, and no residual is left
@@ -830,12 +830,12 @@ at $p=2$ to nearly $2$ at $p=15$.
 
 Our linear-class bound suggests a natural quantity to monitor along the
 sweep: the *capacity product*
-$\|\mathbf w\|\cdot\max_i\|\boldsymbol\phi(\mathbf x_i)\|/\sqrt n$, which
+$\\|\mathbf w\\|\cdot\max_i\\|\boldsymbol\phi(\mathbf x_i)\\|/\sqrt n$, which
 corresponds to $Br/\sqrt n$ for the smallest ball containing the fitted
 weights. We borrow it purely as a diagnostic, not as a formal bound, because
 this sweep uses squared loss on unbounded regression targets rather than a
 bounded classification loss. Past the threshold, the feature radius grows
-like $\sqrt p$ while $\|\mathbf w\|$ shrinks, so the product's net behavior
+like $\sqrt p$ while $\\|\mathbf w\\|$ shrinks, so the product's net behavior
 is not obvious in advance.
 
 #### A Double-Descent Sweep <a id="subsec_mdl-double-descent-example" name="subsec_mdl-double-descent-example"></a>
@@ -843,12 +843,12 @@ is not obvious in advance.
 Let us watch these quantities move together on a concrete problem. We draw
 $n=40$ training points from a linear teacher
 $y=\langle\boldsymbol\beta,\mathbf x\rangle$ in $d=15$ dimensions, with
-$\|\boldsymbol\beta\|=1$ and Gaussian label noise of standard deviation
+$\\|\boldsymbol\beta\\|=1$ and Gaussian label noise of standard deviation
 $0.1$. We construct nested ReLU random features and fit the linear head via
 `pinv`, giving least squares below $p=40$ and the minimum-norm interpolant
 above it. We sweep $p$ from $2$ to $400$, including $p=39$, $40$, and $41$
 so the threshold peak is sharply resolved. At each $p$, we log the test
-MSE, training MSE, $\|\mathbf w\|$, $\sigma_{\min}$, and the capacity
+MSE, training MSE, $\\|\mathbf w\\|$, $\sigma_{\min}$, and the capacity
 product, along with the two components of test error analyzed in
 [Benign Overfitting](#subsec_mdl-benign-overfitting): the *clean part* (the test error
 of fitting noise-free labels) and the *noise part* (the additional test
@@ -945,7 +945,7 @@ plummets from a few times $10^{-3}$ at $p=38$ to roughly $10^{-28}$, exact
 interpolation up to floating-point precision. Simultaneously, the smallest
 singular value drops to around $0.01$–$0.04$, several times smaller than at
 $p=38$ or $p=42$. Because [Eq. 36.10.8](#eq_mdl-svd-interpolant) divides by
-$\sigma_{\min}$, the solution explodes: $\|\mathbf w\|$ jumps to between
+$\sigma_{\min}$, the solution explodes: $\\|\mathbf w\\|$ jumps to between
 $10$ and $30$, and test MSE spikes to between $10$ and $70$, one to two
 orders of magnitude above the U-curve minimum. Those ranges are wide because
 the peak is heavy-tailed, just as for a square Gaussian matrix where
@@ -954,7 +954,7 @@ fluctuates noticeably from run to run.
 
 *Beyond the threshold*, everything that spiked comes back down. The smallest
 singular value recovers to roughly $2.8$ at $p=400$. As the padding argument
-guarantees, $\|\mathbf w\|$ declines monotonically in every trial (not just
+guarantees, $\\|\mathbf w\\|$ declines monotonically in every trial (not just
 in the medians), reaching roughly $0.4$. Test MSE follows it downward, to
 about $0.2$ at $p=80$ and $0.04$–$0.07$ at $p=400$. Meanwhile, one column
 goes completely silent: training error sits at zero (up to floating point)
@@ -1010,8 +1010,8 @@ $n_{\mathrm{te}}$ test points:
 $$
 \begin{aligned}
 \mathbb{E}_{\boldsymbol\xi}\bigl[\textrm{test error}\bigr]
- &= \underbrace{\frac{1}{n_{\mathrm{te}}}\bigl\|\boldsymbol\Phi_{\mathrm{te}}\boldsymbol\Phi^+\mathbf y_0-\mathbf y_{\mathrm{te}}\bigr\|^2}_{\textrm{clean part}} \\
- &\quad + \underbrace{\frac{\sigma_\xi^2}{n_{\mathrm{te}}}\bigl\|\boldsymbol\Phi_{\mathrm{te}}\boldsymbol\Phi^+\bigr\|_F^2}_{\textrm{noise part}} .
+ &= \underbrace{\frac{1}{n_{\mathrm{te}}}\bigl\\|\boldsymbol\Phi_{\mathrm{te}}\boldsymbol\Phi^+\mathbf y_0-\mathbf y_{\mathrm{te}}\bigr\\|^2}_{\textrm{clean part}} \\
+ &\quad + \underbrace{\frac{\sigma_\xi^2}{n_{\mathrm{te}}}\bigl\\|\boldsymbol\Phi_{\mathrm{te}}\boldsymbol\Phi^+\bigr\\|_F^2}_{\textrm{noise part}} .
 \end{aligned}
 $$
 
@@ -1030,14 +1030,14 @@ the spike at $p=40$, become nearly harmless at $p=400$? By
 enters the weights scaled by $1/\sigma_i$ along $\mathbf v_i$, and shifts a
 test prediction in proportion to the test feature's component along
 $\mathbf v_i$. Using
-$\|\boldsymbol\Phi_{\mathrm{te}}\boldsymbol\Phi^+\|_F^2=\sum_i\|\boldsymbol\Phi_{\mathrm{te}}\mathbf v_i\|^2/\sigma_i^2$
-together with $\sigma_i^2=\|\boldsymbol\Phi\mathbf v_i\|^2$, the noise part
+$\\|\boldsymbol\Phi_{\mathrm{te}}\boldsymbol\Phi^+\\|_F^2=\sum_i\\|\boldsymbol\Phi_{\mathrm{te}}\mathbf v_i\\|^2/\sigma_i^2$
+together with $\sigma_i^2=\\|\boldsymbol\Phi\mathbf v_i\\|^2$, the noise part
 for $p\ge n$ takes the illuminating form
 
 $$
 \sigma_\xi^2\cdot\frac1n\sum_{i=1}^{n}
- \frac{\|\boldsymbol\Phi_{\mathrm{te}}\mathbf v_i\|^2/n_{\mathrm{te}}}
-      {\|\boldsymbol\Phi\mathbf v_i\|^2/n} ,
+ \frac{\\|\boldsymbol\Phi_{\mathrm{te}}\mathbf v_i\\|^2/n_{\mathrm{te}}}
+      {\\|\boldsymbol\Phi\mathbf v_i\\|^2/n} ,
 $$
 
 the noise variance multiplied by the average ratio of mean-squared test
@@ -1080,7 +1080,7 @@ $\log|\mathcal F|/(2t^2)$ additional examples at tolerance $t$. For
 infinite classes, symmetrization with a ghost sample reduces the worst-case
 gap to correlation with random signs, adding twice the Rademacher
 complexity of the loss class to the empirical risk. For norm-bounded linear
-models ($\|\mathbf w\|_2\le B$, $\|\mathbf x_i\|_2\le r$), this complexity
+models ($\\|\mathbf w\\|_2\le B$, $\\|\mathbf x_i\\|_2\le r$), this complexity
 is at most $Br/\sqrt n$, independent of dimension. Uniform convergence
 reaches its boundary on classes flexible enough to interpolate arbitrary
 sign patterns, such as deep networks that fit random labels, where the bound
@@ -1123,29 +1123,29 @@ the learned solution rather than of the whole function class.
        $\lambda$, but not necessarily independent. Show that
        $\mathbb{E}[\max_j Z_j]\le\sigma\sqrt{2\log N}$ by bounding
        $e^{\lambda \mathbb{E}[\max_j Z_j]}$ by $\sum_j \mathbb{E}[e^{\lambda Z_j}]$ and
-       optimizing over $\lambda>0$. Deduce Massart's lemma,
+       optimizing over $\lambda\gt 0$. Deduce Massart's lemma,
        $\widehat{\mathfrak R}_S(\mathcal F)\le\sqrt{2\log|\mathcal F|/n}$,
        for a finite class with values in $[-1,1]$.
-    1. Let $\mathcal F=\{\mathbf x\mapsto\langle\mathbf w,\mathbf x\rangle:
-       \|\mathbf w\|_1\le B\}$ and $\|\mathbf x_i\|_\infty\le r$ for all $i$.
+    1. Let $\mathcal F=\\{\mathbf x\mapsto\langle\mathbf w,\mathbf x\rangle:
+       \\|\mathbf w\\|_1\le B\\}$ and $\\|\mathbf x_i\\|_\infty\le r$ for all $i$.
        Follow the proof of [Eq. 36.10.5](#eq_mdl-linear-rademacher), with the
-       duality $\sup_{\|\mathbf w\|_1\le B}\langle\mathbf w,\mathbf
-       v\rangle=B\|\mathbf v\|_\infty$ in place of Cauchy--Schwarz, and show
+       duality $\sup_{\\|\mathbf w\\|_1\le B}\langle\mathbf w,\mathbf
+       v\rangle=B\\|\mathbf v\\|_\infty$ in place of Cauchy--Schwarz, and show
        that $\widehat{\mathfrak R}_S(\mathcal F)\le Br\sqrt{2\log(2d)/n}$.
        Why does the dimension $d$ now enter, and why only logarithmically?
-    1. Let the inputs lie in $\{-1,+1\}^d$ and let the target weight vector
+    1. Let the inputs lie in $\\{-1,+1\\}^d$ and let the target weight vector
        have $k$ nonzero entries, each equal to $\pm1$. Compare the bound
        of (b) with [Eq. 36.10.5](#eq_mdl-linear-rademacher), each with the smallest
        radius $B$ that contains the target. For which $k$ is the $\ell_1$
        bound smaller when $d=10^4$?
 
-1. <a id="ex_mdl-concentration-generalization-margin-bound" name="ex_mdl-concentration-generalization-margin-bound"></a>**Margin bound.** ● Let $\mathcal F=\{\mathbf x\mapsto\langle\mathbf
-   w,\mathbf x\rangle:\|\mathbf w\|_2\le B\}$ with $\|\mathbf x\|_2\le r$,
-   let the labels be $y\in\{-1,+1\}$, and let the ramp loss
-   $\phi_\gamma(u)=\min\{1,\max\{0,1-u/\gamma\}\}$ with a fixed $\gamma>0$
+1. <a id="ex_mdl-concentration-generalization-margin-bound" name="ex_mdl-concentration-generalization-margin-bound"></a>**Margin bound.** ● Let $\mathcal F=\\{\mathbf x\mapsto\langle\mathbf
+   w,\mathbf x\rangle:\\|\mathbf w\\|_2\le B\\}$ with $\\|\mathbf x\\|_2\le r$,
+   let the labels be $y\in\\{-1,+1\\}$, and let the ramp loss
+   $\phi_\gamma(u)=\min\\{1,\max\\{0,1-u/\gamma\\}\\}$ with a fixed $\gamma\gt 0$
    act on the margin $u=yf(\mathbf x)$.
     1. Show that $\phi_\gamma(yf(\mathbf x))$ is at least the 0-1 loss
-       $\mathbf 1\{yf(\mathbf x)\le 0\}$ and that $\phi_\gamma$ is
+       $\mathbf 1\\{yf(\mathbf x)\le 0\\}$ and that $\phi_\gamma$ is
        $(1/\gamma)$-Lipschitz. Show that multiplying each prediction
        $f(\mathbf x_i)$ by a fixed label $y_i$ leaves
        $\widehat{\mathfrak R}_S(\mathcal F)$ unchanged.
@@ -1160,44 +1160,44 @@ the learned solution rather than of the whole function class.
        Apply the bound with radius $B_j=2^j$ and confidence
        $\delta_j=\delta/(j(j+1))$ for every $j\ge1$, and take a union bound
        over $j$. State the bound that holds for a weight vector with
-       $\|\mathbf w\|>1$ chosen after seeing the data. Show that the freedom
+       $\\|\mathbf w\\|\gt 1$ chosen after seeing the data. Show that the freedom
        to choose the radius costs at most a factor $2$ in the complexity term
-       and an additional term of order $\sqrt{\log\log\|\mathbf w\|/n}$.
+       and an additional term of order $\sqrt{\log\log\\|\mathbf w\\|/n}$.
 
 1. <a id="ex_mdl-concentration-generalization-fitting-random-signs" name="ex_mdl-concentration-generalization-fitting-random-signs"></a>[code] **Fitting random signs.** ● The second cell of
    [Rademacher Complexity in Numbers](#subsec_mdl-coin-flips-code) fits $2{,}000$ sign vectors
-   $\boldsymbol\varepsilon\in\{-1,+1\}^n$ with
+   $\boldsymbol\varepsilon\in\\{-1,+1\\}^n$ with
    $\mathbf w=\boldsymbol\Phi^+\boldsymbol\varepsilon$ on $p=2n$ standard
    Gaussian features and measures the norms of the fits.
-    1. Let $p<n$ and let $\boldsymbol\Phi$ have full column rank. Show that
+    1. Let $p\lt n$ and let $\boldsymbol\Phi$ have full column rank. Show that
        the correlation $\frac1n\sum_i\varepsilon_i(\boldsymbol\Phi\mathbf w)_i$
        has expectation $p/n$ over the signs. The matrix
        $\boldsymbol\Phi\boldsymbol\Phi^+$ is a projection.
-    1. Let $p>n$, let $r$ be the largest row norm of $\boldsymbol\Phi$, and
-       let $B$ be large enough that the class $\{\|\mathbf w\|\le B\}$
+    1. Let $p\gt n$, let $r$ be the largest row norm of $\boldsymbol\Phi$, and
+       let $B$ be large enough that the class $\\{\\|\mathbf w\\|\le B\\}$
        contains an interpolant of every sign vector. Explain why
        $Br/\sqrt n$ cannot then be smaller than $1$. For a standard Gaussian
-       $\boldsymbol\Phi$ with $p>n+1$,
+       $\boldsymbol\Phi$ with $p\gt n+1$,
        $\mathbb{E}[(\boldsymbol\Phi\boldsymbol\Phi^\top)^{-1}]=\mathbf I_n/(p-n-1)$.
-       Use this identity to predict the typical $\|\mathbf w\|$, and the
-       typical value of $\|\mathbf w\|$ times a typical row norm of
+       Use this identity to predict the typical $\\|\mathbf w\\|$, and the
+       typical value of $\\|\mathbf w\\|$ times a typical row norm of
        $\boldsymbol\Phi$ divided by $\sqrt n$, as functions of $p$ and
        $n$.
-    1. Rerun the cell with $n=50$ for $p\in\{10,25,45,55,100,400,1000\}$
-       (for $p<n$ print the correlation instead of the norm) and compare
+    1. Rerun the cell with $n=50$ for $p\in\\{10,25,45,55,100,400,1000\\}$
+       (for $p\lt n$ print the correlation instead of the norm) and compare
        with (a) and (b). What happens to the capacity value of (b) as
        $p\to\infty$, and why does the version with the largest row norm stay
        above $1$?
 
 1. <a id="ex_mdl-concentration-generalization-leaderboard-attack" name="ex_mdl-concentration-generalization-leaderboard-attack"></a>[code] **Leaderboard attack.** ●● A leaderboard reports the 0-1 loss of
    each submitted label vector on a holdout set of $n=4{,}000$ examples with
-   labels $\mathbf y\in\{0,1\}^n$. The *boosting attack* of
+   labels $\mathbf y\in\\{0,1\\}^n$. The *boosting attack* of
    Blum & Hardt (2015) uses no knowledge of the task: submit $k$
    uniformly random label vectors, keep those with reported loss at most
    $\tfrac12$, and submit their coordinatewise majority vote. On fresh data,
    the majority vote has loss $\tfrac12$.
     1. Implement the attack for uniformly random $\mathbf y$ and
-       $k\in\{10,30,100,300,1000,3000\}$, and record the reported loss of
+       $k\in\\{10,30,100,300,1000,3000\\}$, and record the reported loss of
        the majority vote. Compare its distance from $\tfrac12$ with the
        deviation that [Eq. 36.10.1](#eq_mdl-finite-class) allows for a
        pre-registered pool of $k+1$ models at $\delta=0.05$. From which $k$
@@ -1215,7 +1215,7 @@ the learned solution rather than of the whole function class.
        than a step $\eta$, rounds it to a multiple of $\eta$, and otherwise
        repeats the previous score. Against the Ladder, the attacker can only
        keep the vectors that lowered the released score. Implement both for
-       $\eta\in\{0.005,0.01\}$ and $k\in\{100,1000,3000\}$. How far below
+       $\eta\in\\{0.005,0.01\\}$ and $k\in\\{100,1000,3000\\}$. How far below
        $\tfrac12$ does the majority vote now get, and how does this compare
        with the deviation of (a)?
 
@@ -1227,11 +1227,11 @@ the learned solution rather than of the whole function class.
     1. At $p=n$, decompose $\mathbf w$ along [Eq. 36.10.8](#eq_mdl-svd-interpolant).
        Report, as a median over trials, the coefficient
        $|\langle\mathbf u_n,\mathbf y\rangle|/\sigma_{\min}$ of the smallest
-       singular direction next to $\|\mathbf w\|$. Which share of the norm
+       singular direction next to $\\|\mathbf w\\|$. Which share of the norm
        does this one direction carry?
     1. Rerun the sweep with `noise = 0`. Then replace the teacher by a target
        $y=\langle\mathbf c,\boldsymbol\phi_{1:10}(\mathbf x)\rangle$ that is an
-       exact combination of the first ten features, with $\|\mathbf c\|=1$
+       exact combination of the first ten features, with $\\|\mathbf c\\|=1$
        and no noise. Describe the two curves. In each case, what does
        $\sigma_{\min}$ divide? Why does the minimum-norm interpolant become
        *worse* as features are added when the target uses only ten of them?
@@ -1246,46 +1246,46 @@ the learned solution rather than of the whole function class.
    $\mathbf x\sim\mathcal N(\mathbf 0,\boldsymbol\Sigma)$ with
    $\boldsymbol\Sigma=\mathrm{diag}(\lambda_1,\ldots,\lambda_p)$ and
    $\lambda_1\ge\lambda_2\ge\cdots$, let
-   $y=\langle\boldsymbol\theta^*,\mathbf x\rangle+\xi$ with
-   $\xi\sim\mathcal N(0,\sigma^2)$, stack $n<p$ training inputs into
+   $y=\langle\boldsymbol\theta^\ast,\mathbf x\rangle+\xi$ with
+   $\xi\sim\mathcal N(0,\sigma^2)$, stack $n\lt p$ training inputs into
    $\mathbf X\in\mathbb R^{n\times p}$, and let
    $\hat{\boldsymbol\theta}=\mathbf X^+\mathbf y$. The excess risk is
-   $(\hat{\boldsymbol\theta}-\boldsymbol\theta^*)^\top\boldsymbol\Sigma
-   (\hat{\boldsymbol\theta}-\boldsymbol\theta^*)$.
+   $(\hat{\boldsymbol\theta}-\boldsymbol\theta^\ast)^\top\boldsymbol\Sigma
+   (\hat{\boldsymbol\theta}-\boldsymbol\theta^\ast)$.
     1. Show that its expectation over the noise is the sum of a bias term
-       $\boldsymbol\theta^{*\top}(\mathbf I-\mathbf P)\boldsymbol\Sigma
-       (\mathbf I-\mathbf P)\boldsymbol\theta^*$, where
+       $\boldsymbol\theta^{\ast\top}(\mathbf I-\mathbf P)\boldsymbol\Sigma
+       (\mathbf I-\mathbf P)\boldsymbol\theta^\ast$, where
        $\mathbf P=\mathbf X^+\mathbf X$, and a variance term
        $\sigma^2\mathrm{tr}\bigl((\mathbf X^+)^\top\boldsymbol\Sigma
        \mathbf X^+\bigr)$. Implement both terms; no test set is needed.
     1. The paper's effective ranks are
-       $\rho_k=\sum_{i>k}\lambda_i/\lambda_{k+1}$ and
-       $\varrho_k=\bigl(\sum_{i>k}\lambda_i\bigr)^2/\sum_{i>k}\lambda_i^2$. With
-       $k^*$ the smallest $k$ such that $\rho_k\ge bn$, the variance term is of
-       order $\sigma^2(k^*/n+n/\varrho_{k^*})$ up to constants; take $b=1$. Use
+       $\rho_k=\sum_{i\gt k}\lambda_i/\lambda_{k+1}$ and
+       $\varrho_k=\bigl(\sum_{i\gt k}\lambda_i\bigr)^2/\sum_{i\gt k}\lambda_i^2$. With
+       $k^\ast$ the smallest $k$ such that $\rho_k\ge bn$, the variance term is of
+       order $\sigma^2(k^\ast/n+n/\varrho_{k^\ast})$ up to constants; take $b=1$. Use
        $n=100$, $\sigma=1$, five strong directions with $\lambda_i=1$ that
-       contain a unit-norm $\boldsymbol\theta^*$, and $q$ weak directions
-       with $\lambda_i=1/q$ each, for $q\in\{100,300,10^3,3\cdot10^3,10^4\}$.
-       Compare the measured variance with $\sigma^2(k^*/n+n/\varrho_{k^*})$. What
+       contain a unit-norm $\boldsymbol\theta^\ast$, and $q$ weak directions
+       with $\lambda_i=1/q$ each, for $q\in\\{100,300,10^3,3\cdot10^3,10^4\\}$.
+       Compare the measured variance with $\sigma^2(k^\ast/n+n/\varrho_{k^\ast})$. What
        happens at $q=100$, and why?
     1. Repeat with power-law spectra $\lambda_i=i^{-\alpha}$ truncated at
-       $p=40n$, for $\alpha\in\{0.5,1,2\}$, $\boldsymbol\theta^*=\mathbf e_1$,
-       and $n\in\{50,100,200,400\}$. For which spectra does the excess risk
+       $p=40n$, for $\alpha\in\\{0.5,1,2\\}$, $\boldsymbol\theta^\ast=\mathbf e_1$,
+       and $n\in\\{50,100,200,400\\}$. For which spectra does the excess risk
        decrease with $n$? For the others, does the bias or the variance
-       fail, and how do $\rho_0/n$, $k^*/n$, and $n/\varrho_{k^*}$ show it?
+       fail, and how do $\rho_0/n$, $k^\ast/n$, and $n/\varrho_{k^\ast}$ show it?
 
 1. <a id="ex_mdl-generalization-bounds-two-layer-norm-bound" name="ex_mdl-generalization-bounds-two-layer-norm-bound"></a>**Norms, not widths: a two-layer network.** ●● Let
-   $\mathcal F_1=\{\mathbf x\mapsto\mathrm{ReLU}(\langle\mathbf v,\mathbf x\rangle):\|\mathbf v\|_2\le B_2\}$
+   $\mathcal F_1=\\{\mathbf x\mapsto\mathrm{ReLU}(\langle\mathbf v,\mathbf x\rangle):\\|\mathbf v\\|_2\le B_2\\}$
    and
-   $\mathcal F_2=\{\mathbf x\mapsto\sum_{j=1}^hw_j\,\mathrm{ReLU}(\langle\mathbf v_j,\mathbf x\rangle):\|\mathbf w\|_1\le B_1,\ \|\mathbf v_j\|_2\le B_2\}$,
-   on points with $\|\mathbf x_i\|\le r$.
+   $\mathcal F_2=\\{\mathbf x\mapsto\sum_{j=1}^hw_j\\,\mathrm{ReLU}(\langle\mathbf v_j,\mathbf x\rangle):\\|\mathbf w\\|_1\le B_1,\ \\|\mathbf v_j\\|_2\le B_2\\}$,
+   on points with $\\|\mathbf x_i\\|\le r$.
     1. Show that $\widehat{\mathfrak R}_S(\mathcal F_1)\le B_2r/\sqrt n$.
     1. Show that $\mathcal F_2$ is contained in $B_1$ times the convex hull of
        $\mathcal F_1\cup(-\mathcal F_1)$, and that taking the convex hull of a
        class does not change its empirical Rademacher complexity. Hint:
-       $\sum_jw_jf_j=\|\mathbf w\|_1\sum_j\frac{|w_j|}{\|\mathbf w\|_1}(\pm f_j)$.
+       $\sum_jw_jf_j=\\|\mathbf w\\|_1\sum_j\frac{|w_j|}{\\|\mathbf w\\|_1}(\pm f_j)$.
     1. Using $0\in\mathcal F_1$, show that
-       $\mathbb{E}_{\boldsymbol\varepsilon}\sup_{f\in\mathcal F_1}|\sum_i\varepsilon_if(\mathbf x_i)|\le2n\,\widehat{\mathfrak R}_S(\mathcal F_1)$,
+       $\mathbb{E}_{\boldsymbol\varepsilon}\sup_{f\in\mathcal F_1}|\sum_i\varepsilon_if(\mathbf x_i)|\le2n\\,\widehat{\mathfrak R}_S(\mathcal F_1)$,
        and conclude that $\widehat{\mathfrak R}_S(\mathcal F_2)\le2B_1B_2r/\sqrt n$.
     1. The width $h$ does not appear in the bound. What does the bound say
        about weight decay on both layers? Why does it not explain the
@@ -1366,12 +1366,12 @@ classifier its name.
 
 #### The Generative Route <a id="the-generative-route" name="the-generative-route"></a>
 
-A classifier assigns a label $y\in\{1,\ldots,K\}$ to an input $\mathbf x$.
+A classifier assigns a label $y\in\\{1,\ldots,K\\}$ to an input $\mathbf x$.
 If we knew the true posterior $p(y\mid\mathbf x)$ (the probability of each
 label given the input), then the decision rule that is right most often
 simply picks the most probable label,
 
-$$\hat y=\mathop{\mathrm{argmax}}_y\,p(y\mid\mathbf x).$$
+$$\hat y=\mathop{\mathrm{argmax}}_y\\,p(y\mid\mathbf x).$$
 
 For Fashion-MNIST, $K=10$. If each of the 784 pixels is recorded as inked or
 blank, then $\mathbf x$ is one of $2^{784}$ binary patterns. Because
@@ -1380,15 +1380,15 @@ lookup table of $p(y\mid\mathbf x)$ would need a row for every pattern, and
 60,000 training images leave virtually all of them empty.
 
 Bayes' rule ([Section 36.2](33_chapter_mdl-probability-statistics-02-joint-distributions-and-transformations.md#sec_mdl-joint-distributions)) rewrites the posterior as
-$p(y\mid\mathbf x)=p(\mathbf x\mid y)\,p(y)/p(\mathbf x)$. Since the
+$p(y\mid\mathbf x)=p(\mathbf x\mid y)\\,p(y)/p(\mathbf x)$. Since the
 denominator $p(\mathbf x)$ does not depend on $y$, it cannot change which
 class achieves the maximum:
 
-$$\hat y=\mathop{\mathrm{argmax}}_y\,p(\mathbf x\mid y)\,p(y).$$
+$$\hat y=\mathop{\mathrm{argmax}}_y\\,p(\mathbf x\mid y)\\,p(y).$$
 
 For each class, the classifier multiplies how probable the image is under
 that class by how common the class is overall. We call this product
-$p(\mathbf x\mid y)\,p(y)$ the *Bayes numerator*. Dividing the $K$
+$p(\mathbf x\mid y)\\,p(y)$ the *Bayes numerator*. Dividing the $K$
 numerators by their sum restores $p(\mathbf x)$ and recovers the full
 posterior.
 
@@ -1404,7 +1404,7 @@ problem: $p(\mathbf x\mid y)$ is still a distribution over $2^{784}$
 patterns. That objection is right, and the chain rule of probability pinpoints
 where the combinatorial explosion lives. Expanding one feature at a time,
 
-$$p(\mathbf x\mid y)=p(x_1\mid y)\,p(x_2\mid x_1,y)\cdots p(x_d\mid x_1,\ldots,x_{d-1},y).$$
+$$p(\mathbf x\mid y)=p(x_1\mid y)\\,p(x_2\mid x_1,y)\cdots p(x_d\mid x_1,\ldots,x_{d-1},y).$$
 
 Each factor conditions on the entire history of earlier features, so the
 final factor alone requires a table over $2^{d-1}$ histories. The next
@@ -1456,7 +1456,7 @@ conditional dependencies among features adds edges between them (right).
 Substituting the factorization [Eq. 36.11.1](#eq_mdl-naive_assumption) into Bayes'
 rule yields the *naive Bayes rule* (Maron, 1961):
 
-$$\hat{y} = \mathop{\mathrm{argmax}}_y \; p(y) \prod_{i=1}^d p(x_i\mid y).$$
+$$\hat{y} = \mathop{\mathrm{argmax}}_y \\; p(y) \prod_{i=1}^d p(x_i\mid y).$$
 
 <p align="right">(36.11.2)</p>
 
@@ -1559,7 +1559,7 @@ estimated probability is ever $0$ or $1$.
 
 Laplace smoothing also has a clean Bayesian interpretation. Under a uniform
 prior on $\theta$, observing $n_{iy}$ successes in $n_y$ trials yields the
-posterior $\mathrm{Beta}(n_{iy}+1,\,n_y-n_{iy}+1)$, whose mean is precisely
+posterior $\mathrm{Beta}(n_{iy}+1,\\,n_y-n_{iy}+1)$, whose mean is precisely
 $(n_{iy}+1)/(n_y+2)$ ([Section 36.4](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#sec_mdl-exponential-family)); Laplace called
 this the rule of succession.
 
@@ -1591,7 +1591,7 @@ increasing, it leaves the winning class unchanged
 in general). Defining the *class score* $s_y(\mathbf x)$ as the logarithm of
 the Bayes numerator, the decision rule becomes
 
-$$\hat{y} = \mathop{\mathrm{argmax}}_y \; s_y(\mathbf x),\qquad s_y(\mathbf x)=\log p(y) + \sum_{i=1}^d \log p(x_i\mid y).$$
+$$\hat{y} = \mathop{\mathrm{argmax}}_y \\; s_y(\mathbf x),\qquad s_y(\mathbf x)=\log p(y) + \sum_{i=1}^d \log p(x_i\mid y).$$
 
 <p align="right">(36.11.3)</p>
 
@@ -1819,7 +1819,7 @@ for name, Z in (('data', X[Y == 2]), ('model', samples[:, 2])):
 ```
 
 Each pixel is inked in roughly 55% of the pullovers. Under independence,
-both should be inked together in $0.55\times0.55\approx30\%$ of them. In the
+both should be inked together in $0.55\times0.55\approx30\\%$ of them. In the
 actual data, both are inked in 54% of pullovers—nearly as often as either
 pixel alone. A pullover's hem either reaches row 26 or stops short of it, so
 these two neighboring pixels act almost like a single feature recorded
@@ -1938,7 +1938,7 @@ print(f'binomial half-width 1.96 se = {1.96 * np.sqrt(p * (1 - p) / n):.4f}')
 
 The bootstrap interval runs from about 0.70 to 0.715, matching the binomial
 half-width of $0.009$. We should therefore report the accuracy as
-$71\%\pm0.9$ points; the digits after the decimal point in "70.59%" are
+$71\\%\pm0.9$ points; the digits after the decimal point in "70.59%" are
 sampling noise. Note that when comparing two classifiers on the exact same
 test set, their errors are correlated, so a paired analysis of per-image
 differences is much sharper than comparing two separate confidence intervals
@@ -2208,7 +2208,7 @@ pseudo-count, so training reduces to counting. Because the log of the naive
 Bayes numerator is affine in binary features, Bernoulli naive Bayes is a
 linear classifier in the exact same model family as softmax regression.
 
-On Fashion-MNIST, this counted classifier reaches about $71\%\pm0.9$
+On Fashion-MNIST, this counted classifier reaches about $71\\%\pm0.9$
 percentage points, twelve points below softmax regression fitted directly on
 the same binary pixels. It reports an average confidence of 99%, because
 correlated pixels are treated as independent evidence and duplicated
@@ -2228,9 +2228,9 @@ in practice.
     1. Show that no choice of Bernoulli naive Bayes parameters classifies all
        four points correctly, using the affine form
        [Eq. 36.11.4](#eq_mdl-naive_bayes_affine) of the scores. Why can degenerate parameters
-       $\theta_{iy}\in\{0,1\}$ not help? (Each class must give positive
+       $\theta_{iy}\in\\{0,1\\}$ not help? (Each class must give positive
        probability to its own two points.)
-    1. Replace the two factors $p(x_1\mid y)\,p(x_2\mid y)$ by a joint table
+    1. Replace the two factors $p(x_1\mid y)\\,p(x_2\mid y)$ by a joint table
        $p(x_1,x_2\mid y)$. In the language of Bayesian networks
        (Koller & Friedman, 2009), this adds the edge between $x_1$ and
        $x_2$ that the right panel of [Figure: Conditional-independence structures](#fig_mdl-naive-independence)
@@ -2245,7 +2245,7 @@ in practice.
        [Eq. 36.11.1](#eq_mdl-naive_assumption)?
 
 1. <a id="ex_mdl-naive-bayes-discussion-after-eqref-eq" name="ex_mdl-naive-bayes-discussion-after-eqref-eq"></a>**Naive Bayes as logistic regression.** Consider two classes
-   $y\in\{0,1\}$ with the prior $\pi_1=p(y=1)$ and the Bernoulli parameters
+   $y\in\\{0,1\\}$ with the prior $\pi_1=p(y=1)$ and the Bernoulli parameters
    $\theta_{iy}=p(x_i=1\mid y)$.
     1. Show that the naive Bayes posterior is
        $p(y=1\mid\mathbf x)=\mathrm{sigmoid}(\mathbf w^\top\mathbf x+b)$
@@ -2279,14 +2279,14 @@ in practice.
     1. Two classes in two dimensions have equal priors and the
        class-conditionals $\mathcal N(\mathbf 0,\boldsymbol\Sigma_+)$ and
        $\mathcal N(\mathbf 0,\boldsymbol\Sigma_-)$ with
-       $\boldsymbol\Sigma_\pm=\left(\begin{smallmatrix}1&\pm\rho\\\pm\rho&1\end{smallmatrix}\right)$
-       for some $0<\rho<1$. Show that the difference of the two class scores
+       $\boldsymbol\Sigma_\pm=\left(\begin{smallmatrix}1&\pm\rho\\\\\\pm\rho&1\end{smallmatrix}\right)$
+       for some $0\lt \rho\lt 1$. Show that the difference of the two class scores
        is $2\rho x_1x_2/(1-\rho^2)$, so that the Bayes classifier assigns
-       class $+$ exactly when $x_1x_2>0$, and that each single score also
+       class $+$ exactly when $x_1x_2\gt 0$, and that each single score also
        depends on $x_1^2+x_2^2$. The two classes have the same marginals, so
        Gaussian naive Bayes is at chance even with unlimited data. Under
        $\mathcal N(\mathbf 0,\boldsymbol\Sigma_+)$,
-       $P(x_1x_2>0)=\frac12+\frac1\pi\arcsin\rho$ (Sheppard's formula). Find
+       $P(x_1x_2\gt 0)=\frac12+\frac1\pi\arcsin\rho$ (Sheppard's formula). Find
        the Bayes error as a function of $\rho$, and evaluate it for
        $\rho=0.1$ and $\rho=0.9$.
 
@@ -2338,7 +2338,7 @@ in practice.
        copies have the same marginal as $x$, so naive Bayes still claims
        $16/17\approx0.94$ when both copies are $1$. Show that the correct
        posterior is $r/(1+r)$ with $r=4(0.8+0.2q)/(0.2+0.8q)$, and evaluate it
-       for $q\in\{1,0.75,0.5,0.25,0\}$. How does the over-count depend on the
+       for $q\in\\{1,0.75,0.5,0.25,0\\}$. How does the over-count depend on the
        correlation of the copies?
     1. Show that dividing every class score by $T=k$ before the softmax
        restores the correct posterior in (a). Why are equal priors needed
@@ -2349,7 +2349,7 @@ in practice.
    $p_T(y)$ differs from the source prior $p_S(y)$, while
    $p(\mathbf x\mid y)$ stays the same.
     1. Show that the posterior under the target prior is
-       $p_T(y\mid\mathbf x)\propto p_S(y\mid\mathbf x)\,p_T(y)/p_S(y)$. Why
+       $p_T(y\mid\mathbf x)\propto p_S(y\mid\mathbf x)\\,p_T(y)/p_S(y)$. Why
        does naive Bayes need no retraining to use it?
     1. Build a test set in which pullovers make up 90% of the images: all
        1,000 test pullovers and 111 images drawn at random from the other
@@ -2430,7 +2430,7 @@ in practice.
        assumed about the $\theta_{iy}$ for the scores to converge at the rate
        of the parameters?
     1. Restrict the data to pullovers and coats. For the total training-set
-       sizes $n\in\{10,20,50,100,200,500,1000,2000,5000\}$ and for all
+       sizes $n\in\\{10,20,50,100,200,500,1000,2000,5000\\}$ and for all
        $12{,}000$ images, draw random training subsets that contain both
        classes, $20$ for each size up to $n=200$ and $5$ for each larger
        size. Fit naive Bayes with Laplace smoothing, and logistic regression
@@ -2504,8 +2504,8 @@ Cauchy draws has the exact same Cauchy distribution, and exercise
 [Averages of heavy tails](33_chapter_mdl-probability-statistics-01-random-variables.md#ex_mdl-random-variables-heavy-tail-averages) shows that averages of
 variables with power-law tails settle down far more slowly than the familiar
 $1/\sqrt{n}$ rate. If they do not approach a Gaussian, what
-do they converge to? When the tail $P(|X| > x)$ decays like $x^{-\alpha}$ with
-$0 < \alpha < 2$, the variance is infinite, and properly centered sums scaled
+do they converge to? When the tail $P(|X| \gt  x)$ decays like $x^{-\alpha}$ with
+$0 \lt  \alpha \lt  2$, the variance is infinite, and properly centered sums scaled
 by $n^{1/\alpha}$ rather than $\sqrt{n}$ converge to an *$\alpha$-stable* law.
 The Cauchy distribution is the symmetric stable law with $\alpha = 1$, while
 the Gaussian sits at the boundary $\alpha = 2$. Gnedenko & Kolmogorov (1954)
@@ -2551,8 +2551,8 @@ The simple percentile bootstrap of [Section 36.5](33_chapter_mdl-probability-sta
 bias or skewness in the resampled estimates, so on small samples or skewed
 statistics its actual coverage can fall noticeably short of its nominal level.
 Two refinements fix most of the gap. The *studentized* bootstrap resamples the
-self-normalized pivot $(\hat\theta^* - \hat\theta)/\widehat{\textrm{se}}^*$
-rather than $\hat\theta^*$ itself, while the *BCa* (bias-corrected and
+self-normalized pivot $(\hat\theta^\ast - \hat\theta)/\widehat{\textrm{se}}^\ast$
+rather than $\hat\theta^\ast$ itself, while the *BCa* (bias-corrected and
 accelerated) interval shifts the percentile cutoffs to account for both bias
 and the way the standard error varies with $\theta$. For one-sided intervals,
 both refinements shrink the coverage error from order $1/\sqrt{n}$ down to
@@ -2585,7 +2585,7 @@ both classification and regression.
 
 The $z$-test of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) assumes that you chose the sample
 size $n$ before looking at a single outcome. If instead you peek at a running
-experiment after every batch and stop the moment $p < 0.05$, a false alarm
+experiment after every batch and stop the moment $p \lt  0.05$, a false alarm
 becomes virtually certain if you watch long enough. Exercise
 [Peeking at a running test](33_chapter_mdl-probability-statistics-05-statistics.md#ex_mdl-statistics-peeking) builds a Gaussian mixture martingale test
 that stays valid no matter how often you check. *Confidence sequences* push
@@ -2693,7 +2693,7 @@ worst function in a hypothesis class fixed before seeing the data. A
 *PAC-Bayes* bound shifts perspective: it evaluates a posterior distribution
 $Q$ over functions chosen *after* observing the data, measured against a prior
 $P$ fixed beforehand. The class complexity term is then replaced by
-$D_{\textrm{KL}}(Q\|P)/n$ under a square root (McAllester, 1999). Even
+$D_{\textrm{KL}}(Q\\|P)/n$ under a square root (McAllester, 1999). Even
 if the full hypothesis class is enormous, a posterior that stays close to the
 prior pays only a small complexity penalty. Building on this idea,
 Dziugaite & Roy (2017) optimized a Gaussian posterior around the weights

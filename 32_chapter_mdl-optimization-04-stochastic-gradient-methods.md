@@ -63,7 +63,7 @@ $\nabla f = \tfrac1n \sum_i \nabla f_i$ is also an average, evaluating it
 touches all $n$ examples. When $n = 10^9$, a single step of gradient descent
 requires a full pass over the dataset, and gradient descent typically needs
 thousands of steps. Even on this chapter's running example,
-$\tfrac12(x_1^2 + 1000\,x_2^2)$, whose curvatures differ by a factor of
+$\tfrac12(x_1^2 + 1000\\,x_2^2)$, whose curvatures differ by a factor of
 $1000$, the optimal fixed step requires about $7{,}000$ iterations to shrink
 the error a million-fold ([Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization)).
 **Stochastic gradient descent** (SGD) avoids this cost by replacing the full
@@ -73,7 +73,7 @@ indices,
 $$
 \hat{\mathbf{g}}_b(\mathbf{x}) = \frac{1}{b} \sum_{i \in \mathcal{B}} \nabla f_i(\mathbf{x}),
 \qquad
-\mathbf{x}_{k+1} = \mathbf{x}_k - \eta_k\, \hat{\mathbf{g}}_b(\mathbf{x}_k).
+\mathbf{x}_{k+1} = \mathbf{x}_k - \eta_k\\, \hat{\mathbf{g}}_b(\mathbf{x}_k).
 $$
 
 <p align="right">(35.4.1)</p>
@@ -84,7 +84,7 @@ Each step now inspects only $b$ examples instead of $n$: a minibatch of
 $b = 256$ out of $10^9$ examples is roughly four million times cheaper than a
 full pass. Throughout this section, $k$ indexes optimizer steps, and the step
 size $\eta_k$ may vary with $k$. For our analysis, we draw a fresh minibatch at
-every step whose $b$ indices are independent and uniform on $\{1, \ldots, n\}$
+every step whose $b$ indices are independent and uniform on $\\{1, \ldots, n\\}$
 (sampling with replacement). Real training loops usually shuffle the dataset
 and sample without replacement, which multiplies the gradient variance derived
 below by $(n-b)/(n-1)$—a factor close to one whenever $b \ll n$
@@ -106,12 +106,12 @@ $$
 $$
 
 *be the covariance of a single uniformly drawn example gradient. If the $b$
-indices of $\mathcal{B}$ are independent and uniform on $\{1, \ldots, n\}$, then*
+indices of $\mathcal{B}$ are independent and uniform on $\\{1, \ldots, n\\}$, then*
 
 $$
 \mathbb{E}\big[\hat{\mathbf{g}}_b(\mathbf{x})\big] = \nabla f(\mathbf{x}),
 \qquad
-\mathbb{E}\big[\|\hat{\mathbf{g}}_b(\mathbf{x}) - \nabla f(\mathbf{x})\|^2\big] = \frac{\mathrm{tr} \boldsymbol{\Sigma}}{b}.
+\mathbb{E}\big[\\|\hat{\mathbf{g}}_b(\mathbf{x}) - \nabla f(\mathbf{x})\\|^2\big] = \frac{\mathrm{tr} \boldsymbol{\Sigma}}{b}.
 $$
 
 <p align="right">(35.4.2)</p>
@@ -137,9 +137,9 @@ must be reweighted by $1/(np_i)$ to keep the estimator unbiased.
 Because the noise power decays like $1/b$, its root-mean-square amplitude
 decays only like $1/\sqrt{b}$: cutting the gradient noise in ten requires a
 hundred times as many examples per step. Meanwhile, the true gradient signal
-has squared norm $\|\nabla f\|^2$ regardless of batch size. Signal and noise
+has squared norm $\\|\nabla f\\|^2$ regardless of batch size. Signal and noise
 have equal power at the batch size
-$b_{\textrm{noise}} = \mathrm{tr}\boldsymbol{\Sigma}/\|\nabla f\|^2$,
+$b_{\textrm{noise}} = \mathrm{tr}\boldsymbol{\Sigma}/\\|\nabla f\\|^2$,
 which the main text calls the *gradient-noise scale* ([Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size));
 exercise [Noise scale and critical batch size](#ex_mdl-gradient-based-optimization-use-eqref-eq-mdl) derives
 its curvature-weighted counterpart.
@@ -147,16 +147,16 @@ its curvature-weighted counterpart.
 To see how large this noise is on concrete data, we set up a small
 logistic-regression problem that we will reuse in the step-size experiment
 below. It has $n = 200$ examples $\mathbf{a}_i \in \mathbb{R}^5$ with standard
-normal features, labels $y_i \in \{-1, +1\}$ generated from a logistic model
+normal features, labels $y_i \in \\{-1, +1\\}$ generated from a logistic model
 with true weights $(1, -2, 1.5, 0, 2)$, and the regularized loss
 
 $$
-f(\mathbf{x}) = \frac{1}{n} \sum_{i=1}^n \log\big(1 + e^{-y_i \mathbf{a}_i^\top \mathbf{x}}\big) + \frac{0.1}{2} \|\mathbf{x}\|^2.
+f(\mathbf{x}) = \frac{1}{n} \sum_{i=1}^n \log\big(1 + e^{-y_i \mathbf{a}_i^\top \mathbf{x}}\big) + \frac{0.1}{2} \\|\mathbf{x}\\|^2.
 $$
 
 The quadratic penalty makes $f$ strongly convex with $\mu \ge 0.1$. The gradient
 of example $i$ is
-$\nabla f_i(\mathbf{x}) = -y_i s_i \mathbf{a}_i + 0.1\,\mathbf{x}$, where
+$\nabla f_i(\mathbf{x}) = -y_i s_i \mathbf{a}_i + 0.1\\,\mathbf{x}$, where
 $s_i = 1/(1 + e^{y_i \mathbf{a}_i^\top \mathbf{x}})$ is the probability that
 the model assigns to the wrong label. The cell below generates the dataset and
 defines the loss together with a vectorized helper returning all $n$
@@ -214,14 +214,14 @@ Does gradient noise average out over many steps, or does it accumulate?
 derived its radius. Here we solve the entire trajectory in closed form, which
 also tells us how many steps it takes to reach that cloud. The simplest case
 already contains the full mechanism: a single coordinate of a quadratic,
-$f(x) = \tfrac12 \lambda x^2$ with curvature $\lambda > 0$ and minimizer $0$.
+$f(x) = \tfrac12 \lambda x^2$ with curvature $\lambda \gt  0$ and minimizer $0$.
 Model the stochastic gradient as the true gradient $\lambda x_k$ plus random
 noise $\xi_k$ with mean zero given $x_k$ and variance $\sigma^2$. Here
 $\sigma^2$ plays the role of a diagonal entry of $\boldsymbol{\Sigma}/b$, so
 every quantity proportional to $\sigma^2$ scales as $1/b$. One SGD step reads
 
 $$
-x_{k+1} = x_k - \eta\,(\lambda x_k + \xi_k) = \rho\, x_k - \eta\, \xi_k,
+x_{k+1} = x_k - \eta\\,(\lambda x_k + \xi_k) = \rho\\, x_k - \eta\\, \xi_k,
 \qquad \rho = 1 - \eta\lambda.
 $$
 
@@ -229,7 +229,7 @@ At each step, the deterministic part pulls the iterate toward the minimizer by
 the factor $\rho$, just as exact gradient descent does, while the stochastic
 part delivers a random kick $-\eta\xi_k$. To track the iterate's size, we
 follow its second moment $e_k = \mathbb{E}[x_k^2]$. Squaring the update and
-taking expectations, the cross term $-2\rho\eta\,\mathbb{E}[x_k \xi_k]$
+taking expectations, the cross term $-2\rho\eta\\,\mathbb{E}[x_k \xi_k]$
 vanishes because $\xi_k$ has mean zero conditioned on $x_k$, leaving
 
 $$
@@ -244,7 +244,7 @@ Subtracting that fixed-point equation from the recursion shows that the
 remainder $e_k - V$ shrinks by $\rho^2$ at every step, giving
 
 $$
-e_k = V + \rho^{2k}\,(e_0 - V)
+e_k = V + \rho^{2k}\\,(e_0 - V)
 $$
 
 <p align="right">(35.4.3)</p>
@@ -255,8 +255,8 @@ with the **noise floor**
 
 $$
 V = \frac{\eta^2 \sigma^2}{1 - \rho^2}
-= \frac{\eta\, \sigma^2}{\lambda\, (2 - \eta\lambda)}
-\;\approx\; \frac{\eta\, \sigma^2}{2\lambda}
+= \frac{\eta\\, \sigma^2}{\lambda\\, (2 - \eta\lambda)}
+\\;\approx\\; \frac{\eta\\, \sigma^2}{2\lambda}
 \qquad (\eta\lambda \ll 1).
 $$
 
@@ -265,7 +265,7 @@ $$
 <a id="eq_mdl-opt-noise-ball" name="eq_mdl-opt-noise-ball"></a>
 
 The floor grows linearly with the step size and the noise variance, and shrinks
-inversely with the curvature. Both formulas require $0 < \eta < 2/\lambda$, the
+inversely with the curvature. Both formulas require $0 \lt  \eta \lt  2/\lambda$, the
 same stability ceiling as exact gradient descent on a quadratic; above it, the
 second moment diverges even without noise.
 
@@ -278,10 +278,10 @@ random kicks keep the same variance $\eta^2\sigma^2$, until the two balance at
 $e = V$. From then on the iterate never converges; instead, its distribution
 settles into a stationary **noise ball** around the minimizer whose
 root-mean-square radius, roughly $\sqrt{\eta\sigma^2/(2\lambda)}$, scales as
-$\sqrt{\eta}$. [Figure: Gradient descent and fixed-step SGD on $\tfrac12\|\mathbf{x}\|^2$…](#fig_mdl-opt-sgd-noise-ball) illustrates both phases on
+$\sqrt{\eta}$. [Figure: Gradient descent and fixed-step SGD on $\tfrac12\\|\mathbf{x}\\|^2$…](#fig_mdl-opt-sgd-noise-ball) illustrates both phases on
 a two-dimensional quadratic bowl.
 
-![Gradient descent and fixed-step SGD on $\tfrac12\|\mathbf{x}\|^2$ with $\eta=0.15$ and gradient noise of standard deviation $0.6$. The full-batch path converges to the minimizer, whereas SGD descends like gradient descent and then fluctuates inside a noise ball. Dashed circles mark the noise ball at this step size and at half the step size; their radii, drawn at three times the per-coordinate root-mean-square distance $\sqrt{\eta\sigma^2/(2\lambda)}$ to enclose the scatter, differ by a factor of $\sqrt{2}$.](img/mdl-opt-sgd-noise-ball.svg)
+![Gradient descent and fixed-step SGD on $\tfrac12\\|\mathbf{x}\\|^2$ with $\eta=0.15$ and gradient noise of standard deviation $0.6$. The full-batch path converges to the minimizer, whereas SGD descends like gradient descent and then fluctuates inside a noise ball. Dashed circles mark the noise ball at this step size and at half the step size; their radii, drawn at three times the per-coordinate root-mean-square distance $\sqrt{\eta\sigma^2/(2\lambda)}$ to enclose the scatter, differ by a factor of $\sqrt{2}$.](img/mdl-opt-sgd-noise-ball.svg)
 
 <a id="fig_mdl-opt-sgd-noise-ball" name="fig_mdl-opt-sgd-noise-ball"></a>
 
@@ -289,7 +289,7 @@ In practice we care about the expected loss rather than the squared distance.
 Because $\mathbb{E} f(x_k) = \tfrac12 \lambda e_k$, the loss floor is
 
 $$
-\tfrac12 \lambda V = \frac{\eta\, \sigma^2}{2\,(2 - \eta\lambda)} \;\approx\; \frac{\eta\, \sigma^2}{4}.
+\tfrac12 \lambda V = \frac{\eta\\, \sigma^2}{2\\,(2 - \eta\lambda)} \\;\approx\\; \frac{\eta\\, \sigma^2}{4}.
 $$
 
 Surprisingly, for small steps the curvature $\lambda$ cancels out completely: a
@@ -321,9 +321,9 @@ third, but demands four times as many steps to reach it. Every method in the
 rest of this section is a different way of navigating this trade-off between
 speed and accuracy.
 
-Now return to our running example $\tfrac12(x_1^2 + 1000\,x_2^2)$, modeling the
+Now return to our running example $\tfrac12(x_1^2 + 1000\\,x_2^2)$, modeling the
 noise directly by adding independent mean-zero noise of variance $\sigma^2 = 1$
-to each coordinate of the gradient $(x_1, 1000\,x_2)$ at every step. The two
+to each coordinate of the gradient $(x_1, 1000\\,x_2)$ at every step. The two
 coordinates obey the scalar recursion with $\lambda_1 = 1$ and
 $\lambda_2 = 1000$. Set $\eta = 1/L = 10^{-3}$, half the stability ceiling
 $2/1000$. The stiff coordinate has $\rho_2 = 0$: a single step erases its
@@ -357,7 +357,7 @@ conditions of Robbins & Monro (1951) capture both requirements at once,
 $$
 \sum_{k} \eta_k = \infty,
 \qquad
-\sum_{k} \eta_k^2 < \infty.
+\sum_{k} \eta_k^2 \lt  \infty.
 $$
 
 <p align="right">(35.4.5)</p>
@@ -375,7 +375,7 @@ guarantee that SGD converges to the minimizer of any strongly convex loss
 
 On our scalar quadratic, convergence in mean square actually needs less.
 Unrolling the recursion shows that $e_k \to 0$ whenever $\eta_k \to 0$ and
-$\sum_k \eta_k = \infty$ (with $\eta_k < 2/\lambda$); in particular,
+$\sum_k \eta_k = \infty$ (with $\eta_k \lt  2/\lambda$); in particular,
 $\eta_k = c/\sqrt{k}$ yields $e_k \approx c\sigma^2/(2\lambda\sqrt{k})$, which
 simply tracks the instantaneous floor of the current step.
 The stronger square-summability condition is what the general theorem requires
@@ -441,7 +441,7 @@ quickly, while its small late steps shrink the noise ball.
 #### The Constant in a $1/k$ Schedule <a id="the-constant-in-a-1-k-schedule" name="the-constant-in-a-1-k-schedule"></a>
 
 The schedule $\eta_k = c/(k + k_0)$ satisfies both Robbins--Monro conditions
-for any $c > 0$, with the shift $k_0$ keeping the initial steps safely below
+for any $c \gt  0$, with the shift $k_0$ keeping the initial steps safely below
 the stability ceiling. Does every choice of $c$ achieve an $O(1/k)$ rate? The
 scalar quadratic with curvature $\lambda = \mu$ gives an exact answer. Writing
 $t = k + k_0$, the second-moment recursion becomes
@@ -456,8 +456,8 @@ small, the step size shrinks faster than the iterate can contract toward the
 minimizer, so the schedule itself becomes the bottleneck rather than the noise.
 
 **Proposition (the constant of a $1/k$ schedule).** *On the scalar model with
-curvature $\mu$ and step sizes $\eta_k = c/(k + k_0)$, if $2c\mu > 1$ then
-$k\, e_k \to A$, where*
+curvature $\mu$ and step sizes $\eta_k = c/(k + k_0)$, if $2c\mu \gt  1$ then
+$k\\, e_k \to A$, where*
 
 $$
 A = \frac{c^2 \sigma^2}{2c\mu - 1}.
@@ -467,9 +467,9 @@ $$
 
 <a id="eq_mdl-opt-one-over-k-constant" name="eq_mdl-opt-one-over-k-constant"></a>
 
-*If $2c\mu < 1$, then $e_k$ decays like $k^{-2c\mu}$, strictly slower than
+*If $2c\mu \lt  1$, then $e_k$ decays like $k^{-2c\mu}$, strictly slower than
 $1/k$, and at the boundary $2c\mu = 1$ it decays like $\log k / k$. For every
-$c > 0$, $e_k \to 0$.*
+$c \gt  0$, $e_k \to 0$.*
 
 We omit the full proof here, deriving the constant $A$ by matching leading
 terms and sketching the other two regimes informally; exercise
@@ -485,10 +485,10 @@ terms match automatically, and equating the $1/t^2$ coefficients yields
 $-A = -2c\mu A + c^2\sigma^2$, or $A(2c\mu - 1) = c^2\sigma^2$. Notice the
 subtle term on the left: advancing from $t$ to $t+1$ contributes $-A/t^2$,
 which is of the same order as the contraction term and creates the threshold
-$2c\mu > 1$. Ignoring that shift would falsely predict $A = c\sigma^2/(2\mu)$
-for every $c > 0$.
+$2c\mu \gt  1$. Ignoring that shift would falsely predict $A = c\sigma^2/(2\mu)$
+for every $c \gt  0$.
 
-**Below the threshold (informally).** When $2c\mu < 1$, the cumulative
+**Below the threshold (informally).** When $2c\mu \lt  1$, the cumulative
 contraction sets the decay rate for both the initial error and the early noise.
 Because $\log(1 - u) \approx -u$ and $\sum_{j \le t} 1/j \approx \log t$, the
 product of contractions behaves as
@@ -499,7 +499,7 @@ $j$ produces the extra $\log k$ factor.
 
 To see the sensitivity in numbers, take $\mu = \sigma = 1$. Setting $c = 1$
 gives $A = 1$, and iterating the recursion from $e_0 = 1$ with $k_0 = 10$
-yields $k\, e_k = 1.0001$ at $k = 10^6$. Doubling to $c = 2$ raises the
+yields $k\\, e_k = 1.0001$ at $k = 10^6$. Doubling to $c = 2$ raises the
 constant only modestly, to $A = 4/3$. Dropping below the threshold is far more
 damaging: $c = 0.25$ yields a log--log slope of $-0.50$ between $k = 10^5$ and
 $10^6$, and $c = 0.1$ yields a slope of just $-0.20$. Minimizing $A$ over $c$
@@ -513,10 +513,10 @@ smallest curvature $\mu$ is rarely known, and underestimating $c$ sacrifices
 the convergence rate itself. This fragility is one major reason practical
 learning-rate schedules decay more slowly than $1/k$.
 
-On the running example $\tfrac12(x_1^2 + 1000\,x_2^2)$, the shift $k_0$
+On the running example $\tfrac12(x_1^2 + 1000\\,x_2^2)$, the shift $k_0$
 creates a second difficulty. Stability at the very first step requires
-$c/k_0 < 2/L$, or $k_0 > cL/2$. Choosing the optimal constant $c = 1/\mu = 1$
-for the slow coordinate therefore forces $k_0 > 500$. With $k_0 = 1000$ and
+$c/k_0 \lt  2/L$, or $k_0 \gt  cL/2$. Choosing the optimal constant $c = 1/\mu = 1$
+for the slow coordinate therefore forces $k_0 \gt  500$. With $k_0 = 1000$ and
 $\mathbf{x}_0 = (1, 1)$, the slow coordinate's transient still retains a
 fraction $(k_0/(k + k_0))^2 \approx 0.008$ of its initial error after
 $k = 10^4$ steps, leaving the expected loss at $4.2 \times 10^{-3}$—more than
@@ -546,15 +546,15 @@ $K$, illustrated in [Figure: Schedule shapes over one budget $K$: constant, the 
 $\eta_0$; the $1/k$ schedule $c/(k + k_0)$ with $c = \eta_0 k_0$ so that it
 also starts at $\eta_0$; **cosine decay** (Loshchilov & Hutter, 2016); and
 **warmup--stable--decay** (WSD) (Hu et al., 2024), which holds $\eta_0$
-constant for the first $80\%$ of the budget and then decays linearly to zero:
+constant for the first $80\\%$ of the budget and then decays linearly to zero:
 
 $$
 \begin{aligned}
 \eta_k^{\textrm{cos}} &= \tfrac12 \eta_0 \Big(1 + \cos\frac{\pi k}{K}\Big), \\
 \eta_k^{\textrm{WSD}} &=
 \begin{cases}
-\eta_0, & k < 0.8K, \\
-\eta_0\, \dfrac{K - k}{0.2K}, & k \ge 0.8K.
+\eta_0, & k \lt  0.8K, \\
+\eta_0\\, \dfrac{K - k}{0.2K}, & k \ge 0.8K.
 \end{cases}
 \end{aligned}
 $$
@@ -576,7 +576,7 @@ flexibility.
 Which of these four schedules reaches the lowest final loss? It is worth
 guessing before running the numbers. The cell below iterates the exact
 recursion with $\lambda = \sigma = 1$, $K = 2000$, $\eta_0 = 0.3$, $x_0 = 3$,
-and $k_0 = 50$ for the $1/k$ schedule, printing the expected loss at $80\%$ of
+and $k_0 = 50$ for the $1/k$ schedule, printing the expected loss at $80\\%$ of
 the budget and at the end before plotting $\mathbb{E} f(x_k)$.
 
 <a id="adaptive-stochastic-methods-schedules" name="adaptive-stochastic-methods-schedules"></a>
@@ -610,7 +610,7 @@ d2l.plot(np.arange(1, K + 1), list(traces.values()), 'step k', 'E f(x_k)',
 Because the recursion is deterministic, the numbers are identical on every run.
 The constant step settles within a tenth of its loss floor $0.0882$ by step $9$
 and stays there. WSD *is* the constant run until its decay phase begins, so at
-$80\%$ of the budget it sits on the exact same floor; its final $400$ steps
+$80\\%$ of the budget it sits on the exact same floor; its final $400$ steps
 then drop the loss by a factor of $14.4$, down to $6.1 \times 10^{-3}$,
 accounting for all of its gain. Cosine decay and $1/k$ decay finish close
 together at $1.7 \times 10^{-3}$ and $1.9 \times 10^{-3}$, roughly three to
@@ -653,15 +653,15 @@ wherever $f$ is differentiable).
 **Proposition (SGD on a convex loss, averaged iterate).** *Let $f$ be convex
 with a minimizer $\mathbf{x}^\star$ and optimal value
 $f^\star = f(\mathbf{x}^\star)$. Run
-$\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\, \mathbf{g}_k$ from an initial point
-satisfying $\|\mathbf{x}_0 - \mathbf{x}^\star\| \le D$, where each stochastic
+$\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\\, \mathbf{g}_k$ from an initial point
+satisfying $\\|\mathbf{x}_0 - \mathbf{x}^\star\\| \le D$, where each stochastic
 gradient satisfies
 $\mathbb{E}[\mathbf{g}_k \mid \mathbf{x}_k] \in \partial f(\mathbf{x}_k)$ and
-$\mathbb{E}[\|\mathbf{g}_k\|^2 \mid \mathbf{x}_k] \le G^2$. Then the averaged
+$\mathbb{E}[\\|\mathbf{g}_k\\|^2 \mid \mathbf{x}_k] \le G^2$. Then the averaged
 iterate $\bar{\mathbf{x}}_K = \frac1K \sum_{k=0}^{K-1} \mathbf{x}_k$ satisfies*
 
 $$
-\mathbb{E}\big[f(\bar{\mathbf{x}}_K)\big] - f^\star \;\le\; \frac{D^2}{2\eta K} + \frac{\eta\, G^2}{2},
+\mathbb{E}\big[f(\bar{\mathbf{x}}_K)\big] - f^\star \\;\le\\; \frac{D^2}{2\eta K} + \frac{\eta\\, G^2}{2},
 $$
 
 <p align="right">(35.4.7)</p>
@@ -675,30 +675,30 @@ $\mathbb{E}[f(\bar{\mathbf{x}}_K)] - f^\star \le DG/\sqrt{K}$.*
 gives
 
 $$
-\|\mathbf{x}_{k+1} - \mathbf{x}^\star\|^2
-= \|\mathbf{x}_k - \mathbf{x}^\star\|^2 - 2\eta\, \mathbf{g}_k^\top(\mathbf{x}_k - \mathbf{x}^\star) + \eta^2 \|\mathbf{g}_k\|^2.
+\\|\mathbf{x}_{k+1} - \mathbf{x}^\star\\|^2
+= \\|\mathbf{x}_k - \mathbf{x}^\star\\|^2 - 2\eta\\, \mathbf{g}_k^\top(\mathbf{x}_k - \mathbf{x}^\star) + \eta^2 \\|\mathbf{g}_k\\|^2.
 $$
 
 Now take the conditional expectation given $\mathbf{x}_k$. Writing
 $\mathbf{s}_k = \mathbb{E}[\mathbf{g}_k \mid \mathbf{x}_k]$, the cross term
-becomes $-2\eta\, \mathbf{s}_k^\top(\mathbf{x}_k - \mathbf{x}^\star)$. By the
+becomes $-2\eta\\, \mathbf{s}_k^\top(\mathbf{x}_k - \mathbf{x}^\star)$. By the
 subgradient inequality at $\mathbf{y} = \mathbf{x}^\star$,
 $\mathbf{s}_k^\top(\mathbf{x}_k - \mathbf{x}^\star) \ge f(\mathbf{x}_k) - f^\star$.
 The entire argument hinges on this step: whenever the loss gap is large, the
 gradient aligns with the displacement from $\mathbf{x}^\star$ and pulls the
 iterate closer. Bounding the final term by $\eta^2 G^2$, taking total
 expectations, and setting
-$r_k = \mathbb{E}\|\mathbf{x}_k - \mathbf{x}^\star\|^2$, we obtain
+$r_k = \mathbb{E}\\|\mathbf{x}_k - \mathbf{x}^\star\\|^2$, we obtain
 
 $$
-2\eta\, \mathbb{E}\big[f(\mathbf{x}_k) - f^\star\big] \;\le\; r_k - r_{k+1} + \eta^2 G^2 .
+2\eta\\, \mathbb{E}\big[f(\mathbf{x}_k) - f^\star\big] \\;\le\\; r_k - r_{k+1} + \eta^2 G^2 .
 $$
 
 Summing over $k = 0, \ldots, K-1$ telescopes the distances, and since
 $r_0 - r_K \le r_0 \le D^2$, we have
-$2\eta \sum_{k<K} \mathbb{E}[f(\mathbf{x}_k) - f^\star] \le D^2 + K\eta^2 G^2$.
+$2\eta \sum_{k\lt K} \mathbb{E}[f(\mathbf{x}_k) - f^\star] \le D^2 + K\eta^2 G^2$.
 Dividing by $2\eta K$ and applying Jensen's inequality to the convex function
-$f$, $f(\bar{\mathbf{x}}_K) \le \frac1K \sum_{k<K} f(\mathbf{x}_k)$, yields
+$f$, $f(\bar{\mathbf{x}}_K) \le \frac1K \sum_{k\lt K} f(\mathbf{x}_k)$, yields
 [Eq. 35.4.7](#eq_mdl-opt-convex-averaged). The two terms match at
 $\eta = D/(G\sqrt{K})$, where each equals $DG/(2\sqrt{K})$. $\blacksquare$
 
@@ -710,7 +710,7 @@ corners such as the hinge loss. Multiplying the budget by $100$ reduces both
 the optimal step size and the guaranteed error by a factor of $10$. This
 $O(1/\sqrt{K})$ rate is unimprovable in the worst case: over the class of
 problems in the proposition, no algorithm that sees only unbiased stochastic
-gradients with $\mathbb{E}\|\mathbf{g}\|^2 \le G^2$ can guarantee better than
+gradients with $\mathbb{E}\\|\mathbf{g}\\|^2 \le G^2$ can guarantee better than
 a constant multiple of $DG/\sqrt{K}$ (Nemirovski & Yudin, 1983).
 
 Adding strong convexity changes the scaling dramatically. On our scalar
@@ -723,7 +723,7 @@ Two caveats are worth noting. First, the proposition bounds the *averaged*
 iterate $\bar{\mathbf{x}}_K$; the final iterate obeys a weaker bound, and for
 the final iterate over a known budget the worst-case optimal schedule decays
 linearly to zero (Defazio et al., 2023). Second, the assumption
-$\mathbb{E}\|\mathbf{g}_k\|^2 \le G^2$ excludes unbounded-gradient losses such
+$\mathbb{E}\\|\mathbf{g}_k\\|^2 \le G^2$ excludes unbounded-gradient losses such
 as a quadratic on all of $\mathbb{R}^d$, though it holds for Lipschitz losses
 with bounded features (such as unregularized logistic regression) or whenever
 the iterates remain inside a bounded set. Because it is a worst-case bound, it
@@ -739,24 +739,24 @@ For a function $f$ whose gradient is $L$-Lipschitz (an $L$-smooth function),
 the loss surface lies everywhere below a tangent parabola of curvature $L$:
 
 $$
-f(\mathbf{y}) \;\le\; f(\mathbf{x}) + \nabla f(\mathbf{x})^\top(\mathbf{y} - \mathbf{x}) + \frac{L}{2}\|\mathbf{y} - \mathbf{x}\|^2
+f(\mathbf{y}) \\;\le\\; f(\mathbf{x}) + \nabla f(\mathbf{x})^\top(\mathbf{y} - \mathbf{x}) + \frac{L}{2}\\|\mathbf{y} - \mathbf{x}\\|^2
 \quad \textrm{for all } \mathbf{x}, \mathbf{y}.
 $$
 
 With exact gradients and $\eta = 1/L$, this quadratic upper bound yields
-$\min_{k<K}\|\nabla f(\mathbf{x}_k)\|^2 \le 2L\Delta/K$ without any convexity
+$\min_{k\lt K}\\|\nabla f(\mathbf{x}_k)\\|^2 \le 2L\Delta/K$ without any convexity
 assumption, where $f^\star$ is a lower bound on $f$ and
 $\Delta = f(\mathbf{x}_0) - f^\star$
 ([Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization)). With noisy gradients on a
 quadratic, a constant step stalls on a noise floor. The theorem of
 Ghadimi & Lan (2013) combines both ingredients. Model each SGD step as
-$\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\, \mathbf{g}_k$, where the stochastic
+$\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\\, \mathbf{g}_k$, where the stochastic
 gradient satisfies
 
 $$
 \mathbb{E}\left[\mathbf{g}_k \mid \mathbf{x}_k\right] = \nabla f(\mathbf{x}_k),
 \qquad
-\mathbb{E}\left[\|\mathbf{g}_k - \nabla f(\mathbf{x}_k)\|^2 \mid \mathbf{x}_k\right] \;\le\; \sigma^2.
+\mathbb{E}\left[\\|\mathbf{g}_k - \nabla f(\mathbf{x}_k)\\|^2 \mid \mathbf{x}_k\right] \\;\le\\; \sigma^2.
 $$
 
 <p align="right">(35.4.8)</p>
@@ -778,8 +778,8 @@ satisfying [Eq. 35.4.8](#eq_mdl-opt-sgd-oracle) and a constant step size
 $\eta \le 1/L$. Then*
 
 $$
-\frac{1}{K} \sum_{k=0}^{K-1} \mathbb{E}\left[\|\nabla f(\mathbf{x}_k)\|^2\right]
-\;\le\; \frac{2\Delta}{\eta K} + L\eta\sigma^2,
+\frac{1}{K} \sum_{k=0}^{K-1} \mathbb{E}\left[\\|\nabla f(\mathbf{x}_k)\\|^2\right]
+\\;\le\\; \frac{2\Delta}{\eta K} + L\eta\sigma^2,
 $$
 
 <p align="right">(35.4.9)</p>
@@ -788,12 +788,12 @@ $$
 
 *and choosing
 $\eta = \min\bigl(1/L,\ \sqrt{2\Delta/(L\sigma^2 K)}\bigr)$ ensures that for
-an index $R$ drawn uniformly from $\{0, \ldots, K-1\}$ independently of the
+an index $R$ drawn uniformly from $\\{0, \ldots, K-1\\}$ independently of the
 run,*
 
 $$
-\mathbb{E}\left[\|\nabla f(\mathbf{x}_R)\|^2\right]
-\;\le\; \frac{2L\Delta}{K} + 2\sigma\,\sqrt{\frac{2L\Delta}{K}}.
+\mathbb{E}\left[\\|\nabla f(\mathbf{x}_R)\\|^2\right]
+\\;\le\\; \frac{2L\Delta}{K} + 2\sigma\\,\sqrt{\frac{2L\Delta}{K}}.
 $$
 
 <p align="right">(35.4.10)</p>
@@ -801,22 +801,22 @@ $$
 <a id="eq_mdl-opt-ghadimi-lan-balanced" name="eq_mdl-opt-ghadimi-lan-balanced"></a>
 
 **Proof.** Apply the $L$-smoothness upper bound to the actual step
-$\mathbf{y} - \mathbf{x} = -\eta\, \mathbf{g}_k$:
+$\mathbf{y} - \mathbf{x} = -\eta\\, \mathbf{g}_k$:
 
 $$
-f(\mathbf{x}_{k+1}) \;\le\; f(\mathbf{x}_k) - \eta\, \nabla f(\mathbf{x}_k)^\top \mathbf{g}_k + \tfrac{L\eta^2}{2}\, \|\mathbf{g}_k\|^2.
+f(\mathbf{x}_{k+1}) \\;\le\\; f(\mathbf{x}_k) - \eta\\, \nabla f(\mathbf{x}_k)^\top \mathbf{g}_k + \tfrac{L\eta^2}{2}\\, \\|\mathbf{g}_k\\|^2.
 $$
 
 Taking the conditional expectation given $\mathbf{x}_k$ accomplishes two things
 at once: unbiasedness turns the middle term into
-$-\eta\,\|\nabla f(\mathbf{x}_k)\|^2$, and the variance decomposition splits
+$-\eta\\,\\|\nabla f(\mathbf{x}_k)\\|^2$, and the variance decomposition splits
 the quadratic term into signal plus noise,
-$\mathbb{E}[\|\mathbf{g}_k\|^2 \mid \mathbf{x}_k] = \|\nabla f(\mathbf{x}_k)\|^2 + \mathbb{E}[\|\mathbf{g}_k - \nabla f(\mathbf{x}_k)\|^2 \mid \mathbf{x}_k] \le \|\nabla f(\mathbf{x}_k)\|^2 + \sigma^2$.
+$\mathbb{E}[\\|\mathbf{g}_k\\|^2 \mid \mathbf{x}_k] = \\|\nabla f(\mathbf{x}_k)\\|^2 + \mathbb{E}[\\|\mathbf{g}_k - \nabla f(\mathbf{x}_k)\\|^2 \mid \mathbf{x}_k] \le \\|\nabla f(\mathbf{x}_k)\\|^2 + \sigma^2$.
 Collecting terms gives
 
 $$
 \mathbb{E}\left[f(\mathbf{x}_{k+1}) \mid \mathbf{x}_k\right]
-\;\le\; f(\mathbf{x}_k) - \eta\left(1 - \tfrac{L\eta}{2}\right) \|\nabla f(\mathbf{x}_k)\|^2 + \tfrac{L\eta^2 \sigma^2}{2}.
+\\;\le\\; f(\mathbf{x}_k) - \eta\left(1 - \tfrac{L\eta}{2}\right) \\|\nabla f(\mathbf{x}_k)\\|^2 + \tfrac{L\eta^2 \sigma^2}{2}.
 $$
 
 This is the standard descent lemma with one extra variance penalty
@@ -825,23 +825,23 @@ $1 - \tfrac{L\eta}{2} \ge \tfrac12$. Taking total expectations and summing over
 $k = 0, \ldots, K-1$, the losses telescope to
 $\mathbb{E}[f(\mathbf{x}_K)] - f(\mathbf{x}_0) \ge -\Delta$; dividing both
 sides by $\eta K/2$ yields [Eq. 35.4.9](#eq_mdl-opt-ghadimi-lan). The left-hand side
-is precisely $\mathbb{E}[\|\nabla f(\mathbf{x}_R)\|^2]$ for a uniformly random
+is precisely $\mathbb{E}[\\|\nabla f(\mathbf{x}_R)\\|^2]$ for a uniformly random
 index $R$. Finally, for the balanced step size there are two cases. If
 $\sqrt{2\Delta/(L\sigma^2 K)} \le 1/L$, the two terms in
 [Eq. 35.4.9](#eq_mdl-opt-ghadimi-lan) are equal, each giving
 $\sigma\sqrt{2L\Delta/K}$. Otherwise $\eta = 1/L$ and
-$\sigma^2 < 2L\Delta/K$, so the bound is
+$\sigma^2 \lt  2L\Delta/K$, so the bound is
 $2L\Delta/K + \sigma^2 \le 2L\Delta/K + \sigma\sqrt{2L\Delta/K}$. Both cases
 are bounded by [Eq. 35.4.10](#eq_mdl-opt-ghadimi-lan-balanced). $\blacksquare$
 
 When $\sigma = 0$, the second term disappears and we recover the deterministic
 rate $2L\Delta/K$. When noise is present and the budget is large enough that
-$K > 2L\Delta/\sigma^2$ (so $\eta < 1/L$), the noise term dominates and decays
+$K \gt  2L\Delta/\sigma^2$ (so $\eta \lt  1/L$), the noise term dominates and decays
 only like $K^{-1/2}$. With $L = \Delta = \sigma = 1$ and $K = 10^4$, for
 instance, the balanced step is $\eta \approx 0.014$ and the bound reads
 $2 \times 10^{-4} + 0.028$—the noise term is $140$ times larger than the
 deterministic term. Notice also that this bound controls the *squared* gradient
-norm: multiplying the budget by $100$ reduces $\mathbb{E}\|\nabla f\|^2$ by a
+norm: multiplying the budget by $100$ reduces $\mathbb{E}\\|\nabla f\\|^2$ by a
 factor of $10$, meaning that shrinking the gradient norm itself by a factor of
 $10$ requires $10^4$ times as many steps. If the gradient estimator is biased,
 an extra inner product survives the proof and adds a constant floor that never
@@ -849,7 +849,7 @@ vanishes with $K$ (exercise
 [Biased gradient estimators](#ex_mdl-stochastic-gradient-methods-biased-estimators)).
 
 Why does the theorem return a *random* iterate $\mathbf{x}_R$ rather than the
-best one? With exact gradients, we observe $\|\nabla f(\mathbf{x}_k)\|$ at
+best one? With exact gradients, we observe $\\|\nabla f(\mathbf{x}_k)\\|$ at
 every step and can simply pick the iterate with the smallest gradient. With
 stochastic gradients, the true gradient norm is hidden from the algorithm;
 picking an index $R$ uniformly at random is an implementable rule, and the
@@ -894,10 +894,10 @@ def full_grad(X, A, y):
     return 2 * ((t - y) * (1 - t**2)) @ A / len(y)
 ```
 
-We run single-example SGD for budgets $K \in \{125, 500, 2000, 8000\}$ using
+We run single-example SGD for budgets $K \in \\{125, 500, 2000, 8000\\}$ using
 the theorem's scaling $\eta = 0.5/\sqrt{K}$, executing $20$ independent runs in
 parallel as the rows of `X`. For each budget, the cell records both the average
-of $\|\nabla f(\mathbf{x}_k)\|^2$ across the run (the random-iterate metric)
+of $\\|\nabla f(\mathbf{x}_k)\\|^2$ across the run (the random-iterate metric)
 and its minimum (the best iterate), prints their log--log slopes against $K$,
 and plots the random-iterate curve beside a reference slope of $-1/2$.
 
@@ -993,9 +993,9 @@ while its variance shrinks to zero as the iterate and snapshot converge.
 $L_{\max} = \max_i L_i$, then for a uniformly drawn index $i$,*
 
 $$
-\mathbb{E}_i\big\|\tilde{\mathbf{g}}_i(\mathbf{x}) - \nabla f(\mathbf{x})\big\|^2
-\;\le\; \mathbb{E}_i\big\|\nabla f_i(\mathbf{x}) - \nabla f_i(\tilde{\mathbf{x}})\big\|^2
-\;\le\; L_{\max}^2\, \|\mathbf{x} - \tilde{\mathbf{x}}\|^2 .
+\mathbb{E}_i\big\\|\tilde{\mathbf{g}}_i(\mathbf{x}) - \nabla f(\mathbf{x})\big\\|^2
+\\;\le\\; \mathbb{E}_i\big\\|\nabla f_i(\mathbf{x}) - \nabla f_i(\tilde{\mathbf{x}})\big\\|^2
+\\;\le\\; L_{\max}^2\\, \\|\mathbf{x} - \tilde{\mathbf{x}}\\|^2 .
 $$
 
 <p align="right">(35.4.12)</p>
@@ -1010,7 +1010,7 @@ immediately. Applying the $L_i$-Lipschitz bound to each term of the second
 moment gives the second inequality. $\blacksquare$
 
 Because the noise power is bounded by a multiple of
-$\|\mathbf{x} - \tilde{\mathbf{x}}\|^2$, it vanishes automatically as both
+$\\|\mathbf{x} - \tilde{\mathbf{x}}\\|^2$, it vanishes automatically as both
 $\mathbf{x}$ and $\tilde{\mathbf{x}}$ approach $\mathbf{x}^\star$, removing
 the noise floor even for a constant step size. Intuitively, evaluating the same
 example at two nearby points produces gradients that share nearly identical
@@ -1025,12 +1025,12 @@ every step would defeat the purpose of stochastic optimization. SVRG resolves
 this by running in epochs. At the beginning of each epoch, it saves the current
 iterate as the snapshot $\tilde{\mathbf{x}}$ and computes its full gradient
 $\nabla f(\tilde{\mathbf{x}})$. It then performs $m$ inner updates
-$\mathbf{x} \leftarrow \mathbf{x} - \eta\, \tilde{\mathbf{g}}_i(\mathbf{x})$
+$\mathbf{x} \leftarrow \mathbf{x} - \eta\\, \tilde{\mathbf{g}}_i(\mathbf{x})$
 with fresh random indices, and sets the final inner iterate as the next
 snapshot. One epoch therefore costs $n + 2m$ example-gradient evaluations.
 Johnson & Zhang (2013) (Theorem 1) prove that if every $f_i$ is convex
 with an $L_{\max}$-Lipschitz gradient, $f$ is $\mu$-strongly convex,
-$\eta < 1/(4L_{\max})$, and $m$ is large enough that the per-epoch contraction
+$\eta \lt  1/(4L_{\max})$, and $m$ is large enough that the per-epoch contraction
 factor falls below one, then the expected suboptimality
 $\mathbb{E}[f(\tilde{\mathbf{x}})] - f^\star$ decays geometrically with the
 number of epochs. (The theorem selects a random inner iterate as the next
@@ -1038,10 +1038,10 @@ snapshot; our implementation uses the last iterate, which behaves similarly in
 practice.)
 
 We test SVRG on ridge regression, a strongly convex finite sum with
-$f_i(\mathbf{x}) = \tfrac12(\mathbf{a}_i^\top\mathbf{x} - y_i)^2 + \tfrac{0.1}{2}\|\mathbf{x}\|^2$,
+$f_i(\mathbf{x}) = \tfrac12(\mathbf{a}_i^\top\mathbf{x} - y_i)^2 + \tfrac{0.1}{2}\\|\mathbf{x}\\|^2$,
 $n = 300$ examples, and $d = 12$ parameters. Its exact minimizer solves the
 normal equations, and each component gradient is $L_i$-Lipschitz with
-$L_i = \|\mathbf{a}_i\|^2 + 0.1$. The cell below generates the data, defines
+$L_i = \\|\mathbf{a}_i\\|^2 + 0.1$. The cell below generates the data, defines
 the component and full gradients, and prints $L_{\max}$ along with the
 theoretical step-size ceiling $1/(4L_{\max})$.
 
@@ -1115,7 +1115,7 @@ d2l.plot(np.arange(1, epochs + 1), [gaps_sgd, gaps_svrg], 'epoch (3n gradients)'
 
 SGD drops rapidly at first and then plateaus at a few times $10^{-2}$, right
 where our floor formula predicts. Across runs, the measured plateau falls
-between roughly $10\%$ below and $40\%$ above the prediction—slightly above
+between roughly $10\\%$ below and $40\\%$ above the prediction—slightly above
 more often than below, because the formula evaluates gradient variance only at
 $\mathbf{x}^\star$, whereas the example gradients spread slightly more away
 from the minimizer. SVRG starts behind and finishes far ahead. After its first
@@ -1160,13 +1160,13 @@ $\eta\sigma^2/(2(2 - \eta\lambda))$ add up across dimensions. Because the floor
 grows linearly with $\eta$ while the transient shrinks faster at larger $\eta$,
 no constant step reaches the minimizer, and every technique in this section
 manages that trade-off. A Robbins--Monro schedule removes the floor, with
-$\eta_k = c/k$ achieving $O(1/k)$ only when $c > 1/(2\mu)$. Over a fixed budget
+$\eta_k = c/k$ achieving $O(1/k)$ only when $c \gt  1/(2\mu)$. Over a fixed budget
 of $K$ steps, a constant step $\eta \propto 1/\sqrt{K}$ guarantees
 $DG/\sqrt{K}$ for the averaged iterate on convex losses and
 $O(\sigma\sqrt{L\Delta/K})$ for the expected squared gradient at a random
 iterate on smooth nonconvex losses. Finally, on a finite sum, the SVRG control
 variate stays unbiased with variance at most
-$L_{\max}^2\|\mathbf{x} - \tilde{\mathbf{x}}\|^2$, allowing a fixed step size
+$L_{\max}^2\\|\mathbf{x} - \tilde{\mathbf{x}}\\|^2$, allowing a fixed step size
 to converge linearly on strongly convex problems.
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
@@ -1175,7 +1175,7 @@ to converge linearly on strongly convex problems.
    minibatch step lower the loss, and how does the gain depend on $b$? Write
    $\mathbf{g} = \nabla f(\mathbf{x})$ and $\mathbf{H} = \nabla^2 f(\mathbf{x})$,
    and approximate the loss after the step
-   $\mathbf{x} - \eta\,\hat{\mathbf{g}}_b$ of [Eq. 35.4.1](#eq_mdl-opt-minibatch)
+   $\mathbf{x} - \eta\\,\hat{\mathbf{g}}_b$ of [Eq. 35.4.1](#eq_mdl-opt-minibatch)
    by its second-order Taylor expansion at $\mathbf{x}$. The analysis follows
    McCandlish et al. (2018).
     1. Use the covariance $\boldsymbol{\Sigma}/b$ of $\hat{\mathbf{g}}_b$,
@@ -1186,9 +1186,9 @@ to converge linearly on strongly convex problems.
        where
 
        $$
-       \eta_{\max} = \frac{\|\mathbf{g}\|^2}{\mathbf{g}^\top \mathbf{H} \mathbf{g}},
+       \eta_{\max} = \frac{\\|\mathbf{g}\\|^2}{\mathbf{g}^\top \mathbf{H} \mathbf{g}},
        \qquad
-       \Delta_{\max} = \frac{\|\mathbf{g}\|^4}{2\,\mathbf{g}^\top \mathbf{H} \mathbf{g}},
+       \Delta_{\max} = \frac{\\|\mathbf{g}\\|^4}{2\\,\mathbf{g}^\top \mathbf{H} \mathbf{g}},
        \qquad
        B_{\textrm{noise}} = \frac{\mathrm{tr}(\mathbf{H} \boldsymbol{\Sigma})}{\mathbf{g}^\top \mathbf{H} \mathbf{g}}.
        $$
@@ -1198,13 +1198,13 @@ to converge linearly on strongly convex problems.
        batch sizes does this rule follow from $\eta_{\textrm{opt}}(b)$? What
        does a larger batch gain per step once $b \gg B_{\textrm{noise}}$?
     1. For $\mathbf{H}$ proportional to the identity, $B_{\textrm{noise}}$
-       reduces to $B_{\textrm{simple}} = \mathrm{tr}\boldsymbol{\Sigma} / \|\mathbf{g}\|^2$,
+       reduces to $B_{\textrm{simple}} = \mathrm{tr}\boldsymbol{\Sigma} / \\|\mathbf{g}\\|^2$,
        the gradient-noise scale $b_{\textrm{noise}}$ of the text. Compute
        $B_{\textrm{simple}}$ and $B_{\textrm{noise}}$ for the logistic-regression
        problem of this section at $\mathbf{x} = \mathbf{0}$ and after $5$, $10$,
        and $20$ full-gradient steps with $\eta = 0.5$, using `example_grads`
        and the Hessian
-       $\mathbf{H}(\mathbf{x}) = \frac1n \sum_i s_i(1 - s_i)\,\mathbf{a}_i \mathbf{a}_i^\top + 0.1\,\mathbf{I}$
+       $\mathbf{H}(\mathbf{x}) = \frac1n \sum_i s_i(1 - s_i)\\,\mathbf{a}_i \mathbf{a}_i^\top + 0.1\\,\mathbf{I}$
        with $s_i = 1/(1 + e^{y_i \mathbf{a}_i^\top \mathbf{x}})$. How does the
        noise scale change as the iterates approach the optimum? Treat
        $B_{\textrm{noise}}$ as the critical batch size that separates the two
@@ -1214,25 +1214,25 @@ to converge linearly on strongly convex problems.
    constant $A$ of [Eq. 35.4.6](#eq_mdl-opt-one-over-k-constant) to leading order.
    This exercise makes it rigorous and carries it to the running example.
     1. Let $t = k + k_0$ and suppose
-       $u_{k+1} \le (1 - a/t)\, u_k + q/t^2$ for all $k \ge 0$, with $a > 1$,
-       $q > 0$, $u_k \ge 0$ and $k_0 \ge a$. Prove by induction that
-       $u_k \le \nu/(k + k_0)$ with $\nu = \max\{q/(a - 1),\ k_0 u_0\}$.
+       $u_{k+1} \le (1 - a/t)\\, u_k + q/t^2$ for all $k \ge 0$, with $a \gt  1$,
+       $q \gt  0$, $u_k \ge 0$ and $k_0 \ge a$. Prove by induction that
+       $u_k \le \nu/(k + k_0)$ with $\nu = \max\\{q/(a - 1),\ k_0 u_0\\}$.
        (Hint: $1 - a/t \ge 0$, and $1/t - 1/t^2 \le 1/(t + 1)$.)
     1. Apply the lemma to the recursion
        $e_{k+1} = (1 - c\mu/t)^2 e_k + c^2\sigma^2/t^2$. Show that
        $(1 - c\mu/t)^2 \le 1 - (2c\mu - (c\mu)^2/k_0)/t$ for $t \ge k_0$, so
-       that any $2c\mu > 1$ gives $e_k = O(1/k)$ once $k_0$ is large enough.
+       that any $2c\mu \gt  1$ gives $e_k = O(1/k)$ once $k_0$ is large enough.
        Identify $a$ and $q$, and show that $q/(a - 1) \to A$ as $k_0 \to \infty$.
-    1. For $2c\mu < 1$, show $e_k = \Theta(k^{-2c\mu})$ from the product
-       $\prod_{j<k}(1 - c\mu/(j + k_0))^2$ and the unrolled noise sum.
+    1. For $2c\mu \lt  1$, show $e_k = \Theta(k^{-2c\mu})$ from the product
+       $\prod_{j\lt k}(1 - c\mu/(j + k_0))^2$ and the unrolled noise sum.
     1. Iterate the recursion with $\mu = \sigma = 1$, $k_0 = 10$ and $e_0 = 1$
-       up to $k = 10^6$ for $c \in \{0.1, 0.25, 0.5, 1, 2\}$. Report the
-       log–log slope between $k = 10^5$ and $10^6$ and the value of $k\, e_k$
+       up to $k = 10^6$ for $c \in \\{0.1, 0.25, 0.5, 1, 2\\}$. Report the
+       log–log slope between $k = 10^5$ and $10^6$ and the value of $k\\, e_k$
        at $10^6$. Which costs more, a constant twice the minimizer of $A$ or
        half of it?
-    1. On the running example $\tfrac12(x_1^2 + 1000\,x_2^2)$ with unit
+    1. On the running example $\tfrac12(x_1^2 + 1000\\,x_2^2)$ with unit
        noise per coordinate, stability at the first step forces
-       $c/k_0 < 2/1000$. Take $c = 1/\mu = 1$, $k_0 = 1000$,
+       $c/k_0 \lt  2/1000$. Take $c = 1/\mu = 1$, $k_0 = 1000$,
        $\mathbf{x}_0 = (1, 1)$ and $K = 10^4$. Compute the expected loss by the
        two-coordinate recursion (it is about $4.2 \times 10^{-3}$) and compare
        it with the constant step $\eta = 10^{-3}$ ($7.5 \times 10^{-4}$) and with
@@ -1247,8 +1247,8 @@ to converge linearly on strongly convex problems.
    of evaluations it needs to bring the gap below $10^{-10}$, checking once per
    epoch.
     1. Let the inner loop run $m$ steps, so that one epoch costs $n + 2m$
-       evaluations, and vary $m \in \{10, 30, 75, 300, 1200\}$ at
-       $\eta \in \{0.01, 0.02\}$. Which $m$ is best at each step size?
+       evaluations, and vary $m \in \\{10, 30, 75, 300, 1200\\}$ at
+       $\eta \in \\{0.01, 0.02\\}$. Which $m$ is best at each step size?
        Explain the trade-off between amortizing the snapshot gradient and
        letting the control variate go stale, and why the best $m$ moves
        with $\eta$.
@@ -1265,14 +1265,14 @@ to converge linearly on strongly convex problems.
    [Eq. 35.4.8](#eq_mdl-opt-sgd-oracle), now measured around the conditional mean,
    but replace unbiasedness by
    $\mathbb{E}[\mathbf{g}_k \mid \mathbf{x}_k] = \nabla f(\mathbf{x}_k) + \boldsymbol{\delta}_k$
-   with $\|\boldsymbol{\delta}_k\| \le \delta$.
+   with $\\|\boldsymbol{\delta}_k\\| \le \delta$.
     1. Redo the proof of [Eq. 35.4.9](#eq_mdl-opt-ghadimi-lan) for
        $\eta \le 1/L$ and show
 
-       $$\frac{1}{K} \sum_{k=0}^{K-1} \mathbb{E}\left[\|\nabla f(\mathbf{x}_k)\|^2\right] \;\le\; \frac{2\Delta}{\eta K} + L\eta\sigma^2 + \delta^2.$$
+       $$\frac{1}{K} \sum_{k=0}^{K-1} \mathbb{E}\left[\\|\nabla f(\mathbf{x}_k)\\|^2\right] \\;\le\\; \frac{2\Delta}{\eta K} + L\eta\sigma^2 + \delta^2.$$
 
        Use $L\eta \le 1$ on the term
-       $\tfrac{L\eta^2}{2}\|\nabla f(\mathbf{x}_k) + \boldsymbol{\delta}_k\|^2$
+       $\tfrac{L\eta^2}{2}\\|\nabla f(\mathbf{x}_k) + \boldsymbol{\delta}_k\\|^2$
        before expanding it.
     1. Show that the term $\delta^2$ cannot be removed: give a
        one-dimensional $f$ and a constant bias for which SGD with $\sigma = 0$
@@ -1290,7 +1290,7 @@ to converge linearly on strongly convex problems.
    the best possible constant. Consider the scalar model with a constant step
    $\eta \in (0, 2/\lambda)$, started in its stationary distribution.
     1. Show that $\textrm{Cov}(x_j, x_k) = V\rho^{|j - k|}$.
-    1. Show that the average $\bar{x}_K = \frac1K \sum_{k<K} x_k$ has
+    1. Show that the average $\bar{x}_K = \frac1K \sum_{k\lt K} x_k$ has
        $\mathbb{E}[\bar{x}_K^2] = \frac{V}{K}\cdot\frac{1 + \rho}{1 - \rho} - O(K^{-2})$,
        and that $V(1 + \rho)/(1 - \rho) = \sigma^2/\lambda^2$ for every such
        $\eta$: to leading order the averaged iterate does not depend on the
@@ -1312,12 +1312,12 @@ to converge linearly on strongly convex problems.
    every $f_i$ is minimized at the same point $\mathbf{x}^\star$, as when a
    model fits every training example exactly. The analysis follows
    Vaswani et al. (2019).
-    1. Show that $\mathbb{E}_i\|\nabla f_i(\mathbf{x})\|^2 \le 2L_{\max}(f(\mathbf{x}) - f^\star)$.
+    1. Show that $\mathbb{E}_i\\|\nabla f_i(\mathbf{x})\\|^2 \le 2L_{\max}(f(\mathbf{x}) - f^\star)$.
        (Hint: a convex $L$-smooth $h$ minimized at $\mathbf{x}^\star$ satisfies
-       $\|\nabla h(\mathbf{x})\|^2 \le 2L(h(\mathbf{x}) - h(\mathbf{x}^\star))$.)
+       $\\|\nabla h(\mathbf{x})\\|^2 \le 2L(h(\mathbf{x}) - h(\mathbf{x}^\star))$.)
     1. Deduce that single-example SGD with a constant $\eta \le 1/L_{\max}$
        satisfies
-       $\mathbb{E}\|\mathbf{x}_{k+1} - \mathbf{x}^\star\|^2 \le (1 - \eta\mu)\,\mathbb{E}\|\mathbf{x}_k - \mathbf{x}^\star\|^2$:
+       $\mathbb{E}\\|\mathbf{x}_{k+1} - \mathbf{x}^\star\\|^2 \le (1 - \eta\mu)\\,\mathbb{E}\\|\mathbf{x}_k - \mathbf{x}^\star\\|^2$:
        linear convergence with no floor. What is
        $\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{x}^\star)$ in this case?
     1. Check it on least squares with $n = 50$ examples and $d = 100$

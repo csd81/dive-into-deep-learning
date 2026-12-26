@@ -69,7 +69,7 @@ arm is a pull not spent on the best one.
 
 We use ten arms with Bernoulli rewards: arm $a$ returns $1$ with probability
 $\mu_a$ and $0$ otherwise. The best arm, the third, has
-$\mu^* = \max_a \mu_a = 0.90$; the second best has $0.60$. The agent does not
+$\mu^\ast = \max_a \mu_a = 0.90$; the second best has $0.60$. The agent does not
 know the $\mu_a$. After $n(a)$ pulls of arm $a$ it knows the empirical mean
 $\hat\mu(a)$, the fraction of those pulls that returned $1$. A *bandit rule*
 maps these tallies to the next arm. The function `bandit_run` plays one rule
@@ -98,12 +98,12 @@ def bandit_run(arms, rule, num_pulls, rng):
 The function records the shortfall of each pull rather than its reward. A
 success rate says how good a policy is; for a learner we want to know how much
 the learning cost. The pull of arm $a_u$ in round $u$ falls short of the best
-arm by $\mu^* - \mu_{a_u}$ in expectation, and the *regret* after $t$ pulls
+arm by $\mu^\ast - \mu_{a_u}$ in expectation, and the *regret* after $t$ pulls
 adds up these gaps:
 
 $$
-\textrm{Regret}(t) = \sum_{u=1}^{t} \big(\mu^* - \mu_{a_u}\big)
-= \sum_a \Delta_a\, n_t(a), \qquad \Delta_a = \mu^* - \mu_a.
+\textrm{Regret}(t) = \sum_{u=1}^{t} \big(\mu^\ast - \mu_{a_u}\big)
+= \sum_a \Delta_a\\, n_t(a), \qquad \Delta_a = \mu^\ast - \mu_a.
 $$
 
 <p align="right">(14.4.1)</p>
@@ -193,11 +193,11 @@ probability $1/10$ and returns $1$ with probability $\mu_a$, so the arm it
 settles on is $a$ with probability $\mu_a / \sum_b \mu_b$. The best arm wins
 this lottery with probability $0.90/4.87$, in about one run in five. A run
 that settles on arm $a$ loses $\Delta_a$ on almost every pull, about
-$2000\,\Delta_a$ in all, so the expected regret is
+$2000\\,\Delta_a$ in all, so the expected regret is
 
-$$\mathbb{E}\big[\textrm{Regret}(2000)\big] \approx 2000 \sum_a \frac{\mu_a}{\sum_b \mu_b}\, \Delta_a \approx 707.$$
+$$\mathbb{E}\big[\textrm{Regret}(2000)\big] \approx 2000 \sum_a \frac{\mu_a}{\sum_b \mu_b}\\, \Delta_a \approx 707.$$
 
-A single run loses one of the values $2000\,\Delta_a$, from $0$ (about one
+A single run loses one of the values $2000\\,\Delta_a$, from $0$ (about one
 run in five) to $1300$; the median, around $800$, belongs to the runs that
 settle on an arm with mean $0.50$.
 
@@ -218,7 +218,7 @@ regret. The constant matters. If it is too small, the rule stops exploring
 before it has told the best arm from the second best. The analysis of
 Auer et al. (2002) guarantees logarithmic regret on every
 bandit with $m$ arms whose smallest gap is $\Delta_{\min}$, with
-$\epsilon_t = \min(1, c\,m/(\Delta_{\min}^2 t))$ and any $c > 5$. For these
+$\epsilon_t = \min(1, c\\,m/(\Delta_{\min}^2 t))$ and any $c \gt  5$. For these
 arms, with $\Delta_{\min} = 0.30$, that is nearly
 thirty times our $20/t$. Our constant was chosen for these arms, and the
 guarantee does not cover it.
@@ -240,7 +240,7 @@ is high. The *upper confidence bound* (UCB) rule adds to each empirical mean a
 bonus that measures its uncertainty, and pulls the arm with the largest sum
 (Auer et al., 2002):
 
-$$a_t = \underset{a}{\mathrm{argmax}} \Big[ \hat{\mu}(a) + \kappa \sqrt{\log t \,/\, n(a)} \Big].$$
+$$a_t = \underset{a}{\mathrm{argmax}} \Big[ \hat{\mu}(a) + \kappa \sqrt{\log t \\,/\\, n(a)} \Big].$$
 
 <p align="right">(14.4.2)</p>
 
@@ -267,14 +267,14 @@ failures rarer and spends more pulls on bad arms. With
 $\kappa = \sqrt{2}$ the rule is UCB1 of
 Auer et al. (2002), whose regret grows logarithmically in
 $t$ on every bandit with rewards in $[0, 1]$; the same holds for every
-$\kappa > 1$ (Bubeck & CesaBianchi, 2012), and exercise
+$\kappa \gt  1$ (Bubeck & CesaBianchi, 2012), and exercise
 [Logarithmic regret of UCB](#ex_qlearning-ucb-logarithmic-regret) derives the bound.
 
 #### Thompson Sampling <a id="thompson-sampling" name="thompson-sampling"></a>
 
 Thompson's rule of 1933 replaces the bonus by a belief. It keeps, for each
 arm, a posterior distribution over the arm's mean, draws one sample from each
-posterior, and pulls the arm with the largest draw. For rewards in $\{0, 1\}$
+posterior, and pulls the arm with the largest draw. For rewards in $\\{0, 1\\}$
 and a uniform prior on $[0, 1]$, the posterior after $w$ wins in $n$ pulls is
 the Beta distribution $\mathrm{Beta}(1 + w, 1 + n - w)$. An arm with $3$ wins
 in $4$ pulls has the posterior $\mathrm{Beta}(4, 2)$, with mean $2/3$ but
@@ -336,7 +336,7 @@ is what logarithmic growth looks like.
 
 #### The UCB Coefficient <a id="the-ucb-coefficient" name="the-ucb-coefficient"></a>
 
-The value $\kappa = 0.5$ lies below the range $\kappa > 1$ that the theory
+The value $\kappa = 0.5$ lies below the range $\kappa \gt  1$ that the theory
 covers. How much does the coefficient matter? The cell plays forty runs for
 each of three coefficients and prints the median and extremes of the regret:
 
@@ -377,14 +377,14 @@ sampling matches the tuned UCB rule without a constant to tune.
 
 How low can regret go? Lai and Robbins proved that any rule that does well on
 every bandit of a family must, in $t$ pulls, pull each worse arm $a$ at least
-about $\ln t / D(\mu_a \,\|\, \mu^*)$ times (Lai & Robbins, 1985). Here
+about $\ln t / D(\mu_a \\,\\|\\, \mu^\ast)$ times (Lai & Robbins, 1985). Here
 
-$$D(p \,\|\, q) = p \ln \frac{p}{q} + (1 - p) \ln \frac{1 - p}{1 - q}$$
+$$D(p \\,\\|\\, q) = p \ln \frac{p}{q} + (1 - p) \ln \frac{1 - p}{1 - q}$$
 
 is the relative entropy between Bernoulli distributions with means $p$ and
 $q$. It is small when the two means are close, so an arm that is nearly as
 good as the best is hard to tell apart and must be pulled more often. For the
-arm with mean $0.60$, $D(0.60 \,\|\, 0.90) = 0.31$, and it must be pulled
+arm with mean $0.60$, $D(0.60 \\,\\|\\, 0.90) = 0.31$, and it must be pulled
 about $\ln 2000 / 0.31 \approx 24$ times by round $2000$. With
 [Eq. 14.4.1](#eq_regret), the regret of every such rule grows at least like
 $\ln t$. UCB and Thompson sampling grow at this rate, so in long runs no rule
@@ -514,7 +514,7 @@ $23$ at $N = 8$, about $3{,}400$ at $N = 16$, about $46{,}000$ at $N = 20$. The
 optimistic learner needs a handful, about eight at $N = 20$, a number that
 grows roughly in proportion to $N$. Optimism works because a tried pair is
 marked as tried. After one try of a pair that pays nothing, its entry moves
-toward a target $r + \gamma \max_{a'} Q(s', a')$ of at most $\gamma < 1$, so it
+toward a target $r + \gamma \max_{a'} Q(s', a')$ of at most $\gamma \lt  1$, so it
 falls below every untried entry, which still reads $1$. The greedy rule
 therefore prefers a pair it has not tried, and the learner works through the
 chain systematically instead of by chance. The number of episodes grows
@@ -660,7 +660,7 @@ identical at every $K$: on the two prompts without a correct candidate every
 response fails, and no amount of sampling finds an answer that the policy
 cannot produce. On the two answerable prompts the reference is right with
 probability $p \approx 0.125$, and larger groups are more often mixed: about
-$78\%$ of the groups of two are identical, a third of the groups of eight,
+$78\\%$ of the groups of two are identical, a third of the groups of eight,
 and almost none of the groups of $32$. Once a prompt is nearly solved, groups
 become identical again, about two thirds of them at $K = 8$, now because
 almost every response is right, and learning on that prompt slows.
@@ -723,7 +723,7 @@ exploration.
        uses in [Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning). For each setting, report the mean
        training return, the success rate of the final greedy policy under
        `d2l.evaluate` over $1000$ episodes, the fraction of pairs tried, and
-       $\max_s |\max_a \hat{Q}(s, a) - V^*(s)|$. Was your prediction right?
+       $\max_s |\max_a \hat{Q}(s, a) - V^\ast(s)|$. Was your prediction right?
     1. Rank the settings by training return and by greedy success rate.
        Where do the two rankings disagree, and what explains the
        disagreement?
@@ -732,7 +732,7 @@ exploration.
    [Eq. 14.4.2](#eq_ucb) is UCB1 of Auer et al. (2002),
    whose Theorem 1 bounds the expected regret after $t$ pulls of arms with
    rewards in $[0, 1]$ by
-   $$\sum_{a:\, \Delta_a > 0} \frac{8 \ln t}{\Delta_a} + \Big(1 + \frac{\pi^2}{3}\Big) \sum_a \Delta_a, \qquad \Delta_a = \mu^* - \mu_a.$$
+   $$\sum_{a:\\, \Delta_a \gt  0} \frac{8 \ln t}{\Delta_a} + \Big(1 + \frac{\pi^2}{3}\Big) \sum_a \Delta_a, \qquad \Delta_a = \mu^\ast - \mu_a.$$
    Derive this bound. The tool is Hoeffding's inequality: the mean
    $\hat{\mu}_n$ of $n$ independent rewards in $[0, 1]$ with mean $\mu$
    satisfies
@@ -741,7 +741,7 @@ exploration.
     1. Fix a suboptimal arm $a$ and let
        $n_0 = \lceil 8 \ln t / \Delta_a^2 \rceil$. Show that if arm $a$ is
        pulled at a step $u \leq t$ while $n(a) \geq n_0$, then either the
-       index of the best arm lies at or below $\mu^*$, or the empirical
+       index of the best arm lies at or below $\mu^\ast$, or the empirical
        mean of arm $a$ exceeds $\mu_a$ by more than its bonus.
     1. For fixed pull counts of both arms, bound the probability of each
        of the two events at step $u$ by $u^{-4}$. Take a union bound over
@@ -757,7 +757,7 @@ exploration.
        what does the answer say about the section's choice
        $\kappa = 0.5$? (The union bound over counts is loose; a peeling
        argument of (Bubeck & CesaBianchi, 2012) reaches every
-       $\kappa > 1$.)
+       $\kappa \gt  1$.)
 
 1. <a id="ex_exploration-thompson-posterior" name="ex_exploration-thompson-posterior"></a>**Thompson's posterior.** ● Thompson sampling draws each arm's mean
    from $\mathrm{Beta}(1 + w, 1 + n - w)$ after $w$ wins in $n$ pulls.
@@ -781,7 +781,7 @@ exploration.
        runs in one step, for UCB and for Thompson sampling. Check that its
        medians at $2000$ pulls agree with those of this section up to the
        spread over runs.
-    1. Run $200$ runs of UCB with $\kappa \in \{0.15, 0.3, 0.5, \sqrt{2}\}$
+    1. Run $200$ runs of UCB with $\kappa \in \\{0.15, 0.3, 0.5, \sqrt{2}\\}$
        and of Thompson sampling to $10^5$ pulls, and plot the median regret
        on logarithmic axes. Does $\kappa = \sqrt{2}$ catch up with
        $\kappa = 0.5$?
@@ -866,11 +866,11 @@ import gymnasium as gym
 
 ### Behavior Cloning <a id="behavior-cloning" name="behavior-cloning"></a>
 
-A *demonstration* is a trajectory recorded from an expert. Behavior cloning keeps only the states the expert visited and the actions it took there; it uses no rewards and no transition model. On the lake, the expert is the optimal policy $\pi^*$ that value iteration computes in [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter), so in this section $\pi^*$ names both the optimal policy and the expert. We use calm ice, where every command moves the agent in the intended direction. The expert then walks the same six-move path from the start to the goal in every episode, and its states form a narrow tube through the lake, like the middle of the lane in Pomerleau's recordings. Because the model of the lake is known, we can compute every success rate exactly and compare the learner with the expert without sampling noise.
+A *demonstration* is a trajectory recorded from an expert. Behavior cloning keeps only the states the expert visited and the actions it took there; it uses no rewards and no transition model. On the lake, the expert is the optimal policy $\pi^\ast$ that value iteration computes in [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter), so in this section $\pi^\ast$ names both the optimal policy and the expert. We use calm ice, where every command moves the agent in the intended direction. The expert then walks the same six-move path from the start to the goal in every episode, and its states form a narrow tube through the lake, like the middle of the lane in Pomerleau's recordings. Because the model of the lake is known, we can compute every success rate exactly and compare the learner with the expert without sampling noise.
 
 #### The Reduction to Classification <a id="the-reduction-to-classification" name="the-reduction-to-classification"></a>
 
-The cell below builds the calm lake as a `TabularMDP`, the arrays $P$ and $r$ with the discount $\gamma$ of [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp), solves it with `d2l.value_iteration`, and reads the expert off `mdp.backup`, the Bellman operator applied to $V^*$, by taking the best action in each state. `demonstrations` rolls the expert in the environment and records only what it saw and what it did:
+The cell below builds the calm lake as a `TabularMDP`, the arrays $P$ and $r$ with the discount $\gamma$ of [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp), solves it with `d2l.value_iteration`, and reads the expert off `mdp.backup`, the Bellman operator applied to $V^\ast$, by taking the best action in each state. `demonstrations` rolls the expert in the environment and records only what it saw and what it did:
 
 <a id="imitation-the-reduction-to-classification-1" name="imitation-the-reduction-to-classification-1"></a>
 
@@ -1046,7 +1046,7 @@ A classifier's guarantee refers to the distribution its training data came from.
 
 Because the lake is known, the state distribution of a policy can be computed instead of sampled. Let $d^\pi_t(s)$ be the probability that policy $\pi$ is in state $s$ after $t$ steps. It starts with all mass on the start state, and one step moves the mass through the policy and the kernel:
 
-$$d^\pi_{t+1}(s') = \sum_{s} d^\pi_t(s) \sum_a \pi(a \mid s)\, P(s' \mid s, a).$$
+$$d^\pi_{t+1}(s') = \sum_{s} d^\pi_t(s) \sum_a \pi(a \mid s)\\, P(s' \mid s, a).$$
 
 The mass in $s'$ at the next step is the mass that each state sends there under the actions the policy chooses. `visitation` carries out this recursion for the lake's 100-step time limit; the goal and the holes end an episode and keep their mass, so the mass at the goal after 100 steps is the probability of success. A Monte Carlo run of `d2l.evaluate` checks the exact number for the sampling clone:
 
@@ -1138,11 +1138,11 @@ With one episode, about one dataset in three gives a clone below half the expert
 
 #### Quadratic and Linear Error Growth <a id="subsec_il_error_bounds" name="subsec_il_error_bounds"></a>
 
-The expert's path on the lake is six moves long. How does the cost of a per-step error grow when the task is longer? Supervised learning bounds the probability of an error at one decision. In a sequential task an early error changes all later states and can cost all later rewards. Demonstrations sample states from the expert's distributions $d^{\pi^*}_t$, so behavior cloning controls the clone's error rate there and nowhere else.
+The expert's path on the lake is six moves long. How does the cost of a per-step error grow when the task is longer? Supervised learning bounds the probability of an error at one decision. In a sequential task an early error changes all later states and can cost all later rewards. Demonstrations sample states from the expert's distributions $d^{\pi^\ast}_t$, so behavior cloning controls the clone's error rate there and nowhere else.
 
-**Proposition (compounding error).** *Consider an episodic task of $T$ steps with rewards in $[0, 1]$ at every step, and a policy $\hat\pi$ that at every step $t$ disagrees with the expert with probability at most $\varepsilon$ when the state is drawn from the expert's distribution $d^{\pi^*}_t$. (i) The expected return of $\hat\pi$ falls short of the expert's by at most $\varepsilon T(T+1)/2 \leq \varepsilon T^2$, and there are tasks in which the shortfall is of this order whenever $\varepsilon T \leq 1$. (ii) If instead $\hat\pi$ disagrees with probability at most $\varepsilon$ when the state is drawn from its own distribution $d^{\hat\pi}_t$, and one wrong action followed by the expert's behavior costs at most $u$, the shortfall is at most $u \varepsilon T$* (Ross & Bagnell, 2010).
+**Proposition (compounding error).** *Consider an episodic task of $T$ steps with rewards in $[0, 1]$ at every step, and a policy $\hat\pi$ that at every step $t$ disagrees with the expert with probability at most $\varepsilon$ when the state is drawn from the expert's distribution $d^{\pi^\ast}_t$. (i) The expected return of $\hat\pi$ falls short of the expert's by at most $\varepsilon T(T+1)/2 \leq \varepsilon T^2$, and there are tasks in which the shortfall is of this order whenever $\varepsilon T \leq 1$. (ii) If instead $\hat\pi$ disagrees with probability at most $\varepsilon$ when the state is drawn from its own distribution $d^{\hat\pi}_t$, and one wrong action followed by the expert's behavior costs at most $u$, the shortfall is at most $u \varepsilon T$* (Ross & Bagnell, 2010).
 
-**Proof.** (i) Run $\hat\pi$ and the expert from the same start with the same environment randomness, so that their trajectories coincide until $\hat\pi$ first takes an action the expert would not take. The expert's state at step $t$ is drawn from $d^{\pi^*}_t$, and the first disagreement can fall at step $t$ only if $\hat\pi$ disagrees at that state, which has probability at most $\varepsilon$. From then on $\hat\pi$ can lose at most the rewards of steps $t, \ldots, T$, which number $T-t+1$. Summing over $t$, the shortfall is at most $\sum_{t=1}^{T} \varepsilon (T-t+1) = \varepsilon T(T+1)/2$. (ii) Let $\pi_k$ follow $\hat\pi$ for the first $k$ steps and the expert afterwards, so that $\pi_0$ is the expert and $\pi_T$ is $\hat\pi$. Two consecutive hybrids $\pi_{k-1}$ and $\pi_k$ differ only in the action at step $k$, taken at a state drawn from $d^{\hat\pi}_k$. That action disagrees with the expert with probability at most $\varepsilon$, and a disagreement followed by the expert's behavior costs at most $u$. The expert's return minus that of $\hat\pi$ is the sum of the $T$ differences between consecutive hybrids, hence at most $u \varepsilon T$. $\blacksquare$
+**Proof.** (i) Run $\hat\pi$ and the expert from the same start with the same environment randomness, so that their trajectories coincide until $\hat\pi$ first takes an action the expert would not take. The expert's state at step $t$ is drawn from $d^{\pi^\ast}_t$, and the first disagreement can fall at step $t$ only if $\hat\pi$ disagrees at that state, which has probability at most $\varepsilon$. From then on $\hat\pi$ can lose at most the rewards of steps $t, \ldots, T$, which number $T-t+1$. Summing over $t$, the shortfall is at most $\sum_{t=1}^{T} \varepsilon (T-t+1) = \varepsilon T(T+1)/2$. (ii) Let $\pi_k$ follow $\hat\pi$ for the first $k$ steps and the expert afterwards, so that $\pi_0$ is the expert and $\pi_T$ is $\hat\pi$. Two consecutive hybrids $\pi_{k-1}$ and $\pi_k$ differ only in the action at step $k$, taken at a state drawn from $d^{\hat\pi}_k$. That action disagrees with the expert with probability at most $\varepsilon$, and a disagreement followed by the expert's behavior costs at most $u$. The expert's return minus that of $\hat\pi$ is the sum of the $T$ differences between consecutive hybrids, hence at most $u \varepsilon T$. $\blacksquare$
 
 The second part is the telescoping argument of Kakade & Langford (2002). If $\varepsilon$ is the average of the per-step error rates over the $T$ steps rather than their maximum, the sum in part (i) is still at most $\varepsilon T^2$. Part (i) charges a first mistake with everything that follows, because afterwards the policy is in states where nothing controls its error. Part (ii) moves the measurement of $\varepsilon$ to the policy's own states, and it is useful only when $u$ is small, that is, when the task allows recovery from a single wrong action. If one mistake is fatal, $u$ is as large as the remaining horizon and part (ii) gives order $\varepsilon T^2$ again.
 
@@ -1330,7 +1330,7 @@ Behavior cloning fits a policy $\pi_\theta(a \mid s)$ to an expert's state--acti
        amount of expert data? How probable is a dataset of three episodes
        that never visits state 13?
     1. Treating the critical states as independent, predict from their $q_s$
-       the probability that $n \in \{1, 3, 10\}$ expert episodes leave some
+       the probability that $n \in \\{1, 3, 10\\}$ expert episodes leave some
        critical state undemonstrated, and compare the prediction with the
        rates that the cell prints. Is the prediction too high or too low,
        and what does that say about visits to different critical states?
@@ -1364,9 +1364,9 @@ Behavior cloning fits a policy $\pi_\theta(a \mid s)$ to an expert's state--acti
    $d_\pi = \frac{1}{T}\sum_{t=1}^T d^\pi_t$ for the average state
    distribution of $\pi$, let $c(s, \pi) \in [0, c_{\max}]$ be a
    classification loss of $\pi$ at $s$, such as
-   $\mathbf{1}(\pi(s) \neq \pi^*(s))$, and set
+   $\mathbf{1}(\pi(s) \neq \pi^\ast(s))$, and set
    $c_i(\pi) = \mathbb{E}_{s \sim d_{\pi_i}}[c(s, \pi)]$.
-    1. Show that $\|d_{\pi_i} - d_{\hat\pi_i}\|_1 \leq 2\min(1, T\beta_i)$.
+    1. Show that $\\|d_{\pi_i} - d_{\hat\pi_i}\\|_1 \leq 2\min(1, T\beta_i)$.
     1. Let $\varepsilon_N = \min_\pi \frac{1}{N}\sum_{i=1}^N c_i(\pi)$ be
        the loss of the best policy in hindsight, and suppose that the
        learners have average regret at most $\delta_N$:

@@ -15,14 +15,14 @@ convexity prevents.
 #### The Support Vector Machine Dual <a id="subsec_mdl-svm-dual" name="subsec_mdl-svm-dual"></a>
 
 Given linearly separable training data $(\mathbf{x}_i, y_i)$ with labels
-$y_i \in \{\pm 1\}$, the support vector machine
+$y_i \in \\{\pm 1\\}$, the support vector machine
 (Boser et al., 1992)
 seeks the separating hyperplane $\mathbf{w}^\top\mathbf{x} + b = 0$ with the
 widest possible margin. Its primal problem is
 
 $$
-\min_{\mathbf{w}, b}\; \tfrac12 \|\mathbf{w}\|^2
-\quad \textrm{subject to} \quad y_i\,(\mathbf{w}^\top \mathbf{x}_i + b) \ge 1, \;\; i = 1, \ldots, n.
+\min_{\mathbf{w}, b}\\; \tfrac12 \\|\mathbf{w}\\|^2
+\quad \textrm{subject to} \quad y_i\\,(\mathbf{w}^\top \mathbf{x}_i + b) \ge 1, \\;\\; i = 1, \ldots, n.
 $$
 
 <p align="right">(35.7.10)</p>
@@ -30,11 +30,11 @@ $$
 <a id="eq_mdl-opt-svm-primal" name="eq_mdl-opt-svm-primal"></a>
 
 Because the distance from a point $\mathbf{x}$ to the hyperplane is
-$|\mathbf{w}^\top\mathbf{x} + b| / \|\mathbf{w}\|$
+$|\mathbf{w}^\top\mathbf{x} + b| / \\|\mathbf{w}\\|$
 ([Section 33.1](30_chapter_mdl-linear-algebra-01-vectors-angles-and-projections.md#sec_mdl-geometry-linear-algebraic-ops)), the two margin hyperplanes
-$\mathbf{w}^\top\mathbf{x} + b = \pm 1$ sit at distance $1/\|\mathbf{w}\|$ on
-either side of the decision boundary, or $2/\|\mathbf{w}\|$ apart. Minimizing
-$\tfrac12\|\mathbf{w}\|^2$ therefore maximizes the margin. This is a convex
+$\mathbf{w}^\top\mathbf{x} + b = \pm 1$ sit at distance $1/\\|\mathbf{w}\\|$ on
+either side of the decision boundary, or $2/\\|\mathbf{w}\\|$ apart. Minimizing
+$\tfrac12\\|\mathbf{w}\\|^2$ therefore maximizes the margin. This is a convex
 quadratic program with one affine inequality per training point. Since the
 constraints are affine, Slater's condition requires only a feasible point—which
 we obtain by rescaling any separating $(\mathbf{w}, b)$ until every point has
@@ -45,7 +45,7 @@ form the Lagrangian,
 
 $$
 \mathcal{L}(\mathbf{w}, b, \boldsymbol{\alpha})
-= \tfrac12\|\mathbf{w}\|^2 + \sum_i \alpha_i \left(1 - y_i(\mathbf{w}^\top\mathbf{x}_i + b)\right).
+= \tfrac12\\|\mathbf{w}\\|^2 + \sum_i \alpha_i \left(1 - y_i(\mathbf{w}^\top\mathbf{x}_i + b)\right).
 $$
 
 To compute the dual function
@@ -61,7 +61,7 @@ strictly convex quadratic in $\mathbf{w}$ whose unique minimum occurs where
 $\nabla_{\mathbf{w}} \mathcal{L} = \mathbf{0}$:
 
 $$
-\mathbf{w} = \sum_i \alpha_i y_i\, \mathbf{x}_i,
+\mathbf{w} = \sum_i \alpha_i y_i\\, \mathbf{x}_i,
 \qquad\textrm{on the domain}\qquad
 \sum_i \alpha_i y_i = 0.
 $$
@@ -71,8 +71,8 @@ weighted by their multipliers. Substituting this expression back into
 $\mathcal{L}$ yields the **SVM dual**:
 
 $$
-\max_{\boldsymbol{\alpha} \succeq 0,\ \sum_i \alpha_i y_i = 0}\;\;
-\sum_i \alpha_i \;-\; \tfrac12 \sum_{i,j} \alpha_i \alpha_j\, y_i y_j\, \mathbf{x}_i^\top \mathbf{x}_j.
+\max_{\boldsymbol{\alpha} \succeq 0,\ \sum_i \alpha_i y_i = 0}\\;\\;
+\sum_i \alpha_i \\;-\\; \tfrac12 \sum_{i,j} \alpha_i \alpha_j\\, y_i y_j\\, \mathbf{x}_i^\top \mathbf{x}_j.
 $$
 
 <p align="right">(35.7.11)</p>
@@ -81,7 +81,7 @@ $$
 
 Two striking consequences follow before we even choose a solver. First,
 complementary slackness, $\alpha_i (1 - y_i(\mathbf{w}^\top\mathbf{x}_i + b)) = 0$,
-tells us that any point with $\alpha_i > 0$ must satisfy
+tells us that any point with $\alpha_i \gt  0$ must satisfy
 $y_i(\mathbf{w}^\top\mathbf{x}_i + b) = 1$, lying right on one of the margin
 hyperplanes. These points are the **support vectors**. In
 [Figure: Maximum-margin separation of the eight points that the code cell…](#fig_mdl-opt-svm-margin) they can only be among the four ringed
@@ -93,7 +93,7 @@ $\mathbf{x}_i^\top\mathbf{x}_j$. Replacing those inner products with a kernel
 function $k(\mathbf{x}_i, \mathbf{x}_j)$ immediately yields a nonlinear
 classifier—a structure the primal formulation hides.
 
-![Maximum-margin separation of the eight points that the code cell below uses. The solid line is the decision boundary $\mathbf{w}^{\star\top}\mathbf{x} + b^\star = 0$ with $\mathbf{w}^\star = (\tfrac47, \tfrac47)$ and $b^\star = -\tfrac37$. The dashed lines are the margin hyperplanes $\mathbf{w}^{\star\top}\mathbf{x} + b^\star = \pm 1$, a distance $2/\|\mathbf{w}^\star\|$ apart. Only the four ringed points, which lie on a margin hyperplane, can carry $\alpha_i > 0$.](img/mdl-opt-svm-margin.svg)
+![Maximum-margin separation of the eight points that the code cell below uses. The solid line is the decision boundary $\mathbf{w}^{\star\top}\mathbf{x} + b^\star = 0$ with $\mathbf{w}^\star = (\tfrac47, \tfrac47)$ and $b^\star = -\tfrac37$. The dashed lines are the margin hyperplanes $\mathbf{w}^{\star\top}\mathbf{x} + b^\star = \pm 1$, a distance $2/\\|\mathbf{w}^\star\\|$ apart. Only the four ringed points, which lie on a margin hyperplane, can carry $\alpha_i \gt  0$.](img/mdl-opt-svm-margin.svg)
 
 <a id="fig_mdl-opt-svm-margin" name="fig_mdl-opt-svm-margin"></a>
 
@@ -104,7 +104,7 @@ projection just clips negative entries to zero), we solve a closely related
 variant in code by folding the offset into the weights: augment each input with
 a constant feature $\tilde{\mathbf{x}}_i = (\mathbf{x}_i, 1)$, set
 $\tilde{\mathbf{w}} = (\mathbf{w}, b)$, and minimize
-$\tfrac12\|\tilde{\mathbf{w}}\|^2$ subject to
+$\tfrac12\\|\tilde{\mathbf{w}}\\|^2$ subject to
 $y_i \tilde{\mathbf{w}}^\top \tilde{\mathbf{x}}_i \ge 1$. Because this variant
 penalizes $b$ as well, its decision boundary can differ slightly from
 [Eq. 35.7.10](#eq_mdl-opt-svm-primal); in return, its Lagrangian is strictly convex in
@@ -113,7 +113,7 @@ $\mathbf{Q}_{ij} = y_i y_j \tilde{\mathbf{x}}_i^\top \tilde{\mathbf{x}}_j$, the
 dual becomes
 
 $$
-\max_{\boldsymbol{\alpha} \succeq 0}\;\; \mathbf{1}^\top \boldsymbol{\alpha} - \tfrac12 \boldsymbol{\alpha}^\top \mathbf{Q}\, \boldsymbol{\alpha},
+\max_{\boldsymbol{\alpha} \succeq 0}\\;\\; \mathbf{1}^\top \boldsymbol{\alpha} - \tfrac12 \boldsymbol{\alpha}^\top \mathbf{Q}\\, \boldsymbol{\alpha},
 $$
 
 <p align="right">(35.7.12)</p>
@@ -123,7 +123,7 @@ $$
 a concave quadratic over the nonnegative orthant. Applying projected gradient
 ascent—the update of [Projections and Projected Gradient Descent](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-projected-gd) with the step sign
 flipped—iterates
-$\boldsymbol{\alpha} \leftarrow \max(\mathbf{0},\, \boldsymbol{\alpha} + \eta\,(\mathbf{1} - \mathbf{Q}\boldsymbol{\alpha}))$
+$\boldsymbol{\alpha} \leftarrow \max(\mathbf{0},\\, \boldsymbol{\alpha} + \eta\\,(\mathbf{1} - \mathbf{Q}\boldsymbol{\alpha}))$
 using the safe step size $\eta = 1/\lambda_{\max}(\mathbf{Q})$. Let us run this
 ascent on eight points in the plane and check three predictions: does the
 recovered hyperplane separate the data, do all positive multipliers sit on
@@ -161,12 +161,12 @@ $\tilde{\mathbf{w}}^\star = (\tfrac47, \tfrac47, -\tfrac37)$—that is,
 $\mathbf{w}^\star = (\tfrac47, \tfrac47)$ and $b^\star = -\tfrac37$—with
 $p^\star = d^\star = \tfrac{41}{98} \approx 0.418367$ and a duality gap near
 $10^{-16}$. (The equality of the primal and dual values also follows directly
-from the identity $\sum_i \alpha_i^\star = \|\tilde{\mathbf{w}}^\star\|^2$ at
+from the identity $\sum_i \alpha_i^\star = \\|\tilde{\mathbf{w}}^\star\\|^2$ at
 the optimum; see
 Exercise [Support vectors and the dual value](#ex_mdl-constrained-optimization-duality-offset-folded-svm-dual)a.)
 
 The printout also highlights a subtle point about interpreting dual solutions.
-Because the primal objective $\tfrac12\|\tilde{\mathbf{w}}\|^2$ is strictly
+Because the primal objective $\tfrac12\\|\tilde{\mathbf{w}}\\|^2$ is strictly
 convex, the primal optimum $\tilde{\mathbf{w}}^\star$ is unique. The dual
 optimum $\boldsymbol{\alpha}^\star$ is *not*. Here
 $\mathbf{Q} = \mathbf{G}\mathbf{G}^\top$, where $\mathbf{G}$ is the
@@ -178,29 +178,29 @@ $\mathbf{G}^\top\mathbf{d} = \mathbf{0}$. Moving $\boldsymbol{\alpha}^\star$
 along $\mathbf{d}$ leaves the quadratic term unchanged (since
 $\mathbf{Q}\mathbf{d} = \mathbf{0}$) and leaves the linear term unchanged as
 well, because every support vector has margin $1$:
-$\mathbf{1}^\top\mathbf{d} = \sum_i d_i\, y_i\tilde{\mathbf{w}}^{\star\top}\tilde{\mathbf{x}}_i = \tilde{\mathbf{w}}^{\star\top}\mathbf{G}^\top\mathbf{d} = 0$.
+$\mathbf{1}^\top\mathbf{d} = \sum_i d_i\\, y_i\tilde{\mathbf{w}}^{\star\top}\tilde{\mathbf{x}}_i = \tilde{\mathbf{w}}^{\star\top}\mathbf{G}^\top\mathbf{d} = 0$.
 Thus an entire line segment of multiplier vectors is optimal, all yielding the
 same $\tilde{\mathbf{w}}^\star$ and the same dual value; projected ascent from
 $\mathbf{0}$ simply returns one point on that segment. At each endpoint of the
 segment, one of the four margin-$1$ points actually has $\alpha_i = 0$
 (Exercise [Support vectors and the dual value](#ex_mdl-constrained-optimization-duality-offset-folded-svm-dual)c).
-Remember that complementary slackness runs in one direction: $\alpha_i > 0$
-guarantees margin $1$, but margin $1$ does not force $\alpha_i > 0$.
+Remember that complementary slackness runs in one direction: $\alpha_i \gt  0$
+guarantees margin $1$, but margin $1$ does not force $\alpha_i \gt  0$.
 
 #### Water-Filling <a id="water-filling" name="water-filling"></a>
 
 Our second worked example has both a closed-form solution and an unforgettable
 physical picture. Suppose a transmitter must divide a total power budget $P$
 across $n$ independent communication channels. Channel $i$ has background noise
-power $N_i > 0$, and allocating power $P_i \ge 0$ to it yields a transmission
+power $N_i \gt  0$, and allocating power $P_i \ge 0$ to it yields a transmission
 rate of $\log(1 + P_i / N_i)$ nats per use (Cover & Thomas, 1999). (Cover
 and Thomas include a factor of $\tfrac12$ for a real Gaussian channel, which
 rescales the Lagrange multiplier below without changing the optimal
 allocation.) To maximize the total rate, we solve
 
 $$
-\max_{\mathbf{P}}\; U(\mathbf{P}) = \sum_{i=1}^n \log\left(1 + \frac{P_i}{N_i}\right)
-\quad \textrm{subject to} \quad P_i \ge 0, \;\; \sum_i P_i = P.
+\max_{\mathbf{P}}\\; U(\mathbf{P}) = \sum_{i=1}^n \log\left(1 + \frac{P_i}{N_i}\right)
+\quad \textrm{subject to} \quad P_i \ge 0, \\;\\; \sum_i P_i = P.
 $$
 
 <p align="right">(35.7.13)</p>
@@ -220,7 +220,7 @@ $$
 $$
 
 Now read off the two cases. Whenever channel $i$ receives positive power
-($P_i > 0$), complementary slackness forces $\lambda_i = 0$, so
+($P_i \gt  0$), complementary slackness forces $\lambda_i = 0$, so
 $N_i + P_i = 1/\nu$: every active channel ends up at the exact same total
 level $1/\nu$. Whenever channel $i$ receives no power ($P_i = 0$), dual
 feasibility $\lambda_i = \nu - 1/N_i \ge 0$ requires $N_i \ge 1/\nu$. Writing
@@ -228,8 +228,8 @@ $\theta = 1/\nu$ for this common threshold, the optimal allocation takes the
 compact form
 
 $$
-P_i^\star = \max(\theta - N_i,\, 0),
-\qquad \textrm{with } \theta \textrm{ set by } \sum_i \max(\theta - N_i,\, 0) = P.
+P_i^\star = \max(\theta - N_i,\\, 0),
+\qquad \textrm{with } \theta \textrm{ set by } \sum_i \max(\theta - N_i,\\, 0) = P.
 $$
 
 This is the classic **water-filling** rule. Imagine each channel as a basin
@@ -239,7 +239,7 @@ water settles to a uniform surface level $\theta$, pouring the most power into
 the quietest channels and leaving any basin whose floor exceeds $\theta$
 completely dry. Because $\sum_i \max(\theta - N_i, 0)$ is continuous, piecewise
 linear, zero for $\theta \le \min_i N_i$, and strictly increasing for
-$\theta > \min_i N_i$, any budget $P > 0$ determines a unique water level
+$\theta \gt  \min_i N_i$, any budget $P \gt  0$ determines a unique water level
 $\theta$, which bisection finds effortlessly. (The simplex projection in
 [Projections and Projected Gradient Descent](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-projected-gd) has the same threshold structure inverted:
 subtract a common level from each coordinate and clip at zero.)
@@ -296,7 +296,7 @@ one-dimensional nonconvex example makes the gap concrete. Over the domain
 $\mathcal{D} = [0, 1]$, consider
 
 $$
-\min_{x \in [0, 1]}\; f(x) = -x^2
+\min_{x \in [0, 1]}\\; f(x) = -x^2
 \quad \textrm{subject to} \quad g(x) = x - \tfrac12 \le 0 .
 $$
 
@@ -312,11 +312,11 @@ $\mathcal{L}(0, \lambda) = -\lambda/2$ or
 $\mathcal{L}(1, \lambda) = \lambda/2 - 1$. Therefore,
 
 $$
-q(\lambda) = \min\!\left(-\frac{\lambda}{2},\; \frac{\lambda}{2} - 1\right),
+q(\lambda) = \min\\!\left(-\frac{\lambda}{2},\\; \frac{\lambda}{2} - 1\right),
 $$
 
 which is piecewise linear and concave, as guaranteed. The two lines intersect
-at $\lambda^\star = 1$, where $d^\star = -\tfrac12 < -\tfrac14 = p^\star$: a
+at $\lambda^\star = 1$, where $d^\star = -\tfrac12 \lt  -\tfrac14 = p^\star$: a
 strict duality gap of $\tfrac14$. Let us plot $q(\lambda)$ alongside $p^\star$
 to compare this nonconvex dual curve with the clipping plot from the start of
 the section.
@@ -339,10 +339,10 @@ d2l.plot(lams, [q, np.full_like(lams, p_star)], 'lambda', 'value',
 Unlike the clipping curve, which rose smoothly to touch $p^\star$, this tent
 peaks at $-\tfrac12$, a full quarter below the primal optimum. Notice that a
 strictly feasible point certainly exists—$x = \tfrac14$ lies in the interior of
-$\mathcal{D}$ with $g(\tfrac14) = -\tfrac14 < 0$—so the gap is caused entirely
+$\mathcal{D}$ with $g(\tfrac14) = -\tfrac14 \lt  0$—so the gap is caused entirely
 by the lack of convexity, not by a failure of Slater's condition. Returning to
 panel (b) of [Figure: The supporting-line geometry of duality](32_chapter_mdl-optimization-07-duality.md#fig_mdl-opt-primal-dual-gap), the image curve
-$\{(u, -(u + \tfrac12)^2) : u \in [-\tfrac12, \tfrac12]\}$ bends downward, so
+$\\{(u, -(u + \tfrac12)^2) : u \in [-\tfrac12, \tfrac12]\\}$ bends downward, so
 no supporting line below $\mathcal{A}$ can reach $(0, p^\star)$; the highest
 one, of slope $-1$, certifies only $-\tfrac12$.
 
@@ -368,7 +368,7 @@ condition (a strictly feasible point for all non-affine inequalities), strong
 duality closes the gap ($d^\star = p^\star$) and attained primal--dual optima
 form a saddle point of the Lagrangian. For linear constraints, the dual reduces
 to the convex conjugate,
-$q(\boldsymbol{\lambda}) = -f^*(-\mathbf{A}^\top\boldsymbol{\lambda}) - \mathbf{b}^\top\boldsymbol{\lambda}$,
+$q(\boldsymbol{\lambda}) = -f^\ast(-\mathbf{A}^\top\boldsymbol{\lambda}) - \mathbf{b}^\top\boldsymbol{\lambda}$,
 which turns conjugate pairs such as log-sum-exp and negative entropy directly
 into dual formulations. Under strong duality, the optimal multipliers act as
 shadow prices ($\lambda_i^\star = -\partial p^\star / \partial u_i$ and
@@ -383,7 +383,7 @@ minimizing $-x^2$ on $[0, 1]$ subject to $x \le \tfrac12$.
 
 1. <a id="ex_mdl-convexity-conjugate-pairs" name="ex_mdl-convexity-conjugate-pairs"></a>**Conjugate pairs.** Compute each conjugate
    from [Eq. 35.7.6](32_chapter_mdl-optimization-07-duality.md#eq_mdl-opt-conjugate).
-    1. $f(\mathbf{x}) = \lambda\|\mathbf{x}\|_1$ with $\lambda > 0$.
+    1. $f(\mathbf{x}) = \lambda\\|\mathbf{x}\\|_1$ with $\lambda \gt  0$.
     1. $f(\mathbf{x}) = \tfrac12 \mathbf{x}^\top \mathbf{A} \mathbf{x}$ with
        $\mathbf{A} \succ 0$. What does the Fenchel--Young inequality
        [Eq. 35.7.7](32_chapter_mdl-optimization-07-duality.md#eq_mdl-opt-fenchel-young) state for this pair?
@@ -396,7 +396,7 @@ minimizing $-x^2$ on $[0, 1]$ subject to $x \le \tfrac12$.
     1. The double well $\phi_0(x) = (x^2 - 1)^2$ of
        [Recognizing Convexity](32_chapter_mdl-optimization-03-convexity.md#subsec_mdl-recognizing-convexity) (the function $\phi$ there
        without its tilt $x/2$) is not convex. Find its convex envelope
-       $\phi_0^{**}$ and the set on which $\phi_0^{**} < \phi_0$.
+       $\phi_0^{\ast\ast}$ and the set on which $\phi_0^{\ast\ast} \lt  \phi_0$.
 
    *Adapted from Boyd and Vandenberghe,
    [Convex Optimization](https://web.stanford.edu/~boyd/cvxbook/),
@@ -425,23 +425,23 @@ minimizing $-x^2$ on $[0, 1]$ subject to $x \le \tfrac12$.
 
 1. **A dual certificate for $\ell_1$ minimization.** Basis pursuit,
 
-   $$\min_{\mathbf{x}}\; \|\mathbf{x}\|_1 \quad \textrm{subject to} \quad \mathbf{A}\mathbf{x} = \mathbf{b},$$
+   $$\min_{\mathbf{x}}\\; \\|\mathbf{x}\\|_1 \quad \textrm{subject to} \quad \mathbf{A}\mathbf{x} = \mathbf{b},$$
 
-   with $\mathbf{A} \in \mathbb{R}^{m \times n}$ and $m < n$, selects a sparse
+   with $\mathbf{A} \in \mathbb{R}^{m \times n}$ and $m \lt  n$, selects a sparse
    solution of an underdetermined linear system. Its constraints are affine,
    so Slater's condition needs only a feasible point and gives
    $d^\star = p^\star$ whenever the system has a solution. The conjugate of
-   $\|\cdot\|_1$ is the indicator of the box
-   $\{\mathbf{y} : \|\mathbf{y}\|_\infty \le 1\}$.
+   $\\|\cdot\\|_1$ is the indicator of the box
+   $\\{\mathbf{y} : \\|\mathbf{y}\\|_\infty \le 1\\}$.
     1. Use the equality form of [Eq. 35.7.8](32_chapter_mdl-optimization-07-duality.md#eq_mdl-opt-dual-conjugate) to show
        that, after replacing $\boldsymbol{\nu}$ by $-\boldsymbol{\nu}$, the
        dual problem is $\max_{\boldsymbol{\nu}} \mathbf{b}^\top \boldsymbol{\nu}$
-       subject to $\|\mathbf{A}^\top \boldsymbol{\nu}\|_\infty \le 1$.
-    1. Solve both problems by hand for $\mathbf{A} = (1\;\; 2)$ and $b = 2$,
+       subject to $\\|\mathbf{A}^\top \boldsymbol{\nu}\\|_\infty \le 1$.
+    1. Solve both problems by hand for $\mathbf{A} = (1\\;\\; 2)$ and $b = 2$,
        and check $d^\star = p^\star$.
     1. Let $\mathbf{x}^\star$ and $\boldsymbol{\nu}^\star$ be optimal. Show
        that $x_i^\star = 0$ wherever
-       $|(\mathbf{A}^\top \boldsymbol{\nu}^\star)_i| < 1$, and that
+       $|(\mathbf{A}^\top \boldsymbol{\nu}^\star)_i| \lt  1$, and that
        $(\mathbf{A}^\top \boldsymbol{\nu}^\star)_i = \mathrm{sign}(x_i^\star)$
        wherever $x_i^\star \neq 0$. A candidate $\mathbf{x}$ with
        $\mathbf{A}\mathbf{x} = \mathbf{b}$ is given. Which conditions must a
@@ -452,20 +452,20 @@ minimizing $-x^2$ on $[0, 1]$ subject to $x \le \tfrac12$.
    [Eq. 35.7.12](#eq_mdl-opt-svm-dual-folded), let $\boldsymbol{\alpha}^\star$ be
    optimal and
    $\tilde{\mathbf{w}}^\star = \sum_i \alpha_i^\star y_i \tilde{\mathbf{x}}_i$.
-    1. Show that $\sum_i \alpha_i^\star = \|\tilde{\mathbf{w}}^\star\|^2$ by
+    1. Show that $\sum_i \alpha_i^\star = \\|\tilde{\mathbf{w}}^\star\\|^2$ by
        writing the KKT conditions of the dual over the orthant. Conclude that
        the dual optimal value equals the primal value
-       $\tfrac12 \|\tilde{\mathbf{w}}^\star\|^2$.
+       $\tfrac12 \\|\tilde{\mathbf{w}}^\star\\|^2$.
     1. Show that deleting a training point with $\alpha_j^\star = 0$ leaves
        the remaining multipliers optimal for the smaller problem and leaves
        $\tilde{\mathbf{w}}^\star$ unchanged. In leave-one-out validation, each
        of the $n$ points is classified by the SVM trained on the other
        $n - 1$ points. Conclude that the leave-one-out error rate is at most
-       the fraction of points with $\alpha_i^\star > 0$, for every optimal
+       the fraction of points with $\alpha_i^\star \gt  0$, for every optimal
        $\boldsymbol{\alpha}^\star$. Which optimal $\boldsymbol{\alpha}^\star$
        gives the best bound?
     1. [code] The matrix $\mathbf{Q}$ of the SVM cell has rank $3$. Let $S$
-       be the four indices with $\alpha_i^\star > 0$ and $\mathbf{G}_S$ the
+       be the four indices with $\alpha_i^\star \gt  0$ and $\mathbf{G}_S$ the
        corresponding rows of `G`. Find a nonzero $\mathbf{d} \in \mathbb{R}^4$
        with $\mathbf{G}_S^\top\mathbf{d} = \mathbf{0}$ (use `np.linalg.svd` of
        $\mathbf{G}_S^\top$), and move $\boldsymbol{\alpha}^\star_S + t\mathbf{d}$ in
@@ -480,13 +480,13 @@ minimizing $-x^2$ on $[0, 1]$ subject to $x \le \tfrac12$.
 1. <a id="ex_mdl-lagrangian-duality-descent-ascent" name="ex_mdl-lagrangian-duality-descent-ascent"></a>[code] **Gradient descent--ascent.** ● Primal--dual methods and GAN
    training update the minimizing variable by gradient descent and the
    maximizing variable by gradient ascent at the same time.
-    1. For the bilinear game $\min_x \max_y\, xy$, whose saddle point is the
+    1. For the bilinear game $\min_x \max_y\\, xy$, whose saddle point is the
        origin, write simultaneous descent--ascent,
        $x \leftarrow x - \eta y$ and $y \leftarrow y + \eta x$, as a linear
        map. Show that every nonzero start spirals away from the saddle for
-       every $\eta > 0$. Show that the alternating version, in which the
+       every $\eta \gt  0$. Show that the alternating version, in which the
        $y$-update uses the new $x$, is a linear map with determinant $1$.
-       What do its iterates do for $\eta < 2$?
+       What do its iterates do for $\eta \lt  2$?
     1. Run simultaneous descent--ascent on the Lagrangian
        $\mathcal{L}(\mathbf{x}, \nu) = \tfrac12\mathbf{x}^\top \mathbf{x} + \nu(\mathbf{a}^\top \mathbf{x} - b)$
        of the closest-point problem of [The Closest Point on a Hyperplane](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-closest-point), here
@@ -495,9 +495,9 @@ minimizing $-x^2$ on $[0, 1]$ subject to $x \le \tfrac12$.
        iterates converge to
        $(\mathbf{x}^\star, \nu^\star)$. Derive them from the eigenvalues of
        the update acting on the pair
-       $(\mathbf{a}^\top \mathbf{x} / \|\mathbf{a}\|, \nu)$ and on the
+       $(\mathbf{a}^\top \mathbf{x} / \\|\mathbf{a}\\|, \nu)$ and on the
        components of $\mathbf{x}$ orthogonal to $\mathbf{a}$.
-    1. Add $\tfrac{\epsilon}{2} x^2$ with $0 < \epsilon \le 2$ to the
+    1. Add $\tfrac{\epsilon}{2} x^2$ with $0 \lt  \epsilon \le 2$ to the
        objective of the bilinear game. For which step sizes does simultaneous
        descent--ascent converge now? Which term of the Lagrangian of the
        previous part plays the role of $\epsilon$?
@@ -508,16 +508,16 @@ minimizing $-x^2$ on $[0, 1]$ subject to $x \le \tfrac12$.
    one-dimensional loss $\ell(w) = (w - 1)^2 (w - 3)^2 - w$, whose local
    minima lie near $w = 1.16$ and $w = 3.11$.
     1. On a fine grid of $w$, compute the penalized minimizers
-       $w_\lambda = \mathrm{argmin}_w\, \ell(w) + \tfrac\lambda2 w^2$ for
+       $w_\lambda = \mathrm{argmin}_w\\, \ell(w) + \tfrac\lambda2 w^2$ for
        $\lambda$ on a logarithmic grid, and the constrained optimum
-       $p^\star(r) = \min \{\ell(w) : w^2 \le r^2\}$ for $r \in [0, 3.2]$. Plot
+       $p^\star(r) = \min \\{\ell(w) : w^2 \le r^2\\}$ for $r \in [0, 3.2]$. Plot
        the points $(w_\lambda^2, \ell(w_\lambda))$ on top of the curve
        $(r^2, p^\star(r))$. Which budgets $r$ are never the norm $|w_\lambda|$
        of a penalized minimizer?
     1. Show that $w_\lambda$ minimizes $\ell(w) + \tfrac\lambda2 w^2$ if and
        only if the line of slope $-\tfrac\lambda2$ through
        $(w_\lambda^2, \ell(w_\lambda))$ lies below every point of the set
-       $\{(w^2, \ell(w)) : w \in \mathbb{R}\}$. Use this and the
+       $\\{(w^2, \ell(w)) : w \in \mathbb{R}\\}$. Use this and the
        supporting-line picture of [Figure: The supporting-line geometry of duality](32_chapter_mdl-optimization-07-duality.md#fig_mdl-opt-primal-dual-gap) to
        explain the missing budgets.
     1. Pick a budget $r$ in the missing range at which the constraint is
@@ -533,17 +533,17 @@ minimizing $-x^2$ on $[0, 1]$ subject to $x \le \tfrac12$.
    the cheapest plan $\boldsymbol{\Gamma}$ that moves the mass $\mathbf{p}$ to
    the mass $\mathbf{r}$,
 
-   $$\mathrm{OT} = \min_{\boldsymbol{\Gamma} \ge 0}\; \sum_{i,j} C_{ij} \Gamma_{ij} \quad \textrm{subject to} \quad \boldsymbol{\Gamma} \mathbf{1} = \mathbf{p}, \;\; \boldsymbol{\Gamma}^\top \mathbf{1} = \mathbf{r},$$
+   $$\mathrm{OT} = \min_{\boldsymbol{\Gamma} \ge 0}\\; \sum_{i,j} C_{ij} \Gamma_{ij} \quad \textrm{subject to} \quad \boldsymbol{\Gamma} \mathbf{1} = \mathbf{p}, \\;\\; \boldsymbol{\Gamma}^\top \mathbf{1} = \mathbf{r},$$
 
    a linear program with $nm$ variables. Entropic regularization
    (Cuturi, 2013) adds $\varepsilon \sum_{i,j} \Gamma_{ij} (\log \Gamma_{ij} - 1)$
-   to the objective, with $\varepsilon > 0$; let $\boldsymbol{\Gamma}_\varepsilon$
+   to the objective, with $\varepsilon \gt  0$; let $\boldsymbol{\Gamma}_\varepsilon$
    be the regularized optimum. Its solution by Sinkhorn iterations is used to
    compare distributions (Peyre & Cuturi, 2019).
     1. Form the Lagrangian with the terms
        $\boldsymbol{\phi}^\top (\mathbf{p} - \boldsymbol{\Gamma} \mathbf{1}) + \boldsymbol{\psi}^\top (\mathbf{r} - \boldsymbol{\Gamma}^\top \mathbf{1})$
        for the marginal constraints. Show that
-       $\boldsymbol{\Gamma}_\varepsilon = \mathrm{diag}(\mathbf{u})\, \mathbf{K}\, \mathrm{diag}(\mathbf{v})$
+       $\boldsymbol{\Gamma}_\varepsilon = \mathrm{diag}(\mathbf{u})\\, \mathbf{K}\\, \mathrm{diag}(\mathbf{v})$
        with $K_{ij} = e^{-C_{ij} / \varepsilon}$, $u_i = e^{\phi_i / \varepsilon}$,
        and $v_j = e^{\psi_j / \varepsilon}$. Why can the sign constraints
        $\Gamma_{ij} \ge 0$ be left out of the Lagrangian?
@@ -571,15 +571,15 @@ minimizing $-x^2$ on $[0, 1]$ subject to $x \le \tfrac12$.
        problem.
 
 1. <a id="ex_mdl-lagrangian-duality-ridge-dual" name="ex_mdl-lagrangian-duality-ridge-dual"></a>[code] **The dual of ridge regression.** Write
-   $\min_{\mathbf{w}}\tfrac12\|\mathbf{A}\mathbf{w} - \mathbf{b}\|^2 + \tfrac\lambda2\|\mathbf{w}\|^2$,
+   $\min_{\mathbf{w}}\tfrac12\\|\mathbf{A}\mathbf{w} - \mathbf{b}\\|^2 + \tfrac\lambda2\\|\mathbf{w}\\|^2$,
    with $\mathbf{A} \in \mathbb{R}^{n \times d}$, as
-   $\min_{\mathbf{w}, \mathbf{z}}\tfrac12\|\mathbf{z}\|^2 + \tfrac\lambda2\|\mathbf{w}\|^2$
+   $\min_{\mathbf{w}, \mathbf{z}}\tfrac12\\|\mathbf{z}\\|^2 + \tfrac\lambda2\\|\mathbf{w}\\|^2$
    subject to $\mathbf{A}\mathbf{w} - \mathbf{b} - \mathbf{z} = \mathbf{0}$,
    with multiplier $\boldsymbol{\alpha} \in \mathbb{R}^n$.
     1. Minimize the Lagrangian over $\mathbf{z}$ and $\mathbf{w}$ to get
        $\mathbf{z} = \boldsymbol{\alpha}$, $\mathbf{w} = -\mathbf{A}^\top\boldsymbol{\alpha}/\lambda$,
        and the dual function
-       $q(\boldsymbol{\alpha}) = -\tfrac12\|\boldsymbol{\alpha}\|^2 - \tfrac1{2\lambda}\boldsymbol{\alpha}^\top\mathbf{A}\mathbf{A}^\top\boldsymbol{\alpha} - \mathbf{b}^\top\boldsymbol{\alpha}$.
+       $q(\boldsymbol{\alpha}) = -\tfrac12\\|\boldsymbol{\alpha}\\|^2 - \tfrac1{2\lambda}\boldsymbol{\alpha}^\top\mathbf{A}\mathbf{A}^\top\boldsymbol{\alpha} - \mathbf{b}^\top\boldsymbol{\alpha}$.
        Why does strong duality hold?
     1. Maximize $q$ to get
        $\boldsymbol{\alpha}^\star = -\lambda(\mathbf{A}\mathbf{A}^\top + \lambda\mathbf{I})^{-1}\mathbf{b}$

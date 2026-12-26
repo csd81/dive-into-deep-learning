@@ -29,12 +29,12 @@ torch.set_float32_matmul_precision('high')  # tf32 matmuls on tensor cores
 
 We want one distribution on which every quantity of the chapter is exact at every noise level, so that each learned field and sampler can be checked against the truth. A mixture of Gaussians in the plane will do. Ours has three components with means $(-2.5, -1.5)$, $(2.5, -1.5)$ and $(0, 2.5)$, mixture weights $\pi_k = 0.5, 0.3, 0.2$, and a common standard deviation $s = 0.5$ per coordinate. The modes are far apart compared with their width, so the density has deep valleys between them, and the unequal weights give a sampler something to get wrong.
 
-The *score* of a density $p$ is the gradient of its logarithm, $\nabla \log p(\mathbf{x})$, a vector field that points in the direction in which the density grows fastest. For the mixture $p(\mathbf{x}) = \sum_k \pi_k\, \mathcal{N}(\mathbf{x}; \boldsymbol\mu_k, s^2\mathbf{I})$ it reads
+The *score* of a density $p$ is the gradient of its logarithm, $\nabla \log p(\mathbf{x})$, a vector field that points in the direction in which the density grows fastest. For the mixture $p(\mathbf{x}) = \sum_k \pi_k\\, \mathcal{N}(\mathbf{x}; \boldsymbol\mu_k, s^2\mathbf{I})$ it reads
 
 $$
 \begin{aligned}
-\nabla \log p(\mathbf{x}) &= \sum_k r_k(\mathbf{x})\, \frac{\boldsymbol\mu_k - \mathbf{x}}{s^2}, \\
-r_k(\mathbf{x}) &= \frac{\pi_k\, \mathcal{N}(\mathbf{x}; \boldsymbol\mu_k, s^2\mathbf{I})}{p(\mathbf{x})}.
+\nabla \log p(\mathbf{x}) &= \sum_k r_k(\mathbf{x})\\, \frac{\boldsymbol\mu_k - \mathbf{x}}{s^2}, \\
+r_k(\mathbf{x}) &= \frac{\pi_k\\, \mathcal{N}(\mathbf{x}; \boldsymbol\mu_k, s^2\mathbf{I})}{p(\mathbf{x})}.
 \end{aligned}
 $$
 
@@ -143,7 +143,7 @@ def scatter_panels(samples, titles=None, data=None, lim=4.5,  #@save
     return axes[0]
 ```
 
-What should a perfect sampler print? The weights $0.5$, $0.3$ and $0.2$, up to sampling noise. In two dimensions the squared distance of a Gaussian draw from its mean is exponentially distributed with mean $2s^2 = 0.5$, so a fraction $e^{-(3s)^2/(2s^2)} = e^{-4.5} \approx 1\%$ of the points stray, and the spread of the rest is a little below $0.5$. We check this on 2,000 draws, the training set of the section's two-dimensional experiments.
+What should a perfect sampler print? The weights $0.5$, $0.3$ and $0.2$, up to sampling noise. In two dimensions the squared distance of a Gaussian draw from its mean is exponentially distributed with mean $2s^2 = 0.5$, so a fraction $e^{-(3s)^2/(2s^2)} = e^{-4.5} \approx 1\\%$ of the points stray, and the spread of the rest is a little below $0.5$. We check this on 2,000 draws, the training set of the section's two-dimensional experiments.
 
 <a id="denoising-the-running-example-4" name="denoising-the-running-example-4"></a>
 
@@ -163,7 +163,7 @@ The regression of the opening has two natural targets, the clean point and a vec
 
 #### Noise and the Regression Target <a id="noise-and-the-regression-target" name="noise-and-the-regression-target"></a>
 
-Pick a noise level $\sigma > 0$, draw a clean point $\mathbf{x}_0 \sim p$ and standard Gaussian noise $\boldsymbol\epsilon \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$, and form the noisy point $\tilde{\mathbf{x}} = \mathbf{x}_0 + \sigma \boldsymbol\epsilon$. Its density $p_\sigma$ is the data density blurred by a Gaussian of width $\sigma$, positive and smooth everywhere even when $p$ is not. A denoiser $D$ is trained to minimize $\mathbb{E}\|D(\tilde{\mathbf{x}}) - \mathbf{x}_0\|^2$. Squared error is minimized by the conditional mean of the target given the input, the fact recalled at the start of this section ([Section 16.7](22_chapter_generative-adversarial-networks-03-adversarial-losses-beyond-gans.md#sec_gan_beyond)), so the optimal denoiser is the *posterior mean* $\mathbb{E}[\mathbf{x}_0 \mid \tilde{\mathbf{x}}]$: the average of the clean points that could have produced $\tilde{\mathbf{x}}$, each weighted by how likely it is to have done so.
+Pick a noise level $\sigma \gt  0$, draw a clean point $\mathbf{x}_0 \sim p$ and standard Gaussian noise $\boldsymbol\epsilon \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$, and form the noisy point $\tilde{\mathbf{x}} = \mathbf{x}_0 + \sigma \boldsymbol\epsilon$. Its density $p_\sigma$ is the data density blurred by a Gaussian of width $\sigma$, positive and smooth everywhere even when $p$ is not. A denoiser $D$ is trained to minimize $\mathbb{E}\\|D(\tilde{\mathbf{x}}) - \mathbf{x}_0\\|^2$. Squared error is minimized by the conditional mean of the target given the input, the fact recalled at the start of this section ([Section 16.7](22_chapter_generative-adversarial-networks-03-adversarial-losses-beyond-gans.md#sec_gan_beyond)), so the optimal denoiser is the *posterior mean* $\mathbb{E}[\mathbf{x}_0 \mid \tilde{\mathbf{x}}]$: the average of the clean points that could have produced $\tilde{\mathbf{x}}$, each weighted by how likely it is to have done so.
 
 The same regression can aim at a different target. Given the clean point, the noisy point is Gaussian around it, and the score of this conditional density is
 
@@ -182,8 +182,8 @@ a vector pointing from the noisy point back to the clean one. *Denoising score m
 $$
 \begin{aligned}
 J_{\mathrm{DSM}}(\boldsymbol\theta)
-&= \tfrac12\, \mathbb{E}_{\mathbf{x}_0, \boldsymbol\epsilon}
-\Big\| \mathbf{s}_{\boldsymbol\theta}(\mathbf{x}_0 + \sigma \boldsymbol\epsilon) + \frac{\boldsymbol\epsilon}{\sigma} \Big\|^2.
+&= \tfrac12\\, \mathbb{E}_{\mathbf{x}_0, \boldsymbol\epsilon}
+\Big\\| \mathbf{s}_{\boldsymbol\theta}(\mathbf{x}_0 + \sigma \boldsymbol\epsilon) + \frac{\boldsymbol\epsilon}{\sigma} \Big\\|^2.
 \end{aligned}
 $$
 
@@ -194,19 +194,19 @@ $$
 The minimizer is again a conditional mean, now of the conditional score, and Vincent's theorem identifies it: *the score of the noised data is the posterior mean of the conditional score*,
 
 $$
-\mathbb{E}\Big[ -\frac{\boldsymbol\epsilon}{\sigma} \,\Big|\, \tilde{\mathbf{x}} \Big] = \nabla \log p_\sigma(\tilde{\mathbf{x}}).
+\mathbb{E}\Big[ -\frac{\boldsymbol\epsilon}{\sigma} \\,\Big|\\, \tilde{\mathbf{x}} \Big] = \nabla \log p_\sigma(\tilde{\mathbf{x}}).
 $$
 
 <p align="right">(17.1.4)</p>
 
 <a id="eq_diffusion-posterior-mean-score" name="eq_diffusion-posterior-mean-score"></a>
 
-The proof is two lines of Bayes' rule. The noisy density is the clean one blurred by the noise, $p_\sigma(\tilde{\mathbf{x}}) = \int p(\mathbf{x}_0)\, p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x}_0)\, d\mathbf{x}_0$. Differentiate under the integral, write the gradient of the kernel as the kernel times the gradient of its logarithm, and divide by $p_\sigma(\tilde{\mathbf{x}})$:
+The proof is two lines of Bayes' rule. The noisy density is the clean one blurred by the noise, $p_\sigma(\tilde{\mathbf{x}}) = \int p(\mathbf{x}_0)\\, p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x}_0)\\, d\mathbf{x}_0$. Differentiate under the integral, write the gradient of the kernel as the kernel times the gradient of its logarithm, and divide by $p_\sigma(\tilde{\mathbf{x}})$:
 
 $$
 \begin{aligned}
 \nabla \log p_\sigma(\tilde{\mathbf{x}})
-&= \int \frac{p(\mathbf{x}_0)\, p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x}_0)}{p_\sigma(\tilde{\mathbf{x}})}\, \nabla_{\tilde{\mathbf{x}}} \log p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x}_0)\, d\mathbf{x}_0.
+&= \int \frac{p(\mathbf{x}_0)\\, p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x}_0)}{p_\sigma(\tilde{\mathbf{x}})}\\, \nabla_{\tilde{\mathbf{x}}} \log p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x}_0)\\, d\mathbf{x}_0.
 \end{aligned}
 $$
 
@@ -219,7 +219,7 @@ The regression on per-pair targets therefore fits the score of $p_\sigma$, which
 The two regressions, onto the clean point and onto $-\boldsymbol\epsilon/\sigma$, have targets related by the map $\mathbf{x}_0 \mapsto (\mathbf{x}_0 - \tilde{\mathbf{x}})/\sigma^2$, which is affine once $\tilde{\mathbf{x}}$ is given, so their minimizers, two conditional means, are related by the same map. Solving for the posterior mean gives *Tweedie's formula* (Efron, 2011),
 
 $$
-\mathbb{E}[\mathbf{x}_0 \mid \tilde{\mathbf{x}}] = \tilde{\mathbf{x}} + \sigma^2\, \nabla \log p_\sigma(\tilde{\mathbf{x}}).
+\mathbb{E}[\mathbf{x}_0 \mid \tilde{\mathbf{x}}] = \tilde{\mathbf{x}} + \sigma^2\\, \nabla \log p_\sigma(\tilde{\mathbf{x}}).
 $$
 
 <p align="right">(17.1.5)</p>
@@ -230,8 +230,8 @@ The best denoiser takes one step of size $\sigma^2$ up the score of the noisy de
 
 $$
 \begin{aligned}
-\hat{\mathbf{x}}_0(\tilde{\mathbf{x}}) &= \tilde{\mathbf{x}} + \sigma^2\, \hat{\mathbf{s}}(\tilde{\mathbf{x}}), \\
-\hat{\boldsymbol\epsilon}(\tilde{\mathbf{x}}) &= \frac{\tilde{\mathbf{x}} - \hat{\mathbf{x}}_0(\tilde{\mathbf{x}})}{\sigma} = -\sigma\, \hat{\mathbf{s}}(\tilde{\mathbf{x}}).
+\hat{\mathbf{x}}_0(\tilde{\mathbf{x}}) &= \tilde{\mathbf{x}} + \sigma^2\\, \hat{\mathbf{s}}(\tilde{\mathbf{x}}), \\
+\hat{\boldsymbol\epsilon}(\tilde{\mathbf{x}}) &= \frac{\tilde{\mathbf{x}} - \hat{\mathbf{x}}_0(\tilde{\mathbf{x}})}{\sigma} = -\sigma\\, \hat{\mathbf{s}}(\tilde{\mathbf{x}}).
 \end{aligned}
 $$
 
@@ -244,7 +244,7 @@ A network trained to output any one of the three gives the other two.
 The smallest case shows what the step does. Let the data be Gaussian, $\mathcal{N}(\boldsymbol\mu, v\mathbf{I})$. Then $p_\sigma = \mathcal{N}(\boldsymbol\mu, (v + \sigma^2)\mathbf{I})$ has the score $-(\tilde{\mathbf{x}} - \boldsymbol\mu)/(v + \sigma^2)$, and Tweedie's formula gives
 
 $$
-\mathbb{E}[\mathbf{x}_0 \mid \tilde{\mathbf{x}}] = \boldsymbol\mu + \frac{v}{v + \sigma^2}\, (\tilde{\mathbf{x}} - \boldsymbol\mu).
+\mathbb{E}[\mathbf{x}_0 \mid \tilde{\mathbf{x}}] = \boldsymbol\mu + \frac{v}{v + \sigma^2}\\, (\tilde{\mathbf{x}} - \boldsymbol\mu).
 $$
 
 The denoiser shrinks the noisy offset from the mean by the factor $v/(v + \sigma^2)$, and the posterior variance per coordinate is $v\sigma^2/(v + \sigma^2)$. With $v = s^2 = 0.25$ and $\sigma = 0.3$ the factor is $0.74$, and the squared error per coordinate falls from $\sigma^2 = 0.09$ to $0.066$. Away from the valleys the posterior mean of the running example is this shrinkage toward the nearest mean, so over the two coordinates of a point denoising should lower the squared error from $0.18$ to about $0.13$.
@@ -357,7 +357,7 @@ for name, x0_hat in (('noisy point', xt), ('posterior mean', exact),
 
 The exact posterior mean lowers the squared error from $0.18$ to about $0.13$, as the Gaussian case predicted, and Tweedie's step with the trained score comes within about one percent of it. After 2,000 steps on 2,000 points the network is a nearly optimal denoiser, and therefore a usable score.
 
-As a score it is a little less good than that sounds. The score enters the denoiser multiplied by $\sigma^2 = 0.09$, and in expectation the excess error of Tweedie's step over the posterior mean is exactly $\sigma^4$ times the mean squared error of the score; the cross term vanishes because the error of the posterior mean averages to zero given $\tilde{\mathbf{x}}$. The gap of about $0.001$ thus stands for a score error $\tfrac12\mathbb{E}\|\hat{\mathbf{s}} - \nabla \log p_\sigma\|^2$ of about $0.06$. A denoiser can look nearly perfect while its score is visibly off, and the score is what a sampler follows.
+As a score it is a little less good than that sounds. The score enters the denoiser multiplied by $\sigma^2 = 0.09$, and in expectation the excess error of Tweedie's step over the posterior mean is exactly $\sigma^4$ times the mean squared error of the score; the cross term vanishes because the error of the posterior mean averages to zero given $\tilde{\mathbf{x}}$. The gap of about $0.001$ thus stands for a score error $\tfrac12\mathbb{E}\\|\hat{\mathbf{s}} - \nabla \log p_\sigma\\|^2$ of about $0.06$. A denoiser can look nearly perfect while its score is visibly off, and the score is what a sampler follows.
 
 #### Scores and Normalizers <a id="scores-and-normalizers" name="scores-and-normalizers"></a>
 
@@ -366,7 +366,7 @@ Why learn a score rather than a density? A network with a scalar output $E_{\bol
 $$
 p_{\boldsymbol\theta}(\mathbf{x}) = \frac{\exp(-E_{\boldsymbol\theta}(\mathbf{x}))}{Z_{\boldsymbol\theta}},
 \qquad
-Z_{\boldsymbol\theta} = \int \exp(-E_{\boldsymbol\theta}(\mathbf{x}))\, d\mathbf{x}.
+Z_{\boldsymbol\theta} = \int \exp(-E_{\boldsymbol\theta}(\mathbf{x}))\\, d\mathbf{x}.
 $$
 
 <p align="right">(17.1.7)</p>
@@ -378,14 +378,14 @@ The normalizer is what makes learning meaningful: since the total mass is fixed,
 A field $\mathbf{s}$ is compared with the data by the *Fisher divergence*, the mean squared distance between the two fields where the data lie:
 
 $$
-D_{\mathrm{F}}(p, \mathbf{s}) = \tfrac12\, \mathbb{E}_{\mathbf{x} \sim p} \big\| \mathbf{s}(\mathbf{x}) - \nabla \log p(\mathbf{x}) \big\|^2.
+D_{\mathrm{F}}(p, \mathbf{s}) = \tfrac12\\, \mathbb{E}_{\mathbf{x} \sim p} \big\\| \mathbf{s}(\mathbf{x}) - \nabla \log p(\mathbf{x}) \big\\|^2.
 $$
 
 <p align="right">(17.1.8)</p>
 
 <a id="eq_diffusion-esm" name="eq_diffusion-esm"></a>
 
-It contains the unknown data score, which *Hyvärinen's identity* (Hyvarinen, 2005) removes by integration by parts: up to a constant, $D_{\mathrm{F}}$ equals $\mathbb{E}_{p}[\tfrac12\|\mathbf{s}\|^2 + \nabla \cdot \mathbf{s}]$, an average over data with no normalizer and no chain ([Learning the Score](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-matching)). Its second term, $\nabla \cdot \mathbf{s}$, the trace of the Jacobian of $\mathbf{s}$, costs one backward pass per input dimension, too many for images. Denoising removes that cost as well: by Vincent's theorem, [Eq. 17.1.3](#eq_diffusion-dsm) is the Fisher divergence to $p_\sigma$ up to a constant.
+It contains the unknown data score, which *Hyvärinen's identity* (Hyvarinen, 2005) removes by integration by parts: up to a constant, $D_{\mathrm{F}}$ equals $\mathbb{E}_{p}[\tfrac12\\|\mathbf{s}\\|^2 + \nabla \cdot \mathbf{s}]$, an average over data with no normalizer and no chain ([Learning the Score](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-matching)). Its second term, $\nabla \cdot \mathbf{s}$, the trace of the Jacobian of $\mathbf{s}$, costs one backward pass per input dimension, too many for images. Denoising removes that cost as well: by Vincent's theorem, [Eq. 17.1.3](#eq_diffusion-dsm) is the Fisher divergence to $p_\sigma$ up to a constant.
 
 ### Limits of a Single Noise Level <a id="limits-of-a-single-noise-level" name="limits-of-a-single-noise-level"></a>
 
@@ -401,12 +401,12 @@ A large noise level has the opposite problem. The regression is well conditioned
 
 $$
 \begin{aligned}
-\tfrac12\, \mathbb{E}_p \big\| \nabla \log p_\sigma - \nabla \log p \big\|^2
-&= \frac{d\, \sigma^4}{2 s^2 (s^2 + \sigma^2)^2}.
+\tfrac12\\, \mathbb{E}_p \big\\| \nabla \log p_\sigma - \nabla \log p \big\\|^2
+&= \frac{d\\, \sigma^4}{2 s^2 (s^2 + \sigma^2)^2}.
 \end{aligned}
 $$
 
-The bias grows like $\sigma^4$ at first. For $s = 0.5$ and $d = 2$ it is $0.0004$ at $\sigma = 0.05$, $0.28$ at $\sigma = 0.3$ and $2.6$ at $\sigma = 1$, and the well-separated mixture has nearly the same values. Divided by the size of the clean score, $\tfrac12 \mathbb{E}_p\|\nabla \log p\|^2 = d/(2s^2)$, it becomes $(\sigma^2/(s^2 + \sigma^2))^2$, which depends only on $\sigma/s$. The smoothed score stays within $10\%$ of the clean one, in root-mean-square terms, while $\sigma < s/3 \approx 0.17$, so we should expect the bias to start to matter near there.
+The bias grows like $\sigma^4$ at first. For $s = 0.5$ and $d = 2$ it is $0.0004$ at $\sigma = 0.05$, $0.28$ at $\sigma = 0.3$ and $2.6$ at $\sigma = 1$, and the well-separated mixture has nearly the same values. Divided by the size of the clean score, $\tfrac12 \mathbb{E}_p\\|\nabla \log p\\|^2 = d/(2s^2)$, it becomes $(\sigma^2/(s^2 + \sigma^2))^2$, which depends only on $\sigma/s$. The smoothed score stays within $10\\%$ of the clean one, in root-mean-square terms, while $\sigma \lt  s/3 \approx 0.17$, so we should expect the bias to start to matter near there.
 
 Between the two problems there should be a best level. We train a network at each of seven levels from $0.05$ to $1$, with two seeds, and estimate the Fisher divergence [Eq. 17.1.8](#eq_diffusion-esm) of each from the clean score on 20,000 test points, next to the bias of the exact smoothed score.
 
@@ -470,7 +470,7 @@ Noise makes the weights visible. As $\sigma$ grows, the components spread into t
 A score is enough to draw samples, and the simplest way to do it is more than a century old. Paul Langevin wrote down an equation of this kind in 1908 for a particle in a fluid, pushed by a force and kicked at random by the molecules around it. In discrete form, *Langevin dynamics* starts from any point and repeats
 
 $$
-\mathbf{x} \leftarrow \mathbf{x} + \frac{h}{2}\, \mathbf{s}(\mathbf{x}) + \sqrt{h}\, \boldsymbol\xi,
+\mathbf{x} \leftarrow \mathbf{x} + \frac{h}{2}\\, \mathbf{s}(\mathbf{x}) + \sqrt{h}\\, \boldsymbol\xi,
 \qquad \boldsymbol\xi \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),
 $$
 
@@ -493,7 +493,7 @@ def langevin(score_fn, x, step, num_steps):
 
 We start 2,000 chains from $\mathcal{N}(\mathbf{0}, 9\mathbf{I})$, so that each mode receives about a third of them, and run 2,000 steps at $h = 0.05$ with five fields: the exact score of $p$; the exact scores of $p_\sigma$ at $\sigma = 1$ and at $\sigma = 0.3$, printed as `p_1` and `p_0.3`; and the two networks of the sweep trained at $\sigma = 0.3$, used as if they were the score of $p$. The exact field at $0.3$ is the one the networks were trained to imitate, so it tells us which of their behavior is the noise level's and which is their own.
 
-With the exact score of $p$, should the chains end with the weights $0.5$, $0.3$ and $0.2$? They should, if 2,000 steps are long enough for a chain to forget its start. The chains at $\sigma = 1$ should sample $p_\sigma$, whose components have variance $s^2 + \sigma^2 = 1.25$ per coordinate, five times that of $p$. The calculation for the perfect sampler, with $2 \cdot 1.25$ in place of $2s^2$, predicts $e^{-2.25/2.5} \approx 41\%$ strays and a spread near $1$, only about twice the data's.
+With the exact score of $p$, should the chains end with the weights $0.5$, $0.3$ and $0.2$? They should, if 2,000 steps are long enough for a chain to forget its start. The chains at $\sigma = 1$ should sample $p_\sigma$, whose components have variance $s^2 + \sigma^2 = 1.25$ per coordinate, five times that of $p$. The calculation for the perfect sampler, with $2 \cdot 1.25$ in place of $2s^2$, predicts $e^{-2.25/2.5} \approx 41\\%$ strays and a spread near $1$, only about twice the data's.
 
 <a id="denoising-sampling-with-a-score-1" name="denoising-sampling-with-a-score-1"></a>
 
@@ -513,9 +513,9 @@ for name, x in zip(fields, samples):
 d2l.scatter_panels(samples, list(fields), data=data, size=2.3);
 ```
 
-The exact score of $p$ drives every chain into a mode with the right local spread, but the mode weights remain at their initial values ($\approx 1/3$ each). Because the valleys between modes lie 10 to 12 nats above the modes in $-\log p$, the expected Kramers escape time is on the order of $10^6$ steps at $h = 0.05$ (Exercise [Escaping a mode](#ex_denoising-escaping-mode)); 2,000 steps cannot mix across modes. Conversely, at $\sigma = 1$ the noise fills the valleys, allowing the chains to mix and recover the true weights ($0.5, 0.3, 0.2$), but they sample the wide distribution $p_1$ (with component variance $s^2 + \sigma^2 = 1.25$, yielding $\approx 41\%$ strays and a spread near $1$).
+The exact score of $p$ drives every chain into a mode with the right local spread, but the mode weights remain at their initial values ($\approx 1/3$ each). Because the valleys between modes lie 10 to 12 nats above the modes in $-\log p$, the expected Kramers escape time is on the order of $10^6$ steps at $h = 0.05$ (Exercise [Escaping a mode](#ex_denoising-escaping-mode)); 2,000 steps cannot mix across modes. Conversely, at $\sigma = 1$ the noise fills the valleys, allowing the chains to mix and recover the true weights ($0.5, 0.3, 0.2$), but they sample the wide distribution $p_1$ (with component variance $s^2 + \sigma^2 = 1.25$, yielding $\approx 41\\%$ strays and a spread near $1$).
 
-The networks trained at $\sigma = 0.3$ approximate the score of $p_{0.3}$ (component variance $0.34$, $\approx 4\%$ strays, and spread $\approx 0.6$). Although the exact score of $p_{0.3}$ barely mixes across its 7-to-9-nat barriers in 2,000 steps (shifting the heaviest mode by at most $0.03$), the learned networks move more mass between modes because their approximation errors in the data-sparse valleys create artificial drift channels.
+The networks trained at $\sigma = 0.3$ approximate the score of $p_{0.3}$ (component variance $0.34$, $\approx 4\\%$ strays, and spread $\approx 0.6$). Although the exact score of $p_{0.3}$ barely mixes across its 7-to-9-nat barriers in 2,000 steps (shifting the heaviest mode by at most $0.03$), the learned networks move more mass between modes because their approximation errors in the data-sparse valleys create artificial drift channels.
 
 Thus, a single noise level faces a fundamental trade-off: small $\sigma$ preserves sharp modes but traps chains and leaves the Fisher divergence blind to mode weights, whereas large $\sigma$ mixes rapidly across modes but samples a heavily smoothed density. [Section 17.2](#sec_diffusion-gaussian-paths) resolves this by annealing across all noise levels from coarse to fine.
 
@@ -609,11 +609,11 @@ for name, xh in outputs.items():               # error of each of 1,000 images
 d2l.show_gray(torch.cat([x[:8], xt[:8], x_lin[:8], x_net[0][:8]]), 4, 8);
 ```
 
-The noisy input has a per-pixel squared error of $\sigma^2 = 0.25$, the optimal linear (Wiener) filter achieves $\approx 0.045$, and both four-layer convolutional networks reach $\approx 0.031$ ($30\%$ lower error, separated by more than 20 standard errors). While the Wiener filter shrinks every image toward a single global linear subspace, leaving blurred edges and background grain, the convolutional network projects noisy points toward the nonlinear manifold of garment images (compare Exercise [Data on a line](#ex_denoising-data-on-a-line)). Because the posterior mean averages over all clean images consistent with $\tilde{\mathbf{x}}$, however, fine high-frequency texture destroyed by the noise is still replaced by a smooth average. Turning a denoiser into a sharpness-preserving generator requires integrating across noise levels ([Section 17.2](#sec_diffusion-gaussian-paths) and [Section 17.3](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-integration)).
+The noisy input has a per-pixel squared error of $\sigma^2 = 0.25$, the optimal linear (Wiener) filter achieves $\approx 0.045$, and both four-layer convolutional networks reach $\approx 0.031$ ($30\\%$ lower error, separated by more than 20 standard errors). While the Wiener filter shrinks every image toward a single global linear subspace, leaving blurred edges and background grain, the convolutional network projects noisy points toward the nonlinear manifold of garment images (compare Exercise [Data on a line](#ex_denoising-data-on-a-line)). Because the posterior mean averages over all clean images consistent with $\tilde{\mathbf{x}}$, however, fine high-frequency texture destroyed by the noise is still replaced by a smooth average. Turning a denoiser into a sharpness-preserving generator requires integrating across noise levels ([Section 17.2](#sec_diffusion-gaussian-paths) and [Section 17.3](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-integration)).
 
 ### Summary <a id="summary" name="summary"></a>
 
-Minimizing the squared denoising error $\mathbb{E}\|D(\tilde{\mathbf{x}}) - \mathbf{x}_0\|^2$ for $\tilde{\mathbf{x}} = \mathbf{x}_0 + \sigma\boldsymbol\epsilon$ recovers the posterior mean $\mathbb{E}[\mathbf{x}_0 \mid \tilde{\mathbf{x}}]$. By Vincent's theorem and Tweedie's formula, $\mathbb{E}[\mathbf{x}_0 \mid \tilde{\mathbf{x}}] = \tilde{\mathbf{x}} + \sigma^2 \nabla_{\tilde{\mathbf{x}}} \log p_\sigma(\tilde{\mathbf{x}})$, so predicting the clean point $\hat{\mathbf{x}}_0$, the noise $\hat{\boldsymbol\epsilon}$, and the score $\hat{\mathbf{s}} = -\hat{\boldsymbol\epsilon}/\sigma$ are affine reparameterizations of a single conditional expectation. Learning the score avoids both the intractable normalizing constant $Z_{\boldsymbol\theta}$ of energy-based models and the Jacobian trace $\nabla \cdot \mathbf{s}$ of explicit score matching. A single noise level $\sigma$, however, faces a sharp trade-off: small $\sigma$ produces high-variance targets, steep gradients near low-dimensional data manifolds, blindness of the Fisher divergence to mode weights, and non-mixing Langevin chains, whereas large $\sigma$ mixes rapidly and recovers mode weights but samples only the heavily smoothed density $p_\sigma$.
+Minimizing the squared denoising error $\mathbb{E}\\|D(\tilde{\mathbf{x}}) - \mathbf{x}_0\\|^2$ for $\tilde{\mathbf{x}} = \mathbf{x}_0 + \sigma\boldsymbol\epsilon$ recovers the posterior mean $\mathbb{E}[\mathbf{x}_0 \mid \tilde{\mathbf{x}}]$. By Vincent's theorem and Tweedie's formula, $\mathbb{E}[\mathbf{x}_0 \mid \tilde{\mathbf{x}}] = \tilde{\mathbf{x}} + \sigma^2 \nabla_{\tilde{\mathbf{x}}} \log p_\sigma(\tilde{\mathbf{x}})$, so predicting the clean point $\hat{\mathbf{x}}_0$, the noise $\hat{\boldsymbol\epsilon}$, and the score $\hat{\mathbf{s}} = -\hat{\boldsymbol\epsilon}/\sigma$ are affine reparameterizations of a single conditional expectation. Learning the score avoids both the intractable normalizing constant $Z_{\boldsymbol\theta}$ of energy-based models and the Jacobian trace $\nabla \cdot \mathbf{s}$ of explicit score matching. A single noise level $\sigma$, however, faces a sharp trade-off: small $\sigma$ produces high-variance targets, steep gradients near low-dimensional data manifolds, blindness of the Fisher divergence to mode weights, and non-mixing Langevin chains, whereas large $\sigma$ mixes rapidly and recovers mode weights but samples only the heavily smoothed density $p_\sigma$.
 
 ### Exercises <a id="exercises" name="exercises"></a>
 
@@ -631,28 +631,28 @@ Minimizing the squared denoising error $\mathbb{E}\|D(\tilde{\mathbf{x}}) - \mat
        not depend on $c$. What does gradient ascent on
        $-\sum_i E_{\boldsymbol{\theta}}(\mathbf{x}_i)$ alone do to $c$?
 1. <a id="ex_denoising-log-normal-weight" name="ex_denoising-log-normal-weight"></a>[code] **Estimating the normalizer.** A direct way to compute the
-   normalizer $Z = \int e^{-E(\mathbf{x})}\, d\mathbf{x}$ of an energy
+   normalizer $Z = \int e^{-E(\mathbf{x})}\\, d\mathbf{x}$ of an energy
    is importance sampling ([Rejection and Importance Sampling](33_chapter_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayes-importance)): draw
    $\mathbf{x}_1, \ldots, \mathbf{x}_n$ from a proposal $q$ and average the
    weights $w_i = e^{-E(\mathbf{x}_i)} / q(\mathbf{x}_i)$, whose mean is
-   $Z$. Take $E(\mathbf{x}) = \|\mathbf{x} - \mathbf{m}\|^2 / 2$, so that
+   $Z$. Take $E(\mathbf{x}) = \\|\mathbf{x} - \mathbf{m}\\|^2 / 2$, so that
    the target is $\mathcal{N}(\mathbf{m}, \mathbf{I})$ up to normalization,
    and the proposal $q = \mathcal{N}(\mathbf{0}, \mathbf{I})$.
     1. Derive
-       $w / Z = \exp(\mathbf{m}^\top \mathbf{x} - \|\mathbf{m}\|^2 / 2)$ and
+       $w / Z = \exp(\mathbf{m}^\top \mathbf{x} - \\|\mathbf{m}\\|^2 / 2)$ and
        show with the moment generating function of a Gaussian that
        $\mathbb{E}_q[w / Z] = 1$ and
-       $\mathbb{E}_q[(w / Z)^2] = \exp(\|\mathbf{m}\|^2)$. Conclude that the
+       $\mathbb{E}_q[(w / Z)^2] = \exp(\\|\mathbf{m}\\|^2)$. Conclude that the
        relative standard error of the $n$-sample estimate is
-       $\sqrt{(e^{\|\mathbf{m}\|^2} - 1) / n}$. How many samples give a
-       relative error of $0.1$ when $\|\mathbf{m}\|^2 = 20$?
+       $\sqrt{(e^{\\|\mathbf{m}\\|^2} - 1) / n}$. How many samples give a
+       relative error of $0.1$ when $\\|\mathbf{m}\\|^2 = 20$?
     1. Let $\mathbf{m}$ be the all-ones vector in $d$ dimensions, so that
        the proposal is only one standard deviation off in each coordinate.
-       With $n = 10^5$, estimate $Z$ for $d \in \{2, 4, 8, 16, 32\}$, report
+       With $n = 10^5$, estimate $Z$ for $d \in \\{2, 4, 8, 16, 32\\}$, report
        the ratio of the estimate to the true $Z = (2\pi)^{d/2}$ and the
        *effective sample size* $(\sum_i w_i)^2 / \sum_i w_i^2$, and compare
        both with the predictions of the first part (the effective sample size
-       should be close to $n\, e^{-\|\mathbf{m}\|^2}$). Why does it exceed its prediction once
+       should be close to $n\\, e^{-\\|\mathbf{m}\\|^2}$). Why does it exceed its prediction once
        $d$ is large, and what does this imply for it as a diagnostic?
     1. An image has hundreds of thousands of coordinates. What do your
        results say about estimating the normalizer of an energy-based model
@@ -661,7 +661,7 @@ Minimizing the squared denoising error $\mathbb{E}\|D(\tilde{\mathbf{x}}) - \mat
    $\mathbb{R}^2$, $\mathbf{x}_0 = (u, 0)$ with $u \sim q$ for a smooth positive
    density $q$ on $\mathbb{R}$, so that $p$ has no density on $\mathbb{R}^2$.
     1. Show that
-       $p_\sigma(\tilde{\mathbf{x}}) = q_\sigma(\tilde{x}_1)\, \mathcal{N}(\tilde{x}_2;\, 0, \sigma^2)$,
+       $p_\sigma(\tilde{\mathbf{x}}) = q_\sigma(\tilde{x}_1)\\, \mathcal{N}(\tilde{x}_2;\\, 0, \sigma^2)$,
        where $q_\sigma$ is $q$ blurred by $\mathcal{N}(0, \sigma^2)$, and
        write the score $\nabla \log p_\sigma$.
     1. Show that the second component of the score has mean square
@@ -686,18 +686,18 @@ Minimizing the squared denoising error $\mathbb{E}\|D(\tilde{\mathbf{x}}) - \mat
        this the best answer under squared error even though it is not a
        possible clean value?
     1. Write the minimum of [Eq. 17.1.3](#eq_diffusion-dsm) as
-       $\frac{1}{2 \sigma^4}\, \mathbb{E}\big[\mathrm{tr} \textrm{Cov}(\mathbf{x}_0 \mid \tilde{\mathbf{x}})\big]$,
+       $\frac{1}{2 \sigma^4}\\, \mathbb{E}\big[\mathrm{tr} \textrm{Cov}(\mathbf{x}_0 \mid \tilde{\mathbf{x}})\big]$,
        and show that it is positive for every data distribution that is not
        concentrated on a single point.
     1. For the two-point data, write the minimum as a one-dimensional
        integral over $\tilde{x}$ and evaluate it by quadrature for
-       $\sigma \in \{0.25, 0.5, 1, 2\}$. Multiply each value by $2\sigma^2$ to
+       $\sigma \in \\{0.25, 0.5, 1, 2\\}$. Multiply each value by $2\sigma^2$ to
        express it in the units of the noise-prediction loss. Explain why this
        rescaled floor vanishes as $\sigma \to 0$, and why it also vanishes as
        $\sigma \to \infty$.
 1. <a id="ex_denoising-linear-denoiser" name="ex_denoising-linear-denoiser"></a>[code] **The best linear denoiser.**
     1. Show that the Wiener filter [Eq. 17.1.10](#eq_diffusion-wiener) minimizes
-       $\mathbb{E}\|D(\tilde{\mathbf{x}}) - \mathbf{x}_0\|^2$ among all affine
+       $\mathbb{E}\\|D(\tilde{\mathbf{x}}) - \mathbf{x}_0\\|^2$ among all affine
        maps $D$ for every data distribution with mean $\boldsymbol{\mu}$ and
        covariance $\boldsymbol{\Sigma}$, and that its squared error per pixel
        is $\frac{1}{d} \sum_i \sigma^2 \lambda_i / (\lambda_i + \sigma^2)$,
@@ -706,7 +706,7 @@ Minimizing the squared denoising error $\mathbb{E}\|D(\tilde{\mathbf{x}}) - \mat
     1. Compute this prediction at $\sigma = 0.5$ from `Sigma` and compare it
        with the printed error of `x_lin`.
     1. Count the eigenvalues of `Sigma` above $\sigma^2$ for
-       $\sigma \in \{0.25, 0.5, 1\}$, and plot a few of the corresponding
+       $\sigma \in \\{0.25, 0.5, 1\\}$, and plot a few of the corresponding
        eigenvectors as images. What does the filter keep at each noise level?
 1. <a id="ex_denoising-escaping-mode" name="ex_denoising-escaping-mode"></a>[code] **Escaping a mode.** ● Model the valley between the two lower modes
    of the running example in one dimension by the equal mixture of
@@ -714,11 +714,11 @@ Minimizing the squared denoising error $\mathbb{E}\|D(\tilde{\mathbf{x}}) - \mat
    $U = -\log p$, wells at $a = \pm 2.5$, and the barrier at $b = 0$. When
    the barrier height $\Delta U = U(b) - U(a)$ is large compared with one,
    Kramers' formula (Kramers, 1940) gives the expected time for the
-   diffusion $dX = -\tfrac12 U'(X)\, dt + dW$, the continuous-time limit of
+   diffusion $dX = -\tfrac12 U'(X)\\, dt + dW$, the continuous-time limit of
    [Eq. 17.1.9](#eq_diffusion-langevin), to pass from one well to the other:
 
    $$
-   \tau \approx \frac{4 \pi}{\sqrt{U''(a)\, |U''(b)|}}\, e^{\Delta U}.
+   \tau \approx \frac{4 \pi}{\sqrt{U''(a)\\, |U''(b)|}}\\, e^{\Delta U}.
    $$
 
     1. Compute $\Delta U$, $U''(a)$ and $U''(b)$, and convert $\tau$ into a
@@ -770,7 +770,7 @@ A walk through all noise levels needs the levels in a row, each labeled by a tim
 The noisy point of the previous section, $\tilde{\mathbf{x}} = \mathbf{x}_0 + \sigma\boldsymbol\epsilon$, becomes a path once $\sigma$ grows with time. This path keeps the data at full size and lets the noise grow until the data are negligible. Its variance grows without bound, hence the name *variance-exploding* (VE) path. A network on it sees inputs whose size grows with the noise, so one set of weights has to handle inputs of size one and, in Song and Ermon's model of CIFAR-10 images, inputs fifty times larger. Most models therefore shrink the data as the noise grows, which keeps every input near unit size. A *Gaussian path* is a pair of functions $\alpha_t$ and $\sigma_t$ on $t \in [0, 1]$ that defines the noisy point
 
 $$
-\mathbf{x}_t = \alpha_t\, \mathbf{x}_0 + \sigma_t\, \boldsymbol{\epsilon},
+\mathbf{x}_t = \alpha_t\\, \mathbf{x}_0 + \sigma_t\\, \boldsymbol{\epsilon},
 \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),
 $$
 
@@ -780,12 +780,12 @@ $$
 
 starting from $(\alpha_0, \sigma_0) = (1, 0)$. Unlike the VE path, the two paths in common use end at pure noise, $(\alpha_1, \sigma_1) = (0, 1)$, or nearly so.
 
-The *variance-preserving* (VP) path of DDPM (Ho, 2020) keeps $\alpha_t^2 + \sigma_t^2 = 1$, so data of unit variance keep unit variance. A rate $\beta(t) = \beta_{\min} + (\beta_{\max} - \beta_{\min})\, t$, growing linearly from $\beta_{\min} = 0.1$ to $\beta_{\max} = 20$, sets how fast it forgets the data. In each instant $dt$ the signal loses the fraction $\beta(t)\, dt$ of its variance, so the surviving fraction is the exponential of minus the integrated rate:
+The *variance-preserving* (VP) path of DDPM (Ho, 2020) keeps $\alpha_t^2 + \sigma_t^2 = 1$, so data of unit variance keep unit variance. A rate $\beta(t) = \beta_{\min} + (\beta_{\max} - \beta_{\min})\\, t$, growing linearly from $\beta_{\min} = 0.1$ to $\beta_{\max} = 20$, sets how fast it forgets the data. In each instant $dt$ the signal loses the fraction $\beta(t)\\, dt$ of its variance, so the surviving fraction is the exponential of minus the integrated rate:
 
 $$
 \begin{aligned}
-\bar\alpha_t &:= \alpha_t^2 = \exp\Big(-\int_0^t \beta(r)\, dr\Big), \\
-\log \bar\alpha_t &= -\big(0.1\, t + 9.95\, t^2\big).
+\bar\alpha_t &:= \alpha_t^2 = \exp\Big(-\int_0^t \beta(r)\\, dr\Big), \\
+\log \bar\alpha_t &= -\big(0.1\\, t + 9.95\\, t^2\big).
 \end{aligned}
 $$
 
@@ -899,7 +899,7 @@ Notation of the diffusion chapter. Later sections add a few symbols of their own
 The VP path was not born as a path. Ho (2020) defined a Markov chain of $T$ small steps, each shrinking the point a little and adding a little noise,
 
 $$
-\mathbf{x}_k = \sqrt{1 - \beta_k}\, \mathbf{x}_{k-1} + \sqrt{\beta_k}\, \boldsymbol{\epsilon}_k,
+\mathbf{x}_k = \sqrt{1 - \beta_k}\\, \mathbf{x}_{k-1} + \sqrt{\beta_k}\\, \boldsymbol{\epsilon}_k,
 \qquad k = 1, \ldots, T,
 $$
 
@@ -910,7 +910,7 @@ $$
 with independent standard Gaussians $\boldsymbol\epsilon_k$ and step variances $\beta_k \in (0, 1)$. Each step maps unit variance to unit variance, and because the noises are independent Gaussians, $k$ steps compose into a single draw,
 
 $$
-\mathbf{x}_k = \sqrt{\bar\alpha_k}\, \mathbf{x}_0 + \sqrt{1 - \bar\alpha_k}\, \boldsymbol{\epsilon},
+\mathbf{x}_k = \sqrt{\bar\alpha_k}\\, \mathbf{x}_0 + \sqrt{1 - \bar\alpha_k}\\, \boldsymbol{\epsilon},
 \qquad \bar\alpha_k = \prod_{j=1}^{k} (1 - \beta_j),
 $$
 
@@ -952,7 +952,7 @@ The steps grow from $1.1 \cdot 10^{-4}$ to $0.0198$, close to the linear schedul
 
 #### Annealing through Noise Levels <a id="annealing-through-noise-levels" name="annealing-through-noise-levels"></a>
 
-Does a walk through many noise levels do what one level could not? The scores of the blurred mixture are known exactly, so we can test this before training any network, walking down the VE path of the previous section. We run the Langevin update $\mathbf{x} \leftarrow \mathbf{x} + \tfrac{h}{2}\nabla \log p(\mathbf{x}) + \sqrt{h}\,\boldsymbol\xi$ of [Section 17.1](#sec_diffusion-denoising), with fresh Gaussian noise $\boldsymbol\xi$, down a *ladder* of ten noise levels $\tilde\sigma_i$, evenly spaced in log scale from $3$ down to $0.05$. Each level takes $100$ steps on the exact score and starts where the previous level stopped. Its step size $h_i = 0.1\, \tilde\sigma_i^2$ shrinks with the square of the level, so that the noise of each step, $\sqrt{h_i} \approx 0.3\, \tilde\sigma_i$, stays a fixed fraction of the current blur.
+Does a walk through many noise levels do what one level could not? The scores of the blurred mixture are known exactly, so we can test this before training any network, walking down the VE path of the previous section. We run the Langevin update $\mathbf{x} \leftarrow \mathbf{x} + \tfrac{h}{2}\nabla \log p(\mathbf{x}) + \sqrt{h}\\,\boldsymbol\xi$ of [Section 17.1](#sec_diffusion-denoising), with fresh Gaussian noise $\boldsymbol\xi$, down a *ladder* of ten noise levels $\tilde\sigma_i$, evenly spaced in log scale from $3$ down to $0.05$. Each level takes $100$ steps on the exact score and starts where the previous level stopped. Its step size $h_i = 0.1\\, \tilde\sigma_i^2$ shrinks with the square of the level, so that the noise of each step, $\sqrt{h_i} \approx 0.3\\, \tilde\sigma_i$, stays a fixed fraction of the current blur.
 
 The control spends the same $1{,}000$ steps at the finest level, with the step size $h = 0.05$ of the previous section. That step is two hundred times larger than the ladder's at the same level, which gives the control every chance to cross a valley. Both start from the same $2{,}000$ points drawn from $\mathcal{N}(\mathbf{0}, 9\mathbf{I})$. If the idea is right, the ladder lands near the weights $0.5$, $0.3$ and $0.2$, and the control near a third each.
 
@@ -988,7 +988,7 @@ The network of the previous section learned, at one noise level, the score, and 
 A sampler will need to know which way to move a noisy point, so let us ask the network for that directly. One clean point and one draw of noise move with the *conditional velocity* $\dot{\mathbf{x}}_t = \dot\alpha_t \mathbf{x}_0 + \dot\sigma_t \boldsymbol\epsilon$, which on the linear path is the constant $\boldsymbol\epsilon - \mathbf{x}_0$. Many such points pass through a given $\mathbf{x}$ at time $t$, each heading its own way, and the cloud as a whole moves there with their average velocity,
 
 $$
-\mathbf{u}_t(\mathbf{x}) = \mathbb{E}\big[\dot\alpha_t\, \mathbf{x}_0 + \dot\sigma_t\, \boldsymbol\epsilon \,\big|\, \mathbf{x}_t = \mathbf{x}\big],
+\mathbf{u}_t(\mathbf{x}) = \mathbb{E}\big[\dot\alpha_t\\, \mathbf{x}_0 + \dot\sigma_t\\, \boldsymbol\epsilon \\,\big|\\, \mathbf{x}_t = \mathbf{x}\big],
 $$
 
 <p align="right">(17.2.5)</p>
@@ -1015,8 +1015,8 @@ For real data we cannot compute this field, yet we can learn it. Least squares r
 
 $$
 \begin{aligned}
-&\mathbb{E}_{t,\, \mathbf{x}_0,\, \boldsymbol\epsilon}\, \big\| \mathbf{u}_{\boldsymbol\theta}(\mathbf{x}_t, t) - (\dot\alpha_t \mathbf{x}_0 + \dot\sigma_t \boldsymbol\epsilon) \big\|^2 \\
-&\qquad = \mathbb{E}_{t,\, \mathbf{x}_t}\, \big\| \mathbf{u}_{\boldsymbol\theta}(\mathbf{x}_t, t) - \mathbf{u}_t(\mathbf{x}_t) \big\|^2 + C.
+&\mathbb{E}_{t,\\, \mathbf{x}_0,\\, \boldsymbol\epsilon}\\, \big\\| \mathbf{u}_{\boldsymbol\theta}(\mathbf{x}_t, t) - (\dot\alpha_t \mathbf{x}_0 + \dot\sigma_t \boldsymbol\epsilon) \big\\|^2 \\
+&\qquad = \mathbb{E}_{t,\\, \mathbf{x}_t}\\, \big\\| \mathbf{u}_{\boldsymbol\theta}(\mathbf{x}_t, t) - \mathbf{u}_t(\mathbf{x}_t) \big\\|^2 + C.
 \end{aligned}
 $$
 
@@ -1115,7 +1115,7 @@ The score points from $\mathbf{x}_t$ toward the scaled posterior mean, and it is
 The marginal velocity [Eq. 17.2.5](#eq_diffusion-marginal-velocity) is $\dot\alpha_t \hat{\mathbf{x}}_0 + \dot\sigma_t \hat{\boldsymbol\epsilon}$, and eliminating $\hat{\mathbf{x}}_0$ between it and the score gives the score–velocity identity
 
 $$
-\mathbf{u}_t(\mathbf{x}) = \frac{\dot\alpha_t}{\alpha_t}\, \mathbf{x} - \Big(\sigma_t \dot\sigma_t - \sigma_t^2 \frac{\dot\alpha_t}{\alpha_t}\Big) \nabla \log p_t(\mathbf{x}).
+\mathbf{u}_t(\mathbf{x}) = \frac{\dot\alpha_t}{\alpha_t}\\, \mathbf{x} - \Big(\sigma_t \dot\sigma_t - \sigma_t^2 \frac{\dot\alpha_t}{\alpha_t}\Big) \nabla \log p_t(\mathbf{x}).
 $$
 
 <p align="right">(17.2.8)</p>
@@ -1125,7 +1125,7 @@ $$
 On the linear path, where $\dot\alpha_t = -1$ and $\dot\sigma_t = 1$, it reads
 
 $$
-\mathbf{u}_t(\mathbf{x}) = \hat{\boldsymbol\epsilon} - \hat{\mathbf{x}}_0 = -\frac{\mathbf{x} + t\, \nabla \log p_t(\mathbf{x})}{1 - t}.
+\mathbf{u}_t(\mathbf{x}) = \hat{\boldsymbol\epsilon} - \hat{\mathbf{x}}_0 = -\frac{\mathbf{x} + t\\, \nabla \log p_t(\mathbf{x})}{1 - t}.
 $$
 
 <p align="right">(17.2.9)</p>
@@ -1170,7 +1170,7 @@ DDPM's *simple loss* (Ho, 2020) regresses onto the noise,
 $$
 \begin{aligned}
 L_{\textrm{simple}}(\boldsymbol\theta)
-&= \mathbb{E}_{t,\, \mathbf{x}_0,\, \boldsymbol\epsilon}\, \big\| \boldsymbol\epsilon - \boldsymbol\epsilon_{\boldsymbol\theta}(\alpha_t \mathbf{x}_0 + \sigma_t \boldsymbol\epsilon,\, t) \big\|^2 .
+&= \mathbb{E}_{t,\\, \mathbf{x}_0,\\, \boldsymbol\epsilon}\\, \big\\| \boldsymbol\epsilon - \boldsymbol\epsilon_{\boldsymbol\theta}(\alpha_t \mathbf{x}_0 + \sigma_t \boldsymbol\epsilon,\\, t) \big\\|^2 .
 \end{aligned}
 $$
 
@@ -1196,7 +1196,7 @@ If both networks trained well, the dictionary says that they hold the same poste
 Why did the velocity loss level off near $5$? A target contains the noise of its own example, which no network can predict from $\mathbf{x}_t$. Even the oracle keeps the conditional variance of the target, averaged over the path. This *loss floor*, which the previous section met at one noise level, is the constant $C$ of [Eq. 17.2.6](#eq_diffusion-cfm-loss). Once $\mathbf{x}_t$ is fixed, the noise is $(\mathbf{x}_t - \alpha_t \mathbf{x}_0)/\sigma_t$, so every target is $c_t \mathbf{x}_0$ plus a function of $\mathbf{x}_t$, and its floor at time $t$ is
 
 $$
-c_t^2\; \mathbb{E}\, \textrm{tr}\, \textrm{Cov}[\mathbf{x}_0 \mid \mathbf{x}_t].
+c_t^2\\; \mathbb{E}\\, \textrm{tr}\\, \textrm{Cov}[\mathbf{x}_0 \mid \mathbf{x}_t].
 $$
 
 The clean point has $c_t = 1$, the noise $c_t = -\alpha_t/\sigma_t$, the velocity of the linear path $c_t = -1/t$. The targets differ only in how much they magnify one posterior variance.
@@ -1252,34 +1252,34 @@ Both trained networks reach their theoretical floors: the mean squared error aga
 
 ### Summary <a id="summary-2" name="summary-2"></a>
 
-A Gaussian path $\mathbf{x}_t = \alpha_t \mathbf{x}_0 + \sigma_t \boldsymbol\epsilon$ interpolates between clean data at $t = 0$ and Gaussian noise at $t = 1$, and all such paths share a canonical clock given by the log signal-to-noise ratio $\lambda_t = \log(\alpha_t^2 / \sigma_t^2)$. Annealing across noise levels resolves the single-level dilemma because high-noise levels establish global mode weights across smoothed valleys while low-noise levels sharpen each mode. Regressing onto per-example conditional targets ($\mathbf{x}_0$, $\boldsymbol\epsilon$, $-\boldsymbol\epsilon/\sigma_t$, $\mathbf{v}$, or $\dot\alpha_t \mathbf{x}_0 + \dot\sigma_t \boldsymbol\epsilon$) trains a network to output the corresponding conditional expectation given $\mathbf{x}_t$; since all five targets are affine functions of $\mathbf{x}_t$ and $\hat{\mathbf{x}}_0 = \mathbb{E}[\mathbf{x}_0 \mid \mathbf{x}_t]$, a single trained predictor determines all five across any Gaussian path. Finally, every per-example regression objective has a positive loss floor $c_t^2\, \mathbb{E}\mathrm{tr}\textrm{Cov}[\mathbf{x}_0 \mid \mathbf{x}_t]$ arising from the unobserved noise realization, so predictor accuracy is measured by the excess loss above this floor rather than by the raw training loss.
+A Gaussian path $\mathbf{x}_t = \alpha_t \mathbf{x}_0 + \sigma_t \boldsymbol\epsilon$ interpolates between clean data at $t = 0$ and Gaussian noise at $t = 1$, and all such paths share a canonical clock given by the log signal-to-noise ratio $\lambda_t = \log(\alpha_t^2 / \sigma_t^2)$. Annealing across noise levels resolves the single-level dilemma because high-noise levels establish global mode weights across smoothed valleys while low-noise levels sharpen each mode. Regressing onto per-example conditional targets ($\mathbf{x}_0$, $\boldsymbol\epsilon$, $-\boldsymbol\epsilon/\sigma_t$, $\mathbf{v}$, or $\dot\alpha_t \mathbf{x}_0 + \dot\sigma_t \boldsymbol\epsilon$) trains a network to output the corresponding conditional expectation given $\mathbf{x}_t$; since all five targets are affine functions of $\mathbf{x}_t$ and $\hat{\mathbf{x}}_0 = \mathbb{E}[\mathbf{x}_0 \mid \mathbf{x}_t]$, a single trained predictor determines all five across any Gaussian path. Finally, every per-example regression objective has a positive loss floor $c_t^2\\, \mathbb{E}\mathrm{tr}\textrm{Cov}[\mathbf{x}_0 \mid \mathbf{x}_t]$ arising from the unobserved noise realization, so predictor accuracy is measured by the excess loss above this floor rather than by the raw training loss.
 
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
 1. <a id="ex_gaussian-paths-v-to-velocity" name="ex_gaussian-paths-v-to-velocity"></a>**From $\mathbf{v}$ to the velocity.** At the point $\mathbf{x} = (0.5, -0.5)$ of the VP path at $t = 0.5$, where $\alpha_t = 0.28$ and $\sigma_t = 0.96$, the text printed the exact prediction $\hat{\mathbf{v}} = (-0.15, 0.88)$.
     1. On a VP path $\alpha_t^2 + \sigma_t^2 = 1$. Show that $\hat{\mathbf{x}}_0 = \alpha_t \mathbf{x} - \sigma_t \hat{\mathbf{v}}$ and $\hat{\boldsymbol\epsilon} = \sigma_t \mathbf{x} + \alpha_t \hat{\mathbf{v}}$, and recover the printed $\hat{\mathbf{x}}_0$ and $\hat{\boldsymbol\epsilon}$ by hand. Rounding the inputs to two digits costs about $0.01$.
-    1. Write $\alpha_t = \cos\phi_t$ and $\sigma_t = \sin\phi_t$. Show that the velocity is $\mathbf{u}_t = \dot\phi_t\, \mathbf{v}$, so that $\mathbf{v}$ is the velocity per unit of angle, and deduce the factor $2/\pi$ of the cosine path.
-    1. For the VP path of this section show that $\dot\phi_t = \beta(t)\, \alpha_t / (2 \sigma_t)$. Evaluate it at $t = 0.5$ and recover the printed velocity $(-0.22, 1.29)$ from $\hat{\mathbf{v}}$, to within the rounding of the first part.
+    1. Write $\alpha_t = \cos\phi_t$ and $\sigma_t = \sin\phi_t$. Show that the velocity is $\mathbf{u}_t = \dot\phi_t\\, \mathbf{v}$, so that $\mathbf{v}$ is the velocity per unit of angle, and deduce the factor $2/\pi$ of the cosine path.
+    1. For the VP path of this section show that $\dot\phi_t = \beta(t)\\, \alpha_t / (2 \sigma_t)$. Evaluate it at $t = 0.5$ and recover the printed velocity $(-0.22, 1.29)$ from $\hat{\mathbf{v}}$, to within the rounding of the first part.
 1. <a id="ex_gaussian-paths-prediction-targets" name="ex_gaussian-paths-prediction-targets"></a>**Velocity, noise and clean-point targets.** On the linear path, take the posterior mean of $\mathbf{x}_t = (1 - t)\mathbf{x}_0 + t\boldsymbol\epsilon$.
     1. Show that the marginal velocity equals both $(\mathbf{x} - \hat{\mathbf{x}}_0)/t$ and $(\hat{\boldsymbol\epsilon} - \mathbf{x})/(1 - t)$.
     1. By the first part, an error in $\hat{\mathbf{x}}_0$ reaches the velocity divided by $t$, and an error in $\hat{\boldsymbol\epsilon}$ divided by $1 - t$. Near which end of the path is each prediction a poor source of the velocity, and how does this explain why a noise model is never queried at $\alpha = 0$? (Exercise [Conditioning of prediction targets](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#ex_mdl-flow-matching-transport-target-conditioning) of [Section 38.7](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching-transport) works out the propagation of errors between all targets on the cosine path.)
-    1. Show that the velocity loss of $\mathbf{u}_{\boldsymbol\theta} = (\mathbf{x} - \hat{\mathbf{x}}_{0,\boldsymbol\theta})/t$ equals the clean-point loss $\mathbb{E}\|\hat{\mathbf{x}}_{0,\boldsymbol\theta} - \mathbf{x}_0\|^2$ weighted by $1/t^2$, and the velocity loss of $\mathbf{u}_{\boldsymbol\theta} = (\hat{\boldsymbol\epsilon}_{\boldsymbol\theta} - \mathbf{x})/(1 - t)$ equals the noise loss weighted by $1/(1 - t)^2$. Which times does flow matching emphasize relative to each of the two unweighted losses?
+    1. Show that the velocity loss of $\mathbf{u}_{\boldsymbol\theta} = (\mathbf{x} - \hat{\mathbf{x}}_{0,\boldsymbol\theta})/t$ equals the clean-point loss $\mathbb{E}\\|\hat{\mathbf{x}}_{0,\boldsymbol\theta} - \mathbf{x}_0\\|^2$ weighted by $1/t^2$, and the velocity loss of $\mathbf{u}_{\boldsymbol\theta} = (\hat{\boldsymbol\epsilon}_{\boldsymbol\theta} - \mathbf{x})/(1 - t)$ equals the noise loss weighted by $1/(1 - t)^2$. Which times does flow matching emphasize relative to each of the two unweighted losses?
 1. <a id="ex_gaussian-paths-loss-floor" name="ex_gaussian-paths-loss-floor"></a>[code] **The loss floor.** Use `oracle` and `floor_and_excess`.
     1. Plot the floor of the velocity target on the linear path and of the noise target on the VP path against $t$ on a grid in $(0, 1)$. Where is each largest? The printed training loss is a mean over $1{,}000$ minibatches of $512$ points; estimate its standard error from `losses_v`, and compare it with the gap between the printed training loss and the floor.
     1. Let $\boldsymbol\Sigma$ be the covariance matrix of the mixture, with eigenvalues $\kappa_1, \kappa_2$. For Gaussian data with this covariance, show that the velocity floor on the linear path at time $t$ is $\sum_i \kappa_i / \big((1 - t)^2 \kappa_i + t^2\big)$. Add this curve to the plot, and explain why it cannot lie below the floor of the mixture. Why do the two floors agree at both ends of the path?
     1. The score target $-\boldsymbol\epsilon/\sigma_t$ has the floor of the noise target divided by $\sigma_t^2$. Evaluate it on the VP path at $t = 0.01$, $0.1$ and $0.5$, and explain why no network is trained on this target with $t$ uniform on $(0, 1)$.
-    1. The noise model's training loss is about a tenth of the velocity model's. Is it the better model? At the VP times $t \in \{0.1, 0.5, 0.9\}$ measure each network's error against the oracle in a common unit, $\mathbb{E}\|\hat{\mathbf{x}}_0 - \hat{\mathbf{x}}_0^\star\|^2$, where $\hat{\mathbf{x}}_0^\star$ comes from `oracle`. Convert `ema_eps` with `vp.x0_eps`, and `ema_v` with `eps_from_velocity` followed by $\hat{\mathbf{x}}_0 = (\mathbf{x}_t - \sigma_t \hat{\boldsymbol\epsilon})/\alpha_t$. Use the factors $c_t$ of the text to explain why the raw losses differ so much. Which comparison ranks the two models: the raw losses, their excesses over the floors, or the errors in a common unit?
+    1. The noise model's training loss is about a tenth of the velocity model's. Is it the better model? At the VP times $t \in \\{0.1, 0.5, 0.9\\}$ measure each network's error against the oracle in a common unit, $\mathbb{E}\\|\hat{\mathbf{x}}_0 - \hat{\mathbf{x}}_0^\star\\|^2$, where $\hat{\mathbf{x}}_0^\star$ comes from `oracle`. Convert `ema_eps` with `vp.x0_eps`, and `ema_v` with `eps_from_velocity` followed by $\hat{\mathbf{x}}_0 = (\mathbf{x}_t - \sigma_t \hat{\boldsymbol\epsilon})/\alpha_t$. Use the factors $c_t$ of the text to explain why the raw losses differ so much. Which comparison ranks the two models: the raw losses, their excesses over the floors, or the errors in a common unit?
 
     *Part (d) is adapted from CMU 10-799, [Homework 2](https://kellyyutonghe.github.io/10799S26/assets/pdf/hw2.pdf) (Spring 2026), Question 3(a).*
-1. <a id="ex_gaussian-paths-ladder-spacing" name="ex_gaussian-paths-ladder-spacing"></a>**Ladder spacing in high dimensions.** ● Let the data be a single point at the origin of $\mathbb{R}^d$, so that $p_{\tilde\sigma} = \mathcal{N}(\mathbf{0}, \tilde\sigma^2 \mathbf{I})$, and let the ladder be geometric with ratio $q = \tilde\sigma_{i-1}/\tilde\sigma_i > 1$.
-    1. Show that $r = \|\mathbf{x}\|$ for $\mathbf{x} \sim p_{\tilde\sigma}$ satisfies $\mathbb{E}[r^2] = d\tilde\sigma^2$ and $\textrm{Var}[r^2] = 2d\tilde\sigma^4$, and conclude that $r$ is approximately $\mathcal{N}(\tilde\sigma\sqrt d, \tilde\sigma^2/2)$ for large $d$.
+1. <a id="ex_gaussian-paths-ladder-spacing" name="ex_gaussian-paths-ladder-spacing"></a>**Ladder spacing in high dimensions.** ● Let the data be a single point at the origin of $\mathbb{R}^d$, so that $p_{\tilde\sigma} = \mathcal{N}(\mathbf{0}, \tilde\sigma^2 \mathbf{I})$, and let the ladder be geometric with ratio $q = \tilde\sigma_{i-1}/\tilde\sigma_i \gt  1$.
+    1. Show that $r = \\|\mathbf{x}\\|$ for $\mathbf{x} \sim p_{\tilde\sigma}$ satisfies $\mathbb{E}[r^2] = d\tilde\sigma^2$ and $\textrm{Var}[r^2] = 2d\tilde\sigma^4$, and conclude that $r$ is approximately $\mathcal{N}(\tilde\sigma\sqrt d, \tilde\sigma^2/2)$ for large $d$.
     1. A chain that leaves level $i - 1$ with a sample of $p_{\tilde\sigma_{i-1}}$ enters level $i$ at a radius that lies, with high probability, in $\tilde\sigma_{i-1}(\sqrt d \pm 3/\sqrt 2)$. Show that $p_{\tilde\sigma_i}$ puts the mass $\Phi\big(\sqrt{2d}(q - 1) + 3q\big) - \Phi\big(\sqrt{2d}(q - 1) - 3q\big)$ on this interval, where $\Phi$ is the standard normal distribution function. Why does a mass near zero mean that the chain starts the level where the network has seen almost no training inputs?
     1. Song & Ermon (2020) choose $q$ so that this mass is about one half. Solve for $q$ at $d = 3072$, the dimension of CIFAR-10 images, and count the levels from $\tilde\sigma = 50$ down to $0.01$. Compare with the $232$ levels of their CIFAR-10 model.
     1. The top level must also be coarse enough to merge the modes. Two equal Gaussian components at $\pm\mu$ with variance $v$ have a single mode exactly when $\mu^2 \le v$ (Exercise [Mode merging](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#ex_mdl-fokker-planck-probability-flow-mode-merging) of [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow)). Use this criterion on the two lower modes of the mixture to estimate the noise level at which they merge, and compare it with the ladder's top level of $3$.
 
 5. <a id="ex_gaussian-paths-memorization" name="ex_gaussian-paths-memorization"></a>[code] **The exact optimum memorizes.** A finite training set is itself a distribution, a mixture of point masses, and its exact velocity field is known. Bertrand et al. (2025) take as their starting point that following this field from noise reproduces the training points, and ask why trained networks generalize instead.
     1. Draw $64$ points from the mixture and train `TimeMLP(256, 3)` with `regression_loss(linear, 'velocity')` on batches drawn from these points only.
-    1. `d2l.GaussianMixture(points.tolist(), [1/64] * 64, 0.0)` is the empirical distribution (also pass the `device`), and its `velocity` method is the exact field for $t > 0$. Follow it and the trained network from the same $2{,}000$ standard Gaussian starts, with $100$ straight steps $\mathbf{x} \leftarrow \mathbf{x} - \mathbf{u}_t(\mathbf{x})/100$ at $t = 1, 0.99, \ldots, 0.01$. For both sets of samples, plot the histogram of the distance to the nearest training point.
+    1. `d2l.GaussianMixture(points.tolist(), [1/64] * 64, 0.0)` is the empirical distribution (also pass the `device`), and its `velocity` method is the exact field for $t \gt  0$. Follow it and the trained network from the same $2{,}000$ standard Gaussian starts, with $100$ straight steps $\mathbf{x} \leftarrow \mathbf{x} - \mathbf{u}_t(\mathbf{x})/100$ at $t = 1, 0.99, \ldots, 0.01$. For both sets of samples, plot the histogram of the distance to the nearest training point.
     1. Which field reproduces the training set, and which produces new points? Bertrand et al. argue that the noise in the regression targets is not what makes the network generalize. Repeat the first two parts with $1{,}024$ training points, and describe how the two histograms change.
 
 [Discussions](https://d2l.discourse.group/t/36888)

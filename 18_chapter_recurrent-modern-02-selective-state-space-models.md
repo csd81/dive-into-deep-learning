@@ -105,7 +105,7 @@ As predicted, time-invariant `S4D` stays near chance ($\le 0.20$), whereas input
 
 #### Input-Dependent Step Sizes <a id="subsec_selective-dynamics" name="subsec_selective-dynamics"></a>
 
-We build the selective SSM in two steps. First, consider a single channel with a single state ($N = 1$) at rate $\lambda = -1$ under zero-order hold ([Discretization](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#subsec_zoh)): $h_t = e^{-\Delta} h_{t-1} + (1 - e^{-\Delta}) x_t$. Instead of treating $\Delta$ as a fixed parameter, compute $\Delta_t = \textrm{softplus}(s_t) = \log(1 + e^{s_t}) > 0$ from a linear projection $s_t = \mathbf{w}^\top \mathbf{x}_t + b$ of the current token. Exponentiating $-\Delta_t$ yields an exact algebraic identity:
+We build the selective SSM in two steps. First, consider a single channel with a single state ($N = 1$) at rate $\lambda = -1$ under zero-order hold ([Discretization](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#subsec_zoh)): $h_t = e^{-\Delta} h_{t-1} + (1 - e^{-\Delta}) x_t$. Instead of treating $\Delta$ as a fixed parameter, compute $\Delta_t = \textrm{softplus}(s_t) = \log(1 + e^{s_t}) \gt  0$ from a linear projection $s_t = \mathbf{w}^\top \mathbf{x}_t + b$ of the current token. Exponentiating $-\Delta_t$ yields an exact algebraic identity:
 
 $$
 e^{-\Delta_t} = e^{-\log(1 + e^{s_t})} = \frac{1}{1 + e^{s_t}} = \sigma(-s_t).
@@ -115,7 +115,7 @@ $$
 
 <a id="eq_step-gate" name="eq_step-gate"></a>
 
-Setting $z_t = \sigma(-s_t)$ turns the ZOH update into $h_t = z_t h_{t-1} + (1 - z_t) x_t$, the exact convex blend of `MinGRU` ([The Minimal GRU](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#subsec_mingru), Theorem 1 of Gu & Dao (2023)). When a filler token produces $s_t = -4.6$, $\Delta_t \approx 0.01$ and $z_t = 0.99$ (retaining $99\%$ of the state, half-life 69 steps); when a marked symbol produces $s_t = 2$, $\Delta_t \approx 2.1$ and $z_t \approx 0.12$ (overwriting the state with the new symbol). Parameterizing the gate through $\Delta_t = \textrm{softplus}(s_t)$ also makes S4D's multi-timescale initialization immediate: choosing the bias $b$ so $\textrm{softplus}(b) \in [0.001, 0.1]$ starts the gate at half-lives of $7$ to $693$ steps, and, crucially, a single channel step size $\Delta_{t,c}$ can drive $N$ states with distinct rates $\lambda_1, \ldots, \lambda_N$ simultaneously.
+Setting $z_t = \sigma(-s_t)$ turns the ZOH update into $h_t = z_t h_{t-1} + (1 - z_t) x_t$, the exact convex blend of `MinGRU` ([The Minimal GRU](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#subsec_mingru), Theorem 1 of Gu & Dao (2023)). When a filler token produces $s_t = -4.6$, $\Delta_t \approx 0.01$ and $z_t = 0.99$ (retaining $99\\%$ of the state, half-life 69 steps); when a marked symbol produces $s_t = 2$, $\Delta_t \approx 2.1$ and $z_t \approx 0.12$ (overwriting the state with the new symbol). Parameterizing the gate through $\Delta_t = \textrm{softplus}(s_t)$ also makes S4D's multi-timescale initialization immediate: choosing the bias $b$ so $\textrm{softplus}(b) \in [0.001, 0.1]$ starts the gate at half-lives of $7$ to $693$ steps, and, crucially, a single channel step size $\Delta_{t,c}$ can drive $N$ states with distinct rates $\lambda_1, \ldots, \lambda_N$ simultaneously.
 
 #### Write and Read Vectors <a id="write-and-read-vectors" name="write-and-read-vectors"></a>
 
@@ -129,13 +129,13 @@ $$
 \end{aligned}
 $$
 
-Each channel $c \in \{1, \ldots, H\}$ then updates its $N$ states and reads out its output via:
+Each channel $c \in \\{1, \ldots, H\\}$ then updates its $N$ states and reads out its output via:
 
 $$
 \begin{aligned}
 \mathbf{h}_t^{(c)} &= e^{\Delta_{t,c} \boldsymbol{\lambda}} \odot
-\mathbf{h}_{t-1}^{(c)} + \Delta_{t,c}\, x_{t,c}\, \mathbf{B}_t, \\
-y_{t,c} &= \mathbf{C}_t^\top \mathbf{h}_t^{(c)} + D_c\, x_{t,c}.
+\mathbf{h}_{t-1}^{(c)} + \Delta_{t,c}\\, x_{t,c}\\, \mathbf{B}_t, \\
+y_{t,c} &= \mathbf{C}_t^\top \mathbf{h}_t^{(c)} + D_c\\, x_{t,c}.
 \end{aligned}
 $$
 
@@ -143,7 +143,7 @@ $$
 
 <a id="eq_selective_ssm" name="eq_selective_ssm"></a>
 
-![One step of the selective SSM. From the input $\mathbf{x}_t$ of $H$ channels, three projections compute the step sizes $\boldsymbol{\Delta}_t$ (one per channel), the write vector $\mathbf{B}_t$, and the read vector $\mathbf{C}_t$ (each of length $N$). Row $c$ of the $H \times N$ state decays by $e^{\Delta_{t,c}\boldsymbol{\lambda}}$ and receives $\Delta_{t,c}\, x_{t,c}\, \mathbf{B}_t$; the output $y_{t,c}$ reads that row with $\mathbf{C}_t$ and adds the skip term $D_c\, x_{t,c}$.](img/mdl-modernrnn-selective-ssm.svg)
+![One step of the selective SSM. From the input $\mathbf{x}_t$ of $H$ channels, three projections compute the step sizes $\boldsymbol{\Delta}_t$ (one per channel), the write vector $\mathbf{B}_t$, and the read vector $\mathbf{C}_t$ (each of length $N$). Row $c$ of the $H \times N$ state decays by $e^{\Delta_{t,c}\boldsymbol{\lambda}}$ and receives $\Delta_{t,c}\\, x_{t,c}\\, \mathbf{B}_t$; the output $y_{t,c}$ reads that row with $\mathbf{C}_t$ and adds the skip term $D_c\\, x_{t,c}$.](img/mdl-modernrnn-selective-ssm.svg)
 
 <a id="fig_selective_ssm" name="fig_selective_ssm"></a>
 
@@ -228,7 +228,7 @@ The custom reverse-time scan gradient matches autograd to $\sim 10^{-6}$.
 
 #### Implementation <a id="implementation-3" name="implementation-3"></a>
 
-`SelectiveSSM` implements [Eq. 12.5.2](#eq_selective_ssm), initializing `dt_bias` so $\textrm{softplus}(\textrm{dt\_bias})$ is distributed log-uniformly on $[\textrm{dt\_min}, \textrm{dt\_max}] = [0.001, 0.1]$. Passing `selective=False` replaces $\boldsymbol{\Delta}_t, \mathbf{B}_t, \mathbf{C}_t$ with learned per-channel constants (an LTI control inside the exact same Mamba block).
+`SelectiveSSM` implements [Eq. 12.5.2](#eq_selective_ssm), initializing `dt_bias` so $\textrm{softplus}(\textrm{dt\\_bias})$ is distributed log-uniformly on $[\textrm{dt\\_min}, \textrm{dt\\_max}] = [0.001, 0.1]$. Passing `selective=False` replaces $\boldsymbol{\Delta}_t, \mathbf{B}_t, \mathbf{C}_t$ with learned per-channel constants (an LTI control inside the exact same Mamba block).
 
 <a id="mamba-the-layer-1" name="mamba-the-layer-1"></a>
 
@@ -332,11 +332,11 @@ for name, selective in (('Mamba', True), ('Mamba, not selective', False)):
         for _ in range(2)]))
 ```
 
-`Mamba` copies nearly every symbol: its accuracy is $95\%$ or more and usually close to $100\%$, ahead of `minGRU`. The non-selective control loses more than $30$ percentage points and scatters widely from run to run, which matches the ablation reported in Gu & Dao (2023). The projections, the convolution, and the gate are the same in both models, so the difference is due to selection alone. Exercise [Longer sequences](#ex_mamba-longer-sequences) tests zero-shot length extrapolation to $4{,}096$ fillers.
+`Mamba` copies nearly every symbol: its accuracy is $95\\%$ or more and usually close to $100\\%$, ahead of `minGRU`. The non-selective control loses more than $30$ percentage points and scatters widely from run to run, which matches the ablation reported in Gu & Dao (2023). The projections, the convolution, and the gate are the same in both models, so the difference is due to selection alone. Exercise [Longer sequences](#ex_mamba-longer-sequences) tests zero-shot length extrapolation to $4{,}096$ fillers.
 
 #### Contributions to the State <a id="contributions-to-the-state" name="contributions-to-the-state"></a>
 
-To see *how* `Mamba` retains the four marked symbols while ignoring fillers, we decompose the final state at the first query token into the contribution of each earlier position $s \le T$. In the unrolled recurrence $\mathbf{h}_T = \sum_{s=1}^T (\prod_{r=s+1}^T \mathbf{a}_r) \odot \mathbf{b}_s$, the Euclidean norm of position $s$'s decayed term $\|\exp(\sum_{r=s+1}^T \log \mathbf{a}_r) \odot \mathbf{b}_s\|_2$ measures how much of position $s$'s write survives in the state at step $T$.
+To see *how* `Mamba` retains the four marked symbols while ignoring fillers, we decompose the final state at the first query token into the contribution of each earlier position $s \le T$. In the unrolled recurrence $\mathbf{h}_T = \sum_{s=1}^T (\prod_{r=s+1}^T \mathbf{a}_r) \odot \mathbf{b}_s$, the Euclidean norm of position $s$'s decayed term $\\|\exp(\sum_{r=s+1}^T \log \mathbf{a}_r) \odot \mathbf{b}_s\\|_2$ measures how much of position $s$'s write survives in the state at step $T$.
 
 <a id="mamba-where-the-state-comes-from-1" name="mamba-where-the-state-comes-from-1"></a>
 
@@ -388,7 +388,7 @@ with torch.inference_mode():  # Both layers of each model
                      for name, model in probed.items() for layer in (0, 1)}
 ```
 
-Because the width-4 causal convolution spreads each marked symbol across up to 4 consecutive positions, `symbol_windows` collects the 4-position window starting at each symbol ($\le 1.6\%$ of the sequence). For each layer we print the share of the final state that originates in those windows. For each model we then plot the contribution of all $1{,}025$ positions in the layer with the larger share:
+Because the width-4 causal convolution spreads each marked symbol across up to 4 consecutive positions, `symbol_windows` collects the 4-position window starting at each symbol ($\le 1.6\\%$ of the sequence). For each layer we print the share of the final state that originates in those windows. For each model we then plot the contribution of all $1{,}025$ positions in the layer with the larger share:
 
 <a id="mamba-where-the-state-comes-from-2" name="mamba-where-the-state-comes-from-2"></a>
 
@@ -443,7 +443,7 @@ with torch.inference_mode():
 
 The profile of `S4D` follows recency: it rises smoothly toward the end of the sequence, and the symbol windows supply only a few percent of the state, not much more than their share of the positions. A symbol does stand out from the filler before it, by a factor of a few tens at most, because a fixed filter can respond more strongly to one token than to another. It cannot hold that token for longer. In `Mamba`, a layer that selects lifts the symbols above the neighboring fillers by a factor of several hundred to tens of thousands, and the four windows supply a large part of its state, often most of it. Training does not decide in advance which layer this is. In some runs both layers select; in others only one does, it may be either, and the spike ratio of the other layer is then no larger than that of `S4D`. This is why the tables list both layers and the plot shows the more selective one.
 
-How does a layer produce such a spike? The natural guess is that it takes a large step on every symbol, which writes the symbol and flushes the fillers before it. The step sizes of the trained models say otherwise. Averaged over the $H = 96$ channels, the step on a symbol is usually no larger than the step on a filler. Selection is the work of very few channels: each symbol is carried by two or three of them. On fillers these channels take steps $\Delta_{t,c}$ of about $10^{-5}$, so that they neither decay nor write, and their state is frozen. On the symbol the same channels take steps between about $0.1$ and $1.5$, and since the write $\Delta_{t,c}\, x_{t,c}\, \mathbf{B}_t$ is proportional to the step, the symbol enters the state at full strength. Such a step also decays what the channel held before, but only by a small factor, and erasing the preceding fillers adds little to the spike. Selection here is a strong write into a few frozen channels, not a flush of the state.
+How does a layer produce such a spike? The natural guess is that it takes a large step on every symbol, which writes the symbol and flushes the fillers before it. The step sizes of the trained models say otherwise. Averaged over the $H = 96$ channels, the step on a symbol is usually no larger than the step on a filler. Selection is the work of very few channels: each symbol is carried by two or three of them. On fillers these channels take steps $\Delta_{t,c}$ of about $10^{-5}$, so that they neither decay nor write, and their state is frozen. On the symbol the same channels take steps between about $0.1$ and $1.5$, and since the write $\Delta_{t,c}\\, x_{t,c}\\, \mathbf{B}_t$ is proportional to the step, the symbol enters the state at full strength. Such a step also decays what the channel held before, but only by a small factor, and erasing the preceding fillers adds little to the spike. Selection here is a strong write into a few frozen channels, not a flush of the state.
 
 #### Language Modeling <a id="subsec_mamba-lm" name="subsec_mamba-lm"></a>
 
@@ -483,7 +483,7 @@ trained = d2l.text_table(text_model, arms, data)
 
 ### Summary <a id="summary-5" name="summary-5"></a>
 
-Time-invariant state space models weight past inputs purely by lag and fail on content-selective tasks such as selective copying. Selective state space models compute per-channel step sizes $\boldsymbol{\Delta}_t = \textrm{softplus}(\mathbf{W}_\Delta \mathbf{x}_t + \mathbf{b}_\Delta)$ and shared write and read vectors $\mathbf{B}_t, \mathbf{C}_t$ from each input token. For a single state ($N = 1$), $e^{-\textrm{softplus}(s_t)} = \sigma(-s_t)$ recovers the `MinGRU` update gate; with $N$ states initialized at rates $-1, \ldots, -N$ and log-uniform $\Delta$ biases, `Mamba` combines content selection with multi-timescale memory. Differentiating the parallel scan via a reverse-time scan (`adjoint_scan`) avoids storing the $O(\log_2 T)$ intermediate doubling rounds. On selective copying, `Mamba` reaches $95\%$ accuracy or more (dropping by $>30$ points when selectivity is disabled), which it owes to a few channels that stay frozen on fillers and write each symbol with a large step, and on byte-level WikiText-103 it matches the full LSTM and GRU while outperforming a parameter-matched `MinGRU` by $0.03$ nats/byte.
+Time-invariant state space models weight past inputs purely by lag and fail on content-selective tasks such as selective copying. Selective state space models compute per-channel step sizes $\boldsymbol{\Delta}_t = \textrm{softplus}(\mathbf{W}_\Delta \mathbf{x}_t + \mathbf{b}_\Delta)$ and shared write and read vectors $\mathbf{B}_t, \mathbf{C}_t$ from each input token. For a single state ($N = 1$), $e^{-\textrm{softplus}(s_t)} = \sigma(-s_t)$ recovers the `MinGRU` update gate; with $N$ states initialized at rates $-1, \ldots, -N$ and log-uniform $\Delta$ biases, `Mamba` combines content selection with multi-timescale memory. Differentiating the parallel scan via a reverse-time scan (`adjoint_scan`) avoids storing the $O(\log_2 T)$ intermediate doubling rounds. On selective copying, `Mamba` reaches $95\\%$ accuracy or more (dropping by $\gt 30$ points when selectivity is disabled), which it owes to a few channels that stay frozen on fillers and write each symbol with a large step, and on byte-level WikiText-103 it matches the full LSTM and GRU while outperforming a parameter-matched `MinGRU` by $0.03$ nats/byte.
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
@@ -596,18 +596,18 @@ Each write adds a rank-one matrix $\mathbf{v}_t \mathbf{k}_t^\top$ mapping the d
 Unrolling [Eq. 12.6.1](#eq_ms-recurrence) from $\mathbf{S}_0 = \mathbf{0}$ reveals that an additive matrix recurrence computes unnormalized causal linear attention ([Section 10.6](16_chapter_attention-02-positional-information.md#sec_windowed-linear-attention), Katharopoulos et al. (2020)):
 
 $$\mathbf{y}_t = \Big(\sum_{s \le t} \mathbf{v}_s \mathbf{k}_s^\top\Big)
-\mathbf{q}_t = \sum_{s \le t} (\mathbf{k}_s^\top \mathbf{q}_t)\,
+\mathbf{q}_t = \sum_{s \le t} (\mathbf{k}_s^\top \mathbf{q}_t)\\,
 \mathbf{v}_s.$$
 
 Evaluated from the right, each output $\mathbf{y}_t$ weights every past value $\mathbf{v}_s$ by the dot-product similarity $\mathbf{k}_s^\top \mathbf{q}_t$; evaluated from the left, the sum of outer products is carried forward in the fixed-size recurrent state $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$.
 
 #### Interference <a id="interference" name="interference"></a>
 
-How many pairs can $\mathbf{S} = \sum_{i=1}^n \mathbf{v}_i \mathbf{k}_i^\top$ store before cross-talk overwhelms the signal? Querying with a stored unit key $\mathbf{k}_j$ ($\|\mathbf{k}_j\| = 1$) separates the target value from the interference of the other $n - 1$ pairs:
+How many pairs can $\mathbf{S} = \sum_{i=1}^n \mathbf{v}_i \mathbf{k}_i^\top$ store before cross-talk overwhelms the signal? Querying with a stored unit key $\mathbf{k}_j$ ($\\|\mathbf{k}_j\\| = 1$) separates the target value from the interference of the other $n - 1$ pairs:
 
 $$
 \mathbf{S}\mathbf{k}_j = \mathbf{v}_j + \sum_{i \neq j}
-(\mathbf{k}_i^\top \mathbf{k}_j)\, \mathbf{v}_i.
+(\mathbf{k}_i^\top \mathbf{k}_j)\\, \mathbf{v}_i.
 $$
 
 <p align="right">(12.6.2)</p>
@@ -619,7 +619,7 @@ Exact zero-error readout requires mutually orthogonal keys, of which $\mathbb{R}
 **Proposition.** Let $\mathbf{k}_1, \ldots, \mathbf{k}_n$ be independent and uniformly distributed on the unit sphere of $\mathbb{R}^{d_k}$, and let $\mathbf{v}_1, \ldots, \mathbf{v}_n \in \mathbb{R}^{d_v}$ be unit vectors chosen independently of the keys. Then the expected squared retrieval error at every stored key is:
 
 $$
-\mathbb{E}\,\big\|\mathbf{S}\mathbf{k}_j - \mathbf{v}_j\big\|^2 =
+\mathbb{E}\\,\big\\|\mathbf{S}\mathbf{k}_j - \mathbf{v}_j\big\\|^2 =
 \frac{n - 1}{d_k}.
 $$
 
@@ -627,7 +627,7 @@ $$
 
 <a id="eq_ms-capacity-law" name="eq_ms-capacity-law"></a>
 
-**Proof.** Expanding the squared norm of $\sum_{i \neq j} (\mathbf{k}_i^\top \mathbf{k}_j)\mathbf{v}_i$, cross terms with $i \neq l$ vanish in expectation because, conditioned on $\mathbf{k}_j$, $\mathbf{k}_i^\top \mathbf{k}_j$ and $\mathbf{k}_l^\top \mathbf{k}_j$ are independent with mean zero. Since $\|\mathbf{v}_i\|^2 = 1$, there remain $n - 1$ diagonal terms $\mathbb{E}[(\mathbf{k}_i^\top \mathbf{k}_j)^2]$. By rotational symmetry of the unit sphere in $\mathbb{R}^{d_k}$, each coordinate of $\mathbf{k}_i$ has expected square $1/d_k$, so $\mathbb{E}[(\mathbf{k}_i^\top \mathbf{k}_j)^2] = 1/d_k$. Summing over the $n - 1$ interfering pairs gives $(n - 1)/d_k$. $\blacksquare$
+**Proof.** Expanding the squared norm of $\sum_{i \neq j} (\mathbf{k}_i^\top \mathbf{k}_j)\mathbf{v}_i$, cross terms with $i \neq l$ vanish in expectation because, conditioned on $\mathbf{k}_j$, $\mathbf{k}_i^\top \mathbf{k}_j$ and $\mathbf{k}_l^\top \mathbf{k}_j$ are independent with mean zero. Since $\\|\mathbf{v}_i\\|^2 = 1$, there remain $n - 1$ diagonal terms $\mathbb{E}[(\mathbf{k}_i^\top \mathbf{k}_j)^2]$. By rotational symmetry of the unit sphere in $\mathbb{R}^{d_k}$, each coordinate of $\mathbf{k}_i$ has expected square $1/d_k$, so $\mathbb{E}[(\mathbf{k}_i^\top \mathbf{k}_j)^2] = 1/d_k$. Summing over the $n - 1$ interfering pairs gives $(n - 1)/d_k$. $\blacksquare$
 
 Notice that retrieval error depends on the load ratio $(n - 1)/d_k$ and not on *when* a pair was written: an additive memory loses pairs through crowding, not aging.
 
@@ -658,7 +658,7 @@ def matrix_memory(d_k, nums, rho=0, num_values=256, trials=20, seed=0):
     return errors, recalls
 ```
 
-We evaluate `matrix_memory` across pair loads $n \in \{8, 16, \ldots, 512\}$ for independent random keys ($d_k \in \{32, 64, 128\}, \rho = 0$) and correlated keys ($d_k = 64, \rho = 0.5$), plotting the squared read errors against the theoretical line $(n - 1)/d_k$:
+We evaluate `matrix_memory` across pair loads $n \in \\{8, 16, \ldots, 512\\}$ for independent random keys ($d_k \in \\{32, 64, 128\\}, \rho = 0$) and correlated keys ($d_k = 64, \rho = 0.5$), plotting the squared read errors against the theoretical line $(n - 1)/d_k$:
 
 <a id="matrix-state-interference-2" name="matrix-state-interference-2"></a>
 
@@ -678,11 +678,11 @@ for name, (_, recalls) in results.items():
 
 Two properties jump out from the plot and table:
 
-1. **Recall scales with the total state entries $d_k d_v$:** The squared error curves lie directly on $(n - 1)/d_k$. Yet at $n = d_k = d_v = 64$, where the total squared error is $\approx 1$ (as large as the unit signal $\|\mathbf{v}_j\|^2 = 1$), nearest-neighbor recall is still $1.00$ ($96\%$ at $n = 128$). Why? Because the interference vector is spread isotropically across all $d_v$ value dimensions, so its projection onto any single candidate codebook vector has variance $\approx n / (d_k d_v)$. With $d_v = d_k$, doubling $d_k$ quadruples the state entries $d_k d_v$ and quadruples the number of pairs recalled at a fixed accuracy ($96\%$ at $n = 32$ for $d_k = 32$ and at $n = 128$ for $d_k = 64$; $94\%$ at $n = 512$ for $d_k = 128$; Exercise [Keys and values of different widths](#ex_ms-value-width) varies $d_k$ and $d_v$ independently).
+1. **Recall scales with the total state entries $d_k d_v$:** The squared error curves lie directly on $(n - 1)/d_k$. Yet at $n = d_k = d_v = 64$, where the total squared error is $\approx 1$ (as large as the unit signal $\\|\mathbf{v}_j\\|^2 = 1$), nearest-neighbor recall is still $1.00$ ($96\\%$ at $n = 128$). Why? Because the interference vector is spread isotropically across all $d_v$ value dimensions, so its projection onto any single candidate codebook vector has variance $\approx n / (d_k d_v)$. With $d_v = d_k$, doubling $d_k$ quadruples the state entries $d_k d_v$ and quadruples the number of pairs recalled at a fixed accuracy ($96\\%$ at $n = 32$ for $d_k = 32$ and at $n = 128$ for $d_k = 64$; $94\\%$ at $n = 512$ for $d_k = 128$; Exercise [Keys and values of different widths](#ex_ms-value-width) varies $d_k$ and $d_v$ independently).
 2. **Key correlation creates an irreducible error floor:** When keys share a direction with weight $\rho$, pairwise key overlap averages $\approx \rho^2$, yielding expected squared error:
 
    $$
-   \mathbb{E}\,\big\|\mathbf{S}\mathbf{k}_j - \mathbf{v}_j\big\|^2 \approx
+   \mathbb{E}\\,\big\\|\mathbf{S}\mathbf{k}_j - \mathbf{v}_j\big\\|^2 \approx
    (n - 1)\Big(\rho^4 + \frac{(1 - \rho^2)^2}{d_k}\Big)
    $$
 
@@ -695,7 +695,7 @@ Two properties jump out from the plot and table:
 Without decay, every pair ever written remains in $\mathbf{S}_t$ with full weight, so interference grows unboundedly with sequence length. Multiplying the state by a scalar decay $a_t \in (0, 1)$ before each write fades older pairs:
 
 $$
-\mathbf{S}_t = a_t\, \mathbf{S}_{t-1} + \mathbf{v}_t \mathbf{k}_t^\top,
+\mathbf{S}_t = a_t\\, \mathbf{S}_{t-1} + \mathbf{v}_t \mathbf{k}_t^\top,
 \qquad a_t \in (0, 1).
 $$
 
@@ -712,9 +712,9 @@ Stacking the $H$ channel states $\mathbf{h}_t^{(c)} \in \mathbb{R}^N$ of Mamba's
 $$
 \begin{aligned}
 \mathbf{S}_t &= \mathbf{E}_t \odot \mathbf{S}_{t-1} + (\boldsymbol{\Delta}_t
-\odot \mathbf{x}_t)\, \mathbf{B}_t^\top, \\
+\odot \mathbf{x}_t)\\, \mathbf{B}_t^\top, \\
 \mathbf{y}_t &= \mathbf{S}_t \mathbf{C}_t, \qquad
-\mathbf{E}_t = \exp(\textrm{diag}(\boldsymbol{\Delta}_t)\,
+\mathbf{E}_t = \exp(\textrm{diag}(\boldsymbol{\Delta}_t)\\,
 \boldsymbol{\Lambda}).
 \end{aligned}
 $$
@@ -727,12 +727,12 @@ Matching terms against [Eq. 12.6.4](#eq_ms-decay), the value vector is $\mathbf{
 
 Unrolling [Eq. 12.6.4](#eq_ms-decay) from $\mathbf{S}_0 = \mathbf{0}$ shows that a pair written at step $s$ arrives at step $t \ge s$ attenuated by the cumulative decay product $L_{ts} = a_{s+1} a_{s+2} \cdots a_t$:
 
-$$\mathbf{y}_t = \sum_{s \le t} L_{ts}\, (\mathbf{k}_s^\top \mathbf{q}_t)\,
+$$\mathbf{y}_t = \sum_{s \le t} L_{ts}\\, (\mathbf{k}_s^\top \mathbf{q}_t)\\,
 \mathbf{v}_s, \qquad L_{ts} = a_{s+1} a_{s+2} \cdots a_t.$$
 
-Stacking $\mathbf{q}_t, \mathbf{k}_t, \mathbf{v}_t, \mathbf{y}_t$ as rows of $\mathbf{Q}, \mathbf{K}, \mathbf{V}, \mathbf{Y}$ and setting $L_{ts} = 0$ for $s > t$ yields the *dual form*:
+Stacking $\mathbf{q}_t, \mathbf{k}_t, \mathbf{v}_t, \mathbf{y}_t$ as rows of $\mathbf{Q}, \mathbf{K}, \mathbf{V}, \mathbf{Y}$ and setting $L_{ts} = 0$ for $s \gt  t$ yields the *dual form*:
 
-$$\mathbf{Y} = (\mathbf{L} \odot \mathbf{Q}\mathbf{K}^\top)\, \mathbf{V}.$$
+$$\mathbf{Y} = (\mathbf{L} \odot \mathbf{Q}\mathbf{K}^\top)\\, \mathbf{V}.$$
 
 <p align="right">(12.6.5)</p>
 
@@ -783,11 +783,11 @@ Indexing positions within each chunk from $1$ to $m$, `chunked_linear_attention`
 1. **Within chunks (diagonal blocks):** Evaluate the dual form [Eq. 12.6.5](#eq_ms-semiseparable) inside each length-$m$ chunk in parallel using its $m \times m$ decay mask.
 2. **Across chunks (chunk-boundary states):** Let $\gamma^{(c)} = a_1 \cdots a_m$ be the total decay of chunk $c$. The state at the end of chunk $c$ satisfies the chunk-level linear recurrence
 
-   $$\mathbf{S}^{(c)} = \gamma^{(c)}\, \mathbf{S}^{(c-1)} + \sum_{t=1}^{m}
-   L_{mt}\, \mathbf{v}_t \mathbf{k}_t^\top,$$
+   $$\mathbf{S}^{(c)} = \gamma^{(c)}\\, \mathbf{S}^{(c-1)} + \sum_{t=1}^{m}
+   L_{mt}\\, \mathbf{v}_t \mathbf{k}_t^\top,$$
 
    which `d2l.linear_scan` evaluates across all $T / m$ chunks in $\lceil \log_2(T/m) \rceil$ rounds.
-3. **Past-state readout (off-diagonal blocks):** Add $(a_1 \cdots a_t)\,\mathbf{S}^{(c-1)}\mathbf{q}_t$ to each position $t$ in chunk $c$.
+3. **Past-state readout (off-diagonal blocks):** Add $(a_1 \cdots a_t)\\,\mathbf{S}^{(c-1)}\mathbf{q}_t$ to each position $t$ in chunk $c$.
 
 Almost all FLOPs are now dense matrix multiplications, and peak working memory drops from $O(T^2)$ to $O(Tm + (T/m) d_v d_k)$.
 
@@ -813,7 +813,7 @@ def chunked_linear_attention(Q, K, V, log_a, chunk_size):  #@save
     return (Y + (Q * torch.exp(cum)) @ S.mT).reshape(B, T, -1)
 ```
 
-Let us check that the sequential recurrence, the full dual form, and the chunked algorithm across chunk sizes $m \in \{16, 64, 256\}$ agree to float32 precision on a sequence of length $T = 512$.
+Let us check that the sequential recurrence, the full dual form, and the chunked algorithm across chunk sizes $m \in \\{16, 64, 256\\}$ agree to float32 precision on a sequence of length $T = 512$.
 
 <a id="matrix-state-chunked-computation-2" name="matrix-state-chunked-computation-2"></a>
 
@@ -967,7 +967,7 @@ print('tokens: ', X[0])
 print('answers:', Y[0], ' written twice:', rebound[0])
 ```
 
-We save the training harness `train_recall`, which trains a model for 2,000 steps of AdamW (peak learning rate $0.01$ with cosine warmup) cycling through pair loads $n \in \{4, 8, 16, 32, 64\}$ and evaluates recall at each load on 1,024 fresh sequences.
+We save the training harness `train_recall`, which trains a model for 2,000 steps of AdamW (peak learning rate $0.01$ with cosine warmup) cycling through pair loads $n \in \\{4, 8, 16, 32, 64\\}$ and evaluates recall at each load on 1,024 fresh sequences.
 
 <a id="hybrids-the-recall-sweep-1" name="hybrids-the-recall-sweep-1"></a>
 
@@ -993,7 +993,7 @@ def train_recall(model, pairs=(4, 8, 16, 32, 64), num_updates=2000,  #@save
             for n in pairs}
 ```
 
-To vary matrix-state capacity *without* changing model width or parameter count, we fix a two-block `SeqLM` at width $d = 32$ in `memory_model(num_heads)` and partition the width into $h \in \{8, 4, 2\}$ heads of dimension $e = d / h \in \{4, 8, 16\}$:
+To vary matrix-state capacity *without* changing model width or parameter count, we fix a two-block `SeqLM` at width $d = 32$ in `memory_model(num_heads)` and partition the width into $h \in \\{8, 4, 2\\}$ heads of dimension $e = d / h \in \\{4, 8, 16\\}$:
 
 <a id="matrix-state-associative-recall-2" name="matrix-state-associative-recall-2"></a>
 
@@ -1004,7 +1004,7 @@ def memory_model(num_heads, num_hiddens=32, vocab_size=4 + 128 + 1):
         num_hiddens, num_heads, timescales=(256, 2048)) for _ in range(2)])
 ```
 
-Because each head maintains an $e \times e$ state matrix, total state entries per layer scale as $h \cdot e^2 = d \cdot e \in \{128, 256, 512\}$ while total parameters stay nearly identical (about $37{,}000$). We train two runs of each head configuration with `train_recall`:
+Because each head maintains an $e \times e$ state matrix, total state entries per layer scale as $h \cdot e^2 = d \cdot e \in \\{128, 256, 512\\}$ while total parameters stay nearly identical (about $37{,}000$). We train two runs of each head configuration with `train_recall`:
 
 <a id="matrix-state-associative-recall-3" name="matrix-state-associative-recall-3"></a>
 
@@ -1018,7 +1018,7 @@ for num_heads in (8, 4, 2):
     print(f'{name:26s} {d2l.num_params(models[0]):,} parameters')
 ```
 
-Plotting and tabulating the mean recall accuracy against the number of pairs $n \in \{4, 8, 16, 32, 64\}$ shows how retrieval capacity scales with total state entries:
+Plotting and tabulating the mean recall accuracy against the number of pairs $n \in \\{4, 8, 16, 32, 64\\}$ shows how retrieval capacity scales with total state entries:
 
 <a id="matrix-state-associative-recall-4" name="matrix-state-associative-recall-4"></a>
 
@@ -1035,7 +1035,7 @@ for name, runs in recall.items():
                                  for n in pairs))
 ```
 
-All three configurations solve 4 pairs ($\ge 98\%$), and as the pair load grows, recall scales directly with state entries: doubling state capacity from 128 entries ($8 \times 4^2$) to 256 entries ($4 \times 8^2$) roughly doubles the number of pairs recalled at a given accuracy (from $\sim 0.50$ to $\sim 0.75$ at 64 pairs), and 512 entries ($2 \times 16^2$) outperforms 128 entries across all loads $\ge 16$.
+All three configurations solve 4 pairs ($\ge 98\\%$), and as the pair load grows, recall scales directly with state entries: doubling state capacity from 128 entries ($8 \times 4^2$) to 256 entries ($4 \times 8^2$) roughly doubles the number of pairs recalled at a given accuracy (from $\sim 0.50$ to $\sim 0.75$ at 64 pairs), and 512 entries ($2 \times 16^2$) outperforms 128 entries across all loads $\ge 16$.
 
 One structural flaw remains in every additive matrix memory: writing $\mathbf{v}_t \mathbf{k}_t^\top$ simply *adds* to whatever value is already stored under $\mathbf{k}_t$. If a key is bound a second time to a new value, querying that key returns a superposition of old and new values. Teaching the memory to *overwrite* a key's value is the subject of [Section 12.7](#sec_deltanet).
 
@@ -1047,8 +1047,8 @@ A matrix-valued state $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ stores key�
 
 1. <a id="ex_ms-mamba" name="ex_ms-mamba"></a>**Mamba as a matrix memory.** In the form
    $\mathbf{S}_t = \mathbf{E}_t \odot \mathbf{S}_{t-1} +
-   (\boldsymbol{\Delta}_t \odot \mathbf{x}_t)\, \mathbf{B}_t^\top$ with
-   $\mathbf{E}_t = \exp(\textrm{diag}(\boldsymbol{\Delta}_t)\,
+   (\boldsymbol{\Delta}_t \odot \mathbf{x}_t)\\, \mathbf{B}_t^\top$ with
+   $\mathbf{E}_t = \exp(\textrm{diag}(\boldsymbol{\Delta}_t)\\,
    \boldsymbol{\Lambda})$, the logarithm of the decay is the matrix of
    rates with row $c$ scaled by the step size $\Delta_{t,c}$.
     1. Under which conditions on $\boldsymbol{\Delta}_t$ and on the rates
@@ -1090,11 +1090,11 @@ A matrix-valued state $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ stores key�
        steps for the recurrence and $T/m$ for the chunked form. Find the
        chunk size that minimizes the chunked time, and evaluate it for
        $T = 4096$, $d = 64$, $P = 10^{13}$ operations per second, and
-       $\tau = 5\,\mu\textrm{s}$. How much faster than the recurrence does
+       $\tau = 5\\,\mu\textrm{s}$. How much faster than the recurrence does
        the model predict the chunked form to be?
 
-1. <a id="ex_ms-correlated-keys" name="ex_ms-correlated-keys"></a>**Correlated keys.** ● The keys with $\rho > 0$ in `matrix_memory` are
-   normalized versions of $\sqrt{1-\rho^2}\, \mathbf{g}_i + \rho\,
+1. <a id="ex_ms-correlated-keys" name="ex_ms-correlated-keys"></a>**Correlated keys.** ● The keys with $\rho \gt  0$ in `matrix_memory` are
+   normalized versions of $\sqrt{1-\rho^2}\\, \mathbf{g}_i + \rho\\,
    \mathbf{c}$, with independent random unit vectors $\mathbf{g}_i$ and
    one shared unit vector $\mathbf{c}$. The formula in the text models
    the overlap of two distinct keys as $\rho^2 + \epsilon_{ij}$, with
@@ -1102,13 +1102,13 @@ A matrix-valued state $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ stores key�
    and assumes values of mean zero.
     1. The values of `matrix_memory` come from a codebook of 256 random
        vectors, whose mean $\bar{\mathbf{v}}$ is not exactly zero. Show
-       that this adds a term proportional to $(n-1)(n-2)\,
-       \|\bar{\mathbf{v}}\|^2$ to the expected squared error, and compare
+       that this adds a term proportional to $(n-1)(n-2)\\,
+       \\|\bar{\mathbf{v}}\\|^2$ to the expected squared error, and compare
        your complete prediction with the measured errors.
     1. Center the codebook (subtract its mean, then normalize each entry
        again) and check that the upward bend of the curve disappears.
-    1. Measure the error and the recall for $\rho \in \{0, 0.25, 0.5,
-       0.75\}$ at $d_k = 64$ and $d_k = 256$. For which $\rho$ does the
+    1. Measure the error and the recall for $\rho \in \\{0, 0.25, 0.5,
+       0.75\\}$ at $d_k = 64$ and $d_k = 256$. For which $\rho$ does the
        wider key still help, and where does the error approach $(n-1)
        \rho^4$?
 
@@ -1122,20 +1122,20 @@ A matrix-valued state $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ stores key�
        so that it cannot explain what you measured.
     1. Every codebook entry is stored under about $n/256$ of the keys. Show
        that their overlaps with the read key add a component of variance
-       about $n/(256\, d_k)$ along that entry, and use it to explain for
+       about $n/(256\\, d_k)$ along that entry, and use it to explain for
        which shapes the product law fails.
 
 1. <a id="ex_ms-sliding-window" name="ex_ms-sliding-window"></a>[code] **Decay as a sliding window.** ● Add a constant decay $a$ to
    `matrix_memory`, so that the pair written $\ell$ steps before the end
    enters the final memory with weight $a^\ell$.
     1. At $d_k = 64$ and $n = 256$, measure recall separately for the
-       oldest and the newest quarter of the pairs, for $a \in \{1, 0.99,
-       0.95, 0.9\}$. What does the decay give the newest pairs, and what
+       oldest and the newest quarter of the pairs, for $a \in \\{1, 0.99,
+       0.95, 0.9\\}$. What does the decay give the newest pairs, and what
        does it cost the oldest?
     1. Following the proof of the proposition, show that the expected
-       squared interference at any key is at most $1 / ((1-a^2)\, d_k)$.
+       squared interference at any key is at most $1 / ((1-a^2)\\, d_k)$.
        Show that the number of pairs whose squared signal $a^{2\ell}$
-       exceeds this bound is at most about $d_k / e$, whatever $a < 1$ is.
+       exceeds this bound is at most about $d_k / e$, whatever $a \lt  1$ is.
 
 [Discussions](https://d2l.discourse.group/t/36783)
 
@@ -1143,7 +1143,7 @@ A matrix-valued state $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$ stores key�
 
 The additive matrix memories of [Section 12.6](#sec_matrix-state) store each new pair by adding $\mathbf{v}_t \mathbf{k}_t^\top$ to whatever is already in $\mathbf{S}_{t-1}$. That works as long as every key is bound only once. Real text and code frequently *rebind* keys: a program assigns `rate = 0.05` and later updates `rate = 0.07`; a story moves a character from Paris to Rome. Under additive writes, querying a key that has been written twice returns the sum of its old and new values, and repeated updates bury the latest value under stale ones. How can a fixed-size matrix memory overwrite the value stored under a key?
 
-The answer is to *read before writing*: compute what the memory currently predicts for $\mathbf{k}_t$ ($\hat{\mathbf{v}}_t = \mathbf{S}_{t-1}\mathbf{k}_t$) and write only the prediction error $\beta_t(\mathbf{v}_t - \hat{\mathbf{v}}_t)\mathbf{k}_t^\top$. This *delta rule* (Widrow & Hoff, 1960; Schlag et al., 2021) performs one online step of gradient descent on the squared recall loss $\frac{1}{2}\|\mathbf{S}\mathbf{k}_t - \mathbf{v}_t\|^2$ during the forward pass. Below we derive the delta rule's projection geometry, measure both its rebinding benefit and its signal-erosion cost on random vs. correlated keys, combine it with scalar decay in `GatedDeltaNet` (Yang et al., 2024) evaluated via a chunked triangular solve (Yang et al., 2024), and conclude with a unified view of sequence memories as online regression solvers.
+The answer is to *read before writing*: compute what the memory currently predicts for $\mathbf{k}_t$ ($\hat{\mathbf{v}}_t = \mathbf{S}_{t-1}\mathbf{k}_t$) and write only the prediction error $\beta_t(\mathbf{v}_t - \hat{\mathbf{v}}_t)\mathbf{k}_t^\top$. This *delta rule* (Widrow & Hoff, 1960; Schlag et al., 2021) performs one online step of gradient descent on the squared recall loss $\frac{1}{2}\\|\mathbf{S}\mathbf{k}_t - \mathbf{v}_t\\|^2$ during the forward pass. Below we derive the delta rule's projection geometry, measure both its rebinding benefit and its signal-erosion cost on random vs. correlated keys, combine it with scalar decay in `GatedDeltaNet` (Yang et al., 2024) evaluated via a chunked triangular solve (Yang et al., 2024), and conclude with a unified view of sequence memories as online regression solvers.
 
 <a id="deltanet-the-delta-rule" name="deltanet-the-delta-rule"></a>
 
@@ -1173,7 +1173,7 @@ $$
 
 plus cross-key interference $\sum_i (\mathbf{k}_i^\top \mathbf{k})\mathbf{v}_i$. A scalar decay $a_t \in (0, 1)$ attenuates older values relative to newer ones, but it decays *all* keys of the same age indiscriminately—fading facts that were written once just as fast as stale values of rebound keys (Exercise [Decay instead of correction](#ex_dn-decay)).
 
-To isolate rebinding from cross-key interference, `overwrite_recall` tests 8 mutually orthonormal keys in $\mathbb{R}^{64}$, writing each key $R \in \{1, 2, 4, 8\}$ times with values drawn from a 32-vector unit codebook and measuring how often the nearest codebook neighbor to $\mathbf{S}\mathbf{k}$ matches the latest value $\mathbf{v}^{(R)}$.
+To isolate rebinding from cross-key interference, `overwrite_recall` tests 8 mutually orthonormal keys in $\mathbb{R}^{64}$, writing each key $R \in \\{1, 2, 4, 8\\}$ times with values drawn from a 32-vector unit codebook and measuring how often the nearest codebook neighbor to $\mathbf{S}\mathbf{k}$ matches the latest value $\mathbf{v}^{(R)}$.
 
 <a id="deltanet-a-key-written-twice-1" name="deltanet-a-key-written-twice-1"></a>
 
@@ -1212,8 +1212,8 @@ Even with zero interference between the 8 orthonormal keys in $\mathbb{R}^{64}$,
 To replace the value bound to $\mathbf{k}_t$ while disturbing other directions as little as possible, we measure the memory's squared prediction error on the incoming pair $(\mathbf{k}_t, \mathbf{v}_t)$:
 
 $$
-\ell_t(\mathbf{S}) = \tfrac{1}{2}\, \|\mathbf{S}\mathbf{k}_t -
-\mathbf{v}_t\|^2,
+\ell_t(\mathbf{S}) = \tfrac{1}{2}\\, \\|\mathbf{S}\mathbf{k}_t -
+\mathbf{v}_t\\|^2,
 $$
 
 <p align="right">(12.7.2)</p>
@@ -1231,7 +1231,7 @@ $$
 
 <a id="eq_dn-delta" name="eq_dn-delta"></a>
 
-This is the *delta rule* (Widrow & Hoff, 1960; Schlag et al., 2021): read the current prediction $\hat{\mathbf{v}}_t = \mathbf{S}_{t-1}\mathbf{k}_t$, and add the rank-one correction $\beta_t(\mathbf{v}_t - \hat{\mathbf{v}}_t)\mathbf{k}_t^\top$. Notice that this gradient step occurs *inside the forward pass* on every token at both training and inference time. For a unit key $\|\mathbf{k}_t\| = 1$, querying $\mathbf{k}_t$ immediately after [Eq. 12.7.3](#eq_dn-delta) returns $\mathbf{S}_t \mathbf{k}_t = (1 - \beta_t)\hat{\mathbf{v}}_t + \beta_t \mathbf{v}_t$—an exact replacement when $\beta_t = 1$ and a convex blend when $\beta_t \in (0, 1)$. (By contrast, the additive write $\mathbf{v}_t \mathbf{k}_t^\top$ is a gradient ascent step on the linear alignment $\mathbf{v}_t^\top \mathbf{S}\mathbf{k}_t$, which has no saturation point.)
+This is the *delta rule* (Widrow & Hoff, 1960; Schlag et al., 2021): read the current prediction $\hat{\mathbf{v}}_t = \mathbf{S}_{t-1}\mathbf{k}_t$, and add the rank-one correction $\beta_t(\mathbf{v}_t - \hat{\mathbf{v}}_t)\mathbf{k}_t^\top$. Notice that this gradient step occurs *inside the forward pass* on every token at both training and inference time. For a unit key $\\|\mathbf{k}_t\\| = 1$, querying $\mathbf{k}_t$ immediately after [Eq. 12.7.3](#eq_dn-delta) returns $\mathbf{S}_t \mathbf{k}_t = (1 - \beta_t)\hat{\mathbf{v}}_t + \beta_t \mathbf{v}_t$—an exact replacement when $\beta_t = 1$ and a convex blend when $\beta_t \in (0, 1)$. (By contrast, the additive write $\mathbf{v}_t \mathbf{k}_t^\top$ is a gradient ascent step on the linear alignment $\mathbf{v}_t^\top \mathbf{S}\mathbf{k}_t$, which has no saturation point.)
 
 #### The Transition <a id="the-transition" name="the-transition"></a>
 
@@ -1257,14 +1257,14 @@ For a unit key $\mathbf{k}_t$, the symmetric matrix $\mathbf{I} - \beta_t \mathb
 
 <a id="fig_dn-geometry" name="fig_dn-geometry"></a>
 
-Two consequences follow from the eigenvalue $1 - \beta_t\|\mathbf{k}_t\|^2$:
+Two consequences follow from the eigenvalue $1 - \beta_t\\|\mathbf{k}_t\\|^2$:
 
-1. **Unit-norm keys prevent instability:** With $\|\mathbf{k}_t\| = 1$ and $\beta_t \in [0, 2]$, all eigenvalues of the transition lie in $[-1, 1]$, so homogeneous memory states never blow up geometrically.
+1. **Unit-norm keys prevent instability:** With $\\|\mathbf{k}_t\\| = 1$ and $\beta_t \in [0, 2]$, all eigenvalues of the transition lie in $[-1, 1]$, so homogeneous memory states never blow up geometrically.
 2. **Negative eigenvalues enable modulo-2 counting (parity):** When $\beta_t \in [0, 1]$, all transition eigenvalues are non-negative, which in finite precision cannot track parity over arbitrary sequence lengths (Grazzi et al., 2025). Extending $\beta_t$ to $2$ allows reflections (eigenvalue $-1$) that toggle a stored state on each counted token, computing exact parity at any length. [State Tracking](#subsec_dn-state-tracking) tests whether a trained layer finds this solution.
 
 #### The Cost of Correction <a id="the-cost-of-correction" name="the-cost-of-correction"></a>
 
-On orthonormal keys, $\beta_t = 1$ erases stale values on rebound keys without touching any other key. What happens when $n > d_k$ or keys are random unit vectors so that distinct keys $\mathbf{k}_i$ and $\mathbf{k}_t$ have non-zero overlap $\mathbf{k}_t^\top \mathbf{k}_i$? Each subsequent delta step along $\mathbf{k}_t$ projects out the $\mathbf{k}_t$-component of $\mathbf{v}_i \mathbf{k}_i^\top$, shrinking key $i$'s stored signal by $1 - (\mathbf{k}_t^\top \mathbf{k}_i)^2 \approx 1 - 1/d_k$ per step—so after $m$ later writes, only $(1 - 1/d_k)^m \approx e^{-m/d_k}$ of an old pair's signal survives.
+On orthonormal keys, $\beta_t = 1$ erases stale values on rebound keys without touching any other key. What happens when $n \gt  d_k$ or keys are random unit vectors so that distinct keys $\mathbf{k}_i$ and $\mathbf{k}_t$ have non-zero overlap $\mathbf{k}_t^\top \mathbf{k}_i$? Each subsequent delta step along $\mathbf{k}_t$ projects out the $\mathbf{k}_t$-component of $\mathbf{v}_i \mathbf{k}_i^\top$, shrinking key $i$'s stored signal by $1 - (\mathbf{k}_t^\top \mathbf{k}_i)^2 \approx 1 - 1/d_k$ per step—so after $m$ later writes, only $(1 - 1/d_k)^m \approx e^{-m/d_k}$ of an old pair's signal survives.
 
 To see when targeted erasure helps and when it hurts, `delta_rule(beta)` implements online delta writes and `correction_cost` measures both squared read error and nearest-neighbor recall at width $d = 64$ across multiple write rounds and key correlations:
 
@@ -1304,7 +1304,7 @@ def correction_cost(memories, num_keys, writes=1, orthonormal=False, rho=0,
             {name: r / trials for name, r in recall.items()})
 ```
 
-We compare four memory rules (`additive`, `delta, β = 1`, `delta, β = 0.5`, and offline `least squares`, where `np.linalg.lstsq` minimizes $\sum_{s} \|\mathbf{S}\mathbf{k}_s - \mathbf{v}_s\|^2$ over all pairs simultaneously) across three regimes: (1) 8 orthonormal keys written 4 times each, (2) $n \in \{32, 64, 128, 256\}$ independent random unit keys written once, and (3) 64 correlated keys ($\rho = 0.5$) written once:
+We compare four memory rules (`additive`, `delta, β = 1`, `delta, β = 0.5`, and offline `least squares`, where `np.linalg.lstsq` minimizes $\sum_{s} \\|\mathbf{S}\mathbf{k}_s - \mathbf{v}_s\\|^2$ over all pairs simultaneously) across three regimes: (1) 8 orthonormal keys written 4 times each, (2) $n \in \\{32, 64, 128, 256\\}$ independent random unit keys written once, and (3) 64 correlated keys ($\rho = 0.5$) written once:
 
 <a id="deltanet-what-correction-costs-2" name="deltanet-what-correction-costs-2"></a>
 
@@ -1329,7 +1329,7 @@ The table highlights the trade-off of online projection:
 
 - **Rebinding (`8 orthonormal keys, 4 writes`):** `delta` achieves $1.00$ recall at both $\beta = 1$ and $\beta = 0.5$ (squared error $0.00$ and $0.33$), whereas `additive` and unweighted `least squares` average all 4 values bound to each key and score just $0.28$.
 - **Correlated keys (`64 keys, ρ = 0.5`):** Because every key shares a common direction, `additive` piles every value onto that shared component (squared error $5.82$, recall $0.54$), whereas `delta` subtracts the prediction along the shared direction before writing (recall $0.77$ at $\beta = 1$ and $0.89$ at $\beta = 0.5$).
-- **Crowded independent keys (`128 keys`, `256 keys`):** Here `delta, β = 1` has lower squared error than `additive` ($1.06$ vs. $1.99$ at $n = 128$), yet *lower* nearest-neighbor recall ($0.53$ vs. $0.96$). Why? Because shrinking old reads toward $\mathbf{0}$ lowers their squared error toward $\|\mathbf{0} - \mathbf{v}_j\|^2 = 1$ while eroding the signal of early pairs relative to later ones. Using a gentler step $\beta = 0.5$ recovers both lower squared error ($0.67$) and much higher recall ($0.82$), motivating making $\beta_t$ an input-dependent gate so the network can use $\beta_t \approx 1$ to overwrite a rebound key and smaller $\beta_t$ when accumulating facts.
+- **Crowded independent keys (`128 keys`, `256 keys`):** Here `delta, β = 1` has lower squared error than `additive` ($1.06$ vs. $1.99$ at $n = 128$), yet *lower* nearest-neighbor recall ($0.53$ vs. $0.96$). Why? Because shrinking old reads toward $\mathbf{0}$ lowers their squared error toward $\\|\mathbf{0} - \mathbf{v}_j\\|^2 = 1$ while eroding the signal of early pairs relative to later ones. Using a gentler step $\beta = 0.5$ recovers both lower squared error ($0.67$) and much higher recall ($0.82$), motivating making $\beta_t$ an input-dependent gate so the network can use $\beta_t \approx 1$ to overwrite a rebound key and smaller $\beta_t$ when accumulating facts.
 
 ### Gated DeltaNet <a id="gated-deltanet" name="gated-deltanet"></a>
 
@@ -1338,7 +1338,7 @@ The table highlights the trade-off of online projection:
 Because the delta rule modifies $\mathbf{S}_{t-1}$ only along the current key $\mathbf{k}_t$, directions orthogonal to recent keys never decay on their own. *Gated DeltaNet* (Yang et al., 2024) combines an input-dependent scalar decay $a_t \in (0, 1)$ (for global forgetting) with the delta rule's rank-one directional update (for targeted key overwriting):
 
 $$
-\mathbf{S}_t = a_t\, \mathbf{S}_{t-1}(\mathbf{I} - \beta_t
+\mathbf{S}_t = a_t\\, \mathbf{S}_{t-1}(\mathbf{I} - \beta_t
 \mathbf{k}_t\mathbf{k}_t^\top) + \beta_t \mathbf{v}_t \mathbf{k}_t^\top.
 $$
 
@@ -1354,15 +1354,15 @@ The two gates do different jobs, and their joint settings give the layer three w
 
 #### Chunked Computation <a id="chunked-computation-2" name="chunked-computation-2"></a>
 
-Because the transition $a_t(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top)$ is a $d_k \times d_k$ matrix rather than a scalar, a naive token-level scan would multiply $d_k \times d_k$ matrices at $O(T d_k^3)$ cost. Yang et al. (2024) showed how to evaluate [Eq. 12.7.5](#eq_dn-gated) in chunks of size $m$ using the *WY representation*. Rewrite [Eq. 12.7.5](#eq_dn-gated) as an additive decayed update $\mathbf{S}_t = a_t \mathbf{S}_{t-1} + \mathbf{u}_t \mathbf{k}_t^\top$ with *effective corrected value* $\mathbf{u}_t = \beta_t(\mathbf{v}_t - a_t \mathbf{S}_{t-1}\mathbf{k}_t)$. Inside a chunk of length $m$ starting from initial state $\mathbf{S}_0$, unrolling $a_t \mathbf{S}_{t-1}\mathbf{k}_t = \gamma_t \mathbf{S}_0 \mathbf{k}_t + \sum_{s < t} L_{ts}(\mathbf{k}_s^\top \mathbf{k}_t)\mathbf{u}_s$ (where $L_{ts} = \prod_{r=s+1}^t a_r$ and $\gamma_t = \prod_{r=1}^t a_r$) yields a strictly lower-triangular $m \times m$ linear system for the chunk's corrected values $\mathbf{u}_1, \ldots, \mathbf{u}_m$:
+Because the transition $a_t(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top)$ is a $d_k \times d_k$ matrix rather than a scalar, a naive token-level scan would multiply $d_k \times d_k$ matrices at $O(T d_k^3)$ cost. Yang et al. (2024) showed how to evaluate [Eq. 12.7.5](#eq_dn-gated) in chunks of size $m$ using the *WY representation*. Rewrite [Eq. 12.7.5](#eq_dn-gated) as an additive decayed update $\mathbf{S}_t = a_t \mathbf{S}_{t-1} + \mathbf{u}_t \mathbf{k}_t^\top$ with *effective corrected value* $\mathbf{u}_t = \beta_t(\mathbf{v}_t - a_t \mathbf{S}_{t-1}\mathbf{k}_t)$. Inside a chunk of length $m$ starting from initial state $\mathbf{S}_0$, unrolling $a_t \mathbf{S}_{t-1}\mathbf{k}_t = \gamma_t \mathbf{S}_0 \mathbf{k}_t + \sum_{s \lt  t} L_{ts}(\mathbf{k}_s^\top \mathbf{k}_t)\mathbf{u}_s$ (where $L_{ts} = \prod_{r=s+1}^t a_r$ and $\gamma_t = \prod_{r=1}^t a_r$) yields a strictly lower-triangular $m \times m$ linear system for the chunk's corrected values $\mathbf{u}_1, \ldots, \mathbf{u}_m$:
 
 $$
-\mathbf{u}_t + \beta_t \sum_{s < t} L_{ts}\, (\mathbf{k}_s^\top
-\mathbf{k}_t)\, \mathbf{u}_s = \beta_t\big(\mathbf{v}_t - \gamma_t
+\mathbf{u}_t + \beta_t \sum_{s \lt  t} L_{ts}\\, (\mathbf{k}_s^\top
+\mathbf{k}_t)\\, \mathbf{u}_s = \beta_t\big(\mathbf{v}_t - \gamma_t
 \mathbf{S}_0\mathbf{k}_t\big).
 $$
 
-Because the right-hand side is affine in $\mathbf{S}_0$, `delta_rule_writes` solves the unit-lower-triangular $m \times m$ system $\mathbf{M} = \mathbf{I} + \textrm{diag}(\boldsymbol{\beta})\,\textrm{tril}_{-1}(\mathbf{L} \odot \mathbf{K}\mathbf{K}^\top)$ in parallel across all chunks and heads for two right-hand sides, $\mathbf{W} = \mathbf{M}^{-1}(\boldsymbol{\beta} \odot \mathbf{V})$ and $\mathbf{Z} = \mathbf{M}^{-1}((\boldsymbol{\beta} \odot \boldsymbol{\gamma}) \odot \mathbf{K})$, so that $\mathbf{U} = \mathbf{W} - \mathbf{Z}\mathbf{S}_0^\top$ once $\mathbf{S}_0$ is known.
+Because the right-hand side is affine in $\mathbf{S}_0$, `delta_rule_writes` solves the unit-lower-triangular $m \times m$ system $\mathbf{M} = \mathbf{I} + \textrm{diag}(\boldsymbol{\beta})\\,\textrm{tril}_{-1}(\mathbf{L} \odot \mathbf{K}\mathbf{K}^\top)$ in parallel across all chunks and heads for two right-hand sides, $\mathbf{W} = \mathbf{M}^{-1}(\boldsymbol{\beta} \odot \mathbf{V})$ and $\mathbf{Z} = \mathbf{M}^{-1}((\boldsymbol{\beta} \odot \boldsymbol{\gamma}) \odot \mathbf{K})$, so that $\mathbf{U} = \mathbf{W} - \mathbf{Z}\mathbf{S}_0^\top$ once $\mathbf{S}_0$ is known.
 
 <a id="deltanet-chunked-computation-1" name="deltanet-chunked-computation-1"></a>
 
@@ -1435,7 +1435,7 @@ def delta_rule_recurrent(Q, K, V, beta, a):
     return torch.stack(outputs)
 ```
 
-We now compare `chunked_delta_rule` at chunk sizes $m \in \{16, 64\}$ against `delta_rule_recurrent` on a random sequence of length $T = 256$ with unit-normalized keys:
+We now compare `chunked_delta_rule` at chunk sizes $m \in \\{16, 64\\}$ against `delta_rule_recurrent` on a random sequence of length $T = 256$ with unit-normalized keys:
 
 <a id="deltanet-chunked-computation-3" name="deltanet-chunked-computation-3"></a>
 
@@ -1591,10 +1591,10 @@ The reflection is delicate, though. A doubled sigmoid only approaches $\beta_t =
 
 ### Memory as Regression <a id="memory-as-regression" name="memory-as-regression"></a>
 
-Stepping back, every matrix memory in this chapter, as well as softmax attention, can be understood as fitting a regression predictor from keys $\mathbf{K}_t \in \mathbb{R}^{t \times d_k}$ to values $\mathbf{V}_t \in \mathbb{R}^{t \times d_v}$ on the fly as a sequence is read (Wang et al., 2025). The exact linear least-squares minimizer of $\sum_{s \le t} \|\mathbf{S}\mathbf{k}_s - \mathbf{v}_s\|^2$ is:
+Stepping back, every matrix memory in this chapter, as well as softmax attention, can be understood as fitting a regression predictor from keys $\mathbf{K}_t \in \mathbb{R}^{t \times d_k}$ to values $\mathbf{V}_t \in \mathbb{R}^{t \times d_v}$ on the fly as a sequence is read (Wang et al., 2025). The exact linear least-squares minimizer of $\sum_{s \le t} \\|\mathbf{S}\mathbf{k}_s - \mathbf{v}_s\\|^2$ is:
 
 $$
-\mathbf{S}_t^\star = \mathbf{V}_t^\top \mathbf{K}_t\,
+\mathbf{S}_t^\star = \mathbf{V}_t^\top \mathbf{K}_t\\,
 (\mathbf{K}_t^\top \mathbf{K}_t)^{-1},
 $$
 
@@ -1602,10 +1602,10 @@ $$
 
 <a id="eq_dn-least-squares" name="eq_dn-least-squares"></a>
 
-where $(\mathbf{K}_t^\top \mathbf{K}_t)^{-1}$ is replaced by the pseudoinverse when $t < d_k$. Look at the two factors of [Eq. 12.7.6](#eq_dn-least-squares) ([Table: Memories as regressions on the pairs read so far](#tab_dn-regression)):
+where $(\mathbf{K}_t^\top \mathbf{K}_t)^{-1}$ is replaced by the pseudoinverse when $t \lt  d_k$. Look at the two factors of [Eq. 12.7.6](#eq_dn-least-squares) ([Table: Memories as regressions on the pairs read so far](#tab_dn-regression)):
 
 - **Linear attention** keeps only the first factor, the unnormalized cross-moment $\mathbf{V}_t^\top \mathbf{K}_t = \sum_{s \le t} \mathbf{v}_s \mathbf{k}_s^\top$, omitting the Gram inverse $(\mathbf{K}_t^\top \mathbf{K}_t)^{-1}$ that decorrelates overlapping keys.
-- **The delta rule** takes one online stochastic gradient step per token toward [Eq. 12.7.6](#eq_dn-least-squares), while **Gated DeltaNet** adds weight decay ($a_t < 1$) before each step. Replacing the explicit gradient step by the proximal implicit step $\arg\min_{\mathbf{S}} \frac{1}{2}\|\mathbf{S} - \mathbf{S}_{t-1}\|^2 + \frac{\beta_t}{2}\|\mathbf{S}\mathbf{k}_t - \mathbf{v}_t\|^2$ yields the normalized step size $\beta_t / (1 + \beta_t\|\mathbf{k}_t\|^2)$ of Longhorn (Liu et al., 2024) (Exercise [The implicit step](#ex_dn-implicit)), while carrying $(\mathbf{K}_t^\top \mathbf{K}_t + \lambda\mathbf{I})^{-1}$ explicitly yields recursive least squares (Exercise [Recursive least squares](#ex_dn-rls)).
+- **The delta rule** takes one online stochastic gradient step per token toward [Eq. 12.7.6](#eq_dn-least-squares), while **Gated DeltaNet** adds weight decay ($a_t \lt  1$) before each step. Replacing the explicit gradient step by the proximal implicit step $\arg\min_{\mathbf{S}} \frac{1}{2}\\|\mathbf{S} - \mathbf{S}_{t-1}\\|^2 + \frac{\beta_t}{2}\\|\mathbf{S}\mathbf{k}_t - \mathbf{v}_t\\|^2$ yields the normalized step size $\beta_t / (1 + \beta_t\\|\mathbf{k}_t\\|^2)$ of Longhorn (Liu et al., 2024) (Exercise [The implicit step](#ex_dn-implicit)), while carrying $(\mathbf{K}_t^\top \mathbf{K}_t + \lambda\mathbf{I})^{-1}$ explicitly yields recursive least squares (Exercise [Recursive least squares](#ex_dn-rls)).
 - **Softmax attention** performs *nonparametric* Nadaraya–Watson kernel regression ([Attention Pooling with Fixed Kernels](16_chapter_attention-01-queries-keys-and-values.md#sec_attention-pooling)) at query time over all stored pairs, avoiding parametric compression at the cost of an $O(t)$ KV cache.
 
 The exact fit can also be kept up to date one pair at a time. Each pair changes $\mathbf{K}_t^\top \mathbf{K}_t$ by the rank-one term $\mathbf{k}_t\mathbf{k}_t^\top$, so the Sherman–Morrison formula ([Block Matrices and Low-Rank Updates](30_chapter_mdl-linear-algebra-03-matrices-as-linear-maps.md#subsec_mdl-block-matrices)) updates the inverse without a new matrix inversion. This is recursive least squares. It carries a second state of size $d_k \times d_k$ next to the memory (Exercise [Recursive least squares](#ex_dn-rls)).
@@ -1626,7 +1626,7 @@ In all these architectures, learning operates at two timescales: the *fast weigh
 
 ### Summary <a id="summary-7" name="summary-7"></a>
 
-Because additive matrix memories superpose every write to the same key, querying a rebound key returns the sum of its old and new values. The delta rule reads the current prediction $\mathbf{S}_{t-1}\mathbf{k}_t$ before writing and adds only the error correction $\beta_t(\mathbf{v}_t - \mathbf{S}_{t-1}\mathbf{k}_t)\mathbf{k}_t^\top$—one online gradient descent step on $\frac{1}{2}\|\mathbf{S}\mathbf{k}_t - \mathbf{v}_t\|^2$ whose transition $\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top$ selectively contracts the memory along $\mathbf{k}_t$. While targeted erasure outperforms additive writes whenever keys are rebound or correlated, aggressive erasure ($\beta_t = 1$) can erode earlier signals when many random keys overlap. `GatedDeltaNet` pairs an input-dependent write strength $\beta_t$ with a scalar head decay $a_t$ and evaluates the recurrence in parallel chunks via a lower-triangular solve (`delta_rule_writes`) and a chunk-level scan (`chunked_delta_rule`), reliably recovering rebound keys on associative recall.
+Because additive matrix memories superpose every write to the same key, querying a rebound key returns the sum of its old and new values. The delta rule reads the current prediction $\mathbf{S}_{t-1}\mathbf{k}_t$ before writing and adds only the error correction $\beta_t(\mathbf{v}_t - \mathbf{S}_{t-1}\mathbf{k}_t)\mathbf{k}_t^\top$—one online gradient descent step on $\frac{1}{2}\\|\mathbf{S}\mathbf{k}_t - \mathbf{v}_t\\|^2$ whose transition $\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top$ selectively contracts the memory along $\mathbf{k}_t$. While targeted erasure outperforms additive writes whenever keys are rebound or correlated, aggressive erasure ($\beta_t = 1$) can erode earlier signals when many random keys overlap. `GatedDeltaNet` pairs an input-dependent write strength $\beta_t$ with a scalar head decay $a_t$ and evaluates the recurrence in parallel chunks via a lower-triangular solve (`delta_rule_writes`) and a chunk-level scan (`chunked_delta_rule`), reliably recovering rebound keys on associative recall.
 
 ### Exercises <a id="exercises-7" name="exercises-7"></a>
 
@@ -1651,9 +1651,9 @@ Because additive matrix memories superpose every write to the same key, querying
        write rule serves both kinds of key?
 
 1. <a id="ex_dn-implicit" name="ex_dn-implicit"></a>**The implicit step.** Show that the minimizer of
-   $\tfrac{1}{2}\|\mathbf{S} - \mathbf{S}_{t-1}\|^2 +
-   \tfrac{\beta}{2}\|\mathbf{S}\mathbf{k} - \mathbf{v}\|^2$ is
-   $\mathbf{S}_{t-1} - \frac{\beta}{1 + \beta\|\mathbf{k}\|^2}
+   $\tfrac{1}{2}\\|\mathbf{S} - \mathbf{S}_{t-1}\\|^2 +
+   \tfrac{\beta}{2}\\|\mathbf{S}\mathbf{k} - \mathbf{v}\\|^2$ is
+   $\mathbf{S}_{t-1} - \frac{\beta}{1 + \beta\\|\mathbf{k}\\|^2}
    (\mathbf{S}_{t-1}\mathbf{k} - \mathbf{v})\mathbf{k}^\top$. (Hint: set
    the gradient to zero and multiply the result by $\mathbf{k}$ to find
    $\mathbf{S}\mathbf{k}$ first.) Give the eigenvalues of its transition,
@@ -1686,7 +1686,7 @@ Because additive matrix memories superpose every write to the same key, querying
        $\big(1 - (\epsilon - 1)^n\big)\mathbf{v}$. How fast does the
        difference between the reads after an odd and after an even count
        shrink? For $\epsilon = 0.01$, after how many counted tokens is it
-       below 1% of $\|\mathbf{v}\|$, and what does that mean for a readout
+       below 1% of $\\|\mathbf{v}\\|$, and what does that mean for a readout
        with finite precision?
     1. [State Tracking](#subsec_dn-state-tracking) tested its models at four times
        the training length. Train `Gated DeltaNet, 2σ` again and test it on

@@ -79,7 +79,7 @@
     - [Loss Against Model Size, Data Budget, and Compute](17_chapter_transformers-02-scaling-laws.md#loss-against-model-size-data-budget-and-compute)
   - [Compute-Optimal Allocation (Chinchilla Scaling)](17_chapter_transformers-02-scaling-laws.md#compute-optimal-allocation-chinchilla-scaling)
     - [The Chinchilla Parametric Law](17_chapter_transformers-02-scaling-laws.md#the-chinchilla-parametric-law)
-    - [The Compute-Optimal Split ($N^*(C)$ and $D^*(C)$)](17_chapter_transformers-02-scaling-laws.md#the-compute-optimal-split-n-c-and-d-c)
+    - [The Compute-Optimal Split ($N^\ast(C)$ and $D^\ast(C)$)](17_chapter_transformers-02-scaling-laws.md#the-compute-optimal-split-n-c-and-d-c)
     - [Training Past the Chinchilla Optimum for Inference](17_chapter_transformers-02-scaling-laws.md#training-past-the-chinchilla-optimum-for-inference)
   - [Summary](17_chapter_transformers-02-scaling-laws.md#summary-6)
   - [Exercises](17_chapter_transformers-02-scaling-laws.md#exercises-6)

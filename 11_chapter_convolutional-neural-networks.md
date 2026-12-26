@@ -208,7 +208,7 @@ by the exact same vector, whereas an image-to-label mapping is *translation
 invariant* if shifting its input leaves its output completely unchanged:
 
 $$
-\begin{aligned} f(T_v \mathbf{X}) &= T_v f(\mathbf{X}) && \textrm{(equivariance)},\\ f(T_v \mathbf{X}) &= f(\mathbf{X}) && \textrm{(invariance)}.\end{aligned}
+\begin{aligned} f(T_v \mathbf{X}) &= T_v f(\mathbf{X}) && \textrm{(equivariance)},\\\\ f(T_v \mathbf{X}) &= f(\mathbf{X}) && \textrm{(invariance)}.\end{aligned}
 $$
 
 <p align="right">(6.1.1)</p>
@@ -255,7 +255,7 @@ weights down to just 15 (offsets $-7$ through $7$).
 
 Locality prunes almost all of those remaining 15 weights. Restricting each
 hidden unit to look only at neighbors within distance 1 zeroes out every offset
-outside $\{-1, 0, 1\}$, leaving just 3 shared weights repeated across every row
+outside $\\{-1, 0, 1\\}$, leaving just 3 shared weights repeated across every row
 in panel (c). The layer now sweeps one tiny 3-weight template across the entire
 signal. That is the entire derivation in miniature; moving to 2D images simply
 adds a second spatial index.
@@ -343,7 +343,7 @@ Four million weights for a single filter is still far too many, and most of
 those weights link a hidden unit to pixels clear across the image. Enforcing
 *locality* (requiring $[\mathbf{H}]_{i,j}$ to depend only on pixels within
 distance $\Delta$ along each axis) sets $[\mathbf{K}]_{a, b} = 0$ whenever
-$|a| > \Delta$ or $|b| > \Delta$, giving
+$|a| \gt  \Delta$ or $|b| \gt  \Delta$, giving
 
 $$[\mathbf{H}]_{i, j} = u + \sum_{a = -\Delta}^{\Delta} \sum_{b = -\Delta}^{\Delta} [\mathbf{K}]_{a, b}  [\mathbf{X}]_{i+a, j+b}.$$
 
@@ -378,11 +378,11 @@ allows deeper units to integrate context across progressively wider regions.
 
 Strictly speaking, the name "convolution" in deep learning is a slight misnomer.
 In mathematics, the discrete *convolution* of two 1D functions is
-$(f * g)(i) = \sum_a f(a) g(i-a)$ (with an integral on $\mathbb{R}^d$),
+$(f \ast g)(i) = \sum_a f(a) g(i-a)$ (with an integral on $\mathbb{R}^d$),
 measuring the overlap between $f$ and a *flipped*, shifted copy of $g$. In two
 dimensions,
 
-$$(f * g)(i, j) = \sum_a\sum_b f(a, b) g(i-a, j-b).$$
+$$(f \ast g)(i, j) = \sum_a\sum_b f(a, b) g(i-a, j-b).$$
 
 <p align="right">(6.1.4)</p>
 
@@ -394,7 +394,7 @@ $-b$ for $b$ reveals that [Eq. 6.1.3](#eq_conv-layer) is the mathematical
 convolution of $\mathbf{X}$ with the flipped kernel
 $[\mathbf{K}']_{a,b} = [\mathbf{K}]_{-a,-b}$:
 
-$$\sum_{a}\sum_{b} [\mathbf{K}]_{a, b}  [\mathbf{X}]_{i+a, j+b} = \sum_{a}\sum_{b} [\mathbf{K}']_{a, b}  [\mathbf{X}]_{i-a, j-b} = (\mathbf{K}' * \mathbf{X})(i, j).$$
+$$\sum_{a}\sum_{b} [\mathbf{K}]_{a, b}  [\mathbf{X}]_{i+a, j+b} = \sum_{a}\sum_{b} [\mathbf{K}']_{a, b}  [\mathbf{X}]_{i-a, j-b} = (\mathbf{K}' \ast \mathbf{X})(i, j).$$
 
 Flipping reverses the kernel along both axes, so that its top-left weight
 becomes the bottom-right one ([Figure: A $3 \times 3$ kernel $\mathbf{K}$ and its flipped copy…](#fig_conv_flipped_kernel)).
@@ -488,9 +488,9 @@ mappings for strong generalization on spatially structured data.
        panel (c) of the figure?
 2. **Commutativity of convolution.**
     1. Prove that the convolution of [Eq. 6.1.4](#eq_2d-conv-discrete) is
-       commutative, i.e., $f * g = g * f$.
+       commutative, i.e., $f \ast g = g \ast f$.
     1. Define the cross-correlation
-       $(f \star g)(i, j) = \sum_a \sum_b f(i+a, j+b)\, g(a, b)$, the
+       $(f \star g)(i, j) = \sum_a \sum_b f(i+a, j+b)\\, g(a, b)$, the
        operation of [Eq. 6.1.3](#eq_conv-layer) with input $f$ and kernel $g$. Express $(g \star f)(i, j)$
        through values of $f \star g$, and decide from this expression
        whether cross-correlation is commutative.
@@ -580,7 +580,7 @@ $k_\textrm{h} \times k_\textrm{w}$ matrix. The kernel defines a sliding
 upper-left corner at $(i, j)$, we multiply the covered input patch elementwise
 with $\mathbf{K}$ and sum the products to produce the output entry at $(i, j)$:
 
-$$[\mathbf{Y}]_{i, j} = \sum_{a=0}^{k_\textrm{h}-1} \sum_{b=0}^{k_\textrm{w}-1} [\mathbf{K}]_{a, b}\, [\mathbf{X}]_{i+a, j+b}.$$
+$$[\mathbf{Y}]_{i, j} = \sum_{a=0}^{k_\textrm{h}-1} \sum_{b=0}^{k_\textrm{w}-1} [\mathbf{K}]_{a, b}\\, [\mathbf{X}]_{i+a, j+b}.$$
 
 <p align="right">(6.2.1)</p>
 
@@ -957,7 +957,7 @@ layers widens each unit's receptive field linearly by $k_i - 1$ per layer.
    input, $\mathbf{K}$ a $3 \times 3$ kernel, and $\textrm{vec}(\cdot)$
    the row-by-row flattening.
     1. Construct the $4 \times 16$ matrix $\mathbf{W}$ with
-       $\mathbf{W}\,\textrm{vec}(\mathbf{X}) = \textrm{vec}(\mathbf{Y})$,
+       $\mathbf{W}\\,\textrm{vec}(\mathbf{X}) = \textrm{vec}(\mathbf{Y})$,
        where $\mathbf{Y}$ is the cross-correlation of $\mathbf{X}$ with
        $\mathbf{K}$. How many nonzero entries does each row have, and how
        many distinct values appear in $\mathbf{W}$?
@@ -1265,7 +1265,7 @@ with stride 2, adjacent entries in its output correspond to locations two
 pixels apart in the original image; consequently, a subsequent $3\times 3$
 kernel widens the receptive field by $(3-1)\cdot 2=4$ input pixels rather than
 2. More generally, a single step in the input to layer $i$ spans
-$\prod_{j<i} s_j$ pixels of the original image, so a unit at the top of an
+$\prod_{j\lt i} s_j$ pixels of the original image, so a unit at the top of an
 $L$-layer stack with kernel sizes $k_i$ and strides $s_i$ has a receptive
 field of width
 
@@ -1389,7 +1389,7 @@ axis and samples border pixels in far fewer windows than interior ones. Adding
 $(k-1)/2$ pixels of padding to each side of an odd kernel preserves the input
 shape and keeps each output centered on its corresponding input pixel, though
 zero padding introduces a boundary condition that deep layers can detect.
-Using a stride $s > 1$ evaluates only every $s$-th window position, reducing
+Using a stride $s \gt  1$ evaluates only every $s$-th window position, reducing
 spatial resolution and computation by roughly a factor of $s$ per axis while
 causing the receptive field of higher layers to grow geometrically. Finally,
 dilation $d$ spaces a kernel's weights across an effective footprint of
@@ -2037,8 +2037,8 @@ zero is the natural neutral element because multiplying by zero contributes
 nothing to a weighted sum. For max-pooling, however, the neutral element is
 $-\infty$: padded cells can never beat a real activation, ensuring every
 output equals the maximum over the genuine input entries inside its window. In
-our example above, the windows cover real rows and columns $\{0, 1\}$ and
-$\{1, 2, 3\}$, yielding 5, 7, 13, and 15. Padding with $-\infty$ also
+our example above, the windows cover real rows and columns $\\{0, 1\\}$ and
+$\\{1, 2, 3\\}$, yielding 5, 7, 13, and 15. Padding with $-\infty$ also
 preserves shift equivariance in *value*: adding a constant to every input
 entry shifts every pooled output by the exact same constant. We can verify
 this on `X - 16`, whose entries are all strictly negative.
@@ -2116,7 +2116,7 @@ strides.
 1. **Pooling alternatives.**
     1. Do we need a separate minimum-pooling layer, or can it be expressed
        through an operation already in this section?
-    1. *Softmax pooling* with temperature $\tau > 0$ replaces the window
+    1. *Softmax pooling* with temperature $\tau \gt  0$ replaces the window
        entries $x_1, \ldots, x_m$ by their softmax-weighted average
        $$\sum_{i=1}^m x_i \frac{\exp(x_i / \tau)}{\sum_{j=1}^m \exp(x_j / \tau)}.$$
        Find its limits as $\tau \to 0$ and as $\tau \to \infty$. Give one

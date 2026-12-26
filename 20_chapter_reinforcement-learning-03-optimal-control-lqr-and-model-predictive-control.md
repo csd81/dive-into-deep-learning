@@ -6,9 +6,9 @@ Part 3 of 4 of [Reinforcement Learning](20_chapter_reinforcement-learning.md).
 
 Dynamic programming ([Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter)) solved the slippery lake by sweeping a table of sixteen state values until Bellman's optimality equation held at every cell, and every method since, from Q-learning to behavior cloning, has kept one table row per state. What happens when the state is a continuous vector $\mathbf{x}_t \in \mathbb{R}^d$ of positions, angles, and velocities, as in the vehicle of [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp), and the action is a continuous control $\mathbf{u}_t \in \mathbb{R}^m$ that acts through known dynamics $\mathbf{x}_{t+1} = f(\mathbf{x}_t, \mathbf{u}_t)$? Grids do not scale: partitioning each of $d$ coordinates into $100$ bins produces $100^d$ cells, Bellman's *curse of dimensionality* (BellmanDPBook).
 
-Control theory solved this problem in continuous state and action spaces long before deep reinforcement learning, starting from an algebraic observation due to Kalman (1960). When the transition dynamics are linear in the state and control, and the one-step cost is quadratic in both, Bellman's backward dynamic programming preserves the quadratic form of the value function at every step. Instead of a table of $100^d$ entries, the exact value function $V_t(\mathbf{x}) = \mathbf{x}^\top \mathbf{P}_t \mathbf{x}$ is parameterized by a symmetric $d \times d$ matrix $\mathbf{P}_t$ with $d(d+1)/2$ independent numbers. The Bellman backup reduces to the *Riccati recursion*, and the optimal policy is a linear state-feedback law $\mathbf{u}_t^* = -\mathbf{K}_t \mathbf{x}_t$: the *Linear-Quadratic Regulator* (LQR) (Kalman, 1960; Anderson & Moore, 2007).
+Control theory solved this problem in continuous state and action spaces long before deep reinforcement learning, starting from an algebraic observation due to Kalman (1960). When the transition dynamics are linear in the state and control, and the one-step cost is quadratic in both, Bellman's backward dynamic programming preserves the quadratic form of the value function at every step. Instead of a table of $100^d$ entries, the exact value function $V_t(\mathbf{x}) = \mathbf{x}^\top \mathbf{P}_t \mathbf{x}$ is parameterized by a symmetric $d \times d$ matrix $\mathbf{P}_t$ with $d(d+1)/2$ independent numbers. The Bellman backup reduces to the *Riccati recursion*, and the optimal policy is a linear state-feedback law $\mathbf{u}_t^\ast = -\mathbf{K}_t \mathbf{x}_t$: the *Linear-Quadratic Regulator* (LQR) (Kalman, 1960; Anderson & Moore, 2007).
 
-Most physical systems are nonlinear, and actuators saturate. Two ideas extend LQR to nonlinear continuous control and form the backbone of modern trajectory optimization and robotics (Tedrake, 2023; Bertsekas, 2025). First, *iterative LQR* (iLQR) (Li & Todorov, 2004) repeatedly linearizes the nonlinear dynamics and quadratizes the cost around a candidate trajectory, solving a time-varying LQR problem in the backward pass to improve the trajectory in the forward pass. Second, *Model Predictive Control* (MPC) (Rawlings et al., 2017) turns finite-horizon trajectory optimization into a closed-loop policy: at every step $t$, it re-solves the control problem over a receding lookahead horizon from the current measured state $\mathbf{x}_t$, applies only the first control $\mathbf{u}_{t|t}^*$, and re-plans at step $t+1$. This section develops LQR, iLQR, and receding-horizon MPC, showing where local linear feedback suffices, where nonlinear energy pumping is required, and how MPC sets the stage for planning with learned neural dynamics in [Section 15.6](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_model_based).
+Most physical systems are nonlinear, and actuators saturate. Two ideas extend LQR to nonlinear continuous control and form the backbone of modern trajectory optimization and robotics (Tedrake, 2023; Bertsekas, 2025). First, *iterative LQR* (iLQR) (Li & Todorov, 2004) repeatedly linearizes the nonlinear dynamics and quadratizes the cost around a candidate trajectory, solving a time-varying LQR problem in the backward pass to improve the trajectory in the forward pass. Second, *Model Predictive Control* (MPC) (Rawlings et al., 2017) turns finite-horizon trajectory optimization into a closed-loop policy: at every step $t$, it re-solves the control problem over a receding lookahead horizon from the current measured state $\mathbf{x}_t$, applies only the first control $\mathbf{u}_{t|t}^\ast$, and re-plans at step $t+1$. This section develops LQR, iLQR, and receding-horizon MPC, showing where local linear feedback suffices, where nonlinear energy pumping is required, and how MPC sets the stage for planning with learned neural dynamics in [Section 15.6](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_model_based).
 
 <a id="optimal-control-imports" name="optimal-control-imports"></a>
 
@@ -45,9 +45,9 @@ where $\mathbf{Q} \succeq \mathbf{0}$ and $\mathbf{Q}_H \succeq \mathbf{0}$ are 
 
 #### Exact Continuous Dynamic Programming and the Riccati Recursion <a id="exact-continuous-dynamic-programming-and-the-riccati-recursion" name="exact-continuous-dynamic-programming-and-the-riccati-recursion"></a>
 
-Let $V_t(\mathbf{x})$ be the optimal cost-to-go from state $\mathbf{x}$ at step $t \in \{0, \ldots, H\}$. At the terminal step $t = H$, no control remains and $V_H(\mathbf{x}) = \mathbf{x}^\top \mathbf{P}_H \mathbf{x}$ with $\mathbf{P}_H = \mathbf{Q}_H$. Moving backward from $t+1$ to $t$, the finite-horizon form of Bellman's optimality equation ([Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter)) states that
+Let $V_t(\mathbf{x})$ be the optimal cost-to-go from state $\mathbf{x}$ at step $t \in \\{0, \ldots, H\\}$. At the terminal step $t = H$, no control remains and $V_H(\mathbf{x}) = \mathbf{x}^\top \mathbf{P}_H \mathbf{x}$ with $\mathbf{P}_H = \mathbf{Q}_H$. Moving backward from $t+1$ to $t$, the finite-horizon form of Bellman's optimality equation ([Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter)) states that
 
-$$V_t(\mathbf{x}) = \min_{\mathbf{u} \in \mathbb{R}^m} \Big\{ \mathbf{x}^\top \mathbf{Q}\mathbf{x} + \mathbf{u}^\top \mathbf{R}\mathbf{u} + V_{t+1}(\mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{u}) \Big\}.$$
+$$V_t(\mathbf{x}) = \min_{\mathbf{u} \in \mathbb{R}^m} \Bigl\lbrace  \mathbf{x}^\top \mathbf{Q}\mathbf{x} + \mathbf{u}^\top \mathbf{R}\mathbf{u} + V_{t+1}(\mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{u}) \Bigr\rbrace .$$
 
 <p align="right">(14.6.3)</p>
 
@@ -68,7 +68,7 @@ $$\nabla_{\mathbf{u}} Q_t(\mathbf{x}, \mathbf{u}) = 2(\mathbf{R} + \mathbf{B}^\t
 
 yields the unique optimal control in closed form:
 
-$$\mathbf{u}_t^* = -\mathbf{K}_t \mathbf{x}_t, \qquad \mathbf{K}_t = (\mathbf{R} + \mathbf{B}^\top \mathbf{P}_{t+1}\mathbf{B})^{-1} \mathbf{B}^\top \mathbf{P}_{t+1}\mathbf{A}.$$
+$$\mathbf{u}_t^\ast = -\mathbf{K}_t \mathbf{x}_t, \qquad \mathbf{K}_t = (\mathbf{R} + \mathbf{B}^\top \mathbf{P}_{t+1}\mathbf{B})^{-1} \mathbf{B}^\top \mathbf{P}_{t+1}\mathbf{A}.$$
 
 <p align="right">(14.6.4)</p>
 
@@ -96,14 +96,14 @@ The recursion runs backward once, from $\mathbf{P}_H = \mathbf{Q}_H$, and needs 
 Three properties of [Eq. 14.6.4](#eq_lqr_gain) and [Eq. 14.6.5](#eq_riccati_recursion) deserve emphasis:
 
 1. **No curse of dimensionality:** Each Bellman backup replaces a minimization over an infinite action space $\mathbb{R}^m$ and all states $\mathbb{R}^d$ by $O(d^3 + m^3)$ matrix operations on $\mathbf{P}_{t+1}$.
-2. **Linear feedback gain:** The optimal policy $\pi_t^*(\mathbf{x}) = -\mathbf{K}_t \mathbf{x}$ is linear in the state, and the gain matrix $\mathbf{K}_t \in \mathbb{R}^{m \times d}$ depends only on $(\mathbf{A}, \mathbf{B}, \mathbf{Q}, \mathbf{R})$, not on the initial state $\mathbf{x}_0$.
+2. **Linear feedback gain:** The optimal policy $\pi_t^\ast(\mathbf{x}) = -\mathbf{K}_t \mathbf{x}$ is linear in the state, and the gain matrix $\mathbf{K}_t \in \mathbb{R}^{m \times d}$ depends only on $(\mathbf{A}, \mathbf{B}, \mathbf{Q}, \mathbf{R})$, not on the initial state $\mathbf{x}_0$.
 3. **Certainty equivalence:** Even if zero-mean independent noise $\mathbf{w}_t$ with covariance $\boldsymbol{\Sigma}$ is added to the transition ($\mathbf{x}_{t+1} = \mathbf{A}\mathbf{x}_t + \mathbf{B}\mathbf{u}_t + \mathbf{w}_t$), the cross term $\mathbb{E}[\mathbf{w}_t^\top \mathbf{P}_{t+1}(\mathbf{A}\mathbf{x}_t + \mathbf{B}\mathbf{u}_t)]$ vanishes, adding only the constant $\textrm{tr}(\mathbf{P}_{t+1}\boldsymbol{\Sigma})$ to the value function while leaving the optimal feedback matrix $\mathbf{K}_t$ unchanged (exercise [Certainty equivalence under additive Gaussian noise](#ex_optimal-control-certainty-equivalence)).
 
-As the horizon $H \to \infty$ (under standard controllability and observability conditions), $\mathbf{P}_t$ converges to a stationary solution $\mathbf{P}_\infty$ of the *Discrete Algebraic Riccati Equation* (DARE), and the time-invariant controller $\mathbf{u}_t = -\mathbf{K}_\infty \mathbf{x}_t$ stabilizes the closed-loop dynamics $\mathbf{x}_{t+1} = (\mathbf{A} - \mathbf{B}\mathbf{K}_\infty)\mathbf{x}_t$ so that every eigenvalue of $\mathbf{A} - \mathbf{B}\mathbf{K}_\infty$ lies strictly inside the unit circle, $\rho(\mathbf{A} - \mathbf{B}\mathbf{K}_\infty) < 1$.
+As the horizon $H \to \infty$ (under standard controllability and observability conditions), $\mathbf{P}_t$ converges to a stationary solution $\mathbf{P}_\infty$ of the *Discrete Algebraic Riccati Equation* (DARE), and the time-invariant controller $\mathbf{u}_t = -\mathbf{K}_\infty \mathbf{x}_t$ stabilizes the closed-loop dynamics $\mathbf{x}_{t+1} = (\mathbf{A} - \mathbf{B}\mathbf{K}_\infty)\mathbf{x}_t$ so that every eigenvalue of $\mathbf{A} - \mathbf{B}\mathbf{K}_\infty$ lies strictly inside the unit circle, $\rho(\mathbf{A} - \mathbf{B}\mathbf{K}_\infty) \lt  1$.
 
 #### The Double Integrator <a id="the-double-integrator" name="the-double-integrator"></a>
 
-We test `riccati_lqr` on the vehicle from the state-augmentation example of [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp): a unit mass moving along a line with state $\mathbf{x}_t = (p_t, v_t)^\top$ (position and velocity), control $u_t$ (acceleration), and time step $\Delta t = 0.1$. By Newton's laws, $p_{t+1} = p_t + v_t \Delta t + \frac{1}{2} u_t \Delta t^2$ and $v_{t+1} = v_t + u_t \Delta t$. We penalize position and velocity deviations with $\mathbf{Q} = \textrm{diag}(1.0, 0.1)$ and sweep the control-effort weight $r_u \in \{0.01, 0.10, 1.00\}$ in $\mathbf{R} = [r_u]$:
+We test `riccati_lqr` on the vehicle from the state-augmentation example of [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp): a unit mass moving along a line with state $\mathbf{x}_t = (p_t, v_t)^\top$ (position and velocity), control $u_t$ (acceleration), and time step $\Delta t = 0.1$. By Newton's laws, $p_{t+1} = p_t + v_t \Delta t + \frac{1}{2} u_t \Delta t^2$ and $v_{t+1} = v_t + u_t \Delta t$. We penalize position and velocity deviations with $\mathbf{Q} = \textrm{diag}(1.0, 0.1)$ and sweep the control-effort weight $r_u \in \\{0.01, 0.10, 1.00\\}$ in $\mathbf{R} = [r_u]$:
 
 <a id="optimal-control-riccati-lqr" name="optimal-control-riccati-lqr"></a>
 
@@ -150,13 +150,13 @@ d2l.plot(steps_di, trajs, 'time (s)', 'position $p_t$',
          legend=['R = 0.01', 'R = 0.10', 'R = 1.00'], figsize=(5, 3))
 ```
 
-Look at the two components of the stationary feedback law $u_t^* = -k_p p_t - k_v v_t$: dynamic programming has automatically derived a *proportional-derivative* (PD) controller, pushing back against the position error $p_t$ with gain $k_p$ and damping the velocity $v_t$ with gain $k_v$. When control effort is cheap ($R = 0.01$), LQR chooses aggressive gains $\mathbf{K}_\infty = [7.613, 4.585]$ that contract the state norm at rate $\rho(\mathbf{A} - \mathbf{B}\mathbf{K}_\infty) = 0.761$ per step; when control effort is expensive ($R = 1.00$), it uses gentle accelerations $\mathbf{K}_\infty = [0.930, 1.395]$ with contraction rate $\rho = 0.930$ and a higher cumulative cost $V_0(\mathbf{x}_0) = \mathbf{x}_0^\top \mathbf{P}_\infty \mathbf{x}_0$ ($P_{00} = 15.00$ vs. $6.02$).
+Look at the two components of the stationary feedback law $u_t^\ast = -k_p p_t - k_v v_t$: dynamic programming has automatically derived a *proportional-derivative* (PD) controller, pushing back against the position error $p_t$ with gain $k_p$ and damping the velocity $v_t$ with gain $k_v$. When control effort is cheap ($R = 0.01$), LQR chooses aggressive gains $\mathbf{K}_\infty = [7.613, 4.585]$ that contract the state norm at rate $\rho(\mathbf{A} - \mathbf{B}\mathbf{K}_\infty) = 0.761$ per step; when control effort is expensive ($R = 1.00$), it uses gentle accelerations $\mathbf{K}_\infty = [0.930, 1.395]$ with contraction rate $\rho = 0.930$ and a higher cumulative cost $V_0(\mathbf{x}_0) = \mathbf{x}_0^\top \mathbf{P}_\infty \mathbf{x}_0$ ($P_{00} = 15.00$ vs. $6.02$).
 
 ### Linearizing a Nonlinear System Around an Equilibrium <a id="linearizing-a-nonlinear-system-around-an-equilibrium" name="linearizing-a-nonlinear-system-around-an-equilibrium"></a>
 
 #### Analytical Linearization of `Pendulum-v1` <a id="analytical-linearization-of-pendulum-v1" name="analytical-linearization-of-pendulum-v1"></a>
 
-Now consider a physical benchmark that will accompany us through the rest of this chapter and [Chapter 15](21_chapter_deep-reinforcement-learning.md#chap_deep_rl): the inverted pendulum (`Pendulum-v1`). A rigid rod of mass $m = 1$ and length $l = 1$ is pivoted at one end under gravity $g = 10$ and driven by a bounded motor torque $u_t \in [-2, 2]$. Its continuous state is $\mathbf{x}_t = (\vartheta_t, \dot\vartheta_t)^\top$, where $\vartheta_t$ is the angle measured from the upright vertical ($\vartheta = 0$ upright, $\vartheta = \pi$ hanging straight down) and $\dot\vartheta_t \in [-8, 8]$ is the angular velocity. Because the peak gravitational torque at the horizontal ($\vartheta = \pi/2$) is $mgl/2 = 5 > 2$, the motor is *underactuated*: it cannot lift the rod directly from the bottom to the top in a single push. Over one simulator step of $\Delta t = 0.05\text{ s}$, the semi-implicit Euler transition $\mathbf{x}_{t+1} = f(\mathbf{x}_t, u_t)$ is
+Now consider a physical benchmark that will accompany us through the rest of this chapter and [Chapter 15](21_chapter_deep-reinforcement-learning.md#chap_deep_rl): the inverted pendulum (`Pendulum-v1`). A rigid rod of mass $m = 1$ and length $l = 1$ is pivoted at one end under gravity $g = 10$ and driven by a bounded motor torque $u_t \in [-2, 2]$. Its continuous state is $\mathbf{x}_t = (\vartheta_t, \dot\vartheta_t)^\top$, where $\vartheta_t$ is the angle measured from the upright vertical ($\vartheta = 0$ upright, $\vartheta = \pi$ hanging straight down) and $\dot\vartheta_t \in [-8, 8]$ is the angular velocity. Because the peak gravitational torque at the horizontal ($\vartheta = \pi/2$) is $mgl/2 = 5 \gt  2$, the motor is *underactuated*: it cannot lift the rod directly from the bottom to the top in a single push. Over one simulator step of $\Delta t = 0.05\text{ s}$, the semi-implicit Euler transition $\mathbf{x}_{t+1} = f(\mathbf{x}_t, u_t)$ is
 
 $$
 \begin{aligned}
@@ -169,13 +169,13 @@ $$
 
 <a id="eq_pendulum_discrete" name="eq_pendulum_discrete"></a>
 
-with angular velocity clipped to $[-8, 8]$. Each step incurs the quadratic stage cost $c(\vartheta_t, \dot\vartheta_t, u_t) = \vartheta_t^2 + 0.1\,\dot\vartheta_t^2 + 0.001\,u_t^2$ (with $\vartheta_t$ wrapped to $[-\pi, \pi]$, corresponding to $\mathbf{Q} = \textrm{diag}(1.0, 0.1)$ and $\mathbf{R} = [[0.001]]$), or equivalently emits the reward $r_t = -c(\vartheta_t, \dot\vartheta_t, u_t)$. Standard benchmark episodes run for $200$ steps ($10\text{ s}$): an uncontrolled pendulum scores around $-1{,}200$ to $-1{,}500$, whereas a controller that swings the rod up and balances it upright averages about $-200$ or better over the benchmark's random starting states. Here we plan directly with the known equations of motion [Eq. 14.6.6](#eq_pendulum_discrete); [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl), [Section 15.5](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_sac), and [Section 15.6](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_model_based) will return to this exact pendulum benchmark when the agent must act or learn a dynamics model without knowing the physics.
+with angular velocity clipped to $[-8, 8]$. Each step incurs the quadratic stage cost $c(\vartheta_t, \dot\vartheta_t, u_t) = \vartheta_t^2 + 0.1\\,\dot\vartheta_t^2 + 0.001\\,u_t^2$ (with $\vartheta_t$ wrapped to $[-\pi, \pi]$, corresponding to $\mathbf{Q} = \textrm{diag}(1.0, 0.1)$ and $\mathbf{R} = [[0.001]]$), or equivalently emits the reward $r_t = -c(\vartheta_t, \dot\vartheta_t, u_t)$. Standard benchmark episodes run for $200$ steps ($10\text{ s}$): an uncontrolled pendulum scores around $-1{,}200$ to $-1{,}500$, whereas a controller that swings the rod up and balances it upright averages about $-200$ or better over the benchmark's random starting states. Here we plan directly with the known equations of motion [Eq. 14.6.6](#eq_pendulum_discrete); [Section 14.9](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_deeprl), [Section 15.5](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_sac), and [Section 15.6](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_model_based) will return to this exact pendulum benchmark when the agent must act or learn a dynamics model without knowing the physics.
 
-The upright posture $\mathbf{x}^* = (0, 0)^\top$ with zero torque $u^* = 0$ is a fixed point, $f(\mathbf{x}^*, u^*) = \mathbf{x}^*$. Near any reference pair $(\bar{\mathbf{x}}, \bar{u})$, a first-order Taylor expansion approximates the nonlinear transition by a local linear model in the deviations $\delta\mathbf{x}_t = \mathbf{x}_t - \bar{\mathbf{x}}$ and $\delta u_t = u_t - \bar{u}$:
+The upright posture $\mathbf{x}^\ast = (0, 0)^\top$ with zero torque $u^\ast = 0$ is a fixed point, $f(\mathbf{x}^\ast, u^\ast) = \mathbf{x}^\ast$. Near any reference pair $(\bar{\mathbf{x}}, \bar{u})$, a first-order Taylor expansion approximates the nonlinear transition by a local linear model in the deviations $\delta\mathbf{x}_t = \mathbf{x}_t - \bar{\mathbf{x}}$ and $\delta u_t = u_t - \bar{u}$:
 
 $$
 \begin{aligned}
-f(\mathbf{x}_t, u_t) - f(\bar{\mathbf{x}}, \bar{u}) &\approx \mathbf{A}(\bar{\mathbf{x}}, \bar{u})\,\delta\mathbf{x}_t + \mathbf{B}(\bar{\mathbf{x}}, \bar{u})\,\delta u_t, \\
+f(\mathbf{x}_t, u_t) - f(\bar{\mathbf{x}}, \bar{u}) &\approx \mathbf{A}(\bar{\mathbf{x}}, \bar{u})\\,\delta\mathbf{x}_t + \mathbf{B}(\bar{\mathbf{x}}, \bar{u})\\,\delta u_t, \\
 \mathbf{A} &= \frac{\partial f}{\partial \mathbf{x}}(\bar{\mathbf{x}}, \bar{u}), \qquad \mathbf{B} = \frac{\partial f}{\partial u}(\bar{\mathbf{x}}, \bar{u}).
 \end{aligned}
 $$
@@ -209,11 +209,11 @@ print(f'LQR gain K_inf:          [{K_lqr[0]:.3f}, {K_lqr[1]:.3f}]')
 print(f'closed-loop eigenvalues: {eigs_closed[0]:.4f}, {eigs_closed[1]:.4f}')
 ```
 
-At the upright fixed point, the open-loop Jacobian $\mathbf{A}$ has an unstable eigenvalue $\lambda_1 = 1.2133 > 1$: any small tilt grows exponentially at over $21\%$ per step, as seen in the phase portrait of [Section 38.1](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers). Solving the Riccati recursion with `Pendulum-v1`'s cost matrices $\mathbf{Q} = \textrm{diag}(1, 0.1)$ and $\mathbf{R} = [[0.001]]$ produces the feedback gain $\mathbf{K}_\infty = [19.693, 5.263]$, which pulls both closed-loop eigenvalues inside the unit circle ($\lambda_1 = 0.8537, \lambda_2 = 0.2467$).
+At the upright fixed point, the open-loop Jacobian $\mathbf{A}$ has an unstable eigenvalue $\lambda_1 = 1.2133 \gt  1$: any small tilt grows exponentially at over $21\\%$ per step, as seen in the phase portrait of [Section 38.1](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers). Solving the Riccati recursion with `Pendulum-v1`'s cost matrices $\mathbf{Q} = \textrm{diag}(1, 0.1)$ and $\mathbf{R} = [[0.001]]$ produces the feedback gain $\mathbf{K}_\infty = [19.693, 5.263]$, which pulls both closed-loop eigenvalues inside the unit circle ($\lambda_1 = 0.8537, \lambda_2 = 0.2467$).
 
 #### Torque Saturation and the Basin of Attraction <a id="torque-saturation-and-the-basin-of-attraction" name="torque-saturation-and-the-basin-of-attraction"></a>
 
-How far from the top can this linear controller catch the pendulum when the motor torque is clipped to $[-2, 2]$? The gravitational torque pulling the pendulum down is $\frac{1}{2}mgl\sin\vartheta = 5\sin\vartheta$, whereas the motor supplies at most $|u| = 2$. Once $|\vartheta| > \arcsin(2/5) \approx 0.412\text{ rad}$ ($23.6^\circ$), gravity exceeds the peak holding torque of the motor. We test the clipped LQR policy $u_t = \textrm{clip}(-\mathbf{K}_\infty \mathbf{x}_t, -2, 2)$ on the full nonlinear pendulum from five starting angles $\vartheta_0$ at rest:
+How far from the top can this linear controller catch the pendulum when the motor torque is clipped to $[-2, 2]$? The gravitational torque pulling the pendulum down is $\frac{1}{2}mgl\sin\vartheta = 5\sin\vartheta$, whereas the motor supplies at most $|u| = 2$. Once $|\vartheta| \gt  \arcsin(2/5) \approx 0.412\text{ rad}$ ($23.6^\circ$), gravity exceeds the peak holding torque of the motor. We test the clipped LQR policy $u_t = \textrm{clip}(-\mathbf{K}_\infty \mathbf{x}_t, -2, 2)$ on the full nonlinear pendulum from five starting angles $\vartheta_0$ at rest:
 
 <a id="optimal-control-lqr-basin" name="optimal-control-lqr-basin"></a>
 
@@ -241,7 +241,7 @@ for th0 in (0.20, 0.40, 0.50, 0.60, np.pi):
           f'final theta={wrap(x[0]):+6.3f} rad')
 ```
 
-Inside the static holding threshold ($\vartheta_0 = 0.20$ and $0.40\text{ rad}$), linear LQR drives the pendulum straight to upright ($\vartheta_{200} = 0.000$) with near-zero cost (returns $-0.32$ and $-2.97$). Just outside that threshold ($\vartheta_0 = 0.50\text{ rad}$), full negative torque $u = -2$ cannot arrest the fall, and the rod is still swinging through the bottom after 200 steps (return $-770.94$). Beyond the threshold the outcome is no longer monotone in $\vartheta_0$. From $0.60\text{ rad}$ the rod falls just the same, but after a few more swings it happens to come up slowly enough for the clipped controller to catch it (return $-546.37$). This is luck, not control. From the bottom ($\vartheta_0 = \pi$) the linear controller earns $-1471.86$ and never reaches the top. Because the motor is underactuated ($u_{\max} = 2 < 5$), swinging up from $\vartheta_0 = \pi$ requires *energy pumping*: pushing in one direction, reversing torque as the pendulum swings back through the bottom to build kinetic and potential energy, and only switching to upright stabilization once the rod climbs into the top catch basin.
+Inside the static holding threshold ($\vartheta_0 = 0.20$ and $0.40\text{ rad}$), linear LQR drives the pendulum straight to upright ($\vartheta_{200} = 0.000$) with near-zero cost (returns $-0.32$ and $-2.97$). Just outside that threshold ($\vartheta_0 = 0.50\text{ rad}$), full negative torque $u = -2$ cannot arrest the fall, and the rod is still swinging through the bottom after 200 steps (return $-770.94$). Beyond the threshold the outcome is no longer monotone in $\vartheta_0$. From $0.60\text{ rad}$ the rod falls just the same, but after a few more swings it happens to come up slowly enough for the clipped controller to catch it (return $-546.37$). This is luck, not control. From the bottom ($\vartheta_0 = \pi$) the linear controller earns $-1471.86$ and never reaches the top. Because the motor is underactuated ($u_{\max} = 2 \lt  5$), swinging up from $\vartheta_0 = \pi$ requires *energy pumping*: pushing in one direction, reversing torque as the pendulum swings back through the bottom to build kinetic and potential energy, and only switching to upright stabilization once the rod climbs into the top catch basin.
 
 ### Nonlinear Trajectory Optimization via Iterative LQR <a id="nonlinear-trajectory-optimization-via-iterative-lqr" name="nonlinear-trajectory-optimization-via-iterative-lqr"></a>
 
@@ -261,12 +261,12 @@ To enforce the torque bound $u_t \in [-2, 2]$ smoothly without hard-clipping kin
    \end{aligned}
    $$
 
-   where $\mu > 0$ is a Levenberg–Marquardt damping term. Minimizing over $\delta v_t$ gives an open-loop feedforward step $k_t = -q_{v,t}/q_{vv,t}$ and a local linear feedback gain $\mathbf{K}_t = -\mathbf{q}_{v\mathbf{x},t}/q_{vv,t}$.
-2. **Forward rollout with backtracking line search:** Because the linear model is only accurate near $(\bar{\mathbf{x}}_t, \bar{v}_t)$, we roll out the *true nonlinear dynamics* with step size $\alpha \in \{1, 1/2, 1/4, \ldots\}$,
+   where $\mu \gt  0$ is a Levenberg–Marquardt damping term. Minimizing over $\delta v_t$ gives an open-loop feedforward step $k_t = -q_{v,t}/q_{vv,t}$ and a local linear feedback gain $\mathbf{K}_t = -\mathbf{q}_{v\mathbf{x},t}/q_{vv,t}$.
+2. **Forward rollout with backtracking line search:** Because the linear model is only accurate near $(\bar{\mathbf{x}}_t, \bar{v}_t)$, we roll out the *true nonlinear dynamics* with step size $\alpha \in \\{1, 1/2, 1/4, \ldots\\}$,
 
    $$
    \begin{aligned}
-   v_t^{\textrm{new}} &= \bar{v}_t + \alpha\, k_t + \mathbf{K}_t(\mathbf{x}_t^{\textrm{new}} - \bar{\mathbf{x}}_t), \\
+   v_t^{\textrm{new}} &= \bar{v}_t + \alpha\\, k_t + \mathbf{K}_t(\mathbf{x}_t^{\textrm{new}} - \bar{\mathbf{x}}_t), \\
    \mathbf{x}_{t+1}^{\textrm{new}} &= f(\mathbf{x}_t^{\textrm{new}}, v_t^{\textrm{new}}),
    \end{aligned}
    $$
@@ -277,7 +277,7 @@ To enforce the torque bound $u_t \in [-2, 2]$ smoothly without hard-clipping kin
 
    and accept the first $\alpha$ that decreases the true nonlinear trajectory cost.
 
-One design detail of the trajectory cost is instructive. To pump energy from $\vartheta_0 = \pi$, the pendulum must first swing to $\vartheta > \pi$ on the opposite side before whipping back toward $\vartheta = 0$. If we place a heavy quadratic penalty $\vartheta_t^2$ on every early step $t$, a local gradient method refuses to swing away from $0$ because $\vartheta_t^2$ increases during the back-swing. Weighting the state cost lightly during the swing phase ($q_{\textrm{run}} = 0.02$ for $t < H - 20$) and heavily during the final capture window ($q_T = 100$ for $t \geq H - 20$) lets iLQR use the early steps to pump energy and the final steps to lock the rod at $(\vartheta, \dot\vartheta) = (0, 0)$:
+One design detail of the trajectory cost is instructive. To pump energy from $\vartheta_0 = \pi$, the pendulum must first swing to $\vartheta \gt  \pi$ on the opposite side before whipping back toward $\vartheta = 0$. If we place a heavy quadratic penalty $\vartheta_t^2$ on every early step $t$, a local gradient method refuses to swing away from $0$ because $\vartheta_t^2$ increases during the back-swing. Weighting the state cost lightly during the swing phase ($q_{\textrm{run}} = 0.02$ for $t \lt  H - 20$) and heavily during the final capture window ($q_T = 100$ for $t \geq H - 20$) lets iLQR use the early steps to pump energy and the final steps to lock the rod at $(\vartheta, \dot\vartheta) = (0, 0)$:
 
 <a id="optimal-control-ilqr-swingup" name="optimal-control-ilqr-swingup"></a>
 
@@ -368,11 +368,11 @@ An optimal trajectory $(\bar{\mathbf{x}}_{0:H}, \bar{u}_{0:H-1})$ is not yet a r
 
 1. **Open-loop execution:** Apply the precomputed sequence $\bar{u}_t$ blind to the actual state $\mathbf{x}_t$. Because the upright posture is an unstable saddle, even a small disturbance or numerical drift pushes the trajectory off course.
 2. **Time-varying LQR (TV-LQR) tracking:** Use the local feedback matrices $\mathbf{K}_t$ computed during the final backward pass of iLQR, applying $v_t = \bar{v}_t + \mathbf{K}_t(\mathbf{x}_t - \bar{\mathbf{x}}_t)$. This surrounds the nominal trajectory with a local linear feedback tube at zero online planning cost, but fails if a strong knock pushes $\mathbf{x}_t$ out of the tube into a region where a fresh swing-up pump is needed.
-3. **Receding-horizon Model Predictive Control (MPC):** At every time step $t$, observe the true state $\mathbf{x}_t$, re-solve the finite-horizon control problem over a lookahead window starting from $\mathbf{x}_t$ (warm-started by shifting the previous step's plan by one step), apply *only the first control* $u_{t|t}^*$, and repeat at $t+1$ (Rawlings et al., 2017).
+3. **Receding-horizon Model Predictive Control (MPC):** At every time step $t$, observe the true state $\mathbf{x}_t$, re-solve the finite-horizon control problem over a lookahead window starting from $\mathbf{x}_t$ (warm-started by shifting the previous step's plan by one step), apply *only the first control* $u_{t|t}^\ast$, and repeat at $t+1$ (Rawlings et al., 2017).
 
 Our `mpc_action` settles two details of the third scheme. The first is the length of the window. The shifted plan is one step shorter than the plan before it, so the window starts at the 80 steps of the nominal plan and shrinks with it. Once `H_min` $= 25$ steps are left, the plan is padded with zeros and the window recedes at that length. The second detail is what to do when the warm start fails. Because iLQR is a local method, a warm-started plan stays near the old trajectory even when that trajectory no longer leads to the top. If the re-optimized plan ends more than $0.2\text{ rad}$ from upright, `mpc_action` discards it and plans a fresh swing-up over `H_mpc` $= 60$ steps ($3\text{ s}$), from the initial push that `ilqr_swingup` uses by default.
 
-We compare all three controllers over $T = 120$ steps from $\mathbf{x}_0 = (\pi, 0)$ when an external angular-velocity impulse $\Delta\dot\vartheta \in \{0.0, +0.5, +2.2\}\text{ rad/s}$ strikes the pendulum at step $t = 45$, just as it climbs past the horizontal toward the upright catch basin:
+We compare all three controllers over $T = 120$ steps from $\mathbf{x}_0 = (\pi, 0)$ when an external angular-velocity impulse $\Delta\dot\vartheta \in \\{0.0, +0.5, +2.2\\}\text{ rad/s}$ strikes the pendulum at step $t = 45$, just as it climbs past the horizontal toward the upright catch basin:
 
 <a id="optimal-control-mpc-comparison" name="optimal-control-mpc-comparison"></a>
 
@@ -461,7 +461,7 @@ When the dynamics $f$ are unknown and must be acted on without fitting a transit
 
 ### Summary <a id="summary-6" name="summary-6"></a>
 
-For linear dynamics $\mathbf{x}_{t+1} = \mathbf{A}\mathbf{x}_t + \mathbf{B}\mathbf{u}_t$ and quadratic costs $\mathbf{x}^\top\mathbf{Q}\mathbf{x} + \mathbf{u}^\top\mathbf{R}\mathbf{u}$, Bellman's backward dynamic programming has an exact closed-form solution in continuous space: the cost-to-go is quadratic, $V_t(\mathbf{x}) = \mathbf{x}^\top\mathbf{P}_t\mathbf{x}$, where $\mathbf{P}_t$ obeys the backward Riccati recursion, and the optimal policy is the linear feedback controller $\mathbf{u}_t^* = -\mathbf{K}_t\mathbf{x}_t$ (LQR). Linearizing a nonlinear system around an unstable fixed point via its analytical Jacobians stabilizes states inside the actuator-limited catch basin, but fails outside it when underactuated swing-up pumping is needed. Iterative LQR (iLQR) repeatedly linearizes the dynamics and quadratizes the cost around a nominal trajectory, discovering multi-phase energy-pumping trajectories via backward Riccati passes and forward nonlinear rollouts. Executing an open-loop plan fails under disturbances, and time-varying LQR feedback around a fixed trajectory handles only small perturbations; receding-horizon Model Predictive Control (MPC) re-solves the finite-horizon problem from the current state at each step and recovers even when large disturbances force a completely new trajectory.
+For linear dynamics $\mathbf{x}_{t+1} = \mathbf{A}\mathbf{x}_t + \mathbf{B}\mathbf{u}_t$ and quadratic costs $\mathbf{x}^\top\mathbf{Q}\mathbf{x} + \mathbf{u}^\top\mathbf{R}\mathbf{u}$, Bellman's backward dynamic programming has an exact closed-form solution in continuous space: the cost-to-go is quadratic, $V_t(\mathbf{x}) = \mathbf{x}^\top\mathbf{P}_t\mathbf{x}$, where $\mathbf{P}_t$ obeys the backward Riccati recursion, and the optimal policy is the linear feedback controller $\mathbf{u}_t^\ast = -\mathbf{K}_t\mathbf{x}_t$ (LQR). Linearizing a nonlinear system around an unstable fixed point via its analytical Jacobians stabilizes states inside the actuator-limited catch basin, but fails outside it when underactuated swing-up pumping is needed. Iterative LQR (iLQR) repeatedly linearizes the dynamics and quadratizes the cost around a nominal trajectory, discovering multi-phase energy-pumping trajectories via backward Riccati passes and forward nonlinear rollouts. Executing an open-loop plan fails under disturbances, and time-varying LQR feedback around a fixed trajectory handles only small perturbations; receding-horizon Model Predictive Control (MPC) re-solves the finite-horizon problem from the current state at each step and recovers even when large disturbances force a completely new trajectory.
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
@@ -471,7 +471,7 @@ For linear dynamics $\mathbf{x}_{t+1} = \mathbf{A}\mathbf{x}_t + \mathbf{B}\math
        $$Q_t(\mathbf{x}, \mathbf{u}) = \mathbf{x}^\top\mathbf{P}_t\mathbf{x} + (\mathbf{u} + \mathbf{K}_t\mathbf{x})^\top \mathbf{S}_{t+1}(\mathbf{u} + \mathbf{K}_t\mathbf{x}),$$
 
        where $\mathbf{P}_t$ is given by [Eq. 14.6.5](#eq_riccati_recursion).
-    1. Use $\mathbf{R} \succ \mathbf{0}$ and $\mathbf{P}_{t+1} \succeq \mathbf{0}$ to conclude that $\mathbf{S}_{t+1} \succ \mathbf{0}$, that $\mathbf{u}_t^* = -\mathbf{K}_t\mathbf{x}$ is the unique global minimizer of $Q_t(\mathbf{x}, \mathbf{u})$, and that $\mathbf{P}_t \succeq \mathbf{0}$.
+    1. Use $\mathbf{R} \succ \mathbf{0}$ and $\mathbf{P}_{t+1} \succeq \mathbf{0}$ to conclude that $\mathbf{S}_{t+1} \succ \mathbf{0}$, that $\mathbf{u}_t^\ast = -\mathbf{K}_t\mathbf{x}$ is the unique global minimizer of $Q_t(\mathbf{x}, \mathbf{u})$, and that $\mathbf{P}_t \succeq \mathbf{0}$.
     1. Verify the Joseph stabilized form
 
        $$\mathbf{P}_t = \mathbf{Q} + \mathbf{K}_t^\top\mathbf{R}\mathbf{K}_t + (\mathbf{A} - \mathbf{B}\mathbf{K}_t)^\top\mathbf{P}_{t+1}(\mathbf{A} - \mathbf{B}\mathbf{K}_t),$$
@@ -480,20 +480,20 @@ For linear dynamics $\mathbf{x}_{t+1} = \mathbf{A}\mathbf{x}_t + \mathbf{B}\math
 
 1. <a id="ex_optimal-control-certainty-equivalence" name="ex_optimal-control-certainty-equivalence"></a>**Certainty equivalence under additive Gaussian noise.** Suppose the linear dynamics [Eq. 14.6.1](#eq_lqr_dynamics) are perturbed by independent zero-mean noise vectors $\mathbf{w}_0, \ldots, \mathbf{w}_{H-1}$ with covariance $\mathbb{E}[\mathbf{w}_t\mathbf{w}_t^\top] = \boldsymbol{\Sigma}$, so that $\mathbf{x}_{t+1} = \mathbf{A}\mathbf{x}_t + \mathbf{B}\mathbf{u}_t + \mathbf{w}_t$.
     1. Prove by backward induction that the optimal cost-to-go is $V_t(\mathbf{x}) = \mathbf{x}^\top\mathbf{P}_t\mathbf{x} + c_t$, where $\mathbf{P}_t$ obeys the exact same deterministic Riccati recursion [Eq. 14.6.5](#eq_riccati_recursion) and $c_t = \sum_{k=t+1}^{H} \textrm{tr}(\mathbf{P}_k \boldsymbol{\Sigma})$.
-    1. Conclude that the optimal feedback policy $\mathbf{u}_t^* = -\mathbf{K}_t\mathbf{x}_t$ does not depend on the noise covariance $\boldsymbol{\Sigma}$. Where does this certainty-equivalence property break down if the noise is multiplicative, $\mathbf{x}_{t+1} = (\mathbf{A} + \tilde{\mathbf{A}}_t)\mathbf{x}_t + (\mathbf{B} + \tilde{\mathbf{B}}_t)\mathbf{u}_t$?
+    1. Conclude that the optimal feedback policy $\mathbf{u}_t^\ast = -\mathbf{K}_t\mathbf{x}_t$ does not depend on the noise covariance $\boldsymbol{\Sigma}$. Where does this certainty-equivalence property break down if the noise is multiplicative, $\mathbf{x}_{t+1} = (\mathbf{A} + \tilde{\mathbf{A}}_t)\mathbf{x}_t + (\mathbf{B} + \tilde{\mathbf{B}}_t)\mathbf{u}_t$?
 
 1. [code] **Controllability and the infinite-horizon limit.** A linear system $(\mathbf{A}, \mathbf{B})$ with $d$ states is *controllable* if the controllability matrix $\mathcal{C} = [\mathbf{B}, \mathbf{A}\mathbf{B}, \ldots, \mathbf{A}^{d-1}\mathbf{B}]$ has full row rank $d$.
-    1. Show that starting from $\mathbf{x}_0 = \mathbf{0}$, the state reached after $d$ steps equals $\mathbf{x}_d = \mathcal{C}\,[\mathbf{u}_{d-1}^\top, \mathbf{u}_{d-2}^\top, \ldots, \mathbf{u}_0^\top]^\top$, so full row rank of $\mathcal{C}$ is necessary and sufficient to reach every target state in $\mathbb{R}^d$ in $d$ steps.
+    1. Show that starting from $\mathbf{x}_0 = \mathbf{0}$, the state reached after $d$ steps equals $\mathbf{x}_d = \mathcal{C}\\,[\mathbf{u}_{d-1}^\top, \mathbf{u}_{d-2}^\top, \ldots, \mathbf{u}_0^\top]^\top$, so full row rank of $\mathcal{C}$ is necessary and sufficient to reach every target state in $\mathbb{R}^d$ in $d$ steps.
     1. Compute $\textrm{rank}(\mathcal{C})$ and $\det(\mathcal{C})$ for the double integrator $(\mathbf{A}_{\textrm{di}}, \mathbf{B}_{\textrm{di}})$ and for the linearized upright pendulum $(\mathbf{A}_p, \mathbf{B}_p)$.
-    1. Set $\mathbf{B}_{\textrm{un}} = [0, 0]^\top$ on the first coordinate of a decoupled unstable system $\mathbf{A} = \textrm{diag}(1.2, 0.8), \mathbf{B} = [0, 1]^\top$, and run `riccati_lqr` for $H \in \{10, 50, 100\}$. Which entry of $\mathbf{P}_0$ diverges as $H \to \infty$, and why?
+    1. Set $\mathbf{B}_{\textrm{un}} = [0, 0]^\top$ on the first coordinate of a decoupled unstable system $\mathbf{A} = \textrm{diag}(1.2, 0.8), \mathbf{B} = [0, 1]^\top$, and run `riccati_lqr` for $H \in \\{10, 50, 100\\}$. Which entry of $\mathbf{P}_0$ diverges as $H \to \infty$, and why?
 
-1. [code] **Energy shaping vs. trajectory optimization.** Classical nonlinear control often swings a pendulum up by controlling its total mechanical energy $E(\vartheta, \dot\vartheta) = \frac{1}{6}ml^2\dot\vartheta^2 + \frac{1}{2}mgl\cos\vartheta$, which equals $E^* = \frac{1}{2}mgl = 5$ at the upright rest equilibrium $(\vartheta=0, \dot\vartheta=0)$ and $-5$ at the bottom $(\vartheta=\pi, \dot\vartheta=0)$ (Tedrake, 2023).
-    1. Show that along continuous-time frictionless trajectories ($\ddot\vartheta = \frac{3g}{2l}\sin\vartheta + \frac{3}{ml^2}u$), the time rate of change of energy is $\dot E = u\dot\vartheta$, so applying torque $u = -k_E (E - E^*)\dot\vartheta$ with $k_E > 0$ drives $(E - E^*)^2$ monotonically downward whenever $\dot\vartheta \neq 0$.
-    1. Implement a hybrid controller on `pendulum_step` that applies clipped energy pumping $u = \textrm{clip}(-k_E (E - E^*)\dot\vartheta, -2, 2)$ (with a tiny initial kick $u_0 = 2$) when $|\textrm{wrap}(\vartheta)| > 0.35$, and switches to the upright LQR controller $u = \textrm{clip}(-\mathbf{K}_\infty \mathbf{x}, -2, 2)$ once $|\textrm{wrap}(\vartheta)| \leq 0.35$. Compare its 200-step return from $(\pi, 0)$ with iLQR's return.
+1. [code] **Energy shaping vs. trajectory optimization.** Classical nonlinear control often swings a pendulum up by controlling its total mechanical energy $E(\vartheta, \dot\vartheta) = \frac{1}{6}ml^2\dot\vartheta^2 + \frac{1}{2}mgl\cos\vartheta$, which equals $E^\ast = \frac{1}{2}mgl = 5$ at the upright rest equilibrium $(\vartheta=0, \dot\vartheta=0)$ and $-5$ at the bottom $(\vartheta=\pi, \dot\vartheta=0)$ (Tedrake, 2023).
+    1. Show that along continuous-time frictionless trajectories ($\ddot\vartheta = \frac{3g}{2l}\sin\vartheta + \frac{3}{ml^2}u$), the time rate of change of energy is $\dot E = u\dot\vartheta$, so applying torque $u = -k_E (E - E^\ast)\dot\vartheta$ with $k_E \gt  0$ drives $(E - E^\ast)^2$ monotonically downward whenever $\dot\vartheta \neq 0$.
+    1. Implement a hybrid controller on `pendulum_step` that applies clipped energy pumping $u = \textrm{clip}(-k_E (E - E^\ast)\dot\vartheta, -2, 2)$ (with a tiny initial kick $u_0 = 2$) when $|\textrm{wrap}(\vartheta)| \gt  0.35$, and switches to the upright LQR controller $u = \textrm{clip}(-\mathbf{K}_\infty \mathbf{x}, -2, 2)$ once $|\textrm{wrap}(\vartheta)| \leq 0.35$. Compare its 200-step return from $(\pi, 0)$ with iLQR's return.
 
 1. [code] **Horizon length and terminal cost in MPC.** `mpc_action` re-optimizes the shifted plan over at least `H_min` $= 25$ steps and, when that plan misses the top, plans a fresh swing-up over `H_mpc` $= 60$ steps ($3\text{ s}$).
-    1. Repeat the $\Delta\dot\vartheta = +2.2$ experiment of this section with `H_mpc` $\in \{15, 25, 40, 60\}$. For which horizons does MPC bring the pendulum back to the top? Compare them with the number of steps the nominal swing-up needs to reach the top, and explain why a short horizon traps the planner near the bottom.
-    1. Replace the terminal cost matrix $q_T \mathbf{Q}_{\textrm{base}}$ in `ilqr_swingup` by the infinite-horizon DARE matrix $\mathbf{P}_\infty$ computed by `riccati_lqr` at the upright equilibrium. Show that for initial states already within the upright basin ($|\vartheta_0| \leq 0.35$), a receding-horizon LQR controller with terminal cost $\mathbf{x}_H^\top \mathbf{P}_\infty \mathbf{x}_H$ produces the *exact* infinite-horizon optimal control $\mathbf{u}_t^* = -\mathbf{K}_\infty \mathbf{x}_t$ even when the lookahead is a single step, $H = 1$.
+    1. Repeat the $\Delta\dot\vartheta = +2.2$ experiment of this section with `H_mpc` $\in \\{15, 25, 40, 60\\}$. For which horizons does MPC bring the pendulum back to the top? Compare them with the number of steps the nominal swing-up needs to reach the top, and explain why a short horizon traps the planner near the bottom.
+    1. Replace the terminal cost matrix $q_T \mathbf{Q}_{\textrm{base}}$ in `ilqr_swingup` by the infinite-horizon DARE matrix $\mathbf{P}_\infty$ computed by `riccati_lqr` at the upright equilibrium. Show that for initial states already within the upright basin ($|\vartheta_0| \leq 0.35$), a receding-horizon LQR controller with terminal cost $\mathbf{x}_H^\top \mathbf{P}_\infty \mathbf{x}_H$ produces the *exact* infinite-horizon optimal control $\mathbf{u}_t^\ast = -\mathbf{K}_\infty \mathbf{x}_t$ even when the lookahead is a single step, $H = 1$.
 
 1. **Pontryagin costates and value gradients.** Let $\mathbf{x}_{t+1} = f(\mathbf{x}_t, \mathbf{u}_t)$ be a smooth deterministic system and $J = \sum_{t=0}^{H-1} c(\mathbf{x}_t, \mathbf{u}_t) + c_H(\mathbf{x}_H)$. Introduce Lagrange multipliers (called *costates* or *adjoints*) $\boldsymbol{\lambda}_1, \ldots, \boldsymbol{\lambda}_H \in \mathbb{R}^d$ for the constraints $\mathbf{x}_{t+1} - f(\mathbf{x}_t, \mathbf{u}_t) = \mathbf{0}$.
     1. Differentiate the Lagrangian $\mathcal{L} = J + \sum_{t=0}^{H-1} \boldsymbol{\lambda}_{t+1}^\top (f(\mathbf{x}_t, \mathbf{u}_t) - \mathbf{x}_{t+1})$ with respect to $\mathbf{x}_t$ and $\mathbf{u}_t$ to derive the backward adjoint equation
@@ -585,8 +585,8 @@ Take one state and two actions with preferences $\theta_1$ and $\theta_2$. Actio
 
 $$
 \begin{aligned}
-\frac{\partial J}{\partial \theta_1} &= \sum_a r(a)\, \frac{\partial \pi_\theta(a)}{\partial \theta_1} = \sum_a \pi_\theta(a)\, r(a)\, \frac{\partial \log \pi_\theta(a)}{\partial \theta_1} \\
-&= \mathbb{E}_{a \sim \pi_\theta}\Big[ r(a)\, \frac{\partial \log \pi_\theta(a)}{\partial \theta_1} \Big].
+\frac{\partial J}{\partial \theta_1} &= \sum_a r(a)\\, \frac{\partial \pi_\theta(a)}{\partial \theta_1} = \sum_a \pi_\theta(a)\\, r(a)\\, \frac{\partial \log \pi_\theta(a)}{\partial \theta_1} \\
+&= \mathbb{E}_{a \sim \pi_\theta}\Big[ r(a)\\, \frac{\partial \log \pi_\theta(a)}{\partial \theta_1} \Big].
 \end{aligned}
 $$
 
@@ -596,7 +596,7 @@ $$\sqrt{\frac{1 - p}{p}}$$
 
 times the mean. When the paying action is rare, the estimate is right on average and useless in almost every single draw: it is usually zero, and occasionally about $1/p$ times too large. Averaging $n$ independent draws divides the ratio by $\sqrt n$.
 
-The lake has the same structure at the start of learning. The uniform policy reaches the goal in about $1.4\%$ of episodes ([Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter)), on calm and slippery ice alike, because a uniformly random command is a uniformly random move. An episode that misses earns nothing. At $p = 0.014$ the ratio is $8.4$, and a batch of 16 episodes contains no success at all with probability $(1 - 0.014)^{16} \approx 0.80$. Four batches in five then give an estimate of zero. The rest of this section carries out the same computation with trajectories in place of the two actions.
+The lake has the same structure at the start of learning. The uniform policy reaches the goal in about $1.4\\%$ of episodes ([Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter)), on calm and slippery ice alike, because a uniformly random command is a uniformly random move. An episode that misses earns nothing. At $p = 0.014$ the ratio is $8.4$, and a batch of 16 episodes contains no success at all with probability $(1 - 0.014)^{16} \approx 0.80$. Four batches in five then give an estimate of zero. The rest of this section carries out the same computation with trajectories in place of the two actions.
 
 #### An Optimization Problem over Trajectories <a id="an-optimization-problem-over-trajectories" name="an-optimization-problem-over-trajectories"></a>
 
@@ -610,7 +610,7 @@ $$P(\tau; \theta) = \mu_0(s_0) \prod_{t=0}^{T-1} \pi_\theta(a_t \mid s_t)\ P(s_{
 
 Only the policy's factors depend on $\theta$. The objective is the expected return over these trajectories, with $R(\tau) = \sum_{t=0}^{T-1} \gamma^t r_t$:
 
-$$J(\theta) = \mathbb{E}_{\tau \sim P(\cdot;\, \theta)} \big[ R(\tau) \big] = \sum_{\tau} R(\tau)\ P(\tau; \theta).$$
+$$J(\theta) = \mathbb{E}_{\tau \sim P(\cdot;\\, \theta)} \big[ R(\tau) \big] = \sum_{\tau} R(\tau)\ P(\tau; \theta).$$
 
 <p align="right">(14.7.4)</p>
 
@@ -631,7 +631,7 @@ $$
 
 that is,
 
-$$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim P(\cdot;\, \theta)} \Big[ R(\tau)\ \nabla_\theta \log P(\tau; \theta) \Big].$$
+$$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim P(\cdot;\\, \theta)} \Big[ R(\tau)\ \nabla_\theta \log P(\tau; \theta) \Big].$$
 
 <p align="right">(14.7.5)</p>
 
@@ -652,7 +652,7 @@ $$
 
 [Figure: The probability of a trajectory as a chain of factors…](#fig_rl_trajectory_chain) shows the chain of factors. The start distribution and the kernel do not depend on $\theta$, so their logarithms have zero gradient. The kernel still decides which trajectories we sample, but the estimator never evaluates it. This is what makes the method *model-free*, and it names the assumption the derivation needs: the dynamics must not depend on the policy's parameters (exercise [Parameter-dependent dynamics](#ex_policy-gradient-parameter-dependent-dynamics) drops it).
 
-![The probability of a trajectory as a chain of factors, $P(\tau;\theta) = \mu_0(s_0)\prod_t \pi_\theta(a_t \mid s_t)\,P(s_{t+1} \mid s_t, a_t)$. Only the policy factors (blue, above the chain) depend on $\theta$. The start distribution and the transition kernel (gray, below) do not, so their logarithms have zero gradient, and the score of a trajectory is the sum of the policy's scores, which can be computed without knowing $P$.](img/mdl-rl-trajectory-chain.svg)
+![The probability of a trajectory as a chain of factors, $P(\tau;\theta) = \mu_0(s_0)\prod_t \pi_\theta(a_t \mid s_t)\\,P(s_{t+1} \mid s_t, a_t)$. Only the policy factors (blue, above the chain) depend on $\theta$. The start distribution and the transition kernel (gray, below) do not, so their logarithms have zero gradient, and the score of a trajectory is the sum of the policy's scores, which can be computed without knowing $P$.](img/mdl-rl-trajectory-chain.svg)
 
 <a id="fig_rl_trajectory_chain" name="fig_rl_trajectory_chain"></a>
 
@@ -666,11 +666,11 @@ $$\hat{u} = \frac{1}{n} \sum_{i=1}^n R(\tau_i) \sum_{t=0}^{T_i-1} \nabla_\theta 
 
 <a id="eq_reinforce" name="eq_reinforce"></a>
 
-Each trajectory pushes up the log-probability of every action it took, by an amount proportional to its return. This is the guess of the opening, and each term has expectation $\nabla_\theta J(\theta)$, so $\hat u$ is an unbiased estimate of the gradient. REINFORCE (Williams, 1992) takes the ascent step $\theta \leftarrow \theta + \eta\, \hat u$ with a step size $\eta$, then samples a new batch from the updated policy. On the lake every return is nonnegative, so every sampled action is pushed up. Actions that were not sampled lose probability through the $-\pi_\theta(\cdot\mid s)$ part of the score, and an episode with return zero changes nothing.
+Each trajectory pushes up the log-probability of every action it took, by an amount proportional to its return. This is the guess of the opening, and each term has expectation $\nabla_\theta J(\theta)$, so $\hat u$ is an unbiased estimate of the gradient. REINFORCE (Williams, 1992) takes the ascent step $\theta \leftarrow \theta + \eta\\, \hat u$ with a step size $\eta$, then samples a new batch from the updated policy. On the lake every return is nonnegative, so every sampled action is pushed up. Actions that were not sampled lose probability through the $-\pi_\theta(\cdot\mid s)$ part of the score, and an episode with return zero changes nothing.
 
-[Figure: One REINFORCE step on a one-step problem](#fig_rl_score_ascent) draws one step for a one-step problem with a continuous action, which a softmax over four actions cannot show as a curve. The policy is a Gaussian $\mathcal{N}(a; \mu, 1)$, whose score with respect to the mean is $a - \mu$. An episode is a single action $a$, so its return $R(a)$ is that action's reward, and the step reads $\mu \leftarrow \mu + \eta\, \frac{1}{n}\sum_i R(a_i)(a_i - \mu)$: the mean moves toward the sampled actions that paid most. Twelve samples move it to $0.32$, where the exact gradient would give $0.52$.
+[Figure: One REINFORCE step on a one-step problem](#fig_rl_score_ascent) draws one step for a one-step problem with a continuous action, which a softmax over four actions cannot show as a curve. The policy is a Gaussian $\mathcal{N}(a; \mu, 1)$, whose score with respect to the mean is $a - \mu$. An episode is a single action $a$, so its return $R(a)$ is that action's reward, and the step reads $\mu \leftarrow \mu + \eta\\, \frac{1}{n}\sum_i R(a_i)(a_i - \mu)$: the mean moves toward the sampled actions that paid most. Twelve samples move it to $0.32$, where the exact gradient would give $0.52$.
 
-![One REINFORCE step on a one-step problem. The policy is $\pi_\theta(a) = \mathcal{N}(a; \mu, 1)$ with $\mu = 0$, and the reward is $R(a) = 0.4 + 2e^{-(a-2)^2/2}$, so the expected reward is $J = 0.92$ and the exact gradient is $\mathrm{d}J/\mathrm{d}\mu = 0.52$. (a) Twelve sampled actions each push up their own log-probability, weighted by their rewards; all rewards are positive, so every arrow points up. (b) The step $\mu \leftarrow \mu + \eta\,\frac{1}{12}\sum_i R(a_i)(a_i - \mu)$ with $\eta = 1$ moves the mean from $0$ to $0.32$, toward the actions with higher reward; the exact gradient would have moved it to $0.52$.](img/mdl-rl-score-ascent.svg)
+![One REINFORCE step on a one-step problem. The policy is $\pi_\theta(a) = \mathcal{N}(a; \mu, 1)$ with $\mu = 0$, and the reward is $R(a) = 0.4 + 2e^{-(a-2)^2/2}$, so the expected reward is $J = 0.92$ and the exact gradient is $\mathrm{d}J/\mathrm{d}\mu = 0.52$. (a) Twelve sampled actions each push up their own log-probability, weighted by their rewards; all rewards are positive, so every arrow points up. (b) The step $\mu \leftarrow \mu + \eta\\,\frac{1}{12}\sum_i R(a_i)(a_i - \mu)$ with $\eta = 1$ moves the mean from $0$ to $0.32$, toward the actions with higher reward; the exact gradient would have moved it to $0.52$.](img/mdl-rl-score-ascent.svg)
 
 <a id="fig_rl_score_ascent" name="fig_rl_score_ascent"></a>
 
@@ -680,9 +680,9 @@ The verifier task has one step per episode and no transitions, so every quantity
 
 #### The Verifier Task <a id="the-verifier-task-2" name="the-verifier-task-2"></a>
 
-The verifier task of [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp) has four arithmetic prompts $x$ and nine candidate responses $y$ shared by all of them. The policy is a table $\theta$ with one row of preferences per prompt, $\pi_\theta(y \mid x)$ is the softmax of row $x$, and the verifier pays $r(x, y) = 1$ for the correct answer and $0$ otherwise. A trajectory is a single response to a prompt, with probability $\mu_0(x)\,\pi_\theta(y \mid x)$ and no kernel at all. Row $x$ of $\theta$ affects only the expected score of prompt $x$, $J_x(\theta) = \sum_y \pi_\theta(y \mid x)\, r(x, y)$, and by [Eq. 14.7.2](#eq_softmax_score) with the prompt in place of the state, its exact gradient is a sum of nine terms:
+The verifier task of [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp) has four arithmetic prompts $x$ and nine candidate responses $y$ shared by all of them. The policy is a table $\theta$ with one row of preferences per prompt, $\pi_\theta(y \mid x)$ is the softmax of row $x$, and the verifier pays $r(x, y) = 1$ for the correct answer and $0$ otherwise. A trajectory is a single response to a prompt, with probability $\mu_0(x)\\,\pi_\theta(y \mid x)$ and no kernel at all. Row $x$ of $\theta$ affects only the expected score of prompt $x$, $J_x(\theta) = \sum_y \pi_\theta(y \mid x)\\, r(x, y)$, and by [Eq. 14.7.2](#eq_softmax_score) with the prompt in place of the state, its exact gradient is a sum of nine terms:
 
-$$\nabla_{\theta_x} J_x(\theta) = \sum_{y} \pi_\theta(y \mid x)\, r(x, y)\, \big( e_y - \pi_\theta(\cdot \mid x) \big).$$
+$$\nabla_{\theta_x} J_x(\theta) = \sum_{y} \pi_\theta(y \mid x)\\, r(x, y)\\, \big( e_y - \pi_\theta(\cdot \mid x) \big).$$
 
 REINFORCE replaces this sum by an average over $K$ sampled responses. `verifier_step` samples $K$ responses for every prompt, turns their rewards into weights with the function `weighting`, and moves the row of $\theta$ by `lr` $= \eta$ times the weighted average of the $K$ scores. With `weighting = lambda r: r` the weights are the rewards and the step is [Eq. 14.7.6](#eq_reinforce); [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) passes other weightings. The checker is the argument `reward`, so the same step can train against a different verifier.
 
@@ -702,7 +702,7 @@ def verifier_step(task, theta, K, reward, rng, weighting, lr=2.0):  #@save
     return theta + lr * g
 ```
 
-The exact-match verifier pays only the correct response $y^*$, so the estimate for prompt $x$ is $\frac{c}{K}\big(e_{y^*} - \pi_\theta(\cdot \mid x)\big)$, where $c$ counts the correct responses among the $K$. The count $c$ is binomial with success probability $p = \pi_\theta(y^* \mid x)$, so the estimate has mean $p\,(e_{y^*} - \pi_\theta(\cdot\mid x))$, the exact gradient, and relative standard deviation $\sqrt{(1-p)/(Kp)}$: the ratio of the smallest case divided by $\sqrt K$. At the reference table $p \approx 1/8$ on the two answerable prompts, so a group of $K = 16$ should be off by about $0.66$ of the gradient's length.
+The exact-match verifier pays only the correct response $y^\ast$, so the estimate for prompt $x$ is $\frac{c}{K}\big(e_{y^\ast} - \pi_\theta(\cdot \mid x)\big)$, where $c$ counts the correct responses among the $K$. The count $c$ is binomial with success probability $p = \pi_\theta(y^\ast \mid x)$, so the estimate has mean $p\\,(e_{y^\ast} - \pi_\theta(\cdot\mid x))$, the exact gradient, and relative standard deviation $\sqrt{(1-p)/(Kp)}$: the ratio of the smallest case divided by $\sqrt K$. At the reference table $p \approx 1/8$ on the two answerable prompts, so a group of $K = 16$ should be off by about $0.66$ of the gradient's length.
 
 The next cell checks this prediction. It draws 10,000 estimates at the reference table (with `lr=1.0` the step minus $\theta$ is the estimate) and takes one step with $\eta = 2$:
 
@@ -728,11 +728,11 @@ print(f'success {task.success(pi0):.3f}; one step with lr = 2 gives '
       f' median {np.median(after):.3f} (sampled)')
 ```
 
-One estimate is off by $0.66$ of the gradient's length, as predicted. The error of the mean of $M$ estimates keeps falling as $M$ grows, on average like $0.66/\sqrt M$, and shows no floor: the estimator is unbiased. Each estimate amounts to one binomial count per answerable prompt, so a single average can land well below that rate or up to about twice above it. On each answerable prompt about $12\%$ of the groups contain no correct response, $(7/8)^{16} \approx 0.12$, and contribute nothing. On `8*8` and `9*9`, where no candidate passes the verifier, every group is empty: no amount of sampling produces a gradient for a prompt that no response solves. One exact step with $\eta = 2$ raises the success from $0.062$ to $0.077$, and a sampled step does about as well in the median. A sampled step never lowers the success on this task, because the only weighted score is that of the correct response.
+One estimate is off by $0.66$ of the gradient's length, as predicted. The error of the mean of $M$ estimates keeps falling as $M$ grows, on average like $0.66/\sqrt M$, and shows no floor: the estimator is unbiased. Each estimate amounts to one binomial count per answerable prompt, so a single average can land well below that rate or up to about twice above it. On each answerable prompt about $12\\%$ of the groups contain no correct response, $(7/8)^{16} \approx 0.12$, and contribute nothing. On `8*8` and `9*9`, where no candidate passes the verifier, every group is empty: no amount of sampling produces a gradient for a prompt that no response solves. One exact step with $\eta = 2$ raises the success from $0.062$ to $0.077$, and a sampled step does about as well in the median. A sampled step never lowers the success on this task, because the only weighted score is that of the correct response.
 
 #### The Lake <a id="the-lake" name="the-lake"></a>
 
-On the lake an episode has several steps and the kernel enters. We use the calm lake, where every command moves the agent as intended, rather than the slippery ice of the earlier sections. The reason is how much one episode says about one action. At the uniform start both maps give the same walk and the same success probability of about $1.4\%$. But on slippery ice a command moves the agent in its own direction or in either perpendicular direction with probability $1/3$ each, so the one thing it controls is that the agent does not move the opposite way. At the uniform start this makes the exact gradient on slippery ice one third as long as on calm ice, while the noise of a one-episode estimate is about the same, so a batch must be nine times larger for the same precision (exercise [The theorem in a table](#ex_policy-gradient-theorem-table) derives the factor).
+On the lake an episode has several steps and the kernel enters. We use the calm lake, where every command moves the agent as intended, rather than the slippery ice of the earlier sections. The reason is how much one episode says about one action. At the uniform start both maps give the same walk and the same success probability of about $1.4\\%$. But on slippery ice a command moves the agent in its own direction or in either perpendicular direction with probability $1/3$ each, so the one thing it controls is that the agent does not move the opposite way. At the uniform start this makes the exact gradient on slippery ice one third as long as on calm ice, while the noise of a one-episode estimate is about the same, so a batch must be nine times larger for the same precision (exercise [The theorem in a table](#ex_policy-gradient-theorem-table) derives the factor).
 
 As the policy improves the gap widens: successful episodes on slippery ice last tens of steps instead of six, so each success is shared among many more actions and discounted by $\gamma^{T-1}$. REINFORCE still learns on slippery ice, slowly (exercise [Softmax plateaus](#ex_policy-gradient-softmax-plateaus)).
 
@@ -852,7 +852,7 @@ The policy concentrates on one of the three shortest paths to the goal, chosen b
 
 REINFORCE weights the score of every action by the return of the whole trajectory, including rewards that arrived before the action was taken. An action cannot affect rewards that are already collected, so those rewards should contribute nothing on average. The policy gradient theorem (Sutton et al., 2000) makes this precise, and it rewrites the gradient as an average over the states the policy visits rather than over whole trajectories. To state it, let the chain stay in its terminal state after the episode ends, with zero reward, so that $s_t$ is defined for every $t$. Write $d^{\pi_\theta}_t(s) = \Pr(s_t = s)$ for the distribution of $s_t$ under $\pi_\theta$, and
 
-$$d^{\pi_\theta}_\gamma(s) = (1 - \gamma) \sum_{t \geq 0} \gamma^t\, d^{\pi_\theta}_t(s)$$
+$$d^{\pi_\theta}_\gamma(s) = (1 - \gamma) \sum_{t \geq 0} \gamma^t\\, d^{\pi_\theta}_t(s)$$
 
 for its discounted average over time, the *discounted state-occupancy distribution*. The factor $1-\gamma$ makes the weights $\gamma^t$ sum to one, so $d^{\pi_\theta}_\gamma$ is a probability distribution over states.
 
@@ -862,8 +862,8 @@ for its discounted average over time, the *discounted state-occupancy distributi
 
 $$
 \begin{aligned}
-\nabla_\theta J(\theta) &= \mathbb{E}_{\tau \sim P(\cdot;\, \theta)} \Big[ \sum_{t \geq 0} \gamma^t\, \nabla_\theta \log \pi_\theta(a_t \mid s_t)\ Q^{\pi_\theta}(s_t, a_t) \Big] \\
-&= \frac{1}{1 - \gamma}\, \mathbb{E}_{s \sim d^{\pi_\theta}_\gamma,\ a \sim \pi_\theta(\cdot \mid s)} \Big[ \nabla_\theta \log \pi_\theta(a \mid s)\ Q^{\pi_\theta}(s, a) \Big]
+\nabla_\theta J(\theta) &= \mathbb{E}_{\tau \sim P(\cdot;\\, \theta)} \Big[ \sum_{t \geq 0} \gamma^t\\, \nabla_\theta \log \pi_\theta(a_t \mid s_t)\ Q^{\pi_\theta}(s_t, a_t) \Big] \\
+&= \frac{1}{1 - \gamma}\\, \mathbb{E}_{s \sim d^{\pi_\theta}_\gamma,\ a \sim \pi_\theta(\cdot \mid s)} \Big[ \nabla_\theta \log \pi_\theta(a \mid s)\ Q^{\pi_\theta}(s, a) \Big]
 \end{aligned}
 $$
 
@@ -871,7 +871,7 @@ $$
 
 <a id="eq_pg_theorem" name="eq_pg_theorem"></a>
 
-**Proof.** By [Eq. 14.7.5](#eq_pg_gradient) and the cancellation, $\nabla_\theta J = \mathbb{E}\big[\sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\, R(\tau)\big]$. At each $t$, split the return into the rewards before $t$ and those from $t$ on. The rewards before $t$ are fixed once the agent stands at $s_t$, while $a_t$ is still to be drawn, and the score of $a_t$ has mean zero given $s_t$: $\sum_a \pi_\theta(a \mid s)\nabla_\theta \log\pi_\theta(a\mid s) = \sum_a \nabla_\theta \pi_\theta(a\mid s) = \nabla_\theta 1 = 0$. So the earlier rewards contribute zero. For the rewards from $t$ on, condition on $(s_t, a_t)$: by the Markov property their expected discounted sum is $\gamma^t Q^{\pi_\theta}(s_t, a_t)$. This gives the first form. For the second, group the sum over $t$ by the state visited: for any function $f$, $\mathbb{E}\big[\sum_t \gamma^t f(s_t, a_t)\big] = \sum_s \sum_t \gamma^t d^{\pi_\theta}_t(s)\ \mathbb{E}_{a \sim \pi_\theta(\cdot\mid s)} f(s, a)$, and substitute the definition of $d^{\pi_\theta}_\gamma$. At terminal states $Q^{\pi_\theta} = 0$, so the steps after the end of an episode contribute nothing. $\blacksquare$
+**Proof.** By [Eq. 14.7.5](#eq_pg_gradient) and the cancellation, $\nabla_\theta J = \mathbb{E}\big[\sum_t \nabla_\theta \log \pi_\theta(a_t \mid s_t)\\, R(\tau)\big]$. At each $t$, split the return into the rewards before $t$ and those from $t$ on. The rewards before $t$ are fixed once the agent stands at $s_t$, while $a_t$ is still to be drawn, and the score of $a_t$ has mean zero given $s_t$: $\sum_a \pi_\theta(a \mid s)\nabla_\theta \log\pi_\theta(a\mid s) = \sum_a \nabla_\theta \pi_\theta(a\mid s) = \nabla_\theta 1 = 0$. So the earlier rewards contribute zero. For the rewards from $t$ on, condition on $(s_t, a_t)$: by the Markov property their expected discounted sum is $\gamma^t Q^{\pi_\theta}(s_t, a_t)$. This gives the first form. For the second, group the sum over $t$ by the state visited: for any function $f$, $\mathbb{E}\big[\sum_t \gamma^t f(s_t, a_t)\big] = \sum_s \sum_t \gamma^t d^{\pi_\theta}_t(s)\ \mathbb{E}_{a \sim \pi_\theta(\cdot\mid s)} f(s, a)$, and substitute the definition of $d^{\pi_\theta}_\gamma$. At terminal states $Q^{\pi_\theta} = 0$, so the steps after the end of an episode contribute nothing. $\blacksquare$
 
 #### Consequences <a id="consequences" name="consequences"></a>
 
@@ -895,11 +895,11 @@ for name, x in [('batches until a batch mean reaches 0.7', hit),
           f'range {x.min():,} to {x.max():,}')
 ```
 
-A batch mean first reaches $0.7$, about $90\%$ of the ceiling, after 25 to 50 updates, which is 3,000 to 7,000 environment steps. The full run of 256 updates uses about 27,000 steps, because each update keeps collecting a new batch long after the policy has stopped improving. On the same map, tabular Q-learning with $\alpha = 0.9$ found, in almost every run, a greedy table that reaches the goal, and the whole run took about 3,500 steps ([Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning)). Reusing a batch for several updates is the obvious remedy, and it is unsound without a correction (exercise [Reusing a batch](#ex_policy-gradient-breaking-policy-rule-purpose)).
+A batch mean first reaches $0.7$, about $90\\%$ of the ceiling, after 25 to 50 updates, which is 3,000 to 7,000 environment steps. The full run of 256 updates uses about 27,000 steps, because each update keeps collecting a new batch long after the policy has stopped improving. On the same map, tabular Q-learning with $\alpha = 0.9$ found, in almost every run, a greedy table that reaches the goal, and the whole run took about 3,500 steps ([Section 14.3](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_qlearning)). Reusing a batch for several updates is the obvious remedy, and it is unsound without a correction (exercise [Reusing a batch](#ex_policy-gradient-breaking-policy-rule-purpose)).
 
 #### Unbiasedness and Variance <a id="unbiasedness-and-variance" name="unbiasedness-and-variance"></a>
 
-The lake, like the verifier task, permits a check against the exact gradient, because its model is known. In [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter) the value of a policy solved the linear system $V^\pi = r_\pi + \gamma P_\pi V^\pi$, where $P_\pi(s' \mid s) = \sum_a \pi(a \mid s) P(s' \mid s, a)$ and $r_\pi(s) = \sum_a \pi(a \mid s)\, r(s, a)$. The objective is therefore
+The lake, like the verifier task, permits a check against the exact gradient, because its model is known. In [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter) the value of a policy solved the linear system $V^\pi = r_\pi + \gamma P_\pi V^\pi$, where $P_\pi(s' \mid s) = \sum_a \pi(a \mid s) P(s' \mid s, a)$ and $r_\pi(s) = \sum_a \pi(a \mid s)\\, r(s, a)$. The objective is therefore
 
 $$J(\theta) = V^{\pi_\theta}(s_0) = \Big[ \big(I - \gamma P_{\pi_\theta}\big)^{-1} r_{\pi_\theta} \Big]_{s_0}.$$
 
@@ -937,7 +937,7 @@ print(f'J(theta) after 16 updates = '
       f'against the ceiling gamma^5 = {gamma ** 5:.3f}')
 ```
 
-The probe lies partway between the uniform policy and the ceiling. Now hold $\theta$ fixed and draw the estimator many times. `tabular_score` sums the weighted scores $w_t\,(e_{a_t} - \pi_\theta(\cdot \mid s_t))$ of a batch, each into the row of its state, by [Eq. 14.7.2](#eq_softmax_score). `reinforce_estimate` computes one draw of [Eq. 14.7.6](#eq_reinforce) with it, as `verifier_step` does: each step is weighted by its episode's return, and the sum is divided by $n$. For each batch size $n$ we draw fifty estimates and print three numbers relative to $\|\nabla_\theta J\|$: the root-mean-square error of one draw, the error of the mean of the fifty, and the error that an unbiased estimator would leave in that mean, the first number divided by $\sqrt{50}$:
+The probe lies partway between the uniform policy and the ceiling. Now hold $\theta$ fixed and draw the estimator many times. `tabular_score` sums the weighted scores $w_t\\,(e_{a_t} - \pi_\theta(\cdot \mid s_t))$ of a batch, each into the row of its state, by [Eq. 14.7.2](#eq_softmax_score). `reinforce_estimate` computes one draw of [Eq. 14.7.6](#eq_reinforce) with it, as `verifier_step` does: each step is weighted by its episode's return, and the sum is divided by $n$. For each batch size $n$ we draw fifty estimates and print three numbers relative to $\\|\nabla_\theta J\\|$: the root-mean-square error of one draw, the error of the mean of the fifty, and the error that an unbiased estimator would leave in that mean, the first number divided by $\sqrt{50}$:
 
 <a id="policy-gradient-unbiased-and-how-noisy-2" name="policy-gradient-unbiased-and-how-noisy-2"></a>
 
@@ -1026,7 +1026,7 @@ Policy gradient methods improve a parameterized policy $\pi_\theta$ directly by 
    $d^{\pi_\theta}_\gamma = (1 - \gamma)\rho_\gamma$ in [Eq. 14.7.7](#eq_pg_theorem).
     1. Combine the occupancy form of [Eq. 14.7.7](#eq_pg_theorem) with
        [Eq. 14.7.2](#eq_softmax_score) to show that
-       $$\frac{\partial J}{\partial \theta_{s,a'}} = \rho_\gamma(s)\, \pi_\theta(a' \mid s) \big( Q^{\pi_\theta}(s,a') - V^{\pi_\theta}(s) \big).$$
+       $$\frac{\partial J}{\partial \theta_{s,a'}} = \rho_\gamma(s)\\, \pi_\theta(a' \mid s) \big( Q^{\pi_\theta}(s,a') - V^{\pi_\theta}(s) \big).$$
     1. By problem [Policy evaluation as a linear system](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#ex_value-iter-linear-system)b of
        [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter), $\rho_\gamma^\top$ is the row of
        $(I - \gamma P_{\pi_\theta})^{-1}$ that belongs to $s_0$. Compute
@@ -1044,7 +1044,7 @@ Policy gradient methods improve a parameterized policy $\pi_\theta$ directly by 
        check it with `policy_objective` on both transition tables.
 1. <a id="ex_policy-gradient-breaking-policy-rule-purpose" name="ex_policy-gradient-breaking-policy-rule-purpose"></a>[code] **Reusing a batch.** ● Modify `train_reinforce_tabular` to call
    `policy_step` $k$ times on each batch without any correction, for
-   $k \in \{1, 2, 5, 20\}$. Write $\theta_\textrm{old}$ for the parameters
+   $k \in \\{1, 2, 5, 20\\}$. Write $\theta_\textrm{old}$ for the parameters
    that collected the batch.
     1. On the calm lake, log the batch mean return and, after the
        $k$-th step, the mean and the maximum over the batch of the ratio
@@ -1069,7 +1069,7 @@ Policy gradient methods improve a parameterized policy $\pi_\theta$ directly by 
    off at the bias.
     1. At the parameters of `probe`, draw $M = 25{,}600$ estimates with
        `reinforce_estimate` at $n = 1$. Plot the error of the running
-       average relative to $\|$`g_exact`$\|$ against $M$ on logarithmic
+       average relative to $\\|$`g_exact`$\\|$ against $M$ on logarithmic
        axes. Explain the slope of the curve.
     1. Repeat the measurement with an environment rebuilt with
        `max_episode_steps` lowered to $20$ and to $10$, passed to
@@ -1078,14 +1078,14 @@ Policy gradient methods improve a parameterized policy $\pi_\theta$ directly by 
        are the truncated estimates unbiased estimates of the gradient?
 1. <a id="ex_policy-gradient-softmax-plateaus" name="ex_policy-gradient-softmax-plateaus"></a>**Softmax plateaus.** ● Consider a single state with two actions,
    rewards $1$ and $0$, and initial preferences $\theta = (0, L)$ with
-   $L > 0$, so that the better action starts with probability
+   $L \gt  0$, so that the better action starts with probability
    $1/(1 + e^L)$. This is the plateau of [Plateaus and Convergence](#subsec_pg-nonconcavity)
    in its smallest form.
     1. Show that $J$ depends on $\theta$ only through
        $x = \theta_1 - \theta_2$, as $J = \sigma(x)$ with the logistic
        function $\sigma$. Conclude that $J$ is not concave.
     1. Show that one step of plain gradient ascent with step size $\eta$
-       increases $x$ by $2\eta\, \sigma(x)(1 - \sigma(x))$. Treat this as
+       increases $x$ by $2\eta\\, \sigma(x)(1 - \sigma(x))$. Treat this as
        a differential equation, and show that reaching
        $\pi_\theta(1) = 1/2$ from $x = -L$ takes about $e^L / (2\eta)$
        steps when $L$ is large.
@@ -1097,8 +1097,8 @@ Policy gradient methods improve a parameterized policy $\pi_\theta$ directly by 
     1. [code] Run `train_reinforce_tabular` for 1,024 updates on the
        slippery map with several seeds and compute the final $J(\theta)$
        with [Eq. 14.7.8](#eq_pg_exact_objective). At which states is the final
-       policy of a run that ends well below $V^*(s_0)$ nearly
-       deterministic, and on which actions? Compute $\|\nabla_\theta J\|$
+       policy of a run that ends well below $V^\ast(s_0)$ nearly
+       deterministic, and on which actions? Compute $\\|\nabla_\theta J\\|$
        there and at the uniform start. Is the final $\theta$ a stationary
        point? Run exact gradient ascent from it and from $\theta = 0$, and
        relate what you see to parts b and c.
@@ -1106,7 +1106,7 @@ Policy gradient methods improve a parameterized policy $\pi_\theta$ directly by 
    factor $\gamma^t$ from the trajectory form of [Eq. 14.7.7](#eq_pg_theorem),
    which gives the update field
 
-   $$F(\theta) = \mathbb{E}_{\tau \sim P(\cdot;\, \theta)} \Big[ \sum_{t \geq 0} \nabla_\theta \log \pi_\theta(a_t \mid s_t)\ Q^{\pi_\theta}(s_t, a_t) \Big].$$
+   $$F(\theta) = \mathbb{E}_{\tau \sim P(\cdot;\\, \theta)} \Big[ \sum_{t \geq 0} \nabla_\theta \log \pi_\theta(a_t \mid s_t)\ Q^{\pi_\theta}(s_t, a_t) \Big].$$
 
    Nota & Thomas (2020) prove that $F$ need not be the gradient of any
    function, and they construct an MDP in which exact updates along $F$
@@ -1116,16 +1116,16 @@ Policy gradient methods improve a parameterized policy $\pi_\theta$ directly by 
     1. Following problem [The theorem in a table](#ex_policy-gradient-theorem-table)a, show
        that
 
-       $$F_{s,a'}(\theta) = \rho_1(s)\, \pi_\theta(a' \mid s) \big( Q^{\pi_\theta}(s,a') - V^{\pi_\theta}(s) \big),$$
+       $$F_{s,a'}(\theta) = \rho_1(s)\\, \pi_\theta(a' \mid s) \big( Q^{\pi_\theta}(s,a') - V^{\pi_\theta}(s) \big),$$
 
-       where $\rho_1(s) = \sum_{t \geq 0} \Pr(s_t = s,\ t < T)$ is the
+       where $\rho_1(s) = \sum_{t \geq 0} \Pr(s_t = s,\ t \lt  T)$ is the
        expected number of visits to $s$ before the episode ends. Compute
        $\rho_1$ by a linear solve in which the rows of the policy's
        transition matrix that belong to terminal states are set to zero.
     1. The Jacobian of a continuously differentiable gradient field is a
        Hessian and therefore symmetric. Compute the Jacobian $DF$ at the
        zero table and at the parameters of `probe` by automatic
-       differentiation, and report $\|DF - DF^\top\| / \|DF\|$ in the
+       differentiation, and report $\\|DF - DF^\top\\| / \\|DF\\|$ in the
        Frobenius norm. Run the same check on $\nabla_\theta J$ as a control.
     1. Measure the cosine between $F$ and $\nabla_\theta J$ at the same two
        points. Give a practical reason why implementations accept $F$
@@ -1135,7 +1135,7 @@ Policy gradient methods improve a parameterized policy $\pi_\theta$ directly by 
        $F$ never lowers $J$ on FrozenLake. Then construct a small episodic
        MDP in which a single parameter controls the policy at two states
        visited in sequence, together with a $\theta$ at which
-       $F(\theta)\, \mathrm{d}J/\mathrm{d}\theta < 0$.
+       $F(\theta)\\, \mathrm{d}J/\mathrm{d}\theta \lt  0$.
 
 [Discussions](https://d2l.discourse.group/t/36798)
 

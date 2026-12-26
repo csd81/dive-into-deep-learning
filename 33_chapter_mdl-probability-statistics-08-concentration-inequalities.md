@@ -6,7 +6,7 @@ Part 8 of 9 of [Probability and Statistical Learning](33_chapter_mdl-probability
 
 Whenever we report a model's test accuracy, we are reporting a measurement made
 on a finite sample. In [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics), we attached an error bar to
-that measurement, $\pm1.96\,\hat\sigma/\sqrt n$, by invoking the central limit
+that measurement, $\pm1.96\\,\hat\sigma/\sqrt n$, by invoking the central limit
 theorem. That Gaussian approximation is convenient and often accurate, but it is
 exact only in the limit $n\to\infty$, and it relies on plugging in an estimated
 standard deviation $\hat\sigma$. Earlier, in [Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables),
@@ -21,13 +21,13 @@ To make the gap concrete, consider a classifier that makes 830 mistakes on
 inequality bounds the probability that the average of $n$ independent draws
 misses its mean by $t$ or more by $\sigma^2/(nt^2)$. Because a 0/1 outcome has
 variance at most $\sigma^2\leq\tfrac14$, Chebyshev guarantees that the true
-error lies within $\pm2.2\%$ of 8.3% with 95% confidence. That is already wider
+error lies within $\pm2.2\\%$ of 8.3% with 95% confidence. That is already wider
 than the Gaussian interval, and worse still, it collapses when we demand high
 reliability: ask for a guarantee that fails only once in a million, and
-Chebyshev answers $\pm500\%$, which tells us nothing at all. Yet the true
+Chebyshev answers $\pm500\\%$, which tells us nothing at all. Yet the true
 probability that an average of 0/1 outcomes strays far from its mean decays
 *exponentially* in $n$, not like $1/n$. A bound that captures this exponential
-decay answers $\pm1.4\%$ at 95% confidence and $\pm2.7\%$ at one in a million.
+decay answers $\pm1.4\\%$ at 95% confidence and $\pm2.7\\%$ at one in a million.
 
 The key trick behind these sharper bounds is surprisingly simple: apply Markov's
 inequality not to the average itself, but to its exponential, which turns a sum
@@ -100,7 +100,7 @@ How small is the actual miss probability? The simplest setting where we can
 compute it exactly is a fair coin. Let $\hat p$ denote the fraction of heads in
 $n$ independent flips, and ask for the probability that $\hat p$ misses
 $\tfrac12$ by $t=0.1$ or more. Each flip has variance $\tfrac14$, so
-Chebyshev's bound is $0.25/(0.01\,n)=25/n$. The exact probability is a sum of
+Chebyshev's bound is $0.25/(0.01\\,n)=25/n$. The exact probability is a sum of
 binomial probabilities, which we evaluate in log space so that $n=5{,}000$ does
 not underflow to zero.
 
@@ -150,43 +150,43 @@ once, we turn to the moment generating function.
 
 To see how to use higher moments, look at what Markov's and Chebyshev's
 inequalities have in common. Suppose a function $g$ lies everywhere above the
-indicator $\mathbf 1\{x\geq t\}$, a *majorant* of the indicator. Taking
+indicator $\mathbf 1\\{x\geq t\\}$, a *majorant* of the indicator. Taking
 expectations immediately gives
-$P(X\geq t)=\mathbb{E}[\mathbf 1\{X\geq t\}]\leq\mathbb{E}[g(X)]$. Markov's
+$P(X\geq t)=\mathbb{E}[\mathbf 1\\{X\geq t\\}]\leq\mathbb{E}[g(X)]$. Markov's
 inequality chooses the linear majorant $g(x)=x/t$ for a nonnegative $X$, while
 Chebyshev's chooses the quadratic $g(x)=(x/t)^2$ (applied to the centered
-deviation $X-\mu$). Now notice that for any $\lambda>0$, the exponential
+deviation $X-\mu$). Now notice that for any $\lambda\gt 0$, the exponential
 $e^{\lambda(x-t)}$ also lies above the indicator across the entire real line.
 Panel (a) of [Figure: A tail bound is the expectation of a function lying above the…](#fig_mdl-conc-majorants) compares all three majorants for a
 nonnegative $X$. Since the bound is simply the average of $g(X)$, what determines
 its tightness is how small $g$ stays where the probability mass of $X$ actually
 sits.
 
-![A tail bound is the expectation of a function lying above the indicator. (a) For a threshold $t=2$, the indicator $\mathbf{1}\{x\geq t\}$ (black) and three functions above it: Markov's $x/t$, Chebyshev's $(x/t)^2$, and Chernoff's $e^{\lambda(x-t)}$ with $\lambda=1.5$. The shaded bump marks where the mass of $X$ sits; each bound is the average of its function under that mass, and raising $\lambda$ makes the exponential small there. (b) The Chernoff exponent $-\lambda nt+n\lambda^2/8$ for the mean of $n=100$ fair coins at $t=0.1$. Every $\lambda>0$ gives a valid bound; the best, at the minimum $\lambda=4t$ of the parabola, is $e^{-2}$.](img/mdl-prob-conc-majorants.svg)
+![A tail bound is the expectation of a function lying above the indicator. (a) For a threshold $t=2$, the indicator $\mathbf{1}\\{x\geq t\\}$ (black) and three functions above it: Markov's $x/t$, Chebyshev's $(x/t)^2$, and Chernoff's $e^{\lambda(x-t)}$ with $\lambda=1.5$. The shaded bump marks where the mass of $X$ sits; each bound is the average of its function under that mass, and raising $\lambda$ makes the exponential small there. (b) The Chernoff exponent $-\lambda nt+n\lambda^2/8$ for the mean of $n=100$ fair coins at $t=0.1$. Every $\lambda\gt 0$ gives a valid bound; the best, at the minimum $\lambda=4t$ of the parabola, is $e^{-2}$.](img/mdl-prob-conc-majorants.svg)
 
 <a id="fig_mdl-conc-majorants" name="fig_mdl-conc-majorants"></a>
 
 The expectation of this exponential has a standard name. The *moment generating
 function* (MGF) of $X$ is $\mathbb{E}[e^{\lambda X}]$, viewed as a function of
 $\lambda$ wherever the expectation is finite. For a fair coin centered at zero,
-$Z\in\{-\tfrac12,\tfrac12\}$, it is simply
+$Z\in\\{-\tfrac12,\tfrac12\\}$, it is simply
 $\tfrac12(e^{\lambda/2}+e^{-\lambda/2})=\cosh(\lambda/2)$. The MGF is finite for
 every $\lambda$ whenever $X$ is bounded, but it is infinite for every
-$\lambda>0$ when the right tail decays only polynomially, as with a Student-$t$
+$\lambda\gt 0$ when the right tail decays only polynomially, as with a Student-$t$
 variable; for such heavy-tailed variables, the exponential method below does not
 apply.
 
 Applying Markov's inequality to the nonnegative random variable $e^{\lambda X}$
 gives the bound in one line. Because $x\mapsto e^{\lambda x}$ is strictly
-increasing for $\lambda>0$, the event $\{X\geq t\}$ is identical to
-$\{e^{\lambda X}\geq e^{\lambda t}\}$, so
+increasing for $\lambda\gt 0$, the event $\\{X\geq t\\}$ is identical to
+$\\{e^{\lambda X}\geq e^{\lambda t}\\}$, so
 
 $$
 P(X \geq t)
  = P\bigl(e^{\lambda X} \geq e^{\lambda t}\bigr)
- \leq e^{-\lambda t}\,\mathbb{E}\bigl[e^{\lambda X}\bigr],
+ \leq e^{-\lambda t}\\,\mathbb{E}\bigl[e^{\lambda X}\bigr],
 \qquad\textrm{hence}\qquad
-P(X \geq t) \leq \inf_{\lambda > 0}\, e^{-\lambda t}\,
+P(X \geq t) \leq \inf_{\lambda \gt  0}\\, e^{-\lambda t}\\,
 \mathbb{E}\bigl[e^{\lambda X}\bigr].
 $$
 
@@ -194,7 +194,7 @@ $$
 
 <a id="eq_mdl-chernoff" name="eq_mdl-chernoff"></a>
 
-Every choice of $\lambda>0$ yields a valid upper bound; taking the infimum
+Every choice of $\lambda\gt 0$ yields a valid upper bound; taking the infimum
 simply keeps the tightest one. This two-step recipe is the *Chernoff method*.
 
 There is a second, equally decisive reason why the exponential is the right
@@ -247,7 +247,7 @@ $$
 
 The exponent is a simple parabola in $\lambda$. Panel (b) of
 [Figure: A tail bound is the expectation of a function lying above the…](#fig_mdl-conc-majorants) plots it for $n=100$ and $t=0.1$, where it
-equals $-10\lambda+12.5\lambda^2$. Any $\lambda>0$ gives a valid bound, for
+equals $-10\lambda+12.5\lambda^2$. Any $\lambda\gt 0$ gives a valid bound, for
 example $e^{-0.875}\approx0.42$ at $\lambda=0.1$. The tightest bound sits at the
 vertex of the parabola, $\lambda=4t$, where the exponent simplifies to
 $-4nt^2+2nt^2=-2nt^2$. By symmetry the lower tail obeys the same bound, and
@@ -266,7 +266,7 @@ Why does the exponential majorant work so well? At the threshold $S=nt$, the
 function $e^{\lambda(S-nt)}$ equals $1$, while at the mean $S=0$, where almost
 all the probability mass sits, it shrinks to $e^{-\lambda nt}$, exponentially
 small in $n$. What prevents us from pushing $\lambda$ to infinity is that the
-function grows steeply for $S>0$, so upward fluctuations carry disproportionate
+function grows steeply for $S\gt 0$, so upward fluctuations carry disproportionate
 weight. The product of the MGFs, bounded by $e^{n\lambda^2/8}$, measures that
 penalty, and the optimal $\lambda=4t$ strikes the exact balance between the two.
 
@@ -311,7 +311,7 @@ $\mathbb{E}[X]=0$ taking values in $[a,b]$. Then for every
 $\lambda\in\mathbb{R}$,*
 
 $$
-\mathbb{E}\bigl[e^{\lambda X}\bigr] \leq \exp\!\left(\frac{\lambda^2 (b-a)^2}{8}\right).
+\mathbb{E}\bigl[e^{\lambda X}\bigr] \leq \exp\\!\left(\frac{\lambda^2 (b-a)^2}{8}\right).
 $$
 
 <p align="right">(36.9.2)</p>
@@ -339,7 +339,7 @@ $\psi'(\lambda)$ is the mean of $X$, and differentiating once more gives
 $$
 \psi''(\lambda)
  = \frac{\mathbb{E}[X^2 e^{\lambda X}]}{\mathbb{E}[e^{\lambda X}]}
- - \left(\frac{\mathbb{E}[X e^{\lambda X}]}{\mathbb{E}[e^{\lambda X}]}\right)^{\!2}
+ - \left(\frac{\mathbb{E}[X e^{\lambda X}]}{\mathbb{E}[e^{\lambda X}]}\right)^{\\!2}
  = \textrm{Var}_{q_\lambda}(X).
 $$
 
@@ -351,7 +351,7 @@ $\lambda$,
 
 $$
 \psi(\lambda)
- = \psi(0) + \lambda\,\psi'(0) + \frac{\lambda^2}{2}\,\psi''(\xi)
+ = \psi(0) + \lambda\\,\psi'(0) + \frac{\lambda^2}{2}\\,\psi''(\xi)
  \leq \frac{\lambda^2 (b-a)^2}{8},
 $$
 
@@ -367,11 +367,11 @@ average of independent bounded variables.
 
 **Proposition (Hoeffding's inequality).** *Let $X_1,\ldots,X_n$ be
 independent random variables with $X_i\in[a,b]$, and let
-$\bar X = \frac1n\sum_i X_i$. Then for every $t>0$,*
+$\bar X = \frac1n\sum_i X_i$. Then for every $t\gt 0$,*
 
 $$
 P\bigl(|\bar X - \mathbb{E}[\bar X]| \geq t\bigr)
- \leq 2\exp\!\left(-\frac{2 n t^2}{(b-a)^2}\right).
+ \leq 2\exp\\!\left(-\frac{2 n t^2}{(b-a)^2}\right).
 $$
 
 <p align="right">(36.9.3)</p>
@@ -380,7 +380,7 @@ $$
 
 **Proof.** Let $Z_i = X_i - \mathbb{E}[X_i]$. Each $Z_i$ has mean zero and lies
 in an interval of length $b-a$, so Hoeffding's lemma applies to every term. For
-any $\lambda>0$, the Chernoff method [Eq. 36.9.1](#eq_mdl-chernoff) and the product
+any $\lambda\gt 0$, the Chernoff method [Eq. 36.9.1](#eq_mdl-chernoff) and the product
 rule give
 
 $$
@@ -388,7 +388,7 @@ $$
 P(\bar X - \mathbb{E}[\bar X] \geq t)
  &= P\Bigl(\sum_i Z_i \geq nt\Bigr)
  \leq e^{-\lambda n t} \prod_{i=1}^n \mathbb{E}\bigl[e^{\lambda Z_i}\bigr] \\
- &\leq \exp\!\left(-\lambda n t + \frac{n\lambda^2 (b-a)^2}{8}\right).
+ &\leq \exp\\!\left(-\lambda n t + \frac{n\lambda^2 (b-a)^2}{8}\right).
 \end{aligned}
 $$
 
@@ -444,13 +444,13 @@ $$
 
 <a id="eq_mdl-hoeffding-interval" name="eq_mdl-hoeffding-interval"></a>
 
-Just like the Gaussian interval $\hat\mu\pm1.96\,\hat\sigma/\sqrt n$, the
+Just like the Gaussian interval $\hat\mu\pm1.96\\,\hat\sigma/\sqrt n$, the
 half-width shrinks at the $1/\sqrt n$ rate, but it comes with a strict
 finite-sample guarantee.
 
 Returning to our classifier with 830 errors on 10,000 images at $\delta=0.05$,
-Hoeffding gives $\pm1.36\%$, compared with the Gaussian interval
-$\pm1.96\sqrt{0.083\cdot0.917/10^4}=\pm0.54\%$. The two differ only in their
+Hoeffding gives $\pm1.36\\%$, compared with the Gaussian interval
+$\pm1.96\sqrt{0.083\cdot0.917/10^4}=\pm0.54\\%$. The two differ only in their
 constants: Hoeffding replaces the empirical standard deviation $\hat\sigma=0.28$
 by its worst-case value $(b-a)/2=0.5$, and replaces the Gaussian quantile $1.96$
 by $\sqrt{2\log(2/\delta)}=2.72$, making the interval $2.5$ times wider. Whenever
@@ -495,7 +495,7 @@ On the logarithmic plot, the exact tail and Hoeffding's bound trace nearly
 parallel straight lines. The logarithm of Hoeffding's bound drops by
 $2t^2=0.02$ per flip, while the exact tail drops by roughly $0.0201$ per flip.
 That sharper slope is the Kullback–Leibler divergence
-$D_{\textrm{KL}}(0.6\|0.5)=0.6\log1.2+0.4\log0.8$ between a biased coin with
+$D_{\textrm{KL}}(0.6\\|0.5)=0.6\log1.2+0.4\log0.8$ between a biased coin with
 probability $0.6$ and a fair coin ([Section 37.3](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-divergences-distances)).
 Applying the Chernoff method with the exact MGF of a Bernoulli variable recovers
 this exact rate (Exercise [Chernoff bound for coins](#ex_mdl-concentration-generalization-chernoff-coins)).
@@ -515,11 +515,11 @@ small variance. *Bernstein's inequality* incorporates both.
 
 **Proposition (Bernstein's inequality).** *Let $X_1,\ldots,X_n$ be
 independent with $\textrm{Var}(X_i)\leq\sigma^2$ and
-$|X_i-\mathbb{E}[X_i]|\leq M$. Then for every $t>0$,*
+$|X_i-\mathbb{E}[X_i]|\leq M$. Then for every $t\gt 0$,*
 
 $$
 P\bigl(|\bar X - \mathbb{E}[\bar X]| \geq t\bigr)
- \leq 2\exp\!\left(-\frac{n t^2}{2\bigl(\sigma^2 + M t/3\bigr)}\right).
+ \leq 2\exp\\!\left(-\frac{n t^2}{2\bigl(\sigma^2 + M t/3\bigr)}\right).
 $$
 
 <p align="right">(36.9.6)</p>
@@ -561,7 +561,7 @@ def half_widths(p, n, delta=0.05, z=1.96):
     return hoeffding, plug_in, t, z * np.sqrt(p * (1 - p) / n)
 ```
 
-Evaluating `half_widths(p, 10000)` at both the $8.3\%$ and $2.0\%$ error rates
+Evaluating `half_widths(p, 10000)` at both the $8.3\\%$ and $2.0\\%$ error rates
 compares the resulting 95% confidence half-widths across all four methods:
 
 <a id="mdl-concentration-generalization-sub-gaussian-and-sub-exponential-variables-1" name="mdl-concentration-generalization-sub-gaussian-and-sub-exponential-variables-1"></a>
@@ -574,13 +574,13 @@ for p in (0.083, 0.02):
           f'Gaussian ±{gauss:.2%}')
 ```
 
-At a 2% error rate, Bernstein's plug-in half-width shrinks to $\pm0.39\%$,
-compared with Hoeffding's $\pm1.36\%$: roughly three and a half times tighter,
-and within a factor of $1.4$ of the asymptotic Gaussian $\pm0.27\%$. At 8.3%
-error the improvement is smaller but still substantial, narrowing $\pm1.36\%$
-down to $\pm0.76\%$.
+At a 2% error rate, Bernstein's plug-in half-width shrinks to $\pm0.39\\%$,
+compared with Hoeffding's $\pm1.36\\%$: roughly three and a half times tighter,
+and within a factor of $1.4$ of the asymptotic Gaussian $\pm0.27\\%$. At 8.3%
+error the improvement is smaller but still substantial, narrowing $\pm1.36\\%$
+down to $\pm0.76\\%$.
 
-Strictly speaking, those two plug-in numbers ($\pm0.39\%$ and $\pm0.76\%$) are
+Strictly speaking, those two plug-in numbers ($\pm0.39\\%$ and $\pm0.76\\%$) are
 not yet true finite-sample guarantees. The code substituted the observed rate
 $\hat p$ into the variance $p(1-p)$, whereas Bernstein's inequality requires an
 upper bound on the *true* variance, the exact same plug-in objection we raised
@@ -588,9 +588,9 @@ against the Gaussian interval. Fortunately, fixing this is inexpensive. Whenever
 the bound holds, the true error rate is at most $\hat p+t$, so we simply solve
 the same equation with the worst-case variance $(\hat p+t)(1-\hat p-t)$.
 Iterating this fixed-point equation (as the cell does) nudges the half-widths
-only slightly, to the fully guaranteed $\pm0.43\%$ and $\pm0.79\%$. This gives a
+only slightly, to the fully guaranteed $\pm0.43\\%$ and $\pm0.79\\%$. This gives a
 sharp answer to our opening question: for the classifier with 830 errors on
-10,000 images, its true error rate lies within about $0.8\%$ of 8.3% with 95%
+10,000 images, its true error rate lies within about $0.8\\%$ of 8.3% with 95%
 confidence. Because practical models typically operate at error rates of a few
 percent, variance-aware bounds make a real difference.
 
@@ -602,7 +602,7 @@ clarifies exactly where it stops working. A random variable $X$ is
 exceeds that of $\mathcal N(0,\sigma^2)$:
 
 $$
-\mathbb{E}\bigl[e^{\lambda (X - \mathbb{E}[X])}\bigr] \leq \exp\!\left(\frac{\lambda^2\sigma^2}{2}\right)
+\mathbb{E}\bigl[e^{\lambda (X - \mathbb{E}[X])}\bigr] \leq \exp\\!\left(\frac{\lambda^2\sigma^2}{2}\right)
 \qquad\textrm{for all } \lambda\in\mathbb{R}.
 $$
 
@@ -621,7 +621,7 @@ proxy $\tfrac14$, which is precisely why Hoeffding's interval was so wide.
 
 Three standard families are sub-Gaussian. A Gaussian $\mathcal N(\mu,\sigma^2)$
 has proxy $\sigma^2$ with equality; any variable on $[a,b]$ has proxy
-$(b-a)^2/4$ by Hoeffding's lemma; and a uniform random sign $\xi\in\{-1,+1\}$
+$(b-a)^2/4$ by Hoeffding's lemma; and a uniform random sign $\xi\in\\{-1,+1\\}$
 has proxy $1$, since $\mathbb{E}[e^{\lambda\xi}]=\cosh\lambda\leq e^{\lambda^2/2}$
 by our earlier series comparison. Best of all, sub-Gaussianity is preserved by
 averaging: if $X_1,\ldots,X_n$ are independent with proxy $\sigma^2$, the
@@ -635,7 +635,7 @@ completing the square gives
 
 $$
 \mathbb{E}\bigl[e^{\lambda(x^2-1)}\bigr]=\frac{e^{-\lambda}}{\sqrt{1-2\lambda}}
-\qquad\textrm{for }\lambda<\tfrac12,
+\qquad\textrm{for }\lambda\lt \tfrac12,
 $$
 
 while the expectation diverges to infinity for every $\lambda\geq\tfrac12$.
@@ -648,7 +648,7 @@ $\lambda=0$. We say that a random variable $X$ is **sub-exponential** with
 parameters $(\nu,\alpha)$ if
 
 $$
-\mathbb{E}\bigl[e^{\lambda (X - \mathbb{E}[X])}\bigr] \leq \exp\!\left(\frac{\lambda^2\nu^2}{2}\right)
+\mathbb{E}\bigl[e^{\lambda (X - \mathbb{E}[X])}\bigr] \leq \exp\\!\left(\frac{\lambda^2\nu^2}{2}\right)
 \qquad\textrm{for } |\lambda| \leq \frac{1}{\alpha}.
 $$
 
@@ -665,25 +665,25 @@ splits at the boundary of this window. You may skip the proof on a first
 reading; the next subsection uses only the statement.
 
 **Proposition (sub-exponential tail bound).** *Let $X_1,\ldots,X_n$ be
-independent and $(\nu,\alpha)$-sub-exponential. Then for every $t>0$,*
+independent and $(\nu,\alpha)$-sub-exponential. Then for every $t\gt 0$,*
 
 $$
 P\bigl(|\bar X-\mathbb{E}[\bar X]|\geq t\bigr)
-\leq2\exp\!\left(-\frac n2\min\Bigl(\frac{t^2}{\nu^2},\,\frac{t}{\alpha}\Bigr)\right).
+\leq2\exp\\!\left(-\frac n2\min\Bigl(\frac{t^2}{\nu^2},\\,\frac{t}{\alpha}\Bigr)\right).
 $$
 
 <p align="right">(36.9.9)</p>
 
 <a id="eq_mdl-subexponential-tail" name="eq_mdl-subexponential-tail"></a>
 
-**Proof.** For any $0<\lambda\leq1/\alpha$, the Chernoff method and the product
+**Proof.** For any $0\lt \lambda\leq1/\alpha$, the Chernoff method and the product
 rule bound $P(\bar X-\mathbb{E}[\bar X]\geq t)$ by
 $\exp(-\lambda nt+n\lambda^2\nu^2/2)$. When $t\leq\nu^2/\alpha$, the
 unconstrained minimizer $\lambda=t/\nu^2$ falls inside the window and yields
-$e^{-nt^2/(2\nu^2)}$. When $t>\nu^2/\alpha$, that minimizer lies outside the
+$e^{-nt^2/(2\nu^2)}$. When $t\gt \nu^2/\alpha$, that minimizer lies outside the
 window, so we clamp $\lambda$ to the largest admissible value,
 $\lambda=1/\alpha$. The exponent becomes $-nt/\alpha+n\nu^2/(2\alpha^2)$, which
-is at most $-nt/\alpha+nt/(2\alpha)=-nt/(2\alpha)$ because $\nu^2/\alpha<t$.
+is at most $-nt/\alpha+nt/(2\alpha)=-nt/(2\alpha)$ because $\nu^2/\alpha\lt t$.
 Combining both regimes gives an exponent of at most
 $-\tfrac n2\min(t^2/\nu^2,t/\alpha)$. The lower tail follows identically using
 $\lambda\in[-1/\alpha,0)$. $\blacksquare$
@@ -716,18 +716,18 @@ standard Gaussians is at most 196. No sample you could ever draw on a computer
 will contain a point anywhere near the mode. Instead, a typical draw has norm
 $28.0\pm0.7$.
 
-The explanation is that $\|\mathbf x\|^2=\sum_{i=1}^d x_i^2$ is a sum of $d$
-independent terms, each with mean $1$, so $\|\mathbf x\|^2/d$ is simply a sample
+The explanation is that $\\|\mathbf x\\|^2=\sum_{i=1}^d x_i^2$ is a sum of $d$
+independent terms, each with mean $1$, so $\\|\mathbf x\\|^2/d$ is simply a sample
 mean. Because $x_i^2$ is unbounded, Hoeffding's inequality does not apply, but
 our sub-exponential bound handles it cleanly.
 
 **Proposition (norm concentration).** *Let
 $\mathbf x\sim\mathcal N(\mathbf 0,\mathbf I_d)$. For every
-$0<\varepsilon\leq 1$,*
+$0\lt \varepsilon\leq 1$,*
 
 $$
-P\!\left(\Bigl|\frac{\|\mathbf x\|}{\sqrt d} - 1\Bigr| \geq \varepsilon\right)
- \leq 2\exp\!\left(-\frac{d\,\varepsilon^2}{8}\right).
+P\\!\left(\Bigl|\frac{\\|\mathbf x\\|}{\sqrt d} - 1\Bigr| \geq \varepsilon\right)
+ \leq 2\exp\\!\left(-\frac{d\\,\varepsilon^2}{8}\right).
 $$
 
 <p align="right">(36.9.10)</p>
@@ -753,15 +753,15 @@ with $\nu=2$ and $\alpha=4$. Second, applying the sub-exponential tail bound
 [Eq. 36.9.9](#eq_mdl-subexponential-tail) with $n=d$ and $t=\varepsilon$ gives
 
 $$
-P\Bigl(\Bigl|\frac{\|\mathbf x\|^2}{d}-1\Bigr|\geq\varepsilon\Bigr)
+P\Bigl(\Bigl|\frac{\\|\mathbf x\\|^2}{d}-1\Bigr|\geq\varepsilon\Bigr)
 \leq2\exp\Bigl(-\frac d2\min\Bigl(\frac{\varepsilon^2}{4},\frac{\varepsilon}{4}\Bigr)\Bigr)
 =2e^{-d\varepsilon^2/8}
 \qquad\textrm{for }\varepsilon\leq1.
 $$
 
 Third, we pass from the squared norm to the norm itself. Let
-$z=\|\mathbf x\|/\sqrt d\geq0$. Whenever $|z-1|\geq\varepsilon$, we also have
-$|z^2-1|=|z-1|\,(z+1)\geq\varepsilon$, since $z+1\geq1$. Thus the event for the
+$z=\\|\mathbf x\\|/\sqrt d\geq0$. Whenever $|z-1|\geq\varepsilon$, we also have
+$|z^2-1|=|z-1|\\,(z+1)\geq\varepsilon$, since $z+1\geq1$. Thus the event for the
 norm is contained in the event for the squared norm and inherits its upper
 bound. $\blacksquare$
 
@@ -779,18 +779,18 @@ $e^{-d\varepsilon^2/8}$.
 
 How thick is this shell of typical norms? Since $\mathbb{E}[x^4]=3$, each
 coordinate square has $\textrm{Var}(x^2)=3-1=2$, giving
-$\textrm{Var}(\|\mathbf x\|^2)=2d$. Linearizing the square root around $d$ gives
-$\|\mathbf x\|\approx\sqrt d+(\|\mathbf x\|^2-d)/(2\sqrt d)$, so the standard
-deviation of $\|\mathbf x\|$ is approximately $\sqrt{2d}/(2\sqrt d)=1/\sqrt2
+$\textrm{Var}(\\|\mathbf x\\|^2)=2d$. Linearizing the square root around $d$ gives
+$\\|\mathbf x\\|\approx\sqrt d+(\\|\mathbf x\\|^2-d)/(2\sqrt d)$, so the standard
+deviation of $\\|\mathbf x\\|$ is approximately $\sqrt{2d}/(2\sqrt d)=1/\sqrt2
 \approx0.71$, independent of the dimension. Remarkably, a standard Gaussian in
 $\mathbb{R}^d$ concentrates on a thin shell of radius $\sqrt d$ whose thickness
 stays of order one no matter how large $d$ becomes.
 
 Why does all the probability mass sit so far from the mode? The joint density
-$(2\pi)^{-d/2}e^{-\|\mathbf x\|^2/2}$ depends on $\mathbf x$ solely through its
-radius $r=\|\mathbf x\|$, while the surface area of a sphere of radius $r$ grows
+$(2\pi)^{-d/2}e^{-\\|\mathbf x\\|^2/2}$ depends on $\mathbf x$ solely through its
+radius $r=\\|\mathbf x\\|$, while the surface area of a sphere of radius $r$ grows
 like $r^{d-1}$. Multiplying density by surface area, the distribution of the
-radius $\|\mathbf x\|$ is proportional to $r^{d-1}e^{-r^2/2}$. As $r$ grows, the
+radius $\\|\mathbf x\\|$ is proportional to $r^{d-1}e^{-r^2/2}$. As $r$ grows, the
 volume factor $r^{d-1}$ explodes while the density $e^{-r^2/2}$ plummets; their
 product peaks where the derivative of $(d-1)\log r-r^2/2$ vanishes, namely at
 $r=\sqrt{d-1}$. Panel (a) of [Figure: The thin shell](#fig_mdl-conc-shell) illustrates this
@@ -800,10 +800,10 @@ At a typical point of norm $\sqrt d$, the pointwise density is $e^{-d/2}$ times
 its value at the origin (a tiny $10^{-170}$ when $d=784$), yet there is so much
 more surface area at radius $\sqrt d$ that virtually all the mass lives there.
 Panel (b) displays the exact density of
-$\|\mathbf x\|$ from $d=2$ to $d=512$: the peaks march outward like $\sqrt d$
+$\\|\mathbf x\\|$ from $d=2$ to $d=512$: the peaks march outward like $\sqrt d$
 while their widths stay pinned near $1/\sqrt2$.
 
-![The thin shell. (a) At $d=20$ the Gaussian density $e^{-r^2/2}$ falls with the radius $r$, the volume $r^{d-1}$ of the shell at radius $r$ grows, and their product, the density of $\|\mathbf{x}\|$, peaks at $\sqrt{d-1}$, far from the origin where the density is largest; each curve is scaled to maximum 1. (b) The exact density of $\|\mathbf{x}\|$ for $\mathbf{x}\sim\mathcal{N}(\mathbf{0},\mathbf{I}_d)$ and $d=2,8,32,128,512$. The centers move out like $\sqrt{d}$; the widths stay near $1/\sqrt{2}$.](img/mdl-prob-conc-shell.svg)
+![The thin shell. (a) At $d=20$ the Gaussian density $e^{-r^2/2}$ falls with the radius $r$, the volume $r^{d-1}$ of the shell at radius $r$ grows, and their product, the density of $\\|\mathbf{x}\\|$, peaks at $\sqrt{d-1}$, far from the origin where the density is largest; each curve is scaled to maximum 1. (b) The exact density of $\\|\mathbf{x}\\|$ for $\mathbf{x}\sim\mathcal{N}(\mathbf{0},\mathbf{I}_d)$ and $d=2,8,32,128,512$. The centers move out like $\sqrt{d}$; the widths stay near $1/\sqrt{2}$.](img/mdl-prob-conc-shell.svg)
 
 <a id="fig_mdl-conc-shell" name="fig_mdl-conc-shell"></a>
 
@@ -824,7 +824,7 @@ which in turn lets us count how many random directions can be simultaneously
 nearly orthogonal.
 
 Random sign vectors provide the cleanest calculation. Fix any unit vector
-$\mathbf u$ and draw independent uniform signs $x_i\in\{-1,+1\}$. Each term
+$\mathbf u$ and draw independent uniform signs $x_i\in\\{-1,+1\\}$. Each term
 $u_ix_i$ of the inner product $\langle\mathbf x,\mathbf u\rangle$ has mean zero
 and lies in $[-|u_i|,|u_i|]$, an interval of length $2|u_i|$. Substituting these
 ranges into our unequal-range Hoeffding bound [Eq. 36.9.4](#eq_mdl-hoeffding-unequal),
@@ -847,23 +847,23 @@ $P(|\cos(\mathbf x,\mathbf u)|\geq\varepsilon)\leq2e^{-d\varepsilon^2/2}$. For a
 standard Gaussian vector $\mathbf x$, the same behavior holds: the inner product
 $\langle\mathbf x,\mathbf u\rangle$ is itself a standard Gaussian for every unit
 vector $\mathbf u$, so it obeys the exact same tail $2e^{-s^2/2}$, and the thin shell
-keeps $\|\mathbf x\|$ within a few percent of $\sqrt d$.
+keeps $\\|\mathbf x\\|$ within a few percent of $\sqrt d$.
 
 With an exponential tail in hand, we can control *many* pairs at once using one
 extra tool: the *union bound*, which states that the probability that at least
 one of several events occurs is at most the sum of their individual
 probabilities, regardless of whether those events are independent. Take $m$
-independent random sign vectors. They form $m(m-1)/2<m^2/2$ distinct pairs, and
+independent random sign vectors. They form $m(m-1)/2\lt m^2/2$ distinct pairs, and
 any single pair has $|\cos|\geq\varepsilon$ with probability at most
 $2e^{-d\varepsilon^2/2}$. By the union bound, the probability that *any* pair
 exceeds $\varepsilon$ is at most $m^2e^{-d\varepsilon^2/2}$. Consequently, with
 probability at least $1-\delta$, all pairwise cosines stay below $\varepsilon$
-whenever $m\leq\sqrt\delta\,e^{d\varepsilon^2/4}$. In high dimensions, you can
+whenever $m\leq\sqrt\delta\\,e^{d\varepsilon^2/4}$. In high dimensions, you can
 pack *exponentially* many nearly orthogonal vectors into $\mathbb{R}^d$.
 
 Let us plug in $d=784$ and $\delta=0.05$. Even this loose bound guarantees
-roughly 570 directions with all pairwise $|\cos|<0.2$, and roughly $10^7$
-directions with all pairwise $|\cos|<0.3$. And those are worst-case guarantees
+roughly 570 directions with all pairwise $|\cos|\lt 0.2$, and roughly $10^7$
+directions with all pairwise $|\cos|\lt 0.3$. And those are worst-case guarantees
 over all pairs; a single typical pair has $|\cos|$ much smaller, around
 $\sqrt{2/(\pi d)}\approx0.028$, the mean absolute value of a Gaussian with
 standard deviation $1/\sqrt d$.
@@ -879,7 +879,7 @@ structure in trained embeddings is measured.
 
 Because our theoretical bounds have loose constants, let us measure the true
 numbers directly. Our tangent-line argument predicts that the standard deviation
-of $\|\mathbf x\|$ stays near $1/\sqrt2\approx0.71$ at every dimension $d$,
+of $\\|\mathbf x\\|$ stays near $1/\sqrt2\approx0.71$ at every dimension $d$,
 while the Gaussian approximation predicts a mean $|\cos|$ of
 $\sqrt{2/(\pi d)}$. Below, we draw 10,000 pairs of standard Gaussian vectors at
 $d=2,20,200,2000$ to test both predictions; notice that one row will not match.
@@ -929,7 +929,7 @@ for d in (2, 20, 200, 2000):
 
 At $d=2$, the 10% shell captures only about 15% of the mass; by $d=20$ it
 captures roughly 47%, and by $d=200$ roughly 95%. That 95% matches our
-tangent-line estimate: at $d=200$, the ratio $\|\mathbf x\|/\sqrt d$ has
+tangent-line estimate: at $d=200$, the ratio $\\|\mathbf x\\|/\sqrt d$ has
 standard deviation $1/\sqrt{2d}=0.05$, so $\pm0.1$ spans two standard
 deviations on either side of the mean. By $d=2000$, all 10,000 draws land
 inside the shell. Meanwhile, the median distance contrast collapses from around
@@ -948,18 +948,18 @@ $1/d$, and He initialization (He et al., 2015) uses variance $2/d$
 for ReLU networks ([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)). The classical derivation
 of these scales works in expectation over all random draws of the weights: at
 LeCun's scale, each pre-activation $\langle\mathbf w,\mathbf x\rangle$ has
-variance $\|\mathbf x\|^2/d$, which norm concentration keeps close to $1$ for
+variance $\\|\mathbf x\\|^2/d$, which norm concentration keeps close to $1$ for
 inputs with unit-variance coordinates. In practice, however, we initialize and
 train a *single* network, not an average over infinitely many. Concentration
 tells us when that expectation actually describes our one draw.
 
 For a single He-initialized ReLU layer of width $d$, the ratio
-$\rho=\|\mathbf h_k\|^2/\|\mathbf h_{k-1}\|^2$ of squared activation norms has
+$\rho=\\|\mathbf h_k\\|^2/\\|\mathbf h_{k-1}\\|^2$ of squared activation norms has
 mean $1$ and variance $5/d$ (Exercise
 [Activation norms through depth](#ex_mdl-concentration-generalization-depth-norms)), so one layer perturbs
 the squared norm by roughly $\sqrt{5/d}$, or about 10% at $d=512$. Across $K$
 layers, these multiplicative fluctuations add on a logarithmic scale, giving
-$\log(\|\mathbf h_K\|^2/\|\mathbf h_0\|^2)$ a variance of roughly $5K/d$. The
+$\log(\\|\mathbf h_K\\|^2/\\|\mathbf h_0\\|^2)$ a variance of roughly $5K/d$. The
 expected-variance heuristic therefore describes a typical network only while
 $K\ll d$. At $K=50$ and $d=512$, the log-variance reaches about $0.5$, meaning
 the squared norm of a typical initialized network is already off by a factor of
@@ -1044,7 +1044,7 @@ embeddings.
    $\mathbf z(\gamma)=(1-\gamma)\mathbf z_1+\gamma\mathbf z_2$ for
    $\gamma\in[0,1]$ their linear interpolation.
     1. Find the distribution of $\mathbf z(\gamma)$ and the approximate
-       value of $\|\mathbf z(\gamma)\|$. At which $\gamma$ is the norm
+       value of $\\|\mathbf z(\gamma)\\|$. At which $\gamma$ is the norm
        smallest?
     1. Use [Eq. 36.9.10](#eq_mdl-norm-concentration) to bound the probability that
        the midpoint $\mathbf z(\tfrac12)$ has norm at least $0.9\sqrt d$,
@@ -1056,27 +1056,27 @@ embeddings.
     1. Spherical interpolation (White, 2016) replaces the chord by the
        arc
 
-       $$\tilde{\mathbf z}(\gamma)=\frac{\sin((1-\gamma)\theta)}{\sin\theta}\,\mathbf z_1+\frac{\sin(\gamma\theta)}{\sin\theta}\,\mathbf z_2,$$
+       $$\tilde{\mathbf z}(\gamma)=\frac{\sin((1-\gamma)\theta)}{\sin\theta}\\,\mathbf z_1+\frac{\sin(\gamma\theta)}{\sin\theta}\\,\mathbf z_2,$$
 
        where $\theta$ is the angle between $\mathbf z_1$ and $\mathbf z_2$.
-       Show that $\|\tilde{\mathbf z}(\gamma)\|=r$ for all $\gamma$ when
-       $\|\mathbf z_1\|=\|\mathbf z_2\|=r$. Which value does $\theta$ take
+       Show that $\\|\tilde{\mathbf z}(\gamma)\\|=r$ for all $\gamma$ when
+       $\\|\mathbf z_1\\|=\\|\mathbf z_2\\|=r$. Which value does $\theta$ take
        approximately for $d=512$, and why?
 
 1. <a id="ex_mdl-concentration-generalization-chernoff-coins" name="ex_mdl-concentration-generalization-chernoff-coins"></a>[code] **Chernoff bound for coins.** ● Let $\hat p$ be the fraction of
-   heads in $n$ independent flips of a coin with bias $p$, and let $a>p$.
+   heads in $n$ independent flips of a coin with bias $p$, and let $a\gt p$.
     1. Apply the Chernoff method [Eq. 36.9.1](#eq_mdl-chernoff) to $n\hat p$, whose
        moment generating function is $(1-p+pe^\lambda)^n$. Optimize over
-       $\lambda$ and show that $P(\hat p\geq a)\leq e^{-n\,D_{\textrm{KL}}(a\|p)}$,
+       $\lambda$ and show that $P(\hat p\geq a)\leq e^{-n\\,D_{\textrm{KL}}(a\\|p)}$,
        where
-       $D_{\textrm{KL}}(a\|p)=a\log\frac ap+(1-a)\log\frac{1-a}{1-p}$.
-    1. Show that $D_{\textrm{KL}}(a\|p)\geq 2(a-p)^2$ by examining the
+       $D_{\textrm{KL}}(a\\|p)=a\log\frac ap+(1-a)\log\frac{1-a}{1-p}$.
+    1. Show that $D_{\textrm{KL}}(a\\|p)\geq 2(a-p)^2$ by examining the
        second derivative in $a$, so that the bound of (a) is never weaker
        than one side of Hoeffding's bound. Evaluate both exponents for
        $p=\tfrac12$ and $a=0.6$.
-    1. Add the two-sided bound $2e^{-n\,D_{\textrm{KL}}(0.6\|0.5)}$ as a
+    1. Add the two-sided bound $2e^{-n\\,D_{\textrm{KL}}(0.6\\|0.5)}$ as a
        column to the table of [The Fair Coin in Numbers](#subsec_mdl-tail-bounds-numerical),
-       for $n\in\{10,100,1000,5000\}$. The ratio of the exact tail to this
+       for $n\in\\{10,100,1000,5000\\}$. The ratio of the exact tail to this
        bound still decreases with $n$. How does it scale with $n$, and what
        does the scaling say about the factor that the Chernoff method
        loses?
@@ -1085,15 +1085,15 @@ embeddings.
    rests on the bound [Eq. 36.9.11](#eq_mdl-chi2-mgf) for $x^2-1$ with
    $x\sim\mathcal N(0,1)$, which the proof states without derivation.
     1. Show that $\mathbb{E}[e^{\lambda(x^2-1)}]=e^{-\lambda}/\sqrt{1-2\lambda}$
-       for $\lambda<\tfrac12$ by completing the square in the Gaussian
+       for $\lambda\lt \tfrac12$ by completing the square in the Gaussian
        integral.
     1. Expand $\log\mathbb{E}[e^{\lambda(x^2-1)}]$ into a power series in
        $2\lambda$ and prove [Eq. 36.9.11](#eq_mdl-chi2-mgf). The series starts at
        the quadratic term.
     1. The proof of [Eq. 36.9.10](#eq_mdl-norm-concentration) takes
        $\lambda=\varepsilon/4$, which is admissible only for
-       $\varepsilon\leq 1$. For $\varepsilon>1$, set $\lambda=\tfrac14$ and
-       bound $P(\|\mathbf x\|^2\geq(1+\varepsilon)d)$. Does the result decay
+       $\varepsilon\leq 1$. For $\varepsilon\gt 1$, set $\lambda=\tfrac14$ and
+       bound $P(\\|\mathbf x\\|^2\geq(1+\varepsilon)d)$. Does the result decay
        like $e^{-c\varepsilon^2}$ or like $e^{-c\varepsilon}$ in
        $\varepsilon$, and which regime of
        [Eq. 36.9.9](#eq_mdl-subexponential-tail) does it belong to?
@@ -1103,7 +1103,7 @@ embeddings.
    $\mathbf h_k=\mathrm{ReLU}(\mathbf W_k\mathbf h_{k-1})$, whose weights are
    independent draws from $\mathcal N(0,2/d)$ (He
    initialization, [Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)). Let
-   $\rho_k=\|\mathbf h_k\|^2/\|\mathbf h_{k-1}\|^2$. How such norms fluctuate
+   $\rho_k=\\|\mathbf h_k\\|^2/\\|\mathbf h_{k-1}\\|^2$. How such norms fluctuate
    with depth and width was analyzed by Hanin & Nica (2020).
     1. Show that, given $\mathbf h_{k-1}\ne\mathbf 0$, the ratio $\rho_k$ is
        distributed as $\frac2d\sum_{j=1}^d\mathrm{ReLU}(g_j)^2$ with
@@ -1111,17 +1111,17 @@ embeddings.
        $\mathbf h_{k-1}$. Conclude that $\mathbb{E}[\rho_k]=1$ and
        $\textrm{Var}(\rho_k)=5/d$, using $\mathbb{E}[g^2]=1$ and
        $\mathbb{E}[g^4]=3$.
-    1. Write $\log(\|\mathbf h_K\|^2/\|\mathbf h_0\|^2)$ as a sum of $K$
+    1. Write $\log(\\|\mathbf h_K\\|^2/\\|\mathbf h_0\\|^2)$ as a sum of $K$
        independent terms ($\rho_k=0$ has probability $2^{-d}$ per layer;
        ignore it). Expand $\log\rho$ to second order around $1$ and predict
        the mean and variance of this sum in terms of $K/d$.
-    1. Simulate $1{,}000$ networks for each width $d\in\{32,128\}$ and depth
-       $K\in\{1,10,50\}$, each with a fresh standard Gaussian input. Compare
-       the mean and variance of $\log(\|\mathbf h_K\|^2/\|\mathbf h_0\|^2)$
+    1. Simulate $1{,}000$ networks for each width $d\in\\{32,128\\}$ and depth
+       $K\in\\{1,10,50\\}$, each with a fresh standard Gaussian input. Compare
+       the mean and variance of $\log(\\|\mathbf h_K\\|^2/\\|\mathbf h_0\\|^2)$
        with (b), and report the mean and the median of the ratio
-       $\|\mathbf h_K\|^2/\|\mathbf h_0\|^2$ itself. The variance calculation
+       $\\|\mathbf h_K\\|^2/\\|\mathbf h_0\\|^2$ itself. The variance calculation
        of [Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability) gives
-       $\mathbb{E}[\|\mathbf h_K\|^2/\|\mathbf h_0\|^2]=1$ at every depth.
+       $\mathbb{E}[\\|\mathbf h_K\\|^2/\\|\mathbf h_0\\|^2]=1$ at every depth.
        Repeat the run at $K=50$ and $d=32$ several times. Why does the
        sample mean over $1{,}000$ networks scatter so widely around $1$? Why
        does the expectation not describe a typical network there?
@@ -1130,10 +1130,10 @@ embeddings.
    $\mathbf A\in\mathbb{R}^{k\times d}$ have independent $\mathcal N(0,1/k)$
    entries.
     1. Show that for a fixed $\mathbf v\neq\mathbf 0$ the ratio
-       $\|\mathbf A\mathbf v\|^2/\|\mathbf v\|^2$ has the distribution of
-       $\|\mathbf g\|^2/k$ with $\mathbf g\sim\mathcal N(\mathbf 0,\mathbf I_k)$,
+       $\\|\mathbf A\mathbf v\\|^2/\\|\mathbf v\\|^2$ has the distribution of
+       $\\|\mathbf g\\|^2/k$ with $\mathbf g\sim\mathcal N(\mathbf 0,\mathbf I_k)$,
        so that by [Eq. 36.9.10](#eq_mdl-norm-concentration)
-       $P(|\|\mathbf A\mathbf v\|/\|\mathbf v\|-1|\geq\varepsilon)\leq
+       $P(|\\|\mathbf A\mathbf v\\|/\\|\mathbf v\\|-1|\geq\varepsilon)\leq
        2e^{-k\varepsilon^2/8}$. Hint: rotate so that $\mathbf v$ lies
        along the first axis.
     1. For $n$ points, apply (a) to the $n(n-1)/2$ differences and a union
@@ -1143,11 +1143,11 @@ embeddings.
        depend on $d$. This is the Johnson–Lindenstrauss lemma. Evaluate it
        for $n=1{,}000$, $\varepsilon=0.3$ and $\delta=0.05$.
     1. Verify it on $1{,}000$ standard Gaussian points in $d=2{,}000$.
-       Project to $k\in\{50,200,800\}$ and report the largest distortion
-       $|\|\mathbf A(\mathbf x_i-\mathbf x_j)\|/\|\mathbf x_i-\mathbf x_j\|-1|$
+       Project to $k\in\\{50,200,800\\}$ and report the largest distortion
+       $|\\|\mathbf A(\mathbf x_i-\mathbf x_j)\\|/\\|\mathbf x_i-\mathbf x_j\\|-1|$
        over all pairs, together with the typical fluctuation
        $1/\sqrt{2k}$. Compute the pairwise distances from the Gram matrix,
-       $\|\mathbf x_i-\mathbf x_j\|^2=\|\mathbf x_i\|^2+\|\mathbf x_j\|^2-2\,
+       $\\|\mathbf x_i-\mathbf x_j\\|^2=\\|\mathbf x_i\\|^2+\\|\mathbf x_j\\|^2-2\\,
        \mathbf x_i^\top\mathbf x_j$, not by broadcasting a
        $1{,}000\times1{,}000\times2{,}000$ array. Explain the ratio between
        the two numbers from the number of pairs. Already at $k=200$ the
@@ -1160,14 +1160,14 @@ embeddings.
     1. Show that $\mathbb{E}[X^k]\leq\sigma^2M^{k-2}$ for $k\geq2$, and
        hence that
        $\mathbb{E}[e^{\lambda X}]\leq1+\sigma^2(e^{\lambda M}-1-\lambda M)/M^2$
-       for $\lambda>0$.
-    1. Show that $e^u-1-u\leq u^2/(2(1-u/3))$ for $0\leq u<3$ by comparing
+       for $\lambda\gt 0$.
+    1. Show that $e^u-1-u\leq u^2/(2(1-u/3))$ for $0\leq u\lt 3$ by comparing
        $u^k/k!$ with $(u^2/2)(u/3)^{k-2}$, that is, by using
        $k!\geq2\cdot3^{k-2}$. Conclude with $1+y\leq e^y$ that
        $\mathbb{E}[e^{\lambda X}]\leq\exp(\lambda^2\sigma^2/(2(1-\lambda M/3)))$
-       for $0<\lambda<3/M$.
+       for $0\lt \lambda\lt 3/M$.
     1. Apply the Chernoff method to an average of $n$ such variables with
-       $\lambda=t/c$, where $c=\sigma^2+Mt/3$. Check that $\lambda<3/M$ and
+       $\lambda=t/c$, where $c=\sigma^2+Mt/3$. Check that $\lambda\lt 3/M$ and
        that $1-\lambda M/3=\sigma^2/c$, and conclude that the exponent is
        exactly $-nt^2/(2c)$, which proves [Eq. 36.9.6](#eq_mdl-bernstein).
     1. Show that (b) makes $X$ sub-exponential in the sense of

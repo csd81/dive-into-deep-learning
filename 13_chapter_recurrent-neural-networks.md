@@ -218,15 +218,15 @@ observations seen so far:
 $$P(x_t \mid x_1, \ldots, x_{t-1}).$$
 
 Because the prefix $x_1, \ldots, x_{t-1}$ appears throughout this chapter, we
-abbreviate it as $x_{<t}$. Even when estimating the full conditional
+abbreviate it as $x_{\lt t}$. Even when estimating the full conditional
 distribution is difficult, its conditional expectation
-$\mathbb{E}[x_t \mid x_{<t}]$ is already a useful summary—one we might attempt
+$\mathbb{E}[x_t \mid x_{\lt t}]$ is already a useful summary—one we might attempt
 to fit with linear regression ([Section 2.1](07_chapter_linear-regression-01-linear-regression.md#sec_linear_regression)). Any model
 that regresses a signal on its own past values is called an *autoregressive
 model*, since both the features and the target come from the same series.
 
 There is, however, an immediate snag: the number of conditioning inputs in
-$x_{<t}$ grows with $t$, meaning that each time step presents a different
+$x_{\lt t}$ grows with $t$, meaning that each time step presents a different
 number of features and cannot be fed directly into a fixed-input model. Two
 general strategies resolve this mismatch by compressing the history into a
 fixed-size representation ([Figure: Two ways to give a sequence model a fixed-size input](#fig_ar-vs-latent)). Both remain
@@ -236,7 +236,7 @@ autoregressive, differing only in how much of the past they retain.
 
 The first strategy conditions only on the $m$ most recent observations,
 $x_{t-m}, \ldots, x_{t-1}$, and discards all earlier history. For every
-$t > m$, each training example has exactly $m$ features, so any fixed-input
+$t \gt  m$, each training example has exactly $m$ features, so any fixed-input
 architecture—linear or deep—applies directly. This is the classical form of
 autoregression, with $m$ called the *window length*. Fixed windows are simple
 to implement and easy to parallelize across time steps, because every
@@ -270,19 +270,19 @@ completely specify a probability model over the entire sequence. By the
 *chain rule of probability*, any joint distribution factors into a product of
 conditionals, one per time step, each conditioned on all preceding entries:
 
-$$P(x_1, \ldots, x_T) = \prod_{t=1}^T P(x_t \mid x_{<t}).$$
+$$P(x_1, \ldots, x_T) = \prod_{t=1}^T P(x_t \mid x_{\lt t}).$$
 
 <p align="right">(8.1.1)</p>
 
 <a id="eq_chain_rule" name="eq_chain_rule"></a>
 
-For $t = 1$, the prefix $x_{<1}$ is empty and the first factor is simply
+For $t = 1$, the prefix $x_{\lt 1}$ is empty and the first factor is simply
 $P(x_1)$. Because this identity is exact for every joint distribution over
 sequences, modeling the next entry is mathematically equivalent to modeling
 the entire sequence. For a three-word phrase, for example,
 
 $$P(\textrm{the}, \textrm{cat}, \textrm{sat}) =
-P(\textrm{the})\, P(\textrm{cat} \mid \textrm{the})\,
+P(\textrm{the})\\, P(\textrm{cat} \mid \textrm{the})\\,
 P(\textrm{sat} \mid \textrm{the}, \textrm{cat}),$$
 
 so if a model assigns probabilities $0.05$, $0.01$, and $0.2$ to those three
@@ -363,7 +363,7 @@ one-step-ahead forecasting against multistep rollouts.
 #### Data and Model <a id="data-and-model" name="data-and-model"></a>
 
 We generate a series of $T = 1000$ time steps from a noisy sine wave,
-$x_t = \sin(0.01\, t) + \epsilon_t$, where the additive noise
+$x_t = \sin(0.01\\, t) + \epsilon_t$, where the additive noise
 $\epsilon_t \sim \mathcal{N}(0, 0.2^2)$ is drawn independently at every step.
 At this frequency, one full period spans $2\pi / 0.01 \approx 628$ steps.
 
@@ -430,7 +430,7 @@ trainer.fit(model, data)
 #### One-Step-Ahead Prediction <a id="one-step-ahead-prediction" name="one-step-ahead-prediction"></a>
 
 We begin with the easy case: predicting $\hat{x}_t$ from the *observed*
-preceding $m$ values at every time step $t > m$.
+preceding $m$ values at every time step $t \gt  m$.
 
 <a id="sequence-prediction-1" name="sequence-prediction-1"></a>
 
@@ -529,7 +529,7 @@ learned the curvature of the sine wave because the one-step objective barely
 rewarded doing so, and over long horizons that omission dominates the error.
 Importantly, linearity itself is not the culprit. Without noise, a sine wave
 satisfies the exact second-order recurrence
-$x_t = 2\cos(0.01)\, x_{t-1} - x_{t-2}$, so just two lags with weights near
+$x_t = 2\cos(0.01)\\, x_{t-1} - x_{t-2}$, so just two lags with weights near
 $2$ and $-1$ would reproduce the oscillation indefinitely. In the presence of
 noise, however, those weights would amplify the noise variance fivefold, so
 minimizing one-step squared error pushes the fit toward averaging instead
@@ -569,7 +569,7 @@ with torch.inference_mode():
     preds = k_step_pred(model, data.x, data.m, steps[-1])
 ```
 
-We now plot the resulting forecast curves at horizons $k \in \{1, 4, 16, 64\}$
+We now plot the resulting forecast curves at horizons $k \in \\{1, 4, 16, 64\\}$
 from `preds` to see how errors accumulate with horizon length.
 
 <a id="sequence-error-accumulation-1" name="sequence-error-accumulation-1"></a>
@@ -606,8 +606,8 @@ reproduces the level of the series $k$ steps earlier, its additional error
 equals how much the sine wave moves over $k$ steps. Averaged over the phase
 $a$ of the wave, that squared change is
 
-$$\frac{1}{2\pi}\int_0^{2\pi} \bigl(\sin(a + 0.01\,k) - \sin a\bigr)^2 \, da
-= 1 - \cos(0.01\,k),$$
+$$\frac{1}{2\pi}\int_0^{2\pi} \bigl(\sin(a + 0.01\\,k) - \sin a\bigr)^2 \\, da
+= 1 - \cos(0.01\\,k),$$
 
 which evaluates to $0.001$ for $k = 4$, $0.013$ for $k = 16$, and $0.20$ for
 $k = 64$. Adding the baseline floor of $0.05$ yields predicted errors of about
@@ -678,7 +678,7 @@ during rollouts.
 1. [code] **Error growth with the horizon.** For each $k$, the last entry
    of the list that `k_step_pred(model, data.x, data.m, k)` returns holds
    the $k$-step-ahead predictions of `data.x[data.m+k-1:]`.
-    1. For $k \in \{1, 2, 4, \ldots, 256\}$, plot the mean squared
+    1. For $k \in \\{1, 2, 4, \ldots, 256\\}$, plot the mean squared
        $k$-step error against $k$ on a logarithmic axis. Where does the
        curve bend upward, and how does the bend relate to the damping of
        the 16-step and 64-step forecasts?
@@ -694,7 +694,7 @@ during rollouts.
    $m = 16$. Which construction helps, and why?
 
 1. [code] **Regime switching.** ● Replace the single sine in `Data` by a
-   series that alternates between $\sin(0.01\,t)$ and $\sin(0.05\,t)$
+   series that alternates between $\sin(0.01\\,t)$ and $\sin(0.05\\,t)$
    every 200 time steps, and keep the additive noise. Both regimes then
    occur among the training examples and among the validation examples.
    The switching series violates the stationarity assumption
@@ -1681,9 +1681,9 @@ hopeless: even with our modest 1,024-token vocabulary, there are already
 $1024^{10} \approx 10^{30}$ sequences of length ten. Fortunately, the chain
 rule of probability ([Section 8.1](#sec_sequence)) converts this intractable joint
 distribution without approximation into a product of next-token conditionals,
-each conditioned on the preceding prefix $x_{<t} = x_1, \ldots, x_{t-1}$:
+each conditioned on the preceding prefix $x_{\lt t} = x_1, \ldots, x_{t-1}$:
 
-$$P(x_1, \ldots, x_T) = \prod_{t=1}^T P(x_t \mid x_{<t}).$$
+$$P(x_1, \ldots, x_T) = \prod_{t=1}^T P(x_t \mid x_{\lt t}).$$
 
 <p align="right">(8.3.1)</p>
 
@@ -1730,11 +1730,11 @@ import re
 #### Markov Models and Counting <a id="markov-models-and-counting" name="markov-models-and-counting"></a>
 
 Because each factor in [Eq. 8.3.1](#eq_lm_factorization) conditions on the entire
-prefix $x_{<t}$, the number of distinct contexts grows without bound as $t$
+prefix $x_{\lt t}$, the number of distinct contexts grows without bound as $t$
 increases. Invoking the Markov condition ([The Markov Condition](#subsec_markov-models))
 truncates the context to the $n-1$ most recent tokens:
 
-$$P(x_t \mid x_{<t}) \approx P(x_t \mid x_{t-n+1}, \ldots, x_{t-1}).$$
+$$P(x_t \mid x_{\lt t}) \approx P(x_t \mid x_{t-n+1}, \ldots, x_{t-1}).$$
 
 Although this assumption is undeniably crude (a sentence hardly forgets its
 subject after two words), it reduces the set of possible contexts to a finite
@@ -2025,7 +2025,7 @@ logarithm of the probability assigned to it. Since a language model is a
 next-token classifier at every position, we evaluate it by its average
 surprisal across all $T$ tokens of the sequence:
 
-$$\frac{1}{T} \sum_{t=1}^T -\log P(x_t \mid x_{<t}),$$
+$$\frac{1}{T} \sum_{t=1}^T -\log P(x_t \mid x_{\lt t}),$$
 
 <p align="right">(8.3.4)</p>
 
@@ -2037,7 +2037,7 @@ lengths become comparable. In natural language processing, it is customary to
 report the exponential of [Eq. 8.3.4](#eq_avg_ce_for_lm), known as *perplexity*
 (Jelinek et al., 1977):
 
-$$\textrm{PPL} = \exp\left(-\frac{1}{T} \sum_{t=1}^T \log P(x_t \mid x_{<t})\right).$$
+$$\textrm{PPL} = \exp\left(-\frac{1}{T} \sum_{t=1}^T \log P(x_t \mid x_{\lt t})\right).$$
 
 Equivalently, perplexity is the geometric mean of the inverse probability
 assigned to each observed token. A model that assigns probability $1/4$ to
@@ -2063,7 +2063,7 @@ eliminate zeros.
 #### Laplace Smoothing <a id="laplace-smoothing" name="laplace-smoothing"></a>
 
 The classical remedy is *Laplace smoothing* (also called add-$\alpha$
-smoothing), which adds a positive constant $\alpha > 0$ to every count and
+smoothing), which adds a positive constant $\alpha \gt  0$ to every count and
 $\alpha |\mathcal{V}|$ to the denominator so that the resulting distribution
 remains normalized:
 
@@ -2140,9 +2140,9 @@ The first is *absolute discounting*. Empirical counts systematically
 overestimate the true frequencies of rare events: an $n$-gram observed once in
 training will, on average, appear fewer than once in a fresh sample of the
 same size because of selection bias among the huge pool of rare $n$-grams.
-Subtracting a fixed discount $0 < D < 1$ from every nonzero count corrects
+Subtracting a fixed discount $0 \lt  D \lt  1$ from every nonzero count corrects
 this upward bias, most strongly for small counts where the distortion is
-largest, and frees a total probability mass of $D\,S(u)/N(u)$ in context $u$,
+largest, and frees a total probability mass of $D\\,S(u)/N(u)$ in context $u$,
 where $S(u)$ is the number of distinct token types observed immediately after
 $u$ in training.
 
@@ -2151,7 +2151,7 @@ uniformly, we allocate it to the next-lower-order estimate $P_\textrm{KN}(w \mid
 which is defined recursively in the exact same way down to the uniform floor
 $1/|\mathcal{V}|$:
 
-$$P_\textrm{KN}(w \mid u) = \frac{\max(N(u, w) - D, 0)}{N(u)} + \frac{D\,S(u)}{N(u)}\, P_\textrm{KN}(w \mid u').$$
+$$P_\textrm{KN}(w \mid u) = \frac{\max(N(u, w) - D, 0)}{N(u)} + \frac{D\\,S(u)}{N(u)}\\, P_\textrm{KN}(w \mid u').$$
 
 <p align="right">(8.3.6)</p>
 
@@ -2292,7 +2292,7 @@ tokens, we divide by the number of *bytes* in the evaluated text, a quantity
 determined solely by the text itself. Measuring surprisal in bits (base-2
 logarithms) gives *bits per byte* (bpb):
 
-$$\textrm{bpb} = \frac{1}{B} \sum_{t=1}^T -\log_2 P(x_t \mid x_{<t}),$$
+$$\textrm{bpb} = \frac{1}{B} \sum_{t=1}^T -\log_2 P(x_t \mid x_{\lt t}),$$
 
 <p align="right">(8.3.7)</p>
 
@@ -2589,7 +2589,7 @@ In [Section 8.1](#sec_sequence), we introduced a fundamentally different approac
 fixed-size *hidden state* vector $\mathbf{h}_{t-1}$ and predicts the next token
 from that summary,
 
-$$P(x_t \mid x_{<t}) \approx P(x_t \mid \mathbf{h}_{t-1}), \qquad \mathbf{h}_t = g(\mathbf{h}_{t-1}, x_t).$$
+$$P(x_t \mid x_{\lt t}) \approx P(x_t \mid \mathbf{h}_{t-1}), \qquad \mathbf{h}_t = g(\mathbf{h}_{t-1}, x_t).$$
 
 <p align="right">(8.4.1)</p>
 
@@ -2669,7 +2669,7 @@ Notice that the two matrix products in [Eq. 8.4.3](#rnn_h_with_state) equal a si
 product of the horizontally concatenated inputs with the vertically stacked
 weights:
 
-$$[\mathbf{X}_t, \mathbf{H}_{t-1}] \begin{bmatrix} \mathbf{W}_{\textrm{xh}} \\ \mathbf{W}_{\textrm{hh}} \end{bmatrix} = \mathbf{X}_t \mathbf{W}_{\textrm{xh}} + \mathbf{H}_{t-1} \mathbf{W}_{\textrm{hh}}.$$
+$$[\mathbf{X}_t, \mathbf{H}_{t-1}] \begin{bmatrix} \mathbf{W}_{\textrm{xh}} \\\\ \mathbf{W}_{\textrm{hh}} \end{bmatrix} = \mathbf{X}_t \mathbf{W}_{\textrm{xh}} + \mathbf{H}_{t-1} \mathbf{W}_{\textrm{hh}}.$$
 
 Libraries nevertheless keep the two products separate because during training
 all inputs $\mathbf{X}_1, \ldots, \mathbf{X}_T$ are known up front, allowing
@@ -2706,7 +2706,7 @@ multiplying a $b \times |\mathcal{V}|$ one-hot matrix by $\mathbf{E}$, without
 materializing or multiplying by zeros). The recurrent layer updates
 $\mathbf{H}_t$, and $\textrm{softmax}(\mathbf{O}_t)$ defines
 $P(x_{t+1} \mid x_{\leq t})$ in the chain-rule factorization
-$P(x_1, \ldots, x_T) = \prod_{t=1}^T P(x_t \mid x_{<t})$
+$P(x_1, \ldots, x_T) = \prod_{t=1}^T P(x_t \mid x_{\lt t})$
 ([Section 8.3](#sec_language-model)).
 
 ![An RNN language model trained by teacher forcing over BPE tokens of *The Time Machine*. The target sequence is the input shifted forward by one token, so each step is trained to predict the next token.](img/mdl-rnn-lm-shift.svg)
@@ -2908,13 +2908,13 @@ check_shape(outputs, (batch_size, num_steps, 1024))
 Because an unrolled RNN applies the same transition Jacobian across $T$ steps,
 gradients can shrink or grow exponentially with $T$ ([Section 8.5](#sec_bptt)). A
 sudden gradient spike moves the parameters by Euclidean distance
-$\eta\|\mathbf{g}\|$, overshooting the local region where the first-order
+$\eta\\|\mathbf{g}\\|$, overshooting the local region where the first-order
 Taylor approximation holds and undoing dozens of updates in a single step.
 Rather than shrinking $\eta$ across the board, *gradient clipping* caps the
 global gradient norm (computed jointly over all model parameters) at a
 threshold $\theta$ by projecting $\mathbf{g}$ onto the ball of radius $\theta$:
 
-$$\mathbf{g} \leftarrow \min\left(1, \frac{\theta}{\|\mathbf{g}\|}\right) \mathbf{g}.$$
+$$\mathbf{g} \leftarrow \min\left(1, \frac{\theta}{\\|\mathbf{g}\\|}\right) \mathbf{g}.$$
 
 <p align="right">(8.4.4)</p>
 
@@ -3194,7 +3194,7 @@ with torch.inference_mode():  # Log-probability of every target
 The RNN and the trigram arrive at nearly the same average. Do they also make
 the same predictions? The last column of `logp` scores the same tokens
 `val[32:]` as `lp_kn`, so we can compare the two models token by token. We
-also score their equal mixture $0.5\, P_\textrm{RNN} + 0.5\, P_\textrm{KN}$,
+also score their equal mixture $0.5\\, P_\textrm{RNN} + 0.5\\, P_\textrm{KN}$,
 the usual way of combining a neural language model with a count-based one
 (Mikolov et al., 2011).
 
@@ -3458,7 +3458,7 @@ its gradients reach.
        $\mathbf{x}$ indexes and once as the product of the
        $b \times |\mathcal{V}|$ one-hot matrix of $\mathbf{x}$ with
        $\mathbf{E}$, and check that the two agree. Time both for
-       $|\mathcal{V}| \in \{10^3, 10^4, 10^5\}$ with $d = b = 256$, and
+       $|\mathcal{V}| \in \\{10^3, 10^4, 10^5\\}$ with $d = b = 256$, and
        state how the running time of each grows with $|\mathcal{V}|$.
     1. Differentiate the sum of all entries of the selected rows with
        respect to $\mathbf{E}$ by automatic differentiation. Which rows of
@@ -3653,7 +3653,7 @@ corresponding to the two incoming red arrows at each hidden state in
 from $\mathbf{G}_T$ down to $\mathbf{G}_t$ yields
 
 $$
-\mathbf{G}_t = \sum_{j=t}^{T} \frac{\partial L}{\partial \mathbf{O}_j}\,
+\mathbf{G}_t = \sum_{j=t}^{T} \frac{\partial L}{\partial \mathbf{O}_j}\\,
 \mathbf{W}_\textrm{hq}^\top\big(\mathbf{W}_\textrm{hh}^\top\big)^{j-t}.
 $$
 
@@ -3686,8 +3686,8 @@ As we saw in [Eigenvectors and Eigenvalues](06_chapter_preliminaries-01-data-man
 power scales each eigenvector by $\lambda^k$. Letting $\rho$ denote the
 *spectral radius* (largest $|\lambda|$) of $\mathbf{W}_\textrm{hh}$, the norm
 of $(\mathbf{W}_\textrm{hh}^\top)^k$ scales asymptotically as $\rho^k$: when
-$\rho < 1$, contributions from distant steps vanish exponentially; when
-$\rho > 1$, they explode exponentially. Reintroducing the $\tanh$ activation
+$\rho \lt  1$, contributions from distant steps vanish exponentially; when
+$\rho \gt  1$, they explode exponentially. Reintroducing the $\tanh$ activation
 multiplies each step's backward gradient entrywise by its local derivative
 $1 - \mathbf{H}_t^2 \in (0, 1]$ before multiplying by
 $\mathbf{W}_\textrm{hh}^\top$. Because $1 - h^2 \leq 1$, $\tanh$ never
@@ -3759,7 +3759,7 @@ Starting from the final-step loss gradient $\partial L_L / \partial
 \mathbf{O}_L = \textrm{softmax}(\mathbf{O}_L) - \mathbf{Y}_L$, we step backward
 through time via $\mathbf{G}_{t-1} = (\mathbf{G}_t \odot (1 -
 \mathbf{H}_t^2))\mathbf{W}_\textrm{hh}^\top$ and plot the geometric mean of
-the relative gradient norm $\|\mathbf{G}_{L-k}\| / \|\mathbf{G}_L\|$ as a
+the relative gradient norm $\\|\mathbf{G}_{L-k}\\| / \\|\mathbf{G}_L\\|$ as a
 function of the lag $k$.
 
 <a id="bptt-vanishing-and-exploding-gradients-6" name="bptt-vanishing-and-exploding-gradients-6"></a>
@@ -3842,8 +3842,8 @@ RNN, propagating loss sensitivities backward via
 [Eq. 8.5.2](#eq_bptt_partial_L_ht_recur) and summing parameter gradients across time
 steps ([Eq. 8.5.4](#eq_bptt_param_grads)). Because a gradient traveling back $k$
 steps multiplies $k$ state Jacobians, which reduces in a linear RNN to
-$(\mathbf{W}_\textrm{hh}^\top)^k \sim \rho^k$, gradients explode when $\rho > 1$
-and vanish when $\rho < 1$. Including $\tanh$ multiplies each step by
+$(\mathbf{W}_\textrm{hh}^\top)^k \sim \rho^k$, gradients explode when $\rho \gt  1$
+and vanish when $\rho \lt  1$. Including $\tanh$ multiplies each step by
 $1 - \mathbf{H}_t^2 \in (0, 1]$, causing gradients in our trained RNN to fall
 below 1% within roughly eight steps despite $\rho \approx 1.8$. Gradient
 clipping contains exploding spikes, truncated BPTT bounds memory and compute
@@ -3904,15 +3904,15 @@ required to preserve gradients over long horizons.
 
 1. [code] **Nonlinear Jacobians.** ● Draw a random symmetric
    $100 \times 100$ matrix, rescale it to spectral radius
-   $\rho \in \{0.9, 1.0, 1.1\}$, and plot the norm of its $k^\textrm{th}$
-   power $\|\mathbf{J}^k\|$ against $k$ on a logarithmic axis: three
+   $\rho \in \\{0.9, 1.0, 1.1\\}$, and plot the norm of its $k^\textrm{th}$
+   power $\\|\mathbf{J}^k\\|$ against $k$ on a logarithmic axis: three
    straight lines, as the eigenvalues predict. Then leave the symmetric
    linear case.
     1. Replace the symmetric matrix by a general, nonsymmetric
        $\mathbf{W}_\textrm{hh}$ rescaled to each radius, and plot
-       $\|\mathbf{J}^k\|$ against $k$. Report the largest value of
-       $\|\mathbf{J}^k\|$ at $\rho = 0.9$ and the lag at which it occurs.
-       Explain why the ratio $\|\mathbf{J}^k\| / \rho^k$ can exceed one
+       $\\|\mathbf{J}^k\\|$ against $k$. Report the largest value of
+       $\\|\mathbf{J}^k\\|$ at $\rho = 0.9$ and the lag at which it occurs.
+       Explain why the ratio $\\|\mathbf{J}^k\\| / \rho^k$ can exceed one
        and why it stays bounded as $k$ grows (a random matrix is
        diagonalizable with probability one).
     1. Return to the symmetric $\mathbf{W}_\textrm{hh}$ and run the
@@ -3985,17 +3985,17 @@ from d2l import torch as d2l
 ### The Decoding Problem <a id="the-decoding-problem" name="the-decoding-problem"></a>
 
 A trained language model supplies next-token conditional distributions: given
-any prefix $x_{<t} = x_1, \ldots, x_{t-1}$, it outputs $P(x_t \mid x_{<t})$,
+any prefix $x_{\lt t} = x_1, \ldots, x_{t-1}$, it outputs $P(x_t \mid x_{\lt t})$,
 and by the chain rule of probability ([Section 8.1](#sec_sequence)), these
 conditionals define the joint probability of any complete sequence via
-$P(x_1, \ldots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_{<t})$.
+$P(x_1, \ldots, x_T) = \prod_{t=1}^{T} P(x_t \mid x_{\lt t})$.
 
 Decoding poses the inverse problem: given those conditionals, which sequence
 should we emit? At first glance, finding the *most probable* sequence seems
 like the obvious goal, yet exact maximization is completely intractable. Over
 a vocabulary $\mathcal{V}$ and horizon $T$, there are $|\mathcal{V}|^T$
 possible continuations—for our 1,027-token vocabulary and a 50-token
-continuation, $1027^{50} > 10^{150}$ candidates, far beyond anything we could
+continuation, $1027^{50} \gt  10^{150}$ candidates, far beyond anything we could
 ever enumerate. Every practical decoder must therefore explore only a tiny
 slice of the search tree, deciding at each step which prefixes to retain.
 
@@ -4087,7 +4087,7 @@ section.
 The simplest possible decoder commits at every step to the single token with
 highest conditional probability:
 
-$$x_t = \mathop{\mathrm{argmax}}_{x \in \mathcal{V}} P(x \mid x_{<t}).$$
+$$x_t = \mathop{\mathrm{argmax}}_{x \in \mathcal{V}} P(x \mid x_{\lt t}).$$
 
 Score the prefix, pick the argmax, append it, and repeat. Greedy decoding
 requires just one model evaluation per generated token and is completely
@@ -4156,15 +4156,15 @@ exhaustive search.
 <a id="fig_beam-search" name="fig_beam-search"></a>
 
 [Figure: Beam search with beam width 2 over a five-token vocabulary](#fig_beam-search) illustrates beam search with $w = 2$ over a
-five-token vocabulary $\mathcal{V} = \{A, B, C, D, E\}$ across three steps
+five-token vocabulary $\mathcal{V} = \\{A, B, C, D, E\\}$ across three steps
 (suppressing the shared prompt from the notation). Suppose $A$ and $C$ are the
 two most probable first tokens. At step 2, we score all ten extensions
 $x' \in \mathcal{V}$,
 
 $$
 \begin{aligned}
-P(A, x') &= P(A)\, P(x' \mid A),\\
-P(C, x') &= P(C)\, P(x' \mid C),
+P(A, x') &= P(A)\\, P(x' \mid A),\\
+P(C, x') &= P(C)\\, P(x' \mid C),
 \end{aligned}
 $$
 
@@ -4182,7 +4182,7 @@ short hypotheses. The standard remedy is *length normalization*
 (Wu et al., 2016), scoring a candidate that adds $T$ tokens to
 a prefix of length $t_0$ by
 
-$$\frac{1}{T^\beta} \sum_{t=t_0+1}^{t_0+T} \log P(x_t \mid x_{<t}),$$
+$$\frac{1}{T^\beta} \sum_{t=t_0+1}^{t_0+T} \log P(x_t \mid x_{\lt t}),$$
 
 <p align="right">(8.6.1)</p>
 
@@ -4261,7 +4261,7 @@ remains the standard decoder
 
 If our model has learned a reasonable distribution over continuations, the
 most natural alternative to maximization is direct *ancestral sampling*: draw
-$x_t \sim P(x_t \mid x_{<t})$, append it, and repeat. Sampling restores the
+$x_t \sim P(x_t \mid x_{\lt t})$, append it, and repeat. Sampling restores the
 rich variety that maximization suppresses, but raw sampling runs straight into
 a tail problem. Because the softmax assigns nonzero probability to every entry
 in the vocabulary (a thousand tokens here, and over a hundred thousand in
@@ -4276,9 +4276,9 @@ practical remedy is to reshape or truncate the distribution before sampling,
 and four widely used controls accomplish this in distinct ways.
 
 **Temperature scaling** divides every logit $o_x$ by a positive scalar
-$\tau > 0$ prior to the softmax:
+$\tau \gt  0$ prior to the softmax:
 
-$$P_\tau(x \mid x_{<t}) = \frac{\exp(o_x / \tau)}{\sum_{x' \in \mathcal{V}} \exp(o_{x'} / \tau)} \propto P(x \mid x_{<t})^{1/\tau}.$$
+$$P_\tau(x \mid x_{\lt t}) = \frac{\exp(o_x / \tau)}{\sum_{x' \in \mathcal{V}} \exp(o_{x'} / \tau)} \propto P(x \mid x_{\lt t})^{1/\tau}.$$
 
 <p align="right">(8.6.2)</p>
 
@@ -4645,13 +4645,13 @@ recomputation of naive stateless decoding.
    to 40 tokens after `'The Time Traveller'` and `'It seemed to me that'`.
    Pass the id of the newline character, `data.tokenizer.encode('\n')[0]`,
    as `eos_id`, and vary $\beta$ (the argument `alpha`) over
-   $\{0, 0.75, 1.5\}$. Compare the lengths and the total log-probabilities
+   $\\{0, 0.75, 1.5\\}$. Compare the lengths and the total log-probabilities
    of the winning candidates, and explain the trend using [Eq. 8.6.1](#eq_beam-search-score).
 
 1. **Truncation under temperature.** `sample_next` applies every
    cutoff to the temperature-scaled distribution $P_\tau$
    of [Eq. 8.6.2](#eq_temperature). Write the min-$p$ condition
-   $P_\tau(x \mid x_{<t}) \geq p_{\min} \max_{x'} P_\tau(x' \mid x_{<t})$ as
+   $P_\tau(x \mid x_{\lt t}) \geq p_{\min} \max_{x'} P_\tau(x' \mid x_{\lt t})$ as
    a condition on the untempered probabilities. For the five-token
    distribution 0.45, 0.25, 0.15, 0.10, 0.05, compute the sets that
    top-$k$ with $k = 2$, top-$p$ with $p = 0.85$, and min-$p$ with

@@ -25,7 +25,7 @@ Without *some* structural assumption connecting $p_S(\mathbf{x}, y)$ and $p_T(\m
 
 Every joint distribution factors in two ways:
 
-$$p(\mathbf{x}, y) = p(\mathbf{x})\, p(y \mid \mathbf{x}) = p(y)\, p(\mathbf{x} \mid y).$$
+$$p(\mathbf{x}, y) = p(\mathbf{x})\\, p(y \mid \mathbf{x}) = p(y)\\, p(\mathbf{x} \mid y).$$
 
 Holding one conditional factor invariant while the marginal drifts defines the three classic regimes of distribution shift ([Figure: Three regimes of distribution shift for a 1D input $x$ and two…](#fig_mdl-clf-shift-types)):
 
@@ -42,7 +42,7 @@ Holding one conditional factor invariant while the marginal drifts defines the t
 #### Covariate Shift, Label Shift, and Concept Shift <a id="covariate-shift-label-shift-and-concept-shift" name="covariate-shift-label-shift-and-concept-shift"></a>
 
 1. **Covariate shift ($p(y \mid \mathbf{x})$ invariant):** Natural whenever $\mathbf{x}$ causes $y$. Suppose we train a cat-versus-dog classifier on real photographs ([Figure: Source training images for cat vs. dog classification: photographs…](#fig_cat-dog-train)) and deploy it on cartoons ([Figure: Target deployment images for cat vs. dog classification: cartoons…](#fig_cat-dog-test)). A cartoon cat is still a cat ($p(y \mid \mathbf{x})$ is unchanged), but the marginal input distribution $p(\mathbf{x})$ has shifted into a new region of pixel space. Even though the true Bayes boundary has not moved, a misspecified or capacity-limited model fitted to source photos will focus its accuracy where $p_S(\mathbf{x})$ is dense and can fail badly where $p_T(\mathbf{x})$ lives.
-2. **Label shift ($p(\mathbf{x} \mid y)$ invariant):** Natural whenever $y$ causes $\mathbf{x}$: for instance, diseases cause symptoms, so during a flu epidemic the prevalence $p(y)$ of influenza surges while the symptom distribution $p(\mathbf{x} \mid y)$ of a flu patient stays unchanged. By Bayes' theorem, $p(y \mid \mathbf{x}) \propto p(\mathbf{x} \mid y)\,p(y)$, so a shift in class priors shifts the optimal decision boundary. Correcting label shift requires estimating only $q$ class-prior ratios rather than a high-dimensional density ratio over $\mathbf{x}$.
+2. **Label shift ($p(\mathbf{x} \mid y)$ invariant):** Natural whenever $y$ causes $\mathbf{x}$: for instance, diseases cause symptoms, so during a flu epidemic the prevalence $p(y)$ of influenza surges while the symptom distribution $p(\mathbf{x} \mid y)$ of a flu patient stays unchanged. By Bayes' theorem, $p(y \mid \mathbf{x}) \propto p(\mathbf{x} \mid y)\\,p(y)$, so a shift in class priors shifts the optimal decision boundary. Correcting label shift requires estimating only $q$ class-prior ratios rather than a high-dimensional density ratio over $\mathbf{x}$.
 3. **Concept shift ($p(y \mid \mathbf{x})$ changes):** The meaning of the label itself changes across geography or time, whether in regional names for soft drinks across U.S. counties ([Figure: Geographic concept shift: the most common word for a sweetened…](#fig_popvssoda)), evolving diagnostic criteria, or seasonal shopping intent.
 
 ![Source training images for cat vs. dog classification: photographs (illustrations: Lafeez Hossain / 500px / Getty Images; ilkermetinkursova / iStock / Getty Images Plus; GlobalP / iStock / Getty Images Plus; Musthafa Aboobakuru / 500px / Getty Images).](img/cat-dog-train.png)
@@ -61,13 +61,13 @@ Holding one conditional factor invariant while the marginal drifts defines the t
 
 #### Importance Weights <a id="importance-weights" name="importance-weights"></a>
 
-At deployment we want to minimize the *target risk* $R_T[f] = \mathbb{E}_{(\mathbf{x}, y) \sim p_T}[l(f(\mathbf{x}), y)]$. Under covariate shift ($p_T(y \mid \mathbf{x}) = p_S(y \mid \mathbf{x}) = p(y \mid \mathbf{x})$), whenever the source support covers the target ($p_S(\mathbf{x}) > 0$ wherever $p_T(\mathbf{x}) > 0$), multiplying and dividing by $p_S(\mathbf{x})$ rewrites the target risk as an expectation over the *source* distribution (Shimodaira, 2000):
+At deployment we want to minimize the *target risk* $R_T[f] = \mathbb{E}_{(\mathbf{x}, y) \sim p_T}[l(f(\mathbf{x}), y)]$. Under covariate shift ($p_T(y \mid \mathbf{x}) = p_S(y \mid \mathbf{x}) = p(y \mid \mathbf{x})$), whenever the source support covers the target ($p_S(\mathbf{x}) \gt  0$ wherever $p_T(\mathbf{x}) \gt  0$), multiplying and dividing by $p_S(\mathbf{x})$ rewrites the target risk as an expectation over the *source* distribution (Shimodaira, 2000):
 
 $$
 \begin{aligned}
-R_T[f] &= \sum_{y} \int l(f(\mathbf{x}), y)\, p(y \mid \mathbf{x})\, p_T(\mathbf{x}) \;d\mathbf{x} \\
-&= \sum_{y} \int l(f(\mathbf{x}), y)\, p(y \mid \mathbf{x})\, p_S(\mathbf{x})\, \frac{p_T(\mathbf{x})}{p_S(\mathbf{x})} \;d\mathbf{x} \\
-&= \mathbb{E}_{(\mathbf{x}, y) \sim p_S}\left[\beta(\mathbf{x})\, l(f(\mathbf{x}), y)\right],
+R_T[f] &= \sum_{y} \int l(f(\mathbf{x}), y)\\, p(y \mid \mathbf{x})\\, p_T(\mathbf{x}) \\;d\mathbf{x} \\
+&= \sum_{y} \int l(f(\mathbf{x}), y)\\, p(y \mid \mathbf{x})\\, p_S(\mathbf{x})\\, \frac{p_T(\mathbf{x})}{p_S(\mathbf{x})} \\;d\mathbf{x} \\
+&= \mathbb{E}_{(\mathbf{x}, y) \sim p_S}\left[\beta(\mathbf{x})\\, l(f(\mathbf{x}), y)\right],
 \end{aligned}
 $$
 
@@ -79,7 +79,7 @@ where $\beta(\mathbf{x}) = p_T(\mathbf{x}) / p_S(\mathbf{x})$ is the *importance
 
 $$
 \begin{aligned}
-\mathop{\mathrm{minimize}}_f \; &\frac{1}{n} \sum_{i=1}^n \beta_i\, l(f(\mathbf{x}^{(i)}), y^{(i)}), \\
+\mathop{\mathrm{minimize}}_f \\; &\frac{1}{n} \sum_{i=1}^n \beta_i\\, l(f(\mathbf{x}^{(i)}), y^{(i)}), \\
 \textrm{where } &\beta_i = \frac{p_T(\mathbf{x}^{(i)})}{p_S(\mathbf{x}^{(i)})}.
 \end{aligned}
 $$
@@ -88,7 +88,7 @@ $$
 
 <a id="eq_weighted-empirical-risk-min" name="eq_weighted-empirical-risk-min"></a>
 
-Notice why *support overlap* ($p_S(\mathbf{x}) > 0$ wherever $p_T(\mathbf{x}) > 0$) is non-negotiable: if a medical startup collects diseased blood samples from elderly patients and healthy control samples exclusively from 20-year-old university students, no reweighting can ever manufacture healthy elderly controls where $p_S(\mathbf{x}) = 0$. Even when support overlaps, extreme right-tail ratios ([Figure: Source density $p_S = \mathcal{N}(0, 1)$, shifted target density…](#fig_mdl-clf-density-ratio)) can cause a handful of points to dominate the sum, collapsing the *effective sample size* $n_{\textrm{eff}} = (\sum_i \beta_i)^2 / \sum_i \beta_i^2$; clipping weights at a cap $\min(\beta_i, c)$ trades a sliver of bias for a much larger $n_{\textrm{eff}}$.
+Notice why *support overlap* ($p_S(\mathbf{x}) \gt  0$ wherever $p_T(\mathbf{x}) \gt  0$) is non-negotiable: if a medical startup collects diseased blood samples from elderly patients and healthy control samples exclusively from 20-year-old university students, no reweighting can ever manufacture healthy elderly controls where $p_S(\mathbf{x}) = 0$. Even when support overlaps, extreme right-tail ratios ([Figure: Source density $p_S = \mathcal{N}(0, 1)$, shifted target density…](#fig_mdl-clf-density-ratio)) can cause a handful of points to dominate the sum, collapsing the *effective sample size* $n_{\textrm{eff}} = (\sum_i \beta_i)^2 / \sum_i \beta_i^2$; clipping weights at a cap $\min(\beta_i, c)$ trades a sliver of bias for a much larger $n_{\textrm{eff}}$.
 
 ![Source density $p_S = \mathcal{N}(0, 1)$, shifted target density $p_T = \mathcal{N}(2, 1)$ (top), and the resulting importance weight $\beta(x_1) = p_T(x_1)/p_S(x_1) = e^{2x_1 - 2}$ on a log scale with clipping threshold $c = 5$ (bottom).](img/mdl-clf-density-ratio.svg)
 
@@ -100,7 +100,7 @@ How can we estimate $\beta(\mathbf{x}) = p_T(\mathbf{x}) / p_S(\mathbf{x})$ with
 
 $$
 \begin{aligned}
-\frac{P(z = 1 \mid \mathbf{x})}{P(z = 0 \mid \mathbf{x})} &= \frac{m}{n}\,\frac{p_T(\mathbf{x})}{p_S(\mathbf{x})} = \exp(h(\mathbf{x})), \\
+\frac{P(z = 1 \mid \mathbf{x})}{P(z = 0 \mid \mathbf{x})} &= \frac{m}{n}\\,\frac{p_T(\mathbf{x})}{p_S(\mathbf{x})} = \exp(h(\mathbf{x})), \\
 \textrm{so} \quad \beta(\mathbf{x}) &= \frac{n}{m}\exp(h(\mathbf{x})).
 \end{aligned}
 $$
@@ -111,7 +111,7 @@ The domain classifier has a second use: it tells us whether there is any shift t
 
 #### A Two-Dimensional Example <a id="a-two-dimensional-example" name="a-two-dimensional-example"></a>
 
-Let us watch domain-classifier reweighting rescue a linear classifier on a 2D problem where $p_S = \mathcal{N}(\mathbf{0}, \mathbf{I}_2)$, $p_T = \mathcal{N}((2, 0)^\top, \mathbf{I}_2)$, and the true label is $y = \mathbf{1}(x_2 > \frac{1}{2}x_1^2 - 1)$. Because the true parabolic boundary curves upward, the best linear boundary near $(0, 0)$ is nearly horizontal and fails miserably near $(2, 0)$. We generate $n = 1{,}000$ source and $1{,}000$ target points, fit the logistic domain classifier $h(\mathbf{x})$ to estimate $\beta_i = \exp(h(\mathbf{x}^{(i)}))$, and compare unweighted, importance-weighted, and clipped ($c = 5$) logistic regression:
+Let us watch domain-classifier reweighting rescue a linear classifier on a 2D problem where $p_S = \mathcal{N}(\mathbf{0}, \mathbf{I}_2)$, $p_T = \mathcal{N}((2, 0)^\top, \mathbf{I}_2)$, and the true label is $y = \mathbf{1}(x_2 \gt  \frac{1}{2}x_1^2 - 1)$. Because the true parabolic boundary curves upward, the best linear boundary near $(0, 0)$ is nearly horizontal and fails miserably near $(2, 0)$. We generate $n = 1{,}000$ source and $1{,}000$ target points, fit the logistic domain classifier $h(\mathbf{x})$ to estimate $\beta_i = \exp(h(\mathbf{x}^{(i)}))$, and compare unweighted, importance-weighted, and clipped ($c = 5$) logistic regression:
 
 <a id="environment-and-distribution-shift-covariate-shift-correction-1" name="environment-and-distribution-shift-covariate-shift-correction-1"></a>
 
@@ -163,7 +163,7 @@ print(f'domain classifier accuracy on held-out inputs: '
       f'{((X_out @ w_h + b_h > 0) == (z == 1)).mean():.2f} (chance: 0.50)')
 ```
 
-On fresh inputs the domain classifier separates source from target with an accuracy of about $0.84$, against $0.50$ by chance, so this shift is easy to detect. No classifier can do better here: the two Gaussians differ only in the mean of $x_1$, the best rule is $x_1 > 1$, and it is right with probability $\Phi(1) \approx 0.84$, where $\Phi$ is the standard normal distribution function.
+On fresh inputs the domain classifier separates source from target with an accuracy of about $0.84$, against $0.50$ by chance, so this shift is easy to detect. No classifier can do better here: the two Gaussians differ only in the mean of $x_1$, the best rule is $x_1 \gt  1$, and it is right with probability $\Phi(1) \approx 0.84$, where $\Phi$ is the standard normal distribution function.
 
 Next, we train `fit_logreg` on the labeled source data `(X_src, y_src)` under three weighting schemes (`'unweighted'`, raw importance weights `'weighted'`, and clipped weights `'clipped'` at $5$) and evaluate each classifier's accuracy on `X_tgt` and `X_src`:
 
@@ -198,7 +198,7 @@ d2l.plt.xlabel('$x_1$'), d2l.plt.ylabel('$x_2$'), d2l.plt.ylim(-3, 5)
 d2l.plt.legend();
 ```
 
-Look at the result: on the shifted target cloud, unweighted training scores only $\sim 50\%$–$60\%$ (worse than always guessing the majority class at $\sim 70\%$), whereas importance reweighting tilts the linear decision boundary along the right arm of the parabola and boosts target accuracy to $\sim 95\%$ using *zero* target labels.
+Look at the result: on the shifted target cloud, unweighted training scores only $\sim 50\\%$–$60\\%$ (worse than always guessing the majority class at $\sim 70\\%$), whereas importance reweighting tilts the linear decision boundary along the right arm of the parabola and boosts target accuracy to $\sim 95\\%$ using *zero* target labels.
 
 It would be wrong to conclude that we should always reweight under covariate shift. Reweighting helped here because a line cannot follow a parabola: the model is misspecified and has to choose where to be accurate. A model flexible enough to fit $p(y \mid \mathbf{x})$ wherever the source has data gains nothing, since the weighted and the unweighted objective then share the same minimizer (Shimodaira, 2000). Deep networks are close to this regime. Once they are trained to a low training loss, the effect of importance weights fades (Byrd & Lipton, 2019), and on the WILDS collection of real-world shifts, methods designed for distribution shift rarely beat plain empirical risk minimization (Koh et al., 2021). In practice, covariate shift is handled mostly by training on broader data and by fine-tuning on a few labeled target examples.
 
@@ -212,8 +212,8 @@ Let $\mathbf{C} \in \mathbb{R}^{q \times q}$ be our source classifier's column-n
 
 $$
 \begin{aligned}
-\mu_i &= \sum_{j=1}^q P(\hat{c} = i \mid y = j)\, p_T(y = j) = \sum_{j=1}^q C_{ij}\, p_T(y = j), \\
-\textrm{or} \quad \mathbf{C}\, \mathbf{p}_T &= \boldsymbol{\mu}.
+\mu_i &= \sum_{j=1}^q P(\hat{c} = i \mid y = j)\\, p_T(y = j) = \sum_{j=1}^q C_{ij}\\, p_T(y = j), \\
+\textrm{or} \quad \mathbf{C}\\, \mathbf{p}_T &= \boldsymbol{\mu}.
 \end{aligned}
 $$
 
@@ -221,7 +221,7 @@ $$
 
 <a id="eq_label-shift-system" name="eq_label-shift-system"></a>
 
-Whenever $\mathbf{C}$ is invertible (which is guaranteed if the classifier gets more than half of each class right, $C_{jj} > 1/2$; see Exercise [The label shift system](#ex_environment-and-distribution-shift-label-shift-system)), solving the $q \times q$ linear system $\hat{\mathbf{p}}_T = \mathbf{C}^{-1}\boldsymbol{\mu}$ recovers the unknown target class proportions without a single target label. Furthermore, if the source classifier's probabilities approximate the source posterior $p_S(y \mid \mathbf{x})$ (a stronger requirement than the top-class calibration of [Section 3.4](08_chapter_linear-classification-01-softmax-regression.md#sec_classification)), Bayes' rule adapts its predictions to the target domain immediately, without retraining, by adding the log-prior shift $\log(\hat{p}_T(y) / p_S(y))$ to each class's logit.
+Whenever $\mathbf{C}$ is invertible (which is guaranteed if the classifier gets more than half of each class right, $C_{jj} \gt  1/2$; see Exercise [The label shift system](#ex_environment-and-distribution-shift-label-shift-system)), solving the $q \times q$ linear system $\hat{\mathbf{p}}_T = \mathbf{C}^{-1}\boldsymbol{\mu}$ recovers the unknown target class proportions without a single target label. Furthermore, if the source classifier's probabilities approximate the source posterior $p_S(y \mid \mathbf{x})$ (a stronger requirement than the top-class calibration of [Section 3.4](08_chapter_linear-classification-01-softmax-regression.md#sec_classification)), Bayes' rule adapts its predictions to the target domain immediately, without retraining, by adding the log-prior shift $\log(\hat{p}_T(y) / p_S(y))$ to each class's logit.
 
 Let us test confusion-matrix inversion and Bayes logit adjustment on Fashion-MNIST. We first train `d2l.SoftmaxRegression` on the balanced training split and collect its validation logits `O`, labels `y`, and predicted classes `pred = O.argmax(axis=1)`:
 
@@ -241,7 +241,7 @@ O, y = np.concatenate(O), np.concatenate(y)
 pred = O.argmax(axis=1)
 ```
 
-Next, we randomly partition the $10{,}000$ validation examples into a $5{,}000$-image source validation set `src` (used to estimate the column-normalized $10 \times 10$ confusion matrix `C`) and a target pool `pool` from which we draw a skewed target set `tgt` where $50\%$ of all garments are shirts ($400$ shirts and $45$ of each other class), then solve `p_hat = np.linalg.solve(C, mu)` from the unlabeled target prediction frequencies `mu`:
+Next, we randomly partition the $10{,}000$ validation examples into a $5{,}000$-image source validation set `src` (used to estimate the column-normalized $10 \times 10$ confusion matrix `C`) and a target pool `pool` from which we draw a skewed target set `tgt` where $50\\%$ of all garments are shirts ($400$ shirts and $45$ of each other class), then solve `p_hat = np.linalg.solve(C, mu)` from the unlabeled target prediction frequencies `mu`:
 
 <a id="environment-and-distribution-shift-label-shift-on-fashion-mnist-2" name="environment-and-distribution-shift-label-shift-on-fashion-mnist-2"></a>
 
@@ -274,7 +274,7 @@ print(f'target accuracy: {accuracy(O[tgt]):.3f} as trained, '
       f'{accuracy(O[tgt] + log_w):.3f} adapted to the estimated proportions')
 ```
 
-Even though the raw classifier predicts "shirt" on only $\sim 20\%$–$40\%$ of the target images (spilling the rest into look-alike tops), $\mathbf{C}^{-1}\boldsymbol{\mu}$ unscrambles that confusion to recover a shirt proportion near the true $0.50$ (typically within a few hundredths, occasionally off by almost a tenth), and adding $\log(\hat{\mathbf{p}}_T / 0.1)$ to the logits lifts target accuracy by roughly 5 to 15 percentage points with zero target labels and zero gradient steps.
+Even though the raw classifier predicts "shirt" on only $\sim 20\\%$–$40\\%$ of the target images (spilling the rest into look-alike tops), $\mathbf{C}^{-1}\boldsymbol{\mu}$ unscrambles that confusion to recover a shirt proportion near the true $0.50$ (typically within a few hundredths, occasionally off by almost a tenth), and adding $\log(\hat{\mathbf{p}}_T / 0.1)$ to the logits lifts target accuracy by roughly 5 to 15 percentage points with zero target labels and zero gradient steps.
 
 ### Concept Shift and Feedback <a id="concept-shift-and-feedback" name="concept-shift-and-feedback"></a>
 
@@ -293,12 +293,12 @@ Adapting to an unlabeled deployment environment is impossible without a structur
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
 1. **Missing support.** Suppose that $p_S(\mathbf{x}) = 0$ on a region
-   $\mathcal{A}$ of inputs that has probability $\pi > 0$ under the target,
-   and that $p_S(\mathbf{x}) > 0$ everywhere else. Define
+   $\mathcal{A}$ of inputs that has probability $\pi \gt  0$ under the target,
+   and that $p_S(\mathbf{x}) \gt  0$ everywhere else. Define
    $\beta(\mathbf{x}) = p_T(\mathbf{x})/p_S(\mathbf{x})$ outside
    $\mathcal{A}$.
     1. Show that the weighted source risk
-       $\mathbb{E}_{(\mathbf{x}, y) \sim p_S}[\beta(\mathbf{x})\, l(f(\mathbf{x}), y)]$
+       $\mathbb{E}_{(\mathbf{x}, y) \sim p_S}[\beta(\mathbf{x})\\, l(f(\mathbf{x}), y)]$
        equals the target risk with the contribution of $\mathcal{A}$
        removed. Write the missing term as $\pi$ times a conditional
        expectation.
@@ -310,7 +310,7 @@ Adapting to an unlabeled deployment environment is impossible without a structur
 1. <a id="ex_environment-and-distribution-shift-when-reweighting-fails" name="ex_environment-and-distribution-shift-when-reweighting-fails"></a>[code] **When reweighting fails.** The code of
    [Covariate Shift Correction](#subsec_covariate-shift-correction) (`fit_logreg`, `X_src`,
    `X_tgt`, `label`) places the target mean at $(2, 0)$. Sweep the target
-   mean over $(s, 0)$ for $s \in \{0, 0.5, 1, 2, 3, 4, 6\}$, keeping
+   mean over $(s, 0)$ for $s \in \\{0, 0.5, 1, 2, 3, 4, 6\\}$, keeping
    $n = 1000$ and the labeling rule fixed.
     1. For each $s$, report the accuracy of the domain classifier $h$ on
        held-out pooled data, and interpret its growth with $s$ in terms of
@@ -322,7 +322,7 @@ Adapting to an unlabeled deployment environment is impossible without a structur
 
 1. <a id="ex_environment-and-distribution-shift-label-shift-system" name="ex_environment-and-distribution-shift-label-shift-system"></a>**The label shift system.** Let $\mathbf{C}$ be the column-normalized
    confusion matrix of [Eq. 3.6.3](#eq_label-shift-system).
-    1. Show that $\mathbf{C}$ is invertible whenever $C_{jj} > \frac{1}{2}$
+    1. Show that $\mathbf{C}$ is invertible whenever $C_{jj} \gt  \frac{1}{2}$
        for every class $j$. Hint: suppose that $\mathbf{v}^\top \mathbf{C} = \mathbf{0}$
        for some $\mathbf{v} \neq \mathbf{0}$, look at the column $j$ for
        which $|v_j|$ is largest, and use that the column sums to 1.
@@ -352,7 +352,7 @@ Adapting to an unlabeled deployment environment is impossible without a structur
     1. For each $s$, compute the effective sample size of the true weights
        and of the learned weights on the actual source sample. Explain why
        at $s = 2$ the sample value is usually much larger than
-       $1000\, e^{-4} \approx 18$, and what this means for judging the
+       $1000\\, e^{-4} \approx 18$, and what this means for judging the
        reliability of a reweighted fit from the sample alone. Does clipping
        at $c = 5$ repair the shortage?
 
@@ -363,7 +363,7 @@ Adapting to an unlabeled deployment environment is impossible without a structur
    $p_S(y = 1 \mid x) = 1/(1 + \exp(-2x))$. Unlabeled target inputs follow
    the mixture
 
-   $$p_T(x) = 0.8\, \mathcal{N}(x; 1, 1) + 0.2\, \mathcal{N}(x; -1, 1).$$
+   $$p_T(x) = 0.8\\, \mathcal{N}(x; 1, 1) + 0.2\\, \mathcal{N}(x; -1, 1).$$
 
     1. Assume label shift. Give $p_T(y = 1)$ and the threshold on $x$ of
        the Bayes-optimal target classifier.

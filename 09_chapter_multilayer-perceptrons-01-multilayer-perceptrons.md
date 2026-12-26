@@ -6,7 +6,7 @@ Part 1 of 2 of [Multilayer Perceptrons](09_chapter_multilayer-perceptrons.md).
 
 In [Chapter 3](08_chapter_linear-classification.md#chap_classification), softmax regression scored each garment category by taking an affine weighted sum of the input pixels, $o_j = \sum_{i=1}^d x_i w_{ij} + b_j$. That linear form bakes in two severe restrictions:
 
-1. **Monotonicity:** Increasing feature $x_i$ always pushes $o_j$ in the same direction (up if $w_{ij} > 0$, down if $w_{ij} < 0$). Yet many real relationships are non-monotonic: human health risk rises whenever body temperature strays from $37^\circ\textrm{C}$ in *either* direction.
+1. **Monotonicity:** Increasing feature $x_i$ always pushes $o_j$ in the same direction (up if $w_{ij} \gt  0$, down if $w_{ij} \lt  0$). Yet many real relationships are non-monotonic: human health risk rises whenever body temperature strays from $37^\circ\textrm{C}$ in *either* direction.
 2. **No feature interactions:** Increasing $x_i$ by one unit changes $o_j$ by $w_{ij}$ regardless of the values of every other coordinate. In an image, however, a bright pixel at $(13, 17)$ means completely different things depending on whether the neighboring pixels form a collar, a sleeve, or a handbag strap.
 
 [Figure: Health risk against body temperature](#fig_mdl-mlp-temperature-risk) plots the temperature example. The best linear score rises with temperature throughout, so it rates a patient with hypothermia as the safest of all.
@@ -30,7 +30,7 @@ from d2l import torch as d2l
 
 ### Limits of Linear Models: The XOR Problem <a id="limits-of-linear-models-the-xor-problem" name="limits-of-linear-models-the-xor-problem"></a>
 
-The starkest possible demonstration of feature interaction uses just four data points: the corners of the unit square $\{0, 1\}^2$ labeled by their *exclusive-OR* (XOR), where $y = 1$ if and only if *exactly one* coordinate equals $1$:
+The starkest possible demonstration of feature interaction uses just four data points: the corners of the unit square $\\{0, 1\\}^2$ labeled by their *exclusive-OR* (XOR), where $y = 1$ if and only if *exactly one* coordinate equals $1$:
 
 | $x_1$ | $x_2$ | $y$ |
 |:---:|:---:|:---:|
@@ -41,9 +41,9 @@ The starkest possible demonstration of feature interaction uses just four data p
 
 Notice the interaction: flipping $x_1$ from $0$ to $1$ increases $y$ when $x_2 = 0$, but decreases $y$ when $x_2 = 1$.
 
-**Proposition.** For all $w_1, w_2, b \in \mathbb{R}$, the linear decision rule "predict class 1 if $w_1 x_1 + w_2 x_2 + b > 0$" misclassifies at least one of the four XOR points.
+**Proposition.** For all $w_1, w_2, b \in \mathbb{R}$, the linear decision rule "predict class 1 if $w_1 x_1 + w_2 x_2 + b \gt  0$" misclassifies at least one of the four XOR points.
 
-**Proof.** Suppose for contradiction that some $w_1, w_2, b$ classify all four corners correctly. The two class-1 points $(0, 1)$ and $(1, 0)$ require $w_2 + b > 0$ and $w_1 + b > 0$, whose sum gives $w_1 + w_2 + 2b > 0$. Meanwhile, the two class-0 points $(0, 0)$ and $(1, 1)$ require $b \leq 0$ and $w_1 + w_2 + b \leq 0$, whose sum gives $w_1 + w_2 + 2b \leq 0$, an immediate contradiction. $\blacksquare$
+**Proof.** Suppose for contradiction that some $w_1, w_2, b$ classify all four corners correctly. The two class-1 points $(0, 1)$ and $(1, 0)$ require $w_2 + b \gt  0$ and $w_1 + b \gt  0$, whose sum gives $w_1 + w_2 + 2b \gt  0$. Meanwhile, the two class-0 points $(0, 0)$ and $(1, 1)$ require $b \leq 0$ and $w_1 + w_2 + b \leq 0$, whose sum gives $w_1 + w_2 + 2b \leq 0$, an immediate contradiction. $\blacksquare$
 
 Geometrically, both diagonals of the unit square share the midpoint $(1/2, 1/2)$ ([Figure: The four XOR points, labeled by class](#fig_mdl-mlp-xor-diagonals)), where any affine function equals the average of its values at either diagonal's endpoints, so no straight line can ever separate the two diagonals.
 
@@ -90,7 +90,7 @@ prevents this algebraic collapse.
 
 With ReLU activations, a hidden layer of just $h = 2$ units solves XOR cleanly (Goodfellow et al., 2016). Set
 
-$$\mathbf{W}^{(1)} = \begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}, \quad \mathbf{b}^{(1)} = (0, -1), \quad \mathbf{w}^{(2)} = (1, -2), \quad b^{(2)} = 0.$$
+$$\mathbf{W}^{(1)} = \begin{pmatrix} 1 & 1 \\\\ 1 & 1 \end{pmatrix}, \quad \mathbf{b}^{(1)} = (0, -1), \quad \mathbf{w}^{(2)} = (1, -2), \quad b^{(2)} = 0.$$
 
 Both hidden units depend on the coordinate sum $s = x_1 + x_2$: unit 1 computes $h_1 = \mathrm{ReLU}(s) = s$, while unit 2 computes $h_2 = \mathrm{ReLU}(s - 1)$, turning on *only* when $s = 2$ (at $(1, 1)$) so that $o = h_1 - 2h_2$ subtracts $2$ and folds the output back down to $0$:
 
@@ -106,9 +106,9 @@ for x, h, out in zip(X, H, o):
     print(f'x = {x}, h = {h}, o = {out}')
 ```
 
-Look at the geometry in [Figure: Solving XOR with two ReLU hidden units](#fig_mdl-mlp-xor): the hidden layer maps *both* class-1 corners $(0, 1)$ and $(1, 0)$ onto the exact same hidden point $(1, 0)$, allowing the straight line $h_1 - 2h_2 = 1/2$ in hidden space (right) to carve out the non-halfspace diagonal band $1/2 < x_1 + x_2 < 3/2$ in input space (left).
+Look at the geometry in [Figure: Solving XOR with two ReLU hidden units](#fig_mdl-mlp-xor): the hidden layer maps *both* class-1 corners $(0, 1)$ and $(1, 0)$ onto the exact same hidden point $(1, 0)$, allowing the straight line $h_1 - 2h_2 = 1/2$ in hidden space (right) to carve out the non-halfspace diagonal band $1/2 \lt  x_1 + x_2 \lt  3/2$ in input space (left).
 
-![Solving XOR with two ReLU hidden units. Left: in input space $(x_1, x_2)$, the network predicts class 1 inside the diagonal band $1/2 < x_1 + x_2 < 3/2$. Right: in hidden space $(h_1, h_2)$, the two class-1 points collapse onto $(1, 0)$, where a single line $h_1 - 2h_2 = 1/2$ separates the classes.](img/mdl-mlp-xor.svg)
+![Solving XOR with two ReLU hidden units. Left: in input space $(x_1, x_2)$, the network predicts class 1 inside the diagonal band $1/2 \lt  x_1 + x_2 \lt  3/2$. Right: in hidden space $(h_1, h_2)$, the two class-1 points collapse onto $(1, 0)$, where a single line $h_1 - 2h_2 = 1/2$ separates the classes.](img/mdl-mlp-xor.svg)
 
 <a id="fig_mdl-mlp-xor" name="fig_mdl-mlp-xor"></a>
 
@@ -129,9 +129,9 @@ building a compositional hierarchy of representations from raw inputs to class l
 
 #### Universal Approximation <a id="universal-approximation" name="universal-approximation"></a>
 
-How rich is the class of functions computable by a single hidden layer ($K = 2$)? On the real line ($d = 1$), each ReLU hidden unit $a_j\,\mathrm{ReLU}(x - t_j)$ contributes a *hinge* that is flat to the left of its knot $t_j$ and changes slope by $a_j$ to the right ([Figure: Approximating a smooth curve on an interval by a sum of ReLU hinges…](#fig_mdl-mlp-uat-hinges)). Summing $h$ hinges plus a constant produces any continuous piecewise-linear polyline with $h$ interior knots; since any continuous function on a closed bounded interval $[a, b]$ can be approximated uniformly to within any $\epsilon > 0$ by a fine enough polyline, a single wide enough ReLU hidden layer approximates any continuous 1D function to arbitrary precision.
+How rich is the class of functions computable by a single hidden layer ($K = 2$)? On the real line ($d = 1$), each ReLU hidden unit $a_j\\,\mathrm{ReLU}(x - t_j)$ contributes a *hinge* that is flat to the left of its knot $t_j$ and changes slope by $a_j$ to the right ([Figure: Approximating a smooth curve on an interval by a sum of ReLU hinges…](#fig_mdl-mlp-uat-hinges)). Summing $h$ hinges plus a constant produces any continuous piecewise-linear polyline with $h$ interior knots; since any continuous function on a closed bounded interval $[a, b]$ can be approximated uniformly to within any $\epsilon \gt  0$ by a fine enough polyline, a single wide enough ReLU hidden layer approximates any continuous 1D function to arbitrary precision.
 
-![Approximating a smooth curve on an interval by a sum of ReLU hinges $a_j\,\mathrm{ReLU}(x - t_j)$, one hidden unit per slope change.](img/mdl-mlp-uat-hinges.svg)
+![Approximating a smooth curve on an interval by a sum of ReLU hinges $a_j\\,\mathrm{ReLU}(x - t_j)$, one hidden unit per slope change.](img/mdl-mlp-uat-hinges.svg)
 
 <a id="fig_mdl-mlp-uat-hinges" name="fig_mdl-mlp-uat-hinges"></a>
 
@@ -143,7 +143,7 @@ If one hidden layer can already approximate anything, why build *deep* networks?
 
 Depth achieves exponential parameter efficiency by *composing* space-folding maps (Telgarsky, 2016). Consider the 1D tent function on $[0, 1]$ computed by two ReLU units:
 
-$$g(z) = 2\,\mathrm{ReLU}(z) - 4\,\mathrm{ReLU}(z - 1/2),$$
+$$g(z) = 2\\,\mathrm{ReLU}(z) - 4\\,\mathrm{ReLU}(z - 1/2),$$
 
 which rises from $0$ to $1$ on $[0, 1/2]$ and falls back to $0$ on $[1/2, 1]$ ([Figure: Composing the two-ReLU tent function $g$ with itself $m$ times…](#fig_mdl-mlp-depth-folding)). Composing $g$ with itself folds $[0, 1]$ in half at every layer: $g \circ g$ has $4$ linear pieces, $g \circ g \circ g$ has $8$, and the $m$-fold composition $g^{\circ m}$, computed by $m$ hidden layers of $2$ ReLU units ($2m$ total units), produces a sawtooth wave with $2^m$ linear pieces. Representing that same $2^m$-piece sawtooth with a *single* hidden layer requires at least $2^m - 1$ hidden units ($1{,}023$ units in one layer vs. $20$ units across $10$ layers when $m = 10$).
 
@@ -155,7 +155,7 @@ which rises from $0$ to $1$ on $[0, 1/2]$ and falls back to $0$ on $[1/2, 1]$ ([
 
 While almost any non-polynomial $\phi$ suffices for universal approximation, optimization via gradient descent depends critically on the derivative $\phi'(z)$. For hidden unit $j$ with pre-activation $z_j = \sum_i x_i w^{(1)}_{ij} + b^{(1)}_j$ and activation $h_j = \phi(z_j)$, the chain rule scales every incoming weight gradient by the local slope $\phi'(z_j)$:
 
-$$\frac{\partial l}{\partial w^{(1)}_{ij}} = \frac{\partial l}{\partial h_j}\,\phi'(z_j)\,x_i.$$
+$$\frac{\partial l}{\partial w^{(1)}_{ij}} = \frac{\partial l}{\partial h_j}\\,\phi'(z_j)\\,x_i.$$
 
 Wherever $\phi'(z_j) \approx 0$, gradient flow stalls. [Figure: Four activation functions $\phi(z)$ (left) and their derivatives…](#fig_mdl-mlp-activations) compares the four principal activations and their derivatives.
 
@@ -163,8 +163,8 @@ Wherever $\phi'(z_j) \approx 0$, gradient flow stalls. [Figure: Four activation 
 
 <a id="fig_mdl-mlp-activations" name="fig_mdl-mlp-activations"></a>
 
-- **ReLU and Leaky ReLU:** $\mathrm{ReLU}(z) = \max(z, 0)$ has derivative $1$ for $z > 0$ and $0$ for $z < 0$ (conventionally $0$ at $z = 0$). Because its slope is identically $1$ across the entire positive half-line, active ReLU units never attenuate gradients as $z$ grows (Nair & Hinton, 2010; Glorot et al., 2011). If a unit's weights shift so that $z < 0$ on every training input, however, its gradient vanishes permanently (a *dead ReLU*); *leaky ReLU*, $\max(z, \alpha z)$ with $\alpha \approx 0.01$, keeps a small positive slope for $z < 0$ so dead units can recover.
-- **GELU and SiLU (Swish):** The *Gaussian error linear unit* $\mathrm{GELU}(z) = z\,\Phi(z)$ (where $\Phi$ is the standard normal CDF) and its cousin $\mathrm{SiLU}(z) = z\,\sigma(z)$ smooth out ReLU's kink at the origin (passing through $z = 0$ with slope $1/2$ and a gentle negative dip near $z \approx -0.75$) and serve as the default activations in modern Transformers (Hendrycks & Gimpel, 2016).
+- **ReLU and Leaky ReLU:** $\mathrm{ReLU}(z) = \max(z, 0)$ has derivative $1$ for $z \gt  0$ and $0$ for $z \lt  0$ (conventionally $0$ at $z = 0$). Because its slope is identically $1$ across the entire positive half-line, active ReLU units never attenuate gradients as $z$ grows (Nair & Hinton, 2010; Glorot et al., 2011). If a unit's weights shift so that $z \lt  0$ on every training input, however, its gradient vanishes permanently (a *dead ReLU*); *leaky ReLU*, $\max(z, \alpha z)$ with $\alpha \approx 0.01$, keeps a small positive slope for $z \lt  0$ so dead units can recover.
+- **GELU and SiLU (Swish):** The *Gaussian error linear unit* $\mathrm{GELU}(z) = z\\,\Phi(z)$ (where $\Phi$ is the standard normal CDF) and its cousin $\mathrm{SiLU}(z) = z\\,\sigma(z)$ smooth out ReLU's kink at the origin (passing through $z = 0$ with slope $1/2$ and a gentle negative dip near $z \approx -0.75$) and serve as the default activations in modern Transformers (Hendrycks & Gimpel, 2016).
 - **Sigmoid and Tanh:** The logistic sigmoid $\sigma(z) = 1/(1 + e^{-z}) \in (0, 1)$ has derivative $\sigma'(z) = \sigma(z)(1 - \sigma(z)) \leq 1/4$, while the zero-centered hyperbolic tangent $\tanh(z) = (1 - e^{-2z})/(1 + e^{-2z}) = 2\sigma(2z) - 1 \in (-1, 1)$ (Exercise [Sigmoid and tanh](#ex_mlp-sigmoid-tanh)) has derivative $1 - \tanh^2(z) \leq 1$. Both saturate to flat horizontal asymptotes ($\phi'(z) \to 0$) as $|z|$ grows beyond $\sim 3$, and multiplying $\sigma'(z) \leq 1/4$ across $K$ layers shrinks gradients by at least $4^{-K}$ (*vanishing gradients*, analyzed in [Section 4.4](#sec_numerical_stability)). Today, sigmoid and $\tanh$ are used primarily as bounded *gates* and state squashers in recurrent architectures ([Chapter 12](18_chapter_recurrent-modern.md#chap_modern_rnn)).
 
 ### Summary <a id="summary" name="summary"></a>
@@ -328,7 +328,7 @@ Before launching a long training run, passing a tiny 8-image slice through the *
 
 1. **Shapes:** `H` has shape `(8, 256)` and `O` has shape `(8, 10)`.
 2. **Initial loss:** Near-zero weights produce near-zero logits ($\hat{y}_j \approx 1/10$), so the initial cross-entropy loss sits right near $\log 10 \approx 2.303$.
-3. **Active ReLU fraction:** With zero biases and symmetric weights, roughly $50\%$ of hidden pre-activations are positive.
+3. **Active ReLU fraction:** With zero biases and symmetric weights, roughly $50\\%$ of hidden pre-activations are positive.
 
 <a id="mlp-implementation-checks-before-training" name="mlp-implementation-checks-before-training"></a>
 
@@ -421,7 +421,7 @@ print(f'training accuracy of the MLP from scratch: {train_acc:.3f}')
 Notice two instructive patterns in the learning curves:
 
 1. **Slow warmup from `std=0.01`:** On epoch 1, both MLPs actually trail softmax regression. Because both $\mathbf{W}^{(1)}$ and $\mathbf{W}^{(2)}$ start with entries around $0.01$, the hidden activations $\mathbf{H}$ and the backpropagated gradients into $\mathbf{W}^{(1)}$ are suppressed by a factor of $0.01$ until $\mathbf{W}^{(2)}$ grows, a bottleneck we eliminate with He initialization in [Section 4.4](#sec_numerical_stability).
-2. **Cutting a fifth of the classification errors:** By epochs 26–30, softmax regression plateaus around $84\%$ validation accuracy ($16\%$ error rate), whereas both MLPs reach $\sim 87\%$ validation accuracy ($\sim 13\%$ error rate, and $87$–$90\%$ training accuracy), eliminating roughly $20\%$ of softmax regression's mistakes.
+2. **Cutting a fifth of the classification errors:** By epochs 26–30, softmax regression plateaus around $84\\%$ validation accuracy ($16\\%$ error rate), whereas both MLPs reach $\sim 87\\%$ validation accuracy ($\sim 13\\%$ error rate, and $87$–$90\\%$ training accuracy), eliminating roughly $20\\%$ of softmax regression's mistakes.
 
 Which mistakes are left? In [Section 3.2](08_chapter_linear-classification-01-softmax-regression.md#sec_fashion_mnist) we saw that the four upper-body tops (T-shirt, pullover, coat, and shirt) look alike, so they are the natural suspects. For each of the two models we just trained, we count the validation errors and how many of them mistake one top for another:
 
@@ -470,8 +470,8 @@ These images do not look like whole-garment templates. Each high-norm hidden uni
 
 | Model | Parameters | Multiply-adds / image | Validation accuracy (epochs 26–30) |
 |:--|--:|--:|--:|
-| Softmax regression | $7{,}850$ | $7{,}840$ | $\sim 84\%$ |
-| MLP ($h = 256$ ReLU units) | $203{,}530$ | $203{,}264$ | $\sim 87\%$ |
+| Softmax regression | $7{,}850$ | $7{,}840$ | $\sim 84\\%$ |
+| MLP ($h = 256$ ReLU units) | $203{,}530$ | $203{,}264$ | $\sim 87\\%$ |
 
 Even though our MLP performs 26 times as many multiply-adds per image as softmax regression, let us compare their wall-clock times per epoch:
 
@@ -486,7 +486,7 @@ On modern hardware (especially a GPU), both models take almost the same wall-clo
 
 ### Summary <a id="summary-2" name="summary-2"></a>
 
-Before launching training, a single forward pass on a small batch verifies intermediate and output tensor shapes, confirms that the initial cross-entropy loss sits near $\log q \approx 2.30$, and checks that roughly half of the ReLU hidden units activate. On Fashion-MNIST, inserting one 256-unit ReLU hidden layer lifts validation accuracy from $\sim 84\%$ to $\sim 87\%$, cutting the error rate by nearly a fifth at almost identical per-epoch GPU wall-clock time. Rather than forming blurred whole-garment templates, the hidden units learn contrast patterns that weigh neighboring regions with opposite signs and combine across the output layer.
+Before launching training, a single forward pass on a small batch verifies intermediate and output tensor shapes, confirms that the initial cross-entropy loss sits near $\log q \approx 2.30$, and checks that roughly half of the ReLU hidden units activate. On Fashion-MNIST, inserting one 256-unit ReLU hidden layer lifts validation accuracy from $\sim 84\\%$ to $\sim 87\\%$, cutting the error rate by nearly a fifth at almost identical per-epoch GPU wall-clock time. Rather than forming blurred whole-garment templates, the hidden units learn contrast patterns that weigh neighboring regions with opposite signs and combine across the output layer.
 
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
@@ -511,7 +511,7 @@ Before launching training, a single forward pass on a small batch verifies inter
    $b^{(1)} \in \mathbb{R}$. Each input $\mathbf{x} \in \mathbb{R}^{1 \times 784}$
    is then reduced to the scalar
    $t = \mathrm{ReLU}(\mathbf{x}\mathbf{w}^{(1)} + b^{(1)}) \geq 0$,
-   and the logits are $\mathbf{o} = t\, \mathbf{w}^{(2)} + \mathbf{b}^{(2)}$
+   and the logits are $\mathbf{o} = t\\, \mathbf{w}^{(2)} + \mathbf{b}^{(2)}$
    with $\mathbf{w}^{(2)} \in \mathbb{R}^{1 \times 10}$ and
    $\mathbf{b}^{(2)} \in \mathbb{R}^{10}$.
     1. Show that each class is predicted on at most one interval of $t$, and
@@ -520,17 +520,17 @@ Before launching training, a single forward pass on a small batch verifies inter
        that the model assigns to the classes, and state what they imply for
        separating the ten Fashion-MNIST classes.
     1. Suppose that after some update
-       $\mathbf{x}\mathbf{w}^{(1)} + b^{(1)} < 0$ for every training
+       $\mathbf{x}\mathbf{w}^{(1)} + b^{(1)} \lt  0$ for every training
        example. Which parameters receive nonzero gradients from then on, and
        what does the network predict? Why does the same event do little
        harm when it hits one of the 256 hidden units of this section?
     1. Train the model five times, and report for each run the validation
-       accuracy and the fraction of validation examples on which $t > 0$,
+       accuracy and the fraction of validation examples on which $t \gt  0$,
        which `model.hidden` gives you. Compare any run in which this
        fraction is zero with your answer to (b).
 1. <a id="ex_mlp-implementation-width" name="ex_mlp-implementation-width"></a>[code] **Width.** Train `MLP` as in this section, for 30 epochs at
    learning rate 0.1, with hidden widths
-   $h \in \{16, 64, 256, 1024, 4096\}$, and record the final validation
+   $h \in \\{16, 64, 256, 1024, 4096\\}$, and record the final validation
    accuracy and the time per epoch.
     1. Plot both against $h$ on a logarithmic axis. Beyond which width does
        the accuracy stop improving by more than its variation from epoch to
@@ -541,7 +541,7 @@ Before launching training, a single forward pass on a small batch verifies inter
        with $h$. From which width on does the arithmetic dominate on your
        hardware?
     1. Repeat the training at widths 64 and 1024 with learning rates
-       $\{0.03, 0.1, 0.3\}$. Does the best learning rate depend on the
+       $\\{0.03, 0.1, 0.3\\}$. Does the best learning rate depend on the
        width?
 
 [Discussions](https://d2l.discourse.group/t/93)
@@ -571,12 +571,12 @@ from d2l import torch as d2l
 
 #### A Small Graph <a id="a-small-graph" name="a-small-graph"></a>
 
-To review reverse-mode differentiation in its barest form, consider the three-scalar expression $e = (a + b)\,c$ at $a = 2, b = 1, c = -3$ ([Figure: Computational graph of $e = (a + b)\,c$ at $a = 2, b = 1, c = -3$…](#fig_mdl-mlp-backprop-small)). The *forward pass* (left to right) computes $u = a + b = 3$ and $e = u\,c = -9$. The *backward pass* (right to left) seeds $\partial e / \partial e = 1$ and applies one local derivative per node:
+To review reverse-mode differentiation in its barest form, consider the three-scalar expression $e = (a + b)\\,c$ at $a = 2, b = 1, c = -3$ ([Figure: Computational graph of $e = (a + b)\\,c$ at $a = 2, b = 1, c = -3$…](#fig_mdl-mlp-backprop-small)). The *forward pass* (left to right) computes $u = a + b = 3$ and $e = u\\,c = -9$. The *backward pass* (right to left) seeds $\partial e / \partial e = 1$ and applies one local derivative per node:
 
-- At the multiplication node $e = u\,c$: $\partial e / \partial u = c = -3$ and $\partial e / \partial c = u = 3$.
+- At the multiplication node $e = u\\,c$: $\partial e / \partial u = c = -3$ and $\partial e / \partial c = u = 3$.
 - At the addition node $u = a + b$: $\partial u / \partial a = \partial u / \partial b = 1$, so $\partial e / \partial a = \partial e / \partial b = -3$.
 
-![Computational graph of $e = (a + b)\,c$ at $a = 2, b = 1, c = -3$, showing forward values (black) and reverse-mode derivatives $\partial e / \partial (\cdot)$ (red).](img/mdl-mlp-backprop-small.svg)
+![Computational graph of $e = (a + b)\\,c$ at $a = 2, b = 1, c = -3$, showing forward values (black) and reverse-mode derivatives $\partial e / \partial (\cdot)$ (red).](img/mdl-mlp-backprop-small.svg)
 
 <a id="fig_mdl-mlp-backprop-small" name="fig_mdl-mlp-backprop-small"></a>
 
@@ -584,7 +584,7 @@ Notice two universal rules already visible here: (i) an addition node copies its
 
 #### The Graph of an MLP <a id="the-graph-of-an-mlp" name="the-graph-of-an-mlp"></a>
 
-Now consider our one-hidden-layer MLP ([Figure: Computational graph of the forward pass of a one-hidden-layer MLP…](#fig_forward)) on a minibatch $\mathbf{X} \in \mathbb{R}^{n \times d}$ with parameters $\mathbf{W}^{(1)} \in \mathbb{R}^{d \times h}$, $\mathbf{b}^{(1)} \in \mathbb{R}^h$, $\mathbf{W}^{(2)} \in \mathbb{R}^{h \times q}$, $\mathbf{b}^{(2)} \in \mathbb{R}^q$, and $\ell_2$ weight-decay penalty $s = \frac{\lambda}{2}(\|\mathbf{W}^{(1)}\|_{\textrm{F}}^2 + \|\mathbf{W}^{(2)}\|_{\textrm{F}}^2)$:
+Now consider our one-hidden-layer MLP ([Figure: Computational graph of the forward pass of a one-hidden-layer MLP…](#fig_forward)) on a minibatch $\mathbf{X} \in \mathbb{R}^{n \times d}$ with parameters $\mathbf{W}^{(1)} \in \mathbb{R}^{d \times h}$, $\mathbf{b}^{(1)} \in \mathbb{R}^h$, $\mathbf{W}^{(2)} \in \mathbb{R}^{h \times q}$, $\mathbf{b}^{(2)} \in \mathbb{R}^q$, and $\ell_2$ weight-decay penalty $s = \frac{\lambda}{2}(\\|\mathbf{W}^{(1)}\\|_{\textrm{F}}^2 + \\|\mathbf{W}^{(2)}\\|_{\textrm{F}}^2)$:
 
 $$
 \begin{aligned}
@@ -599,7 +599,7 @@ $$
 
 <a id="eq_backprop-forward" name="eq_backprop-forward"></a>
 
-where $L$ is the mean cross-entropy loss over the minibatch and $\|\mathbf{W}\|_{\textrm{F}}^2 = \sum_{r,j} w_{rj}^2$ is the squared Frobenius norm.
+where $L$ is the mean cross-entropy loss over the minibatch and $\\|\mathbf{W}\\|_{\textrm{F}}^2 = \sum_{r,j} w_{rj}^2$ is the squared Frobenius norm.
 
 ![Computational graph of the forward pass of a one-hidden-layer MLP with weight decay ($d = 784, h = 256, q = 10$). Parameter nodes are shaded; each weight matrix feeds both its affine layer and the regularization penalty $s$.](img/mdl-mlp-forward-graph.svg)
 
@@ -614,7 +614,7 @@ For any matrix $\mathbf{A}$, we write $\partial J / \partial \mathbf{A}$ for the
 1. **Matrix multiplication ($\mathbf{A} = \mathbf{X}\mathbf{W}$ with $\mathbf{X} \in \mathbb{R}^{n \times d}, \mathbf{W} \in \mathbb{R}^{d \times h}$):** Given upstream gradient $\mathbf{G} = \partial J / \partial \mathbf{A} \in \mathbb{R}^{n \times h}$, since $a_{ij} = \sum_r x_{ir} w_{rj}$, the chain rule yields $\partial J / \partial w_{rj} = \sum_i x_{ir} g_{ij}$ and $\partial J / \partial x_{ir} = \sum_j g_{ij} w_{rj}$, or in matrix form:
    $$
    \frac{\partial J}{\partial \mathbf{W}} = \mathbf{X}^\top \mathbf{G}, \qquad
-   \frac{\partial J}{\partial \mathbf{X}} = \mathbf{G}\,\mathbf{W}^\top.
+   \frac{\partial J}{\partial \mathbf{X}} = \mathbf{G}\\,\mathbf{W}^\top.
    $$
 
    <p align="right">(4.3.2)</p>
@@ -628,14 +628,14 @@ For any matrix $\mathbf{A}$, we write $\partial J / \partial \mathbf{A}$ for the
 
 #### The Backward Pass <a id="the-backward-pass" name="the-backward-pass"></a>
 
-Starting from $\partial J / \partial \mathbf{O} = \frac{1}{n}(\hat{\mathbf{Y}} - \mathbf{Y})$ ([The Gradient](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax_and_derivatives), where $\hat{\mathbf{Y}} = \mathrm{softmax}(\mathbf{O})$ and $\mathbf{Y} \in \{0, 1\}^{n \times q}$ is the one-hot label matrix) and $\partial s / \partial \mathbf{W}^{(k)} = \lambda \mathbf{W}^{(k)}$, applying our three rules in reverse topological order from output to input gives the complete MLP backward pass:
+Starting from $\partial J / \partial \mathbf{O} = \frac{1}{n}(\hat{\mathbf{Y}} - \mathbf{Y})$ ([The Gradient](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax_and_derivatives), where $\hat{\mathbf{Y}} = \mathrm{softmax}(\mathbf{O})$ and $\mathbf{Y} \in \\{0, 1\\}^{n \times q}$ is the one-hot label matrix) and $\partial s / \partial \mathbf{W}^{(k)} = \lambda \mathbf{W}^{(k)}$, applying our three rules in reverse topological order from output to input gives the complete MLP backward pass:
 
 $$
 \begin{aligned}
 \frac{\partial J}{\partial \mathbf{O}} &= \frac{1}{n}\bigl(\hat{\mathbf{Y}} - \mathbf{Y}\bigr), \\
 \frac{\partial J}{\partial \mathbf{W}^{(2)}} &= \mathbf{H}^\top \frac{\partial J}{\partial \mathbf{O}} + \lambda \mathbf{W}^{(2)}, \qquad
 \frac{\partial J}{\partial \mathbf{b}^{(2)}} = \Bigl(\frac{\partial J}{\partial \mathbf{O}}\Bigr)^\top \mathbf{1}, \\
-\frac{\partial J}{\partial \mathbf{H}} &= \frac{\partial J}{\partial \mathbf{O}}\, \mathbf{W}^{(2)\top}, \\
+\frac{\partial J}{\partial \mathbf{H}} &= \frac{\partial J}{\partial \mathbf{O}}\\, \mathbf{W}^{(2)\top}, \\
 \frac{\partial J}{\partial \mathbf{Z}} &= \frac{\partial J}{\partial \mathbf{H}} \odot \phi'(\mathbf{Z}), \\
 \frac{\partial J}{\partial \mathbf{W}^{(1)}} &= \mathbf{X}^\top \frac{\partial J}{\partial \mathbf{Z}} + \lambda \mathbf{W}^{(1)}, \qquad
 \frac{\partial J}{\partial \mathbf{b}^{(1)}} = \Bigl(\frac{\partial J}{\partial \mathbf{Z}}\Bigr)^\top \mathbf{1}.
@@ -650,7 +650,7 @@ For a general $K$-layer MLP ($\mathbf{Z}^{(k)} = \mathbf{H}^{(k-1)}\mathbf{W}^{(
 
 $$
 \begin{aligned}
-\frac{\partial J}{\partial \mathbf{Z}^{(k)}} &= \Bigl(\frac{\partial J}{\partial \mathbf{Z}^{(k+1)}}\, \mathbf{W}^{(k+1)\top}\Bigr) \odot \phi'\bigl(\mathbf{Z}^{(k)}\bigr), \\
+\frac{\partial J}{\partial \mathbf{Z}^{(k)}} &= \Bigl(\frac{\partial J}{\partial \mathbf{Z}^{(k+1)}}\\, \mathbf{W}^{(k+1)\top}\Bigr) \odot \phi'\bigl(\mathbf{Z}^{(k)}\bigr), \\
 \frac{\partial J}{\partial \mathbf{W}^{(k)}} &= \mathbf{H}^{(k-1)\top} \frac{\partial J}{\partial \mathbf{Z}^{(k)}} + \lambda \mathbf{W}^{(k)}.
 \end{aligned}
 $$
@@ -661,8 +661,8 @@ Let us trace [Eq. 4.3.3](#eq_backprop-mlp) by hand on a tiny network ($n = 1, d 
 
 $$
 \mathbf{X} = \begin{bmatrix} 1 & 2 \end{bmatrix},\quad
-\mathbf{W}^{(1)} = \begin{bmatrix} \phantom{-}1 & 0 \\ -1 & 1 \end{bmatrix},\quad
-\mathbf{W}^{(2)} = \begin{bmatrix} \phantom{-}2 \\ -1 \end{bmatrix},\quad
+\mathbf{W}^{(1)} = \begin{bmatrix} \hspace{0.5em}1 & 0 \\\\ -1 & 1 \end{bmatrix},\quad
+\mathbf{W}^{(2)} = \begin{bmatrix} \hspace{0.5em}2 \\\\ -1 \end{bmatrix},\quad
 y = 0.
 $$
 
@@ -674,16 +674,16 @@ In the forward pass ([Figure: Forward values (black) and backward gradients (red
 
 $$
 \begin{aligned}
-\frac{\partial L}{\partial \mathbf{W}^{(2)}} &= \mathbf{H}^\top \frac{\partial L}{\partial o} = \begin{bmatrix} 0 \\ 2 \end{bmatrix}(-2) = \begin{bmatrix} \phantom{-}0 \\ -4 \end{bmatrix}, \\
-\frac{\partial L}{\partial \mathbf{H}} &= \frac{\partial L}{\partial o}\,\mathbf{W}^{(2)\top} = \begin{bmatrix} -4 & 2 \end{bmatrix}, \\
+\frac{\partial L}{\partial \mathbf{W}^{(2)}} &= \mathbf{H}^\top \frac{\partial L}{\partial o} = \begin{bmatrix} 0 \\\\ 2 \end{bmatrix}(-2) = \begin{bmatrix} \hspace{0.5em}0 \\\\ -4 \end{bmatrix}, \\
+\frac{\partial L}{\partial \mathbf{H}} &= \frac{\partial L}{\partial o}\\,\mathbf{W}^{(2)\top} = \begin{bmatrix} -4 & 2 \end{bmatrix}, \\
 \frac{\partial L}{\partial \mathbf{Z}} &= \begin{bmatrix} -4 & 2 \end{bmatrix} \odot \begin{bmatrix} 0 & 1 \end{bmatrix} = \begin{bmatrix} 0 & 2 \end{bmatrix}, \\
-\frac{\partial L}{\partial \mathbf{W}^{(1)}} &= \mathbf{X}^\top \frac{\partial L}{\partial \mathbf{Z}} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}\begin{bmatrix} 0 & 2 \end{bmatrix} = \begin{bmatrix} 0 & 2 \\ 0 & 4 \end{bmatrix}.
+\frac{\partial L}{\partial \mathbf{W}^{(1)}} &= \mathbf{X}^\top \frac{\partial L}{\partial \mathbf{Z}} = \begin{bmatrix} 1 \\\\ 2 \end{bmatrix}\begin{bmatrix} 0 & 2 \end{bmatrix} = \begin{bmatrix} 0 & 2 \\\\ 0 & 4 \end{bmatrix}.
 \end{aligned}
 $$
 
-Notice that the entire first column of $\partial L / \partial \mathbf{W}^{(1)}$ is zero: because $z_1 = -1 < 0$, $\phi'(z_1) = 0$ blocks the upstream gradient $\partial L / \partial h_1 = -4$ from reaching any weight feeding unit 1.
+Notice that the entire first column of $\partial L / \partial \mathbf{W}^{(1)}$ is zero: because $z_1 = -1 \lt  0$, $\phi'(z_1) = 0$ blocks the upstream gradient $\partial L / \partial h_1 = -4$ from reaching any weight feeding unit 1.
 
-![Forward values (black) and backward gradients (red) for the worked example Eq. 4.3.4. Because $z_1 = -1 < 0$, the ReLU gate zeroes out $\partial L / \partial z_1$ and the first column of $\partial L / \partial \mathbf{W}^{(1)}$.](img/mdl-mlp-backprop-graph.svg)
+![Forward values (black) and backward gradients (red) for the worked example Eq. 4.3.4. Because $z_1 = -1 \lt  0$, the ReLU gate zeroes out $\partial L / \partial z_1$ and the first column of $\partial L / \partial \mathbf{W}^{(1)}$.](img/mdl-mlp-backprop-graph.svg)
 
 <a id="fig_mdl-mlp-backprop-graph" name="fig_mdl-mlp-backprop-graph"></a>
 
@@ -741,7 +741,7 @@ Every parameter gradient matches automatic differentiation to within $10^{-15}$ 
 
 #### Stored Activations vs. Parameter Memory <a id="stored-activations-vs-parameter-memory" name="stored-activations-vs-parameter-memory"></a>
 
-Looking at [Eq. 4.3.3](#eq_backprop-mlp), computing $\partial J / \partial \mathbf{W}^{(2)}$ and $\partial J / \partial \mathbf{W}^{(1)}$ during the backward pass requires the forward pass to retain $\mathbf{X}$, $\mathbf{H}$ (which for ReLU also encodes the mask $\mathbf{Z} > 0$), and $\hat{\mathbf{Y}}$. On our Fashion-MNIST MLP ($d = 784, h = 256, q = 10$) with minibatch size $n = 256$, these cached tensors hold
+Looking at [Eq. 4.3.3](#eq_backprop-mlp), computing $\partial J / \partial \mathbf{W}^{(2)}$ and $\partial J / \partial \mathbf{W}^{(1)}$ during the backward pass requires the forward pass to retain $\mathbf{X}$, $\mathbf{H}$ (which for ReLU also encodes the mask $\mathbf{Z} \gt  0$), and $\hat{\mathbf{Y}}$. On our Fashion-MNIST MLP ($d = 784, h = 256, q = 10$) with minibatch size $n = 256$, these cached tensors hold
 
 $$256 \times 784 + 256 \times 256 + 256 \times 10 = 268{,}800\textrm{ floats} \approx 1.1\textrm{ MB},$$
 
@@ -828,7 +828,7 @@ Backpropagation through a multilayer perceptron reduces to three local matrix ru
        letting each node pass its gradient to its parents. Make sure that
        gradients *accumulate* (`+=`, not `=`) when a value is used more than
        once.
-    1. Recompute the graph of [Figure: Computational graph of $e = (a + b)\,c$ at $a = 2, b = 1, c = -3$…](#fig_mdl-mlp-backprop-small) and the
+    1. Recompute the graph of [Figure: Computational graph of $e = (a + b)\\,c$ at $a = 2, b = 1, c = -3$…](#fig_mdl-mlp-backprop-small) and the
        worked example [Eq. 4.3.4](#eq_backprop-example) with your engine (unroll
        the matrix products into scalars), and compare the gradients with
        those derived in this section.
@@ -851,7 +851,7 @@ Backpropagation through a multilayer perceptron reduces to three local matrix ru
 
 ## Numerical Stability and Initialization <a id="sec_numerical_stability" name="sec_numerical_stability"></a>
 
-In [Section 4.2](#sec_mlp-implementation), initializing our one-hidden-layer MLP with $\mathcal{N}(0, 0.01^2)$ weights caused a sluggish first epoch, yet the network recovered and reached $87\%$ accuracy. What happens if we stack *ten* hidden layers of width $256$ with that same $\mathcal{N}(0, 0.01^2)$ initialization? Ten epochs later, the loss has not budged from $\log 10 \approx 2.30$ and accuracy sits at $10\%$ random guessing. Conversely, if we initialize the weights with $\mathcal{N}(0, 1)$, activations and gradients come out astronomically large, and a single SGD update throws the weights so far that the next forward pass overflows to `inf` and `NaN`.
+In [Section 4.2](#sec_mlp-implementation), initializing our one-hidden-layer MLP with $\mathcal{N}(0, 0.01^2)$ weights caused a sluggish first epoch, yet the network recovered and reached $87\\%$ accuracy. What happens if we stack *ten* hidden layers of width $256$ with that same $\mathcal{N}(0, 0.01^2)$ initialization? Ten epochs later, the loss has not budged from $\log 10 \approx 2.30$ and accuracy sits at $10\\%$ random guessing. Conversely, if we initialize the weights with $\mathcal{N}(0, 1)$, activations and gradients come out astronomically large, and a single SGD update throws the weights so far that the next forward pass overflows to `inf` and `NaN`.
 
 As we saw in [Section 4.3](#sec_backprop), forward activations and backward gradients pass through a product of $K$ weight and slope matrices across a $K$-layer network. Unless each layer preserves the signal variance, keeping its multiplicative factor near $1$, signals either *vanish* exponentially to zero or *explode* exponentially to infinity. In this section, we quantify per-layer variance propagation, derive *Xavier* and *He* initialization, verify them on a 10-layer MLP on Fashion-MNIST, and prove why initial weights must be *random* to break permutation symmetry among hidden units.
 
@@ -873,7 +873,7 @@ from d2l import torch as d2l
 In a $K$-layer MLP with hidden layers $\mathbf{Z}^{(k)} = \mathbf{H}^{(k-1)}\mathbf{W}^{(k)} + \mathbf{b}^{(k)}$ and $\mathbf{H}^{(k)} = \phi(\mathbf{Z}^{(k)})$ of width $h$, the backward recurrence from [Section 4.3](#sec_backprop) propagates activation gradients one layer down via
 
 $$
-\frac{\partial L}{\partial \mathbf{H}^{(k-1)}} = \Bigl(\frac{\partial L}{\partial \mathbf{H}^{(k)}} \odot \phi'\bigl(\mathbf{Z}^{(k)}\bigr)\Bigr)\, \mathbf{W}^{(k)\top}.
+\frac{\partial L}{\partial \mathbf{H}^{(k-1)}} = \Bigl(\frac{\partial L}{\partial \mathbf{H}^{(k)}} \odot \phi'\bigl(\mathbf{Z}^{(k)}\bigr)\Bigr)\\, \mathbf{W}^{(k)\top}.
 $$
 
 <p align="right">(4.4.1)</p>
@@ -884,10 +884,10 @@ Unrolling [Eq. 4.4.1](#eq_grad-step) from the top hidden layer $K - 1$ down to l
 
 $$
 \begin{aligned}
-\frac{\partial L}{\partial \mathbf{H}^{(k)}} &= \frac{\partial L}{\partial \mathbf{H}^{(K-1)}}\;
-\underbrace{\odot\, \phi'\bigl(\mathbf{Z}^{(K-1)}\bigr)\, \mathbf{W}^{(K-1)\top}}_{\textrm{layer } K-1} \\
-&\quad \cdots\;
-\underbrace{\odot\, \phi'\bigl(\mathbf{Z}^{(k+1)}\bigr)\, \mathbf{W}^{(k+1)\top}}_{\textrm{layer } k+1}.
+\frac{\partial L}{\partial \mathbf{H}^{(k)}} &= \frac{\partial L}{\partial \mathbf{H}^{(K-1)}}\\;
+\underbrace{\odot\\, \phi'\bigl(\mathbf{Z}^{(K-1)}\bigr)\\, \mathbf{W}^{(K-1)\top}}_{\textrm{layer } K-1} \\
+&\quad \cdots\\;
+\underbrace{\odot\\, \phi'\bigl(\mathbf{Z}^{(k+1)}\bigr)\\, \mathbf{W}^{(k+1)\top}}_{\textrm{layer } k+1}.
 \end{aligned}
 $$
 
@@ -895,12 +895,12 @@ $$
 
 <a id="eq_grad-product" name="eq_grad-product"></a>
 
-For a single example with upstream gradient row $\mathbf{g}'$ and downstream gradient row $\mathbf{g}$ across a layer of width $h$ whose weights $w_{ij}$ are drawn i.i.d. with mean $0$ and variance $\tau^2$, each coordinate $g_i = \sum_{j=1}^h w_{ij}\,\phi'(z_j)\,g'_j$ has expected square (treating weights, slopes, and upstream gradients as approximately independent at initialization)
+For a single example with upstream gradient row $\mathbf{g}'$ and downstream gradient row $\mathbf{g}$ across a layer of width $h$ whose weights $w_{ij}$ are drawn i.i.d. with mean $0$ and variance $\tau^2$, each coordinate $g_i = \sum_{j=1}^h w_{ij}\\,\phi'(z_j)\\,g'_j$ has expected square (treating weights, slopes, and upstream gradients as approximately independent at initialization)
 
 $$
 \begin{aligned}
-\mathbb{E}[g_i^2] &= \sum_{j=1}^h \mathbb{E}[w_{ij}^2]\,\mathbb{E}[\phi'(z_j)^2]\,\mathbb{E}[(g'_j)^2] \\
-&= \underbrace{h\, \tau^2\, \mathbb{E}\bigl[\phi'(z)^2\bigr]}_{\textrm{per-layer factor}}\, \mathbb{E}[(g'_j)^2].
+\mathbb{E}[g_i^2] &= \sum_{j=1}^h \mathbb{E}[w_{ij}^2]\\,\mathbb{E}[\phi'(z_j)^2]\\,\mathbb{E}[(g'_j)^2] \\
+&= \underbrace{h\\, \tau^2\\, \mathbb{E}\bigl[\phi'(z)^2\bigr]}_{\textrm{per-layer factor}}\\, \mathbb{E}[(g'_j)^2].
 \end{aligned}
 $$
 
@@ -908,7 +908,7 @@ $$
 
 <a id="eq_grad-factor" name="eq_grad-factor"></a>
 
-Across $t$ layers, the gradient's mean square is multiplied by $\big(h\,\tau^2\,\mathbb{E}[\phi'(z)^2]\big)^t$. For symmetric pre-activations and ReLU, $\phi'(z) \in \{0, 1\}$ is $1$ half the time, so $\mathbb{E}[\phi'(z)^2] = 1/2$ and the per-layer multiplier is $\frac{1}{2}h\tau^2$. At width $h = 256$:
+Across $t$ layers, the gradient's mean square is multiplied by $\big(h\\,\tau^2\\,\mathbb{E}[\phi'(z)^2]\big)^t$. For symmetric pre-activations and ReLU, $\phi'(z) \in \\{0, 1\\}$ is $1$ half the time, so $\mathbb{E}[\phi'(z)^2] = 1/2$ and the per-layer multiplier is $\frac{1}{2}h\tau^2$. At width $h = 256$:
 
 - With $\tau = 0.01$: the multiplier is $256 \times 10^{-4} / 2 = 0.0128$, which after $9$ hops shrinks the gradient mean square by $0.0128^9 \approx 10^{-17}$ (**vanishing gradients**).
 - With $\tau = 1$: the multiplier is $256 \times 1 / 2 = 128$, which after $9$ hops inflates the gradient mean square by $128^9 \approx 10^{19}$ (**exploding gradients**).
@@ -962,19 +962,19 @@ On a logarithmic vertical axis, all three curves are straight lines whose slopes
 
 How do we choose the initial weight variance $\tau^2$ so that every layer's multiplier equals $1$? Consider a linear layer $o_j = \sum_{i=1}^{n_{\textrm{in}}} x_i w_{ij}$ with $n_{\textrm{in}}$ inputs (the layer's *fan-in*) and $n_{\textrm{out}}$ outputs (its *fan-out*), where weights $w_{ij}$ are i.i.d. with mean $0$ and variance $\tau^2$ and inputs $x_i$ are uncorrelated with mean $0$ and variance $\gamma^2$. In the forward pass, $\mathbb{E}[o_j] = 0$ and
 
-$$\mathrm{Var}[o_j] = \mathbb{E}[o_j^2] = \sum_{i=1}^{n_{\textrm{in}}} \mathbb{E}[x_i^2]\,\mathbb{E}[w_{ij}^2] = n_{\textrm{in}}\, \tau^2 \gamma^2.$$
+$$\mathrm{Var}[o_j] = \mathbb{E}[o_j^2] = \sum_{i=1}^{n_{\textrm{in}}} \mathbb{E}[x_i^2]\\,\mathbb{E}[w_{ij}^2] = n_{\textrm{in}}\\, \tau^2 \gamma^2.$$
 
 Preserving forward variance across the layer requires $n_{\textrm{in}}\tau^2 = 1$. By [Eq. 4.4.3](#eq_grad-factor) with unit slope, preserving backward gradient variance requires $n_{\textrm{out}}\tau^2 = 1$. When $n_{\textrm{in}} \neq n_{\textrm{out}}$, *Xavier initialization* (or *Glorot initialization*, (Glorot & Bengio, 2010)) averages the two fan counts:
 
-$$\frac{1}{2}(n_{\textrm{in}} + n_{\textrm{out}})\,\tau^2 = 1 \quad \Longleftrightarrow \quad \tau^2 = \frac{2}{n_{\textrm{in}} + n_{\textrm{out}}},$$
+$$\frac{1}{2}(n_{\textrm{in}} + n_{\textrm{out}})\\,\tau^2 = 1 \quad \Longleftrightarrow \quad \tau^2 = \frac{2}{n_{\textrm{in}} + n_{\textrm{out}}},$$
 
-drawing weights either from $\mathcal{N}\!\left(0, \frac{2}{n_{\textrm{in}} + n_{\textrm{out}}}\right)$ or from the variance-matched uniform interval $U\!\left(-\sqrt{\frac{6}{n_{\textrm{in}} + n_{\textrm{out}}}},\, \sqrt{\frac{6}{n_{\textrm{in}} + n_{\textrm{out}}}}\right)$. Xavier initialization is the standard choice for linear and zero-centered unit-slope activations such as $\tanh$.
+drawing weights either from $\mathcal{N}\\!\left(0, \frac{2}{n_{\textrm{in}} + n_{\textrm{out}}}\right)$ or from the variance-matched uniform interval $U\\!\left(-\sqrt{\frac{6}{n_{\textrm{in}} + n_{\textrm{out}}}},\\, \sqrt{\frac{6}{n_{\textrm{in}} + n_{\textrm{out}}}}\right)$. Xavier initialization is the standard choice for linear and zero-centered unit-slope activations such as $\tanh$.
 
 #### He Initialization <a id="subsec_he_init" name="subsec_he_init"></a>
 
-For ReLU layers, zeroing out the negative half of a symmetric zero-mean pre-activation $z$ cuts its mean square in half: $\mathbb{E}[\mathrm{ReLU}(z)^2] = \frac{1}{2}\mathbb{E}[z^2]$. Because $\mathbb{E}[o_j^2] = n_{\textrm{in}}\tau^2\,\mathbb{E}[x_i^2]$ holds for zero-mean independent weights even when the inputs $x_i = \mathrm{ReLU}(z_i)$ have positive mean, the activation mean square $v^{(k)} = \mathbb{E}[(h_i^{(k)})^2]$ evolves across a ReLU layer as
+For ReLU layers, zeroing out the negative half of a symmetric zero-mean pre-activation $z$ cuts its mean square in half: $\mathbb{E}[\mathrm{ReLU}(z)^2] = \frac{1}{2}\mathbb{E}[z^2]$. Because $\mathbb{E}[o_j^2] = n_{\textrm{in}}\tau^2\\,\mathbb{E}[x_i^2]$ holds for zero-mean independent weights even when the inputs $x_i = \mathrm{ReLU}(z_i)$ have positive mean, the activation mean square $v^{(k)} = \mathbb{E}[(h_i^{(k)})^2]$ evolves across a ReLU layer as
 
-$$v^{(k)} = \frac{1}{2}\, n_{\textrm{in}}\, \tau^2\, v^{(k-1)}.$$
+$$v^{(k)} = \frac{1}{2}\\, n_{\textrm{in}}\\, \tau^2\\, v^{(k-1)}.$$
 
 Keeping $v^{(k)} = v^{(k-1)}$ constant across depth therefore requires doubling the variance:
 
@@ -1044,8 +1044,8 @@ d2l.plot(list(range(1, 11)), list(losses.values()), 'epoch', 'training loss',
 
 Look at how closely the 10-epoch training curves follow our variance analysis:
 
-- Under $\mathcal{N}(0, 0.01^2)$, layer-10 activations ($\sim 10^{-19}$) and layer-1 gradients ($\sim 10^{-17}$) vanish completely, leaving the training loss frozen at $\log 10 \approx 2.30$ and validation accuracy at $10\%$.
-- Under Xavier, losing a factor of $2$ per ReLU layer shrinks signals by $2^{-10} \approx 10^{-3}$, causing a slower first epoch before training recovers to above $80\%$ accuracy.
+- Under $\mathcal{N}(0, 0.01^2)$, layer-10 activations ($\sim 10^{-19}$) and layer-1 gradients ($\sim 10^{-17}$) vanish completely, leaving the training loss frozen at $\log 10 \approx 2.30$ and validation accuracy at $10\\%$.
+- Under Xavier, losing a factor of $2$ per ReLU layer shrinks signals by $2^{-10} \approx 10^{-3}$, causing a slower first epoch before training recovers to above $80\\%$ accuracy.
 - Under He initialization, both activations and gradients stay near order $1$ across all 10 layers and training drops smoothly from the very first epoch.
 
 Initialization is not the whole answer to depth, though. The variance argument describes the network at step $0$ only: once SGD has moved the weights, nothing keeps the per-layer factor of [Eq. 4.4.3](#eq_grad-factor) near $1$. Networks with dozens or hundreds of layers therefore rely on mechanisms that act throughout training. Normalization layers ([Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm)) rescale the activations at every step, residual connections ([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)) give signals and gradients a path around each layer, and gradient clipping ([Section 8.4](13_chapter_recurrent-neural-networks.md#sec_rnn)) caps the occasional exploding gradient. A good initialization gets training started. These mechanisms keep the signals scaled afterwards.
@@ -1077,7 +1077,7 @@ for name, (W1, W2) in inits.items():
 
 ### Summary <a id="summary-4" name="summary-4"></a>
 
-Across a $K$-layer MLP of width $h$ and initial weight variance $\tau^2$, each layer multiplies activation and gradient mean squares by roughly $h\tau^2\,\mathbb{E}[\phi'(z)^2]$, causing signals to vanish or explode exponentially with depth unless that factor stays close to $1$. Xavier initialization sets $\tau^2 = 2/(n_{\textrm{in}} + n_{\textrm{out}})$ to balance forward and backward variance in linear and $\tanh$ layers, while He initialization doubles the variance to $\tau^2 = 2/n_{\textrm{in}}$ to offset ReLU zeroing out its negative half-line, allowing deep ReLU stacks to train cleanly from the first epoch. Because hidden units within a layer are permutation-symmetric, weights must also be drawn independently at random rather than set to a constant; otherwise every unit receives identical gradients and updates throughout training. Beyond step $0$, deeper architectures pair variance-preserving initialization with normalization layers and residual connections to keep signals well scaled as weights evolve.
+Across a $K$-layer MLP of width $h$ and initial weight variance $\tau^2$, each layer multiplies activation and gradient mean squares by roughly $h\tau^2\\,\mathbb{E}[\phi'(z)^2]$, causing signals to vanish or explode exponentially with depth unless that factor stays close to $1$. Xavier initialization sets $\tau^2 = 2/(n_{\textrm{in}} + n_{\textrm{out}})$ to balance forward and backward variance in linear and $\tanh$ layers, while He initialization doubles the variance to $\tau^2 = 2/n_{\textrm{in}}$ to offset ReLU zeroing out its negative half-line, allowing deep ReLU stacks to train cleanly from the first epoch. Because hidden units within a layer are permutation-symmetric, weights must also be drawn independently at random rather than set to a constant; otherwise every unit receives identical gradients and updates throughout training. Beyond step $0$, deeper architectures pair variance-preserving initialization with normalization layers and residual connections to keep signals well scaled as weights evolve.
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
@@ -1090,11 +1090,11 @@ Across a $K$-layer MLP of width $h$ and initial weight variance $\tau^2$, each l
    [Eq. 4.4.2](#eq_grad-product) is a product of $K - 1 - k$ such matrices times
    the gradient at the top. The spectral norm (the largest singular value)
    is submultiplicative:
-   $\|\mathbf{A}\mathbf{B}\|_2 \le \|\mathbf{A}\|_2 \|\mathbf{B}\|_2$.
+   $\\|\mathbf{A}\mathbf{B}\\|_2 \le \\|\mathbf{A}\\|_2 \\|\mathbf{B}\\|_2$.
     1. Prove submultiplicativity from the definition
-       $\|\mathbf{A}\|_2 = \max_{\mathbf{x} \neq 0} \|\mathbf{A}\mathbf{x}\| / \|\mathbf{x}\|$.
+       $\\|\mathbf{A}\\|_2 = \max_{\mathbf{x} \neq 0} \\|\mathbf{A}\mathbf{x}\\| / \\|\mathbf{x}\\|$.
     1. Use it to bound the norm of the gradient in terms of the norms
-       $\|\mathbf{M}^{(k)}\|_2$ of the factors. Which condition on these
+       $\\|\mathbf{M}^{(k)}\\|_2$ of the factors. Which condition on these
        norms keeps the bound from growing geometrically with depth?
     1. This bound is only an upper bound. Explain why the condition of the
        previous part rules out exploding gradients but not vanishing ones,
@@ -1105,8 +1105,8 @@ Across a $K$-layer MLP of width $h$ and initial weight variance $\tau^2$, each l
    of parameters that leaves the function of an MLP unchanged. Consider a
    one-hidden-layer MLP in which hidden unit $j$ has incoming weights
    $\mathbf{w}_j$, bias $b_j$, and outgoing weights $\mathbf{v}_j$.
-    1. Prove that $\textrm{ReLU}(\alpha z) = \alpha\, \textrm{ReLU}(z)$ for
-       $\alpha > 0$. Use this identity to show that replacing
+    1. Prove that $\textrm{ReLU}(\alpha z) = \alpha\\, \textrm{ReLU}(z)$ for
+       $\alpha \gt  0$. Use this identity to show that replacing
        $(\mathbf{w}_j, b_j, \mathbf{v}_j)$ by
        $(\alpha \mathbf{w}_j, \alpha b_j, \mathbf{v}_j / \alpha)$ leaves the
        function of a ReLU network unchanged.

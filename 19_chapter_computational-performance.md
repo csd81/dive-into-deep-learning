@@ -264,7 +264,7 @@ temperature and power draw. We therefore treat a measured rate within about
 Which budget runs out first depends on their ratio, the *arithmetic intensity*
 
 $$
-I \;=\; \frac{\textrm{FLOPs performed}}{\textrm{bytes moved}}.
+I \\;=\\; \frac{\textrm{FLOPs performed}}{\textrm{bytes moved}}.
 $$
 
 Consider the matrix product $\mathbf{X}\mathbf{W}$ with
@@ -277,9 +277,9 @@ intensity is
 
 $$
 \begin{aligned}
-\frac{2BDF}{b\,(BD + DF + BF)}
-&\;=\; \frac{2}{b}\left(\frac{1}{F} + \frac{1}{B} + \frac{1}{D}\right)^{-1} \\
-&\;\approx\; \frac{2B}{b} \quad \textrm{for } B \ll D, F.
+\frac{2BDF}{b\\,(BD + DF + BF)}
+&\\;=\\; \frac{2}{b}\left(\frac{1}{F} + \frac{1}{B} + \frac{1}{D}\right)^{-1} \\
+&\\;\approx\\; \frac{2B}{b} \quad \textrm{for } B \ll D, F.
 \end{aligned}
 $$
 
@@ -308,7 +308,7 @@ into an upper bound on throughput: an operation runs no faster than the
 compute roof $P$ and no faster than memory supplies data at rate $I\beta$:
 
 $$
-\textrm{performance} \;\leq\; \min(P,\; I \beta).
+\textrm{performance} \\;\leq\\; \min(P,\\; I \beta).
 $$
 
 <p align="right">(13.1.2)</p>
@@ -316,9 +316,9 @@ $$
 <a id="eq_roofline" name="eq_roofline"></a>
 
 On log–log axes, the bound is a sloped bandwidth line meeting a flat compute
-roof at the *ridge point* $I^* = P/\beta$ ([Figure: The roofline of the RTX 4090](#fig_roofline)). Below
-$I^*$ an operation is *bandwidth-bound*: memory cannot keep the arithmetic
-units fed, so extra arithmetic on data already on chip is free. Above $I^*$ it
+roof at the *ridge point* $I^\ast = P/\beta$ ([Figure: The roofline of the RTX 4090](#fig_roofline)). Below
+$I^\ast$ an operation is *bandwidth-bound*: memory cannot keep the arithmetic
+units fed, so extra arithmetic on data already on chip is free. Above $I^\ast$ it
 is *compute-bound*: the arithmetic units are saturated, and moving fewer bytes
 does not speed it up. Throughout this chapter, $\beta$ denotes main-memory
 (DRAM) bandwidth; operands small enough to reside in the 72 MB on-chip L2
@@ -331,8 +331,8 @@ cache can exceed this roof.
 #### The Ridge Point <a id="the-ridge-point" name="the-ridge-point"></a>
 
 For bf16 tensor-core products on the RTX 4090, the ridge point is
-$I^* = 165.2 / 1.008 \approx 164$ FLOP/byte; for tf32 products ($P = 82.6$
-TFLOP/s), it is $I^* \approx 82$ FLOP/byte. Modern data-center GPUs have even
+$I^\ast = 165.2 / 1.008 \approx 164$ FLOP/byte; for tf32 products ($P = 82.6$
+TFLOP/s), it is $I^\ast \approx 82$ FLOP/byte. Modern data-center GPUs have even
 higher ridge points (around 280–300 FLOP/byte) because tensor-core FLOP/s has
 grown faster than HBM bandwidth. Only large matrix products clear these
 thresholds; elementwise ops, normalizations, and single-token decoding all sit
@@ -364,9 +364,9 @@ execution, whereas reading a scalar every step serializes them and adds a
 device-to-host round-trip latency $\sigma$:
 
 $$
-t_\textrm{once} \;\approx\; \max(h,\, t_\textrm{dev}),
+t_\textrm{once} \\;\approx\\; \max(h,\\, t_\textrm{dev}),
 \qquad
-t_\textrm{every} \;\lesssim\; h + t_\textrm{dev} + \sigma.
+t_\textrm{every} \\;\lesssim\\; h + t_\textrm{dev} + \sigma.
 $$
 
 We compare two 1,000-step loops that multiply a $1024 \times 1024$ matrix by
@@ -587,7 +587,7 @@ Combining all three floors gives our fundamental time bound for a single
 dispatched operation:
 
 $$
-t \;\gtrsim\; \max\left(h,\; \frac{\textrm{FLOPs}}{P},\;
+t \\;\gtrsim\\; \max\left(h,\\; \frac{\textrm{FLOPs}}{P},\\;
 \frac{\textrm{bytes}}{\beta}\right).
 $$
 
@@ -644,7 +644,7 @@ weight ($12 \times 33.6 \times 10^6 \approx 0.40$ GB), taking ~0.40 ms at
 1 TB/s. Neglecting the small final layer and ReLUs, the step should take
 
 $$
-5 \times 0.42 \textrm{ ms} + 0.40 \textrm{ ms} \;\approx\; 2.5 \textrm{ ms}.
+5 \times 0.42 \textrm{ ms} + 0.40 \textrm{ ms} \\;\approx\\; 2.5 \textrm{ ms}.
 $$
 
 <a id="performance-model-profiling-a-training-step-1" name="performance-model-profiling-a-training-step-1"></a>
@@ -738,10 +738,10 @@ each (they turn bandwidth-bound), leaving the 0.4 ms update larger than all five
 ### Summary <a id="summary" name="summary"></a>
 
 A GPU operation is bounded by
-$t \gtrsim \max(h,\, \textrm{FLOPs}/P,\, \textrm{bytes}/\beta)$, where $h$ is
+$t \gtrsim \max(h,\\, \textrm{FLOPs}/P,\\, \textrm{bytes}/\beta)$, where $h$ is
 host dispatch overhead, $P$ is peak arithmetic throughput, and $\beta$ is
 memory bandwidth. Arithmetic intensity $I = \textrm{FLOPs}/\textrm{bytes}$
-compares the last two: below the ridge point $I^* = P/\beta$ (~164 FLOP/byte
+compares the last two: below the ridge point $I^\ast = P/\beta$ (~164 FLOP/byte
 for bf16 on the RTX 4090), an operation is bandwidth-bound; above it,
 compute-bound. For a linear layer, intensity scales with batch size from ~1
 FLOP/byte during single-token decoding to hundreds of FLOP/byte during
@@ -812,7 +812,7 @@ and warm-up runs (`d2l.Benchmark`), while `d2l.kernel_times` and
    and final barrier latency $\sigma$.
     1. Show that $R$ calls enqueued back-to-back followed by one barrier take
        $R \max(h, t_\textrm{dev}) + \min(h, t_\textrm{dev}) + \sigma$. What
-       does `d2l.Benchmark` report when $t_\textrm{dev} < h$?
+       does `d2l.Benchmark` report when $t_\textrm{dev} \lt  h$?
     1. For the loops of [Timing GPU Code](#subsec_perf-measuring), derive the ratio of
        the per-step-read loop time to the single-read loop time in terms of
        $h$, $t_\textrm{dev}$, and $\sigma$.
@@ -991,7 +991,7 @@ Architects mitigate the shoreline bottleneck in two ways:
    GPU die replaces a few hundred board traces with thousands of short, dense
    interposer wires (giving a B200 8 TB/s versus ~0.5 TB/s for a CPU socket).
 2. **Multi-die packages:** Because lithography caps single-die area at the
-   *reticle limit* (~$858\,\textrm{mm}^2$), flagship accelerators such as the
+   *reticle limit* (~$858\\,\textrm{mm}^2$), flagship accelerators such as the
    B200 join two reticle-limit dies on one package, doubling the perimeter to
    accommodate eight HBM stacks.
 
@@ -1035,7 +1035,7 @@ warps compute while stalled warps wait for memory.
 
 By Little's law (Little, 1961), keeping a memory pipe of bandwidth
 $\beta = 1.0$ TB/s full across a latency of 250 ns requires
-$1.0\,\textrm{TB/s} \times 250\,\textrm{ns} \approx 250$ KB in flight at all
+$1.0\\,\textrm{TB/s} \times 250\\,\textrm{ns} \approx 250$ KB in flight at all
 times (~2 KB per SM, or 16 warps per SM each waiting on a 4-byte load per
 thread). Kernels that expose too little parallelism to keep 250 KB in flight
 become latency-bound rather than bandwidth-bound.
@@ -1174,8 +1174,8 @@ Because single-stream decoding is bandwidth-bound, its token rate is bounded
 by
 
 $$
-\textrm{tokens/s} \;\lesssim\;
-\frac{\beta}{\textrm{bytes per token}} \;=\;
+\textrm{tokens/s} \\;\lesssim\\;
+\frac{\beta}{\textrm{bytes per token}} \\;=\\;
 \frac{\beta}{2N + \textrm{KV bytes}}.
 $$
 
@@ -1281,17 +1281,17 @@ tokens/s.
    each of $L$ blocks of width $d$ holds $12d^2$ bf16 weights and launches
    $K = 12$ kernels per token at $h = 8$ µs of host time per kernel.
     1. Show that whether host launch time or weight-read time binds is
-       independent of $L$, and find the crossover width $d^*$ on the RTX 4090
+       independent of $L$, and find the crossover width $d^\ast$ on the RTX 4090
        and on the B200.
     1. Evaluate both bounds for GPT-2 Small ($d = 768$, $L = 12$) on the
        RTX 4090. Which bound binds?
-    1. What does the shift in $d^*$ from the RTX 4090 to the B200 imply for
+    1. What does the shift in $d^\ast$ from the RTX 4090 to the B200 imply for
        the importance of CUDA graph capture-and-replay ([Section 13.3](#sec_compilation))
        on faster GPUs?
 
 6. [code] **Block-shuffled gather.** ● Repeat the gather benchmark of
    [The Memory Hierarchy](#subsec_hw-bytes), but permute contiguous blocks of $k$ elements
-   for $k \in \{1, 2, 4, \ldots, 1024\}$ instead of individual elements. Plot
+   for $k \in \\{1, 2, 4, \ldots, 1024\\}$ instead of individual elements. Plot
    the achieved bandwidth against block size in bytes, and compare the
    crossover size with the 32-byte sector size and the kilobyte scale of a
    DRAM row.
@@ -1475,7 +1475,7 @@ and writes the output once ([Figure: Memory traffic of `gelu_ish`](#fig_fusion))
 
 $$
 \frac{\textrm{bytes moved, eager}}{\textrm{bytes moved, fused}} =
-\frac{(10 + 8)\, n b}{(1 + 1)\, n b} = 9.
+\frac{(10 + 8)\\, n b}{(1 + 1)\\, n b} = 9.
 $$
 
 Because even the fused kernel performs only ~12 FLOPs per 8 bytes in fp32
@@ -1507,17 +1507,17 @@ prediction—simply by eliminating 16 of the 18 DRAM transfers.
 
 How much does activation fusion matter inside a Transformer block? In a
 1B-parameter GPT of width $d = 2048$ and FFN hidden width $4d = 8192$ in bf16,
-an unfused 8-op activation on $M$ tokens moves $18 \cdot 4dM \cdot 2 = 144\,dM$
+an unfused 8-op activation on $M$ tokens moves $18 \cdot 4dM \cdot 2 = 144\\,dM$
 bytes, while the two surrounding FFN matrix products perform
-$2 \cdot 2 \cdot M \cdot d \cdot 4d = 16\,d^2M$ FLOPs. Their time ratio is
+$2 \cdot 2 \cdot M \cdot d \cdot 4d = 16\\,d^2M$ FLOPs. Their time ratio is
 independent of the token count $M$:
 
 $$
 \frac{t_\textrm{activation}}{t_\textrm{products}} =
-\frac{144\, dM/\beta}{16\, d^2 M/P} = \frac{9 I^*}{d} \approx 0.72
+\frac{144\\, dM/\beta}{16\\, d^2 M/P} = \frac{9 I^\ast}{d} \approx 0.72
 $$
 
-for $I^* = 164$ FLOP/byte and $d = 2048$. Unfused, the activation takes nearly
+for $I^\ast = 164$ FLOP/byte and $d = 2048$. Unfused, the activation takes nearly
 three quarters as long as the two matrix products; fused, under a tenth.
 
 #### Fusion Patterns <a id="fusion-patterns" name="fusion-patterns"></a>
@@ -1579,7 +1579,7 @@ Because compilation costs $t_\textrm{compile}$ on the first call and saves
 $t_\textrm{eager} - t_\textrm{compiled}$ per step, it breaks even after
 
 $$
-n^* = \frac{t_\textrm{compile}}{t_\textrm{eager} - t_\textrm{compiled}}
+n^\ast = \frac{t_\textrm{compile}}{t_\textrm{eager} - t_\textrm{compiled}}
 $$
 
 <p align="right">(13.3.1)</p>
@@ -1621,7 +1621,7 @@ bias-free linear layers of width 256 with $\tanh$ activations on a batch of 64
 examples (120 operations per call). Each layer performs only $8.4 \times 10^6$
 FLOPs and moves 384 KiB (< 0.5 µs on the roofline, and ~4–5 µs of actual
 device execution, at ~1–3 µs per kernel above the hardware kernel-start floor), whereas eager
-execution pays $h$ per operation ($120\,h$ in total).
+execution pays $h$ per operation ($120\\,h$ in total).
 
 To eliminate per-kernel host dispatch, NVIDIA GPUs support *CUDA graphs*: the
 runtime records the sequence of kernel launches and their fixed buffer
@@ -1689,7 +1689,7 @@ print(f'training step, reduce-overhead: {1000 * t:.2f} ms/call, '
 
 ### Limits of Compilation <a id="subsec_comp-hurts" name="subsec_comp-hurts"></a>
 
-Compilation pays off only when a program runs for more than $n^*$ steps and
+Compilation pays off only when a program runs for more than $n^\ast$ steps and
 spends significant time in bandwidth-bound chains or host-launch overhead.
 Keep three practical caveats in mind:
 
@@ -1740,12 +1740,12 @@ for small models and batches.
 3. [code] **Fusion behind a matrix product.** ● Compilation leaves a large
    matrix product unchanged but fuses the elementwise chain following it.
    Consider `gelu_ish(a @ a)` for an $n \times n$ bf16 matrix `a` on a GPU
-   with peak $P$, bandwidth $\beta$, and ridge point $I^* = P/\beta$. Model
+   with peak $P$, bandwidth $\beta$, and ridge point $I^\ast = P/\beta$. Model
    the product as compute-bound ($2n^3/P$ seconds) and the chain as
    bandwidth-bound ($m = 18$ arrays of $n^2$ elements of $b = 2$ bytes in
    eager mode versus 2 arrays when fused).
     1. Derive the speedup bound $S(n)$ of compiled over eager execution in
-       terms of $n, m, b, I^*$, evaluate it on the RTX 4090 ($I^* \approx 164$)
+       terms of $n, m, b, I^\ast$, evaluate it on the RTX 4090 ($I^\ast \approx 164$)
        at $n = 1024, 4096, 16384$, and find the $n$ at which $S(n) = 1.1$.
     1. Measure the eager and compiled times of `gelu_ish(a @ a)` for
        $n = 256, 512, \ldots, 8192$, plot the measured speedup against $S(n)$,
@@ -1934,7 +1934,7 @@ def gpt_loss(model, X, bf16=False):
 ```
 
 By evaluating `saved_bytes` on 1-block and 2-block GPT models across batch
-sizes $b \in \{1, 2\}$, `bytes_per_token` isolates the marginal activation
+sizes $b \in \\{1, 2\\}$, `bytes_per_token` isolates the marginal activation
 memory per token of a single Transformer block (`block`) from that of the
 embeddings, output head, and loss (`head`):
 
@@ -1971,7 +1971,7 @@ per token for the embedding, output head, and loss yields the step memory
 budget for $n$ tokens:
 
 $$
-M(n) \approx 16N + n \, (L a + a_\textrm{out}) \;\leq\; M_\textrm{GPU}.
+M(n) \approx 16N + n \\, (L a + a_\textrm{out}) \\;\leq\\; M_\textrm{GPU}.
 $$
 
 <p align="right">(13.4.1)</p>
@@ -2208,7 +2208,7 @@ tokens than fp32: the extra $2N$ bytes of bf16 weight copies, together with
 savings on the single recomputed block. At that point, the
 output logits and cross-entropy loss dominate per-token memory; computing the
 output projection and loss in token chunks inside a checkpoint of its own
-eliminates that bottleneck for only $2dV / (6N) \approx 3\%$ extra FLOPs
+eliminates that bottleneck for only $2dV / (6N) \approx 3\\%$ extra FLOPs
 (Exercise [The loss in chunks](#ex_mp-chunked-loss)).
 
 Let us measure per-block checkpointing on a 4-block stack with two 1,024-token
@@ -2247,7 +2247,7 @@ elementwise activations such as the SwiGLU gate product (Exercise
 
 ### Gradient Accumulation <a id="subsec_mp-accumulation" name="subsec_mp-accumulation"></a>
 
-To reach a global batch $B_\textrm{global} = m \, B_\textrm{micro}$ of
+To reach a global batch $B_\textrm{global} = m \\, B_\textrm{micro}$ of
 hundreds of thousands of tokens without storing more activations, *gradient
 accumulation* splits the global batch into $m$ sequential micro-batches,
 accumulates their gradients (dividing each micro-batch mean loss by $m$), and
@@ -2260,11 +2260,11 @@ while the micro-batch itself performs $6Nn$ FLOPs on $n$ tokens. Relative to
 peak compute time, this accumulator traffic costs
 
 $$
-\frac{12N / \beta}{6Nn / P} = \frac{2 I^*}{n},
+\frac{12N / \beta}{6Nn / P} = \frac{2 I^\ast}{n},
 $$
 
-where $I^* = P/\beta$ is the ridge point ([Section 13.1](#sec_perf_model)). For tf32
-($I^* = 82$) and micro-batches of $n = 1{,}024$ tokens, that overhead is ~16%
+where $I^\ast = P/\beta$ is the ridge point ([Section 13.1](#sec_perf_model)). For tf32
+($I^\ast = 82$) and micro-batches of $n = 1{,}024$ tokens, that overhead is ~16%
 on each of the $m - 1$ accumulating micro-batches; at $n = 4{,}096$ tokens, it
 drops to 4%.
 
@@ -2324,7 +2324,7 @@ Memory techniques by symptom, with their effect on [Eq. 13.4.1](#eq_mp-budget) a
 | matrix products dominate step time | bf16 mixed precision | activations $\times 0.6$, fixed state $+2N$ for weight copies | 8-bit significand rounding (fp16 also needs loss scaling) |
 | a useful micro-batch does not fit | activation checkpointing | stored activations per block from $a$ to $4d$ bytes/token | one extra forward pass (~25–33% more time) |
 | output layer and loss dominate | chunked cross-entropy loss | $a_\textrm{out}$ and $\Delta$ for one token chunk at a time | one extra pass through the output projection (~3% FLOPs) |
-| global batch exceeds micro-batch capacity | gradient accumulation | none; global batch grows $m$-fold | accumulator traffic $2I^*/n$; repeated weight reads per micro-batch |
+| global batch exceeds micro-batch capacity | gradient accumulation | none; global batch grows $m$-fold | accumulator traffic $2I^\ast/n$; repeated weight reads per micro-batch |
 | $16N$ parameter state alone fills the card | sharding weights, gradients, and optimizer state ([Section 13.7](#sec_sharding)) | $16N/k$ on each of $k$ GPUs | inter-GPU collective communication |
 
 For our 1B-parameter GPT on a single RTX 4090, bf16 mixed precision fits two
@@ -2348,7 +2348,7 @@ matrix products on tensor cores while leaving total memory capacity nearly
 unchanged; activation checkpointing stores only block inputs ($4d$ bytes/token)
 at the cost of ~25% extra time; and gradient accumulation builds large global
 batches from micro-batches that fit, adding an accumulator traffic fraction of
-$2I^*/n$.
+$2I^\ast/n$.
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
@@ -2361,8 +2361,8 @@ $2I^*/n$.
    gradients.
     1. Write the bytes held by activations and gradients after the backward
        pass has processed $j$ of the $n$ layers. Show that the peak lies at
-       the start of the backward pass when $a > w$ and at its end when
-       $a < w$.
+       the start of the backward pass when $a \gt  w$ and at its end when
+       $a \lt  w$.
     1. A block of our GPT holds ~$12d^2$ parameters and stores ~$20d$ fp32
        values per token. Above what token count per step does the peak lie at
        the start of the backward pass?
@@ -2383,7 +2383,7 @@ $2I^*/n$.
        set the overall peak of a training step?
 
 3. **Clipping under accumulation.** Gradient clipping to norm $\tau$
-   replaces $\mathbf{g}$ by $\mathbf{g} \min(1, \tau / \|\mathbf{g}\|)$. Let
+   replaces $\mathbf{g}$ by $\mathbf{g} \min(1, \tau / \\|\mathbf{g}\\|)$. Let
    $\mathbf{g}_1, \ldots, \mathbf{g}_m$ be micro-batch gradients scaled by
    $1/m$ so their sum $\mathbf{g}$ is the global-batch gradient.
     1. If a loop clips each $\mathbf{g}_i$ before adding it to the
@@ -2405,7 +2405,7 @@ $2I^*/n$.
        entries $Sg$ inside the normal range of fp16.
     1. For $S = 2^0, 2^2, \ldots, 2^{24}$, compute gradients under
        `torch.autocast('cuda', dtype=torch.float16)`, unscale by $S$, and plot
-       the relative error $\|\hat{\mathbf{g}} - \mathbf{g}\| / \|\mathbf{g}\|$.
+       the relative error $\\|\hat{\mathbf{g}} - \mathbf{g}\\| / \\|\mathbf{g}\\|$.
        Repeat with `torch.bfloat16`. In which window of $S$ is fp16 more
        accurate than bf16, and why?
     1. How does the valid window of $S$ shift if the batch size grows from
@@ -2710,7 +2710,7 @@ chunks of $S/k$ bytes and running two phases of $k - 1$ steps each
 Each device sends $(k-1)S/k$ bytes per phase, or in total
 
 $$
-\frac{2(k-1)}{k}\, S \quad\textrm{bytes per device.}
+\frac{2(k-1)}{k}\\, S \quad\textrm{bytes per device.}
 $$
 
 <p align="right">(13.5.1)</p>
@@ -2757,7 +2757,7 @@ def ring_allreduce(xs):
 ```
 
 Testing `ring_allreduce` on random 1,024-float vectors across
-$k \in \{2, 4, 8, 16\}$ devices confirms that every device receives the exact
+$k \in \\{2, 4, 8, 16\\}$ devices confirms that every device receives the exact
 sum while sending $2(k-1)S/k$ bytes:
 
 <a id="multiple-gpus-ring-allreduce-2" name="multiple-gpus-ring-allreduce-2"></a>
@@ -2788,8 +2788,8 @@ allreduce *bus bandwidth*). Without overlap, a step on $k$ devices with global
 batch $B$ and $c$ allreduce calls takes
 
 $$
-t_{\textrm{step}}(k) \approx t_{\textrm{compute}}(B/k) + c\,\alpha +
-\frac{2(k-1)}{k}\,S\,\beta_{\textrm{link}},
+t_{\textrm{step}}(k) \approx t_{\textrm{compute}}(B/k) + c\\,\alpha +
+\frac{2(k-1)}{k}\\,S\\,\beta_{\textrm{link}},
 $$
 
 <p align="right">(13.5.2)</p>
@@ -2797,7 +2797,7 @@ $$
 <a id="eq_dp_cost" name="eq_dp_cost"></a>
 
 where $c = 0$ at $k = 1$. A second device shortens the step only if
-$t_{\textrm{compute}}(B) - t_{\textrm{compute}}(B/2) > c\alpha + S\,\beta_{\textrm{link}}$.
+$t_{\textrm{compute}}(B) - t_{\textrm{compute}}(B/2) \gt  c\alpha + S\\,\beta_{\textrm{link}}$.
 
 #### Latency and Bandwidth of the Allreduce <a id="latency-and-bandwidth-of-the-allreduce" name="latency-and-bandwidth-of-the-allreduce"></a>
 
@@ -2879,13 +2879,13 @@ for k, b in ((1, 256), (1, 128), (2, 128)):
     print(f'{k} GPU(s), {b} examples each: {1e3 * t_local[k, b]:.2f} ms')
 ```
 
-Incorporating the single-host dispatch floor $k\,h_{\textrm{step}}$ alongside
+Incorporating the single-host dispatch floor $k\\,h_{\textrm{step}}$ alongside
 the device compute time $t_{\textrm{dev}}(B/k)$ refines [Eq. 13.5.2](#eq_dp_cost) to
 
 $$
-t_{\textrm{step}}(k) \approx \max\bigl(k\,h_{\textrm{step}},\;
-t_{\textrm{dev}}(B/k)\bigr) + c\,\alpha +
-\frac{2(k-1)}{k}\,S\,\beta_{\textrm{link}}.
+t_{\textrm{step}}(k) \approx \max\bigl(k\\,h_{\textrm{step}},\\;
+t_{\textrm{dev}}(B/k)\bigr) + c\\,\alpha +
+\frac{2(k-1)}{k}\\,S\\,\beta_{\textrm{link}}.
 $$
 
 <p align="right">(13.5.3)</p>
@@ -2925,7 +2925,7 @@ def train(params, train_data, test_data, orders, batch_size=256, lr=0.2):
     return sum(times[1:]) / (len(times) - 1), acc
 ```
 
-We now run `train` for five epochs at global batch size 256 on $k \in \{1, 2\}$
+We now run `train` for five epochs at global batch size 256 on $k \in \\{1, 2\\}$
 GPUs and compare the measured two-GPU step time `t_step[2]` against both the
 naive prediction [Eq. 13.5.2](#eq_dp_cost) and the single-launcher model
 [Eq. 13.5.3](#eq_dp_one-launcher):
@@ -2965,17 +2965,17 @@ with the number of processors, the serial part shrinks relative to it, and
 throughput can keep growing.
 
 By [Eq. 13.5.3](#eq_dp_one-launcher), a second GPU improves weak-scaling throughput
-($2\,t(1)/t(2) > 1$) when
+($2\\,t(1)/t(2) \gt  1$) when
 
 $$
-\max\bigl(2h_{\textrm{step}},\; t_{\textrm{dev}}(b)\bigr) + \alpha +
-S\,\beta_{\textrm{link}} \;<\;
-2\max\bigl(h_{\textrm{step}},\; t_{\textrm{dev}}(b)\bigr).
+\max\bigl(2h_{\textrm{step}},\\; t_{\textrm{dev}}(b)\bigr) + \alpha +
+S\\,\beta_{\textrm{link}} \\;\lt \\;
+2\max\bigl(h_{\textrm{step}},\\; t_{\textrm{dev}}(b)\bigr).
 $$
 
 A second GPU never helps when $t_{\textrm{dev}}(b) \le h_{\textrm{step}}$; once
 $t_{\textrm{dev}}(b)$ outgrows $2h_{\textrm{step}}$ and the exchange time, the
-speedup approaches 2. We test this across $b \in \{256, 4096, 32768\}$
+speedup approaches 2. We test this across $b \in \\{256, 4096, 32768\\}$
 examples per GPU:
 
 <a id="multiple-gpus-larger-minibatches" name="multiple-gpus-larger-minibatches"></a>
@@ -3014,9 +3014,9 @@ doubling throughput as predicted.
 Data parallelism replicates the model on $k$ devices, computes gradients on
 $1/k$ of the minibatch per device, and sums gradients via an allreduce before
 updating. Ring allreduce decomposes the sum into a reduce-scatter followed by
-an all-gather, sending $2(k-1)S/k < 2S$ bytes per device across $2(k-1)$ hops.
+an all-gather, sending $2(k-1)S/k \lt  2S$ bytes per device across $2(k-1)$ hops.
 Our step cost model [Eq. 13.5.3](#eq_dp_one-launcher) combines device compute time,
-single-host dispatch overhead $k\,h_{\textrm{step}}$, per-call latency
+single-host dispatch overhead $k\\,h_{\textrm{step}}$, per-call latency
 $c\alpha$, and bandwidth cost $2(k-1)S\beta_{\textrm{link}}/k$, explaining why
 concatenating small gradient tensors saves $9\alpha$ and why a second GPU only
 speeds up training once per-GPU device compute outlasts both host dispatch and
@@ -3051,12 +3051,12 @@ communication.
        token counts.
 
 3. **Strong-scaling speedup.** Model shard compute time as
-   $t_{\textrm{compute}}(s) = t_0 + s\,t_1$ and neglect $\alpha$, so by
+   $t_{\textrm{compute}}(s) = t_0 + s\\,t_1$ and neglect $\alpha$, so by
    [Eq. 13.5.2](#eq_dp_cost) at fixed global batch $B$:
-   $$t_{\textrm{step}}(k) = t_0 + \frac{B\,t_1}{k} + \frac{2(k-1)}{k}\,S\,\beta_{\textrm{link}}.$$
+   $$t_{\textrm{step}}(k) = t_0 + \frac{B\\,t_1}{k} + \frac{2(k-1)}{k}\\,S\\,\beta_{\textrm{link}}.$$
     1. Show that the strong-scaling speedup $R(k) = t_{\textrm{step}}(1) /
-       t_{\textrm{step}}(k) > 1$ holds for one $k > 1$ if and only if it holds
-       for all $k > 1$, and find $\lim_{k \to \infty} R(k)$.
+       t_{\textrm{step}}(k) \gt  1$ holds for one $k \gt  1$ if and only if it holds
+       for all $k \gt  1$, and find $\lim_{k \to \infty} R(k)$.
     1. For $N = 11.2$M fp32 parameters, $t_0 = 2$ ms, $t_1 = 0.2$ ms/example,
        and $B = 256$, evaluate $R(2)$, $R(4)$, and $\lim_{k \to \infty} R(k)$
        at bus bandwidths of 20 GB/s and 5 GB/s, and find the minimum bus
@@ -3071,16 +3071,16 @@ communication.
        links operate concurrently versus when all transfers share one single
        bus sequentially.
     1. Implement `ring_allreduce(data)` in PyTorch using `chunk` and explicit
-       `.to()` copies, verify it against `allreduce` for $k \in \{2, 3, 4\}$,
+       `.to()` copies, verify it against `allreduce` for $k \in \\{2, 3, 4\\}$,
        and benchmark both on 64M floats per device at $k = 2$ and $k = 4$.
 
 5. <a id="ex_mg-latency" name="ex_mg-latency"></a>**Latency in the allreduce.** ● If one hop of $n$ bytes takes
-   $\alpha_{\textrm{hop}} + n\,\beta_{\textrm{link}}$, a $2(k-1)$-step ring
+   $\alpha_{\textrm{hop}} + n\\,\beta_{\textrm{link}}$, a $2(k-1)$-step ring
    allreduce takes
-   $$t_{\textrm{ring}} = 2(k-1)\left(\alpha_{\textrm{hop}} + \frac{S}{k}\,\beta_{\textrm{link}}\right),$$
+   $$t_{\textrm{ring}} = 2(k-1)\left(\alpha_{\textrm{hop}} + \frac{S}{k}\\,\beta_{\textrm{link}}\right),$$
    whereas a binary-tree allreduce (sum up, broadcast down in $2\log_2 k$
    steps of $S$ bytes) takes
-   $$t_{\textrm{tree}} = 2\log_2 k \left(\alpha_{\textrm{hop}} + S\,\beta_{\textrm{link}}\right).$$
+   $$t_{\textrm{tree}} = 2\log_2 k \left(\alpha_{\textrm{hop}} + S\\,\beta_{\textrm{link}}\right).$$
     1. Compare how the latency and bandwidth terms of each algorithm scale with
        $k$. For $k = 8$, $\alpha_{\textrm{hop}} = 10$ µs, and bus bandwidth
        20 GB/s, find the crossover message size $S$ below which the tree is
@@ -3140,7 +3140,7 @@ multiple data* (SPMD) designs:
 
 1. **Multi-process ($k$ copies + collective library):** A launcher starts $k$
    independent Python processes—one per GPU, each with its own *rank* in
-   $\{0, \ldots, k-1\}$ and its own CPU thread—that synchronize gradients
+   $\\{0, \ldots, k-1\\}$ and its own CPU thread—that synchronize gradients
    through NCCL. Any Python code can run inside each process.
 2. **Compiler-partitioned single program:** The user writes a single-device
    step and annotates the sharding of its inputs on a device mesh; the
@@ -3399,7 +3399,7 @@ collectives; Exercise [Synchronized batch normalization](#ex_mgp-syncbn)).
 ### Scaling on Four GPUs <a id="subsec_mgp-scaling" name="subsec_mgp-scaling"></a>
 
 We now measure weak scaling (256 examples per GPU) and strong scaling (512
-examples globally) across $k \in \{1, 2, 4\}$ GPUs.
+examples globally) across $k \in \\{1, 2, 4\\}$ GPUs.
 
 <a id="multi-gpu-practice-jax-annotate-the-layout-the-compiler-writes-the-collectives-4" name="multi-gpu-practice-jax-annotate-the-layout-the-compiler-writes-the-collectives-4"></a>
 
@@ -3417,7 +3417,7 @@ $t_{\textrm{step}}(k) - t_{\textrm{step}}(1)$ under weak scaling:
 
 1. **No overlap:** the entire ring allreduce of $S = 45$ MB is exposed
    ($\frac{2(k-1)}{k} S \beta_\textrm{link}$).
-2. **Full bucket overlap:** only the final bucket/buffer ($last\_bucket$) is
+2. **Full bucket overlap:** only the final bucket/buffer ($last\\_bucket$) is
    exposed after the backward pass ends.
 
 <a id="multi-gpu-practice-communication-predicted-and-measured-1" name="multi-gpu-practice-communication-predicted-and-measured-1"></a>
@@ -3441,7 +3441,7 @@ def allreduce_beta(env=None):
 ```
 
 Calling `allreduce_beta()` yields the measured link cost `beta_link`, from
-which we compute `exposed[k]` for $k \in \{2, 4\}$ GPUs under both the
+which we compute `exposed[k]` for $k \in \\{2, 4\\}$ GPUs under both the
 un-overlapped ($2(k-1)S\beta_\textrm{link}/k$) and full-overlap (`last_bucket`)
 models:
 
@@ -3462,7 +3462,7 @@ if d2l.num_gpus() >= 2:
 ```
 
 We now benchmark weak scaling at 256 examples per GPU (`step_time(k, 256)`)
-across $k \in \{1, 2, 4\}$ GPUs and compare the measured throughput, scaling
+across $k \in \\{1, 2, 4\\}$ GPUs and compare the measured throughput, scaling
 efficiency, and exposed overhead `weak[k] - weak[1]` against both predictions:
 
 <a id="multi-gpu-practice-ddp-really-run-3" name="multi-gpu-practice-ddp-really-run-3"></a>
@@ -3608,12 +3608,12 @@ communication with backward computation.
 
 3. <a id="ex_mgp-buckets" name="ex_mgp-buckets"></a>[code] **Bucket size.** ● Model bucket overlap ([Figure: Top: the allreduce waits for the whole backward pass](#fig_ddp_overlap))
    by assuming a backward pass of duration $t_b$ releases $n$ equal buckets at
-   times $i\,t_b/n$ ($i = 1, \ldots, n$), and each bucket's allreduce takes
-   $\alpha + \tau/n$ sequentially, where $\tau = S\,\beta_\textrm{link}$.
+   times $i\\,t_b/n$ ($i = 1, \ldots, n$), and each bucket's allreduce takes
+   $\alpha + \tau/n$ sequentially, where $\tau = S\\,\beta_\textrm{link}$.
     1. Show that the exposed communication after the backward pass finishes is
-       $$t_{\textrm{exposed}}(n) = \max\Bigl(\alpha + \frac{\tau}{n},\;
-       n\alpha + \tau - \frac{n-1}{n}\,t_b\Bigr),$$
-       and find the optimal $n$ when $\tau < t_b$ versus $\tau > t_b$.
+       $$t_{\textrm{exposed}}(n) = \max\Bigl(\alpha + \frac{\tau}{n},\\;
+       n\alpha + \tau - \frac{n-1}{n}\\,t_b\Bigr),$$
+       and find the optimal $n$ when $\tau \lt  t_b$ versus $\tau \gt  t_b$.
     1. Sweep `bucket_cap_mb` in `DDP` from 1 MB to 100 MB at $k = 2$ and
        compare the measured exposed communication against the model.
 
@@ -3767,7 +3767,7 @@ checkpointing ([Activation Checkpointing](#subsec_mp-checkpointing)).
   bytes per GPU, giving a total communication time of
 
   $$
-  t_\textrm{comm} = \frac{3(k-1)}{k}\,S\,\beta_\textrm{link}.
+  t_\textrm{comm} = \frac{3(k-1)}{k}\\,S\\,\beta_\textrm{link}.
   $$
 
   <p align="right">(13.7.1)</p>
@@ -4363,11 +4363,11 @@ Our fastest single-GPU step leaves three of the machine's four RTX 4090s idle. B
 In data parallelism ([Section 13.5](#sec_multi_gpu)), each of $k$ GPUs holds a replica of the model, computes gradients on its own minibatch, and sums gradients via an allreduce of size $S$ bytes in $c$ buckets:
 
 $$
-t_{\textrm{compute}}(B/k) + c\,\alpha +
-\frac{2(k-1)}{k}\,S\,\beta_{\textrm{link}}.
+t_{\textrm{compute}}(B/k) + c\\,\alpha +
+\frac{2(k-1)}{k}\\,S\\,\beta_{\textrm{link}}.
 $$
 
-On our PCIe machine without peer-to-peer access, GPU transfers stage through host memory at a bus bandwidth of roughly $2.4\text{ GB/s}$ ([Section 13.6](#sec_multi_gpu_concise)), or $\beta_{\textrm{link}} \approx 0.42\text{ ns/byte}$. Under weak scaling (fixed per-GPU batch size), per-bucket latency $c\,\alpha$ is under a millisecond and negligible next to tens of milliseconds of step time, simplifying the step time without overlap to:
+On our PCIe machine without peer-to-peer access, GPU transfers stage through host memory at a bus bandwidth of roughly $2.4\text{ GB/s}$ ([Section 13.6](#sec_multi_gpu_concise)), or $\beta_{\textrm{link}} \approx 0.42\text{ ns/byte}$. Under weak scaling (fixed per-GPU batch size), per-bucket latency $c\\,\alpha$ is under a millisecond and negligible next to tens of milliseconds of step time, simplifying the step time without overlap to:
 
 $$t_{\textrm{step}}(k) \approx t_{\textrm{step}}(1) + t_{\textrm{allreduce}}(k),$$
 
@@ -4375,9 +4375,9 @@ $$t_{\textrm{step}}(k) \approx t_{\textrm{step}}(1) + t_{\textrm{allreduce}}(k),
 
 <a id="eq_ft-dp" name="eq_ft-dp"></a>
 
-for a throughput multiplier of $k\, t_{\textrm{step}}(1) / (t_{\textrm{step}}(1) + t_{\textrm{allreduce}}(k))$. Adding a second GPU increases throughput only if $t_{\textrm{allreduce}}(2) < t_{\textrm{step}}(1)$.
+for a throughput multiplier of $k\\, t_{\textrm{step}}(1) / (t_{\textrm{step}}(1) + t_{\textrm{allreduce}}(k))$. Adding a second GPU increases throughput only if $t_{\textrm{allreduce}}(2) \lt  t_{\textrm{step}}(1)$.
 
-For our 19M-parameter GPT, fp32 gradients occupy $S = 76\text{ MB}$, giving $t_{\textrm{allreduce}}(2) \approx S\beta_{\textrm{link}} \approx 31\text{ ms}$ on two GPUs and $t_{\textrm{allreduce}}(4) \approx 1.5\,S\beta_{\textrm{link}} \approx 47\text{ ms}$ on four:
+For our 19M-parameter GPT, fp32 gradients occupy $S = 76\text{ MB}$, giving $t_{\textrm{allreduce}}(2) \approx S\beta_{\textrm{link}} \approx 31\text{ ms}$ on two GPUs and $t_{\textrm{allreduce}}(4) \approx 1.5\\,S\beta_{\textrm{link}} \approx 47\text{ ms}$ on four:
 
 - *Compiled fp32 at batch 64 per GPU* ($t_{\textrm{step}}(1) \approx 22\text{ ms}$): the allreduce takes longer than the step itself. Equation [Eq. 13.8.1](#eq_ft-dp) predicts a *slowdown* on 2 GPUs ($\sim 0.85\times$) and only $\sim 1.3\times$ on 4 GPUs.
 - *Compiled bf16 at batch 512 per GPU* ($t_{\textrm{step}}(1) \approx 90\text{--}100\text{ ms}$): the step is much longer than the allreduce, predicting $\sim 1.5\times$ on 2 GPUs and $2.6\text{--}2.7\times$ on 4 GPUs.
@@ -4430,7 +4430,7 @@ def data_parallel(k, bf16, batch_size):
 ```
 
 We now run `data_parallel` for both the short fp32 step (`batch_size=64`) and
-the long bf16 step (`batch_size=512`) across $k \in \{1, 2, 4\}$ GPUs,
+the long bf16 step (`batch_size=512`) across $k \in \\{1, 2, 4\\}$ GPUs,
 comparing the no-overlap prediction [Eq. 13.8.1](#eq_ft-dp) against the measured
 speedup:
 
@@ -4586,8 +4586,8 @@ A kernel profile classifies a training step's bottleneck and bounds the gain of 
     1. Write a test that perturbs the final input token of every sequence in a minibatch and verifies that logits at all earlier positions remain unchanged within numerical tolerance. Run it on `learner` and on a copy whose attention omits the causal mask.
 
 1. <a id="ex_ft-target" name="ex_ft-target"></a>**Throughput versus time to target.** The model of [Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size) estimates that training at batch size $b$ requires $E(b) = E_{\min}(1 + b / b_{\textrm{noise}})$ training examples to reach a target loss, where $b_{\textrm{noise}}$ is the gradient noise scale.
-    1. Let $\rho > 1$ be the throughput ratio of batch 512 to batch 64. Show that batch 512 reaches the target loss in less wall-clock time if and only if
-       $$b_{\textrm{noise}} > \frac{512 - 64\rho}{\rho - 1},$$
+    1. Let $\rho \gt  1$ be the throughput ratio of batch 512 to batch 64. Show that batch 512 reaches the target loss in less wall-clock time if and only if
+       $$b_{\textrm{noise}} \gt  \frac{512 - 64\rho}{\rho - 1},$$
        and evaluate this threshold for $\rho = 1.2$, $\rho = 1.7$, and the measured $\rho$ from [Results](#subsec_ft-waterfall).
     1. Classify each change in [A Single GPU](#subsec_ft-rungs), weak-scaling data parallelism, and switching to Muon ([Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon)) by whether it alters $E(b)$, token throughput, or both.
 

@@ -74,8 +74,8 @@ The _length-scale_ has a particularly pronounced effect on the predictions and u
 $||x-x'|| = \ell$
 , the covariance between a pair of function values is $a^2\exp(-0.5)$. At larger distances than 
 $\ell$
-, the values of the function values become nearly uncorrelated. This means that if we want to make a prediction at a point $x_*$, then function values with inputs $x$ such that 
-$||x-x'||>\ell$
+, the values of the function values become nearly uncorrelated. This means that if we want to make a prediction at a point $x_\ast$, then function values with inputs $x$ such that
+$||x-x'||\gt \ell$
 will not have a strong effect on our predictions. 
 
 Let's see how changing the lengthscale affects sample prior and posterior functions, and credible sets. The above fits use a length-scale of $2$. Let's now consider 
@@ -115,7 +115,7 @@ indexed by any collection of inputs
 $x_1,\dots,x_n$ 
 has a joint multivariate Gaussian distribution. The mean vector $\mu$ of this distribution is given by a _mean function_, which is typically taken to be a constant or zero. The covariance matrix of this distribution is given by the _kernel_ evaluated at all pairs of the inputs $x$. 
 
-$$\begin{bmatrix}f(x) \\f(x_1) \\ \vdots \\ f(x_n) \end{bmatrix}\sim \mathcal{N}\left(\mu, \begin{bmatrix}k(x,x) & k(x, x_1) & \dots & k(x,x_n) \\ k(x_1,x) & k(x_1,x_1) & \dots & k(x_1,x_n) \\ \vdots & \vdots & \ddots & \vdots \\ k(x_n, x) & k(x_n, x_1) & \dots & k(x_n,x_n) \end{bmatrix}\right)$$
+$$\begin{bmatrix}f(x) \\\\f(x_1) \\\\ \vdots \\\\ f(x_n) \end{bmatrix}\sim \mathcal{N}\left(\mu, \begin{bmatrix}k(x,x) & k(x, x_1) & \dots & k(x,x_n) \\\\ k(x_1,x) & k(x_1,x_1) & \dots & k(x_1,x_n) \\\\ \vdots & \vdots & \ddots & \vdots \\\\ k(x_n, x) & k(x_n, x_1) & \dots & k(x_n,x_n) \end{bmatrix}\right)$$
 
 <p align="right">(1)</p>
 
@@ -463,37 +463,37 @@ with $\epsilon(x) \sim \mathcal{N}(0,\sigma^2)$. Let $\mathbf{y} = y(X) = (y(x_1
 
 We will assume $f(x) \sim \mathcal{GP}(m,k)$, which means that any collection of function values $\mathbf{f}$ has a joint multivariate Gaussian distribution, with mean vector $\mu_i = m(x_i)$ and covariance matrix $K_{ij} = k(x_i,x_j)$. The RBF kernel $k(x_i,x_j) = a^2 \exp\left(-\frac{1}{2\ell^2}||x_i-x_j||^2\right)$ would be a standard choice of covariance function. For notational simplicity, we will assume the mean function $m(x)=0$; our derivations can easily be generalized later on.
 
-Suppose we want to make predictions at a set of inputs $$X_* = x_{*1},x_{*2},\dots,x_{*m}.$$ Then we want to find $p(\mathbf{f}_* | \mathbf{y}, X)$. In the regression setting, we can conveniently find this distribution by using Gaussian identities, after finding the joint distribution over $\mathbf{f}_* = f(X_*)$ and $\mathbf{y}$. 
+Suppose we want to make predictions at a set of inputs $$X_\ast = x_{\ast1},x_{\ast2},\dots,x_{\astm}.$$ Then we want to find $p(\mathbf{f}_\ast | \mathbf{y}, X)$. In the regression setting, we can conveniently find this distribution by using Gaussian identities, after finding the joint distribution over $\mathbf{f}_\ast = f(X_\ast)$ and $\mathbf{y}$.
 
-If we evaluate equation [Eq. 3](#eq_gp-regression) at the training inputs $X$, we have $\mathbf{y} = \mathbf{f} + \mathbf{\epsilon}$. By the definition of a Gaussian process (see last section), $\mathbf{f} \sim \mathcal{N}(0,K(X,X))$ where $K(X,X)$ is an $n \times n$ matrix formed by evaluating our covariance function (aka _kernel_) at all possible pairs of inputs $x_i, x_j \in X$. $\mathbf{\epsilon}$ is simply a vector comprised of iid samples from $\mathcal{N}(0,\sigma^2)$ and thus has distribution $\mathcal{N}(0,\sigma^2I)$. $\mathbf{y}$ is therefore a sum of two independent multivariate Gaussian variables, and thus has distribution $\mathcal{N}(0, K(X,X) + \sigma^2I)$. One can also show that $\textrm{Cov}(\mathbf{f}_*, \mathbf{y}) = \textrm{Cov}(\mathbf{y},\mathbf{f}_*)^{\top} = K(X_*,X)$ where $K(X_*,X)$ is an $m \times n$ matrix formed by evaluating the kernel at all pairs of test and training inputs. 
+If we evaluate equation [Eq. 3](#eq_gp-regression) at the training inputs $X$, we have $\mathbf{y} = \mathbf{f} + \mathbf{\epsilon}$. By the definition of a Gaussian process (see last section), $\mathbf{f} \sim \mathcal{N}(0,K(X,X))$ where $K(X,X)$ is an $n \times n$ matrix formed by evaluating our covariance function (aka _kernel_) at all possible pairs of inputs $x_i, x_j \in X$. $\mathbf{\epsilon}$ is simply a vector comprised of iid samples from $\mathcal{N}(0,\sigma^2)$ and thus has distribution $\mathcal{N}(0,\sigma^2I)$. $\mathbf{y}$ is therefore a sum of two independent multivariate Gaussian variables, and thus has distribution $\mathcal{N}(0, K(X,X) + \sigma^2I)$. One can also show that $\textrm{Cov}(\mathbf{f}_\ast, \mathbf{y}) = \textrm{Cov}(\mathbf{y},\mathbf{f}_\ast)^{\top} = K(X_\ast,X)$ where $K(X_\ast,X)$ is an $m \times n$ matrix formed by evaluating the kernel at all pairs of test and training inputs.
 
 $$
 \begin{bmatrix}
 \mathbf{y} \\
-\mathbf{f}_*
+\mathbf{f}_\ast
 \end{bmatrix}
 \sim
 \mathcal{N}\left(0, 
 \mathbf{A} = \begin{bmatrix}
-K(X,X)+\sigma^2I & K(X,X_*) \\
-K(X_*,X) & K(X_*,X_*)
+K(X,X)+\sigma^2I & K(X,X_\ast) \\
+K(X_\ast,X) & K(X_\ast,X_\ast)
 \end{bmatrix}
 \right)
 $$
 
 We can then use standard Gaussian identities to find the conditional distribution from the joint distribution (see, e.g., Bishop Chapter 2), 
-$\mathbf{f}_* | \mathbf{y}, X, X_* \sim \mathcal{N}(m_*,S)$, where
+$\mathbf{f}_\ast | \mathbf{y}, X, X_\ast \sim \mathcal{N}(m_\ast,S)$, where
 
 $$
 \begin{aligned}
-m_* &= K(X_*,X)[K(X,X)+\sigma^2I]^{-1}\mathbf{y}, \\
-S &= K(X_*,X_*) - K(X_*,X)[K(X,X)+\sigma^2I]^{-1}K(X,X_*).
+m_\ast &= K(X_\ast,X)[K(X,X)+\sigma^2I]^{-1}\mathbf{y}, \\
+S &= K(X_\ast,X_\ast) - K(X_\ast,X)[K(X,X)+\sigma^2I]^{-1}K(X,X_\ast).
 \end{aligned}
 $$
 
-Typically, we do not need to make use of the full predictive covariance matrix $S$, and instead use the diagonal of $S$ for uncertainty about each prediction. Often for this reason we write the predictive distribution for a single test point $x_*$, rather than a collection of test points. 
+Typically, we do not need to make use of the full predictive covariance matrix $S$, and instead use the diagonal of $S$ for uncertainty about each prediction. Often for this reason we write the predictive distribution for a single test point $x_\ast$, rather than a collection of test points.
 
-The kernel matrix has parameters $\theta$ that we also wish to estimate, such the amplitude $a$ and lengthscale $\ell$ of the RBF kernel above. For these purposes we use the _marginal likelihood_, $p(\mathbf{y} | \theta, X)$, which we already derived in working out the marginal distributions to find the joint distribution over $\mathbf{y},\mathbf{f}_*$. As we will see, the marginal likelihood compartmentalizes into model fit and model complexity terms, and automatically encodes a notion of Occam's razor for learning hyperparameters. For a full discussion, see MacKay Ch. 28 (Mackay, 2003), and Rasmussen and Williams Ch. 5 (Rasmussen, 2006).
+The kernel matrix has parameters $\theta$ that we also wish to estimate, such the amplitude $a$ and lengthscale $\ell$ of the RBF kernel above. For these purposes we use the _marginal likelihood_, $p(\mathbf{y} | \theta, X)$, which we already derived in working out the marginal distributions to find the joint distribution over $\mathbf{y},\mathbf{f}_\ast$. As we will see, the marginal likelihood compartmentalizes into model fit and model complexity terms, and automatically encodes a notion of Occam's razor for learning hyperparameters. For a full discussion, see MacKay Ch. 28 (Mackay, 2003), and Rasmussen and Williams Ch. 5 (Rasmussen, 2006).
 
 <a id="gp-inference-posterior-inference-for-regression" name="gp-inference-posterior-inference-for-regression"></a>
 
@@ -529,7 +529,7 @@ d2l.set_figsize()
 
 ### Equations for Making Predictions and Learning Kernel Hyperparameters in GP Regression <a id="equations-for-making-predictions-and-learning-kernel-hyperparameters-in-gp-regression" name="equations-for-making-predictions-and-learning-kernel-hyperparameters-in-gp-regression"></a>
 
-We list here the equations you will use for learning hyperparameters and making predictions in Gaussian process regression. Again, we assume a vector of regression targets $\mathbf{y}$, indexed by inputs $X = \{x_1,\dots,x_n\}$, and we wish to make a prediction at a test input $x_*$. We assume i.i.d. additive zero-mean Gaussian noise with variance $\sigma^2$. We use a Gaussian process prior $f(x) \sim \mathcal{GP}(m,k)$ for the latent noise-free function, with mean function $m$ and kernel function $k$. The kernel itself has parameters $\theta$ that we want to learn. For example, if we use an RBF kernel, $k(x_i,x_j) = a^2\exp\left(-\frac{1}{2\ell^2}||x-x'||^2\right)$, we want to learn $\theta = \{a^2, \ell^2\}$. Let $K(X,X)$ represent an $n \times n$ matrix corresponding to evaluating the kernel for all possible pairs of $n$ training inputs. Let $K(x_*,X)$ represent a $1 \times n$ vector formed by evaluating $k(x_*, x_i)$, $i=1,\dots,n$. Let $\mu$ be a mean vector formed by evaluating the mean function $m(x)$ at every training point $x$.
+We list here the equations you will use for learning hyperparameters and making predictions in Gaussian process regression. Again, we assume a vector of regression targets $\mathbf{y}$, indexed by inputs $X = \\{x_1,\dots,x_n\\}$, and we wish to make a prediction at a test input $x_\ast$. We assume i.i.d. additive zero-mean Gaussian noise with variance $\sigma^2$. We use a Gaussian process prior $f(x) \sim \mathcal{GP}(m,k)$ for the latent noise-free function, with mean function $m$ and kernel function $k$. The kernel itself has parameters $\theta$ that we want to learn. For example, if we use an RBF kernel, $k(x_i,x_j) = a^2\exp\left(-\frac{1}{2\ell^2}||x-x'||^2\right)$, we want to learn $\theta = \\{a^2, \ell^2\\}$. Let $K(X,X)$ represent an $n \times n$ matrix corresponding to evaluating the kernel for all possible pairs of $n$ training inputs. Let $K(x_\ast,X)$ represent a $1 \times n$ vector formed by evaluating $k(x_\ast, x_i)$, $i=1,\dots,n$. Let $\mu$ be a mean vector formed by evaluating the mean function $m(x)$ at every training point $x$.
 
 Typically in working with Gaussian processes, we follow a two-step procedure. 
 
@@ -540,9 +540,9 @@ The log marginal likelihood is simply a log Gaussian density, which has the form
 $$\log p(\mathbf{y} | \theta, X) = -\frac{1}{2}\mathbf{y}^{\top}[K_{\theta}(X,X) + \sigma^2I]^{-1}\mathbf{y} - \frac{1}{2}\log|K_{\theta}(X,X) + \sigma^2I| + c$$
 
 The predictive distribution has the form:
-$$p(y_* | x_*, \mathbf{y}, \theta) = \mathcal{N}(a_*,v_*)$$
-$$a_* = K_{\theta}(x_*,X)[K_{\theta}(X,X)+\sigma^2I]^{-1}(\mathbf{y}-\mu) + \mu$$
-$$v_* = k_{\theta}(x_*,x_*) - K_{\theta}(x_*,X)[K_{\theta}(X,X)+\sigma^2I]^{-1}K_{\theta}(X,x_*)$$
+$$p(y_\ast | x_\ast, \mathbf{y}, \theta) = \mathcal{N}(a_\ast,v_\ast)$$
+$$a_\ast = K_{\theta}(x_\ast,X)[K_{\theta}(X,X)+\sigma^2I]^{-1}(\mathbf{y}-\mu) + \mu$$
+$$v_\ast = k_{\theta}(x_\ast,x_\ast) - K_{\theta}(x_\ast,X)[K_{\theta}(X,X)+\sigma^2I]^{-1}K_{\theta}(X,x_\ast)$$
 
 ### Interpreting Equations for Learning and Predictions <a id="interpreting-equations-for-learning-and-predictions" name="interpreting-equations-for-learning-and-predictions"></a>
 
@@ -550,9 +550,9 @@ There are some key points to note about the predictive distributions for Gaussia
 
 * Despite the flexibility of the model class, it is possible to do _exact_ Bayesian inference for GP regression in _closed form_. Aside from learning the kernel hyperparameters, there is no _training_. We can write down exactly what equations we want to use to make predictions. Gaussian processes are relatively exceptional in this respect, and it has greatly contributed to their convenience, versatility, and continued popularity. 
 
-* The predictive mean $a_*$ is a linear combination of the training targets $\mathbf{y}$, weighted by the kernel $K_{\theta}(x_*,X)[K_{\theta}(X,X)+\sigma^2I]^{-1}$. As we will see, the kernel (and its hyperparameters) thus plays a crucial role in the generalization properties of the model.
+* The predictive mean $a_\ast$ is a linear combination of the training targets $\mathbf{y}$, weighted by the kernel $K_{\theta}(x_\ast,X)[K_{\theta}(X,X)+\sigma^2I]^{-1}$. As we will see, the kernel (and its hyperparameters) thus plays a crucial role in the generalization properties of the model.
 
-* The predictive mean explicitly depends on the target values $\mathbf{y}$ but the predictive variance does not. The predictive uncertainty instead grows as the test input $x_*$ moves away from the target locations $X$, as governed by the kernel function. However, uncertainty will implicitly depend on the values of the targets $\mathbf{y}$ through the kernel hyperparameters $\theta$, which are learned from the data.
+* The predictive mean explicitly depends on the target values $\mathbf{y}$ but the predictive variance does not. The predictive uncertainty instead grows as the test input $x_\ast$ moves away from the target locations $X$, as governed by the kernel function. However, uncertainty will implicitly depend on the values of the targets $\mathbf{y}$ through the kernel hyperparameters $\theta$, which are learned from the data.
 
 * The marginal likelihood compartmentalizes into model fit and model complexity (log determinant) terms. The marginal likelihood tends to select for hyperparameters that provide the simplest fits that are still consistent with the data. 
 
@@ -613,14 +613,14 @@ d2l.plt.show()
 
 Do these samples look reasonable? Are the high-level properties of the functions aligned with the type of data we are trying to model?
 
-Now let's form the mean and variance of the posterior predictive distribution at any arbitrary test point $x_*$.
+Now let's form the mean and variance of the posterior predictive distribution at any arbitrary test point $x_\ast$.
 
 $$
-\bar{f}_{*} = K(x, x_*)^T (K(x, x) + \sigma^2 I)^{-1}y
+\bar{f}_{\ast} = K(x, x_\ast)^T (K(x, x) + \sigma^2 I)^{-1}y
 $$
 
 $$
-V(f_{*}) = K(x_*, x_*) - K(x, x_*)^T (K(x, x) + \sigma^2 I)^{-1}K(x, x_*)
+V(f_{\ast}) = K(x_\ast, x_\ast) - K(x, x_\ast)^T (K(x, x) + \sigma^2 I)^{-1}K(x, x_\ast)
 $$
 
 Before we make predictions, we should learn our kernel hyperparameters $\theta$ and noise variance $\sigma^2$. To do so, we will maximize the marginal likelihood with respect to these parameters.

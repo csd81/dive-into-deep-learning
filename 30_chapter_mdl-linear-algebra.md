@@ -145,9 +145,9 @@ eigenvectors and the spectral theorem for symmetric matrices
 alone miss ([Section 33.4](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-spectra-in-practice)), and singular vectors with
 optimal low-rank truncation for any shape ([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)). Two
 small matrices keep us honest throughout:
-$\mathbf{A}=\left(\begin{smallmatrix}1&2\\-1&3\end{smallmatrix}\right)$, with
+$\mathbf{A}=\left(\begin{smallmatrix}1&2\\\\-1&3\end{smallmatrix}\right)$, with
 complex eigenvalues, and the shear
-$\mathbf{T}=\left(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\right)$, whose
+$\mathbf{T}=\left(\begin{smallmatrix}1&1\\\\0&1\end{smallmatrix}\right)$, whose
 eigenvectors fail to span the plane.
 
 On a first reading, feel free to skim $n$-dimensional determinants and the

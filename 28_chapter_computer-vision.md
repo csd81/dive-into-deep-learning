@@ -247,7 +247,7 @@ In the example image we used, the cat is in the middle of the image, but this ma
 In [Section 6.5](11_chapter_convolutional-neural-networks.md#sec_pooling), we explained that the pooling layer can reduce the sensitivity of a convolutional layer to the target position.
 In addition, we can also randomly crop the image to make objects appear in different positions in the image at different scales, which can also reduce the sensitivity of a model to the target position.
 
-In the code below, we randomly crop an area with an area of $10\% \sim 100\%$ of the original area each time, and the ratio of width to height of this area is randomly selected from $0.5 \sim 2$. Then, the width and height of the region are both scaled to 200 pixels. 
+In the code below, we randomly crop an area with an area of $10\\% \sim 100\\%$ of the original area each time, and the ratio of width to height of this area is randomly selected from $0.5 \sim 2$. Then, the width and height of the region are both scaled to 200 pixels.
 Unless otherwise specified, the random number between $a$ and $b$ in this section refers to a continuous value obtained by random and uniform sampling from the interval $[a, b]$.
 
 <a id="image-augmentation-flipping-and-cropping-3" name="image-augmentation-flipping-and-cropping-3"></a>
@@ -462,8 +462,8 @@ train_with_data_aug(train_augs, test_augs, net)
 1. Combine multiple different image augmentation methods in model training on the CIFAR-10 dataset. Does it improve test accuracy? 
 1. Refer to the online documentation of the deep learning framework. What other image augmentation methods does it also provide?
 1. Augmentation changes the objective that training minimizes. Consider a linear model $f(\mathbf{x}) = \mathbf{w}^\top \mathbf{x} + b$ trained on augmented inputs.
-    1. For additive noise $\mathbf{x}' = \mathbf{x} + \boldsymbol{\epsilon}$ with $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$ and squared loss, show that $\mathbb{E}_{\boldsymbol{\epsilon}}[(f(\mathbf{x}') - y)^2] = (f(\mathbf{x}) - y)^2 + \sigma^2 \|\mathbf{w}\|^2$. Training with noise is therefore weight decay ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)) with coefficient $\sigma^2$ (Bishop, 1995).
-    1. Let $\mathbf{P}$ be the permutation matrix that flips an image left to right, and let $L(\mathbf{w})$, the loss averaged over every training image and its mirror image, be convex in $\mathbf{w}$. Show that if $\mathbf{w}^*$ minimizes $L$, then so do $\mathbf{P}\mathbf{w}^*$ and $(\mathbf{w}^* + \mathbf{P}\mathbf{w}^*)/2$. What does the last minimizer predict for an image and its mirror image?
+    1. For additive noise $\mathbf{x}' = \mathbf{x} + \boldsymbol{\epsilon}$ with $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$ and squared loss, show that $\mathbb{E}_{\boldsymbol{\epsilon}}[(f(\mathbf{x}') - y)^2] = (f(\mathbf{x}) - y)^2 + \sigma^2 \\|\mathbf{w}\\|^2$. Training with noise is therefore weight decay ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)) with coefficient $\sigma^2$ (Bishop, 1995).
+    1. Let $\mathbf{P}$ be the permutation matrix that flips an image left to right, and let $L(\mathbf{w})$, the loss averaged over every training image and its mirror image, be convex in $\mathbf{w}$. Show that if $\mathbf{w}^\ast$ minimizes $L$, then so do $\mathbf{P}\mathbf{w}^\ast$ and $(\mathbf{w}^\ast + \mathbf{P}\mathbf{w}^\ast)/2$. What does the last minimizer predict for an image and its mirror image?
 1. Augmentation teaches a network only the invariances that it is shown. Use the network trained above with random left-right flips and the network trained without augmentation in problem 1.
     1. Evaluate both networks on the CIFAR-10 test set with every image flipped left to right, with every image flipped upside down, with random brightness changes (`brightness=0.5`), and with random hue changes (`hue=0.5`). Report a table of the five test accuracies of each network, including the unmodified test set. Which accuracy drops does flip augmentation reduce, and which does it leave unchanged?
     1. For the network trained with flips, average the softmax outputs on each test image and on its mirror image (*test-time augmentation*) and report the test accuracy. Explain why this classifier is invariant to left-right flips by construction.
@@ -960,7 +960,7 @@ torch.set_printoptions(2)  # Simplify printing accuracy
 Suppose that the input image has a height of $h$ and width of $w$. 
 We generate anchor boxes with different shapes centered on each pixel of the image.
 Let the *scale* be $s\in (0, 1]$ and
-the *aspect ratio* (ratio of width to height) is $r > 0$. 
+the *aspect ratio* (ratio of width to height) is $r \gt  0$.
 Then the width and height of the anchor box are $ws\sqrt{r}$ and $hs/\sqrt{r}$, respectively.
 Note that when the center position is given, an anchor box with known width and height is determined.
 
@@ -2163,7 +2163,7 @@ where for the same spatial position
 the output channel with index $i(q+1) + j$
 represents the prediction of
 the class $j$ ($0 \leq j \leq q$)
-for the anchor box $i$ ($0 \leq i < a$).
+for the anchor box $i$ ($0 \leq i \lt  a$).
 
 Below we define such a class prediction layer,
 specifying $a$ and $q$ via arguments `num_anchors` and `num_classes`, respectively.
@@ -2724,7 +2724,7 @@ display(img, output.cpu(), threshold=0.9)
 $$
 f(x) =
     \begin{cases}
-    (\sigma x)^2/2,& \textrm{if }|x| < 1/\sigma^2\\
+    (\sigma x)^2/2,& \textrm{if }|x| \lt  1/\sigma^2\\
     |x|-0.5/\sigma^2,& \textrm{otherwise}
     \end{cases}
 $$
@@ -2756,14 +2756,14 @@ d2l.plt.legend();
 
 Besides, in the experiment we used cross-entropy loss for class prediction:
 denoting by $p_j$ the predicted probability for the ground-truth class $j$, the cross-entropy loss is $-\log p_j$. We can also use the focal loss
-(Lin et al., 2017): given hyperparameters $\gamma > 0$
-and $\alpha > 0$, this loss is defined as:
+(Lin et al., 2017): given hyperparameters $\gamma \gt  0$
+and $\alpha \gt  0$, this loss is defined as:
 
 $$ - \alpha (1-p_j)^{\gamma} \log p_j.$$
 
 As we can see, increasing $\gamma$
 can effectively reduce the relative loss
-for well-classified examples (e.g., $p_j > 0.5$)
+for well-classified examples (e.g., $p_j \gt  0.5$)
 so the training
 can focus more on those difficult examples that are misclassified.
 
@@ -5326,7 +5326,7 @@ to Kaggle in the same way described in [Section 4.7](09_chapter_multilayer-perce
 1. The competition scores a submission by the average cross-entropy of the predicted probabilities of the true breeds, so the code submits softmax outputs and reports the validation loss rather than the accuracy.
     1. Compute the score of a submission that assigns probability $1/120$ to every breed.
     1. A submission puts probability 1 on its predicted breed and 0 on all others, and the scorer clips every probability to the interval $[10^{-15}, 1 - 10^{-15}]$. Compute its score when 10% of its predictions are wrong, and compare it with the uniform submission.
-    1. Divide the logits of the trained output network by a temperature $T > 0$, and choose $T$ by minimizing the validation loss over a grid of values. Report the best $T$ and the validation loss before and after the change, and explain why the validation accuracy does not change.
+    1. Divide the logits of the trained output network by a temperature $T \gt  0$, and choose $T$ by minimizing the validation loss over a grid of values. Report the best $T$ and the validation loss before and after the change, and explain why the validation accuracy does not change.
 1. When using the full Kaggle competition dataset, what results can you achieve when you increase `batch_size` (batch size) and `num_epochs` (number of epochs) while setting some other hyperparameters as `lr = 0.01`, `lr_period = 10`, and `lr_decay = 0.1`?
 1. Do you get better results if you use a deeper pretrained model? How do you tune hyperparameters? Can you further improve the results?
 1. The output network takes the pooled features that enter the pretrained model's output layer. Feed it instead the 1000 ImageNet class scores that this layer produces, and compare the validation loss after the same 10 epochs on the full dataset. Explain the result using the fact that the 1000 ImageNet classes include more than a hundred dog breeds.

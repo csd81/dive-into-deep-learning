@@ -9,7 +9,7 @@ it only endures it. The steepest direction caps the step size, the flattest
 direction then crawls, and the number of iterations grows with the condition
 number $\kappa$, or with $\sqrt\kappa$ once momentum is added
 ([Momentum and Acceleration](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-momentum-acceleration)). On our running example
-$\tfrac12(x_1^2 + 1000\,x_2^2)$, that came to $6{,}908$ steps of gradient
+$\tfrac12(x_1^2 + 1000\\,x_2^2)$, that came to $6{,}908$ steps of gradient
 descent, or $315$ with momentum. Yet anyone can solve this problem by
 inspection: divide each coordinate of the gradient by its curvature ($1$ or
 $1000$) and a single step lands directly on the minimum. What can an
@@ -72,7 +72,7 @@ $\mathbf{x}_k$ by its second-order Taylor expansion in the displacement
 $\mathbf{p}$:
 
 $$
-m_k(\mathbf{p}) = f(\mathbf{x}_k) + \mathbf{g}_k^\top \mathbf{p} + \tfrac12\, \mathbf{p}^\top \nabla^2 f(\mathbf{x}_k)\, \mathbf{p}.
+m_k(\mathbf{p}) = f(\mathbf{x}_k) + \mathbf{g}_k^\top \mathbf{p} + \tfrac12\\, \mathbf{p}^\top \nabla^2 f(\mathbf{x}_k)\\, \mathbf{p}.
 $$
 
 <p align="right">(35.2.1)</p>
@@ -81,7 +81,7 @@ $$
 
 When the Hessian $\nabla^2 f(\mathbf{x}_k)$ is positive definite, the model
 $m_k$ is a strictly convex bowl with a unique minimizer, found by setting
-$\nabla m_k(\mathbf{p}) = \mathbf{g}_k + \nabla^2 f(\mathbf{x}_k)\,\mathbf{p} = \mathbf{0}$.
+$\nabla m_k(\mathbf{p}) = \mathbf{g}_k + \nabla^2 f(\mathbf{x}_k)\\,\mathbf{p} = \mathbf{0}$.
 Solving for $\mathbf{p}$ and moving there gives **Newton's method**:
 
 $$
@@ -103,7 +103,7 @@ broadly, Newton's direction belongs to the family of preconditioned steps
 $\mathbf{d} = -\mathbf{P}^{-1}\nabla f$ with a positive definite matrix
 $\mathbf{P}$ (here $\mathbf{P} = \nabla^2 f$). Every such direction is a
 descent direction, since
-$\nabla f^\top \mathbf{d} = -\nabla f^\top \mathbf{P}^{-1}\nabla f < 0$.
+$\nabla f^\top \mathbf{d} = -\nabla f^\top \mathbf{P}^{-1}\nabla f \lt  0$.
 In fact, Newton's direction is simply the direction of steepest descent when
 step lengths are measured in the norm induced by the Hessian rather than the
 Euclidean norm (exercise
@@ -139,11 +139,11 @@ iteration $k$.
 **Proposition (quadratic convergence).** *Let $\nabla f(\mathbf{x}^\star) = \mathbf{0}$,
 and suppose that on a ball around $\mathbf{x}^\star$ the Hessian satisfies
 $\nabla^2 f(\mathbf{x}) \succeq \mu\mathbf{I}$ and
-$\|\nabla^2 f(\mathbf{x}) - \nabla^2 f(\mathbf{y})\| \le L_2\|\mathbf{x} - \mathbf{y}\|$.
+$\\|\nabla^2 f(\mathbf{x}) - \nabla^2 f(\mathbf{y})\\| \le L_2\\|\mathbf{x} - \mathbf{y}\\|$.
 If $\mathbf{x}_k$ lies in the ball, then*
 
 $$
-\|\mathbf{e}_{k+1}\| \;\le\; \frac{L_2}{2\mu}\, \|\mathbf{e}_k\|^2.
+\\|\mathbf{e}_{k+1}\\| \\;\le\\; \frac{L_2}{2\mu}\\, \\|\mathbf{e}_k\\|^2.
 $$
 
 <p align="right">(35.2.3)</p>
@@ -153,22 +153,22 @@ $$
 **Proof.** Abbreviate $\nabla^2 f_k = \nabla^2 f(\mathbf{x}_k)$. Because
 $\nabla f(\mathbf{x}^\star) = \mathbf{0}$, subtracting $\mathbf{x}^\star$
 from the Newton update yields
-$\mathbf{e}_{k+1} = \mathbf{e}_k - (\nabla^2 f_k)^{-1}\mathbf{g}_k = (\nabla^2 f_k)^{-1}\big[\nabla^2 f_k\,\mathbf{e}_k - (\nabla f(\mathbf{x}_k) - \nabla f(\mathbf{x}^\star))\big]$.
+$\mathbf{e}_{k+1} = \mathbf{e}_k - (\nabla^2 f_k)^{-1}\mathbf{g}_k = (\nabla^2 f_k)^{-1}\big[\nabla^2 f_k\\,\mathbf{e}_k - (\nabla f(\mathbf{x}_k) - \nabla f(\mathbf{x}^\star))\big]$.
 Applying the fundamental theorem of calculus along the line segment from
 $\mathbf{x}^\star$ to $\mathbf{x}_k$ expresses the gradient difference as
-$\int_0^1 \nabla^2 f(\mathbf{x}^\star + t\mathbf{e}_k)\,\mathbf{e}_k\,dt$,
+$\int_0^1 \nabla^2 f(\mathbf{x}^\star + t\mathbf{e}_k)\\,\mathbf{e}_k\\,dt$,
 so the bracketed term becomes
-$\int_0^1 \big[\nabla^2 f_k - \nabla^2 f(\mathbf{x}^\star + t\mathbf{e}_k)\big]\mathbf{e}_k\,dt$.
+$\int_0^1 \big[\nabla^2 f_k - \nabla^2 f(\mathbf{x}^\star + t\mathbf{e}_k)\big]\mathbf{e}_k\\,dt$.
 Since $\mathbf{x}_k$ and $\mathbf{x}^\star + t\mathbf{e}_k$ are separated by
 $(1 - t)\mathbf{e}_k$, the Lipschitz bound on the Hessian gives this integral
 norm at most
-$\int_0^1 L_2(1 - t)\|\mathbf{e}_k\|^2\,dt = \tfrac{L_2}{2}\|\mathbf{e}_k\|^2$.
-Combining this with $\|(\nabla^2 f_k)^{-1}\| \le 1/\mu$ completes the
+$\int_0^1 L_2(1 - t)\\|\mathbf{e}_k\\|^2\\,dt = \tfrac{L_2}{2}\\|\mathbf{e}_k\\|^2$.
+Combining this with $\\|(\nabla^2 f_k)^{-1}\\| \le 1/\mu$ completes the
 proof. $\blacksquare$
 
 To read what [Eq. 35.2.3](#eq_mdl-opt-newton-error) implies, multiply both sides by
 $L_2/(2\mu)$:
-$\tfrac{L_2}{2\mu}\|\mathbf{e}_{k+1}\| \le \big(\tfrac{L_2}{2\mu}\|\mathbf{e}_k\|\big)^2$.
+$\tfrac{L_2}{2\mu}\\|\mathbf{e}_{k+1}\\| \le \big(\tfrac{L_2}{2\mu}\\|\mathbf{e}_k\\|\big)^2$.
 The scaled error squares at every step. If it starts below $1$, it shrinks
 monotonically and every subsequent iterate remains in the ball. Once it drops
 below $0.1$, it plunges to $10^{-2}$, $10^{-4}$, $10^{-8}$, roughly doubling
@@ -183,17 +183,17 @@ the Hessian is positive definite. The standard safeguard is **damping**:
 update via $\mathbf{x}_k + \alpha_k\mathbf{p}_k$ along the Newton direction
 $\mathbf{p}_k = -(\nabla^2 f(\mathbf{x}_k))^{-1}\mathbf{g}_k$, choosing
 $\alpha_k \le 1$ by backtracking until the Armijo condition
-$f(\mathbf{x}_k + \alpha\mathbf{p}_k) \le f(\mathbf{x}_k) + c\,\alpha\,\mathbf{g}_k^\top\mathbf{p}_k$
+$f(\mathbf{x}_k + \alpha\mathbf{p}_k) \le f(\mathbf{x}_k) + c\\,\alpha\\,\mathbf{g}_k^\top\mathbf{p}_k$
 holds (the general-direction form of the Armijo rule in [Section 35.1](32_chapter_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization)). Near a
 minimizer with a positive definite Hessian, the full step $\alpha = 1$
-automatically passes this test whenever $c < \tfrac12$, so damping adds no
+automatically passes this test whenever $c \lt  \tfrac12$, so damping adds no
 overhead once quadratic convergence kicks in.
 
 To test these predictions in code, we use $\ell_2$-regularized logistic
 regression on $n = 200$ synthetic examples in $d = 5$ dimensions,
 
 $$
-f(\mathbf{w}) = \frac1n \sum_{i=1}^n \log\big(1 + \exp(-y_i\,\mathbf{x}_i^\top \mathbf{w})\big) + \frac{\nu}{2}\|\mathbf{w}\|^2,
+f(\mathbf{w}) = \frac1n \sum_{i=1}^n \log\big(1 + \exp(-y_i\\,\mathbf{x}_i^\top \mathbf{w})\big) + \frac{\nu}{2}\\|\mathbf{w}\\|^2,
 \qquad \nu = 0.1,
 $$
 
@@ -383,7 +383,7 @@ updated approximation $\mathbf{M}_{k+1}$ to obey the same **secant
 equation**:
 
 $$
-\mathbf{M}_{k+1}\,\mathbf{y}_k = \mathbf{s}_k .
+\mathbf{M}_{k+1}\\,\mathbf{y}_k = \mathbf{s}_k .
 $$
 
 <p align="right">(35.2.4)</p>
@@ -397,7 +397,7 @@ norm:
 
 $$
 \mathbf{M}_{k+1}
-=(\mathbf{I}-\gamma_k\mathbf s_k\mathbf y_k^\top)\,\mathbf{M}_k\,
+=(\mathbf{I}-\gamma_k\mathbf s_k\mathbf y_k^\top)\\,\mathbf{M}_k\\,
  (\mathbf{I}-\gamma_k\mathbf y_k\mathbf s_k^\top)
  +\gamma_k\mathbf s_k\mathbf s_k^\top,
 \qquad
@@ -411,11 +411,11 @@ $$
 Even without deriving [Eq. 35.2.5](#eq_mdl-opt-bfgs), we can read off how it works
 (dropping the index $k$ on the pair for clarity). The right factor
 $\mathbf{I} - \gamma\mathbf{y}\mathbf{s}^\top$ sends $\mathbf{y}$ to zero,
-because $\gamma\,\mathbf{s}^\top\mathbf{y} = 1$, while leaving every vector
+because $\gamma\\,\mathbf{s}^\top\mathbf{y} = 1$, while leaving every vector
 orthogonal to $\mathbf{s}$ untouched. Thus the first term erases what
 $\mathbf{M}_k$ previously predicted along $\mathbf{y}$, and the second term
 writes in the new observation:
-$\mathbf{M}_{k+1}\mathbf{y} = \gamma\,\mathbf{s}\,(\mathbf{s}^\top\mathbf{y}) = \mathbf{s}$,
+$\mathbf{M}_{k+1}\mathbf{y} = \gamma\\,\mathbf{s}\\,(\mathbf{s}^\top\mathbf{y}) = \mathbf{s}$,
 satisfying the secant equation.
 
 Just as importantly, the update preserves positive definiteness, ensuring
@@ -424,11 +424,11 @@ remains a descent direction. For any nonzero vector $\mathbf{z}$, set
 $\mathbf{w} = (\mathbf{I} - \gamma\mathbf{y}\mathbf{s}^\top)\mathbf{z}$, so
 that
 $\mathbf{z}^\top\mathbf{M}_{k+1}\mathbf{z} = \mathbf{w}^\top\mathbf{M}_k\mathbf{w} + \gamma(\mathbf{s}^\top\mathbf{z})^2$.
-When $\mathbf{M}_k \succ 0$ and $\gamma > 0$, both terms are nonnegative and
+When $\mathbf{M}_k \succ 0$ and $\gamma \gt  0$, both terms are nonnegative and
 cannot vanish simultaneously: $\mathbf{w} = \mathbf{0}$ forces
-$\mathbf{z} = \gamma(\mathbf{s}^\top\mathbf{z})\,\mathbf{y}$, which requires
-$\mathbf{s}^\top\mathbf{z} \neq 0$. The requirement $\gamma > 0$ is the
-**curvature condition** $\mathbf{y}_k^\top\mathbf{s}_k > 0$, meaning that the
+$\mathbf{z} = \gamma(\mathbf{s}^\top\mathbf{z})\\,\mathbf{y}$, which requires
+$\mathbf{s}^\top\mathbf{z} \neq 0$. The requirement $\gamma \gt  0$ is the
+**curvature condition** $\mathbf{y}_k^\top\mathbf{s}_k \gt  0$, meaning that the
 directional slope increased along the step. It holds automatically on any
 strictly convex objective; on general objectives, the line search enforces it
 via a second check known as the Wolfe condition (Nocedal & Wright, 2006).
@@ -504,7 +504,7 @@ method** instead minimizes the quadratic model inside a ball of radius
 $\Delta_k$, which represents how far we believe the approximation holds:
 
 $$
-\min_{\|\mathbf p\|\le\Delta_k}
+\min_{\\|\mathbf p\\|\le\Delta_k}
  m_k(\mathbf p)
  =f(\mathbf x_k)+\nabla f(\mathbf x_k)^\top\mathbf p
   +\tfrac12\mathbf p^\top \mathbf{B}_k\mathbf p.
@@ -521,13 +521,13 @@ continuous function achieves a minimum on a compact set. Better still, the
 exact solutions of this constrained problem have a clean characterization.
 
 **Proposition (solution of the subproblem).** *A step $\mathbf{p}$ with
-$\|\mathbf{p}\| \le \Delta$ solves [Eq. 35.2.6](#eq_mdl-opt-trust-region) if and only
+$\\|\mathbf{p}\\| \le \Delta$ solves [Eq. 35.2.6](#eq_mdl-opt-trust-region) if and only
 if there is a $\tau \ge 0$ with*
 
 $$
-(\mathbf{B} + \tau\mathbf{I})\,\mathbf{p} = -\mathbf{g},
+(\mathbf{B} + \tau\mathbf{I})\\,\mathbf{p} = -\mathbf{g},
 \qquad \mathbf{B} + \tau\mathbf{I} \succeq \mathbf{0},
-\qquad \tau\,(\Delta - \|\mathbf{p}\|) = 0.
+\qquad \tau\\,(\Delta - \\|\mathbf{p}\\|) = 0.
 $$
 
 This result is Theorem 4.1 of Nocedal & Wright (2006); exercise
@@ -537,10 +537,10 @@ uniform shift $\tau$ to every eigenvalue of $\mathbf{B}$, just enough to
 make the shifted quadratic convex. Two cases arise. When $\mathbf{B}$ is
 positive definite and the unconstrained Newton step already lies inside the
 ball, we have $\tau = 0$ and simply take the Newton step. Otherwise the
-solution lies on the boundary $\|\mathbf{p}\| = \Delta$, and $\tau$ is the
+solution lies on the boundary $\\|\mathbf{p}\\| = \Delta$, and $\tau$ is the
 root of the scalar equation
-$\|(\mathbf{B} + \tau\mathbf{I})^{-1}\mathbf{g}\| = \Delta$ over
-$\tau > -\lambda_{\min}(\mathbf{B})$, where the left-hand side decreases
+$\\|(\mathbf{B} + \tau\mathbf{I})^{-1}\mathbf{g}\\| = \Delta$ over
+$\tau \gt  -\lambda_{\min}(\mathbf{B})$, where the left-hand side decreases
 strictly as $\tau$ grows.
 
 This scalar equation fails to have a root only in the degenerate *hard case*,
@@ -549,7 +549,7 @@ smallest eigenvalue of $\mathbf{B}$ (explored in part d of exercise
 [Trust region at a saddle](#ex_mdl-gradient-based-optimization-trust-region-saddle)). As we will
 see in [Section 35.6](32_chapter_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality), the shift $\tau$
 is simply the Lagrange multiplier enforcing the constraint
-$\tfrac12\|\mathbf{p}\|^2 \le \tfrac12\Delta^2$.
+$\tfrac12\\|\mathbf{p}\\|^2 \le \tfrac12\Delta^2$.
 
 Between iterations, the radius $\Delta_k$ adapts according to how accurately
 the model predicted the actual drop in $f$. After solving
@@ -567,10 +567,10 @@ $$
 <a id="eq_mdl-opt-trust-ratio" name="eq_mdl-opt-trust-ratio"></a>
 
 A ratio near $1$ indicates that the quadratic model matched the objective
-well. In the implementation below, we accept the step whenever $r_k > 0.1$.
+well. In the implementation below, we accept the step whenever $r_k \gt  0.1$.
 Independently, we shrink the radius to $\Delta \leftarrow \Delta/4$ whenever
-$r_k < \tfrac14$, and we double it when $r_k > \tfrac34$ and the step hit
-the boundary $\|\mathbf{p}_k\| = \Delta_k$.
+$r_k \lt  \tfrac14$, and we double it when $r_k \gt  \tfrac34$ and the step hit
+the boundary $\\|\mathbf{p}_k\\| = \Delta_k$.
 
 #### The Trust-Region Step at a Saddle <a id="the-trust-region-step-at-a-saddle" name="the-trust-region-step-at-a-saddle"></a>
 
@@ -592,9 +592,9 @@ straight toward it.
 
 To see where this subproblem solution leads over several iterations, we first
 implement `tr_step(g, B, Delta)`, which returns the unconstrained Newton step
-when $\mathbf{B} \succ \mathbf{0}$ and $\|\mathbf{B}^{-1}\mathbf{g}\| \le \Delta$,
+when $\mathbf{B} \succ \mathbf{0}$ and $\\|\mathbf{B}^{-1}\mathbf{g}\\| \le \Delta$,
 and otherwise bisects on $\tau$ until
-$\|(\mathbf{B} + \tau\mathbf{I})^{-1}\mathbf{g}\| = \Delta$:
+$\\|(\mathbf{B} + \tau\mathbf{I})^{-1}\mathbf{g}\\| = \Delta$:
 
 <a id="mdl-gradient-based-optimization-the-trust-region-step-at-a-saddle-1" name="mdl-gradient-based-optimization-the-trust-region-step-at-a-saddle-1"></a>
 
@@ -615,7 +615,7 @@ def tr_step(g, B, Delta):
 
 Starting from $\mathbf{x} = (0.5, 0.3)$ with $\Delta = 0.5$, we now run six
 trust-region iterations on $f_s$, printing the iterate, objective value, step
-norm $\|\mathbf{p}\|$, shift $\tau$, agreement ratio $r$, and radius $\Delta$
+norm $\\|\mathbf{p}\\|$, shift $\tau$, agreement ratio $r$, and radius $\Delta$
 at each step:
 
 <a id="mdl-gradient-based-optimization-the-trust-region-step-at-a-saddle-2" name="mdl-gradient-based-optimization-the-trust-region-step-at-a-saddle-2"></a>
@@ -697,12 +697,12 @@ accordingly.
        Newton's iterates for $f$.
     1. Run gradient descent with step $\eta$ on $h$ and map every iterate
        back by $\mathbf{x}_k = \mathbf{T}\mathbf{y}_k$. Show that the mapped iterates
-       follow $\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\, \mathbf{P}^{-1} \nabla f(\mathbf{x}_k)$
+       follow $\mathbf{x}_{k+1} = \mathbf{x}_k - \eta\\, \mathbf{P}^{-1} \nabla f(\mathbf{x}_k)$
        for a positive definite matrix $\mathbf{P}$, and find $\mathbf{P}$. By
        problem [Preconditioned descent directions](32_chapter_mdl-optimization-01-notation.md#ex_mdl-gradient-based-optimization-show-that-is-de)b
-       this direction is the steepest one in the norm $\|\cdot\|_{\mathbf{P}}$.
-       What is $\|\mathbf{x}\|_{\mathbf{P}}$ in the coordinates $\mathbf{y}$?
-    1. For $f(\mathbf{x}) = \tfrac12\mathbf{x}^\top \mathbf{A}\,\mathbf{x}$ with
+       this direction is the steepest one in the norm $\\|\cdot\\|_{\mathbf{P}}$.
+       What is $\\|\mathbf{x}\\|_{\mathbf{P}}$ in the coordinates $\mathbf{y}$?
+    1. For $f(\mathbf{x}) = \tfrac12\mathbf{x}^\top \mathbf{A}\\,\mathbf{x}$ with
        $\mathbf{A} = \mathrm{diag}(1, 1000)$, the $\kappa = 1000$ quadratic of the
        Newton subsection, find a diagonal $\mathbf{T}$ for which gradient
        descent on $h$ with $\eta = 1$ reaches the minimizer in one step. What
@@ -718,15 +718,15 @@ accordingly.
        $\nabla f(\mathbf{x}_{k+1})^\top\mathbf{p}_k = 0$, and that
        $\mathbf{y}_k = \mathbf{A}\mathbf{s}_k$.
     1. Show the hereditary property: if $\mathbf{M}_k\mathbf{y}_j = \mathbf{s}_j$
-       for all $j < k$ and the steps $\mathbf{s}_0, \ldots, \mathbf{s}_{k-1}$,
+       for all $j \lt  k$ and the steps $\mathbf{s}_0, \ldots, \mathbf{s}_{k-1}$,
        $\mathbf{s}_k$ are $\mathbf{A}$-conjugate, then
        $\mathbf{M}_{k+1}\mathbf{y}_j = \mathbf{s}_j$ for all $j \le k$. (Hint:
        $\mathbf{s}_j^\top\mathbf{y}_k = \mathbf{s}_j^\top\mathbf{A}\mathbf{s}_k = 0$
-       for $j < k$.) Conclude that after $d$ linearly independent steps
+       for $j \lt  k$.) Conclude that after $d$ linearly independent steps
        $\mathbf{M}_d\mathbf{A} = \mathbf{I}$.
     1. Run the BFGS loop of the text in $d = 6$ dimensions, on a randomly
        rotated quadratic with eigenvalues from $1$ to $1000$. Print
-       $\max_{j \le k}\|\mathbf{M}_{k+1}\mathbf{y}_j - \mathbf{s}_j\|$
+       $\max_{j \le k}\\|\mathbf{M}_{k+1}\mathbf{y}_j - \mathbf{s}_j\\|$
        after each step, and confirm that it stays at rounding level and that
        $\mathbf{M}_6 = \mathbf{A}^{-1}$. How far from the minimizer is
        gradient descent at its best fixed step after the same six
@@ -734,7 +734,7 @@ accordingly.
     1. The symmetric rank-one update
        $\mathbf{M}_{k+1} = \mathbf{M}_k + \frac{(\mathbf{s} - \mathbf{M}_k\mathbf{y})(\mathbf{s} - \mathbf{M}_k\mathbf{y})^\top}{(\mathbf{s} - \mathbf{M}_k\mathbf{y})^\top\mathbf{y}}$
        also satisfies the secant equation. Show by a $2 \times 2$ example that
-       it need not stay positive definite even when $\mathbf{y}^\top\mathbf{s} > 0$,
+       it need not stay positive definite even when $\mathbf{y}^\top\mathbf{s} \gt  0$,
        and say which of the two checks in the text fails for it.
 
 1. <a id="ex_mdl-gradient-based-optimization-trust-region-saddle" name="ex_mdl-gradient-based-optimization-trust-region-saddle"></a>[code] **Trust region at a saddle.** ● Consider the model
@@ -747,20 +747,20 @@ accordingly.
     1. Prove that the conditions of the subproblem proposition are
        sufficient: if $(\mathbf{B} + \tau\mathbf{I})\mathbf{p} = -\mathbf{g}$
        with $\tau \ge 0$, $\mathbf{B} + \tau\mathbf{I} \succeq \mathbf{0}$, and
-       $\tau(\Delta - \|\mathbf{p}\|) = 0$, then every $\|\mathbf{q}\| \le \Delta$
+       $\tau(\Delta - \\|\mathbf{p}\\|) = 0$, then every $\\|\mathbf{q}\\| \le \Delta$
        satisfies
-       $m(\mathbf{q}) \ge m(\mathbf{p}) + \tfrac{\tau}{2}(\|\mathbf{p}\|^2 - \|\mathbf{q}\|^2) \ge m(\mathbf{p})$.
+       $m(\mathbf{q}) \ge m(\mathbf{p}) + \tfrac{\tau}{2}(\\|\mathbf{p}\\|^2 - \\|\mathbf{q}\\|^2) \ge m(\mathbf{p})$.
        (Hint: expand $m(\mathbf{q}) - m(\mathbf{p})$ around $\mathbf{p}$ and use
        $\mathbf{g} = -(\mathbf{B} + \tau\mathbf{I})\mathbf{p}$.)
     1. For $\Delta = \tfrac12$ find $\tau \ge 1$ by bisection on
-       $\|(\mathbf{B} + \tau\mathbf{I})^{-1}\mathbf{g}\| = \Delta$ (the answer
+       $\\|(\mathbf{B} + \tau\mathbf{I})^{-1}\mathbf{g}\\| = \Delta$ (the answer
        is $\tau \approx 1.65$, $\mathbf{p} \approx (-0.19, 0.46)$), and check
        that the step increases the coordinate with negative curvature while
        the Newton step decreases it.
     1. Replace $\mathbf{g}$ by $(\tfrac12, 0)$. Show that
-       $\|(\mathbf{B} + \tau\mathbf{I})^{-1}\mathbf{g}\| = \tfrac12/(1 + \tau) \le \tfrac14$
-       for all $\tau > 1$, so the boundary equation has no solution with
-       $\tau > 1$. Find the minimizers on the ball directly (they have
+       $\\|(\mathbf{B} + \tau\mathbf{I})^{-1}\mathbf{g}\\| = \tfrac12/(1 + \tau) \le \tfrac14$
+       for all $\tau \gt  1$, so the boundary equation has no solution with
+       $\tau \gt  1$. Find the minimizers on the ball directly (they have
        $\tau = 1$ and $p_2 = \pm\sqrt{\Delta^2 - p_1^2}$), and explain in one
        sentence what the ball does with a direction of negative curvature that
        the gradient does not see.
@@ -814,7 +814,7 @@ close by asking which parts of the theory carry over to them. If you are in a
 hurry, you can read the chord and tangent conditions in
 [Convex Functions](#subsec_mdl-three-lenses) and jump straight to
 [Consequences of Convexity](32_chapter_mdl-optimization-03-convexity.md#subsec_mdl-why-convexity-matters). Two examples will accompany us
-throughout: the chapter's running quadratic $\tfrac12(x_1^2 + 1000\,x_2^2)$ for
+throughout: the chapter's running quadratic $\tfrac12(x_1^2 + 1000\\,x_2^2)$ for
 measuring convergence rates, and the double well $\phi$, which fails every test
 of convexity we throw at it.
 
@@ -845,7 +845,7 @@ of its points stays entirely inside the set. Formally, a set
 $C \subseteq \mathbb{R}^d$ of $d$-dimensional points is **convex** if
 
 $$
-\theta \mathbf{x} + (1 - \theta)\, \mathbf{y} \in C
+\theta \mathbf{x} + (1 - \theta)\\, \mathbf{y} \in C
 \qquad \textrm{for all } \mathbf{x}, \mathbf{y} \in C \textrm{ and all } \theta \in [0, 1].
 $$
 
@@ -860,28 +860,28 @@ contrasts a convex set with a nonconvex crescent and illustrates the two convex
 sets that appear most often in deep learning: the probability simplex and a
 half-space.
 
-![Convex versus nonconvex sets. Left: a convex set, where the segment between any two points stays inside. Middle: a nonconvex crescent, where a chord between two of its points passes outside the set. Right: the probability simplex $\{\mathbf{p}\succeq0,\ \mathbf{1}^\top\mathbf{p}=1\}$ and a half-space $\{\mathbf{x}:\mathbf{a}^\top\mathbf{x}\leq b\}$, both convex.](img/mdl-opt-convex-vs-nonconvex-set.svg)
+![Convex versus nonconvex sets. Left: a convex set, where the segment between any two points stays inside. Middle: a nonconvex crescent, where a chord between two of its points passes outside the set. Right: the probability simplex $\\{\mathbf{p}\succeq0,\ \mathbf{1}^\top\mathbf{p}=1\\}$ and a half-space $\\{\mathbf{x}:\mathbf{a}^\top\mathbf{x}\leq b\\}$, both convex.](img/mdl-opt-convex-vs-nonconvex-set.svg)
 
 <a id="fig_mdl-opt-convex-vs-nonconvex-set" name="fig_mdl-opt-convex-vs-nonconvex-set"></a>
 
 To see what the definition rules out, consider the annulus
-$\{\mathbf{x} : 1 \le \|\mathbf{x}\| \le 2\}$. It contains both
+$\\{\mathbf{x} : 1 \le \\|\mathbf{x}\\| \le 2\\}$. It contains both
 $(\tfrac32, 0)$ and $(-\tfrac32, 0)$, yet their midpoint is the origin, which
 lies in the hole. A single missing midpoint is enough to violate
 [Eq. 35.3.1](#eq_mdl-opt-convex-set).
 
 Three families of convex sets cover almost everything we meet in this chapter.
-First, any hyperplane $\{\mathbf{x} : \mathbf{a}^\top\mathbf{x} = b\}$ and any
-half-space $\{\mathbf{x} : \mathbf{a}^\top\mathbf{x} \le b\}$ are convex
+First, any hyperplane $\\{\mathbf{x} : \mathbf{a}^\top\mathbf{x} = b\\}$ and any
+half-space $\\{\mathbf{x} : \mathbf{a}^\top\mathbf{x} \le b\\}$ are convex
 because $\mathbf{a}^\top\mathbf{x}$ is linear: a weighted average of two
 numbers equal to $b$ (or at most $b$) is again equal to $b$ (or at most $b$).
-Second, any norm ball $\{\mathbf{x} : \|\mathbf{x}\| \le r\}$ is convex by the
+Second, any norm ball $\\{\mathbf{x} : \\|\mathbf{x}\\| \le r\\}$ is convex by the
 triangle inequality and homogeneity,
-$\|\theta\mathbf{x} + (1-\theta)\mathbf{y}\| \le \theta\|\mathbf{x}\| + (1-\theta)\|\mathbf{y}\| \le r$.
+$\\|\theta\mathbf{x} + (1-\theta)\mathbf{y}\\| \le \theta\\|\mathbf{x}\\| + (1-\theta)\\|\mathbf{y}\\| \le r$.
 This single check covers both the $\ell_2$ balls of weight decay and gradient
 clipping and the $\ell_1$ balls of sparsity-inducing regularization. Third is
 the probability simplex
-$\Delta = \{\mathbf{p} \in \mathbb{R}^d : \mathbf{p} \succeq 0,\ \mathbf{1}^\top\mathbf{p} = 1\}$,
+$\Delta = \\{\mathbf{p} \in \mathbb{R}^d : \mathbf{p} \succeq 0,\ \mathbf{1}^\top\mathbf{p} = 1\\}$,
 where $\mathbf{p} \succeq 0$ means every entry is nonnegative. Attention
 weights, class probabilities, and mixture weights all live on $\Delta$, and its
 convexity follows immediately from our next rule.
@@ -932,8 +932,8 @@ function $f : C \to \mathbb{R}$ on a convex domain $C$ is **convex** if its
 graph lies on or below every chord joining two of its points:
 
 $$
-f\left(\theta \mathbf{x} + (1 - \theta)\, \mathbf{y}\right)
-\;\le\; \theta f(\mathbf{x}) + (1 - \theta) f(\mathbf{y})
+f\left(\theta \mathbf{x} + (1 - \theta)\\, \mathbf{y}\right)
+\\;\le\\; \theta f(\mathbf{x}) + (1 - \theta) f(\mathbf{y})
 \qquad \textrm{for all } \mathbf{x}, \mathbf{y} \in C,\ \theta \in [0, 1].
 $$
 
@@ -952,7 +952,7 @@ $x$, $y$, and $\theta$, expanding the squares shows that the height gap between
 chord and graph is
 
 $$
-\theta x^2 + (1-\theta) y^2 - \left(\theta x + (1-\theta) y\right)^2 = \theta(1-\theta)(x-y)^2 \;\ge\; 0.
+\theta x^2 + (1-\theta) y^2 - \left(\theta x + (1-\theta) y\right)^2 = \theta(1-\theta)(x-y)^2 \\;\ge\\; 0.
 $$
 
 Thus $x^2$ is convex, with a gap that grows quadratically with the separation
@@ -970,23 +970,23 @@ belong to the domain where $f$ is defined.
 
 Convex functions and convex sets are two sides of the same geometric coin. The
 **epigraph** of $f$ is the region on and above its graph,
-$\{(\mathbf{x}, t) : t \ge f(\mathbf{x})\}$. A function $f$ is convex if and
+$\\{(\mathbf{x}, t) : t \ge f(\mathbf{x})\\}$. A function $f$ is convex if and
 only if its epigraph is a convex set, because a chord between two points of the
 epigraph stays above the graph precisely when [Eq. 35.3.2](#eq_mdl-opt-chord) holds.
 Convexity also passes from functions to sets via their **sublevel sets**
-$\{\mathbf{x} \in C : f(\mathbf{x}) \le c\}$: if $f(\mathbf{x}) \le c$ and
+$\\{\mathbf{x} \in C : f(\mathbf{x}) \le c\\}$: if $f(\mathbf{x}) \le c$ and
 $f(\mathbf{y}) \le c$, the chord inequality immediately gives
 $f(\theta\mathbf{x} + (1-\theta)\mathbf{y}) \le \theta c + (1-\theta) c = c$.
 This is why any inequality constraint $g(\mathbf{x}) \le 0$ with a convex $g$
 automatically carves out a convex feasible region.
 [Figure: Epigraphs and sublevel sets](#fig_mdl-opt-epigraph-sublevel)(a) shows both sets for a parabola.
 
-![Epigraphs and sublevel sets. (a) The epigraph of the convex function $f(x) = \tfrac12 x^2 + \tfrac14$ (shaded, continuing upward without bound) is a convex set, so the chord between any two of its points stays inside it. Cutting the epigraph at height $c$ and projecting onto the $x$-axis gives the sublevel set $\{f \le c\}$. (b) Every sublevel set of $f(x) = \sqrt{|x|}$ is an interval, yet the epigraph is not convex: the midpoint of the chord lies below the graph.](img/mdl-opt-epigraph-sublevel.svg)
+![Epigraphs and sublevel sets. (a) The epigraph of the convex function $f(x) = \tfrac12 x^2 + \tfrac14$ (shaded, continuing upward without bound) is a convex set, so the chord between any two of its points stays inside it. Cutting the epigraph at height $c$ and projecting onto the $x$-axis gives the sublevel set $\\{f \le c\\}$. (b) Every sublevel set of $f(x) = \sqrt{|x|}$ is an interval, yet the epigraph is not convex: the midpoint of the chord lies below the graph.](img/mdl-opt-epigraph-sublevel.svg)
 
 <a id="fig_mdl-opt-epigraph-sublevel" name="fig_mdl-opt-epigraph-sublevel"></a>
 
 Be careful, though: the converse does not hold. Every sublevel set of
-$f(x) = \sqrt{|x|}$ is a convex interval $\{|x| \le c^2\}$, yet $f$ itself is
+$f(x) = \sqrt{|x|}$ is a convex interval $\\{|x| \le c^2\\}$, yet $f$ itself is
 not convex. At $x = 0$, $y = 1$, and $\theta = \tfrac12$, the graph sits at
 $\sqrt{1/2} \approx 0.71$ while the chord sits below it at $0.5$
 ([Figure: Epigraphs and sublevel sets](#fig_mdl-opt-epigraph-sublevel)(b)).
@@ -1006,19 +1006,19 @@ basins on the double well.
 $C$, every local minimizer of $f$ on $C$ is a global minimizer.*
 
 **Proof.** Let $\mathbf{x}^\star$ be a local minimizer and let
-$\mathbf{y} \in C$ be any other point. For sufficiently small $\theta > 0$, the
+$\mathbf{y} \in C$ be any other point. For sufficiently small $\theta \gt  0$, the
 point $\mathbf{z}_\theta = (1-\theta)\mathbf{x}^\star + \theta\mathbf{y}$ along
 the segment toward $\mathbf{y}$ falls inside the neighborhood where
 $\mathbf{x}^\star$ is minimal. Combining local minimality with the chord
 inequality gives
 
 $$
-f(\mathbf{x}^\star) \;\le\; f(\mathbf{z}_\theta)
-\;\le\; (1-\theta)f(\mathbf{x}^\star) + \theta f(\mathbf{y}).
+f(\mathbf{x}^\star) \\;\le\\; f(\mathbf{z}_\theta)
+\\;\le\\; (1-\theta)f(\mathbf{x}^\star) + \theta f(\mathbf{y}).
 $$
 
 Subtract $(1-\theta)f(\mathbf{x}^\star)$ from both sides and divide by
-$\theta > 0$ to obtain $f(\mathbf{x}^\star) \le f(\mathbf{y})$. $\blacksquare$
+$\theta \gt  0$ to obtain $f(\mathbf{x}^\star) \le f(\mathbf{y})$. $\blacksquare$
 
 The geometric picture is just as crisp: if any strictly better point
 $\mathbf{y}$ existed anywhere in $C$, the chord from $\mathbf{x}^\star$ toward
@@ -1067,7 +1067,7 @@ $x \approx 0.9304$ with $\phi \approx 0.483$—nearly a full unit worse. The
 local maximum separating the two basins sits at $x \approx 0.127$, so a
 fraction $(1.5 - 0.127)/3 \approx 0.458$ of uniform starts fall to its right.
 Across random draws, the observed share hovers within a few percentage points
-of $46\%$, matching the prediction up to the sampling noise of $500$ starts.
+of $46\\%$, matching the prediction up to the sampling noise of $500$ starts.
 
 Both experiments ran the exact same optimizer; only the objective changed.
 Convexity eliminates the second basin, though it does not by itself guarantee
@@ -1082,7 +1082,7 @@ an equivalent first-order form: the tangent hyperplane at any point is a
 *global under-estimator* of the function,
 
 $$
-f(\mathbf{y}) \;\ge\; f(\mathbf{x}) + \nabla f(\mathbf{x})^\top (\mathbf{y} - \mathbf{x})
+f(\mathbf{y}) \\;\ge\\; f(\mathbf{x}) + \nabla f(\mathbf{x})^\top (\mathbf{y} - \mathbf{x})
 \qquad \textrm{for all } \mathbf{x}, \mathbf{y} \in C.
 $$
 
@@ -1117,7 +1117,7 @@ $$
 In one dimension this reduces to the familiar calculus rule $f''(x) \ge 0$: the
 curve bends upward. In $d$ dimensions it says that every one-dimensional slice
 through $\mathbf{x}$ bends upward, since
-$\mathbf{v}^\top \nabla^2 f(\mathbf{x})\, \mathbf{v}$ is the second derivative
+$\mathbf{v}^\top \nabla^2 f(\mathbf{x})\\, \mathbf{v}$ is the second derivative
 of $f$ along the line in direction $\mathbf{v}$
 ([Section 34.2](31_chapter_mdl-calculus-02-multivariable-calculus.md#sec_mdl-multivariable_calculus)).
 
@@ -1125,10 +1125,10 @@ This matrix test settles three workhorse examples immediately. First, a
 quadratic $\tfrac12\mathbf{x}^\top \mathbf{A} \mathbf{x} + \mathbf{b}^\top\mathbf{x}$
 with symmetric $\mathbf{A}$ has constant Hessian $\mathbf{A}$, so it is convex
 if and only if $\mathbf{A} \succeq 0$. Second, the least-squares loss
-$\tfrac12\|\mathbf{X}\mathbf{w} - \mathbf{y}\|^2$ for a design matrix
+$\tfrac12\\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2$ for a design matrix
 $\mathbf{X} \in \mathbb{R}^{n \times d}$ ($n$ examples, $d$ weights) has
 Hessian $\mathbf{X}^\top \mathbf{X}$; because
-$\mathbf{v}^\top \mathbf{X}^\top\mathbf{X} \mathbf{v} = \|\mathbf{X}\mathbf{v}\|^2 \ge 0$
+$\mathbf{v}^\top \mathbf{X}^\top\mathbf{X} \mathbf{v} = \\|\mathbf{X}\mathbf{v}\\|^2 \ge 0$
 for every $\mathbf{v}$, least squares is always convex
 ([Positive Definiteness](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#subsec_mdl-psd)). Third, the scalar functions $e^x$, $-\log x$, and
 $x \log x$ are all convex on their domains, since their second derivatives
@@ -1159,7 +1159,7 @@ both sides, and divide by $\theta$:
 
 $$
 \frac{f(\mathbf{x} + \theta(\mathbf{y} - \mathbf{x})) - f(\mathbf{x})}{\theta}
-\;\le\; f(\mathbf{y}) - f(\mathbf{x}).
+\\;\le\\; f(\mathbf{y}) - f(\mathbf{x}).
 $$
 
 Letting $\theta \downarrow 0$, the left side approaches the directional
@@ -1184,23 +1184,23 @@ leaving [Eq. 35.3.2](#eq_mdl-opt-chord).
 *(Second-order $\Rightarrow$ first-order.)* Restrict $f$ to the line segment
 between $\mathbf{x}$ and $\mathbf{y}$ by defining
 $g(t) = f(\mathbf{x} + t(\mathbf{y} - \mathbf{x}))$. Its second derivative is
-$g''(t) = (\mathbf{y} - \mathbf{x})^\top \nabla^2 f(\mathbf{x} + t(\mathbf{y} - \mathbf{x}))\,(\mathbf{y} - \mathbf{x}) \ge 0$.
+$g''(t) = (\mathbf{y} - \mathbf{x})^\top \nabla^2 f(\mathbf{x} + t(\mathbf{y} - \mathbf{x}))\\,(\mathbf{y} - \mathbf{x}) \ge 0$.
 By Taylor's theorem with the Lagrange remainder
 ([Section 34.1](31_chapter_mdl-calculus-01-single-variable-calculus.md#sec_mdl-single_variable_calculus)),
 $g(1) = g(0) + g'(0) + \tfrac12 g''(\tau)$ for some $\tau \in (0, 1)$. Dropping
 the nonnegative remainder yields [Eq. 35.3.3](#eq_mdl-opt-first-order).
 
 *(First-order $\Rightarrow$ second-order.)* Suppose for contradiction that
-$\mathbf{v}^\top \nabla^2 f(\mathbf{x})\, \mathbf{v} < 0$ for some
+$\mathbf{v}^\top \nabla^2 f(\mathbf{x})\\, \mathbf{v} \lt  0$ for some
 $\mathbf{x} \in C$ and direction $\mathbf{v}$. Expanding $f$ along $\mathbf{v}$
 gives
 
 $$
-f(\mathbf{x} + t\mathbf{v}) = f(\mathbf{x}) + t\, \nabla f(\mathbf{x})^\top\mathbf{v}
-+ \frac{t^2}{2}\, \mathbf{v}^\top \nabla^2 f(\mathbf{x})\, \mathbf{v} + o(t^2).
+f(\mathbf{x} + t\mathbf{v}) = f(\mathbf{x}) + t\\, \nabla f(\mathbf{x})^\top\mathbf{v}
++ \frac{t^2}{2}\\, \mathbf{v}^\top \nabla^2 f(\mathbf{x})\\, \mathbf{v} + o(t^2).
 $$
 
-For sufficiently small $t > 0$, the negative quadratic term dominates the
+For sufficiently small $t \gt  0$, the negative quadratic term dominates the
 $o(t^2)$ remainder, so $f(\mathbf{x} + t\mathbf{v})$ drops strictly below the
 tangent value $f(\mathbf{x}) + t \nabla f(\mathbf{x})^\top\mathbf{v}$,
 contradicting [Eq. 35.3.3](#eq_mdl-opt-first-order). $\blacksquare$
@@ -1208,14 +1208,14 @@ contradicting [Eq. 35.3.3](#eq_mdl-opt-first-order). $\blacksquare$
 #### A Numerical Check of the Three Tests <a id="a-numerical-check-of-the-three-tests" name="a-numerical-check-of-the-three-tests"></a>
 
 Let us put all three tests to work numerically on two losses: the least-squares
-objective $f(\mathbf{w}) = \tfrac12\|\mathbf{X}\mathbf{w} - \mathbf{y}\|^2$
+objective $f(\mathbf{w}) = \tfrac12\\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2$
 with $n = 20$ random examples and $d = 2$ weights, and the double well $\phi$
 from our opening experiment. For least squares we already know the exact
 formulas for the violations: expanding the squares as we did for $x^2$ gives
 the chord gap (graph minus chord) as
-$-\tfrac12\theta(1-\theta)\|\mathbf{X}(\mathbf{u} - \mathbf{v})\|^2$ and the
+$-\tfrac12\theta(1-\theta)\\|\mathbf{X}(\mathbf{u} - \mathbf{v})\\|^2$ and the
 tangent gap (tangent minus graph) as
-$-\tfrac12\|\mathbf{X}(\mathbf{v} - \mathbf{u})\|^2$, both nonpositive. For
+$-\tfrac12\\|\mathbf{X}(\mathbf{v} - \mathbf{u})\\|^2$, both nonpositive. For
 each loss, the code below samples $1{,}000$ random chords and tangents in
 $[-1.5, 1.5]^d$, reports the largest violation of each kind, and checks the
 smallest Hessian eigenvalue across the sampled points.
@@ -1268,17 +1268,17 @@ flat at the minimizer. The quadratic $x^2$, by contrast, has constant curvature
 $f''(x) = 2$ at every point.
 
 Strong convexity turns this observation into a quantitative bound. For
-$\mu > 0$, a function $f$ is **$\mu$-strongly convex** if subtracting a
+$\mu \gt  0$, a function $f$ is **$\mu$-strongly convex** if subtracting a
 quadratic of curvature $\mu$ leaves a convex function—that is, if
-$h(\mathbf{x}) = f(\mathbf{x}) - \tfrac{\mu}{2}\|\mathbf{x}\|^2$ is convex.
+$h(\mathbf{x}) = f(\mathbf{x}) - \tfrac{\mu}{2}\\|\mathbf{x}\\|^2$ is convex.
 When $f$ is differentiable, applying the first-order condition to $h$ (whose
 gradient is $\nabla f(\mathbf{x}) - \mu\mathbf{x}$) and using the identity
-$\|\mathbf{y}\|^2 - \|\mathbf{x}\|^2 - 2\mathbf{x}^\top(\mathbf{y} - \mathbf{x}) = \|\mathbf{y} - \mathbf{x}\|^2$
+$\\|\mathbf{y}\\|^2 - \\|\mathbf{x}\\|^2 - 2\mathbf{x}^\top(\mathbf{y} - \mathbf{x}) = \\|\mathbf{y} - \mathbf{x}\\|^2$
 yields the equivalent inequality
 
 $$
-f(\mathbf{y}) \;\ge\; f(\mathbf{x}) + \nabla f(\mathbf{x})^\top(\mathbf{y} - \mathbf{x})
-+ \frac{\mu}{2}\, \|\mathbf{y} - \mathbf{x}\|^2
+f(\mathbf{y}) \\;\ge\\; f(\mathbf{x}) + \nabla f(\mathbf{x})^\top(\mathbf{y} - \mathbf{x})
++ \frac{\mu}{2}\\, \\|\mathbf{y} - \mathbf{x}\\|^2
 \qquad \textrm{for all } \mathbf{x}, \mathbf{y}.
 $$
 
@@ -1292,11 +1292,11 @@ Applying the second-order condition to $h$ gives the matrix test: a
 twice-differentiable $f$ is $\mu$-strongly convex if and only if
 $\nabla^2 f(\mathbf{x}) \succeq \mu\mathbf{I}$ everywhere, where $\mathbf{I}$
 is the identity matrix. Thus $x^2$ is $2$-strongly convex, whereas $x^4$ fails
-to be strongly convex on any neighborhood of $0$ because $f''(0) = 0 < \mu$ for
-every $\mu > 0$. Notice also a practical bonus: adding the ridge penalty
-$\tfrac{\lambda}{2}\|\mathbf{w}\|^2$ to any convex loss immediately makes the
+to be strongly convex on any neighborhood of $0$ because $f''(0) = 0 \lt  \mu$ for
+every $\mu \gt  0$. Notice also a practical bonus: adding the ridge penalty
+$\tfrac{\lambda}{2}\\|\mathbf{w}\\|^2$ to any convex loss immediately makes the
 sum $\lambda$-strongly convex, because subtracting
-$\tfrac{\lambda}{2}\|\mathbf{w}\|^2$ recovers the original convex loss. Weight
+$\tfrac{\lambda}{2}\\|\mathbf{w}\\|^2$ recovers the original convex loss. Weight
 decay does not just shrink parameters; it guarantees strong convexity.
 
 ![(a) Convex, strictly convex, strongly convex: $x$ has chords on its graph, $x^4$ is flat at the origin, $x^2$ curves everywhere. (b) A $\mu$-strongly convex, $L$-smooth function, here $f(x)=\tfrac12x^2+3\log\cosh x$, lies between two parabolas tangent at $x_0=1$, with curvatures $\mu=1$ and $L=4$; their ratio is $\kappa$.](img/mdl-opt-convexity-hierarchy.svg)
@@ -1306,11 +1306,11 @@ decay does not just shrink parameters; it guarantees strong convexity.
 Strong convexity is the natural counterpart to smoothness. Recall from
 [Descent Directions and Smoothness](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-gd-smoothness) that $f$ is **$L$-smooth** when its gradient
 is $L$-Lipschitz,
-$\|\nabla f(\mathbf{x}) - \nabla f(\mathbf{y})\| \le L\|\mathbf{x} - \mathbf{y}\|$;
+$\\|\nabla f(\mathbf{x}) - \nabla f(\mathbf{y})\\| \le L\\|\mathbf{x} - \mathbf{y}\\|$;
 for a convex twice-differentiable function, this means
 $\nabla^2 f \preceq L\mathbf{I}$. Smoothness places a quadratic ceiling above
 the graph,
-$f(\mathbf{y}) \le f(\mathbf{x}) + \nabla f(\mathbf{x})^\top(\mathbf{y} - \mathbf{x}) + \tfrac{L}{2}\|\mathbf{y} - \mathbf{x}\|^2$,
+$f(\mathbf{y}) \le f(\mathbf{x}) + \nabla f(\mathbf{x})^\top(\mathbf{y} - \mathbf{x}) + \tfrac{L}{2}\\|\mathbf{y} - \mathbf{x}\\|^2$,
 while strong convexity places a quadratic floor [Eq. 35.3.4](#eq_mdl-opt-strong-convexity)
 beneath it. Together they sandwich $f$ between two tangent parabolas of
 curvatures $\mu$ and $L$, as illustrated in
@@ -1321,12 +1321,12 @@ $f''(x) = 1 + 3/\cosh^2 x$ ranges between $\mu = 1$ and $L = 4$.
 The ratio $\kappa = L/\mu$ is the **condition number**, generalizing the
 eigenvalue ratio we encountered for quadratics in
 [The Quadratic Model and the Condition Number](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-quadratic-model). On our running quadratic
-$\tfrac12(x_1^2 + 1000\,x_2^2)$, the extreme curvatures are $\mu = 1$ and
+$\tfrac12(x_1^2 + 1000\\,x_2^2)$, the extreme curvatures are $\mu = 1$ and
 $L = 1000$, giving $\kappa = 10^3$.
 
 #### Subgradients <a id="subgradients" name="subgradients"></a>
 
-Important losses such as the $\ell_1$ norm $\|\mathbf{x}\|_1$ and the hinge
+Important losses such as the $\ell_1$ norm $\\|\mathbf{x}\\|_1$ and the hinge
 loss $\max(0, 1 - z)$ have sharp corners, where no gradient exists and
 [Eq. 35.3.3](#eq_mdl-opt-first-order) cannot be written as stated. Rather than give
 up on the tangent bound, we keep the *job* the gradient was doing—producing a
@@ -1334,7 +1334,7 @@ global linear under-estimator—and turn that job into a definition. A vector
 $\mathbf{g}$ is a **subgradient** of $f$ at $\mathbf{x}$ if
 
 $$
-f(\mathbf{y}) \;\ge\; f(\mathbf{x}) + \mathbf{g}^\top (\mathbf{y} - \mathbf{x})
+f(\mathbf{y}) \\;\ge\\; f(\mathbf{x}) + \mathbf{g}^\top (\mathbf{y} - \mathbf{x})
 \qquad \textrm{for all } \mathbf{y}.
 $$
 
@@ -1345,7 +1345,7 @@ $$
 The set of all subgradients at $\mathbf{x}$ is called the **subdifferential**,
 written $\partial f(\mathbf{x})$. Wherever a convex function $f$ is
 differentiable, the subdifferential collapses to a single vector,
-$\{\nabla f(\mathbf{x})\}$. At a corner, however, it fans out into a whole set
+$\\{\nabla f(\mathbf{x})\\}$. At a corner, however, it fans out into a whole set
 of supporting slopes ([Figure: At the kink of $f(x) = |x|$ the gradient does not exist, but the…](#fig_mdl-opt-subgradient-fan)). For $f(x) = |x|$
 at $x = 0$, every slope $g \in [-1, 1]$ satisfies $|y| \ge g y$ for all $y$, so
 $\partial f(0) = [-1, 1]$; similarly, for the hinge loss $\max(0, 1 - z)$ at
@@ -1363,20 +1363,20 @@ for all $\mathbf{y}$, which is literally the definition of a global minimizer.
 
 Does a convex function always possess a subgradient? At every interior point of
 its domain, yes—a fact we will rely on to prove Jensen's inequality. In one
-dimension the reason is elementary. For any three points $a < b < c$ in an open
+dimension the reason is elementary. For any three points $a \lt  b \lt  c$ in an open
 interval where $f$ is convex, rearranging the chord inequality at $b$ gives
 
 $$
-\frac{f(b) - f(a)}{b - a} \;\le\; \frac{f(c) - f(a)}{c - a} \;\le\; \frac{f(c) - f(b)}{c - b},
+\frac{f(b) - f(a)}{b - a} \\;\le\\; \frac{f(c) - f(a)}{c - a} \\;\le\\; \frac{f(c) - f(b)}{c - b},
 $$
 
 meaning that chord slopes are nondecreasing from left to right. Consequently,
 the difference quotient $q(x) = (f(x) - f(x_0))/(x - x_0)$ at any interior
 point $x_0$ is nondecreasing in $x$, so its one-sided limits—the left and right
 derivatives $f'_-(x_0) \le f'_+(x_0)$—both exist and are finite. Every slope
-$g \in [f'_-(x_0), f'_+(x_0)]$ is a subgradient: for $y > x_0$ we have
+$g \in [f'_-(x_0), f'_+(x_0)]$ is a subgradient: for $y \gt  x_0$ we have
 $q(y) \ge f'_+(x_0) \ge g$, which rearranges to
-$f(y) \ge f(x_0) + g(y - x_0)$, and the case $y < x_0$ is symmetric.
+$f(y) \ge f(x_0) + g(y - x_0)$, and the case $y \lt  x_0$ is symmetric.
 
 The same guarantee extends to $d$ dimensions: at every interior point of its
 domain, a convex function has at least one subgradient, so a supporting

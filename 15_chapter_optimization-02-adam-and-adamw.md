@@ -8,7 +8,7 @@ In [Section 9.3](15_chapter_optimization-01-landscapes-and-gradient-descent.md#s
 
 Momentum ([Section 9.4](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_momentum)) averages gradients over time but still applies a single scalar step size to every parameter. Yet in deep networks, and especially in Transformers, gradient magnitudes vary by orders of magnitude across embeddings, attention projections, MLP layers, and normalization parameters. **Adam** (*Adaptive Moment Estimation*, Kingma & Ba (2014)) combines momentum with a per-coordinate root-mean-square (RMS) gradient preconditioner developed through **AdaGrad** (Duchi et al., 2011) and **RMSProp** (Tieleman & Hinton, 2012). Dividing each coordinate's update by its own historical gradient scale makes the learning rate $\eta$ a direct step length in parameter space rather than a multiplier on raw gradients.
 
-That same per-coordinate division, however, breaks standard $\ell_2$ regularization: adding $\frac{\lambda}{2}\|\mathbf{x}\|^2$ to the loss rescales each weight's decay rate by the inverse of its gradient scale. Loshchilov & Hutter (2019) resolved this by decoupling weight decay from the adaptive preconditioner, creating **AdamW**. In this section, we trace the progression from AdaGrad and RMSProp to Adam, measure coordinate gradient scales and compare Adam against SGD with momentum on `TinyLM`, derive AdamW and its weight-decay timescale $\tau = 1/(\eta\lambda)$ and equilibrium norm, and detail which parameter groups must be exempt from weight decay.
+That same per-coordinate division, however, breaks standard $\ell_2$ regularization: adding $\frac{\lambda}{2}\\|\mathbf{x}\\|^2$ to the loss rescales each weight's decay rate by the inverse of its gradient scale. Loshchilov & Hutter (2019) resolved this by decoupling weight decay from the adaptive preconditioner, creating **AdamW**. In this section, we trace the progression from AdaGrad and RMSProp to Adam, measure coordinate gradient scales and compare Adam against SGD with momentum on `TinyLM`, derive AdamW and its weight-decay timescale $\tau = 1/(\eta\lambda)$ and equilibrium norm, and detail which parameter groups must be exempt from weight decay.
 
 <a id="adam" name="adam"></a>
 
@@ -44,7 +44,7 @@ $$
 
 <a id="eq_adagrad" name="eq_adagrad"></a>
 
-where $\mathbf{s}_0 = \mathbf{0}$ and $\epsilon > 0$ prevents division by zero. On an axis-aligned valley, scaling each coordinate by its own gradient magnitude automatically cancels the directional curvature difference, acting as a gradient-only approximation to the diagonal preconditioner of [Newton's Method and Preconditioning](15_chapter_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-preconditioning) ([Per-Coordinate Step Sizes](32_chapter_mdl-optimization-05-adaptive-methods.md#subsec_mdl-per-coordinate)).
+where $\mathbf{s}_0 = \mathbf{0}$ and $\epsilon \gt  0$ prevents division by zero. On an axis-aligned valley, scaling each coordinate by its own gradient magnitude automatically cancels the directional curvature difference, acting as a gradient-only approximation to the diagonal preconditioner of [Newton's Method and Preconditioning](15_chapter_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-preconditioning) ([Per-Coordinate Step Sizes](32_chapter_mdl-optimization-05-adaptive-methods.md#subsec_mdl-per-coordinate)).
 
 <a id="adam-per-coordinate-learning-rates-1" name="adam-per-coordinate-learning-rates-1"></a>
 
@@ -62,7 +62,7 @@ d2l.show_trace_2d(d2l.f_valley, d2l.train_2d(adagrad_2d, d2l.valley_grad))
 Because $\mathbf{s}_t$ accumulates squared gradients monotonically without bound, AdaGrad's effective step size decays as $O(t^{-1/2})$ under persistent stochastic gradients, eventually halting progress on non-convex deep networks. **RMSProp** (Tieleman & Hinton, 2012) replaces the cumulative sum with an exponential moving average (EMA) $\mathbf{v}_t$ of squared gradients over a window of $\sim 1/(1-\beta_2)$ steps:
 
 $$
-\mathbf{v}_t = \beta_2\, \mathbf{v}_{t-1} + (1 - \beta_2)\, \mathbf{g}_t^2,
+\mathbf{v}_t = \beta_2\\, \mathbf{v}_{t-1} + (1 - \beta_2)\\, \mathbf{g}_t^2,
 \qquad
 \mathbf{x}_{t+1} = \mathbf{x}_t - \frac{\eta}{\sqrt{\mathbf{v}_t + \epsilon}} \odot \mathbf{g}_t.
 $$
@@ -89,7 +89,7 @@ d2l.show_trace_2d(d2l.f_valley, d2l.train_2d(rmsprop_2d, d2l.valley_grad))
 
 Notice two properties of [Eq. 9.5.2](#eq_rmsprop):
 
-1. **Early step amplification without bias correction:** Because $\mathbf{v}_0 = \mathbf{0}$, the first step has $\mathbf{v}_1 = (1 - \beta_2)\mathbf{g}_1^2$, causing an oversized initial jump of magnitude $\eta/\sqrt{1-\beta_2} \approx 3.16\,\eta$ at $\beta_2 = 0.9$ (and $31.6\,\eta$ at $\beta_2 = 0.999$).
+1. **Early step amplification without bias correction:** Because $\mathbf{v}_0 = \mathbf{0}$, the first step has $\mathbf{v}_1 = (1 - \beta_2)\mathbf{g}_1^2$, causing an oversized initial jump of magnitude $\eta/\sqrt{1-\beta_2} \approx 3.16\\,\eta$ at $\beta_2 = 0.9$ (and $31.6\\,\eta$ at $\beta_2 = 0.999$).
 2. **Normalized step length:** Whenever a coordinate's gradient has roughly steady magnitude, $\sqrt{v_t} \approx |g_t|$ and the update has magnitude $\approx \eta$ regardless of how small $|g_t|$ becomes. Near a minimum, a constant-rate adaptive method therefore oscillates within an $O(\eta)$ neighborhood until $\eta$ is decayed by a schedule ([Section 9.7](#sec_scheduler)).
 
 #### Adam and Bias Correction <a id="adam-and-bias-correction" name="adam-and-bias-correction"></a>
@@ -98,10 +98,10 @@ Notice two properties of [Eq. 9.5.2](#eq_rmsprop):
 
 $$
 \begin{aligned}
-\mathbf{m}_t &= \beta_1\, \mathbf{m}_{t-1} + (1 - \beta_1)\, \mathbf{g}_t,
+\mathbf{m}_t &= \beta_1\\, \mathbf{m}_{t-1} + (1 - \beta_1)\\, \mathbf{g}_t,
 \qquad &
 \hat{\mathbf{m}}_t &= \frac{\mathbf{m}_t}{1 - \beta_1^t}, \\
-\mathbf{v}_t &= \beta_2\, \mathbf{v}_{t-1} + (1 - \beta_2)\, \mathbf{g}_t^2,
+\mathbf{v}_t &= \beta_2\\, \mathbf{v}_{t-1} + (1 - \beta_2)\\, \mathbf{g}_t^2,
 \qquad &
 \hat{\mathbf{v}}_t &= \frac{\mathbf{v}_t}{1 - \beta_2^t}.
 \end{aligned}
@@ -114,16 +114,16 @@ $$
 The parameter update divides the bias-corrected first moment by the coordinate RMS scale $\sqrt{\hat{\mathbf{v}}_t}$:
 
 $$
-\mathbf{x}_{t+1} = \mathbf{x}_t - \eta\, \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon}.
+\mathbf{x}_{t+1} = \mathbf{x}_t - \eta\\, \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon}.
 $$
 
 <p align="right">(9.5.4)</p>
 
 <a id="eq_adam-update" name="eq_adam-update"></a>
 
-Standard defaults are $\beta_1 = 0.9$, $\beta_2 = 0.999$ (or $\beta_2 = 0.95$ in large language model training (Brown, 2020)), and $\epsilon = 10^{-8}$. At $t = 1$, $\hat{\mathbf{m}}_1 = \mathbf{g}_1$ and $\hat{\mathbf{v}}_1 = \mathbf{g}_1^2$, so the initial step is exactly $-\eta\,\mathrm{sign}(\mathbf{g}_1)$.
+Standard defaults are $\beta_1 = 0.9$, $\beta_2 = 0.999$ (or $\beta_2 = 0.95$ in large language model training (Brown, 2020)), and $\epsilon = 10^{-8}$. At $t = 1$, $\hat{\mathbf{m}}_1 = \mathbf{g}_1$ and $\hat{\mathbf{v}}_1 = \mathbf{g}_1^2$, so the initial step is exactly $-\eta\\,\mathrm{sign}(\mathbf{g}_1)$.
 
-More generally, rescaling any coordinate of the objective by a positive constant $c > 0$ multiplies both $\hat{m}_{t,i}$ and $\sqrt{\hat{v}_{t,i}}$ by $c$, leaving their ratio invariant (for $\epsilon \to 0$). Thus, **under Adam, $\eta$ specifies a direct coordinate step length in parameter space**: a coordinate with consistent gradient sign moves by $\approx \eta$ per step, whereas a coordinate dominated by zero-mean noise moves by $\approx \eta\sqrt{(1-\beta_1)/(1+\beta_1)} \approx 0.23\,\eta$.
+More generally, rescaling any coordinate of the objective by a positive constant $c \gt  0$ multiplies both $\hat{m}_{t,i}$ and $\sqrt{\hat{v}_{t,i}}$ by $c$, leaving their ratio invariant (for $\epsilon \to 0$). Thus, **under Adam, $\eta$ specifies a direct coordinate step length in parameter space**: a coordinate with consistent gradient sign moves by $\approx \eta$ per step, whereas a coordinate dominated by zero-mean noise moves by $\approx \eta\sqrt{(1-\beta_1)/(1+\beta_1)} \approx 0.23\\,\eta$.
 
 <a id="adam-adam-on-the-valley-1" name="adam-adam-on-the-valley-1"></a>
 
@@ -209,7 +209,7 @@ model = d2l.TinyLM(len(data.vocab)).to(d2l.try_gpu())
 optimizer = torch.optim.Adam(model.parameters(), lr=3e-3)
 ```
 
-Grouping tensors into the $8$ functional parameter kinds via `rms_by_kind`, we compare their RMS gradient magnitudes at step $0$ and step $500$ alongside the normalized Adam step length $\|\Delta\mathbf{x}\|_{\text{RMS}} / \eta$:
+Grouping tensors into the $8$ functional parameter kinds via `rms_by_kind`, we compare their RMS gradient magnitudes at step $0$ and step $500$ alongside the normalized Adam step length $\\|\Delta\mathbf{x}\\|_{\text{RMS}} / \eta$:
 
 <a id="adam-gradient-scales-in-a-network-2" name="adam-gradient-scales-in-a-network-2"></a>
 
@@ -259,7 +259,7 @@ make_adam = lambda model, lr: torch.optim.Adam(model.parameters(), lr)
 seeds = [random.getrandbits(31) for _ in range(3)]
 ```
 
-We then sweep SGD with momentum across $\eta \in \{0.1, 0.3, 0.5, 1.0\}$ and Adam across $\eta \in \{3 \times 10^{-4}, 10^{-3}, 3 \times 10^{-3}, 10^{-2}, 3 \times 10^{-2}\}$ from identical initial weights per seed:
+We then sweep SGD with momentum across $\eta \in \\{0.1, 0.3, 0.5, 1.0\\}$ and Adam across $\eta \in \\{3 \times 10^{-4}, 10^{-3}, 3 \times 10^{-3}, 10^{-2}, 3 \times 10^{-2}\\}$ from identical initial weights per seed:
 
 <a id="adam-the-race-on-the-language-model-2" name="adam-the-race-on-the-language-model-2"></a>
 
@@ -324,11 +324,11 @@ In [Eq. 9.5.4](#eq_adam-update), $\epsilon$ caps the maximum effective coordinat
 
 #### Coupled $\ell_2$ Regularization vs. Decoupled Weight Decay <a id="coupled-2-regularization-vs-decoupled-weight-decay" name="coupled-2-regularization-vs-decoupled-weight-decay"></a>
 
-Under plain SGD ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)), adding an $\ell_2$ penalty $\frac{\lambda}{2}\|\mathbf{x}\|^2$ to the objective adds $\lambda\mathbf{x}_t$ to the gradient, which is mathematically identical to shrinking the weights by $(1 - \eta\lambda)$ before each step:
+Under plain SGD ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)), adding an $\ell_2$ penalty $\frac{\lambda}{2}\\|\mathbf{x}\\|^2$ to the objective adds $\lambda\mathbf{x}_t$ to the gradient, which is mathematically identical to shrinking the weights by $(1 - \eta\lambda)$ before each step:
 
 $$
-\mathbf{x}_{t+1} = \mathbf{x}_t - \eta\,(\mathbf{g}_t + \lambda \mathbf{x}_t)
-= (1 - \eta\lambda)\,\mathbf{x}_t - \eta\,\mathbf{g}_t.
+\mathbf{x}_{t+1} = \mathbf{x}_t - \eta\\,(\mathbf{g}_t + \lambda \mathbf{x}_t)
+= (1 - \eta\lambda)\\,\mathbf{x}_t - \eta\\,\mathbf{g}_t.
 $$
 
 <p align="right">(9.5.5)</p>
@@ -338,9 +338,9 @@ $$
 When the penalized gradient $\mathbf{g}_t + \lambda\mathbf{x}_t$ is fed into Adam, however, the penalty term is divided by the coordinate preconditioner $\sqrt{\hat{v}_{t,i}} + \epsilon$:
 
 $$
-\underbrace{\frac{\eta\,\lambda}{\sqrt{\hat{v}_{t,i}} + \epsilon}\; x_{t,i}}_{\textrm{coupled $\ell_2$ penalty in Adam}}
+\underbrace{\frac{\eta\\,\lambda}{\sqrt{\hat{v}_{t,i}} + \epsilon}\\; x_{t,i}}_{\textrm{coupled $\ell_2$ penalty in Adam}}
 \qquad \textrm{versus} \qquad
-\underbrace{\eta\,\lambda\; x_{t,i}\vphantom{\frac{\eta}{\sqrt{\hat{v}_{t,i}}}}}_{\textrm{decoupled weight decay}}.
+\underbrace{\eta\\,\lambda\\; x_{t,i}}_{\textrm{decoupled weight decay}}.
 $$
 
 <p align="right">(9.5.6)</p>
@@ -352,8 +352,8 @@ Under coupled $\ell_2$ regularization, weights with small loss gradients are dec
 Loshchilov & Hutter (2019) introduced **AdamW**, which decouples weight decay from the adaptive gradient step:
 
 $$
-\mathbf{x}_{t+1} = (1 - \eta\lambda)\,\mathbf{x}_t
-- \eta\, \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon},
+\mathbf{x}_{t+1} = (1 - \eta\lambda)\\,\mathbf{x}_t
+- \eta\\, \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon},
 $$
 
 <p align="right">(9.5.7)</p>
@@ -424,15 +424,15 @@ d2l.plot(list(range(0, 1000, 25)), [d2l.smooth(c) for c in curves.values()],
          'step', 'training loss', legend=list(curves))
 ```
 
-Coupled `Adam + l2` at $\lambda = 0.1$ collapses the hidden weight matrices from an initial RMS of $0.045$ down to $< 0.003$, destroying the network's representation and stalling at the unigram byte-frequency entropy ($\sim 3.2$ nats/byte). Decoupled `AdamW` trains cleanly alongside the unregularized baseline while bounding weight growth.
+Coupled `Adam + l2` at $\lambda = 0.1$ collapses the hidden weight matrices from an initial RMS of $0.045$ down to $\lt  0.003$, destroying the network's representation and stalling at the unigram byte-frequency entropy ($\sim 3.2$ nats/byte). Decoupled `AdamW` trains cleanly alongside the unregularized baseline while bounding weight growth.
 
 #### The Timescale of Decay and Equilibrium Norm <a id="subsec_wd-at-scale" name="subsec_wd-at-scale"></a>
 
 Writing $\mathbf{u}_t = \hat{\mathbf{m}}_t / (\sqrt{\hat{\mathbf{v}}_t} + \epsilon)$ for Adam's normalized update direction and unrolling [Eq. 9.5.7](#eq_adamw) over $t$ steps yields
 
 $$
-\mathbf{x}_t = (1 - \eta\lambda)^t\, \mathbf{x}_0
-- \eta \sum_{s=0}^{t-1} (1 - \eta\lambda)^{t-1-s}\, \mathbf{u}_s.
+\mathbf{x}_t = (1 - \eta\lambda)^t\\, \mathbf{x}_0
+- \eta \sum_{s=0}^{t-1} (1 - \eta\lambda)^{t-1-s}\\, \mathbf{u}_s.
 $$
 
 <p align="right">(9.5.8)</p>
@@ -449,8 +449,8 @@ Over runs longer than $\tau = 1/(\eta\lambda)$, the initial weights decay away a
 
 $$
 \begin{aligned}
-\mathbb{E}\big[x_{t+1}^2\big] &= (1 - \eta\lambda)^2\, \mathbb{E}\big[x_t^2\big] + \eta^2 \sigma^2 \\
-\Longrightarrow \quad \mathbb{E}\big[x_\infty^2\big] &\approx \frac{\eta\, \sigma^2}{2\lambda} \approx \frac{\eta}{2\lambda}.
+\mathbb{E}\big[x_{t+1}^2\big] &= (1 - \eta\lambda)^2\\, \mathbb{E}\big[x_t^2\big] + \eta^2 \sigma^2 \\
+\Longrightarrow \quad \mathbb{E}\big[x_\infty^2\big] &\approx \frac{\eta\\, \sigma^2}{2\lambda} \approx \frac{\eta}{2\lambda}.
 \end{aligned}
 $$
 
@@ -462,7 +462,7 @@ Stabilizing the root-mean-square weight magnitude at $\text{RMS}(\mathbf{x}_\inf
 
 #### Parameters Exempt from Weight Decay and Optimizer State Memory <a id="subsec_adamw-what-not-to-decay" name="subsec_adamw-what-not-to-decay"></a>
 
-Standard Transformer recipes apply decoupled weight decay to the weight matrices and exempt biases and normalization parameters. OLMo 2 additionally exempts the embedding tables, and we adopt that choice here. Decay is then applied **only to 2D internal projection matrices** ($90\%$ of `TinyLM`), while two parameter groups are exempted ($\lambda = 0$):
+Standard Transformer recipes apply decoupled weight decay to the weight matrices and exempt biases and normalization parameters. OLMo 2 additionally exempts the embedding tables, and we adopt that choice here. Decay is then applied **only to 2D internal projection matrices** ($90\\%$ of `TinyLM`), while two parameter groups are exempted ($\lambda = 0$):
 
 1. **1D biases and LayerNorm/RMSNorm gain and shift vectors:** Normalization scales start near $1$ and directly control feature variance; decaying them toward zero distorts layer activations rather than regulating angular update speed.
 2. **Token and positional embedding tables (the OLMo 2 exemption):** Token embedding rows receive gradients only when their token appears in a minibatch, whereas decoupled decay shrinks every row on every step, collapsing rare token representations and inflating downstream LayerNorm gradients (OLMo, 2025).
@@ -496,7 +496,7 @@ While AdamW normalizes each weight entry independently, 2D weight matrices act a
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
 1. <a id="ex_adam-rotation" name="ex_adam-rotation"></a>[code] **Coordinate rotation vs. diagonal scale invariance.**
-    1. Verify with `adam_2d` on `d2l.f_valley` that Adam is invariant to rescaling the objective by $c > 0$ (for $c \gg \epsilon$) and to changing $\lambda_2$ from $4$ to $400$.
+    1. Verify with `adam_2d` on `d2l.f_valley` that Adam is invariant to rescaling the objective by $c \gt  0$ (for $c \gg \epsilon$) and to changing $\lambda_2$ from $4$ to $400$.
     1. Rotate the valley by $45^\circ$ via $f(\mathbf{x}) = 0.05(x_1 + x_2)^2 + (x_1 - x_2)^2$. Run `adagrad_2d`, `rmsprop_2d`, and `adam_2d` at $\eta = 0.4$ for $2{,}000$ steps on the unrotated and rotated valleys (and with $\lambda_2 = 400$), and explain why rotating the eigenbasis away from the coordinate axes restores ill-conditioning for diagonal preconditioners.
 
 1. <a id="ex_adam-constant-rate" name="ex_adam-constant-rate"></a>[code] **Constant-rate limit cycles and AMSGrad.** ●
@@ -504,7 +504,7 @@ While AdamW normalizes each weight entry independently, 2D weight matrices act a
     1. Run `adam_2d` on `f_valley` for $20{,}000$ steps and explain why the iterate approaches within $10^{-40}$ of the origin while $\hat{v}_t$ remembers the initial gradients, then gets ejected once $\hat{v}_t$ decays below the momentum stability threshold. Verify that replacing $\hat{v}_t$ with $\max_{s \le t} \hat{v}_s$ (AMSGrad) prevents the ejection.
 
 1. [extended] **Frequent and rare tokens and per-group learning rates.**
-    1. <a id="ex_adam-frequent-and-rare-tokens" name="ex_adam-frequent-and-rare-tokens"></a>Following Kunstner et al. (2024), partition the $256$ byte values of `WikiText103` into frequent ($\ge 0.1\%$) and rare ($< 0.1\%$) tokens, and compare validation loss on each group under tuned SGD with momentum, Adam, and sign descent with momentum ($\eta\,\mathrm{sign}(\mathbf{m}_t)$).
+    1. <a id="ex_adam-frequent-and-rare-tokens" name="ex_adam-frequent-and-rare-tokens"></a>Following Kunstner et al. (2024), partition the $256$ byte values of `WikiText103` into frequent ($\ge 0.1\\%$) and rare ($\lt  0.1\\%$) tokens, and compare validation loss on each group under tuned SGD with momentum, Adam, and sign descent with momentum ($\eta\\,\mathrm{sign}(\mathbf{m}_t)$).
     1. <a id="ex_adam-per-group-learning-rates" name="ex_adam-per-group-learning-rates"></a>Assign separate learning rates to the three parameter groups of `TinyLM` (embeddings, 2D matrices, 1D vectors) under SGD with momentum, and measure how much of the SGD–Adam gap is closed by group-level versus coordinate-level scaling.
 
 1. <a id="ex_adam-two-repairs-variance-estimate" name="ex_adam-two-repairs-variance-estimate"></a>[code] **Adversarial periodic gradients and second-moment repairs.** On the 3-periodic sequence $f_t(x) = 4x$ ($t \equiv 1 \pmod 3$) and $f_t(x) = -x$ otherwise on $x \in [-1, 1]$ (Reddi et al., 2019), run Adam with $\beta_1 = 0, \beta_2 = 1/17, \eta_t = 0.5/\sqrt{t}$ and compare it against AMSGrad and Yogi (Zaheer et al., 2018).
@@ -514,8 +514,8 @@ While AdamW normalizes each weight entry independently, 2D weight matrices act a
     1. Simulate $\mathbf{x}_{t+1} = (1 - \eta\lambda)\mathbf{x}_t - \eta\mathbf{u}_t$ in $\mathbb{R}^{1000}$ with $\mathbf{u}_t \perp \mathbf{x}_t$ (Kosson et al., 2024) to verify that the equilibrium RMS matches $\sqrt{\eta/(2\lambda)}$ and the per-step rotation angle matches $\sqrt{2\eta\lambda}$.
 
 1. [code] **Joint $(\eta, \lambda)$ search and parameter-group exemptions.** ●
-    1. <a id="ex_adamw-joint-search" name="ex_adamw-joint-search"></a>Train `TinyLM` on $8{,}000$ overlapping windows of `d2l.TimeMachine` for $800$ steps across a grid of $\eta \in \{10^{-3}, 3 \times 10^{-3}, 10^{-2}\}$ and $\lambda$, comparing parametrization by $\lambda$ versus per-step shrinkage $s = \eta\lambda$.
-    1. <a id="ex_adamw-exemptions" name="ex_adamw-exemptions"></a>Compare validation perplexity on `WikiText103` at $\lambda \in \{0.5, 1.0\}$ when decaying all parameters versus decaying only 2D weight matrices ([Parameters Exempt from Weight Decay and Optimizer State Memory](#subsec_adamw-what-not-to-decay)), and identify whether exempting embeddings or 1D vectors accounts for most of the gain.
+    1. <a id="ex_adamw-joint-search" name="ex_adamw-joint-search"></a>Train `TinyLM` on $8{,}000$ overlapping windows of `d2l.TimeMachine` for $800$ steps across a grid of $\eta \in \\{10^{-3}, 3 \times 10^{-3}, 10^{-2}\\}$ and $\lambda$, comparing parametrization by $\lambda$ versus per-step shrinkage $s = \eta\lambda$.
+    1. <a id="ex_adamw-exemptions" name="ex_adamw-exemptions"></a>Compare validation perplexity on `WikiText103` at $\lambda \in \\{0.5, 1.0\\}$ when decaying all parameters versus decaying only 2D weight matrices ([Parameters Exempt from Weight Decay and Optimizer State Memory](#subsec_adamw-what-not-to-decay)), and identify whether exempting embeddings or 1D vectors accounts for most of the gain.
 
 [Discussions](https://d2l.discourse.group/t/1078)
 
@@ -523,9 +523,9 @@ While AdamW normalizes each weight entry independently, 2D weight matrices act a
 
 Every optimizer examined so far (SGD, Momentum, and AdamW) treats the parameters of a neural network as an unstructured flat vector. Even AdamW maintains two scalar averages $(m_{t,ij}, v_{t,ij})$ independently for each entry $W_{ij}$ of a weight matrix $\mathbf{W}$: if the entries of $\mathbf{W}$ were arbitrarily permuted, AdamW would take the exact same steps.
 
-Yet more than $80\%$ of the parameters in a Transformer reside in two-dimensional hidden projection matrices $\mathbf{W} \in \mathbb{R}^{m \times n}$ that act as linear operators mapping layer activations $\mathbf{x} \in \mathbb{R}^n$ to $\mathbf{y} = \mathbf{W}\mathbf{x} \in \mathbb{R}^m$. What is the direction of steepest descent for a weight matrix *viewed as a linear operator*?
+Yet more than $80\\%$ of the parameters in a Transformer reside in two-dimensional hidden projection matrices $\mathbf{W} \in \mathbb{R}^{m \times n}$ that act as linear operators mapping layer activations $\mathbf{x} \in \mathbb{R}^n$ to $\mathbf{y} = \mathbf{W}\mathbf{x} \in \mathbb{R}^m$. What is the direction of steepest descent for a weight matrix *viewed as a linear operator*?
 
-As Bernstein & Newhouse (2024) emphasize, steepest descent is defined relative to the norm chosen to bound the update step. Measuring the step in the Euclidean ($\ell_2$) norm yields the raw gradient direction of SGD; measuring it in the coordinate-wise $\ell_\infty$ box norm yields sign descent, the memoryless limit of Adam. If instead we bound the maximum change that an update $\Delta\mathbf{W}$ can induce in the layer output $\|\Delta\mathbf{W}\mathbf{x}\|_2 / \|\mathbf{x}\|_2$, namely the **spectral norm** $\|\Delta\mathbf{W}\|_2$, the direction of steepest descent replaces every nonzero singular value of the gradient matrix with $1$, yielding the **orthogonalized gradient** $\mathbf{U}\mathbf{V}^\top$.
+As Bernstein & Newhouse (2024) emphasize, steepest descent is defined relative to the norm chosen to bound the update step. Measuring the step in the Euclidean ($\ell_2$) norm yields the raw gradient direction of SGD; measuring it in the coordinate-wise $\ell_\infty$ box norm yields sign descent, the memoryless limit of Adam. If instead we bound the maximum change that an update $\Delta\mathbf{W}$ can induce in the layer output $\\|\Delta\mathbf{W}\mathbf{x}\\|_2 / \\|\mathbf{x}\\|_2$, namely the **spectral norm** $\\|\Delta\mathbf{W}\\|_2$, the direction of steepest descent replaces every nonzero singular value of the gradient matrix with $1$, yielding the **orthogonalized gradient** $\mathbf{U}\mathbf{V}^\top$.
 
 Computing an exact Singular Value Decomposition (SVD) at every step is too slow for GPUs, but a five-step odd matrix polynomial (**Newton–Schulz iteration**) approximates $\mathbf{U}\mathbf{V}^\top$ using only matrix multiplications. Applied to Nesterov momentum buffers on hidden 2D weight matrices (while leaving embeddings, 1D parameters, and the output head to AdamW), this yields **Muon** (*Momentum Orthogonalized by Newton–Schulz*, Jordan et al. (2024)). In this section, we derive steepest descent across the Euclidean, $\ell_\infty$, and spectral norm balls, analyze the tuned quintic Newton–Schulz iteration, implement the hybrid Muon+AdamW optimizer from scratch, and benchmark it against AdamW on `TinyLM`.
 
@@ -550,10 +550,10 @@ import random
 
 #### Steepest Descent in a Norm Ball <a id="steepest-descent-in-a-norm-ball" name="steepest-descent-in-a-norm-ball"></a>
 
-Given the first-order Taylor expansion $f(\mathbf{x} + \mathbf{d}) \approx f(\mathbf{x}) + \langle \mathbf{g}, \mathbf{d} \rangle$ with gradient $\mathbf{g} = \nabla f(\mathbf{x})$, the steepest descent step of radius $\eta > 0$ under a norm $\|\cdot\|$ solves
+Given the first-order Taylor expansion $f(\mathbf{x} + \mathbf{d}) \approx f(\mathbf{x}) + \langle \mathbf{g}, \mathbf{d} \rangle$ with gradient $\mathbf{g} = \nabla f(\mathbf{x})$, the steepest descent step of radius $\eta \gt  0$ under a norm $\\|\cdot\\|$ solves
 
 $$
-\mathbf{d}^\star = \mathop{\mathrm{argmin}}_{\|\mathbf{d}\| \leq \eta} \; \langle \mathbf{g}, \mathbf{d} \rangle.
+\mathbf{d}^\star = \mathop{\mathrm{argmin}}_{\\|\mathbf{d}\\| \leq \eta} \\; \langle \mathbf{g}, \mathbf{d} \rangle.
 $$
 
 <p align="right">(9.6.1)</p>
@@ -562,42 +562,42 @@ $$
 
 Different norm geometries yield fundamentally different update directions (Bernstein & Newhouse, 2024) ([Figure: Steepest descent directions under three norm balls: Euclidean…](#fig_opt_norm_balls) and [Table: Steepest descent under three norm geometries](#tab_muon_norms)):
 
-1. **Euclidean ball ($\|\mathbf{d}\|_2 \le \eta$):** By Cauchy–Schwarz, the minimizer aligns with the negative gradient, $\mathbf{d}^\star = -\eta\,\mathbf{g}/\|\mathbf{g}\|_2$, decreasing the linearized objective by $\eta\|\mathbf{g}\|_2$ (the direction of SGD).
-2. **Coordinate box ($\|\mathbf{d}\|_\infty = \max_i |d_i| \le \eta$):** Minimizing $\sum_i g_i d_i$ subject to $|d_i| \le \eta$ pushes every coordinate to its boundary, $\mathbf{d}^\star = -\eta\,\mathrm{sign}(\mathbf{g})$, decreasing the linearized objective by the dual $\ell_1$ norm $\eta\|\mathbf{g}\|_1$. This is sign descent, the zero-memory ($\beta_1 = \beta_2 = 0$) limit of Adam ([Section 9.5](#sec_adam)).
+1. **Euclidean ball ($\\|\mathbf{d}\\|_2 \le \eta$):** By Cauchy–Schwarz, the minimizer aligns with the negative gradient, $\mathbf{d}^\star = -\eta\\,\mathbf{g}/\\|\mathbf{g}\\|_2$, decreasing the linearized objective by $\eta\\|\mathbf{g}\\|_2$ (the direction of SGD).
+2. **Coordinate box ($\\|\mathbf{d}\\|_\infty = \max_i |d_i| \le \eta$):** Minimizing $\sum_i g_i d_i$ subject to $|d_i| \le \eta$ pushes every coordinate to its boundary, $\mathbf{d}^\star = -\eta\\,\mathrm{sign}(\mathbf{g})$, decreasing the linearized objective by the dual $\ell_1$ norm $\eta\\|\mathbf{g}\\|_1$. This is sign descent, the zero-memory ($\beta_1 = \beta_2 = 0$) limit of Adam ([Section 9.5](#sec_adam)).
 
 #### Matrices and the Spectral Norm <a id="matrices-and-the-spectral-norm" name="matrices-and-the-spectral-norm"></a>
 
-For a hidden weight matrix $\mathbf{W} \in \mathbb{R}^{m \times n}$ mapping $\mathbf{x} \mapsto \mathbf{W}\mathbf{x}$, a perturbation $\Delta\mathbf{W}$ shifts the output by $\|\Delta\mathbf{W}\mathbf{x}\|_2 \le \|\Delta\mathbf{W}\|_2 \|\mathbf{x}\|_2$, where $\|\Delta\mathbf{W}\|_2 = \sigma_1(\Delta\mathbf{W})$ is the **spectral norm** (operator norm, [Eigenvectors and Eigenvalues](06_chapter_preliminaries-01-data-manipulation.md#subsec_lin-alg-eigenvalues)). Let the gradient matrix $\mathbf{G} \in \mathbb{R}^{m \times n}$ have reduced Singular Value Decomposition ([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank))
+For a hidden weight matrix $\mathbf{W} \in \mathbb{R}^{m \times n}$ mapping $\mathbf{x} \mapsto \mathbf{W}\mathbf{x}$, a perturbation $\Delta\mathbf{W}$ shifts the output by $\\|\Delta\mathbf{W}\mathbf{x}\\|_2 \le \\|\Delta\mathbf{W}\\|_2 \\|\mathbf{x}\\|_2$, where $\\|\Delta\mathbf{W}\\|_2 = \sigma_1(\Delta\mathbf{W})$ is the **spectral norm** (operator norm, [Eigenvectors and Eigenvalues](06_chapter_preliminaries-01-data-manipulation.md#subsec_lin-alg-eigenvalues)). Let the gradient matrix $\mathbf{G} \in \mathbb{R}^{m \times n}$ have reduced Singular Value Decomposition ([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank))
 
 $$
-\mathbf{G} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top = \sum_{i=1}^r \sigma_i\, \mathbf{u}_i \mathbf{v}_i^\top,
+\mathbf{G} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top = \sum_{i=1}^r \sigma_i\\, \mathbf{u}_i \mathbf{v}_i^\top,
 $$
 
-where $\mathbf{U} \in \mathbb{R}^{m \times r}$ and $\mathbf{V} \in \mathbb{R}^{n \times r}$ have orthonormal columns and $\sigma_1 \ge \cdots \ge \sigma_r > 0$. Notice that the Frobenius norm $\|\mathbf{G}\|_F = \sqrt{\sum_i \sigma_i^2}$ (the Euclidean norm of the flattened matrix) can exceed the spectral norm $\sigma_1$ by up to $\sqrt{\min(m, n)}$ when singular values are comparable.
+where $\mathbf{U} \in \mathbb{R}^{m \times r}$ and $\mathbf{V} \in \mathbb{R}^{n \times r}$ have orthonormal columns and $\sigma_1 \ge \cdots \ge \sigma_r \gt  0$. Notice that the Frobenius norm $\\|\mathbf{G}\\|_F = \sqrt{\sum_i \sigma_i^2}$ (the Euclidean norm of the flattened matrix) can exceed the spectral norm $\sigma_1$ by up to $\sqrt{\min(m, n)}$ when singular values are comparable.
 
-Solving [Eq. 9.6.1](#eq_muon-ball) under the spectral norm constraint $\|\Delta\mathbf{W}\|_2 \le \eta$ yields the **orthogonalized gradient**:
+Solving [Eq. 9.6.1](#eq_muon-ball) under the spectral norm constraint $\\|\Delta\mathbf{W}\\|_2 \le \eta$ yields the **orthogonalized gradient**:
 
 $$
-\Delta \mathbf{W}^\star = \mathop{\mathrm{argmin}}_{\|\Delta \mathbf{W}\|_2 \leq \eta} \; \langle \mathbf{G}, \Delta \mathbf{W} \rangle = -\eta\, \mathbf{U} \mathbf{V}^\top,
+\Delta \mathbf{W}^\star = \mathop{\mathrm{argmin}}_{\\|\Delta \mathbf{W}\\|_2 \leq \eta} \\; \langle \mathbf{G}, \Delta \mathbf{W} \rangle = -\eta\\, \mathbf{U} \mathbf{V}^\top,
 $$
 
 <p align="right">(9.6.2)</p>
 
 <a id="eq_muon-spectral-step" name="eq_muon-spectral-step"></a>
 
-which sets every nonzero singular value of $\mathbf{G}$ to $1$. The proof is immediate: for any $\mathbf{A}$ with $\|\mathbf{A}\|_2 \le 1$, cyclic trace invariance gives
+which sets every nonzero singular value of $\mathbf{G}$ to $1$. The proof is immediate: for any $\mathbf{A}$ with $\\|\mathbf{A}\\|_2 \le 1$, cyclic trace invariance gives
 
 $$
-\langle \mathbf{G}, \mathbf{A} \rangle = \mathrm{tr}(\mathbf{G}^\top \mathbf{A}) = \mathrm{tr}(\boldsymbol{\Sigma}\, \mathbf{U}^\top \mathbf{A} \mathbf{V}) = \sum_{i=1}^r \sigma_i\, (\mathbf{U}^\top \mathbf{A} \mathbf{V})_{ii} \leq \sum_{i=1}^r \sigma_i,
+\langle \mathbf{G}, \mathbf{A} \rangle = \mathrm{tr}(\mathbf{G}^\top \mathbf{A}) = \mathrm{tr}(\boldsymbol{\Sigma}\\, \mathbf{U}^\top \mathbf{A} \mathbf{V}) = \sum_{i=1}^r \sigma_i\\, (\mathbf{U}^\top \mathbf{A} \mathbf{V})_{ii} \leq \sum_{i=1}^r \sigma_i,
 $$
 
-since $\|(\mathbf{U}^\top \mathbf{A} \mathbf{V})\|_2 \le \|\mathbf{A}\|_2 \le 1$ implies $|(\mathbf{U}^\top \mathbf{A} \mathbf{V})_{ii}| \le 1$ (Exercise [Diagonal-entry bound and uniqueness of the spectral step](#ex_muon-diagonal-entry)). Setting $\mathbf{A} = -\mathbf{U}\mathbf{V}^\top$ makes $\mathbf{U}^\top\mathbf{A}\mathbf{V} = -\mathbf{I}_r$, achieving the minimum $-\eta\sum_i \sigma_i = -\eta\|\mathbf{G}\|_*$ (the dual **nuclear norm**).
+since $\\|(\mathbf{U}^\top \mathbf{A} \mathbf{V})\\|_2 \le \\|\mathbf{A}\\|_2 \le 1$ implies $|(\mathbf{U}^\top \mathbf{A} \mathbf{V})_{ii}| \le 1$ (Exercise [Diagonal-entry bound and uniqueness of the spectral step](#ex_muon-diagonal-entry)). Setting $\mathbf{A} = -\mathbf{U}\mathbf{V}^\top$ makes $\mathbf{U}^\top\mathbf{A}\mathbf{V} = -\mathbf{I}_r$, achieving the minimum $-\eta\sum_i \sigma_i = -\eta\\|\mathbf{G}\\|_\ast$ (the dual **nuclear norm**).
 
-![Steepest descent directions under three norm balls: Euclidean $\ell_2$ (gradient direction), coordinate $\ell_\infty$ box (sign descent), and spectral norm $\|\cdot\|_2$ (orthogonalized gradient $\mathbf{U}\mathbf{V}^{\top}$, where every active singular value equals $1$).](img/mdl-opt-norm-balls.svg)
+![Steepest descent directions under three norm balls: Euclidean $\ell_2$ (gradient direction), coordinate $\ell_\infty$ box (sign descent), and spectral norm $\\|\cdot\\|_2$ (orthogonalized gradient $\mathbf{U}\mathbf{V}^{\top}$, where every active singular value equals $1$).](img/mdl-opt-norm-balls.svg)
 
 <a id="fig_opt_norm_balls" name="fig_opt_norm_balls"></a>
 
-Whereas Adam equalizes update magnitudes across *individual matrix entries* (which can still collapse onto a rank-$1$ direction, as $\mathrm{sign}\!\begin{bmatrix}3 & 1\\ 1 & 1\end{bmatrix} = \begin{bmatrix}1 & 1\\ 1 & 1\end{bmatrix}$ has singular values $2$ and $0$), spectral steepest descent $-\eta\mathbf{U}\mathbf{V}^\top$ moves with equal step size $\eta$ along every active singular direction $(\mathbf{u}_i, \mathbf{v}_i)$ of the gradient. [Figure: Singular values of a gradient matrix…](#fig_opt_muon_spectrum) shows what this does to the spectrum: a gradient dominated by a few directions becomes an update that weights all of them equally.
+Whereas Adam equalizes update magnitudes across *individual matrix entries* (which can still collapse onto a rank-$1$ direction, as $\mathrm{sign}\\!\begin{bmatrix}3 & 1\\\\ 1 & 1\end{bmatrix} = \begin{bmatrix}1 & 1\\\\ 1 & 1\end{bmatrix}$ has singular values $2$ and $0$), spectral steepest descent $-\eta\mathbf{U}\mathbf{V}^\top$ moves with equal step size $\eta$ along every active singular direction $(\mathbf{u}_i, \mathbf{v}_i)$ of the gradient. [Figure: Singular values of a gradient matrix…](#fig_opt_muon_spectrum) shows what this does to the spectrum: a gradient dominated by a few directions becomes an update that weights all of them equally.
 
 ![Singular values of a gradient matrix $\mathbf{G} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ relative to the largest, $\sigma_i/\sigma_1$ (left), and of its orthogonalization $\mathbf{U}\mathbf{V}^\top$ (right). Orthogonalization keeps the singular vectors and sets every nonzero singular value to $1$, so the update moves by $\eta$ along each of them.](img/mdl-opt-muon-spectrum.svg)
 
@@ -609,16 +609,16 @@ Steepest descent under three norm geometries.
 
 | Norm ball on update | Steepest direction | Linearized decrease (dual norm) | Suited parameter group |
 |:--|:--|:--|:--|
-| Euclidean ($\|\mathbf{d}\|_2 \leq \eta$) | $-\eta\, \mathbf{g} / \|\mathbf{g}\|_2$ | $\eta\, \|\mathbf{g}\|_2$ | Unstructured vector (SGD) |
-| Coordinate box ($\|\mathbf{d}\|_\infty \leq \eta$) | $-\eta\, \mathrm{sign}(\mathbf{g})$ | $\eta\, \|\mathbf{g}\|_1$ | Heterogeneous coordinates / embeddings (AdamW) |
-| Spectral ($\|\Delta \mathbf{W}\|_2 \leq \eta$) | $-\eta\, \mathbf{U}\mathbf{V}^\top$ | $\eta \|\mathbf{G}\|_* = \eta \sum_i \sigma_i$ | Dense 2D hidden weight matrices (Muon) |
+| Euclidean ($\\|\mathbf{d}\\|_2 \leq \eta$) | $-\eta\\, \mathbf{g} / \\|\mathbf{g}\\|_2$ | $\eta\\, \\|\mathbf{g}\\|_2$ | Unstructured vector (SGD) |
+| Coordinate box ($\\|\mathbf{d}\\|_\infty \leq \eta$) | $-\eta\\, \mathrm{sign}(\mathbf{g})$ | $\eta\\, \\|\mathbf{g}\\|_1$ | Heterogeneous coordinates / embeddings (AdamW) |
+| Spectral ($\\|\Delta \mathbf{W}\\|_2 \leq \eta$) | $-\eta\\, \mathbf{U}\mathbf{V}^\top$ | $\eta \\|\mathbf{G}\\|_\ast = \eta \sum_i \sigma_i$ | Dense 2D hidden weight matrices (Muon) |
 
 #### Connection to Matrix Preconditioners (Shampoo) and Parameter Partitioning <a id="connection-to-matrix-preconditioners-shampoo-and-parameter-partitioning" name="connection-to-matrix-preconditioners-shampoo-and-parameter-partitioning"></a>
 
 The orthogonalized gradient $\mathbf{U}\mathbf{V}^\top$ also arises as the zero-memory limit of Kronecker-factored matrix preconditioning. **Shampoo** (Gupta et al., 2018) accumulates left and right Gram matrices $\mathbf{L}_t = \sum_{s \le t} \mathbf{G}_s \mathbf{G}_s^\top$ and $\mathbf{R}_t = \sum_{s \le t} \mathbf{G}_s^\top \mathbf{G}_s$ and preconditions the gradient via $\mathbf{L}_t^{-1/4}\mathbf{G}_t\mathbf{R}_t^{-1/4}$. Evaluated on a single gradient $\mathbf{G} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ without historical accumulation, the singular values cancel identically:
 
 $$
-(\mathbf{G}\mathbf{G}^\top)^{-1/4}\, \mathbf{G}\, (\mathbf{G}^\top\mathbf{G})^{-1/4} = \mathbf{U}\boldsymbol{\Sigma}^{-1/2}\mathbf{U}^\top \cdot \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top \cdot \mathbf{V}\boldsymbol{\Sigma}^{-1/2}\mathbf{V}^\top = \mathbf{U}\mathbf{V}^\top.
+(\mathbf{G}\mathbf{G}^\top)^{-1/4}\\, \mathbf{G}\\, (\mathbf{G}^\top\mathbf{G})^{-1/4} = \mathbf{U}\boldsymbol{\Sigma}^{-1/2}\mathbf{U}^\top \cdot \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top \cdot \mathbf{V}\boldsymbol{\Sigma}^{-1/2}\mathbf{V}^\top = \mathbf{U}\mathbf{V}^\top.
 $$
 
 <p align="right">(9.6.3)</p>
@@ -634,19 +634,19 @@ Because the spectral-norm geometry applies specifically to dense linear maps bet
 Computing $\mathbf{U}\mathbf{V}^\top$ via an explicit SVD is prohibitively slow during training. Instead, observe that any **odd matrix polynomial** acts independently on the singular values of $\mathbf{X} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ while preserving its singular vectors:
 
 $$
-p(\mathbf{X}) = a\mathbf{X} + b\,(\mathbf{X}\mathbf{X}^\top)\mathbf{X} + c\,(\mathbf{X}\mathbf{X}^\top)^2\mathbf{X} = \mathbf{U}\, p(\boldsymbol{\Sigma})\, \mathbf{V}^\top,
+p(\mathbf{X}) = a\mathbf{X} + b\\,(\mathbf{X}\mathbf{X}^\top)\mathbf{X} + c\\,(\mathbf{X}\mathbf{X}^\top)^2\mathbf{X} = \mathbf{U}\\, p(\boldsymbol{\Sigma})\\, \mathbf{V}^\top,
 $$
 
 <p align="right">(9.6.4)</p>
 
 <a id="eq_muon-odd-poly" name="eq_muon-odd-poly"></a>
 
-since $\mathbf{X}\mathbf{X}^\top = \mathbf{U}\boldsymbol{\Sigma}^2\mathbf{U}^\top$. Normalizing $\mathbf{X} \leftarrow \mathbf{X} / \|\mathbf{X}\|_F$ first ensures that all singular values lie in $[0, 1]$. Iterating an odd scalar polynomial $p(x)$ that maps $(0, 1]$ toward $1$ (**Newton–Schulz iteration**, [Orthogonalized Updates](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-orthogonalized-updates)) therefore orthogonalizes $\mathbf{X}$ using only fast matrix multiplications.
+since $\mathbf{X}\mathbf{X}^\top = \mathbf{U}\boldsymbol{\Sigma}^2\mathbf{U}^\top$. Normalizing $\mathbf{X} \leftarrow \mathbf{X} / \\|\mathbf{X}\\|_F$ first ensures that all singular values lie in $[0, 1]$. Iterating an odd scalar polynomial $p(x)$ that maps $(0, 1]$ toward $1$ (**Newton–Schulz iteration**, [Orthogonalized Updates](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-orthogonalized-updates)) therefore orthogonalizes $\mathbf{X}$ using only fast matrix multiplications.
 
 Rather than the classical cubic $p(x) = \frac{3}{2}x - \frac{1}{2}x^3$ (whose small slope $p'(0) = 1.5$ lifts small singular values too slowly over $5$ steps), Jordan et al. (2024) use a tuned quintic polynomial with a steep initial slope $p'(0) = 3.4445$:
 
 $$
-p(x) = 3.4445\,x - 4.7750\,x^3 + 2.0315\,x^5.
+p(x) = 3.4445\\,x - 4.7750\\,x^3 + 2.0315\\,x^5.
 $$
 
 <p align="right">(9.6.5)</p>
@@ -674,7 +674,7 @@ def newton_schulz(M, num_iters=5, a=3.4445, b=-4.7750, c=2.0315, eps=1e-7):
     return X.T if tall else X
 ```
 
-For an $m \times n$ matrix ($m \le n$) and token batch size $B$, five Newton–Schulz iterations cost $5(4m^2n + 2m^3)$ FLOPs compared to $6mnB$ FLOPs for the forward and backward passes—an overhead of $\sim 5m/B$ ($<1\%$ at production batch sizes $B \sim 5 \times 10^5$, and $\sim 12\%$ on `TinyLM` at $B = 4{,}096$). Applying `newton_schulz` to a $96 \times 64$ Gaussian matrix illustrates how the iterations collapse the singular value spectrum: into $[0.68, 1.20]$ after $k = 3$ and $[0.68, 1.13]$ after $k = 5$:
+For an $m \times n$ matrix ($m \le n$) and token batch size $B$, five Newton–Schulz iterations cost $5(4m^2n + 2m^3)$ FLOPs compared to $6mnB$ FLOPs for the forward and backward passes—an overhead of $\sim 5m/B$ ($\lt 1\\%$ at production batch sizes $B \sim 5 \times 10^5$, and $\sim 12\\%$ on `TinyLM` at $B = 4{,}096$). Applying `newton_schulz` to a $96 \times 64$ Gaussian matrix illustrates how the iterations collapse the singular value spectrum: into $[0.68, 1.20]$ after $k = 3$ and $[0.68, 1.13]$ after $k = 5$:
 
 <a id="muon-orthogonalization-by-newton-schulz-2" name="muon-orthogonalization-by-newton-schulz-2"></a>
 
@@ -688,7 +688,7 @@ for k, sigma in zip((3, 5), sigmas[2:]):
     print(f'after {k} iterations: [{sigma.min():.2f}, {sigma.max():.2f}]')
 ```
 
-On real network gradients, two details work in Muon's favor: first, Muon orthogonalizes the Nesterov momentum buffer $\mathbf{G}_t + \beta\mathbf{M}_t$ (averaged over $\sim 1/(1-\beta) = 20$ steps at $\beta = 0.95$) rather than a noisy single-batch gradient; second, any singular value below $0.15\%$ of the Frobenius norm (where $3.4445^5 \approx 485$ is insufficient to reach $0.68$) is amplified linearly rather than pushed all the way to $1$, naturally damping pure noise directions in the trailing spectrum.
+On real network gradients, two details work in Muon's favor: first, Muon orthogonalizes the Nesterov momentum buffer $\mathbf{G}_t + \beta\mathbf{M}_t$ (averaged over $\sim 1/(1-\beta) = 20$ steps at $\beta = 0.95$) rather than a noisy single-batch gradient; second, any singular value below $0.15\\%$ of the Frobenius norm (where $3.4445^5 \approx 485$ is insufficient to reach $0.68$) is amplified linearly rather than pushed all the way to $1$, naturally damping pure noise directions in the trailing spectrum.
 
 ### Muon from Scratch <a id="muon-from-scratch" name="muon-from-scratch"></a>
 
@@ -698,8 +698,8 @@ For an $m \times n$ hidden weight matrix $\mathbf{W}$ with gradient $\mathbf{G}_
 
 $$
 \begin{aligned}
-\mathbf{M}_t &= \beta\, \mathbf{M}_{t-1} + \mathbf{G}_t, \\
-\mathbf{W}_{t+1} &= (1 - \eta\lambda)\, \mathbf{W}_t - \eta \cdot 0.2 \sqrt{\max(m, n)}\; \mathrm{NS}_5(\mathbf{G}_t + \beta\, \mathbf{M}_t).
+\mathbf{M}_t &= \beta\\, \mathbf{M}_{t-1} + \mathbf{G}_t, \\
+\mathbf{W}_{t+1} &= (1 - \eta\lambda)\\, \mathbf{W}_t - \eta \cdot 0.2 \sqrt{\max(m, n)}\\; \mathrm{NS}_5(\mathbf{G}_t + \beta\\, \mathbf{M}_t).
 \end{aligned}
 $$
 
@@ -707,7 +707,7 @@ $$
 
 <a id="eq_muon-update" name="eq_muon-update"></a>
 
-Why multiply by $0.2\sqrt{\max(m, n)}$? An orthogonal $m \times n$ matrix $\mathbf{U}\mathbf{V}^\top$ has $\min(m, n)$ unit singular values, Frobenius norm $\sqrt{\min(m, n)}$, and entrywise RMS $\sqrt{\min(m, n)/(mn)} = 1/\sqrt{\max(m, n)}$. Multiplying by $0.2\sqrt{\max(m, n)}$ gives the update an entrywise RMS of $0.2\,\eta$ regardless of matrix dimensions—matching the empirical $\sim 0.2\,\eta$ entrywise RMS step of AdamW measured in [Section 9.5](#sec_adam) so that both optimizers can share the same learning rate $\eta$ and weight decay $\lambda$ (Liu et al., 2025).
+Why multiply by $0.2\sqrt{\max(m, n)}$? An orthogonal $m \times n$ matrix $\mathbf{U}\mathbf{V}^\top$ has $\min(m, n)$ unit singular values, Frobenius norm $\sqrt{\min(m, n)}$, and entrywise RMS $\sqrt{\min(m, n)/(mn)} = 1/\sqrt{\max(m, n)}$. Multiplying by $0.2\sqrt{\max(m, n)}$ gives the update an entrywise RMS of $0.2\\,\eta$ regardless of matrix dimensions—matching the empirical $\sim 0.2\\,\eta$ entrywise RMS step of AdamW measured in [Section 9.5](#sec_adam) so that both optimizers can share the same learning rate $\eta$ and weight decay $\lambda$ (Liu et al., 2025).
 
 <a id="muon-the-update" name="muon-the-update"></a>
 
@@ -756,13 +756,13 @@ gap = (steps[0] - steps[1]).norm() / steps[0].norm()
 print(f'relative difference: {gap:.1e}')
 ```
 
-The two updates agree to within about a percent, and both have an entrywise RMS of about $0.18\,\eta$. This is a little below the nominal $0.2\,\eta$ because five Newton–Schulz iterations leave the singular values spread between $0.68$ and $1.13$, not at $1$. The experiments below keep our own implementation.
+The two updates agree to within about a percent, and both have an entrywise RMS of about $0.18\\,\eta$. This is a little below the nominal $0.2\\,\eta$ because five Newton–Schulz iterations leave the singular values spread between $0.68$ and $1.13$, not at $1$. The experiments below keep our own implementation.
 
 `torch.optim.Muon` accepts only 2D parameters, so biases, normalization parameters, and embeddings still need a second optimizer. Its setting `adjust_lr_fn='match_rms_adamw'` is the factor $0.2\sqrt{\max(m, n)}$; the default, `'original'`, multiplies by $\sqrt{\max(1, m/n)}$ instead, and the default weight decay is $0.1$. The library runs Newton–Schulz in bfloat16, which accounts for the difference of about a percent between the two updates.
 
 #### Parameter Groups and Hybrid Optimizer <a id="subsec_muon-parameter-groups" name="subsec_muon-parameter-groups"></a>
 
-On `TinyLM`, routing the $8$ internal block matrices (`qkv`, `proj`, `mlp1`, `mlp2` across $2$ blocks) to Muon and the remaining $22$ tensors (embeddings, LayerNorm vectors, biases, and output head) to AdamW assigns $393{,}216$ of the $470{,}784$ parameters ($84\%$) to Muon. Because Muon stores only one momentum buffer per parameter instead of AdamW's two moments, the hybrid optimizer reduces total optimizer-state memory by $42\%$.
+On `TinyLM`, routing the $8$ internal block matrices (`qkv`, `proj`, `mlp1`, `mlp2` across $2$ blocks) to Muon and the remaining $22$ tensors (embeddings, LayerNorm vectors, biases, and output head) to AdamW assigns $393{,}216$ of the $470{,}784$ parameters ($84\\%$) to Muon. Because Muon stores only one momentum buffer per parameter instead of AdamW's two moments, the hybrid optimizer reduces total optimizer-state memory by $42\\%$.
 
 <a id="muon-dividing-the-census-1" name="muon-dividing-the-census-1"></a>
 
@@ -809,7 +809,7 @@ def muon_adamw(hidden, rest, lr, weight_decay):
 
 #### Comparison with AdamW <a id="subsec_muon-comparison" name="subsec_muon-comparison"></a>
 
-We benchmark the Muon+AdamW hybrid against standard AdamW across $\eta \in \{10^{-3}, 3 \times 10^{-3}, 10^{-2}, 3 \times 10^{-2}, 10^{-1}\}$ with $\lambda = 0.1$ on the hidden matrices for $2{,}000$ steps from shared initial weights, evaluating validation loss every $250$ steps. First we run the `adamw` baseline sweep via `run_lm`:
+We benchmark the Muon+AdamW hybrid against standard AdamW across $\eta \in \\{10^{-3}, 3 \times 10^{-3}, 10^{-2}, 3 \times 10^{-2}, 10^{-1}\\}$ with $\lambda = 0.1$ on the hidden matrices for $2{,}000$ steps from shared initial weights, evaluating validation loss every $250$ steps. First we run the `adamw` baseline sweep via `run_lm`:
 
 <a id="muon-the-race-on-the-language-model-1" name="muon-the-race-on-the-language-model-1"></a>
 
@@ -868,21 +868,21 @@ for name, lr, vals in [('AdamW', best_adamw, adamw_val),
           f'{near[0]:g} to {near[-1]:g}')
 ```
 
-On `TinyLM`, Muon+AdamW establishes a $>0.1$-nat validation lead at step $500$, crosses the $1.6$-nat threshold at least one checkpoint ($250$ steps) earlier than AdamW, and expands the usable learning-rate window up to $\eta = 3 \times 10^{-2}$ (where AdamW finishes well above $2$ nats because rank-$1$ early gradients under entrywise normalization can have spectral norm $\sqrt{\min(m, n)}$ times larger than an orthogonalized update).
+On `TinyLM`, Muon+AdamW establishes a $\gt 0.1$-nat validation lead at step $500$, crosses the $1.6$-nat threshold at least one checkpoint ($250$ steps) earlier than AdamW, and expands the usable learning-rate window up to $\eta = 3 \times 10^{-2}$ (where AdamW finishes well above $2$ nats because rank-$1$ early gradients under entrywise normalization can have spectral norm $\sqrt{\min(m, n)}$ times larger than an orthogonalized update).
 
 At larger scale the advantage is smaller and less well documented. With full learning-rate decay, Wen et al. (2025) measure step reductions over heavily tuned AdamW that shrink as the model grows, from about $1.4\times$ at $0.1\text{B}$ parameters to about $1.1\times$ at $1.2\text{B}$. Liu et al. (2025) report roughly twice the compute efficiency of AdamW in their own scaling experiments. The trillion-parameter Kimi K2 was trained with Muon and attention-logit clipping (Kimi & Team, 2025), but no AdamW run exists at that size to compare it with. The saving in optimizer state, nearly half, does not depend on scale.
 
 ### Summary <a id="summary-6" name="summary-6"></a>
 
-Steepest descent is defined relative to the norm ball bounding the update: the Euclidean $\ell_2$ ball yields SGD, the coordinate $\ell_\infty$ box yields sign descent (smoothed by Adam), and the spectral norm ball $\|\Delta\mathbf{W}\|_2 \le \eta$ yields the orthogonalized gradient $-\eta\mathbf{U}\mathbf{V}^\top$, which steps equally along every active singular direction of a matrix operator. **Muon** approximates $\mathbf{U}\mathbf{V}^\top$ on the Nesterov momentum buffer of each hidden 2D weight matrix via five iterations of a tuned quintic Newton–Schulz polynomial [Eq. 9.6.5](#eq_muon-quintic), scales the update by $0.2\sqrt{\max(m, n)}$ to match AdamW's entrywise RMS step size, and applies decoupled weight decay while leaving embeddings, 1D vectors, and the readout head to AdamW. On `TinyLM`, this Muon+AdamW hybrid accelerates early convergence, remains stable at $3\times$ higher learning rates than AdamW, and reduces optimizer-state memory by $42\%$.
+Steepest descent is defined relative to the norm ball bounding the update: the Euclidean $\ell_2$ ball yields SGD, the coordinate $\ell_\infty$ box yields sign descent (smoothed by Adam), and the spectral norm ball $\\|\Delta\mathbf{W}\\|_2 \le \eta$ yields the orthogonalized gradient $-\eta\mathbf{U}\mathbf{V}^\top$, which steps equally along every active singular direction of a matrix operator. **Muon** approximates $\mathbf{U}\mathbf{V}^\top$ on the Nesterov momentum buffer of each hidden 2D weight matrix via five iterations of a tuned quintic Newton–Schulz polynomial [Eq. 9.6.5](#eq_muon-quintic), scales the update by $0.2\sqrt{\max(m, n)}$ to match AdamW's entrywise RMS step size, and applies decoupled weight decay while leaving embeddings, 1D vectors, and the readout head to AdamW. On `TinyLM`, this Muon+AdamW hybrid accelerates early convergence, remains stable at $3\times$ higher learning rates than AdamW, and reduces optimizer-state memory by $42\\%$.
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
-1. <a id="ex_muon-diagonal-entry" name="ex_muon-diagonal-entry"></a>**Diagonal-entry bound and uniqueness of the spectral step.** Let $\mathbf{U} \in \mathbb{R}^{m \times r}$ and $\mathbf{V} \in \mathbb{R}^{n \times r}$ have orthonormal columns. Show that $\|\mathbf{U}^\top\mathbf{A}\mathbf{V}\|_2 \le \|\mathbf{A}\|_2$ and $|(\mathbf{U}^\top\mathbf{A}\mathbf{V})_{ii}| \le \|\mathbf{A}\|_2$, and determine when the minimizer $\Delta\mathbf{W}^\star = -\eta\mathbf{U}\mathbf{V}^\top$ in [Eq. 9.6.2](#eq_muon-spectral-step) is unique.
+1. <a id="ex_muon-diagonal-entry" name="ex_muon-diagonal-entry"></a>**Diagonal-entry bound and uniqueness of the spectral step.** Let $\mathbf{U} \in \mathbb{R}^{m \times r}$ and $\mathbf{V} \in \mathbb{R}^{n \times r}$ have orthonormal columns. Show that $\\|\mathbf{U}^\top\mathbf{A}\mathbf{V}\\|_2 \le \\|\mathbf{A}\\|_2$ and $|(\mathbf{U}^\top\mathbf{A}\mathbf{V})_{ii}| \le \\|\mathbf{A}\\|_2$, and determine when the minimizer $\Delta\mathbf{W}^\star = -\eta\mathbf{U}\mathbf{V}^\top$ in [Eq. 9.6.2](#eq_muon-spectral-step) is unique.
 
 1. <a id="ex_muon-step-size" name="ex_muon-step-size"></a>[code] **Empirical update RMS and singular value spectrum.** Instrument `Muon` on `TinyLM` to track the entrywise RMS of $\Delta\mathbf{W} / \eta$ across $2{,}000$ steps and compare the singular value spectrum of a single minibatch gradient $\mathbf{G}_t$ against the momentum buffer $\mathbf{M}_t$ at step $0$ and step $500$.
 
-1. <a id="ex_muon-iterations" name="ex_muon-iterations"></a>[code] **Newton–Schulz iteration count and polynomial degree.** Compare `num_iters` $\in \{1, 3, 5, 10\}$ with the tuned quintic [Eq. 9.6.5](#eq_muon-quintic) against $5$ iterations of the classical cubic $p(x) = 1.5x - 0.5x^3$ on `TinyLM`, reporting validation loss and wall-clock step time.
+1. <a id="ex_muon-iterations" name="ex_muon-iterations"></a>[code] **Newton–Schulz iteration count and polynomial degree.** Compare `num_iters` $\in \\{1, 3, 5, 10\\}$ with the tuned quintic [Eq. 9.6.5](#eq_muon-quintic) against $5$ iterations of the classical cubic $p(x) = 1.5x - 0.5x^3$ on `TinyLM`, reporting validation loss and wall-clock step time.
 
 1. <a id="ex_muon-embeddings" name="ex_muon-embeddings"></a>[code] **Why embeddings remain with AdamW.**
     1. If an $m \times n$ gradient matrix $\mathbf{M}$ has only $r \le n$ nonzero linearly independent rows (corresponding to $r$ distinct tokens in a minibatch), show that every active row of $\mathbf{U}\mathbf{V}^\top$ has unit $\ell_2$ norm regardless of whether its token occurred once or $500$ times.
@@ -916,17 +916,17 @@ import random
 
 ### Learning-Rate Decay on the Noisy Valley <a id="subsec_scheduler-valley" name="subsec_scheduler-valley"></a>
 
-Consider a single coordinate of the quadratic valley with curvature $\lambda > 0$ and zero-mean gradient noise $\xi_t$ of variance $\sigma^2$ under time-varying step sizes $\eta_t$:
+Consider a single coordinate of the quadratic valley with curvature $\lambda \gt  0$ and zero-mean gradient noise $\xi_t$ of variance $\sigma^2$ under time-varying step sizes $\eta_t$:
 
-$$x_{t+1} = (1 - \eta_t \lambda)\, x_t - \eta_t\, \xi_t.$$
+$$x_{t+1} = (1 - \eta_t \lambda)\\, x_t - \eta_t\\, \xi_t.$$
 
-Over $t$ steps, the deterministic mean contracts by $\prod_{s < t}(1 - \eta_s\lambda) \approx e^{-\lambda B_t}$, where
+Over $t$ steps, the deterministic mean contracts by $\prod_{s \lt  t}(1 - \eta_s\lambda) \approx e^{-\lambda B_t}$, where
 
 $$B_t = \sum_{s=0}^{t-1} \eta_s$$
 
 is the **cumulative learning-rate budget** (the area under the learning-rate curve up to step $t$). Provided that $\eta_t$ changes slowly over the local relaxation window $1/(\eta_t\lambda)$, the variance tracks the instantaneous noise ball $\eta_t\sigma^2 / (2\lambda)$, yielding the mean-squared error decomposition
 
-$$\mathbb{E}\big[x_t^2\big] \approx e^{-2\lambda B_t}\, x_0^2 + \frac{\eta_t\, \sigma^2}{2\lambda}.$$
+$$\mathbb{E}\big[x_t^2\big] \approx e^{-2\lambda B_t}\\, x_0^2 + \frac{\eta_t\\, \sigma^2}{2\lambda}.$$
 
 <p align="right">(9.7.1)</p>
 
@@ -941,9 +941,9 @@ Three classical parametric schedule families are piecewise-constant (step) decay
 
 $$
 \begin{aligned}
-\eta_t &= \eta_i \quad \textrm{for } t_i \leq t < t_{i+1} && \textrm{(piecewise constant)}, \\
-\eta_t &= \eta_0\, \gamma^t && \textrm{(exponential)}, \\
-\eta_t &= \eta_0\, (1 + t/\tau)^{-\alpha} && \textrm{(polynomial)},
+\eta_t &= \eta_i \quad \textrm{for } t_i \leq t \lt  t_{i+1} && \textrm{(piecewise constant)}, \\
+\eta_t &= \eta_0\\, \gamma^t && \textrm{(exponential)}, \\
+\eta_t &= \eta_0\\, (1 + t/\tau)^{-\alpha} && \textrm{(polynomial)},
 \end{aligned}
 $$
 
@@ -951,7 +951,7 @@ $$
 
 <a id="eq_scheduler-classical" name="eq_scheduler-classical"></a>
 
-with decay factor $\gamma \in (0, 1)$, timescale $\tau > 0$, and exponent $\alpha > 0$. Simulating $1{,}000$ independent SGD runs on the valley $f(\mathbf{x}) = 0.1 x_1^2 + 2 x_2^2$ over $T = 3{,}000$ steps illustrates how the cumulative budget $B_T$ and terminal rate $\eta_T$ govern convergence—and why overly rapid exponential decay freezes noise:
+with decay factor $\gamma \in (0, 1)$, timescale $\tau \gt  0$, and exponent $\alpha \gt  0$. Simulating $1{,}000$ independent SGD runs on the valley $f(\mathbf{x}) = 0.1 x_1^2 + 2 x_2^2$ over $T = 3{,}000$ steps illustrates how the cumulative budget $B_T$ and terminal rate $\eta_T$ govern convergence—and why overly rapid exponential decay freezes noise:
 
 <a id="lr-scheduler-four-schedules-on-the-valley" name="lr-scheduler-four-schedules-on-the-valley"></a>
 
@@ -999,7 +999,7 @@ On a fixed step budget $T$, two decay profiles dominate modern deep learning:
 <a id="eq_scheduler-cosine" name="eq_scheduler-cosine"></a>
 
   When $\eta_T = 0$, cosine decay has cumulative budget $B_T = \frac{1}{2}\eta_0 T$ (half the budget of a constant rate $\eta_0$).
-* **Stable–then–decay (late linear decay)**, which holds the peak rate $\eta_0$ constant until step $t_{\text{decay}}$ (here $0.8\,T = 1{,}600$) and then decays linearly to $0$ over the final $20\%$ of training, preserving $90\%$ of the constant-rate budget ($B_T = 0.9\,\eta_0 T$) while still finishing at $\eta_T = 0$.
+* **Stable–then–decay (late linear decay)**, which holds the peak rate $\eta_0$ constant until step $t_{\text{decay}}$ (here $0.8\\,T = 1{,}600$) and then decays linearly to $0$ over the final $20\\%$ of training, preserving $90\\%$ of the constant-rate budget ($B_T = 0.9\\,\eta_0 T$) while still finishing at $\eta_T = 0$.
 
 To compare constant, cosine, and stable–then–decay schedules ($\eta_0 = 3 \times 10^{-3}, T = 2{,}000$) with AdamW ($\lambda = 0$) on `TinyLM`, we first load `WikiText103` and define the model constructor `tiny_lm(seed)` and scheduled optimizer wrapper `adamw(model, schedule)`:
 
@@ -1082,15 +1082,15 @@ d2l.plot(list(range(25, 2001, 25)), list(curves.values()), 'step',
          ylim=[1.45, 1.95])
 ```
 
-At step $1{,}500$, cosine decay leads because its learning rate has already fallen to $15\%$ of the peak, damping high-frequency oscillation. However, between steps $1{,}600$ and $2{,}000$, when `stable_decay` linearly reduces $\eta_t \to 0$, its loss drops sharply by $\sim 0.10$ nats—finishing $0.05\text{--}0.06$ nats below the constant schedule and $\sim 0.05$ nats ahead of cosine decay, which had only half the cumulative travel budget ($B_T = 3.0$ vs. $5.4$). Notice that comparing checkpoints before learning-rate decay completes can reverse the true end-of-training ranking (Wen et al., 2025).
+At step $1{,}500$, cosine decay leads because its learning rate has already fallen to $15\\%$ of the peak, damping high-frequency oscillation. However, between steps $1{,}600$ and $2{,}000$, when `stable_decay` linearly reduces $\eta_t \to 0$, its loss drops sharply by $\sim 0.10$ nats—finishing $0.05\text{--}0.06$ nats below the constant schedule and $\sim 0.05$ nats ahead of cosine decay, which had only half the cumulative travel budget ($B_T = 3.0$ vs. $5.4$). Notice that comparing checkpoints before learning-rate decay completes can reverse the true end-of-training ranking (Wen et al., 2025).
 
 ### Learning-Rate Warmup <a id="subsec_scheduler-warmup" name="subsec_scheduler-warmup"></a>
 
-While decay settles the iterate at the end of training, **learning-rate warmup** stabilizes the opening steps by ramping $\eta_t$ linearly from $0$ to $\eta_0$ over $W$ steps (typically $1\%\text{--}5\%$ of $T$).
+While decay settles the iterate at the end of training, **learning-rate warmup** stabilizes the opening steps by ramping $\eta_t$ linearly from $0$ to $\eta_0$ over $W$ steps (typically $1\\%\text{--}5\\%$ of $T$).
 
-Why is warmup needed? First, under Adam ([Section 9.5](#sec_adam)), step $1$ moves every coordinate by $\pm\eta_0$ based on a single minibatch before the momentum average $\mathbf{m}_t$ and second-moment average $\mathbf{v}_t$ have accumulated multi-batch statistics. On `TinyLM`, where initial linear weight matrices have $\text{RMS}(\mathbf{W}_0) \approx 0.045$, a cold start at $\eta_0 = 0.03$ alters every weight by $\sim 67\%$ of its initial magnitude on step $1$, corrupting the initialization and causing the run to stall near $2.8$ nats. Second, as shown in [The Edge of Stability](15_chapter_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-edge-of-stability), gradually raising $\eta_t$ lowers the sharpness ceiling progressively ($2/\eta_t$ for gradient descent, about $38/\eta_t$ on the preconditioned sharpness for Adam), guiding the network into a flat region that can tolerate the peak learning rate (Goyal et al., 2017; Kalra & Barkeshli, 2024).
+Why is warmup needed? First, under Adam ([Section 9.5](#sec_adam)), step $1$ moves every coordinate by $\pm\eta_0$ based on a single minibatch before the momentum average $\mathbf{m}_t$ and second-moment average $\mathbf{v}_t$ have accumulated multi-batch statistics. On `TinyLM`, where initial linear weight matrices have $\text{RMS}(\mathbf{W}_0) \approx 0.045$, a cold start at $\eta_0 = 0.03$ alters every weight by $\sim 67\\%$ of its initial magnitude on step $1$, corrupting the initialization and causing the run to stall near $2.8$ nats. Second, as shown in [The Edge of Stability](15_chapter_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-edge-of-stability), gradually raising $\eta_t$ lowers the sharpness ceiling progressively ($2/\eta_t$ for gradient descent, about $38/\eta_t$ on the preconditioned sharpness for Adam), guiding the network into a flat region that can tolerate the peak learning rate (Goyal et al., 2017; Kalra & Barkeshli, 2024).
 
-Adding a $20$-step linear ramp (`warmup(peak, 20)`, just $1\%$ of the $2{,}000$-step run) caps the initial relative weight change at about $10\%$ and rescues training at $\eta_0 = 0.03$, lowering the final validation loss by about a full nat. To measure the step-by-step weight change, `linear_weights` extracts the 2D non-embedding weight matrices of `TinyLM`:
+Adding a $20$-step linear ramp (`warmup(peak, 20)`, just $1\\%$ of the $2{,}000$-step run) caps the initial relative weight change at about $10\\%$ and rescues training at $\eta_0 = 0.03$, lowering the final validation loss by about a full nat. To measure the step-by-step weight change, `linear_weights` extracts the 2D non-embedding weight matrices of `TinyLM`:
 
 <a id="lr-scheduler-cold-and-ramped-1" name="lr-scheduler-cold-and-ramped-1"></a>
 
@@ -1100,7 +1100,7 @@ def linear_weights(model):
             if p.ndim == 2 and 'emb' not in name]
 ```
 
-Using `relative_change` to compute $\|\Delta\mathbf{W}\|_{\text{RMS}} / \|\mathbf{W}\|_{\text{RMS}}$ at steps $1, 5, 20,$ and $100$, we compare a cold start at $\eta_0 = 0.03$ against a $20$-step linear warmup over $2{,}000$ steps:
+Using `relative_change` to compute $\\|\Delta\mathbf{W}\\|_{\text{RMS}} / \\|\mathbf{W}\\|_{\text{RMS}}$ at steps $1, 5, 20,$ and $100$, we compare a cold start at $\eta_0 = 0.03$ against a $20$-step linear warmup over $2{,}000$ steps:
 
 <a id="lr-scheduler-cold-and-ramped-2" name="lr-scheduler-cold-and-ramped-2"></a>
 
@@ -1188,17 +1188,17 @@ Every branched cooldown drops the validation loss sharply below the continuing p
 
 ### Summary <a id="summary-7" name="summary-7"></a>
 
-A learning-rate schedule $\eta_t$ is governed by its **cumulative learning-rate budget** $B_T = \sum_{t=0}^{T-1}\eta_t$, which sets how far the iterate travels along flat directions, and its **terminal learning rate** $\eta_T$, which determines the final noise floor provided the remaining budget $R_s \gtrsim 1/\lambda$ decays slowly enough to damp earlier noise. On `TinyLM`, decaying the learning rate to zero at the end of training eliminates the $O(\eta)$ step jitter of constant-rate AdamW and reduces validation loss by $0.05\text{--}0.06$ nats. **Linear warmup** over the first $1\%\text{--}5\%$ of steps prevents oversized initial Adam jumps before $(\mathbf{m}_t, \mathbf{v}_t)$ stabilize and steers the trajectory below the sharpness ceiling. Finally, **warmup–stable–decay (WSD)** holds $\eta_0$ constant after warmup and decays only over the final $10\%\text{--}20\%$ of steps, preserving roughly $90\%$ of the travel budget and allowing short cooldown branches to be forked from any intermediate checkpoint.
+A learning-rate schedule $\eta_t$ is governed by its **cumulative learning-rate budget** $B_T = \sum_{t=0}^{T-1}\eta_t$, which sets how far the iterate travels along flat directions, and its **terminal learning rate** $\eta_T$, which determines the final noise floor provided the remaining budget $R_s \gtrsim 1/\lambda$ decays slowly enough to damp earlier noise. On `TinyLM`, decaying the learning rate to zero at the end of training eliminates the $O(\eta)$ step jitter of constant-rate AdamW and reduces validation loss by $0.05\text{--}0.06$ nats. **Linear warmup** over the first $1\\%\text{--}5\\%$ of steps prevents oversized initial Adam jumps before $(\mathbf{m}_t, \mathbf{v}_t)$ stabilize and steers the trajectory below the sharpness ceiling. Finally, **warmup–stable–decay (WSD)** holds $\eta_0$ constant after warmup and decays only over the final $10\\%\text{--}20\\%$ of steps, preserving roughly $90\\%$ of the travel budget and allowing short cooldown branches to be forked from any intermediate checkpoint.
 
 ### Exercises <a id="exercises-7" name="exercises-7"></a>
 
-1. <a id="ex_scheduler-frozen-noise" name="ex_scheduler-frozen-noise"></a>[code] **Frozen noise under exponential decay.** Under $\eta_s = \eta_0\gamma^s$ with remaining budget $R_s \approx \eta_s/(1-\gamma)$, integrate $\sum_{s} \eta_s^2 \sigma^2 e^{-2\lambda R_s}$ to show that the asymptotic frozen variance along curvature $\lambda$ is $(1-\gamma)\sigma^2 / (4\lambda^2)$ when $2\lambda\eta_0 \gg 1-\gamma$. Verify this prediction with `sgd_valley` for $\gamma \in \{0.98, 0.99, 0.995\}$.
+1. <a id="ex_scheduler-frozen-noise" name="ex_scheduler-frozen-noise"></a>[code] **Frozen noise under exponential decay.** Under $\eta_s = \eta_0\gamma^s$ with remaining budget $R_s \approx \eta_s/(1-\gamma)$, integrate $\sum_{s} \eta_s^2 \sigma^2 e^{-2\lambda R_s}$ to show that the asymptotic frozen variance along curvature $\lambda$ is $(1-\gamma)\sigma^2 / (4\lambda^2)$ when $2\lambda\eta_0 \gg 1-\gamma$. Verify this prediction with `sgd_valley` for $\gamma \in \\{0.98, 0.99, 0.995\\}$.
 
 1. <a id="ex_scheduler-step-decay" name="ex_scheduler-step-decay"></a>[code] **Piecewise-constant step decay.** Use [Eq. 9.7.1](#eq_scheduler-bias-noise) to design a $3$-stage piecewise-constant schedule over $3{,}000$ steps on `sgd_valley` and compare its final mean-squared distance against $\alpha = 1$ polynomial decay (about $0.01$).
 
 1. <a id="ex_scheduler-same-two-numbers" name="ex_scheduler-same-two-numbers"></a>[code] **Schedules with identical cumulative budget $B_T$ and terminal rate $\eta_T$.** ● Compare full-horizon linear decay $\eta_t = \eta_0(1 - t/T)$ and cosine decay [Eq. 9.7.3](#eq_scheduler-cosine) with $\eta_T = 0$ (both of which have $B_T = \eta_0 T / 2$ and $\eta_T = 0$) on `sgd_valley` ($\eta_0 = 0.4, T = 3{,}000$), and explain why cosine decay finishes at a lower terminal distance by comparing their remaining budgets $R_t$ near $t \approx T$.
 
-1. <a id="ex_scheduler-warmup-length" name="ex_scheduler-warmup-length"></a>[code] **Warmup duration and maximum tolerable peak rate.** ● On `TinyLM`, vary the linear warmup length across $W \in \{2, 5, 10, 20, 50\}$ steps at $\eta_0 = 0.03$, compare the minimum stable warmup against Adam's first-moment window $1/(1-\beta_1) = 10$, and find how much a $20$-step warmup increases the maximum trainable peak learning rate $\eta_0$.
+1. <a id="ex_scheduler-warmup-length" name="ex_scheduler-warmup-length"></a>[code] **Warmup duration and maximum tolerable peak rate.** ● On `TinyLM`, vary the linear warmup length across $W \in \\{2, 5, 10, 20, 50\\}$ steps at $\eta_0 = 0.03$, compare the minimum stable warmup against Adam's first-moment window $1/(1-\beta_1) = 10$, and find how much a $20$-step warmup increases the maximum trainable peak learning rate $\eta_0$.
 
 [Discussions](https://d2l.discourse.group/t/1080)
 

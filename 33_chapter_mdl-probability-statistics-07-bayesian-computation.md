@@ -53,8 +53,8 @@ $y_\star$ at a new input $\mathbf x_\star$,
 
 $$
 p(y_\star\mid\mathbf x_\star,\mathcal D)
-=\int p(y_\star\mid\mathbf x_\star,\boldsymbol\theta)\,
-       p(\boldsymbol\theta\mid\mathcal D)\,d\boldsymbol\theta,
+=\int p(y_\star\mid\mathbf x_\star,\boldsymbol\theta)\\,
+       p(\boldsymbol\theta\mid\mathcal D)\\,d\boldsymbol\theta,
 $$
 
 <p align="right">(36.8.1)</p>
@@ -89,7 +89,7 @@ gives an exact reference against which every approximation can be judged.
 
 #### The Model and Its Unnormalized Posterior <a id="the-model-and-its-unnormalized-posterior" name="the-model-and-its-unnormalized-posterior"></a>
 
-In one-dimensional logistic regression, each binary label $y_i\in\{0,1\}$ has a
+In one-dimensional logistic regression, each binary label $y_i\in\\{0,1\\}$ has a
 probability determined by a linear function of the input $x_i$,
 
 $$
@@ -113,7 +113,7 @@ p(\boldsymbol\theta\mid\mathcal D)
 \left[\prod_{i=1}^n
  \mathrm{sigmoid}(\mathbf z_i^\top\boldsymbol\theta)^{y_i}
  \big(1-\mathrm{sigmoid}(\mathbf z_i^\top\boldsymbol\theta)\big)^{1-y_i}\right]
-\exp\!\left(-\frac{\|\boldsymbol\theta\|^2}{2\tau^2}\right).
+\exp\\!\left(-\frac{\\|\boldsymbol\theta\\|^2}{2\tau^2}\right).
 $$
 
 <p align="right">(36.8.2)</p>
@@ -122,7 +122,7 @@ $$
 
 The bracketed product is the likelihood and the exponential factor is the
 prior. The missing normalizing constant is the **evidence**
-$p(\mathcal D)=\int p(\mathcal D,\boldsymbol\theta)\,d\boldsymbol\theta$, an
+$p(\mathcal D)=\int p(\mathcal D,\boldsymbol\theta)\\,d\boldsymbol\theta$, an
 integral over all parameter vectors that has no closed form. We denote the
 right-hand side by $\widetilde p(\boldsymbol\theta)=p(\mathcal D,\boldsymbol\theta)$,
 the *unnormalized posterior*, so that the normalized posterior is simply
@@ -171,8 +171,8 @@ print(f'{n} points, {y.sum()} of them labeled 1')
 
 Several methods below rely on the slope and curvature of $\log\widetilde p$, so
 it pays to derive them once up front. Differentiating each log-likelihood term
-$y_i\,\mathbf z_i^\top\boldsymbol\theta-\log(1+e^{\mathbf z_i^\top\boldsymbol\theta})$
-gives $(y_i-p_i)\,\mathbf z_i$, where
+$y_i\\,\mathbf z_i^\top\boldsymbol\theta-\log(1+e^{\mathbf z_i^\top\boldsymbol\theta})$
+gives $(y_i-p_i)\\,\mathbf z_i$, where
 $p_i=\mathrm{sigmoid}(\mathbf z_i^\top\boldsymbol\theta)$, while the
 Gaussian prior contributes $-\boldsymbol\theta/\tau^2$. Stacking the input rows
 $\mathbf z_i^\top$ into the $n\times2$ matrix $\mathbf Z$, we obtain the
@@ -186,7 +186,7 @@ second time yields the negative Hessian
 $$
 \mathbf H(\boldsymbol\theta)
 =-\nabla^2\log\widetilde p(\boldsymbol\theta)
-=\mathbf Z^\top\mathrm{diag}\!\big(p_i(1-p_i)\big)\mathbf Z
+=\mathbf Z^\top\mathrm{diag}\\!\big(p_i(1-p_i)\big)\mathbf Z
 +\tau^{-2}\mathbf I.
 $$
 
@@ -273,13 +273,13 @@ nothing else.
 
 A one-dimensional example makes the behavior immediately visible. Consider the
 skewed posterior $\mathrm{Gamma}(4,1)$, whose unnormalized density is
-$\theta^3e^{-\theta}$ for $\theta>0$. Its log density, $3\log\theta-\theta$,
+$\theta^3e^{-\theta}$ for $\theta\gt 0$. Its log density, $3\log\theta-\theta$,
 has derivative $3/\theta-1$, which vanishes at the mode $\theta=3$, and
 negative second derivative $3/\theta^2=\tfrac13$ there. The Laplace
 approximation is therefore $\mathcal N(3,3)$, with standard deviation
 $\sqrt{3}\approx1.73$. Because the exact posterior has mean $4$ and variance
 $4$, the Gaussian sits too far to the left, is too narrow, and even places
-$\Phi(-\sqrt3)\approx4.2\%$ of its mass below $\theta=0$, where the true
+$\Phi(-\sqrt3)\approx4.2\\%$ of its mass below $\theta=0$, where the true
 density is zero ([Figure: The Laplace approximation for a skewed one-dimensional posterior, the…](#fig_mdl-prob-bayes-laplace)).
 
 Applying the same calculation to a coin that landed 9 heads and 4 tails under a
@@ -327,7 +327,7 @@ print('Laplace sd         :', laplace_sd.round(3))
 print('Laplace correlation:', round(laplace_rho, 3))
 ```
 
-The posterior mode lies at $(-2.14,\,1.12)$, a shallower line than the
+The posterior mode lies at $(-2.14,\\,1.12)$, a shallower line than the
 generating parameters $(-3,1.5)$. The Laplace standard deviations are $1.00$
 for the intercept and $0.46$ for the slope, placing the true values a little
 less than one standard deviation away in each coordinate. Notice also the
@@ -372,7 +372,7 @@ The grid exposes the skewness that Laplace missed. The posterior mean of the
 slope, $1.24$, sits a quarter of a posterior standard deviation above the MAP
 estimate of $1.12$, while the intercept's mean, $-2.35$, sits a fifth of a
 standard deviation below its MAP. The Laplace standard deviations are $4$ to
-$5\%$ too narrow, and the correlation agrees to two digits. Those width errors
+$5\\%$ too narrow, and the correlation agrees to two digits. Those width errors
 are modest; the more consequential discrepancy is that the posterior is skewed
 toward steeper lines, so its mean and its mode do not coincide.
 
@@ -384,7 +384,7 @@ relies on the mode alone, whereas the posterior predictive
 [Eq. 36.8.1](#eq_mdl-bayes-predictive) averages
 $\mathrm{sigmoid}(\mathbf z_\star^\top\boldsymbol\theta)$ across the grid
 using the posterior weights. Let us compare both predictions at three test
-inputs, $x_\star\in\{-3,2,7\}$, lying below, inside, and above the training
+inputs, $x_\star\in\\{-3,2,7\\}$, lying below, inside, and above the training
 data, alongside the interval containing the middle 90% of predictions across
 plausible parameter vectors.
 
@@ -519,7 +519,7 @@ for every $\boldsymbol\theta$, forming an envelope above the unnormalized
 posterior. For each draw $\boldsymbol\theta\sim q$, we keep it with probability
 
 $$
-a(\boldsymbol\theta)=\frac{\widetilde p(\boldsymbol\theta)}{M\,q(\boldsymbol\theta)}.
+a(\boldsymbol\theta)=\frac{\widetilde p(\boldsymbol\theta)}{M\\,q(\boldsymbol\theta)}.
 $$
 
 <p align="right">(36.8.6)</p>
@@ -531,9 +531,9 @@ the envelope height at the proposed point. Every accepted draw is an exact
 sample from $p(\boldsymbol\theta\mid\mathcal D)$, and the overall acceptance
 rate is $p(\mathcal D)/M$. The verification takes two lines: a proposal lands
 in an infinitesimal region $d\boldsymbol\theta$ around $\boldsymbol\theta$ with
-probability $q(\boldsymbol\theta)\,d\boldsymbol\theta$ and is accepted with
+probability $q(\boldsymbol\theta)\\,d\boldsymbol\theta$ and is accepted with
 probability $a(\boldsymbol\theta)$, so the joint probability of landing there
-and being kept is $\widetilde p(\boldsymbol\theta)\,d\boldsymbol\theta/M$.
+and being kept is $\widetilde p(\boldsymbol\theta)\\,d\boldsymbol\theta/M$.
 Integrating over all $\boldsymbol\theta$ yields the marginal acceptance
 probability $\int\widetilde p/M=p(\mathcal D)/M$, and dividing the joint
 density by this marginal gives the conditional density of a kept draw,
@@ -549,7 +549,7 @@ To see how quickly rejection sampling degrades as data accumulate, consider the
 coin with 9 heads and 4 tails under a uniform prior. The likelihood
 $\theta^9(1-\theta)^4$ peaks at $\theta=9/13$ with height
 $M=(9/13)^9(4/13)^4\approx3.3\times10^{-4}$, while the evidence is
-$p(\mathcal D)=\int_0^1\theta^9(1-\theta)^4\,d\theta=9!\,4!/14!\approx1.0\times10^{-4}$,
+$p(\mathcal D)=\int_0^1\theta^9(1-\theta)^4\\,d\theta=9!\\,4!/14!\approx1.0\times10^{-4}$,
 giving an acceptance rate of $0.305$. Multiply the data by ten (90 heads and 40
 tails) and the acceptance rate falls to $0.10$; multiply by a hundred and it
 drops to $0.03$. Because the posterior width shrinks like $1/\sqrt n$ while the
@@ -585,9 +585,9 @@ $q$ inside both:
 $$
 \begin{aligned}
 \mathbb{E}_{p(\cdot\mid\mathcal D)}[h(\boldsymbol\theta)]
-&=\frac{\int h\,\widetilde p\,d\boldsymbol\theta}{\int\widetilde p\,d\boldsymbol\theta}
-=\frac{\int h\,\frac{\widetilde p}{q}\,q\,d\boldsymbol\theta}
-      {\int\frac{\widetilde p}{q}\,q\,d\boldsymbol\theta} \\
+&=\frac{\int h\\,\widetilde p\\,d\boldsymbol\theta}{\int\widetilde p\\,d\boldsymbol\theta}
+=\frac{\int h\\,\frac{\widetilde p}{q}\\,q\\,d\boldsymbol\theta}
+      {\int\frac{\widetilde p}{q}\\,q\\,d\boldsymbol\theta} \\
 &=\frac{\mathbb{E}_q[w(\boldsymbol\theta)h(\boldsymbol\theta)]}
      {\mathbb{E}_q[w(\boldsymbol\theta)]},
 \qquad
@@ -641,9 +641,9 @@ important ways.
 
 $$
 \frac{N_{\mathrm{eff}}}{N}\to\frac{(\mathbb{E}_q[w])^2}{\mathbb{E}_q[w^2]}
-=\frac{1}{1+\chi^2(p\,\|\,q)},
+=\frac{1}{1+\chi^2(p\\,\\|\\,q)},
 \qquad
-\chi^2(p\,\|\,q)=\int\frac{p^2}{q}\,d\boldsymbol\theta-1,
+\chi^2(p\\,\\|\\,q)=\int\frac{p^2}{q}\\,d\boldsymbol\theta-1,
 $$
 
 <p align="right">(36.8.9)</p>
@@ -657,17 +657,17 @@ rejection sampling.
 **Proof.** Dividing numerator and denominator of [Eq. 36.8.8](#eq_mdl-bayes-is-ess)
 by $N^2$ gives
 $N_{\mathrm{eff}}/N=(\frac1N\sum_sw_s)^2/(\frac1N\sum_sw_s^2)$, and the law
-of large numbers applies to both averages. Substituting $w=p(\mathcal D)\,p/q$
+of large numbers applies to both averages. Substituting $w=p(\mathcal D)\\,p/q$
 yields $\mathbb{E}_q[w^2]=p(\mathcal D)^2\int p^2/q$ and
 $\mathbb{E}_q[w]=p(\mathcal D)$, giving the $\chi^2$-divergence expression.
-Finally, since $w\le M$, we have $\mathbb{E}_q[w^2]\le M\,\mathbb{E}_q[w]$, so
+Finally, since $w\le M$, we have $\mathbb{E}_q[w^2]\le M\\,\mathbb{E}_q[w]$, so
 the limit is at least $\mathbb{E}_q[w]/M=p(\mathcal D)/M$. $\blacksquare$
 
 The ESS is therefore an empirical measure of how closely $q$ matches $p$. In
 the large-$N$ limit, importance sampling retains at least as many effective
 draws as rejection sampling accepts, without ever needing an envelope bound $M$.
 Returning to the coin with a uniform prior proposal,
-$\mathbb{E}_q[w^2]=\int_0^1\theta^{18}(1-\theta)^8\,d\theta$, which gives a
+$\mathbb{E}_q[w^2]=\int_0^1\theta^{18}(1-\theta)^8\\,d\theta$, which gives a
 limiting ESS fraction of $0.42$ compared with the rejection acceptance rate of
 $0.305$. We can reuse the exact same draws from the rejection cell and simply
 reweight them instead of discarding two-thirds of them.
@@ -692,8 +692,8 @@ because $\mathbb{E}_q[w^2]=\infty$. A proposal that is too narrow fails far
 more catastrophically than one that is too wide.
 
 Two conditions guarantee that the importance identity
-[Eq. 36.8.7](#eq_mdl-bayes-importance) holds: $q(\boldsymbol\theta)>0$ everywhere
-$\widetilde p(\boldsymbol\theta)>0$, and $\mathbb{E}_q|wh|<\infty$. For a
+[Eq. 36.8.7](#eq_mdl-bayes-importance) holds: $q(\boldsymbol\theta)\gt 0$ everywhere
+$\widetilde p(\boldsymbol\theta)\gt 0$, and $\mathbb{E}_q|wh|\lt \infty$. For a
 central limit theorem, and hence $O(1/\sqrt N)$ error bars, we additionally need
 $\mathbb{E}_q[w^2]$ and $\mathbb{E}_q[w^2h^2]$ to be finite. Even when those
 conditions hold, the finite-sample ESS can be dangerously optimistic, as
@@ -767,7 +767,7 @@ tail analysis can. Two simple fixes restore finite weight variance: replacing
 the Gaussian with a heavier-tailed Student-$t$ proposal (Exercise
 [Tails of the logistic posterior](#ex_mdl-bayesian-computation-posterior-tails)), or using a *defensive
 mixture* such as
-$q=0.9\,\mathcal N(\boldsymbol\theta_{\mathrm{MAP}},\mathbf H^{-1})+0.1\,\text{prior}$.
+$q=0.9\\,\mathcal N(\boldsymbol\theta_{\mathrm{MAP}},\mathbf H^{-1})+0.1\\,\text{prior}$.
 Because the mixture density is always at least one-tenth of the prior density,
 every weight is bounded above by ten times the likelihood, which never exceeds
 $1$.
@@ -789,7 +789,7 @@ $\boldsymbol\theta$ to $\boldsymbol\theta'$. A distribution $\pi$ is
 next state distributed as $\pi$ as well:
 
 $$
-\sum_{\boldsymbol\theta}\pi(\boldsymbol\theta)\,
+\sum_{\boldsymbol\theta}\pi(\boldsymbol\theta)\\,
 T(\boldsymbol\theta'\mid\boldsymbol\theta)=\pi(\boldsymbol\theta')
 \quad\text{for every }\boldsymbol\theta',
 $$
@@ -830,10 +830,10 @@ accepted with probability
 
 $$
 \alpha(\boldsymbol\theta,\boldsymbol\theta')
-=\min\!\left(1,
-\frac{\widetilde p(\boldsymbol\theta')\,
+=\min\\!\left(1,
+\frac{\widetilde p(\boldsymbol\theta')\\,
       g(\boldsymbol\theta\mid\boldsymbol\theta')}
-     {\widetilde p(\boldsymbol\theta)\,
+     {\widetilde p(\boldsymbol\theta)\\,
       g(\boldsymbol\theta'\mid\boldsymbol\theta)}\right).
 $$
 
@@ -854,11 +854,11 @@ and stays at state $2$ with probability $\tfrac23$. Writing the transition
 matrix with rows for the current state, we can check stationarity directly:
 
 $$
-\mathbf T=\begin{pmatrix}0&1\\\tfrac13&\tfrac23\end{pmatrix},
+\mathbf T=\begin{pmatrix}0&1\\\\\\tfrac13&\tfrac23\end{pmatrix},
 \qquad
-\left(\tfrac14,\,\tfrac34\right)\mathbf T
-=\left(\tfrac34\cdot\tfrac13,\;\tfrac14+\tfrac34\cdot\tfrac23\right)
-=\left(\tfrac14,\,\tfrac34\right).
+\left(\tfrac14,\\,\tfrac34\right)\mathbf T
+=\left(\tfrac34\cdot\tfrac13,\\;\tfrac14+\tfrac34\cdot\tfrac23\right)
+=\left(\tfrac14,\\,\tfrac34\right).
 $$
 
 If we discarded rejections and recorded only accepted moves, the sequence would
@@ -883,8 +883,8 @@ one theoretical result from this section, make it this one.
 **Proposition.** If a transition rule satisfies *detailed balance*,
 
 $$
-\pi(\boldsymbol\theta)\,T(\boldsymbol\theta'\mid\boldsymbol\theta)
-=\pi(\boldsymbol\theta')\,T(\boldsymbol\theta\mid\boldsymbol\theta')
+\pi(\boldsymbol\theta)\\,T(\boldsymbol\theta'\mid\boldsymbol\theta)
+=\pi(\boldsymbol\theta')\\,T(\boldsymbol\theta\mid\boldsymbol\theta')
 \quad\text{for all }\boldsymbol\theta,\boldsymbol\theta',
 $$
 
@@ -907,11 +907,11 @@ $\boldsymbol\theta'$ is proposed and accepted, so
 
 $$
 \begin{aligned}
-\pi(\boldsymbol\theta)\,T(\boldsymbol\theta'\mid\boldsymbol\theta)
-&=\pi(\boldsymbol\theta)\,g(\boldsymbol\theta'\mid\boldsymbol\theta)\,
+\pi(\boldsymbol\theta)\\,T(\boldsymbol\theta'\mid\boldsymbol\theta)
+&=\pi(\boldsymbol\theta)\\,g(\boldsymbol\theta'\mid\boldsymbol\theta)\\,
 \alpha(\boldsymbol\theta,\boldsymbol\theta') \\
-&=\min\big\{\pi(\boldsymbol\theta)\,g(\boldsymbol\theta'\mid\boldsymbol\theta),\;
-\pi(\boldsymbol\theta')\,g(\boldsymbol\theta\mid\boldsymbol\theta')\big\},
+&=\min\bigl\lbrace \pi(\boldsymbol\theta)\\,g(\boldsymbol\theta'\mid\boldsymbol\theta),\\;
+\pi(\boldsymbol\theta')\\,g(\boldsymbol\theta\mid\boldsymbol\theta')\bigr\rbrace ,
 \end{aligned}
 $$
 
@@ -954,7 +954,7 @@ def metropolis(log_target, start, proposal_chol, n_steps):
 We launch four independent chains of 12,000 steps each from over-dispersed
 starting points scattered twice as widely as the Laplace Gaussian,
 $\boldsymbol\theta_{\mathrm{MAP}}+2\mathbf L\boldsymbol\epsilon$, proposing
-steps of size $1.1\,\mathbf L\boldsymbol\epsilon$. Because early states still
+steps of size $1.1\\,\mathbf L\boldsymbol\epsilon$. Because early states still
 remember where each chain began, we discard the first 2,000 iterations of each
 chain, the *warm-up* period, before computing averages.
 
@@ -1021,7 +1021,7 @@ importance sampling.
 
 The simplest model of serial correlation is the first-order autoregressive
 process, AR(1), given by $x_t=\phi x_{t-1}+\varepsilon_t$ with independent
-noise $\varepsilon_t$ and $|\phi|<1$: at each step the chain retains a fraction
+noise $\varepsilon_t$ and $|\phi|\lt 1$: at each step the chain retains a fraction
 $\phi$ of its previous value. Its lag-$k$ autocorrelation is $\rho_k=\phi^k$,
 which gives
 
@@ -1170,7 +1170,7 @@ $$
 \log p(\mathcal D)
 =\underbrace{\mathbb{E}_{q_\psi}\big[\log p(\mathcal D,\boldsymbol\theta)
 -\log q_\psi(\boldsymbol\theta)\big]}_{\mathcal L(\psi)}
-+D_{\textrm{KL}}\big(q_\psi\,\|\,p(\cdot\mid\mathcal D)\big).
++D_{\textrm{KL}}\big(q_\psi\\,\\|\\,p(\cdot\mid\mathcal D)\big).
 $$
 
 <p align="right">(36.8.14)</p>
@@ -1194,7 +1194,7 @@ $$
 Because the two terms on the right-hand side of
 [Eq. 36.8.14](#eq_mdl-bayes-elbo-gap) sum to the fixed constant $\log p(\mathcal D)$,
 every unit increase in $\mathcal L(\psi)$ decreases
-$D_{\textrm{KL}}(q_\psi\,\|\,p(\cdot\mid\mathcal D))$ by exactly one unit.
+$D_{\textrm{KL}}(q_\psi\\,\\|\\,p(\cdot\mid\mathcal D))$ by exactly one unit.
 Maximizing the ELBO over $\psi$ is therefore equivalent to minimizing the KL
 divergence, with the unknown evidence dropping out as an additive constant.
 Every term inside the expectation can be evaluated pointwise, and the
@@ -1203,13 +1203,13 @@ expectation itself can be estimated easily using draws from $q_\psi$.
 #### The Direction of the KL Divergence <a id="the-direction-of-the-kl-divergence" name="the-direction-of-the-kl-divergence"></a>
 
 Notice the order of arguments in [Eq. 36.8.14](#eq_mdl-bayes-elbo-gap): variational
-inference minimizes $D_{\textrm{KL}}(q\|p)=\int q\log(q/p)$, the *reverse* KL
+inference minimizes $D_{\textrm{KL}}(q\\|p)=\int q\log(q/p)$, the *reverse* KL
 divergence, with $q$ in the first slot. Because its integrand blows up wherever
-$q>0$ while $p\approx0$, reverse KL penalizes $q$ heavily for placing mass
+$q\gt 0$ while $p\approx0$, reverse KL penalizes $q$ heavily for placing mass
 where the posterior has none. As a result, $q$ shrinks away from low-density
 regions and tends to lock onto a single mode: reverse KL is *mode-seeking*. By
-contrast, the *forward* divergence $D_{\textrm{KL}}(p\|q)=\int p\log(p/q)$
-penalizes regions where $p>0$ and $q\approx0$, forcing $q$ to stretch across
+contrast, the *forward* divergence $D_{\textrm{KL}}(p\\|q)=\int p\log(p/q)$
+penalizes regions where $p\gt 0$ and $q\approx0$, forcing $q$ to stretch across
 all of the posterior's mass: forward KL is *mass-covering*. For a Gaussian
 family, minimizing forward KL simply matches the posterior's exact mean and
 covariance, but computing it requires expectations under the intractable
@@ -1258,13 +1258,13 @@ exactly.
 **Proposition.** For a Gaussian target
 $p=\mathcal N(\boldsymbol\mu,\boldsymbol\Lambda^{-1})$ with precision matrix
 $\boldsymbol\Lambda$, the mean-field Gaussian minimizing
-$D_{\textrm{KL}}(q\|p)$ has mean $\boldsymbol\mu$ and variances
+$D_{\textrm{KL}}(q\\|p)$ has mean $\boldsymbol\mu$ and variances
 $s_j^2=1/\Lambda_{jj}$, the *conditional* variances of the target. In two
 dimensions with correlation $\rho$, each $s_j$ is $\sqrt{1-\rho^2}$ times the
 true marginal standard deviation.
 
 **Proof.** Dropping constants independent of $q$,
-$D_{\textrm{KL}}(q\|p)=-\sum_j\log s_j+\tfrac12\mathbb{E}_q[(\boldsymbol\theta-\boldsymbol\mu)^\top\boldsymbol\Lambda(\boldsymbol\theta-\boldsymbol\mu)]$.
+$D_{\textrm{KL}}(q\\|p)=-\sum_j\log s_j+\tfrac12\mathbb{E}_q[(\boldsymbol\theta-\boldsymbol\mu)^\top\boldsymbol\Lambda(\boldsymbol\theta-\boldsymbol\mu)]$.
 Because the coordinates are independent under $q$ with means $m_j$ and
 variances $s_j^2$, all cross terms in the fluctuations vanish in expectation,
 leaving
@@ -1328,7 +1328,7 @@ print('predicted sd, grid sd * sqrt(1 - rho^2):',
 The mean-field mean lands within roughly a tenth of a posterior standard
 deviation of the grid mean, while its standard deviations shrink to about half
 the true widths, matching our analytical predictions ($0.54$ and $0.25$) to
-within $2\%$. The optimizer has converged cleanly, so the remaining discrepancy
+within $2\\%$. The optimizer has converged cleanly, so the remaining discrepancy
 comes entirely from the restrictive variational family. Richer families, such as
 full-covariance Gaussians, mixtures, or normalizing flows, close that gap at
 higher computational cost. Keep in mind that a converged ELBO only confirms that
@@ -1454,7 +1454,7 @@ unnormalized distributions.
     1. On a continuous state space the transition kernel has a density part
        $g(\boldsymbol\theta'\mid\boldsymbol\theta)\alpha(\boldsymbol\theta,\boldsymbol\theta')$
        and an atom at the current state $\boldsymbol\theta$ of mass
-       $r(\boldsymbol\theta)=1-\int g(\boldsymbol\theta'\mid\boldsymbol\theta)\alpha(\boldsymbol\theta,\boldsymbol\theta')\,d\boldsymbol\theta'$,
+       $r(\boldsymbol\theta)=1-\int g(\boldsymbol\theta'\mid\boldsymbol\theta)\alpha(\boldsymbol\theta,\boldsymbol\theta')\\,d\boldsymbol\theta'$,
        the probability of a rejection. Show that the posterior is
        stationary, accounting for the atom. *Hint:* the atom contributes
        $\pi(\boldsymbol\theta')r(\boldsymbol\theta')$ to the density at
@@ -1480,7 +1480,7 @@ unnormalized distributions.
 
 1. <a id="ex_mdl-bayesian-computation-proposal-scale" name="ex_mdl-bayesian-computation-proposal-scale"></a>[code] **Proposal scale.** The function `run_chains` multiplies the
    Cholesky factor of `laplace_cov` by a scale, $1.1$ in the text.
-    1. Sweep the scale over $\{0.05,0.2,0.5,1.1,1.7,2.4,3,10\}$, keeping the
+    1. Sweep the scale over $\\{0.05,0.2,0.5,1.1,1.7,2.4,3,10\\}$, keeping the
        12,000 steps per chain and the warm-up. For each value, record the
        acceptance rate, the split $\widehat R$, and the smallest ESS of
        `chain_ess` divided by the $48{,}000$ log-joint evaluations of the four
@@ -1502,22 +1502,22 @@ unnormalized distributions.
 1. <a id="ex_mdl-bayesian-computation-laplace-parameterization" name="ex_mdl-bayesian-computation-laplace-parameterization"></a>**Laplace and parameterization.** A coin shows 9 heads and 4 tails. Under
    a uniform prior, the posterior of its heads probability $\theta$ is
    $\mathrm{Beta}(10,5)$, with mean $2/3$, standard deviation $0.118$, and
-   central $95\%$ interval $[0.419,0.872]$.
+   central $95\\%$ interval $[0.419,0.872]$.
     1. The Laplace approximation [Eq. 36.8.5](#eq_mdl-bayes-laplace) in the
        parameter $\theta$ has mean $9/13$ and standard deviation $0.128$,
-       as computed in the text. Give its central $95\%$ interval and the
+       as computed in the text. Give its central $95\\%$ interval and the
        probability it places outside $[0,1]$.
     1. In the log-odds $\eta=\log(\theta/(1-\theta))$ the posterior density
        is proportional to
        $\mathrm{sigmoid}(\eta)^{10}(1-\mathrm{sigmoid}(\eta))^5$,
        because the Jacobian $d\theta/d\eta=\theta(1-\theta)$ adds one count to
        each side. Show that its mode is $\eta=\log2$, compute the curvature of
-       the log density there, and map the central $95\%$ interval of the
+       the log density there, and map the central $95\\%$ interval of the
        Laplace approximation back to $\theta$.
     1. Which of the two approximations is closer to the exact posterior?
        Why does the Laplace approximation depend on the parameterization,
        whereas the exact posterior probability of an event such as
-       $\theta>1/2$ does not?
+       $\theta\gt 1/2$ does not?
 
 1. <a id="ex_mdl-bayesian-computation-moderated-predictions" name="ex_mdl-bayesian-computation-moderated-predictions"></a>[code] **Moderated predictions.** ● Under the Laplace approximation
    [Eq. 36.8.5](#eq_mdl-bayes-laplace), the logit
@@ -1536,7 +1536,7 @@ unnormalized distributions.
        that the moderated prediction
        $\mathrm{sigmoid}\bigl(\mu_a/\sqrt{1+\pi s_a^2/8}\bigr)$ lies
        between $\mathrm{sigmoid}(\mu_a)$ and $1/2$.
-    1. Compute the moderated predictions at $x_\star\in\{-3,2,7\}$ from
+    1. Compute the moderated predictions at $x_\star\in\\{-3,2,7\\}$ from
        `theta_map` and `laplace_cov`, and compare them with the plug-in and
        posterior predictive values that your run prints.
     1. Compute three quantities at the same inputs: the plug-in
@@ -1557,9 +1557,9 @@ unnormalized distributions.
    the number $N$ of draws grows.
     1. Let the normalized target be $\mathcal N(\mu,s_p^2)$ and the proposal
        $\mathcal N(\nu,s_q^2)$ in one dimension, and let $r=s_q/s_p$. Show
-       that for $s_q^2>s_p^2/2$
+       that for $s_q^2\gt s_p^2/2$
 
-       $$\frac{\mathbb{E}_q[w^2]}{(\mathbb{E}_q[w])^2}=\frac{r^2}{\sqrt{2r^2-1}}\exp\!\left(\frac{(\mu-\nu)^2}{2s_q^2-s_p^2}\right),$$
+       $$\frac{\mathbb{E}_q[w^2]}{(\mathbb{E}_q[w])^2}=\frac{r^2}{\sqrt{2r^2-1}}\exp\\!\left(\frac{(\mu-\nu)^2}{2s_q^2-s_p^2}\right),$$
 
        and that the ratio is infinite for $s_q^2\le s_p^2/2$. Which $r$
        minimizes the ratio when $\mu=\nu$?
@@ -1573,7 +1573,7 @@ unnormalized distributions.
        formula makes a narrow prior a poor proposal, and which makes a broad
        prior a poor one?
     1. Under the same approximation, for which coordinates of your run does
-       the proposal $\mathcal N(\boldsymbol\theta_{\mathrm{MAP}},0.3\,\mathbf I)$
+       the proposal $\mathcal N(\boldsymbol\theta_{\mathrm{MAP}},0.3\\,\mathbf I)$
        have infinite weight variance? Run it ten times with 5,000 draws and
        record the ESS, the largest normalized weight, and the estimated
        posterior mean. Why does a run whose estimate looks plausible not show
@@ -1607,7 +1607,7 @@ unnormalized distributions.
     1. Estimate the ELBO of the Laplace approximation and the mean-field fit
        using $10^5$ draws from each and report the MCSE of each estimate. By
        [Eq. 36.8.14](#eq_mdl-bayes-elbo-gap), the gap between $\log p(\mathcal D)$
-       and the ELBO of $q$ is $D_{\textrm{KL}}(q\|p(\cdot\mid\mathcal D))$.
+       and the ELBO of $q$ is $D_{\textrm{KL}}(q\\|p(\cdot\mid\mathcal D))$.
        Compare the two Gaussians by this divergence.
 
 1. <a id="ex_mdl-bayesian-computation-two-modes" name="ex_mdl-bayesian-computation-two-modes"></a>[code] **A posterior with two modes.** ● Fifty observations are drawn as
@@ -1622,15 +1622,15 @@ unnormalized distributions.
        $\mathbb{E}[\theta^2\mid\mathcal D]$, and the ratio of the posterior
        density at $\theta=0$ to its value at a mode.
     1. Show that the Gaussian that minimizes the forward divergence
-       $D_{\textrm{KL}}(p\|q)$ matches the mean and the variance of $p$.
+       $D_{\textrm{KL}}(p\\|q)$ matches the mean and the variance of $p$.
        Where does this Gaussian put its mode for the present posterior, and
        how plausible is that point under $p$?
     1. Fit three local approximations: the Laplace approximation at the
        positive mode, a one-dimensional Gaussian fitted by the ELBO ascent of
        the variational cell started at $m=0.5$, and four Metropolis chains
        with proposal standard deviation $0.2$ started at
-       $\theta\in\{0.5,1,1.5,2\}$. Then rerun the chains from
-       $\theta\in\{-2,-0.5,0.5,2\}$. Which methods report a single mode? For
+       $\theta\in\\{0.5,1,1.5,2\\}$. Then rerun the chains from
+       $\theta\in\\{-2,-0.5,0.5,2\\}$. Which methods report a single mode? For
        each run, which of its diagnostics (split $\widehat R$ and the ESS for
        the chains, the ELBO for the variational fit) reveal the problem?
     1. Which posterior expectations does a single-mode approximation still
@@ -1652,12 +1652,12 @@ unnormalized distributions.
        [Eq. 36.8.2](#eq_mdl-bayes-logistic-posterior) equals $-c(\mathbf v)t+O(1)$
        as $t\to\infty$, where $c(\mathbf v)$ is the sum of
        $|\mathbf z_i^\top\mathbf v|$ over the observations with $y_i=1$ and
-       $\mathbf z_i^\top\mathbf v<0$ or with $y_i=0$ and
-       $\mathbf z_i^\top\mathbf v>0$. For which datasets is
-       $c(\mathbf v)>0$ for every $\mathbf v$?
+       $\mathbf z_i^\top\mathbf v\lt 0$ or with $y_i=0$ and
+       $\mathbf z_i^\top\mathbf v\gt 0$. For which datasets is
+       $c(\mathbf v)\gt 0$ for every $\mathbf v$?
     1. Conclude that a Gaussian proposal $\mathcal N(\mathbf m,\mathbf S)$
        has $\mathbb{E}_q[w^2]=\infty$ when some eigenvalue of $\mathbf S$ is
-       smaller than $\tau^2/2$, and $\mathbb{E}_q[w^2]<\infty$ when every
+       smaller than $\tau^2/2$, and $\mathbb{E}_q[w^2]\lt \infty$ when every
        eigenvalue of $\mathbf S$ exceeds $\tau^2/2$. Which of the two
        proposals of the importance cell has weights with finite variance?
        Compare this answer with the one that the formula of Exercise
@@ -1675,7 +1675,7 @@ unnormalized distributions.
        $\boldsymbol\theta_{\mathrm{MAP}}$, and scale matrix `laplace_cov`, and
        show that its weights have finite variance. Compare it with the
        Laplace proposal over 20 runs on the ESS and on the estimate of the
-       tail probability $P(\theta_1>\bar\theta_1+3s_1\mid\mathcal D)$, where
+       tail probability $P(\theta_1\gt \bar\theta_1+3s_1\mid\mathcal D)$, where
        $\bar\theta_1$ and $s_1$ are the grid mean and standard deviation of
        the slope; for a reference value, evaluate the posterior on a grid
        twice as wide. Also try the defensive mixture of the text, and explain
@@ -1684,7 +1684,7 @@ unnormalized distributions.
 1. <a id="ex_mdl-bayesian-computation-mala" name="ex_mdl-bayesian-computation-mala"></a>[code] **Langevin proposals.** ●● The Metropolis-adjusted Langevin
    algorithm proposes
    $\boldsymbol\theta'=\boldsymbol\theta+\tfrac{\epsilon^2}{2}\mathbf
-   C\nabla\log\widetilde p(\boldsymbol\theta)+\epsilon\,\mathbf
+   C\nabla\log\widetilde p(\boldsymbol\theta)+\epsilon\\,\mathbf
    C^{1/2}\boldsymbol\xi$ with $\boldsymbol\xi\sim\mathcal N(\mathbf
    0,\mathbf I)$ and a preconditioner $\mathbf C$; take $\mathbf C$ to be the
    Laplace covariance $\mathbf H^{-1}$ and $\mathbf C^{1/2}$ its Cholesky
@@ -1693,7 +1693,7 @@ unnormalized distributions.
        $g(\boldsymbol\theta'\mid\boldsymbol\theta)$ and the Hastings
        factor of the acceptance rule [Eq. 36.8.11](#eq_mdl-bayes-mh). Why is the proposal not symmetric?
     1. Implement the sampler with `grad_log_joint` and run four chains for
-       $\epsilon\in\{0.5,1,1.5\}$. Report the acceptance rate, the split
+       $\epsilon\in\\{0.5,1,1.5\\}$. Report the acceptance rate, the split
        $\widehat R$, and the ESS per gradient evaluation, and compare with
        the random walk's ESS per log-joint evaluation.
     1. Without the accept step the chain is the unadjusted Langevin

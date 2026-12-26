@@ -2076,7 +2076,7 @@ removable row by row.
    independently of the others, and costs $c_j$ to evaluate; evaluation stops
    at the first rule that fires.
     1. Show that the expected fraction charged to $R_j$ is
-       $p_j \prod_{i<j}(1 - p_i)$, so the drop counts of the manifest depend
+       $p_j \prod_{i\lt j}(1 - p_i)$, so the drop counts of the manifest depend
        on the order, while $n_\textrm{out}$ does not.
     1. Show that the expected cost per document is smallest when the rules
        are sorted by increasing $c_j / p_j$. (Hint: swap two adjacent rules.)
@@ -2987,11 +2987,11 @@ is the slow part, and parsing them is fragile, so we skip it.
 `edu_label_scores` starts the model's answer with the text
 `Educational score: ` and reads, from one forward pass, the probabilities of
 the six digits as the next token. The label is the most probable digit, and
-the *expected score* $\sum_d d\,p(d) / \sum_d p(d)$ keeps the model's
+the *expected score* $\sum_d d\\,p(d) / \sum_d p(d)$ keeps the model's
 uncertainty as a number between 0 and 5. One detail matters more than it
 looks. The released format puts two spaces before the digit, so a model may
 write a second space and then the digit. With `extra_space` the probability
-of digit $d$ is $p(d) + p(\textrm{space})\, p(d \mid \textrm{space})$; for
+of digit $d$ is $p(d) + p(\textrm{space})\\, p(d \mid \textrm{space})$; for
 Qwen3.8-27B that second path holds about 15% of the probability, and ignoring
 it would change about one label in a hundred.
 
@@ -3530,7 +3530,7 @@ class HashedBagClassifier(nn.Module):
 
 The next cell trains the two heads on the training rows and the bag on their
 texts, and reads the released classifier's registered scores. Each classifier
-gets its own threshold $t^*$, the one with the best F1 on the validation rows;
+gets its own threshold $t^\ast$, the one with the best F1 on the validation rows;
 the test rows serve only for the final numbers. Choosing the threshold on the
 test labels would report the best of 400 tries as if it were a single one. The
 validation and test rows are the released classifier's own hold-out, which we
@@ -3623,7 +3623,7 @@ assert gap.max() < (0.05 if GPU else 0.1)
 R['thresholds'] = T_STAR
 ```
 
-The thresholds already say something. The regression head's $t^*$ is about
+The thresholds already say something. The regression head's $t^\ast$ is about
 1.6, far below the label's 3. Each document has one label, but a linear head
 on a frozen vector cannot tell every document apart, and under squared loss it
 predicts the mean score of the documents it confuses with one another. With
@@ -3725,14 +3725,14 @@ labeller was. Two short derivations make this precise.
 Write $\pi$ for the share of positive labels, $\textrm{TPR}$ for the share of
 positives that the classifier keeps (its recall), and $\rho$ for the share of
 all documents it keeps, the *retained fraction*. The kept positives make up a
-share $\pi\,\textrm{TPR}$ of all documents, so the precision is
-$\pi\,\textrm{TPR}/\rho$, and the harmonic mean of precision $P$ and recall
+share $\pi\\,\textrm{TPR}$ of all documents, so the precision is
+$\pi\\,\textrm{TPR}/\rho$, and the harmonic mean of precision $P$ and recall
 $R$ simplifies to
 
 $$
 \textrm{F1} = \frac{2PR}{P + R}
-= \frac{2\,(\pi\,\textrm{TPR}/\rho)\,\textrm{TPR}}{\textrm{TPR}\,(\pi + \rho)/\rho}
-= \frac{2\pi\,\textrm{TPR}}{\pi + \rho}.
+= \frac{2\\,(\pi\\,\textrm{TPR}/\rho)\\,\textrm{TPR}}{\textrm{TPR}\\,(\pi + \rho)/\rho}
+= \frac{2\pi\\,\textrm{TPR}}{\pi + \rho}.
 $$
 
 <p align="right">(20.2.1)</p>
@@ -3744,17 +3744,17 @@ fraction. At a fixed recall it falls as the filter keeps more, and the best a
 filter can do is to keep exactly the positives, $\rho = \pi$ with
 $\textrm{TPR} = 1$.
 
-Now let each document have a true label $y^*$, positive with probability
-$\pi^*$, and let the labeller flip it with probability $\eta$ in either
-direction, independently of the document. A classifier that predicts $y^*$
+Now let each document have a true label $y^\ast$, positive with probability
+$\pi^\ast$, and let the labeller flip it with probability $\eta$ in either
+direction, independently of the document. A classifier that predicts $y^\ast$
 perfectly keeps the true positives, and a share $1 - \eta$ of them carries a
 positive label, so its precision against the labels is $1 - \eta$. Its recall
 is the share of positive labels that belong to true positives:
 
 $$
-R_{\max} = \frac{\pi^*(1-\eta)}{\pi^*(1-\eta) + (1-\pi^*)\,\eta},
+R_{\max} = \frac{\pi^\ast(1-\eta)}{\pi^\ast(1-\eta) + (1-\pi^\ast)\\,\eta},
 \qquad
-\textrm{F1}_{\max} = \frac{2\,(1-\eta)\,R_{\max}}{(1-\eta) + R_{\max}}.
+\textrm{F1}_{\max} = \frac{2\\,(1-\eta)\\,R_{\max}}{(1-\eta) + R_{\max}}.
 $$
 
 <p align="right">(20.2.2)</p>
@@ -3764,14 +3764,14 @@ $$
 No classifier does better against these labels: the flips do not depend on
 the document, so nothing in the document can predict them. The recall is
 where a rare class suffers. Its denominator adds the negatives flipped to
-positive, $(1-\pi^*)\eta$, to the true positives, $\pi^*(1-\eta)$, and when
+positive, $(1-\pi^\ast)\eta$, to the true positives, $\pi^\ast(1-\eta)$, and when
 positives are 1% of the documents, a flip rate of 0.5% already makes a third
 of the positive labels flipped negatives that no classifier can find.
 
 To use the ceiling we need $\eta$. Two annotations of the same documents that
 flip independently, symmetrically and at the same rate disagree with
 probability $d = 2\eta(1-\eta)$, so $\eta = (1 - \sqrt{1 - 2d})/2$, and the
-observed share of positives, $\pi^*(1 - 2\eta) + \eta$, then gives $\pi^*$.
+observed share of positives, $\pi^\ast(1 - 2\eta) + \eta$, then gives $\pi^\ast$.
 The same model makes a prediction that can be checked before any estimate:
 both annotations have the same expected share of positives. We have two
 candidates for the second annotation, and the check applies to both. Llama's
@@ -3896,7 +3896,7 @@ ceiling under asymmetric noise.
 ### Choosing a Threshold <a id="subsec_lm_quality_threshold" name="subsec_lm_quality_threshold"></a>
 
 A threshold turns a score into a decision, and the right one depends on what
-the corpus is for. On the validation rows, $t^*$ maximizes the F1, which
+the corpus is for. On the validation rows, $t^\ast$ maximizes the F1, which
 weighs precision and recall alike. Read through
 [Eq. 20.2.1](#eq_lm_quality_f1_retention), every threshold is also a retained
 fraction, and the retained fraction is what a pretraining run cares about:
@@ -3906,7 +3906,7 @@ run limited by data, which would otherwise repeat its tokens
 run limited by compute, which will never read all of its data anyway, can
 afford a high threshold and spend its steps on the best documents. The cell
 plots precision, recall and F1 against the retained fraction on the test
-rows, converts each classifier's $t^*$ into the shares of stream documents
+rows, converts each classifier's $t^\ast$ into the shares of stream documents
 and tokens it keeps, and sweeps the regression head's cut.
 
 <a id="quality-filtering-threshold" name="quality-filtering-threshold"></a>
@@ -3975,18 +3975,18 @@ R['sweep'] = SWEEP.to_dict('records')
 Look at the retained shares first. FineWeb-Edu's own rule, the released
 classifier's rounded score at least 3, keeps 7.1% of our stream's documents
 and about 10% of its tokens, close to the 7.26% of documents that FineWeb-Edu
-kept of the whole dump. Our head at $t^*$ keeps about 3% of the documents and
+kept of the whole dump. Our head at $t^\ast$ keeps about 3% of the documents and
 about 5% of the tokens, roughly half of FineWeb-Edu's tokens. This is the
 strict scale at work: a score of 3 is several times rarer on Qwen's scale than
 on Llama's, and a filter that looks for it keeps less. The token shares exceed
 the document shares because the kept documents are longer than average.
 
 The sweep shows the trade. A cut at 1.5 keeps 5% of the documents and finds
-92% of the educational test rows, at a precision of 0.27; $t^*$ keeps 3% at a
+92% of the educational test rows, at a precision of 0.27; $t^\ast$ keeps 3% at a
 recall of 0.67; a cut at 2.0 keeps 0.3% at a precision of 0.64 but finds only
 a fifth of the positives. At 2.5 and above the head keeps nothing at all, for
-the reason we met with $t^*$: its predictions never reach the label's own
-threshold. Of a trillion tokens of such a dump, $t^*$ keeps about 50 billion.
+the reason we met with $t^\ast$: its predictions never reach the label's own
+threshold. Of a trillion tokens of such a dump, $t^\ast$ keeps about 50 billion.
 A run that needs more tokens moves the cut down and accepts that most of what
 it adds is, by the rubric, not educational.
 
@@ -4061,7 +4061,7 @@ def audit_removals(df, keep, by, ref=None, n_boot=2000, cluster=None,
 ```
 
 The cell applies three decisions to the stream: the rules alone, our
-classifier alone at $t^*$, and both. For each group it reports the removal
+classifier alone at $t^\ast$, and both. For each group it reports the removal
 rate and its difference to the reference group, .com for the country codes
 and "other" for the host classes, with a cluster-bootstrap interval. It
 repeats the audit on two halves of the stream, split by registered domain so
@@ -4184,7 +4184,7 @@ is a reason to read .au removals, not a conclusion about Australian English.
 
 Rates say how much each group loses, not whether the losses are mistakes. For
 that, someone has to read removed pages. We draw 100 documents that our
-classifier removed and the rules kept, all with a score within 0.3 of $t^*$,
+classifier removed and the rules kept, all with a score within 0.3 of $t^\ast$,
 where a mistake is most likely, and 100 that the rules removed, whatever the
 classifier decided. The labels do not come from people. They come from
 Qwen3.8-27B again, this time as a judge with its reasoning switched on, under
@@ -4449,7 +4449,7 @@ R['c1_manifest'] = m.to_dict()
 ```
 
 The rules keep 1,032 of the 3,288 crawl documents, and 20 of those score at or
-above $t^*$, about 2%, in line with the stream. The last cell compares every
+above $t^\ast$, about 2%, in line with the stream. The last cell compares every
 number this run computed with the registered results, and the manifest and the
 head's weights with their registered copies.
 
@@ -4527,7 +4527,7 @@ far stricter scale than Llama-3-70B did (about 1.4% against 9% at 3 or more)
 yet orders documents alike. A linear head on a frozen embedder learns its
 labels about as well as the released classifier does. Both stay below the F1
 of about 0.67 at which Qwen reproduces its own labels when asked a second
-way. Since $\textrm{F1} = 2\pi\,\textrm{TPR}/(\pi + \rho)$, a threshold is a
+way. Since $\textrm{F1} = 2\pi\\,\textrm{TPR}/(\pi + \rho)$, a threshold is a
 choice of retained fraction, here about 3% of the documents. An audit that
 resamples whole sites finds that the classifier removes Australian domains and
 shops more often, and near its threshold it mostly removes pages that a
@@ -4549,7 +4549,7 @@ general corpus would keep.
        gives 82%?
     1. [code] Our test rows are drawn from this hold-out. Compute the released
        classifier's F1 against Llama's labels at its rounded score 3, and
-       compare it with the table's 0.54 at $t^*$. Why do the two differ?
+       compare it with the table's 0.54 at $t^\ast$. Why do the two differ?
 
 1. <a id="ex_lm_quality-regression" name="ex_lm_quality-regression"></a>**Thresholds on a regression.**
     1. Why is the F1 at the threshold that maximizes F1 on the test rows an
@@ -4561,7 +4561,7 @@ general corpus would keep.
        and find the $q$ at which it reaches 2.5. Use this to explain why our
        regression head keeps nothing at a cut of 2.5.
     1. Would the logistic head's probability have the same problem with a
-       cut at 0.5? Compare its $t^*$ with 0.5 and explain.
+       cut at 0.5? Compare its $t^\ast$ with 0.5 and explain.
 
 1. <a id="ex_lm_quality-false-removal" name="ex_lm_quality-false-removal"></a>**The cost of a false removal.** A crawl holds $T$ tokens in documents of
    equal length, of which a share $\pi$ are labelled educational.
@@ -4570,7 +4570,7 @@ general corpus would keep.
        removes, in terms of $T$, $\pi$, $\rho$ and F1.
     1. Put in this section's numbers ($\pi \approx 0.014$, $\rho \approx
        0.029$, $\textrm{F1} \approx 0.44$) for $T = 10^{12}$. How many
-       educational tokens does $t^*$ remove?
+       educational tokens does $t^\ast$ remove?
     1. A classifier at the noise ceiling of
        [Eq. 20.2.2](#eq_lm_quality_f1_ceiling) keeps the same $\rho$. Bound the
        educational tokens it removes, and say when your bound is vacuous.
@@ -4582,7 +4582,7 @@ general corpus would keep.
    probability $\eta_0$.
     1. Derive the precision, recall and F1 against the labels of a perfect
        classifier of the true label.
-    1. With $\pi^* = 0.0926$ and $\eta_1 = 0.02$, find the $\eta_0$ at which
+    1. With $\pi^\ast = 0.0926$ and $\eta_1 = 0.02$, find the $\eta_0$ at which
        this ceiling equals the symmetric ceiling at $\eta = 0.05$.
     1. Our two protocols disagree on 19 test rows, 17 of them in one
        direction. Can $\eta_0$ and $\eta_1$ of each protocol be estimated
@@ -5101,15 +5101,15 @@ documents agree in this one value with a probability that we can compute.
 **Proposition.** *For a uniformly random order $\pi$ and non-empty sets $A$
 and $B$, $\Pr[h_\pi(A) = h_\pi(B)] = J(A, B)$.*
 
-**Proof.** Let $x^*$ be the element of $A \cup B$ that comes first under
+**Proof.** Let $x^\ast$ be the element of $A \cup B$ that comes first under
 $\pi$. The order is uniform, so every element of the union is equally likely
-to be $x^*$, and the probability that $x^*$ falls in a subset is the size of
+to be $x^\ast$, and the probability that $x^\ast$ falls in a subset is the size of
 the subset over the size of the union, as for any uniform choice in
-[Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob). If $x^*$ lies in $A \cap B$, it is the minimum of both
-sets and the two values agree. If $x^*$ lies in $A$ but not in $B$, it is the
+[Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob). If $x^\ast$ lies in $A \cap B$, it is the minimum of both
+sets and the two values agree. If $x^\ast$ lies in $A$ but not in $B$, it is the
 minimum of $A$, while the minimum of $B$ comes later, so the values differ,
 and the same holds with the roles exchanged. The values therefore agree
-exactly when $x^* \in A \cap B$, which has probability $|A \cap B| / |A \cup
+exactly when $x^\ast \in A \cap B$, which has probability $|A \cap B| / |A \cup
 B|$. $\blacksquare$
 
 One order gives one coin flip with success probability $J$. A *MinHash
@@ -5142,7 +5142,7 @@ A random order of all possible shingles cannot be stored, so implementations
 use hash functions instead. Each shingle is hashed to a number $x$ below the
 prime $p = 2^{61} - 1$, and position $i$ of the signature is the minimum of
 $(a_i x + c_i) \bmod p$ over the document's shingles. For $a_i \neq 0$ this
-map is a bijection of $\{0, \ldots, p - 1\}$, so it does order the shingles,
+map is a bijection of $\\{0, \ldots, p - 1\\}$, so it does order the shingles,
 but it is one of about $p^2$ such maps rather than a uniform choice among all
 orders, and the proposition holds only approximately. Whether that matters is
 a question for measurement. The specification fixes every remaining choice:
@@ -5290,7 +5290,7 @@ $$
 For small $s$ the curve is close to $b s^r$, tiny, and for $s$ near 1 it is
 close to 1; in between it rises steeply, which gives it its name, the
 *S-curve*. Its derivative $P'(s) = b r s^{r-1} (1 - s^r)^{b-1}$ is largest
-where $(r - 1)(1 - s^r) = (b - 1) r s^r$, that is at $s^* = ((r - 1)/(br -
+where $(r - 1)(1 - s^r) = (b - 1) r s^r$, that is at $s^\ast = ((r - 1)/(br -
 1))^{1/r}$, close to $(1/b)^{1/r}$. More rows per band move the step to the
 right, more bands move it to the left. The smallest case needs four numbers.
 With $b = r = 2$, $P(s) = 1 - (1 - s^2)^2$, which is 0.4375 at $s = 0.5$ and
@@ -5305,8 +5305,8 @@ curve right of $\tau$ counts duplicates that are missed, and two weights say
 what each error costs:
 
 $$
-E(b, r) = w_{\textrm{fp}} \int_0^{\tau} P(s)\, ds
-+ w_{\textrm{fn}} \int_{\tau}^{1} \bigl(1 - P(s)\bigr)\, ds.
+E(b, r) = w_{\textrm{fp}} \int_0^{\tau} P(s)\\, ds
++ w_{\textrm{fn}} \int_{\tau}^{1} \bigl(1 - P(s)\bigr)\\, ds.
 $$
 
 <p align="right">(20.3.3)</p>
@@ -5857,7 +5857,7 @@ between 0 and 1 equally, and the pairs do not: most negatives sit at $J = 0$,
 where every setting is right, and the copies crowd around the threshold.
 Replace the uniform weight by the pairs' own similarities, so that the
 expected weighted error is $\sum_i [P(J_i)(1 - y_i) + w_{\textrm{fn}}(1 -
-P(J_i))\, y_i]$, and its minimum lies at $(11, 11)$ and at $(14, 9)$,
+P(J_i))\\, y_i]$, and its minimum lies at $(11, 11)$ and at $(14, 9)$,
 the two settings that the hashed decisions chose; the cell asserts it. The
 derivation is right about the curve and wrong about the data. A deployment
 should tune $(b, r)$ on the similarities of the pairs it will actually decide,
@@ -5865,7 +5865,7 @@ and labelled pairs, even synthetic ones, are the cheapest way to see them.
 
 A threshold that looks right on labelled pairs can still fail at scale. By
 linearity of expectation, the expected number of candidates among $N$
-documents is $\sum_{i < j} P(s_{ij})$, the number of pairs times the mean of
+documents is $\sum_{i \lt  j} P(s_{ij})$, the number of pairs times the mean of
 $P$ over their similarities. Nearly all pairs are dissimilar, so the total is
 decided far below the threshold, by $P(0.3)$ and $P(0.5)$, and every candidate
 from that bulk costs a lookup and a union like a true one. The count can also
@@ -6933,7 +6933,7 @@ leave a manifest whose hash does not depend on the number of workers.
 
 1. <a id="ex_lm_dedup-bulk" name="ex_lm_dedup-bulk"></a>**Candidates from the bulk.** A corpus of $N$ documents has a share
    $\phi$ of its pairs at similarity $s$ and the rest at similarity 0.
-    1. For $s < \tau$, derive the expected number of false-positive
+    1. For $s \lt  \tau$, derive the expected number of false-positive
        candidates under $b$ bands of $r$ rows.
     1. Show that $P(s) \leq b s^r$ by the union bound over bands, and that
        the bound is tight when $b s^r \ll 1$. Use it to evaluate the expected
@@ -6959,7 +6959,7 @@ leave a manifest whose hash does not depend on the number of workers.
        decisions for $n$ from 3 to 8 and plot F1 against $n$. Is the change
        a property of the sketch or of the labels?
 
-1. <a id="ex_lm_dedup-budget" name="ex_lm_dedup-budget"></a>[code] **The signature budget.** For $k \in \{64, 128, 256\}$, predict,
+1. <a id="ex_lm_dedup-budget" name="ex_lm_dedup-budget"></a>[code] **The signature budget.** For $k \in \\{64, 128, 256\\}$, predict,
    then measure, the setting chosen on the training pairs, its test F1, and
    the number of candidate pairs it produces on c1. Report each F1 difference
    with a bootstrap over base documents. Is doubling $k$ worth its cost in
@@ -7359,7 +7359,7 @@ two. Source $i$ with $n_i$ documents (or tokens) is sampled with probability
 $$
 p_i = \frac{n_i^{\alpha}}{\sum_j n_j^{\alpha}},
 \qquad
-e_i = \frac{p_i D}{n_i} = \frac{D\, n_i^{\alpha - 1}}{\sum_j n_j^{\alpha}},
+e_i = \frac{p_i D}{n_i} = \frac{D\\, n_i^{\alpha - 1}}{\sum_j n_j^{\alpha}},
 $$
 
 <p align="right">(20.4.1)</p>
@@ -7369,7 +7369,7 @@ $$
 where $D$ is the number drawn in all and $e_i$ the number of epochs of source
 $i$. At $\alpha = 1$ the sampling is proportional and every source is read
 equally often, $e_i = D / \sum_j n_j$. At $\alpha = 0$ it is uniform. For any
-$\alpha < 1$ the factor $n_i^{\alpha - 1}$ decreases with $n_i$, so the
+$\alpha \lt  1$ the factor $n_i^{\alpha - 1}$ decreases with $n_i$, so the
 smallest sources are repeated most. Multilingual BERT sampled languages with
 $\alpha = 0.7$, and XLM-R and mT5 with $\alpha = 0.3$.
 
@@ -7382,17 +7382,17 @@ that the value of each further pass decays
 $R = E - 1$ repetitions,
 
 $$
-D' = U + U R^* \bigl(1 - e^{-R/R^*}\bigr),
+D' = U + U R^\ast \bigl(1 - e^{-R/R^\ast}\bigr),
 $$
 
 <p align="right">(20.4.2)</p>
 
 <a id="eq_lm_mix_effective" name="eq_lm_mix_effective"></a>
 
-with a fitted constant $R^* \approx 15.4$. For small $R$ the exponential is
-close to $1 - R/R^*$ and $D' \approx U(1 + R) = UE$: repeats count as fresh
-tokens. For $R \gg R^*$ the value saturates at $U(1 + R^*)$, and further
-epochs add nothing. The form is the integral of $dD'/dR = U e^{-R/R^*}$, an
+with a fitted constant $R^\ast \approx 15.4$. For small $R$ the exponential is
+close to $1 - R/R^\ast$ and $D' \approx U(1 + R) = UE$: repeats count as fresh
+tokens. For $R \gg R^\ast$ the value saturates at $U(1 + R^\ast)$, and further
+epochs add nothing. The form is the integral of $dD'/dR = U e^{-R/R^\ast}$, an
 assumption that each repeat is worth a little less than the previous one; the
 paper fits it, it does not derive it. Three short functions implement these
 formulas and the sampler of random mixtures that the proxy runs will need.
@@ -8385,10 +8385,10 @@ $$
 \boldsymbol\alpha_{t+1}
 = \mathop{\mathrm{argmax}}_{\boldsymbol\alpha \in \Delta}
 \langle \boldsymbol\alpha, \mathbf{g}_t \rangle
-- \frac{1}{\eta} \textrm{KL}(\boldsymbol\alpha \,\|\, \boldsymbol\alpha_t)
+- \frac{1}{\eta} \textrm{KL}(\boldsymbol\alpha \\,\\|\\, \boldsymbol\alpha_t)
 \quad\Longrightarrow\quad
-\alpha_{t+1,i} = \frac{\alpha_{t,i}\, e^{\eta g_{t,i}}}
-{\sum_j \alpha_{t,j}\, e^{\eta g_{t,j}}},
+\alpha_{t+1,i} = \frac{\alpha_{t,i}\\, e^{\eta g_{t,i}}}
+{\sum_j \alpha_{t,j}\\, e^{\eta g_{t,j}}},
 $$
 
 <p align="right">(20.4.5)</p>
@@ -8903,7 +8903,7 @@ may be capability or recency.
        size of the run?
     1. The law has a single fitted constant. Name one property of a source,
        for example of a code corpus against a web crawl, that you would
-       expect to change $R^*$, and say in which direction.
+       expect to change $R^\ast$, and say in which direction.
 
 1. <a id="ex_lm_mix-temperature" name="ex_lm_mix-temperature"></a>**The temperature for a target share.** Three languages have $n_1 = 1000$,
    $n_2 = 100$ and $n_3 = 10$ documents.
@@ -8928,7 +8928,7 @@ may be capability or recency.
        game?
     1. Because the excess loss is clipped at zero per token, a domain on
        which the proxy is better than the reference on average can still have
-       $g_{t,i} > 0$. Construct a batch with this property and say whether the
+       $g_{t,i} \gt  0$. Construct a batch with this property and say whether the
        behaviour is desirable.
 
 1. <a id="ex_lm_mix-corners" name="ex_lm_mix-corners"></a>**Why ridge picks corners.**
@@ -10258,7 +10258,7 @@ Before any run, the law of repeated data of
 unique tokens read for $E$ epochs it counts
 
 $$
-D'(U, E) = U + U R^* \bigl(1 - e^{-(E - 1)/R^*}\bigr), \qquad R^* \approx 15.4,
+D'(U, E) = U + U R^\ast \bigl(1 - e^{-(E - 1)/R^\ast}\bigr), \qquad R^\ast \approx 15.4,
 $$
 
 effective tokens: repeats count almost fully for a few epochs and less and
@@ -10301,7 +10301,7 @@ if CORPUS is not None:
         f'{hi_m / u_s:.2f} ({hi_m / lo_m - 1:.1%})')
 ```
 
-Eight epochs of $U$ are worth $6.62\,U$ and the upper bound is $7.45\,U$, so
+Eight epochs of $U$ are worth $6.62\\,U$ and the upper bound is $7.45\\,U$, so
 B can gain at most 12.5% in effective tokens over A; with the measured size
 of the rewrites, 8% shorter than S1, the margin is 11.9%. How large a
 difference in loss is that? Arm D will give a scale. It holds about a fifth
@@ -10619,7 +10619,7 @@ two modes give
 $$
 \begin{aligned}
 \textrm{replace:}\quad & \mathbb{E}[\hat\sigma_T^2] = q^T \sigma^2, \qquad \mathrm{Var}(\hat\mu_T) = \sigma^2 (1 - q^T),\\
-\textrm{accumulate:}\quad & \mathrm{Var}(\hat\mu_T) \approx \frac{\sigma^2}{n} \sum_{t=1}^{T} \frac{1}{t^2} < \frac{\pi^2}{6}\,\frac{\sigma^2}{n}.
+\textrm{accumulate:}\quad & \mathrm{Var}(\hat\mu_T) \approx \frac{\sigma^2}{n} \sum_{t=1}^{T} \frac{1}{t^2} \lt  \frac{\pi^2}{6}\\,\frac{\sigma^2}{n}.
 \end{aligned}
 $$
 
@@ -10629,7 +10629,7 @@ $$
 
 The derivation takes three steps. First, the maximum-likelihood variance of
 $n$ points is biased low by the factor $q$,
-$\mathbb{E}[\hat\sigma_t^2 \mid \hat\sigma_{t-1}^2] = q\, \hat\sigma_{t-1}^2$,
+$\mathbb{E}[\hat\sigma_t^2 \mid \hat\sigma_{t-1}^2] = q\\, \hat\sigma_{t-1}^2$,
 and the factors multiply over the generations. Second, the mean takes a
 random step at each generation,
 $\hat\mu_t = \hat\mu_{t-1} + \hat\sigma_{t-1} z_t / \sqrt{n}$ with $z_t$
@@ -10950,8 +10950,8 @@ and its generator.
    generation:
     1. Show that $\log \hat\sigma_t^2$ is a random walk whose steps have
        negative mean, and conclude that
-       $P(\hat\sigma_T^2 < \epsilon \sigma^2) \to 1$ as $T \to \infty$ for
-       every $\epsilon > 0$.
+       $P(\hat\sigma_T^2 \lt  \epsilon \sigma^2) \to 1$ as $T \to \infty$ for
+       every $\epsilon \gt  0$.
     1. Find the number of generations after which
        $\mathbb{E}[\hat\sigma_T^2] = \sigma^2/2$ for $n = 100$, and compare
        it with the median of $\hat\sigma_T^2$ in a simulation (extend
@@ -11006,7 +11006,7 @@ and its generator.
    fraction $\phi$ of the $n$ points of each generation is drawn from the
    true distribution and the rest from the previous fit, in replace mode.
    Find the smallest $\phi$ for which $\mathbb{E}[\hat\sigma_T^2]$ stays
-   above $0.9\,\sigma^2$ for all $T$, first by simulation and then from the
+   above $0.9\\,\sigma^2$ for all $T$, first by simulation and then from the
    recursion for the expected variance. Do the same for the bigram toy, and
    find the fraction at which the rarest tenth of the types stops
    disappearing. Are the two fractions alike, and should they be?
@@ -11424,13 +11424,13 @@ forward sum $f_j$ collects the probability of every path from $0$ to $j$,
 and the backward sum $g_i$ that of every path from $i$ to $n$:
 
 $$
-f_0 = 1, \quad f_j = \sum_{i < j} f_i\, p(w_{i:j}), \qquad
-g_n = 1, \quad g_i = \sum_{j > i} p(w_{i:j})\, g_j,
+f_0 = 1, \quad f_j = \sum_{i \lt  j} f_i\\, p(w_{i:j}), \qquad
+g_n = 1, \quad g_i = \sum_{j \gt  i} p(w_{i:j})\\, g_j,
 $$
 
 where a term is zero when $w_{i:j}$ is not a piece. Then $P(w) = f_n$, and
 the probability that a segmentation of $w$ uses the edge from $i$ to $j$
-is the share of all paths through it, $f_i\, p(w_{i:j})\, g_j / P(w)$.
+is the share of all paths through it, $f_i\\, p(w_{i:j})\\, g_j / P(w)$.
 
 Training maximizes the log-likelihood of a corpus in which word $w$ occurs
 $c_w$ times, $\sum_w c_w \log P(w)$. The segmentations are hidden, so we
@@ -11444,8 +11444,8 @@ $N_x / p(x) = \lambda$, so the probabilities are the expected counts,
 normalized:
 
 $$
-N_x = \sum_w c_w \sum_{(i, j):\, w_{i:j} = x}
-\frac{f_i\, p(w_{i:j})\, g_j}{P(w)},
+N_x = \sum_w c_w \sum_{(i, j):\\, w_{i:j} = x}
+\frac{f_i\\, p(w_{i:j})\\, g_j}{P(w)},
 \qquad
 p_{\textrm{new}}(x) = \frac{N_x}{\sum_y N_y}.
 $$
@@ -11646,7 +11646,7 @@ class UnigramTokenizer:
 ```
 
 Every step of this derivation can be checked by brute force on short
-strings over the alphabet $\{a, b, c\}$, where all segmentations can be
+strings over the alphabet $\\{a, b, c\\}$, where all segmentations can be
 listed. The cell compares the forward sum and the expected counts with
 their values over the enumerated segmentations, Viterbi with the best
 enumerated segmentation, each round of EM with the previous one, and the
@@ -12400,7 +12400,7 @@ A token covers $\bar b(V)$ bytes on average, so the compute per byte of
 text is
 
 $$
-C(V) = \frac{6\,(A + Vd)}{\bar b(V)}.
+C(V) = \frac{6\\,(A + Vd)}{\bar b(V)}.
 $$
 
 To find the best $V$, take logarithms and differentiate with respect to
@@ -12419,9 +12419,9 @@ equal, and if $\varepsilon$ is roughly constant near that point we can
 solve for $V$:
 
 $$
-\varepsilon(V^*) = s(V^*) = \frac{V^* d}{A + V^* d},
+\varepsilon(V^\ast) = s(V^\ast) = \frac{V^\ast d}{A + V^\ast d},
 \qquad
-V^* = \frac{\varepsilon}{1 - \varepsilon} \cdot \frac{A}{d}.
+V^\ast = \frac{\varepsilon}{1 - \varepsilon} \cdot \frac{A}{d}.
 $$
 
 <p align="right">(20.6.3)</p>
@@ -12433,7 +12433,7 @@ tokens it saves exceeds the fraction of compute it adds. Since
 compression gains shrink as the vocabulary grows, $\varepsilon$ falls with
 $V$ while $s$ rises, and the crossing is a minimum. For a model with 24
 blocks of width $d = 1{,}024$, so $A = 12 \cdot 24 \cdot 1024^2 \approx
-302$ million, and $\varepsilon = 0.1$, the formula gives $V^* = 32{,}768$.
+302$ million, and $\varepsilon = 0.1$, the formula gives $V^\ast = 32{,}768$.
 Two consequences are visible without numbers: a larger model (larger $A$)
 deserves a larger vocabulary, and so does text that keeps compressing as
 pieces are added (larger $\varepsilon$), such as many languages at once.
@@ -13842,12 +13842,12 @@ the next chapter trains on.
    $A = 7 \times 10^9$ non-embedding parameters, width $d = 4{,}096$ and
    tied embeddings, and its tokenizer's elasticity of compression is about
    0.08 near the optimum.
-    1. Use [Eq. 20.6.3](#eq_lm_tok_vstar) to find $V^*$. How much compute per
-       byte would a vocabulary of 32,000 cost relative to $V^*$, if
+    1. Use [Eq. 20.6.3](#eq_lm_tok_vstar) to find $V^\ast$. How much compute per
+       byte would a vocabulary of 32,000 cost relative to $V^\ast$, if
        $\varepsilon$ stays at 0.08 between the two?
     1. Suppose instead that the cost that matters is memory, the number
        of parameters, and that the embeddings are untied, so the
-       vocabulary contributes $2Vd$. Redo the derivation. How does $V^*$
+       vocabulary contributes $2Vd$. Redo the derivation. How does $V^\ast$
        change?
 
 1. <a id="ex_lm_tok-em" name="ex_lm_tok-em"></a>**EM never lowers the likelihood.** Show that a round of

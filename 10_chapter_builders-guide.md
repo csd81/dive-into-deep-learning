@@ -1187,7 +1187,7 @@ forward-pass updates to BatchNorm running statistics.
    $\hat{\boldsymbol{\mu}}_\mathcal{B}$ and variance, and each training
    step updates the running mean $\bar{\boldsymbol{\mu}}$ by
 
-   $$\bar{\boldsymbol{\mu}} \leftarrow \rho\, \bar{\boldsymbol{\mu}} + (1 - \rho)\, \hat{\boldsymbol{\mu}}_\mathcal{B}.$$
+   $$\bar{\boldsymbol{\mu}} \leftarrow \rho\\, \bar{\boldsymbol{\mu}} + (1 - \rho)\\, \hat{\boldsymbol{\mu}}_\mathcal{B}.$$
 
     1. A fresh layer starts from $\bar{\boldsymbol{\mu}} = \mathbf{0}$.
        Predict $\bar{\boldsymbol{\mu}}$ after the layer has processed $k$
@@ -1431,9 +1431,9 @@ projection's weights are zero-mean and independent of $\mathbf{x}_k$, the body
 output $f_k(\mathbf{x}_k)$ is uncorrelated with the skip signal $\mathbf{x}_k$.
 Their mean squares therefore add:
 
-$$m_{k+1} = m_k + g^2 m_k = (1 + g^2)\, m_k.$$
+$$m_{k+1} = m_k + g^2 m_k = (1 + g^2)\\, m_k.$$
 
-Every block inflates the activation mean square by $1 + g^2 > 1$ whenever
+Every block inflates the activation mean square by $1 + g^2 \gt  1$ whenever
 $g \neq 0$. At $g = 1$, each block doubles the variance, so across $N$ blocks
 the activation standard deviation grows by $2^{N/2}$: $2\times$ after 2 blocks,
 $16\times$ after 8 blocks, and $65{,}536\times$ after 32 blocks. Every single
@@ -1448,7 +1448,7 @@ activations well scaled at arbitrary depth therefore requires shrinking $g$ as
 $N$ grows. Choosing $g^2 = 1/N$, scaling every body's output projection by
 $1/\sqrt{N}$, bounds the compounding cleanly:
 
-$$m_N = \left(1 + \frac{1}{N}\right)^N m_0 \leq e\, m_0,$$
+$$m_N = \left(1 + \frac{1}{N}\right)^N m_0 \leq e\\, m_0,$$
 
 because $(1 + 1/N)^N$ increases monotonically to $e$. The activation standard
 deviation now grows by at most $\sqrt{e} \approx 1.65$ regardless of depth
@@ -1886,7 +1886,7 @@ $\mathbf{W} \in \mathbb{R}^{d \times D}$, shifts by random phases
 $\mathbf{b} \in \mathbb{R}^D$ drawn uniformly from $[0, 2\pi]$, and applies
 cosine elementwise:
 
-$$\mathbf{Z} = \sqrt{2/D}\, \cos(\mathbf{X}\mathbf{W} + \mathbf{b}).$$
+$$\mathbf{Z} = \sqrt{2/D}\\, \cos(\mathbf{X}\mathbf{W} + \mathbf{b}).$$
 
 Each row of $\mathbf{Z}$ provides $D$ fixed nonlinear features—remarkably, even
 without ever updating $\mathbf{W}$ or $\mathbf{b}$, a single trainable linear
@@ -2149,7 +2149,7 @@ matches your specification, prefer it for maintenance and fused-kernel speed.
 
 1. [code] **Scale invariance of RMSNorm.** ● Set $\epsilon = 0$.
     1. Show that $\textrm{RMSNorm}(c\mathbf{x}) = \textrm{RMSNorm}(\mathbf{x})$
-       for every $c > 0$.
+       for every $c \gt  0$.
     1. Differentiate both sides with respect to $c$ at $c = 1$ and conclude
        that the Jacobian $\mathbf{J}$ of RMSNorm at $\mathbf{x}$ satisfies
        $\mathbf{J}\mathbf{x} = \mathbf{0}$.
@@ -2171,10 +2171,10 @@ matches your specification, prefer it for maintenance and fused-kernel speed.
    independent standard normal entries and $b$ be uniform on $[0, 2\pi]$.
     1. Using
        $\cos\alpha\cos\beta = \frac{1}{2}(\cos(\alpha - \beta) + \cos(\alpha + \beta))$
-       and $\mathbb{E}[\cos(\mathbf{w}^\top\mathbf{u})] = \exp(-\|\mathbf{u}\|^2/2)$,
+       and $\mathbb{E}[\cos(\mathbf{w}^\top\mathbf{u})] = \exp(-\\|\mathbf{u}\\|^2/2)$,
        show that the features $\mathbf{z}(\mathbf{x})$ of `RandomFeatures`
        satisfy
-       $\mathbb{E}[\mathbf{z}(\mathbf{x})^\top \mathbf{z}(\mathbf{x}')] = \exp(-\|\mathbf{x} - \mathbf{x}'\|^2/2)$
+       $\mathbb{E}[\mathbf{z}(\mathbf{x})^\top \mathbf{z}(\mathbf{x}')] = \exp(-\\|\mathbf{x} - \mathbf{x}'\\|^2/2)$
        for every number $D$ of features.
     1. Check this numerically for two inputs at distance 1, with $D = 10$,
        100, 1,000, and 10,000, averaging the error over several layers for
@@ -3026,7 +3026,7 @@ each parameter opposite its smoothed gradient scaled down where recent gradients
 have been large:
 
 $$
-\mathbf{w} \leftarrow \mathbf{w} - \eta\,
+\mathbf{w} \leftarrow \mathbf{w} - \eta\\,
 \frac{\hat{\mathbf{m}}}{\sqrt{\hat{\mathbf{v}}} + \epsilon}.
 $$
 
@@ -3222,7 +3222,7 @@ on step 1 divides out the exact initialization factor, leaving
 $\hat{\mathbf{m}} = \mathbf{g}$ and
 $\hat{\mathbf{v}} = \mathbf{g} \odot \mathbf{g}$. Every parameter with any
 nonzero gradient therefore steps by
-$\eta\, |g_i| / (|g_i| + \epsilon) \approx \eta = 0.05$: the full learning rate,
+$\eta\\, |g_i| / (|g_i| + \epsilon) \approx \eta = 0.05$: the full learning rate,
 no matter how tiny its gradient. By contrast, the saved $\mathbf{v}$ remembers
 the much larger squared gradients from earlier in training, keeping
 $\sqrt{\hat{\mathbf{v}}}$ large relative to the tiny late-stage gradients so

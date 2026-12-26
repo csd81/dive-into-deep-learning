@@ -437,7 +437,7 @@ arithmetic per image.
     1. During training, parameters, their gradients, and stored activations for a whole minibatch must fit in memory. At what batch size does activation memory exceed the memory for parameters and gradients?
     1. Repeat the parameter count of [Table: Parameters and multiply-adds per example of the layers of AlexNet…](#tab_alexnet_cost) for the ImageNet version (3 input channels, 1000 classes, $227 \times 227$ inputs so the final convolutional stage is $6 \times 6$ instead of $5 \times 5$), and compare your total against the 60 million parameters reported by Krizhevsky et al. (2012).
 
-1. **Receptive fields of the early layers.** A stack of layers with kernel sizes $k_i$ and strides $s_i$ gives its top unit a receptive field of side $r = 1 + \sum_{i} (k_i - 1) \prod_{j<i} s_j$ ([Section 6.3](11_chapter_convolutional-neural-networks.md#sec_padding)). Counting each max-pooling layer with its own kernel size and stride, compute the receptive field of one unit after each of the five convolutional layers of `AlexNet`. What fraction of the $224 \times 224$ input side does each receptive field span, and does a unit of any convolutional layer see the entire image?
+1. **Receptive fields of the early layers.** A stack of layers with kernel sizes $k_i$ and strides $s_i$ gives its top unit a receptive field of side $r = 1 + \sum_{i} (k_i - 1) \prod_{j\lt i} s_j$ ([Section 6.3](11_chapter_convolutional-neural-networks.md#sec_padding)). Counting each max-pooling layer with its own kernel size and stride, compute the receptive field of one unit after each of the five convolutional layers of `AlexNet`. What fraction of the $224 \times 224$ input side does each receptive field span, and does a unit of any convolutional layer see the entire image?
 
 1. **Arithmetic intensity.** ● The *arithmetic intensity* of a layer is the number of multiply-adds it performs per byte of parameters read from memory. Using [Table: Parameters and multiply-adds per example of the layers of AlexNet…](#tab_alexnet_cost):
     1. Compute the arithmetic intensity of every layer of `AlexNet` for a batch of 1 image and for a batch of 128 images (assuming each parameter is read once per batch).
@@ -1109,7 +1109,7 @@ $$
 and transforms each value via
 
 $$
-\textrm{BN}(x_i) = \gamma \, \frac{x_i - \hat{\mu}_\mathcal{B}}
+\textrm{BN}(x_i) = \gamma \\, \frac{x_i - \hat{\mu}_\mathcal{B}}
 {\sqrt{\hat{\sigma}^2_\mathcal{B} + \epsilon}} + \beta.
 $$
 
@@ -1119,7 +1119,7 @@ $$
 
 The fraction standardizes the feature across the minibatch to zero mean and
 variance $\hat{\sigma}^2_\mathcal{B} / (\hat{\sigma}^2_\mathcal{B} +
-\epsilon)$, just shy of 1. The tiny constant $\epsilon > 0$ (typically
+\epsilon)$, just shy of 1. The tiny constant $\epsilon \gt  0$ (typically
 $10^{-5}$) guards against division by zero whenever all entries in the
 minibatch coincide. In a layer with multiple features, each feature is
 normalized independently using its own minibatch mean and variance.
@@ -1154,7 +1154,7 @@ and vanishing gradients are both automatically rescaled.
 
 The second effect is subtler and acts on the layer weights themselves. Write
 $x_i = \mathbf{w}^\top \mathbf{h}_i + b$ for the pre-activation of example
-$i$. Scaling $\mathbf{w}$ and $b$ by any positive constant $a > 0$ scales
+$i$. Scaling $\mathbf{w}$ and $b$ by any positive constant $a \gt  0$ scales
 every $x_i$, their mean, and their standard deviation by $a$, leaving the
 normalized output unchanged (ignoring $\epsilon$):
 
@@ -1171,8 +1171,8 @@ Consider what happens if we choose an overly aggressive learning rate $\eta$.
 Because the loss is constant along the radial ray of $\mathbf{w}$, the
 gradient $\mathbf{g}$ is orthogonal to $\mathbf{w}$, so every SGD step
 strictly increases the weight norm:
-$\|\mathbf{w} - \eta \mathbf{g}\|^2 = \|\mathbf{w}\|^2 + \eta^2 \|\mathbf{g}\|^2$.
-An excessively large step inflates $\|\mathbf{w}\|$ rapidly, which in turn
+$\\|\mathbf{w} - \eta \mathbf{g}\\|^2 = \\|\mathbf{w}\\|^2 + \eta^2 \\|\mathbf{g}\\|^2$.
+An excessively large step inflates $\\|\mathbf{w}\\|$ rapidly, which in turn
 shrinks all subsequent gradients by the same factor—creating a built-in
 self-stabilizing feedback loop for large learning rates
 (Arora et al., 2019).
@@ -1220,8 +1220,8 @@ updating exponential moving averages $\hat{\mu}$ and $\hat{\sigma}^2$
 
 $$
 \begin{aligned}
-\hat{\mu} &\leftarrow \rho \, \hat{\mu} + (1 - \rho) \, \hat{\mu}_\mathcal{B}, \\
-\hat{\sigma}^2 &\leftarrow \rho \, \hat{\sigma}^2 + (1 - \rho) \, \hat{\sigma}^2_\mathcal{B}.
+\hat{\mu} &\leftarrow \rho \\, \hat{\mu} + (1 - \rho) \\, \hat{\mu}_\mathcal{B}, \\
+\hat{\sigma}^2 &\leftarrow \rho \\, \hat{\sigma}^2 + (1 - \rho) \\, \hat{\sigma}^2_\mathcal{B}.
 \end{aligned}
 $$
 
@@ -1529,7 +1529,7 @@ features $\mathbf{x} = (x_1, \ldots, x_n)$ of a single example independently:
 
 $$
 \begin{aligned}
-\textrm{LN}(\mathbf{x})_j &= \gamma_j \, \frac{x_j - \hat{\mu}}{\sqrt{\hat{\sigma}^2 + \epsilon}} + \beta_j, \\
+\textrm{LN}(\mathbf{x})_j &= \gamma_j \\, \frac{x_j - \hat{\mu}}{\sqrt{\hat{\sigma}^2 + \epsilon}} + \beta_j, \\
 \textrm{with} \quad \hat{\mu} &= \frac{1}{n} \sum_{j=1}^n x_j \quad \textrm{and} \quad \hat{\sigma}^2 = \frac{1}{n} \sum_{j=1}^n (x_j - \hat{\mu})^2.
 \end{aligned}
 $$
@@ -1690,9 +1690,9 @@ from d2l import torch as d2l
 
 ### Function Classes and Depth <a id="function-classes-and-depth" name="function-classes-and-depth"></a>
 
-Consider the *function class* $\mathcal{F}$ of an architecture—the set of input--output mappings achievable as its parameters vary. When is a larger architecture $\mathcal{F}'$ guaranteed to contain a solution with training loss at least as low as the best in $\mathcal{F}$? Whenever the classes are *nested*, $\mathcal{F} \subseteq \mathcal{F}'$ ([Figure: Function classes of increasing size](#fig_functionclasses)). If $\mathcal{F} \not\subseteq \mathcal{F}'$, a larger class can drift away from the target $f^*$.
+Consider the *function class* $\mathcal{F}$ of an architecture—the set of input--output mappings achievable as its parameters vary. When is a larger architecture $\mathcal{F}'$ guaranteed to contain a solution with training loss at least as low as the best in $\mathcal{F}$? Whenever the classes are *nested*, $\mathcal{F} \subseteq \mathcal{F}'$ ([Figure: Function classes of increasing size](#fig_functionclasses)). If $\mathcal{F} \not\subseteq \mathcal{F}'$, a larger class can drift away from the target $f^\ast$.
 
-![Function classes of increasing size. On the left the classes are not nested: a larger class need not contain the functions of a smaller one, and need not come closer to the target $f^*$. On the right each class contains the previous ones, so the best function available can only improve as the class grows.](img/functionclasses.svg)
+![Function classes of increasing size. On the left the classes are not nested: a larger class need not contain the functions of a smaller one, and need not come closer to the target $f^\ast$. On the right each class contains the previous ones, so the best function available can only improve as the class grows.](img/functionclasses.svg)
 
 <a id="fig_functionclasses" name="fig_functionclasses"></a>
 
@@ -2365,7 +2365,7 @@ on the effective filter tensor. Because the separable pair applies a single
 spatial filter $\mathbf{D}_c$ to input channel $c$ and then linearly combines
 those filtered maps with scalar pointwise weights $P_{o,c}$, it is equivalent
 to a dense convolution whose kernels are forced into the factored form
-$\mathbf{K}_{o,c} = P_{o,c}\,\mathbf{D}_c$. Every output channel must share
+$\mathbf{K}_{o,c} = P_{o,c}\\,\mathbf{D}_c$. Every output channel must share
 the same spatial filter on input channel $c$ (up to a scalar multiple),
 whereas a dense convolution can learn an arbitrary independent $k\times k$
 filter for every $(o, c)$ pair. Efficient networks accept this rank-1
@@ -2537,7 +2537,7 @@ num_params(model)
 `MiniMobileNet` contains 542,474 trainable parameters. Replacing each
 separable block with an ordinary dense $3 \times 3$ convolution between the
 same widths would require
-$9 \sum_l c_{\textrm{i},l}\, c_{\textrm{o},l} = 4{,}663{,}296$ weights in the
+$9 \sum_l c_{\textrm{i},l}\\, c_{\textrm{o},l} = 4{,}663{,}296$ weights in the
 seven blocks alone—$8.8\times$ the 530,528 weights of our separable layers,
 approaching the asymptotic $9\times$ ceiling as channel width reaches 512.
 
@@ -2837,7 +2837,7 @@ an equivalent fused kernel and bias:
 
 $$
 \begin{aligned}
-\hat{\mathbf{W}}_o &= \frac{\gamma_o}{\sqrt{\sigma_o^2 + \epsilon}}\, \mathbf{W}_o, \\
+\hat{\mathbf{W}}_o &= \frac{\gamma_o}{\sqrt{\sigma_o^2 + \epsilon}}\\, \mathbf{W}_o, \\
 \hat{b}_o &= \beta_o + \frac{\gamma_o(b_o-\mu_o)}{\sqrt{\sigma_o^2 + \epsilon}}.
 \end{aligned}
 $$
@@ -2976,7 +2976,7 @@ population-level architecture design spaces.
 
 1. [code] **Arithmetic intensity and batch size.** ● `MiniMobileNet` performs $7.7\times$ fewer multiply-adds than `VGGSmall`, yet its GPU forward pass in [Table: Mini-MobileNet against a dense VGG-style network with about the same…](#tab_dws_vs_dense) is only $2\text{--}3.5\times$ faster.
     1. Define the arithmetic intensity of a layer as its multiply-adds divided by the total number of tensor elements it reads and writes (weights + input activations + output activations). Compute the arithmetic intensity of the depthwise convolution, the pointwise convolution, and an equivalent dense $3 \times 3$ convolution for every stage of `MiniMobileNet`. In which stages is the depthwise arithmetic intensity lowest, and how does this explain why EfficientNetV2 (Tan, 2021) replaces early depthwise stages with dense convolutions?
-    1. Measure `forward_ms` for `MiniMobileNet` and `VGGSmall` across batch sizes $B \in \{1, 16, 128, 512\}$ and plot latency per image versus $B$. How does their speed ratio change with $B$, and why?
+    1. Measure `forward_ms` for `MiniMobileNet` and `VGGSmall` across batch sizes $B \in \\{1, 16, 128, 512\\}$ and plot latency per image versus $B$. How does their speed ratio change with $B$, and why?
 
 1. [code] **Training and quantizing RepVGG blocks.** ● Why train a three-branch `RepVGGBlock` if it fuses into a single $3 \times 3$ convolution at inference time?
     1. Extend `RepVGGBlock` and `fuse_block` to support stride-2 downsampling blocks that change channel width (keeping only the $3 \times 3$ and $1 \times 1$ branches when input and output shapes differ (Ding, 2021)). Build a small convnet from `RepVGGBlock`s and a matched plain convnet that keeps only the single $3 \times 3$ branch during training. Train both on Fashion-MNIST, compare their convergence, and verify that fusing the trained RepVGG network leaves its validation accuracy unchanged.
@@ -3508,7 +3508,7 @@ In every paired run on the same 10,000-image subset, `ModernRecipe` beats `Class
 
 1. **Bundled comparisons vs. ablations:** Because optimizer, schedule, loss, augmentation, and epoch budget changed together, only a one-at-a-time ablation (Exercise [One-at-a-time recipe ablation](#ex_training-recipes-ablation)) can isolate which ingredient contributed most—and because optimal learning rates differ $25\times$ between AdamW ($0.002$) and SGD ($0.05$), any optimizer swap must retune the learning rate.
 2. **Never compare raw training losses across recipes:** Under `ClassicRecipe`, training loss plunges toward zero while validation loss rebounds to 0.4--0.5 as logits grow overconfident; under `ModernRecipe`, validation loss drops below 0.4 while training loss stays *higher* than validation loss because Mixup and label smoothing evaluate a soft, blended training objective.
-3. **Reading published leaderboards:** Because training recipes alone move a fixed ResNet-50 by $>4$ ImageNet points (Wightman, 2021), a 1-point claim over a baseline copied from an older paper confounds recipe with architecture. Even under matched recipes, test-set noise and multi-object ambiguity on ImageNet (Recht et al., 2019; Beyer, 2020) mean that transfer to detection or segmentation is often a sharper test of backbone quality than sub-point ImageNet top-1 deltas.
+3. **Reading published leaderboards:** Because training recipes alone move a fixed ResNet-50 by $\gt 4$ ImageNet points (Wightman, 2021), a 1-point claim over a baseline copied from an older paper confounds recipe with architecture. Even under matched recipes, test-set noise and multi-object ambiguity on ImageNet (Recht et al., 2019; Beyer, 2020) mean that transfer to detection or segmentation is often a sharper test of backbone quality than sub-point ImageNet top-1 deltas.
 
 ### Summary <a id="summary-6" name="summary-6"></a>
 
@@ -3520,7 +3520,7 @@ Between 2015 and the early 2020s, convnet training recipes evolved across every 
 
 1. [code] **CutMix.** CutMix (Yun, 2019) samples $\lambda \sim \mathrm{Beta}(1, 1) = \mathrm{Uniform}(0, 1)$ and pastes a random rectangular patch from a shuffled partner image covering a target area fraction $1 - \lambda$. Implement `cutmix` as a drop-in variant of `mixup`, mixing the one-hot labels using the *exact* fraction of pixels kept after clipping the rectangle to the image borders. Train `ModernRecipe` on `FashionMNIST10k` once with CutMix in place of Mixup and once alternating randomly between Mixup and CutMix each minibatch, and compare validation accuracy against [Table: The same ResNet-18 under both recipes (10,000 Fashion-MNIST training…](#tab_recipe_results).
 
-1. [code] **Weight averaging horizon (EMA).** Integrate the `EMA` class into `ModernRecipe` by updating the shadow weights after every optimizer step and evaluating validation accuracy with the shadow parameters. Sweep the decay $\rho \in \{0.9, 0.99, 0.999\}$ in [Eq. 7.6.4](#eq_ema). Relate the best-performing $\rho$ to the effective horizon $1/(1-\rho)$ and the total number of steps ($45 \times 79 = 3{,}555$), and explain how batch-normalization running statistics should be handled when evaluating EMA weights.
+1. [code] **Weight averaging horizon (EMA).** Integrate the `EMA` class into `ModernRecipe` by updating the shadow weights after every optimizer step and evaluating validation accuracy with the shadow parameters. Sweep the decay $\rho \in \\{0.9, 0.99, 0.999\\}$ in [Eq. 7.6.4](#eq_ema). Relate the best-performing $\rho$ to the effective horizon $1/(1-\rho)$ and the total number of steps ($45 \times 79 = 3{,}555$), and explain how batch-normalization running statistics should be handled when evaluating EMA weights.
 
 1. <a id="ex_training-recipes-ablation" name="ex_training-recipes-ablation"></a>[code] **One-at-a-time recipe ablation.** ● In [Table: The same ResNet-18 under both recipes (10,000 Fashion-MNIST training…](#tab_recipe_results), `ModernRecipe` beats `ClassicRecipe` by 0.5--1.5 percentage points when all five ingredients change at once.
     1. Run both `ClassicRecipe` and `ModernRecipe` five times on `FashionMNIST10k` to estimate the run-to-run standard deviation of validation accuracy.
@@ -3529,7 +3529,7 @@ Between 2015 and the early 2020s, convnet training recipes evolved across every 
 
 1. [code] **Stochastic depth in the recipe.** ● Our compact modern recipe omitted stochastic depth. Add it back to `ResNet18`:
     1. Extend `StochasticResidual` to support stride-2 downsampling blocks with $1 \times 1$ shortcuts, and build `ResNet18` with drop probabilities growing linearly from $0$ in block 1 to $p_{\max}$ in block 8. What is the expected number of active residual branches per forward pass as a function of $p_{\max}$?
-    1. Sweep $p_{\max} \in \{0.1, 0.2, 0.5\}$ under `ModernRecipe` on `FashionMNIST10k` (compared against $p_{\max} = 0$). Why does a shallow 8-block network benefit less from large $p_{\max}$ than a 50- or 100-block network?
+    1. Sweep $p_{\max} \in \\{0.1, 0.2, 0.5\\}$ under `ModernRecipe` on `FashionMNIST10k` (compared against $p_{\max} = 0$). Why does a shallow 8-block network benefit less from large $p_{\max}$ than a 50- or 100-block network?
     1. Implement the per-minibatch variant of Huang (2016), which draws a single Bernoulli variable $b$ per block and skips evaluating the residual branch altogether when $b = 0$. At $p_{\max} = 0.5$, compare the theoretical fraction of skipped branches against the measured reduction in wall-clock training time.
 
 [Discussions](https://d2l.discourse.group/t/36761)
@@ -4012,7 +4012,7 @@ Starting from a standard ResNet-50, ConvNeXt applied Swin-inspired upgrades one 
 
 1. [code] **Layer scale versus stochastic depth.** Under the roadmap recipe of [Table: Our roadmap on Fashion-MNIST beside the paper's](#tab_convnext_local), train `ConvNeXt` with layer-scale initialization $\gamma_0 = 10^{-6}$ (default), with $\gamma_0 = 1$, and with layer scale removed altogether, and compare their training curves. Both layer scale at $10^{-6}$ and stochastic depth ([Section 7.6](#sec_training_recipes)) make a deep network effectively shallower at the start of training: contrast how each mechanism works, when during training it is active, and whether it alters the evaluation-time network.
 
-1. <a id="ex_convnext-global-response-normalization" name="ex_convnext-global-response-normalization"></a>[code] **Global Response Normalization (ConvNeXt V2).** ConvNeXt V2 (Woo, 2023) removes layer scale and inserts Global Response Normalization (GRN) right after the GELU inside each block. For a feature map $\mathbf{X}$ with $C$ channels, let $g_c = \|\mathbf{X}_c\|_2$ be the spatial $\ell_2$ norm of channel $c$ and $\bar{g} = \frac{1}{C}\sum_{c=1}^C g_c$. GRN rescales each channel by its relative response with a learnable affine transform and residual:
+1. <a id="ex_convnext-global-response-normalization" name="ex_convnext-global-response-normalization"></a>[code] **Global Response Normalization (ConvNeXt V2).** ConvNeXt V2 (Woo, 2023) removes layer scale and inserts Global Response Normalization (GRN) right after the GELU inside each block. For a feature map $\mathbf{X}$ with $C$ channels, let $g_c = \\|\mathbf{X}_c\\|_2$ be the spatial $\ell_2$ norm of channel $c$ and $\bar{g} = \frac{1}{C}\sum_{c=1}^C g_c$. GRN rescales each channel by its relative response with a learnable affine transform and residual:
    $$\mathrm{GRN}(\mathbf{X})_c = \gamma_c \frac{g_c}{\bar{g} + \epsilon} \mathbf{X}_c + \beta_c + \mathbf{X}_c,$$
    where $\epsilon = 10^{-6}$ and $\boldsymbol{\gamma}, \boldsymbol{\beta}$ are initialized to zero so GRN begins as the identity. Implement GRN in a few lines of code, insert it into `ConvNeXtBlock` in place of layer scale, and compare validation accuracy under the roadmap recipe of [Table: Our roadmap on Fashion-MNIST beside the paper's](#tab_convnext_local).
 
@@ -4123,7 +4123,7 @@ number of channels per group; do not confuse this with the *group
 count* $g$ in [ResNeXt](#subsec_resnext), which remains the meaning of the
 `groups` argument in `d2l.ResNeXtBlock`). Across four stages, these 16 free
 numbers (sampling depths up to 16, widths up to 1024 in steps of 8, bottleneck
-ratios in $\{1, 2, 4\}$, and power-of-two group widths up to 32) span roughly
+ratios in $\\{1, 2, 4\\}$, and power-of-two group widths up to 32) span roughly
 $(16 \cdot 128 \cdot 3 \cdot 6)^4 \approx 2 \times 10^{18}$ candidate
 architectures: impossible to enumerate, yet trivial to sample randomly. On
 $224 \times 224$ ImageNet inputs, the stem and four stages perform five
@@ -4280,9 +4280,9 @@ Because empirical rules depend on the dataset, compute budget, and block type,
 it is instructive to apply the exact same population methodology to
 Fashion-MNIST for the single strongest rule: growing versus shrinking widths.
 We define two two-stage spaces using a 32-channel stem and ResNeXt blocks
-($b = 1$, group width 16), drawing stage depths $d_i \in \{1, \ldots, 8\}$ and
-widths $c_i \in \{16, 32, \ldots, 256\}$ subject to $c_1 < c_2$ in one space
-and $c_1 > c_2$ in the other. Just as in the paper, we match compute budgets
+($b = 1$, group width 16), drawing stage depths $d_i \in \\{1, \ldots, 8\\}$ and
+widths $c_i \in \\{16, 32, \ldots, 256\\}$ subject to $c_1 \lt  c_2$ in one space
+and $c_1 \gt  c_2$ in the other. Just as in the paper, we match compute budgets
 by tallying multiply-adds across the stem, every block, and all projection
 shortcuts ([Section 7.1](#sec_alexnet)).
 
@@ -4410,7 +4410,7 @@ bottom to top, optimal block widths follow a simple linear ramp,
 
 $$u_j = u_0 + a j,$$
 
-parameterized by an initial width $u_0$ and slope $a > 0$. Because every block
+parameterized by an initial width $u_0$ and slope $a \gt  0$. Because every block
 inside a stage shares one width, RegNet quantizes each $u_j$ onto a geometric
 grid, much like the doubling widths of hand-crafted networks in
 [Table: Stage depths and widths of four hand-designed networks (ImageNet…](#tab_hand_designed_stages), grouping consecutive blocks that snap to
@@ -4556,8 +4556,8 @@ Comparing *design spaces* shifts architectural analysis from single point estima
 
 1. <a id="ex_cnn-design-four-stages" name="ex_cnn-design-four-stages"></a>[code] **Four stages at matched budget.** `RegNetX32` uses two stages on $96 \times 96$ Fashion-MNIST. Extend it to the four stages of [Figure: The AnyNet design space: a stem, a body of four stages, and a head](#fig_anynet_full), keeping widths and depths nondecreasing across stages and the total parameter count within 10% of `RegNetX32`. Compare validation accuracy and time per epoch against `RegNetX32`, and state the spatial feature-map resolution at which each of the four stages operates.
 
-1. <a id="ex_cnn-design-quantized-widths" name="ex_cnn-design-quantized-widths"></a>**Quantized linear widths.** Radosavovic et al. (2020) parameterize the block widths of a $d$-block network via the linear ramp $u_j = u_0 + a\, j$ ($j = 0, \ldots, d-1$) of [RegNet](#subsec_regnet), then snap each block to a geometric grid with ratio $m$:
-   $$s_j = \mathrm{round}\left(\frac{\log(u_j / u_0)}{\log m}\right), \qquad \tilde{u}_j = u_0\, m^{s_j},$$
+1. <a id="ex_cnn-design-quantized-widths" name="ex_cnn-design-quantized-widths"></a>**Quantized linear widths.** Radosavovic et al. (2020) parameterize the block widths of a $d$-block network via the linear ramp $u_j = u_0 + a\\, j$ ($j = 0, \ldots, d-1$) of [RegNet](#subsec_regnet), then snap each block to a geometric grid with ratio $m$:
+   $$s_j = \mathrm{round}\left(\frac{\log(u_j / u_0)}{\log m}\right), \qquad \tilde{u}_j = u_0\\, m^{s_j},$$
    grouping blocks with equal $\tilde{u}_j$ into a single stage.
     1. [Figure: Quantized linear widths for RegNetX-200MF, a network of 13 blocks](#fig_regnet_staircase) shows the result for RegNetX-200MF. Repeat the computation for RegNetX-400MF, which has $d = 22$, $u_0 = 24$, $a = 24.48$, and $m = 2.54$ (the paper's $w_0, w_a, w_m$): compute the number of stages, the depth $d_i$ of each stage, and the stage widths rounded to the nearest multiple of 8.
     1. How do the number of stages and the staircase approximation $\tilde{u}_j \approx u_j$ behave as $m \to 1$ versus as $m$ becomes large?
@@ -4567,9 +4567,9 @@ Comparing *design spaces* shifts architectural analysis from single point estima
     1. Build `RegNetY32` with the stage configuration of `RegNetX32`. Predict the added parameter count using the $2c^2/r$ formula and verify it against `d2l.num_params`.
     1. Train `RegNetY32` on $96 \times 96$ Fashion-MNIST and compare its validation accuracy and time per epoch against `RegNetX32`. Why does `SE` add measurable wall-clock time despite adding almost zero multiply-adds?
 
-1. <a id="ex_cnn-design-vionet" name="ex_cnn-design-vionet"></a>[code] **Breaking the RegNet rules.** ● Implement three variants of `RegNetX32` at roughly matched parameter counts that each violate one AnyNetX$_E$ rule ([RegNet](#subsec_regnet)): (i) decreasing stage depths ($d_1 > d_2$), (ii) unequal group widths across stages, and (iii) bottleneck compression $b_i > 1$ that differs across stages. Train each variant three times on Fashion-MNIST, compare against `RegNetX32`, and contrast your findings with the population CDFs in [Figure: Error CDFs of design spaces, reproduced from Radosavovic et al](#fig_regnet-fig). Why does testing a single hand-picked network per violation provide weaker evidence than comparing two empirical CDFs?
+1. <a id="ex_cnn-design-vionet" name="ex_cnn-design-vionet"></a>[code] **Breaking the RegNet rules.** ● Implement three variants of `RegNetX32` at roughly matched parameter counts that each violate one AnyNetX$_E$ rule ([RegNet](#subsec_regnet)): (i) decreasing stage depths ($d_1 \gt  d_2$), (ii) unequal group widths across stages, and (iii) bottleneck compression $b_i \gt  1$ that differs across stages. Train each variant three times on Fashion-MNIST, compare against `RegNetX32`, and contrast your findings with the population CDFs in [Figure: Error CDFs of design spaces, reproduced from Radosavovic et al](#fig_regnet-fig). Why does testing a single hand-picked network per violation provide weaker evidence than comparing two empirical CDFs?
 
-1. <a id="ex_cnn-design-convnext-space" name="ex_cnn-design-convnext-space"></a>[extended] **A ConvNeXt design space.** ● Build a two-stage AnyNet design space using `ConvNeXtBlock` ([Section 7.7](#sec_convnext), adding the expansion ratio $t \in \{2, 4\}$ as an argument) together with `ConvNeXt`'s stem and downsampling layers, sampling stage depths $d_i \in \{1, 2, 4\}$ and widths $c_i \in \{32, 64, 128\}$.
+1. <a id="ex_cnn-design-convnext-space" name="ex_cnn-design-convnext-space"></a>[extended] **A ConvNeXt design space.** ● Build a two-stage AnyNet design space using `ConvNeXtBlock` ([Section 7.7](#sec_convnext), adding the expansion ratio $t \in \\{2, 4\\}$ as an argument) together with `ConvNeXt`'s stem and downsampling layers, sampling stage depths $d_i \in \\{1, 2, 4\\}$ and widths $c_i \in \\{32, 64, 128\\}$.
     1. Which of AnyNet's four per-stage degrees of freedom ($d_i, c_i, g_i, b_i$) have a direct counterpart in `ConvNeXtBlock`, and which are fixed by depthwise separability?
     1. Sample 16 networks from the unconstrained space, 16 with a shared expansion ratio $t_1 = t_2$, and 16 enforcing $c_1 \le c_2$ and $d_1 \le d_2$. Train each for 2 epochs on $96 \times 96$ Fashion-MNIST, plot the three empirical error CDFs [Eq. 7.8.1](#eq_edf), and check which RegNet principles carry over to ConvNeXt blocks.
 

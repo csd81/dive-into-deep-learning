@@ -22,7 +22,7 @@ imaginable: compute the average t-shirt and the average pair of trousers, and
 assign each new image to whichever average lies closer. In the plane, "closer"
 is something we can check by eye; in $\mathbb{R}^{784}$, it becomes a
 calculation requiring a single dot product per image. On the $2{,}000$ test
-images from these two classes, this rule is right about $92\%$ of the time. The
+images from these two classes, this rule is right about $92\\%$ of the time. The
 fact that such a simple rule works so well tells us that the two clouds of
 points sit well apart, and that geometric notions like distance remain
 meaningful even where we cannot see them.
@@ -124,7 +124,7 @@ giving the closest point $(2, 1)$. We call the remaining error the *residual*.
 Here the residual is $\mathbf{r} = (-1, 2)$, and notice its dot product with
 $\mathbf{w}$: $\mathbf{r}\cdot\mathbf{w} = -2 + 2 = 0$. The shortest error
 meets the line at a right angle. Even better, the squared lengths satisfy a
-right-triangle relation: $\|\mathbf{v}\|^2 = 10$, the closest point has squared
+right-triangle relation: $\\|\mathbf{v}\\|^2 = 10$, the closest point has squared
 length $5$, the residual has squared length $5$, and $10 = 5 + 5$.
 
 This pattern holds in every dimension.
@@ -134,7 +134,7 @@ The multiple of $\mathbf{w}$ closest to $\mathbf{v}$ is*
 
 $$
 \mathrm{proj}_{\mathbf{w}}\mathbf{v}
- = \frac{\mathbf{v}\cdot\mathbf{w}}{\mathbf{w}\cdot\mathbf{w}}\,\mathbf{w},
+ = \frac{\mathbf{v}\cdot\mathbf{w}}{\mathbf{w}\cdot\mathbf{w}}\\,\mathbf{w},
 $$
 
 <p align="right">(33.1.2)</p>
@@ -149,17 +149,17 @@ dot product of $\mathbf{v} - t\mathbf{w}$ with itself yields a quadratic in
 $t$,
 
 $$
-q(t) = \|\mathbf{v} - t\mathbf{w}\|^2
- = \|\mathbf{w}\|^2\, t^2 - 2\,(\mathbf{v}\cdot\mathbf{w})\, t + \|\mathbf{v}\|^2.
+q(t) = \\|\mathbf{v} - t\mathbf{w}\\|^2
+ = \\|\mathbf{w}\\|^2\\, t^2 - 2\\,(\mathbf{v}\cdot\mathbf{w})\\, t + \\|\mathbf{v}\\|^2.
 $$
 
-Because its leading coefficient $\|\mathbf{w}\|^2$ is positive, $q(t)$ has a
+Because its leading coefficient $\\|\mathbf{w}\\|^2$ is positive, $q(t)$ has a
 unique minimum where its derivative
-$q'(t) = 2\|\mathbf{w}\|^2 t - 2\,\mathbf{v}\cdot\mathbf{w}$ vanishes, namely
+$q'(t) = 2\\|\mathbf{w}\\|^2 t - 2\\,\mathbf{v}\cdot\mathbf{w}$ vanishes, namely
 at $t^\star = (\mathbf{v}\cdot\mathbf{w}) / (\mathbf{w}\cdot\mathbf{w})$.
 Substituting $t^\star$ gives [Eq. 33.1.2](#eq_mdl-projection). Checking the residual,
 we find
-$\mathbf{r}\cdot\mathbf{w} = \mathbf{v}\cdot\mathbf{w} - t^\star\,\mathbf{w}\cdot\mathbf{w} = 0$.
+$\mathbf{r}\cdot\mathbf{w} = \mathbf{v}\cdot\mathbf{w} - t^\star\\,\mathbf{w}\cdot\mathbf{w} = 0$.
 $\blacksquare$
 
 For our example, $q(t) = 5t^2 - 10t + 10$, which reaches its minimum value of
@@ -177,9 +177,9 @@ $\mathbf{a}\cdot\mathbf{b} = 0$. Expanding the squared length of their sum
 then gives *Pythagoras' theorem*,
 
 $$
-\|\mathbf{a} + \mathbf{b}\|^2
- = \|\mathbf{a}\|^2 + 2\,\mathbf{a}\cdot\mathbf{b} + \|\mathbf{b}\|^2
- = \|\mathbf{a}\|^2 + \|\mathbf{b}\|^2 .
+\\|\mathbf{a} + \mathbf{b}\\|^2
+ = \\|\mathbf{a}\\|^2 + 2\\,\mathbf{a}\cdot\mathbf{b} + \\|\mathbf{b}\\|^2
+ = \\|\mathbf{a}\\|^2 + \\|\mathbf{b}\\|^2 .
 $$
 
 <p align="right">(33.1.3)</p>
@@ -189,16 +189,16 @@ $$
 In any dimension, orthogonal components add in squared length with no cross
 term. Applying this to the decomposition
 $\mathbf{v} = \mathrm{proj}_{\mathbf{w}}\mathbf{v} + \mathbf{r}$ gives
-$\|\mathbf{v}\|^2 = \|\mathrm{proj}_{\mathbf{w}}\mathbf{v}\|^2 + \|\mathbf{r}\|^2$,
+$\\|\mathbf{v}\\|^2 = \\|\mathrm{proj}_{\mathbf{w}}\mathbf{v}\\|^2 + \\|\mathbf{r}\\|^2$,
 which is $10 = 5 + 5$ in our example.
 
 We will also need the length of the shadow together with a sign indicating
 whether it points in the same direction as $\mathbf{w}$ or opposite to it.
-Multiplying the coefficient $t^\star$ by $\|\mathbf{w}\|$ gives this *signed
+Multiplying the coefficient $t^\star$ by $\\|\mathbf{w}\\|$ gives this *signed
 length*:
 
 $$
-\frac{\mathbf{v}\cdot\mathbf{w}}{\|\mathbf{w}\|}.
+\frac{\mathbf{v}\cdot\mathbf{w}}{\\|\mathbf{w}\\|}.
 $$
 
 <p align="right">(33.1.4)</p>
@@ -210,7 +210,7 @@ signed length will reappear at the end of the section as the signed distance
 from a point to a hyperplane. [Figure: (a) The projection (shadow) of $\mathbf{v}=(1, 3)$ onto…](#fig_mdl-la-projection) illustrates the
 entire geometry.
 
-![(a) The projection (shadow) of $\mathbf{v}=(1, 3)$ onto $\mathbf{w}=(2, 1)$ is $(2, 1)$; the residual $(-1, 2)$ meets $\mathbf{w}$ at a right angle, so $\|\mathbf{v}\|^2 = 10 = 5 + 5$. (b) The Cauchy–Schwarz equality case: $\mathbf{v}$ is collinear with $\mathbf{w}$ and the residual vanishes.](img/mdl-la-projection.svg)
+![(a) The projection (shadow) of $\mathbf{v}=(1, 3)$ onto $\mathbf{w}=(2, 1)$ is $(2, 1)$; the residual $(-1, 2)$ meets $\mathbf{w}$ at a right angle, so $\\|\mathbf{v}\\|^2 = 10 = 5 + 5$. (b) The Cauchy–Schwarz equality case: $\mathbf{v}$ is collinear with $\mathbf{w}$ and the residual vanishes.](img/mdl-la-projection.svg)
 
 <a id="fig_mdl-la-projection" name="fig_mdl-la-projection"></a>
 
@@ -226,7 +226,7 @@ turns that picture into a proof that works in every dimension.
 **Proposition (Cauchy–Schwarz).** *For all vectors $\mathbf{v}, \mathbf{w}$,*
 
 $$
-|\mathbf{v}\cdot\mathbf{w}| \le \|\mathbf{v}\|\,\|\mathbf{w}\|,
+|\mathbf{v}\cdot\mathbf{w}| \le \\|\mathbf{v}\\|\\,\\|\mathbf{w}\\|,
 $$
 
 <p align="right">(33.1.5)</p>
@@ -242,17 +242,17 @@ and its orthogonal residual $\mathbf{r}$. By Pythagoras' theorem
 [Eq. 33.1.3](#eq_mdl-pythagoras),
 
 $$
-\|\mathbf{v}\|^2
- = \|\mathrm{proj}_{\mathbf{w}}\mathbf{v}\|^2 + \|\mathbf{r}\|^2
- \ge \|\mathrm{proj}_{\mathbf{w}}\mathbf{v}\|^2
- = \frac{(\mathbf{v}\cdot\mathbf{w})^2}{\|\mathbf{w}\|^2}.
+\\|\mathbf{v}\\|^2
+ = \\|\mathrm{proj}_{\mathbf{w}}\mathbf{v}\\|^2 + \\|\mathbf{r}\\|^2
+ \ge \\|\mathrm{proj}_{\mathbf{w}}\mathbf{v}\\|^2
+ = \frac{(\mathbf{v}\cdot\mathbf{w})^2}{\\|\mathbf{w}\\|^2}.
 $$
 
-Multiplying both sides by $\|\mathbf{w}\|^2$ and taking square roots yields the
+Multiplying both sides by $\\|\mathbf{w}\\|^2$ and taking square roots yields the
 inequality. Equality holds precisely when $\mathbf{r} = \mathbf{0}$, meaning
 $\mathbf{v} = t^\star\mathbf{w}$. Conversely, if $\mathbf{v} = t\mathbf{w}$,
 then
-$|\mathbf{v}\cdot\mathbf{w}| = |t|\,\|\mathbf{w}\|^2 = \|\mathbf{v}\|\,\|\mathbf{w}\|$.
+$|\mathbf{v}\cdot\mathbf{w}| = |t|\\,\\|\mathbf{w}\\|^2 = \\|\mathbf{v}\\|\\,\\|\mathbf{w}\\|$.
 $\blacksquare$
 
 In plain terms, a vector's shadow is never longer than the vector itself, and
@@ -262,12 +262,12 @@ straight out of panel (a) of [Figure: (a) The projection (shadow) of $\mathbf{v}
 showing the equality case.
 
 Now we can define angles in any dimension. In the plane, the law of cosines
-gives $\mathbf{v}\cdot\mathbf{w} = \|\mathbf{v}\|\|\mathbf{w}\|\cos\theta$
+gives $\mathbf{v}\cdot\mathbf{w} = \\|\mathbf{v}\\|\\|\mathbf{w}\\|\cos\theta$
 ([Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra)). In $\mathbb{R}^d$ we have no physical triangle
 to measure, so we turn this identity into a definition. For nonzero vectors
 $\mathbf{v}, \mathbf{w} \in \mathbb{R}^d$, the *angle* between them is
 
-$$\theta = \arccos\left(\frac{\mathbf{v}\cdot\mathbf{w}}{\|\mathbf{v}\|\|\mathbf{w}\|}\right) \in [0, \pi].$$
+$$\theta = \arccos\left(\frac{\mathbf{v}\cdot\mathbf{w}}{\\|\mathbf{v}\\|\\|\mathbf{w}\\|}\right) \in [0, \pi].$$
 
 <p align="right">(33.1.6)</p>
 
@@ -279,7 +279,7 @@ always does. Thus the angle is well defined in every dimension, and the planar
 dot-product formula now holds everywhere as an immediate consequence:
 
 $$
-\mathbf{v}\cdot\mathbf{w} = \|\mathbf{v}\|\|\mathbf{w}\|\cos\theta.
+\mathbf{v}\cdot\mathbf{w} = \\|\mathbf{v}\\|\\|\mathbf{w}\\|\cos\theta.
 $$
 
 <p align="right">(33.1.7)</p>
@@ -294,14 +294,14 @@ A natural objection arises: does this algebraic definition agree with the angle
 a protractor would actually measure? It does. Any two vectors lie inside a
 single plane (or a line, if they are collinear), and inside that plane ordinary
 geometry applies. Projection gives us rectangular coordinates for that plane:
-set $\mathbf{q}_1 = \mathbf{w}/\|\mathbf{w}\|$ and, provided
-$\mathbf{r} \neq \mathbf{0}$, set $\mathbf{q}_2 = \mathbf{r}/\|\mathbf{r}\|$.
+set $\mathbf{q}_1 = \mathbf{w}/\\|\mathbf{w}\\|$ and, provided
+$\mathbf{r} \neq \mathbf{0}$, set $\mathbf{q}_2 = \mathbf{r}/\\|\mathbf{r}\\|$.
 These two vectors have unit length and are orthogonal, so dot products of their
 combinations behave just like dot products in $\mathbb{R}^2$. In this
-coordinate system, $\mathbf{w} = (\|\mathbf{w}\|, 0)$ and
-$\mathbf{v} = (\mathbf{v}\cdot\mathbf{w}/\|\mathbf{w}\|,\ \|\mathbf{r}\|)$.
+coordinate system, $\mathbf{w} = (\\|\mathbf{w}\\|, 0)$ and
+$\mathbf{v} = (\mathbf{v}\cdot\mathbf{w}/\\|\mathbf{w}\\|,\ \\|\mathbf{r}\\|)$.
 The angle a protractor measures between these two planar arrows has cosine
-$(\mathbf{v}\cdot\mathbf{w}/\|\mathbf{w}\|)/\|\mathbf{v}\|$, matching
+$(\mathbf{v}\cdot\mathbf{w}/\\|\mathbf{w}\\|)/\\|\mathbf{v}\\|$, matching
 [Eq. 33.1.6](#eq_mdl-angle_formula). For our worked pair $\mathbf{v} = (1, 3)$ and
 $\mathbf{w} = (2, 1)$, we get
 $\cos\theta = 5/(\sqrt{10}\sqrt{5}) = 1/\sqrt{2}$, so $\theta = 45^\circ$.
@@ -341,10 +341,10 @@ causing `np.arccos` to return `nan`. Clipping to $[-1, 1]$ restores the right
 answer, $0$.
 
 Cauchy–Schwarz also shows that the length of a sum never exceeds the sum of
-the lengths. Expanding $\|\mathbf{v} + \mathbf{w}\|^2$ and bounding the cross
-term $2\,\mathbf{v}\cdot\mathbf{w}$ by $2\,\|\mathbf{v}\|\|\mathbf{w}\|$ via
+the lengths. Expanding $\\|\mathbf{v} + \mathbf{w}\\|^2$ and bounding the cross
+term $2\\,\mathbf{v}\cdot\mathbf{w}$ by $2\\,\\|\mathbf{v}\\|\\|\mathbf{w}\\|$ via
 [Eq. 33.1.5](#eq_mdl-cauchy-schwarz) yields the *triangle inequality*,
-$\|\mathbf{v} + \mathbf{w}\| \le \|\mathbf{v}\| + \|\mathbf{w}\|$, just as in
+$\\|\mathbf{v} + \mathbf{w}\\| \le \\|\mathbf{v}\\| + \\|\mathbf{w}\\|$, just as in
 [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra).
 
 ### Subspaces and Least Squares <a id="subspaces-and-least-squares" name="subspaces-and-least-squares"></a>
@@ -371,8 +371,8 @@ such combinations is their *span*,
 
 $$
 \mathrm{span}(\mathbf{v}_1, \ldots, \mathbf{v}_k)
- = \bigl\{ a_1\mathbf{v}_1 + \cdots + a_k\mathbf{v}_k
-   : a_1, \ldots, a_k \in \mathbb{R} \bigr\}.
+ = \bigl\lbrace  a_1\mathbf{v}_1 + \cdots + a_k\mathbf{v}_k
+   : a_1, \ldots, a_k \in \mathbb{R} \bigr\rbrace .
 $$
 
 In $\mathbb{R}^2$ ([Figure: Left: the span of a single nonzero vector $\mathbf{v}$ is the set of…](#fig_mdl-la-span)), the span of a single nonzero
@@ -401,7 +401,7 @@ exists, meaning that the only linear combination
 $a_1\mathbf{v}_1 + \cdots + a_k\mathbf{v}_k$ equal to $\mathbf{0}$ is the
 trivial one with every $a_i = 0$. Our vectors $\mathbf{1}$ and $\mathbf{t}$ are
 linearly independent:
-$a_1\mathbf{1} + a_2\mathbf{t} = (a_1,\, a_1 + a_2,\, a_1 + 2a_2)$ vanishes
+$a_1\mathbf{1} + a_2\mathbf{t} = (a_1,\\, a_1 + a_2,\\, a_1 + 2a_2)$ vanishes
 only when $a_1 = a_2 = 0$.
 
 A *basis* of a subspace is a linearly independent list of vectors that spans
@@ -421,7 +421,7 @@ every $\mathbf{x} \in S$ can be written as
 $\mathbf{x} = a_1\mathbf{v}_1 + \cdots + a_k\mathbf{v}_k$ in only one way. At
 least one representation exists because the basis spans $S$. If two
 representations existed with coefficients $a_i$ and $b_i$, subtracting them
-would give $\sum_i (a_i - b_i)\,\mathbf{v}_i = \mathbf{0}$, and independence
+would give $\sum_i (a_i - b_i)\\,\mathbf{v}_i = \mathbf{0}$, and independence
 forces $a_i = b_i$ for every $i$.
 
 Once we fix a basis, a $k$-dimensional subspace behaves just like
@@ -467,7 +467,7 @@ $\mathbf{t}$ reduces the squared error from $24$ down to $6$.
 To state and prove the general result cleanly, it helps to choose a basis whose
 vectors are mutually orthogonal and have unit length. A basis
 $\mathbf{q}_1, \ldots, \mathbf{q}_k$ of a subspace $S \subseteq \mathbb{R}^n$
-is *orthonormal* when every vector satisfies $\|\mathbf{q}_i\| = 1$ and
+is *orthonormal* when every vector satisfies $\\|\mathbf{q}_i\\| = 1$ and
 distinct vectors satisfy $\mathbf{q}_i\cdot\mathbf{q}_j = 0$. Every finite
 spanning list admits such a basis: [Gram–Schmidt and QR](#subsec_mdl-gram-schmidt) constructs
 one using nothing more than projection onto a line. If we place these basis
@@ -493,7 +493,7 @@ Multiplying the residual on the left by $\mathbf{Q}^\top$ gives
 
 $$
 \mathbf{Q}^\top(\mathbf{x} - \mathbf{P}\mathbf{x})
- = \mathbf{Q}^\top\mathbf{x} - (\mathbf{Q}^\top\mathbf{Q})\,\mathbf{Q}^\top\mathbf{x}
+ = \mathbf{Q}^\top\mathbf{x} - (\mathbf{Q}^\top\mathbf{Q})\\,\mathbf{Q}^\top\mathbf{x}
  = \mathbf{0},
 $$
 
@@ -506,9 +506,9 @@ $\mathbf{x} - \mathbf{P}\mathbf{x}$ is orthogonal to $S$, Pythagoras' theorem
 [Eq. 33.1.3](#eq_mdl-pythagoras) gives
 
 $$
-\|\mathbf{x} - \mathbf{s}\|^2
- = \|\mathbf{x} - \mathbf{P}\mathbf{x}\|^2 + \|\mathbf{P}\mathbf{x} - \mathbf{s}\|^2
- \ge \|\mathbf{x} - \mathbf{P}\mathbf{x}\|^2,
+\\|\mathbf{x} - \mathbf{s}\\|^2
+ = \\|\mathbf{x} - \mathbf{P}\mathbf{x}\\|^2 + \\|\mathbf{P}\mathbf{x} - \mathbf{s}\\|^2
+ \ge \\|\mathbf{x} - \mathbf{P}\mathbf{x}\\|^2,
 $$
 
 with equality only when $\mathbf{s} = \mathbf{P}\mathbf{x}$. For (iii),
@@ -535,7 +535,7 @@ projector: it maps vectors into its column space along a slanted direction and
 generally misses the closest point
 ([Exercise: Orthogonal and oblique projectors](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#ex_mdl-geometry-linear-algebraic-ops-projectors)). In the
 one-dimensional case $k = 1$, taking the single unit column
-$\mathbf{q} = \mathbf{w}/\|\mathbf{w}\|$ reduces
+$\mathbf{q} = \mathbf{w}/\\|\mathbf{w}\\|$ reduces
 $\mathbf{P} = \mathbf{q}\mathbf{q}^\top$ directly to our earlier line
 projection [Eq. 33.1.2](#eq_mdl-projection).
 
@@ -546,7 +546,7 @@ targets. Least squares seeks the coefficient vector $\mathbf{x}$ that minimizes
 the squared error:
 
 $$
-\min_{\mathbf{x}} \|\mathbf{A}\mathbf{x} - \mathbf{y}\|^2 .
+\min_{\mathbf{x}} \\|\mathbf{A}\mathbf{x} - \mathbf{y}\\|^2 .
 $$
 
 <p align="right">(33.1.8)</p>
@@ -563,7 +563,7 @@ condition as $\mathbf{A}^\top(\mathbf{y} - \mathbf{A}\hat{\mathbf{x}}) = \mathbf
 produces the *normal equations*,
 
 $$
-\mathbf{A}^\top\mathbf{A}\,\hat{\mathbf{x}} = \mathbf{A}^\top\mathbf{y}.
+\mathbf{A}^\top\mathbf{A}\\,\hat{\mathbf{x}} = \mathbf{A}^\top\mathbf{y}.
 $$
 
 <p align="right">(33.1.9)</p>
@@ -572,7 +572,7 @@ $$
 
 These are the matrix form of the $2 \times 2$ system we solved by hand:
 for the line fit, $\mathbf{A} = [\mathbf{1}\ \mathbf{t}]$ gives
-$\mathbf{A}^\top\mathbf{A} = \left(\begin{smallmatrix}3&3\\3&5\end{smallmatrix}\right)$
+$\mathbf{A}^\top\mathbf{A} = \left(\begin{smallmatrix}3&3\\\\3&5\end{smallmatrix}\right)$
 and $\mathbf{A}^\top\mathbf{y} = (6, 0)$. Whenever the columns of $\mathbf{A}$
 are linearly independent, $\mathbf{A}^\top\mathbf{A}$ is invertible and the
 optimal coefficients $\hat{\mathbf{x}}$ are unique. Even when the columns are
@@ -622,7 +622,7 @@ whatever remains is orthogonal to the first vector.
 Let us carry this out on $\mathbf{a}_1 = (3, 4)$ and $\mathbf{a}_2 = (1, 0)$.
 Normalizing $\mathbf{a}_1$ gives $\mathbf{q}_1 = \mathbf{a}_1/5 = (0.6, 0.8)$.
 The shadow of $\mathbf{a}_2$ onto $\mathbf{q}_1$ is
-$(\mathbf{q}_1\cdot\mathbf{a}_2)\,\mathbf{q}_1 = 0.6\,(0.6, 0.8) = (0.36, 0.48)$.
+$(\mathbf{q}_1\cdot\mathbf{a}_2)\\,\mathbf{q}_1 = 0.6\\,(0.6, 0.8) = (0.36, 0.48)$.
 Subtracting it leaves $(1, 0) - (0.36, 0.48) = (0.64, -0.48)$, a vector of
 length $0.8$ that is indeed orthogonal to $\mathbf{q}_1$
 ($0.384 - 0.384 = 0$). Normalizing this remainder gives
@@ -630,15 +630,15 @@ $\mathbf{q}_2 = (0.8, -0.6)$. Reading the steps in reverse writes each original
 vector in terms of the new orthonormal basis:
 
 $$
-\mathbf{a}_1 = 5\,\mathbf{q}_1,
+\mathbf{a}_1 = 5\\,\mathbf{q}_1,
 \qquad
-\mathbf{a}_2 = 0.6\,\mathbf{q}_1 + 0.8\,\mathbf{q}_2 .
+\mathbf{a}_2 = 0.6\\,\mathbf{q}_1 + 0.8\\,\mathbf{q}_2 .
 $$
 
 In matrix notation, this is $\mathbf{A} = \mathbf{Q}\mathbf{R}$, where
 $\mathbf{A} = [\mathbf{a}_1\ \mathbf{a}_2]$,
 $\mathbf{Q} = [\mathbf{q}_1\ \mathbf{q}_2]$, and
-$\mathbf{R} = \left(\begin{smallmatrix}5&0.6\\0&0.8\end{smallmatrix}\right)$
+$\mathbf{R} = \left(\begin{smallmatrix}5&0.6\\\\0&0.8\end{smallmatrix}\right)$
 collects the dot products $\mathbf{q}_i\cdot\mathbf{a}_j$. Notice why
 $\mathbf{R}$ is upper triangular: by construction, each $\mathbf{a}_j$ depends
 only on $\mathbf{q}_1, \ldots, \mathbf{q}_j$.
@@ -717,8 +717,8 @@ The ratio inside [Eq. 33.1.6](#eq_mdl-angle_formula) is the *cosine similarity*
 ([Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra)),
 
 $$
-\cos\theta = \frac{\mathbf{v}\cdot\mathbf{w}}{\|\mathbf{v}\|\,\|\mathbf{w}\|}
- \;\in\; [-1, 1].
+\cos\theta = \frac{\mathbf{v}\cdot\mathbf{w}}{\\|\mathbf{v}\\|\\,\\|\mathbf{w}\\|}
+ \\;\in\\; [-1, 1].
 $$
 
 <p align="right">(33.1.10)</p>
@@ -726,7 +726,7 @@ $$
 <a id="eq_mdl-cosine-sim" name="eq_mdl-cosine-sim"></a>
 
 Cosine similarity compares directions while ignoring lengths: an image and a
-copy of it dimmed to $10\%$ brightness sit far apart in Euclidean distance, yet
+copy of it dimmed to $10\\%$ brightness sit far apart in Euclidean distance, yet
 their cosine similarity is still $1$.
 
 That scale invariance makes cosine similarity the standard metric for
@@ -756,8 +756,8 @@ $$
 \qquad
 \textrm{Var}(\cos\theta) = \frac{1}{d},
 \qquad
-\Pr\bigl(|\cos\theta| \ge \varepsilon\bigr) \le \frac{1}{d\,\varepsilon^2}
-\quad \textrm{for every } \varepsilon > 0.
+\Pr\bigl(|\cos\theta| \ge \varepsilon\bigr) \le \frac{1}{d\\,\varepsilon^2}
+\quad \textrm{for every } \varepsilon \gt  0.
 $$
 
 **Proof.** Because the uniform distribution on the sphere is invariant under
@@ -765,8 +765,8 @@ rotations, we may rotate coordinates so that $\mathbf{u} = \mathbf{e}_1$; then
 $\cos\theta = v_1$. The distribution is also unchanged by sign reversal
 $\mathbf{v} \mapsto -\mathbf{v}$, so $\mathbb{E}[v_1] = 0$. By symmetry, every
 coordinate has the same second moment $\mathbb{E}[v_i^2]$. Since
-$\sum_{i=1}^d v_i^2 = \|\mathbf{v}\|^2 = 1$, taking expectations yields
-$d\,\mathbb{E}[v_1^2] = \mathbb{E}\bigl[\sum_{i=1}^d v_i^2\bigr] = 1$, and
+$\sum_{i=1}^d v_i^2 = \\|\mathbf{v}\\|^2 = 1$, taking expectations yields
+$d\\,\mathbb{E}[v_1^2] = \mathbb{E}\bigl[\sum_{i=1}^d v_i^2\bigr] = 1$, and
 therefore $\textrm{Var}(\cos\theta) = \mathbb{E}[v_1^2] = 1/d$. The tail bound
 follows immediately from Chebyshev's inequality,
 $\Pr(|X - \mathbb{E}[X]| \ge \varepsilon) \le \textrm{Var}(X)/\varepsilon^2$
@@ -785,10 +785,10 @@ variance; sharper exponential bounds appear in
 Low dimensions look completely different ([Figure: Histograms of the cosine between independent random unit vectors in…](#fig_mdl-la-cosine-highd)).
 In the plane ($d = 2$), the angle between a fixed direction and a random one is
 uniform on $[0, \pi]$, so landing within $0.1$ radians of orthogonal is just as
-likely as landing within $0.1$ radians of collinear (about $6\%$ each). Yet the
+likely as landing within $0.1$ radians of collinear (about $6\\%$ each). Yet the
 *cosine* piles up near $\pm 1$, because $\cos\theta$ flattens out near
-$\theta = 0$ and $\theta = \pi$: the probability that $|\cos\theta| > 0.9$ is
-about $0.29$, compared with only $0.06$ for $|\cos\theta| < 0.1$. In $d = 3$,
+$\theta = 0$ and $\theta = \pi$: the probability that $|\cos\theta| \gt  0.9$ is
+about $0.29$, compared with only $0.06$ for $|\cos\theta| \lt  0.1$. In $d = 3$,
 the cosine is uniform on $[-1, 1]$, a classical result known to
 Archimedes. Starting at $d = 4$, the density peaks at $0$; by $d = 10$ it forms
 a bell of width $1/\sqrt{10} \approx 0.32$, and by $d = 1000$ it has narrowed
@@ -866,9 +866,9 @@ softmax (Vaswani et al., 2017). A brief variance calculation
 explains where the $\sqrt{d}$ comes from. Suppose all $2d$ entries of
 $\mathbf{q}$ and $\mathbf{k}$ are mutually independent with mean $0$ and
 variance $1$. Each product $q_i k_i$ then has mean $0$ and variance
-$\mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2] = 1$, and distinct terms are uncorrelated
+$\mathbb{E}[q_i^2]\\,\mathbb{E}[k_i^2] = 1$, and distinct terms are uncorrelated
 because
-$\mathbb{E}[(q_i k_i)(q_j k_j)] = \mathbb{E}[q_i]\,\mathbb{E}[k_i]\,\mathbb{E}[q_j]\,\mathbb{E}[k_j] = 0$
+$\mathbb{E}[(q_i k_i)(q_j k_j)] = \mathbb{E}[q_i]\\,\mathbb{E}[k_i]\\,\mathbb{E}[q_j]\\,\mathbb{E}[k_j] = 0$
 for $i \neq j$. The variances of the $d$ terms therefore add:
 
 $$
@@ -912,22 +912,22 @@ shadow onto $\mathbf{w}$ has the same signed length
 [Eq. 33.1.4](#eq_mdl-signed-length):
 
 $$
-\frac{\mathbf{w}\cdot\mathbf{x}}{\|\mathbf{w}\|} = \frac{-b}{\|\mathbf{w}\|} = \frac{1}{\sqrt{5}}.
+\frac{\mathbf{w}\cdot\mathbf{x}}{\\|\mathbf{w}\\|} = \frac{-b}{\\|\mathbf{w}\\|} = \frac{1}{\sqrt{5}}.
 $$
 
 Geometrically, the line runs perpendicular to $\mathbf{w}$ and crosses it at
-signed position $-b/\|\mathbf{w}\|$, at distance
-$|b|/\|\mathbf{w}\| = 1/\sqrt{5} \approx 0.45$ from the origin.
+signed position $-b/\\|\mathbf{w}\\|$, at distance
+$|b|/\\|\mathbf{w}\\| = 1/\sqrt{5} \approx 0.45$ from the origin.
 
 Nothing changes in higher dimensions. A *hyperplane* in $\mathbb{R}^d$ is a set
-$\{\mathbf{x} : \mathbf{w}\cdot\mathbf{x} + b = 0\}$ with
+$\\{\mathbf{x} : \mathbf{w}\cdot\mathbf{x} + b = 0\\}$ with
 $\mathbf{w} \neq \mathbf{0}$; we call $\mathbf{w}$ its *normal* vector and $b$
 its *offset*. It is simply a shifted copy of the subspace
 $\mathbf{w}\cdot\mathbf{x} = 0$, which has dimension $d - 1$
 ([Rank](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#subsec_mdl-rank)): a line in $\mathbb{R}^2$, a plane in
 $\mathbb{R}^3$, and a $783$-dimensional flat sheet inside image space. The
 hyperplane partitions $\mathbb{R}^d$ into two *half-spaces*,
-$\mathbf{w}\cdot\mathbf{x} + b > 0$ and $\mathbf{w}\cdot\mathbf{x} + b < 0$.
+$\mathbf{w}\cdot\mathbf{x} + b \gt  0$ and $\mathbf{w}\cdot\mathbf{x} + b \lt  0$.
 Adjusting $b$ translates the hyperplane parallel to itself along $\mathbf{w}$
 without tilting it.
 
@@ -938,8 +938,8 @@ shadow of the displacement $\mathbf{x} - \mathbf{x}_0$ onto the normal
 $\mathbf{w}$, giving the *signed distance*
 
 $$
-\frac{\mathbf{w}\cdot(\mathbf{x} - \mathbf{x}_0)}{\|\mathbf{w}\|}
- = \frac{\mathbf{w}\cdot\mathbf{x} + b}{\|\mathbf{w}\|}.
+\frac{\mathbf{w}\cdot(\mathbf{x} - \mathbf{x}_0)}{\\|\mathbf{w}\\|}
+ = \frac{\mathbf{w}\cdot\mathbf{x} + b}{\\|\mathbf{w}\\|}.
 $$
 
 <p align="right">(33.1.11)</p>
@@ -956,17 +956,17 @@ $+2/\sqrt{5} \approx 0.89$ on the positive side; its closest point on the line
 is $(1, 1) - (2/5)(2, 1) = (0.2, 0.6)$. The point $(0, 1)$ scores $0$ and lies
 directly on the line ([Figure: The hyperplane $\mathbf{w}\cdot\mathbf{x}+b=0$ with normal…](#fig_mdl-la-hyperplane)).
 
-![The hyperplane $\mathbf{w}\cdot\mathbf{x}+b=0$ with normal $\mathbf{w}$. Left: for $\mathbf{w}=(2, 1)$ and $b=-1$, the hyperplane is the line $2x+y=1$ at distance $1/\sqrt{5}$ from the origin; the point $(1, 1)$ lies at signed distance $2/\sqrt{5}$ on the side $\mathbf{w}$ points toward, and the shaded half-plane is $\mathbf{w}\cdot\mathbf{x}+b>0$. Right: in three dimensions the same equation defines a plane.](img/mdl-la-hyperplane.svg)
+![The hyperplane $\mathbf{w}\cdot\mathbf{x}+b=0$ with normal $\mathbf{w}$. Left: for $\mathbf{w}=(2, 1)$ and $b=-1$, the hyperplane is the line $2x+y=1$ at distance $1/\sqrt{5}$ from the origin; the point $(1, 1)$ lies at signed distance $2/\sqrt{5}$ on the side $\mathbf{w}$ points toward, and the shaded half-plane is $\mathbf{w}\cdot\mathbf{x}+b\gt 0$. Right: in three dimensions the same equation defines a plane.](img/mdl-la-hyperplane.svg)
 
 <a id="fig_mdl-la-hyperplane" name="fig_mdl-la-hyperplane"></a>
 
-For a labeled example $(\mathbf{x}, y)$ with $y \in \{-1, +1\}$, we also want
+For a labeled example $(\mathbf{x}, y)$ with $y \in \\{-1, +1\\}$, we also want
 to know whether it falls on the *correct* side. Multiplying the signed distance
 by the label defines the *margin*,
-$y\,(\mathbf{w}\cdot\mathbf{x} + b)/\|\mathbf{w}\|$, which is positive when the
+$y\\,(\mathbf{w}\cdot\mathbf{x} + b)/\\|\mathbf{w}\\|$, which is positive when the
 classification is right and grows larger the deeper the point sits inside its
 own half-space. Rescaling $(\mathbf{w}, b) \to (c\mathbf{w}, cb)$ for any
-$c > 0$ leaves both the hyperplane and the margin unchanged, while multiplying
+$c \gt  0$ leaves both the hyperplane and the margin unchanged, while multiplying
 the raw score $\mathbf{w}\cdot\mathbf{x} + b$ by $c$. Any learning objective
 that maximizes the raw score must therefore constrain the scale of $\mathbf{w}$.
 
@@ -976,22 +976,22 @@ Which hyperplane should we pick to separate two classes? The simplest rule
 requires no iterative training at all: assign $\mathbf{x}$ to the class whose
 mean lies closer. Remarkably, this rule is itself a single hyperplane. Let
 $\bar{\mathbf{x}}_0$ and $\bar{\mathbf{x}}_1$ denote the two class means.
-Expanding both squared distances, the quadratic term $\|\mathbf{x}\|^2$ cancels
+Expanding both squared distances, the quadratic term $\\|\mathbf{x}\\|^2$ cancels
 on both sides:
 
 $$
 \begin{aligned}
-\|\mathbf{x} - \bar{\mathbf{x}}_1\|^2 < \|\mathbf{x} - \bar{\mathbf{x}}_0\|^2
-&\iff -2\,\mathbf{x}\cdot\bar{\mathbf{x}}_1 + \|\bar{\mathbf{x}}_1\|^2
-      < -2\,\mathbf{x}\cdot\bar{\mathbf{x}}_0 + \|\bar{\mathbf{x}}_0\|^2 \\
+\\|\mathbf{x} - \bar{\mathbf{x}}_1\\|^2 \lt  \\|\mathbf{x} - \bar{\mathbf{x}}_0\\|^2
+&\iff -2\\,\mathbf{x}\cdot\bar{\mathbf{x}}_1 + \\|\bar{\mathbf{x}}_1\\|^2
+      \lt  -2\\,\mathbf{x}\cdot\bar{\mathbf{x}}_0 + \\|\bar{\mathbf{x}}_0\\|^2 \\
 &\iff (\bar{\mathbf{x}}_1 - \bar{\mathbf{x}}_0)\cdot\mathbf{x}
-      - \tfrac12\bigl(\|\bar{\mathbf{x}}_1\|^2 - \|\bar{\mathbf{x}}_0\|^2\bigr) > 0.
+      - \tfrac12\bigl(\\|\bar{\mathbf{x}}_1\\|^2 - \\|\bar{\mathbf{x}}_0\\|^2\bigr) \gt  0.
 \end{aligned}
 $$
 
 Using the identity
-$\|\mathbf{a}\|^2 - \|\mathbf{c}\|^2 = (\mathbf{a} - \mathbf{c})\cdot(\mathbf{a} + \mathbf{c})$,
-the final inequality becomes $\mathbf{w}\cdot\mathbf{x} + b > 0$ with
+$\\|\mathbf{a}\\|^2 - \\|\mathbf{c}\\|^2 = (\mathbf{a} - \mathbf{c})\cdot(\mathbf{a} + \mathbf{c})$,
+the final inequality becomes $\mathbf{w}\cdot\mathbf{x} + b \gt  0$ with
 
 $$
 \mathbf{w} = \bar{\mathbf{x}}_1 - \bar{\mathbf{x}}_0,
@@ -1002,7 +1002,7 @@ $$
 So "nearest mean" is just the perpendicular bisector hyperplane: its normal
 points from one mean to the other, and it cuts directly through their midpoint.
 There is no threshold to tune by hand, and the rule is invariant to uniform
-pixel rescaling: multiplying every pixel by $c > 0$ sends
+pixel rescaling: multiplying every pixel by $c \gt  0$ sends
 $\mathbf{w} \to c\mathbf{w}$ and $b \to c^2 b$, scaling every score by $c^2$
 without changing a single prediction
 ([Exercise: Nearest means and invariance](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#ex_mdl-geometry-linear-algebraic-ops-nearest-centroid) extends this
@@ -1040,7 +1040,7 @@ predictions = X2 @ w + b > 0                              # True: trousers
 np.mean(predictions == (y2 == 1))
 ```
 
-The rule classifies about $92\%$ of the test images correctly, putting only
+The rule classifies about $92\\%$ of the test images correctly, putting only
 $169$ of the $2{,}000$ on the wrong side. All we did was average each class and
 check which side of one hyperplane each test image falls on.
 
@@ -1063,7 +1063,7 @@ d2l.plot([bins[:-1]] * 2 + [[0, 0]], counts + [[0, top]], 'signed distance',
 The two classes form distinct modes whose tails cross the boundary. T-shirts
 form a broad hump centered around $-4$, while trousers form a sharper peak near
 $+4$ with a long tail stretching toward zero. On average, each class sits near
-the signed distance of its training mean, $\mp\|\mathbf{w}\|/2 \approx \mp 3.2$.
+the signed distance of its training mean, $\mp\\|\mathbf{w}\\|/2 \approx \mp 3.2$.
 Let us quantify this picture by computing each class's standard deviation along
 $\mathbf{w}$ and counting how many examples land on the wrong side.
 
@@ -1101,9 +1101,9 @@ for a, c in [(0, 1), (0, 6), (2, 4)]:
           f'std along w {sd_a:.2f}, {sd_c:.2f}')
 ```
 
-Accuracy drops sharply: t-shirts versus shirts falls to about $79\%$, and
-pullovers versus coats falls to about $72\%$. The remaining columns explain
-why. Each training mean sits at distance $\|\mathbf{w}\|/2$ from the boundary,
+Accuracy drops sharply: t-shirts versus shirts falls to about $79\\%$, and
+pullovers versus coats falls to about $72\\%$. The remaining columns explain
+why. Each training mean sits at distance $\\|\mathbf{w}\\|/2$ from the boundary,
 and what governs overlap is that distance measured in units of each class's
 standard deviation along $\mathbf{w}$. For t-shirts and trousers, the gap is
 $1.4$ to $1.9$ standard deviations. For the two harder pairs, it shrinks to
@@ -1132,7 +1132,7 @@ $(\mathbf{w}_i - \mathbf{w}_j)\cdot\mathbf{x} + (b_i - b_j) = 0$ where their
 two scores tie.
 
 To see this concretely, take our chapter's running matrix
-$\mathbf{A} = \left(\begin{smallmatrix}1&2\\-1&3\end{smallmatrix}\right)$ and
+$\mathbf{A} = \left(\begin{smallmatrix}1&2\\\\-1&3\end{smallmatrix}\right)$ and
 the input $\mathbf{x} = (2, -1)$. Row one yields $1\cdot 2 + 2\cdot(-1) = 0$,
 meaning $\mathbf{x}$ lies directly on the hyperplane through the origin with
 normal $(1, 2)$. Row two yields $-2 - 3 = -5$, placing $\mathbf{x}$ on the
@@ -1159,7 +1159,7 @@ factorization. While random directions in $\mathbb{R}^d$ are nearly orthogonal
 with typical cosines of order $1/\sqrt{d}$, real image datasets are far from
 isotropic, so an observed cosine is meaningful only relative to unrelated pairs
 from the same distribution. Finally, the nearest-mean classifier defines a
-single hyperplane bisecting the two class means: it reaches about $92\%$
-accuracy on t-shirts versus trousers, but drops to $72\%$–$79\%$ on visually
+single hyperplane bisecting the two class means: it reaches about $92\\%$
+accuracy on t-shirts versus trousers, but drops to $72\\%$–$79\\%$ on visually
 similar pairs where class spread along the boundary normal matters.
 

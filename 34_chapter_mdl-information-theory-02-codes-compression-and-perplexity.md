@@ -120,7 +120,7 @@ $$
 <a id="eq_mdl-kraft" name="eq_mdl-kraft"></a>
 
 **Proof.** Associate each binary codeword $c$ of length $\ell$ with the
-half-open interval $[0.c,\, 0.c + 2^{-\ell})$, consisting of all real
+half-open interval $[0.c,\\, 0.c + 2^{-\ell})$, consisting of all real
 numbers in $[0, 1)$ whose binary expansion begins with $c$. For instance,
 the codeword $10$ corresponds to $[0.10_2, 0.11_2) = [\tfrac{1}{2},
 \tfrac{3}{4})$, which has width $2^{-2}$. In
@@ -136,7 +136,7 @@ $[0, 1)$, whose total width $\sum_i 2^{-\ell_i}$ can be at most $1$.
 Conversely, suppose the lengths satisfy [Eq. 37.2.1](#eq_mdl-kraft). Sort them in
 nondecreasing order, $\ell_1 \leq \cdots \leq \ell_k$, and place intervals
 of width $2^{-\ell_i}$ side by side starting from $0$. The $i$-th interval
-begins at $s_i = \sum_{m < i} 2^{-\ell_m}$ and ends at
+begins at $s_i = \sum_{m \lt  i} 2^{-\ell_m}$ and ends at
 $s_i + 2^{-\ell_i} \leq 1$. Because every preceding length satisfies
 $\ell_m \leq \ell_i$, every term $2^{-\ell_m}$ in $s_i$ is an integer
 multiple of $2^{-\ell_i}$, and hence $s_i$ itself is an integer multiple of
@@ -171,7 +171,7 @@ By Lagrange's method for equality-constrained optimization
 proportional to the gradient of the constraint at the minimum. The
 derivative of $\mathbb{E}[\ell]$ with respect to $\ell_i$ is $p_i$, while
 the derivative of $\sum_i 2^{-\ell_i}$ is $-2^{-\ell_i}\ln 2$. Hence
-$2^{-\ell_i} = c\, p_i$ for a single constant $c$ across all $i$. Summing
+$2^{-\ell_i} = c\\, p_i$ for a single constant $c$ across all $i$. Summing
 both sides over $i$ forces $c = 1$, giving the optimal real lengths and the
 resulting expected length:
 
@@ -207,8 +207,8 @@ divergence from $P$ to $Q$:
 
 $$
 \textrm{CE}_2(P, Q) = -\sum_i p_i \log_2 q_i
-= H_2(P) + D_{\textrm{KL}}^{(2)}(P \| Q),
-\qquad D_{\textrm{KL}}^{(2)}(P \| Q) \geq 0.
+= H_2(P) + D_{\textrm{KL}}^{(2)}(P \\| Q),
+\qquad D_{\textrm{KL}}^{(2)}(P \\| Q) \geq 0.
 $$
 
 <p align="right">(37.2.2)</p>
@@ -222,12 +222,12 @@ and equality holds only when $Q = P$. For our running pair, $P = (0.6, 0.3,
 $1.867 = 1.295 + 0.571$ bits (up to rounding in the last decimal place).
 
 **Proposition (entropy bounds the code length).** *Let $P$ be a
-distribution with $p_i > 0$ for all $i$ (symbols of zero probability need
+distribution with $p_i \gt  0$ for all $i$ (symbols of zero probability need
 no codeword). Every prefix-free binary code satisfies
 $\mathbb{E}[\ell] \geq H_2(P)$, with equality if and only if
 $p_i = 2^{-\ell_i}$ for every $i$. Conversely, the* Shannon code *with
 lengths $\ell_i = \lceil \log_2 (1/p_i) \rceil$ is prefix-free and satisfies
-$\mathbb{E}[\ell] < H_2(P) + 1$.*
+$\mathbb{E}[\ell] \lt  H_2(P) + 1$.*
 
 **Proof.** For the lower bound, we compare the code against the probability
 distribution it implicitly defines. Let $Z = \sum_i 2^{-\ell_i}$, which
@@ -239,7 +239,7 @@ yields
 $$
 \mathbb{E}[\ell] = \sum_i p_i \ell_i
 = -\sum_i p_i \log_2 q_i - \log_2 Z
-= H_2(P) + D_{\textrm{KL}}^{(2)}(P \| Q) - \log_2 Z
+= H_2(P) + D_{\textrm{KL}}^{(2)}(P \\| Q) - \log_2 Z
 \geq H_2(P).
 $$
 
@@ -247,19 +247,19 @@ $$
 
 <a id="eq_mdl-code-length-decomp" name="eq_mdl-code-length-decomp"></a>
 
-Both excess terms are nonnegative: $D_{\textrm{KL}}^{(2)}(P \| Q) \geq 0$
+Both excess terms are nonnegative: $D_{\textrm{KL}}^{(2)}(P \\| Q) \geq 0$
 by Gibbs' inequality, and $-\log_2 Z \geq 0$ because $Z \leq 1$. Equality
 requires both to vanish, meaning $Q = P$ and $Z = 1$, or equivalently
 $p_i = 2^{-\ell_i}$ for all $i$. For the upper bound, the Shannon lengths
 satisfy $2^{-\ell_i} \leq p_i$, so $\sum_i 2^{-\ell_i} \leq \sum_i p_i = 1$;
 they therefore pass Kraft's test and define a valid prefix code. Since each
-ceiling adds strictly less than one bit, $\ell_i < \log_2(1/p_i) + 1$, and
-averaging under $P$ gives $\mathbb{E}[\ell] < H_2(P) + 1$. $\blacksquare$
+ceiling adds strictly less than one bit, $\ell_i \lt  \log_2(1/p_i) + 1$, and
+averaging under $P$ gives $\mathbb{E}[\ell] \lt  H_2(P) + 1$. $\blacksquare$
 
 The identity [Eq. 37.2.3](#eq_mdl-code-length-decomp) is even more informative
 than the bound it establishes: it shows that a prefix code can waste bits
 in only two ways: by implying a distribution $Q$ that differs from $P$, or
-by leaving part of its Kraft budget unspent ($Z < 1$). For our running
+by leaving part of its Kraft budget unspent ($Z \lt  1$). For our running
 distribution $P$, the Shannon code wastes $1.6 - 1.295 = 0.305$ bits per
 symbol, of which only $0.005$ bits come from mismatch while $0.300$ bits
 come from unspent budget.
@@ -298,19 +298,19 @@ $0.645$ bits per original symbol.
 
 In practice, we rarely know the true data distribution $P$; instead, we
 build our code from a model $Q$. The Shannon code for $Q$ assigns lengths
-$\ell_i = \lceil \log_2 (1/q_i) \rceil$, which requires $q_i > 0$ for every
+$\ell_i = \lceil \log_2 (1/q_i) \rceil$, which requires $q_i \gt  0$ for every
 symbol that $P$ can emit. When this code is used on data actually generated
 by $P$, its expected length satisfies
 
 $$
-\textrm{CE}_2(P, Q) \;\leq\; \mathbb{E}_P[\ell] \;<\; \textrm{CE}_2(P, Q) + 1,
+\textrm{CE}_2(P, Q) \\;\leq\\; \mathbb{E}_P[\ell] \\;\lt \\; \textrm{CE}_2(P, Q) + 1,
 $$
 
 <p align="right">(37.2.4)</p>
 
 <a id="eq_mdl-wrong-code-length" name="eq_mdl-wrong-code-length"></a>
 
-because $\log_2(1/q_i) \leq \ell_i < \log_2(1/q_i) + 1$ holds for every
+because $\log_2(1/q_i) \leq \ell_i \lt  \log_2(1/q_i) + 1$ holds for every
 symbol $i$, and averaging under $P$ preserves both inequalities.
 Cross-entropy is therefore the expected length of a code designed for the
 model $Q$, up to a single bit of rounding, and by
@@ -353,7 +353,7 @@ mismatched rows reveal the cost of using the wrong model. Building a
 Shannon code from $Q$ gives lengths $3, 1, 2$, inadvertently assigning the
 longest codeword to the most frequent symbol of $P$. On data from $P$, it
 averages $2.3$ bits per symbol, landing squarely inside the interval
-$1.867 \leq 2.3 < 2.867$ predicted by [Eq. 37.2.4](#eq_mdl-wrong-code-length).
+$1.867 \leq 2.3 \lt  2.867$ predicted by [Eq. 37.2.4](#eq_mdl-wrong-code-length).
 The uniform code assigns two bits to every symbol of the dyadic source;
 nothing is rounded, so the lower bound holds with equality, and
 $2.0 = 1.75 + 0.25$ bits splits cleanly into the entropy plus a KL
@@ -364,7 +364,7 @@ Shannon code of $P$, and $0.125$ for the code built from $Q$.
 Notice one subtlety: the bound [Eq. 37.2.4](#eq_mdl-wrong-code-length) applies
 specifically to the Shannon code of $Q$, not to every code one might build
 from $Q$. Huffman's code for $Q$ has lengths $2, 1, 2$, spends the full
-Kraft budget, and averages only $1.2 + 0.3 + 0.2 = 1.7 < 1.867$ bits on
+Kraft budget, and averages only $1.2 + 0.3 + 0.2 = 1.7 \lt  1.867$ bits on
 data from $P$. There is no contradiction: its implied distribution is
 $(\tfrac14, \tfrac12, \tfrac14)$ rather than $Q$, and that dyadic
 distribution happens to sit closer to $P$. As
@@ -400,13 +400,13 @@ $q(\texttt{a}) = 0.9$ and encoded under the true model.
 The encoder maintains a current interval, initially $[0, 1)$. To encode the
 next symbol $x_i$, it partitions the current interval into one slice per
 possible symbol, with widths proportional to the model's conditional
-probabilities $q(\cdot \mid x_{<i})$, and keeps only the slice
+probabilities $q(\cdot \mid x_{\lt i})$, and keeps only the slice
 corresponding to the symbol that actually occurred. Each step multiplies
 the interval width by the probability of the observed symbol, so after
 processing $x_1, \ldots, x_n$ the final interval has width
 
 $$
-w = \prod_{i=1}^n q(x_i \mid x_{<i}),
+w = \prod_{i=1}^n q(x_i \mid x_{\lt i}),
 $$
 
 which is exactly the probability the model assigns to the whole message.
@@ -429,10 +429,10 @@ starting there cannot overshoot the right endpoint. Panel (b) of
 [Figure: Arithmetic coding of the message aaaaaaaaba under the model…](#fig_mdl-arith-intervals) shows both cases: the dyadic intervals of
 length $2^{-5}$ protrude past the edges of the final interval, whereas one
 of length $2^{-6}$ fits completely inside. Since
-$\ell < \log_2(1/w) + 2$, the resulting codeword length satisfies
+$\ell \lt  \log_2(1/w) + 2$, the resulting codeword length satisfies
 
 $$
-\ell \;<\; \sum_{i=1}^n \log_2 \frac{1}{q(x_i \mid x_{<i})} + 2,
+\ell \\;\lt \\; \sum_{i=1}^n \log_2 \frac{1}{q(x_i \mid x_{\lt i})} + 2,
 $$
 
 <p align="right">(37.2.5)</p>
@@ -483,7 +483,7 @@ expected. The message has $4.69$ bits of surprisal, and arithmetic coding
 stores it in $6$ bits (`011001`), whereas the symbol-by-symbol Shannon code
 needs $13$ bits because it spends a full bit on each of the nine cheap
 `a`'s. Because this particular string has the source's average composition
-(nine `a`'s and one `b`), its surprisal equals $10\, H_2(0.9, 0.1) = 4.69$
+(nine `a`'s and one `b`), its surprisal equals $10\\, H_2(0.9, 0.1) = 4.69$
 bits; a message with two `b`'s would require more bits.
 
 Naive floating-point narrowing only works for short messages. Since the
@@ -501,7 +501,7 @@ $n$ symbols is stored in $n$ times the model's average log-loss in bits.
 #### A Language Model as a Compressor <a id="subsec_mdl-lm-compressor" name="subsec_mdl-lm-compressor"></a>
 
 Nothing in arithmetic coding assumed that symbols are independent. Any
-conditional model $q(\cdot \mid x_{<i})$ can drive the interval narrowing,
+conditional model $q(\cdot \mid x_{\lt i})$ can drive the interval narrowing,
 provided encoder and decoder compute the same next-symbol
 probabilities bit for bit in finite precision. Pair an autoregressive
 language model with an arithmetic coder, and you have a lossless
@@ -597,9 +597,9 @@ opposite trade-off: it compresses every file well from the very first byte,
 provided its weights have already been shared once.
 Deletang et al. (2023) demonstrate this trade-off with a
 70-billion-parameter language model. Driving an arithmetic coder with its
-next-token probabilities compresses ImageNet image patches to $43.4\%$ of
-their raw size (compared with $58.5\%$ for PNG) and LibriSpeech audio to
-$16.4\%$ (compared with $30.3\%$ for FLAC). Those figures exclude the model
+next-token probabilities compresses ImageNet image patches to $43.4\\%$ of
+their raw size (compared with $58.5\\%$ for PNG) and LibriSpeech audio to
+$16.4\\%$ (compared with $30.3\\%$ for FLAC). Those figures exclude the model
 itself: at two bytes per parameter, the weights occupy $140$ GB against
 $1$ GB for each dataset, and once the model size is counted it no longer
 beats the standard codecs.
@@ -652,8 +652,8 @@ spacing $1/\sqrt{n}$ on $(0, 1)$ has $\sqrt{n}$ points, so naming the
 closest grid point costs
 $L(\mathcal{M}_1) = \log_2 \sqrt{n} = \tfrac12 \log_2 1{,}000 \approx 5$
 bits. Given $\theta$, the data take
-$L(\mathcal{D} \mid \mathcal{M}_1) \approx 1{,}000\, H_2(0.6, 0.4) = 971$
-bits, for a total of $976 < 1{,}000$ bits. MDL therefore selects the biased
+$L(\mathcal{D} \mid \mathcal{M}_1) \approx 1{,}000\\, H_2(0.6, 0.4) = 971$
+bits, for a total of $976 \lt  1{,}000$ bits. MDL therefore selects the biased
 coin: spending $5$ bits on the parameter saves $29$ bits on the data. Had
 we observed only $520$ heads, the data savings would be just $1.2$
 bits, less than the $5$-bit parameter cost, and MDL would keep the fair coin.
@@ -704,18 +704,18 @@ $H_2(p_1, \ldots, p_k)$ continues to denote the binary entropy of an
 explicit probability vector. The joint entropy $H(X_1, \ldots, X_n)$ treats
 an entire $n$-symbol block as a single random variable, while the
 conditional entropy
-$H(X_n \mid X_{<n}) = \mathbb{E}\big[-\log_2 p(X_n \mid X_{<n})\big]$
+$H(X_n \mid X_{\lt n}) = \mathbb{E}\big[-\log_2 p(X_n \mid X_{\lt n})\big]$
 measures the expected log-loss of the best possible next-symbol predictor,
 namely the true source itself. Applying the chain rule
 $H(X, Y) = H(X) + H(Y \mid X)$ repeatedly breaks the block entropy into a
 sum of conditional entropies,
-$H(X_1, \ldots, X_n) = \sum_{i=1}^n H(X_i \mid X_{<i})$. The *entropy rate*
+$H(X_1, \ldots, X_n) = \sum_{i=1}^n H(X_i \mid X_{\lt i})$. The *entropy rate*
 of the source is the limiting conditional entropy, or equivalently the
 limiting entropy per symbol of long blocks:
 
 $$
 H_{\textrm{rate}} = \lim_{n \to \infty} \frac{1}{n} H(X_1, \ldots, X_n)
-= \lim_{n \to \infty} H(X_n \mid X_{<n}).
+= \lim_{n \to \infty} H(X_n \mid X_{\lt n}).
 $$
 
 <p align="right">(37.2.7)</p>
@@ -793,7 +793,7 @@ probability $0.3$, in messages of length $n = 200$.
 
 The single most probable message is all zeros, with probability
 $0.7^{200} = 2^{-103}$. A message with $60$ ones, the expected count, has
-probability $0.3^{60}\, 0.7^{140} = 2^{-176.3}$, which equals $2^{-nH}$
+probability $0.3^{60}\\, 0.7^{140} = 2^{-176.3}$, which equals $2^{-nH}$
 where $H = H_2(0.3, 0.7) = 0.881$ bits; there are
 $\binom{200}{60} = 2^{172.2}$ such messages. Meanwhile, the total number of
 strings peaks at $100$ ones, with $2^{195.9}$ strings, but each one has
@@ -816,13 +816,13 @@ $$
 
 <a id="eq_mdl-aep" name="eq_mdl-aep"></a>
 
-For any fixed tolerance $\delta > 0$, a long message therefore has
+For any fixed tolerance $\delta \gt  0$, a long message therefore has
 surprisal within $n\delta$ of $nH$ bits with probability approaching one.
 This phenomenon is the *asymptotic equipartition property* (AEP), and the
 messages it captures form the *typical set* at tolerance $\delta$:
 
 $$
-A_\delta = \Big\{x_{1:n} :\ \Big|-\frac1n \log_2 P(x_{1:n}) - H\Big| < \delta\Big\}.
+A_\delta = \Bigl\lbrace x_{1:n} :\ \Big|-\frac1n \log_2 P(x_{1:n}) - H\Big| \lt  \delta\Bigr\rbrace .
 $$
 
 <p align="right">(37.2.9)</p>
@@ -831,18 +831,18 @@ $$
 
 **Proposition (AEP).** *Let $X_1, \ldots, X_n$ be independent draws from a
 distribution $P$ on a finite alphabet with binary entropy $H$, and let
-$\delta > 0$. Then: (i) $P(A_\delta) \to 1$ as $n \to \infty$; (ii) every
+$\delta \gt  0$. Then: (i) $P(A_\delta) \to 1$ as $n \to \infty$; (ii) every
 $x_{1:n} \in A_\delta$ satisfies
-$2^{-n(H+\delta)} < P(x_{1:n}) < 2^{-n(H-\delta)}$; and (iii)
+$2^{-n(H+\delta)} \lt  P(x_{1:n}) \lt  2^{-n(H-\delta)}$; and (iii)
 $|A_\delta| \leq 2^{n(H+\delta)}$, while
-$|A_\delta| \geq (1-\eta)\,2^{n(H-\delta)}$ whenever
+$|A_\delta| \geq (1-\eta)\\,2^{n(H-\delta)}$ whenever
 $P(A_\delta) \geq 1-\eta$.*
 
 **Proof.** Part (i) is immediate from [Eq. 37.2.8](#eq_mdl-aep), and part (ii)
 simply exponentiates the defining inequality of $A_\delta$. For part (iii),
 summing the bounds in (ii) over all members of $A_\delta$ yields
-$1 \geq P(A_\delta) > |A_\delta|\, 2^{-n(H+\delta)}$ and
-$1 - \eta \leq P(A_\delta) < |A_\delta|\, 2^{-n(H-\delta)}$, from which
+$1 \geq P(A_\delta) \gt  |A_\delta|\\, 2^{-n(H+\delta)}$ and
+$1 - \eta \leq P(A_\delta) \lt  |A_\delta|\\, 2^{-n(H-\delta)}$, from which
 both size bounds follow directly. $\blacksquare$
 
 On the exponential scale, then, almost all probability mass concentrates on
@@ -857,17 +857,17 @@ $A_\delta$ a fixed-length index of $\lceil n(H+\delta) \rceil$ bits and
 declare failure on any atypical message. The number of bits spent per
 source symbol is called the *rate* of the code; here the rate is
 $H + \delta$ (up to rounding), and the failure probability
-$P(A_\delta^c) \to 0$. Since $\delta > 0$ can be made arbitrarily small,
+$P(A_\delta^c) \to 0$. Since $\delta \gt  0$ can be made arbitrarily small,
 every rate above $H$ is achievable. (Prepending a single flag bit and
 falling back to an uncompressed copy for atypical messages makes the code
 strictly lossless at the same asymptotic rate.) Conversely, any
-fixed-length code of rate $R < H$ has only $2^{nR}$ codewords, so it can
+fixed-length code of rate $R \lt  H$ has only $2^{nR}$ codewords, so it can
 represent a set $B$ of at most $2^{nR}$ messages. Choosing
-$\delta < H - R$, we find
+$\delta \lt  H - R$, we find
 
 $$
 P(B) \leq P(B \cap A_\delta) + P(A_\delta^c)
-< 2^{nR}\, 2^{-n(H-\delta)} + P(A_\delta^c) \to 0.
+\lt  2^{nR}\\, 2^{-n(H-\delta)} + P(A_\delta^c) \to 0.
 $$
 
 Thus every fixed-length code operating at a rate below $H$ fails with
@@ -948,15 +948,15 @@ unit.
 #### Perplexity as a Branching Factor <a id="subsec_mdl-perplexity" name="subsec_mdl-perplexity"></a>
 
 Given a text of $n$ tokens and a model assigning next-token probabilities
-$q(\cdot \mid x_{<i})$, the average log-loss per token in nats and its
+$q(\cdot \mid x_{\lt i})$, the average log-loss per token in nats and its
 exponential, the *perplexity* (Jelinek et al., 1977), are
 defined as
 
 $$
-\textrm{CE} = -\frac{1}{n}\sum_{i=1}^n \log q(x_i \mid x_{<i}),
+\textrm{CE} = -\frac{1}{n}\sum_{i=1}^n \log q(x_i \mid x_{\lt i}),
 \qquad
 \textrm{PPL} = \exp(\textrm{CE})
-= \Big(\prod_{i=1}^n q(x_i \mid x_{<i})\Big)^{-1/n}.
+= \Big(\prod_{i=1}^n q(x_i \mid x_{\lt i})\Big)^{-1/n}.
 $$
 
 <p align="right">(37.2.10)</p>
@@ -1009,14 +1009,14 @@ $$
 
 <a id="eq_mdl-ppl-floor" name="eq_mdl-ppl-floor"></a>
 
-**Proof.** Fix any prefix $x_{<i}$. The model's expected next-token loss
-given $x_{<i}$ is the cross-entropy between the true conditional
-distribution $p(\cdot \mid x_{<i})$ and $q(\cdot \mid x_{<i})$, which by
+**Proof.** Fix any prefix $x_{\lt i}$. The model's expected next-token loss
+given $x_{\lt i}$ is the cross-entropy between the true conditional
+distribution $p(\cdot \mid x_{\lt i})$ and $q(\cdot \mid x_{\lt i})$, which by
 Gibbs' inequality is at least the conditional entropy of the source.
 Averaging over prefixes gives
-$\mathbb{E}[-\log q(X_i \mid X_{<i})] \geq \mathbb{E}[-\log p(X_i \mid
-X_{<i})]$. Because the log-probability of a sequence decomposes as
-$\log p(x_{1:n}) = \sum_i \log p(x_i \mid x_{<i})$, summing over $i$ and
+$\mathbb{E}[-\log q(X_i \mid X_{\lt i})] \geq \mathbb{E}[-\log p(X_i \mid
+X_{\lt i})]$. Because the log-probability of a sequence decomposes as
+$\log p(x_{1:n}) = \sum_i \log p(x_i \mid x_{\lt i})$, summing over $i$ and
 dividing by $n$ yields
 $\mathbb{E}[\textrm{CE}] \geq \tfrac{\ln 2}{n} H(X_1, \ldots, X_n) \geq
 H_{\textrm{rate}} \ln 2$, where the second inequality follows from the
@@ -1039,7 +1039,7 @@ perplexity of a single short text can easily dip below the floor. Consider
 again our source that emits `a` with probability $0.9$, whose floor is
 $2^H = 1.38$. Even under the true model, a ten-symbol string scores below
 $1.38$ whenever it contains no `b` at all, which occurs with probability
-$0.9^{10} = 35\%$. Even for a long text from this source, the perplexity
+$0.9^{10} = 35\\%$. Even for a long text from this source, the perplexity
 still falls below $2^H$ nearly half the time, though by a margin that
 vanishes as length grows. More
 generally, for an ergodic source scored by the true model, the perplexity
@@ -1059,7 +1059,7 @@ $n_{\textrm{tok}}$ tokens has total code length
 $n_{\textrm{tok}} \log_2 \textrm{PPL}$ bits, giving
 
 $$
-\textrm{bpc} = \frac{n_{\textrm{tok}}}{n_{\textrm{char}}}\, \log_2 \textrm{PPL},
+\textrm{bpc} = \frac{n_{\textrm{tok}}}{n_{\textrm{char}}}\\, \log_2 \textrm{PPL},
 $$
 
 <p align="right">(37.2.12)</p>
@@ -1072,7 +1072,7 @@ identical to the bits per byte used in the main text.
 
 Every quantity in this section, from code length to perplexity, relies on
 one crucial requirement: both encoder and decoder must be able to evaluate
-the model's probability $q(x_i \mid x_{<i})$ for each symbol. When two
+the model's probability $q(x_i \mid x_{\lt i})$ for each symbol. When two
 distributions are accessible only through samples, as when comparing a
 generative model's outputs against real data, no such code exists.
 [Section 37.3](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-divergences-distances) and
@@ -1105,7 +1105,7 @@ only after converting back to bits per character or bits per byte.
 
 1. <a id="ex_mdl-coding-compression-mcmillan" name="ex_mdl-coding-compression-mcmillan"></a>**McMillan's theorem.** A code is uniquely decodable if every
    concatenation of codewords parses in only one way.
-    1. Show that the code $\{0, 01, 011\}$ is uniquely decodable but not
+    1. Show that the code $\\{0, 01, 011\\}$ is uniquely decodable but not
        prefix-free, and check that it satisfies the Kraft inequality.
     1. Prove that every uniquely decodable code satisfies the Kraft
        inequality [Eq. 37.2.1](#eq_mdl-kraft). Hint: expand
@@ -1124,7 +1124,7 @@ only after converting back to bits per character or bits per byte.
        the codeword lengths and the expected length of each code, next to
        the Shannon code and $H_2$.
     1. Prove that Huffman's code has the smallest expected length of all
-       prefix codes. First show that in an optimal code $p_i > p_j$ implies
+       prefix codes. First show that in an optimal code $p_i \gt  p_j$ implies
        $\ell_i \leq \ell_j$, and that the two longest codewords have the
        same length and can be taken to be siblings in the tree. Then show
        that merging the two least probable symbols $i, j$ reduces the
@@ -1141,7 +1141,7 @@ only after converting back to bits per character or bits per byte.
     1. Consider the linear guessing code with lengths
        $1, 2, \ldots, k-1, k-1$. Sort the probabilities,
        $p_1 \geq \cdots \geq p_k$, and show that Huffman's algorithm can
-       return these lengths whenever $p_i \geq \sum_{j > i} p_j$ for every
+       return these lengths whenever $p_i \geq \sum_{j \gt  i} p_j$ for every
        $i$, so that linear guessing is then an optimal prefix code. The
        source $(0.4, 0.3, 0.2, 0.1)$ violates the condition. Is linear
        guessing optimal for it?
@@ -1152,7 +1152,7 @@ only after converting back to bits per character or bits per byte.
    which is `a` with probability $0.9$ and `b` otherwise.
     1. Run the floating-point narrowing on this message with the model
        $q(\texttt{a}) = 0.9$. After how many symbols does `hi - lo` first
-       differ from the product of the probabilities by more than $0.1\%$,
+       differ from the product of the probabilities by more than $0.1\\%$,
        and after how many does it become zero? Relate both answers to the
        $53$-bit significand of a double-precision number.
     1. Repeat the narrowing with exact rationals (`fractions.Fraction`).
@@ -1162,7 +1162,7 @@ only after converting back to bits per character or bits per byte.
        $n H_2(0.9, 0.1)$.
     1. Encode the same message with the mismatched model
        $q(\texttt{a}) = 0.7$. Compare the increase in code length with
-       $n D_{\textrm{KL}}^{(2)}(P \| Q)$. Why do the two numbers differ for
+       $n D_{\textrm{KL}}^{(2)}(P \\| Q)$. Why do the two numbers differ for
        a single message?
 
 1. <a id="ex_mdl-information-theory-adaptive-compression" name="ex_mdl-information-theory-adaptive-compression"></a>[extended] **Adaptive context-model compression.** ●● The text's
@@ -1196,7 +1196,7 @@ only after converting back to bits per character or bits per byte.
    decoder knows $n$ and $\Delta$.
     1. Use the decomposition [Eq. 37.2.2](#eq_mdl-ce2-decomp) to show that
        $L(\mathcal{D} \mid \mathcal{M}_1) = n H_2(\hat\theta, 1 - \hat\theta)
-       + n D_{\textrm{KL}}^{(2)}(\hat\theta \,\|\, \theta_q)$, where the KL
+       + n D_{\textrm{KL}}^{(2)}(\hat\theta \\,\\|\\, \theta_q)$, where the KL
        divergence is that of the Bernoulli distributions with these
        parameters. In nats, this KL divergence is
        $(\theta_q - \hat\theta)^2 / \big(2\hat\theta(1 - \hat\theta)\big)$
@@ -1219,8 +1219,8 @@ only after converting back to bits per character or bits per byte.
        $\mathcal{M}_1$ to win, and how many standard deviations $\sqrt{n}/2$
        of $j$ under the fair coin is that?
 
-1. <a id="ex_mdl-coding-compression-markov-entropy-rate" name="ex_mdl-coding-compression-markov-entropy-rate"></a>**Entropy rate of a two-state chain.** A chain on $\{\texttt{a},
-   \texttt{b}\}$ moves from `a` to `b` with probability $0.1$ and from `b`
+1. <a id="ex_mdl-coding-compression-markov-entropy-rate" name="ex_mdl-coding-compression-markov-entropy-rate"></a>**Entropy rate of a two-state chain.** A chain on $\\{\texttt{a},
+   \texttt{b}\\}$ moves from `a` to `b` with probability $0.1$ and from `b`
    to `a` with probability $0.3$, and it starts from its stationary
    distribution.
     1. Find the stationary distribution and $H(X_1)$ in bits.
@@ -1253,7 +1253,7 @@ only after converting back to bits per character or bits per byte.
     1. Let $A$ be the typical set and let $B$ be any set of strings with
        $P(B) \geq 1 - \eta$. Show that
        $P(A \cap B) \geq 1 - \eta - P(A^c)$, and conclude that
-       $|B| \geq \big(1 - \eta - P(A^c)\big)\, 2^{n(H - \delta)}$.
+       $|B| \geq \big(1 - \eta - P(A^c)\big)\\, 2^{n(H - \delta)}$.
     1. The smallest set with probability at least $0.9$ collects strings in
        order of decreasing probability. Group the strings by their number
        $j$ of ones, as the code does, and compute $\tfrac{1}{n}\log_2$ of

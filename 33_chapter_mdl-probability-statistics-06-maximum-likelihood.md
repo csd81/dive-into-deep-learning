@@ -122,7 +122,7 @@ $$
 
 The MLE of a coin's bias is simply the observed frequency of heads, just as
 intuition demands. Look closely at the derivative, however: encoding each flip
-as $x\in\{0,1\}$ (with $x=1$ for heads and $x=0$ for tails), the derivative is
+as $x\in\\{0,1\\}$ (with $x=1$ for heads and $x=0$ for tails), the derivative is
 a sum of one term per flip, $x/\theta-(1-x)/(1-\theta)$. Each term is the
 gradient of a single observation's log-probability, and it will take center
 stage when we measure the accuracy of $\hat\theta$.
@@ -169,7 +169,7 @@ Taking the logarithm turns that product into a sum that stays comfortably in
 range:
 
 $$
-\log\!\big((1/2)^{10^9}\big) = 10^9 \cdot \log(1/2) \approx -6.93\times10^{8}.
+\log\\!\big((1/2)^{10^9}\big) = 10^9 \cdot \log(1/2) \approx -6.93\times10^{8}.
 $$
 
 Maximizing the likelihood is therefore equivalent to maximizing the
@@ -219,8 +219,8 @@ this book average over examples rather than summing them.
 Taking the logarithm also gives the gradient a clean additive form,
 
 $$
-\nabla_{\boldsymbol{\theta}}\, \ell(\boldsymbol{\theta})
-  = -\sum_{i=1}^n \frac{\nabla_{\boldsymbol{\theta}}\, p(x_i\mid\boldsymbol{\theta})}{p(x_i\mid\boldsymbol{\theta})},
+\nabla_{\boldsymbol{\theta}}\\, \ell(\boldsymbol{\theta})
+  = -\sum_{i=1}^n \frac{\nabla_{\boldsymbol{\theta}}\\, p(x_i\mid\boldsymbol{\theta})}{p(x_i\mid\boldsymbol{\theta})},
 $$
 
 with one independent term per example, whereas applying the product rule
@@ -257,11 +257,11 @@ general,
 
 $$
 \begin{aligned}
-\frac{1}{n}\,\ell(\boldsymbol{\theta})
+\frac{1}{n}\\,\ell(\boldsymbol{\theta})
   &= -\frac{1}{n}\sum_{i=1}^n \log p_{\boldsymbol{\theta}}(x_i)
-  = -\sum_{x} \frac{n_x}{n}\,\log p_{\boldsymbol{\theta}}(x) \\
-  &= -\sum_{x} \hat p_{\textrm{data}}(x)\,\log p_{\boldsymbol{\theta}}(x)
-  = \textrm{CE}\!\left(\hat p_{\textrm{data}},\, p_{\boldsymbol{\theta}}\right).
+  = -\sum_{x} \frac{n_x}{n}\\,\log p_{\boldsymbol{\theta}}(x) \\
+  &= -\sum_{x} \hat p_{\textrm{data}}(x)\\,\log p_{\boldsymbol{\theta}}(x)
+  = \textrm{CE}\\!\left(\hat p_{\textrm{data}},\\, p_{\boldsymbol{\theta}}\right).
 \end{aligned}
 $$
 
@@ -276,7 +276,7 @@ the data and a piece controlled by the model. Recall from
 [Maximum Entropy](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-max-entropy-derivation) that the entropy of a distribution
 $p$ on a finite set is $H(p) = -\sum_x p(x)\log p(x)$, its average surprise.
 The Kullback--Leibler (KL) divergence
-$D_{\textrm{KL}}(p\,\|\,q) = \sum_x p(x)\log\frac{p(x)}{q(x)}$ measures the
+$D_{\textrm{KL}}(p\\,\\|\\,q) = \sum_x p(x)\log\frac{p(x)}{q(x)}$ measures the
 average extra surprise of using $q$ when $p$ holds
 ([Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory) develops both in full). Throughout, we
 use natural logarithms, so all three quantities are measured in *nats*. Adding
@@ -285,7 +285,7 @@ and subtracting $\sum_x p(x)\log p(x)$ gives
 $$
 \textrm{CE}(p, q) = -\sum_x p(x)\log q(x)
   = -\sum_x p(x)\log p(x) + \sum_x p(x)\log\frac{p(x)}{q(x)}
-  = H(p) + D_{\textrm{KL}}(p\,\|\,q).
+  = H(p) + D_{\textrm{KL}}(p\\,\\|\\,q).
 $$
 
 Notice that the entropy depends on $p$ alone; only the KL divergence depends
@@ -361,7 +361,7 @@ four digits of precision or four hundred shifts that constant without moving
 the minimizer, so we drop it and minimize
 $-\sum_i \log p(x_i\mid\boldsymbol{\theta})$, just as in the discrete case.
 Keep in mind that a density value is not itself a probability: only the
-product $\epsilon\, p(x_i\mid\boldsymbol{\theta})$ approximates a probability,
+product $\epsilon\\, p(x_i\mid\boldsymbol{\theta})$ approximates a probability,
 so $p$ carries the inverse units of $x$ and can exceed $1$.
 
 The population form of the cross-entropy identity carries over directly to
@@ -372,8 +372,8 @@ $p_\star$ is
 $$
 \begin{aligned}
 \mathbb{E}_{x\sim p_\star}\big[-\log p(x\mid\boldsymbol{\theta})\big]
-  &= h(p_\star) + D_{\textrm{KL}}(p_\star\,\|\,p_{\boldsymbol{\theta}}), \\
-h(p_\star) &= -\int p_\star(x)\log p_\star(x)\,dx,
+  &= h(p_\star) + D_{\textrm{KL}}(p_\star\\,\\|\\,p_{\boldsymbol{\theta}}), \\
+h(p_\star) &= -\int p_\star(x)\log p_\star(x)\\,dx,
 \end{aligned}
 $$
 
@@ -394,11 +394,11 @@ being linear. Suppose each target equals the model's prediction plus Gaussian
 noise of *fixed* variance, $y_i \sim \mathcal{N}(\hat y_i, \sigma^2)$ with
 $\hat y_i = f_{\boldsymbol{\theta}}(\mathbf{x}_i)$. Summing the negative
 logarithm of the Gaussian density
-$(2\pi\sigma^2)^{-1/2}\exp\!\big(-(y-\hat y)^2/(2\sigma^2)\big)$ over $n$
+$(2\pi\sigma^2)^{-1/2}\exp\\!\big(-(y-\hat y)^2/(2\sigma^2)\big)$ over $n$
 independent examples gives
 
 $$
--\log \prod_{i=1}^n \mathcal{N}(y_i;\,\hat y_i,\,\sigma^2)
+-\log \prod_{i=1}^n \mathcal{N}(y_i;\\,\hat y_i,\\,\sigma^2)
   = \frac{1}{2\sigma^2}\sum_{i=1}^n (y_i-\hat y_i)^2 + \frac{n}{2}\log(2\pi\sigma^2).
 $$
 
@@ -419,7 +419,7 @@ $\boldsymbol{\theta}$.
 | Noise model $p(y\mid\mathbf x)$ | Negative log-likelihood $-\log p(y\mid\mathbf x)$ | Deep-learning loss |
 |----|----|----|
 | Gaussian, fixed variance $\sigma^2$ | $\tfrac{1}{2\sigma^2}(y-\hat y)^2 + \textrm{const}$ | mean squared error (MSE) |
-| Bernoulli | $-\,y\log\hat p - (1-y)\log(1-\hat p)$ | binary cross-entropy (BCE) |
+| Bernoulli | $-\\,y\log\hat p - (1-y)\log(1-\hat p)$ | binary cross-entropy (BCE) |
 | Categorical (one-hot $y$) | $-\sum_k y_k \log \hat p_k$ | softmax cross-entropy |
 | Laplace, fixed scale $s$ | $\tfrac{1}{s}\lvert y-\hat y\rvert + \textrm{const}$ | mean absolute error (MAE) |
 
@@ -431,7 +431,7 @@ constant (Exercise [Losses that are not likelihoods](#ex_mdl-maximum-likelihood-
 
 The choice of noise model matters the moment an outlier enters the data.
 Suppose we fit a single constant $c$ to five sensor readings
-$\{1,2,3,4,100\}$, where the last reading comes from a faulty sensor. Under
+$\\{1,2,3,4,100\\}$, where the last reading comes from a faulty sensor. Under
 Gaussian noise we minimize $\tfrac12\sum_i(y_i-c)^2$, whose derivative
 $-\sum_i(y_i-c)$ vanishes at the sample mean, $c=22$. Under Laplace noise we
 minimize $\sum_i\lvert y_i-c\rvert$, a sum of V-shaped curves whose slope at
@@ -471,20 +471,20 @@ first-order optimality condition that locates the MLE.
 
 A remarkable property of the score is that, at the true parameter, its
 expected value is zero. To see why, differentiate the normalization condition
-$\int p(x\mid\boldsymbol{\theta})\,dx = 1$ under the integral sign:
+$\int p(x\mid\boldsymbol{\theta})\\,dx = 1$ under the integral sign:
 
 $$
 \begin{aligned}
 \mathbf 0
-  &= \nabla_{\boldsymbol{\theta}} \int p(x\mid\boldsymbol{\theta})\,dx
-  = \int \nabla_{\boldsymbol{\theta}}\, p(x\mid\boldsymbol{\theta})\,dx \\
-  &= \int s(x;\boldsymbol{\theta})\, p(x\mid\boldsymbol{\theta})\,dx
-  = \mathbb{E}_{\boldsymbol{\theta}}\!\big[\,s(x;\boldsymbol{\theta})\,\big],
+  &= \nabla_{\boldsymbol{\theta}} \int p(x\mid\boldsymbol{\theta})\\,dx
+  = \int \nabla_{\boldsymbol{\theta}}\\, p(x\mid\boldsymbol{\theta})\\,dx \\
+  &= \int s(x;\boldsymbol{\theta})\\, p(x\mid\boldsymbol{\theta})\\,dx
+  = \mathbb{E}_{\boldsymbol{\theta}}\\!\big[\\,s(x;\boldsymbol{\theta})\\,\big],
 \end{aligned}
 $$
 
 where the third equality uses the log-derivative identity
-$\nabla_{\boldsymbol{\theta}}\, p = p\,\nabla_{\boldsymbol{\theta}} \log p = p\,s$.
+$\nabla_{\boldsymbol{\theta}}\\, p = p\\,\nabla_{\boldsymbol{\theta}} \log p = p\\,s$.
 In words, averaged over data drawn from the model, the gradient of the
 log-likelihood vanishes at the parameter that generated the data. Because the
 score has mean zero, its covariance matrix equals its second moment. That
@@ -492,9 +492,9 @@ covariance is the **Fisher information** (Fisher, 1925),
 
 $$
 \begin{aligned}
-I(\boldsymbol{\theta}) &= \textrm{Var}_{\boldsymbol{\theta}}\!\big[\,s(x;\boldsymbol{\theta})\,\big]
-  = \mathbb{E}_{\boldsymbol{\theta}}\!\big[\,s(x;\boldsymbol{\theta})\,s(x;\boldsymbol{\theta})^\top\,\big] \\
-  &= -\,\mathbb{E}_{\boldsymbol{\theta}}\!\big[\nabla^2_{\boldsymbol{\theta}} \log p(x\mid\boldsymbol{\theta})\big].
+I(\boldsymbol{\theta}) &= \textrm{Var}_{\boldsymbol{\theta}}\\!\big[\\,s(x;\boldsymbol{\theta})\\,\big]
+  = \mathbb{E}_{\boldsymbol{\theta}}\\!\big[\\,s(x;\boldsymbol{\theta})\\,s(x;\boldsymbol{\theta})^\top\\,\big] \\
+  &= -\\,\mathbb{E}_{\boldsymbol{\theta}}\\!\big[\nabla^2_{\boldsymbol{\theta}} \log p(x\mid\boldsymbol{\theta})\big].
 \end{aligned}
 $$
 
@@ -512,18 +512,18 @@ two terms,
 $$
 \begin{aligned}
 \mathbf 0
-  &= \nabla_{\boldsymbol{\theta}} \int s(x;\boldsymbol{\theta})\,p(x\mid\boldsymbol{\theta})\,dx \\
-  &= \int \nabla^2_{\boldsymbol{\theta}} \log p(x\mid\boldsymbol{\theta})\; p(x\mid\boldsymbol{\theta})\,dx
-  + \int s(x;\boldsymbol{\theta})\,\big(\nabla_{\boldsymbol{\theta}}\, p(x\mid\boldsymbol{\theta})\big)^\top dx.
+  &= \nabla_{\boldsymbol{\theta}} \int s(x;\boldsymbol{\theta})\\,p(x\mid\boldsymbol{\theta})\\,dx \\
+  &= \int \nabla^2_{\boldsymbol{\theta}} \log p(x\mid\boldsymbol{\theta})\\; p(x\mid\boldsymbol{\theta})\\,dx
+  + \int s(x;\boldsymbol{\theta})\\,\big(\nabla_{\boldsymbol{\theta}}\\, p(x\mid\boldsymbol{\theta})\big)^\top dx.
 \end{aligned}
 $$
 
-Substituting $\nabla_{\boldsymbol{\theta}}\, p = p\,s$ in the second integral
-turns it into $\mathbb{E}_{\boldsymbol{\theta}}[\,s\,s^\top]$, leaving
+Substituting $\nabla_{\boldsymbol{\theta}}\\, p = p\\,s$ in the second integral
+turns it into $\mathbb{E}_{\boldsymbol{\theta}}[\\,s\\,s^\top]$, leaving
 
 $$
-\mathbb{E}_{\boldsymbol{\theta}}\!\big[\nabla^2_{\boldsymbol{\theta}} \log p(x\mid\boldsymbol{\theta})\big]
-  + \mathbb{E}_{\boldsymbol{\theta}}\!\big[\,s\,s^\top\,\big] = \mathbf 0,
+\mathbb{E}_{\boldsymbol{\theta}}\\!\big[\nabla^2_{\boldsymbol{\theta}} \log p(x\mid\boldsymbol{\theta})\big]
+  + \mathbb{E}_{\boldsymbol{\theta}}\\!\big[\\,s\\,s^\top\\,\big] = \mathbf 0,
 $$
 
 which rearranges directly to the last equality of [Eq. 36.6.5](#eq_mdl-fisher).
@@ -537,7 +537,7 @@ results that follow rest on a short list of *regularity conditions*, which we
 collect once here:
 
 - the density is twice continuously differentiable in $\boldsymbol{\theta}$;
-- its support, the set of $x$ with $p(x\mid\boldsymbol{\theta})>0$, does not
+- its support, the set of $x$ with $p(x\mid\boldsymbol{\theta})\gt 0$, does not
   depend on $\boldsymbol{\theta}$;
 - differentiation and integration may be interchanged (the tool of
   [Section 34.7](31_chapter_mdl-calculus-04-integral-calculus.md#sec_mdl-expectation-gradients)), which justifies the second
@@ -552,17 +552,17 @@ when the Fisher information is singular or when the support moves with the
 parameter.
 
 Let us compute $I(\theta)$ on three models of increasing richness. First, for
-the coin, a single flip $x\in\{0,1\}$ has log-likelihood
+the coin, a single flip $x\in\\{0,1\\}$ has log-likelihood
 $\log p(x\mid\theta) = x\log\theta + (1-x)\log(1-\theta)$, so its score and
 second derivative are
 
 $$
 s(x;\theta) = \frac{x}{\theta} - \frac{1-x}{1-\theta},
 \qquad
-\frac{d}{d\theta}\, s(x;\theta) = -\frac{x}{\theta^2} - \frac{1-x}{(1-\theta)^2}.
+\frac{d}{d\theta}\\, s(x;\theta) = -\frac{x}{\theta^2} - \frac{1-x}{(1-\theta)^2}.
 $$
 
-Taking $-\mathbb{E}[\,\cdot\,]$ with $\mathbb{E}[x]=\theta$ gives the per-flip
+Taking $-\mathbb{E}[\\,\cdot\\,]$ with $\mathbb{E}[x]=\theta$ gives the per-flip
 Fisher information and its inverse divided by $n$,
 
 $$
@@ -586,7 +586,7 @@ with respect to $\mu$ is $1/\sigma^2$, while its second derivative with
 respect to $\sigma$ is $-1/\sigma^2+3(x-\mu)^2/\sigma^4$, which has
 expectation $2/\sigma^2$. The mixed derivative $2(x-\mu)/\sigma^3$ has
 expectation zero, so the off-diagonal entries vanish and
-$I(\mu,\sigma)=\mathrm{diag}(1/\sigma^2,\,2/\sigma^2)$. The NLL curves
+$I(\mu,\sigma)=\mathrm{diag}(1/\sigma^2,\\,2/\sigma^2)$. The NLL curves
 twice as sharply in $\sigma$ as in $\mu$, meaning the data pin down the scale
 more tightly than the mean. [Figure: Negative log-likelihood of a Gaussian's parameters $(\mu,\sigma)$ for…](#fig_mdl-prob-mle-fisher) shows this bowl
 for $30$ draws.
@@ -667,11 +667,11 @@ $$
   = \sqrt{\frac{(9/13)(4/13)}{13}} = 0.128.
 $$
 
-Thus $\hat\theta = 0.69 \pm 0.13$. The approximate $95\%$ confidence interval
-$\hat\theta\pm1.96\,\widehat{\textrm{se}}=[0.44,\,0.94]$ comfortably contains
+Thus $\hat\theta = 0.69 \pm 0.13$. The approximate $95\\%$ confidence interval
+$\hat\theta\pm1.96\\,\widehat{\textrm{se}}=[0.44,\\,0.94]$ comfortably contains
 $1/2$, so thirteen flips cannot distinguish this coin from a fair one. Pinning
-$\theta$ down to $\pm0.05$ at $95\%$ confidence would require roughly
-$1.96^2\,\hat\theta(1-\hat\theta)/0.05^2 = 1.96^2\cdot 0.213/0.05^2\approx 330$
+$\theta$ down to $\pm0.05$ at $95\\%$ confidence would require roughly
+$1.96^2\\,\hat\theta(1-\hat\theta)/0.05^2 = 1.96^2\cdot 0.213/0.05^2\approx 330$
 flips.
 
 Crucially, the exact same number comes straight out of the loss itself. The
@@ -716,7 +716,7 @@ converges to the population NLL,
 $$
 \mathbb{E}_{\boldsymbol{\theta}^\star}\big[-\log p(x\mid\boldsymbol{\theta})\big]
   = H(p_{\boldsymbol{\theta}^\star})
-  + D_{\textrm{KL}}\big(p_{\boldsymbol{\theta}^\star}\,\|\,p_{\boldsymbol{\theta}}\big),
+  + D_{\textrm{KL}}\big(p_{\boldsymbol{\theta}^\star}\\,\\|\\,p_{\boldsymbol{\theta}}\big),
 $$
 
 with differential entropy $h$ replacing $H$ for continuous densities
@@ -755,14 +755,14 @@ $S_n(\theta)=\sum_i s(x_i;\theta)$ for the total score.
 $S_n(\hat\theta)$ to first order around $\theta^\star$ gives
 
 $$
-0 = S_n(\hat\theta) \approx S_n(\theta^\star) + S_n'(\theta^\star)\,(\hat\theta-\theta^\star).
+0 = S_n(\hat\theta) \approx S_n(\theta^\star) + S_n'(\theta^\star)\\,(\hat\theta-\theta^\star).
 $$
 
 **II.** Solving for the estimation error and multiplying by $\sqrt n$ writes
 it as a ratio of two averages,
 
 $$
-\sqrt n\,(\hat\theta-\theta^\star) \approx
+\sqrt n\\,(\hat\theta-\theta^\star) \approx
 \frac{S_n(\theta^\star)/\sqrt n}{-S_n'(\theta^\star)/n}.
 $$
 
@@ -786,12 +786,12 @@ which is the role of the integrable curvature bound in the proposition below.
 **Proposition (asymptotic normality).** *Under the regularity conditions, the
 conditions for consistency above, and a bound
 $\lVert\nabla^2_{\boldsymbol{\theta}}\log p(x\mid\boldsymbol{\theta})\rVert\le M(x)$
-with $\mathbb{E}_{\boldsymbol{\theta}^\star}[M(x)]<\infty$ for all
+with $\mathbb{E}_{\boldsymbol{\theta}^\star}[M(x)]\lt \infty$ for all
 $\boldsymbol{\theta}$ near $\boldsymbol{\theta}^\star$,*
 
 $$
-\sqrt{n}\,\big(\hat{\boldsymbol{\theta}} - \boldsymbol{\theta}^\star\big)
-  \;\xrightarrow{d}\; \mathcal{N}\!\big(\mathbf{0},\; I(\boldsymbol{\theta}^\star)^{-1}\big)
+\sqrt{n}\\,\big(\hat{\boldsymbol{\theta}} - \boldsymbol{\theta}^\star\big)
+  \\;\xrightarrow{d}\\; \mathcal{N}\\!\big(\mathbf{0},\\; I(\boldsymbol{\theta}^\star)^{-1}\big)
 $$
 
 <p align="right">(36.6.7)</p>
@@ -817,7 +817,7 @@ we solve it numerically with **Fisher scoring**, which is Newton's method with
 the expected curvature $nI=n/2$ substituted for the observed curvature:
 
 $$
-\theta \leftarrow \theta + \frac{S_n(\theta)}{nI} = \theta + \frac{2}{n}\,S_n(\theta).
+\theta \leftarrow \theta + \frac{S_n(\theta)}{nI} = \theta + \frac{2}{n}\\,S_n(\theta).
 $$
 
 Replacing the observed curvature by $nI$ is more than a convenience: the
@@ -827,7 +827,7 @@ step to head uphill. We initialize each run at the sample median, which is
 already close to the solution, and fit $4{,}000$ data sets of $n=100$
 observations at $\theta^\star=0$ using ten scoring steps each. If the
 asymptotic approximation is already accurate at $n=100$, the histogram of
-$\sqrt n\,\hat\theta$ should match $\mathcal N(0, 1/I)=\mathcal N(0,2)$.
+$\sqrt n\\,\hat\theta$ should match $\mathcal N(0, 1/I)=\mathcal N(0,2)$.
 
 <a id="mdl-maximum-likelihood-estimator-theory-why-maximum-likelihood-works" name="mdl-maximum-likelihood-estimator-theory-why-maximum-likelihood-works"></a>
 
@@ -848,7 +848,7 @@ print(f'standard deviation of sqrt(n) * theta_hat: {z.std():.2f}')
 ```
 
 The histogram tracks the predicted curve in center, width, and height. Across
-runs, the standard deviation of $\sqrt n\,\hat\theta$ lands between roughly
+runs, the standard deviation of $\sqrt n\\,\hat\theta$ lands between roughly
 $1.40$ and $1.47$, close to the asymptotic limit $\sqrt2\approx 1.41$; at
 $n=100$ the variance still sits a few percent above its limiting value.
 
@@ -865,7 +865,7 @@ unbiased estimator $\tilde\theta$ of a scalar parameter from $n$ i.i.d.
 observations satisfies*
 
 $$
-\textrm{Var}\big(\tilde\theta\big) \;\ge\; \frac{1}{n\,I(\theta)}
+\textrm{Var}\big(\tilde\theta\big) \\;\ge\\; \frac{1}{n\\,I(\theta)}
 $$
 
 <p align="right">(36.6.8)</p>
@@ -880,18 +880,18 @@ estimator with the score.
 **Proof.** Let $S_n=\partial_\theta\log P(X\mid\theta)$ be the score of the
 entire data set, a sum of $n$ independent per-example scores; it has mean zero
 and variance $nI(\theta)$. Unbiasedness states that
-$\int\tilde\theta(X)\,P(X\mid\theta)\,dX=\theta$. Differentiating both sides
-under the integral sign and substituting $\partial_\theta P = P\,S_n$ yields
+$\int\tilde\theta(X)\\,P(X\mid\theta)\\,dX=\theta$. Differentiating both sides
+under the integral sign and substituting $\partial_\theta P = P\\,S_n$ yields
 
 $$
-1 = \int \tilde\theta(X)\,S_n\,P(X\mid\theta)\,dX
-  = \mathbb{E}\big[\tilde\theta\,S_n\big]
-  = \textrm{Cov}\big(\tilde\theta,\,S_n\big),
+1 = \int \tilde\theta(X)\\,S_n\\,P(X\mid\theta)\\,dX
+  = \mathbb{E}\big[\tilde\theta\\,S_n\big]
+  = \textrm{Cov}\big(\tilde\theta,\\,S_n\big),
 $$
 
 where the last equality uses $\mathbb{E}[S_n]=0$. Applying the
 Cauchy--Schwarz inequality for covariances gives
-$1\le\textrm{Var}(\tilde\theta)\textrm{Var}(S_n)=\textrm{Var}(\tilde\theta)\,nI(\theta)$.
+$1\le\textrm{Var}(\tilde\theta)\textrm{Var}(S_n)=\textrm{Var}(\tilde\theta)\\,nI(\theta)$.
 $\blacksquare$
 
 Unbiasedness enters through the "$1$" on the left-hand side, while fixed
@@ -929,7 +929,7 @@ print(f'n Var(MLE) = {n * theta.var():.2f}, '
 
 The MLE lands between roughly $1.9$ and $2.2$, right near the floor of $2$,
 while the median sits near $2.5$; the MLE achieves the same error bar with
-about $20\%$ fewer observations. The sample mean, meanwhile, exhibits an
+about $20\\%$ fewer observations. The sample mean, meanwhile, exhibits an
 enormous variance that fluctuates wildly from run to run: the average of $n$
 independent Cauchy variables is still Cauchy, so averaging never helps at all.
 
@@ -1001,9 +1001,9 @@ parameters given the observed data:
 
 $$
 p(\boldsymbol{\theta}\mid X)
-  = \frac{P(X\mid\boldsymbol{\theta})\,p(\boldsymbol{\theta})}{P(X)},
+  = \frac{P(X\mid\boldsymbol{\theta})\\,p(\boldsymbol{\theta})}{P(X)},
 \qquad
-P(X) = \int P(X\mid\boldsymbol{\theta})\,p(\boldsymbol{\theta})\,d\boldsymbol{\theta}.
+P(X) = \int P(X\mid\boldsymbol{\theta})\\,p(\boldsymbol{\theta})\\,d\boldsymbol{\theta}.
 $$
 
 <p align="right">(36.6.9)</p>
@@ -1021,10 +1021,10 @@ gives
 $$
 \begin{aligned}
 \hat{\boldsymbol{\theta}}_{\textrm{MAP}}
-  &= \mathop{\mathrm{argmax}}_{\boldsymbol{\theta}}\, P(X\mid\boldsymbol{\theta})\,p(\boldsymbol{\theta}) \\
-  &= \mathop{\mathrm{argmin}}_{\boldsymbol{\theta}}\,
+  &= \mathop{\mathrm{argmax}}_{\boldsymbol{\theta}}\\, P(X\mid\boldsymbol{\theta})\\,p(\boldsymbol{\theta}) \\
+  &= \mathop{\mathrm{argmin}}_{\boldsymbol{\theta}}\\,
     \Big[\underbrace{-\textstyle\sum_i \log p(x_i\mid\boldsymbol{\theta})}_{\textrm{data fit (NLL)}}
-       \;\underbrace{-\log p(\boldsymbol{\theta})}_{\textrm{penalty}}\Big].
+       \\;\underbrace{-\log p(\boldsymbol{\theta})}_{\textrm{penalty}}\Big].
 \end{aligned}
 $$
 
@@ -1050,14 +1050,14 @@ for linear regression; here we state it in the notation of this section for any 
 with Gaussian target noise. Assume each parameter is a priori small and
 independent, $\theta_j \sim \mathcal{N}(0,\tau^2)$, where $\tau$ reflects the
 typical magnitude we expect. The prior density is proportional to
-$\exp\!\big(-\lVert\boldsymbol{\theta}\rVert_2^2/(2\tau^2)\big)$, so its
+$\exp\\!\big(-\lVert\boldsymbol{\theta}\rVert_2^2/(2\tau^2)\big)$, so its
 negative logarithm equals $\lVert\boldsymbol{\theta}\rVert_2^2/(2\tau^2)$ up
 to a constant. Combining this with the Gaussian NLL [Eq. 36.6.4](#eq_mdl-gaussian-nll),
 the MAP objective [Eq. 36.6.10](#eq_mdl-map) becomes
 
 $$
 \hat{\boldsymbol{\theta}}_{\textrm{MAP}}
-  = \mathop{\mathrm{argmin}}_{\boldsymbol{\theta}}\;
+  = \mathop{\mathrm{argmin}}_{\boldsymbol{\theta}}\\;
     \frac{1}{2\sigma^2}\sum_{i}(y_i-\hat y_i)^2
       + \frac{1}{2\tau^2}\lVert\boldsymbol{\theta}\rVert_2^2 .
 $$
@@ -1096,14 +1096,14 @@ fixed. In either limit, MAP converges back to the MLE.
 #### Beta Prior and Pseudo-Counts <a id="subsec_mdl-beta-map" name="subsec_mdl-beta-map"></a>
 
 For the coin, the parameter $\theta$ lives on $[0,1]$, making the Beta family
-the natural prior. A $\mathrm{Beta}(a,b)$ prior with $a,b>0$ has density
+the natural prior. A $\mathrm{Beta}(a,b)$ prior with $a,b\gt 0$ has density
 proportional to $\theta^{a-1}(1-\theta)^{b-1}$. Multiplying by the coin
 likelihood [Eq. 36.6.2](#eq_mdl-coin-like) simply adds the observed counts to the
 exponents, so the posterior remains in the Beta family, the conjugate update
 of [Section 36.4](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#sec_mdl-exponential-family):
 
 $$
-p(\theta\mid X) \;\propto\; \theta^{\,n_H + a - 1}\,(1-\theta)^{\,n_T + b - 1}.
+p(\theta\mid X) \\;\propto\\; \theta^{\\,n_H + a - 1}\\,(1-\theta)^{\\,n_T + b - 1}.
 $$
 
 This posterior has the exact functional form of a coin likelihood with
@@ -1112,7 +1112,7 @@ maximizing it is identical to finding the coin's MLE: "head exponent over total
 exponent":
 
 $$
-\hat\theta_{\textrm{MAP}} \;=\; \frac{n_H + a - 1}{n + a + b - 2},
+\hat\theta_{\textrm{MAP}} \\;=\\; \frac{n_H + a - 1}{n + a + b - 2},
 \qquad n = n_H + n_T.
 $$
 
@@ -1162,7 +1162,7 @@ An even deeper limitation is that MAP, just like the MLE, collapses our
 knowledge into a single parameter vector. The full posterior
 $p(\boldsymbol{\theta}\mid X)$ captures how uncertain the parameters remain
 after seeing the data. Making predictions by averaging over that uncertainty,
-$\int p(x\mid\boldsymbol{\theta})\,p(\boldsymbol{\theta}\mid X)\,d\boldsymbol{\theta}$,
+$\int p(x\mid\boldsymbol{\theta})\\,p(\boldsymbol{\theta}\mid X)\\,d\boldsymbol{\theta}$,
 accounts for parameter uncertainty, whereas plugging in the mode discards it.
 Because such integrals rarely have closed forms, approximating them is the
 focus of [Section 36.8](33_chapter_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayesian-computation).
@@ -1197,7 +1197,7 @@ the MAP estimate still reduces the posterior to a single point.
 
 1. <a id="ex_mdl-maximum-likelihood-cross-entropy-floor" name="ex_mdl-maximum-likelihood-cross-entropy-floor"></a>**The cross-entropy floor.** For discrete outcomes the average NLL
    equals
-   $H(\hat p_{\textrm{data}})+D_{\textrm{KL}}(\hat p_{\textrm{data}}\,\|\,p_{\boldsymbol{\theta}})$
+   $H(\hat p_{\textrm{data}})+D_{\textrm{KL}}(\hat p_{\textrm{data}}\\,\\|\\,p_{\boldsymbol{\theta}})$
    by [Cross-Entropy and the Entropy Floor](#subsec_mdl-nll-crossentropy), so it cannot fall below the
    empirical entropy.
     1. Evaluate this floor in nats for the coin sequence with $9$ heads and
@@ -1206,7 +1206,7 @@ the MAP estimate still reduces the posterior to a single point.
        distribution over labels separately for each distinct input. Show
        that its smallest achievable average NLL on a training set is the
        empirical conditional entropy
-       $\sum_{\mathbf x}\hat p_{\textrm{data}}(\mathbf x)\,H\big(\hat p_{\textrm{data}}(\cdot\mid\mathbf x)\big)$.
+       $\sum_{\mathbf x}\hat p_{\textrm{data}}(\mathbf x)\\,H\big(\hat p_{\textrm{data}}(\cdot\mid\mathbf x)\big)$.
        Evaluate it for a binary task in which each of $100$ distinct inputs
        occurs $10$ times and carries the wrong label in exactly one of its
        occurrences.
@@ -1225,7 +1225,7 @@ the MAP estimate still reduces the posterior to a single point.
        constant. Is the minimizer over $\boldsymbol{\theta}$ still the
        least-squares fit?
     1. A network outputs a mean $\hat y(\mathbf x)$ and a variance
-       $\hat\sigma^2(\mathbf x)>0$ for each input. Up to an additive
+       $\hat\sigma^2(\mathbf x)\gt 0$ for each input. Up to an additive
        constant, its NLL on the training set is
 
        $$\sum_{i=1}^n\Big[\frac{(y_i-\hat y(\mathbf x_i))^2}{2\hat\sigma^2(\mathbf x_i)}+\frac12\log\hat\sigma^2(\mathbf x_i)\Big].$$
@@ -1247,19 +1247,19 @@ the MAP estimate still reduces the posterior to a single point.
    $Z(o)$ does not depend on $o$, then $e^{-\phi(y,o)}/Z$ is a conditional
    distribution of $y$ given $o$ whose NLL is $\phi$ plus a constant, so
    minimizing $\phi$ is maximum likelihood.
-    1. For labels $y\in\{-1,+1\}$, show that the logistic loss
+    1. For labels $y\in\\{-1,+1\\}$, show that the logistic loss
        $\phi(y,o)=\log(1+e^{-yo})$ has $Z(o)=1$, and identify the
        probability that the model assigns to $y=+1$.
     1. Compute $Z(o)$ for the hinge loss $\phi(y,o)=\max(0,1-yo)$ of support
-       vector machines, separately for $|o|\le1$ and for $|o|>1$. Conclude
+       vector machines, separately for $|o|\le1$ and for $|o|\gt 1$. Conclude
        that the hinge loss is not the NLL, up to a constant, of any
        conditional distribution of $y$ given $o$. Which term must be added
        to the hinge loss to obtain the NLL of $e^{-\phi(y,o)}/Z(o)$, and how
        does that term behave as $|o|$ grows?
     1. For a real target $y$ and a prediction $\hat y$, take any loss of the
        residual, $\phi(y,\hat y)=\rho(y-\hat y)$ with
-       $\int e^{-\rho(r)}\,dr<\infty$, such as the Huber loss. Show that
-       $Z(\hat y)=\int e^{-\rho(y-\hat y)}\,dy$ does not depend on $\hat y$.
+       $\int e^{-\rho(r)}\\,dr\lt \infty$, such as the Huber loss. Show that
+       $Z(\hat y)=\int e^{-\rho(y-\hat y)}\\,dy$ does not depend on $\hat y$.
        Why is the condition of this problem automatic for such regression
        losses but restrictive for classification losses?
 
@@ -1297,7 +1297,7 @@ the MAP estimate still reduces the posterior to a single point.
    $\mathrm{Beta}(1,1)$ on $\theta$ and the sequence with $9$ heads and $4$
    tails.
     1. Use the change-of-variables formula for densities,
-       $p_\eta(\eta)=p_\theta(\theta)\,\lvert d\theta/d\eta\rvert$ of
+       $p_\eta(\eta)=p_\theta(\theta)\\,\lvert d\theta/d\eta\rvert$ of
        [Section 36.2](33_chapter_mdl-probability-statistics-02-joint-distributions-and-transformations.md#sec_mdl-joint-distributions) to find the prior density of $\eta$
        that this belief implies. Show that it is the logistic density
        $e^{-\eta}/(1+e^{-\eta})^2$, the distribution of $\log\frac{U}{1-U}$ for a
@@ -1318,19 +1318,19 @@ the MAP estimate still reduces the posterior to a single point.
        reparameterizations and unbiased for all of them.
 
 1. <a id="ex_mdl-maximum-likelihood-relu-symmetries" name="ex_mdl-maximum-likelihood-relu-symmetries"></a>**Symmetries of a ReLU network.** ● Consider the network
-   $f_{\boldsymbol{\theta}}(x)=\sum_{j=1}^h a_j\,\mathrm{ReLU}(w_jx)$ with a
+   $f_{\boldsymbol{\theta}}(x)=\sum_{j=1}^h a_j\\,\mathrm{ReLU}(w_jx)$ with a
    scalar input $x$ and parameters
    $\boldsymbol{\theta}=(a_1,w_1,\ldots,a_h,w_h)$, and the regression model
    $y\sim\mathcal N(f_{\boldsymbol{\theta}}(x),\sigma^2)$ with fixed
    $\sigma^2$. Identifiability is defined
    in [Accuracy of the Maximum Likelihood Estimate](#subsec_mdl-mle-estimator-theory).
-    1. Show that replacing $(a_j,w_j)$ by $(c\,a_j,\,w_j/c)$ for any $c>0$
+    1. Show that replacing $(a_j,w_j)$ by $(c\\,a_j,\\,w_j/c)$ for any $c\gt 0$
        leaves $f_{\boldsymbol{\theta}}$ unchanged. How many distinct
        parameter vectors with the same function does permuting the hidden
        units produce when no two units coincide?
     1. Show from [Eq. 36.6.5](#eq_mdl-fisher) that the Fisher information of this
        model is
-       $I(\boldsymbol{\theta})=\mathbb{E}_x\big[\nabla_{\boldsymbol{\theta}}f_{\boldsymbol{\theta}}(x)\,\nabla_{\boldsymbol{\theta}}f_{\boldsymbol{\theta}}(x)^\top\big]/\sigma^2$.
+       $I(\boldsymbol{\theta})=\mathbb{E}_x\big[\nabla_{\boldsymbol{\theta}}f_{\boldsymbol{\theta}}(x)\\,\nabla_{\boldsymbol{\theta}}f_{\boldsymbol{\theta}}(x)^\top\big]/\sigma^2$.
        Differentiate the rescaling of (a) with respect to $c$ at $c=1$ to
        find a nonzero vector $\mathbf v$ with
        $I(\boldsymbol{\theta})\mathbf v=\mathbf 0$. Which hypothesis behind
@@ -1345,13 +1345,13 @@ the MAP estimate still reduces the posterior to a single point.
        based on Hessian eigenvalues (Dinh et al., 2017)?
 
 1. <a id="ex_mdl-maximum-likelihood-moving-support" name="ex_mdl-maximum-likelihood-moving-support"></a>**A support that moves.** ● Let $x_1,\ldots,x_n$ be independent and
-   uniform on $[0,\theta]$ with unknown $\theta>0$. This model violates one
+   uniform on $[0,\theta]$ with unknown $\theta\gt 0$. This model violates one
    of the regularity conditions of [Accuracy of the Maximum Likelihood Estimate](#subsec_mdl-mle-estimator-theory).
     1. Write the likelihood as a function of $\theta$ and show that the MLE
        is $\hat\theta=\max_i x_i$. Why does setting a derivative to zero not
        find it?
     1. Show that
-       $P\big(n(\theta-\hat\theta)>t\big)=\big(1-\tfrac{t}{n\theta}\big)^n$
+       $P\big(n(\theta-\hat\theta)\gt t\big)=\big(1-\tfrac{t}{n\theta}\big)^n$
        for $0\le t\le n\theta$, and find the limit as $n\to\infty$. At which
        rate in $n$ does the error shrink, and is the limit Gaussian?
     1. On the support, the score is $s(x;\theta)=-1/\theta$. Compute
@@ -1361,7 +1361,7 @@ the MAP estimate still reduces the posterior to a single point.
        of [Section 34.7](31_chapter_mdl-calculus-04-integral-calculus.md#sec_mdl-expectation-gradients))?
     1. The unbiased estimator $\tfrac{n+1}{n}\hat\theta$ has variance
        $\theta^2/(n(n+2))$. Compare it with the value
-       $1/(n\,\mathbb{E}_\theta[s^2])$ that [Eq. 36.6.8](#eq_mdl-cramer-rao) would
+       $1/(n\\,\mathbb{E}_\theta[s^2])$ that [Eq. 36.6.8](#eq_mdl-cramer-rao) would
        give as a floor. Which step of the proof of the bound fails here?
 
 1. <a id="ex_mdl-maximum-likelihood-sandwich" name="ex_mdl-maximum-likelihood-sandwich"></a>[extended] **Misspecification and the sandwich.** ●● This problem carries
@@ -1373,7 +1373,7 @@ the MAP estimate still reduces the posterior to a single point.
    (White, 1982). Write
    $\mathbf A=-\mathbb{E}\big[\nabla^2_{\boldsymbol{\theta}}\log p(x\mid\boldsymbol{\theta}^\dagger)\big]$
    and
-   $\mathbf B=\mathbb{E}\big[s(x;\boldsymbol{\theta}^\dagger)\,s(x;\boldsymbol{\theta}^\dagger)^\top\big]$,
+   $\mathbf B=\mathbb{E}\big[s(x;\boldsymbol{\theta}^\dagger)\\,s(x;\boldsymbol{\theta}^\dagger)^\top\big]$,
    with expectations under the data-generating law.
     1. Expand the first-order condition
        $\sum_i s(x_i;\hat{\boldsymbol{\theta}})=\mathbf 0$ to first order
@@ -1381,7 +1381,7 @@ the MAP estimate still reduces the posterior to a single point.
        theorem to $\tfrac{1}{\sqrt n}\sum_i s(x_i;\boldsymbol{\theta}^\dagger)$
        to argue that
 
-       $$\sqrt n\,\big(\hat{\boldsymbol{\theta}}-\boldsymbol{\theta}^\dagger\big)\xrightarrow{d}\mathcal N\big(\mathbf 0,\ \mathbf A^{-1}\mathbf B\mathbf A^{-1}\big).$$
+       $$\sqrt n\\,\big(\hat{\boldsymbol{\theta}}-\boldsymbol{\theta}^\dagger\big)\xrightarrow{d}\mathcal N\big(\mathbf 0,\ \mathbf A^{-1}\mathbf B\mathbf A^{-1}\big).$$
 
        Why does $\mathbb{E}\big[s(x;\boldsymbol{\theta}^\dagger)\big]=\mathbf 0$
        hold although the model is wrong? Show that the covariance reduces to
@@ -1407,7 +1407,7 @@ the MAP estimate still reduces the posterior to a single point.
        Poisson count with that rate. Compare three standard errors of
        $\hat w_1$: from the inverse Fisher information, from the sandwich,
        and from the spread of $\hat w_1$ across data sets. Which fraction of
-       the nominal $95\%$ intervals of the first two covers $w_1=0.5$?
+       the nominal $95\\%$ intervals of the first two covers $w_1=0.5$?
        Repeat with $\alpha=10^6$.
     1. Exercise [Poisson regression](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#ex_mdl-distributions-poisson-regression)c of
        [Section 36.4](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#sec_mdl-exponential-family) shows that the Poisson fit still
@@ -1474,7 +1474,7 @@ with a latent variable $z$ specifies a joint distribution over the hidden and
 observed quantities,
 
 $$
-p(x, z\mid\boldsymbol{\theta}) = p(z\mid\boldsymbol{\theta})\, p(x \mid z, \boldsymbol{\theta}),
+p(x, z\mid\boldsymbol{\theta}) = p(z\mid\boldsymbol{\theta})\\, p(x \mid z, \boldsymbol{\theta}),
 $$
 
 of which we observe only $x$. To compute the likelihood of what we actually
@@ -1482,7 +1482,7 @@ saw, we must sum out all possible values of the hidden variable (or integrate
 them out when $z$ is continuous), giving the *marginal* likelihood:
 
 $$
-p(x\mid\boldsymbol{\theta}) = \sum_{z} p(z\mid\boldsymbol{\theta})\, p(x\mid z, \boldsymbol{\theta}).
+p(x\mid\boldsymbol{\theta}) = \sum_{z} p(z\mid\boldsymbol{\theta})\\, p(x\mid z, \boldsymbol{\theta}).
 $$
 
 <p align="right">(36.7.1)</p>
@@ -1493,14 +1493,14 @@ In words, the model's probability for $x$ adds up every way the model could
 have generated $x$, one term for each value of the hidden variable.
 
 The canonical example is the **Gaussian mixture model** (GMM). Here the latent
-variable $z \in \{1,\ldots,K\}$ selects component $k$ with mixing probability
+variable $z \in \\{1,\ldots,K\\}$ selects component $k$ with mixing probability
 $\pi_k$, and the observation is then drawn from that component's Gaussian,
 $x \mid z{=}k \sim \mathcal{N}(\mu_k, \sigma_k^2)$. Putting the $n$
 observations together, the negative log-likelihood (NLL) is
 
 $$
 \ell(\boldsymbol{\theta})
-  = -\sum_{i=1}^n \log\Big(\sum_{k=1}^K \pi_k\, \mathcal{N}(x_i;\, \mu_k, \sigma_k^2)\Big),
+  = -\sum_{i=1}^n \log\Big(\sum_{k=1}^K \pi_k\\, \mathcal{N}(x_i;\\, \mu_k, \sigma_k^2)\Big),
 \qquad \boldsymbol{\theta} = (\pi_k, \mu_k, \sigma_k)_{k=1}^K.
 $$
 
@@ -1529,11 +1529,11 @@ $$
 \frac{e^{-1.125}}{e^{-1.125}+e^{-0.125}} = \frac{1}{1+e} = 0.27.
 $$
 
-Rather than forcing a hard choice, Bayes' rule splits the point $27\%$ to
-$73\%$ between the two components. Move the observation far to the right, say
-to $x = 3$, and the posterior becomes $99.8\%$ certain it belongs to the right
+Rather than forcing a hard choice, Bayes' rule splits the point $27\\%$ to
+$73\\%$ between the two components. Move the observation far to the right, say
+to $x = 3$, and the posterior becomes $99.8\\%$ certain it belongs to the right
 component; place it at the midpoint $x = 0$, and the split is an even
-$50\%$--$50\%$. The soft guess is confident where the data are clear and
+$50\\%$--$50\\%$. The soft guess is confident where the data are clear and
 appropriately undecided where the components overlap
 ([Figure: Soft assignment as a ratio of density heights, for two equally…](#fig_mdl-prob-soft-resp)).
 
@@ -1554,16 +1554,16 @@ $\log \mathbb{E}[\cdot] \ge \mathbb{E}[\log(\cdot)]$
 
 $$
 \log p(x\mid\boldsymbol{\theta})
-  = \log \sum_z q(z)\, \frac{p(x,z\mid\boldsymbol{\theta})}{q(z)}
-  \;\ge\; \sum_z q(z) \log \frac{p(x,z\mid\boldsymbol{\theta})}{q(z)}
-  \;=:\; \mathcal{L}(q, \boldsymbol{\theta}).
+  = \log \sum_z q(z)\\, \frac{p(x,z\mid\boldsymbol{\theta})}{q(z)}
+  \\;\ge\\; \sum_z q(z) \log \frac{p(x,z\mid\boldsymbol{\theta})}{q(z)}
+  \\;=:\\; \mathcal{L}(q, \boldsymbol{\theta}).
 $$
 
 <p align="right">(36.7.2)</p>
 
 <a id="eq_mdl-elbo" name="eq_mdl-elbo"></a>
 
-Here the sums run over all $z$ with $q(z) > 0$. If $q$ happens to put zero
+Here the sums run over all $z$ with $q(z) \gt  0$. If $q$ happens to put zero
 probability on some $z$ where the joint distribution is positive, the first
 equality simply becomes $\ge$, so the bound still holds. Notice that the
 marginal $p(x\mid\boldsymbol{\theta})$ plays the same role for the latent
@@ -1594,7 +1594,7 @@ support of the posterior $p(z\mid x,\boldsymbol{\theta})$,*
 $$
 \log p(x\mid\boldsymbol{\theta})
   = \mathcal{L}(q,\boldsymbol{\theta})
-  + D_{\textrm{KL}}\big(q(z)\,\|\,p(z\mid x,\boldsymbol{\theta})\big).
+  + D_{\textrm{KL}}\big(q(z)\\,\\|\\,p(z\mid x,\boldsymbol{\theta})\big).
 $$
 
 <p align="right">(36.7.3)</p>
@@ -1610,8 +1610,8 @@ $p(z\mid x,\boldsymbol{\theta}) = p(x,z\mid\boldsymbol{\theta})/p(x\mid\boldsymb
 directly into the definition of the KL divergence:
 
 $$
-D_{\textrm{KL}}\big(q \,\|\, p(z\mid x,\boldsymbol{\theta})\big)
-  = \mathbb{E}_q\!\left[\log \frac{q(z)\, p(x\mid\boldsymbol{\theta})}{p(x,z\mid\boldsymbol{\theta})}\right]
+D_{\textrm{KL}}\big(q \\,\\|\\, p(z\mid x,\boldsymbol{\theta})\big)
+  = \mathbb{E}_q\\!\left[\log \frac{q(z)\\, p(x\mid\boldsymbol{\theta})}{p(x,z\mid\boldsymbol{\theta})}\right]
   = \log p(x\mid\boldsymbol{\theta}) - \mathcal{L}(q,\boldsymbol{\theta}),
 $$
 
@@ -1639,7 +1639,7 @@ illustrates how this lower bound behaves as $\boldsymbol{\theta}$ varies.
 The ELBO identity turns our difficult optimization problem into **coordinate
 ascent** on $\mathcal{L}(q, \boldsymbol{\theta})$: maximize with respect to
 one argument while holding the other fixed, swap roles, and repeat. Given a
-dataset $X = \{x_1,\ldots,x_n\}$ of independent observations, the bound
+dataset $X = \\{x_1,\ldots,x_n\\}$ of independent observations, the bound
 applies to each observation separately and sums across the dataset, with one
 guess $q_i$ per data point. The **expectation--maximization** (EM) algorithm
 alternates between these two coordinates (Dempster et al., 1977):
@@ -1672,9 +1672,9 @@ satisfies $\log P(X\mid\boldsymbol{\theta}^{(t+1)}) \ge \log P(X\mid\boldsymbol{
 
 $$
 \log P(X\mid\boldsymbol{\theta}^{(t+1)})
-  \;\ge\; \sum_i \mathcal{L}\big(q_i^{(t)}, \boldsymbol{\theta}^{(t+1)}\big)
-  \;\ge\; \sum_i \mathcal{L}\big(q_i^{(t)}, \boldsymbol{\theta}^{(t)}\big)
-  \;=\; \log P(X\mid\boldsymbol{\theta}^{(t)}).
+  \\;\ge\\; \sum_i \mathcal{L}\big(q_i^{(t)}, \boldsymbol{\theta}^{(t+1)}\big)
+  \\;\ge\\; \sum_i \mathcal{L}\big(q_i^{(t)}, \boldsymbol{\theta}^{(t)}\big)
+  \\;=\\; \log P(X\mid\boldsymbol{\theta}^{(t)}).
 $$
 
 The first inequality is the ELBO bound [Eq. 36.7.2](#eq_mdl-elbo) evaluated at the
@@ -1687,8 +1687,8 @@ computes the **responsibilities**, the posterior probabilities that point $i$
 was generated by component $k$, just as we did by hand for $x = 0.5$:
 
 $$
-r_{ik} = \frac{\pi_k\, \mathcal{N}(x_i;\, \mu_k, \sigma_k^2)}
-              {\sum_{j} \pi_j\, \mathcal{N}(x_i;\, \mu_j, \sigma_j^2)}.
+r_{ik} = \frac{\pi_k\\, \mathcal{N}(x_i;\\, \mu_k, \sigma_k^2)}
+              {\sum_{j} \pi_j\\, \mathcal{N}(x_i;\\, \mu_j, \sigma_j^2)}.
 $$
 
 The M-step then refits each component using responsibility-weighted counting
@@ -1697,8 +1697,8 @@ points assigned to component $k$, we obtain
 
 $$
 \pi_k = \frac{n_k}{n}, \qquad
-\mu_k = \frac{1}{n_k}\sum_{i} r_{ik}\, x_i, \qquad
-\sigma_k^2 = \frac{1}{n_k}\sum_{i} r_{ik}\,(x_i - \mu_k)^2.
+\mu_k = \frac{1}{n_k}\sum_{i} r_{ik}\\, x_i, \qquad
+\sigma_k^2 = \frac{1}{n_k}\sum_{i} r_{ik}\\,(x_i - \mu_k)^2.
 $$
 
 <p align="right">(36.7.4)</p>
@@ -1856,7 +1856,7 @@ an exact posterior to keep its monotonicity guarantee.
 
 1. <a id="ex_mdl-maximum-likelihood-em-missing-information" name="ex_mdl-maximum-likelihood-em-missing-information"></a>[code] **EM speed and missing information.** ● Consider the mixture
    $p(x\mid\pi)=\pi f_0(x)+(1-\pi)f_1(x)$ with known components
-   $f_0=\mathcal N(\cdot\,;0,1)$ and $f_1=\mathcal N(\cdot\,;\Delta,1)$, in
+   $f_0=\mathcal N(\cdot\\,;0,1)$ and $f_1=\mathcal N(\cdot\\,;\Delta,1)$, in
    which only the mixing weight $\pi$ is unknown.
     1. Show that EM updates the weight by $\pi^{(t+1)}=M(\pi^{(t)})$ with
        $M(\pi)=\tfrac1n\sum_i r_i(\pi)$ and responsibilities
@@ -1876,7 +1876,7 @@ an exact posterior to keep its monotonicity guarantee.
        prove the general form of this result: the convergence rate of EM is
        governed by the fraction of information hidden by the latent variables.
     1. Draw $n=10{,}000$ points with $\pi=0.3$ for each
-       $\Delta\in\{0.5,1,2,4\}$, run EM from $\pi^{(0)}=0.5$, and compare the
+       $\Delta\in\\{0.5,1,2,4\\}$, run EM from $\pi^{(0)}=0.5$, and compare the
        measured ratio of successive errors against the prediction from (b).
        Taking $\hat\pi$ from a long run, how many iterations does each
        $\Delta$ need to bring the error below $10^{-6}$?
