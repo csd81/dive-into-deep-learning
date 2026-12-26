@@ -814,43 +814,291 @@ problems, and that the model's template was chosen for prefix stability.
 
 ## Training Agents with Reinforcement Learning <a id="sec_lm_agentic_rl" name="sec_lm_agentic_rl"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "10.4 Training Agents with Reinforcement Learning · T3 (T1 reduced)").
-Blueprint: docs/llm/blueprints/ch10_agents.md section 10.4.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+The episode of [Section 27.3](#sec_lm_agent_loops) interleaves the agent's own tokens with tool outputs it
+never produced; feed the whole transcript to the trainer of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) and it learns
+to predict, and then to invent, the observations. The opening cell runs the
+loop of [Section 27.1](#sec_lm_tool_calling) with `search_book` on 100 development questions, Qwen3-1.7B zero-shot, and
+prints exact match, mean searches and the fraction without a final answer next
+to the single-turn RAG baseline. How reward is given for a late failure that
+an early search caused is the open question. In a multi-turn episode only the
+agent's tokens are actions, the environment's tokens are transitions, and the
+loss mask is what makes the policy gradient correct.
 
-**Idea:** In a multi-turn episode only the agent's tokens are actions, the environment's tokens are transitions, and the loss mask is what makes the policy gradient correct.
-**Opening:** The 10.3 agent's episode interleaves its own tokens with tool outputs it never produced; feed the whole transcript to 8.4's trainer and it learns to predict, and then to invent, the observations. The concrete example is the opening cell: 10.1's loop with `search_book` on 100 development questions, Qwen3-1.7B zero-shot, with exact match, mean searches and the fraction without a final answer, next to the single-turn RAG baseline. The open question: how is reward given for a late failure that an early search caused?
-**Teaches:**
-- The episode as an MDP with tool outputs as transitions: the trajectory probability factorizes into policy terms and environment terms, the environment terms do not depend on theta, so the gradient sums the score only over agent tokens; an unmasked loss adds a term that is nonzero whenever the reward correlates with the observation, and a baseline that depends on the observation is biased.
-- Trajectory-level against turn-level rewards (reward-to-go with a history-dependent baseline; earlier rewards drop out of later turns); clipping and group advantages applied at masked positions only; the three aggregations (token mean, sequence mean, constant divisor) and what each rewards.
-- Environments as code: a search environment over the book corpus with append-only prompts (token-in, token-out, special-token parsing off so a retrieved passage cannot forge a turn boundary), throughput as the bottleneck (environment idle fraction, search latency against a sandboxed `pytest`), and asynchronous rollouts with a staleness cap in one paragraph (8.5 owns the systems).
-- Search and software agents as the shipped forms (Search-R1, SWE-RL), task and environment synthesis at scale (the question-synthesis recipe here; Kimi K2's agentic data synthesis as the pointer), and reward hacking in agentic settings (editing the test, listing several answers for a lenient verifier).
-**Derivation:** The multi-turn policy gradient with its mask (`eq_lm_arl_mt_gradient`): the gradient of the expected reward is the expectation of (R minus b) times the sum over agent tokens of the score function, with no observation term; the masked clipped loss divides by the count of masked tokens. Smallest case: a two-turn toy with a softmax over three queries, a stochastic observation in {0, 1} with fixed environment probabilities, a softmax answer conditioned on the observation, and reward 1 when the answer matches f(query, observation), with a block of parameters that gives the model its own distribution over observations; enumerating all (query, observation, answer) triples, the masked estimator's expectation equals the exact gradient to 1e-12 and the unmasked estimator differs by a printed nonzero norm. On a two-layer random Qwen3 configuration in fp32, the masked-loss gradient on the concatenated three-turn trajectory equals the sum of per-turn gradients from separate forward passes within 1e-5 relative, and adding environment positions to the mask changes it by more than 1e-3.
-**Notebook:**
-1. Question: does GRPO with outcome rewards and masked environment tokens beat prompting with the same tool and single-turn RAG with the same retriever, and does it learn to search more than once on two-hop questions?
-2. Model and data: Qwen3-1.7B at T3 (Qwen3-0.6B at T1), non-thinking; the environment `d2l.SearchEnv(retriever, item, max_turns=4, k=3, obs_tokens=200)` over 2.4's retriever; `lm-book-search-qa` (at least 3,000 train, 300 dev, 300 test after filtering; 60% one-hop chunks and 40% two-hop pairs linked by `numref` or a shared heading; questions and short answers written by Qwen3-8B verbatim from the gold chunks; filters for verbatim answers, closed-book solvability, retrievability in the top 10 and near-duplicates; a 100-item manual audit with its error rate; split by source section); 2.5's `d2l.book_qa(split='test')` as the test set.
-3. Training at T3: 64 prompts per step with K 8 (512 trajectories), at most 256 new tokens per turn, temperature 1.0, AdamW at 1e-6 constant with a 10-step warm-up, gradient clip 1.0, epsilon 0.2, beta 0 (0.001 as an exercise), token-mean aggregation, one update per rollout batch, as many steps as fit the 2-hour cap (about 100), dev evaluation every 10 steps (greedy, 300 questions), FSDP2 trainer beside a vLLM replica; dynamic sampling (8.4) if more than half the groups are degenerate. Final test for four conditions: closed-book, prompted agent, single-turn RAG, RL agent.
-4. Checks: the tabular and transformer cells above; the mask sums to the sampled-token count with observation positions at 0; `d2l.masked_pg_loss` reduces to the plain GRPO token loss with an all-ones mask and to minus A times the sum of log-probabilities at large clip; `d2l.group_advantages` is zero-mean within groups and zero for degenerate groups; a passage containing a literal `<|im_end|>` yields no special-token id; determinism at temperature 0; the retokenization check (fraction of rollouts whose decode-then-encode ids differ from the sampled ids; trainer against engine log-probability gap per token).
-5. Claim that survives noise: the RL agent beats prompting beyond the paired interval over test questions (cluster by source section) and by more than the three-seed T1 spread in relative terms; a single T3 run is otherwise reported as one run. Logged: reward, dev exact match, mean searches, fraction without a final answer, length, clip fraction, KL to the initial policy, mean log-probability of observation tokens (the drift monitor the derivation predicts).
-6. Reused pieces: `d2l.turn_samples`, `d2l.parse_tool_calls`, `d2l.ToolRegistry`, `d2l.search_book` (10.1), `d2l.Sandbox` (10.3), `d2l.group_advantages`, `d2l.sample_responses` (8.4), `d2l.sync_weights` (8.5), `d2l.fsdp_wrap` (6.2), `d2l.BookRetriever`, `d2l.book_qa`, `d2l.gold_chunk_ids` (2.4, 2.5), `d2l.pass_at_k`, `d2l.paired_bootstrap`.
-7. T1 reduction (`--tier t1`): Qwen3-0.6B, 16 prompts by K 8, `max_turns` 3, 120 observation tokens, 40 steps, vLLM colocated at a low memory fraction or batched HF generation; three seeds give the envelope; two offline probes with committed logs: the mask ablation (mask against all-ones, three seeds; reward, dev exact match, observation log-probability) and verifier hacking (`em_reward` against `sloppy_reward`, two seeds; strict exact match, response length, fraction listing three or more candidate answers).
-**Figures:** `fig_lm_multiturn_mask` (the token timeline of one episode: agent and environment spans with the mask strip); `fig_lm_arl_comparison` (test exact match for the four conditions with intervals; mean searches and prompt tokens) (plot); `fig_lm_arl_mask` (reward and observation log-probability against step, masked against unmasked) (plot). Tables `tab_lm_arl_notation`, `tab_lm_arl_rewards`, `tab_lm_arl_qa_filters`, `tab_lm_arl_conditions`.
-**Restate / forward:** `sec_rl_sequences` (`eq_seq_factorization`; the exercise on tool outputs in the trajectory, treated in full here); `subsec_rl_sequences_hacking` (lenient verifiers invite listing); `tab_rl_notation` (owner `sec_mdp`), extended by the turn symbols; `eq_traj_prob` and the score-function identity from `sec_policygradient`; `sec_baselines` (the zero-mean lemma, group baselines); `eq_ppo_clip`; `subsec_il_dagger` (on-policy data repairs the state shift). Forward: none.
-**Exercises:** 7. Derive: turn-level rewards as the trajectory reward plus shaping, and which earlier rewards drop out; the biased observation-dependent baseline; the fraction of tokens that carry loss in a transcript of 120 prompt, 30 agent, 150 observation, 20 agent, 150 observation, 40 agent tokens (90 of 390, 23%). Measure: environment throughput (search against the sandboxed test run); the three aggregations at T1 with three seeds; a retrieval-hit bonus of 0.1. Check: a deterministic calculator still needs the mask. Open: a software agent trained on `repair30` with a hidden-test reward, or a learned verifier in place of exact match.
-**Writer notes:**
-- The two silent breakages: re-rendering the history changes Qwen3's earlier tokens, so trajectories are concatenated from sampled ids (token-in, token-out; the observation format is fixed text with special-token parsing off); and trainer against engine log-probabilities differ, so decide which is "old" and measure the gap (a truncated importance correction from 8.5 only if the gap is large). A truncated or malformed episode gets reward 0 and stays in the batch; dropping it rewards giving up.
-- Sequence-mean aggregation rewards shorter responses and under-penalizes long failures; it shows up as the number of searches. A strict outcome reward on a weak model gives mostly zero-advantage groups; check the degenerate fraction before blaming the optimizer. Single-run reward curves are not evidence; the T1 envelope is.
-- The Chapter 8 trainer is single-turn (`d2l.grpo_train` has no external mask); the T3 run may use verl or AReaL with the section's `d2l.masked_pg_loss` as the oracle (1e-4 in fp32, to be confirmed), and the T1 run uses the section's loss directly. The editor aligns the two blueprints.
-- Floor risk at 0.6B (base exact match near zero): cold-start SFT on a few hundred execution-verified trajectories (teacher Qwen3-8B, rejection-sampled by exact match), a shaped reward for the first 10 steps, or Qwen3-1.7B at T1 with fewer steps. Question synthesis: if the audit error rate exceeds about 10%, tighten the verbatim filter or add a second-model answer check.
-- Memory: the 1.7B policy's state is 27.5 GB, sharded by FSDP2 to 3.44 GB per GPU on 8 trainer GPUs beside a TP 1 vLLM replica (3.44 GB plus cache); at T1 the 0.6B policy needs about 6 GB with fp32 moments, and vLLM colocation may not fit in 15 GiB (batched HF generation and a smaller K, or sequential rollout then training with weights offloaded). A100 only: bf16, no FP8, no FlashAttention-3. The 1.7B checkpoint (3.4 GB) goes to the model hub, not `DATA_HUB` (open).
-- Library additions: `d2l.Turn`, `d2l.Trajectory(prompt_ids, token_ids, loss_mask, old_logprobs, reward, group_id, meta)`, `d2l.assemble_trajectory`, `d2l.masked_pg_loss(logp, old_logp, adv, loss_mask, clip_eps=0.2, agg='token_mean') -> (loss, stats)`, `d2l.group_advantages_by_id`, `d2l.SearchEnv` with `.reset()` and `.step(model_text)`, `d2l.search_rollout(gen_fn, tokenizer, envs, max_new_tokens=256)`, `d2l.em_reward`, `d2l.f1_reward`, `d2l.sloppy_reward` (distinct from 8.7's `sloppy_math`), `d2l.load_book_search_qa(split)`. Artifacts `lm-book-search-qa`, `lm-search-agent-logs` (T3 metrics, 200 sampled rollouts with ids, masks and rewards, test trajectories for the four conditions, the T1 checkpoint and three-seed logs). Qwen3.5-0.8B is the prefix-stable alternative behind a flag. Detail: blueprint ch10 §10.4.
-**Sources:**
-- Papers: [Search-R1](https://arxiv.org/abs/2503.09516) (retrieved-token masking and outcome reward; the gains it reports over RAG baselines are the scale reference, not a prediction); [SWE-RL](https://arxiv.org/abs/2502.18449) (rule-based rewards on mined pull requests); [Kimi K2](https://arxiv.org/abs/2507.20534) (agentic data synthesis at scale); [ReTool](https://arxiv.org/abs/2504.11536) (RL with a code interpreter); [ToolRL](https://arxiv.org/abs/2504.13958) (reward design for tool use); [RAGEN](https://arxiv.org/abs/2504.20073) (multi-turn RL instabilities); [Agent Lightning](https://arxiv.org/abs/2508.03680) (decoupling agents from training; the interface idea behind `Trajectory`); [SWE-smith](https://arxiv.org/abs/2504.21798) (environment synthesis for software agents).
-- Code and documentation: [verl](https://github.com/verl-project/verl) and [AReaL](https://github.com/inclusionAI/AReaL) (multi-turn RL at T3; check their multi-turn documentation at authoring); [Search-R1](https://github.com/PeterGriffinJin/Search-R1); [RAGEN](https://github.com/RAGEN-AI/RAGEN); [SkyRL](https://github.com/NovaSky-AI/SkyRL).
-- Courses, tutorials and blogs: [Berkeley Advanced LLM Agents (Spring 2025)](https://rdi.berkeley.edu/adv-llm-agents/sp25) (agentic RL lectures); [Princeton COS 484, Spring 2026](https://princeton-nlp.github.io/cos484) (language agents; guest lecture on software-engineering agents); [RLHF Book](https://rlhfbook.com/).
--->
+### The Episode as an MDP with Masked Observations <a id="arl-mask" name="arl-mask"></a>
+
+A trajectory of $M$ turns is the sequence of the prompt, the agent turns $y^{(m)}$
+and the environment observations $o^{(m)}$ up to the final answer. The notation
+extends `tab_rl_notation` with the turn symbols:
+
+| symbol | meaning |
+|---|---|
+| $M$ | number of turns in the episode |
+| $h\_m$ | history through turn $m$: prompt, earlier turns and observations |
+| $y^{(m)}$ | agent turn: a tool call or the final answer |
+| $o^{(m)}$ | environment observation returned after turn $m$ |
+| $P\_{\text{env}}$ | environment transition distribution, independent of $\theta$ |
+| $\kappa\_t$ | loss mask: 1 at agent-generated tokens, 0 at prompt and observation tokens |
+
+The trajectory probability factorizes into policy terms and environment terms
+([Eq. 15.8.1](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#eq_seq_factorization) and [Eq. 14.7.3](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#eq_traj_prob)):
+
+$$P\_\theta(\tau) = \prod\_{t:\kappa\_t=1} \pi\_\theta(a\_t \mid h\_t)\\; \prod\_{t:\kappa\_t=0,\ t\gt\text{prompt}} P\_{\text{env}}(a\_t \mid h\_t),$$
+
+because the environment draws the observations from $P\_{\text{env}}$ while the policy draws
+the agent tokens. Differentiating, the environment factors do not depend on
+$\theta$, so the score sums only over agent tokens and the multi-turn policy
+gradient is
+
+$$\nabla\_\theta J(\theta) = \mathbb{E}\_{\tau\sim P\_\theta}\left[(R(\tau) - b)\sum\_{t=1}^{T} \kappa\_t\\, \nabla\_\theta \log\pi\_\theta(a\_t \mid h\_t)\right],$$
+
+with no observation term. The score-function identity and the cancellation of
+the transition kernel are those of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient), and the zero-mean lemma and group
+baselines are those of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines); this section applies them with the mask.
+
+An unmasked loss treats observation tokens as actions, and its gradient adds
+$\sum\_{t:\kappa\_t=0} \nabla\_\theta\log\pi\_\theta(a\_t\mid h\_t)$. Its expectation is nonzero whenever the reward correlates with the
+observation, because the chosen observation is a function of the agent's
+earlier action; the policy then learns to predict, and with a slightly wrong
+model to invent, the tool output. A baseline that depends on the observation
+is correlated with the trajectory in the same way and biases the estimate, so
+a baseline must be independent of the sampled action at the token it
+multiplies; the prompt and past history qualify, a future observation does
+not. The clipped loss with the mask divides by the count of masked tokens:
+
+$$\mathcal{L}(\theta) = -\frac{1}{\sum\_t \kappa\_t}\sum\_t \kappa\_t \min\left(\rho\_t A, \mathrm{clip}(\rho\_t, 1-\epsilon, 1+\epsilon)A\right), \qquad \rho\_t = \frac{\pi\_\theta(a\_t\mid h\_t)}{\pi\_{\theta\_{\text{old}}}(a\_t\mid h\_t)},$$
+
+with the clip of [Eq. 15.2.9](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_ppo_clip). On-policy data repairs the state shift in the same way
+DAgger does ([Dataset Aggregation](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_dagger)), now with observations as the environment's actions.
+
+The derivation is checked on a two-turn toy: a softmax over three queries, a
+stochastic observation in $\\{0,1\\}$ with fixed environment probabilities, a softmax
+answer conditioned on the observation, reward 1 when the answer matches $f(\text{query}, \text{observation})$,
+and a block of parameters that gives the model its own distribution over
+observations. Enumerating all (query, observation, answer) triples, the masked
+estimator's expectation equals the exact gradient to $10^{-12}$ while the unmasked
+estimator differs by a printed nonzero norm. On a two-layer random Qwen3
+configuration in fp32, the masked-loss gradient on the concatenated three-turn
+trajectory equals the sum of the per-turn gradients from separate forward
+passes within $10^{-5}$ relative, and adding environment positions to the mask
+changes it by more than $10^{-3}$. The token timeline of one episode, with agent and
+environment spans and the mask strip, is the first figure.
+
+### Trajectory and Turn Rewards, and the Aggregations <a id="arl-rewards" name="arl-rewards"></a>
+
+A trajectory-level reward $R$ arrives at the end. A turn-level reward $r\_m$
+gives reward after turn $m$; by the causality of the score, earlier rewards
+drop out of later turns, so the turn-level objective is the trajectory reward
+plus a shaping term, and its policy gradient is the reward-to-go with a
+history-dependent baseline. Clipping and group advantages are applied at
+masked positions only: `d2l.group_advantages_by_id` gives the group weights and sets degenerate groups
+to zero. The three aggregation choices differ in what they reward:
+
+| choice | definition | what it rewards |
+|---|---|---|
+| trajectory reward | $R$ at the episode end | one scalar per episode |
+| turn-level reward | $r\_m$ after turn $m$ | reward-to-go, with earlier rewards dropping out of later turns |
+| token mean | divide by $\sum\_t \kappa\_t$ | every agent token has equal weight |
+| sequence mean | divide each trajectory by its agent-token count, then average | each response has equal weight; shorter responses are rewarded and long failures under-penalized |
+| constant divisor | divide by a fixed $L\_{\max}$ | response length enters linearly, no batch rescaling |
+
+Sequence-mean aggregation shows up as the number of searches: it rewards
+shorter responses and under-penalizes long failures, while token-mean weights
+every agent token equally. A strict outcome reward on a weak model gives
+mostly zero-advantage groups, so the degenerate fraction is checked before
+blaming the optimizer; single-run reward curves are not evidence, and the T1
+envelope is.
+
+A lenient verifier invites the reward hacking of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking). In an agent there are
+two more forms besides listing several candidate answers in one response:
+editing the tests or the grader, and letting a search rely on a passage that
+happens to contain the answer without using the retrieved evidence. The exact
+match reward `d2l.em_reward` and the deliberately loose `d2l.sloppy_reward` (distinct from the `sloppy_math` checker
+of [Section 25.7](24_chapter_lm-08-rl.md#sec_lm_safety)) are compared in the verifier-hacking probe; editing tests is caught by
+the grader of [Section 27.3](#sec_lm_agent_loops), and an episode that edits `tests/` cannot score.
+
+### Environments as Code and Throughput <a id="arl-env" name="arl-env"></a>
+
+The search environment is code over the book corpus of [Section 19.4](24_chapter_lm-02-encoders.md#sec_lm_retrieval): `d2l.SearchEnv(retriever, item, max_turns=4, k=3, obs_tokens=200)` with `.reset()` and
+`.step(model_text)`. Prompts are append-only and token-in, token-out: the observation is fixed
+text appended to the sampled ids, with special-token parsing off, so a
+retrieved passage containing a literal `<|im_end|>` yields no special-token id.
+Re-rendering the history would change Qwen3's earlier tokens (the template is
+not prefix-stable, [Section 27.1](#sec_lm_tool_calling)), so the trajectory is concatenated from the sampled
+ids; Qwen3.5-0.8B is the prefix-stable alternative behind a flag. A truncated
+or malformed episode gets reward 0 and stays in the batch, because dropping it
+would reward giving up. The trainer and the engine also disagree on
+log-probabilities: the notebook decides which is "old" and measures the
+per-token gap, using the truncated importance correction of [Section 25.5](24_chapter_lm-08-rl.md#sec_lm_rl_systems) only if the
+gap is large.
+
+Throughput is the bottleneck, not the gradient. The notebook records the
+environment idle fraction, search latency against a sandboxed `pytest` run, and the
+number of rollouts per second; a test-running environment spends most of its
+time outside the model, which is why asynchronous rollouts with a staleness
+cap appear here in one paragraph and [Section 25.5](24_chapter_lm-08-rl.md#sec_lm_rl_systems) owns their systems. The search
+latency and the test time are part of every episode's wall clock beside the
+model time.
+
+### Search and Software Agents at Scale <a id="arl-forms" name="arl-forms"></a>
+
+The shipped forms are search and software agents. Search-R1 applies
+retrieved-token masking and an outcome reward to a search loop; the gains it
+reports over RAG baselines are a scale reference, not a prediction for the
+book's model. SWE-RL uses rule-based rewards on mined pull requests, and
+SWE-smith supplies the environment synthesis for software tasks. ReTool runs
+RL with a code interpreter, ToolRL studies reward design for tool use, RAGEN
+reports multi-turn RL instabilities, and Agent Lightning decouples the agent
+from the trainer, the interface behind the `Trajectory` record of this section.
+
+Task and environment synthesis is the other half. The recipe here writes
+questions and short answers with Qwen3-8B from the gold chunks, filters them,
+audits a sample by hand and splits by source section; Kimi K2's agentic data
+synthesis is the pointer for the same operation at frontier scale. The
+questions are written from one-hop chunks (60%) and two-hop pairs (40%) linked
+by a `numref` or a shared heading, and the filters remove verbatim answers,
+closed-book-solvable items, items whose gold chunk is not retrievable in the
+top 10 and near-duplicates.
+
+### What the Notebook Measures <a id="arl-notebook" name="arl-notebook"></a>
+
+The notebook asks whether GRPO with outcome rewards and masked environment
+tokens beats prompting with the same tool and single-turn RAG with the same
+retriever, and whether it learns to search more than once on two-hop
+questions.
+
+The model is Qwen3-1.7B at T3 (Qwen3-0.6B at T1), non-thinking. The
+environment is `d2l.SearchEnv` over the retriever of [Section 19.4](24_chapter_lm-02-encoders.md#sec_lm_retrieval). The training set `lm-book-search-qa` has at
+least 3,000 train, 300 development and 300 test questions after filtering: 60%
+one-hop chunks and 40% two-hop pairs linked by `numref` or a shared heading, with
+questions and short answers written by Qwen3-8B verbatim from the gold chunks;
+`tab_lm_arl_qa_filters` reports the filters and counts, a 100-item manual audit gives an error
+rate, and the split is by source section. `d2l.book_qa(split='test')` of [Section 19.5](24_chapter_lm-02-encoders.md#sec_lm_rag) is the test set.
+
+Training at T3 uses 64 prompts per step with $K = 8$ (512 trajectories), at most
+256 new tokens per turn, temperature 1.0, AdamW at $10^{-6}$ constant with a 10-step
+warm-up, gradient clip 1.0, $\epsilon = 0.2$, $\beta = 0$ (0.001 as an exercise), token-mean
+aggregation and one update per rollout batch, for as many steps as fit the
+2-hour cap (about 100); development evaluation runs every 10 steps (greedy,
+300 questions), and the FSDP2 trainer sits beside a vLLM replica. Dynamic
+sampling ([Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)) runs if more than half the groups are degenerate. The final
+test has four conditions (`tab_lm_arl_conditions`): closed-book, prompted agent, single-turn RAG,
+and RL agent.
+
+The checks are: the tabular and transformer cells above; the mask sums to the
+sampled-token count with observation positions at 0; `d2l.masked_pg_loss` reduces to the plain
+GRPO token loss with an all-ones mask and to minus $A$ times the sum of
+log-probabilities at large clip; `d2l.group_advantages` is zero-mean within groups and zero for
+degenerate groups; a passage containing a literal `<|im_end|>` yields no special-token
+id; decoding at temperature 0 is deterministic; and the retokenization check
+reports the fraction of rollouts whose decode-then-encode ids differ from the
+sampled ids, with the trainer-against-engine log-probability gap per token.
+
+The claim that survives the noise is: the RL agent beats prompting beyond the
+paired interval over test questions, clustered by source section, and by more
+than the three-seed T1 spread in relative terms; a single T3 run is otherwise
+reported as one run. Logged are reward, development exact match, mean
+searches, the fraction without a final answer, length, clip fraction, KL to
+the initial policy, and the mean log-probability of observation tokens, the
+drift monitor the derivation predicts.
+
+The reused pieces are `d2l.turn_samples`, `d2l.parse_tool_calls`, `d2l.ToolRegistry` and `d2l.search_book` ([Section 27.1](#sec_lm_tool_calling)), `d2l.Sandbox` ([Section 27.3](#sec_lm_agent_loops)), `d2l.group_advantages` and `d2l.sample_responses`
+([Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)), `d2l.sync_weights` ([Section 25.5](24_chapter_lm-08-rl.md#sec_lm_rl_systems)), `d2l.fsdp_wrap` ([Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp)), `d2l.BookRetriever`, `d2l.book_qa` and `d2l.gold_chunk_ids` ([Section 19.4](24_chapter_lm-02-encoders.md#sec_lm_retrieval) and [Section 19.5](24_chapter_lm-02-encoders.md#sec_lm_rag)), `d2l.pass_at_k` and
+`d2l.paired_bootstrap` ([Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites)).
+
+The T1 reduction (`--tier t1`) uses Qwen3-0.6B, 16 prompts by $K = 8$, `max_turns` 3, 120
+observation tokens and 40 steps, with vLLM colocated at a low memory fraction
+or batched Hugging Face generation; three seeds give the envelope. Two offline
+probes run on committed logs: the mask ablation (mask against all-ones, three
+seeds; reward, development exact match, observation log-probability) and
+verifier hacking (`d2l.em_reward` against `d2l.sloppy_reward`, two seeds; strict exact match, response
+length, fraction listing three or more candidate answers). The library
+additions are `d2l.Turn`, `d2l.Trajectory(prompt_ids, token_ids, loss_mask, old_logprobs, reward, group_id, meta)`, `d2l.assemble_trajectory`, `d2l.masked_pg_loss`, `d2l.group_advantages_by_id`, `d2l.SearchEnv`, `d2l.search_rollout`, `d2l.em_reward`, `d2l.f1_reward`, `d2l.sloppy_reward` and `d2l.load_book_search_qa`;
+the artifacts are `lm-book-search-qa` and `lm-search-agent-logs`, the latter holding T3 metrics, 200 sampled
+rollouts with ids, masks and rewards, the test trajectories for the four
+conditions, the T1 checkpoint and the three-seed logs.
+
+The chapter's trainer of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) is single-turn and `d2l.grpo_train` has no external mask; the
+T3 run may use verl or AReaL with the section's `d2l.masked_pg_loss` as the oracle (to $10^{-4}$ in
+fp32, to be confirmed), while the T1 run uses the section's loss directly. The
+1.7B policy state is 27.5 GB, sharded by FSDP2 to 3.44 GB per GPU on 8 trainer
+GPUs beside a TP 1 vLLM replica (3.44 GB plus cache); at T1 the 0.6B policy
+needs about 6 GB with fp32 moments, and vLLM colocation may not fit 15 GiB, so
+batched Hugging Face generation with a smaller $K$, or sequential rollout then
+training with weights offloaded, is the fallback. The node is A100 only: bf16,
+no FP8 and no FlashAttention-3. The 1.7B checkpoint (3.4 GB) goes to the model
+hub, not `DATA_HUB`. Because a base model may have exact match near zero, the floor
+risk is met by cold-start SFT on a few hundred execution-verified trajectories
+(teacher Qwen3-8B, rejection-sampled by exact match), a shaped reward for the
+first 10 steps, or Qwen3-1.7B at T1 with fewer steps; if the
+question-synthesis audit error rate exceeds about 10%, the verbatim filter is
+tightened or a second-model answer check is added.
+
+<!-- Figure slot: fig_lm_multiturn_mask: the token timeline of one episode, agent and environment spans with the mask strip. -->
+<!-- Figure slot: fig_lm_arl_comparison: test exact match for the four conditions with intervals; mean searches and prompt tokens. -->
+<!-- Figure slot: fig_lm_arl_mask: reward and observation log-probability against step, masked against unmasked. -->
+
+### Summary <a id="summary-4" name="summary-4"></a>
+
+- In a multi-turn episode only agent tokens are actions and environment tokens
+  are transitions; the trajectory probability factorizes into policy and
+  environment factors, the environment factors do not depend on $\theta$, and the
+  policy gradient sums the score only over agent tokens with the mask $\kappa\_t$ and
+  no observation term.
+- An unmasked loss adds an observation term that is nonzero whenever reward
+  correlates with the observation, and a baseline that depends on the
+  observation is biased; the masked estimator matches the exact gradient to
+  $10^{-12}$ on the two-turn toy and to $10^{-5}$ relative on the Qwen3 check.
+- The masked clipped loss divides by the count of masked tokens; trajectory
+  and turn-level rewards, token-mean, sequence-mean and constant-divisor
+  aggregations weight the episode differently, with sequence mean rewarding
+  shorter responses.
+- Environments are code: `d2l.SearchEnv` over the book retriever with append-only,
+  token-in token-out prompts and special-token parsing off, a literal `<|im_end|>` in a
+  passage yielding no special id; truncated or malformed episodes get reward 0
+  and stay in the batch.
+- Throughput is the bottleneck, environment idle fraction and search latency
+  against sandboxed `pytest` are logged, and asynchronous rollouts with a staleness
+  cap are owned by [Section 25.5](24_chapter_lm-08-rl.md#sec_lm_rl_systems); trainer-engine log-probability gaps are measured
+  before any correction.
+- Shipped search and software agents (Search-R1, SWE-RL, ReTool, ToolRL) and
+  synthesis recipes (Kimi K2, SWE-smith) frame the section; lenient verifiers
+  invite listing answers, editing tests and unverified shortcuts, which the
+  strict `d2l.em_reward` probe against `d2l.sloppy_reward` measures.
+- The notebook compares closed-book, prompted agent, single-turn RAG and the
+  RL agent with masked GRPO on Qwen3-1.7B at T3 (0.6B at T1), checks the mask,
+  loss identities, special tokens, determinism and retokenization, and reports
+  the four-condition test with clustered intervals.
+
+### Exercises <a id="exercises-4" name="exercises-4"></a>
+
+1. **(derive) Turn-level rewards and the observation baseline.** Show that
+   turn-level rewards equal the trajectory reward plus shaping and say which
+   earlier rewards drop out of later turns; then show that a baseline
+   depending on the observation is biased, while a history-dependent baseline
+   is not.
+1. **(derive) Mask coverage.** In a transcript of 120 prompt, 30 agent, 150
+   observation, 20 agent, 150 observation and 40 agent tokens, compute the
+   fraction of tokens that carry loss and check $90/390 \approx 23\\%$; say which tokens the mask
+   excludes.
+1. **(measure) Environment throughput.** Measure search latency against the
+   sandboxed `pytest` run on the same host and report the environment idle
+   fraction, rollouts per second and the wall-clock split between model and
+   tool.
+1. **(measure) The three aggregations.** Run token-mean, sequence-mean and
+   constant-divisor aggregation at T1 with three seeds; report reward, mean
+   searches, mean length and which aggregation rewards shorter responses.
+1. **(measure) A retrieval-hit bonus.** Add a bonus of 0.1 to the reward when
+   the gold chunk appears in the retrieved passages and compare it with the
+   plain outcome reward on the same T1 budget; report mean searches and exact
+   match.
+1. **(check) A deterministic calculator still needs the mask.** Run a
+   deterministic calculator observation through the masked and unmasked losses
+   and show that the unmasked gradient still has a nonzero observation term
+   even though the calculator has no randomness.
+1. **(open) A software agent or a learned verifier.** Train an agent on `repair30`
+   with a hidden-test reward, or replace exact match with a learned verifier;
+   report reward, pass rate and the failure labels against the human-label
+   agreement of [Section 27.3](#sec_lm_agent_loops).
 
 ## Evaluating and Securing Agents <a id="sec_lm_agent_eval" name="sec_lm_agent_eval"></a>
 
