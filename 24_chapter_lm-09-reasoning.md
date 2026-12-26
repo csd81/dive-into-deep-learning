@@ -2319,6 +2319,12 @@ arithmetic are all arithmetic on the section's numbers; a reader who
 reproduces them by hand can then read the T2's curves with the checks in mind.
 The language model's curves are noisy; the arithmetic is not.
 
+The section's numbers and its checklist are the reproducible core of on-policy
+distillation: the student's own prefixes, the teacher's dense reward, the
+return-to-go gradient, and a comparison at matched generated tokens against
+the offline and verifier-reward arms. Everything else in the method's name
+refers to its variants, and each variant changes one field of the checklist.
+
 ### What the Notebook Measures <a id="opd-notebook" name="opd-notebook"></a>
 
 The notebook asks whether, at matched generated tokens, offline distillation,
