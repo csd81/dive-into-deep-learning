@@ -288,42 +288,299 @@ LoRA head on 4,000 pairs and 500 test pairs per set.
 
 ## RLHF with PPO at Language-Model Scale <a id="sec_lm_rlhf_ppo" name="sec_lm_rlhf_ppo"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "8.2 RLHF with PPO at Language-Model Scale · T2").
-Blueprint: docs/llm/blueprints/ch08_rl.md section 8.2.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+The reader trained a policy with PPO in [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo), where a network chose among a few
+actions and a simulator returned the next state. Here the environment is the
+model itself: a state is the prompt followed by the tokens written so far, an
+action is one token from a vocabulary of 151,936, and an episode ends at the
+end-of-turn token. The reward arrives once at the end of the response, from
+the head of [Section 25.1](#sec_lm_reward_models), and no simulator answers a step, because sampling from the
+policy is what advances the environment. Four copies of a 0.6B model — actor,
+critic, reference and reward — must share one GPU with their activations, and
+sampling, not the backward pass, takes most of the wall-clock seconds. This
+section budgets the four roles, folds a per-token KL penalty into a reward
+whose one learned score at the end of the response must steer every token, and
+shows why the estimator chosen for that penalty decides which divergence the
+gradient actually minimizes. Whether the reward network can be removed
+altogether is the question of [Section 25.3](#sec_lm_dpo).
 
-**Idea:** Four models share the GPU, and a per-token KL penalty folded into the reward keeps the policy near the reference while PPO's clipped ratios keep each update small.
-**Opening:** The reader's PPO in `sec_ppo` had one network and a simulator that returned a state. Here the environment is the model itself (the next state is the context plus the token), the reward arrives once at the end of the response from 8.1's head, and four copies of a 0.6B model, actor, critic, reference and reward, must fit one GPU together with their activations. The open question is whether the reward model can be skipped altogether, which 8.3 answers.
-**Teaches:**
-- The four roles, what each needs (gradients, optimizer state, a forward pass only) and the memory ledger that follows: at 16 bytes per parameter the actor and critic cost about 9.5 GB each for 0.6B, the frozen reference and reward about 1.2 GB each; with LoRA the reference is the same weights with adapters off and the critic is a value head on the actor's hidden state.
-- The per-token reward: $-\beta(\log \pi_{\theta_{\textrm{old}}} - \log \pi_{\textrm{ref}})$ at every token and the reward-model score at the last response token, a truncated response getting a fixed penalty; GAE over the response with the mask; whitening of advantages (population standard deviation over valid tokens, never over padding).
-- k1, k2 and k3 as estimators of the KL value and of its gradient: k1 is unbiased for the value but has zero expected gradient, k3 is unbiased for the value and its gradient is that of the forward divergence, k2's gradient is that of the reverse divergence; where each belongs (in the reward or in the loss).
-- The implementation details that change outcomes, as one table: dropout off in every role, left padding with explicit positions, value head initialization, value clipping, one or two PPO epochs over four minibatches, fp32 log-softmax, the EOS penalty.
-**Derivation:** Bias and variance of k1 and k3 on a two-token vocabulary where the ratio $\pi_{\textrm{ref}} / \pi_\theta$ is $1/2$ on one token and $2$ on the other, with $\pi_\theta = (2/3, 1/3)$: both estimators have mean equal to the KL, $\tfrac{2}{3}\log 2 - \tfrac{1}{3}\log 2 \approx 0.231$, k1 takes the values $\pm \log 2$ with standard deviation $\approx 0.65$, k3 takes the values $\log 2 - 1/2 \approx 0.19$ and $1 - \log 2 \approx 0.31$ with standard deviation $\approx 0.05$; differentiating with the samples held fixed, the expected gradient of k1 is zero and that of k3 equals the gradient of $D_{\textrm{KL}}(\pi_{\textrm{ref}} \Vert \pi_\theta)$. The notebook checks all four facts on a 5-outcome categorical in float64 to `1e-9` and by Monte Carlo with two Gaussians ($2 \cdot 10^6$ samples).
-**Notebook:**
-1. Question: do the advantages the code computes equal hand-computed ones, and what does each role cost in seconds and bytes?
-2. Model and data: PPO on the 7.2 SFT checkpoint with 8.1's reward head; prompts from UltraFeedback `train_prefs` disjoint from the reward model's training prompts; T2: LoRA r=32 on all linear layers, 200 steps of 64 prompts, 256 new tokens, two PPO epochs over four minibatches, $\gamma = 1$, $\lambda = 0.95$, $\epsilon_{\textrm{clip}} = 0.2$, $\beta \in \\{0, 0.05\\}$; T1: 60 steps of 16 prompts, 192 new tokens, one $\beta$ pair, three seeds.
-3. Check: a fixture of three tokens with $V = (0.5, 0.4, 0.3)$, log-ratios $(0.2, -0.1, 0.3)$, $R = 1$, $\beta = 0.1$, $\lambda = 0.95$ gives advantages $(0.399175, 0.5465, 0.67)$ and returns $(0.899175, 0.9465, 0.97)$, equal to `1e-6`; padding the same fixture to length 8 leaves the advantages unchanged and puts exact zeros on the padding; at the first minibatch every ratio is 1 to `1e-4` with dropout off.
-4. Claim that survives noise: the per-role memory from `d2l.rlhf_memory` matches `torch.cuda.max_memory_allocated` within 10%, and the per-phase seconds from `d2l.PhaseTimer` put generation first; the proxy reward rises in both $\beta$ arms, the difference between the arms at the last step is reported with a paired interval over 200 held-out prompts.
-5. Reused: `d2l.ppo_epochs` from `sec_ppo` as the oracle for the clipped objective on a tabular problem; `d2l.token_logprobs`, `d2l.lora_disabled`, `d2l.paired_bootstrap`.
-**Figures:** `fig_lm_ppo_roles` (the four models and the tensors that flow between them, with bytes); `fig_lm_ppo_curves` (plot: proxy reward, sampled KL and response length against steps for both $\beta$).
-**Restate / forward:** `sec_ppo` (the clipped surrogate limits each update against the sampling policy; `eq_ppo_clip`); `sec_actorcritic` (GAE as a backward scan over TD errors; `eq_gae_deltas`); `ex_rl-sequences-kl-loss` (k1, k2, k3 compared as losses on the verifier task). Forward: 8.5 (when generation moves to an engine).
-**Exercises:** 6 to 8. Derive: mean and variance of k1, k2 and k3 on the two-token case; the expected gradient of each. Measure: whitening's effect on the reward curve; the adaptive KL controller against a fixed $\beta$. Open: critic-free PPO with a leave-one-out baseline on the same prompts, as the bridge to 8.4.
-**Writer notes:**
-- The k3 trap: putting k3 in the loss and believing it regularizes the reverse KL. Its value estimates $D_{\textrm{KL}}(\pi_\theta \Vert \pi_{\textrm{ref}})$ but its gradient is the forward divergence's (the book states this at `sec_rl_sequences` with the Tang and Munos citation); the notebook shows the 0.44 max-norm gap on the categorical check.
-- Reference log-probabilities must be computed with adapters disabled after the first update, not cached from a policy that has moved; sampling temperature must equal scoring temperature; whiten advantages, not returns, and never on a one-token batch with the unbiased estimator.
-- Reference implementation: OpenRLHF's 0.6B configuration on the same recorded batch (advantages within `atol=1e-5` in fp32, loss within `rtol=1e-4`); TRL's PPO trainer only if the installed release has it (its documentation page exists only on `main`).
-- Do not re-teach: PPO's surrogate and trust region (`sec_ppo`), GAE's telescoping identity (`sec_actorcritic`), the KL-regularized objective (`sec_regularized`, `eq_kl_objective`), the k1, k2, k3 comparison as losses (`ex_rl-sequences-kl-loss`). New here: their bias and variance as value estimators per token and per sequence, and the four-role memory and time ledger.
-- The shared-backbone critic can degrade the policy; the blueprint's fallback is a separate LoRA for the critic. `transformers.generate` is slow at T1; the fallback is 128 new tokens or vLLM.
-- Blueprint detail: ch08 §8.2 (`tab_lm_ppo_details` with its source in the N+ paper, `tab_lm_ppo_memory` for 0.6B and 8B, full and LoRA, the hand-computable fixture with $\lambda \in \\{0, 0.95, 1\\}$ values).
-- Open before writing: whether an 8B row in the memory table is kept (it reads the `Qwen/Qwen3-8B` config only, no run).
-**Sources:**
-- Papers: [The N+ Implementation Details of RLHF with PPO](https://arxiv.org/abs/2403.17031) (the details table, quoted from its own list); [OpenRLHF](https://arxiv.org/abs/2405.11143) (the four-role layout as a system); [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) (the clipped objective); [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) (the per-token KL penalty in the reward).
-- Code and documentation: [OpenRLHF repository](https://github.com/OpenRLHF/OpenRLHF) (the reference implementation for the recorded-batch comparison); [TRL documentation](https://huggingface.co/docs/trl/index) (trainer conventions; pin the release).
-- Courses, tutorials and blogs: [Approximating KL Divergence](http://joschu.net/blog/kl-approx.html) (k1, k2, k3); [Illustrating RLHF](https://huggingface.co/blog/rlhf) (the four-model picture); [RLHF Book, policy gradients](https://rlhfbook.com/) (the implementation checklist).
--->
+### Four Roles and a Memory Ledger <a id="ppo-roles" name="ppo-roles"></a>
+
+RLHF with PPO runs four instances of the model, each with a different job. The
+**actor** is the policy $\pi\_\theta$ being trained; it needs gradients, a bf16 weight
+copy, an fp32 master copy and two AdamW moments, the 16 bytes per parameter of
+[Section 24.1](24_chapter_lm-07-finetuning.md#sec_lm_full_finetuning). The **critic** supplies $V\_w(s)$, one scalar value per token, and is trained
+beside the actor at the same 16 bytes per trainable parameter. The
+**reference** $\pi\_{\text{ref}}$ is a frozen copy of the SFT checkpoint that anchors the KL
+penalty, and the **reward** $r\_\phi$ is the frozen head of [Section 25.1](#sec_lm_reward_models); each is forward
+only and costs 2 bytes per parameter in bf16, with no gradients and no
+optimizer state.
+
+For Qwen3-0.6B, whose $596{,}049{,}920$ parameters are the same as in [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft), the actor and
+critic cost about 9.5 GB each and the frozen reference and reward about 1.2 GB
+each: 21.4 GB of static state before activations, logits or a KV cache, more
+than the 15 GiB a T1 notebook may use. LoRA changes the ledger without
+changing the roles. Adapters on all linear layers (rank 32 in the T2 run) hold
+a small fraction of the parameters; the reference is the actor's own base
+weights with adapters disabled through `d2l.lora_disabled`, so it costs no extra weight bytes;
+and the critic is a value head on the actor's hidden state. The static state
+falls below 4 GB, leaving the card to activations and rollouts. When a shared
+backbone degrades the policy, the fallback is a separate LoRA adapter for the
+critic, a second small trainable set on the same base.
+
+| role | trainable | bytes per parameter | Qwen3-0.6B, full | Qwen3-0.6B, LoRA | Qwen3-8B, full |
+|---|---|---|---|---|---|
+| actor $\pi\_\theta$ | yes | 16 | 9.5 GB | 1.2 GB base plus adapters | 131 GB |
+| critic $V\_w$ | yes | 16 | 9.5 GB | value head on the actor | 131 GB |
+| reference $\pi\_{\text{ref}}$ | no | 2 | 1.2 GB | shares the actor's base | 16.4 GB |
+| reward $r\_\phi$ | no | 2 | 1.2 GB | 1.2 GB | 16.4 GB |
+| total | | | 21.4 GB | under 4 GB | 295 GB |
+
+The 8B column is computed from the configuration of `Qwen/Qwen3-8B` (8,190,735,360
+parameters) and no 8B run is reported; it shows that the frozen copies are not
+what breaks a single card at 8B, and that LoRA is not optional at that size.
+The four roles also differ in time. `d2l.PhaseTimer` records the seconds of sampling,
+scoring, the reference and reward passes, and the actor and critic backward
+passes; sampling leads in every measured configuration, which is why [Section 25.5](#sec_lm_rl_systems) moves
+it to a separate engine when the model or the batch grows. `d2l.rlhf_memory` returns both
+ledgers for any parameter count and scheme.
+
+### The Per-Token Reward, Returns and Masks <a id="ppo-reward" name="ppo-reward"></a>
+
+The token-level state is $s\_t = (x, y\_{\lt t})$, the prompt and the response prefix before
+position $t$; the action is $y\_t$; the next state appends the chosen token. The
+episode ends at the end-of-turn token, which is counted in $|y|$. One reward at
+the last token would say nothing about where a long response went wrong, so
+the KL penalty is charged at every token and the learned score is added at the
+last one:
+
+$$r\_t = -\beta\left(\log \pi\_{\theta\_{\text{old}}}(y\_t \mid s\_t) - \log \pi\_{\text{ref}}(y\_t \mid s\_t)\right) + \mathbf{1}[t = |y|]\\, r\_\phi(x, y),$$
+
+where $\pi\_{\theta\_{\text{old}}}$ is the policy that sampled the response, held fixed across the PPO
+epochs so that $r\_t$ is a constant of the rollout, and $\mathbf{1}[t = |y|]$ selects the last
+response token. The parenthesized term is the per-token $k\_1$ estimate examined
+in the next subsection. A response that reaches the length limit without
+end-of-turn receives a fixed penalty (the notebook uses $-1$) at its last token
+in place of $r\_\phi(x, y)$; a truncation is not a preference of the reward model and is
+not credited as one.
+
+With $\gamma = 1$ (an episode is one response, so there is no discount across
+episodes), the TD error and the advantage at token $t$ are
+
+$$\delta\_t = r\_t + \gamma V\_w(s\_{t+1}) - V\_w(s\_t), \qquad \hat{A}\_t = \sum\_{l=0}^{|y|-t} (\gamma\lambda)^l \delta\_{t+l},$$
+
+with $V\_w(s\_{|y|+1}) = 0$: there is no bootstrap past the end of the response, so the last TD
+error is $r\_{|y|} - V\_w(s\_{|y|})$. The two expressions are the backward scan of [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic) ([Eq. 15.1.5](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_gae_deltas)), now over
+the tokens of a response rather than the steps of an episode, and the return
+(value target) is $\hat{G}\_t = \hat{A}\_t + V\_w(s\_t)$. Padding has no reward, no transition and no target: the
+mask over valid response tokens sets the advantages and returns of padded
+positions to exact zero before whitening and before the loss, so a batch
+padded to length 8 gives the same advantages as its unpadded rows.
+
+The advantages are whitened over the valid tokens of the batch,
+
+$$\tilde{A}\_t = \frac{\hat{A}\_t - \mu\_A}{\sigma\_A},$$
+
+where $\mu\_A$ and $\sigma\_A$ are the mean and the population standard deviation (divided
+by $N$, not $N - 1$) over valid tokens; padding is never in the average and the
+returns are never whitened in place of the advantages. A one-token batch is
+left unwhitened because the population standard deviation of one valid token
+is zero. Whitening is a convention and not part of the objective: it rescales
+the policy and value gradients together at every step, and the exercise
+measures what it changes in the reward curve.
+
+The actor's loss is the clipped surrogate of [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) ([Eq. 15.2.9](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_ppo_clip)), with the expectation
+taken over valid response tokens,
+
+$$L^{\text{clip}}(\theta) = -\mathbb{E}\_t\left[\min\left(\rho\_t(\theta)\hat{A}\_t,\ \mathrm{clip}\left(\rho\_t(\theta), 1 - \epsilon\_{\text{clip}}, 1 + \epsilon\_{\text{clip}}\right)\hat{A}\_t\right)\right], \qquad \rho\_t(\theta) = \frac{\pi\_\theta(y\_t \mid s\_t)}{\pi\_{\theta\_{\text{old}}}(y\_t \mid s\_t)},$$
+
+and the critic is trained on the masked squared error between $V\_w(s\_t)$ and $\hat{G}\_t$. The
+KL penalty folded into the reward is the token-by-token form of the
+KL-regularized objective of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) ([Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective)): the same tilted optimum is the fixed
+point, with the SFT checkpoint as the reference. What is new at language-model
+scale is not the objective but the mask, the fixed old and reference
+log-probabilities the reward is built from, and the cost of producing the
+rollouts. Reference log-probabilities come from the frozen reference, the base
+weights with adapters disabled; they are never cached from an earlier state of
+the moving policy, and the sampling temperature equals the scoring
+temperature, or the ratio at the first update is not 1.
+
+### k1, k2 and k3: The Value and the Gradient <a id="ppo-kl" name="ppo-kl"></a>
+
+Let
+
+$$h\_t = \log \pi\_\theta(y\_t \mid s\_t) - \log \pi\_{\text{ref}}(y\_t \mid s\_t)$$
+
+be the signed log-ratio at token $t$. The three per-token estimators of the
+log-ratio's divergence, compared as losses in the exercise of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) ([The KL term as a loss](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#ex_rl-sequences-kl-loss)), are
+
+$$k\_1 = h\_t, \qquad k\_2 = \tfrac{1}{2} h\_t^2, \qquad k\_3 = e^{-h\_t} + h\_t - 1.$$
+
+Sampling $y\_t$ from $\pi\_\theta$, both $k\_1$ and $k\_3$ are unbiased for the reverse
+divergence,
+
+$$\mathbb{E}\_{\pi\_\theta}[k\_1] = \mathbb{E}\_{\pi\_\theta}[k\_3] = D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}}),$$
+
+because $\mathbb{E}\_{\pi\_\theta}[e^{-h\_t}] = \sum\_y \pi\_\theta(y \mid s\_t)\\, \pi\_{\text{ref}}(y \mid s\_t) / \pi\_\theta(y \mid s\_t) = 1$. The estimator $k\_2$ is not unbiased: on the vocabulary below its
+mean is $0.240$ against the KL's $0.231$. Differentiating with the sampled token held
+fixed, so that only the policy's own log-probability moves, gives three
+different expected gradients:
+
+$$\mathbb{E}\_{\pi\_\theta}[\nabla\_\theta k\_1] = 0, \qquad \mathbb{E}\_{\pi\_\theta}[\nabla\_\theta k\_2] = \nabla\_\theta D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}}), \qquad \mathbb{E}\_{\pi\_\theta}[\nabla\_\theta k\_3] = \nabla\_\theta D\_{\text{KL}}(\pi\_{\text{ref}} \Vert \pi\_\theta).$$
+
+The first is zero because $\mathbb{E}\_{\pi\_\theta}[\nabla\_\theta \log \pi\_\theta] = \sum\_y \nabla\_\theta \pi\_\theta(y \mid s\_t) = 0$; the other two are the reverse and the forward
+divergence gradients. The identity looks like a technicality and is the
+section's main trap: a loss written as $\beta k\_3$ has an expectation that estimates
+$D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}})$ and a gradient that is that of $D\_{\text{KL}}(\pi\_{\text{ref}} \Vert \pi\_\theta)$ instead. The two directions differ in
+what they charge: the forward divergence charges for dropping candidate tokens
+the reference still uses, while the reverse one charges for moving probability
+to tokens the reference rarely chose, and the two optima can put very
+different mass on a reward-hacking token ([The Direction of the Divergence](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_direction)). The identity is stated with
+the Tang and Munos citation in [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences), and the exercise there asks for the three
+gradients; here it decides where each estimator belongs. A differentiable loss
+differentiates the estimator with the sampled tokens held fixed: put $k\_1$ there
+and it does not penalize at all in expectation; put $k\_2$ there and it gives the
+reverse divergence, but only the per-token terms, missing the cross-token
+terms of the sequence divergence; put $k\_3$ there and it gives the forward
+divergence. Folding the penalty into the reward, as this section does, uses
+$k\_1$ per token as the penalty at that token; because the return sums the
+rewards from $t$ to the end, token $t$'s log-ratio enters the advantage of
+every earlier token, which is what restores the cross-token terms the summed
+per-token losses miss.
+
+The two-token case makes the values and the spread concrete. Let $y \sim \pi\_\theta = (2/3, 1/3)$ and $\pi\_{\text{ref}} = (1/3, 2/3)$,
+so that $h\_t = \log 2$ on the first token and $-\log 2$ on the second, and the ratio $\pi\_{\text{ref}} / \pi\_\theta$ is $1/2$
+on the first and $2$ on the second. Then $k\_1$ takes the values $\pm \log 2$ with
+standard deviation about $0.65$, and $k\_3$ takes the values $\log 2 - 1/2 \approx 0.19$ and $1 - \log 2 \approx 0.31$ with
+standard deviation about $0.05$; both have mean $(2/3)\log 2 - (1/3)\log 2 = \frac{1}{3}\log 2 \approx 0.231$, while $k\_2$ takes the
+single value $\frac{1}{2}(\log 2)^2 \approx 0.240$. The variance gap is why $k\_3$ is the preferred diagnostic
+and why unbiasedness alone does not choose an estimator. The notebook checks
+the means, the variances and the three expected gradients on a 5-outcome
+categorical in float64 to $10^{-9}$, and repeats the value check by Monte Carlo on
+two Gaussians with $2 \cdot 10^6$ samples.
+
+### The Details That Change Outcomes <a id="ppo-details" name="ppo-details"></a>
+
+The PPO objective is a few lines; what decides whether a run converges is a
+list of implementation choices that do not appear in the objective. The table
+below is the checklist of the N+ study, quoted from its own list and checked
+on the book's runs rather than taken as a result.
+
+| detail | what goes wrong | the choice here |
+|---|---|---|
+| dropout in any role | sampling and scoring see different distributions, so the ratio is not 1 at the first update and the reference drifts | `eval()` and dropout 0 in all four roles, actor included |
+| padding | a token's position or the last-token index is read from the padded tensor, so a pad token receives a reward | left padding with explicit position ids and the mask from the template offsets |
+| value head | a large random initialization dominates the first updates with critic error | the value head is initialized small rather than with the language-model head's default, and the value prediction is clipped against its old value |
+| PPO epochs | too many epochs on stale rollouts push the ratios away from 1; one epoch discards the batch | one or two epochs over four minibatches on the same rollouts |
+| log-softmax precision | bf16 log-softmax over 151,936 tokens biases the log-ratios and cancels the ratio | log-softmax computed in fp32 |
+| EOS and truncation | a response cut at the length limit receives no reward and trains the policy to stop or to ramble | a fixed penalty at the last token of a truncated response |
+| sampling temperature | generating at $T$ and scoring at 1 makes the first ratio differ from 1 | the same temperature for sampling and for scoring |
+| reference log-probs | cached from a policy that has moved, or read with adapters on, so the anchor is not the reference | computed with adapters disabled, recomputed after the first update |
+
+On the same recorded batch, the T2 advantages from the section's
+implementation agree with OpenRLHF's 0.6B configuration within $10^{-5}$ in fp32 and
+its loss within $10^{-4}$ relative. TRL's PPO trainer is the second oracle only if
+the installed release ships it, because its documentation page exists only on
+the main branch; the notebook records the release it pinned.
+
+### What the Notebook Measures <a id="ppo-notebook" name="ppo-notebook"></a>
+
+The notebook asks two questions: do the advantages the code computes equal
+hand-computed ones, and what does each role cost in seconds and bytes? It also
+measures how the proxy reward, the sampled KL and the response length move
+with $\beta$.
+
+The policy is the SFT checkpoint of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft) with the reward head of [Section 25.1](#sec_lm_reward_models); prompts
+come from UltraFeedback's `train_prefs` and are disjoint from the prompts the reward
+model was trained on. At T2 the run uses LoRA rank 32 on all linear layers,
+200 steps of 64 prompts, 256 new tokens per response, two PPO epochs over four
+minibatches, $\gamma = 1$, $\lambda = 0.95$, $\epsilon\_{\text{clip}} = 0.2$ and $\beta \in \\{0, 0.05\\}$. The T1 reduction is 60 steps of 16
+prompts, 192 new tokens, the same two values of $\beta$ and three seeds.
+
+The checks precede any GPU time. A fixture of three tokens with $V = (0.5, 0.4, 0.3)$, per-token
+log-ratios $(0.2, -0.1, 0.3)$, terminal reward $R = 1$, $\beta = 0.1$ and $\lambda = 0.95$ gives advantages $(0.399175, 0.5465, 0.67)$ and
+returns $(0.899175, 0.9465, 0.97)$ to $10^{-6}$; padding the same fixture to length 8 leaves them unchanged
+and puts exact zeros on the padding, and at the first minibatch every ratio is
+1 to $10^{-4}$ with dropout off. The $k\_1$, $k\_2$ and $k\_3$ identities are checked on a
+5-outcome categorical in float64 to $10^{-9}$ and by Monte Carlo on two Gaussians
+with $2 \cdot 10^6$ samples. Against a reference implementation, OpenRLHF's 0.6B
+configuration on a recorded batch matches the advantages within $10^{-5}$ in fp32
+and the loss within $10^{-4}$ relative.
+
+The claims that survive the noise are two. The per-role bytes from `d2l.rlhf_memory` match
+`torch.cuda.max_memory_allocated` within 10%, and the per-phase seconds from `d2l.PhaseTimer` put generation first. The
+proxy reward rises in both $\beta$ arms, and the difference between the arms at
+the last step is reported with a paired interval over 200 held-out prompts:
+the notebook reports a difference only when the interval excludes zero. The
+sampled KL and the response length are plotted beside the reward, because a
+reward that rises while the sampled KL grows unchecked is the symptom the
+later sections of this chapter measure. The reused pieces are `d2l.ppo_epochs` from [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) as
+the oracle for the clipped objective on a tabular problem, `d2l.token_logprobs` and `d2l.RewardModel` from
+[Section 25.1](#sec_lm_reward_models), and `d2l.lora_disabled` from [Section 24.4](24_chapter_lm-07-finetuning.md#sec_lm_lora); the fallbacks are a separate LoRA critic when the
+shared backbone degrades the policy, and 128 new tokens or vLLM when `transformers.generate` is
+too slow at T1.
+
+<!-- Figure slot: fig_lm_ppo_roles: the four models and the tensors that flow between them, with bytes. -->
+<!-- Figure slot: fig_lm_ppo_curves: proxy reward, sampled KL and response length against steps for both beta values. -->
+
+### Summary <a id="summary-2" name="summary-2"></a>
+
+- PPO-RLHF runs four roles: trainable actor and critic at 16 bytes per
+  parameter (about 9.5 GB each for Qwen3-0.6B), and frozen reference and
+  reward at 2 bytes each (about 1.2 GB); full fine-tuning needs 21.4 GB before
+  activations, while LoRA shares the base with the reference, puts a value
+  head on the actor's hidden state and cuts the static state below 4 GB. - The
+  per-token reward $-\beta(\log \pi\_{\theta\_{\text{old}}} - \log \pi\_{\text{ref}})$ plus the reward-model score at the last token, with a
+  fixed penalty for truncation, gives a return to every token; GAE runs with
+  $\gamma = 1$ and no bootstrap past end-of-turn, advantages are whitened with the
+  population standard deviation over valid tokens, and padding is exact zero.
+  - The clipped surrogate of [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) and the masked value loss are unchanged; what
+  is new is the mask, the fixed old and reference log-probabilities, and the
+  sampling cost. - With $h = \log \pi\_\theta - \log \pi\_{\text{ref}}$, the estimators $k\_1 = h$, $k\_2 = h^2/2$ and $k\_3 = e^{-h} + h - 1$ satisfy: $k\_1$ and
+  $k\_3$ are unbiased for $D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}})$; $k\_1$ has zero expected gradient, while $k\_2$'s
+  expected gradient is the reverse divergence's and $k\_3$'s is the forward
+  divergence's. A loss written as $k\_3$ therefore does not regularize the
+  reverse divergence it estimates. - Folding $k\_1$ into the reward couples
+  tokens through the return, restoring the cross-token terms that per-token
+  $k\_2$ losses miss; on a two-token vocabulary the mean is 0.231, $k\_1$ has
+  standard deviation 0.65 and $k\_3$ 0.05. - Implementation choices decide
+  outcomes: dropout off, left padding with explicit positions, small
+  value-head initialization and value clipping, one or two epochs over four
+  minibatches, fp32 log-softmax, a truncation penalty, equal sampling and
+  scoring temperatures, and reference log-probabilities with adapters
+  disabled. - The notebook checks the three-token advantage fixture to $10^{-6}$,
+  padding invariance and ratio 1 at the first step, the KL identities in
+  float64 to $10^{-9}$ and against OpenRLHF; memory matches within 10%, generation
+  leads the phase time, and the two $\beta$ arms are compared with a paired
+  interval over 200 prompts.
+
+### Exercises <a id="exercises-2" name="exercises-2"></a>
+
+1. **(derive) Bias and variance of the three estimators.** On the two-token
+   vocabulary with $y \sim \pi\_\theta = (2/3, 1/3)$ and $\pi\_{\text{ref}} = (1/3, 2/3)$, compute the mean and variance of $k\_1$, $k\_2$ and
+   $k\_3$ and check the values against the text; say why $k\_3$ is preferred as a
+   diagnostic and $k\_1$ as the reward. 1. **(derive) Expected gradients and the
+   missing cross terms.** Show that, with the sampled token held fixed, the
+   expected gradients of $k\_1$, $k\_2$ and $k\_3$ are $0$, $\nabla D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}})$ and $\nabla D\_{\text{KL}}(\pi\_{\text{ref}} \Vert \pi\_\theta)$; then
+   explain why a sum of per-token $k\_2$ losses misses the cross-token terms of
+   the sequence divergence and why folding the penalty into the reward
+   recovers them. 1. **(derive) The three-token fixture at three $\lambda$.**
+   Compute the advantages and returns of the fixture with $\lambda \in \\{0, 0.95, 1\\}$ and interpret
+   the limits: one-step TD, the run's setting, and the Monte Carlo return. 1.
+   **(measure) Whitening advantages and returns.** Run the T1 configuration
+   with advantages unwhitened, with advantages whitened, and with returns
+   whitened in place of advantages; report the proxy reward, the sampled KL
+   and the response length. 1. **(measure) Adaptive KL controller against
+   fixed $\beta$.** Replace the fixed $\beta$ with a controller that raises or
+   lowers it each step toward a KL target equal to the time-averaged sampled
+   KL of the $\beta = 0.05$ arm, and compare reward, KL and length at matched compute.
+   1. **(check) Padding invariance.** Pad the three-token fixture to length 8
+   and to length 16, confirm through the actual functions that the advantages
+   and returns on the valid positions do not change and that padding is exact
+   zero, and confirm that the ratio at the first minibatch is 1 to $10^{-4}$ with
+   dropout off. 1. **(open) Critic-free PPO with leave-one-out.** On the same
+   prompts and budget, replace the critic with the leave-one-out baseline of
+   [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) over a group of samples, report the memory saved and the reward and KL
+   curves, and say what this has in common with [Section 25.4](#sec_lm_rlvr).
 
 ## Direct Preference Optimization and Its Variants <a id="sec_lm_dpo" name="sec_lm_dpo"></a>
 
