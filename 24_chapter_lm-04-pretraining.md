@@ -136,7 +136,7 @@
   - [Exercises](#exercises-6)
 
 The last language model that we trained from nothing was the small GPT of
-[Section 11.2](17_chapter_transformers.md#sec_gpt). It read a single text file on one GPU, and its training
+[Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt). It read a single text file on one GPU, and its training
 was over before anything had the time to go wrong. Since then we have
 measured models that others trained ([Chapter 18](24_chapter_lm-01-pretrained.md#chap_lm_pretrained)) and
 prepared the text that such models learn from, down to the token files on
@@ -182,11 +182,11 @@ its training tokens. How should they be chosen once the tokens that the
 model will generate are counted as well ([Section 21.6](#sec_lm_budgets))?
 
 The ingredients of the recipe are not taught again. We assume AdamW and the
-schedule of its learning rate ([Decoupled Weight Decay (AdamW)](15_chapter_optimization.md#sec_adamw),
-[Section 9.7](15_chapter_optimization.md#sec_scheduler)), mixed precision
+schedule of its learning rate ([Decoupled Weight Decay (AdamW)](15_chapter_optimization-02-adam-and-adamw.md#sec_adamw),
+[Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler)), mixed precision
 ([Section 13.4](19_chapter_computational-performance.md#sec_memory_precision)) and rotary positions
-([Rotary Position Embeddings](16_chapter_attention.md#subsec_pos-rope)). We also assume the rule for dividing a
-training budget between parameters and tokens ([Section 11.6](17_chapter_transformers.md#sec_scaling-laws))
+([Rotary Position Embeddings](16_chapter_attention-02-positional-information.md#subsec_pos-rope)). We also assume the rule for dividing a
+training budget between parameters and tokens ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws))
 and paired error bars ([Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites)). Each is restated in a
 clause where it is used. Everything here happens on one machine:
 [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware) looks at what the machine contributes to the
@@ -222,7 +222,7 @@ further reading.
 **Training runs in the open**
 
 - Andrej Karpathy's [build-nanogpt](https://github.com/karpathy/build-nanogpt) starts from an empty file and arrives, one commit and one stretch of video at a time, at a reproduction of the 124M-parameter GPT-2, with gradient accumulation, several GPUs and evaluation during training. Watch it beside [Section 21.2](#sec_lm_reference_model). His [nanochat](https://github.com/karpathy/nanochat) carries the same style through a whole small pipeline, from the tokenizer to a model that one can talk to.
-- [modded-nanogpt](https://github.com/KellerJordan/modded-nanogpt) keeps the record of a public contest: who trains a small language model to a fixed validation loss in the shortest time. Its history shows which changes to a recipe shorten a run, the Muon optimizer of [Section 9.6](15_chapter_optimization.md#sec_muon) among them, and it is the place to look before the last exercise of [Section 21.2](#sec_lm_reference_model).
+- [modded-nanogpt](https://github.com/KellerJordan/modded-nanogpt) keeps the record of a public contest: who trains a small language model to a fixed validation loss in the shortest time. Its history shows which changes to a recipe shorten a run, the Muon optimizer of [Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon) among them, and it is the place to look before the last exercise of [Section 21.2](#sec_lm_reference_model).
 - The [Smol Training Playbook](https://huggingface.co/spaces/HuggingFaceTB/smol-training-playbook) tells how the 3B-parameter SmolLM3 was trained, by the people who trained it, including the checks that they made before and during the run. It is a longer companion to [Section 21.2](#sec_lm_reference_model).
 - The [SmolLM3 blog post](https://huggingface.co/blog/smollm3) gives the same recipe in short: three stages of pretraining, then two stages that lengthen the window and a stage of training on reasoning traces. The [intermediate checkpoints](https://huggingface.co/HuggingFaceTB/SmolLM3-3B-checkpoints) of these stages are public. [Section 21.4](#sec_lm_continued_pretraining) reads six of them, one per stage, for what each stage gained and what it cost on general text. The two long-context stages are the full-scale counterpart of [Section 21.5](#sec_lm_long_context).
 - [OLMo-core](https://github.com/allenai/OLMo-core) is the training code behind the OLMo models, whose reports are the source of the setting of Adam's epsilon and of the repeated n-gram filter in [Section 21.2](#sec_lm_reference_model). Read its data loading and its checkpointing next to the stream of [Section 21.1](#sec_lm_data_path).
@@ -237,7 +237,7 @@ further reading.
 
 ## The Pretraining Data Path <a id="sec_lm_data_path" name="sec_lm_data_path"></a>
 
-The GPT of [Section 11.2](17_chapter_transformers.md#sec_gpt) took its data from one file. We read the file
+The GPT of [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt) took its data from one file. We read the file
 into a long array, drew random offsets, and cut a window of 128 bytes at
 each. Nobody recorded which windows the run had seen, and nobody needed to:
 the run was over within a minute on one GPU, and had it died we would simply
@@ -303,7 +303,7 @@ attention lets each token read everything to its left. A page on beekeeping
 gets to consult the end of a page on tax law.
 
 At inference a document stands alone, so packing makes training differ from
-use. We know the remedy from [Composing Masks](16_chapter_attention.md#subsec_composing-masks): a *document
+use. We know the remedy from [Composing Masks](16_chapter_attention-01-queries-keys-and-values.md#subsec_composing-masks): a *document
 mask*, which lets a query see a key only if the key is not later than the
 query (the causal rule) and belongs to the same document. The next cell packs
 three documents of 5, 4 and 3 tokens into a window of 12. It prints the mask,
@@ -514,7 +514,7 @@ document receives an index of its own and position 0, as it should.
 
 With `doc_ids` in hand the mask is one line: query $i$ may see key $j$ if
 both carry the same document index and $j \leq i$.
-[Composing Masks](16_chapter_attention.md#subsec_composing-masks) built this mask for six tokens. What is new
+[Composing Masks](16_chapter_attention-01-queries-keys-and-values.md#subsec_composing-masks) built this mask for six tokens. What is new
 is that we need it for every window of a run that lasts hours, so the form
 in which the mask reaches the attention kernel matters. `PackedAttention`
 offers three forms and calls them backends.
@@ -524,7 +524,7 @@ offers three forms and calls them backends.
   the checks on the CPU below use it.
 - `'flex'` passes the rule itself, the function `doc_mask_mod`, to
   FlexAttention (Dong et al., 2025). As
-  [Section 10.6](16_chapter_attention.md#sec_windowed-linear-attention) showed, FlexAttention evaluates
+  [Section 10.6](16_chapter_attention-02-positional-information.md#sec_windowed-linear-attention) showed, FlexAttention evaluates
   such a rule into a *block mask*, which records which $128 \times 128$
   tiles of the score matrix contain an allowed pair, and its kernel skips
   the other tiles.
@@ -657,7 +657,7 @@ gives token $i$ a weighted sum over the keys that the mask allows. These are
 the earlier tokens of its own document, the same keys as when the document is
 alone. The score of a pair depends on the states of $i$ and $j$, which agree
 by assumption, and through RoPE on the difference of the two positions
-([Rotary Position Embeddings](16_chapter_attention.md#subsec_pos-rope)). A difference does not change when both positions
+([Rotary Position Embeddings](16_chapter_attention-02-positional-information.md#subsec_pos-rope)). A difference does not change when both positions
 are shifted by the same amount, so it does not care where the counting began.
 The normalizations and the feed-forward layer act on each token separately.
 Hence the states agree above the block as well. $\blacksquare$
@@ -784,7 +784,7 @@ stream below depends on.
 
 ### The Token-Weighted Loss <a id="the-token-weighted-loss" name="the-token-weighted-loss"></a>
 
-The loss in [Section 11.2](17_chapter_transformers.md#sec_gpt) was the mean cross-entropy over all positions
+The loss in [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt) was the mean cross-entropy over all positions
 of a batch. Two things have changed since. Some targets are now ignored, so
 the number of valid targets differs from window to window. And an optimizer
 step no longer sees its batch in one piece: gradient accumulation divides it
@@ -851,7 +851,7 @@ and forgets this target asks the model to guess the first word of one web
 page from the last position of another. The other two functions compute the
 same loss in pieces, and we come to them after the check of the weighting.
 They also accept a penalty on the squared log-normalizer of the logits, the
-$z$-loss of [Section 9.10](15_chapter_optimization.md#sec_practice), which nothing in this section switches
+$z$-loss of [Section 9.10](15_chapter_optimization-03-batch-size.md#sec_practice), which nothing in this section switches
 on.
 
 <a id="data-path-losses" name="data-path-losses"></a>
@@ -1020,7 +1020,7 @@ would have produced. It is *elastic*: the global batch of a step does not
 depend on the world size, only its division among the ranks does, so a run
 may continue on one, two or four GPUs and still train on the same windows at
 every step. And it can *skip*. A batch that turns out to do harm, the case
-that [Section 9.10](15_chapter_optimization.md#sec_practice) treats by rewinding to a checkpoint and leaving
+that [Section 9.10](15_chapter_optimization-03-batch-size.md#sec_practice) treats by rewinding to a checkpoint and leaving
 out the offending batches, is removed by its step number. The later steps
 move up by one and nothing else changes.
 
@@ -1273,7 +1273,7 @@ about 7 GiB to about 10 and 19 GiB. The memory tells us what kind of work was
 added. For the same number of positions the extra memory is four times
 larger at the long window, which is how a table over all $T^2$ pairs of a
 window grows. The kernels of the `packed` and `flex-mask` pipelines never
-hold such a table ([Section 10.5](16_chapter_attention.md#sec_attention-at-scale) showed how a fused
+hold such a table ([Section 10.5](16_chapter_attention-02-positional-information.md#sec_attention-at-scale) showed how a fused
 attention kernel avoids it). The block mask costs a few percent at most at
 1,024 tokens, 2% in this run. At 4,096 its range overlaps that of the
 pipeline without a mask, and at both lengths it needs no more memory than no
@@ -1449,7 +1449,7 @@ of the uniform share of its attention on other documents.
    needs no restart of the positions, and its proof that a learned table
    does.
     1. Where does the argument fail for the sinusoidal encoding of
-       [Sinusoidal Encodings](16_chapter_attention.md#subsec_pos-sinusoidal), which is added to the embeddings but
+       [Sinusoidal Encodings](16_chapter_attention-02-positional-information.md#subsec_pos-sinusoidal), which is added to the embeddings but
        whose inner products depend on position differences?
     1. A model with a learned table is trained on packed windows of 1,024
        tokens without restarts and with the document mask. Which rows of the
@@ -1826,7 +1826,7 @@ vocabulary. The run reads 22.7 tokens for every parameter.
 
 #### FLOPs per Token and MFU <a id="flops-per-token-and-mfu" name="flops-per-token-and-mfu"></a>
 
-The second prediction is the arithmetic. [Section 11.6](17_chapter_transformers.md#sec_scaling-laws) counted
+The second prediction is the arithmetic. [Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) counted
 $6N$ floating-point operations (FLOPs) per token of training: a matrix with
 $n$ weights costs $2n$ operations per token in the forward pass and $4n$ in
 the backward pass. Two refinements make the count exact enough to compare
@@ -1986,18 +1986,18 @@ what it wrote.
 #### The Schedule and the Parameter Groups <a id="the-schedule-and-the-parameter-groups" name="the-schedule-and-the-parameter-groups"></a>
 
 The learning rate follows the warmup-stable-decay schedule of
-[Section 9.7](15_chapter_optimization.md#sec_scheduler). It rises linearly over the first 300 steps, stays
+[Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler). It rises linearly over the first 300 steps, stays
 at its peak of $6 \times 10^{-4}$, and falls linearly to zero over the last
 900. We call the three parts *warmup*, the *stable phase* and the *decay*.
 Nothing in the stable phase depends on how long the run will be, a property
 that we use later to finish one run at several lengths. AdamW applies weight
 decay to the matrices only; the embedding and the gains are exempt
-([Parameters Exempt from Weight Decay and Optimizer State Memory](15_chapter_optimization.md#subsec_adamw-what-not-to-decay)).
+([Parameters Exempt from Weight Decay and Optimizer State Memory](15_chapter_optimization-02-adam-and-adamw.md#subsec_adamw-what-not-to-decay)).
 
 We use AdamW throughout and do not race it against other optimizers. Others
 have done so with more care than a section could. Against a carefully tuned
 AdamW, optimizers that precondition whole matrices, such as Muon
-([Section 9.6](15_chapter_optimization.md#sec_muon)), reach the same loss about 1.4 times faster for models
+([Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon)), reach the same loss about 1.4 times faster for models
 of 0.1 billion parameters, and the advantage shrinks to about 1.1 times at
 1.2 billion (Wen et al., 2025). A factor of this size is welcome,
 and it changes nothing in what a log should read. An exercise tries Muon on
@@ -2066,7 +2066,7 @@ loss includes the z-loss of Chowdhery (2022), a penalty of
 $10^{-4}(\ln Z)^2$ on the logarithm of the normalizer
 $Z = \sum_w e^{o_w}$ of the output softmax over the logits $o_w$. The
 penalty keeps the output logits from drifting as a whole
-([Clipping Under AdamW and Operational Spike Recovery](15_chapter_optimization.md#subsec_practice-spikes)), and the step returns the mean of
+([Clipping Under AdamW and Operational Spike Recovery](15_chapter_optimization-03-batch-size.md#subsec_practice-spikes)), and the step returns the mean of
 $\ln Z$ so that the drift can be watched. The gradient norm is recorded
 *before* clipping: clipping at 1.0 rescales every gradient whose norm
 exceeds 1, and the clipped norm would hide the growth that a reader of the
@@ -2390,7 +2390,7 @@ $$
 
 We call 0.229 the *noise value*. At the other extreme, a gradient that
 stays the same from step to step gives an update of one learning rate
-([Section 9.5](15_chapter_optimization.md#sec_adam)). The update RMS per unit learning rate thus says how
+([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)). The update RMS per unit learning rate thus says how
 much of a module's gradient is consistent from step to step. The loop logs
 it for every kind of module, as the median over the blocks and with the
 weight decay taken out. The cell below compares the stable phase with the
@@ -2765,14 +2765,14 @@ We now use the property of the stable phase noted earlier. At step 5,100
 the run wrote a full state. Up to that step nothing in the run depended on
 its total length, so this state is a *branch point*: a decay of any length
 can be started from it without repeating the 5,100 steps before
-([Branching Off the Plateau](15_chapter_optimization.md#subsec_scheduler-branching)). The run kept two earlier branch
+([Branching Off the Plateau](15_chapter_optimization-02-adam-and-adamw.md#subsec_scheduler-branching)). The run kept two earlier branch
 points as well, at steps 1,275 and 2,550. They will give us shorter
 finished runs at the cost of their decays alone.
 
 Is the decay necessary, though? It removes the noise that the last updates
 at a high learning rate leave in the weights, and there is a more direct
 way to do that: average the weights of several checkpoints of the stable
-phase ([Weight Averaging (EMA)](15_chapter_optimization.md#subsec_practice-weight-averaging)). Let us compare the two.
+phase ([Weight Averaging (EMA)](15_chapter_optimization-03-batch-size.md#subsec_practice-weight-averaging)). Let us compare the two.
 
 <a id="reference-model-averaging" name="reference-model-averaging"></a>
 
@@ -2930,7 +2930,7 @@ softmax turns a difference of 640 between two logits into a ratio of
 $e^{640}$ between two weights. Long before that, the head attends to a
 single key.
 
-QK-norm ([Query--Key Normalization (QK-Norm)](17_chapter_transformers.md#subsec_qk-norm)) removes the dependence on the weights.
+QK-norm ([Query--Key Normalization (QK-Norm)](17_chapter_transformers-01-the-transformer-block.md#subsec_qk-norm)) removes the dependence on the weights.
 It normalizes every query and every key to unit RMS and multiplies them by
 learned gains $\mathbf{g}_q$ and $\mathbf{g}_k$, so that
 $|s_{ij}| \le \sqrt{d_h}\,\|\mathbf{g}_q\|_\infty \|\mathbf{g}_k\|_\infty$
@@ -3077,7 +3077,7 @@ Four remedies are in use, and each changes one thing.
 
 When a run has failed in spite of all this, practitioners *rewind*: they
 return to a state from before the failure and skip the batches that
-preceded it ([Clipping Under AdamW and Operational Spike Recovery](15_chapter_optimization.md#subsec_practice-spikes)). We come to bad batches at
+preceded it ([Clipping Under AdamW and Operational Spike Recovery](15_chapter_optimization-03-batch-size.md#subsec_practice-spikes)). We come to bad batches at
 the end of the section. The next cell also holds two functions that are
 used later: one builds a bad batch, and the other condenses a grid of
 learning rates into one number.
@@ -4102,7 +4102,7 @@ memory for the squared gradient, clipping and clean data help.
    saved at step 1,297, the end of its stable phase. From this state,
    finish the run with the preset's decay of 229 steps, with a decay twice
    as long, with an exponential moving average of the weights over the
-   stable phase ([Weight Averaging (EMA)](15_chapter_optimization.md#subsec_practice-weight-averaging)), and with the
+   stable phase ([Weight Averaging (EMA)](15_chapter_optimization-03-batch-size.md#subsec_practice-weight-averaging)), and with the
    average of four checkpoints. Which differences in validation loss are
    several times the seed spread of 0.012 nats?
 
@@ -4116,7 +4116,7 @@ memory for the squared gradient, clipping and clean data help.
    validation loss show a difference of several seed spreads?
 
 1. **Muon on the small preset (open).** Replace AdamW by the Muon
-   optimizer of [Section 9.6](15_chapter_optimization.md#sec_muon) for the matrices of the small preset and
+   optimizer of [Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon) for the matrices of the small preset and
    tune the learning rate of both optimizers. How many steps does each need
    to reach the final loss of the AdamW runs in this section? Is the ratio
    consistent with the factor of 1.4 that
@@ -5728,7 +5728,7 @@ multiple-choice tasks is too coarse an instrument to see the damage.
 In what state does a finished model reach us? Its weights are where the
 last step left them. Its learning rate had decayed to zero, or close to
 it. And the two running averages of AdamW, the moments from which every
-step is computed ([Decoupled Weight Decay (AdamW)](15_chapter_optimization.md#sec_adamw)), are not part of a release: the
+step is computed ([Decoupled Weight Decay (AdamW)](15_chapter_optimization-02-adam-and-adamw.md#sec_adamw)), are not part of a release: the
 files of Qwen3 hold weights and no optimizer state. A continued run
 therefore begins with an optimizer that knows nothing and a learning rate
 that has to come up from zero. Each of the two has a consequence for the
@@ -5737,7 +5737,7 @@ loss on the old data, and neither has anything to do with the new domain.
 The first is the cold optimizer. At its first step Adam divides a single
 gradient by its own magnitude, so that every weight moves by the full
 learning rate in the direction that one batch suggests
-([Learning-Rate Warmup](15_chapter_optimization.md#subsec_scheduler-warmup)). In the stable phase of the reference
+([Learning-Rate Warmup](15_chapter_optimization-02-adam-and-adamw.md#subsec_scheduler-warmup)). In the stable phase of the reference
 run the typical move was less than a quarter of the rate
 ([Section 21.2](#sec_lm_reference_model)). At the start of training a first step
 of this size disturbs a random initialization, which has nothing to lose.
@@ -5746,7 +5746,7 @@ moves small until the averages hold more than one batch.
 
 The second is the rate itself. With a constant learning rate $\eta$ the
 weights do not settle in a minimum. They fluctuate around it, and
-[Section 9.2](15_chapter_optimization.md#sec_sgd) showed that for SGD on a quadratic loss the fluctuation
+[Section 9.2](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_sgd) showed that for SGD on a quadratic loss the fluctuation
 raises the expected loss above the minimum $\ell^*$ by an amount
 proportional to the rate,
 
@@ -5771,7 +5771,7 @@ of warmup and a cosine decay to a tenth of the peak.
 There is one way around both consequences, and it has to be planned. A
 run with a constant phase can save its full state there, weights and
 moments, and a decay can be started from such a state at any later time
-([Branching Off the Plateau](15_chapter_optimization.md#subsec_scheduler-branching)). The reference run saved one at
+([Branching Off the Plateau](15_chapter_optimization-02-adam-and-adamw.md#subsec_scheduler-branching)). The reference run saved one at
 step 5,100. Continuing from it needs no re-warming, since the rate never
 went down, and no cold start, since the moments are in the file. Whoever
 continues a released model does not have this choice. We therefore take
@@ -7351,7 +7351,7 @@ a few chapters of a novel at once, say 16K tokens, four times its window.
 What has to change?
 
 In the code, almost nothing. The model encodes positions by rotations, and
-[Extending a Trained Model's Context](16_chapter_attention.md#subsec_pos-context-extension) showed that rescaling the rotation
+[Extending a Trained Model's Context](16_chapter_attention-02-positional-information.md#subsec_pos-context-extension) showed that rescaling the rotation
 angles lets a trained model accept inputs longer than any it was trained
 on. That takes one line, and the model then *accepts* 16K tokens. Whether
 it *uses* them is another question, and this section is about telling the
@@ -7462,7 +7462,7 @@ level the model has been reduced to.
 
 ### Extension without Training <a id="extension-without-training" name="extension-without-training"></a>
 
-Rotary position embeddings (RoPE, [Rotary Position Embeddings](16_chapter_attention.md#subsec_pos-rope)) split the
+Rotary position embeddings (RoPE, [Rotary Position Embeddings](16_chapter_attention-02-positional-information.md#subsec_pos-rope)) split the
 queries and keys of a head of width $d_h$ into $d_h/2$ pairs of
 coordinates and rotate pair $m$ at position $i$ by the angle $i\omega_m$.
 The frequencies $\omega_m = 10000^{-2m/d_h}$ fall geometrically from one
@@ -7476,7 +7476,7 @@ $r_m = T_0\omega_m/2\pi$ times within the trained window. A fast pair has
 been round the circle many times, and no gap can show it an angle that it
 has not seen. A pair with $r_m < 1$ has seen only an arc, and a gap longer
 than $T_0$ takes it beyond that arc. The three schemes of
-[Extending a Trained Model's Context](16_chapter_attention.md#subsec_pos-context-extension) differ in which pairs they slow
+[Extending a Trained Model's Context](16_chapter_attention-02-positional-information.md#subsec_pos-context-extension) differ in which pairs they slow
 down.
 
 - *Position interpolation* (Chen et al., 2023) divides every
@@ -7881,7 +7881,7 @@ guessing rate for every gap, and at step 1,017 it finds six values in ten
 at the shortest gaps. The reference model finds one value in five at step
 500, already above chance, and seven in ten by step 1,000. This is
 presumably the formation of induction heads, the two-layer circuit of
-[Section 10.7](16_chapter_attention.md#sec_what-attention-computes) that finds an earlier occurrence of
+[Section 10.7](16_chapter_attention-02-positional-information.md#sec_what-attention-computes) that finds an earlier occurrence of
 the current token and copies what followed it. We have not opened the
 checkpoints to look for the circuit, but
 Olsson et al. (2022) observed the same sudden onset early
@@ -8511,7 +8511,7 @@ larger, with a long-context stage of its authors, reaches 16K.
 In part it is arithmetic. By the formula for $F(T)$, a token in a window
 of a million costs about 170 GFLOP, more than a hundred times a token at
 4K, and nearly all of it is attention scores. The keys and values that
-the reference model caches for one sequence ([Section 11.3](17_chapter_transformers.md#sec_kv-cache)) take
+the reference model caches for one sequence ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)) take
 18,432 bytes per token, which makes about 18 GB at that length. Models
 with such windows do not compute dense attention over all of it, and
 sparse and linear forms of attention are a subject of
@@ -8670,7 +8670,7 @@ billion tokens. We never asked where the two numbers came from, or whether a
 model of half the size that reads twice the tokens, at the same expense,
 would have served us better.
 
-[Section 11.6](17_chapter_transformers.md#sec_scaling-laws) gave a rule for this choice. The loss of a
+[Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) gave a rule for this choice. The loss of a
 language model falls as a power law in its parameters and in its training
 tokens, and for a fixed amount of training compute the lowest loss is
 reached with roughly twenty tokens per parameter. The same section noted
@@ -8721,7 +8721,7 @@ from scipy import optimize, special
 ### The Compute-Optimal Rule and Released Models <a id="the-compute-optimal-rule-and-released-models" name="the-compute-optimal-rule-and-released-models"></a>
 
 Let us begin with the rule and with our own model.
-[Section 11.6](17_chapter_transformers.md#sec_scaling-laws) wrote the validation loss of a model with $N$
+[Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) wrote the validation loss of a model with $N$
 parameters that was trained on $D$ tokens as
 
 $$
@@ -8738,7 +8738,7 @@ read a finite amount of text. The form is due to
 Hoffmann (2022) and is called the Chinchilla law, after the
 model that they trained by it. Training costs about $6N$ floating-point
 operations (FLOPs) per token, so a budget of $C$ FLOPs admits every pair
-with $6ND = C$, and [Section 11.6](17_chapter_transformers.md#sec_scaling-laws) gave the pair with the lowest
+with $6ND = C$, and [Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) gave the pair with the lowest
 loss in closed form. Two sets of constants are in use, those published by
 Hoffmann et al. and a later refit of the same runs by
 Besiroglu et al. (2024). The next cell evaluates the closed
@@ -8746,7 +8746,7 @@ form under both at the compute of the reference run and sets the result
 beside what we trained. In the code and in its printed fits the floor
 $L_\infty$ is called `E`, and the reference model goes by the name of its
 preset, `r2`. The last line of the output is the model that
-[Section 11.6](17_chapter_transformers.md#sec_scaling-laws) singled out, Llama 3 8B
+[Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) singled out, Llama 3 8B
 (Grattafiori et al., 2024).
 
 <a id="budgets-opening" name="budgets-opening"></a>
@@ -8830,7 +8830,7 @@ $$
 <a id="eq_lm_bud_cost" name="eq_lm_bud_cost"></a>
 
 This is the objective that Sardana et al. (2024) proposed.
-A second change comes with it. The rule of [Section 11.6](17_chapter_transformers.md#sec_scaling-laws) fixed
+A second change comes with it. The rule of [Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) fixed
 the compute and asked for the lowest loss. A model that is built to be used
 has a quality to reach, so we now fix the loss at a target $\ell$ and ask
 for the lowest cost. The candidates are the pairs $(N, D)$ on the contour
@@ -8869,13 +8869,13 @@ $$
 The bracket is the lifetime cost divided by the training cost. Without
 demand it equals one, and the condition is the balance
 $\alpha\Delta_N = \beta\Delta_D$ of the training optimum, which is the
-closed form of [Section 11.6](17_chapter_transformers.md#sec_scaling-laws) in another guise. With demand the
+closed form of [Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) in another guise. With demand the
 bracket exceeds one, so $\Delta_N$ must be larger in relation to
 $\Delta_D$: the optimal model is smaller, concedes more loss to its size,
 and recovers it with tokens. This is the whole effect, and everything else
 in this section is a question of how large it is. (Exercise
-[Lifetime compute optimization with inference demand $D_{\textrm{inf}}$](17_chapter_transformers.md#ex_scaling-laws-training-for-inference) of
-[Section 11.6](17_chapter_transformers.md#sec_scaling-laws) reaches the same condition with a Lagrange
+[Lifetime compute optimization with inference demand $D_{\textrm{inf}}$](17_chapter_transformers-02-scaling-laws.md#ex_scaling-laws-training-for-inference) of
+[Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) reaches the same condition with a Lagrange
 multiplier.)
 
 The condition has one solution, and we can say where it lies. Let $N$ grow
@@ -9131,7 +9131,7 @@ however, the FLOP count itself deserves a second look.
 The objective [Eq. 21.6.2](#eq_lm_bud_cost) prices a generated token at a third
 of a training token, because it counts FLOPs. GPU time, however, is billed
 by the second, and a second of decoding performs far fewer FLOPs than a
-second of training. [Prefill vs. Decode on the Roofline](17_chapter_transformers.md#subsec_kv-cache-prefill-decode) gave the
+second of training. [Prefill vs. Decode on the Roofline](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-prefill-decode) gave the
 reason: a step that produces one token per sequence reads every weight of
 the model from memory in order to do a small amount of arithmetic with it.
 
@@ -9166,7 +9166,7 @@ $$
 
 tokens per second. This is the roofline of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model) for a
 decoding step, and it adds the arithmetic to the bound of
-[Batched Decoding](17_chapter_transformers.md#subsec_kv-cache-batching).
+[Batched Decoding](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-batching).
 
 Which of the two times is larger? Leave the cache aside for a moment. In
 bf16 a weight has $w = 2$ bytes, so a step at batch $b$ performs $2Nb$
@@ -9512,7 +9512,7 @@ shrinks the optimal model by less than half.
 
 The demand of this calculation counts generated tokens only. A prompt is
 processed in one pass over all its positions, which is bound by arithmetic
-as training is ([Prefill vs. Decode on the Roofline](17_chapter_transformers.md#subsec_kv-cache-prefill-decode)). Its tokens
+as training is ([Prefill vs. Decode on the Roofline](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-prefill-decode)). Its tokens
 should therefore stay close to the third of a training token that the FLOP
 count gave them. We did not measure a prefill here.
 
@@ -9924,7 +9924,7 @@ reference run the decay alone lowered the loss by about 0.11 nats
 The warning is an old one. Kaplan (2020) read the losses of
 their short budgets off the intermediate checkpoints of one long schedule,
 and Hoffmann et al. pointed out that such losses are too high and make
-data look less useful than it is ([Section 11.6](17_chapter_transformers.md#sec_scaling-laws)). Later
+data look less useful than it is ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)). Later
 reanalyses attribute most of the disagreement between the two studies to
 other causes, among them whether the embedding was counted and how the
 small models were tuned
@@ -10142,9 +10142,9 @@ cannot supply the constants.
        be applied by inserting either count for $N$? Which runs would you
        need in order to fit a law for such models?
 
-1. **A second ladder.** [Five Model Sizes Across Three Data Budgets](17_chapter_transformers.md#subsec_scaling-laws-five-sizes) printed
+1. **A second ladder.** [Five Model Sizes Across Three Data Budgets](17_chapter_transformers-02-scaling-laws.md#subsec_scaling-laws-five-sizes) printed
    the losses of five model sizes at three budgets on WikiText-103, and
-   Exercise [Fitting the Chinchilla law to our 15-point grid](17_chapter_transformers.md#ex_scaling-laws-fit-grid) of that section asked for a
+   Exercise [Fitting the Chinchilla law to our 15-point grid](17_chapter_transformers-02-scaling-laws.md#ex_scaling-laws-fit-grid) of that section asked for a
    fit.
     1. Fit the fifteen points with `fit_law` and compute bootstrap
        intervals for $\alpha$ and $\beta$ as in this section.

@@ -169,8 +169,8 @@ AlexNet expands LeNet from five parameterized layers to eight—five convolution
 Three modeling choices make this larger network effective. The first two are AlexNet's own; the third is our update of it:
 
 1. **ReLU activations:** Replacing saturating sigmoids (whose derivative $\le 1/4$ attenuates deep gradients by $4^{-K}$) with $\textrm{ReLU}(x) = \max(x, 0)$ keeps derivatives at 1 on active units, reaching 25% CIFAR-10 training error six times faster than $\tanh$ (Krizhevsky et al., 2012).
-2. **Dropout:** Applying dropout ($p = 0.5$, [Section 4.6](09_chapter_multilayer-perceptrons.md#sec_dropout)) after both 4096-unit dense layers prevents the classifier head from memorizing the training set.
-3. **He initialization:** AlexNet drew its weights from a Gaussian with a fixed standard deviation of 0.01. We replace it by the initialization that He et al. (2015) derived for ReLU networks three years later. Because ReLU zeroes out roughly half its inputs, we draw weights from $\mathcal{N}(0, 2/n_{\textrm{in}})$ ([He Initialization](09_chapter_multilayer-perceptrons.md#subsec_he_init), with $n_{\textrm{in}} = c_{\textrm{i}} k^2$ for convolutions) and initialize biases to zero.
+2. **Dropout:** Applying dropout ($p = 0.5$, [Section 4.6](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout)) after both 4096-unit dense layers prevents the classifier head from memorizing the training set.
+3. **He initialization:** AlexNet drew its weights from a Gaussian with a fixed standard deviation of 0.01. We replace it by the initialization that He et al. (2015) derived for ReLU networks three years later. Because ReLU zeroes out roughly half its inputs, we draw weights from $\mathcal{N}(0, 2/n_{\textrm{in}})$ ([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init), with $n_{\textrm{in}} = c_{\textrm{i}} k^2$ for convolutions) and initialize biases to zero.
 
 The lazy layers have no weights until the first minibatch fixes their shapes.
 As for LeNet, the `Trainer` then calls the model's `weight_init` on every
@@ -302,7 +302,7 @@ safe from step 1. Here we train AlexNet with peak rate $\eta_0 = 0.03$ (each
 architecture in [Section 7.2](#sec_blocks) likewise uses the highest peak rate at
 which it trains reliably). Below, `cosine_warmup` computes the multiplicative
 schedule factor at step $t$; we save it in `d2l` for reuse across the chapter
-and study learning-rate schedules systematically in [Section 9.7](15_chapter_optimization.md#sec_scheduler).
+and study learning-rate schedules systematically in [Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler).
 [Figure: The learning-rate schedule used throughout this chapter](#fig_cosine_warmup) shows the shape of the schedule.
 
 ![The learning-rate schedule used throughout this chapter. A linear warmup raises the rate from 0 to its peak $\eta_0$ over the first $t_\textrm{w}$ steps, here a tenth of training. The half-cosine of Eq. 7.1.1 then lowers it to 0 at the final step $T$, passing $\eta_0/2$ halfway through the decay.](img/arch-cosine-warmup.svg)
@@ -1059,7 +1059,7 @@ gradients by at least a factor of $1/4$, leaving early layers with tiny
 updates compared with later ones so that no single learning rate fits the
 whole network. Adding depth compounds the issue because every layer rescales
 the activations entering the next. Although ReLU activations and careful
-initialization ([He Initialization](09_chapter_multilayer-perceptrons.md#subsec_he_init)) balance activation variance at step
+initialization ([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)) balance activation variance at step
 zero, nothing keeps those scales aligned once gradient updates begin moving
 the weights.
 
@@ -1236,7 +1236,7 @@ the most recent $1/(1 - \rho) = 10$ minibatches (out of 469 minibatches of
 size 128 per Fashion-MNIST epoch). In *prediction mode*, the layer freezes
 these running estimates and normalizes every input with them, reducing batch
 normalization to a fixed, deterministic affine transformation. Like dropout
-([Section 4.6](09_chapter_multilayer-perceptrons.md#sec_dropout)), batch normalization thus behaves differently during
+([Section 4.6](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout)), batch normalization thus behaves differently during
 training and evaluation.
 
 Watch out for a notorious API inconsistency across libraries: some frameworks
@@ -1593,7 +1593,7 @@ behaved in deep convnets. *Normalizer-free networks* (NFNets)
 normalization layer to state-of-the-art ImageNet accuracy (among models
 trained solely on ImageNet). Rather than normalizing activations, NFNets
 standardize each convolutional kernel's weights directly, preserving throughout
-training the variance balance that initialization ([He Initialization](09_chapter_multilayer-perceptrons.md#subsec_he_init))
+training the variance balance that initialization ([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init))
 establishes only at step zero, and pair this with adaptive gradient clipping
 relative to each weight tensor's norm. Although we will not implement NFNets
 here, their success offers illuminating evidence: the fact that deep convnets
@@ -1706,7 +1706,7 @@ Instead of learning a target mapping $f(\mathbf{x})$ directly, a residual block 
 
 <a id="fig_residual_block" name="fig_residual_block"></a>
 
-Shortcuts also change how gradients travel. For two stacked blocks $\mathbf{x}_1 = \mathbf{x}_0 + g_1(\mathbf{x}_0)$ and $\mathbf{x}_2 = \mathbf{x}_1 + g_2(\mathbf{x}_1)$, the Jacobian $\partial \mathbf{x}_2 / \partial \mathbf{x}_0 = (\mathbf{I} + \partial g_2 / \partial \mathbf{x}_1)(\mathbf{I} + \partial g_1 / \partial \mathbf{x}_0)$ expands into the identity matrix $\mathbf{I}$ plus branch terms, so loss gradients reach early blocks without multiplying through every intermediate weight matrix. (From a continuous-time viewpoint, $\mathbf{x}_{l+1} = \mathbf{x}_l + g_l(\mathbf{x}_l)$ is a unit-step Euler discretization of an ODE $\dot{\mathbf{x}} = g(\mathbf{x}, t)$, [Section 38.3](35_chapter_mdl-dynamics.md#sec_mdl-neural-odes-cnf).)
+Shortcuts also change how gradients travel. For two stacked blocks $\mathbf{x}_1 = \mathbf{x}_0 + g_1(\mathbf{x}_0)$ and $\mathbf{x}_2 = \mathbf{x}_1 + g_2(\mathbf{x}_1)$, the Jacobian $\partial \mathbf{x}_2 / \partial \mathbf{x}_0 = (\mathbf{I} + \partial g_2 / \partial \mathbf{x}_1)(\mathbf{I} + \partial g_1 / \partial \mathbf{x}_0)$ expands into the identity matrix $\mathbf{I}$ plus branch terms, so loss gradients reach early blocks without multiplying through every intermediate weight matrix. (From a continuous-time viewpoint, $\mathbf{x}_{l+1} = \mathbf{x}_l + g_l(\mathbf{x}_l)$ is a unit-step Euler discretization of an ODE $\dot{\mathbf{x}} = g(\mathbf{x}, t)$, [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf).)
 
 It is tempting to conclude that plain networks degrade because their gradients vanish. They do not: He et al. (2016) verified that batch-normalized plain networks maintain healthy gradient norms at every depth. What fails is subtler, and later studies give two complementary accounts. In a deep plain network the gradients at nearby inputs decorrelate as depth grows until they resemble white noise, which leaves SGD without a consistent direction to follow, whereas with shortcuts the correlation decays far more slowly (Balduzzi et al., 2017). Seen from the weights, the loss surface of a deep plain network is rough and chaotic, while shortcuts keep it smooth around the minimizer (Li et al., 2018). The Jacobian above suggests why. Expanded over $L$ blocks, the product of factors $\mathbf{I} + \partial g_l / \partial \mathbf{x}_{l-1}$ is a sum over $2^L$ paths, and most of the gradient flows along the short ones, so a ResNet trains like an ensemble of fairly shallow networks (Veit et al., 2016). Removing a single block from such an ensemble does little harm, a fact that the stochastic depth of [Section 7.6](#sec_training_recipes) turns into a regularizer.
 
@@ -1804,7 +1804,7 @@ Counting the stem, two convolutions per block, and the linear head yields
 $6n + 2$ layers in total: 20 layers for $n = 3$ and 56 layers for $n = 9$.
 Passing either `plain_block` or `Residual` as `block` builds the matched pair.
 As before, we initialize all weights with He initialization
-([He Initialization](09_chapter_multilayer-perceptrons.md#subsec_he_init)) and train using `d2l.cosine_warmup`
+([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)) and train using `d2l.cosine_warmup`
 ([Section 7.1](#sec_alexnet)) with peak learning rate 0.1—a rate that destabilized
 unnormalized networks in [Section 7.2](#sec_blocks) but trains smoothly here thanks
 to batch normalization after every convolution ([Section 7.3](#sec_batch_norm)).
@@ -2206,7 +2206,7 @@ upsamples back to full resolution, concatenating each upsampled feature map
 with the matching high-resolution map from the encoder path. Because
 concatenation happens only once per spatial scale rather than at every layer,
 memory stays modest; the same U-Net backbone later powered modern image
-diffusion models ([Section 17.4](23_chapter_diffusion-models.md#sec_diffusion-images)).
+diffusion models ([Section 17.4](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-images)).
 
 ### Summary <a id="summary-4" name="summary-4"></a>
 
@@ -2453,7 +2453,7 @@ a compact MobileNetV1-style network using the clean block of
 [Figure: A depthwise-separable block from $c_\textrm{i}$ to $c_\textrm{o}$…](#fig_dws_block) so the factorization itself stays front and center.
 Because every convolution is followed by batch normalization, all convolutions
 omit biases, and all convolutional and linear weights use He initialization
-([Section 4.4](09_chapter_multilayer-perceptrons.md#sec_numerical_stability)).
+([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)).
 
 <a id="efficient-convnets-a-mini-mobilenet-1" name="efficient-convnets-a-mini-mobilenet-1"></a>
 
@@ -2485,7 +2485,7 @@ ten class logits.
 Here we also upgrade the optimizer to SGD with momentum 0.9, which accumulates
 an exponentially weighted moving average of past gradients so effective step
 sizes can reach up to ten times a plain SGD step at the same learning rate
-([Section 9.4](15_chapter_optimization.md#sec_momentum)). Because of this change in optimizer, do not compare
+([Section 9.4](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_momentum)). Because of this change in optimizer, do not compare
 the raw accuracies here directly with the plain-SGD ResNet-18 runs of
 [Section 7.4](#sec_resnet). As before, the learning rate anneals smoothly to zero
 along a half-cosine ([Section 7.1](#sec_alexnet)) over the `num_steps` training
@@ -3233,7 +3233,7 @@ CutMix from minibatch to minibatch (see the exercises below).
 
 #### Stochastic Depth <a id="stochastic-depth" name="stochastic-depth"></a>
 
-While dropout ([Section 4.6](09_chapter_multilayer-perceptrons.md#sec_dropout)) randomly zeroes out individual
+While dropout ([Section 4.6](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout)) randomly zeroes out individual
 activations during training, *stochastic depth*
 (Huang, 2016) drops entire residual branches at random:
 with probability $p$, a block's residual branch is bypassed so the block
@@ -3367,7 +3367,7 @@ long training runs.
 
 Now let us assemble these pieces and run a head-to-head test on a single
 fixed architecture: the ResNet-18 of [Section 7.4](#sec_resnet), rebuilt from
-`d2l.Residual` with He initialization ([Section 4.4](09_chapter_multilayer-perceptrons.md#sec_numerical_stability)). We
+`d2l.Residual` with He initialization ([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)). We
 train on a random subset of 10,000 Fashion-MNIST images resized to
 $96 \times 96$ (shared by both recipes within each run): using fewer training
 examples amplifies the role of regularization while keeping repeated
@@ -4168,7 +4168,7 @@ def stage(self, depth, num_channels, groups, bot_mul):
 Assembling the stem, one stage per `(depth, num_channels, groups, bot_mul)`
 entry in `arch`, and the global-pooling head completes `AnyNet`. As in
 [Section 7.4](#sec_resnet), all convolutional and linear weights use He
-initialization ([He Initialization](09_chapter_multilayer-perceptrons.md#subsec_he_init)), and convolutions omit biases before
+initialization ([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)), and convolutions omit biases before
 batch normalization.
 
 <a id="cnn-design-the-anynet-design-space-3" name="cnn-design-the-anynet-design-space-3"></a>
@@ -4199,7 +4199,7 @@ same training protocol, we attach the optimizer directly to `AnyNet`—matching
 the protocol used by Radosavovic et al. (2020) (and
 Recipe A in [Section 7.6](#sec_training_recipes)): SGD with momentum 0.9
 ([Section 7.5](#sec_efficient_cnns), [Chapter 9](15_chapter_optimization.md#chap_optimization)), coupled weight
-decay ([Section 2.7](07_chapter_linear-regression.md#sec_weight_decay)), and our chapter-wide `d2l.cosine_warmup`
+decay ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)), and our chapter-wide `d2l.cosine_warmup`
 schedule ([Section 7.1](#sec_alexnet), warming up over the first 10% of `num_steps`
 to `lr` and decaying along a half-cosine to zero). Whereas the paper sets
 weight decay to $5 \times 10^{-5}$ for 100 ImageNet epochs, for our shorter

@@ -165,7 +165,7 @@ exchange a message ([Section 22.5](#sec_lm_server_paths) to
 
 The roofline, number formats, compilation and the ring all-reduce belong to
 [Chapter 13](19_chapter_computational-performance.md#chap_performance), which we assume together with the key–value
-cache ([Section 11.3](17_chapter_transformers.md#sec_kv-cache)); we restate what we need in a sentence and do
+cache ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)); we restate what we need in a sentence and do
 not teach it again. The algorithms that divide a model among chips, and what
 becomes of utilization and of failures on a large cluster, are the subject
 of [Parallelism Beyond One Node](24_chapter_lm-06-parallelism.md#chap_lm_parallelism). Kernels for decoding and serving systems
@@ -1218,7 +1218,7 @@ on an A100 are a prediction that one run will settle.
 ## Kernels, Tiles and Fusion <a id="sec_lm_kernels" name="sec_lm_kernels"></a>
 
 The fastest code in this book so far was written by somebody else. In
-[Section 10.5](16_chapter_attention.md#sec_attention-at-scale) we derived the blockwise online softmax,
+[Section 10.5](16_chapter_attention-02-positional-information.md#sec_attention-at-scale) we derived the blockwise online softmax,
 wrote it as a Python loop over chunks of keys, and then timed the
 framework's fused FlashAttention kernel against our loop without opening it.
 In [Section 13.3](19_chapter_computational-performance.md#sec_compilation) we watched a compiler merge a chain of
@@ -1276,7 +1276,7 @@ import triton.language as tl
 We need two attention shapes. The reference model has 18 layers of width
 768. Each layer has 12 query heads of dimension 64, and every three of them
 share one of 4 key–value heads. This is the grouped-query attention of
-[Shrinking the KV Cache](17_chapter_transformers.md#sec_kv-cache-reduction), and we give the model a batch of 8
+[Shrinking the KV Cache](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache-reduction), and we give the model a batch of 8
 sequences.
 
 Qwen3-8B, the open model of the previous section, has 32 query heads and 8
@@ -1301,7 +1301,7 @@ d2l.attention_shapes(shapes, seq,
 One head's keys and values occupy 1 MiB for the reference model and 2 MiB
 for Qwen3-8B, a few percent of the 72 MiB cache.
 
-Now recall the online softmax of [Section 10.5](16_chapter_attention.md#sec_attention-at-scale). For each
+Now recall the online softmax of [Section 10.5](16_chapter_attention-02-positional-information.md#sec_attention-at-scale). For each
 query it keeps three running statistics: the largest score seen so far, $m$,
 the sum $s$ of the exponentials $e^{a_j - m}$ of the scores, and the sum
 $\mathbf{o}$ of the values weighted by them. When a new block of scores
@@ -1321,7 +1321,7 @@ query, and no row of the score matrix was ever needed whole. Every version
 of attention in this section runs this recurrence. They differ only in where
 the scores live while it runs.
 
-Our first version is the `chunked_attention` of [A Chunked Implementation](16_chapter_attention.md#subsec_attn-chunked),
+Our first version is the `chunked_attention` of [A Chunked Implementation](16_chapter_attention-02-positional-information.md#subsec_attn-chunked),
 extended to a batch and to grouped heads. It walks through the keys in
 chunks of 512. The query heads that share a key–value head are stacked as
 rows against it, so no key is copied. The two products of each chunk run in
@@ -1410,7 +1410,7 @@ chunk and 90 GB per call. At the 950 GB/s that the previous section measured
 for this card, moving 90 GB takes 95 ms. The loop is, in effect, a program
 for moving scores that does some arithmetic on the side.
 
-This was the diagnosis of [Section 10.5](16_chapter_attention.md#sec_attention-at-scale): chunking bounds
+This was the diagnosis of [Section 10.5](16_chapter_attention-02-positional-information.md#sec_attention-at-scale): chunking bounds
 the memory that the loop allocates and leaves its traffic unchanged. The
 fused kernel computes the same scores and sends none of them to memory. How
 does it arrange that? Can we write such a kernel ourselves? And if we can,
@@ -1781,7 +1781,7 @@ lose are the instructive ones.
 #### An RMSNorm Kernel <a id="subsec_lm_hw_rmsnorm" name="subsec_lm_hw_rmsnorm"></a>
 
 Our first kernel is RMSNorm, the normalization of
-[Section 11.1](17_chapter_transformers.md#sec_transformer-block): every row $\mathbf{x}$ of $d$ numbers is
+[Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block): every row $\mathbf{x}$ of $d$ numbers is
 divided by the root of its mean square and multiplied by a vector of gains,
 $\mathbf{y} = \boldsymbol{\gamma} \odot \mathbf{x} / \sqrt{\mathrm{mean}(\mathbf{x}^2) + \epsilon}$.
 It is the simplest kernel that still has something to fuse, a reduction over
@@ -2393,7 +2393,7 @@ can help a product with one row.
        quantization matters less for this kernel than for the fixed tile of
        a matrix product.
 
-1. <a id="ex_lm_hw_kernels-backward" name="ex_lm_hw_kernels-backward"></a>**The backward pass.** [Section 10.5](16_chapter_attention.md#sec_attention-at-scale) noted that
+1. <a id="ex_lm_hw_kernels-backward" name="ex_lm_hw_kernels-backward"></a>**The backward pass.** [Section 10.5](16_chapter_attention-02-positional-information.md#sec_attention-at-scale) noted that
    FlashAttention stores only the log-normalizer $m + \log s$ of every query
    and recomputes the scores during backpropagation.
     1. Given the gradient with respect to the output, write the gradients
@@ -2581,7 +2581,7 @@ class ServingModel:  #@save
 First the parameters. Each layer has four attention projections and a gated
 MLP of three matrices. With grouped-query attention the keys and values have
 fewer heads than the queries, 8 against 32 in Qwen3-8B. A mixture of experts
-([Section 11.7](17_chapter_transformers.md#sec_moe)) replaces the MLP by $E$ smaller ones and a router that
+([Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe)) replaces the MLP by $E$ smaller ones and a router that
 sends each token to $K$ of them. `n_params` therefore returns two counts:
 every parameter that the model holds, and the parameters that one token
 uses. For a dense model the two agree. The branches for latent attention and
@@ -2636,7 +2636,7 @@ Qwen3-8B. The bytes read have the cell after this one to themselves.
 
 A fourth kind of byte belongs to the context and not to the model. The
 key–value cache holds a key and a value for every layer, key–value head and
-token ([Memory Capacity and the Hardware Roofline](17_chapter_transformers.md#subsec_kv-cache-memory)):
+token ([Memory Capacity and the Hardware Roofline](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-memory)):
 $k_\textrm{KV} = 2\, n_\textrm{layers} H_\textrm{kv}\, d_h\, b_\textrm{el}$
 bytes per token for $H_\textrm{kv}$ heads of width $d_h$ at $b_\textrm{el}$
 bytes per number. (That section wrote $L$ for the number of layers. In this
@@ -2777,7 +2777,7 @@ chip.
 
 The FLOPs are familiar: about $6N$ per token for $N$ matrix parameters,
 $2N$ in the forward and $4N$ in the backward pass
-([Section 11.6](17_chapter_transformers.md#sec_scaling-laws)), plus attention. We take the count from
+([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)), plus attention. We take the count from
 `flops_per_token` of [Section 21.2](24_chapter_lm-04-pretraining.md#sec_lm_reference_model), with causal attention
 counted at half, and correct it in two places for what our benchmark runs:
 an untied input embedding is a lookup, and the chunked loss computes the
@@ -2975,7 +2975,7 @@ The formula also takes a common phrase apart. "Decode is memory-bound" is
 true, and it means two different things. At a small batch the memory in
 question is the weights, and batching shares them, since one read serves
 every sequence. At a long context it is the caches, and batching shares
-nothing ([Batched Decoding](17_chapter_transformers.md#subsec_kv-cache-batching)). The first kind of memory-bound
+nothing ([Batched Decoding](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-batching)). The first kind of memory-bound
 decode gets cheaper per token with every user who joins. The second does
 not.
 
@@ -3057,7 +3057,7 @@ The budget is spent after about 630 tokens.
 `L_crit` and `b_star` compute the two quantities, and `max_batch` above gave
 the wall. Since $L_\textrm{crit}$ is inversely proportional to
 $k_\textrm{KV}$, a cache a tenth the size moves it tenfold, which is one of
-the reasons for the cache compression of [Shrinking the KV Cache](17_chapter_transformers.md#sec_kv-cache-reduction).
+the reasons for the cache compression of [Shrinking the KV Cache](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache-reduction).
 
 <a id="workload-hardware-b-star" name="workload-hardware-b-star"></a>
 
@@ -3135,7 +3135,7 @@ one number for a dense model: 8.2 billion parameters held, 7.6 billion
 multiplied, and two bytes read for each of the latter. A mixture of experts
 pulls them apart, and that is its purpose. All experts must be held, so the
 total parameters set the capacity. A token is multiplied with $K$ experts
-only, so the active parameters set the FLOPs ([Section 11.7](17_chapter_transformers.md#sec_moe)). The bytes
+only, so the active parameters set the FLOPs ([Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe)). The bytes
 of a step fall between the two, at a place that depends on the batch,
 because different tokens choose different experts.
 
@@ -3692,7 +3692,7 @@ number of chips. (In software, a step that verifies several drafted tokens
 moves it as well.) At long contexts the line is short, because
 $b_\textrm{max}$ is a handful of sequences. More capacity lengthens it,
 which is the case for parts with very large memory, and so does a smaller
-cache per token ([Shrinking the KV Cache](17_chapter_transformers.md#sec_kv-cache-reduction)).
+cache per token ([Shrinking the KV Cache](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache-reduction)).
 
 A chip chosen for training, finally, is chosen for its FLOP/s and its
 network links. A dense model that fits one node leaves both largely unused
@@ -3712,7 +3712,7 @@ a model with the architecture of DeepSeek-V3 (Liu et al., 2024),
 with 8-bit weights and cache on eight chips, at 45 tokens per second per
 user and a context of about 8,700 tokens. That architecture is a mixture of
 experts with a shared expert and with multi-head latent attention, the
-compressed cache of [Shrinking the KV Cache](17_chapter_transformers.md#sec_kv-cache-reduction), and the extra branches
+compressed cache of [Shrinking the KV Cache](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache-reduction), and the extra branches
 of `n_params` and `kv_bytes_per_token` exist for it.
 
 <a id="workload-hardware-other-chips" name="workload-hardware-other-chips"></a>
@@ -6206,7 +6206,7 @@ the box at its best placement, and about 8 ms at the rate of NVLink.
 
 Is two thirds of a second much? Compare it with the arithmetic of the same
 pass. A forward pass costs about two FLOPs per parameter and token
-([Section 11.6](17_chapter_transformers.md#sec_scaling-laws)), which for the 8.2 billion parameters of this
+([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)), which for the 8.2 billion parameters of this
 model and 4,096 tokens is about 65 TFLOP. One card multiplies at no more
 than about 160 TFLOP/s in bf16 ([Section 22.1](#sec_lm_accelerator_design)), so two
 cards that shared the work would need at least 0.2 s each. The count is
@@ -6905,7 +6905,7 @@ parallelism copies the model to $k$ groups of chips, gives each a share of
 the batch and sums the gradients once per step. Pipeline parallelism cuts
 the stack of layers into $p$ stages on different chips. Tensor parallelism
 splits every weight matrix over $t$ chips ([Three Ways to Split](19_chapter_computational-performance.md#subsec_mg-splitting)).
-Expert parallelism, for a mixture of experts ([Section 11.7](17_chapter_transformers.md#sec_moe)), places the
+Expert parallelism, for a mixture of experts ([Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe)), places the
 experts on $e$ chips and sends every token to the chips that hold its
 experts. The numbers $t$, $e$, $p$ and $k$ are the *degrees* of the axes.
 
@@ -6935,7 +6935,7 @@ pass (Shoeybi et al., 2019). The count has five steps.
 1. *The time to send them.* A link that carries $\beta$ bytes per second in
    one direction needs these bytes divided by $\beta$.
 1. *The arithmetic.* Training costs 6 FLOPs per token for every parameter of
-   a weight matrix ([Section 11.6](17_chapter_transformers.md#sec_scaling-laws)). A layer with
+   a weight matrix ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)). A layer with
    $N_\textrm{layer}$ such parameters costs $6 N_\textrm{layer}$ FLOPs per
    token. Each chip does $1/t$ of them, at the rate $P_\textrm{eff}$ that it
    achieves in training.
@@ -9540,7 +9540,7 @@ becomes bound by arithmetic, at any batch.
 Training has no batch-one problem. A training step is made as large as
 memory allows, and the question is which part of the chip's peak rate it
 uses. Let a model need $F_\textrm{tok}$ FLOPs per token, about $6N$ for $N$
-matrix parameters plus a term for attention ([Section 11.6](17_chapter_transformers.md#sec_scaling-laws)). A
+matrix parameters plus a term for attention ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)). A
 card that achieves the fraction MFU of its peak rate $P_\textrm{peak}$, the
 *model FLOPs utilization* of [Section 22.3](#sec_lm_workload_hardware), trains
 $\textrm{MFU} \cdot P_\textrm{peak} / F_\textrm{tok}$ tokens per second, and
@@ -9721,7 +9721,7 @@ def cost_per_mtok_serve(price_gpu_h, tps_per_gpu, utilization=1.0):  #@save
 #### Cost of Training <a id="cost-of-training" name="cost-of-training"></a>
 
 Let us check [Eq. 22.8.5](#eq_lm_hw_cost_train) against arithmetic that we know.
-[Section 11.6](17_chapter_transformers.md#sec_scaling-laws) estimated a training run at $6ND$ FLOPs for a
+[Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) estimated a training run at $6ND$ FLOPs for a
 model with $N$ parameters and $D$ tokens. With $F_\textrm{tok} = 6N$, a
 goodput of one and a price of one unit per GPU-hour, the formula counts
 GPU-hours.

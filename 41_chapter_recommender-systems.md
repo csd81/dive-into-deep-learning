@@ -656,7 +656,7 @@ scores
    $\mathbf A$. Then prove that
    $\min\{\tfrac12(\|\mathbf P\|_F^2+\|\mathbf Q\|_F^2) :
    \mathbf P\mathbf Q^\top=\mathbf X\}=\|\mathbf X\|_*$, the sum of the
-   singular values of $\mathbf X$ ([Section 33.5](30_chapter_mdl-linear-algebra.md#sec_mdl-svd-low-rank)). For the
+   singular values of $\mathbf X$ ([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)). For the
    upper bound, split the singular values evenly between the factors of the
    SVD $\mathbf X=\mathbf U\boldsymbol\Sigma\mathbf V^\top$. For the lower
    bound, write $\|\mathbf X\|_*=\mathrm{tr}(\mathbf U^\top\mathbf X

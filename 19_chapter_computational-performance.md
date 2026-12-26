@@ -143,7 +143,7 @@
 Until now we have trained every model by writing the network, starting the
 training loop, and waiting, taking step time and memory as given. That stops
 working when a run takes days, a model does not fit on the card, or a second
-GPU makes training slower. Consider the GPT of [Section 11.2](17_chapter_transformers.md#sec_gpt), made twice
+GPU makes training slower. Consider the GPT of [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt), made twice
 as wide to give the GPU more work. Dividing the arithmetic of one training
 step by the GPU's peak rate gives the shortest time the step could take, yet
 the measured step takes several times longer. Where does the rest of the time
@@ -177,8 +177,8 @@ GPUs and accounts for its step in milliseconds.
 
 We assume you can time GPU code and read its peak memory
 ([Section 5.7](10_chapter_builders-guide.md#sec_use_gpu)), know bf16 and tf32 ([Section 5.5](10_chapter_builders-guide.md#sec_numerics)), and
-have met the GPT and its key–value cache ([Section 11.2](17_chapter_transformers.md#sec_gpt),
-[Section 11.3](17_chapter_transformers.md#sec_kv-cache)). Every measurement comes from one host with four
+have met the GPT and its key–value cache ([Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt),
+[Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)). Every measurement comes from one host with four
 RTX 4090 cards, PyTorch 2.11, and JAX 0.12. On your machine the times will
 differ; the counts of FLOPs and bytes will not, nor will the method that
 turns them into predictions.
@@ -241,7 +241,7 @@ torch.set_float32_matmul_precision('high')
 
 Before timing anything, we can predict from an operation's shapes which
 resource limits it. We used this idea briefly in
-[Prefill vs. Decode on the Roofline](17_chapter_transformers.md#subsec_kv-cache-prefill-decode) to explain why prefill processes
+[Prefill vs. Decode on the Roofline](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-prefill-decode) to explain why prefill processes
 tokens much faster than autoregressive decoding; here we develop it in full.
 
 #### Counting FLOPs and Bytes <a id="counting-flops-and-bytes" name="counting-flops-and-bytes"></a>
@@ -847,7 +847,7 @@ floating-point operations. Where do these two numbers come from, and why does
 moving a byte take so much longer than a FLOP?
 
 Consider generating text one token at a time with a 1B-parameter GPT
-([Section 11.3](17_chapter_transformers.md#sec_kv-cache)). In bf16 its weights occupy 2 GB, and every generated
+([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)). In bf16 its weights occupy 2 GB, and every generated
 token reads all of them. The arithmetic for one token ($2 \times 10^9$ FLOPs)
 takes the tensor cores 12 µs, while reading 2 GB of weights at the achieved
 0.9 TB/s takes 2.2 ms. A single stream therefore decodes at most ~450
@@ -1162,7 +1162,7 @@ peak bf16 throughput.
 ### Workloads on the Roofline <a id="subsec_hw-two-workloads" name="subsec_hw-two-workloads"></a>
 
 Language model inference spans two regimes
-([Prefill vs. Decode on the Roofline](17_chapter_transformers.md#subsec_kv-cache-prefill-decode)). *Prefill* processes a prompt of
+([Prefill vs. Decode on the Roofline](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-prefill-decode)). *Prefill* processes a prompt of
 $n$ tokens in parallel, achieving intensity $I \approx n$ (up to the layer
 width) and running on the compute roof. *Decode* generates one token per step,
 reading all $2N$ bytes of bf16 weights plus the KV cache for an intensity of
@@ -1191,14 +1191,14 @@ yet $C/\beta$ stays near **20 ms** (24 ms on H100 and RTX 4090, 22.5 ms on
 B200, 18 ms on RTX 5090). Any dense model that fills its GPU therefore decodes
 a single stream at roughly 40–55 tokens/s, whether on a consumer card or a
 flagship data-center GPU. The bound assumes that every token reads every
-weight. A mixture-of-experts model ([Section 11.7](17_chapter_transformers.md#sec_moe)) reads only the experts
+weight. A mixture-of-experts model ([Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe)) reads only the experts
 that its router selects for a token, so it decodes faster than $C/\beta$
 suggests.
 
 Batching $B$ concurrent sequences amortizes weight reads across $B$ tokens,
 raising weight intensity to $I \approx B$ FLOP/byte until $B$ reaches the
 ridge point (as measured in [The Bandwidth Roof and the Compute Roof](#subsec_perf-roofline-test)), though each
-sequence still reads its own KV cache ([Batched Decoding](17_chapter_transformers.md#subsec_kv-cache-batching)).
+sequence still reads its own KV cache ([Batched Decoding](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-batching)).
 
 #### Rules of Thumb <a id="rules-of-thumb" name="rules-of-thumb"></a>
 
@@ -1356,7 +1356,7 @@ os.environ['TEARDOWN_CUPTI'] = '1'
 
 The operations of a neural network form a directed *computation graph* whose
 nodes are primitive operations and whose edges carry tensors
-([Figure: The computation graph of a two-layer network with a loss](#fig_compute_graph)). While eager autograd ([Section 1.5](06_chapter_preliminaries.md#sec_autograd))
+([Figure: The computation graph of a two-layer network with a loss](#fig_compute_graph)). While eager autograd ([Section 1.5](06_chapter_preliminaries-02-calculus.md#sec_autograd))
 records a backward tape during the forward pass, that record arrives too late
 to optimize the forward pass itself: by the time the tape exists, every
 operation has already paid host dispatch time $h$ and made its own round trip
@@ -1532,7 +1532,7 @@ Compilers routinely fuse two patterns:
 
 Compilers do not invent new algorithms: they cannot speed up a compute-bound
 matrix product, nor can they discover tiled algorithms like FlashAttention
-([Section 10.5](16_chapter_attention.md#sec_attention-at-scale), (Dao et al., 2022)), which avoids
+([Section 10.5](16_chapter_attention-02-positional-information.md#sec_attention-at-scale), (Dao et al., 2022)), which avoids
 materializing the $T \times T$ attention matrix via online softmax rescaling
 (written by hand in CUDA or Triton (Tillet et al., 2019)).
 
@@ -1769,7 +1769,7 @@ for small models and batches.
     1. Inspect the step with `torch._dynamo.explain`: how many graphs does it
        capture, and where does it break?
     1. Count the minimum parameter-sized arrays read and written by one SGD
-       update versus one Adam update ([Section 9.5](15_chapter_optimization.md#sec_adam)), time eager and
+       update versus one Adam update ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)), time eager and
        compiled steps for both optimizers, and explain why compiling the
        update gains more for one than the other.
 
@@ -1844,7 +1844,7 @@ and Adam stores two moment estimates (**16 bytes/parameter**,
 four in fp32 and holds a 16-bit weight copy during the step (**18
 bytes/parameter**).
 
-Our reference model is `d2l.GPT` ([Section 11.2](17_chapter_transformers.md#sec_gpt)) with width $d = 2048$, 16
+Our reference model is `d2l.GPT` ([Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt)) with width $d = 2048$, 16
 heads, $L = 18$ pre-norm SwiGLU blocks, vocabulary $V = 50{,}257$, and learned
 positional embeddings. Each block holds ~$12d^2 \approx 50$M parameters
 (~0.9B across 18 blocks, plus ~0.1B in the tied token embedding). Inspecting
@@ -2956,7 +2956,7 @@ Multi-GPU benchmarks follow one of two conventions: *strong scaling* holds the
 global batch $B$ fixed as $k$ grows (aiming to finish the same step faster),
 whereas *weak scaling* holds the per-GPU batch $b$ fixed so the global batch
 grows as $kb$ (aiming for $k\times$ throughput in examples/s, though larger
-global batches alter optimization dynamics, [Section 9.8](15_chapter_optimization.md#sec_batch_size)).
+global batches alter optimization dynamics, [Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size)).
 Strong scaling is the regime of *Amdahl's law* (Amdahl, 1967): the part
 of the step that does not parallelize, here the host launcher and the
 gradient exchange, caps the speedup however many GPUs we add. Weak scaling is
@@ -3751,7 +3751,7 @@ The collective operations behind data-parallel and sharded training.
 | allreduce | the full sum | gradients in data parallelism |
 | reduce-scatter | one $1/k$ shard of the sum | gradients in ZeRO and FSDP |
 | all-gather | every shard, concatenated | weights in ZeRO and FSDP |
-| all-to-all | a distinct slice from each GPU | token routing in mixtures of experts ([Section 11.7](17_chapter_transformers.md#sec_moe)) |
+| all-to-all | a distinct slice from each GPU | token routing in mixtures of experts ([Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe)) |
 
 ### Memory and Communication <a id="memory-and-communication" name="memory-and-communication"></a>
 
@@ -4008,7 +4008,7 @@ GPUs to train a 36-block GPT whose 28.6 GiB state fits on neither card alone.
 
 Each section of this chapter has isolated one cause of a slow training step and the change that removes it: host dispatch overhead, memory traffic from small kernels, wide number formats, and single-GPU boundaries. A real training step suffers from several at once, and removing one shifts the bottleneck to the others. Here we take a single model, as a practitioner would, and ask how much faster its training step can become—and in what order the changes should be applied.
 
-The model is the GPT of [Section 11.2](17_chapter_transformers.md#sec_gpt) with its width doubled to 512 (19 million parameters). One training step on 64 windows of 128 bytes ($8{,}192$ tokens) performs about $6 \times 1.9 \times 10^{7} \times 8{,}192 \approx 9 \times 10^{11}$ FLOPs: two per parameter and token in the forward pass and four in the backward pass. On an RTX 4090 ($165\text{ TFLOP/s}$ in bf16), the arithmetic needs less than $6\text{ ms}$. A plain fp32 step with AdamW takes about $25\text{ ms}$. The number format alone accounts for about $6\text{ ms}$ of that $19\text{ ms}$ gap (tf32 tensor cores run at half the bf16 rate, requiring $11\text{ ms}$); the remaining $13\text{ ms}$ or so is time in which the tensor cores run below peak or sit idle.
+The model is the GPT of [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt) with its width doubled to 512 (19 million parameters). One training step on 64 windows of 128 bytes ($8{,}192$ tokens) performs about $6 \times 1.9 \times 10^{7} \times 8{,}192 \approx 9 \times 10^{11}$ FLOPs: two per parameter and token in the forward pass and four in the backward pass. On an RTX 4090 ($165\text{ TFLOP/s}$ in bf16), the arithmetic needs less than $6\text{ ms}$. A plain fp32 step with AdamW takes about $25\text{ ms}$. The number format alone accounts for about $6\text{ ms}$ of that $19\text{ ms}$ gap (tf32 tensor cores run at half the bf16 rate, requiring $11\text{ ms}$); the remaining $13\text{ ms}$ or so is time in which the tensor cores run below peak or sit idle.
 
 We follow the method of [Section 13.1](#sec_perf_model): count, predict, measure, and explain the difference. Before each change, the profile of the previous step bounds what the change can gain; after it, we compare. Each change is measured cumulatively on top of the previous ones. The section concludes by checking that the fastest step still trains the model and accounting for where its remaining time goes.
 
@@ -4046,7 +4046,7 @@ Every change in this section is judged by the same measurement, so the model, da
 
 #### Model and Data <a id="model-and-data" name="model-and-data"></a>
 
-We train `d2l.GPT` ([Section 11.2](17_chapter_transformers.md#sec_gpt)): six pre-norm blocks with eight attention heads each, rotary position embeddings, RMSNorm, SwiGLU, and an input embedding tied to the output layer. The data are 128-byte windows of WikiText-103 drawn at random offsets over the 256-byte vocabulary (`d2l.WikiText103`, [Section 9.3](15_chapter_optimization.md#sec_test_models)).
+We train `d2l.GPT` ([Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt)): six pre-norm blocks with eight attention heads each, rotary position embeddings, RMSNorm, SwiGLU, and an input embedding tied to the output layer. The data are 128-byte windows of WikiText-103 drawn at random offsets over the 256-byte vocabulary (`d2l.WikiText103`, [Section 9.3](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_test_models)).
 
 We double the width from 256 to 512 so the matrix products sit comfortably in the compute-bound regime ([Section 13.1](#sec_perf_model)). Multiplying an $n \times d$ activation matrix by a $d \times d'$ weight matrix performs $2ndd'$ FLOPs and moves $b(nd + dd' + nd')$ bytes ($b$ bytes per element). For $n = 8{,}192$ tokens at width $d = 512$, the block projections reach $125\text{--}185\text{ FLOP/byte}$ in tf32 ($b = 4$) and $250\text{--}370\text{ FLOP/byte}$ in bf16 ($b = 2$), well above the RTX 4090 ridge points ($82\text{ FLOP/byte}$ for tf32 and $164\text{ FLOP/byte}$ for bf16). A faster number format therefore shortens these products directly. At width 256 they straddle the ridge point (Exercise [Width 256](#ex_ft-width)).
 
@@ -4122,11 +4122,11 @@ Steps that perform substantial host work are sensitive to background host activi
 
 ### A Single GPU <a id="subsec_ft-rungs" name="subsec_ft-rungs"></a>
 
-We first optimize the training step on a single GPU, one change at a time, starting from the baseline implementation of [Section 11.2](17_chapter_transformers.md#sec_gpt).
+We first optimize the training step on a single GPU, one change at a time, starting from the baseline implementation of [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt).
 
 #### Baseline <a id="subsec_ft-baseline" name="subsec_ft-baseline"></a>
 
-The baseline is the standard training step of [Section 11.2](17_chapter_transformers.md#sec_gpt) with AdamW: forward pass, cross-entropy loss, backward pass, and parameter update.
+The baseline is the standard training step of [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt) with AdamW: forward pass, cross-entropy loss, backward pass, and parameter update.
 
 The step runs eagerly: Python and autograd dispatch each forward and backward operation as individual kernel launches, while AdamW (`fused=True`) updates all parameters and moments in a few fused kernels. `make_step` packages the training step; its `forward` and `bf16` arguments support the modifications in the subsections ahead.
 
@@ -4253,7 +4253,7 @@ Increasing the minibatch size amortizes fixed per-step costs over more tokens. B
 
 Together, these move $40\text{ bytes/param}$, or $0.76\text{ GB/step}$. At $1.0\text{ TB/s}$ of memory bandwidth, this fixed work takes about $0.75\text{ ms}$—roughly $1/16$ of a $12\text{--}13\text{ ms}$ bf16 step at batch size 64. Growing the minibatch $8\times$ from 64 to 512 windows ($65{,}536$ tokens) amortizes $7/8$ of this fixed cost, predicting around a 5% throughput gain.
 
-Even a modest single-GPU gain is worthwhile because data parallelism scales well only when the per-GPU step time is much longer than the gradient allreduce ([Data Parallelism](#subsec_ft-dp)). Keep in mind, however, that larger batches reduce sample efficiency once the batch size exceeds the critical batch size ([Section 9.8](15_chapter_optimization.md#sec_batch_size), Exercise [Throughput versus time to target](#ex_ft-target)). Because activation memory grows linearly with batch size, we also record peak memory beyond weights and optimizer state ([Measured Peak Memory](#subsec_mp-measuring)).
+Even a modest single-GPU gain is worthwhile because data parallelism scales well only when the per-GPU step time is much longer than the gradient allreduce ([Data Parallelism](#subsec_ft-dp)). Keep in mind, however, that larger batches reduce sample efficiency once the batch size exceeds the critical batch size ([Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size), Exercise [Throughput versus time to target](#ex_ft-target)). Because activation memory grows linearly with batch size, we also record peak memory beyond weights and optimizer state ([Measured Peak Memory](#subsec_mp-measuring)).
 
 <a id="fast-transformer-rungs-each-one-measured-3" name="fast-transformer-rungs-each-one-measured-3"></a>
 
@@ -4487,7 +4487,7 @@ Note that each speedup ratio depends on its position in the sequence (Exercise [
 
 #### Training Check <a id="training-check" name="training-check"></a>
 
-Higher throughput is useless if an optimization silently breaks training. We verify correctness by training two identically initialized models (one with the baseline step and one with the final compiled bf16 step) on the same 200 minibatches of 512 windows ($\sim 13\text{M}$ tokens), using a 50-step linear learning-rate warm-up to prevent late AdamW loss spikes ([Section 11.2](17_chapter_transformers.md#sec_gpt)). We check that both models agree within $0.15\text{ nats/byte}$ on the mean loss of the last 20 steps and on the validation loss (`d2l.lm_perplexity`, [Section 9.3](15_chapter_optimization.md#sec_test_models)), and that both beat the $2.45\text{ nats/byte}$ bigram baseline of [Section 11.2](17_chapter_transformers.md#sec_gpt).
+Higher throughput is useless if an optimization silently breaks training. We verify correctness by training two identically initialized models (one with the baseline step and one with the final compiled bf16 step) on the same 200 minibatches of 512 windows ($\sim 13\text{M}$ tokens), using a 50-step linear learning-rate warm-up to prevent late AdamW loss spikes ([Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt)). We check that both models agree within $0.15\text{ nats/byte}$ on the mean loss of the last 20 steps and on the validation loss (`d2l.lm_perplexity`, [Section 9.3](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_test_models)), and that both beat the $2.45\text{ nats/byte}$ bigram baseline of [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt).
 
 <a id="fast-transformer-the-waterfall-1" name="fast-transformer-the-waterfall-1"></a>
 
@@ -4528,7 +4528,7 @@ for values in (late, validation):  # The final step trains like the baseline
     assert abs(values['baseline'] - values['final']) < 0.15
 ```
 
-Both curves start at $\log 256 \approx 5.55$, track each other closely across all 200 steps, and reach nearly identical validation losses well below the bigram threshold. Notice, however, that 200 steps at batch size 512 ($13\text{M}$ tokens) end at a higher loss than 1,000 cosine-decayed steps at batch size 64 ($8\text{M}$ tokens) in [Section 11.2](17_chapter_transformers.md#sec_gpt): raw token throughput is not identical to time-to-target-loss (Exercise [Throughput versus time to target](#ex_ft-target)).
+Both curves start at $\log 256 \approx 5.55$, track each other closely across all 200 steps, and reach nearly identical validation losses well below the bigram threshold. Notice, however, that 200 steps at batch size 512 ($13\text{M}$ tokens) end at a higher loss than 1,000 cosine-decayed steps at batch size 64 ($8\text{M}$ tokens) in [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt): raw token throughput is not identical to time-to-target-loss (Exercise [Throughput versus time to target](#ex_ft-target)).
 
 #### Account of the Final Step <a id="subsec_ft-account" name="subsec_ft-account"></a>
 
@@ -4585,13 +4585,13 @@ A kernel profile classifies a training step's bottleneck and bounds the gain of 
     1. Explain why the training loss, validation window loss, and the $2.45\text{ nats/byte}$ bigram threshold in [Results](#subsec_ft-waterfall) would all fail to flag this defect if both baseline and learner used the defective kernel.
     1. Write a test that perturbs the final input token of every sequence in a minibatch and verifies that logits at all earlier positions remain unchanged within numerical tolerance. Run it on `learner` and on a copy whose attention omits the causal mask.
 
-1. <a id="ex_ft-target" name="ex_ft-target"></a>**Throughput versus time to target.** The model of [Section 9.8](15_chapter_optimization.md#sec_batch_size) estimates that training at batch size $b$ requires $E(b) = E_{\min}(1 + b / b_{\textrm{noise}})$ training examples to reach a target loss, where $b_{\textrm{noise}}$ is the gradient noise scale.
+1. <a id="ex_ft-target" name="ex_ft-target"></a>**Throughput versus time to target.** The model of [Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size) estimates that training at batch size $b$ requires $E(b) = E_{\min}(1 + b / b_{\textrm{noise}})$ training examples to reach a target loss, where $b_{\textrm{noise}}$ is the gradient noise scale.
     1. Let $\rho > 1$ be the throughput ratio of batch 512 to batch 64. Show that batch 512 reaches the target loss in less wall-clock time if and only if
        $$b_{\textrm{noise}} > \frac{512 - 64\rho}{\rho - 1},$$
        and evaluate this threshold for $\rho = 1.2$, $\rho = 1.7$, and the measured $\rho$ from [Results](#subsec_ft-waterfall).
-    1. Classify each change in [A Single GPU](#subsec_ft-rungs), weak-scaling data parallelism, and switching to Muon ([Section 9.6](15_chapter_optimization.md#sec_muon)) by whether it alters $E(b)$, token throughput, or both.
+    1. Classify each change in [A Single GPU](#subsec_ft-rungs), weak-scaling data parallelism, and switching to Muon ([Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon)) by whether it alters $E(b)$, token throughput, or both.
 
-1. <a id="ex_ft-width" name="ex_ft-width"></a>[code] **Width 256.** At `num_hiddens=256`, `d2l.GPT` matches the architecture trained in [Section 11.2](17_chapter_transformers.md#sec_gpt).
+1. <a id="ex_ft-width" name="ex_ft-width"></a>[code] **Width 256.** At `num_hiddens=256`, `d2l.GPT` matches the architecture trained in [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt).
     1. For the $8{,}192 \times 256$ by $256 \times 256$ output projection $\mathbf{W}_o$, compute the arithmetic intensity in 4-byte tf32 and 2-byte bf16, place both on the RTX 4090 roofline ([Figure: The roofline of the RTX 4090](#fig_roofline)), and predict the bf16 speedup for this product.
     1. Run the baseline and the first two optimizations of [A Single GPU](#subsec_ft-rungs) at `num_hiddens=256`, profile them with `profile` and `account`, and compare the measured matrix-product speedup with your roofline prediction.
 
@@ -4668,7 +4668,7 @@ Throughput in tokens per second rewards any change that shortens a step, even
 one that requires more steps to converge. The modded-nanoGPT speedrun
 (Jordan, 2024) therefore ranks changes by wall-clock time to train a GPT
 to a fixed validation loss on eight GPUs, pairing compiled kernels and
-low-precision formats with the Muon optimizer ([Section 9.6](15_chapter_optimization.md#sec_muon)).
+low-precision formats with the Muon optimizer ([Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon)).
 
 ### Hardware and Number Formats <a id="hardware-and-number-formats" name="hardware-and-number-formats"></a>
 

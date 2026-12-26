@@ -599,7 +599,7 @@ A crawl is not the web either. It samples URLs by the crawler's own
 priorities, it misses pages behind logins, paywalls and `robots.txt`
 exclusions, and it sees only the HTML a server sends, not what JavaScript
 adds later in the browser. In the terms of
-[Section 3.6](08_chapter_linear-classification.md#sec_environment-and-distribution-shift), a corpus built from it is
+[Section 3.6](08_chapter_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift), a corpus built from it is
 a shifted sample of what people write.
 
 #### Charsets and Decoding <a id="subsec_lm_crawl_charset" name="subsec_lm_crawl_charset"></a>
@@ -3450,7 +3450,7 @@ classifier, like the released one, judges a long document by its beginning.
 On fixed vectors the classifier is a linear model and trains in seconds.
 `fit_quality_head` fits either a regression on the score, as the released
 classifier does, or a logistic regression on the binary label "score at least
-3", the two-class case of the softmax regression of [Section 3.1](08_chapter_linear-classification.md#sec_softmax).
+3", the two-class case of the softmax regression of [Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax).
 Both use full-batch AdamW, starting from zero weights and the best constant.
 `HashedBagClassifier` is the model of fastText (Joulin et al., 2017), the
 classifier that DCLM used, written in PyTorch. The word unigrams and bigrams of
@@ -4076,7 +4076,7 @@ and combined arms nearly coincide.
 Why should anyone care which groups lose more? A filter keyed on a
 classifier's score is a covariate shift by construction: it changes the
 distribution of the inputs a model trains on, in the direction of whatever the
-classifier was trained to prefer ([Section 3.6](08_chapter_linear-classification.md#sec_environment-and-distribution-shift)).
+classifier was trained to prefer ([Section 3.6](08_chapter_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift)).
 Gururangan et al. (2022) found that the filter used for GPT-3, a classifier
 trained to tell curated text from random web pages, preferred articles from
 the newspapers of American high schools in larger, wealthier and more urban
@@ -5105,7 +5105,7 @@ and $B$, $\Pr[h_\pi(A) = h_\pi(B)] = J(A, B)$.*
 $\pi$. The order is uniform, so every element of the union is equally likely
 to be $x^*$, and the probability that $x^*$ falls in a subset is the size of
 the subset over the size of the union, as for any uniform choice in
-[Section 1.6](06_chapter_preliminaries.md#sec_prob). If $x^*$ lies in $A \cap B$, it is the minimum of both
+[Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob). If $x^*$ lies in $A \cap B$, it is the minimum of both
 sets and the two values agree. If $x^*$ lies in $A$ but not in $B$, it is the
 minimum of $A$, while the minimum of $B$ comes later, so the values differ,
 and the same holds with the roles exchanged. The values therefore agree
@@ -5116,7 +5116,7 @@ One order gives one coin flip with success probability $J$. A *MinHash
 signature* repeats the experiment with $k$ independent orders and stores the
 $k$ minima. The share of positions in which two signatures agree estimates
 $J$, and since the number of agreeing positions is a binomial count of $k$
-trials ([Section 1.6](06_chapter_preliminaries.md#sec_prob)), the estimate is unbiased with a variance we can
+trials ([Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob)), the estimate is unbiased with a variance we can
 write down:
 
 $$
@@ -7003,7 +7003,7 @@ text, 14% scientific PDFs, 7% code and 2.6% mathematical web pages
 like a learning rate, with one difference that makes them expensive: every
 candidate needs a pretraining run of its own.
 
-The way out is the one [Section 11.6](17_chapter_transformers.md#sec_scaling-laws) took for model size and
+The way out is the one [Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) took for model size and
 data: study small models and hope that they predict large ones. RegMix (Liu
 and colleagues, 2024) and the data mixing laws of Ye and colleagues (2024)
 make the hope into a method. Train many small *proxy* models on randomly
@@ -7545,7 +7545,7 @@ proxies themselves.
 
 A proxy is the book's `d2l.GPT` with the reference tokenizer's vocabulary of
 32,768, trained by AdamW with a warmup and a decaying learning rate as in
-[Section 9.7](15_chapter_optimization.md#sec_scheduler). `train_proxy_lm` takes the pools, the weights and a
+[Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler). `train_proxy_lm` takes the pools, the weights and a
 token budget, and its data stream depends only on the triple (seed, weights,
 tokens). The pools are cut into windows of `seq_len + 1` tokens, each domain's
 windows are read in a fresh random order per epoch, and the allocation of
@@ -7648,7 +7648,7 @@ point with a two-block model of width 32. The stream must be a function of
 sequence of its share. A model that gives every token probability $1/32{,}768$
 scores exactly 15 bits per token, so its bits per byte must be 15 divided by
 the bytes per token. And the parameter counts of both tiers must match the
-arithmetic of [Section 11.6](17_chapter_transformers.md#sec_scaling-laws), $V d + 12 L d^2$ for vocabulary $V$,
+arithmetic of [Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws), $V d + 12 L d^2$ for vocabulary $V$,
 width $d$ and $L$ blocks.
 
 <a id="data-mixtures-proxy-checks" name="data-mixtures-proxy-checks"></a>
@@ -7850,7 +7850,7 @@ one RTX 4090: 100 steps with and without `torch.compile`, a checkpoint, a
 killed process and a resume. It measures what the T2 campaign will cost.
 *Model FLOP utilization* (MFU) is the share of the card's peak arithmetic
 rate that the training step achieves, counting $6ND$ FLOP for $N$
-parameters and $D$ tokens as in [Section 11.6](17_chapter_transformers.md#sec_scaling-laws).
+parameters and $D$ tokens as in [Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws).
 
 <a id="data-mixtures-smoke" name="data-mixtures-smoke"></a>
 
@@ -8588,7 +8588,7 @@ objective is neither of ours.
 
 A different question is whether it matters when in training a mixture is
 read. Under the stable-then-decay schedule of
-[Section 9.7](15_chapter_optimization.md#sec_scheduler) the learning rate stays at its peak for most of
+[Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler) the learning rate stays at its peak for most of
 training and then falls to a small value over the last fifth of the steps.
 A model fits most closely what it reads while its learning rate falls, which
 suggests saving the best data for the end. This is *annealing*, and it is
@@ -10566,7 +10566,7 @@ proxies, $2^{24}$ tokens), arm C loses to A on real validation by about 0.07
 bits per byte, and on rephrased validation it wins by about 0.06. The second
 panel shows the reversal: on rewrites every arm beats A, those that read
 rewrites (B, C and E) by more than fresh text does, and C most of all. Recall from
-[Section 3.6](08_chapter_linear-classification.md#sec_environment-and-distribution-shift) that a model trained on
+[Section 3.6](08_chapter_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift) that a model trained on
 samples of one distribution and tested on another is subject to
 distribution shift. Training on a generator's output moves the training
 distribution toward the generator's: a model that has read the rephraser's
@@ -10943,7 +10943,7 @@ and its generator.
        proxy) and for a 1.7-billion-parameter generator writing data for a
        student of 8 billion parameters trained for several epochs.
     1. Decoding is limited by memory bandwidth, not arithmetic
-       ([Section 11.3](17_chapter_transformers.md#sec_kv-cache)). Does that make FLOPs an underestimate or an
+       ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)). Does that make FLOPs an underestimate or an
        overestimate of the generation's cost in GPU time?
 
 1. <a id="ex_lm_synth-collapse-rate" name="ex_lm_synth-collapse-rate"></a>**How fast replacement collapses.** In replace mode with $n$ points per
@@ -12046,7 +12046,7 @@ $$
 
 so a tokenizer with twice the bytes per token is allowed twice the loss
 per token. This is the bits per character of the coding appendix
-([Perplexity as a Branching Factor](34_chapter_mdl-information-theory.md#subsec_mdl-perplexity)) with bytes in place of characters. Two
+([Perplexity as a Branching Factor](34_chapter_mdl-information-theory-02-codes-compression-and-perplexity.md#subsec_mdl-perplexity)) with bytes in place of characters. Two
 cautions come with it. Bytes must be
 counted on the same normalized text for every tokenizer, because a text
 before and after NFC can differ in length. And bits per byte compares

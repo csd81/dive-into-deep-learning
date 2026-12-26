@@ -83,7 +83,7 @@ Out of this basic need of the human condition, a vast amount of written text has
 Given rich text in social media, chat apps, emails, product reviews, news articles,  research papers, and books, it becomes vital to enable computers to understand them to offer assistance or make decisions based on human languages.
 
 *Natural language processing* studies interactions between computers and humans using natural languages.
-In practice, it is very common to use natural language processing techniques to process and analyze text (human natural language) data, such as language models in [Section 8.3](13_chapter_recurrent-neural-networks.md#sec_language-model) and machine translation models in [Section 12.2](18_chapter_recurrent-modern.md#sec_seq2seq).
+In practice, it is very common to use natural language processing techniques to process and analyze text (human natural language) data, such as language models in [Section 8.3](13_chapter_recurrent-neural-networks.md#sec_language-model) and machine translation models in [Section 12.2](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#sec_seq2seq).
 
 To understand text, we can begin by learning
 its representations.
@@ -1260,7 +1260,7 @@ how embedding layers work.
 
 #### Embedding Layer <a id="embedding-layer" name="embedding-layer"></a>
 
-As described in [Section 12.2](18_chapter_recurrent-modern.md#sec_seq2seq),
+As described in [Section 12.2](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#sec_seq2seq),
 an embedding layer
 maps a token's index to its feature vector.
 The weight of this layer
@@ -2645,7 +2645,7 @@ of the token embeddings, segment embeddings, and positional embeddings.](img/ber
 <a id="fig_bert-input" name="fig_bert-input"></a>
 
 The following `BERTEncoder` class is similar to the `TransformerEncoder` class
-as implemented in [Section 11.4](17_chapter_transformers.md#sec_transformer).
+as implemented in [Section 11.4](17_chapter_transformers-01-the-transformer-block.md#sec_transformer).
 Different from `TransformerEncoder`, `BERTEncoder` uses
 segment embeddings and learnable positional embeddings.
 
@@ -2938,7 +2938,7 @@ class BERTModel(nn.Module):
    down". `BERTEncoder` becomes causal without any change to its code when
    it receives a `valid_lens` of shape (batch size, sequence length) whose
    rows are $1, 2, \ldots, T$. Position $t$ then attends only to positions
-   up to $t$, as in the decoder of [Section 11.4](17_chapter_transformers.md#sec_transformer).
+   up to $t$, as in the decoder of [Section 11.4](17_chapter_transformers-01-the-transformer-block.md#sec_transformer).
     1. Map the words of both sentences to indices with a small vocabulary
        of your own, build the inputs with `get_tokens_and_segments`, and
        encode both with the untrained `encoder`, dropout disabled, once with

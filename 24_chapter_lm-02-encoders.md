@@ -169,7 +169,7 @@ the retriever and the questions return later in this part; the agents of
 and decide for themselves when to do so.
 
 We start from released encoders and do not pretrain one;
-[Section 11.4](17_chapter_transformers.md#sec_transformer) showed on a small scale how that works. Images,
+[Section 11.4](17_chapter_transformers-01-the-transformer-block.md#sec_transformer) showed on a small scale how that works. Images,
 which the same contrastive methods can place in one space with text, are
 left out.
 
@@ -222,7 +222,7 @@ improving a retrieval-augmented pipeline, are collected in
 
 ## Word Embeddings <a id="sec_lm_word_embeddings" name="sec_lm_word_embeddings"></a>
 
-The language model of [Section 11.2](17_chapter_transformers.md#sec_gpt) begins with a table that holds one
+The language model of [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt) begins with a table that holds one
 row of numbers for every token in its vocabulary. Gradient descent filled
 that table along with everything else, and we never asked what its rows
 mean. Here is a question we could have asked. *Physician* and *doctor* are
@@ -469,7 +469,7 @@ together. Note also how
 empty the matrix is: only 2% of its 324 million cells hold a count.
 
 Pointwise mutual information corrects for frequency
-([Pointwise Mutual Information](34_chapter_mdl-information-theory.md#subsec_mdl-pmi)). It compares how often a pair occurs with how
+([Pointwise Mutual Information](34_chapter_mdl-information-theory-05-mutual-information.md#subsec_mdl-pmi)). It compares how often a pair occurs with how
 often it would occur if the two words were placed independently. Write
 $p(w, o) = X_{wo} / \sum_{w', o'} X_{w'o'}$ for the share of all pairs
 that are $(w, o)$, and $p(w)$ and $p(o)$ for its row and column sums.
@@ -606,7 +606,7 @@ of 0.1 means nothing.
 
 ### Skip-Gram with Negative Sampling <a id="subsec_negative-sampling" name="subsec_negative-sampling"></a>
 
-Take the GPT of [Section 11.2](17_chapter_transformers.md#sec_gpt), remove everything between the token
+Take the GPT of [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt), remove everything between the token
 table and the output layer, and ask it to predict the words around a word
 instead of the next one. What remains is skip-gram. It keeps two tables
 with one row per word. The row $\mathbf{v}_w$ of $\mathbf{V}$, the
@@ -908,8 +908,8 @@ arrived as a neural network, trained by stochastic gradient descent on
 billions of words, turns out to approximate a table of statistics that we
 could have written down from the counts. The appendix asks for the proof
 in full, for any noise distribution (Exercise
-[Negative sampling as shifted PMI](34_chapter_mdl-information-theory.md#ex_mdl-mutual-information-negative-sampling-pmi) of
-[Section 37.7](34_chapter_mdl-information-theory.md#sec_mdl-mi-estimation)).
+[Negative sampling as shifted PMI](34_chapter_mdl-information-theory-06-estimating-mutual-information.md#ex_mdl-mutual-information-negative-sampling-pmi) of
+[Section 37.7](34_chapter_mdl-information-theory-06-estimating-mutual-information.md#sec_mdl-mi-estimation)).
 
 With $\alpha = 0.75$ the offset stays, and it depends on the context word
 alone. A rare word is drawn as noise more often than its frequency,
@@ -1019,7 +1019,7 @@ factorization of counts draws no noise words. A shift of $\log 5 \approx
 Exercise [The optimum for other numbers of noise words](#ex_lm_we-toy-k).
 
 The best factorization of a given rank is known in closed form. By the
-Eckart--Young theorem ([Best Low-Rank Approximation](30_chapter_mdl-linear-algebra.md#subsec_mdl-eckart-young)), the truncated
+Eckart--Young theorem ([Best Low-Rank Approximation](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-eckart-young)), the truncated
 SVD that keeps the $k$ largest singular values is the best rank-$k$
 approximation in the Frobenius norm. Its error is the square root of the
 sum of the squared singular values left out. As word vectors we take
@@ -1935,12 +1935,12 @@ cannot have two meanings; vectors computed from context come next.
        compare the loss and $\rho$ with those of the 50 passes.
 
 1. [extended] **An embedding for a categorical column.** ●● Take the house
-   prices of [Section 4.7](09_chapter_multilayer-perceptrons.md#sec_kaggle_house) and one categorical column with
+   prices of [Section 4.7](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house) and one categorical column with
    many values, such as the neighborhood.
     1. Show that a table of width $d$ followed by a linear layer is a
        linear function of the one-hot vector of rank at most $d$. Under a
        linear model, when can it differ from one-hot features at all?
-    1. Fit the linear model of [Section 4.7](09_chapter_multilayer-perceptrons.md#sec_kaggle_house) with one-hot
+    1. Fit the linear model of [Section 4.7](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house) with one-hot
        features and with tables of width $d \in \{2, 4, 32\}$, and then
        with a small MLP on top of each. Compare the $k$-fold validation
        errors of that section over three seeds.
@@ -1958,7 +1958,7 @@ hour by topic, and over the months thousands of labeled messages pile up.
 Should we keep prompting, or can a model learn from the labels once and then
 label the stream cheaply?
 
-The bidirectional encoder of [Section 11.4](17_chapter_transformers.md#sec_transformer) points to an answer.
+The bidirectional encoder of [Section 11.4](17_chapter_transformers-01-the-transformer-block.md#sec_transformer) points to an answer.
 It learned to predict hidden bytes from both sides, and to do so it computed
 at every position a vector that describes the text around it. BERT
 (Devlin et al., 2018) trained the same kind of model on subword
@@ -2257,7 +2257,7 @@ open. How many labels does the encoder need before it passes the decoder?
 
 #### Token Vectors <a id="token-vectors" name="token-vectors"></a>
 
-ModernBERT is the encoder of [Section 11.4](17_chapter_transformers.md#sec_transformer) at scale: a stack of
+ModernBERT is the encoder of [Section 11.4](17_chapter_transformers-01-the-transformer-block.md#sec_transformer) at scale: a stack of
 transformer blocks without the causal mask, with subword tokens in place of
 bytes, 22 blocks in place of 4, and two trillion tokens of pretraining text.
 We begin with the smallest experiment there is, and pass it one premise and
@@ -2383,7 +2383,7 @@ layer and norm.
 
 #### The 80/10/10 Corruption <a id="the-80-10-10-corruption" name="the-80-10-10-corruption"></a>
 
-In [Section 11.4](17_chapter_transformers.md#sec_transformer) every selected byte became the mask symbol.
+In [Section 11.4](17_chapter_transformers-01-the-transformer-block.md#sec_transformer) every selected byte became the mask symbol.
 BERT also selects 15% of the tokens for prediction, but it replaces only 80%
 of them by `[MASK]`, replaces 10% by a random token and leaves 10%
 unchanged. The loss is computed at all selected positions. Why not mask them
@@ -2472,7 +2472,7 @@ ModernBERT stands in RoBERTa's line. It keeps BERT's bidirectional
 attention, special tokens and masked-token objective, has no next-sentence
 prediction, and rebuilds the block along the lines of recent decoders. The
 details of that block (the gated feed-forward layer GeGLU, the rotary
-positions of [Rotary Position Embeddings](16_chapter_attention.md#subsec_pos-rope), the absence of bias terms) can be
+positions of [Rotary Position Embeddings](16_chapter_attention-02-positional-information.md#subsec_pos-rope), the absence of bias terms) can be
 forgotten here. Two lines of the configuration printed with the token
 vectors matter. The classification head pools by the mean, which our own
 head will have to respect. And an input may have 8,192 tokens, sixteen
@@ -2484,7 +2484,7 @@ inputs cheaper, and by how much is easy to count.
 Every third layer of ModernBERT, starting with the first, is *global*: every
 token attends to all others. The other layers are *local*: each token
 attends only to the tokens within a window of $w = 128$ positions, 64 on
-either side, as in the sliding windows of [Section 10.5](16_chapter_attention.md#sec_attention-at-scale).
+either side, as in the sliding windows of [Section 10.5](16_chapter_attention-02-positional-information.md#sec_attention-at-scale).
 
 How much does the window save? The question becomes practical in the next
 section, which encodes passages of several hundred tokens. A global layer
@@ -3666,7 +3666,7 @@ the stored values. Every prediction outside the 124 near ties repeats.
 #### Baselines on Word Counts <a id="baselines-on-word-counts" name="baselines-on-word-counts"></a>
 
 Is pretraining needed at all? The classical floor is naive Bayes on word
-counts ([Section 36.11](33_chapter_mdl-probability-statistics.md#sec_mdl-naive_bayes)), which treats the words of a text as
+counts ([Section 36.11](33_chapter_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-naive_bayes)), which treats the words of a text as
 independent once the class is known, so that training is counting and
 prediction is multiplying. A pair becomes two bags of words, with premise
 and hypothesis words kept apart by a prefix.
@@ -4696,7 +4696,7 @@ $\tau = 0.05$ a cosine difference of 0.1 becomes a logit difference of 2.
 The loss is InfoNCE (Oord et al., 2018). The mathematics appendix
 proves that it bounds the mutual information $I$ between question and
 passage from below, $I \geq \log B - \ell$, a bound that never exceeds
-$\log B$ ([InfoNCE](34_chapter_mdl-information-theory.md#sec_mdl-infonce)). With 64 candidates the loss can
+$\log B$ ([InfoNCE](34_chapter_mdl-information-theory-06-estimating-mutual-information.md#sec_mdl-infonce)). With 64 candidates the loss can
 certify at most $\log 64 \approx 4.16$ nats, however good the model; a
 larger batch raises the ceiling.
 
@@ -7546,7 +7546,7 @@ together: two neighbors closer together than their quantization errors can
 swap places.
 
 A product quantizer compresses each vector as a low-rank approximation does
-([Section 33.5](30_chapter_mdl-linear-algebra.md#sec_mdl-svd-low-rank)), but where a rank-$r$ approximation projects
+([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)), but where a rank-$r$ approximation projects
 every vector onto one shared subspace, the quantizer picks for each block one
 of finitely many points: its reconstructions form a grid, not a subspace.
 `ProductQuantizer` fits one codebook per block and stores each index in a
@@ -10028,7 +10028,7 @@ and supported.
 In the report each rate carries a 95% interval that resamples documents,
 since questions drafted from one document share its difficulty, and each
 difference between arms is paired over the same questions
-([Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites), [Paired Comparisons](33_chapter_mdl-probability-statistics.md#subsec_mdl-paired-comparisons)).
+([Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites), [Paired Comparisons](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons)).
 
 One row of the report is worth predicting before it is read.
 `base-repeat` sends the same 240 prompts to the same model with greedy
@@ -11235,7 +11235,7 @@ The form is general. Take any marginal likelihood over a latent choice $z$,
 and differentiate its logarithm with respect to the parameters of
 $p(z \mid x)$. The result is an expectation under the posterior,
 $\nabla \log p(y \mid x) = \mathbb{E}_{p(z \mid x, y)}[\nabla \log p(z \mid x)]$,
-the same posterior that the E-step of [Section 36.7](33_chapter_mdl-probability-statistics.md#sec_mdl-latent-em-elbo)
+the same posterior that the E-step of [Section 36.7](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo)
 computes. For a softmax prior it is posterior minus prior. The cell checks
 the gradient against autograd, the bound for every $k$, the two
 marginalizations for one and three documents, and the case by hand.

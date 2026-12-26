@@ -341,7 +341,7 @@ applying image augmentation.
 The `transform` argument provided by PyTorch's
 dataset applies augmentation to transform the images.
 For
-a detailed introduction to `DataLoader`, please refer to [Section 3.2](08_chapter_linear-classification.md#sec_fashion_mnist).
+a detailed introduction to `DataLoader`, please refer to [Section 3.2](08_chapter_linear-classification-01-softmax-regression.md#sec_fashion_mnist).
 
 <a id="image-augmentation-training-with-image-augmentation-3" name="image-augmentation-training-with-image-augmentation-3"></a>
 
@@ -462,7 +462,7 @@ train_with_data_aug(train_augs, test_augs, net)
 1. Combine multiple different image augmentation methods in model training on the CIFAR-10 dataset. Does it improve test accuracy? 
 1. Refer to the online documentation of the deep learning framework. What other image augmentation methods does it also provide?
 1. Augmentation changes the objective that training minimizes. Consider a linear model $f(\mathbf{x}) = \mathbf{w}^\top \mathbf{x} + b$ trained on augmented inputs.
-    1. For additive noise $\mathbf{x}' = \mathbf{x} + \boldsymbol{\epsilon}$ with $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$ and squared loss, show that $\mathbb{E}_{\boldsymbol{\epsilon}}[(f(\mathbf{x}') - y)^2] = (f(\mathbf{x}) - y)^2 + \sigma^2 \|\mathbf{w}\|^2$. Training with noise is therefore weight decay ([Section 2.7](07_chapter_linear-regression.md#sec_weight_decay)) with coefficient $\sigma^2$ (Bishop, 1995).
+    1. For additive noise $\mathbf{x}' = \mathbf{x} + \boldsymbol{\epsilon}$ with $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$ and squared loss, show that $\mathbb{E}_{\boldsymbol{\epsilon}}[(f(\mathbf{x}') - y)^2] = (f(\mathbf{x}) - y)^2 + \sigma^2 \|\mathbf{w}\|^2$. Training with noise is therefore weight decay ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)) with coefficient $\sigma^2$ (Bishop, 1995).
     1. Let $\mathbf{P}$ be the permutation matrix that flips an image left to right, and let $L(\mathbf{w})$, the loss averaged over every training image and its mirror image, be convex in $\mathbf{w}$. Show that if $\mathbf{w}^*$ minimizes $L$, then so do $\mathbf{P}\mathbf{w}^*$ and $(\mathbf{w}^* + \mathbf{P}\mathbf{w}^*)/2$. What does the last minimizer predict for an image and its mirror image?
 1. Augmentation teaches a network only the invariances that it is shown. Use the network trained above with random left-right flips and the network trained without augmentation in problem 1.
     1. Evaluate both networks on the CIFAR-10 test set with every image flipped left to right, with every image flipped upside down, with random brightness changes (`brightness=0.5`), and with random hue changes (`hue=0.5`). Report a table of the five test accuracies of each network, including the unmodified test set. Which accuracy drops does flip augmentation reduce, and which does it leave unchanged?
@@ -2552,7 +2552,7 @@ this is a regression problem.
 For this regression problem,
 however,
 here we do not use the squared loss
-described in [Squared Loss and Gaussian Noise](07_chapter_linear-regression.md#subsec_normal_distribution_and_squared_loss).
+described in [Squared Loss and Gaussian Noise](07_chapter_linear-regression-01-linear-regression.md#subsec_normal_distribution_and_squared_loss).
 Instead,
 we use the $\ell_1$ norm loss,
 the absolute value of the difference between
@@ -4829,7 +4829,7 @@ test_iter = torch.utils.data.DataLoader(test_ds, batch_size, shuffle=False)
 ### Defining the Model <a id="defining-the-model" name="defining-the-model"></a>
 
 We use the ResNet-18 model `d2l.resnet18` with a three-channel input. Its
-weights start from He initialization ([He Initialization](09_chapter_multilayer-perceptrons.md#subsec_he_init)), which
+weights start from He initialization ([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)), which
 suits networks with ReLU activations.
 
 <a id="kaggle-cifar10-defining-the-model-3" name="kaggle-cifar10-defining-the-model-3"></a>
@@ -4938,7 +4938,7 @@ whose format
 meets the requirement of the Kaggle competition.
 The method
 for submitting results to Kaggle
-is similar to that in [Section 4.7](09_chapter_multilayer-perceptrons.md#sec_kaggle_house).
+is similar to that in [Section 4.7](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house).
 
 ### Summary <a id="summary-13" name="summary-13"></a>
 
@@ -5314,7 +5314,7 @@ with open('submission.csv', 'w') as f:
 The above code
 will generate a `submission.csv` file
 to be submitted
-to Kaggle in the same way described in [Section 4.7](09_chapter_multilayer-perceptrons.md#sec_kaggle_house).
+to Kaggle in the same way described in [Section 4.7](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house).
 
 ### Summary <a id="summary-14" name="summary-14"></a>
 

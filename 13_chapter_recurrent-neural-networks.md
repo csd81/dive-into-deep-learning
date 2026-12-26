@@ -221,7 +221,7 @@ Because the prefix $x_1, \ldots, x_{t-1}$ appears throughout this chapter, we
 abbreviate it as $x_{<t}$. Even when estimating the full conditional
 distribution is difficult, its conditional expectation
 $\mathbb{E}[x_t \mid x_{<t}]$ is already a useful summary—one we might attempt
-to fit with linear regression ([Section 2.1](07_chapter_linear-regression.md#sec_linear_regression)). Any model
+to fit with linear regression ([Section 2.1](07_chapter_linear-regression-01-linear-regression.md#sec_linear_regression)). Any model
 that regresses a signal on its own past values is called an *autoregressive
 model*, since both the features and the target come from the same series.
 
@@ -1696,7 +1696,7 @@ sampling $x_1$, then sampling $x_2$ given $x_1$, and continuing step by step).
 Remarkably, a wide range of tasks can be framed directly as text continuation:
 completing the prompt "The novella The Time Machine was written by" answers a
 factual question, which is precisely the paradigm behind modern large language
-models ([Section 11.2](17_chapter_transformers.md#sec_gpt)).
+models ([Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt)).
 
 We begin with the simplest possible estimator for these conditional
 probabilities, counting occurrences in a corpus, and investigate why it breaks
@@ -2019,7 +2019,7 @@ Tolstoy's *War and Peace* than to Saint-Exupéry's *The Little Prince*,
 regardless of model quality. What we need is a per-token average.
 
 Information theory gives us exactly that. In
-[Entropy and Cross-Entropy](08_chapter_linear-classification.md#subsec_info_theory_basics), we saw that the cross-entropy loss of a
+[Entropy and Cross-Entropy](08_chapter_linear-classification-01-softmax-regression.md#subsec_info_theory_basics), we saw that the cross-entropy loss of a
 probabilistic classifier equals the *surprisal* of the true label—the negative
 logarithm of the probability assigned to it. Since a language model is a
 next-token classifier at every position, we evaluate it by its average
@@ -2619,7 +2619,7 @@ from d2l import torch as d2l
 ### Recurrent Neural Networks with Hidden States <a id="subsec_rnn_w_hidden_states" name="subsec_rnn_w_hidden_states"></a>
 
 An RNN is easiest to understand by starting from a single-hidden-layer MLP
-([Section 4.1](09_chapter_multilayer-perceptrons.md#sec_mlp)) and adding one recurrent connection. Given a minibatch of
+([Section 4.1](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp)) and adding one recurrent connection. Given a minibatch of
 $b$ examples with $d$ features each, $\mathbf{X} \in \mathbb{R}^{b \times d}$
 (we use $b$ for batch size throughout this chapter because $n$ denotes $n$-gram
 order), an ordinary hidden layer with activation function $\phi$ computes
@@ -2928,7 +2928,7 @@ changing its direction, and a shorter one is left alone
 
 <a id="fig_grad-clipping" name="fig_grad-clipping"></a>
 
-Whenever `gradient_clip_val` is positive, `d2l.Trainer` ([Section 2.4](07_chapter_linear-regression.md#sec_oo-design))
+Whenever `gradient_clip_val` is positive, `d2l.Trainer` ([Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design))
 applies [Eq. 8.4.4](#eq_grad_clipping) right after backpropagation and before the
 optimizer step.
 
@@ -3100,7 +3100,7 @@ Because row $i$ receives a gradient only from positions where token $i$ occurs,
 and the loss averages over all $1{,}024 \times 32 = 32{,}768$ tokens in a
 minibatch, rare or moderate-frequency tokens receive tiny gradients under a
 uniform SGD learning rate, leaving $\mathbf{E}$ almost frozen. While adaptive
-optimizers like Adam ([Section 9.5](15_chapter_optimization.md#sec_adam)) rescale per-coordinate step sizes to
+optimizers like Adam ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)) rescale per-coordinate step sizes to
 move embeddings much further (explored in the exercises), we can also address
 this directly within SGD: widening the embedding from $d = 64$ to $d = 512$
 gives the densely updated input matrix $\mathbf{W}_{\textrm{xh}}$ a far richer
@@ -3510,7 +3510,7 @@ its gradients reach.
    horizon?
 
 1. [code] **Adam.** Train the model with the wider embedding with the Adam
-   optimizer of [Section 9.5](15_chapter_optimization.md#sec_adam) instead of SGD: subclass
+   optimizer of [Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam) instead of SGD: subclass
    `RNNLMScratch`, override `configure_optimizers` to return Adam with
    learning rate 0.003, and keep clipping at 1.
     1. With `emb_dropout=0.2`, score the tokens `val[32:]` as in the
@@ -3581,7 +3581,7 @@ distant tokens until the model cannot learn long-range dependencies.
 
 Computing gradients in an RNN requires no new differentiation algorithm: we
 unroll the recurrence across time into a deep feedforward network with shared
-weights and apply standard backpropagation ([Section 4.3](09_chapter_multilayer-perceptrons.md#sec_backprop)), a
+weights and apply standard backpropagation ([Section 4.3](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop)), a
 procedure known as *backpropagation through time* (BPTT) (Werbos, 1990).
 Below, we derive the backward recursion directly in matrix form, measure how
 far gradients actually travel inside our trained RNN from
@@ -3634,7 +3634,7 @@ Let $\mathbf{G}_t = \partial L/\partial \mathbf{H}_t$ denote the gradient of
 the total loss with respect to $\mathbf{H}_t$. Because $\mathbf{H}_t$ feeds
 into both its immediate output $\mathbf{O}_t$ and the next hidden state
 $\mathbf{H}_{t+1}$, and backpropagating through a right-multiplication
-multiplies by the transposed weight matrix ([Section 4.3](09_chapter_multilayer-perceptrons.md#sec_backprop)),
+multiplies by the transposed weight matrix ([Section 4.3](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop)),
 $\mathbf{G}_t$ obeys the backward recursion
 
 $$
@@ -3681,8 +3681,8 @@ $$
 
 <a id="eq_bptt_param_grads" name="eq_bptt_param_grads"></a>
 
-As we saw in [Eigenvectors and Eigenvalues](06_chapter_preliminaries.md#subsec_lin-alg-eigenvalues) and
-[Section 4.4](09_chapter_multilayer-perceptrons.md#sec_numerical_stability), raising a matrix to the $k^\textrm{th}$
+As we saw in [Eigenvectors and Eigenvalues](06_chapter_preliminaries-01-data-manipulation.md#subsec_lin-alg-eigenvalues) and
+[Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability), raising a matrix to the $k^\textrm{th}$
 power scales each eigenvector by $\lambda^k$. Letting $\rho$ denote the
 *spectral radius* (largest $|\lambda|$) of $\mathbf{W}_\textrm{hh}$, the norm
 of $(\mathbf{W}_\textrm{hh}^\top)^k$ scales asymptotically as $\rho^k$: when
@@ -3895,7 +3895,7 @@ required to preserve gradients over long horizons.
    implement the backward pass of its `RNNScratch` cell over a full
    window with tensor operations only, starting from the gradient of the
    loss with respect to the
-   logits ([The Gradient](08_chapter_linear-classification.md#subsec_softmax_and_derivatives)). Run it on one training
+   logits ([The Gradient](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax_and_derivatives)). Run it on one training
    minibatch, and compare your gradients of `W_xh`, `W_hh`, and `b_h`
    with those computed by automatic differentiation.
 

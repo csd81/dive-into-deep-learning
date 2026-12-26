@@ -916,13 +916,13 @@ Colab and Kaggle lend free, temporary notebook runtimes with bounded access to G
     1. Training a model with $N$ parameters on $D$ tokens costs about
        $C \approx 6ND$ floating-point operations: two per parameter and
        token in the forward pass and four in the backward pass
-       ([Section 11.6](17_chapter_transformers.md#sec_scaling-laws)). Estimate the training cost of
+       ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)). Estimate the training cost of
        BERT-base this way. How many T4 hours does it take? How many
        12-hour sessions and how many weeks of a 30-hour weekly quota does
        that amount to?
     1. Which costs of BERT pretraining does $6ND$ leave out, and which
        does it overcount? Consider the attention scores at both sequence
-       lengths ([Section 11.6](17_chapter_transformers.md#sec_scaling-laws) gives the correction), the
+       lengths ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) gives the correction), the
        masked language model head, which predicts only 15% of the
        positions, and the embedding table. For each, does correcting it
        raise or lower the estimate, and by roughly how much?
@@ -1240,7 +1240,7 @@ Most of the book's notebooks require less than 8 GB of GPU memory and every sing
    PCIe 5.0. A data-parallel job trains a transformer with $N$ parameters
    and BF16 gradients, so that $S = 2N$ bytes enter the communication time
    ([Section 13.5](19_chapter_computational-performance.md#sec_multi_gpu)). Each GPU processes $b$ tokens per step, which
-   costs $6Nb$ FLOPs ([Section 11.6](17_chapter_transformers.md#sec_scaling-laws)). Take the bus bandwidth
+   costs $6Nb$ FLOPs ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)). Take the bus bandwidth
    $1/\beta_\textrm{link}$ as the nominal per-direction rate, 450 GB/s for
    NVLink and 64 GB/s for PCIe, and let both nodes sustain 40% of the
    H100's 989 TFLOPS of dense BF16 compute. Assume that communication does
@@ -1312,7 +1312,7 @@ Redundancy Optimizer (ZeRO), as we will see in [Section 39.6](#sec_training_syst
 A model that does not fit cannot run, however fast the card. **Bandwidth
 decides how fast a model generates text.** Each new token requires reading
 every weight that the token uses, plus the key–value (KV) cache, the keys and
-values that attention keeps for all earlier tokens ([Section 11.3](17_chapter_transformers.md#sec_kv-cache), and
+values that attention keeps for all earlier tokens ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache), and
 at serving scale in [Section 39.7](#sec_model_serving)). Hence
 
 $$
@@ -1575,7 +1575,7 @@ Hardware selection starts from the binding physical constraint: memory capacity 
    `active_gb = 4.5` GB per token. A model with $L$ layers and
    $H_\textrm{kv}$ key-value heads of dimension $d_h$ stores
    $2 L H_\textrm{kv} d_h$ values per token of context, one key and one
-   value per head and layer ([Section 11.3](17_chapter_transformers.md#sec_kv-cache)). Llama 3.1 8B
+   value per head and layer ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)). Llama 3.1 8B
    (Grattafiori et al., 2024) has 32 layers and 8
    key-value heads of dimension 128, and it keeps its cache in bf16.
     1. Compute the cache bytes per token. Which context length does the
@@ -1942,7 +1942,7 @@ prefer safetensors, review remote code, and record its license and parent.
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
 1. <a id="ex_software-ecosystem-rating-gaps" name="ex_software-ecosystem-rating-gaps"></a>**Rating gaps on the Arena.** Arena (formerly LMArena) fits the Bradley–Terry model
-   of [Section 15.3](21_chapter_deep-reinforcement-learning.md#sec_regularized) to pairwise votes
+   of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) to pairwise votes
    (Chiang et al., 2024) and reports the scores on the Elo
    scale. Ignoring ties, model A then beats model B with probability
    $$P(A \succ B) = \frac{1}{1 + 10^{-(R_A - R_B)/400}},$$
@@ -2009,7 +2009,7 @@ prefer safetensors, review remote code, and record its license and parent.
        disagreeing leaderboards measure.
     1. Build an evaluation set from your task. Choose its size with the
        paired-comparison standard-error analysis of
-       [Paired Comparisons](33_chapter_mdl-probability-statistics.md#subsec_mdl-paired-comparisons) for
+       [Paired Comparisons](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons) for
        the smallest difference in accuracy that would change your choice.
        Add a random baseline and a simple heuristic baseline, such as the
        most frequent answer or keyword matching.
@@ -2098,7 +2098,7 @@ communication, so we adopt them in order, the rungs of a *scaling ladder*
    the number of GPUs and communicates about 1.5 times as much as DDP.
 1. **Tensor, pipeline, context, and expert parallelism** split individual
    layers, groups of consecutive layers, the sequence dimension, and the
-   experts of a mixture of experts ([Section 11.7](17_chapter_transformers.md#sec_moe)), respectively.
+   experts of a mixture of experts ([Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe)), respectively.
    Large systems compose several of these, because no single axis scales
    far enough on its own.
 
@@ -2339,7 +2339,7 @@ Distributed training partitions the batch, the training state, the layers, or th
        $B_{\textrm{device}}$ and $N_{\textrm{accumulation}}$. How do the
        global batch and the number of optimizer steps for a fixed number of
        tokens change? For adaptive methods such as Adam,
-       [Section 9.8](15_chapter_optimization.md#sec_batch_size) scales the learning rate with the square
+       [Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size) scales the learning rate with the square
        root of the batch, $\eta(b) = \sqrt{b/b_0}\,\eta_0$, where $\eta_0$
        is tuned at batch size $b_0$. Which learning rate does this rule
        suggest if the larger batch is kept, and what happens to a warmup
@@ -2404,7 +2404,7 @@ Distributed training partitions the batch, the training state, the layers, or th
        per parameter that an Adam update reads and writes in this layout,
        and estimate the time of the update.
     1. A forward and backward pass costs about $6N$ FLOPs per token for a
-       model with $N$ parameters ([Section 11.6](17_chapter_transformers.md#sec_scaling-laws)). How many
+       model with $N$ parameters ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)). How many
        tokens must a step contain so that the transfers and the update
        take less than 20% of the step time when nothing overlaps?
     1. The one-step delayed parameter update of ZeRO-Offload computes the
@@ -2711,7 +2711,7 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
    where $B_\textrm{kv}$ is the cache size per token.
     1. Every layer stores one key and one value vector per key--value head
        and token, so $B_\textrm{kv} = 2 \cdot L \cdot H_\textrm{kv} \cdot
-       d_h \cdot (\textrm{bytes per element})$ ([Section 11.3](17_chapter_transformers.md#sec_kv-cache)).
+       d_h \cdot (\textrm{bytes per element})$ ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)).
        Compute $B_\textrm{kv}$. Evaluate the TPOT and the throughput
        $b / t(b)$ at $n = 2048$ for
        $b \in \{1, 8, 64, 256\}$. Which value does the throughput approach
@@ -3150,7 +3150,7 @@ A single Markdown source per section generates the website, PDFs, per-framework 
    blocks of all sections in book order. When several blocks define the
    same function or method, the library keeps only one of them. The method
    `Trainer.prepare_batch` is defined in the untagged cell
-   `#linear-regression-scratch-training-1` of [Section 2.4](07_chapter_linear-regression.md#sec_oo-design),
+   `#linear-regression-scratch-training-1` of [Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design),
    which every framework runs, and again, with device support, in the
    framework variants of the cell
    `#gpus-devices-memory-the-trainer-now-with-devices-1`
@@ -3160,7 +3160,7 @@ A single Markdown source per section generates the website, PDFs, per-framework 
        search `d2l/torch.py` for both comments. Which comment arrives,
        and which rule does this reveal?
     1. Which definition does `d2l.Trainer.prepare_batch` hold when the
-       PyTorch notebook of [Section 2.4](07_chapter_linear-regression.md#sec_oo-design) starts, and which
+       PyTorch notebook of [Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design) starts, and which
        one after its cell `#linear-regression-scratch-training-1` has run?
     1. Why does the build keep the last definition rather than the first?
     1. A contributor changes the device-aware PyTorch `prepare_batch` so
@@ -3222,7 +3222,7 @@ A single Markdown source per section generates the website, PDFs, per-framework 
        $\{\text{pass}, \text{fail}\}$ and compute its capacity
        $C = \max_{p(x)} I(X; Y)$, the largest mutual information between
        input and output over all input distributions
-       ([Section 37.6](34_chapter_mdl-information-theory.md#sec_mdl-mutual-information)). Each run reveals at most
+       ([Section 37.6](34_chapter_mdl-information-theory-05-mutual-information.md#sec_mdl-mutual-information)). Each run reveals at most
        $C$ bits about $k$, even when the tests are chosen adaptively.
        Fano's inequality states that an estimate $\hat k$ computed from the
        runs, with error probability $P_e = P(\hat k \neq k)$, satisfies
@@ -3373,7 +3373,7 @@ def plot(X, Y=None, xlabel=None, ylabel=None, legend=None, xlim=None,
              legend_loc)
 ```
 
-The `ProgressBoard` of [Section 2.4](07_chapter_linear-regression.md#sec_oo-design) draws on the calling thread.
+The `ProgressBoard` of [Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design) draws on the calling thread.
 `show` renders all curves into a new figure and replaces the previous frame
 of the same board in the notebook output. In the headless book build only the
 final call renders, so an executed notebook records one figure per board.
@@ -3434,7 +3434,7 @@ def _plot(self, ax):
 ```
 
 `show_trace_2d` draws the iterates of a two-dimensional update rule, as
-`d2l.train_2d` of [Section 9.1](15_chapter_optimization.md#sec_gd) returns them, over the contour lines of
+`d2l.train_2d` of [Section 9.1](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_gd) returns them, over the contour lines of
 the objective `f`. The window covers the start $(-5, -2)$ and the minimum
 at the origin, and widens to fit the trace. Both axes share one scale
 unless the trace has diverged along one of them.
@@ -3679,7 +3679,7 @@ def plain_sgd(net, lr):  #@save
 
 ### Feature Networks for Image Scores <a id="subsec_utils_feature_cnn" name="subsec_utils_feature_cnn"></a>
 
-The generative chapters score images in the features of a small CIFAR-10 classifier ([Section 16.5](22_chapter_generative-adversarial-networks.md#sec_dcgan)). `load_cifar10_arrays` returns the CIFAR-10 training and test images, scaled to $[-1, 1]$, with their labels. `FeatureCNN` is a classifier of three convolution blocks, each with batch normalization, ReLU and $2 \times 2$ max pooling, followed by global average pooling and a linear head; its `features` method returns the pooled features, and its `resolution` argument sets the size to which it first resizes its inputs, low-pass filtering them when it shrinks them. `train_feature_cnn` trains it with Adam under a one-cycle learning-rate schedule on random horizontal flips and, optionally, random shifts.
+The generative chapters score images in the features of a small CIFAR-10 classifier ([Section 16.5](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_dcgan)). `load_cifar10_arrays` returns the CIFAR-10 training and test images, scaled to $[-1, 1]$, with their labels. `FeatureCNN` is a classifier of three convolution blocks, each with batch normalization, ReLU and $2 \times 2$ max pooling, followed by global average pooling and a linear head; its `features` method returns the pooled features, and its `resolution` argument sets the size to which it first resizes its inputs, low-pass filtering them when it shrinks them. `train_feature_cnn` trains it with Adam under a one-cycle learning-rate schedule on random horizontal flips and, optionally, random shifts.
 
 <a id="utils-feature-networks-for-image-scores" name="utils-feature-networks-for-image-scores"></a>
 
@@ -3890,7 +3890,7 @@ height, width). By default all panels share one color scale and one
 colorbar; `cbar='each'` gives every panel its own scale and colorbar, and
 `cbar=False` draws none. Ticks mark integer rows and columns, and
 `xticklabels` and `yticklabels` name them, e.g., by token. It displays the
-confusion matrix of [Section 3.3](08_chapter_linear-classification.md#sec_softmax_scratch) and the attention weights
+confusion matrix of [Section 3.3](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_scratch) and the attention weights
 of [Chapter 10](16_chapter_attention.md#chap_attention).
 
 <a id="utils-training-utilities-1" name="utils-training-utilities-1"></a>
@@ -4340,7 +4340,7 @@ the corresponding per-batch logic is implemented in
 `Trainer.fit_epoch` and the `@d2l.add_to_class` extensions defined
 alongside it. `evaluate_accuracy` exists in all four frameworks: PyTorch
 and JAX define `evaluate_accuracy(model, batches)` in
-[Section 9.3](15_chapter_optimization.md#sec_test_models), and the MXNet and TensorFlow tabs retain the
+[Section 9.3](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_test_models), and the MXNet and TensorFlow tabs retain the
 legacy `evaluate_accuracy(net, data_iter)` above.
 
 [Discussions](https://d2l.discourse.group/t/36849)
