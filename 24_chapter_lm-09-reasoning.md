@@ -1104,6 +1104,13 @@ FLOPs; the temperature's $\kappa$ factor. A reported distillation table that
 disagrees with one of these arithmetic checks has either a different
 convention or an error; the section's tables agree with all of them.
 
+The checklist for a distillation report is therefore: the student and teacher
+with revisions, the prompt set and token count, the cache's $k$ and storage,
+the divergence and temperature, the matched-token budget, the three seeds and
+the paired interval, the cost ledger and the claim's rule. Each field
+corresponds to a number in the section's tables, and each number has a worked
+check above.
+
 ### What the Notebook Measures <a id="kd-notebook" name="kd-notebook"></a>
 
 The notebook asks whether, at matched student tokens, training on the teacher's
