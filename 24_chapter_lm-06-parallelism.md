@@ -954,36 +954,328 @@ calibration or the library.
 
 ## Context Parallelism <a id="sec_lm_context_parallel" name="sec_lm_context_parallel"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "6.5 Context Parallelism · T3 (T1 gloo)").
-Blueprint: docs/llm/blueprints/ch06_parallelism.md section 6.5.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+[Pipeline Parallelism](#sec_lm_pipeline_parallel) cut the model into stages and
+[Tensor and Sequence Parallelism](#sec_lm_tensor_parallel) cut its matrices;
+neither shortens a single sequence. At long context the activation of one
+sequence outgrows a card: for Qwen3-8B at $n = 65{,}536$ tokens, one attention
+layer's keys and values take $2 H\_{kv} d\_h e = 2 \cdot 8 \cdot 128 \cdot 2 = 4{,}096$ bytes
+per token, which is $147{,}456$ bytes per token over the 36
+layers, or $9.66$ GB for the sequence and $256$ MiB per layer. That is more
+than a 40 GB card's share of activations allows beside the training state, and
+the attention's $n^2$ work does not fit one GPU in time either. Context
+parallelism splits the sequence itself across $c$ ranks: each rank holds $n/c$
+query tokens and the keys and values of $n/c$ tokens, with every weight
+replicated. Every query still has to attend to every key, so the blocks must
+meet somewhere.
 
-**Idea:** One sequence's attention can be split across GPUs because the softmax over a union of keys is a merge of partial results, so each GPU holds a block of the sequence and passes keys and values around a ring.
-**Opening:** The reader implemented the chunked exact attention of `sec_attention-at-scale` with its three running statistics on one GPU. One concrete example: a 64k-token sequence through Qwen3-8B whose keys and values alone are 9.4 GB per layer in bf16, more than one GPU's activation budget allows for 36 layers; cutting the sequence into eight blocks puts one block on each GPU, but every query must still see every key. The open question: how partial attention results merge without changing the answer, what the ring costs per step, and how the causal mask is balanced.
-**Teaches:**
-- The merge of two partial attention results over disjoint key sets from their outputs and log-sum-exps, associative and commutative with an identity, safe for fully masked rows.
-- Ring attention: each rank holds a query block and passes its key-value block to its neighbour c - 1 times, merging as blocks arrive; the backward needs only the output and the log-sum-exp per query, and dK, dV travel with the visiting block; what one ring step moves and when it hides behind the local block's compute.
-- Causal load balance: contiguous shards give the last rank (2c-1)/c times the mean work; the zigzag partition (rank r holds chunks r and 2c-1-r) equalizes it.
-- The variants and their bytes: all-gather of keys and values (simplest, largest transient memory), the ring (same bytes in c-1 steps), and the all-to-all form that trades sequence sharding for head sharding (Ulysses) with bytes smaller by a factor (1 + d_q/d_kv)/c and a head-divisibility constraint; combining context with tensor parallelism in one paragraph; positions, labels and document masks must travel with the shards.
-**Derivation:** The merge and the overlap condition (blueprint ch06 6.5 D1, D3). With lse_S = log sum_{j in S} exp(a_j) and o_S the normalized output over S, the union's output is o = exp(lse_a - lse) o_a + exp(lse_b - lse) o_b with lse = logaddexp(lse_a, lse_b); the relation to the book's (m, s, o) form is lse = m + log s. A ring step overlaps iff the local block's compute of 4 (n/c)^2 d_q FLOPs takes at least as long as sending one key-value block of 2 (n/c) d_kv e bytes, that is iff n/c >= kappa eta F e d_kv / (2 beta d_q), with kappa = 2 under a causal mask; the threshold depends on the GQA ratio (four times lower for Qwen3-8B than for MHA) and on the local block length only. Smallest numeric case: two ranks, one query, two keys with logits 900 and 901 in float64, merged in both orders against the dense softmax, with the unsafe version returning NaN on a fully masked row.
-**Notebook:**
-1. Question: does a from-scratch ring attention match dense attention in outputs and all three gradients, and do the ring, all-gather and all-to-all variants on 8 GPUs scale with the sequence as their byte counts and the overlap condition predict?
-2. The oracle: `d2l.ring_attention(q, k, v, group, causal=True, zigzag=True)` on 2 to 4 gloo ranks in float64 against dense attention: outputs and dq, dk, dv within 1e-9; random merge orders at logit scale 900; `CommCounter` bytes of the ring, the all-gather and the all-to-all variants equal to the formulas exactly at c = 4.
-3. The balance cell: per-rank work from a counted mask for contiguous and zigzag partitions at c = 8 (exact sums), then measured per-rank attention time on the node at 64k tokens.
-4. T3: Qwen3-8B with the library's `context_parallel` (rotate methods all-gather and all-to-all) and the from-scratch ring at 16k, 32k and 64k tokens on 8 GPUs with FSDP over the combined mesh, chunked loss mandatory; `comm_events` bytes per layer against the formulas; exposed fraction against n/c and the predicted step function; 128k tokens is a prediction only (it does not fit 40 GB at c = 8).
-5. Reduced T1 configuration: 2 to 4 gloo ranks, float64, sequence 512, hidden 64, 8 query and 4 KV heads; timing cells skipped.
-6. Claims that survive noise: the from-scratch ring matches dense attention at the stated tolerance; the zigzag partition removes the per-rank imbalance; exposed communication appears when n/c falls below the predicted threshold within a factor of 1.5; the all-to-all variant moves fewer bytes than the ring by the predicted factor and needs head divisibility.
-**Figures:** `fig_lm_par_cp_ring` (eight ranks passing key-value blocks around a ring while merging; dK and dV riding with the block in backward); `fig_lm_par_cp_zigzag` (the causal mask under contiguous and zigzag partitions, work per rank shaded); `fig_lm_par_cp_scaling` (plot: step time and exposed fraction against sequence length for the three variants).
-**Restate / forward:** `eq_online-softmax` and `fig_online-softmax` (the running statistics; the merge is their two-block form, restated not re-derived); `subsec_kv-head-sharing` (GQA head counts); `sec_positional-information` (positions must be global); the document masks of `sec_attention-scoring-functions` (masks travel with shards); 4.5 owns long-context quality. Forward: 6.7.
-**Exercises:** 6 to 8. Derive the bytes of the ring backward and the extra hop for dK, dV (derive); derive the Ulysses-to-ring byte ratio for MHA and for GQA 4:1 (derive); measure the transient KV memory of the all-gather variant against the ring at 32k tokens (measure); measure the per-rank time at c = 8 under a document mask with packed sequences (measure); check that shifting labels after sharding gives wrong targets at shard boundaries (check); open: context parallelism combined with tensor parallelism on the same block, bytes and memory per GPU.
-**Writer notes:** Pitfalls (blueprint 6.5): `exp(-inf - -inf)` on fully masked rows is NaN, use `where(lse_new == -inf, 0, exp(lse_i - lse_new))`; contiguous causal shards; position ids not sharded with the tokens (wrong RoPE); labels shifted after sharding; document masks and position resets must travel with the shards; parameters are replicated across CP ranks and need the combined-mesh reduction; the ring with MHA at small n/c exposes communication; judging CP by memory only, since at moderate n it can be slower than FSDP plus TP. Risks: the PyTorch CP API is experimental and `set_rotate_method` lives in a private module (fallback: the all-gather and all-to-all variants as own code, the ring through the library only if the pin exposes it; the from-scratch ring still verifies correctness); offset causal masks differ per SDPA backend (fallback: FlexAttention with a position-based `mask_mod`); 128k tokens exceeds 40 GB (sequence tops out at 64k, fallback 32k); A100 runs FlashAttention-2 only. Exports: `d2l.merge_partial_attention`, `d2l.zigzag_split`, `d2l.zigzag_gather`, `d2l.ring_attention` (documented as the oracle, not the fast path, at most 16k tokens on GPU), `d2l.cp_costs`. Do not re-teach the single-device online softmax, GQA, RoPE, document masks. Detail: blueprint ch06 6.5 (D1 to D5, variants, risks). Striped Attention's partition is named beside the zigzag in one sentence: same goal, different chunking.
-**Sources:**
-- Papers: [Ring Attention with Blockwise Transformers for Near-Infinite Context](https://arxiv.org/abs/2310.01889) (the ring); [Striped Attention: Faster Ring Attention for Causal Transformers](https://arxiv.org/abs/2311.09431) (causal load balance by striping); [DeepSpeed Ulysses: System Optimizations for Enabling Training of Extreme Long Sequence Transformer Models](https://arxiv.org/abs/2309.14509) (the all-to-all variant); [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) (the zigzag partition and all-gather CP in production); [FlashAttention-2](https://arxiv.org/abs/2307.08691) (the backward's dependence on O and lse).
-- Code and documentation: [DTensor: context_parallel](https://docs.pytorch.org/docs/stable/distributed.tensor.html#torch.distributed.tensor.experimental.context_parallel) (the library API at the pin); [TorchTitan](https://github.com/pytorch/torchtitan) (CP in a production run); [flash-attention](https://github.com/Dao-AILab/flash-attention) (the kernel behind the local block).
-- Courses, tutorials and blogs: [Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook) (CP diagrams and the zigzag); [Scaling Book: sharding](https://jax-ml.github.io/scaling-book/sharding/) (attention under sequence sharding); [Megatron Core developer guide](https://docs.nvidia.com/megatron-core/developer-guide/latest/index.html) (CP knobs).
--->
+The section takes the meeting in three steps. [Partial Results and Their
+Merge](#cp-merge) derives the exact merge of attention over disjoint key sets
+from outputs and log-sum-exps; [Ring Attention](#cp-ring) sends the keys and
+values around a ring of $c$ ranks and prices one step against the local block's
+compute; [Causal Load Balance](#cp-zigzag) fixes the imbalance a causal mask
+gives to contiguous shards, and [Variants and Their Bytes](#cp-variants)
+compares the ring with an all-gather and an all-to-all form. [What Travels with
+a Shard](#cp-shards) lists the positions, labels, masks and gradients that must
+follow the split, and the notebook checks outputs, gradients and byte counts on
+two to eight GPUs.
+
+### Partial Results and Their Merge <a id="cp-merge" name="cp-merge"></a>
+
+Consider one query and a key set $S$ with scores $a\_j$. Write the attention over
+$S$ as a log-sum-exp and a normalized output,
+
+$$L\_S = \log \sum\_{j \in S} \exp(a\_j), \qquad O\_S = \sum\_{j \in S} \exp(a\_j - L\_S) v\_j.$$
+
+The weights $\exp(a\_j - L\_S)$ are the softmax over $S$. For two disjoint sets
+$A$ and $B$, the union's statistics are
+
+$$L = \log\left(e^{L\_A} + e^{L\_B}\right), \qquad O = e^{L\_A - L} O\_A + e^{L\_B - L} O\_B,$$
+
+and the two weights sum to one because $(e^{L\_A} + e^{L\_B}) / e^L = 1$. The
+merge is exact: it is the softmax over the union rewritten around the two
+normalizers. It is associative and commutative, since $L$ is the log-sum-exp of
+the union and $O$ is the weighted mean of the values, so blocks may be merged in
+any order; the empty set is the identity, with $L = -\infty$ and $O = 0$. The
+book's running statistics $(m, s, o)$ of [The Cost of
+Attention](16_chapter_attention-02-positional-information.md#sec_attention-at-scale)
+are the same object in another basis: $L = m + \log s$ and $O = o / s$ for a
+running maximum $m$, $s = \sum\_j \exp(a\_j - m)$ and unnormalized $o$. The merge
+is the two-block form of the online-softmax recurrence, restated here and not
+derived again.
+
+The guard for fully masked rows is part of the merge. A padding row, or a query
+block wholly above the diagonal under a causal mask, may have no allowed key at
+all; then $L\_A = L\_B = -\infty$ and the unguarded weight
+$\exp(L\_A - L) = \exp(-\infty - (-\infty))$ is a NaN. One line of `where` makes
+the empty side contribute zero:
+
+```python
+def merge_partial_attention(o_a, lse_a, o_b, lse_b):
+    lse = torch.logaddexp(lse_a, lse_b)
+    w_a = torch.where(lse == -float("inf"), 0.0, torch.exp(lse_a - lse))
+    w_b = torch.where(lse == -float("inf"), 0.0, torch.exp(lse_b - lse))
+    return w_a[..., None] * o_a + w_b[..., None] * o_b, lse
+```
+
+Keeping the log-sum-exp also keeps the numbers in range. With logits 900 and
+901, the two-rank check of one query and two keys in float64, a direct
+$\exp(901)$ overflows both float32 and float64, while the log-sum-exp merge in
+either order matches the dense softmax and gives the weights $0.731$ and
+$0.269$. The merge
+is what every variant below has in common: splitting attention is exact as long
+as the partial outputs are merged with their log-sum-exps.
+
+### Ring Attention <a id="cp-ring" name="cp-ring"></a>
+
+Put $c$ ranks on a ring. Rank $r$ owns query block $r$, of $n/c$ tokens, and
+initially the key-value block of the same tokens. In one step every rank sends
+its current key-value block to its neighbour in one direction and receives the
+block from its other neighbour; it computes the attention of its local queries
+against the visiting block, merges the partial $(O, L)$ into the running one,
+and passes the block on. After $c - 1$ steps each rank has merged all $c$ blocks
+and holds the exact attention output for its query block. At $c = 8$ there are
+seven steps, and the blocks visit the eight ranks in cyclic order.
+
+One block of keys and values is $2 (n/c) d\_{kv} e$ bytes, for the keys and the
+values together, where $d\_{kv}$ is the key-value width across all key-value
+heads. Each step moves one such block per rank, so the forward pass moves
+$2 \frac{c-1}{c} n d\_{kv} e$ bytes per rank per layer, the same total as an
+all-gather of all blocks, but in $c - 1$ steps that can overlap compute. The
+memory per rank per layer is one block, $2 (n/c) d\_{kv} e$ bytes, plus a
+buffer for the arriving block, instead of the full $2 n d\_{kv} e$.
+
+The backward pass needs the output $O$ and the log-sum-exp $L$ of each query,
+which the forward pass has already produced, and recomputes the scores from
+those, the local queries, and the visiting keys and values. The ring runs in
+reverse; as a visiting key-value block reaches a rank, the rank computes that
+block's contribution to $dK$ and $dV$ and accumulates it into buffers that
+travel with the block. After the last hop each block returns to its owner
+carrying the summed gradient over every query block, while $dQ$ accumulates
+locally. The gradient block has the same size as the key-value block, so the
+backward moves about twice the forward bytes and takes one extra hop to return
+each block's gradient to its owner; the exercise counts both.
+
+Whether a ring step hides behind the local attention is a comparison of two
+times. Attention of $(n/c)$ queries against $(n/c)$ keys costs
+$4 (n/c)^2 d\_q$ FLOPs when every pair is attended, for the two matrix products
+$Q K^\top$ and $P V$ with $d\_q$ the query width over all query heads; a causal
+block averages half that, which is the factor $\kappa = 2$ below. Sending one
+key-value block of $2 (n/c) d\_{kv} e$ bytes over a link of rate $\beta$, at an
+achieved compute rate $\eta F$ and $e$ bytes per element, overlaps when
+
+$$\frac{4 (n/c)^2 d\_q}{\kappa \eta F} \ge \frac{2 (n/c) d\_{kv} e}{\beta}
+\quad\Longleftrightarrow\quad
+\frac{n}{c} \ge \frac{\kappa \eta F e d\_{kv}}{2 \beta d\_q}.$$
+
+The threshold depends only on the local block length $n/c$, not on $n$ and $c$
+separately, and on the ratio $d\_{kv} / d\_q$. Qwen3-8B has 32 query heads and
+8 key-value heads of the same width, so $d\_q / d\_{kv} = 4$ and its threshold
+is four times lower than an MHA model's. With $\eta F = 200$ TFLOP/s,
+$\kappa = 2$, $e = 2$ and that ratio, the threshold is about $6{,}700$ tokens
+per rank on a 15 GB/s link and about $330$ on a 300 GB/s NVSwitch link: a ring
+on a fast link hides its messages almost at once, and across a slow link the
+messages are exposed until the local block is long.
+
+### Causal Load Balance <a id="cp-zigzag" name="cp-zigzag"></a>
+
+Under a causal mask the blocks do not carry equal work. Number the $c$ query
+chunks of $n/c$ tokens from $0$ to $c - 1$. A query in chunk $r$ attends every
+key in chunks $0, \ldots, r - 1$ and the lower triangle of its own chunk, so in
+units of chunk-pairs its work is $r + \frac{1}{2}$. With contiguous shards, rank
+$r$ holds chunk $r$; the mean work is $\frac{1}{c}\sum\_{r=0}^{c-1}(r + \frac{1}{2}) = \frac{c}{2}$,
+the largest is at the last rank,
+$c - \frac{1}{2}$, and their ratio is
+
+$$\frac{\text{work of last rank}}{\text{mean work}} = \frac{2c - 1}{c}.$$
+
+At $c = 8$ the last rank does $15/8 = 1.875$ times the mean; the slowest rank
+sets the step time, so the whole ring runs at that pace while the early ranks
+wait.
+
+The zigzag partition removes the imbalance. Split the sequence into $2c$ chunks
+and give rank $r$ chunks $r$ and $2c - 1 - r$; at $c = 8$ rank $0$ holds chunks
+$0$ and $15$, rank $7$ holds $7$ and $8$. The work of chunk $k$ is
+$k + \frac{1}{2}$, so rank $r$'s two chunks total
+
+$$\left(r + \frac{1}{2}\right) + \left(2c - 1 - r + \frac{1}{2}\right) = 2c,$$
+
+the same for every rank, and the partition leaves each rank holding the same
+$n/c$ tokens as before, so the ring's message sizes do not change. Striped
+Attention reaches the same balance by a different chunking, dealing the chunks
+round-robin rather than in mirrored pairs; the reason and the work count are the
+same.
+
+### What Travels with a Shard <a id="cp-shards" name="cp-shards"></a>
+
+Three things besides the tokens must follow the shards, and each fails quietly
+if it does not. Position ids must be global: a shard numbered from $0$ gives its
+tokens the rotary angles of the first tokens rather than of their own positions,
+so the query and key rotations disagree ([Positional
+Information](16_chapter_attention-02-positional-information.md#sec_positional-information)).
+The labels of the next-token objective must be shifted before the sequence is
+split: if each shard shifts its own copy of the labels, the last token of every
+shard has no target and the first token of the next shard is paired with the
+wrong input. Packed sequences and their document masks travel with the shards
+too, because a document that crosses a shard boundary keeps its reset position
+and its mask only if both are computed from global indices. Finally the
+parameters are replicated across the context-parallel ranks; the gradients of
+each parameter are summed over the context-parallel group, so a job combining
+context parallelism with data or sharded data parallelism reduces over the
+combined mesh rather than over either axis alone.
+
+### Variants and Their Bytes <a id="cp-variants" name="cp-variants"></a>
+
+The ring is one of three ways to let every query see every key. The all-gather
+is the simplest: every rank gathers the key-value blocks of all ranks in one
+collective, then runs ordinary attention for its own queries over the full
+sequence. The bytes per rank per layer are the same as the ring's,
+$2\frac{c-1}{c} n d\_{kv} e$, but they move in one collective and every rank
+holds the whole sequence's keys and values, $2 n d\_{kv} e$ bytes per layer,
+which is $c$ times the ring's one block. The ring spreads the same bytes over
+$c - 1$ steps and keeps only one block per rank; what it adds is the merge and
+the overlap condition. Llama 3 uses the all-gather in production for its
+long-context stage.
+
+The all-to-all form, DeepSpeed's Ulysses, trades sequence sharding for head
+sharding. Before attention each rank holds $n/c$ tokens with every head; one
+all-to-all gives every rank the full $n$ tokens for its share, $1/c$, of the
+heads. Each rank runs attention over the full sequence for those heads, and a
+second all-to-all restores the sequence-sharded layout for the output. The two
+collectives per forward move on each rank about $\frac{1 + d\_q / d\_{kv}}{c}$
+times the ring's bytes: for an MHA model, where $d\_q = d\_{kv}$, that is
+$2/c$, and for Qwen3-8B's four-to-one grouping it is $5/c$. The price is a
+divisibility constraint: $c$ must divide the head count in the straightforward
+layout (both query and key-value heads, unless the key-value heads are
+replicated), whereas the ring imposes none.
+
+| variant | bytes per rank per layer, forward | KV memory per rank per layer | constraint |
+|---|---|---|---|
+| all-gather | $2\frac{c-1}{c} n d\_{kv} e$ | $2 n d\_{kv} e$ | none |
+| ring | $2\frac{c-1}{c} n d\_{kv} e$, in $c - 1$ steps | $2\frac{n}{c} d\_{kv} e$ | none |
+| Ulysses | $\frac{1 + d\_q / d\_{kv}}{c}$ times the ring's | full sequence, $1/c$ of the heads | $c$ divides the heads |
+
+Context parallelism composes with the tensor parallelism of [Tensor and Sequence
+Parallelism](#sec_lm_tensor_parallel). Tensor parallelism splits the heads and
+the features inside each layer; context parallelism splits the sequence outside
+them, and the two can sit on the two axes of one mesh, for instance tensor
+parallelism of degree 2 and context parallelism of degree 4 on eight GPUs. Under
+Ulysses the head count remaining after the tensor split must still be divisible
+by the context degree; under the ring the two axes do not constrain each other.
+The replicated parameters' reduction over the context group is the one new term
+in the memory and byte ledger, and `d2l.cp_costs` returns it with the
+communication, memory and FLOPs entries each section of this chapter uses. How
+the axes are ranked and placed on a topology is the subject of [Composed
+Parallelism and Topology](#sec_lm_composing_parallelism).
+
+### What the Notebook Measures <a id="cp-notebook" name="cp-notebook"></a>
+
+The notebook asks two questions: does a from-scratch ring attention match dense
+attention in its output and all three gradients, and do the ring, all-gather and
+all-to-all variants on eight GPUs scale with the sequence as their byte counts
+and the overlap condition predict? It has three parts.
+
+The oracle part runs `d2l.ring_attention(q, k, v, group, causal=True,
+zigzag=True)` on two to four gloo ranks in float64 against dense attention.
+Outputs and $dQ$, $dK$ and $dV$ match within $10^{-9}$; the merge is checked in
+random orders at logit scale 900 and on fully masked rows, where the guarded
+merge returns zeros rather than NaN; and `CommCounter` bytes of the ring, the
+all-gather and the all-to-all variants equal the formulas exactly at $c = 4$.
+The balance part counts the mask's work per rank for the contiguous and zigzag
+partitions at $c = 8$ as exact sums, then measures per-rank attention time on
+the node at 64k tokens, where the zigzag partition should remove the ratio
+$15/8$.
+
+The node part runs Qwen3-8B with the library's `context_parallel` (rotate
+methods all-gather and all-to-all) and with the from-scratch ring at 16k, 32k
+and 64k tokens on eight GPUs with FSDP over the combined mesh; the loss is
+chunked in every run because the unchunked logits do not fit beside the state.
+`comm_events` bytes per layer are compared with the formulas, and the exposed
+fraction of the step is plotted against $n/c$ and the predicted threshold; 128k
+tokens is a prediction only, since it does not fit 40 GB at $c = 8$. The
+library's offset causal masks differ between SDPA backends, and the fallback is
+FlexAttention with a position-based `mask_mod`; on A100 the local block uses
+FlashAttention-2. The library's context-parallel API is experimental and
+`set_rotate_method` lives in a private module, so the fallback is the
+notebook's own all-gather and all-to-all code, with the ring through the library
+only if the pin exposes it; the from-scratch ring still verifies correctness.
+The reduced T1 configuration is two to four gloo ranks in float64 with sequence
+512, hidden size 64, and 8 query and 4 key-value heads, with the timing cells
+skipped.
+
+The claims that survive the noise are four: the from-scratch ring matches dense
+attention at the stated tolerance; the zigzag partition removes the per-rank
+imbalance; exposed communication appears when $n/c$ falls below the predicted
+threshold, within a factor of 1.5; and the all-to-all variant moves fewer bytes
+than the ring by the predicted factor and needs the head count divisible. A
+ring at a moderate sequence length can be slower than FSDP plus tensor
+parallelism even though it uses less memory, so a comparison reports both time
+and memory, not memory alone.
+
+<!-- Figure slot: fig_lm_par_cp_ring: eight ranks passing key-value blocks around a ring while merging; dK and dV riding with the block in backward. -->
+<!-- Figure slot: fig_lm_par_cp_zigzag: the causal mask under contiguous and zigzag partitions, work per rank shaded. -->
+<!-- Figure slot: fig_lm_par_cp_scaling: step time and exposed fraction against sequence length for the three variants. -->
+
+### Summary <a id="summary-5" name="summary-5"></a>
+
+- Context parallelism splits one sequence across $c$ ranks, each holding $n/c$
+  query tokens and $n/c$ key-value tokens, with every weight replicated.
+- Attention over disjoint key sets merges exactly from each set's normalized
+  output $O$ and log-sum-exp $L$: the union's output is
+  $e^{L\_A - L} O\_A + e^{L\_B - L} O\_B$ with $L = \log(e^{L\_A} + e^{L\_B})$. The merge is associative, commutative, has the empty set as
+  identity, and needs a guard for fully masked rows, where a bare ratio of
+  exponentials is NaN. It is the two-block form of the online softmax, with
+  $L = m + \log s$ and $O = o/s$.
+- Ring attention passes each key-value block around $c$ ranks in $c - 1$ steps,
+  merging as blocks arrive. Forward moves $2\frac{c-1}{c} n d\_{kv} e$ bytes per
+  rank per layer and holds one block of
+  $2 (n/c) d\_{kv} e$ bytes; the backward recomputes scores from $O$, $L$, $Q$,
+  $K$ and $V$, carries $dK$ and $dV$ with the visiting block, and takes about
+  twice the forward bytes and one extra hop.
+- A ring step overlaps the local attention when
+  $\frac{n}{c} \ge \frac{\kappa \eta F e d\_{kv}}{2 \beta d\_q}$, with
+  $\kappa = 2$ under a causal mask; the threshold depends on the local block
+  length and the query-to-key-value width ratio, four times lower for Qwen3-8B
+  than for MHA.
+- Contiguous causal shards give the last rank $(2c - 1)/c$ times the mean work
+  ($1.875$ at $c = 8$). The zigzag partition, giving rank $r$ chunks $r$ and
+  $2c - 1 - r$, makes every rank's work $2c$ chunk-units; Striped Attention
+  balances by round-robin stripes instead.
+- Positions must be global, labels must be shifted before sharding, document
+  masks and position resets must travel with the shards, and the replicated
+  parameters' gradients reduce over the context-parallel group.
+- The all-gather moves the ring's bytes in one collective with $c$ times the
+  transient KV memory; Ulysses moves $\frac{1 + d\_q/d\_{kv}}{c}$ times the
+  ring's bytes in two all-to-alls and requires $c$ to divide the head count.
+  Context and tensor parallelism compose on separate mesh axes.
+
+### Exercises <a id="exercises-5" name="exercises-5"></a>
+
+1. **(check) The merge on masked rows.** Implement
+   `merge_partial_attention` without the `where` guard and show that two fully
+   masked sets return NaN. Reproduce the logit-900-and-901 check in both merge
+   orders and in float32 and float64, and state which intermediate overflows.
+1. **(derive) The ring backward's bytes and hop.** Derive the bytes per rank
+   per layer of the backward pass, including the travelling $K$, $V$, $dK$ and
+   $dV$ buffers, and explain why it needs one extra hop compared with the
+   forward pass.
+1. **(derive) Ulysses against the ring.** Derive the factor
+   $\frac{1 + d\_q/d\_{kv}}{c}$ for the two forward all-to-alls and evaluate it
+   for MHA and for a 4:1 grouping like Qwen3-8B's.
+1. **(measure) Transient KV memory.** Measure the peak KV memory per rank of
+   the all-gather variant and the ring at 32k tokens and $c = 8$, and compare
+   with $2 n d\_{kv} e$ and $2(n/c) d\_{kv} e$.
+1. **(measure) Per-rank time under a document mask.** Measure per-rank
+   attention time at $c = 8$ with packed sequences and a document mask for
+   contiguous and zigzag shards; explain any residual imbalance.
+1. **(check) Labels and positions at shard boundaries.** Shift labels after
+   sharding instead of before and show the wrong targets at shard boundaries;
+   shard the position ids with the tokens and show the effect on the rotary
+   angles and the loss.
+1. **(open) Context and tensor parallelism on one block.** Combine tensor
+   parallelism of degree 2 with context parallelism of degree 4 on the
+   transformer block of [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel):
+   derive the bytes and memory per GPU of the ring and Ulysses forms, and check
+   the head-divisibility condition for both.
 
 ## Expert Parallelism <a id="sec_lm_expert_parallel" name="sec_lm_expert_parallel"></a>
 
