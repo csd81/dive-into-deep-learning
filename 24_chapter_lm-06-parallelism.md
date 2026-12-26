@@ -18,13 +18,13 @@ The reader ran DDP on four GPUs in [Section 13.6](19_chapter_computational-perfo
 
 A cluster changes the arithmetic in three ways at once. The first is memory. A training step for an 8-billion-parameter model holds 16 bytes per parameter: two bytes for each bf16 weight, two for its gradient, eight for Adam's two fp32 moment estimates, and four for the fp32 master weight. That is 128 GB before any activations, and no accelerator has room for it. The state must be cut into pieces, one per rank, and the pieces have to meet again whenever a layer needs a weight its rank does not own. The second is coordination. Processes on different machines have no shared memory and no common view of the world: they must agree on their names, their groups, and the order of every collective they perform, and a disagreement does not slow them down, it stops all of them at once. The third is failure. A run long enough to train a language model spends days using hundreds or thousands of accelerators, and when single nodes fail at even a modest rate, a job's time to first failure falls in proportion to the number of nodes it uses. A design that ignores this produces a fast step that never finishes a training run.
 
-The sections that follow take these three problems in the order in which a reader building a distributed trainer meets them. [Multi-Node Jobs and Hang Diagnosis](#sec_lm_multinode_jobs) shows how one job is started on two machines and how to read the state of a frozen one. [Sharded Data Parallelism at Scale](#sec_lm_fsdp) extends the sharded training state of [Section 13.7](19_chapter_computational-performance.md#sec_sharding) across nodes and hides the gathers behind compute. [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel) splits individual weight matrices and the sequences that pass through them. [Pipeline Parallelism](#sec_lm_pipeline_parallel) cuts the model into stages and asks how much of a pipeline idles. [Context Parallelism](#sec_lm_context_parallel) divides one long sequence's attention across GPUs without changing its answer. [Expert Parallelism](#sec_lm_expert_parallel) places mixture-of-experts weights on separate ranks and prices skewed routing. [Composed Parallelism and Topology](#sec_lm_composing_parallelism) combines the axes on sixteen GPUs and asks whether a cost model can rank layouts before they run. [Profiling and Performance Debugging of Distributed Runs](#sec_lm_distributed_profiling) looks for the time that a prediction did not account for. [Checkpoints at Scale](#sec_lm_checkpoints) asks how often to save, how cheaply, and how to resume on different hardware. [Failures, Elasticity and Goodput](#sec_lm_long_runs) closes with what fails at thousands of GPUs and what fraction of a cluster-hour becomes training. The chapter ends with assignment A6b, which assembles tensor- and pipeline-parallel blocks verified against a single GPU, a schedule simulator within ten percent of a measured bubble, and a kill-and-resume across a change of world size.
+The sections that follow take these three problems in the order in which a reader building a distributed trainer meets them. [Section 23.1](#sec_lm_multinode_jobs) shows how one job is started on two machines and how to read the state of a frozen one. [Section 23.2](#sec_lm_fsdp) extends the sharded training state of [Section 13.7](19_chapter_computational-performance.md#sec_sharding) across nodes and hides the gathers behind compute. [Section 23.3](#sec_lm_tensor_parallel) splits individual weight matrices and the sequences that pass through them. [Section 23.4](#sec_lm_pipeline_parallel) cuts the model into stages and asks how much of a pipeline idles. [Section 23.5](#sec_lm_context_parallel) divides one long sequence's attention across GPUs without changing its answer. [Section 23.6](#sec_lm_expert_parallel) places mixture-of-experts weights on separate ranks and prices skewed routing. [Section 23.7](#sec_lm_composing_parallelism) combines the axes on sixteen GPUs and asks whether a cost model can rank layouts before they run. [Section 23.8](#sec_lm_distributed_profiling) looks for the time that a prediction did not account for. [Section 23.9](#sec_lm_checkpoints) asks how often to save, how cheaply, and how to resume on different hardware. [Section 23.10](#sec_lm_long_runs) closes with what fails at thousands of GPUs and what fraction of a cluster-hour becomes training. The chapter ends with assignment A6b, which assembles tensor- and pipeline-parallel blocks verified against a single GPU, a schedule simulator within ten percent of a measured bubble, and a kill-and-resume across a change of world size.
 
 The sections assume that the reader has met data parallelism on one node ([Section 13.6](19_chapter_computational-performance.md#sec_multi_gpu_concise)), sharded training state on one node ([Section 13.7](19_chapter_computational-performance.md#sec_sharding)), and the alpha-beta performance model and roofline of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model). Hardware numbers and the vocabulary of links and switches come from [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware). Where a section refers to a collective's volume or a data-parallel cost, the formulas are those of [Ring Allreduce](19_chapter_computational-performance.md#subsec_mg-ring) and Table: The collective operations behind data-parallel and sharded training; neither the ring nor DDP is re-taught here.
 
 Two conventions run through the chapter. Every section's cost function `*_costs(shape, par, ...)` returns a dictionary with the keys `comm`, `mem` and `flops`, per GPU per step, and every section prints a table of prediction against measurement. The interconnect of the node a run lands on is unknown until its `topo.txt` is read, so predictions usually carry two rows, one for a node with an NVLink switch and one for a node whose GPUs are joined in PCIe pairs; the committed topology decides which row is reported as the measurement's explanation. Every section also has a reduced path that runs on one machine: loopback CPU ranks with gloo in float64, a single GPU, or the two-GPU reference pair. The experiments that need NCCL or several nodes replay committed bundles, and the notebook says so where it does. All code is checked against `torch==2.15.0`; the APIs named in this chapter -- `init_device_mesh`, `fully_shard`, `parallelize_module`, `context_parallel`, `torch.distributed.pipelining`, `torch.distributed.checkpoint` and the flight recorder -- follow that version's documentation.
 
-Running examples use the shape of Qwen3-8B (36 layers, width 4,096, 32 query heads and 8 key-value heads of dimension 128, feed-forward width 12,288, untied output head) for derivations and for the multi-GPU runs, with random weights where a checkpoint is not the point; the expert-parallel profiles use Qwen3-30B-A3B, and correctness is checked against a float64 stack of `d2l.TransformerBlock` on the CPU. The T1 reductions train the reference model of [The Reference Pretraining Run](24_chapter_lm-04-pretraining.md#sec_lm_reference_model).
+Running examples use the shape of Qwen3-8B (36 layers, width 4,096, 32 query heads and 8 key-value heads of dimension 128, feed-forward width 12,288, untied output head) for derivations and for the multi-GPU runs, with random weights where a checkpoint is not the point; the expert-parallel profiles use Qwen3-30B-A3B, and correctness is checked against a float64 stack of `d2l.TransformerBlock` on the CPU. The T1 reductions train the reference model of [Section 21.2](24_chapter_lm-04-pretraining.md#sec_lm_reference_model).
 
 ## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
 
@@ -37,31 +37,31 @@ read a distributed trace. The chapter has no notebook of further reading.
 
 **Courses**
 
-- [Stanford CS336: Language Modeling from Scratch](https://cs336.stanford.edu/) gives its [second assignment](https://github.com/stanford-cs336/assignment2-systems) to systems: students profile a model, write FlashAttention-2 in Triton and reason about multi-GPU communication. It is the closest companion to [Profiling and Performance Debugging of Distributed Runs](#sec_lm_distributed_profiling) and [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel).
+- [Stanford CS336: Language Modeling from Scratch](https://cs336.stanford.edu/) gives its [second assignment](https://github.com/stanford-cs336/assignment2-systems) to systems: students profile a model, write FlashAttention-2 in Triton and reason about multi-GPU communication. It is the closest companion to [Section 23.8](#sec_lm_distributed_profiling) and [Section 23.3](#sec_lm_tensor_parallel).
 - [CMU 11-868: Large Language Model Systems](https://llmsystem.github.io/llmsystem2026spring/) teaches GPU programming, GPU acceleration and distributed training in the order of this chapter, with lectures on MoE, serving and attention sinks.
-- The syllabus of [Scalable AI at Berkeley](https://scalable-ai.eecs.berkeley.edu/assets/syllabus.pdf) covers hardware constraints and interconnect topology, and gives each group of students one server with eight GPUs, the kind of machine whose layout [Composed Parallelism and Topology](#sec_lm_composing_parallelism) ranks.
+- The syllabus of [Scalable AI at Berkeley](https://scalable-ai.eecs.berkeley.edu/assets/syllabus.pdf) covers hardware constraints and interconnect topology, and gives each group of students one server with eight GPUs, the kind of machine whose layout [Section 23.7](#sec_lm_composing_parallelism) ranks.
 
 **Parallel strategies**
 
-- The [Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook) walks through data, tensor, pipeline and context parallelism, ZeRO and the measurements behind each choice; read it beside [Sharded Data Parallelism at Scale](#sec_lm_fsdp) to [Context Parallelism](#sec_lm_context_parallel) and [Expert Parallelism](#sec_lm_expert_parallel).
-- [How to Scale Your Model](https://jax-ml.github.io/scaling-book/) derives the arithmetic of sharded training in its [sharding](https://jax-ml.github.io/scaling-book/sharding/) chapter, the counterpart of [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel) and [Context Parallelism](#sec_lm_context_parallel).
-- The [Megatron Core developer guide](https://docs.nvidia.com/megatron-core/developer-guide/latest/index.html) documents the choices of the production implementation, and [Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM](https://arxiv.org/abs/2104.04473) derives them; both accompany [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel) and [Pipeline Parallelism](#sec_lm_pipeline_parallel).
-- [TorchTitan](https://github.com/pytorch/torchtitan) is PyTorch's platform for pretraining at scale: its recipes are the executable form of the configurations of [Composed Parallelism and Topology](#sec_lm_composing_parallelism), and its [debugging notes](https://github.com/pytorch/torchtitan/blob/main/docs/debugging.md) accompany [Profiling and Performance Debugging of Distributed Runs](#sec_lm_distributed_profiling).
-- [DeepEP](https://github.com/deepseek-ai/DeepEP) holds the GPU-initiated dispatch and combine kernels for expert parallelism; it requires Hopper or newer, so it is described rather than run in [Expert Parallelism](#sec_lm_expert_parallel).
+- The [Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook) walks through data, tensor, pipeline and context parallelism, ZeRO and the measurements behind each choice; read it beside [Section 23.2](#sec_lm_fsdp) to [Section 23.5](#sec_lm_context_parallel) and [Section 23.6](#sec_lm_expert_parallel).
+- [How to Scale Your Model](https://jax-ml.github.io/scaling-book/) derives the arithmetic of sharded training in its [sharding](https://jax-ml.github.io/scaling-book/sharding/) chapter, the counterpart of [Section 23.3](#sec_lm_tensor_parallel) and [Section 23.5](#sec_lm_context_parallel).
+- The [Megatron Core developer guide](https://docs.nvidia.com/megatron-core/developer-guide/latest/index.html) documents the choices of the production implementation, and [Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM](https://arxiv.org/abs/2104.04473) derives them; both accompany [Section 23.3](#sec_lm_tensor_parallel) and [Section 23.4](#sec_lm_pipeline_parallel).
+- [TorchTitan](https://github.com/pytorch/torchtitan) is PyTorch's platform for pretraining at scale: its recipes are the executable form of the configurations of [Section 23.7](#sec_lm_composing_parallelism), and its [debugging notes](https://github.com/pytorch/torchtitan/blob/main/docs/debugging.md) accompany [Section 23.8](#sec_lm_distributed_profiling).
+- [DeepEP](https://github.com/deepseek-ai/DeepEP) holds the GPU-initiated dispatch and combine kernels for expert parallelism; it requires Hopper or newer, so it is described rather than run in [Section 23.6](#sec_lm_expert_parallel).
 
 **Collectives, jobs and debugging**
 
-- The [NCCL user guide](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/index.html) documents the environment variables and transport choices that [Multi-Node Jobs and Hang Diagnosis](#sec_lm_multinode_jobs) reads, and [nccl-tests](https://github.com/NVIDIA/nccl-tests) measures the two bandwidths the chapter uses.
-- [PyTorch distributed](https://docs.pytorch.org/docs/stable/distributed.html) documents `all_to_all_single`, the [DeviceMesh tutorial](https://docs.pytorch.org/tutorials/recipes/distributed_device_mesh.html) lays out named axes, and the `torchrun` [elastic run](https://docs.pytorch.org/docs/stable/elastic/run.html) page covers the world-size changes of [Failures, Elasticity and Goodput](#sec_lm_long_runs).
-- [Holistic Trace Analysis](https://github.com/facebookresearch/HolisticTraceAnalysis) and its [documentation](https://hta.readthedocs.io/) give the breakdown that [Profiling and Performance Debugging of Distributed Runs](#sec_lm_distributed_profiling) reimplements, with [Perfetto](https://ui.perfetto.dev/) as the viewer and the [PyTorch profiler](https://docs.pytorch.org/docs/stable/profiler.html) as the collector.
-- The [Machine Learning Engineering Open Book](https://github.com/stas00/ml-engineering) of Stas Bekman has practical chapters on benchmarking, debugging and fault tolerance that accompany [Multi-Node Jobs and Hang Diagnosis](#sec_lm_multinode_jobs) through [Failures, Elasticity and Goodput](#sec_lm_long_runs).
+- The [NCCL user guide](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/index.html) documents the environment variables and transport choices that [Section 23.1](#sec_lm_multinode_jobs) reads, and [nccl-tests](https://github.com/NVIDIA/nccl-tests) measures the two bandwidths the chapter uses.
+- [PyTorch distributed](https://docs.pytorch.org/docs/stable/distributed.html) documents `all_to_all_single`, the [DeviceMesh tutorial](https://docs.pytorch.org/tutorials/recipes/distributed_device_mesh.html) lays out named axes, and the `torchrun` [elastic run](https://docs.pytorch.org/docs/stable/elastic/run.html) page covers the world-size changes of [Section 23.10](#sec_lm_long_runs).
+- [Holistic Trace Analysis](https://github.com/facebookresearch/HolisticTraceAnalysis) and its [documentation](https://hta.readthedocs.io/) give the breakdown that [Section 23.8](#sec_lm_distributed_profiling) reimplements, with [Perfetto](https://ui.perfetto.dev/) as the viewer and the [PyTorch profiler](https://docs.pytorch.org/docs/stable/profiler.html) as the collector.
+- The [Machine Learning Engineering Open Book](https://github.com/stas00/ml-engineering) of Stas Bekman has practical chapters on benchmarking, debugging and fault tolerance that accompany [Section 23.1](#sec_lm_multinode_jobs) through [Section 23.10](#sec_lm_long_runs).
 
 **Checkpoints and reliability**
 
-- [PyTorch Distributed Checkpoint](https://docs.pytorch.org/docs/stable/distributed.checkpoint.html) and its [recipe](https://docs.pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html) document `save`, `load`, `async_save` and resharding, the interfaces of [Checkpoints at Scale](#sec_lm_checkpoints).
-- [torchft](https://github.com/pytorch/torchft) implements replica-group fault tolerance, the demonstration of [Failures, Elasticity and Goodput](#sec_lm_long_runs).
-- [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) reports the 419-interruption table, [Revisiting Reliability in Large-Scale Machine Learning Research Clusters](https://arxiv.org/abs/2410.21680) fits rates and projections, and [MegaScale](https://arxiv.org/abs/2402.15627) describes health checks and hot spares; read them with [Failures, Elasticity and Goodput](#sec_lm_long_runs).
-- [Pollux](https://arxiv.org/abs/2008.12260) gives the origin of goodput, and [Oobleck](https://arxiv.org/abs/2309.08125) and [Bamboo](https://arxiv.org/abs/2204.12013) the pipeline-template and preemptible-instance recoveries named in [Failures, Elasticity and Goodput](#sec_lm_long_runs).
+- [PyTorch Distributed Checkpoint](https://docs.pytorch.org/docs/stable/distributed.checkpoint.html) and its [recipe](https://docs.pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html) document `save`, `load`, `async_save` and resharding, the interfaces of [Section 23.9](#sec_lm_checkpoints).
+- [torchft](https://github.com/pytorch/torchft) implements replica-group fault tolerance, the demonstration of [Section 23.10](#sec_lm_long_runs).
+- [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) reports the 419-interruption table, [Revisiting Reliability in Large-Scale Machine Learning Research Clusters](https://arxiv.org/abs/2410.21680) fits rates and projections, and [MegaScale](https://arxiv.org/abs/2402.15627) describes health checks and hot spares; read them with [Section 23.10](#sec_lm_long_runs).
+- [Pollux](https://arxiv.org/abs/2008.12260) gives the origin of goodput, and [Oobleck](https://arxiv.org/abs/2309.08125) and [Bamboo](https://arxiv.org/abs/2204.12013) the pipeline-template and preemptible-instance recoveries named in [Section 23.10](#sec_lm_long_runs).
 
 ## Multi-Node Jobs and Hang Diagnosis <a id="sec_lm_multinode_jobs" name="sec_lm_multinode_jobs"></a>
 
@@ -107,7 +107,7 @@ The assignment is the contract every later line of code relies on. Each worker r
 
 | variable | meaning |
 |---|---|
-| `RANK` | global rank in `0 .. world_size-1` |
+| `RANK` | global rank in $0 \ldots \text{world\\_size} - 1$ |
 | `LOCAL_RANK` | index among the workers on this node, also the GPU index to select |
 | `WORLD_SIZE` | total number of workers in the job |
 | `LOCAL_WORLD_SIZE` | number of workers on this node |
@@ -157,15 +157,15 @@ Rendezvous gives every worker a single integer, its global rank, and a process g
 mesh = init_device_mesh("cuda", (2, 8), mesh_dim_names=("dp", "tp"))
 ```
 
-assigns rank `r` the coordinates `(r // 8, r % 8)`: the `dp` axis has size 2 and stride 8, the `tp` axis has size 8 and stride 1. The group along `tp` at coordinate `dp = 0` is ranks 0 to 7; the group along `tp` at `dp = 1` is ranks 8 to 15; the group along `dp` at `tp = j` is ranks `{j, 8 + j}`. `mesh["dp"]` is the submesh for one axis, `mesh.get_group("dp")` is the process group of that axis, and `dist.get_process_group_ranks(group)` prints the ranks in it. Later sections pass these submeshes to `fully_shard`, `parallelize_module` and the pipeline schedule; the mesh is the one object through which the layout of a run is described.
+assigns rank $r$ the coordinates $(\lfloor r/8 \rfloor, r \bmod 8)$: the `dp` axis has size 2 and stride 8, the `tp` axis has size 8 and stride 1. The group along `tp` at coordinate $\text{dp} = 0$ is ranks 0 to 7; the group along `tp` at $\text{dp} = 1$ is ranks 8 to 15; the group along `dp` at $\text{tp} = j$ is ranks $\\{j, 8 + j\\}$. `mesh["dp"]` is the submesh for one axis, `mesh.get_group("dp")` is the process group of that axis, and `dist.get_process_group_ranks(group)` prints the ranks in it. Later sections pass these submeshes to `fully_shard`, `parallelize_module` and the pipeline schedule; the mesh is the one object through which the layout of a run is described.
 
-Whether a group stays inside one node decides which links its collectives use: ranks in one node talk over NVLink or PCIe, ranks in different nodes talk over the network. Rank numbers assigned by the launcher run over the nodes first, so a group is intra-node when all its ranks fall in the same block of `gpus_per_node` consecutive ranks. For a mesh of shape `(d_1, ..., d_k)`, row-major order gives axis `a` the stride `s_a = d_{a+1} * ... * d_k`: the members of a group along axis `a` differ from one another by multiples of `s_a`, and the smallest offset of a member within its group is one of `0, ..., s_a - 1` depending on the coordinates of the other axes. A group fits inside one node when its last member, at worst `(s_a - 1) + (d_a - 1) * s_a = d_a * s_a - 1`, is still in the first node; that is the condition
+Whether a group stays inside one node decides which links its collectives use: ranks in one node talk over NVLink or PCIe, ranks in different nodes talk over the network. Rank numbers assigned by the launcher run over the nodes first, so a group is intra-node when all its ranks fall in the same block of `gpus_per_node` consecutive ranks. For a mesh of shape $(d\_1, \ldots, d\_k)$, row-major order gives axis $a$ the stride $s\_a = d\_{a+1} \cdots d\_k$: the members of a group along axis $a$ differ from one another by multiples of $s\_a$, and the smallest offset of a member within its group is one of $0, \ldots, s\_a - 1$ depending on the coordinates of the other axes. A group fits inside one node when its last member, at worst $(s\_a - 1) + (d\_a - 1) s\_a = d\_a s\_a - 1$, is still in the first node; that is the condition
 
 $$s\_a \cdot d\_a \le \text{gpus\\_per\\_node}.$$
 
 The condition is the product of an axis's stride and its size, and it says what intuition misses: an axis whose size is small can still span nodes when its stride is large, and an axis whose stride is small can still span nodes when its size exceeds the GPUs on a node.
 
-Two examples on two nodes of eight GPUs make the rule concrete. For the `(2, 8)` mesh above, `dp` has stride 8 and size 2, so `8 * 2 = 16 > 8`: its groups are pairs `{j, 8 + j}` that join one GPU from each node, which is exactly what data parallelism across nodes wants. The `tp` axis has stride 1 and size 8, so `1 * 8 = 8 <= 8`: every tensor-parallel group is the eight GPUs of one node, connected by NVLink, which is exactly what tensor parallelism wants. For a `(4, 4)` mesh on the same two nodes, `dp` has stride 4 and size 4, so `4 * 4 = 16 > 8` and it spans nodes; `tp` has stride 1 and size 4, so `1 * 4 = 4 <= 8` and it is intra-node, with two `tp` groups per node. Swap the axes and call the first axis `tp` on a `(8, 2)` mesh: its stride is 2 and its size 8, so `2 * 8 = 16 > 8`, and no assertion against the hostnames will agree that the first axis is intra-node; the condition, not the name, decides.
+Two examples on two nodes of eight GPUs make the rule concrete. For the $(2, 8)$ mesh above, `dp` has stride 8 and size 2, so $8 \cdot 2 = 16 > 8$: its groups are pairs $\\{j, 8 + j\\}$ that join one GPU from each node, which is exactly what data parallelism across nodes wants. The `tp` axis has stride 1 and size 8, so $1 \cdot 8 = 8 \le 8$: every tensor-parallel group is the eight GPUs of one node, connected by NVLink, which is exactly what tensor parallelism wants. For a $(4, 4)$ mesh on the same two nodes, `dp` has stride 4 and size 4, so $4 \cdot 4 = 16 > 8$ and it spans nodes; `tp` has stride 1 and size 4, so $1 \cdot 4 = 4 \le 8$ and it is intra-node, with two `tp` groups per node. Swap the axes and call the first axis `tp` on a $(8, 2)$ mesh: its stride is 2 and its size 8, so $2 \cdot 8 = 16 > 8$, and no assertion against the hostnames will agree that the first axis is intra-node; the condition, not the name, decides.
 
 The mesh and the gathered hostnames check each other. At startup every rank broadcasts its hostname, and for each named axis the ranks of one group are compared:
 
@@ -181,7 +181,7 @@ for name in ("dp", "tp"):
     print(name, ranks[:4], "intra-node:", inside)
 ```
 
-For the `(2, 8)` mesh the first four ranks of a `dp` group span two hostnames and the `tp` group has one, as the condition predicted. This check is cheap enough to run at the start of every job, and it catches the most common configuration mistake in distributed training: a mesh whose layout was designed for a different number of GPUs per node than the node the scheduler happened to assign. When the condition fails, the group still works; its collectives simply take the network instead of the NVLink switch, and the first-order effect is the ratio of the two link times quoted in [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware). The ranking of layouts that follows from that ratio is the subject of [Composed Parallelism and Topology](#sec_lm_composing_parallelism).
+For the $(2, 8)$ mesh the first four ranks of a `dp` group span two hostnames and the `tp` group has one, as the condition predicted. This check is cheap enough to run at the start of every job, and it catches the most common configuration mistake in distributed training: a mesh whose layout was designed for a different number of GPUs per node than the node the scheduler happened to assign. When the condition fails, the group still works; its collectives simply take the network instead of the NVLink switch, and the first-order effect is the ratio of the two link times quoted in [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware). The ranking of layouts that follows from that ratio is the subject of [Section 23.7](#sec_lm_composing_parallelism).
 
 ### Rank-Tagged Logs and Clock Alignment <a id="rank-logs" name="rank-logs"></a>
 
@@ -189,8 +189,8 @@ A distributed job prints from eight terminals at once, and the fastest way to lo
 
 `LaunchResult.logs(align=True)` collects those files, parses them, checks them and returns a table sorted by time. The checks run before any timing is believed, because they test whether the job is the job the launcher described:
 
-1. The number of distinct ranks in the logs equals the world size the launch requested, and the ranks form the range `0 .. world_size - 1` with no duplicates and no gaps.
-2. The hosts seen in the logs equal the hosts of the allocation, and the rank-to-host map matches the layout: rank `r` must live on node `r // gpus_per_node`, and its local rank must be `r % gpus_per_node`.
+1. The number of distinct ranks in the logs equals the world size the launch requested, and the ranks form the range $0 \ldots \text{world\\_size} - 1$ with no duplicates and no gaps.
+2. The hosts seen in the logs equal the hosts of the allocation, and the rank-to-host map matches the layout: rank $r$ must live on node $\lfloor r / \text{gpus\\_per\\_node} \rfloor$, and its local rank must be $r \bmod \text{gpus\\_per\\_node}$.
 3. The hostnames gathered from the workers match the hostnames in the allocation, and each recorded `LOCAL_RANK` appears once per host.
 4. Every rank reported the same world size and, where it logged a group, the same group membership for the same group name.
 
@@ -198,30 +198,30 @@ A job that fails any of these checks has already produced timings that mean noth
 
 The two clocks answer different questions. A duration measured with `t_mono` is trustworthy: it cannot jump when the network time service adjusts the wall clock, and its rate is the crystal's. A comparison between two ranks' `t_mono` values is meaningless across nodes, because the origins were set when each node booted and differ by arbitrary amounts. Wall clocks are comparable by construction, since the time service keeps them close to real time, but they are not exact: they are disciplined by small slew adjustments and occasionally stepped, and two nodes can disagree by milliseconds even when both are healthy. Reading raw timestamps in either clock therefore produces fake stragglers: a rank whose monotonic origin is 40 ms later than another's looks 40 ms ahead at every line, and a node whose wall clock is corrected backwards by a step makes its work look instantaneous.
 
-Alignment uses a synchronization event to tie the clocks together. At the start of the job and again every few minutes, all ranks execute a barrier on a small side communicator and record both timestamps as a log line. Let `M_r` be rank `r`'s monotonic time and `W_r` its wall time at the same event, and let rank 0's monotonic clock be the reference. The offset of rank `r`'s monotonic clock is estimated by
+Alignment uses a synchronization event to tie the clocks together. At the start of the job and again every few minutes, all ranks execute a barrier on a small side communicator and record both timestamps as a log line. Let $M\_r$ be rank $r$'s monotonic time and $W\_r$ its wall time at the same event, and let rank 0's monotonic clock be the reference. The offset of rank $r$'s monotonic clock is estimated by
 
 $$\hat{o}\_r = \mathrm{median}\_{\text{sync}} \left( M\_r - M\_0 \right), \qquad \hat{o}\_0 = 0,$$
 
-and every later monotonic timestamp of rank `r` is reported as `t_mono - ô_r`, a time in rank 0's frame. The median runs over the synchronization events seen so far, so one slow barrier does not move the estimate. The error in `ô_r` is the spread of the barrier's arrival times across ranks, microseconds on a fast fabric and a few milliseconds on a slow one, which is smaller than the step times this chapter measures. Between synchronization events the two clocks' crystals drift relative to each other, so a long run re-synchronizes rather than trusting one estimate for an hour; the wall-clock difference `W_r - W_0` at the same events is reported beside the monotonic offset as a check, because it is what shows a stepped wall clock and what grows when the time service is not keeping the nodes together.
+and every later monotonic timestamp of rank $r$ is reported as $t\_{\text{mono}} - \hat{o}\_r$, a time in rank 0's frame. The median runs over the synchronization events seen so far, so one slow barrier does not move the estimate. The error in $\hat{o}\_r$ is the spread of the barrier's arrival times across ranks, microseconds on a fast fabric and a few milliseconds on a slow one, which is smaller than the step times this chapter measures. Between synchronization events the two clocks' crystals drift relative to each other, so a long run re-synchronizes rather than trusting one estimate for an hour; the wall-clock difference $W\_r - W\_0$ at the same events is reported beside the monotonic offset as a check, because it is what shows a stepped wall clock and what grows when the time service is not keeping the nodes together.
 
 Aligning clocks does not make a straggler disappear; it makes the straggler visible. Once timestamps share a frame, the spread of a duration across ranks is real, and the largest ranks in the sorted table are the ones to read first. The next question, once an anomaly is visible, is whether the rank is slow or the job is stuck, and that question belongs to the collective.
 
 ### Collectives Match by Sequence Number <a id="collective-order" name="collective-order"></a>
 
-A collective call names a tensor, an operation and a process group; it does not name the call site, the function, or the peer's tensor. On one process group, each rank numbers the collectives it issues as they are issued, and NCCL matches the `i`-th collective of one rank with the `i`-th collective of every other rank in the group. This is the whole rule. It explains the silent corruption of the opening example, the hang of the second version, and why the flight recorder can name a culprit from a dump of sequence numbers.
+A collective call names a tensor, an operation and a process group; it does not name the call site, the function, or the peer's tensor. On one process group, each rank numbers the collectives it issues as they are issued, and NCCL matches the $i$-th collective of one rank with the $i$-th collective of every other rank in the group. This is the whole rule. It explains the silent corruption of the opening example, the hang of the second version, and why the flight recorder can name a culprit from a dump of sequence numbers.
 
-Make the rule a statement about sequences. Let rank `r` issue the sequence `S_r = [(op_i, count_i, dtype_i)]` on one communicator, where `op_i` is the operation, `count_i` the number of elements and `dtype_i` the element type of its `i`-th collective. The library carries the payload between ranks `i` by `i`, whatever the call sites were. Three cases follow:
+Make the rule a statement about sequences. Let rank $r$ issue the sequence $S\_r = [(\text{op}\_i, \text{count}\_i, \text{dtype}\_i)]$ on one communicator, where $\text{op}\_i$ is the operation, $\text{count}\_i$ the number of elements and $\text{dtype}\_i$ the element type of its $i$-th collective. The library carries the payload between ranks $i$ by $i$, whatever the call sites were. Three cases follow:
 
-- If every rank's sequence has the same length and the same `(op, count, dtype)` at every index, but the buffers at some index mean different things on different ranks, every collective completes and the values combined are the values of the matched buffers. The result is silently wrong: no rank can tell from the collective that its partner's buffer was a different layer's gradient.
+- If every rank's sequence has the same length and the same $(\text{op}, \text{count}, \text{dtype})$ at every index, but the buffers at some index mean different things on different ranks, every collective completes and the values combined are the values of the matched buffers. The result is silently wrong: no rank can tell from the collective that its partner's buffer was a different layer's gradient.
 - If the sequences have the same length but differ at some index in `op` or `count`, the collective at that index waits for a partner that is issuing something else. Depending on the mismatch and the library version this ends in an error or in a hang until the process-group timeout.
 - If the sequences have different lengths, some rank enters a collective for which no partner arrives, or reaches a point after which the group is torn down, and the job hangs or errors at the first unmatched index.
 
-The smallest numeric case fits in a paragraph. Rank 0 issues `all_reduce` on `A = 1` and then `all_reduce` on `B = 10`; rank 1 issues `all_reduce` on `B = 10` and then `all_reduce` on `A = 1`. All four buffers are float32 scalars, so the `(op, count, dtype)` triples agree at both indices. The first collective sums rank 0's `A` with rank 1's `B`: both come back as 11. The second sums rank 0's `B` with rank 1's `A`: both come back as 11 again. Rank 0's `A` should have been 2 and its `B` should have been 20, and both ranks instead hold a perfect pair of wrong numbers.
+The smallest numeric case fits in a paragraph. Rank 0 issues `all_reduce` on $A = 1$ and then `all_reduce` on $B = 10$; rank 1 issues `all_reduce` on $B = 10$ and then `all_reduce` on $A = 1$. All four buffers are float32 scalars, so the $(\text{op}, \text{count}, \text{dtype})$ triples agree at both indices. The first collective sums rank 0's $A$ with rank 1's $B$: both come back as 11. The second sums rank 0's $B$ with rank 1's $A$: both come back as 11 again. Rank 0's $A$ should have been 2 and its $B$ should have been 20, and both ranks instead hold a perfect pair of wrong numbers.
 
 | index | rank 0 buffer | rank 1 buffer | result on both ranks |
 |---|---|---|---|
-| 0 | `A = 1` | `B = 10` | matched pair sums to 11 |
-| 1 | `B = 10` | `A = 1` | matched pair sums to 11 |
+| 0 | $A = 1$ | $B = 10$ | matched pair sums to 11 |
+| 1 | $B = 10$ | $A = 1$ | matched pair sums to 11 |
 
 Two consequences are easy to miss. First, the same code path can produce different outcomes on different ranks: a conditional that adds one collective only on ranks with odd local rank shifts the sequence by one for every later collective on those ranks, whether or not the branch was about communication. Second, process groups have separate counters: collectives on the data-parallel group and on the tensor-parallel group are matched within their own group, so creating groups in different orders on different ranks, or adding a rank to one group and not another, creates mismatches that no single group's sequence shows. The defense is structural: create every group in the same order on every rank, keep communication calls on a single thread per group or on separate groups for separate streams, and make the sequence of collectives depend only on the shapes and the configuration, never on data-dependent branches. The notebook of this section reproduces both versions of the two-rank example; the equal-count version prints 11 and the unequal-count version hangs until the timeout.
 
@@ -241,7 +241,7 @@ os.environ["TORCH_NCCL_ASYNC_ERROR_HANDLING"] = "1"
 
 The names of these variables have changed between PyTorch releases (older versions use `TORCH_NCCL_DEBUG_INFO_TEMP_FILE` for the dump path), which is why `d2l.launch` sets whichever spelling the installed version reads and why the reader should not copy these five lines into production without checking the version. The recorder is also available on demand, without a timeout, through the `torch.distributed.flight_recorder` utilities; the dump format is the same.
 
-Each entry in a dump describes one collective: the process group, the sequence number, the operation, the count, the dtype, the shapes of the input and output, the peer ranks, the state (completed, pending or in progress) and, when the build collected them, a Python and a C++ stack trace with the source file and line of the call. Reading a dump is the rule of the previous subsection applied to data. Parse every rank's file, group the entries by process group and sequence number, and compare the `(op, count, dtype)` tuples across ranks at each index; the first index where they disagree names the ranks that issued different collectives, and the stack trace of the offending rank names the call site. A rank that is missing from a sequence has skipped it; a rank whose count differs has issued a different shape at the same place.
+Each entry in a dump describes one collective: the process group, the sequence number, the operation, the count, the dtype, the shapes of the input and output, the peer ranks, the state (completed, pending or in progress) and, when the build collected them, a Python and a C++ stack trace with the source file and line of the call. Reading a dump is the rule of the previous subsection applied to data. Parse every rank's file, group the entries by process group and sequence number, and compare the $(\text{op}, \text{count}, \text{dtype})$ tuples across ranks at each index; the first index where they disagree names the ranks that issued different collectives, and the stack trace of the offending rank names the call site. A rank that is missing from a sequence has skipped it; a rank whose count differs has issued a different shape at the same place.
 
 | rank | seq | op | count | dtype | state |
 |---|---|---|---|---|---|
@@ -254,27 +254,27 @@ In a dump read like this table, rank 2 is the rank to read first: its 142nd coll
 
 The transport header from `NCCL_DEBUG=INFO` answers a different question: not which rank is stuck, but whether the collectives are using the links the design assumed. Setting the variable makes NCCL print, among a great deal of initialization text, the header of each communicator it builds, including one line per channel that names the path between consecutive ranks: `P2P/IPC` or `NVLink` for a path inside the node, `NET/IB/...` for a path over InfiniBand, and `NET/Socket` when the traffic falls back to TCP. `d2l.launch` captures the header into the bundle, and `result.nccl_info()` parses it into a summary per host and per communicator: how many channel paths are intra-node, how many are InfiniBand, how many are sockets, and the ring and tree sizes. The reading is direct. A tensor-parallel group whose channels show sockets instead of NVLink has been placed across nodes or is missing peer-to-peer access; a data-parallel group whose channels show sockets instead of InfiniBand is running over Ethernet without RDMA and will be slow, though it will not hang. The build box used for the figures of this chapter has no peer-to-peer link between its GPUs, and its header is the contrast the section shows beside the cluster's.
 
-The header is verbose, is printed once per communicator, and costs startup time; leaving `NCCL_DEBUG=INFO` on in production adds megabytes per run and hides the one line that mattered. Capture it on the reference run and on any run whose timing is surprising, and leave it off otherwise. When the header and the flight recorder agree that the links and the sequences are right and a job is still slower than predicted, the problem is performance rather than a hang, and the tools for it are the traces of [Profiling and Performance Debugging of Distributed Runs](#sec_lm_distributed_profiling).
+The header is verbose, is printed once per communicator, and costs startup time; leaving `NCCL_DEBUG=INFO` on in production adds megabytes per run and hides the one line that mattered. Capture it on the reference run and on any run whose timing is surprising, and leave it off otherwise. When the header and the flight recorder agree that the links and the sequences are right and a job is still slower than predicted, the problem is performance rather than a hang, and the tools for it are the traces of [Section 23.8](#sec_lm_distributed_profiling).
 
 ### How Often Does a Launch Fail? <a id="launch-reliability" name="launch-reliability"></a>
 
-The failures that matter in this section so far are bugs. The failures that dominate a long run are not: a node with a bad GPU, a link that trains itself out of service, a power supply that fails under load. A launch or a step that spans `N` nodes succeeds only if every node involved is healthy at the same time. If each of the `N` nodes is unhealthy independently with probability `q`, the probability that a job starts on all of them is
+The failures that matter in this section so far are bugs. The failures that dominate a long run are not: a node with a bad GPU, a link that trains itself out of service, a power supply that fails under load. A launch or a step that spans $N$ nodes succeeds only if every node involved is healthy at the same time. If each of the $N$ nodes is unhealthy independently with probability $q$, the probability that a job starts on all of them is
 
 $$P(\text{launch succeeds}) = (1 - q)^N,$$
 
-and for small `q` this is close to `e^{-qN}`. At `q = 0.1\\%` (one node in a thousand), two nodes succeed with probability 0.998, sixty-four nodes with probability 0.938, and 2,048 nodes with probability 0.129: a job that spans the whole cluster fails to launch seven times out of eight if nothing is retried or excluded. The same arithmetic governs the time to the first failure during a run. If a node fails with rate `r_node` per hour, `N` nodes fail with rate `N r_node`, and the expected time to the first failure is
+and for small $q$ this is close to $e^{-qN}$. At $q = 0.1\\%$ (one node in a thousand), two nodes succeed with probability 0.998, sixty-four nodes with probability 0.938, and 2,048 nodes with probability 0.129: a job that spans the whole cluster fails to launch seven times out of eight if nothing is retried or excluded. The same arithmetic governs the time to the first failure during a run. If a node fails with rate $r\_{\text{node}}$ per hour, $N$ nodes fail with rate $N r\_{\text{node}}$, and the expected time to the first failure is
 
 $$\mathbb{E}[t\_{\text{failure}}] = \frac{1}{N r\_{\text{node}}}.$$
 
-Doubling the number of nodes halves the expected time to failure. At 2,048 nodes and one node failure per thousand node-hours, the first failure arrives after about half an hour on average, long before a language model finishes training. The rates in this paragraph are illustrative; [Failures, Elasticity and Goodput](#sec_lm_long_runs) refits `r_node` and `q` from cluster traces, and [Checkpoints at Scale](#sec_lm_checkpoints) turns the mean time to failure into the checkpoint interval. The point of doing the arithmetic here is that fault tolerance is not an optimization for large jobs: it is the difference between a job that finishes and a job that keeps restarting.
+Doubling the number of nodes halves the expected time to failure. At 2,048 nodes and one node failure per thousand node-hours, the first failure arrives after about half an hour on average, long before a language model finishes training. The rates in this paragraph are illustrative; [Section 23.10](#sec_lm_long_runs) refits $r\_{\text{node}}$ and $q$ from cluster traces, and [Section 23.9](#sec_lm_checkpoints) turns the mean time to failure into the checkpoint interval. The point of doing the arithmetic here is that fault tolerance is not an optimization for large jobs: it is the difference between a job that finishes and a job that keeps restarting.
 
 ### What the Notebook Measures <a id="notebook-61" name="notebook-61"></a>
 
 The notebook does the three things this section taught: it runs one data-parallel job on one node and on two, checks the mesh and log invariants on the result, and breaks the collective order on purpose to watch the two failure modes and read the diagnosis.
 
-The model is the small reference model of [The Reference Pretraining Run](24_chapter_lm-04-pretraining.md#sec_lm_reference_model), placed under DDP with synthetic tokens and 16,000 tokens per GPU, so that a step fits comfortably in 20 GB on the T3 machines. The prediction for the step time uses the alpha-beta fits of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model) and the inter-node link term measured in [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware): the measured two-node step time should equal the one-node step time plus the exposed inter-node all-reduce term, within fifteen percent. If the inter-node link class is missing from the committed fits, the notebook measures a six-point sweep, fits it with `d2l.fit_alpha_beta`, and keeps the fit inside its bundle rather than registering a new key; the prediction table then carries the source of each coefficient.
+The model is the small reference model of [Section 21.2](24_chapter_lm-04-pretraining.md#sec_lm_reference_model), placed under DDP with synthetic tokens and 16,000 tokens per GPU, so that a step fits comfortably in 20 GB on the T3 machines. The prediction for the step time uses the alpha-beta fits of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model) and the inter-node link term measured in [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware): the measured two-node step time should equal the one-node step time plus the exposed inter-node all-reduce term, within fifteen percent. If the inter-node link class is missing from the committed fits, the notebook measures a six-point sweep, fits it with `d2l.fit_alpha_beta`, and keeps the fit inside its bundle rather than registering a new key; the prediction table then carries the source of each coefficient.
 
-The mesh cells build the `(2, 8)` and the `(4, 4)` meshes of the section, gather the hostnames, and assert the predictions of the contiguity condition group by group. The counter-example is the mesh whose first axis has stride 2 and size 8: its first-axis groups span both hosts, and the assertion stops the cell rather than letting a tensor-parallel run take the network.
+The mesh cells build the $(2, 8)$ and the $(4, 4)$ meshes of the section, gather the hostnames, and assert the predictions of the contiguity condition group by group. The counter-example is the mesh whose first axis has stride 2 and size 8: its first-axis groups span both hosts, and the assertion stops the cell rather than letting a tensor-parallel run take the network.
 
 The hang cells run two scripted order mismatches on two ranks. The equal-count mismatch returns the hand-computed value 11 on both ranks, and the notebook compares against the value computed by hand rather than against a tolerance. The unequal-count mismatch blocks; the process-group timeout is set to sixty seconds so the cell finishes, and the flight-recorder dump it produces is parsed by the same function the launcher uses. Both cells assert that the parser names the offending rank and the source line of the call. These two cells need NCCL and run on the two-GPU pair; in the reduced T1 configuration the notebook runs `mode="loopback"` with two nodes of two CPU ranks over gloo in float64, and the NCCL-only cells replay committed dumps from the T3 run and say so in their output. The reduced cells are the ones a reader without a cluster can run to completion.
 
@@ -287,18 +287,18 @@ The claims that survive the noise of a shared machine are therefore: the two-nod
 - `d2l.launch` wraps the four launch modes, writes the worker script to a shared directory, captures per-rank outputs, the NCCL header and flight-recorder dumps into a bundle, and cleans up after failures.
 - A device mesh reshapes ranks into named axes. A group along an axis lies inside one node exactly when the axis's stride times its size is at most the GPUs per node; gathering hostnames checks the claim at runtime.
 - `d2l.rank_log` writes JSON lines with wall and monotonic timestamps. Durations come from the monotonic clock; cross-node comparison needs alignment from synchronization events; the rank-to-host map is the first check that the job is the job the launcher described.
-- On one communicator the `i`-th collective of each rank matches the `i`-th of every other rank. Equal `(op, count, dtype)` sequences with different buffers corrupt values silently; different sequences hang or error.
+- On one communicator the $i$-th collective of each rank matches the $i$-th of every other rank. Equal $(\text{op}, \text{count}, \text{dtype})$ sequences with different buffers corrupt values silently; different sequences hang or error.
 - The flight recorder dumps in-flight collectives on timeout and, with stack traces, names the rank and the call site; `NCCL_DEBUG=INFO` names the transport of each channel. The first is for a frozen job, the second for a job that runs on the wrong links.
-- A launch over `N` nodes succeeds with probability `(1 - q)^N`, and the expected time to first failure scales as `1 / (N r_node)`: at scale, fault tolerance is part of the training system, and the next section builds the sharded state that most of it protects.
+- A launch over $N$ nodes succeeds with probability $(1 - q)^N$, and the expected time to first failure scales as $1/(N r\_{\text{node}})$: at scale, fault tolerance is part of the training system, and the next section builds the sharded state that most of it protects.
 
 ### Exercises <a id="exercises" name="exercises"></a>
 
-1. **(derive) A three-axis mesh.** Derive the contiguity condition for a mesh of shape `(2, 2, 4)` on two nodes of eight GPUs, and decide for each axis whether its groups are intra-node. Which axis would you assign to tensor parallelism, and which to data parallelism, and why?
-1. **(derive) Launch probability at scale.** At `q = 0.1%`, compute `(1 - q)^N` for `N = 2, 64, 2048`, compare each with `e^{-qN}`, and state how many nodes have to be excluded or retried before a 2,048-node launch is likely to start on the first attempt.
+1. **(derive) A three-axis mesh.** Derive the contiguity condition for a mesh of shape $(2, 2, 4)$ on two nodes of eight GPUs, and decide for each axis whether its groups are intra-node. Which axis would you assign to tensor parallelism, and which to data parallelism, and why?
+1. **(derive) Launch probability at scale.** At $q = 0.1\\%$, compute $(1 - q)^N$ for $N = 2, 64, 2048$, compare each with $e^{-qN}$, and state how many nodes have to be excluded or retried before a 2,048-node launch is likely to start on the first attempt.
 1. **(measure) Launch overhead.** Measure the time from the launch command to the first collective for one node and for two nodes. Attribute the difference to rendezvous, NCCL initialization and the first all-reduce, and say which of the three dominates on your cluster.
 1. **(measure) Clock offset and drift.** Using the synchronization events of the rank logs, measure the wall-clock offset between two nodes and the change in the offset over an hour. Compare the observed drift with the tolerance of the crystal oscillators on the two hosts.
 1. **(check) A shared file system that is not shared.** Write the worker script from rank 0 only, then read it on every other rank before the script starts. Run the experiment once on a directory that all nodes share and once on a local directory, and explain the failure message of each.
-1. **(open) Resume across a change of world size.** Without reading [Checkpoints at Scale](#sec_lm_checkpoints) first, describe how you would resume a 16-rank job from a checkpoint written by an 8-rank job. Compare your recipe with the section's when you reach it.
+1. **(open) Resume across a change of world size.** Without reading [Section 23.9](#sec_lm_checkpoints) first, describe how you would resume a 16-rank job from a checkpoint written by an 8-rank job. Compare your recipe with the section's when you reach it.
 1. **(predict) Three sequence pairs.** For each pair of two-rank sequences below, predict whether the job completes with a correct result, completes with a wrong result, or hangs, and check with two gloo ranks: (i) both ranks issue `all_reduce` on identical shapes and dtypes in the same order; (ii) the counts differ at the second collective; (iii) rank 1 issues `all_reduce` with dtype float32 where rank 0 issues bfloat16.
 1. **(measure) Header reading.** From a bundle captured with `NCCL_DEBUG=INFO` on your machine, count the channel paths that are intra-node, InfiniBand and sockets, and identify the first group whose collective uses a network transport although all its ranks share a host.
 
@@ -306,11 +306,11 @@ The claims that survive the noise of a shared machine are therefore: the two-nod
 
 [Section 13.7](19_chapter_computational-performance.md#sec_sharding) sharded the training state of a model on two GPUs and ended with an observation that looked like a bargain: every parameter, every gradient and every optimizer moment lived on exactly one rank at a time, and each rank held one over the world size of the state. The price was two all-gathers and one reduce-scatter per step, and the section left both sides of the ledger as a promise. This section keeps the promise at scale. Take the shape of Qwen3-8B, 8.19 billion parameters. Its training state is 16 bytes per parameter, 131 GB in all: fp32 master weights, fp32 gradients and Adam's two moments. Spread over eight ranks it is 16.4 GB per rank, which leaves room on a 40 GB accelerator for activations and for the layers currently in flight. Each transformer block of the model holds about 193 million parameters, 386 MB of bf16 weights, and before that block can run, its weights must be gathered onto every rank. Eight ranks each hold an eighth of the state and gather one block's 386 MB before computing it. Whether the gather for the next block hides behind the compute of the current one, or sits exposed on every step, depends on two numbers that this section derives: the tokens per GPU and the bandwidth of the link. Nothing else decides it.
 
-The picture in Figure [The life of one block's weights under FSDP on one GPU(19_chapter_computational-performance.md#fig_fsdp_lifecycle) and the stage accounting in Table: Training state per GPU at the end of the backward pass, with Adam in…(19_chapter_computational-performance.md#tab_mgp-zero) are the starting point, and [Section 13.7 already ran the mechanism on one node. What is new here is that a real model has dozens of blocks and a real run has memory outside the formula: transient layers, a root group that is treated differently, logits over a 151,936-token vocabulary, and the allocator's own reservations. The section builds the term-by-term memory model, derives the byte count per step, derives the token count above which communication disappears behind computation, and then checks all three against a from-scratch implementation in float64 and against measurements on an eight-GPU node.
+The picture in Figure [The life of one block's weights under FSDP on one GPU](19_chapter_computational-performance.md#fig_fsdp_lifecycle) and the stage accounting in Table [Training state per GPU at the end of the backward pass, with Adam in fp32](19_chapter_computational-performance.md#tab_mgp-zero) are the starting point, and [Section 13.7](19_chapter_computational-performance.md#sec_sharding) already ran the mechanism on one node. What is new here is that a real model has dozens of blocks and a real run has memory outside the formula: transient layers, a root group that is treated differently, logits over a 151,936-token vocabulary, and the allocator's own reservations. The section builds the term-by-term memory model, derives the byte count per step, derives the token count above which communication disappears behind computation, and then checks all three against a from-scratch implementation in float64 and against measurements on an eight-GPU node.
 
 ### The Life Cycle of a Sharded Block <a id="fsdp-lifecycle" name="fsdp-lifecycle"></a>
 
-In the sharded data parallelism of this section -- ZeRO stage 3, and PyTorch's FSDP2, invoked through `fully_shard` -- the persistent state of a wrapped group of layers is a shard of each parameter on each rank of the data-parallel group. A rank holds `1/k` of the group's parameters, `1/k` of its gradients and `1/k` of its optimizer state, where `k` is the size of the group. Nothing else about the group persists between its uses. Everything a layer needs in order to run is materialized just before the layer runs and released just after.
+In the sharded data parallelism of this section -- ZeRO stage 3, and PyTorch's FSDP2, invoked through `fully_shard` -- the persistent state of a wrapped group of layers is a shard of each parameter on each rank of the data-parallel group. A rank holds $1/k$ of the group's parameters, $1/k$ of its gradients and $1/k$ of its optimizer state, where $k$ is the size of the group. Nothing else about the group persists between its uses. Everything a layer needs in order to run is materialized just before the layer runs and released just after.
 
 For one block inside a step the sequence is fixed. It begins with the block's parameters in fp32, each rank holding its shard. Before the block's forward pass, an all-gather over the data-parallel group assembles the full parameter tensor on every rank; the gathered copy is bf16 under the mixed-precision policy, and the shards remain in fp32. The block computes its forward pass on the local tokens. After the forward pass its unsharded weights are released again -- this is `reshard_after_forward=True`, the default for every module that is not the root -- and the activation for the block's output stays alive for the backward pass. When the backward pass reaches the block, a second all-gather assembles the full weights again, the block computes gradients with respect to its inputs and its parameters, and the unsharded copy is freed again. The gradient, still full-sized and in fp32, is then reduce-scattered across the group: the sums of the parameter gradients are distributed so that each rank receives the slice of the gradient that corresponds to its own parameter shard. The optimizer then updates that fp32 shard on each rank using the sharded optimizer state, and the next step starts from the same state it started from before, with the parameters still sharded.
 
@@ -318,11 +318,11 @@ The order is worth holding onto as a table because every memory term of the next
 
 | phase | block's weights on each rank | block's gradients on each rank |
 |---|---|---|
-| before the step | fp32 shard, `P_L/k` | fp32 shard, `P_L/k` |
-| forward all-gather and compute | full bf16 `P_L` (gathered) | none yet |
-| after forward (`reshard_after_forward=True`) | fp32 shard, `P_L/k` | none yet |
-| backward all-gather and compute | full bf16 `P_L` (gathered) | full fp32 `P_L` (local) |
-| after reduce-scatter | fp32 shard, `P_L/k` | fp32 shard, `P_L/k` |
+| before the step | fp32 shard, $P\_L/k$ | fp32 shard, $P\_L/k$ |
+| forward all-gather and compute | full bf16 $P\_L$ (gathered) | none yet |
+| after forward (`reshard_after_forward=True`) | fp32 shard, $P\_L/k$ | none yet |
+| backward all-gather and compute | full bf16 $P\_L$ (gathered) | full fp32 $P\_L$ (local) |
+| after reduce-scatter | fp32 shard, $P\_L/k$ | fp32 shard, $P\_L/k$ |
 | optimizer step | fp32 shard updated in place | released |
 
 Three details of the table are the ones readers get wrong.
@@ -331,7 +331,7 @@ The first is the root group. `fully_shard` is called bottom-up, and the call on 
 
 The second is the mixed-precision policy. The parameters live in fp32 as shards and are cast to bf16 at the gather, so that compute sees bf16 weights while the optimizer's copy keeps fp32 precision; the gradients are reduced in fp32 regardless, because summing bf16 gradients over a large group loses the small terms that the optimizer needs. `MixedPrecisionPolicy(param_dtype=torch.bfloat16, reduce_dtype=torch.float32)` states exactly that policy, and a run that leaves the reduction in bf16 is measuring a different model. The output dtype also matters when the loss is chunked: the logits of the last linear layer are computed in the output dtype and released chunk by chunk.
 
-The third is that the shards persist in fp32 while the gathers are bf16. A rank's memory is therefore not a single number times `1/k`; the persistent state is `16P/k`, but the transient cost of running one block is measured in bf16 weights and fp32 gradients, and the two have different sizes per parameter. The distinction becomes the formula for peak memory.
+The third is that the shards persist in fp32 while the gathers are bf16. A rank's memory is therefore not a single number times $1/k$; the persistent state is $16P/k$, but the transient cost of running one block is measured in bf16 weights and fp32 gradients, and the two have different sizes per parameter. The distinction becomes the formula for peak memory.
 
 In PyTorch 2.15 the life cycle is requested by wrapping each block and then the model, bottom-up:
 
@@ -352,7 +352,7 @@ After these calls `model.blocks[0]` is an `FSDPModule`. Its parameters are DTens
 
 `fully_shard` decides which parameters form a group. Everything about the communication pattern follows from that choice: each group gets its own all-gather in forward, its own all-gather in backward, and its own reduce-scatter after backward. The granularity of the wrapping is therefore the first dial, and it moves both memory and overlap.
 
-Wrap the whole model in one call and there is one group: the all-gather assembles all of the model's weights before the first layer runs, the unsharded copy is the size of the model on every rank, and no compute runs while the gather is in flight. On Qwen3-8B with `k = 8`, a whole-model wrap gathers 16.4 GB of bf16 weights onto every rank in one collective, on top of the 16.4 GB of persistent state; the memory saving of sharding is still there between steps, and the overlap saving is gone during them. Wrap each transformer block separately and there are 36 groups, each the size of one block: the gather is 386 MB rather than 16.4 GB, it can overlap the previous block's compute, and only one block's unsharded weights are alive at a time. Wrap two or four blocks together and the groups fall in between: larger messages, which run closer to the link's peak bandwidth, at the cost of more transient memory and less overlap granularity. The best choice on a given machine is a measured question, and the notebook sweeps the four choices.
+Wrap the whole model in one call and there is one group: the all-gather assembles all of the model's weights before the first layer runs, the unsharded copy is the size of the model on every rank, and no compute runs while the gather is in flight. On Qwen3-8B with $k = 8$, a whole-model wrap gathers 16.4 GB of bf16 weights onto every rank in one collective, on top of the 16.4 GB of persistent state; the memory saving of sharding is still there between steps, and the overlap saving is gone during them. Wrap each transformer block separately and there are 36 groups, each the size of one block: the gather is 386 MB rather than 16.4 GB, it can overlap the previous block's compute, and only one block's unsharded weights are alive at a time. Wrap two or four blocks together and the groups fall in between: larger messages, which run closer to the link's peak bandwidth, at the cost of more transient memory and less overlap granularity. The best choice on a given machine is a measured question, and the notebook sweeps the four choices.
 
 Prefetch is the second dial. By default FSDP issues a group's all-gather when execution reaches that group, so the first thing a block does is wait for a collective that may take as long as the block's compute. The module API lets a wrapped module ask for the gather of a later module to be issued early: `block.set_modules_to_forward_prefetch([next_block])` makes `block` prefetch the next block's forward all-gather while `block` computes, and `block.set_modules_to_backward_prefetch([prev_block])` does the same for the re-gather in backward, overriding the default reverse-order behavior. Prefetch hides communication only when the prefetched message is smaller than the work it overlaps; when the compute is shorter than the gather, the prefetch simply starts earlier and the job still waits. A prefetch over two or more modules hides more latency at the price of more reserved memory, because two unsharded groups are alive at once. The default prefetch costs nothing extra in memory and is what makes the per-block wrap hide the gathers above the token threshold derived below.
 
@@ -364,7 +364,7 @@ The book packages the production choices as one call, `d2l.fsdp_wrap(model, mesh
 
 A library's sharded layer does two things: it all-gathers a parameter shard, and it makes the backward pass of that all-gather reduce-scatter the gradients. Neither is long, and writing both in the book's own code makes the equality between the library's bytes and the formula concrete.
 
-`d2l.FSDPLite` flattens all parameters of a module into one vector, pads the vector to a multiple of the world size `k`, cuts it into `k` equal contiguous shards and registers one fp32 `nn.Parameter` shard on each rank. The padding is awkward bookkeeping and no more: the flat vector has `P` real entries and `P_pad = (k - P mod k) mod k` zeros; each rank's shard has `(P + P_pad)/k` entries, and a gather concatenates the shards and slices the first `P` entries back out. The original shapes are saved so that the gathered vector can be split and viewed back into parameters. The shard's storage is the same `P/k` as the library's; the padding costs at most `k - 1` entries, invisible in any real model.
+`d2l.FSDPLite` flattens all parameters of a module into one vector, pads the vector to a multiple of the world size $k$, cuts it into $k$ equal contiguous shards and registers one fp32 `nn.Parameter` shard on each rank. The padding is awkward bookkeeping and no more: the flat vector has $P$ real entries and $P\_{\text{pad}} = (k - P \bmod k) \bmod k$ zeros; each rank's shard has $(P + P\_{\text{pad}})/k$ entries, and a gather concatenates the shards and slices the first $P$ entries back out. The original shapes are saved so that the gathered vector can be split and viewed back into parameters. The shard's storage is the same $P/k$ as the library's; the padding costs at most $k - 1$ entries, invisible in any real model.
 
 The gather is an autograd function of about a dozen lines. Its forward concatenates the shards; its backward chunks the incoming full gradient by rank and reduce-scatters the chunks, so that each rank receives the sum over ranks of the gradient slice that belongs to its own shard:
 
@@ -386,7 +386,7 @@ class _AllGather(torch.autograd.Function):
         return out
 ```
 
-Read the backward pass carefully, because it is where FSDP differs from a plain all-gather layer. Each rank computed a full gradient with respect to the gathered parameter from its own local batch. Rank `r`'s chunk of that gradient is the contribution of rank `r`'s batch to the gradient of the parameter slice that rank `r` owns. The reduce-scatter sums the `k` chunks position by position and leaves rank `r` with the summed chunk `r`: exactly the derivative of the loss with respect to rank `r`'s shard. The forward and backward together therefore implement the derivative of the sharded parameter without ever storing the full gradient on more than one rank transiently.
+Read the backward pass carefully, because it is where FSDP differs from a plain all-gather layer. Each rank computed a full gradient with respect to the gathered parameter from its own local batch. Rank $r$'s chunk of that gradient is the contribution of rank $r$'s batch to the gradient of the parameter slice that rank $r$ owns. The reduce-scatter sums the $k$ chunks position by position and leaves rank $r$ with the summed chunk $r$: exactly the derivative of the loss with respect to rank $r$'s shard. The forward and backward together therefore implement the derivative of the sharded parameter without ever storing the full gradient on more than one rank transiently.
 
 The forward method gathers the flat vector with `_AllGather.apply`, unpads and splits it into the saved shapes, and runs the wrapped module on those tensors; the book uses `torch.func.functional_call` so that no parameter storage is overwritten. On CPU in float64 with two to four gloo ranks, `FSDPLite` matches a single-process reference in parameters, gradients and optimizer update to machine precision after every step; the sums in the reduce-scatter are exact in float64, and the only difference from the reference is the order of additions. `CommCounter`, a wrapper that counts bytes on the collectives used by this implementation, reports the all-gather traffic of the forward and backward gather and the reduce-scatter traffic of the backward; those counts are the bytes that the next subsection predicts, and the notebook asserts equality rather than approximate agreement.
 
@@ -394,50 +394,50 @@ Two practical warnings come from the flat view. First, a flat parameter mixes pa
 
 ### Memory and Bytes per Step <a id="fsdp-memory-bytes" name="fsdp-memory-bytes"></a>
 
-The persistent state of a model with `P` parameters sharded over `k` data-parallel ranks is
+The persistent state of a model with $P$ parameters sharded over $k$ data-parallel ranks is
 
 $$M\_{\text{state}} = \frac{16P}{k}\ \text{bytes},$$
 
-the 16 bytes being the fp32 master weight (4), the fp32 gradient (4) and Adam's two moments (8) for each parameter, as counted in [Memory of a Training Step](19_chapter_computational-performance.md#subsec_mp-anatomy). For Qwen3-8B (`P = 8.19` billion) at `k = 8` this is `16 × 8.19e9 / 8 = 16.4` GB per rank. That number alone is the one people quote, and it is the one that undercounts a real step. A rank also holds, at some moment during the step, the gathered weights and gradients of the groups it is running, the root group's unsharded weights, the activations it produced and the logits its head produced.
+the 16 bytes being the fp32 master weight (4), the fp32 gradient (4) and Adam's two moments (8) for each parameter, as counted in [Memory of a Training Step](19_chapter_computational-performance.md#subsec_mp-anatomy). For Qwen3-8B ($P = 8.19$ billion) at $k = 8$ this is $16 \times 8.19 \times 10^9 / 8 = 16.4$ GB per rank. That number alone is the one people quote, and it is the one that undercounts a real step. A rank also holds, at some moment during the step, the gathered weights and gradients of the groups it is running, the root group's unsharded weights, the activations it produced and the logits its head produced.
 
-Write `P_L` for the number of parameters in one wrapped group (193 million for a block of Qwen3-8B) and let `u_f` and `u_b` be the bytes per parameter of transient state a group needs during its forward and backward pass. Then the peak memory of a rank is
+Write $P\_L$ for the number of parameters in one wrapped group (193 million for a block of Qwen3-8B) and let $u\_f$ and $u\_b$ be the bytes per parameter of transient state a group needs during its forward and backward pass. Then the peak memory of a rank is
 
 $$M\_{\text{peak}} \approx \frac{16P}{k} + (u\_f + u\_b)\\,P\_L + M\_{\text{root}} + M\_{\text{act}} + M\_{\text{logits}} + M\_{\text{other}}.$$
 
-The transient coefficients are small integers with concrete meanings. In the forward pass with prefetch, `u_f = 4`: two bytes for the bf16 gathered weights and two for the buffers that the casting and the prefetch keep beside them. In the backward pass, `u_b` is at most 14: two bytes of bf16 weights, four bytes of fp32 gradient for the group being differentiated, and the gathered weights and gradients of the next group being prefetched. A group whose weights are retained with `reshard_after_forward=False` moves its forward cost into the persistent row: it does not pay the second gather, and it pays `2P_L` bytes of bf16 weights through the whole step. A whole-model wrap has `P_L = P`, so `(u_f + u_b) P_L` is the largest term in the sum and the state saving is the only saving.
+The transient coefficients are small integers with concrete meanings. In the forward pass with prefetch, $u\_f = 4$: two bytes for the bf16 gathered weights and two for the buffers that the casting and the prefetch keep beside them. In the backward pass, $u\_b$ is at most 14: two bytes of bf16 weights, four bytes of fp32 gradient for the group being differentiated, and the gathered weights and gradients of the next group being prefetched. A group whose weights are retained with `reshard_after_forward=False` moves its forward cost into the persistent row: it does not pay the second gather, and it pays $2P\_L$ bytes of bf16 weights through the whole step. A whole-model wrap has $P\_L = P$, so $(u\_f + u\_b) P\_L$ is the largest term in the sum and the state saving is the only saving.
 
-`M_root` is the root group's contribution: its bf16 weights stay gathered after the forward pass, and its reduction keeps a buffer alive for the gradient of the same parameters. The embedding, the final norm and the output head of Qwen3-8B are about 1.24 billion parameters, so the root group's bf16 weights alone are about 2.5 GB per rank; with `k = 8` the same parameters as a transient group would cost a fraction of that in a gather, and the default policy deliberately trades the difference for removing a gather from the critical path. `M_act` is the activation memory of the local tokens, which grows linearly with the tokens per GPU and with the number of groups whose activations are saved for backward; activation checkpointing, which recomputes a group's activations in backward instead of saving them, belongs to [Section 13.4](19_chapter_computational-performance.md#sec_memory_precision) and is not repeated here. `M_logits` is the output of the head: with a vocabulary of 151,936 tokens the logits of a few thousand tokens are gigabytes, and at 8,192 tokens the unchunked logits and their gradient need about 12.4 GB, which does not fit beside the state on a 40 GB card. Every run in the notebook therefore computes the loss chunk by chunk, and the "chunked cross-entropy" in its configuration is not an optimization but a condition for the model to fit. `M_other` is everything outside the allocator's tensor accounting: NCCL's buffers, the CUDA context and the allocator's fragmentation. It is the term that makes a prediction wrong by ten percent when all the others are right, and the one that requires a memory snapshot rather than arithmetic.
+$M\_{\text{root}}$ is the root group's contribution: its bf16 weights stay gathered after the forward pass, and its reduction keeps a buffer alive for the gradient of the same parameters. The embedding, the final norm and the output head of Qwen3-8B are about 1.24 billion parameters, so the root group's bf16 weights alone are about 2.5 GB per rank; with $k = 8$ the same parameters as a transient group would cost a fraction of that in a gather, and the default policy deliberately trades the difference for removing a gather from the critical path. $M\_{\text{act}}$ is the activation memory of the local tokens, which grows linearly with the tokens per GPU and with the number of groups whose activations are saved for backward; activation checkpointing, which recomputes a group's activations in backward instead of saving them, belongs to [Section 13.4](19_chapter_computational-performance.md#sec_memory_precision) and is not repeated here. $M\_{\text{logits}}$ is the output of the head: with a vocabulary of 151,936 tokens the logits of a few thousand tokens are gigabytes, and at 8,192 tokens the unchunked logits and their gradient need about 12.4 GB, which does not fit beside the state on a 40 GB card. Every run in the notebook therefore computes the loss chunk by chunk, and the "chunked cross-entropy" in its configuration is not an optimization but a condition for the model to fit. $M\_{\text{other}}$ is everything outside the allocator's tensor accounting: NCCL's buffers, the CUDA context and the allocator's fragmentation. It is the term that makes a prediction wrong by ten percent when all the others are right, and the one that requires a memory snapshot rather than arithmetic.
 
-A worked table for Qwen3-8B at `k = 8`, with one-block wrapping and prefetch, fills the terms as follows.
+A worked table for Qwen3-8B at $k = 8$, with one-block wrapping and prefetch, fills the terms as follows.
 
-| term | formula | value at `P = 8.19e9`, `P_L = 193e6`, `k = 8` |
+| term | formula | value at $P = 8.19 \times 10^9$, $P\_L = 193 \times 10^6$, $k = 8$ |
 |---|---|---|
-| persistent state | `16 P / k` | 16.4 GB |
-| forward transient | `u_f P_L`, `u_f = 4` | 0.8 GB |
-| backward transient | `u_b P_L`, `u_b <= 14` | up to 2.7 GB |
+| persistent state | $16 P / k$ | 16.4 GB |
+| forward transient | $u\_f P\_L$, $u\_f = 4$ | 0.8 GB |
+| backward transient | $u\_b P\_L$, $u\_b \le 14$ | up to 2.7 GB |
 | root group | bf16 weights + reduction buffer | about 2.5 GB + buffer |
 | activations and logits | proportional to tokens per GPU | measured at the chosen token count |
 | outside the allocator | NCCL, context, fragmentation | from the snapshot |
 
-The sum of the first four rows is about 22.4 GB before activations and the root buffer; that is the headroom left for tokens. It is also the reason the whole-model wrap is not a memory strategy: with `P_L = P` the transient row would be 14 × 8.19 billion bytes, larger than the node.
+The sum of the first four rows is about 22.4 GB before activations and the root buffer; that is the headroom left for tokens. It is also the reason the whole-model wrap is not a memory strategy: with $P\_L = P$ the transient row would be 14 × 8.19 billion bytes, larger than the node.
 
-The communication bytes follow from the same life cycle. In one step each group's weights are all-gathered twice when `reshard_after_forward=True`, once when it is retained; each rank receives `(k - 1)/k` of the gathered parameter bytes because its own shard is already local. The group's gradients are reduce-scattered once in fp32; each rank sends `(k - 1)/k` of the fp32 gradient bytes and keeps its own shard. With `b_p` bytes per gathered parameter and `b_r` bytes per reduced parameter, and with `r = 1` when the group is resharded after forward and `r = 0` otherwise, the bytes one rank receives or sends per parameter per step are
+The communication bytes follow from the same life cycle. In one step each group's weights are all-gathered twice when `reshard_after_forward=True`, once when it is retained; each rank receives $(k - 1)/k$ of the gathered parameter bytes because its own shard is already local. The group's gradients are reduce-scattered once in fp32; each rank sends $(k - 1)/k$ of the fp32 gradient bytes and keeps its own shard. With $b\_p$ bytes per gathered parameter and $b\_r$ bytes per reduced parameter, and with $r = 1$ when the group is resharded after forward and $r = 0$ otherwise, the bytes one rank receives or sends per parameter per step are
 
 $$B\_{\text{FSDP}} = \frac{k-1}{k}\left(b\_p P (1 + r) + b\_r P\right).$$
 
-For bf16 gathers and fp32 reductions (`b_p = 2`, `b_r = 4`) with resharding (`r = 1`) this is `8P (k-1)/k` bytes per rank per step: for Qwen3-8B at `k = 8`, `8 × 8.19e9 × 7/8 = 57.3` GB per rank per step, some 338 MB of received weights for the forward gather of each block alone. The all-gather of one block is `b_p P_L (k-1)/k = 2 × 193e6 × 7/8 = 338` MB received per rank, on top of the 386 MB the block would occupy as a full bf16 tensor. Compare this with the ring all-reduce of data parallelism, which moves `2 (k-1)/k` times the size of the fp32 gradient per rank: `2 × 4P × 7/8 = 57.3` GB as well. Mixed-precision FSDP with fp32 reductions therefore moves about the same number of bytes per step as fp32 DDP while keeping only `1/k` of the state; with fp32 gathers both its gathers double and the total is `1.5` times DDP's, the `1.5x` noted in [Section 13.7](19_chapter_computational-performance.md#sec_sharding). The equality of the first two numbers is the fact that makes FSDP affordable: what changes is not the wire volume per step but the fact that the volume is spread over 36 smaller gathers that can hide behind compute, and the memory.
+For bf16 gathers and fp32 reductions ($b\_p = 2$, $b\_r = 4$) with resharding ($r = 1$) this is $8P (k-1)/k$ bytes per rank per step: for Qwen3-8B at $k = 8$, $8 \times 8.19 \times 10^9 \times 7/8 = 57.3$ GB per rank per step, some 338 MB of received weights for the forward gather of each block alone. The all-gather of one block is $b\_p P\_L (k-1)/k = 2 \times 193 \times 10^6 \times 7/8 = 338$ MB received per rank, on top of the 386 MB the block would occupy as a full bf16 tensor. Compare this with the ring all-reduce of data parallelism, which moves $2(k-1)/k$ times the size of the fp32 gradient per rank: $2 \times 4P \times 7/8 = 57.3$ GB as well. Mixed-precision FSDP with fp32 reductions therefore moves about the same number of bytes per step as fp32 DDP while keeping only $1/k$ of the state; with fp32 gathers both its gathers double and the total is $1.5$ times DDP's, the $1.5\times$ noted in [Section 13.7](19_chapter_computational-performance.md#sec_sharding). The equality of the first two numbers is the fact that makes FSDP affordable: what changes is not the wire volume per step but the fact that the volume is spread over 36 smaller gathers that can hide behind compute, and the memory.
 
 ### The Critical Token Count <a id="critical-tokens" name="critical-tokens"></a>
 
-Whether the gathers hide is a comparison of two times. The forward all-gather of the next block can overlap the forward compute of the current block; if the gather finishes before the compute it is invisible, and if it does not, the difference is exposed on every step. Write the compute of one block on `T` tokens per GPU as `2 (1 + ε_a) P_L T` FLOPs, where the factor two counts a multiply and an add per parameter per token, `ε_a` is the extra share of attention relative to the linear layers, and the achieved throughput is `η F` FLOP/s (`F` the peak of the GPU and `η` the fraction the run achieves). The time to gather the next block's weights over a link of bandwidth `β` bytes per second is `b_p P_L (k - 1) / (β k)`. Setting the two equal gives the forward threshold
+Whether the gathers hide is a comparison of two times. The forward all-gather of the next block can overlap the forward compute of the current block; if the gather finishes before the compute it is invisible, and if it does not, the difference is exposed on every step. Write the compute of one block on $T$ tokens per GPU as $2(1 + \varepsilon\_a) P\_L T$ FLOPs, where the factor two counts a multiply and an add per parameter per token, $\varepsilon\_a$ is the extra share of attention relative to the linear layers, and the achieved throughput is $\eta F$ FLOP/s ($F$ the peak of the GPU and $\eta$ the fraction the run achieves). The time to gather the next block's weights over a link of bandwidth $\beta$ bytes per second is $b\_p P\_L (k - 1)/(\beta k)$. Setting the two equal gives the forward threshold
 
 $$T\_f^\ast = \frac{\eta F\\, b\_p (k-1)}{2 (1 + \varepsilon\_a)\\, \beta\\, k}.$$
 
-The block size `P_L` has cancelled. So has the number of blocks `L` and the total model size `P`: both compute and gather scale with the parameters of one block, so the token count above which the gather hides does not depend on how big the model is, only on the GPU's achieved throughput, the link's bandwidth and the size of the data-parallel group. This is the most useful single fact in the section. Larger models are harder to fit, not harder to hide; faster links and faster GPUs move the threshold in opposite directions, and `k` moves it in the numerator.
+The block size $P\_L$ has cancelled. So has the number of blocks $L$ and the total model size $P$: both compute and gather scale with the parameters of one block, so the token count above which the gather hides does not depend on how big the model is, only on the GPU's achieved throughput, the link's bandwidth and the size of the data-parallel group. This is the most useful single fact in the section. Larger models are harder to fit, not harder to hide; faster links and faster GPUs move the threshold in opposite directions, and $k$ moves it in the numerator.
 
-The backward pass has the same shape with more compute per gathered byte -- a block's backward does roughly twice the forward's FLOPs and gathers the same bytes -- so the forward threshold is the binding one. Offload and prefetch shift the coefficients: the CPU-offload arm gathers over PCIe at a `β` an order of magnitude smaller and is exposed unless tokens are large; prefetching two blocks ahead raises `u_f` and buys the time of two blocks' compute to hide one gather. All of them reduce to the formula with different constants, which is why the notebook prints `T_f^*` for both topology rows of the node and sweeps tokens around it.
+The backward pass has the same shape with more compute per gathered byte -- a block's backward does roughly twice the forward's FLOPs and gathers the same bytes -- so the forward threshold is the binding one. Offload and prefetch shift the coefficients: the CPU-offload arm gathers over PCIe at a $\beta$ an order of magnitude smaller and is exposed unless tokens are large; prefetching two blocks ahead raises $u\_f$ and buys the time of two blocks' compute to hide one gather. All of them reduce to the formula with different constants, which is why the notebook prints $T\_f^\ast$ for both topology rows of the node and sweeps tokens around it.
 
-Substitute Qwen3-8B's `k = 8`, `b_p = 2` and `η F = 200` TFLOP/s: the numerator is `200e12 × 2 × 7 = 2.8e15`, and the formula becomes `T_f^* = 1.75e14 / ((1 + ε_a) β)` tokens for `β` in bytes per second. The NVSwitch row's `β` puts the threshold at a few thousand tokens per GPU; the PCIe-pair row's smaller effective bandwidth puts it several times higher. Two consequences follow that the sweep shows. Below the threshold, a run wrapped per block and prefetched spends a growing fraction of its step waiting for gathers, and at very small token counts its step time is dominated by communication rather than by FLOPs. Above the threshold the exposed fraction falls toward zero as `1/T`, and beyond it further tokens buy FLOPs at the GPU's rate rather than hiding more communication. And because `T_f^*` does not depend on `P`, a small model at the same token count and the same `k` hides its gathers at the same point as Qwen3-8B; what changes with `P` is only whether the persistent state fits.
+Substitute Qwen3-8B's $k = 8$, $b\_p = 2$ and $\eta F = 200$ TFLOP/s: the numerator is $200 \times 10^{12} \times 2 \times 7 = 2.8 \times 10^{15}$, and the formula becomes $T\_f^\ast = 1.75 \times 10^{14} / ((1 + \varepsilon\_a) \beta)$ tokens for $\beta$ in bytes per second. The NVSwitch row's $\beta$ puts the threshold at a few thousand tokens per GPU; the PCIe-pair row's smaller effective bandwidth puts it several times higher. Two consequences follow that the sweep shows. Below the threshold, a run wrapped per block and prefetched spends a growing fraction of its step waiting for gathers, and at very small token counts its step time is dominated by communication rather than by FLOPs. Above the threshold the exposed fraction falls toward zero as $1/T$, and beyond it further tokens buy FLOPs at the GPU's rate rather than hiding more communication. And because $T\_f^\ast$ does not depend on $P$, a small model at the same token count and the same $k$ hides its gathers at the same point as Qwen3-8B; what changes with $P$ is only whether the persistent state fits.
 
 ### What the Notebook Measures <a id="notebook-62" name="notebook-62"></a>
 
@@ -447,57 +447,57 @@ The model is Qwen3-8B, random-initialised on the meta device -- created without 
 
 The oracle runs `FSDPLite` on two to four gloo ranks in float64 on the CPU against a single-process copy of the same model: parameters, gradients and the optimizer update agree after every step, and `CommCounter`'s byte counts equal the formula exactly, both for the gather of each block and for the reduce-scatter of the backward pass. This is the part that runs on a laptop; the `fully_shard` cell that uses gloo on two to four CPU ranks with a four-block `d2l.GPT` of hidden size 64 runs where the build image supports it, and the two-GPU `fully_shard` check runs on the reference pair.
 
-The sweep on the node varies four things: the wrapping (one block, two blocks, four blocks, the whole model), prefetch on and off, `reshard_after_forward` on and off, and the tokens per GPU at `1/4, 1/2, 1, 2, 4` times the predicted `T_f^*`, rounded to multiples of 1,024 and capped at 16,384. Each configuration records `max_memory_allocated` and `max_memory_reserved`, the step time and the exposed fraction from `d2l.exposed_comm` run on a profiler trace; `d2l.comm_events` reads the profiler's collective events and compares their bytes with the formula. Allocated memory is the number compared to the formula; reserved memory is reported beside it because fragmentation moves the reserved number and not the allocated one, and a table that compares only reserved will blame the formula for the allocator. The prediction table puts each term of the peak memory beside the snapshot: the sum of terms is checked to lie within ten percent of the measured peak, and a larger miss is decomposed with `torch.cuda.memory._dump_snapshot` and its largest unaccounted block named -- usually the root group's buffer, the logits or an NCCL buffer.
+The sweep on the node varies four things: the wrapping (one block, two blocks, four blocks, the whole model), prefetch on and off, `reshard_after_forward` on and off, and the tokens per GPU at $1/4, 1/2, 1, 2, 4$ times the predicted $T\_f^\ast$, rounded to multiples of 1,024 and capped at 16,384. Each configuration records `max_memory_allocated` and `max_memory_reserved`, the step time and the exposed fraction from `d2l.exposed_comm` run on a profiler trace; `d2l.comm_events` reads the profiler's collective events and compares their bytes with the formula. Allocated memory is the number compared to the formula; reserved memory is reported beside it because fragmentation moves the reserved number and not the allocated one, and a table that compares only reserved will blame the formula for the allocator. The prediction table puts each term of the peak memory beside the snapshot: the sum of terms is checked to lie within ten percent of the measured peak, and a larger miss is decomposed with `torch.cuda.memory._dump_snapshot` and its largest unaccounted block named -- usually the root group's buffer, the logits or an NCCL buffer.
 
-The claims that survive noise are three. Peak memory is within 10% of the sum of the terms. The whole-model wrap exposes the gathers on every token count, and the per-block wrap with prefetch hides them above `T_f^*`, with the exposed fraction following the predicted step. And the profiler's collective bytes are within 2% of the bytes formula. The sweep is also where the dials stop being abstract: a run at fixed tokens that changes only the wrapping shows memory fall and exposed time rise, and a run at fixed tokens that enables prefetch shows the exposed time drop while the reserved memory rises.
+The claims that survive noise are three. Peak memory is within 10% of the sum of the terms. The whole-model wrap exposes the gathers on every token count, and the per-block wrap with prefetch hides them above $T\_f^\ast$, with the exposed fraction following the predicted step. And the profiler's collective bytes are within 2% of the bytes formula. The sweep is also where the dials stop being abstract: a run at fixed tokens that changes only the wrapping shows memory fall and exposed time rise, and a run at fixed tokens that enables prefetch shows the exposed time drop while the reserved memory rises.
 
 ### Summary <a id="summary-2" name="summary-2"></a>
 
-- FSDP (ZeRO stage 3) keeps only `1/k` of the parameters, gradients and optimizer state on each rank of a `k`-way data-parallel group, and materializes a group's weights by means of a forward all-gather, a backward all-gather and a reduce-scatter of the gradient.
+- FSDP (ZeRO stage 3) keeps only $1/k$ of the parameters, gradients and optimizer state on each rank of a $k$-way data-parallel group, and materializes a group's weights by means of a forward all-gather, a backward all-gather and a reduce-scatter of the gradient.
 - The life cycle is per wrapped group: fp32 shards persist, bf16 weights are gathered and released, gradients are reduce-scattered into fp32 shards, and the optimizer steps on shards. The root group is not resharded after forward by default.
 - Wrapping granularity sets the size of the gathered message and the overlap; per-block wrapping with prefetch is what lets the gathers hide. `reshard_after_forward`, CPU offload, unsynchronized gradient accumulation and sharded norm clipping are the other dials, each with a memory or byte cost.
 - `FSDPLite` implements the flat-parameter version in about a hundred lines: an all-gather in forward, a reduce-scatter in the backward of that all-gather, and an fp32 optimizer step on the local shard. It agrees with a single-process model in float64 and with the library in bytes.
-- Peak memory is `16P/k + (u_f + u_b) P_L + M_root + M_act + M_logits + M_other`, with `u_f = 4`, `u_b <= 14`, and the logits and the root group often the terms that decide whether the model fits.
-- Bytes per rank per step are `((k-1)/k)(b_p P (1 + r) + b_r P)`, `8P(k-1)/k` for bf16 gathers and fp32 reductions with resharding; for mixed-precision FSDP this equals fp32 DDP's ring all-reduce volume.
-- The forward gather of the next block hides behind the current block's compute when `T >= T_f^* = η F b_p (k-1) / (2 (1 + ε_a) β k)`. The threshold is independent of the model size and depth; it falls with faster links and rises with `k`.
+- Peak memory is $16P/k + (u\_f + u\_b) P\_L + M\_{\text{root}} + M\_{\text{act}} + M\_{\text{logits}} + M\_{\text{other}}$, with $u\_f = 4$, $u\_b \le 14$, and the logits and the root group often the terms that decide whether the model fits.
+- Bytes per rank per step are $((k-1)/k)(b\_p P (1 + r) + b\_r P)$, $8P(k-1)/k$ for bf16 gathers and fp32 reductions with resharding; for mixed-precision FSDP this equals fp32 DDP's ring all-reduce volume.
+- The forward gather of the next block hides behind the current block's compute when $T \ge T\_f^\ast = \eta F b\_p (k-1)/(2(1 + \varepsilon\_a) \beta k)$. The threshold is independent of the model size and depth; it falls with faster links and rises with $k$.
 
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
-1. **(derive) ZeRO-2 against ZeRO-3 at scale.** Using the table of training state per GPU at the end of the backward pass, with Adam in fp32, compute the persistent bytes per rank for Qwen3-8B under ZeRO stage 2 and ZeRO stage 3 at `k = 64`. Which state term dominates each, and at what `k` does stage 2 stop fitting a 40 GB card?
-1. **(derive) Thresholds for other links.** Evaluate `T_f^*` for the PCIe-pair row of the node and for an inter-node link. By what factor does the threshold move, and what would the gather bandwidth have to be to bring it below 1,024 tokens per GPU?
-1. **(measure) All-gather bandwidth by message size.** Measure the all-gather bandwidth at the per-group byte count of each wrapping in the notebook (one, two, four blocks, whole model) and compare with the bandwidth implied by the alpha-beta fit for that message size. At which message size does the measured bandwidth reach 90% of the fitted `β`, and does that size justify the two-block wrap?
+1. **(derive) ZeRO-2 against ZeRO-3 at scale.** Using the table of training state per GPU at the end of the backward pass, with Adam in fp32, compute the persistent bytes per rank for Qwen3-8B under ZeRO stage 2 and ZeRO stage 3 at $k = 64$. Which state term dominates each, and at what $k$ does stage 2 stop fitting a 40 GB card?
+1. **(derive) Thresholds for other links.** Evaluate $T\_f^\ast$ for the PCIe-pair row of the node and for an inter-node link. By what factor does the threshold move, and what would the gather bandwidth have to be to bring it below 1,024 tokens per GPU?
+1. **(measure) All-gather bandwidth by message size.** Measure the all-gather bandwidth at the per-group byte count of each wrapping in the notebook (one, two, four blocks, whole model) and compare with the bandwidth implied by the alpha-beta fit for that message size. At which message size does the measured bandwidth reach 90% of the fitted $\beta$, and does that size justify the two-block wrap?
 1. **(measure) Unsynchronized accumulation.** Measure peak memory and step time with gradient accumulation over four microbatches, with and without `set_requires_gradient_sync(False)` on the first three. Explain the memory difference with the formula, and state when the trick is worth its cost.
 1. **(check) The root group stays gathered.** Read a memory snapshot around the forward pass of a wrapped model and identify the storage that belongs to the root group's gathered weights and reduction buffer. Then wrap the head with `reshard_after_forward=True`, and measure the memory returned and the extra gather time.
 1. **(open) Hierarchical sharding.** Shard within each node and replicate the shards across nodes, and derive the bytes per rank per step for this layout against flat sharding across two nodes. When does the hierarchy save more bytes than it costs in a second collective?
 1. **(code) Padding and divisibility.** Change `FSDPLite` to shard without padding by giving each rank a different shard length. Where does the reduce-scatter require equal counts, and what does the all-gather need to reconstruct the flat vector? Compare the alternating-length shard with the padded design on a parameter count that is prime.
-1. **(derive) Retaining the weights.** For a model of `L` identical blocks with `P_L` parameters each, compute the bytes per rank per step and the persistent plus transient memory with `reshard_after_forward=True` for every block and with it `False` for every block. At what `T` does the retained variant hide more communication than it costs in memory?
+1. **(derive) Retaining the weights.** For a model of $L$ identical blocks with $P\_L$ parameters each, compute the bytes per rank per step and the persistent plus transient memory with `reshard_after_forward=True` for every block and with it `False` for every block. At what $T$ does the retained variant hide more communication than it costs in memory?
 
 ## Tensor and Sequence Parallelism <a id="sec_lm_tensor_parallel" name="sec_lm_tensor_parallel"></a>
 
-In [Tensor versus data parallelism](19_chapter_computational-performance.md#ex_mgp-tensor) of [Section 13.7](19_chapter_computational-performance.md#sec_sharding), the reader split the MLP `Y = φ(X W_1) W_2`, with `W_1 ∈ R^{d×4d}` and `W_2 ∈ R^{4d×d}`, by columns and by rows across `t` devices: each device computed `φ(X W_{1,i}) W_{2,i}`, one all-reduce summed the partial outputs, and a count of bytes against data parallelism showed that tensor parallelism sends fewer bytes only while the token count is small. Take the same split to Qwen3-8B on eight GPUs. Each of its 36 layers has `d = 4,096`, 32 query heads and 8 key-value heads of dimension 128, 42 million attention parameters and 151 million in the MLP, 193 million in all. A layer performs four all-reduces of an activation of `b s d` elements, two in the forward pass and two in the backward, while the arithmetic each GPU performs for the layer is divided by eight. At 4,096 tokens one activation is 32 MiB, the four ring all-reduces send 224 MiB per GPU and layer against 593 GFLOP of arithmetic: about 0.8 ms of bytes against 3 ms of compute on an NVSwitch link of 300 GB/s, and 15 ms of bytes against the same 3 ms across a network card twenty times slower. Whether the layer becomes faster depends on the link, not on the memory saved. Three questions are left open by the exercise: which pairs of operators make the gradients correct, which parameters need a reduction of their own, and where the split should stop.
+In [Tensor versus data parallelism](19_chapter_computational-performance.md#ex_mgp-tensor) of [Section 13.7](19_chapter_computational-performance.md#sec_sharding), the reader split the MLP $Y = \phi(X W\_1) W\_2$, with $W\_1 \in \mathbb{R}^{d \times 4d}$ and $W\_2 \in \mathbb{R}^{4d \times d}$, by columns and by rows across $t$ devices: each device computed $\phi(X W\_{1,i}) W\_{2,i}$, one all-reduce summed the partial outputs, and a count of bytes against data parallelism showed that tensor parallelism sends fewer bytes only while the token count is small. Take the same split to Qwen3-8B on eight GPUs. Each of its 36 layers has $d = 4{,}096$, 32 query heads and 8 key-value heads of dimension 128, 42 million attention parameters and 151 million in the MLP, 193 million in all. A layer performs four all-reduces of an activation of $b s d$ elements, two in the forward pass and two in the backward, while the arithmetic each GPU performs for the layer is divided by eight. At 4,096 tokens one activation is 32 MiB, the four ring all-reduces send 224 MiB per GPU and layer against 593 GFLOP of arithmetic: about 0.8 ms of bytes against 3 ms of compute on an NVSwitch link of 300 GB/s, and 15 ms of bytes against the same 3 ms across a network card twenty times slower. Whether the layer becomes faster depends on the link, not on the memory saved. Three questions are left open by the exercise: which pairs of operators make the gradients correct, which parameters need a reduction of their own, and where the split should stop.
 
-The section answers them in turn. The subsection on [the column and row sides of a linear layer](#tp-column-row) derives the two placements, and [the conjugate operators](#tp-conjugate) `f` and `g` show why the forward and backward collectives come in pairs, with the counter-example in which deleting one backward all-reduce leaves the input gradient wrong by exactly the off-rank terms. [Attention by heads](#tp-attention) splits query heads, splits or replicates key-value heads, and states in one sentence when a replicated parameter needs an all-reduce. [Sequence parallelism](#tp-sequence) trades each all-reduce for a reduce-scatter and an all-gather, keeps the bytes unchanged, and divides the saved activations of the norms and dropout by `t`. [Bytes, FLOPs and the ratio](#tp-ratio) derives the communication-to-compute ratio of tensor parallelism, shows that it is independent of batch and sequence length, evaluates it for Qwen3-8B beside [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout), and says what tensor parallelism buys besides memory and where it stops.
+The section answers them in turn. The subsection on [the column and row sides of a linear layer](#tp-column-row) derives the two placements, and [the conjugate operators](#tp-conjugate) $f$ and $g$ show why the forward and backward collectives come in pairs, with the counter-example in which deleting one backward all-reduce leaves the input gradient wrong by exactly the off-rank terms. [Attention by heads](#tp-attention) splits query heads, splits or replicates key-value heads, and states in one sentence when a replicated parameter needs an all-reduce. [Sequence parallelism](#tp-sequence) trades each all-reduce for a reduce-scatter and an all-gather, keeps the bytes unchanged, and divides the saved activations of the norms and dropout by $t$. [Bytes, FLOPs and the ratio](#tp-ratio) derives the communication-to-compute ratio of tensor parallelism, shows that it is independent of batch and sequence length, evaluates it for Qwen3-8B beside [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout), and says what tensor parallelism buys besides memory and where it stops.
 
-Throughout, `b` is the microbatch, `s` the sequence length, `d` the model width, `e` the bytes per element (two for bf16), `t` the degree of tensor parallelism and `P_L` the parameters of one transformer layer. `d2l.tp_costs(shape, par, ...)` returns the `comm`, `mem` and `flops` entries of one step per GPU, `CommCounter` counts the bytes of the collectives a block issues, and `d2l.TPBlock` is the from-scratch block of this section. The ring volumes are those of [Ring Allreduce](19_chapter_computational-performance.md#subsec_mg-ring), and the ratio is compared with `axis_ratio` of [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout).
+Throughout, $b$ is the microbatch, $s$ the sequence length, $d$ the model width, $e$ the bytes per element (two for bf16), $t$ the degree of tensor parallelism and $P\_L$ the parameters of one transformer layer. `d2l.tp_costs(shape, par, ...)` returns the `comm`, `mem` and `flops` entries of one step per GPU, `CommCounter` counts the bytes of the collectives a block issues, and `d2l.TPBlock` is the from-scratch block of this section. The ring volumes are those of [Ring Allreduce](19_chapter_computational-performance.md#subsec_mg-ring), and the ratio is compared with `axis_ratio` of [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout).
 
 ### The Column and Row Sides of a Linear Layer <a id="tp-column-row" name="tp-column-row"></a>
 
-Consider a linear layer `Y = X W + b` with `X ∈ R^{b s × d}`, `W ∈ R^{d × d_out}` and bias `b ∈ R^{d_out}`, whose weight is cut in one of the two ways that keep a matrix product local. In a *column-parallel* layer the columns of `W` are cut into `t` blocks `W_i ∈ R^{d × d_out/t}`, and the bias is cut into matching blocks `b_i ∈ R^{d_out/t}`. Rank `i` computes `Y_i = X W_i + b_i`: the input `X` is replicated on every rank, the output is sharded along its feature dimension, and the forward pass issues no collective. The weight slice, the bias slice and their gradients belong to one rank, so none of them needs a reduction; only the gradient with respect to the replicated input `X` is a sum over the ranks, which is the subject of the next subsection. In a *row-parallel* layer the rows of `W` are cut into `W_i ∈ R^{d/t × d_out}` and the input is cut into feature slices `X_i ∈ R^{b s × d/t}`. Rank `i` computes the partial output `Z_i = X_i W_i` and one all-reduce sums the partials into `Z = Σ_i Z_i`, which is replicated on every rank. The bias is added once: after the all-reduce, on every rank, where it is the same replicated value; adding it on every rank *before* the all-reduce would sum `t` copies.
+Consider a linear layer $Y = X W + b$ with $X \in \mathbb{R}^{b s \times d}$, $W \in \mathbb{R}^{d \times d\_{\text{out}}}$ and bias $b \in \mathbb{R}^{d\_{\text{out}}}$, whose weight is cut in one of the two ways that keep a matrix product local. In a *column-parallel* layer the columns of $W$ are cut into $t$ blocks $W\_i \in \mathbb{R}^{d \times d\_{\text{out}}/t}$, and the bias is cut into matching blocks $b\_i \in \mathbb{R}^{d\_{\text{out}}/t}$. Rank $i$ computes $Y\_i = X W\_i + b\_i$: the input $X$ is replicated on every rank, the output is sharded along its feature dimension, and the forward pass issues no collective. The weight slice, the bias slice and their gradients belong to one rank, so none of them needs a reduction; only the gradient with respect to the replicated input $X$ is a sum over the ranks, which is the subject of the next subsection. In a *row-parallel* layer the rows of $W$ are cut into $W\_i \in \mathbb{R}^{d/t \times d\_{\text{out}}}$ and the input is cut into feature slices $X\_i \in \mathbb{R}^{b s \times d/t}$. Rank $i$ computes the partial output $Z\_i = X\_i W\_i$ and one all-reduce sums the partials into $Z = \sum\_i Z\_i$, which is replicated on every rank. The bias is added once: after the all-reduce, on every rank, where it is the same replicated value; adding it on every rank *before* the all-reduce would sum $t$ copies.
 
-The pair that matters is a column-parallel layer followed by a row-parallel one. For the MLP of [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block), write `Z = φ(X A) B` with `A ∈ R^{d × d_ff}`, `B ∈ R^{d_ff × d}` and `φ` elementwise. Rank `i` owns the columns `A_i ∈ R^{d × d_ff/t}` and the rows `B_i ∈ R^{d_ff/t × d}`, computes `U_i = φ(X A_i)` and `Z_i = U_i B_i`, and the layer's output is the sum `Z = Σ_i Z_i` obtained by one all-reduce. For the SwiGLU MLP of Qwen3-8B, which has `W_g`, `W_1` of shape `d × 12,288` and `W_2` of shape `12,288 × d`, the pair is applied to `U_i = silu(X W_{g,i}) ⊙ (X W_{1,i})` and `Z_i = U_i W_{2,i}`; `W_g` and `W_1` must be cut along their columns in the same order, since their outputs are multiplied element by element. The biases follow the two rules above: those of `W_g`, `W_1` and `W_2` are cut with the columns and cost nothing, while the bias of `W_2` is replicated and added once after the sum.
+The pair that matters is a column-parallel layer followed by a row-parallel one. For the MLP of [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block), write $Z = \phi(X A) B$ with $A \in \mathbb{R}^{d \times d\_{\text{ff}}}$, $B \in \mathbb{R}^{d\_{\text{ff}} \times d}$ and $\phi$ elementwise. Rank $i$ owns the columns $A\_i \in \mathbb{R}^{d \times d\_{\text{ff}}/t}$ and the rows $B\_i \in \mathbb{R}^{d\_{\text{ff}}/t \times d}$, computes $U\_i = \phi(X A\_i)$ and $Z\_i = U\_i B\_i$, and the layer's output is the sum $Z = \sum\_i Z\_i$ obtained by one all-reduce. For the SwiGLU MLP of Qwen3-8B, which has $W\_g$, $W\_1$ of shape $d \times 12{,}288$ and $W\_2$ of shape $12{,}288 \times d$, the pair is applied to $U\_i = \mathrm{silu}(X W\_{g,i}) \odot (X W\_{1,i})$ and $Z\_i = U\_i W\_{2,i}$; $W\_g$ and $W\_1$ must be cut along their columns in the same order, since their outputs are multiplied element by element. The biases follow the two rules above: those of $W\_g$, $W\_1$ and $W\_2$ are cut with the columns and cost nothing, while the bias of $W\_2$ is replicated and added once after the sum.
 
 ### The Conjugate Operators f and g <a id="tp-conjugate" name="tp-conjugate"></a>
 
-The collectives of the column-row pair are not two all-reduces of the same kind; each is one half of an adjoint pair. Define two operators that act at the interfaces of a branch. `g` is the sum of the rank-local partial outputs: its forward pass runs one all-reduce over the tensor-parallel group and returns the replicated sum, and its backward pass is the identity, because in `Z = Σ_i Z_i` every partial output `Z_i` enters with coefficient one and receives the upstream gradient `dZ` unchanged. `f` is the identity in the forward pass, because every rank feeds the same replicated input `X` into its branch, and its backward pass runs one all-reduce: rank `i`'s branch contributed a term `dX_i` to the gradient of `X`, and the gradient of the shared input is the sum `dX = Σ_i dX_i`. One all-reduce lies on the forward path of `g` and on the backward path of `f`; the other direction of each operator is the identity. The pair is therefore conjugate, and a branch that starts with `f`, multiplies by column-parallel weights, applies its nonlinearity, multiplies by row-parallel weights and ends with `g` computes the same function and the same gradients as one unsharded branch.
+The collectives of the column-row pair are not two all-reduces of the same kind; each is one half of an adjoint pair. Define two operators that act at the interfaces of a branch. $g$ is the sum of the rank-local partial outputs: its forward pass runs one all-reduce over the tensor-parallel group and returns the replicated sum, and its backward pass is the identity, because in $Z = \sum\_i Z\_i$ every partial output $Z\_i$ enters with coefficient one and receives the upstream gradient $dZ$ unchanged. $f$ is the identity in the forward pass, because every rank feeds the same replicated input $X$ into its branch, and its backward pass runs one all-reduce: rank $i$'s branch contributed a term $dX\_i$ to the gradient of $X$, and the gradient of the shared input is the sum $dX = \sum\_i dX\_i$. One all-reduce lies on the forward path of $g$ and on the backward path of $f$; the other direction of each operator is the identity. The pair is therefore conjugate, and a branch that starts with $f$, multiplies by column-parallel weights, applies its nonlinearity, multiplies by row-parallel weights and ends with $g$ computes the same function and the same gradients as one unsharded branch.
 
 | operator | forward | backward |
 |---|---|---|
-| `f` | identity (input replicated) | all-reduce (sum of rank-local input gradients) |
-| `g` | all-reduce (sum of rank-local partial outputs) | identity (every partial receives `dZ`) |
+| $f$ | identity (input replicated) | all-reduce (sum of rank-local input gradients) |
+| $g$ | all-reduce (sum of rank-local partial outputs) | identity (every partial receives $dZ$) |
 
 <!-- Figure slot: fig_lm_par_tp_fg: the conjugate operators f and g around a column-row pair: forward arrows run through f (identity), the column-parallel block, the elementwise nonlinearity and the row-parallel block out of g (all-reduce); backward arrows reverse through g's identity, the blocks and f's all-reduce. -->
 
-`torch.autograd.Function`, the tool of [Custom Layers and Functions](10_chapter_builders-guide.md#sec_custom_layer), holds each of the two operators in a dozen lines. The process group is an argument because a tensor-parallel group is a submesh, and the check of the two adjoints is `torch.autograd.gradcheck` on a small matrix together with the comparison of the block against an unsharded copy.
+`torch.autograd.Function`, the tool of [Section 5.4](10_chapter_builders-guide.md#sec_custom_layer), holds each of the two operators in a dozen lines. The process group is an argument because a tensor-parallel group is a submesh, and the check of the two adjoints is `torch.autograd.gradcheck` on a small matrix together with the comparison of the block against an unsharded copy.
 
 ```python
 class _Replicated(torch.autograd.Function):   # f
@@ -524,35 +524,35 @@ class _Reduced(torch.autograd.Function):      # g
         return dZ, None
 ```
 
-The two linear modules wrap those operators. `ColumnParallelLinear` holds a `d_in × d_out/t` weight slice and a `d_out/t` bias slice and issues no collective; `RowParallelLinear` holds a `d_in/t × d_out` slice, calls `_Reduced` on its partial product, and adds its replicated bias after the reduction. The initialization remark matters for the oracle: drawing each shard with `normal_(0, 1/sqrt(d_in))` gives the right distribution on every degree, but different matrices at different `t`; `d2l.copy_to_tp` draws the full matrix once from one seed and slices it, so degree 2 and degree 4 start from the same weights. The book exports `d2l.ColumnParallelLinear`, `d2l.RowParallelLinear`, `d2l.copy_to_tp` and `d2l.reduce_from_tp`; the last gathers sharded outputs and gradients for comparison with a reference and is not used in training.
+The two linear modules wrap those operators. `ColumnParallelLinear` holds a $d\_{\text{in}} \times d\_{\text{out}}/t$ weight slice and a $d\_{\text{out}}/t$ bias slice and issues no collective; `RowParallelLinear` holds a $d\_{\text{in}}/t \times d\_{\text{out}}$ slice, calls `_Reduced` on its partial product, and adds its replicated bias after the reduction. The initialization remark matters for the oracle: drawing each shard with `normal_(0, 1/sqrt(d_in))` gives the right distribution on every degree, but different matrices at different $t$; `d2l.copy_to_tp` draws the full matrix once from one seed and slices it, so degree 2 and degree 4 start from the same weights. The book exports `d2l.ColumnParallelLinear`, `d2l.RowParallelLinear`, `d2l.copy_to_tp` and `d2l.reduce_from_tp`; the last gathers sharded outputs and gradients for comparison with a reference and is not used in training.
 
-The counter-example is a one-line change. Replace `_Replicated.backward` by the identity, as a straight-through estimator would, and rank `i` keeps `dX_i` instead of `Σ_j dX_j`; its gradient is wrong by exactly `Σ_{j ≠ i} dX_j`, the terms from the off-rank branches. For `t = 2` and a two-layer MLP the two ranks' gradients differ by the two branch terms, and across a stack of blocks the residual stream carries the error forward. The notebook runs this cell in float64, prints the residual against the direct sum, and asserts that it equals the off-rank sum rather than a small tolerance.
+The counter-example is a one-line change. Replace `_Replicated.backward` by the identity, as a straight-through estimator would, and rank $i$ keeps $dX\_i$ instead of $\sum\_j dX\_j$; its gradient is wrong by exactly $\sum\_{j \ne i} dX\_j$, the terms from the off-rank branches. For $t = 2$ and a two-layer MLP the two ranks' gradients differ by the two branch terms, and across a stack of blocks the residual stream carries the error forward. The notebook runs this cell in float64, prints the residual against the direct sum, and asserts that it equals the off-rank sum rather than a small tolerance.
 
 ### Attention by Heads <a id="tp-attention" name="tp-attention"></a>
 
-In attention, the matrix that is naturally split is the head. A multi-head attention with `H` query heads, `H_kv ≤ H` key-value heads (the grouped-query form of [Shared Keys and Values](16_chapter_attention-01-queries-keys-and-values.md#subsec_kv-head-sharing)), head dimension `d_h` and `d = H d_h` has four projections: `W_Q ∈ R^{d × H d_h}`, `W_K, W_V ∈ R^{d × H_kv d_h}` and `W_O ∈ R^{H d_h × d}`. In Qwen3-8B, `H = 32`, `H_kv = 8`, `d_h = 128`, `d = 4,096`: `W_Q` and `W_O` each hold 16.8 million entries, `W_K` and `W_V` 4.2 million each, and the four together make the 42 million attention parameters of a layer. Split `W_Q` by columns into blocks of `H/t` query heads: rank `i` computes the queries and the attention scores of its `H/t` heads for every token. The keys and values follow a condition. When `t` divides `H_kv`, split `W_K` and `W_V` by columns into `H_kv/t` heads per rank as well; when it does not, replicate the key-value heads: assign query heads to their KV group and give each rank a copy of the KV heads its query heads read, which makes each KV head live on a replica group of the ranks that share it. For Qwen3-8B at `t = 8` each rank owns four query heads and one key-value head, and no communication is needed inside attention; at `t = 16` each rank would own two query heads and one key-value head replicated on the two ranks that share its group, since a key-value head serves four query heads.
+In attention, the matrix that is naturally split is the head. A multi-head attention with $H$ query heads, $H\_{kv} \le H$ key-value heads (the grouped-query form of [Shared Keys and Values](16_chapter_attention-01-queries-keys-and-values.md#subsec_kv-head-sharing)), head dimension $d\_h$ and $d = H d\_h$ has four projections: $W\_Q \in \mathbb{R}^{d \times H d\_h}$, $W\_K, W\_V \in \mathbb{R}^{d \times H\_{kv} d\_h}$ and $W\_O \in \mathbb{R}^{H d\_h \times d}$. In Qwen3-8B, $H = 32$, $H\_{kv} = 8$, $d\_h = 128$, $d = 4{,}096$: $W\_Q$ and $W\_O$ each hold 16.8 million entries, $W\_K$ and $W\_V$ 4.2 million each, and the four together make the 42 million attention parameters of a layer. Split $W\_Q$ by columns into blocks of $H/t$ query heads: rank $i$ computes the queries and the attention scores of its $H/t$ heads for every token. The keys and values follow a condition. When $t$ divides $H\_{kv}$, split $W\_K$ and $W\_V$ by columns into $H\_{kv}/t$ heads per rank as well; when it does not, replicate the key-value heads: assign query heads to their KV group and give each rank a copy of the KV heads its query heads read, which makes each KV head live on a replica group of the ranks that share it. For Qwen3-8B at $t = 8$ each rank owns four query heads and one key-value head, and no communication is needed inside attention; at $t = 16$ each rank would own two query heads and one key-value head replicated on the two ranks that share its group, since a key-value head serves four query heads.
 
-Each rank computes attention for its local query heads with its local keys and values, multiplies the local head outputs by its rows of `W_O` (`H/t` heads' columns of `W_O`), and produces a partial output `Z_i = O_i W_{O,i}` that `g` sums with one all-reduce. Attention is therefore one column-row pair: one all-reduce in the forward pass and one in the backward, both of `b s d` elements. With the MLP of the previous subsections the layer pays four all-reduces in all, two per sublayer on the forward and backward paths.
+Each rank computes attention for its local query heads with its local keys and values, multiplies the local head outputs by its rows of $W\_O$ ($H/t$ heads' columns of $W\_O$), and produces a partial output $Z\_i = O\_i W\_{O,i}$ that $g$ sums with one all-reduce. Attention is therefore one column-row pair: one all-reduce in the forward pass and one in the backward, both of $b s d$ elements. With the MLP of the previous subsections the layer pays four all-reduces in all, two per sublayer on the forward and backward paths.
 
-A replicated key-value head changes the gradient rule. When a KV head is replicated over a replica group `R ⊆ {0, ..., t-1}`, each rank in `R` computes the gradient of that head's rows of `W_K` and `W_V` from its own query heads and tokens; the complete gradient is the sum over `R`, which one all-reduce over the replica group produces (not over the whole tensor-parallel group unless `R` is the whole group). Query projections are never replicated when `t` divides `H`, and their weights and gradients belong to one rank. The per-head QK-norm of Qwen3 follows the same placement: a split head's norm weights live on one rank and need no reduction, while a replicated KV head's QK-norm weights are replicated and are summed over the same replica group as the head. Shared norms are governed by the rule of the next subsection.
+A replicated key-value head changes the gradient rule. When a KV head is replicated over a replica group $R \subseteq \\{0, \ldots, t-1\\}$, each rank in $R$ computes the gradient of that head's rows of $W\_K$ and $W\_V$ from its own query heads and tokens; the complete gradient is the sum over $R$, which one all-reduce over the replica group produces (not over the whole tensor-parallel group unless $R$ is the whole group). Query projections are never replicated when $t$ divides $H$, and their weights and gradients belong to one rank. The per-head QK-norm of Qwen3 follows the same placement: a split head's norm weights live on one rank and need no reduction, while a replicated KV head's QK-norm weights are replicated and are summed over the same replica group as the head. Shared norms are governed by the rule of the next subsection.
 
 <!-- Figure slot: fig_lm_par_tp_attention: query heads assigned to ranks with key-value heads split across ranks when t divides H_kv, and key-value heads replicated over replica groups when it does not; the head-to-KV groups and the ranks holding them shaded. -->
 
 ### Replicated Parameters <a id="tp-replicated" name="tp-replicated"></a>
 
-The weights that are not sharded are the shared norms (width `d`), the biases of row-parallel layers and any query-key projection bound to a replicated KV head. The rule for all of them fits in one sentence: **a replicated parameter needs an all-reduce of its gradient if and only if each rank's loss depends on the parameter through a different part of the computation; when each rank computes the same complete gradient, an all-reduce multiplies it by `t`.**
+The weights that are not sharded are the shared norms (width $d$), the biases of row-parallel layers and any query-key projection bound to a replicated KV head. The rule for all of them fits in one sentence: **a replicated parameter needs an all-reduce of its gradient if and only if each rank's loss depends on the parameter through a different part of the computation; when each rank computes the same complete gradient, an all-reduce multiplies it by $t$.**
 
-Without sequence parallelism every rank holds the full sequence. The pre-attention and pre-FFN RMSNorm act on the same replicated input, and after the backward of the following `f` every rank holds the same full `dX`; the norm weight's gradient is therefore complete and identical on every rank. No reduction is issued, and adding one makes the gradient `t` times too large. Under sequence parallelism the norm sees only the rank's token shard, so each rank's loss depends on the norm weight through different tokens and the gradient is partial; the all-reduce over the tensor-parallel group is required, and forgetting it leaves the `t` copies of the norm weight with different values after the optimizer step. A row-parallel layer's bias, added after the all-reduce, is the same complete gradient on every rank and needs no reduction; a bias added before the all-reduce on every rank would have both its value and its gradient multiplied by `t`. A replicated KV projection is the other case in which ranks see different parts of the computation, and its gradient is summed over its replica group as described above. Replicated parameters are small (a vector of width `d` against `P_L` parameters per layer), so the pitfall is not the cost of a reduction but the correctness of omitting or adding one.
+Without sequence parallelism every rank holds the full sequence. The pre-attention and pre-FFN RMSNorm act on the same replicated input, and after the backward of the following $f$ every rank holds the same full $dX$; the norm weight's gradient is therefore complete and identical on every rank. No reduction is issued, and adding one makes the gradient $t$ times too large. Under sequence parallelism the norm sees only the rank's token shard, so each rank's loss depends on the norm weight through different tokens and the gradient is partial; the all-reduce over the tensor-parallel group is required, and forgetting it leaves the $t$ copies of the norm weight with different values after the optimizer step. A row-parallel layer's bias, added after the all-reduce, is the same complete gradient on every rank and needs no reduction; a bias added before the all-reduce on every rank would have both its value and its gradient multiplied by $t$. A replicated KV projection is the other case in which ranks see different parts of the computation, and its gradient is summed over its replica group as described above. Replicated parameters are small (a vector of width $d$ against $P\_L$ parameters per layer), so the pitfall is not the cost of a reduction but the correctness of omitting or adding one.
 
 ### Sequence Parallelism <a id="tp-sequence" name="tp-sequence"></a>
 
-Tensor parallelism as described so far shrinks the feature and head dimensions inside the GEMMs but not the residual stream. After every `g` all-reduce, each rank holds the full `(b, s, d)` output and saves it for the backward pass; the pre-norms, the residual adds and the dropout operate on and store the full sequence on every rank, so part of the activation memory does not fall with `t`. *Sequence parallelism* (Korthikanti et al., 2022) shards those activations along the token dimension, so that between the tensor-parallel GEMMs rank `i` holds only `b × s/t` tokens. Norms and residual adds act per token and commute with the split; dropout acts per token once each rank draws from its own random stream (a shared seed would apply the same mask pattern to different tokens), and the from-scratch block offsets its generator by rank.
+Tensor parallelism as described so far shrinks the feature and head dimensions inside the GEMMs but not the residual stream. After every $g$ all-reduce, each rank holds the full $(b, s, d)$ output and saves it for the backward pass; the pre-norms, the residual adds and the dropout operate on and store the full sequence on every rank, so part of the activation memory does not fall with $t$. *Sequence parallelism* (Korthikanti et al., 2022) shards those activations along the token dimension, so that between the tensor-parallel GEMMs rank $i$ holds only $b \times s/t$ tokens. Norms and residual adds act per token and commute with the split; dropout acts per token once each rank draws from its own random stream (a shared seed would apply the same mask pattern to different tokens), and the from-scratch block offsets its generator by rank.
 
-The collectives change shape but not volume. In the forward pass of a sublayer, a token shard is all-gathered along the sequence dimension into the full `(b, s, d)` tensor that the column-parallel GEMMs expect; the rank computes its heads or features on the full sequence, the row-parallel output is a partial `(b, s, d)` tensor, and a reduce-scatter over the sequence dimension sums the partials across ranks and returns each rank's token shard. The forward all-reduce `g` therefore becomes a reduce-scatter after the row-parallel output and an all-gather before the next column-parallel input, each moving half its volume. In the backward pass the adjoint of the forward all-gather is a reduce-scatter and the adjoint of the reduce-scatter is an all-gather, so the input-gradient `f` all-reduce splits the same way. Each sublayer has one all-gather and one reduce-scatter in each direction, four per sublayer and eight per layer; each moves `(t-1)/t` of the `b s d e` message where a ring all-reduce moves `2(t-1)/t`, so the per-layer bytes are
+The collectives change shape but not volume. In the forward pass of a sublayer, a token shard is all-gathered along the sequence dimension into the full $(b, s, d)$ tensor that the column-parallel GEMMs expect; the rank computes its heads or features on the full sequence, the row-parallel output is a partial $(b, s, d)$ tensor, and a reduce-scatter over the sequence dimension sums the partials across ranks and returns each rank's token shard. The forward all-reduce $g$ therefore becomes a reduce-scatter after the row-parallel output and an all-gather before the next column-parallel input, each moving half its volume. In the backward pass the adjoint of the forward all-gather is a reduce-scatter and the adjoint of the reduce-scatter is an all-gather, so the input-gradient $f$ all-reduce splits the same way. Each sublayer has one all-gather and one reduce-scatter in each direction, four per sublayer and eight per layer; each moves $(t-1)/t$ of the $b s d e$ message where a ring all-reduce moves $2(t-1)/t$, so the per-layer bytes are
 
 $$B\_{\text{SP}} = 8\frac{t-1}{t}\\, b s d e,$$
 
-The bytes are unchanged and the activation memory falls in the regions between the GEMMs. Megatron-LM's itemized count is `34 b s d` bytes per layer without sequence parallelism and `(10 + 24/t) b s d` bytes per layer with it (Korthikanti et al., 2022); for Qwen3-8B at `d = 4,096` and `t = 8`, that is 139 KB against 53 KB per token per layer, with the gated MLP of [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block) adding the gate activations on top of the GPT-3 count at the same dependence on `t`. The `t` divides the `24` term and leaves the `10` term fixed. Full activation recomputation composes with the split: it stores only each layer's input (`2 d` bytes per token in bf16, or `4 d` in fp32) and recomputes the layer in the backward pass, at one extra forward pass of compute as [Activation Checkpointing](19_chapter_computational-performance.md#subsec_mp-checkpointing) counts it. Attention still computes its `s × s` scores for each local head over the full sequence, so sequence parallelism does not shorten the attention term; that term belongs to [Context Parallelism](#sec_lm_context_parallel).
+The bytes are unchanged and the activation memory falls in the regions between the GEMMs. Megatron-LM's itemized count is $34 b s d$ bytes per layer without sequence parallelism and $(10 + 24/t) b s d$ bytes per layer with it (Korthikanti et al., 2022); for Qwen3-8B at $d = 4{,}096$ and $t = 8$, that is 139 KB against 53 KB per token per layer, with the gated MLP of [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block) adding the gate activations on top of the GPT-3 count at the same dependence on $t$. The degree $t$ divides the 24 term and leaves the 10 term fixed. Full activation recomputation composes with the split: it stores only each layer's input ($2d$ bytes per token in bf16, or $4d$ in fp32) and recomputes the layer in the backward pass, at one extra forward pass of compute as [Activation Checkpointing](19_chapter_computational-performance.md#subsec_mp-checkpointing) counts it. Attention still computes its $s \times s$ scores for each local head over the full sequence, so sequence parallelism does not shorten the attention term; that term belongs to [Section 23.5](#sec_lm_context_parallel).
 
 PyTorch's DTensor form states the same placements. `SequenceParallel()` shards a norm's or dropout's activations along the sequence dimension while replicating its weights; `ColwiseParallel()` and `RowwiseParallel()` shard a linear layer's weight and choose the input and output layouts, redistributing between a sequence shard and a replicated activation exactly where the all-gather and reduce-scatter stand; `PrepareModuleInput` and `PrepareModuleOutput` insert a redistribution at a module boundary; and `loss_parallel()` computes the cross-entropy from logits sharded on the vocabulary dimension. For the configurable block of [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block), with its input a sequence-sharded tensor, the plan names the modules of `d2l.TransformerBlock` directly:
 
@@ -580,75 +580,75 @@ A `ColwiseParallel` entry given `Shard(1)` input redistributes the sequence shar
 
 ### Bytes, FLOPs and the Ratio <a id="tp-ratio" name="tp-ratio"></a>
 
-The bytes of one layer follow from its four all-reduces. A ring all-reduce of a message of `M` bytes moves `2(t-1)M/t` bytes per rank ([Ring Allreduce](19_chapter_computational-performance.md#subsec_mg-ring)); with `M = b s d e` and four collectives, and with sequence parallelism splitting each into two halves of the same total, the bytes per rank per layer per microbatch are
+The bytes of one layer follow from its four all-reduces. A ring all-reduce of a message of $M$ bytes moves $2(t-1)M/t$ bytes per rank ([Ring Allreduce](19_chapter_computational-performance.md#subsec_mg-ring)); with $M = b s d e$ and four collectives, and with sequence parallelism splitting each into two halves of the same total, the bytes per rank per layer per microbatch are
 
 $$B\_{\text{TP}} = 4 \cdot 2\frac{t-1}{t}\\, b s d e = 8\frac{t-1}{t}\\, b s d e.$$
 
-The arithmetic of one layer per rank is `6 b s P_L / t` FLOPs, six for each parameter and token over the forward and backward passes ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)), with each rank holding and computing `1/t` of the layer's parameters. On a link of `β` bytes per second in one direction and an achieved rate `η F`, the communication time is `B_TP / β`, the compute time is `6 b s P_L / (t η F)`, and their ratio is
+The arithmetic of one layer per rank is $6 b s P\_L / t$ FLOPs, six for each parameter and token over the forward and backward passes ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)), with each rank holding and computing $1/t$ of the layer's parameters. On a link of $\beta$ bytes per second in one direction and an achieved rate $\eta F$, the communication time is $B\_{\text{TP}} / \beta$, the compute time is $6 b s P\_L / (t \eta F)$, and their ratio is
 
 $$\rho\_{\text{TP}} = \frac{8\frac{t-1}{t}\\, b s d e / \beta}{6 b s P\_L / (t\\, \eta F)} = \frac{4}{3}(t-1)\frac{d e\\, \eta F}{P\_L\\, \beta}.$$
 
-The token count cancels: neither `b` nor `s` remains. The ratio grows with `t - 1`, because every added rank shrinks the per-rank arithmetic while the activation message stays `b s d e`; it falls with `P_L`, hence roughly as `1/d`, so a wide model is easier to split than a narrow one; it rises with the chip's achieved rate and falls with the link's bandwidth. Attention's own FLOPs add to the arithmetic and lower the ratio by `1/(1 + ε_a)` (about 7 percent at 4,096 tokens in [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout)), and communication that overlaps with compute counts only for its exposed part, a factor `1 - f`, which the same section sets to `0` for tensor parallelism because the next matrix product waits for the sum.
+The token count cancels: neither $b$ nor $s$ remains. The ratio grows with $t - 1$, because every added rank shrinks the per-rank arithmetic while the activation message stays $b s d e$; it falls with $P\_L$, hence roughly as $1/d$, so a wide model is easier to split than a narrow one; it rises with the chip's achieved rate and falls with the link's bandwidth. Attention's own FLOPs add to the arithmetic and lower the ratio by $1/(1 + \varepsilon\_a)$ (about 7 percent at 4,096 tokens in [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout)), and communication that overlaps with compute counts only for its exposed part, a factor $1 - f$, which the same section sets to $0$ for tensor parallelism because the next matrix product waits for the sum.
 
-Evaluate the ratio for Qwen3-8B with `P_L = 193` million, `d = 4,096`, `e = 2`, `η F = 200` TFLOP/s and the NVSwitch row's `β = 300` GB/s per direction, the A100 node of [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware):
+Evaluate the ratio for Qwen3-8B with $P\_L = 193$ million, $d = 4{,}096$, $e = 2$, $\eta F = 200$ TFLOP/s and the NVSwitch row's $\beta = 300$ GB/s per direction, the A100 node of [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware):
 
 $$\rho\_{\text{TP}} = \frac{4}{3} \cdot 7 \cdot \frac{4,096 \cdot 2}{1.93 \cdot 10^8} \cdot \frac{200 \cdot 10^{12}}{300 \cdot 10^9} \approx 0.26.$$
 
-The `axis_ratio` function of [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout) returns the same number for the same `P_eff = η F` and `β`; its table used an A100 at 125 TFLOP/s and printed `0.16`, which is this value with the achieved rate lowered by that factor. The same formula across the degrees and across a NIC twenty times slower (15 GB/s) gives the rows below.
+The `axis_ratio` function of [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout) returns the same number for the same $P\_{\text{eff}} = \eta F$ and $\beta$; its table used an A100 at 125 TFLOP/s and printed 0.16, which is this value with the achieved rate lowered by that factor. The same formula across the degrees and across a NIC twenty times slower (15 GB/s) gives the rows below.
 
-| `t` | `ρ_TP` at 300 GB/s | `ρ_TP` at 15 GB/s |
+| $t$ | $\rho\_{\text{TP}}$ at 300 GB/s | $\rho\_{\text{TP}}$ at 15 GB/s |
 |---|---|---|
 | 2 | 0.04 | 0.75 |
 | 4 | 0.11 | 2.3 |
 | 8 | 0.26 | 5.3 |
 
-At `t = 8` the layer spends about a quarter as long sending as computing on NVSwitch; across the slower link it spends five times as long sending as computing, and crossing the link multiplies every row by the same ratio of bandwidths. That is why tensor parallelism stays inside the scale-up domain (Narayanan et al., 2021): moving it across a network card turns a fraction of the step into a multiple of it, and no batch size or sequence length changes the number.
+At $t = 8$ the layer spends about a quarter as long sending as computing on NVSwitch; across the slower link it spends five times as long sending as computing, and crossing the link multiplies every row by the same ratio of bandwidths. That is why tensor parallelism stays inside the scale-up domain (Narayanan et al., 2021): moving it across a network card turns a fraction of the step into a multiple of it, and no batch size or sequence length changes the number.
 
-Tensor parallelism is bought for memory first: each rank holds `1/t` of every weight, gradient and optimizer state, and with sequence parallelism also `1/t` of the saved activations and norms. Three further gains follow from the split and are not available to data or pipeline parallelism at the same batch. The output head can be column-parallel over the vocabulary, so each rank computes `V/t` logits instead of `V`; with `loss_parallel` the cross-entropy is computed from the sharded logits without gathering the `b s V` tensor, and the 12.4 GB logits term of [Sharded Data Parallelism at Scale](#sec_lm_fsdp) falls by `t`. The vocabulary of Qwen3-8B, 151,936, divides by 2, 4 and 8; a vocabulary not divisible by `t` is padded and the padded logits masked. Each rank reads `1/t` of the layer's weights from memory per token, which matters when the batch is small and the weight read is the bandwidth bound of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model). And because `ρ_TP` does not depend on tokens, tensor parallelism has no critical token count: on a fast enough link its communication is a fixed small fraction of the step at any batch, so a job can keep communication hidden with a smaller global batch than the data-parallel ratio of [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout), which falls with tokens per replica, allows. In a combined TP-DP layout the data-parallel all-reduce volume per GPU also falls with `t`, because each GPU holds `1/t` of the parameters, so the minimum global batch for an overlapped step falls as `t` rises.
+Tensor parallelism is bought for memory first: each rank holds $1/t$ of every weight, gradient and optimizer state, and with sequence parallelism also $1/t$ of the saved activations and norms. Three further gains follow from the split and are not available to data or pipeline parallelism at the same batch. The output head can be column-parallel over the vocabulary, so each rank computes $V/t$ logits instead of $V$; with `loss_parallel` the cross-entropy is computed from the sharded logits without gathering the $b s V$ tensor, and the 12.4 GB logits term of [Section 23.2](#sec_lm_fsdp) falls by $t$. The vocabulary of Qwen3-8B, 151,936, divides by 2, 4 and 8; a vocabulary not divisible by $t$ is padded and the padded logits masked. Each rank reads $1/t$ of the layer's weights from memory per token, which matters when the batch is small and the weight read is the bandwidth bound of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model). And because $\rho\_{\text{TP}}$ does not depend on tokens, tensor parallelism has no critical token count: on a fast enough link its communication is a fixed small fraction of the step at any batch, so a job can keep communication hidden with a smaller global batch than the data-parallel ratio of [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout), which falls with tokens per replica, allows. In a combined TP-DP layout the data-parallel all-reduce volume per GPU also falls with $t$, because each GPU holds $1/t$ of the parameters, so the minimum global batch for an overlapped step falls as $t$ rises.
 
-The split stops where its ratio stops fitting the link. [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout) takes a threshold of `ε = 0.15` after overlap; on the 300 GB/s NVSwitch row the Qwen3-8B values above place `t = 2` and `t = 4` below the threshold and `t = 8` above it, while on the 15 GB/s link even `t = 2` is exposed. The split therefore stops at the largest degree whose ratio after overlap fits inside the scale-up domain. A job that needs more room for the model pays for it with FSDP over the remaining ranks, pipeline stages or data-parallel replicas, whose collectives run once per block or step rather than twice per layer; splitting tensor parallelism across nodes "because the memory is needed" is the mistake this ratio names, since sharded state could have supplied the memory without putting a per-layer all-reduce on the network. The degree is also capped by the granularity of the layer: attention splits by whole query heads (`H = 32` for Qwen3-8B), a row-parallel matrix by whole features, and the output head by whole vocabulary entries, with padding when a count is not divisible; narrower shards lower the achieved GEMM efficiency `η`, which raises the ratio again. Composed layouts and the cost model that ranks them are the subject of [Composed Parallelism and Topology](#sec_lm_composing_parallelism).
+The split stops where its ratio stops fitting the link. [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout) takes a threshold of $\varepsilon = 0.15$ after overlap; on the 300 GB/s NVSwitch row the Qwen3-8B values above place $t = 2$ and $t = 4$ below the threshold and $t = 8$ above it, while on the 15 GB/s link even $t = 2$ is exposed. The split therefore stops at the largest degree whose ratio after overlap fits inside the scale-up domain. A job that needs more room for the model pays for it with FSDP over the remaining ranks, pipeline stages or data-parallel replicas, whose collectives run once per block or step rather than twice per layer; splitting tensor parallelism across nodes "because the memory is needed" is the mistake this ratio names, since sharded state could have supplied the memory without putting a per-layer all-reduce on the network. The degree is also capped by the granularity of the layer: attention splits by whole query heads ($H = 32$ for Qwen3-8B), a row-parallel matrix by whole features, and the output head by whole vocabulary entries, with padding when a count is not divisible; narrower shards lower the achieved GEMM efficiency $\eta$, which raises the ratio again. Composed layouts and the cost model that ranks them are the subject of [Section 23.7](#sec_lm_composing_parallelism).
 
 ### What the Notebook Measures <a id="notebook-63" name="notebook-63"></a>
 
 The notebook asks two questions: does a two-way tensor-parallel copy of a transformer block match one process in its output and in every gradient, and do the step times at TP degrees 2, 4 and 8 of Qwen3-8B follow the ratio?
 
-The oracle is `d2l.TPBlock.from_reference(block, group, sequence_parallel=False)`, built from the operators above on two- and four-rank gloo groups in float64 on CPU. Against the single-process `d2l.TransformerBlock` with hidden size 64, four heads, two key-value heads and sequence length 32, outputs and every parameter gradient agree within `1e-9` relative at every degree; `d2l.reduce_from_tp` gathers the shards for the comparison, and the four-rank case has more ranks than key-value heads, so it exercises the replicated-KV path and asserts the replicated gradient after its replica-group reduction. `torch.autograd.gradcheck` passes on `f` and `g`; the counter-example cell replaces `f`'s backward by the identity, prints the residual against the off-rank sum, and asserts that it equals the hand-computed `Σ_{j ≠ i} dX_j`; and `CommCounter` bytes equal the formula exactly at every degree.
+The oracle is `d2l.TPBlock.from_reference(block, group, sequence_parallel=False)`, built from the operators above on two- and four-rank gloo groups in float64 on CPU. Against the single-process `d2l.TransformerBlock` with hidden size 64, four heads, two key-value heads and sequence length 32, outputs and every parameter gradient agree within $10^{-9}$ relative at every degree; `d2l.reduce_from_tp` gathers the shards for the comparison, and the four-rank case has more ranks than key-value heads, so it exercises the replicated-KV path and asserts the replicated gradient after its replica-group reduction. `torch.autograd.gradcheck` passes on $f$ and $g$; the counter-example cell replaces $f$'s backward by the identity, prints the residual against the off-rank sum, and asserts that it equals the hand-computed $\sum\_{j \ne i} dX\_j$; and `CommCounter` bytes equal the formula exactly at every degree.
 
-The same block with `sequence_parallel=True` runs the reduce-scatter and all-gather form with the norms and dropout on token shards. Its outputs and gradients match the non-sequence-parallel block and the reference to the same tolerance; its `saved_bytes` per layer are itemized against the activation table, matching `(10 + 24/t) b s d` against `34 b s d` up to the gate activations that the GPT-3 count omits; and a cell with the same seed on every rank shows the dropout masks repeating across token shards where the rank-offset generator does not.
+The same block with `sequence_parallel=True` runs the reduce-scatter and all-gather form with the norms and dropout on token shards. Its outputs and gradients match the non-sequence-parallel block and the reference to the same tolerance; its `saved_bytes` per layer are itemized against the activation table, matching $(10 + 24/t) b s d$ against $34 b s d$ up to the gate activations that the GPT-3 count omits; and a cell with the same seed on every rank shows the dropout masks repeating across token shards where the rank-offset generator does not.
 
-The T3 runs measure step time and exposed fraction at TP degrees 1, 2, 4 and 8 of Qwen3-8B on the eight-GPU node, with FSDP over the remaining ranks (`k = 8/t` shards of the state) and a chunked loss, at two token counts per GPU so that the independence of `b` and `s` is tested as a claim rather than assumed. The profiler's `d2l.comm_events` sums the collective bytes per layer and matches `8(t-1)/t b s d e` within 1 percent; step time and exposed fraction are plotted against the ratio, and the DTensor run that applies `parallelize_module` with `ColwiseParallel`, `RowwiseParallel` and `SequenceParallel` styles, and `loss_parallel` for the head, is the library cross-check of the same block. The T3 BF16 tolerance is set from its first run; the float64 tolerance of the oracle is fixed at `1e-9`. The reduced T1 configuration runs the two- and four-way float64 gloo cases described above and skips the timing cells; where NCCL or eight GPUs are absent the T3 cells replay committed bundles and say so in their output.
+The T3 runs measure step time and exposed fraction at TP degrees 1, 2, 4 and 8 of Qwen3-8B on the eight-GPU node, with FSDP over the remaining ranks ($k = 8/t$ shards of the state) and a chunked loss, at two token counts per GPU so that the independence of $b$ and $s$ is tested as a claim rather than assumed. The profiler's `d2l.comm_events` sums the collective bytes per layer and matches $8(t-1)/t\\, b s d e$ within 1 percent; step time and exposed fraction are plotted against the ratio, and the DTensor run that applies `parallelize_module` with `ColwiseParallel`, `RowwiseParallel` and `SequenceParallel` styles, and `loss_parallel` for the head, is the library cross-check of the same block. The T3 BF16 tolerance is set from its first run; the float64 tolerance of the oracle is fixed at $10^{-9}$. The reduced T1 configuration runs the two- and four-way float64 gloo cases described above and skips the timing cells; where NCCL or eight GPUs are absent the T3 cells replay committed bundles and say so in their output.
 
 <!-- Figure slot: fig_lm_par_tp_scaling: plot of step time and exposed communication fraction against tensor-parallel degree t = 1, 2, 4, 8 for Qwen3-8B, the predicted curve from the ratio against the measured points at the two token counts. -->
 
-The claims that survive the noise are three: the from-scratch block matches the reference to the stated tolerance at every degree; the measured bytes per layer equal the formula; and the exposed fraction at the two token counts agrees within the repeat spread, as the independence of `b` and `s` predicts, while exposed communication grows with the degree. Everything else the notebook prints is a diagnostic: the per-degree ratios, the DTensor comparison and the sequence-parallel activation table, shown so that a mismatch can be attributed to the formula, the link or the library.
+The claims that survive the noise are three: the from-scratch block matches the reference to the stated tolerance at every degree; the measured bytes per layer equal the formula; and the exposed fraction at the two token counts agrees within the repeat spread, as the independence of $b$ and $s$ predicts, while exposed communication grows with the degree. Everything else the notebook prints is a diagnostic: the per-degree ratios, the DTensor comparison and the sequence-parallel activation table, shown so that a mismatch can be attributed to the formula, the link or the library.
 
 ### Summary <a id="summary-3" name="summary-3"></a>
 
-- Tensor parallelism splits each weight matrix across `t` ranks: a column-parallel linear shards the output features (replicated input, sharded output, no forward collective) and a row-parallel linear shards the input features (partial outputs summed by one all-reduce). A column-parallel bias is sharded with its output features; a row-parallel bias is added once after the reduction.
-- A column-parallel layer followed by a row-parallel one, `Z = φ(X A) B`, is exact with the conjugate operators `f` (identity forward, all-reduce backward) and `g` (all-reduce forward, identity backward). Per transformer layer there are four all-reduces of `b s d` elements, forward and backward for attention and for the MLP. Deleting `f`'s backward leaves rank `i`'s input gradient wrong by exactly the off-rank terms.
-- Attention splits query heads; key-value heads are split when `t` divides `H_kv` and replicated otherwise, with gradients summed over the replica group. A replicated parameter needs an all-reduce iff each rank's loss depends on it through a different part of the computation; when each rank computes the same complete gradient, an extra all-reduce multiplies it by `t`.
-- Sequence parallelism replaces each all-reduce by a reduce-scatter and an all-gather over the sequence dimension, token-shards norms, residual adds and dropout, and leaves the bytes unchanged. Saved activations fall from `34 b s d` to `(10 + 24/t) b s d` bytes per layer, which for Qwen3-8B's width is 139 KB to 53 KB per token per layer at `t = 8`.
+- Tensor parallelism splits each weight matrix across $t$ ranks: a column-parallel linear shards the output features (replicated input, sharded output, no forward collective) and a row-parallel linear shards the input features (partial outputs summed by one all-reduce). A column-parallel bias is sharded with its output features; a row-parallel bias is added once after the reduction.
+- A column-parallel layer followed by a row-parallel one, $Z = \phi(X A) B$, is exact with the conjugate operators $f$ (identity forward, all-reduce backward) and $g$ (all-reduce forward, identity backward). Per transformer layer there are four all-reduces of $b s d$ elements, forward and backward for attention and for the MLP. Deleting $f$'s backward leaves rank $i$'s input gradient wrong by exactly the off-rank terms.
+- Attention splits query heads; key-value heads are split when $t$ divides $H\_{kv}$ and replicated otherwise, with gradients summed over the replica group. A replicated parameter needs an all-reduce iff each rank's loss depends on it through a different part of the computation; when each rank computes the same complete gradient, an extra all-reduce multiplies it by $t$.
+- Sequence parallelism replaces each all-reduce by a reduce-scatter and an all-gather over the sequence dimension, token-shards norms, residual adds and dropout, and leaves the bytes unchanged. Saved activations fall from $34 b s d$ to $(10 + 24/t) b s d$ bytes per layer, which for Qwen3-8B's width is 139 KB to 53 KB per token per layer at $t = 8$.
 - PyTorch's DTensor form is `parallelize_module` with `ColwiseParallel`, `RowwiseParallel`, `SequenceParallel` and `loss_parallel`; the from-scratch `d2l.TPBlock` is the oracle.
-- `ρ_TP = (4/3)(t-1) d e η F / (P_L β)` is independent of `b` and `s`, so no token count hides tensor parallelism. It rises with degree and GPU rate, and falls with link bandwidth and layer width; Qwen3-8B at `t = 8` and 200 TFLOP/s gives 0.26 on a 300 GB/s NVSwitch link and 20 times that across a link twenty times slower.
+- $\rho\_{\text{TP}} = (4/3)(t-1) d e \eta F / (P\_L \beta)$ is independent of $b$ and $s$, so no token count hides tensor parallelism. It rises with degree and GPU rate, and falls with link bandwidth and layer width; Qwen3-8B at $t = 8$ and 200 TFLOP/s gives 0.26 on a 300 GB/s NVSwitch link and 20 times that across a link twenty times slower.
 - Tensor parallelism stays inside the scale-up domain. Besides memory it shrinks the logits through a vocabulary-parallel head and `loss_parallel`, cuts per-rank weight reads, and lowers the global batch needed for an overlapped step; the split stops at the largest degree allowed by the ratio, the head, feature and vocabulary granularities, and GEMM efficiency.
 
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
-1. **(derive) Bytes with and without sequence parallelism and recomputation.** Derive `B_TP` per layer for the four all-reduces, and show that replacing each by a reduce-scatter and an all-gather with sequence parallelism leaves the bytes unchanged. Then add full activation recomputation (store only a layer's input and recompute the layer in the backward pass): compute the extra FLOPs and the saved activation bytes per layer for Qwen3-8B at `t = 8`, and state how the ratio changes.
-1. **(derive) Minimum global batch for an overlapped step.** A job of 512 GPUs uses tensor parallelism of degree `t = 1, 2, 4, 8` and data parallelism over the remaining `k = 512/t` ranks for Qwen3-8B on NVSwitch. Using the data-parallel ratio of [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout), an overlap fraction of 0.9 and its threshold, derive the minimum global batch in tokens per step at which the gradient all-reduce hides inside the step, and explain why it falls as `t` grows.
+1. **(derive) Bytes with and without sequence parallelism and recomputation.** Derive $B\_{\text{TP}}$ per layer for the four all-reduces, and show that replacing each by a reduce-scatter and an all-gather with sequence parallelism leaves the bytes unchanged. Then add full activation recomputation (store only a layer's input and recompute the layer in the backward pass): compute the extra FLOPs and the saved activation bytes per layer for Qwen3-8B at $t = 8$, and state how the ratio changes.
+1. **(derive) Minimum global batch for an overlapped step.** A job of 512 GPUs uses tensor parallelism of degree $t = 1, 2, 4, 8$ and data parallelism over the remaining $k = 512/t$ ranks for Qwen3-8B on NVSwitch. Using the data-parallel ratio of [Placement of the Parallel Axes](24_chapter_lm-05-hardware.md#subsec_lm_hw_layout), an overlap fraction of 0.9 and its threshold, derive the minimum global batch in tokens per step at which the gradient all-reduce hides inside the step, and explain why it falls as $t$ grows.
 1. **(measure) Where the exposed fraction crosses 15 percent.** On the from-scratch block or the T3 bundles, sweep the TP degree and measure the exposed communication fraction. Find the degree at which it crosses 15 percent, compare with the ratio prediction on the NVSwitch and PCIe-pair rows of the node, and state which degree you would choose for Qwen3-8B on each row.
-1. **(measure) Activation bytes of TP and TP-plus-SP blocks.** Measure `saved_bytes` per layer of the TP block without and with sequence parallelism at `t = 2, 4, 8`, compare each with `34 b s d` and `(10 + 24/t) b s d`, and identify the tensors that the itemized count misses for Qwen3's gated MLP.
-1. **(check) Replicated norm weight gradient.** On a TP block without sequence parallelism, add an all-reduce to the gradient of `norm1.weight` and show that the result is `t` times the reference and that an optimizer step diverges from it. Then enable sequence parallelism, remove the all-reduce, and show that the norm weights differ across ranks after a step.
-1. **(code) Replicated key-value heads.** Configure four query heads, two key-value heads and `t = 4`, so every key-value head is replicated on a replica group of two ranks. Implement the replica-group all-reduce for `W_K`, `W_V` and their QK-norm weights, verify outputs and gradients against the single-process block, and compare the communication bytes with `t = 2` where the two key-value heads split.
-1. **(code) A vocabulary-parallel head and padding.** Choose a vocabulary of 151,936 and a degree `t = 24`. Derive the padded vocabulary size and the fraction wasted, implement the column-parallel output head with `loss_parallel`, and show that masking the padded logits leaves the loss and every gradient equal to the single-process head. Compare the logit bytes per rank with the unchunked head at 8,192 tokens.
-1. **(open) Context parallelism on the same block.** Combine tensor parallelism with the context parallelism of [Section 6.5](#sec_lm_context_parallel) on one block: sequence parallelism shards tokens between sublayers while context parallelism shards the attention sequence. Describe how the attention scores, the ring exchange and the token all-gathers interact, and compare the memory and bytes per layer of the combined block against tensor parallelism alone at a 32k-token sequence. (The attention half is supplied by [Section 6.5](#sec_lm_context_parallel).)
+1. **(measure) Activation bytes of TP and TP-plus-SP blocks.** Measure `saved_bytes` per layer of the TP block without and with sequence parallelism at $t = 2, 4, 8$, compare each with $34 b s d$ and $(10 + 24/t) b s d$, and identify the tensors that the itemized count misses for Qwen3's gated MLP.
+1. **(check) Replicated norm weight gradient.** On a TP block without sequence parallelism, add an all-reduce to the gradient of `norm1.weight` and show that the result is $t$ times the reference and that an optimizer step diverges from it. Then enable sequence parallelism, remove the all-reduce, and show that the norm weights differ across ranks after a step.
+1. **(code) Replicated key-value heads.** Configure four query heads, two key-value heads and $t = 4$, so every key-value head is replicated on a replica group of two ranks. Implement the replica-group all-reduce for $W\_K$, $W\_V$ and their QK-norm weights, verify outputs and gradients against the single-process block, and compare the communication bytes with $t = 2$ where the two key-value heads split.
+1. **(code) A vocabulary-parallel head and padding.** Choose a vocabulary of 151,936 and a degree $t = 24$. Derive the padded vocabulary size and the fraction wasted, implement the column-parallel output head with `loss_parallel`, and show that masking the padded logits leaves the loss and every gradient equal to the single-process head. Compare the logit bytes per rank with the unchunked head at 8,192 tokens.
+1. **(open) Context parallelism on the same block.** Combine tensor parallelism with the context parallelism of [Section 23.5](#sec_lm_context_parallel) on one block: sequence parallelism shards tokens between sublayers while context parallelism shards the attention sequence. Describe how the attention scores, the ring exchange and the token all-gathers interact, and compare the memory and bytes per layer of the combined block against tensor parallelism alone at a 32k-token sequence. (The attention half is supplied by [Section 23.5](#sec_lm_context_parallel).)
 
 ## Pipeline Parallelism <a id="sec_lm_pipeline_parallel" name="sec_lm_pipeline_parallel"></a>
 
 [Section 13.6](19_chapter_computational-performance.md#sec_multi_gpu_concise) cut a
 small model in two, left one half on each of two GPUs, and counted the bytes that
 crossed the cut: one microbatch's activations going forward and its gradient coming
-back. [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel) cut in the other
+back. [Section 23.3](#sec_lm_tensor_parallel) cut in the other
 direction, splitting every weight matrix so that each rank still runs every layer.
 Pipeline parallelism keeps the layers whole, as the exercise did, and orders them
 into $p$ stages, one stage per device. No weight is shared and no collective runs
@@ -714,7 +714,7 @@ hand-off and kernel launches. The hand-off also carries the link's fixed latency
 $\alpha$ ([Section 22.5](24_chapter_lm-05-hardware.md#sec_lm_server_paths)); when $F$
 is not much larger than $\alpha$, the latency and not $F$ sets the pace, and the
 simulator takes a fixed-latency term $\alpha$ per message. A pipeline combined with the sharded
-state of [Sharded Data Parallelism at Scale](#sec_lm_fsdp) pays one more
+state of [Section 23.2](#sec_lm_fsdp) pays one more
 per-microbatch cost: each microbatch's forward re-gathers the stage's weights.
 
 ### GPipe and 1F1B <a id="pp-schedules" name="pp-schedules"></a>
@@ -837,12 +837,12 @@ It can move a block from the head stage to an interior one, and, like Llama 3's
 flexible grouping, it does not need the layer count divisible by $p$. The notebook
 compares the resulting partition against the naive 9/9/9/9 split for the head
 stage. Pipeline parallelism sits beside tensor parallelism as the other axis that
-cuts a model: the ratio $\rho\_{\text{TP}}$ of [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel)
+cuts a model: the ratio $\rho\_{\text{TP}}$ of [Section 23.3](#sec_lm_tensor_parallel)
 is fixed by width, degree and link and does not depend on tokens, whereas the
 bubble here depends on the microbatch count and disappears only as $m$ grows. A
 stage boundary carries activations, not weights, so pipeline parallelism is the
 cheaper axis to take across a slow link; composing the axes and placing them on a
-topology is the subject of [Composed Parallelism and Topology](#sec_lm_composing_parallelism).
+topology is the subject of [Section 23.7](#sec_lm_composing_parallelism).
 
 ### A Schedule Simulator and an Executor <a id="pp-simulator" name="pp-simulator"></a>
 
@@ -885,7 +885,7 @@ weights = weights / weights.sum()
 On four gloo ranks in float64, `PipelineRunner` with GPipe and with 1F1B matches a
 single-process full-batch reference in loss and in every parameter gradient within
 $10^{-9}$, including an unequal last microbatch; `CommCounter` from
-[Tensor and Sequence Parallelism](#sec_lm_tensor_parallel) counts $2 m b s d e$
+[Section 23.3](#sec_lm_tensor_parallel) counts $2 m b s d e$
 bytes per interior stage per step, one activation and one gradient of $b s d e$
 bytes for each microbatch. Because `d2l.GPT` ties its embedding and head, the
 oracle builds an untied four-layer stack from `d2l.TransformerBlock` and its
@@ -992,8 +992,8 @@ calibration or the library.
 
 ## Context Parallelism <a id="sec_lm_context_parallel" name="sec_lm_context_parallel"></a>
 
-[Pipeline Parallelism](#sec_lm_pipeline_parallel) cut the model into stages and
-[Tensor and Sequence Parallelism](#sec_lm_tensor_parallel) cut its matrices;
+[Section 23.4](#sec_lm_pipeline_parallel) cut the model into stages and
+[Section 23.3](#sec_lm_tensor_parallel) cut its matrices;
 neither shortens a single sequence. At long context the activation of one
 sequence outgrows a card: for Qwen3-8B at $n = 65{,}536$ tokens, one attention
 layer's keys and values take $2 H\_{kv} d\_h e = 2 \cdot 8 \cdot 128 \cdot 2 = 4{,}096$ bytes
@@ -1034,8 +1034,7 @@ merge is exact: it is the softmax over the union rewritten around the two
 normalizers. It is associative and commutative, since $L$ is the log-sum-exp of
 the union and $O$ is the weighted mean of the values, so blocks may be merged in
 any order; the empty set is the identity, with $L = -\infty$ and $O = 0$. The
-book's running statistics $(m, s, o)$ of [The Cost of
-Attention](16_chapter_attention-02-positional-information.md#sec_attention-at-scale)
+book's running statistics $(m, s, o)$ of [Section 10.5](16_chapter_attention-02-positional-information.md#sec_attention-at-scale)
 are the same object in another basis: $L = m + \log s$ and $O = o / s$ for a
 running maximum $m$, $s = \sum\_j \exp(a\_j - m)$ and unnormalized $o$. The merge
 is the two-block form of the online-softmax recurrence, restated here and not
@@ -1148,8 +1147,7 @@ same.
 Three things besides the tokens must follow the shards, and each fails quietly
 if it does not. Position ids must be global: a shard numbered from $0$ gives its
 tokens the rotary angles of the first tokens rather than of their own positions,
-so the query and key rotations disagree ([Positional
-Information](16_chapter_attention-02-positional-information.md#sec_positional-information)).
+so the query and key rotations disagree ([Section 10.4](16_chapter_attention-02-positional-information.md#sec_positional-information)).
 The labels of the next-token objective must be shifted before the sequence is
 split: if each shard shifts its own copy of the labels, the last token of every
 shard has no target and the first token of the next shard is paired with the
@@ -1192,8 +1190,7 @@ replicated), whereas the ring imposes none.
 | ring | $2\frac{c-1}{c} n d\_{kv} e$, in $c - 1$ steps | $2\frac{n}{c} d\_{kv} e$ | none |
 | Ulysses | $\frac{1 + d\_q / d\_{kv}}{c}$ times the ring's | full sequence, $1/c$ of the heads | $c$ divides the heads |
 
-Context parallelism composes with the tensor parallelism of [Tensor and Sequence
-Parallelism](#sec_lm_tensor_parallel). Tensor parallelism splits the heads and
+Context parallelism composes with the tensor parallelism of [Section 23.3](#sec_lm_tensor_parallel). Tensor parallelism splits the heads and
 the features inside each layer; context parallelism splits the sequence outside
 them, and the two can sit on the two axes of one mesh, for instance tensor
 parallelism of degree 2 and context parallelism of degree 4 on eight GPUs. Under
@@ -1202,8 +1199,7 @@ by the context degree; under the ring the two axes do not constrain each other.
 The replicated parameters' reduction over the context group is the one new term
 in the memory and byte ledger, and `d2l.cp_costs` returns it with the
 communication, memory and FLOPs entries each section of this chapter uses. How
-the axes are ranked and placed on a topology is the subject of [Composed
-Parallelism and Topology](#sec_lm_composing_parallelism).
+the axes are ranked and placed on a topology is the subject of [Section 23.7](#sec_lm_composing_parallelism).
 
 ### What the Notebook Measures <a id="cp-notebook" name="cp-notebook"></a>
 
@@ -1311,7 +1307,7 @@ and memory, not memory alone.
    angles and the loss.
 1. **(open) Context and tensor parallelism on one block.** Combine tensor
    parallelism of degree 2 with context parallelism of degree 4 on the
-   transformer block of [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel):
+   transformer block of [Section 23.3](#sec_lm_tensor_parallel):
    derive the bytes and memory per GPU of the ring and Ulysses forms, and check
    the head-divisibility condition for both.
 
@@ -1326,7 +1322,7 @@ needs only the experts it chose. When those experts live on different devices,
 the routes between them become an all-to-all, and the time of a layer is set by
 the busiest rank's traffic rather than by the average.
 
-The reader built the mixture layer of [Mixture of Experts](17_chapter_transformers-02-scaling-laws.md#sec_moe)
+The reader built the mixture layer of [Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe)
 with its capacity-buffer dispatch and saw routing collapse and its remedies.
 Qwen3-30B-A3B is a released mixture with 128 experts, eight of them chosen per
 token, placed over eight GPUs at sixteen per device. Each token's top-eight
@@ -1408,7 +1404,7 @@ raise the ratio and make wider expert parallelism more exposed to the link, whic
 is the pressure behind placing experts on the fast links of a node and behind
 latent-width dispatch in later architectures. The same formula with
 Qwen3-30B-A3B's $f = 768$ and $d = 2{,}048$ sits beside the link ratio of
-[Scale-Up Domains and Scale-Out Networks](24_chapter_lm-05-hardware.md#sec_lm_networks).
+[Section 22.6](24_chapter_lm-05-hardware.md#sec_lm_networks).
 
 ### Capacity Buffers and Dropless Execution <a id="ep-capacity" name="ep-capacity"></a>
 
@@ -1419,7 +1415,7 @@ of copies, the capacity factor times the expected load, and copies beyond it are
 dropped. Nothing is synchronized with the host, so the layer's schedule is fixed
 and shapes never change; but the function silently changes whenever a rank
 receives more than its capacity, and the drop fraction rises with routing skew.
-The capacity-factor exercise of [Mixture of Experts](17_chapter_transformers-02-scaling-laws.md#sec_moe)
+The capacity-factor exercise of [Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe)
 gave the expectation; here the drop is a correctness question, so the notebook
 compares the outputs of a capacity-one arm with the dense layer before it
 reports any throughput.
@@ -1461,10 +1457,10 @@ denominator. The loss of the global batch is the sum over all tokens divided by
 their total count, and each rank's backward pass starts from its share of that
 sum. The float64 oracle runs this wrong-scaling variant on purpose and shows it
 failing by exactly the factor $e$, the same way the counter-example of
-[Tensor and Sequence Parallelism](#sec_lm_tensor_parallel) isolated the missing
+[Section 23.3](#sec_lm_tensor_parallel) isolated the missing
 adjoint all-reduce. In a larger mesh the expert shards are themselves sharded by
 tensor parallelism, so the expert gradient reduces over the expert group and the
-tensor-parallel group in the order their replicas imply; the rule from 6.3 still
+tensor-parallel group in the order their replicas imply; the rule from [Section 23.3](#sec_lm_tensor_parallel) still
 applies: a replicated parameter reduces if and only if each rank's loss depends
 on it through a different part of the computation.
 
@@ -1496,8 +1492,7 @@ than merely deduplicated. Each destination receives one copy per token, and its
 local experts read the copy they need. The exercise asks for the inter-node
 bytes under a node limit of four groups for $E = 64$ over four nodes; the answer
 is a product of the cap and the per-node copy size, and it is why expert
-parallelism wants a switch with full bisection budget ([Scale-Up Domains and
-Scale-Out Networks](24_chapter_lm-05-hardware.md#sec_lm_networks)).
+parallelism wants a switch with full bisection budget ([Section 22.6](24_chapter_lm-05-hardware.md#sec_lm_networks)).
 
 | dispatch variant | host synchronization | dropped tokens | note |
 |---|---|---|---|
@@ -1535,7 +1530,7 @@ matches one GPU within the band; dispatch time tracks the busiest rank linearly;
 and dropless execution pays a visible host synchronization per layer that static
 capacity removes at the price of dropped tokens, which the function-comparison
 cell shows. The no-multi-node check is a prediction backed by the
-node-limited-routing count and by a Monte Carlo, not by a run; 6.7's optional
+node-limited-routing count and by a Monte Carlo, not by a run; the optional run of [Section 23.7](#sec_lm_composing_parallelism)
 expert-parallel run across nodes supplies one measured point.
 
 <!-- Figure slot: fig_lm_par_ep_dispatch: tokens leaving and returning to one rank through the two all-to-alls, the permutation and its inverse. -->
@@ -1612,15 +1607,15 @@ data-parallel degree $k$, with world size $N = k t p c e$. `d2l.ParallelConfig`
 holds the five degrees and the model's shape, and `d2l.make_mesh` lays the world
 out as a row-major array with those name dimensions. Everything in the rest of
 the section reads its parameters from this object: the sharded state and the
-gather threshold of [Sharded Data Parallelism at Scale](#sec_lm_fsdp) depend on
-$k$, the ratio $\rho\_{\text{TP}}$ of [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel)
-on $t$, the bubble of [Pipeline Parallelism](#sec_lm_pipeline_parallel) on $p$,
-the ring threshold of [Context Parallelism](#sec_lm_context_parallel) on $c$, and
-the dispatch volume of [Expert Parallelism](#sec_lm_expert_parallel) on $e$.
+gather threshold of [Section 23.2](#sec_lm_fsdp) depend on
+$k$, the ratio $\rho\_{\text{TP}}$ of [Section 23.3](#sec_lm_tensor_parallel)
+on $t$, the bubble of [Section 23.4](#sec_lm_pipeline_parallel) on $p$,
+the ring threshold of [Section 23.5](#sec_lm_context_parallel) on $c$, and
+the dispatch volume of [Section 23.6](#sec_lm_expert_parallel) on $e$.
 
 The mesh is also a statement about links. An axis's traffic runs over the links
 its groups span: the tensor-parallel all-reduces stay inside the NVLink domain
-of [Scale-Up Domains and Scale-Out Networks](24_chapter_lm-05-hardware.md#sec_lm_networks),
+of [Section 22.6](24_chapter_lm-05-hardware.md#sec_lm_networks),
 data-parallel rings cross the network, pipeline transfers are small and latency-
 bound, context-parallel rings want bandwidth, and expert all-to-alls need a
 switch with full bisection. The placement problem is to assign axes to links.
@@ -1665,9 +1660,9 @@ tensor-parallel degree must divide the head and feature counts and a Ulysses
 context degree must divide the heads; the expert count must be divisible by the
 expert-parallel degree; and the sequence length must divide by the
 context-parallel degree. Memory per GPU is the maximum over the axes: the
-sharded state and gather transients of 6.2, the shards and logits of 6.3, the
-stage activations of 6.4, the KV block of 6.5 and the experts and dispatch
-buffers of 6.6 must all fit at once.
+sharded state and gather transients of [Section 23.2](#sec_lm_fsdp), the shards and logits of [Section 23.3](#sec_lm_tensor_parallel), the
+stage activations of [Section 23.4](#sec_lm_pipeline_parallel), the KV block of [Section 23.5](#sec_lm_context_parallel) and the experts and dispatch
+buffers of [Section 23.6](#sec_lm_expert_parallel) must all fit at once.
 
 The batch is the other constraint. The global batch is the device batch times
 the number of data-parallel ranks times the accumulation steps
@@ -1677,11 +1672,11 @@ reference run of this section fixes a global batch of $512 \times 4{,}096 = 2{,}
 fixed across layouts so that the comparison is like for like. That is a
 convention of the experiment, not a claim about any model's critical batch: the
 critical batch of
-[Batch Size](15_chapter_optimization-03-batch-size.md#sec_batch_size) caps the
+[Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size) caps the
 useful global batch, and the largest useful GPU count at a fixed batch follows
 from it. Weak scaling grows the batch with the GPU count and keeps tokens per
 GPU constant; strong scaling keeps the total batch fixed and shrinks each
-device's share until the data-parallel gather threshold of 6.2 no longer hides
+device's share until the data-parallel gather threshold of [Section 23.2](#sec_lm_fsdp) no longer hides
 the communication. The cost model reports both regimes rather than assuming
 that more GPUs always help.
 
@@ -1692,7 +1687,7 @@ Let $\Phi$ be the nominal FLOPs of one step (six per parameter per token of the
 global batch), $\rho\_r$ the factor by which recomputation inflates them
 ($\rho\_r = 4/3$ under full activation recomputation: one extra forward for
 each forward-backward pair), $\eta$ the mean GEMM efficiency measured for the
-shapes in use, $b$ the pipeline bubble fraction from the simulator of 6.4, $N$
+shapes in use, $b$ the pipeline bubble fraction from the simulator of [Section 23.4](#sec_lm_pipeline_parallel), $N$
 the GPU count and $F$ the peak FLOP/s of a GPU. The compute time is
 $\rho\_r \Phi / (N F \eta (1 - b))$; adding the total exposed communication
 $T\_{\text{exp}}$, one term per axis from the alpha-beta fits and the
@@ -1716,7 +1711,7 @@ attention's FLOPs are counted, whether recomputation is included in $\Phi$ and
 whether the embedding and output head are in the parameter count change the
 reported figure without changing the run. TorchTitan's convention differs from
 the book's, so the notebook prints both beside each other in the artifact
-`lm-mfu-table`, which 5.8 consumes, and never compares two runs across
+`lm-mfu-table`, which [Section 22.8](24_chapter_lm-05-hardware.md#sec_lm_energy_cost) consumes, and never compares two runs across
 conventions. Two mistakes are worth naming: tuning the cost model's parameters
 on the layouts it is then judged on, which is why the calibration is done on one
 node and pre-registered before the two-node runs exist; and believing that the
@@ -1725,7 +1720,7 @@ moves the gather threshold and the critical batch.
 
 ### Tools and a Recipe <a id="par-tools" name="par-tools"></a>
 
-The library landscape is surveyed in [Distributed Model Training](37_chapter_appendix-tools-for-deep-learning.md#sec_training_systems)
+The library landscape is surveyed in [Section 39.6](37_chapter_appendix-tools-for-deep-learning.md#sec_training_systems)
 and its table `tab_training_tools`; the relevant fact here is that a library
 configuration is exactly this mesh written as a recipe. TorchTitan's recipe file
 names the parallel degrees, the model shape, the batch, the wrapping policy and
@@ -1744,7 +1739,7 @@ The notebook asks two questions: does the cost model's ranking of Qwen3-8B's
 layouts on two nodes agree with measurement, and does the measured MFU decompose
 into the predicted factors? It calibrates on one node first and pre-registers
 the calibration before the two-node runs exist: the GEMM-efficiency table per
-shape (`lm-matmul-eff`), the overlap parameter from the sweep of 6.2 and the
+shape (`lm-matmul-eff`), the overlap parameter from the sweep of [Section 23.2](#sec_lm_fsdp) and the
 stage times from `lm-pp-calibration`. No parameter is tuned on the layouts it
 judges.
 
@@ -1770,7 +1765,7 @@ The claims that survive the noise are four: the measured order of the top three
 layouts is the predicted order; the predicted-slow layout is slower by at least
 the predicted factor; step times fall within 15% of prediction; and the
 cross-node tensor-parallel layout is slower by the factor the link ratio of
-[Scale-Up Domains and Scale-Out Networks](24_chapter_lm-05-hardware.md#sec_lm_networks)
+[Section 22.6](24_chapter_lm-05-hardware.md#sec_lm_networks)
 predicts. The residuals are published; a model that fits the cluster it was
 measured on and nothing else is reported as overfit rather than as a result.
 
@@ -1808,7 +1803,7 @@ measured on and nothing else is reported as overfit rather than as a result.
 
 1. **(derive) Memory of a composed layout.** Derive the memory per GPU for the
    layout data parallel 2, tensor parallel 4, pipeline parallel 2 of Qwen3-8B,
-   term by term from the formulas of 6.2, 6.3 and 6.4.
+   term by term from the formulas of [Section 23.2](#sec_lm_fsdp), [Section 23.3](#sec_lm_tensor_parallel) and [Section 23.4](#sec_lm_pipeline_parallel).
 1. **(derive) Largest useful GPU count.** At a fixed global batch of two
    million tokens, derive the largest GPU count that keeps the FSDP gather
    overlapped for three choices of $(t, p, c)$, using the threshold of 6.2.
@@ -1828,7 +1823,7 @@ measured on and nothing else is reported as overfit rather than as a result.
 
 ## Profiling and Performance Debugging of Distributed Runs <a id="sec_lm_distributed_profiling" name="sec_lm_distributed_profiling"></a>
 
-[Composed Parallelism and Topology](#sec_lm_composing_parallelism) left a
+[Section 23.7](#sec_lm_composing_parallelism) left a
 residual: the cost model predicts the order of the layouts and most of their
 step times, and a layout still runs a few MFU points below its prediction. The
 reader has read one GPU's profile in the optimization chapter and climbed its
@@ -1854,8 +1849,7 @@ events roughly double the trace size, and the test here asks about time.
 
 Two conventions make a multi-rank trace readable. The first is clock alignment.
 Each rank stamps its events with its own device and host clocks, and two ranks
-disagree by milliseconds at least; the synchronization events of [Multi-Node Jobs
-and Hang Diagnosis](#sec_lm_multinode_jobs) give the offsets, and
+disagree by milliseconds at least; the synchronization events of [Section 23.1](#sec_lm_multinode_jobs) give the offsets, and
 `d2l.trace_breakdown` shifts each rank's timestamps into the reference rank's
 frame before drawing a chart or taking a maximum. Across nodes, even aligned
 sub-millisecond Gantt charts may be too coarse, and the notebook says so. The
@@ -1918,7 +1912,7 @@ window with a median and a median absolute deviation and flags a rank whose
 z-score exceeds $k$ for `consecutive` steps. The false-positive probability for
 one rank in one step, when the noise is normal, is $1 - \Phi(k)$, and for a run
 of $c$ consecutive flags it is $(1 - \Phi(k))^c$; at $k = 5$ and $c = 5$ it is
-negligible, so a flag is worth reading. 6.10 imports the detector and treats a
+negligible, so a flag is worth reading. [Section 23.10](#sec_lm_long_runs) imports the detector and treats a
 persistent straggler as a reliability problem; a temporary straggler is a
 performance question.
 
@@ -1945,8 +1939,8 @@ opened, not after.
 
 The notebook asks whether the trace breakdown can find four injected
 performance bugs in an eight-GPU FSDP step, attribute to each the time it costs,
-and whether removing them recovers the baseline within noise. It uses 6.2's
-FSDP recipe on the twelve-layer Qwen3-8B-width shape of 6.9, with synthetic
+and whether removing them recovers the baseline within noise. It uses the FSDP recipe of [Section 23.2](#sec_lm_fsdp)
+on the twelve-layer Qwen3-8B-width shape of [Section 23.9](#sec_lm_checkpoints), with synthetic
 tokens, and profiles five steps on all eight ranks after warm-up; the downsampled
 three-step traces are committed as `lm-par-traces`. The baseline cell prints the
 breakdown per rank, compute and exposed communication with idle by class, the
@@ -1969,7 +1963,7 @@ whole-process profiler and not run, since it may be absent from the host.
 The claims that survive the noise are three: each bug's lost time lands in its
 predicted category within 20%; the detector flags rank 3 and no other rank; and
 the one-group wrap raises the exposed fraction by the amount the threshold of
-6.2 predicts. A fifth injection, an unfused optimizer, is an exercise.
+[Section 23.2](#sec_lm_fsdp) predicts. A fifth injection, an unfused optimizer, is an exercise.
 
 <!-- Figure slot: fig_lm_par_multirank_trace: eight ranks, compute and communication streams, a collective waiting for the last rank. -->
 <!-- Figure slot: fig_lm_par_bug_signatures: the four signatures side by side on one rank's timeline. -->
@@ -1979,7 +1973,7 @@ the one-group wrap raises the exposed fraction by the amount the threshold of
 
 - A distributed step is read from all ranks' traces together: per rank a compute
   stream, a communication stream, copy engines, the CUDA API and the host
-  thread, aligned by the synchronization events of 6.1 and profiled on a few
+  thread, aligned by the synchronization events of [Section 23.1](#sec_lm_multinode_jobs) and profiled on a few
   ranks for a few steps.
 - The breakdown splits each rank's step into compute, exposed communication and
   idle, and the idle into host wait (empty launch queue with a host-side
@@ -2026,10 +2020,9 @@ the one-group wrap raises the exposed fraction by the amount the threshold of
 
 ## Checkpoints at Scale <a id="sec_lm_checkpoints" name="sec_lm_checkpoints"></a>
 
-
 A checkpoint is a sharded copy of the training state, small enough in bytes to
 move and large enough that writing it can stall a step. The reader saved a
-state dict in [Saving, Loading, and Pretrained Weights](10_chapter_builders-guide.md#sec_read_write)
+state dict in [Section 5.6](10_chapter_builders-guide.md#sec_read_write)
 and learned there the atomic rename and the resume-parity check of
 [Fault Tolerance in Long Runs](37_chapter_appendix-tools-for-deep-learning.md#subsec_training_long_run).
 For Qwen3-8B the saved state is about $98$ GB, twelve bytes per parameter for
@@ -2117,7 +2110,7 @@ $\delta = 10$ s gives $\tau^\ast \approx 759$ s and about 2.6% waste. The
 optimum is flat, so halving $\delta$ helps the waste only by
 $1/\sqrt{2}$, and an interval chosen by habit ("every 1,000 steps") is a
 choice from neither $\delta$ nor $M$. Here the failure rate is a parameter;
-6.10 measures the rate $1/M$ on cluster traces and turns it into the expected
+[Section 23.10](#sec_lm_long_runs) measures the rate $1/M$ on cluster traces and turns it into the expected
 time to first failure for a given GPU count.
 
 ### Resharding and Validation <a id="ckpt-reshard" name="ckpt-reshard"></a>
@@ -2149,7 +2142,7 @@ the learning rate after the resume is the wrong schedule.
 The notebook asks how much training time a checkpoint costs synchronously and
 asynchronously, and whether a run killed on eight GPUs resumes on four with the
 same losses and the same samples. The model is the twelve-layer Qwen3-8B-width
-shape under 6.2's FSDP recipe; its training state is about 42.7 GB, 5.3 GB per
+shape under the FSDP recipe of [Section 23.2](#sec_lm_fsdp); its training state is about 42.7 GB, 5.3 GB per
 GPU at $k = 8$ and 10.7 GB at $k = 4$, so the four-rank resume fits a 40 GB
 card. Tokens are synthetic, drawn through `d2l.CursorSampler` or 4.1's stream.
 
@@ -2160,8 +2153,8 @@ persisting against the formulas with the tier bandwidths of the hardware
 chapter; the records are committed as `ckpt_records.jsonl` in `lm-par-ckpt`. The
 T0 part checks `d2l.young_daly` and `d2l.expected_waste` against the exact root
 and a 10,000-run Monte Carlo (`d2l.simulate_run`) within 1%, and builds the
-worked table over 64 to 131,072 GPUs with a stated $M$ per size from 6.10's
-rates and the two measured deltas. The kill test and the guard run as described
+worked table over 64 to 131,072 GPUs with a stated $M$ per size from the rates of [Section 23.10](#sec_lm_long_runs)
+and the two measured deltas. The kill test and the guard run as described
 above; an incomplete checkpoint, with one shard truncated and no commit marker,
 must be rejected by `d2l.validate_checkpoint`. The reduced T1 configuration
 runs two gloo ranks with the reference model's 2.2 GB state, kills one, restarts
@@ -2232,8 +2225,7 @@ stall measurement is kept, and killing a rank on SLURM can leave zombies that
 
 ## Failures, Elasticity and Goodput <a id="sec_lm_long_runs" name="sec_lm_long_runs"></a>
 
-
-[Checkpoints at Scale](#sec_lm_checkpoints) left the time between failures as a
+[Section 23.9](#sec_lm_checkpoints) left the time between failures as a
 parameter $M$. On a real cluster that parameter is small. A published 54-day
 run on 16,384 GPUs logged 419 unexpected interruptions, about one every three
 hours, most of them GPU-related, and every one of them stopped all 16,384 GPUs
@@ -2270,7 +2262,7 @@ first failure is
 $$\mathbb{E}[t\_{\text{failure}}] = \frac{1}{N r\_{\text{node}}}.$$
 
 At 16,384 GPUs the rate is $7.76$ failures per day and the expected interval is
-3.09 hours, which is the $M$ that 6.9 used. Doubling the node count halves the
+3.09 hours, which is the $M$ that [Section 23.9](#sec_lm_checkpoints) used. Doubling the node count halves the
 interval; a job that spans the whole cluster meets a failure long before it
 finishes. The causes are not all alike: GPU and HBM failures dominate, then
 NICs, hosts and software, with silent data corruption rare but the hardest to
@@ -2279,10 +2271,10 @@ see.
 ### Detection <a id="fail-detection" name="fail-detection"></a>
 
 Detection sets how much work is lost before recovery starts. A collective
-timeout or abort ([Multi-Node Jobs and Hang Diagnosis](#sec_lm_multinode_jobs))
+timeout or abort ([Section 23.1](#sec_lm_multinode_jobs))
 catches a rank that has died or hung at the next collective; health checks
 before launch keep a known-bad node out of the job; the straggler detector of
-6.8 catches a rank that is slow rather than dead and can be treated as a
+[Section 23.8](#sec_lm_distributed_profiling) catches a rank that is slow rather than dead and can be treated as a
 failure once its excess exceeds the checkpoint interval. Silent corruption
 needs its own instrument. Each replica computes a checksum over its stored
 state at each checkpoint, and `d2l.replica_checksum` compares the checksums at
@@ -2302,12 +2294,12 @@ $\tau$ seconds, the fraction of time that trains is
 
 $$1 - \frac{\delta}{\tau} - \frac{\tau/2 + R}{M}.$$
 
-At $M = 3.09$ hours, $\delta = 60$ s and $R = 10$ minutes, the optimum of 6.9
+At $M = 3.09$ hours, $\delta = 60$ s and $R = 10$ minutes, the optimum of [Section 23.9](#sec_lm_checkpoints)
 gives $\tau^\ast = 1{,}155$ s, a waste of 10.4% from checkpoints and rework plus
 5.4% from restarts, so about 84% of the wall time trains. Hot spares and
 automatic rescheduling shorten $R$ by having a replacement ready, and an
 elastic world size lets the job continue on fewer GPUs while a replacement is
-found: `torchrun` with a node range and 6.9's global `CursorSampler` restart a
+found: `torchrun` with a node range and the global `CursorSampler` of [Section 23.9](#sec_lm_checkpoints) restart a
 healthy subset on the same sample stream. Pipeline-template reconfiguration and
 training on preemptible instances are the same idea for the pipeline and the
 queue.
@@ -2327,15 +2319,15 @@ group's share of throughput while it heals.
 Goodput turns these pieces into one number: productive step time divided by wall
 time. A cluster-hour ledger has five lines: the checkpoint stalls $\delta/\tau$,
 the rework and restart time after failures, the jitter tax and stragglers of
-6.8, queueing and allocation delay before the job starts, and the productive
+[Section 23.8](#sec_lm_distributed_profiling), queueing and allocation delay before the job starts, and the productive
 steps that remain. The first-order goodput is
 
 $$g = \left(1 - \frac{\delta}{\tau}\right)\left(1 - \lambda\left(R + \frac{\tau}{2}\right)\right),$$
 
 with $\lambda = 1/M$ the job's failure rate. The notebook closes the ledger of
-6.7's two-node bundles and 6.9's kill run: wall time equals steps times step
+the two-node bundles of [Section 23.7](#sec_lm_composing_parallelism) and the kill run of [Section 23.9](#sec_lm_checkpoints): wall time equals steps times step
 time plus stalls, restart and rework, with a residual that must stay under 5% of
-wall time; the goodput is written to `lm-par-goodput` and consumed by 5.8,
+wall time; the goodput is written to `lm-par-goodput` and consumed by [Section 22.8](24_chapter_lm-05-hardware.md#sec_lm_energy_cost),
 where goodput enters the cost per token as the factor $g$.
 
 At the cluster level one more term appears. A job of thousands of GPUs is
@@ -2359,14 +2351,14 @@ rates and Garwood intervals from the transcribed tables (`lm-failure-tables`:
 the Llama 3 interruption table with its percentage discrepancy noted, the two
 research-cluster rates and the OPT-175B counts) and reproduces the published
 projections at 16,384 and 131,072 GPUs. A 30-day Monte Carlo at 64 to 131,072
-GPUs then compares restart from a checkpoint, with 6.9's two deltas, against
+GPUs then compares restart from a checkpoint, with the two deltas of [Section 23.9](#sec_lm_checkpoints), against
 replica recovery with the heal time from the hardware chapter's bandwidths, and
 plots the waste curves against GPU count.
 
 The T3 part is the replica demonstration with torchft: two replica groups of
 four GPUs on the twelve-layer shape, one rank killed at step 100, the survivors
 continuing in the rank logs while the replacement heals. Its lost GPU-seconds
-are compared with the restart run of 6.9; the demonstration is optional and is
+are compared with the restart run of [Section 23.9](#sec_lm_checkpoints); the demonstration is optional and is
 kept as a committed timeline if torchft cannot be installed. A second
 injection flips a bit in one replica's stored optimizer moment, which
 `d2l.replica_checksum` catches at the next check, and flips a bit in a local
@@ -2387,7 +2379,7 @@ pre-reduce one, as the gradient argument says it must.
 
 <a id="sec_lm_a6b" name="sec_lm_a6b"></a>The chapter's assignment A6b lives at
 the end of this section: assemble the tensor-parallel and pipeline-parallel
-blocks of 6.3 and 6.4 and verify them against a single GPU, build a schedule
+blocks of [Section 23.3](#sec_lm_tensor_parallel) and [Section 23.4](#sec_lm_pipeline_parallel) and verify them against a single GPU, build a schedule
 simulator within ten percent of a measured bubble, and kill and resume a run
 across a change of world size as in 6.9.
 
@@ -2437,7 +2429,7 @@ across a change of world size as in 6.9.
    small ones.
 1. **(check) The launch probability at scale.** Check that launching 4,096
    nodes when each node is unhealthy with probability $q = 0.1\\%$ succeeds
-   with probability $(1 - q)^N$ from 6.1, and state how many retries or
+   with probability $(1 - q)^N$ from [Section 23.1](#sec_lm_multinode_jobs), and state how many retries or
    exclusions make the first launch likely.
 1. **(open) A failure budget.** For a 100,000-GPU run, choose the checkpoint
    interval, the number of spares and the checksum period that reach 90%
