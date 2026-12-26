@@ -4004,6 +4004,970 @@ variants share the bookkeeping of the layer — target names, merge rules and th
 disabled-adapter context — and the reference to match is PEFT's
 implementation.
 
+### Why Low-Rank Updates Work <a id="lora-why" name="lora-why"></a>
+
+The observation behind LoRA is empirical and simple: take the weight delta of
+a full fine-tuning run and read its singular values; they fall off within a
+few dozen directions, so the delta can be approximated by a low-rank matrix
+without losing most of its energy. The mathematical statement is the
+Eckart–Young bound of [Low-Rank Updates](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-low-rank-updates): among all matrices of rank at most k, the best
+approximation to a matrix with singular values σ₁ ≥ σ₂ ≥ … is the truncation
+to its top k singular pairs, and the error is the tail. In the spectral norm
+the error is σ_{k+1}; in the Frobenius norm it is the square root of the
+tail's squared singular values. If the spectrum decays fast, the top k
+directions capture the delta's energy and the tail is small.
+
+The **accounting** is the second half of the argument. A rank-k correction ΔW
+= BA to a weight W of shape m × n has B of shape m × k and A of shape k × n:
+k(m + n) parameters against the mn of the full weight. The ratio k(m + n)/(mn)
+= k(1/m + 1/n) is the fraction of the weight's parameters the correction
+needs: for a square 1,024 × 1,024 weight at k = 16 the correction is 2 × 16 ×
+1,024 = 32,768 parameters against 1,048,576, three percent; for a rectangular
+2,048 × 1,024 weight at the same rank the correction is 49,152 against
+2,097,152, 2.3 percent. The full model's count is the sum over the adapted
+layers: rank 16 on every linear layer of Qwen3-0.6B is 10.09 million
+parameters, 1.7 percent of the model's 596 million.
+
+**Why the delta is low-rank** is not a theorem about every fine-tuning run; it
+is the **intrinsic-dimension** view. Fine-tuning a pretrained model on a task
+moves the weights in a subspace much smaller than the parameter space, and a
+low-rank parameterization of each layer's update restricts the movement to
+that kind of subspace — the product BA spans a k-dimensional row space and a
+k-dimensional column space, so the update is a linear map of rank at most k
+between the two. A full fine-tuning delta is generally full rank, but its
+energy is concentrated in the leading directions; the truncation keeps the
+energy and drops the tail. The section's opening cell is the direct
+measurement: the singular spectrum of a full fine-tuning delta, and a rank-k
+truncation's captured energy from the Eckart–Young bound.
+
+**What the restriction costs** is expressivity: a rank-k update cannot
+represent a delta with significant energy beyond the k-th direction, and the
+one hyperparameter that trades the two is the rank. The chapter's question
+"how many of the weights need to move" has the section's answer: the section's
+sweeps put attention plus MLP at rank 8 inside the full fine-tuning's
+interval, attention-only below it at matched parameters, and the rank's
+learning curve flattens where the delta's spectrum flattens. The
+**forgetting** of the depth arms has its LoRA analogue: the update's rank
+bounds the displacement's directions, and the chapter's servers and merges
+([Section 24.7](#sec_lm_merging)) treat the adapters as the small mutable part of a frozen model.
+
+The **low-rank update's structure** is worth one more sentence for the
+mathematical reader: ΔW = γBA is a product of two thin matrices, so its column
+space is a subspace of B's and its row space a subspace of A's; training finds
+the subspaces and the coefficients together. The initialization's choice (B =
+0 and A uniform) starts the search at the identity, and the sections that
+follow ask how the factors' scale, learning rate and initialization change
+where the search lands.
+
+### The Low-Rank Layer in Detail <a id="lora-layer-detail" name="lora-layer-detail"></a>
+
+`d2l.LoRALinear` wraps a frozen linear weight W of shape d_out × d_in. Its trainable state
+is the pair A (r × d_in) and B (d_out × r); the forward is
+
+$$y = W x + \gamma B (A x), \qquad \gamma = \alpha / r,$$
+
+and the update is ΔW = γBA. The **shapes** are the accounting: A reduces the
+input to the rank r, B expands it back, and the product's rank is at most r.
+The **initialization** is A uniform in the kaiming range and B zero, so at the
+start ΔW = 0 and the adapted model's output equals the base model's bitwise —
+the property the notebook's check tests. With B = 0 the first gradient of A is
+zero (the gradient of A is Bᵀ g xᵀ, and B = 0), and the first step moves only
+B; the second step onwards moves both. That asymmetry is why the factors are
+not simply initialized symmetrically, and why their learning-rate ratio is a
+separate question (the LoRA+ subsection).
+
+The **precision policy** is the layer's other definition: the frozen weight is
+cast to the compute dtype (bf16) for the matrix product, while A and B stay in
+fp32 so that their small updates are not absorbed by the bf16 grid — the
+absorption argument of [Section 24.1](#sec_lm_full_finetuning) applied to the adapters. The cast is a cost the
+notebook's memory budget pays: a bf16 base with fp32 adapters is the default,
+and the T1 slot's 12 GiB is the ceiling. The **forward's order** is the
+implementation detail with a performance consequence: computing B(Ax) costs
+d_out r + r d_in multiply-adds per token, far less than the full Wx's d_out
+d_in when r is small; computing (BA)x first would form the dense update, which
+is what `merge()` does at serving time.
+
+The **merge operations** are the layer's lifecycle. `merge()` folds the update into
+the weight in fp32 and casts once, setting a merged flag; `unmerge()` subtracts the
+same product and restores the original to within four ulp — and bit-exactly
+when the original was kept; `merged_weight` returns the merged tensor without mutating the
+checkpoint, which is what a quantized base needs. The merged and unmerged
+paths must agree; with dropout above zero they agree only in evaluation mode,
+because the unmerged path applies the adapter's dropout to the input and the
+merged path has no dropout. The notebook's checks compare merged against
+unmerged in `eval()`.
+
+The **reference context** `d2l.lora_disabled` switches every adapter off for a forward pass:
+the policy without the adapter is the same weights with the adapters disabled,
+at no extra memory. That is the reference policy of [Chapter 25](24_chapter_lm-08-rl.md#chap_lm_rl)'s KL term — the
+reference is not a second copy of the model but the base weights in the same
+tensors — and it is the mechanism that makes the KL's reference free for a
+LoRA policy. The check: `lora_disabled` reproduces the base logits exactly.
+
+The **state dict** stores A, B, the rank r, the alpha, the scaling rule and
+the target names, and round-trips: saving and loading an adapter reproduces
+its outputs. The **target names** are the mapping problem: the Hugging Face
+model names the projections `q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj` and `down_proj`, the book's
+names are W_q, W_k, W_v, W_o, W_g, W_u and W_d, and `d2l.LORA_TARGETS` is the single place
+that maps them. A target list that misses a projection silently leaves it
+frozen; the notebook's parameter-count check catches it by comparing the
+trainable count with the expected sum over the named layers.
+
+The **gradients** are the elementary formulas the notebook checks against
+autograd on a 4 × 3 example to 10⁻⁶: with the loss's gradient on the output g,
+the gradients are ∂L/∂B = γ g (Ax)ᵀ and ∂L/∂A = γ Bᵀ g xᵀ. The check is small
+enough to be hand-computable and it confirms the scaling and the factor order.
+
+### Initialization: Zero B, Uniform A and PiSSA <a id="lora-init" name="lora-init"></a>
+
+The **zero B** initialization is more than a convenience: it makes the adapted
+model equal to the base at step 0 and it makes the first step's output change
+the Adam or SGD formula of the scaling subsection. The **uniform A** is the
+other half: A is initialized in the kaiming-uniform range of the layer's
+inputs, of order 1/√d_in, which keeps the product Ax's scale comparable to x's
+so that B's gradient is well-scaled. A Gaussian A with the same variance and a
+zero A both appear in implementations; the uniform range is the default the
+notebook's layer uses, and the checks are the output equality at step 0 and
+the gradient formulas.
+
+**PiSSA** takes a different initialization: the weight W is decomposed by its
+singular values, the top r singular pairs are taken as the initial A and B,
+and the residual W minus the captured part is the frozen weights the factors
+are attached to. Training then begins from the part of W that a rank-r update
+captures best rather than from zero, and the "residual" weight is the matrix
+minus the principal part. The **capture ratio** is the energy the top r pairs
+hold: Σ_{i≤r} σ_i² over the total Σ σ_i². A random initialization starts with
+the captured part zero and learns it; PiSSA starts with it already captured
+and learns the correction to it. The exercise asks for the capture ratio's
+derivation and a comparison with a random initialization at the same rank.
+
+**Other initializations** are the same idea's variants: OLoRA initializes the
+factors from an orthonormal basis of the weight's leading singular vectors,
+LoftQ (in [Section 24.5](#sec_lm_qlora)) initializes the factors to absorb the quantization error of the
+frozen weight, and LoRA-GA aligns the initial factors with the gradient's
+leading directions. The **initialization's check** is the one the notebook
+runs: at step 0 the adapted output equals the base's — for zero-B
+initializations — and the factor's singular values at step 0 equal the
+captured singular values for PiSSA. A PiSSA run's step 0 output is not the
+base output; its initial adapter is a real update, and the check is the
+capture ratio instead.
+
+### Scaling and Optimizer Interaction in Detail <a id="lora-scale-math" name="lora-scale-math"></a>
+
+The scaling γ = α/r is not a cosmetic: it decides how far one optimizer step
+moves the output, and the step's size depends on the optimizer, so the
+"rank-independent" scaling is different for SGD and for Adam. The section
+derives both from the first step at B = 0 and the derivation is the section's
+most directly useful algebra.
+
+**SGD, one step from B = 0.** With the loss's gradient on the output g and the
+input x, the gradient of B is γ g (Ax)ᵀ, so one step changes B by −η γ g (Ax)ᵀ
+and the output changes by
+
+$$y \mapsto y - \eta \gamma^2\\, (Ax)^{\top} g\\, (Ax),$$
+
+an update whose size is η γ² r σ² times the input's correlation with itself
+and the gradient's norm. The factor r is the number of rank components each
+contributing a product of the input's coordinates scaled by A's variance σ²;
+the output change scales as η γ² r, so making it rank-independent needs γ ∝
+1/√r.
+
+**Adam, one step from B = 0.** Adam normalizes the gradient's coordinates to
+signs and sets the step to −η sign(·); the first step changes B by −η sign of
+the gradient, and the output's change is Δy = γ ΔB (Ax), with r components
+each of order η γ c and a sum over them giving a norm of order η γ r c √d_out.
+The output change scales as η γ r, so rank independence needs γ ∝ 1/r — the
+default α/r. The square root of the dimension and the constant c are the
+prefactors; the r in the exponent is the rank dependence the scaling is chosen
+for.
+
+**The numbers.** For d_in = 1,024 and d_out = 512 over ranks 1 to 256, the
+output-change ratio between rank 256 and rank 1 is about 200 at γ = 1, about
+0.8 under α/√r with SGD, and about 17 under α/√r with Adam: the two scalings
+each neutralize the optimizer they were derived for and leave the other
+optimizer's rank dependence in place. The notebook checks both closed forms in
+NumPy: the SGD ratio proportional to γ² r and the Adam ratio to γ r, on the
+stated dimensions. The RSLoRA option `rslora=True` implements α/√r; the default is
+PEFT's α/r.
+
+**The learning rate moves with rank.** Under α/r the best learning rate varies
+by less than a factor of two across ranks and the first 50 steps of the runs
+nearly coincide; the notebook measures both. Comparing two ranks at one
+learning rate compares two different effective step sizes when the scaling is
+α/√r, which is why the section's sweep is at the fixed per-rank optimum. The
+**fixed-rate slice** of the notebook — all linear layers, ranks {1, 8, 64}
+under both scalings at the rank-4 optimum — is the demonstration: at the fixed
+rate α/r stops improving as the rank grows while α/√r keeps improving over
+part of the range or diverges at rank 64, whichever the run shows. The
+**claim** is one of the four the notebook tests.
+
+The **γ and the optimizer's state** interact through the gradient's scale: the
+Adam moments are initialized at zero and their bias correction normalizes the
+first steps, so the first-step formula is exact while the later steps depend
+on the state; the SGD formula is a first-step statement. A run that changes
+the optimizer without re-deriving the scaling changes the effective step size;
+the section's advice is to fix the scaling by the optimizer and then tune the
+learning rate.
+
+### LoRA+, Factor Learning Rates and the Ratio <a id="lora-plus" name="lora-plus"></a>
+
+The two factors A and B need not learn at the same rate, and the LoRA+ result
+says the opposite rate ratio is the better default. The **derivation** is a
+two-step SGD calculation. At step 1, B moves and A does not (the gradient of A
+is proportional to B = 0); at step 2, A moves with the gradient proportional
+to B's new value. The ratio of the two factors' coefficient norms after the
+two steps is
+
+$$\frac{\lVert c\_A \rVert}{\lVert c\_B \rVert} \approx \eta\_A \eta\_B \gamma^2 \lVert g \rVert^2 \lVert x \rVert^2,$$
+
+so the factors are balanced when η_B / η_A grows with the width and the
+gradient's scale, and the practical recommendation of LoRA+ is a fixed ratio
+up to about 16: a larger rate on B (the factor that starts from zero) than on
+A. The notebook tests the ratio {1, 16} at rank 16: the two arms at the same
+total budget, the claim the paired comparison.
+
+The **symmetry** is the reason the ratio is a free choice: scaling A by s and
+B by 1/s leaves the product BA unchanged, so the parameterization has a
+redundancy and the two factors' scales are arbitrary up to it. The optimizer's
+steps and the initialization break the symmetry; the ratio is the dial that
+sets which factor moves faster and hence how the redundancy is used. The
+**practical recommendation** of the literature is a ratio of about 16 for B's
+rate over A's; the notebook's ratio {1, 16} tests the direction, and the claim
+is the paired difference at the same budget.
+
+**What the ratio is not** is a substitute for the learning rate's tuning: the
+ratio changes the two rates' relative scale, the absolute scale is still the
+sweep's; the notebook's two arms share the A-rate and differ in B's. The **the
+best LoRA learning rate is about ten times the full fine-tuning rate** is the
+other empirical regularity the notebook tests: with the adapters' small
+parameter count, the step size that works for the whole model is too small for
+the adapters; the sweep's best adapter rate is about 10× the full fine-tuning
+optimum, and the ratio {1, 16} arms are the two ratios at the adapter's rate.
+
+### Target Modules and Parameter Accounting in Detail <a id="lora-targets" name="lora-targets"></a>
+
+Which weights the adapters attach to is the `target_modules` choice, and its accounting is
+the section's per-layer arithmetic. The seven linear projections of a Qwen3
+block are the query, key and value projections of attention, the output
+projection, and the gate, up and down projections of the MLP; the adapters can
+be attached to any subset of them.
+
+**The per-layer count on Qwen3-0.6B** makes the choices concrete. The block's
+hidden size is 1,024, the attention heads are 16 with head dimension 128 and 8
+key-value heads, and the intermediate size is 3,072. The projections' shapes
+are: query 2,048 × 1,024; key and value 1,024 × 1,024; output 1,024 × 2,048;
+gate and up 3,072 × 1,024; down 1,024 × 3,072. At rank 16 the parameter counts
+r(m + n) are: query 16 × 3,072 = 49,152; key 16 × 2,048 = 32,768; value
+32,768; output 49,152; gate 16 × 4,096 = 65,536; up 65,536; down 65,536. The
+sum per layer is 360,448, and over the 28 blocks 10,092,544 — the 10.09
+million, 1.7 percent of the model, the section quotes. The query's shape is
+the asymmetric one because the 16 heads of 128 make the output 2,048 against
+the input's 1,024; the key and value outputs are the 8 key-value heads' 1,024.
+
+**Attention-only against attention plus MLP.** The four attention projections
+at rank 16 are 163,840 parameters per layer, 45.5 percent of the all-linear
+rank-16 count; adapting attention-only at rank 16 (4.59 million) and all
+linear at rank 8 (5.05 million) are the matched-parameter comparison the
+notebook runs: the two are within 10 percent of each other's trainable count,
+and the claim is that attention-only underperforms at matched parameters. The
+**target set's name** in the notebook's ladder is the set of projections; the
+three sets of the full grid are the attention blocks, the attention plus the
+MLP, and all-linear with the output projection included.
+
+**The memory arithmetic** follows the ledger of [Section 24.1](#sec_lm_full_finetuning) with the adapters as the
+trainable parameters. The frozen base stays in bf16: 596,049,920 × 2 bytes =
+1.19 GB. The adapters at rank 16 all linear are 10.09 million at 16 bytes
+(fp32 master, gradient, optimizer) = 0.16 GB. The total static is about 1.35
+GB — far below the 9.5 GB of the full fine-tuning's ledger — and the T1 slot's
+12 GiB is the ceiling for the activations and the logits term. `d2l.ft_memory` gains `lora_r`
+and `lora_targets` so the ledger reports the adapter's count without a separate formula.
+
+**The mapping of names** is the last accounting detail: Hugging Face's `q_proj`,
+`k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, `down_proj` against the book's W_q, W_k, W_v, W_o, W_g, W_u,
+W_d. `d2l.LORA_TARGETS` is the single place the mapping lives; a target list with a missing
+projection leaves it frozen silently, and the parameter-count check against
+the expected sum is the guard. The **trainable fraction** a run reports is the
+adapter count over the model count (1.7 percent at rank 16 all-linear), and
+the comparison of two target sets is at matched trainable counts, not matched
+ranks.
+
+### Merging, Precision and Serving in Detail <a id="lora-merge-detail" name="lora-merge-detail"></a>
+
+Merging is exact in real arithmetic and lossy in bf16, and the section's
+checks are the boundary. The **merge** computes W' = W + γBA in fp32 and casts
+the result once to the serving dtype; the **unmerge** subtracts the same
+product and restores W to within four ulp — bit-exactly when the original was
+kept. The **absorption threshold** is that of [Section 24.1](#sec_lm_full_finetuning): an added delta is lost when
+it is below half an ulp of the base weight, and the bf16 grid's spacing near a
+base weight of 0.01 is 6.1 × 10⁻⁵, so deltas below about 3 × 10⁻⁵ vanish if
+the sum is rounded in bf16. A rank-r delta's entries are γ times the product
+of B and A entries; with γ = α/r = 2 at α = 32, r = 16, and factors' entries
+of order 10⁻² to 10⁻¹, the product's entries are of order 10⁻³ to 10⁻² — some
+above the threshold, some not — so merging in bf16 loses the smaller part of
+the delta and fp32 merging keeps it. The **rule** is therefore: merge in fp32
+and cast once, or serve unmerged, and check both paths in `eval()`.
+
+The **dropout** is the merged path's subtlety: the unmerged layer applies the
+adapter's dropout to its input during training, so the merged and unmerged
+outputs agree only in evaluation mode. A merged model served in evaluation
+mode is the same as the unmerged one within the merge tolerance; a merged
+model evaluated in training mode would differ by the dropout, which is not a
+merge error. The **checks** are the section's: fp32 merged against unmerged
+within $10^{-5}$ of $\lVert y \rVert\_\infty$; unmerge within four ulp and bit-exact against the kept
+original; PEFT's `LoraConfig(r=16, lora_alpha=32, target_modules='all-linear', use_rslora=...)` gives logits within $10^{-5}$ relative in fp32 on three
+prompts; and the same adapter on the book's own Qwen3 checkpoint agrees within
+bf16 tolerance with argmax agreement above 99.9 percent.
+
+The **serving choice** is merge versus serve-unmerged. Merged, the adapter is
+free at inference: the weight is dense and the forward is the base's.
+Unmerged, the forward adds d_out r + r d_in multiply-adds per token per
+adapted layer — small for r = 16 but not zero — and the adapter's tensors stay
+in memory. The merged path is the default for a single adapter; the unmerged
+path is what multiple adapters or quantization need. **Serving many adapters**
+is [Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving): several adapters can share one frozen base in the unmerged path, and
+the committed `lm-lora-r1-demo` — a 150-step rank-8 adapter on the book's checkpoint — is
+the demo that section loads. A **quantized base** cannot be merged in bf16;
+`merged_weight` returns the merged tensor for a quantized base without mutating the
+checkpoint, which is how the merge check runs against a quantized base.
+
+The **checkpoint** rule is that merging does not mutate the checkpoint: the
+state dict stores A, B, rank, alpha, scaling rule and target names; the merged
+weight is a runtime tensor. A run that saves only the merged weight loses the
+adapter's separability and its disabled reference; a run that saves the
+adapter keeps them. The notebook saves the adapter.
+
+### DoRA, VeRA, IA³ and the Adapter Family in Detail <a id="lora-variants-detail" name="lora-variants-detail"></a>
+
+The relatives table is a map of what each method changes, and the detail
+behind each row is the family's comparison.
+
+**DoRA** splits the updated weight into magnitude and direction. Write W + ΔW
+as m times the direction (W + ΔW) normalized column-wise; DoRA trains the
+magnitude vector m (one parameter per column, n of them) and the direction
+through the low-rank update, so its parameters per layer are r(m + n) + n. The
+direction update is orthogonal to the direction — the exercise asks for the
+gradient identity — and `detach_norm` decides whether m is held at its initial value or
+trained. The variant's question is whether the magnitude-direction split
+learns better than the plain update at the same rank; the notebook's claim set
+does not include DoRA's accuracy, only its layer's check against PEFT's `use_dora=True`.
+
+**VeRA** shares random frozen factors across layers and trains only small
+scaling vectors: the factors A and B are random and shared (one pair, not one
+per layer), and each layer trains vectors that scale the shared factors' rows
+and columns. Its parameter count is the small vectors, far below LoRA's r(m +
+n) per layer, and it is mergeable because the trained vectors fold into the
+shared factors. The trade is expressivity: the shared random factors are not
+adapted per layer, only their scales are.
+
+**IA³** learns per-channel scaling vectors — one for the key, one for the
+value and one for the feed-forward's activation — O(n) parameters per layer,
+mergeable, and remarkable for their small count. **Bottleneck adapters** add a
+small down-project–nonlinearity–up-project layer at the block's output, 2dm
+parameters per layer, and are not mergeable (the nonlinearity sits between).
+**Prefix and prompt tuning** add parameters as virtual tokens at the input,
+not inside the weights, so their count depends on the prefix's length and they
+are not mergeable. **GaLore** leaves all weights trainable and projects the
+optimizer's state (the gradient and the moments) into a low-rank subspace
+computed from the gradient's singular space: its memory saving is the
+optimizer state's, its parameters are the full weights, and it is not
+mergeable.
+
+The **shared bookkeeping** is the family's common code: target names, merge
+rules, the disabled-adapter context and the parameter accounting. The
+**reference** to match is PEFT's implementation of each variant; the notebook
+checks DoRA against PEFT's `use_dora=True` in the exercise, and the section's tables reuse
+PEFT's configuration names.
+
+**The comparison's axes** are the table's columns: what the method changes,
+the parameters per layer, and whether it can merge. A method's rank is not the
+only axis — DoRA adds the magnitude vector, VeRA removes the per-layer
+factors, IA³ removes the rank entirely — and the section's claim about LoRA's
+rank and targets is a claim about the plain LoRA's slice of the family.
+
+### Worked Cases: Rank, Scaling and Merge by Numbers <a id="lora-worked" name="lora-worked"></a>
+
+**The parameter counts on Qwen3-0.6B.** Per layer at rank 16: query 49,152,
+key 32,768, value 32,768, output 49,152, gate 65,536, up 65,536, down 65,536;
+sum 360,448 per layer; over 28 layers 10,092,544. At rank k the count scales
+with k: rank 1 is 630,784; rank 4 is 2,523,136; rank 8 is 5,046,272; rank 64
+is 40,370,176. Attention-only at rank 16 is 163,840 per layer and 4,587,520
+over the model; all-linear rank 8 is 5,046,272 — within 10 percent, the
+matched comparison. The three fractions: all-linear rank 16 is 1.69 percent of
+the 596,049,920-parameter model; attention-only rank 16 is 0.77 percent;
+all-linear rank 8 is 0.85 percent.
+
+**The scaling ratios.** At d_in = 1,024, d_out = 512, from rank 1 to rank 256:
+γ = 1 gives the ratio about 200; α/√r with SGD gives about 0.8; α/√r with Adam
+gives about 17. The α/r default neutralizes Adam (ratio 1 in the derivation)
+and leaves the SGD's r-dependence. The first-step formulas: SGD's change η γ²
+r σ² |⟨x, x'⟩| ‖g‖; Adam's η γ r c √d_out.
+
+**The merge's threshold.** A base weight of 0.01 has bf16 ulp 6.1 × 10⁻⁵ and
+half-ulp 3.0 × 10⁻⁵; an added delta below that vanishes in a bf16 sum. At γ =
+2 and factor entries of order 0.1 the product's entries are of order 0.02,
+well above; at entries of order 0.01 the product is 2 × 10⁻⁴, still above; at
+entries of order 10⁻³ the product is 2 × 10⁻⁶, below the threshold and lost.
+The fp32 merge keeps all the products and casts once; the bf16 merge loses the
+small ones.
+
+**The memory ledger.** Frozen Qwen3-0.6B at bf16: 1.19 GB; rank-16 all-linear
+adapters at 16 bytes: 0.16 GB; static total about 1.35 GB against the fully
+unfrozen arm's 9.5 GB — a factor of about 7. The T1 slot's 12 GiB holds the
+activations and the logits of the 1.5-million-token slice's rows of 1,024.
+
+**The step count.** The 1.5-million-token slice with rows of 1,024 tokens and
+8 rows per step is 1.5 × 10⁶/(8 × 1,024) ≈ 183 steps, the notebook's "about
+180 steps". Three seeds, 3 percent warm-up and linear decay; the adapter's
+learning rate is the sweep's optimum, about ten times the full fine-tuning
+rate.
+
+**The demo adapter.** `lm-lora-r1-demo` is a 150-step rank-8 adapter on the book's Qwen3
+checkpoint, committed for [Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving) to load.
+
+### Evaluation Protocol and Statistics for LoRA <a id="lora-eval-protocol" name="lora-eval-protocol"></a>
+
+The notebook's protocol is the chapter's four-field discipline at the adapter
+setting. **Model and data.** Qwen3-0.6B-Base on a 1.5-million-token slice of
+`lm-sft-mix-v0`, rows of 1,024 tokens, 8 rows per step (about 180 steps), 3 percent
+warm-up, linear decay, fp32 adapters on a bf16 base, α = 32, seeds {0, 1, 2}.
+
+**The live T1 slice** is the set of runs a reader reproduces: rank {4, 64}
+crossed with targets {attention, all} under α/r at three learning rates, full
+fine-tuning at two, the learning-rate ratio {1, 16} at rank 16, and the
+fixed-rate slice (all linear layers, ranks {1, 8, 64} under both scalings at
+the rank-4 optimum). **The full grid** — rank {1, 4, 16, 64} times three
+target sets times two scalings times six rates — is committed as `lm-ch07-lora-sweeps`, so the
+reader can inspect the surfaces without re-running them. The **budget** is the
+same 1.5 million tokens across arms; the learning rate is swept, the rest of
+the configuration fixed.
+
+**The checks** are the layer's properties and the reference implementations:
+with B = 0 the output equals the base bitwise; the gradient formulas match
+autograd on a 4 × 3 example to $10^{-6}$; fp32 merged against unmerged is within $10^{-5}$
+of $\lVert y \rVert\_\infty$ and unmerge within four ulp; PEFT's logits agree within $10^{-5}$ relative in
+fp32 on three prompts; the book checkpoint's adapter agrees within bf16
+tolerance with argmax above 99.9 percent; the state dict round-trips; and `lora_disabled`
+reproduces the base logits exactly. A reader reproducing the section runs the
+checks first — they are pure functions and fail fast — then the T1 slice, then
+reads the committed grid.
+
+**The claims** that survive the noise are four. Attention plus MLP at rank 8
+lands inside the interval of [Section 24.1](#sec_lm_full_finetuning)'s full fine-tuning; attention-only
+underperforms at matched parameters; under α/r the best learning rate varies
+by less than a factor of two across ranks and the first 50 steps nearly
+coincide; and at the fixed rate α/r stops improving as rank grows while α/√r
+keeps improving over part of the range or diverges at rank 64, whichever the
+run shows. Differences count only above twice the across-seed standard
+deviation, and the notebook prints "agrees" or "disagrees" against each
+source's claim. The **reused pieces** are `d2l.sft_train`, `d2l.render_chat`, `d2l.ft_memory` (which gains `lora_r` and
+`lora_targets`) and `d2l.load_qwen3`. A 150-step rank-8 adapter on the book's checkpoint is committed
+as `lm-lora-r1-demo` for [Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving).
+
+**The memory slot** is the T1 slot's 12 GiB ceiling: a bf16 base with fp32
+adapters pays for the casts, and bf16 adapters with an fp32 master are not
+recommended — the adapters' small updates are the absorption argument's
+subject, and the fp32 adapters are the default for that reason. The
+**reporting fields** are: the rank, the target set, the scaling, the learning
+rate, the seed; the validation loss curve; the merged and unmerged agreement;
+the parameter count; the memory; and the claim's comparison. A table that
+reports a rank without its scaling and learning rate, or a loss without its
+seed count, is ambiguous in the way the chapter's other sections' notation
+notes exist to prevent.
+
+### Related Methods and Contrasts <a id="lora-relations" name="lora-relations"></a>
+
+LoRA sits between full fine-tuning and the inference-time methods, and its
+neighbours differ in where the parameters live.
+
+**Against full fine-tuning ([Section 24.1](#sec_lm_full_finetuning)).** The loRA arm's question is whether a
+low-rank update matches the full one within noise; the notebook's claim is
+that attention plus MLP at rank 8 lands inside the full fine-tuning's
+interval. The full fine-tuning's ledger and absorption arguments carry over:
+the adapters are fp32 because of the absorption, the frozen base stays bf16,
+and the memory saving is the difference between the fully unfrozen 9.5 GB and
+the adapter arm's 1.35 GB. The forgetting question is the same: the adapter's
+rank bounds the update's directions, and [Section 24.7](#sec_lm_merging) measures what the merged adapters
+do.
+
+**Against QLoRA ([Section 24.5](#sec_lm_qlora)).** QLoRA stores the frozen base in four bits and trains
+the adapters in sixteen: the LoRA layer is the same, the base's storage
+changes. The adapter's precision policy — fp32 on a bf16 base — is the mirror
+of QLoRA's — fp32 adapters on a quantized base.
+
+**Against the PEFT relatives.** The variant table of Section 24.4's relatives
+subsection is the family: PiSSA (initialization), DoRA (magnitude-direction),
+VeRA (shared factors), bottleneck adapters, prefix and prompt tuning, IA³
+GaLore. The shared bookkeeping is the layer's; the differences are what each
+changes.
+
+**Against optimization methods.** GaLore projects the optimizer state rather
+than the weights; LoRA projects the weight. The two are complementary axes:
+GaLore's memory saving is the optimizer's, LoRA's is the whole trainable
+state's.
+
+**Against the RL chapters.** A LoRA policy in the RL chapters uses `lora_disabled` as the
+reference: the reference policy is the base weights with the adapters off, at
+no extra memory. The adapter's rank bounds the policy's displacement from the
+base, which is a KL-like constraint in a parameter-space sense.
+
+**Against the low-rank linear algebra ([Section 30.6](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-low-rank-updates)).** The Eckart–Young bound is the
+section's mathematical reference: the truncation error is the tail of the
+singular spectrum, and the low-rank update is the truncation's trainable
+version.
+
+### Limits of the Evidence <a id="lora-limits" name="lora-limits"></a>
+
+The section's evidence is one model, one slice and about 180 steps.
+
+**The scale.** Qwen3-0.6B-Base on a 1.5-million-token slice with rows of 1,024
+and about 180 steps is a small run; the claims about rank, targets and scaling
+are at this scale. The committed grid is the larger evidence for the
+scaling-rule behavior, but the accuracy claims are the slice's.
+
+**The fixed α.** α = 32 throughout; the scaling's ratio γ = α/r is the rule
+under test, and a different α would move the effective rate. The claim about
+the learning rate's rank variation is under α/r at this α.
+
+**The seeds.** Seeds {0, 1, 2}; differences count only above twice the
+across-seed standard deviation, and the notebook prints "agrees" or
+"disagrees" against each source's claim. A comparison within the band is
+"agrees", not "equal": the notebook's language states the interval's role.
+
+**The checks' tolerances.** The layer's checks are exact (bitwise at B = 0),
+the fp32 merge is within $10^{-5}$ of $\lVert y \rVert\_\infty$, PEFT agrees within $10^{-5}$ relative in fp32,
+and the book checkpoint within bf16 tolerance with argmax above 99.9 percent.
+The bf16 tolerance is the checkpoint comparison's; an adapter run at a
+different precision would fail the check for reasons the tolerance does not
+cover.
+
+**The scaling derivations.** The one-step formulas are first-step statements;
+the Adam moments' state and the later steps depend on the optimizer's
+dynamics. The claim about the best learning rate's variation across ranks is
+empirical, measured on the sweep, and the first-50-steps coincidence is the
+first-step claim's evidence.
+
+**The variants.** The relatives table is a map, not a benchmark: the section's
+claims do not include DoRA, VeRA or IA³ accuracy; the exercises' DoRA check
+against PEFT is the reference comparison. The family's ranking is not claimed,
+and a claim about LoRA's rank is a claim about the plain LoRA's slice of the
+family, not about its relatives.
+
+### Open Questions: Low-Rank Adaptation <a id="lora-open" name="lora-open"></a>
+
+The section's claims leave the questions the literature is working on.
+
+The first is **what the rank should adapt to**. The notebook's rank range is
+{1, 4, 16, 64} at a fixed budget; the literature's finding is that the useful
+rank grows with the task's complexity and the data's size. A scaling law for
+the rank — how the best rank moves with the task's intrinsic dimension and the
+parameter budget — is not derived here; the grid is the empirical evidence.
+
+The second is **the scaling's generality**. The one-step derivations are for
+SGD and Adam at B = 0; the rank-stabilized option, the LoRA+ ratio and the
+best learning rate are the section's empirical handles. Whether a scaling rule
+exists that is rank-independent for any optimizer, and whether the rank's
+effect on the optimum learning rate is a first-step artifact, is open.
+
+The third is **the initialization**. The zero-B start is the section's
+default; PiSSA, OLoRA and LoftQ (for quantified bases) start elsewhere. Which
+initialization is better at which rank, and whether the initialization's gain
+survives the adapter's full training, is the exercise's capture-ratio question
+and the active literature's.
+
+The fourth is **the adapters' combination**. Merging two adapters trained on
+different tasks — the task-vector arithmetic of [Section 24.7](#sec_lm_merging) — and the question of
+which pairs compose and which interfere, is the next section's question. The
+low-rank structure suggests that adapters in the same subspace might add and
+those in different subspaces might cancel; the section does not test it.
+
+The fifth is **LoRA in the RL loop**. A LoRA policy with `lora_disabled` as its reference
+is memory-efficient; whether the adapter's rank bounds the policy's drift from
+the base in the KL's sense, and whether the RL optimizer's dynamics with a
+low-rank policy differ from the full one's, is the bridge to [Chapter 25](24_chapter_lm-08-rl.md#chap_lm_rl).
+
+The sixth is **quantized bases and the merge**. [Section 24.5](#sec_lm_qlora) puts the base in four
+bits; whether the merged weight of a quantized base is meaningful, and how the
+adapter's delta interacts with the quantization grid, is the next section's
+question and the section's `merged_weight` hook.
+
+### A Checklist for a LoRA Run <a id="lora-checklist" name="lora-checklist"></a>
+
+A reader planning a LoRA run can use the section's protocol as a checklist.
+
+1. **Pick the target set and count the parameters.** The seven projections of
+   the block; the count r(m + n) per layer and the trainable fraction; the
+   parameter-count check against the expected sum (names mapped by `d2l.LORA_TARGETS`).
+2. **Choose the scaling for the optimizer.** α/r (default) or α/√r (`rslora=True`);
+   re-derive the first-step scaling for the optimizer in use; remember that
+   changing r at fixed α/r changes the effective step size.
+3. **Set the adapters' precision.** fp32 adapters on a bf16 base; the
+   absorption argument of Section 24.1 is the reason; the T1 slot's 12 GiB is
+   the ceiling; bf16 adapters with an fp32 master are not the default.
+4. **Initialize as the section does.** A uniform in the kaiming range and B =
+   0 so the adapter starts at the base bitwise; the PiSSA and other
+   initializations are alternatives with their own checks.
+5. **Tune the learning rate at the adapter's scale.** The best LoRA rate is
+   about ten times the full fine-tuning rate; sweep it on validation.
+6. **Test the factor learning-rate ratio.** The LoRA+ ratio {1, 16} at rank
+   16; the paired comparison at the same budget.
+7. **Run the checks first.** B = 0 equals the base bitwise; the gradient
+   formulas against autograd to $10^{-6}$; PEFT's logits within $10^{-5}$ relative in fp32
+   on three prompts; the state dict round-trips; `lora_disabled` reproduces the base
+   logits.
+8. **Merge in fp32 and cast once, or serve unmerged.** Check the merged and
+   unmerged outputs in `eval()` within $10^{-5}$ of $\lVert y \rVert\_\infty$; unmerge within four ulp,
+   bit-exact against the kept original.
+9. **Keep the adapter separable.** The checkpoint stores A, B, rank, alpha,
+   scaling rule and target names; the merged weight is a runtime tensor.
+10. **Report the four fields.** Rank, target set, scaling, learning rate and
+    seed; the parameter count; the memory; the seed spread against the claim's
+    band; the "agrees" or "disagrees" against the source's claim.
+
+The checklist's order is the order of failure: the parameter count and the
+scaling come before the training, and the merge and the separable checkpoint
+come before the serving. A reader who keeps the four fields of the claims
+beside the checks has the section's protocol in a page.
+
+### What the Section Establishes <a id="lora-closing" name="lora-closing"></a>
+
+The section's exact content is a layer and a scaling rule. `d2l.LoRALinear` adds A (r ×
+d_in) and B (d_out × r) with B = 0 and A uniform, computes y = Wx + γB(Ax)
+with γ = α/r, keeps the adapters fp32 on a bf16 base, and supports merge,
+unmerge, `merged_weight` and the `lora_disabled` reference context. A layer costs r(m + n) parameters;
+rank 16 on all linear layers of Qwen3-0.6B is 10.09 million, 1.7 percent, with
+attention-only at rank 16 and all-linear at rank 8 the matched-parameter
+comparison. Under SGD one step scales as η γ² r and needs γ ∝ 1/√r; under Adam
+as η γ r and needs γ ∝ 1/r; the default α/r (PEFT) or α/√r (`rslora=True`). The LoRA+
+ratio balances the factors (η_B/η_A up to about 16), and the best LoRA
+learning rate is about ten times the full fine-tuning's. Merge in fp32 and
+cast once, or serve unmerged; bf16 merging loses deltas below half an ulp, and
+dropout makes merged and unmerged agree only in evaluation mode. The relatives
+table covers PiSSA, DoRA, VeRA, bottleneck adapters, prefix and prompt tuning,
+IA³ and GaLore by what each changes and whether it can merge.
+
+The notebook trains the ranks and target sets on the 1.5-million-token slice,
+checks the layer against PEFT and the book checkpoint, and reports whether the
+scaling rule matters at a fixed learning rate; the four claims are the matched
+accuracy, the attention-only underperformance, the learning rate's rank
+variation below two and the fixed-rate behavior of the two scalings. The
+reader who wants the larger claim — that low-rank adapters match full
+fine-tuning — should read the rank-8 claim as the quantification at this
+model, this slice and this budget, with the scaling and target choices fixed
+as the section fixes them.
+
+### An Annotated Example: One LoRA Layer by Numbers <a id="lora-example" name="lora-example"></a>
+
+A tiny layer makes the definitions concrete. Take W = [[1, 2], [3, 4]] (a 2 ×
+2 weight: d_out = 2, d_in = 2), r = 1, α = 2 so γ = α/r = 2, and the factors A
+= [[0.1, 0.2]] (1 × 2) and B = [[0.5], [−0.5]] (2 × 1). The product BA =
+[[0.05, 0.1], [−0.05, −0.1]], and γBA = [[0.1, 0.2], [−0.1, −0.2]]. The merged
+weight is W' = W + γBA = [[1.1, 2.2], [2.9, 3.8]]. For an input x = [1, 1]:
+the base output Wx = [3, 7]; the adapter's term γB(Ax): Ax = 0.3, B(Ax) =
+[0.15, −0.15], γB(Ax) = [0.3, −0.3], so the adapted output is [3.3, 6.7] — the
+merged weight times x gives the same [3.3, 6.7]. That equality is the merge's
+definition: the two paths compute the same function.
+
+The **parameter count**: r(m + n) = 1 × (2 + 2) = 4 parameters for a 2 × 2
+weight? The weight W has 4 entries and the correction has 4 entries at r = 1 —
+the rank is the weight's full rank here, the case where LoRA's saving is nil.
+At the real layer sizes — m = 2,048, n = 1,024, r = 16 — the correction is
+49,152 against 2,097,152, 2.3 percent.
+
+The **zero-B start**: with B = 0 the product BA is zero and the adapted output
+equals the base's bitwise; A's first gradient is zero because B = 0, and the
+first step moves only B. The **scaling**: at α = 32 and r = 16, γ = 2; the
+update γBA is twice the product; changing r to 8 at the same α would set γ =
+4, doubling the step size — the "changing r at fixed α/r silently changes the
+scale" of the scaling subsection.
+
+The **absorption check** on the toy: the merged weight's entries are of order
+1 to 4; the bf16 ulp near 1 is 0.0078 and near 4 is 0.031; the delta's entries
+of order 0.1 are well above the half-ulp, so a bf16 merge keeps them. At a
+base weight of 0.01 and a delta of 10⁻⁵ the half-ulp is 3 × 10⁻⁵ and the delta
+is lost; the fp32 merge keeps it.
+
+The **unmerge**: subtracting γBA from the merged weight restores [[1, 2], [3,
+4]] exactly in real arithmetic; in fp32 within four ulp of the original, and
+bit-exact if the original was kept.
+
+### Notation for This Section <a id="lora-notation" name="lora-notation"></a>
+
+The section's symbols are the layer's and the scaling's. W is the frozen
+weight with shape d_out × d_in (m × n); A is r × d_in and B is d_out × r; r is
+the rank, α the LoRA alpha and γ = α/r (or α/√r) the scaling. The forward is y
+= Wx + γB(Ax); the update is γBA. η is the learning rate, η_A and η_B the
+factors' rates, g the loss's gradient on the output, x the input, σ the input
+scale of the SGD formula, c the Adam formula's constant, c_A and c_B the
+factors' coefficient norms. The singular values are σ_i, the rank-k truncation
+is the Eckart–Young approximation, k the rank in that statement; the family's
+parameters per layer are r(m + n) for LoRA and PiSSA, r(m + n) + n for DoRA,
+O(n) for IA³, and 2dm for the bottleneck adapters. The targets are the seven
+projections' names, mapped by `d2l.LORA_TARGETS`.
+
+A table that reports a rank without its scaling and learning rate, or a
+parameter count without the target set, is ambiguous in the way the notation
+note exists to prevent; the committed tables name the rank, the targets, the
+scaling and the learning rate in the header, and the adapter's state dict
+names them too.
+
+The state dict's fields are the notation's record: A and B are the factors, r
+the rank, alpha the α, the scaling rule the string that picks γ = α/r or α/√r,
+and target names the projection list. A reader loading an adapter should check
+the scaling rule before trusting the numbers: an adapter saved under α/√r
+loaded as α/r is a differently scaled update, and the check is the state
+dict's own field. The checks' tolerances are the notation's second record:
+bitwise at B = 0, $10^{-6}$ for the gradients, the fp32 merge within $10^{-5}$ of the
+output's supremum norm, four ulp for unmerge, $10^{-5}$ relative for PEFT, and the
+bf16 tolerancece with the argmax above 99.9 percent for the book checkpoint. A
+comparison that does not name its tolerance is not the section's check.
+
+### The Sweep Grid and Its Reading <a id="lora-sweeps-detail" name="lora-sweeps-detail"></a>
+
+The committed grid `lm-ch07-lora-sweeps` is rank {1, 4, 16, 64} times three target sets times
+two scalings times six learning rates, and reading it is a skill of its own.
+The grid's **axes** are the four choices: the rank r, the target set
+(attention only, attention plus MLP, all-linear with the output projection),
+the scaling (α/r or α/√r) and the learning rate. Each cell holds the
+validation loss and the seed spread of three seeds.
+
+**Reading by rank** answers the capacity question: plot the best validation
+loss per rank at the best rate. Under α/r the loss's dependence on rank is the
+fixed-rate behavior's — stops improving as rank grows — or the optimum rate's
+— nearly flat — depending on which rate the curve uses; the notebook reports
+both. Under α/√r the loss's dependence on rank is the rank-stabilized one: the
+same plot's slope is the claim. The rank-4 three-seed band is the yardstick: a
+difference within the band is "agrees".
+
+**Reading by targets** answers the matched-parameter question: the
+attention-only arm at rank 16 and the all-linear arm at rank 8 are within 10
+percent of each other's parameter count, and the grid's target rows compare
+their best losses. Attention-only underperforming at matched parameters is the
+claim; a reader who wants the target set's effect at fixed rank should read
+the rank rows instead.
+
+**Reading by scaling** answers the fixed-rate question: at the rank-4 optimum
+rate, the α/r and α/√r rows' rank curves diverge as rank grows; the grid's two
+scalings are the comparison. The scaling's pair is read at the fixed rate and
+not at each one's best rate — at each one's own best rate the two can agree.
+
+**Reading by rate** answers the optimum's question: the best rate per arm;
+under α/r the best rate varies by less than a factor of two across ranks, and
+the first-50-steps coincidence is the rate's rank-stability evidence. The
+six-rate grid is coarse enough to see the optimum's movement and not the
+optimal value; the claim is about the variation's size.
+
+The **grid's reading in practice** is one comparison at a time: hold three
+axes and read the fourth; the claims are the comparisons the notebook states,
+and a reader quoting a grid cell should quote its rank, target set, scaling,
+rate and seed spread. The committed grid is the surface; the claims are the
+lines.
+
+### Memory and Throughput of Adapters in Detail <a id="lora-memory-detail" name="lora-memory-detail"></a>
+
+The adapter's memory advantage is the chapter's ledger with the adapters as
+the trainable parameters, and the throughput's trade is the unmerged path's
+extra multiply-adds.
+
+**The memory.** The frozen base at bf16 is 596,049,920 × 2 = 1.19 GB for
+Qwen3-0.6B. The adapters at rank 16 all-linear are 10.09 million at 16 bytes =
+0.16 GB; at rank 64 they are 40.37 million at 16 bytes = 0.65 GB. The static
+total is about 1.35 GB at rank 16 and 1.84 GB at rank 64, against the fully
+unfrozen arm's 9.5 GB. The **activations** are the same order as the full
+arm's for the same row length — the backbone's forward is unchanged — and the
+logits term is the language-modeling loss's 6.2 GB at 4,096 tokens if the
+budget is the full one; on the SFT slice the rows of 1,024 make the logits
+term about 1.5 GB. The **T1 slot's 12 GiB** holds the base, the adapters, the
+activations and the logits; the **12 GiB** ceiling is the reason the T1
+slice's rows are 1,024.
+
+**The throughput.** The unmerged forward adds d_out r + r d_in multiply-adds
+per token per adapted layer. For the seven projections at rank 16 the
+per-token extra is the sum of the projections' d_out·r + r·d_in: per layer q
+2,048×16 + 16×1,024 = 49,152; k and v 1,024×16 + 16×1,024 = 32,768 each; o
+1,024×16 + 16×2,048 = 49,152; gate and up 3,072×16 + 16×1,024 = 65,536 each;
+down 1,024×16 + 16×3,072 = 65,536 — the same 360,448 as the parameter count.
+Against the full forward's per-token multiply-adds of the projections — the
+base weights' mn summed — the extra is a few percent at rank 16 and grows with
+the rank. Merged, the extra is zero; unmerged, it is the price of switching
+adapters without re-merging.
+
+**The choice** is the deployment's: merged for one adapter, unmerged for
+multiple adapters sharing a base ([Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving)), or merged for the memory-constrained
+path. The notebook's merged/unmerged checks run in evaluation mode; a serving
+stack that merges must do the merge in fp32.
+
+### Deploying Adapters: Merged, Unmerged and Multiple <a id="lora-deploy" name="lora-deploy"></a>
+
+Serving a LoRA model has three shapes, and the section's merge machinery
+serves all three.
+
+**One adapter, merged.** The adapter folds into the base weight; the served
+model is a dense model identical to the base in shape. The checks: the merged
+and unmerged outputs agree within $10^{-5}$ of $\lVert y \rVert\_\infty$ in fp32; the merged weight's bf16
+cast keeps the deltas above the half-ulp threshold. The serving system knows
+nothing of LoRA.
+
+**One adapter, unmerged.** The base stays frozen and the adapter's factors
+stay separate; the forward computes Wx + γB(Ax). The base is shared with other
+uses; the adapter is a small state dict that can be loaded and unloaded; the
+cost is the extra multiply-adds per token. `lora_disabled` gives the base policy at any
+moment.
+
+**Many adapters on one base.** The serving chapter's [Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving) is the section for
+this shape: several adapters share the frozen base in the unmerged path, and
+the batched forward selects the adapter per request. The committed `lm-lora-r1-demo` — a
+150-step rank-8 adapter on the book's checkpoint — is the demo that chapter
+loads. The multiple-adapter path's memory is one base plus the adapters' state
+dicts; its throughput depends on how many requests share an adapter and how
+the serving stack batches them.
+
+**Quantized bases.** A four-bit base cannot merge the adapter in bf16; `merged_weight`
+returns the merged tensor for a quantized base without mutating the
+checkpoint, and the quantized path of [Section 24.5](#sec_lm_qlora) is the one that dequantizes inside
+the matmul. The merge check against a quantized base is the section's hook to
+the next.
+
+**The deployment's checklist** is short: the adapter's state dict names its
+rank, alpha, scaling rule and targets; the merge is fp32 and casts once; the
+merged path is checked against the unmerged in evaluation mode; the adapter is
+kept separable in the checkpoint; and the serving stack's configuration names
+which shape it runs.
+
+### Reading the Section's Claims <a id="lora-reading" name="lora-reading"></a>
+
+The section's claims have the chapter's four-field form: a comparison, a
+metric, a band and a seed rule.
+
+The **matched-accuracy claim** is that attention plus MLP at rank 8 lands
+inside the interval of [Section 24.1](#sec_lm_full_finetuning)'s full fine-tuning. The comparison is the adapter
+arm against the full fine-tuning arm at the same 1.5-million-token budget; the
+metric is the validation loss; the band is "inside the interval"; the seed
+rule is three seeds and the "above twice the across-seed standard deviation"
+threshold. The claim is a statement about the interval, not about equality: an
+arm inside the full fine-tuning's interval "agrees".
+
+The **attention-only claim** is that attention-only underperforms at matched
+parameters: attention-only at rank 16 against all-linear at rank 8, within 10
+percent of each other's trainable count, compared on the same budget. A reader
+who wants the target set's effect at fixed rank reads the rank rows instead;
+the claim's comparison is the matched-parameter one.
+
+The **learning-rate claim** is that under α/r the best learning rate varies by
+less than a factor of two across ranks and the first 50 steps nearly coincide.
+The comparison is the ranks' best rates on the sweep; the metric is the
+validation loss; the band is the factor of two; the seed rule is the
+three-seed curve. The first-50-steps coincidence is the first-step scaling
+derivation's evidence.
+
+The **fixed-rate claim** is that at the fixed rate α/r stops improving as rank
+grows while α/√r keeps improving over part of the range or diverges at rank
+64, whichever the run shows. The claim's "or" is deliberate: the notebook
+reports the direction it measures, and a reader should quote the measured
+direction, not the disjunction. The fixed-rate slice's ranks {1, 8, 64} at the
+rank-4 optimum rate is the comparison.
+
+The **negative claims** are part of the record: bf16 merging loses deltas
+below half an ulp; dropout makes merged and unmerged agree only in evaluation
+mode; changing r at fixed α/r changes the effective step size; and the
+relatives table is a map, not a benchmark. Each has a derivation or a check.
+
+The **reporting discipline** is the "agrees" or "disagrees" printed against
+each source's claim: the notebook compares its interval with the source's
+claim and prints the verdict rather than silently reconciling. A reader
+quoting a claim should quote the verdict with it.
+
+### What the Section Establishes, Continued <a id="lora-closing2" name="lora-closing2"></a>
+
+Two consequences are worth writing down. The first is the **procedure's
+transfer**: the layer, the scaling rule, the checks and the sweep's reading
+are independent of the model; what does not transfer is the rank's number. A
+reader on another model should recompute the parameter count per layer from
+its dimensions and re-run the sweep; the rank-8 claim is Qwen3-0.6B's.
+
+The second is the **cost's shape**: the adapter arm's static memory is 1.35 GB
+against the full arm's 9.5 GB, the adapters are 1.7 percent of the parameters
+at rank 16, and the merged serving path is free at inference. These are the
+quantities a deployment counts: the training cost's savings and the serving
+cost's zero for the single-adapter case. The unmerged path's extra
+multiply-adds are the price of many adapters.
+
+The **practical rule** is the one the checks suggest: init at zero so the base
+is the start, keep the adapters fp32, pick the scaling for the optimizer, tune
+the rate at the adapter's scale, merge in fp32 and check in evaluation mode,
+and keep the adapter separable. The next section puts the base in four bits
+and asks the same questions with a quantized frozen weight; the layer and the
+scaling rule are unchanged.
+
+The section's one-sentence rule is the layer's formula: keep the base frozen,
+add a rank-r update to each chosen projection with γ = α/r, initialize the
+update at zero, keep the factors in fp32, pick the scaling by the optimizer,
+merge in fp32 or serve unmerged, and report the rank, targets, scaling, rate
+and seed beside every loss. A run that does those has the section's method; a
+claim beyond its interval is the reader's to make.
+
+The section's numbers to remember: 10.09 million parameters at rank 16 on all
+linear layers, 1.7 percent of Qwen3-0.6B; 1.35 GB of static memory against the
+9.5 GB of full fine-tuning; γ = α/r under Adam and α/√r under SGD; the LoRA+
+ratio up to 16 and the adapter learning rate about ten times full
+fine-tuning's; fp32 merge and a cast once; and the rank-8 matched arm inside
+the full fine-tuning's interval. The reader who remembers those has the
+section's quantities; the tables have their intervals.
+
+A final reading note: the section's claims are at a small scale — one model, a
+1.5-million-token slice, about 180 steps — and the quantities above are the
+scale's. The method transfers; the numbers are the instance, and a reader on a
+larger model or a larger slice should re-run the sweep before quoting them.
+The sweep's grid is committed and the checks are pure functions, so the
+re-run's first step costs minutes and its second step the slice's budget. The
+checks fail fast on a bug in the layer before any training starts, which is
+the section's reason for them, and the reader who runs them first knows which
+side of the layer a failure is on, before any of the numbers are trusted.
+
+### Rank, Data and the Intrinsic Dimension <a id="lora-rank-data" name="lora-rank-data"></a>
+
+The rank is the section's capacity dial, and the reason it works is the
+intrinsic-dimension view of fine-tuning.
+
+**The intrinsic-dimension hypothesis** is that a pretrained model's adaptation
+to a task lives in a subspace much smaller than its parameter space: the task
+can be solved by moving the weights along a few directions, and a low-rank
+parameterization of each layer's update is a concrete way to restrict the
+movement to those directions. The hypothesis is tested by the spectrum: the
+section's opening cell takes a full fine-tuning delta, reads its singular
+values, and finds that they fall off within a few dozen directions — the
+energy the top k directions capture is the Eckart–Young truncation's, and the
+rank the sweep needs is that spectrum's knee.
+
+**What the rank bounds** is precise: the update ΔW = γBA has rank at most r,
+so its column space lies in B's r-dimensional span and its row space in A's. A
+task that needs a rank-k direction of the weight's mapping cannot be
+represented at r < k; a task whose delta's spectrum has most energy in a few
+directions is well represented at small r. The sweep's curves are the
+empirical version of that statement: the validation loss against the rank
+flattens where the delta's spectrum flattens.
+
+**The rank's interaction with data** is the open part. The literature reports
+that the useful rank grows with the task's complexity and the size of the
+training set: more data lets the adapter use more directions, and a simpler
+task needs fewer. The notebook's slice is 1.5 million tokens — small enough
+that a rank-8 all-linear adapter is the matched arm — and its grid's rank rows
+are at that budget. A reader whose task has more data should read the rank
+curve as this budget's and sweep the rank on the larger set.
+
+**The rank's interaction with the targets** is the second axis: the rank is
+per layer, and the seven projections' spectra differ. A sweep that adapts all
+seven at one rank spends the same rank on each; a per-target rank allocation
+is a finer instrument the section does not test. The matched-parameter
+comparison — attention-only at rank 16 against all-linear at rank 8 — is the
+coarse version of the question: where should the parameter budget go, more
+rank on fewer projections or less rank on more.
+
+**The rank's cost** is linear in the parameter count: r(m + n) per layer, so
+doubling the rank doubles the adapter's parameters and memory. At rank 16
+all-linear the adapter is 1.7 percent of the model; at rank 64 it is 6.8
+percent; the memory ledger's 0.16 GB becomes 0.65 GB. The cost's side of the
+dial is the ledger's, and the benefit's side is the sweep's.
+
 ### What the Notebook Measures <a id="lora-notebook" name="lora-notebook"></a>
 
 The notebook asks at which rank and targets LoRA matches full fine-tuning
@@ -4070,6 +5034,40 @@ adapters with an fp32 master are not recommended.
   layer against PEFT and the book checkpoint, and reports whether the scaling
   rule matters at a fixed learning rate.
 
+- `d2l.LoRALinear` adds A (r × d_in) and B (d_out × r) with A uniform and B = 0, computes y
+  = Wx + γB(Ax) with γ = α/r, keeps the adapters fp32 on a bf16 base, and
+  supports merge, unmerge, `merged_weight` and the `lora_disabled` reference context.
+- A layer costs r(m + n) parameters; rank 16 on all linear layers of
+  Qwen3-0.6B is 10,092,544 (1.7 percent): query 49,152, key and value 32,768
+  each, output 49,152, gate, up and down 65,536 each per layer; attention-only
+  at rank 16 is 4.59M and all-linear at rank 8 is 5.05M, the matched
+  comparison.
+- Under SGD one step scales as η γ² r and needs γ ∝ 1/√r; under Adam it scales
+  as η γ r and needs γ ∝ 1/r; the default is α/r (PEFT) and `rslora=True` is α/√r; the
+  rank-256-to-rank-1 ratio is about 200 at γ = 1, about 0.8 under α/√r with
+  SGD and about 17 under α/√r with Adam.
+- The LoRA+ ratio η_B/η_A up to about 16 balances the factors, and the best
+  LoRA learning rate is about ten times the full fine-tuning's; under α/r the
+  best rate varies by less than a factor of two across ranks and the first 50
+  steps nearly coincide.
+- Merge in fp32 and cast once, or serve unmerged; bf16 merging loses deltas
+  below half an ulp, dropout makes merged and unmerged agree only in
+  evaluation mode, and the checks are 10⁻⁵ of ‖y‖∞ in fp32, four ulp for
+  unmerge, PEFT within 10⁻⁵ relative and the book checkpoint above 99.9
+  percent argmax.
+- The relatives table covers PiSSA (initialization from top singular
+  directions), DoRA (magnitude and direction, r(m+n)+n), VeRA (shared random
+  factors, small vectors), bottleneck adapters (2dm), prefix and prompt
+  tuning, IA³ (O(n) per channel) and GaLore (optimizer state projected), by
+  what each changes and whether it merges.
+- The notebook trains ranks and targets on a 1.5M-token slice of `lm-sft-mix-v0` (rows of
+  1,024, 8 rows per step, about 180 steps, α = 32, seeds {0, 1, 2}), commits
+  the full grid as `lm-ch07-lora-sweeps`, and reports attention+MLP rank 8 inside the full
+  fine-tuning interval, attention-only below at matched parameters, and the
+  two scaling rules' fixed-rate behavior.
+- The T1 slot is at most 12 GiB; a 150-step rank-8 adapter is committed as `lm-lora-r1-demo`
+  for Section 30.9.
+
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
 1. **(derive) The one-step variance argument.** Derive the SGD and Adam
@@ -4092,6 +5090,40 @@ adapters with an fp32 master are not recommended.
 1. **(open) GaLore against LoRA.** Compare GaLore's optimizer-state memory
    with LoRA's at matched quality on Qwen3-0.6B, and state the regime in which
    each wins.
+1. **(derive) The per-layer parameter count.** For Qwen3-0.6B's dimensions
+   (hidden 1,024, head dimension 128, 8 key-value heads, intermediate 3,072,
+   28 layers), compute the rank-16 counts of the seven projections (49,152;
+   32,768; 32,768; 49,152; 65,536; 65,536; 65,536 per layer), the 360,448
+   per-layer sum and the 10,092,544 total, and compare with attention-only at
+   rank 16 (4,587,520) and all-linear at rank 8 (5,046,272).
+1. **(derive) The one-step scaling rules.** Derive the SGD and Adam one-step
+   output changes from B = 0, show that rank independence needs γ ∝ 1/√r under
+   SGD and γ ∝ 1/r under Adam, and evaluate the rank-256-to-rank-1 ratio at
+   d_in = 1,024, d_out = 512 for γ = 1 and for α/√r with both optimizers
+   (about 200, 0.8 and 17).
+1. **(derive) Merge equivalence.** Show that (W + γBA)x = Wx + γB(Ax) and that
+   unmerging restores W exactly in real arithmetic; compute the 2 × 2 toy (W =
+   [[1, 2], [3, 4]], A = [[0.1, 0.2]], B = [[0.5], [−0.5]], r = 1, α = 2) and
+   its merged weight [[1.1, 2.2], [2.9, 3.8]].
+1. **(derive) The scale of changing r.** Show that changing r from 16 to 8 at
+   fixed α = 32 changes γ from 2 to 4, and state what happens to the first
+   step's output change under α/r; explain why comparing ranks at one rate at
+   fixed α/r is a comparison of two effective step sizes.
+1. **(measure) The fixed-rate slice.** On the committed grid `lm-ch07-lora-sweeps`, report
+   validation loss against rank for both scalings at the rank-4 optimum (all
+   linear layers, ranks {1, 8, 64}); state whether α/r stops improving while
+   α/√r keeps improving or diverges at rank 64.
+1. **(measure) The LoRA+ ratio.** Compare the learning-rate ratio {1, 16} at
+   rank 16 at the same budget, report the paired difference and the seed
+   spread, and say whether the experiment supports a larger rate on B.
+1. **(check) PEFT equivalence.** Load the same configuration in PEFT (`LoraConfig(r=16, lora_alpha=32, target_modules='all-linear', use_rslora=...)`) and
+   compare logits on three prompts within $10^{-5}$ relative in fp32; then check the
+   book checkpoint's adapter within bf16 tolerance and argmax agreement above
+   99.9 percent.
+1. **(open) PiSSA against zero-B initialization.** Compute the capture ratio
+   of the top-r singular pairs and run a matched-rank PiSSA arm against the
+   zero-B arm; report whether the initialization's gain survives the full
+   adapter training and what the rank's effect is.
 
 ## Quantized Fine-Tuning <a id="sec_lm_qlora" name="sec_lm_qlora"></a>
 
