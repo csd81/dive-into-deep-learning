@@ -545,7 +545,7 @@ A single thin slice makes the stretch factor transparent. Partition $[a,b]$
 into slices of width $\epsilon$. The map $u$ carries the slice at $x$ to a
 slice of width approximately $\epsilon\\,u'(x)$ at $y=u(x)$, where the curve has
 height $f(y)=f(u(x))$. Its area is therefore $f(u(x))\\,u'(x)\\,\epsilon$, which
-is the quantity the $x$-integral sums (Figure: A thin sliver under the substitution $y=u(x)$).
+is the quantity the $x$-integral sums (Figure: A thin sliver under the substitution $y=u(x)$.)
 
 ![A thin sliver under the substitution $y=u(x)$. Left, the $x$ side (the right-hand side of the formula): a sliver of width $\epsilon$ at $x$ and height $f(u(x))$. Right, the $y$ side: its image, of width $\epsilon\\,u'(x)$ and the same height. Matching the two areas requires the factor $du/dx$.](img/mdl-cal-rect-trans.svg)
 

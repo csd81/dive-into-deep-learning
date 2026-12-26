@@ -865,7 +865,7 @@ If we discarded rejections and recorded only accepted moves, the sequence would
 simply alternate $2, 1, 2, 1$, yielding $(\tfrac12,\tfrac12)$ instead of
 $(\tfrac14,\tfrac34)$. It is precisely the repeated visits to state $2$ after
 rejections that give state $2$ its proper weight
-(Figure: The two-state Metropolis chain with target $\pi=(1/4,3/4)$).
+(Figure: The two-state Metropolis chain with target $\pi=(1/4,3/4)$.)
 
 ![The two-state Metropolis chain with target $\pi=(1/4,3/4)$. The probability flow from state 1 to state 2 is $\frac14\cdot1$ and the return flow is $\frac34\cdot\frac13$; both equal $1/4$, so the occupation $(1/4,3/4)$ is preserved at every step. The self-loop represents rejected moves from state 2; recording only accepted moves would give $(1/2,1/2)$.](img/mdl-prob-bayes-two-state.svg)
 
