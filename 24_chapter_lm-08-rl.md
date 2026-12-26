@@ -584,42 +584,242 @@ too slow at T1.
 
 ## Direct Preference Optimization and Its Variants <a id="sec_lm_dpo" name="sec_lm_dpo"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "8.3 Direct Preference Optimization and Its Variants · T2").
-Blueprint: docs/llm/blueprints/ch08_rl.md section 8.3; docs/llm/blueprints/ch08_rl.md section 8.4.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+In [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences), reading the KL-regularized optimum backwards made the reward of a
+response $\beta$ times its log-ratio to the reference, up to a term of the prompt
+that comparisons cannot see ([Eq. 15.8.3](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#eq_dpo_reward)). Substituting that reward into the
+Bradley-Terry model ([Eq. 15.3.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_bradley_terry)) turns preference fitting into a classification loss
+on the policy itself, with no sampling and no reward model: Direct Preference
+Optimization (DPO) (Rafailov et al., 2023). The equation says which loss to
+minimize; it does not say what happens to the probability of the preferred
+response while the loss falls. A first cell shows both the chosen and the
+rejected log-probabilities falling while their margin grows. What the loss
+does to each response, what the reference fixes, and where the pairs come
+from are the subjects of this section.
 
-**Idea:** The policy itself is the reward model, and the choice of reference and of where the pairs come from decides what the gradient does.
-**Opening:** In Advanced the KL-regularized optimum, read backwards, made the reward a log-ratio of policy to reference up to a per-prompt term, so comparisons can train the policy directly with no sampling and no reward model (`eq_dpo_reward`). The reader has that equation; what it does not say is what happens to the probability of the preferred response during training, and a first cell shows it falling. The open question is whether pairs drawn from the policy itself change the answer.
-**Teaches:**
-- The DPO loss $-\log \sigma(\beta h_\theta(y_w) - \beta h_\theta(y_l))$ and its gradient, a sigmoid weight of the implicit-reward margin times a difference of log-probability gradients, with the same weight on every token of a response (no credit assignment inside the response).
-- Reference dependence: the implicit reward is a log-ratio, so the same pairs with a different reference (SFT checkpoint, base model, uniform) train a different policy; the off-policy gap when pairs were written by another model.
-- Likelihood displacement: both log-probabilities can fall while the margin grows, because the parameters are shared across responses; the centred hidden-embedding similarity of the pair predicts it.
-- One table of relatives by the assumption each changes: IPO (bounded preferences, a squared target $1/(2\tau)$ on the margin), KTO (unpaired feedback with a batch estimate of the reference term), SimPO (no reference, length-normalized log-probability), ORPO (no reference, an odds-ratio term added to SFT), online DPO (pairs sampled from the current policy and labelled by a reward model or judge).
-**Derivation:** Likelihood displacement in a linear-softmax policy with features $\phi$ and kernel $K = \Phi \Phi^\top$: one DPO step changes the logits by $\delta z = c K (e_w - e_l)$ with $c = \eta \beta \sigma(-\Delta)$, so the margin moves by $c(K_{ww} - 2K_{wl} + K_{ll}) \ge 0$ while $\delta \log \pi_w = c[(K_{ww} - K_{wl}) - \sum_v \pi_v (K_{vw} - K_{vl})]$ can be negative; in the tabular case $K = I$ it equals $c(1 - \pi_w + \pi_l) > 0$, so displacement needs shared parameters. Smallest case: $\phi_w = (1, 0)$, $\phi_l = (0.99, 0.141)$, a third response $\phi_v = (3, 0)$, $\pi = (0.05, 0.05, 0.90)$ gives $\delta \log \pi_w / c = -0.0170$ while the margin changes by $+0.01998 c$. The notebook checks a real gradient step at $\eta = 10^{-4}$ against the formula to relative `1e-3`.
-**Notebook:**
-1. Question: how do the chosen and rejected log-probabilities move under DPO, and does online pairing change the judged win rate?
-2. Model and data: DPO on the 7.2 SFT checkpoint with 8.1's tokenized pairs; T2: full fine-tuning on 20,000 length-filtered pairs, one epoch, $\beta \in \\{0.05, 0.1, 0.3\\}$, learning rate from $\\{5 \cdot 10^{-7}, 10^{-6}\\}$ on a 100-prompt development slice; T1: LoRA r=16 on 4,000 pairs; reference log-probabilities cached once under `d2l.lora_disabled`. The one comparison: arm A offline pairs from the dataset; arm C three online rounds of 256 new prompts, two samples each from the current policy, labelled by 8.1's head (the labeller is never the judge).
-3. Check: at policy equal to reference the loss is $\log 2$ and the gradient with respect to $\log \pi_w$ is $-\beta/2$; cached reference log-probabilities equal recomputed ones after 20 steps within bf16 tolerance; TRL's `DPOTrainer` on the same 4,000 pairs matches the first-batch loss within bf16 tolerance.
-4. Claim that survives noise: the judged win rate over the SFT checkpoint exceeds 0.5 with its paired interval, both mean log-probabilities fall while the margin grows (reported with seeds), and the online arm beats the offline arm only if the interval of the difference excludes zero and the sign agrees in at least two of three seeds; otherwise "no difference detected".
-5. Reused: `d2l.judge_pairwise` in both orders (a win needs the same verdict in both orders, disagreement counts one half), `d2l.paired_bootstrap`, `d2l.token_logprobs`.
-**Figures:** `fig_lm_dpo_logps` (plot: mean chosen and rejected log-probability per token and the margin against steps, win rate on the right axis); `fig_lm_po_family` (the relatives placed on two axes, data source and modelling assumption).
-**Restate / forward:** `eq_dpo_reward` in `sec_rl_sequences` (every policy is optimal for the reward $\beta$ times its log-ratio to the reference, up to a function of the prompt; substituting into Bradley-Terry gives the loss); `sec_offline` (a fixed set of comparisons inherits the coverage and pessimism questions of offline RL). Forward: none.
-**Exercises:** 6 to 8. Derive: the DPO gradient and IPO's target; the margin dynamics under gradient flow (DPO grows like $\log t$, IPO converges to $1/(2\tau)$). Measure: a $\beta$ sweep against displacement and KL; the reference ablation (SFT, base, uniform). Open: SimPO on the same pairs with a length-controlled win rate.
-**Writer notes:**
-- The DPO derivation is not re-derived: `sec_rl_sequences` derives it at `eq_dpo_reward` and exercises it on the finite instance; 8.3 restates it in one paragraph. The section's new content is the gradient anatomy, reference dependence, displacement and the variants table.
-- Sum, not mean, of per-token log-probabilities in `d2l.dpo_loss`; mean is SimPO's choice and changes the objective. Adapters must be off when computing reference log-probabilities (`cache_ref_logps` asserts eval mode inside `d2l.lora_disabled`). The reference must be the model that wrote the pairs for the off-policy gap to be small; with UltraFeedback it is not, which is the section's point.
-- Reference implementations: TRL `DPOTrainer` with `DPOConfig(loss_type="sigmoid", precompute_ref_log_probs=True)`; for the relatives, TRL's `ipo`, `CPOTrainer(loss_type="simpo")`, `KTOTrainer`, `ORPOTrainer` on recorded batches (`rtol=1e-4` after accounting for the library's normalization choices: IPO's length averaging, KTO's batch statistic). Unit tests at policy equal to reference: IPO gives $1/(4\tau^2)$, SimPO gives $-\log \sigma(-\gamma)$, ORPO's odds term gives $\log 2$; SimPO with unit lengths, zero reference log-probabilities and $\gamma = 0$ equals DPO.
-- Choose $\beta$ on the development slice, never on the 300 evaluation prompts; print the judge's position consistency.
-- `d2l.ches` implements the centred hidden-embedding similarity exactly as in the displacement paper; if the definition cannot be matched, fall back to the cosine of mean response embeddings and label it as such. If no displacement appears at LoRA scale, report the null; the derivation still demonstrates it.
-- Do not re-teach: the KL-regularized optimum (`sec_regularized`), DPO's derivation (`sec_rl_sequences`), the Lagrangian view of constraint versus penalty (`sec_mdl-constrained-optimization-duality`).
-- Blueprint detail: ch08 §8.3 (derivations, `tab_lm_dpo_reference`, `tab_lm_dpo_results`) and §8.4 (the losses, `tab_lm_po_family` columns: method, data, reference, loss, per-pair weight, assumption changed, known failure; the online-versus-offline protocol with its tie rule). The blueprint's §8.4 three-arm headline becomes the one comparison inside 8.3; the offline-reward-model arm B is dropped from the notebook and becomes an exercise.
-**Sources:**
-- Papers: [Direct Preference Optimization](https://arxiv.org/abs/2305.18290) (the loss and the original experiments); [Unintentional Unalignment: Likelihood Displacement in Direct Preference Optimization](https://arxiv.org/abs/2410.08847) (displacement and the embedding-similarity predictor); [A General Theoretical Paradigm to Understand Learning from Human Preferences](https://arxiv.org/abs/2310.12036) (IPO); [KTO](https://arxiv.org/abs/2402.01306) (unpaired feedback); [SimPO](https://arxiv.org/abs/2405.14734) (reference-free, length-normalized); [ORPO](https://arxiv.org/abs/2403.07691) (odds ratio added to SFT); [Direct Language Model Alignment from Online AI Feedback](https://arxiv.org/abs/2402.04792) (online pairs).
-- Code and documentation: [TRL DPO trainer](https://huggingface.co/docs/trl/dpo_trainer) (the oracle and its loss variants; pin the release).
-- Courses, tutorials and blogs: [RLHF Book, direct alignment algorithms](https://rlhfbook.com/) (the family in one vocabulary); [CS336 assignment 5](https://github.com/stanford-cs336/assignment5-alignment) (its optional DPO part as the course precedent).
--->
+### The Loss and Its Gradient <a id="dpo-loss" name="dpo-loss"></a>
+
+For a pair $(x, y\_w, y\_l)$ of responses to one prompt, let $h\_\theta(y) = \log\pi\_\theta(y\mid x) - \log\pi\_{\text{ref}}(y\mid x)$ be the sequence log-ratio,
+built from the supervised tokens of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft) and summed, not averaged, over them.
+The DPO loss is
+
+$$\mathcal{L}\_{\text{DPO}}(\theta) = -\mathbb{E}\_{(x, y\_w, y\_l)}\left[\log\sigma\left(\beta h\_\theta(y\_w) - \beta h\_\theta(y\_l)\right)\right],$$
+
+the negative log-likelihood of the preferred response under the Bradley-Terry
+model whose reward is the implicit reward $r\_\theta(x, y) = \beta h\_\theta(y)$. The prompt-dependent term $\beta \log Z(x)$
+of [Eq. 15.8.3](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#eq_dpo_reward) cancels in the difference between the two responses, which is why the
+loss needs no partition function and no reward head. A mean over tokens in
+place of the sum is SimPO's choice, treated with the relatives below.
+
+Write $\Delta = \beta h\_\theta(y\_w) - \beta h\_\theta(y\_l)$ for the implicit-reward margin. Differentiating, and using that the
+reference does not depend on $\theta$,
+
+$$\nabla\_\theta \mathcal{L}\_{\text{DPO}} = -\beta\sigma(-\Delta)\left(\nabla\_\theta h\_\theta(y\_w) - \nabla\_\theta h\_\theta(y\_l)\right) = -\beta\sigma(-\Delta)\left(\nabla\_\theta \log\pi\_\theta(y\_w\mid x) - \nabla\_\theta \log\pi\_\theta(y\_l\mid x)\right).$$
+
+The weight $\beta\sigma(-\Delta)$ is one scalar for the pair and the same scalar multiplies every
+token of both responses; the gradient inside the parentheses is a difference
+of per-token log-probability gradients, so there is no credit assignment
+inside a response. A token that occurs only in the rejected response receives
+the same push as the token whose mistake caused the rejection. The gradient
+vanishes as the margin grows, so a pair well ordered by a large margin stops
+moving the policy, and pairs with a small margin carry most of the loss. At a
+policy equal to its reference, $\Delta = 0$, the loss is $\log 2$ and the derivative with
+respect to $\log\pi\_\theta(y\_w\mid x)$ is $-\beta/2$; the notebook checks both.
+
+### The Reference Decides the Reward <a id="dpo-reference" name="dpo-reference"></a>
+
+Because the implicit reward is a log-ratio, the same pairs trained against a
+different reference are a different objective with a different optimum. For a
+Bradley-Terry expert with reward $r^\ast$, the population minimizer of the DPO loss
+is the tilted policy $\pi\_\theta(y\mid x) \propto \pi\_{\text{ref}}(y\mid x)\exp(r^\ast(x,y)/\beta)$ of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized); the reference is therefore part of the model,
+not a normalization. Three references make the effect concrete:
+
+| reference | implicit reward $\beta h\_\theta(y)$ | what it anchors | what changes |
+|---|---|---|---|
+| SFT checkpoint of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft) | $\beta(\log\pi\_\theta - \log\pi\_{\text{SFT}})$ | drift from the instruction-tuned policy | the default; pairs from another model have an off-policy gap |
+| base pretrained model | $\beta(\log\pi\_\theta - \log\pi\_{\text{base}})$ | drift from the pretraining policy | the reward includes the instruction-tuning shift |
+| uniform over the vocabulary | $\beta(\log\pi\_\theta(y\mid x) + \lvert y\rvert\log V)$ | no learned anchor; length enters explicitly | the implicit reward is the policy's own log-probability plus a length term |
+
+The first reference is the one the notebook uses. UltraFeedback's pairs were
+written by another model, so the reference is not the model that wrote the
+pairs: the implicit reward is anchored to the SFT checkpoint rather than to
+the generator, and the off-policy gap is the mismatch between the policy that
+wrote the pairs and the reference that prices them. The gap is small only when
+the pairs come from the reference itself, as in the finite-instance exercise
+of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences). The base reference makes the implicit reward include the difference
+between pretraining and instruction tuning, so instruction-following behaviour
+that SFT added is charged or rewarded by the objective itself. With a uniform
+vocabulary reference the reference log-probability is $-\lvert y\rvert\log V$, so the implicit
+reward grows with length through the anchor as well as through the policy's
+own log-probability; the notebook leaves that arm to the exercise. A fixed set
+of comparisons trains offline, and it inherits the coverage and pessimism
+questions of [Section 15.7](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_offline): the loss says nothing about responses the pairs never
+contain, and the gradient on a rejected response moves mass outside the
+support of the data. Reference log-probabilities are cached once with the
+adapters disabled under `d2l.lora_disabled`, and `d2l.cache_ref_logps` asserts eval mode so that the reference
+is the reference at every step.
+
+### Likelihood Displacement <a id="dpo-displacement" name="dpo-displacement"></a>
+
+The DPO loss is a function of a difference, so it rewards a larger margin and
+is indifferent to what happens to the two responses separately. Because the
+parameters are shared across all responses, a step that increases the margin
+can lower the log-probabilities of both responses: the chosen response falls,
+the rejected one falls more, and the loss still goes down. The paper called
+this *likelihood displacement*; the notebook's first cell is the symptom, and
+the linear-softmax calculation below is the mechanism.
+
+Let a policy over a finite set of responses be $\pi\_\theta(y\mid x) = \mathrm{softmax}(z)\_y$ with logits $z\_y = \theta^\top \phi\_y$, features
+$\phi\_y$, and Gram matrix $K = \Phi\Phi^\top$ with entries $K\_{uv} = \phi\_u^\top \phi\_v$. One gradient-descent step of size
+$\eta$ on the loss, with $\Delta = \beta h\_\theta(y\_w) - \beta h\_\theta(y\_l)$ and $c = \eta\beta\sigma(-\Delta)$, moves the logits by
+
+$$\delta z = c K (e\_w - e\_l), \qquad \delta z\_v = c(K\_{vw} - K\_{vl}).$$
+
+The log-ratio margin $m = h\_\theta(y\_w) - h\_\theta(y\_l)$ changes by
+
+$$\delta m = \delta z\_w - \delta z\_l = c\left(K\_{ww} - 2K\_{wl} + K\_{ll}\right) = c\lVert\phi\_w - \phi\_l\rVert^2 \ge 0,$$
+
+so the update always increases the margin, as a step on the loss must. The
+preferred response's log-probability changes by the direct term minus the
+normalization's average,
+
+$$\delta\log\pi\_\theta(y\_w\mid x) = \delta z\_w - \sum\_v \pi\_v \delta z\_v = c\left[(K\_{ww} - K\_{wl}) - \sum\_v \pi\_v (K\_{vw} - K\_{vl})\right],$$
+
+which can be negative: the change of the average logit can exceed the direct
+change of $z\_w$. In the tabular case $K = I$, where the responses do not share
+parameters, the same expression is $c(1 - \pi\_w + \pi\_l) > 0$; displacement therefore needs shared
+parameters, and a kernel that is not the identity.
+
+The smallest case makes the two signs visible. Let $\phi\_w = (1, 0)$, $\phi\_l = (0.99, 0.141)$, a third response
+have $\phi\_v = (3, 0)$, and let $\pi = (0.05, 0.05, 0.90)$. The formula gives $\delta\log\pi\_\theta(y\_w\mid x)/c = -0.0170$ while the margin moves by $+0.01998c$:
+the margin grows and the chosen response becomes less likely. The notebook
+checks a real gradient step at $\eta = 10^{-4}$ against the formula to relative $10^{-3}$, and
+measures the centred hidden-embedding similarity of the pair (`d2l.ches`), which the
+displacement paper uses as its predictor: pairs whose response embeddings are
+close after centring displace more. If the exact definition cannot be matched,
+the fallback is the cosine of mean response embeddings, labelled as such; if
+no displacement appears at LoRA scale, the notebook reports the null, and the
+derivation still demonstrates the mechanism.
+
+### The Family of Direct-Alignment Losses <a id="dpo-family" name="dpo-family"></a>
+
+The relatives each change one assumption, and the table below is organized by
+that assumption rather than by chronology. Define $\bar\ell\_\theta(y) = \frac{1}{\lvert y\rvert}\log\pi\_\theta(y\mid x)$ (mean per token), $r\_\theta(x, y) = \beta h\_\theta(y)$,
+and $s\_\theta(y) = \log\pi\_\theta(y\mid x) - \log(1 - \pi\_\theta(y\mid x))$, the log-odds of the response; $z\_0$ is a batch estimate of the KL
+between policy and reference, $\tau$, $\gamma$ and $\lambda$ are fixed hyperparameters, and
+in KTO's row $r\_w$ and $r\_l$ are the implicit rewards of a desirable and an
+undesirable example.
+
+| method | data | reference | loss | per-pair weight | assumption changed | known failure |
+|---|---|---|---|---|---|---|
+| DPO | paired | $\pi\_{\text{ref}}$ | $-\log\sigma(r\_w - r\_l)$ | $1$ | Bradley-Terry on the implicit reward | displacement; fixed pairs |
+| IPO | paired | $\pi\_{\text{ref}}$ | $\left(h\_w - h\_l - \frac{1}{2\tau}\right)^2$ | $1$ | bounded preference probability; target margin $1/(2\tau)$ | target fixed by $\tau$ |
+| KTO | unpaired, desirable or undesirable | $\pi\_{\text{ref}}$ | $\lambda\_D(1-\sigma(r\_w - z\_0))$ and $\lambda\_U(1-\sigma(z\_0 - r\_l))$ | $\lambda\_D$, $\lambda\_U$ | unpaired feedback; batch estimate $z\_0$ of the KL | noisy batch term; one-sided labels |
+| SimPO | paired | none | $-\log\sigma\left(\beta(\bar\ell\_w - \bar\ell\_l) - \gamma\right)$ | $1$ | no reference; length-normalized mean; target margin $\gamma$ | length drift through normalization |
+| ORPO | paired | none | $L\_{\text{SFT}} + \lambda\left(-\log\sigma(s\_w - s\_l)\right)$ | $1$ | odds-ratio term added to SFT, no reference | SFT and preference terms compete |
+| online DPO | paired, sampled from the current policy and labelled by a reward model or judge | $\pi\_{\text{ref}}$ | DPO | $1$ | data source is on-policy | labeller cost and errors; coverage |
+
+TRL is the reference implementation: `DPOTrainer` with `DPOConfig(loss_type="sigmoid", precompute_ref_log_probs=True)`, and the relatives `ipo`, `CPOTrainer(loss_type="simpo")`,
+`KTOTrainer` and `ORPOTrainer` on recorded batches; they agree to `rtol=1e-4` after accounting for the
+libraries' normalization choices (IPO's length averaging, KTO's batch
+statistic). Unit tests at policy equal to reference give $1/(4\tau^2)$ for IPO, $-\log\sigma(-\gamma)$ for
+SimPO with zero mean log-probabilities, and $\log 2$ for ORPO's odds term; SimPO
+with unit lengths, zero reference log-probabilities and $\gamma = 0$ equals DPO. The
+run chooses $\beta$ on the 100-prompt development slice and never on the 300
+evaluation prompts, and prints the judge's position consistency.
+
+### What the Notebook Measures <a id="dpo-notebook" name="dpo-notebook"></a>
+
+The notebook asks how the chosen and rejected log-probabilities move under
+DPO, and whether pairs drawn from the policy itself change the judged win
+rate. It trains on the SFT checkpoint of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft) with the tokenized pairs of [Section 25.1](#sec_lm_reward_models).
+
+At T2 the run is full fine-tuning on 20,000 length-filtered pairs for one
+epoch, with $\beta \in \\{0.05, 0.1, 0.3\\}$ and a learning rate chosen from $\\{5 \cdot 10^{-7}, 10^{-6}\\}$ on a 100-prompt
+development slice; the T1 reduction is LoRA rank 16 on 4,000 pairs. Reference
+log-probabilities are cached once under `d2l.lora_disabled`. The one comparison is arm A,
+offline pairs from the dataset, against arm C, three online rounds of 256 new
+prompts with two samples each from the current policy, labelled by the head of
+[Section 25.1](#sec_lm_reward_models); the labeller is never the judge.
+
+The checks are exact before training. At a policy equal to its reference the
+loss is $\log 2$ and the derivative with respect to $\log\pi\_\theta(y\_w\mid x)$ is $-\beta/2$. Cached reference
+log-probabilities equal recomputed ones after 20 steps within bf16 tolerance,
+and TRL's `DPOTrainer` on the same 4,000 pairs matches the first-batch loss within bf16
+tolerance. The displacement formula is checked against a real gradient step at
+$\eta = 10^{-4}$ to relative $10^{-3}$.
+
+The claims that survive the noise are three: the judged win rate over the SFT
+checkpoint exceeds $0.5$ with its paired interval; both mean log-probabilities
+fall while the margin grows, reported with seeds; and the online arm beats the
+offline arm only if the interval of the difference excludes zero and the sign
+agrees in at least two of three seeds, otherwise the notebook reports "no
+difference detected". Wins are judged by `d2l.judge_pairwise` in both orders: a win requires
+the same verdict in both orders, and a disagreement counts as one half. The
+judge's position consistency is printed with the win rate. The reused pieces
+are `d2l.token_logprobs`, `d2l.paired_bootstrap`, `d2l.cache_ref_logps`, `d2l.ches`, and the committed artifacts `lm-pairs-uf-tok` and `lm-dpo-qwen3-0p6b`.
+
+<!-- Figure slot: fig_lm_dpo_logps: mean chosen and rejected log-probability per token and their margin against steps, with the judged win rate on the right axis. -->
+<!-- Figure slot: fig_lm_po_family: the relatives placed on two axes, data source and modelling assumption. -->
+
+### Summary <a id="summary-3" name="summary-3"></a>
+
+- DPO substitutes the implicit reward $\beta h\_\theta(y)$ into Bradley-Terry and minimizes
+  $-\log\sigma(\beta h\_\theta(y\_w) - \beta h\_\theta(y\_l))$; the prompt term $Z(x)$ cancels, the sequence log-ratio is a sum over
+  supervised tokens, and no sampling or reward model is needed.
+- Its gradient is $-\beta\sigma(-\Delta)(\nabla\log\pi\_\theta(y\_w\mid x) - \nabla\log\pi\_\theta(y\_l\mid x))$: one scalar weight per pair, the same on every token of
+  both responses, with no credit assignment inside a response; at a policy
+  equal to its reference the loss is $\log 2$ and the derivative with respect to
+  the chosen log-probability is $-\beta/2$.
+- The implicit reward is a log-ratio, so the reference decides the reward and
+  the optimum: the SFT checkpoint, the base model and a uniform vocabulary
+  reference train different policies; fixed pairs are offline data and inherit
+  the coverage and pessimism questions of [Section 15.7](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_offline).
+- Likelihood displacement: shared parameters let both response
+  log-probabilities fall while the margin grows. One step moves logits by $\delta z = cK(e\_w - e\_l)$
+  with $c = \eta\beta\sigma(-\Delta)$; the margin changes by $c(K\_{ww} - 2K\_{wl} + K\_{ll}) \ge 0$, while $\delta\log\pi\_\theta(y\_w\mid x)$ can be negative, and in the
+  tabular case $K = I$ it is $c(1 - \pi\_w + \pi\_l) > 0$. The centred hidden-embedding similarity (`d2l.ches`)
+  predicts displacement.
+- The family changes one assumption each: IPO uses a squared target margin
+  $1/(2\tau)$; KTO uses unpaired feedback with a batch KL estimate $z\_0$; SimPO is
+  reference-free with length-normalized mean log-probability and target margin
+  $\gamma$; ORPO adds an odds-ratio term to SFT; online DPO labels samples from the
+  current policy. TRL's trainers are the oracles, with the stated unit-test
+  values.
+- The notebook fine-tunes the SFT checkpoint on 20,000 length-filtered pairs
+  at T2 (LoRA rank 16 on 4,000 at T1), checks the loss and gradient, cached
+  reference log-probabilities, TRL's first batch and the displacement formula,
+  and compares offline arm A with online arm C under a paired interval and the
+  both-order judging tie rule.
+
+### Exercises <a id="exercises-3" name="exercises-3"></a>
+
+1. **(derive) DPO gradient and the IPO target.** Differentiate the DPO loss
+   and show the sigmoid weight and the difference of log-probability
+   gradients; show that the IPO loss $\left(h\_w - h\_l - \frac{1}{2\tau}\right)^2$ has its minimum at margin $1/(2\tau)$ and
+   equals $1/(4\tau^2)$ at a policy equal to its reference.
+1. **(derive) Margin dynamics under gradient flow.** With a fixed pair and
+   gradient flow on the margin $m = h\_w - h\_l$, show that DPO's margin grows like $\log t$
+   while IPO's converges to $1/(2\tau)$; explain why the first never stops and the
+   second has a finite target.
+1. **(derive) Displacement in the smallest case.** Verify by hand the values
+   $\delta\log\pi\_w/c = -0.0170$ and margin change $+0.01998c$ for the three-response example, show that $K = I$
+   gives $c(1 - \pi\_w + \pi\_l) > 0$, and check a real gradient step at $\eta = 10^{-4}$ against the formula.
+1. **(measure) A $\beta$ sweep against displacement and KL.** Repeat the T1 run at
+   $\beta \in \\{0.05, 0.1, 0.3\\}$: report the change of the chosen log-probability, the margin, the
+   centred hidden-embedding similarity, the sampled KL and the win rate.
+1. **(measure) The reference ablation.** Train the same pairs with the SFT
+   checkpoint, the base model and a uniform vocabulary reference as in the
+   reference table; compare win rate, log-probability trajectories and KL, and
+   say which reference keeps the chosen probability from falling.
+1. **(open) SimPO with a length-controlled win rate.** Replace the DPO loss
+   with SimPO's on the same pairs and choose $\gamma$ on the development slice;
+   compare the judged and length-controlled win rates and the response length
+   drift against DPO.
+1. **(open) The offline reward-model arm.** Replace arm C's online sampling
+   with pairs whose two responses come from the SFT checkpoint and whose
+   labels come from the reward head of [Section 25.1](#sec_lm_reward_models), with fresh prompts each round but
+   no sampling from the current policy; compare with arms A and C and say
+   which effect the arm isolates.
 
 ## RL with Verifiable Rewards <a id="sec_lm_rlvr" name="sec_lm_rlvr"></a>
 
