@@ -667,7 +667,7 @@ $$
 
 <a id="eq_backprop-example" name="eq_backprop-example"></a>
 
-In the forward pass (Figure: Forward values (black) and backward gradients (red) for the worked…), $\mathbf{Z} = \mathbf{X}\mathbf{W}^{(1)} = \bmatrix{ -1 & 2 }$, $\mathbf{H} = \mathrm{ReLU}(\mathbf{Z}) = \bmatrix{ 0 & 2 }$ (unit 1 is inactive), $o = \mathbf{H}\mathbf{W}^{(2)} = -2$, and $L = \frac{1}{2}(-2)^2 = 2$. In the backward pass, $\partial L / \partial o = o - y = -2$, and
+In the forward pass (Figure: Forward values (black) and backward gradients (red) for the worked…), $\mathbf{Z} = \mathbf{X}\mathbf{W}^{(1)} = \left[\matrix{ -1 & 2 }\right]$, $\mathbf{H} = \mathrm{ReLU}(\mathbf{Z}) = \left[\matrix{ 0 & 2 }\right]$ (unit 1 is inactive), $o = \mathbf{H}\mathbf{W}^{(2)} = -2$, and $L = \frac{1}{2}(-2)^2 = 2$. In the backward pass, $\partial L / \partial o = o - y = -2$, and
 
 $$
 \begin{aligned}

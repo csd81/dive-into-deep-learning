@@ -1578,7 +1578,7 @@ only unknown is the score $\nabla\log p\_t$.
        same marginals as the probability-flow ODE.
     1. Take the two-dimensional OU process at stationarity,
        $p\_t = \mathcal{N}(\mathbf{0}, \frac{g^2}{2\theta} \mathbf I)$ for
-       all $t$, and $\mathbf R = \left(\smallmatrix{0&-1\\\\1&0}\right)$.
+       all $t$, and $\mathbf R = \left(\matrix{0&-1\\\\1&0}\right)$.
        Show that the probability-flow velocity vanishes, and describe the
        trajectories of the modified ODE.
     1. Now put the rotation into the SDE itself:

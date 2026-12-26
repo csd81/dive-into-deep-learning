@@ -391,7 +391,7 @@ where $\mathbf{R}\_\theta$ is the $2 \times 2$ rotation matrix, and rotate
 the starting point alongside it, $\mathbf{x}\_0 = \mathbf{R}\_\theta (1, 1)^\top$,
 so that the initial point retains the same components along both curvature
 axes. At $\theta = \pi/4$, this gives
-$\mathbf{A} = \left(\smallmatrix{500.5 & -499.5\\\\ -499.5 & 500.5}\right)$.
+$\mathbf{A} = \left(\matrix{500.5 & -499.5\\\\ -499.5 & 500.5}\right)$.
 The code below defines the valley, a loop that counts steps to reach the
 target tolerance, and the three optimizer updates.
 

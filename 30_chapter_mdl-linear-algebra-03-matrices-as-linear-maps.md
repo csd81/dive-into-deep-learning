@@ -69,7 +69,7 @@ Its magnitude $|\det\mathbf{A}|$ is the factor by which the map scales area,
 and its sign records whether the images of $\mathbf{e}\_1$ and $\mathbf{e}\_2$
 preserve their counter-clockwise orientation. For $\mathbf{A}$, we get
 $1 \cdot 3 - 2 \cdot (-1) = 5$. Swapping the two columns of $\mathbf{A}$
-produces $\left(\smallmatrix{2 & 1\\\\ 3 & -1}\right)$,
+produces $\left(\matrix{2 & 1\\\\ 3 & -1}\right)$,
 which spans the exact same parallelogram with its edges listed in the reverse
 order, and its determinant flips sign to $-2 - 3 = -5$. For the singular
 matrix $\mathbf{B}$, we get $2 \cdot 2 - 1 \cdot 4 = 0$: the unit square
@@ -250,7 +250,7 @@ $$
 
 Running the same argument backwards from column $n$ covers lower triangular
 matrices. Better still, it extends to blocks. Consider a *block upper
-triangular* matrix $\left(\smallmatrix{\mathbf{D}\_1 & \ast\\\\ \mathbf{0} &
+triangular* matrix $\left(\matrix{\mathbf{D}\_1 & \ast\\\\ \mathbf{0} &
 \mathbf{D}\_2}\right)$ whose square diagonal blocks
 $\mathbf{D}\_1$ and $\mathbf{D}\_2$ need not be triangular themselves. Any
 nonzero permutation term must pick its entries in the columns of
@@ -306,7 +306,7 @@ If $\mathbf{B}$ scales areas by $\det\mathbf{B}$ and $\mathbf{A}$ scales them
 by $\det\mathbf{A}$, then applying $\mathbf{B}$ followed by $\mathbf{A}$
 should scale areas by the product of the two factors. Let us check two
 examples. For our running matrix, $\mathbf{A}^2 =
-\left(\smallmatrix{-1 & 8\\\\ -4 & 7}\right)$, which has
+\left(\matrix{-1 & 8\\\\ -4 & 7}\right)$, which has
 $\det\mathbf{A}^2 = -7 + 32 = 25 = 5^2$. For the composite of
 [Composition](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#subsec_mdl-composition), $\det(\mathbf{R}\_{90}\mathbf{T}) = 0 \cdot
 1 - (-1) \cdot 1 = 1$, matching $\det\mathbf{R}\_{90} \cdot \det\mathbf{T} =
@@ -535,7 +535,7 @@ First, the scaled identity $0.1\\,\mathbf{I}\_{400}$ is as well-behaved as a
 matrix can be, with inverse $10\\,\mathbf{I}\_{400}$, yet its
 determinant $10^{-400}$ is so tiny that it underflows beneath the smallest
 positive double-precision floating-point number. Second, the extreme shear
-$\left(\smallmatrix{1 & 10^8\\\\ 0 & 1}\right)$ has
+$\left(\matrix{1 & 10^8\\\\ 0 & 1}\right)$ has
 determinant $1$, yet changing its lower-left entry by just $10^{-8}$ makes it
 singular ([Exercise: Determinant and near-singularity](#ex_mdl-geometry-linear-algebraic-ops-det-near-singular)).
 
@@ -651,7 +651,7 @@ directly to eigenvalues and singular values.
    in general. This problem finds the exceptions for $\mathbf{R}\_{90}$.
     1. Find all $2 \times 2$ matrices $\mathbf{X}$ with
        $\mathbf{X}\mathbf{R}\_{90} = \mathbf{R}\_{90}\mathbf{X}$, and show that
-       they are $\left(\smallmatrix{p & -q\\\\ q & p}\right)
+       they are $\left(\matrix{p & -q\\\\ q & p}\right)
        = p\mathbf{I} + q\mathbf{R}\_{90}$.
     1. Using $\mathbf{R}\_{90}^2 = -\mathbf{I}$, show that
        $(p\mathbf{I} + q\mathbf{R}\_{90})(r\mathbf{I} + s\mathbf{R}\_{90}) =
@@ -704,7 +704,7 @@ directly to eigenvalues and singular values.
        not know that the matrix is triangular. It factors it with row
        exchanges, like any other matrix.)
     1. The text states that a change of $10^{-8}$ in the lower left entry
-       makes the shear $\left(\smallmatrix{1 & 10^8\\\\ 0 &
+       makes the shear $\left(\matrix{1 & 10^8\\\\ 0 &
        1}\right)$ singular. Verify it, and show that no
        smaller change of a single entry does.
 
@@ -720,7 +720,7 @@ directly to eigenvalues and singular values.
        $\det(\mathbf{u}\mathbf{w}^\top) = 0$ for $n \times n$ matrices with
        $n \ge 2$.
     1. Verify the two factorizations
-       $\displaystyle \aligned{\bmatrix{\mathbf{I} & -\mathbf{u}\\\\ \mathbf{w}^\top & 1} &= \bmatrix{\mathbf{I} & \mathbf{0}\\\\ \mathbf{w}^\top & 1}\bmatrix{\mathbf{I} & -\mathbf{u}\\\\ \mathbf{0}^\top & 1 + \mathbf{w}\cdot\mathbf{u}} \\\\ &= \bmatrix{\mathbf{I} & -\mathbf{u}\\\\ \mathbf{0}^\top & 1}\bmatrix{\mathbf{I} + \mathbf{u}\mathbf{w}^\top & \mathbf{0}\\\\ \mathbf{w}^\top & 1}.}$
+       $\displaystyle \matrix{\left[\matrix{\mathbf{I} & -\mathbf{u}\\\\ \mathbf{w}^\top & 1}\right] &= \left[\matrix{\mathbf{I} & \mathbf{0}\\\\ \mathbf{w}^\top & 1}\right]\left[\matrix{\mathbf{I} & -\mathbf{u}\\\\ \mathbf{0}^\top & 1 + \mathbf{w}\cdot\mathbf{u}}\right] \\\\ &= \left[\matrix{\mathbf{I} & -\mathbf{u}\\\\ \mathbf{0}^\top & 1}\right]\left[\matrix{\mathbf{I} + \mathbf{u}\mathbf{w}^\top & \mathbf{0}\\\\ \mathbf{w}^\top & 1}\right].}$
        Use the permutation formula [Eq. 33.2.7](#eq_mdl-det-permutation) to show
        that a matrix whose last column is $\mathbf{e}\_{n+1}$ has the
        determinant of its upper-left $n \times n$ block. Deduce

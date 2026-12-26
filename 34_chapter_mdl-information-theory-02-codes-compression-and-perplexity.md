@@ -1196,7 +1196,7 @@ only after converting back to bits per character or bits per byte.
    decoder knows $n$ and $\Delta$.
     1. Use the decomposition [Eq. 37.2.2](#eq_mdl-ce2-decomp) to show that
        $L(\mathcal{D} \mid \mathcal{M}\_1) = n H\_2(\hat\theta, 1 - \hat\theta)
-       + n D\_{\textrm{KL}}^{(2)}(\hat\theta \\,\\|\\, \theta\_q)$, where the KL
+       {} + n D\_{\textrm{KL}}^{(2)}(\hat\theta \\,\\|\\, \theta\_q)$, where the KL
        divergence is that of the Bernoulli distributions with these
        parameters. In nats, this KL divergence is
        $(\theta\_q - \hat\theta)^2 / \big(2\hat\theta(1 - \hat\theta)\big)$

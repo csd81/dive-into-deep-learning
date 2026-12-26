@@ -1177,7 +1177,7 @@ what changes when gradients are noisy
        double eigenvalues $\sqrt{\beta^\star}$ and $-\sqrt{\beta^\star}$. Show
        that the matrix then has only a single eigenvector, and that the $k$-th
        power of the Jordan block
-       $\left(\smallmatrix{\rho&1\\\\0&\rho}\right)$ has
+       $\left(\matrix{\rho&1\\\\0&\rho}\right)$ has
        entry $k\rho^{k-1}$ above the diagonal.
     1. With $\\|\mathbf{e}\_k\\| \approx k\rho^k$ and
        $\log(1/\rho) \approx 2/\sqrt\kappa$, solve
@@ -1193,7 +1193,7 @@ what changes when gradients are noisy
    Lessard et al. (2016) define a one-dimensional function
    through its gradient:
 
-   $\displaystyle \nabla f(x) = \cases{ 25x, & x \lt  1, \\\\ x + 24, & 1 \le x \lt  2, \\\\ 25x - 24, & x \ge 2. }$
+   $\displaystyle \nabla f(x) = \left\lbrace\substack{ 25x, \quad  x \lt  1, \\\\ x + 24, \quad  1 \le x \lt  2, \\\\ 25x - 24, \quad  x \ge 2. }\right.$
 
     1. Show that $f$ is $\mu$-strongly convex with $\mu = 1$ and $L$-smooth
        with $L = 25$.

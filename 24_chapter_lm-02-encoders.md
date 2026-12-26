@@ -1627,7 +1627,7 @@ class TokenEmbedding:
 For an analogy $a : b :: c : x$, the method called 3CosAdd answers with the
 word $x$ whose unit vector has the largest cosine with $\mathbf{b} -
 \mathbf{a} + \mathbf{c}$, all three normalized. If the offset $\mathbf{b}
-- \mathbf{a}$ is small compared with $\mathbf{c}$, the nearest word is $c$
+{} - \mathbf{a}$ is small compared with $\mathbf{c}$, the nearest word is $c$
 itself, so the standard evaluation excludes the query words from the
 answers. We run five analogies with and without that exclusion.
 

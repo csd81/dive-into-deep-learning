@@ -196,7 +196,7 @@ $O(\delta^2)$ (Exercise
 
 We can see both rates in a concrete $2\times 2$ example. In
 [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra), we computed the iterates of
-$\mathbf{S}=\left(\smallmatrix{2&1\\\\1&2}\right)$
+$\mathbf{S}=\left(\matrix{2&1\\\\1&2}\right)$
 starting from $\mathbf{e}\_1$: $(2,1)$, $(5,4)$, $(14,13)$, and in general
 $\bigl((3^k+1)/2,\\,(3^k-1)/2\bigr)$. In terms of the unit eigenvectors
 $\mathbf{v}\_1=(1,1)/\sqrt2$ and $\mathbf{v}\_2=(1,-1)/\sqrt2$, we have
@@ -380,9 +380,9 @@ for every $k\ge 1$, is Exercise
 What Gelfand's formula does *not* tell us is what happens at any fixed, finite
 step $k$, and we have already met two matrices where that gap matters. The
 shear
-$\mathbf{T}=\left(\smallmatrix{1&1\\\\0&1}\right)$ has
+$\mathbf{T}=\left(\matrix{1&1\\\\0&1}\right)$ has
 $\rho(\mathbf{T})=1$, yet its powers
-$\mathbf{T}^k=\left(\smallmatrix{1&k\\\\0&1}\right)$ grow
+$\mathbf{T}^k=\left(\matrix{1&k\\\\0&1}\right)$ grow
 without bound, so $\rho\le 1$ does not even keep the iterates bounded. The
 Jordan block $\mathbf{J}\_2(0.99)$ has $\rho\lt 1$ and must eventually decay to
 zero, yet its powers climb to norm $37$ before turning downward, so $\rho\lt 1$
@@ -403,11 +403,11 @@ we replace the transpose by the conjugate transpose $\mathbf{A}^\ast$, requiring
 $\mathbf{A}^\ast\mathbf{A}=\mathbf{A}\mathbf{A}^\ast$). Symmetric matrices,
 orthogonal matrices, and the rotation--scaling blocks $r\mathbf{R}\_\theta$ of
 [Complex Eigenvalues](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#subsec_mdl-complex-rotation) are all normal. By contrast, our running
-example $\mathbf{A}=\left(\smallmatrix{1&2\\\\-1&3}\right)$
+example $\mathbf{A}=\left(\matrix{1&2\\\\-1&3}\right)$
 is not normal:
-$\mathbf{A}\mathbf{A}^\top=\left(\smallmatrix{5&5\\\\5&10}\right)$,
+$\mathbf{A}\mathbf{A}^\top=\left(\matrix{5&5\\\\5&10}\right)$,
 whereas
-$\mathbf{A}^\top\mathbf{A}=\left(\smallmatrix{2&-1\\\\-1&13}\right)$.
+$\mathbf{A}^\top\mathbf{A}=\left(\matrix{2&-1\\\\-1&13}\right)$.
 That failure to commute is the reason its iterates spiraled along ellipses
 rather than circles.
 
@@ -777,7 +777,7 @@ $2\sqrt{n}$.
        therefore approach $\lambda\_1$? Where does the argument use that
        $\mathbf A$ is symmetric?
     1. Repeat the experiment of Figure: Power iteration on… for
-       $\left(\smallmatrix{1&0.1\\\\0.1&1}\right)$, which
+       $\left(\matrix{1&0.1\\\\0.1&1}\right)$, which
        has the same eigenvectors as $\mathbf S$ and the eigenvalues 1.1 and
        0.9, from a random start. Plot the sine of the angle to $\mathbf v\_1$
        and the error of the Rayleigh quotient on a logarithmic scale for 30
@@ -898,7 +898,7 @@ however, are not like that. A weight matrix maps inputs of one width to outputs
 of another, and a data matrix has one row per example and one column per feature.
 Neither is applied repeatedly to its own output, and neither needs to be square.
 Even when a matrix *is* square, eigenvalues can still let us down. The shear
-$\mathbf{T}=\left(\smallmatrix{1&1\\\\0&1}\right)$ is
+$\mathbf{T}=\left(\matrix{1&1\\\\0&1}\right)$ is
 *defective*, having only a single eigenvector direction where the plane needs
 two, and in [Section 33.4](#sec_mdl-spectra-in-practice) we met a matrix whose sixth power
 stretches a vector ten-fold even though both of its eigenvalues are smaller than 1. We need a
@@ -954,7 +954,7 @@ from d2l import torch as d2l
 #### The Factorization and Its Geometry <a id="subsec_mdl-svd-rotate-scale-rotate" name="subsec_mdl-svd-rotate-scale-rotate"></a>
 
 In [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra), we saw that the symmetric matrix
-$\left(\smallmatrix{2&1\\\\1&2}\right)$ maps the unit
+$\left(\matrix{2&1\\\\1&2}\right)$ maps the unit
 circle to an ellipse whose semi-axes lie along its eigenvectors $(1,1)$ and
 $(-1,1)$, with half-lengths 3 and 1. Remarkably, a *non-symmetric* matrix also
 maps the unit circle to an ellipse (or flattens it to a line segment if the
@@ -1136,9 +1136,9 @@ $\mathbf{A}^\top\mathbf{A}$, take square roots to get the singular values, and
 map the eigenvectors through $\mathbf{A}$ to obtain the left singular vectors.
 
 Let us work through the shear by hand to see every step in action. For
-$\mathbf{T}=\left(\smallmatrix{1&1\\\\0&1}\right)$, the
+$\mathbf{T}=\left(\matrix{1&1\\\\0&1}\right)$, the
 Gram matrix is
-$\mathbf{T}^\top\mathbf{T}=\left(\smallmatrix{1&1\\\\1&2}\right)$.
+$\mathbf{T}^\top\mathbf{T}=\left(\matrix{1&1\\\\1&2}\right)$.
 It has trace 3 and determinant 1, so its characteristic polynomial is
 $\lambda^2-3\lambda+1$, giving eigenvalues $(3\pm\sqrt5)/2$. Introducing the
 golden ratio $\varphi=(1+\sqrt5)/2$, which satisfies $\varphi^2=\varphi+1$,
@@ -1161,7 +1161,7 @@ $\mathbf{u}\_2=(-1,\varphi)/\sqrt{\varphi+2}$, and indeed
 $\mathbf{T}\mathbf{v}\_2=(1-\varphi,1)/\sqrt{\varphi+2}=\varphi^{-1}\mathbf{u}\_2$
 since $(1-\varphi)\varphi=-1$. Both $\mathbf{V}$ and $\mathbf{U}$ are
 rotations
-$\mathbf{R}\_\theta=\left(\smallmatrix{\cos\theta&-\sin\theta\\\\\\sin\theta&\cos\theta}\right)$,
+$\mathbf{R}\_\theta=\left(\matrix{\cos\theta&-\sin\theta\\\\\\sin\theta&\cos\theta}\right)$,
 so the shear factors as
 
 $$
@@ -1180,7 +1180,7 @@ $1.618$ along the $x$-axis and $0.618$ along the $y$-axis, and rotates it back
 by only $31.7^\circ$. The two angles sum to $90^\circ$ because $\mathbf{u}\_1$
 is simply $\mathbf{v}\_1$ with its coordinates swapped, reflecting the symmetry
 $\mathbf{T}^\top=\mathbf{J}\mathbf{T}\mathbf{J}$ for the swap matrix
-$\mathbf{J}=\left(\smallmatrix{0&1\\\\1&0}\right)$.
+$\mathbf{J}=\left(\matrix{0&1\\\\1&0}\right)$.
 
 Does NumPy's `np.linalg.svd` agree with our hand calculation? Because singular
 vectors are only determined up to sign ([Uniqueness and the Largest Stretch](#subsec_mdl-svd-uniqueness)),
@@ -1210,7 +1210,7 @@ rotations of [Eq. 33.5.4](#eq_mdl-shear-svd).
 
 The same construction works unchanged for a rectangular matrix. Consider the
 $3\times2$ matrix with rows $(3,1)$, $(1,3)$, and $(0,2)$. Its Gram matrix is
-$\left(\smallmatrix{10&6\\\\6&14}\right)$, with
+$\left(\matrix{10&6\\\\6&14}\right)$, with
 eigenvalues $12\pm\sqrt{40}$. The next cell carries out the proof's three steps
 directly (eigenvectors of $\mathbf{A}^\top\mathbf{A}$, square roots, and
 $\mathbf{u}\_i=\mathbf{A}\mathbf{v}\_i/\sigma\_i$) and compares the result against
@@ -1316,10 +1316,10 @@ coincide, with $\mathbf{U}=\mathbf{V}$.
 For any other matrix, however, the two decompositions differ, and it is a common
 mistake to assume that singular values equal eigenvalue magnitudes. Consider the
 chapter's running matrix
-$\mathbf{A}=\left(\smallmatrix{1&2\\\\-1&3}\right)$, whose
+$\mathbf{A}=\left(\matrix{1&2\\\\-1&3}\right)$, whose
 eigenvalues are $2\pm i$, both of modulus $\sqrt5\approx2.236$
 ([Section 33.3](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#sec_mdl-eigendecompositions)). Its Gram matrix
-$\mathbf{A}^\top\mathbf{A}=\left(\smallmatrix{2&-1\\\\-1&13}\right)$
+$\mathbf{A}^\top\mathbf{A}=\left(\matrix{2&-1\\\\-1&13}\right)$
 has trace 15 and determinant 25, yielding $\sigma\_{1,2}^2=(15\pm5\sqrt5)/2$ and
 therefore $\sigma\_{1,2}=(5\pm\sqrt5)/2\approx3.618,\\,1.382$, far from $2.236$.
 Still, one clean identity links the two lists for every square matrix:
@@ -1406,9 +1406,9 @@ one-to-one bijection onto the column space; everything in the null space is sent
 to zero.
 
 To see this in the simplest nontrivial case, consider the singular matrix
-$\mathbf{B}=\left(\smallmatrix{2&1\\\\4&2}\right)$ from
+$\mathbf{B}=\left(\matrix{2&1\\\\4&2}\right)$ from
 [Section 33.2](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#sec_mdl-linear-maps). Its Gram matrix
-$\left(\smallmatrix{20&10\\\\10&5}\right)$ has eigenvalues
+$\left(\matrix{20&10\\\\10&5}\right)$ has eigenvalues
 25 and 0, so $\sigma\_1=5$, $\sigma\_2=0$, and $r=1$. The four subspaces are the
 lines spanned by
 

@@ -146,7 +146,7 @@ $\mathbf{B}$ must annihilate at least one direction inside the span of the top
 $k+1$ right singular vectors, and $\mathbf{A}$ stretches every direction in that
 span by at least $\sigma\_{k+1}$. For the shear $\mathbf{T}$ with $k=1$, the
 truncation
-$\mathbf{T}\_1=\varphi\\,\mathbf{u}\_1\mathbf{v}\_1^\top=\tfrac{1}{\sqrt5}\left(\smallmatrix{\varphi&\varphi^2\\\\1&\varphi}\right)\approx\left(\smallmatrix{0.724&1.171\\\\0.447&0.724}\right)$
+$\mathbf{T}\_1=\varphi\\,\mathbf{u}\_1\mathbf{v}\_1^\top=\tfrac{1}{\sqrt5}\left(\matrix{\varphi&\varphi^2\\\\1&\varphi}\right)\approx\left(\matrix{0.724&1.171\\\\0.447&0.724}\right)$
 misses by $1/\varphi=0.618$ in both norms (the residual has rank one, so its
 spectral and Frobenius norms coincide), and no rank-one matrix can get closer.
 
@@ -451,7 +451,7 @@ $$
 where $\boldsymbol{\Sigma}^{+}$ has shape $n\times m$, the transpose shape of
 $\boldsymbol{\Sigma}$. Geometrically, $\mathbf{A}^{+}$ reverses every stretch
 that can be reversed and sends the left null space to zero. For the shear,
-$\mathbf{T}^{+}=\mathbf{T}^{-1}=\left(\smallmatrix{1&-1\\\\0&1}\right)$;
+$\mathbf{T}^{+}=\mathbf{T}^{-1}=\left(\matrix{1&-1\\\\0&1}\right)$;
 for $\mathbf{A}=(1\\;\\;1)$,
 $\mathbf{A}^{+}=\mathbf{v}\_1\sigma\_1^{-1}u\_1=(\tfrac12,\tfrac12)^\top$, so
 $\mathbf{A}^{+}\cdot2=(1,1)$.
@@ -562,7 +562,7 @@ finite-precision rounding. Before trusting a computed solution, we need to know
 how much a tiny change in the data can alter the answer. A simple $2\times2$
 system reveals how dramatic the amplification can be. Consider
 $\mathbf{K}\mathbf{x}=\mathbf{b}$ with
-$\mathbf{K}=\left(\smallmatrix{1&1\\\\1&1.0001}\right)$
+$\mathbf{K}=\left(\matrix{1&1\\\\1&1.0001}\right)$
 and $\mathbf{b}=(2,2.0001)$. Its exact solution is $\mathbf{x}=(1,1)$. Now
 nudge $b\_2$ by just $10^{-4}$, to $2.0002$: the solution jumps all the way to
 $(0,2)$. A perturbation of roughly three parts in $10^5$ in the data has
@@ -763,12 +763,12 @@ $z=e^{i\theta}|z|$. Note that $\mathbf{Q}$ need not be a pure rotation: when
 $\mathbf{A}$ is invertible, $\det\mathbf{Q}=\mathrm{sign}\det\mathbf{A}$,
 so $\mathbf{Q}$ includes a reflection whenever $\det\mathbf{A}\lt 0$. For the
 shear $\mathbf{T}$, [Eq. 33.5.4](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#eq_mdl-shear-svd) yields
-$\mathbf{Q}=\mathbf{R}\_{31.7^\circ}\mathbf{R}\_{58.3^\circ}^\top=\mathbf{R}\_{-26.6^\circ}=\tfrac{1}{\sqrt5}\left(\smallmatrix{2&1\\\\-1&2}\right)$
+$\mathbf{Q}=\mathbf{R}\_{31.7^\circ}\mathbf{R}\_{58.3^\circ}^\top=\mathbf{R}\_{-26.6^\circ}=\tfrac{1}{\sqrt5}\left(\matrix{2&1\\\\-1&2}\right)$
 (since $\tan26.6^\circ=\tfrac12$) and
-$\mathbf{P}=\tfrac{1}{\sqrt5}\left(\smallmatrix{2&1\\\\1&3}\right)$.
+$\mathbf{P}=\tfrac{1}{\sqrt5}\left(\matrix{2&1\\\\1&3}\right)$.
 Checking the product confirms
-$\mathbf{Q}\mathbf{P}=\tfrac15\left(\smallmatrix{5&5\\\\0&5}\right)=\mathbf{T}$
-and $\mathbf{P}^2=\left(\smallmatrix{1&1\\\\1&2}\right)=\mathbf{T}^\top\mathbf{T}$.
+$\mathbf{Q}\mathbf{P}=\tfrac15\left(\matrix{5&5\\\\0&5}\right)=\mathbf{T}$
+and $\mathbf{P}^2=\left(\matrix{1&1\\\\1&2}\right)=\mathbf{T}^\top\mathbf{T}$.
 
 For a rectangular matrix $\mathbf{M}$ with thin SVD
 $\mathbf{M}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$, the polar factor is

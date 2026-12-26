@@ -2073,7 +2073,7 @@ for r, run_scores in enumerate(all_scores):
 
 In every run, between one and three block-1 heads specialize as previous-token heads,
 while block-2 heads concentrate attention on the induction target $j = i + 1
-- L$.
+{} - L$.
 
 #### The Copy Matrix <a id="the-copy-matrix" name="the-copy-matrix"></a>
 

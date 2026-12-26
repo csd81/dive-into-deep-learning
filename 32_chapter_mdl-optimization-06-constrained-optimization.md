@@ -1432,7 +1432,7 @@ lasso with exact zeros that subgradient descent cannot attain.
    [Eq. 35.6.13](#eq_mdl-opt-ista) for $F = s + \psi$. With
    $\mathbf{v}\_1 = \mathbf{x}\_0$ and $t\_1 = 1$, it iterates for $k \ge 1$
 
-   $\displaystyle \aligned{\mathbf{x}\_k &= \mathrm{prox}\_{\eta \psi}\bigl(\mathbf{v}\_k - \eta \nabla s(\mathbf{v}\_k)\bigr), \\\\ t\_{k+1} &= \tfrac12\Bigl(1 + \sqrt{1 + 4t\_k^2}\Bigr), \\\\ \mathbf{v}\_{k+1} &= \mathbf{x}\_k + \frac{t\_k - 1}{t\_{k+1}}\\,(\mathbf{x}\_k - \mathbf{x}\_{k-1}).}$
+   $\displaystyle \matrix{\mathbf{x}\_k &= \mathrm{prox}\_{\eta \psi}\bigl(\mathbf{v}\_k - \eta \nabla s(\mathbf{v}\_k)\bigr), \\\\ t\_{k+1} &= \tfrac12\Bigl(1 + \sqrt{1 + 4t\_k^2}\Bigr), \\\\ \mathbf{v}\_{k+1} &= \mathbf{x}\_k + \frac{t\_k - 1}{t\_{k+1}}\\,(\mathbf{x}\_k - \mathbf{x}\_{k-1}).}$
 
    With $\eta = 1/L$ its objective gap satisfies
    $F(\mathbf{x}\_k) - F^\star \le 2L\\|\mathbf{x}\_0 - \mathbf{x}^\star\\|^2/(k+1)^2$,

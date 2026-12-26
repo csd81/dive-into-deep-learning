@@ -1493,7 +1493,7 @@ Visual inspection easily spots catastrophic collapse, but comparing two working 
 
 1. **Fréchet Inception Distance (FID)** (Heusel et al., 2017) fits multivariate Gaussians $\mathcal{N}(\mu\_p, \Sigma\_p)$ and $\mathcal{N}(\mu\_q, \Sigma\_q)$ to the real and generated feature clouds and computes the squared Wasserstein-2 distance between them (Dowson & Landau, 1982; Givens & Shortt, 1984):
 
-   $\displaystyle \aligned{ \mathrm{FID} &= \big\\| \mu\_p - \mu\_q \big\\|^2 \\ &\quad + \mathrm{tr}\\!\Big( \Sigma\_p + \Sigma\_q - 2 \big( \Sigma\_p^{1/2}\\, \Sigma\_q\\, \Sigma\_p^{1/2} \big)^{1/2} \Big). }$
+   $\displaystyle \matrix{ \mathrm{FID} &= \big\\| \mu\_p - \mu\_q \big\\|^2 \\\\ &\quad + \mathrm{tr}\\!\Big( \Sigma\_p + \Sigma\_q - 2 \big( \Sigma\_p^{1/2}\\, \Sigma\_q\\, \Sigma\_p^{1/2} \big)^{1/2} \Big). }$
 
    <p align="right">(16.5.1)</p>
 
@@ -1503,7 +1503,7 @@ Visual inspection easily spots catastrophic collapse, but comparing two working 
 
 2. **Kernel Inception Distance (KID)** (Binkowski et al., 2018) computes the unbiased squared Maximum Mean Discrepancy (`d2l.mmd2_unbiased`, [Section 16.2](22_chapter_generative-adversarial-networks-01-notation.md#sec_gan_objectives)) using the cubic polynomial kernel $k(u, v) = (u^\top v / d + 1)^3$, which compares feature moments up to order three (Exercise [Moments captured by FID and KID](#ex_dcgan-moments-fid-kid)):
 
-   $\displaystyle \aligned{ \widehat{\mathrm{MMD}}^2 &= \frac{1}{n\_p(n\_p-1)} \sum\_{i \neq i'} k\big(\phi(x\_i), \phi(x\_{i'})\big) \\ &\quad + \frac{1}{n\_q(n\_q-1)} \sum\_{j \neq j'} k\big(\phi(x'\_j), \phi(x'\_{j'})\big) \\ &\quad - \frac{2}{n\_p n\_q} \sum\_{i,j} k\big(\phi(x\_i), \phi(x'\_j)\big). }$
+   $\displaystyle \matrix{ \widehat{\mathrm{MMD}}^2 &= \frac{1}{n\_p(n\_p-1)} \sum\_{i \neq i'} k\big(\phi(x\_i), \phi(x\_{i'})\big) \\\\ &\quad + \frac{1}{n\_q(n\_q-1)} \sum\_{j \neq j'} k\big(\phi(x'\_j), \phi(x'\_{j'})\big) \\\\ &\quad - \frac{2}{n\_p n\_q} \sum\_{i,j} k\big(\phi(x\_i), \phi(x'\_j)\big). }$
 
    <p align="right">(16.5.2)</p>
 
@@ -1697,7 +1697,7 @@ DCGAN stabilizes convolutional adversarial training under the classic logistic l
 
 1. <a id="ex_dcgan-scale-free-overfitting-statistic" name="ex_dcgan-scale-free-overfitting-statistic"></a>[code] **Scale-free critic overfitting statistics.** To compare critic memorization across objectives with different score scales, Karras et al. (2020) define
 
-   $\displaystyle \aligned{ r\_v &= \frac{\mathbb{E}[D\_{\textrm{train}}] - \mathbb{E}[D\_{\textrm{holdout}}]}{\mathbb{E}[D\_{\textrm{train}}] - \mathbb{E}[D\_{\textrm{generated}}]}, \\ r\_t &= \mathbb{E}\big[\mathrm{sign}(D\_{\textrm{train}})\big]. }$
+   $\displaystyle \matrix{ r\_v &= \frac{\mathbb{E}[D\_{\textrm{train}}] - \mathbb{E}[D\_{\textrm{holdout}}]}{\mathbb{E}[D\_{\textrm{train}}] - \mathbb{E}[D\_{\textrm{generated}}]}, \\\\ r\_t &= \mathbb{E}\big[\mathrm{sign}(D\_{\textrm{train}})\big]. }$
 
     1. Show that $r\_v$ is invariant to positive affine transformations $D \mapsto aD + c$ ($a \gt  0$), whereas the raw gap $\mathbb{E}[D\_{\textrm{train}}] - \mathbb{E}[D\_{\textrm{holdout}}]$ scales with $a$ and $r\_t$ depends on the shift $c$.
     1. For a shift-invariant pairing critic, under what transformations of $D$ is $\mathbb{E}[\mathrm{sign}(D\_{\textrm{train}} - D\_{\textrm{holdout}})]$ invariant, and what value does it take when training and held-out scores have identical distributions?

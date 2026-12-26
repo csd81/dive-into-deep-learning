@@ -1124,9 +1124,9 @@ Thus $p\_{\mathbf y}$ is the Gaussian density with the claimed mean and
 covariance. $\blacksquare$
 
 Invertibility is necessary here. If
-$\mathbf A=\left(\smallmatrix{1&1\\\\1&1}\right)$, the
+$\mathbf A=\left(\matrix{1&1\\\\1&1}\right)$, the
 two output coordinates are always identical and
-$\mathbf A\boldsymbol\Sigma\mathbf A^\top=\left(\smallmatrix{6&6\\\\6&6}\right)$
+$\mathbf A\boldsymbol\Sigma\mathbf A^\top=\left(\matrix{6&6\\\\6&6}\right)$
 is singular. The resulting random vector lives entirely along the line
 $y\_1=y\_2$ and has no two-dimensional density in the plane.
 
@@ -1214,7 +1214,7 @@ construction, the residual is uncorrelated with $\mathbf x\_2$:
 $\textrm{Cov}(\mathbf r,\mathbf x\_2)=\boldsymbol\Sigma\_{12}-\mathbf B\boldsymbol\Sigma\_{22}=\mathbf 0$.
 The linear map $\mathbf x\mapsto(\mathbf r,\mathbf x\_2)$ corresponds to the
 square block matrix
-$\left(\smallmatrix{\mathbf I&-\mathbf B\\\\\\mathbf 0&\mathbf I}\right)$,
+$\left(\matrix{\mathbf I&-\mathbf B\\\\\\mathbf 0&\mathbf I}\right)$,
 whose determinant is $1$, so $(\mathbf r,\mathbf x\_2)$ is jointly Gaussian by
 our proposition on invertible linear maps. Since its off-diagonal covariance
 blocks vanish ($\textrm{Cov}(\mathbf r,\mathbf x\_2)=\mathbf 0$), its covariance
@@ -1454,7 +1454,7 @@ linear regression.
        $\sqrt{3/20}$.
 
 1. <a id="ex_mdl-distributions-two-factors" name="ex_mdl-distributions-two-factors"></a>**Two factors of one covariance.** ● Let
-   $\boldsymbol\Sigma=\left(\smallmatrix{2&1\\\\1&2}\right)$.
+   $\boldsymbol\Sigma=\left(\matrix{2&1\\\\1&2}\right)$.
     1. Compute the Cholesky factor $\mathbf L$ by hand, and the eigen-factor
        $\mathbf M=\mathbf V\mathrm{diag}(\sqrt{\gamma\_1},\sqrt{\gamma\_2})$
        from the eigenvectors and eigenvalues found in the text.

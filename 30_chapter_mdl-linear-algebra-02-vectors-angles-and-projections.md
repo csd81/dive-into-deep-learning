@@ -50,7 +50,7 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        $\mathbf{x} - \mathbf{P}\mathbf{x}$ is orthogonal to it. Deduce via
        Pythagoras' theorem that $\mathbf{P}\mathbf{x}$ is the closest point in
        the column space, without invoking an orthonormal basis.
-    1. The matrix $\mathbf{P}\_{\mathrm{o}} = \left(\smallmatrix{1&1\\\\0&0}\right)$
+    1. The matrix $\mathbf{P}\_{\mathrm{o}} = \left(\matrix{1&1\\\\0&0}\right)$
        satisfies $\mathbf{P}\_{\mathrm{o}}^2 = \mathbf{P}\_{\mathrm{o}}$ but is
        not symmetric. For $\mathbf{x} = (1, 1)$, compute
        $\mathbf{P}\_{\mathrm{o}}\mathbf{x}$ and the orthogonal projection of
@@ -189,11 +189,11 @@ nonlinearity even sees them.
 
 Even a square matrix can lose information. Consider the running matrix of this
 chapter,
-$\mathbf{A} = \left(\smallmatrix{1 & 2\\\\ -1 & 3}\right)$.
+$\mathbf{A} = \left(\matrix{1 & 2\\\\ -1 & 3}\right)$.
 It sends $(2, -1)$ to $(0, -5)$, and there is another matrix that sends
 $(0, -5)$ right back to $(2, -1)$. In fact, that second matrix undoes
 $\mathbf{A}$ on every input, so $\mathbf{A}$ loses nothing. Contrast this with
-$\mathbf{B} = \left(\smallmatrix{2 & 1\\\\ 4 & 2}\right)$,
+$\mathbf{B} = \left(\matrix{2 & 1\\\\ 4 & 2}\right)$,
 which sends both $(1, 1)$ and $(0, 3)$ to $(3, 6)$. Given only the output
 $(3, 6)$, we have no way to tell which input produced it, so no matrix can
 reverse $\mathbf{B}$.
@@ -834,12 +834,12 @@ $$
 <a id="eq_mdl-inverse-2x2" name="eq_mdl-inverse-2x2"></a>
 
 A quick multiplication confirms it: multiplying
-$\left(\smallmatrix{s & -q\\\\ -r & p}\right)$ by
+$\left(\matrix{s & -q\\\\ -r & p}\right)$ by
 $\mathbf{A}$ in either order yields $(ps - qr)\\,\mathbf{I}$, and dividing by
 $ps - qr$ leaves $\mathbf{I}$. The condition $ps - qr \neq 0$ cannot be
 dropped. If $ps - qr = 0$, that product is the zero matrix; multiplying both
 sides by a hypothetical inverse $\mathbf{A}^{-1}$ would force
-$\left(\smallmatrix{s & -q\\\\ -r & p}\right) =
+$\left(\matrix{s & -q\\\\ -r & p}\right) =
 \mathbf{0}$, and hence $\mathbf{A} = \mathbf{0}$, which plainly has no
 inverse. We will meet the quantity $ps - qr$ again as a signed area in
 [Area of a Parallelogram](30_chapter_mdl-linear-algebra-03-matrices-as-linear-maps.md#subsec_mdl-parallelogram-area). For our running matrix,

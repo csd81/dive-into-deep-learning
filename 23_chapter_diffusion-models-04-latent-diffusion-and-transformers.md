@@ -1987,7 +1987,7 @@ leading to the observed $\mathbf{x}\_t$.
 
 A binary token that flips with probability $0.1$ at every step shows the
 posterior at work. Here
-$\mathbf{Q}\_1 = \mathbf{Q}\_2 = \left(\smallmatrix{ 0.9 & 0.1 \\\\ 0.1 & 0.9 }\right)$.
+$\mathbf{Q}\_1 = \mathbf{Q}\_2 = \left(\matrix{ 0.9 & 0.1 \\\\ 0.1 & 0.9 }\right)$.
 Start from the first value, $\mathbf{x}\_0 = (1, 0)$, and suppose that
 after two steps the token shows the second value, $\mathbf{x}\_2 = (0, 1)$.
 This happens with probability $0.9 \cdot 0.1 + 0.1 \cdot 0.9 = 0.18$, the

@@ -209,7 +209,7 @@ A finite step is not a flow, and the proposition does not constrain it.
 
 One more dimension removes the obstruction. The rotation field
 $\dot{\mathbf{x}}=\mathbf K\mathbf{x}$ of [Section 38.1](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers),
-with $\mathbf K=\left(\smallmatrix{0&-1\\\\1&0}\right)$,
+with $\mathbf K=\left(\matrix{0&-1\\\\1&0}\right)$,
 has the flow $e^{s\mathbf K}=\cos s\\,\mathbf{I}+\sin s\\,\mathbf K$, which
 turns the plane by the angle $s$. Run $\pi$ times as fast, as
 $\dot{\mathbf{x}}=\pi \mathbf K\mathbf{x}$, it has the time-one map
@@ -570,7 +570,7 @@ at $N=1000$, against the exact $e^2=7.389$. The gaps $1.27$, $0.145$ and
 $0.0148$ shrink tenfold per tenfold $N$.
 
 The spiral field of [Section 38.1](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers), $\dot{\mathbf{x}}=\mathbf A\mathbf{x}$
-with $\mathbf A=\left(\smallmatrix{-0.5&-1\\\\1&-0.5}\right)$,
+with $\mathbf A=\left(\matrix{-0.5&-1\\\\1&-0.5}\right)$,
 gives the same check in two dimensions with every ingredient in closed form.
 For a linear field the Jacobian is $\mathbf A$ at every point, so the two
 recursions displayed above are one and the same. What is left to measure is

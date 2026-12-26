@@ -597,7 +597,7 @@ since $\\|(\mathbf{U}^\top \mathbf{A} \mathbf{V})\\|\_2 \le \\|\mathbf{A}\\|\_2 
 
 <a id="fig_opt_norm_balls" name="fig_opt_norm_balls"></a>
 
-Whereas Adam equalizes update magnitudes across *individual matrix entries* (which can still collapse onto a rank- $1$ direction, as $\mathrm{sign}\\!\bmatrix{3 & 1\\\\ 1 & 1} = \bmatrix{1 & 1\\\\ 1 & 1}$ has singular values $2$ and $0$), spectral steepest descent $-\eta\mathbf{U}\mathbf{V}^\top$ moves with equal step size $\eta$ along every active singular direction $(\mathbf{u}\_i, \mathbf{v}\_i)$ of the gradient. Figure: Singular values of a gradient matrix… shows what this does to the spectrum: a gradient dominated by a few directions becomes an update that weights all of them equally.
+Whereas Adam equalizes update magnitudes across *individual matrix entries* (which can still collapse onto a rank- $1$ direction, as $\mathrm{sign}\\!\left[\matrix{3 & 1\\\\ 1 & 1}\right] = \left[\matrix{1 & 1\\\\ 1 & 1}\right]$ has singular values $2$ and $0$), spectral steepest descent $-\eta\mathbf{U}\mathbf{V}^\top$ moves with equal step size $\eta$ along every active singular direction $(\mathbf{u}\_i, \mathbf{v}\_i)$ of the gradient. Figure: Singular values of a gradient matrix… shows what this does to the spectrum: a gradient dominated by a few directions becomes an update that weights all of them equally.
 
 ![Singular values of a gradient matrix $\mathbf{G} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ relative to the largest, $\sigma\_i/\sigma\_1$ (left), and of its orthogonalization $\mathbf{U}\mathbf{V}^\top$ (right). Orthogonalization keeps the singular vectors and sets every nonzero singular value to $1$, so the update moves by $\eta$ along each of them.](img/mdl-opt-muon-spectrum.svg)
 

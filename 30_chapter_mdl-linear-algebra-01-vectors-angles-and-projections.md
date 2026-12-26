@@ -572,7 +572,7 @@ $$
 
 These are the matrix form of the $2 \times 2$ system we solved by hand:
 for the line fit, $\mathbf{A} = [\mathbf{1}\ \mathbf{t}]$ gives
-$\mathbf{A}^\top\mathbf{A} = \left(\smallmatrix{3&3\\\\3&5}\right)$
+$\mathbf{A}^\top\mathbf{A} = \left(\matrix{3&3\\\\3&5}\right)$
 and $\mathbf{A}^\top\mathbf{y} = (6, 0)$. Whenever the columns of $\mathbf{A}$
 are linearly independent, $\mathbf{A}^\top\mathbf{A}$ is invertible and the
 optimal coefficients $\hat{\mathbf{x}}$ are unique. Even when the columns are
@@ -638,7 +638,7 @@ $$
 In matrix notation, this is $\mathbf{A} = \mathbf{Q}\mathbf{R}$, where
 $\mathbf{A} = [\mathbf{a}\_1\ \mathbf{a}\_2]$,
 $\mathbf{Q} = [\mathbf{q}\_1\ \mathbf{q}\_2]$, and
-$\mathbf{R} = \left(\smallmatrix{5&0.6\\\\0&0.8}\right)$
+$\mathbf{R} = \left(\matrix{5&0.6\\\\0&0.8}\right)$
 collects the dot products $\mathbf{q}\_i\cdot\mathbf{a}\_j$. Notice why
 $\mathbf{R}$ is upper triangular: by construction, each $\mathbf{a}\_j$ depends
 only on $\mathbf{q}\_1, \ldots, \mathbf{q}\_j$.
@@ -1132,7 +1132,7 @@ $(\mathbf{w}\_i - \mathbf{w}\_j)\cdot\mathbf{x} + (b\_i - b\_j) = 0$ where their
 two scores tie.
 
 To see this concretely, take our chapter's running matrix
-$\mathbf{A} = \left(\smallmatrix{1&2\\\\-1&3}\right)$ and
+$\mathbf{A} = \left(\matrix{1&2\\\\-1&3}\right)$ and
 the input $\mathbf{x} = (2, -1)$. Row one yields $1\cdot 2 + 2\cdot(-1) = 0$,
 meaning $\mathbf{x}$ lies directly on the hyperplane through the origin with
 normal $(1, 2)$. Row two yields $-2 - 3 = -5$, placing $\mathbf{x}$ on the

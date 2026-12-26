@@ -75,7 +75,7 @@ combination are differentiable with respect to $\mathbf{q}$, $\mathbf{k}\_i$,
 and $\mathbf{v}\_i$.
 
 As a concrete vector example, take $a(\mathbf{q}, \mathbf{k}) = -\\|\mathbf{q}
-- \mathbf{k}\\|^2$ with query $\mathbf{q} = (1, 1)$, keys $\mathbf{k}\_1 = (1,
+{} - \mathbf{k}\\|^2$ with query $\mathbf{q} = (1, 1)$, keys $\mathbf{k}\_1 = (1,
 1)$, $\mathbf{k}\_2 = (2, 1)$, $\mathbf{k}\_3 = (0, 0)$, and values
 $\mathbf{v}\_1 = (1, 3)$, $\mathbf{v}\_2 = (0, 0)$, $\mathbf{v}\_3 = (4, 1)$.
 The scores are $0$, $-1$, and $-2$, yielding softmax weights
@@ -473,7 +473,7 @@ $$
    $\big(1/(1 + 2e),\\, e/(1 + 2e),\\, e/(1 + 2e)\big) \approx
    (0.155, 0.422, 0.422)$.
 4. *Weighted sum:* $\mathbf{o}\_1 = 0.787\\,\mathbf{v}\_1 + 0.107\\,\mathbf{v}\_2
-   + 0.107\\,\mathbf{v}\_3 \approx (0.893, 0.213)$ and $\mathbf{o}\_2 \approx
+   {} + 0.107\\,\mathbf{v}\_3 \approx (0.893, 0.213)$ and $\mathbf{o}\_2 \approx
    (0.578, 0.845)$.
 
 Even an orthogonal key receives nonzero softmax weight ($0.107$), and keys
@@ -1249,7 +1249,7 @@ the minimum mean-squared error estimator of $\mathbf{v}\_1$ is the conditional
 expectation $\mathbb{E}[\mathbf{v}\_1 \mid \mathbf{m}] =
 \tfrac{\alpha\_1}{\alpha\_1^2 + \alpha\_2^2}\\, \mathbf{m}$, which is linear in
 $\mathbf{m}$ and leaves residual variance $1 - \tfrac{\alpha\_1^2}{\alpha\_1^2
-+ \alpha\_2^2} = \tfrac{\alpha\_2^2}{\alpha\_1^2 + \alpha\_2^2}$ per coordinate.
+{} + \alpha\_2^2} = \tfrac{\alpha\_2^2}{\alpha\_1^2 + \alpha\_2^2}$ per coordinate.
 By symmetry, estimating $\mathbf{v}\_2$ leaves residual variance
 $\tfrac{\alpha\_1^2}{\alpha\_1^2 + \alpha\_2^2}$ per coordinate. Their sum is
 $1$ per coordinate out of a total target variance of $2$ per coordinate,

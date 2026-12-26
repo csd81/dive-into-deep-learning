@@ -167,7 +167,7 @@ Part 7 of 8 of [Dynamics: Differential Equations and Generative Flows](35_chapte
    marginals $p\_t$ on $[0, T]$. In reverse time $\bar t = T - t$, the exact
    reversal and the model are
 
-   $\displaystyle \aligned{d\mathbf{x} &= \left[ -\mathbf{f} + g^2\\, \nabla \log p\_t \right] d\bar t + g\\, d\mathbf{B}\_{\bar t}, \\\\ d\mathbf{x} &= \left[ -\mathbf{f} + g^2\\, \mathbf{s}\_{\boldsymbol{\theta}}(\mathbf{x}, t) \right] d\bar t + g\\, d\mathbf{B}\_{\bar t},}$
+   $\displaystyle \matrix{d\mathbf{x} &= \left[ -\mathbf{f} + g^2\\, \nabla \log p\_t \right] d\bar t + g\\, d\mathbf{B}\_{\bar t}, \\\\ d\mathbf{x} &= \left[ -\mathbf{f} + g^2\\, \mathbf{s}\_{\boldsymbol{\theta}}(\mathbf{x}, t) \right] d\bar t + g\\, d\mathbf{B}\_{\bar t},}$
 
    evaluated at $t = T - \bar t$. The first has marginals $p\_t$; the second,
    started from a prior $\pi$ at $\bar t = 0$, has marginals $q\_t$. Assume that
@@ -182,7 +182,7 @@ Part 7 of 8 of [Dynamics: Differential Equations and Generative Flows](35_chapte
        $\tfrac12 g^2\\, \mathbb{E}\_{p\_t} \\| \mathbf{s}\_{\boldsymbol{\theta}} - \nabla \log p\_t \\|^2$,
        integrate over $\bar t$, and obtain
 
-       $\displaystyle \aligned{D\_{\textrm{KL}}(p\_0 \\,\\|\\, q\_0) &\le D\_{\textrm{KL}}(p\_T \\,\\|\\, \pi) \\\\ &\quad + \frac12 \int\_0^T g(t)^2\\, \mathbb{E}\_{p\_t} \left\\| \mathbf{s}\_{\boldsymbol{\theta}}(\mathbf{x}, t) - \nabla \log p\_t(\mathbf{x}) \right\\|^2 dt.}$
+       $\displaystyle \matrix{D\_{\textrm{KL}}(p\_0 \\,\\|\\, q\_0) &\le D\_{\textrm{KL}}(p\_T \\,\\|\\, \pi) \\\\ &\quad + \frac12 \int\_0^T g(t)^2\\, \mathbb{E}\_{p\_t} \left\\| \mathbf{s}\_{\boldsymbol{\theta}}(\mathbf{x}, t) - \nabla \log p\_t(\mathbf{x}) \right\\|^2 dt.}$
 
        Under which condition on $q\_t$ is the bound of the derivative tight?
     1. Repeat (a) and (b) for the probability-flow ODE with

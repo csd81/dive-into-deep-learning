@@ -989,8 +989,8 @@ with entropic regularization.
        $\textrm{OT}\_\varepsilon$ with a large $\varepsilon$ learn?
     1. The Sinkhorn divergence
        $S\_\varepsilon(P, Q) = \textrm{OT}\_\varepsilon(P, Q)
-       - \tfrac{1}{2} \textrm{OT}\_\varepsilon(P, P)
-       - \tfrac{1}{2} \textrm{OT}\_\varepsilon(Q, Q)$ removes this bias
+       {} - \tfrac{1}{2} \textrm{OT}\_\varepsilon(P, P)
+       {} - \tfrac{1}{2} \textrm{OT}\_\varepsilon(Q, Q)$ removes this bias
        (Genevay et al., 2018; Feydy et al., 2019).
        Compute $S\_\varepsilon(P, Q)$ for `p_w` and `q_w` with the absolute
        cost `C` at $\varepsilon \in \\{10^{-3}, 10^{-2}, \ldots, 10^3\\}$. At

@@ -754,7 +754,7 @@ ill-conditioning is stiffness.
        Which of the three methods covers the most time per field evaluation
        without growing?
     1. For the rotational field
-       $\dot{\mathbf{x}} = \left(\smallmatrix{0&-b\\\\b&0}\right)\mathbf{x}$,
+       $\dot{\mathbf{x}} = \left(\matrix{0&-b\\\\b&0}\right)\mathbf{x}$,
        show that forward Euler multiplies $\\|\mathbf{x}\\|$ by
        $\sqrt{1 + h^2 b^2}$ per step and that backward Euler divides it by the
        same factor. By which factor does each method change $\\|\mathbf{x}\\|$
@@ -779,7 +779,7 @@ ill-conditioning is stiffness.
    [Linearization at Fixed Points](35_chapter_mdl-dynamics-01-notation.md#subsec_mdl-ode-linearization) with the heavy damping $c=50$, from
    $(\phi,\omega)=(1,0)$ to $T=2$.
     1. Compute the eigenvalues of its Jacobian
-       $\mathbf J(\phi,\omega)=\left(\smallmatrix{0&1\\\\-\cos\phi&-c}\right)$
+       $\mathbf J(\phi,\omega)=\left(\matrix{0&1\\\\-\cos\phi&-c}\right)$
        at the bottom, $(0,0)$, and the step-size limits of forward Euler and
        RK4 that they imply.
     1. Show that after the fast transient the motion nearly satisfies

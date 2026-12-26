@@ -1180,7 +1180,7 @@ supports lie.
     1. Assume that the components are well separated, so that almost every
        $x$ has non-negligible density under at most one of them. Show that
        $D\_{\textrm{KL}}(P\\|Q) \approx w\_2 \Delta^2 / (2 s^2)
-       + w\_1 \log w\_1 + w\_2 \log w\_2$. Evaluate the approximation for
+       {} + w\_1 \log w\_1 + w\_2 \log w\_2$. Evaluate the approximation for
        the mixture of that experiment, and check it
        with `kl(log_p(x), log_q(x, [-2.0, np.log(0.6)]), x)`. The experiment
        prints two values in its forward-KL column to compare with:

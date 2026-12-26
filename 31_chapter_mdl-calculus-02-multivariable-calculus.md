@@ -745,7 +745,7 @@ of $\psi$ at $(-1/\sqrt{2}, 0)$, which equals
 $e^{-1/2}\mathrm{diag}(2\sqrt{2}, \sqrt{2})$, while panel (b) shows its
 negative at $(+1/\sqrt{2}, 0)$. Panel (c) shows the origin of
 $x^4 + y^4 - 4xy$, whose Hessian is
-$\left(\smallmatrix{ 0 & -4 \\\\ -4 & 0 }\right)$. Panel
+$\left(\matrix{ 0 & -4 \\\\ -4 & 0 }\right)$. Panel
 (d) reuses the log-sum-exp Hessian [Eq. 34.2.7](#eq_mdl-lse-hessian) purely as an
 example matrix: log-sum-exp itself has no critical point, because its
 gradient, the softmax, never vanishes.
@@ -1074,7 +1074,7 @@ $\nabla f = \mathbf{0}$ with the Lagrange condition $\nabla f = \mu\nabla g$.
     1. Show that $f(\mathbf{x}) = \mu$ at every constrained critical point.
        Why does a constrained maximum exist? Conclude that the maximum is
        $\lambda\_{\max}(\mathbf{A})$ and the minimum $\lambda\_{\min}(\mathbf{A})$.
-    1. For $\mathbf{A} = \left(\smallmatrix{ 2 & 1 \\\\ 1 & 2 }\right)$
+    1. For $\mathbf{A} = \left(\matrix{ 2 & 1 \\\\ 1 & 2 }\right)$
        find the maximizers and minimizers and their values, and check at a
        maximizer that the level set of $f$ through it is tangent to the unit
        circle.

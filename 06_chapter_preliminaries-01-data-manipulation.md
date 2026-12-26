@@ -1071,7 +1071,7 @@ What happens when a 50-layer network multiplies an input vector $\mathbf{x}$ by 
 
 $$\mathbf{A}\mathbf{v} = \lambda \mathbf{v} \quad \Longrightarrow \quad \mathbf{A}^k\mathbf{v} = \lambda^k\mathbf{v}.$$
 
-For our symmetric matrix $\mathbf{S} = \left[\smallmatrix{ 2 & 1 \\\\ 1 & 2 }\right]$, $(1, 1)$ is an eigenvector with $\lambda = 3$ and $(-1, 1)$ is an eigenvector with $\lambda = 1$ (Figure: Left: $\mathbf{S}$ maps the unit circle (dashed) to an ellipse whose…).
+For our symmetric matrix $\mathbf{S} = \left[\matrix{ 2 & 1 \\\\ 1 & 2 }\right]$, $(1, 1)$ is an eigenvector with $\lambda = 3$ and $(-1, 1)$ is an eigenvector with $\lambda = 1$ (Figure: Left: $\mathbf{S}$ maps the unit circle (dashed) to an ellipse whose…).
 
 ![Left: $\mathbf{S}$ maps the unit circle (dashed) to an ellipse whose axes are its eigenvectors, stretched by $\lambda = 3$ and $\lambda = 1$, while $\mathbf{e}\_1$ is turned to $\mathbf{S}\mathbf{e}\_1 = (2, 1)$. Right: the directions of $\mathbf{S}^k\mathbf{e}\_1$ for $k = 0, \ldots, 4$ approach the eigenvector $(1, 1)$ of the largest eigenvalue.](img/mdl-prelim-eigen.svg)
 
@@ -1108,7 +1108,7 @@ growth = norm(v) / norm(v_prev)
 growth, v / norm(v)
 ```
 
-Returning to our 50-layer thought experiment: for $\mathbf{M} = \left[\smallmatrix{ 1 & 0.1 \\\\ 0.1 & 1 }\right]$, whose eigenvalues $\lambda\_1 = 1.1$ and $\lambda\_2 = 0.9$ differ from $1$ by just $10\\%$, multiplying its two unit eigenvectors by $\mathbf{M}$ $50$ times amplifies the first by $1.1^{50} \approx 117.4$ and shrinks the second to $0.9^{50} \approx 0.0052$:
+Returning to our 50-layer thought experiment: for $\mathbf{M} = \left[\matrix{ 1 & 0.1 \\\\ 0.1 & 1 }\right]$, whose eigenvalues $\lambda\_1 = 1.1$ and $\lambda\_2 = 0.9$ differ from $1$ by just $10\\%$, multiplying its two unit eigenvectors by $\mathbf{M}$ $50$ times amplifies the first by $1.1^{50} \approx 117.4$ and shrinks the second to $0.9^{50} \approx 0.0052$:
 
 <a id="linear-algebra-powers-of-a-matrix-1" name="linear-algebra-powers-of-a-matrix-1"></a>
 
@@ -1121,7 +1121,7 @@ for _ in range(50):  # 50 "layers"
 torch.linalg.vector_norm(V, dim=0)
 ```
 
-The weight matrices of a network are not symmetric, and most are not even square. Do eigenvalues still tell us how far such a matrix stretches a vector? They do not. Both eigenvalues of $\mathbf{A} = \left[\smallmatrix{ 0 & 2 \\\\ 0 & 0 }\right]$ are $0$, and $\mathbf{A}^2 = \mathbf{0}$, yet $\mathbf{A}$ maps $\mathbf{e}\_2$ to $2\mathbf{e}\_1$ and so doubles its length. Since $\\|\mathbf{A}\mathbf{x}\\|\_2^2 = \mathbf{x}^\top\mathbf{A}^\top\mathbf{A}\mathbf{x}$, stretching is governed by the symmetric matrix $\mathbf{A}^\top\mathbf{A}$. The square roots of its eigenvalues, $\sigma\_i = \sqrt{\lambda\_i(\mathbf{A}^\top\mathbf{A})}$, are the *singular values* of $\mathbf{A}$, and they exist for every matrix, square or not. We compute them for $\mathbf{S}$ and for $\mathbf{A}$:
+The weight matrices of a network are not symmetric, and most are not even square. Do eigenvalues still tell us how far such a matrix stretches a vector? They do not. Both eigenvalues of $\mathbf{A} = \left[\matrix{ 0 & 2 \\\\ 0 & 0 }\right]$ are $0$, and $\mathbf{A}^2 = \mathbf{0}$, yet $\mathbf{A}$ maps $\mathbf{e}\_2$ to $2\mathbf{e}\_1$ and so doubles its length. Since $\\|\mathbf{A}\mathbf{x}\\|\_2^2 = \mathbf{x}^\top\mathbf{A}^\top\mathbf{A}\mathbf{x}$, stretching is governed by the symmetric matrix $\mathbf{A}^\top\mathbf{A}$. The square roots of its eigenvalues, $\sigma\_i = \sqrt{\lambda\_i(\mathbf{A}^\top\mathbf{A})}$, are the *singular values* of $\mathbf{A}$, and they exist for every matrix, square or not. We compute them for $\mathbf{S}$ and for $\mathbf{A}$:
 
 <a id="linear-algebra-eigenvectors-and-eigenvalues-1" name="linear-algebra-eigenvectors-and-eigenvalues-1"></a>
 
@@ -1172,7 +1172,7 @@ Linear algebra expresses whole-minibatch models compactly: stacking $256$ flatte
 
 1. [code] **Power iteration and convergence rate.** ● Implement normalized power iteration, repeatedly updating $\mathbf{v}\_{k+1} = \mathbf{A}\mathbf{v}\_k / \\|\mathbf{A}\mathbf{v}\_k\\|\_2$ from a random unit vector $\mathbf{v}\_0$, on the $3 \times 3$ symmetric matrix
 
-   $\displaystyle \mathbf{A} = \bmatrix{ 1 & 2 & 3 \\\\ 2 & 0 & 4 \\\\ 3 & 4 & 5 }.$
+   $\displaystyle \mathbf{A} = \left[\matrix{ 1 & 2 & 3 \\\\ 2 & 0 & 4 \\\\ 3 & 4 & 5 }\right].$
 
     1. Record the first iteration $k$ at which the absolute cosine similarity $|\mathbf{v}\_k^\top \mathbf{v}\_{k-1}|$ between consecutive iterates exceeds $0.999$. Compare your converged vector $\mathbf{v}\_k$ against the dominant eigenvector returned by `eigh(A)`, and explain why the two vectors may differ by an overall sign $\pm 1$.
     1. At each step, measure the sine of the angle between $\mathbf{v}\_k$ and the true dominant eigenvector $\mathbf{u}\_{\max}$, $\sin\theta\_k = \sqrt{1 - (\mathbf{v}\_k^\top \mathbf{u}\_{\max})^2}$, and compute the per-step shrinkage ratio $\sin\theta\_{k+1} / \sin\theta\_k$. Express this asymptotic ratio in terms of the eigenvalues of $\mathbf{A}$ using [Eq. 1.3.6](#eq_matrix_power), and use it to explain why power iteration converged in so few steps.

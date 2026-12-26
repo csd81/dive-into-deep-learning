@@ -983,7 +983,7 @@ A complete training loop requires only four primitives: a parameterized forward 
     1. On the corrupted data, replace the loss with the minibatch average of
        the Huber loss
 
-        $\displaystyle l\_\delta(y, y') = \cases{\frac{1}{2}(y-y')^2 & \textrm{ if } |y-y'| \leq \delta \\\\ \delta \left(|y-y'| - \frac{\delta}{2}\right) & \textrm{ otherwise,}}$
+        $\displaystyle l\_\delta(y, y') = \left\lbrace\substack{\frac{1}{2}(y-y')^2 \quad  \textrm{ if } |y-y'| \leq \delta \\\\ \delta \left(|y-y'| - \frac{\delta}{2}\right) \quad  \textrm{ otherwise,}}\right.$
 
         whose quadratic part matches the squared loss of this section.
         Train for $\delta \in \\{1, 10, 10^2, 10^3, 10^4\\}$, and plot the

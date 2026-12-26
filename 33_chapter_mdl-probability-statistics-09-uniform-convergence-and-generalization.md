@@ -2279,7 +2279,7 @@ in practice.
     1. Two classes in two dimensions have equal priors and the
        class-conditionals $\mathcal N(\mathbf 0,\boldsymbol\Sigma\_+)$ and
        $\mathcal N(\mathbf 0,\boldsymbol\Sigma\_-)$ with
-       $\boldsymbol\Sigma\_\pm=\left(\smallmatrix{1&\pm\rho\\\\\\pm\rho&1}\right)$
+       $\boldsymbol\Sigma\_\pm=\left(\matrix{1&\pm\rho\\\\\\pm\rho&1}\right)$
        for some $0\lt \rho\lt 1$. Show that the difference of the two class scores
        is $2\rho x\_1x\_2/(1-\rho^2)$, so that the Bayes classifier assigns
        class $+$ exactly when $x\_1x\_2\gt 0$, and that each single score also
