@@ -5151,6 +5151,931 @@ against generated tokens for every method, with the oracle dashed and labelled
 "diagnostic, not deployable"; `tab_lm_tts_headroom` records the gap between majority and
 pass@n at each n, and `tab_lm_tts_wallclock` reports wall-clock at $N \in \\{1, 4, 16\\}$.
 
+### Voting Theory: Binomial Tails, Largest Wrong Class and Ties <a id="tts-voting-theory" name="tts-voting-theory"></a>
+
+The vote's behavior follows from the sampling distribution, and the section's
+analytic rows are three special cases of one rule: with N samples and a class
+distribution over answers, the plurality vote selects the class with the
+largest sample count, and as N grows the sample proportions converge to the
+true class probabilities. The rule's consequence is that the **largest class
+wins**, whether it is the correct one or not. If the correct class has
+probability p and the largest wrong class has probability q_max, the vote's
+accuracy tends to 1 when p > q_max, to 0 when p < q_max, and to a value
+between when the top classes tie. The table in Section 26.5 is the finite-N
+view of this limit: the row p = 0.3 against wrong classes 0.5, 0.1, 0.1 decays
+toward 0, and the row p = 0.4 against two classes at 0.3 rises toward 1.
+
+In the binary case with N odd there is one wrong class and no tie; the
+majority accuracy is the binomial tail
+
+$$M\_N(p) = \sum\_{k=(N+1)/2}^{N} \binom{N}{k} p^k (1 - p)^{N - k},$$
+
+which at N = 3 equals $3p^2 - 2p^3$. The formula is symmetric under p → 1 − p, so $M\_N(1/2) = 1/2$
+for every N, and it is increasing in p. Near p = 1/2, writing p = 1/2 + δ, the
+normal approximation gives $M\_N(1/2 + \delta) \approx \Phi(2\delta\sqrt{N})$: the vote amplifies a small edge by a factor of
+about $2\sqrt{N}$. At N = 9 and p = 0.6 (δ = 0.1) the approximation gives Φ(0.6) =
+0.7257 against the exact 0.7334; the gap is the normal approximation's error
+at small N. The approximation is the reason a small per-sample edge is worth
+many samples: to turn p = 0.55 into accuracy 0.9 needs about (0.9's z-score
+1.28 divided by 2δ = 0.1) squared, N ≈ 164, and the exact tail at N = 163 is
+close to 0.9.
+
+The **Chernoff bound** for the error is the large-deviation rate. For the
+binary vote the exact error decays exponentially in N at the rate D(1/2 || p),
+the Kullback–Leibler divergence of the fair coin from the true coin; the
+Chernoff form of the bound is $\Pr[X \le N/2] \le \exp(-N D(1/2 \Vert p))$ with $D(1/2 \Vert p) = -\log(2\sqrt{p(1-p)})$, so the bound is the geometric
+decay $(2\sqrt{p(1-p)})^N$ the text quotes. At p = 0.6 that factor is 0.9798, a very slow
+decay; the bound is valid but loose at moderate N, and the text's check that
+its slope between N = 257 and N = 513 is within 10 percent of the log factor
+is a check of the bound's asymptotic slope, not of its tightness. The exact
+error at p = 0.6 and N = 513 is about $2 \times 10^{-6}$ against the bound's $3 \times 10^{-5}$: the bound
+is the right rate and a constant factor above the exact tail. The exercise's N
+= 101, p = 0.55 case makes the same point: exact error about 0.156, bound
+0.60.
+
+**Ties** matter for even N and for the multi-class boundary. For the binary
+vote at p = 1/2 and even N, a tie has probability $\binom{N}{N/2}/2^N$, which is about $\sqrt{2/(\pi N)}$:
+0.246 at N = 6 and 0.079 at N = 100. A tie broken uniformly gives accuracy 1/2
+in the symmetric case, and the tie probability decays as $N^{-1/2}$, slower than the
+error's exponential decay: the tie is the leading correction to the limit for
+nearly balanced classes. The notebook avoids the issue by evaluating odd N in
+the analytic rows and by breaking ties uniformly in the real-pool vote; the
+tie count is reported.
+
+The **multi-class** case has no short formula in general: the accuracy is a
+sum of multinomial probabilities over the region where the correct class has
+the largest count, and `d2l.maj_accuracy_indep` evaluates it by enumerating the multinomial terms
+for the three-class rows. The limit rule is the same: the largest class wins,
+and the finite-N error is dominated by the gap between the largest two
+probabilities. The row with p = 0.4 against two classes at 0.3 is the boundary
+case: the correct class leads by 0.1, the limit is 1, and the approach is slow
+because the gap is small — 0.4 at N = 1, 0.424 at N = 3, 0.447 at N = 5, 0.489
+at N = 9 and 0.534 at N = 15. A tie among two wrong classes can also displace
+the correct one only if one of them exceeds it, which the limit rule excludes.
+
+### The Beta-Binomial Model in Detail <a id="tts-beta-detail" name="tts-beta-detail"></a>
+
+The independent-samples model treats p as a fixed property of the problem; the
+observed case is that problems vary. The Beta-binomial model puts a $\mathrm{Beta}(a, b)$ prior
+on the per-problem success rate p_i and draws the N samples independently
+given p_i. The mean of p_i is $a/(a+b)$ and its variance is $ab/((a+b)^2(a+b+1))$. Two samples from
+the same problem are correlated through the shared p_i:
+
+$$\rho = \frac{\mathrm{Var}(p\_i)}{\bar{p}(1 - \bar{p})} = \frac{1}{a + b + 1},$$
+
+the intraclass correlation of the exchangeable Bernoulli indicators. The
+sample mean's variance is then the binomial variance inflated by the design
+effect,
+
+$$\mathrm{Var}(\hat{p}) = \frac{\bar{p}(1 - \bar{p})}{N}\left(1 + (N - 1)\rho\right),$$
+
+and the effective sample count $N/(1 + (N-1)\rho)$ increases to $a + b + 1$ as N grows: after that
+many samples the estimate's standard error is $\sqrt{\bar{p}(1-\bar{p})\rho}$, the same as the standard
+deviation of the prior, and more samples from the same problem do not shrink
+it. That is the quantitative content of "the vote stops paying": the problem
+itself, not the sampler, is the limit.
+
+The majority's limit under the Beta model follows from the conditional law of
+large numbers: given p_i the vote picks the correct class if p_i > 1/2, so the
+accuracy converges to $\Pr[p\_i \gt 1/2] = 1 - I\_{1/2}(a, b)$, the incomplete beta function. For Beta(2, 1) that
+is $1 - (1/2)^2 = 0.75$, the table's limit; for Beta(2, 3) it is 0.3125 (the exercise), and for
+Beta(1, 1) it is 0.5. The finite-N rows approach the limit from below at a
+rate set by the density of p_i near 1/2: when a is small, mass piles at p near
+0 and the approach is slow.
+
+**Coverage** has the parallel closed form. With p_i ~ Beta(a, b), the
+probability that all N samples fail is $\mathbb{E}[(1 - p\_i)^N]$, which is the ratio of beta
+functions $B(a, b+N)/B(a, b)$; so the uncovered fraction is $(b)\_N/(a+b)\_N$, a ratio of rising factorials.
+As N grows the ratio behaves as $\Gamma(a+b)/\Gamma(b) \\, N^{-a}$: the uncovered fraction is a power law in
+N with exponent a, the shape parameter of the prior. For Beta(0.3, 2) the
+constant is $\Gamma(2.3)/\Gamma(2) \approx 1.1667$ and the power law gives $1.1667 \times 100^{-0.3} = 0.293$ at N = 100, a coverage of 0.707
+against the exact 0.7084; the exact and asymptotic values agree within $10^{-3}$
+from N = 100 in the text's table. The small exponent a = 0.3 is what makes the
+coverage curve crawl: halving the uncovered fraction needs N multiplied by
+$2^{1/a} = 2^{3.33} \approx 10$.
+
+The Beta model is fit, not assumed: `d2l.fit_beta_mle` estimates a and b from the per-problem
+counts of success among N ≤ 16 samples, and the notebook's check is that the
+fit predicts coverage at N = 64 within its bootstrap interval. The fit's two
+parameters separate the two phenomena: the mean a/(a+b) is the per-sample
+accuracy, and the sum a + b + 1 is the effective sample count. A dataset whose
+MLE has a + b + 1 equal to 20 is telling the reader that about 20 samples from
+one problem carry the information of one independent one; a larger sum means
+the samples are more diverse.
+
+### Sources of Correlation between Samples <a id="tts-correlation-sources" name="tts-correlation-sources"></a>
+
+The Beta model is a summary of several mechanisms, and the section's design
+tries to name the ones the pools exhibit. The **problem effect** is the
+dominant one: the same problem with the same model has a probability p_i of
+success that is far from uniform across problems, and the Beta prior is its
+stand-in. The **shared prefix** is the second: samples from one prompt share
+the system prompt, the question text, the few-shot examples and the decoding
+configuration, so even before any token is generated they are not independent
+draws from a common source. A prefix-shared pair of samples — two
+continuations of the same partial reasoning trace — is correlated more
+strongly than two independent samples from the same problem, and the exercise
+asks the reader to measure the gap.
+
+**Temperature and sampling** set the diversity. Higher temperature moves mass
+to lower-probability tokens, which lowers the per-sample accuracy and usually
+lowers the correlation: the samples cover more of the answer space. Lower
+temperature raises accuracy and concentration, and the table's independence
+row is the idealization in which temperature does neither. The model's
+**modes** are a third mechanism: if a problem has two plausible answers, the
+samples come from two basins, and the empirical rate's variance is set by the
+basin probabilities, not by the token sampler. A problem whose model has a
+strong attractor wrong answer is exactly the case the p = 0.3 row of the
+majority table describes: the wrong class at 0.5 is the attractor and the vote
+concentrates on it as N grows.
+
+The **measurement** of correlation from data is the intraclass correlation
+coefficient: with n samples per problem, one-way random-effects ANOVA gives
+$\hat\rho = (MSB - MSW)/(MSB + (n - 1)MSW)$, with MSB the between-problem mean square and MSW the within-problem mean
+square of the 0/1 correctness indicators; the Beta-binomial MLE is the
+alternative estimator and the notebook reports both. The two agree when n is
+large; with n = 16 the ANOVA estimate is biased downward slightly, which is
+why the fit is the reported one and the ANOVA the check.
+
+The practical consequence is an **effective sample size** argument for
+spending compute: a budget of B samples split across many problems gives more
+diversity than the same B concentrated on few problems, and the vote's
+accuracy over a problem draw is an average of p_i-weighted outcomes. The
+notebook's comparison of single-sample accuracy with voted accuracy at the
+same temperature is the operational form of the statement: the vote is
+compared with a sampled single answer, never with greedy, because greedy is
+not a draw from the same distribution.
+
+### Selectors in Detail: From One Sample to the Oracle <a id="tts-selector-taxonomy" name="tts-selector-taxonomy"></a>
+
+A selector is a rule that maps the N sampled responses (their texts, their
+answer classes and any scores) to one answer. The section compares eight of
+them, and it helps to see each as a choice of what it reads and what it
+aggregates. The **single sample** reads one response and returns its answer:
+its accuracy is the mean per-sample accuracy and it ignores the other N − 1
+samples entirely. It is the baseline every other selector must beat, and it is
+the cheapest to compute: no verifier, no vote.
+
+The **majority vote** reads the answer classes of all N samples and returns
+the modal class, breaking ties uniformly. Its inputs are the classes, not the
+texts or the scores; its cost is one canonicalization per sample and no model
+call. A **weighted vote** replaces the unit weight of each sample by a score
+from a scorer, sums the scores within each class, and returns the class with
+the largest sum: the ORM's correctness probability, the PRM's minimum step
+score or the generative verifier's verdict. The weighted vote is the
+majority's generalization, and the ORM-weighted row of the notebook is exactly
+it. Its failure mode is a single high-scoring wrong answer whose weight
+exceeds the sum of several low-scoring correct ones.
+
+**Best-of-n with a scorer** returns the highest-scoring response rather than a
+class aggregate. It reads the response texts through the scorer; for the ORM
+that is one forward pass per sample, for the PRM one pass per sample plus the
+step boundaries, for the zero-shot verifier a critique of each sample. Its
+scoring rule is a projection and its failure mode is the same as the weighted
+vote's: the pool's top score can be a wrong answer the scorer over-rates.
+
+The **oracle pass@n** reads the exact verifier's label of every sample and
+returns a correct one if any exists. It is not a selector a deployment can run
+— the exact verifier's label is the answer — and the notebook draws it dashed
+and labelled "diagnostic, not deployable". Its role is to bound the pool: the
+gap between the best deployable selector and the oracle is the headroom the
+scorer or the vote fails to capture. The **oracle pass@k estimator** is the
+unbiased estimator of the same quantity for k < n, the stage of the section
+for comparing pools of different sizes.
+
+Two **hybrids** are worth naming even though the notebook reports only the
+deployable rows. A **thresholded vote** first keeps the samples whose scorer
+score exceeds a threshold and then takes the majority of the kept classes: it
+combines the scorer's filtering with the vote's aggregation. A
+**scorer-weighted majority with the samples' own likelihood** replaces the
+external scorer by the mean log-probability of the response, the model's own
+confidence: it is cheap and it is biased toward fluent wrong answers. The
+exercise asks for one of the two as an extension.
+
+The **comparison is paired by construction**. All selectors read the same
+committed pool per problem, the same N responses drawn with a shared RNG, so
+the accuracy difference between two selectors is computed within a problem and
+the uncertainty is the across-problem variation. Two selector rows drawn from
+different pools would confound the selector with the sampling luck; the
+notebook's pairing is what makes the comparison meaningful.
+
+A selector's **cost** is the number of generated tokens (N times the mean
+response length, capped by the per-sample limit) plus the verifier's tokens.
+The single sample and the majority cost only the N samples; a scorer's
+best-of-n adds one forward pass per sample; the generative verifier adds a
+critique per sample. The frontier in the notebook plots accuracy against
+generated tokens, and a selector that wins on accuracy but costs ten times the
+tokens is a point on the right of the chart, not a win.
+
+### Imperfect Verifiers and Selection Caps <a id="tts-verifier-cap-detail" name="tts-verifier-cap-detail"></a>
+
+A verifier that is not exact has two error rates, and the section's cap
+formula makes both operative. Suppose the verifier accepts a correct solution
+with probability α and a wrong solution with probability β: α is the true
+positive rate and β the false positive rate. Among the accepted solutions the
+fraction correct is
+
+$$\frac{\alpha p}{\alpha p + \beta(1 - p)},$$
+
+by Bayes' rule: the numerator is the joint probability of correct and
+accepted, the denominator of accepted. At α = 0.9, β = 0.1 and p = 0.3 the
+fraction is 0.27/(0.27 + 0.07) = 0.794, the number the text quotes. Raising β
+toward α makes the fraction tend to p: a verifier that accepts wrong answers
+as readily as right ones carries no information. Lowering β at fixed α
+improves the precision without changing the recall, which is why the notebook
+reports both rates and not just the accuracy of the verdicts.
+
+In the **best-of-n** setting the verifier's role is to choose among the
+samples, and its cap is the highest accuracy the selection can reach. Under a
+simple model in which the verifier selects a correct sample whenever one
+exists with probability q and otherwise selects uniformly, the selection
+accuracy obeys the interpolation formula of [Section 26.4](#sec_lm_verifiers): q times the oracle pass@n
+plus (1 − q) times the random baseline. As n grows the oracle rises toward 1
+and the selection saturates at q. The gap between the selector curve and the
+oracle at n = 16 is therefore the measure of q on the pool, and the notebook's
+best-of-n gap is that measurement.
+
+A different cap is the **KL price** of the selection. The best-of-n
+distribution — the distribution of the selected sample when the samples are
+drawn from a reference distribution and the selection is by the exact verifier
+— is at Kullback–Leibler divergence at most $\log N - (N-1)/N$ from the reference, the
+analytic bound of [Section 25.1](24_chapter_lm-08-rl.md#sec_lm_reward_models): the selection cannot drift further from the sampler
+than that bound allows, and the bound grows like log N. The text is explicit
+that this is an upper bound, not an exact divergence: the actual divergence
+depends on the score distribution, and the bound's role is to rule out the
+hope that unbounded reranking yields unbounded improvement.
+
+The two caps answer different questions and the notebook reports them side by
+side: the **verifier cap** limits accuracy at fixed n by the verifier's
+quality; the **KL cap** limits how far selection can move the distribution. A
+selector with a perfect verifier would still be bounded by the KL cap; a
+selector with a weak verifier is bounded far below it. The exercise asks the
+reader to compute the fraction for a second (α, β) pair and to explain the two
+limits in one paragraph.
+
+### Costs, Tokens and the Frontier <a id="tts-cost-frontier" name="tts-cost-frontier"></a>
+
+The frontier's x-axis is generated tokens, and the charge is deliberately
+literal: N samples cost N times the mean response length in generated tokens,
+capped by the per-sample limit of the pool. The non-thinking pools cap at
+1,024 new tokens per sample; the thinking pool caps at 6,144; a thinking trace
+that exceeds its cap is counted wrong and reported separately, and the cap is
+part of the pool's name. The charges are the reason the frontier's theoretical
+curves are drawn only over the range the pools cover: the 0.6B generator goes
+to N = 256 and the two larger generators stop at N = 64.
+
+Verifier tokens are charged too. An ORM or a PRM scores a sample with one
+forward pass at $2N\_{\text{ne}}$ FLOPs per candidate; the zero-shot generative verifier
+writes a critique of a few hundred tokens per candidate, an order of magnitude
+more than the scored output. The tools record both, and the frontier's caption
+says whether the last point includes the verifier or not: a curve that hides
+the verifier's tokens makes the scorer look cheaper than the vote, which is
+exactly the comparison the frontier exists to make.
+
+**Wall-clock** is reported beside the tokens because decode time is not
+proportional to FLOPs. A decode step reads the weights and the KV cache from
+memory and computes one token; it is memory-bound, so the time per token is
+set by the bytes moved at the GPU's bandwidth (the roof of [Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)), and a batch
+of N samples shares the weight read and costs about the same per step as one
+sample until the batch is large. The wall-clock table reports N = 1, 4 and 16,
+and the ratio of time to tokens falls with batching; the big-model single
+sample is therefore not comparable to the small model's many samples by tokens
+alone.
+
+To compare **equal FLOPs** across model sizes, convert: N samples of a model
+with P parameters and mean length L cost about $2 \cdot P \cdot L \cdot N$ FLOPs per problem, so the
+number of 0.6B samples that matches one 4B sample at the same length is about
+4B/0.6B ≈ 6.7; at equal FLOPs the many-sample arm is six or seven times
+smaller in N than the equal-length comparison suggests. Equivalently, the
+question "is 64 samples of the 0.6B model better than one 4B answer" is a
+question about two points on the same FLOP axis, and the notebook reports
+accuracy at both the equal-token and equal-FLOP cuts. The exercise's size
+ladder is exactly this comparison.
+
+Reading the **frontier** has three operations. A point is **dominated** if
+another method reaches at least its accuracy at no more tokens; the dominance
+frontier is the set of undominated points. The **headroom** at a token count
+is the vertical distance from the best deployable selector to the oracle; and
+the **cost of the gap** is the horizontal distance, the number of extra tokens
+the deployable selector would need to match the oracle if its curve kept its
+slope. The frontier's figure draws the oracle dashed and labelled and places
+the majority, the weighted vote, the three best-of-n scorers and the single
+sample on the deployable side; a selector that is dominated is still drawn,
+because its failure to reach the frontier is part of the result.
+
+A final cost note is **pairing**. The notebook draws 200 random subsets of the
+pool per problem with a shared RNG so that every selector sees the same
+subsets; the subset noise is then below the problem noise, verified with 1,000
+trials on one panel. The paired difference is what the intervals are computed
+on, and the frontier's points are accurate for their token counts because the
+same subset is used at every N; a frontier built from independent subsets
+would show a jagged line that is the sampling noise, not the method.
+
+### Coverage, Pass@k and the Power-Law Tail <a id="tts-coverage-detail" name="tts-coverage-detail"></a>
+
+Coverage is the probability that at least one of N samples is correct, and it
+is the other curve of the section because it behaves so differently from the
+vote. For a fixed per-problem probability p it is $1 - (1 - p)^N$: an exponential approach
+to 1 with rate −log(1 − p). Under the Beta model the average is $\mathbb{E}[1 - (1 - p)^N]$, which is
+$1 - (b)\_N/(a+b)\_N$ with rising factorials, and the uncovered fraction decays as a power law
+$\Gamma(a+b)/\Gamma(b) \\, N^{-a}$. The exponent is the Beta model's shape a: the same number that sets how
+much mass sits near p = 0.
+
+The difference between the two curves is the section's "voting stops paying"
+observation stated as a fact about coverage: the majority's limit is a
+constant below 1 (the Beta probability of p > 1/2), while coverage tends to 1
+for every a > 0, however slowly. The **gap** between them, coverage minus
+majority accuracy, is the headroom no deployable selector reaches: the pass@n
+estimator of [Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring) estimates coverage for any k = n, and the oracle draws it
+dashed. At Beta(2, 1) the majority limit is 0.75 and the coverage at N = 129
+is 1 minus about 1.1667 × 129^{−0.3} = 0.77; the two are close there, but the
+majority has converged while the coverage still climbs.
+
+The power law has an operational reading. To halve the uncovered fraction at
+exponent a, N must be multiplied by $2^{1/a}$: at a = 0.3, by a factor of about 10;
+at a = 1, by 2; at a = 2, by 1.41. The Beta(0.3, 2) row of the text therefore
+climbs from 0.13 at N = 1 to 0.44 at N = 10, 0.71 at N = 100 and 0.85 at N =
+1000: each order of magnitude in N buys about 0.29 of coverage, and the tail
+is heavy because a small a means many problems have tiny p. The constant $\Gamma(a+b)/\Gamma(b)$
+shifts the curve but not its slope; the text's check that the asymptotic form
+agrees with exact coverage within $10^{-3}$ from N = 100 is the end of the
+pre-asymptotic region.
+
+The **pass@k estimator** is the unbiased finite-pool version: $1 - \binom{n-c}{k}/\binom{n}{k}$ is the
+probability that a random k-subset of the n samples contains a correct one,
+given c of the n are correct. Its expectation over the pool is the coverage
+for k = n and it is the oracle pass@n at k = n. The estimator's variance is
+small when k is small and the pool is large, which is why the section reports
+pass@k for several k rather than only pass@n: the curve of pass@k against k is
+the coverage curve viewed through the pooled sample.
+
+The **half-coverage** calculation is the simplest planning number. For a fixed
+p, the N at which coverage reaches 1/2 solves (1 − p)^N = 1/2, so N = ln
+2/(−ln(1 − p)); at p = 0.01 that is 69, the exercise's value. For a Beta prior
+the same equation is (b)_N/(a+b)_N = 1/2 solved numerically, and the answer is
+larger than the fixed-mean calculation because the mass near p = 0 needs
+disproportionately many samples. The notebook's `d2l.fit_beta_mle` uses the per-problem
+counts to put the Beta parameters into this equation, and the prediction at N
+= 64 is checked against the measured coverage.
+
+### What the Pools Are Designed to Show <a id="tts-empirics" name="tts-empirics"></a>
+
+The committed pools `lm-tts-pools-v1` are the evidence base, and their design is part of the
+claim. There are three non-thinking generators — Qwen3-0.6B, 1.7B and 4B,
+temperature 0.7, top-p 0.8, top-k 20, at most 1,024 new tokens per sample —
+and one thinking generator, Qwen3-1.7B, at temperature 0.6, top-p 0.95, top-k
+20, min-p 0, at most 6,144 new tokens and N at most 16. The 0.6B generator is
+the T2-reduced checkpoint of [Section 26.3](#sec_lm_reasoning_training) and its pools run to N = 256, while the
+larger generators stop at 64. The asymmetry is a compute decision, not a
+scientific one: the 0.6B pool to N = 256 is the costliest addition and its
+cost is the first thing to measure, with the fallback of N = 32 for the 4B
+generator and MATH-500 stated in the plots.
+
+The problems span four splits: `chain` unseen and harder (500 each, clean), a
+seeded 500-problem subset of GSM8K test, MATH-500, and AIME 2024 plus 2025 (60
+problems, thinking only), the last three flagged public. "Clean" means the
+problems are generated from the task family and cannot have leaked into the
+models' training data; "public" means the problems are contest or textbook
+material that could have. The flag travels with every table. Scorers exist
+only for GSM8K and `chain` — the sections that trained them — so MATH-500 and AIME
+use majority, oracle and the zero-shot generative verifier only.
+
+The **three predictions** the notebook compares on the real pools are the
+section's use of the theory. The **single-rate independence** prediction takes
+the mean per-sample accuracy and applies the binomial tail: it ignores the
+problem effect and it is the null the other two are judged against. The
+**per-problem independence** prediction fits the independence model to each
+problem separately using the held-out samples 33 to 64 and votes on samples 1
+to 32: it allows p_i to vary across problems but not the correlation. The
+**measured curve** is the pool's actual accuracy by N. The gap between the
+measured curve and the second prediction is the correlation's size; the gap
+between the second prediction and the first is the problem effect's size. The
+notebook reports which prediction is closer and by how much.
+
+The **checks** bind the pool numbers to the derivations. The three analytic
+cells are recomputed; `d2l.maj_accuracy_indep` is compared with the closed form to $10^{-10}$; one million
+Monte Carlo draws are compared with the formulas within three standard errors;
+`d2l.fit_beta_mle` fitted on N ≤ 16 is asked to predict coverage at N = 64 within its
+bootstrap interval, and the report says pass or fail. The real-pool comparison
+of the three predictions is the last cell. A failure of the Beta check would
+not refute the section's claim about the majority, which is an inequality
+rather than a model, but it would tell the reader that the Beta summary is
+misspecified for the pool.
+
+The **thinking pool** is the one place where the token cap matters most. A
+thinking trace that exceeds 6,144 tokens is counted wrong and reported
+separately; the cap is part of the pool's name. With N at most 16 the thinking
+pool cannot show the N = 256 saturation the non-thinking pool shows, and the
+section makes no claim from it beyond coverage at the N it has. That
+limitation is stated with the pool rather than discovered by the reader.
+
+### Evaluation Protocol and Statistics in Detail <a id="tts-eval-protocol" name="tts-eval-protocol"></a>
+
+The protocol is built to make the comparison **paired** and the interval
+**clustered**. Per problem, the pools hold N_max samples; the notebook draws
+200 random subsets of size n without replacement for each n in $\\{1, 2, 4, 8, 16, 32, 64, 128, 256\\}$ where the
+pool allows, using a shared random-number generator so that every selector and
+every n sees the same subsets. The number 200 is chosen so that subset noise
+is below problem noise, verified with 1,000 trials on one panel; the subsets
+are the unit of resampling within a problem and the problems are the unit of
+the interval.
+
+The **interval** is the clustered bootstrap over problems: resample the
+problems with replacement, keep each problem's paired data intact, recompute
+the statistic, and take the central interval over 1,000 resamples. The
+clustered bootstrap is the right one because the samples within a problem are
+correlated — the very correlation the Beta model measures — and an unclustered
+bootstrap over samples would treat them as independent and give intervals too
+narrow. The procedure is the bootstrap of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) with `cluster=problem_id`; the earlier section's
+interval rules apply without change.
+
+The **claim** that survives the noise is narrow on purpose: the majority's
+accuracy saturates below pass@k, with intervals per n from the clustered
+bootstrap. The notebook makes no ranking claim on AIME's 60 problems: with 60
+clustered units the intervals are too wide to order the selectors, and the
+table prints the accuracy without an interval claim. The larger splits (500
+problems each) are the ones the ranking is read from. A comparison whose
+interval straddles zero is reported as no evidence.
+
+The **cost ledger** completes the protocol: every discarded sample and every
+verifier token is charged, the token count is the x-axis of the frontier, and
+the wall-clock table reports N = 1, 4 and 16. The T1 configuration is the full
+configuration: CPU analysis of the committed pools plus a live mini-run of
+Qwen3-0.6B at N = 16 on 100 MATH-500 problems (at most 768 new tokens, no
+scorer resident). Pool generation is one T2 job outside the notebook (`gen_pools.py`,
+committed with `%%writefile`), and the pool names carry the token cap.
+
+The **licences and provenance** are recorded with the pools. MATH-500 has no
+Hub licence tag, so the run records "MIT upstream", PRM800K and MATH, and
+downloads at run time with attribution; AIME problems are MAA material, loaded
+at run time, with the pool storing per-sample correctness only. The 0.6B
+checkpoint is the T2-reduced checkpoint of Section 26.3, whose provenance is
+recorded there. A reader who cannot regenerate the pools can still run the CPU
+analysis and the checks on the committed parquet files, which is what T1 is
+designed for.
+
+### Worked Cases: Votes, Beta and Coverage by Numbers <a id="tts-worked" name="tts-worked"></a>
+
+The section's arithmetic is small enough to check by hand, and the five worked
+cases below are the ones the exercises and the checks refer to.
+
+**The binomial tail at N = 3 and N = 5.** At N = 3 the majority accuracy is
+$3p^2 - 2p^3$; at p = 0.6 it is 3 × 0.36 − 2 × 0.216 = 1.08 − 0.432 = 0.648, the table's
+row. At N = 5 the tail is $10p^3(1-p)^2 + 5p^4(1-p) + p^5$; at p = 0.6 it is 10 × 0.216 × 0.16 + 5 × 0.1296
+× 0.4 + 0.07776 = 0.3456 + 0.2592 + 0.07776 = 0.68256, the table's 0.6826. The
+normal approximation at N = 9 gives Φ(2 × 0.1 × 3) = Φ(0.6) = 0.7257 against
+the exact 0.7334; the approximation underestimates the vote's accuracy at this
+N by about 0.008.
+
+**The wrong-attractor row.** With the correct class at 0.3 and wrong classes
+at 0.5, 0.1 and 0.1, the limit is 0 because 0.5 > 0.3, and the finite-N values
+fall: 0.3 at N = 1, 0.282 at N = 3, 0.2738 at N = 5, 0.2362 at N = 9 and
+0.1871 at N = 15. The lessons are the limit rule and the non-monotonicity:
+voting makes the accuracy worse from the start, because the largest wrong
+class already leads. At the boundary case p = 0.4 against two classes at 0.3
+the limit is 1 but the approach is slow: 0.4, 0.424, 0.447, 0.489, 0.534 at
+the same N. The two rows together say that the vote's direction is set by the
+largest-class comparison and its speed by the gap.
+
+**The tie probability.** For the binary vote at p = 1/2 and N = 6, $\binom{6}{3}/2^6 = 20/64 = 0.3125$; the
+asymptotic $\sqrt{2/(\pi N)}$ gives 0.326. At N = 100 the exact central probability is about
+0.0796 and the asymptotic 0.0798. A uniformly broken tie leaves the symmetric
+case's accuracy at 1/2 and reduces the symmetric race's variance; the tie
+count is reported for the real-pool votes.
+
+**The Beta numbers.** Beta(2, 1) has ρ = 1/(2 + 1 + 1) = 1/4, effective sample
+count 4, and majority limit 0.75. Its finite-N accuracies are the table's
+second column: at N = 3, $\mathbb{E}[3p^2 - 2p^3]$ with density 2p is $\int\_0^1 2p(3p^2 - 2p^3)\\,dp = 6/4 - 4/5 = 0.7$, the row's 0.7000. With ρ
+= 0.25 the variance inflation at N = 16 is 1 + 15 × 0.25 = 4.75, so 16
+correlated samples carry the information of 16/4.75 = 3.37 independent ones.
+Beta(2, 3) has ρ = 1/6 and majority limit $\Pr[p \gt 1/2] = 0.3125$: with density $12p(1-p)^2$ the integral
+from 1/2 to 1 is 0.3125, the exercise's check. Beta(0.3, 2) has ρ = 1/3.3 =
+0.303 and coverage 0.1304, 0.4415, 0.7084 and 0.8532 at N = 1, 10, 100 and
+1000; the asymptotic uncovered fraction $1.1667 N^{-0.3}$ gives 0.293 at N = 100 (coverage
+0.707) and 0.147 at N = 1000 (coverage 0.853), matching the table within $10^{-3}$
+at the larger N.
+
+**The cap and the KL numbers.** At α = 0.9, β = 0.1, p = 0.3 the accepted
+fraction correct is 0.27/0.34 = 0.794; raising β to 0.2 gives 0.27/0.41 =
+0.659 and lowering α to 0.8 gives 0.24/0.31 = 0.774. The best-of-n KL bound
+$\log N - (N-1)/N$ is 0.193 at N = 2, 0.636 at N = 4 and 1.835 at N = 16. The half-coverage
+sample count at p = 0.01 is ln 2/0.01005 = 69. The equal-FLOP ratio of a 4B
+sample to a 0.6B sample is 4/0.6 = 6.67, so one 4B answer is about seven 0.6B
+samples at equal length and equal FLOPs.
+
+### Related Methods and Contrasts <a id="tts-relations" name="tts-relations"></a>
+
+Parallel test-time compute is one of several ways to spend compute on a
+trained model, and the section's curves are easiest to read against the
+alternatives.
+
+**Against training-time RL.** Reinforcement learning changes the policy so
+that its per-sample accuracy p rises; the vote changes nothing and relies on
+the model's existing p and on its diversity. The two compose: a policy whose
+samples are more often correct shifts the whole majority curve up, and a
+policy whose samples are more diverse lowers the correlation ρ. The section's
+Beta parameters are the summary of both: the mean a/(a+b) is the policy's
+accuracy and a + b + 1 is its sample diversity on the pool. A training run
+that raises the mean without changing the sum moves the curve up; one that
+collapses the diversity lowers the sum and makes the vote cheaper to saturate.
+
+**Against best-of-n with RL.** The best-of-n distribution is a policy
+improvement operator: with the exact verifier it is the KL-regularized optimum
+of [Section 25.2](24_chapter_lm-08-rl.md#sec_lm_rlhf_ppo) as the KL coefficient goes to zero, and the analytic divergence $\log N - (N-1)/N$ of
+[Section 25.1](24_chapter_lm-08-rl.md#sec_lm_reward_models) is its price. RL with a reward model optimizes the same direction by
+gradient steps on the weights rather than by resampling, and it inherits the
+reward model's errors; the reranking section's warning about overoptimization
+([Section 25.6](24_chapter_lm-08-rl.md#sec_lm_overoptimization)) is a warning about the same failure.
+
+**Against process supervision.** Reranking with a PRM or a generative verifier
+is the section 26.4 method: a scorer per sample instead of a vote. The
+comparison is the same pool and the same N, and the difference is whether the
+selector reads correctness information (the scorer) or only the class
+frequencies (the vote). The majority is the verifier-free selector; the
+best-of-n rows are the verifier-dependent ones; the oracle is the cap both
+approximate.
+
+**Against sequential and adaptive test-time compute.** The parallel spend is N
+independent traces of the same length; the sequential spend of [Section 26.6](#sec_lm_sequential_tts) is one
+trace that is made longer, or several attempts that are stopped when a vote
+lead or a confidence threshold is reached. Parallel sampling buys accuracy by
+averaging independent errors; sequential sampling buys accuracy by letting the
+model reflect. The two frontiers meet at the same token axis, and the
+section's frontier is the parallel one; the reader should compare the two
+chapters' figures at equal generated tokens.
+
+**Against distillation.** Distillation of [Section 26.1](#sec_lm_distillation) trains a small student on a
+teacher's samples and then serves it without a vote; the voting section's
+small generator is the student-side analogue at inference time. The 0.6B pool
+to N = 256 is the T2-reduced checkpoint of Section 26.3, so the two chapters
+share the student; what differs is whether the compute is spent on its samples
+at inference or on its weights in training.
+
+### Limits of the Evidence <a id="tts-limits" name="tts-limits"></a>
+
+The section's claims are bounded by the pools it committed and the generators
+it can afford. The three non-thinking generators come from one family, three
+sizes and one sampling configuration per pool; the thinking generator is one
+model at N at most 16. The claims about saturation are therefore claims about
+these pools: a different family or a different temperature could change the
+correlation ρ and with it the saturation point. The Beta model is a summary,
+not a law: its power-law coverage is exact under the assumed prior and only
+approximate for a real pool whose per-problem rates may not be beta
+distributed. The notebook's check that the MLE predicts coverage at N = 64 is
+the test that the summary is adequate, and it is reported pass or fail.
+
+The **independence predictions** are analytic and they are wrong by
+construction — the problem effect guarantees that single-rate independence
+understates the variance. They enter as reference points: the gap between the
+measured curve and the per-problem independence prediction measures
+correlation, and the gap between that prediction and the single-rate one
+measures the problem effect. Neither gap is a claim about the generators
+beyond the pools.
+
+The **statistics** rest on the clustered bootstrap over problems. With 500
+problems per split the intervals are informative; with AIME's 60 problems the
+section explicitly makes no ranking claim. The 200 subsets make subset noise
+smaller than problem noise (checked with 1,000 trials on one panel), but the
+clustered bootstrap assumes the problems are exchangeable within a split — an
+assumption the split's construction supports and a different split might not.
+
+The **costs** are charged as generated tokens with the wall-clock table
+beside; the equal-FLOP comparison of small-model many samples against a
+large-model single sample is a planning calculation (the 4/0.6 ratio), not a
+committed result. The T1 live mini-run is 100 MATH-500 problems at N = 16, one
+model and one temperature: it is a smoke test of the pipeline, not a second
+measurement of the claim. The committed results are the evidence; T1 is the
+reader's access to it.
+
+### Open Questions: Parallel Test-Time Compute <a id="tts-open" name="tts-open"></a>
+
+The section's results leave the questions the literature is actively working
+on, and each has a precise obstacle in the notebook's design.
+
+The first is the **shape of the per-problem rate distribution**. The Beta
+model is a convenient two-parameter summary; a real pool's p_i distribution
+may be bimodal (problems the model can solve and problems it cannot), in which
+case the coverage exponent and the majority limit behave differently. A
+mixture of a point mass at 0 and a Beta is the minimal alternative, and the
+exponent of coverage for the mixture is set by the Beta component's mass and
+shape. Fitting a mixture to the per-problem counts and comparing its
+predictions with the Beta MLE's is a direct extension the committed pools
+support.
+
+The second is **diversity as a controllable quantity**. The Beta model's sum a
++ b + 1 is the effective sample count; the sampling temperature moves the sum
+and the mean together, and a decoding intervention that raised the sum without
+lowering the mean would be worth more than any selector. Whether such an
+intervention exists — entropy bonuses, diverse beam search, prefix-diversified
+sampling, temperature schedules per problem — and what it costs is unresolved.
+The exercise's prefix-shared comparison is the diagnostic half of the
+question.
+
+The third is **adaptive parallel allocation**. The section's pools spend N
+samples on every problem; a deployment with a budget could stop sampling a
+problem when the vote is decisive and spend the remaining samples on the
+problems where the vote is near a tie. The tie probability is computable from
+the running counts, and the sequential stopping rule of [Section 26.6](#sec_lm_sequential_tts) is the natural
+relative. The question is how much of the frontier's gap closes when the
+budget is allocated across problems rather than fixed per problem.
+
+The fourth is **verifier-free selection beyond the vote**. The majority uses
+only the class frequencies; the weighted vote a scorer. Between them are
+selectors that use the model's own log-probabilities, the response lengths,
+the agreement between partial traces, or a reward model too weak to be trusted
+alone. Whether any of them reads signal beyond the class count, and whether it
+stays calibrated when the classes are unbalanced, is open.
+
+The fifth is **contamination and the public splits**. MATH-500 and AIME are
+public and could have leaked into training; the pools flag them, and the
+section makes no ranking claim on AIME's 60 problems. A dated benchmark —
+problems released after the model's training cutoff — removes the flag but not
+the cost: pool generation on a fresh benchmark is a T2 job, and the notebook's
+exercise asks for a LiveCodeBench subset as an example. The field's benchmark
+hygiene and its test-time-compute claims are tied together.
+
+### A Checklist for a Parallel Sampling Run <a id="tts-checklist" name="tts-checklist"></a>
+
+A reader planning a parallel test-time-compute experiment can use the
+section's protocol as a checklist. Each item corresponds to a failure the
+section's design was built to avoid.
+
+1. **Fix the pool before the selectors.** Generate the N samples per problem
+   once, at fixed sampling parameters, and store them with the exact
+   verifier's label and the answer class. Every selector reads the same pool:
+   the comparison is paired or it is not a comparison.
+2. **Canonicalize answers into classes.** Run the verifier's canonicalization
+   (`d2l.canonical_answer`, `d2l.verify_math`) before the vote; test `1/2`, `0.5` and `\frac{1}{2}` in one class. A vote over
+   strings counts the same answer three times.
+3. **Report per-problem counts, not only per-split accuracy.** The Beta fit,
+   the problem effect and the clustered bootstrap all need the per-problem
+   vector of successes out of N.
+4. **Cluster the intervals by problem.** Use the bootstrap of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) with `cluster=problem_id`;
+   draw paired subsets with a shared RNG.
+5. **Draw the oracle dashed and say it is not deployable.** The pass@n oracle
+   needs the exact verifier on every sample; it bounds the pool and it is not
+   a method.
+6. **Charge all tokens.** Generated tokens include the discarded samples;
+   verifier tokens include the critiques; the frontier's caption says what the
+   last point includes. Report wall-clock beside tokens because decode is
+   memory-bound.
+7. **State the token cap and count capped traces wrong.** A thinking trace
+   that exceeds the cap is wrong and reported separately; the cap belongs in
+   the pool's name.
+8. **Test the predictions before the claim.** Compare the measured curve with
+   single-rate independence and with the per-problem independence fit; fit the
+   Beta on N ≤ 16 and check its prediction at N = 64; report pass or fail.
+9. **Check the analytic cells.** Recompute the binomial tail, the Beta limit,
+   the coverage formula and the cap fraction; verify `d2l.maj_accuracy_indep` against the closed
+   form to 10^-10 and the Monte Carlo draws within three standard errors.
+10. **Flag contamination and state the licence.** Public problems are flagged
+    and carry their attribution; the T1 live mini-run is a smoke test, not a
+    result.
+
+### What the Section Establishes <a id="tts-closing" name="tts-closing"></a>
+
+The section's exact content is small and durable: the vote's limit is the
+largest class; the binomial tail governs the independent binary case; the Beta
+model turns per-problem variation into a correlation ρ = 1/(a + b + 1), an
+effective sample count of a + b + 1 and a majority limit of Pr[p > 1/2];
+coverage follows a power law whose exponent is the prior's shape; an imperfect
+verifier's accepted-fraction correct is αp/(αp + β(1 − p)); and the best-of-n
+divergence is capped by log N − (N − 1)/N. Around these, the notebook compares
+eight selectors on committed pools from three generators and four splits, with
+paired subsets, clustered intervals, charged tokens and three predictions.
+
+The claim that survives the noise is narrower than the folklore: majority
+accuracy saturates below pass@k on these pools, the gap is the correlation's
+work, and no deployable selector in the comparison reaches the oracle. A
+reader who wants the larger claim — that test-time compute cannot substitute
+for training — should read the saturation as the quantification of the
+substitute: the vote keeps the model's p and spends tokens on averaging, and
+the averaging stops where the samples stop being independent. Whether a
+different generator, a different decoding temperature or an adaptive
+allocation would move the saturation point is the open end of the section.
+
+### Votes beyond the Plurality Rule <a id="tts-vote-variants" name="tts-vote-variants"></a>
+
+The section's vote is plurality over answer classes with uniform tie breaking.
+Other voting rules appear in the literature and it is worth saying what they
+change; the notebook does not run them, and the exercise asks the reader to
+argue about them.
+
+The **weighted vote** with weights w_i replaces the count of a class by the
+sum of the weights of its members. With unit weights it is the plurality vote.
+With a scorer's probabilities it is the ORM-weighted row: a class accumulates
+evidence from every sample that proposes it. Two choices matter: whether the
+score is used as a weight or as a threshold, and whether the class sum is
+compared with the class's count by averaging the weights instead. A sum lets a
+large class of low-confidence samples beat a small class of high-confidence
+ones; an average would let a singleton with the top score dominate. The
+notebook's weighted vote uses the sum, matching the "self-consistency with
+weights" formulation.
+
+The **log-probability-weighted vote** replaces the external score by the
+model's own log-probability of the response, summed or averaged over tokens.
+The weight is cheap — no extra model calls — but it is not a correctness
+probability: a model can be confidently wrong, and the weight then
+concentrates the vote on the wrong class. The exercise's extension is to run
+it and compare its accuracy with the unweighted majority on the same pool.
+
+The **elimination vote** (instant runoff) repeatedly removes the class with
+the fewest votes and transfers its votes in the order the samples rank
+answers; the ranking is the sample's order of preference, which for free-form
+answers must be imputed (for example by the scorer's scores). It can change
+the outcome when the plurality vote elects a class with less than half the
+votes, but unlike the plurality rule it needs a preference profile the answers
+do not supply. The **approval vote** counts every class that appears at least
+once in a sample's answer list — also needing lists.
+
+The **vote over pairs** is the pairwise majority rule: class A beats class B
+if more samples rank A above B. It satisfies a different set of axioms from
+the plurality rule and it is harder to compute; for answer classes the ranking
+is again imputed. For any of these rules the theoretical facts of this section
+are replaced by their analogues: the consensus of independent samples under a
+general scoring rule converges to the class whose true probability is largest
+if the rule is consistent, and the finite-N behavior is the multinomial
+sampling distribution. The plurality rule is used because its limit is the
+single largest class and its computation is a count.
+
+A final rule is not a vote at all: **select by minimum disagreement**, in
+which the returned answer is the sample closest to the others in some metric
+(for example the median-length response). It is a medoid rule and it is robust
+to one outlier; it needs a distance on texts and it has no answer-class
+interpretation. The notebook's selectors stay in the class-count family.
+
+### Places in the Literature: Self-Consistency and Test-Time Scaling <a id="tts-literature" name="tts-literature"></a>
+
+The section's main object — sampling several answers and voting — is the
+**self-consistency** procedure, and its literature has three strands that this
+section takes apart.
+
+The first strand is the **empirical scaling** result: on arithmetic and
+commonsense benchmarks, majority accuracy rises with the number of samples and
+the curve is often log-linear before decelerating. The section's re-reading is
+the deceleration: the curve's flattening is the correlation of the samples,
+and the Beta model makes the saturation point a parameter (a + b + 1) instead
+of a plot observation. The same literature reports the coverage curve (pass@k)
+as an upper bound, which the section keeps as its diagnostic oracle.
+
+The second strand is **verifier-guided selection**: best-of-n with a reward
+model, a process reward model, or a generative judge. Its results are the
+best-of-n rows of the notebook, and the section's cap formula αp/(αp + β(1 −
+p)) is the reading of the verifier's error rates. The verifier-guided strand
+overlaps with the reranking of Section 26.4; the parallel-sampling
+contribution is the n-axis and the cost accounting.
+
+The third strand is **what the vote cannot fix**: the divergence between the
+majority and pass@k, the effect of the problem-level correlation, and the
+observation that sampling diversity and per-sample accuracy trade off through
+the temperature. The Beta model's two parameters name exactly those two
+levers, and the effective sample count a + b + 1 is the quantity the
+literature calls the number of "independent" samples.
+
+The section's own place in that map is the analytic skeleton plus a protocol:
+the binomial tail, the largest-class limit, the Beta correlation, the
+power-law coverage, the cap fraction and the KL bound are restated here in a
+single notation so that they can be checked against the pools. The
+literature's empirical regularity becomes, in this section, a prediction with
+an interval and a bias term.
+
+### What the Pools Are Designed to Show, Continued <a id="tts-design-notes" name="tts-design-notes"></a>
+
+Two design notes about the pools are easy to miss and worth writing down. The
+first is the **N = 256 pool**. Only the 0.6B generator has N that large, and
+the choice is the section's one asymmetric cost: the high-N tail is where the
+saturation of the vote is visible, and a 4B pool to N = 256 would cost about
+seven times as many FLOPs per problem as the 0.6B pool. The section's claim
+about saturation is therefore established on the small generator and
+cross-checked at N up to 64 on the larger ones. The exercise's fallback — the
+maximum N falls to 32 for the 4B generator and MATH-500 when the cost is too
+high — is the same trade written as an option.
+
+The second is the **split's role**. The `chain` unseen and harder splits are
+generated and clean; GSM8K test is a seeded 500-problem subset; MATH-500 is
+public and AIME is tiny and public. The clean splits have no contamination
+question and the public splits carry the flag; the notebook's claim is made on
+the splits where it can be, and the public splits' tables are descriptive on
+AIME. The 60-problem AIME split is reported without an interval claim because
+60 clustered units cannot support a ranking.
+
+The third is the **checkpoint's provenance**. The 0.6B generator is the
+T2-reduced checkpoint of Section 26.3: its training is the reasoning pipeline
+of that section, and its provenance (base model, data, training) is recorded
+there. A reader reproducing the section needs the checkpoint and the pools
+together; neither alone reproduces a row of the tables. This is why the T1
+configuration runs a live mini-run on MATH-500 with the 0.6B model: it is the
+smallest complete instance of the pool-and-selector pipeline.
+
+### An Annotated Example: One Problem through Every Selector <a id="tts-example" name="tts-example"></a>
+
+A single problem read through every selector makes the differences concrete.
+Take a `chain` problem with 16 samples whose answer classes are A (the correct
+answer), B, C and D, with counts 7, 5, 3 and 1. The per-sample accuracy on
+this problem is 7/16 = 0.4375; the majority vote reads the class counts and
+returns A, which is correct. The oracle pass@16 also returns A, because at
+least one sample is correct. The single-sample baseline would have been right
+about 44 times in 100 problems like this one, and the majority is right for
+this problem; the two numbers are not in conflict, because the single-sample
+accuracy is an average over the problem's draws and the majority is a function
+of the draw.
+
+Now give the samples scores from an ORM. Within class A the seven scores are
+0.88, 0.81, 0.79, 0.75, 0.70, 0.66 and 0.58; within B the five are 0.91, 0.77,
+0.68, 0.60 and 0.52; within C the three are 0.72, 0.63 and 0.55; and the
+single D sample is 0.40. The class table is
+
+| class | count | ORM sum | ORM top |
+|---|---|---|---|
+| A | 7 | 5.17 | 0.88 |
+| B | 5 | 3.48 | 0.91 |
+| C | 3 | 1.90 | 0.72 |
+| D | 1 | 0.40 | 0.40 |
+
+Three selectors read this table differently. **ORM best-of-n** picks the
+highest score, 0.91, which is the B sample: the selector is wrong even though
+14 of the 16 samples are in A or C and the majority class is correct. **ORM
+weighted vote** sums the scores within each class and returns A (5.17 > 3.48 >
+1.90 > 0.40): the weighted vote is right because it reads the mass of the
+correct class rather than the single most confident sample. And **majority**
+returns A because 7 is the largest count. The three rules disagree on the same
+pool, and the disagreement is the reason the notebook reports them separately.
+
+The **PRM-minimum** and **generative verifier** rows read other scores on the
+same samples. Suppose the PRM's minimum aggregation gives its highest value
+0.93 to an A sample and 0.85 to the top B sample: the PRM best-of-n picks A
+and is right. Suppose the zero-shot generative verifier's critique names the
+first wrong step in the top B sample and its verdict rejects it, while the top
+A sample passes: the generative best-of-n picks A. The example's lesson is not
+that the scorers are reliable — the ORM single score at 0.91 was wrong — but
+that the selectors' failures are different functions of the same pool.
+
+The **cap arithmetic** applies to this pool too. If the verifier has α = 0.9
+and β = 0.1 and the pool's per-sample accuracy is p = 0.3 by assumption, the
+fraction of accepted answers that are correct is 0.794; with the table's 16
+samples the best-of-16 oracle is 1, and the best-of-16 with the imperfect
+verifier cannot exceed the cap model's q. The example is small enough to check
+by hand; the notebook's pools are the statistical version of the same table.
+
+A final reading of the example is about the **mean per-problem accuracy and
+the voted accuracy**. Averaged over a population of problems, the
+single-sample accuracy is the mean of p_i; if all p_i were 0.4375, the vote at
+N = 16 would have accuracy equal to the binomial tail at 0.4375 — 0.224 for a
+strict majority, plus half the tie probability 0.173, 0.31 in all — below the
+single-sample accuracy, because 0.4375 is below one half. The example's
+majority is right because the problem happened to draw 7 correct samples out
+of 16, not because the vote raises a below-half problem's long-run accuracy.
+The Beta model is what makes the distinction: the vote's limit is the
+probability that p_i exceeds 1/2, not the probability that the majority of a
+particular draw is correct.
+
+### Notation and Symbols in This Section <a id="tts-notation" name="tts-notation"></a>
+
+The section uses two sample counts that must not be confused: N is the number
+of test-time samples per problem (the parallel sampling budget), while K is
+the training-time group size of [Section 26.3](#sec_lm_reasoning_training) and of the RL chapters. The vote is over N
+samples; the group advantage is over K responses. The pass@k estimator uses n
+for the pool size and k for the subset size; in the committed pools n is the
+pool's N_max and k is the K of the estimator, so the same letter names
+different objects across sections — the text writes N for the sampling budget
+and k for the pass@k estimate, and the table's columns follow that convention.
+
+The probability symbols are p for the per-sample accuracy of a fixed problem
+(the binary correct-class probability), p_i for the per-problem rate in the
+Beta model (random, with mean a/(a+b)), q for a wrong class's probability and
+q_max for the largest wrong class, ρ = 1/(a + b + 1) for the intraclass
+correlation, and a, b for the Beta prior's two shape parameters. The binomial
+tail is written M_N(p) for the majority accuracy at N; the coverage at N is
+C(N) = 1 − E[(1 − p)^N]; the effective sample count is N/(1 + (N − 1)ρ); and
+the cap fraction is αp/(αp + β(1 − p)) with α the true positive rate and β the
+false positive rate of the verifier.
+
+The cost symbols are L for the mean response length in generated tokens, P for
+the model's parameter count, and $N\_{\text{ne}}$ for the non-embedding parameter count
+used in the FLOP charge $2N\_{\text{ne}}$ per token. The weighted vote's weights are w_i
+(the i-th sample's score); the selectors are named in words rather than
+symbols: single sample, majority (plurality), ORM-weighted vote, ORM
+best-of-n, PRM-minimum best-of-n, generative-verifier best-of-n and the oracle
+pass@n. The oracle is always drawn dashed and labelled "diagnostic, not
+deployable", and its value is the coverage C(n) of the pool.
+
+The protocol symbols are the bootstrap count (1,000 resamples), the subset
+count (200), and the seed (shared across subsets and selectors). A symbol that
+appears in a table's caption but not in the text is defined in the notebook's
+data dictionary; the chapter keeps one symbol per object and notes the one
+collision above (K in the RL sense versus k in the pass@k sense).
+
+Reading the tables with these symbols, the analytic rows of Section 26.5 are
+functions of N and p alone, the Beta rows add a and b, the cap rows add α and
+β, and the cost rows use L, P and the $2N\_{\text{ne}}$ per-token charge. A row that reports
+an accuracy without saying which of the four families it is in cannot be
+compared with the others: the independence rows and the Beta rows answer
+different questions, and the frontier's caption names the family of every
+curve it draws. A row that reports a cost without saying whether the
+verifier's tokens are included is the same kind of ambiguity for the x-axis:
+the frontier's caption states it, and a table that leaves it out is not
+comparable with a table that does.
+
 ### What the Notebook Measures <a id="tts-notebook" name="tts-notebook"></a>
 
 The notebook asks how accuracy scales with generated tokens for majority vote,
@@ -5227,6 +6152,40 @@ and the zero-shot generative verifier.
   ranking claim on AIME's 60 problems; T1 is CPU analysis plus a live 0.6B
   mini-run.
 
+- A selector maps the N samples to one answer: single sample, plurality
+majority over answer classes, weighted vote, best-of-$n$ with the ORM, PRM or
+generative verifier, or the oracle pass@$n$ (a diagnostic, never deployable);
+the comparison is paired on the same committed pool, and verifier tokens are
+charged.
+- For independent samples the vote's limit is the largest class: the correct
+class wins as N grows only if its probability exceeds the largest wrong
+class; the binary tail is $3p^2 - 2p^3$ at N = 3, $\Phi(2\delta\sqrt{N})$ near
+p = 1/2, and the Chernoff decay is $(2\sqrt{p(1-p)})^N$; ties decay as
+$N^{-1/2}$.
+- Under the Beta model the samples share $\rho = 1/(a + b + 1)$, the variance is
+inflated by $1 + (N-1)\rho$, the effective sample count tends to $a + b + 1$,
+and the majority limit is $\Pr[p \gt 1/2]$ — 0.75 for Beta(2, 1) and 0.3125
+for Beta(2, 3).
+- Coverage is $1 - (b)\_N/(a+b)\_N$, a power law with exponent a: Beta(0.3, 2)
+climbs 0.1304, 0.4415, 0.7084, 0.8532 at N = 1, 10, 100, 1000, and halving
+the uncovered fraction multiplies N by $2^{1/a}$.
+- An imperfect verifier caps selection at $\alpha p/(\alpha p + \beta(1-p))$
+(0.794 at α = 0.9, β = 0.1, p = 0.3), and the best-of-n divergence is
+bounded by $\log N - (N-1)/N$ as an upper bound.
+- The frontier charges generated tokens (N times the capped response length),
+verifier tokens and wall-clock; decode is memory-bound, and the equal-FLOP
+comparison of a 4B sample to 0.6B samples is the ratio 4/0.6 = 6.67.
+- The pools are three non-thinking generators plus one thinking generator on
+four splits; the 0.6B pool reaches N = 256, the others 64, the thinking pool
+16; the three predictions (single-rate, per-problem independence and
+measured) separate the problem effect from the correlation; intervals are
+clustered by problem over 200 shared subsets, and AIME's 60 problems support
+no ranking claim.
+- The claim that survives the noise is that majority accuracy saturates below
+pass@k on these pools, with the gap explained by the correlation and the
+Beta effective sample count; no deployable selector in the comparison
+reaches the oracle.
+
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
 1. **(derive) The vote formula at N = 5 and two wrong modes.** Write the
@@ -5254,6 +6213,40 @@ and the zero-shot generative verifier.
    model against one Qwen3-4B answer at equal FLOPs and at equal wall-clock;
    and add a LiveCodeBench subset with contest dates after the model's cutoff,
    downloaded at run time only because the Hub licence tag is ambiguous.
+
+1. **(derive) The normal approximation near p = 1/2.** Show that
+$M\_N(1/2 + \delta) \approx \Phi(2\delta\sqrt{N})$, check it at N = 9,
+p = 0.6 (Φ(0.6) = 0.7257 against the exact 0.7334), and find the N that
+gives accuracy 0.9 at p = 0.55 (about 164) and compare with the exact tail.
+1. **(derive) The tie probability.** For the binary vote at p = 1/2 and even
+N, show the tie probability is $\binom{N}{N/2}/2^N$ and that it is about
+$\sqrt{2/(\pi N)}$; evaluate both at N = 6 and N = 100 and say why the tie
+decays slower than the error.
+1. **(derive) The Beta variance inflation.** Derive
+$\mathrm{Var}(\hat{p}) = \bar{p}(1-\bar{p})[1 + (N-1)\rho]/N$ for the
+exchangeable Bernoulli model, compute ρ for Beta(2, 1) (1/4) and the
+effective sample count at N = 16 (3.37), and evaluate ρ for Beta(2, 3) and
+Beta(0.3, 2).
+1. **(derive) The coverage power law.** From $(b)\_N/(a+b)\_N$, show the
+uncovered fraction decays as $\Gamma(a+b)/\Gamma(b)\\,N^{-a}$; check
+Beta(0.3, 2) at N = 100 and N = 1000, and compute the factor by which N
+must grow to halve the uncovered fraction ($2^{1/a}$).
+1. **(derive) The cap fraction.** Evaluate $\alpha p/(\alpha p + \beta(1-p))$
+at p = 0.3 for (α, β) = (0.9, 0.1) (0.794), (0.8, 0.1) (0.774) and
+(0.9, 0.2) (0.659), and explain in one sentence why a verifier with β = α
+carries no information.
+1. **(derive) The KL bound.** Evaluate $\log N - (N-1)/N$ at N = 2, 4 and 16
+(0.193, 0.636, 1.835), show it grows like log N, and explain why it is an
+upper bound and not the exact divergence.
+1. **(measure) The equal-FLOP ladder.** Compute the 4B-to-0.6B ratio (6.67)
+and use the committed token counts to say which cut of the 0.6B pool is the
+equal-FLOP counterpart of one 4B answer at the same length; report both
+accuracies and the wall-clock from the table.
+1. **(open) A log-probability-weighted vote.** Weight each sample by the
+model's own mean log-probability of its response, run the weighted vote on
+the committed pools, and report whether it adds accuracy over the unweighted
+majority; state whether the model's confidence carries signal beyond the
+class count.
 
 ## Sequential and Adaptive Test-Time Compute <a id="sec_lm_sequential_tts" name="sec_lm_sequential_tts"></a>
 
