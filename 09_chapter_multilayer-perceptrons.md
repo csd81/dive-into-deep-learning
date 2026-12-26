@@ -149,8 +149,9 @@ $$
 \mathbf{H} &= \phi\left(\mathbf{X}\mathbf{W}^{(1)} + \mathbf{b}^{(1)}\right),\\
 \mathbf{O} &= \mathbf{H}\mathbf{W}^{(2)} + \mathbf{b}^{(2)},
 \end{aligned}
-\tag{4.1.1}
 $$
+
+<p align="right">(4.1.1)</p>
 
 <a id="eq_mlp" name="eq_mlp"></a>
 
@@ -679,8 +680,9 @@ $$
 \mathbf{O} &= \mathbf{H}\mathbf{W}^{(2)} + \mathbf{b}^{(2)}, \\
 J &= L(\mathbf{O}, \mathbf{Y}) + s,
 \end{aligned}
-\tag{4.3.1}
 $$
+
+<p align="right">(4.3.1)</p>
 
 <a id="eq_backprop-forward" name="eq_backprop-forward"></a>
 
@@ -700,8 +702,9 @@ For any matrix $\mathbf{A}$, we write $\partial J / \partial \mathbf{A}$ for the
    $$
    \frac{\partial J}{\partial \mathbf{W}} = \mathbf{X}^\top \mathbf{G}, \qquad
    \frac{\partial J}{\partial \mathbf{X}} = \mathbf{G}\,\mathbf{W}^\top.
-   \tag{4.3.2}
    $$
+
+   <p align="right">(4.3.2)</p>
 
 <a id="eq_backprop-matmul" name="eq_backprop-matmul"></a>
 
@@ -724,8 +727,9 @@ $$
 \frac{\partial J}{\partial \mathbf{W}^{(1)}} &= \mathbf{X}^\top \frac{\partial J}{\partial \mathbf{Z}} + \lambda \mathbf{W}^{(1)}, \qquad
 \frac{\partial J}{\partial \mathbf{b}^{(1)}} = \Bigl(\frac{\partial J}{\partial \mathbf{Z}}\Bigr)^\top \mathbf{1}.
 \end{aligned}
-\tag{4.3.3}
 $$
+
+<p align="right">(4.3.3)</p>
 
 <a id="eq_backprop-mlp" name="eq_backprop-mlp"></a>
 
@@ -747,8 +751,9 @@ $$
 \mathbf{W}^{(1)} = \begin{bmatrix} \phantom{-}1 & 0 \\ -1 & 1 \end{bmatrix},\quad
 \mathbf{W}^{(2)} = \begin{bmatrix} \phantom{-}2 \\ -1 \end{bmatrix},\quad
 y = 0.
-\tag{4.3.4}
 $$
+
+<p align="right">(4.3.4)</p>
 
 <a id="eq_backprop-example" name="eq_backprop-example"></a>
 
@@ -956,8 +961,9 @@ In a $K$-layer MLP with hidden layers $\mathbf{Z}^{(k)} = \mathbf{H}^{(k-1)}\mat
 
 $$
 \frac{\partial L}{\partial \mathbf{H}^{(k-1)}} = \Bigl(\frac{\partial L}{\partial \mathbf{H}^{(k)}} \odot \phi'\bigl(\mathbf{Z}^{(k)}\bigr)\Bigr)\, \mathbf{W}^{(k)\top}.
-\tag{4.4.1}
 $$
+
+<p align="right">(4.4.1)</p>
 
 <a id="eq_grad-step" name="eq_grad-step"></a>
 
@@ -970,8 +976,9 @@ $$
 &\quad \cdots\;
 \underbrace{\odot\, \phi'\bigl(\mathbf{Z}^{(k+1)}\bigr)\, \mathbf{W}^{(k+1)\top}}_{\textrm{layer } k+1}.
 \end{aligned}
-\tag{4.4.2}
 $$
+
+<p align="right">(4.4.2)</p>
 
 <a id="eq_grad-product" name="eq_grad-product"></a>
 
@@ -982,8 +989,9 @@ $$
 \mathbb{E}[g_i^2] &= \sum_{j=1}^h \mathbb{E}[w_{ij}^2]\,\mathbb{E}[\phi'(z_j)^2]\,\mathbb{E}[(g'_j)^2] \\
 &= \underbrace{h\, \tau^2\, \mathbb{E}\bigl[\phi'(z)^2\bigr]}_{\textrm{per-layer factor}}\, \mathbb{E}[(g'_j)^2].
 \end{aligned}
-\tag{4.4.3}
 $$
+
+<p align="right">(4.4.3)</p>
 
 <a id="eq_grad-factor" name="eq_grad-factor"></a>
 
@@ -1675,8 +1683,9 @@ h_j' = \frac{\xi_j h_j}{1 - p} =
 0 & \textrm{with probability } p,\\
 \dfrac{h_j}{1 - p} & \textrm{with probability } 1 - p.
 \end{cases}
-\tag{4.6.1}
 $$
+
+<p align="right">(4.6.1)</p>
 
 <a id="eq_dropout" name="eq_dropout"></a>
 

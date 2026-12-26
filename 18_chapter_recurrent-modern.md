@@ -167,8 +167,9 @@ A perturbation to $\mathbf{h}_{t-k}$ reaches $\mathbf{h}_t$ multiplied by a chai
 $$
 \frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_{t-k}} = \mathbf{J}_t
 \mathbf{J}_{t-1} \cdots \mathbf{J}_{t-k+1}.
-\tag{12.1.1}
 $$
+
+<p align="right">(12.1.1)</p>
 
 <a id="eq_lstm-jacobian-product" name="eq_lstm-jacobian-product"></a>
 
@@ -184,7 +185,9 @@ The simplest recurrence with unit Jacobian is a pure running sum, $c_t = c_{t-1}
 
 To retain relevant inputs while discarding irrelevant ones, we let the network choose at each step a retention fraction $f_t \in (0, 1)$ and an input fraction $i_t \in (0, 1)$ multiplying new candidate content $\tilde{c}_t$:
 
-$$c_t = f_t\, c_{t-1} + i_t\, \tilde{c}_t. \tag{12.1.2}$$
+$$c_t = f_t\, c_{t-1} + i_t\, \tilde{c}_t.$$
+
+<p align="right">(12.1.2)</p>
 
 <a id="eq_lstm-gated-sum" name="eq_lstm-gated-sum"></a>
 
@@ -195,8 +198,9 @@ In a layer of width $d$, the memory becomes a vector $\mathbf{c}_t \in \mathbb{R
 $$
 \mathbf{f}_t = \sigma(\mathbf{W}_\textrm{xf} \mathbf{x}_t +
 \mathbf{W}_\textrm{hf} \mathbf{h}_{t-1} + \mathbf{b}_\textrm{f}).
-\tag{12.1.3}
 $$
+
+<p align="right">(12.1.3)</p>
 
 <a id="eq_gate" name="eq_gate"></a>
 
@@ -218,8 +222,9 @@ $$
 \mathbf{f}_t &= \sigma(\mathbf{W}_\textrm{xf} \mathbf{x}_t + \mathbf{W}_\textrm{hf} \mathbf{h}_{t-1} + \mathbf{b}_\textrm{f}),\\
 \mathbf{o}_t &= \sigma(\mathbf{W}_\textrm{xo} \mathbf{x}_t + \mathbf{W}_\textrm{ho} \mathbf{h}_{t-1} + \mathbf{b}_\textrm{o}).
 \end{aligned}
-\tag{12.1.4}
 $$
+
+<p align="right">(12.1.4)</p>
 
 <a id="lstm_gates" name="lstm_gates"></a>
 
@@ -229,8 +234,9 @@ $$
 \mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot
 \tilde{\mathbf{c}}_t, \qquad \mathbf{h}_t = \mathbf{o}_t \odot
 \tanh(\mathbf{c}_t).
-\tag{12.1.5}
 $$
+
+<p align="right">(12.1.5)</p>
 
 <a id="lstm_update" name="lstm_update"></a>
 
@@ -301,8 +307,9 @@ $$
 \mathbf{W}_\textrm{hr} \mathbf{h}_{t-1} + \mathbf{b}_\textrm{r}), \qquad
 \mathbf{z}_t = \sigma(\mathbf{W}_\textrm{xz} \mathbf{x}_t +
 \mathbf{W}_\textrm{hz} \mathbf{h}_{t-1} + \mathbf{b}_\textrm{z}).
-\tag{12.1.6}
 $$
+
+<p align="right">(12.1.6)</p>
 
 <a id="gru_gates" name="gru_gates"></a>
 
@@ -312,8 +319,9 @@ $$
 \tilde{\mathbf{h}}_t = \tanh\big(\mathbf{W}_\textrm{xh} \mathbf{x}_t +
 \mathbf{W}_\textrm{hh} (\mathbf{r}_t \odot \mathbf{h}_{t-1}) +
 \mathbf{b}_\textrm{h}\big).
-\tag{12.1.7}
 $$
+
+<p align="right">(12.1.7)</p>
 
 <a id="gru_tilde_H" name="gru_tilde_H"></a>
 
@@ -322,8 +330,9 @@ The update gate $\mathbf{z}_t$ then interpolates convexly between the old state 
 $$
 \mathbf{h}_t = \mathbf{z}_t \odot \mathbf{h}_{t-1} + (1 - \mathbf{z}_t)
 \odot \tilde{\mathbf{h}}_t.
-\tag{12.1.8}
 $$
+
+<p align="right">(12.1.8)</p>
 
 <a id="gru_H" name="gru_H"></a>
 
@@ -828,7 +837,9 @@ Mapping one sequence to another of variable length (*sequence-to-sequence learni
 
 Given a source $x_1, \ldots, x_T$ and a target $y_1, \ldots, y_{T'}$ (where $T'$ need not equal $T$), the decoder factorizes the conditional probability autoregressively just like a language model ([Section 8.3](13_chapter_recurrent-neural-networks.md#sec_language-model)), except that every factor is conditioned on the encoder state $\mathbf{c}$:
 
-$$P(y_1, \ldots, y_{T'} \mid x_1, \ldots, x_T) = \prod_{t'=1}^{T'} P(y_{t'} \mid y_1, \ldots, y_{t'-1}, \mathbf{c}). \tag{12.2.1}$$
+$$P(y_1, \ldots, y_{T'} \mid x_1, \ldots, x_T) = \prod_{t'=1}^{T'} P(y_{t'} \mid y_1, \ldots, y_{t'-1}, \mathbf{c}).$$
+
+<p align="right">(12.2.1)</p>
 
 <a id="eq_seq2seq_conditional" name="eq_seq2seq_conditional"></a>
 
@@ -871,7 +882,9 @@ def chrf(pred, label, n=6, beta=2):  #@save
 
 **BLEU** (Papineni et al., 2002) measures clipped word $n$-gram precisions $p_n$ ($n = 1, \ldots, k$) and multiplies their weighted geometric mean by a *brevity penalty* so short, high-precision fragments cannot game the score:
 
-$$\text{BLEU} = \exp\!\left(\min\!\left(0, 1 - \frac{\text{len}_{\text{label}}}{\text{len}_{\text{pred}}}\right)\right) \prod_{n=1}^{k} p_n^{1/2^n}. \tag{12.2.2}$$
+$$\text{BLEU} = \exp\!\left(\min\!\left(0, 1 - \frac{\text{len}_{\text{label}}}{\text{len}_{\text{pred}}}\right)\right) \prod_{n=1}^{k} p_n^{1/2^n}.$$
+
+<p align="right">(12.2.2)</p>
 
 <a id="eq_bleu" name="eq_bleu"></a>
 
@@ -945,7 +958,9 @@ In raw bit count, each of the 16 equiprobable letters carries $\log_2 16 = 4$ bi
 
 Following [Figure: A GRU encoder--decoder on reversal, unrolled](#fig_seq2seq_details) and Cho et al. (2014), the GRU encoder's final state $\mathbf{c}$ both initializes the GRU decoder ($\mathbf{s}_0 = \mathbf{c}$) and is concatenated to the input embedding at every decoding step:
 
-$$\mathbf{s}_{t'} = g(y_{t'-1}, \mathbf{c}, \mathbf{s}_{t'-1}). \tag{12.2.3}$$
+$$\mathbf{s}_{t'} = g(y_{t'-1}, \mathbf{c}, \mathbf{s}_{t'-1}).$$
+
+<p align="right">(12.2.3)</p>
 
 <a id="eq_seq2seq_s_t" name="eq_seq2seq_s_t"></a>
 
@@ -1083,13 +1098,17 @@ from d2l import torch as d2l
 
 Start with a scalar state $h_t$ that retains a fixed fraction $a \in (0, 1)$ of its previous value and adds the input $x_t$:
 
-$$h_t = a\, h_{t-1} + x_t, \qquad h_0 = 0. \tag{12.3.1}$$
+$$h_t = a\, h_{t-1} + x_t, \qquad h_0 = 0.$$
+
+<p align="right">(12.3.1)</p>
 
 <a id="eq_lr-scalar" name="eq_lr-scalar"></a>
 
 Unrolling [Eq. 12.3.1](#eq_lr-scalar) expresses $h_t$ directly in terms of past inputs:
 
-$$h_t = \sum_{s=1}^{t} a^{t-s} x_s. \tag{12.3.2}$$
+$$h_t = \sum_{s=1}^{t} a^{t-s} x_s.$$
+
+<p align="right">(12.3.2)</p>
 
 <a id="eq_lr-unrolled" name="eq_lr-unrolled"></a>
 
@@ -1103,8 +1122,9 @@ $$
 \mathbf{h}_t = \mathbf{a}_t \odot \mathbf{h}_{t-1} + \mathbf{b}_t,
 \qquad \mathbf{a}_t = \mathbf{a}(\mathbf{x}_t), \quad
 \mathbf{b}_t = \mathbf{b}(\mathbf{x}_t).
-\tag{12.3.3}
 $$
+
+<p align="right">(12.3.3)</p>
 
 <a id="eq_affine_recurrence" name="eq_affine_recurrence"></a>
 
@@ -1113,8 +1133,9 @@ Unrolling [Eq. 12.3.3](#eq_affine_recurrence) replaces the power $a^{t-s}$ by th
 $$
 \mathbf{h}_t = \sum_{s=1}^{t} \Big( \prod_{r=s+1}^{t} \mathbf{a}_r \Big)
 \odot \mathbf{b}_s.
-\tag{12.3.4}
 $$
+
+<p align="right">(12.3.4)</p>
 
 <a id="eq_lr-unrolled-gated" name="eq_lr-unrolled-gated"></a>
 
@@ -1140,8 +1161,9 @@ $$
 \tilde{\mathbf{h}}_t = \tanh(\mathbf{W}_\textrm{h} \mathbf{x}_t + \mathbf{b}_\textrm{h}), \\
 \mathbf{h}_t &= \mathbf{z}_t \odot \mathbf{h}_{t-1} + (1 - \mathbf{z}_t) \odot \tilde{\mathbf{h}}_t.
 \end{aligned}
-\tag{12.3.5}
 $$
+
+<p align="right">(12.3.5)</p>
 
 <a id="eq_mingru" name="eq_mingru"></a>
 
@@ -1157,8 +1179,9 @@ $$
 (\mathbf{a}_1, \mathbf{b}_1) \bullet (\mathbf{a}_2, \mathbf{b}_2) =
 (\mathbf{a}_1 \odot \mathbf{a}_2,\ \mathbf{a}_2 \odot \mathbf{b}_1 +
 \mathbf{b}_2).
-\tag{12.3.6}
 $$
+
+<p align="right">(12.3.6)</p>
 
 <a id="eq_scan_combine" name="eq_scan_combine"></a>
 
@@ -1511,7 +1534,9 @@ from d2l import torch as d2l
 
 Start with a scalar state $h(t)$ that decays at rate $\lambda$ while driven by an input signal $x(t)$:
 
-$$h'(t) = \lambda\, h(t) + x(t). \tag{12.4.1}$$
+$$h'(t) = \lambda\, h(t) + x(t).$$
+
+<p align="right">(12.4.1)</p>
 
 <a id="eq_ssm_scalar" name="eq_ssm_scalar"></a>
 
@@ -1524,8 +1549,9 @@ $$
 \mathbf{h}'(t) &= \mathbf{A}\, \mathbf{h}(t) + \mathbf{B}\, x(t), \\
 y(t) &= \mathbf{C}\, \mathbf{h}(t) + D\, x(t),
 \end{aligned}
-\tag{12.4.2}
 $$
+
+<p align="right">(12.4.2)</p>
 
 <a id="eq_ssm_cont" name="eq_ssm_cont"></a>
 
@@ -1545,8 +1571,9 @@ h_t &= \bar{a}\, h_{t-1} + \bar{b}\, x_t, \\
 \bar{a} &= e^{\Delta \lambda}, \qquad
 \bar{b} = \frac{e^{\Delta \lambda} - 1}{\lambda}.
 \end{aligned}
-\tag{12.4.3}
 $$
+
+<p align="right">(12.4.3)</p>
 
 <a id="eq_zoh" name="eq_zoh"></a>
 
@@ -1571,8 +1598,9 @@ $$
 y_t &= \sum_{k=0}^{t-1} K_k\, x_{t-k} + D x_t, \\
 K_k &= \sum_{n=1}^{N} c_n \bar{a}_n^k \bar{b}_n.
 \end{aligned}
-\tag{12.4.4}
 $$
+
+<p align="right">(12.4.4)</p>
 
 <a id="eq_ssm_kernel" name="eq_ssm_kernel"></a>
 
@@ -1938,8 +1966,9 @@ We build the selective SSM in two steps. First, consider a single channel with a
 
 $$
 e^{-\Delta_t} = e^{-\log(1 + e^{s_t})} = \frac{1}{1 + e^{s_t}} = \sigma(-s_t).
-\tag{12.5.1}
 $$
+
+<p align="right">(12.5.1)</p>
 
 <a id="eq_step-gate" name="eq_step-gate"></a>
 
@@ -1965,8 +1994,9 @@ $$
 \mathbf{h}_{t-1}^{(c)} + \Delta_{t,c}\, x_{t,c}\, \mathbf{B}_t, \\
 y_{t,c} &= \mathbf{C}_t^\top \mathbf{h}_t^{(c)} + D_c\, x_{t,c}.
 \end{aligned}
-\tag{12.5.2}
 $$
+
+<p align="right">(12.5.2)</p>
 
 <a id="eq_selective_ssm" name="eq_selective_ssm"></a>
 
@@ -2410,8 +2440,9 @@ In general, with key vectors $\mathbf{k}_t \in \mathbb{R}^{d_k}$, value vectors 
 $$
 \mathbf{S}_t = \mathbf{S}_{t-1} + \mathbf{v}_t \mathbf{k}_t^\top, \qquad
 \mathbf{y}_t = \mathbf{S}_t \mathbf{q}_t.
-\tag{12.6.1}
 $$
+
+<p align="right">(12.6.1)</p>
 
 <a id="eq_ms-recurrence" name="eq_ms-recurrence"></a>
 
@@ -2434,8 +2465,9 @@ How many pairs can $\mathbf{S} = \sum_{i=1}^n \mathbf{v}_i \mathbf{k}_i^\top$ st
 $$
 \mathbf{S}\mathbf{k}_j = \mathbf{v}_j + \sum_{i \neq j}
 (\mathbf{k}_i^\top \mathbf{k}_j)\, \mathbf{v}_i.
-\tag{12.6.2}
 $$
+
+<p align="right">(12.6.2)</p>
 
 <a id="eq_ms-retrieval-error" name="eq_ms-retrieval-error"></a>
 
@@ -2446,8 +2478,9 @@ Exact zero-error readout requires mutually orthogonal keys, of which $\mathbb{R}
 $$
 \mathbb{E}\,\big\|\mathbf{S}\mathbf{k}_j - \mathbf{v}_j\big\|^2 =
 \frac{n - 1}{d_k}.
-\tag{12.6.3}
 $$
+
+<p align="right">(12.6.3)</p>
 
 <a id="eq_ms-capacity-law" name="eq_ms-capacity-law"></a>
 
@@ -2521,8 +2554,9 @@ Without decay, every pair ever written remains in $\mathbf{S}_t$ with full weigh
 $$
 \mathbf{S}_t = a_t\, \mathbf{S}_{t-1} + \mathbf{v}_t \mathbf{k}_t^\top,
 \qquad a_t \in (0, 1).
-\tag{12.6.4}
 $$
+
+<p align="right">(12.6.4)</p>
 
 <a id="eq_ms-decay" name="eq_ms-decay"></a>
 
@@ -2555,7 +2589,9 @@ $$\mathbf{y}_t = \sum_{s \le t} L_{ts}\, (\mathbf{k}_s^\top \mathbf{q}_t)\,
 
 Stacking $\mathbf{q}_t, \mathbf{k}_t, \mathbf{v}_t, \mathbf{y}_t$ as rows of $\mathbf{Q}, \mathbf{K}, \mathbf{V}, \mathbf{Y}$ and setting $L_{ts} = 0$ for $s > t$ yields the *dual form*:
 
-$$\mathbf{Y} = (\mathbf{L} \odot \mathbf{Q}\mathbf{K}^\top)\, \mathbf{V}. \tag{12.6.5}$$
+$$\mathbf{Y} = (\mathbf{L} \odot \mathbf{Q}\mathbf{K}^\top)\, \mathbf{V}.$$
+
+<p align="right">(12.6.5)</p>
 
 <a id="eq_ms-semiseparable" name="eq_ms-semiseparable"></a>
 
@@ -2986,8 +3022,9 @@ First let us quantify how additive writes fail when a key is rebound. If a unit 
 $$
 \mathbf{S}\mathbf{k} = \mathbf{v}^{(1)} + \mathbf{v}^{(2)} + \cdots +
 \mathbf{v}^{(R)},
-\tag{12.7.1}
 $$
+
+<p align="right">(12.7.1)</p>
 
 <a id="eq_dn-superposition" name="eq_dn-superposition"></a>
 
@@ -3034,8 +3071,9 @@ To replace the value bound to $\mathbf{k}_t$ while disturbing other directions a
 $$
 \ell_t(\mathbf{S}) = \tfrac{1}{2}\, \|\mathbf{S}\mathbf{k}_t -
 \mathbf{v}_t\|^2,
-\tag{12.7.2}
 $$
+
+<p align="right">(12.7.2)</p>
 
 <a id="eq_dn-recall-loss" name="eq_dn-recall-loss"></a>
 
@@ -3044,8 +3082,9 @@ and take one gradient descent step $\mathbf{S}_t = \mathbf{S}_{t-1} - \beta_t \n
 $$
 \mathbf{S}_t = \mathbf{S}_{t-1} - \beta_t (\mathbf{S}_{t-1}\mathbf{k}_t -
 \mathbf{v}_t)\mathbf{k}_t^\top.
-\tag{12.7.3}
 $$
+
+<p align="right">(12.7.3)</p>
 
 <a id="eq_dn-delta" name="eq_dn-delta"></a>
 
@@ -3058,8 +3097,9 @@ Factoring $\mathbf{S}_{t-1}$ out of [Eq. 12.7.3](#eq_dn-delta) exposes the matri
 $$
 \mathbf{S}_t = \mathbf{S}_{t-1}(\mathbf{I} - \beta_t \mathbf{k}_t
 \mathbf{k}_t^\top) + \beta_t \mathbf{v}_t \mathbf{k}_t^\top.
-\tag{12.7.4}
 $$
+
+<p align="right">(12.7.4)</p>
 
 <a id="eq_dn-transition" name="eq_dn-transition"></a>
 
@@ -3157,8 +3197,9 @@ Because the delta rule modifies $\mathbf{S}_{t-1}$ only along the current key $\
 $$
 \mathbf{S}_t = a_t\, \mathbf{S}_{t-1}(\mathbf{I} - \beta_t
 \mathbf{k}_t\mathbf{k}_t^\top) + \beta_t \mathbf{v}_t \mathbf{k}_t^\top.
-\tag{12.7.5}
 $$
+
+<p align="right">(12.7.5)</p>
 
 <a id="eq_dn-gated" name="eq_dn-gated"></a>
 
@@ -3412,8 +3453,9 @@ Stepping back, every matrix memory in this chapter, as well as softmax attention
 $$
 \mathbf{S}_t^\star = \mathbf{V}_t^\top \mathbf{K}_t\,
 (\mathbf{K}_t^\top \mathbf{K}_t)^{-1},
-\tag{12.7.6}
 $$
+
+<p align="right">(12.7.6)</p>
 
 <a id="eq_dn-least-squares" name="eq_dn-least-squares"></a>
 
@@ -3549,7 +3591,9 @@ from d2l import torch as d2l
 
 By the pigeonhole principle, a state of $M$ numbers stored at $b$ bits each has at most $2^{Mb}$ distinct configurations. To distinguish and reproduce all $V^k$ possible sequences of $k$ tokens drawn from a vocabulary of size $V$, the state must satisfy (Jelassi et al., 2024):
 
-$$M b \ge k \log_2 V. \tag{12.8.1}$$
+$$M b \ge k \log_2 V.$$
+
+<p align="right">(12.8.1)</p>
 
 <a id="eq_hy-counting" name="eq_hy-counting"></a>
 
@@ -3563,7 +3607,9 @@ Whether a matrix head $\mathbf{S} \in \mathbb{R}^{d_v \times d_k}$ is updated ad
 
 **Proposition (Welch's Bound).** Let $\mathbf{k}_1, \ldots, \mathbf{k}_m$ be unit vectors in $\mathbb{R}^{d_k}$ with $m > d_k$. Then the average squared inner product over all distinct pairs $i \neq j$ is at least (Welch, 1974):
 
-$$\frac{m - d_k}{d_k\,(m - 1)}. \tag{12.8.2}$$
+$$\frac{m - d_k}{d_k\,(m - 1)}.$$
+
+<p align="right">(12.8.2)</p>
 
 <a id="eq_hy-welch" name="eq_hy-welch"></a>
 

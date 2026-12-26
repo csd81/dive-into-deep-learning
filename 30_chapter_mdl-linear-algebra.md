@@ -246,7 +246,9 @@ product* introduced in [Section 1.3](06_chapter_preliminaries.md#sec_linear-alge
 $\mathbf{u}, \mathbf{v} \in \mathbb{R}^d$, it multiplies their corresponding
 entries and sums the results:
 
-$$\mathbf{u}^\top\mathbf{v} = \sum_{i=1}^d u_i v_i. \tag{33.1.1}$$
+$$\mathbf{u}^\top\mathbf{v} = \sum_{i=1}^d u_i v_i.$$
+
+<p align="right">(33.1.1)</p>
 
 <a id="eq_mdl-dot_def" name="eq_mdl-dot_def"></a>
 
@@ -286,8 +288,9 @@ The multiple of $\mathbf{w}$ closest to $\mathbf{v}$ is*
 $$
 \operatorname{proj}_{\mathbf{w}}\mathbf{v}
  = \frac{\mathbf{v}\cdot\mathbf{w}}{\mathbf{w}\cdot\mathbf{w}}\,\mathbf{w},
-\tag{33.1.2}
 $$
+
+<p align="right">(33.1.2)</p>
 
 <a id="eq_mdl-projection" name="eq_mdl-projection"></a>
 
@@ -330,8 +333,9 @@ $$
 \|\mathbf{a} + \mathbf{b}\|^2
  = \|\mathbf{a}\|^2 + 2\,\mathbf{a}\cdot\mathbf{b} + \|\mathbf{b}\|^2
  = \|\mathbf{a}\|^2 + \|\mathbf{b}\|^2 .
-\tag{33.1.3}
 $$
+
+<p align="right">(33.1.3)</p>
 
 <a id="eq_mdl-pythagoras" name="eq_mdl-pythagoras"></a>
 
@@ -348,8 +352,9 @@ length*:
 
 $$
 \frac{\mathbf{v}\cdot\mathbf{w}}{\|\mathbf{w}\|}.
-\tag{33.1.4}
 $$
+
+<p align="right">(33.1.4)</p>
 
 <a id="eq_mdl-signed-length" name="eq_mdl-signed-length"></a>
 
@@ -375,8 +380,9 @@ turns that picture into a proof that works in every dimension.
 
 $$
 |\mathbf{v}\cdot\mathbf{w}| \le \|\mathbf{v}\|\,\|\mathbf{w}\|,
-\tag{33.1.5}
 $$
+
+<p align="right">(33.1.5)</p>
 
 <a id="eq_mdl-cauchy-schwarz" name="eq_mdl-cauchy-schwarz"></a>
 
@@ -414,7 +420,9 @@ gives $\mathbf{v}\cdot\mathbf{w} = \|\mathbf{v}\|\|\mathbf{w}\|\cos\theta$
 to measure, so we turn this identity into a definition. For nonzero vectors
 $\mathbf{v}, \mathbf{w} \in \mathbb{R}^d$, the *angle* between them is
 
-$$\theta = \arccos\left(\frac{\mathbf{v}\cdot\mathbf{w}}{\|\mathbf{v}\|\|\mathbf{w}\|}\right) \in [0, \pi]. \tag{33.1.6}$$
+$$\theta = \arccos\left(\frac{\mathbf{v}\cdot\mathbf{w}}{\|\mathbf{v}\|\|\mathbf{w}\|}\right) \in [0, \pi].$$
+
+<p align="right">(33.1.6)</p>
 
 <a id="eq_mdl-angle_formula" name="eq_mdl-angle_formula"></a>
 
@@ -425,8 +433,9 @@ dot-product formula now holds everywhere as an immediate consequence:
 
 $$
 \mathbf{v}\cdot\mathbf{w} = \|\mathbf{v}\|\|\mathbf{w}\|\cos\theta.
-\tag{33.1.7}
 $$
+
+<p align="right">(33.1.7)</p>
 
 <a id="eq_mdl-dot_geom" name="eq_mdl-dot_geom"></a>
 
@@ -691,8 +700,9 @@ the squared error:
 
 $$
 \min_{\mathbf{x}} \|\mathbf{A}\mathbf{x} - \mathbf{y}\|^2 .
-\tag{33.1.8}
 $$
+
+<p align="right">(33.1.8)</p>
 
 <a id="eq_mdl-least-squares" name="eq_mdl-least-squares"></a>
 
@@ -707,8 +717,9 @@ produces the *normal equations*,
 
 $$
 \mathbf{A}^\top\mathbf{A}\,\hat{\mathbf{x}} = \mathbf{A}^\top\mathbf{y}.
-\tag{33.1.9}
 $$
+
+<p align="right">(33.1.9)</p>
 
 <a id="eq_mdl-normal-equations" name="eq_mdl-normal-equations"></a>
 
@@ -861,8 +872,9 @@ The ratio inside [Eq. 33.1.6](#eq_mdl-angle_formula) is the *cosine similarity*
 $$
 \cos\theta = \frac{\mathbf{v}\cdot\mathbf{w}}{\|\mathbf{v}\|\,\|\mathbf{w}\|}
  \;\in\; [-1, 1].
-\tag{33.1.10}
 $$
+
+<p align="right">(33.1.10)</p>
 
 <a id="eq_mdl-cosine-sim" name="eq_mdl-cosine-sim"></a>
 
@@ -1081,8 +1093,9 @@ $\mathbf{w}$, giving the *signed distance*
 $$
 \frac{\mathbf{w}\cdot(\mathbf{x} - \mathbf{x}_0)}{\|\mathbf{w}\|}
  = \frac{\mathbf{w}\cdot\mathbf{x} + b}{\|\mathbf{w}\|}.
-\tag{33.1.11}
 $$
+
+<p align="right">(33.1.11)</p>
 
 <a id="eq_mdl-signed-distance" name="eq_mdl-signed-distance"></a>
 
@@ -1671,8 +1684,9 @@ $$
  = \sum_j \sum_k a_{ij} b_{jk} v_k
  = \sum_k \Bigl(\sum_j a_{ij} b_{jk}\Bigr) v_k
  = \bigl((\mathbf{A}\mathbf{B})\mathbf{v}\bigr)_i.
-\tag{33.2.1}
 $$
+
+<p align="right">(33.2.1)</p>
 
 <a id="eq_mdl-composition" name="eq_mdl-composition"></a>
 
@@ -1877,8 +1891,9 @@ $\mathbf{B}\mathbf{A}$ are square, and their traces satisfy
 $$
 \operatorname{tr}(\mathbf{A}\mathbf{B}) = a_{ij} b_{ji} = b_{ji} a_{ij}
  = \operatorname{tr}(\mathbf{B}\mathbf{A}).
-\tag{33.2.2}
 $$
+
+<p align="right">(33.2.2)</p>
 
 <a id="eq_mdl-trace-cyclic" name="eq_mdl-trace-cyclic"></a>
 
@@ -2010,8 +2025,9 @@ dimensions crushed to zero always add up to the dimension of the input space.
 
 $$
 \operatorname{rank}\mathbf{A} + \dim\ker\mathbf{A} = n.
-\tag{33.2.3}
 $$
+
+<p align="right">(33.2.3)</p>
 
 <a id="eq_mdl-rank-nullity" name="eq_mdl-rank-nullity"></a>
 
@@ -2083,8 +2099,9 @@ factorization
 
 $$
 \mathbf{A} = \mathbf{G}\mathbf{H}.
-\tag{33.2.4}
 $$
+
+<p align="right">(33.2.4)</p>
 
 <a id="eq_mdl-row-rank" name="eq_mdl-row-rank"></a>
 
@@ -2128,8 +2145,9 @@ $ps - qr \neq 0$, there is an explicit formula:
 
 $$
 \mathbf{A}^{-1} = \frac{1}{ps - qr}\begin{bmatrix} s & -q \\ -r & p \end{bmatrix}.
-\tag{33.2.5}
 $$
+
+<p align="right">(33.2.5)</p>
 
 <a id="eq_mdl-inverse-2x2" name="eq_mdl-inverse-2x2"></a>
 
@@ -2333,8 +2351,9 @@ the image of the unit square:
 
 $$
 \det\begin{bmatrix} p & q \\ r & s \end{bmatrix} = ps - qr.
-\tag{33.2.6}
 $$
+
+<p align="right">(33.2.6)</p>
 
 <a id="eq_mdl-det-2x2" name="eq_mdl-det-2x2"></a>
 
@@ -2440,8 +2459,9 @@ column. Writing $\sigma(j)$ for the row chosen in column $j$, we obtain the
 
 $$
 \det\mathbf{A} = \sum_{\sigma} \operatorname{sgn}(\sigma)\, a_{\sigma(1)1}\, a_{\sigma(2)2} \cdots a_{\sigma(n)n},
-\tag{33.2.7}
 $$
+
+<p align="right">(33.2.7)</p>
 
 <a id="eq_mdl-det-permutation" name="eq_mdl-det-permutation"></a>
 
@@ -2498,8 +2518,9 @@ $$
   + 0 \det \begin{bmatrix} 1 & 0 \\ 3 & 1 \end{bmatrix} \\
  &= 2 \cdot 5 - 1 \cdot 2 + 0 = 8.
 \end{aligned}
-\tag{33.2.8}
 $$
+
+<p align="right">(33.2.8)</p>
 
 <a id="eq_mdl-det-3x3" name="eq_mdl-det-3x3"></a>
 
@@ -2601,8 +2622,9 @@ $\mathbf{A}$ and $\mathbf{B}$ of the same size,*
 
 $$
 \det(\mathbf{A}\mathbf{B}) = \det(\mathbf{A})\,\det(\mathbf{B}).
-\tag{33.2.9}
 $$
+
+<p align="right">(33.2.9)</p>
 
 <a id="eq_mdl-det-multiplicative" name="eq_mdl-det-multiplicative"></a>
 
@@ -2709,8 +2731,9 @@ $$
    \begin{bmatrix}\mathbf{M}_{11} & \mathbf{0}\\ \mathbf{0} & \mathbf{S}\end{bmatrix}
    \begin{bmatrix}\mathbf{I} & \mathbf{M}_{11}^{-1}\mathbf{M}_{12}\\ \mathbf{0} & \mathbf{I}\end{bmatrix},
  \qquad \mathbf{S} = \mathbf{M}_{22} - \mathbf{M}_{21}\mathbf{M}_{11}^{-1}\mathbf{M}_{12},
-\tag{33.2.10}
 $$
+
+<p align="right">(33.2.10)</p>
 
 <a id="eq_mdl-block-ldu" name="eq_mdl-block-ldu"></a>
 
@@ -2732,8 +2755,9 @@ $$
  = \begin{bmatrix}\mathbf{I} & -\mathbf{M}_{11}^{-1}\mathbf{M}_{12}\\ \mathbf{0} & \mathbf{I}\end{bmatrix}
    \begin{bmatrix}\mathbf{M}_{11}^{-1} & \mathbf{0}\\ \mathbf{0} & \mathbf{S}^{-1}\end{bmatrix}
    \begin{bmatrix}\mathbf{I} & \mathbf{0}\\ -\mathbf{M}_{21}\mathbf{M}_{11}^{-1} & \mathbf{I}\end{bmatrix}.
-\tag{33.2.11}
 $$
+
+<p align="right">(33.2.11)</p>
 
 <a id="eq_mdl-block-inverse" name="eq_mdl-block-inverse"></a>
 
@@ -2765,8 +2789,9 @@ $$
  = \mathbf{A}^{-1} - \mathbf{A}^{-1}\mathbf{U}\,
    (\mathbf{I}_k + \mathbf{W}^\top\mathbf{A}^{-1}\mathbf{U})^{-1}\,
    \mathbf{W}^\top\mathbf{A}^{-1}.
-\tag{33.2.12}
 $$
+
+<p align="right">(33.2.12)</p>
 
 <a id="eq_mdl-woodbury" name="eq_mdl-woodbury"></a>
 
@@ -2785,8 +2810,9 @@ $$
 (\mathbf{A} + \mathbf{u}\mathbf{w}^\top)^{-1}
  = \mathbf{A}^{-1} - \frac{\mathbf{A}^{-1}\mathbf{u}\,\mathbf{w}^\top\mathbf{A}^{-1}}
    {1 + \mathbf{w}^\top\mathbf{A}^{-1}\mathbf{u}}.
-\tag{33.2.13}
 $$
+
+<p align="right">(33.2.13)</p>
 
 <a id="eq_mdl-sherman-morrison" name="eq_mdl-sherman-morrison"></a>
 
@@ -3109,8 +3135,9 @@ matrix $\mathbf A$, with corresponding *eigenvalue* $\lambda$, if
 
 $$
 \mathbf{A}\mathbf{v} = \lambda \mathbf{v}.
-\tag{33.3.1}
 $$
+
+<p align="right">(33.3.1)</p>
 
 <a id="eq_mdl-eigpair" name="eq_mdl-eigpair"></a>
 
@@ -3158,8 +3185,9 @@ systematically, move $\lambda\mathbf v$ to the left-hand side of
 
 $$
 (\mathbf{A} - \lambda \mathbf{I})\mathbf{v} = \mathbf 0.
-\tag{33.3.2}
 $$
+
+<p align="right">(33.3.2)</p>
 
 <a id="eq_mdl-eigvalue_der" name="eq_mdl-eigvalue_der"></a>
 
@@ -3246,8 +3274,9 @@ Multiplying on the right by $\mathbf V^{-1}$ yields
 
 $$
 \mathbf{P} = \mathbf{V} \boldsymbol{\Lambda} \mathbf{V}^{-1}.
-\tag{33.3.3}
 $$
+
+<p align="right">(33.3.3)</p>
 
 <a id="eq_mdl-eig_decomp" name="eq_mdl-eig_decomp"></a>
 
@@ -3277,8 +3306,9 @@ eigenbasis (so that $\mathbf x=\sum_i c_i\mathbf v_i$), we obtain
 $$
 \mathbf A^k\mathbf x=\mathbf V\boldsymbol\Lambda^k\mathbf c
 =\sum_{i=1}^n c_i\lambda_i^k\mathbf v_i .
-\tag{33.3.4}
 $$
+
+<p align="right">(33.3.4)</p>
 
 <a id="eq_mdl-eig-power-expansion" name="eq_mdl-eig-power-expansion"></a>
 
@@ -3291,8 +3321,9 @@ $$
 \mathbf p_k=\mathbf P^k\mathbf p_0
 =\frac13\begin{pmatrix}1\\2\end{pmatrix}
 +\frac23\Bigl(\frac14\Bigr)^k\begin{pmatrix}1\\-1\end{pmatrix}.
-\tag{33.3.5}
 $$
+
+<p align="right">(33.3.5)</p>
 
 <a id="eq_mdl-markov-closed-form" name="eq_mdl-markov-closed-form"></a>
 
@@ -3362,8 +3393,9 @@ every square $\mathbf A$ and every invertible $\mathbf B$,*
 
 $$
 \det(\mathbf B\mathbf A\mathbf B^{-1}-\lambda\mathbf I)=\det(\mathbf A-\lambda\mathbf I).
-\tag{33.3.6}
 $$
+
+<p align="right">(33.3.6)</p>
 
 <a id="eq_mdl-similar-charpoly" name="eq_mdl-similar-charpoly"></a>
 
@@ -3384,8 +3416,9 @@ $$
   = \det(\mathbf{V})\det(\boldsymbol{\Lambda})\det(\mathbf{V}^{-1})
   = \det(\boldsymbol{\Lambda})
   = \lambda_1 \lambda_2 \cdots \lambda_n .
-\tag{33.3.7}
 $$
+
+<p align="right">(33.3.7)</p>
 
 <a id="eq_mdl-det-eig" name="eq_mdl-det-eig"></a>
 
@@ -3408,8 +3441,9 @@ $$
   = \operatorname{tr}(\boldsymbol{\Lambda}\mathbf{V}^{-1}\mathbf{V})
   = \operatorname{tr}(\boldsymbol{\Lambda})
   = \lambda_1+\cdots+\lambda_n .
-\tag{33.3.8}
 $$
+
+<p align="right">(33.3.8)</p>
 
 <a id="eq_mdl-tr-eig" name="eq_mdl-tr-eig"></a>
 
@@ -3537,8 +3571,9 @@ $$
 1 & 1 \\
 0 & 1
 \end{pmatrix}.
-\tag{33.3.9}
 $$
+
+<p align="right">(33.3.9)</p>
 
 <a id="eq_mdl-defective-shear" name="eq_mdl-defective-shear"></a>
 
@@ -3709,8 +3744,9 @@ $$
 = \underbrace{\sqrt{a^2+b^2}}_{r}\,
   \begin{pmatrix} \cos\theta & -\sin\theta\\ \sin\theta & \phantom{-}\cos\theta \end{pmatrix},
 \qquad \theta=\arg(a+ib).
-\tag{33.3.10}
 $$
+
+<p align="right">(33.3.10)</p>
 
 <a id="eq_mdl-rotation-scaling-block" name="eq_mdl-rotation-scaling-block"></a>
 
@@ -3799,8 +3835,9 @@ real eigenvalues and an orthonormal basis of real eigenvectors. Equivalently,*
 
 $$
 \mathbf{A} = \mathbf{V}\boldsymbol{\Lambda}\mathbf{V}^\top ,
-\tag{33.3.11}
 $$
+
+<p align="right">(33.3.11)</p>
 
 <a id="eq_mdl-spectral" name="eq_mdl-spectral"></a>
 
@@ -3938,8 +3975,9 @@ $$
   = \mathbf{y}^\top\boldsymbol{\Lambda}\mathbf{y}
   = \sum_{i=1}^{n}\lambda_i\,y_i^2
   = \sum_{i=1}^{n}\lambda_i\,(\mathbf{v}_i^\top\mathbf{x})^2 .
-\tag{33.3.12}
 $$
+
+<p align="right">(33.3.12)</p>
 
 <a id="eq_mdl-quadform" name="eq_mdl-quadform"></a>
 
@@ -4401,8 +4439,9 @@ non-symmetric matrix
 
 $$
 \mathbf A=\begin{pmatrix}4&1&0\\-1&4&0.5\\0.5&0&1\end{pmatrix}.
-\tag{33.4.1}
 $$
+
+<p align="right">(33.4.1)</p>
 
 <a id="eq_mdl-gershgorin-example" name="eq_mdl-gershgorin-example"></a>
 
@@ -4475,8 +4514,9 @@ $$
   = \sum_{i=1}^{n} c_i\lambda_i^k\mathbf{v}_i
   = \lambda_1^k\Bigl(c_1\mathbf{v}_1
        + \sum_{i\ge2} c_i\Bigl(\tfrac{\lambda_i}{\lambda_1}\Bigr)^{k}\mathbf{v}_i\Bigr).
-\tag{33.4.2}
 $$
+
+<p align="right">(33.4.2)</p>
 
 <a id="eq_mdl-power-iter" name="eq_mdl-power-iter"></a>
 
@@ -4732,8 +4772,9 @@ $$
 =\|\mathbf U\boldsymbol\Lambda^k\mathbf U^*\|_2
 =\max_i|\lambda_i|^k
 =\rho(\mathbf A)^k .
-\tag{33.4.3}
 $$
+
+<p align="right">(33.4.3)</p>
 
 <a id="eq_mdl-normal-power-norm" name="eq_mdl-normal-power-norm"></a>
 
@@ -4749,8 +4790,9 @@ $$
 \|\mathbf A^k\|_2
 \le \underbrace{\|\mathbf V\|_2\|\mathbf V^{-1}\|_2}_{\kappa_2(\mathbf V)}
    \rho(\mathbf A)^k .
-\tag{33.4.4}
 $$
+
+<p align="right">(33.4.4)</p>
 
 <a id="eq_mdl-nonnormal-power-bound" name="eq_mdl-nonnormal-power-bound"></a>
 
@@ -4772,8 +4814,9 @@ upper-triangular $2\times 2$ matrix
 
 $$
 \mathbf M=\begin{pmatrix}0.9&4\\0&0.8\end{pmatrix}.
-\tag{33.4.5}
 $$
+
+<p align="right">(33.4.5)</p>
 
 <a id="eq_mdl-nonnormal-example" name="eq_mdl-nonnormal-example"></a>
 
@@ -4792,8 +4835,9 @@ the eigenvector power expansion ([Diagonalization](#subsec_mdl-diagonalization))
 $$
 \mathbf M^k\mathbf e_2=40\cdot0.9^k\,\mathbf v_1+0.8^k\,\mathbf v_2
 =\begin{pmatrix}40\,(0.9^k-0.8^k)\\0.8^k\end{pmatrix}.
-\tag{33.4.6}
 $$
+
+<p align="right">(33.4.6)</p>
 
 <a id="eq_mdl-transient-closed-form" name="eq_mdl-transient-closed-form"></a>
 
@@ -4869,8 +4913,9 @@ $$
        \text{ for some }\|\mathbf E\|_2\le\varepsilon\} \\
 &=\{z\in\mathbb C:\|(z\mathbf I-\mathbf A)^{-1}\|_2\ge1/\varepsilon\},
 \end{aligned}
-\tag{33.4.7}
 $$
+
+<p align="right">(33.4.7)</p>
 
 <a id="eq_mdl-pseudospectrum" name="eq_mdl-pseudospectrum"></a>
 
@@ -5272,8 +5317,9 @@ $\mathbf{A}$ can be written as*
 
 $$
 \mathbf{A} = \mathbf{U}\,\boldsymbol{\Sigma}\,\mathbf{V}^\top,
-\tag{33.5.1}
 $$
+
+<p align="right">(33.5.1)</p>
 
 <a id="eq_mdl-svd" name="eq_mdl-svd"></a>
 
@@ -5294,8 +5340,9 @@ and reading off column $i$ makes the action explicit one direction at a time:
 
 $$
 \mathbf{A}\mathbf{v}_i = \sigma_i\,\mathbf{u}_i, \qquad i\le\min(m,n).
-\tag{33.5.2}
 $$
+
+<p align="right">(33.5.2)</p>
 
 <a id="eq_mdl-svd-action" name="eq_mdl-svd-action"></a>
 
@@ -5362,8 +5409,9 @@ $\mathbf{A}$ as a weighted sum of rank-one matrices, often called *dyads*:
 
 $$
 \mathbf{A} = \sum_{i=1}^{r} \sigma_i\,\mathbf{u}_i\mathbf{v}_i^\top.
-\tag{33.5.3}
 $$
+
+<p align="right">(33.5.3)</p>
 
 <a id="eq_mdl-svd-dyadic" name="eq_mdl-svd-dyadic"></a>
 
@@ -5469,8 +5517,9 @@ $$
 = \mathbf{R}_{31.7^\circ}
   \begin{bmatrix} \varphi & 0\\ 0 & 1/\varphi\end{bmatrix}
   \mathbf{R}_{58.3^\circ}^\top .
-\tag{33.5.4}
 $$
+
+<p align="right">(33.5.4)</p>
 
 <a id="eq_mdl-shear-svd" name="eq_mdl-shear-svd"></a>
 
@@ -5566,8 +5615,9 @@ vector,
 
 $$
 \sigma_1 = \max_{\|\mathbf{x}\|=1}\|\mathbf{A}\mathbf{x}\| = \|\mathbf{A}\|_2 .
-\tag{33.5.5}
 $$
+
+<p align="right">(33.5.5)</p>
 
 <a id="eq_mdl-sigma1-variational" name="eq_mdl-sigma1-variational"></a>
 
@@ -5598,8 +5648,9 @@ $$
 \mathbf{A}^\top\mathbf{A} = \mathbf{V}\,\boldsymbol{\Sigma}^\top\boldsymbol{\Sigma}\,\mathbf{V}^\top,
 \qquad
 \mathbf{A}\mathbf{A}^\top = \mathbf{U}\,\boldsymbol{\Sigma}\boldsymbol{\Sigma}^\top\,\mathbf{U}^\top .
-\tag{33.5.6}
 $$
+
+<p align="right">(33.5.6)</p>
 
 <a id="eq_mdl-svd-gram" name="eq_mdl-svd-gram"></a>
 
@@ -5656,8 +5707,9 @@ is simply the count of nonzero diagonal entries:
 
 $$
 \operatorname{rank}\mathbf{A} = \#\{i : \sigma_i > 0\} = r .
-\tag{33.5.7}
 $$
+
+<p align="right">(33.5.7)</p>
 
 <a id="eq_mdl-rank-sigma" name="eq_mdl-rank-sigma"></a>
 
@@ -5767,8 +5819,9 @@ SVD*,
 
 $$
 \mathbf{A}_k = \sum_{i=1}^{k}\sigma_i\,\mathbf{u}_i\mathbf{v}_i^\top .
-\tag{33.5.8}
 $$
+
+<p align="right">(33.5.8)</p>
 
 <a id="eq_mdl-truncated-svd" name="eq_mdl-truncated-svd"></a>
 
@@ -5792,8 +5845,9 @@ $$
   = \operatorname{tr}(\mathbf{V}\boldsymbol{\Sigma}^\top\boldsymbol{\Sigma}\mathbf{V}^\top)
   = \operatorname{tr}(\boldsymbol{\Sigma}^\top\boldsymbol{\Sigma}\,\mathbf{V}^\top\mathbf{V})
   = \sum_i \sigma_i^2 .
-\tag{33.5.9}
 $$
+
+<p align="right">(33.5.9)</p>
 
 <a id="eq_mdl-frobenius-singular" name="eq_mdl-frobenius-singular"></a>
 
@@ -5813,8 +5867,9 @@ most $k$ is*
 
 $$
 \min_{\operatorname{rank}\mathbf{B}\le k}\|\mathbf{A}-\mathbf{B}\|_2 = \sigma_{k+1},
-\tag{33.5.10}
 $$
+
+<p align="right">(33.5.10)</p>
 
 <a id="eq_mdl-eckart-young" name="eq_mdl-eckart-young"></a>
 
@@ -5909,8 +5964,9 @@ $i+j-1\le\min(m,n)$,*
 
 $$
 \sigma_{i+j-1}(\mathbf{X}+\mathbf{Y})\le\sigma_i(\mathbf{X})+\sigma_j(\mathbf{Y}) .
-\tag{33.5.11}
 $$
+
+<p align="right">(33.5.11)</p>
 
 <a id="eq_mdl-weyl-singular" name="eq_mdl-weyl-singular"></a>
 
@@ -6006,8 +6062,9 @@ retained by the rank-$k$ truncation is
 $$
 \frac{\sum_{i\le k}\sigma_i^2}{\sum_{i}\sigma_i^2}
   = 1 - \frac{\|\mathbf{A}-\mathbf{A}_k\|_F^2}{\|\mathbf{A}\|_F^2} ,
-\tag{33.5.12}
 $$
+
+<p align="right">(33.5.12)</p>
 
 <a id="eq_mdl-energy-ratio" name="eq_mdl-energy-ratio"></a>
 
@@ -6190,8 +6247,9 @@ $$
 \mathbf{A}^{+} = \mathbf{V}\boldsymbol{\Sigma}^{+}\mathbf{U}^\top,
 \qquad
 \boldsymbol{\Sigma}^{+}_{ii} = \begin{cases} 1/\sigma_i & \sigma_i>0,\\ 0 & \sigma_i=0,\end{cases}
-\tag{33.5.13}
 $$
+
+<p align="right">(33.5.13)</p>
 
 <a id="eq_mdl-pseudoinverse" name="eq_mdl-pseudoinverse"></a>
 
@@ -6253,8 +6311,9 @@ $$
    \frac{\mathbf{u}_i^\top\mathbf{b}}{\sigma_i}\,\mathbf{v}_i,
 \qquad
 \mathbf{x}_k = \sum_{i\le k}\frac{\mathbf{u}_i^\top\mathbf{b}}{\sigma_i}\,\mathbf{v}_i .
-\tag{33.5.14}
 $$
+
+<p align="right">(33.5.14)</p>
 
 <a id="eq_mdl-ridge-filter" name="eq_mdl-ridge-filter"></a>
 
@@ -6320,8 +6379,9 @@ largest to its smallest nonzero singular value,
 
 $$
 \kappa(\mathbf{A}) = \frac{\sigma_1}{\sigma_r} .
-\tag{33.5.15}
 $$
+
+<p align="right">(33.5.15)</p>
 
 <a id="eq_mdl-condition-number" name="eq_mdl-condition-number"></a>
 
@@ -6342,8 +6402,9 @@ $\mathbf{x}+\delta\mathbf{x}$. Then*
 $$
 \frac{\|\delta\mathbf{x}\|}{\|\mathbf{x}\|}
    \le \kappa(\mathbf{A})\,\frac{\|\delta\mathbf{b}\|}{\|\mathbf{b}\|},
-\tag{33.5.16}
 $$
+
+<p align="right">(33.5.16)</p>
 
 <a id="eq_mdl-condition-bound" name="eq_mdl-condition-bound"></a>
 
@@ -6492,8 +6553,9 @@ $$
   = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top
   = (\mathbf{U}\mathbf{V}^\top)\,(\mathbf{V}\boldsymbol{\Sigma}\mathbf{V}^\top)
   = \mathbf{Q}\,\mathbf{P}.
-\tag{33.5.17}
 $$
+
+<p align="right">(33.5.17)</p>
 
 <a id="eq_mdl-polar" name="eq_mdl-polar"></a>
 
@@ -6536,8 +6598,9 @@ let $p(\sigma)=\sum_j c_j\sigma^{2j+1}$ be an odd polynomial. Then*
 $$
 p(\mathbf{X}) := \sum_j c_j\,\mathbf{X}(\mathbf{X}^\top\mathbf{X})^j
   = \mathbf{U}\,p(\boldsymbol{\Sigma})\,\mathbf{V}^\top .
-\tag{33.5.18}
 $$
+
+<p align="right">(33.5.18)</p>
 
 <a id="eq_mdl-odd-polynomial" name="eq_mdl-odd-polynomial"></a>
 

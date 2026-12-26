@@ -193,8 +193,9 @@ Moreover, high test log-likelihood does not guarantee realistic samples (Theis e
 
 $$
 \tilde p \;=\; 0.01\, p_{\textrm{data}} + 0.99\, p_{\textrm{noise}}.
-\tag{16.1.1}
 $$
+
+<p align="right">(16.1.1)</p>
 
 <a id="eq_gan_noise_mixture" name="eq_gan_noise_mixture"></a>
 
@@ -218,8 +219,9 @@ Training the discriminator by binary cross-entropy (log loss) on balanced real a
 
 $$
 V(D) \;=\; \mathbb{E}_{x \sim p}\big[\log \sigma(D(x))\big] + \mathbb{E}_{x' \sim q}\big[\log \sigma(-D(x'))\big].
-\tag{16.1.2}
 $$
+
+<p align="right">(16.1.2)</p>
 
 <a id="eq_gan_V" name="eq_gan_V"></a>
 
@@ -234,8 +236,9 @@ $$
 \sigma(D^\star(x)) &= \frac{p(x)}{p(x) + q(x)} = P(y = 1 \mid x), \\
 D^\star(x) &= \log \frac{p(x)}{q(x)} = \lambda(x).
 \end{aligned}
-\tag{16.1.3}
 $$
+
+<p align="right">(16.1.3)</p>
 
 <a id="eq_gan_dstar" name="eq_gan_dstar"></a>
 
@@ -264,8 +267,9 @@ Using the definition of the Jensen–Shannon divergence, $\mathrm{JS}(p, q) = \t
 
 $$
 \max_D V(D) = 2\,\mathrm{JS}(p, q) - 2 \log 2 .
-\tag{16.1.4}
 $$
+
+<p align="right">(16.1.4)</p>
 
 <a id="eq_gan_js_value" name="eq_gan_js_value"></a>
 
@@ -275,8 +279,9 @@ Expanding $D_{\textrm{KL}}(p \,\|\, m)$ and $D_{\textrm{KL}}(q \,\|\, m)$ in ter
 
 $$
 \mathrm{JS}(p, q) \;=\; H(m) - \frac{H(p) + H(q)}{2} \;=\; I(x; y).
-\tag{16.1.5}
 $$
+
+<p align="right">(16.1.5)</p>
 
 <a id="eq_gan_entropy_gap" name="eq_gan_entropy_gap"></a>
 
@@ -327,8 +332,9 @@ $$
 w_{\textrm{sat}}(x') &= \sigma(D(x')), \\
 w_{\textrm{ns}}(x') &= \sigma(-D(x')) = 1 - \sigma(D(x')).
 \end{aligned}
-\tag{16.1.6}
 $$
+
+<p align="right">(16.1.6)</p>
 
 <a id="eq_gan_weights" name="eq_gan_weights"></a>
 
@@ -357,8 +363,9 @@ $$
 &\qquad = \int q \log \frac{m}{p} + \int p \log \frac{m}{p} \\
 &\qquad = \int (p + q) \log \frac{m}{p} \;=\; 2\, D_{\textrm{KL}}(m \,\|\, p).
 \end{aligned}
-\tag{16.1.7}
 $$
+
+<p align="right">(16.1.7)</p>
 
 <a id="eq_gan_ns_divergence" name="eq_gan_ns_divergence"></a>
 
@@ -534,8 +541,9 @@ $$
 + (\mu_1 - \mu_0)^\top \Sigma_1^{-1} (\mu_1 - \mu_0) \\
 &\qquad\qquad - d_x + \log \tfrac{\det \Sigma_1}{\det \Sigma_0} \Big].
 \end{aligned}
-\tag{16.1.8}
 $$
+
+<p align="right">(16.1.8)</p>
 
 <a id="eq_gan_mvn_kl" name="eq_gan_mvn_kl"></a>
 
@@ -850,8 +858,9 @@ $$
 d(p, q) &= \sup_{T \in \mathcal{T}} \Big\{ \mathbb{E}_{x \sim p}\big[\ell_p(T(x))\big] \\
 &\qquad\qquad + \mathbb{E}_{x' \sim q}\big[\ell_q(T(x'))\big] \Big\}.
 \end{aligned}
-\tag{16.2.1}
 $$
+
+<p align="right">(16.2.1)</p>
 
 <a id="eq_gan_template" name="eq_gan_template"></a>
 
@@ -888,8 +897,9 @@ Symmetric classification losses apply a single margin payoff $\ell$ to $D(x)$ on
 
 $$
 V_\ell(D) \;=\; \mathbb{E}_{x \sim p}\big[\ell(D(x))\big] + \mathbb{E}_{x' \sim q}\big[\ell(-D(x'))\big].
-\tag{16.2.2}
 $$
+
+<p align="right">(16.2.2)</p>
 
 <a id="eq_gan_margin" name="eq_gan_margin"></a>
 
@@ -897,8 +907,9 @@ Here the signed score $t$ ($+D(x)$ on real data, $-D(x')$ on generated data) is 
 
 $$
 L(\eta) \;=\; \inf_{t} \Big\{ \eta \, \big({-\ell(t)}\big) + (1 - \eta)\, \big({-\ell(-t)}\big) \Big\}.
-\tag{16.2.3}
 $$
+
+<p align="right">(16.2.3)</p>
 
 <a id="eq_gan_bayes_risk" name="eq_gan_bayes_risk"></a>
 
@@ -906,8 +917,9 @@ As an infimum of affine functions of $\eta$, $L(\eta)$ is concave on $[0, 1]$. A
 
 $$
 \Delta_\ell(p, q) \;=\; L(\tfrac12) - \mathbb{E}_{x \sim m}\big[L(\eta(x))\big],
-\tag{16.2.4}
 $$
+
+<p align="right">(16.2.4)</p>
 
 <a id="eq_gan_bayes_gap" name="eq_gan_bayes_gap"></a>
 
@@ -963,8 +975,9 @@ Let $f^*(t) = \sup_u \{ut - f(u)\}$ be the *convex conjugate* of a convex diverg
 
 $$
 D_f(p \,\|\, q) \;\geq\; \mathbb{E}_{x \sim p}\big[T(x)\big] - \mathbb{E}_{x' \sim q}\big[f^*(T(x'))\big].
-\tag{16.2.5}
 $$
+
+<p align="right">(16.2.5)</p>
 
 <a id="eq_gan_fgan_bound" name="eq_gan_fgan_bound"></a>
 
@@ -1124,8 +1137,9 @@ Whereas $f$-divergences pair an unconstrained critic with nonlinear payoffs, *in
 
 $$
 d_{\mathcal{F}}(p, q) \;=\; \sup_{T \in \mathcal{F}} \Big\{ \mathbb{E}_{x \sim p}\big[T(x)\big] - \mathbb{E}_{x' \sim q}\big[T(x')\big] \Big\}.
-\tag{16.2.6}
 $$
+
+<p align="right">(16.2.6)</p>
 
 <a id="eq_gan_ipm" name="eq_gan_ipm"></a>
 
@@ -1141,8 +1155,9 @@ $$
 &= \mathbb{E}_{x, \tilde x \sim p}\big[k(x, \tilde x)\big] + \mathbb{E}_{x', \tilde x' \sim q}\big[k(x', \tilde x')\big] \\
 &\quad - 2\, \mathbb{E}_{x \sim p,\, x' \sim q}\big[k(x, x')\big].
 \end{aligned}
-\tag{16.2.7}
 $$
+
+<p align="right">(16.2.7)</p>
 
 <a id="eq_gan_mmd2" name="eq_gan_mmd2"></a>
 
@@ -1191,8 +1206,9 @@ To see how the population divergences behave as two distributions separate, cons
 
 $$
 \mathrm{MMD}^2(p, q) \;=\; \frac{2s}{\sqrt{s^2 + 2}} \left( 1 - \exp\!\left( -\frac{\mu^2}{2(s^2 + 2)} \right) \right),
-\tag{16.2.8}
 $$
+
+<p align="right">(16.2.8)</p>
 
 <a id="eq_gan_mmd_gauss" name="eq_gan_mmd_gauss"></a>
 
@@ -1554,8 +1570,9 @@ Given an independent pair $(x, x')$ with $x \sim p$ and $x' \sim q$, the *relati
 
 $$
 \Phi(D) \;=\; \mathbb{E}_{x \sim p,\; x' \sim q}\big[\log \sigma\big(D(x) - D(x')\big)\big].
-\tag{16.3.1}
 $$
+
+<p align="right">(16.3.1)</p>
 
 <a id="eq_gan_rp" name="eq_gan_rp"></a>
 
@@ -1595,8 +1612,9 @@ $$
 &= p(t)\, \mathbb{E}_{x' \sim q}\big[\sigma(D(x') - D(t))\big] \\
 &\quad - q(t)\, \mathbb{E}_{x \sim p}\big[\sigma(D(t) - D(x))\big].
 \end{aligned}
-\tag{16.3.2}
 $$
+
+<p align="right">(16.3.2)</p>
 
 <a id="eq_gan_rp_stationarity" name="eq_gan_rp_stationarity"></a>
 
@@ -1664,8 +1682,9 @@ d_{\mathrm{Rp}}(p, q)
 &= \mathrm{JS}\big(p \otimes q,\; q \otimes p\big) \\
 &= H\Big(\tfrac{1}{2}\big(p \otimes q + q \otimes p\big)\Big) - H(p) - H(q).
 \end{aligned}
-\tag{16.3.3}
 $$
+
+<p align="right">(16.3.3)</p>
 
 <a id="eq_gan_rp_value" name="eq_gan_rp_value"></a>
 
@@ -1678,8 +1697,9 @@ $$
 d_{\mathrm{Rp}}(p, q)
 &= \log 2 - \mathbb{E}_{x \sim p,\; x' \sim q}\Big[\log\Big(1 + \frac{q(x)\, p(x')}{p(x)\, q(x')}\Big)\Big],
 \end{aligned}
-\tag{16.3.4}
 $$
+
+<p align="right">(16.3.4)</p>
 
 <a id="eq_gan_rp_explicit" name="eq_gan_rp_explicit"></a>
 
@@ -1689,8 +1709,9 @@ $$
 \begin{aligned}
 d_{\mathrm{Rp}}(p, q) &= I\big((a_1, a_2);\, y\big) = \log 2 - H\big(y \mid a_1, a_2\big).
 \end{aligned}
-\tag{16.3.5}
 $$
+
+<p align="right">(16.3.5)</p>
 
 <a id="eq_gan_rp_mi" name="eq_gan_rp_mi"></a>
 
@@ -1727,8 +1748,9 @@ $$
 \nabla_\theta \Phi &= -\,\mathbb{E}_{z}\big[w_{\textrm{Rp}}(G(z))\, \nabla_\theta D(G(z))\big], \\
 w_{\textrm{Rp}}(x') &= \mathbb{E}_{x \sim p}\big[\sigma\big(D(x') - D(x)\big)\big].
 \end{aligned}
-\tag{16.3.6}
 $$
+
+<p align="right">(16.3.6)</p>
 
 <a id="eq_gan_rp_weights" name="eq_gan_rp_weights"></a>
 
@@ -1744,8 +1766,9 @@ $$
 \mathcal{E}_{\mathrm{diag}} &= \sup_D \tfrac{1}{n} \textstyle\sum_{i} \log \sigma\big(D(x_i) - D(x'_i)\big),\\
 \mathcal{E}_{\mathrm{all}} &= \sup_D \tfrac{1}{n^2} \textstyle\sum_{i, j} \log \sigma\big(D(x_i) - D(x'_j)\big).
 \end{aligned}
-\tag{16.3.7}
 $$
+
+<p align="right">(16.3.7)</p>
 
 <a id="eq_gan_rp_landscape" name="eq_gan_rp_landscape"></a>
 
@@ -1933,8 +1956,9 @@ $$
 V(\theta, \psi) &= \ell\big(D_\psi(0)\big) + \ell\big({-D_\psi(\theta)}\big) \\
 &= \ell(0) + \ell(-\psi\theta).
 \end{aligned}
-\tag{16.4.1}
 $$
+
+<p align="right">(16.4.1)</p>
 
 <a id="eq_gan_dirac_value" name="eq_gan_dirac_value"></a>
 
@@ -1951,8 +1975,9 @@ $$
 \dot\theta &= -\partial_\theta V = \psi\, \ell'(-\psi\theta), \\
 \dot\psi &= +\partial_\psi V = -\theta\, \ell'(-\psi\theta).
 \end{aligned}
-\tag{16.4.2}
 $$
+
+<p align="right">(16.4.2)</p>
 
 <a id="eq_gan_dirac_flow" name="eq_gan_dirac_flow"></a>
 
@@ -1973,8 +1998,9 @@ $$
 J = \begin{pmatrix} 0 & \ell'(0) \\ -\ell'(0) & 0 \end{pmatrix},
 \qquad
 \nu_{1,2} = \pm\, i\, \ell'(0).
-\tag{16.4.3}
 $$
+
+<p align="right">(16.4.3)</p>
 
 <a id="eq_gan_dirac_eigs" name="eq_gan_dirac_eigs"></a>
 
@@ -2006,8 +2032,9 @@ $$
 R_1 &= \frac{\gamma}{2}\, \mathbb{E}_{x \sim p}\Big[ \big\| \nabla_x D(x) \big\|^2 \Big], \\
 R_2 &= \frac{\gamma}{2}\, \mathbb{E}_{x' \sim q}\Big[ \big\| \nabla_{x'} D(x') \big\|^2 \Big],
 \end{aligned}
-\tag{16.4.4}
 $$
+
+<p align="right">(16.4.4)</p>
 
 <a id="eq_gan_r1r2" name="eq_gan_r1r2"></a>
 
@@ -2018,8 +2045,9 @@ $$
 R_1 + R_2 &= \gamma\, \mathbb{E}_{x \sim m}\Big[ \big\| \nabla_x D(x) \big\|^2 \Big],
 \qquad m = \frac{p + q}{2}.
 \end{aligned}
-\tag{16.4.5}
 $$
+
+<p align="right">(16.4.5)</p>
 
 <a id="eq_gan_r1r2_sum" name="eq_gan_r1r2_sum"></a>
 
@@ -2039,8 +2067,9 @@ $$
 J_\gamma = \begin{pmatrix} 0 & \ell'(0) \\ -\ell'(0) & -\gamma \end{pmatrix},
 \qquad
 \nu_{1,2} \;=\; -\frac{\gamma}{2} \pm \sqrt{ \frac{\gamma^2}{4} - \ell'(0)^2 } .
-\tag{16.4.6}
 $$
+
+<p align="right">(16.4.6)</p>
 
 <a id="eq_gan_dirac_pen" name="eq_gan_dirac_pen"></a>
 
@@ -2191,8 +2220,9 @@ $$
 &\sup_{D} \Big\{ \ell'(0)\, \langle p - q,\, D \rangle - |\ell''(0)| \int m\, D^2 - \gamma \int m\, \| \nabla_x D \|^2 \Big\} \\
 &\qquad = \frac{\ell'(0)^2}{4}\, \big\langle p - q,\, \big(|\ell''(0)|\, m + \gamma \mathcal{L}_m\big)^{-1} (p - q) \big\rangle .
 \end{aligned}
-\tag{16.4.7}
 $$
+
+<p align="right">(16.4.7)</p>
 
 <a id="eq_gan_local_value" name="eq_gan_local_value"></a>
 
@@ -2203,8 +2233,9 @@ $$
 &\frac{\ell'(0)^2}{4\gamma}\, \big\| p - q \big\|^2_{\dot H^{-1}(m)}, \\
 &\|v\|_{\dot H^{-1}(m)} = \sup\Big\{ \langle v, D\rangle : \int m \|\nabla_x D\|^2 \leq 1 \Big\}.
 \end{aligned}
-\tag{16.4.8}
 $$
+
+<p align="right">(16.4.8)</p>
 
 <a id="eq_gan_sobolev" name="eq_gan_sobolev"></a>
 
@@ -3002,8 +3033,9 @@ Visual inspection easily spots catastrophic collapse, but comparing two working 
    &\quad + \operatorname{tr}\!\Big( \Sigma_p + \Sigma_q
    - 2 \big( \Sigma_p^{1/2}\, \Sigma_q\, \Sigma_p^{1/2} \big)^{1/2} \Big).
    \end{aligned}
-   \tag{16.5.1}
    $$
+
+   <p align="right">(16.5.1)</p>
 
 <a id="eq_gan_fid" name="eq_gan_fid"></a>
 
@@ -3018,8 +3050,9 @@ Visual inspection easily spots catastrophic collapse, but comparing two working 
    &\quad + \frac{1}{n_q(n_q-1)} \sum_{j \neq j'} k\big(\phi(x'_j), \phi(x'_{j'})\big) \\
    &\quad - \frac{2}{n_p n_q} \sum_{i,j} k\big(\phi(x_i), \phi(x'_j)\big).
    \end{aligned}
-   \tag{16.5.2}
    $$
+
+   <p align="right">(16.5.2)</p>
 
 <a id="eq_gan_kid" name="eq_gan_kid"></a>
 
@@ -3279,8 +3312,9 @@ $$
 V(D) &= \mathbb{E}_{(x, c) \sim p}\big[\log \sigma(D(x, c))\big] \\
 &\quad + \mathbb{E}_{c \sim p(c),\; x' \sim q(\cdot \mid c)}\big[\log \sigma(-D(x', c))\big].
 \end{aligned}
-\tag{16.6.1}
 $$
+
+<p align="right">(16.6.1)</p>
 
 <a id="eq_gan_cond_V" name="eq_gan_cond_V"></a>
 
@@ -3293,8 +3327,9 @@ D^\star(x, c)
 = \log \frac{p(c)\, p(x \mid c)}{p(c)\, q(x \mid c)}
 = \log \frac{p(x \mid c)}{q(x \mid c)} .
 \end{aligned}
-\tag{16.6.2}
 $$
+
+<p align="right">(16.6.2)</p>
 
 <a id="eq_gan_cond_dstar" name="eq_gan_cond_dstar"></a>
 
@@ -3305,8 +3340,9 @@ $$
 \max_D V(D)
 &= \mathbb{E}_{c \sim p(c)}\Big[\, 2\, \mathrm{JS}\big(p(\cdot \mid c),\, q(\cdot \mid c)\big) \Big] - 2 \log 2 .
 \end{aligned}
-\tag{16.6.3}
 $$
+
+<p align="right">(16.6.3)</p>
 
 <a id="eq_gan_cond_value" name="eq_gan_cond_value"></a>
 
@@ -3378,8 +3414,9 @@ Applying Bayes' rule $p(x \mid c) = p(c \mid x)p(x)/p(c)$ to the numerator and d
 $$
 \log \frac{p(x \mid c)}{q(x \mid c)}
 \;=\; \log \frac{p(c \mid x)}{q(c \mid x)} + \log \frac{p(x)}{q(x)} .
-\tag{16.6.4}
 $$
+
+<p align="right">(16.6.4)</p>
 
 <a id="eq_gan_cond_bayes" name="eq_gan_cond_bayes"></a>
 
@@ -3387,8 +3424,9 @@ The first term measures *class alignment* (the log ratio of the real and generat
 
 $$
 D(x, c) \;=\; e_c^\top \phi(x) + \psi_0(x).
-\tag{16.6.5}
 $$
+
+<p align="right">(16.6.5)</p>
 
 <a id="eq_gan_cond_projection" name="eq_gan_cond_projection"></a>
 
@@ -3758,8 +3796,9 @@ $$
 \mathbb{E}\big[(x - g(c))^2\big]
 &= \mathbb{E}\big[(x - \mu(c))^2\big] + \mathbb{E}\big[(\mu(c) - g(c))^2\big].
 \end{aligned}
-\tag{16.7.1}
 $$
+
+<p align="right">(16.7.1)</p>
 
 <a id="eq_beyond_condmean" name="eq_beyond_condmean"></a>
 
@@ -3775,8 +3814,9 @@ x &= c + b + 0.05\,\xi, \\
 b &\in \{-1, +1\} \textrm{ with probability } \tfrac12 \textrm{ each},
 \quad \xi \sim \mathcal{N}(0, 1).
 \end{aligned}
-\tag{16.7.2}
 $$
+
+<p align="right">(16.7.2)</p>
 
 <a id="eq_beyond_twoband" name="eq_beyond_twoband"></a>
 
@@ -3897,8 +3937,9 @@ On the two-band problem [Eq. 16.7.2](#eq_beyond_twoband), the exact Bayes-optima
 
 $$
 \mathbb{E}[c + b \mid \tilde x, c] \;=\; c + \tanh\Big(\frac{\tilde x - c}{\tau^2 + 0.05^2}\Big).
-\tag{16.7.3}
 $$
+
+<p align="right">(16.7.3)</p>
 
 <a id="eq_beyond_teacher" name="eq_beyond_teacher"></a>
 

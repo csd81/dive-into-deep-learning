@@ -323,8 +323,9 @@ The fourth ingredient is the *reward*. The simulator pays one for the step that 
 
 $$
 \textrm{MDP}: \quad (\mathcal{S}, \mathcal{A}, P, r).
-\tag{14.1.1}
 $$
+
+<p align="right">(14.1.1)</p>
 
 <a id="eq_mdp" name="eq_mdp"></a>
 
@@ -361,7 +362,9 @@ The transcript shows the kernel at work. At $t=0$ the agent commands *right* and
 
 Why not simply add the rewards? A trajectory can be infinitely long. The policy that always commands *up* never leaves the top row of the lake: *up* runs into the wall, and its two slips move along the row. With a positive reward on every step, the sum along such a trajectory grows without bound. A reward now is also usually worth more than the same reward later. Both concerns lead to a *discount factor* $0 \leq \gamma < 1$, which weights the reward of step $t$ by $\gamma^t$. The *return* of a trajectory is the discounted sum
 
-$$R(\tau) = r_0 + \gamma r_1 + \gamma^2 r_2 + \cdots = \sum_{t=0}^\infty \gamma^t r_t. \tag{14.1.2}$$
+$$R(\tau) = r_0 + \gamma r_1 + \gamma^2 r_2 + \cdots = \sum_{t=0}^\infty \gamma^t r_t.$$
+
+<p align="right">(14.1.2)</p>
 
 <a id="eq_mdp_discounted_return" name="eq_mdp_discounted_return"></a>
 
@@ -484,7 +487,9 @@ The bonus seems to point the agent toward the goal, but it can be collected with
 
 A bonus that cannot be collected around a loop must charge for each move away what it pays for the move back. Bonuses of the form
 
-$$\tilde r(s, a, s') = r(s, a) + \gamma \Phi(s') - \Phi(s), \tag{14.1.3}$$
+$$\tilde r(s, a, s') = r(s, a) + \gamma \Phi(s') - \Phi(s),$$
+
+<p align="right">(14.1.3)</p>
 
 <a id="eq_mdp_shaping" name="eq_mdp_shaping"></a>
 
@@ -790,7 +795,9 @@ Thus $V^\pi(s)$ is a weighted average of the numbers $Q^\pi(s, \cdot)$ and never
 
 The values are defined by infinite sums, but the Markov property ties each one to its neighbors. Split a trajectory after its first transition. The first part contains the action $a_0$, the reward $r(s_0, a_0)$ and the next state $s_1$; the rest is a trajectory that starts at $s_1$. By the Markov property the expected return of the rest depends on the past only through $s_1$, and it equals $V^\pi(s_1)$. The value at $s_0$ is therefore the expected immediate reward plus the discounted expected value of the next state:
 
-$$V^\pi(s_0) = \mathbb{E}_{a_0 \sim \pi(\cdot \mid s_0)} \Big[ r(s_0, a_0) + \gamma\ \mathbb{E}_{s_1 \sim P(\cdot \mid s_0, a_0)} \Big[ V^\pi(s_1) \Big] \Big]. \tag{14.2.1}$$
+$$V^\pi(s_0) = \mathbb{E}_{a_0 \sim \pi(\cdot \mid s_0)} \Big[ r(s_0, a_0) + \gamma\ \mathbb{E}_{s_1 \sim P(\cdot \mid s_0, a_0)} \Big[ V^\pi(s_1) \Big] \Big].$$
+
+<p align="right">(14.2.1)</p>
 
 <a id="eq_dynamic_programming" name="eq_dynamic_programming"></a>
 
@@ -801,8 +808,9 @@ $$
 V^\pi(s) &= \sum_{a \in \mathcal{A}} \pi(a \mid s) \Big[ r(s, a) + \gamma\ \sum_{s' \in \mathcal{S}} P(s' \mid s, a) V^\pi(s') \Big], \\
 &\quad \textrm{for all } s \in \mathcal{S}.
 \end{aligned}
-\tag{14.2.2}
 $$
+
+<p align="right">(14.2.2)</p>
 
 <a id="eq_dynamic_programming_val" name="eq_dynamic_programming_val"></a>
 
@@ -813,8 +821,9 @@ $$
 Q^\pi(s, a) &= r(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a) \sum_{a' \in \mathcal{A}} \pi(a' \mid s')\ Q^\pi(s', a'), \\
 &\quad \textrm{for all } s \in \mathcal{S}, a \in \mathcal{A}.
 \end{aligned}
-\tag{14.2.3}
 $$
+
+<p align="right">(14.2.3)</p>
 
 <a id="eq_dynamic_programming_q" name="eq_dynamic_programming_q"></a>
 
@@ -851,20 +860,25 @@ $$
 V^*(s) &= \max_{a \in \mathcal{A}} \Big[ r(s, a) + \gamma\ \sum_{s' \in \mathcal{S}} P(s' \mid s, a)\ V^*(s') \Big], \\
 &\quad \textrm{for all } s \in \mathcal{S}.
 \end{aligned}
-\tag{14.2.4}
 $$
+
+<p align="right">(14.2.4)</p>
 
 <a id="eq_bellman_optimality" name="eq_bellman_optimality"></a>
 
 This is the *Bellman optimality equation* (BellmanDPPaper; BellmanDPBook). In words, the value of a state under optimal play is the value of the best first move followed by optimal play from wherever that move leads. Unlike the expectation form, the equation mentions no policy: it is an equation in the unknown table $V^*$, and it is nonlinear because of the maximum. The first comparison also shows that the action $\pi^*(s)$ attains the maximum. Given $V^*$, an optimal action is therefore found by one look-ahead with the model:
 
-$$\pi^*(s) = \underset{a \in \mathcal{A}}{\mathrm{argmax}} \Big[ r(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a)\ V^*(s') \Big]. \tag{14.2.5}$$
+$$\pi^*(s) = \underset{a \in \mathcal{A}}{\mathrm{argmax}} \Big[ r(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a)\ V^*(s') \Big].$$
+
+<p align="right">(14.2.5)</p>
 
 <a id="eq_optimal_policy" name="eq_optimal_policy"></a>
 
 The action-value version of [Eq. 14.2.4](#eq_bellman_optimality) follows by inserting $V^*(s') = \max_{a'} Q^*(s', a')$ into the bracket:
 
-$$Q^*(s, a) = r(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a) \max_{a' \in \mathcal{A}} Q^*(s', a'). \tag{14.2.6}$$
+$$Q^*(s, a) = r(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a) \max_{a' \in \mathcal{A}} Q^*(s', a').$$
+
+<p align="right">(14.2.6)</p>
 
 <a id="eq_bellman_optimality_q" name="eq_bellman_optimality_q"></a>
 
@@ -895,7 +909,9 @@ mdp = d2l.TabularMDP.from_gym(env, gamma)
 
 The optimality equation defines $V^*$ only implicitly. To compute it, read the right-hand side of [Eq. 14.2.4](#eq_bellman_optimality) as a map: the *Bellman optimality operator* $\mathcal{T}$ takes any table $V: \mathcal{S} \to \mathbb{R}$ and returns the table of best brackets,
 
-$$(\mathcal{T}V)(s) = \max_{a \in \mathcal{A}} \Big[ r(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a)\ V(s') \Big]. \tag{14.2.7}$$
+$$(\mathcal{T}V)(s) = \max_{a \in \mathcal{A}} \Big[ r(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a)\ V(s') \Big].$$
+
+<p align="right">(14.2.7)</p>
 
 <a id="eq_bellman_operator" name="eq_bellman_operator"></a>
 
@@ -906,8 +922,9 @@ $$
 V_{k+1}(s) &= \max_{a \in \mathcal{A}} \Big[ r(s, a) + \gamma\ \sum_{s' \in \mathcal{S}} P(s' \mid s, a)\ V_k(s') \Big], \\
 &\quad \textrm{for all } s \in \mathcal{S},
 \end{aligned}
-\tag{14.2.8}
 $$
+
+<p align="right">(14.2.8)</p>
 
 <a id="eq_value_iteration" name="eq_value_iteration"></a>
 
@@ -980,7 +997,9 @@ so the error falls below $10^{-6}$ after at most $\log(e_0/10^{-6})/\log(1/\gamm
 
 The third is that the iterates certify their own accuracy. The error $e_k$ cannot be observed, since $V^*$ is what we are computing, but the change between consecutive iterates can, and it bounds the error (exercise [Stopping certificate](#ex_value-iter-certificate) derives the bound):
 
-$$\|V_k - V^*\|_\infty \leq \frac{\gamma}{1 - \gamma}\, \|V_k - V_{k-1}\|_\infty. \tag{14.2.9}$$
+$$\|V_k - V^*\|_\infty \leq \frac{\gamma}{1 - \gamma}\, \|V_k - V_{k-1}\|_\infty.$$
+
+<p align="right">(14.2.9)</p>
 
 <a id="eq_vi_certificate" name="eq_vi_certificate"></a>
 
@@ -1063,8 +1082,9 @@ $$
 V^\pi_{k+1}(s) &= \sum_{a \in \mathcal{A}} \pi(a \mid s) \Big[ r(s, a) + \gamma\ \sum_{s' \in \mathcal{S}} P(s' \mid s, a)\ V^\pi_k(s') \Big], \\
 &\quad \textrm{for all } s \in \mathcal{S}.
 \end{aligned}
-\tag{14.2.10}
 $$
+
+<p align="right">(14.2.10)</p>
 
 <a id="eq_policy_eval" name="eq_policy_eval"></a>
 
@@ -1090,7 +1110,9 @@ The uniformly random policy has start value $0.0078$, about four percent of the 
 
 Without the maximum the equations are linear, and a table admits a direct solution. Write $P_\pi(s' \mid s) = \sum_a \pi(a \mid s) P(s' \mid s, a)$ for the kernel under $\pi$, the probability of moving from $s$ to $s'$ in one step when the action is drawn from $\pi$, and $r_\pi(s) = \sum_a \pi(a \mid s) r(s, a)$ for its expected reward. Then [Eq. 14.2.2](#eq_dynamic_programming_val) reads $V^\pi = r_\pi + \gamma P_\pi V^\pi$, whose solution is
 
-$$V^\pi = (I - \gamma P_\pi)^{-1} r_\pi. \tag{14.2.11}$$
+$$V^\pi = (I - \gamma P_\pi)^{-1} r_\pi.$$
+
+<p align="right">(14.2.11)</p>
 
 <a id="eq_policy_value_solve" name="eq_policy_value_solve"></a>
 
@@ -1542,8 +1564,9 @@ $$
 (\mathcal{T}Q)(s, a) &= r(s, a) + \gamma \sum_{s' \in \mathcal{S}} P(s' \mid s, a) \max_{a' \in \mathcal{A}} Q(s', a'), \\
 &\quad \textrm{for all } s \in \mathcal{S},\ a \in \mathcal{A}.
 \end{aligned}
-\tag{14.3.1}
 $$
+
+<p align="right">(14.3.1)</p>
 
 <a id="eq_qlearning_operator" name="eq_qlearning_operator"></a>
 
@@ -1555,13 +1578,17 @@ This is why model-free control learns $Q$ rather than $V$. The state-value backu
 
 Q-learning moves the visited entry a fraction $\alpha$ of the way toward the sample, which is called its *target*:
 
-$$Q(s, a) \leftarrow (1 - \alpha)\, Q(s, a) + \alpha \big( r + \gamma \max_{a'} Q(s', a') \big). \tag{14.3.2}$$
+$$Q(s, a) \leftarrow (1 - \alpha)\, Q(s, a) + \alpha \big( r + \gamma \max_{a'} Q(s', a') \big).$$
+
+<p align="right">(14.3.2)</p>
 
 <a id="q_learning" name="q_learning"></a>
 
 The step size $\alpha \in (0, 1]$ says how far to move: $\alpha = 1$ replaces the entry by the target, and a small $\alpha$ averages many targets. Because the target is built from the table's own estimate at the next state, the update is said to *bootstrap*. Rearranged, the change is proportional to a single number,
 
-$$\delta = r + \gamma \max_{a'} Q(s', a') - Q(s, a), \qquad Q(s, a) \leftarrow Q(s, a) + \alpha\, \delta. \tag{14.3.3}$$
+$$\delta = r + \gamma \max_{a'} Q(s', a') - Q(s, a), \qquad Q(s, a) \leftarrow Q(s, a) + \alpha\, \delta.$$
+
+<p align="right">(14.3.3)</p>
 
 <a id="eq_td_error" name="eq_td_error"></a>
 
@@ -1589,7 +1616,9 @@ The expected update, $Q(s, a) \leftarrow Q(s, a) + \alpha \big((\mathcal{T}Q)(s,
 
 A reader who has fit regression models will object that the natural way to fit a table to targets is least squares. Given $N$ recorded transitions $(s_i, a_i, r_i, s_i')$, we could minimize the squared temporal-difference error by gradient descent,
 
-$$\ell(Q) = \frac{1}{N} \sum_{i=1}^{N} \Big( Q(s_i, a_i) - r_i - \gamma \max_{a'} Q(s_i', a') \Big)^2. \tag{14.3.4}$$
+$$\ell(Q) = \frac{1}{N} \sum_{i=1}^{N} \Big( Q(s_i, a_i) - r_i - \gamma \max_{a'} Q(s_i', a') \Big)^2.$$
+
+<p align="right">(14.3.4)</p>
 
 <a id="q_learning_optimization_problem" name="q_learning_optimization_problem"></a>
 
@@ -1602,8 +1631,9 @@ $$
 L(Q) &= \mathbb{E}_{(s, a) \sim d} \Big[ \big( Q(s, a) - (\mathcal{T}Q)(s, a) \big)^2 \Big] \\
 &\quad + \mathbb{E}_{(s, a) \sim d} \Big[ \textrm{Var} \big( r + \gamma \max_{a'} Q(s', a') \bigm| s, a \big) \Big].
 \end{aligned}
-\tag{14.3.5}
 $$
+
+<p align="right">(14.3.5)</p>
 
 <a id="eq_double_sampling" name="eq_double_sampling"></a>
 
@@ -1663,7 +1693,9 @@ pi_star = Q_star.argmax(axis=1)
 
 Q-learning needs a rule for choosing actions while it learns, its *behavior policy* $\pi_e$. Acting greedily on the current table fails in two ways. On a table of zeros every row is a four-way tie, and `np.argmax` returns the first index, so a greedy agent would always command *left* and never find the goal. And an action whose entry is currently low is never tried, so its entry is never updated, and the underestimate is permanent. The simplest repair acts at random with a small probability $\epsilon$:
 
-$$\pi_e(a \mid s) = \begin{cases} 1 - \epsilon + \epsilon/|\mathcal{A}| & a = \mathrm{argmax}_{a'} Q(s, a'), \\ \epsilon/|\mathcal{A}| & \textrm{otherwise}. \end{cases} \tag{14.3.6}$$
+$$\pi_e(a \mid s) = \begin{cases} 1 - \epsilon + \epsilon/|\mathcal{A}| & a = \mathrm{argmax}_{a'} Q(s, a'), \\ \epsilon/|\mathcal{A}| & \textrm{otherwise}. \end{cases}$$
+
+<p align="right">(14.3.6)</p>
 
 <a id="epsilon_greedy" name="epsilon_greedy"></a>
 
@@ -1838,7 +1870,9 @@ The maximum in the target makes Q-learning learn about one policy while followin
 
 The $\max_{a'}$ in [Eq. 14.3.3](#eq_td_error) evaluates a greedy continuation regardless of the action the behavior policy takes next at $s'$. Q-learning is therefore *off-policy*: it estimates the values of the greedy policy while the data come from the exploring policy $\pi_e$. The on-policy alternative bootstraps from the action $a'$ that the behavior policy actually selects at $s'$,
 
-$$\delta = r + \gamma\, Q(s', a') - Q(s, a). \tag{14.3.7}$$
+$$\delta = r + \gamma\, Q(s', a') - Q(s, a).$$
+
+<p align="right">(14.3.7)</p>
 
 <a id="eq_qlearning_sarsa" name="eq_qlearning_sarsa"></a>
 
@@ -2221,8 +2255,9 @@ adds up these gaps:
 $$
 \textrm{Regret}(t) = \sum_{u=1}^{t} \big(\mu^* - \mu_{a_u}\big)
 = \sum_a \Delta_a\, n_t(a), \qquad \Delta_a = \mu^* - \mu_a.
-\tag{14.4.1}
 $$
+
+<p align="right">(14.4.1)</p>
 
 <a id="eq_regret" name="eq_regret"></a>
 
@@ -2356,7 +2391,9 @@ is high. The *upper confidence bound* (UCB) rule adds to each empirical mean a
 bonus that measures its uncertainty, and pulls the arm with the largest sum
 (Auer et al., 2002):
 
-$$a_t = \underset{a}{\mathrm{argmax}} \Big[ \hat{\mu}(a) + \kappa \sqrt{\log t \,/\, n(a)} \Big]. \tag{14.4.2}$$
+$$a_t = \underset{a}{\mathrm{argmax}} \Big[ \hat{\mu}(a) + \kappa \sqrt{\log t \,/\, n(a)} \Big].$$
+
+<p align="right">(14.4.2)</p>
 
 <a id="eq_ucb" name="eq_ucb"></a>
 
@@ -3550,13 +3587,17 @@ from d2l import torch as d2l
 
 In control notation, a continuous state is written $\mathbf{x}_t \in \mathbb{R}^d$ and an action (or control input) is written $\mathbf{u}_t \in \mathbb{R}^m$. Whereas reinforcement learning maximizes a reward $r(\mathbf{x}_t, \mathbf{u}_t)$, optimal control minimizes a stage cost $c(\mathbf{x}_t, \mathbf{u}_t) = -r(\mathbf{x}_t, \mathbf{u}_t)$. A discrete-time linear system evolves as
 
-$$\mathbf{x}_{t+1} = \mathbf{A}\mathbf{x}_t + \mathbf{B}\mathbf{u}_t, \tag{14.6.1}$$
+$$\mathbf{x}_{t+1} = \mathbf{A}\mathbf{x}_t + \mathbf{B}\mathbf{u}_t,$$
+
+<p align="right">(14.6.1)</p>
 
 <a id="eq_lqr_dynamics" name="eq_lqr_dynamics"></a>
 
 where $\mathbf{A} \in \mathbb{R}^{d \times d}$ is the state-transition matrix and $\mathbf{B} \in \mathbb{R}^{d \times m}$ is the control-input matrix (the discrete-time counterpart of the linear ODEs in [Section 38.1](35_chapter_mdl-dynamics.md#sec_mdl-odes-solvers)). The target state is the origin $\mathbf{x} = \mathbf{0}$. Over a finite horizon of $H$ steps, we minimize the total quadratic cost
 
-$$J(\mathbf{x}_0, \mathbf{u}_{0:H-1}) = \sum_{t=0}^{H-1} \big(\mathbf{x}_t^\top \mathbf{Q}\mathbf{x}_t + \mathbf{u}_t^\top \mathbf{R}\mathbf{u}_t\big) + \mathbf{x}_H^\top \mathbf{Q}_H \mathbf{x}_H, \tag{14.6.2}$$
+$$J(\mathbf{x}_0, \mathbf{u}_{0:H-1}) = \sum_{t=0}^{H-1} \big(\mathbf{x}_t^\top \mathbf{Q}\mathbf{x}_t + \mathbf{u}_t^\top \mathbf{R}\mathbf{u}_t\big) + \mathbf{x}_H^\top \mathbf{Q}_H \mathbf{x}_H,$$
+
+<p align="right">(14.6.2)</p>
 
 <a id="eq_lqr_cost" name="eq_lqr_cost"></a>
 
@@ -3566,7 +3607,9 @@ where $\mathbf{Q} \succeq \mathbf{0}$ and $\mathbf{Q}_H \succeq \mathbf{0}$ are 
 
 Let $V_t(\mathbf{x})$ be the optimal cost-to-go from state $\mathbf{x}$ at step $t \in \{0, \ldots, H\}$. At the terminal step $t = H$, no control remains and $V_H(\mathbf{x}) = \mathbf{x}^\top \mathbf{P}_H \mathbf{x}$ with $\mathbf{P}_H = \mathbf{Q}_H$. Moving backward from $t+1$ to $t$, the finite-horizon form of Bellman's optimality equation ([Section 14.2](#sec_valueiter)) states that
 
-$$V_t(\mathbf{x}) = \min_{\mathbf{u} \in \mathbb{R}^m} \Big\{ \mathbf{x}^\top \mathbf{Q}\mathbf{x} + \mathbf{u}^\top \mathbf{R}\mathbf{u} + V_{t+1}(\mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{u}) \Big\}. \tag{14.6.3}$$
+$$V_t(\mathbf{x}) = \min_{\mathbf{u} \in \mathbb{R}^m} \Big\{ \mathbf{x}^\top \mathbf{Q}\mathbf{x} + \mathbf{u}^\top \mathbf{R}\mathbf{u} + V_{t+1}(\mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{u}) \Big\}.$$
+
+<p align="right">(14.6.3)</p>
 
 <a id="eq_lqr_bellman" name="eq_lqr_bellman"></a>
 
@@ -3585,7 +3628,9 @@ $$\nabla_{\mathbf{u}} Q_t(\mathbf{x}, \mathbf{u}) = 2(\mathbf{R} + \mathbf{B}^\t
 
 yields the unique optimal control in closed form:
 
-$$\mathbf{u}_t^* = -\mathbf{K}_t \mathbf{x}_t, \qquad \mathbf{K}_t = (\mathbf{R} + \mathbf{B}^\top \mathbf{P}_{t+1}\mathbf{B})^{-1} \mathbf{B}^\top \mathbf{P}_{t+1}\mathbf{A}. \tag{14.6.4}$$
+$$\mathbf{u}_t^* = -\mathbf{K}_t \mathbf{x}_t, \qquad \mathbf{K}_t = (\mathbf{R} + \mathbf{B}^\top \mathbf{P}_{t+1}\mathbf{B})^{-1} \mathbf{B}^\top \mathbf{P}_{t+1}\mathbf{A}.$$
+
+<p align="right">(14.6.4)</p>
 
 <a id="eq_lqr_gain" name="eq_lqr_gain"></a>
 
@@ -3596,8 +3641,9 @@ $$
 \mathbf{P}_t &= \mathbf{Q} + \mathbf{A}^\top \mathbf{P}_{t+1}\mathbf{A} \\
 &\quad - \mathbf{A}^\top \mathbf{P}_{t+1}\mathbf{B}(\mathbf{R} + \mathbf{B}^\top \mathbf{P}_{t+1}\mathbf{B})^{-1}\mathbf{B}^\top \mathbf{P}_{t+1}\mathbf{A}.
 \end{aligned}
-\tag{14.6.5}
 $$
+
+<p align="right">(14.6.5)</p>
 
 <a id="eq_riccati_recursion" name="eq_riccati_recursion"></a>
 
@@ -3677,8 +3723,9 @@ $$
 \dot\vartheta_{t+1} &= \dot\vartheta_t + \Big(\frac{3g}{2l}\sin\vartheta_t + \frac{3}{ml^2}u_t\Big)\Delta t, \\
 \vartheta_{t+1} &= \vartheta_t + \dot\vartheta_{t+1}\Delta t,
 \end{aligned}
-\tag{14.6.6}
 $$
+
+<p align="right">(14.6.6)</p>
 
 <a id="eq_pendulum_discrete" name="eq_pendulum_discrete"></a>
 
@@ -3691,8 +3738,9 @@ $$
 f(\mathbf{x}_t, u_t) - f(\bar{\mathbf{x}}, \bar{u}) &\approx \mathbf{A}(\bar{\mathbf{x}}, \bar{u})\,\delta\mathbf{x}_t + \mathbf{B}(\bar{\mathbf{x}}, \bar{u})\,\delta u_t, \\
 \mathbf{A} &= \frac{\partial f}{\partial \mathbf{x}}(\bar{\mathbf{x}}, \bar{u}), \qquad \mathbf{B} = \frac{\partial f}{\partial u}(\bar{\mathbf{x}}, \bar{u}).
 \end{aligned}
-\tag{14.6.7}
 $$
+
+<p align="right">(14.6.7)</p>
 
 <a id="eq_local_linearization" name="eq_local_linearization"></a>
 
@@ -3781,8 +3829,9 @@ To enforce the torque bound $u_t \in [-2, 2]$ smoothly without hard-clipping kin
    v_t^{\textrm{new}} &= \bar{v}_t + \alpha\, k_t + \mathbf{K}_t(\mathbf{x}_t^{\textrm{new}} - \bar{\mathbf{x}}_t), \\
    \mathbf{x}_{t+1}^{\textrm{new}} &= f(\mathbf{x}_t^{\textrm{new}}, v_t^{\textrm{new}}),
    \end{aligned}
-   \tag{14.6.8}
    $$
+
+   <p align="right">(14.6.8)</p>
 
 <a id="eq_ilqr_forward" name="eq_ilqr_forward"></a>
 
@@ -4049,7 +4098,9 @@ Gradient ascent needs a policy that changes smoothly with its parameters. A dete
 
 `Policy.tabular` from [Section 14.5](#sec_imitation) stores one parameter $\theta_{s,a}$, called a *preference*, for each state-action pair. A softmax over the actions turns the preferences at state $s$ into probabilities:
 
-$$\pi_\theta(a \mid s) = \frac{e^{\theta_{s,a}}}{\sum_{a'} e^{\theta_{s,a'}}}. \tag{14.7.1}$$
+$$\pi_\theta(a \mid s) = \frac{e^{\theta_{s,a}}}{\sum_{a'} e^{\theta_{s,a'}}}.$$
+
+<p align="right">(14.7.1)</p>
 
 <a id="eq_softmax_policy" name="eq_softmax_policy"></a>
 
@@ -4059,7 +4110,9 @@ This is the softmax regression of [Section 3.1](08_chapter_linear-classification
 
 The softmax is easy to differentiate. Since $\log \pi_\theta(a \mid s) = \theta_{s,a} - \log \sum_{a''} e^{\theta_{s,a''}}$, the derivative with respect to the preference $\theta_{s,a'}$ of any action $a'$ at the same state is
 
-$$\frac{\partial \log \pi_\theta(a \mid s)}{\partial \theta_{s,a'}} = \mathbf{1}(a' = a) - \pi_\theta(a' \mid s), \tag{14.7.2}$$
+$$\frac{\partial \log \pi_\theta(a \mid s)}{\partial \theta_{s,a'}} = \mathbf{1}(a' = a) - \pi_\theta(a' \mid s),$$
+
+<p align="right">(14.7.2)</p>
 
 <a id="eq_softmax_score" name="eq_softmax_score"></a>
 
@@ -4109,13 +4162,17 @@ The lake has the same structure at the start of learning. The uniform policy rea
 
 On the lake an episode is a trajectory $\tau = (s_0, a_0, r_0, s_1, a_1, r_1, \ldots, s_T)$ that ends at the first terminal state $s_T$, so its length $T$ is random. The agent chooses each action and the environment chooses each next state, so the probability of a trajectory is a product of the policy's factors, the transition kernel's factors, and the start distribution $\mu_0$ of [Section 14.1](#sec_mdp):
 
-$$P(\tau; \theta) = \mu_0(s_0) \prod_{t=0}^{T-1} \pi_\theta(a_t \mid s_t)\ P(s_{t+1} \mid s_t, a_t). \tag{14.7.3}$$
+$$P(\tau; \theta) = \mu_0(s_0) \prod_{t=0}^{T-1} \pi_\theta(a_t \mid s_t)\ P(s_{t+1} \mid s_t, a_t).$$
+
+<p align="right">(14.7.3)</p>
 
 <a id="eq_traj_prob" name="eq_traj_prob"></a>
 
 Only the policy's factors depend on $\theta$. The objective is the expected return over these trajectories, with $R(\tau) = \sum_{t=0}^{T-1} \gamma^t r_t$:
 
-$$J(\theta) = \mathbb{E}_{\tau \sim P(\cdot;\, \theta)} \big[ R(\tau) \big] = \sum_{\tau} R(\tau)\ P(\tau; \theta). \tag{14.7.4}$$
+$$J(\theta) = \mathbb{E}_{\tau \sim P(\cdot;\, \theta)} \big[ R(\tau) \big] = \sum_{\tau} R(\tau)\ P(\tau; \theta).$$
+
+<p align="right">(14.7.4)</p>
 
 <a id="eq_pg_objective" name="eq_pg_objective"></a>
 
@@ -4134,7 +4191,9 @@ $$
 
 that is,
 
-$$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim P(\cdot;\, \theta)} \Big[ R(\tau)\ \nabla_\theta \log P(\tau; \theta) \Big]. \tag{14.7.5}$$
+$$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim P(\cdot;\, \theta)} \Big[ R(\tau)\ \nabla_\theta \log P(\tau; \theta) \Big].$$
+
+<p align="right">(14.7.5)</p>
 
 <a id="eq_pg_gradient" name="eq_pg_gradient"></a>
 
@@ -4161,7 +4220,9 @@ $$
 
 Substituting the sum of scores into [Eq. 14.7.5](#eq_pg_gradient) and replacing the expectation by an average over $n$ trajectories $\tau_1, \ldots, \tau_n$ sampled from the current policy gives
 
-$$\hat{u} = \frac{1}{n} \sum_{i=1}^n R(\tau_i) \sum_{t=0}^{T_i-1} \nabla_\theta \log \pi_\theta(a_t^i \mid s_t^i). \tag{14.7.6}$$
+$$\hat{u} = \frac{1}{n} \sum_{i=1}^n R(\tau_i) \sum_{t=0}^{T_i-1} \nabla_\theta \log \pi_\theta(a_t^i \mid s_t^i).$$
+
+<p align="right">(14.7.6)</p>
 
 <a id="eq_reinforce" name="eq_reinforce"></a>
 
@@ -4364,8 +4425,9 @@ $$
 \nabla_\theta J(\theta) &= \mathbb{E}_{\tau \sim P(\cdot;\, \theta)} \Big[ \sum_{t \geq 0} \gamma^t\, \nabla_\theta \log \pi_\theta(a_t \mid s_t)\ Q^{\pi_\theta}(s_t, a_t) \Big] \\
 &= \frac{1}{1 - \gamma}\, \mathbb{E}_{s \sim d^{\pi_\theta}_\gamma,\ a \sim \pi_\theta(\cdot \mid s)} \Big[ \nabla_\theta \log \pi_\theta(a \mid s)\ Q^{\pi_\theta}(s, a) \Big]
 \end{aligned}
-\tag{14.7.7}
 $$
+
+<p align="right">(14.7.7)</p>
 
 <a id="eq_pg_theorem" name="eq_pg_theorem"></a>
 
@@ -4399,7 +4461,9 @@ A batch mean first reaches $0.7$, about $90\%$ of the ceiling, after 25 to 50 up
 
 The lake, like the verifier task, permits a check against the exact gradient, because its model is known. In [Section 14.2](#sec_valueiter) the value of a policy solved the linear system $V^\pi = r_\pi + \gamma P_\pi V^\pi$, where $P_\pi(s' \mid s) = \sum_a \pi(a \mid s) P(s' \mid s, a)$ and $r_\pi(s) = \sum_a \pi(a \mid s)\, r(s, a)$. The objective is therefore
 
-$$J(\theta) = V^{\pi_\theta}(s_0) = \Big[ \big(I - \gamma P_{\pi_\theta}\big)^{-1} r_{\pi_\theta} \Big]_{s_0}. \tag{14.7.8}$$
+$$J(\theta) = V^{\pi_\theta}(s_0) = \Big[ \big(I - \gamma P_{\pi_\theta}\big)^{-1} r_{\pi_\theta} \Big]_{s_0}.$$
+
+<p align="right">(14.7.8)</p>
 
 <a id="eq_pg_exact_objective" name="eq_pg_exact_objective"></a>
 
@@ -4723,7 +4787,9 @@ is the *reward-to-go* from step $t$, the discounted return of the rest of the ep
 
 Implementations, ours included, also drop the factor $\gamma^t$ and weight the score at step $t$ by $\hat{G}_t$ alone:
 
-$$\hat{u} = \frac{1}{n} \sum_{i=1}^n \sum_{t=0}^{T-1} \hat{G}_t^i\ \nabla_\theta \log \pi_\theta(a_t^i \mid s_t^i). \tag{14.8.1}$$
+$$\hat{u} = \frac{1}{n} \sum_{i=1}^n \sum_{t=0}^{T-1} \hat{G}_t^i\ \nabla_\theta \log \pi_\theta(a_t^i \mid s_t^i).$$
+
+<p align="right">(14.8.1)</p>
 
 <a id="eq_rtg" name="eq_rtg"></a>
 
@@ -4755,7 +4821,9 @@ def reward_to_go(self, gamma):
 
 The second operation is subtraction. Any quantity $b$ that is determined by the trajectory prefix up to $s_t$, whether a constant or a function $b(s_t)$ of the current state, can be subtracted from the reward-to-go:
 
-$$\hat{u} = \frac{1}{n} \sum_{i=1}^n \sum_{t=0}^{T-1} \big( \hat{G}_t^i - b(s_t^i) \big)\ \nabla_\theta \log \pi_\theta(a_t^i \mid s_t^i). \tag{14.8.2}$$
+$$\hat{u} = \frac{1}{n} \sum_{i=1}^n \sum_{t=0}^{T-1} \big( \hat{G}_t^i - b(s_t^i) \big)\ \nabla_\theta \log \pi_\theta(a_t^i \mid s_t^i).$$
+
+<p align="right">(14.8.2)</p>
 
 <a id="eq_pg_baseline" name="eq_pg_baseline"></a>
 
@@ -4767,7 +4835,9 @@ On the lake no reward-to-go is negative, so without a baseline no sampled action
 
 Baseline subtraction is an instance of a general method for Monte Carlo estimation. Suppose we want $\mathbb{E}[X]$, and each sample also contains a correlated quantity $Y$ whose expectation is known. For any scalar $c$, define
 
-$$X_c = X - c\, \big( Y - \mathbb{E}[Y] \big). \tag{14.8.3}$$
+$$X_c = X - c\, \big( Y - \mathbb{E}[Y] \big).$$
+
+<p align="right">(14.8.3)</p>
 
 <a id="eq_control_variate" name="eq_control_variate"></a>
 
@@ -4795,8 +4865,9 @@ On the lake one constant cannot fit every state: a cell next to the goal has a m
 
 $$
 A^\pi(s, a) = Q^\pi(s, a) - V^\pi(s), \qquad \mathbb{E}_{a \sim \pi(\cdot \mid s)} \big[ A^\pi(s, a) \big] = 0.
-\tag{14.8.4}
 $$
+
+<p align="right">(14.8.4)</p>
 
 <a id="eq_advantage" name="eq_advantage"></a>
 
@@ -4804,7 +4875,9 @@ The mean is zero by the relation just stated. A positive advantage marks an acti
 
 We do not know $V^{\pi_\theta}$, but we can estimate it from the same batches. Keep a table $\hat{V}(s)$, and after each batch move the entry of every visited state toward the reward-to-go observed there,
 
-$$\hat{V}(s_t) \leftarrow \hat{V}(s_t) + \eta_V \big( \hat{G}_t - \hat{V}(s_t) \big), \tag{14.8.5}$$
+$$\hat{V}(s_t) \leftarrow \hat{V}(s_t) + \eta_V \big( \hat{G}_t - \hat{V}(s_t) \big),$$
+
+<p align="right">(14.8.5)</p>
 
 <a id="eq_value_baseline" name="eq_value_baseline"></a>
 
@@ -4848,7 +4921,9 @@ The printed $J(\theta) = 0.313$, against a best possible $\gamma^5 \approx 0.77$
 
 A common variant standardizes the reward-to-go values within each batch. Collect every $\hat{G}_t^i$ in the current batch, compute their mean $\bar{R}$ and standard deviation $\sigma$, and use
 
-$$\tilde{G}_t^i = \frac{\hat{G}_t^i - \bar{R}}{\sigma + 10^{-8}} \tag{14.8.6}$$
+$$\tilde{G}_t^i = \frac{\hat{G}_t^i - \bar{R}}{\sigma + 10^{-8}}$$
+
+<p align="right">(14.8.6)</p>
 
 <a id="eq_pg_normalized" name="eq_pg_normalized"></a>
 
@@ -5434,7 +5509,9 @@ The tables of the earlier sections become networks in two places: the policy, an
 
 The two forms differ in what one update does. Take a value estimate $\hat{V}_w$ with parameters $w$ and one gradient step of size $\eta_V$ on $\frac{1}{2}\big(y - \hat{V}_w(s_0)\big)^2$, which moves the estimate at a single state $s_0$ toward a target $y$. To first order in $\eta_V$, the estimate at any state $s$ changes by
 
-$$\Delta \hat{V}(s) = \eta_V \big(y - \hat{V}(s_0)\big)\, k(s, s_0), \qquad k(s, s_0) = \nabla_w \hat{V}(s)^\top \nabla_w \hat{V}(s_0). \tag{14.9.1}$$
+$$\Delta \hat{V}(s) = \eta_V \big(y - \hat{V}(s_0)\big)\, k(s, s_0), \qquad k(s, s_0) = \nabla_w \hat{V}(s)^\top \nabla_w \hat{V}(s_0).$$
+
+<p align="right">(14.9.1)</p>
 
 <a id="eq_deeprl_kernel" name="eq_deeprl_kernel"></a>
 
@@ -5595,7 +5672,9 @@ The untrained policy balances the pole for about 20 steps. Every seed's batch me
 
 `train_reinforce` yields a second number at every update, the value `L` of the surrogate loss that `policy_step` minimizes ([Section 14.7](#sec_policygradient)). Deep learning frameworks express updates through scalar losses, so instead of assembling $\hat{g}$ explicitly, `policy_step` minimizes
 
-$$L(\theta) = -\frac{1}{N} \sum_{t} \tilde{w}_t\, \log \pi_\theta(a_t \mid s_t), \tag{14.9.2}$$
+$$L(\theta) = -\frac{1}{N} \sum_{t} \tilde{w}_t\, \log \pi_\theta(a_t \mid s_t),$$
+
+<p align="right">(14.9.2)</p>
 
 <a id="eq_pg_surrogate_loss" name="eq_pg_surrogate_loss"></a>
 
@@ -5739,8 +5818,9 @@ $$
 \nabla_\mu\, \mathbb{E}\big[ Q(a) \big] &= \mathbb{E}\Big[ Q(a)\, \frac{a - \mu}{\sigma^2} \Big] = \mathbb{E}\big[ Q'(\mu + \sigma z) \big], \\
 z &\sim \mathcal{N}(0, 1).
 \end{aligned}
-\tag{14.9.3}
 $$
+
+<p align="right">(14.9.3)</p>
 
 <a id="eq_score_vs_pathwise" name="eq_score_vs_pathwise"></a>
 

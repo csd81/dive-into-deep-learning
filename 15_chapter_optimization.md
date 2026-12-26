@@ -163,7 +163,9 @@ from d2l import torch as d2l
 
 To isolate the effect of uneven curvature, consider the two-dimensional quadratic objective
 
-$$f(\mathbf{x}) = 0.1 x_1^2 + 2 x_2^2, \tag{9.1.1}$$
+$$f(\mathbf{x}) = 0.1 x_1^2 + 2 x_2^2,$$
+
+<p align="right">(9.1.1)</p>
 
 <a id="eq_opt-intro-valley" name="eq_opt-intro-valley"></a>
 
@@ -311,7 +313,9 @@ $$
 
 Substituting the gradient step $\epsilon = -\eta f'(x)$ (or $\boldsymbol{\epsilon} = -\eta \nabla f(\mathbf{x})$ in $d$ dimensions, where $\|\nabla^2 f(\mathbf{x})\|_2 \le L$; [Descent Directions and Smoothness](32_chapter_mdl-optimization.md#subsec_mdl-gd-smoothness)) yields the **descent lemma**:
 
-$$f(\mathbf{x} - \eta \nabla f(\mathbf{x})) \leq f(\mathbf{x}) - \eta \Big(1 - \frac{\eta L}{2}\Big) \|\nabla f(\mathbf{x})\|^2. \tag{9.1.2}$$
+$$f(\mathbf{x} - \eta \nabla f(\mathbf{x})) \leq f(\mathbf{x}) - \eta \Big(1 - \frac{\eta L}{2}\Big) \|\nabla f(\mathbf{x})\|^2.$$
+
+<p align="right">(9.1.2)</p>
 
 <a id="gd-guarantee" name="gd-guarantee"></a>
 
@@ -485,7 +489,9 @@ Instead of inverting the full Hessian, practical deep learning optimizers keep t
 
 The simplest choice is the **diagonal preconditioner** $\mathbf{P} = \operatorname{diag}(\mathbf{H})$, which divides each coordinate of the gradient by its own second derivative:
 
-$$\mathbf{x} \leftarrow \mathbf{x} - \eta \, \textrm{diag}(\mathbf{H})^{-1} \nabla f(\mathbf{x}). \tag{9.1.3}$$
+$$\mathbf{x} \leftarrow \mathbf{x} - \eta \, \textrm{diag}(\mathbf{H})^{-1} \nabla f(\mathbf{x}).$$
+
+<p align="right">(9.1.3)</p>
 
 <a id="eq_gd-diag-precond" name="eq_gd-diag-precond"></a>
 
@@ -615,7 +621,9 @@ $$\mathbb{E}\big[x_{t+1}^2\big] = (1 - \eta\lambda)^2\, \mathbb{E}\big[x_t^2\big
 
 For any stable step size $0 < \eta < 2/\lambda$, the mean $\mathbb{E}[x_t]$ decays to zero and the second moment converges to the stationary variance where deterministic contraction balances noise injection, $\mathbb{E}[x_\infty^2] = (1 - \eta\lambda)^2 \mathbb{E}[x_\infty^2] + \eta^2 \sigma^2$:
 
-$$\mathbb{E}\big[x_\infty^2\big] = \frac{\eta\, \sigma^2}{\lambda\, (2 - \eta\lambda)} \approx \frac{\eta\, \sigma^2}{2\lambda} \quad \textrm{for } \eta\lambda \ll 1. \tag{9.2.1}$$
+$$\mathbb{E}\big[x_\infty^2\big] = \frac{\eta\, \sigma^2}{\lambda\, (2 - \eta\lambda)} \approx \frac{\eta\, \sigma^2}{2\lambda} \quad \textrm{for } \eta\lambda \ll 1.$$
+
+<p align="right">(9.2.1)</p>
 
 <a id="eq_sgd-noise-ball" name="eq_sgd-noise-ball"></a>
 
@@ -646,7 +654,9 @@ for eta in (0.1, 0.05):
 
 Constant-step SGD faces a fundamental trade-off: a smaller learning rate $\eta$ shrinks the noise ball $\propto \eta$ but slows down initial convergence by reducing the per-step contraction rate $\eta\lambda$. Eliminating the noise floor requires decaying the learning rate $\eta_t$ over time. Robbins & Monro (1951) established that for smooth, strongly convex objectives with bounded gradient variance, SGD converges to the exact minimizer if the step sizes satisfy
 
-$$\sum_{t=1}^{\infty} \eta_t = \infty \qquad \textrm{and} \qquad \sum_{t=1}^{\infty} \eta_t^2 < \infty. \tag{9.2.2}$$
+$$\sum_{t=1}^{\infty} \eta_t = \infty \qquad \textrm{and} \qquad \sum_{t=1}^{\infty} \eta_t^2 < \infty.$$
+
+<p align="right">(9.2.2)</p>
 
 <a id="eq_sgd-robbins-monro" name="eq_sgd-robbins-monro"></a>
 
@@ -662,7 +672,9 @@ $$\mathbf{g}_t = \frac{1}{b} \sum_{i \in \mathcal{B}_t} \nabla f_i(\mathbf{x}_t)
 
 Let $\boldsymbol{\Sigma}(\mathbf{x}) = \mathbb{E}_i\big[(\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x}))(\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x}))^\top\big]$ denote the per-example gradient covariance matrix, whose trace $\operatorname{tr}\boldsymbol{\Sigma} = \mathbb{E}_i\|\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x})\|^2$ is the total per-example gradient variance. For $b$ examples drawn independently with replacement, averaging divides the covariance by $b$:
 
-$$\mathbb{E} \big\|\mathbf{g}_t - \nabla f(\mathbf{x}_t)\big\|^2 = \frac{\operatorname{tr} \boldsymbol{\Sigma}}{b}. \tag{9.2.3}$$
+$$\mathbb{E} \big\|\mathbf{g}_t - \nabla f(\mathbf{x}_t)\big\|^2 = \frac{\operatorname{tr} \boldsymbol{\Sigma}}{b}.$$
+
+<p align="right">(9.2.3)</p>
 
 <a id="eq_sgd-variance" name="eq_sgd-variance"></a>
 
@@ -680,7 +692,9 @@ $$\frac{1}{2} \lambda_k \left(\frac{\eta\, \sigma_k^2}{2 \lambda_k b}\right) = \
 
 Notice that the curvature $\lambda_k$ cancels: flat directions fluctuate across a wider radius ($\propto 1/\lambda_k$), but a unit displacement along a flat direction raises the loss less ($\propto \lambda_k$). Summing across all $d$ orthogonal eigenvectors ($\sum_{k=1}^d \sigma_k^2 = \operatorname{tr}\boldsymbol{\Sigma}$) yields the stationary **excess loss**:
 
-$$\mathbb{E}\big[f(\mathbf{x}_\infty)\big] - f(\mathbf{x}^\star) \approx \frac{\eta \operatorname{tr} \boldsymbol{\Sigma}(\mathbf{x}^\star)}{4b}. \tag{9.2.4}$$
+$$\mathbb{E}\big[f(\mathbf{x}_\infty)\big] - f(\mathbf{x}^\star) \approx \frac{\eta \operatorname{tr} \boldsymbol{\Sigma}(\mathbf{x}^\star)}{4b}.$$
+
+<p align="right">(9.2.4)</p>
 
 <a id="eq_sgd-excess-loss" name="eq_sgd-excess-loss"></a>
 
@@ -763,7 +777,9 @@ At $b = 10$, the measured excess losses (about $0.004$ at $\eta = 0.05$ and $0.0
 
 In practice, data loaders do not sample minibatches independently with replacement; instead, they randomly permute the dataset at the start of each epoch and partition it into disjoint minibatches of size $b$. Sampling $b$ distinct examples without replacement from a finite population of size $n$ introduces a negative correlation between per-example gradient errors (since $\sum_{i=1}^n (\nabla f_i(\mathbf{x}) - \nabla f(\mathbf{x})) = \mathbf{0}$), multiplying the minibatch gradient variance [Eq. 9.2.3](#eq_sgd-variance) by the finite-population correction factor (Exercise [The finite-population factor and reshuffling](#ex_sgd-finite-population)):
 
-$$\mathbb{E} \big\|\mathbf{g}_t - \nabla f(\mathbf{x}_t)\big\|^2 = \frac{\operatorname{tr} \boldsymbol{\Sigma}}{b} \cdot \frac{n - b}{n - 1}. \tag{9.2.5}$$
+$$\mathbb{E} \big\|\mathbf{g}_t - \nabla f(\mathbf{x}_t)\big\|^2 = \frac{\operatorname{tr} \boldsymbol{\Sigma}}{b} \cdot \frac{n - b}{n - 1}.$$
+
+<p align="right">(9.2.5)</p>
 
 <a id="eq_sgd-finite-population" name="eq_sgd-finite-population"></a>
 
@@ -1288,8 +1304,9 @@ $$
 \mathbf{v}_t &= \beta\, \mathbf{v}_{t-1} + \mathbf{g}_t, \\
 \mathbf{x}_{t+1} &= \mathbf{x}_t - \eta\, \mathbf{v}_t,
 \end{aligned}
-\tag{9.4.1}
 $$
+
+<p align="right">(9.4.1)</p>
 
 <a id="eq_momentum" name="eq_momentum"></a>
 
@@ -1355,8 +1372,9 @@ $$
 \eta^\star = \frac{4}{\left(\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}}\right)^2},
 \qquad
 \beta^\star = \left(\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^{2}
-\tag{9.4.2}
 $$
+
+<p align="right">(9.4.2)</p>
 
 <a id="eq_momentum-optimal" name="eq_momentum-optimal"></a>
 
@@ -1368,7 +1386,9 @@ reducing the steps needed to reach relative accuracy $\epsilon$ from $\frac{\kap
 
 To see why the contraction factor equals $\sqrt{\beta^\star}$, substitute $\eta v_t = x_t - x_{t+1}$ into the 1D velocity update along an eigenvector of curvature $\lambda$ to obtain the second-order linear recurrence
 
-$$x_{t+1} = (1 + \beta - \eta\lambda)\, x_t - \beta\, x_{t-1}, \tag{9.4.3}$$
+$$x_{t+1} = (1 + \beta - \eta\lambda)\, x_t - \beta\, x_{t-1},$$
+
+<p align="right">(9.4.3)</p>
 
 <a id="eq_momentum-recurrence" name="eq_momentum-recurrence"></a>
 
@@ -1498,8 +1518,9 @@ $$
 \mathbf{v}_t &= \beta\, \mathbf{v}_{t-1} + \nabla f(\mathbf{x}_t - \eta \beta\, \mathbf{v}_{t-1}), \\
 \mathbf{x}_{t+1} &= \mathbf{x}_t - \eta\, \mathbf{v}_t.
 \end{aligned}
-\tag{9.4.4}
 $$
+
+<p align="right">(9.4.4)</p>
 
 <a id="eq_nesterov" name="eq_nesterov"></a>
 
@@ -1582,8 +1603,9 @@ $$
 \mathbf{s}_t = \mathbf{s}_{t-1} + \mathbf{g}_t^2,
 \qquad
 \mathbf{x}_{t+1} = \mathbf{x}_t - \frac{\eta}{\sqrt{\mathbf{s}_t + \epsilon}} \odot \mathbf{g}_t,
-\tag{9.5.1}
 $$
+
+<p align="right">(9.5.1)</p>
 
 <a id="eq_adagrad" name="eq_adagrad"></a>
 
@@ -1608,8 +1630,9 @@ $$
 \mathbf{v}_t = \beta_2\, \mathbf{v}_{t-1} + (1 - \beta_2)\, \mathbf{g}_t^2,
 \qquad
 \mathbf{x}_{t+1} = \mathbf{x}_t - \frac{\eta}{\sqrt{\mathbf{v}_t + \epsilon}} \odot \mathbf{g}_t.
-\tag{9.5.2}
 $$
+
+<p align="right">(9.5.2)</p>
 
 <a id="eq_rmsprop" name="eq_rmsprop"></a>
 
@@ -1647,8 +1670,9 @@ $$
 \qquad &
 \hat{\mathbf{v}}_t &= \frac{\mathbf{v}_t}{1 - \beta_2^t}.
 \end{aligned}
-\tag{9.5.3}
 $$
+
+<p align="right">(9.5.3)</p>
 
 <a id="eq_adam-moments" name="eq_adam-moments"></a>
 
@@ -1656,8 +1680,9 @@ The parameter update divides the bias-corrected first moment by the coordinate R
 
 $$
 \mathbf{x}_{t+1} = \mathbf{x}_t - \eta\, \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon}.
-\tag{9.5.4}
 $$
+
+<p align="right">(9.5.4)</p>
 
 <a id="eq_adam-update" name="eq_adam-update"></a>
 
@@ -1869,8 +1894,9 @@ Under plain SGD ([Section 2.7](07_chapter_linear-regression.md#sec_weight_decay)
 $$
 \mathbf{x}_{t+1} = \mathbf{x}_t - \eta\,(\mathbf{g}_t + \lambda \mathbf{x}_t)
 = (1 - \eta\lambda)\,\mathbf{x}_t - \eta\,\mathbf{g}_t.
-\tag{9.5.5}
 $$
+
+<p align="right">(9.5.5)</p>
 
 <a id="eq_l2-is-decay" name="eq_l2-is-decay"></a>
 
@@ -1880,8 +1906,9 @@ $$
 \underbrace{\frac{\eta\,\lambda}{\sqrt{\hat{v}_{t,i}} + \epsilon}\; x_{t,i}}_{\textrm{coupled $\ell_2$ penalty in Adam}}
 \qquad \textrm{versus} \qquad
 \underbrace{\eta\,\lambda\; x_{t,i}\vphantom{\frac{\eta}{\sqrt{\hat{v}_{t,i}}}}}_{\textrm{decoupled weight decay}}.
-\tag{9.5.6}
 $$
+
+<p align="right">(9.5.6)</p>
 
 <a id="eq_coupled-decay" name="eq_coupled-decay"></a>
 
@@ -1892,8 +1919,9 @@ Loshchilov & Hutter (2019) introduced **AdamW**, which decouples weight decay fr
 $$
 \mathbf{x}_{t+1} = (1 - \eta\lambda)\,\mathbf{x}_t
 - \eta\, \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon},
-\tag{9.5.7}
 $$
+
+<p align="right">(9.5.7)</p>
 
 <a id="eq_adamw" name="eq_adamw"></a>
 
@@ -1970,8 +1998,9 @@ Writing $\mathbf{u}_t = \hat{\mathbf{m}}_t / (\sqrt{\hat{\mathbf{v}}_t} + \epsil
 $$
 \mathbf{x}_t = (1 - \eta\lambda)^t\, \mathbf{x}_0
 - \eta \sum_{s=0}^{t-1} (1 - \eta\lambda)^{t-1-s}\, \mathbf{u}_s.
-\tag{9.5.8}
 $$
+
+<p align="right">(9.5.8)</p>
 
 <a id="eq_adamw-unrolled" name="eq_adamw-unrolled"></a>
 
@@ -1988,8 +2017,9 @@ $$
 \mathbb{E}\big[x_{t+1}^2\big] &= (1 - \eta\lambda)^2\, \mathbb{E}\big[x_t^2\big] + \eta^2 \sigma^2 \\
 \Longrightarrow \quad \mathbb{E}\big[x_\infty^2\big] &\approx \frac{\eta\, \sigma^2}{2\lambda} \approx \frac{\eta}{2\lambda}.
 \end{aligned}
-\tag{9.5.9}
 $$
+
+<p align="right">(9.5.9)</p>
 
 <a id="eq_adamw-equilibrium" name="eq_adamw-equilibrium"></a>
 
@@ -2089,8 +2119,9 @@ Given the first-order Taylor expansion $f(\mathbf{x} + \mathbf{d}) \approx f(\ma
 
 $$
 \mathbf{d}^\star = \operatorname*{argmin}_{\|\mathbf{d}\| \leq \eta} \; \langle \mathbf{g}, \mathbf{d} \rangle.
-\tag{9.6.1}
 $$
+
+<p align="right">(9.6.1)</p>
 
 <a id="eq_muon-ball" name="eq_muon-ball"></a>
 
@@ -2113,8 +2144,9 @@ Solving [Eq. 9.6.1](#eq_muon-ball) under the spectral norm constraint $\|\Delta\
 
 $$
 \Delta \mathbf{W}^\star = \operatorname*{argmin}_{\|\Delta \mathbf{W}\|_2 \leq \eta} \; \langle \mathbf{G}, \Delta \mathbf{W} \rangle = -\eta\, \mathbf{U} \mathbf{V}^\top,
-\tag{9.6.2}
 $$
+
+<p align="right">(9.6.2)</p>
 
 <a id="eq_muon-spectral-step" name="eq_muon-spectral-step"></a>
 
@@ -2152,8 +2184,9 @@ The orthogonalized gradient $\mathbf{U}\mathbf{V}^\top$ also arises as the zero-
 
 $$
 (\mathbf{G}\mathbf{G}^\top)^{-1/4}\, \mathbf{G}\, (\mathbf{G}^\top\mathbf{G})^{-1/4} = \mathbf{U}\boldsymbol{\Sigma}^{-1/2}\mathbf{U}^\top \cdot \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top \cdot \mathbf{V}\boldsymbol{\Sigma}^{-1/2}\mathbf{V}^\top = \mathbf{U}\mathbf{V}^\top.
-\tag{9.6.3}
 $$
+
+<p align="right">(9.6.3)</p>
 
 <a id="eq_muon-shampoo" name="eq_muon-shampoo"></a>
 
@@ -2167,8 +2200,9 @@ Computing $\mathbf{U}\mathbf{V}^\top$ via an explicit SVD is prohibitively slow 
 
 $$
 p(\mathbf{X}) = a\mathbf{X} + b\,(\mathbf{X}\mathbf{X}^\top)\mathbf{X} + c\,(\mathbf{X}\mathbf{X}^\top)^2\mathbf{X} = \mathbf{U}\, p(\boldsymbol{\Sigma})\, \mathbf{V}^\top,
-\tag{9.6.4}
 $$
+
+<p align="right">(9.6.4)</p>
 
 <a id="eq_muon-odd-poly" name="eq_muon-odd-poly"></a>
 
@@ -2178,8 +2212,9 @@ Rather than the classical cubic $p(x) = \frac{3}{2}x - \frac{1}{2}x^3$ (whose sm
 
 $$
 p(x) = 3.4445\,x - 4.7750\,x^3 + 2.0315\,x^5.
-\tag{9.6.5}
 $$
+
+<p align="right">(9.6.5)</p>
 
 <a id="eq_muon-quintic" name="eq_muon-quintic"></a>
 
@@ -2231,8 +2266,9 @@ $$
 \mathbf{M}_t &= \beta\, \mathbf{M}_{t-1} + \mathbf{G}_t, \\
 \mathbf{W}_{t+1} &= (1 - \eta\lambda)\, \mathbf{W}_t - \eta \cdot 0.2 \sqrt{\max(m, n)}\; \mathrm{NS}_5(\mathbf{G}_t + \beta\, \mathbf{M}_t).
 \end{aligned}
-\tag{9.6.6}
 $$
+
+<p align="right">(9.6.6)</p>
 
 <a id="eq_muon-update" name="eq_muon-update"></a>
 
@@ -2455,7 +2491,9 @@ $$B_t = \sum_{s=0}^{t-1} \eta_s$$
 
 is the **cumulative learning-rate budget** (the area under the learning-rate curve up to step $t$). Provided that $\eta_t$ changes slowly over the local relaxation window $1/(\eta_t\lambda)$, the variance tracks the instantaneous noise ball $\eta_t\sigma^2 / (2\lambda)$, yielding the mean-squared error decomposition
 
-$$\mathbb{E}\big[x_t^2\big] \approx e^{-2\lambda B_t}\, x_0^2 + \frac{\eta_t\, \sigma^2}{2\lambda}. \tag{9.7.1}$$
+$$\mathbb{E}\big[x_t^2\big] \approx e^{-2\lambda B_t}\, x_0^2 + \frac{\eta_t\, \sigma^2}{2\lambda}.$$
+
+<p align="right">(9.7.1)</p>
 
 <a id="eq_scheduler-bias-noise" name="eq_scheduler-bias-noise"></a>
 
@@ -2472,8 +2510,9 @@ $$
 \eta_t &= \eta_0\, \gamma^t && \textrm{(exponential)}, \\
 \eta_t &= \eta_0\, (1 + t/\tau)^{-\alpha} && \textrm{(polynomial)},
 \end{aligned}
-\tag{9.7.2}
 $$
+
+<p align="right">(9.7.2)</p>
 
 <a id="eq_scheduler-classical" name="eq_scheduler-classical"></a>
 
@@ -2518,8 +2557,9 @@ On a fixed step budget $T$, two decay profiles dominate modern deep learning:
 * **Cosine decay** (Loshchilov & Hutter, 2016), which follows a half-cosine wave from peak rate $\eta_0$ at $t = 0$ to terminal rate $\eta_T$ at $t = T$:
   $$
   \eta_t = \eta_T + \frac{\eta_0 - \eta_T}{2}\left(1 + \cos\frac{\pi t}{T}\right).
-  \tag{9.7.3}
   $$
+
+  <p align="right">(9.7.3)</p>
 
 <a id="eq_scheduler-cosine" name="eq_scheduler-cosine"></a>
 
@@ -2761,13 +2801,17 @@ import random
 
 Let $\nabla f(\mathbf{x})$ denote the exact full-dataset gradient and $\hat{\mathbf{g}}_b$ denote a minibatch gradient averaged over $b$ independent examples, with per-example gradient covariance $\boldsymbol{\Sigma}$. Because $\mathbb{E}[\hat{\mathbf{g}}_b] = \nabla f$ and $\mathbb{E}[\|\hat{\mathbf{g}}_b - \nabla f\|^2] = \operatorname{tr}(\boldsymbol{\Sigma})/b$, the expected squared norm of the minibatch gradient decomposes into signal power $\|\nabla f\|^2$ plus noise power $\operatorname{tr}(\boldsymbol{\Sigma})/b$:
 
-$$\mathbb{E}\big[\|\hat{\mathbf{g}}_b\|^2\big] = \|\nabla f\|^2 + \frac{\operatorname{tr} \boldsymbol{\Sigma}}{b}. \tag{9.8.1}$$
+$$\mathbb{E}\big[\|\hat{\mathbf{g}}_b\|^2\big] = \|\nabla f\|^2 + \frac{\operatorname{tr} \boldsymbol{\Sigma}}{b}.$$
+
+<p align="right">(9.8.1)</p>
 
 <a id="eq_sqnorm-bias" name="eq_sqnorm-bias"></a>
 
 The signal power and noise power are equal at the **simple gradient-noise scale** (McCandlish et al., 2018):
 
-$$b_{\textrm{noise}} = \frac{\operatorname{tr} \boldsymbol{\Sigma}}{\|\nabla f\|^2}. \tag{9.8.2}$$
+$$b_{\textrm{noise}} = \frac{\operatorname{tr} \boldsymbol{\Sigma}}{\|\nabla f\|^2}.$$
+
+<p align="right">(9.8.2)</p>
 
 <a id="eq_noise-scale" name="eq_noise-scale"></a>
 
@@ -2871,8 +2915,9 @@ $$
 \mathbb{E}\big[f(\mathbf{x} - \eta\, \hat{\mathbf{g}}_b)\big] - f(\mathbf{x})
 \leq -\eta\, \|\nabla f\|^2
 + \frac{L}{2}\, \eta^2 \Big(\|\nabla f\|^2 + \frac{\operatorname{tr} \boldsymbol{\Sigma}}{b}\Big).
-\tag{9.8.3}
 $$
+
+<p align="right">(9.8.3)</p>
 
 <a id="eq_noisy-step" name="eq_noisy-step"></a>
 
@@ -2884,8 +2929,9 @@ $$
 f(\mathbf{x}) - \mathbb{E}\big[f(\mathbf{x} - \eta_{\textrm{opt}}\, \hat{\mathbf{g}}_b)\big]
 &\geq \frac{\|\nabla f\|^2}{2L} \cdot \frac{1}{1 + b_{\textrm{noise}} / b}.
 \end{aligned}
-\tag{9.8.4}
 $$
+
+<p align="right">(9.8.4)</p>
 
 <a id="eq_best-step" name="eq_best-step"></a>
 
@@ -2897,8 +2943,9 @@ $$
 \frac{S(b)}{S_{\min}} = 1 + \frac{b_{\textrm{noise}}}{b},
 \qquad
 \frac{E(b)}{E_{\min}} = 1 + \frac{b}{b_{\textrm{noise}}},
-\tag{9.8.5}
 $$
+
+<p align="right">(9.8.5)</p>
 
 <a id="eq_steps-examples" name="eq_steps-examples"></a>
 
@@ -2916,8 +2963,9 @@ $$
 \eta(b) &= \frac{b}{b_0}\, \eta_0 \;\; \textrm{(SGD)}, \\
 \eta(b) &= \sqrt{\frac{b}{b_0}}\, \eta_0 \;\; \textrm{(Adam / AdamW)}.
 \end{aligned}
-\tag{9.8.6}
 $$
+
+<p align="right">(9.8.6)</p>
 
 <a id="eq_lr-rules" name="eq_lr-rules"></a>
 
@@ -3264,8 +3312,9 @@ $$
 = -\eta\, \operatorname{sign}(\delta_i) \sum_{j=1}^{n} |h_j| \\
 &= -\eta\, \operatorname{sign}(\delta_i)\, n\, \overline{|h|},
 \end{aligned}
-\tag{9.9.1}
 $$
+
+<p align="right">(9.9.1)</p>
 
 <a id="eq_scaling_first_step" name="eq_scaling_first_step"></a>
 
@@ -3426,8 +3475,9 @@ As Yang et al. (2023) show, all $\mu\text{P}$ rules can be unified under a singl
 
 $$
 \|\Delta\mathbf{W}\|_2 = \Theta\!\left(\sqrt{\frac{d_{\textrm{out}}}{d_{\textrm{in}}}}\right).
-\tag{9.9.2}
 $$
+
+<p align="right">(9.9.2)</p>
 
 <a id="eq_spectral_condition" name="eq_spectral_condition"></a>
 
@@ -3494,8 +3544,9 @@ As introduced for recurrent networks in [An RNN Language Model from Scratch](13_
 
 $$
 \mathbf{g} \leftarrow \min\left(1,\; \frac{\theta}{\|\mathbf{g}\|_2}\right) \mathbf{g}.
-\tag{9.10.1}
 $$
+
+<p align="right">(9.10.1)</p>
 
 <a id="eq_practice_clip" name="eq_practice_clip"></a>
 
@@ -3581,8 +3632,9 @@ At a constant or non-zero learning rate, stochastic iterates fluctuate continuou
 
 $$
 \bar{\mathbf{x}}_t = \alpha\, \bar{\mathbf{x}}_{t-1} + (1 - \alpha)\, \mathbf{x}_t,
-\tag{9.10.2}
 $$
+
+<p align="right">(9.10.2)</p>
 
 <a id="eq_practice_ema" name="eq_practice_ema"></a>
 

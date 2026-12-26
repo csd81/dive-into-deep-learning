@@ -115,7 +115,9 @@ indexed by any collection of inputs
 $x_1,\dots,x_n$ 
 has a joint multivariate Gaussian distribution. The mean vector $\mu$ of this distribution is given by a _mean function_, which is typically taken to be a constant or zero. The covariance matrix of this distribution is given by the _kernel_ evaluated at all pairs of the inputs $x$. 
 
-$$\begin{bmatrix}f(x) \\f(x_1) \\ \vdots \\ f(x_n) \end{bmatrix}\sim \mathcal{N}\left(\mu, \begin{bmatrix}k(x,x) & k(x, x_1) & \dots & k(x,x_n) \\ k(x_1,x) & k(x_1,x_1) & \dots & k(x_1,x_n) \\ \vdots & \vdots & \ddots & \vdots \\ k(x_n, x) & k(x_n, x_1) & \dots & k(x_n,x_n) \end{bmatrix}\right) \tag{1}$$
+$$\begin{bmatrix}f(x) \\f(x_1) \\ \vdots \\ f(x_n) \end{bmatrix}\sim \mathcal{N}\left(\mu, \begin{bmatrix}k(x,x) & k(x, x_1) & \dots & k(x,x_n) \\ k(x_1,x) & k(x_1,x_1) & \dots & k(x_1,x_n) \\ \vdots & \vdots & \ddots & \vdots \\ k(x_n, x) & k(x_n, x_1) & \dots & k(x_n,x_n) \end{bmatrix}\right)$$
+
+<p align="right">(1)</p>
 
 <a id="eq_gp_prior" name="eq_gp_prior"></a>
 
@@ -250,7 +252,9 @@ A Gaussian process is defined as _a collection of random variables, any finite n
 
 This definition may seem abstract and inaccessible, but Gaussian processes are in fact very simple objects. Any function
 
-$$f(x) = w^{\top} \phi(x) = \langle w, \phi(x) \rangle, \tag{2}$$
+$$f(x) = w^{\top} \phi(x) = \langle w, \phi(x) \rangle,$$
+
+<p align="right">(2)</p>
 
 <a id="eq_gp-function" name="eq_gp-function"></a>
 
@@ -449,7 +453,9 @@ An _observation_ model relates the function we want to learn, $f(x)$, to our obs
 
 In regression, we often assume the outputs are given by a latent noise-free function $f(x)$ plus i.i.d. Gaussian noise $\epsilon(x)$: 
 
-$$y(x) = f(x) + \epsilon(x), \tag{3}$$
+$$y(x) = f(x) + \epsilon(x),$$
+
+<p align="right">(3)</p>
 
 <a id="eq_gp-regression" name="eq_gp-regression"></a>
 

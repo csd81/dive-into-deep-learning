@@ -1176,8 +1176,9 @@ of $d$ weights each. With a final normalization, the model has
 
 $$
 P = Vd + L_f\,(A_f + 3df + 2d) + L_l\,(A_l + 3df + 2d) + d
-\tag{18.1.1}
 $$
+
+<p align="right">(18.1.1)</p>
 
 <a id="eq_lm_hf_params" name="eq_lm_hf_params"></a>
 
@@ -1484,8 +1485,9 @@ M(n, B) = bP &+ B \Big[ \sum_{\textrm{full}} 2 H_\textrm{kv} d_h\, b\, n
 + L_l\,(H_v d_k d_v\, s + C k_c\, b) \Big] \\
 &+ \textrm{Act}(n, B) + B\, n_\textrm{out} V b
 \end{aligned}
-\tag{18.1.2}
 $$
+
+<p align="right">(18.1.2)</p>
 
 <a id="eq_lm_hf_memory" name="eq_lm_hf_memory"></a>
 
@@ -2146,8 +2148,9 @@ of our models reads
 
 $$
 R(n) = b\,(P - P_g) + \textrm{KV}_\textrm{read}(n) + 2S
-\tag{18.1.3}
 $$
+
+<p align="right">(18.1.3)</p>
 
 <a id="eq_lm_hf_decode_bytes" name="eq_lm_hf_decode_bytes"></a>
 
@@ -3179,8 +3182,9 @@ $$
 (\mathbf{R}_s \mathbf{P}\mathbf{q})^\top (\mathbf{R}_t \mathbf{P}\mathbf{k})
 = (\mathbf{R}'_s \mathbf{q})^\top \mathbf{P}^\top \mathbf{P}\, \mathbf{R}'_t \mathbf{k}
 = (\mathbf{R}'_s \mathbf{q})^\top (\mathbf{R}'_t \mathbf{k}).
-\tag{18.2.1}
 $$
+
+<p align="right">(18.2.1)</p>
 
 <a id="eq_lm_rope_layout" name="eq_lm_rope_layout"></a>
 
@@ -3492,8 +3496,9 @@ e^b_\textrm{HF} = \textrm{mean}\,\bigl|\mathbf{L}^b_\textrm{HF} - \mathbf{L}^{64
 e^b_\textrm{ours} = \textrm{mean}\,\bigl|\mathbf{L}^b_\textrm{ours} - \mathbf{L}^{64}\bigr|,
 \qquad
 \textrm{accept if } e^b_\textrm{ours} \le 1.5\, e^b_\textrm{HF}.
-\tag{18.2.2}
 $$
+
+<p align="right">(18.2.2)</p>
 
 <a id="eq_lm_port_rule" name="eq_lm_port_rule"></a>
 
@@ -5179,8 +5184,9 @@ position after the prompt, we define
 
 $$
 p(y \mid x) = \frac{\exp(z_{t_y})}{\sum_{y'} \exp(z_{t_{y'}})},
-\tag{18.3.1}
 $$
+
+<p align="right">(18.3.1)</p>
 
 <a id="eq_lm_label_reader" name="eq_lm_label_reader"></a>
 
@@ -6671,8 +6677,9 @@ equation leaves
 
 $$
 \log p_\textrm{cal}(y \mid x) = \log p(y \mid x) - \log p(y \mid x_0) + \textrm{const},
-\tag{18.3.2}
 $$
+
+<p align="right">(18.3.2)</p>
 
 <a id="eq_lm_ctx_calibration" name="eq_lm_ctx_calibration"></a>
 
@@ -7603,8 +7610,9 @@ chain rule gives
 
 $$
 \ell(c \mid x) = \log P(c \mid x) = \sum_{t=1}^{m} \log p(c_t \mid x, c_{<t}),
-\tag{18.4.1}
 $$
+
+<p align="right">(18.4.1)</p>
 
 <a id="eq_lm_loglik" name="eq_lm_loglik"></a>
 
@@ -7868,8 +7876,9 @@ condition holds and the second fails:
 
 $$
 1 < \frac{|m_b|}{|m_a|} < \frac{l_a}{l_b}.
-\tag{18.4.2}
 $$
+
+<p align="right">(18.4.2)</p>
 
 <a id="eq_lm_norm_flip" name="eq_lm_norm_flip"></a>
 
@@ -8068,8 +8077,9 @@ bytes that a tokenizer splits into $T$ tokens,
 $$
 \textrm{bpb} = \frac{1}{B} \sum_{t=1}^{T} -\log_2 P(x_t \mid x_{<t})
 = \frac{T}{B} \log_2 \textrm{PPL},
-\tag{18.4.3}
 $$
+
+<p align="right">(18.4.3)</p>
 
 <a id="eq_lm_bpb" name="eq_lm_bpb"></a>
 
@@ -8732,8 +8742,9 @@ of choices that contain a correct sample:
 
 $$
 \hat U(n, c, k) = 1 - \binom{n-c}{k} \Big/ \binom{n}{k}.
-\tag{18.4.4}
 $$
+
+<p align="right">(18.4.4)</p>
 
 <a id="eq_lm_passk" name="eq_lm_passk"></a>
 
@@ -8769,8 +8780,9 @@ is binomial, so the variance is a finite sum,
 $$
 \textrm{Var}[\hat U] = \sum_{c=0}^{n} \binom{n}{c} p^c (1-p)^{n-c}\,
 \hat U(n, c, k)^2 - \bigl(1 - (1-p)^k\bigr)^2,
-\tag{18.4.5}
 $$
+
+<p align="right">(18.4.5)</p>
 
 <a id="eq_lm_passk_var" name="eq_lm_passk_var"></a>
 
@@ -10451,8 +10463,9 @@ scores has variance
 
 $$
 \textrm{Var}(\bar a - \bar b) = \frac{v_a + v_b - 2c}{n}.
-\tag{18.5.1}
 $$
+
+<p align="right">(18.5.1)</p>
 
 <a id="eq_lm_paired_var" name="eq_lm_paired_var"></a>
 
@@ -10652,8 +10665,9 @@ two differences in the same cluster. Then
 
 $$
 \textrm{Var}(\bar d) = \frac{s_d^2}{Gm}\bigl(1 + (m - 1)\rho_d\bigr),
-\tag{18.5.2}
 $$
+
+<p align="right">(18.5.2)</p>
 
 <a id="eq_lm_cluster_se" name="eq_lm_cluster_se"></a>
 
@@ -10768,8 +10782,9 @@ $n$ items detect with probability 0.8 is the *minimum detectable effect*
 
 $$
 \textrm{MDE}(n) = (z_{0.975} + z_{0.8})\, s_d \sqrt{\frac{\textrm{DEFF}}{n}} \approx 2.80\, s_d \sqrt{\frac{\textrm{DEFF}}{n}}.
-\tag{18.5.3}
 $$
+
+<p align="right">(18.5.3)</p>
 
 <a id="eq_lm_eval_mde" name="eq_lm_eval_mde"></a>
 
@@ -11579,8 +11594,9 @@ $g$, and $v_{gj}$ whether it solves variant $j$ of $m$. We measure the
 
 $$
 \frac{1}{G}\sum_{g=1}^{G}\Bigl(o_g - \frac{1}{m}\sum_{j=1}^{m} v_{gj}\Bigr),
-\tag{18.5.4}
 $$
+
+<p align="right">(18.5.4)</p>
 
 <a id="eq_lm_eval_contam_gap" name="eq_lm_eval_contam_gap"></a>
 
@@ -11873,8 +11889,9 @@ $$
 l_1 = \beta + \Delta, \qquad l_2 = \beta - \Delta,
 \qquad\textrm{and therefore}\qquad
 \Delta = \frac{l_1 - l_2}{2}, \qquad \beta = \frac{l_1 + l_2}{2}.
-\tag{18.5.5}
 $$
+
+<p align="right">(18.5.5)</p>
 
 <a id="eq_lm_judge_bias" name="eq_lm_judge_bias"></a>
 
@@ -13329,8 +13346,9 @@ $\mathbf{e}_x$ of the input token $x$ plus 56 additions:
 
 $$
 \mathbf{h}^{(L-1)} = \mathbf{e}_x + \sum_{\ell=0}^{L-1} \left(\mathbf{a}^{(\ell)} + \mathbf{m}^{(\ell)}\right).
-\tag{18.6.1}
 $$
+
+<p align="right">(18.6.1)</p>
 
 <a id="eq_lm_stream_sum" name="eq_lm_stream_sum"></a>
 
@@ -13516,8 +13534,9 @@ $\boldsymbol{\gamma}$. The logit of token $t$ is therefore
 
 $$
 z_t = \frac{\mathbf{e}_t^\top (\boldsymbol{\gamma} \odot \mathbf{h}^{(L-1)})}{\rho(\mathbf{h}^{(L-1)})} = \sum_{\mathbf{p}} c_t(\mathbf{p}), \qquad c_t(\mathbf{p}) = \frac{\mathbf{e}_t^\top (\boldsymbol{\gamma} \odot \mathbf{p})}{\rho(\mathbf{h}^{(L-1)})},
-\tag{18.6.2}
 $$
+
+<p align="right">(18.6.2)</p>
 
 <a id="eq_lm_dla" name="eq_lm_dla"></a>
 
@@ -13542,8 +13561,9 @@ earlier block:
 
 $$
 \mathbf{z}^{(\ell)} = \frac{\mathbf{E}\, (\boldsymbol{\gamma} \odot \mathbf{h}^{(\ell)})}{\rho(\mathbf{h}^{(\ell)})}.
-\tag{18.6.3}
 $$
+
+<p align="right">(18.6.3)</p>
 
 <a id="eq_lm_lens" name="eq_lm_lens"></a>
 
@@ -14133,8 +14153,9 @@ the two runs:
 $$
 \mathrm{PE}(s) = \mathrm{LD}(\textrm{clean}) - \mathrm{LD}(\textrm{clean},\ \mathbf{v}_s \leftarrow \mathbf{v}_s^{\mathrm{x}}), \qquad
 \mathrm{NE}(s) = \frac{\mathrm{PE}(s)}{\mathrm{LD}(\textrm{clean}) - \mathrm{LD}(\textrm{corrupted})}.
-\tag{18.6.4}
 $$
+
+<p align="right">(18.6.4)</p>
 
 <a id="eq_lm_patch" name="eq_lm_patch"></a>
 
@@ -14459,8 +14480,9 @@ gives
 
 $$
 \mathrm{PE}(s) \approx -(\mathbf{v}^{\mathrm{x}} - \mathbf{v}^{\mathrm{c}})^\top \nabla g(\mathbf{v}^{\mathrm{c}}).
-\tag{18.6.5}
 $$
+
+<p align="right">(18.6.5)</p>
 
 <a id="eq_lm_atp" name="eq_lm_atp"></a>
 
@@ -14716,8 +14738,9 @@ size. With the bias left out,
 
 $$
 \min_{\mathbf{W},\, \mathbf{z} \geq 0}\ \tfrac{1}{2} \|\mathbf{x} - \mathbf{W} \mathbf{z}\|^2 + \lambda \|\mathbf{z}\|_1,
-\tag{18.6.6}
 $$
+
+<p align="right">(18.6.6)</p>
 
 <a id="eq_lm_sae" name="eq_lm_sae"></a>
 
@@ -14736,8 +14759,9 @@ separates into one problem per feature, with the solution
 
 $$
 z_j = \max(y_j - \lambda,\, 0).
-\tag{18.6.7}
 $$
+
+<p align="right">(18.6.7)</p>
 
 <a id="eq_lm_sae_shrink" name="eq_lm_sae_shrink"></a>
 
@@ -15476,8 +15500,9 @@ At block 14 we replace the stream at every position $i \geq 1$ by
 
 $$
 \mathbf{h}_i^{(14)} + \alpha\, \bar{n}\, \mathbf{u},
-\tag{18.6.8}
 $$
+
+<p align="right">(18.6.8)</p>
 
 <a id="eq_lm_steer" name="eq_lm_steer"></a>
 
@@ -16825,8 +16850,9 @@ $$
 \frac{(n_\textrm{in} - n_\textrm{cache})\, r_\textrm{in}
 + n_\textrm{cache}\, r_\textrm{cache}
 + n_\textrm{out}\, r_\textrm{out}}{10^6}
-\tag{18.7.1}
 $$
+
+<p align="right">(18.7.1)</p>
 
 <a id="eq_lm_api_cost" name="eq_lm_api_cost"></a>
 
@@ -16934,8 +16960,9 @@ therefore
 
 $$
 \mathbb{E}[S] = \sum_{a=0}^{K-1} p^{a+1}\, \frac{d_a}{2}.
-\tag{18.7.2}
 $$
+
+<p align="right">(18.7.2)</p>
 
 <a id="eq_lm_backoff_wait" name="eq_lm_backoff_wait"></a>
 
@@ -17174,8 +17201,9 @@ leaves the latency no choice: $W = c/X_{\max}$. Together,
 $$
 X(c) = \min\left(\frac{c}{W_0},\, X_{\max}\right), \qquad
 W(c) = \max\left(W_0,\, \frac{c}{X_{\max}}\right).
-\tag{18.7.3}
 $$
+
+<p align="right">(18.7.3)</p>
 
 <a id="eq_lm_littles_law" name="eq_lm_littles_law"></a>
 

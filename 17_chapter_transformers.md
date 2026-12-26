@@ -147,8 +147,9 @@ $$
 \mathbf{H} &= \mathbf{X} + \textrm{Attn}\!\bigl(\textrm{Norm}(\mathbf{X})\bigr), \\
 \mathbf{Y} &= \mathbf{H} + \textrm{FFN}\!\bigl(\textrm{Norm}(\mathbf{H})\bigr).
 \end{aligned}
-\tag{11.1.1}
 $$
+
+<p align="right">(11.1.1)</p>
 
 <a id="eq_preln-block" name="eq_preln-block"></a>
 
@@ -167,8 +168,9 @@ $$
 \mathbf{H} &= \textrm{Norm}\!\bigl(\mathbf{X} + \textrm{Attn}(\mathbf{X})\bigr), \\
 \mathbf{Y} &= \textrm{Norm}\!\bigl(\mathbf{H} + \textrm{FFN}(\mathbf{H})\bigr).
 \end{aligned}
-\tag{11.1.2}
 $$
+
+<p align="right">(11.1.2)</p>
 
 <a id="eq_postln-block" name="eq_postln-block"></a>
 
@@ -247,8 +249,9 @@ Let $\rho = n\|\boldsymbol{\mu}\|^2 / \sum_i \|\boldsymbol{\delta}_i\|^2$ be the
 
 $$
 s_k \approx \Bigl(1 + \frac{(1 + g^4)^k}{n - 1}\Bigr)^{-1/2}.
-\tag{11.1.3}
 $$
+
+<p align="right">(11.1.3)</p>
 
 <a id="eq_collapse-rate" name="eq_collapse-rate"></a>
 
@@ -318,8 +321,9 @@ $$
 \textrm{RMSNorm}(\mathbf{x}) &= \frac{\mathbf{x}}{\textrm{RMS}(\mathbf{x})} \odot \boldsymbol{\gamma}, \\
 \textrm{RMS}(\mathbf{x}) &= \sqrt{\frac{1}{d}\sum_{j=1}^{d} x_j^2 + \epsilon},
 \end{aligned}
-\tag{11.1.4}
 $$
+
+<p align="right">(11.1.4)</p>
 
 <a id="eq_rmsnorm" name="eq_rmsnorm"></a>
 
@@ -378,8 +382,9 @@ $$
 \textrm{FFN}_{\textrm{GELU}}(\mathbf{x}) &= \textrm{GELU}(\mathbf{x}\mathbf{W}_1 + \mathbf{b}_1)\mathbf{W}_2 + \mathbf{b}_2, \\
 \mathbf{W}_1 &\in \mathbb{R}^{d \times 4d}, \qquad \mathbf{W}_2 \in \mathbb{R}^{4d \times d},
 \end{aligned}
-\tag{11.1.5}
 $$
+
+<p align="right">(11.1.5)</p>
 
 <a id="eq_ffn" name="eq_ffn"></a>
 
@@ -389,8 +394,9 @@ Following Dauphin et al. (2017) and Shazeer (2020), modern Transformers replace 
 
 $$
 \textrm{FFN}_{\textrm{SwiGLU}}(\mathbf{x}) = \bigl(\textrm{SiLU}(\mathbf{x}\mathbf{W}_g) \odot (\mathbf{x}\mathbf{W}_1)\bigr)\mathbf{W}_2.
-\tag{11.1.6}
 $$
+
+<p align="right">(11.1.6)</p>
 
 <a id="eq_swiglu" name="eq_swiglu"></a>
 
@@ -668,8 +674,9 @@ Given an input window $\mathbf{x} = (x_1, \dots, x_T)$ and shifted target window
 
 $$
 \mathcal{L}(\boldsymbol{\theta}) = -\frac{1}{T}\sum_{t=1}^{T} \log \textrm{softmax}(\mathbf{z}_t)_{x_{t+1}}.
-\tag{11.2.1}
 $$
+
+<p align="right">(11.2.1)</p>
 
 <a id="eq_gpt-loss" name="eq_gpt-loss"></a>
 
@@ -1297,8 +1304,9 @@ For a model with $L$ blocks, batch size $B$, sequence length $n$, and $H_{\textr
 
 $$
 M_{\textrm{KV}}(n, B) \;=\; 2 \, b \, B \, L \, n \, H_{\textrm{kv}} \, d_h \;\;\textrm{bytes}.
-\tag{11.3.1}
 $$
+
+<p align="right">(11.3.1)</p>
 
 <a id="eq_kv-cache-bytes" name="eq_kv-cache-bytes"></a>
 
@@ -1366,8 +1374,9 @@ Because a single-stream decode step ($B = 1$) spends its time streaming the mode
 
 $$
 \textrm{Throughput}(B, n) \;\le\; \frac{B \, \mathcal{B}_{\textrm{HBM}}}{M_{\textrm{weights}} + B \, M_{\textrm{KV}}(n, 1)}.
-\tag{11.3.2}
 $$
+
+<p align="right">(11.3.2)</p>
 
 <a id="eq_kv-cache-batch-throughput" name="eq_kv-cache-batch-throughput"></a>
 
@@ -1716,8 +1725,9 @@ Why can a bidirectional stack not be trained with the next-token prediction obje
 
 $$
 \mathcal{L}_{\textrm{MLM}}(\boldsymbol{\theta}) \;=\; -\frac{1}{|M|} \sum_{i \in M} \log P_{\boldsymbol{\theta}}(x_i \mid \tilde{\mathbf{x}}).
-\tag{11.4.1}
 $$
+
+<p align="right">(11.4.1)</p>
 
 <a id="eq_mlm" name="eq_mlm"></a>
 
@@ -2484,8 +2494,9 @@ Adding the forward and backward passes gives the fundamental training compute ap
 
 $$
 C \;\approx\; 6 N D.
-\tag{11.6.1}
 $$
+
+<p align="right">(11.6.1)</p>
 
 <a id="eq_six_nd" name="eq_six_nd"></a>
 
@@ -2603,8 +2614,9 @@ Hoffmann (2022) (and the refit of Besiroglu et al. (2024)) model the validation 
 
 $$
 \mathcal{L}(N, D) \;=\; L_\infty \;+\; \frac{A}{N^\alpha} \;+\; \frac{B}{D^\beta}.
-\tag{11.6.2}
 $$
+
+<p align="right">(11.6.2)</p>
 
 <a id="eq_chinchilla_law" name="eq_chinchilla_law"></a>
 
@@ -2614,8 +2626,9 @@ Minimizing [Eq. 11.6.2](#eq_chinchilla_law) with respect to $N$ and $D$ subject 
 
 $$
 N^*(C) \;=\; G \left(\frac{C}{6}\right)^a, \qquad D^*(C) \;=\; G^{-1} \left(\frac{C}{6}\right)^b,
-\tag{11.6.3}
 $$
+
+<p align="right">(11.6.3)</p>
 
 <a id="eq_chinchilla_optimum" name="eq_chinchilla_optimum"></a>
 
@@ -2626,8 +2639,9 @@ $$
 a &\;=\; \frac{\beta}{\alpha + \beta}, \qquad b \;=\; \frac{\alpha}{\alpha + \beta}, \\
 G &\;=\; \left(\frac{\alpha A}{\beta B}\right)^{\frac{1}{\alpha + \beta}}.
 \end{aligned}
-\tag{11.6.4}
 $$
+
+<p align="right">(11.6.4)</p>
 
 <a id="eq_chinchilla_allocation" name="eq_chinchilla_allocation"></a>
 
@@ -2772,8 +2786,9 @@ For each token $\mathbf{x} \in \mathbb{R}^d$, the router computes probabilities 
 
 $$
 \textrm{MoE}(\mathbf{x}) \;=\; \sum_{e \in T(\mathbf{x})} g_e(\mathbf{x}) \, \textrm{FFN}_e(\mathbf{x}).
-\tag{11.7.1}
 $$
+
+<p align="right">(11.7.1)</p>
 
 <a id="eq_moe-layer" name="eq_moe-layer"></a>
 
@@ -2893,8 +2908,9 @@ Even at initialization, random router weights send more tokens to some experts t
 
    $$
    \mathcal{L}_{\textrm{aux}} \;=\; E \sum_{e=1}^{E} f_e \, \bar{p}_e,
-   \tag{11.7.2}
    $$
+
+   <p align="right">(11.7.2)</p>
 
 <a id="eq_moe-aux" name="eq_moe-aux"></a>
 
@@ -2904,8 +2920,9 @@ Even at initialization, random router weights send more tokens to some experts t
 
    $$
    b_e \;\leftarrow\; b_e \;+\; \eta_b \, \textrm{sign}\!\left(\frac{1}{E} - f_e\right).
-   \tag{11.7.3}
    $$
+
+   <p align="right">(11.7.3)</p>
 
 <a id="eq_moe-bias" name="eq_moe-bias"></a>
 

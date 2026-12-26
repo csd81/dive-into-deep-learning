@@ -281,8 +281,9 @@ $$
 &\;=\; \frac{2}{b}\left(\frac{1}{F} + \frac{1}{B} + \frac{1}{D}\right)^{-1} \\
 &\;\approx\; \frac{2B}{b} \quad \textrm{for } B \ll D, F.
 \end{aligned}
-\tag{13.1.1}
 $$
+
+<p align="right">(13.1.1)</p>
 
 <a id="eq_matmul_intensity" name="eq_matmul_intensity"></a>
 
@@ -308,8 +309,9 @@ compute roof $P$ and no faster than memory supplies data at rate $I\beta$:
 
 $$
 \textrm{performance} \;\leq\; \min(P,\; I \beta).
-\tag{13.1.2}
 $$
+
+<p align="right">(13.1.2)</p>
 
 <a id="eq_roofline" name="eq_roofline"></a>
 
@@ -587,8 +589,9 @@ dispatched operation:
 $$
 t \;\gtrsim\; \max\left(h,\; \frac{\textrm{FLOPs}}{P},\;
 \frac{\textrm{bytes}}{\beta}\right).
-\tag{13.1.3}
 $$
+
+<p align="right">(13.1.3)</p>
 
 <a id="eq_perf-time" name="eq_perf-time"></a>
 
@@ -1174,8 +1177,9 @@ $$
 \textrm{tokens/s} \;\lesssim\;
 \frac{\beta}{\textrm{bytes per token}} \;=\;
 \frac{\beta}{2N + \textrm{KV bytes}}.
-\tag{13.2.1}
 $$
+
+<p align="right">(13.2.1)</p>
 
 <a id="eq_hw_decode_bound" name="eq_hw_decode_bound"></a>
 
@@ -1576,8 +1580,9 @@ $t_\textrm{eager} - t_\textrm{compiled}$ per step, it breaks even after
 
 $$
 n^* = \frac{t_\textrm{compile}}{t_\textrm{eager} - t_\textrm{compiled}}
-\tag{13.3.1}
 $$
+
+<p align="right">(13.3.1)</p>
 
 <a id="eq_compile_break_even" name="eq_compile_break_even"></a>
 
@@ -1967,8 +1972,9 @@ budget for $n$ tokens:
 
 $$
 M(n) \approx 16N + n \, (L a + a_\textrm{out}) \;\leq\; M_\textrm{GPU}.
-\tag{13.4.1}
 $$
+
+<p align="right">(13.4.1)</p>
 
 <a id="eq_mp-budget" name="eq_mp-budget"></a>
 
@@ -2705,8 +2711,9 @@ Each device sends $(k-1)S/k$ bytes per phase, or in total
 
 $$
 \frac{2(k-1)}{k}\, S \quad\textrm{bytes per device.}
-\tag{13.5.1}
 $$
+
+<p align="right">(13.5.1)</p>
 
 <a id="eq_ring_traffic" name="eq_ring_traffic"></a>
 
@@ -2783,8 +2790,9 @@ batch $B$ and $c$ allreduce calls takes
 $$
 t_{\textrm{step}}(k) \approx t_{\textrm{compute}}(B/k) + c\,\alpha +
 \frac{2(k-1)}{k}\,S\,\beta_{\textrm{link}},
-\tag{13.5.2}
 $$
+
+<p align="right">(13.5.2)</p>
 
 <a id="eq_dp_cost" name="eq_dp_cost"></a>
 
@@ -2878,8 +2886,9 @@ $$
 t_{\textrm{step}}(k) \approx \max\bigl(k\,h_{\textrm{step}},\;
 t_{\textrm{dev}}(B/k)\bigr) + c\,\alpha +
 \frac{2(k-1)}{k}\,S\,\beta_{\textrm{link}}.
-\tag{13.5.3}
 $$
+
+<p align="right">(13.5.3)</p>
 
 <a id="eq_dp_one-launcher" name="eq_dp_one-launcher"></a>
 
@@ -3759,8 +3768,9 @@ checkpointing ([Activation Checkpointing](#subsec_mp-checkpointing)).
 
   $$
   t_\textrm{comm} = \frac{3(k-1)}{k}\,S\,\beta_\textrm{link}.
-  \tag{13.7.1}
   $$
+
+  <p align="right">(13.7.1)</p>
 
 <a id="eq_fsdp_comm" name="eq_fsdp_comm"></a>
 
@@ -4359,7 +4369,9 @@ $$
 
 On our PCIe machine without peer-to-peer access, GPU transfers stage through host memory at a bus bandwidth of roughly $2.4\text{ GB/s}$ ([Section 13.6](#sec_multi_gpu_concise)), or $\beta_{\textrm{link}} \approx 0.42\text{ ns/byte}$. Under weak scaling (fixed per-GPU batch size), per-bucket latency $c\,\alpha$ is under a millisecond and negligible next to tens of milliseconds of step time, simplifying the step time without overlap to:
 
-$$t_{\textrm{step}}(k) \approx t_{\textrm{step}}(1) + t_{\textrm{allreduce}}(k), \tag{13.8.1}$$
+$$t_{\textrm{step}}(k) \approx t_{\textrm{step}}(1) + t_{\textrm{allreduce}}(k),$$
+
+<p align="right">(13.8.1)</p>
 
 <a id="eq_ft-dp" name="eq_ft-dp"></a>
 

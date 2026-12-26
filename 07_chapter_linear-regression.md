@@ -125,7 +125,9 @@ Suppose our dataset contains $n$ examples. We index them by $i \in \{1, \ldots, 
 
 Every supervised learning method starts with a *model class*: a parameterized family of functions mapping features to predictions. The linear assumption posits that the target can be approximated by a weighted sum of the features plus an offset:
 
-$$\textrm{price} = w_{\textrm{area}} \cdot \textrm{area} + w_{\textrm{age}} \cdot \textrm{age} + b. \tag{2.1.1}$$
+$$\textrm{price} = w_{\textrm{area}} \cdot \textrm{area} + w_{\textrm{age}} \cdot \textrm{age} + b.$$
+
+<p align="right">(2.1.1)</p>
 
 <a id="eq_price-area" name="eq_price-area"></a>
 
@@ -133,13 +135,17 @@ Here $w_{\textrm{area}}$ and $w_{\textrm{age}}$ are the *weights*, and $b$ is th
 
 With $d$ features, the model's prediction $\hat{y}$ (where the hat distinguishes an estimate from the observed label $y$) takes the form
 
-$$\hat{y} = w_1 x_1 + \cdots + w_d x_d + b = \mathbf{w}^\top \mathbf{x} + b, \tag{2.1.2}$$
+$$\hat{y} = w_1 x_1 + \cdots + w_d x_d + b = \mathbf{w}^\top \mathbf{x} + b,$$
+
+<p align="right">(2.1.2)</p>
 
 <a id="eq_linreg-y" name="eq_linreg-y"></a>
 
 where $\mathbf{w} = (w_1, \ldots, w_d)^\top \in \mathbb{R}^d$ collects the weights into a single column vector. Whenever we evaluate the model across all $n$ examples at once, we stack the feature vectors $\mathbf{x}^{(i)}$ as the rows of the *design matrix* $\mathbf{X} \in \mathbb{R}^{n \times d}$ and the predictions $\hat{y}^{(i)}$ into the column vector $\hat{\mathbf{y}} \in \mathbb{R}^n$:
 
-$$\hat{\mathbf{y}} = \mathbf{X} \mathbf{w} + b, \tag{2.1.3}$$
+$$\hat{\mathbf{y}} = \mathbf{X} \mathbf{w} + b,$$
+
+<p align="right">(2.1.3)</p>
 
 <a id="eq_linreg-y-vec" name="eq_linreg-y-vec"></a>
 
@@ -153,7 +159,9 @@ where the scalar bias $b$ is added to every component of $\mathbf{X}\mathbf{w}$ 
 
 Before we can search for the best parameters, we need a quantitative measure of how badly any candidate $(\mathbf{w}, b)$ misses the observed labels. A *loss function* assigns a nonnegative penalty to the gap between prediction $\hat{y}$ and truth $y$, vanishing when the two agree. For regression, the standard choice is the *squared error*:
 
-$$l^{(i)}(\mathbf{w}, b) = \frac{1}{2} \left(\hat{y}^{(i)} - y^{(i)}\right)^2. \tag{2.1.4}$$
+$$l^{(i)}(\mathbf{w}, b) = \frac{1}{2} \left(\hat{y}^{(i)} - y^{(i)}\right)^2.$$
+
+<p align="right">(2.1.4)</p>
 
 <a id="eq_mse" name="eq_mse"></a>
 
@@ -218,8 +226,9 @@ $$
 &= \|(\mathbf{y} - \mathbf{X}\hat{\mathbf{w}}) + \mathbf{X}(\hat{\mathbf{w}} - \mathbf{w})\|_2^2 \\
 &= \|\mathbf{y} - \mathbf{X}\hat{\mathbf{w}}\|_2^2 + \|\mathbf{X}(\hat{\mathbf{w}} - \mathbf{w})\|_2^2 + 2(\mathbf{y} - \mathbf{X}\hat{\mathbf{w}})^\top\mathbf{X}(\hat{\mathbf{w}} - \mathbf{w}).
 \end{aligned}
-\tag{2.1.5}
 $$
+
+<p align="right">(2.1.5)</p>
 
 <a id="eq_linreg-pythagoras" name="eq_linreg-pythagoras"></a>
 
@@ -277,8 +286,9 @@ $$
 \mathbf{w} &\leftarrow \mathbf{w} - \frac{\eta}{|\mathcal{B}|} \sum_{i \in \mathcal{B}_t} \mathbf{x}^{(i)} \left(\mathbf{w}^\top \mathbf{x}^{(i)} + b - y^{(i)}\right),\\
 b &\leftarrow b - \frac{\eta}{|\mathcal{B}|} \sum_{i \in \mathcal{B}_t} \left(\mathbf{w}^\top \mathbf{x}^{(i)} + b - y^{(i)}\right).
 \end{aligned}
-\tag{2.1.6}
 $$
+
+<p align="right">(2.1.6)</p>
 
 <a id="eq_linreg_batch_update" name="eq_linreg_batch_update"></a>
 
@@ -789,7 +799,9 @@ def squared_loss(y_hat, y):
 
 Before letting automatic differentiation take over, let us check on a single minibatch of 32 examples that automatic differentiation produces the same gradients as our hand-derived formulas from [Minibatch Stochastic Gradient Descent](#subsec_linear-regression-minibatch-sgd):
 
-$$\frac{\partial L}{\partial \mathbf{w}} = \frac{1}{|\mathcal{B}|} \mathbf{X}^\top (\hat{\mathbf{y}} - \mathbf{y}), \qquad \frac{\partial L}{\partial b} = \frac{1}{|\mathcal{B}|} \sum_{i \in \mathcal{B}} (\hat{y}^{(i)} - y^{(i)}). \tag{2.3.1}$$
+$$\frac{\partial L}{\partial \mathbf{w}} = \frac{1}{|\mathcal{B}|} \mathbf{X}^\top (\hat{\mathbf{y}} - \mathbf{y}), \qquad \frac{\partial L}{\partial b} = \frac{1}{|\mathcal{B}|} \sum_{i \in \mathcal{B}} (\hat{y}^{(i)} - y^{(i)}).$$
+
+<p align="right">(2.3.1)</p>
 
 <a id="eq_linreg_grad_by_hand" name="eq_linreg_grad_by_hand"></a>
 
@@ -910,7 +922,9 @@ $r = \mathbf{x}^\top(\mathbf{w} - \mathbf{w}^*) + (b - b^*) - \epsilon$. Because
 the two features are independent standard normal variables and the noise is
 independent of both, every cross term has expectation zero, and
 
-$$\mathbb{E}\left[L(\mathbf{w}, b)\right] = \tfrac{1}{2}\|\mathbf{w} - \mathbf{w}^*\|_2^2 + \tfrac{1}{2}(b - b^*)^2 + \tfrac{1}{2}\sigma^2. \tag{2.3.2}$$
+$$\mathbb{E}\left[L(\mathbf{w}, b)\right] = \tfrac{1}{2}\|\mathbf{w} - \mathbf{w}^*\|_2^2 + \tfrac{1}{2}(b - b^*)^2 + \tfrac{1}{2}\sigma^2.$$
+
+<p align="right">(2.3.2)</p>
 
 <a id="eq_linreg-scratch-expected-loss" name="eq_linreg-scratch-expected-loss"></a>
 
@@ -1909,13 +1923,17 @@ In supervised learning, we assume that both our training examples and the future
 
 Given a finite training dataset $\mathcal{D} = \{(\mathbf{x}^{(1)}, y^{(1)}), \ldots, (\mathbf{x}^{(n)}, y^{(n)})\}$ of $n$ examples drawn i.i.d. from $P$, the *training error* (or *empirical risk*) of a predictor $f$ under loss $l$ is the sample average over $\mathcal{D}$:
 
-$$R_{\textrm{emp}}[f] = \frac{1}{n} \sum_{i=1}^n l\left(\mathbf{x}^{(i)}, y^{(i)}, f(\mathbf{x}^{(i)})\right). \tag{2.6.1}$$
+$$R_{\textrm{emp}}[f] = \frac{1}{n} \sum_{i=1}^n l\left(\mathbf{x}^{(i)}, y^{(i)}, f(\mathbf{x}^{(i)})\right).$$
+
+<p align="right">(2.6.1)</p>
 
 <a id="eq_empirical-risk-min" name="eq_empirical-risk-min"></a>
 
 By contrast, the *generalization error* (or *true risk* / *population risk*) is the expected loss on a fresh example $(\mathbf{x}, y)$ drawn from $P$:
 
-$$R[f] = \mathbb{E}_{(\mathbf{x}, y) \sim P}\Big[l\big(\mathbf{x}, y, f(\mathbf{x})\big)\Big] = \int l\big(\mathbf{x}, y, f(\mathbf{x})\big)\, dP(\mathbf{x}, y). \tag{2.6.2}$$
+$$R[f] = \mathbb{E}_{(\mathbf{x}, y) \sim P}\Big[l\big(\mathbf{x}, y, f(\mathbf{x})\big)\Big] = \int l\big(\mathbf{x}, y, f(\mathbf{x})\big)\, dP(\mathbf{x}, y).$$
+
+<p align="right">(2.6.2)</p>
 
 <a id="eq_true-risk" name="eq_true-risk"></a>
 
@@ -2054,8 +2072,9 @@ $$
 \mathbb{E}_{\mathcal{D}, \epsilon}\!\left[\big(\hat{f}_{\mathcal{D}}(x) - y\big)^2\right] &= \underbrace{\big(\bar{f}(x) - f^*(x)\big)^2}_{\textrm{bias}^2(x)} \\
 &\quad + \underbrace{\mathbb{E}_{\mathcal{D}}\!\left[\big(\hat{f}_{\mathcal{D}}(x) - \bar{f}(x)\big)^2\right]}_{\textrm{variance}(x)} + \underbrace{\sigma^2}_{\textrm{noise}}.
 \end{aligned}
-\tag{2.6.3}
 $$
+
+<p align="right">(2.6.3)</p>
 
 <a id="eq_generalization-bias-variance" name="eq_generalization-bias-variance"></a>
 
@@ -2377,7 +2396,9 @@ from d2l import torch as d2l
 
 Rather than restricting the number of features, we control a linear model's effective capacity by penalizing the squared $\ell_2$ norm of its weight vector $\|\mathbf{w}\|_2^2 = \sum_{j=1}^d w_j^2$. Adding this penalty to the mean squared error loss $L(\mathbf{w}, b)$ with a nonnegative *regularization constant* $\lambda \geq 0$ yields the regularized objective:
 
-$$L(\mathbf{w}, b) + \frac{\lambda}{2} \|\mathbf{w}\|_2^2. \tag{2.7.1}$$
+$$L(\mathbf{w}, b) + \frac{\lambda}{2} \|\mathbf{w}\|_2^2.$$
+
+<p align="right">(2.7.1)</p>
 
 <a id="eq_wd-objective" name="eq_wd-objective"></a>
 
@@ -2393,7 +2414,9 @@ Why penalize the squared $\ell_2$ norm? In our two-thermometer example, $(1, 1)^
 
 How does the penalty $\frac{\lambda}{2}\|\mathbf{w}\|_2^2$ change our minibatch SGD update rule? Since $\nabla_{\mathbf{w}}\left(\frac{\lambda}{2}\|\mathbf{w}\|_2^2\right) = \lambda \mathbf{w}$, the penalized gradient step is
 
-$$\mathbf{w} \leftarrow \mathbf{w} - \eta \left(\frac{\partial L}{\partial \mathbf{w}} + \lambda \mathbf{w}\right) = (1 - \eta \lambda) \mathbf{w} - \eta \frac{\partial L}{\partial \mathbf{w}}. \tag{2.7.2}$$
+$$\mathbf{w} \leftarrow \mathbf{w} - \eta \left(\frac{\partial L}{\partial \mathbf{w}} + \lambda \mathbf{w}\right) = (1 - \eta \lambda) \mathbf{w} - \eta \frac{\partial L}{\partial \mathbf{w}}.$$
+
+<p align="right">(2.7.2)</p>
 
 <a id="eq_wd-update" name="eq_wd-update"></a>
 
@@ -2571,8 +2594,9 @@ $$
 \left(\frac{1}{n}\mathbf{X}^\top\mathbf{X} + \lambda \mathbf{I}\right) \hat{\mathbf{w}}_{\lambda} &= \frac{1}{n}\mathbf{X}^\top\mathbf{y}, \\
 \hat{\mathbf{w}}_{\lambda} &= \left(\mathbf{X}^\top\mathbf{X} + n\lambda \mathbf{I}\right)^{-1}\mathbf{X}^\top\mathbf{y}.
 \end{aligned}
-\tag{2.7.3}
 $$
+
+<p align="right">(2.7.3)</p>
 
 <a id="eq_wd-ridge-normal" name="eq_wd-ridge-normal"></a>
 

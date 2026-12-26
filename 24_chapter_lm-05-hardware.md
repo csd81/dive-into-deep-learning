@@ -363,8 +363,9 @@ chip; and control logic. Their areas add up to at most one reticle:
 $$
 A_\textrm{matrix} + A_\textrm{SRAM} + A_\textrm{PHY} + A_\textrm{control}
 \;\le\; A_\textrm{reticle} \approx 858\ \textrm{mm}^2.
-\tag{22.1.1}
 $$
+
+<p align="right">(22.1.1)</p>
 
 <a id="eq_lm_hw_areabudget" name="eq_lm_hw_areabudget"></a>
 
@@ -600,8 +601,9 @@ $W + b L k_\textrm{KV} = C$ and
 
 $$
 t_\textrm{step} \;\ge\; \frac{C}{\beta}.
-\tag{22.1.2}
 $$
+
+<p align="right">(22.1.2)</p>
 
 <a id="eq_lm_hw_sweep_floor" name="eq_lm_hw_sweep_floor"></a>
 
@@ -1492,8 +1494,9 @@ tile requires
 
 $$
 T \;\ge\; b_\textrm{el} R.
-\tag{22.2.1}
 $$
+
+<p align="right">(22.2.1)</p>
 
 <a id="eq_lm_hw_tile_roof" name="eq_lm_hw_tile_roof"></a>
 
@@ -2942,8 +2945,9 @@ $$
 t(b, L) \;=\; \max\left(\frac{2 N_\textrm{act}\, b}{P},\;
 \frac{W + b L k_\textrm{KV}}{\beta}\right)
 \quad\textrm{subject to}\quad W + b L k_\textrm{KV} \;\le\; \mu C.
-\tag{22.3.1}
 $$
+
+<p align="right">(22.3.1)</p>
 
 <a id="eq_lm_hw_decode_step" name="eq_lm_hw_decode_step"></a>
 
@@ -3013,8 +3017,9 @@ this gives
 
 $$
 b^* \;=\; \frac{W}{2 N_\textrm{act} / R \;-\; L k_\textrm{KV}}.
-\tag{22.3.2}
 $$
+
+<p align="right">(22.3.2)</p>
 
 <a id="eq_lm_hw_b_star" name="eq_lm_hw_b_star"></a>
 
@@ -3035,8 +3040,9 @@ the critical context
 
 $$
 L_\textrm{crit} \;=\; \frac{2 N_\textrm{act}}{R\, k_\textrm{KV}}
-\tag{22.3.3}
 $$
+
+<p align="right">(22.3.3)</p>
 
 <a id="eq_lm_hw_l_crit" name="eq_lm_hw_l_crit"></a>
 
@@ -3553,8 +3559,9 @@ $b L k_\textrm{KV} = \beta / u - W$, and multiplying by $u$ we obtain
 
 $$
 T_\textrm{gpu} \;=\; \frac{\beta - W u}{L k_\textrm{KV}}.
-\tag{22.3.4}
 $$
+
+<p align="right">(22.3.4)</p>
 
 <a id="eq_lm_hw_frontier" name="eq_lm_hw_frontier"></a>
 
@@ -4503,8 +4510,9 @@ $s / (\alpha + s/\beta)$, and as a fraction of $\beta$ this is
 
 $$
 \eta(s) = \frac{s}{\alpha\beta + s}.
-\tag{22.4.1}
 $$
+
+<p align="right">(22.4.1)</p>
 
 <a id="eq_lm_hw_shard_eff" name="eq_lm_hw_shard_eff"></a>
 
@@ -4607,8 +4615,9 @@ $$
 \frac{F}{P_\textrm{eff}} \;\geq\; \frac{S}{\beta_\textrm{link}},
 \qquad\textrm{that is,}\qquad
 \frac{F}{S} \;\geq\; R_\textrm{link} = \frac{P_\textrm{eff}}{\beta_\textrm{link}}.
-\tag{22.4.2}
 $$
+
+<p align="right">(22.4.2)</p>
 
 <a id="eq_lm_hw_offload_overlap" name="eq_lm_hw_offload_overlap"></a>
 
@@ -4655,8 +4664,9 @@ $6NT / P_\textrm{eff} \geq 2N / \beta_\textrm{link}$, or
 $$
 T \;\geq\; T_\textrm{link} = \frac{P_\textrm{eff}}{3\,\beta_\textrm{link}}
 = \frac{R_\textrm{link}}{3}.
-\tag{22.4.3}
 $$
+
+<p align="right">(22.4.3)</p>
 
 <a id="eq_lm_hw_offload_tlink" name="eq_lm_hw_offload_tlink"></a>
 
@@ -4906,8 +4916,9 @@ remains is a condition on the bandwidth of the tier:
 $$
 \beta \;>\; \frac{k_\textrm{KV}\, P_\textrm{eff}}
 {2 N_\textrm{body}\,(1 + n / n_\times)}.
-\tag{22.4.4}
 $$
+
+<p align="right">(22.4.4)</p>
 
 <a id="eq_lm_hw_kv_breakeven" name="eq_lm_hw_kv_breakeven"></a>
 
@@ -5558,8 +5569,9 @@ once already. A transfer of $n$ bytes takes
 
 $$
 t(n) = \alpha + \frac{n}{\beta},
-\tag{22.5.1}
 $$
+
+<p align="right">(22.5.1)</p>
 
 <a id="eq_lm_hw_alpha_beta" name="eq_lm_hw_alpha_beta"></a>
 
@@ -5677,8 +5689,9 @@ $$
 2(k-1)/k & \textrm{for an all-reduce,} \\
 (k-1)/k & \textrm{for the other three.}
 \end{cases}
-\tag{22.5.2}
 $$
+
+<p align="right">(22.5.2)</p>
 
 <a id="eq_lm_hw_busbw" name="eq_lm_hw_busbw"></a>
 
@@ -5916,8 +5929,9 @@ time on the crossbar gives
 $$
 \frac{t_\textrm{tree}}{t_\textrm{crossbar}} \;\geq\;
 \frac{k^2}{4(k-1)} \cdot \frac{\beta}{\beta_u}.
-\tag{22.5.3}
 $$
+
+<p align="right">(22.5.3)</p>
 
 <a id="eq_lm_hw_bisection" name="eq_lm_hw_bisection"></a>
 
@@ -6931,8 +6945,9 @@ $$
 \rho_\textrm{tp} \;=\; \frac{8\,\frac{t-1}{t}\, d\, b_\textrm{el} \,/\, \beta}{6 N_\textrm{layer} \,/\, (t\, P_\textrm{eff})}
 \;=\; \frac{4}{3}\,(t-1)\,\frac{d\, b_\textrm{el}}{N_\textrm{layer}}\, R_\textrm{link},
 \qquad R_\textrm{link} = \frac{P_\textrm{eff}}{\beta}.
-\tag{22.6.1}
 $$
+
+<p align="right">(22.6.1)</p>
 
 <a id="eq_lm_hw_rho_tp" name="eq_lm_hw_rho_tp"></a>
 
@@ -7021,8 +7036,9 @@ $$
 \rho_\textrm{pp} &= \frac{d\, b_\textrm{el}}{3\, N_\textrm{stage}}\, R_\textrm{link}, \\
 \rho_\textrm{dp} &= \frac{b_g}{3\, n_\textrm{tok}}\, \frac{k-1}{k}\, R_\textrm{link}.
 \end{aligned}
-\tag{22.6.2}
 $$
+
+<p align="right">(22.6.2)</p>
 
 <a id="eq_lm_hw_rho_axes" name="eq_lm_hw_rho_axes"></a>
 
@@ -7775,8 +7791,9 @@ bytes to its neighbor. Hence
 $$
 T_\textrm{ring} = 2(G-1)\Bigl(\alpha + \frac{S}{G\beta}\Bigr)
 = 2(G-1)\,\alpha + \frac{2(G-1)}{G}\,\frac{S}{\beta}.
-\tag{22.7.1}
 $$
+
+<p align="right">(22.7.1)</p>
 
 <a id="eq_lm_hw_ring_time" name="eq_lm_hw_ring_time"></a>
 
@@ -7816,8 +7833,9 @@ $\tfrac{1}{2}S$ as a leaf of the other, $2S$ in each direction, and
 
 $$
 T_\textrm{tree} = 2d\,\alpha + \frac{2S}{\beta}.
-\tag{22.7.2}
 $$
+
+<p align="right">(22.7.2)</p>
 
 <a id="eq_lm_hw_tree_time" name="eq_lm_hw_tree_time"></a>
 
@@ -7875,8 +7893,9 @@ the bytes. The difference vanishes at
 
 $$
 S^* = G\,\alpha\beta\,(G - 1 - d),
-\tag{22.7.3}
 $$
+
+<p align="right">(22.7.3)</p>
 
 <a id="eq_lm_hw_ring_tree" name="eq_lm_hw_ring_tree"></a>
 
@@ -7956,8 +7975,9 @@ $$
 T_\textrm{hier} =
 2(g-1)\Bigl(\alpha_\textrm{in} + \frac{S}{g\,\beta_\textrm{in}}\Bigr)
 + 2(n-1)\Bigl(\alpha_\textrm{out} + \frac{S}{g\,n\,\beta_\textrm{out}}\Bigr),
-\tag{22.7.4}
 $$
+
+<p align="right">(22.7.4)</p>
 
 <a id="eq_lm_hw_hier_time" name="eq_lm_hw_hier_time"></a>
 
@@ -8997,8 +9017,9 @@ and the power of the chip is
 
 $$
 P(f) \;=\; P_s + k f^3
-\tag{22.8.1}
 $$
+
+<p align="right">(22.8.1)</p>
 
 <a id="eq_lm_hw_power_model" name="eq_lm_hw_power_model"></a>
 
@@ -9089,8 +9110,9 @@ clock of least energy,
 $$
 f^* \;=\; \left(\frac{P_s}{2k}\right)^{1/3},
 \qquad P(f^*) \;=\; \tfrac{3}{2}\, P_s .
-\tag{22.8.2}
 $$
+
+<p align="right">(22.8.2)</p>
 
 <a id="eq_lm_hw_f_star" name="eq_lm_hw_f_star"></a>
 
@@ -9395,8 +9417,9 @@ second that the card produces:
 
 $$
 E_\textrm{tok} \;=\; \frac{\bar P}{T_\textrm{gpu}} .
-\tag{22.8.3}
 $$
+
+<p align="right">(22.8.3)</p>
 
 <a id="eq_lm_hw_energy_token" name="eq_lm_hw_energy_token"></a>
 
@@ -9436,8 +9459,9 @@ $(W + b L k_\textrm{KV}) / \beta$ and yields $b$ tokens, so that
 $$
 E_\textrm{tok} \;=\; \frac{\bar P}{\beta}
 \left(\frac{W}{b} + L k_\textrm{KV}\right).
-\tag{22.8.4}
 $$
+
+<p align="right">(22.8.4)</p>
 
 <a id="eq_lm_hw_decode_energy" name="eq_lm_hw_decode_energy"></a>
 
@@ -9649,8 +9673,9 @@ called the *goodput* $g$. A million tokens therefore cost
 $$
 c_\textrm{train} \;=\; 10^6\, \frac{c_s\, F_\textrm{tok}}
 {\textrm{MFU} \cdot g \cdot P_\textrm{peak}} .
-\tag{22.8.5}
 $$
+
+<p align="right">(22.8.5)</p>
 
 <a id="eq_lm_hw_cost_train" name="eq_lm_hw_cost_train"></a>
 
@@ -9664,8 +9689,9 @@ of this section write it. Then
 
 $$
 c_\textrm{serve} \;=\; 10^6\, \frac{c_s}{T_\textrm{gpu}\, u} .
-\tag{22.8.6}
 $$
+
+<p align="right">(22.8.6)</p>
 
 <a id="eq_lm_hw_cost_serve" name="eq_lm_hw_cost_serve"></a>
 
@@ -9859,8 +9885,9 @@ cheaper choice when this is less than $r$, which is the case above the
 
 $$
 u^* \;=\; \frac{h_\textrm{own}}{r} .
-\tag{22.8.7}
 $$
+
+<p align="right">(22.8.7)</p>
 
 <a id="eq_lm_hw_break_even" name="eq_lm_hw_break_even"></a>
 

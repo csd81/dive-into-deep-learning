@@ -209,8 +209,9 @@ invariant* if shifting its input leaves its output completely unchanged:
 
 $$
 \begin{aligned} f(T_v \mathbf{X}) &= T_v f(\mathbf{X}) && \textrm{(equivariance)},\\ f(T_v \mathbf{X}) &= f(\mathbf{X}) && \textrm{(invariance)}.\end{aligned}
-\tag{6.1.1}
 $$
+
+<p align="right">(6.1.1)</p>
 
 <a id="eq_equivariance_invariance" name="eq_equivariance_invariance"></a>
 
@@ -271,7 +272,9 @@ Because both constraints depend on where a pixel sits *relative* to hidden unit
 $(i, j)$, we re-index by offsets $a = k - i$ and $b = l - j$, defining
 $[\mathsf{V}]_{i, j, a, b} = [\mathsf{W}]_{i, j, i+a, j+b}$:
 
-$$[\mathbf{H}]_{i, j} = [\mathbf{U}]_{i, j} + \sum_a \sum_b [\mathsf{V}]_{i, j, a, b}  [\mathbf{X}]_{i+a, j+b}. \tag{6.1.2}$$
+$$[\mathbf{H}]_{i, j} = [\mathbf{U}]_{i, j} + \sum_a \sum_b [\mathsf{V}]_{i, j, a, b}  [\mathbf{X}]_{i+a, j+b}.$$
+
+<p align="right">(6.1.2)</p>
 
 <a id="eq_mlp_fourth_order" name="eq_mlp_fourth_order"></a>
 
@@ -342,7 +345,9 @@ those weights link a hidden unit to pixels clear across the image. Enforcing
 distance $\Delta$ along each axis) sets $[\mathbf{K}]_{a, b} = 0$ whenever
 $|a| > \Delta$ or $|b| > \Delta$, giving
 
-$$[\mathbf{H}]_{i, j} = u + \sum_{a = -\Delta}^{\Delta} \sum_{b = -\Delta}^{\Delta} [\mathbf{K}]_{a, b}  [\mathbf{X}]_{i+a, j+b}. \tag{6.1.3}$$
+$$[\mathbf{H}]_{i, j} = u + \sum_{a = -\Delta}^{\Delta} \sum_{b = -\Delta}^{\Delta} [\mathbf{K}]_{a, b}  [\mathbf{X}]_{i+a, j+b}.$$
+
+<p align="right">(6.1.3)</p>
 
 <a id="eq_conv-layer" name="eq_conv-layer"></a>
 
@@ -377,7 +382,9 @@ $(f * g)(i) = \sum_a f(a) g(i-a)$ (with an integral on $\mathbb{R}^d$),
 measuring the overlap between $f$ and a *flipped*, shifted copy of $g$. In two
 dimensions,
 
-$$(f * g)(i, j) = \sum_a\sum_b f(a, b) g(i-a, j-b). \tag{6.1.4}$$
+$$(f * g)(i, j) = \sum_a\sum_b f(a, b) g(i-a, j-b).$$
+
+<p align="right">(6.1.4)</p>
 
 <a id="eq_2d-conv-discrete" name="eq_2d-conv-discrete"></a>
 
@@ -421,7 +428,9 @@ representation $\mathsf{H}$ also becomes a third-order tensor stacked along an
 *output channel* axis. Each output channel $o$ has its own learned kernel slice
 and bias $u_o$, turning $\mathsf{K}$ into a fourth-order tensor:
 
-$$[\mathsf{H}]_{o,i,j} = u_o + \sum_c \sum_{a = -\Delta}^{\Delta} \sum_{b = -\Delta}^{\Delta} [\mathsf{K}]_{o, c, a, b} [\mathsf{X}]_{c, i+a, j+b}. \tag{6.1.5}$$
+$$[\mathsf{H}]_{o,i,j} = u_o + \sum_c \sum_{a = -\Delta}^{\Delta} \sum_{b = -\Delta}^{\Delta} [\mathsf{K}]_{o, c, a, b} [\mathsf{X}]_{c, i+a, j+b}.$$
+
+<p align="right">(6.1.5)</p>
 
 <a id="eq_conv-layer-channels" name="eq_conv-layer-channels"></a>
 
@@ -571,7 +580,9 @@ $k_\textrm{h} \times k_\textrm{w}$ matrix. The kernel defines a sliding
 upper-left corner at $(i, j)$, we multiply the covered input patch elementwise
 with $\mathbf{K}$ and sum the products to produce the output entry at $(i, j)$:
 
-$$[\mathbf{Y}]_{i, j} = \sum_{a=0}^{k_\textrm{h}-1} \sum_{b=0}^{k_\textrm{w}-1} [\mathbf{K}]_{a, b}\, [\mathbf{X}]_{i+a, j+b}. \tag{6.2.1}$$
+$$[\mathbf{Y}]_{i, j} = \sum_{a=0}^{k_\textrm{h}-1} \sum_{b=0}^{k_\textrm{w}-1} [\mathbf{K}]_{a, b}\, [\mathbf{X}]_{i+a, j+b}.$$
+
+<p align="right">(6.2.1)</p>
 
 <a id="eq_corr2d" name="eq_corr2d"></a>
 
@@ -701,7 +712,9 @@ X
 
 We define the $1 \times 2$ kernel
 
-$$\mathbf{K} = \begin{bmatrix} 1 & -1 \end{bmatrix}. \tag{6.2.2}$$
+$$\mathbf{K} = \begin{bmatrix} 1 & -1 \end{bmatrix}.$$
+
+<p align="right">(6.2.2)</p>
 
 <a id="eq_edge_kernel" name="eq_edge_kernel"></a>
 
@@ -1256,7 +1269,9 @@ $\prod_{j<i} s_j$ pixels of the original image, so a unit at the top of an
 $L$-layer stack with kernel sizes $k_i$ and strides $s_i$ has a receptive
 field of width
 
-$$r = 1 + \sum_{i=1}^{L} (k_i - 1) \prod_{j=1}^{i-1} s_j, \tag{6.3.1}$$
+$$r = 1 + \sum_{i=1}^{L} (k_i - 1) \prod_{j=1}^{i-1} s_j,$$
+
+<p align="right">(6.3.1)</p>
 
 <a id="eq_receptive_field" name="eq_receptive_field"></a>
 
@@ -1308,7 +1323,9 @@ to a dense kernel of size $k'$. Replacing $k$ with $k' = d(k-1)+1$ in our
 strided formula yields a single unified expression for the output size along
 an axis with arbitrary padding, stride, and dilation:
 
-$$\left\lfloor\frac{n+2p-d(k-1)-1}{s}\right\rfloor+1, \tag{6.3.2}$$
+$$\left\lfloor\frac{n+2p-d(k-1)-1}{s}\right\rfloor+1,$$
+
+<p align="right">(6.3.2)</p>
 
 <a id="eq_conv_output_shape" name="eq_conv_output_shape"></a>
 

@@ -218,7 +218,9 @@ The conditional probability of generating any
 context word $w_o$ (with index $o$ in the dictionary) given the center word $w_c$ (with index $c$ in the dictionary) can be modeled by
 a softmax operation on vector dot products:
 
-$$P(w_o \mid w_c) = \frac{\exp(\mathbf{u}_o^\top \mathbf{v}_c)}{ \sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)}, \tag{1}$$
+$$P(w_o \mid w_c) = \frac{\exp(\mathbf{u}_o^\top \mathbf{v}_c)}{ \sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)},$$
+
+<p align="right">(1)</p>
 
 <a id="eq_skip-gram-softmax" name="eq_skip-gram-softmax"></a>
 
@@ -256,14 +258,18 @@ the log conditional probability
 involving any pair of the center word $w_c$ and
 the context word $w_o$ is
 
-$$\log P(w_o \mid w_c) =\mathbf{u}_o^\top \mathbf{v}_c - \log\left(\sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)\right). \tag{2}$$
+$$\log P(w_o \mid w_c) =\mathbf{u}_o^\top \mathbf{v}_c - \log\left(\sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)\right).$$
+
+<p align="right">(2)</p>
 
 <a id="eq_skip-gram-log" name="eq_skip-gram-log"></a>
 
 Through differentiation, we can obtain its gradient
 with respect to the center word vector $\mathbf{v}_c$ as
 
-$$\begin{aligned}\frac{\partial \log P(w_o \mid w_c)}{\partial \mathbf{v}_c}&= \mathbf{u}_o - \frac{\sum_{j \in \mathcal{V}} \exp(\mathbf{u}_j^\top \mathbf{v}_c)\mathbf{u}_j}{\sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)}\\&= \mathbf{u}_o - \sum_{j \in \mathcal{V}} \left(\frac{\exp(\mathbf{u}_j^\top \mathbf{v}_c)}{ \sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)}\right) \mathbf{u}_j\\&= \mathbf{u}_o - \sum_{j \in \mathcal{V}} P(w_j \mid w_c) \mathbf{u}_j.\end{aligned} \tag{3}$$
+$$\begin{aligned}\frac{\partial \log P(w_o \mid w_c)}{\partial \mathbf{v}_c}&= \mathbf{u}_o - \frac{\sum_{j \in \mathcal{V}} \exp(\mathbf{u}_j^\top \mathbf{v}_c)\mathbf{u}_j}{\sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)}\\&= \mathbf{u}_o - \sum_{j \in \mathcal{V}} \left(\frac{\exp(\mathbf{u}_j^\top \mathbf{v}_c)}{ \sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \mathbf{v}_c)}\right) \mathbf{u}_j\\&= \mathbf{u}_o - \sum_{j \in \mathcal{V}} P(w_j \mid w_c) \mathbf{u}_j.\end{aligned}$$
+
+<p align="right">(3)</p>
 
 <a id="eq_skip-gram-grad" name="eq_skip-gram-grad"></a>
 
@@ -309,7 +315,9 @@ when used as a *context* word and a *center* word
 The conditional probability of generating any
 center word $w_c$ (with index $c$ in the dictionary) given its surrounding context words $w_{o_1}, \ldots, w_{o_{2m}}$ (with index $o_1, \ldots, o_{2m}$ in the dictionary) can be modeled by
 
-$$P(w_c \mid w_{o_1}, \ldots, w_{o_{2m}}) = \frac{\exp\left(\frac{1}{2m}\mathbf{u}_c^\top (\mathbf{v}_{o_1} + \ldots + \mathbf{v}_{o_{2m}}) \right)}{ \sum_{i \in \mathcal{V}} \exp\left(\frac{1}{2m}\mathbf{u}_i^\top (\mathbf{v}_{o_1} + \ldots + \mathbf{v}_{o_{2m}}) \right)}. \tag{4}$$
+$$P(w_c \mid w_{o_1}, \ldots, w_{o_{2m}}) = \frac{\exp\left(\frac{1}{2m}\mathbf{u}_c^\top (\mathbf{v}_{o_1} + \ldots + \mathbf{v}_{o_{2m}}) \right)}{ \sum_{i \in \mathcal{V}} \exp\left(\frac{1}{2m}\mathbf{u}_i^\top (\mathbf{v}_{o_1} + \ldots + \mathbf{v}_{o_{2m}}) \right)}.$$
+
+<p align="right">(4)</p>
 
 <a id="eq_cbow-full" name="eq_cbow-full"></a>
 
@@ -349,8 +357,9 @@ $$
 &= \frac{1}{2m} \left(\mathbf{u}_c - \sum_{j \in \mathcal{V}} \frac{\exp(\mathbf{u}_j^\top \bar{\mathbf{v}}_o)\mathbf{u}_j}{ \sum_{i \in \mathcal{V}} \exp(\mathbf{u}_i^\top \bar{\mathbf{v}}_o)} \right) \\
 &= \frac{1}{2m}\left(\mathbf{u}_c - \sum_{j \in \mathcal{V}} P(w_j \mid \mathcal{W}_o) \mathbf{u}_j \right).
 \end{aligned}
-\tag{5}
 $$
+
+<p align="right">(5)</p>
 
 <a id="eq_cbow-gradient" name="eq_cbow-gradient"></a>
 
@@ -470,7 +479,9 @@ $$P(D=1\mid w_c, w_o) = \sigma(\mathbf{u}_o^\top \mathbf{v}_c),$$
 
 where $\sigma$ uses the definition of the sigmoid activation function:
 
-$$\sigma(x) = \frac{1}{1+\exp(-x)}. \tag{6}$$
+$$\sigma(x) = \frac{1}{1+\exp(-x)}.$$
+
+<p align="right">(6)</p>
 
 <a id="eq_sigma-f" name="eq_sigma-f"></a>
 
@@ -484,7 +495,9 @@ denote by $w^{(t)}$ the word at time step $t$
 and let the context window size be $m$,
 consider maximizing the joint probability
 
-$$ \prod_{t=1}^{T} \prod_{-m \leq j \leq m,\ j \neq 0} P(D=1\mid w^{(t)}, w^{(t+j)}). \tag{7}$$
+$$ \prod_{t=1}^{T} \prod_{-m \leq j \leq m,\ j \neq 0} P(D=1\mid w^{(t)}, w^{(t+j)}).$$
+
+<p align="right">(7)</p>
 
 <a id="eq-negative-sample-pos" name="eq-negative-sample-pos"></a>
 
@@ -532,7 +545,9 @@ $$ \prod_{t=1}^{T} \prod_{-m \leq j \leq m,\ j \neq 0} P(w^{(t+j)} \mid w^{(t)})
 where the conditional probability is approximated through
 events $S, N_1, \ldots, N_K$:
 
-$$ P(w^{(t+j)} \mid w^{(t)}) =P(D=1\mid w^{(t)}, w^{(t+j)})\prod_{k=1,\ w_k \sim P(w)}^K P(D=0\mid w^{(t)}, w_k). \tag{8}$$
+$$ P(w^{(t+j)} \mid w^{(t)}) =P(D=1\mid w^{(t)}, w^{(t+j)})\prod_{k=1,\ w_k \sim P(w)}^K P(D=0\mid w^{(t)}, w_k).$$
+
+<p align="right">(8)</p>
 
 <a id="eq-negative-sample-conditional-prob" name="eq-negative-sample-conditional-prob"></a>
 
@@ -622,7 +637,9 @@ dictionary $\mathcal{V}$
 based on any word $w_c$
 sum up to one:
 
-$$\sum_{w \in \mathcal{V}} P(w \mid w_c) = 1. \tag{9}$$
+$$\sum_{w \in \mathcal{V}} P(w \mid w_c) = 1.$$
+
+<p align="right">(9)</p>
 
 <a id="eq_hi-softmax-sum-one" name="eq_hi-softmax-sum-one"></a>
 
@@ -1613,7 +1630,9 @@ Using such global corpus statistics,
 the loss function of the skip-gram model
 is equivalent to
 
-$$-\sum_{i\in\mathcal{V}}\sum_{j\in\mathcal{V}} x_{ij} \log\,q_{ij}. \tag{10}$$
+$$-\sum_{i\in\mathcal{V}}\sum_{j\in\mathcal{V}} x_{ij} \log\,q_{ij}.$$
+
+<p align="right">(10)</p>
 
 <a id="eq_skipgram-x_ij" name="eq_skipgram-x_ij"></a>
 
@@ -1630,7 +1649,9 @@ context word $w_j$ given center word $w_i$,
 [Eq. 10](#eq_skipgram-x_ij)
 can be rewritten as
 
-$$-\sum_{i\in\mathcal{V}} x_i \sum_{j\in\mathcal{V}} p_{ij} \log\,q_{ij}. \tag{11}$$
+$$-\sum_{i\in\mathcal{V}} x_i \sum_{j\in\mathcal{V}} p_{ij} \log\,q_{ij}.$$
+
+<p align="right">(11)</p>
 
 <a id="eq_skipgram-p_ij" name="eq_skipgram-p_ij"></a>
 
@@ -1682,7 +1703,9 @@ and take the logarithm of both, so the squared loss term is $\left(\log\,p'_{ij}
 
 Putting all things together, training GloVe is to minimize the following loss function:
 
-$$\sum_{i\in\mathcal{V}} \sum_{j\in\mathcal{V}} h(x_{ij}) \left(\mathbf{u}_j^\top \mathbf{v}_i + b_i + c_j - \log\,x_{ij}\right)^2. \tag{12}$$
+$$\sum_{i\in\mathcal{V}} \sum_{j\in\mathcal{V}} h(x_{ij}) \left(\mathbf{u}_j^\top \mathbf{v}_i + b_i + c_j - \log\,x_{ij}\right)^2.$$
+
+<p align="right">(12)</p>
 
 <a id="eq_glove-loss" name="eq_glove-loss"></a>
 
@@ -1765,7 +1788,9 @@ and $w_i$ being the shared context word,
 we want to fit this ratio
 using some function $f$:
 
-$$f(\mathbf{v}_j, \mathbf{v}_k, \mathbf{u}_i) \approx \frac{p_{ji}}{p_{ki}}. \tag{13}$$
+$$f(\mathbf{v}_j, \mathbf{v}_k, \mathbf{u}_i) \approx \frac{p_{ji}}{p_{ki}}.$$
+
+<p align="right">(13)</p>
 
 <a id="eq_glove-f" name="eq_glove-f"></a>
 
@@ -1791,7 +1816,9 @@ where $\alpha$ is a constant.
 Since $p_{ji}=x_{ji}/x_j$, after taking the logarithm on both sides we get $\mathbf{v}_j^\top \mathbf{u}_i \approx \log\,\alpha + \log\,x_{ji} - \log\,x_j$.
 Renaming $j \to i$ and $i \to j$ so that the final relation is stated in the conventional form (center word $w_i$, context word $w_j$) and absorbing $-\log\alpha + \log x_i$ into bias terms ($b_i$ for the center word and $c_j$ for the context word), we obtain
 
-$$\mathbf{u}_j^\top \mathbf{v}_i + b_i + c_j \approx \log\, x_{ij}. \tag{14}$$
+$$\mathbf{u}_j^\top \mathbf{v}_i + b_i + c_j \approx \log\, x_{ij}.$$
+
+<p align="right">(14)</p>
 
 <a id="eq_glove-square" name="eq_glove-square"></a>
 

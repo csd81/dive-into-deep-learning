@@ -344,8 +344,9 @@ $$
 \min_{\|\mathbf{d}\| = 1} \nabla f(\mathbf{x})^\top \mathbf{d} &= -\|\nabla f(\mathbf{x})\|, \\
 \textrm{attained only at }\mathbf{d} &= -\frac{\nabla f(\mathbf{x})}{\|\nabla f(\mathbf{x})\|}.
 \end{aligned}
-\tag{35.1.1}
 $$
+
+<p align="right">(35.1.1)</p>
 
 <a id="eq_mdl-opt-steepest" name="eq_mdl-opt-steepest"></a>
 
@@ -406,8 +407,9 @@ size** (or learning rate) $\eta > 0$:
 
 $$
 \mathbf{x}_{k+1} = \mathbf{x}_k - \eta\, \nabla f(\mathbf{x}_k).
-\tag{35.1.2}
 $$
+
+<p align="right">(35.1.2)</p>
 
 <a id="eq_mdl-opt-gd-step" name="eq_mdl-opt-gd-step"></a>
 
@@ -424,8 +426,9 @@ size, we need a bound on how fast the gradient can vary.
 $$
 \|\nabla f(\mathbf{x}) - \nabla f(\mathbf{y})\| \;\le\; L\, \|\mathbf{x} - \mathbf{y}\|
 \qquad \textrm{for all } \mathbf{x}, \mathbf{y}.
-\tag{35.1.3}
 $$
+
+<p align="right">(35.1.3)</p>
 
 <a id="eq_mdl-opt-smoothness" name="eq_mdl-opt-smoothness"></a>
 
@@ -446,8 +449,9 @@ quadratic ceiling:
 
 $$
 f(\mathbf{y}) \;\le\; f(\mathbf{x}) + \nabla f(\mathbf{x})^\top (\mathbf{y} - \mathbf{x}) + \tfrac{L}{2}\, \|\mathbf{y} - \mathbf{x}\|^2.
-\tag{35.1.4}
 $$
+
+<p align="right">(35.1.4)</p>
 
 <a id="eq_mdl-opt-quadratic-ceiling" name="eq_mdl-opt-quadratic-ceiling"></a>
 
@@ -465,8 +469,9 @@ linear decrease wins; at $\eta = 2/L$, the two terms exactly cancel.
 
 $$
 f(\mathbf{x}_{k+1}) \;\le\; f(\mathbf{x}_k) - \eta \left(1 - \tfrac{L\eta}{2}\right) \|\mathbf{g}_k\|^2.
-\tag{35.1.5}
 $$
+
+<p align="right">(35.1.5)</p>
 
 <a id="eq_mdl-opt-descent-lemma" name="eq_mdl-opt-descent-lemma"></a>
 
@@ -552,8 +557,9 @@ $f$ be $L$-smooth and bounded below by $f_{\mathrm{low}}$, and run
 
 $$
 \min_{0 \le k < K} \|\nabla f(\mathbf{x}_k)\|^2 \;\le\; \frac{2L\,\big(f(\mathbf{x}_0) - f_{\mathrm{low}}\big)}{K}.
-\tag{35.1.6}
 $$
+
+<p align="right">(35.1.6)</p>
 
 <a id="eq_mdl-opt-stationarity-rate" name="eq_mdl-opt-stationarity-rate"></a>
 
@@ -601,8 +607,9 @@ condition** (or sufficient decrease condition) (Armijo, 1966):
 
 $$
 f\big(\mathbf{x} - \eta\, \nabla f(\mathbf{x})\big) \;\le\; f(\mathbf{x}) - c\,\eta\, \|\nabla f(\mathbf{x})\|^2.
-\tag{35.1.7}
 $$
+
+<p align="right">(35.1.7)</p>
 
 <a id="eq_mdl-opt-armijo" name="eq_mdl-opt-armijo"></a>
 
@@ -685,8 +692,9 @@ gradient (Zhang et al., 2020):
 $$
 \|\nabla^2 f(\mathbf{x})\| \;\le\; L_0 + L_1\, \|\nabla f(\mathbf{x})\|
 \qquad \textrm{for all } \mathbf{x},
-\tag{35.1.8}
 $$
+
+<p align="right">(35.1.8)</p>
 
 <a id="eq_mdl-opt-relaxed-smoothness" name="eq_mdl-opt-relaxed-smoothness"></a>
 
@@ -801,8 +809,9 @@ $$
 u_i^{(k+1)} = (1 - \eta \lambda_i)\, u_i^{(k)},
 \qquad \textrm{hence} \qquad
 u_i^{(k)} = (1 - \eta \lambda_i)^k\, u_i^{(0)}.
-\tag{35.1.9}
 $$
+
+<p align="right">(35.1.9)</p>
 
 <a id="eq_mdl-opt-per-mode" name="eq_mdl-opt-per-mode"></a>
 
@@ -878,8 +887,9 @@ $$
 \qquad
 \rho(\eta^\star) = \frac{\kappa - 1}{\kappa + 1},
 \qquad \kappa = \frac{\lambda_{\max}}{\lambda_{\min}}.
-\tag{35.1.10}
 $$
+
+<p align="right">(35.1.10)</p>
 
 <a id="eq_mdl-opt-optimal-step" name="eq_mdl-opt-optimal-step"></a>
 
@@ -969,8 +979,9 @@ $\eta = 1/L$ satisfies
 
 $$
 f(\mathbf{x}_k)-f^\star \le \Big(1-\frac{1}{\kappa}\Big)^k\big(f(\mathbf{x}_0)-f^\star\big),
-\tag{35.1.11}
 $$
+
+<p align="right">(35.1.11)</p>
 
 <a id="eq_mdl-opt-gd-rate-strongly-convex" name="eq_mdl-opt-gd-rate-strongly-convex"></a>
 
@@ -1003,8 +1014,9 @@ $$
 \mathbf{v}_{k+1} = \beta\, \mathbf{v}_k - \eta\, \nabla f(\mathbf{x}_k),
 \qquad
 \mathbf{x}_{k+1} = \mathbf{x}_k + \mathbf{v}_{k+1},
-\tag{35.1.12}
 $$
+
+<p align="right">(35.1.12)</p>
 
 <a id="eq_mdl-opt-heavy-ball" name="eq_mdl-opt-heavy-ball"></a>
 
@@ -1064,8 +1076,9 @@ divide by $z^{k-1}$ to obtain the characteristic equation
 
 $$
 z^2 - (1 + \beta - \eta\lambda)\, z + \beta = 0.
-\tag{35.1.13}
 $$
+
+<p align="right">(35.1.13)</p>
 
 <a id="eq_mdl-opt-hb-char-poly" name="eq_mdl-opt-hb-char-poly"></a>
 
@@ -1095,8 +1108,9 @@ $$
 \eta_{\mathrm{HB}} = \left(\frac{2}{\sqrt{\lambda_{\max}} + \sqrt{\lambda_{\min}}}\right)^{\!2},
 \qquad
 \beta^\star = \left(\frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}\right)^{\!2},
-\tag{35.1.14}
 $$
+
+<p align="right">(35.1.14)</p>
 
 <a id="eq_mdl-opt-hb-tuning" name="eq_mdl-opt-hb-tuning"></a>
 
@@ -1105,8 +1119,9 @@ heavy ball contracts every mode at the rate
 $$
 \rho_{\mathrm{HB}} = \sqrt{\beta^\star} = \frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}
 \;\approx\; 1 - \frac{2}{\sqrt{\kappa}}.
-\tag{35.1.15}
 $$
+
+<p align="right">(35.1.15)</p>
 
 <a id="eq_mdl-opt-hb-rate" name="eq_mdl-opt-hb-rate"></a>
 
@@ -1165,8 +1180,9 @@ $$
 \mathbf{v}_{k+1} = \beta\, \mathbf{v}_k - \eta\, \nabla f(\mathbf{x}_k + \beta\, \mathbf{v}_k),
 \qquad
 \mathbf{x}_{k+1} = \mathbf{x}_k + \mathbf{v}_{k+1}.
-\tag{35.1.16}
 $$
+
+<p align="right">(35.1.16)</p>
 
 <a id="eq_mdl-opt-nesterov" name="eq_mdl-opt-nesterov"></a>
 
@@ -1554,8 +1570,9 @@ $\mathbf{p}$:
 
 $$
 m_k(\mathbf{p}) = f(\mathbf{x}_k) + \mathbf{g}_k^\top \mathbf{p} + \tfrac12\, \mathbf{p}^\top \nabla^2 f(\mathbf{x}_k)\, \mathbf{p}.
-\tag{35.2.1}
 $$
+
+<p align="right">(35.2.1)</p>
 
 <a id="eq_mdl-opt-newton-model" name="eq_mdl-opt-newton-model"></a>
 
@@ -1566,8 +1583,9 @@ Solving for $\mathbf{p}$ and moving there gives **Newton's method**:
 
 $$
 \mathbf{x}_{k+1} = \mathbf{x}_k - \big(\nabla^2 f(\mathbf{x}_k)\big)^{-1} \nabla f(\mathbf{x}_k).
-\tag{35.2.2}
 $$
+
+<p align="right">(35.2.2)</p>
 
 <a id="eq_mdl-opt-newton-step" name="eq_mdl-opt-newton-step"></a>
 
@@ -1623,8 +1641,9 @@ If $\mathbf{x}_k$ lies in the ball, then*
 
 $$
 \|\mathbf{e}_{k+1}\| \;\le\; \frac{L_2}{2\mu}\, \|\mathbf{e}_k\|^2.
-\tag{35.2.3}
 $$
+
+<p align="right">(35.2.3)</p>
 
 <a id="eq_mdl-opt-newton-error" name="eq_mdl-opt-newton-error"></a>
 
@@ -1862,8 +1881,9 @@ equation**:
 
 $$
 \mathbf{M}_{k+1}\,\mathbf{y}_k = \mathbf{s}_k .
-\tag{35.2.4}
 $$
+
+<p align="right">(35.2.4)</p>
 
 <a id="eq_mdl-opt-secant" name="eq_mdl-opt-secant"></a>
 
@@ -1879,8 +1899,9 @@ $$
  +\gamma_k\mathbf s_k\mathbf s_k^\top,
 \qquad
 \gamma_k=\frac{1}{\mathbf y_k^\top\mathbf s_k}.
-\tag{35.2.5}
 $$
+
+<p align="right">(35.2.5)</p>
 
 <a id="eq_mdl-opt-bfgs" name="eq_mdl-opt-bfgs"></a>
 
@@ -1984,8 +2005,9 @@ $$
  m_k(\mathbf p)
  =f(\mathbf x_k)+\nabla f(\mathbf x_k)^\top\mathbf p
   +\tfrac12\mathbf p^\top \mathbf{B}_k\mathbf p.
-\tag{35.2.6}
 $$
+
+<p align="right">(35.2.6)</p>
 
 <a id="eq_mdl-opt-trust-region" name="eq_mdl-opt-trust-region"></a>
 
@@ -2035,8 +2057,9 @@ $$
 r_k=
 \frac{f(\mathbf x_k)-f(\mathbf x_k+\mathbf p_k)}
      {m_k(\mathbf 0)-m_k(\mathbf p_k)}.
-\tag{35.2.7}
 $$
+
+<p align="right">(35.2.7)</p>
 
 <a id="eq_mdl-opt-trust-ratio" name="eq_mdl-opt-trust-ratio"></a>
 
@@ -2321,8 +2344,9 @@ $C \subseteq \mathbb{R}^d$ of $d$-dimensional points is **convex** if
 $$
 \theta \mathbf{x} + (1 - \theta)\, \mathbf{y} \in C
 \qquad \textrm{for all } \mathbf{x}, \mathbf{y} \in C \textrm{ and all } \theta \in [0, 1].
-\tag{35.3.1}
 $$
+
+<p align="right">(35.3.1)</p>
 
 <a id="eq_mdl-opt-convex-set" name="eq_mdl-opt-convex-set"></a>
 
@@ -2408,8 +2432,9 @@ $$
 f\left(\theta \mathbf{x} + (1 - \theta)\, \mathbf{y}\right)
 \;\le\; \theta f(\mathbf{x}) + (1 - \theta) f(\mathbf{y})
 \qquad \textrm{for all } \mathbf{x}, \mathbf{y} \in C,\ \theta \in [0, 1].
-\tag{35.3.2}
 $$
+
+<p align="right">(35.3.2)</p>
 
 <a id="eq_mdl-opt-chord" name="eq_mdl-opt-chord"></a>
 
@@ -2556,8 +2581,9 @@ an equivalent first-order form: the tangent hyperplane at any point is a
 $$
 f(\mathbf{y}) \;\ge\; f(\mathbf{x}) + \nabla f(\mathbf{x})^\top (\mathbf{y} - \mathbf{x})
 \qquad \textrm{for all } \mathbf{x}, \mathbf{y} \in C.
-\tag{35.3.3}
 $$
+
+<p align="right">(35.3.3)</p>
 
 <a id="eq_mdl-opt-first-order" name="eq_mdl-opt-first-order"></a>
 
@@ -2751,8 +2777,9 @@ $$
 f(\mathbf{y}) \;\ge\; f(\mathbf{x}) + \nabla f(\mathbf{x})^\top(\mathbf{y} - \mathbf{x})
 + \frac{\mu}{2}\, \|\mathbf{y} - \mathbf{x}\|^2
 \qquad \textrm{for all } \mathbf{x}, \mathbf{y}.
-\tag{35.3.4}
 $$
+
+<p align="right">(35.3.4)</p>
 
 <a id="eq_mdl-opt-strong-convexity" name="eq_mdl-opt-strong-convexity"></a>
 
@@ -2806,8 +2833,9 @@ $\mathbf{g}$ is a **subgradient** of $f$ at $\mathbf{x}$ if
 $$
 f(\mathbf{y}) \;\ge\; f(\mathbf{x}) + \mathbf{g}^\top (\mathbf{y} - \mathbf{x})
 \qquad \textrm{for all } \mathbf{y}.
-\tag{35.3.5}
 $$
+
+<p align="right">(35.3.5)</p>
 
 <a id="eq_mdl-opt-subgradient" name="eq_mdl-opt-subgradient"></a>
 
@@ -2893,8 +2921,9 @@ Nothing about this argument is restricted to two points. Applying
 $$
 f\left(\sum_i \theta_i \mathbf{x}_i\right) \;\le\; \sum_i \theta_i\, f(\mathbf{x}_i),
 \qquad \theta_i \ge 0,\ \sum_i \theta_i = 1.
-\tag{35.3.6}
 $$
+
+<p align="right">(35.3.6)</p>
 
 <a id="eq_mdl-opt-jensen-finite" name="eq_mdl-opt-jensen-finite"></a>
 
@@ -2909,8 +2938,9 @@ $\mathbf{m} = \mathbb{E}[\mathbf{Z}]$ in the interior of $C$. Then*
 
 $$
 f\left(\mathbf{m}\right) \;\le\; \mathbb{E}\left[f(\mathbf{Z})\right].
-\tag{35.3.7}
 $$
+
+<p align="right">(35.3.7)</p>
 
 <a id="eq_mdl-opt-jensen" name="eq_mdl-opt-jensen"></a>
 
@@ -3140,8 +3170,9 @@ with $\eta = 1/L$ satisfies, for every $k \ge 1$,*
 
 $$
 f(\mathbf{x}_k) - f(\mathbf{x}^\star) \;\le\; \frac{L\, \|\mathbf{x}_0 - \mathbf{x}^\star\|^2}{2k}.
-\tag{35.3.8}
 $$
+
+<p align="right">(35.3.8)</p>
 
 <a id="eq_mdl-opt-rate-convex" name="eq_mdl-opt-rate-convex"></a>
 
@@ -3203,8 +3234,9 @@ Gradient descent with $\eta = 1/L$ satisfies*
 $$
 f(\mathbf{x}_k) - f(\mathbf{x}^\star)
 \;\le\; \left(1 - \frac{\mu}{L}\right)^{k} \left( f(\mathbf{x}_0) - f(\mathbf{x}^\star) \right).
-\tag{35.3.9}
 $$
+
+<p align="right">(35.3.9)</p>
 
 <a id="eq_mdl-opt-rate-strong" name="eq_mdl-opt-rate-strong"></a>
 
@@ -3223,8 +3255,9 @@ gives
 $$
 \frac12\, \|\nabla f(\mathbf{x})\|^2 \;\ge\; \mu \left( f(\mathbf{x}) - f(\mathbf{x}^\star) \right)
 \qquad \textrm{for all } \mathbf{x}.
-\tag{35.3.10}
 $$
+
+<p align="right">(35.3.10)</p>
 
 <a id="eq_mdl-opt-pl" name="eq_mdl-opt-pl"></a>
 
@@ -3387,8 +3420,9 @@ $\mathbf{x}$ is*
 $$
 \nabla^2 \mathrm{lse}(\mathbf{x}) = \mathrm{diag}(\mathbf{s}) - \mathbf{s}\mathbf{s}^\top,
 \qquad \mathbf{s} = \mathrm{softmax}(\mathbf{x}),
-\tag{35.3.11}
 $$
+
+<p align="right">(35.3.11)</p>
 
 <a id="eq_mdl-opt-lse-hessian" name="eq_mdl-opt-lse-hessian"></a>
 
@@ -3986,8 +4020,9 @@ $$
 \hat{\mathbf{g}}_b(\mathbf{x}) = \frac{1}{b} \sum_{i \in \mathcal{B}} \nabla f_i(\mathbf{x}),
 \qquad
 \mathbf{x}_{k+1} = \mathbf{x}_k - \eta_k\, \hat{\mathbf{g}}_b(\mathbf{x}_k).
-\tag{35.4.1}
 $$
+
+<p align="right">(35.4.1)</p>
 
 <a id="eq_mdl-opt-minibatch" name="eq_mdl-opt-minibatch"></a>
 
@@ -4023,8 +4058,9 @@ $$
 \mathbb{E}\big[\hat{\mathbf{g}}_b(\mathbf{x})\big] = \nabla f(\mathbf{x}),
 \qquad
 \mathbb{E}\big[\|\hat{\mathbf{g}}_b(\mathbf{x}) - \nabla f(\mathbf{x})\|^2\big] = \frac{\operatorname{tr} \boldsymbol{\Sigma}}{b}.
-\tag{35.4.2}
 $$
+
+<p align="right">(35.4.2)</p>
 
 <a id="eq_mdl-opt-variance" name="eq_mdl-opt-variance"></a>
 
@@ -4155,8 +4191,9 @@ remainder $e_k - V$ shrinks by $\rho^2$ at every step, giving
 
 $$
 e_k = V + \rho^{2k}\,(e_0 - V)
-\tag{35.4.3}
 $$
+
+<p align="right">(35.4.3)</p>
 
 <a id="eq_mdl-opt-noise-floor-trajectory" name="eq_mdl-opt-noise-floor-trajectory"></a>
 
@@ -4167,8 +4204,9 @@ V = \frac{\eta^2 \sigma^2}{1 - \rho^2}
 = \frac{\eta\, \sigma^2}{\lambda\, (2 - \eta\lambda)}
 \;\approx\; \frac{\eta\, \sigma^2}{2\lambda}
 \qquad (\eta\lambda \ll 1).
-\tag{35.4.4}
 $$
+
+<p align="right">(35.4.4)</p>
 
 <a id="eq_mdl-opt-noise-ball" name="eq_mdl-opt-noise-ball"></a>
 
@@ -4266,8 +4304,9 @@ $$
 \sum_{k} \eta_k = \infty,
 \qquad
 \sum_{k} \eta_k^2 < \infty.
-\tag{35.4.5}
 $$
+
+<p align="right">(35.4.5)</p>
 
 <a id="eq_mdl-opt-robbins-monro" name="eq_mdl-opt-robbins-monro"></a>
 
@@ -4368,8 +4407,9 @@ $k\, e_k \to A$, where*
 
 $$
 A = \frac{c^2 \sigma^2}{2c\mu - 1}.
-\tag{35.4.6}
 $$
+
+<p align="right">(35.4.6)</p>
 
 <a id="eq_mdl-opt-one-over-k-constant" name="eq_mdl-opt-one-over-k-constant"></a>
 
@@ -4568,8 +4608,9 @@ iterate $\bar{\mathbf{x}}_K = \frac1K \sum_{k=0}^{K-1} \mathbf{x}_k$ satisfies*
 
 $$
 \mathbb{E}\big[f(\bar{\mathbf{x}}_K)\big] - f^\star \;\le\; \frac{D^2}{2\eta K} + \frac{\eta\, G^2}{2},
-\tag{35.4.7}
 $$
+
+<p align="right">(35.4.7)</p>
 
 <a id="eq_mdl-opt-convex-averaged" name="eq_mdl-opt-convex-averaged"></a>
 
@@ -4662,8 +4703,9 @@ $$
 \mathbb{E}\left[\mathbf{g}_k \mid \mathbf{x}_k\right] = \nabla f(\mathbf{x}_k),
 \qquad
 \mathbb{E}\left[\|\mathbf{g}_k - \nabla f(\mathbf{x}_k)\|^2 \mid \mathbf{x}_k\right] \;\le\; \sigma^2.
-\tag{35.4.8}
 $$
+
+<p align="right">(35.4.8)</p>
 
 <a id="eq_mdl-opt-sgd-oracle" name="eq_mdl-opt-sgd-oracle"></a>
 
@@ -4684,8 +4726,9 @@ $\eta \le 1/L$. Then*
 $$
 \frac{1}{K} \sum_{k=0}^{K-1} \mathbb{E}\left[\|\nabla f(\mathbf{x}_k)\|^2\right]
 \;\le\; \frac{2\Delta}{\eta K} + L\eta\sigma^2,
-\tag{35.4.9}
 $$
+
+<p align="right">(35.4.9)</p>
 
 <a id="eq_mdl-opt-ghadimi-lan" name="eq_mdl-opt-ghadimi-lan"></a>
 
@@ -4697,8 +4740,9 @@ run,*
 $$
 \mathbb{E}\left[\|\nabla f(\mathbf{x}_R)\|^2\right]
 \;\le\; \frac{2L\Delta}{K} + 2\sigma\,\sqrt{\frac{2L\Delta}{K}}.
-\tag{35.4.10}
 $$
+
+<p align="right">(35.4.10)</p>
 
 <a id="eq_mdl-opt-ghadimi-lan-balanced" name="eq_mdl-opt-ghadimi-lan-balanced"></a>
 
@@ -4871,8 +4915,9 @@ gradient) estimator (Johnson & Zhang, 2013),
 $$
 \tilde{\mathbf{g}}_i(\mathbf{x})
 = \nabla f_i(\mathbf{x}) - \nabla f_i(\tilde{\mathbf{x}}) + \nabla f(\tilde{\mathbf{x}}).
-\tag{35.4.11}
 $$
+
+<p align="right">(35.4.11)</p>
 
 <a id="eq_mdl-opt-svrg" name="eq_mdl-opt-svrg"></a>
 
@@ -4897,8 +4942,9 @@ $$
 \mathbb{E}_i\big\|\tilde{\mathbf{g}}_i(\mathbf{x}) - \nabla f(\mathbf{x})\big\|^2
 \;\le\; \mathbb{E}_i\big\|\nabla f_i(\mathbf{x}) - \nabla f_i(\tilde{\mathbf{x}})\big\|^2
 \;\le\; L_{\max}^2\, \|\mathbf{x} - \tilde{\mathbf{x}}\|^2 .
-\tag{35.4.12}
 $$
+
+<p align="right">(35.4.12)</p>
 
 <a id="eq_mdl-opt-svrg-variance" name="eq_mdl-opt-svrg-variance"></a>
 
@@ -5351,8 +5397,9 @@ $$
 \mathbf{s}_t = \mathbf{s}_{t-1} + \mathbf{g}_t \odot \mathbf{g}_t,
 \qquad
 \mathbf{x}_{t+1} = \mathbf{x}_t - \frac{\eta}{\sqrt{\mathbf{s}_t} + \epsilon}\, \mathbf{g}_t,
-\tag{35.5.1}
 $$
+
+<p align="right">(35.5.1)</p>
 
 <a id="eq_mdl-opt-adagrad" name="eq_mdl-opt-adagrad"></a>
 
@@ -5438,8 +5485,9 @@ $$
 \mathbf{v}_t = \beta_2\, \mathbf{v}_{t-1} + (1 - \beta_2)\, \mathbf{g}_t^2,
 \qquad
 \mathbf{x}_{t+1} = \mathbf{x}_t - \frac{\eta}{\sqrt{\mathbf{v}_t} + \epsilon}\, \mathbf{g}_t .
-\tag{35.5.2}
 $$
+
+<p align="right">(35.5.2)</p>
 
 <a id="eq_mdl-opt-rmsprop" name="eq_mdl-opt-rmsprop"></a>
 
@@ -5468,8 +5516,9 @@ $$
 \hat{\mathbf{v}}_t &= \mathbf{v}_t / (1 - \beta_2^t), \\
 \mathbf{x}_{t+1} &= \mathbf{x}_t - \eta\; \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon},
 \end{aligned}
-\tag{35.5.3}
 $$
+
+<p align="right">(35.5.3)</p>
 
 <a id="eq_mdl-opt-adam" name="eq_mdl-opt-adam"></a>
 
@@ -5491,8 +5540,9 @@ $$
 \mathbb{E}[\mathbf{v}_t]
 = (1 - \beta_2)\, \overline{\mathbf{g}^2} \sum_{\tau=1}^{t} \beta_2^{\,t-\tau}
 = \left(1 - \beta_2^t\right) \overline{\mathbf{g}^2} .
-\tag{35.5.4}
 $$
+
+<p align="right">(35.5.4)</p>
 
 <a id="eq_mdl-opt-bias-correction" name="eq_mdl-opt-bias-correction"></a>
 
@@ -5852,8 +5902,9 @@ f_t(x) =
 C\,x, & t \bmod 3 = 1, \\
 -x, & \textrm{otherwise}.
 \end{cases}
-\tag{35.5.5}
 $$
+
+<p align="right">(35.5.5)</p>
 
 <a id="eq_mdl-opt-reddi" name="eq_mdl-opt-reddi"></a>
 
@@ -5971,8 +6022,9 @@ $$
 \frac{\eta\,\lambda}{\sqrt{\hat{v}_{t,i}} + \epsilon}\; w_{t,i}
 \qquad \textrm{versus} \qquad
 \textrm{decoupled:}\quad \eta\,\lambda\, w_{t,i} .
-\tag{35.5.6}
 $$
+
+<p align="right">(35.5.6)</p>
 
 <a id="eq_mdl-opt-adamw" name="eq_mdl-opt-adamw"></a>
 
@@ -5986,8 +6038,9 @@ directly on the parameters:
 
 $$
 \mathbf{w}_{t+1} = (1 - \eta\lambda)\, \mathbf{w}_t - \eta\; \frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t} + \epsilon}.
-\tag{35.5.7}
 $$
+
+<p align="right">(35.5.7)</p>
 
 <a id="eq_mdl-opt-adamw-decoupled" name="eq_mdl-opt-adamw-decoupled"></a>
 
@@ -6067,8 +6120,9 @@ at $\mathbf{w}$ if and only if, for every coordinate $i$,*
 $$
 \lambda\, w_i \bigl(|g_i| + \epsilon\bigr) = -g_i ,
 \qquad g_i = \partial_i \ell(\mathbf{w}).
-\tag{35.5.8}
 $$
+
+<p align="right">(35.5.8)</p>
 
 <a id="eq_mdl-opt-adamw-fixed-point" name="eq_mdl-opt-adamw-fixed-point"></a>
 
@@ -6253,8 +6307,9 @@ unstacked gradient matrix. For symmetric invertible factors,
 $$
 \bigl(\mathbf{S}_{\mathrm{in}} \otimes \mathbf{S}_{\mathrm{out}}\bigr)^{-1} \mathrm{vec}(\mathbf{V})
 = \mathrm{vec}\bigl(\mathbf{S}_{\mathrm{out}}^{-1}\, \mathbf{V}\, \mathbf{S}_{\mathrm{in}}^{-1}\bigr).
-\tag{35.5.9}
 $$
+
+<p align="right">(35.5.9)</p>
 
 <a id="eq_mdl-opt-kronecker" name="eq_mdl-opt-kronecker"></a>
 
@@ -6647,8 +6702,9 @@ such that*
 
 $$
 \nabla f(\mathbf{x}^\star) + \nu^\star\,\nabla h(\mathbf{x}^\star) = \mathbf{0}.
-\tag{35.6.1}
 $$
+
+<p align="right">(35.6.1)</p>
 
 <a id="eq_mdl-opt-lagrange-condition" name="eq_mdl-opt-lagrange-condition"></a>
 
@@ -6684,8 +6740,9 @@ objective:
 
 $$
 \mathcal{L}(\mathbf{x}, \nu) = f(\mathbf{x}) + \nu\, h(\mathbf{x}).
-\tag{35.6.2}
 $$
+
+<p align="right">(35.6.2)</p>
 
 <a id="eq_mdl-opt-lagrangian-eq" name="eq_mdl-opt-lagrangian-eq"></a>
 
@@ -6848,8 +6905,9 @@ problem
 $$
 \min_{\mathbf{x}}\; f(\mathbf{x}) \quad \textrm{subject to} \quad
 g_i(\mathbf{x}) \le 0,\; i = 1, \ldots, m, \qquad h_j(\mathbf{x}) = 0,\; j = 1, \ldots, p.
-\tag{35.6.3}
 $$
+
+<p align="right">(35.6.3)</p>
 
 <a id="eq_mdl-opt-standard-problem" name="eq_mdl-opt-standard-problem"></a>
 
@@ -6860,8 +6918,9 @@ $$
 \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu})
 = f(\mathbf{x}) + \sum_{i=1}^m \lambda_i\, g_i(\mathbf{x}) + \sum_{j=1}^p \nu_j\, h_j(\mathbf{x}),
 \qquad \lambda_i \ge 0.
-\tag{35.6.4}
 $$
+
+<p align="right">(35.6.4)</p>
 
 <a id="eq_mdl-opt-lagrangian" name="eq_mdl-opt-lagrangian"></a>
 
@@ -6881,8 +6940,9 @@ $$
 &\textrm{complementary slackness:}
 && \lambda_i^\star\, g_i(\mathbf{x}^\star) = 0 \quad \textrm{for every } i.
 \end{aligned}
-\tag{35.6.5}
 $$
+
+<p align="right">(35.6.5)</p>
 
 <a id="eq_mdl-opt-kkt" name="eq_mdl-opt-kkt"></a>
 
@@ -6950,8 +7010,9 @@ g_i(\bar{\mathbf{x}}) &< 0 \quad\textrm{for every } g_i \textrm{ that is not aff
 g_i(\bar{\mathbf{x}}) &\le 0 \quad\textrm{for every affine } g_i, \\
 h_j(\bar{\mathbf{x}}) &= 0 \quad\textrm{for every } j.
 \end{aligned}
-\tag{35.6.6}
 $$
+
+<p align="right">(35.6.6)</p>
 
 <a id="eq_mdl-opt-slater" name="eq_mdl-opt-slater"></a>
 
@@ -7054,8 +7115,9 @@ inequality):
 $$
 \left(\mathbf{y} - \Pi_C(\mathbf{y})\right)^\top \left(\mathbf{x} - \Pi_C(\mathbf{y})\right) \;\le\; 0
 \qquad \textrm{for all } \mathbf{x} \in C.
-\tag{35.6.7}
 $$
+
+<p align="right">(35.6.7)</p>
 
 <a id="eq_mdl-opt-proj-variational" name="eq_mdl-opt-proj-variational"></a>
 
@@ -7144,8 +7206,9 @@ by projecting after every gradient step:
 
 $$
 \mathbf{x}_{k+1} = \Pi_C\left(\mathbf{x}_k - \eta\, \nabla f(\mathbf{x}_k)\right).
-\tag{35.6.8}
 $$
+
+<p align="right">(35.6.8)</p>
 
 <a id="eq_mdl-opt-pgd" name="eq_mdl-opt-pgd"></a>
 
@@ -7184,8 +7247,9 @@ let $\eta > 0$. Then the iterates of [Eq. 35.6.8](#eq_mdl-opt-pgd) satisfy*
 $$
 \|\mathbf{x}_{k+1} - \mathbf{x}^\star\| \;\le\; \rho\, \|\mathbf{x}_k - \mathbf{x}^\star\|,
 \qquad \rho = \max\left(|1 - \eta\mu|,\; |1 - \eta L|\right).
-\tag{35.6.9}
 $$
+
+<p align="right">(35.6.9)</p>
 
 <a id="eq_mdl-opt-pgd-contraction" name="eq_mdl-opt-pgd-contraction"></a>
 
@@ -7327,8 +7391,9 @@ $y_i \le \tau$. Putting both cases together gives
 $$
 x_i^\star = \max(y_i - \tau,\, 0),
 \qquad \textrm{with } \tau \textrm{ set by } \sum_i \max(y_i - \tau,\, 0) = 1.
-\tag{35.6.10}
 $$
+
+<p align="right">(35.6.10)</p>
 
 <a id="eq_mdl-opt-simplex" name="eq_mdl-opt-simplex"></a>
 
@@ -7521,8 +7586,9 @@ These two cases partition the real line and combine into **soft-thresholding**,
 
 $$
 \mathrm{prox}_{\lambda|\cdot|}(z) \;=\; \mathrm{sign}(z)\, \max\left(|z| - \lambda,\, 0\right).
-\tag{35.6.11}
 $$
+
+<p align="right">(35.6.11)</p>
 
 <a id="eq_mdl-opt-soft-threshold" name="eq_mdl-opt-soft-threshold"></a>
 
@@ -7544,8 +7610,9 @@ against staying close to a reference point $\mathbf{z}$:
 
 $$
 \mathrm{prox}_{\psi}(\mathbf{z}) \;=\; \mathop{\mathrm{argmin}}_{\mathbf{x}}\; \left( \psi(\mathbf{x}) + \tfrac12\, \|\mathbf{x} - \mathbf{z}\|^2 \right).
-\tag{35.6.12}
 $$
+
+<p align="right">(35.6.12)</p>
 
 <a id="eq_mdl-opt-prox" name="eq_mdl-opt-prox"></a>
 
@@ -7596,8 +7663,9 @@ step on the kinked part. Iterating this update,
 
 $$
 \mathbf{x}_{k+1} = \mathrm{prox}_{\eta\psi}\left(\mathbf{x}_k - \eta\, \nabla s(\mathbf{x}_k)\right),
-\tag{35.6.13}
 $$
+
+<p align="right">(35.6.13)</p>
 
 <a id="eq_mdl-opt-ista" name="eq_mdl-opt-ista"></a>
 
@@ -7659,8 +7727,9 @@ closed form:
 $$
 w_j \leftarrow \frac{\mathrm{sign}(c_j)\,\max(|c_j| - \lambda,\, 0)}{\|\mathbf{a}_j\|^2},
 \qquad c_j = \mathbf{a}_j^\top\mathbf{r}_{-j}.
-\tag{35.6.14}
 $$
+
+<p align="right">(35.6.14)</p>
 
 <a id="eq_mdl-opt-lasso-coordinate" name="eq_mdl-opt-lasso-coordinate"></a>
 
@@ -7677,8 +7746,9 @@ coordinate-wise smoothness constants $L_j$,
 $$
 f(\mathbf x+t\mathbf e_j)
 \le f(\mathbf x)+t\,\partial_jf(\mathbf x)+\tfrac12L_jt^2,
-\tag{35.6.15}
 $$
+
+<p align="right">(35.6.15)</p>
 
 <a id="eq_mdl-coordinate-smoothness" name="eq_mdl-coordinate-smoothness"></a>
 
@@ -7687,8 +7757,9 @@ where minimizing the quadratic upper bound over $t$ produces the
 
 $$
 x_j\leftarrow x_j-\frac{1}{L_j}\partial_jf(\mathbf x).
-\tag{35.6.16}
 $$
+
+<p align="right">(35.6.16)</p>
 
 <a id="eq_mdl-coordinate-step" name="eq_mdl-coordinate-step"></a>
 
@@ -7701,8 +7772,9 @@ the upper bound is exact with $L_j = A_{jj}$, and the update
 
 $$
 x_j\leftarrow x_j-\frac{(\mathbf{A}\mathbf x-\mathbf b)_j}{A_{jj}}
-\tag{35.6.17}
 $$
+
+<p align="right">(35.6.17)</p>
 
 <a id="eq_mdl-quadratic-coordinate" name="eq_mdl-quadratic-coordinate"></a>
 
@@ -8102,8 +8174,9 @@ minimum value as a simple function of $\lambda$:
 
 $$
 q(\lambda) \;=\; \frac{25}{2}\,\frac{\lambda}{1 + \lambda} \;-\; \frac{\lambda}{2}.
-\tag{35.7.1}
 $$
+
+<p align="right">(35.7.1)</p>
 
 <a id="eq_mdl-opt-ball-dual" name="eq_mdl-opt-ball-dual"></a>
 
@@ -8194,8 +8267,9 @@ The **Lagrange dual function** is
 
 $$
 q(\boldsymbol{\lambda}, \boldsymbol{\nu}) = \inf_{\mathbf{x} \in \mathcal{D}}\; \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}, \boldsymbol{\nu}).
-\tag{35.7.2}
 $$
+
+<p align="right">(35.7.2)</p>
 
 <a id="eq_mdl-opt-dual-function" name="eq_mdl-opt-dual-function"></a>
 
@@ -8246,8 +8320,9 @@ $q(\boldsymbol{\lambda}, \boldsymbol{\nu}) \le f(\mathbf{x})$. Consequently,*
 $$
 d^\star \;=\; \sup_{\boldsymbol{\lambda} \succeq 0,\, \boldsymbol{\nu}} q(\boldsymbol{\lambda}, \boldsymbol{\nu})
 \;\le\; \inf_{\mathbf{x}\ \textrm{feasible}} f(\mathbf{x}) \;=\; p^\star.
-\tag{35.7.3}
 $$
+
+<p align="right">(35.7.3)</p>
 
 <a id="eq_mdl-opt-weak-duality" name="eq_mdl-opt-weak-duality"></a>
 
@@ -8418,8 +8493,9 @@ $$
 \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}, \boldsymbol{\nu})
 \;\le\; \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)
 \;\le\; \mathcal{L}(\mathbf{x}, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star).
-\tag{35.7.4}
 $$
+
+<p align="right">(35.7.4)</p>
 
 <a id="eq_mdl-opt-saddle-point" name="eq_mdl-opt-saddle-point"></a>
 
@@ -8560,8 +8636,9 @@ Then for all $\mathbf{u}$ and $\mathbf{v}$,*
 
 $$
 p^\star(\mathbf{u}, \mathbf{v}) \;\ge\; p^\star(\mathbf{0}, \mathbf{0}) - \boldsymbol{\lambda}^{\star\top} \mathbf{u} - \boldsymbol{\nu}^{\star\top} \mathbf{v},
-\tag{35.7.5}
 $$
+
+<p align="right">(35.7.5)</p>
 
 <a id="eq_mdl-opt-shadow-price" name="eq_mdl-opt-shadow-price"></a>
 
@@ -8781,8 +8858,9 @@ for conjugates and a star $\star$ for optima):
 
 $$
 f^*(\mathbf{y}) \;=\; \sup_{\mathbf{x}} \;\left( \mathbf{y}^\top \mathbf{x} - f(\mathbf{x}) \right).
-\tag{35.7.6}
 $$
+
+<p align="right">(35.7.6)</p>
 
 <a id="eq_mdl-opt-conjugate" name="eq_mdl-opt-conjugate"></a>
 
@@ -8823,8 +8901,9 @@ inequality**,
 $$
 \mathbf{y}^\top \mathbf{x} \;\le\; f(\mathbf{x}) + f^*(\mathbf{y})
 \qquad \textrm{for all } \mathbf{x}, \mathbf{y}.
-\tag{35.7.7}
 $$
+
+<p align="right">(35.7.7)</p>
 
 <a id="eq_mdl-opt-fenchel-young" name="eq_mdl-opt-fenchel-young"></a>
 
@@ -8877,8 +8956,9 @@ q(\boldsymbol{\lambda})
 &= -\sup_{\mathbf{x}} \left[ (-\mathbf{A}^\top\boldsymbol{\lambda})^\top\mathbf{x} - f(\mathbf{x}) \right] - \mathbf{b}^\top\boldsymbol{\lambda} \\
 &= -f^*(-\mathbf{A}^\top\boldsymbol{\lambda}) - \mathbf{b}^\top\boldsymbol{\lambda}.
 \end{aligned}
-\tag{35.7.8}
 $$
+
+<p align="right">(35.7.8)</p>
 
 <a id="eq_mdl-opt-dual-conjugate" name="eq_mdl-opt-dual-conjugate"></a>
 
@@ -8956,8 +9036,9 @@ $$
 \end{cases} \\
 \mathrm{lse}(\mathbf{x}) &= \max_{\mathbf{p} \in \Delta} \left( \mathbf{p}^\top \mathbf{x} + H(\mathbf{p}) \right) \quad \textrm{(dually)}.
 \end{aligned}
-\tag{35.7.9}
 $$
+
+<p align="right">(35.7.9)</p>
 
 <a id="eq_mdl-opt-lse-entropy" name="eq_mdl-opt-lse-entropy"></a>
 
@@ -9001,8 +9082,9 @@ widest possible margin. Its primal problem is
 $$
 \min_{\mathbf{w}, b}\; \tfrac12 \|\mathbf{w}\|^2
 \quad \textrm{subject to} \quad y_i\,(\mathbf{w}^\top \mathbf{x}_i + b) \ge 1, \;\; i = 1, \ldots, n.
-\tag{35.7.10}
 $$
+
+<p align="right">(35.7.10)</p>
 
 <a id="eq_mdl-opt-svm-primal" name="eq_mdl-opt-svm-primal"></a>
 
@@ -9050,8 +9132,9 @@ $\mathcal{L}$ yields the **SVM dual**:
 $$
 \max_{\boldsymbol{\alpha} \succeq 0,\ \sum_i \alpha_i y_i = 0}\;\;
 \sum_i \alpha_i \;-\; \tfrac12 \sum_{i,j} \alpha_i \alpha_j\, y_i y_j\, \mathbf{x}_i^\top \mathbf{x}_j.
-\tag{35.7.11}
 $$
+
+<p align="right">(35.7.11)</p>
 
 <a id="eq_mdl-opt-svm-dual" name="eq_mdl-opt-svm-dual"></a>
 
@@ -9090,8 +9173,9 @@ dual becomes
 
 $$
 \max_{\boldsymbol{\alpha} \succeq 0}\;\; \mathbf{1}^\top \boldsymbol{\alpha} - \tfrac12 \boldsymbol{\alpha}^\top \mathbf{Q}\, \boldsymbol{\alpha},
-\tag{35.7.12}
 $$
+
+<p align="right">(35.7.12)</p>
 
 <a id="eq_mdl-opt-svm-dual-folded" name="eq_mdl-opt-svm-dual-folded"></a>
 
@@ -9176,8 +9260,9 @@ allocation.) To maximize the total rate, we solve
 $$
 \max_{\mathbf{P}}\; U(\mathbf{P}) = \sum_{i=1}^n \log\left(1 + \frac{P_i}{N_i}\right)
 \quad \textrm{subject to} \quad P_i \ge 0, \;\; \sum_i P_i = P.
-\tag{35.7.13}
 $$
+
+<p align="right">(35.7.13)</p>
 
 <a id="eq_mdl-opt-waterfilling" name="eq_mdl-opt-waterfilling"></a>
 
@@ -9670,8 +9755,9 @@ of $p$ binary digits after the binary point,
 
 $$
 x = (-1)^s \cdot (1.b_1 b_2 \ldots b_p)_2 \cdot 2^{e},
-\tag{35.8.1}
 $$
+
+<p align="right">(35.8.1)</p>
 
 <a id="eq_mdl-opt-float-format" name="eq_mdl-opt-float-format"></a>
 
@@ -9692,8 +9778,9 @@ $x$ that rounds to a normal number satisfies
 
 $$
 \mathrm{fl}(x) = x\,(1 + \delta), \qquad |\delta| \le u = \tfrac12\,\varepsilon_{\mathrm{mach}} = 2^{-p-1} .
-\tag{35.8.2}
 $$
+
+<p align="right">(35.8.2)</p>
 
 <a id="eq_mdl-opt-rounding-model" name="eq_mdl-opt-rounding-model"></a>
 
@@ -9844,8 +9931,9 @@ reads
 
 $$
 \mathrm{fl}(w-\eta g)=w \qquad \textrm{whenever } |\eta g|<2^{e-p-1}=u\,2^e .
-\tag{35.8.3}
 $$
+
+<p align="right">(35.8.3)</p>
 
 <a id="eq_mdl-opt-small-update" name="eq_mdl-opt-small-update"></a>
 
@@ -9932,8 +10020,9 @@ $e^{-c}$ leaves the ratio untouched, so softmax is *shift-invariant*:
 $$
 \mathrm{softmax}(\mathbf{z} - c\mathbf{1}) = \mathrm{softmax}(\mathbf{z})
 \qquad \textrm{for every } c \in \mathbb{R}.
-\tag{35.8.4}
 $$
+
+<p align="right">(35.8.4)</p>
 
 <a id="eq_mdl-opt-softmax-shift" name="eq_mdl-opt-softmax-shift"></a>
 
@@ -9943,8 +10032,9 @@ which is the logarithm of the softmax denominator:
 
 $$
 \mathrm{lse}(\mathbf{z}) = c + \log \sum_{j=1}^n e^{z_j - c} .
-\tag{35.8.5}
 $$
+
+<p align="right">(35.8.5)</p>
 
 <a id="eq_mdl-opt-stable-lse" name="eq_mdl-opt-stable-lse"></a>
 
@@ -10035,8 +10125,9 @@ the probabilities themselves:
 $$
 \log \mathrm{softmax}(\mathbf{z})_i = (z_i - c) - \log \sum_{j=1}^n e^{z_j - c},
 \qquad c=\max_j z_j .
-\tag{35.8.6}
 $$
+
+<p align="right">(35.8.6)</p>
 
 <a id="eq_mdl-opt-log-softmax" name="eq_mdl-opt-log-softmax"></a>
 
@@ -10097,8 +10188,9 @@ The cross-entropy loss for label $y$ is simply the negative log-softmax, so
 
 $$
 -\log \mathrm{softmax}(\mathbf{z})_y = \mathrm{lse}(\mathbf{z}) - z_y .
-\tag{35.8.7}
 $$
+
+<p align="right">(35.8.7)</p>
 
 <a id="eq_mdl-opt-ce-from-logits" name="eq_mdl-opt-ce-from-logits"></a>
 
@@ -10163,8 +10255,9 @@ gives the amplification factor
 
 $$
 \kappa_f(x)=\left|\frac{x\,f'(x)}{f(x)}\right| .
-\tag{35.8.8}
 $$
+
+<p align="right">(35.8.8)</p>
 
 <a id="eq_mdl-opt-kappa-f" name="eq_mdl-opt-kappa-f"></a>
 
@@ -10186,8 +10279,9 @@ $$
 \frac{|(\hat a-\hat b)-(a-b)|}{|a-b|}
 =\frac{|a\delta_a-b\delta_b|}{|a-b|}
 \le \frac{|a| + |b|}{|a - b|}\; u .
-\tag{35.8.9}
 $$
+
+<p align="right">(35.8.9)</p>
 
 <a id="eq_mdl-opt-cancellation-factor" name="eq_mdl-opt-cancellation-factor"></a>
 
@@ -10368,8 +10462,9 @@ $$
 m_k = m_{k-1} + \frac{d_k}{k},
 \qquad
 M_k = M_{k-1} + d_k\,(x_k - m_k).
-\tag{35.8.10}
 $$
+
+<p align="right">(35.8.10)</p>
 
 <a id="eq_mdl-opt-welford" name="eq_mdl-opt-welford"></a>
 
@@ -10602,8 +10697,9 @@ Relative to the size of $\mathbf A$, the backward error is
 
 $$
 \omega=\frac{\|\mathbf b-\mathbf A\hat{\mathbf x}\|}{\|\mathbf A\|\,\|\hat{\mathbf x}\|} .
-\tag{35.8.11}
 $$
+
+<p align="right">(35.8.11)</p>
 
 <a id="eq_mdl-opt-residual-backward-error" name="eq_mdl-opt-residual-backward-error"></a>
 
@@ -10630,8 +10726,9 @@ $\|\Delta\mathbf{A}\| \le \omega \|\mathbf{A}\|$. Then*
 $$
 \frac{\|\hat{\mathbf{x}} - \mathbf{x}\|}{\|\hat{\mathbf{x}}\|}
 \;\le\; \kappa(\mathbf{A})\, \omega .
-\tag{35.8.12}
 $$
+
+<p align="right">(35.8.12)</p>
 
 <a id="eq_mdl-opt-backward-forward" name="eq_mdl-opt-backward-forward"></a>
 
@@ -10757,8 +10854,9 @@ algebraically equivalent route through a worse-conditioned matrix
 
 $$
 \kappa(\mathbf{A}^\top\mathbf{A}) = \kappa(\mathbf{A})^2 .
-\tag{35.8.13}
 $$
+
+<p align="right">(35.8.13)</p>
 
 <a id="eq_mdl-opt-kappa-squared" name="eq_mdl-opt-kappa-squared"></a>
 
@@ -10828,8 +10926,9 @@ whose minimizer is
 
 $$
 \mathbf{w}_\lambda = (\mathbf{A}^\top\mathbf{A} + \lambda \mathbf{I})^{-1} \mathbf{A}^\top \mathbf{b} ,
-\tag{35.8.14}
 $$
+
+<p align="right">(35.8.14)</p>
 
 <a id="eq_mdl-opt-ridge-solution" name="eq_mdl-opt-ridge-solution"></a>
 
@@ -10843,8 +10942,9 @@ invertible even when $\mathbf A$ is rank deficient, and
 $$
 \kappa(\mathbf{A}^\top\mathbf{A} + \lambda\mathbf{I})
 = \frac{\sigma_1^2 + \lambda}{\sigma_d^2 + \lambda} .
-\tag{35.8.15}
 $$
+
+<p align="right">(35.8.15)</p>
 
 <a id="eq_mdl-opt-ridge-kappa" name="eq_mdl-opt-ridge-kappa"></a>
 
@@ -10864,8 +10964,9 @@ the filter factors of [The Pseudoinverse and Least Squares](30_chapter_mdl-linea
 
 $$
 \mathbf w_\lambda=\sum_{i=1}^d\frac{\sigma_i^2}{\sigma_i^2+\lambda}\,(\mathbf v_i^\top\mathbf w_0)\,\mathbf v_i .
-\tag{35.8.16}
 $$
+
+<p align="right">(35.8.16)</p>
 
 <a id="eq_mdl-opt-filter-factors" name="eq_mdl-opt-filter-factors"></a>
 
@@ -10891,8 +10992,9 @@ $$
 k \le \left\lceil\frac{\log(1/\mathrm{tol})}{\log\frac{\kappa+1}{\kappa-1}}\right\rceil
 \le \left\lceil\frac\kappa2\,\log\frac1{\mathrm{tol}}\right\rceil
 \quad\textrm{steps.}
-\tag{35.8.17}
 $$
+
+<p align="right">(35.8.17)</p>
 
 <a id="eq_mdl-opt-gd-iteration-bound" name="eq_mdl-opt-gd-iteration-bound"></a>
 

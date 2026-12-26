@@ -1199,7 +1199,9 @@ whose number of tokens are $m$ and $n$, respectively,
 where $\mathbf{a}_i, \mathbf{b}_j \in \mathbb{R}^{d}$ ($i = 1, \ldots, m, j = 1, \ldots, n$) is a $d$-dimensional word vector.
 For soft alignment, we compute the attention weights $e_{ij} \in \mathbb{R}$ as
 
-$$e_{ij} = f(\mathbf{a}_i)^\top f(\mathbf{b}_j), \tag{1}$$
+$$e_{ij} = f(\mathbf{a}_i)^\top f(\mathbf{b}_j),$$
+
+<p align="right">(1)</p>
 
 <a id="eq_nli_e" name="eq_nli_e"></a>
 
@@ -1288,8 +1290,9 @@ $$
 \mathbf{v}_{A,i} &= g([\mathbf{a}_i, \boldsymbol{\beta}_i]), i = 1, \ldots, m\\
 \mathbf{v}_{B,j} &= g([\mathbf{b}_j, \boldsymbol{\alpha}_j]), j = 1, \ldots, n.
 \end{aligned}
-\tag{2}
 $$
+
+<p align="right">(2)</p>
 
 <a id="eq_nli_v_ab" name="eq_nli_v_ab"></a>
 

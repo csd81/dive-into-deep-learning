@@ -215,7 +215,9 @@ with keys $\mathbf{k}_i \in \mathbb{R}^{d}$ and values $\mathbf{v}_i \in
 \mathbb{R}^{d_v}$. Given a query $\mathbf{q} \in \mathbb{R}^{d}$, *attention
 pooling* returns a weighted sum of the values:
 
-$$\textrm{Attention}(\mathbf{q}, \mathcal{D}) \stackrel{\textrm{def}}{=} \sum_{i=1}^m \alpha(\mathbf{q}, \mathbf{k}_i) \mathbf{v}_i, \tag{10.1.1}$$
+$$\textrm{Attention}(\mathbf{q}, \mathcal{D}) \stackrel{\textrm{def}}{=} \sum_{i=1}^m \alpha(\mathbf{q}, \mathbf{k}_i) \mathbf{v}_i,$$
+
+<p align="right">(10.1.1)</p>
 
 <a id="eq_attention_pooling" name="eq_attention_pooling"></a>
 
@@ -228,7 +230,9 @@ To map arbitrary real-valued compatibility scores $a(\mathbf{q},
 \mathbf{k}_i)$ to convex weights, we apply the softmax function
 ([Section 3.1](08_chapter_linear-classification.md#sec_softmax)):
 
-$$\alpha(\mathbf{q}, \mathbf{k}_i) = \frac{\exp(a(\mathbf{q}, \mathbf{k}_i))}{\sum_j \exp(a(\mathbf{q}, \mathbf{k}_j))}. \tag{10.1.2}$$
+$$\alpha(\mathbf{q}, \mathbf{k}_i) = \frac{\exp(a(\mathbf{q}, \mathbf{k}_i))}{\sum_j \exp(a(\mathbf{q}, \mathbf{k}_j))}.$$
+
+<p align="right">(10.1.2)</p>
 
 <a id="eq_softmax_attention" name="eq_softmax_attention"></a>
 
@@ -284,7 +288,9 @@ $$K(\mathbf{q}, \mathbf{k}) = \exp\left(-\frac{\|\mathbf{q} - \mathbf{k}\|^2}{2\
 
 normalizing across keys yields the *Nadaraya--Watson estimator*:
 
-$$f(\mathbf{q}) = \sum_i \mathbf{v}_i \frac{K(\mathbf{q}, \mathbf{k}_i)}{\sum_j K(\mathbf{q}, \mathbf{k}_j)}. \tag{10.1.3}$$
+$$f(\mathbf{q}) = \sum_i \mathbf{v}_i \frac{K(\mathbf{q}, \mathbf{k}_i)}{\sum_j K(\mathbf{q}, \mathbf{k}_j)}.$$
+
+<p align="right">(10.1.3)</p>
 
 <a id="eq_nadaraya-watson" name="eq_nadaraya-watson"></a>
 
@@ -549,8 +555,9 @@ norms:
 
 $$
 a(\mathbf{q}, \mathbf{k}_i) = -\frac{1}{2} \|\mathbf{q} - \mathbf{k}_i\|^2 = \mathbf{q}^\top \mathbf{k}_i -\frac{1}{2} \|\mathbf{k}_i\|^2 -\frac{1}{2} \|\mathbf{q}\|^2.
-\tag{10.2.1}
 $$
+
+<p align="right">(10.2.1)</p>
 
 <a id="eq_gaussian-expansion" name="eq_gaussian-expansion"></a>
 
@@ -566,7 +573,9 @@ prior: a longer key attracts larger weight from every query aligned with it
 Early neural machine translation models instead used a one-hidden-layer MLP
 known as *additive attention* (Bahdanau et al., 2014):
 
-$$a(\mathbf{q}, \mathbf{k}) = \mathbf{w}_v^\top \tanh(\mathbf{W}_q \mathbf{q} + \mathbf{W}_k \mathbf{k}) \in \mathbb{R}, \tag{10.2.2}$$
+$$a(\mathbf{q}, \mathbf{k}) = \mathbf{w}_v^\top \tanh(\mathbf{W}_q \mathbf{q} + \mathbf{W}_k \mathbf{k}) \in \mathbb{R},$$
+
+<p align="right">(10.2.2)</p>
 
 <a id="eq_additive-attn" name="eq_additive-attn"></a>
 
@@ -592,7 +601,9 @@ softmax into regions of vanishing gradients at large $d$,
 Vaswani et al. (2017) divide by $\sqrt{d}$ to restore unit
 variance, giving the *scaled dot-product* score:
 
-$$a(\mathbf{q}, \mathbf{k}_i) = \mathbf{q}^\top \mathbf{k}_i / \sqrt{d}. \tag{10.2.3}$$
+$$a(\mathbf{q}, \mathbf{k}_i) = \mathbf{q}^\top \mathbf{k}_i / \sqrt{d}.$$
+
+<p align="right">(10.2.3)</p>
 
 <a id="eq_dot_product_attention" name="eq_dot_product_attention"></a>
 
@@ -600,7 +611,9 @@ Here $1/\sqrt{d}$ plays the role of the inverse temperature $1/\sigma^2$ in
 [Attention Pooling with Fixed Kernels](#sec_attention-pooling), calibrated automatically to the vector width
 $d$. Softmax normalization then yields the attention weights
 
-$$\alpha(\mathbf{q}, \mathbf{k}_i) = \mathrm{softmax}(a(\mathbf{q}, \mathbf{k}_i)) = \frac{\exp(\mathbf{q}^\top \mathbf{k}_i / \sqrt{d})}{\sum_{j=1}^m \exp(\mathbf{q}^\top \mathbf{k}_j / \sqrt{d})}, \tag{10.2.4}$$
+$$\alpha(\mathbf{q}, \mathbf{k}_i) = \mathrm{softmax}(a(\mathbf{q}, \mathbf{k}_i)) = \frac{\exp(\mathbf{q}^\top \mathbf{k}_i / \sqrt{d})}{\sum_{j=1}^m \exp(\mathbf{q}^\top \mathbf{k}_j / \sqrt{d})},$$
+
+<p align="right">(10.2.4)</p>
 
 <a id="eq_attn-scoring-alpha" name="eq_attn-scoring-alpha"></a>
 
@@ -645,8 +658,9 @@ The Jacobian of $\boldsymbol{\alpha} = \mathrm{softmax}(\mathbf{a})$,
 
 $$
 \frac{\partial \boldsymbol{\alpha}}{\partial \mathbf{a}} = \mathrm{diag}(\boldsymbol{\alpha}) - \boldsymbol{\alpha} \boldsymbol{\alpha}^\top,
-\tag{10.2.5}
 $$
+
+<p align="right">(10.2.5)</p>
 
 <a id="eq_softmax-jacobian" name="eq_softmax-jacobian"></a>
 
@@ -887,7 +901,9 @@ $\mathbf{V} \in \mathbb{R}^{m \times d_v}$ expresses scaled dot-product
 attention as two matrix multiplications and a row-wise softmax
 ([Figure: Shapes in scaled dot-product attention](#fig_attention-shapes)):
 
-$$\mathrm{softmax}\left(\frac{\mathbf{Q} \mathbf{K}^\top}{\sqrt{d}}\right) \mathbf{V} \in \mathbb{R}^{n \times d_v}. \tag{10.2.6}$$
+$$\mathrm{softmax}\left(\frac{\mathbf{Q} \mathbf{K}^\top}{\sqrt{d}}\right) \mathbf{V} \in \mathbb{R}^{n \times d_v}.$$
+
+<p align="right">(10.2.6)</p>
 
 <a id="eq_softmax_QK_V" name="eq_softmax_QK_V"></a>
 
@@ -1285,8 +1301,9 @@ when selected. Applying scaled dot-product attention yields one attention
 
 $$
 \mathrm{softmax}\left(\frac{(\mathbf{X}\mathbf{W}_q)(\mathbf{X}\mathbf{W}_k)^\top}{\sqrt{d_h}}\right)\mathbf{X}\mathbf{W}_v \in \mathbb{R}^{n \times d_v}.
-\tag{10.3.1}
 $$
+
+<p align="right">(10.3.1)</p>
 
 <a id="eq_self-attention" name="eq_self-attention"></a>
 
@@ -1453,8 +1470,9 @@ value projections $\mathbf{W}_i^{(q)}, \mathbf{W}_i^{(k)}, \mathbf{W}_i^{(v)}
 
 $$
 \mathbf{Z}_i = \mathrm{softmax}\left(\frac{(\mathbf{X}\mathbf{W}_i^{(q)})(\mathbf{X}\mathbf{W}_i^{(k)})^\top}{\sqrt{d_h}}\right)\mathbf{X}\mathbf{W}_i^{(v)} \in \mathbb{R}^{n \times d_h}, \qquad i = 1, \ldots, H,
-\tag{10.3.2}
 $$
+
+<p align="right">(10.3.2)</p>
 
 <a id="eq_multihead-head" name="eq_multihead-head"></a>
 
@@ -1463,8 +1481,9 @@ $\mathbf{W}_o \in \mathbb{R}^{H d_h \times d}$ ([Figure: Multi-head attention](#
 
 $$
 [\mathbf{Z}_1, \ldots, \mathbf{Z}_H]\, \mathbf{W}_o \in \mathbb{R}^{n \times d}.
-\tag{10.3.3}
 $$
+
+<p align="right">(10.3.3)</p>
 
 <a id="eq_multihead-output" name="eq_multihead-output"></a>
 
@@ -1482,8 +1501,9 @@ self-attention layer over $n$ tokens requires
 
 $$
 \underbrace{8nd^2}_{\textrm{projections}} \;+\; \underbrace{4n^2 d}_{\textrm{scores and mixing}} \quad \textrm{FLOPs,} \qquad 4d^2 \ \textrm{parameters.}
-\tag{10.3.4}
 $$
+
+<p align="right">(10.3.4)</p>
 
 <a id="eq_multihead-flops" name="eq_multihead-flops"></a>
 
@@ -1927,8 +1947,9 @@ sines and cosines at $d/2$ geometrically spaced frequencies $\omega_m =
 
 $$
 p_{i, 2m} = \sin\left(\frac{i}{10000^{2m/d}}\right), \qquad p_{i, 2m+1} = \cos\left(\frac{i}{10000^{2m/d}}\right).
-\tag{10.4.1}
 $$
+
+<p align="right">(10.4.1)</p>
 
 <a id="eq_sinusoidal-def" name="eq_sinusoidal-def"></a>
 
@@ -1972,8 +1993,9 @@ $$
 \begin{bmatrix} p_{i, 2m} \\ p_{i, 2m+1} \end{bmatrix}
 = \begin{bmatrix} \sin\left((i+\delta) \omega_m\right) \\ \cos\left((i+\delta) \omega_m\right) \end{bmatrix}
 = \begin{bmatrix} p_{i+\delta, 2m} \\ p_{i+\delta, 2m+1} \end{bmatrix}.
-\tag{10.4.2}
 $$
+
+<p align="right">(10.4.2)</p>
 
 <a id="eq_sinusoidal-rotation" name="eq_sinusoidal-rotation"></a>
 
@@ -1989,8 +2011,9 @@ $$
 &\quad + \underbrace{\mathbf{p}_i^\top \mathbf{A}\, \mathbf{x}_j}_{\textrm{position--content}}
 + \underbrace{\mathbf{p}_i^\top \mathbf{A}\, \mathbf{p}_j}_{\textrm{position--position}}.
 \end{aligned}
-\tag{10.4.3}
 $$
+
+<p align="right">(10.4.3)</p>
 
 <a id="eq_pos-four-terms" name="eq_pos-four-terms"></a>
 
@@ -2008,8 +2031,9 @@ depends only on the relative offset $j - i$:
 
 $$
 (\mathbf{R}_i \mathbf{q})^\top (\mathbf{R}_j \mathbf{k}) = \mathbf{q}^\top \mathbf{R}_i^\top \mathbf{R}_j \mathbf{k} = \mathbf{q}^\top \mathbf{R}_{j-i} \mathbf{k} \quad \textrm{for all } i, j.
-\tag{10.4.4}
 $$
+
+<p align="right">(10.4.4)</p>
 
 <a id="eq_rope-goal" name="eq_rope-goal"></a>
 
@@ -2029,8 +2053,9 @@ $$
 \mathbf{R}_i &= \begin{bmatrix} R(i\omega_0) & & \\ & \ddots & \\ & & R(i\omega_{d_h/2-1}) \end{bmatrix}, \\
 R(\alpha) &= \begin{bmatrix} \cos\alpha & -\sin\alpha \\ \sin\alpha & \cos\alpha \end{bmatrix}.
 \end{aligned}
-\tag{10.4.5}
 $$
+
+<p align="right">(10.4.5)</p>
 
 <a id="eq_rope-def" name="eq_rope-def"></a>
 
@@ -2099,8 +2124,9 @@ Two additional schemes leave token, query, and key vectors untouched:
 
   $$
   \mathrm{score}_{ij} = \frac{\mathbf{q}_i^\top \mathbf{k}_j}{\sqrt{d_h}} - m_h\,(i - j), \qquad m_h = 2^{-8h/H}.
-  \tag{10.4.6}
   $$
+
+  <p align="right">(10.4.6)</p>
 
 <a id="eq_alibi-def" name="eq_alibi-def"></a>
 
@@ -2600,8 +2626,9 @@ $$
 \underbrace{8 n d^2}_{\textrm{projections}} \;+\;
 \underbrace{4 n^2 d}_{\textrm{scores and mixing}} \;+\; O(Hn^2)
 \quad \textrm{FLOPs}.
-\tag{10.5.1}
 $$
+
+<p align="right">(10.5.1)</p>
 
 <a id="eq_attn-layer-flops" name="eq_attn-layer-flops"></a>
 
@@ -2691,8 +2718,9 @@ m' &= \max\big(m, \max_j a_j\big), \\
 s' &= s\, e^{m - m'} + \sum\nolimits_j e^{a_j - m'}, \\
 \mathbf{o}' &= \mathbf{o}\, e^{m - m'} + \sum\nolimits_j e^{a_j - m'}\, \mathbf{v}_j.
 \end{aligned}
-\tag{10.5.2}
 $$
+
+<p align="right">(10.5.2)</p>
 
 <a id="eq_online-softmax" name="eq_online-softmax"></a>
 
@@ -3207,8 +3235,9 @@ $$
 \qquad
 \mathbf{z}_t = \sum_{s \leq t} \phi(\mathbf{k}_s).
 \end{aligned}
-\tag{10.6.1}
 $$
+
+<p align="right">(10.6.1)</p>
 
 <a id="eq_linear-attn" name="eq_linear-attn"></a>
 
@@ -3222,8 +3251,9 @@ $$
 \mathbf{S}_t &= \mathbf{S}_{t-1} + \phi(\mathbf{k}_t)\, \mathbf{v}_t^\top, \\
 \mathbf{z}_t &= \mathbf{z}_{t-1} + \phi(\mathbf{k}_t),
 \end{aligned}
-\tag{10.6.2}
 $$
+
+<p align="right">(10.6.2)</p>
 
 <a id="eq_linear-attn-recurrence" name="eq_linear-attn-recurrence"></a>
 
@@ -3276,8 +3306,9 @@ $$
     \mathbf{v}_s^\top}
   {\phi(\mathbf{q}_t)^\top \mathbf{z}
   + \sum_{t_0 \le s \le t} \phi(\mathbf{q}_t)^\top\phi(\mathbf{k}_s)},
-\tag{10.6.3}
 $$
+
+<p align="right">(10.6.3)</p>
 
 <a id="eq_linear-attn-chunked" name="eq_linear-attn-chunked"></a>
 
@@ -3587,8 +3618,9 @@ of rank at most $d_h$ (Elhage et al., 2021):
 
 $$
 s_{ij} = \frac{\mathbf{h}_i^\top \mathbf{W}_{\mathrm{QK}}\, \mathbf{h}_j}{\sqrt{d_h}}, \qquad \mathbf{W}_{\mathrm{QK}} = \mathbf{W}_q^\top \mathbf{W}_k, \qquad \mathbf{W}_{\mathrm{OV}} = \mathbf{W}_o \mathbf{W}_v.
-\tag{10.7.1}
 $$
+
+<p align="right">(10.7.1)</p>
 
 <a id="eq_qkov" name="eq_qkov"></a>
 
@@ -3613,8 +3645,9 @@ N\}$ updates the representation at position $i$ additively:
 
 $$
 \mathbf{h}_i^{(\ell)} = \mathbf{h}_i^{(\ell-1)} + \sum_{m=1}^{H} \sum_{j \leq i} \alpha_{ij}^{\ell m}\, \mathbf{W}_{\mathrm{OV}}^{\ell m}\, \mathbf{h}_j^{(\ell-1)},
-\tag{10.7.2}
 $$
+
+<p align="right">(10.7.2)</p>
 
 <a id="eq_stream-update" name="eq_stream-update"></a>
 
@@ -3640,8 +3673,9 @@ attention layers can express:
 
   $$
   \mathbf{z}_i = \mathbf{E}\,\mathbf{e}_{x_i} + \sum_{m=1}^{H} \sum_{j \leq i} \alpha_{ij}^{m}\; \mathbf{E}\,\mathbf{W}_{\mathrm{OV}}^{m}\,\mathbf{e}_{x_j}.
-  \tag{10.7.3}
   $$
+
+  <p align="right">(10.7.3)</p>
 
 <a id="eq_one-layer-paths" name="eq_one-layer-paths"></a>
 
@@ -3897,8 +3931,9 @@ the logit of token $x_j$. Let
 
 $$
 C_{ab} = \mathbf{e}_b^\top \mathbf{W}_{\mathrm{OV}}\, \bar{\mathbf{h}}_a
-\tag{10.7.4}
 $$
+
+<p align="right">(10.7.4)</p>
 
 <a id="eq_copy-matrix" name="eq_copy-matrix"></a>
 

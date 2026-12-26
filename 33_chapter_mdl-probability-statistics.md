@@ -360,7 +360,9 @@ $$
 wherever this limit exists. Equivalently, for a short interval, the
 probability is approximately its length times the density,
 
-$$P(x\leq X<x+\epsilon)\approx\epsilon\, p(x), \tag{36.1.1}$$
+$$P(x\leq X<x+\epsilon)\approx\epsilon\, p(x),$$
+
+<p align="right">(36.1.1)</p>
 
 <a id="eq_mdl-pdf_def" name="eq_mdl-pdf_def"></a>
 
@@ -462,7 +464,9 @@ definition.
 **Definition.** A random variable $X$ *has the density* $p$ when $p\ge0$ and,
 for all $a<b$,
 
-$$P(X\in(a, b]) = \int_{a}^{b} p(x)\,dx. \tag{36.1.2}$$
+$$P(X\in(a, b]) = \int_{a}^{b} p(x)\,dx.$$
+
+<p align="right">(36.1.2)</p>
 
 <a id="eq_mdl-pdf_int_int" name="eq_mdl-pdf_int_int"></a>
 
@@ -491,8 +495,9 @@ area under the density to the left of $x$:
 
 $$
 F(x) = P(X \le x) = \int_{-\infty}^{x} p(t)\,dt.
-\tag{36.1.3}
 $$
+
+<p align="right">(36.1.3)</p>
 
 <a id="eq_mdl-cdf_def" name="eq_mdl-cdf_def"></a>
 
@@ -537,8 +542,9 @@ density $p$ that is continuous at $x$, then $F$ is differentiable at $x$ and*
 
 $$
 F'(x) = p(x).
-\tag{36.1.4}
 $$
+
+<p align="right">(36.1.4)</p>
 
 <a id="eq_mdl-cdf_deriv" name="eq_mdl-cdf_deriv"></a>
 
@@ -663,8 +669,9 @@ sum tends to an integral. The *mean*, or *expectation*, of $X$ is therefore
 $$
 \mu_X=\mathbb{E}[X]=\sum_i x_i\,p_i\quad\textrm{(discrete)},\qquad
 \mu_X=\mathbb{E}[X]=\int_{-\infty}^{\infty} x\,p(x)\,dx\quad\textrm{(density)}.
-\tag{36.1.5}
 $$
+
+<p align="right">(36.1.5)</p>
 
 <a id="eq_mdl-exp_def" name="eq_mdl-exp_def"></a>
 
@@ -712,8 +719,9 @@ $$
 \mathbb{E}[cX+d]=c\,\mathbb{E}[X]+d,
 \qquad
 \mathbb{E}[X+Y]=\mathbb{E}[X]+\mathbb{E}[Y].
-\tag{36.1.6}
 $$
+
+<p align="right">(36.1.6)</p>
 
 <a id="eq_mdl-exp_linear" name="eq_mdl-exp_linear"></a>
 
@@ -745,7 +753,9 @@ The mean tells us where a distribution sits, but nothing about how tightly it
 clusters there. As in [Section 1.6](06_chapter_preliminaries.md#sec_prob), we measure spread by the average
 squared distance from the mean, called the *variance*,
 
-$$\sigma_X^2 = \textrm{Var}(X) = \mathbb{E}\bigl[(X-\mu_X)^2\bigr], \tag{36.1.7}$$
+$$\sigma_X^2 = \textrm{Var}(X) = \mathbb{E}\bigl[(X-\mu_X)^2\bigr],$$
+
+<p align="right">(36.1.7)</p>
 
 <a id="eq_mdl-var_def" name="eq_mdl-var_def"></a>
 
@@ -759,8 +769,9 @@ $$
  = \mathbb{E}\bigl[X^2 - 2\mu_X X + \mu_X^2\bigr]
  = \mathbb{E}[X^2] - 2\mu_X\,\mathbb{E}[X] + \mu_X^2
  = \mathbb{E}[X^2] - \mu_X^2.
-\tag{36.1.8}
 $$
+
+<p align="right">(36.1.8)</p>
 
 <a id="eq_mdl-var_comp" name="eq_mdl-var_comp"></a>
 
@@ -771,8 +782,9 @@ $$
 \mu_X = \int_{-\infty}^\infty x\,p(x)\,dx,
 \qquad
 \sigma^2_X = \int_{-\infty}^\infty x^2 p(x)\,dx - \mu_X^2 .
-\tag{36.1.9}
 $$
+
+<p align="right">(36.1.9)</p>
 
 <a id="eq_mdl-cont_mean_var" name="eq_mdl-cont_mean_var"></a>
 
@@ -789,8 +801,9 @@ the expectation gives
 
 $$
 \textrm{Var}(cX+d) = c^2\,\textrm{Var}(X).
-\tag{36.1.10}
 $$
+
+<p align="right">(36.1.10)</p>
 
 <a id="eq_mdl-var_affine" name="eq_mdl-var_affine"></a>
 
@@ -808,8 +821,9 @@ restores the original units and gives the *standard deviation*,
 
 $$
 \sigma_X = \sqrt{\textrm{Var}(X)},
-\tag{36.1.11}
 $$
+
+<p align="right">(36.1.11)</p>
 
 <a id="eq_mdl-std_def" name="eq_mdl-std_def"></a>
 
@@ -839,8 +853,9 @@ then*
 
 $$
 P(X \ge t) \le \frac{\mathbb{E}[X]}{t}.
-\tag{36.1.12}
 $$
+
+<p align="right">(36.1.12)</p>
 
 <a id="eq_mdl-markov" name="eq_mdl-markov"></a>
 
@@ -871,7 +886,9 @@ Chebyshev (Chebyshev, 1867).
 **Proposition (Chebyshev's inequality).** *For any $X$ with finite, nonzero
 variance and any $\alpha>0$,*
 
-$$P\bigl(|X - \mu_X| \ge \alpha\sigma_X\bigr) \le \frac{1}{\alpha^2}. \tag{36.1.13}$$
+$$P\bigl(|X - \mu_X| \ge \alpha\sigma_X\bigr) \le \frac{1}{\alpha^2}.$$
+
+<p align="right">(36.1.13)</p>
 
 <a id="eq_mdl-chebyshev" name="eq_mdl-chebyshev"></a>
 
@@ -1288,8 +1305,9 @@ Riemann sum in $y$, we obtain
 
 $$
 p_X(x) = \int_{-\infty}^\infty p_{X, Y}(x, y)\,dy.
-\tag{36.2.1}
 $$
+
+<p align="right">(36.2.1)</p>
 
 <a id="eq_mdl-marginal" name="eq_mdl-marginal"></a>
 
@@ -1335,8 +1353,9 @@ length of $X$ given $Y=y$, so we define the *conditional density* as
 
 $$
 p_{X\mid Y}(x\mid y) = \frac{p_{X,Y}(x,y)}{p_Y(y)}, \qquad p_Y(y) > 0.
-\tag{36.2.2}
 $$
+
+<p align="right">(36.2.2)</p>
 
 <a id="eq_mdl-cond_density" name="eq_mdl-cond_density"></a>
 
@@ -1363,8 +1382,9 @@ ways, $p_{X\mid Y}\,p_Y=p_{Y\mid X}\,p_X$, and solving for $p_{X\mid Y}$ yields
 
 $$
 p_{X\mid Y}(x\mid y) = \frac{p_{Y\mid X}(y\mid x)\,p_X(x)}{p_Y(y)}.
-\tag{36.2.3}
 $$
+
+<p align="right">(36.2.3)</p>
 
 <a id="eq_mdl-bayes_density" name="eq_mdl-bayes_density"></a>
 
@@ -1417,8 +1437,9 @@ expectation* of $X$ given $Y=y$ is the mean of the conditional density,
 
 $$
 \mathbb{E}[X\mid Y{=}y] = \int x\,p_{X\mid Y}(x\mid y)\,dx.
-\tag{36.2.4}
 $$
+
+<p align="right">(36.2.4)</p>
 
 <a id="eq_mdl-cond_exp" name="eq_mdl-cond_exp"></a>
 
@@ -1453,8 +1474,9 @@ $$
 \mathbb{E}[X] &= \mathbb{E}\bigl[\mathbb{E}[X\mid Y]\bigr], \\
 \textrm{Var}(X) &= \mathbb{E}\bigl[\textrm{Var}(X\mid Y)\bigr] + \textrm{Var}\bigl(\mathbb{E}[X\mid Y]\bigr).
 \end{aligned}
-\tag{36.2.5}
 $$
+
+<p align="right">(36.2.5)</p>
 
 <a id="eq_mdl-tower" name="eq_mdl-tower"></a>
 
@@ -1514,8 +1536,9 @@ $$
 \mathbb{E}\bigl[(X-h(Y))^2\bigr]
 =\mathbb{E}\bigl[\textrm{Var}(X\mid Y)\bigr]
 +\mathbb{E}\bigl[(\mathbb{E}[X\mid Y]-h(Y))^2\bigr].
-\tag{36.2.6}
 $$
+
+<p align="right">(36.2.6)</p>
 
 <a id="eq_mdl-best_predictor" name="eq_mdl-best_predictor"></a>
 
@@ -1604,7 +1627,9 @@ no rescaling can fix.
 deviations from their means. For discrete $X,Y$ taking $(x_i,y_j)$ with
 probability $p_{ij}$, it is
 
-$$\sigma_{XY} = \textrm{Cov}(X, Y) = \sum_{i, j} (x_i - \mu_X)(y_j-\mu_Y)\,p_{ij} = \mathbb{E}[XY] - \mathbb{E}[X]\,\mathbb{E}[Y], \tag{36.2.7}$$
+$$\sigma_{XY} = \textrm{Cov}(X, Y) = \sum_{i, j} (x_i - \mu_X)(y_j-\mu_Y)\,p_{ij} = \mathbb{E}[XY] - \mathbb{E}[X]\,\mathbb{E}[Y],$$
+
+<p align="right">(36.2.7)</p>
 
 <a id="eq_mdl-cov_def" name="eq_mdl-cov_def"></a>
 
@@ -1640,8 +1665,9 @@ integral,
 
 $$
 \sigma_{XY} = \iint (x-\mu_X)(y-\mu_Y)\,p_{X,Y}(x, y)\,dx\,dy ,
-\tag{36.2.8}
 $$
+
+<p align="right">(36.2.8)</p>
 
 <a id="eq_mdl-cov_cont" name="eq_mdl-cov_cont"></a>
 
@@ -1689,8 +1715,9 @@ yields
 
 $$
 \textrm{Var}(X+Y) = \textrm{Var}(X) + \textrm{Var}(Y) + 2\,\textrm{Cov}(X, Y).
-\tag{36.2.9}
 $$
+
+<p align="right">(36.2.9)</p>
 
 <a id="eq_mdl-var_sum" name="eq_mdl-var_sum"></a>
 
@@ -1707,8 +1734,9 @@ $\bar X_n=\frac1n\sum_{i=1}^n X_i$ therefore has variance
 
 $$
 \textrm{Var}(\bar X_n)=\frac{1}{n^2}\cdot n\sigma^2=\frac{\sigma^2}{n}.
-\tag{36.2.10}
 $$
+
+<p align="right">(36.2.10)</p>
 
 <a id="eq_mdl-var_mean" name="eq_mdl-var_mean"></a>
 
@@ -1731,7 +1759,9 @@ depends on the units of $X$ and $Y$. To strip away the units, we divide by the
 two standard deviations, which carry the exact same units. The *correlation
 coefficient* is
 
-$$\rho(X, Y) = \frac{\textrm{Cov}(X, Y)}{\sigma_{X}\sigma_{Y}}. \tag{36.2.11}$$
+$$\rho(X, Y) = \frac{\textrm{Cov}(X, Y)}{\sigma_{X}\sigma_{Y}}.$$
+
+<p align="right">(36.2.11)</p>
 
 <a id="eq_mdl-cor_def" name="eq_mdl-cor_def"></a>
 
@@ -1804,8 +1834,9 @@ matrix* is the expected outer product of the deviation with itself,
 $$
 \boldsymbol\Sigma=\mathbb{E}\bigl[(\mathbf X-\boldsymbol\mu)(\mathbf X-\boldsymbol\mu)^\top\bigr],
 \qquad \Sigma_{ij}=\textrm{Cov}(X_i,X_j).
-\tag{36.2.12}
 $$
+
+<p align="right">(36.2.12)</p>
 
 <a id="eq_mdl-cov_matrix" name="eq_mdl-cov_matrix"></a>
 
@@ -1870,8 +1901,9 @@ density*
 
 $$
 p_Y(y) = p_X\!\big(g^{-1}(y)\big)\,\left|\frac{d g^{-1}}{dy}(y)\right|
-\tag{36.2.13}
 $$
+
+<p align="right">(36.2.13)</p>
 
 <a id="eq_mdl-cov_density_1d" name="eq_mdl-cov_density_1d"></a>
 
@@ -2001,8 +2033,9 @@ p_{\mathbf Y}(\mathbf y) &= p_{\mathbf X}\!\big(g^{-1}(\mathbf y)\big)\,\big|\de
 \log p_{\mathbf Y}(\mathbf y) &= \log p_{\mathbf X}(\mathbf x) - \log\big|\det J_{g}(\mathbf x)\big| \\
 &\quad\textrm{(equivalently, at }\mathbf x = g^{-1}(\mathbf y)\textrm{)}.
 \end{aligned}
-\tag{36.2.14}
 $$
+
+<p align="right">(36.2.14)</p>
 
 <a id="eq_mdl-cov_density" name="eq_mdl-cov_density"></a>
 
@@ -2243,8 +2276,9 @@ cases combine neatly into a single formula:
 
 $$
 P(X=x) = p^{x}(1-p)^{1-x}, \qquad x\in\{0,1\}.
-\tag{36.3.1}
 $$
+
+<p align="right">(36.3.1)</p>
 
 <a id="eq_mdl-bernoulli_pmf" name="eq_mdl-bernoulli_pmf"></a>
 
@@ -2294,8 +2328,9 @@ follows $\mathrm{Bernoulli}(p)$ with the same $p$, their sum follows the
 
 $$
 X = \sum_{i=1}^{n} X_i \sim \mathrm{Binomial}(n,p).
-\tag{36.3.2}
 $$
+
+<p align="right">(36.3.2)</p>
 
 <a id="eq_mdl-binomial_sum" name="eq_mdl-binomial_sum"></a>
 
@@ -2306,8 +2341,9 @@ gives the binomial pmf:
 
 $$
 P(X=k) = \binom{n}{k}\,p^k(1-p)^{n-k}, \qquad k=0,1,\dots,n.
-\tag{36.3.3}
 $$
+
+<p align="right">(36.3.3)</p>
 
 <a id="eq_mdl-binomial_pmf" name="eq_mdl-binomial_pmf"></a>
 
@@ -2442,8 +2478,9 @@ is known as the *law of rare events*, and the surviving factors give the
 
 $$
 P(X=k) = \frac{\lambda^k e^{-\lambda}}{k!}, \qquad k=0,1,2,\dots
-\tag{36.3.4}
 $$
+
+<p align="right">(36.3.4)</p>
 
 <a id="eq_mdl-poisson_pmf" name="eq_mdl-poisson_pmf"></a>
 
@@ -2555,8 +2592,9 @@ $p_k\ge0$ and $\sum_k p_k=1$:
 
 $$
 P(X=k) = p_k .
-\tag{36.3.5}
 $$
+
+<p align="right">(36.3.5)</p>
 
 <a id="eq_mdl-categorical_pmf" name="eq_mdl-categorical_pmf"></a>
 
@@ -2567,8 +2605,9 @@ into a categorical distribution via the *softmax* function:
 
 $$
 p_k = \frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}} .
-\tag{36.3.6}
 $$
+
+<p align="right">(36.3.6)</p>
 
 <a id="eq_mdl-softmax" name="eq_mdl-softmax"></a>
 
@@ -2608,8 +2647,9 @@ has pmf
 
 $$
 P(\mathbf x) = \frac{n!}{x_1!\cdots x_K!}\,\prod_{k=1}^{K} p_k^{x_k}.
-\tag{36.3.7}
 $$
+
+<p align="right">(36.3.7)</p>
 
 <a id="eq_mdl-multinomial_pmf" name="eq_mdl-multinomial_pmf"></a>
 
@@ -2689,8 +2729,9 @@ p(t) = 0\quad (t<0),
 \qquad
 F(t) = 1 - e^{-\lambda t},
 \qquad T\sim\mathrm{Exp}(\lambda).
-\tag{36.3.8}
 $$
+
+<p align="right">(36.3.8)</p>
 
 <a id="eq_mdl-exponential_pdf" name="eq_mdl-exponential_pdf"></a>
 
@@ -2775,8 +2816,9 @@ $$
 p(t) = \frac{\beta^{\alpha}\,t^{\alpha-1}e^{-\beta t}}{\Gamma(\alpha)},
 \qquad t>0,
 \qquad T\sim\mathrm{Gamma}(\alpha,\beta).
-\tag{36.3.9}
 $$
+
+<p align="right">(36.3.9)</p>
 
 <a id="eq_mdl-gamma_pdf" name="eq_mdl-gamma_pdf"></a>
 
@@ -2834,8 +2876,9 @@ constant density, fixed by the requirement that it integrate to one:
 
 $$
 p(x) = \begin{cases}\frac{1}{b-a} & x\in[a,b],\\ 0 & \text{otherwise.}\end{cases}
-\tag{36.3.10}
 $$
+
+<p align="right">(36.3.10)</p>
 
 <a id="eq_mdl-cont_uniform_pdf" name="eq_mdl-cont_uniform_pdf"></a>
 
@@ -2997,8 +3040,9 @@ distribution:
 $$
 p(x) = \frac{1}{\sqrt{2\pi\sigma^2}}\,\exp\!\Bigl(-\frac{(x-\mu)^2}{2\sigma^2}\Bigr),
 \qquad X\sim\mathcal N(\mu,\sigma^2).
-\tag{36.3.11}
 $$
+
+<p align="right">(36.3.11)</p>
 
 <a id="eq_mdl-gaussian_pdf" name="eq_mdl-gaussian_pdf"></a>
 
@@ -3016,8 +3060,9 @@ every real number $y$,
 $$
 \lim_{n\to\infty} P\Bigl(\frac{S_n-n\mu}{\sigma\sqrt n}\le y\Bigr) = \Phi(y)
 = \int_{-\infty}^{y}\phi(u)\,du .
-\tag{36.3.12}
 $$
+
+<p align="right">(36.3.12)</p>
 
 <a id="eq_mdl-clt" name="eq_mdl-clt"></a>
 
@@ -3083,8 +3128,9 @@ distribution:
 $$
 p(x) = \frac{1}{2b}\,e^{-|x-\mu|/b},
 \qquad X\sim\mathrm{Laplace}(\mu,b).
-\tag{36.3.13}
 $$
+
+<p align="right">(36.3.13)</p>
 
 <a id="eq_mdl-laplace_pdf" name="eq_mdl-laplace_pdf"></a>
 
@@ -3165,8 +3211,9 @@ is
 $$
 p(\mathbf x) = \frac{1}{(2\pi)^{d/2}|\boldsymbol\Sigma|^{1/2}}
 \exp\!\Bigl(-\tfrac12(\mathbf x-\boldsymbol\mu)^\top\boldsymbol\Sigma^{-1}(\mathbf x-\boldsymbol\mu)\Bigr),
-\tag{36.3.14}
 $$
+
+<p align="right">(36.3.14)</p>
 
 <a id="eq_mdl-mvn_pdf" name="eq_mdl-mvn_pdf"></a>
 
@@ -3399,8 +3446,9 @@ $$
 \boldsymbol\mu_{1\mid 2} &= \boldsymbol\mu_1 + \boldsymbol\Sigma_{12}\boldsymbol\Sigma_{22}^{-1}(\mathbf x_2-\boldsymbol\mu_2), \\
 \boldsymbol\Sigma_{1\mid 2} &= \boldsymbol\Sigma_{11} - \boldsymbol\Sigma_{12}\boldsymbol\Sigma_{22}^{-1}\boldsymbol\Sigma_{21}.
 \end{aligned}
-\tag{36.3.15}
 $$
+
+<p align="right">(36.3.15)</p>
 
 <a id="eq_mdl-mvn_conditional" name="eq_mdl-mvn_conditional"></a>
 
@@ -3790,8 +3838,9 @@ or density function can be written as
 
 $$
 p(\mathbf x\mid\boldsymbol\eta) = h(\mathbf x)\,\exp\bigl(\boldsymbol\eta^\top T(\mathbf x) - A(\boldsymbol\eta)\bigr).
-\tag{36.4.1}
 $$
+
+<p align="right">(36.4.1)</p>
 
 <a id="eq_mdl-exp_family" name="eq_mdl-exp_family"></a>
 
@@ -3806,8 +3855,9 @@ logarithm of the normalizing constant,
 
 $$
 A(\boldsymbol\eta) = \log\int h(\mathbf x)\,\exp\bigl(\boldsymbol\eta^\top T(\mathbf x)\bigr)\,d\mathbf x,
-\tag{36.4.2}
 $$
+
+<p align="right">(36.4.2)</p>
 
 <a id="eq_mdl-log_partition" name="eq_mdl-log_partition"></a>
 
@@ -4043,8 +4093,9 @@ negative,*
 
 $$
 D_{\textrm{KL}}(q\|p) = \sum_{\mathbf x:\,q(\mathbf x)>0} q(\mathbf x)\log\frac{q(\mathbf x)}{p(\mathbf x)} \ge 0,
-\tag{36.4.3}
 $$
+
+<p align="right">(36.4.3)</p>
 
 <a id="eq_mdl-exp_family_gibbs" name="eq_mdl-exp_family_gibbs"></a>
 
@@ -4143,8 +4194,9 @@ exponential-family distribution [Eq. 36.4.1](#eq_mdl-exp_family),*
 
 $$
 \nabla_{\boldsymbol\eta} A(\boldsymbol\eta) = \mathbb{E}[T(\mathbf x)].
-\tag{36.4.4}
 $$
+
+<p align="right">(36.4.4)</p>
 
 <a id="eq_mdl-exp_family_moment" name="eq_mdl-exp_family_moment"></a>
 
@@ -4234,8 +4286,9 @@ $$
 -\sum_{i=1}^{n} \log p(\mathbf x_i\mid\boldsymbol\eta)
 = n\,A(\boldsymbol\eta) - \boldsymbol\eta^\top \sum_{i=1}^{n} T(\mathbf x_i)
 - \sum_{i=1}^{n} \log h(\mathbf x_i).
-\tag{36.4.5}
 $$
+
+<p align="right">(36.4.5)</p>
 
 <a id="eq_mdl-exp_family_nll" name="eq_mdl-exp_family_nll"></a>
 
@@ -4343,8 +4396,9 @@ gives
 $$
 \nabla_{\mathbf W}\bigl(-\log p(y\mid\mathbf x)\bigr)
 = \mathbf x\,\bigl(\boldsymbol\mu(\mathbf x) - T(y)\bigr)^\top .
-\tag{36.4.6}
 $$
+
+<p align="right">(36.4.6)</p>
 
 <a id="eq_mdl-glm-gradient" name="eq_mdl-glm-gradient"></a>
 
@@ -4389,8 +4443,9 @@ $\mathbf z$ into class probabilities using the *softmax*,
 
 $$
 \mathrm{softmax}(\mathbf z)_k = \frac{e^{z_k}}{\sum_{j=1}^K e^{z_j}}, \qquad k=1,\dots,K.
-\tag{36.4.7}
 $$
+
+<p align="right">(36.4.7)</p>
 
 <a id="eq_mdl-exp_family_softmax" name="eq_mdl-exp_family_softmax"></a>
 
@@ -4609,8 +4664,9 @@ parameters $a,b>0$ has the density
 
 $$
 \mathrm{Beta}(\theta\mid a,b) = \frac{\theta^{a-1}(1-\theta)^{b-1}}{B(a,b)}, \qquad 0\le\theta\le1,
-\tag{36.4.8}
 $$
+
+<p align="right">(36.4.8)</p>
 
 <a id="eq_mdl-beta_pdf" name="eq_mdl-beta_pdf"></a>
 
@@ -4651,8 +4707,9 @@ observed counts:
 
 $$
 \theta \mid x \;\sim\; \mathrm{Beta}\bigl(a+x,\ b+n-x\bigr).
-\tag{36.4.9}
 $$
+
+<p align="right">(36.4.9)</p>
 
 <a id="eq_mdl-beta_posterior" name="eq_mdl-beta_posterior"></a>
 
@@ -4754,8 +4811,9 @@ sufficient statistics.
 
 $$
 p(\boldsymbol\eta) \propto \exp\bigl(\boldsymbol\nu^\top\boldsymbol\eta - \kappa\,A(\boldsymbol\eta)\bigr),
-\tag{36.4.10}
 $$
+
+<p align="right">(36.4.10)</p>
 
 <a id="eq_mdl-exp_family_conjugate" name="eq_mdl-exp_family_conjugate"></a>
 
@@ -5156,8 +5214,9 @@ the estimator's average value and the true parameter,
 
 $$
 \textrm{Bias}(\hat\theta_n) = \mathbb{E}[\hat\theta_n] - \theta ,
-\tag{36.5.1}
 $$
+
+<p align="right">(36.5.1)</p>
 
 <a id="eq_mdl-bias" name="eq_mdl-bias"></a>
 
@@ -5171,8 +5230,9 @@ $$
 \textrm{Var}(\hat\theta_n) = \mathbb{E}\bigl[(\hat\theta_n - \mathbb{E}[\hat\theta_n])^2\bigr],
 \qquad
 \textrm{se}(\hat\theta_n) = \sqrt{\textrm{Var}(\hat\theta_n)} .
-\tag{36.5.2}
 $$
+
+<p align="right">(36.5.2)</p>
 
 <a id="eq_mdl-var_est" name="eq_mdl-var_est"></a>
 
@@ -5223,8 +5283,9 @@ $$
 s^2 = \frac{1}{n-1}\sum_{i=1}^n (x_i-\bar x)^2
 \qquad\textrm{satisfies}\qquad
 \mathbb{E}[s^2] = \sigma^2 .
-\tag{36.5.3}
 $$
+
+<p align="right">(36.5.3)</p>
 
 <a id="eq_mdl-unbiased-var" name="eq_mdl-unbiased-var"></a>
 
@@ -5294,8 +5355,9 @@ single score that accounts for both errors at once. The *mean squared error*
 
 $$
 \textrm{MSE}(\hat\theta_n) = \mathbb{E}\bigl[(\hat\theta_n-\theta)^2\bigr] .
-\tag{36.5.4}
 $$
+
+<p align="right">(36.5.4)</p>
 
 <a id="eq_mdl-mse_est" name="eq_mdl-mse_est"></a>
 
@@ -5307,8 +5369,9 @@ variance, then*
 
 $$
 \textrm{MSE}(\hat\theta_n) = \textrm{Bias}(\hat\theta_n)^2 + \textrm{Var}(\hat\theta_n) .
-\tag{36.5.5}
 $$
+
+<p align="right">(36.5.5)</p>
 
 <a id="eq_mdl-bias-variance" name="eq_mdl-bias-variance"></a>
 
@@ -5493,8 +5556,9 @@ P\bigl(|\bar x_n - \mu| > \varepsilon\bigr) \le \frac{\sigma^2}{n\,\varepsilon^2
 \quad\textrm{for every } \varepsilon > 0,
 \qquad\textrm{so}\qquad
 \bar x_n \xrightarrow{P} \mu .
-\tag{36.5.6}
 $$
+
+<p align="right">(36.5.6)</p>
 
 <a id="eq_mdl-lln" name="eq_mdl-lln"></a>
 
@@ -5547,8 +5611,9 @@ $p$ and average the function values,
 
 $$
 \mathbb{E}[g(X)] \approx \frac{1}{n}\sum_{i=1}^n g(x_i).
-\tag{36.5.7}
 $$
+
+<p align="right">(36.5.7)</p>
 
 <a id="eq_mdl-monte-carlo" name="eq_mdl-monte-carlo"></a>
 
@@ -5562,8 +5627,9 @@ $\sigma^2=\textrm{Var}(g(X))$ is finite, then
 
 $$
 \textrm{Var}\Bigl(\frac1n\sum_{i=1}^ng(X_i)\Bigr)=\frac{\sigma^2}{n}.
-\tag{36.5.8}
 $$
+
+<p align="right">(36.5.8)</p>
 
 <a id="eq_mdl-mc-variance" name="eq_mdl-mc-variance"></a>
 
@@ -5944,8 +6010,9 @@ significance level $\alpha$ with power $1-\beta$:
 
 $$
 n = \frac{\bigl(z_{1-\alpha/2} + z_{1-\beta}\bigr)^{2}}{\delta^{2}} .
-\tag{36.5.9}
 $$
+
+<p align="right">(36.5.9)</p>
 
 <a id="eq_mdl-power-sample-size" name="eq_mdl-power-sample-size"></a>
 
@@ -5967,8 +6034,9 @@ sample size per group doubles as well:
 $$
 k = \frac{2\bigl(z_{1-\alpha/2} + z_{1-\beta}\bigr)^{2}}{\delta^{2}},
 \qquad \delta = \frac{|\mu_B-\mu_A|}{\sigma} .
-\tag{36.5.10}
 $$
+
+<p align="right">(36.5.10)</p>
 
 <a id="eq_mdl-two-sample-size" name="eq_mdl-two-sample-size"></a>
 
@@ -6087,8 +6155,9 @@ interval $C_n$, computed from the data, satisfying
 
 $$
 P_\theta(C_n \ni \theta) \ge 1 - \alpha \quad \textrm{for every } \theta .
-\tag{36.5.11}
 $$
+
+<p align="right">(36.5.11)</p>
 
 <a id="eq_mdl-confidence" name="eq_mdl-confidence"></a>
 
@@ -6139,8 +6208,9 @@ the $t$-quantile $t_{n-1,1-\alpha/2}$ yields
 
 $$
 \left[\bar x - t_{n-1,1-\alpha/2}\,\frac{s}{\sqrt n},\; \bar x + t_{n-1,1-\alpha/2}\,\frac{s}{\sqrt n}\right] ,
-\tag{36.5.12}
 $$
+
+<p align="right">(36.5.12)</p>
 
 <a id="eq_mdl-t-interval" name="eq_mdl-t-interval"></a>
 
@@ -6152,8 +6222,9 @@ in the large-sample limit,
 
 $$
 \left[\bar x - 1.96\,\frac{s}{\sqrt n},\; \bar x + 1.96\,\frac{s}{\sqrt n}\right] ,
-\tag{36.5.13}
 $$
+
+<p align="right">(36.5.13)</p>
 
 <a id="eq_mdl-gauss_confidence" name="eq_mdl-gauss_confidence"></a>
 
@@ -6292,8 +6363,9 @@ $\hat\theta$ for the unknown $\theta$ in $g'$ yields the *delta method*
 
 $$
 \textrm{se}\bigl(g(\hat\theta)\bigr) \approx \bigl|g'(\hat\theta)\bigr|\,\textrm{se}(\hat\theta) .
-\tag{36.5.14}
 $$
+
+<p align="right">(36.5.14)</p>
 
 <a id="eq_mdl-delta-method" name="eq_mdl-delta-method"></a>
 
@@ -6807,8 +6879,9 @@ $$
 \hat{\boldsymbol{\theta}}
  = \mathop{\mathrm{argmax}}_{\boldsymbol{\theta}}
    P(X \mid \boldsymbol{\theta}).
-\tag{36.6.1}
 $$
+
+<p align="right">(36.6.1)</p>
 
 <a id="eq_mdl-mle" name="eq_mdl-mle"></a>
 
@@ -6829,8 +6902,9 @@ $n_T$ tails has probability
 
 $$
 P(X \mid \theta) = \theta^{n_H}(1-\theta)^{n_T}.
-\tag{36.6.2}
 $$
+
+<p align="right">(36.6.2)</p>
 
 <a id="eq_mdl-coin-like" name="eq_mdl-coin-like"></a>
 
@@ -6924,8 +6998,9 @@ flip the sign and define the **negative log-likelihood** (NLL):
 $$
 \ell(\boldsymbol{\theta}) = -\log P(X\mid\boldsymbol{\theta})
   = -\sum_{i=1}^n \log p(x_i\mid\boldsymbol{\theta}).
-\tag{36.6.3}
 $$
+
+<p align="right">(36.6.3)</p>
 
 <a id="eq_mdl-nll" name="eq_mdl-nll"></a>
 
@@ -7143,8 +7218,9 @@ independent examples gives
 $$
 -\log \prod_{i=1}^n \mathcal{N}(y_i;\,\hat y_i,\,\sigma^2)
   = \frac{1}{2\sigma^2}\sum_{i=1}^n (y_i-\hat y_i)^2 + \frac{n}{2}\log(2\pi\sigma^2).
-\tag{36.6.4}
 $$
+
+<p align="right">(36.6.4)</p>
 
 <a id="eq_mdl-gaussian-nll" name="eq_mdl-gaussian-nll"></a>
 
@@ -7238,8 +7314,9 @@ I(\boldsymbol{\theta}) &= \textrm{Var}_{\boldsymbol{\theta}}\!\big[\,s(x;\boldsy
   = \mathbb{E}_{\boldsymbol{\theta}}\!\big[\,s(x;\boldsymbol{\theta})\,s(x;\boldsymbol{\theta})^\top\,\big] \\
   &= -\,\mathbb{E}_{\boldsymbol{\theta}}\!\big[\nabla^2_{\boldsymbol{\theta}} \log p(x\mid\boldsymbol{\theta})\big].
 \end{aligned}
-\tag{36.6.5}
 $$
+
+<p align="right">(36.6.5)</p>
 
 <a id="eq_mdl-fisher" name="eq_mdl-fisher"></a>
 
@@ -7310,8 +7387,9 @@ $$
 I(\theta) = \frac{1}{\theta} + \frac{1}{1-\theta} = \frac{1}{\theta(1-\theta)},
 \qquad
 \frac{I(\theta)^{-1}}{n} = \frac{\theta(1-\theta)}{n}.
-\tag{36.6.6}
 $$
+
+<p align="right">(36.6.6)</p>
 
 <a id="eq_mdl-coin-fisher" name="eq_mdl-coin-fisher"></a>
 
@@ -7532,8 +7610,9 @@ $\boldsymbol{\theta}$ near $\boldsymbol{\theta}^\star$,*
 $$
 \sqrt{n}\,\big(\hat{\boldsymbol{\theta}} - \boldsymbol{\theta}^\star\big)
   \;\xrightarrow{d}\; \mathcal{N}\!\big(\mathbf{0},\; I(\boldsymbol{\theta}^\star)^{-1}\big)
-\tag{36.6.7}
 $$
+
+<p align="right">(36.6.7)</p>
 
 <a id="eq_mdl-asymptotic-normality" name="eq_mdl-asymptotic-normality"></a>
 
@@ -7605,8 +7684,9 @@ observations satisfies*
 
 $$
 \textrm{Var}\big(\tilde\theta\big) \;\ge\; \frac{1}{n\,I(\theta)}
-\tag{36.6.8}
 $$
+
+<p align="right">(36.6.8)</p>
 
 <a id="eq_mdl-cramer-rao" name="eq_mdl-cramer-rao"></a>
 
@@ -7742,8 +7822,9 @@ p(\boldsymbol{\theta}\mid X)
   = \frac{P(X\mid\boldsymbol{\theta})\,p(\boldsymbol{\theta})}{P(X)},
 \qquad
 P(X) = \int P(X\mid\boldsymbol{\theta})\,p(\boldsymbol{\theta})\,d\boldsymbol{\theta}.
-\tag{36.6.9}
 $$
+
+<p align="right">(36.6.9)</p>
 
 <a id="eq_mdl-bayes-theta" name="eq_mdl-bayes-theta"></a>
 
@@ -7763,8 +7844,9 @@ $$
     \Big[\underbrace{-\textstyle\sum_i \log p(x_i\mid\boldsymbol{\theta})}_{\textrm{data fit (NLL)}}
        \;\underbrace{-\log p(\boldsymbol{\theta})}_{\textrm{penalty}}\Big].
 \end{aligned}
-\tag{36.6.10}
 $$
+
+<p align="right">(36.6.10)</p>
 
 <a id="eq_mdl-map" name="eq_mdl-map"></a>
 
@@ -7850,8 +7932,9 @@ exponent":
 $$
 \hat\theta_{\textrm{MAP}} \;=\; \frac{n_H + a - 1}{n + a + b - 2},
 \qquad n = n_H + n_T.
-\tag{36.6.11}
 $$
+
+<p align="right">(36.6.11)</p>
 
 <a id="eq_mdl-beta-map" name="eq_mdl-beta-map"></a>
 
@@ -8218,8 +8301,9 @@ them out when $z$ is continuous), giving the *marginal* likelihood:
 
 $$
 p(x\mid\boldsymbol{\theta}) = \sum_{z} p(z\mid\boldsymbol{\theta})\, p(x\mid z, \boldsymbol{\theta}).
-\tag{36.7.1}
 $$
+
+<p align="right">(36.7.1)</p>
 
 <a id="eq_mdl-marginal-lik" name="eq_mdl-marginal-lik"></a>
 
@@ -8291,8 +8375,9 @@ $$
   = \log \sum_z q(z)\, \frac{p(x,z\mid\boldsymbol{\theta})}{q(z)}
   \;\ge\; \sum_z q(z) \log \frac{p(x,z\mid\boldsymbol{\theta})}{q(z)}
   \;=:\; \mathcal{L}(q, \boldsymbol{\theta}).
-\tag{36.7.2}
 $$
+
+<p align="right">(36.7.2)</p>
 
 <a id="eq_mdl-elbo" name="eq_mdl-elbo"></a>
 
@@ -8328,8 +8413,9 @@ $$
 \log p(x\mid\boldsymbol{\theta})
   = \mathcal{L}(q,\boldsymbol{\theta})
   + D_{\textrm{KL}}\big(q(z)\,\|\,p(z\mid x,\boldsymbol{\theta})\big).
-\tag{36.7.3}
 $$
+
+<p align="right">(36.7.3)</p>
 
 <a id="eq_mdl-elbo-gap" name="eq_mdl-elbo-gap"></a>
 
@@ -8431,8 +8517,9 @@ $$
 \pi_k = \frac{n_k}{n}, \qquad
 \mu_k = \frac{1}{n_k}\sum_{i} r_{ik}\, x_i, \qquad
 \sigma_k^2 = \frac{1}{n_k}\sum_{i} r_{ik}\,(x_i - \mu_k)^2.
-\tag{36.7.4}
 $$
+
+<p align="right">(36.7.4)</p>
 
 <a id="eq_mdl-gmm-mstep" name="eq_mdl-gmm-mstep"></a>
 
@@ -8698,8 +8785,9 @@ $$
 p(y_\star\mid\mathbf x_\star,\mathcal D)
 =\int p(y_\star\mid\mathbf x_\star,\boldsymbol\theta)\,
        p(\boldsymbol\theta\mid\mathcal D)\,d\boldsymbol\theta,
-\tag{36.8.1}
 $$
+
+<p align="right">(36.8.1)</p>
 
 <a id="eq_mdl-bayes-predictive" name="eq_mdl-bayes-predictive"></a>
 
@@ -8756,8 +8844,9 @@ p(\boldsymbol\theta\mid\mathcal D)
  \operatorname{sigmoid}(\mathbf z_i^\top\boldsymbol\theta)^{y_i}
  \big(1-\operatorname{sigmoid}(\mathbf z_i^\top\boldsymbol\theta)\big)^{1-y_i}\right]
 \exp\!\left(-\frac{\|\boldsymbol\theta\|^2}{2\tau^2}\right).
-\tag{36.8.2}
 $$
+
+<p align="right">(36.8.2)</p>
 
 <a id="eq_mdl-bayes-logistic-posterior" name="eq_mdl-bayes-logistic-posterior"></a>
 
@@ -8829,8 +8918,9 @@ $$
 =-\nabla^2\log\widetilde p(\boldsymbol\theta)
 =\mathbf Z^\top\operatorname{diag}\!\big(p_i(1-p_i)\big)\mathbf Z
 +\tau^{-2}\mathbf I.
-\tag{36.8.3}
 $$
+
+<p align="right">(36.8.3)</p>
 
 <a id="eq_mdl-bayes-hessian" name="eq_mdl-bayes-hessian"></a>
 
@@ -8884,8 +8974,9 @@ $$
 \approx\log\widetilde p(\boldsymbol\theta_{\mathrm{MAP}})
 -\tfrac12(\boldsymbol\theta-\boldsymbol\theta_{\mathrm{MAP}})^\top
 \mathbf H(\boldsymbol\theta-\boldsymbol\theta_{\mathrm{MAP}}).
-\tag{36.8.4}
 $$
+
+<p align="right">(36.8.4)</p>
 
 <a id="eq_mdl-bayes-laplace-taylor" name="eq_mdl-bayes-laplace-taylor"></a>
 
@@ -8897,8 +8988,9 @@ Exponentiating therefore gives the **Laplace approximation**,
 $$
 p(\boldsymbol\theta\mid\mathcal D)
 \approx\mathcal N(\boldsymbol\theta_{\mathrm{MAP}},\mathbf H^{-1}).
-\tag{36.8.5}
 $$
+
+<p align="right">(36.8.5)</p>
 
 <a id="eq_mdl-bayes-laplace" name="eq_mdl-bayes-laplace"></a>
 
@@ -9158,8 +9250,9 @@ posterior. For each draw $\boldsymbol\theta\sim q$, we keep it with probability
 
 $$
 a(\boldsymbol\theta)=\frac{\widetilde p(\boldsymbol\theta)}{M\,q(\boldsymbol\theta)}.
-\tag{36.8.6}
 $$
+
+<p align="right">(36.8.6)</p>
 
 <a id="eq_mdl-bayes-rejection" name="eq_mdl-bayes-rejection"></a>
 
@@ -9231,8 +9324,9 @@ $$
 w(\boldsymbol\theta)=\frac{\widetilde p(\boldsymbol\theta)}
                            {q(\boldsymbol\theta)}.
 \end{aligned}
-\tag{36.8.7}
 $$
+
+<p align="right">(36.8.7)</p>
 
 <a id="eq_mdl-bayes-importance" name="eq_mdl-bayes-importance"></a>
 
@@ -9261,8 +9355,9 @@ $\bar w_s=w_s/\sum_rw_r$:
 
 $$
 N_{\mathrm{eff}}=\frac{1}{\sum_{s=1}^N\bar w_s^2}.
-\tag{36.8.8}
 $$
+
+<p align="right">(36.8.8)</p>
 
 <a id="eq_mdl-bayes-is-ess" name="eq_mdl-bayes-is-ess"></a>
 
@@ -9279,8 +9374,9 @@ $$
 =\frac{1}{1+\chi^2(p\,\|\,q)},
 \qquad
 \chi^2(p\,\|\,q)=\int\frac{p^2}{q}\,d\boldsymbol\theta-1,
-\tag{36.8.9}
 $$
+
+<p align="right">(36.8.9)</p>
 
 <a id="eq_mdl-bayes-ess-limit" name="eq_mdl-bayes-ess-limit"></a>
 
@@ -9426,8 +9522,9 @@ $$
 \sum_{\boldsymbol\theta}\pi(\boldsymbol\theta)\,
 T(\boldsymbol\theta'\mid\boldsymbol\theta)=\pi(\boldsymbol\theta')
 \quad\text{for every }\boldsymbol\theta',
-\tag{36.8.10}
 $$
+
+<p align="right">(36.8.10)</p>
 
 <a id="eq_mdl-bayes-stationary" name="eq_mdl-bayes-stationary"></a>
 
@@ -9468,8 +9565,9 @@ $$
       g(\boldsymbol\theta\mid\boldsymbol\theta')}
      {\widetilde p(\boldsymbol\theta)\,
       g(\boldsymbol\theta'\mid\boldsymbol\theta)}\right).
-\tag{36.8.11}
 $$
+
+<p align="right">(36.8.11)</p>
 
 <a id="eq_mdl-bayes-mh" name="eq_mdl-bayes-mh"></a>
 
@@ -9518,8 +9616,9 @@ $$
 \pi(\boldsymbol\theta)\,T(\boldsymbol\theta'\mid\boldsymbol\theta)
 =\pi(\boldsymbol\theta')\,T(\boldsymbol\theta\mid\boldsymbol\theta')
 \quad\text{for all }\boldsymbol\theta,\boldsymbol\theta',
-\tag{36.8.12}
 $$
+
+<p align="right">(36.8.12)</p>
 
 <a id="eq_mdl-bayes-detailed-balance" name="eq_mdl-bayes-detailed-balance"></a>
 
@@ -9626,8 +9725,9 @@ denote $N$ times the variance of the chain means. Then
 
 $$
 \widehat R^2=\frac{\frac{N-1}{N}W+\frac1NB}{W}.
-\tag{36.8.13}
 $$
+
+<p align="right">(36.8.13)</p>
 
 <a id="eq_mdl-bayes-split-rhat" name="eq_mdl-bayes-split-rhat"></a>
 
@@ -9801,8 +9901,9 @@ $$
 =\underbrace{\mathbb{E}_{q_\psi}\big[\log p(\mathcal D,\boldsymbol\theta)
 -\log q_\psi(\boldsymbol\theta)\big]}_{\mathcal L(\psi)}
 +D_{\textrm{KL}}\big(q_\psi\,\|\,p(\cdot\mid\mathcal D)\big).
-\tag{36.8.14}
 $$
+
+<p align="right">(36.8.14)</p>
 
 <a id="eq_mdl-bayes-elbo-gap" name="eq_mdl-bayes-elbo-gap"></a>
 
@@ -9814,8 +9915,9 @@ $$
 =\mathbb{E}_{q_\psi}
  [\log p(\mathcal D,\boldsymbol\theta)-\log q_\psi(\boldsymbol\theta)]
 \le\log p(\mathcal D).
-\tag{36.8.15}
 $$
+
+<p align="right">(36.8.15)</p>
 
 <a id="eq_mdl-bayes-vi-elbo" name="eq_mdl-bayes-vi-elbo"></a>
 
@@ -9870,8 +9972,9 @@ $$
 \nabla_{\log\mathbf s}\mathcal L
 =\mathbb{E}[\nabla_{\boldsymbol\theta}\log p(\mathcal D,\boldsymbol\theta)
  \odot\mathbf s\odot\boldsymbol\epsilon]+\mathbf1,
-\tag{36.8.16}
 $$
+
+<p align="right">(36.8.16)</p>
 
 <a id="eq_mdl-bayes-vi-gradients" name="eq_mdl-bayes-vi-gradients"></a>
 
@@ -10517,8 +10620,9 @@ P(X \geq t)
 \qquad\textrm{hence}\qquad
 P(X \geq t) \leq \inf_{\lambda > 0}\, e^{-\lambda t}\,
 \mathbb{E}\bigl[e^{\lambda X}\bigr].
-\tag{36.9.1}
 $$
+
+<p align="right">(36.9.1)</p>
 
 <a id="eq_mdl-chernoff" name="eq_mdl-chernoff"></a>
 
@@ -10640,8 +10744,9 @@ $\lambda\in\mathbb{R}$,*
 
 $$
 \mathbb{E}\bigl[e^{\lambda X}\bigr] \leq \exp\!\left(\frac{\lambda^2 (b-a)^2}{8}\right).
-\tag{36.9.2}
 $$
+
+<p align="right">(36.9.2)</p>
 
 <a id="eq_mdl-hoeffding-lemma" name="eq_mdl-hoeffding-lemma"></a>
 
@@ -10699,8 +10804,9 @@ $\bar X = \frac1n\sum_i X_i$. Then for every $t>0$,*
 $$
 P\bigl(|\bar X - \mathbb{E}[\bar X]| \geq t\bigr)
  \leq 2\exp\!\left(-\frac{2 n t^2}{(b-a)^2}\right).
-\tag{36.9.3}
 $$
+
+<p align="right">(36.9.3)</p>
 
 <a id="eq_mdl-hoeffding" name="eq_mdl-hoeffding"></a>
 
@@ -10740,8 +10846,9 @@ by $\sum_i(b_i-a_i)^2$, and the same quadratic minimization gives
 $$
 P\Bigl(\Bigl|\sum_iY_i\Bigr|\geq s\Bigr)
 \leq2\exp\Bigl(-\frac{2s^2}{\sum_i(b_i-a_i)^2}\Bigr).
-\tag{36.9.4}
 $$
+
+<p align="right">(36.9.4)</p>
 
 <a id="eq_mdl-hoeffding-unequal" name="eq_mdl-hoeffding-unequal"></a>
 
@@ -10763,8 +10870,9 @@ practice: with probability at least $1-\delta$,
 $$
 \bigl|\bar X - \mathbb{E}[\bar X]\bigr|
  \leq (b-a)\sqrt{\frac{\log(2/\delta)}{2n}} .
-\tag{36.9.5}
 $$
+
+<p align="right">(36.9.5)</p>
 
 <a id="eq_mdl-hoeffding-interval" name="eq_mdl-hoeffding-interval"></a>
 
@@ -10844,8 +10952,9 @@ $|X_i-\mathbb{E}[X_i]|\leq M$. Then for every $t>0$,*
 $$
 P\bigl(|\bar X - \mathbb{E}[\bar X]| \geq t\bigr)
  \leq 2\exp\!\left(-\frac{n t^2}{2\bigl(\sigma^2 + M t/3\bigr)}\right).
-\tag{36.9.6}
 $$
+
+<p align="right">(36.9.6)</p>
 
 <a id="eq_mdl-bernstein" name="eq_mdl-bernstein"></a>
 
@@ -10927,8 +11036,9 @@ exceeds that of $\mathcal N(0,\sigma^2)$:
 $$
 \mathbb{E}\bigl[e^{\lambda (X - \mathbb{E}[X])}\bigr] \leq \exp\!\left(\frac{\lambda^2\sigma^2}{2}\right)
 \qquad\textrm{for all } \lambda\in\mathbb{R}.
-\tag{36.9.7}
 $$
+
+<p align="right">(36.9.7)</p>
 
 <a id="eq_mdl-subgaussian" name="eq_mdl-subgaussian"></a>
 
@@ -10972,8 +11082,9 @@ parameters $(\nu,\alpha)$ if
 $$
 \mathbb{E}\bigl[e^{\lambda (X - \mathbb{E}[X])}\bigr] \leq \exp\!\left(\frac{\lambda^2\nu^2}{2}\right)
 \qquad\textrm{for } |\lambda| \leq \frac{1}{\alpha}.
-\tag{36.9.8}
 $$
+
+<p align="right">(36.9.8)</p>
 
 <a id="eq_mdl-subexponential" name="eq_mdl-subexponential"></a>
 
@@ -10991,8 +11102,9 @@ independent and $(\nu,\alpha)$-sub-exponential. Then for every $t>0$,*
 $$
 P\bigl(|\bar X-\mathbb{E}[\bar X]|\geq t\bigr)
 \leq2\exp\!\left(-\frac n2\min\Bigl(\frac{t^2}{\nu^2},\,\frac{t}{\alpha}\Bigr)\right).
-\tag{36.9.9}
 $$
+
+<p align="right">(36.9.9)</p>
 
 <a id="eq_mdl-subexponential-tail" name="eq_mdl-subexponential-tail"></a>
 
@@ -11048,8 +11160,9 @@ $0<\varepsilon\leq 1$,*
 $$
 P\!\left(\Bigl|\frac{\|\mathbf x\|}{\sqrt d} - 1\Bigr| \geq \varepsilon\right)
  \leq 2\exp\!\left(-\frac{d\,\varepsilon^2}{8}\right).
-\tag{36.9.10}
 $$
+
+<p align="right">(36.9.10)</p>
 
 <a id="eq_mdl-norm-concentration" name="eq_mdl-norm-concentration"></a>
 
@@ -11061,8 +11174,9 @@ satisfies
 $$
 \mathbb{E}\bigl[e^{\lambda (x_i^2 - 1)}\bigr] \leq e^{2\lambda^2}
 \qquad\textrm{for } |\lambda| \leq \tfrac14 .
-\tag{36.9.11}
 $$
+
+<p align="right">(36.9.11)</p>
 
 <a id="eq_mdl-chi2-mgf" name="eq_mdl-chi2-mgf"></a>
 
@@ -11151,8 +11265,9 @@ the denominator becomes $4\sum_i u_i^2=4$, leaving
 $$
 P\bigl(|\langle\mathbf x,\mathbf u\rangle| \geq s\bigr)
  \leq 2 e^{-s^2/2}.
-\tag{36.9.12}
 $$
+
+<p align="right">(36.9.12)</p>
 
 <a id="eq_mdl-inner-product-tail" name="eq_mdl-inner-product-tail"></a>
 
@@ -11669,8 +11784,9 @@ $$
 \bigl|\hat R(f) - R(f)\bigr|
  \le \sqrt{\frac{\log(2|\mathcal F|/\delta)}{2n}}
 \qquad\textrm{simultaneously for every } f\in\mathcal F .
-\tag{36.10.1}
 $$
+
+<p align="right">(36.10.1)</p>
 
 <a id="eq_mdl-finite-class" name="eq_mdl-finite-class"></a>
 
@@ -11761,8 +11877,9 @@ $$
  = \mathbb{E}_{\boldsymbol\varepsilon}\!\left[\,
    \sup_{f\in\mathcal F}\ \frac1n \sum_{i=1}^n \varepsilon_i\, f(\mathbf x_i)
  \right],
-\tag{36.10.2}
 $$
+
+<p align="right">(36.10.2)</p>
 
 <a id="eq_mdl-rademacher" name="eq_mdl-rademacher"></a>
 
@@ -11843,8 +11960,9 @@ $$
 R(g) \le \hat R_S(g) + 2\,\mathfrak R_n(\mathcal G)
  + \sqrt{\frac{\log(1/\delta)}{2n}}
 \qquad\textrm{simultaneously for every } g\in\mathcal G .
-\tag{36.10.3}
 $$
+
+<p align="right">(36.10.3)</p>
 
 <a id="eq_mdl-rademacher-bound" name="eq_mdl-rademacher-bound"></a>
 
@@ -11868,8 +11986,9 @@ $$
 \mathbb{E}_S\Bigl[\sup_{g\in\mathcal G}\bigl(R(g)-\hat R_S(g)\bigr)\Bigr]
  \le \mathbb{E}_{S,S'}\Bigl[\sup_{g\in\mathcal G}\ \frac1n\sum_{i=1}^n
  \bigl(g(z'_i)-g(z_i)\bigr)\Bigr].
-\tag{36.10.4}
 $$
+
+<p align="right">(36.10.4)</p>
 
 <a id="eq_mdl-symmetrization" name="eq_mdl-symmetrization"></a>
 
@@ -11988,8 +12107,9 @@ $$
 \widehat{\mathfrak R}_S(\mathcal F)
  = \frac Bn\,\mathbb{E}_{\boldsymbol\varepsilon}\Bigl\|\sum_{i=1}^n\varepsilon_i\mathbf x_i\Bigr\|
  \le \frac{B\,r}{\sqrt n}.
-\tag{36.10.5}
 $$
+
+<p align="right">(36.10.5)</p>
 
 <a id="eq_mdl-linear-rademacher" name="eq_mdl-linear-rademacher"></a>
 
@@ -12079,8 +12199,9 @@ $$
  \varepsilon_i\,\phi_i\bigl(f(\mathbf x_i)\bigr)\Bigr]
  \le L\,\mathbb{E}_{\boldsymbol\varepsilon}\Bigl[\sup_{f\in\mathcal F}
  \sum_{i=1}^n\varepsilon_i\,f(\mathbf x_i)\Bigr].
-\tag{36.10.6}
 $$
+
+<p align="right">(36.10.6)</p>
 
 <a id="eq_mdl-contraction" name="eq_mdl-contraction"></a>
 
@@ -12125,8 +12246,9 @@ $$
 P\bigl(y\langle\mathbf w,\mathbf x\rangle\le0\bigr)
  \le \hat R_\gamma(\mathbf w) + \frac{2Br}{\gamma\sqrt n}
  + \sqrt{\frac{\log(1/\delta)}{2n}} .
-\tag{36.10.7}
 $$
+
+<p align="right">(36.10.7)</p>
 
 <a id="eq_mdl-margin-bound" name="eq_mdl-margin-bound"></a>
 
@@ -12281,8 +12403,9 @@ $\sigma_1\ge\cdots\ge\sigma_q>0$. Then the pseudoinverse solution is
 $$
 \mathbf w=\boldsymbol\Phi^+\mathbf y=\sum_{i=1}^{q}
  \frac{\langle\mathbf u_i,\mathbf y\rangle}{\sigma_i}\,\mathbf v_i .
-\tag{36.10.8}
 $$
+
+<p align="right">(36.10.8)</p>
 
 <a id="eq_mdl-svd-interpolant" name="eq_mdl-svd-interpolant"></a>
 
@@ -12906,7 +13029,9 @@ about any other pixel. In symbols, the features are *conditionally
 independent given the label*, so every factor in the chain rule forgets its
 history:
 
-$$p(\mathbf x\mid y) = \prod_{i=1}^d p(x_i\mid y). \tag{36.11.1}$$
+$$p(\mathbf x\mid y) = \prod_{i=1}^d p(x_i\mid y).$$
+
+<p align="right">(36.11.1)</p>
 
 <a id="eq_mdl-naive_assumption" name="eq_mdl-naive_assumption"></a>
 
@@ -12941,7 +13066,9 @@ conditional dependencies among features adds edges between them (right).
 Substituting the factorization [Eq. 36.11.1](#eq_mdl-naive_assumption) into Bayes'
 rule yields the *naive Bayes rule* (Maron, 1961):
 
-$$\hat{y} = \operatorname*{argmax}_y \; p(y) \prod_{i=1}^d p(x_i\mid y). \tag{36.11.2}$$
+$$\hat{y} = \operatorname*{argmax}_y \; p(y) \prod_{i=1}^d p(x_i\mid y).$$
+
+<p align="right">(36.11.2)</p>
 
 <a id="eq_mdl-naive_bayes" name="eq_mdl-naive_bayes"></a>
 
@@ -13074,7 +13201,9 @@ increasing, it leaves the winning class unchanged
 in general). Defining the *class score* $s_y(\mathbf x)$ as the logarithm of
 the Bayes numerator, the decision rule becomes
 
-$$\hat{y} = \operatorname*{argmax}_y \; s_y(\mathbf x),\qquad s_y(\mathbf x)=\log p(y) + \sum_{i=1}^d \log p(x_i\mid y). \tag{36.11.3}$$
+$$\hat{y} = \operatorname*{argmax}_y \; s_y(\mathbf x),\qquad s_y(\mathbf x)=\log p(y) + \sum_{i=1}^d \log p(x_i\mid y).$$
+
+<p align="right">(36.11.3)</p>
 
 <a id="eq_mdl-naive_bayes_log" name="eq_mdl-naive_bayes_log"></a>
 
@@ -13098,8 +13227,9 @@ $$
 s_y(\mathbf x)=\mathbf w_y^\top\mathbf x+b_y,\qquad
 w_{iy}=\log\frac{\theta_{iy}}{1-\theta_{iy}},\qquad
 b_y=\log p(y)+\sum_{i=1}^d\log(1-\theta_{iy}).
-\tag{36.11.4}
 $$
+
+<p align="right">(36.11.4)</p>
 
 <a id="eq_mdl-naive_bayes_affine" name="eq_mdl-naive_bayes_affine"></a>
 

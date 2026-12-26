@@ -289,8 +289,9 @@ step $T$:
 $$
 \eta_t = \frac{\eta_0}{2} \left(1 + \cos \frac{\pi (t - t_{\textrm{w}})}{T - t_{\textrm{w}}}\right)
 \quad \textrm{for } t \geq t_{\textrm{w}}.
-\tag{7.1.1}
 $$
+
+<p align="right">(7.1.1)</p>
 
 <a id="eq_cosine_warmup" name="eq_cosine_warmup"></a>
 
@@ -1110,8 +1111,9 @@ and transforms each value via
 $$
 \textrm{BN}(x_i) = \gamma \, \frac{x_i - \hat{\mu}_\mathcal{B}}
 {\sqrt{\hat{\sigma}^2_\mathcal{B} + \epsilon}} + \beta.
-\tag{7.3.1}
 $$
+
+<p align="right">(7.3.1)</p>
 
 <a id="eq_batchnorm" name="eq_batchnorm"></a>
 
@@ -1221,8 +1223,9 @@ $$
 \hat{\mu} &\leftarrow \rho \, \hat{\mu} + (1 - \rho) \, \hat{\mu}_\mathcal{B}, \\
 \hat{\sigma}^2 &\leftarrow \rho \, \hat{\sigma}^2 + (1 - \rho) \, \hat{\sigma}^2_\mathcal{B}.
 \end{aligned}
-\tag{7.3.2}
 $$
+
+<p align="right">(7.3.2)</p>
 
 <a id="eq_bn_running" name="eq_bn_running"></a>
 
@@ -2343,8 +2346,9 @@ $hw\cdot c_\textrm{i} c_\textrm{o}$ for pointwise mixing. Their ratio is
 $$
 \frac{h w \cdot c_\textrm{i} k^2 + h w \cdot c_\textrm{i} c_\textrm{o}}{h w \cdot c_\textrm{i} c_\textrm{o} k^2}
 = \frac{1}{c_\textrm{o}} + \frac{1}{k^2},
-\tag{7.5.1}
 $$
+
+<p align="right">(7.5.1)</p>
 
 <a id="eq_depthwise_sep_ratio" name="eq_depthwise_sep_ratio"></a>
 
@@ -2836,8 +2840,9 @@ $$
 \hat{\mathbf{W}}_o &= \frac{\gamma_o}{\sqrt{\sigma_o^2 + \epsilon}}\, \mathbf{W}_o, \\
 \hat{b}_o &= \beta_o + \frac{\gamma_o(b_o-\mu_o)}{\sqrt{\sigma_o^2 + \epsilon}}.
 \end{aligned}
-\tag{7.5.2}
 $$
+
+<p align="right">(7.5.2)</p>
 
 <a id="eq_bn_fold" name="eq_bn_fold"></a>
 
@@ -3100,8 +3105,9 @@ the per-example loss becomes
 
 $$
 l_\epsilon = -(1-\epsilon) \log p_y - \frac{\epsilon}{K} \sum_{k=1}^K \log p_k.
-\tag{7.6.1}
 $$
+
+<p align="right">(7.6.1)</p>
 
 <a id="eq_label_smoothing" name="eq_label_smoothing"></a>
 
@@ -3175,8 +3181,9 @@ $$
 \tilde{\mathbf{x}} &= \lambda \mathbf{x}_i + (1-\lambda) \mathbf{x}_j, \\
 \tilde{\mathbf{y}} &= \lambda \mathbf{y}_i + (1-\lambda) \mathbf{y}_j,
 \end{aligned}
-\tag{7.6.2}
 $$
+
+<p align="right">(7.6.2)</p>
 
 <a id="eq_mixup" name="eq_mixup"></a>
 
@@ -3237,8 +3244,9 @@ $\mathbf{x} + f(\mathbf{x})$, stochastic depth replaces the branch with
 
 $$
 \mathbf{x} + \frac{b}{1 - p} f(\mathbf{x}), \qquad b \sim \mathrm{Bernoulli}(1-p).
-\tag{7.6.3}
 $$
+
+<p align="right">(7.6.3)</p>
 
 <a id="eq_stochastic_depth" name="eq_stochastic_depth"></a>
 
@@ -3301,8 +3309,9 @@ weights $\theta$ with decay $\rho$:
 
 $$
 \bar{\theta} \leftarrow \rho \bar{\theta} + (1-\rho) \theta.
-\tag{7.6.4}
 $$
+
+<p align="right">(7.6.4)</p>
 
 <a id="eq_ema" name="eq_ema"></a>
 
@@ -4237,7 +4246,9 @@ each briefly, and record their validation errors $e_1, \ldots, e_n$. The
 *empirical cumulative distribution function* (CDF) gives, at every error
 threshold $e$, the fraction of sampled models achieving error at most $e$:
 
-$$\hat{F}(e) = \frac{1}{n}\sum_{j=1}^n \mathbf{1}(e_j \leq e). \tag{7.8.1}$$
+$$\hat{F}(e) = \frac{1}{n}\sum_{j=1}^n \mathbf{1}(e_j \leq e).$$
+
+<p align="right">(7.8.1)</p>
 
 <a id="eq_edf" name="eq_edf"></a>
 

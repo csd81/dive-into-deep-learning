@@ -3028,8 +3028,9 @@ have been large:
 $$
 \mathbf{w} \leftarrow \mathbf{w} - \eta\,
 \frac{\hat{\mathbf{m}}}{\sqrt{\hat{\mathbf{v}}} + \epsilon}.
-\tag{5.6.1}
 $$
+
+<p align="right">(5.6.1)</p>
 
 <a id="eq_saving_adam" name="eq_saving_adam"></a>
 

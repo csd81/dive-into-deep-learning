@@ -320,8 +320,9 @@ The general problem gives a velocity rule and a starting point:
 $$
 \dot{\mathbf{x}}(t) = \mathbf{f}(\mathbf{x}(t), t),
 \qquad \mathbf{x}(0) = \mathbf{x}_0 .
-\tag{38.1.1}
 $$
+
+<p align="right">(38.1.1)</p>
 
 <a id="eq_mdl-ode-ivp" name="eq_mdl-ode-ivp"></a>
 
@@ -344,8 +345,9 @@ gives the equivalent **integral form**
 
 $$
 \mathbf{x}(t) = \mathbf{x}_0 + \int_0^t \mathbf{f}(\mathbf{x}(s), s)\,ds .
-\tag{38.1.2}
 $$
+
+<p align="right">(38.1.2)</p>
 
 <a id="eq_mdl-ode-integral-form" name="eq_mdl-ode-integral-form"></a>
 
@@ -511,8 +513,9 @@ $$
 \Phi_0 = \mathrm{id},
 \qquad
 \Phi_{t+s} = \Phi_t \circ \Phi_s .
-\tag{38.1.3}
 $$
+
+<p align="right">(38.1.3)</p>
 
 <a id="eq_mdl-ode-flow-group" name="eq_mdl-ode-flow-group"></a>
 
@@ -564,8 +567,9 @@ $$
 \Phi_{s\to s} = \mathrm{id},
 \qquad
 \Phi_{r\to t}\circ\Phi_{s\to r} = \Phi_{s\to t} .
-\tag{38.1.4}
 $$
+
+<p align="right">(38.1.4)</p>
 
 <a id="eq_mdl-ode-two-time-flow" name="eq_mdl-ode-two-time-flow"></a>
 
@@ -620,8 +624,9 @@ defines $e^z$:
 $$
 e^{\mathbf C} = \sum_{k=0}^{\infty} \frac{\mathbf C^k}{k!}
 = \mathbf I + \mathbf C + \frac{\mathbf C^2}{2} + \frac{\mathbf C^3}{6} + \cdots .
-\tag{38.1.5}
 $$
+
+<p align="right">(38.1.5)</p>
 
 <a id="eq_mdl-ode-matrix-exp-series" name="eq_mdl-ode-matrix-exp-series"></a>
 
@@ -669,8 +674,9 @@ $$
 e^{\mathbf At} = \mathbf V e^{\boldsymbol\Lambda t} \mathbf V^{-1},
 \qquad
 e^{\boldsymbol\Lambda t} = \mathrm{diag}\!\left(e^{\lambda_1 t}, \ldots, e^{\lambda_d t}\right).
-\tag{38.1.6}
 $$
+
+<p align="right">(38.1.6)</p>
 
 <a id="eq_mdl-ode-matrix-exp-eig" name="eq_mdl-ode-matrix-exp-eig"></a>
 
@@ -858,8 +864,9 @@ to $t$ and multiplying by $e^{\mathbf At}$ yields
 $$
 \mathbf x(t)=e^{\mathbf At}\mathbf x_0
 +\int_0^t e^{\mathbf A(t-s)}\,\mathbf B\mathbf u(s)\,ds .
-\tag{38.1.7}
 $$
+
+<p align="right">(38.1.7)</p>
 
 <a id="eq_mdl-ode-variation-of-constants" name="eq_mdl-ode-variation-of-constants"></a>
 
@@ -886,8 +893,9 @@ $$
 \qquad
 \bar{\mathbf B}=\int_0^h e^{\mathbf A\tau}\,d\tau\;\mathbf B
 =\mathbf A^{-1}\bigl(e^{\mathbf Ah}-\mathbf I\bigr)\mathbf B ,
-\tag{38.1.8}
 $$
+
+<p align="right">(38.1.8)</p>
 
 <a id="eq_mdl-ode-zoh" name="eq_mdl-ode-zoh"></a>
 
@@ -1373,8 +1381,9 @@ $t_n = nh$, where $n$ from here on counts the steps taken so far,
 
 $$
 \mathbf{x}_{n+1} = \mathbf{x}_n + h\, \mathbf{f}(\mathbf{x}_n, t_n) .
-\tag{38.2.1}
 $$
+
+<p align="right">(38.2.1)</p>
 
 <a id="eq_mdl-ode-euler-update" name="eq_mdl-ode-euler-update"></a>
 
@@ -1487,8 +1496,9 @@ two ends of the step:
 
 $$
 \mathbf{x}_{n+1} = \mathbf{x}_n + \tfrac{h}{2}\Bigl[\mathbf{f}(\mathbf{x}_n) + \mathbf{f}\bigl(\mathbf{x}_n + h\,\mathbf{f}(\mathbf{x}_n)\bigr)\Bigr] .
-\tag{38.2.2}
 $$
+
+<p align="right">(38.2.2)</p>
 
 <a id="eq_mdl-ode-heun-update" name="eq_mdl-ode-heun-update"></a>
 
@@ -1509,8 +1519,9 @@ $$
 \mathbf{k}_4 &= \mathbf{f}(\mathbf{x}_n + h\,\mathbf{k}_3,\, t_n + h), \\
 \mathbf{x}_{n+1} &= \mathbf{x}_n + \tfrac{h}{6}\left(\mathbf{k}_1 + 2\mathbf{k}_2 + 2\mathbf{k}_3 + \mathbf{k}_4\right).
 \end{aligned}
-\tag{38.2.3}
 $$
+
+<p align="right">(38.2.3)</p>
 
 <a id="eq_mdl-ode-rk4-update" name="eq_mdl-ode-rk4-update"></a>
 
@@ -1541,8 +1552,9 @@ R_{\textrm{Euler}}(z) &= 1+z, \qquad
 R_{\textrm{mid}}(z) = R_{\textrm{Heun}}(z) = 1+z+\frac{z^2}{2}, \\
 R_{\textrm{RK4}}(z) &= 1+z+\frac{z^2}{2}+\frac{z^3}{6}+\frac{z^4}{24}.
 \end{aligned}
-\tag{38.2.4}
 $$
+
+<p align="right">(38.2.4)</p>
 
 <a id="eq_mdl-ode-stability-function" name="eq_mdl-ode-stability-function"></a>
 
@@ -1669,8 +1681,9 @@ extrapolates from the last two readings:
 
 $$
 \mathbf{x}_{n+1} = \mathbf{x}_n + h\Bigl[\tfrac32\,\mathbf{f}(\mathbf{x}_n) - \tfrac12\,\mathbf{f}(\mathbf{x}_{n-1})\Bigr] .
-\tag{38.2.5}
 $$
+
+<p align="right">(38.2.5)</p>
 
 <a id="eq_mdl-ode-ab2-update" name="eq_mdl-ode-ab2-update"></a>
 
@@ -2293,8 +2306,9 @@ $$
 \mathbf{x}_{l+1}=\mathbf{x}_l+\mathbf{f}_{\boldsymbol\theta_l}(\mathbf{x}_l)
 \qquad\textrm{and}\qquad
 \mathbf{x}_{n+1}=\mathbf{x}_n+h\,\mathbf{f}(\mathbf{x}_n,t_n).
-\tag{38.3.1}
 $$
+
+<p align="right">(38.3.1)</p>
 
 <a id="eq_mdl-ode-resnet-euler" name="eq_mdl-ode-resnet-euler"></a>
 
@@ -2322,8 +2336,9 @@ $$
 \qquad
 \mathbf{x}_N\;\xrightarrow{\;N\to\infty\;}\;
 \mathbf{x}(T)=\mathbf{x}_0+\int_0^T\mathbf{f}_{\boldsymbol\theta}(\mathbf{x}(t),t)\,dt .
-\tag{38.3.2}
 $$
+
+<p align="right">(38.3.2)</p>
 
 <a id="eq_mdl-ode-neural-ode" name="eq_mdl-ode-neural-ode"></a>
 
@@ -2589,8 +2604,9 @@ $$
 =\int_0^T e^{\theta(T-t)}x(T)\;e^{\theta t}x_0\,dt
 =\int_0^T x(T)^2\,dt
 =T\,x(T)^2 .
-\tag{38.3.3}
 $$
+
+<p align="right">(38.3.3)</p>
 
 <a id="eq_mdl-ode-scalar-adjoint" name="eq_mdl-ode-scalar-adjoint"></a>
 
@@ -2620,8 +2636,9 @@ $$
 \dot{\mathbf{a}}(t) = -\left(\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right)^{\!\top}\! \mathbf{a}(t),
 \qquad
 \mathbf{a}(T) = \nabla \ell(\mathbf{x}(T)),
-\tag{38.3.4}
 $$
+
+<p align="right">(38.3.4)</p>
 
 <a id="eq_mdl-ode-adjoint" name="eq_mdl-ode-adjoint"></a>
 
@@ -2630,8 +2647,9 @@ $$
 $$
 \frac{\partial \mathcal{L}}{\partial \boldsymbol\theta}
 = \int_0^T \left(\frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\right)^{\!\top}\! \mathbf{a}(t)\, dt,
-\tag{38.3.5}
 $$
+
+<p align="right">(38.3.5)</p>
 
 <a id="eq_mdl-ode-adjoint-grad" name="eq_mdl-ode-adjoint-grad"></a>
 
@@ -2717,8 +2735,9 @@ $$
 \frac{\partial\mathcal{L}}{\partial\boldsymbol\theta}
 &= \sum_{n=0}^{N-1}h\left(\frac{\partial\mathbf{f}}{\partial\boldsymbol\theta}(\mathbf{x}_n)\right)^{\!\top}\mathbf{a}_{n+1}.
 \end{aligned}
-\tag{38.3.6}
 $$
+
+<p align="right">(38.3.6)</p>
 
 <a id="eq_mdl-ode-discrete-adjoint" name="eq_mdl-ode-discrete-adjoint"></a>
 
@@ -2876,8 +2895,9 @@ $\mathbf{g}$ with Jacobian $\mathbf J_{\mathbf{g}}$,
 $$
 \log p_{\textrm{out}}(\mathbf{g}(\mathbf{x}))
 = \log p_{\textrm{in}}(\mathbf{x}) - \log \left|\det \mathbf J_{\mathbf{g}}(\mathbf{x})\right| .
-\tag{38.3.7}
 $$
+
+<p align="right">(38.3.7)</p>
 
 <a id="eq_mdl-ode-discrete-cov" name="eq_mdl-ode-discrete-cov"></a>
 
@@ -2945,8 +2965,9 @@ along each trajectory* (Chen et al., 2018)
 $$
 \frac{d}{dt} \log p_t(\mathbf{x}(t))
 = -\operatorname{tr}\!\left(\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right)\!(\mathbf{x}(t), t).
-\tag{38.3.8}
 $$
+
+<p align="right">(38.3.8)</p>
 
 <a id="eq_mdl-ode-instant-cov" name="eq_mdl-ode-instant-cov"></a>
 
@@ -2990,8 +3011,9 @@ and where it compresses them, it rises. Integrating
 $$
 \log p_T(\mathbf{x}(T))
 = \log p_0(\mathbf{x}(0)) - \int_0^T \operatorname{tr}\!\left(\frac{\partial \mathbf{f}}{\partial \mathbf{x}}\right) dt .
-\tag{38.3.9}
 $$
+
+<p align="right">(38.3.9)</p>
 
 <a id="eq_mdl-ode-cnf-likelihood" name="eq_mdl-ode-cnf-likelihood"></a>
 
@@ -3018,8 +3040,9 @@ follows in one line from the eigenvalues,
 
 $$
 \det e^{\mathbf At}=\det\big(\mathbf Ve^{\boldsymbol\Lambda t}\mathbf V^{-1}\big)=\prod_je^{\Lambda_{jj}t}=e^{t\operatorname{tr}\mathbf A},
-\tag{38.3.10}
 $$
+
+<p align="right">(38.3.10)</p>
 
 <a id="eq_mdl-ode-jacobi" name="eq_mdl-ode-jacobi"></a>
 
@@ -3108,8 +3131,9 @@ equal probability,*
 
 $$
 \operatorname{tr}(\mathbf M) = \mathbb{E}\!\left[\boldsymbol{\epsilon}^\top \mathbf M \boldsymbol{\epsilon}\right].
-\tag{38.3.11}
 $$
+
+<p align="right">(38.3.11)</p>
 
 <a id="eq_mdl-ode-hutchinson" name="eq_mdl-ode-hutchinson"></a>
 
@@ -3629,8 +3653,9 @@ plus a noise term. For data in $\mathbb{R}^d$ we write
 $$
 d\mathbf{X} \;=\; \underbrace{\mathbf{f}(\mathbf{X}, t)\,dt}_{\textrm{drift}}
 \;+\; \underbrace{g(t)\,d\mathbf{W}}_{\textrm{diffusion}},
-\tag{38.4.1}
 $$
+
+<p align="right">(38.4.1)</p>
 
 <a id="eq_mdl-sde-template" name="eq_mdl-sde-template"></a>
 
@@ -3690,8 +3715,9 @@ The process spreads with standard deviation $\sqrt{t}$ forever
 $$
 \Delta W \;=\; W_{t + \Delta t} - W_t \;=\; \sqrt{\Delta t}\;\xi,
 \qquad \xi \sim \mathcal{N}(0, 1),
-\tag{38.4.2}
 $$
+
+<p align="right">(38.4.2)</p>
 
 <a id="eq_mdl-sde-increment" name="eq_mdl-sde-increment"></a>
 
@@ -3808,8 +3834,9 @@ Q_n \;=\; \sum_{i=0}^{n-1} \left(W_{t_{i+1}} - W_{t_i}\right)^2
 \;\longrightarrow\; t
 \quad \textrm{in mean square:} \quad
 \mathbb{E}\!\left[(Q_n - t)^2\right] \to 0.
-\tag{38.4.3}
 $$
+
+<p align="right">(38.4.3)</p>
 
 <a id="eq_mdl-sde-qv" name="eq_mdl-sde-qv"></a>
 
@@ -3842,8 +3869,9 @@ working rules for products of differentials:
 
 $$
 (dW)^2 = dt, \qquad dW\,dt = 0, \qquad (dt)^2 = 0.
-\tag{38.4.4}
 $$
+
+<p align="right">(38.4.4)</p>
 
 <a id="eq_mdl-sde-ito-table" name="eq_mdl-sde-ito-table"></a>
 
@@ -3959,8 +3987,9 @@ Its **Itô integral** is the sum of the winnings,
 $$
 \int_0^t H_s \, dW_s
 \;=\; \sum_i H_i\left(W_{t_{i+1}}-W_{t_i}\right).
-\tag{38.4.5}
 $$
+
+<p align="right">(38.4.5)</p>
 
 <a id="eq_mdl-sde-ito-integral" name="eq_mdl-sde-ito-integral"></a>
 
@@ -3973,8 +4002,9 @@ well.
 $$
 \mathbb{E}\!\left[\left(\int_0^t H_s\,dW_s\right)^{\!2}\,\right]
 \;=\; \int_0^t \mathbb{E}\!\left[H_s^2\right] ds.
-\tag{38.4.6}
 $$
+
+<p align="right">(38.4.6)</p>
 
 <a id="eq_mdl-sde-ito-isometry" name="eq_mdl-sde-ito-isometry"></a>
 
@@ -4006,8 +4036,9 @@ sums:
 
 $$
 \int_0^t W_s\,dW_s = \tfrac12\left(W_t^2 - t\right).
-\tag{38.4.7}
 $$
+
+<p align="right">(38.4.7)</p>
 
 <a id="eq_mdl-sde-wdw" name="eq_mdl-sde-wdw"></a>
 
@@ -4037,8 +4068,9 @@ equation** is written
 
 $$
 dX = f(X, t)\,dt + g(X, t)\,dW,
-\tag{38.4.8}
 $$
+
+<p align="right">(38.4.8)</p>
 
 <a id="eq_mdl-sde-general" name="eq_mdl-sde-general"></a>
 
@@ -4140,8 +4172,9 @@ $Y_t = \phi(X_t, t)$ satisfies*
 $$
 d\phi \;=\; \left(\phi_t + f\,\phi_x + \tfrac12 g^2\,\phi_{xx}\right) dt
 \;+\; g\,\phi_x \, dW.
-\tag{38.4.9}
 $$
+
+<p align="right">(38.4.9)</p>
 
 <a id="eq_mdl-sde-ito-lemma" name="eq_mdl-sde-ito-lemma"></a>
 
@@ -4199,8 +4232,9 @@ $$
 d\log X = \left(\mu - \tfrac12\nu^2\right) dt + \nu\, dW,
 \qquad\textrm{so}\qquad
 X_t = X_0 \exp\!\left(\left(\mu - \tfrac12\nu^2\right) t + \nu W_t\right).
-\tag{38.4.10}
 $$
+
+<p align="right">(38.4.10)</p>
 
 <a id="eq_mdl-sde-gbm" name="eq_mdl-sde-gbm"></a>
 
@@ -4225,8 +4259,9 @@ $$
 d\phi(\mathbf{X}) \;=\; \nabla\phi \cdot d\mathbf{X}
 \;+\; \tfrac12 \sum_{i,j} \left(\mathbf{G} \mathbf{G}^\top\right)_{ij}
 \frac{\partial^2\phi}{\partial x_i\, \partial x_j} \; dt .
-\tag{38.4.11}
 $$
+
+<p align="right">(38.4.11)</p>
 
 <a id="eq_mdl-ito-multivariate" name="eq_mdl-ito-multivariate"></a>
 
@@ -4244,8 +4279,9 @@ Ornstein--Uhlenbeck (OU) process (Uhlenbeck & Ornstein, 1930) is
 
 $$
 dX = -\theta X \, dt + g\,dW, \qquad \theta > 0,
-\tag{38.4.12}
 $$
+
+<p align="right">(38.4.12)</p>
 
 <a id="eq_mdl-sde-ou" name="eq_mdl-sde-ou"></a>
 
@@ -4281,8 +4317,9 @@ X_t \mid X_0 = x_0 \;\sim\; \mathcal{N}\!\left(
 x_0\, e^{-\theta t},\;
 \frac{g^2}{2\theta}\left(1 - e^{-2\theta t}\right)
 \right).
-\tag{38.4.13}
 $$
+
+<p align="right">(38.4.13)</p>
 
 <a id="eq_mdl-sde-ou-kernel" name="eq_mdl-sde-ou-kernel"></a>
 
@@ -4306,8 +4343,9 @@ $e^{-\theta t}$ gives
 
 $$
 X_t = X_0\, e^{-\theta t} + g \int_0^t e^{-\theta (t - s)}\, dW_s .
-\tag{38.4.14}
 $$
+
+<p align="right">(38.4.14)</p>
 
 <a id="eq_mdl-sde-ou-solution" name="eq_mdl-sde-ou-solution"></a>
 
@@ -4336,8 +4374,9 @@ $$
 \sigma_t^2 = \frac{g^2}{2\theta}\left(1 - e^{-2\theta t}\right),
 \qquad\textrm{so that}\qquad
 X_t \mid X_0 = x_0 \sim \mathcal{N}\!\left(\alpha_t x_0,\, \sigma_t^2\right).
-\tag{38.4.15}
 $$
+
+<p align="right">(38.4.15)</p>
 
 <a id="eq_mdl-sde-kernel-coefficients" name="eq_mdl-sde-kernel-coefficients"></a>
 
@@ -4463,8 +4502,9 @@ $$
 X_t \;=\; \sqrt{\bar{\alpha}_t}\; X_0 \;+\; \sqrt{1 - \bar{\alpha}_t}\;
 \epsilon, \qquad \epsilon \sim \mathcal{N}(0, 1)
 \textrm{ independent of } X_0 .
-\tag{38.4.16}
 $$
+
+<p align="right">(38.4.16)</p>
 
 <a id="eq_mdl-sde-vp-marginal" name="eq_mdl-sde-vp-marginal"></a>
 
@@ -4504,8 +4544,9 @@ score-based diffusion (Song, 2021),
 
 $$
 dX = -\tfrac12 \beta(t)\, X \, dt + \sqrt{\beta(t)}\; dW,
-\tag{38.4.17}
 $$
+
+<p align="right">(38.4.17)</p>
 
 <a id="eq_mdl-sde-vp-sde" name="eq_mdl-sde-vp-sde"></a>
 
@@ -4534,8 +4575,9 @@ $$
 \hat{X}_{n+1} = \hat{X}_n + f(\hat{X}_n, t_n)\,\Delta t
 + g(\hat{X}_n, t_n)\,\sqrt{\Delta t}\;\xi_n,
 \qquad \xi_n \sim \mathcal{N}(0, 1) \textrm{ i.i.d.},
-\tag{38.4.18}
 $$
+
+<p align="right">(38.4.18)</p>
 
 <a id="eq_mdl-sde-em" name="eq_mdl-sde-em"></a>
 
@@ -4549,8 +4591,9 @@ For the OU process the step reads
 $$
 \hat{X}_{n+1} = (1 - \theta\,\Delta t)\,\hat{X}_n + g\sqrt{\Delta t}\;\xi_n
 = 0.99\,\hat{X}_n + 0.1414\,\xi_n ,
-\tag{38.4.19}
 $$
+
+<p align="right">(38.4.19)</p>
 
 <a id="eq_mdl-sde-em-ou" name="eq_mdl-sde-em-ou"></a>
 
@@ -5093,8 +5136,9 @@ $$
 X_t \sim \mathcal{N}\big(\alpha_t x_0,\; \sigma_t^2\big),
 \qquad \alpha_t = e^{-\theta t},\quad
 \sigma_t^2 = \frac{g^2}{2\theta}\left(1 - e^{-2\theta t}\right).
-\tag{38.5.1}
 $$
+
+<p align="right">(38.5.1)</p>
 
 <a id="eq_mdl-dyn-ou-marginal" name="eq_mdl-dyn-ou-marginal"></a>
 
@@ -5168,8 +5212,9 @@ time. The **divergence** of $\mathbf u$ is the scalar field
 
 $$
 \nabla \cdot \mathbf{u} = \sum_{i=1}^d \frac{\partial u_i}{\partial x_i}.
-\tag{38.5.2}
 $$
+
+<p align="right">(38.5.2)</p>
 
 <a id="eq_mdl-dyn-divergence" name="eq_mdl-dyn-divergence"></a>
 
@@ -5192,8 +5237,9 @@ theorem**: for a bounded region $\Omega$ with outward unit normal $\mathbf{n}$,
 
 $$
 \int_\Omega \nabla \cdot \mathbf{u}\; d\mathbf{x} = \oint_{\partial\Omega} \mathbf{u} \cdot \mathbf{n}\; dS.
-\tag{38.5.3}
 $$
+
+<p align="right">(38.5.3)</p>
 
 <a id="eq_mdl-dyn-divergence-theorem" name="eq_mdl-dyn-divergence-theorem"></a>
 
@@ -5208,8 +5254,9 @@ a function, $\Delta$ is this operator and not an increment as in $\Delta t$),
 
 $$
 \Delta \psi = \nabla \cdot (\nabla \psi) = \sum_{i=1}^d \frac{\partial^2 \psi}{\partial x_i^2}.
-\tag{38.5.4}
 $$
+
+<p align="right">(38.5.4)</p>
 
 <a id="eq_mdl-dyn-laplacian" name="eq_mdl-dyn-laplacian"></a>
 
@@ -5234,8 +5281,9 @@ because both factors have Gaussian tails), then
 
 $$
 \int \psi\, (\nabla \cdot \mathbf{u})\; d\mathbf{x} = -\int \nabla \psi \cdot \mathbf{u}\; d\mathbf{x}.
-\tag{38.5.5}
 $$
+
+<p align="right">(38.5.5)</p>
 
 <a id="eq_mdl-dyn-integration-by-parts" name="eq_mdl-dyn-integration-by-parts"></a>
 
@@ -5288,8 +5336,9 @@ The noise part drops out:
 
 $$
 \frac{d}{dt}\, \mathbb{E}[\phi(\mathbf{X}_t)] = \mathbb{E}\!\left[\nabla\phi \cdot \mathbf{f} + \tfrac12 g^2 \Delta\phi\right].
-\tag{38.5.6}
 $$
+
+<p align="right">(38.5.6)</p>
 
 <a id="eq_mdl-dyn-expectation-evolution" name="eq_mdl-dyn-expectation-evolution"></a>
 
@@ -5328,8 +5377,9 @@ called the *Kolmogorov forward equation*:
 
 $$
 \partial_t p_t(\mathbf{x}) = -\nabla \cdot \big(\mathbf{f}(\mathbf{x}, t)\, p_t(\mathbf{x})\big) + \tfrac12 g(t)^2\, \Delta p_t(\mathbf{x}).
-\tag{38.5.7}
 $$
+
+<p align="right">(38.5.7)</p>
 
 <a id="eq_mdl-dyn-fokker-planck" name="eq_mdl-dyn-fokker-planck"></a>
 
@@ -5358,8 +5408,9 @@ equation**,
 
 $$
 \mathbf{f} = \mathbf{0} : \qquad \partial_t p_t = \tfrac12 g^2\, \Delta p_t.
-\tag{38.5.8}
 $$
+
+<p align="right">(38.5.8)</p>
 
 <a id="eq_mdl-dyn-heat-equation" name="eq_mdl-dyn-heat-equation"></a>
 
@@ -5408,8 +5459,9 @@ Fokker--Planck equation if and only if*
 
 $$
 \dot{m} = -\theta m, \qquad \dot{v} = g^2 - 2\theta v.
-\tag{38.5.9}
 $$
+
+<p align="right">(38.5.9)</p>
 
 <a id="eq_mdl-dyn-moment-odes" name="eq_mdl-dyn-moment-odes"></a>
 
@@ -5568,8 +5620,9 @@ toward more probable points. The **score** of a density $p_t$ answers it:
 
 $$
 \mathbf{s}_t(\mathbf{x}) = \nabla_{\mathbf{x}} \log p_t(\mathbf{x}).
-\tag{38.5.10}
 $$
+
+<p align="right">(38.5.10)</p>
 
 <a id="eq_mdl-dyn-score-def" name="eq_mdl-dyn-score-def"></a>
 
@@ -5591,8 +5644,9 @@ so
 
 $$
 \nabla \log p(\mathbf{x}) = -\frac{\mathbf{x} - \boldsymbol{\mu}}{v}.
-\tag{38.5.11}
 $$
+
+<p align="right">(38.5.11)</p>
 
 <a id="eq_mdl-dyn-gaussian-score" name="eq_mdl-dyn-gaussian-score"></a>
 
@@ -5616,8 +5670,9 @@ $N_k(x)=\mathcal{N}(x; \mu_k, v_k)$, differentiate $\log p$ directly:
 
 $$
 \nabla \log p(x) = \frac{\sum_k w_k \nabla N_k(x)}{\sum_j w_j N_j(x)} = \sum_k r_k(x) \left(-\frac{x - \mu_k}{v_k}\right), \qquad r_k(x) = \frac{w_k N_k(x)}{\sum_j w_j N_j(x)}.
-\tag{38.5.12}
 $$
+
+<p align="right">(38.5.12)</p>
 
 <a id="eq_mdl-dyn-mixture-score" name="eq_mdl-dyn-mixture-score"></a>
 
@@ -5630,8 +5685,9 @@ score has the closed form
 
 $$
 s_0(x) = \frac{\mu \tanh\!\left(\mu x / v_0\right) - x}{v_0}.
-\tag{38.5.13}
 $$
+
+<p align="right">(38.5.13)</p>
 
 <a id="eq_mdl-dyn-tanh-score" name="eq_mdl-dyn-tanh-score"></a>
 
@@ -5706,8 +5762,9 @@ region is
 
 $$
 \frac{d}{dt} \int_\Omega q_t\; d\mathbf{x} = -\oint_{\partial\Omega} \mathbf j \cdot \mathbf{n}\; dS = -\int_\Omega \nabla \cdot (q_t \mathbf{u})\; d\mathbf{x},
-\tag{38.5.14}
 $$
+
+<p align="right">(38.5.14)</p>
 
 <a id="eq_mdl-dyn-mass-balance" name="eq_mdl-dyn-mass-balance"></a>
 
@@ -5718,8 +5775,9 @@ gives the **continuity equation**:
 
 $$
 \partial_t q_t + \nabla \cdot (q_t\, \mathbf{u}) = 0.
-\tag{38.5.15}
 $$
+
+<p align="right">(38.5.15)</p>
 
 <a id="eq_mdl-dyn-continuity" name="eq_mdl-dyn-continuity"></a>
 
@@ -5764,8 +5822,9 @@ $q$,
 
 $$
 \frac{d}{dt}\log q_t(\mathbf{x}(t)) = -\nabla \cdot \mathbf{u}(\mathbf{x}(t), t).
-\tag{38.5.16}
 $$
+
+<p align="right">(38.5.16)</p>
 
 <a id="eq_mdl-dyn-log-density-rule" name="eq_mdl-dyn-log-density-rule"></a>
 
@@ -5786,8 +5845,9 @@ Wherever $p > 0$,
 
 $$
 \nabla p = p\, \nabla \log p,
-\tag{38.5.17}
 $$
+
+<p align="right">(38.5.17)</p>
 
 <a id="eq_mdl-dyn-grad-log" name="eq_mdl-dyn-grad-log"></a>
 
@@ -5795,8 +5855,9 @@ which is the derivative of $\log p$ written backward, and therefore
 
 $$
 \tfrac12 g^2\, \Delta p = \tfrac12 g^2\, \nabla \cdot (\nabla p) = \nabla \cdot \big(p \cdot \tfrac12 g^2 \nabla \log p\big).
-\tag{38.5.18}
 $$
+
+<p align="right">(38.5.18)</p>
 
 <a id="eq_mdl-dyn-diffusion-as-transport" name="eq_mdl-dyn-diffusion-as-transport"></a>
 
@@ -5810,8 +5871,9 @@ equivalent to*
 
 $$
 \partial_t p_t + \nabla \cdot (p_t\, \mathbf{u}_t) = 0, \qquad \mathbf{u}_t(\mathbf{x}) = \mathbf{f}(\mathbf{x}, t) - \tfrac12 g(t)^2\, \nabla \log p_t(\mathbf{x}).
-\tag{38.5.19}
 $$
+
+<p align="right">(38.5.19)</p>
 
 <a id="eq_mdl-dyn-pf-velocity" name="eq_mdl-dyn-pf-velocity"></a>
 
@@ -5832,8 +5894,9 @@ log-density gradient. The corresponding current is
 
 $$
 \mathbf j=\mathbf f\,p_t-\tfrac12g^2\,\nabla p_t=p_t\,\mathbf u_t.
-\tag{38.5.20}
 $$
+
+<p align="right">(38.5.20)</p>
 
 <a id="eq_mdl-dyn-probability-current" name="eq_mdl-dyn-probability-current"></a>
 
@@ -5852,8 +5915,9 @@ so
 
 $$
 x(t)=x(0)\sqrt{v_t/v_0}.
-\tag{38.5.21}
 $$
+
+<p align="right">(38.5.21)</p>
 
 <a id="eq_mdl-dyn-heat-pf-solution" name="eq_mdl-dyn-heat-pf-solution"></a>
 
@@ -5915,8 +5979,9 @@ $\mathbf u_t$ gives an ODE,
 
 $$
 \frac{d\mathbf{x}}{dt} = \mathbf{u}_t(\mathbf{x}) = \mathbf{f}(\mathbf{x}, t) - \tfrac12 g(t)^2\, \nabla \log p_t(\mathbf{x}),
-\tag{38.5.22}
 $$
+
+<p align="right">(38.5.22)</p>
 
 <a id="eq_mdl-dyn-pf-ode" name="eq_mdl-dyn-pf-ode"></a>
 
@@ -5963,8 +6028,9 @@ to $T$ gives
 
 $$
 \log p_0(\mathbf{x}(0)) = \log p_T(\mathbf{x}(T)) + \int_0^T \nabla \cdot \mathbf{u}_t(\mathbf{x}(t))\; dt.
-\tag{38.5.23}
 $$
+
+<p align="right">(38.5.23)</p>
 
 <a id="eq_mdl-dyn-pf-likelihood" name="eq_mdl-dyn-pf-likelihood"></a>
 
@@ -6091,8 +6157,9 @@ the variance is $g^2\tau$ and the slope is $\nabla \log p_t(\mathbf{y})$:
 
 $$
 p(\mathbf{x} \mid \mathbf{y}) \approx \mathcal{N}\big(\mathbf{x};\; \mathbf{y} - [\mathbf{f}(\mathbf{y}, t) - g^2 \nabla \log p_t(\mathbf{y})]\,\tau,\; g^2 \tau\, \mathbf I\big).
-\tag{38.5.24}
 $$
+
+<p align="right">(38.5.24)</p>
 
 <a id="eq_mdl-dyn-reverse-step" name="eq_mdl-dyn-reverse-step"></a>
 
@@ -6111,8 +6178,9 @@ is the **reverse-time SDE**
 
 $$
 d\mathbf{X} = \big[\mathbf{f}(\mathbf{X}, t) - g(t)^2\, \nabla_{\mathbf{x}} \log p_t(\mathbf{X})\big]\,dt + g(t)\, d\bar{\mathbf{W}},
-\tag{38.5.25}
 $$
+
+<p align="right">(38.5.25)</p>
 
 <a id="eq_mdl-dyn-reverse-sde" name="eq_mdl-dyn-reverse-sde"></a>
 
@@ -6154,8 +6222,9 @@ drift*
 
 $$
 \mathbf{b}_\lambda = \mathbf{f} - \tfrac{1 + \lambda^2}{2}\, g^2\, \nabla \log p_t
-\tag{38.5.26}
 $$
+
+<p align="right">(38.5.26)</p>
 
 <a id="eq_mdl-dyn-reverse-family" name="eq_mdl-dyn-reverse-family"></a>
 
@@ -6754,8 +6823,9 @@ $$
 J_{\mathrm{ESM}}(\boldsymbol{\theta})
 = \tfrac{1}{2}\, \mathbb{E}_{\mathbf{x} \sim p}
 \left[\, \left\| \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}) - \nabla \log p(\mathbf{x}) \right\|^2 \right].
-\tag{38.6.1}
 $$
+
+<p align="right">(38.6.1)</p>
 
 <a id="eq_mdl-esm-objective" name="eq_mdl-esm-objective"></a>
 
@@ -6779,8 +6849,9 @@ J_{\mathrm{ESM}}(\boldsymbol{\theta})
 = \mathbb{E}_{\mathbf{x} \sim p}
 \left[\, \tfrac{1}{2} \| \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}) \|^2
 + \nabla \cdot \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}) \right] + C,
-\tag{38.6.2}
 $$
+
+<p align="right">(38.6.2)</p>
 
 <a id="eq_mdl-hyvarinen" name="eq_mdl-hyvarinen"></a>
 
@@ -6888,8 +6959,9 @@ $$
 \nabla_{\tilde{\mathbf{x}}} \log p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x})
 = \frac{\mathbf{x} - \tilde{\mathbf{x}}}{\sigma^2}
 = -\frac{\boldsymbol{\epsilon}}{\sigma}.
-\tag{38.6.3}
 $$
+
+<p align="right">(38.6.3)</p>
 
 <a id="eq_mdl-dsm-target" name="eq_mdl-dsm-target"></a>
 
@@ -6904,8 +6976,9 @@ J_{\mathrm{DSM}}(\boldsymbol{\theta})
 &\quad \left[\, \left\| \mathbf{s}_{\boldsymbol{\theta}}(\tilde{\mathbf{x}})
 - \nabla_{\tilde{\mathbf{x}}} \log p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x}) \right\|^2 \right].
 \end{aligned}
-\tag{38.6.4}
 $$
+
+<p align="right">(38.6.4)</p>
 
 <a id="eq_mdl-dsm-loss" name="eq_mdl-dsm-loss"></a>
 
@@ -6925,8 +6998,9 @@ $$
 \mathbb{E} \left\| \mathbf{v}(X) - Y \right\|^2
 = \mathbb{E} \left\| \mathbf{v}(X) - \mathbf{m}(X) \right\|^2
 + \mathbb{E} \left\| Y - \mathbf{m}(X) \right\|^2.
-\tag{38.6.5}
 $$
+
+<p align="right">(38.6.5)</p>
 
 <a id="eq_mdl-regression-lemma" name="eq_mdl-regression-lemma"></a>
 
@@ -7041,8 +7115,9 @@ gives
 
 $$
 \mathbb{E}[\mathbf{x} \mid \tilde{\mathbf{x}}] = \tilde{\mathbf{x}} + \sigma^2\, \nabla \log p_\sigma(\tilde{\mathbf{x}}).
-\tag{38.6.6}
 $$
+
+<p align="right">(38.6.6)</p>
 
 <a id="eq_mdl-tweedie" name="eq_mdl-tweedie"></a>
 
@@ -7069,8 +7144,9 @@ is the score, so
 $$
 \mathbb{E}\left\| Y - \nabla \log p_\sigma(\tilde{\mathbf{x}}) \right\|^2
 = \frac{d}{\sigma^2} - \mathbb{E}_{\tilde{\mathbf{x}} \sim p_\sigma} \left\| \nabla \log p_\sigma(\tilde{\mathbf{x}}) \right\|^2 .
-\tag{38.6.7}
 $$
+
+<p align="right">(38.6.7)</p>
 
 <a id="eq_mdl-dsm-floor" name="eq_mdl-dsm-floor"></a>
 
@@ -7097,8 +7173,9 @@ and any $\sigma > 0$,*
 $$
 \nabla^2 \log p_\sigma(\tilde{\mathbf{x}})
 = -\frac{\mathbf{I}}{\sigma^2} + \frac{1}{\sigma^4}\, \textrm{Cov}\left[ \mathbf{x} \mid \tilde{\mathbf{x}} \right],
-\tag{38.6.8}
 $$
+
+<p align="right">(38.6.8)</p>
 
 <a id="eq_mdl-noised-curvature" name="eq_mdl-noised-curvature"></a>
 
@@ -7261,8 +7338,9 @@ collapsing onto a mode. **Langevin dynamics** is the SDE
 
 $$
 d\mathbf{X} = \tfrac{1}{2} \nabla \log p(\mathbf{X})\, dt + d\mathbf{W},
-\tag{38.6.9}
 $$
+
+<p align="right">(38.6.9)</p>
 
 <a id="eq_mdl-langevin" name="eq_mdl-langevin"></a>
 
@@ -7478,8 +7556,9 @@ $$
 = \tfrac12\, \mathbb{E}_{t}\, w(t)\; \mathbb{E}_{\mathbf{x}_0,\, \boldsymbol{\epsilon}}
 \left[\, \left\| \mathbf{s}_{\boldsymbol{\theta}}(\alpha_t \mathbf{x}_0 + \sigma_t \boldsymbol{\epsilon}, t)
 + \frac{\boldsymbol{\epsilon}}{\sigma_t} \right\|^2 \right],
-\tag{38.6.10}
 $$
+
+<p align="right">(38.6.10)</p>
 
 <a id="eq_mdl-ncsm-loss" name="eq_mdl-ncsm-loss"></a>
 
@@ -7526,8 +7605,9 @@ $$
 d\mathbf{X} = \big[\mathbf{f} - g^2\, \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{X}, t)\big]\, dt + g\, d\bar{\mathbf{W}},
 \qquad
 \frac{d\mathbf{x}}{dt} = \mathbf{f} - \tfrac12 g^2\, \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}, t),
-\tag{38.6.11}
 $$
+
+<p align="right">(38.6.11)</p>
 
 <a id="eq_mdl-score-samplers" name="eq_mdl-score-samplers"></a>
 
@@ -7555,8 +7635,9 @@ $\beta_1, \ldots, \beta_N \in (0, 1)$,
 $$
 \mathbf{x}_t = \sqrt{1 - \beta_t}\; \mathbf{x}_{t-1} + \sqrt{\beta_t}\; \boldsymbol{\epsilon}_t,
 \qquad \boldsymbol{\epsilon}_t \sim \mathcal{N}(\mathbf{0}, \mathbf{I})\ \textrm{i.i.d.},
-\tag{38.6.12}
 $$
+
+<p align="right">(38.6.12)</p>
 
 <a id="eq_mdl-ddpm-forward" name="eq_mdl-ddpm-forward"></a>
 
@@ -7591,8 +7672,9 @@ $\mathbf{x}_0$,*
 $$
 \mathbf{x}_t = \sqrt{\bar{\alpha}_t}\; \mathbf{x}_0 + \sqrt{1 - \bar{\alpha}_t}\; \boldsymbol{\epsilon},
 \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}).
-\tag{38.6.13}
 $$
+
+<p align="right">(38.6.13)</p>
 
 <a id="eq_mdl-ddpm-marginal" name="eq_mdl-ddpm-marginal"></a>
 
@@ -7712,8 +7794,9 @@ $$
 \mathbf{x}_{t'}
 = \sqrt{\bar{\alpha}_{t'}}\; \hat{\mathbf{x}}_0
 + \sqrt{1 - \bar{\alpha}_{t'}}\; \boldsymbol{\epsilon}_{\boldsymbol{\theta}}(\mathbf{x}_t, t).
-\tag{38.6.14}
 $$
+
+<p align="right">(38.6.14)</p>
 
 <a id="eq_mdl-ddim-update" name="eq_mdl-ddim-update"></a>
 
@@ -7745,8 +7828,9 @@ $(\bar\sigma, \bar{\mathbf{x}})$ the DDIM update
 
 $$
 \bar{\mathbf{x}}_{t'} = \bar{\mathbf{x}}_t + (\bar\sigma_{t'} - \bar\sigma_t)\, \boldsymbol{\epsilon}_{\boldsymbol{\theta}}(\mathbf{x}_t, t),
-\tag{38.6.15}
 $$
+
+<p align="right">(38.6.15)</p>
 
 <a id="eq_mdl-ddim-euler" name="eq_mdl-ddim-euler"></a>
 
@@ -7982,8 +8066,9 @@ $$
 \nabla_{\mathbf{x}} \log p_t(\mathbf{x} \mid y)
 = \nabla_{\mathbf{x}} \log p_t(\mathbf{x})
 + \nabla_{\mathbf{x}} \log p_t(y \mid \mathbf{x}).
-\tag{38.6.16}
 $$
+
+<p align="right">(38.6.16)</p>
 
 <a id="eq_mdl-guidance-bayes" name="eq_mdl-guidance-bayes"></a>
 
@@ -8018,8 +8103,9 @@ $$
 = \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}, t, \varnothing)
 + \gamma \left[ \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}, t, y)
 - \mathbf{s}_{\boldsymbol{\theta}}(\mathbf{x}, t, \varnothing) \right],
-\tag{38.6.17}
 $$
+
+<p align="right">(38.6.17)</p>
 
 <a id="eq_mdl-cfg" name="eq_mdl-cfg"></a>
 
@@ -8443,8 +8529,9 @@ $$
 \mathcal{L}_{\mathrm{FM}}(\boldsymbol{\theta})
 = \mathbb{E}_{t \sim \mathcal{U}[0,1],\ \mathbf{x} \sim p_t}
 \left[\, \left\| \mathbf{u}_{\boldsymbol{\theta}}(\mathbf{x}, t) - \mathbf{u}_t(\mathbf{x}) \right\|^2 \right].
-\tag{38.7.1}
 $$
+
+<p align="right">(38.7.1)</p>
 
 <a id="eq_mdl-fm-loss" name="eq_mdl-fm-loss"></a>
 
@@ -8481,8 +8568,9 @@ $$
 = \mathbb{E}\left[ \mathbf{u}_t(\mathbf{x} \mid \mathbf{z}) \mid \mathbf{x}_t = \mathbf{x} \right]
 = \int \mathbf{u}_t(\mathbf{x} \mid \mathbf{z})\,
 \frac{p_t(\mathbf{x} \mid \mathbf{z})\, q(\mathbf{z})}{p_t(\mathbf{x})}\, d\mathbf{z}.
-\tag{38.7.2}
 $$
+
+<p align="right">(38.7.2)</p>
 
 <a id="eq_mdl-marginal-velocity" name="eq_mdl-marginal-velocity"></a>
 
@@ -8524,8 +8612,9 @@ $$
 \mathcal{L}_{\mathrm{CFM}}(\boldsymbol{\theta})
 = \mathbb{E}_{t,\ \mathbf{z} \sim q,\ \mathbf{x} \sim p_t(\cdot \mid \mathbf{z})}
 \left[\, \left\| \mathbf{u}_{\boldsymbol{\theta}}(\mathbf{x}, t) - \mathbf{u}_t(\mathbf{x} \mid \mathbf{z}) \right\|^2 \right].
-\tag{38.7.3}
 $$
+
+<p align="right">(38.7.3)</p>
 
 <a id="eq_mdl-cfm-loss" name="eq_mdl-cfm-loss"></a>
 
@@ -8590,8 +8679,9 @@ Condition on a data point, $\mathbf{z} = \mathbf{x}_0$, and take the path
 $$
 \mathbf{x}_t = \alpha_t\, \mathbf{x}_0 + \sigma_t\, \boldsymbol{\epsilon},
 \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),
-\tag{38.7.4}
 $$
+
+<p align="right">(38.7.4)</p>
 
 <a id="eq_mdl-gaussian-path" name="eq_mdl-gaussian-path"></a>
 
@@ -8625,8 +8715,9 @@ $$
 = \frac{\dot{\alpha}_t}{\alpha_t}\, \mathbf{x}
 - \left( \sigma_t \dot{\sigma}_t - \sigma_t^2\, \frac{\dot{\alpha}_t}{\alpha_t} \right)
 \nabla \log p_t(\mathbf{x}).
-\tag{38.7.5}
 $$
+
+<p align="right">(38.7.5)</p>
 
 <a id="eq_mdl-score-velocity" name="eq_mdl-score-velocity"></a>
 
@@ -8748,8 +8839,9 @@ marginal velocity is therefore
 
 $$
 u_t(x) = \frac{x - a \tanh\!\big(\frac{(1 - t)\, a x}{t^2}\big)}{t}.
-\tag{38.7.6}
 $$
+
+<p align="right">(38.7.6)</p>
 
 <a id="eq_mdl-two-point-velocity" name="eq_mdl-two-point-velocity"></a>
 
@@ -8852,8 +8944,9 @@ $$
 \qquad
 \mathbf{u}_t(\mathbf{x}_t \mid \mathbf{z}) = \dot{\mathbf{x}}_t = \boldsymbol{\epsilon} - \mathbf{x}_0,
 \qquad \mathbf{z} = (\mathbf{x}_0, \boldsymbol{\epsilon}).
-\tag{38.7.7}
 $$
+
+<p align="right">(38.7.7)</p>
 
 <a id="eq_mdl-rf-path" name="eq_mdl-rf-path"></a>
 
@@ -8868,8 +8961,9 @@ $$
 &\quad \left[\, \left\| \mathbf{u}_{\boldsymbol{\theta}}\big( (1 - t) \mathbf{x}_0 + t \boldsymbol{\epsilon},\ t \big)
 - (\boldsymbol{\epsilon} - \mathbf{x}_0) \right\|^2 \right].
 \end{aligned}
-\tag{38.7.8}
 $$
+
+<p align="right">(38.7.8)</p>
 
 <a id="eq_mdl-rf-loss" name="eq_mdl-rf-loss"></a>
 
@@ -9183,8 +9277,9 @@ independent of $t$, so that this flow exists. Then
 
 $$
 \mathbb{E}\, c(\mathbf{Z}_1 - \mathbf{Z}_0) \;\le\; \mathbb{E}\, c(\mathbf{X}_1 - \mathbf{X}_0).
-\tag{38.7.9}
 $$
+
+<p align="right">(38.7.9)</p>
 
 <a id="eq_mdl-reflow-cost" name="eq_mdl-reflow-cost"></a>
 
@@ -9335,8 +9430,9 @@ cheapest plan under squared distance,
 $$
 W_2^2(p_0, p_1) = \min_{\pi \in \Pi(p_0, p_1)}\ \mathbb{E}_{(\mathbf{x}_0, \mathbf{x}_1) \sim \pi}
 \left[\, \| \mathbf{x}_1 - \mathbf{x}_0 \|^2 \right],
-\tag{38.7.10}
 $$
+
+<p align="right">(38.7.10)</p>
 
 <a id="eq_mdl-w2" name="eq_mdl-w2"></a>
 
@@ -9366,8 +9462,9 @@ pairs cross, swapping their targets does not increase the cost
 
 $$
 W_2^2\big(\mathcal{N}(0, 1), \mathcal{N}(m, s^2)\big) = m^2 + (s - 1)^2 .
-\tag{38.7.11}
 $$
+
+<p align="right">(38.7.11)</p>
 
 <a id="eq_mdl-w2-gaussian-1d" name="eq_mdl-w2-gaussian-1d"></a>
 
@@ -9489,8 +9586,9 @@ pairs,* (Benamou & Brenier, 2000)
 $$
 W_2^2(p_0, p_1)
 = \min_{(p_t, \mathbf{u}_t)}\ \int_0^1 \int \| \mathbf{u}_t(\mathbf{x}) \|^2\, p_t(\mathbf{x})\, d\mathbf{x}\, dt .
-\tag{38.7.12}
 $$
+
+<p align="right">(38.7.12)</p>
 
 <a id="eq_mdl-benamou-brenier" name="eq_mdl-benamou-brenier"></a>
 

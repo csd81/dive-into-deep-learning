@@ -846,7 +846,9 @@ x, x.shape
 
 A *vector* is a fixed-length 1D array of scalars (its *elements* or *components*), denoted by bold lowercase letters ($\mathbf{x}, \mathbf{y}, \mathbf{w}$). We write $\mathbf{x} \in \mathbb{R}^n$ for an $n$-dimensional real vector, treated by default as a *column vector*:
 
-$$\mathbf{x} =\begin{bmatrix}x_{1} \\ \vdots \\ x_{n}\end{bmatrix}, \tag{1.3.1}$$
+$$\mathbf{x} =\begin{bmatrix}x_{1} \\ \vdots \\ x_{n}\end{bmatrix},$$
+
+<p align="right">(1.3.1)</p>
 
 <a id="eq_vec_def" name="eq_vec_def"></a>
 
@@ -881,7 +883,9 @@ To prevent confusion when "dimension" is used informally, we reserve *order* (`n
 
 *Matrices* are $2^\textrm{nd}$-order tensors, denoted by bold uppercase letters ($\mathbf{A}, \mathbf{X}, \mathbf{W}$). Writing $\mathbf{A} \in \mathbb{R}^{m \times n}$ indicates $m$ rows and $n$ columns (when $m = n$, $\mathbf{A}$ is *square*), with entry $a_{ij}$ in row $i$ and column $j$:
 
-$$\mathbf{A}=\begin{bmatrix} a_{11} & a_{12} & \cdots & a_{1n} \\ a_{21} & a_{22} & \cdots & a_{2n} \\ \vdots & \vdots & \ddots & \vdots \\ a_{m1} & a_{m2} & \cdots & a_{mn} \\ \end{bmatrix}. \tag{1.3.2}$$
+$$\mathbf{A}=\begin{bmatrix} a_{11} & a_{12} & \cdots & a_{1n} \\ a_{21} & a_{22} & \cdots & a_{2n} \\ \vdots & \vdots & \ddots & \vdots \\ a_{m1} & a_{m2} & \cdots & a_{mn} \\ \end{bmatrix}.$$
+
+<p align="right">(1.3.2)</p>
 
 <a id="eq_matrix_def" name="eq_matrix_def"></a>
 
@@ -1047,7 +1051,9 @@ Viewed column by column, $\mathbf{A}\mathbf{x} = \sum_{j=1}^n x_j (\mathbf{A}\ma
 
 Given $\mathbf{A} \in \mathbb{R}^{m \times k}$ and $\mathbf{B} \in \mathbb{R}^{k \times n}$, their matrix product $\mathbf{C} = \mathbf{A}\mathbf{B} \in \mathbb{R}^{m \times n}$ has $(i, j)$ entry equal to the dot product of row $i$ of $\mathbf{A}$ with column $j$ of $\mathbf{B}$:
 
-$$c_{ij} = \sum_{l=1}^{k} a_{il}\, b_{lj}. \tag{1.3.3}$$
+$$c_{ij} = \sum_{l=1}^{k} a_{il}\, b_{lj}.$$
+
+<p align="right">(1.3.3)</p>
 
 <a id="eq_matmul" name="eq_matmul"></a>
 
@@ -1095,13 +1101,17 @@ $$\|\mathbf{x}\|_2 = \sqrt{\mathbf{x}^\top \mathbf{x}} = \sqrt{\sum_{i=1}^n x_i^
 
 often abbreviated $\|\mathbf{x}\|$. For two planar vectors $\mathbf{x}, \mathbf{y}$ separated by angle $\theta$, equating the law of cosines $\|\mathbf{x} - \mathbf{y}\|^2 = \|\mathbf{x}\|^2 + \|\mathbf{y}\|^2 - 2\|\mathbf{x}\|\|\mathbf{y}\|\cos\theta$ with the bilinear expansion $(\mathbf{x} - \mathbf{y})^\top(\mathbf{x} - \mathbf{y}) = \|\mathbf{x}\|^2 - 2\mathbf{x}^\top\mathbf{y} + \|\mathbf{y}\|^2$ yields ([Figure: The dot product…](#fig_la_dot))
 
-$$\mathbf{x}^\top \mathbf{y} = \|\mathbf{x}\| \|\mathbf{y}\| \cos\theta. \tag{1.3.4}$$
+$$\mathbf{x}^\top \mathbf{y} = \|\mathbf{x}\| \|\mathbf{y}\| \cos\theta.$$
+
+<p align="right">(1.3.4)</p>
 
 <a id="eq_dot_cos" name="eq_dot_cos"></a>
 
 In arbitrary dimension $d$, we read [Eq. 1.3.4](#eq_dot_cos) in reverse to define the *cosine similarity* between nonzero vectors:
 
-$$\cos\theta = \frac{\mathbf{x}^\top \mathbf{y}}{\|\mathbf{x}\| \|\mathbf{y}\|}, \tag{1.3.5}$$
+$$\cos\theta = \frac{\mathbf{x}^\top \mathbf{y}}{\|\mathbf{x}\| \|\mathbf{y}\|},$$
+
+<p align="right">(1.3.5)</p>
 
 <a id="eq_cos_sim" name="eq_cos_sim"></a>
 
@@ -1183,7 +1193,9 @@ eigenvalues, eigenvectors
 
 By the *spectral theorem* ([Section 33.3](30_chapter_mdl-linear-algebra.md#sec_mdl-eigendecompositions)), every real symmetric $n \times n$ matrix $\mathbf{A}$ has $n$ real eigenvalues and a complete orthonormal basis of eigenvectors $\mathbf{v}_1, \ldots, \mathbf{v}_n$. Expanding any vector $\mathbf{x} = \sum_{i=1}^n c_i \mathbf{v}_i$ (with $c_i = \mathbf{v}_i^\top \mathbf{x}$) gives
 
-$$\mathbf{A}^k \mathbf{x} = \sum_{i=1}^n c_i \lambda_i^k \mathbf{v}_i. \tag{1.3.6}$$
+$$\mathbf{A}^k \mathbf{x} = \sum_{i=1}^n c_i \lambda_i^k \mathbf{v}_i.$$
+
+<p align="right">(1.3.6)</p>
 
 <a id="eq_matrix_power" name="eq_matrix_power"></a>
 
@@ -1325,7 +1337,9 @@ for h in 10.0 ** -np.arange(1, 6):
 
 Expanding $L(1+h) = 1 + 2h + 3h^2$ shows that $\frac{L(1+h) - L(1)}{h} = 2 + 3h \to 2$ as $h \to 0$. Formally, for $f: \mathbb{R} \rightarrow \mathbb{R}$, the *derivative* of $f$ at $x$ is the limit
 
-$$f'(x) = \lim_{h \rightarrow 0} \frac{f(x+h) - f(x)}{h}. \tag{1.4.1}$$
+$$f'(x) = \lim_{h \rightarrow 0} \frac{f(x+h) - f(x)}{h}.$$
+
+<p align="right">(1.4.1)</p>
 
 <a id="eq_derivative" name="eq_derivative"></a>
 
@@ -1371,7 +1385,9 @@ $$
 
 Multiplying $\frac{f(x+h) - f(x)}{h} \approx f'(x)$ by $h$ gives the *first-order linear approximation*
 
-$$f(x + h) \approx f(x) + f'(x)\, h. \tag{1.4.2}$$
+$$f(x + h) \approx f(x) + f'(x)\, h.$$
+
+<p align="right">(1.4.2)</p>
 
 <a id="eq_calculus-linear-1d" name="eq_calculus-linear-1d"></a>
 
@@ -1479,7 +1495,9 @@ Balancing $3h \approx \epsilon / h$ puts the optimal step at $h^* \approx \sqrt{
 
 Concatenating all $n$ partial derivatives of $f: \mathbb{R}^n \to \mathbb{R}$ forms the *gradient* vector $\nabla_{\mathbf{x}} f(\mathbf{x}) = (\frac{\partial f}{\partial x_1}, \ldots, \frac{\partial f}{\partial x_n})^\top$ (matching the shape of $\mathbf{x}$), which generalizes [Eq. 1.4.2](#eq_calculus-linear-1d) to simultaneous perturbations $\mathbf{h} \in \mathbb{R}^n$:
 
-$$f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x})^\top \mathbf{h}. \tag{1.4.3}$$
+$$f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x})^\top \mathbf{h}.$$
+
+<p align="right">(1.4.3)</p>
 
 <a id="eq_calculus-linear" name="eq_calculus-linear"></a>
 
@@ -1505,7 +1523,9 @@ $$
 
 Expanding $L(\mathbf{w}) = \|\mathbf{X}\mathbf{w} - \mathbf{y}\|^2 = \mathbf{w}^\top(\mathbf{X}^\top\mathbf{X})\mathbf{w} - 2(\mathbf{X}^\top\mathbf{y})^\top\mathbf{w} + \mathbf{y}^\top\mathbf{y}$ and applying these rules gives
 
-$$\nabla L(\mathbf{w}) = 2\mathbf{X}^\top \mathbf{X} \mathbf{w} - 2\mathbf{X}^\top \mathbf{y} = 2\mathbf{X}^\top (\mathbf{X}\mathbf{w} - \mathbf{y}). \tag{1.4.4}$$
+$$\nabla L(\mathbf{w}) = 2\mathbf{X}^\top \mathbf{X} \mathbf{w} - 2\mathbf{X}^\top \mathbf{y} = 2\mathbf{X}^\top (\mathbf{X}\mathbf{w} - \mathbf{y}).$$
+
+<p align="right">(1.4.4)</p>
 
 <a id="eq_calculus-line-grad" name="eq_calculus-line-grad"></a>
 
@@ -2019,7 +2039,9 @@ Zero covariance does not, however, imply independence: if $X$ takes $-1, 0, +1$ 
 
 Because $n$ independent coin tosses each have variance $p(1 - p)$, their sum has variance $np(1 - p)$, and dividing by $n$ scales the variance by $1/n^2$:
 
-$$\textrm{Var}(\hat{p}) = \frac{p(1-p)}{n}. \tag{1.6.1}$$
+$$\textrm{Var}(\hat{p}) = \frac{p(1-p)}{n}.$$
+
+<p align="right">(1.6.1)</p>
 
 <a id="eq_prob_var_phat" name="eq_prob_var_phat"></a>
 

@@ -299,8 +299,9 @@ The **derivative** of $f$ at $x$ is the limit of the secant slopes,
 
 $$
 f'(x) = \frac{df}{dx}(x) = \lim_{\epsilon \rightarrow 0}\frac{f(x+\epsilon) - f(x)}{\epsilon},
-\tag{34.1.1}
 $$
+
+<p align="right">(34.1.1)</p>
 
 <a id="eq_mdl-der_def" name="eq_mdl-der_def"></a>
 
@@ -319,8 +320,9 @@ obtain the **linear approximation**
 
 $$
 f(x+\epsilon) = f(x) + \epsilon f'(x) + o(\epsilon).
-\tag{34.1.2}
 $$
+
+<p align="right">(34.1.2)</p>
 
 <a id="eq_mdl-small_change" name="eq_mdl-small_change"></a>
 
@@ -593,8 +595,9 @@ differentiable on $(a,b)$, then there exists a point $\xi \in (a,b)$ such that*
 
 $$
 f'(\xi) = \frac{f(b) - f(a)}{b - a}.
-\tag{34.1.3}
 $$
+
+<p align="right">(34.1.3)</p>
 
 <a id="eq_mdl-mvt" name="eq_mdl-mvt"></a>
 
@@ -655,8 +658,9 @@ Iterating this update gives one-dimensional **gradient descent**:
 
 $$
 x_{t+1} = x_t - \eta\, f'(x_t).
-\tag{34.1.4}
 $$
+
+<p align="right">(34.1.4)</p>
 
 <a id="eq_mdl-gd-loop" name="eq_mdl-gd-loop"></a>
 
@@ -837,8 +841,9 @@ on an open interval containing $x_0$ and $x$, with $x\neq x_0$, then*
 
 $$
 f(x) = P_n(x) + R_n(x), \qquad R_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\,(x - x_0)^{n+1},
-\tag{34.1.5}
 $$
+
+<p align="right">(34.1.5)</p>
 
 <a id="eq_mdl-lagrange" name="eq_mdl-lagrange"></a>
 
@@ -974,8 +979,9 @@ interval $I$ containing $x$ and $x-\eta f'(x)$, with $|f''|\le L$ on $I$. Then*
 
 $$
 f\bigl(x - \eta\, f'(x)\bigr) \;\le\; f(x) - \eta\Bigl(1 - \frac{L\eta}{2}\Bigr)f'(x)^2.
-\tag{34.1.6}
 $$
+
+<p align="right">(34.1.6)</p>
 
 <a id="eq_mdl-descent" name="eq_mdl-descent"></a>
 
@@ -1039,8 +1045,9 @@ the update of **Newton's method**:
 
 $$
 x_{t+1} = x_t - \frac{f'(x_t)}{f''(x_t)}.
-\tag{34.1.7}
 $$
+
+<p align="right">(34.1.7)</p>
 
 <a id="eq_mdl-newton" name="eq_mdl-newton"></a>
 
@@ -1094,8 +1101,9 @@ $f''(x_t)\neq0$ and substituting Newton's update [Eq. 34.1.7](#eq_mdl-newton) le
 
 $$
 e_{t+1} = \frac{f'''(\xi_t)}{2f''(x_t)}\,e_t^2
-\tag{34.1.8}
 $$
+
+<p align="right">(34.1.8)</p>
 
 <a id="eq_mdl-newton-error" name="eq_mdl-newton-error"></a>
 
@@ -1174,8 +1182,9 @@ $x$ if
 
 $$
 f(y) \ge f(x) + g\,(y - x) \quad \textrm{for all } y,
-\tag{34.1.9}
 $$
+
+<p align="right">(34.1.9)</p>
 
 <a id="eq_mdl-subgrad" name="eq_mdl-subgrad"></a>
 
@@ -1215,8 +1224,9 @@ global minimizer of a convex function $f$ if and only if
 
 $$
 0 \in \partial f(x).
-\tag{34.1.10}
 $$
+
+<p align="right">(34.1.10)</p>
 
 <a id="eq_mdl-subopt" name="eq_mdl-subopt"></a>
 
@@ -1542,7 +1552,9 @@ the slope of the one-dimensional slice of the graph of $\ell$ obtained by
 varying only $w_1$. Just as in single-variable calculus, this slope predicts
 the effect of a small change $\epsilon_1$ in $w_1$ alone,
 
-$$\ell(w_1+\epsilon_1, w_2, \ldots, w_N) \approx \ell(w_1, w_2, \ldots, w_N) + \epsilon_1 \frac{\partial \ell}{\partial w_1}(w_1, w_2, \ldots, w_N). \tag{34.2.1}$$
+$$\ell(w_1+\epsilon_1, w_2, \ldots, w_N) \approx \ell(w_1, w_2, \ldots, w_N) + \epsilon_1 \frac{\partial \ell}{\partial w_1}(w_1, w_2, \ldots, w_N).$$
+
+<p align="right">(34.2.1)</p>
 
 <a id="eq_mdl-part_der" name="eq_mdl-part_der"></a>
 
@@ -1572,8 +1584,9 @@ $\Lambda$ such that
 
 $$
 \ell(\mathbf{w} + \boldsymbol{\epsilon}) = \ell(\mathbf{w}) + \Lambda(\boldsymbol{\epsilon}) + o(\|\boldsymbol{\epsilon}\|),
-\tag{34.2.2}
 $$
+
+<p align="right">(34.2.2)</p>
 
 <a id="eq_mdl-differentiable" name="eq_mdl-differentiable"></a>
 
@@ -1598,7 +1611,9 @@ We call this column vector $\nabla_{\mathbf{w}}\ell$ of partial derivatives
 the *gradient* of $\ell$. Substituting it back into
 [Eq. 34.2.2](#eq_mdl-differentiable) gives the multivariable linear approximation
 
-$$\ell(\mathbf{w} + \boldsymbol{\epsilon}) = \ell(\mathbf{w}) + \boldsymbol{\epsilon}\cdot \nabla_{\mathbf{w}} \ell(\mathbf{w}) + o(\|\boldsymbol{\epsilon}\|). \tag{34.2.3}$$
+$$\ell(\mathbf{w} + \boldsymbol{\epsilon}) = \ell(\mathbf{w}) + \boldsymbol{\epsilon}\cdot \nabla_{\mathbf{w}} \ell(\mathbf{w}) + o(\|\boldsymbol{\epsilon}\|).$$
+
+<p align="right">(34.2.3)</p>
 
 <a id="eq_mdl-nabla_use" name="eq_mdl-nabla_use"></a>
 
@@ -1688,8 +1703,9 @@ leaving
 
 $$
 \lim_{h \to 0} \frac{\ell(\mathbf{w} + h\mathbf{u}) - \ell(\mathbf{w})}{h} = \mathbf{u} \cdot \nabla_{\mathbf{w}} \ell(\mathbf{w}).
-\tag{34.2.4}
 $$
+
+<p align="right">(34.2.4)</p>
 
 <a id="eq_mdl-directional-derivative" name="eq_mdl-directional-derivative"></a>
 
@@ -1818,8 +1834,9 @@ If we drop the error term from the linear approximation
 
 $$
 z = f(\mathbf{x}_0) + \nabla f(\mathbf{x}_0)\cdot(\mathbf{x}-\mathbf{x}_0).
-\tag{34.2.5}
 $$
+
+<p align="right">(34.2.5)</p>
 
 <a id="eq_mdl-tangent_plane" name="eq_mdl-tangent_plane"></a>
 
@@ -1901,7 +1918,9 @@ $$
 
 which we collect into the *Hessian* matrix
 
-$$\mathbf{H}_f(\mathbf{x}) = \begin{bmatrix} \frac{\partial^2 f}{\partial x_1 \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial^2 f}{\partial x_n \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_n \partial x_n} \\ \end{bmatrix}. \tag{34.2.6}$$
+$$\mathbf{H}_f(\mathbf{x}) = \begin{bmatrix} \frac{\partial^2 f}{\partial x_1 \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_1 \partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial^2 f}{\partial x_n \partial x_1} & \cdots & \frac{\partial^2 f}{\partial x_n \partial x_n} \\ \end{bmatrix}.$$
+
+<p align="right">(34.2.6)</p>
 
 <a id="eq_mdl-hess_def" name="eq_mdl-hess_def"></a>
 
@@ -1919,8 +1938,9 @@ $$
 \mathbf{H}_f &= \operatorname{diag}(\mathbf{p}) - \mathbf{p}\mathbf{p}^\top, \\
 \mathbf{H}_f(0, \log 2) &= \begin{bmatrix} \tfrac13 - \tfrac19 & -\tfrac29 \\ -\tfrac29 & \tfrac23 - \tfrac49 \end{bmatrix} = \frac{2}{9}\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}.
 \end{aligned}
-\tag{34.2.7}
 $$
+
+<p align="right">(34.2.7)</p>
 
 <a id="eq_mdl-lse-hessian" name="eq_mdl-lse-hessian"></a>
 
@@ -1956,8 +1976,9 @@ quantity, the symmetric second difference
 
 $$
 \Delta_h = \frac{f(\mathbf{x}+h\mathbf{e}_i+h\mathbf{e}_j) - f(\mathbf{x}+h\mathbf{e}_i) - f(\mathbf{x}+h\mathbf{e}_j) + f(\mathbf{x})}{h^2},
-\tag{34.2.8}
 $$
+
+<p align="right">(34.2.8)</p>
 
 <a id="eq_mdl-second-difference" name="eq_mdl-second-difference"></a>
 
@@ -2050,8 +2071,9 @@ $$
 f(\mathbf{x}) &= f(\mathbf{x}_0) + \nabla f (\mathbf{x}_0) \cdot (\mathbf{x}-\mathbf{x}_0) \\
 &\quad + \frac{1}{2}(\mathbf{x}-\mathbf{x}_0)^\top \mathbf{H}_f (\mathbf{x}_0) (\mathbf{x}-\mathbf{x}_0) + o(\|\mathbf{x}-\mathbf{x}_0\|^2).
 \end{aligned}
-\tag{34.2.9}
 $$
+
+<p align="right">(34.2.9)</p>
 
 <a id="eq_mdl-second_taylor" name="eq_mdl-second_taylor"></a>
 
@@ -2152,8 +2174,9 @@ this basis, the quadratic form becomes a simple weighted sum of squares:
 
 $$
 \mathbf{v}^\top \mathbf{H}\mathbf{v} = \sum_{i=1}^n \lambda_i \,(\mathbf{q}_i^\top \mathbf{v})^2.
-\tag{34.2.10}
 $$
+
+<p align="right">(34.2.10)</p>
 
 <a id="eq_mdl-quadform-eig" name="eq_mdl-quadform-eig"></a>
 
@@ -2344,8 +2367,9 @@ Then there exists a scalar $\mu$, called the Lagrange multiplier, such that*
 
 $$
 \nabla f(\mathbf{x}^\star) = \mu\,\nabla g(\mathbf{x}^\star).
-\tag{34.2.11}
 $$
+
+<p align="right">(34.2.11)</p>
 
 <a id="eq_mdl-lagrange-condition" name="eq_mdl-lagrange-condition"></a>
 
@@ -2630,8 +2654,9 @@ f(u, v) & = (u+v)^{2}, \\
 u(a, b) & = (a+b)^{2}, \qquad v(a, b) = (a-b)^{2}, \\
 a(w, x, y, z) & = (w+x+y+z)^{2}, \qquad b(w, x, y, z) = (w+x-y-z)^2.
 \end{aligned}
-\tag{34.3.1}
 $$
+
+<p align="right">(34.3.1)</p>
 
 <a id="eq_mdl-multi_func_def" name="eq_mdl-multi_func_def"></a>
 
@@ -2700,8 +2725,9 @@ respect to an input $x$ is
 
 $$
 \frac{\mathrm{d} f}{\mathrm{d} x} = \sum_{\text{directed paths } x \to \cdots \to f} \;\; \prod_{\text{edges on the path}} (\text{edge derivative}).
-\tag{34.3.2}
 $$
+
+<p align="right">(34.3.2)</p>
 
 <a id="eq_mdl-chain-rule-paths" name="eq_mdl-chain-rule-paths"></a>
 
@@ -2718,8 +2744,9 @@ p(x, y) & = x + y, \qquad q(x, y) = x - y, \\
 r(p) & = p^2, \qquad s(q) = q^2, \\
 f(r, p, s) & = r + p + s.
 \end{aligned}
-\tag{34.3.3}
 $$
+
+<p align="right">(34.3.3)</p>
 
 <a id="eq_mdl-multi_func_def_2" name="eq_mdl-multi_func_def_2"></a>
 
@@ -2853,8 +2880,9 @@ recursion:
 $$
 \bar{f} = 1, \qquad
 \bar{n} = \sum_{\text{children } c \text{ of } n} \bar{c}\,\frac{\partial c}{\partial n}.
-\tag{34.3.4}
 $$
+
+<p align="right">(34.3.4)</p>
 
 <a id="eq_mdl-adjoint" name="eq_mdl-adjoint"></a>
 
@@ -3137,8 +3165,9 @@ $\mathbf J\in\mathbb R^{m\times n}$ such that
 $$
 \mathbf f(\mathbf x+\boldsymbol\delta)
    = \mathbf f(\mathbf x) + \mathbf J\,\boldsymbol\delta + o(\|\boldsymbol\delta\|),
-\tag{34.4.1}
 $$
+
+<p align="right">(34.4.1)</p>
 
 <a id="eq_mdl-jacobian-linearization" name="eq_mdl-jacobian-linearization"></a>
 
@@ -3150,8 +3179,9 @@ derivatives:
 
 $$
 [\mathbf J_{\mathbf f}]_{ij} = \frac{\partial f_i}{\partial x_j}.
-\tag{34.4.2}
 $$
+
+<p align="right">(34.4.2)</p>
 
 <a id="eq_mdl-jacobian-entries" name="eq_mdl-jacobian-entries"></a>
 
@@ -3235,8 +3265,9 @@ vector. The two are simply transposes of each other,
 
 $$
 \nabla_{\mathbf x} f = \Bigl(\frac{\partial f}{\partial\mathbf x}\Bigr)^{\!\top},
-\tag{34.4.3}
 $$
+
+<p align="right">(34.4.3)</p>
 
 <a id="eq_mdl-grad-is-jacobian-transpose" name="eq_mdl-grad-is-jacobian-transpose"></a>
 
@@ -3257,8 +3288,9 @@ $$
 f(\mathbf W+\mathbf E)=f(\mathbf W)+\langle\nabla_{\mathbf W}f,\ \mathbf E\rangle+o(\|\mathbf E\|),
 \qquad
 \langle\mathbf A,\mathbf B\rangle=\operatorname{tr}(\mathbf A^\top\mathbf B)=\sum_{ij}A_{ij}B_{ij},
-\tag{34.4.4}
 $$
+
+<p align="right">(34.4.4)</p>
 
 <a id="eq_mdl-matrix-gradient" name="eq_mdl-matrix-gradient"></a>
 
@@ -3299,8 +3331,9 @@ differentiable at $\mathbf x$ and*
 $$
 \mathbf J_{\mathbf g\circ\mathbf f}(\mathbf x)
    = \mathbf J_{\mathbf g}\!\bigl(\mathbf f(\mathbf x)\bigr)\,\mathbf J_{\mathbf f}(\mathbf x).
-\tag{34.4.5}
 $$
+
+<p align="right">(34.4.5)</p>
 
 <a id="eq_mdl-jacobian-chain" name="eq_mdl-jacobian-chain"></a>
 
@@ -3385,8 +3418,9 @@ $\mathbf f=\mathbf f_K\circ\cdots\circ\mathbf f_1$, and iterating
 
 $$
 \mathbf J = \mathbf J_K\,\mathbf J_{K-1}\cdots\mathbf J_1,
-\tag{34.4.6}
 $$
+
+<p align="right">(34.4.6)</p>
 
 <a id="eq_mdl-jacobian-product" name="eq_mdl-jacobian-product"></a>
 
@@ -3505,8 +3539,9 @@ this linear part is an inner product with the gradient,
 
 $$
 df=\langle\nabla f,\ d\mathbf x\rangle,
-\tag{34.4.7}
 $$
+
+<p align="right">(34.4.7)</p>
 
 <a id="eq_mdl-differential-rule" name="eq_mdl-differential-rule"></a>
 
@@ -3605,8 +3640,9 @@ $d\ell=2\mathbf r^\top d\mathbf r=\langle 2\mathbf r,\ d\mathbf W\,\mathbf x\ran
 
 $$
 \nabla_{\mathbf W}\|\mathbf W\mathbf x-\mathbf y\|^2 = 2\,(\mathbf W\mathbf x-\mathbf y)\,\mathbf x^\top,
-\tag{34.4.8}
 $$
+
+<p align="right">(34.4.8)</p>
 
 <a id="eq_mdl-lstsq-grad" name="eq_mdl-lstsq-grad"></a>
 
@@ -3679,8 +3715,9 @@ Reading off both coefficients gives
 $$
 \bar{\mathbf X}=\bar{\mathbf Y}\,\mathbf W^\top,\qquad
 \bar{\mathbf W}=\mathbf X^\top\bar{\mathbf Y}.
-\tag{34.4.9}
 $$
+
+<p align="right">(34.4.9)</p>
 
 <a id="eq_mdl-matmul-vjp" name="eq_mdl-matmul-vjp"></a>
 
@@ -3821,8 +3858,9 @@ $$
 =p_i(\delta_{ij}-p_j),
 \qquad
 \mathbf J_{\operatorname{softmax}} = \operatorname{diag}(\mathbf p) - \mathbf p\mathbf p^\top.
-\tag{34.4.10}
 $$
+
+<p align="right">(34.4.10)</p>
 
 <a id="eq_mdl-softmax-jacobian" name="eq_mdl-softmax-jacobian"></a>
 
@@ -3862,8 +3900,9 @@ $$
    = p_j - y_j,
 \qquad\text{that is,}\qquad
 \nabla_{\mathbf z}\ell=\mathbf p-\mathbf y.
-\tag{34.4.11}
 $$
+
+<p align="right">(34.4.11)</p>
 
 <a id="eq_mdl-softmax-ce-grad" name="eq_mdl-softmax-ce-grad"></a>
 
@@ -4162,8 +4201,9 @@ symbol $\varepsilon$ that is nonzero, yet whose square vanishes:
 
 $$
 \varepsilon^2 = 0, \qquad \varepsilon\neq0.
-\tag{34.5.1}
 $$
+
+<p align="right">(34.5.1)</p>
 
 <a id="eq_mdl-dual-rule" name="eq_mdl-dual-rule"></a>
 
@@ -4189,8 +4229,9 @@ Multiplying two dual numbers and dropping the $\varepsilon^2$ term gives
 
 $$
 (a+b\varepsilon)(c+d\varepsilon) = ac + (ad+bc)\,\varepsilon.
-\tag{34.5.2}
 $$
+
+<p align="right">(34.5.2)</p>
 
 <a id="eq_mdl-dual-mul" name="eq_mdl-dual-mul"></a>
 
@@ -4236,8 +4277,9 @@ $x+\varepsilon$ gives*
 
 $$
 f(x + \varepsilon) = f(x) + f'(x)\,\varepsilon.
-\tag{34.5.3}
 $$
+
+<p align="right">(34.5.3)</p>
 
 <a id="eq_mdl-dual-eval" name="eq_mdl-dual-eval"></a>
 
@@ -4442,8 +4484,9 @@ is the product of the step Jacobians,
 
 $$
 \mathbf J = \mathbf J_K\,\mathbf J_{K-1}\cdots\mathbf J_1,
-\tag{34.5.4}
 $$
+
+<p align="right">(34.5.4)</p>
 
 <a id="eq_mdl-ad-jacobian-product" name="eq_mdl-ad-jacobian-product"></a>
 
@@ -4460,8 +4503,9 @@ $$
 \mathbf J\mathbf v=\mathbf J_K\Bigl(\cdots\bigl(\mathbf J_2(\mathbf J_1\mathbf v)\bigr)\Bigr),
 \qquad
 \mathbf u^\top\mathbf J=\Bigl(\bigl((\mathbf u^\top\mathbf J_K)\mathbf J_{K-1}\bigr)\cdots\Bigr)\mathbf J_1.
-\tag{34.5.5}
 $$
+
+<p align="right">(34.5.5)</p>
 
 <a id="eq_mdl-ad-two-orders" name="eq_mdl-ad-two-orders"></a>
 
@@ -4708,8 +4752,9 @@ shape $d_k\times d_{k-1}$, that rule reads
 
 $$
 \nabla_{\mathbf W_k}\ell=\bar{\mathbf h}_k\,\mathbf h_{k-1}^\top,
-\tag{34.5.6}
 $$
+
+<p align="right">(34.5.6)</p>
 
 <a id="eq_mdl-ad-param-grad" name="eq_mdl-ad-param-grad"></a>
 
@@ -4810,8 +4855,9 @@ $$
 M(s)=\frac{T}{s}+s,
 \qquad
 \min_s M(s)=M(\sqrt T)=2\sqrt T.
-\tag{34.5.7}
 $$
+
+<p align="right">(34.5.7)</p>
 
 <a id="eq_mdl-ad-checkpoint-memory" name="eq_mdl-ad-checkpoint-memory"></a>
 
@@ -4904,8 +4950,9 @@ $$
 \mathbf H\mathbf v
    = \mathbf J_{\nabla \ell}\,\mathbf v
    = \left.\frac{d}{dt}\right|_{t=0}\nabla \ell(\mathbf x + t\mathbf v).
-\tag{34.5.8}
 $$
+
+<p align="right">(34.5.8)</p>
 
 <a id="eq_mdl-hvp" name="eq_mdl-hvp"></a>
 
@@ -4924,8 +4971,9 @@ $$
 \mathbf H=\operatorname{diag}(\mathbf p)-\mathbf p\mathbf p^\top,
 \qquad
 \mathbf H\mathbf v=\mathbf p\odot\mathbf v-\mathbf p\,(\mathbf p^\top\mathbf v),
-\tag{34.5.9}
 $$
+
+<p align="right">(34.5.9)</p>
 
 <a id="eq_mdl-ad-lse-hessian" name="eq_mdl-ad-lse-hessian"></a>
 
@@ -5009,8 +5057,9 @@ $$
 \frac{\partial\mathbf x^\star}{\partial\boldsymbol\theta}
    = -\Bigl(\frac{\partial\mathbf g}{\partial\mathbf x}\Bigr)^{\!-1}
      \frac{\partial\mathbf g}{\partial\boldsymbol\theta}.
-\tag{34.5.10}
 $$
+
+<p align="right">(34.5.10)</p>
 
 <a id="eq_mdl-implicit-grad" name="eq_mdl-implicit-grad"></a>
 
@@ -5415,8 +5464,9 @@ the mesh shrinks to zero, regardless of how the tags are chosen:
 
 $$
 \int_a^b f(x)\,dx = I = \lim_{\|P\|\to0}\sum_{i=1}^N f(\xi_i)(x_i-x_{i-1}).
-\tag{34.6.1}
 $$
+
+<p align="right">(34.6.1)</p>
 
 <a id="eq_mdl-riemann" name="eq_mdl-riemann"></a>
 
@@ -5505,8 +5555,9 @@ point $a$ and define the **area-so-far function**
 
 $$
 F(x) = \int_a^x f(y)\,dy,
-\tag{34.6.2}
 $$
+
+<p align="right">(34.6.2)</p>
 
 <a id="eq_mdl-area-fn" name="eq_mdl-area-fn"></a>
 
@@ -5541,8 +5592,9 @@ $x\in(a,b)$. Then $F$ is differentiable at $x$ and*
 
 $$
 \frac{dF}{dx}(x) = f(x).
-\tag{34.6.3}
 $$
+
+<p align="right">(34.6.3)</p>
 
 <a id="eq_mdl-ftc" name="eq_mdl-ftc"></a>
 
@@ -5588,8 +5640,9 @@ $G'=f$ on all of $[a,b]$, then*
 
 $$
 \int_a^b f(x)\,dx = G(b) - G(a).
-\tag{34.6.4}
 $$
+
+<p align="right">(34.6.4)</p>
 
 <a id="eq_mdl-ftc-eval" name="eq_mdl-ftc-eval"></a>
 
@@ -5670,8 +5723,9 @@ a limit. The **improper integral** over $[a,\infty)$ is
 
 $$
 \int_a^\infty f(x)\,dx = \lim_{b\to\infty}\int_a^b f(x)\,dx ,
-\tag{34.6.5}
 $$
+
+<p align="right">(34.6.5)</p>
 
 <a id="eq_mdl-improper" name="eq_mdl-improper"></a>
 
@@ -5751,8 +5805,9 @@ For continuously differentiable functions $u$ and $v$ on $[a,b]$,
 $$
 \int_a^b u(x)\,v'(x)\,dx
 = \Bigl[\,u(x)\,v(x)\,\Bigr]_a^b - \int_a^b u'(x)\,v(x)\,dx ,
-\tag{34.6.6}
 $$
+
+<p align="right">(34.6.6)</p>
 
 <a id="eq_mdl-parts" name="eq_mdl-parts"></a>
 
@@ -5791,8 +5846,9 @@ $$
 \int_{-\infty}^{\infty}g'(z)\,w(z)\,dz
 =\Bigl[\,g(z)\,w(z)\,\Bigr]_{-\infty}^{\infty}-\int_{-\infty}^{\infty}g(z)\,w'(z)\,dz
 =\int_{-\infty}^{\infty}z\,g(z)\,w(z)\,dz .
-\tag{34.6.7}
 $$
+
+<p align="right">(34.6.7)</p>
 
 <a id="eq_mdl-stein-1d" name="eq_mdl-stein-1d"></a>
 
@@ -5828,8 +5884,9 @@ Read from right to left, this is the **change-of-variables formula**
 
 $$
 \int_{u(a)}^{u(b)} f(y)\,dy = \int_a^b f(u(x))\,\frac{du}{dx}\,dx .
-\tag{34.6.8}
 $$
+
+<p align="right">(34.6.8)</p>
 
 <a id="eq_mdl-change_var" name="eq_mdl-change_var"></a>
 
@@ -5914,8 +5971,9 @@ $$
 \iint_R f(x,y)\,dx\,dy
 = \int_c^{d}\!\left(\int_a^{b} f(x,y)\,dx\right)dy
 = \int_a^{b}\!\left(\int_c^{d} f(x,y)\,dy\right)dx .
-\tag{34.6.9}
 $$
+
+<p align="right">(34.6.9)</p>
 
 <a id="eq_mdl-fubini" name="eq_mdl-fubini"></a>
 
@@ -5934,8 +5992,9 @@ integral, $\int_c^d g(x)h(y)\,dy=g(x)\int_c^d h(y)\,dy$, leaving
 
 $$
 \iint_R g(x)\,h(y)\,dx\,dy=\int_a^b g(x)\,dx\int_c^d h(y)\,dy .
-\tag{34.6.10}
 $$
+
+<p align="right">(34.6.10)</p>
 
 <a id="eq_mdl-fubini-product" name="eq_mdl-fubini-product"></a>
 
@@ -5982,8 +6041,9 @@ $$
 \int_{\boldsymbol{\phi}(\Omega)} f(\mathbf{y})\,d\mathbf{y}
 = \int_{\Omega} f(\boldsymbol{\phi}(\mathbf{x}))\,
   \bigl|\det \mathbf J_{\boldsymbol\phi}(\mathbf{x})\bigr|\,d\mathbf{x}.
-\tag{34.6.11}
 $$
+
+<p align="right">(34.6.11)</p>
 
 <a id="eq_mdl-change_var_nd" name="eq_mdl-change_var_nd"></a>
 
@@ -6034,8 +6094,9 @@ $$
 \left(\int_{-\infty}^{\infty} e^{-x^2}\,dx\right)^{\!2}
 = \lim_{b\to\infty}\iint_{[-b,b]^2} e^{-x^2-y^2}\,dx\,dy
 = \iint_{\mathbb R^2} e^{-x^2-y^2}\,dx\,dy .
-\tag{34.6.12}
 $$
+
+<p align="right">(34.6.12)</p>
 
 <a id="eq_mdl-gauss-square" name="eq_mdl-gauss-square"></a>
 
@@ -6077,8 +6138,9 @@ Taking the positive square root of [Eq. 34.6.12](#eq_mdl-gauss-square) gives
 
 $$
 \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi} .
-\tag{34.6.13}
 $$
+
+<p align="right">(34.6.13)</p>
 
 <a id="eq_mdl-gaussian-integral" name="eq_mdl-gaussian-integral"></a>
 
@@ -6098,8 +6160,9 @@ substitution. Setting $z=\sqrt2\,x$ in [Eq. 34.6.8](#eq_mdl-change_var) gives
 
 $$
 \int_{-\infty}^{\infty}e^{-z^2/2}\,dz=\sqrt2\int_{-\infty}^{\infty}e^{-x^2}\,dx=\sqrt{2\pi}.
-\tag{34.6.14}
 $$
+
+<p align="right">(34.6.14)</p>
 
 <a id="eq_mdl-normal-normalizer" name="eq_mdl-normal-normalizer"></a>
 
@@ -6327,8 +6390,9 @@ $\mathcal X$ is a nonnegative function whose total integral equals $1$:
 
 $$
 p(x)\ge 0, \qquad \int_{\mathcal X} p(x)\,dx = 1 .
-\tag{34.7.1}
 $$
+
+<p align="right">(34.7.1)</p>
 
 <a id="eq_mdl-density" name="eq_mdl-density"></a>
 
@@ -6349,8 +6413,9 @@ $$
 \mathbb{E}[X] = \int_{\mathcal X} x\,p(x)\,dx,
 \qquad
 \mathbb{E}[g(X)] = \int_{\mathcal X} g(x)\,p(x)\,dx .
-\tag{34.7.2}
 $$
+
+<p align="right">(34.7.2)</p>
 
 <a id="eq_mdl-expectation" name="eq_mdl-expectation"></a>
 
@@ -6387,8 +6452,9 @@ $\theta$, we differentiate by passing the derivative inside the integral:
 $$
 \frac{d}{d\theta} \int f(x, \theta)\,dx
 = \int \frac{\partial f}{\partial\theta}(x, \theta)\,dx .
-\tag{34.7.3}
 $$
+
+<p align="right">(34.7.3)</p>
 
 <a id="eq_mdl-diff-under-integral" name="eq_mdl-diff-under-integral"></a>
 
@@ -6423,8 +6489,9 @@ $$
 = \int_{a(\theta)}^{b(\theta)} \frac{\partial f}{\partial\theta}(x,\theta)\,dx
 + f\bigl(b(\theta), \theta\bigr)\,b'(\theta)
 - f\bigl(a(\theta), \theta\bigr)\,a'(\theta) .
-\tag{34.7.4}
 $$
+
+<p align="right">(34.7.4)</p>
 
 <a id="eq_mdl-leibniz" name="eq_mdl-leibniz"></a>
 
@@ -6490,8 +6557,9 @@ yields the **log-derivative identity**:
 
 $$
 \nabla_{\boldsymbol\theta}\,p_{\boldsymbol\theta}(x)=p_{\boldsymbol\theta}(x)\,\nabla_{\boldsymbol\theta}\log p_{\boldsymbol\theta}(x).
-\tag{34.7.5}
 $$
+
+<p align="right">(34.7.5)</p>
 
 <a id="eq_mdl-log-derivative" name="eq_mdl-log-derivative"></a>
 
@@ -6517,8 +6585,9 @@ $$
 =\int g(x)\,\nabla_{\boldsymbol\theta}p_{\boldsymbol\theta}(x)\,dx
 = \mathbb{E}\bigl[g(X)\,\nabla_{\boldsymbol{\theta}}\log
 p_{\boldsymbol{\theta}}(X)\bigr].
-\tag{34.7.6}
 $$
+
+<p align="right">(34.7.6)</p>
 
 <a id="eq_mdl-score-function-gradient" name="eq_mdl-score-function-gradient"></a>
 
@@ -6557,8 +6626,9 @@ $$
 =\mathbb{E}_{\mathbf z\sim q}
 \Bigl[\nabla_{\boldsymbol\theta}\,
  g\bigl(T_{\boldsymbol\theta}(\mathbf z)\bigr)\Bigr].
-\tag{34.7.7}
 $$
+
+<p align="right">(34.7.7)</p>
 
 <a id="eq_mdl-pathwise-gradient" name="eq_mdl-pathwise-gradient"></a>
 

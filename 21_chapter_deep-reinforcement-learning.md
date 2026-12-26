@@ -220,7 +220,9 @@ $$\hat{G}_t = r_t + \gamma\, \hat{G}_{t+1}.$$
 
 The learned baseline is regressed toward the reward-to-go, so $\hat{V}(s_{t+1})$ predicts the very quantity that $\hat{G}_{t+1}$ samples. Instead of waiting for the sample, we substitute the prediction, $\hat{G}_t \approx r_t + \gamma \hat{V}(s_{t+1})$. The weight on the score at step $t$ was $\hat{G}_t - \hat{V}(s_t)$; after the substitution it becomes
 
-$$\delta_t = r_t + \gamma\, \hat{V}(s_{t+1}) - \hat{V}(s_t), \tag{15.1.1}$$
+$$\delta_t = r_t + \gamma\, \hat{V}(s_{t+1}) - \hat{V}(s_t),$$
+
+<p align="right">(15.1.1)</p>
 
 <a id="eq_td_error_v" name="eq_td_error_v"></a>
 
@@ -284,7 +286,9 @@ The best depth lies in the interior because deeper targets bootstrap from better
 
 Both learners now update from the same scalar. Write $w$ for the critic's parameters and $\hat{V}_w$ for the critic. After the transition $(s_t, a_t, r_t, s_{t+1})$ the two updates are
 
-$$w \leftarrow w + \alpha\, \delta_t\, \nabla_w \hat{V}_w(s_t), \qquad \theta \leftarrow \theta + \eta\, \delta_t\, \nabla_\theta \log \pi_\theta(a_t \mid s_t), \tag{15.1.2}$$
+$$w \leftarrow w + \alpha\, \delta_t\, \nabla_w \hat{V}_w(s_t), \qquad \theta \leftarrow \theta + \eta\, \delta_t\, \nabla_\theta \log \pi_\theta(a_t \mid s_t),$$
+
+<p align="right">(15.1.2)</p>
 
 <a id="eq_actor_critic" name="eq_actor_critic"></a>
 
@@ -480,7 +484,9 @@ The bootstrap's lasting advantage is structural: the TD error needs one transiti
 
 The one-step target and the Monte Carlo return are the endpoints of a family. Include $n$ sampled rewards and then bootstrap from the critic:
 
-$$\hat{G}^{(n)}_t = r_t + \gamma\, r_{t+1} + \cdots + \gamma^{n-1} r_{t+n-1} + \gamma^n\, \hat{V}(s_{t+n}), \tag{15.1.3}$$
+$$\hat{G}^{(n)}_t = r_t + \gamma\, r_{t+1} + \cdots + \gamma^{n-1} r_{t+n-1} + \gamma^n\, \hat{V}(s_{t+n}),$$
+
+<p align="right">(15.1.3)</p>
 
 <a id="eq_nstep_return" name="eq_nstep_return"></a>
 
@@ -490,7 +496,9 @@ and use $\hat{G}^{(n)}_t-\hat{V}(s_t)$ as the advantage estimate. For $n=1$ this
 
 Rather than pick one depth, we can average them all, with geometric weights that make the average computable:
 
-$$\hat{A}^{\textrm{GAE}}_t = (1 - \lambda) \sum_{n=1}^{\infty} \lambda^{n-1} \big( \hat{G}^{(n)}_t - \hat{V}(s_t) \big), \qquad \lambda \in [0, 1]. \tag{15.1.4}$$
+$$\hat{A}^{\textrm{GAE}}_t = (1 - \lambda) \sum_{n=1}^{\infty} \lambda^{n-1} \big( \hat{G}^{(n)}_t - \hat{V}(s_t) \big), \qquad \lambda \in [0, 1].$$
+
+<p align="right">(15.1.4)</p>
 
 <a id="eq_lambda_return" name="eq_lambda_return"></a>
 
@@ -500,8 +508,9 @@ The weights $(1-\lambda)\lambda^{n-1}$ sum to one. At $\lambda = 0$ all weight i
 
 $$
 \hat{A}^{\textrm{GAE}}_t = \sum_{l=0}^{\infty} (\gamma\lambda)^l\, \delta_{t+l}.
-\tag{15.1.5}
 $$
+
+<p align="right">(15.1.5)</p>
 
 <a id="eq_gae_deltas" name="eq_gae_deltas"></a>
 
@@ -967,20 +976,25 @@ $$
 \mathbb{E}_{\tau \sim P(\cdot;\, \theta)} \big[ f(\tau) \big] &= \sum_\tau P(\tau; \theta)\, f(\tau) = \sum_\tau P(\tau; \theta_{\textrm{old}})\ \frac{P(\tau; \theta)}{P(\tau; \theta_{\textrm{old}})}\, f(\tau) \\
 &= \mathbb{E}_{\tau \sim P(\cdot;\, \theta_{\textrm{old}})} \Big[ \frac{P(\tau; \theta)}{P(\tau; \theta_{\textrm{old}})}\, f(\tau) \Big],
 \end{aligned}
-\tag{15.2.1}
 $$
+
+<p align="right">(15.2.1)</p>
 
 <a id="eq_change_of_measure" name="eq_change_of_measure"></a>
 
 valid whenever every trajectory the new policy can produce has positive probability under the old one. Softmax policies satisfy this condition, because they never assign zero probability to an action. Applied with $f = R$, the return, the identity rewrites the objective as an expectation under the *old* policy:
 
-$$J(\theta) = \mathbb{E}_{\tau \sim P(\cdot;\, \theta)} \big[ R(\tau) \big] = \mathbb{E}_{\tau \sim P(\cdot;\, \theta_{\textrm{old}})} \Big[ \frac{P(\tau; \theta)}{P(\tau; \theta_{\textrm{old}})}\, R(\tau) \Big]. \tag{15.2.2}$$
+$$J(\theta) = \mathbb{E}_{\tau \sim P(\cdot;\, \theta)} \big[ R(\tau) \big] = \mathbb{E}_{\tau \sim P(\cdot;\, \theta_{\textrm{old}})} \Big[ \frac{P(\tau; \theta)}{P(\tau; \theta_{\textrm{old}})}\, R(\tau) \Big].$$
+
+<p align="right">(15.2.2)</p>
 
 <a id="eq_offpolicy_objective" name="eq_offpolicy_objective"></a>
 
 Thus data from the old policy, each trajectory weighted by its likelihood ratio, estimate the new policy's return without bias. The probability of a trajectory is a product of the start-state probability, the policy's action probabilities and the environment's transition probabilities, as in [Section 14.7](20_chapter_reinforcement-learning.md#sec_policygradient). In the ratio everything but the policy cancels, so the weight needs no model of the environment:
 
-$$\frac{P(\tau; \theta)}{P(\tau; \theta_{\textrm{old}})} = \prod_{t=0}^{T-1} \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\textrm{old}}}(a_t \mid s_t)}. \tag{15.2.3}$$
+$$\frac{P(\tau; \theta)}{P(\tau; \theta_{\textrm{old}})} = \prod_{t=0}^{T-1} \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\textrm{old}}}(a_t \mid s_t)}.$$
+
+<p align="right">(15.2.3)</p>
 
 <a id="eq_traj_ratio" name="eq_traj_ratio"></a>
 
@@ -1000,7 +1014,9 @@ $$\rho_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\textrm{old}}}(a
 
 The product $\rho_0 \cdots \rho_{t-1}$ of the earlier ratios corrects for the states: it turns the old policy's distribution of $s_t$ into the new policy's. Dropping it, and keeping only $\rho_t$ for the action at $s_t$, gives a weight whose variance no longer grows with $t$. This one approximation evaluates the new policy's actions at the old policy's states. With an advantage estimate $\hat{A}_t^i$ for step $t$ of trajectory $i$, the resulting *surrogate objective* averages over all $N = \sum_i T_i$ steps of a batch of $n$ trajectories:
 
-$$\hat{L}(\theta) = \frac{1}{N} \sum_{i=1}^n \sum_{t=0}^{T_i-1} \rho_t^i(\theta)\ \hat{A}_t^i. \tag{15.2.4}$$
+$$\hat{L}(\theta) = \frac{1}{N} \sum_{i=1}^n \sum_{t=0}^{T_i-1} \rho_t^i(\theta)\ \hat{A}_t^i.$$
+
+<p align="right">(15.2.4)</p>
 
 <a id="eq_surrogate" name="eq_surrogate"></a>
 
@@ -1016,8 +1032,9 @@ The surrogate evaluates the new policy's actions at the old policy's states. To 
 
 $$
 J(\theta) - J(\theta_{\textrm{old}}) = \mathbb{E}_{\tau \sim P(\cdot;\, \theta)} \Big[ \sum_{t \geq 0} \gamma^t\, A^{\textrm{old}}(s_t, a_t) \Big].
-\tag{15.2.5}
 $$
+
+<p align="right">(15.2.5)</p>
 
 <a id="eq_perf_diff" name="eq_perf_diff"></a>
 
@@ -1033,7 +1050,9 @@ The surrogate computes this sum with the old policy's occupancy $d^{\pi_{\theta_
 
 Replacing the occupancy in the last display defines the population version of the surrogate,
 
-$$\bar{L}(\theta) = \frac{1}{1-\gamma} \sum_s d^{\pi_{\theta_{\textrm{old}}}}_\gamma(s) \sum_a \pi_\theta(a \mid s)\, A^{\textrm{old}}(s, a), \tag{15.2.6}$$
+$$\bar{L}(\theta) = \frac{1}{1-\gamma} \sum_s d^{\pi_{\theta_{\textrm{old}}}}_\gamma(s) \sum_a \pi_\theta(a \mid s)\, A^{\textrm{old}}(s, a),$$
+
+<p align="right">(15.2.6)</p>
 
 <a id="eq_pop_surrogate" name="eq_pop_surrogate"></a>
 
@@ -1046,8 +1065,9 @@ $$
 J(\theta)\ &\geq\ J(\theta_{\textrm{old}}) + \bar{L}(\theta) \\
 &\quad -\ \frac{4 \gamma A_{\max}}{(1-\gamma)^2}\ \max_s\, D_{\textrm{KL}}\big( \pi_{\theta_{\textrm{old}}}(\cdot \mid s)\ \Vert\ \pi_\theta(\cdot \mid s) \big).
 \end{aligned}
-\tag{15.2.7}
 $$
+
+<p align="right">(15.2.7)</p>
 
 <a id="eq_trpo_bound" name="eq_trpo_bound"></a>
 
@@ -1060,8 +1080,9 @@ $$
 \max_\theta\ &\hat{L}(\theta) \\
 \textrm{subject to}\ &\frac{1}{N}\sum_{i,t} D_{\textrm{KL}}\big( \pi_{\theta_{\textrm{old}}}(\cdot \mid s_t^i)\ \Vert\ \pi_\theta(\cdot \mid s_t^i) \big) \leq \Delta_{\textrm{KL}},
 \end{aligned}
-\tag{15.2.8}
 $$
+
+<p align="right">(15.2.8)</p>
 
 <a id="eq_trpo_constraint" name="eq_trpo_constraint"></a>
 
@@ -1080,8 +1101,9 @@ $$
 L^{\textrm{CLIP}}(\theta) &= \frac{1}{N} \sum_{i,t} \min\Big( \rho_t^i(\theta)\, \hat{A}_t^i, \\
 &\qquad\qquad \textrm{clip}\big(\rho_t^i(\theta),\ 1-\epsilon_{\textrm{clip}},\ 1+\epsilon_{\textrm{clip}}\big)\, \hat{A}_t^i \Big).
 \end{aligned}
-\tag{15.2.9}
 $$
+
+<p align="right">(15.2.9)</p>
 
 <a id="eq_ppo_clip" name="eq_ppo_clip"></a>
 
@@ -1714,7 +1736,9 @@ pi_ref /= pi_ref.sum(1, keepdims=True)
 
 A comparison tells us which of two trajectories a judge preferred, not by how much. The Bradley-Terry model (Bradley & Terry, 1952) turns such answers into a statistical model. It assigns each candidate a scalar score, here the return $r(\tau)$ of a trajectory under the reward $r$, and treats a comparison as a noisy observation of the score difference:
 
-$$P(\tau \succ \tau') = \sigma\big( r(\tau) - r(\tau') \big), \qquad \sigma(u) = \frac{1}{1 + e^{-u}}. \tag{15.3.1}$$
+$$P(\tau \succ \tau') = \sigma\big( r(\tau) - r(\tau') \big), \qquad \sigma(u) = \frac{1}{1 + e^{-u}}.$$
+
+<p align="right">(15.3.1)</p>
 
 <a id="eq_bradley_terry" name="eq_bradley_terry"></a>
 
@@ -1815,7 +1839,9 @@ This failure has a name. Goodhart's law states that a measure loses its value on
 
 The fitted reward deserves trust only where the reference policy went. A policy that stays close to the reference stays where the data are, so we charge for moving away from it. KL divergence is the natural measure here: it is an expectation under the policy itself, so it can be estimated from the policy's own samples, and it is infinite for a policy that takes an action the reference never takes. For a single decision with reward $r(a)$ over a finite set of actions, a reference $\pi_{\textrm{ref}}$ and a coefficient $\beta > 0$, the *KL-regularized objective* is
 
-$$\max_{\pi}\ \mathbb{E}_{a \sim \pi}\big[ r(a) \big] - \beta\, D_{\textrm{KL}}\big( \pi \Vert \pi_{\textrm{ref}} \big). \tag{15.3.2}$$
+$$\max_{\pi}\ \mathbb{E}_{a \sim \pi}\big[ r(a) \big] - \beta\, D_{\textrm{KL}}\big( \pi \Vert \pi_{\textrm{ref}} \big).$$
+
+<p align="right">(15.3.2)</p>
 
 <a id="eq_kl_objective" name="eq_kl_objective"></a>
 
@@ -1825,7 +1851,9 @@ The first term is the expected reward, and the second subtracts $\beta$ units of
 
 **Proposition.** For $\beta > 0$, the objective [Eq. 15.3.2](#eq_kl_objective) is maximized by the unique policy
 
-$$\pi^\star(a) = \frac{1}{Z}\, \pi_{\textrm{ref}}(a)\, e^{r(a)/\beta}, \qquad Z = \sum_{a} \pi_{\textrm{ref}}(a)\, e^{r(a)/\beta}, \tag{15.3.3}$$
+$$\pi^\star(a) = \frac{1}{Z}\, \pi_{\textrm{ref}}(a)\, e^{r(a)/\beta}, \qquad Z = \sum_{a} \pi_{\textrm{ref}}(a)\, e^{r(a)/\beta},$$
+
+<p align="right">(15.3.3)</p>
 
 <a id="eq_kl_optimum" name="eq_kl_optimum"></a>
 
@@ -1990,8 +2018,9 @@ $$
 V_\beta(s) &= \beta \log \sum_a \pi_{\textrm{ref}}(a \mid s)\, e^{Q_\beta(s, a)/\beta}, \\
 Q_\beta(s, a) &= r(s, a) + \gamma \sum_{s'} P(s' \mid s, a)\, V_\beta(s'),
 \end{aligned}
-\tag{15.3.4}
 $$
+
+<p align="right">(15.3.4)</p>
 
 <a id="eq_soft_backup" name="eq_soft_backup"></a>
 
@@ -2370,7 +2399,9 @@ The capacity in this section is $200{,}000$ transitions, larger than the $50{,}0
 
 The remedy for moving targets is the *target network* (Mnih, 2015). A frozen copy $Q_{w^-}$ of the online network computes every bootstrap,
 
-$$y = r + \gamma\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big) \max_{a'} Q_{w^-}(s', a'), \tag{15.4.1}$$
+$$y = r + \gamma\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big) \max_{a'} Q_{w^-}(s', a'),$$
+
+<p align="right">(15.4.1)</p>
 
 <a id="eq_dqn_target" name="eq_dqn_target"></a>
 
@@ -2598,7 +2629,9 @@ The maximum of four unit-noise estimates has an upward bias of about one unit. W
 
 The double estimator needs two value estimates, and DQN already has two networks. Double DQN (Hasselt et al., 2016) selects the action with the online network and evaluates it with the target network:
 
-$$y = r + \gamma\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big)\ Q_{w^-}\big(s',\ \underset{a'}{\mathrm{argmax}}\ Q_w(s', a')\big). \tag{15.4.2}$$
+$$y = r + \gamma\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big)\ Q_{w^-}\big(s',\ \underset{a'}{\mathrm{argmax}}\ Q_w(s', a')\big).$$
+
+<p align="right">(15.4.2)</p>
 
 <a id="eq_double_dqn" name="eq_double_dqn"></a>
 
@@ -2909,8 +2942,9 @@ num_env_steps, num_seeds, c = 20_000, 3, 2.0
 
 $$
 J(\pi) = \mathbb{E}_{\pi}\Big[ \sum_t \gamma^t \big( r_t + \beta\, H(\pi(\cdot \mid s_t)) \big) \Big].
-\tag{15.5.1}
 $$
+
+<p align="right">(15.5.1)</p>
 
 <a id="eq_maxent_objective" name="eq_maxent_objective"></a>
 
@@ -2957,8 +2991,9 @@ $$
 y &= r + \gamma\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big) \Big( Q_{w^-}(s', \tilde{a}') - \beta \log \pi_\theta(\tilde{a}' \mid s') \Big), \\
 \tilde{a}' &\sim \pi_\theta(\cdot \mid s').
 \end{aligned}
-\tag{15.5.2}
 $$
+
+<p align="right">(15.5.2)</p>
 
 <a id="eq_sac_target" name="eq_sac_target"></a>
 
@@ -2972,8 +3007,9 @@ The improvement step also comes from [Section 15.3](#sec_regularized), which sho
 
 $$
 \mathbb{E}_{\pi}[r] - \beta\, D_{\textrm{KL}}(\pi \Vert \pi_{\textrm{ref}}) = \beta \log Z - \beta\, D_{\textrm{KL}}(\pi \Vert \pi^\star),
-\tag{15.5.3}
 $$
+
+<p align="right">(15.5.3)</p>
 
 <a id="eq_sac_kl_identity" name="eq_sac_kl_identity"></a>
 
@@ -2984,8 +3020,9 @@ $$
 L_{\pi}(\theta) &= \mathbb{E}_{s \sim \mathcal{D},\, z}\Big[ \beta \log \pi_\theta\big(\tilde{a}_\theta(s, z) \mid s\big) - Q_{w}\big(s, \tilde{a}_\theta(s, z)\big) \Big], \\
 \tilde{a}_\theta(s, z) &= c \tanh\big(\mu_\theta(s) + \sigma_\theta(s)\, z\big),
 \end{aligned}
-\tag{15.5.4}
 $$
+
+<p align="right">(15.5.4)</p>
 
 <a id="eq_sac_actor" name="eq_sac_actor"></a>
 
@@ -3024,8 +3061,9 @@ Draw $u \sim \mathcal{N}\big(\mu_\theta(s), \sigma_\theta(s)^2\big)$ and squash 
 
 $$
 \log \pi(a \mid s) = \sum_i \Big[ \log \mathcal{N}\big(u_i;\, \mu_i, \sigma_i\big) - \log\big(1 - \tanh^2 u_i\big) - \log c \Big].
-\tag{15.5.5}
 $$
+
+<p align="right">(15.5.5)</p>
 
 <a id="eq_tanh_logdet" name="eq_tanh_logdet"></a>
 
@@ -3104,8 +3142,9 @@ The direct form `log(1 - tanh(u)**2)` subtracts two nearly equal numbers once $\
 
 $$
 \log\big(1 - \tanh^2 u\big) = 2\, \big( \log 2 - u - \operatorname{softplus}(-2u) \big),
-\tag{15.5.6}
 $$
+
+<p align="right">(15.5.6)</p>
 
 <a id="eq_tanh_logdet_stable" name="eq_tanh_logdet_stable"></a>
 
@@ -3158,8 +3197,9 @@ The maximum of noisy estimates is biased upward ([The Maximization Bias in Numbe
 
 $$
 y = r + \gamma\, \big(1 - \mathbf{1}(s' \textrm{ terminal})\big) \Big( \min_{j=1,2} Q_{w_j^-}(s', \tilde{a}') - \beta \log \pi_\theta(\tilde{a}' \mid s') \Big),
-\tag{15.5.7}
 $$
+
+<p align="right">(15.5.7)</p>
 
 <a id="eq_sac_target_twin" name="eq_sac_target_twin"></a>
 
@@ -3776,8 +3816,9 @@ On the lake the model was a table of frequencies, and every entry was estimated 
 
 $$
 \min_\phi \sum_i \big\| \hat f_\phi(s_i, a_i) - (s'_i, r_i) \big\|^2.
-\tag{15.6.1}
 $$
+
+<p align="right">(15.6.1)</p>
 
 <a id="eq_model_least_squares" name="eq_model_least_squares"></a>
 
@@ -4388,7 +4429,9 @@ The update rules of the last two chapters fall into two families. A policy gradi
 
 SARSA, the on-policy relative of Q-learning from [Section 14.3](20_chapter_reinforcement-learning.md#sec_qlearning), bootstraps on the action $a'$ that the behavior policy actually took at $s'$ instead of the best one. We restate its temporal-difference error from [Section 14.3](20_chapter_reinforcement-learning.md#sec_qlearning):
 
-$$\delta_{\textrm{SARSA}} = r + \gamma\, Q(s', a') - Q(s, a). \tag{15.7.1}$$
+$$\delta_{\textrm{SARSA}} = r + \gamma\, Q(s', a') - Q(s, a).$$
+
+<p align="right">(15.7.1)</p>
 
 <a id="eq_sarsa" name="eq_sarsa"></a>
 
@@ -4656,7 +4699,9 @@ Pessimism has a cost. If arm 2 paid $0.7$ on average and its empirical mean were
 
 The lake learner gets the same treatment. Each entry of the naive table averages $n(s, a)$ noisy targets, so its sampling error shrinks like $1/\sqrt{n(s, a)}$. With $\kappa > 0$, `offline_q` subtracts $\kappa/\sqrt{n(s, a)}$ inside every backup and clips the result at zero,
 
-$$Q(s, a) \leftarrow \max\Big( \hat{r}(s, a) + \gamma \sum_{s'} \hat{P}(s' \mid s, a) \max_{a'} Q(s', a') - \frac{\kappa}{\sqrt{n(s, a)}},\ 0 \Big). \tag{15.7.2}$$
+$$Q(s, a) \leftarrow \max\Big( \hat{r}(s, a) + \gamma \sum_{s'} \hat{P}(s' \mid s, a) \max_{a'} Q(s', a') - \frac{\kappa}{\sqrt{n(s, a)}},\ 0 \Big).$$
+
+<p align="right">(15.7.2)</p>
 
 <a id="eq_offline_pessimistic" name="eq_offline_pessimistic"></a>
 
@@ -4911,7 +4956,9 @@ from d2l import torch as d2l
 
 A response $y = (a_1, \ldots, a_T)$ to a prompt $x$ is a trajectory whose actions are tokens ([Table: Autoregressive text generation as a Markov decision process](#tab_rl_sequence_dictionary)). The state before token $t$ is the prefix $s_t = (x, a_1, \ldots, a_{t-1})$, and appending $a_t$ leads to $s_{t+1}$ with probability one, so the response probability is the product of the token probabilities, $\pi_\theta(y \mid x) = \prod_t \pi_\theta(a_t \mid s_t)$, and
 
-$$\nabla_\theta \log \pi_\theta(y \mid x) = \sum_{t=1}^{T} \nabla_\theta \log \pi_\theta(a_t \mid s_t). \tag{15.8.1}$$
+$$\nabla_\theta \log \pi_\theta(y \mid x) = \sum_{t=1}^{T} \nabla_\theta \log \pi_\theta(a_t \mid s_t).$$
+
+<p align="right">(15.8.1)</p>
 
 <a id="eq_seq_factorization" name="eq_seq_factorization"></a>
 
@@ -5047,7 +5094,9 @@ At $\beta = 0$ the policy earns the full lenient score but only $0.50$ under exa
 
 Every update so far used a fresh group once. Large-scale post-training does not: an inference engine whose kernels and precision differ from the trainer's generates the responses, and several gradient steps share each batch. The samples come from an older policy $\pi_{\theta_{\textrm{old}}}$, so token $t$ is weighted by the ratio $\rho_t = \pi_\theta(a_t \mid s_t) / \pi_{\theta_{\textrm{old}}}(a_t \mid s_t)$ and clipped as in [Section 15.2](#sec_ppo). A whole response has the ratio $W$ and its geometric mean $\bar\rho$,
 
-$$W = \prod_{t=1}^{T} \rho_t, \qquad \bar\rho = W^{1/T} = \exp\Big(\frac{1}{T} \sum_{t=1}^{T} \log \rho_t\Big). \tag{15.8.2}$$
+$$W = \prod_{t=1}^{T} \rho_t, \qquad \bar\rho = W^{1/T} = \exp\Big(\frac{1}{T} \sum_{t=1}^{T} \log \rho_t\Big).$$
+
+<p align="right">(15.8.2)</p>
 
 <a id="eq_seq_ratio" name="eq_seq_ratio"></a>
 
@@ -5122,7 +5171,9 @@ Two widely used variants adjust these choices. DAPO drops the penalty, raises th
 
 Read backwards, the tilted optimum gives the reward
 
-$$r(x, y) = \beta \log \frac{\pi^\star(y \mid x)}{\pi_{\textrm{ref}}(y \mid x)} + \beta \log Z(x), \tag{15.8.3}$$
+$$r(x, y) = \beta \log \frac{\pi^\star(y \mid x)}{\pi_{\textrm{ref}}(y \mid x)} + \beta \log Z(x),$$
+
+<p align="right">(15.8.3)</p>
 
 <a id="eq_dpo_reward" name="eq_dpo_reward"></a>
 

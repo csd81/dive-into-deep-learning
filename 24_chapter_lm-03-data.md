@@ -3733,8 +3733,9 @@ $$
 \textrm{F1} = \frac{2PR}{P + R}
 = \frac{2\,(\pi\,\textrm{TPR}/\rho)\,\textrm{TPR}}{\textrm{TPR}\,(\pi + \rho)/\rho}
 = \frac{2\pi\,\textrm{TPR}}{\pi + \rho}.
-\tag{20.2.1}
 $$
+
+<p align="right">(20.2.1)</p>
 
 <a id="eq_lm_quality_f1_retention" name="eq_lm_quality_f1_retention"></a>
 
@@ -3754,8 +3755,9 @@ $$
 R_{\max} = \frac{\pi^*(1-\eta)}{\pi^*(1-\eta) + (1-\pi^*)\,\eta},
 \qquad
 \textrm{F1}_{\max} = \frac{2\,(1-\eta)\,R_{\max}}{(1-\eta) + R_{\max}}.
-\tag{20.2.2}
 $$
+
+<p align="right">(20.2.2)</p>
 
 <a id="eq_lm_quality_f1_ceiling" name="eq_lm_quality_f1_ceiling"></a>
 
@@ -5124,8 +5126,9 @@ $$
 \mathbb{E}[\hat J] = J,
 \qquad
 \operatorname{Var}[\hat J] = \frac{J(1 - J)}{k}.
-\tag{20.3.1}
 $$
+
+<p align="right">(20.3.1)</p>
 
 <a id="eq_lm_dedup_minhash" name="eq_lm_dedup_minhash"></a>
 
@@ -5278,8 +5281,9 @@ probability $(1 - s^r)^b$, and the pair becomes a candidate with probability
 
 $$
 P(s) = 1 - (1 - s^r)^b.
-\tag{20.3.2}
 $$
+
+<p align="right">(20.3.2)</p>
 
 <a id="eq_lm_dedup_scurve" name="eq_lm_dedup_scurve"></a>
 
@@ -5303,8 +5307,9 @@ what each error costs:
 $$
 E(b, r) = w_{\textrm{fp}} \int_0^{\tau} P(s)\, ds
 + w_{\textrm{fn}} \int_{\tau}^{1} \bigl(1 - P(s)\bigr)\, ds.
-\tag{20.3.3}
 $$
+
+<p align="right">(20.3.3)</p>
 
 <a id="eq_lm_dedup_br" name="eq_lm_dedup_br"></a>
 
@@ -7355,8 +7360,9 @@ $$
 p_i = \frac{n_i^{\alpha}}{\sum_j n_j^{\alpha}},
 \qquad
 e_i = \frac{p_i D}{n_i} = \frac{D\, n_i^{\alpha - 1}}{\sum_j n_j^{\alpha}},
-\tag{20.4.1}
 $$
+
+<p align="right">(20.4.1)</p>
 
 <a id="eq_lm_mix_epochs" name="eq_lm_mix_epochs"></a>
 
@@ -7377,8 +7383,9 @@ $R = E - 1$ repetitions,
 
 $$
 D' = U + U R^* \bigl(1 - e^{-R/R^*}\bigr),
-\tag{20.4.2}
 $$
+
+<p align="right">(20.4.2)</p>
 
 <a id="eq_lm_mix_effective" name="eq_lm_mix_effective"></a>
 
@@ -7970,8 +7977,9 @@ colleagues, one curve per domain $i$:
 
 $$
 b_i(\mathbf{w}) = c_i + k_i \exp\Bigl(\sum_j t_{ij} w_j\Bigr),
-\tag{20.4.3}
 $$
+
+<p align="right">(20.4.3)</p>
 
 <a id="eq_lm_mix_law" name="eq_lm_mix_law"></a>
 
@@ -8093,8 +8101,9 @@ $$
 \qquad
 \frac{1}{n} \sum_{k=1}^{n} \mathbf{x}_k^\top (\mathbf{X}^\top
 \mathbf{X})^{-1} \mathbf{x}_k = \frac{p}{n}.
-\tag{20.4.4}
 $$
+
+<p align="right">(20.4.4)</p>
 
 <a id="eq_lm_mix_floor" name="eq_lm_mix_floor"></a>
 
@@ -8380,8 +8389,9 @@ $$
 \quad\Longrightarrow\quad
 \alpha_{t+1,i} = \frac{\alpha_{t,i}\, e^{\eta g_{t,i}}}
 {\sum_j \alpha_{t,j}\, e^{\eta g_{t,j}}},
-\tag{20.4.5}
 $$
+
+<p align="right">(20.4.5)</p>
 
 <a id="eq_lm_mix_doremi" name="eq_lm_mix_doremi"></a>
 
@@ -10258,8 +10268,9 @@ worth two sources of size $U$ read four times each. So
 
 $$
 D'(U, 8) \le D'_B \le D'(2U, 4).
-\tag{20.5.1}
 $$
+
+<p align="right">(20.5.1)</p>
 
 <a id="eq_lm_synth_bounds" name="eq_lm_synth_bounds"></a>
 
@@ -10610,8 +10621,9 @@ $$
 \textrm{replace:}\quad & \mathbb{E}[\hat\sigma_T^2] = q^T \sigma^2, \qquad \operatorname{Var}(\hat\mu_T) = \sigma^2 (1 - q^T),\\
 \textrm{accumulate:}\quad & \operatorname{Var}(\hat\mu_T) \approx \frac{\sigma^2}{n} \sum_{t=1}^{T} \frac{1}{t^2} < \frac{\pi^2}{6}\,\frac{\sigma^2}{n}.
 \end{aligned}
-\tag{20.5.2}
 $$
+
+<p align="right">(20.5.2)</p>
 
 <a id="eq_lm_synth_collapse" name="eq_lm_synth_collapse"></a>
 
@@ -11436,8 +11448,9 @@ N_x = \sum_w c_w \sum_{(i, j):\, w_{i:j} = x}
 \frac{f_i\, p(w_{i:j})\, g_j}{P(w)},
 \qquad
 p_{\textrm{new}}(x) = \frac{N_x}{\sum_y N_y}.
-\tag{20.6.1}
 $$
+
+<p align="right">(20.6.1)</p>
 
 <a id="eq_lm_tok_em" name="eq_lm_tok_em"></a>
 
@@ -12025,8 +12038,9 @@ $\bar b$ the mean number of bytes per token, then
 
 $$
 \textrm{bpb} = \frac{L}{\bar b \ln 2},
-\tag{20.6.2}
 $$
+
+<p align="right">(20.6.2)</p>
 
 <a id="eq_lm_tok_bpb" name="eq_lm_tok_bpb"></a>
 
@@ -12408,8 +12422,9 @@ $$
 \varepsilon(V^*) = s(V^*) = \frac{V^* d}{A + V^* d},
 \qquad
 V^* = \frac{\varepsilon}{1 - \varepsilon} \cdot \frac{A}{d}.
-\tag{20.6.3}
 $$
+
+<p align="right">(20.6.3)</p>
 
 <a id="eq_lm_tok_vstar" name="eq_lm_tok_vstar"></a>
 

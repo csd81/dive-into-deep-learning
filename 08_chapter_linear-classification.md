@@ -131,7 +131,9 @@ where $o_j = \mathbf{w}_j^\top \mathbf{x} + b_j$. On the $28 \times 28$ Fashion-
 
 Suppose our linear layer outputs the logits $\mathbf{o} = (1.0, 2.2, 0.3)$ for cat, chicken, and dog. The chicken has the highest score, yet raw logits are not probabilities: they sum to $3.5$ rather than $1$, and nothing stops an affine score from turning negative or exceeding $1$. To convert any real vector $\mathbf{o} \in \mathbb{R}^q$ into a valid probability distribution $\hat{\mathbf{y}}$ ($q$ positive numbers summing to $1$) while preserving the ranking of the scores, the *softmax* function exponentiates each logit and divides by their sum:
 
-$$\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{o}) \quad \textrm{where} \quad \hat{y}_j = \frac{\exp(o_j)}{\sum_{k=1}^q \exp(o_k)}. \tag{3.1.1}$$
+$$\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{o}) \quad \textrm{where} \quad \hat{y}_j = \frac{\exp(o_j)}{\sum_{k=1}^q \exp(o_k)}.$$
+
+<p align="right">(3.1.1)</p>
 
 <a id="eq_softmax_y_and_o" name="eq_softmax_y_and_o"></a>
 
@@ -147,7 +149,9 @@ Why use the exponential rather than some other positive increasing function? Bec
    $$o_i - o_j = \log \frac{\hat{y}_i}{\hat{y}_j}.$$
    In our example, $o_2 - o_1 = 1.2$, so chicken is $e^{1.2} \approx 3.3$ times as probable as cat ($0.69 / 0.21$). This shift invariance also gives us a critical numerical safeguard ([Section 3.3](#sec_softmax_scratch)): subtracting $o_{\max} = \max_k o_k$ before exponentiating prevents floating-point overflow without changing the result.
 2. **Reduction to logistic regression for $q = 2$:** With two classes, the probabilities depend solely on the single difference $o = o_1 - o_2$:
-   $$\hat{y}_1 = \frac{\exp(o_1)}{\exp(o_1) + \exp(o_2)} = \frac{1}{1 + \exp(-o)} = \sigma(o), \tag{3.1.2}$$
+   $$\hat{y}_1 = \frac{\exp(o_1)}{\exp(o_1) + \exp(o_2)} = \frac{1}{1 + \exp(-o)} = \sigma(o),$$
+
+   <p align="right">(3.1.2)</p>
 
 <a id="eq_softmax_to_sigmoid" name="eq_softmax_to_sigmoid"></a>
 
@@ -163,8 +167,9 @@ $$
 \mathbf{O} &= \mathbf{X} \mathbf{W} + \mathbf{b},\\
 \hat{\mathbf{Y}} &= \mathrm{softmax}(\mathbf{O}),
 \end{aligned}
-\tag{3.1.3}
 $$
+
+<p align="right">(3.1.3)</p>
 
 <a id="eq_minibatch_softmax_reg" name="eq_minibatch_softmax_reg"></a>
 
@@ -195,8 +200,9 @@ $$
 -\log \prod_{i=1}^n P(y^{(i)} \mid \mathbf{x}^{(i)}) &= \sum_{i=1}^n l(\mathbf{y}^{(i)}, \hat{\mathbf{y}}^{(i)}), \\
 \textrm{where} \quad l(\mathbf{y}, \hat{\mathbf{y}}) &= -\sum_{j=1}^q y_j \log \hat{y}_j = -\log \hat{y}_y.
 \end{aligned}
-\tag{3.1.4}
 $$
+
+<p align="right">(3.1.4)</p>
 
 <a id="eq_l_cross_entropy" name="eq_l_cross_entropy"></a>
 
@@ -703,7 +709,9 @@ For our Fashion-MNIST scratch run below, pixel values lie in $[0, 1]$ and weight
 
 While gradient descent optimizes the smooth cross-entropy loss, humans judge a classifier by its *accuracy*—the fraction of examples where the top-scoring class matches the true label $y^{(i)}$:
 
-$$\textrm{accuracy} = \frac{1}{n} \sum_{i=1}^n \mathbf{1}\!\Big(\mathop{\mathrm{argmax}}_j o^{(i)}_j = y^{(i)}\Big). \tag{3.3.1}$$
+$$\textrm{accuracy} = \frac{1}{n} \sum_{i=1}^n \mathbf{1}\!\Big(\mathop{\mathrm{argmax}}_j o^{(i)}_j = y^{(i)}\Big).$$
+
+<p align="right">(3.3.1)</p>
 
 <a id="eq_accuracy" name="eq_accuracy"></a>
 
@@ -903,7 +911,9 @@ data.visualize([X[wrong], y[wrong]], labels=labels)
 
 To summarize the error pattern across all $10{,}000$ validation images, we tally the $10 \times 10$ *confusion matrix* $\mathbf{N} \in \mathbb{R}^{q \times q}$, where rows index the predicted class $\hat{c}^{(m)} = \operatorname{argmax}_j o^{(m)}_j$ and columns index the true class $y^{(m)}$:
 
-$$N_{ij} = \sum_{m=1}^n \mathbf{1}\big(\hat{c}^{(m)} = i\big)\, \mathbf{1}\big(y^{(m)} = j\big). \tag{3.3.2}$$
+$$N_{ij} = \sum_{m=1}^n \mathbf{1}\big(\hat{c}^{(m)} = i\big)\, \mathbf{1}\big(y^{(m)} = j\big).$$
+
+<p align="right">(3.3.2)</p>
 
 <a id="eq_confusion-matrix" name="eq_confusion-matrix"></a>
 
@@ -1009,7 +1019,9 @@ Why does `SoftmaxRegression.forward` stop at the logits instead of returning pro
 
 We avoid both overflow and underflow by *never materializing intermediate probabilities at all*. Combining the logarithm and the shifted softmax algebraically via the *LogSumExp trick* turns the division into a subtraction:
 
-$$l(y, \mathbf{o}) = \log \sum_{k=1}^q \exp(o_k) - o_y = o_{\max} + \log \sum_{k=1}^q \exp(o_k - o_{\max}) - o_y. \tag{3.3.3}$$
+$$l(y, \mathbf{o}) = \log \sum_{k=1}^q \exp(o_k) - o_y = o_{\max} + \log \sum_{k=1}^q \exp(o_k - o_{\max}) - o_y.$$
+
+<p align="right">(3.3.3)</p>
 
 <a id="eq_softmax-concise-lse-loss" name="eq_softmax-concise-lse-loss"></a>
 
@@ -1205,7 +1217,9 @@ Suppose missing a sick patient costs $\kappa_{\textrm{FN}} = 100$ whereas a fals
 
 More generally, if a classifier estimates probability $p = P(\textrm{sick} \mid \mathbf{x})$ for an individual, predicting *healthy* has expected cost $p\,\kappa_{\textrm{FN}}$ and predicting *sick* has expected cost $(1 - p)\,\kappa_{\textrm{FP}}$. Predicting *sick* minimizes expected cost whenever
 
-$$p \, \kappa_\textrm{FN} > (1 - p)\, \kappa_\textrm{FP}, \quad \textrm{that is,} \quad p > \frac{\kappa_\textrm{FP}}{\kappa_\textrm{FP} + \kappa_\textrm{FN}}. \tag{3.4.1}$$
+$$p \, \kappa_\textrm{FN} > (1 - p)\, \kappa_\textrm{FP}, \quad \textrm{that is,} \quad p > \frac{\kappa_\textrm{FP}}{\kappa_\textrm{FP} + \kappa_\textrm{FN}}.$$
+
+<p align="right">(3.4.1)</p>
 
 <a id="eq_cost-threshold" name="eq_cost-threshold"></a>
 
@@ -1473,8 +1487,9 @@ To convert the standard error into a $95\%$ confidence interval $\epsilon_{\math
 2. **Finite-sample Hoeffding interval:** Because the normal approximation can undercover badly when $\epsilon(f)$ is very close to $0$ (where a small test set may observe zero mistakes and collapse the plug-in normal radius to $0$), *Hoeffding's inequality* (Hoeffding, 1963) uses only the fact that each error lies in $[0, 1]$ to give an exact bound valid for every $n$ and every distribution ([Section 36.9](33_chapter_mdl-probability-statistics.md#sec_mdl-concentration-generalization)):
    $$
    P\left(|\epsilon_\mathcal{D}(f) - \epsilon(f)| \geq t\right) \leq 2\exp\left(-2nt^2\right).
-   \tag{3.5.1}
    $$
+
+   <p align="right">(3.5.1)</p>
 
 <a id="eq_generalization-classification-hoeffding" name="eq_generalization-classification-hoeffding"></a>
 
@@ -1513,8 +1528,9 @@ What happens when we evaluate $k$ fixed candidate classifiers $f_1, \ldots, f_k$
 
 $$
 P\left(\max_{j=1,\ldots,k} |\epsilon_\mathcal{D}(f_j) - \epsilon(f_j)| \geq t\right) \leq 2k\exp\left(-2nt^2\right).
-\tag{3.5.2}
 $$
+
+<p align="right">(3.5.2)</p>
 
 <a id="eq_generalization-classification-union" name="eq_generalization-classification-union"></a>
 
@@ -1560,8 +1576,9 @@ How can we guarantee *a priori* that a classifier $f_{\mathcal{S}}$ selected fro
 
 $$
 |\epsilon_\mathcal{S}(f) - \epsilon(f)| \leq \sqrt{\frac{\log(2|\mathcal{F}|/\delta)}{2n}} \quad \textrm{for every } f \in \mathcal{F}.
-\tag{3.5.3}
 $$
+
+<p align="right">(3.5.3)</p>
 
 <a id="eq_generalization-classification-finite" name="eq_generalization-classification-finite"></a>
 
@@ -1581,8 +1598,9 @@ By *Sauer's lemma*, once $n \geq v$, the number of distinct labelings that a cla
 
 $$
 \epsilon(f) \leq \epsilon_\mathcal{S}(f) + c\sqrt{\frac{v + \log(1/\delta)}{n}} \quad \textrm{for every } f \in \mathcal{F}.
-\tag{3.5.4}
 $$
+
+<p align="right">(3.5.4)</p>
 
 <a id="eq_generalization-classification-vc" name="eq_generalization-classification-vc"></a>
 
@@ -1742,8 +1760,9 @@ R_T[f] &= \sum_{y} \int l(f(\mathbf{x}), y)\, p(y \mid \mathbf{x})\, p_T(\mathbf
 &= \sum_{y} \int l(f(\mathbf{x}), y)\, p(y \mid \mathbf{x})\, p_S(\mathbf{x})\, \frac{p_T(\mathbf{x})}{p_S(\mathbf{x})} \;d\mathbf{x} \\
 &= \mathbb{E}_{(\mathbf{x}, y) \sim p_S}\left[\beta(\mathbf{x})\, l(f(\mathbf{x}), y)\right],
 \end{aligned}
-\tag{3.6.1}
 $$
+
+<p align="right">(3.6.1)</p>
 
 <a id="eq_covariate-shift-identity" name="eq_covariate-shift-identity"></a>
 
@@ -1754,8 +1773,9 @@ $$
 \mathop{\mathrm{minimize}}_f \; &\frac{1}{n} \sum_{i=1}^n \beta_i\, l(f(\mathbf{x}^{(i)}), y^{(i)}), \\
 \textrm{where } &\beta_i = \frac{p_T(\mathbf{x}^{(i)})}{p_S(\mathbf{x}^{(i)})}.
 \end{aligned}
-\tag{3.6.2}
 $$
+
+<p align="right">(3.6.2)</p>
 
 <a id="eq_weighted-empirical-risk-min" name="eq_weighted-empirical-risk-min"></a>
 
@@ -1886,8 +1906,9 @@ $$
 \mu_i &= \sum_{j=1}^q P(\hat{c} = i \mid y = j)\, p_T(y = j) = \sum_{j=1}^q C_{ij}\, p_T(y = j), \\
 \textrm{or} \quad \mathbf{C}\, \mathbf{p}_T &= \boldsymbol{\mu}.
 \end{aligned}
-\tag{3.6.3}
 $$
+
+<p align="right">(3.6.3)</p>
 
 <a id="eq_label-shift-system" name="eq_label-shift-system"></a>
 

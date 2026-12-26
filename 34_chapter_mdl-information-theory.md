@@ -303,8 +303,9 @@ self-information of its outcome,
 
 $$
 H(X) = -\mathbb{E}_{x \sim P}[\log p(x)] = -\sum_i p_i \log p_i,
-\tag{37.1.1}
 $$
+
+<p align="right">(37.1.1)</p>
 
 <a id="eq_mdl-ent_def" name="eq_mdl-ent_def"></a>
 
@@ -390,8 +391,9 @@ expectations on both sides yields the *chain rule* for entropy:
 
 $$
 H(X, Y) = H(X) + H(Y \mid X).
-\tag{37.1.2}
 $$
+
+<p align="right">(37.1.2)</p>
 
 <a id="eq_mdl-entropy-chain-rule" name="eq_mdl-entropy-chain-rule"></a>
 
@@ -469,8 +471,9 @@ $P$ to $Q$ is
 
 $$
 D_{\textrm{KL}}(P\|Q) = \mathbb{E}_{x \sim P} \left[ \log \frac{p(x)}{q(x)} \right].
-\tag{37.1.3}
 $$
+
+<p align="right">(37.1.3)</p>
 
 <a id="eq_mdl-kl_def" name="eq_mdl-kl_def"></a>
 
@@ -627,8 +630,9 @@ outcomes drawn from $P$,
 
 $$
 \textrm{CE}(P, Q) = -\mathbb{E}_{x \sim P} [\log q(x)].
-\tag{37.1.4}
 $$
+
+<p align="right">(37.1.4)</p>
 
 <a id="eq_mdl-ce_def" name="eq_mdl-ce_def"></a>
 
@@ -638,8 +642,9 @@ entropy plus the excess divergence:
 
 $$
 \textrm{CE}(P, Q) = H(P) + D_{\textrm{KL}}(P\|Q).
-\tag{37.1.5}
 $$
+
+<p align="right">(37.1.5)</p>
 
 <a id="eq_mdl-ce_decomp" name="eq_mdl-ce_decomp"></a>
 
@@ -682,8 +687,9 @@ then a sum of two terms, and taking expectations under $P_{X,Y}$ yields the
 
 $$
 D_{\textrm{KL}}(P_{X,Y}\|Q_{X,Y}) = D_{\textrm{KL}}(P_X\|Q_X) + \mathbb{E}_{x \sim P_X}\big[D_{\textrm{KL}}(P_{Y \mid x}\|Q_{Y \mid x})\big].
-\tag{37.1.6}
 $$
+
+<p align="right">(37.1.6)</p>
 
 <a id="eq_mdl-kl-chain" name="eq_mdl-kl-chain"></a>
 
@@ -771,8 +777,9 @@ $$
 + \mathbb{E}_{\mathbf{x}}\big[D_{\textrm{KL}}\big(p(\cdot \mid \mathbf{x}) \,\|\, q(\cdot \mid \mathbf{x})\big)\big] \\
 &\ge \mathbb{E}_{\mathbf{x}}\big[H(p(\cdot \mid \mathbf{x}))\big],
 \end{aligned}
-\tag{37.1.7}
 $$
+
+<p align="right">(37.1.7)</p>
 
 <a id="eq_mdl-irreducible-loss" name="eq_mdl-irreducible-loss"></a>
 
@@ -894,8 +901,9 @@ $k$ classes:
 
 $$
 \mathbf{p}^\epsilon = (1 - \epsilon)\, \mathbf{e}_y + \frac{\epsilon}{k}\, \mathbf{1}.
-\tag{37.1.8}
 $$
+
+<p align="right">(37.1.8)</p>
 
 <a id="eq_mdl-label-smoothing-target" name="eq_mdl-label-smoothing-target"></a>
 
@@ -1004,8 +1012,9 @@ between these softened distributions, multiplied by $\tau^2$:
 $$
 \mathcal{L}_{\textrm{distill}}
 = \tau^2\, D_{\textrm{KL}}\big(\mathbf{p}^{(\tau)} \,\|\, \mathbf{q}^{(\tau)}\big).
-\tag{37.1.9}
 $$
+
+<p align="right">(37.1.9)</p>
 
 <a id="eq_mdl-distill-loss" name="eq_mdl-distill-loss"></a>
 
@@ -1103,8 +1112,9 @@ discrete entropy with an integral gives the *differential entropy*:
 
 $$
 h(X) = -\int p(x) \log p(x) \,dx.
-\tag{37.1.10}
 $$
+
+<p align="right">(37.1.10)</p>
 
 <a id="eq_mdl-diff-ent-def" name="eq_mdl-diff-ent-def"></a>
 
@@ -1188,8 +1198,9 @@ $P = \mathcal{N}(\mu_1, \sigma_1^2)$ and $Q = \mathcal{N}(\mu_2, \sigma_2^2)$,
 $$
 D_{\textrm{KL}}\!\left(\mathcal{N}(\mu_1,\sigma_1^2) \,\big\|\, \mathcal{N}(\mu_2,\sigma_2^2)\right)
 = \log\frac{\sigma_2}{\sigma_1} + \frac{\sigma_1^2 + (\mu_1 - \mu_2)^2}{2\sigma_2^2} - \frac{1}{2}.
-\tag{37.1.11}
 $$
+
+<p align="right">(37.1.11)</p>
 
 <a id="eq_mdl-gaussian_kl" name="eq_mdl-gaussian_kl"></a>
 
@@ -1329,8 +1340,9 @@ inequality yield
 $$
 h(P) = \textrm{CE}(P, \varphi) - D_{\textrm{KL}}(P\|\varphi)
 \leq \tfrac{1}{2}\log(2\pi e \sigma^2) = h(\mathcal{N}(\mu, \sigma^2)),
-\tag{37.1.12}
 $$
+
+<p align="right">(37.1.12)</p>
 
 <a id="eq_mdl-gaussian-max-entropy" name="eq_mdl-gaussian-max-entropy"></a>
 
@@ -1664,8 +1676,9 @@ codeword lengths $\ell_1, \ldots, \ell_k$ exists if and only if*
 
 $$
 \sum_{i=1}^k 2^{-\ell_i} \leq 1.
-\tag{37.2.1}
 $$
+
+<p align="right">(37.2.1)</p>
 
 <a id="eq_mdl-kraft" name="eq_mdl-kraft"></a>
 
@@ -1759,8 +1772,9 @@ $$
 \textrm{CE}_2(P, Q) = -\sum_i p_i \log_2 q_i
 = H_2(P) + D_{\textrm{KL}}^{(2)}(P \| Q),
 \qquad D_{\textrm{KL}}^{(2)}(P \| Q) \geq 0.
-\tag{37.2.2}
 $$
+
+<p align="right">(37.2.2)</p>
 
 <a id="eq_mdl-ce2-decomp" name="eq_mdl-ce2-decomp"></a>
 
@@ -1790,8 +1804,9 @@ $$
 = -\sum_i p_i \log_2 q_i - \log_2 Z
 = H_2(P) + D_{\textrm{KL}}^{(2)}(P \| Q) - \log_2 Z
 \geq H_2(P).
-\tag{37.2.3}
 $$
+
+<p align="right">(37.2.3)</p>
 
 <a id="eq_mdl-code-length-decomp" name="eq_mdl-code-length-decomp"></a>
 
@@ -1852,8 +1867,9 @@ by $P$, its expected length satisfies
 
 $$
 \textrm{CE}_2(P, Q) \;\leq\; \mathbb{E}_P[\ell] \;<\; \textrm{CE}_2(P, Q) + 1,
-\tag{37.2.4}
 $$
+
+<p align="right">(37.2.4)</p>
 
 <a id="eq_mdl-wrong-code-length" name="eq_mdl-wrong-code-length"></a>
 
@@ -1980,8 +1996,9 @@ $\ell < \log_2(1/w) + 2$, the resulting codeword length satisfies
 
 $$
 \ell \;<\; \sum_{i=1}^n \log_2 \frac{1}{q(x_i \mid x_{<i})} + 2,
-\tag{37.2.5}
 $$
+
+<p align="right">(37.2.5)</p>
 
 <a id="eq_mdl-arith-bound" name="eq_mdl-arith-bound"></a>
 
@@ -2168,8 +2185,9 @@ $$
 \hat{\mathcal{M}}
 =\mathop{\mathrm{argmin}}_{\mathcal{M}}
 \bigl[L(\mathcal{M})+L(\mathcal{D}\mid \mathcal{M})\bigr],
-\tag{37.2.6}
 $$
+
+<p align="right">(37.2.6)</p>
 
 <a id="eq_mdl-mdl" name="eq_mdl-mdl"></a>
 
@@ -2261,8 +2279,9 @@ limiting entropy per symbol of long blocks:
 $$
 H_{\textrm{rate}} = \lim_{n \to \infty} \frac{1}{n} H(X_1, \ldots, X_n)
 = \lim_{n \to \infty} H(X_n \mid X_{<n}).
-\tag{37.2.7}
 $$
+
+<p align="right">(37.2.7)</p>
 
 <a id="eq_mdl-entropy_rate" name="eq_mdl-entropy_rate"></a>
 
@@ -2354,8 +2373,9 @@ $$
 -\frac{1}{n}\log_2 P(X_{1:n})
 =\frac{1}{n}\sum_{i=1}^n -\log_2 p(X_i)
 \xrightarrow{P} H.
-\tag{37.2.8}
 $$
+
+<p align="right">(37.2.8)</p>
 
 <a id="eq_mdl-aep" name="eq_mdl-aep"></a>
 
@@ -2366,8 +2386,9 @@ messages it captures form the *typical set* at tolerance $\delta$:
 
 $$
 A_\delta = \Big\{x_{1:n} :\ \Big|-\frac1n \log_2 P(x_{1:n}) - H\Big| < \delta\Big\}.
-\tag{37.2.9}
 $$
+
+<p align="right">(37.2.9)</p>
 
 <a id="eq_mdl-typical-set" name="eq_mdl-typical-set"></a>
 
@@ -2499,8 +2520,9 @@ $$
 \qquad
 \textrm{PPL} = \exp(\textrm{CE})
 = \Big(\prod_{i=1}^n q(x_i \mid x_{<i})\Big)^{-1/n}.
-\tag{37.2.10}
 $$
+
+<p align="right">(37.2.10)</p>
 
 <a id="eq_mdl-perplexity-def" name="eq_mdl-perplexity-def"></a>
 
@@ -2544,8 +2566,9 @@ $$
 \mathbb{E}[\textrm{CE}] \geq H_{\textrm{rate}} \ln 2,
 \qquad
 \mathbb{E}[\textrm{PPL}] = \mathbb{E}\big[e^{\textrm{CE}}\big] \geq 2^{H_{\textrm{rate}}}.
-\tag{37.2.11}
 $$
+
+<p align="right">(37.2.11)</p>
 
 <a id="eq_mdl-ppl-floor" name="eq_mdl-ppl-floor"></a>
 
@@ -2600,8 +2623,9 @@ $n_{\textrm{tok}} \log_2 \textrm{PPL}$ bits, giving
 
 $$
 \textrm{bpc} = \frac{n_{\textrm{tok}}}{n_{\textrm{char}}}\, \log_2 \textrm{PPL},
-\tag{37.2.12}
 $$
+
+<p align="right">(37.2.12)</p>
 
 <a id="eq_mdl-bpc" name="eq_mdl-bpc"></a>
 
@@ -2971,8 +2995,9 @@ Gaussians is
 $$
 D_{\textrm{KL}}\big(\mathcal{N}(\mu_1, \sigma_1^2) \,\big\|\, \mathcal{N}(\mu_2, \sigma_2^2)\big)
 = \log\frac{\sigma_2}{\sigma_1} + \frac{\sigma_1^2 + (\mu_1 - \mu_2)^2}{2\sigma_2^2} - \frac{1}{2}.
-\tag{37.3.1}
 $$
+
+<p align="right">(37.3.1)</p>
 
 <a id="eq_mdl-dd-gaussian-kl" name="eq_mdl-dd-gaussian-kl"></a>
 
@@ -3036,8 +3061,9 @@ $P \ll Q$, so that an expectation under $Q$ sees all of $P$. The
 
 $$
 D_f(P\|Q) = \mathbb{E}_{x \sim Q}\!\left[ f\!\left( \frac{p(x)}{q(x)} \right) \right].
-\tag{37.3.2}
 $$
+
+<p align="right">(37.3.2)</p>
 
 <a id="eq_mdl-f-div-def" name="eq_mdl-f-div-def"></a>
 
@@ -3172,8 +3198,9 @@ $$
 \textrm{JS}(P, Q)
 = \frac{1}{2} D_{\textrm{KL}}(P \,\|\, M)
 + \frac{1}{2} D_{\textrm{KL}}(Q \,\|\, M).
-\tag{37.3.3}
 $$
+
+<p align="right">(37.3.3)</p>
 
 <a id="eq_mdl-js-def" name="eq_mdl-js-def"></a>
 
@@ -3202,8 +3229,9 @@ The final row of the table is a continuous family inside the family, the
 
 $$
 f_\alpha(u)=\frac{u^\alpha-\alpha u+\alpha-1}{\alpha(\alpha-1)}.
-\tag{37.3.4}
 $$
+
+<p align="right">(37.3.4)</p>
 
 <a id="eq_mdl-alpha-generator" name="eq_mdl-alpha-generator"></a>
 
@@ -3281,8 +3309,9 @@ let $|u(x) - 1| \leq r$ for every $x$ with $q(x) > 0$. Then*
 $$
 \left| D_f(P\|Q) - \frac{f''(1)}{2}\, \chi^2(P\|Q) \right|
 \leq \frac{B r}{6}\, \chi^2(P\|Q).
-\tag{37.3.5}
 $$
+
+<p align="right">(37.3.5)</p>
 
 <a id="eq_mdl-f-div-local" name="eq_mdl-f-div-local"></a>
 
@@ -3519,8 +3548,9 @@ that $P$ and $Q$ assign to any event $A$:
 $$
 \textrm{TV}(P, Q) = \frac{1}{2} \sum_x \lvert p(x) - q(x) \rvert
 = \sup_{A} \,\lvert P(A) - Q(A) \rvert.
-\tag{37.3.6}
 $$
+
+<p align="right">(37.3.6)</p>
 
 <a id="eq_mdl-tv-def" name="eq_mdl-tv-def"></a>
 
@@ -3580,8 +3610,9 @@ on KL.
 
 $$
 \textrm{TV}(P, Q) \;\leq\; \sqrt{ \tfrac{1}{2}\, D_{\textrm{KL}}(P\|Q) }.
-\tag{37.3.7}
 $$
+
+<p align="right">(37.3.7)</p>
 
 <a id="eq_mdl-pinsker" name="eq_mdl-pinsker"></a>
 
@@ -3697,8 +3728,9 @@ convex $f$ with $f(1) = 0$, and $P \ll Q$ on a finite or countable set,*
 
 $$
 D_f(P\kappa \,\|\, Q\kappa) \;\leq\; D_f(P\|Q).
-\tag{37.3.8}
 $$
+
+<p align="right">(37.3.8)</p>
 
 <a id="eq_mdl-f-div-dpi" name="eq_mdl-f-div-dpi"></a>
 
@@ -3760,8 +3792,9 @@ Fenchel--Young inequality:
 
 $$
 f(u) \geq ut - f^*(t) \quad \textrm{for all } t,
-\tag{37.3.9}
 $$
+
+<p align="right">(37.3.9)</p>
 
 <a id="eq_mdl-fenchel-young" name="eq_mdl-fenchel-young"></a>
 
@@ -3782,8 +3815,9 @@ $\mathbb{E}_P|T| < \infty$ and $\mathbb{E}_Q|f^*(T)| < \infty$. Then*
 
 $$
 D_f(P\|Q) \;\geq\; \mathbb{E}_{x \sim P}[T(x)] - \mathbb{E}_{x \sim Q}[f^*(T(x))].
-\tag{37.3.10}
 $$
+
+<p align="right">(37.3.10)</p>
 
 <a id="eq_mdl-f-gan-bound" name="eq_mdl-f-gan-bound"></a>
 
@@ -4201,8 +4235,9 @@ probability metric** (IPM) (Muller, 1997) is defined as
 $$
 \textrm{IPM}_{\mathcal{G}}(P, Q)
 = \sup_{g \in \mathcal{G}} \,\big( \mathbb{E}_{x \sim P}[g(x)] - \mathbb{E}_{x \sim Q}[g(x)] \big).
-\tag{37.4.1}
 $$
+
+<p align="right">(37.4.1)</p>
 
 <a id="eq_mdl-ipm-def" name="eq_mdl-ipm-def"></a>
 
@@ -4284,8 +4319,9 @@ unit ball is simply the Euclidean norm of its coefficient vector:
 $$
 \textrm{MMD}(P, Q) = \sup_{\|\mathbf{w}\| \leq 1} \mathbf{w}^\top(\mathbf{m}_P - \mathbf{m}_Q)
 = \|\mathbf{m}_P - \mathbf{m}_Q\|.
-\tag{37.4.2}
 $$
+
+<p align="right">(37.4.2)</p>
 
 <a id="eq_mdl-mmd-features" name="eq_mdl-mmd-features"></a>
 
@@ -4313,8 +4349,9 @@ $$
 \textrm{MMD}^2(P, Q)
 = \mathbb{E}_{x, x' \sim P}[k(x, x')] + \mathbb{E}_{y, y' \sim Q}[k(y, y')]
 - 2\, \mathbb{E}_{x \sim P, y \sim Q}[k(x, y)].
-\tag{37.4.3}
 $$
+
+<p align="right">(37.4.3)</p>
 
 <a id="eq_mdl-mmd2" name="eq_mdl-mmd2"></a>
 
@@ -4354,8 +4391,9 @@ $Z \sim \mathcal{N}(\mu, s^2)$, a standard Gaussian integral gives
 $$
 \mathbb{E}\big[e^{-Z^2/(2\ell^2)}\big]
 = \Big(1 + \frac{s^2}{\ell^2}\Big)^{-1/2} \exp\!\Big(-\frac{\mu^2}{2(\ell^2 + s^2)}\Big).
-\tag{37.4.4}
 $$
+
+<p align="right">(37.4.4)</p>
 
 <a id="eq_mdl-rbf-gaussian-integral" name="eq_mdl-rbf-gaussian-integral"></a>
 
@@ -4538,8 +4576,9 @@ first moments,
 
 $$
 W_1(P, Q) = \inf_{\gamma \in \Pi(P, Q)} \mathbb{E}_{(x, y) \sim \gamma}\big[ \|x - y\| \big].
-\tag{37.4.5}
 $$
+
+<p align="right">(37.4.5)</p>
 
 <a id="eq_mdl-w1-primal" name="eq_mdl-w1-primal"></a>
 
@@ -4576,8 +4615,9 @@ $Q$ on $\mathbb{R}^n$ with finite first moments,*
 $$
 W_1(P, Q) = \sup_{\|g\|_{\textrm{Lip}} \leq 1}
 \big( \mathbb{E}_{x \sim P}[g(x)] - \mathbb{E}_{y \sim Q}[g(y)] \big),
-\tag{37.4.6}
 $$
+
+<p align="right">(37.4.6)</p>
 
 <a id="eq_mdl-kr-dual" name="eq_mdl-kr-dual"></a>
 
@@ -4629,8 +4669,9 @@ $$
 W_1(P, Q) = \int_{-\infty}^{\infty} \lvert F_P(t) - F_Q(t) \rvert \, dt
 = \sup_{\|g\|_{\textrm{Lip}} \leq 1}
 \big( \mathbb{E}_P[g] - \mathbb{E}_Q[g] \big),
-\tag{37.4.7}
 $$
+
+<p align="right">(37.4.7)</p>
 
 <a id="eq_mdl-w1-cdf" name="eq_mdl-w1-cdf"></a>
 
@@ -4805,8 +4846,9 @@ $\xi_i + \zeta_j$, measured in units of $\varepsilon$. In matrix form,
 $$
 \boldsymbol{\gamma}_\varepsilon = \textrm{diag}(\mathbf{a})\, \mathbf{K}\, \textrm{diag}(\mathbf{b}),
 \qquad \mathbf{K} = e^{-\mathbf{C}/\varepsilon} \textrm{ (entrywise)},
-\tag{37.4.8}
 $$
+
+<p align="right">(37.4.8)</p>
 
 <a id="eq_mdl-sinkhorn-form" name="eq_mdl-sinkhorn-form"></a>
 
@@ -5215,8 +5257,9 @@ gradient of the log-density *with respect to the data point*:
 
 $$
 s_P(\mathbf{x}) = \nabla_{\mathbf{x}} \log p(\mathbf{x}).
-\tag{37.5.1}
 $$
+
+<p align="right">(37.5.1)</p>
 
 <a id="eq_mdl-score-def" name="eq_mdl-score-def"></a>
 
@@ -5278,8 +5321,9 @@ divergence**:
 $$
 D_{\textrm{F}}(P\|Q) = \frac{1}{2}\, \mathbb{E}_{\mathbf{x} \sim P}\!\left[
 \big\| s_P(\mathbf{x}) - s_Q(\mathbf{x}) \big\|^2 \right].
-\tag{37.5.2}
 $$
+
+<p align="right">(37.5.2)</p>
 
 <a id="eq_mdl-fisher-div-def" name="eq_mdl-fisher-div-def"></a>
 
@@ -5398,8 +5442,9 @@ us expand the square in one dimension:
 $$
 D_{\textrm{F}}(P\|Q) = \tfrac{1}{2}\, \mathbb{E}_P\big[s_P^2\big]
 - \mathbb{E}_P\big[s_P\, s_Q\big] + \tfrac{1}{2}\, \mathbb{E}_P\big[s_Q^2\big].
-\tag{37.5.3}
 $$
+
+<p align="right">(37.5.3)</p>
 
 <a id="eq_mdl-fisher-expanded" name="eq_mdl-fisher-expanded"></a>
 
@@ -5420,8 +5465,9 @@ $\mathbb{E}_p|g\, s| < \infty$. Then*
 
 $$
 \mathbb{E}_{x \sim p}\big[ g'(x) + g(x)\, s(x) \big] = 0.
-\tag{37.5.4}
 $$
+
+<p align="right">(37.5.4)</p>
 
 <a id="eq_mdl-stein-identity" name="eq_mdl-stein-identity"></a>
 
@@ -5456,8 +5502,9 @@ eliminating $s_P$ entirely:
 $$
 D_{\textrm{F}}(P\|Q) = \mathbb{E}_{x \sim P}\Big[ \tfrac{1}{2}\, s_Q(x)^2 + s_Q'(x) \Big]
 + \tfrac{1}{2}\, \mathbb{E}_P\big[s_P^2\big].
-\tag{37.5.5}
 $$
+
+<p align="right">(37.5.5)</p>
 
 <a id="eq_mdl-score-matching-line" name="eq_mdl-score-matching-line"></a>
 
@@ -5556,8 +5603,9 @@ Stein expectation gives
 
 $$
 \mathbb{E}_P\big[ g' + g\, s_Q \big] = \mathbb{E}_P\big[ (s_Q - s_P)\, g \big].
-\tag{37.5.6}
 $$
+
+<p align="right">(37.5.6)</p>
 
 <a id="eq_mdl-stein-score-diff" name="eq_mdl-stein-score-diff"></a>
 
@@ -5613,8 +5661,9 @@ $$
 k_Q(x, x') &= s_Q(x)\, s_Q(x')\, k(x, x') + s_Q(x)\, \partial_{x'} k(x, x') \\
 &\quad + \partial_x k(x, x')\, s_Q(x') + \partial_x \partial_{x'} k(x, x').
 \end{aligned}
-\tag{37.5.7}
 $$
+
+<p align="right">(37.5.7)</p>
 
 <a id="eq_mdl-stein-kernel" name="eq_mdl-stein-kernel"></a>
 
@@ -5623,8 +5672,9 @@ Stein kernel over two independent draws from the data:
 
 $$
 \mathrm{KSD}^2(P, Q) = \mathbb{E}_{x, x' \sim P}\big[ k_Q(x, x') \big].
-\tag{37.5.8}
 $$
+
+<p align="right">(37.5.8)</p>
 
 <a id="eq_mdl-ksd-def" name="eq_mdl-ksd-def"></a>
 
@@ -5646,8 +5696,9 @@ and squaring the norm gives
 
 $$
 \mathrm{KSD}^2(P, Q) = \mathbb{E}_{x, x' \sim P}\big[ (s_Q - s_P)(x)\, k(x, x')\, (s_Q - s_P)(x') \big].
-\tag{37.5.9}
 $$
+
+<p align="right">(37.5.9)</p>
 
 <a id="eq_mdl-ksd-score-diff" name="eq_mdl-ksd-score-diff"></a>
 
@@ -6079,7 +6130,9 @@ has two natural entropies, both introduced in
 entropy of the pair viewed as a single random variable—here one with four
 outcomes:
 
-$$H(X, Y) = -\mathbb{E}_{(x, y) \sim P_{X,Y}} [\log p_{X, Y}(x, y)]. \tag{37.6.1}$$
+$$H(X, Y) = -\mathbb{E}_{(x, y) \sim P_{X,Y}} [\log p_{X, Y}(x, y)].$$
+
+<p align="right">(37.6.1)</p>
 
 <a id="eq_mdl-joint_ent_def" name="eq_mdl-joint_ent_def"></a>
 
@@ -6091,7 +6144,9 @@ The *conditional entropy* measures the surprise remaining in $Y$ once $X$ is
 known. It is the average entropy of the conditional rows
 $p(y\mid x)=p_{X,Y}(x,y)/p_X(x)$:
 
-$$H(Y \mid X) = - \mathbb{E}_{(x, y) \sim P_{X,Y}} [\log p(y \mid x)] = \sum_x p_X(x)\, H(Y \mid X = x). \tag{37.6.2}$$
+$$H(Y \mid X) = - \mathbb{E}_{(x, y) \sim P_{X,Y}} [\log p(y \mid x)] = \sum_x p_X(x)\, H(Y \mid X = x).$$
+
+<p align="right">(37.6.2)</p>
 
 <a id="eq_mdl-cond_ent_def" name="eq_mdl-cond_ent_def"></a>
 
@@ -6113,7 +6168,9 @@ marginals, $P_X \otimes P_Y$, placing $p_X(x)\,p_Y(y)$ in every cell. The
 *mutual information* is the KL divergence from the actual joint distribution to
 that independent product:
 
-$$I(X; Y) = D_{\textrm{KL}}\big(P_{X,Y} \,\|\, P_X \otimes P_Y\big) = \mathbb{E}_{(x, y) \sim P_{X,Y}} \left[ \log\frac{p_{X, Y}(x, y)}{p_X(x)\, p_Y(y)} \right]. \tag{37.6.3}$$
+$$I(X; Y) = D_{\textrm{KL}}\big(P_{X,Y} \,\|\, P_X \otimes P_Y\big) = \mathbb{E}_{(x, y) \sim P_{X,Y}} \left[ \log\frac{p_{X, Y}(x, y)}{p_X(x)\, p_Y(y)} \right].$$
+
+<p align="right">(37.6.3)</p>
 
 <a id="eq_mdl-mut_ent_def" name="eq_mdl-mut_ent_def"></a>
 
@@ -6142,7 +6199,9 @@ $p(y\mid x)/p_Y(y)$, rewriting the expectation over pairs as an average over
 $x$ of the KL divergence between the conditional and marginal distributions of
 $Y$:
 
-$$I(X;Y)=\mathbb{E}_{x\sim P_X}\Big[D_{\textrm{KL}}\big(p(y\mid x)\,\|\,p_Y(y)\big)\Big]. \tag{37.6.4}$$
+$$I(X;Y)=\mathbb{E}_{x\sim P_X}\Big[D_{\textrm{KL}}\big(p(y\mid x)\,\|\,p_Y(y)\big)\Big].$$
+
+<p align="right">(37.6.4)</p>
 
 <a id="eq_mdl-mi-conditional-form" name="eq_mdl-mi-conditional-form"></a>
 
@@ -6244,7 +6303,9 @@ entropy of the conditional density $p(y\mid x)$, averaged over $x$.
 Gaussian with variances $\sigma_X^2,\sigma_Y^2>0$ and correlation coefficient
 $\rho$, $\rho^2<1$, then*
 
-$$I(X; Y) = -\tfrac{1}{2} \log\left(1 - \rho^2\right). \tag{37.6.5}$$
+$$I(X; Y) = -\tfrac{1}{2} \log\left(1 - \rho^2\right).$$
+
+<p align="right">(37.6.5)</p>
 
 <a id="eq_mdl-gaussian_mi" name="eq_mdl-gaussian_mi"></a>
 
@@ -6293,7 +6354,9 @@ does seeing the word *new* make the next word *york* much more likely than
 chance? The summand inside [Eq. 37.6.3](#eq_mdl-mut_ent_def) answers this directly.
 It is the *pointwise mutual information*,
 
-$$\textrm{pmi}(x, y) = \log\frac{p_{X, Y}(x, y)}{p_X(x)\, p_Y(y)}, \tag{37.6.6}$$
+$$\textrm{pmi}(x, y) = \log\frac{p_{X, Y}(x, y)}{p_X(x)\, p_Y(y)},$$
+
+<p align="right">(37.6.6)</p>
 
 <a id="eq_mdl-pmi_def" name="eq_mdl-pmi_def"></a>
 
@@ -6473,7 +6536,9 @@ With three variables, a new question arises: how much information do $X$ and
 $Y$ share once $Z$ is already known? Just as entropy has a conditional version,
 so does mutual information:
 
-$$I(X; Y \mid Z) = H(X \mid Z) - H(X \mid Y, Z), \tag{37.6.7}$$
+$$I(X; Y \mid Z) = H(X \mid Z) - H(X \mid Y, Z),$$
+
+<p align="right">(37.6.7)</p>
 
 <a id="eq_mdl-cond_mi_def" name="eq_mdl-cond_mi_def"></a>
 
@@ -6658,7 +6723,9 @@ elements, let $\hat Y=g(X)$ be any estimate of $Y$ computed from $X$ and
 taking values in the same set, and let $P_e=P(\hat Y\ne Y)$ be its error
 probability. Then*
 
-$$H_b(P_e) + P_e \log(k - 1) \geq H(Y \mid X) = H(Y) - I(X; Y). \tag{37.6.8}$$
+$$H_b(P_e) + P_e \log(k - 1) \geq H(Y \mid X) = H(Y) - I(X; Y).$$
+
+<p align="right">(37.6.8)</p>
 
 <a id="eq_mdl-fano" name="eq_mdl-fano"></a>
 
@@ -6738,7 +6805,9 @@ information as well, and the proof takes only three lines.
 model of the label given the input, with cross-entropy loss
 $L=\mathbb{E}[-\log q(Y\mid X)]$ under $P_{X,Y}$. Then*
 
-$$I(X;Y)\;\ge\;H(Y)-L, \tag{37.6.9}$$
+$$I(X;Y)\;\ge\;H(Y)-L,$$
+
+<p align="right">(37.6.9)</p>
 
 <a id="eq_mdl-info-certificate" name="eq_mdl-info-certificate"></a>
 
@@ -6814,8 +6883,9 @@ achievable over all choices of input distribution, measured in nats per use:
 
 $$
 C=\max_{p(x)} I(X;Y).
-\tag{37.6.10}
 $$
+
+<p align="right">(37.6.10)</p>
 
 <a id="eq_mdl-channel-capacity" name="eq_mdl-channel-capacity"></a>
 
@@ -6836,7 +6906,9 @@ $H(Y)\le\ln2$, with equality if and only if $Y$ is uniform. Because
 $P(Y=1)=\delta+P(X=1)(1-2\delta)$, whenever $\delta\ne\tfrac12$ the output is
 uniform if and only if the input is uniform. Hence
 
-$$C=\ln 2-H_b(\delta)\quad\textrm{nats per use}, \tag{37.6.11}$$
+$$C=\ln 2-H_b(\delta)\quad\textrm{nats per use},$$
+
+<p align="right">(37.6.11)</p>
 
 <a id="eq_mdl-bsc-capacity" name="eq_mdl-bsc-capacity"></a>
 
@@ -6890,8 +6962,9 @@ encoder $p(\hat x\mid x)$ must retain to stay within the distortion budget:
 
 $$
 R(D)=\inf_{p(\hat x\mid x):\;\mathbb{E}[d(X,\hat X)]\le D} I(X;\hat X).
-\tag{37.6.12}
 $$
+
+<p align="right">(37.6.12)</p>
 
 <a id="eq_mdl-rate-distortion" name="eq_mdl-rate-distortion"></a>
 
@@ -6920,8 +6993,9 @@ $$
 R(D)=\frac12\log\frac{\sigma_X^2}{D}
 \quad (0<D<\sigma_X^2),
 \qquad R(D)=0\quad(D\ge\sigma_X^2).
-\tag{37.6.13}
 $$
+
+<p align="right">(37.6.13)</p>
 
 <a id="eq_mdl-gaussian-rd" name="eq_mdl-gaussian-rd"></a>
 
@@ -6958,7 +7032,9 @@ $\textrm{Cov}(X,Z)=1$ and $\textrm{Var}(Z)=1+\sigma^2$, giving squared
 correlation $\rho_{XZ}^2=1/(1+\sigma^2)$. Applying [Eq. 37.6.5](#eq_mdl-gaussian_mi)
 gives the mutual information retained by this encoder:
 
-$$I(X;X+\sigma\epsilon)=\tfrac12\log\left(1+\sigma^{-2}\right). \tag{37.6.14}$$
+$$I(X;X+\sigma\epsilon)=\tfrac12\log\left(1+\sigma^{-2}\right).$$
+
+<p align="right">(37.6.14)</p>
 
 <a id="eq_mdl-gaussian-channel" name="eq_mdl-gaussian-channel"></a>
 
@@ -7040,7 +7116,9 @@ bottleneck* (Tishby et al., 1999) seeks a representation $Z$ that
 retains as little of $X$ as possible while preserving as much about $Y$ as
 possible:
 
-$$\min_{p(z \mid x)}\; I(X; Z) - \beta\, I(Y; Z). \tag{37.6.15}$$
+$$\min_{p(z \mid x)}\; I(X; Z) - \beta\, I(Y; Z).$$
+
+<p align="right">(37.6.15)</p>
 
 <a id="eq_mdl-ib_lagrangian" name="eq_mdl-ib_lagrangian"></a>
 
@@ -7069,8 +7147,9 @@ $Y\to X\to Z$ is a Markov chain, then*
 
 $$
 I(Y;Z)=I(X;Y)-\mathbb{E}_{(x,z)\sim P_{X,Z}}\Big[D_{\textrm{KL}}\big(p(y\mid x)\,\|\,p(y\mid z)\big)\Big].
-\tag{37.6.16}
 $$
+
+<p align="right">(37.6.16)</p>
 
 <a id="eq_mdl-ib-as-rd" name="eq_mdl-ib-as-rd"></a>
 
@@ -7114,8 +7193,9 @@ gives both mutual informations:
 $$
 I(X; Z) = \tfrac{1}{2}\log\left(1 + \sigma^{-2}\right), \qquad
 I(Y; Z) = -\tfrac{1}{2}\log\left(1 - \frac{\rho^2}{1 + \sigma^2}\right).
-\tag{37.6.17}
 $$
+
+<p align="right">(37.6.17)</p>
 
 <a id="eq_mdl-gaussian-ib-info" name="eq_mdl-gaussian-ib-info"></a>
 
@@ -7152,8 +7232,9 @@ information are*
 
 $$
 u^*=\frac12\log\frac{\rho^2(\beta-1)}{1-\rho^2},\qquad I(Y;Z)^*=\frac12\log\frac{\beta-1}{\beta(1-\rho^2)}.
-\tag{37.6.18}
 $$
+
+<p align="right">(37.6.18)</p>
 
 <a id="eq_mdl-ib-threshold" name="eq_mdl-ib-threshold"></a>
 
@@ -7240,7 +7321,9 @@ the identity
 $\log\frac{p(z\mid x)}{r(z)}=\log\frac{p(z\mid x)}{p(z)}+\log\frac{p(z)}{r(z)}$
 and taking expectations over $x$ and $z$ gives
 
-$$\mathbb{E}_x\Big[D_{\textrm{KL}}\big(p(z\mid x)\,\|\,r(z)\big)\Big]=I(X;Z)+D_{\textrm{KL}}\big(p(z)\,\|\,r(z)\big)\;\ge\;I(X;Z). \tag{37.6.19}$$
+$$\mathbb{E}_x\Big[D_{\textrm{KL}}\big(p(z\mid x)\,\|\,r(z)\big)\Big]=I(X;Z)+D_{\textrm{KL}}\big(p(z)\,\|\,r(z)\big)\;\ge\;I(X;Z).$$
+
+<p align="right">(37.6.19)</p>
 
 <a id="eq_mdl-vib-rate-bound" name="eq_mdl-vib-rate-bound"></a>
 
@@ -7747,7 +7830,9 @@ $\mathbb{E}[\log p] = \psi(m) - \psi(n)$ rather than $\log(m/n)$, where
 $\psi = (\log \Gamma)'$ is the digamma function (we omit the derivation).
 Replacing logarithms with $\psi$ gives the KSG estimator:
 
-$$\hat{I}_{\textrm{KSG}} = \psi(m) + \psi(n) - \frac{1}{n} \sum_{i=1}^{n} \left(\psi\left(n_x^{(i)} + 1\right) + \psi\left(n_y^{(i)} + 1\right)\right). \tag{37.7.1}$$
+$$\hat{I}_{\textrm{KSG}} = \psi(m) + \psi(n) - \frac{1}{n} \sum_{i=1}^{n} \left(\psi\left(n_x^{(i)} + 1\right) + \psi\left(n_y^{(i)} + 1\right)\right).$$
+
+<p align="right">(37.7.1)</p>
 
 <a id="eq_mdl-ksg" name="eq_mdl-ksg"></a>
 
@@ -7792,7 +7877,9 @@ counting alone places a hard ceiling on what KSG can report.
 **Proposition (sample-size ceiling of KSG).** *For any sample of $n$ points
 in which no two joint distances from the same point are equal,*
 
-$$\hat{I}_{\textrm{KSG}} \leq \psi(n) - \psi(m), \tag{37.7.2}$$
+$$\hat{I}_{\textrm{KSG}} \leq \psi(n) - \psi(m),$$
+
+<p align="right">(37.7.2)</p>
 
 <a id="eq_mdl-ksg-ceiling" name="eq_mdl-ksg-ceiling"></a>
 
@@ -7989,7 +8076,9 @@ a tractable model $q(x \mid y)$.
 **Proposition (Barber–Agakov bound).** *For any conditional density
 $q(x \mid y)$,*
 
-$$I(X; Y) \geq H(X) + \mathbb{E}_{(x,y) \sim P_{X,Y}}\left[\log q(x \mid y)\right], \tag{37.7.3}$$
+$$I(X; Y) \geq H(X) + \mathbb{E}_{(x,y) \sim P_{X,Y}}\left[\log q(x \mid y)\right],$$
+
+<p align="right">(37.7.3)</p>
 
 <a id="eq_mdl-ba_bound" name="eq_mdl-ba_bound"></a>
 
@@ -8061,7 +8150,9 @@ arbitrary scoring function $T$, called a *critic* (as in
 any function $T$ for which $\mathbb{E}_P[T]$ is defined and
 $\mathbb{E}_Q[e^T] < \infty$,*
 
-$$D_{\textrm{KL}}(P \| Q) \geq \mathbb{E}_P[T] - \log \mathbb{E}_Q\left[e^{T}\right], \tag{37.7.4}$$
+$$D_{\textrm{KL}}(P \| Q) \geq \mathbb{E}_P[T] - \log \mathbb{E}_Q\left[e^{T}\right],$$
+
+<p align="right">(37.7.4)</p>
 
 <a id="eq_mdl-dv_bound" name="eq_mdl-dv_bound"></a>
 
@@ -8119,7 +8210,9 @@ $\log z \leq z/e$, which holds for all $z > 0$ with equality at $z = e$.
 Applying it to $Z = \mathbb{E}_Q[e^T]$ in [Eq. 37.7.4](#eq_mdl-dv_bound) gives, for
 every critic $T$,
 
-$$I(X; Y) \geq \mathbb{E}_{P_{X,Y}}[T] - e^{-1}\, \mathbb{E}_{P_X \otimes P_Y}\left[e^{T}\right]. \tag{37.7.5}$$
+$$I(X; Y) \geq \mathbb{E}_{P_{X,Y}}[T] - e^{-1}\, \mathbb{E}_{P_X \otimes P_Y}\left[e^{T}\right].$$
+
+<p align="right">(37.7.5)</p>
 
 <a id="eq_mdl-nwj_bound" name="eq_mdl-nwj_bound"></a>
 
@@ -8159,7 +8252,9 @@ score all $N$ candidates with a critic $T(x, y)$ and pass the scores through a
 softmax to predict which candidate is the true partner. The *InfoNCE loss*
 (Oord et al., 2018) is the resulting cross-entropy:
 
-$$\mathcal{L}_{\textrm{NCE}} = -\mathbb{E}\left[\log \frac{e^{T(x, y^+)}}{e^{T(x, y^+)} + \sum_{j=2}^{N} e^{T(x, y_j)}}\right], \tag{37.7.6}$$
+$$\mathcal{L}_{\textrm{NCE}} = -\mathbb{E}\left[\log \frac{e^{T(x, y^+)}}{e^{T(x, y^+)} + \sum_{j=2}^{N} e^{T(x, y_j)}}\right],$$
+
+<p align="right">(37.7.6)</p>
 
 <a id="eq_mdl-infonce_def" name="eq_mdl-infonce_def"></a>
 
@@ -8167,7 +8262,9 @@ where the expectation runs over both the positive pair and the $N - 1$
 negatives. The corresponding mutual information estimate subtracts this loss
 from $\log N$:
 
-$$\hat{I}_{\textrm{NCE}} = \log N - \mathcal{L}_{\textrm{NCE}}. \tag{37.7.7}$$
+$$\hat{I}_{\textrm{NCE}} = \log N - \mathcal{L}_{\textrm{NCE}}.$$
+
+<p align="right">(37.7.7)</p>
 
 <a id="eq_mdl-infonce_est" name="eq_mdl-infonce_est"></a>
 
@@ -8200,7 +8297,9 @@ from (Poole et al., 2019).
 **Proposition (InfoNCE bound).** *For any measurable critic $T$ and any
 $N \geq 1$,*
 
-$$I(X; Y) \geq \log N - \mathcal{L}_{\textrm{NCE}}. \tag{37.7.8}$$
+$$I(X; Y) \geq \log N - \mathcal{L}_{\textrm{NCE}}.$$
+
+<p align="right">(37.7.8)</p>
 
 <a id="eq_mdl-infonce_bound" name="eq_mdl-infonce_bound"></a>
 
@@ -8289,7 +8388,9 @@ roughly $1$ to the average; meanwhile, the positive contributes
 $e^{\textrm{pmi}(x, y^+)}/N$, which is roughly $e^I / N$ for a typical pair.
 Replacing the random average by this typical value yields
 
-$$\hat{I}_{\textrm{NCE}} \approx I - \log\left(1 + \frac{e^I}{N}\right) = -\log\left(e^{-I} + \frac{1}{N}\right). \tag{37.7.9}$$
+$$\hat{I}_{\textrm{NCE}} \approx I - \log\left(1 + \frac{e^I}{N}\right) = -\log\left(e^{-I} + \frac{1}{N}\right).$$
+
+<p align="right">(37.7.9)</p>
 
 <a id="eq_mdl-infonce-smooth-min" name="eq_mdl-infonce-smooth-min"></a>
 

@@ -190,8 +190,9 @@ $$
 \nabla \log p(\mathbf{x}) &= \sum_k r_k(\mathbf{x})\, \frac{\boldsymbol\mu_k - \mathbf{x}}{s^2}, \\
 r_k(\mathbf{x}) &= \frac{\pi_k\, \mathcal{N}(\mathbf{x}; \boldsymbol\mu_k, s^2\mathbf{I})}{p(\mathbf{x})}.
 \end{aligned}
-\tag{17.1.1}
 $$
+
+<p align="right">(17.1.1)</p>
 
 <a id="eq_diffusion-mixture-score" name="eq_diffusion-mixture-score"></a>
 
@@ -324,8 +325,9 @@ $$
 \nabla_{\tilde{\mathbf{x}}} \log p_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x}_0)
 = \frac{\mathbf{x}_0 - \tilde{\mathbf{x}}}{\sigma^2}
 = -\frac{\boldsymbol\epsilon}{\sigma},
-\tag{17.1.2}
 $$
+
+<p align="right">(17.1.2)</p>
 
 <a id="eq_diffusion-conditional-score" name="eq_diffusion-conditional-score"></a>
 
@@ -337,8 +339,9 @@ J_{\mathrm{DSM}}(\boldsymbol\theta)
 &= \tfrac12\, \mathbb{E}_{\mathbf{x}_0, \boldsymbol\epsilon}
 \Big\| \mathbf{s}_{\boldsymbol\theta}(\mathbf{x}_0 + \sigma \boldsymbol\epsilon) + \frac{\boldsymbol\epsilon}{\sigma} \Big\|^2.
 \end{aligned}
-\tag{17.1.3}
 $$
+
+<p align="right">(17.1.3)</p>
 
 <a id="eq_diffusion-dsm" name="eq_diffusion-dsm"></a>
 
@@ -346,8 +349,9 @@ The minimizer is again a conditional mean, now of the conditional score, and Vin
 
 $$
 \mathbb{E}\Big[ -\frac{\boldsymbol\epsilon}{\sigma} \,\Big|\, \tilde{\mathbf{x}} \Big] = \nabla \log p_\sigma(\tilde{\mathbf{x}}).
-\tag{17.1.4}
 $$
+
+<p align="right">(17.1.4)</p>
 
 <a id="eq_diffusion-posterior-mean-score" name="eq_diffusion-posterior-mean-score"></a>
 
@@ -370,8 +374,9 @@ The two regressions, onto the clean point and onto $-\boldsymbol\epsilon/\sigma$
 
 $$
 \mathbb{E}[\mathbf{x}_0 \mid \tilde{\mathbf{x}}] = \tilde{\mathbf{x}} + \sigma^2\, \nabla \log p_\sigma(\tilde{\mathbf{x}}).
-\tag{17.1.5}
 $$
+
+<p align="right">(17.1.5)</p>
 
 <a id="eq_diffusion-tweedie" name="eq_diffusion-tweedie"></a>
 
@@ -382,8 +387,9 @@ $$
 \hat{\mathbf{x}}_0(\tilde{\mathbf{x}}) &= \tilde{\mathbf{x}} + \sigma^2\, \hat{\mathbf{s}}(\tilde{\mathbf{x}}), \\
 \hat{\boldsymbol\epsilon}(\tilde{\mathbf{x}}) &= \frac{\tilde{\mathbf{x}} - \hat{\mathbf{x}}_0(\tilde{\mathbf{x}})}{\sigma} = -\sigma\, \hat{\mathbf{s}}(\tilde{\mathbf{x}}).
 \end{aligned}
-\tag{17.1.6}
 $$
+
+<p align="right">(17.1.6)</p>
 
 <a id="eq_diffusion-three-predictions" name="eq_diffusion-three-predictions"></a>
 
@@ -515,8 +521,9 @@ $$
 p_{\boldsymbol\theta}(\mathbf{x}) = \frac{\exp(-E_{\boldsymbol\theta}(\mathbf{x}))}{Z_{\boldsymbol\theta}},
 \qquad
 Z_{\boldsymbol\theta} = \int \exp(-E_{\boldsymbol\theta}(\mathbf{x}))\, d\mathbf{x}.
-\tag{17.1.7}
 $$
+
+<p align="right">(17.1.7)</p>
 
 <a id="eq_diffusion-ebm" name="eq_diffusion-ebm"></a>
 
@@ -526,8 +533,9 @@ A field $\mathbf{s}$ is compared with the data by the *Fisher divergence*, the m
 
 $$
 D_{\mathrm{F}}(p, \mathbf{s}) = \tfrac12\, \mathbb{E}_{\mathbf{x} \sim p} \big\| \mathbf{s}(\mathbf{x}) - \nabla \log p(\mathbf{x}) \big\|^2.
-\tag{17.1.8}
 $$
+
+<p align="right">(17.1.8)</p>
 
 <a id="eq_diffusion-esm" name="eq_diffusion-esm"></a>
 
@@ -618,8 +626,9 @@ A score is enough to draw samples, and the simplest way to do it is more than a 
 $$
 \mathbf{x} \leftarrow \mathbf{x} + \frac{h}{2}\, \mathbf{s}(\mathbf{x}) + \sqrt{h}\, \boldsymbol\xi,
 \qquad \boldsymbol\xi \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),
-\tag{17.1.9}
 $$
+
+<p align="right">(17.1.9)</p>
 
 <a id="eq_diffusion-langevin" name="eq_diffusion-langevin"></a>
 
@@ -722,8 +731,9 @@ Now the reference, the best *linear* denoiser. If the images were Gaussian with 
 
 $$
 D_{\mathrm{lin}}(\tilde{\mathbf{x}}) = \boldsymbol\mu + \boldsymbol\Sigma (\boldsymbol\Sigma + \sigma^2 \mathbf{I})^{-1} (\tilde{\mathbf{x}} - \boldsymbol\mu).
-\tag{17.1.10}
 $$
+
+<p align="right">(17.1.10)</p>
 
 <a id="eq_diffusion-wiener" name="eq_diffusion-wiener"></a>
 
@@ -916,8 +926,9 @@ The noisy point of the previous section, $\tilde{\mathbf{x}} = \mathbf{x}_0 + \s
 $$
 \mathbf{x}_t = \alpha_t\, \mathbf{x}_0 + \sigma_t\, \boldsymbol{\epsilon},
 \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),
-\tag{17.2.1}
 $$
+
+<p align="right">(17.2.1)</p>
 
 <a id="eq_diffusion-gaussian-path" name="eq_diffusion-gaussian-path"></a>
 
@@ -938,8 +949,9 @@ The *linear* path of flow matching and rectified flow (Lipman et al., 2022; Liu 
 
 $$
 \alpha_t = 1 - t, \qquad \sigma_t = t.
-\tag{17.2.2}
 $$
+
+<p align="right">(17.2.2)</p>
 
 <a id="eq_diffusion-linear-path" name="eq_diffusion-linear-path"></a>
 
@@ -1043,8 +1055,9 @@ The VP path was not born as a path. Ho (2020) defined a Markov chain of $T$ smal
 $$
 \mathbf{x}_k = \sqrt{1 - \beta_k}\, \mathbf{x}_{k-1} + \sqrt{\beta_k}\, \boldsymbol{\epsilon}_k,
 \qquad k = 1, \ldots, T,
-\tag{17.2.3}
 $$
+
+<p align="right">(17.2.3)</p>
 
 <a id="eq_diffusion-forward" name="eq_diffusion-forward"></a>
 
@@ -1053,8 +1066,9 @@ with independent standard Gaussians $\boldsymbol\epsilon_k$ and step variances $
 $$
 \mathbf{x}_k = \sqrt{\bar\alpha_k}\, \mathbf{x}_0 + \sqrt{1 - \bar\alpha_k}\, \boldsymbol{\epsilon},
 \qquad \bar\alpha_k = \prod_{j=1}^{k} (1 - \beta_j),
-\tag{17.2.4}
 $$
+
+<p align="right">(17.2.4)</p>
 
 <a id="eq_diffusion-marginal" name="eq_diffusion-marginal"></a>
 
@@ -1129,8 +1143,9 @@ A sampler will need to know which way to move a noisy point, so let us ask the n
 
 $$
 \mathbf{u}_t(\mathbf{x}) = \mathbb{E}\big[\dot\alpha_t\, \mathbf{x}_0 + \dot\sigma_t\, \boldsymbol\epsilon \,\big|\, \mathbf{x}_t = \mathbf{x}\big],
-\tag{17.2.5}
 $$
+
+<p align="right">(17.2.5)</p>
 
 <a id="eq_diffusion-marginal-velocity" name="eq_diffusion-marginal-velocity"></a>
 
@@ -1157,8 +1172,9 @@ $$
 &\mathbb{E}_{t,\, \mathbf{x}_0,\, \boldsymbol\epsilon}\, \big\| \mathbf{u}_{\boldsymbol\theta}(\mathbf{x}_t, t) - (\dot\alpha_t \mathbf{x}_0 + \dot\sigma_t \boldsymbol\epsilon) \big\|^2 \\
 &\qquad = \mathbb{E}_{t,\, \mathbf{x}_t}\, \big\| \mathbf{u}_{\boldsymbol\theta}(\mathbf{x}_t, t) - \mathbf{u}_t(\mathbf{x}_t) \big\|^2 + C.
 \end{aligned}
-\tag{17.2.6}
 $$
+
+<p align="right">(17.2.6)</p>
 
 <a id="eq_diffusion-cfm-loss" name="eq_diffusion-cfm-loss"></a>
 
@@ -1242,8 +1258,9 @@ The score is a third view of the same object. Tweedie's formula of the previous 
 
 $$
 \nabla \log p_t(\mathbf{x}_t) = \frac{\alpha_t \hat{\mathbf{x}}_0 - \mathbf{x}_t}{\sigma_t^2} = -\frac{\hat{\boldsymbol\epsilon}}{\sigma_t}.
-\tag{17.2.7}
 $$
+
+<p align="right">(17.2.7)</p>
 
 <a id="eq_diffusion-score-eps" name="eq_diffusion-score-eps"></a>
 
@@ -1253,8 +1270,9 @@ The marginal velocity [Eq. 17.2.5](#eq_diffusion-marginal-velocity) is $\dot\alp
 
 $$
 \mathbf{u}_t(\mathbf{x}) = \frac{\dot\alpha_t}{\alpha_t}\, \mathbf{x} - \Big(\sigma_t \dot\sigma_t - \sigma_t^2 \frac{\dot\alpha_t}{\alpha_t}\Big) \nabla \log p_t(\mathbf{x}).
-\tag{17.2.8}
 $$
+
+<p align="right">(17.2.8)</p>
 
 <a id="eq_diffusion-score-velocity" name="eq_diffusion-score-velocity"></a>
 
@@ -1262,8 +1280,9 @@ On the linear path, where $\dot\alpha_t = -1$ and $\dot\sigma_t = 1$, it reads
 
 $$
 \mathbf{u}_t(\mathbf{x}) = \hat{\boldsymbol\epsilon} - \hat{\mathbf{x}}_0 = -\frac{\mathbf{x} + t\, \nabla \log p_t(\mathbf{x})}{1 - t}.
-\tag{17.2.9}
 $$
+
+<p align="right">(17.2.9)</p>
 
 <a id="eq_diffusion-linear-dictionary" name="eq_diffusion-linear-dictionary"></a>
 
@@ -1307,8 +1326,9 @@ $$
 L_{\textrm{simple}}(\boldsymbol\theta)
 &= \mathbb{E}_{t,\, \mathbf{x}_0,\, \boldsymbol\epsilon}\, \big\| \boldsymbol\epsilon - \boldsymbol\epsilon_{\boldsymbol\theta}(\alpha_t \mathbf{x}_0 + \sigma_t \boldsymbol\epsilon,\, t) \big\|^2 .
 \end{aligned}
-\tag{17.2.10}
 $$
+
+<p align="right">(17.2.10)</p>
 
 <a id="eq_diffusion-simple-loss" name="eq_diffusion-simple-loss"></a>
 
@@ -1507,8 +1527,9 @@ The sampler, then, draws $\mathbf{x}$ from $p_1 = \mathcal{N}(\mathbf{0}, \mathb
 
 $$
 \frac{d\mathbf{x}}{dt} = \mathbf{u}_t(\mathbf{x}), \qquad \textrm{from } t = 1 \textrm{ down to } t = 0.
-\tag{17.3.1}
 $$
+
+<p align="right">(17.3.1)</p>
 
 <a id="eq_diffusion-flow-ode" name="eq_diffusion-flow-ode"></a>
 
@@ -1670,8 +1691,9 @@ The reversal of a small forward step is nearly Gaussian (Sohl, 2015), and given 
 $$
 \mathbf{x}_s = \frac{\mathbf{x}_t + \beta\, \nabla \log p_t(\mathbf{x}_t)}{\sqrt{1 - \beta}} + \sqrt{\beta}\, \mathbf{z},
 \qquad \mathbf{z} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}).
-\tag{17.3.2}
 $$
+
+<p align="right">(17.3.2)</p>
 
 <a id="eq_diffusion-ancestral-score" name="eq_diffusion-ancestral-score"></a>
 
@@ -1702,8 +1724,9 @@ d\mathbf{x} &= \big[ \mathbf{f} - g^2 \nabla \log p_t(\mathbf{x}) \big]\, dt + g
 \textrm{with the same marginals as}\quad
 \frac{d\mathbf{x}}{dt} &= \mathbf{f} - \tfrac12 g^2 \nabla \log p_t(\mathbf{x}),
 \end{aligned}
-\tag{17.3.3}
 $$
+
+<p align="right">(17.3.3)</p>
 
 <a id="eq_diffusion-reverse" name="eq_diffusion-reverse"></a>
 
@@ -2241,7 +2264,9 @@ $\mathcal{N}(\boldsymbol{\mu}_q, \boldsymbol{\Sigma}_q)$ to the features of
 real and generated images and reports the squared Wasserstein-2 distance
 between them, given in [Section 16.5](22_chapter_generative-adversarial-networks.md#sec_dcgan):
 
-$$\mathrm{FD} = \|\boldsymbol{\mu}_p - \boldsymbol{\mu}_q\|^2 + \mathrm{tr}\Big(\boldsymbol{\Sigma}_p + \boldsymbol{\Sigma}_q - 2\big(\boldsymbol{\Sigma}_p^{1/2} \boldsymbol{\Sigma}_q \boldsymbol{\Sigma}_p^{1/2}\big)^{1/2}\Big). \tag{17.4.1}$$
+$$\mathrm{FD} = \|\boldsymbol{\mu}_p - \boldsymbol{\mu}_q\|^2 + \mathrm{tr}\Big(\boldsymbol{\Sigma}_p + \boldsymbol{\Sigma}_q - 2\big(\boldsymbol{\Sigma}_p^{1/2} \boldsymbol{\Sigma}_q \boldsymbol{\Sigma}_p^{1/2}\big)^{1/2}\Big).$$
+
+<p align="right">(17.4.1)</p>
 
 <a id="eq_diffusion-fd" name="eq_diffusion-fd"></a>
 
@@ -2414,7 +2439,9 @@ $t$ reads $p_t(\mathbf{x} \mid c) = p_t(\mathbf{x})\, p_t(c \mid \mathbf{x})
 $\mathbf{x}$ at time $t$ came from a clean image of class $c$, and $p(c)$
 drops out of the gradient of the logarithm:
 
-$$\nabla_{\mathbf{x}} \log p_t(\mathbf{x} \mid c) = \nabla_{\mathbf{x}} \log p_t(\mathbf{x}) + \nabla_{\mathbf{x}} \log p_t(c \mid \mathbf{x}). \tag{17.4.2}$$
+$$\nabla_{\mathbf{x}} \log p_t(\mathbf{x} \mid c) = \nabla_{\mathbf{x}} \log p_t(\mathbf{x}) + \nabla_{\mathbf{x}} \log p_t(c \mid \mathbf{x}).$$
+
+<p align="right">(17.4.2)</p>
 
 <a id="eq_diffusion-bayes-score" name="eq_diffusion-bayes-score"></a>
 
@@ -2424,7 +2451,9 @@ classifier's log-probability. *Classifier guidance*
 classifier $p_{\boldsymbol{\phi}}(c \mid \mathbf{x}, t)$ and multiplies it
 by a *guidance scale* $\gamma$:
 
-$$\tilde{\mathbf{s}}(\mathbf{x}, t) = \nabla_{\mathbf{x}} \log p_t(\mathbf{x}) + \gamma\, \nabla_{\mathbf{x}} \log p_{\boldsymbol{\phi}}(c \mid \mathbf{x}, t). \tag{17.4.3}$$
+$$\tilde{\mathbf{s}}(\mathbf{x}, t) = \nabla_{\mathbf{x}} \log p_t(\mathbf{x}) + \gamma\, \nabla_{\mathbf{x}} \log p_{\boldsymbol{\phi}}(c \mid \mathbf{x}, t).$$
+
+<p align="right">(17.4.3)</p>
 
 <a id="eq_diffusion-classifier-guidance" name="eq_diffusion-classifier-guidance"></a>
 
@@ -2463,7 +2492,9 @@ $1 - \gamma$ and $\gamma$ sum to one, so it passes through the combination
 unchanged, and the guided velocity is the same combination of the two
 velocities:
 
-$$\tilde{\mathbf{u}}(\mathbf{x}, t) = \mathbf{u}_{\boldsymbol{\theta}}(\mathbf{x}, t, \varnothing) + \gamma \big(\mathbf{u}_{\boldsymbol{\theta}}(\mathbf{x}, t, c) - \mathbf{u}_{\boldsymbol{\theta}}(\mathbf{x}, t, \varnothing)\big). \tag{17.4.4}$$
+$$\tilde{\mathbf{u}}(\mathbf{x}, t) = \mathbf{u}_{\boldsymbol{\theta}}(\mathbf{x}, t, \varnothing) + \gamma \big(\mathbf{u}_{\boldsymbol{\theta}}(\mathbf{x}, t, c) - \mathbf{u}_{\boldsymbol{\theta}}(\mathbf{x}, t, \varnothing)\big).$$
+
+<p align="right">(17.4.4)</p>
 
 <a id="eq_diffusion-cfg" name="eq_diffusion-cfg"></a>
 
@@ -2791,7 +2822,9 @@ Gaussian path the network gives an estimate $\hat{\mathbf{x}}_0$ of the
 clean point and an estimate $\hat{\boldsymbol\epsilon}$ of the noise, and
 each determines the other:
 
-$$\hat{\mathbf{x}}_0 = \frac{\mathbf{x}_t - \sigma_t \hat{\boldsymbol\epsilon}}{\alpha_t}. \tag{17.5.1}$$
+$$\hat{\mathbf{x}}_0 = \frac{\mathbf{x}_t - \sigma_t \hat{\boldsymbol\epsilon}}{\alpha_t}.$$
+
+<p align="right">(17.5.1)</p>
 
 <a id="eq_diffusion-x0-hat" name="eq_diffusion-x0-hat"></a>
 
@@ -2808,7 +2841,9 @@ $\mathbf{x}_s$; the regression constrains nothing else. Write $\mathbf{x}_t
 = \alpha_t \mathbf{x}_0 + \sigma_t \boldsymbol\epsilon$, choose a noise
 scale $\tilde\sigma$ between $0$ and $\sigma_s$, and set
 
-$$\mathbf{x}_s = \alpha_s \mathbf{x}_0 + \sqrt{\sigma_s^2 - \tilde\sigma^2}\, \boldsymbol\epsilon + \tilde\sigma\, \boldsymbol\xi, \qquad \boldsymbol\xi \sim \mathcal{N}(\mathbf{0}, \mathbf{I}), \tag{17.5.2}$$
+$$\mathbf{x}_s = \alpha_s \mathbf{x}_0 + \sqrt{\sigma_s^2 - \tilde\sigma^2}\, \boldsymbol\epsilon + \tilde\sigma\, \boldsymbol\xi, \qquad \boldsymbol\xi \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),$$
+
+<p align="right">(17.5.2)</p>
 
 <a id="eq_diffusion-ddim-family" name="eq_diffusion-ddim-family"></a>
 
@@ -2820,7 +2855,9 @@ since $\boldsymbol\epsilon = (\mathbf{x}_t - \alpha_t \mathbf{x}_0) /
 $\mathbf{x}_s$. A sampler uses the network's estimates in place of
 $\mathbf{x}_0$ and $\boldsymbol\epsilon$:
 
-$$\mathbf{x}_s = \alpha_s \hat{\mathbf{x}}_0 + \sqrt{\sigma_s^2 - \tilde\sigma^2}\, \hat{\boldsymbol\epsilon} + \tilde\sigma\, \boldsymbol\xi. \tag{17.5.3}$$
+$$\mathbf{x}_s = \alpha_s \hat{\mathbf{x}}_0 + \sqrt{\sigma_s^2 - \tilde\sigma^2}\, \hat{\boldsymbol\epsilon} + \tilde\sigma\, \boldsymbol\xi.$$
+
+<p align="right">(17.5.3)</p>
 
 <a id="eq_diffusion-ddim-step" name="eq_diffusion-ddim-step"></a>
 
@@ -2829,7 +2866,9 @@ predicted noise, and replaces part of that noise by fresh noise.
 Song et al. (2020) measure the fresh part by a strength
 $\eta \geq 0$,
 
-$$\tilde\sigma = \eta\, \sigma_s \sqrt{1 - \kappa^2}, \qquad \kappa = \frac{\sigma_s \alpha_t}{\alpha_s \sigma_t}. \tag{17.5.4}$$
+$$\tilde\sigma = \eta\, \sigma_s \sqrt{1 - \kappa^2}, \qquad \kappa = \frac{\sigma_s \alpha_t}{\alpha_s \sigma_t}.$$
+
+<p align="right">(17.5.4)</p>
 
 <a id="eq_diffusion-ddim-eta" name="eq_diffusion-ddim-eta"></a>
 
@@ -3882,8 +3921,9 @@ $$
 p_{\boldsymbol\theta}(\mathbf{x}_{0:T}) &= p(\mathbf{x}_T) \prod_{k=1}^{T} p_{\boldsymbol\theta}(\mathbf{x}_{k-1} \mid \mathbf{x}_k), \\
 p_{\boldsymbol\theta}(\mathbf{x}_{k-1} \mid \mathbf{x}_k) &= \mathcal{N}\big(\boldsymbol\mu_{\boldsymbol\theta}(\mathbf{x}_k, k),\, \nu_k \mathbf{I}\big),
 \end{aligned}
-\tag{17.6.1}
 $$
+
+<p align="right">(17.6.1)</p>
 
 <a id="eq_diffusion-reverse-chain" name="eq_diffusion-reverse-chain"></a>
 
@@ -3897,8 +3937,9 @@ $$
 &= -\log \mathbb{E}_{q}\!\left[\frac{p_{\boldsymbol\theta}(\mathbf{x}_{0:T})}{q(\mathbf{x}_{1:T} \mid \mathbf{x}_0)}\right] \\
 &\le \mathbb{E}_{q(\mathbf{x}_{1:T} \mid \mathbf{x}_0)}\!\left[-\log \frac{p_{\boldsymbol\theta}(\mathbf{x}_{0:T})}{q(\mathbf{x}_{1:T} \mid \mathbf{x}_0)}\right] =: L(\mathbf{x}_0).
 \end{aligned}
-\tag{17.6.2}
 $$
+
+<p align="right">(17.6.2)</p>
 
 <a id="eq_diffusion-elbo" name="eq_diffusion-elbo"></a>
 
@@ -3908,8 +3949,9 @@ To compare the two chains we substitute their factorizations, the product above 
 
 $$
 L(\mathbf{x}_0) = \mathbb{E}_q\Big[-\log p(\mathbf{x}_T) - \sum_{k=1}^{T} \log \frac{p_{\boldsymbol\theta}(\mathbf{x}_{k-1} \mid \mathbf{x}_k)}{q(\mathbf{x}_k \mid \mathbf{x}_{k-1})}\Big].
-\tag{17.6.3}
 $$
+
+<p align="right">(17.6.3)</p>
 
 <a id="eq_diffusion-elbo-steps" name="eq_diffusion-elbo-steps"></a>
 
@@ -3931,8 +3973,9 @@ L(\mathbf{x}_0)
 &\quad + \sum_{k=2}^{T} \underbrace{\mathbb{E}_q\, D_{\textrm{KL}}\big(q(\mathbf{x}_{k-1} \mid \mathbf{x}_k, \mathbf{x}_0) \,\|\, p_{\boldsymbol\theta}(\mathbf{x}_{k-1} \mid \mathbf{x}_k)\big)}_{L_{k-1}} \\
 &\quad + \underbrace{\mathbb{E}_q\big[-\log p_{\boldsymbol\theta}(\mathbf{x}_0 \mid \mathbf{x}_1)\big]}_{L_0}.
 \end{aligned}
-\tag{17.6.4}
 $$
+
+<p align="right">(17.6.4)</p>
 
 <a id="eq_diffusion-elbo-terms" name="eq_diffusion-elbo-terms"></a>
 
@@ -3944,8 +3987,9 @@ q(\mathbf{x}_{k-1} \mid \mathbf{x}_k, \mathbf{x}_0) &= \mathcal{N}\big(\tilde{\b
 \tilde\beta_k = \frac{\beta_k\, \sigma_{k-1}^2}{\sigma_k^2}, \\
 \tilde{\boldsymbol\mu}_k &= \frac{\alpha_{k-1}\beta_k}{\sigma_k^2}\, \mathbf{x}_0 + \frac{\sqrt{1 - \beta_k}\, \sigma_{k-1}^2}{\sigma_k^2}\, \mathbf{x}_k.
 \end{aligned}
-\tag{17.6.5}
 $$
+
+<p align="right">(17.6.5)</p>
 
 <a id="eq_diffusion-posterior" name="eq_diffusion-posterior"></a>
 
@@ -3958,8 +4002,9 @@ $$
 &D_{\textrm{KL}}\big(\mathcal{N}(\mathbf{m}_1, v_1 \mathbf{I}) \,\|\, \mathcal{N}(\mathbf{m}_2, v_2 \mathbf{I})\big) \\
 &\qquad = \frac{d}{2}\Big(\frac{v_1}{v_2} - 1 - \log\frac{v_1}{v_2}\Big) + \frac{\|\mathbf{m}_1 - \mathbf{m}_2\|^2}{2 v_2},
 \end{aligned}
-\tag{17.6.6}
 $$
+
+<p align="right">(17.6.6)</p>
 
 <a id="eq_diffusion-gauss-kl" name="eq_diffusion-gauss-kl"></a>
 
@@ -3979,8 +4024,9 @@ Each denoising term compares two Gaussians whose variances do not depend on the 
 
 $$
 L_{k-1} = \mathbb{E}_q\Big[\frac{1}{2\nu_k} \big\|\tilde{\boldsymbol\mu}_k(\mathbf{x}_k, \mathbf{x}_0) - \boldsymbol\mu_{\boldsymbol\theta}(\mathbf{x}_k, k)\big\|^2\Big] + \textrm{const},
-\tag{17.6.7}
 $$
+
+<p align="right">(17.6.7)</p>
 
 <a id="eq_diffusion-mean-matching" name="eq_diffusion-mean-matching"></a>
 
@@ -3990,8 +4036,9 @@ The network does not have to output that mean directly. Substituting $\mathbf{x}
 
 $$
 \tilde{\boldsymbol\mu}_k = \frac{1}{\sqrt{1 - \beta_k}}\Big(\mathbf{x}_k - \frac{\beta_k}{\sigma_k}\, \boldsymbol\epsilon\Big).
-\tag{17.6.8}
 $$
+
+<p align="right">(17.6.8)</p>
 
 <a id="eq_diffusion-posterior-mean-eps" name="eq_diffusion-posterior-mean-eps"></a>
 
@@ -3999,8 +4046,9 @@ Everything here but $\boldsymbol\epsilon$ is known to a network that receives $\
 
 $$
 \boldsymbol\mu_{\boldsymbol\theta}(\mathbf{x}_k, k) = \frac{1}{\sqrt{1 - \beta_k}}\Big(\mathbf{x}_k - \frac{\beta_k}{\sigma_k}\, \hat{\boldsymbol\epsilon}_{\boldsymbol\theta}(\mathbf{x}_k, k)\Big),
-\tag{17.6.9}
 $$
+
+<p align="right">(17.6.9)</p>
 
 <a id="eq_diffusion-mu-theta" name="eq_diffusion-mu-theta"></a>
 
@@ -4011,8 +4059,9 @@ $$
 L_{k-1} &= \mathbb{E}_{\mathbf{x}_0, \boldsymbol\epsilon}\Big[\frac{\beta_k^2}{2\nu_k (1 - \beta_k)\sigma_k^2}\, \big\|\boldsymbol\epsilon - \hat{\boldsymbol\epsilon}_{\boldsymbol\theta}(\alpha_k \mathbf{x}_0 + \sigma_k \boldsymbol\epsilon, k)\big\|^2\Big] \\
 &\quad + \textrm{const}.
 \end{aligned}
-\tag{17.6.10}
 $$
+
+<p align="right">(17.6.10)</p>
 
 <a id="eq_diffusion-lt-eps" name="eq_diffusion-lt-eps"></a>
 
@@ -4052,8 +4101,9 @@ As the steps shrink, the weighted sum becomes an integral over the log-SNR,
 
 $$
 L(\mathbf{x}_0) \to \frac12 \int_{\lambda_{\min}}^{\lambda_{\max}} \mathbb{E}_{\boldsymbol\epsilon}\big\|\boldsymbol\epsilon - \hat{\boldsymbol\epsilon}_{\boldsymbol\theta}(\mathbf{x}_\lambda, \lambda)\big\|^2\, d\lambda + L_T + L_0,
-\tag{17.6.11}
 $$
+
+<p align="right">(17.6.11)</p>
 
 <a id="eq_diffusion-elbo-continuous" name="eq_diffusion-elbo-continuous"></a>
 
@@ -4257,8 +4307,9 @@ $$
 \mathcal{L}_w &= \frac12 \int_{\lambda_{\min}}^{\lambda_{\max}} w(\lambda)\, \mathbb{E}\big\|\hat{\boldsymbol\epsilon}_{\boldsymbol\theta}(\mathbf{x}_\lambda, \lambda) - \boldsymbol\epsilon\big\|^2\, d\lambda, \\
 w(\lambda) &= 2\, c(t)\, p(t) \left|\frac{dt}{d\lambda}\right|,
 \end{aligned}
-\tag{17.6.12}
 $$
+
+<p align="right">(17.6.12)</p>
 
 <a id="eq_diffusion-weighted-loss" name="eq_diffusion-weighted-loss"></a>
 
@@ -4360,8 +4411,9 @@ c_{\mathrm{in}} &= \frac{1}{\sqrt{\bar\sigma^2 + \sigma_{\mathrm{data}}^2}}, \qu
 c_{\mathrm{skip}} = \frac{\sigma_{\mathrm{data}}^2}{\bar\sigma^2 + \sigma_{\mathrm{data}}^2}, \\
 c_{\mathrm{out}} &= \frac{\bar\sigma\, \sigma_{\mathrm{data}}}{\sqrt{\bar\sigma^2 + \sigma_{\mathrm{data}}^2}},
 \end{aligned}
-\tag{17.6.13}
 $$
+
+<p align="right">(17.6.13)</p>
 
 <a id="eq_diffusion-edm-precond" name="eq_diffusion-edm-precond"></a>
 
@@ -5715,7 +5767,9 @@ $\Phi_{1 \to 0}$.
 Integrating the ODE along the trajectory $\mathbf{x}_\tau$ through
 $\mathbf{x}_t$ writes the flow map as a displacement,
 
-$$\Phi_{t \to s}(\mathbf{x}_t) = \mathbf{x}_t - \int_s^t \mathbf{u}_\tau(\mathbf{x}_\tau)\, d\tau = \mathbf{x}_t - (t - s)\, \bar{\mathbf{u}}(\mathbf{x}_t, s, t), \tag{17.8.1}$$
+$$\Phi_{t \to s}(\mathbf{x}_t) = \mathbf{x}_t - \int_s^t \mathbf{u}_\tau(\mathbf{x}_\tau)\, d\tau = \mathbf{x}_t - (t - s)\, \bar{\mathbf{u}}(\mathbf{x}_t, s, t),$$
+
+<p align="right">(17.8.1)</p>
 
 <a id="eq_diffusion-flow-map" name="eq_diffusion-flow-map"></a>
 
@@ -5769,7 +5823,9 @@ map itself (Exercise [The Lagrangian loss](#ex_few-step-lagrangian)).
 The *Eulerian* identity fixes the end and slides the start along the
 trajectory: every point of one trajectory maps to the same place,
 
-$$\frac{d}{dt} \Phi_{t \to s}(\mathbf{x}_t) = \partial_t \Phi_{t \to s}(\mathbf{x}_t) + \nabla_{\mathbf{x}} \Phi_{t \to s}(\mathbf{x}_t)\, \mathbf{u}_t(\mathbf{x}_t) = \mathbf{0}. \tag{17.8.2}$$
+$$\frac{d}{dt} \Phi_{t \to s}(\mathbf{x}_t) = \partial_t \Phi_{t \to s}(\mathbf{x}_t) + \nabla_{\mathbf{x}} \Phi_{t \to s}(\mathbf{x}_t)\, \mathbf{u}_t(\mathbf{x}_t) = \mathbf{0}.$$
+
+<p align="right">(17.8.2)</p>
 
 <a id="eq_diffusion-eulerian" name="eq_diffusion-eulerian"></a>
 
@@ -5837,7 +5893,9 @@ $$\frac{d}{dt} \Big[(t - s)\, \bar{\mathbf{u}}(\mathbf{x}_t, s, t)\Big] = \frac{
 The product rule on the left gives the *MeanFlow identity* of
 Geng et al. (2025),
 
-$$\bar{\mathbf{u}}(\mathbf{x}_t, s, t) = \mathbf{u}_t(\mathbf{x}_t) - (t - s)\, \frac{d}{dt} \bar{\mathbf{u}}(\mathbf{x}_t, s, t). \tag{17.8.3}$$
+$$\bar{\mathbf{u}}(\mathbf{x}_t, s, t) = \mathbf{u}_t(\mathbf{x}_t) - (t - s)\, \frac{d}{dt} \bar{\mathbf{u}}(\mathbf{x}_t, s, t).$$
+
+<p align="right">(17.8.3)</p>
 
 <a id="eq_diffusion-meanflow" name="eq_diffusion-meanflow"></a>
 
@@ -5871,8 +5929,9 @@ $$
 \begin{aligned}
 \Big\| \bar{\mathbf{u}}_{\boldsymbol\theta}(\mathbf{x}_t, s, t) - \mathrm{sg}\Big[\mathbf{u}_{\textrm{ref}} - (t - s)\, \frac{d}{dt} \bar{\mathbf{u}}_{\boldsymbol\theta}(\mathbf{x}_t, s, t)\Big] \Big\|^2,
 \end{aligned}
-\tag{17.8.4}
 $$
+
+<p align="right">(17.8.4)</p>
 
 <a id="eq_diffusion-flow-map-loss" name="eq_diffusion-flow-map-loss"></a>
 
@@ -6336,8 +6395,9 @@ $$
 &\nabla_{\boldsymbol\theta} D_{\textrm{KL}}(q_{\boldsymbol\theta, t} \,\|\, p_t) \\
 &\qquad = \mathbb{E}\Big[\big(\nabla \log q_{\boldsymbol\theta, t}(\mathbf{x}_t) - \nabla \log p_t(\mathbf{x}_t)\big)^\top \frac{\partial \mathbf{x}_t}{\partial \boldsymbol\theta}\Big].
 \end{aligned}
-\tag{17.8.5}
 $$
+
+<p align="right">(17.8.5)</p>
 
 <a id="eq_diffusion-dmd-gradient" name="eq_diffusion-dmd-gradient"></a>
 
@@ -6542,8 +6602,9 @@ by $\mathbf{Q}_t$ from the right. Hence
 
 $$
 q(\mathbf{x}_t \mid \mathbf{x}_{t-1}) = \mathrm{Cat}(\mathbf{x}_t;\ \mathbf{x}_{t-1} \mathbf{Q}_t),
-\tag{17.9.1}
 $$
+
+<p align="right">(17.9.1)</p>
 
 <a id="eq_diffusion-discrete-forward" name="eq_diffusion-discrete-forward"></a>
 
@@ -6557,8 +6618,9 @@ marginal after $t$ steps is
 $$
 q(\mathbf{x}_t \mid \mathbf{x}_0) = \mathrm{Cat}(\mathbf{x}_t;\ \mathbf{x}_0 \bar{\mathbf{Q}}_t),
 \qquad \bar{\mathbf{Q}}_t = \mathbf{Q}_1 \mathbf{Q}_2 \cdots \mathbf{Q}_t.
-\tag{17.9.2}
 $$
+
+<p align="right">(17.9.2)</p>
 
 <a id="eq_diffusion-discrete-marginal" name="eq_diffusion-discrete-marginal"></a>
 
@@ -6571,8 +6633,9 @@ q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \mathbf{x}_0)
 &= \frac{q(\mathbf{x}_t \mid \mathbf{x}_{t-1})\, q(\mathbf{x}_{t-1} \mid \mathbf{x}_0)}{q(\mathbf{x}_t \mid \mathbf{x}_0)} \\
 &= \mathrm{Cat}\!\left(\mathbf{x}_{t-1};\ \frac{\mathbf{x}_t \mathbf{Q}_t^\top \odot \mathbf{x}_0 \bar{\mathbf{Q}}_{t-1}}{\mathbf{x}_0 \bar{\mathbf{Q}}_t \mathbf{x}_t^\top}\right),
 \end{aligned}
-\tag{17.9.3}
 $$
+
+<p align="right">(17.9.3)</p>
 
 <a id="eq_diffusion-discrete-posterior" name="eq_diffusion-discrete-posterior"></a>
 
@@ -6603,8 +6666,9 @@ probability $\beta_t$ at step $t$; a masked token stays masked:
 
 $$
 \mathbf{Q}_t = (1 - \beta_t)\, \mathbf{I} + \beta_t\, \mathbf{1} \mathbf{e}_{\textrm{M}}^\top,
-\tag{17.9.4}
 $$
+
+<p align="right">(17.9.4)</p>
 
 <a id="eq_diffusion-absorbing-kernel" name="eq_diffusion-absorbing-kernel"></a>
 
@@ -6626,8 +6690,9 @@ the probability that a token survives $t$ steps without being masked. Then
 
 $$
 \bar{\mathbf{Q}}_t = \bar{\alpha}_t\, \mathbf{I} + (1 - \bar{\alpha}_t)\, \mathbf{1}\mathbf{e}_{\textrm{M}}^\top.
-\tag{17.9.5}
 $$
+
+<p align="right">(17.9.5)</p>
 
 <a id="eq_diffusion-discrete-qbar" name="eq_diffusion-discrete-qbar"></a>
 
@@ -6693,8 +6758,9 @@ averages the true posterior over this prediction,
 $$
 p_{\boldsymbol{\theta}}(\mathbf{x}_{t-1} \mid \mathbf{x}_t)
 = \sum_{\hat{\mathbf{x}}_0} q(\mathbf{x}_{t-1} \mid \mathbf{x}_t, \hat{\mathbf{x}}_0)\, p_{\boldsymbol{\theta}}(\hat{\mathbf{x}}_0 \mid \mathbf{x}_t),
-\tag{17.9.6}
 $$
+
+<p align="right">(17.9.6)</p>
 
 <a id="eq_diffusion-x0-parameterization" name="eq_diffusion-x0-parameterization"></a>
 
@@ -6719,8 +6785,9 @@ $$
 q(\mathbf{x}_{t-1} = \mathbf{x}_0 \mid \mathbf{x}_t = [\textrm{M}], \mathbf{x}_0) &= \frac{\bar{\alpha}_{t-1} - \bar{\alpha}_t}{1 - \bar{\alpha}_t}, \\
 q(\mathbf{x}_{t-1} = [\textrm{M}] \mid \mathbf{x}_t = [\textrm{M}], \mathbf{x}_0) &= \frac{1 - \bar{\alpha}_{t-1}}{1 - \bar{\alpha}_t},
 \end{aligned}
-\tag{17.9.7}
 $$
+
+<p align="right">(17.9.7)</p>
 
 <a id="eq_diffusion-masked-posterior" name="eq_diffusion-masked-posterior"></a>
 
@@ -6768,8 +6835,9 @@ L_{\textrm{VLB}}
 &= \sum_{t=1}^{T} \frac{\bar{\alpha}_{t-1} - \bar{\alpha}_t}{1 - \bar{\alpha}_t}\;
 \mathbb{E}_{q(\mathbf{x}_t \mid \mathbf{x}_0)}\Big[ \sum_{i \,:\, \mathbf{x}_t^i = [\textrm{M}]} -\log p_{\boldsymbol{\theta}}(\mathbf{x}_0^i \mid \mathbf{x}_t) \Big].
 \end{aligned}
-\tag{17.9.8}
 $$
+
+<p align="right">(17.9.8)</p>
 
 <a id="eq_diffusion-masked-loss" name="eq_diffusion-masked-loss"></a>
 

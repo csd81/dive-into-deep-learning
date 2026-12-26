@@ -635,7 +635,9 @@ $o$ from $K$ noise words $o_1, \ldots, o_K$ drawn from a distribution $P$,
 and we use $K = 5$. For one observed pair the
 loss is
 
-$$\ell(w, o) = -\log \sigma\big(\mathbf{u}_o^\top \mathbf{v}_w\big) - \sum_{k=1}^{K} \log \sigma\big(-\mathbf{u}_{o_k}^\top \mathbf{v}_w\big), \tag{19.1.1}$$
+$$\ell(w, o) = -\log \sigma\big(\mathbf{u}_o^\top \mathbf{v}_w\big) - \sum_{k=1}^{K} \log \sigma\big(-\mathbf{u}_{o_k}^\top \mathbf{v}_w\big),$$
+
+<p align="right">(19.1.1)</p>
 
 <a id="eq_lm_sgns_loss" name="eq_lm_sgns_loss"></a>
 
@@ -891,7 +893,9 @@ case the ratio is $X_{wo} / (K n_w P(o))$, and since
 $X_{wo}/n_w = p(w, o)/p(w)$, its logarithm splits into three terms. The
 optimum is
 
-$$s^*(w, o) = \log \frac{X_{wo}}{K\, n_w\, P(o)} = \textrm{pmi}(w, o) - \log K + \log \frac{p(o)}{P(o)}. \tag{19.1.2}$$
+$$s^*(w, o) = \log \frac{X_{wo}}{K\, n_w\, P(o)} = \textrm{pmi}(w, o) - \log K + \log \frac{p(o)}{P(o)}.$$
+
+<p align="right">(19.1.2)</p>
 
 <a id="eq_lm_sgns_optimum" name="eq_lm_sgns_optimum"></a>
 
@@ -1089,7 +1093,9 @@ algebra, with no learning rate to choose and no noise to draw.
 GloVe (Pennington et al., 2014) fits the logarithm of the
 counts directly, by weighted least squares. In our notation it minimizes
 
-$$\sum_{w, o:\, X_{wo} > 0} h(X_{wo}) \big(\mathbf{u}_o^\top \mathbf{v}_w + b_w + c_o - \log X_{wo}\big)^2, \qquad h(x) = \min\big((x / x_{\max})^{0.75},\, 1\big), \tag{19.1.3}$$
+$$\sum_{w, o:\, X_{wo} > 0} h(X_{wo}) \big(\mathbf{u}_o^\top \mathbf{v}_w + b_w + c_o - \log X_{wo}\big)^2, \qquad h(x) = \min\big((x / x_{\max})^{0.75},\, 1\big),$$
+
+<p align="right">(19.1.3)</p>
 
 <a id="eq_lm_glove" name="eq_lm_glove"></a>
 
@@ -2488,8 +2494,9 @@ scored, as a share of what global layers alone would score, are
 
 $$
 s(T) = \frac{n_g T^2 + n_l T w}{(n_g + n_l) T^2} = \frac{n_g T + n_l w}{(n_g + n_l) T}.
-\tag{19.2.1}
 $$
+
+<p align="right">(19.2.1)</p>
 
 <a id="eq_lm_bert_attention_share" name="eq_lm_bert_attention_share"></a>
 
@@ -3705,8 +3712,9 @@ therefore spends about
 
 $$
 C = 2\, (N - N_\textrm{emb})\, T
-\tag{19.2.2}
 $$
+
+<p align="right">(19.2.2)</p>
 
 <a id="eq_lm_bert_flops" name="eq_lm_bert_flops"></a>
 
@@ -4558,8 +4566,9 @@ for $\bar c$, with $\bar{\mathbf{z}}$ the mean vector,
 
 $$
 \bar c = \frac{n \|\bar{\mathbf{z}}\|^2 - 1}{n - 1} \approx \|\bar{\mathbf{z}}\|^2.
-\tag{19.3.1}
 $$
+
+<p align="right">(19.3.1)</p>
 
 <a id="eq_lm_anisotropy" name="eq_lm_anisotropy"></a>
 
@@ -4672,8 +4681,9 @@ softmax over the $B$ passages is asked to point at the right one:
 
 $$
 \ell = -\frac{1}{B} \sum_{i=1}^{B} \log \frac{\exp(c_{ii}/\tau)}{\sum_{j=1}^{B} \exp(c_{ij}/\tau)}.
-\tag{19.3.2}
 $$
+
+<p align="right">(19.3.2)</p>
 
 <a id="eq_lm_infonce" name="eq_lm_infonce"></a>
 
@@ -4717,8 +4727,9 @@ cosine gives
 
 $$
 \frac{\partial \ell}{\partial c_{ij}} = \frac{p_{ij} - \delta_{ij}}{\tau B}, \qquad p_{ij} = \frac{\exp(c_{ij}/\tau)}{\sum_{k=1}^{B} \exp(c_{ik}/\tau)},
-\tag{19.3.3}
 $$
+
+<p align="right">(19.3.3)</p>
 
 <a id="eq_lm_infonce_grad" name="eq_lm_infonce_grad"></a>
 
@@ -4783,8 +4794,9 @@ cancel, and averaging over questions gives
 
 $$
 \lim_{B \to \infty} \big(\ell - \log B\big) = \frac{1}{2\tau}\, \mathbb{E}\big[\|\mathbf{q} - \mathbf{d}^+\|^2\big] + \mathbb{E}_{\mathbf{q}} \Big[\log \mathbb{E}_{\mathbf{d}}\, e^{-\|\mathbf{q} - \mathbf{d}\|^2/(2\tau)}\Big],
-\tag{19.3.4}
 $$
+
+<p align="right">(19.3.4)</p>
 
 <a id="eq_lm_align_uniform" name="eq_lm_align_uniform"></a>
 
@@ -6638,8 +6650,9 @@ chunk contains many words by chance. BM25 turns each intuition into a factor:
 
 $$
 W_{td} = \mathrm{idf}(t)\, \frac{\mathrm{tf}_{td}}{\mathrm{tf}_{td} + k_1 \left(1 - b + b\, |d| / \overline{|d|}\right)}, \qquad \mathrm{idf}(t) = \log\left(1 + \frac{N - \mathrm{df}_t + 0.5}{\mathrm{df}_t + 0.5}\right).
-\tag{19.4.1}
 $$
+
+<p align="right">(19.4.1)</p>
 
 <a id="eq_lm_bm25" name="eq_lm_bm25"></a>
 
@@ -6991,8 +7004,9 @@ a chunk $d$ the score
 
 $$
 s(d) = \sum_{r} \frac{1}{k + \mathrm{rank}_r(d)},
-\tag{19.4.2}
 $$
+
+<p align="right">(19.4.2)</p>
 
 <a id="eq_lm_rrf" name="eq_lm_rrf"></a>
 
@@ -7481,8 +7495,9 @@ exact,
 
 $$
 \|\mathbf{y} - \hat{\mathbf{x}}\|^2 = \sum_{j=1}^{M} \big\|\mathbf{y}^{(j)} - \mathbf{c}_{j,i_j}\big\|^2 = \sum_{j=1}^{M} T_j[i_j].
-\tag{19.4.3}
 $$
+
+<p align="right">(19.4.3)</p>
 
 <a id="eq_lm_adc" name="eq_lm_adc"></a>
 
@@ -10147,7 +10162,9 @@ when its context holds a relevant chunk. Let $h$ be the share of hits among
 the answerable questions, and $a_1$ and $a_0$ the accuracy on hits and on
 misses. Then the accuracy on the answerable questions is
 
-$$\textrm{accuracy} = h\, a_1 + (1 - h)\, a_0. \tag{19.5.1}$$
+$$\textrm{accuracy} = h\, a_1 + (1 - h)\, a_0.$$
+
+<p align="right">(19.5.1)</p>
 
 <a id="eq_lm_rag_hit" name="eq_lm_rag_hit"></a>
 
@@ -11131,13 +11148,17 @@ probability $p(z \mid x) = \mathrm{softmax}(\mathbf{s})_z$, and the
 generator reads one document at a time. *RAG-Sequence* draws one document
 for the whole answer:
 
-$$p_S(y \mid x) = \sum_z p(z \mid x) \prod_{t=1}^{n} p(y_t \mid x, z, y_{<t}). \tag{19.6.1}$$
+$$p_S(y \mid x) = \sum_z p(z \mid x) \prod_{t=1}^{n} p(y_t \mid x, z, y_{<t}).$$
+
+<p align="right">(19.6.1)</p>
 
 <a id="eq_lm_rag_seq" name="eq_lm_rag_seq"></a>
 
 *RAG-Token* may draw a new document for every token:
 
-$$p_T(y \mid x) = \prod_{t=1}^{n} \sum_z p(z \mid x)\, p(y_t \mid x, z, y_{<t}). \tag{19.6.2}$$
+$$p_T(y \mid x) = \prod_{t=1}^{n} \sum_z p(z \mid x)\, p(y_t \mid x, z, y_{<t}).$$
+
+<p align="right">(19.6.2)</p>
 
 <a id="eq_lm_rag_token" name="eq_lm_rag_token"></a>
 
@@ -11168,7 +11189,9 @@ $p(z \mid x)$ over $\mathcal{K}$; Exercise [The truncation error and recall](#ex
 that the bound below survives.) The dropped terms are nonnegative and each
 $L_z$ is at most $\max_z L_z$, so
 
-$$0 \le p_S - p_S^{(k)} = \sum_{z \notin \mathcal{K}} p(z \mid x)\, L_z \le (1 - m_k) \max_z L_z. \tag{19.6.3}$$
+$$0 \le p_S - p_S^{(k)} = \sum_{z \notin \mathcal{K}} p(z \mid x)\, L_z \le (1 - m_k) \max_z L_z.$$
+
+<p align="right">(19.6.3)</p>
 
 <a id="eq_lm_rag_topk" name="eq_lm_rag_topk"></a>
 
@@ -11183,7 +11206,9 @@ of [Eq. 19.6.1](#eq_lm_rag_seq) with respect to a score.
 **Proposition.** Let $p(z \mid x, y) = p(z \mid x) L_z / p_S(y \mid x)$ be
 the posterior over documents once the answer is known. Then
 
-$$\frac{\partial \log p_S(y \mid x)}{\partial s_z} = p(z \mid x, y) - p(z \mid x). \tag{19.6.4}$$
+$$\frac{\partial \log p_S(y \mid x)}{\partial s_z} = p(z \mid x, y) - p(z \mid x).$$
+
+<p align="right">(19.6.4)</p>
 
 <a id="eq_lm_rag_grad" name="eq_lm_rag_grad"></a>
 

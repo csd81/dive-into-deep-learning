@@ -1318,8 +1318,9 @@ at serving scale in [Section 39.7](#sec_model_serving)). Hence
 $$
 \textrm{decode tokens/s} \lesssim
 \frac{\textrm{memory bandwidth}}{\textrm{bytes of active weights and KV cache}}.
-\tag{39.4.1}
 $$
+
+<p align="right">(39.4.1)</p>
 
 <a id="eq_hardware-buyers-decode" name="eq_hardware-buyers-decode"></a>
 
@@ -2129,8 +2130,9 @@ One identity holds on every rung. The batch size that the optimizer sees is
 
 $$
 B_{\textrm{global}} = B_{\textrm{device}} \cdot N_{\textrm{ranks}} \cdot N_{\textrm{accumulation}},
-\tag{39.6.1}
 $$
+
+<p align="right">(39.6.1)</p>
 
 <a id="eq_global_batch" name="eq_global_batch"></a>
 

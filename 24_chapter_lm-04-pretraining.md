@@ -728,8 +728,9 @@ by its tokens, the share of tokens in cut documents is
 
 $$
 f_{\textrm{cut}}(T) = \frac{\mathbb{E}\left[m \min\left(1, \frac{m - 1}{T}\right)\right]}{\mathbb{E}[m]},
-\tag{21.1.1}
 $$
+
+<p align="right">(21.1.1)</p>
 
 <a id="eq_lm_pdp_cut" name="eq_lm_pdp_cut"></a>
 
@@ -823,8 +824,9 @@ The mean of a product is the product of the means plus the covariance, so
 
 $$
 \tilde\ell - \ell = -\textrm{Cov}_k\left(\frac{n_k}{\bar n}, \bar\ell_k\right).
-\tag{21.1.2}
 $$
+
+<p align="right">(21.1.2)</p>
 
 <a id="eq_lm_pdp_cov" name="eq_lm_pdp_cov"></a>
 
@@ -1785,8 +1787,9 @@ adds another $d$:
 
 $$
 N = L\left(2dHd_h + 2dH_{kv}d_h + 3df + 2d\right) + Vd + d.
-\tag{21.2.1}
 $$
+
+<p align="right">(21.2.1)</p>
 
 <a id="eq_lm_ref_params" name="eq_lm_ref_params"></a>
 
@@ -1837,8 +1840,9 @@ per token are
 
 $$
 F = 6N_{\textrm{mm}} + 12LHd_hT.
-\tag{21.2.2}
 $$
+
+<p align="right">(21.2.2)</p>
 
 <a id="eq_lm_ref_flops" name="eq_lm_ref_flops"></a>
 
@@ -2911,8 +2915,9 @@ Cauchy–Schwarz inequality then gives
 
 $$
 |s_{ij}| \le \frac{g^2 d\, \|\mathbf{W}_Q\|_2\, \|\mathbf{W}_K\|_2}{\sqrt{d_h}}.
-\tag{21.2.3}
 $$
+
+<p align="right">(21.2.3)</p>
 
 <a id="eq_lm_ref_logit_bound" name="eq_lm_ref_logit_bound"></a>
 
@@ -2999,8 +3004,9 @@ $$
 \mathbf{W}_Q^\top\mathbf{W}_Q - \mathbf{W}_K^\top\mathbf{W}_K = \textrm{const},
 \qquad
 \dot{\mathbf{M}} = -\mathbf{G}\,\mathbf{W}_K\mathbf{W}_K^\top - \mathbf{W}_Q\mathbf{W}_Q^\top\,\mathbf{G}.
-\tag{21.2.4}
 $$
+
+<p align="right">(21.2.4)</p>
 
 <a id="eq_lm_ref_conservation" name="eq_lm_ref_conservation"></a>
 
@@ -4377,7 +4383,9 @@ over that range, which is reasonable as long as the data is spread over
 many grid values, its mean square is that of a uniform distribution of
 width $s\Delta(z)$:
 
-$$\mathbb{E}\bigl[(\hat{x} - x)^2\bigr] \approx \frac{s^2\,\Delta(z)^2}{12}. \tag{21.3.1}$$
+$$\mathbb{E}\bigl[(\hat{x} - x)^2\bigr] \approx \frac{s^2\,\Delta(z)^2}{12}.$$
+
+<p align="right">(21.3.1)</p>
 
 <a id="eq_lm_lowp_uniform" name="eq_lm_lowp_uniform"></a>
 
@@ -4478,8 +4486,9 @@ $\sigma^2$ this is
 
 $$
 \textrm{NMSE} \approx \frac{\rho^2\,\Delta_{\min}^2}{12\,Q^2} = \frac{\rho^2}{1728}.
-\tag{21.3.2}
 $$
+
+<p align="right">(21.3.2)</p>
 
 <a id="eq_lm_lowp_outlier" name="eq_lm_lowp_outlier"></a>
 
@@ -5077,7 +5086,9 @@ slower, and we write $\kappa \geq 1$ for the factor by which they are.
 fp8 wins when it saves more than it spends. Dividing both times by $6Mn$
 leaves a condition on the width alone:
 
-$$n > n^* = \kappa\,\eta\,\frac{P}{\beta_{\textrm{mem}}}\,\frac{r}{r-1}. \tag{21.3.3}$$
+$$n > n^* = \kappa\,\eta\,\frac{P}{\beta_{\textrm{mem}}}\,\frac{r}{r-1}.$$
+
+<p align="right">(21.3.3)</p>
 
 <a id="eq_lm_lowp_crossover" name="eq_lm_lowp_crossover"></a>
 
@@ -5154,7 +5165,9 @@ which holds unchanged for bits that are removed. If the GEMMs that are cast
 take a share $\phi$ of the bf16 step, and they become $r$ times faster while
 nothing else changes, the step is faster by the factor
 
-$$\frac{1}{(1 - \phi) + \phi/r}. \tag{21.3.4}$$
+$$\frac{1}{(1 - \phi) + \phi/r}.$$
+
+<p align="right">(21.3.4)</p>
 
 <a id="eq_lm_lowp_amdahl" name="eq_lm_lowp_amdahl"></a>
 
@@ -5797,8 +5810,9 @@ neither curvature appears, nor the distance:
 
 $$
 \gamma = 2\sqrt{\phi} - \phi.
-\tag{21.4.1}
 $$
+
+<p align="right">(21.4.1)</p>
 
 <a id="eq_lm_cpt_frontier" name="eq_lm_cpt_frontier"></a>
 
@@ -7483,8 +7497,9 @@ In a formula, YaRN replaces the frequencies by
 
 $$
 \omega_m' = \omega_m \Bigl(1 - \gamma_m + \frac{\gamma_m}{s}\Bigr).
-\tag{21.5.1}
 $$
+
+<p align="right">(21.5.1)</p>
 
 <a id="eq_lm_lc_yarn" name="eq_lm_lc_yarn"></a>
 
@@ -8711,8 +8726,9 @@ parameters that was trained on $D$ tokens as
 
 $$
 \mathcal{L}(N, D) = L_\infty + \frac{A}{N^\alpha} + \frac{B}{D^\beta}.
-\tag{21.6.1}
 $$
+
+<p align="right">(21.6.1)</p>
 
 <a id="eq_lm_bud_law" name="eq_lm_bud_law"></a>
 
@@ -8807,8 +8823,9 @@ lifetime cost of the model in FLOPs is therefore
 
 $$
 C_{\textrm{life}}(N, D) = N\,(6D + 2D_{\textrm{inf}}).
-\tag{21.6.2}
 $$
+
+<p align="right">(21.6.2)</p>
 
 <a id="eq_lm_bud_cost" name="eq_lm_bud_cost"></a>
 
@@ -8843,8 +8860,9 @@ $\alpha\Delta_N = \beta\Delta_D / s$, or
 
 $$
 \alpha\,\Delta_N = \beta\,\Delta_D \left(1 + \frac{D_{\textrm{inf}}}{3D}\right).
-\tag{21.6.3}
 $$
+
+<p align="right">(21.6.3)</p>
 
 <a id="eq_lm_bud_foc" name="eq_lm_bud_foc"></a>
 
@@ -9140,8 +9158,9 @@ and since it produces $b$ tokens, the rate of decoding is at most
 
 $$
 r_{\textrm{dec}} = \frac{b}{\max(t_{\textrm{mem}},\, t_{\textrm{cmp}})}
-\tag{21.6.4}
 $$
+
+<p align="right">(21.6.4)</p>
 
 <a id="eq_lm_bud_roofline" name="eq_lm_bud_roofline"></a>
 
@@ -9291,8 +9310,9 @@ profiler trace. A step at batch 1 should then take about
 
 $$
 t_{\textrm{step}} \approx \frac{Nw + Tk}{\beta_{\textrm{mem}}} + n_k\,c,
-\tag{21.6.5}
 $$
+
+<p align="right">(21.6.5)</p>
 
 <a id="eq_lm_bud_step" name="eq_lm_bud_step"></a>
 
@@ -9518,8 +9538,9 @@ repetitions, the model learns about as much as from
 
 $$
 D' = U + U R^* \left(1 - e^{-R/R^*}\right)
-\tag{21.6.6}
 $$
+
+<p align="right">(21.6.6)</p>
 
 <a id="eq_lm_bud_effective" name="eq_lm_bud_effective"></a>
 

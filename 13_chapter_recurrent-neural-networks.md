@@ -270,7 +270,9 @@ completely specify a probability model over the entire sequence. By the
 *chain rule of probability*, any joint distribution factors into a product of
 conditionals, one per time step, each conditioned on all preceding entries:
 
-$$P(x_1, \ldots, x_T) = \prod_{t=1}^T P(x_t \mid x_{<t}). \tag{8.1.1}$$
+$$P(x_1, \ldots, x_T) = \prod_{t=1}^T P(x_t \mid x_{<t}).$$
+
+<p align="right">(8.1.1)</p>
 
 <a id="eq_chain_rule" name="eq_chain_rule"></a>
 
@@ -1681,7 +1683,9 @@ rule of probability ([Section 8.1](#sec_sequence)) converts this intractable joi
 distribution without approximation into a product of next-token conditionals,
 each conditioned on the preceding prefix $x_{<t} = x_1, \ldots, x_{t-1}$:
 
-$$P(x_1, \ldots, x_T) = \prod_{t=1}^T P(x_t \mid x_{<t}). \tag{8.3.1}$$
+$$P(x_1, \ldots, x_T) = \prod_{t=1}^T P(x_t \mid x_{<t}).$$
+
+<p align="right">(8.3.1)</p>
 
 <a id="eq_lm_factorization" name="eq_lm_factorization"></a>
 
@@ -1741,7 +1745,9 @@ likelihood estimation, each conditional probability is simply a ratio of
 corpus counts. Writing $N(\cdot)$ for the number of times a token tuple
 appears in the training corpus, we obtain
 
-$$\hat{P}(x_t \mid x_{t-n+1}, \ldots, x_{t-1}) = \frac{N(x_{t-n+1}, \ldots, x_{t})}{N(x_{t-n+1}, \ldots, x_{t-1})}, \tag{8.3.2}$$
+$$\hat{P}(x_t \mid x_{t-n+1}, \ldots, x_{t-1}) = \frac{N(x_{t-n+1}, \ldots, x_{t})}{N(x_{t-n+1}, \ldots, x_{t-1})},$$
+
+<p align="right">(8.3.2)</p>
 
 <a id="eq_ngram_mle" name="eq_ngram_mle"></a>
 
@@ -1933,7 +1939,9 @@ rank closely follows a straight line beyond the top few ranks, which is the
 signature of a power law. Specifically, the frequency $n_i$ of the
 $i^\textrm{th}$ most common word obeys *Zipf's law*:
 
-$$n_i \propto \frac{1}{i^s}, \quad \textrm{equivalently} \quad \log n_i = -s \log i + c, \tag{8.3.3}$$
+$$n_i \propto \frac{1}{i^s}, \quad \textrm{equivalently} \quad \log n_i = -s \log i + c,$$
+
+<p align="right">(8.3.3)</p>
 
 <a id="eq_zipf_law" name="eq_zipf_law"></a>
 
@@ -2017,7 +2025,9 @@ logarithm of the probability assigned to it. Since a language model is a
 next-token classifier at every position, we evaluate it by its average
 surprisal across all $T$ tokens of the sequence:
 
-$$\frac{1}{T} \sum_{t=1}^T -\log P(x_t \mid x_{<t}), \tag{8.3.4}$$
+$$\frac{1}{T} \sum_{t=1}^T -\log P(x_t \mid x_{<t}),$$
+
+<p align="right">(8.3.4)</p>
 
 <a id="eq_avg_ce_for_lm" name="eq_avg_ce_for_lm"></a>
 
@@ -2057,7 +2067,9 @@ smoothing), which adds a positive constant $\alpha > 0$ to every count and
 $\alpha |\mathcal{V}|$ to the denominator so that the resulting distribution
 remains normalized:
 
-$$\hat{P}(x_t \mid x_{t-n+1}, \ldots, x_{t-1}) = \frac{N(x_{t-n+1}, \ldots, x_{t}) + \alpha}{N(x_{t-n+1}, \ldots, x_{t-1}) + \alpha |\mathcal{V}|}. \tag{8.3.5}$$
+$$\hat{P}(x_t \mid x_{t-n+1}, \ldots, x_{t-1}) = \frac{N(x_{t-n+1}, \ldots, x_{t}) + \alpha}{N(x_{t-n+1}, \ldots, x_{t-1}) + \alpha |\mathcal{V}|}.$$
+
+<p align="right">(8.3.5)</p>
 
 <a id="eq_laplace_smoothing" name="eq_laplace_smoothing"></a>
 
@@ -2139,7 +2151,9 @@ uniformly, we allocate it to the next-lower-order estimate $P_\textrm{KN}(w \mid
 which is defined recursively in the exact same way down to the uniform floor
 $1/|\mathcal{V}|$:
 
-$$P_\textrm{KN}(w \mid u) = \frac{\max(N(u, w) - D, 0)}{N(u)} + \frac{D\,S(u)}{N(u)}\, P_\textrm{KN}(w \mid u'). \tag{8.3.6}$$
+$$P_\textrm{KN}(w \mid u) = \frac{\max(N(u, w) - D, 0)}{N(u)} + \frac{D\,S(u)}{N(u)}\, P_\textrm{KN}(w \mid u').$$
+
+<p align="right">(8.3.6)</p>
 
 <a id="eq_kneser_ney" name="eq_kneser_ney"></a>
 
@@ -2278,7 +2292,9 @@ tokens, we divide by the number of *bytes* in the evaluated text, a quantity
 determined solely by the text itself. Measuring surprisal in bits (base-2
 logarithms) gives *bits per byte* (bpb):
 
-$$\textrm{bpb} = \frac{1}{B} \sum_{t=1}^T -\log_2 P(x_t \mid x_{<t}), \tag{8.3.7}$$
+$$\textrm{bpb} = \frac{1}{B} \sum_{t=1}^T -\log_2 P(x_t \mid x_{<t}),$$
+
+<p align="right">(8.3.7)</p>
 
 <a id="eq_bpb" name="eq_bpb"></a>
 
@@ -2573,7 +2589,9 @@ In [Section 8.1](#sec_sequence), we introduced a fundamentally different approac
 fixed-size *hidden state* vector $\mathbf{h}_{t-1}$ and predicts the next token
 from that summary,
 
-$$P(x_t \mid x_{<t}) \approx P(x_t \mid \mathbf{h}_{t-1}), \qquad \mathbf{h}_t = g(\mathbf{h}_{t-1}, x_t). \tag{8.4.1}$$
+$$P(x_t \mid x_{<t}) \approx P(x_t \mid \mathbf{h}_{t-1}), \qquad \mathbf{h}_t = g(\mathbf{h}_{t-1}, x_t).$$
+
+<p align="right">(8.4.1)</p>
 
 <a id="eq_ht_xt" name="eq_ht_xt"></a>
 
@@ -2606,7 +2624,9 @@ $b$ examples with $d$ features each, $\mathbf{X} \in \mathbb{R}^{b \times d}$
 (we use $b$ for batch size throughout this chapter because $n$ denotes $n$-gram
 order), an ordinary hidden layer with activation function $\phi$ computes
 
-$$\mathbf{H} = \phi(\mathbf{X} \mathbf{W}_{\textrm{xh}} + \mathbf{b}_\textrm{h}), \tag{8.4.2}$$
+$$\mathbf{H} = \phi(\mathbf{X} \mathbf{W}_{\textrm{xh}} + \mathbf{b}_\textrm{h}),$$
+
+<p align="right">(8.4.2)</p>
 
 <a id="rnn_h_without_state" name="rnn_h_without_state"></a>
 
@@ -2627,8 +2647,9 @@ $$
 \mathbf{H}_t &= \phi(\mathbf{X}_t \mathbf{W}_{\textrm{xh}} + \mathbf{H}_{t-1} \mathbf{W}_{\textrm{hh}} + \mathbf{b}_\textrm{h}), \\
 \mathbf{O}_t &= \mathbf{H}_t \mathbf{W}_{\textrm{hq}} + \mathbf{b}_\textrm{q}.
 \end{aligned}
-\tag{8.4.3}
 $$
+
+<p align="right">(8.4.3)</p>
 
 <a id="rnn_h_with_state" name="rnn_h_with_state"></a>
 
@@ -2893,7 +2914,9 @@ Rather than shrinking $\eta$ across the board, *gradient clipping* caps the
 global gradient norm (computed jointly over all model parameters) at a
 threshold $\theta$ by projecting $\mathbf{g}$ onto the ball of radius $\theta$:
 
-$$\mathbf{g} \leftarrow \min\left(1, \frac{\theta}{\|\mathbf{g}\|}\right) \mathbf{g}. \tag{8.4.4}$$
+$$\mathbf{g} \leftarrow \min\left(1, \frac{\theta}{\|\mathbf{g}\|}\right) \mathbf{g}.$$
+
+<p align="right">(8.4.4)</p>
 
 <a id="eq_grad_clipping" name="eq_grad_clipping"></a>
 
@@ -3591,8 +3614,9 @@ $$
 \mathbf{H}_t &= \mathbf{X}_t \mathbf{W}_\textrm{xh} + \mathbf{H}_{t-1}\mathbf{W}_\textrm{hh}, \\
 \mathbf{O}_t &= \mathbf{H}_t \mathbf{W}_\textrm{hq},
 \end{aligned}
-\tag{8.5.1}
 $$
+
+<p align="right">(8.5.1)</p>
 
 <a id="eq_bptt_linear_rnn" name="eq_bptt_linear_rnn"></a>
 
@@ -3618,8 +3642,9 @@ $$
 \mathbf{G}_t &= \frac{\partial L}{\partial \mathbf{O}_t}\mathbf{W}_\textrm{hq}^\top + \mathbf{G}_{t+1}\mathbf{W}_\textrm{hh}^\top, \\
 \mathbf{G}_{T+1} &= \mathbf{0},
 \end{aligned}
-\tag{8.5.2}
 $$
+
+<p align="right">(8.5.2)</p>
 
 <a id="eq_bptt_partial_L_ht_recur" name="eq_bptt_partial_L_ht_recur"></a>
 
@@ -3630,8 +3655,9 @@ from $\mathbf{G}_T$ down to $\mathbf{G}_t$ yields
 $$
 \mathbf{G}_t = \sum_{j=t}^{T} \frac{\partial L}{\partial \mathbf{O}_j}\,
 \mathbf{W}_\textrm{hq}^\top\big(\mathbf{W}_\textrm{hh}^\top\big)^{j-t}.
-\tag{8.5.3}
 $$
+
+<p align="right">(8.5.3)</p>
 
 <a id="eq_bptt_partial_L_ht" name="eq_bptt_partial_L_ht"></a>
 
@@ -3649,8 +3675,9 @@ $$
 \frac{\partial L}{\partial \mathbf{W}_\textrm{hh}} &= \sum_{t=1}^{T} \mathbf{H}_{t-1}^\top \mathbf{G}_t, \\
 \frac{\partial L}{\partial \mathbf{W}_\textrm{xh}} &= \sum_{t=1}^{T} \mathbf{X}_t^\top \mathbf{G}_t.
 \end{aligned}
-\tag{8.5.4}
 $$
+
+<p align="right">(8.5.4)</p>
 
 <a id="eq_bptt_param_grads" name="eq_bptt_param_grads"></a>
 
@@ -4155,7 +4182,9 @@ short hypotheses. The standard remedy is *length normalization*
 (Wu et al., 2016), scoring a candidate that adds $T$ tokens to
 a prefix of length $t_0$ by
 
-$$\frac{1}{T^\beta} \sum_{t=t_0+1}^{t_0+T} \log P(x_t \mid x_{<t}), \tag{8.6.1}$$
+$$\frac{1}{T^\beta} \sum_{t=t_0+1}^{t_0+T} \log P(x_t \mid x_{<t}),$$
+
+<p align="right">(8.6.1)</p>
 
 <a id="eq_beam-search-score" name="eq_beam-search-score"></a>
 
@@ -4249,7 +4278,9 @@ and four widely used controls accomplish this in distinct ways.
 **Temperature scaling** divides every logit $o_x$ by a positive scalar
 $\tau > 0$ prior to the softmax:
 
-$$P_\tau(x \mid x_{<t}) = \frac{\exp(o_x / \tau)}{\sum_{x' \in \mathcal{V}} \exp(o_{x'} / \tau)} \propto P(x \mid x_{<t})^{1/\tau}. \tag{8.6.2}$$
+$$P_\tau(x \mid x_{<t}) = \frac{\exp(o_x / \tau)}{\sum_{x' \in \mathcal{V}} \exp(o_{x'} / \tau)} \propto P(x \mid x_{<t})^{1/\tau}.$$
+
+<p align="right">(8.6.2)</p>
 
 <a id="eq_temperature" name="eq_temperature"></a>
 
