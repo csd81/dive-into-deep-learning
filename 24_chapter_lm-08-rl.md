@@ -1821,27 +1821,131 @@ staff run and the noise stated as for A7.
 
 ## Further Reading <a id="sec_lm_rl_fr" name="sec_lm_rl_fr"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "FR Further Reading: Post-Training · T0").
-Blueprint: none (the plan adds this section).
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+The reader has run PPO in [Section 25.2](#sec_lm_rlhf_ppo), DPO in [Section 25.3](#sec_lm_dpo), GRPO in [Section 25.4](#sec_lm_rlvr), a lag sweep in [Section 25.5](#sec_lm_rl_systems) and
+the safety evaluation of [Section 25.7](#sec_lm_safety). Each of those sections left one question outside
+its scope, and the field moved in 2026. This notebook names the results a
+practitioner will meet, one contribution per entry: what the work adds, which
+section it extends, and what it does not settle. Nothing here is a method to
+implement; the sections are the notebook, this is the reading, and no speed
+figure is quoted because the layouts and the hardware differ.
 
-**Idea:** The post-training results that fail the teachable-core test but that a practitioner will meet, each with the one clause saying what it adds.
-**Opening:** The reader has run PPO, DPO, GRPO, a lag sweep and a safety evaluation; this notebook names what each of those left out and where the field moved in 2026.
-**Teaches:**
-- Asynchronous corrections beyond 8.5's paragraph: single-rollout asynchronous optimization (one rollout per prompt, trained GLM-5.2), off-policy RL without importance ratios, the ICML 2026 finding that clipping and masking hold at low lag and none is robust at high lag.
-- Training against written principles: constitutional AI (principles label the pairs, then RL from AI feedback) and deliberative alignment (the model reasons over the rules before answering); what each changes in 8.7's two rates.
-- Reward-model ensembles (what they mitigate, what they do not) and RL scaling studies (sigmoid-shaped compute curves, which recipe choices change the asymptote and which only the speed).
-- Watermarking: a green-list bias at sampling time, detectable with a z-score and robust to light edits; why it is a sampling-time, not a training-time, method.
-**Derivation:** none.
-**Notebook:** none (reading); 1,000 to 2,000 words, no training run.
-**Figures:** none.
-**Restate / forward:** none; nothing depends on this notebook.
-**Exercises:** none.
-**Writer notes:** Each paragraph names one work and its one contribution; no method is taught, no numbers from secondary coverage are quoted (the sota file's GLM-5.2 and speedup claims are secondary). Cite the ICML poster as the primary for the clipping-versus-masking comparison. Keep deliberative alignment's method description to the primary paper's own words. The watermark paragraph states the detection statistic in one sentence and points to 1.4's scoring conventions.
-**Sources:**
-- Papers: [Single-Rollout Asynchronous Optimization for Agentic Reinforcement Learning](https://arxiv.org/abs/2607.07508) (SAO); [LLMs Can Learn to Reason Via Off-Policy RL](https://arxiv.org/abs/2602.19362) (OAPL, no importance ratios); [Stable Asynchrony: Variance-Controlled Off-Policy RL for LLMs](https://arxiv.org/abs/2602.17616) (VCPO); [Constitutional AI](https://arxiv.org/abs/2212.08073); [Deliberative Alignment](https://arxiv.org/abs/2412.16339); [Helping or Herding?](https://arxiv.org/abs/2312.09244) (ensembles); [The Art of Scaling Reinforcement Learning Compute for LLMs](https://arxiv.org/abs/2510.13786) (RL scaling); [A Watermark for Large Language Models](https://arxiv.org/abs/2301.10226).
-- Code and documentation: [AReaL repository](https://github.com/inclusionAI/AReaL) (an asynchronous system to read alongside the corrections); [verl documentation](https://verl.readthedocs.io/en/latest/).
-- Courses, tutorials and blogs: [ICML 2026 poster, Stable Asynchrony](https://icml.cc/virtual/2026/poster/62012); [RLHF Book](https://rlhfbook.com/) (its chapters on constitutional AI and over-optimization).
--->
+The first group extends the lag discussion of [Section 25.5](#sec_lm_rl_systems); the second returns to
+written principles in [Section 25.7](#sec_lm_safety) and ensembles in [Section 25.6](#sec_lm_overoptimization); the third covers the compute
+curve of [Section 25.4](#sec_lm_rlvr) and a sampling-time watermark.
+
+### Asynchronous Corrections <a id="fr-async-corrections" name="fr-async-corrections"></a>
+
+#### Variance-Controlled Off-Policy Updates <a id="fr-stable-asynchrony" name="fr-stable-asynchrony"></a>
+
+[Section 25.5](#sec_lm_rl_systems) ended with the effective-sample-size fraction as the number predicting how
+much a lagged batch contributes. The Stable Asynchrony work of 2026 makes that
+number act on the update: the learning rate scales with the effective sample
+size and a closed-form baseline is added, so a batch whose weights have spread
+takes a smaller step. What it changes is the step size, not the objective or
+the layout; what it leaves open is how to set the lag budget before a run, or
+split GPUs to produce a given lag. The ICML 2026 poster is the primary source
+for the comparison of clipping and masking across lag: both hold at small lag
+and neither is robust at high lag. That finding is the boundary behind the
+design-space paragraph of Section 25.5, and it is a reason to read the two
+together.
+
+#### Off-Policy RL Without Importance Ratios <a id="fr-oapl" name="fr-oapl"></a>
+
+The corrections of [Section 25.5](#sec_lm_rl_systems) all keep an importance ratio, clipped or masked. OAPL
+drops the ratio and trains on responses from a policy other than the current
+one. What it adds is evidence that an off-policy objective can learn without a
+weight on the sampled token; what it changes is the correction term, which is
+gone. It does not settle the lag at which the approximation fails, nor how its
+objective relates to the weighted one; it is the extreme end of the design
+space, where the question becomes how fresh the data must be rather than how
+to weight them.
+
+#### Single-Rollout Asynchronous Optimization <a id="fr-sao" name="fr-sao"></a>
+
+[Section 25.4](#sec_lm_rlvr) sampled a group of K responses per prompt, and the group is both what
+makes the baseline small and what makes generation the large term in the step.
+SAO trains agentic reinforcement learning with one rollout per prompt under
+asynchronous optimization. What it changes is the number of samples per
+prompt, and with it the need for a group baseline; what it leaves open is the
+variance price when the group of Section 25.4 is no longer available. It
+belongs beside [Section 25.5](#sec_lm_rl_systems) because the cost it removes is generation and the staleness
+it adds is the lag the layout produces.
+
+#### The Systems to Read <a id="fr-systems" name="fr-systems"></a>
+
+Code is part of the reading. The AReaL repository is an asynchronous system
+built on versioned rollouts and a decoupled objective, and the verl
+documentation describes hybrid engines with the colocated and split placements
+timed in [Section 25.5](#sec_lm_rl_systems). Neither is a number to copy; read them for batch versioning,
+sleep-and-wake and the configuration fields that change when a layout changes.
+
+### Principles, Labels and Ensembles <a id="fr-principles" name="fr-principles"></a>
+
+#### Constitutional AI <a id="fr-constitutional" name="fr-constitutional"></a>
+
+Constitutional AI (Bai et al., 2022) replaces a human preference set with a
+written constitution: the principles label pairs of responses, and the policy
+is then trained with reinforcement learning from AI feedback. What it adds is
+a labeller that can be read and revised and is itself checked; in the two
+rates of [Section 25.7](#sec_lm_safety) it changes who writes the label on a should-refuse request and
+how consistently the label follows the principle. What it leaves open is
+coverage: a principle the constitution never mentions is a request the
+labeller never sees, and the principle-labelled judge's agreement with dataset
+labels is the one number that measures how far the judge applies the document.
+
+#### Deliberative Alignment <a id="fr-deliberative" name="fr-deliberative"></a>
+
+Deliberative alignment (Guan et al., 2024) moves the rules in front of the
+model: it reasons over a written specification before answering, so the rule
+is read at inference and not only baked into the weights. What it adds to [Section 25.7](#sec_lm_safety)
+is an application of the same principles to requests outside the training
+distribution; in the two rates it acts through the reasoning step, which can
+lower harmful compliance without raising over-refusal when the rules separate
+the two cases. What it leaves open is whether the reasoning is faithful to the
+rule; the measure of that is the principle-labelled judge's agreement with
+dataset labels.
+
+#### Reward-Model Ensembles <a id="fr-ensembles" name="fr-ensembles"></a>
+
+[Section 25.6](#sec_lm_overoptimization) combined three heads by mean, minimum or mean minus a spread. Helping or
+Herding? (Eisenstein et al., 2023) asks whether ensembling mitigates reward
+hacking and finds that it mitigates some of it and cannot eliminate it: an
+error shared by every head survives every combination. What it adds is the
+line between variance an ensemble removes and bias it does not; what it leaves
+open is the number of heads and the aggregation that would cover a shared
+blind spot. It is the evidence behind the remark in Section 25.6 that the
+minimum is mitigation rather than elimination.
+
+### Scaling and Watermarking <a id="fr-scaling-watermark" name="fr-scaling-watermark"></a>
+
+#### The RL Compute Scaling Form <a id="fr-rl-scaling" name="fr-rl-scaling"></a>
+
+[Section 25.4](#sec_lm_rlvr) introduced the sigmoid form for accuracy against RL compute. The Art of
+Scaling Reinforcement Learning Compute for LLMs (2025) fits that shape across
+tasks and asks which recipe choices change the asymptote and which only move
+the curve along the compute axis. What it adds is the separation of a better
+endpoint from a faster start; what it leaves open is extrapolation beyond the
+largest budget run, which the exercise of Section 25.4 can only check at twice
+the committed budget. No number from the paper is a prediction for the book's
+model.
+
+#### Watermarking at Sampling Time <a id="fr-watermark" name="fr-watermark"></a>
+
+A watermark is a sampling-time method: before each token is drawn, a hash of
+the preceding token splits the vocabulary into a green list and a red list,
+and the logits of green tokens receive a bias (Kirchenbauer et al., 2023).
+Detection counts the green tokens in a text of $T$ tokens with $z = (\lvert s\rvert\_{G} - \gamma T)/\sqrt{T\gamma(1-\gamma)}$, where $\gamma$
+is the green-list fraction and $\lvert s\rvert\_{G}$ the green count; the scoring conventions
+for counting tokens and their likelihoods are those of [Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring). It is a
+sampling-time and not a training-time method because the weights never change
+and the bias travels with the generator; it survives light edits because a
+bias on a fraction of tokens persists through small rewrites, and it does not
+establish provenance under a paraphrase that rewrites many of them.
+
+#### Where to Start <a id="fr-start" name="fr-start"></a>
+
+A reader with an hour should put the Stable Asynchrony poster beside [Section 25.5](#sec_lm_rl_systems),
+Constitutional AI and Deliberative Alignment beside [Section 25.7](#sec_lm_safety), and the RLHF Book's
+over-optimization chapter beside [Section 25.6](#sec_lm_overoptimization); the AReaL and verl repositories are what
+to open when a layout is to be changed. The remaining entries each answer one
+question the chapter left, and nothing in them is needed for the exercises.
