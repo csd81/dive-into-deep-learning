@@ -997,44 +997,223 @@ adapters with an fp32 master are not recommended.
 
 ## Quantized Fine-Tuning <a id="sec_lm_qlora" name="sec_lm_qlora"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "7.5 Quantized Fine-Tuning · T1").
-Blueprint: docs/llm/blueprints/ch07_finetuning.md section 7.6.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+Qwen3-8B in bf16 is 16.4 GB of weights, more than a 15 GiB slot before a
+single activation, and under [Low-Rank Adaptation](#sec_lm_lora) those weights
+never change: only the adapters train. Quantized fine-tuning stores those
+frozen weights at a few bits each and keeps the adapters in sixteen. The
+opening cell quantizes one projection to 16 levels, prints the error, and shows
+that a block of 64 values with one scale rounds most of a block to zero when a
+single outlier sets the scale. The question is how much of the quantization
+error the adapter must absorb, which the LoftQ cell answers.
 
-**Idea:** Frozen weights can be stored in four bits while the adapters train in sixteen, and the storage format decides the error, the bytes and the speed.
-**Opening:** Qwen3-8B in bf16 is 16.4 GB of weights, more than a 15 GiB slot before a single activation, and under LoRA those weights never change. A cell quantizes one projection to 16 levels, prints the error, and shows that a block of 64 values with one scale rounds most of a block to zero when one outlier sets the scale. The open question is how much of the quantization error the adapter must absorb, which the LoftQ cell answers.
-**Teaches:**
-- The part's quantizers, owned here: absmax and affine integer grids (scale and zero point), per-tensor against per-block scales, the `QTensor` layout (codes packed two per byte along the input dimension, even element in the high nibble, one scale per block of 64, metadata), and how to measure the error (relative Frobenius, signal-to-quantization-noise, per-block guarantees).
-- NF4: 16 levels at the quantiles of a normal distribution, normalized by the block's absolute maximum, so each level is used equally often; double quantization of the scales (blocks of 256 scales quantized to 8 bits around their mean) and the bits-per-parameter accounting (4.5 for NF4 with fp32 scales, 4.127 with double quantization, 4.125 for int4 with fp16 scales in groups of 128).
-- Dequantization inside the matmul with a custom autograd function that saves codes and scales rather than the dequantized weight (otherwise the memory benefit vanishes); gradients flow to the adapters, never to the codes; what stays in bf16 (embeddings and head, 41% of the quantized weights' bytes at 8B).
-- LoftQ: alternate quantization and a rank-$r$ SVD of the residual so the adapter starts by absorbing the quantization error; 8-bit and paged optimizers in one paragraph.
-- Three deployments of the result (quantized base plus adapter, merged bf16, merge then requantize) and why they differ.
-**Derivation:** NF4 as equal-probability bins against Lloyd-Max. Equal-probability cells maximize the code entropy ($\log_2 k$ bits) while Lloyd-Max minimizes the mean squared error; for a Gaussian with $k = 16$ the Lloyd-Max grid has error $0.0095\sigma^2$ and entropy 3.77 bits, the equal-probability grid with centroid levels $0.0222\sigma^2$ and 4.00 bits. Four levels on a standard normal: equal-probability boundaries at $\pm 0.674$ with centroids $\pm 0.32$ and $\pm 1.27$, against Lloyd-Max boundaries at $\pm 0.98$ with levels $\pm 0.45$ and $\pm 1.51$. The uniform error $\Delta^2 / 12$ and the blockwise absmax error $(1 - 1/B)\,\mathbb{E}[a_B^2] / (12 q_{\max}^2)$ are restated from 4.3. The notebook reproduces the 16 NF4 values (−1, −0.6962, ..., 0.7230, 1) from the inverse normal CDF with offset 0.9677 and compares them with bitsandbytes' table to `1e-7`; blockwise Gaussian error at $B = 64$: int4 0.0116, NF4 0.0084, a fitted grid 0.0076 (in units of $\sigma^2$).
-**Notebook:**
-1. Question: does QLoRA of Qwen3-8B within 15 GiB match bf16 LoRA of Qwen3-1.7B on the same data, and what does LoftQ change at the start and at the end?
-2. Model and data: the three quantizers on Qwen3-0.6B and 1.7B weights with an error table per tensor (`lm-ch07-quant-errors`); the headline: Qwen3-8B-Base in NF4 with double quantization (static weights about 5.7 GiB: 6.95B linear parameters at 4.127 bits plus 1.24B bf16 embedding and head parameters), LoRA rank 16 on all linear layers, chunked loss, gradient checkpointing, micro-batch 1 to 2, sequence 512 to 1,024, paged 8-bit AdamW, at most 100 steps, with `max_memory_allocated` and `max_memory_reserved` recorded; the comparison on Qwen3-1.7B-Base over about 180 steps of 8,000 tokens with identical data order, seeds {0, 1, 2}, the learning rate from 7.4's optimum: bf16 LoRA, QLoRA NF4 with double quantization, the same with LoftQ (5 iterations), and QLoRA with an int4 absmax grid at block 64.
-3. Check: 4-bit pack and unpack exact; the per-block guarantees hold on every block of a Gaussian tensor and of three real Qwen3 weights, with the absmax element and zeros exact; `bitsandbytes.functional.quantize_4bit(w, blocksize=64, quant_type='nf4')` produces at least 99.99% identical codes and bit-identical dequantization on identical codes (its double quantization uses a dynamic 8-bit map, so with it the relative difference is at most `5e-3`, to be calibrated); torchao's `NF4Tensor` as a second oracle; `QuantLinear`'s forward equals `F.linear(x, dequantize(q))` exactly, backward to `1e-5` in fp32, the weight gradient is `None`, codes are byte-equal after 10 steps and adapter gradients finite; the custom function's peak memory is below the naive path's on eight stacked blocks; LoftQ's first-iteration error is at most the plain quantization error on 20 weights.
-4. Claim that survives noise: the 8B QLoRA run's peak memory sits under 15 GiB (a single deterministic measurement, allocated and reserved both reported); on 1.7B, NF4 with double quantization lands within the three-seed noise of bf16 LoRA on validation loss at about 3.5 times lower linear-layer base memory; NF4 gives lower weight and output error than int4 at equal storage and the loss gap follows in direction; LoftQ reduces the step-0 loss gap, with a smaller or no advantage at the end.
-5. Reused: `d2l.LoRALinear` (`merged_weight` for the quantized base), `d2l.add_lora`, `d2l.sft_train`, `d2l.ft_memory` (gains `quant`), `d2l.fake_quant_fp4` (4.3) for the MXFP4-like row of the storage table, `d2l.Benchmark` and `d2l.chip_specs` for the dequantization-cost cell.
-**Figures:** `fig_lm_nf4_entropy` (NF4's 16 levels beside the Lloyd-Max and int4 grids over a Gaussian); `fig_lm_quant_blocksize` (plot: relative error against bits per parameter by block size and scale format); `fig_lm_qlora_memory` (plot: predicted against measured peak memory for 1.7B bf16 LoRA, 1.7B QLoRA and 8B QLoRA at three sequence lengths).
-**Restate / forward:** 4.3's block-scaling error (one scale per block, so the error depends on the block's range; $\Delta^2 / 12$ for a uniform grid); `sec_numerics` (the exponent sets range and the mantissa precision; fp16 scales saturate above 65,504). Forward: 11.1 (the same quantizers at inference, where activations and speed matter).
-**Exercises:** 6 to 8. Derive: Lloyd-Max for four levels on a standard normal; the bits saved by double quantization (0.373 per parameter, 0.32 GB for 8B); the dequantization bytes of a naive against a fused matmul and the regime where each is bound. Measure: double quantization's saving and error; `down_proj` of 8B (50,331,648 parameters: 100.66 MB bf16, 28.31 MB NF4, 25.96 MB with double quantization). Open: the rank that absorbs one layer's quantization error, as a function of block size.
-**Writer notes:**
-- The headline is Qwen3-8B in NF4 within 15 GiB; the blueprint's Qwen3-14B on a whole 24 GB GPU is dropped, and its arithmetic (14B at 4.127 bits: 9.93 GB static) may appear in an exercise. The 8B static estimate (about 5.7 GiB) leaves room for adapters, activations and logits at sequence 1,024 with checkpointing; the notebook reports the largest sequence length that fits.
-- "4-bit" ignores scales (0.125 to 0.5 bits); NF4 is entropy-optimal, not error-optimal; a plain-autograd dequantize in the forward pass saves the dequantized weight and erases the memory benefit; embeddings and head stay bf16 and are a large share of the bytes; adapter-on-quantized and merged-bf16 are different models (report both; never "merge into NF4"); nibble order and block axis differ across libraries (assert on bytes); LoftQ changes learning-rate sensitivity.
-- The `QTensor` layout is the contract Chapters 11 and 12 read (12.1's int4 decoder reads `codes` packed along `in_features` with group scales of shape `[out, in/block]`); if those chapters need another nibble order (Marlin, torchao), they re-pack with a documented function; this section does not change its layout without the editor. Every Qwen3 projection width (1,024 to 12,288) is a multiple of every block size in {16, 32, 64, 128, 256}; `n % block_size != 0` raises.
-- Reference implementations: bitsandbytes 0.50.2 (`BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type='nf4', bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.bfloat16)`, `prepare_model_for_kbit_training`, `optim='paged_adamw_8bit'`; oracle logits within `1e-2` relative in bf16, to calibrate), torchao 0.18.0 `NF4Tensor` (block 64, scaler block 256), PEFT LoftQ (`init_lora_weights='loftq'`, `LoftQConfig`). If no bitsandbytes wheel resolves against the pinned torch on the build box, skip its oracle and the paged-optimizer demo and keep torchao.
-- Scope: only frozen-weight storage; activations, calibration, outliers, GPTQ and AWQ, rotations, speed and the KV cache belong to Chapter 11 and 12.1; the hand-off table `tab_lm_quant_handoff` says which section owns each.
-- The line budget exceeds 150 lines; the editorial cut moves LoftQ and the 8-bit optimizer to exercises if needed.
-- Do not re-teach: float formats (`sec_numerics`), the block-scaling error (4.3), the LoRA layer (7.4). New here: integer and codebook grids, NF4, double quantization, the dequantizing matmul, LoftQ, the three deployments.
-- Blueprint: ch07 §7.6 (the full layout contract and storage table, the four layout guarantees, D1 to D5 with their numbers, the four 1.7B arms and the three deployments, `tab_lm_quant_bits`, `tab_lm_quant_error`).
-**Sources:**
-- Papers: [QLoRA](https://arxiv.org/abs/2305.14314) (NF4, double quantization, paged optimizers); [8-bit Optimizers via Block-wise Quantization](https://arxiv.org/abs/2110.02861) (the optimizer-state side); [LoftQ](https://arxiv.org/abs/2310.08659) (quantization-aware adapter initialization); [The case for 4-bit precision: k-bit Inference Scaling Laws](https://arxiv.org/abs/2212.09720) (why four bits is the usual optimum).
-- Code and documentation: [bitsandbytes](https://github.com/bitsandbytes-foundation/bitsandbytes) (the NF4 kernels and the nibble order read from its source); [QLoRA reference code](https://github.com/artidoro/qlora); [PEFT quantization guide](https://huggingface.co/docs/peft/developer_guides/quantization); [torchao](https://github.com/pytorch/ao) (`NF4Tensor`, the second oracle).
-- Courses, tutorials and blogs: [A Visual Guide to Quantization](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-quantization) (Maarten Grootendorst); [Making LLMs even more accessible with bitsandbytes, 4-bit quantization and QLoRA](https://huggingface.co/blog/4bit-transformers-bitsandbytes).
--->
+### Integer Grids and the QTensor Layout <a id="qlora-grids" name="qlora-grids"></a>
+
+Two grids cover most of the part. An absmax grid maps each block by one scale
+to integer codes; an affine grid stores a scale and a zero point, so a range
+that does not straddle zero is not wasted. Per-tensor scales share one range
+over the whole matrix; per-block scales give each block of $B$ consecutive
+values its own. The book's container is `d2l.QTensor`, whose fields are
+`codes`, `scales`, `zeros`, `block_size`, `shape` and `bits`. Its layout is a
+contract with the inference chapters: codes pack two per byte along the input
+dimension, the even element sits in the high nibble, one scale per block of
+64, and the block axis runs along the last dimension. Every Qwen3 projection
+width, 1,024 to 12,288, is a multiple of every block size in {16, 32, 64, 128,
+256}, and `n % block_size != 0` raises rather than padding silently.
+
+```python
+q = d2l.quantize_blockwise(W, block_size=64)   # codes, scales in a QTensor
+W_hat = d2l.dequantize(q)                      # measure error against W
+assert q.codes.dtype == torch.uint8            # two 4-bit codes per byte
+```
+
+Error is reported on three scales: the relative Frobenius error of the
+dequantized weight against the original, the signal-to-quantization-noise ratio
+that puts it on a decibel scale, and the per-block guarantees — the block's
+largest-magnitude element is represented exactly, zero is represented exactly,
+and every block's error is bounded by its own range. The uniform error
+$\Delta^2 / 12$ and the blockwise absmax error
+$(1 - 1/B)\\,\mathbb{E}[a\_B^2] / (12 q\_{\max}^2)$ for a block of range $a\_B$
+are restated from the low-precision training section; the variance of the
+error grows with the ratio of the outliers to the block's step. Pack and unpack
+are checked to be exact.
+
+### NF4 and Double Quantization <a id="qlora-nf4" name="qlora-nf4"></a>
+
+NF4 is a codebook grid rather than a uniform one: its 16 levels sit at the
+quantiles of a standard normal distribution, normalized by the block's absolute
+maximum, so that each level is used about equally often on Gaussian weights.
+The notebook reproduces its 16 values, from $-1$ through $-0.6962$ to $0.7230$
+and $1$, from the inverse normal CDF with offset $0.9677$, and compares them
+with bitsandbytes' table to $10^{-7}$. NF4 is the answer to a question about
+entropy rather than about squared error. Equal-probability bins maximize the
+code entropy, $\log\_2 k$ bits, while Lloyd-Max centroids minimize the mean
+squared error. For a Gaussian with $k = 16$, the Lloyd-Max grid has error
+$0.0095\sigma^2$ and entropy 3.77 bits, while the equal-probability grid with
+centroid levels has error $0.0222\sigma^2$ and entropy 4.00 bits. With four
+levels on a standard normal, the equal-probability boundaries are at
+$\pm 0.674$ with centroids $\pm 0.32$ and $\pm 1.27$, against Lloyd-Max
+boundaries at $\pm 0.98$ with levels $\pm 0.45$ and $\pm 1.51$. On Gaussian
+blocks of $B = 64$, the measured errors are 0.0116 for int4, 0.0084 for NF4 and
+0.0076 for a fitted grid, in units of $\sigma^2$.
+
+The scales are a cost of their own. An fp32 scale per 64 weights adds
+$32/64 = 0.5$ bits to the 4-bit code, so NF4 with fp32 scales is 4.5 bits per
+parameter. **Double quantization** quantizes the scales themselves: blocks of
+256 scales are stored as 8-bit values around their mean, with one fp32 absolute
+maximum per 256-scale block. Each 8-bit scale is shared by 64 weights, adding
+$8/64 = 0.125$ bits, and the fp32 block scale adds $32/(256 \cdot 64) \approx 0.002$ bits, for 4.127 bits per parameter in all. Integer four-bit weights with
+fp16 scales in groups of 128 are $4 + 16/128 = 4.125$ bits. "Four-bit" is
+therefore a code width, not a file size: the scales add 0.125 to 0.5 bits, and
+the embedding and head stay in bf16.
+
+### Dequantize inside the Matmul <a id="qlora-kernel" name="qlora-kernel"></a>
+
+The memory benefit survives only if the dequantized weight is never
+materialized and saved for backward. The forward pass of `QuantLinear` runs a
+custom autograd function that receives the packed `QTensor` and the activation
+inputs, dequantizes blocks inside the matrix multiply, and saves the codes and
+scales for backward rather than a full bf16 weight; gradients flow to the
+adapters and never to the codes, so the weight gradient is `None`. If an
+ordinary autograd `dequantize` sits in the forward pass, autograd saves the
+dequantized weight for its backward and the memory advantage is erased — an
+easy mistake that leaves the loss unchanged and the memory higher.
+
+The checks fix the behavior exactly: `QuantLinear`'s forward equals
+`F.linear(x, dequantize(q))` bit for bit, its backward agrees to $10^{-5}$ in
+fp32, the weight gradient is `None`, the codes are byte-equal after ten
+training steps and the adapter gradients stay finite. The custom function's
+peak memory is below the naive path's on eight stacked blocks. What stays in
+bf16 is the embedding and the output head: on Qwen3-8B they are 1.24 billion
+parameters and take 2.48 GB, 41% of the quantized weights' bytes, and that
+share is why quantizing the linear layers alone caps the savings. Nibble order
+and block axis differ between libraries, so agreement with bitsandbytes is
+asserted on bytes, not on reconstructed floats.
+
+### LoftQ and the Three Deployments <a id="qlora-loftq" name="qlora-loftq"></a>
+
+Quantizing a weight introduces an error, and an adapter initialized at zero
+begins by learning to correct an error it could have been told about.
+**LoftQ** alternates quantization and a rank-$r$ singular value decomposition
+of the residual: quantize the weight, take the top-$r$ singular directions of
+the difference between the weight and its dequantization as the adapter's
+initialization, subtract them, and quantize the rest again, for a handful of
+iterations (five in the notebook). The adapter then starts by absorbing the
+quantization error; its first-iteration error is at most the plain quantization
+error on 20 weights. LoftQ reduces the step-0 loss gap and changes the
+learning-rate sensitivity; at the end of training its advantage over ordinary
+QLoRA is smaller or absent.
+
+The optimizer states are a smaller version of the same story. AdamW's two
+moments are 8 bytes per trainable parameter in fp32; blockwise 8-bit optimizer
+states store them in about 2 bytes, with the blocks quantized to 8 bits, and a
+paged optimizer moves them to host memory when a spike would overflow the GPU.
+Both are one paragraph of the recipe and one flag in the library
+(`paged_adamw_8bit`), not a change to the objective.
+
+The result can be deployed in three ways that are three different models.
+Keeping the quantized base plus the adapter unmerged uses the least memory, and
+dequantizes blocks on the fly in the kernel; merging the adapter into the
+dequantized bf16 base produces a bf16 model with the quantization error of the
+base frozen in; merging and then requantizing adds a second quantization error
+on top. The notebook reports the adapter-on-quantized and merged-bf16 models
+separately — never "merge into NF4" — because their weights and their outputs
+differ.
+
+### What the Notebook Measures <a id="qlora-notebook" name="qlora-notebook"></a>
+
+The notebook asks whether QLoRA of Qwen3-8B within 15 GiB matches bf16 LoRA of
+Qwen3-1.7B on the same data, and what LoftQ changes at the start and at the
+end. The three quantizers are first run on Qwen3-0.6B and 1.7B weights with an
+error table per tensor (`lm-ch07-quant-errors`). The headline is Qwen3-8B-Base
+in NF4 with double quantization: 6.95 billion linear parameters at 4.127 bits
+plus 1.24 billion bf16 embedding and head parameters, about 5.7 GiB of static
+weights, with LoRA rank 16 on all linear layers, chunked loss, gradient
+checkpointing, micro-batch 1 to 2, sequence length 512 to 1,024, a paged 8-bit
+AdamW, at most 100 steps, and both `max_memory_allocated` and
+`max_memory_reserved` recorded. The comparison trains Qwen3-1.7B-Base for about
+180 steps of 8,000 tokens with identical data order and seeds {0, 1, 2}, at the
+learning rate chosen in 7.4: bf16 LoRA, QLoRA NF4 with double quantization, the
+same with LoftQ for five iterations, and QLoRA with an int4 absmax grid at
+block 64.
+
+The checks are exact where the format allows. Four-bit pack and unpack
+round-trip; the per-block guarantees hold on every block of a Gaussian tensor
+and of three real Qwen3 weights, with the absmax element and zero exact;
+`bitsandbytes.functional.quantize_4bit(w, blocksize=64, quant_type='nf4')`
+produces at least 99.99% identical codes and bit-identical dequantization on
+identical codes (its double quantization uses a dynamic 8-bit map, so with it
+the relative difference is at most $5 \times 10^{-3}$, to be calibrated); and
+torchao's `NF4Tensor` is a second oracle. `QuantLinear`'s forward and backward
+are checked as above, and LoftQ's first-iteration error is checked against the
+plain quantization error on 20 weights.
+
+The claims that survive the noise are four: the 8B QLoRA run's peak memory
+sits under 15 GiB, a single deterministic measurement with allocated and
+reserved both reported; on 1.7B, NF4 with double quantization lands within the
+three-seed noise of bf16 LoRA on validation loss at about 3.5 times lower
+linear-layer base memory; NF4 gives lower weight and output error than int4 at
+equal storage, with the loss gap following in direction; and LoftQ reduces the
+step-0 loss gap, with a smaller or no advantage at the end. The reused pieces
+are `d2l.LoRALinear` (`merged_weight` for the quantized base), `d2l.add_lora`,
+`d2l.sft_train`, `d2l.ft_memory` (which gains `quant`), `d2l.fake_quant_fp4`
+from 4.3 for the MXFP4-like row of the storage table, and `d2l.Benchmark` with
+`d2l.chip_specs` for the dequantization-cost cell. If no bitsandbytes wheel
+resolves against the pinned torch, the oracle and the paged-optimizer demo are
+skipped and torchao stays as the oracle. The layout of `QTensor` is the
+contract that Chapters 11 and 12 read; a chapter needing another nibble order
+repacks with a documented function rather than changing the layout here.
+
+<!-- Figure slot: fig_lm_nf4_entropy: NF4's 16 levels beside the Lloyd-Max and int4 grids over a Gaussian. -->
+<!-- Figure slot: fig_lm_quant_blocksize: relative error against bits per parameter by block size and scale format. -->
+<!-- Figure slot: fig_lm_qlora_memory: predicted against measured peak memory for 1.7B bf16 LoRA, 1.7B QLoRA and 8B QLoRA at three sequence lengths. -->
+
+### Summary <a id="summary-5" name="summary-5"></a>
+
+- Frozen weights can be stored at a few bits while fp32 adapters train; the
+  `QTensor` layout packs two 4-bit codes per byte along the input dimension,
+  even element in the high nibble, one scale per block of 64, and raises when
+  the width is not a multiple of the block size.
+- Uniform error is $\Delta^2/12$ and the blockwise absmax error is
+  $(1 - 1/B)\mathbb{E}[a\_B^2]/(12 q\_{\max}^2)$; per-block guarantees keep the
+  absmax element and zero exact.
+- NF4 places 16 levels at normal quantiles and maximizes code entropy; for
+  $k = 16$, Lloyd-Max has error $0.0095\sigma^2$ at 3.77 bits while the
+  equal-probability grid has $0.0222\sigma^2$ at 4.00 bits. Blockwise errors at
+  $B = 64$: int4 0.0116, NF4 0.0084, fitted grid 0.0076.
+- Double quantization stores scales in 8 bits around per-256 block means:
+  4.5 bits per parameter for NF4 with fp32 scales, 4.127 with double
+  quantization, 4.125 for int4 with fp16 scales at group 128.
+- `QuantLinear` dequantizes inside the matmul and saves codes and scales, not
+  the weight; gradients flow only to the adapters. Embeddings and head stay in
+  bf16 (41% of the quantized weights' bytes at 8B).
+- LoftQ initializes the adapter from the residual's top singular directions —
+  helping the start, with less or no advantage at the end; 8-bit and paged
+  optimizers shrink the optimizer state and survive spikes.
+- Adapter-on-quantized, merged bf16 and merge-then-requantize are three
+  different models and are reported separately; the headline 8B QLoRA run fits
+  in 15 GiB.
+
+### Exercises <a id="exercises-5" name="exercises-5"></a>
+
+1. **(derive) Lloyd-Max for four levels.** Derive the Lloyd-Max boundaries and
+   levels for four levels on a standard normal, and compare with the
+   equal-probability grid's $\pm 0.674$ boundaries and $\pm 0.32, \pm 1.27$
+   centroids.
+1. **(derive) The bits saved by double quantization.** Derive the 0.373 bits
+   per parameter saved by double quantization and its saving for 8B (about
+   0.32 GB).
+1. **(derive) Dequantization bytes.** Derive the bytes read by a naive
+   dequantize-then-matmul against a fused kernel, and the regime in which each
+   is bound.
+1. **(measure) Double quantization's saving and error.** Measure the bytes and
+   the error of NF4 with and without double quantization on real Qwen3 weights
+   and compare both with the accounting.
+1. **(check) The `down_proj` of 8B.** For 50,331,648 parameters, check 100.66
+   MB in bf16, 28.31 MB in NF4 and 25.96 MB with double quantization against
+   the layout.
+1. **(open) The rank that absorbs an error.** Find the adapter rank that
+   absorbs one layer's quantization error as a function of block size, and state
+   where LoftQ's first-iteration gain stops growing.
 
 ## Fine-Tuning at Scale and Toolchains <a id="sec_lm_ft_multi_gpu" name="sec_lm_ft_multi_gpu"></a>
 
