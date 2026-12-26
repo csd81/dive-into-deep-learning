@@ -1430,6 +1430,888 @@ since on-policy distillation samples 64 responses per step and GRPO 128. The
 teacher copies its own errors too, so verifier accuracy is reported, never KL
 alone.
 
+### The Reverse-KL Objective Derived as an MDP <a id="opd-derivation" name="opd-derivation"></a>
+
+The section's objective can be derived from the KL-regularized Markov decision
+process, and the derivation shows why the teacher's log-probability is a
+reward. Let the state be the prompt plus the tokens so far, $s\_t = (x, y\_{<t})$; the action is
+the next token $y\_t$; the episode ends at the end-of-turn token. The
+KL-regularized objective for a policy $Q$ with reference $\pi\_{\text{ref}}$ and the teacher
+as the target distribution is
+
+$$\max\_Q\ \mathbb{E}\_{y\sim Q}\left[\log P(y\mid x)\right] - \beta D\_{\text{KL}}\left(Q(\cdot\mid x) \Vert \pi\_{\text{ref}}(\cdot\mid x)\right),$$
+
+with the teacher's sequence log-probability as the reward and the reference
+the regularizer's anchor. The objective's optimum is the tilted distribution:
+write $R(y) = \log P(y\mid x) - \log \pi\_{\text{ref}}(y\mid x)$ and complete the square, $Q^\ast \propto \pi\_{\text{ref}}\exp(R/\beta) = \pi\_{\text{ref}} \exp((\log P - \log \pi\_{\text{ref}})/\beta) = P^{1/\beta} \pi\_{\text{ref}}^{1-1/\beta}$. At $\beta = 1$ the exponent of the reference
+is zero and $Q^\ast = P$: the teacher is the fixed point of on-policy distillation, as
+the section's earlier equation says. At $\beta \to \infty$ the reward's contribution vanishes
+and $Q^\ast \to \pi\_{\text{ref}}$; at $\beta$ small the optimum sharpens toward the teacher's modes.
+
+The same objective decomposes into the reverse KL when the reward is the
+teacher's log-probability minus the reference's. The identity $D\_{\text{KL}}(Q\Vert P) = D\_{\text{KL}}(Q\Vert \pi\_{\text{ref}}) - \mathbb{E}\_Q[R]$ (for the
+sequence distributions) follows from $R = \log P - \log \pi\_{\text{ref}}$: $\mathbb{E}\_Q[R] = \mathbb{E}\_Q[\log P] - \mathbb{E}\_Q[\log\pi\_{\text{ref}}]$; add $D\_{\text{KL}}(Q\Vert \pi\_{\text{ref}}) = \mathbb{E}\_Q[\log Q - \log\pi\_{\text{ref}}]$ and the terms give $\mathbb{E}\_Q[\log Q - \log P] = D\_{\text{KL}}(Q\Vert P)$.
+The objective is therefore $-\beta D\_{\text{KL}}(Q\Vert P)$ plus the constant $\beta$'s terms, so minimizing
+the reverse KL is the same as maximizing the objective at $\beta = 1$. The
+score-function gradient of the objective is the expectation of $(R - \beta(\text{the KL's score}))/$; the
+per-token form is the section's.
+
+The gradient's per-token derivation is the policy-gradient theorem applied to
+the token MDP. With $Q(y) = \prod\_t Q(y\_t\mid s\_t)$ and the reward $R(y) = \sum\_t r\_t$ where $r\_t = \log P(y\_t\mid s\_t) - \log\pi\_{\text{ref}}(y\_t\mid s\_t)$ (the per-token reward),
+the score-function gradient of the objective is
+
+$$\nabla\_\theta \left(\mathbb{E}\_{y\sim Q\_\theta}\left[\sum\_t r\_t\right] - D\_{\text{KL}}(Q\_\theta \Vert \pi\_{\text{ref}})\right) = \mathbb{E}\_{Q\_\theta}\left[\sum\_t G\_t \nabla\_\theta \log Q\_\theta(y\_t\mid s\_t)\right] - \mathbb{E}\_{Q\_\theta}\left[\sum\_t \nabla\_\theta \log Q\_\theta(y\_t\mid s\_t)\right] \cdot \text{(...)}.$$
+
+The regularizer's gradient is the score-function term with the per-token
+log-ratio $\log Q - \log \pi\_{\text{ref}}$, which is exactly the reward term's negative; the two combine
+into the return-to-go $G\_t = \sum\_{t'\ge t} r\_{t'}$ where $r\_t = \log P - \log \pi\_{\text{ref}}$, and the expectation equals $\nabla D\_{\text{KL}}(Q\Vert P)$ up to
+sign. The clean statement: $\nabla\_\theta D\_{\text{KL}}(Q\_\theta\Vert P) = -\mathbb{E}\_{Q\_\theta}[\sum\_t G\_t \nabla\_\theta \log Q\_\theta(y\_t\mid s\_t)]$ with $G\_t$ the suffix sum of $r$. The zero-mean
+lemma is what makes the suffix-sum's credit valid: the future rewards'
+conditional expectation is the value, and the score's expectation given the
+past is zero, so the earlier action's gradient weights the future reward by
+how it changes the future's distribution.
+
+The temperature scale is the β of the regularization. At $\beta \ne 1$ the per-token
+reward is divided by $\beta$ (or the log-ratio is scaled), and the optimum
+interpolates the teacher and the reference; the notebook's $\beta = 1$ is the case
+where the optimum is the teacher. A teacher distribution sharper than the
+student's (a lower temperature) has the same effect as a smaller β: the
+reward's differences are larger and the student follows the teacher's modes
+more sharply. The chapter's choice of $\beta = 1$ is the natural unit; the exercise's
+general-$\beta$ derivation is the check.
+
+### The Dense Reward: Shape, Truncation and Scale <a id="opd-reward" name="opd-reward"></a>
+
+The per-token reward $r\_t = \log P(y\_t\mid s\_t) - \log\pi\_{\text{ref}}(y\_t\mid s\_t)$ is dense: every sampled token receives a reward, and
+the return $G\_t$ sums the suffix. The density is the point — the teacher labels
+every state the student visits, which is the DAgger setting — and it is also
+the source of the reward's properties. A token the teacher assigns high
+probability and the reference low receives a positive reward; a token the
+teacher assigns low and the reference high receives a negative reward; a token
+both assign alike receives near zero. The sum over a response is the sequence
+log-ratio; its expectation under the student is the reverse KL's estimate up
+to the reference terms.
+
+Four design points fix the reward's shape. **The reference**: the chapter's
+$\pi\_{\text{ref}}$ is the starting student S0 in the notebook's "sampled" mode (the sampling
+student) or the fixed reference in the "full" mode; the reward's definition
+changes with it. With the reference equal to the sampling student, $r\_t$ is
+purely the teacher's log-probability minus the student's, the per-token
+reverse KL's increment; with a fixed S0, the reward includes the drift from S0
+and the optimum at β=1 is still the teacher but the reward's decomposition
+differs. The chapter's identity holds for either as long as the reward's
+definition matches the identity's reference. **The end of the episode**: the
+final token's reward includes the end-of-sequence structure; a response that
+is cut by the length cap has no end token and no terminal reward, so its
+return is truncated; the estimator must add the truncation flag and not treat
+the truncated suffix as a completed reward, or the reward of a truncated
+response is biased. **The normalization**: the per-token rewards are
+log-probabilities of order a few nats; their suffix sums grow with the
+response length; a length-normalized reward or a fixed β's scaling changes the
+effective objective. The chapter uses the raw log-ratio sums at β = 1; the
+exercise's per-token scaling is the comparison. **The temperature**: the
+teacher's log-probabilities are computed at the same temperature as the
+sampling distribution; a teacher scored at a different temperature is a
+different target; the notebook's check that the first-token rewards agree with
+and without the empty think block is the template-scaling instance.
+
+The reward's variance is the reverse KL's estimator variance. The sequence
+log-ratio's variance is $|y|\sigma^2$ for per-token variance $\sigma^2$; the suffix-sum
+reward's variance grows with the response length. A response length cap of 512
+is also the variance's cap; a longer response's reward is noisier and the
+credit assignment's tail is longer. The dense reward's variance is smaller
+than the sparse verifier's (the dense reward's per-token terms are bounded
+log-probabilities with small variance), which is the method's claimed
+advantage; the comparison's matched tokens are the fairness condition.
+
+The first-token dependency is a template detail with a numerical effect. The
+teacher's log-probability of the first response tokens depends on the chat
+template's rendering: Qwen3's non-thinking template inserts an empty `<think></think>` block
+and the part's `d2l.CHATML_V1` does not; the first token's reward computed under the
+teacher's template and under the student's template can differ. The notebook's
+cell prints the teacher's log-probability of the first 8 response tokens with
+and without the empty think block; the template's choice is fixed for the run,
+and the check says the difference's size. The same template equality check as
+[Section 27.1](24_chapter_lm-10-agents.md#sec_lm_tool_calling) applies: the teacher's scoring must be at the student's tokens under the
+same rendering.
+
+The reward's relation to the verifier's reward is the comparison's core. The
+teacher's reward is dense and models the teacher's preferences including its
+errors; the verifier's reward is sparse and exact on the task but only at the
+end. A teacher that is wrong on a problem rewards the student for the wrong
+answer; a verifier punishes it. The teacher's accuracy is reported beside the
+student's and the verifier's reward's role is the next section's RLVR;
+on-policy distillation copies the teacher's errors, which is why the chapter
+says verifier accuracy is reported, never KL alone.
+
+### Return-to-Go and Discount-Zero Estimators in Detail <a id="opd-estimators-math" name="opd-estimators-math"></a>
+
+The gradient $\nabla\_\theta D\_{\text{KL}}(Q\Vert P) = -\mathbb{E}\_{Q}[\sum\_t G\_t \nabla\_\theta \log Q\_\theta(y\_t\mid s\_t)]$ is exact with $G\_t$ the suffix sum; the two estimators differ
+in which part of $G\_t$ they use. The **return-to-go** estimator uses $G\_t = \sum\_{t' \ge t} r\_{t'}$; the
+**discount-zero per-token** estimator uses $r\_t$ only. The difference is the
+future reward's effect on the current token's score: the current action
+changes the distribution of future states and hence the expected future
+rewards, and the return-to-go's weight includes that effect while the
+per-token weight does not. In an MDP the effect is the state-distribution
+term: changing the action at $t$ changes $P(y\_{t+1}\mid s\_{t+1})$'s state distribution and the
+future rewards' expectation. The discount-zero estimator is unbiased only for
+the gradient at fixed states (the per-token cross-entropy on a fixed state
+distribution), not for the sequence reverse KL.
+
+The bias's size depends on how much the action changes the future. On the
+tabular toy the two estimators have cosine about 0.98 and relative difference
+about 0.3: the per-token estimator's direction is close to the true gradient's
+but its magnitude misses about a third. The magnitude missing is the
+state-distribution term's share; the direction's closeness is the reason the
+cheap estimator still trains. The exact gradient is checked against finite
+differences to $10^{-8}$ on the toy, and the KL identity to $10^{-10}$ with a random
+reference. The notebook's `d2l.opd_loss(mode='full')` computes the return-to-go estimator; `mode='sampled'`
+computes the sampled-mode version; the exercise's finite-difference check is
+the referee.
+
+The score-function estimator's variance is the other half. The gradient's term
+$\hat{G}\_t \nabla\log Q$ has the reward's variance times the score's; a baseline $b(s\_t)$ that depends
+on the state reduces the variance without changing the expectation (the
+zero-mean lemma). On-policy distillation's reward is dense already; the
+natural baseline is the average future reward predicted by the teacher or a
+learned value, which is the critic the section says it does not need: the
+method has no learned value function because the dense reward's variance is
+acceptable in the notebook's scale, not because a baseline is useless. The
+exercise's baseline comparison is the measurement; a leave-one-out group
+baseline could be borrowed from GRPO across samples of the student's response,
+but the sample size of the on-policy method is one response per prompt, so a
+group baseline would need multiple samples and the method's cheapness's
+premise is one sample. This is the trade the cost ledger prices.
+
+The ratio and the off-policy correction apply when the samples are stale. If
+the samples come from a policy $\mu \ne Q\_\theta$ (the sampling student is older than the
+current student, the asynchronous layout), the importance ratio $\rho\_t = Q\_\theta(y\_t\mid s\_t)/\mu(y\_t\mid s\_t)$ weights
+the score; the truncated or clipped ratio of [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) bounds the variance at the
+price of the bias. A stale rollout with no ratio is biased by the policy's
+drift; the notebook's asynchronous cell reports the ratio's distribution. The
+ratio's denominator must be the sampler's log-probability at the sampling
+version, not the trainer's recomputation unless the recomputation is on the
+same version.
+
+The two estimators' practical cost is the same in the forward pass (both need
+the sampled tokens and the teacher's scoring); the difference is the weighting
+of the gradient. The return-to-go's suffix sums are computed as an einsum over
+the response; the per-token's loss is the token-wise product. The numerical
+difference is that the suffix sum grows with the length and the response's
+final tokens have the full sum; the per-token's weights are bounded by the
+per-token reward. The chapter's claim's direction (on-policy beats offline at
+matched tokens) is measured with the return-to-go estimator; a comparison that
+mixes estimators is not the claim.
+
+### DAgger, the Soft Teacher and the Error Bounds in Detail <a id="opd-dagger-detail" name="opd-dagger-detail"></a>
+
+The DAgger bound's setup has an expert policy and a learner that is trained on
+the expert's labels at the states the learner visits. The two conditions of
+the proposition in [Quadratic and Linear Error Growth](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_error_bounds) are: (i) the per-step disagreement $\varepsilon$ is bounded on
+the expert's states — the classic behavior-cloning bound, whose shortfall over
+$T$ steps is at most $\varepsilon T(T+1)/2 \le \varepsilon T^2$; and (ii) the disagreement is bounded by $u\varepsilon$ on the
+learner's own states, which gives the linear $u\varepsilon T$. Behavior cloning's training
+distribution is the expert's states, so its loss bounds the disagreement on
+the expert's states (condition (i)) and leaves condition (ii) unverified; the
+compounding error of the learner's own states is the term that can grow
+quadratically. DAgger's loss is on the learner's state distribution, so it
+bounds condition (ii) directly; the linear bound follows. On-policy
+distillation's expectation is under the student's states with the teacher as
+the soft expert, so it is the DAgger condition.
+
+The soft teacher's version needs a per-state disagreement definition. For an
+action distribution the disagreement can be the total variation between the
+teacher's and the student's distributions at the state; the hybrid argument
+sums the per-step variations, and the terminal regret for a reward in $[0, 1]$ is
+at most the sum's terms, which with the bound $TV(P, Q) \le \sqrt{D\_{\text{KL}}(P\Vert Q)/2}$ (Pinsker) is $\sqrt{D\_{\text{KL}}(P\Vert Q)/2}$ for a
+single step and the hybrid argument's sum over steps for the sequence. The
+chapter's statement is that the regret is bounded by the total variation, at
+most the Pinsker bound, and by the hybrid argument; the proof is [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation)'s and is
+not re-proved. The notebook's toy reaches the teacher within total variation
+$10^{-6}$ by gradient descent; the toy's horizon is short and the bound's constants
+are not the point.
+
+What the bound does not say is as important as what it says. It does not say
+that on-policy distillation removes compounding error: the quadratic term
+belongs to the model where one deviation irreversibly loses the remaining
+reward, and such models exist in language (a wrong bracket ending the answer
+is irrecoverable). In that model the per-step disagreement on the learner's
+states is unbounded or the future reward's expectation is discontinuous, so
+the condition (ii) hypothesis fails and the linear bound does not apply. For a
+soft teacher the student can leave the teacher's path and return — the model
+of a learner that makes a recoverable slip — and then the DAgger-like bound
+holds with the condition (ii) constant. The section's statement — "shows the
+bound instead of claiming it vanishes" — is the honest reading: the bound is a
+theorem under conditions, and the conditions are the assumptions about the
+environment and the teacher.
+
+The offline/on-policy comparison is the two conditions' empirical face.
+Offline distillation's prefixes are the teacher's; its loss bounds condition
+(i). Its accuracy can be good on the teacher's states and fail on the
+student's (the first-bad-token figure's jump). On-policy distillation's
+prefixes are the student's; its loss on the student's states bounds condition
+(ii) and its accuracy on the student's own failure states is the difference.
+The notebook's toy compares offline and online reverse KL over 20 seeds and
+reports the paired count (online lower in 16 of 20 in the author's run); the
+count is re-measured, not assumed. The figure is read for its paired count;
+the individual seeds' curves are noisy.
+
+The bound's use in the evaluation is the reason for the unseen-template and
+harder sets: an on-policy method's accuracy on the training distribution can
+hide its behavior on the states the student's own errors lead to; the harder
+test's problems are the states the student's errors reach. The evaluation's
+per-token reverse KL by position (`fig_lm_opd_position_kl`) is the diagnostic: the KL is flat until
+the first bad token then jumps; a method whose KL stays flat longer has a
+better condition (ii) constant empirically. The figure's threshold is $\log 10^{-3}$ for
+the first-bad-token; the notebook's position-KL curve is the diagnostic set.
+
+### Prefix Mixing, GKD, OPSD and Privileged Teachers <a id="opd-prefix-detail" name="opd-prefix-detail"></a>
+
+The prefix/label table is the family's map, and the rows' distinctions are the
+design choices. **SFT** uses human prefixes and hard human labels;
+**sequence-level KD** uses the teacher's sampled full sequences and the
+sampled tokens; **forward KL on the teacher's prefixes** uses the teacher's
+prefix at every position and its distribution; **GKD with mixing $\alpha$** uses
+the student's prefix with probability α and the teacher's with 1−α, with the
+teacher's distribution as the label and the generalized JSD as the divergence;
+**on-policy distillation** uses the student's prefixes and the teacher's
+log-probability minus the reference's as the per-token reward; **GRPO** uses
+the student's samples and a verifier's scalar reward; **OPSD** uses the
+student's prefix and a teacher with a privileged context. The rows' ordering
+is by who generates the state distribution: the teacher's path (rows 2–4), the
+student's path (rows 5–7), and the human corpus (row 1).
+
+GKD's mixing is the interpolation between the teacher's path and the
+student's. With probability α the prefix is the student's, with 1−α the
+teacher's; the loss at that prefix is the generalized JSD with mixing
+coefficient λ (the chapter's α is the prefix mixing, the JSD's parameter is a
+separate λ in the paper; the chapter's notation writes the mixing α and the
+JSD's mixing separately to avoid the confusion). The paper's schedule moves α
+from the teacher's prefix (α = 0, the offline forward KL) to the student's (α
+= 1, the on-policy signal) as training proceeds: the teacher's prefixes give
+reliable grading early, the student's prefixes give the on-policy correction
+late. The schedule's endpoint α = 1 with the reverse divergence is this
+section's on-policy method; the endpoint α = 0 with the forward divergence is
+[Section 26.1](#sec_lm_distillation)'s. The interpolation's choice is a hyperparameter; the chapter's table
+records the endpoints and the section's notebooks run the on-policy endpoint.
+
+OPSD is the privileged-teacher variant. The student's prompt has no hint; the
+teacher's prompt may contain a privileged context — a hint, a solution, a
+fuller problem statement — and the teacher's log-probability of the student's
+sampled tokens is the reward. The student's prompt must never contain the
+hint: `d2l.privileged_prompt` asserts the student's prompt has no privileged content, and the
+evaluation is question-only. The method is a way to use a stronger teacher or
+a teacher with information the student does not have; the risk is that the
+teacher's distribution copies an answer the student could not produce from its
+prompt, which is a shortcut rather than a signal. The OPSD arm may be null —
+the notebook says so — and it stands as the cautionary example and the open
+exercise's baseline. The privileged context's contents are the design's
+question: a hint that the student could find is a legitimate teacher; a
+solution the student can only copy is a shortcut.
+
+Self-distillation with a privileged context is the same shape with the teacher
+being the student with more context (a longer prompt, a hint, its own earlier
+reasoning). The student-teacher gap's source is the difference of the
+contexts, not the parameters; the method's value is a dense reward from a
+model of the same size with the context. The chapter's OPSD arm's teacher is
+the chapter's teacher with privileged context; the extension's self-teacher is
+the exercise.
+
+The family's rows' divergence choices are the sixth column's content: the
+on-policy row's reverse KL, the GKD's JSD, the forward KL row's forward
+divergence, the sequence-level's one-sample forward. The direction's
+mass-covering or mode-seeking behavior is [Section 26.1](#sec_lm_distillation)'s table; the on-policy method's
+reverse KL is mode-seeking and the student concentrates on the teacher's
+modes. The prefix's source and the divergence's direction are separate
+choices; the table's rows pick one point each in the product of the choices. A
+method not in the table (for example a forward KL on student prefixes with a
+reverse estimator) is a different cell; the table is a map, not an exhaustive
+list.
+
+### The Cost Ledger: Tokens, FLOPs and Wall-Clock <a id="opd-cost-detail" name="opd-cost-detail"></a>
+
+The cost comparison of on-policy distillation and RL has two bookkeeping
+differences. The first is the sample count per prompt: on-policy distillation
+samples one response per prompt, GRPO samples $K = 8$, so at equal prompts and
+equal steps the GRPO arm generates eight times the tokens. The second is the
+teacher's scoring: on-policy distillation scores each sampled response with
+the teacher, a full forward pass over the response's tokens (a prefill of the
+prefix plus the response, compute-bound at $2 N\_{\text{ne}}$ FLOPs per token), while GRPO
+needs no teacher but needs the verifier (cheap) and the group's sampling. The
+ledger of [Section 26.1](#sec_lm_distillation) charges $2 N\_{\text{ne}}$ per scored or generated token and $6 N\_{\text{ne}}$ per trained
+student token; the on-policy arm's cost is the student's generation (decode,
+$2 N\_{\text{ne}}$ FLOPs per token but memory-bound), the teacher's scoring ($2 N\_{\text{ne}}$ per token,
+compute-bound), and the student's training ($6 N\_{\text{ne}}$ per token); the GRPO arm's is
+the student's $K$-sample generation, the verifier's time, and the student's
+training on the $K$ responses.
+
+The matched-tokens comparison is the claim's axis. At matched generated
+tokens, the on-policy arm's one sample per prompt versus GRPO's eight means
+the on-policy arm sees more prompts for the same tokens; its teacher scoring
+adds teacher FLOPs per token which GRPO does not have. The FLOPs' total: an
+on-policy step with 64 prompts and 512-token responses generates $64 \cdot 512 = 32{,}768$ student
+tokens; the teacher scoring of the same tokens at $N\_{\text{ne}}(8\text{B}) \approx 6.9 \times 10^9$ is $2 \cdot 6.9 \cdot 10^9 \cdot 32{,}768 \approx 4.52 \times 10^{14}$ FLOPs; the
+student's training (1.7B's $N\_{\text{ne}} \approx 1.4 \times 10^9$) is $6 \cdot 1.4 \cdot 10^9 \cdot 32{,}768 \approx 2.75 \times 10^{14}$; the student's generation is $2 \cdot 1.4 \cdot 10^9 \cdot 32{,}768 \approx 9.2 \times 10^{13}$ FLOPs
+but its wall-clock is the decode's memory-bound time. The GRPO step with 16
+prompts and $K = 8$ samples of 512 tokens also generates $16 \cdot 8 \cdot 512 = 65{,}536$ tokens, twice the
+on-policy step's tokens; ``tab_lm_opd_cost`` normalizes by the generated
+tokens to compare the arms' token budgets to reach 80% of the best final
+accuracy.
+
+The all-in cost includes the teacher's generation where the teacher's samples
+are the arm's data. The on-policy arm's teacher scoring is in the loop; the
+offline arm's teacher's top-32 cache is a one-time cost amortized over its
+training; the sequence-level arm's teacher samples are generated once. The
+chapter's `tab_lm_opd_cost` has the "student tokens" column and the "all-in" column; a
+reader comparing an offline arm with an on-policy arm must use the all-in
+column, because the offline arm's cheap student tokens hide the teacher's
+cache cost. The chapter's `d2l.ComputeLedger` counts the tokens and the FLOPs; the teacher's
+FLOPs and the student's are separate columns.
+
+The wall-clock ordering can disagree with the FLOPs ordering. The student's
+generation at batch 64 is decode: each token is a forward pass at the batch's
+width, memory-bound until the batch reaches the ridge; the teacher's scoring
+is a prefill over the response tokens, compute-bound; the student's training
+is the forward-backward, compute-bound. The on-policy step's wall-clock is
+generation (memory-bound) + teacher's scoring (compute-bound) + training; the
+GRPO step's is $K$ times the generation at its batch's width + training over
+the $K$ responses. A layout can be cheaper in FLOPs and slower in wall-clock
+when the decode batch is small; the chapter's rule is that every FLOP axis has
+a wall-clock companion, and the notebook's `d2l.PhaseTimer` records the phase seconds. The
+ledger reports both columns; the claims use the tokens axis and report the
+wall-clock beside.
+
+The token budget's calibration is the comparison's fairness. The notebook
+calibrates the generated-token budget so that the GRPO arm takes about one
+hour on one A100; the on-policy arm's budget is the same generated tokens, not
+the same steps or the same wall-clock. The `tab_lm_opd_cost` reports the tokens to reach 80%
+of the best arm's final accuracy as the budget's measure: a budget normalizes
+the comparison's axis, the accuracy threshold normalizes the target. The arms'
+step counts differ (the on-policy arm 64 prompts per step, the GRPO 16 prompts
+by $K=8$ samples), so equal steps are not equal work; the chapter says so and
+the exercise's equal-wall-clock comparison is the complement.
+
+The memory cost is the third axis. The T2 student's weights are 1.7B at 16
+bytes per parameter? The adapted LoRA's memory is the base's bf16 plus the
+adapters; the teacher's 8B at bf16 is about 16 GB; the notebook's "weights are
+23.3 GB resident" is the student plus teacher plus the engine's copy; if the
+peak exceeds 38 GiB the scoring's micro-batch and the engine's `gpu_memory_utilization` shrink, the
+teacher swaps to Qwen3-4B (8.04 GB bf16, 3.6B non-embedding). The memory plan
+is the deployment's T2 constraint; the ledger's memory column is the "23.3 GB"
+and the fallback is stated.
+
+### Numerics, Log-Probabilities and the Trainer-Sampler Gap <a id="opd-numerics" name="opd-numerics"></a>
+
+The reward is a difference of two log-probabilities, and its numerics are the
+log-probability computations' numerics. The teacher's log-probability of the
+sampled token is a log-softmax over 151,936 entries; the student's is the
+same; the subtraction's rounding is at the log-probabilities' precision. In
+bf16 the log-softmax's error is larger than fp32's, and the reward's
+difference at a near-zero per-token KL can be dominated by the error; the
+chapter's reward computation uses fp32 log-softmax over the bf16 logits, and
+the check `d2l.token_logprobs` against `F.cross_entropy(reduction='none')` to $10^{-6}$ is the fp32 guard. A reward computed in bf16
+shows a noisy per-token KL floor; the position-KL figure's flat region's
+height is partly the precision's floor.
+
+The trainer-sampler gap is the second numerical fact. The engine that sampled
+the response and the trainer that computes its log-probability differ by the
+kernels, the precision and the attention backend; even at the same weights the
+log-probabilities differ by a bf16 gap. The on-policy reward uses the
+teacher's log-probability and the reference's; the student's sampling's
+log-probability is not in the reward (it is the score's denominator of the
+gradient). The ratio, when the samples are stale, uses the trainer's current
+log-probability over the sampler's — and the denominator must be the sampler's
+at the sampling version. The notebook's check of the trainer's
+log-probabilities of 32 sampled responses against the sampler's within the
+staff tolerance is the gap's measurement; the gap is the floor of any
+ratio-based correction, as in [Section 25.5](24_chapter_lm-08-rl.md#sec_lm_rl_systems).
+
+The engine's log-probabilities and the trainer's recomputation: vLLM's
+log-probabilities differ from the trainer's; the notebook recomputes them
+under `no_grad` and charges the recomputation to the ledger. The recomputation is a
+student's forward over the sampled response tokens, $2 N\_{\text{ne}}$ per token; the vLLM's
+returned log-probability is free but the gap can be larger than the tolerance.
+The choice's cost and precision trade is the same as the RL's
+old-log-probability choice; the chapter's version uses the trainer's
+recomputation for the precision and the ledger's honesty.
+
+The template's first-token effect is the third numerical detail. The teacher's
+log-probability of the first response tokens depends on the template: Qwen3's
+non-thinking template inserts an empty `<think></think>` block; the part's `d2l.CHATML_V1` does not. The
+first-token rewards computed under the teacher's template and the student's
+template differ; the notebook's cell prints the teacher's log-probability of
+the first 8 response tokens with and without the empty think block. The run
+fixes the template for both the teacher's scoring and the student's sampling;
+a mismatch's error is a constant offset at the first tokens' rewards that the
+per-token KL's figure shows. The template equality is checked for the student
+at the same tokens: the teacher's scoring must be at the student's
+tokenization of the same rendered text.
+
+The temperature and the reference's log-probabilities. The reward's teacher
+log-probability is at the teacher's scoring temperature (which should equal
+the distillation's target temperature, not the sampling temperature of the
+student's responses); the sampling temperature affects the samples' diversity
+but the reward is the teacher's conditional at the sampled tokens, independent
+of the sampling's temperature except through the tokens. The reference's
+log-probability is the S0 or the sampling student's at the same tokens and
+temperature. The notebook's check of the KL identity with a random reference
+to $10^{-10}$ is the numerical guard; the `d2l.opd_loss` fixture to $10^{-10}$ is the estimator's.
+
+The truncation's numerics: a response cut by the 512-token cap has no
+end-of-sequence token; the teacher's log-probability of the sequence is the
+sum over the produced tokens only; the return-to-go's last token's reward is
+the last token's log-ratio without an end token's term. The truncated
+responses are counted in the logs and the estimator's treatment is stated; a
+response's reward that is not the complete sequence is a biased estimate of
+the sequence reward, and the bias's direction is the truncation's. The
+notebook's truncation-bias exercise is the measurement.
+
+### Evaluating On-Policy Distillation: Splits, Metrics and Claims <a id="opd-eval" name="opd-eval"></a>
+
+The evaluation's data splits are the chapter's: the `chain` train split streamed
+for training; 500 problems each of `test_unseen_templates`, `test_harder` and GSM8K test (public) for
+evaluation. The unseen-template split's problems use templates not in the
+training; the harder split's are harder; the GSM8K test is the in-distribution
+public benchmark. The three splits' roles: the unseen templates test the
+generalization from the training's templates; the harder set tests the length
+and complexity; GSM8K test is the number comparable with the literature. The
+three are reported together because a method's advantage on one can be a
+template's effect.
+
+The metrics are the vector the section's summary lists: accuracy on the three
+splits, mean response length, the per-token reverse KL to the teacher, the
+unparsable fraction, generated tokens, teacher tokens, FLOPs and wall-clock.
+The accuracy is exact match on the extracted integer (`#### <integer>` format); the
+unparsable fraction is the responses without the format (a response the
+verifier cannot score); the mean length is the response length; the per-token
+reverse KL is the teacher-student divergence estimate on the student's
+samples. The KL alone is not the claim: the section says "verifier accuracy is
+reported, never KL alone", because the student can have low KL to a wrong
+teacher. The teacher's own accuracy is reported beside the student's.
+
+The protocol: eight evenly spaced evaluations over a generated-token budget
+calibrated so that the GRPO arm takes about one hour on one A100; three seeds
+per arm; AdamW at $10^{-4}$; rollouts at temperature 1.0, responses at most 512
+tokens; evaluation greedy. The matched-tokens axis is the generated tokens;
+the eight evaluations give the accuracy-versus-tokens curve. The claims:
+on-policy distillation reaches the offline arm's accuracy at fewer generated
+tokens, stated only if the paired interval excludes zero for at least two of
+three seeds and the seed ranges do not overlap; otherwise the table says
+"unresolved". The `tab_lm_opd_cost`'s tokens to 80% of the best final accuracy is the
+headline's number.
+
+The confounders the design controls: the student S0 is the same for every arm
+(a one-epoch SFT on 500 teacher samples teaching the format); the teacher is
+the same Qwen3-8B; the prompts and the tokenizer are the same; the data stream
+is the same; the optimizer and learning rate are the same; the evaluation is
+the same three splits. The arms' differences are the objective (offline
+forward KL vs on-policy reverse KL vs GRPO's verifier vs OPSD's privileged
+teacher). The teacher's accuracy is the ceiling: the student's accuracy can be
+below the teacher's and the on-policy method copies the teacher's errors. The
+GRPO arm's verifier is exact on the training problems; its accuracy's ceiling
+is the task's, not the teacher's.
+
+The statistical claim rule is the chapter's. A paired interval over the
+evaluation items? The three splits' items are the same across arms; the paired
+bootstrap over the items gives the difference's interval; the seeds' ranges
+give the training's variance. The claim requires both the paired interval
+excluding zero and the seed ranges not overlapping, for at least two of the
+three seeds. The T1 reduction's claim is limited: the correctness of the
+estimator code and a written report, never a gain threshold, because 40 online
+steps on a 0.6B model give a change the noise can swamp. The T2's claim is the
+accuracy-versus-tokens curve's separation.
+
+The reproducibility fields are the notebook's manifest: the student and
+teacher revisions, the tokenizer, the template, the S0 checkpoint (`lm-opd-student-sft0`), the
+prompts' split seeds, the sampling temperature, the response cap, the
+optimizer and learning rate, the three seeds, the eight evaluations' token
+grid, and the wall-clock and FLOPs' ledger. A table without the teacher's
+revision or the token grid is not comparable; the section's tables print them.
+
+### On-Policy Distillation in the Method Family <a id="opd-relations" name="opd-relations"></a>
+
+On-policy distillation's relations to the chapter's other methods are the rows
+of the prefix table and the cost ledger's comparisons. Against **offline
+distillation**, the difference is the state distribution: the offline method's
+prefixes are the teacher's and its loss the forward KL; the on-policy method's
+prefixes are the student's and its reward the per-token log-ratio. Against
+**sequence-level KD**, the difference is the label: the sample arm's label is
+the teacher's sampled token and its prefixes are the teacher's sequences; the
+on-policy arm's label is the dense log-ratio at the student's own tokens.
+Against **SFT**, the on-policy method's teacher is a distribution with the
+reference's log-probability subtracted; SFT's is a hard label. Against **GRPO
+with a verifier**, the reward is dense and from the teacher, not sparse and
+from a checker; the sample count is one per prompt, not $K$; the critic is
+absent in both (GRPO's group baseline is the baseline).
+
+The dense reward's virtue and vice are the teacher's. The dense reward labels
+every token the student produces, including the recovery tokens the offline
+teacher's samples never contain; that is the DAgger condition (ii) satisfied
+and the method's claimed token advantage. The vice is that the teacher is a
+model, not a verifier: its reward includes its errors and its biases (length,
+format, sycophancy; the reward-model sections' exploits apply to a teacher as
+a reward). A teacher's log-probability rewards the teacher's style; a student
+distilled from it copies the style. The verifier's reward is exact but sparse;
+the chapter's comparison is the token cost of the density versus the
+verifier's exactness. The next section's RLVR uses the verifier; the two can
+be composed: an RL with a verifier's terminal reward plus a teacher's
+per-token KL is the KL-regularized RL where the reference is the teacher, the
+RLHF of [Section 25.2](24_chapter_lm-08-rl.md#sec_lm_rlhf_ppo) with the teacher as the reference.
+
+On-policy distillation as the last stage after RL is the exercise's open
+direction. RL with a verifier improves the task accuracy but changes the
+distribution; a final on-policy distillation from the teacher can restore the
+teacher's style or calibrate; the reverse order (distillation then RL) is the
+chapter's staged pipeline's first stage. The direction's evaluation is the
+same accuracy-versus-tokens curve plus the general suite; the exercise's
+comparison is the study.
+
+The relation to **test-time compute** is the choice of when to spend tokens.
+On-policy distillation trains a small student to match a teacher; the
+test-time methods of the later sections sample many answers or reason longer.
+A distilled student can be the sampler for the test-time methods; the
+teacher's advantage may be in the weights or in the test-time tokens, and the
+cost ledger's comparison is the currency. The chapter's scope: this section's
+teacher is a model distribution; the test-time sections' teachers are the
+verifiers and the sample counts.
+
+The method's **temperature's** argument: the reward's log-ratio at temperature
+1 versus a scaled temperature is the β's; the method's default is 1. A teacher
+at a low temperature's reward is sharp; the student's reverse KL fits the
+mode. The temperature's choice is the objective's hyperparameter; the
+chapter's table's "reverse KL" row's default is the teacher's ordinary
+distribution.
+
+### Worked Cases: The Estimators, the Budget and the Bounds <a id="opd-worked" name="opd-worked"></a>
+
+A worked response of length 3 makes the suffix sums concrete. Let the
+per-token rewards be $r\_1 = 0.5$, $r\_2 = -1.0$, $r\_3 = 2.0$ (log-ratio nats). The returns-to-go are
+$G\_1 = 0.5 - 1.0 + 2.0 = 1.5$, $G\_2 = -1.0 + 2.0 = 1.0$, $G\_3 = 2.0$; the return-to-go estimator weights the three tokens' scores by
+$(1.5, 1.0, 2.0)$, the discount-zero estimator by $(0.5, -1.0, 2.0)$. The sequence reward's sum is $1.5$; the
+score-function gradient is the sum of $G\_t \nabla\log Q(y\_t)$ times minus one. The difference
+between the estimators is the future rewards' contributions to the earlier
+tokens' weights: token 1's weight $1.5$ includes the future $-1 + 2 = +1$; token 2's
+$1.0$ includes the future $+2$; the discount-zero's weight's missing terms are
+the state-distribution effect. The KL identity's check: $\sum\_t r\_t = 1.5$; the sequence
+reverse KL's estimate with the reference's log-ratio's terms is the sample's
+$R$; the expectation over many samples approaches the KL, and the notebook's
+identity test to $10^{-10}$ is the exact check with a random reference.
+
+The budget's worked numbers: 64 prompts times 512 tokens is 32,768 generated
+student tokens per on-policy step; the teacher's scoring at $N\_{\text{ne}} \approx 6.9 \times 10^9$ is $2 \cdot 6.9 \cdot 10^9 \cdot 32{,}768 = 4.52 \times 10^{14}$ FLOPs;
+the student's training at $N\_{\text{ne}} \approx 1.4 \times 10^9$ is $2.75 \times 10^{14}$ FLOPs; the student's generation is $2 \cdot 1.4 \cdot 10^9 \cdot 32{,}768 = 9.17 \times 10^{13}$
+FLOPs (memory-bound in wall-clock). The GRPO step with 16 prompts and $K = 8$
+samples of 512 tokens generates 65,536 tokens: twice the on-policy step's
+tokens; at one-hour calibration the GRPO arm's steps are fewer. The tokens to
+80% of the best final accuracy (`tab_lm_opd_cost`) compares the arms on the generated-token
+axis: the on-policy arm's one-sample-per-prompt gives it more prompts per
+token; the teacher's scoring's FLOPs are its extra cost.
+
+The DAgger bounds' numbers: with per-step disagreement $\varepsilon = 0.1$ and horizon $T = 10$,
+the condition (i) bound $\varepsilon T(T+1)/2 = 0.1 \cdot 55 = 5.5$ versus $\varepsilon T^2 = 10$, the shortfall 's bound at most 10; the
+condition (ii) bound $u\varepsilon T = 0.1 \cdot 10 = 1$ if $u = 1$. The linear bound is 5.5 times smaller than
+the quadratic at these numbers; the ratio grows with $T$. For a soft teacher
+the disagreement's per-step total variation is the analogue of ε; the Pinsker
+bound $\sqrt{D\_{\text{KL}}/2}$ at $D\_{\text{KL}} = 0.02$ nats is $\sqrt{0.01} = 0.1$; the numbers show the bound's scale, not a
+prediction of the language model's accuracy.
+
+The two-estimator toy's numbers: on the tabular toy with vocabulary 3 and
+length 3, the return-to-go gradient and the discount-zero gradient have cosine
+about 0.98 and relative difference about 0.3; the finite-difference check to
+$10^{-8}$ is the exact gradient's referee; the KL identity's $10^{-10}$ is the
+expectation's. The position-KL figure's threshold $\log 10^{-3}$ is the first-bad-token
+marker: a per-token KL above the threshold at position $t$ marks the first bad
+token; the figure's flat-then-jump shape is the offline failure's picture. The
+worked cases are the arithmetic a reader checks before trusting the tables;
+the section's numbers and the checks agree with them.
+
+### The Practical Protocol: Choosing an Arm and Checking It <a id="opd-protocol" name="opd-protocol"></a>
+
+A reader who wants to run on-policy distillation starts from the student's
+checkpoint and the teacher's, and the protocol's first step is the S0 warm-up:
+a small SFT on a few hundred teacher samples teaches the response format and
+gives the student a non-degenerate starting distribution. The notebook's S0 is
+a one-epoch SFT on 500 teacher samples, committed as `lm-opd-student-sft0`; every arm starts
+from it. The warm-up matters because the first-token rewards and the
+parsable-answer rate at the raw base model are poor; the on-policy reward on
+an unparsable response is the teacher's log-probability of gibberish, which is
+a poor signal. The warm-up's size and the format's specification are the
+protocol's first hyperparameters; the exercise's S0 comparison is the control.
+
+The teacher's scoring's engineering is the second step. The student samples at
+temperature 1.0 with at most 512 tokens; the teacher scores the sampled tokens
+with a prefill over the full sequence (the prompt plus the response),
+computing the log-probability of each sampled token under the teacher's
+distribution; the reward is the teacher's log-probability minus the
+reference's at the same tokens. The teacher's forward is done at the same
+tokenization the student sampled (the template equality check); vLLM's
+log-probabilities differ from the trainer's and are recomputed under `no_grad` and
+charged to the ledger. The scoring's batch size and the teacher's memory (8B
+is 16 GB in bf16) are the T2's constraint; the Qwen3-4B fallback's 8.04 GB is
+the swap. On the T1, the teacher Qwen3-1.7B with 32-token response batches
+fits the 15 GiB slot.
+
+The arm's training step is one sample per prompt, 64 prompts per step at T2;
+the loss is the return-to-go estimator of the reverse KL; the optimizer is
+AdamW at $10^{-4}$ with the student's LoRA rank 16 on all linear layers (17,432,576
+adapter parameters). The generated-token budget is calibrated so the GRPO arm
+takes about one hour; the evaluations are at eight evenly spaced points; three
+seeds run per arm. The GRPO arm's $K = 8$, 16 prompts per step, the verifier's
+exact reward and the clipped surrogate of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr); the offline arm's teacher
+top-32 forward KL; the OPSD arm's privileged-teacher reward with the assertion
+that the student's prompt has no hint.
+
+The protocol's checks are the chapter's tests: the KL identity to $10^{-10}$ with a
+random reference; the return-to-go gradient against finite differences to $10^{-8}$
+on the toy; the token log-probabilities against `F.cross_entropy(reduction='none')` to $10^{-6}$; the trainer's
+log-probabilities of 32 sampled responses against the sampler's within the
+staff tolerance; `d2l.opd_loss(mode='full')` against TRL's `GKDTrainer` at $\beta = 1$ on identical logits to $10^{-5}$ in
+fp32; the first-8-token teacher log-probability with and without the empty
+think block. The checks precede the training's claims; a failed check stops
+the run.
+
+The run's reporting fields: S0's checkpoint, the teacher's revision, the
+student's revision and LoRA settings, the tokenizer and template, the sampling
+temperature and response cap, the optimizer and learning rate, the seeds, the
+evaluation grid, the three splits, the metrics, and the ledger. The claim's
+rule: on-policy distillation reaches the offline arm's accuracy at fewer
+generated tokens only if the paired interval excludes zero for at least two of
+three seeds and the seed ranges do not overlap; otherwise the table says
+"unresolved". The T1's claims are limited to the code's correctness and a
+written report; the T2's curve is the headline.
+
+The protocol's variants: the `mode='sampled'` versus `mode='full'` (the sampled mode's one-sample
+estimate of the reverse KL versus the full top-32 cache at the student's
+tokens); a stale rollout's ratio; a different teacher's size; a temperature's
+sweep. The section's arm list and the exercises' variants are the design
+space; each variant changes one field of the protocol's report.
+
+### Open Problems in On-Policy Distillation <a id="opd-open" name="opd-open"></a>
+
+The teacher's errors are the first open problem. A teacher is not a verifier;
+its distribution can be wrong on a problem, and the student's reverse KL to a
+wrong teacher is a wrong answer learned confidently. The remedy is a stronger
+or an ensembled teacher, a filtered teacher's data, or a verifier's reward
+mixed with the teacher's dense signal. The mixed objective's form is the
+KL-regularized RL with the teacher as the reference and a verifier's terminal
+reward; its optimum is the tilted distribution toward the verifier's reward
+and anchored at the teacher. The chapter's next section (RLVR) is the
+verifier's side; the mixed method's evaluation is the open direction. The
+teacher's calibration and its errors' structure (systematic on a category) are
+the diagnostics.
+
+The variance's reduction is the second. The return-to-go estimator's variance
+grows with the response length and the dense reward's terms; the baseline is
+the missing piece (the section says no critic, but variance reduction's
+baselines are not necessarily learned critics). A baseline that is the
+teacher's own expected future reward is computable from the teacher's
+distribution; a group baseline over multiple samples per prompt is possible
+but multiplies the sampling cost (the one-sample premise). The exercise's
+baseline comparison is the measurement; the open question is which baseline is
+cheap enough to keep the method's sample advantage.
+
+The teacher scoring's cost is the third. The teacher's forward over the
+student's responses is a compute-bound prefill; a larger teacher's scoring can
+dominate the ledger. The possible reductions: a smaller teacher, a distilled
+teacher (the teacher itself distilled), a cached teacher's representation (the
+prefixes' KV caches reused), a teacher's head only (the student's hidden
+states with the teacher's head, feature-level). The shared-prefix cache across
+the student's prompts is the engineering direction: the teacher's scoring's
+prefill includes the prompt, and the prompts' prefix caches can be reused
+across the responses of the same prompt (one sample per prompt in this method
+makes the prompt's cache reuse less valuable than $K$ samples'). The cost
+ledger's all-in column is the number to reduce.
+
+The response length and the long reasoning traces are the fourth. The method's
+512-token cap is short; a reasoning model's traces are thousands of tokens,
+and the return-to-go's variance grows with the length. The truncation's bias
+and the long-horizon's variance are the scaling's open questions; the
+on-policy method's advantage (one sample, dense reward) persists, but the
+teacher's scoring's cost and the reward's variance scale with the length. The
+chapter's later sections' reasoning traces are the test bed; the on-policy
+distillation's adaptation to long traces is the work.
+
+The distillation and RL's scaling comparison is the fifth. The section's
+hypothesis is the token efficiency; the chapter's scaling curve for RL
+(accuracy against compute, the sigmoid of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)) is the RL's side; the on-policy
+distillation's scaling curve is the method's. The comparison at the frontier's
+scale is the open empirical question: at matched all-in FLOPs, which method's
+accuracy is higher, and the accuracy's asymptote differs by how. The chapter's
+T2's one-hour budget is small; the scaling's extrapolation is not a claim.
+
+The safety and evaluation's open question is the last. A distilled student
+copies the teacher's style and biases; an on-policy student's samples are the
+student's own, so the teacher's reward's density labels them, and any exploit
+the teacher's reward contains (length, format, sycophancy) is a dense reward's
+exploit. The evaluation's unbiased referee is the [Section 25.6](24_chapter_lm-08-rl.md#sec_lm_overoptimization) machinery; the
+distillation's claims should report the referee and the length, as the
+reward-model sections do. The open direction is a teacher whose reward is
+calibrated and debiased, or a mixed reward with a verifier's exactness.
+
+### Checks, Tests and the Toy <a id="opd-checks" name="opd-checks"></a>
+
+The section's checks are grouped into identity tests, estimator tests,
+numerical tests and oracle tests. The **identity** tests: the KL identity $D\_{\text{KL}}(Q\Vert P) = D\_{\text{KL}}(Q\Vert \pi\_{\text{ref}}) - \mathbb{E}\_Q[R]$
+to $10^{-10}$ with a random reference; the optimum at $\beta = 1$ is the teacher; the $\beta$'s
+general optimum's limits. The **estimator** tests: the return-to-go gradient
+against finite differences to $10^{-8}$ on the toy; the discount-zero estimator's
+cosine 0.98 and relative difference 0.3; the sampled mode's variance; the
+ratio's no-drift limit at lag zero. The **numerical** tests: the token
+log-probabilities against `F.cross_entropy(reduction='none')` to $10^{-6}$; the trainer-sampler gap on 32 responses;
+the first-8-token teacher log-probabilities with and without the empty think
+block; the fp32 log-softmax check. The **oracle** tests: `d2l.opd_loss(mode='full')` against TRL's `GKDTrainer`
+at $\beta = 1$ on identical logits to $10^{-5}$ fp32; `d2l.token_logprobs` against `F.cross_entropy`; the `d2l.kd_topk_loss` check
+from [Section 26.1](#sec_lm_distillation) for the offline arm.
+
+The toy's specification matters for the checks' reproducibility. The tabular
+toy's vocabulary is 3, the length 3, the teacher and the student are tables
+over the 27 sequences, and the reward is the teacher's log-probability minus
+the reference's; the estimator's gradient is a finite difference on the
+27-entry distribution. The toy's numbers — cosine 0.98, relative difference
+0.3, the finite-difference 0.98 agreement — are the chapter's; the check's
+tolerance is $10^{-8}$ for the finite difference and $10^{-10}$ for the identity. The toy's
+role is the mechanism's demonstration and the code's test; the toy's numbers
+are not the language model's predictions.
+
+The position-KL diagnostic's test is the first-bad-token figure. The per-token
+reverse KL of the student's samples to the teacher is computed position by
+position; the first position where it exceeds $\log 10^{-3}$ is marked the first bad
+token; the figure's flat-then-jump shape is the offline distillation's
+failure. The check is that the diagnostic's computation is the per-token KL's
+sum's terms (the decomposition's per-position terms), and that the threshold's
+choice is stated. The exercise's position-KL curve for the on-policy arm's
+student is the diagnostic's comparison.
+
+The checks' cost and precedence: the identity and estimator tests are CPU
+fixtures, seconds; the numerical tests need the models, minutes; the oracle
+tests need the TRL install; the training's claims come after all. The T1's
+checks are the correctness of the estimator code and the two toy checks,
+written in the report; the T2's are the full set. The check list is the
+section's guard against the plausible-but-wrong: a reward with the wrong sign,
+a KL with the reversed argument order, a template's mismatch, a ratio's stale
+denominator — each has a test.
+
+The toy's equations are the section's compact form: the sequence reward's sum,
+the return-to-go's suffix, the score-function gradient, the optimum's tilted
+form, the two estimators' variance and bias, the DAgger conditions' two
+bounds. A reader who can reproduce the toy's numbers by hand has the section's
+mechanics; the language-model's run is the same mechanics at the model's
+scale.
+
+### Variants and Extensions of On-Policy Distillation <a id="opd-variants" name="opd-variants"></a>
+
+The method's variants change one of the four choices: the estimator, the
+divergence, the teacher's reward's form, or the data's source. The
+**full-distribution** variant scores the teacher's whole top-$k$ distribution
+at the student's sampled prefixes and computes the reverse KL's gradient
+exactly at those positions (the `mode='full'` of the notebook), against the sampled
+variant's one-sample estimate at the sampled tokens; the full mode removes the
+sampling variance of the reverse KL at the price of the top-$k$ cache at the
+student's prefixes (the cache must be built on the student's samples, which is
+the online cost) and of the forward's top-$k$ storage. Its reverse KL's
+gradient's expectation is the exact expectation at the visited states; its
+variance is the students' prefixes' sampling only.
+
+The **JSD** variant replaces the reverse divergence with the generalized JSD
+with mixing $\alpha$; the mixed divergence interpolates the mass-covering and
+mode-seeking behavior; the optimal $\alpha$ is a hyperparameter, chosen on the
+development set (the section's default is the reverse KL's $\alpha = 0$ limit). The
+**forward-KL-on-student-prefixes** variant is a different point: the forward
+divergence on the student's prefixes is not the sequence forward KL (the
+latter's expectation is under the teacher's prefixes) and is not the reverse
+KL; it is a hybrid whose optimum is not the teacher unless the prefixes'
+distribution is also the teacher's. The table's rows are the well-defined
+points; a variant not in the table should be checked against the decomposition
+before it is named.
+
+The **teacher's reward's forms** vary: the teacher's log-probability minus the
+reference's (the section's), the teacher's log-probability with no reference
+(the reference equal to the uniform vocabulary), the length-normalized
+log-probability (the per-token mean), or a length penalty added to the reward.
+The length normalization changes the objective: the sequence reward's
+per-token mean makes the reward of a long response comparable with a short
+one's; the length penalty prices the length; and the teacher's distribution's
+temperature is the reward's scale (the β). The teacher's reward's form is the
+objective's design; the chapter's main arm uses the log-ratio at β = 1.
+
+The **data's source** variants are the on-policy samples (the section's), a
+mixture of the student's and the teacher's prefixes (GKD's mixing), a stale
+student's samples (the asynchronous variant with the ratio), or the student's
+samples with a privileged teacher's context (OPSD). The mixed-prefix variant's
+schedule from the teacher's to the student's is the warm-up's alternative; the
+stale variant's ratio's correction is the systems section's; the privileged
+variant's hint is the data's information. The data's source is the row of the
+prefix table's column and the variants' comparisons must match the source.
+
+The **multiple-teacher** variant's reward is a combination of several
+teachers' log-ratios (a mean, a minimum, a mixture): a minimum over teachers
+is the pessimistic combination the reward-model ensembles of [Section 25.6](24_chapter_lm-08-rl.md#sec_lm_overoptimization) use; a mean
+is the average teacher; the teachers' agreement's variance is the uncertainty.
+The **self-teacher** variant uses the student's own later checkpoint or its
+longer-context version as the teacher; the difference is the context or the
+training's improvement. The **verifier-mixed** variant adds a terminal
+verifier reward to the dense teacher reward: the objective becomes the
+KL-regularized RL with the teacher as the reference and the verifier as the
+terminal reward; the KR's optimal tilted distribution is toward the verifier
+and anchored at the teacher. The mixed reward's per-token form is the
+teacher's reward plus the verifier's reward at the last token, which is the
+PPO-RLHF's reward of [Section 25.2](24_chapter_lm-08-rl.md#sec_lm_rlhf_ppo) with the teacher's log-ratio as the KL's reference;
+the section's next section is the verifier's side.
+
+The **implementation** variants concern the teacher's scoring and the weight
+sharing. The teacher can score with a full forward over the response's tokens
+(the section's), with a cached prefix for the prompt (the prompt's KV cache
+reused across the responses of the same prompt), or with the teacher's head on
+the student's hidden states (a feature-based approximation). The first is the
+exact reward; the second is the same reward with cheaper prefill; the third is
+a different (and possibly wrong) reward, because the student's hidden states'
+distribution differs from the teacher's. The notebook's ledger charges the
+exact scoring; the cache variant's saving is the prompt's prefill's share of
+the teacher's cost, which is the `u/(c_0+...)` ratio of [Section 27.3](24_chapter_lm-10-agents.md#sec_lm_agent_loops)'s context arithmetic applied
+to the teacher's scoring. A prefix cache is valid only if the template is
+prefix-stable, the same condition as the agent's.
+
+The **scale** variants: teacher and student sizes, the response length's cap,
+the number of prompts per step, the learning rate's schedule, the LoRA rank,
+the seeds. The section's numbers are one point; the scaling's curves are the
+open problem. The **safety** variants: the teacher's reward can be debiased
+(the length residualization of [Section 25.6](24_chapter_lm-08-rl.md#sec_lm_overoptimization)) or the student's samples filtered; the
+distilled student's refusal behavior is the teacher's, which the safety
+evaluation of [Section 25.7](24_chapter_lm-08-rl.md#sec_lm_safety) measures. The variants are the design space; the section's
+measured point is the on-policy distillation with the reverse KL at β = 1 on
+the student's samples with one sample per prompt.
+
+The section's final summary is a checklist for running the method. Start from
+an S0 checkpoint whose format the student can produce; sample once per prompt
+from the student at temperature 1.0 with the response cap; score the sampled
+tokens with the teacher under the student's template and tokenization, minus
+the reference's log-probabilities; form the per-token rewards and the
+returns-to-go; take the score-function gradient; compare at matched generated
+tokens against the offline arm and GRPO, with the three splits and the three
+seeds; report the teacher's accuracy, the student's accuracy, the length, the
+KL and the ledger; and state the claim only under the paired interval and
+seed-range rule. A run that skips the S0 warm-up, mixes templates, or compares
+at matched steps is not the section's comparison; the checklist is what makes
+the run comparable.
+
+The worked numbers and the checks make the section's method reproducible at
+the notebook's scale. The toy's suffix sums $(1.5, 1.0, 2.0)$ against $(0.5, -1.0, 2.0)$, the
+finite-difference agreement, the KL identity, the training step's 32,768
+generated tokens, the teacher's $4.52 \times 10^{14}$ FLOPs, the cosine of 0.98 and the relative
+difference of 0.3, the two conditions' bounds at $\varepsilon = 0.1$ and $T = 10$ and the Pinsker
+bound at a KL of 0.02 nats are the numbers a reader can check. A reported
+on-policy distillation result that contradicts one of them has a different
+convention or an error; the section's tables agree with them.
+
+The section's scope is one student-teacher pair and one prompt distribution;
+the method's name is broader than the experiment. A reader who applies it
+elsewhere should bring the pair, the prompt set, the reference, the
+temperature and the matched-token budget into the report, because each changes
+the objective or the comparison. The section's claims are the numbers it
+measured; the method's general claim — that a dense teacher's reward on the
+student's own prefixes is a cheaper signal than a sparse verifier's — is the
+hypothesis the cost ledger and the three-split comparison test.
+
 ### What the Notebook Measures <a id="opd-notebook" name="opd-notebook"></a>
 
 The notebook asks whether, at matched generated tokens, offline distillation,
@@ -1520,6 +2402,49 @@ with rollout batches of at most 32 and responses of at most 256 tokens.
   difference only under the paired interval and seed-range rule; T1 hosts the
   0.6B reduction and the mini-assignment.
 
+- On-policy distillation samples $y\sim Q$ and rewards each token by $r\_t = \log P(y\_t\mid s\_t) - \log\pi\_{\text{ref}}(y\_t\mid s\_t)$; the
+  sequence reward makes the reverse KL a KL-regularized objective whose
+  optimum at $\beta = 1$ is the teacher, and $Q^\ast \propto \pi\_{\text{ref}}^{1-1/\beta}P^{1/\beta}$ interpolates reference and teacher.
+- The exact gradient uses the return-to-go $G\_t = \sum\_{t'\ge t} r\_{t'}$; the discount-zero per-token
+  estimator drops the state-distribution term and is unbiased only at fixed
+  states (toy: cosine $\approx 0.98$, relative difference $\approx 0.3$); the finite-difference
+  check is to $10^{-8}$ and the KL identity to $10^{-10}$; a stale rollout needs the
+  clipped ratio.
+- DAgger's conditions: offline distillation bounds condition (i) on the
+  teacher's states ($\varepsilon T^2$), on-policy distillation condition (ii) on the
+  student's states ($u\varepsilon T$); the soft-teacher regret is bounded by total
+  variation ($\le \sqrt{D\_{\text{KL}}/2}$ by Pinsker) and the hybrid argument; this does not remove
+  compounding error, and the quadratic term returns when one deviation
+  irreversibly loses the reward.
+- The prefix/label table places SFT, sequence-level KD, teacher-prefix forward
+  KL, GKD (prefix mixing $\alpha$, JSD), on-policy distillation, GRPO and OPSD;
+  OPSD's privileged teacher must not leak its hint into the student prompt
+  (`d2l.privileged_prompt`), evaluation is question-only, and the privilege can be a shortcut (a
+  null arm is a valid result).
+- Cost: on-policy distillation uses one sample per prompt against GRPO's $K=8$,
+  plus the teacher's compute-bound scoring ($2N\_{\text{ne}}$/token) against student decode
+  (memory-bound) and training ($6N\_{\text{ne}}$/token); the all-in column includes the
+  teacher's generation/cache; 64 prompts $\times$ 512 tokens = 32,768 tokens per
+  step, teacher scoring $\approx 4.52\times10^{14}$ FLOPs on 8B; the claim is tokens to 80% of best
+  final accuracy, with wall-clock beside FLOPs.
+- Numerics: fp32 log-softmax over bf16 logits, log-probability checks to $10^{-6}$,
+  trainer-sampler gap measured on 32 responses, template first-token check
+  with/without the empty think block, truncation at 512 tokens counted and
+  flagged, vLLM log-probabilities recomputed under `no_grad` and charged to the
+  ledger.
+- Evaluation on $500$ each of unseen templates, harder problems and public GSM8K
+  test with 8 evaluations over a generated-token budget, three seeds, S0
+  warm-up on 500 teacher samples, paired intervals and seed-range rules (a
+  claim requires the interval to exclude zero in at least two of three seeds;
+  otherwise "unresolved"); T1 is a 0.6B reduction with code-correctness checks
+  and a written report.
+- The method's position: dense teacher reward (DAgger condition satisfied)
+  versus verifier reward's exactness; dense rewards copy the teacher's errors,
+  biases and style; the mixed RL with a verifier terminal reward and a teacher
+  KL term is the composition; open problems are teacher error, variance
+  reduction without a critic, teacher-scoring cost, long traces, scaling
+  against RL and the teacher's own biases.
+
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
 1. **(derive) The DAgger bound for a soft expert.** Reproduce the bound for a
@@ -1549,6 +2474,33 @@ with rollout batches of at most 32 and responses of at most 256 tokens.
    the last stage after an RL run and compare it with the RL start and with
    OPSD; if the OPSD arm is null, use it as the cautionary baseline and state
    what the privilege would have to contain to earn its place.
+
+1. **(derive) The estimator gap.** For a length-3 response with per-token
+   rewards $(0.5, -1.0, 2.0)$, compute the suffix sums $G\_t$ and the discount-zero weights, and
+   identify the missing state-distribution terms; show the two gradients
+   coincide when the future rewards do not depend on earlier actions.
+1. **(derive) Pinsker and the hybrid bound.** For a soft teacher's per-step
+   total variation bounded by $v$, sum the hybrid argument over $T$ steps and
+   compare with the Pinsker bound $\sqrt{D\_{\text{KL}}/2}$; state which condition of the
+   compounding-error proposition each method satisfies.
+1. **(derive) The teacher-scoring FLOPs.** For 64 prompts $\times$ 512 tokens and
+   an 8B teacher ($N\_{\text{ne}} \approx 6.9 \times 10^9$), derive the teacher's scoring FLOPs and compare with
+   the student's training FLOPs at 1.7B; compute the all-in FLOPs per
+   generated token.
+1. **(measure) Sampled against full estimator.** Run `mode='sampled'` and `mode='full'` at the same
+   budget and report the reverse-KL estimate's variance, the teacher tokens
+   and wall-clock; say what the full-distribution mode pays for the reduced
+   variance.
+1. **(measure) Teacher size.** Compare Qwen3-4B and Qwen3-8B teachers on the
+   on-policy arm at matched student and generated-token budgets; report
+   accuracy on the three splits and the teacher screening's FLOPs.
+1. **(check) The template and first-token rewards.** Print the teacher's
+   log-probability of the first 8 response tokens with and without the empty
+   think block, and check the student's tokenization at the same rendering.
+1. **(open) On-policy distillation after RL.** Run the RLVR arm of the next
+   section and then a final on-policy distillation stage; compare accuracy,
+   response length and KL to the RL start and to the OPSD arm, and state what
+   the final stage restores or loses.
 
 ## Training Reasoning Models <a id="sec_lm_reasoning_training" name="sec_lm_reasoning_training"></a>
 
