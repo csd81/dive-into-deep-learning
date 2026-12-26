@@ -1092,6 +1092,7 @@ summed, the depth arms are fractions of $P$, the absorption rows are
 thresholds in units of $\eta$, and the data-size arms are $n$. A table that
 reports a memory without saying which row of the ledger it is, or an accuracy
 without the arm, is ambiguous in the way the notation note exists to prevent.
+
 The committed tables carry the row and the arm in their headers for that
 reason, and the checker refuses a table missing its column labels.
 
@@ -5249,6 +5250,1065 @@ on top. The notebook reports the adapter-on-quantized and merged-bf16 models
 separately — never "merge into NF4" — because their weights and their outputs
 differ.
 
+### Quantization Basics: Grids, Blockwise and Error <a id="qlora-quant-basics" name="qlora-quant-basics"></a>
+
+A quantizer maps a weight to an integer code in a grid, and the dequantizer
+maps the code back; the pair is a rounding to a finite set of levels, and its
+error is the difference between the weight and its reconstruction. Two grids
+cover most of the part. An **absmax grid** maps a block by one scale to signed
+integer codes: with the block's absolute maximum a and a q_max-level integer
+range, the scale is a/q_max and the code is w divided by the scale, rounded
+and
+clamped. An **affine grid** stores a scale and a zero point: the block's range
+[min, max] maps onto the integer range [0, 2^b − 1], so a range that does not
+straddle zero is not wasted on the signs, and zero is represented exactly. The
+**per-tensor** scale shares one range over the whole matrix; the **per-block**
+scale gives each block of B consecutive values its own range and step.
+
+The **error's statistics** follow from the step. A uniform grid with step Δ
+rounds each weight to the nearest level; the rounding error is uniform on
+[-Δ/2, Δ/2] in the ideal model, with variance Δ²/12. The uniform error Δ²/12
+is the section's baseline. For the **absmax blockwise** grid the step is the
+block's range a_B divided by the q_max levels, so the error's variance is
+
+$$\frac{(1 - 1/B)\\, \mathbb{E}[a\_B^2]}{12 q\_{\max}^2},$$
+
+the section's blockwise formula: the factor (1 − 1/B) accounts for the one
+element (the block's maximum) that is represented exactly and contributes no
+error, and the variance grows with the ratio of the outliers to the block's
+step. The formula's lesson is the opening cell's: a block of 64 values with
+one
+outlier has its scale set by the outlier, its step is large, and most of the
+block's small values round to zero.
+
+**The metrics** are three. The relative Frobenius error ‖W − Ŵ‖_F/‖W‖_F is
+the dequantized weight's error against the original; the
+signal-to-quantization-
+noise ratio puts the same ratio on a decibel scale, 20 log₁₀(‖W‖/‖W − Ŵ‖); and
+the per-block guarantees are the statements that hold block by block: the
+block's largest-magnitude element is represented exactly (it sets the scale),
+zero is represented exactly (its code is 0 on the absmax grid), and every
+block's error is bounded by its own range.
+
+**The container** is `d2l.QTensor`, whose fields are `codes`, `scales`,
+`zeros`, `block_size`, `shape` and `bits`. Its layout is a contract with the
+inference chapters: codes pack two per byte along the input dimension, the
+even
+element sits in the high nibble, one scale per block of 64, and the block axis
+runs along the last dimension. Every Qwen3 projection width, 1,024 to 12,288,
+is a multiple of every block size in {16, 32, 64, 128, 256}, and a width that
+is
+not a multiple raises rather than padding silently. The **packing** is exact:
+pack then unpack returns the codes bitwise, checked. The **quantization entry
+points** are `d2l.quantize_blockwise(W, block_size=64)` and
+`d2l.dequantize(q)`; the cell measures the error against W.
+
+**The block size** trades the scale overhead against the error. A smaller
+block
+gives each block a narrower range and a smaller step — less error — at the
+cost of more scales; a larger block shares one range and one scale over more
+values and loses to the outliers. The notebook's error table — `lm-ch07-quant-errors`,
+per tensor, on Qwen3-0.6B and 1.7B weights — is the measurement, and the
+accounting of the scales is the double-quantization subsection's.
+
+### NF4, Lloyd-Max and Entropy in Detail <a id="qlora-nf4-detail" name="qlora-nf4-detail"></a>
+
+NF4 is a codebook grid rather than a uniform one: its 16 levels sit at the
+quantiles of a standard normal distribution, normalized by the block's
+absolute
+maximum, so that each level is used about equally often on Gaussian weights.
+The notebook reproduces its 16 values — from −1 through −0.6962 to 0.7230 and
+1 — from the inverse normal CDF with offset 0.9677 and compares them with
+bitsandbytes' table to $10^{-7}$.
+
+**The construction** is the normal quantile rule. Divide the standard normal's
+mass into 16 equal-probability cells: the cell boundaries are the quantiles at
+(i + 0.5)/16 for i = 0, …, 15; take the inverse normal CDF there; and
+normalize
+so that the largest magnitude is 1 (the offset 0.9677 is the normalization
+constant the paper uses). The levels are not the centroids of the cells — the
+paper's grid is the quantile grid — and the result is a 16-level codebook
+whose
+levels cluster near zero (where the normal's mass is) and spread in the tails.
+On a Gaussian weight block, the absmax scaling maps the block into [-1, 1] and
+NF4's levels are used about equally often, which is the entropy statement.
+
+**Entropy against squared error.** NF4 answers a question about entropy rather
+than about mean squared error. The equal-probability bins maximize the code
+entropy, log₂ k bits: with 16 equally likely codes the entropy is 4 bits. A
+Lloyd-Max quantizer instead minimizes the mean squared error: its levels are
+the conditional means of the bins and its boundaries the midpoints between
+them, found by iterating. For a Gaussian with k = 16 levels, the Lloyd-Max
+grid
+has error 0.0095σ² and entropy 3.77 bits, while the equal-probability grid
+with
+centroid levels has error 0.0222σ² and entropy 4.00 bits: the entropy-maximal
+grid pays in distortion, the distortion-minimal grid pays in entropy. With
+four levels on a standard normal the difference is visible in the levels: the
+equal-probability boundaries are at ±0.674 with centroids ±0.32 and ±1.27,
+against the Lloyd-Max boundaries at ±0.98 with levels ±0.45 and ±1.51.
+
+**The measured errors** on Gaussian blocks of B = 64 are 0.0116 for int4,
+0.0084 for NF4 and 0.0076 for a fitted grid, in units of σ². The fitted grid's
+0.0076 is the Lloyd-Max fit to the actual distribution; NF4's 0.0084 is the
+quantile codebook with its levels fixed a priori; int4's 0.0116 is the uniform
+grid, the worst of the three. The ordering is the section's error claim: NF4
+gives lower weight and output error than int4 at equal storage, with the loss
+gap following in direction.
+
+**What NF4 is not** is a Lloyd-Max quantizer: its levels do not minimize the
+squared error and the fitted grid does better on the measurement. Its
+advantage
+is that the levels are fixed, shared across every block and every model, with
+no per-block table to store; the codebook is four bits of code and nothing
+else. The **asymmetry** of the levels around zero — the grid is not symmetric
+—
+is the quantile rule's consequence; the grid's maximum magnitude is 1 and the
+zero level is exactly 0 (the middle of the 16 values), so the per-block
+guarantee that zero is exact holds.
+
+### Scales, Double Quantization and the Bit Accounting in Detail <a id="qlora-scales" name="qlora-scales"></a>
+
+The scales are a cost of their own, and the section's bit accounting is the
+arithmetic that turns a code width into a storage size. A block of B weights
+carries one scale; an fp32 scale is 32 bits, so the scale's share is 32/B bits
+per weight: at B = 64, 0.5 bits, and NF4 with fp32 scales is 4.5 bits per
+parameter. The **double quantization** quantizes the scales themselves: blocks
+of 256 scales are stored as 8-bit values around their mean, with one fp32
+absolute maximum per 256-scale block. Each 8-bit scale is shared by 64
+weights, adding 8/64 = 0.125 bits, and the fp32 block scale adds
+32/(256 × 64) ≈ 0.002 bits, for 4.127 bits per parameter in all: 4 for the
+codes, 0.125 for the quantized scales, 0.002 for the block scales. Integer
+four-bit weights with fp16 scales in groups of 128 are 4 + 16/128 = 4.125
+bits:
+the two formats land within 0.002 bits of each other by different routes.
+
+**The general formula** is bits per parameter = b + s_scale/B + s_block/(B ×
+number of scales per block): with b the code width, s_scale the scale's bits
+and s_block the block-scale's bits. The table of common formats: int4 with
+fp32 per-tensor scales ≈ 4.0000 + 32/(number of weights) ≈ 4; int4 with fp16
+group-128 scales 4.125; NF4 with fp32 block-64 scales 4.5; NF4 with double
+quantization 4.127; NF4 with 8-bit scales of block-32 groups 4.25. The formula
+is the arithmetic the exercise's "bits saved by double quantization" uses:
+4.5 − 4.127 = 0.373 bits per parameter, which for the 6.95 billion linear
+parameters of Qwen3-8B is 0.373 × 6.95 × 10⁹ / 8 bytes ≈ 0.32 GB.
+
+**"Four-bit" is a code width, not a file size:** the scales add 0.125 to 0.5
+bits, and the embedding and head stay in bf16. On Qwen3-8B the embedding and
+the tied head are 1.24 billion parameters at 2 bytes = 2.48 GB, 41 percent of
+the quantized weights' bytes; the 6.95 billion linear parameters at 4.127 bits
+are 3.59 GB (3.34 GiB). The static total is about 5.7 GiB for the headline 8B
+run, against the 16.4 GB of the bf16 weights — the difference the 15 GiB slot
+turns on. The **share** is why quantizing the linear layers alone caps the
+savings: leaving 41 percent of the weights in bf16 means the ceiling is the
+3.34 GiB of the quantized part plus the 2.48 GB of the rest, not the 4 bits'
+naive 2.05 GB for the whole model.
+
+**The worked tensor.** Qwen3-8B's `down_proj` has 50,331,648 parameters
+(shape 4,096 × 12,288? the exercise states the count). In bf16 it is
+2 bytes × 50,331,648 = 100.66 MB. In NF4 its codes are 4 bits × 50,331,648 =
+25.17 MB, its fp32 scales (one per 64) are 786,432 × 4 = 3.15 MB and the total
+is 28.31 MB. With double quantization the scales are 8 bits (0.79 MB) plus a
+block scale per 256 (3,072 × 4 = 12 KB), and the total is 25.97 MB: the
+exercise's
+25.96 MB to rounding. The example is the accounting in one tensor: 100.66 →
+28.31 → 25.96 MB.
+
+**The block size's trade**: the scales' share falls as B grows (32/B bits) and
+the error rises as the block's range is set by more values; the notebook's
+error table and the block-size figure are the two sides. The **`fake_quant_fp4`
+row** of the storage table is the MXFP4-like format of
+[Section 21.3](24_chapter_lm-04-pretraining.md#sec_lm_low_precision): a
+simulated low-precision format for the comparison, not a stored one.
+
+The **embedding's precision** is a choice the section makes: the embedding
+lookup and the head's projection stay in bf16 because the head's projection
+is the logits' last matrix and the embedding's rows are read once per token;
+quantizing them saves the 2.48 GB but the notebook does not. The alternative
+is the inference chapters' subject; the headline's accounting is the linear
+layers at 4.127 bits and the rest at bf16.
+
+### Fused Dequantization and Autograd in Detail <a id="qlora-kernel-detail" name="qlora-kernel-detail"></a>
+
+The memory benefit survives only if the dequantized weight is never
+materialized and saved for backward. The forward pass of `QuantLinear` runs a
+custom autograd function that receives the packed `QTensor` and the activation
+inputs, dequantizes blocks inside the matrix multiply, and saves the codes and
+scales for backward rather than a full bf16 weight; gradients flow to the
+adapters and never to the codes, so the weight gradient is `None`.
+
+**The forward** is the composition of the base's linear map and the adapter's
+branch. For the frozen base the quantized weight's blocks are dequantized one
+at a time — read the 64 codes (32 bytes), multiply by the block's scale (with
+the double-quantization's 8-bit scale and block scale applied) — and the
+activation's corresponding chunk is multiplied by the dequantized block; the
+temporary is a block, not the weight. Then the adapter's branch adds
+γB(Ax), with the adapters in fp32, and the output is the sum. The **saved
+tensors** are the codes, the scales, the input and the adapter's factors — not
+the dequantized weight.
+
+**The backward** recomputes the dequantized blocks from the codes and scales
+to
+form the gradient with respect to the input (Wᵀ g) and the gradients with
+respect to the adapters; there is no gradient with respect to the codes
+because the codes are uint8 and frozen — the weight gradient is `None`. The
+recomputation costs a second dequantization pass; the alternative — saving the
+bf16 weight — is what the naive path does and what the memory check detects.
+
+**The naive path's bug** is worth stating plainly because it leaves the loss
+unchanged: if an ordinary autograd `dequantize` sits in the forward pass, the
+autograd engine saves the dequantized weight for the backward, and the memory
+advantage is erased — the loss history is identical, the model trains the
+same,
+and `max_memory_allocated` is higher by the weight. The check is the peak
+memory's comparison: the custom function's peak memory is below the naive
+path's on eight stacked blocks.
+
+**The checks** fix the behavior exactly: `QuantLinear`'s forward equals
+`F.linear(x, dequantize(q))` bit for bit — the fused kernel and the
+dequantize-then-matmul path are the same arithmetic in a different order, and
+the check is bitwise; its backward agrees to $10^{-5}$ in fp32; the weight
+gradient is `None`; the codes are byte-equal after ten training steps; and the
+adapter gradients stay finite. The **dtype discipline**: the dequantized block
+is computed in bf16 (the compute dtype) from the bf16 scale, the activation is
+bf16, the adapter branch is fp32 and the sums are promoted — the precision
+policy of [Section 24.4](#sec_lm_lora) with the base's storage replaced by the
+codes.
+
+**The arithmetic** of the fused path is the base matrix multiply plus a small
+dequantization overhead per block; the naive path's arithmetic is the same
+multiply plus the dequantized weight's materialization. The fused kernel's
+speed is the memory's: the dequantization is a few bit operations per weight
+against a bf16 multiply-add; the section's `d2l.Benchmark` with
+`d2l.chip_specs` reports the dequantization-cost cell, and the regime in which
+the kernel is memory-bound is the exercise's dequantization-bytes question.
+
+**The optimizer states** are the smaller version of the same story. AdamW's
+two moments are 8 bytes per trainable parameter in fp32; blockwise 8-bit
+optimizer states store them in about 2 bytes, with the blocks quantized to 8
+bits, and a paged optimizer moves them to host memory when a spike would
+overflow the GPU. Both are one paragraph of the recipe and one flag in the
+library (`paged_adamw_8bit`), not a change to the objective. The notebook's
+8B run uses the paged 8-bit AdamW; the optimizer-state saving is the ledger's
+column beside the weights'.
+
+### LoftQ, Residual Initialization and Optimizer States in Detail <a id="qlora-loftq-detail" name="qlora-loftq-detail"></a>
+
+Quantizing a weight introduces an error, and an adapter initialized at zero
+begins by learning to correct an error it could have been told about.
+**LoftQ**
+alternates quantization and a rank-r singular value decomposition of the
+residual: quantize the weight, take the top-r singular directions of the
+difference between the weight and its dequantization as the adapter's
+initialization, subtract them, and quantize the rest again, for a handful of
+iterations — five in the notebook.
+
+**The algorithm**, step by step: start from the weight W. For each of the T
+iterations: quantize the current remainder with the chosen quantizer (NF4 with
+double quantization in the notebook); dequantize it; form the error E = the
+current remainder minus its dequantization; take the rank-r SVD of E and set
+the factors B, A to its top-r components; subtract BA from the current
+remainder. After the iterations the frozen quantized base is the last
+quantization, and the adapter's initialization (B, A) is the accumulated
+low-rank part. Training then begins from a point where the adapter already
+absorbs most of the quantization error: the first-iteration error is at most
+the plain quantization error on 20 weights — the check — and the step-0 loss
+gap is reduced.
+
+**Why the initialization helps the start and not the end.** At step 0 the
+ordinary QLoRA has a zero adapter and the base's quantization error in full;
+LoftQ has an adapter that has absorbed the error's leading directions. The
+start's loss gap is therefore smaller, and the first steps of training with
+LoftQ are not spent learning the correction. By the end of training, the
+adapter has trained for the same number of steps and the ordinary QLoRA has
+had time to learn the correction too: the notebook's claim is that LoftQ
+reduces the step-0 loss gap with a smaller or no advantage at the end. **The
+sensitivity** to the learning rate also changes with LoftQ — the initialized
+adapter is a different starting point — and the notebook reports it.
+
+**The residual's spectrum** is the reason a handful of iterations suffices:
+each iteration's SVD captures the leading directions of the current residual,
+and the residual after subtracting the top r directions shrinks by the
+Eckart–Young bound's tail. When the residual after T iterations is small, the
+adapter's initialization has absorbed the quantizer's error's leading part;
+the
+rank that absorbs the error is the exercise's question, and it grows with the
+block size's error.
+
+**The optimizer states** are a smaller version of the same story. AdamW's two
+moments are 8 bytes per trainable parameter in fp32; blockwise 8-bit optimizer
+states store them in about 2 bytes, with the blocks quantized to 8 bits — the
+same blockwise grid as the weights, at a lower precision's cost in error — and
+a **paged optimizer** moves them to host memory when a spike would overflow
+the
+GPU. Both are one paragraph of the recipe and one flag in the library
+(`paged_adamw_8bit`), not a change to the objective. For the adapter's 10
+million parameters the optimizer state is 80 MB in fp32 and about 20 MB in
+8-bit — a small share of the ledger — but for a full fine-tuning it is the
+row that decides whether a run fits, as [Section 24.1](#sec_lm_full_finetuning)
+ledgered.
+
+**The paging mechanism** is the spike's: the optimizer's step's temporary
+tensors on the GPU can overflow a slot that the static ledger says fits; the
+paged optimizer keeps the moments in host memory and pages them to the GPU for
+the step, so the spike's additional memory is bounded. The cost is the page
+transfer's time; the notebook's check is the peak memory's report, and the
+flag's presence in the 8B run's configuration.
+
+### Three Deployments, Merge and Precision in Detail <a id="qlora-deploy" name="qlora-deploy"></a>
+
+The result can be deployed in three ways that are three different models, and
+the section's rule is to report them separately, never "merge into NF4".
+
+**Adapter on the quantized base, unmerged.** The base stays in its codes and
+scales; the adapter stays in fp32; the forward dequantizes blocks on the fly
+in the kernel. This is the least-memory deployment — the base's 3.34 GiB plus
+the rest — and it is the training configuration's serving counterpart. The
+base's quantization error is present, and the adapter was trained against it,
+so the model is the model the training measured.
+
+**Merged into the dequantized bf16 base.** The base is dequantized to bf16
+(the quantization error is frozen in), the adapter is merged in fp32 (the
+merge of [Section 24.4](#sec_lm_lora)), and the result is a dense bf16 model.
+The output differs from the unmerged deployment's in two ways: the bf16 base
+has the quantization error frozen in rather than the codes, and the merge's
+rounding. Its memory is the bf16 model's (16.4 GB for 8B before quantization
+is undone) and its serving is the dense path's.
+
+**Merged and requantized.** The merged bf16 weight is quantized again: the
+second quantization adds a second error on top of the first, and the resulting
+codes are a new model. The section's caution about the first error's freeze is
+doubled: this deployment carries both errors.
+
+**Why not "merge into NF4".** A merged weight does not fit the NF4 grid: NF4
+is a 16-level codebook whose levels approximate Gaussian weights; the merged
+weight is not Gaussian's quantile grid's target, and the requantization's
+error is a new error. The phrase "merge into NF4" hides the second
+quantization; the section's three deployments make it explicit.
+
+**The comparisons.** The notebook reports the adapter-on-quantized and
+merged-bf16 models separately, with their outputs checked and their accuracy
+compared; the merge check against a quantized base uses `merged_weight` of
+[Section 24.4](#sec_lm_lora). A reader comparing a paper's "QLoRA accuracy"
+with a deployment's should ask which of the three the paper reported.
+
+### Worked Cases: Error, Bits and Memory by Numbers <a id="qlora-worked" name="qlora-worked"></a>
+
+**The outlier's block.** Take a block of 64 Gaussian values with one outlier
+of
+magnitude 10. The absmax grid's scale is 10/q_max; for int4 with q_max = 7 the
+step is 10/7 = 1.43, and any value below half the step, 0.71, rounds to zero.
+A standard normal has about 52 percent of its mass below 0.71 in magnitude, so
+about half the block rounds to zero: the opening cell's demonstration. The
+blockwise error formula's variance, (1 − 1/64) × 100/(12 × 49) = 0.984 × 0.170
+= 0.167, against the uniform grid's σ²/12 = 0.083 for a unit-variance block
+without the outlier — the outlier doubles the variance and half the codes are
+wasted.
+
+**The errors on Gaussian blocks of B = 64**: 0.0116 for int4, 0.0084 for NF4,
+0.0076 for the fitted grid, in units of σ². The scale is the blockwise
+Δ²/12: a block of 64 Gaussian values has a range of about 4 to 5 σ over the
+15 or 16 levels, a step of about 0.3σ, and Δ²/12 of about 0.007 to 0.008 σ²;
+the measured values sit at that order, and the ordering — NF4 below int4, the
+fitted grid below NF4 — is the section's error claim.
+
+**The bit accounting.** 32/B at B = 64 is 0.5 bits; NF4 with fp32 scales is
+4.5 bits; double quantization's 8/64 = 0.125 plus 32/(256 × 64) ≈ 0.002 gives
+4.127; int4 with fp16 group-128 scales is 4.125; the saving of double
+quantization is 0.373 bits per parameter, 0.32 GB on 6.95 billion linear
+parameters.
+
+**The 8B storage.** Sixteen point four GB in bf16; 6.95 billion linear
+parameters at 4.127 bits = 3.59 GB; 1.24 billion embedding and head at bf16 =
+2.48 GB; total about 6.07 GB = 5.65 GiB, the section's about 5.7 GiB. The
+embedding and head are 41 percent of the quantized weights' bytes:
+2.48/(3.59 + 2.48) = 0.409.
+
+**The `down_proj` tensor.** 50,331,648 parameters: bf16 100.66 MB; NF4 codes
+25.17 MB plus fp32 scales 3.15 MB = 28.31 MB; with double quantization 25.17 +
+0.79 + 0.012 = 25.97 MB, the exercise's 25.96.
+
+**The memory claim.** The 8B QLoRA run's peak memory sits under 15 GiB, a
+single deterministic measurement with allocated and reserved both reported; on
+1.7B, NF4 with double quantization lands within the three-seed noise of bf16
+LoRA on validation loss at about 3.5 times lower linear-layer base memory.
+The **codes check**: bitsandbytes' `quantize_4bit(w, blocksize=64,
+quant_type='nf4')` produces at least 99.99 percent identical codes and
+bit-identical dequantization on identical codes; its double quantization uses
+a
+dynamic 8-bit map, so with it the relative difference is at most 5 × 10⁻³, to
+be calibrated; torchao's `NF4Tensor` is the second oracle.
+
+### Evaluation Protocol and Statistics for QLoRA <a id="qlora-eval-protocol" name="qlora-eval-protocol"></a>
+
+The notebook's protocol is the chapter's four-field discipline at the
+quantized setting, and the protocol's first step is the error table.
+
+**The error table first.** The three quantizers — int4 absmax at block 64, NF4
+with fp32 scales, NF4 with double quantization — are run on Qwen3-0.6B and
+1.7B weights per tensor, committed as `lm-ch07-quant-errors`, before any
+training. The table's columns are the relative Frobenius error, the SQNR and
+the per-block guarantees; the table says which quantizer errs how much on real
+weights, and it is the section's first evidence for its error claim.
+
+**The headline run.** Qwen3-8B-Base in NF4 with double quantization: the 6.95
+billion linear parameters at 4.127 bits plus the 1.24 billion bf16 embedding
+and head parameters, about 5.7 GiB of static weights, with LoRA rank 16 on all
+linear layers, chunked loss, gradient checkpointing, micro-batch 1 to 2,
+sequence length 512 to 1,024, a paged 8-bit AdamW, at most 100 steps, and both
+`max_memory_allocated` and `max_memory_reserved` recorded. The headline is a
+memory measurement — under 15 GiB — a single deterministic measurement with
+both numbers reported.
+
+**The comparison.** Qwen3-1.7B-Base is trained for about 180 steps of 8,000
+tokens with identical data order and seeds {0, 1, 2}, at the learning rate
+chosen in [Section 24.4](#sec_lm_lora): bf16 LoRA, QLoRA NF4 with double
+quantization, the same with LoftQ for five iterations, and QLoRA with an int4
+absmax grid at block 64. The comparison is the accuracy claim's evidence:
+NF4 with double quantization within the three-seed noise of bf16 LoRA on
+validation loss at about 3.5 times lower linear-layer base memory.
+
+**The checks** are exact where the format allows: four-bit pack and unpack
+round-trip; the per-block guarantees hold on every block of a Gaussian tensor
+and of three real Qwen3 weights, with the absmax element and zero exact;
+`bitsandbytes.functional.quantize_4bit(w, blocksize=64, quant_type='nf4')`
+produces at least 99.99 percent identical codes and bit-identical
+dequantization on identical codes (its double quantization uses a dynamic
+8-bit map, so with it the relative difference is at most 5 × 10⁻³, to be
+calibrated); torchao's `NF4Tensor` is a second oracle; `QuantLinear`'s forward
+and backward are checked as above; and LoftQ's first-iteration error is
+checked against the plain quantization error on 20 weights.
+
+**The claims** that survive the noise are four: the 8B QLoRA run's peak memory
+sits under 15 GiB; on 1.7B, NF4 with double quantization lands within the
+three-seed noise of bf16 LoRA on validation loss at about 3.5 times lower
+linear-layer base memory; NF4 gives lower weight and output error than int4 at
+equal storage, with the loss gap following in direction; and LoftQ reduces the
+step-0 loss gap, with a smaller or no advantage at the end. The **reused
+pieces** are `d2l.LoRALinear` (`merged_weight` for the quantized base),
+`d2l.add_lora`, `d2l.sft_train`, `d2l.ft_memory` (which gains `quant`),
+`d2l.fake_quant_fp4` from [Section 21.3](24_chapter_lm-04-pretraining.md#sec_lm_low_precision)
+for the MXFP4-like row of the storage table, and `d2l.Benchmark` with
+`d2l.chip_specs` for the dequantization-cost cell.
+
+**The fallback.** If no bitsandbytes wheel resolves against the pinned torch,
+the oracle and the paged-optimizer demo are skipped and torchao stays as the
+oracle; the run's checklist records which oracle was available. The **layout
+contract**: the layout of `QTensor` is what [Chapter 28](24_chapter_lm-11-compression.md#chap_lm_compression)
+and [Chapter 29](24_chapter_lm-12-inference.md#chap_lm_inference) read; a
+chapter needing another nibble order repacks with a documented function rather
+than changing the layout here. Nibble order and block axis differ between
+libraries, so agreement with bitsandbytes is asserted on bytes, not on
+reconstructed floats.
+
+### Related Methods and Contrasts <a id="qlora-relations" name="qlora-relations"></a>
+
+Quantized fine-tuning is LoRA's layer with a smaller frozen base, and its
+neighbours are the quantization and low-precision methods of the other
+chapters.
+
+**Against LoRA ([Section 24.4](#sec_lm_lora)).** The adapter is the same
+layer: A and B, γ = α/r, fp32 on a bf16 base; the base's storage is the
+difference — codes and scales instead of bf16 weights. The merge, the
+disabled-adapter context and the state dict are shared; the quantized base's
+`merged_weight` hook is the one addition.
+
+**Against full fine-tuning ([Section 24.1](#sec_lm_full_finetuning)).** The
+ledger is the same arithmetic with the base's bytes per parameter replaced by
+the quantized few; the absorption argument explains the fp32 adapters; and the
+8-bit AdamW row of the ledger is the optimizer-state saving's origin.
+
+**Against inference quantization ([Chapter 28](24_chapter_lm-11-compression.md#chap_lm_compression)).**
+Inference quantization stores all weights at low bits for serving; quantized
+fine-tuning stores the frozen base at low bits while the adapters train. The
+`QTensor` layout is shared, and the fused dequantize-inside-the-matmul kernel
+is the inference chapters' kernel; the training adds the adapter branch and
+the backward recomputation.
+
+**Against low-precision training ([Section 21.3](24_chapter_lm-04-pretraining.md#sec_lm_low_precision)).**
+Low-precision training keeps the weights in a low-precision format and updates
+them; the section's `fake_quant_fp4` row simulates an MXFP4-like format for the
+storage table. Quantized fine-tuning's weights never update — the base is
+frozen, the adapters are fp32 — which is why the format's error is frozen in
+and the adapter must absorb it.
+
+**Against quantization-aware training.** QAT simulates quantization in the
+forward and trains the weights to be robust to it; QLoRA freezes the quantized
+weights and trains a low-rank correction. The shared object is the
+quantization error; QAT trains the full weight to reduce it, QLoRA trains the
+adapter to absorb it.
+
+**Against the relatives of Section 24.4.** PiSSA initializes the adapter from
+a weight's top singular directions; LoftQ initializes it from the
+quantization residual's top singular directions. The two are the same
+initialization idea at two objects: the weight itself and the weight's
+quantization error.
+
+**Against bitsandbytes and torchao.** The libraries are the section's oracles:
+bitsandbytes for the NF4 codebook and the double quantization, torchao for the
+second opinion, PEFT for the LoRA configuration. The agreement is asserted on
+bytes for the codes and on relative differences for the dequantization.
+
+### Limits of the Evidence <a id="qlora-limits" name="qlora-limits"></a>
+
+The section's evidence is the memory measurement and the 1.7B comparison.
+
+**The 8B memory claim** is a single deterministic measurement — one run, not a
+distribution — with both `max_memory_allocated` and `max_memory_reserved`
+reported. The under-15-GiB claim is a statement about that measurement and
+that configuration: rank 16 all-linear, chunked loss, gradient checkpointing,
+micro-batch 1 to 2, sequence length 512 to 1,024, at most 100 steps.
+
+**The 1.7B comparison** is three seeds, about 180 steps of 8,000 tokens and
+one
+learning rate — the one chosen in Section 24.4. The "within the three-seed
+noise" claim is at this budget; a longer run could separate the arms.
+
+**The bitsandbytes agreement** is on bytes: at least 99.99 percent identical
+codes; its double quantization's dynamic 8-bit map gives a relative difference
+of at most 5 × 10⁻³, "to be calibrated". The calibration is an honest caveat:
+the map is the library's, and the notebook's number is a bound to be refined.
+
+**The NF4 error claim** is weight and output error at equal storage, with the
+loss gap following in direction; the claim is about these quantizers on these
+weights, not about every codebook.
+
+**The LoftQ claim** is the step-0 loss gap reduced and a smaller or no
+advantage at the end; the end's equality is a reported result, not a failure.
+
+**The bf16 embedding and head** are the savings' ceiling: 1.24 billion
+parameters at bf16 are 41 percent of the quantized weights' bytes, and the
+section does not quantize them. A quantized embedding's accuracy is the
+inference chapters' question.
+
+**The single model family.** Qwen3's weights are the error table's; another
+family's weight distribution could change the codebook's error; NF4's levels
+are fixed a priori and the fitted grid beats them on the measurement, which is
+the section's own statement that the codebook is a choice.
+
+### Open Questions: Quantized Fine-Tuning <a id="qlora-open" name="qlora-open"></a>
+
+The section's evidence leaves the questions the literature is working on.
+
+The first is the **format's choice**. NF4's levels are the normal quantiles;
+the fitted grid beats them on the measured error; the inference chapters
+compare MXFP4 and the other float formats. Whether a codebook fitted per model
+— the fitted grid — is worth the per-model table, and whether the equal-
+probability levels' entropy advantage actually buys accuracy in training, are
+open; the section's error table is the first measurement.
+
+The second is the **quantized embedding and head**. The section keeps 1.24
+billion parameters in bf16 — 41 percent of the quantized weights' bytes — and
+the ceiling on the savings is the reason. Whether quantizing the embedding and
+the head at which precision keeps the loss, and whether their quantization
+error behaves differently from the linear layers', is the next step the
+inference chapters' formats enable.
+
+The third is the **adapter's absorption of the error**. LoftQ's initialization
+absorbs the residual's leading directions; whether the trained adapter's rank
+and learning-rate sensitivity should be chosen by the quantization error's
+size — a larger error needing a larger rank — is the exercise's question. A
+scaling law for the rank under quantization, as for the rank under data, is
+not derived here.
+
+The fourth is the **kernel's speed**. The section's `d2l.Benchmark` reports the
+dequantization-cost cell; the fused kernel's speed against the naive path's
+memory is the trade. Whether the dequantization inside the matmul is the
+throughput's bottleneck at the training's sequence lengths, and whether a
+conservative kernel (blocks on the tensor cores) beats the bit-operations
+path, is the kernel literature's question.
+
+The fifth is the **recipe's optimizers**. The 8-bit and paged AdamW shrink the
+optimizer state and survive spikes; the adapter's optimizer state is small, so
+the saving is the full fine-tuning's. Whether the paged optimizer's page
+transfer's time matters at the notebook's step sizes, and whether a different
+optimizer for the adapters (the LoRA+ ratio, a different β) changes the
+quantized comparison, is open.
+
+The sixth is the **merge's status**. The three deployments are three models;
+whether "merge into NF4" can be made meaningful by quantizing the merged
+weight with an error-corrected codebook, and how the merged-bf16 model's
+accuracy compares with the unmerged quantized one at the long run, is the
+deployment question the section leaves.
+
+### A Checklist for a QLoRA Run <a id="qlora-checklist" name="qlora-checklist"></a>
+
+A reader planning a quantized fine-tuning run can use the section's protocol
+as a checklist.
+
+1. **Check the quantizer on the weights first.** Run the three quantizers on
+the model's weights, the error per tensor (relative Frobenius, SQNR, the
+per-block guarantees), and commit the error table before training.
+2. **Fix the QTensor layout.** Codes packed two per byte along the input
+dimension, even element high nibble, one scale per block of 64, the block
+axis last; the width must be a multiple of the block size; pack and unpack
+exact.
+3. **Account the bits.** b + s_scale/B + s_block/(B × scales per block): 4.127
+bits for NF4 with double quantization at B = 64, 4.125 for int4 with fp16
+group-128 scales; the embedding and head at bf16 are the savings' ceiling.
+4. **Check the codes against an oracle.** bitsandbytes' codes at least 99.99
+percent identical, dequantization bit-identical on identical codes;
+torchao's `NF4Tensor` the second oracle; agreement on bytes, not floats.
+5. **Fuse the dequantization.** `QuantLinear`'s custom autograd saves codes and
+scales, not the weight; the forward equals `F.linear(x, dequantize(q))`
+bitwise; the weight gradient is `None`; the codes are byte-equal after ten
+steps; the peak memory is below the naive path's.
+6. **Initialize the adapter for the error.** LoftQ's five iterations of
+quantization and residual SVD; the first-iteration error at most the plain
+quantization error on 20 weights; the step-0 loss gap smaller.
+7. **Use the optimizer flags.** Paged 8-bit AdamW (`paged_adamw_8bit`); the
+optimizer state's bytes are the ledger's column.
+8. **Report the three deployments separately.** Adapter-on-quantized,
+merged-bf16, merged-and-requantized; never "merge into NF4"; the outputs
+differ and the accuracy is reported per deployment.
+9. **Record both memory numbers.** `max_memory_allocated` and
+`max_memory_reserved`; the headline is a single deterministic measurement
+with both.
+10. **State the claim's scope.** The 8B memory claim is one run's; the 1.7B
+accuracy claim is three seeds and about 180 steps; the bitsandbytes
+double-quantization bound is to be calibrated.
+
+The checklist's order is the order of failure: the format's checks and the
+error table come before the kernel, the kernel before the training, and the
+three deployments' reporting comes before the comparison with a paper. A
+reader who keeps the four fields of the claims — comparison, metric, band,
+seed or measurement rule — beside the checks has the section's protocol in a
+page.
+
+### What the Section Establishes <a id="qlora-closing" name="qlora-closing"></a>
+
+The section's exact content is a storage format and a kernel. Frozen weights
+can be stored at a few bits while fp32 adapters train; the `QTensor` layout
+packs two 4-bit codes per byte along the input dimension, even element in the
+high nibble, one scale per block of 64; the blockwise absmax error is
+(1 − 1/B)E[a_B²]/(12 q_max²) and the uniform error Δ²/12. NF4 places 16 levels
+at normal quantiles and maximizes code entropy; for k = 16, Lloyd-Max has
+error 0.0095σ² at 3.77 bits while the equal-probability grid has 0.0222σ² at
+4.00 bits; blockwise errors at B = 64 are int4 0.0116, NF4 0.0084 and the
+fitted grid 0.0076. Double quantization stores scales in 8 bits around
+per-256-block means: 4.5 bits with fp32 scales, 4.127 with double
+quantization, 4.125 for int4 with fp16 scales at group 128. `QuantLinear`
+dequantizes inside the matmul and saves codes and scales, not the weight;
+embeddings and head stay in bf16 (41 percent of the quantized weights' bytes
+at 8B). LoftQ initializes the adapter from the residual's top singular
+directions — helping the start, with less or no advantage at the end; the
+8-bit and paged optimizers shrink the optimizer state and survive spikes. The
+three deployments — adapter-on-quantized, merged bf16, merge-then-requantize —
+are three different models and are reported separately; the headline 8B QLoRA
+run fits in 15 GiB.
+
+The notebook first commits the error table, then runs the headline on 8B and
+the four-arm comparison on 1.7B against bf16 LoRA, with the checks of the
+format and the kernel before the claims. The reader who wants the larger
+claim — that a quantized base loses no accuracy with the adapter — should read
+the 1.7B comparison as the quantification at this data, this budget and these
+three seeds, with the three deployments' outputs kept apart.
+
+### An Annotated Example: One Block through the Quantizer <a id="qlora-example" name="qlora-example"></a>
+
+A block of eight values makes the grids concrete. Take w = [0.5, −0.3, 0.05,
+−0.01, 0.002, 0.7, −0.8, 0.1], a block of B = 8 with absmax 0.8. The
+**absmax int4 grid** with q_max = 7 has step 0.8/7 = 0.114: the codes are
+round(w/0.114) = [4, −3, 0, 0, 0, 6, −7, 1], the dequantized values [0.457,
+−0.343, 0, 0, 0, 0.686, −0.8, 0.114]. The values 0.05, −0.01 and 0.002 all
+round to zero — the small values lost to the 0.8 outlier — and the absmax
+element 0.7's code is 6, near the top. The **error's variance** on the block:
+the rounding errors are up to 0.057 each; the block's mean squared error is
+the average of their squares, and the section's formula (1 − 1/8) × 0.64/(12 ×
+49) = 0.875 × 0.00109 = 0.00095 — the variance scale the formula predicts.
+
+The **affine grid** at the same block: the range [−0.8, 0.7] maps to [0, 15]
+with scale 1.5/15 = 0.1 and zero point 8; the code of 0 is 8 (zero exactly
+represented, without a sign), and the small values 0.05 and −0.01 round to
+codes 8 and 8 — the affine grid's range does not straddle zero, so it does not
+waste the sign on nothing; but the block's zero is not in the range's middle,
+and the step is 0.1 against 0.114.
+
+The **NF4 grid**: the block is scaled by its absmax 0.8 to [−1, 0.875]; the
+value 0.5/0.8 = 0.625 lies between NF4's levels 0.5626 and 0.7230 and is nearer
+to 0.5626 (distance 0.062 against 0.098), so its dequantized value is 0.5626 ×
+0.8 = 0.450 and its code is the index of that level among the 16.
+
+The **blockwise guarantees** the example shows: the absmax element 0.7's code
+is 6 (the grid's maximum representable is 0.8, which is the block's absmax,
+not
+an element); zero is represented exactly on the absmax grid (code 0 for
+values rounding to zero); and the block's error is bounded by its range's
+half-step. The example's message is the opening cell's: in a block with an
+outlier most of the small values are lost, and the grid's choice — absmax,
+affine or NF4 — decides which values survive.
+
+### The Memory Ledger for QLoRA in Detail <a id="qlora-memory-detail" name="qlora-memory-detail"></a>
+
+The 8B QLoRA run fits in 15 GiB, and the ledger that predicts it is the
+chapter's ledger with the base's bytes replaced by the quantized few.
+
+**The static weights.** On Qwen3-8B the 6.95 billion linear parameters at
+4.127 bits are 3.59 GB and the 1.24 billion embedding and head parameters at
+bf16 are 2.48 GB; the static total is about 6.07 GB, 5.65 GiB. The bf16 model
+is 16.4 GB of weights. **The adapters** are rank-16 all-linear at 16 bytes per
+parameter; the adapters' share is the trained state of the standard ledger.
+**The optimizer state** is the paged 8-bit AdamW's: about 2 bytes per
+trainable
+parameter against the fp32 moments' 8, and the paged copy in host memory.
+
+**The activations** are the training's largest term, and the section's recipe
+controls them with three choices. **Gradient checkpointing** recomputes the
+forward in the backward: the activations kept between layers are the layer
+boundaries, not every tensor, at the cost of a second forward. **Chunked
+loss** (of [Section 24.1](#sec_lm_full_finetuning)) keeps the logits term to
+one chunk of positions at a time. **The micro-batch of 1 to 2 and the sequence
+length of 512 to 1,024** set the activations' size. The three together are the
+difference between the static total's 6.07 GB and the 15 GiB ceiling.
+
+**The measurement's fields** are both `max_memory_allocated` and
+`max_memory_reserved`: the first is the tensors' high-water mark, the second
+the allocator's reserved pool; a run that fits the first but not the second on
+the slot is a run whose allocator needs the fragmentation's headroom. The
+headline reports both, and the claim is the single deterministic
+measurement's.
+
+**The 1.7B comparison's ledger**: the 1.72 billion parameters at 4.127 bits
+for
+the linear part plus the bf16 embedding and head, against the 3.44 GB bf16
+LoRA
+arm's; the claim is about 3.5 times lower linear-layer base memory. The
+**8-bit optimizer's saving** is the ledger's other row: for the adapter's
+parameters the optimizer state is small against the weights; for a full
+fine-tuning it is a tenth of the static ledger, as Section 24.1's 10-byte row
+records.
+
+### The Error Table and the Block-Size Trade <a id="qlora-blocktrade" name="qlora-blocktrade"></a>
+
+The error table `lm-ch07-quant-errors` is the section's first measurement, and
+its reading is the block-size trade.
+
+**The table's columns** are the relative Frobenius error ‖W − Ŵ‖_F/‖W‖_F, the
+SQNR in decibels, and the per-block guarantees' pass/fail per tensor, on
+Qwen3-0.6B and 1.7B weights, for the three quantizers — int4 absmax at block
+64, NF4 with fp32 scales, NF4 with double quantization. The table's rows are
+the tensors (`q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`,
+`down_proj`, the embedding), so a reader sees which projections quantize
+badly: the projections with outliers in their weight distributions are the
+badly quantized ones.
+
+**The block size's trade** is the arithmetic the table's block-size figure
+shows: bits per parameter = b + 32/B for fp32 scales, and the error falls as B
+falls because each block's range — and hence the step — is narrower. The
+scale's share at the block sizes: B = 16 → 6 bits per parameter; 32 → 5; 64 →
+4.5; 128 → 4.25; 256 → 4.125; equivalently, with double quantization the
+scale share at B = 64 is 0.127 bits. The error's fall is steepest at the small
+blocks and flattens as B grows; the bits' fall is steepest at the small blocks
+too. The figure's reading is the crossing: a block size where the error's
+marginal improvement equals the bits' marginal cost per the deployment's
+constraint.
+
+**The outliers' statistics** explain the error's block-size dependence: a
+block of B Gaussian values has an expected maximum of about √(2 ln B) σ; the
+step is that maximum over q_max levels, so the step grows with √(ln B) and the
+error with ln B — slowly. A block that contains an outlier (a weight several
+standard deviations out) has a step set by the outlier and a much larger
+error; the chance that a block contains an outlier grows with B. The section's
+opening cell is the one-block version.
+
+**The fitted grid** gives the floor: the Lloyd-Max fit to the actual weights
+is
+0.0076 σ² at B = 64 against NF4's 0.0084 and int4's 0.0116: the codebook is a
+free parameter, and NF4's fixed codebook is a compromise that avoids the
+per-block table.
+
+**The output error** follows the weight error in direction — NF4's output
+error
+below int4's at equal storage — and the section's claim is the direction, with
+the loss gap following in direction. The claim does not say the output error
+is the same as the weight error: a quantized weight's output error depends on
+the activations' distribution and the layer's position.
+
+### Reading the Section's Claims <a id="qlora-reading" name="qlora-reading"></a>
+
+The section's claims have the chapter's four-field form, with the memory claim
+as the single-measurement exception.
+
+The **memory claim** is that the 8B QLoRA run's peak memory sits under 15 GiB.
+The comparison is the run against the slot; the metric is the peak memory with
+allocated and reserved both reported; the "interval" is the determinism of the
+single measurement; the seed rule is that there is one run. The claim is a
+statement about a configuration — rank 16 all-linear, chunked loss, gradient
+checkpointing, micro-batch 1 to 2, sequence length 512 to 1,024, at most 100
+steps.
+
+The **accuracy claim** is that on 1.7B, NF4 with double quantization lands
+within the three-seed noise of bf16 LoRA on validation loss at about 3.5 times
+lower linear-layer base memory. The comparison is the quantized arm against
+the
+bf16 arm at the same data order, budget and seeds; the metric is the
+validation
+loss; the band is the three-seed noise; the memory ratio is the claim's price.
+
+The **error claim** is that NF4 gives lower weight and output error than int4
+at
+equal storage, with the loss gap following in direction. The comparison is the
+error table's two quantizers; the metric is the relative error and the SQNR;
+the direction of the loss gap is the claim's consequence.
+
+The **LoftQ claim** is that it reduces the step-0 loss gap, with a smaller or
+no advantage at the end. The comparison is the LoftQ arm against the ordinary
+QLoRA arm; the metric is the loss gap at step 0 and at the end; the "smaller
+or
+no advantage" is the reported result, not a failure.
+
+The **negative claims** are part of the record: the embedding and head stay in
+bf16 and are 41 percent of the quantized weights' bytes — the cap; the
+bitsandbytes double quantization's relative difference of 5 × 10⁻³ is to be
+calibrated; the three deployments are three different models; and "merge into
+NF4" is not a deployment the section reports. Each has a check or a sentence.
+
+### The Libraries, Oracles and the Layout Contract <a id="qlora-libraries" name="qlora-libraries"></a>
+
+The section's format is checked against two libraries and its layout is a
+contract with the inference chapters; the three relations are worth spelling
+out.
+
+**bitsandbytes** is the primary oracle. Its `functional.quantize_4bit(w,
+blocksize=64, quant_type='nf4')` returns the packed codes and the scales; the
+notebook compares the codes byte by byte and requires at least 99.99 percent
+identical codes, and on the identical codes it requires bit-identical
+dequantization. The comparison is on bytes because nibble order and block axis
+differ between libraries: two libraries can decode the same mathematical grid
+with different byte layouts, and comparing the reconstructed floats would hide
+a layout difference or invent one. The section's rule: agreement with
+bitsandbytes is asserted on bytes, not on reconstructed floats. Its
+**double quantization** uses a dynamic 8-bit map, so with it the relative
+difference is at most 5 × 10⁻³, a bound to be calibrated — the library's map
+is not the notebook's per-256-block mean.
+
+**torchao's `NF4Tensor`** is the second oracle: a different implementation of
+the NF4 codebook and its dequantization, used to confirm the codebook and the
+dequantized values. Two independent libraries agreeing on the codes is the
+format's evidence; when bitsandbytes does not resolve against the pinned torch
+— a wheel problem — the oracle and the paged-optimizer demo are skipped and
+torchao stays as the oracle, and the run's checklist records it.
+
+**The layout contract.** The `QTensor` fields are `codes`, `scales`, `zeros`,
+`block_size`, `shape` and `bits`; the layout is codes two per byte along the
+input dimension, even element in the high nibble, one scale per block of 64,
+block axis last. The inference chapters ([Chapter 28](24_chapter_lm-11-compression.md#chap_lm_compression),
+[Chapter 29](24_chapter_lm-12-inference.md#chap_lm_inference)) read this
+layout; a chapter needing another nibble order repacks with a documented
+function rather than changing the layout here. The contract's reason is the
+kernel: the fused dequantize-inside-the-matmul kernel reads the layout in its
+inner loop, and a layout change is a kernel change in every chapter that
+shares it.
+
+**The reference implementations** the section compares with are PEFT's LoRA
+configuration (from [Section 24.4](#sec_lm_lora)), the two quantizer libraries
+above, and the book's own `d2l.QuantLinear`; the checks' tolerances are the
+section's (bitwise forward, 10⁻⁵ backward, byte-equal codes after ten steps).
+A library's change of default — a different block size, a different scale
+format — is a version change the notebook's pinned versions record.
+
+### Notation for This Section <a id="qlora-notation" name="qlora-notation"></a>
+
+The section's symbols are the quantizer's and the ledger's. w is a weight,
+W the weight matrix, Ŵ its dequantization; B the block size (64 in the
+defaults), b the code width (4), q_max the integer grid's maximum magnitude,
+a_B the block's range or absolute maximum, Δ the grid's step. The uniform
+error's variance is Δ²/12; the blockwise absmax error is
+(1 − 1/B)E[a_B²]/(12 q_max²); SQNR is 20 log₁₀(‖W‖/‖W − Ŵ‖) and the relative
+Frobenius error ‖W − Ŵ‖_F/‖W‖_F. The gradients are g for the output's and x
+for the input's; the adapters are A, B (the factors — the letter B is the
+block size in the quantizer's formulas and the factor's name in the LoRA
+layer's; the text writes the block size as B with the subscript where both
+could appear, and the factor names with subscripts).
+
+The bits' symbols are s_scale and s_block for the scale and block-scale widths
+and the bits-per-parameter formula b + s_scale/B + s_block/(B × number of
+scales per block). The precision symbols are fp32, bf16 and NF4; the four-bit
+formats' names are int4, NF4 and MXFP4 (the `fake_quant_fp4` row). The kernel's
+symbols are the peak memory's `max_memory_allocated` and
+`max_memory_reserved`; the deployment names are adapter-on-quantized,
+merged-bf16 and merge-then-requantize. A table that reports a quantizer's
+error
+without the block size, or a memory without the sequence length and the
+micro-batch, is ambiguous in the way the notation note exists to prevent.
+
+The committed tables name the format's fields in their headers: the error
+table names the quantizer, the block size and the scale format; the memory
+table names allocated and reserved; the bit table names the code width and the
+scale bits; and the claims name the deployment. A reader copying a number
+should copy its header: the same error at a different block size is a
+different quantizer, and the same memory at a different sequence length is a
+different run.
+
+### What the Section Establishes, Continued <a id="qlora-closing2" name="qlora-closing2"></a>
+
+Two consequences are worth writing down. The first is the **procedure's
+transfer**: the format, the kernel, the checks and the bit accounting are
+independent of the model; the sizes are the instance. A reader on another
+model
+should read the linear layers' parameter count, apply the bits formula, add
+the embedding and head at their precision, and run the error table on the
+weights before the training; the 5.7 GiB is Qwen3-8B's.
+
+The second is the **deployment's decision**: the unmerged quantized base plus
+adapter is the least-memory serving shape and the one the training measured;
+the merged bf16 model is the dense path with the quantization error frozen in;
+the merged-and-requantized model carries both errors. The section reports the
+three separately, and a reader comparing a paper's number with a deployment's
+should ask which shape the number is.
+
+The **practical rule** is the checklist's: the quantizer's error table first,
+the format's checks, the fused kernel, the LoftQ initialization, the paged
+8-bit optimizer, the three deployments reported apart, and the memory's two
+numbers. The next section carries the recipe to a node of eight GPUs and the
+sharded state that fits larger models; the adapter and the quantized base are
+the pieces it shards.
+
+### The 8B Run's Recipe by Numbers <a id="qlora-recipe" name="qlora-recipe"></a>
+
+The headline run's configuration is a list of choices that each fit into the
+15 GiB slot, and the list is worth reading as a ledger.
+
+**The weights.** 6.95 billion linear parameters at 4.127 bits (3.59 GB) plus
+1.24 billion embedding and head parameters at bf16 (2.48 GB): 5.65 GiB of
+static weights. This is the run's fixed cost; everything else must fit beside
+it.
+
+**The adapters and the optimizer.** LoRA rank 16 on all linear layers: the
+adapter count is the linear layers' small share at 16 bytes per parameter; the
+paged 8-bit AdamW keeps its moments at about 2 bytes per trainable parameter
+and pages them to host memory when a spike would overflow the GPU. The
+adapter's parameters are tens of millions against the 8.19 billion total, so
+their state is a small share of the ledger; the optimizer flag is there for
+the spike, not for the static total.
+
+**The activations.** Micro-batch 1 to 2 and sequence length 512 to 1,024: the
+activations' size is the batch times the sequence times the hidden width times
+the saved tensors per layer, and the small batch and sequence are what hold it
+below the remaining 9 GiB. Gradient checkpointing keeps only the layer
+boundaries between the forward and the backward and recomputes the rest: it
+trades a second forward pass for the activations' memory. The chunked loss
+keeps the vocabulary-sized logits to one chunk of positions at a time.
+
+**The step budget.** At most 100 steps: the run's purpose is the memory
+measurement and the recipe's demonstration, not the accuracy claim (the
+accuracy claim is the 1.7B comparison's). The step count's bound is the
+slot's; a reader continuing training would keep the same recipe and extend the
+steps.
+
+**The measurement.** Both `max_memory_allocated` and `max_memory_reserved` are
+recorded; the claim is the single deterministic run's peak under 15 GiB. The
+**why each choice**: rank 16 all-linear is Section 24.4's matched arm; the
+chunked loss is Section 24.1's logits fix; the checkpointing is the
+activations' fix; the paged 8-bit optimizer is the spike's fix; the small
+micro-batch and the sequence range are the activations' second fix; and the
+quantization of the linear layers (not the embedding) is the format's
+accounting.
+
+**The comparison's recipe**: the 1.7B arms share the data order, the step
+count (about 180 steps of 8,000 tokens), the seeds {0, 1, 2} and the learning
+rate of Section 24.4. The four arms — bf16 LoRA, QLoRA NF4 double
+quantization, the same with LoftQ for five iterations, and QLoRA with int4
+absmax at block 64 — differ only in the base's storage and the adapter's
+initialization; the comparison's claim is the validation loss's three-seed
+band and the memory ratio.
+
+**The recipe's reading against the ledger**: the static 5.65 GiB plus the
+adapter and optimizer state plus the activations and the logits must fit the
+15 GiB; the choices — rank 16, micro-batch 1 to 2, sequence length 512 to
+1,024, checkpointing, chunked loss, paged 8-bit optimizer — are each a
+reduction of one term. The reader who changes one (a larger micro-batch, a
+longer sequence) should recompute the ledger's terms before expecting the
+fit. The notebook's figure compares the predicted against the measured peak
+memory for 1.7B bf16 LoRA, 1.7B QLoRA and 8B QLoRA at three sequence lengths:
+the prediction is the ledger, the measurement is the run, and the gap between
+them is the allocator's and the checkpointing's overhead.
+
+### What the Section Establishes, Continued (II) <a id="qlora-closing3" name="qlora-closing3"></a>
+
+A reader taking the section's results into a deployment should hold three
+sentences. First, the quantized base plus fp32 adapters is a training shape
+whose memory is the linear layers at the bits formula plus the embedding and
+head at bf16, plus the activations and optimizer state; the 8B run's 5.65 GiB
+static and 15 GiB peak are that arithmetic's instance. Second, the memory
+advantage survives only if the dequantized weight is never saved: the fused
+`QuantLinear` is the kernel condition, and the naive autograd path leaves the
+loss unchanged and the memory higher. Third, the accuracy claim is a
+three-seed comparison at a fixed budget; the error claim is a direction on the
+error table; the LoftQ claim is the start's gap and the end's parity.
+
+The section's limits are the single measurement's 8B memory and the short
+budget's 1.7B accuracy; the section's strengths are the exact checks — pack
+and unpack, the per-block guarantees, the bitwise forward, the byte-equal
+codes — that fail fast on a format mistake before a training run. A reader who
+copies the recipe gets the format's arithmetic and the kernel's condition; the
+numbers are the instance.
+
+The section's numbers to remember: a code width b plus a scale's share; 4.127
+bits for NF4 with double quantization and 4.125 for int4 with fp16 group-128
+scales; 6.95 billion linear parameters at 3.59 GB and 1.24 billion embedding
+and head at 2.48 GB giving 5.65 GiB of static weights for Qwen3-8B; the errors
+int4 0.0116, NF4 0.0084, fitted 0.0076 σ² at B = 64; the per-block guarantees
+(absmax exact, zero exact); and the fused kernel whose forward equals the
+dequantize-then-matmul path bitwise and whose weight gradient is `None`. A
+reader who remembers those has the section's quantities; the tables have the
+intervals and the versions.
+
+A final note on the section's scope: the format's arithmetic is model-
+independent, the error table is Qwen3's, the memory claim is one run's and the
+accuracy claim is three seeds at a short budget. The method is portable; the
+numbers are the instance, and the checks are what make the instance
+reproducible. A reader on another model should expect the bits formula and the
+kernel to hold, the error table's ordering to hold, and the memory and
+accuracy numbers to be re-measured on the new weights at the new block sizes.
+The checks fail fast when a layout or a scale convention changes, which is the
+reason the section runs them before any training, and a reader who changes a
+convention—the nibble order or the block axis—should expect the checks to catch
+it first.
+
+### Choosing a Quantizer: A Short Decision Table <a id="qlora-choose" name="qlora-choose"></a>
+
+The section's three quantizers differ in the codebook and in the scales, and
+the choice between them is the deployment's.
+
+**Int4 absmax at block 64** is the uniform grid: the simplest code, the worst
+error at equal storage (0.0116 σ² on Gaussian blocks at B = 64), and the
+cheapest to implement. It is the section's baseline; its loss gap against
+NF4 is the error claim's evidence. Choose it when the kernel's simplicity or
+an
+existing implementation's compatibility matters more than the error.
+
+**NF4 with double quantization** is the section's default and the headline's
+format: the normal-quantile codebook (0.0084 σ²), the 8-bit scales around
+per-256-block means (4.127 bits per parameter), a fixed codebook with no
+per-model table. Choose it when the storage budget is the constraint and the
+codebook's prior is acceptable — the case the 8B run is.
+
+**The fitted grid** is the Lloyd-Max fit to the model's weights (0.0076 σ²):
+the lowest error, at the price of a per-model codebook (16 values per block or
+per tensor) that must be stored and loaded with the weights. Choose it when
+the error is the constraint and the deployment can carry the table.
+
+**The scales' choice** is orthogonal: fp32 scales at block 64 (4.5 bits),
+double quantization (4.127), 8-bit scales with block-scale fp32 (4.127), fp16
+group-128 scales on int4 (4.125). The scale format moves the bits by tenths
+and
+the error's tail by the outlier handling; the section's comparison at equal
+storage holds the bits fixed and compares the codebooks.
+
+**The block size** is the third axis: smaller blocks, smaller error, more
+scale bits. The decision table's reading is that no single format dominates —
+int4 is simple, NF4 is fixed and balanced, the fitted grid is best and
+custom — and the section's claim at equal storage is the comparison that
+matters when the bits are the budget.
+
+The **rule of thumb** the section's numbers support: at 4 bits per parameter
+the codebook's choice moves the error by tens of percent (int4 0.0116 against
+NF4 0.0084 is a 28 percent gap; the fitted grid is a further 10 percent below
+NF4); the scale format's choice moves the bits by 0.37 of a bit and the error
+little; and the block size moves both. A deployment should fix the bits it can
+afford, then choose the codebook, then the block size.
+
 ### What the Notebook Measures <a id="qlora-notebook" name="qlora-notebook"></a>
 
 The notebook asks whether QLoRA of Qwen3-8B within 15 GiB matches bf16 LoRA of
@@ -5323,6 +6383,40 @@ repacks with a documented function rather than changing the layout here.
   different models and are reported separately; the headline 8B QLoRA run fits
   in 15 GiB.
 
+- Frozen weights can be stored at a few bits while fp32 adapters train; the
+`QTensor` layout packs two 4-bit codes per byte along the input dimension,
+even element high nibble, one scale per block of 64, block axis last, and
+raises when the width is not a multiple of the block size.
+- Uniform error is Δ²/12 and the blockwise absmax error is
+$(1 - 1/B)\mathbb{E}[a\_B^2]/(12 q\_{\max}^2)$; the per-block guarantees keep
+the absmax element and zero exact.
+- NF4 places 16 levels at normal quantiles and maximizes code entropy; for
+k = 16, Lloyd-Max has error 0.0095σ² at 3.77 bits while the equal-probability
+grid has 0.0222σ² at 4.00 bits; blockwise errors at B = 64 are int4 0.0116,
+NF4 0.0084, fitted grid 0.0076 in units of σ².
+- Double quantization stores scales in 8 bits around per-256-block means:
+4.5 bits per parameter with fp32 scales, 4.127 with double quantization,
+4.125 for int4 with fp16 scales at group 128; the saving is 0.373 bits per
+parameter, 0.32 GB on 8B's 6.95 billion linear parameters.
+- `QuantLinear` dequantizes inside the matmul and saves codes and scales, not
+the weight; gradients flow only to the adapters and the weight gradient is
+`None`; embeddings and head stay in bf16 (1.24 billion parameters, 2.48 GB,
+41 percent of the quantized weights' bytes on 8B).
+- LoftQ initializes the adapter from the residual's top singular directions
+over five iterations — helping the step-0 gap, with less or no advantage at
+the end; 8-bit and paged optimizers (`paged_adamw_8bit`) shrink the optimizer
+state and survive spikes.
+- Adapter-on-quantized, merged bf16 and merge-then-requantize are three
+different models reported separately, never "merge into NF4"; the headline
+8B QLoRA run (NF4 with double quantization, rank 16 all-linear, chunked loss,
+gradient checkpointing, paged 8-bit AdamW, ≤100 steps) fits in 15 GiB at
+about 5.7 GiB of static weights.
+- The checks are the format's and the kernel's (pack/unpack exact, per-block
+guarantees on Gaussian and three real weights, bitsandbytes ≥99.99 percent
+identical codes, torchao's `NF4Tensor`, `QuantLinear` bitwise forward and
+10⁻⁵ backward); the 1.7B comparison lands NF4 within three-seed noise of bf16
+LoRA at about 3.5× lower linear-layer base memory.
+
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
 1. **(derive) Lloyd-Max for four levels.** Derive the Lloyd-Max boundaries and
@@ -5344,6 +6438,37 @@ repacks with a documented function rather than changing the layout here.
 1. **(open) The rank that absorbs an error.** Find the adapter rank that
    absorbs one layer's quantization error as a function of block size, and state
    where LoftQ's first-iteration gain stops growing.
+
+1. **(derive) The blockwise error formula.** Derive
+$(1 - 1/B)\mathbb{E}[a\_B^2]/(12 q\_{\max}^2)$ for the absmax blockwise grid,
+and evaluate it for a block with absmax 10 and q_max = 7 (about 0.167) and
+compare with the uniform grid's 1/12 on a unit-variance block.
+1. **(derive) The bit accounting.** Derive 4.5 bits for NF4 with fp32 scales
+   at
+B = 64, 4.127 with double quantization (8-bit scales per 256 scales, one
+fp32 block scale), and 4.125 for int4 with fp16 group-128 scales; compute the
+0.373 bits and 0.32 GB saved on 8B's linear parameters.
+1. **(derive) The `down_proj` storage.** For 50,331,648 parameters, compute the
+bf16 size (100.66 MB), NF4 codes plus fp32 scales (28.31 MB) and the double
+quantization (25.96 MB); check the scale counts (786,432 scales, 3,072 block
+scales).
+1. **(derive) The 8B static total.** From 6.95 billion linear parameters at
+4.127 bits and 1.24 billion embedding and head parameters at bf16, compute
+3.59 GB and 2.48 GB and the 5.7 GiB total; compute the embedding's 41 percent
+share.
+1. **(measure) The block-size trade.** On real Qwen3 weights, measure the
+relative error and the bits per parameter for block sizes {16, 32, 64, 128,
+256} and both scale formats; report where the bits saved stop paying for the
+error.
+1. **(check) The kernel's memory.** Compare `QuantLinear`'s peak memory with
+the naive dequantize-then-matmul path on eight stacked blocks, and check
+the bitwise forward equality and the `None` weight gradient.
+1. **(measure) LoftQ's five iterations.** Report the step-0 loss gap after
+iterations 1 to 5 and the end-of-training gap against ordinary QLoRA; state
+at which iteration the gain saturates.
+1. **(open) The rank that absorbs the error.** Find the adapter rank that
+absorbs one layer's quantization error as a function of block size, and
+state where LoftQ's first-iteration gain stops growing.
 
 ## Fine-Tuning at Scale and Toolchains <a id="sec_lm_ft_multi_gpu" name="sec_lm_ft_multi_gpu"></a>
 
@@ -5461,6 +6586,952 @@ on attention plus shared experts, and on every expert, each in bf16 and NF4.
 with the dispatch model of [Section 23.6](24_chapter_lm-06-parallelism.md#sec_lm_expert_parallel) gives the per-step communication. The result is a
 table, not a run.
 
+### FSDP2, ZeRO-3 and the Sharded Frozen State <a id="fts-sharding-basics" name="fts-sharding-basics"></a>
+
+The multi-GPU section is the chapter's ledger applied to the sharded state,
+and the state is unusual in one respect: most of it is frozen. The recipe's
+sharding machinery is FSDP2 — the `fully_shard` transform wrapping each decoder layer
+and then the root, under `MixedPrecisionPolicy(param_dtype=bf16, reduce_dtype=fp32)` — and its behaviour on frozen weights is the
+section's first fact.
+
+**FSDP2's units.** `fully_shard` wraps a module: the module's parameters become
+DTensor-sharded across the data-parallel ranks; before the module runs, its
+parameters are all-gathered; after the module's backward, they are re-sharded.
+The wrapping in the recipe is one unit per decoder layer plus the root for the
+remaining parameters (the embedding and the head), and the root also holds the
+shared state. **`MixedPrecisionPolicy`** sets the parameters' compute dtype to bf16 and the
+reduction dtype to fp32: the all-gathered weights are bf16 in the forward, and
+the gradient reductions run in fp32 so the sums are accurate. The **adapters**
+stay in fp32 — the precision policy of [Section 24.4](#sec_lm_lora) — and they are small enough to be
+sharded or replicated: the ledger's $N\_a$ is the number of ranks over which the
+adapters are shared.
+
+**Frozen weights are sharded like any other state.** FSDP does not look at `requires_grad`
+to decide what to shard; a frozen parameter is a parameter, and it is sharded,
+all-gathered before its layer runs, and re-sharded after. The consequence is
+the section's sentence: LoRA does not remove the gather traffic — the weights
+are still read and exchanged every step even though they do not change. What
+LoRA removes is the gradient, the optimizer state and the master copy of the
+frozen parameters; what it does not remove is the parameter's own gather for
+the forward. A reader who expects LoRA on eight GPUs to be free of the weight
+communication has misread what is frozen: freezing removes the backward's
+gradient work and the optimizer's bytes, not the forward's gathers.
+
+**The sharded state's bytes.** A parameter sharded over N ranks has 1/N of its
+elements per rank; a bf16 linear weight's shard is 2 P_lin/N bytes; a
+quantized weight's is b_w P_lin/N with b_w = 4.127 bits' worth. The embedding
+and the head, at the root's unit, are either sharded or replicated; the
+recipe's ledger charges them replicated (W_emb) and the formula's second term,
+2 P_rest/N, charges their sharded share — the section's ledger is the granular
+version, and the two readings agree when the root wraps them. The **working
+set** is the gathered parameters of the units in flight: FSDP can prefetch the
+next unit's gather while the current unit computes, and the ledger's $k\_g W\_{\max}$ is
+the number of groups in flight times the largest group's weight bytes — the
+memory the overlap buys is the memory the prefetch costs.
+
+**Meta-device initialization and distributed checkpoints** complete the
+recipe: the model is built on the meta device (no memory), then materialized
+per rank from the checkpoint — rank 0's loading or sharded loading — and the
+distributed checkpoint saves the sharded state without gathering it. The
+checks test what the sharding is supposed to preserve: one-rank FSDP2 matches
+the plain loop within $10^{-3}$ relative per step, two ranks match one within $10^{-2}$,
+an adapter-only checkpoint saved from rank 0 reloads into a single-GPU model
+with logits within bf16, and the parameter counts equal `sum(numel)` on the meta
+device.
+
+**The dense-state derivation** is [Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp)'s: ZeRO-3's bytes per rank divide the
+parameter, gradient and optimizer state by N. The section's state is the same
+arithmetic with the frozen weights at their storage format — bf16 or NF4 — and
+the adapters' state (16 bytes per adapter parameter) as the only trainable
+term. `d2l.fsdp_wrap` and `d2l.fsdp_train_step` are the code; `d2l.min_gpus` solves the ledger for the card size.
+
+### The Per-GPU Ledger in Detail <a id="fts-ledger-detail" name="fts-ledger-detail"></a>
+
+The per-GPU ledger is the section's central formula:
+
+$$M = \frac{b\_w P\_{\text{lin}} + 2 P\_{\text{rest}}}{N} + \frac{16 P\_a}{N\_a} + k\_g W\_{\max} + W\_{\text{emb}} + A + \Lambda,$$
+
+and each term is a choice the recipe makes. $b\_w$ is the bytes per linear
+parameter — 2 for bf16, 4.127 for NF4 with double quantization — $P\_{\text{lin}}$ the
+linear parameters and $P\_{\text{rest}}$ the embedding and head parameters that stay in bf16
+across $N$ ranks; $P\_a$ the adapter parameters shared over $N\_a$ ranks at 16 bytes
+per parameter; $k\_g W\_{\max}$ the gathered working set of the groups in flight; $W\_{\text{emb}}$ the
+replicated embedding table; $A$ the boundary activations; and $\Lambda$ the NCCL
+buffers and allocator.
+
+**The first term** is the sharded weights: the linear parameters at their
+storage format divided by the ranks, plus the embedding and head at bf16
+divided by the ranks. For Qwen3.8-27B at N = 8 the bf16 shard is 6.72 GB and
+the NF4 shard 2.21 GB. **The second term** is the adapters: $P\_a$ at 16 bytes
+per parameter shared over $N\_a$ ranks — 0.23 GB at N = 8. **The third term** is
+the gathered working set: 4.84 GB in bf16 or 3.31 GB in NF4, the layer's
+gathered weights while its unit runs. **The fourth** is the replicated
+embedding: the embedding table that stays in bf16 on each rank, its term the
+price of the vocabulary's lookup. **The fifth** is the boundary activations,
+1.34 GB: the activations at the layer boundaries the checkpointing keeps.
+**The sixth** is the NCCL buffers and the allocator's overhead, Λ, the term
+the notebook's residual explains.
+
+**The totals.** For Qwen3.8-27B at N = 8: 6.72 + 0.23 + 4.84 + 1.34 = 13.1 GB
+for bf16 LoRA, and 2.21 + 0.23 + 3.31 + 1.34 = 7.1 GB for QLoRA, before layer
+internals and NCCL, both inside a 40 GB card. Full fine-tuning at 16 bytes per
+parameter would be 60.7 GB on each GPU before any activation — the section's
+figure — which is why it does not fit. The **card size's role**: the two
+adapter arms leave 27 GB and 33 GB respectively for the internal activations
+and NCCL" the ledger's Λ covers; the fully unfrozen arm's per-GPU state
+exceeds the card several times over.
+
+**The ledger's scaling with N.** The first term falls as 1/N; the second falls
+as 1/N_a; the gathered working set does not fall with N (the unit's weights
+are gathered on every rank); the embedding does not fall; the boundary
+activations fall with the data-parallel divisibility of the batch. The ledger
+therefore shows a **floor**: as N grows, the sharded terms shrink and the
+gathered, replicated and boundary terms stay, so the per-GPU memory approaches
+the working set's. A reader adding GPUs beyond the point where the sharded
+terms are small buys speed, not memory. `d2l.min_gpus` solves the inequality for the card
+size: the smallest N whose ledger fits the card.
+
+**The ledger's checks** are at N = 1, N = 2 and N = 8 against `max_memory_allocated` per
+component group within 15 percent, with the residual explained — the residual
+is Λ, the term the ledger does not predict exactly. The per-component grouping
+is what makes the check informative: the notebook compares the measured memory
+per component (weights, adapters, activations) with the ledger's term by term
+rather than only the total.
+
+### Communication, Topology and the All-Gather <a id="fts-comm-detail" name="fts-comm-detail"></a>
+
+FSDP's all-gather is the section's cost, and the topology decides whether it
+is exposed or hidden. The section's accounting is the volume times the inverse
+bandwidth, and the claim is that the exposed communication is small on an
+NVSwitch node and large on PCIe pairs — whichever `topo.txt` shows.
+
+**The volume.** Per layer per step, each rank gathers its unit's parameters:
+the unit's weight bytes are read by every rank, so the all-gather's total
+traffic per rank is of the order of the unit's bytes times (N − 1)/N, and the
+sum over the units is the model's weight bytes times (N − 1)/N per step per
+rank. In bf16 that is 2 P_lin/N per rank gathered from the shards; in NF4
+4.127 P_lin/(8N). The **reduce-scatter** of the gradients follows the
+backward: the adapters' gradients are reduced over the ranks that share them;
+the frozen weights have no gradients to reduce. The frozen weights'
+communication is therefore an all-gather, not a reduce-scatter.
+
+**The bandwidth** is the node's. An NVSwitch node has a full-bisection fabric:
+each pair of GPUs communicates at the NVLink bandwidth and the aggregate
+bisection is enough that the all-gather is bounded by the per-GPU link. A
+PCIe-only node has pairs of GPUs sharing a switch; the all-gather's traffic
+crosses the host's PCIe lanes and the bisection shrinks. `nvidia-smi topo -m` records the
+topology — the `topo.txt` file of the run — and the notebook's `d2l.fsdp_comm_time` converts the
+volume and the topology's bandwidth into the time.
+
+**Exposed against hidden.** The all-gather can overlap with the previous
+unit's compute: FSDP2's prefetch starts the next unit's gather while the
+current unit computes, and the prefetched unit's weights are the k_g gathered
+groups the ledger's working set pays for. The **exposed** communication is the
+time the compute does not hide: with compute time per unit from the FLOPs and
+the MFU, the exposed time is max(0, comm − compute) per unit plus the
+dependencies that cannot overlap. On an NVSwitch node the compute time
+dominates and the exposed time is small; on PCIe pairs the gather time exceeds
+the compute and the exposed time is the difference. The timeline figure plots
+one step's compute and NCCL spans for A1 and A2 from the profiler: the spans
+show which overlap held and which exposed.
+
+**The two arms' step times.** A2's (QLoRA) weight shard is about one third of
+A1's (bf16 LoRA), so its all-gather volume is about a third: its step time is
+within the dequantization overhead of A1's — the dequantization adds
+arithmetic — and lower where the step is communication-bound. The claim is
+stated with the qualifier: lower where the step is communication-bound, since
+where the step is compute-bound the dequantization's overhead can make A2
+slightly slower. The notebook's timing reports medians and interquartile
+ranges over five repeats and makes no ranking where the ranges overlap.
+
+**The topology's record.** The run records `topo.txt` first, along with the resolved
+kernel tier and a rank-0 memory snapshot; the claim about the communication is
+conditioned on the topology recorded. A reader on a different node should
+re-read the topology and recompute the exposed time; the section's claim is
+not a claim about every interconnect.
+
+### Sharding Quantized Codes and the Shard-Safe View <a id="fts-quant-shard-detail" name="fts-quant-shard-detail"></a>
+
+Packing four-bit codes into bytes and then sharding them runs into a dtype
+problem: the sharder wants a floating-point tensor to view and split, while
+the codes must stay bytes. The section's solution is the **shard-safe mode**
+of `QuantLinear`, the quant-storage trick of FSDP-QLoRA.
+
+**The problem.** FSDP2 shards parameters by viewing them as DTensors and
+splitting along dimensions; the splitting is defined for floating-point
+dtypes, and a uint8 code tensor is not the sharder's object. The quantized
+weight's codes are uint8 — two 4-bit codes per byte — and the scales are
+separate tensors. A naive sharding of the packed bytes across ranks would cut
+a byte's two nibbles apart or split a block's scale from its codes: the block
+boundary matters, and the scale tensor's sharding must match the codes'.
+
+**The shard-safe view.** The mode views the packed codes as a bf16 tensor (the
+bytes reinterpreted) for the sharder, lets FSDP shard and all-gather them, and
+re-views the gathered tensor as bytes after the gather. The re-view is exact —
+the same bytes — and the scales are handled consistently: the double
+quantization's state is replicated. The kernel then dequantizes from the bytes
+as the single-device path does. The check is exact: the shard-safe view
+round-trips bit-exactly, and gathering the shards then dequantizing equals the
+single-device `dequantize`.
+
+**The weight traffic's factor.** Weight traffic falls by about three times
+rather than four, because the embedding and head stay bf16 and the gathered
+working set includes them. The arithmetic: the total weight bytes at bf16 are
+2P (53.8 GB for 27B); at NF4 with the linear layers quantized and the
+embedding and head at bf16 they are 4.127 P_lin/8 plus 2 P_rest — for 27B,
+24.4 billion linear parameters at 4.127 bits (12.6 GB) plus 5.1 GB of bf16
+embedding and head, about 17.6 GB — a factor of about 3.05, the section's
+"about three times". The factor's consequence is the section's: QLoRA is a
+speed argument on PCIe-only nodes as well as a memory argument — where the
+all-gather is exposed, the third of the traffic is a third of the time.
+
+**The mixed-dtype hazard** is the silent breakage the view exists for: mixed
+dtypes in one FSDP unit — a bf16 weight beside an fp32 adapter, or a uint8
+code beside a bf16 scale — make the sharder's view and the kernel's
+expectation disagree; the shard-safe mode handles the codes' view explicitly
+and the adapter's precision policy keeps the adapters in fp32. The notebook's
+check is the bit-exact round trip; a run that fails it has a view bug before
+it has an accuracy result.
+
+**The double quantization's replication.** The scale's block structure — one
+8-bit scale per 64 weights, one fp32 block scale per 256 scales — is small
+enough to replicate: the scales are a fraction of the weight bytes, and the
+replication keeps the dequantization's block boundaries intact on every rank.
+The notebook's ledger charges the effort in b_w's 4.127 bits and the
+replication in the gathered working set's term.
+
+### Full Fine-Tuning, Offload and the Node Counts <a id="fts-full-offload" name="fts-full-offload"></a>
+
+The same arithmetic prices the other two methods. **Full fine-tuning** at 16
+bytes per parameter — the ledger's fp32-or-bf16-with-master row — needs 18
+cards of 40 GB or 7 of 80 GB for 27B; the section's per-GPU figure at N = 8 is
+60.7 GB before any activation, and the section reads the node count from it.
+The **ZeRO-3 with CPU offload of the optimizer state** moves the optimizer
+state to host memory: 4 bytes per parameter on each GPU and 12 on the host,
+which for 27B is 323 GB of host memory — 12 × 26.9 billion bytes — and it is
+costed here and not run. The offload's arithmetic is the host memory's and the
+PCIe transfer's: the optimizer step's moments move over PCIe, and the transfer
+time is the price.
+
+**The dense calibration arm** is Qwen3-8B-Base full fine-tuning with fp32
+sharded parameters; its peak-memory prediction of 19.8 GB per GPU includes the
+extra gradient traffic — the gradient reduction's buffers and the sharded
+gradients — the model predicts. The arm is the calibration of the ledger's
+dense case: it checks the ledger's prediction for a fully trainable model
+against `max_memory_allocated` within 15 percent. **The fallback model** is Qwen/Qwen3-32B with
+its own ledger: bf16 LoRA at 14.3 GB per GPU at N = 8 and full fine-tuning at
+72.3 GB. A reader comparing the two models' ledgers sees the arithmetic's
+scale: the 27B and the 32B differ in the parameter count and the vocabulary,
+and the fallback's ledger is the same formula with those numbers.
+
+**The node counts** follow from the per-GPU ledgers: the number of cards is
+the smallest N for which the ledger fits the card, `d2l.min_gpus`'s solution. For full
+fine-tuning of 27B at 16 bytes per parameter the ledger's first term is 16
+P/N; for 40 GB cards the smallest N making it fit is the quoted 18, and for 80
+GB cards 7; the adapter arms' ledgers fit eight 40 GB cards with room. The
+**GPU-hours** side of the ledger: a LoRA run of 200 million tokens at 30
+percent MFU costs 8PD FLOPs — 8 × 26.9 × 10⁹ × 200 × 10⁶ ≈ 4.1 × 10¹⁹ FLOP —
+and at A100 bf16's 312 TFLOPs times 30 percent MFU the time is about 122
+GPU-hours.
+
+**The arithmetic's reading** is the section's: the ledger prices the three
+methods before any GPU is rented, and the node count is the ledger's output. A
+reader planning a run reads the ledger for the card, picks the method the card
+allows, and runs the notebook's checks before trusting the run.
+
+### Toolchains, Defaults and the Bisection <a id="fts-tools-detail" name="fts-tools-detail"></a>
+
+The recipe scales to a node by being written down once, and the section's
+toolchain subsection is about the gap between writing it in a library and
+running it from scratch. **The recipe** is: LoRA rank 16 on all linear layers,
+AdamW, linear warm-up and decay, an effective batch of 8 rows of 1,024 tokens,
+and token-mean loss over the effective batch. PEFT with TRL expresses it in
+one configuration; torchtune expresses the same recipe as a second; Unsloth,
+Axolotl and LLaMA-Factory are configuration-driven wrappers that run from
+committed scripts, with Axolotl 0.21 named as the active alternative and
+Unsloth's patches noted as changing numerics.
+
+**The effective batch** is E = b · k · p rows — micro-batch b, accumulation k,
+data-parallel p — with floor(n/E) steps for n rows; the warm-up is a number of
+steps, and a warm-up rounded by one step changes the learning rate by η/S per
+step, which is 5 percent when S = 20. The off-by-one is the kind of difference
+the bisection below finds: the recipe's warm-up is a number of steps; the
+library's is a number of steps computed from a fraction of the total by its
+own rounding, and the two differ by one.
+
+**Library defaults differ from the recipe, and the differences are found
+rather than guessed.** Clipping, warm-up rounding and loss normalization are
+the named suspects: a library's default gradient clipping may be absent or
+1.0; its loss may be summed over tokens or averaged per sequence; its warm-up
+may round differently. The **bisection** compares the library against the
+from-scratch oracle's first 20 losses step by step: the run is aligned option
+by option — the loss normalization first, the warm-up rounding second, the
+clipping third — until the first 20 losses match within `rtol=1e-2` per step. The
+defaults and the aligned runs are recorded in configuration files as the
+experiment record. The check's form is the claim: at least two library
+defaults differ from the recipe, and aligning them reproduces the oracle's
+trace; the **defaults run diverges at the step the bisection names**.
+
+**Throughput differences** are attributed to named mechanisms — fused
+cross-entropy, attention backend, packing, gradient checkpointing and
+compilation — not to the toolchain as a whole. The **ablation ladder** on PEFT
+with TRL toggles them one at a time: SDPA against flash attention, Liger
+kernels, packing, checkpointing, `torch.compile`; the ladder's cells attribute each
+throughput gap to its mechanism. A toolchain that is slower because its loss
+is unfused is a different finding from one that is slower because its
+attention is SDPA; the ladder is how the notebook tells them apart.
+
+**The checks** are the alignment's: `copy_lora_weights` into PEFT gives step-0 logits within
+$10^{-3}$ relative; the aligned TRL run's first 20 losses are within `rtol=1e-2` per step of
+the oracle; one-rank FSDP2 matches the plain loop within $10^{-3}$ relative per step
+and two ranks match one within $10^{-2}$. **The toolchains' positions**: PEFT with
+TRL is the primary; torchtune the second, from its committed log; the wrappers
+are the active alternatives; Unsloth's patches change the numerics, so its
+runs are not the oracle's comparison. The **train_flops check** ties the
+toolchains' FLOP accounting to the oracle's: `d2l.train_flops` reproduces the 4:6:6:8
+pattern for LoRA, LoRA with checkpointing, full fine-tuning and full
+fine-tuning with checkpointing within 5 percent of `FlopCounterMode` on one layer.
+
+### FLOPs, MFU and the 4:6:6:8 Pattern <a id="fts-flops-detail" name="fts-flops-detail"></a>
+
+The section's FLOP accounting is the training ledger's second column, and the
+4:6:6:8 pattern is its summary. **FLOPs per token** for a dense model is 6P:
+2P in the forward (each parameter times two operations per token) and 4P in
+the backward (the activation gradient's 2P and the weight gradient's 2P). The
+**LoRA** arm's forward is the full model's 2P — the adapters add a small term
+— and its backward does not compute the frozen weights' gradients: 2P for the
+input's gradients through the frozen layers (the chain rule still runs through
+them) plus the adapters' own; the pattern's 4 is 2P forward plus 2P backward.
+**Gradient checkpointing** adds a recomputed forward to the backward: +2P, so
+LoRA with checkpointing is 6P and full fine-tuning with checkpointing is 8P.
+The pattern 4:6:6:8 is those four numbers in units of P per token: LoRA 4,
+LoRA with checkpointing 6, full fine-tuning 6, full with checkpointing 8.
+
+**The pattern's qualifications**: the attention's quadratic term is not in the
+6P; it adds with the sequence length; at the section's rows of 1,024 tokens it
+is small against the linear terms; the vocabulary's logits term is separate
+and the chunked loss keeps it out of the peak memory but not out of the FLOP
+count. `d2l.flops_per_token` returns the pattern's number for a configuration, and the check is
+its reproduction within 5 percent of `FlopCounterMode` on one layer.
+
+**MFU** — model FLOPs utilization — is the achieved FLOPs per second over the
+chip's peak (`d2l.chip_specs`). The MFU is labelled **"matmul-only"** because the
+delta-rule kernels of the hybrid model are invisible to the FLOP counter: the
+counter's terms are the matmuls' 6P (or the arm's pattern); the Gated
+DeltaNet's work does not appear, so the ratio the counter reports is the
+matmul's. A reader comparing an MFU across models should check where the label
+says; the label is the section's honesty about the counter's scope. `d2l.mfu`
+computes it; the chapter's [Section 21.2](24_chapter_lm-04-pretraining.md#sec_lm_reference_model) derived the reference.
+
+**The GPU-hours** follow: FLOPs = 8PD for a full fine-tuning (or the arm's
+pattern times PD), and the GPU-hours = FLOPs/(MFU × peak). The exercise's
+200-million-token LoRA run: 8PD = 4.1 × 10¹⁹ FLOP (its P is the model's
+parameters and D the tokens), at 30 percent MFU on A100's peak the time is
+about 122 GPU-hours. The **worked reading** is the section's: the pattern
+prices the arms' FLOPs before the run; the MFU's label says what the counter
+counts; and the GPU-hours is the product.
+
+### Mixture-of-Experts at Scale and the Header Ledger <a id="fts-moe-detail" name="fts-moe-detail"></a>
+
+When the model fits no node, the same ledger is read from a released
+configuration. **Qwen3.5-397B-A17B** — about 403 billion parameters,
+Apache-2.0 — is analogous to the mixture of [Section 23.6](24_chapter_lm-06-parallelism.md#sec_lm_expert_parallel): attention, shared experts and
+routed experts are the three groups that could carry adapters. Adapters on the
+attention and shared experts are sharded over FSDP ranks; adapters on the
+routed experts multiply adapter memory by the expert count while each token
+trains only the experts it reaches; and the frozen routed experts themselves
+are placed by expert parallelism rather than gathered by FSDP.
+
+**The three groups' ledger.** Attention and shared experts are dense: their
+adapters are the ledger's ordinary second term, 16 P_a/N_a over the FSDP
+ranks. Routed experts are sparse: each token reaches a few experts of the
+many, so the adapter's parameter count on the routed experts is the expert
+count times the per-expert adapter, while the active adapter FLOPs are per
+token's reached experts only. The ledger's answer is that adapters on every
+expert multiply the adapter memory by the expert count — a term that can
+dominate the adapter budget — while the frozen routed experts are the expert
+paragraph's placement: expert parallelism places the experts, not FSDP's
+gather. **QLoRA's bytes** and the node count they save follow from the same
+formula — the quantized weights' bytes per rank, the gathered working set, the
+activations — and the **optimizer-state offload** is costed as before.
+**Hosted trainers** such as Tinker run this same recipe and leave the data,
+the mask, the rank and the learning rate to the user.
+
+**The T0 ledger** is a computation, not a run: it reads the safetensors header
+of Qwen3.5-397B-A17B by range request — no weights are downloaded, about 403
+billion parameters, Apache-2.0 — groups it by module and sums the element
+counts, and evaluates LoRA on attention only, on attention plus shared
+experts, and on every expert, each in bf16 and NF4. `d2l.min_gpus` gives the 40 GB cards
+needed for each; `d2l.fsdp_comm_time` with the dispatch model of [Section 23.6](24_chapter_lm-06-parallelism.md#sec_lm_expert_parallel) gives the per-step
+communication.
+
+**The result is a table, not a run**: the header's element counts give the
+parameter counts per group; the ledger gives the memory per GPU for each
+adapter placement and each precision; the communication model gives the
+per-step traffic; and the node count is the smallest N fitting the card. The
+section's claim about the mixture is the table's reading: the attention-only
+and attention-plus-shared placements fit the node budget; the every-expert
+placement is the term to cost; and the expert-parallel placement of the frozen
+experts is what makes the mixture's memory feasible at all. **The header
+read** is the chapter's [Section 18.1](24_chapter_lm-01-pretrained.md#sec_lm_hf_models) facility (`d2l.safetensors_header`), and the T0 ledger runs without a
+GPU.
+
+### Worked Cases: Ledger, Node Counts and Communication by Numbers <a id="fts-worked" name="fts-worked"></a>
+
+The section's numbers are checkable term by term. **The ledger for Qwen3.8-27B
+at N = 8.** The model has 26,895,998,464 text-only parameters; at bf16 its
+weights are 53.8 GB, and its shard is 6.72 GB. With the linear layers in NF4
+and the embedding and head at bf16 the shard is 2.21 GB: 24.4 billion linear
+parameters at 4.127 bits are 12.6 GB and the 5.1 GB of embedding and head (2.5
+GB each) make 17.7 GB, divided by 8 the 2.21 GB. The adapters at rank 16
+all-linear are 0.23 GB per rank; the gathered working set is 4.84 GB in bf16
+or 3.31 GB in NF4; the boundary activations are 1.34 GB. The totals: 6.72 +
+0.23 + 4.84 + 1.34 = 13.13 GB for bf16 LoRA and 2.21 + 0.23 + 3.31 + 1.34 =
+7.09 GB for QLoRA. The full fine-tuning ledger's 16 bytes per parameter is
+60.7 GB per GPU at N = 8, before any activation.
+
+**The node counts.** Full fine-tuning at 16 bytes per parameter: 18 cards of
+40 GB or 7 of 80 GB for 27B. ZeRO-3 with CPU offload: 4 bytes per parameter on
+each GPU and 12 on the host; the host memory is 12 × 26.9 billion = 323 GB.
+The dense calibration arm, Qwen3-8B full fine-tuning with fp32 sharded
+parameters: 19.8 GB per GPU predicted including the extra gradient traffic.
+The fallback Qwen3-32B: bf16 LoRA at 14.3 GB per GPU at N = 8; full
+fine-tuning at 72.3 GB.
+
+**The weight traffic.** The bf16 weight bytes are 2P = 53.8 GB for 27B; the
+NF4 bytes are 4.127 P_lin/8 + 2 P_rest = 12.6 + 5.1 = 17.7 GB; the ratio is
+53.8/17.7 = 3.04 — about three times, not four. The gathered working set's
+share (the embedding and head included) is the reason the factor is below the
+code width's ratio.
+
+**The communication volume.** Per step per rank the all-gather moves of the
+order of the unit's bytes times (N − 1)/N: for a 27B layer unit of 4.84 GB
+gathered in bf16 the per-rank traffic per unit is about 4.84 × 7/8 = 4.2 GB;
+the time is that over the link bandwidth, the NVLink bandwidth on an NVSwitch
+node and the PCIe bandwidth on a PCIe pair. The exposed time is the part the
+compute does not hide: on the NVSwitch node the compute per unit exceeds the
+gather and the exposed time is small; on PCIe pairs the gather exceeds the
+compute and the exposed time is the difference.
+
+**The FLOP pattern.** LoRA 4P per token, LoRA with checkpointing 6P, full
+fine-tuning 6P, full with checkpointing 8P. The 4:6:6:8 check is `d2l.train_flops` against
+`FlopCounterMode` within 5 percent on one layer.
+
+**The GPU-hours.** 200 million LoRA tokens: 8PD at P = 26.9 billion and D =
+200 million is 8 × 26.9 × 10⁹ × 200 × 10⁶ ≈ 4.3 × 10¹⁹ FLOP (the exercise's
+4.1 × 10¹⁹ uses its rounded P); at 30 percent MFU of A100's 312 TFLOPs bf16
+(93.6 TFLOPs effective) the time is 4.3 × 10¹⁹/9.36 × 10¹³ ≈ 4.6 × 10⁵ s ≈ 127
+GPU-hours; the exercise's quoted 122 is the same arithmetic at its rounded
+inputs.
+
+**The warm-up off-by-one.** With S = 20 warm-up steps, one step's rounding is
+η/20 = 5 percent of the peak learning rate: the size of the difference the
+bisection finds between the recipe and a library's rounding.
+
+**The effective batch.** 40,000 rows at the effective batch E = b · k · p = 16
+rows (the T3 configuration's global batch of 16 rows of 1,024 tokens) is
+40,000/16 = 2,500 steps; the T3 arms are 40 steps each, 10 warm-up and 30
+timed.
+
+### Evaluation Protocol and Statistics for the Scale Runs <a id="fts-eval-protocol" name="fts-eval-protocol"></a>
+
+The notebook's protocol is the chapter's four-field discipline at the
+multi-GPU setting, with the arms, the tiers and the checks named.
+
+**The T3 run**: 8× A100 40 GB with FSDP2 wrapping each decoder layer and then
+the root, `MixedPrecisionPolicy(param_dtype=bf16, reduce_dtype=fp32)`, fp32 adapters, meta-device initialization with rank-0 or
+sharded loading, distributed checkpoints, `lm-sft-mix-v1`, global batch 16 rows of 1,024
+tokens, micro-batch 2 per GPU, activation checkpointing and chunked loss. Its
+arms are A1, bf16 LoRA rank 16; A2, QLoRA NF4 with double quantization in
+shard-safe mode; and A3, Qwen3-8B-Base full fine-tuning with fp32 sharded
+parameters, 40 steps each (10 warm-up, 30 timed), with `nvidia-smi topo -m`, the resolved Gated
+DeltaNet kernel tier and a rank-0 memory snapshot recorded first.
+
+**The fallback** is Qwen3-32B with its own ledger. **The T1 reduction** runs
+one-rank FSDP2 on `Qwen/Qwen3.5-0.8B-Base` with LoRA and QLoRA against the plain loop, plus the
+toolchain cells: the [Section 24.4](#sec_lm_lora) recipe in PEFT with TRL (defaults, then aligned) and
+in torchtune from its committed log, 20 steps each, and the ablation ladder on
+PEFT with TRL (SDPA against flash attention, Liger kernels, packing,
+checkpointing, `torch.compile`). The **T2 pair** checks two-rank correctness and the
+measured sharding factor.
+
+**The checks** are the ledger's equalities and the runs' tolerances. Parameter
+counts equal `sum(numel)` on the meta device: 26,895,998,464 text-only for Qwen3.8-27B,
+the Qwen3.5-0.8B-Base text count from its header, and 8,190,735,360 for 8B.
+`train_flops` reproduces the 4:6:6:8 pattern within 5 percent of `FlopCounterMode` on one layer.
+One-rank FSDP2 matches the plain loop within $10^{-3}$ relative per step and two
+ranks match one within $10^{-2}$; an adapter-only checkpoint saved from rank 0
+reloads into a single-GPU model with logits within bf16; the shard-safe view
+round-trips and gather-then-dequantize equals the single-device `dequantize`; the Gated
+DeltaNet kernel matches the pure-PyTorch reference within bf16 on one layer;
+`copy_lora_weights` into PEFT gives step-0 logits within $10^{-3}$ relative; and the aligned TRL
+run's first 20 losses are within `rtol=1e-2` per step of the oracle, with the defaults
+run diverging at the step the bisection names.
+
+**The claims** that survive the noise are six: per-GPU peak memory is within
+15 percent of the ledger for A1 and A2; A2's weight shard is about one third
+of A1's and its step time stays within the dequantization overhead of A1,
+lower where the step is communication-bound; A3's peak is within 15 percent of
+its 19.8 GB prediction with the extra gradient traffic the model predicts;
+exposed communication is small on an NVSwitch node and large on PCIe pairs,
+whichever `topo.txt` shows; at least two library defaults differ from the recipe, and
+aligning them reproduces the oracle's trace; and throughput differences are
+explained by the named mechanisms, with medians and interquartile ranges over
+five repeats and no ranking where the ranges overlap.
+
+**The hybrid model's kernel tiers** are checked in order — Hub kernels, then
+`flash-linear-attention`, then the pure-PyTorch chunked delta rule, which is correct but slow,
+memory-hungry and rejects packing, and prints a warning when the fast kernels
+were not used. Any failure, a NaN in a delta-rule layer, or a first step far
+from the ledger triggers the dense fallback, and the mixed-precision policy
+must not cast the fp32 `A_log` and gated-norm parameters. **The silent breakages
+to test** are: every rank loading the full checkpoint (eight times 54 GB); `reshard_after_forward=False`
+keeping a full extra copy; the embedding and head at vocabulary 248,320 (2.5
+GB each) and the logits returning if the loss is not chunked; mixed dtypes in
+one FSDP unit, which the shard-safe view exists for; comparing arms with
+different masks or batches; one `nvidia-smi` reading instead of `max_memory_allocated`, the snapshot and
+the topology; and merging a 27B LoRA, which needs about 54 GB of host RAM out
+of band.
+
+**The reused pieces** are `d2l.launch` ([Section 23.1](24_chapter_lm-06-parallelism.md#sec_lm_multinode_jobs)), `d2l.fsdp_wrap` and `d2l.fsdp_train_step` ([Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp)), `d2l.flops_per_token` and `d2l.mfu` ([Section 21.2](24_chapter_lm-04-pretraining.md#sec_lm_reference_model), with
+MFU labelled "matmul-only" because the delta-rule kernels are invisible to the
+FLOP counter), `d2l.chip_specs` ([Section 22.1](24_chapter_lm-05-hardware.md#sec_lm_accelerator_design)) and `d2l.safetensors_header` ([Section 18.1](24_chapter_lm-01-pretrained.md#sec_lm_hf_models)).
+
+### Related Methods and Contrasts <a id="fts-relations" name="fts-relations"></a>
+
+The scale section sits on the parallelism chapter's machinery and the
+chapter's three fine-tuning methods, and its neighbours differ in what is
+sharded.
+
+**Against FSDP's dense state ([Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp)).** The dense-state derivation shards
+parameters, gradients and optimizer state of a fully trainable model; the
+scale section shards the frozen weights at their storage format and the
+adapters' small state. The formula is the same, the terms are the chapter's
+ledger's with the frozen weights' bytes and the adapters' 16.
+
+**Against expert parallelism ([Section 23.6](24_chapter_lm-06-parallelism.md#sec_lm_expert_parallel)).** The mixture's routed experts are placed
+by expert parallelism; the section's header ledger prices adapters on
+attention, shared experts and every expert. The dispatch model of that section
+gives the per-step communication the `d2l.fsdp_comm_time` calls.
+
+**Against LoRA ([Section 24.4](#sec_lm_lora)).** LoRA's layer and scaling rule are unchanged; the
+sharding adds the all-gather and the shard-safe view. The adapter's state dict
+is the same; the distributed checkpoint saves it.
+
+**Against QLoRA ([Section 24.5](#sec_lm_qlora)).** The quantized base's codes are the tensor the sharder
+cannot split directly; the shard-safe view is the section's addition. The
+double quantization's state is replicated.
+
+**Against full fine-tuning ([Section 24.1](#sec_lm_full_finetuning)).** The dense calibration arm is the chapter's
+full fine-tuning in the sharded setting, with the extra gradient traffic the
+ledger predicts; the node count arithmetic prices the method that does not
+fit.
+
+**Against toolchains and hosted trainers.** PEFT with TRL, torchtune, Unsloth,
+Axolotl, LLaMA-Factory and the hosted Tinker are the recipe's expressions; the
+bisection, the ablation ladder and the checks are how the section tells a
+configuration difference from a throughput mechanism.
+
+**Against inference serving ([Chapter 29](24_chapter_lm-12-inference.md#chap_lm_inference)).** The QTensor layout is shared, and the
+shard-safe view's byte-level identity is the inference chapters' format's
+precondition; serving many adapters is [Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving).
+
+### Open Questions: Fine-Tuning at Scale <a id="fts-open" name="fts-open"></a>
+
+The section's evidence is a ledger, a node's measurements and a header's
+arithmetic; the questions it leaves are the scaling literature's.
+
+The first is the **gather traffic of frozen weights**. LoRA does not remove
+the all-gather — the frozen weights are gathered for every layer every step —
+and the section's ledger shows the gathered working set as the term that does
+not fall with N. Whether a different placement (keep the frozen weights
+gathered, shard the activations; or tensor-parallel the layers) removes more
+of the traffic than the FSDP2 recipe, and at what memory, is the open
+question.
+
+The second is the **placement on the mixture**. The header ledger prices
+adapters on attention, shared experts and every expert; whether the
+every-expert placement is ever worth its adapter memory, or whether
+attention-plus-shared is the right default for mixtures, is empirical — the
+section's table is arithmetic, not a run.
+
+The third is the **offload's economics**. The ZeRO-3 CPU-offload arithmetic is
+costed and not run: 4 bytes on the GPU, 12 on the host, 323 GB for 27B. The
+PCIe transfer's time against the card's compute, and whether an offload
+schedule with prefetch hides it, is a measurement the section does not make.
+
+The fourth is the **toolchain's alignment**. The bisection finds defaults that
+differ; whether the major toolchains converge on a canonical recipe — the same
+warm-up rounding, the same loss normalization, the same clipping — or keep
+diverging as they add defaults, is the ecosystem's question.
+
+The fifth is the **hybrid kernel tier**. The Gated DeltaNet kernel's tiers —
+Hub kernels, flash-linear-attention, the pure-PyTorch delta rule — and the
+mixed-precision policy's treatment of the fp32 `A_log` and gated-norm parameters
+are the section's handling of a model whose kernels are not the dense
+transformer's. Whether the delta-rule kernels' MLX-style or fused
+implementations will be counted by the FLOP counter, and whether the MFU
+label's "matmul-only" caveat persists, is the kernels' question.
+
+The sixth is the **distributed checkpoint**. The section checks an
+adapter-only checkpoint from rank 0 reloading into a single-GPU model; whether
+the sharded dense checkpoint's formats standardize — and whether a merged 27B
+LoRA, which needs 54 GB of host RAM out of band, should be merged in a
+distributed way — is the deployment's open end.
+
+### A Checklist for a Multi-GPU Fine-Tuning Run <a id="fts-checklist" name="fts-checklist"></a>
+
+A reader planning a multi-GPU fine-tuning run can use the section's protocol
+as a checklist.
+
+1. **Write the ledger before renting.** The per-GPU formula: (b_w P_lin + 2
+   P_rest)/N + 16 P_a/N_a + k_g W_max + W_emb + A + Λ; solve it for the card
+   with `d2l.min_gpus`; the node count and the method follow.
+2. **Record the topology and the kernels first.** `nvidia-smi topo -m` to `topo.txt`, the resolved
+   kernel tier, a rank-0 memory snapshot; the communication claim is
+   conditioned on them.
+3. **Pick the wrapping.** FSDP2 `fully_shard` per decoder layer and the root; `MixedPrecisionPolicy(param_dtype=bf16, reduce_dtype=fp32)`; fp32
+   adapters; meta-device initialization and distributed checkpoints.
+4. **Check the parameter counts.** `sum(numel)` on the meta device equals the model's
+   text-only count; the adapter count equals the target set's sum.
+5. **Use the shard-safe view for quantized codes.** View the packed codes as
+   bf16 for the sharder, re-view bytes after the gather; the view round-trips
+   bit-exactly and gather-then-dequantize equals the single-device path; the
+   double-quantization state is replicated.
+6. **Write the recipe once.** LoRA rank 16 on all linear layers, AdamW, linear
+   warm-up and decay, effective batch 8 rows of 1,024, token-mean loss; the
+   effective batch E = b · k · p rows with floor(n/E) steps.
+7. **Bisect the library against the oracle.** Align the loss normalization,
+   the warm-up rounding and the clipping until the first 20 losses are within
+   `rtol=1e-2` per step; record the defaults and the aligned configuration.
+8. **Attribute the throughput.** The ablation ladder: attention backend, fused
+   cross-entropy, Liger kernels, packing, checkpointing, compilation — one
+   mechanism at a time; medians and IQRs over five repeats.
+9. **Report the checks' tolerances.** The ledger within 15 percent; one-rank
+   FSDP2 within $10^{-3}$ per step and two ranks within $10^{-2}$; the `train_flops` pattern within
+   5 percent; the aligned trace within `rtol=1e-2`.
+10. **Read the header for the model that fits no node.** The T0 ledger reads
+    the safetensors header by range request, groups the parameters, and prices
+    the adapter placements — a table, not a run.
+
+The checklist's order is the order of failure: the ledger and the topology
+come before the run, the checks' parameter counts and shard-safe round trip
+before the training, and the bisection and the ablation ladder before any
+throughput claim. A reader who keeps the four fields of the claims —
+comparison, metric, band, repeats — beside the checks has the section's
+protocol in a page.
+
+### What the Section Establishes <a id="fts-closing" name="fts-closing"></a>
+
+The section's exact content is a ledger and its checks. Frozen weights are
+sharded and all-gathered per layer under FSDP2 just like trainable state, so
+LoRA does not remove the weight traffic; the per-GPU ledger is M = (b_w P_lin
++ 2 P_rest)/N + 16 P_a/N_a + k_g W_max + W_emb + A + Λ, and `d2l.min_gpus` solves it for
+the card size. For Qwen3.8-27B at N = 8 the ledger gives 13.1 GB for bf16 LoRA
+and 7.1 GB for QLoRA per GPU, against 60.7 GB for full fine-tuning. QLoRA's
+packed codes are viewed as bf16 for the sharder and re-viewed as bytes after
+the gather; weight traffic falls about three times, not four, because the
+embedding and head stay in bf16. Full fine-tuning of 27B at 16 bytes per
+parameter needs 18 cards of 40 GB or 7 of 80 GB; ZeRO-3 with CPU offload puts
+4 bytes per parameter on the GPU and 12 on the host (323 GB for 27B). A
+toolchain is the recipe in configuration: library defaults that differ —
+clipping, warm-up rounding, loss normalization — are found by bisection
+against the oracle's first 20 losses, and throughput gaps are attributed to
+named mechanisms. Past one node, the mixture-of-experts ledger puts adapters
+on attention and shared experts, counts routed-expert adapters by expert
+count, and places frozen experts by expert parallelism; it is arithmetic on a
+header, not a run. The notebook checks memory within 15 percent of the ledger
+for A1 and A2, the 4:6:6:8 FLOP pattern, shard-safe exactness, two-rank
+agreement and the aligned TRL trace.
+
+The reader who wants the larger claim — that a 27B model fine-tunes on one
+node — should read the ledger as the answer: the adapter arms' 13.1 and 7.1 GB
+per GPU fit a 40 GB card, the full fine-tuning's 60.7 GB does not, and the
+notebook's checks are the ledger's test against `max_memory_allocated`. The section's
+one-sentence rule is the ledger's term by term: know the weight shard's bytes,
+the adapter's share, the gathered working set, the embedding's replication,
+the boundary activations and the NCCL reserve; make the node count the
+inequality's answer; and check the topology and the trace before trusting the
+time.
+
+### An Annotated Example: A 27B LoRA Step through the Ledger <a id="fts-example" name="fts-example"></a>
+
+One step of arm A1 — bf16 LoRA rank 16 on Qwen3.8-27B, eight 40 GB cards —
+read through the ledger. The **weights' shard** is 6.72 GB: the 26.9 billion
+parameters at bf16, 53.8 GB, divided by eight. The **adapters** are 0.23 GB:
+the rank-16 adapters at 16 bytes per parameter, their 0.23 GB per rank — about
+115 million adapter parameters per eight ranks' budget. The **gathered working
+set** is 4.84 GB: the unit in flight's weights gathered in bf16, the largest
+layer's share times the groups prefetched. The **embedding** is replicated —
+the 2.5 GB table on every rank — and the **boundary activations** are 1.34 GB:
+the activations the checkpointing keeps at the layer boundaries for the
+micro-batch of two rows of 1,024 tokens. The **NCCL buffers and allocator** Λ
+are the residual the notebook explains. The total is 13.1 GB of the 40 GB
+card; the rest is the internal activations, the logits' chunk and the
+allocator's headroom.
+
+The **step's timeline**: each of the 28 (or more) decoder layers' units is
+all-gathered, computed and re-sharded; the prefetch overlaps the next unit's
+gather with the current unit's compute; the adapters' gradients are
+reduce-scattered over the ranks that share them; the observation of the
+timeline figure is that the compute spans dominate and the NCCL spans are
+mostly hidden on the NVSwitch node. **The FLOPs per token** are 4P by the
+pattern (2P forward plus 2P backward through the frozen layers), times the
+tokens per step: the T3 batch of 16 rows × 1,024 tokens = 16,384 tokens → 4 ×
+26.9 × 10⁹ × 16,384 = 1.76 × 10¹⁵ FLOP per step; at 30 percent MFU on the
+eight A100s (8 × 93.6 TFLOPs = 749 TFLOPs effective) the step's compute is
+about 2.3 seconds. The **step's memory** is the ledger's 13.1 GB plus the
+internal activations the ledger's Λ covers.
+
+The **comparison's step** for A2 (QLoRA): the weights' shard is 2.21 GB, the
+working set 3.31 GB, the rest the same; the total 7.1 GB; the dequantization
+adds arithmetic to the compute and removes two-thirds of the all-gather; the
+step time is within the dequantization's overhead of A1's, lower where the
+step is communication-bound. **The full fine-tuning's step** (A3, 8B): the
+dense calibration arm's 19.8 GB per GPU at N = 8 with the extra gradient
+traffic, the ledger's first term at 16 bytes per parameter for the 8B model.
+
+The **lesson of the example**: each ledger term is a choice — the wrapping,
+the precision, the adapters' replication, the prefetch, the batch — and the
+step's fit is the sum's. A reader changing one (a larger micro-batch, a
+different rank, a longer sequence) recomputes the corresponding term before
+the run; the checks then compare the run's `max_memory_allocated` with the new sum.
+
+### Notation for This Section <a id="fts-notation" name="fts-notation"></a>
+
+The section's symbols are the ledger's and the communication's. N is the
+number of ranks; N_a the number of ranks over which the adapters are shared;
+b_w the bytes per linear parameter (2 for bf16, 4.127 for NF4 with double
+quantization); P_lin the linear parameters; P_rest the embedding and head
+parameters that stay in bf16; P_a the adapter parameters; k_g the number of
+gather groups in flight and W_max the largest group's weight bytes; W_emb the
+replicated embedding table; A the boundary activations; Λ the NCCL buffers and
+allocator. M is the per-GPU memory. b_w is the same symbol as the ledger of
+[Section 24.1](#sec_lm_full_finetuning) with the frozen weights' value.
+
+The FLOP symbols are P for the model's parameters, D for the tokens, 8PD for
+the full fine-tuning's FLOPs, and the pattern in units of P per token: 4 for
+LoRA, 6 for LoRA with checkpointing and for full fine-tuning, 8 for full with
+checkpointing. MFU is the model FLOPs utilization, labelled "matmul-only" for
+the hybrid model.
+
+The communication symbols are the link bandwidth and the exposed time; the
+toolchain symbols are the effective batch E = b · k · p (micro-batch,
+accumulation, data-parallel ranks) with floor(n/E) steps; the warm-up S and
+η/S; the tolerances 15 percent, $10^{-3}$, $10^{-2}$, 5 percent and `rtol=1e-2`. The model names
+are Qwen3.8-27B (26,895,998,464 text-only parameters), Qwen3-8B
+(8,190,735,360), Qwen3-32B (the fallback), Qwen3.5-0.8B-Base (the T1
+reduction) and Qwen3.5-397B-A17B (about 403 billion parameters, Apache-2.0). A
+table that reports a memory without N and the sequence length, or a FLOP count
+without its pattern, is ambiguous in the way the notation note exists to
+prevent.
+
+The committed tables name the fields in their headers: the ledger table names
+N and the storage format, the memory figure names allocated and reserved, the
+FLOP table names the pattern and the counter, and the toolchain table names
+the defaults and the alignment. A reader copying a number should copy its
+header: the same memory at a different N is a different ledger, and the same
+throughput at a different ladder rung is a different mechanism.
+
+### Reading the Section's Claims <a id="fts-reading" name="fts-reading"></a>
+
+The section's claims have the chapter's four-field form, with the scale run's
+tolerances.
+
+The **memory claim** is that per-GPU peak memory is within 15 percent of the
+ledger for A1 and A2. The comparison is the measured `max_memory_allocated` against the ledger's
+sum; the metric is the per-component memory; the band is 15 percent; the
+residual is the ledger's Λ explained. The claim is about the ledger's formula,
+not only the total: the per-component groups are compared term by term.
+
+The **shard and step-time claim** is that A2's weight shard is about one third
+of A1's and its step time stays within the dequantization overhead of A1,
+lower where the step is communication-bound. The comparison is the two arms'
+shards and step times; the metric is the sharded weight bytes and the timed
+step; the qualifier is the boundary between communication- and compute-bound
+steps; the repeats are five, medians and IQRs reported, no ranking where the
+ranges overlap.
+
+The **dense calibration claim** is that A3's peak is within 15 percent of its
+19.8 GB prediction with the extra gradient traffic the model predicts. The
+comparison is the 8B full fine-tuning arm against the ledger's dense case; the
+band is 15 percent — the calibration of the ledger's second use.
+
+The **communication claim** is that exposed communication is small on an
+NVSwitch node and large on PCIe pairs, whichever `topo.txt` shows. The comparison is
+the timeline's exposed spans against the topology; the metric is the exposed
+time's share; the record is `topo.txt` first.
+
+The **toolchain claim** is that at least two library defaults differ from the
+recipe, and aligning them reproduces the oracle's trace. The comparison is the
+library's first 20 losses against the from-scratch oracle's; the metric is the
+per-step relative difference; the band is `rtol=1e-2`; the bisection names the step at
+which the defaults run diverges.
+
+The **throughput claim** is that differences are explained by the named
+mechanisms, with medians and IQRs over five repeats. The comparison is the
+ablation ladder's cells; the metric is the throughput; the counter-hypothesis
+— the toolchain as a whole — is what the ladder rules out.
+
+The **negative claims** are part of the record: LoRA does not remove the
+all-gather; the embedding and head stay bf16 and cap the traffic's factor at
+about three; `reshard_after_forward=False` keeps an extra copy; every rank loading the full checkpoint
+is eight times 54 GB; and merging a 27B LoRA needs 54 GB of host RAM out of
+band. Each has a silent-breakage test or a sentence.
+
+### Topology, Bandwidth and the Exposed Time by Numbers <a id="fts-topo" name="fts-topo"></a>
+
+The exposed communication is a subtraction of times, and the times come from
+the topology's bandwidths.
+
+**The topology's record.** `nvidia-smi topo -m` writes the GPU-to-GPU matrix: NVLink's `NV12`, a
+PCIe switch's `PIX`, a different CPU socket's `SYS`. The **NVSwitch node** has the
+NVLink fabric: every pair communicates at the NVLink bandwidth, and the
+bisection is the full node's. The **PCIe pair** shares the host's lanes: the
+pair's bandwidth is the PCIe link's, and the all-gather across the pairs
+crosses the host.
+
+**The volume per step per rank.** The all-gather moves of the order of the
+unit's gathered bytes times (N − 1)/N: with the unit's gathered weight bytes
+W_max (the ledger's W_max is the gathered bytes of one group), the traffic per
+rank per unit is W_max ′ (N − 1)/N; the sum over the units is the model's
+weight bytes times (N − 1)/N per rank per step. In bf16 that is 53.8 GB × 7/8
+≈ 47.1 GB per rank per step for 27B at N = 8; in NF4, 17.7 GB × 7/8 ≈ 15.5 GB.
+The ratio of the two is the three-times factor.
+
+**The time.** The all-gather time per rank per step is the traffic over the
+link's bandwidth: at an NVLink bandwidth of the order of hundreds of GB/s the
+bf16 traffic's time is in the tens of milliseconds; at a PCIe bandwidth of the
+order of tens of GB/s the same traffic is hundreds of milliseconds. The
+**compute time per step** is the FLOPs over the achieved rate: the LoRA step's
+1.76 × 10¹⁵ FLOP at 749 TFLOPs effective (30 percent MFU on eight A100s) is
+about 2.3 s. The **exposed time** is max(0, comm − compute) per unit plus the
+non-overlappable dependencies: the NVSwitch node's gather is a small fraction
+of the compute and the exposed time is small; the PCIe pair's gather can
+exceed the compute and the exposed time is the difference. The notebook's
+figures are the timeline's spans — compute and NCCL — from the profiler, for
+A1 and A2, on the recorded topology.
+
+**The prefetch's memory.** The overlap that hides the gather is bought with
+the ledger's k_g W_max term: the prefetched groups are gathered but not yet
+computed, so they occupy memory. A recipe that turns off prefetch to save the
+working set's bytes exposes the communication; the ledger's terms show the
+trade. **The recommendation**: record `topo.txt`, compute the volume and the time,
+compare with the measured exposed share, and attribute the throughput claims
+to the topology — not to the toolchain.
+
+**The A2 comparison** at the topology level: its all-gather is a third of
+A1's, so on a PCIe pair its exposed time is correspondingly smaller; on the
+NVSwitch node both are hidden and the dequantization's overhead decides. That
+is the section's qualifier's meaning: lower where the step is
+communication-bound.
+
+### What the Section Establishes, Continued <a id="fts-closing2" name="fts-closing2"></a>
+
+Two consequences follow from the ledger's shape. The first is the **floor**:
+as N grows the sharded terms fall as 1/N and the gathered working set, the
+embedding and the boundary activations do not; the per-GPU memory approaches
+the floor of the terms that are replicated or gathered. Adding GPUs beyond the
+point where the sharded terms are small buys speed, not memory; the ledger's
+reading is the inequality's answer, and `d2l.min_gpus` returns the smallest N that fits.
+
+The second is the **method's order**: the ledger prices full fine-tuning (60.7
+GB per GPU at N = 8 — does not fit), then the two adapter arms (13.1 and 7.1
+GB — fit with room), and the node count follows for each. The section's
+practical rule is the ledger's term by term: the weight shard's bytes at the
+storage format, the adapter's 16 bytes per parameter, the gathered working
+set's prefetch, the embedding's replication, the boundary activations, the
+NCCL reserve; then the checks — the parameter counts on the meta device, the
+ledger within 15 percent, the shard-safe round trip, the two-rank agreement,
+the aligned trace.
+
+The **limits** are the single node's measurements and the header's table: the
+T3 run is one node of eight A100 40 GB cards, the T1 reduction is one rank,
+and the mixture's ledger is arithmetic. A reader on another node, another
+model or another topology should recompute the ledger's terms and re-record
+the topology before quoting the claims; the formula and the checks are the
+portable part.
+
+The section's numbers to remember: 13.1 and 7.1 GB per GPU for the 27B's bf16
+LoRA and QLoRA arms at N = 8, against 60.7 GB for full fine-tuning; 6.72 or
+2.21 GB of weights, 0.23 GB of adapters, 4.84 or 3.31 GB of working set and
+1.34 GB of boundary activations; 53.8 GB of bf16 weights against 17.7 GB of
+NF4 weights (a factor of about three); 18 cards of 40 GB or 7 of 80 GB for
+full fine-tuning; 4 and 12 bytes per parameter for the offload (323 GB of
+host); the 4:6:6:8 pattern; 122 GPU-hours for 200 million tokens at 30 percent
+MFU; and the tolerances 15 percent, $10^{-3}$, $10^{-2}$, 5 percent and `rtol=1e-2`.
+
+A final note on the ledger's use: the formula is the section's answer to the
+question "does it fit", and its terms are the levers a reader may turn. The
+weight shard's bytes fall with N and with the storage format; the adapter's
+share falls with the sharing ranks; the gathered working set falls with the
+prefetch decisions and the unit size; the boundary activations fall with the
+micro-batch and the sequence length; the embedding's replication is the
+vocabulary's; and the NCCL reserve is the topology's. The reader with a 40 GB
+card and a 27B model reads the ledger at N = 8 as 13.1 or 7.1 GB against 60.7
+GB for the dense case — the formula's answer is the method's choice, and the
+checks are the answer's verification.
+
+The section's one-line summary for a reader: every tensor's bytes are either
+sharded over a set of ranks or replicated on each, the gathered unit is
+everyone's, and the activations are the batch's; write the sum, divide by the
+card, solve for the ranks, and check the sum against the allocator's
+high-water mark. The formula is the chapter's ledger with two additions — the
+gathered working set and the quantized storage — and the checks are the
+chapter's discipline applied to the distributed run.
+
+A reader taking the section's protocol into a notebook of their own should
+reproduce the three ledger checks first — the parameter counts on the meta
+device, the N = 1 ledger against the allocator, and the shard-safe round trip
+— because they are cheap and they fail before a node is rented. The node-count
+arithmetic and the header ledger come next; the T3 run and the toolchain
+bisection are the expensive last steps. The numbers in the tables are the
+instance — Qwen3.8-27B, eight 40 GB cards, one NVSwitch node — and the
+ledger's formula, the checks' tolerances and the bisection's method are what
+transfer to another model, another card and another interconnect, which is the
+chapter's pattern: the method is the method, the numbers are the instance, and
+the checks are the bridge between them. A reader who reproduces the checks on
+their own node has the section's method, whatever the model's size and the
+card's, and the ledger's inequality is the only arithmetic that has to be
+redone before the first step, and the checks are cheap enough to run on the
+laptop before the node is rented.
+
+### The Shard Sizes at N = 1, 2, 4 and 8 <a id="fts-shards" name="fts-shards"></a>
+
+The ledger's first term is the model's weights divided by N, and reading it at
+four ranks shows how the shard shrinks where the other terms do not.
+
+**The bf16 shard** of Qwen3.8-27B: 53.8 GB at N = 1, 26.9 GB at N = 2, 13.45
+GB at N = 4 and 6.72 GB at N = 8. **The NF4 shard**: 17.7 GB at N = 1, 8.84 GB
+at N = 2, 4.42 GB at N = 4 and 2.21 GB at N = 8. **The adapters**: 16 P_a over
+N_a ranks; if the adapters are shared over all the ranks (N_a = N) the term is
+0.23 GB at N = 8 and 1.84 GB at N = 1 (replicated), or 0.46 GB at N = 4. **The
+gathered working set** is 4.84 GB in bf16 and 3.31 GB in NF4 at every N: it is
+the unit in flight, not the shard. **The boundary activations** are 1.34 GB at
+every N: the micro-batch per rank is the same. **The embedding**: the table
+that stays bf16, replicated or sharded as the root's unit decides.
+
+**The reading.** At N = 1 the bf16 arm's weights alone (53.8 GB) exceed a 40
+GB card — the single-GPU case the chapter's ledger of [Section 24.1](#sec_lm_full_finetuning) told the same story
+about; the NF4 arm's 17.7 GB fit. At N = 2 the bf16 shard is 26.9 GB and the
+other terms make the ledger tight on a 40 GB card; the NF4 shard is 8.84 GB
+and the ledger fits. At N = 8 the two arms' ledgers are the section's 13.1 and
+7.1 GB. The **shrink** is the 1/N of the weights' term; the working set, the
+boundary activations and the replicated terms stay, which is the floor of the
+previous subsection.
+
+**The checks at the three ranks.** The notebook checks the ledger against `max_memory_allocated`
+per component group at N = 1, N = 2 and N = 8 within 15 percent, with the
+residual explained — the checks' three points are the shard sizes' table's
+verification. The **adapters' replication** is the term that changes with the
+sharing decision: a reader who replicates the adapters at N = 1 pays 1.84 GB;
+one who shards them pays 0.23 GB at N = 8; the ledger's N_a is the decision's
+symbol.
+
+The **table's use** is the planning step: a reader with a card size reads the
+shards at the candidate N, adds the constants, and picks the smallest N whose
+sum, with the reserve, fits the card — `d2l.min_gpus`'s inequality.
+
 ### What the Notebook Measures <a id="ft-scale-notebook" name="ft-scale-notebook"></a>
 
 The notebook asks whether LoRA of Qwen3.8-27B on one node follows the predicted
@@ -5557,6 +7628,45 @@ are invisible to the FLOP counter), `d2l.chip_specs` ([Section 22.1](24_chapter_
   4:6:6:8 FLOP pattern, shard-safe exactness, two-rank agreement and the
   aligned TRL trace.
 
+- FSDP2 wraps each decoder layer and the root under `MixedPrecisionPolicy(param_dtype=bf16, reduce_dtype=fp32)`; frozen weights are
+  sharded and all-gathered per layer like any state, so LoRA removes the
+  gradient and optimizer state but not the weight traffic; adapters are fp32
+  and sharded or replicated.
+- The per-GPU ledger is $M = (b\_w P\_{\text{lin}} + 2 P\_{\text{rest}})/N + 16 P\_a/N\_a + k\_g W\_{\max} + W\_{\text{emb}} + A + \Lambda$; for Qwen3.8-27B at N = 8 the terms are 6.72 GB
+  (bf16) or 2.21 GB (NF4) weights, 0.23 GB adapters, 4.84 GB (bf16) or 3.31 GB
+  (NF4) gathered working set and 1.34 GB boundary activations: 13.1 GB for
+  LoRA, 7.1 GB for QLoRA, against 60.7 GB for full fine-tuning; `d2l.min_gpus` solves it
+  for the card.
+- Quantized codes are viewed as bf16 for the sharder and re-viewed as bytes
+  after the gather (shard-safe mode); the double-quantization state is
+  replicated; weight traffic falls about three times, not four, because the
+  embedding and head stay bf16 (53.8 GB bf16 against 17.7 GB NF4 for 27B).
+- Full fine-tuning of 27B at 16 bytes per parameter needs 18 cards of 40 GB or
+  7 of 80 GB; ZeRO-3 with CPU offload puts 4 bytes per parameter on the GPU
+  and 12 on the host (323 GB for 27B); the dense calibration arm (8B full
+  fine-tuning, fp32 sharded) predicts 19.8 GB per GPU; the Qwen3-32B fallback
+  is 14.3 GB per GPU for bf16 LoRA and 72.3 GB for full fine-tuning.
+- A toolchain is the recipe in configuration: LoRA rank 16 all-linear, AdamW,
+  linear warm-up and decay, effective batch 8 rows of 1,024, token-mean loss;
+  E = b · k · p rows with floor(n/E) steps and a one-step warm-up rounding at
+  η/S (5 percent at S = 20); defaults differ (clipping, warm-up rounding, loss
+  normalization) and are found by bisecting the library against the oracle's
+  first 20 losses within `rtol=1e-2`.
+- The 4:6:6:8 pattern is FLOPs per token in units of P: LoRA 4, LoRA with
+  checkpointing 6, full fine-tuning 6, full with checkpointing 8; `d2l.train_flops` matches
+  `FlopCounterMode` within 5 percent on one layer; MFU is labelled "matmul-only" and 200M
+  LoRA tokens at 30 percent MFU are about 122 GPU-hours.
+- Past one node the mixture Qwen3.5-397B-A17B (about 403 billion parameters,
+  Apache-2.0) has three adapter groups — attention, shared experts, routed
+  experts — with routed-expert adapters multiplied by the expert count and
+  frozen experts placed by expert parallelism; the T0 ledger reads the
+  safetensors header by range request and is a table, not a run.
+- The checks are the ledger's equalities and the tolerances (15 percent on
+  memory, $10^{-3}$ one-rank FSDP2, $10^{-2}$ two ranks, 5 percent on FLOPs, exact
+  shard-safe round trip, kernel reference within bf16, step-0 logits within
+  $10^{-3}$); the six claims cover memory, the shard ratio, the dense calibration,
+  exposed communication, library defaults and attributed throughput.
+
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
 1. **(derive) Cards for full fine-tuning.** Derive the node count for full
@@ -5576,6 +7686,35 @@ are invisible to the FLOP counter), `d2l.chip_specs` ([Section 22.1](24_chapter_
 1. **(open) Configuration diffs as ablation records.** Diff the defaults of
    the two toolchains and classify each difference as changing the first 20
    losses or only the speed.
+1. **(derive) The ledger's terms.** Compute the per-GPU ledger term by term
+   for Qwen3.8-27B at N = 8 (weights 6.72 GB bf16 or 2.21 GB NF4, adapters
+   0.23 GB, working set 4.84 or 3.31 GB, boundary activations 1.34 GB; totals
+   13.1 and 7.1 GB), and state which terms do not fall as N grows.
+1. **(derive) The sharding factor.** From 2P = 53.8 GB at bf16 and 4.127
+   P_lin/8 + 2 P_rest = 17.7 GB at NF4 for 27B, derive the factor of about
+   three and explain why it is not four; give the embedding and head's share.
+1. **(derive) Cards for full fine-tuning.** Derive the node count for full
+   fine-tuning of 27B at 16, 10 and 6 bytes per parameter on 40 GB and 80 GB
+   cards (18 and 7 cards at 16 bytes), and compare with the ZeRO-3 offload's 4
+   GPU + 12 host bytes (323 GB).
+1. **(derive) GPU-hours of an adapter run.** Using the LoRA pattern 4P per
+   token and the full fine-tuning's 8PD, compute the FLOPs of 200 million
+   tokens and, at 30 percent MFU on A100's 312 TFLOPs, the GPU-hours (about
+   122).
+1. **(derive) Effective batch and warm-up rounding.** For E = b · k · p rows
+   and n rows, derive the step count floor(n/E); with the T3 batch of 16 rows
+   of 1,024 tokens and 40,000 rows give 2,500 steps, and show that a one-step
+   warm-up rounding at S = 20 is η/20 = 5 percent.
+1. **(check) The shard-safe view.** Check the round trip bit-exactly and that
+   gathering the shards then dequantizing equals the single-device `dequantize`; report
+   the codes' dtype before and after the view.
+1. **(measure) The ablation ladder.** On PEFT with TRL, measure throughput
+   with SDPA against flash attention, Liger kernels, packing, checkpointing
+   and `torch.compile`, one at a time; attribute each gap to its mechanism with medians
+   and IQRs over five repeats.
+1. **(open) Configuration diffs as ablation records.** Diff the defaults of
+   the two toolchains and classify each difference as changing the first 20
+   losses or only the speed; report which defaults the bisection finds first.
 
 ## Merging and Retaining Capabilities <a id="sec_lm_merging" name="sec_lm_merging"></a>
 
