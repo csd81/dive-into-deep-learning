@@ -2312,6 +2312,13 @@ measured; the method's general claim — that a dense teacher's reward on the
 student's own prefixes is a cheaper signal than a sparse verifier's — is the
 hypothesis the cost ledger and the three-split comparison test.
 
+A last note on the section's reading: the worked cases and the checks are the
+part a reader can verify without a GPU. The toy's suffix sums, the
+finite-difference gradient, the KL identity, the Pinsker bound and the FLOP
+arithmetic are all arithmetic on the section's numbers; a reader who
+reproduces them by hand can then read the T2's curves with the checks in mind.
+The language model's curves are noisy; the arithmetic is not.
+
 ### What the Notebook Measures <a id="opd-notebook" name="opd-notebook"></a>
 
 The notebook asks whether, at matched generated tokens, offline distillation,
