@@ -1450,39 +1450,191 @@ are invisible to the FLOP counter), `d2l.chip_specs` (5.1) and
 
 ## Merging and Retaining Capabilities <a id="sec_lm_merging" name="sec_lm_merging"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "7.7 Merging and Retaining Capabilities · T1").
-Blueprint: docs/llm/blueprints/ch07_finetuning.md section 7.9.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+Adding two task adapters' deltas gives a model that does both tasks, sometimes.
+The opening cell merges a mathematics adapter and a SQL adapter of
+Qwen3-0.6B-Base by plain addition and shows one task kept and the other half
+lost, with the sign-disagreement rate of the two deltas printed beside it. The
+questions are which merge keeps both tasks and the general suite, and how much
+interference between the deltas predicts the answer. The closing question is
+whether a new fact belongs in the weights at all or in a retrieved passage.
 
-**Idea:** Adapters and checkpoints of one base add, and the sum keeps both tasks if the entries that disagree in sign are handled.
-**Opening:** Adding two task adapters' deltas gives a model that does both tasks, sometimes; a cell merges a mathematics adapter and a SQL adapter of Qwen3-0.6B by plain addition and shows one task kept and the other half lost, with the sign-disagreement rate of the two deltas printed next to it. The closing question is whether a new fact belongs in the weights at all or in a retrieved passage.
-**Teaches:**
-- Task vectors $\tau = \theta_{\textrm{ft}} - \theta_0$ and task arithmetic $\theta_0 + \sum_t \lambda_t \tau_t$, with additivity measured as a linearization residual; why different ancestry or tokenizer cannot be merged (a loss barrier along the interpolation, demonstrated on tiny models).
-- TIES (trim to the top fraction by magnitude, elect a sign per entry, average the agreeing entries) and DARE (drop a fraction $p$ at random and rescale by $1 / (1 - p)$), each as one change; SLERP as a norm-preserving interpolation that reduces to averaging for fine-tunes of one base.
-- Soups of checkpoints (seeds of one task, the reference model's branch checkpoints) and weight interpolation toward the base as a retention dial.
-- Composing adapters: concatenating factors is exact (rank $\sum r_i$), averaging $A$ and $B$ separately is not.
-- Forgetting and replay measured on the suite; fine-tuning against retrieval for new facts as the exercise's open question.
-**Derivation:** DARE's unbiasedness: with a Bernoulli mask $m$ of keep probability $1 - p$, $\tilde\tau = m\tau / (1 - p)$ has $\mathbb{E}\,\tilde\tau = \tau$ and $\textrm{Var}\,\tilde\tau = \tau^2 p / (1 - p)$, so a layer's output keeps its mean $\sum_i x_i \tau_i$ with variance $(p / (1 - p)) \sum_i x_i^2 \tau_i^2$. Smallest case: $p = 0.9$ multiplies the surviving entries by 10 and the variance by 9. The notebook checks the mean and variance within 2% over $10^4$ masks and the TIES energy fact (the top 20% of Gaussian entries carry about 65% of the energy).
-**Notebook:**
-1. Question: which merge keeps both tasks and the suite, and how much does interference predict?
-2. Model and data: two LoRA adapters (rank 16, all linear layers, $\alpha = 32$) on Qwen3-0.6B-Base, one on GSM8K training problems (two epochs) and one on a text-to-SQL set with schemas (one epoch), trained offline and cached in `lm-ch07-merge-adapters` with three GSM8K seeds; variants: base, each adapter, joint training on both sets, a weight-average soup, task arithmetic at $\lambda \in \\{0.3, 0.5, 0.7, 1.0\\}$, TIES (density 0.2), DARE with task arithmetic and with TIES ($p = 0.9$, three mask seeds), SLERP of weights and of task vectors, concatenated and factor-averaged adapters; replay arms at 0, 10 and 30% of `lm-sft-mix-v0`; interpolation toward the base at five points.
-3. Check: a task vector plus task arithmetic at $\lambda = 1$ recovers the fine-tuned weights exactly; TIES on two hand-built vectors reproduces a six-entry hand-computed table; `slerp` at $t \in \\{0, 1\\}$, antipodal and colinear cases; concatenation is exact to `1e-6`; PEFT's `add_weighted_adapter` with `combination_type` in {`cat`, `ties`} agrees to `1e-5` in fp32; key and shape mismatches (the reference model against Qwen3) raise.
-4. Claim that survives noise: task arithmetic at $\lambda$ between 0.5 and 1 keeps most of each gain with less suite loss than either adapter alone; TIES and DARE with TIES keep both tasks where plain addition loses one, stated only if the paired interval over 200 items excludes zero and exceeds the seed spread (the notebook prints the interval half-width, several points); SLERP of weights equals averaging; replay at 10 to 30% reduces forgetting at a small task cost. A merge worse than both singles on its own task is reported plainly.
-5. Reused: `d2l.lora_state_dict`, `d2l.merge_lora` (7.4), `d2l.score_choices`, `d2l.EvalSuite` (ARC-Challenge and MMLU-Pro subsets of 500), `d2l.paired_bootstrap`; `d2l.load_reference_model` for the ancestry demo; `d2l.book_corpus`, `d2l.book_qa`, `d2l.BookRetriever`, `d2l.rag_judge` for the exercise.
-**Figures:** `fig_lm_merge_additivity` (two task vectors as sparse bars with their sign conflicts and the trimmed, elected result); `fig_lm_merge_pareto` (plot: task A accuracy against task B accuracy for every variant, marker size the suite score, the interpolation curves drawn); `fig_lm_merge_ancestry` (plot: loss along the interpolation for same and different ancestry).
-**Restate / forward:** 7.4's exact merge (the adapter folds into the weight in fp32 and casts once); 2.5's retrieval route (a fact in a retrieved passage needs no weight change); `subsec_scheduler-branching` (the reference model's branch checkpoints are a soup's natural members). Forward: none.
-**Exercises:** 5 to 7. Derive: DARE's variance in $p$; the linearization residual's cross-curvature term; SLERP's expansion around averaging. Measure: a soup of the reference model's branch checkpoints (`lm-r2-s{4500,4800,5100}`) on the suite; the sign-conflict rate against trim density. Open: new facts by fine-tuning against retrieval, on 100 development questions of the book QA set in four conditions (base, retrieval, a LoRA on the book's chunks, both), judged by `d2l.rag_judge` with the part's Qwen3.8-27B judge and a 20-item manual rubric.
-**Writer notes:**
-- Merge only within one ancestry and tokenizer (`task_vector` refuses a mismatch and names it); never average LoRA factors separately (merge the products or concatenate); $\lambda = 1 / k$ by habit is wrong for task arithmetic (it adds); tune merge hyperparameters on validation items, never on the report set; SLERP is not better averaging for fine-tunes of one base (the angle between them is tiny); merge in fp32 (bf16 loses small deltas); measure forgetting on the suite, not only on the training-task format; judge knowledge injection by held-out questions, never by training loss.
-- Reference implementations: PEFT `add_weighted_adapter` (`cat`, `ties`, `dare_ties`, `svd`) and `merge_and_unload`; the mergekit YAML (`task_arithmetic`, `ties`, `dare_ties`, `slerp`) run on CPU for 0.6B as a second oracle (it trims per tensor and elects by mass, so agreement is up to those two conventions; if it needs its own environment, the from-scratch merges stand alone). Merging into a quantized base is lossy (7.5); merge in bf16 first.
-- The fine-tuning-against-retrieval comparison is an exercise, not the notebook's experiment; the four-condition protocol, the paired bootstrap and the rubric are specified above so the exercise is gradable. The judge is Qwen3.8-27B: 2.5 validated it in FP8 with thinking on, and the part's INT4 build is checked against 2.5's labels (`lm-rag-judge-labels-v1`) before the exercise relies on it.
-- Noise: 200-item evaluations resolve only differences of several points; the committed T2 evaluation cache is the fallback for finer claims. If the mathematics and SQL adapters interfere too little for TIES and DARE to show a gain, say so and keep the interference diagnostics; a second mathematics-style task is the exercise alternative. The SQL split shares schemas across train and test; the caveat is printed.
-- Do not re-teach: the LoRA merge (7.4), retrieval (2.5), schedules and branching (`sec_scheduler`). New here: task vectors and their arithmetic, TIES, DARE, SLERP, soups, composition, replay measured.
-- Blueprint: ch07 §7.9 (exports on state dicts in fp32, D1 to D4, the variant list, `tab_lm_merge_interference`, `tab_lm_merge_qa`, `tab_lm_merge_choose`).
-**Sources:**
-- Papers: [Editing Models with Task Arithmetic](https://arxiv.org/abs/2212.04089) (task vectors); [TIES-Merging](https://arxiv.org/abs/2306.01708) (trim, elect, merge); [Language Models are Super Mario: DARE](https://arxiv.org/abs/2311.03099) (drop and rescale); [Model Soups](https://arxiv.org/abs/2203.05482) (averaging checkpoints of one run); [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) (the weights-against-context comparison of the exercise).
-- Code and documentation: [PEFT documentation](https://huggingface.co/docs/peft/index) (adapter merging and composition, the oracle); [Tulu 3 SFT mixture](https://huggingface.co/datasets/allenai/tulu-3-sft-mixture) (replay data source named once).
-- Courses, tutorials and blogs: [Hugging Face smol course](https://huggingface.co/learn/smol-course/en/unit0/1) (adapter workflows); [Hugging Face LLM course](https://huggingface.co/learn/llm-course/en/chapter1/1) (background on adaptation).
--->
+### Task Vectors and the Linearization Residual <a id="merge-vectors" name="merge-vectors"></a>
+
+A fine-tuned checkpoint differs from its base by a **task vector**
+
+$$\tau = \theta\_{\text{ft}} - \theta\_0,$$
+
+and task arithmetic combines several tasks by adding their vectors to the base:
+
+$$\theta = \theta\_0 + \sum\_t \lambda\_t \tau\_t.$$
+
+At $\lambda\_t = 1$ a single task vector recovers the fine-tuned weights
+exactly, and the notebook checks that. For several tasks the sum is an
+approximation: the loss of the merged model differs from what a linear sum
+would predict, and the difference is measured as a linearization residual. The
+residual has a cross-curvature term from the second-order interaction between
+the vectors; the notebook reports it and uses the interference between the two
+deltas as a predictor of whether a merge will lose a task.
+
+Two things cannot be merged. First, ancestry and tokenizer: a task vector is
+defined relative to one base, and adding a delta from a different base or a
+different tokenizer is meaningless. `d2l.task_vector` refuses a mismatch and
+names it, and the ancestry demonstration trains tiny models from different
+initializations and plots the loss along the interpolation between them, where
+a loss barrier appears on the path between unrelated models and not between
+fine-tunes of one base. Second, the merge must be done in fp32 and cast once:
+merging in bf16 loses small deltas below half an ulp of the base weight, as in
+7.1. And averaging LoRA factors separately is not a merge of their products:
+the exact operations are to merge the products or to concatenate the factors.
+Choosing $\lambda = 1/k$ out of habit is also wrong for task arithmetic, since
+the vectors add rather than average.
+
+### TIES, DARE and SLERP <a id="merge-methods" name="merge-methods"></a>
+
+Three methods change how the entries of task vectors are combined. **TIES**
+trims first: keep only the top fraction of each vector's entries by magnitude
+(density 0.2 in the notebook), elect a sign per position by the magnitude mass
+on each side, and average only the entries that agree with the elected sign.
+The observations behind trimming are that a small fraction of the entries
+carries most of the energy — the top 20% of Gaussian entries carry about 65% —
+and that entries of opposite sign between two task vectors are where the
+interference lives. **DARE** drops entries at random and rescales the rest.
+With a Bernoulli mask $m$ whose keep probability is $1 - p$,
+
+$$\tilde{\tau} = \frac{m \tau}{1 - p}$$
+
+is unbiased, $\mathbb{E}\tilde{\tau} = \tau$, with variance
+$\mathrm{Var}\\,\tilde{\tau} = \tau^2 p / (1 - p)$. A layer's output therefore
+keeps its mean $\sum\_i x\_i \tau\_i$ with variance
+$(p / (1 - p)) \sum\_i x\_i^2 \tau\_i^2$; at $p = 0.9$ the surviving entries
+are multiplied by 10 and the variance by 9. The notebook checks the mean and
+the variance within 2% over $10^4$ masks.
+
+```python
+mask = torch.bernoulli(torch.full_like(tau, 1 - p))
+tau_dare = mask * tau / (1 - p)          # E[tau_dare] = tau
+```
+
+**SLERP** is an interpolation on the sphere: it keeps the norm and rotates
+between two vectors by an angle. For two fine-tunes of one base the angle
+between them is tiny, so SLERP reduces to plain averaging; it is not a better
+averaging for that case, and the notebook confirms that SLERP of the weights
+equals averaging in direction and reports the small norm difference. SLERP is
+also applied to task vectors, where the two vectors are their own pair. The
+mergekit YAML and PEFT's `add_weighted_adapter` implement these combinations as
+library oracles — `cat`, `ties`, `dare_ties`, `svd` — and the from-scratch
+functions agree with them to the conventions each uses.
+
+### Soups, Composition and Forgetting <a id="merge-soups" name="merge-soups"></a>
+
+Averaging checkpoints of one run is a **soup**: the model soup of several
+seeds, or of the reference model's branch checkpoints
+(`lm-r2-s{4500,4800,5100}`), averages weights that lie in one basin and usually
+costs no accuracy while reducing variance. Interpolating toward the base is a
+retention dial — as $\lambda$ falls from 1 toward 0 the task advantage fades
+and the general suite recovers — and replay is the other dial: mixing 10 to 30%
+of `lm-sft-mix-v0` into a task fine-tune reduces forgetting at a small cost in
+task accuracy. Forgetting is measured on the evaluation suite (ARC-Challenge
+and MMLU-Pro subsets of 500 items with paired intervals), not only on the
+format of the training task; a merge that is worse than both single adapters
+on its own task is reported plainly.
+
+Composing two LoRA adapters has one exact operation: concatenating their
+factors raises the rank to the sum $\sum\_i r\_i$ and represents the exact sum
+of the deltas. Averaging $A$ and $B$ separately is not exact, and
+`d2l.compose_lora` implements the exact concatenation; PEFT's
+`add_weighted_adapter` with `combination_type='cat'` agrees to $10^{-5}$ in
+fp32, while averaging factors does not represent the sum of the products.
+Merging into a quantized base is lossy, as
+[Quantized Fine-Tuning](#sec_lm_qlora) showed: merge in bf16 first.
+
+### What the Notebook Measures <a id="merge-notebook" name="merge-notebook"></a>
+
+The notebook asks which merge keeps both tasks and the suite, and how much
+interference predicts it. The two adapters are LoRA rank 16 on all linear
+layers with $\alpha = 32$ on Qwen3-0.6B-Base: one trained on GSM8K training
+problems for two epochs and one on a text-to-SQL set with schemas for one
+epoch, trained offline and cached in `lm-ch07-merge-adapters` with three GSM8K
+seeds. The variants are the base, each adapter alone, joint training on both
+sets, a weight-average soup, task arithmetic at
+$\lambda \in \\{0.3, 0.5, 0.7, 1.0\\}$, TIES at density 0.2, DARE with task
+arithmetic and with TIES at $p = 0.9$ over three mask seeds, SLERP of the
+weights and of the task vectors, and concatenated and factor-averaged adapters;
+the replay arms mix 0, 10 and 30% of `lm-sft-mix-v0`, and the interpolation
+toward the base is evaluated at five points.
+
+The checks are exact: a task vector plus task arithmetic at $\lambda = 1$
+recovers the fine-tuned weights exactly; TIES on two hand-built vectors
+reproduces a six-entry hand-computed table; `slerp` is checked at
+$t \in \\{0, 1\\}$, on antipodal and on colinear vectors; concatenation is exact
+to $10^{-6}$; PEFT's `add_weighted_adapter` with `cat` and `ties` agrees to
+$10^{-5}$ in fp32; and key or shape mismatches, such as the reference model
+against Qwen3, raise.
+
+The claims that survive the noise are these: task arithmetic with $\lambda$
+between 0.5 and 1 keeps most of each gain with less suite loss than either
+adapter alone; TIES and DARE with TIES keep both tasks where plain addition
+loses one, stated only if the paired interval over 200 items excludes zero and
+exceeds the seed spread, with the interval half-width printed; SLERP of the
+weights equals averaging; and replay at 10 to 30% reduces forgetting at a small
+task cost. A 200-item evaluation resolves only differences of several points,
+so the committed T2 evaluation cache is the fallback for finer claims. The SQL
+split shares schemas across train and test, and that caveat is printed; if the
+mathematics and SQL adapters interfere too little for TIES and DARE to show a
+gain, the notebook says so and keeps the interference diagnostics. The reused
+pieces are `d2l.lora_state_dict` and `d2l.merge_lora` (7.4),
+`d2l.score_choices`, `d2l.EvalSuite`, `d2l.paired_bootstrap` and
+`d2l.load_reference_model` for the ancestry demo; the exercise uses
+`d2l.book_corpus`, `d2l.book_qa`, `d2l.BookRetriever` and `d2l.rag_judge`.
+
+<!-- Figure slot: fig_lm_merge_additivity: two task vectors as sparse bars with their sign conflicts and the trimmed, elected result. -->
+<!-- Figure slot: fig_lm_merge_pareto: task A accuracy against task B accuracy for every variant, marker size the suite score, the interpolation curves drawn. -->
+<!-- Figure slot: fig_lm_merge_ancestry: loss along the interpolation for same and different ancestry. -->
+
+### Summary <a id="summary-7" name="summary-7"></a>
+
+- A task vector is $\tau = \theta\_{\text{ft}} - \theta\_0$; task arithmetic is
+  $\theta\_0 + \sum\_t \lambda\_t \tau\_t$, exact for one task at
+  $\lambda = 1$ and approximate for several, with the deviation measured as a
+  linearization residual.
+- Different ancestry or tokenizer cannot be merged, and a loss barrier appears
+  along the interpolation between unrelated models; merging is done in fp32 and
+  the factors of two LoRA adapters are never averaged separately.
+- TIES trims to a density, elects a sign by magnitude mass and averages the
+  agreeing entries; DARE drops entries with probability $p$ and rescales by
+  $1/(1-p)$, unbiased with variance $\tau^2 p/(1-p)$ and layer-output variance
+  $(p/(1-p)) \sum\_i x\_i^2 \tau\_i^2$: at $p = 0.9$ entries scale by 10 and
+  variance by 9.
+- SLERP interpolates on the sphere but reduces to averaging for fine-tunes of
+  one base, where the angle is tiny.
+- Soups average checkpoints of one basin; interpolation toward the base is a
+  retention dial; replay mixes 10 to 30% general data and reduces forgetting
+  on the suite at a small task cost.
+- Concatenating LoRA factors is the exact composition (rank $\sum\_i r\_i$);
+  averaging $A$ and $B$ separately is not; merging into a quantized base is
+  lossy.
+- The notebook compares task arithmetic, TIES, DARE, SLERP, soups, joint
+  training and replay on two cached adapters, with suite scores and paired
+  intervals, and reports a merge worse than both singles plainly.
+
+### Exercises <a id="exercises-7" name="exercises-7"></a>
+
+1. **(derive) DARE's variance.** Derive the variance of $\tilde{\tau}$ as a
+   function of $p$ and the layer-output variance, and check the $p = 0.9$
+   values against $10^4$ masks.
+1. **(derive) The cross-curvature term.** Expand the loss of the sum of two
+   task vectors to second order, identify the cross-curvature term, and relate
+   it to the linearization residual measured by the notebook.
+1. **(derive) SLERP around averaging.** Expand SLERP for a small angle between
+   two vectors and show that its difference from plain averaging is second
+   order in the angle.
+1. **(measure) A soup of branch checkpoints.** Evaluate a soup of the reference
+   model's branch checkpoints (`lm-r2-s{4500,4800,5100}`) on the suite against
+   its members, and report whether it costs accuracy.
+1. **(measure) Sign conflicts against trim density.** Measure the sign-conflict
+   rate between the two task vectors as the TIES trim density varies, and
+   check the top-20%-carries-65% energy fact on Gaussian entries.
+1. **(open) A new fact in the weights or in a passage.** On 100 development
+   questions of the book QA set, compare four conditions — base, retrieval, a
+   LoRA trained on the book's chunks, and both — judged by `d2l.rag_judge`
+   with the part's Qwen3.8-27B judge and a 20-item manual rubric.
