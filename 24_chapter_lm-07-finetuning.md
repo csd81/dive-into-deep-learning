@@ -2661,6 +2661,1059 @@ rows. The style and errors of Qwen3-1.7B are what Magpie transfers; the
 evaluation must show whether they help on instruction following, and the judge
 that helps decide is not the generator.
 
+### The Kinds of Instruction Data in Detail <a id="instr-data-kinds" name="instr-data-kinds"></a>
+
+Instruction data comes from four kinds of source, and the kind decides what
+claims about it are allowed. The section's ledger of sources is the starting
+point for every later choice — which sources to mix, how to weight them, what
+the licence permits and what the provenance record must carry.
+
+**Human-written mixtures** are conversations collected from people — written
+for the dataset or contributed in the wild — and curated by a lab or a
+community. The Tulu 3 mixture is the chapter's large example (ODC-By with some
+non-commercial subsets); Dolly is CC-BY-SA; OASST1 is Apache-2.0; No Robots is
+CC-BY-NC. The human sources differ in style, in length and in quality; their
+licences differ in what a commercial use may do with them; and their row-level
+terms are checked against the dataset-level licence. A human mixture is the
+closest to the "expert demonstration" of the behaviour-cloning analysis, and
+it is the most expensive per example.
+
+**Templated data** is generated from fixed patterns: a seed of tasks, a
+template for the prompt, the answer derived mechanically. Its quality is
+uniform and its style is narrow; it is cheap and cannot cover the variety a
+human mixture can. The section includes templated patterns in the mixtures of
+the earlier section; here the kind matters as the zero-cost floor of the
+provenance ledger — the generator is a program, and the licence is the
+template's.
+
+**Model-generated data** comes from a generator that writes the instruction
+and the answer. Self-Instruct bootstraps from a small seed set of tasks: the
+generator writes new instructions, answers them, filters by heuristics and
+deduplicates, and repeats. Magpie takes a different route — the user-turn
+opener `<|im_start|>user\n` is the prompt, and the generator continues, writing a plausible
+user instruction and then its own answer — so it needs no seed tasks and
+inherits the generator's style directly. Both are optional sources, and both
+carry the generator's errors, not its knowledge.
+
+**Hybrid data** is model-written and human-curated: a generator drafts
+candidates, a filter or a person selects. The section's Mixture C (scored and
+selected by a model, with a decontamination pass) is the automatic version; a
+human selection of model drafts is the expensive version. The hybrid's
+provenance has two entries — the generator and the selector — and the licence
+inherits both.
+
+The **provenance record** the section stores with every row is the kind's
+consequence: the dataset identifier, its revision, the split, the licence and
+the row-level terms, the generator model and revision and the sampling
+parameters for generated rows, the scorer's and judge's identities, the seed
+and the template hash. A mixture's composition is reported by source with the
+counts and the licenses; a claim about "the mixture" is a claim about that
+composition, not about instruction data in general. The **distribution view**
+is the summary: instruction data is a distribution over (instruction, answer)
+pairs, the mixture sets the distribution by its sources' weights, and the
+scorer and filters reshape it. The section's question — curated against random
+at the same supervised-token budget — is a question about reshaping that
+distribution.
+
+The **format** is the template of [Section 24.2](#sec_lm_sft): a source's rows are lists of messages,
+the template renders them, and the mask's spans are the assistant turns. A
+source whose rows have no assistant turn is not training data for the masked
+objective; a source whose turns are all one-turn exchanges gives every token
+in the assistant turn the same weight. The **mix** is a concatenation with
+weights; the notebook's `lm-sft-mix-v0` is a sample of 40,000 conversations from
+smol-smoltalk, and the curated mixture at the A7 budget becomes `lm-sft-mix-v1` with its
+`val` and `prompt_pool` splits re-screened for contamination.
+
+### Licences, Provenance and the Terms of Generated Data <a id="instr-licences" name="instr-licences"></a>
+
+The section's licence audit is a live table read from `huggingface.co/api/datasets/<id>`, not copied from a
+paper, and the distinction is the first thing it teaches. A dataset's card can
+change between the paper and the read; the API's licence field is the current
+one, and the notebook records the read's date. The table's rows are the
+sources the section uses: smol-smoltalk Apache-2.0, the Tulu 3 mixture ODC-By
+with some non-commercial subsets, UltraChat MIT, Dolly CC-BY-SA, OASST1
+Apache-2.0 and No Robots CC-BY-NC.
+
+The licences differ in what a use may do. **Apache-2.0** and **MIT** are
+permissive with attribution; **CC-BY-SA** adds share-alike — a derivative
+mixture must carry the same licence — and **CC-BY-NC** forbids commercial use;
+**ODC-By** is the Open Data Commons attribution licence for databases and has
+its own attribution and sharing terms. The Tulu 3 mixture's "some
+non-commercial subsets" is the row-level problem: the dataset-level licence
+does not settle the rows, and the notebook's audit checks row-level terms
+against the dataset-level one and reports every row whose terms are stricter.
+The section's table is explicit that it is not legal advice: it records what
+the sources say, and a deployment's counsel reads the sources.
+
+**Generated data's terms** are the generator's. A model-generated row inherits
+the generator's licence and terms, its revision and its sampling parameters;
+the notebook stores all of them with the rows, because the generator's terms
+and behaviour can change between revisions. The legal status of model outputs
+is unsettled in several jurisdictions, and the section does not opine: it
+stores the provenance and cites the generator's terms. The **stricter stance**
+is the chapter's switch: if a commercial use wants only the permissive
+sources, the pool switches to UltraChat (MIT), and the notebook's arm list
+says which arms are available under the strict stance.
+
+The **audit's fields** are: the dataset id, revision, split, licence id from
+the API, the date read, the row-level licence column's distinct values for the
+rows used, the source kind, the generator id and revision for generated rows,
+the sampling parameters, and the template hash. A mixture's **data card** is
+the aggregate of these: per-source counts and tokens, licences, generator
+revisions and the seeds. The notebook prints the data card with every
+comparison table, because an arm's licence restricts what the comparison can
+be used for — a non-commercial row in an arm changes what that arm's number
+can support.
+
+The **scorer and judge models' terms** are part of the record too: the
+generator Qwen3-1.7B (Apache-2.0), the scorer Qwen3.5-2B and the judge
+Qwen3.8-27B. They are three different models on purpose — no model grades its
+own writing — and their licences and revisions are stored with the scores and
+the verdicts. The **reproducibility reason** is the same: a score whose
+scorer's revision is unrecorded is not reproducible, and a licence audit whose
+date is unrecorded is a claim about a moving target. The section's rule is to
+store the revision and the date beside every derived number.
+
+### Rating Models, Expected Ratings and the Scorer <a id="instr-rating" name="instr-rating"></a>
+
+Quality is scored by a small model — Qwen3.5-2B — prompted to rate an example
+on a 1-to-5 scale. The scorer does not emit a digit and parse it; `d2l.llm_rating` turns
+the scorer's next-token distribution into an **expected rating**: it sums the
+probabilities of the digit tokens 1, 2, 3, 4, 5, weighted by their values, and
+returns the sum. The expectation lies in [1, 5], is smooth in the digits'
+probabilities, and is the statistic the section uses. The check that it is
+invariant to batch size to $10^{-3}$ is the check that the computation is a per-item
+function of the logits and not an artifact of batching; a scorer whose rating
+changes with the batch size is a scorer with a padding or attention-mask bug.
+
+The **prompt** is fixed and recorded: the example is rendered, the rubric is
+the 1-to-5 scale, and the scorer's answer is restricted to the digit tokens.
+The **expected rating** is read from the distribution over the five digits at
+the answer position; the probability mass on the five digits is the scorer's
+confidence in the scale, and the mass on other tokens is the scorer's refusal
+to answer on the scale — the notebook reports the mass alongside the rating. A
+rating whose digit mass is low is a rating to distrust; the **calibration**
+question — whether an expected rating of 4 means better than 3, and whether
+the differences are meaningful — is the check's other half. The notebook
+reports the rating's distribution, its correlation with length (the
+length-proxy fact the section's length control addresses), and the agreement
+between two scorer runs on a sample of items.
+
+**Complexity** is scored the same way with its own prompt — the same digit
+distribution, a different rubric — and the **selection score** is quality
+times complexity. The product rewards examples that are both well-written and
+demanding: a high-quality but trivial example has a moderate product, a
+low-quality complex one has a small product, and the top of the product is the
+high-quality complex region the curated arm keeps. The **top 30% quality
+tier** is the first filter: only examples above the quality tier's threshold
+are eligible for the farthest-first selection, so the diversity traversal
+operates within the quality tier. The 30 percent number is the notebook's
+choice, reported with the tier's rating threshold and the count.
+
+The **scoring cost** is the T2 precompute: 80,000 conversations scored offline
+in at most one hour and committed as `lm-ch07-instr-pool` with the quality, the complexity and
+a 256-dimensional embedding per item. The compute is counted in the ledger;
+the committed pool makes the selection arms reproducible without the scorer.
+The **scorer's identity** is the provenance point: the scorer is Qwen3.5-2B,
+the generator of the model-written arm is Qwen3-1.7B, the judge is Qwen3.8-27B
+— three different models, so no model grades its own writing. The family
+overlap (scorer and judge both Qwen) is the section's stated limit: the
+conclusions rest on IFEval and GSM8K, and the judged win rate is supporting
+evidence only.
+
+The **rating's meaning** is worth a sentence of caution. An expected rating is
+an ordinal score averaged with weights; it is not a probability of quality and
+its scale is the prompt's. The section uses it to rank and to filter, not to
+threshold at an absolute value; the top-30% tier is a rank-based choice, and
+the score's absolute value is reported only as a distribution. A reader who
+wants a calibrated quality probability would need a different instrument; the
+section's instrument is a ranker.
+
+### Selection, Complexity and Length Control in Detail <a id="instr-selection-math" name="instr-selection-math"></a>
+
+The curated arm's selection is a three-stage procedure — score, tier, traverse
+— and each stage has a recorded threshold. **Score** each example with the
+quality rating and the complexity rating of the previous subsection, and form
+the selection score quality times complexity. **Tier**: keep the top 30
+percent by quality; the threshold's rating and the tier's count are reported
+with the arm. **Traverse**: run farthest-first over the tier in the embedding
+space (256-dimensional, from the committed pool's embedding per item) to
+choose the subset, then truncate it to the supervised-token budget with `d2l.budget_subset`
+within one item.
+
+The **budget unit** is supervised tokens, never example counts. Two candidate
+subsets with the same number of examples can differ by a factor in supervised
+tokens because the answers' lengths differ; "the same amount of data" in the
+section means the same supervised-token budget, and `d2l.budget_subset` truncates a selection
+to the budget within one item by dropping the last example or keeping a prefix
+of it. The arm table's three budgets — R, R_len and C at three million
+supervised tokens — are the same denominator; the comparison is therefore a
+comparison of which tokens, not how many.
+
+The **length control** is the design's answer to the scorer's length proxy.
+Quality scores correlate with length — a longer answer is often rated higher,
+whether because it is more complete or because the rater associates length
+with care — so a curated set filtered for quality is also a set of longer
+examples. Comparing curated against random would then measure length as much
+as curation. The **length-matched arm R_len** is a random subset drawn to
+match the curated set's supervised-token length histogram, checked to L1
+distance 0.05 by `d2l.length_matched_sample`: the matching draws examples at random within length
+strata until the histogram's total variation distance falls below the
+tolerance. R_len has the same length distribution as C and a random selection
+inside it; C against R_len is the curation effect with the length held fixed,
+and R against R_len is the length effect with curation absent.
+
+The three arms therefore separate the two effects. **R against R_len**
+measures the length distribution's contribution (the difference between a
+random subset and a random subset made longer to match C). **C against R_len**
+measures curation beyond length (the quality-complexity-diversity selection at
+fixed length). **C against R** measures the total the practitioner sees, the
+sum of the two. If C beats R and R_len beats R, the gain is partly length; if
+C still beats R_len, the curation adds something beyond length. The notebook's
+claim is stated on the C against R_len comparison (with R_len between the
+two), and the length-explained share is the difference's decomposition. The
+**arms** are R, R_len, C and optional M (C plus 3,000 decontaminated Magpie
+pairs from Qwen3-1.7B behind a flag).
+
+The **embedding** used for the traversal is a 256-dimensional vector per item,
+from the committed pool's embedding column (from `d2l.embed_texts` of [Section 19.3](24_chapter_lm-02-encoders.md#sec_lm_text_embeddings) or the
+Qwen3-Embedding-0.6B model truncated to 256 dimensions). The distance is the
+Euclidean distance on the normalized embeddings; the choice of embedding and
+dimension is part of the arm's record. The embedding's own length correlation
+is a confound the traversal inherits — longer texts are farther apart in the
+embedding space if the embedding encodes topic and length together — and the
+section's length-matched arm is the control on the outcome side, not on the
+embedding side; the exercise asks for a length-controlled embedding.
+
+The **statistics** of the arm comparison are the chapter's: three million
+supervised tokens per arm, full fine-tuning at learning rate $10^{-5}$ with cosine
+decay, packed rows of 2,048, three seeds if time allows and otherwise one seed
+with three evaluation resamples. The claims are paired: C against R on IFEval
+prompt-level strict outside the paired interval, R_len between the two, and
+GSM8K within noise. The decontamination flag rate is zero on every arm.
+Because the scorer and the judge come from one model family (Qwen3.5-2B and
+Qwen3.8-27B), the conclusions rest on IFEval and GSM8K, and the 200-pair
+judged win rate is supporting evidence only.
+
+### Farthest-First, k-Center and Diversity in Detail <a id="instr-farthest" name="instr-farthest"></a>
+
+Farthest-first traversal is the section's diversity rule, and its properties
+are the reason it is used. The **k-center problem** is: given points in a
+metric space and a number k, choose k centers to minimize the largest distance
+from any point to its nearest center. It is NP-hard in general; the greedy
+farthest-first traversal is a 2-approximation — its radius is at most twice
+the optimal radius — and the proof is short.
+
+The **argument** is the packing one: let OPT be the radius of the optimal
+k-center solution. When the greedy has chosen k centers, consider the last
+point added; its distance to the previously selected set was the largest
+available, so the k selected points are pairwise at a distance at least that
+value (the last point's distance to the set is the minimum over the earlier
+points). If the last distance were more than 2 OPT, the k + 1 points — the k
+selected plus the next farthest — would be pairwise more than 2 OPT apart,
+which is impossible because the optimal k centers' balls of radius OPT cover
+all points and each ball contains at most one point of a 2 OPT-separated set.
+Hence the greedy's radius is at most 2 OPT. The **bound is tight**: a small
+instance makes the greedy pick an outlier and achieve close to twice the
+optimum; the exercise constructs one.
+
+The **outlier tendency** is the 2-approximation's price. The farthest point
+from the selected set is often an isolated point — an outlier — so the greedy
+spends a center on it and the k-center radius it minimizes is the outlier's
+distance. In an instruction mixture the outliers are unusual instructions
+(very long, very short, garbled, off-domain), and selecting them into the
+curated set is the risk the embedding-space check makes visible: the notebook
+reports the selected points' distance to their nearest neighbors and the
+outlier fraction, and the exercise's cluster-count sweep is the alternative
+diversity rule (k-means clusters with a cap per cluster). The exercise's
+construction asks for a small example where farthest-first picks an outlier —
+the tight instance's proof.
+
+The **implementation** is `d2l.select_diverse`: it starts from a medoid or an arbitrary point
+(the notebook's choice is recorded), computes each point's distance to the
+selected set, adds the maximum, and repeats until the budget is reached. The
+check is the 12-point exhaustive search: the farthest-first radius equals the
+exhaustive optimum on the small instance to machine precision. The
+**distance** is the Euclidean distance on the normalized 256-d embeddings; the
+**tie-breaking** is by index, and the **starting point** is the medoid when
+the notebook's default is used, which removes the arbitrary first choice's
+variability across seeds.
+
+**Other diversity rules** are worth naming. Clustering (k-means with a cap per
+cluster) picks a balanced set without the outlier tendency and without the
+2-approximation's guarantee; a determinantal point process samples a diverse
+set with a probability model; facility location maximizes a submodular
+coverage. The section uses farthest-first because its guarantee is simple and
+its implementation is short; the exercise's cluster-count sweep and the open
+question of a length-controlled embedding are the alternatives' places in the
+section.
+
+### Decontamination, n-Grams and Paraphrase Detection in Detail <a id="instr-decontam-math" name="instr-decontam-math"></a>
+
+Contamination is a test item that appears in the training data, and the check
+covers prompts, responses, the validation split and the prompt pool against
+every evaluation set. `d2l.ngram_contamination` compares hashed 8-grams of the candidate texts with
+those of the evaluation sets; its oracle is `lm-evaluation-harness`'s decontamination, which must
+flag an identical set at the same n. The **hash** is a 64-bit rolling hash of
+each 8-gram; collisions among a million n-grams are negligible at that width,
+and a collision would be a false positive the notebook's false-positive check
+would see.
+
+The **detection probability under paraphrase** is the number that says how
+much comfort the check gives. With L tokens, n-grams and a token-preserving
+paraphrase that keeps each n-gram with probability ρ, the expected number of
+surviving n-grams is $(L - n + 1)\rho^n$, and the detection probability — at least one
+surviving n-gram — is
+
+$$P(\text{detect}) \approx 1 - \exp\left(-(L - n + 1)\rho^n\right).$$
+
+With L = 60 and n = 8 the expectation is 22.8 survivors at ρ = 0.9 (certain
+detection), 3.05 at ρ = 0.7 (P = 0.953) and 0.21 at ρ = 0.5 (P ≈ 0.19, the
+text's 19 percent). The exponent n is the filter's memory: a single token
+change breaks n n-grams, so the survival falls geometrically with n. The
+notebook checks the curve by token-dropout paraphrases of 1,000 GSM8K training
+questions, within a few percentage points at ρ ≤ 0.7, and measures false
+positives on the development split of [Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites).
+
+The **false positives** come from benign overlap: common phrases, boilerplate
+instructions, quoted passages. The n = 8 choice trades them against the
+paraphrase sensitivity: a smaller n flags more overlaps, a larger n detects
+less. The **planted check** is the calibration: a planted 8-gram in 3 of 1,000
+texts is found with zero false positives on a shuffled control — the detector
+finds exactly the three planted texts and none of the control — and the
+check's margin is the zero false positives. The **oracle** check is `lm-evaluation-harness`'s
+decontamination flagging the identical set at the same n.
+
+**Deduplication** is the neighbouring filter: near-duplicate rows in the pool
+are removed by `d2l.near_dedup` of [Section 20.3](24_chapter_lm-03-data.md#sec_lm_dedup) before the selection; a duplicate is not a test leak
+but inflates the mixture with repeated text. The **funnel figure** shows the
+selection's stages: the 80,000-conversation pool, the decontaminated set, the
+deduplicated set, the top 30 percent quality tier and the farthest-first
+selection; each stage's count and removal fraction is reported. **What the
+filter is not** is the section's sentence: an n-gram filter is a useful door,
+not a guarantee against paraphrase. A model-generated paraphrase of a test
+item can survive every n-gram check; the evaluation's own contamination flag
+and the prompt pool's re-screening are the other doors, and none of them is a
+proof.
+
+### Magpie, Self-Instruct and Model-Written Data in Detail <a id="instr-magpie-detail" name="instr-magpie-detail"></a>
+
+**Magpie's construction** is one prompt. The generator is given the assistant
+template's user-turn opener — `<|im_start|>user\n` — and nothing else; the model continues,
+writing a plausible user instruction and then its own answer. The continuation
+is parsed into a pair: the text up to the assistant marker is the instruction,
+the text after it is the answer. `d2l.magpie_sample` collects pairs this way from Qwen3-1.7B,
+with the sampling parameters stored with the rows; every pair is
+decontaminated like the human data. Magpie needs no seed tasks and no task
+list, which is its appeal: the generator supplies the instruction's
+distribution from its own prior, so the data's topics, styles and lengths are
+the generator's. The flip side is the same fact: the generator's errors, its
+refusals and its biases are the data's.
+
+**Self-Instruct** is the seed-based alternative. A small seed set of tasks — a
+few dozen instructions and demonstrations — is shown to the generator, which
+writes new instructions, answers them, and the results are filtered by
+heuristics (length, keyword overlap with the seeds, deduplication against the
+existing set) before being added to the pool for the next round. The bootstrap
+is iterative: the seed set grows as the generator's outputs survive the
+filters. Self-Instruct's style is anchored to the seeds; Magpie's is the
+generator's unanchored prior. The section uses Magpie for the optional arm M
+because it needs no seed design and its prompt is the template's own opener —
+and because the arm's claim is about the model's own writing, which Magpie
+isolates.
+
+The **filtering** of generated pairs is the same instrument as the human
+data's: decontamination by hashed 8-grams, near-duplication removal, and the
+rating scores when the pair is scored. The notebook's arm M is C plus 3,000
+decontaminated Magpie pairs from Qwen3-1.7B behind a flag: the arm is
+optional, the count 3,000 is fixed, and the pairs are decontaminated before
+they are added. The **provenance** of the generated rows is the generator's
+revision and sampling parameters, stored with the rows; the **licence** is the
+generator's terms, stored too. The **judge** for the win rate is Qwen3.8-27B,
+a different model from the generator Qwen3-1.7B and the scorer Qwen3.5-2B; the
+family overlap between the scorer and the judge is why the judged win rate is
+supporting evidence only.
+
+The **style transfer** is the arm's known risk: training on a model's own
+outputs narrows the distribution — longer answers, the generator's phrasing,
+the generator's refusal patterns — and the evaluation must show whether the
+narrowing helps on instruction following. The notebook's evaluation is IFEval
+prompt-level strict, GSM8K and the judged win rate; the arm M's claim is the
+same three metrics as C, with the 3,000 pairs' effect reported. **Magpie for
+other models** would be the same prompt with the target model's template; the
+opener's marker is template-specific and the section's template is Qwen3's.
+
+### Synthetic Data, Collapse and the Model's Own Output <a id="instr-collapse" name="instr-collapse"></a>
+
+**Synthetic data** is data a model has written. It is cheap, plentiful and
+unavoidably shaped by its generator; its use is the section's optional arm and
+the literature's active question.
+
+The **collapse** result is the warning. Training a model on its own outputs
+across generations narrows the distribution: the tails are lost first, and the
+model's outputs become more alike generation over generation. The mechanism is
+simple — the generator's mode is sampled more often than the tails, the model
+trained on those samples learns the mode more strongly, and the next
+generation's mode is stronger still; the parts of the distribution the
+generator under-represents are never learned because they never appear in the
+data. [Section 20.5](24_chapter_lm-03-data.md#sec_lm_synthetic_data) develops the argument for pretraining data; the instruction
+setting's version is the same with a different consequence: a model trained on
+its own instruction-answer pairs inherits the generator's style and its
+errors, not the generator's knowledge, because the answers are the generator's
+own samples from what it knows.
+
+The **mitigations** the section names are: mix human data (the arm M's 3,000
+pairs are added to C, not to an empty pool), filter with an external scorer or
+judge (the scorer and judge are different models), diversify with the
+farthest-first traversal, and refresh the generator's samples. The **claim's
+scope** is the arm M's optional status: the section does not claim synthetic
+data helps or hurts in general; it claims the arm's three metrics on the
+notebook's mixture, with the 3,000 pairs' effect inside its interval. A
+negative result for the arm is a result the notebook reports.
+
+The **model self-improvement** view is the constructive side: a model's own
+correct outputs can be kept (rejection sampling, [Section 26.3](24_chapter_lm-09-reasoning.md#sec_lm_reasoning_training)), its reasoning distilled
+into it ([Section 26.2](24_chapter_lm-09-reasoning.md#sec_lm_onpolicy_distillation)), and the self-written data filtered by a verifier. The
+instruction data of this section is the pre-reward version: no verifier, a
+scorer for quality and a judge for a win rate. The **verifier's absence** is
+the difference between the two settings, and the reason this section's
+evaluation rests on IFEval and GSM8K rather than on a reward.
+
+### Worked Cases: Ratings, Detection and Length by Numbers <a id="instr-worked" name="instr-worked"></a>
+
+**The expected rating.** With digit probabilities (0.05, 0.10, 0.20, 0.40,
+0.25) over the digits 1 to 5, the expected rating is 1×0.05 + 2×0.10 + 3×0.20
++ 4×0.40 + 5×0.25 = 0.05 + 0.20 + 0.60 + 1.60 + 1.25 = 3.70. The digit mass is
+the sum, 1.00; if the scorer puts 0.2 of its mass on other tokens, the digit
+mass is 0.8 and the expectation is the conditional expectation given the
+digits — the reported rating is the expectation over the digit probabilities
+as they stand, and the mass is the confidence. A rating at the extreme of the
+scale is a distribution concentrated on 1 or on 5; the expected rating's
+smoothness is why the section uses it rather than the mode.
+
+**The detection curve.** The table for L = 60, n = 8, (L − n + 1) = 53: ρ =
+0.9 gives 53 × 0.43 = 22.8 expected survivors and detection 1 − e^{−22.8} ≈ 1;
+ρ = 0.7 gives 53 × 0.0576 = 3.05 and detection 1 − e^{−3.05} = 0.953; ρ = 0.5
+gives 53 × 0.0039 = 0.207 and detection 0.187, the text's 19 percent. At n = 4
+the same ρ = 0.5 gives 53 × 0.0625 = 3.3 survivors and detection 0.96; at n =
+12 it gives 49 × 0.000244 = 0.012 and detection 0.012. The exponent n sets the
+filter's memory: raising n from 8 to 12 collapses the detection at ρ = 0.5
+from 19 percent to 1 percent.
+
+**The length matching.** The tolerance is L1 distance 0.05 between the curated
+and matched histograms, which is a total variation distance of 0.025: the
+matched sample's distribution is within 2.5 percentage points of the curated
+one in total variation. The check is the L1 distance of the two
+supervised-token histograms after the matching, reported with the sample.
+
+**The budget truncation.** `d2l.budget_subset` truncates the selection to the supervised-token
+budget within one item: if the selection's running total is 2,999,400 tokens
+and the budget is 3,000,000, the next example is kept if it fits or a prefix
+of it fills the remainder, and the truncation differs from the budget by at
+most one example's supervised tokens.
+
+**The farthest-first check.** On 12 points the farthest-first radius equals
+the exhaustive search optimum; the radius is the largest distance from a point
+to its nearest selected center. On the 80,000-item pool's top-30-percent tier
+(24,000 candidates) the traversal's first point is the medoid; the selected
+set's size is the budget's example count; and the outlier report is the
+distance of each selected point to its nearest neighbor among the unselected
+points.
+
+**The arms' tokens.** Three million supervised tokens per arm, full
+fine-tuning at learning rate $10^{-5}$, packed rows of 2,048, cosine decay, three
+seeds if time allows and otherwise one seed with three evaluation resamples.
+The judged win rate is over 200 pairs; the IFEval comparison is prompt-level
+strict; GSM8K is 200 items for retention.
+
+### Evaluation Protocol and Statistics for Instruction Data <a id="instr-eval-protocol" name="instr-eval-protocol"></a>
+
+The notebook's protocol is the chapter's four-field discipline at the data
+question. **Student and recipe.** The student is Qwen3-0.6B-Base with the [Section 24.2](#sec_lm_sft)
+recipe; the pool is the 80,000 conversations from smol-smoltalk, scored
+offline in a T2 precompute of at most one hour and committed as `lm-ch07-instr-pool` with the
+quality, the complexity and a 256-dimensional embedding per item. The arms are
+R (random), R_len (random, length-matched) and C (quality times complexity,
+farthest-first among the top 30 percent), at a budget of three million
+supervised tokens, full fine-tuning at learning rate $10^{-5}$, cosine decay, packed
+rows of 2,048, with three seeds if time allows and otherwise one seed with
+three evaluation resamples; the optional arm M adds 3,000 decontaminated
+Magpie pairs from Qwen3-1.7B behind a flag.
+
+**The checks** are exact where they can be. A planted 8-gram in 3 of 1,000
+texts is found with zero false positives on a shuffled control; `llm_rating` lies in
+[1, 5] and is batch-size invariant to $10^{-3}$; the farthest-first radius matches
+exhaustive search on 12 points; `budget_subset` is within one item of the budget; the
+length-matched histogram is within L1 distance 0.05 of the curated one; the
+same seed produces byte-identical manifests; and `lm-evaluation-harness`'s decontamination flags
+the identical set at the same n. A reader reproducing the section runs the
+checks first — they are pure functions and fail fast — then the selection fit
+on the committed pool, then the three arms.
+
+**The claims** that survive the noise are: C beats R on instruction following
+(IFEval prompt-level strict) outside the paired interval; R_len sits between
+the two; GSM8K is within noise; and the decontamination flag rate is zero on
+every arm. Because the scorer and the judge come from one model family
+(Qwen3.5-2B and Qwen3.8-27B), the conclusions rest on IFEval and GSM8K, and
+the 200-pair judged win rate is reported as supporting evidence only. The
+**reused pieces** are `d2l.near_dedup` ([Section 20.3](24_chapter_lm-03-data.md#sec_lm_dedup)), `d2l.embed_texts` ([Section 19.3](24_chapter_lm-02-encoders.md#sec_lm_text_embeddings)) or the Qwen3-Embedding-0.6B model
+truncated to 256 dimensions, `d2l.judge_pairwise` and `d2l.paired_bootstrap`. The curated mixture at the A7 budget
+becomes `lm-sft-mix-v1`, with its `val` and `prompt_pool` splits re-screened for contamination.
+
+**The run tiers** are the chapter's: three runs of at most four minutes and a
+two-minute selection fit at T1; the pool scoring is the committed T2
+precompute, with a fallback pool of 30,000; and the judge is Qwen3.8-27B in
+RedHat's W4A16 build on one whole 24 GB card. The **evaluation resamples** are
+the one-seed case's substitute for seeds: with one training seed the three
+evaluation resamples quantify the evaluation noise but not the training noise,
+and the notebook says which it reports. The **win rate** is the 200-pair
+judged comparison of the arms' answers; it is supporting evidence because the
+judge shares the scorer's family, not because the pairs are few.
+
+**The reporting fields** are the data card, the arm table with the supervised
+token budgets, the three evaluation metrics (IFEval prompt-level strict,
+GSM8K, the judged win rate), the decontamination flag rate, the length
+histograms, the tier's threshold and count, and the seed or resample rule. A
+field missing from the table is a field the claim cannot rely on.
+
+### Related Methods and Contrasts <a id="instr-relations" name="instr-relations"></a>
+
+The section's question is a data question, and its neighbours are the other
+data chapters and the other training objectives.
+
+**Against the SFT recipe ([Section 24.2](#sec_lm_sft)).** The recipe is identical across the arms —
+the template, the mask, the loss normalization and the packing of Section 24.2
+— and the arms differ only in which examples the three-million-token budget
+buys. The section's design is the controlled comparison: one recipe, one
+budget, three selections. A reader who changes the recipe must re-establish
+the arm differences; the comparison is at the fixed recipe.
+
+**Against pretraining data ([Section 20.3](24_chapter_lm-03-data.md#sec_lm_dedup), [Section 20.5](24_chapter_lm-03-data.md#sec_lm_synthetic_data)).** The pretraining chapters'
+deduplication and synthetic-data results are the section's reused pieces: `d2l.near_dedup`
+filters the pool, the collapse argument governs the Magpie arm, and the n-gram
+decontamination is the pretraining-data check applied to instruction data. The
+difference is the scale and the target: pretraining data is measured in
+trillions of tokens; this section's pool is 80,000 conversations and its
+budget is three million supervised tokens.
+
+**Against the RL chapters.** Preference data and reward models are [Chapter 25](24_chapter_lm-08-rl.md#chap_lm_rl);
+instruction data is demonstrations. A model-written instruction pair is the
+sample-based distillation of its generator, and the rejection-sampling SFT of
+[Section 26.3](24_chapter_lm-09-reasoning.md#sec_lm_reasoning_training) is the verifier-filtered version of the same idea. The section's scorer
+plays the role the verifier plays there; the scorer's family overlap with the
+judge is the difference between a reward and a rating.
+
+**Against evaluation ([Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites)).** The decontamination check is a check against the
+evaluation sets: its oracle is the harness's own decontamination, and its
+false positives are measured on the development split. The evaluation metrics
+themselves — IFEval prompt-level strict and GSM8K — are the suite the section
+uses, and the win rate is the judge's pairwise comparison.
+
+**Against prompt engineering and retrieval.** The section's instruction data
+is what a prompt with examples is replaced by: a prompt cannot teach the model
+a task-mapping error, and a curated demonstration set can. The section's
+comparison is inside the fine-tuning regime; the prompt-only baseline is the
+base model's zero-shot score, not an arm.
+
+### Limits of the Evidence <a id="instr-limits" name="instr-limits"></a>
+
+The section's evidence is one pool, one student and one recipe.
+
+**The pool.** The 80,000 conversations come from one source family
+(smol-smoltalk); the curated selection's gain is measured on it, and the
+fallback pool of 30,000 is the smaller instance. A different pool's quality
+distribution and length correlation could give a different curated gain; the
+length-matched arm's control is on this pool's histogram.
+
+**The student and the budget.** Qwen3-0.6B-Base at three million supervised
+tokens is a small run; the student's capacity and the budget's size bound how
+much a better selection can show. The three seeds are "if time allows,
+otherwise one seed with three evaluation resamples": the one-seed case's
+intervals quantify evaluation noise only, and the notebook says which it
+reports.
+
+**The scorer and the judge.** Qwen3.5-2B scores and Qwen3.8-27B judges; both
+are Qwen models, and the strong claims rest on IFEval and GSM8K, with the
+200-pair judged win rate supporting evidence only. A judge from another family
+would test the family-overlap concern; the section does not run one.
+
+**The decontamination.** The n-gram filter is a useful door, not a guarantee:
+its detection probability at ρ = 0.5 is 19 percent, and a paraphrase that
+survives the filter is contamination the notebook's flag rate cannot see. The
+planted check and the harness oracle bound the filter's errors on the cases
+they test; they do not bound the paraphrase case.
+
+**The rating.** The expected rating is ordinal and prompt-dependent; the top
+30 percent tier is a rank-based choice, and its threshold and count are
+reported. A different scorer or prompt would change the tier, and the arm
+comparison is at this tier's selection.
+
+**The licences.** The audit is a live read with a date and is not legal
+advice; the row-level terms of the Tulu 3 mixture's non-commercial subsets and
+the unsettled status of model outputs are the reader's counsel's question. The
+stricter stance's switch to UltraChat is the section's stated alternative.
+
+**The Magpie arm.** The 3,000-pair arm M is optional and behind a flag; the
+section's claims about model-written data are the arm's three metrics on this
+mixture, not a general statement about synthetic data.
+
+### Open Questions: Instruction Data <a id="instr-open" name="instr-open"></a>
+
+The section's evidence answers a narrow question — curated against random at
+one budget on one pool — and leaves the larger ones open.
+
+The first is the **quality scorer's validity**. The expected rating is a
+prompt-dependent ordinal score from a small model, and its correlation with
+length is the section's own warning. Whether a scorer from a different family,
+a larger scorer or a panel of scorers would select a better subset, and
+whether the selection's gain is stable across scorers, is not tested here; the
+exercise's cluster and source-stratified variants are the shape of the
+follow-up.
+
+The second is the **length question**. The length-matched arm controls for the
+length histogram's effect on the outcome, but not for the embedding's length
+correlation or for the scorer's length proxy in the selection. A
+length-controlled embedding and a length-debiased scorer would make the
+"curation beyond length" statement cleaner; the section's decomposition is the
+first step.
+
+The third is the **mixture's composition**. The pool is one source family; the
+section's mixture is the curated subset of it. A mixture across sources — with
+per-source weights, licences and styles — and the question of which source
+contributes what at the margin, is the next section's mixture-level question
+and the chapter's `lm-sft-mix-v1` pointer. The source-stratified variant of C is the
+exercise's first look.
+
+The fourth is **synthetic data and collapse**. The Magpie arm is 3,000 pairs
+added to a human selection, not a replacement; whether a larger model-written
+share helps, hurts or collapses, and what the mixture ratio should be, is
+open. The collapse result says the tails are lost; the instruction setting's
+tails are the rare tasks and styles, and measuring them needs a task taxonomy
+the section's evaluation does not have.
+
+The fifth is the **decontamination beyond n-grams**. Paraphrase, translation
+and re-rendering defeat the n-gram filter; a semantic duplicate detector or an
+embedding-based check is the natural alternative, with its own false-positive
+problem. The section's flag rate is zero on its arms and its detection curve
+is the honest statement of the filter's reach; the stronger detector is open.
+
+The sixth is the **verifier's absence**. This section's data has a scorer and
+a judge, not a verifier; the RLVR chapters' data has an exact checker for the
+verifiable tasks. Whether the curated instruction data's selection should be
+by verifier where a verifier exists, and whether the curated-then-RL pipeline
+beats RL alone at the same budget, is the bridge to the reasoning sections.
+
+### A Checklist for Building an Instruction Mixture <a id="instr-checklist" name="instr-checklist"></a>
+
+A reader building an instruction mixture can use the section's protocol as a
+checklist.
+
+1. **List the sources with their kind and licence.** Human, templated,
+   model-generated or hybrid; read the licence from the Hub API with the date;
+   check the row-level terms against the dataset-level licence; store the
+   generator's revision and sampling parameters for generated rows.
+2. **Store the provenance with the rows.** Dataset id, revision, split,
+   licence, generator, scorer, judge, seed, template hash; the data card is
+   the aggregate.
+3. **Score offline and commit the scored pool.** Quality and complexity by the
+   expected rating (in [1, 5], batch-size invariant to $10^{-3}$), the embedding per
+   item, the scorer's identity; commit `lm-ch07-instr-pool`.
+4. **Deduplicate and decontaminate before selection.** Near-duplicate removal
+   (`d2l.near_dedup`), hashed 8-grams against every evaluation set, the planted-8-gram
+   check (3 of 1,000, zero false positives) and the harness oracle; re-screen
+   the validation split and the prompt pool.
+5. **Fix the budget unit.** Supervised tokens, not example counts, within one
+   item via `d2l.budget_subset`; the same budget for every arm.
+6. **Run the three selection arms.** R random, R_len random length-matched (L1
+   distance 0.05), C quality times complexity and farthest-first among the top
+   30 percent; optional M adds 3,000 decontaminated Magpie pairs.
+7. **Keep the recipe fixed.** The Section 24.2 template, mask, loss
+   normalization and packing; three million supervised tokens per arm,
+   learning rate $10^{-5}$, cosine decay, packed rows of 2,048.
+8. **Report the decomposition.** C against R_len (curation beyond length), R
+   against R_len (length), C against R (the total); the pairs with paired
+   intervals.
+9. **State the limit of the judge.** The 200-pair judged win rate is
+   supporting evidence when the scorer and the judge share a family; the
+   strong claims rest on IFEval and GSM8K.
+10. **Carry the licences into the report.** The data card goes with every
+    comparison table; the strict stance switches the pool to UltraChat.
+
+### What the Section Establishes <a id="instr-closing" name="instr-closing"></a>
+
+The section's exact content is a selection procedure and a detection
+calculation. Instruction data comes from four kinds of source — human,
+templated, model-generated and hybrid — and the licence audit reads the Hub
+API live and records the date, the generator's terms and the row-level terms.
+Quality and complexity are expected ratings over the digit tokens of a small
+scorer's next-token distribution, in [1, 5] and batch-size invariant;
+selection keeps the top 30 percent quality tier and traverses it by
+farthest-first, a 2-approximation to k-center with an outlier tendency that
+the embedding-space check makes visible. The budget unit is supervised tokens,
+and the length-matched arm R_len controls for the quality-length correlation
+to L1 distance 0.05: C against R_len is curation beyond length, R against
+R_len is length. The decontamination filter's detection probability under
+paraphrase is $1 - \exp(-(L - n + 1)\rho^n)$, about 19 percent at L = 60, n = 8, ρ = 0.5 and certain at ρ
+= 0.9; it is a useful door, not a guarantee. Magpie writes pairs by letting
+the generator continue the user-turn opener, and the model-generated arm is
+optional behind a flag.
+
+The notebook compares R, R_len and C at three million supervised tokens and
+finds C ahead on IFEval prompt-level strict with R_len between and GSM8K
+within noise; the decontamination flag rate is zero on every arm; the scorer
+and judge sharing a family keeps the strong claims on IFEval and GSM8K. The
+curated mixture becomes `lm-sft-mix-v1`. The reader who wants the larger claim — that
+curation beats scale — should read the arm difference as the quantification at
+this pool, this student and this budget, with the length-matched arm saying
+how much of it is length and the detection curve saying how much of the
+evaluation the filter can protect.
+
+### The Selection Funnel, Stage by Stage <a id="instr-funnel" name="instr-funnel"></a>
+
+The funnel figure is the section's picture of the selection: each stage
+removes a fraction of the pool, and the figure's widths are the fractions. The
+stages, in order, are the pool, the decontaminated set, the deduplicated set,
+the top-30-percent quality tier and the farthest-first selection.
+
+The **pool** is the 80,000 conversations from smol-smoltalk, each scored with
+the quality and complexity ratings and embedded as a 256-dimensional vector.
+The pool's size is the funnel's top; the T2 precompute's one-hour ceiling is
+the reason the pool is 80,000 and not a million.
+
+The **decontaminated set** is the pool after `d2l.ngram_contamination` against every evaluation set
+(IFEval, GSM8K and the other suites of the chapter): the hashed 8-grams of the
+prompts and the responses are compared with the evaluation sets' 8-grams, and
+any item sharing an 8-gram is removed or flagged. The stage's removal fraction
+is reported; the flag rate is zero on the final arms because the contaminated
+items are removed before selection.
+
+The **deduplicated set** is the decontaminated set after `d2l.near_dedup` of [Section 20.3](24_chapter_lm-03-data.md#sec_lm_dedup):
+near-duplicate conversations are collapses of the same instruction, and
+removing them prevents the selection from spending its budget on copies. The
+deduplication's threshold and the removed fraction are the stage's numbers.
+
+The **top-30-percent quality tier** is the deduplicated set's highest-rated 30
+percent: the quality rating's threshold is reported with the tier's count, and
+the tier is the region the farthest-first traversal operates in. The tier's
+size is 30 percent of the deduplicated set by construction; the rating's
+threshold is the number a reader would use to reproduce it.
+
+The **farthest-first selection** is the final stage: the traversal over the
+tier's embeddings chooses the subset, and `d2l.budget_subset` truncates it to the
+three-million-supervised-token budget within one item. The stage's output is
+the curated arm C. The **arm M** adds 3,000 decontaminated Magpie pairs on top
+of C behind a flag, and the arm's funnel is the same with the generated pairs
+added after the traversal.
+
+The **funnel's reading** is the removal fraction at each stage: a stage that
+removes a large fraction is a stage that changes the mixture's distribution
+substantially. The decontamination's removal is the evaluation-set overlap;
+the deduplication's is the pool's redundancy; the tier's is the rating's low
+tail; the traversal's is the budget. A reader comparing two pools should
+compare their funnels stage by stage, because a pool with more redundancy
+removes more at the dedup stage and its final count is smaller for a reason
+unrelated to quality.
+
+The **length control's funnel** is a parallel stage on the random arm: R_len
+is drawn from the decontaminated, deduplicated pool (not the tier), matched to
+C's supervised-token length histogram. The funnel figure's R_len row is
+therefore not a path through the same stages; it is the control constructed on
+the side. The arm table reports the four arms' counts, token totals and
+histogram distances in one place.
+
+### An Annotated Example: Scoring and Selecting a Small Pool <a id="instr-example" name="instr-example"></a>
+
+A toy pool makes the procedure's arithmetic visible. Take eight conversations
+with quality ratings and complexity ratings in [1, 5] and lengths in tokens:
+
+| id | quality | complexity | length | score = q × c |
+|---|---|---|---|---|
+| 1 | 4.2 | 3.0 | 120 | 12.6 |
+| 2 | 3.8 | 4.0 | 200 | 15.2 |
+| 3 | 4.8 | 2.0 | 90 | 9.6 |
+| 4 | 4.0 | 4.5 | 300 | 18.0 |
+| 5 | 2.5 | 5.0 | 400 | 12.5 |
+| 6 | 4.6 | 3.5 | 150 | 16.1 |
+| 7 | 3.0 | 2.5 | 110 | 7.5 |
+| 8 | 4.4 | 4.0 | 260 | 17.6 |
+
+The **top-30-percent tier** by quality: 30 percent of 8 is 2.4, so the tier is
+the top two (or the top three rounding up — the notebook's rule is stated with
+the tier's count); the top two are ids 3 (4.8) and 6 (4.6), and rounding up
+adds id 8 (4.4). The example uses the top three: ids 3, 6 and 8. The
+**selection score** quality times complexity orders them 17.6 (id 8), 16.1 (id
+6) and 9.6 (id 3); the traversal over the tier would pick by the embeddings,
+which the toy does not give, so the example uses the score's order as its
+stand-in. The **budget** of 300 supervised tokens takes id 8 (260 tokens) and
+then a 40-token prefix of id 6, or stops at 260: `d2l.budget_subset` truncates within one
+item, so the total is 300 (or 260 if no prefix is kept). The example's
+arithmetic: the tier is a rank choice, the budget is a token sum, and the
+traversal is the piece the toy leaves out.
+
+The **length-matched arm** for the toy: the curated set's lengths are 260 (and
+the 40-token prefix); a random subset of the same size with the same histogram
+would need lengths near those values, and with eight items the matching is
+exact or fails the L1 0.05 tolerance; the example shows why the control needs
+a pool large enough to find the matching lengths.
+
+The **detection arithmetic** on a 60-token item with n = 8 and ρ = 0.5: 53
+8-grams, 0.207 expected survivors, 19 percent detection; the same item at ρ =
+0.9: 22.8 expected survivors, certain detection. The example's message is the
+section's: the filter's power is a function of the paraphrase's preservation
+rate, and the same text can be caught or missed depending on the paraphrase,
+not the item.
+
+### The Data Card in Practice <a id="instr-datacard" name="instr-datacard"></a>
+
+The data card is the mixture's provenance in one table, and the section's rule
+is that it travels with every comparison. The card's fields are: the mixture's
+name and version; per-source counts, supervised tokens and licence ids; the
+generator's id, revision and sampling parameters for generated rows; the
+scorer's and judge's ids; the template hash; the seed; the split names; and
+the decontamination's evaluation-set list and date.
+
+The **version names** are the runtime's: `lm-sft-mix-v0` is the 40,000 conversation sample
+of [Section 24.2](#sec_lm_sft); `lm-sft-mix-v1` is the curated mixture at the A7 budget with its `val` and `prompt_pool`
+splits re-screened for contamination. A run's log names the version and the
+card names the sources; a mixture's change is a version bump, and a comparison
+across versions is a comparison of mixtures.
+
+The **licence columns** make the card's use restrictions visible: an arm that
+includes a CC-BY-NC row cannot support a commercial-use claim, and the card
+says so. The **strict stance** is the card's filter: the pool switches to
+UltraChat (MIT) and the arm list says which arms are available under the
+strict stance. The card's **date** is the licence read's date; a later read
+might differ, and a reader can re-read the API.
+
+The **card's use** in a report is to state the licence and provenance beside
+every table, as the chapter's tables do. A number without its card is a number
+whose terms are unknown; a card without its date is a claim about a moving
+target. The notebook's `tab_lm_instr_card` is the machine-readable version, and the
+assignment's mixture names are the ones the later sections' runs expect.
+
+### Notation for This Section <a id="instr-notation" name="instr-notation"></a>
+
+The section's symbols are the detection formula's and the rating's. L is the
+item's token length, n the n-gram length (8 in the filter), ρ the
+token-preserving paraphrase's retention probability, and the expected
+survivors $(L - n + 1)\rho^n$; P(detect) is the detection probability $1 - \exp(-(L - n + 1)\rho^n)$. The expected rating
+is the sum over the five digit tokens of the digit value times its
+probability, in [1, 5]; the digit mass is the sum of the five probabilities.
+The selection score is quality times complexity; the top 30 percent tier is by
+quality; k is the number of centers in the k-center problem and OPT its
+optimal radius; the 2-approximation is farthest-first's radius over OPT.
+
+The arm names are R, R_len, C and M; the budget is three million supervised
+tokens; the length-matching tolerance is L1 distance 0.05; the embeddings are
+256-dimensional. The mixture names are `lm-sft-mix-v0` and `lm-sft-mix-v1`; the committed pool is `lm-ch07-instr-pool`.
+A table that reports an arm's accuracy without its budget unit, or a detection
+rate without n and ρ, is ambiguous in the way the notation note exists to
+prevent.
+
+The committed tables carry the symbols in their headers: the arm table names
+the budget unit and the token total, the detection figure names n and ρ and
+the evaluation sets, the funnel names each stage's count, and the data card
+names the licences and the versions. A reader copying a number from the
+chapter should copy its header with it; the same accuracy at a different
+budget unit is a different comparison, and the same detection rate at a
+different n is a different filter. The notebook's table-printing function
+refuses a column without its unit for the same reason, and the assignment's
+report template copies the headers from the committed tables rather than
+retyping them. A report that retypes a header can mislabel a column, and the
+unit check is the cheapest guard against quoting an accuracy for the wrong
+budget or a detection rate for the wrong filter. The section's numbers are
+small and the traps are the units: a budget in examples instead of tokens, a
+detection rate without its n, an accuracy without its metric. The committed
+tables avoid all three, and a reader who keeps the headers keeps the units.
+
+### Source-by-Source: What Each Mixture Contributes <a id="instr-sources-detail" name="instr-sources-detail"></a>
+
+The audit table lists the sources; the mixture's composition is the choice of
+which of them the three-million-token budget buys, and the sources contribute
+different things.
+
+**smol-smoltalk** is the chapter's v0 pool and the section's
+80,000-conversation source, Apache-2.0: a curated collection of conversations
+assembled for instruction tuning, with the licence permissive enough for the
+chapter's use. It is the one source the notebook's arms draw from; the curated
+arm C is a subset of it, and `lm-sft-mix-v0` is its 40,000-conversation sample.
+
+**The Tulu 3 mixture** is the audit's large mix: ODC-By with some
+non-commercial subsets. Its role in the table is the row-level licence lesson
+— a mixture's dataset-level licence can be looser than its rows' terms, and
+the audit checks the rows. The section does not draw its arms from it; the mix
+is the example of a source whose use is a licence question, not a training
+choice.
+
+**UltraChat** is the MIT-licensed dialogue set, a model-generated conversation
+collection; the section names it as the **strict stance's switch**, the pool a
+commercial use can draw from when the permissive subset is wanted. Its rows'
+generator is not the section's generator, and the strict stance's arm list
+reads that from the data card.
+
+**Dolly** (CC-BY-SA) and **OASST1** (Apache-2.0) are human-written instruction
+sources: Dolly's rows are a small human instruction set, OASST1 is a
+crowdsourced, multi-turn, multilingual conversation tree with message-level
+quality ratings. **No Robots** (CC-BY-NC) is a human-written instruction set
+whose licence forbids commercial use: the row-level constraint the audit
+surfaces. **OASST1's** message-level ratings are the human-rating analogue of
+the section's model ratings; a mixture that includes OASST1 inherits the human
+raters' quality signal.
+
+The **contributions** are the sources' signatures: human sources carry natural
+styles and the humans' errors; model-generated sources carry the generator's
+style and its errors; multi-turn sources carry the turn structure the mask
+handles; single-turn sources carry the many-instruction variety. A mixture's
+**weights** set how much of each the budget buys, and the section's pool is
+one source's — the per-source weights are the next mixture's question. The
+**answer's lengths** differ by source; the length-matched arm's control is on
+the pool's histogram, and a cross-source mixture would need the control per
+source.
+
+The **reading of the audit table** is therefore two questions: what does the
+source contribute (the kind and its signature), and what does the licence
+permit (the terms and the row-level check). A source that contributes but is
+non-commercial is the strict stance's excluded row; a source that is
+commercially fine but model-generated is the strict stance's UltraChat. The
+section's table records both columns and the reader's choice is a use
+question, not a quality question.
+
+### Costs, Budgets and the Precompute Ledger <a id="instr-costs" name="instr-costs"></a>
+
+The section's costs are a one-hour precompute and minutes of training per arm,
+and the ledger that predicts them is worth writing down.
+
+The **pool precompute** is the T2 job: 80,000 conversations scored offline in
+at most one hour. Its operations are the quality rating, the complexity rating
+and the 256-dimensional embedding per item; the scorer is Qwen3.5-2B, and the
+embedding model is the 256-dimensional projection of the embedding model of
+[Section 19.3](24_chapter_lm-02-encoders.md#sec_lm_text_embeddings) or Qwen3-Embedding-0.6B truncated to 256 dimensions. The **storage** is
+the committed `lm-ch07-instr-pool`: per item the quality, the complexity and the 256-d
+embedding; 80,000 × 256 floats at 4 bytes is about 82 MB before compression,
+beside the source texts. The commit is what makes the selection arms runnable
+on CPU without the scorer.
+
+The **selection fit** is a two-minute CPU job: the top-30-percent tier, the
+farthest-first traversal over the tier's embeddings, the budget truncation,
+and the length-matched control's sampling. The **arm runs** are three runs of
+at most four minutes each — three million supervised tokens, packed rows of
+2,048, full fine-tuning at learning rate $10^{-5}$ and cosine decay on
+Qwen3-0.6B-Base — the "sized to three minutes" of the section's earlier tier.
+The **judge** is Qwen3.8-27B in RedHat's W4A16 build on one whole 24 GB card
+for the 200-pair win rate; the judge's calls are charged to the ledger.
+
+The **fallback** is the smaller pool: if the precompute does not complete in
+the hour, the pool falls to 30,000 conversations and the selection's tier and
+budget are reported at the smaller pool. The **budget unit** in the ledger is
+supervised tokens: three million per arm, and the precompute's cost is
+amortized over every arm that uses the committed pool. A reader who re-runs
+the precompute pays the hour once and then the minutes per arm; a reader who
+uses the committed pool pays only the minutes.
+
+The **ledger's fields** are: the precompute's scorer calls and their tokens,
+the embedding calls, the storage of the pool, the selection's CPU time, the
+arm runs' tokens and steps, and the judge's calls. The notebook's "Paid API
+calls" style accounting applies: the precompute is the only large item, and
+the arms are small by design so that the comparison's cost is the selection's
+quality, not the training's budget.
+
+The **reuse** is the chapter's: the pool's scores and embeddings are reused by
+the later mixture's versions; a change of scorer or embedding model is a new
+version of the pool (`lm-ch07-instr-pool-v2` style), and the data card records which version an
+arm used. The section's rule is that the version travels with the arm table.
+
+### Reading the Section's Claims <a id="instr-reading" name="instr-reading"></a>
+
+The section's claims have the chapter's four-field form: a comparison, a
+metric, a paired interval and a seed or resample rule.
+
+The **curation claim** is that C beats R on instruction following (IFEval
+prompt-level strict) outside the paired interval. The comparison is the
+curated against the random arm at the same supervised-token budget; the metric
+is IFEval prompt-level strict; the interval is paired over the evaluation
+items; the seed rule is three seeds if time allows and otherwise one seed with
+three evaluation resamples. The **length decomposition** is stated as the two
+further comparisons: R_len sits between C and R, and C against R_len is the
+curation beyond length. The reader who wants the "curated against random"
+number should read C against R; the reader who wants the claim the section
+defends should read C against R_len.
+
+The **metric claim** is that GSM8K is within noise on every arm: the curation
+does not hurt or help the general arithmetic ability at this budget, which is
+the retention side of the comparison. The **flag-rate claim** is that the
+decontamination flag rate is zero on every arm: the arms' evaluation sets are
+uncontaminated after the filter, by the filter's own definition.
+
+The **supporting-evidence claim** is the 200-pair judged win rate. Because the
+scorer and the judge come from one model family (Qwen3.5-2B and Qwen3.8-27B),
+the win rate is reported as supporting evidence only; the strong claims are on
+IFEval and GSM8K. The section's sentence is the boundary: a reader who quotes
+the win rate as a strong claim has quoted a claim the notebook does not make.
+
+The **negative claims** are part of the record: the n-gram filter is not a
+guarantee against paraphrase (its detection at ρ = 0.5 is 19 percent); the
+rating is a ranker, not a probability; the quality score proxies length and
+the length-matched arm is the control; the scorer and judge share a family;
+and the licence audit is not legal advice. Each has a derivation or a check.
+
+### What the Section Establishes, Continued <a id="instr-closing2" name="instr-closing2"></a>
+
+Two consequences of the section's results are worth writing down. The first is
+the **procedure's transfer**: the selection procedure — score, tier, traverse,
+truncate to supervised tokens, length-match the control, decontaminate — is
+independent of the pool and the student; what transfers is the procedure, and
+what does not is the gain's size. A reader on another pool should re-run the
+funnel and the length-matched arm; the arm table's numbers are this pool's.
+
+The second is the **cost's shape**: the section's cost is one precompute hour
+and minutes per arm, and the precompute is amortized over the arms. The
+procedure's economics are therefore favourable to a lab that runs many arms on
+one pool and unfavourable to a one-off comparison; the committed pool `lm-ch07-instr-pool` is
+the section's answer to the one-off reader, who pays the minutes and not the
+hour. The fallback pool of 30,000 is the smaller instance for a reader who
+wants to recompute the scores.
+
+A final note on the **evaluation's names**: IFEval prompt-level strict is the
+instruction-following metric, GSM8K the arithmetic retention metric, and the
+200-pair win rate the judge's supporting measure. A table that reports "the
+accuracy" without naming which of the three is not comparable with the
+section's tables; the section's tables name the metric in the column header.
+
+### The Decomposition in Practice <a id="instr-decomp" name="instr-decomp"></a>
+
+The three arms' comparison is a decomposition, and a small illustrative
+arithmetic shows its reading. Suppose the three arms' IFEval prompt-level
+strict scores were R = 0.42, R_len = 0.46 and C = 0.50 (illustrative numbers,
+not the committed results). The total gap C against R is 0.08; the length
+effect R_len against R is 0.04; the curation effect C against R_len is 0.04;
+and the length-explained share is half the total gap. The reading is: half of
+the curated arm's advantage comes from its longer examples, which the
+length-matched control reproduces, and half is the curation itself — the
+quality-complexity ranking and the farthest-first diversity at fixed length.
+
+The **order of the comparisons** matters for the reading. The length effect is
+measured by R_len against R, because R_len is the random subset made long to
+match C; the curation effect is measured by C against R_len, because both have
+C's length distribution; the total is C against R. The three numbers add if
+the decomposition is exact by construction: (C − R) = (C − R_len) + (R_len −
+R). The intervals are paired on the same evaluation items, so the
+decomposition's terms can be quoted with their own intervals; a term whose
+interval straddles zero is the term the notebook declines to claim.
+
+The **confounds the decomposition does not remove** are the embedding's length
+correlation (the traversal's distances partly encode length) and the scorer's
+prompt-dependent length proxy. The length-matched arm controls the outcome
+histogram but not these two; the exercise's length-controlled embedding and
+second scorer are the next controls. The decomposition is the section's
+quantification, not a proof that the remaining half is "quality" in an
+absolute sense; it is the part of the gain that survives the length control at
+this pool, this student and this budget.
+
+The **reading across metrics** is the same: GSM8K is within noise on every
+arm, so the decomposition's curation half is a claim about instruction
+following, not about arithmetic retention; the win rate is supporting evidence
+and is not decomposed.
+
 ### What the Notebook Measures <a id="instr-notebook" name="instr-notebook"></a>
 
 The notebook asks whether, at an equal supervised-token budget, a curated
@@ -2727,6 +3780,45 @@ and the judge is Qwen3.8-27B in RedHat's W4A16 build on one whole 24 GB card.
   finds C ahead on IFEval with R_len between and GSM8K within noise; scorer and
   judge sharing a family keeps the strong claims on IFEval and GSM8K.
 
+- Instruction data comes from four kinds of source — human-written (Tulu 3,
+  Dolly, OASST1, No Robots), templated, model-generated (Self-Instruct from
+  seeds, Magpie from the user-turn opener) and hybrid; licences are read live
+  from the Hub API with the date, row-level terms are checked against the
+  dataset-level one, and generator revision and sampling parameters are stored
+  with generated rows.
+- `d2l.llm_rating` gives an expected rating in $[1, 5]$ from the digit-token probabilities of a
+  small scorer (batch-size invariant to $10^{-3}$); quality times complexity ranks
+  the pool, the top 30 percent quality tier is the filter, and farthest-first
+  within it is a 2-approximation to k-center with an outlier tendency.
+- "The same amount of data" is the same supervised-token budget within one
+  item; R_len is random but matched to C's length histogram to L1 distance
+  0.05, so C against R_len is curation beyond length, R against R_len is
+  length, and C against R is the total.
+- Decontamination hashes 8-grams of prompts, responses, validation and the
+  prompt pool against every evaluation set; detection probability is $1 - \exp(-(L - n + 1)\rho^n)$: at L
+  = 60, n = 8, 22.8 survivors at ρ = 0.9, 3.05 at ρ = 0.7 and 0.21 at ρ = 0.5
+  (about 19 percent); the planted 8-gram in 3 of 1,000 texts is found with
+  zero false positives and the harness oracle flags the identical set.
+- Magpie generates pairs by continuing the user-turn opener; the optional arm
+  M adds 3,000 decontaminated Magpie pairs from Qwen3-1.7B behind a flag, and
+  the generator's style and errors transfer with its output; synthetic data
+  narrows the distribution, so the arm is optional and reported without a
+  direction.
+- The notebook compares R, R_len and C at three million supervised tokens on
+  Qwen3-0.6B-Base with the Section 24.2 recipe and a committed `lm-ch07-instr-pool` (80,000
+  conversations scored offline with quality, complexity and a 256-d
+  embedding); C ahead on IFEval prompt-level strict with R_len between and
+  GSM8K within noise; flag rate zero on every arm.
+- Because the scorer (Qwen3.5-2B) and the judge (Qwen3.8-27B) share a family,
+  the strong claims rest on IFEval and GSM8K and the 200-pair judged win rate
+  is supporting evidence; the curated mixture becomes `lm-sft-mix-v1` with `val` and `prompt_pool`
+  re-screened.
+- The checks are exact where they can be (planted 8-gram, rating range and
+  batch invariance, farthest-first against exhaustive search on 12 points,
+  budget within one item, histogram L1 0.05, byte-identical manifests, the
+  harness oracle), and T1 is three runs of at most four minutes plus a
+  two-minute selection fit.
+
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
 1. **(derive) Expected test overlap.** At a given contamination rate and
@@ -2747,6 +3839,36 @@ and the judge is Qwen3.8-27B in RedHat's W4A16 build on one whole 24 GB card.
 1. **(open) A difficulty curriculum.** Order the curated set by complexity and
    train with a curriculum against uniform order at the same token budget, and
    state whether the gain exceeds the seed spread.
+1. **(derive) The detection curve.** Compute the expected survivors $(L - n + 1)\rho^n$ and
+   the detection probability for L = 60, n = 8 at ρ = 0.5, 0.7 and 0.9 (0.21,
+   3.05, 22.8; 19 percent, 95 percent, certain); compare n = 4 and n = 12 at ρ
+   = 0.5 (3.3 and 0.012) and state the exponent's role.
+1. **(derive) The expected rating.** From a digit distribution over 1 to 5,
+   compute the expected rating and the digit mass (for example (0.05, 0.10,
+   0.20, 0.40, 0.25) gives 3.70 and mass 1.00); show that adding 0.2 mass on
+   other tokens leaves the expectation and changes the reported confidence.
+1. **(derive) Length matching and total variation.** Show that the L1 distance
+   between two histograms is twice their total variation distance, and
+   construct a random sample of 20 lengths whose histogram is within L1 0.05
+   of a given curated histogram of 20 lengths.
+1. **(measure) The diversity rule against clusters.** At a fixed
+   supervised-token budget, sweep the number of clusters used for diversity
+   selection (a cap per cluster) and measure IFEval and GSM8K; state at which
+   cluster count the gain over farthest-first is outside the paired interval.
+1. **(measure) The embedding's dimension.** Repeat the curated selection with
+   the embedding truncated to 64, 128 and 256 dimensions and report the arm's
+   IFEval accuracy; say whether the selection is robust to the dimension and
+   whether the outliers' fraction changes.
+1. **(measure) A second scorer.** Re-score the pool with a scorer from another
+   family and repeat arm C; report whether C's gain over R_len survives and
+   whether the selected subsets overlap.
+1. **(check) The budget truncation.** Verify `d2l.budget_subset` is within one item of the
+   budget on ten random selections, and report the supervised-token totals and
+   the truncated last item.
+1. **(open) Verifier-filtered instruction data.** On a task with an exact
+   verifier, select instruction data by the verifier instead of the scorer and
+   compare the IFEval and GSM8K results with the scored selection at the same
+   budget; state whether the scorer's ranking and the verifier's agree.
 
 ## Low-Rank Adaptation <a id="sec_lm_lora" name="sec_lm_lora"></a>
 
