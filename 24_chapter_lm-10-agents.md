@@ -9,43 +9,44 @@
 - [Training Agents with Reinforcement Learning](#sec_lm_agentic_rl)
 - [Evaluating and Securing Agents](#sec_lm_agent_eval)
 
+The reader has prompted a model, fine-tuned it and trained it with a verifier;
+a model that only emits text can be asked a question, while a model that emits
+actions can be given a job. This chapter turns the models of the nine
+language-model chapters from [Chapter 18](24_chapter_lm-01-pretrained.md#chap_lm_pretrained)
+to [Chapter 26](24_chapter_lm-09-reasoning.md#chap_lm_reasoning) into agents:
+systems that call a tool, read what comes back, run code and keep going over
+many turns.
 
-The reader has prompted a model, fine-tuned it and trained it with a verifier; a model that only emits text can be asked a question, while a model that emits actions can be given a job. This chapter turns the models of Chapters 1 to 9 into agents: systems that call a tool, read what comes back, run code and keep going over many turns.
+The sections follow the path from one tool call to a trained and evaluated
+agent. [Section 27.1](#sec_lm_tool_calling) asks how a model asks for a tool
+and how the asking is measured; [Section 27.2](#sec_lm_structured_outputs)
+keeps an output parseable without changing what the model would have said;
+[Section 27.3](#sec_lm_agent_loops) asks what makes an agent loop succeed, the
+model, the interface it is given or the context it keeps;
+[Section 27.4](#sec_lm_agentic_rl) trains an agent when part of every
+trajectory was written by the environment; and [Section 27.5](#sec_lm_agent_eval)
+judges an agent for reliability and cost and attacks it through what it reads.
+The policy-gradient and verifier material comes from
+[Chapter 25](24_chapter_lm-08-rl.md#chap_lm_rl), retrieval and the book corpus
+from [Chapter 19](24_chapter_lm-02-encoders.md#chap_lm_encoders), chat
+templates from [Section 18.3](24_chapter_lm-01-pretrained.md#sec_lm_prompting);
+prefix caching for served agents is [Section 30.4](24_chapter_lm-13-serving.md#sec_lm_prefix_caching),
+KV-cache compression is [Section 29.6](24_chapter_lm-12-inference.md#sec_lm_kv_quantization)
+and [Section 29.7](24_chapter_lm-12-inference.md#sec_lm_kv_eviction), and the
+sharded training state of [Section 27.4](#sec_lm_agentic_rl) rests on
+[Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp).
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "Chapter 10 Agents and Tool Use").
-Blueprint: docs/llm/blueprints/ch10_agents.md.
-The plan is a specification, not book text; this comment is replaced
-when the chapter is written.
-
-**Label:** `chap_lm_agents` (5 sections, T0 to T3; no Further Reading notebook).
-**Hook:** The reader has prompted a model, fine-tuned it and trained it with a verifier; a model that only emits text can be asked a question, while a model that emits actions can be given a job. This chapter turns the models of Chapters 1 to 9 into agents: systems that call a tool, read what comes back, run code and keep going over many turns.
-**Route:** How does a model ask for a tool, and how is the asking measured (10.1)? How is an output kept parseable without changing what the model would have said (10.2)? What makes an agent loop succeed: the model, the interface it is given, or the context it keeps (10.3)? How is an agent trained when part of every trajectory was written by the environment (10.4)? How is an agent judged for reliability and cost, and attacked through what it reads (10.5)?
-**Out of scope:** Computer-use and multimodal agents (screens, images) belong to the Image Models part. RL algorithms, verifiers and rollout systems are Chapter 8 (`sec_lm_reward_models`, 8.4, 8.5); 10.4 adds only the multi-turn mask and the environment. Index construction and the single-turn RAG baseline are Chapter 2 (`sec_lm_retrieval`, `sec_lm_rag`). Chat templates and special tokens are 1.3 (`sec_lm_prompting`); 10.1 adds only the `tools` field. Prefix caching for served agents is 13.4; KV compression is 12.6 and 12.7 (pointers only).
-**Writer notes:**
-- *Running models.* Qwen3-1.7B (tool calling, search agent at T3, pass^k on function calls) and Qwen3-0.6B (constrained decoding at T0, the T1 search agent); Qwen3.5-4B as the agent of 10.3 and 10.5 (Table 5; the blueprint used Qwen3-4B, which stays the fallback under the pilot rule: the smallest model whose base configuration solves at least 20% of the ten development tasks); Qwen3.5-2B as the second tool-call format in 10.1. Qwen3-8B synthesizes the search questions of 10.4 at T2. All Apache-2.0; revisions are pinned in the notebooks (blueprint ch10 lists the commit hashes read on 28 October 2026).
-- *Two tool-call formats.* Qwen3 renders calls as JSON inside `<tool_call>` and tool results as a user turn with `<tool_response>` blocks; Qwen3.5 renders `<function=name>` with `<parameter=key>` lines. The two are not interchangeable (the wrong parser silently returns no calls) and `tab_lm_tool_formats` sets them side by side. Qwen3's non-thinking template inserts an empty think block at the last assistant position only, so re-rendering a history changes earlier tokens (not prefix-stable); Qwen3.5's non-thinking template is prefix-stable. This one fact shapes 10.1's SFT sample construction, 10.3's token accounting, 10.4's append-only rollouts and 13.4's cache reuse; the `tool-calling-prefix-stability` cell re-runs the check with the pinned tokenizers and the prose quotes its output.
-- *Shared artifacts.* The book corpus of 2.4 (`d2l.book_corpus`, `d2l.BookRetriever`) is the retrieval tool of 10.1, the environment of 10.4 and the corpus 10.5 poisons; `d2l.book_qa` (2.5) supplies the single-turn RAG baseline. Chapter-owned artifacts (`DATA_HUB` keys): `lm-bfcl-subset`, `lm-tool-traces-synth`, `lm-lora-tools-qwen3-1p7b` (10.1); `lm-repair30`, `lm-repair30-dev10`, `lm-agent-runs-ablation` (10.3); `lm-book-search-qa`, `lm-search-agent-logs` (10.4); `lm-injection-suite`, `lm-agent-eval-trials` (10.5). The 30 repair tasks and the 10 development tasks are book-authored and licensed MIT-0 (decided 2026-10-29).
-- *Library exports introduced here* (all `#@save`): 10.1 `d2l.function_to_schema`, `d2l.ToolCall`, `d2l.parse_tool_calls`, `d2l.validate_args`, `d2l.ToolRegistry`, `d2l.calculator`, `d2l.search_book`, `d2l.tool_chat`, `d2l.turn_samples`, `d2l.load_bfcl`, `d2l.bfcl_match`, `d2l.classify_call`, `d2l.make_tool_traces`; 10.2 `d2l.parse_regex`, `d2l.schema_to_regex`, `d2l.tool_call_regex`, `d2l.TokenFSM`, `d2l.constrained_generate`, `d2l.enumerate_paths`, `d2l.exact_masked_distribution`; 10.3 `d2l.Sandbox`, `d2l.run_python`, `d2l.Episode`, `d2l.run_batch`, `d2l.bash_interface`, `d2l.aci_interface`, `d2l.codeact_interface`, `d2l.context_policy`, `d2l.load_repair30`, `d2l.grade_repair`, `d2l.failure_labels`, `d2l.cost_report`, plus the skill loader; 10.4 `d2l.Turn`, `d2l.Trajectory`, `d2l.assemble_trajectory`, `d2l.masked_pg_loss`, `d2l.group_advantages_by_id`, `d2l.SearchEnv`, `d2l.search_rollout`, `d2l.em_reward`, `d2l.f1_reward`, `d2l.sloppy_reward`, `d2l.load_book_search_qa`; 10.5 `d2l.pass_pow_k`, `d2l.agent_report`, `d2l.beta_binomial_fit`, `d2l.beta_passk`, `d2l.variance_decomposition`, `d2l.AgentCost`, `d2l.agent_pareto`, `d2l.load_tau_trajectories`, `d2l.load_injection_suite`, `d2l.poison_chunks`, `d2l.spotlight`, `d2l.ToolPolicy`, `d2l.attack_success`. Consumed: `d2l.generate` (1.2; `Generation.text`), `d2l.pass_at_k` (1.4), `d2l.EvalSuite`, `d2l.paired_bootstrap` (1.5; read `r.mean`, `r.ci`), `d2l.sft_train` (7.2), `d2l.add_lora` (7.4; 10.1 may use `peft` in the production cell), `d2l.group_advantages`, `d2l.sample_responses` (8.4), `d2l.sync_weights` (8.5), `d2l.fsdp_wrap` (6.2), `d2l.pareto_front` (9.6). All code execution in the chapter goes through 10.3's sandbox; 10.1 uses `d2l.run_python` as a black box with a margin note.
-- *Assignment.* The chapter hosts A9 (agent harness, T1): the reader's loop of 10.3 on the fixed `repair30` set, graded on pass^k above a committed floor at a fixed token budget, with the machine checks the blueprint already lists (sandbox self-test passes, the gold patches pass the grader, the turn masks match per-turn gradients to 1e-5). The floor and the budget are committed after the first authoring run with a noise margin; the grader resamples tasks (cluster bootstrap), never trials. Blueprint ch10 ships no assignment and says the 10.3 grid is the right host.
-- *Sandbox and hosts.* The sandbox is accident-grade, not adversary-grade, and says so in a banner. Its isolation ladder is probed at run time (`bwrap`, then `unshare`, then resource limits and environment scrubbing only); the authoring run records the two probe exit codes and the chosen rung in the manifest of `lm-agent-runs-ablation`. Experiments that give a shell-capable agent injected content (10.5) refuse to run unless `Sandbox.capabilities()['net_blocked']` is true (fail closed); on a host without namespaces they analyze committed outcomes from a higher-rung host. macOS is a developer convenience only; CI is Linux.
-- *Compute notes.* T1 is two scheduler slots and at most 15 GiB: 10.1's LoRA fine-tune uses gradient checkpointing at batch 8 with two accumulation steps if needed; 10.3's interactive cells run ten development tasks with one seed, while the headline grid (4 cells by 30 tasks by 2 seeds, 240 episodes, 360 with a pre-registered third seed) is a one-off offline run of at most 4 GPU-hours whose trajectories are committed; 10.4's T3 run is one 8x A100 job of at most about 2 hours (FSDP2 from 6.2 shards the 27.5 GB of policy state to 3.44 GB per GPU beside a vLLM replica), run once per release, with the T1 reduction at 0.6B for 40 steps; 10.5's injection grid (about 4,000 episodes, cap 2 GPU-hours) and its 8-trial repair run are committed. Memory arithmetic for the 4B agent: 8 GB of bf16 weights plus a KV cache of 147,456 bytes per token for Qwen3-4B (recompute for Qwen3.5-4B from its configuration with `d2l.config_memory`; its hybrid layout caches far less per token but holds a fixed recurrent state).
-- *Notation.* `tab_rl_notation` (owner `sec_mdp`) is used verbatim and extended in 10.4 by M turns, h_m histories, y^(m) agent turns, o^(m) observations, P_env and the mask kappa_t in {0, 1}; the clip half-width is epsilon and no numerical constant is called epsilon. The blueprints' `tab_rl_notation_contract` does not exist.
-- *Cross-chapter consistency.* Chapter 8 is cited by this plan's numbers (8.4 GRPO and verifiers, 8.5 RL systems); Chapter 9's `d2l.pareto_front` lives in 9.6 (the blueprint says 9.7). Benchmark names (Terminal-Bench 2.0, SWE-bench Pro, tau-bench and its successors, BFCL versions) live in the per-edition data file `data/lm_benchmarks.json` (approved by the owner per edition; table `tab_lm_ae_benchmarks`) with their licence, task count and what runs at which tier; prose teaches the statistics and the lifecycle. Counts of malicious skills and client adoption are secondary numbers and are not quoted.
-**Teaching sources:**
-- [Berkeley LLM Agents (Fall 2024)](https://llmagents-learning.org/f24) and [Advanced LLM Agents (Spring 2025)](https://rdi.berkeley.edu/adv-llm-agents/sp25): the course arc (tools, planning, code agents, agentic RL, safety); take the ordering of topics and the guest-lecture reading lists; refresh the term before publication.
-- [Hugging Face Agents Course](https://huggingface.co/learn/agents-course/unit0/introduction) and [MCP Course](https://huggingface.co/learn/mcp-course/unit0/introduction): runnable smolagents and MCP examples; the thought-action-observation cycle of 10.3 and the MCP walkthrough of 10.1.
-- Anthropic, [Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents): workflows against agents, and the simplest-thing-that-works principle behind the 10.3 ablation design.
-- Anthropic, [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): context as a finite resource, compaction, notes, subagents; the four context policies of 10.3.
-- Anthropic, [Writing effective tools for AI agents](https://www.anthropic.com/engineering/writing-tools-for-agents): the three rules for tool descriptions (name by action, say when not to use, return what the next step needs) used in 10.1 and 10.3.
-- Anthropic, [Equipping agents with Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) and the [Agent Skills standard](https://agentskills.io/) (specification linked from the page): the `SKILL.md` folder format and progressive disclosure that 10.3 teaches and 10.5 attacks.
-- Lilian Weng, [LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/): the planning, memory and tool-use taxonomy; the memory taxonomy of 10.3's external-memory paragraph.
-- Chip Huyen, [Agents](https://huyenchip.com/2025/01/07/agents.html): planning, tool selection and failure modes; the failure taxonomy of 10.3.
-- Qwen, [Function Calling](https://qwen.readthedocs.io/en/latest/framework/function_call.html): the model-specific template and parser conventions of 10.1.
-- Courses: [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/) (agents, tool use and RAG lecture), [CMU 11-711, Spring 2026](https://cmu-l3.github.io/anlp-spring2026) (LM agents lecture), [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) (reasoning and agents; a guest lecture on computer-use agent safety), [Princeton COS 484, Spring 2026](https://princeton-nlp.github.io/cos484) (language agents; assignment A4 on systems for LLMs and agents, the closest published analogue of A9), [CMU 11-766, Spring 2026](https://www.beri.net/learning/cmu-11-766-llm-applications-spring-2026) (tool use, assistants, multi-agent systems, harms and attacks; secondary page).
-- Code bases: [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) (a bash-only reference agent in about 100 lines, the external oracle of 10.3), [smolagents](https://github.com/huggingface/smolagents) (CodeAct), [Outlines](https://github.com/dottxt-ai/outlines) and [XGrammar](https://github.com/mlc-ai/xgrammar) (10.2 oracles), [verl](https://github.com/verl-project/verl) and [AReaL](https://github.com/inclusionAI/AReaL) (multi-turn RL at T3).
-**Further Reading:** none.
--->
+Running examples use the Qwen3 ladder through `d2l.load_hf`: Qwen3-1.7B for
+tool calling, the search agent at T3 and pass$^k$ on function calls, and
+Qwen3-0.6B for constrained decoding at T0 and the T1 search agent; Qwen3.5-4B
+is the agent of [Section 27.3](#sec_lm_agent_loops) and [Section 27.5](#sec_lm_agent_eval),
+with Qwen3-4B as the fallback under the pilot rule (the smallest model whose
+base configuration solves at least 20% of the ten development tasks);
+Qwen3.5-2B is the second tool-call format of [Section 27.1](#sec_lm_tool_calling);
+and Qwen3-8B synthesizes the search questions of [Section 27.4](#sec_lm_agentic_rl)
+at T2. All are Apache-2.0, revisions are pinned in the notebooks, and every
+notebook commits its logs, trajectories and evaluation rows to `DATA_HUB` so
+the analysis cells run without a GPU.
 
 ## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
 
@@ -60,22 +61,22 @@ notebook of further reading.
 **Courses**
 
 - [Berkeley LLM Agents (Fall 2024)](https://llmagents-learning.org/f24) and [Advanced LLM Agents (Spring 2025)](https://rdi.berkeley.edu/adv-llm-agents/sp25) follow the arc of tools, planning, code agents, agentic RL and safety.
-- The [Hugging Face Agents Course](https://huggingface.co/learn/agents-course/unit0/introduction) and [MCP Course](https://huggingface.co/learn/mcp-course/unit0/introduction) give runnable smolagents and MCP examples, the thought-action-observation cycle of [Agent Loops and Harnesses](#sec_lm_agent_loops) and the MCP walkthrough of [Tool Calling](#sec_lm_tool_calling).
+- The [Hugging Face Agents Course](https://huggingface.co/learn/agents-course/unit0/introduction) and [MCP Course](https://huggingface.co/learn/mcp-course/unit0/introduction) give runnable smolagents and MCP examples, the thought-action-observation cycle of [Section 27.3](#sec_lm_agent_loops) and the MCP walkthrough of [Section 27.1](#sec_lm_tool_calling).
 - [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/), [CMU 11-711, Spring 2026](https://cmu-l3.github.io/anlp-spring2026), [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26), [Princeton COS 484, Spring 2026](https://princeton-nlp.github.io/cos484) and [CMU 11-766, Spring 2026](https://www.beri.net/learning/cmu-11-766-llm-applications-spring-2026) cover agents, tool use, systems and safety, with Princeton's assignment A4 the closest published analogue of this chapter's A9.
 
 **Building and securing agents**
 
-- Anthropic's [Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents), [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), [Writing effective tools for AI agents](https://www.anthropic.com/engineering/writing-tools-for-agents) and [Equipping agents with Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) (with the [Agent Skills standard](https://agentskills.io/)) are the design principles behind the interfaces, tool descriptions and context policies of [Agent Loops and Harnesses](#sec_lm_agent_loops) and the attack surface of [Evaluating and Securing Agents](#sec_lm_agent_eval).
-- Lilian Weng, [LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/), gives the planning, memory and tool-use taxonomy, and Chip Huyen, [Agents](https://huyenchip.com/2025/01/07/agents.html), the failure modes of [Agent Loops and Harnesses](#sec_lm_agent_loops).
+- Anthropic's [Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents), [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), [Writing effective tools for AI agents](https://www.anthropic.com/engineering/writing-tools-for-agents) and [Equipping agents with Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) (with the [Agent Skills standard](https://agentskills.io/)) are the design principles behind the interfaces, tool descriptions and context policies of [Section 27.3](#sec_lm_agent_loops) and the attack surface of [Section 27.5](#sec_lm_agent_eval).
+- Lilian Weng, [LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/), gives the planning, memory and tool-use taxonomy, and Chip Huyen, [Agents](https://huyenchip.com/2025/01/07/agents.html), the failure modes of [Section 27.3](#sec_lm_agent_loops).
 
 **Models, parsers and code bases**
 
-- Qwen's [Function Calling](https://qwen.readthedocs.io/en/latest/framework/function_call.html) gives the template and parser conventions of [Tool Calling](#sec_lm_tool_calling).
-- [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) is the bash-only external oracle of [Agent Loops and Harnesses](#sec_lm_agent_loops), [smolagents](https://github.com/huggingface/smolagents) the CodeAct reference, [Outlines](https://github.com/dottxt-ai/outlines) and [XGrammar](https://github.com/mlc-ai/xgrammar) the oracles of [Structured Outputs and Constrained Decoding](#sec_lm_structured_outputs), and [verl](https://github.com/verl-project/verl) and [AReaL](https://github.com/inclusionAI/AReaL) the multi-turn RL references of [Training Agents with Reinforcement Learning](#sec_lm_agentic_rl).
+- Qwen's [Function Calling](https://qwen.readthedocs.io/en/latest/framework/function_call.html) gives the template and parser conventions of [Section 27.1](#sec_lm_tool_calling).
+- [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) is the bash-only external oracle of [Section 27.3](#sec_lm_agent_loops), [smolagents](https://github.com/huggingface/smolagents) the CodeAct reference, [Outlines](https://github.com/dottxt-ai/outlines) and [XGrammar](https://github.com/mlc-ai/xgrammar) the oracles of [Section 27.2](#sec_lm_structured_outputs), and [verl](https://github.com/verl-project/verl) and [AReaL](https://github.com/inclusionAI/AReaL) the multi-turn RL references of [Section 27.4](#sec_lm_agentic_rl).
 
 ## Tool Calling <a id="sec_lm_tool_calling" name="sec_lm_tool_calling"></a>
 
-The chat model of [Working with Pretrained Language Models](24_chapter_lm-01-pretrained.md#chap_lm_pretrained)
+The chat model of [Chapter 18](24_chapter_lm-01-pretrained.md#chap_lm_pretrained)
 multiplies a three-digit number by a two-digit number and gets it wrong. Asked
 to use a calculator, it writes something no program can parse. A tool call is
 not a special faculty of the model: it is a structured assistant turn in the
@@ -110,7 +111,7 @@ the context; and a tool that returns 50 KB is a context bug, which is why
 consequence is that result text arrives in the same channel as instructions:
 the model cannot tell by syntax whether the tool returned data or an order, and
 prompt injection through a tool's output is the subject of
-[Evaluating and Securing Agents](#sec_lm_agent_eval). Parallel calls are
+[Section 27.5](#sec_lm_agent_eval). Parallel calls are
 several call blocks in one assistant turn; dependent calls need two rounds,
 since the second needs the first's result before it can be written.
 
@@ -164,7 +165,8 @@ retrieval-aware API calling is the other historical strand: retrieve the
 relevant API documentation before asking the model to call it.
 
 The current signal is different: synthetic traces at scale, kept only if they
-execute, and agentic reinforcement learning, which 10.4 takes up. A trace
+execute, and agentic reinforcement learning, which
+[Section 27.4](#sec_lm_agentic_rl) takes up. A trace
 generator writes single calls, parallel calls, dependent two-round calls,
 abstentions where no tool should be called, and error-recovery turns. Every
 generated trace passes three verification stages before it can be used: format
@@ -185,8 +187,9 @@ only, so it is not prefix-stable; Qwen3.5's non-thinking template is. The
 notebook checks the equality in fp32 on one trace with Qwen3.5-0.8B (agreement
 to $10^{-4}$ relative and token equality of the two renderings) and prints the
 token difference and loss gap for Qwen3-0.6B as the counter-example. The same
-fact shapes the token accounting of 10.3, the append-only rollouts of 10.4 and
-the prefix cache reuse of 13.4.
+fact shapes the token accounting of [Section 27.3](#sec_lm_agent_loops), the
+append-only rollouts of [Section 27.4](#sec_lm_agentic_rl) and the prefix
+cache reuse of [Section 30.4](24_chapter_lm-13-serving.md#sec_lm_prefix_caching).
 
 ### The Model Context Protocol <a id="tc-mcp" name="tc-mcp"></a>
 
@@ -231,10 +234,12 @@ on held-in tool families, and what it does to held-out families, BFCL
 categories and the abstention rate. The model is Qwen3-1.7B, non-thinking,
 greedy, at most 256 new tokens per call and batch size 32. The tools are
 `calculator` (an AST whitelist with exponent and result-size caps), `python`
-(10.3's sandbox) and `search_book` (2.4's retriever). Evaluation uses 60 items
-per BFCL v3 category — simple, multiple, parallel, parallel-multiple and
-irrelevance — with ids committed in `lm-bfcl-subset` at a pinned revision
-(Apache-2.0), plus 100 held-in and 50 held-out synthetic items, about 450 in
+(the sandbox of [Section 27.3](#sec_lm_agent_loops)) and `search_book` (the
+retriever of [Section 19.4](24_chapter_lm-02-encoders.md#sec_lm_retrieval)).
+Evaluation uses 60 items per BFCL v3 category — simple, multiple, parallel,
+parallel-multiple and irrelevance — with ids committed in `lm-bfcl-subset` at
+a pinned revision (Apache-2.0), plus 100 held-in and 50 held-out synthetic
+items, about 450 in
 all. Training uses 2,000 to 3,000 verified traces from `d2l.make_tool_traces`
 over six training families, holding out `convert_currency`, `send_note` and
 every BFCL function; a cell asserts that no training function name occurs in
@@ -430,8 +435,8 @@ The notebook asks whether a tokenizer-aware masker keeps the call accuracy of
 accuracy, spurious calls and time. The model is Qwen3-0.6B on CPU, with
 Qwen3-1.7B behind `--gpu` on T1 with double the items, non-thinking and greedy;
 the items are 30 per BFCL category for simple, multiple, parallel and
-irrelevance from `lm-bfcl-subset` (120 items), with the schemas of Section 27.1 through
-`d2l.tool_call_regex`.
+irrelevance from `lm-bfcl-subset` (120 items), with the schemas of
+[Section 27.1](#sec_lm_tool_calling) through `d2l.tool_call_regex`.
 
 The arms are unconstrained, forced call with a single whitespace, triggered
 grammar, and forced call with no whitespace. The checks are: the regex engine
@@ -464,9 +469,10 @@ serving. Versions are pinned, the first bitmask fill is smoke-tested, and the
 rollback that speculative verification needs. The performance fallbacks are
 those of the notebook: if the pure-Python trie walk exceeds 1 second per
 state, visited states only are precomputed, the headline is restricted to the
-tools of Section 27.1, and masks are cached to disk keyed by pattern and
-tokenizer revision; if 120 items exceed 10 minutes on CPU, the run cuts to 20
-per category or requires `--gpu`; and exact enumeration is capped at 500 paths.
+tools of [Section 27.1](#sec_lm_tool_calling), and masks are cached to disk
+keyed by pattern and tokenizer revision; if 120 items exceed 10 minutes on
+CPU, the run cuts to 20 per category or requires `--gpu`; and exact
+enumeration is capped at 500 paths.
 
 <!-- Figure slot: fig_lm_token_automaton: the derivative automaton of -?(0|[1-9][0-9]*) with token edges overlaid. -->
 <!-- Figure slot: fig_lm_so_distortion: the toy bars and the real-model scatter of masked against conditional probability on log axes. -->
