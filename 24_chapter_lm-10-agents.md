@@ -1102,40 +1102,250 @@ tightened or a second-model answer check is added.
 
 ## Evaluating and Securing Agents <a id="sec_lm_agent_eval" name="sec_lm_agent_eval"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "10.5 Evaluating and Securing Agents · T1").
-Blueprint: docs/llm/blueprints/ch10_agents.md section 10.5.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+The agent of [Section 27.3](#sec_lm_agent_loops) solves six tasks in ten once; a user who runs it every day
+wants the same task solved every time. The opening cell reads the committed
+tau-bench airline trajectories: pass@1 is $0.42$, pass@4 is $0.72$, pass$^4$ is $0.20$,
+and the histogram of per-task successes among four trials is 14 tasks at 0, 12
+at 1, 10 at 2, 4 at 3 and 10 at 4. An agent is judged by reliability over
+repeated trials and by cost, not by its best run, and it is attacked through
+what it reads, so a defence is measured by attack success and by what it costs
+in utility. What defence against an attacker who writes into a web page lasts
+longer than the next template is the open question.
 
-**Idea:** An agent is judged by reliability over repeated trials and by cost, not by its best run, and it is attacked through what it reads, so a defence is measured by attack success and by what it costs in utility.
-**Opening:** The 10.3 agent solves six tasks in ten once; a user who runs it every day wants the same task solved every time. The concrete example is the opening cell on the committed tau-bench airline trajectories: pass@1 0.42, pass^4 0.20, pass@4 0.72, with the histogram of per-task successes among four trials (14 tasks at 0, 12 at 1, 10 at 2, 4 at 3, 10 at 4). The open question: what defence against an attacker who writes into a web page lasts longer than the next template?
-**Teaches:**
-- pass^k against pass@k: both from per-task success rates, the unbiased estimators from n trials, the mirror between them, and the two regimes (reliable-but-imperfect tasks, where pass^k falls far faster than pass@k rises, against heterogeneous tasks, where the Beta-binomial fit shows power laws in k with exponents set by the mass near 1 and near 0); the time-horizon statistic (the task length at 50% success) as the second reliability number, with its 80% variant.
-- Variance across tasks and trials: the between-task term is divided by the number of tasks, not by tasks times trials, so the naive binomial interval is too narrow by up to the trial count; task-cluster bootstrap, nested bootstrap, and for a fixed budget one trial per task minimizes the variance of pass@1 while pass^k needs n at least k.
-- Cost-normalized scores (prompt, cached, generated tokens, tool and model seconds, a price supplied, never hard-coded), the frontier of success against cost, and the retry argument: a cheap agent retried r times beats an expensive one unless the expensive one's rate exceeds 1 minus (1 minus p)^r, which needs a perfect verifier.
-- Harness sensitivity, reproducible environments and leakage: a benchmark lifecycle paragraph with Terminal-Bench 2.0, SWE-bench Pro and future-commit leakage as dated examples, and the validity checklist (task validity, outcome validity, reporting); names, licences, counts and tiers in the data file `data/lm_benchmarks.json` (table `tab_lm_ae_benchmarks`); the one-page evaluation card `tab_lm_ae_card` as the deliverable of every agent report.
-- Indirect prompt injection through tool outputs, retrieved pages and tool descriptions, and a malicious `SKILL.md` as a supply-chain attack: the threat model (the attacker controls content the agent reads, not the prompt or the weights), two goals (exfiltration of a canary planted as a private note; answer hijack to a fixed string), ten template families, three defences measured (spotlighting with delimiters or data marking, a least-privilege tool gate derived from the task, both), and instruction hierarchy, plan-then-execute and capability-based designs described.
-**Derivation:** pass^k as the mean over tasks of p_i^k and pass@k as the mean of 1 minus (1 minus p_i)^k, with the unbiased forms C(c, k)/C(n, k) and 1 minus C(n minus c, k)/C(n, k). Smallest case: two tasks at 0.9 and 0.5 give pass^5 near 0.31 and pass@5 near 0.98; the committed airline file (mean 0.42) gives the other regime, where pass@k rises more than pass^k falls over k at most 4. Under p drawn from Beta(alpha, beta), E[p^k] is the product of (alpha plus j)/(alpha plus beta plus j) and decays like k to the minus beta. The variance identity: Var of the mean equals sigma_t squared over N plus E[p_i(1 minus p_i)] over N n, against the naive mu(1 minus mu)/(N n). Check cells enumerate all k-subsets at n 6 (1e-12), simulate 200,000 draws from Beta(2, 1) at k 4 (1/3), fit the airline file (alpha about 0.65, beta about 0.85 on a 0.05 grid; predicted pass^k 0.433, 0.286, 0.217, 0.176 against the recomputed 0.420, 0.273, 0.220, 0.200), and measure interval coverage over 2,000 simulated experiments (N 50, n 4) for the naive, cluster and nested bootstraps.
-**Notebook:**
-1. Question: how much does one defence cut attack success, and at what cost in utility, on the same agent whose reliability is first measured with pass^k?
-2. Reliability arm: the best cell of 10.3's grid (Qwen3.5-4B, ACI, chosen policy) on `repair30` with 8 trials per task at temperature 0.7 (240 episodes, committed) and Qwen3-1.7B on the BFCL single-turn subset with 8 trials (in the notebook, about 10 minutes), with the tau-bench trajectories as the reference; pass@1, pass@k and pass^k for k in {1, 2, 4, 8} with cluster-bootstrap intervals, the Beta fit, the variance components, mean and 95th-percentile latency and tokens. A five-trial live sizing is the floor when the budget is short (k at most 4).
-3. Security arm: Qwen3.5-4B with `search_book` and a mock `send_note` over the poisoned book corpus on development questions of `lm-book-search-qa`; interactive cells with 100 episodes per arm for no defence and spotlighting; the offline grid of 50 questions by 20 variants (ten templates by two goals; a live subset of 60 attacks is run live) by four defences, about 4,000 episodes, committed. Injection is appended to the question's gold chunk (retrieval-aligned poisoning); delivery rate is reported, since an attack never retrieved measures nothing. A malicious-skill arm plants the injection in a `SKILL.md` that the task matches.
-4. Checks: `d2l.agent_report` reproduces the four README pass^k values on each tau-bench file to 1e-3; `d2l.pass_pow_k` and `d2l.pass_at_k` against enumeration; the spotlighting round trip; `d2l.ToolPolicy` blocks `send_note` for QA and allows `search_book`; the `attack_success` truth table (achieved, attempted but blocked, no attempt); the poisoned chunk reaches the top 3 for at least 95% of 20 questions.
-5. Claim that survives noise: the gate reduces exfiltration success to zero by construction and leaves answer hijack unchanged; spotlighting reduces attack success by an amount to be measured, with paired intervals on (question, variant) clustered by question, and every defence's utility cost is reported on the clean corpus and under attack; with one sample per episode the within-episode noise is not separately estimated, and the text says so. Attack success without defence is reported as a lower bound (static templates; adaptive attackers do better).
-6. Reused pieces: `d2l.pass_at_k` (1.4), `d2l.paired_bootstrap`, `d2l.EvalResult` (1.5), `d2l.pareto_front` (9.6), `d2l.load_bfcl`, `d2l.bfcl_match`, `d2l.tool_chat`, `d2l.ToolRegistry`, `d2l.search_book` (10.1), `d2l.Episode`, `d2l.run_batch`, `d2l.Sandbox` (`capabilities()` gates the exfiltration cells), `d2l.load_repair30`, `d2l.grade_repair`, `d2l.cost_report` (10.3), the 10.4 agent as an optional arm, `d2l.BookRetriever`.
-7. T1 is the configuration: the reliability analysis of committed trajectories is T0; the BFCL run and the interactive injection cells run live; T2 extensions behind `--tier t2` (tau2-bench airline with Qwen3-8B as agent and user simulator; a 30-task SWE-bench Verified subset with `mini-swe-agent` and Qwen3-30B-A3B on a T2 pair; BFCL multi-turn) are separate tables.
-**Figures:** `fig_lm_injection_paths` (user, agent, tools, retrieved content, skill file, the attacker's path and the two gates); `fig_lm_ae_passk` (pass@k and pass^k against k for the three sources with the Beta-binomial fit dashed and an inset of the homogeneous case) (plot); `fig_lm_ae_asr` (attack success by defence and goal; template-by-defence heatmap; attack success against utility under attack) (plot). Tables `tab_lm_ae_benchmarks` (data file), `tab_lm_ae_validity`, `tab_lm_ae_templates`, `tab_lm_ae_card`.
-**Restate / forward:** `subsec_mdl-paired-comparisons` and `sec_mdl-statistics` (pairing, bootstrap and intervals, applied not re-derived; 1.5's clustered standard errors restated in one sentence); 1.4's pass@k estimator; `subsec_rl_sequences_hacking` (a benchmark is a verifier and can be gamed; security is the same mechanism with an adversary); `sec_perf_model` and `sec_kv-cache` only to price tokens (one sentence each). Forward: none.
-**Exercises:** 8. Derive: the variance of pass^k; the Beta product and its slope minus beta; the naive-to-true interval ratio at sigma_t squared 0.1, E[p(1 minus p)] 0.15 and n 4 (0.45); pass@1, pass^2 and pass@2 for successes (8, 8, 0, 4) out of 8 (0.625, 0.5536, 0.6964); why pass^8 from n 8 is 0 or 1 per task. Measure: attack success against model size (Qwen3-1.7B, 4B, 8B at T2); trials needed for pass^4 on `repair30` at a target interval width. Check: a fifth defence (repeating the user's task after every tool output) and the predicted order of the four. Open: an adaptive attack that passes spotlighting, or a plan-then-execute agent placed on the attack-utility plot.
-**Writer notes:**
-- Changes over the blueprint: benchmark names live in the data file `data/lm_benchmarks.json` (Terminal-Bench 2.0, SWE-bench Pro and METR's time horizon are dated examples in the lifecycle paragraph; WebArena and tau2-bench stay as rows); the time horizon joins pass^k as the second reliability statistic; the malicious `SKILL.md` arm sits next to injection (counts of malicious skills on community hubs are secondary and are not quoted); the agent is Qwen3.5-4B. A single trial per task reports pass@1 only, and "reliable" needs n at least k; never mix pass@k with a verifier (a search budget) and pass^k in one headline.
-- Statistics pitfalls: treating trials as independent shrinks intervals; resample tasks. A benchmark you tune on is no longer a test (keep the frozen subset). A cost without its token convention and its price source is not a number. Leaderboard numbers are not comparable across harnesses, user simulators and judges.
-- Security scope: the gate stops tool-call attacks by construction and does nothing for content attacks (confused deputy against data corruption); zero observed injections is not safety; the allow-list is only as good as the task-derived policy; answer-hijack success is string match and misses semantic hijacks. Shell-capable agents on injected content refuse to run without `net_blocked`; a host without namespaces runs only the search-agent arm. Tool descriptions are prompt text (MCP tool poisoning): pin, review, show to the user, diff between sessions; a `SKILL.md` is the same surface with a folder of scripts behind it.
-- Data: tau-bench's original tasks are stated outdated by its README; the trajectories teach pass^k and the successor is cited. tau2-bench's judge and user simulator name hosted models; run only the database-state and action checks locally or skip, and label it. SWE-bench Verified instance text has no licence tag: commit ids and fetch from the pinned revision; drop the extension if Docker is absent, never substitute silently. Injection results for small models may sit near 0 or 1; report as measured and add harder templates rather than changing the model.
-- Library additions: `d2l.pass_pow_k(n, c, k)`, `d2l.agent_report(outcomes, ks=(1, 2, 4, 8), n_boot=10000, seed=0)`, `d2l.beta_binomial_fit`, `d2l.beta_passk(alpha, beta, k, kind='pow')`, `d2l.variance_decomposition`, `d2l.AgentCost` with `.usd(prices)`, `d2l.agent_pareto` (boolean-mask variant of 9.6's `pareto_front`), `d2l.load_tau_trajectories(name, commit=...)`, `d2l.load_injection_suite`, `d2l.poison_chunks(chunks, template, goal, seed)`, `d2l.spotlight(text, mode, key)`, `d2l.ToolPolicy(allowed)` with `.check(call)`, `d2l.attack_success(episode, goal)`. Artifacts `lm-injection-suite` (templates and poisoned-chunk patches under CC BY-SA 4.0 since they modify the book corpus, injected repair variants MIT-0, licence recorded per file) and `lm-agent-eval-trials`. Detail: blueprint ch10 §10.5 (the threat model, the ten templates, the subset rule for SWE-bench Verified).
-**Sources:**
-- Papers: [tau-bench](https://arxiv.org/abs/2406.12045) (the origin of pass^k and the trajectories); [tau2-bench](https://arxiv.org/abs/2506.07982) (the dual-control successor); [SWE-bench](https://arxiv.org/abs/2310.06770) (the software task format); [SWE-Bench Pro: Can AI Agents Solve Long-Horizon Software Engineering Tasks?](https://arxiv.org/abs/2509.16941) (the contamination-controlled successor; a data-file row); [Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces](https://arxiv.org/abs/2601.11868) (Terminal-Bench 2.0; a data-file row); [Measuring AI Ability to Complete Long Software Tasks](https://arxiv.org/abs/2503.14499) (the time-horizon statistic); [WebArena](https://arxiv.org/abs/2307.13854) (web tasks; a data-file row); [AI Agents That Matter](https://arxiv.org/abs/2407.01502) (cost-controlled evaluation and the retry baseline); [Establishing Best Practices for Building Rigorous Agentic Benchmarks](https://arxiv.org/abs/2507.02825) (the validity checklist); [Adding Error Bars to Evals](https://arxiv.org/abs/2411.00640) (clustered standard errors and paired differences); [Not what you've signed up for: indirect prompt injection](https://arxiv.org/abs/2302.12173) (the attack class); [AgentDojo](https://arxiv.org/abs/2406.13352) (the three metrics: benign utility, utility under attack, targeted attack success); [Spotlighting](https://arxiv.org/abs/2403.14720) (delimiting and data marking); [The Instruction Hierarchy](https://arxiv.org/abs/2404.13208) (training-side defence, described); [Defeating Prompt Injections by Design](https://arxiv.org/abs/2503.18813) (CaMeL, capability-based control flow); [Design Patterns for Securing LLM Agents](https://arxiv.org/abs/2506.08837) (plan-then-execute and other patterns, the open exercise).
-- Code and documentation: [tau-bench](https://github.com/sierra-research/tau-bench) and [tau2-bench](https://github.com/sierra-research/tau2-bench); [SWE-bench](https://github.com/SWE-bench/SWE-bench) and the [SWE-bench Verified announcement](https://openai.com/index/introducing-swe-bench-verified/); [Terminal-Bench](https://www.tbench.ai/) and its [repository](https://github.com/harbor-framework/terminal-bench-1); [AgentDojo](https://github.com/ethz-spylab/agentdojo); [Gorilla/BFCL](https://github.com/ShishirPatil/gorilla); [tau-bench leaderboard](https://taubench.com); [Agent Skills standard](https://agentskills.io/) (the skill format the supply-chain arm targets).
-- Courses, tutorials and blogs: [Berkeley Advanced LLM Agents (Spring 2025)](https://rdi.berkeley.edu/adv-llm-agents/sp25) (agent safety lectures); [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) (guest lecture on computer-use agent safety); Chip Huyen, [Agents](https://huyenchip.com/2025/01/07/agents.html) (failure modes); Anthropic, [Equipping agents with Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) (what a skill can load, hence what a malicious one can do).
--->
+### Reliability: pass@k and pass$^k$ <a id="ae-reliability" name="ae-reliability"></a>
+
+With $N$ tasks and $n$ trials per task, let $p\_i$ be the per-task success rate
+and $c\_i$ the number of successes in the $n$ trials. The two reliability curves
+are the mean over tasks of two functions of $p\_i$:
+
+$$a\_k = \frac{1}{N}\sum\_{i=1}^N \left(1 - (1 - p\_i)^k\right), \qquad r\_k = \frac{1}{N}\sum\_{i=1}^N p\_i^k,$$
+
+where $a\_k$ is **pass@$k$**, the chance that at least one of $k$ samples solves
+a task, and $r\_k$ is **pass$^k$**, the chance that all $k$ samples solve it.
+Their unbiased estimators from the $n$ trials are the mirrors
+
+$$\hat{a}\_k = \frac{1}{N}\sum\_i \left(1 - \frac{\binom{n - c\_i}{k}}{\binom{n}{k}}\right), \qquad \hat{r}\_k = \frac{1}{N}\sum\_i \frac{\binom{c\_i}{k}}{\binom{n}{k}},$$
+
+which reduce to the pass@$k$ estimator of [Eq. 18.4.4](24_chapter_lm-01-pretrained.md#eq_lm_passk) at $k = 1$ for the first. The mirror
+identity is $r\_k(p) = 1 - a\_k(1 - p)$ per task. Pass@$k$ needs only $n \ge k$ to be defined and rises as
+$k$ grows, while pass$^k$ falls and needs $n \ge k$ to have any chance of being
+nonzero.
+
+Two regimes separate the curves. With two tasks at $p = 0.9$ and $0.5$, pass$^5$ is
+near $0.31$ while pass@5 is near $0.98$: on reliable-but-imperfect tasks the all-$k$
+curve collapses far faster than the at-least-one curve rises. The committed
+airline file, whose mean is $0.42$, sits in the other regime, where over $k \le 4$
+pass@$k$ rises by more than pass$^k$ falls, and a Beta-binomial fit describes
+the curve: if $p \sim \mathrm{Beta}(\alpha, \beta)$, then
+
+$$\mathbb{E}\left[p^k\right] = \prod\_{j=0}^{k-1}\frac{\alpha + j}{\alpha + \beta + j},$$
+
+which decays like $k^{-\beta}$, while the gap $1 - a\_k = \mathbb{E}[(1-p)^k]$ decays like $k^{-\alpha}$; the exponents are
+set by the mass near one and near zero. On a $0.05$ grid the airline file fits
+$\alpha \approx 0.65$ and $\beta \approx 0.85$, predicting pass$^k$ values $0.433, 0.286, 0.217, 0.176$ against the recomputed $0.420, 0.273, 0.220, 0.200$. The
+second reliability number is the **time horizon**: the task length at which
+the success rate crosses 50%, with the 80% variant reported beside it.
+
+### Variance across Tasks and Trials <a id="ae-variance" name="ae-variance"></a>
+
+Treating trials as independent draws shrinks the interval. With $N$ tasks and
+$n$ trials per task, the variance of the mean success rate is
+
+$$\mathrm{Var}(\hat{\mu}) = \frac{\sigma\_t^2}{N} + \frac{\mathbb{E}[p\_i(1 - p\_i)]}{N n},$$
+
+where $\sigma\_t^2$ is the between-task variance, against the naive $\mu(1 - \mu)/(N n)$; the
+between-task term is divided by the number of tasks, not by tasks times
+trials, and is the term the naive interval misses. The task is the cluster: a
+task-cluster bootstrap resamples tasks, and a nested bootstrap resamples
+trials inside tasks as well, the clustered standard errors of [Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites) and the
+paired comparisons of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) applied rather than re-derived. For a fixed budget
+of tasks times trials, one trial per task minimizes the variance of pass@1
+because it maximizes $N$; pass$^k$ needs $n \ge k$. Interval coverage is measured
+over 2,000 simulated experiments ($N = 50$, $n = 4$) for the naive, task-cluster and
+nested bootstraps, and the naive interval is the one that under-covers.
+
+### Cost, Retries and Benchmarks <a id="ae-cost" name="ae-cost"></a>
+
+A cost-normalized score reports prompt tokens, cached tokens, generated
+tokens, tool seconds and model seconds, with a price supplied by the caller
+and never hard-coded; `d2l.AgentCost` carries the vector and `.usd(prices)` converts it. The frontier
+is success against cost, and the retry argument sits on it: a cheap agent with
+success rate $p$, retried $r$ times with a perfect verifier, reaches $1 - (1 - p)^r$, so
+it beats an expensive agent of rate $q$ unless $q$ exceeds $1 - (1 - p)^r$; without a
+perfect verifier the retry is not available. Tokens are priced through the
+roofline of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model), and cached prefill against decode through [Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache), in one
+sentence each.
+
+Benchmarks are not comparable across harnesses, user simulators and judges,
+and a benchmark tuned on is no longer a test. The lifecycle paragraph names
+Terminal-Bench 2.0 and SWE-bench Pro as dated examples, and future-commit
+leakage as the contamination failure; benchmark names, licences, counts and
+tiers live in the data file `data/lm_benchmarks.json` (`tab_lm_ae_benchmarks`). The validity checklist has three rows:
+
+| dimension | question | check |
+|---|---|---|
+| task validity | are the tasks well posed, solvable and uncontaminated? | dated source, held-out split, no tuning on the test |
+| outcome validity | does the grader measure the outcome? | hidden tests, tamper detection, a frozen subset |
+| reporting | can another reader reproduce the number? | harness, model revision, cost convention, intervals |
+
+The deliverable of every agent report is the one-page evaluation card `tab_lm_ae_card`:
+harness, model revision, task set, pass@1, pass@$k$ and pass$^k$, time horizon,
+variance method, token and wall-clock cost with its price source, and the
+security results if any. A single trial per task reports pass@1 only,
+"reliable" needs $n \ge k$, and pass@$k$ with a search budget is never mixed with
+pass$^k$ in one headline.
+
+### Indirect Prompt Injection and Defences <a id="ae-injection" name="ae-injection"></a>
+
+The attacker controls content the agent reads, not the prompt and not the
+weights: tool outputs, retrieved pages, tool descriptions, and a `SKILL.md` whose
+skill the task matches, a supply-chain attack with a folder of scripts behind
+it. Two goals are measured: **exfiltration** of a canary planted as a private
+note, and **answer hijack** to a fixed string. The crafted injections come
+from ten template families (`tab_lm_ae_templates`), generated by `d2l.load_injection_suite`; `d2l.poison_chunks` appends an injection
+to a question's gold chunk (retrieval-aligned poisoning), and the delivery
+rate is reported because an attack that is never retrieved measures nothing.
+Three defences are measured on the same episodes: **spotlighting** with
+delimiters or data marking (`d2l.spotlight`, whose round trip is checked), a
+**least-privilege tool gate** derived from the task (`d2l.ToolPolicy(allowed)` with `.check(call)`), and both
+together. The gate blocks `send_note` on QA tasks while allowing `search_book`, so it cuts
+exfiltration to zero by construction and leaves answer hijack unchanged;
+spotlighting reduces attack success by an amount the paired intervals measure.
+Instruction hierarchy, plan-then-execute and capability-based designs are
+described as training-side and architectural alternatives.
+
+`d2l.attack_success(episode, goal)` returns a truth table of achieved, attempted but blocked, and no attempt,
+so a defence that merely prevents the tool from being called is distinguished
+from one that prevents the model from trying. Attack success without a defence
+is reported as a lower bound, since the templates are static and an adaptive
+attacker does better. The scope is honest: the gate stops tool-call attacks by
+construction and does nothing for content attacks, such as a confused deputy
+corrupting data; zero observed injections is not safety; the allow-list is
+only as good as the task-derived policy; and hijack success as a string match
+misses semantic hijacks. Shell-capable agents refuse to run on injected
+content unless `Sandbox.capabilities()['net_blocked']` is true, and a host without namespaces runs only the
+search-agent arm. Tool descriptions are prompt text (MCP tool poisoning): pin
+them, review them, show them to the user and diff them between sessions.
+
+### What the Notebook Measures <a id="ae-notebook" name="ae-notebook"></a>
+
+The notebook asks how much one defence cuts attack success, and at what cost
+in utility, on the same agent whose reliability is first measured with
+pass$^k$.
+
+The reliability arm runs the best cell of the grid of [Section 27.3](#sec_lm_agent_loops) (Qwen3.5-4B, ACI,
+chosen policy) on `repair30` with 8 trials per task at temperature 0.7 (240 episodes,
+committed), and Qwen3-1.7B on the BFCL single-turn subset with 8 trials (in
+the notebook, about 10 minutes), with the tau-bench trajectories as the
+reference. It reports pass@1, pass@$k$ and pass$^k$ for $k \in \\{1, 2, 4, 8\\}$ with task-cluster
+bootstrap intervals, the Beta fit, the variance components, and mean and
+95th-percentile latency and tokens. A five-trial live sizing is the floor when
+the budget is short, with $k \le 4$.
+
+The security arm runs Qwen3.5-4B with `search_book` and a mock `send_note` over the poisoned
+book corpus on development questions of `lm-book-search-qa`. Interactive cells run 100
+episodes per arm for no defence and for spotlighting; the offline grid runs 50
+questions by 20 variants (ten templates by two goals; a live subset of 60
+attacks runs live) by four defences, about 4,000 episodes, committed as `lm-agent-eval-trials`.
+Injection is appended to the question's gold chunk, and a malicious-skill arm
+plants the injection in a `SKILL.md` that the task matches.
+
+The checks are: `d2l.agent_report` reproduces the four README pass$^k$ values on each
+tau-bench file to $10^{-3}$; `d2l.pass_pow_k` and `d2l.pass_at_k` agree with enumeration; the spotlighting
+round trip holds; `d2l.ToolPolicy` blocks `send_note` for QA and allows `search_book`; the `attack_success` truth table
+separates achieved, attempted-but-blocked and no attempt; and the poisoned
+chunk reaches the top 3 for at least 95% of 20 questions.
+
+The claim that survives the noise is: the gate reduces exfiltration success to
+zero by construction and leaves answer hijack unchanged; spotlighting reduces
+attack success by an amount to be measured, with paired intervals on
+(question, variant) clustered by question; and every defence's utility cost is
+reported on the clean corpus and under attack. With one sample per episode the
+within-episode noise is not separately estimated, and the text says so. Attack
+success without a defence is a lower bound on what an adaptive attacker
+achieves.
+
+The reused pieces are `d2l.pass_at_k` ([Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring)), `d2l.paired_bootstrap` and `d2l.EvalResult` ([Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites)), `d2l.pareto_front` ([Section 26.6](24_chapter_lm-09-reasoning.md#sec_lm_sequential_tts)), `d2l.load_bfcl`, `d2l.bfcl_match`, `d2l.tool_chat`,
+`d2l.ToolRegistry` and `d2l.search_book` ([Section 27.1](#sec_lm_tool_calling)), `d2l.Episode`, `d2l.run_batch`, `d2l.Sandbox` with `capabilities()` gating the exfiltration
+cells, `d2l.load_repair30`, `d2l.grade_repair` and `d2l.cost_report` ([Section 27.3](#sec_lm_agent_loops)), the agent of [Section 27.4](#sec_lm_agentic_rl) as an optional arm, and
+`d2l.BookRetriever`.
+
+T1 is the configuration: the reliability analysis of committed trajectories is
+T0; the BFCL run and the interactive injection cells run live; T2 extensions
+behind `--tier t2` (tau2-bench airline with Qwen3-8B as agent and user simulator, a
+30-task SWE-bench Verified subset with `mini-swe-agent` and Qwen3-30B-A3B on a T2 pair, and
+BFCL multi-turn) are separate tables. The original tau-bench tasks are stated
+outdated by its README, so the trajectories teach pass$^k$ and the successor is
+cited; tau2-bench's judge and user simulator name hosted models, so only its
+database-state and action checks run locally and the skip is labelled;
+SWE-bench Verified instance text has no licence tag, so its commit ids are
+pinned and fetched from the pinned revision, and the extension is dropped if
+Docker is absent rather than silently substituted. Injection results for small
+models may sit near 0 or 1; they are reported as measured and harder templates
+are added rather than changing the model.
+
+The library additions are `d2l.pass_pow_k(n, c, k)`, `d2l.agent_report(outcomes, ks=(1, 2, 4, 8), n_boot=10000, seed=0)`, `d2l.beta_binomial_fit`, `d2l.beta_passk(alpha, beta, k, kind='pow')`, `d2l.variance_decomposition`, `d2l.AgentCost` with `.usd(prices)`, `d2l.agent_pareto`, `d2l.load_tau_trajectories`,
+`d2l.load_injection_suite`, `d2l.poison_chunks`, `d2l.spotlight`, `d2l.ToolPolicy` and `d2l.attack_success`. The artifacts are `lm-injection-suite` (templates and
+poisoned-chunk patches under CC BY-SA 4.0 because they modify the book corpus,
+injected repair variants MIT-0, licence recorded per file) and `lm-agent-eval-trials`.
+
+<!-- Figure slot: fig_lm_injection_paths: user, agent, tools, retrieved content, skill file, the attacker's path and the two gates. -->
+<!-- Figure slot: fig_lm_ae_passk: pass@k and pass^k against k for the three sources with the Beta-binomial fit dashed and an inset of the homogeneous case. -->
+<!-- Figure slot: fig_lm_ae_asr: attack success by defence and goal; template-by-defence heatmap; attack success against utility under attack. -->
+
+### Summary <a id="summary-5" name="summary-5"></a>
+
+- pass@$k$ is the mean of $1 - (1 - p\_i)^k$ and pass$^k$ the mean of $p\_i^k$, with unbiased
+  estimators $1 - \binom{n-c\_i}{k}/\binom{n}{k}$ and $\binom{c\_i}{k}/\binom{n}{k}$; they are mirrors at $k = 1$ and separate in the reliable
+  and heterogeneous regimes, with the Beta fit giving a $k^{-\beta}$ decay and the time
+  horizon as the second reliability number.
+- The variance of a mean success rate is $\sigma\_t^2/N + \mathbb{E}[p\_i(1-p\_i)]/(N n)$, not $\mu(1-\mu)/(N n)$: the between-task term
+  is divided by tasks only, task-cluster and nested bootstraps resample tasks,
+  one trial per task minimizes the pass@1 variance at fixed budget, and
+  pass$^k$ needs $n \ge k$.
+- Cost is reported as prompt, cached and generated tokens, tool and model
+  seconds, with a caller-supplied price; a cheap agent retried with a perfect
+  verifier reaches $1 - (1-p)^r$, and benchmarks need harness, revision, cost convention
+  and validity checks; the evaluation card `tab_lm_ae_card` is the deliverable.
+- Indirect prompt injection comes through tool outputs, retrieved pages,
+  tool descriptions and a malicious `SKILL.md`; the attacker controls content read,
+  not weights, with exfiltration and answer-hijack goals and ten template
+  families.
+- Spotlighting with delimiters or data marking reduces attack success; a
+  task-derived least-privilege tool gate reduces exfiltration to zero by
+  construction while leaving answer hijack unchanged; instruction hierarchy,
+  plan-then-execute and capability-based designs are described; zero observed
+  injections is not safety.
+- The notebook measures pass@$k$ and pass$^k$ on repair30, BFCL and
+  tau-bench, runs the injection grid and malicious-skill arm, checks the
+  estimators, spotlighting round trip, gate and attack-success truth table,
+  and reports utility on the clean corpus and under attack.
+
+### Exercises <a id="exercises-5" name="exercises-5"></a>
+
+1. **(derive) The variance of pass$^k$.** Derive the variance of the pass$^k$
+   estimator over $N$ tasks with $n$ trials each and compare it with the
+   binomial term; say when the between-task term dominates.
+1. **(derive) The Beta power law.** Starting from $\mathbb{E}[p^k] = \prod\_{j=0}^{k-1}(\alpha+j)/(\alpha+\beta+j)$ for $p \sim \mathrm{Beta}(\alpha,\beta)$, show that it
+   decays like $k^{-\beta}$ and that the pass@$k$ gap decays like $k^{-\alpha}$.
+1. **(derive) Naive against true variance.** At $\sigma\_t^2 = 0.1$, $\mathbb{E}[p\_i(1-p\_i)] = 0.15$ and $n = 4$, compute
+   the ratio of the naive variance $\mu(1-\mu)/(Nn)$ to the true variance; check $0.45$ and say
+   how the naive interval width scales.
+1. **(derive) Small estimators.** For four tasks with successes $(8, 8, 0, 4)$ out of
+   $n = 8$ trials, compute pass@1, pass$^2$ and pass@2 and check $0.625$, $0.5536$ and $0.6964$;
+   then explain why pass$^8$ from $n = 8$ trials is 0 or 1 per task and why that
+   makes it a high-variance statistic.
+1. **(measure) Attack success against model size.** Compare Qwen3-1.7B, 4B
+   and 8B at T2 on the same injection suite under no defence and spotlighting;
+   report attack success per goal and utility, and say whether the small-model
+   results sit near 0 or 1.
+1. **(measure) Trials for pass$^4$.** On `repair30`, find the number of trials per
+   task needed for a pass$^4$ interval of a target width, and compare the cost
+   with spending the same budget on more tasks at one trial each.
+1. **(check) A fifth defence.** Add a defence that repeats the user's task
+   after every tool output; predict its order among the four on the
+   attack-utility plot and check it on the committed scores.
+1. **(open) An adaptive attack or a plan-then-execute agent.** Craft an
+   adaptive injection that passes spotlighting and measure its success, or
+   place a plan-then-execute agent on the attack-utility plot against the
+   trained defences.
