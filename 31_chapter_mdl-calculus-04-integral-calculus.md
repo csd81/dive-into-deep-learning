@@ -958,7 +958,7 @@ and the standard normal normalizing constant $\sqrt{2\pi}$.
        $p'(x)=-\tfrac{x-\mu}{\sigma^2}\\,p(x)$ and integration by parts to
        show that
 
-       $$\mathbb{E}\bigl[(X-\mu)\\,g(X)\bigr]=\sigma^2\\,\mathbb{E}\bigl[g'(X)\bigr].$$
+       $\displaystyle \mathbb{E}\bigl[(X-\mu)\\,g(X)\bigr]=\sigma^2\\,\mathbb{E}\bigl[g'(X)\bigr].$
 
        Deduce that $\mathbb{E}[(X-\mu)^2]=\sigma^2$ and
        $\mathbb{E}[(X-\mu)^4]=3\sigma^4$.
@@ -968,7 +968,7 @@ and the standard normal normalizing constant $\sqrt{2\pi}$.
        [Eq. 34.6.11](#eq_mdl-change_var_nd) and the product rule
        [Eq. 34.6.10](#eq_mdl-fubini-product) to show that
 
-       $$\int\_{\mathbb R^d}\exp\bigl(-\tfrac12\mathbf x^\top\boldsymbol\Sigma^{-1}\mathbf x\bigr)\\,d\mathbf x=(2\pi)^{d/2}\\,(\det\boldsymbol\Sigma)^{1/2}.$$
+       $\displaystyle \int\_{\mathbb R^d}\exp\bigl(-\tfrac12\mathbf x^\top\boldsymbol\Sigma^{-1}\mathbf x\bigr)\\,d\mathbf x=(2\pi)^{d/2}\\,(\det\boldsymbol\Sigma)^{1/2}.$
 
 [Discussions](https://d2l.discourse.group/t/1092)
 
@@ -1134,8 +1134,8 @@ in an open interval, and let $a$ and $b$ be differentiable. Then
 $$
 \frac{d}{d\theta} \int\_{a(\theta)}^{b(\theta)} f(x, \theta)\\,dx
 = \int\_{a(\theta)}^{b(\theta)} \frac{\partial f}{\partial\theta}(x,\theta)\\,dx
-+ f\bigl(b(\theta), \theta\bigr)\\,b'(\theta)
-- f\bigl(a(\theta), \theta\bigr)\\,a'(\theta) .
+{} + f\bigl(b(\theta), \theta\bigr)\\,b'(\theta)
+{} - f\bigl(a(\theta), \theta\bigr)\\,a'(\theta) .
 $$
 
 <p align="right">(34.7.4)</p>

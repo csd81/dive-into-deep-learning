@@ -185,8 +185,8 @@ $x$ and $x^2$ gives
 
 $$
 \frac{1}{\sqrt{2\pi}}\exp\Bigl(\underbrace{\tfrac{\mu}{\sigma^2}}\_{\eta\_1}\\,x
-+ \underbrace{\bigl(-\tfrac{1}{2\sigma^2}\bigr)}\_{\eta\_2}\\,x^2
-- \underbrace{\bigl(\tfrac{\mu^2}{2\sigma^2}+\log\sigma\bigr)}\_{A(\boldsymbol\eta)}\Bigr),
+{} + \underbrace{\bigl(-\tfrac{1}{2\sigma^2}\bigr)}\_{\eta\_2}\\,x^2
+{} - \underbrace{\bigl(\tfrac{\mu^2}{2\sigma^2}+\log\sigma\bigr)}\_{A(\boldsymbol\eta)}\Bigr),
 $$
 
 so $T(x)=(x,x^2)^\top$ and $h(x)=1/\sqrt{2\pi}$. Notice that the second
@@ -248,10 +248,10 @@ Exercise [A support that moves](33_chapter_mdl-probability-statistics-06-maximum
 as the sample size grows.
 
 Heavy-tailed distributions fall outside the family for a second reason. The
-Student-$t$ distribution arises by taking a Gaussian whose precision
+Student- $t$ distribution arises by taking a Gaussian whose precision
 $1/\sigma^2$ is itself random; averaging over that precision replaces the
 rapidly decaying $e^{-x^2}$ tails with polynomial ones (Exercise
-[The Student-$t$ as a Gamma scale mixture](33_chapter_mdl-probability-statistics-03-distributions.md#ex_mdl-distributions-student-t) derives its density). With unit scale
+The Student- $t$ as a Gamma scale mixture derives its density). With unit scale
 and $\nu$ degrees of freedom, the likelihood of $n$ observations is a product
 of factors $\bigl(1+(x\_i-\mu)^2/\nu\bigr)^{-(\nu+1)/2}$, which cannot be
 compressed into any fixed number of sums of the data. In fact, a classical
@@ -261,7 +261,7 @@ fixed dimension (Darmois, 1935; Koopman, 1936; Pitman, 1936).
 
 As a practical consequence, the convexity of the negative log-likelihood, which
 we will prove holds for every exponential family, can break down outside it.
-For a Student-$t$ distribution, when the data fall into two well-separated
+For a Student- $t$ distribution, when the data fall into two well-separated
 clusters, the negative log-likelihood for the location $\mu$ develops a
 separate local minimum near each cluster.
 
@@ -574,7 +574,7 @@ likelihood from [Eq. 36.4.1](#eq_mdl-exp_family) gives
 $$
 -\sum\_{i=1}^{n} \log p(\mathbf x\_i\mid\boldsymbol\eta)
 = n\\,A(\boldsymbol\eta) - \boldsymbol\eta^\top \sum\_{i=1}^{n} T(\mathbf x\_i)
-- \sum\_{i=1}^{n} \log h(\mathbf x\_i).
+{} - \sum\_{i=1}^{n} \log h(\mathbf x\_i).
 $$
 
 <p align="right">(36.4.5)</p>

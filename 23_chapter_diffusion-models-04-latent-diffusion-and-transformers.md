@@ -1987,7 +1987,7 @@ leading to the observed $\mathbf{x}\_t$.
 
 A binary token that flips with probability $0.1$ at every step shows the
 posterior at work. Here
-$\mathbf{Q}\_1 = \mathbf{Q}\_2 = \left(\begin{smallmatrix} 0.9 & 0.1 \\\\ 0.1 & 0.9 \end{smallmatrix}\right)$.
+$\mathbf{Q}\_1 = \mathbf{Q}\_2 = \left(\smallmatrix{ 0.9 & 0.1 \\\\ 0.1 & 0.9 }\right)$.
 Start from the first value, $\mathbf{x}\_0 = (1, 0)$, and suppose that
 after two steps the token shows the second value, $\mathbf{x}\_2 = (0, 1)$.
 This happens with probability $0.9 \cdot 0.1 + 0.1 \cdot 0.9 = 0.18$, the
@@ -2201,7 +2201,7 @@ $$
 \begin{aligned}
 D\_{\textrm{KL}}
 &= (1 - w\_t) \log \frac{1 - w\_t}{1 - w\_t}
-+ w\_t \log \frac{w\_t}{w\_t\\, p\_{\boldsymbol{\theta}}(\mathbf{x}\_0^i \mid \mathbf{x}\_t)} \\
+{} + w\_t \log \frac{w\_t}{w\_t\\, p\_{\boldsymbol{\theta}}(\mathbf{x}\_0^i \mid \mathbf{x}\_t)} \\
 &= -w\_t \log p\_{\boldsymbol{\theta}}(\mathbf{x}\_0^i \mid \mathbf{x}\_t).
 \end{aligned}
 $$
@@ -3024,7 +3024,7 @@ Discrete diffusion corrupts categorical tokens via row-stochastic transition mat
    the network's prediction. Austin et al. (2021) instead
    set
 
-   $$p\_{\boldsymbol{\theta}}(\mathbf{x}\_{t-1} \mid \mathbf{x}\_t) \propto \sum\_{\hat{\mathbf{x}}\_0} q(\mathbf{x}\_{t-1}, \mathbf{x}\_t \mid \hat{\mathbf{x}}\_0)\\, \tilde{p}\_{\boldsymbol{\theta}}(\hat{\mathbf{x}}\_0 \mid \mathbf{x}\_t)$$
+   $\displaystyle p\_{\boldsymbol{\theta}}(\mathbf{x}\_{t-1} \mid \mathbf{x}\_t) \propto \sum\_{\hat{\mathbf{x}}\_0} q(\mathbf{x}\_{t-1}, \mathbf{x}\_t \mid \hat{\mathbf{x}}\_0)\\, \tilde{p}\_{\boldsymbol{\theta}}(\hat{\mathbf{x}}\_0 \mid \mathbf{x}\_t)$
 
    for a network output $\tilde{p}\_{\boldsymbol{\theta}}$, which
    reweights each candidate by $q(\mathbf{x}\_t \mid \hat{\mathbf{x}}\_0)$.
@@ -3074,7 +3074,7 @@ Discrete diffusion corrupts categorical tokens via row-stochastic transition mat
     1. Show that the bound [Eq. 17.9.8](#eq_diffusion-masked-loss) of an exact
        network, averaged over the true table, is
 
-       $$H(X^1, X^2) + I(X^1; X^2) \sum\_{t=1}^{T} \Delta\_t^2.$$
+       $\displaystyle H(X^1, X^2) + I(X^1; X^2) \sum\_{t=1}^{T} \Delta\_t^2.$
 
        Write the term of step $t$ with the three mask patterns and their
        probabilities; a telescoping sum of $(1 - \bar{\alpha}\_t)^2$
@@ -3106,7 +3106,7 @@ Discrete diffusion corrupts categorical tokens via row-stochastic transition mat
    Ou et al. (2025) show that it equals the expected negative log-likelihood of an order-agnostic
    autoregressive model (Uria et al., 2014),
 
-   $$\mathbb{E}\_{\sigma} \Big[ \sum\_{k=1}^{L} -\log p\_{\boldsymbol{\theta}}\big(\mathbf{x}\_0^{\sigma(k)} \mid \mathbf{x}\_0^{\sigma(1)}, \ldots, \mathbf{x}\_0^{\sigma(k-1)}\big) \Big],$$
+   $\displaystyle \mathbb{E}\_{\sigma} \Big[ \sum\_{k=1}^{L} -\log p\_{\boldsymbol{\theta}}\big(\mathbf{x}\_0^{\sigma(k)} \mid \mathbf{x}\_0^{\sigma(1)}, \ldots, \mathbf{x}\_0^{\sigma(k-1)}\big) \Big],$
 
    where $\sigma$ is a uniformly random permutation of the $L$ positions.
     1. Find the weight of $\ell(i, U)$ in the integral when
@@ -3223,7 +3223,7 @@ Five primary papers are particularly foundational: Karras et al. (2022) (EDM) di
 
 **Learned reverse variances.** Alongside the cosine schedule ([Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths)), Nichol & Dhariwal (2021) parameterize the reverse variance as a learned interpolation between $\tilde\beta\_k$ and $\beta\_k$ trained on the variational bound.
 
-**Min-SNR weighting.** Hang et al. (2023) weight the clean-image squared error by $\min(\mathrm{SNR}\_t, \gamma)$ (equivalently weighting the noise error by $\min(1, \gamma e^{-\lambda})$), preventing low-noise steps from dominating gradient updates.
+**Min-SNR weighting.** Hang et al. (2023) weight the clean-image squared error by $\min(\mathrm{SNR}\_t, \gamma)$ (equivalently weighting the noise error by $\min(1, \gamma e^{-\lambda})$​), preventing low-noise steps from dominating gradient updates.
 
 **Likelihood optimization.** Variational diffusion models (VDM) (Kingma et al., 2021) optimize the noise schedule to minimize the variance of the ELBO estimator; Song et al. (2021) derive the likelihood-weighting schedule for continuous-time score matching; and Zheng et al. (2023) improve exact likelihood training and evaluation for the probability-flow ODE.
 

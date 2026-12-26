@@ -117,7 +117,7 @@ How do we find $(\mathbf{w}^\ast, b^\ast)$ when there are $d$ features and $n$ e
 
 #### The Normal Equations <a id="subsec_linear-regression-analytic-solution" name="subsec_linear-regression-analytic-solution"></a>
 
-First, we can absorb the scalar bias $b$ into the weight vector by appending a constant column of $1$s to the design matrix: each input becomes $(\mathbf{x}^{(i)}, 1)^\top \in \mathbb{R}^{d+1}$ and the parameter vector becomes $(\mathbf{w}, b)^\top \in \mathbb{R}^{d+1}$ (or equivalently, we can center both $\mathbf{X}$ and $\mathbf{y}$ by their sample means; see Exercise [Intercept and centering](#ex_linear-regression-centering)). Writing $\mathbf{X}$ and $\mathbf{w}$ in this augmented notation, the loss is simply
+First, we can absorb the scalar bias $b$ into the weight vector by appending a constant column of $1$​s to the design matrix: each input becomes $(\mathbf{x}^{(i)}, 1)^\top \in \mathbb{R}^{d+1}$ and the parameter vector becomes $(\mathbf{w}, b)^\top \in \mathbb{R}^{d+1}$ (or equivalently, we can center both $\mathbf{X}$ and $\mathbf{y}$ by their sample means; see Exercise [Intercept and centering](#ex_linear-regression-centering)). Writing $\mathbf{X}$ and $\mathbf{w}$ in this augmented notation, the loss is simply
 
 $$L(\mathbf{w}) = \frac{1}{2n} \\|\mathbf{y} - \mathbf{X}\mathbf{w}\\|\_2^2.$$
 
@@ -441,7 +441,7 @@ Linear regression predicts a continuous target via an affine combination of the 
        $\boldsymbol{\Sigma}$ of nonnegative singular values. The
        Moore--Penrose pseudoinverse is
 
-       $$\mathbf{X}^{\dagger} = \mathbf{V}\boldsymbol{\Sigma}^{\dagger}\mathbf{U}^\top,$$
+       $\displaystyle \mathbf{X}^{\dagger} = \mathbf{V}\boldsymbol{\Sigma}^{\dagger}\mathbf{U}^\top,$
 
        where $\boldsymbol{\Sigma}^{\dagger}$ transposes
        $\boldsymbol{\Sigma}$ and inverts its nonzero entries. Show that
@@ -983,7 +983,7 @@ A complete training loop requires only four primitives: a parameterized forward 
     1. On the corrupted data, replace the loss with the minibatch average of
        the Huber loss
 
-        $$l\_\delta(y, y') = \begin{cases}\frac{1}{2}(y-y')^2 & \textrm{ if } |y-y'| \leq \delta \\\\ \delta \left(|y-y'| - \frac{\delta}{2}\right) & \textrm{ otherwise,}\end{cases}$$
+        $\displaystyle l\_\delta(y, y') = \cases{\frac{1}{2}(y-y')^2 & \textrm{ if } |y-y'| \leq \delta \\\\ \delta \left(|y-y'| - \frac{\delta}{2}\right) & \textrm{ otherwise,}}$
 
         whose quadratic part matches the squared loss of this section.
         Train for $\delta \in \\{1, 10, 10^2, 10^3, 10^4\\}$, and plot the
@@ -1578,7 +1578,7 @@ To keep later chapters focused on modeling rather than repetitive training boile
    determine the temperature of a black body from measurements of its
    spectral radiance at several wavelengths. The spectral radiance is
 
-    $$B(\lambda, T) = \frac{2 hc^2}{\lambda^5} \cdot \left(\exp \frac{h c}{\lambda k T} - 1\right)^{-1},$$
+    $\displaystyle B(\lambda, T) = \frac{2 hc^2}{\lambda^5} \cdot \left(\exp \frac{h c}{\lambda k T} - 1\right)^{-1},$
 
     where $\lambda$ is the wavelength, $T$ is the temperature, $c$ is the
     speed of light, $h$ is Planck's constant, and $k$ is the Boltzmann

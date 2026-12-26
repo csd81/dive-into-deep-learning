@@ -80,7 +80,7 @@
   - [Norm Penalties](07_chapter_linear-regression-02-generalization.md#norm-penalties)
     - [The Penalized Loss](07_chapter_linear-regression-02-generalization.md#the-penalized-loss)
     - [Weight Decay in the Gradient Step](07_chapter_linear-regression-02-generalization.md#weight-decay-in-the-gradient-step)
-    - [The $\ell\_1$ Penalty and Sparsity](07_chapter_linear-regression-02-generalization.md#the-1-penalty-and-sparsity)
+    - The $\ell\_1$ Penalty and Sparsity
     - [A Gaussian Prior on the Weights](07_chapter_linear-regression-02-generalization.md#a-gaussian-prior-on-the-weights)
   - [Weight Decay from Scratch](07_chapter_linear-regression-02-generalization.md#weight-decay-from-scratch)
     - [The Penalized Model](07_chapter_linear-regression-02-generalization.md#the-penalized-model)

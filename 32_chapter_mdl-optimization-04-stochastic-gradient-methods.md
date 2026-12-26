@@ -473,7 +473,7 @@ $c \gt  0$, $e\_k \to 0$.
 
 We omit the full proof here, deriving the constant $A$ by matching leading
 terms and sketching the other two regimes informally; exercise
-[The constant in a $1/k$ schedule](#ex_mdl-gradient-based-optimization-one-over-k-constant) provides a
+The constant in a $1/k$ schedule provides a
 complete proof by induction above the threshold and by unrolling the recursion
 below it.
 
@@ -1185,13 +1185,7 @@ to converge linearly on strongly convex problems.
        with expected improvement $\Delta\_{\max} / (1 + B\_{\textrm{noise}}/b)$,
        where
 
-       $$
-       \eta\_{\max} = \frac{\\|\mathbf{g}\\|^2}{\mathbf{g}^\top \mathbf{H} \mathbf{g}},
-       \qquad
-       \Delta\_{\max} = \frac{\\|\mathbf{g}\\|^4}{2\\,\mathbf{g}^\top \mathbf{H} \mathbf{g}},
-       \qquad
-       B\_{\textrm{noise}} = \frac{\mathrm{tr}(\mathbf{H} \boldsymbol{\Sigma})}{\mathbf{g}^\top \mathbf{H} \mathbf{g}}.
-       $$
+       $\displaystyle \eta\_{\max} = \frac{\\|\mathbf{g}\\|^2}{\mathbf{g}^\top \mathbf{H} \mathbf{g}}, \qquad \Delta\_{\max} = \frac{\\|\mathbf{g}\\|^4}{2\\,\mathbf{g}^\top \mathbf{H} \mathbf{g}}, \qquad B\_{\textrm{noise}} = \frac{\mathrm{tr}(\mathbf{H} \boldsymbol{\Sigma})}{\mathbf{g}^\top \mathbf{H} \mathbf{g}}.$
 
     1. The linear scaling rule of Goyal et al. (2017)
        multiplies $\eta$ by the same factor as $b$. For which
@@ -1269,7 +1263,7 @@ to converge linearly on strongly convex problems.
     1. Redo the proof of [Eq. 35.4.9](#eq_mdl-opt-ghadimi-lan) for
        $\eta \le 1/L$ and show
 
-       $$\frac{1}{K} \sum\_{k=0}^{K-1} \mathbb{E}\left[\\|\nabla f(\mathbf{x}\_k)\\|^2\right] \\;\le\\; \frac{2\Delta}{\eta K} + L\eta\sigma^2 + \delta^2.$$
+       $\displaystyle \frac{1}{K} \sum\_{k=0}^{K-1} \mathbb{E}\left[\\|\nabla f(\mathbf{x}\_k)\\|^2\right] \\;\le\\; \frac{2\Delta}{\eta K} + L\eta\sigma^2 + \delta^2.$
 
        Use $L\eta \le 1$ on the term
        $\tfrac{L\eta^2}{2}\\|\nabla f(\mathbf{x}\_k) + \boldsymbol{\delta}\_k\\|^2$

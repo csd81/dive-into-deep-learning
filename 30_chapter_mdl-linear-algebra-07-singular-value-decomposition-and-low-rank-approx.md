@@ -34,7 +34,7 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        energy. Why can the stable rank be far below the rank?
 
 1. <a id="ex_mdl-svd-low-rank-weyl-perturbation" name="ex_mdl-svd-low-rank-weyl-perturbation"></a>**Weyl perturbation bound.** An update $\boldsymbol{\Delta}$, for instance
-   a rank-$k$ LoRA update $\mathbf{B}\mathbf{A}$ (the paper's letters),
+   a rank- $k$ LoRA update $\mathbf{B}\mathbf{A}$ (the paper's letters),
    changes the singular values of a weight matrix $\mathbf{W}$. The Weyl
    inequality [Eq. 33.5.11](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#eq_mdl-weyl-singular), proved in
    [Best Low-Rank Approximation](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-eckart-young), limits how far they move.
@@ -176,7 +176,7 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        with random orthonormal $\mathbf{U}$ and $\mathbf{V}$, once with the
        fast decay $\sigma\_i = e^{-i/5}$ and once with the slow decay
        $\sigma\_i = 1/i$. For $k = 20$ and $p\in\\{0, 5, 10\\}$, divide the
-       spectral-norm error of the rank-$k$ result by $\sigma\_{k+1}$, the
+       spectral-norm error of the rank- $k$ result by $\sigma\_{k+1}$, the
        minimum of [Eq. 33.5.10](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#eq_mdl-eckart-young), and average over 10 draws of
        $\boldsymbol\Omega$. Why does oversampling alone suffice for one
        spectrum but not for the other?
@@ -202,9 +202,7 @@ Part 7 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
    orthogonal to $\mathbf{u}$ and $\mathbf{v}$ when $x\le1$, and that for
    $x \gt  1$
 
-   $$\frac{\sigma\_1}{\sqrt n\\,\sigma\_{\text{noise}}}\to x+\frac1x,\qquad
-   (\mathbf{u}^\top\hat{\mathbf{u}})^2\to1-\frac1{x^2},\qquad
-   (\mathbf{v}^\top\hat{\mathbf{v}})^2\to1-\frac1{x^2}.$$
+   $\displaystyle \frac{\sigma\_1}{\sqrt n\\,\sigma\_{\text{noise}}}\to x+\frac1x,\qquad (\mathbf{u}^\top\hat{\mathbf{u}})^2\to1-\frac1{x^2},\qquad (\mathbf{v}^\top\hat{\mathbf{v}})^2\to1-\frac1{x^2}.$
 
    The transition at $x = 1$ is the singular-value counterpart of the
    eigenvalue transition at $\beta = \sqrt c$ in exercise
@@ -456,7 +454,7 @@ $\mathbf{A}$, which means the earliest gradient steps see the input only
 through a random $k$-dimensional subspace unrelated to the pretrained weight.
 Several variants change this initialization or parameterization in simple ways.
 PiSSA (Meng et al., 2024) initializes $\mathbf{B}\mathbf{A}$ to the
-rank-$k$ truncated SVD of the pretrained weight and freezes the residual, so
+rank- $k$ truncated SVD of the pretrained weight and freezes the residual, so
 fine-tuning immediately adapts the principal directions of the original matrix.
 DoRA (Liu et al., 2024) decomposes each weight column into a scalar
 magnitude and a unit direction, trains the magnitudes directly, and applies the

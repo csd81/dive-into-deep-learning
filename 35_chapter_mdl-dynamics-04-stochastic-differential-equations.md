@@ -704,7 +704,7 @@ of $W\_t$ and $t$ confirms that it solves the equation, which removes the
 assumption. The $-\tfrac12\nu^2$ is the correction with $\phi'' \lt  0$: a concave function
 loses from symmetric noise. Noise therefore lowers the typical growth rate
 $\mu - \tfrac12\nu^2$ below the mean growth rate $\mu$, and
-Exercise [Geometric Brownian motion and the $-\nu^2/2$ correction](#ex_mdl-sdes-geometric-brownian-motion-correction) shows how
+Exercise Geometric Brownian motion and the $-\nu^2/2$ correction shows how
 far the mean and the median of $X\_t$ drift apart. We will measure simulation
 errors against this exact solution.
 
@@ -795,7 +795,7 @@ $\phi\_{xx} = 0$, so there is no correction:
 $$
 d\\!\left(e^{\theta t} X\_t\right)
 = \left(\theta e^{\theta t} X\_t - \theta e^{\theta t} X\_t\right) dt
-+ e^{\theta t} g\\,dW\_t
+{} + e^{\theta t} g\\,dW\_t
 = g\\, e^{\theta t}\\,dW\_t.
 $$
 
@@ -908,7 +908,7 @@ $\sigma\_t^2$, hence Gaussian with mean zero and variance
 
 $$
 e^{-2\theta t}\\,\frac{g^2}{2\theta}
-+ \frac{g^2}{2\theta}\left(1 - e^{-2\theta t}\right)
+{} + \frac{g^2}{2\theta}\left(1 - e^{-2\theta t}\right)
 = \frac{g^2}{2\theta}.
 $$
 
@@ -1034,7 +1034,7 @@ increment form [Eq. 38.4.2](#eq_mdl-sde-increment) dictates. The
 
 $$
 \hat{X}\_{n+1} = \hat{X}\_n + f(\hat{X}\_n, t\_n)\\,\Delta t
-+ g(\hat{X}\_n, t\_n)\\,\sqrt{\Delta t}\\;\xi\_n,
+{} + g(\hat{X}\_n, t\_n)\\,\sqrt{\Delta t}\\;\xi\_n,
 \qquad \xi\_n \sim \mathcal{N}(0, 1) \textrm{ i.i.d.},
 $$
 
@@ -1379,7 +1379,7 @@ both.
     1. Milstein's scheme (Milstein, 1975) adds that term to the
        Euler--Maruyama step,
 
-       $$\hat X\_{n+1} = \hat X\_n + f\\,\Delta t + g\\,\Delta W\_n + \tfrac12\\, g\\,\partial\_x g\left((\Delta W\_n)^2 - \Delta t\right),$$
+       $\displaystyle \hat X\_{n+1} = \hat X\_n + f\\,\Delta t + g\\,\Delta W\_n + \tfrac12\\, g\\,\partial\_x g\left((\Delta W\_n)^2 - \Delta t\right),$
 
        with $f$, $g$, and $\partial\_x g$ evaluated at $(\hat X\_n, t\_n)$.
        Implement it for the geometric Brownian motion of the strong-order
@@ -1413,7 +1413,7 @@ both.
        $\tilde{X} = \hat X\_n + f(\hat X\_n)\\,\Delta t + g(\hat X\_n)\\,\Delta W\_n$,
        and the corrector averages both coefficients:
 
-       $$\hat X\_{n+1} = \hat X\_n + \tfrac12\left[f(\hat X\_n) + f(\tilde{X})\right]\Delta t + \tfrac12\left[g(\hat X\_n) + g(\tilde{X})\right]\Delta W\_n.$$
+       $\displaystyle \hat X\_{n+1} = \hat X\_n + \tfrac12\left[f(\hat X\_n) + f(\tilde{X})\right]\Delta t + \tfrac12\left[g(\hat X\_n) + g(\tilde{X})\right]\Delta W\_n.$
 
        Implement it for the geometric Brownian motion of the strong-order
        experiment, on its increments `dW_f` and step sizes. Compare its endpoints with the exact Itô solution

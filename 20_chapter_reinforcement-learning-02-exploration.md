@@ -667,7 +667,7 @@ almost every response is right, and learning on that prompt slows.
 
 The learner explores only through its own sampling. The probability that a
 group contains at least one correct response, $1 - (1 - p)^K$, is the
-pass@$K$ score used to evaluate models for code and reasoning
+pass@ $K$ score used to evaluate models for code and reasoning
 (Chen et al., 2021). On a prompt that the policy usually fails, it
 is nearly the probability that a group can teach anything. Sampling at a
 higher temperature spreads probability over more responses and mixes more
@@ -732,11 +732,11 @@ exploration.
    [Eq. 14.4.2](#eq_ucb) is UCB1 of Auer et al. (2002),
    whose Theorem 1 bounds the expected regret after $t$ pulls of arms with
    rewards in $[0, 1]$ by
-   $$\sum\_{a:\\, \Delta\_a \gt  0} \frac{8 \ln t}{\Delta\_a} + \Big(1 + \frac{\pi^2}{3}\Big) \sum\_a \Delta\_a, \qquad \Delta\_a = \mu^\ast - \mu\_a.$$
+   $\displaystyle \sum\_{a:\\, \Delta\_a \gt  0} \frac{8 \ln t}{\Delta\_a} + \Big(1 + \frac{\pi^2}{3}\Big) \sum\_a \Delta\_a, \qquad \Delta\_a = \mu^\ast - \mu\_a.$
    Derive this bound. The tool is Hoeffding's inequality: the mean
    $\hat{\mu}\_n$ of $n$ independent rewards in $[0, 1]$ with mean $\mu$
    satisfies
-   $$P(\hat{\mu}\_n \geq \mu + h) \leq e^{-2 n h^2},$$
+   $\displaystyle P(\hat{\mu}\_n \geq \mu + h) \leq e^{-2 n h^2},$
    and likewise for the lower tail.
     1. Fix a suboptimal arm $a$ and let
        $n\_0 = \lceil 8 \ln t / \Delta\_a^2 \rceil$. Show that if arm $a$ is
@@ -1370,9 +1370,9 @@ Behavior cloning fits a policy $\pi\_\theta(a \mid s)$ to an expert's state--act
     1. Let $\varepsilon\_N = \min\_\pi \frac{1}{N}\sum\_{i=1}^N c\_i(\pi)$ be
        the loss of the best policy in hindsight, and suppose that the
        learners have average regret at most $\delta\_N$:
-       $$\frac{1}{N}\sum\_{i=1}^N c\_i(\hat\pi\_i) - \varepsilon\_N \leq \delta\_N.$$
+       $\displaystyle \frac{1}{N}\sum\_{i=1}^N c\_i(\hat\pi\_i) - \varepsilon\_N \leq \delta\_N.$
        Show that some learner $\hat\pi\_j$ of the sequence satisfies
-       $$\mathbb{E}\_{s \sim d\_{\hat\pi\_j}}[c(s, \hat\pi\_j)] \leq \varepsilon\_N + \delta\_N + \frac{2c\_{\max}}{N}\sum\_{i=1}^N \min(1, T\beta\_i).$$
+       $\displaystyle \mathbb{E}\_{s \sim d\_{\hat\pi\_j}}[c(s, \hat\pi\_j)] \leq \varepsilon\_N + \delta\_N + \frac{2c\_{\max}}{N}\sum\_{i=1}^N \min(1, T\beta\_i).$
        The proof of Theorem 4.1 of the paper derives this bound before it
        simplifies the last sum.
     1. The loop of [Dataset Aggregation](#subsec_il_dagger) uses $\beta\_1 = 1$ and

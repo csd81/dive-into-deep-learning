@@ -943,13 +943,13 @@ Colab and Kaggle lend free, temporary notebook runtimes with bounded access to G
        expected share of wall time spent on checkpoints and lost
        computation is smallest at
 
-       $$\tau^\ast = \sqrt{2 \delta M},$$
+       $\displaystyle \tau^\ast = \sqrt{2 \delta M},$
 
        the interval of Young (1974).
     1. Show that the expected wall time to complete one segment, $\tau$
        seconds of computation followed by its checkpoint, is
 
-       $$\mathbb{E}[T] = M e^{R/M} \left(e^{(\tau + \delta)/M} - 1\right).$$
+       $\displaystyle \mathbb{E}[T] = M e^{R/M} \left(e^{(\tau + \delta)/M} - 1\right).$
 
        Minimize $\mathbb{E}[T]/\tau$ numerically for
        $\delta/M \in \\{0.01, 0.05, 0.1, 0.25, 0.5\\}$. By how much does
@@ -1265,7 +1265,7 @@ Most of the book's notebooks require less than 8 GB of GPU memory and every sing
    billed too. Interruptions do not strike while a replacement starts, and
    the expected wall-clock time to finish is
 
-   $$\mathbb{E}[T\_{\textrm{wall}}] = \left(e^{T/M} - 1\right)(M + R).$$
+   $\displaystyle \mathbb{E}[T\_{\textrm{wall}}] = \left(e^{T/M} - 1\right)(M + R).$
 
    Problem [Checkpoint interval](#ex_hosted-notebooks-checkpoint-interval)b of
    [Section 39.2](#sec_hosted_notebooks) derives the corresponding formula for a
@@ -1945,7 +1945,7 @@ prefer safetensors, review remote code, and record its license and parent.
    of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) to pairwise votes
    (Chiang et al., 2024) and reports the scores on the Elo
    scale. Ignoring ties, model A then beats model B with probability
-   $$P(A \succ B) = \frac{1}{1 + 10^{-(R\_A - R\_B)/400}},$$
+   $\displaystyle P(A \succ B) = \frac{1}{1 + 10^{-(R\_A - R\_B)/400}},$
    where $R\_A$ and $R\_B$ are the reported scores.
     1. Compute this probability for score gaps $R\_A - R\_B$ of 10, 20, 50,
        and 100 points.
@@ -2706,7 +2706,7 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
    tokens, the step, and hence the time per output token of every
    sequence, takes about
 
-   $$t(b) = \frac{B\_w + b\\, n\\, B\_\textrm{kv}}{\beta},$$
+   $\displaystyle t(b) = \frac{B\_w + b\\, n\\, B\_\textrm{kv}}{\beta},$
 
    where $B\_\textrm{kv}$ is the cache size per token.
     1. Every layer stores one key and one value vector per key--value head
@@ -2824,7 +2824,7 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
    $\min(1, p(x) / q(x))$. After a rejection, the token is drawn instead
    from the residual distribution
 
-   $$p'(x) = \frac{\max(0, p(x) - q(x))}{\sum\_{x'} \max(0, p(x') - q(x'))}.$$
+   $\displaystyle p'(x) = \frac{\max(0, p(x) - q(x))}{\sum\_{x'} \max(0, p(x') - q(x'))}.$
 
     1. Show that the emitted token is distributed according to $p$, and
        that the probability of acceptance is
@@ -2860,7 +2860,7 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
    and the notation of exercise [Batch size limits](#ex_model-serving-batch-limits),
    the step takes
 
-   $$t\_\textrm{step} = \max\left(\frac{2N(p + b)}{F}, \frac{B\_w + K B\_\textrm{kv}}{\beta}\right),$$
+   $\displaystyle t\_\textrm{step} = \max\left(\frac{2N(p + b)}{F}, \frac{B\_w + K B\_\textrm{kv}}{\beta}\right),$
 
    which ignores the FLOPs of the attention scores. Requests arrive as a
    Poisson process at $\lambda$ requests per second, with prompts uniform

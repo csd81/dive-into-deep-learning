@@ -25,7 +25,7 @@ $k$ singular values, $k$ columns of length $m$, and $k$ columns of length $n$,
 for a total of $k(m+n+1)$ numbers instead of $mn$. For our $400\times500$
 photograph with $k=20$, that is 18,020 numbers out of 200,000. Two questions
 immediately arise: how large is the approximation error, and could some cleverer
-rank-$k$ matrix do even better?
+rank- $k$ matrix do even better?
 
 **Matrix norms as singular values.** To measure approximation error, we need a
 matrix norm. The Frobenius norm from [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra),
@@ -72,8 +72,8 @@ and the smallest squared Frobenius error is
 $\min\_{\mathrm{rank}\mathbf{B}\le k}\\|\mathbf{A}-\mathbf{B}\\|\_F^2=\sum\_{i\gt k}\sigma\_i^2$.
 Both minima are attained at the truncated SVD $\mathbf{B}=\mathbf{A}\_k$.
 
-In short, no rank-$k$ matrix can beat the truncated SVD in either norm: the best
-rank-$k$ approximation misses by the first singular value it omits (in the
+In short, no rank- $k$ matrix can beat the truncated SVD in either norm: the best
+rank- $k$ approximation misses by the first singular value it omits (in the
 spectral norm), or by the combined energy of all omitted singular values (in the
 Frobenius norm). Eckart and Young proved the Frobenius case
 (Eckart & Young, 1936), and Mirsky later extended it to every norm that is
@@ -141,12 +141,12 @@ Hence
 $\\|\mathbf{A}-\mathbf{B}\\|\_2\ge\\|(\mathbf{A}-\mathbf{B})\mathbf{x}\\|=\\|\mathbf{A}\mathbf{x}\\|\ge\sigma\_{k+1}$.
 $\blacksquare$
 
-The geometry is worth repeating in one sentence: any rank-$k$ competitor
+The geometry is worth repeating in one sentence: any rank- $k$ competitor
 $\mathbf{B}$ must annihilate at least one direction inside the span of the top
 $k+1$ right singular vectors, and $\mathbf{A}$ stretches every direction in that
 span by at least $\sigma\_{k+1}$. For the shear $\mathbf{T}$ with $k=1$, the
 truncation
-$\mathbf{T}\_1=\varphi\\,\mathbf{u}\_1\mathbf{v}\_1^\top=\tfrac{1}{\sqrt5}\left(\begin{smallmatrix}\varphi&\varphi^2\\\\1&\varphi\end{smallmatrix}\right)\approx\left(\begin{smallmatrix}0.724&1.171\\\\0.447&0.724\end{smallmatrix}\right)$
+$\mathbf{T}\_1=\varphi\\,\mathbf{u}\_1\mathbf{v}\_1^\top=\tfrac{1}{\sqrt5}\left(\smallmatrix{\varphi&\varphi^2\\\\1&\varphi}\right)\approx\left(\smallmatrix{0.724&1.171\\\\0.447&0.724}\right)$
 misses by $1/\varphi=0.618$ in both norms (the residual has rank one, so its
 spectral and Frobenius norms coincide), and no rank-one matrix can get closer.
 
@@ -197,7 +197,7 @@ $$
 which the truncation $\mathbf{A}\_k$ attains. $\blacksquare$
 
 **Uniqueness of the minimizer.** One subtle difference separates the two norms.
-In the spectral norm, the best rank-$k$ approximation is never unique when
+In the spectral norm, the best rank- $k$ approximation is never unique when
 $k\ge1$ and $\sigma\_{k+1}\gt 0$: for $\mathbf{A}=\mathrm{diag}(3,2,1)$ and
 $k=1$, every matrix $\mathbf{B}=\mathrm{diag}(3+t,0,0)$ with $|t|\le1$
 gives $\\|\mathbf{A}-\mathbf{B}\\|\_2=\max(|t|,2,1)=2=\sigma\_2$. In the Frobenius
@@ -209,7 +209,7 @@ analysis, which we meet next, is formulated in the Frobenius norm.
 Let us now test the theorem on our $400\times500$ cat photograph. Eckart--Young
 fixes the spectral error of every truncation at $\sigma\_{k+1}$, but it does not
 tell us how quickly the singular values of a real image decay, nor how much
-worse a natural rank-$k$ competitor performs. The cell below loads
+worse a natural rank- $k$ competitor performs. The cell below loads
 `img/cat1.jpg`, converts it to grayscale using standard luminance weights for
 red, green, and blue, and builds the truncations with `np.einsum` (which
 multiplies its inputs and sums over every index omitted after the arrow; since
@@ -252,7 +252,7 @@ $\sigma\_i\propto i^{-1.1}$.
 
 **The energy ratio.** The Frobenius error formula gives a practical rule for
 choosing $k$. The fraction of total squared "energy" $\sum\_i\sigma\_i^2$
-retained by the rank-$k$ truncation is
+retained by the rank- $k$ truncation is
 
 $$
 \frac{\sum\_{i\le k}\sigma\_i^2}{\sum\_{i}\sigma\_i^2}
@@ -362,8 +362,8 @@ $$
 $$
 
 Projecting onto the top $k$ principal directions is therefore identical to
-taking the rank-$k$ truncated SVD of the centered data. By Eckart--Young in the
-Frobenius norm, no other projection, and indeed no other rank-$k$ matrix at all, can
+taking the rank- $k$ truncated SVD of the centered data. By Eckart--Young in the
+Frobenius norm, no other projection, and indeed no other rank- $k$ matrix at all, can
 reconstruct the centered points with smaller squared error. The discarded
 variance $\sum\_{i\gt k}\sigma\_i^2/n$ equals the mean squared reconstruction error,
 and the explained-variance ratio is simply the energy ratio
@@ -451,7 +451,7 @@ $$
 where $\boldsymbol{\Sigma}^{+}$ has shape $n\times m$, the transpose shape of
 $\boldsymbol{\Sigma}$. Geometrically, $\mathbf{A}^{+}$ reverses every stretch
 that can be reversed and sends the left null space to zero. For the shear,
-$\mathbf{T}^{+}=\mathbf{T}^{-1}=\left(\begin{smallmatrix}1&-1\\\\0&1\end{smallmatrix}\right)$;
+$\mathbf{T}^{+}=\mathbf{T}^{-1}=\left(\smallmatrix{1&-1\\\\0&1}\right)$;
 for $\mathbf{A}=(1\\;\\;1)$,
 $\mathbf{A}^{+}=\mathbf{v}\_1\sigma\_1^{-1}u\_1=(\tfrac12,\tfrac12)^\top$, so
 $\mathbf{A}^{+}\cdot2=(1,1)$.
@@ -562,7 +562,7 @@ finite-precision rounding. Before trusting a computed solution, we need to know
 how much a tiny change in the data can alter the answer. A simple $2\times2$
 system reveals how dramatic the amplification can be. Consider
 $\mathbf{K}\mathbf{x}=\mathbf{b}$ with
-$\mathbf{K}=\left(\begin{smallmatrix}1&1\\\\1&1.0001\end{smallmatrix}\right)$
+$\mathbf{K}=\left(\smallmatrix{1&1\\\\1&1.0001}\right)$
 and $\mathbf{b}=(2,2.0001)$. Its exact solution is $\mathbf{x}=(1,1)$. Now
 nudge $b\_2$ by just $10^{-4}$, to $2.0002$: the solution jumps all the way to
 $(0,2)$. A perturbation of roughly three parts in $10^5$ in the data has
@@ -702,7 +702,7 @@ space equally, and how much a single layer can stretch its input.
 Updating every parameter of a large pretrained model during fine-tuning is
 costly in both memory and compute. LoRA (Hu et al., 2021) avoids
 this by freezing each pretrained weight matrix
-$\mathbf{W}\in\mathbb{R}^{m\times n}$ and learning only a rank-$k$ correction
+$\mathbf{W}\in\mathbb{R}^{m\times n}$ and learning only a rank- $k$ correction
 $\Delta\mathbf{W}=\mathbf{B}\mathbf{A}$, where
 $\mathbf{B}\in\mathbb{R}^{m\times k}$ and $\mathbf{A}\in\mathbb{R}^{k\times n}$
 (here $\mathbf{A}$ follows the paper's notation for the $k\times n$
@@ -719,15 +719,15 @@ add their outputs.
 
 What does Eckart--Young tell us here, and what does it *not* tell us? If full
 fine-tuning would produce an update with singular values
-$\sigma\_1\ge\sigma\_2\ge\cdots$, then Eckart--Young guarantees that no rank-$k$
+$\sigma\_1\ge\sigma\_2\ge\cdots$, then Eckart--Young guarantees that no rank- $k$
 adapter can approximate that specific update closer than $\sigma\_{k+1}$ in the
 spectral norm or $(\sum\_{i\gt k}\sigma\_i^2)^{1/2}$ in the Frobenius norm. It does
 *not* dictate which adapter gradient descent actually learns. LoRA succeeds
 whenever *some* low-rank update achieves low loss—even if it is not the closest
-rank-$k$ approximation to the full fine-tuning update. That such low-rank
+rank- $k$ approximation to the full fine-tuning update. That such low-rank
 solutions exist for many downstream tasks is the empirical discovery behind
 LoRA. Exercise [Weyl perturbation bound](30_chapter_mdl-linear-algebra-07-singular-value-decomposition-and-low-rank-approx.md#ex_mdl-svd-low-rank-weyl-perturbation) bounds how much a
-rank-$k$ adapter can perturb the singular values of $\mathbf{W}$.
+rank- $k$ adapter can perturb the singular values of $\mathbf{W}$.
 
 #### Orthogonalized Updates <a id="subsec_mdl-orthogonalized-updates" name="subsec_mdl-orthogonalized-updates"></a>
 
@@ -763,19 +763,19 @@ $z=e^{i\theta}|z|$. Note that $\mathbf{Q}$ need not be a pure rotation: when
 $\mathbf{A}$ is invertible, $\det\mathbf{Q}=\mathrm{sign}\det\mathbf{A}$,
 so $\mathbf{Q}$ includes a reflection whenever $\det\mathbf{A}\lt 0$. For the
 shear $\mathbf{T}$, [Eq. 33.5.4](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#eq_mdl-shear-svd) yields
-$\mathbf{Q}=\mathbf{R}\_{31.7^\circ}\mathbf{R}\_{58.3^\circ}^\top=\mathbf{R}\_{-26.6^\circ}=\tfrac{1}{\sqrt5}\left(\begin{smallmatrix}2&1\\\\-1&2\end{smallmatrix}\right)$
+$\mathbf{Q}=\mathbf{R}\_{31.7^\circ}\mathbf{R}\_{58.3^\circ}^\top=\mathbf{R}\_{-26.6^\circ}=\tfrac{1}{\sqrt5}\left(\smallmatrix{2&1\\\\-1&2}\right)$
 (since $\tan26.6^\circ=\tfrac12$) and
-$\mathbf{P}=\tfrac{1}{\sqrt5}\left(\begin{smallmatrix}2&1\\\\1&3\end{smallmatrix}\right)$.
+$\mathbf{P}=\tfrac{1}{\sqrt5}\left(\smallmatrix{2&1\\\\1&3}\right)$.
 Checking the product confirms
-$\mathbf{Q}\mathbf{P}=\tfrac15\left(\begin{smallmatrix}5&5\\\\0&5\end{smallmatrix}\right)=\mathbf{T}$
-and $\mathbf{P}^2=\left(\begin{smallmatrix}1&1\\\\1&2\end{smallmatrix}\right)=\mathbf{T}^\top\mathbf{T}$.
+$\mathbf{Q}\mathbf{P}=\tfrac15\left(\smallmatrix{5&5\\\\0&5}\right)=\mathbf{T}$
+and $\mathbf{P}^2=\left(\smallmatrix{1&1\\\\1&2}\right)=\mathbf{T}^\top\mathbf{T}$.
 
 For a rectangular matrix $\mathbf{M}$ with thin SVD
 $\mathbf{M}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$, the polar factor is
 still $\mathbf{U}\mathbf{V}^\top$: it shares the singular vectors of
 $\mathbf{M}$ and has all singular values equal to 1, so its columns (when
 $m\ge n$) or its rows (when $m\le n$) are orthonormal. When $\mathbf{M}$ is
-rank-deficient ($r\lt \min(m,n)$), the polar factor is not unique, and the natural
+rank-deficient ($r\lt \min(m,n)$​), the polar factor is not unique, and the natural
 canonical choice is $\mathbf{U}\_r\mathbf{V}\_r^\top$ from the compact SVD.
 Exercise [Polar factor and Procrustes](30_chapter_mdl-linear-algebra-07-singular-value-decomposition-and-low-rank-approx.md#ex_mdl-svd-low-rank-polar-procrustes) shows that for a square
 matrix, $\mathbf{U}\mathbf{V}^\top$ is also the closest orthogonal matrix to
@@ -922,7 +922,7 @@ matters is the task-specific update, whose spectrum must be measured rather
 than assumed.
 
 **Randomized SVD.** When a matrix is too large to factor directly, *randomized
-SVD* (Halko et al., 2011) computes an accurate rank-$k$
+SVD* (Halko et al., 2011) computes an accurate rank- $k$
 approximation using only a handful of matrix--vector products with
 $\mathbf{A}$. Its core ingredient is a *range finder*: multiply $\mathbf{A}$ by
 a random Gaussian matrix $\boldsymbol{\Omega}$ with slightly more than $k$
@@ -960,7 +960,7 @@ $\sigma\_i=\sqrt{\lambda\_i(\mathbf{A}^\top\mathbf{A})}$.
 From that single ordered list of singular values, five core quantities fall out
 at once: the rank (the number of positive $\sigma\_i$), the spectral and
 Frobenius norms ($\\|\mathbf{A}\\|\_2=\sigma\_1$ and
-$\\|\mathbf{A}\\|\_F^2=\sum\_i\sigma\_i^2$), the optimal rank-$k$ approximation
+$\\|\mathbf{A}\\|\_F^2=\sum\_i\sigma\_i^2$), the optimal rank- $k$ approximation
 given by the truncated SVD $\mathbf{A}\_k$ (Eckart--Young, which becomes
 principal component analysis on centered data), the Moore--Penrose
 pseudoinverse $\mathbf{A}^{+}$ that returns the minimum-norm least-squares

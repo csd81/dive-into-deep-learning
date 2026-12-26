@@ -38,9 +38,9 @@
   - [Summary](#summary-2)
   - [Exercises](#exercises-2)
 - [Language Models](#sec_language-model)
-  - [$n$-gram Language Models](#subsec_markov-models-and-n-grams)
+  - $n$-gram Language Models
     - [Markov Models and Counting](#markov-models-and-counting)
-    - [Sampling from $n$-gram Models](#sampling-from-n-gram-models)
+    - Sampling from $n$-gram Models
     - [Count Sparsity](#count-sparsity)
     - [Word Frequency and Zipf's Law](#subsec_natural-lang-stat)
   - [Perplexity and Smoothing](#subsec_perplexity)
@@ -2062,7 +2062,7 @@ eliminate zeros.
 
 #### Laplace Smoothing <a id="laplace-smoothing" name="laplace-smoothing"></a>
 
-The classical remedy is *Laplace smoothing* (also called add-$\alpha$
+The classical remedy is *Laplace smoothing* (also called add- $\alpha$
 smoothing), which adds a positive constant $\alpha \gt  0$ to every count and
 $\alpha |\mathcal{V}|$ to the denominator so that the resulting distribution
 remains normalized:
@@ -2486,7 +2486,7 @@ clean gap preventing leakage into the validation split.
     1. Suppose instead that only the 5-grams observed in a trillion-token
        corpus are stored, at 16 bytes per entry. How much memory is needed
        at most, and what fraction of all possible 5-grams is covered?
-    1. The word vocabulary of [$n$-gram Language Models](#subsec_markov-models-and-n-grams)
+    1. The word vocabulary of $n$-gram Language Models
        has $|\mathcal{V}| = 4{,}316$ entries, and the code there prints the
        number of distinct word trigrams in the training text. Which
        fraction of all possible trigrams occurs in training? Which fraction
@@ -3551,7 +3551,7 @@ its gradients reach.
        byte is $s / b$. The ratio of bits per byte on *The Time Machine*
        (TM) to bits per byte on the held-out text of the new novel (own)
        factors as
-       $$\frac{s\_\textrm{TM}}{s\_\textrm{own}} \cdot \frac{b\_\textrm{own}}{b\_\textrm{TM}}.$$
+       $\displaystyle \frac{s\_\textrm{TM}}{s\_\textrm{own}} \cdot \frac{b\_\textrm{own}}{b\_\textrm{TM}}.$
        The first factor reflects the model's predictions and the second
        the tokenizer's compression. Measure both factors. Which lies
        further from one?
@@ -3854,7 +3854,7 @@ required to preserve gradients over long horizons.
 
 1. <a id="ex_bptt-backward-pass-hand" name="ex_bptt-backward-pass-hand"></a>**Backward pass by hand.** One step of
    `RNNScratch` ([An RNN Language Model from Scratch](#sec_rnn-scratch)) computes
-   $$\mathbf{H}\_t = \tanh(\mathbf{X}\_t \mathbf{W}\_{\textrm{xh}} + \mathbf{H}\_{t-1} \mathbf{W}\_{\textrm{hh}} + \mathbf{b}\_\textrm{h}).$$
+   $\displaystyle \mathbf{H}\_t = \tanh(\mathbf{X}\_t \mathbf{W}\_{\textrm{xh}} + \mathbf{H}\_{t-1} \mathbf{W}\_{\textrm{hh}} + \mathbf{b}\_\textrm{h}).$
    Let $\mathbf{G}\_t = \partial L / \partial \mathbf{H}\_t$ be the gradient
    arriving from later steps and from the output at step $t$.
     1. Derive the contributions of this step to
@@ -3917,7 +3917,7 @@ required to preserve gradients over long horizons.
        diagonalizable with probability one).
     1. Return to the symmetric $\mathbf{W}\_\textrm{hh}$ and run the
        $\tanh$ RNN
-       $$\mathbf{H}\_t = \tanh(\mathbf{H}\_{t-1}\mathbf{W}\_\textrm{hh} + \mathbf{X}\_t), \qquad \mathbf{H}\_0 = \mathbf{0},$$
+       $\displaystyle \mathbf{H}\_t = \tanh(\mathbf{H}\_{t-1}\mathbf{W}\_\textrm{hh} + \mathbf{X}\_t), \qquad \mathbf{H}\_0 = \mathbf{0},$
        for a single sequence ($\mathbf{H}\_t \in \mathbb{R}^{1 \times h}$)
        with inputs $\mathbf{X}\_t$ whose entries are drawn independently
        from $\mathcal{N}(0, s^2)$.
@@ -4291,33 +4291,33 @@ however, it is a blunt instrument: cooling the softmax enough to suppress the
 unreliable tail simultaneously collapses legitimate diversity among plausible
 head tokens.
 
-**Top-$k$ sampling** truncates by rank, keeping only the $k$ most probable
+**Top- $k$ sampling** truncates by rank, keeping only the $k$ most probable
 tokens, renormalizing, and sampling
-(Fan et al., 2018; Radford et al., 2019). **Top-$p$** (or
+(Fan et al., 2018; Radford et al., 2019). **Top- $p$** (or
 *nucleus*) sampling truncates by cumulative probability mass instead,
 retaining the smallest head of tokens whose probabilities sum to at least $p$
 (commonly $p = 0.9$) (Holtzman et al., 2020). This distinction
 matters because the model's entropy fluctuates dramatically from token to
 token: when the next word is nearly certain, a fixed $k = 20$ lets in nineteen
 poor candidates, whereas when dozens of words are equally natural, $k = 20$
-may clip genuine variety. Top-$p$ adapts dynamically, shrinking its candidate
+may clip genuine variety. Top- $p$ adapts dynamically, shrinking its candidate
 set on peaked distributions and widening it on flat ones, though it can still
 behave overly greedily when a single top token exceeds $p$ (e.g., probability
 $0.95$ under $p = 0.9$, excluding a solid runner-up).
 
-**Min-$p$ sampling** sets the threshold relative to the model's top
+**Min- $p$ sampling** sets the threshold relative to the model's top
 probability (Nguyen et al., 2025), retaining every token whose
 probability is at least $p\_{\min}$ times that of the single most likely token
 (for instance, $p\_{\min} = 0.05$). When the model is confident, the cutoff
 rises automatically and admits only strong contenders; when the model is
 uncertain, the cutoff lowers to allow broader exploration.
 Nguyen et al. (2025) show that this relative threshold degrades
-far more gracefully than top-$p$ at elevated temperatures, where an absolute
+far more gracefully than top- $p$ at elevated temperatures, where an absolute
 mass threshold sweeps in much of the flattened tail.
 
 #### A Unified Sampler <a id="a-unified-sampler" name="a-unified-sampler"></a>
 
-Because temperature, top-$k$, top-$p$, and min-$p$ all operate on the exact
+Because temperature, top- $k$, top- $p$, and min- $p$ all operate on the exact
 same next-token distribution, a single compact function handles every
 combination. Below, `sample_next` returns the greedy argmax when
 `temperature == 0`, and otherwise forms $P\_\tau$ via [Eq. 8.6.2](#eq_temperature),
@@ -4370,9 +4370,9 @@ def generate(step_fn, prefix, num_tokens, eos_id=None, **strategy):
 ```
 
 A five-token toy distribution with probabilities $0.45, 0.25, 0.15, 0.10$, and
-$0.05$ lets us verify each cutoff directly: top-$k$ with $k = 2$ retains only
-tokens 0 and 1; top-$p$ with $p = 0.8$ retains tokens 0, 1, and 2 (whose
-cumulative mass reaches $0.85$); and min-$p$ with $p\_{\min} = 0.5$ retains
+$0.05$ lets us verify each cutoff directly: top- $k$ with $k = 2$ retains only
+tokens 0 and 1; top- $p$ with $p = 0.8$ retains tokens 0, 1, and 2 (whose
+cumulative mass reaches $0.85$); and min- $p$ with $p\_{\min} = 0.5$ retains
 tokens with probability at least $0.5 \times 0.45 = 0.225$, again tokens 0
 and 1. Drawing 1,000 samples under each rule confirms the exact support.
 
@@ -4387,16 +4387,16 @@ for cutoff in (dict(k=2), dict(p=0.8), dict(min_p=0.5)):
 ```
 
 As expected, each rule samples strictly from its surviving support: tokens 0
-and 1 for top-$k$ and min-$p$, and tokens 0 through 2 for top-$p$.
+and 1 for top- $k$ and min- $p$, and tokens 0 through 2 for top- $p$.
 
 #### Cutoffs on a Trained Model <a id="cutoffs-on-a-trained-model" name="cutoffs-on-a-trained-model"></a>
 
 To see how these three rules behave on a real language model, let us plot our
 RNN's sorted next-token distribution following `"The Time Traveller"` on
 log–log axes. Viewed this way, each truncation rule has a clean geometric
-interpretation: top-$k$ draws a fixed vertical line at rank $k$ regardless of
-the curve's shape; top-$p$ draws a vertical line at whichever rank accumulates
-probability mass $p$; and min-$p$ draws a *horizontal* line at $p\_{\min}$
+interpretation: top- $k$ draws a fixed vertical line at rank $k$ regardless of
+the curve's shape; top- $p$ draws a vertical line at whichever rank accumulates
+probability mass $p$; and min- $p$ draws a *horizontal* line at $p\_{\min}$
 times the top probability, rising and falling with the model's confidence.
 Everything to the right of a vertical cutoff, or beneath the horizontal cutoff,
 is pruned away.
@@ -4442,13 +4442,13 @@ for text in ('The Time Traveller', 'The Time'):
           f'top-p {n_p}, min-p {n_m}')
 ```
 
-While top-$k$ rigidly retains 20 tokens regardless of context, both adaptive
+While top- $k$ rigidly retains 20 tokens regardless of context, both adaptive
 rules contract sharply once the model is confident: after `"The Time"`, where
-the top token dominates, both prune aggressively, with min-$p$ retaining only
+the top token dominates, both prune aggressively, with min- $p$ retaining only
 a handful of candidates. When the model is uncertain after `"The Time
-Traveller"`, however, the two diverge: top-$p$ must reach deep into the tail
+Traveller"`, however, the two diverge: top- $p$ must reach deep into the tail
 to accumulate 90% of the mass—admitting well over a hundred tokens, most
-individually below 1%—whereas min-$p$ anchors solely on the leading candidate,
+individually below 1%—whereas min- $p$ anchors solely on the leading candidate,
 retaining at most a few dozen tokens within a factor of twenty of the top
 probability.
 
@@ -4490,7 +4490,7 @@ flawless prose under any decoder, and a single sample per rule is noisy
 evidence. Even so, the qualitative contrast is unmistakable: greedy decoding
 is deterministic and falls into a repeating cycle, whereas every sampler
 produces fresh, non-looping text on every call. In practice, combining a
-moderate temperature with top-$p$ or min-$p$ truncation balances fluency and
+moderate temperature with top- $p$ or min- $p$ truncation balances fluency and
 diversity well and serves as the default for open-ended generation.
 
 ### Evaluation and Cost <a id="evaluation-and-cost" name="evaluation-and-cost"></a>
@@ -4554,8 +4554,8 @@ rules, while per-token log-probability cleanly separates them. Pure ancestral
 sampling ($\tau = 1$) incurs the lowest average log-probability (around $-4$
 nats per token), whereas all three truncated samplers raise likelihood
 substantially without sacrificing distinct-3. Consistent with our earlier
-cutoff counts, top-$p$ ($0.9$) sits closest to pure sampling because it
-retains the broadest support, while top-$k$ ($20$) and min-$p$ ($0.05$) prune
+cutoff counts, top- $p$ ($0.9$) sits closest to pure sampling because it
+retains the broadest support, while top- $k$ ($20$) and min- $p$ ($0.05$) prune
 more aggressively and boost per-token log-probability by roughly a full
 nat—demonstrating directly that tail truncation works as intended.
 
@@ -4616,7 +4616,7 @@ repetitive loops, while beam search tracks the top $w$ hypotheses at $w$ times
 the cost (using length normalization when candidates can terminate early) and
 excels on constrained tasks with narrow output spaces. For open-ended
 generation, sampling preserves natural diversity, while temperature scaling
-([Eq. 8.6.2](#eq_temperature)) and tail truncation via top-$k$, top-$p$, or min-$p$
+([Eq. 8.6.2](#eq_temperature)) and tail truncation via top- $k$, top- $p$, or min- $p$
 prevent low-probability tail tokens from derailing the rollout—producing text
 that matches pure sampling in distinct-3 diversity while remaining
 substantially more probable. Finally, perplexity evaluates models rather than
@@ -4650,16 +4650,16 @@ recomputation of naive stateless decoding.
 
 1. **Truncation under temperature.** `sample_next` applies every
    cutoff to the temperature-scaled distribution $P\_\tau$
-   of [Eq. 8.6.2](#eq_temperature). Write the min-$p$ condition
+   of [Eq. 8.6.2](#eq_temperature). Write the min- $p$ condition
    $P\_\tau(x \mid x\_{\lt t}) \geq p\_{\min} \max\_{x'} P\_\tau(x' \mid x\_{\lt t})$ as
    a condition on the untempered probabilities. For the five-token
    distribution 0.45, 0.25, 0.15, 0.10, 0.05, compute the sets that
-   top-$k$ with $k = 2$, top-$p$ with $p = 0.85$, and min-$p$ with
+   top- $k$ with $k = 2$, top- $p$ with $p = 0.85$, and min- $p$ with
    $p\_{\min} = 0.5$ keep at $\tau = 2$. Which of the three rules keeps the
    same set at every temperature?
 
-1. [code] **Top-$p$ versus min-$p$.** ● At $\tau = 1.5$, sweep $p$ for
-   top-$p$ and $p\_{\min}$ for min-$p$ over a grid of values. For each
+1. [code] **Top- $p$ versus min- $p$.** ● At $\tau = 1.5$, sweep $p$ for
+   top- $p$ and $p\_{\min}$ for min- $p$ over a grid of values. For each
    setting, generate 50-token continuations of five prefixes of your
    choice and record two averages over the generated tokens: the number
    of tokens the rule keeps, and the log-probability of the drawn token

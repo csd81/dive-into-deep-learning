@@ -209,7 +209,7 @@ A finite step is not a flow, and the proposition does not constrain it.
 
 One more dimension removes the obstruction. The rotation field
 $\dot{\mathbf{x}}=\mathbf K\mathbf{x}$ of [Section 38.1](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers),
-with $\mathbf K=\left(\begin{smallmatrix}0&-1\\\\1&0\end{smallmatrix}\right)$,
+with $\mathbf K=\left(\smallmatrix{0&-1\\\\1&0}\right)$,
 has the flow $e^{s\mathbf K}=\cos s\\,\mathbf{I}+\sin s\\,\mathbf K$, which
 turns the plane by the angle $s$. Run $\pi$ times as fast, as
 $\dot{\mathbf{x}}=\pi \mathbf K\mathbf{x}$, it has the time-one map
@@ -466,7 +466,7 @@ rule):
 $$
 \delta\dot{\mathbf{x}}
 = \frac{\partial \mathbf{f}}{\partial \mathbf{x}}\\,\delta\mathbf{x}
-+ \frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\\,\delta\boldsymbol\theta,
+{} + \frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\\,\delta\boldsymbol\theta,
 \qquad
 \delta\mathbf{x}(0) = \mathbf{0}.
 $$
@@ -479,8 +479,8 @@ $$
 \frac{d}{dt}\left(\mathbf{a}^\top \delta\mathbf{x}\right)
 &= \dot{\mathbf{a}}^\top \delta\mathbf{x} + \mathbf{a}^\top \delta\dot{\mathbf{x}} \\
 &= -\mathbf{a}^\top \frac{\partial \mathbf{f}}{\partial \mathbf{x}}\\,\delta\mathbf{x}
-+ \mathbf{a}^\top \frac{\partial \mathbf{f}}{\partial \mathbf{x}}\\,\delta\mathbf{x}
-+ \mathbf{a}^\top \frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\\,\delta\boldsymbol\theta
+{} + \mathbf{a}^\top \frac{\partial \mathbf{f}}{\partial \mathbf{x}}\\,\delta\mathbf{x}
+{} + \mathbf{a}^\top \frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\\,\delta\boldsymbol\theta
 = \mathbf{a}^\top \frac{\partial \mathbf{f}}{\partial \boldsymbol\theta}\\,\delta\boldsymbol\theta .
 \end{aligned}
 $$
@@ -570,7 +570,7 @@ at $N=1000$, against the exact $e^2=7.389$. The gaps $1.27$, $0.145$ and
 $0.0148$ shrink tenfold per tenfold $N$.
 
 The spiral field of [Section 38.1](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers), $\dot{\mathbf{x}}=\mathbf A\mathbf{x}$
-with $\mathbf A=\left(\begin{smallmatrix}-0.5&-1\\\\1&-0.5\end{smallmatrix}\right)$,
+with $\mathbf A=\left(\smallmatrix{-0.5&-1\\\\1&-0.5}\right)$,
 gives the same check in two dimensions with every ingredient in closed form.
 For a linear field the Jacobian is $\mathbf A$ at every point, so the two
 recursions displayed above are one and the same. What is left to measure is
@@ -1136,7 +1136,7 @@ that training averages out and a single likelihood does not.
        the bound?
     1. The training example carries the circle points $(0,\pm1)$, which are
        $2$ apart, to $(1.5,\pm0.4)$, which are $0.8$ apart. Show that the
-       exact time-$T$ flow of a field with Lipschitz constant $L$ can do this
+       exact time- $T$ flow of a field with Lipschitz constant $L$ can do this
        only if $LT\ge\ln2.5\approx0.92$, whereas the long axis, stretched from
        $2$ to $2.4$, gives only $LT\ge\ln1.2$. A one-hidden-layer tanh field
        has $L\le\\|\mathbf W\_2\\|\_2\\|\mathbf W\_1\\|\_2$ because $\tanh$ is $1$-Lipschitz.
@@ -1166,9 +1166,7 @@ that training averages out and a single likelihood does not.
    Finlay et al. (2020) accumulate a cost along the
    trajectory. Let
 
-   $$
-   \mathcal{L} = \ell\_T(\mathbf{x}(T)) + \int\_0^T \ell(\mathbf{x}(t), \boldsymbol\theta, t)\\,dt .
-   $$
+   $\displaystyle \mathcal{L} = \ell\_T(\mathbf{x}(T)) + \int\_0^T \ell(\mathbf{x}(t), \boldsymbol\theta, t)\\,dt .$
 
     1. Extend the variational proof of [Eq. 38.3.4](#eq_mdl-ode-adjoint) to show
        that the adjoint acquires a source term,
@@ -1227,10 +1225,7 @@ that training averages out and a single likelihood does not.
        Jacobian of $\mathbf{g}$, and use the eigenvalues of $\mathbf J\_{\mathbf{g}}$
        to show that
 
-       $$
-       \log\det(\mathbf{I} + \mathbf J\_{\mathbf{g}})
-       = \sum\_{k=1}^\infty \frac{(-1)^{k+1}}{k}\mathrm{tr}\big(\mathbf J\_{\mathbf{g}}^k\big).
-       $$
+       $\displaystyle \log\det(\mathbf{I} + \mathbf J\_{\mathbf{g}}) = \sum\_{k=1}^\infty \frac{(-1)^{k+1}}{k}\mathrm{tr}\big(\mathbf J\_{\mathbf{g}}^k\big).$
 
     1. An Euler step has $\mathbf{g}=h\mathbf{f}$ and $\mathbf J\_{\mathbf{g}}=h\mathbf J$.
        Compare $\log\det(\mathbf{I}+h\mathbf J)$ with the term $h\mathrm{tr}\mathbf J$

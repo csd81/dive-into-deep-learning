@@ -318,7 +318,7 @@ In this run, one spike sets an SGD seed back so far that it never reaches $1.8$.
 
 #### Role of $\epsilon$ and Limits of the Second-Moment Estimate <a id="subsec_adam-variance-estimate" name="subsec_adam-variance-estimate"></a>
 
-In [Eq. 9.5.4](#eq_adam-update), $\epsilon$ caps the maximum effective coordinate learning rate at $\eta / \epsilon$; in the limit $\epsilon \gg \sqrt{\hat{v}\_{t,i}}$, Adam reduces to SGD with momentum at step size $(1-\beta\_1)\eta/\epsilon$. Conversely, when $\beta\_2$ is too small, a short-memory second-moment estimate can weight frequent small gradients more heavily than occasional large opposing gradients—a phenomenon used by Reddi et al. (2019) to construct a synthetic periodic convex counterexample ($+4, -1, -1$) on which small-$\beta\_2$ Adam fails to converge ([A Convex Counterexample to Adam](32_chapter_mdl-optimization-05-adaptive-methods.md#subsec_mdl-adam-counterexample); Exercise [Adversarial periodic gradients and second-moment repairs](#ex_adam-two-repairs-variance-estimate)). In practice, keeping $\beta\_2 \in [0.95, 0.999]$ prevents this pathology without requiring monotonic running maxima (AMSGrad).
+In [Eq. 9.5.4](#eq_adam-update), $\epsilon$ caps the maximum effective coordinate learning rate at $\eta / \epsilon$; in the limit $\epsilon \gg \sqrt{\hat{v}\_{t,i}}$, Adam reduces to SGD with momentum at step size $(1-\beta\_1)\eta/\epsilon$. Conversely, when $\beta\_2$ is too small, a short-memory second-moment estimate can weight frequent small gradients more heavily than occasional large opposing gradients—a phenomenon used by Reddi et al. (2019) to construct a synthetic periodic convex counterexample ($+4, -1, -1$) on which small- $\beta\_2$ Adam fails to converge ([A Convex Counterexample to Adam](32_chapter_mdl-optimization-05-adaptive-methods.md#subsec_mdl-adam-counterexample); Exercise [Adversarial periodic gradients and second-moment repairs](#ex_adam-two-repairs-variance-estimate)). In practice, keeping $\beta\_2 \in [0.95, 0.999]$ prevents this pathology without requiring monotonic running maxima (AMSGrad).
 
 ### Decoupled Weight Decay (AdamW) <a id="sec_adamw" name="sec_adamw"></a>
 
@@ -353,7 +353,7 @@ Loshchilov & Hutter (2019) introduced **AdamW**, which decouples weight decay fr
 
 $$
 \mathbf{x}\_{t+1} = (1 - \eta\lambda)\\,\mathbf{x}\_t
-- \eta\\, \frac{\hat{\mathbf{m}}\_t}{\sqrt{\hat{\mathbf{v}}\_t} + \epsilon},
+{} - \eta\\, \frac{\hat{\mathbf{m}}\_t}{\sqrt{\hat{\mathbf{v}}\_t} + \epsilon},
 $$
 
 <p align="right">(9.5.7)</p>
@@ -432,7 +432,7 @@ Writing $\mathbf{u}\_t = \hat{\mathbf{m}}\_t / (\sqrt{\hat{\mathbf{v}}\_t} + \ep
 
 $$
 \mathbf{x}\_t = (1 - \eta\lambda)^t\\, \mathbf{x}\_0
-- \eta \sum\_{s=0}^{t-1} (1 - \eta\lambda)^{t-1-s}\\, \mathbf{u}\_s.
+{} - \eta \sum\_{s=0}^{t-1} (1 - \eta\lambda)^{t-1-s}\\, \mathbf{u}\_s.
 $$
 
 <p align="right">(9.5.8)</p>
@@ -504,7 +504,7 @@ While AdamW normalizes each weight entry independently, 2D weight matrices act a
     1. Run `adam_2d` on `f_valley` for $20{,}000$ steps and explain why the iterate approaches within $10^{-40}$ of the origin while $\hat{v}\_t$ remembers the initial gradients, then gets ejected once $\hat{v}\_t$ decays below the momentum stability threshold. Verify that replacing $\hat{v}\_t$ with $\max\_{s \le t} \hat{v}\_s$ (AMSGrad) prevents the ejection.
 
 1. [extended] **Frequent and rare tokens and per-group learning rates.**
-    1. <a id="ex_adam-frequent-and-rare-tokens" name="ex_adam-frequent-and-rare-tokens"></a>Following Kunstner et al. (2024), partition the $256$ byte values of `WikiText103` into frequent ($\ge 0.1\\%$) and rare ($\lt  0.1\\%$) tokens, and compare validation loss on each group under tuned SGD with momentum, Adam, and sign descent with momentum ($\eta\\,\mathrm{sign}(\mathbf{m}\_t)$).
+    1. <a id="ex_adam-frequent-and-rare-tokens" name="ex_adam-frequent-and-rare-tokens"></a>Following Kunstner et al. (2024), partition the $256$ byte values of `WikiText103` into frequent ($\ge 0.1\\%$) and rare ($\lt  0.1\\%$) tokens, and compare validation loss on each group under tuned SGD with momentum, Adam, and sign descent with momentum ($\eta\\,\mathrm{sign}(\mathbf{m}\_t)$​).
     1. <a id="ex_adam-per-group-learning-rates" name="ex_adam-per-group-learning-rates"></a>Assign separate learning rates to the three parameter groups of `TinyLM` (embeddings, 2D matrices, 1D vectors) under SGD with momentum, and measure how much of the SGD–Adam gap is closed by group-level versus coordinate-level scaling.
 
 1. <a id="ex_adam-two-repairs-variance-estimate" name="ex_adam-two-repairs-variance-estimate"></a>[code] **Adversarial periodic gradients and second-moment repairs.** On the 3-periodic sequence $f\_t(x) = 4x$ ($t \equiv 1 \pmod 3$) and $f\_t(x) = -x$ otherwise on $x \in [-1, 1]$ (Reddi et al., 2019), run Adam with $\beta\_1 = 0, \beta\_2 = 1/17, \eta\_t = 0.5/\sqrt{t}$ and compare it against AMSGrad and Yogi (Zaheer et al., 2018).
@@ -597,7 +597,7 @@ since $\\|(\mathbf{U}^\top \mathbf{A} \mathbf{V})\\|\_2 \le \\|\mathbf{A}\\|\_2 
 
 <a id="fig_opt_norm_balls" name="fig_opt_norm_balls"></a>
 
-Whereas Adam equalizes update magnitudes across *individual matrix entries* (which can still collapse onto a rank-$1$ direction, as $\mathrm{sign}\\!\begin{bmatrix}3 & 1\\\\ 1 & 1\end{bmatrix} = \begin{bmatrix}1 & 1\\\\ 1 & 1\end{bmatrix}$ has singular values $2$ and $0$), spectral steepest descent $-\eta\mathbf{U}\mathbf{V}^\top$ moves with equal step size $\eta$ along every active singular direction $(\mathbf{u}\_i, \mathbf{v}\_i)$ of the gradient. Figure: Singular values of a gradient matrix… shows what this does to the spectrum: a gradient dominated by a few directions becomes an update that weights all of them equally.
+Whereas Adam equalizes update magnitudes across *individual matrix entries* (which can still collapse onto a rank- $1$ direction, as $\mathrm{sign}\\!\bmatrix{3 & 1\\\\ 1 & 1} = \bmatrix{1 & 1\\\\ 1 & 1}$ has singular values $2$ and $0$), spectral steepest descent $-\eta\mathbf{U}\mathbf{V}^\top$ moves with equal step size $\eta$ along every active singular direction $(\mathbf{u}\_i, \mathbf{v}\_i)$ of the gradient. Figure: Singular values of a gradient matrix… shows what this does to the spectrum: a gradient dominated by a few directions becomes an update that weights all of them equally.
 
 ![Singular values of a gradient matrix $\mathbf{G} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ relative to the largest, $\sigma\_i/\sigma\_1$ (left), and of its orthogonalization $\mathbf{U}\mathbf{V}^\top$ (right). Orthogonalization keeps the singular vectors and sets every nonzero singular value to $1$, so the update moves by $\eta$ along each of them.](img/mdl-opt-muon-spectrum.svg)
 
@@ -868,7 +868,7 @@ for name, lr, vals in [('AdamW', best_adamw, adamw_val),
           f'{near[0]:g} to {near[-1]:g}')
 ```
 
-On `TinyLM`, Muon+AdamW establishes a $\gt 0.1$-nat validation lead at step $500$, crosses the $1.6$-nat threshold at least one checkpoint ($250$ steps) earlier than AdamW, and expands the usable learning-rate window up to $\eta = 3 \times 10^{-2}$ (where AdamW finishes well above $2$ nats because rank-$1$ early gradients under entrywise normalization can have spectral norm $\sqrt{\min(m, n)}$ times larger than an orthogonalized update).
+On `TinyLM`, Muon+AdamW establishes a $\gt 0.1$-nat validation lead at step $500$, crosses the $1.6$-nat threshold at least one checkpoint ($250$ steps) earlier than AdamW, and expands the usable learning-rate window up to $\eta = 3 \times 10^{-2}$ (where AdamW finishes well above $2$ nats because rank- $1$ early gradients under entrywise normalization can have spectral norm $\sqrt{\min(m, n)}$ times larger than an orthogonalized update).
 
 At larger scale the advantage is smaller and less well documented. With full learning-rate decay, Wen et al. (2025) measure step reductions over heavily tuned AdamW that shrink as the model grows, from about $1.4\times$ at $0.1\text{B}$ parameters to about $1.1\times$ at $1.2\text{B}$. Liu et al. (2025) report roughly twice the compute efficiency of AdamW in their own scaling experiments. The trillion-parameter Kimi K2 was trained with Muon and attention-logit clipping (Kimi & Team, 2025), but no AdamW run exists at that size to compare it with. The saving in optimizer state, nearly half, does not depend on scale.
 
@@ -990,9 +990,7 @@ The constant rate ($\eta = 0.1$) plateaus at its stationary noise ball ($0.25 + 
 On a fixed step budget $T$, two decay profiles dominate modern deep learning:
 
 * **Cosine decay** (Loshchilov & Hutter, 2016), which follows a half-cosine wave from peak rate $\eta\_0$ at $t = 0$ to terminal rate $\eta\_T$ at $t = T$:
-  $$
-  \eta\_t = \eta\_T + \frac{\eta\_0 - \eta\_T}{2}\left(1 + \cos\frac{\pi t}{T}\right).
-  $$
+  $\displaystyle \eta\_t = \eta\_T + \frac{\eta\_0 - \eta\_T}{2}\left(1 + \cos\frac{\pi t}{T}\right).$
 
   <p align="right">(9.7.3)</p>
 
@@ -1152,7 +1150,7 @@ def branch(model, optimizer, schedule):
     return model, Scheduled(adam, schedule, optimizer.scheduler.last_epoch)
 ```
 
-We now run a $2{,}000$-step constant-rate plateau on `TinyLM`, fork $250$-step linear decay branches at steps $500, 1{,}000,$ and $1{,}500$, and compare the step-$1{,}000 \to 1{,}250$ branch against a dedicated $1{,}250$-step run planned from scratch:
+We now run a $2{,}000$-step constant-rate plateau on `TinyLM`, fork $250$-step linear decay branches at steps $500, 1{,}000,$ and $1{,}500$, and compare the step- $1{,}000 \to 1{,}250$ branch against a dedicated $1{,}250$-step run planned from scratch:
 
 <a id="lr-scheduler-branching-2" name="lr-scheduler-branching-2"></a>
 

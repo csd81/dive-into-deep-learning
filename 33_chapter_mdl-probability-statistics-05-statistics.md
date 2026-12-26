@@ -841,7 +841,7 @@ completely exchangeable, so the observed gap is equally likely to fall at any
 of the $R+1$ ranks. Consequently, $p\le\alpha$ happens only when the observed
 gap ranks among the $\lfloor\alpha(R+1)\rfloor$ largest in magnitude, yielding
 $P\_{H\_0}(p\le\alpha)\le\alpha$ (ties can only increase $p$). That is why the
-$+1$ in the numerator and denominator matters: it ensures that a level-$\alpha$
+$+1$ in the numerator and denominator matters: it ensures that a level- $\alpha$
 test rejects a true null at most a fraction $\alpha$ of the time.
 
 What happens to the distribution of $p$-values when $H\_0$ is false? To see the
@@ -1129,7 +1129,7 @@ the data, the studentized statistic $T=(\bar x-\mu)/(s/\sqrt n)$ is no longer
 normal. For Gaussian data, it follows Student's $t$ distribution with $n-1$
 degrees of freedom (Student, 1908), which has heavier tails than the
 normal distribution to account for the extra randomness in $s$. (We take this
-distribution on faith here; exercise [The Student-$t$ as a Gamma scale mixture](33_chapter_mdl-probability-statistics-03-distributions.md#ex_mdl-distributions-student-t)
+distribution on faith here; exercise The Student- $t$ as a Gamma scale mixture
 derives it as a Gaussian with random precision.) Replacing $z\_{1-\alpha/2}$ by
 the $t$-quantile $t\_{n-1,1-\alpha/2}$ yields
 
@@ -1166,7 +1166,7 @@ $\sigma$ by the law of large numbers. Consequently,
 [Eq. 36.5.13](#eq_mdl-gauss_confidence) remains an asymptotic 95% interval for the
 mean of *any* distribution with finite variance. How large $n$ needs to be
 depends on the shape of the data: skewed distributions need more samples
-(exercise [Coverage at small $n$](#ex_mdl-statistics-coverage-small-n)), and accuracies close to
+(exercise Coverage at small $n$), and accuracies close to
 100% need far more, since many test sets produce a perfect score with zero
 sample variance (exercise [Delta method near a boundary](#ex_mdl-statistics-delta-boundary)). In all
 cases, the half-width scales as $1/\sqrt n$, so cutting an error bar in half
@@ -1257,7 +1257,7 @@ follows immediately from the test's type I error rate: for every $\mu$,
 $P\_\mu(\mu\in[\bar x-h,\bar x+h])=1-P\_\mu(\textrm{the test of }H\_0\\!:\mu\textrm{ rejects})=1-\alpha$.
 
 What makes this duality so useful is that it works for *any* family of
-hypothesis tests. If for every candidate $\theta\_0$ we have a level-$\alpha$
+hypothesis tests. If for every candidate $\theta\_0$ we have a level- $\alpha$
 test of $H\_0\\!:\theta=\theta\_0$, then collecting all values $\theta\_0$ that the
 test does not reject automatically forms a $1-\alpha$ confidence set by the
 same one-line argument. Whenever an explicit formula fails or misbehaves, we
@@ -1666,7 +1666,7 @@ for clustered test sets.
        pairwise correlation $\rho$ has variance $v\bigl(1+(m-1)\rho\bigr)/m$,
        and conclude that the accuracy $\hat\theta$ on the test set has
        variance
-       $$\textrm{Var}(\hat\theta)=\frac{\theta(1-\theta)}{Gm}\bigl(1+(m-1)\rho\bigr).$$
+       $\displaystyle \textrm{Var}(\hat\theta)=\frac{\theta(1-\theta)}{Gm}\bigl(1+(m-1)\rho\bigr).$
     1. Simulate $G=100$ and $m=20$, drawing a cluster accuracy
        $\theta\_g\sim\mathrm{Beta}(6.3,2.7)$ for each cluster and
        conditionally independent items given $\theta\_g$. These choices give
@@ -1685,7 +1685,7 @@ for clustered test sets.
    squares replaced by squared norms. The estimator $\mathbf x$ has risk $d$
    for every $\boldsymbol\theta$. James & Stein (1961) showed that for
    $d\ge3$ the estimator
-   $$\hat{\boldsymbol\theta}\_{\textrm{JS}}=\left(1-\frac{d-2}{\\|\mathbf x\\|^2}\right)\mathbf x$$
+   $\displaystyle \hat{\boldsymbol\theta}\_{\textrm{JS}}=\left(1-\frac{d-2}{\\|\mathbf x\\|^2}\right)\mathbf x$
    has smaller risk for every $\boldsymbol\theta$.
     1. Prove Stein's lemma (Stein, 1981): if $z\sim\mathcal N(\theta,1)$
        and $h$ is differentiable with $\mathbb{E}|h'(z)|\lt \infty$, then
@@ -1694,7 +1694,7 @@ for clustered test sets.
        weakly differentiable (here: differentiable away from the origin,
        with $\mathbb{E}\\|\mathbf g(\mathbf x)\\|^2\lt \infty$), show that its
        risk is
-       $$d+\mathbb{E}\\|\mathbf g(\mathbf x)\\|^2+2\sum\_{i=1}^d\mathbb{E}\left[\frac{\partial g\_i}{\partial x\_i}(\mathbf x)\right].$$
+       $\displaystyle d+\mathbb{E}\\|\mathbf g(\mathbf x)\\|^2+2\sum\_{i=1}^d\mathbb{E}\left[\frac{\partial g\_i}{\partial x\_i}(\mathbf x)\right].$
        Use this identity to show that
        $\hat{\boldsymbol\theta}\_{\textrm{JS}}$ has risk
        $d-(d-2)^2\\,\mathbb{E}\bigl[1/\\|\mathbf x\\|^2\bigr]$. Where does the
@@ -1724,7 +1724,7 @@ for clustered test sets.
        continues indefinitely. How fast does it grow in your table?
     1. Put the prior $\mathcal N(0,\tau^2)$ on $\mu$ and define the mixture
        likelihood ratio
-       $$\Lambda\_n=\int\prod\_{i=1}^n\frac{p(x\_i\mid\mu)}{p(x\_i\mid0)}\\,\mathcal N(\mu;0,\tau^2)\\,d\mu.$$
+       $\displaystyle \Lambda\_n=\int\prod\_{i=1}^n\frac{p(x\_i\mid\mu)}{p(x\_i\mid0)}\\,\mathcal N(\mu;0,\tau^2)\\,d\mu.$
        Show that
        $\Lambda\_n=(1+n\tau^2)^{-1/2}\exp\bigl(\tau^2S\_n^2/(2(1+n\tau^2))\bigr)$,
        and that under $H\_0$ it is a martingale:

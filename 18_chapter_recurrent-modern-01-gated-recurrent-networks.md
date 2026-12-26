@@ -549,11 +549,11 @@ Three findings stand out from the table:
 
 1. **Residual stacking + gating:** Simply placing 4 narrow $\tanh$ RNN layers inside a pre-norm residual + MLP backbone reaches $\sim 1.35$ nats/byte—already matching the 6-block SwiGLU GPT of [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt). Replacing the plain RNN mixer with an LSTM or GRU lowers validation loss by a further $0.05$ nats/byte (to $\sim 1.30$), whereas widening the plain RNN to match the GRU's parameter count (`RNN, d=302`) closes less than a third of that gap (about $1.33$).
 2. **Short-context utilization:** Across all models in this 1,000-step, 128-byte regime, loss drops sharply from band `0-15` to `16-63` and changes by less than $0.005$ beyond byte 16. Here the gates earn their lead by managing short-range byte context more effectively rather than by carrying 100-step memories; the attention stack (about $1.38$) trails the recurrent mixers already in the first 16 bytes at this small training budget.
-3. **Step cost:** Despite fused library loops, the LSTM and GRU take $1.4\times$–$3\times$ longer per training step than the plain RNN. The cause is the work inside each step: three or four gate products where the plain RNN computes one. It is not the sequential evaluation, because the plain RNN waits for the previous step's hidden state $\mathbf{h}\_{t-1}$ in the same way. At 128 steps that dependence is not yet the dominant cost, so this table cannot show it. The length sweep of [Cost against Attention](#subsec_linear-recurrence-cost) isolates it: there the GRU's step time grows more than fifteenfold between 512 and 16,384 tokens.
+3. **Step cost:** Despite fused library loops, the LSTM and GRU take $1.4\times$– $3\times$ longer per training step than the plain RNN. The cause is the work inside each step: three or four gate products where the plain RNN computes one. It is not the sequential evaluation, because the plain RNN waits for the previous step's hidden state $\mathbf{h}\_{t-1}$ in the same way. At 128 steps that dependence is not yet the dominant cost, so this table cannot show it. The length sweep of [Cost against Attention](#subsec_linear-recurrence-cost) isolates it: there the GRU's step time grows more than fifteenfold between 512 and 16,384 tokens.
 
 ### Summary <a id="summary" name="summary"></a>
 
-In a plain recurrent network, signals and gradients pass through a product of step Jacobians governed by a single shared matrix $\mathbf{W}\_\textrm{hh}$, surviving over long horizons only when its spectral radius sits near $1$. Gated recurrent networks introduce an elementwise additive memory path $c\_t = f\_t c\_{t-1} + i\_t \tilde{c}\_t$ controlled by learned sigmoid gates. The LSTM separates an internal memory cell $\mathbf{c}\_t$ (guarded by input, forget, and output gates) from the exposed state $\mathbf{h}\_t$, while the GRU couples the forget and input gates ($1 - \mathbf{z}\_t$) and filters the recurrent state via a reset gate $\mathbf{r}\_t$ on a single state vector. On synthetic delayed recall, initializing forget/update gates near $1$ (`init_keep_gate`) is decisive, turning chance accuracy at $T \ge 50$ into $100\\%$ recall at $T = 200$. On byte-level WikiText-103 inside a residual backbone (`SeqLM`), LSTM and GRU mixers outperform both equal-width and parameter-matched plain RNNs by $0.03$–$0.05$ nats/byte, but their dependence on $\mathbf{h}\_{t-1}$ inside the gates still forces $T$ sequential steps during training.
+In a plain recurrent network, signals and gradients pass through a product of step Jacobians governed by a single shared matrix $\mathbf{W}\_\textrm{hh}$, surviving over long horizons only when its spectral radius sits near $1$. Gated recurrent networks introduce an elementwise additive memory path $c\_t = f\_t c\_{t-1} + i\_t \tilde{c}\_t$ controlled by learned sigmoid gates. The LSTM separates an internal memory cell $\mathbf{c}\_t$ (guarded by input, forget, and output gates) from the exposed state $\mathbf{h}\_t$, while the GRU couples the forget and input gates ($1 - \mathbf{z}\_t$) and filters the recurrent state via a reset gate $\mathbf{r}\_t$ on a single state vector. On synthetic delayed recall, initializing forget/update gates near $1$ (`init_keep_gate`) is decisive, turning chance accuracy at $T \ge 50$ into $100\\%$ recall at $T = 200$. On byte-level WikiText-103 inside a residual backbone (`SeqLM`), LSTM and GRU mixers outperform both equal-width and parameter-matched plain RNNs by $0.03$– $0.05$ nats/byte, but their dependence on $\mathbf{h}\_{t-1}$ inside the gates still forces $T$ sequential steps during training.
 
 ### Exercises <a id="exercises" name="exercises"></a>
 
@@ -596,7 +596,7 @@ In a plain recurrent network, signals and gradients pass through a product of st
 1. **Reset before or after.** The fused GRU layers of deep learning
    frameworks apply the reset gate after the recurrent matrix product. Apart
    from the placement of the bias terms, they compute the candidate
-   $$\tilde{\mathbf{h}}\_t = \tanh(\mathbf{W}\_\textrm{xh} \mathbf{x}\_t + \mathbf{r}\_t \odot (\mathbf{W}\_\textrm{hh} \mathbf{h}\_{t-1}) + \mathbf{b}\_\textrm{h})$$
+   $\displaystyle \tilde{\mathbf{h}}\_t = \tanh(\mathbf{W}\_\textrm{xh} \mathbf{x}\_t + \mathbf{r}\_t \odot (\mathbf{W}\_\textrm{hh} \mathbf{h}\_{t-1}) + \mathbf{b}\_\textrm{h})$
    in place of [Eq. 12.1.7](#gru_tilde_H).
     1. Show that the two candidates agree for every $\mathbf{r}\_t$ and
        $\mathbf{h}\_{t-1}$ if and only if $\mathbf{W}\_\textrm{hh}$ is
@@ -822,7 +822,7 @@ class Reversal:
             yield self.batch(self.batch_size)
 ```
 
-In raw bit count, each of the 16 equiprobable letters carries $\log\_2 16 = 4$ bits, so a length-$T$ string carries $4T$ bits (32 bits at $T = 8$; 256 bits at $T = 64$). In principle, 64 single-precision floats occupy 2,048 bits—room for 512 letters. How many letters can a trained GRU actually pack and unpack through 64 or 256 floats?
+In raw bit count, each of the 16 equiprobable letters carries $\log\_2 16 = 4$ bits, so a length- $T$ string carries $4T$ bits (32 bits at $T = 8$; 256 bits at $T = 64$). In principle, 64 single-precision floats occupy 2,048 bits—room for 512 letters. How many letters can a trained GRU actually pack and unpack through 64 or 256 floats?
 
 Following Figure: A GRU encoder--decoder on reversal, unrolled and Cho et al. (2014), the GRU encoder's final state $\mathbf{c}$ both initializes the GRU decoder ($\mathbf{s}\_0 = \mathbf{c}$) and is concatenated to the input embedding at every decoding step:
 
@@ -1427,7 +1427,7 @@ where $\mathbf{B} \in \mathbb{R}^N$ projects the input into the state, the *stat
 
 We restrict $\mathbf{A} = \textrm{diag}(\lambda\_1, \ldots, \lambda\_N)$ to be diagonal, reducing [Eq. 12.4.2](#eq_ssm_cont) to $N$ independent copies of [Eq. 12.4.1](#eq_ssm_scalar) evolving at rates $\lambda\_1, \ldots, \lambda\_N$ and linearly combined by $\mathbf{C}$. While a dense $\mathbf{A}$ costs $O(N^2)$ per step and $O(N^3)$ per associative scan combine, a diagonal $\mathbf{A}$ costs $O(N)$ scalar operations. Over the complex numbers, almost every matrix is diagonalizable and $\mathbf{B}, \mathbf{C}$ absorb the eigenvector change of basis, so diagonal structure sacrifices almost no expressive power (Gu et al., 2022). Using *real* rates $\lambda\_n \lt  0$ drops oscillatory modes ($\lambda = -\alpha + i\omega$, explored in the exercises) in exchange for purely real arithmetic.
 
-An SSM layer processes a $d$-dimensional input sequence by running one such $N$-state system independently per coordinate (*channel*), giving a total layer state of $d \times N$ numbers—$N$ times larger than a minGRU of width $d$.
+An SSM layer processes a $d$-dimensional input sequence by running one such $N$-state system independently per coordinate (*channel*), giving a total layer state of $d \times N$ numbers— $N$ times larger than a minGRU of width $d$.
 
 #### Discretization <a id="subsec_zoh" name="subsec_zoh"></a>
 
@@ -1543,7 +1543,7 @@ class S4D(nn.Module):  #@save
         return torch.exp(dt_rate), torch.expm1(dt_rate) / rate
 ```
 
-During training, the forward pass forms the length-$T$ kernel [Eq. 12.4.4](#eq_ssm_kernel) for every channel and performs causal convolution via a zero-padded length-$2T$ FFT (preventing circular wrap-around).
+During training, the forward pass forms the length- $T$ kernel [Eq. 12.4.4](#eq_ssm_kernel) for every channel and performs causal convolution via a zero-padded length- $2T$ FFT (preventing circular wrap-around).
 
 <a id="ssm-the-s4d-layer-2" name="ssm-the-s4d-layer-2"></a>
 
@@ -1605,7 +1605,7 @@ We compare four configurations, which cross the layer with its initial timescale
 1. **Default `minGRU`**, whose gates start near $1/2$;
 2. **Default `S4D`** ($d = 64, N = 16$, $\Delta \in [0.001, 0.1]$, half-lives up to 693 steps);
 3. **`S4D, short timescales`**, initialized with $\Delta \in [0.1, 1.0]$ so no initial half-life exceeds 7 steps;
-4. **`minGRU, S4D timescales`**, whose update-gate biases are initialized via `init_timescales` so $\sigma(b) = e^{-\Delta}$ with $\Delta \in [0.001, 0.1]$ ($b = -\log(e^\Delta - 1)$), matching the slowest state of each S4D channel.
+4. **`minGRU, S4D timescales`**, whose update-gate biases are initialized via `init_timescales` so $\sigma(b) = e^{-\Delta}$ with $\Delta \in [0.001, 0.1]$ ($b = -\log(e^\Delta - 1)$​), matching the slowest state of each S4D channel.
 
 ![The four configurations of the long-range recall experiment: two layers (minGRU and S4D), each with short and with long initial timescales. Every cell gives the slowest half-life at initialization and the fraction of a stored value that this slowest state still holds after the delay of 1,000 steps. If the timescales decide the outcome, the columns will differ; if the layer does, the rows will.](img/mdl-modernrnn-recall-grid.svg)
 

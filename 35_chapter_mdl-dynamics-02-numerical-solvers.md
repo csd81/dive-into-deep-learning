@@ -726,9 +726,7 @@ ill-conditioning is stiffness.
    accepts the step, keeping the Heun value, when $\Delta \le \texttt{tol}$,
    and in either case continues with the step size
 
-   $$
-   h \leftarrow h \min\\!\Big(2,\ \max\\!\big(0.2,\ 0.9\sqrt{\texttt{tol}/\Delta}\\,\big)\Big).
-   $$
+   $\displaystyle h \leftarrow h \min\\!\Big(2,\ \max\\!\big(0.2,\ 0.9\sqrt{\texttt{tol}/\Delta}\\,\big)\Big).$
 
     1. Which order of the local error does the exponent $1/2$ assume?
     1. Implement the controller, starting from $h = 0.1$ and shortening the
@@ -756,7 +754,7 @@ ill-conditioning is stiffness.
        Which of the three methods covers the most time per field evaluation
        without growing?
     1. For the rotational field
-       $\dot{\mathbf{x}} = \left(\begin{smallmatrix}0&-b\\\\b&0\end{smallmatrix}\right)\mathbf{x}$,
+       $\dot{\mathbf{x}} = \left(\smallmatrix{0&-b\\\\b&0}\right)\mathbf{x}$,
        show that forward Euler multiplies $\\|\mathbf{x}\\|$ by
        $\sqrt{1 + h^2 b^2}$ per step and that backward Euler divides it by the
        same factor. By which factor does each method change $\\|\mathbf{x}\\|$
@@ -781,7 +779,7 @@ ill-conditioning is stiffness.
    [Linearization at Fixed Points](35_chapter_mdl-dynamics-01-notation.md#subsec_mdl-ode-linearization) with the heavy damping $c=50$, from
    $(\phi,\omega)=(1,0)$ to $T=2$.
     1. Compute the eigenvalues of its Jacobian
-       $\mathbf J(\phi,\omega)=\left(\begin{smallmatrix}0&1\\\\-\cos\phi&-c\end{smallmatrix}\right)$
+       $\mathbf J(\phi,\omega)=\left(\smallmatrix{0&1\\\\-\cos\phi&-c}\right)$
        at the bottom, $(0,0)$, and the step-size limits of forward Euler and
        RK4 that they imply.
     1. Show that after the fast transient the motion nearly satisfies
@@ -840,13 +838,11 @@ ill-conditioning is stiffness.
    each step leaves the flow of $\mathcal L$ by $O(\eta^2)$. Backward error
    analysis looks for a modified field
    $\tilde{\mathbf{f}} = \mathbf{f} + \eta\mathbf{f}\_1$ whose exact
-   time-$\eta$ flow agrees with one Euler step up to $O(\eta^3)$.
+   time- $\eta$ flow agrees with one Euler step up to $O(\eta^3)$.
    Barrett & Dherin (2021) find that for gradient descent this field is
    again a gradient field, of the modified loss
 
-   $$
-   \tilde{\mathcal L}(\mathbf{x}) = \mathcal L(\mathbf{x}) + \frac{\eta}{4}\\|\nabla \mathcal L(\mathbf{x})\\|^2 .
-   $$
+   $\displaystyle \tilde{\mathcal L}(\mathbf{x}) = \mathcal L(\mathbf{x}) + \frac{\eta}{4}\\|\nabla \mathcal L(\mathbf{x})\\|^2 .$
 
     1. Expand the exact flow of $\tilde{\mathbf{f}}$ over time $\eta$ to
        second order, and show that
@@ -862,7 +858,7 @@ ill-conditioning is stiffness.
     1. Gradient descent on this quadratic still converges for
        $1 \lt  \eta\lambda \lt  2$, with iterates that alternate in sign.
        Trajectories of a scalar autonomous field with a Lipschitz constant
-       cannot cross, so the time-$\eta$ map of such a field preserves order.
+       cannot cross, so the time- $\eta$ map of such a field preserves order.
        Conclude that no such field takes the values of the iterates at the
        times $k\eta$. For a quadratic with Hessian $\mathbf H$ in $d$
        dimensions, show that for every starting point with a component along

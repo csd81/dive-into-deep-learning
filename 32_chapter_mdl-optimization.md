@@ -18,7 +18,7 @@
     - [From Quadratics to Convex Functions](32_chapter_mdl-optimization-01-notation.md#from-quadratics-to-convex-functions)
   - [Momentum and Acceleration](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-momentum-acceleration)
     - [Heavy-Ball Momentum](32_chapter_mdl-optimization-01-notation.md#heavy-ball-momentum)
-    - [The $\sqrt{\kappa}$ Law](32_chapter_mdl-optimization-01-notation.md#the-law)
+    - The $\sqrt{\kappa}$ Law
     - [Nesterov's Look-Ahead](32_chapter_mdl-optimization-01-notation.md#nesterov-s-look-ahead)
   - [Summary](32_chapter_mdl-optimization-01-notation.md#summary)
   - [Exercises](32_chapter_mdl-optimization-01-notation.md#exercises)
@@ -64,16 +64,16 @@
 - [Stochastic Gradient Methods](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#sec_mdl-stochastic-gradient-methods)
   - [Minibatch Gradients](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-stochastic-gradients)
     - [The Cost of a Full Gradient](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#the-cost-of-a-full-gradient)
-    - [Unbiasedness and the $1/b$ Law](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#unbiasedness-and-the-1-b-law)
+    - Unbiasedness and the $1/b$ Law
     - [The Noise Floor](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#the-noise-floor)
   - [Step-Size Decay](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-step-size-decay)
     - [The Robbins--Monro Conditions](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#the-robbins-monro-conditions)
-    - [The Constant in a $1/k$ Schedule](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#the-constant-in-a-1-k-schedule)
+    - The Constant in a $1/k$ Schedule
     - [Schedule Shapes under the Exact Recursion](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#schedule-shapes-under-the-exact-recursion)
   - [Rates for a Fixed Budget](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-fixed-budget-rates)
     - [Averaged Iterates on Convex Losses](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#averaged-iterates-on-convex-losses)
     - [Random Iterates on Nonconvex Losses](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-nonconvex-sgd)
-    - [The Rate on a Single $\tanh$ Neuron](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#the-rate-on-a-single-neuron)
+    - The Rate on a Single $\tanh$ Neuron
   - [Variance Reduction](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#sec_mdl-variance-reduction)
     - [Control Variates](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#control-variates)
     - [SVRG and SAGA](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#svrg-and-saga)

@@ -664,7 +664,7 @@ Finally, since $w\le M$, we have $\mathbb{E}\_q[w^2]\le M\\,\mathbb{E}\_q[w]$, s
 the limit is at least $\mathbb{E}\_q[w]/M=p(\mathcal D)/M$. $\blacksquare$
 
 The ESS is therefore an empirical measure of how closely $q$ matches $p$. In
-the large-$N$ limit, importance sampling retains at least as many effective
+the large- $N$ limit, importance sampling retains at least as many effective
 draws as rejection sampling accepts, without ever needing an envelope bound $M$.
 Returning to the coin with a uniform prior proposal,
 $\mathbb{E}\_q[w^2]=\int\_0^1\theta^{18}(1-\theta)^8\\,d\theta$, which gives a
@@ -764,7 +764,7 @@ weights blow up sits many Laplace standard deviations away, so most runs of
 single distant draw captures a huge share of the total weight and the ESS
 plummets. A single run cannot expose this instability; only repeated runs or a
 tail analysis can. Two simple fixes restore finite weight variance: replacing
-the Gaussian with a heavier-tailed Student-$t$ proposal (Exercise
+the Gaussian with a heavier-tailed Student- $t$ proposal (Exercise
 [Tails of the logistic posterior](#ex_mdl-bayesian-computation-posterior-tails)), or using a *defensive
 mixture* such as
 $q=0.9\\,\mathcal N(\boldsymbol\theta\_{\mathrm{MAP}},\mathbf H^{-1})+0.1\\,\text{prior}$.
@@ -1022,7 +1022,7 @@ importance sampling.
 The simplest model of serial correlation is the first-order autoregressive
 process, AR(1), given by $x\_t=\phi x\_{t-1}+\varepsilon\_t$ with independent
 noise $\varepsilon\_t$ and $|\phi|\lt 1$: at each step the chain retains a fraction
-$\phi$ of its previous value. Its lag-$k$ autocorrelation is $\rho\_k=\phi^k$,
+$\phi$ of its previous value. Its lag- $k$ autocorrelation is $\rho\_k=\phi^k$,
 which gives
 
 $$
@@ -1559,7 +1559,7 @@ unnormalized distributions.
        $\mathcal N(\nu,s\_q^2)$ in one dimension, and let $r=s\_q/s\_p$. Show
        that for $s\_q^2\gt s\_p^2/2$
 
-       $$\frac{\mathbb{E}\_q[w^2]}{(\mathbb{E}\_q[w])^2}=\frac{r^2}{\sqrt{2r^2-1}}\exp\\!\left(\frac{(\mu-\nu)^2}{2s\_q^2-s\_p^2}\right),$$
+       $\displaystyle \frac{\mathbb{E}\_q[w^2]}{(\mathbb{E}\_q[w])^2}=\frac{r^2}{\sqrt{2r^2-1}}\exp\\!\left(\frac{(\mu-\nu)^2}{2s\_q^2-s\_p^2}\right),$
 
        and that the ratio is infinite for $s\_q^2\le s\_p^2/2$. Which $r$
        minimizes the ratio when $\mu=\nu$?
@@ -1670,7 +1670,7 @@ unnormalized distributions.
        Laplace-proposal draw to land that far out? Reconcile your answer
        with the ESS that your run prints.
     1. Geweke (1989) builds importance densities from multivariate
-       Student-$t$ approximations at the posterior mode. Use a Student-$t$
+       Student- $t$ approximations at the posterior mode. Use a Student- $t$
        proposal with $3$ degrees of freedom, location
        $\boldsymbol\theta\_{\mathrm{MAP}}$, and scale matrix `laplace_cov`, and
        show that its weights have finite variance. Compare it with the

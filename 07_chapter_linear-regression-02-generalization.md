@@ -58,11 +58,11 @@ $$y = f^\ast(x) + \epsilon, \qquad f^\ast(x) = 5 + 1.2x - 3.4x^2 + 5.6x^3, \qqua
 
 with $\sigma = 0.1$. Note that the irreducible population noise floor for the squared error $(\hat{y} - y)^2$ is $\sigma^2 = 0.01$: even the true function $f^\ast(x)$ incurs an expected squared error of $0.01$ because of the unpredictable noise $\epsilon$.
 
-To fit a curved function using linear regression, we map the scalar input $x$ to a vector of monomial *polynomial features* $(1, x, x^2, \ldots, x^k)^\top \in \mathbb{R}^{k+1}$. A degree-$k$ polynomial
+To fit a curved function using linear regression, we map the scalar input $x$ to a vector of monomial *polynomial features* $(1, x, x^2, \ldots, x^k)^\top \in \mathbb{R}^{k+1}$. A degree- $k$ polynomial
 
 $$\hat{y} = \sum\_{j=0}^k w\_j x^j$$
 
-is nonlinear in $x$, yet **linear in the weights $\mathbf{w} = (w\_0, \ldots, w\_k)^\top$**. Thus we can fit any degree-$k$ polynomial on $n$ training points by constructing the Vandermonde design matrix $\mathbf{X} \in \mathbb{R}^{n \times (k+1)}$ with entries $X\_{ij} = (x^{(i)})^j$ and calling `lstsq` (just as we did in [The Normal Equations](07_chapter_linear-regression-01-linear-regression.md#subsec_linear-regression-analytic-solution)). Let us generate $n = 20$ training points and $1{,}000$ test points (enough to estimate test error accurately), and then compare three degrees: $k = 1$ (a straight line), $k = 3$ (a cubic), and $k = 19$ (a degree-19 polynomial with $20$ parameters for $20$ points):
+is nonlinear in $x$, yet **linear in the weights $\mathbf{w} = (w\_0, \ldots, w\_k)^\top$**. Thus we can fit any degree- $k$ polynomial on $n$ training points by constructing the Vandermonde design matrix $\mathbf{X} \in \mathbb{R}^{n \times (k+1)}$ with entries $X\_{ij} = (x^{(i)})^j$ and calling `lstsq` (just as we did in [The Normal Equations](07_chapter_linear-regression-01-linear-regression.md#subsec_linear-regression-analytic-solution)). Let us generate $n = 20$ training points and $1{,}000$ test points (enough to estimate test error accurately), and then compare three degrees: $k = 1$ (a straight line), $k = 3$ (a cubic), and $k = 19$ (a degree-19 polynomial with $20$ parameters for $20$ points):
 
 <a id="generalization-polynomial-curve-fitting-2" name="generalization-polynomial-curve-fitting-2"></a>
 
@@ -325,7 +325,7 @@ however, either curve may be the first to rise.
 How should we pick $K$? Because every fold trains on only a fraction
 $(K - 1) / K$ of the dataset, its fitted model is slightly worse than a model
 trained on all $n$ examples, giving $K$-fold cross-validation a slight pessimistic
-bias (exercise [$K$-fold cross-validation](#ex_generalization-fold-cross-validation) works it out
+bias (exercise $K$-fold cross-validation works it out
 exactly). Pushing $K = n$ (*leave-one-out* cross-validation) nearly eliminates
 that bias. For a general learner, however, it demands $n$ separate fits per
 candidate. And for an unstable learner such as a decision tree, where removing
@@ -457,11 +457,11 @@ Supervised learning minimizes empirical risk $R\_{\textrm{emp}}[f]$ on a finite 
    $h\_i = \mathbf{x}^{(i)\top}\mathbf{A}^{-1}\mathbf{x}^{(i)}$. Use the
    Sherman--Morrison identity ([Section 33.2](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#sec_mdl-linear-maps))
 
-   $$(\mathbf{A} - \mathbf{u}\mathbf{u}^\top)^{-1} = \mathbf{A}^{-1} + \frac{\mathbf{A}^{-1}\mathbf{u}\mathbf{u}^\top\mathbf{A}^{-1}}{1 - \mathbf{u}^\top\mathbf{A}^{-1}\mathbf{u}}$$
+   $\displaystyle (\mathbf{A} - \mathbf{u}\mathbf{u}^\top)^{-1} = \mathbf{A}^{-1} + \frac{\mathbf{A}^{-1}\mathbf{u}\mathbf{u}^\top\mathbf{A}^{-1}}{1 - \mathbf{u}^\top\mathbf{A}^{-1}\mathbf{u}}$
 
    with $\mathbf{u} = \mathbf{x}^{(i)}$ to show that
 
-   $$y^{(i)} - \hat{y}^{(-i)} = \frac{y^{(i)} - \hat{y}^{(i)}}{1 - h\_i}.$$
+   $\displaystyle y^{(i)} - \hat{y}^{(-i)} = \frac{y^{(i)} - \hat{y}^{(i)}}{1 - h\_i}.$
 
    State what leave-one-out cross-validation then costs for least
    squares compared with a single fit.
@@ -728,7 +728,7 @@ $$\frac{\mu\_j}{\mu\_j + \lambda} \in [0, 1).$$
 Here lies the secret of ridge regression: **weight decay is not uniform shrinkage; it is variance-adaptive directional filtering.**
 
 - Along **well-determined directions** where the data vary richly ($\mu\_j \gg \lambda$), the slope is tightly pinned down by observations, and the shrinkage factor $\mu\_j / (\mu\_j + \lambda) \approx 1$ leaves the least-squares estimate nearly untouched.
-- Along **poorly determined directions** where the data barely vary ($\mu\_j \ll \lambda$), such as the difference $x\_1 - x\_2$ between our two almost-identical thermometers, unregularized least squares divides noise by a tiny $\mu\_j$ and blows up (with coefficient variance $\sigma^2 / (n \mu\_j)$), whereas ridge regression multiplies by $\mu\_j / (\mu\_j + \lambda) \approx \mu\_j / \lambda \ll 1$ and damps the noisy component.
+- Along **poorly determined directions** where the data barely vary ($\mu\_j \ll \lambda$), such as the difference $x\_1 - x\_2$ between our two almost-identical thermometers, unregularized least squares divides noise by a tiny $\mu\_j$ and blows up (with coefficient variance $\sigma^2 / (n \mu\_j)$​), whereas ridge regression multiplies by $\mu\_j / (\mu\_j + \lambda) \approx \mu\_j / \lambda \ll 1$ and damps the noisy component.
 - Along **unobserved null-space directions** ($\mu\_j = 0$), ridge regression sets the weight component identically to $0$.
 
 #### The Directions Our Data Determine <a id="the-directions-our-data-determine" name="the-directions-our-data-determine"></a>
@@ -947,9 +947,7 @@ Adding a squared $\ell\_2$ penalty $\frac{\lambda}{2}\\|\mathbf{w}\\|\_2^2$ to t
        gives the first update below, and stepping on the penalized gradient
        gives the second:
 
-       $$w\_j \leftarrow (1-\eta\lambda)\\, w\_j - \eta a\_j \\,\partial\_{w\_j} L
-       \qquad \textrm{and} \qquad
-       w\_j \leftarrow w\_j - \eta a\_j \left(\partial\_{w\_j} L + \lambda w\_j\right).$$
+       $\displaystyle w\_j \leftarrow (1-\eta\lambda)\\, w\_j - \eta a\_j \\,\partial\_{w\_j} L \qquad \textrm{and} \qquad w\_j \leftarrow w\_j - \eta a\_j \left(\partial\_{w\_j} L + \lambda w\_j\right).$
 
        Determine for which $a\_j$ the two coincide, and the factor by which
        the second update shrinks $w\_j$ in a step with

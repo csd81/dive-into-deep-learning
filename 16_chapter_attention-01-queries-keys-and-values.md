@@ -278,7 +278,7 @@ Attention pooling computes a convex combination of value vectors $\sum\_i \alpha
    \mathbf{q})$ the distribution over keys defined by the softmax
    normalization [Eq. 10.1.2](#eq_softmax_attention).
     1. Prove that
-       $$\nabla\_{\mathbf{q}} \mathop{\textrm{Attention}}(\mathbf{q}, \mathcal{D}) = \textrm{Cov}\_{p(\mathbf{k}\_i; \mathbf{q})}[\mathbf{k}\_i].$$
+       $\displaystyle \nabla\_{\mathbf{q}} \mathop{\textrm{Attention}}(\mathbf{q}, \mathcal{D}) = \textrm{Cov}\_{p(\mathbf{k}\_i; \mathbf{q})}[\mathbf{k}\_i].$
     1. Conclude that this Jacobian is positive semidefinite, and determine
        for which databases it is the zero matrix.
     1. Let $\mathbf{q} = c\\,\mathbf{u}$ for a fixed direction $\mathbf{u}$
@@ -301,7 +301,7 @@ Attention pooling computes a convex combination of value vectors $\sum\_i \alpha
        every $\sigma \gt  0$, so the bandwidth does not affect which index
        wins. It does affect how much of the weight the winner takes.
     1. Without noise, the weight on the correct key is
-       $$\alpha\_i = \frac{1}{1 + \sum\_{j \neq i} \exp\big(-\\|\mathbf{k}\_i - \mathbf{k}\_j\\|^2 / 2\sigma^2\big)}.$$
+       $\displaystyle \alpha\_i = \frac{1}{1 + \sum\_{j \neq i} \exp\big(-\\|\mathbf{k}\_i - \mathbf{k}\_j\\|^2 / 2\sigma^2\big)}.$
        Approximate $\mathbf{k}\_i^\top \mathbf{k}\_j \approx 0$ for random
        unit vectors, so that $\\|\mathbf{k}\_i - \mathbf{k}\_j\\|^2 \approx 2$,
        and derive the bandwidth at which $\alpha\_i$ falls to $0.9$ for
@@ -322,7 +322,7 @@ Attention pooling computes a convex combination of value vectors $\sum\_i \alpha
    $\mathbf{x}\_i$ uniformly from $[0, 5]^5$ and labels $y\_i =
    2\sin(x\_{i1}) + x\_{i1} + \epsilon\_i$ with standard Gaussian noise, so
    that only the first coordinate matters. Score a query against a key by
-   $$a(\mathbf{q}, \mathbf{k}) = -\tfrac{1}{2} \\|\mathbf{W}(\mathbf{q} - \mathbf{k})\\|^2, \qquad \mathbf{W} = \textrm{diag}(w\_1, \ldots, w\_5),$$
+   $\displaystyle a(\mathbf{q}, \mathbf{k}) = -\tfrac{1}{2} \\|\mathbf{W}(\mathbf{q} - \mathbf{k})\\|^2, \qquad \mathbf{W} = \textrm{diag}(w\_1, \ldots, w\_5),$
    normalize as in [Eq. 10.1.2](#eq_softmax_attention), and fit $\mathbf{W}$ to
    the leave-one-out error, in which the estimate at $\mathbf{x}\_i$
    excludes the pair $(\mathbf{x}\_i, y\_i)$. Measure the test error on
@@ -1027,7 +1027,7 @@ Scaled dot-product scoring $a(\mathbf{q}, \mathbf{k}) = \mathbf{q}^\top \mathbf{
     1. The entropy of the weights is $H = \log Z - \sum\_i \alpha\_i a\_i$ with
        $Z = \sum\_j \exp(a\_j)$. For large $m$, replace $Z/m$ and
        $\sum\_i \exp(a\_i)\\, a\_i / m$ by their expected values and derive
-       $$H \approx \log m - \frac{s^2}{2}.$$
+       $\displaystyle H \approx \log m - \frac{s^2}{2}.$
        Evaluate the approximation for $m = 64$ and $s = 1$.
     1. The approximation needs $Z$ to concentrate around its mean. Compute
        the relative standard deviation of $Z$ as a function of $s$ and $m$,
@@ -1644,7 +1644,7 @@ Self-attention projects each token of a sequence into a query, a key, and a valu
        $\mathbf{v}\_1$ and $\mathbf{v}\_2$, including a mixture whose weights
        depend on the values, and let $\mathbf{W}\_o \in \mathbb{R}^{d\_v
        \times 2d\_v}$ be any matrix. Show that
-       $$\mathbb{E}\\,\\|\mathbf{m}\mathbf{W}\_o - \mathbf{t}\\|^2 \geq \tfrac{1}{2}\\, \mathbb{E}\\,\\|\mathbf{t}\\|^2.$$
+       $\displaystyle \mathbb{E}\\,\\|\mathbf{m}\mathbf{W}\_o - \mathbf{t}\\|^2 \geq \tfrac{1}{2}\\, \mathbb{E}\\,\\|\mathbf{t}\\|^2.$
        Conclude that content-dependent keys, more layers, or a residual
        connection leave the bound in place as long as the readout is linear
        and receives $d\_v$ numbers.
@@ -1661,7 +1661,7 @@ Self-attention projects each token of a sequence into a query, a key, and a valu
        values, the weights of head $i$ form row $i$ of a matrix
        $\mathbf{A} \in \mathbb{R}^{H \times k}$, and a linear readout sees
        all $H$ mixtures. Show that the best relative squared error is
-       $$1 - \frac{\mathrm{rank}(\mathbf{A})}{k},$$
+       $\displaystyle 1 - \frac{\mathrm{rank}(\mathbf{A})}{k},$
        and that softmax weights, whose entries are all positive, can attain
        $\mathrm{rank}(\mathbf{A}) = \min(H, k)$.
 

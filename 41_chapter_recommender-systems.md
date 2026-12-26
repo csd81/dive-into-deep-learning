@@ -149,7 +149,7 @@ must state how they sample or weight unobserved pairs.
 ### Recommendation Tasks <a id="recommendation-tasks" name="recommendation-tasks"></a>
 
 The target determines the task. *Rating prediction* estimates a recorded
-explicit score. Top-$n$ recommendation ranks a candidate set from implicit
+explicit score. Top- $n$ recommendation ranks a candidate set from implicit
 events. *Next-item recommendation* conditions that ranking on an ordered
 history (Quadrana et al., 2018). *Click-through-rate
 prediction* estimates the click probability of a displayed impression from
@@ -1058,9 +1058,11 @@ where $[\cdot;\cdot]$ denotes concatenation and $\alpha\_\ell$ is the activation
 NeuMF concatenates the two feature vectors and applies a learned linear
 readout. Because BPR depends only on score differences, the implementation
 returns the raw score
+
 $$
 s\_{ui} = \mathbf{h}^\top[\mathbf{x}\_{\mathrm{GMF}};\mathbf{z}^{(L)}].
 $$
+
 A sigmoid may convert this logit to a pointwise probability in a separately
 calibrated model, but it should not be inserted before the BPR score
 difference.
@@ -1365,7 +1367,7 @@ $$
 \mathbf{E}^{(u, t)} = \begin{bmatrix} \mathbf{q}\_{S\_{t-L}^u} \\\\ \vdots \\\\ \mathbf{q}\_{S\_{t-2}^u} \\\\ \mathbf{q}\_{S\_{t-1}^u} \end{bmatrix},
 $$
 
-where $\mathbf{Q}\in\mathbb{R}^{n\times k}$ is the item-embedding matrix and $\mathbf{q}\_i$ is its $i$th row. Thus $\mathbf{E}^{(u,t)}\in\mathbb{R}^{L\times k}$ has time along its rows and embedding coordinates along its columns. The image analogy is useful only for specifying the filter shapes; neither axis is spatial.
+where $\mathbf{Q}\in\mathbb{R}^{n\times k}$ is the item-embedding matrix and $\mathbf{q}\_i$ is its $i$​th row. Thus $\mathbf{E}^{(u,t)}\in\mathbb{R}^{L\times k}$ has time along its rows and embedding coordinates along its columns. The image analogy is useful only for specifying the filter shapes; neither axis is spatial.
 
 For horizontal filter $j$, choose a height $h\_j\in\\{1,\ldots,L\\}$ and weights $\mathbf{F}^j\in\mathbb{R}^{h\_j\times k}$. The filter scores each consecutive block of $h\_j$ items, and max pooling retains its strongest response:
 

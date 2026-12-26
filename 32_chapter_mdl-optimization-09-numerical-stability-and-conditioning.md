@@ -293,7 +293,7 @@ exceptional case of the proposition: because the spacing halves below $1$, an
 increase vanishes below $u$ (as [Section 5.5](10_chapter_builders-guide.md#sec_numerics) tests), whereas a
 decrease already vanishes below $u/2$. In bf16, a weight equal to $1$ therefore
 ignores any decrease smaller than $2^{-9}\approx0.002$, so a learning rate of
-$10^{-3}$ with an order-$1$ gradient leaves the weight completely frozen. The
+$10^{-3}$ with an order- $1$ gradient leaves the weight completely frozen. The
 corresponding threshold is $2^{-12}\approx2.4\times10^{-4}$ in fp16 and
 $2^{-25}\approx3\times10^{-8}$ in fp32—which is why mixed-precision training
 keeps a master copy of the weights in fp32. Let us test steps straddling these
@@ -699,7 +699,7 @@ observed $0.2$ falls squarely inside the bound.
 
 The same cancellation appears in $\log(1+x)$ and $e^x-1$ near $0$ (where
 `log1p` and `expm1` avoid it), in $1-\cos x$ near $0$ (rewritten as
-$2\sin^2(x/2)$), and in the quadratic formula when $b^2\gg 4|ac|$ (Exercise
+$2\sin^2(x/2)$​), and in the quadratic formula when $b^2\gg 4|ac|$ (Exercise
 [Blame the problem or the algorithm](#ex_mdl-numerical-stability-conditioning-blame)). In every one of
 these cases, an algebraic rewrite removes the offending subtraction.
 
@@ -1610,11 +1610,7 @@ filter factors $\sigma\_i^2/(\sigma\_i^2+\lambda)$.
    to $\mathbf{A}\mathbf{x} = \mathbf{b}$: the $O(n^3)$ factorization runs
    in low precision and only $O(n^2)$ residual work runs in high precision.
    Starting from an fp32 solution $\mathbf{x}\_0$, it repeats
-   $$
-   \mathbf{r}\_k = \mathbf{b} - \mathbf{A}\mathbf{x}\_k, \qquad
-   (\mathbf{A} + \Delta\mathbf{A}\_k)\\,\mathbf{d}\_k = \mathbf{r}\_k, \qquad
-   \mathbf{x}\_{k+1} = \mathbf{x}\_k + \mathbf{d}\_k,
-   $$
+   $\displaystyle \mathbf{r}\_k = \mathbf{b} - \mathbf{A}\mathbf{x}\_k, \qquad (\mathbf{A} + \Delta\mathbf{A}\_k)\\,\mathbf{d}\_k = \mathbf{r}\_k, \qquad \mathbf{x}\_{k+1} = \mathbf{x}\_k + \mathbf{d}\_k,$
    where the residual and the update are computed in fp64 and the
    correction $\mathbf{d}\_k$ comes from an fp32 solve.
     1. Model the fp32 solve as backward stable,

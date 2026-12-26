@@ -152,7 +152,7 @@ Figure: One step of the selective SSM shows where the three projections act: $\b
 | Quantity | Shape | Computed from |
 |---|---|---|
 | input $\mathbf{x}\_t$ | $H$ | the layer's input at step $t$ |
-| step sizes $\boldsymbol{\Delta}\_t$ | $H$, one per channel | $\mathbf{x}\_t$, through rank-$R$ factored $\mathbf{W}\_\Delta \in \mathbb{R}^{H \times H}$ |
+| step sizes $\boldsymbol{\Delta}\_t$ | $H$, one per channel | $\mathbf{x}\_t$, through rank- $R$ factored $\mathbf{W}\_\Delta \in \mathbb{R}^{H \times H}$ |
 | write and read vectors $\mathbf{B}\_t$, $\mathbf{C}\_t$ | $N$ each, shared by all channels | $\mathbf{x}\_t$, through $\mathbf{W}\_B, \mathbf{W}\_C \in \mathbb{R}^{N \times H}$ |
 | rates $\boldsymbol{\lambda}$ | $N$ per channel | learned parameters initialized to $-1, \ldots, -N$ |
 | state $\mathbf{h}\_t^{(1)}, \ldots, \mathbf{h}\_t^{(H)}$ | $H \times N$ | the recurrence [Eq. 12.5.2](#eq_selective_ssm) |
@@ -180,7 +180,7 @@ Because [Eq. 12.5.2](#eq_selective_ssm) is still an affine recurrence $\mathbf{h
 We can avoid storing the intermediate scan rounds by noting that the backpropagated state gradient $\mathbf{g}\_t = \partial \ell / \partial \mathbf{h}\_t$ satisfies the reverse-time affine recurrence:
 
 $$\mathbf{g}\_t = \frac{\partial \ell}{\partial \mathbf{h}\_t}\Big|\_\textrm{direct}
-+ \mathbf{a}\_{t+1} \odot \mathbf{g}\_{t+1},$$
+{} + \mathbf{a}\_{t+1} \odot \mathbf{g}\_{t+1},$$
 
 with parameter gradients $\partial \ell / \partial \mathbf{b}\_t = \mathbf{g}\_t$ and $\partial \ell / \partial \mathbf{a}\_t = \mathbf{g}\_t \odot \mathbf{h}\_{t-1}$. Thus the backward pass is simply a second call to `linear_scan` run in reverse time, requiring only the forward decays $\mathbf{a}$ and states $\mathbf{h}$ (two tensors instead of $\sim 20$; Mamba's fused CUDA kernel goes one step further by keeping $\mathbf{h}$ in on-chip SRAM and recomputing it during the backward pass, as discussed in [Section 13.4](19_chapter_computational-performance.md#sec_memory_precision)). Let us implement `adjoint_scan` with a custom backward pass and verify it against standard autograd.
 
@@ -479,7 +479,7 @@ Calling `d2l.text_table` trains two seeds of each architecture for $1{,}000$ ste
 trained = d2l.text_table(text_model, arms, data)
 ```
 
-`Mamba` reaches $1.30$ nats/byte—matching the full `LSTM` and `GRU` of [Gated Networks on Text](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#subsec_deep-rnn) while training via a parallel scan, and outperforming equal-width `minGRU` by $0.05$ nats/byte and parameter-matched `minGRU, d=309` by $0.03$ nats/byte. Because `Mamba` scans an $H \times N = 512 \times 16 = 8{,}192$-number state per token ($32\times$ larger than `minGRU`'s 256-number state), its un-fused training step takes $2\times$–$4\times$ longer than `minGRU`, though at inference time that $32d$-number state (plus $6d$ numbers for the width-4 convolution buffer) equals the KV cache of just 19 tokens of multi-head attention. Moreover, viewing Mamba's $H \times N$ state as an outer-product matrix memory $\mathbf{S}\_t$ updated by $(\boldsymbol{\Delta}\_t \odot \mathbf{x}\_t)\mathbf{B}\_t^\top$ and queried by $\mathbf{C}\_t$ leads directly to the matrix-state recurrences and chunked matrix-multiply training of [Section 12.6](#sec_matrix-state).
+`Mamba` reaches $1.30$ nats/byte—matching the full `LSTM` and `GRU` of [Gated Networks on Text](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#subsec_deep-rnn) while training via a parallel scan, and outperforming equal-width `minGRU` by $0.05$ nats/byte and parameter-matched `minGRU, d=309` by $0.03$ nats/byte. Because `Mamba` scans an $H \times N = 512 \times 16 = 8{,}192$-number state per token ($32\times$ larger than `minGRU`'s 256-number state), its un-fused training step takes $2\times$– $4\times$ longer than `minGRU`, though at inference time that $32d$-number state (plus $6d$ numbers for the width-4 convolution buffer) equals the KV cache of just 19 tokens of multi-head attention. Moreover, viewing Mamba's $H \times N$ state as an outer-product matrix memory $\mathbf{S}\_t$ updated by $(\boldsymbol{\Delta}\_t \odot \mathbf{x}\_t)\mathbf{B}\_t^\top$ and queried by $\mathbf{C}\_t$ leads directly to the matrix-state recurrences and chunked matrix-multiply training of [Section 12.6](#sec_matrix-state).
 
 ### Summary <a id="summary-5" name="summary-5"></a>
 
@@ -681,10 +681,7 @@ Two properties jump out from the plot and table:
 1. **Recall scales with the total state entries $d\_k d\_v$:** The squared error curves lie directly on $(n - 1)/d\_k$. Yet at $n = d\_k = d\_v = 64$, where the total squared error is $\approx 1$ (as large as the unit signal $\\|\mathbf{v}\_j\\|^2 = 1$), nearest-neighbor recall is still $1.00$ ($96\\%$ at $n = 128$). Why? Because the interference vector is spread isotropically across all $d\_v$ value dimensions, so its projection onto any single candidate codebook vector has variance $\approx n / (d\_k d\_v)$. With $d\_v = d\_k$, doubling $d\_k$ quadruples the state entries $d\_k d\_v$ and quadruples the number of pairs recalled at a fixed accuracy ($96\\%$ at $n = 32$ for $d\_k = 32$ and at $n = 128$ for $d\_k = 64$; $94\\%$ at $n = 512$ for $d\_k = 128$; Exercise [Keys and values of different widths](#ex_ms-value-width) varies $d\_k$ and $d\_v$ independently).
 2. **Key correlation creates an irreducible error floor:** When keys share a direction with weight $\rho$, pairwise key overlap averages $\approx \rho^2$, yielding expected squared error:
 
-   $$
-   \mathbb{E}\\,\big\\|\mathbf{S}\mathbf{k}\_j - \mathbf{v}\_j\big\\|^2 \approx
-   (n - 1)\Big(\rho^4 + \frac{(1 - \rho^2)^2}{d\_k}\Big)
-   $$
+   $\displaystyle \mathbb{E}\\,\big\\|\mathbf{S}\mathbf{k}\_j - \mathbf{v}\_j\big\\|^2 \approx (n - 1)\Big(\rho^4 + \frac{(1 - \rho^2)^2}{d\_k}\Big)$
 
    for zero-mean values (plus a quadratic term in $n$ from the finite-codebook sample mean; see Exercise [Correlated keys](#ex_ms-correlated-keys)). Because $\rho^4$ does not shrink with $d\_k$, correlated keys ($\rho = 0.5$) cut recall at $n = d\_k = 64$ from $1.00$ to $0.49$.
 
@@ -780,11 +777,10 @@ Neither pure form is ideal for GPU training: the token-level recurrence runs $T$
 
 Indexing positions within each chunk from $1$ to $m$, `chunked_linear_attention` proceeds in three batched steps:
 
-1. **Within chunks (diagonal blocks):** Evaluate the dual form [Eq. 12.6.5](#eq_ms-semiseparable) inside each length-$m$ chunk in parallel using its $m \times m$ decay mask.
+1. **Within chunks (diagonal blocks):** Evaluate the dual form [Eq. 12.6.5](#eq_ms-semiseparable) inside each length- $m$ chunk in parallel using its $m \times m$ decay mask.
 2. **Across chunks (chunk-boundary states):** Let $\gamma^{(c)} = a\_1 \cdots a\_m$ be the total decay of chunk $c$. The state at the end of chunk $c$ satisfies the chunk-level linear recurrence
 
-   $$\mathbf{S}^{(c)} = \gamma^{(c)}\\, \mathbf{S}^{(c-1)} + \sum\_{t=1}^{m}
-   L\_{mt}\\, \mathbf{v}\_t \mathbf{k}\_t^\top,$$
+   $\displaystyle \mathbf{S}^{(c)} = \gamma^{(c)}\\, \mathbf{S}^{(c-1)} + \sum\_{t=1}^{m} L\_{mt}\\, \mathbf{v}\_t \mathbf{k}\_t^\top,$
 
    which `d2l.linear_scan` evaluates across all $T / m$ chunks in $\lceil \log\_2(T/m) \rceil$ rounds.
 3. **Past-state readout (off-diagonal blocks):** Add $(a\_1 \cdots a\_t)\\,\mathbf{S}^{(c-1)}\mathbf{q}\_t$ to each position $t$ in chunk $c$.

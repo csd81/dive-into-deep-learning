@@ -448,7 +448,7 @@ In the median over seeds, $\lambda = 0$ and $\lambda = 0.5$ reach a best 20-upda
 
 #### A Frozen-Policy Probe <a id="a-frozen-policy-probe" name="a-frozen-policy-probe"></a>
 
-Training curves mix the quality of the estimator with optimization and changing data. To examine the estimator alone, we freeze a partly trained agent, draw many batches at its fixed parameters, and compare the policy-gradient estimate of each $\lambda$ with a reference. The reference is the mean of the $\lambda = 1$ estimates over all draws. When the episodes terminate before the time limit, this approximates the unbiased Monte Carlo gradient without a model of the environment (exercise [The $\lambda$-return recursion](#ex_actor-critic-lambda-return-recursion) treats truncated episodes). `grad_vec` returns the gradient of one batch's weighted log-probabilities as a flat vector.
+Training curves mix the quality of the estimator with optimization and changing data. To examine the estimator alone, we freeze a partly trained agent, draw many batches at its fixed parameters, and compare the policy-gradient estimate of each $\lambda$ with a reference. The reference is the mean of the $\lambda = 1$ estimates over all draws. When the episodes terminate before the time limit, this approximates the unbiased Monte Carlo gradient without a model of the environment (exercise The $\lambda$-return recursion treats truncated episodes). `grad_vec` returns the gradient of one batch's weighted log-probabilities as a flat vector.
 
 <a id="actor-critic-measuring-the-dial-3" name="actor-critic-measuring-the-dial-3"></a>
 
@@ -560,7 +560,7 @@ An actor-critic method weights the policy gradient by the TD error of a learned 
        where $\delta^{\pi}\_t$ is the TD error of the exact critic $V^{\pi}$.
        The identity removes one of the two error terms. For the other one,
        which step of the identity's proof fails?
-    1. Show that the bias of the step-$t$ term
+    1. Show that the bias of the step- $t$ term
        $\mathbb{E}[\delta\_t\\, \boldsymbol{\psi}\_t]$ relative to
        $\mathbb{E}[A^{\pi}(s\_t, a\_t)\\, \boldsymbol{\psi}\_t]$ is
        $\gamma\\, \mathbb{E}\big[\bar{e}(s\_t, a\_t)\\, \boldsymbol{\psi}\_t\big]$
@@ -578,7 +578,7 @@ An actor-critic method weights the policy gradient by the TD error of a learned 
    section: $\sigma = 0.15$, $\gamma = 0.97$, and the critic error
    $e(s) = 0.5\\,(1 - s/9)^2$.
     1. Derive the bias $\gamma^n e(n)$ and the variance
-       $\sigma^2 (1 - \gamma^{2n}) / (1 - \gamma^2)$ of the depth-$n$
+       $\sigma^2 (1 - \gamma^{2n}) / (1 - \gamma^2)$ of the depth- $n$
        target from state $0$. Then simulate $20{,}000$ rollouts of every
        depth, compare the measured mean squared errors with the formulas,
        and confirm the optimum $n = 4$.
@@ -586,7 +586,7 @@ An actor-critic method weights the policy gradient by the TD error of a learned 
        nonterminal state. Show that for $n \leq 9$ the mean squared error
        is
 
-       $$\frac{\sigma^2}{1 - \gamma^2} + \gamma^{2n} \Big( 0.25 - \frac{\sigma^2}{1 - \gamma^2} \Big),$$
+       $\displaystyle \frac{\sigma^2}{1 - \gamma^2} + \gamma^{2n} \Big( 0.25 - \frac{\sigma^2}{1 - \gamma^2} \Big),$
 
        so that it is monotone over the bootstrapped depths for every
        $\sigma$. Does it remain monotone once the Monte Carlo target
@@ -622,7 +622,7 @@ An actor-critic method weights the policy gradient by the TD error of a learned 
        within an episode, and conclude that at a nonterminal step that is
        not the last of its episode
 
-       $$G^{\lambda}\_t = r\_t + \gamma \big( (1 - \lambda)\\, \hat{V}(s\_{t+1}) + \lambda\\, G^{\lambda}\_{t+1} \big).$$
+       $\displaystyle G^{\lambda}\_t = r\_t + \gamma \big( (1 - \lambda)\\, \hat{V}(s\_{t+1}) + \lambda\\, G^{\lambda}\_{t+1} \big).$
 
        What does the recursion become at the last step of an episode that
        terminates, and at the last step of an episode that the time limit
@@ -678,7 +678,7 @@ An actor-critic method weights the policy gradient by the TD error of a learned 
     1. Compare the median norm of the two arms in `runs`. Treat the $N$
        terms as independent and identically distributed and show that
 
-       $$\mathbb{E}\big[\\|\hat{\mathbf{g}}\\|^2\big] = \big\\|\mathbb{E}[\hat{A}\_t\\, \boldsymbol{\psi}\_t]\big\\|^2 + \frac{1}{N} \Big( \mathbb{E}\big[\\|\hat{A}\_t\\, \boldsymbol{\psi}\_t\\|^2\big] - \big\\|\mathbb{E}[\hat{A}\_t\\, \boldsymbol{\psi}\_t]\big\\|^2 \Big).$$
+       $\displaystyle \mathbb{E}\big[\\|\hat{\mathbf{g}}\\|^2\big] = \big\\|\mathbb{E}[\hat{A}\_t\\, \boldsymbol{\psi}\_t]\big\\|^2 + \frac{1}{N} \Big( \mathbb{E}\big[\\|\hat{A}\_t\\, \boldsymbol{\psi}\_t\\|^2\big] - \big\\|\mathbb{E}[\hat{A}\_t\\, \boldsymbol{\psi}\_t]\big\\|^2 \Big).$
 
        Split the weight into its signal $\mathbb{E}[\hat{A}\_t \mid s\_t, a\_t] - \mathbb{E}[\hat{A}\_t \mid s\_t]$
        and the rest, and show that only the signal contributes to
@@ -712,11 +712,11 @@ An actor-critic method weights the policy gradient by the TD error of a learned 
    and after termination.
     1. Show that
 
-       $$\hat{A}^{\textrm{GAE}}\_t = \sum\_{l \geq 0} (\gamma \lambda)^l\\, \delta^{\pi}\_{t+l} - e(s\_t) + (1 - \lambda) \sum\_{k \geq 1} \gamma^k \lambda^{k-1}\\, e(s\_{t+k}),$$
+       $\displaystyle \hat{A}^{\textrm{GAE}}\_t = \sum\_{l \geq 0} (\gamma \lambda)^l\\, \delta^{\pi}\_{t+l} - e(s\_t) + (1 - \lambda) \sum\_{k \geq 1} \gamma^k \lambda^{k-1}\\, e(s\_{t+k}),$
 
        where $\delta^{\pi}$ is the TD error of $V^{\pi}$. With the
        proposition on the interior optimum, conclude that the bias of the
-       step-$t$ term of the gradient estimate is
+       step- $t$ term of the gradient estimate is
        $\mathbf{b}(\lambda) = (1 - \lambda) \sum\_{k \geq 1} \gamma^k \lambda^{k-1}\\, \mathbf{c}\_k$
        with $\mathbf{c}\_k = \mathbb{E}[e(s\_{t+k})\\, \boldsymbol{\psi}\_t]$.
     1. Suppose $\mathbf{c}\_k = q^{k-1} \mathbf{c}\_1$ for a fixed vector
@@ -1375,7 +1375,7 @@ An on-policy batch of thousands of environment steps should inform more than one
        that the effective sample size of the weights $\rho$ divided by $n$
        approaches $1 / (1 + \chi^2)$, where
 
-       $$\chi^2 = \sum\_a \frac{\big(\pi\_\theta(a \mid s) - \pi\_{\theta\_{\textrm{old}}}(a \mid s)\big)^2}{\pi\_{\theta\_{\textrm{old}}}(a \mid s)}.$$
+       $\displaystyle \chi^2 = \sum\_a \frac{\big(\pi\_\theta(a \mid s) - \pi\_{\theta\_{\textrm{old}}}(a \mid s)\big)^2}{\pi\_{\theta\_{\textrm{old}}}(a \mid s)}.$
 
        Show that $\chi^2 \approx 2 D\_{\textrm{KL}}$ to second order in the
        policy change.
@@ -1465,10 +1465,10 @@ An on-policy batch of thousands of environment steps should inform more than one
        actions differ. On the event $m\_t = 0$, the two trajectories coincide
        up to time $t$. Show that
 
-       $$\big|\mathbb{E}\_{s\_t \sim \tilde{\pi}}[\bar{A}(s\_t)] - \mathbb{E}\_{s\_t \sim \pi}[\bar{A}(s\_t)]\big| \leq 4\Delta\_{\textrm{TV}} \big(1 - (1 - \Delta\_{\textrm{TV}})^t\big) A\_{\max}.$$
+       $\displaystyle \big|\mathbb{E}\_{s\_t \sim \tilde{\pi}}[\bar{A}(s\_t)] - \mathbb{E}\_{s\_t \sim \pi}[\bar{A}(s\_t)]\big| \leq 4\Delta\_{\textrm{TV}} \big(1 - (1 - \Delta\_{\textrm{TV}})^t\big) A\_{\max}.$
     1. Sum over $t$ to obtain
 
-       $$\big|J(\theta) - J(\theta\_{\textrm{old}}) - \bar{L}(\theta)\big| \leq \frac{4 \Delta\_{\textrm{TV}}^2 \gamma A\_{\max}}{(1-\gamma)^2},$$
+       $\displaystyle \big|J(\theta) - J(\theta\_{\textrm{old}}) - \bar{L}(\theta)\big| \leq \frac{4 \Delta\_{\textrm{TV}}^2 \gamma A\_{\max}}{(1-\gamma)^2},$
 
        and finish the proof with $D\_{\textrm{TV}}^2 \leq D\_{\textrm{KL}}$.
     1. Evaluate the coefficient $4\gamma / (1-\gamma)^2$ at $\gamma = 0.99$.
@@ -1795,7 +1795,7 @@ print(f'KL 0 pays {p_ref @ r:.2f}; the frontier ends at KL '
 d2l.plot(kl_f, front @ r, 'KL from the reference (nats)', 'expected reward')
 ```
 
-The frontier starts at the reference's average reward, $1.15$, and ends at the point mass on the best action, whose divergence is $\log(1/0.15) = 1.90$ nats. It is increasing and concave, with slope $\beta$ at the optimum for $\beta$ (exercise [Slope of the frontier](#ex_regularized-frontier-is-concave)), so each further nat yields less reward. The two rows of Figure: The optimum of the penalized objective as a product are two points on this curve. Best-of-$N$ sampling, which draws $N$ answers from the reference and keeps the one with the highest reward, moves along the same axis without any training: its divergence from the reference is at most $\log N - (N-1)/N$, about $1.8$ nats for $N = 16$ (Gao et al., 2023). On the gridworld we will trace the same kind of curve, but grade it with the true reward instead of the reward being optimized.
+The frontier starts at the reference's average reward, $1.15$, and ends at the point mass on the best action, whose divergence is $\log(1/0.15) = 1.90$ nats. It is increasing and concave, with slope $\beta$ at the optimum for $\beta$ (exercise [Slope of the frontier](#ex_regularized-frontier-is-concave)), so each further nat yields less reward. The two rows of Figure: The optimum of the penalized objective as a product are two points on this curve. Best-of- $N$ sampling, which draws $N$ answers from the reference and keeps the one with the highest reward, moves along the same axis without any training: its divergence from the reference is at most $\log N - (N-1)/N$, about $1.8$ nats for $N = 16$ (Gao et al., 2023). On the gridworld we will trace the same kind of curve, but grade it with the true reward instead of the reward being optimized.
 
 #### Trust Region versus Penalty <a id="trust-region-versus-penalty" name="trust-region-versus-penalty"></a>
 
@@ -1946,7 +1946,7 @@ A reward fitted to comparisons is accurate only where the comparisons are. Compa
    that a policy $\pi$, started at state $0$, produces the trajectory
    $\tau = (s\_0, a\_0, s\_1, a\_1, \ldots, s\_T)$ of a fixed horizon $T$.
     1. Show that
-       $$D\_{\textrm{KL}}\big(p\_\pi \Vert p\_{\pi\_{\textrm{ref}}}\big) = \mathbb{E}\_\pi\Big[\sum\_{t=0}^{T-1} D\_{\textrm{KL}}\big(\pi(\cdot \mid s\_t) \Vert \pi\_{\textrm{ref}}(\cdot \mid s\_t)\big)\Big].$$
+       $\displaystyle D\_{\textrm{KL}}\big(p\_\pi \Vert p\_{\pi\_{\textrm{ref}}}\big) = \mathbb{E}\_\pi\Big[\sum\_{t=0}^{T-1} D\_{\textrm{KL}}\big(\pi(\cdot \mid s\_t) \Vert \pi\_{\textrm{ref}}(\cdot \mid s\_t)\big)\Big].$
        Which factors of $p\_\pi(\tau)$ cancel, and why can the divergence
        therefore be estimated from trajectories of $\pi$ without a model of
        the transitions?
@@ -2013,12 +2013,12 @@ A reward fitted to comparisons is accurate only where the comparisons are. Compa
        $\max\_\pi \mathbb{E}\_\pi[r]$ subject to
        $D\_{\textrm{KL}}(\pi \Vert \pi\_{\textrm{ref}}) \leq D(u)$. Which
        quantity of the constrained problem does $\beta$ become?
-    1. Best-of-$N$ sampling draws $N$ independent samples from
+    1. Best-of- $N$ sampling draws $N$ independent samples from
        $\pi\_{\textrm{ref}}$ and keeps the one with the highest reward. When
        the reward has a continuous distribution under the reference, show
-       that the divergence of the best-of-$N$ distribution from the reference
+       that the divergence of the best-of- $N$ distribution from the reference
        is $\log N - (N-1)/N$. For the five-action bandit `p_ref`, `r`, whose
-       rewards are distinct and increasing, best-of-$N$ picks action $a$ with
+       rewards are distinct and increasing, best-of- $N$ picks action $a$ with
        probability $F(a)^N - F(a-1)^N$, where $F(a)$ is the reference
        probability of the actions up to $a$. Plot its expected reward against
        its divergence for $N = 1, \ldots, 16$, together with `front` and
@@ -2031,9 +2031,9 @@ A reward fitted to comparisons is accurate only where the comparisons are. Compa
    started at $\pi\_0 = \pi\_{\textrm{ref}}$, converges to the argmax.
     1. Now add the fixed-reference penalty of [Eq. 15.3.2](#eq_kl_objective), as
        PPO-style fine-tuning does, so that $\pi\_{k+1}$ maximizes
-       $$\mathbb{E}\_\pi[r] - \beta\\, D\_{\textrm{KL}}(\pi \Vert \pi\_{\textrm{ref}}) - \tilde{\beta}\\, D\_{\textrm{KL}}(\pi \Vert \pi\_k).$$
+       $\displaystyle \mathbb{E}\_\pi[r] - \beta\\, D\_{\textrm{KL}}(\pi \Vert \pi\_{\textrm{ref}}) - \tilde{\beta}\\, D\_{\textrm{KL}}(\pi \Vert \pi\_k).$
        Show that, up to a constant,
-       $$\log \pi\_{k+1} = \frac{\beta \log \pi\_{\textrm{ref}} + \tilde{\beta} \log \pi\_k + r}{\beta + \tilde{\beta}},$$
+       $\displaystyle \log \pi\_{k+1} = \frac{\beta \log \pi\_{\textrm{ref}} + \tilde{\beta} \log \pi\_k + r}{\beta + \tilde{\beta}},$
        and find the limit of $\pi\_k$. Which coefficient determines the limit?
        How fast is the limit approached?
     1. Show that the recursion of part a is the update of `solve_kl` with a
@@ -2043,7 +2043,7 @@ A reward fitted to comparisons is accurate only where the comparisons are. Compa
 1. <a id="ex_regularized-forward-kl-penalty" name="ex_regularized-forward-kl-penalty"></a>[code] **Forward-KL penalty.** ● [The Direction of the Divergence](#subsec_kl_direction) contrasts
    the reverse divergence of [Eq. 15.3.2](#eq_kl_objective) with the forward one.
    Replace the penalty by the forward divergence,
-   $$\max\_\pi\ \mathbb{E}\_{a \sim \pi}\big[r(a)\big] - \beta\\, D\_{\textrm{KL}}\big(\pi\_{\textrm{ref}} \Vert \pi\big).$$
+   $\displaystyle \max\_\pi\ \mathbb{E}\_{a \sim \pi}\big[r(a)\big] - \beta\\, D\_{\textrm{KL}}\big(\pi\_{\textrm{ref}} \Vert \pi\big).$
     1. Introduce a multiplier $m$ for the constraint
        $\sum\_a \pi(a) = 1$, and show that the optimum is
        $\pi(a) = \beta\\, \pi\_{\textrm{ref}}(a) / (m - r(a))$, where

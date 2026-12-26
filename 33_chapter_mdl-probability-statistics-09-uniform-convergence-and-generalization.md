@@ -318,7 +318,7 @@ shortly in [The Linear Class](#subsec_mdl-linear-class).
 
 A finite class taking values in $[-1,1]$ satisfies *Massart's lemma*,
 $\widehat{\mathfrak R}\_S(\mathcal F)\le\sqrt{2\log|\mathcal F|/n}$ (exercise
-[Massart's lemma and $\ell\_1$ balls](#ex_mdl-concentration-generalization-massart-l1)), so its complexity
+Massart's lemma and $\ell\_1$ balls), so its complexity
 grows only logarithmically with the number of functions. More generally,
 Rademacher complexity captures how freely a class can vary on the actual
 sample points, regardless of how many parameters or members it has.
@@ -348,7 +348,7 @@ $[0,1]$. Then with probability at least $1-\delta$,
 
 $$
 R(g) \le \hat R\_S(g) + 2\\,\mathfrak R\_n(\mathcal G)
- + \sqrt{\frac{\log(1/\delta)}{2n}}
+ {} + \sqrt{\frac{\log(1/\delta)}{2n}}
 \qquad\textrm{simultaneously for every } g\in\mathcal G .
 $$
 
@@ -406,7 +406,7 @@ the right-hand side is bounded above by
 $$
 \mathbb{E}\_{S',\boldsymbol\varepsilon}\Bigl[\sup\_{g}\ \frac1n\sum\_i
  \varepsilon\_i\\,g(z'\_i)\Bigr]
- + \mathbb{E}\_{S,\boldsymbol\varepsilon}\Bigl[\sup\_{g}\ \frac1n\sum\_i
+ {} + \mathbb{E}\_{S,\boldsymbol\varepsilon}\Bigl[\sup\_{g}\ \frac1n\sum\_i
  (-\varepsilon\_i)\\,g(z\_i)\Bigr]
  = 2\\,\mathfrak R\_n(\mathcal G),
 $$
@@ -635,7 +635,7 @@ with $\\|\mathbf w\\|\le B$,
 $$
 P\bigl(y\langle\mathbf w,\mathbf x\rangle\le0\bigr)
  \le \hat R\_\gamma(\mathbf w) + \frac{2Br}{\gamma\sqrt n}
- + \sqrt{\frac{\log(1/\delta)}{2n}} .
+ {} + \sqrt{\frac{\log(1/\delta)}{2n}} .
 $$
 
 <p align="right">(36.10.7)</p>
@@ -927,7 +927,7 @@ threshold, and beyond it.
 
 *Below the threshold*, the model behaves classically, with fewer parameters
 than training points. Its test error first drops from roughly $1$ at $p=2$
-to about $0.65$–$0.85$ near $p=15$, and then climbs again as $p$ approaches
+to about $0.65$– $0.85$ near $p=15$, and then climbs again as $p$ approaches
 $40$, tracing the familiar classical U-curve. Two caveats are essential
 before we compare anything against this regime. First, even at its best,
 this classical fit is weak: the targets have variance $1$ (the error of
@@ -943,7 +943,7 @@ ReLU ridges, and forty points are far too few for that.
 *At the threshold*, three columns move in lockstep. The training error
 plummets from a few times $10^{-3}$ at $p=38$ to roughly $10^{-28}$, exact
 interpolation up to floating-point precision. Simultaneously, the smallest
-singular value drops to around $0.01$–$0.04$, several times smaller than at
+singular value drops to around $0.01$– $0.04$, several times smaller than at
 $p=38$ or $p=42$. Because [Eq. 36.10.8](#eq_mdl-svd-interpolant) divides by
 $\sigma\_{\min}$, the solution explodes: $\\|\mathbf w\\|$ jumps to between
 $10$ and $30$, and test MSE spikes to between $10$ and $70$, one to two
@@ -956,7 +956,7 @@ fluctuates noticeably from run to run.
 singular value recovers to roughly $2.8$ at $p=400$. As the padding argument
 guarantees, $\\|\mathbf w\\|$ declines monotonically in every trial (not just
 in the medians), reaching roughly $0.4$. Test MSE follows it downward, to
-about $0.2$ at $p=80$ and $0.04$–$0.07$ at $p=400$. Meanwhile, one column
+about $0.2$ at $p=80$ and $0.04$– $0.07$ at $p=400$. Meanwhile, one column
 goes completely silent: training error sits at zero (up to floating point)
 everywhere past $p=40$, so no criterion based on training loss can tell
 $p=42$ apart from $p=400$, even though their test errors differ by more than
@@ -973,7 +973,7 @@ Whether an interpolating model can outperform a well-specified small model
 is a separate question, and here the answer is no.
 
 The capacity product peaks near 10 to 35 at $p=40$ and drops back to roughly
-$1.2$–$1.3$ at $p=400$. It mirrors the shape of the test curve, but we
+$1.2$– $1.3$ at $p=400$. It mirrors the shape of the test curve, but we
 should not mistake it for a generalization certificate: no theorem in this
 section covers unbounded squared loss, the product is not invariant to
 rescaling the targets, and $B$ was read off the fitted solution rather than
@@ -1097,7 +1097,7 @@ the learned solution rather than of the whole function class.
    moves its value by at most $c\_i$, and that $X\_1,\ldots,X\_n$ are
    independent. Then
 
-   $$P\bigl(g(X\_1,\ldots,X\_n)-\mathbb{E}[g(X\_1,\ldots,X\_n)]\ge t\bigr)\le\exp\left(-\frac{2t^2}{\sum\_{i=1}^n c\_i^2}\right),$$
+   $\displaystyle P\bigl(g(X\_1,\ldots,X\_n)-\mathbb{E}[g(X\_1,\ldots,X\_n)]\ge t\bigr)\le\exp\left(-\frac{2t^2}{\sum\_{i=1}^n c\_i^2}\right),$
 
    and the same bound holds for the lower tail. Take this statement on
    faith; its proof uses martingales.
@@ -2273,13 +2273,13 @@ in practice.
        feature turns the boundary into a threshold?
     1. In $d$ dimensions, Gaussian naive Bayes with class-specific variances
        has the class score
-       $$\log p(y)-\sum\_{i=1}^d\left[\frac{(x\_i-\mu\_{iy})^2}{2\sigma\_{iy}^2}+\frac12\log\left(2\pi\sigma\_{iy}^2\right)\right].$$
+       $\displaystyle \log p(y)-\sum\_{i=1}^d\left[\frac{(x\_i-\mu\_{iy})^2}{2\sigma\_{iy}^2}+\frac12\log\left(2\pi\sigma\_{iy}^2\right)\right].$
        Show that the boundary between two classes is a quadratic surface
        without cross terms $x\_ix\_j$.
     1. Two classes in two dimensions have equal priors and the
        class-conditionals $\mathcal N(\mathbf 0,\boldsymbol\Sigma\_+)$ and
        $\mathcal N(\mathbf 0,\boldsymbol\Sigma\_-)$ with
-       $\boldsymbol\Sigma\_\pm=\left(\begin{smallmatrix}1&\pm\rho\\\\\\pm\rho&1\end{smallmatrix}\right)$
+       $\boldsymbol\Sigma\_\pm=\left(\smallmatrix{1&\pm\rho\\\\\\pm\rho&1}\right)$
        for some $0\lt \rho\lt 1$. Show that the difference of the two class scores
        is $2\rho x\_1x\_2/(1-\rho^2)$, so that the Bayes classifier assigns
        class $+$ exactly when $x\_1x\_2\gt 0$, and that each single score also
@@ -2302,7 +2302,7 @@ in practice.
        model, add $1$ to each word count of a class and $|V|$ to the class's
        total count. For the Bernoulli model, estimate the probability that a
        word occurs by $(n\_{iy}+1)/(n\_y+2)$, where $n\_{iy}$ counts the
-       class-$y$ documents that contain word $i$.
+       class- $y$ documents that contain word $i$.
     1. Classify the document "goal match poll poll" with both models. Which
        words drive each decision?
     1. Concatenate a document with itself $k$ times. How do the log posterior
@@ -2421,7 +2421,7 @@ in practice.
        all $2d$ unsmoothed estimates $\hat\theta\_{iy}$ of a two-class model
        lie within $\varepsilon$ of their population values with probability
        at least $1-\delta$ when
-       $$m\ge\frac{\log(4d/\delta)}{2\varepsilon^2}.$$
+       $\displaystyle m\ge\frac{\log(4d/\delta)}{2\varepsilon^2}.$
        Evaluate the bound for $d=784$, $\varepsilon=0.05$ and $\delta=0.05$.
     1. A uniform bound on $|\hat\theta\_{iy}-\theta\_{iy}|$ does not by itself
        bound the change of the class scores. Why not, for the pixels with

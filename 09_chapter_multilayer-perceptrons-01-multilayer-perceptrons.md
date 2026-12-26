@@ -92,7 +92,7 @@ With ReLU activations, a hidden layer of just $h = 2$ units solves XOR cleanly (
 
 $$\mathbf{W}^{(1)} = \begin{pmatrix} 1 & 1 \\\\ 1 & 1 \end{pmatrix}, \quad \mathbf{b}^{(1)} = (0, -1), \quad \mathbf{w}^{(2)} = (1, -2), \quad b^{(2)} = 0.$$
 
-Both hidden units depend on the coordinate sum $s = x\_1 + x\_2$: unit 1 computes $h\_1 = \mathrm{ReLU}(s) = s$, while unit 2 computes $h\_2 = \mathrm{ReLU}(s - 1)$, turning on *only* when $s = 2$ (at $(1, 1)$) so that $o = h\_1 - 2h\_2$ subtracts $2$ and folds the output back down to $0$:
+Both hidden units depend on the coordinate sum $s = x\_1 + x\_2$: unit 1 computes $h\_1 = \mathrm{ReLU}(s) = s$, while unit 2 computes $h\_2 = \mathrm{ReLU}(s - 1)$, turning on *only* when $s = 2$ (at $(1, 1)$​) so that $o = h\_1 - 2h\_2$ subtracts $2$ and folds the output back down to $0$:
 
 <a id="mlp-xor" name="mlp-xor"></a>
 
@@ -169,7 +169,7 @@ Wherever $\phi'(z\_j) \approx 0$, gradient flow stalls. Figure: Four activation 
 
 ### Summary <a id="summary" name="summary"></a>
 
-Linear models are monotonic in every coordinate and cannot capture feature interactions such as XOR. Multilayer perceptrons overcome both limitations by inserting hidden layers $\mathbf{H}^{(k)} = \phi(\mathbf{H}^{(k-1)}\mathbf{W}^{(k)} + \mathbf{b}^{(k)})$ before the linear output layer; without a nonlinear activation $\phi$, stacked affine transformations collapse into a single linear map. A single sufficiently wide hidden layer with any continuous non-polynomial activation can approximate any continuous function on a compact set, whereas composing $m$ hidden layers folds space repeatedly to create $2^m$ linear regions with $O(m)$ units. Among activation functions, rectifiers such as ReLU ($\max(z, 0)$) and GELU ($z\Phi(z)$) maintain unit or near-unit slope on positive inputs, avoiding the tail saturation that attenuates gradients through deep stacks of sigmoid or $\tanh$ units.
+Linear models are monotonic in every coordinate and cannot capture feature interactions such as XOR. Multilayer perceptrons overcome both limitations by inserting hidden layers $\mathbf{H}^{(k)} = \phi(\mathbf{H}^{(k-1)}\mathbf{W}^{(k)} + \mathbf{b}^{(k)})$ before the linear output layer; without a nonlinear activation $\phi$, stacked affine transformations collapse into a single linear map. A single sufficiently wide hidden layer with any continuous non-polynomial activation can approximate any continuous function on a compact set, whereas composing $m$ hidden layers folds space repeatedly to create $2^m$ linear regions with $O(m)$ units. Among activation functions, rectifiers such as ReLU ($\max(z, 0)$​) and GELU ($z\Phi(z)$​) maintain unit or near-unit slope on positive inputs, avoiding the tail saturation that attenuates gradients through deep stacks of sigmoid or $\tanh$ units.
 
 ### Exercises <a id="exercises" name="exercises"></a>
 
@@ -421,7 +421,7 @@ print(f'training accuracy of the MLP from scratch: {train_acc:.3f}')
 Notice two instructive patterns in the learning curves:
 
 1. **Slow warmup from `std=0.01`:** On epoch 1, both MLPs actually trail softmax regression. Because both $\mathbf{W}^{(1)}$ and $\mathbf{W}^{(2)}$ start with entries around $0.01$, the hidden activations $\mathbf{H}$ and the backpropagated gradients into $\mathbf{W}^{(1)}$ are suppressed by a factor of $0.01$ until $\mathbf{W}^{(2)}$ grows, a bottleneck we eliminate with He initialization in [Section 4.4](#sec_numerical_stability).
-2. **Cutting a fifth of the classification errors:** By epochs 26–30, softmax regression plateaus around $84\\%$ validation accuracy ($16\\%$ error rate), whereas both MLPs reach $\sim 87\\%$ validation accuracy ($\sim 13\\%$ error rate, and $87$–$90\\%$ training accuracy), eliminating roughly $20\\%$ of softmax regression's mistakes.
+2. **Cutting a fifth of the classification errors:** By epochs 26–30, softmax regression plateaus around $84\\%$ validation accuracy ($16\\%$ error rate), whereas both MLPs reach $\sim 87\\%$ validation accuracy ($\sim 13\\%$ error rate, and $87$– $90\\%$ training accuracy), eliminating roughly $20\\%$ of softmax regression's mistakes.
 
 Which mistakes are left? In [Section 3.2](08_chapter_linear-classification-01-softmax-regression.md#sec_fashion_mnist) we saw that the four upper-body tops (T-shirt, pullover, coat, and shirt) look alike, so they are the natural suspects. For each of the two models we just trained, we count the validation errors and how many of them mistake one top for another:
 
@@ -612,10 +612,7 @@ where $L$ is the mean cross-entropy loss over the minibatch and $\\|\mathbf{W}\\
 For any matrix $\mathbf{A}$, we write $\partial J / \partial \mathbf{A}$ for the matrix of partial derivatives $(\partial J / \partial a\_{ij})$ of the *exact same shape* as $\mathbf{A}$. Three local vector--Jacobian rules ([Backward Rules of a Layer](31_chapter_mdl-calculus-03-matrix-calculus.md#subsec_mdl-layer-vjp)) handle every layer of an MLP:
 
 1. **Matrix multiplication ($\mathbf{A} = \mathbf{X}\mathbf{W}$ with $\mathbf{X} \in \mathbb{R}^{n \times d}, \mathbf{W} \in \mathbb{R}^{d \times h}$):** Given upstream gradient $\mathbf{G} = \partial J / \partial \mathbf{A} \in \mathbb{R}^{n \times h}$, since $a\_{ij} = \sum\_r x\_{ir} w\_{rj}$, the chain rule yields $\partial J / \partial w\_{rj} = \sum\_i x\_{ir} g\_{ij}$ and $\partial J / \partial x\_{ir} = \sum\_j g\_{ij} w\_{rj}$, or in matrix form:
-   $$
-   \frac{\partial J}{\partial \mathbf{W}} = \mathbf{X}^\top \mathbf{G}, \qquad
-   \frac{\partial J}{\partial \mathbf{X}} = \mathbf{G}\\,\mathbf{W}^\top.
-   $$
+   $\displaystyle \frac{\partial J}{\partial \mathbf{W}} = \mathbf{X}^\top \mathbf{G}, \qquad \frac{\partial J}{\partial \mathbf{X}} = \mathbf{G}\\,\mathbf{W}^\top.$
 
    <p align="right">(4.3.2)</p>
 
@@ -623,8 +620,8 @@ For any matrix $\mathbf{A}$, we write $\partial J / \partial \mathbf{A}$ for the
 
    Notice how the shapes lock into place: $\mathbf{X}^\top\mathbf{G}$ is $(d \times n)(n \times h) = d \times h$ (matching $\mathbf{W}$), and $\mathbf{G}\mathbf{W}^\top$ is $(n \times h)(h \times d) = n \times d$ (matching $\mathbf{X}$). Just like scalar multiplication, computing $\partial J / \partial \mathbf{W}$ requires the cached input $\mathbf{X}$, while computing $\partial J / \partial \mathbf{X}$ propagates the error signal backward through $\mathbf{W}^\top$.
 2. **Broadcasted bias addition ($\mathbf{Z} = \mathbf{A} + \mathbf{b}$ with $\mathbf{b} \in \mathbb{R}^h$):** Since $b\_j$ is added to every row $i$ of column $j$, $\partial J / \partial \mathbf{A} = \mathbf{G}$ passes straight through unchanged, while $\partial J / \partial \mathbf{b} = \mathbf{G}^\top\mathbf{1}\_n$ sums $\mathbf{G}$ across the $n$ examples (rows).
-3. **Elementwise activation ($\mathbf{H} = \phi(\mathbf{Z})$):** Since $h\_{ij} = \phi(z\_{ij})$ depends only on entry $(i, j)$, the upstream gradient is gated entrywise (Hadamard product $\odot$) by the local activation slope:
-   $$\frac{\partial J}{\partial \mathbf{Z}} = \frac{\partial J}{\partial \mathbf{H}} \odot \phi'(\mathbf{Z}).$$
+3. **Elementwise activation ($\mathbf{H} = \phi(\mathbf{Z})$​):** Since $h\_{ij} = \phi(z\_{ij})$ depends only on entry $(i, j)$, the upstream gradient is gated entrywise (Hadamard product $\odot$) by the local activation slope:
+   $\displaystyle \frac{\partial J}{\partial \mathbf{Z}} = \frac{\partial J}{\partial \mathbf{H}} \odot \phi'(\mathbf{Z}).$
 
 #### The Backward Pass <a id="the-backward-pass" name="the-backward-pass"></a>
 
@@ -646,7 +643,7 @@ $$
 
 <a id="eq_backprop-mlp" name="eq_backprop-mlp"></a>
 
-For a general $K$-layer MLP ($\mathbf{Z}^{(k)} = \mathbf{H}^{(k-1)}\mathbf{W}^{(k)} + \mathbf{b}^{(k)}, \mathbf{H}^{(k)} = \phi(\mathbf{Z}^{(k)})$), each layer $k = K-1, \ldots, 1$ executes the exact same two-step module:
+For a general $K$-layer MLP ($\mathbf{Z}^{(k)} = \mathbf{H}^{(k-1)}\mathbf{W}^{(k)} + \mathbf{b}^{(k)}, \mathbf{H}^{(k)} = \phi(\mathbf{Z}^{(k)})$​), each layer $k = K-1, \ldots, 1$ executes the exact same two-step module:
 
 $$
 \begin{aligned}
@@ -670,7 +667,7 @@ $$
 
 <a id="eq_backprop-example" name="eq_backprop-example"></a>
 
-In the forward pass (Figure: Forward values (black) and backward gradients (red) for the worked…), $\mathbf{Z} = \mathbf{X}\mathbf{W}^{(1)} = \begin{bmatrix} -1 & 2 \end{bmatrix}$, $\mathbf{H} = \mathrm{ReLU}(\mathbf{Z}) = \begin{bmatrix} 0 & 2 \end{bmatrix}$ (unit 1 is inactive), $o = \mathbf{H}\mathbf{W}^{(2)} = -2$, and $L = \frac{1}{2}(-2)^2 = 2$. In the backward pass, $\partial L / \partial o = o - y = -2$, and
+In the forward pass (Figure: Forward values (black) and backward gradients (red) for the worked…), $\mathbf{Z} = \mathbf{X}\mathbf{W}^{(1)} = \bmatrix{ -1 & 2 }$, $\mathbf{H} = \mathrm{ReLU}(\mathbf{Z}) = \bmatrix{ 0 & 2 }$ (unit 1 is inactive), $o = \mathbf{H}\mathbf{W}^{(2)} = -2$, and $L = \frac{1}{2}(-2)^2 = 2$. In the backward pass, $\partial L / \partial o = o - y = -2$, and
 
 $$
 \begin{aligned}
@@ -710,7 +707,7 @@ Let us generate a random 256-example minibatch with the exact dimensions
 and initialization of [Section 4.2](#sec_mlp-implementation) plus
 $\lambda = 10^{-3}$, and compare `mlp_backward` against each framework's
 built-in automatic differentiation. Following best practice for gradient checks, we run in
-64-bit floating point (whose ~$10^{-16}$ rounding floor catches even tiny
+64-bit floating point (whose ~ $10^{-16}$ rounding floor catches even tiny
 algebraic bugs cleanly) and report the maximum relative discrepancy per
 parameter tensor.
 

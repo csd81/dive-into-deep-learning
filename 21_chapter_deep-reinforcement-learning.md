@@ -15,10 +15,10 @@
     - [The Two Weights on Shared Batches](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#the-two-weights-on-shared-batches)
   - [Multi-Step Returns and GAE](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#multi-step-returns-and-gae)
     - [n-Step Returns](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#n-step-returns)
-    - [The $\lambda$-Return and the Telescoping Identity](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#the-return-and-the-telescoping-identity)
+    - The $\lambda$-Return and the Telescoping Identity
     - [GAE as a Backward Scan](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#gae-as-a-backward-scan)
-  - [Bias and Variance of the $\lambda$-Return](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#bias-and-variance-of-the-return)
-    - [The $\lambda$ Sweep](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#the-sweep)
+  - Bias and Variance of the $\lambda$-Return
+    - The $\lambda$ Sweep
     - [A Frozen-Policy Probe](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#a-frozen-policy-probe)
     - [The Source of the Interior Optimum](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#the-source-of-the-interior-optimum)
     - [A Critic or a Group Baseline](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#a-critic-or-a-group-baseline)

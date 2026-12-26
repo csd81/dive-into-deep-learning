@@ -5306,7 +5306,7 @@ what each error costs:
 
 $$
 E(b, r) = w\_{\textrm{fp}} \int\_0^{\tau} P(s)\\, ds
-+ w\_{\textrm{fn}} \int\_{\tau}^{1} \bigl(1 - P(s)\bigr)\\, ds.
+{} + w\_{\textrm{fn}} \int\_{\tau}^{1} \bigl(1 - P(s)\bigr)\\, ds.
 $$
 
 <p align="right">(20.3.3)</p>
@@ -8385,7 +8385,7 @@ $$
 \boldsymbol\alpha\_{t+1}
 = \mathop{\mathrm{argmax}}\_{\boldsymbol\alpha \in \Delta}
 \langle \boldsymbol\alpha, \mathbf{g}\_t \rangle
-- \frac{1}{\eta} \textrm{KL}(\boldsymbol\alpha \\,\\|\\, \boldsymbol\alpha\_t)
+{} - \frac{1}{\eta} \textrm{KL}(\boldsymbol\alpha \\,\\|\\, \boldsymbol\alpha\_t)
 \quad\Longrightarrow\quad
 \alpha\_{t+1,i} = \frac{\alpha\_{t,i}\\, e^{\eta g\_{t,i}}}
 {\sum\_j \alpha\_{t,j}\\, e^{\eta g\_{t,j}}},
@@ -12408,7 +12408,7 @@ $\log V$:
 
 $$
 \frac{d \log C}{d \log V} = \frac{Vd}{A + Vd}
-- \frac{d \log \bar b}{d \log V}.
+{} - \frac{d \log \bar b}{d \log V}.
 $$
 
 The first term is the *softmax share* $s(V)$, the fraction of parameters

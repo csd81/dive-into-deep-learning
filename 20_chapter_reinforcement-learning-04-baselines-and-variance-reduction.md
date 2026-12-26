@@ -232,7 +232,7 @@ $$\tilde{G}\_t^i = \frac{\hat{G}\_t^i - \bar{R}}{\sigma + 10^{-8}}$$
 
 in place of $\hat{G}\_t^i$, where the constant $10^{-8}$ avoids dividing by zero. Subtracting $\bar{R}$ is a baseline: it changes the relative weights of the samples and can change the direction of the estimate. Because $\bar{R}$ comes from the same batch, it depends weakly on the sampled actions; the next subsection computes the resulting bias for per-trajectory weights, and exercise [Bias of batch centering](#ex_baselines-batch-centering) for the step-level weights used here.
 
-Dividing by $\sigma + 10^{-8}$ multiplies the whole batch estimate by one positive number, so within a batch it acts as a step size that adapts to the spread of the rewards, not as a baseline. Across batches the factor is random and correlated with the batch, so the expected update tilts as well; exercise [The $\sigma$-normalized objective](#ex_baselines-sigma-objective) works out the related effect of a $\sigma$ that differs across prompts. On the lake $0\leq\hat{G}\_t\leq1$ implies $\sigma\leq1/2$, so at a fixed step size normalization takes steps at least twice as long as centering; below we measure about three times. `standardize` implements [Eq. 14.8.6](#eq_pg_normalized):
+Dividing by $\sigma + 10^{-8}$ multiplies the whole batch estimate by one positive number, so within a batch it acts as a step size that adapts to the spread of the rewards, not as a baseline. Across batches the factor is random and correlated with the batch, so the expected update tilts as well; exercise The $\sigma$-normalized objective works out the related effect of a $\sigma$ that differs across prompts. On the lake $0\leq\hat{G}\_t\leq1$ implies $\sigma\leq1/2$, so at a fixed step size normalization takes steps at least twice as long as centering; below we measure about three times. `standardize` implements [Eq. 14.8.6](#eq_pg_normalized):
 
 <a id="baselines-centering-is-a-baseline-dividing-by-sigma-is-a-step-size-rescaling" name="baselines-centering-is-a-baseline-dividing-by-sigma-is-a-step-size-rescaling"></a>
 
@@ -352,7 +352,7 @@ for K in (1, 2, 4, 8, 32):
           f'{task.success(task.policy(theta)):.3f}')
 ```
 
-At $K=1$ the policy keeps the reference score $0.062$, as predicted, and every $K\geq2$ reaches the ceiling of $0.5$ within the same budget, for each of the ten seeds we tried. The group supplies the per-prompt comparison that a learned value table would otherwise supply. Dividing by $\sigma$ per prompt has a further effect that this instance does not show: it changes which prompts the update favors (exercise [The $\sigma$-normalized objective](#ex_baselines-sigma-objective)).
+At $K=1$ the policy keeps the reference score $0.062$, as predicted, and every $K\geq2$ reaches the ceiling of $0.5$ within the same budget, for each of the ten seeds we tried. The group supplies the per-prompt comparison that a learned value table would otherwise supply. Dividing by $\sigma$ per prompt has a further effect that this instance does not show: it changes which prompts the update favors (exercise The $\sigma$-normalized objective).
 
 #### The Loss Divisor <a id="subsec_pg_loss_divisor" name="subsec_pg_loss_divisor"></a>
 
@@ -610,11 +610,11 @@ The score of a policy's own action has zero mean, and so does its product with a
    $(\hat{G} - b)\\, \boldsymbol{\psi}$ with a constant $b$. Its mean does not
    depend on $b$, so we measure its noise by the trace of its covariance,
 
-   $$\mathbb{E}\big[\\|(\hat{G} - b)\\, \boldsymbol{\psi}\\|^2\big] - \big\\|\mathbb{E}[\hat{G}\\, \boldsymbol{\psi}]\big\\|^2.$$
+   $\displaystyle \mathbb{E}\big[\\|(\hat{G} - b)\\, \boldsymbol{\psi}\\|^2\big] - \big\\|\mathbb{E}[\hat{G}\\, \boldsymbol{\psi}]\big\\|^2.$
 
     1. Minimize the trace over $b$ and show that the minimizer is
 
-       $$b^\ast = \frac{\mathbb{E}\big[\\|\boldsymbol{\psi}\\|^2\\, \hat{G}\big]}{\mathbb{E}\big[\\|\boldsymbol{\psi}\\|^2\big]}.$$
+       $\displaystyle b^\ast = \frac{\mathbb{E}\big[\\|\boldsymbol{\psi}\\|^2\\, \hat{G}\big]}{\mathbb{E}\big[\\|\boldsymbol{\psi}\\|^2\big]}.$
 
        Show that any other $b$ adds exactly
        $\mathbb{E}\big[\\|\boldsymbol{\psi}\\|^2\big]\\, (b - b^\ast)^2$ to the trace, and
@@ -662,7 +662,7 @@ The score of a policy's own action has zero mean, and so does its product with a
        the first?
     1. Let $y$ denote the sampled response. Show that
 
-       $$\mathbb{E}\big[(r - p\_x)\\, \nabla\_\theta \log \pi\_\theta(y \mid x)\big] = \nabla\_\theta\\, p\_x.$$
+       $\displaystyle \mathbb{E}\big[(r - p\_x)\\, \nabla\_\theta \log \pi\_\theta(y \mid x)\big] = \nabla\_\theta\\, p\_x.$
 
        Conclude that the $\sigma$-normalized update ascends
        $\sum\_x h(p\_x)$ for a function $h$ with $h'(p) = 1/\sqrt{p(1-p)}$,
@@ -723,7 +723,7 @@ The score of a policy's own action has zero mean, and so does its product with a
    `estimate`.
     1. Show from the softmax score that
 
-       $$\\|\nabla\_\theta \log \pi\_\theta(a \mid s)\\|^2 = 1 - 2\pi\_\theta(a \mid s) + \sum\_{a'} \pi\_\theta(a' \mid s)^2.$$
+       $\displaystyle \\|\nabla\_\theta \log \pi\_\theta(a \mid s)\\|^2 = 1 - 2\pi\_\theta(a \mid s) + \sum\_{a'} \pi\_\theta(a' \mid s)^2.$
 
        Use $\mathbb{E}[\hat{G}\_t \mid s\_t = s, a\_t = a] = Q^{\pi\_\theta}(s, a)$ to
        write the optimal baseline $b^\ast(s)$ in terms of
@@ -1349,7 +1349,7 @@ A table over continuous states would need a row for every visit, so the policy a
        constant $c \gt  0$ leaves every Adam step unchanged.
     1. Show that
 
-       $$\hat{v}\_t = \frac{1 - \beta\_2}{1 - \beta\_2^t} \sum\_{i=1}^{t} \beta\_2^{t-i} g\_i^2.$$
+       $\displaystyle \hat{v}\_t = \frac{1 - \beta\_2}{1 - \beta\_2^t} \sum\_{i=1}^{t} \beta\_2^{t-i} g\_i^2.$
 
        By what factor do the weights of the oldest and the newest squared
        gradient differ at $t = 300$, the length of the Pendulum runs?
@@ -1389,7 +1389,7 @@ A table over continuous states would need a row for every visit, so the policy a
    at one probe state with one plain SGD step of `fit_value`. Write $w$ for
    the parameters of the value network and
 
-   $$k(s, s') = \nabla\_w \hat{V}(s)^\top \nabla\_w \hat{V}(s')$$
+   $\displaystyle k(s, s') = \nabla\_w \hat{V}(s)^\top \nabla\_w \hat{V}(s')$
 
    for its tangent kernel, as in [Eq. 14.9.1](#eq_deeprl_kernel).
     1. Show that one gradient step of size $\eta$ on

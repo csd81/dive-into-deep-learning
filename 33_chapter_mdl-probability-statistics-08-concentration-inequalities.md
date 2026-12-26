@@ -172,7 +172,7 @@ $\lambda$ wherever the expectation is finite. For a fair coin centered at zero,
 $Z\in\\{-\tfrac12,\tfrac12\\}$, it is simply
 $\tfrac12(e^{\lambda/2}+e^{-\lambda/2})=\cosh(\lambda/2)$. The MGF is finite for
 every $\lambda$ whenever $X$ is bounded, but it is infinite for every
-$\lambda\gt 0$ when the right tail decays only polynomially, as with a Student-$t$
+$\lambda\gt 0$ when the right tail decays only polynomially, as with a Student- $t$
 variable; for such heavy-tailed variables, the exponential method below does not
 apply.
 
@@ -339,7 +339,7 @@ $\psi'(\lambda)$ is the mean of $X$, and differentiating once more gives
 $$
 \psi''(\lambda)
  = \frac{\mathbb{E}[X^2 e^{\lambda X}]}{\mathbb{E}[e^{\lambda X}]}
- - \left(\frac{\mathbb{E}[X e^{\lambda X}]}{\mathbb{E}[e^{\lambda X}]}\right)^{\\!2}
+ {} - \left(\frac{\mathbb{E}[X e^{\lambda X}]}{\mathbb{E}[e^{\lambda X}]}\right)^{\\!2}
  = \textrm{Var}\_{q\_\lambda}(X).
 $$
 
@@ -1056,7 +1056,7 @@ embeddings.
     1. Spherical interpolation (White, 2016) replaces the chord by the
        arc
 
-       $$\tilde{\mathbf z}(\gamma)=\frac{\sin((1-\gamma)\theta)}{\sin\theta}\\,\mathbf z\_1+\frac{\sin(\gamma\theta)}{\sin\theta}\\,\mathbf z\_2,$$
+       $\displaystyle \tilde{\mathbf z}(\gamma)=\frac{\sin((1-\gamma)\theta)}{\sin\theta}\\,\mathbf z\_1+\frac{\sin(\gamma\theta)}{\sin\theta}\\,\mathbf z\_2,$
 
        where $\theta$ is the angle between $\mathbf z\_1$ and $\mathbf z\_2$.
        Show that $\\|\tilde{\mathbf z}(\gamma)\\|=r$ for all $\gamma$ when

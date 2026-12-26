@@ -43,7 +43,7 @@
   - [Multiple Input Channels](#multiple-input-channels)
   - [Multiple Output Channels](#subsec_multi-output-channels)
     - [Parameters and Cost](#parameters-and-cost)
-  - [The $1\times 1$ Convolution](#subsec_1x1)
+  - The $1\times 1$ Convolution
   - [Summary](#summary-4)
   - [Exercises](#exercises-4)
 - [Pooling](#sec_pooling)
@@ -612,7 +612,7 @@ $$
 $$
 
 Notice that the output shrinks slightly along each axis because the kernel must
-stay wholly inside the input. Fitting a width-$k$ window into length $n$ leaves
+stay wholly inside the input. Fitting a width- $k$ window into length $n$ leaves
 $n - k + 1$ valid positions, so the output shape is
 
 $$(n\_\textrm{h}-k\_\textrm{h}+1) \times (n\_\textrm{w}-k\_\textrm{w}+1).$$
@@ -761,7 +761,7 @@ engineer can specify thousands of intermediate filters across a deep network by
 hand. Can gradient descent recover the kernel `[1, -1]` from the input–output
 pair `(X, Y)` alone? We test this using each framework's built-in 2D
 convolutional layer (with bias omitted and weights initialized from
-$\mathcal{N}(0, 0.01^2)$), minimizing squared error summed across all 42 output
+$\mathcal{N}(0, 0.01^2)$​), minimizing squared error summed across all 42 output
 entries over 10 gradient steps at learning rate $0.03$. Because built-in layers
 expect 4D tensors including batch and channel axes ([Section 6.4](#sec_channels)), we
 reshape `X` and `Y` accordingly.
@@ -1794,7 +1794,7 @@ and compute-efficient bottlenecks.
 ## Pooling <a id="sec_pooling" name="sec_pooling"></a>
 
 Convolutional layers answer local questions (whether an edge sits at pixel
-$(i, j)$), whereas a classifier must answer a global question about the whole
+$(i, j)$​), whereas a classifier must answer a global question about the whole
 image. Bridging from local feature maps to a global prediction requires both
 wide spatial reach ([Stride and the Receptive Field](#subsec_stride_rf)) and robustness to tiny spatial
 shifts so a one-pixel camera jitter does not alter the prediction.
@@ -2118,7 +2118,7 @@ strides.
        through an operation already in this section?
     1. *Softmax pooling* with temperature $\tau \gt  0$ replaces the window
        entries $x\_1, \ldots, x\_m$ by their softmax-weighted average
-       $$\sum\_{i=1}^m x\_i \frac{\exp(x\_i / \tau)}{\sum\_{j=1}^m \exp(x\_j / \tau)}.$$
+       $\displaystyle \sum\_{i=1}^m x\_i \frac{\exp(x\_i / \tau)}{\sum\_{j=1}^m \exp(x\_j / \tau)}.$
        Find its limits as $\tau \to 0$ and as $\tau \to \infty$. Give one
        cost that softmax pooling adds relative to max-pooling.
 

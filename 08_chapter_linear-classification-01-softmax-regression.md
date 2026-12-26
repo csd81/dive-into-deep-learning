@@ -61,10 +61,10 @@ At inference time, if we only need the top predicted category, we can skip the e
 Why use the exponential rather than some other positive increasing function? Because exponentials turn addition into multiplication, endowing the softmax with three foundational properties:
 
 1. **Shift invariance (only differences between logits matter):** Adding any scalar constant $c$ to every entry of $\mathbf{o}$ multiplies both numerator and denominator of [Eq. 3.1.1](#eq_softmax_y_and_o) by $\exp(c)$, leaving the probabilities unchanged: $\mathrm{softmax}(\mathbf{o} + c\mathbf{1}) = \mathrm{softmax}(\mathbf{o})$. Equivalently, the difference between any two logits is the log-odds ratio of their predicted probabilities:
-   $$o\_i - o\_j = \log \frac{\hat{y}\_i}{\hat{y}\_j}.$$
+   $\displaystyle o\_i - o\_j = \log \frac{\hat{y}\_i}{\hat{y}\_j}.$
    In our example, $o\_2 - o\_1 = 1.2$, so chicken is $e^{1.2} \approx 3.3$ times as probable as cat ($0.69 / 0.21$). This shift invariance also gives us a critical numerical safeguard ([Section 3.3](#sec_softmax_scratch)): subtracting $o\_{\max} = \max\_k o\_k$ before exponentiating prevents floating-point overflow without changing the result.
 2. **Reduction to logistic regression for $q = 2$:** With two classes, the probabilities depend solely on the single difference $o = o\_1 - o\_2$:
-   $$\hat{y}\_1 = \frac{\exp(o\_1)}{\exp(o\_1) + \exp(o\_2)} = \frac{1}{1 + \exp(-o)} = \sigma(o),$$
+   $\displaystyle \hat{y}\_1 = \frac{\exp(o\_1)}{\exp(o\_1) + \exp(o\_2)} = \frac{1}{1 + \exp(-o)} = \sigma(o),$
 
    <p align="right">(3.1.2)</p>
 
@@ -147,7 +147,7 @@ $$
 \end{aligned}
 $$
 
-Just as in linear regression under squared loss, **the gradient with respect to the natural parameters $\mathbf{o}$ is simply prediction minus observation, $\hat{\mathbf{y}} - \mathbf{y}$** (a universal property of exponential-family generalized linear models; see [Generalized Linear Models](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-glm)). On our chicken image ($\mathbf{y} = (0, 1, 0)$), $\nabla\_{\mathbf{o}}\\, l = (0.21, -0.31, 0.10)$: one gradient descent step boosts the chicken's logit while pushing down the cat and dog logits in exact proportion to the probability mass each rival wrongly claimed. By the chain rule through $\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b}$, the minibatch gradient with respect to $\mathbf{W}$ is $\frac{1}{n}\mathbf{X}^\top(\hat{\mathbf{Y}} - \mathbf{Y})$, and the loss is globally *convex* in $(\mathbf{W}, \mathbf{b})$ (its Hessian with respect to $\mathbf{o}$ is the covariance matrix of a categorical draw from $\hat{\mathbf{y}}$; see Exercise [Softmax Hessian](#ex_softmax-regression-hessian)).
+Just as in linear regression under squared loss, **the gradient with respect to the natural parameters $\mathbf{o}$ is simply prediction minus observation, $\hat{\mathbf{y}} - \mathbf{y}$** (a universal property of exponential-family generalized linear models; see [Generalized Linear Models](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-glm)). On our chicken image ($\mathbf{y} = (0, 1, 0)$​), $\nabla\_{\mathbf{o}}\\, l = (0.21, -0.31, 0.10)$: one gradient descent step boosts the chicken's logit while pushing down the cat and dog logits in exact proportion to the probability mass each rival wrongly claimed. By the chain rule through $\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b}$, the minibatch gradient with respect to $\mathbf{W}$ is $\frac{1}{n}\mathbf{X}^\top(\hat{\mathbf{Y}} - \mathbf{Y})$, and the loss is globally *convex* in $(\mathbf{W}, \mathbf{b})$ (its Hessian with respect to $\mathbf{o}$ is the covariance matrix of a categorical draw from $\hat{\mathbf{y}}$; see Exercise [Softmax Hessian](#ex_softmax-regression-hessian)).
 
 | | Linear regression | Softmax regression |
 |:--|--|--|
@@ -254,12 +254,12 @@ Softmax regression predicts unordered discrete categories by computing one affin
    is the log-sum-exp of [The Gradient](#subsec_softmax_and_derivatives) with two
    arguments, so its gradient is the softmax of $(a, b)$.
     1. Prove that
-       $$\max(a, b) \lt  \mathrm{lse}(a, b) \leq \max(a, b) + \log 2,$$
+       $\displaystyle \max(a, b) \lt  \mathrm{lse}(a, b) \leq \max(a, b) + \log 2,$
        with equality on the right exactly when $a = b$, and show that the
        gap to $\max(a, b)$ can be made arbitrarily small. Hint: without
        loss of generality set $b = 0$ and $a \geq 0$.
     1. Prove that for every $\lambda \gt  0$
-       $$\max(a, b) \lt  \lambda^{-1} \mathrm{lse}(\lambda a, \lambda b) \leq \max(a, b) + \lambda^{-1} \log 2,$$
+       $\displaystyle \max(a, b) \lt  \lambda^{-1} \mathrm{lse}(\lambda a, \lambda b) \leq \max(a, b) + \lambda^{-1} \log 2,$
        and conclude that
        $\lambda^{-1} \mathrm{lse}(\lambda a, \lambda b) \to \max(a, b)$
        as $\lambda \to \infty$.
@@ -277,7 +277,7 @@ Softmax regression predicts unordered discrete categories by computing one affin
        Find the limit of $\mathrm{softmax}(\mathbf{o}/T)$ as $T \to 0$.
     1. Let $\bar{o} = \frac{1}{q}\sum\_j o\_j$ be the mean logit. Show that
        for large $T$
-       $$\mathrm{softmax}(\mathbf{o}/T)\_i = \frac{1}{q} + \frac{o\_i - \bar{o}}{qT} + O(T^{-2}).$$
+       $\displaystyle \mathrm{softmax}(\mathbf{o}/T)\_i = \frac{1}{q} + \frac{o\_i - \bar{o}}{qT} + O(T^{-2}).$
     1. Temperature scaling fits a single $T$ by minimizing the
        cross-entropy on a held-out set with the logits of the classifier
        held fixed. Show that this cross-entropy is a convex function of
@@ -373,7 +373,7 @@ d2l.use_svg_display()
 
 ### Loading the Dataset <a id="loading-the-dataset" name="loading-the-dataset"></a>
 
-Fashion-MNIST contains $6{,}000$ training images and $1{,}000$ test images for each of its $10$ garment categories ($60{,}000$ and $10{,}000$ in total), stored as 8-bit unsigned integers in $[0, 255]$ ($0$ = dark background). Following our object-oriented design ([Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design)), `FashionMNIST` subclasses `d2l.DataModule` and accepts `batch_size` and an optional spatial `resize` tuple (defaulting to $(28, 28)$):
+Fashion-MNIST contains $6{,}000$ training images and $1{,}000$ test images for each of its $10$ garment categories ($60{,}000$ and $10{,}000$ in total), stored as 8-bit unsigned integers in $[0, 255]$ ($0$ = dark background). Following our object-oriented design ([Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design)), `FashionMNIST` subclasses `d2l.DataModule` and accepts `batch_size` and an optional spatial `resize` tuple (defaulting to $(28, 28)$​):
 
 `torchvision.datasets.FashionMNIST` downloads the dataset and keeps all images of a split in one `uint8` tensor. The data loader that we define below reads this tensor and converts whole minibatches at a time. The `transforms.Compose` pipeline resizes one image and scales its pixel intensities to a float32 tensor in $[0, 1]$. It applies whenever we index the dataset directly, as in `data.train[i]`, or pass `data.train` to a loader of our own.
 
@@ -679,7 +679,7 @@ def configure_optimizers(self):
 
 #### The Parameters and Forward Pass <a id="the-parameters-and-forward-pass" name="the-parameters-and-forward-pass"></a>
 
-Flattening each $28 \times 28$ Fashion-MNIST image yields $d = 784$ input features for $q = 10$ classes, so `SoftmaxRegressionScratch` allocates $\mathbf{W} \in \mathbb{R}^{784 \times 10}$ (initialized from $\mathcal{N}(0, 0.01^2)$) and $\mathbf{b} \in \mathbb{R}^{10}$ (initialized to $0$), totaling $7{,}850$ parameters. Notice a quick sanity check: near-zero initial weights produce near-zero logits, so the untrained model starts close to a uniform prediction ($\hat{y}\_j \approx 0.1$) with initial cross-entropy loss near $-\log(0.1) = \log 10 \approx 2.30$:
+Flattening each $28 \times 28$ Fashion-MNIST image yields $d = 784$ input features for $q = 10$ classes, so `SoftmaxRegressionScratch` allocates $\mathbf{W} \in \mathbb{R}^{784 \times 10}$ (initialized from $\mathcal{N}(0, 0.01^2)$​) and $\mathbf{b} \in \mathbb{R}^{10}$ (initialized to $0$), totaling $7{,}850$ parameters. Notice a quick sanity check: near-zero initial weights produce near-zero logits, so the untrained model starts close to a uniform prediction ($\hat{y}\_j \approx 0.1$) with initial cross-entropy loss near $-\log(0.1) = \log 10 \approx 2.30$:
 
 <a id="softmax-regression-scratch-the-model-1" name="softmax-regression-scratch-the-model-1"></a>
 
@@ -930,7 +930,7 @@ class SoftmaxRegression(d2l.Classifier):  #@save
 Why does `SoftmaxRegression.forward` stop at the logits instead of returning probabilities? Recall the twin floating-point hazards of computing $\hat{\mathbf{y}} = \mathrm{softmax}(\mathbf{o})$ first and $-\log \hat{y}\_y$ second in `float32`:
 
 1. **Overflow:** $\exp(o)$ overflows to `inf` for $o \gt  88.7$. Subtracting $o\_{\max} = \max\_k o\_k$ from every logit fixes overflow because every shifted exponent $o\_k - o\_{\max}$ is $\leq 0$.
-2. **Underflow:** Even after shifting by $o\_{\max}$, any class whose logit sits more than $104$ below $o\_{\max}$ (such as the second class, label 1 in code, in $\mathbf{o} = (0, -200, 0)$) has $\exp(o\_y - o\_{\max})$ underflow to exact `0.0` in float32. Taking $\log(0.0)$ then produces `-inf` (or, with our scratch `1e-12` clamp, caps the loss at $27.6$ and **zeroes out the gradient**, leaving the model unable to learn from a confident blunder).
+2. **Underflow:** Even after shifting by $o\_{\max}$, any class whose logit sits more than $104$ below $o\_{\max}$ (such as the second class, label 1 in code, in $\mathbf{o} = (0, -200, 0)$​) has $\exp(o\_y - o\_{\max})$ underflow to exact `0.0` in float32. Taking $\log(0.0)$ then produces `-inf` (or, with our scratch `1e-12` clamp, caps the loss at $27.6$ and **zeroes out the gradient**, leaving the model unable to learn from a confident blunder).
 
 We avoid both overflow and underflow by *never materializing intermediate probabilities at all*. Combining the logarithm and the shifted softmax algebraically via the *LogSumExp trick* turns the division into a subtraction:
 
@@ -1274,7 +1274,7 @@ Raw accuracy is an adequate figure of merit only when classes are balanced and a
    more than a false alarm. Give each class $j$ a weight $w\_j \gt  0$ and
    train $f$ on the class-weighted average loss
 
-   $$\frac{1}{n} \sum\_{i=1}^n w\_{y^{(i)}}\\, l\big(f(\mathbf{x}^{(i)}), y^{(i)}\big),$$
+   $\displaystyle \frac{1}{n} \sum\_{i=1}^n w\_{y^{(i)}}\\, l\big(f(\mathbf{x}^{(i)}), y^{(i)}\big),$
 
    where $l$ is the cross-entropy loss and $y^{(i)}$ is the class of
    example $i$, so that every example of class $j$ counts $w\_j$ times.
@@ -1288,7 +1288,7 @@ Raw accuracy is an adequate figure of merit only when classes are balanced and a
     1. Fix an input $\mathbf{x}$ with class probabilities
        $p(j \mid \mathbf{x})$, and suppose the model can output any
        distribution $\hat{\mathbf{y}}$. Show that the expected weighted loss
-       $$-\sum\_j w\_j\\, p(j \mid \mathbf{x}) \log \hat{y}\_j$$
+       $\displaystyle -\sum\_j w\_j\\, p(j \mid \mathbf{x}) \log \hat{y}\_j$
        is minimized by $\hat{y}\_j \propto w\_j\\, p(j \mid \mathbf{x})$.
     1. For the two classes healthy and sick, find the threshold on
        $p(\textrm{sick} \mid \mathbf{x})$ above which the $\arg\max$ of
@@ -1386,7 +1386,7 @@ Fix a single classifier $f$ *before* drawing an independent test set $\mathcal{D
 
 $$\epsilon\_\mathcal{D}(f) = \frac{1}{n}\sum\_{i=1}^n \mathbf{1}\left(f(\mathbf{x}^{(i)}) \neq y^{(i)}\right), \qquad \epsilon(f) = P\left(f(X) \neq Y\right).$$
 
-Because $f$ was fixed in advance, each error indicator $\mathbf{1}(f(\mathbf{x}^{(i)}) \neq y^{(i)})$ is an independent $\mathrm{Bernoulli}(\epsilon(f))$ coin flip with mean $\epsilon(f)$ and variance $\epsilon(f)(1 - \epsilon(f)) \leq 1/4$. Therefore, the test error $\epsilon\_{\mathcal{D}}(f)$ is an unbiased estimator ($\mathbb{E}[\epsilon\_{\mathcal{D}}(f)] = \epsilon(f)$) with standard error
+Because $f$ was fixed in advance, each error indicator $\mathbf{1}(f(\mathbf{x}^{(i)}) \neq y^{(i)})$ is an independent $\mathrm{Bernoulli}(\epsilon(f))$ coin flip with mean $\epsilon(f)$ and variance $\epsilon(f)(1 - \epsilon(f)) \leq 1/4$. Therefore, the test error $\epsilon\_{\mathcal{D}}(f)$ is an unbiased estimator ($\mathbb{E}[\epsilon\_{\mathcal{D}}(f)] = \epsilon(f)$​) with standard error
 
 $$\mathrm{SE}\big(\epsilon\_{\mathcal{D}}(f)\big) = \sqrt{\frac{\epsilon(f)(1 - \epsilon(f))}{n}} \leq \frac{0.5}{\sqrt{n}}.$$
 
@@ -1397,12 +1397,10 @@ For our Fashion-MNIST classifier ($\epsilon(f) \approx 0.17$) on $n = 10{,}000$ 
 To convert the standard error into a $95\\%$ confidence interval $\epsilon\_{\mathcal{D}}(f) \pm r$, we have two tools:
 
 1. **Asymptotic normal interval (Central Limit Theorem):** For large $n$, $\epsilon\_{\mathcal{D}}(f)$ is approximately normal, falling within $1.96$ standard errors of $\epsilon(f)$ with probability $\approx 0.95$:
-   $$P\left(|\epsilon\_\mathcal{D}(f) - \epsilon(f)| \leq 1.96\sqrt{\frac{\epsilon(f)(1 - \epsilon(f))}{n}}\right) \approx 0.95.$$
+   $\displaystyle P\left(|\epsilon\_\mathcal{D}(f) - \epsilon(f)| \leq 1.96\sqrt{\frac{\epsilon(f)(1 - \epsilon(f))}{n}}\right) \approx 0.95.$
    At $\epsilon \approx 0.17$ and $n = 10{,}000$, the $95\\%$ normal radius is $1.96 \times 0.0038 \approx 0.007$ ($\pm 0.7$ percentage points); in the worst case ($\epsilon = 1/2$), guaranteeing a $95\\%$ radius $\leq 0.01$ takes $n \geq (1.96 \times 0.5 / 0.01)^2 = 9{,}604$ examples. This is a useful way to read the $10{,}000$-example test sets of MNIST, Fashion-MNIST, and CIFAR-10: they pin accuracy to about one point.
 2. **Finite-sample Hoeffding interval:** Because the normal approximation can undercover badly when $\epsilon(f)$ is very close to $0$ (where a small test set may observe zero mistakes and collapse the plug-in normal radius to $0$), *Hoeffding's inequality* (Hoeffding, 1963) uses only the fact that each error lies in $[0, 1]$ to give an exact bound valid for every $n$ and every distribution ([Section 36.9](33_chapter_mdl-probability-statistics-08-concentration-inequalities.md#sec_mdl-concentration-generalization)):
-   $$
-   P\left(|\epsilon\_\mathcal{D}(f) - \epsilon(f)| \geq t\right) \leq 2\exp\left(-2nt^2\right).
-   $$
+   $\displaystyle P\left(|\epsilon\_\mathcal{D}(f) - \epsilon(f)| \geq t\right) \leq 2\exp\left(-2nt^2\right).$
 
    <p align="right">(3.5.1)</p>
 

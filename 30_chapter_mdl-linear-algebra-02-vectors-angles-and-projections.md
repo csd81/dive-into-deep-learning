@@ -50,7 +50,7 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        $\mathbf{x} - \mathbf{P}\mathbf{x}$ is orthogonal to it. Deduce via
        Pythagoras' theorem that $\mathbf{P}\mathbf{x}$ is the closest point in
        the column space, without invoking an orthonormal basis.
-    1. The matrix $\mathbf{P}\_{\mathrm{o}} = \left(\begin{smallmatrix}1&1\\\\0&0\end{smallmatrix}\right)$
+    1. The matrix $\mathbf{P}\_{\mathrm{o}} = \left(\smallmatrix{1&1\\\\0&0}\right)$
        satisfies $\mathbf{P}\_{\mathrm{o}}^2 = \mathbf{P}\_{\mathrm{o}}$ but is
        not symmetric. For $\mathbf{x} = (1, 1)$, compute
        $\mathbf{P}\_{\mathrm{o}}\mathbf{x}$ and the orthogonal projection of
@@ -72,9 +72,7 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
    Fisher's linear discriminant (Fisher, 1936) selects the normal
    $\mathbf{w}$ maximizing
 
-   $$
-   J(\mathbf{w}) = \frac{(\mathbf{w}\cdot\boldsymbol{\Delta})^2}{\mathbf{w}^\top\mathbf{C}\mathbf{w}},
-   $$
+   $\displaystyle J(\mathbf{w}) = \frac{(\mathbf{w}\cdot\boldsymbol{\Delta})^2}{\mathbf{w}^\top\mathbf{C}\mathbf{w}},$
 
    the squared separation between the projected class means divided by the
    within-class variance of the projections. When $\mathbf{C}$ is positive
@@ -148,9 +146,7 @@ Part 2 of 7 of [Linear Algebra](30_chapter_mdl-linear-algebra.md).
        above by $n + n(n-1)\mu^2$ to derive the *Welch bound*
        (Welch, 1974):
 
-       $$
-       \mu^2 \ge \frac{n - d}{d\\,(n - 1)}.
-       $$
+       $\displaystyle \mu^2 \ge \frac{n - d}{d\\,(n - 1)}.$
 
        Evaluate this bound for $d = 32$ with $n = 64$ and $n = 512$.
     1. A union bound over all pairs shows that independent random directions
@@ -193,11 +189,11 @@ nonlinearity even sees them.
 
 Even a square matrix can lose information. Consider the running matrix of this
 chapter,
-$\mathbf{A} = \left(\begin{smallmatrix}1 & 2\\\\ -1 & 3\end{smallmatrix}\right)$.
+$\mathbf{A} = \left(\smallmatrix{1 & 2\\\\ -1 & 3}\right)$.
 It sends $(2, -1)$ to $(0, -5)$, and there is another matrix that sends
 $(0, -5)$ right back to $(2, -1)$. In fact, that second matrix undoes
 $\mathbf{A}$ on every input, so $\mathbf{A}$ loses nothing. Contrast this with
-$\mathbf{B} = \left(\begin{smallmatrix}2 & 1\\\\ 4 & 2\end{smallmatrix}\right)$,
+$\mathbf{B} = \left(\smallmatrix{2 & 1\\\\ 4 & 2}\right)$,
 which sends both $(1, 1)$ and $(0, 3)$ to $(3, 6)$. Given only the output
 $(3, 6)$, we have no way to tell which input produced it, so no matrix can
 reverse $\mathbf{B}$.
@@ -799,7 +795,7 @@ $\mathbf{A}^\top$, whose columns are the rows of $\mathbf{A}$, shows that the
 column rank is at most the row rank, so the two must be equal. $\blacksquare$
 
 The factorization $\mathbf{A} = \mathbf{G}\mathbf{H}$ is more than a proof
-device. It reveals that any rank-$r$ matrix passes its input through a
+device. It reveals that any rank- $r$ matrix passes its input through a
 bottleneck of width $r$: $\mathbf{H}$ compresses $\mathbf{x} \in \mathbb{R}^n$
 to $r$ numbers, and $\mathbf{G}$ expands those $r$ numbers back to
 $\mathbb{R}^m$. When $r$ is much smaller than $m$ and $n$, storing
@@ -838,12 +834,12 @@ $$
 <a id="eq_mdl-inverse-2x2" name="eq_mdl-inverse-2x2"></a>
 
 A quick multiplication confirms it: multiplying
-$\left(\begin{smallmatrix}s & -q\\\\ -r & p\end{smallmatrix}\right)$ by
+$\left(\smallmatrix{s & -q\\\\ -r & p}\right)$ by
 $\mathbf{A}$ in either order yields $(ps - qr)\\,\mathbf{I}$, and dividing by
 $ps - qr$ leaves $\mathbf{I}$. The condition $ps - qr \neq 0$ cannot be
 dropped. If $ps - qr = 0$, that product is the zero matrix; multiplying both
 sides by a hypothetical inverse $\mathbf{A}^{-1}$ would force
-$\left(\begin{smallmatrix}s & -q\\\\ -r & p\end{smallmatrix}\right) =
+$\left(\smallmatrix{s & -q\\\\ -r & p}\right) =
 \mathbf{0}$, and hence $\mathbf{A} = \mathbf{0}$, which plainly has no
 inverse. We will meet the quantity $ps - qr$ again as a signed area in
 [Area of a Parallelogram](30_chapter_mdl-linear-algebra-03-matrices-as-linear-maps.md#subsec_mdl-parallelogram-area). For our running matrix,

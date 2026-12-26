@@ -1187,7 +1187,7 @@ forward-pass updates to BatchNorm running statistics.
    $\hat{\boldsymbol{\mu}}\_\mathcal{B}$ and variance, and each training
    step updates the running mean $\bar{\boldsymbol{\mu}}$ by
 
-   $$\bar{\boldsymbol{\mu}} \leftarrow \rho\\, \bar{\boldsymbol{\mu}} + (1 - \rho)\\, \hat{\boldsymbol{\mu}}\_\mathcal{B}.$$
+   $\displaystyle \bar{\boldsymbol{\mu}} \leftarrow \rho\\, \bar{\boldsymbol{\mu}} + (1 - \rho)\\, \hat{\boldsymbol{\mu}}\_\mathcal{B}.$
 
     1. A fresh layer starts from $\bar{\boldsymbol{\mu}} = \mathbf{0}$.
        Predict $\bar{\boldsymbol{\mu}}$ after the layer has processed $k$
@@ -1349,7 +1349,7 @@ print(f'truncated: std {w.std():.4f}, max weight {w.abs().max():.4f}')
 Out of one million standard normal draws with $\sigma = 0.02$, extreme weights
 approach $5\sigma = 0.1$, whereas the truncated normal guarantees
 $|w| \leq 0.04$. Clipping the tails lowers the empirical standard deviation from
-$0.02$ to roughly $0.0176$. Fixed-$\sigma$ recipes like BERT simply accept that
+$0.02$ to roughly $0.0176$. Fixed- $\sigma$ recipes like BERT simply accept that
 slight reduction, while variance-preserving schemes rescale after truncation to
 hit the exact target variance.
 
@@ -2799,7 +2799,7 @@ fp32 accumulators for long reductions and normalizations.
    module). It rescales an input row $\mathbf{x}$ of width $d$ by its root
    mean square,
 
-   $$\frac{\mathbf{x}}{\sqrt{\frac{1}{d} \sum\_{i=1}^{d} x\_i^2 + \epsilon}},$$
+   $\displaystyle \frac{\mathbf{x}}{\sqrt{\frac{1}{d} \sum\_{i=1}^{d} x\_i^2 + \epsilon}},$
 
    where the small constant $\epsilon$ guards against division by zero.
    Compute it entirely in fp16 for a batch of 64 rows of width $d = 1024$
@@ -4569,7 +4569,7 @@ gradient norms, and first-occurrence NaNs inside unmodified models.
    grow because each block adds its body's output to the stream. Measure
    how closely
 
-   $$\textrm{Var}[\mathbf{h}\_k] = \textrm{Var}[\mathbf{x}\_k] + \textrm{Var}[\mathbf{b}\_k]$$
+   $\displaystyle \textrm{Var}[\mathbf{h}\_k] = \textrm{Var}[\mathbf{x}\_k] + \textrm{Var}[\mathbf{b}\_k]$
 
    holds for every block, and name the term this equation omits.
 2. [code] **Seeds and data loading.** ● Extend `train_once` to load its

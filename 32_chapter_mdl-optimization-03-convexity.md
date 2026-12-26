@@ -139,7 +139,7 @@ from below, is another direct application of Jensen's inequality to $\log$.
 
 Let us test both Jensen's gap and the KL equality case numerically. First, for
 $Z \sim \mathcal{N}(0, 1)$ and $f(x) = e^x$, we can compute both sides in
-closed form—$\mathbb{E}[e^Z] = \sqrt{e} \approx 1.649$ versus
+closed form— $\mathbb{E}[e^Z] = \sqrt{e} \approx 1.649$ versus
 $e^{\mathbb{E}[Z]} = 1$—and see how closely Monte Carlo matches them. Second,
 as we blend $q$ into $p$ via $(1 - \varepsilon)p + \varepsilon q$, how quickly
 does the KL divergence vanish: linearly in $\varepsilon$, or faster?
@@ -313,7 +313,7 @@ $$
 \begin{aligned}
 \nabla f(\mathbf{x}\_k)^\top (\mathbf{x}\_k - \mathbf{x}^\star) &- \frac{1}{2L} \\|\nabla f(\mathbf{x}\_k)\\|^2 \\
 &= \frac{L}{2} \left( \\|\mathbf{x}\_k - \mathbf{x}^\star\\|^2
-- \left\\|\mathbf{x}\_k - \mathbf{x}^\star - \tfrac{1}{L}\nabla f(\mathbf{x}\_k)\right\\|^2 \right).
+{} - \left\\|\mathbf{x}\_k - \mathbf{x}^\star - \tfrac{1}{L}\nabla f(\mathbf{x}\_k)\right\\|^2 \right).
 \end{aligned}
 $$
 
@@ -486,11 +486,7 @@ machine learning is built from basic convex atoms using just these four rules.
    nondecreasing*, then the composition $h \circ g$ is convex. Two lines
    prove it:
 
-   $$
-   h\bigl(g(\theta\mathbf{x} + (1-\theta)\mathbf{y})\bigr)
-   \\;\le\\; h\bigl(\theta g(\mathbf{x}) + (1-\theta) g(\mathbf{y})\bigr)
-   \\;\le\\; \theta\\, h(g(\mathbf{x})) + (1-\theta)\\, h(g(\mathbf{y})),
-   $$
+   $\displaystyle h\bigl(g(\theta\mathbf{x} + (1-\theta)\mathbf{y})\bigr) \\;\le\\; h\bigl(\theta g(\mathbf{x}) + (1-\theta) g(\mathbf{y})\bigr) \\;\le\\; \theta\\, h(g(\mathbf{x})) + (1-\theta)\\, h(g(\mathbf{y})),$
 
    where the first inequality uses convexity of $g$ together with monotonicity
    of $h$, and the second uses convexity of $h$. Do not forget the monotonicity
@@ -908,7 +904,7 @@ the optimizer's dynamics pick one.
        $\bar{\mathbf{H}}\_k = \int\_0^1 \nabla^2 f\bigl(\mathbf{x}^\star + s(\mathbf{x}\_k - \mathbf{x}^\star)\bigr)\\,ds$.
        Show that
 
-       $$\\|\mathbf{x}\_{k+1} - \mathbf{x}^\star\\| \le \max\bigl(|1 - \eta\mu|,\\, |1 - \eta L|\bigr)\\, \\|\mathbf{x}\_k - \mathbf{x}^\star\\|.$$
+       $\displaystyle \\|\mathbf{x}\_{k+1} - \mathbf{x}^\star\\| \le \max\bigl(|1 - \eta\mu|,\\, |1 - \eta L|\bigr)\\, \\|\mathbf{x}\_k - \mathbf{x}^\star\\|.$
 
     1. Set $\eta = 1/L$ and $\kappa = L/\mu$. Combine (a) with the lower
        bound [Eq. 35.3.4](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#eq_mdl-opt-strong-convexity) and the quadratic
@@ -945,7 +941,7 @@ the optimizer's dynamics pick one.
        $L = \\|\mathbf{A}\\|\_2^2/(2\tau)$, and that $k$ steps of gradient
        descent on $F\_\tau$ with $\eta = 1/L$ give
 
-       $$F(\mathbf{w}\_k) - \min F \le \tau \log m + \frac{\\|\mathbf{A}\\|\_2^2 R^2}{4\tau k}.$$
+       $\displaystyle F(\mathbf{w}\_k) - \min F \le \tau \log m + \frac{\\|\mathbf{A}\\|\_2^2 R^2}{4\tau k}.$
 
        Choose $\tau$ to minimize this bound, and give the number of steps
        that guarantees accuracy $\epsilon$. How does the count change when
@@ -999,7 +995,7 @@ the optimizer's dynamics pick one.
    $\mathbf{w}\_k = \hat{\mathbf{w}} \log k + \boldsymbol{\rho}\_k$, with
    $\boldsymbol{\rho}\_k$ bounded for almost every dataset, where
 
-   $$\hat{\mathbf{w}} = \mathop{\mathrm{argmin}}\_{\mathbf{w}} \\|\mathbf{w}\\| \quad \textrm{subject to} \quad y\_i \mathbf{w}^\top \mathbf{x}\_i \ge 1 \textrm{ for all } i$$
+   $\displaystyle \hat{\mathbf{w}} = \mathop{\mathrm{argmin}}\_{\mathbf{w}} \\|\mathbf{w}\\| \quad \textrm{subject to} \quad y\_i \mathbf{w}^\top \mathbf{x}\_i \ge 1 \textrm{ for all } i$
 
    is the hard-margin SVM solution, with margin
    $\gamma = 1/\\|\hat{\mathbf{w}}\\|$. The vector $\hat{\mathbf{w}}$ is

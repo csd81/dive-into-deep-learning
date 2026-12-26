@@ -7974,7 +7974,7 @@ stage is a ring over the $n$ nodes, the three stages take
 $$
 T\_\textrm{hier} =
 2(g-1)\Bigl(\alpha\_\textrm{in} + \frac{S}{g\\,\beta\_\textrm{in}}\Bigr)
-+ 2(n-1)\Bigl(\alpha\_\textrm{out} + \frac{S}{g\\,n\\,\beta\_\textrm{out}}\Bigr),
+{} + 2(n-1)\Bigl(\alpha\_\textrm{out} + \frac{S}{g\\,n\\,\beta\_\textrm{out}}\Bigr),
 $$
 
 <p align="right">(22.7.4)</p>
@@ -9123,7 +9123,7 @@ nothing should crawl.
 A numerical case shows the sizes involved. Its numbers are invented for the
 purpose and are those of no card. Suppose that a chip draws 80 W of static
 power and 300 W in total at its top clock of 1.4 GHz. Then
-$k = 220 / 1.4^3 = 80$ W/GHz$^3$ and $f^\ast = (80 / 160)^{1/3} = 0.79$ GHz,
+$k = 220 / 1.4^3 = 80$ W/GHz $^3$ and $f^\ast = (80 / 160)^{1/3} = 0.79$ GHz,
 where the chip draws 120 W. It works at 57% of its top rate on 40% of the
 power, which is 1.4 times the work per joule. A job that can wait saves
 almost 30% of its energy.
@@ -9204,7 +9204,7 @@ knee = abs(fit.f_knee - fit.f_min) < fit.step / 2  # least energy at the knee
 assert near or knee or (fit.edge and fit.f_star <= fit.f_min + fit.step)  # E4
 ```
 
-The fit returns a static power of 168 W and $k = 16.2$ W/GHz$^3$, hence
+The fit returns a static power of 168 W and $k = 16.2$ W/GHz $^3$, hence
 $f^\ast = 1.73$ GHz, where the model draws 252 W. The measurement disagrees.
 The least energy per FLOP is at the 2.10 GHz lock, more than one step of the
 sweep above $f^\ast$. The model misses, and the plot shows how. Up to 2.1 GHz

@@ -70,23 +70,23 @@
   - [Summary](17_chapter_transformers-01-the-transformer-block.md#summary-5)
   - [Exercises](17_chapter_transformers-01-the-transformer-block.md#exercises-5)
 - [Scaling Laws](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)
-  - [Counting Parameters ($N \approx 12 L d^2$) and FLOPs ($C \approx 6 N D$)](17_chapter_transformers-02-scaling-laws.md#counting-parameters-n-12-l-d-2-and-flops-c-6-n-d)
+  - Counting Parameters ($N \approx 12 L d^2$) and FLOPs ($C \approx 6 N D$)
     - [Blocks vs. Embeddings](17_chapter_transformers-02-scaling-laws.md#blocks-vs-embeddings)
-    - [Six FLOPs per Parameter and Token ($C \approx 6 N D$)](17_chapter_transformers-02-scaling-laws.md#six-flops-per-parameter-and-token-c-6-n-d)
+    - Six FLOPs per Parameter and Token ($C \approx 6 N D$)
     - [Checking the Arithmetic Against Hardware Counters](17_chapter_transformers-02-scaling-laws.md#subsec_scaling-laws-checking)
   - [A Miniature Scaling Study on WikiText-103](17_chapter_transformers-02-scaling-laws.md#a-miniature-scaling-study-on-wikitext-103)
     - [Five Model Sizes Across Three Data Budgets](17_chapter_transformers-02-scaling-laws.md#subsec_scaling-laws-five-sizes)
     - [Loss Against Model Size, Data Budget, and Compute](17_chapter_transformers-02-scaling-laws.md#loss-against-model-size-data-budget-and-compute)
   - [Compute-Optimal Allocation (Chinchilla Scaling)](17_chapter_transformers-02-scaling-laws.md#compute-optimal-allocation-chinchilla-scaling)
     - [The Chinchilla Parametric Law](17_chapter_transformers-02-scaling-laws.md#the-chinchilla-parametric-law)
-    - [The Compute-Optimal Split ($N^\ast(C)$ and $D^\ast(C)$)](17_chapter_transformers-02-scaling-laws.md#the-compute-optimal-split-n-c-and-d-c)
+    - The Compute-Optimal Split ($N^\ast(C)$ and $D^\ast(C)$​)
     - [Training Past the Chinchilla Optimum for Inference](17_chapter_transformers-02-scaling-laws.md#training-past-the-chinchilla-optimum-for-inference)
   - [Summary](17_chapter_transformers-02-scaling-laws.md#summary-6)
   - [Exercises](17_chapter_transformers-02-scaling-laws.md#exercises-6)
 - [Mixture of Experts (MoE)](17_chapter_transformers-02-scaling-laws.md#sec_moe)
   - [Conditional Computation: Stored vs. Active Parameters](17_chapter_transformers-02-scaling-laws.md#subsec_moe-conditional)
   - [A Mixture-of-Experts Layer](17_chapter_transformers-02-scaling-laws.md#a-mixture-of-experts-layer)
-    - [Top-$k$ Routing](17_chapter_transformers-02-scaling-laws.md#top-k-routing)
+    - Top- $k$ Routing
     - [Dispatching Tokens to Fixed-Capacity Expert Buffers](17_chapter_transformers-02-scaling-laws.md#dispatching-tokens-to-fixed-capacity-expert-buffers)
   - [Routing Collapse and Load Balancing](17_chapter_transformers-02-scaling-laws.md#routing-collapse-and-load-balancing)
     - [Uneven Load and Positive Feedback](17_chapter_transformers-02-scaling-laws.md#subsec_moe-init-load)
@@ -106,7 +106,7 @@
 
 [Chapter 10](16_chapter_attention.md#chap_attention) developed the multi-head attention layer, positional encodings, and attention variants that scale to long contexts. Attention alone, however, is only a token-mixing operator: without per-token nonlinear transformations, residual connections, and normalization, stacking attention layers does not yield a trainable deep network. This chapter assembles attention into complete **Transformer** architectures (Vaswani et al., 2017) and studies how they are trained, served, and scaled.
 
-We begin by building and training the causal stack from the ground up. [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block) pairs multi-head attention with a position-wise feed-forward network inside a pre-norm residual stream (`RMSNorm` and `SwiGLU`), showing why residual projection scaling ($1/\sqrt{2L}$) and query--key normalization keep signal norms and attention logits bounded across depth. [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt) stacks these causal blocks between token embeddings and a weight-tied language-modeling head, trains a byte-level GPT on WikiText-103 against a matched recurrent baseline, loads pretrained GPT-2 weights (`124M`) to examine temperature and top-$k$ sampling, and distills the architectural recipe shared by modern open-weights LLMs ([The Modern Recipe](17_chapter_transformers-01-the-transformer-block.md#sec_modern-recipe)). Because naive autoregressive generation recomputes the entire prefix at every step, [Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache) introduces the key--value cache, contrasts compute-bound prefill with memory-bandwidth-bound decode on the hardware roofline, and compresses the cache across head count (grouped-query and multi-query attention), channel width (low-rank key--value projections), and sequence length (sliding windows with attention sinks).
+We begin by building and training the causal stack from the ground up. [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block) pairs multi-head attention with a position-wise feed-forward network inside a pre-norm residual stream (`RMSNorm` and `SwiGLU`), showing why residual projection scaling ($1/\sqrt{2L}$) and query--key normalization keep signal norms and attention logits bounded across depth. [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt) stacks these causal blocks between token embeddings and a weight-tied language-modeling head, trains a byte-level GPT on WikiText-103 against a matched recurrent baseline, loads pretrained GPT-2 weights (`124M`) to examine temperature and top- $k$ sampling, and distills the architectural recipe shared by modern open-weights LLMs ([The Modern Recipe](17_chapter_transformers-01-the-transformer-block.md#sec_modern-recipe)). Because naive autoregressive generation recomputes the entire prefix at every step, [Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache) introduces the key--value cache, contrasts compute-bound prefill with memory-bandwidth-bound decode on the hardware roofline, and compresses the cache across head count (grouped-query and multi-query attention), channel width (low-rank key--value projections), and sequence length (sliding windows with attention sinks).
 
 Not every task is causal text generation. [Section 11.4](17_chapter_transformers-01-the-transformer-block.md#sec_transformer) contrasts causal decoders with bidirectional encoders trained via masked language modeling (Devlin et al., 2018) and sequence-to-sequence encoder--decoders coupled by cross-attention, including fixed-size latent bottlenecks (Jaegle et al., 2021). [Section 11.5](17_chapter_transformers-01-the-transformer-block.md#sec_vision-transformer) then applies the bidirectional encoder directly to images by projecting non-overlapping pixel patches into token embeddings (Dosovitskiy et al., 2021), comparing learned 2D positional structure and data efficiency against a parameter-matched ResNet.
 

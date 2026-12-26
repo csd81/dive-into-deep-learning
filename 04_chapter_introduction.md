@@ -216,11 +216,11 @@ Datasets, the largest models trained on them, and the compute spent on one train
 
 |Year|Dataset|Largest trained model (parameters)|Compute per training run (floating-point operations)|
 |:--|:-|:-|:-|
-|1970|Iris, $10^2$ flowers|$10^1$|$10^5$|
-|1998|MNIST, $10^5$ handwritten digits|$10^5$|$10^{13}$|
-|2012|ImageNet, $10^6$ labeled images|$10^8$|$10^{18}$|
-|2020|Web text, $10^{11}$ tokens|$10^{11}$|$10^{23}$|
-|2025|Web text, $10^{13}$ tokens|$10^{12}$|$10^{26}$|
+|1970|Iris, $10^2$ flowers| $10^1$| $10^5$|
+|1998|MNIST, $10^5$ handwritten digits| $10^5$| $10^{13}$|
+|2012|ImageNet, $10^6$ labeled images| $10^8$| $10^{18}$|
+|2020|Web text, $10^{11}$ tokens| $10^{11}$| $10^{23}$|
+|2025|Web text, $10^{13}$ tokens| $10^{12}$| $10^{26}$|
 
 Raw scale alone was not enough; several algorithmic and systems breakthroughs unlocked modern deep learning:
 

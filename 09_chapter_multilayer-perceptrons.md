@@ -76,7 +76,7 @@
 - [Predicting House Prices on Kaggle](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house)
   - [The Dataset and the Log-RMSE Metric](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#the-dataset-and-the-log-rmse-metric)
   - [Leakage-Free Preprocessing](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#leakage-free-preprocessing)
-  - [Model Selection via $K$-Fold Cross-Validation](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#model-selection-via-k-fold-cross-validation)
+  - Model Selection via $K$-Fold Cross-Validation
     - [Shared 5-Fold Splits and the Linear Baseline](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#shared-5-fold-splits-and-the-linear-baseline)
     - [An MLP with Weight Decay](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#an-mlp-with-weight-decay)
   - [Submitting Predictions](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#subsec_kaggle_submission)

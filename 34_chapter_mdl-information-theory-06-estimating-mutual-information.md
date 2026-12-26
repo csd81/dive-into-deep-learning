@@ -1267,7 +1267,7 @@ representation.
     1. Show that $\tau \ell \to \max\\{0, \max\_{j \geq 2} s\_j - s\_1\\}$ as
        $\tau \to 0$, and that
 
-       $$\ell = \log N - \frac{1}{\tau}\Big(s\_1 - \frac{1}{N}\sum\_{j=1}^N s\_j\Big) + O(\tau^{-2}) \quad \textrm{as } \tau \to \infty.$$
+       $\displaystyle \ell = \log N - \frac{1}{\tau}\Big(s\_1 - \frac{1}{N}\sum\_{j=1}^N s\_j\Big) + O(\tau^{-2}) \quad \textrm{as } \tau \to \infty.$
 
        Which negatives drive the gradient in each limit
        (Wang & Liu, 2021)?
@@ -1301,14 +1301,14 @@ representation.
        position $J$ and the other $N - 1$ positions hold the negatives. Show
        that
 
-       $$P(J = i \mid x, y\_1, \ldots, y\_N) = \frac{e^{\textrm{pmi}(x, y\_i)}}{\sum\_{j=1}^N e^{\textrm{pmi}(x, y\_j)}}.$$
+       $\displaystyle P(J = i \mid x, y\_1, \ldots, y\_N) = \frac{e^{\textrm{pmi}(x, y\_i)}}{\sum\_{j=1}^N e^{\textrm{pmi}(x, y\_j)}}.$
 
        Use Gibbs' inequality to conclude that every critic
        $T(x, y) = \textrm{pmi}(x, y) + c(x)$ minimizes
        $\mathcal{L}\_{\textrm{NCE}}$.
     1. For this critic, show that
 
-       $$\hat{I}\_{\textrm{NCE}} = I(X;Y) - \mathbb{E}\left[\log \frac{1}{N}\sum\_{j=1}^N e^{\textrm{pmi}(x, y\_j)}\right].$$
+       $\displaystyle \hat{I}\_{\textrm{NCE}} = I(X;Y) - \mathbb{E}\left[\log \frac{1}{N}\sum\_{j=1}^N e^{\textrm{pmi}(x, y\_j)}\right].$
 
        Use the law of large numbers to argue that the correction tends to
        zero as $N \to \infty$ when $I(X;Y)$ is finite. Evaluate the
@@ -1354,7 +1354,7 @@ representation.
    corpus, with marginals $p(w)$ and $p(o)$. Averaged over the corpus, the
    loss is
 
-   $$\ell = -\sum\_{w, o} p(w, o) \log \sigma\big(s(w, o)\big) - K \sum\_{w} p(w) \sum\_{o} P(o) \log \sigma\big(-s(w, o)\big),$$
+   $\displaystyle \ell = -\sum\_{w, o} p(w, o) \log \sigma\big(s(w, o)\big) - K \sum\_{w} p(w) \sum\_{o} P(o) \log \sigma\big(-s(w, o)\big),$
 
    where $\sigma(s) = 1/(1 + e^{-s})$ is the sigmoid. Assume that the
    embeddings have enough dimensions for every score $s(w, o)$ to be chosen
@@ -1444,7 +1444,7 @@ $\mathbf{q}$ splits the held-out log-loss into two pieces:
 $$
 \mathbb{E}\big[-\log q\_y\big]
 = \mathbb{E}\_{\mathbf{q}}\big[D\_{\textrm{KL}}\big(\bar{\mathbf{p}}(\mathbf{q}) \\,\\|\\, \mathbf{q}\big)\big]
-+ \mathbb{E}\_{\mathbf{q}}\big[H\big(\bar{\mathbf{p}}(\mathbf{q})\big)\big].
+{} + \mathbb{E}\_{\mathbf{q}}\big[H\big(\bar{\mathbf{p}}(\mathbf{q})\big)\big].
 $$
 
 The first term measures miscalibration in nats: it vanishes if and only if

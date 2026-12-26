@@ -1054,7 +1054,7 @@ Jordan block, a repeated eigenvalue with only a single eigenvector
 The refined prediction $k \approx \tfrac{\sqrt\kappa}{2}(\log 10^6 + \log k)$
 matches closely ($8.6$, $9.2$, $9.8$), and at $\kappa = 10^4$, heavy ball takes
 $1{,}056$ steps, a ratio of $10.6$ (exercise
-[Heavy ball: the double root and the factor $k$](#ex_mdl-gradient-based-optimization-write-heavy-ball-eqref)).
+Heavy ball: the double root and the factor $k$).
 Nesterov's $508$ iterations at $\kappa = 1000$ sit cleanly between the two,
 just as its contraction factor $0.968$ versus heavy ball's $0.939$ predicts.
 Because all three methods evaluate only one gradient per step, momentum's
@@ -1111,9 +1111,7 @@ what changes when gradients are noisy
        the equivalence stated after [Eq. 35.1.3](#eq_mdl-opt-smoothness).
     1. Consider
 
-       $$
-       f(\mathbf{w}) = \frac1n \sum\_{i=1}^n \log\big(1 + \exp(-y\_i\\, \mathbf{x}\_i^\top \mathbf{w})\big) + \frac{\nu}{2}\\|\mathbf{w}\\|^2
-       $$
+       $\displaystyle f(\mathbf{w}) = \frac1n \sum\_{i=1}^n \log\big(1 + \exp(-y\_i\\, \mathbf{x}\_i^\top \mathbf{w})\big) + \frac{\nu}{2}\\|\mathbf{w}\\|^2$
 
        with labels $y\_i = \pm 1$ and $\nu = 0.1$—the `loss` function that we
        will use in the data cell of [Newton's Method](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#subsec_mdl-why-not-newton), where
@@ -1179,7 +1177,7 @@ what changes when gradients are noisy
        double eigenvalues $\sqrt{\beta^\star}$ and $-\sqrt{\beta^\star}$. Show
        that the matrix then has only a single eigenvector, and that the $k$-th
        power of the Jordan block
-       $\left(\begin{smallmatrix}\rho&1\\\\0&\rho\end{smallmatrix}\right)$ has
+       $\left(\smallmatrix{\rho&1\\\\0&\rho}\right)$ has
        entry $k\rho^{k-1}$ above the diagonal.
     1. With $\\|\mathbf{e}\_k\\| \approx k\rho^k$ and
        $\log(1/\rho) \approx 2/\sqrt\kappa$, solve
@@ -1195,9 +1193,7 @@ what changes when gradients are noisy
    Lessard et al. (2016) define a one-dimensional function
    through its gradient:
 
-   $$
-   \nabla f(x) = \begin{cases} 25x, & x \lt  1, \\\\ x + 24, & 1 \le x \lt  2, \\\\ 25x - 24, & x \ge 2. \end{cases}
-   $$
+   $\displaystyle \nabla f(x) = \cases{ 25x, & x \lt  1, \\\\ x + 24, & 1 \le x \lt  2, \\\\ 25x - 24, & x \ge 2. }$
 
     1. Show that $f$ is $\mu$-strongly convex with $\mu = 1$ and $L$-smooth
        with $L = 25$.
@@ -1226,9 +1222,7 @@ what changes when gradients are noisy
    $p \times p$ block, which is tridiagonal with $2$ on the diagonal and $-1$
    on both off-diagonals, and define
 
-   $$
-   f\_p(\mathbf{x}) = \frac{L}{4} \left( \tfrac12\\, \mathbf{x}^\top \mathbf{A}\_p\\, \mathbf{x} - x\_1 \right).
-   $$
+   $\displaystyle f\_p(\mathbf{x}) = \frac{L}{4} \left( \tfrac12\\, \mathbf{x}^\top \mathbf{A}\_p\\, \mathbf{x} - x\_1 \right).$
 
     1. Show that $f\_p$ is convex and $L$-smooth.
     1. Show that if $\mathbf{x}$ is supported on the first $j$ coordinates,
@@ -1244,9 +1238,7 @@ what changes when gradients are noisy
        that every first-order method applied to $f\_{2k+1}$ satisfies, with
        $\mathbf{x}^\star$ the minimizer of $f\_{2k+1}$,
 
-       $$
-       f\_{2k+1}(\mathbf{x}\_k) - \min f\_{2k+1} \\;\ge\\; \frac{3L\\, \\|\mathbf{x}\_0 - \mathbf{x}^\star\\|^2}{32\\,(k+1)^2}.
-       $$
+       $\displaystyle f\_{2k+1}(\mathbf{x}\_k) - \min f\_{2k+1} \\;\ge\\; \frac{3L\\, \\|\mathbf{x}\_0 - \mathbf{x}^\star\\|^2}{32\\,(k+1)^2}.$
 
        Because the construction requires $d \ge 2k + 1$, the bound governs
        roughly the first $d/2$ iterations. In fixed dimension, long runs can
@@ -1263,7 +1255,7 @@ what changes when gradients are noisy
    Cohen et al. (2021) report that when momentum is added, the
    sharpness settles at a threshold different from $2/\eta$.
     1. Use the iteration matrix from problem
-       [Heavy ball: the double root and the factor $k$](#ex_mdl-gradient-based-optimization-write-heavy-ball-eqref)a to
+       Heavy ball: the double root and the factor $k$​a to
        show that heavy ball [Eq. 35.1.12](#eq_mdl-opt-heavy-ball) on
        $f(x) = \tfrac{\lambda}{2} x^2$ with $0 \le \beta \lt  1$ converges if and
        only if $0 \lt  \eta\lambda \lt  2 + 2\beta$. Derive the corresponding

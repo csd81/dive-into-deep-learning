@@ -2139,7 +2139,7 @@ This often makes classification with fully connected layers infeasible due to li
 heavy parametrization costs.
 Recall how we used channels of
 convolutional layers
-to predict classes in [NiN: $1 \times 1$ Convolutions and Global Average Pooling](12_chapter_convolutional-modern.md#sec_nin).
+to predict classes in NiN: $1 \times 1$ Convolutions and Global Average Pooling.
 Single-shot multibox detection uses the
 same technique to reduce model complexity.
 
@@ -2298,7 +2298,7 @@ we define the following downsampling block that
 halves the height and width of input feature maps.
 In fact,
 this block applies the design of VGG blocks
-in [Stacks of $3 \times 3$ Convolutions](12_chapter_convolutional-modern.md#subsec_vgg-blocks).
+in Stacks of $3 \times 3$ Convolutions.
 More concretely,
 each downsampling block consists of
 two $3\times3$ convolutional layers with padding of 1
@@ -2981,7 +2981,7 @@ works in the following steps:
 
 1. Use a $3\times 3$ convolutional layer with padding of 1 to transform the CNN output to a new output with $c$ channels. In this way, each unit along the spatial dimensions of the CNN-extracted feature maps gets a new feature vector of length $c$.
 1. Centered on each pixel of the feature maps, generate multiple anchor boxes of different scales and aspect ratios and label them.
-1. Using the length-$c$ feature vector at the center of each anchor box, predict the binary class (background or objects) and bounding box for this anchor box.
+1. Using the length- $c$ feature vector at the center of each anchor box, predict the binary class (background or objects) and bounding box for this anchor box.
 1. Consider those predicted bounding boxes whose  predicted classes are objects. Remove overlapped results using non-maximum suppression. The remaining  predicted bounding boxes for objects are the region proposals required by the region of interest pooling layer.
 
 It is worth noting that,

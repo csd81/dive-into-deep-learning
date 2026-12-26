@@ -280,7 +280,7 @@ $$
 
 using $2 \cdot d \cdot 4d = 8d^2$ weight parameters.
 
-Following Dauphin et al. (2017) and Shazeer (2020), modern Transformers replace [Eq. 11.1.5](#eq_ffn) with a bias-free **SwiGLU** gated linear unit, which takes the elementwise product of a $\textrm{SiLU}$-activated gate projection $\mathbf{x}\mathbf{W}\_g$ ($\textrm{SiLU}(z) = z \sigma(z)$) and a linear up-projection $\mathbf{x}\mathbf{W}\_1$ before projecting back down to $\mathbb{R}^d$ with $\mathbf{W}\_2$:
+Following Dauphin et al. (2017) and Shazeer (2020), modern Transformers replace [Eq. 11.1.5](#eq_ffn) with a bias-free **SwiGLU** gated linear unit, which takes the elementwise product of a $\textrm{SiLU}$-activated gate projection $\mathbf{x}\mathbf{W}\_g$ ($\textrm{SiLU}(z) = z \sigma(z)$​) and a linear up-projection $\mathbf{x}\mathbf{W}\_1$ before projecting back down to $\mathbb{R}^d$ with $\mathbf{W}\_2$:
 
 $$
 \textrm{FFN}\_{\textrm{SwiGLU}}(\mathbf{x}) = \bigl(\textrm{SiLU}(\mathbf{x}\mathbf{W}\_g) \odot (\mathbf{x}\mathbf{W}\_1)\bigr)\mathbf{W}\_2.
@@ -390,7 +390,7 @@ A **Transformer block** separates **token mixing** (multi-head attention across 
 4. <a id="ex_transformer-block-stream-variance" name="ex_transformer-block-stream-variance"></a>**Stream variance budget across depth.** In the pre-norm arrangement, every sublayer adds an update to the residual stream. Modify `signal_stats` so that `W_o` and `W_2` are drawn with std $0.02/\sqrt{2L}$ and all other matrices with std $0.02$, and compare against all matrices at std $0.02$ for $L \in \\{8, 16, 32, 64\\}$. Verify that the final stream RMS grows with $L$ without the scaling but stays near a constant under the $1/\sqrt{2L}$ rule.
 
 5. <a id="ex_transformer-block-ffn-width-rounding" name="ex_transformer-block-ffn-width-rounding"></a>**Rate of token collapse.** The prediction [Eq. 11.1.3](#eq_collapse-rate) has no factor for the FFN, on the argument that only the attention sublayer mixes across tokens while the FFN acts position-wise.
-   1. Modify `MiniBlock` so that the attention sublayer is skipped ($\mathbf{H} = \textrm{Norm}(\mathbf{X})$) and only the post-norm FFN runs, and re-run `signal_stats(pre_norm=False)` (remove its gradient lines, since no attention weight is used any more). How much token spread is left after 32 blocks?
+   1. Modify `MiniBlock` so that the attention sublayer is skipped ($\mathbf{H} = \textrm{Norm}(\mathbf{X})$​) and only the post-norm FFN runs, and re-run `signal_stats(pre_norm=False)` (remove its gradient lines, since no attention weight is used any more). How much token spread is left after 32 blocks?
    2. Now skip the FFN and keep the attention sublayer. How close does the measured spread come to [Eq. 11.1.3](#eq_collapse-rate) at $k = 8, 16, 32$?
    3. The FFN-only stack does contract a little. Which property of GELU lets a position-wise network add a small vector that all tokens share?
 
@@ -762,7 +762,7 @@ At position $t = 0$ (where only a single byte of context is available), `GPT` an
 
 ### Sampling from the Model <a id="subsec_gpt-sampling" name="subsec_gpt-sampling"></a>
 
-Autoregressive generation (`GPT.generate`) appends one token at a time: at each step it feeds the current prefix through the model, divides the final position's logits $\mathbf{z}\_t$ by a **temperature** $\tau \gt  0$, optionally masks all but the **top-$k$** highest logits to $-\infty$ (Fan et al., 2018), and samples the next token from $\textrm{softmax}(\mathbf{z}\_t / \tau)$ (greedy decoding, the limit $\tau \to 0$, is the case `top_k=1`):
+Autoregressive generation (`GPT.generate`) appends one token at a time: at each step it feeds the current prefix through the model, divides the final position's logits $\mathbf{z}\_t$ by a **temperature** $\tau \gt  0$, optionally masks all but the **top- $k$** highest logits to $-\infty$ (Fan et al., 2018), and samples the next token from $\textrm{softmax}(\mathbf{z}\_t / \tau)$ (greedy decoding, the limit $\tau \to 0$, is the case `top_k=1`):
 
 <a id="gpt-sampling-from-the-model-1" name="gpt-sampling-from-the-model-1"></a>
 
@@ -781,7 +781,7 @@ def generate(self, prefix, num_tokens, temperature=1.0, top_k=None):
     return ids.tolist()
 ```
 
-Sampling 120-byte continuations of `'The history of the '` under three `(temperature, top_k)` settings shows how lower temperature and top-$k$ filtering trade diversity for local coherence:
+Sampling 120-byte continuations of `'The history of the '` under three `(temperature, top_k)` settings shows how lower temperature and top- $k$ filtering trade diversity for local coherence:
 
 <a id="gpt-sampling-from-the-model-2" name="gpt-sampling-from-the-model-2"></a>
 
@@ -900,7 +900,7 @@ out = gpt2.generate(enc.encode('Alan Turing theorized that computers '
 d2l.print_wrapped(enc.decode(out))
 ```
 
-Switching to stochastic top-$k$ sampling (`temperature=0.8, top_k=50`) over 40 subword tokens produces a fluent, varied completion:
+Switching to stochastic top- $k$ sampling (`temperature=0.8, top_k=50`) over 40 subword tokens produces a fluent, varied completion:
 
 <a id="gpt-loading-gpt-2-5" name="gpt-loading-gpt-2-5"></a>
 
@@ -952,7 +952,7 @@ A **decoder-only GPT** places $L$ causal `TransformerBlock` layers between a tok
    1. Show that on any passage of $N\_B$ UTF-8 bytes that `enc.encode` tokenizes into $N\_T$ subword tokens, the exact **bits-per-byte (bpb)** of a subword model with mean per-token negative log-likelihood $\mathcal{L}\_{\textrm{tok}}$ (in nats/token) is $\textrm{bpb} = \frac{N\_T \\, \mathcal{L}\_{\textrm{tok}}}{N\_B \ln 2}$.
    2. Evaluate both our 4.8M-parameter byte-level `model` and pretrained 124M-parameter `gpt2` in bits-per-byte on the first 10,000 bytes of the WikiText-103 validation set.
 
-5. **Top-$p$ (nucleus) sampling.** Extend `GPT.generate` with an optional `top_p` argument ($0 \lt  p \lt  1$) (Holtzman et al., 2020) that sorts the temperature-scaled probabilities in descending order and masks out tokens beyond the smallest prefix whose cumulative probability exceeds $p$. Compare completions from `gpt2` on the prompt `"Alan Turing theorized that computers would"` using `top_p=0.9, temperature=0.8` versus unfiltered `temperature=1.2`.
+5. **Top- $p$ (nucleus) sampling.** Extend `GPT.generate` with an optional `top_p` argument ($0 \lt  p \lt  1$) (Holtzman et al., 2020) that sorts the temperature-scaled probabilities in descending order and masks out tokens beyond the smallest prefix whose cumulative probability exceeds $p$. Compare completions from `gpt2` on the prompt `"Alan Turing theorized that computers would"` using `top_p=0.9, temperature=0.8` versus unfiltered `temperature=1.2`.
 
 6. <a id="ex_gpt-qk-norm-sensitivity" name="ex_gpt-qk-norm-sensitivity"></a>**Learning-rate stability with QK-Norm.** Train our 6-block byte-level `GPT` across peak learning rates $\eta \in \\{2\times 10^{-3}, 6\times 10^{-3}, 1.5\times 10^{-2}\\}$ with standard `CausalAttention` versus a variant that applies `RMSNorm(d_h)` to `q` and `k` inside `CausalAttention.qkv` ([Query--Key Normalization (QK-Norm)](#subsec_qk-norm)). How does QK-Norm shift the maximum stable learning rate?
 
@@ -985,7 +985,7 @@ from d2l import torch as d2l
 
 #### The Cached Forward Pass <a id="subsec_kv-cache-cached-forward" name="subsec_kv-cache-cached-forward"></a>
 
-Why do we cache keys and values $(\mathbf{K}\_{1:t}, \mathbf{V}\_{1:t})$ at each block rather than queries $\mathbf{Q}\_{1:t}$ or residual states $\mathbf{H}\_{1:t}$? Under causal masking, query $\mathbf{q}\_s$ ($s \lt  t$) is used only when emitting token $s+1$ and is never referenced again. And caching the *post-RoPE* keys $\mathbf{k}\_s$ and values $\mathbf{v}\_s$ (each of shape $(B, H\_{\textrm{kv}}, 1, d\_h)$) means past tokens never need to be re-projected by $\mathbf{W}\_k, \mathbf{W}\_v$ or re-rotated by RoPE.
+Why do we cache keys and values $(\mathbf{K}\_{1:t}, \mathbf{V}\_{1:t})$ at each block rather than queries $\mathbf{Q}\_{1:t}$ or residual states $\mathbf{H}\_{1:t}$? Under causal masking, query $\mathbf{q}\_s$ ($s \lt  t$) is used only when emitting token $s+1$ and is never referenced again. And caching the *post-RoPE* keys $\mathbf{k}\_s$ and values $\mathbf{v}\_s$ (each of shape $(B, H\_{\textrm{kv}}, 1, d\_h)$​) means past tokens never need to be re-projected by $\mathbf{W}\_k, \mathbf{W}\_v$ or re-rotated by RoPE.
 
 `init_cache` pre-allocates zeroed key and value buffers `ks, vs` of shape $(B, H\_{\textrm{kv}}, T\_{\max}, d\_h)$ for each of the $L$ blocks. Figure: The cache buffer of one block during the step at position $t$ (one… shows one such buffer in the middle of generation: the slots before position $t$ are filled, the current step writes slot $t$, and the remaining slots are still zero and hidden by the mask.
 
@@ -1366,7 +1366,7 @@ Sharing keys and values across 4 query heads ($H\_{\textrm{kv}} = 2$, a $4\times
 
 #### Axis 2: Low-Rank Key--Value Projections <a id="subsec_kv-cache-low-rank" name="subsec_kv-cache-low-rank"></a>
 
-Instead of reducing the number of heads $H\_{\textrm{kv}}$, can we compress the $2 d$-dimensional concatenated key--value vector $[\mathbf{k}\_t; \mathbf{v}\_t] \in \mathbb{R}^{2d}$ of each token at layer $i$ into a rank-$r$ subspace ($r \ll 2d$)? We test this directly on pretrained **GPT-2 Small** (`124M`, where $d = 768$ and $2d = 1536$) on a passage of $T = 1024$ tokens of The Time Machine:
+Instead of reducing the number of heads $H\_{\textrm{kv}}$, can we compress the $2 d$-dimensional concatenated key--value vector $[\mathbf{k}\_t; \mathbf{v}\_t] \in \mathbb{R}^{2d}$ of each token at layer $i$ into a rank- $r$ subspace ($r \ll 2d$)? We test this directly on pretrained **GPT-2 Small** (`124M`, where $d = 768$ and $2d = 1536$) on a passage of $T = 1024$ tokens of The Time Machine:
 
 <a id="kv-cache-compressing-the-cache-further-1" name="kv-cache-compressing-the-cache-further-1"></a>
 
@@ -1517,7 +1517,7 @@ Summary of KV cache reduction mechanisms along the three factors of $M\_{\textrm
 
 ### Summary <a id="summary-3" name="summary-3"></a>
 
-**KV caching** stores the post-RoPE keys and values of past tokens so each decoding step projects only the single new token (`n = 1`), reducing projection work across $T$ generated tokens from $O(T^2)$ to $O(T)$ token evaluations (and attention scoring from $O(T^3)$ to $O(T^2)$) while producing identical logits. On the hardware roofline (Figure: The fp32 roofline of an RTX 4090), serving splits into compute-bound **prefill** ($n = T\_p$ prompt tokens processed in parallel at high arithmetic intensity) and memory-bandwidth-bound **decode** ($n = 1$ token per step at low arithmetic intensity). **Batched decoding** amortizes weight reads across $B$ concurrent sequences ([Eq. 11.3.2](#eq_kv-cache-batch-throughput)), scaling throughput linearly with $B$ until KV cache traffic dominates and throughput saturates at $\mathcal{B}\_{\textrm{HBM}} / M\_{\textrm{KV}}(n, 1)$. To raise both capacity and large-batch throughput, modern architectures compress $M\_{\textrm{KV}} = 2 b L n H\_{\textrm{kv}} d\_h$ ([Eq. 11.3.1](#eq_kv-cache-bytes)) along three orthogonal axes (Table: Summary of KV cache reduction mechanisms along the three factors of…): head count (**GQA/MQA**), channel width (**low-rank KV / MLA**), and sequence length (**sliding windows with attention sinks**).
+**KV caching** stores the post-RoPE keys and values of past tokens so each decoding step projects only the single new token (`n = 1`), reducing projection work across $T$ generated tokens from $O(T^2)$ to $O(T)$ token evaluations (and attention scoring from $O(T^3)$ to $O(T^2)$​) while producing identical logits. On the hardware roofline (Figure: The fp32 roofline of an RTX 4090), serving splits into compute-bound **prefill** ($n = T\_p$ prompt tokens processed in parallel at high arithmetic intensity) and memory-bandwidth-bound **decode** ($n = 1$ token per step at low arithmetic intensity). **Batched decoding** amortizes weight reads across $B$ concurrent sequences ([Eq. 11.3.2](#eq_kv-cache-batch-throughput)), scaling throughput linearly with $B$ until KV cache traffic dominates and throughput saturates at $\mathcal{B}\_{\textrm{HBM}} / M\_{\textrm{KV}}(n, 1)$. To raise both capacity and large-batch throughput, modern architectures compress $M\_{\textrm{KV}} = 2 b L n H\_{\textrm{kv}} d\_h$ ([Eq. 11.3.1](#eq_kv-cache-bytes)) along three orthogonal axes (Table: Summary of KV cache reduction mechanisms along the three factors of…): head count (**GQA/MQA**), channel width (**low-rank KV / MLA**), and sequence length (**sliding windows with attention sinks**).
 
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
@@ -2289,7 +2289,7 @@ On a small 60,000-image dataset without data augmentation or large-scale pretrai
 
 ### Summary <a id="summary-5" name="summary-5"></a>
 
-**Vision Transformers (ViT)** convert an image of shape $(C, H, W)$ into a sequence of $m = (H/p)(W/p)$ tokens via a stride-$p$ convolution (`PatchEmbedding`), prepend a `<cls>` token, add learned 1D positional embeddings, and apply a bidirectional pre-norm Transformer encoder (Figure: The vision transformer on a $96 \times 96$ image). Without positional embeddings, a ViT is strictly permutation-invariant over its patches; with learned 1D positional embeddings, the trained model relies heavily on the patch layout, even though ten epochs on Fashion-MNIST imprint the 2D grid onto its position table only faintly. Because ViT lacks the built-in 2D locality and translation equivariance of convolutions, a parameter-matched ResNet outperforms it when trained from scratch on small unaugmented datasets, whereas ViT overtakes CNNs at large pretraining scales and provides a unified token interface for multimodal models.
+**Vision Transformers (ViT)** convert an image of shape $(C, H, W)$ into a sequence of $m = (H/p)(W/p)$ tokens via a stride- $p$ convolution (`PatchEmbedding`), prepend a `<cls>` token, add learned 1D positional embeddings, and apply a bidirectional pre-norm Transformer encoder (Figure: The vision transformer on a $96 \times 96$ image). Without positional embeddings, a ViT is strictly permutation-invariant over its patches; with learned 1D positional embeddings, the trained model relies heavily on the patch layout, even though ten epochs on Fashion-MNIST imprint the 2D grid onto its position table only faintly. Because ViT lacks the built-in 2D locality and translation equivariance of convolutions, a parameter-matched ResNet outperforms it when trained from scratch on small unaugmented datasets, whereas ViT overtakes CNNs at large pretraining scales and provides a unified token interface for multimodal models.
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 

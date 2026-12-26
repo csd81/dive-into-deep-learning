@@ -205,7 +205,7 @@ rule will identify $c\_a$ for every other base.
 
 A loss function builds on the table above using sums, products, quotients, and
 compositions. Let $g$ and $h$ be differentiable at $x$ (for the chain rule,
-assume $h$ is differentiable at $x$ and $g$ is differentiable at $h(x)$). Then:
+assume $h$ is differentiable at $x$ and $g$ is differentiable at $h(x)$​). Then:
 
 * **Sum rule.** $\frac{d}{dx}\bigl(g(x) + h(x)\bigr) = g'(x) + h'(x)$.
 * **Product rule.** $\frac{d}{dx}\bigl(g(x)\\, h(x)\bigr) = g(x)h'(x) + g'(x)h(x)$.
@@ -628,7 +628,7 @@ $\log2+\tfrac{x}{2}+\tfrac{x^2}{8}$. Its quadratic coefficient $\tfrac18$ is
 the exact constant to which $\text{gap}/\epsilon^2$ converged for the logistic
 loss $\ell(w)=s(-w)$.
 
-The same idea extends to any degree $n$. The degree-$n$ **Taylor polynomial**
+The same idea extends to any degree $n$. The degree- $n$ **Taylor polynomial**
 of $f$ at $x\_0$ is
 
 $$
@@ -1130,7 +1130,7 @@ approximation, the sum, product, and chain rules let us differentiate any
 composition built from a short table of elementary functions, such as
 $s'=\sigma$ for the softplus. To go from slopes at single points to guarantees
 over intervals, we rely on the Mean Value Theorem and its higher-order
-extension, the Lagrange remainder, which bounds the error of the degree-$n$
+extension, the Lagrange remainder, which bounds the error of the degree- $n$
 Taylor polynomial by a multiple of $|x-x\_0|^{n+1}$ whenever $f^{(n+1)}$ is
 bounded.
 
@@ -1157,7 +1157,7 @@ subgradient in floating point, the effect on training is negligible.
     1. Logistic regression with one weight $w$, inputs $a\_i \in \mathbb{R}$,
        and labels $y\_i \in \\{-1, 1\\}$ minimizes
 
-       $$\ell(w) = \frac{1}{n}\sum\_{i=1}^{n} \log\bigl(1 + e^{-y\_i a\_i w}\bigr).$$
+       $\displaystyle \ell(w) = \frac{1}{n}\sum\_{i=1}^{n} \log\bigl(1 + e^{-y\_i a\_i w}\bigr).$
 
        Express $\ell''$ in terms of $\sigma$. Find the smallest $L$ for which
        $\ell'$ is $L$-Lipschitz on all of $\mathbb{R}$, and the step sizes for
@@ -1173,7 +1173,7 @@ subgradient in floating point, the effect on training is negligible.
 1. **Entropy extremes.** The binary entropy of a coin that shows heads with
    probability $p$ is
 
-   $$H(p) = -p\log p - (1-p)\log(1-p), \qquad 0 \lt  p \lt  1.$$
+   $\displaystyle H(p) = -p\log p - (1-p)\log(1-p), \qquad 0 \lt  p \lt  1.$
 
     1. Find the minimum of $f(x) = x\log x$ on $x \ge 0$, where $f(0) = 0$ is
        the limiting value. Why does the minimum not lie at the boundary
@@ -1211,7 +1211,7 @@ subgradient in floating point, the effect on training is negligible.
    $x$, weight decay $\lambda \gt  0$, and a single training example whose label
    times input equals $1$ minimizes
 
-   $$F(x) = \max(0, 1 - x) + \frac{\lambda}{2}x^2.$$
+   $\displaystyle F(x) = \max(0, 1 - x) + \frac{\lambda}{2}x^2.$
 
     1. Compute the subdifferential of the hinge loss $\max(0, 1-x)$ at every
        $x$ from [Eq. 34.1.9](#eq_mdl-subgrad).
@@ -1241,7 +1241,7 @@ subgradient in floating point, the effect on training is negligible.
        argument not cover $\mathrm{ReLU}(x) - \mathrm{ReLU}(-x)$?
     1. Show that for every real $c$,
 
-       $$k\_c(x) = \mathrm{ReLU}(x) + \mathrm{ReLU}(-x) + c\\,\bigl(x - \mathrm{ReLU}(x) + \mathrm{ReLU}(-x)\bigr) = |x|.$$
+       $\displaystyle k\_c(x) = \mathrm{ReLU}(x) + \mathrm{ReLU}(-x) + c\\,\bigl(x - \mathrm{ReLU}(x) + \mathrm{ReLU}(-x)\bigr) = |x|.$
 
        Predict the value that autograd returns for $k\_c'(0)$, and check the
        prediction for $c = 0$, $1$, and $5$. For which $c$ is the returned
@@ -1308,7 +1308,7 @@ subgradient in floating point, the effect on training is negligible.
        Expand $T(T(x))$ around $x^\star$ to third order, and show that a
        period-2 orbit near $x^\star$ exists and attracts nearby iterates if
 
-       $$3 f'''(x^\star)^2 - f''(x^\star)\\, f''''(x^\star) \gt  0.$$
+       $\displaystyle 3 f'''(x^\star)^2 - f''(x^\star)\\, f''''(x^\star) \gt  0.$
 
        Derive the half-width $|a - b|/2$ of the orbit to leading order in
        $\delta$.

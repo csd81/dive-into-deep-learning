@@ -69,7 +69,7 @@ Its magnitude $|\det\mathbf{A}|$ is the factor by which the map scales area,
 and its sign records whether the images of $\mathbf{e}\_1$ and $\mathbf{e}\_2$
 preserve their counter-clockwise orientation. For $\mathbf{A}$, we get
 $1 \cdot 3 - 2 \cdot (-1) = 5$. Swapping the two columns of $\mathbf{A}$
-produces $\left(\begin{smallmatrix}2 & 1\\\\ 3 & -1\end{smallmatrix}\right)$,
+produces $\left(\smallmatrix{2 & 1\\\\ 3 & -1}\right)$,
 which spans the exact same parallelogram with its edges listed in the reverse
 order, and its determinant flips sign to $-2 - 3 = -5$. For the singular
 matrix $\mathbf{B}$, we get $2 \cdot 2 - 1 \cdot 4 = 0$: the unit square
@@ -119,9 +119,9 @@ $$
 \begin{aligned}
 0 &= \det(\ldots, \mathbf{u}+\mathbf{w}, \ldots, \mathbf{u}+\mathbf{w}, \ldots) \\
   &= \det(\ldots, \mathbf{u}, \ldots, \mathbf{u}, \ldots)
-   + \det(\ldots, \mathbf{u}, \ldots, \mathbf{w}, \ldots) \\
+   {} + \det(\ldots, \mathbf{u}, \ldots, \mathbf{w}, \ldots) \\
   &\quad + \det(\ldots, \mathbf{w}, \ldots, \mathbf{u}, \ldots)
-   + \det(\ldots, \mathbf{w}, \ldots, \mathbf{w}, \ldots).
+   {} + \det(\ldots, \mathbf{w}, \ldots, \mathbf{w}, \ldots).
 \end{aligned}
 $$
 
@@ -156,7 +156,7 @@ leaving
 $$
 \det(\mathbf{a}\_1, \mathbf{a}\_2)
  = ps\\,\det(\mathbf{e}\_1, \mathbf{e}\_2)
- + rq\\,\det(\mathbf{e}\_2, \mathbf{e}\_1)
+ {} + rq\\,\det(\mathbf{e}\_2, \mathbf{e}\_1)
  = ps - qr,
 $$
 
@@ -222,8 +222,8 @@ $$
 \begin{aligned}
 \det \mathbf{M}
  &= 2 \det \begin{bmatrix} 3 & 1 \\\\ 1 & 2 \end{bmatrix}
-  - 1 \det \begin{bmatrix} 1 & 0 \\\\ 1 & 2 \end{bmatrix}
-  + 0 \det \begin{bmatrix} 1 & 0 \\\\ 3 & 1 \end{bmatrix} \\
+  {} - 1 \det \begin{bmatrix} 1 & 0 \\\\ 1 & 2 \end{bmatrix}
+  {} + 0 \det \begin{bmatrix} 1 & 0 \\\\ 3 & 1 \end{bmatrix} \\
  &= 2 \cdot 5 - 1 \cdot 2 + 0 = 8.
 \end{aligned}
 $$
@@ -250,8 +250,8 @@ $$
 
 Running the same argument backwards from column $n$ covers lower triangular
 matrices. Better still, it extends to blocks. Consider a *block upper
-triangular* matrix $\left(\begin{smallmatrix}\mathbf{D}\_1 & \ast\\\\ \mathbf{0} &
-\mathbf{D}\_2\end{smallmatrix}\right)$ whose square diagonal blocks
+triangular* matrix $\left(\smallmatrix{\mathbf{D}\_1 & \ast\\\\ \mathbf{0} &
+\mathbf{D}\_2}\right)$ whose square diagonal blocks
 $\mathbf{D}\_1$ and $\mathbf{D}\_2$ need not be triangular themselves. Any
 nonzero permutation term must pick its entries in the columns of
 $\mathbf{D}\_1$ from the rows of $\mathbf{D}\_1$, because everything underneath
@@ -306,7 +306,7 @@ If $\mathbf{B}$ scales areas by $\det\mathbf{B}$ and $\mathbf{A}$ scales them
 by $\det\mathbf{A}$, then applying $\mathbf{B}$ followed by $\mathbf{A}$
 should scale areas by the product of the two factors. Let us check two
 examples. For our running matrix, $\mathbf{A}^2 =
-\left(\begin{smallmatrix}-1 & 8\\\\ -4 & 7\end{smallmatrix}\right)$, which has
+\left(\smallmatrix{-1 & 8\\\\ -4 & 7}\right)$, which has
 $\det\mathbf{A}^2 = -7 + 32 = 25 = 5^2$. For the composite of
 [Composition](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#subsec_mdl-composition), $\det(\mathbf{R}\_{90}\mathbf{T}) = 0 \cdot
 1 - (-1) \cdot 1 = 1$, matching $\det\mathbf{R}\_{90} \cdot \det\mathbf{T} =
@@ -378,10 +378,7 @@ throughout the rest of this chapter:
    $\det\mathbf{Q}^\top = \det\mathbf{Q}$ on $\mathbf{Q}^\top\mathbf{Q} =
    \mathbf{I}$ gives
 
-   $$
-   \det(\mathbf{Q})^2 = \det(\mathbf{Q}^\top)\det(\mathbf{Q})
-    = \det(\mathbf{Q}^\top\mathbf{Q}) = \det(\mathbf{I}) = 1,
-   $$
+   $\displaystyle \det(\mathbf{Q})^2 = \det(\mathbf{Q}^\top)\det(\mathbf{Q}) = \det(\mathbf{Q}^\top\mathbf{Q}) = \det(\mathbf{I}) = 1,$
 
    so $\det\mathbf{Q} = \pm 1$. Rigid motions never change volume, and the
    sign distinguishes orientation-preserving rotations ($\det = +1$) from
@@ -538,7 +535,7 @@ First, the scaled identity $0.1\\,\mathbf{I}\_{400}$ is as well-behaved as a
 matrix can be, with inverse $10\\,\mathbf{I}\_{400}$, yet its
 determinant $10^{-400}$ is so tiny that it underflows beneath the smallest
 positive double-precision floating-point number. Second, the extreme shear
-$\left(\begin{smallmatrix}1 & 10^8\\\\ 0 & 1\end{smallmatrix}\right)$ has
+$\left(\smallmatrix{1 & 10^8\\\\ 0 & 1}\right)$ has
 determinant $1$, yet changing its lower-left entry by just $10^{-8}$ makes it
 singular ([Exercise: Determinant and near-singularity](#ex_mdl-geometry-linear-algebraic-ops-det-near-singular)).
 
@@ -654,7 +651,7 @@ directly to eigenvalues and singular values.
    in general. This problem finds the exceptions for $\mathbf{R}\_{90}$.
     1. Find all $2 \times 2$ matrices $\mathbf{X}$ with
        $\mathbf{X}\mathbf{R}\_{90} = \mathbf{R}\_{90}\mathbf{X}$, and show that
-       they are $\left(\begin{smallmatrix}p & -q\\\\ q & p\end{smallmatrix}\right)
+       they are $\left(\smallmatrix{p & -q\\\\ q & p}\right)
        = p\mathbf{I} + q\mathbf{R}\_{90}$.
     1. Using $\mathbf{R}\_{90}^2 = -\mathbf{I}$, show that
        $(p\mathbf{I} + q\mathbf{R}\_{90})(r\mathbf{I} + s\mathbf{R}\_{90}) =
@@ -685,7 +682,7 @@ directly to eigenvalues and singular values.
        \mathbf{q}\_2 \cdots \mathbf{q}\_n]$, compute
        $\mathbf{Q}^\top\mathbf{H}\mathbf{Q}$, and use multiplicativity.
     1. Find the unit vector $\mathbf{u}$ whose reflection sends $(3, 4)$ to
-       $(5, 0)$ (hint: $\mathbf{u}$ is parallel to $(3, 4) - (5, 0)$), write
+       $(5, 0)$ (hint: $\mathbf{u}$ is parallel to $(3, 4) - (5, 0)$​), write
        down $\mathbf{H}$, and check $\det\mathbf{H} = -1$. Reflections of this
        kind, applied column by column, are how libraries factor a matrix into
        an orthogonal and a triangular factor.
@@ -707,8 +704,8 @@ directly to eigenvalues and singular values.
        not know that the matrix is triangular. It factors it with row
        exchanges, like any other matrix.)
     1. The text states that a change of $10^{-8}$ in the lower left entry
-       makes the shear $\left(\begin{smallmatrix}1 & 10^8\\\\ 0 &
-       1\end{smallmatrix}\right)$ singular. Verify it, and show that no
+       makes the shear $\left(\smallmatrix{1 & 10^8\\\\ 0 &
+       1}\right)$ singular. Verify it, and show that no
        smaller change of a single entry does.
 
 1. <a id="ex_mdl-geometry-linear-algebraic-ops-det-rank-one-update" name="ex_mdl-geometry-linear-algebraic-ops-det-rank-one-update"></a>**Determinant of a rank-one update.** ● A *planar flow*
@@ -723,7 +720,7 @@ directly to eigenvalues and singular values.
        $\det(\mathbf{u}\mathbf{w}^\top) = 0$ for $n \times n$ matrices with
        $n \ge 2$.
     1. Verify the two factorizations
-       $$\begin{aligned}\begin{bmatrix}\mathbf{I} & -\mathbf{u}\\\\ \mathbf{w}^\top & 1\end{bmatrix} &= \begin{bmatrix}\mathbf{I} & \mathbf{0}\\\\ \mathbf{w}^\top & 1\end{bmatrix}\begin{bmatrix}\mathbf{I} & -\mathbf{u}\\\\ \mathbf{0}^\top & 1 + \mathbf{w}\cdot\mathbf{u}\end{bmatrix} \\\\ &= \begin{bmatrix}\mathbf{I} & -\mathbf{u}\\\\ \mathbf{0}^\top & 1\end{bmatrix}\begin{bmatrix}\mathbf{I} + \mathbf{u}\mathbf{w}^\top & \mathbf{0}\\\\ \mathbf{w}^\top & 1\end{bmatrix}.\end{aligned}$$
+       $\displaystyle \aligned{\bmatrix{\mathbf{I} & -\mathbf{u}\\\\ \mathbf{w}^\top & 1} &= \bmatrix{\mathbf{I} & \mathbf{0}\\\\ \mathbf{w}^\top & 1}\bmatrix{\mathbf{I} & -\mathbf{u}\\\\ \mathbf{0}^\top & 1 + \mathbf{w}\cdot\mathbf{u}} \\\\ &= \bmatrix{\mathbf{I} & -\mathbf{u}\\\\ \mathbf{0}^\top & 1}\bmatrix{\mathbf{I} + \mathbf{u}\mathbf{w}^\top & \mathbf{0}\\\\ \mathbf{w}^\top & 1}.}$
        Use the permutation formula [Eq. 33.2.7](#eq_mdl-det-permutation) to show
        that a matrix whose last column is $\mathbf{e}\_{n+1}$ has the
        determinant of its upper-left $n \times n$ block. Deduce

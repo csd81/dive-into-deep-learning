@@ -162,9 +162,9 @@ $$
 \begin{aligned}
 (\mathbf{x}\_i + \mathbf{p}\_i)^\top \mathbf{A}\\, (\mathbf{x}\_j + \mathbf{p}\_j)
 &= \underbrace{\mathbf{x}\_i^\top \mathbf{A}\\, \mathbf{x}\_j}\_{\textrm{content--content}}
-+ \underbrace{\mathbf{x}\_i^\top \mathbf{A}\\, \mathbf{p}\_j}\_{\textrm{content--position}} \\
+{} + \underbrace{\mathbf{x}\_i^\top \mathbf{A}\\, \mathbf{p}\_j}\_{\textrm{content--position}} \\
 &\quad + \underbrace{\mathbf{p}\_i^\top \mathbf{A}\\, \mathbf{x}\_j}\_{\textrm{position--content}}
-+ \underbrace{\mathbf{p}\_i^\top \mathbf{A}\\, \mathbf{p}\_j}\_{\textrm{position--position}}.
+{} + \underbrace{\mathbf{p}\_i^\top \mathbf{A}\\, \mathbf{p}\_j}\_{\textrm{position--position}}.
 \end{aligned}
 $$
 
@@ -277,9 +277,7 @@ Two additional schemes leave token, query, and key vectors untouched:
   subtracts a linear distance penalty directly from the causal attention
   scores in head $h \in \\{1, \ldots, H\\}$:
 
-  $$
-  \mathrm{score}\_{ij} = \frac{\mathbf{q}\_i^\top \mathbf{k}\_j}{\sqrt{d\_h}} - m\_h\\,(i - j), \qquad m\_h = 2^{-8h/H}.
-  $$
+  $\displaystyle \mathrm{score}\_{ij} = \frac{\mathbf{q}\_i^\top \mathbf{k}\_j}{\sqrt{d\_h}} - m\_h\\,(i - j), \qquad m\_h = 2^{-8h/H}.$
 
   <p align="right">(10.4.6)</p>
 
@@ -478,12 +476,12 @@ print(f'byte bigram: perplexity {np.exp(-np.log(bigram[x, y]).mean()):.1f}')
 ```
 
 At the training length ($n = 128$), RoPE achieves the lowest perplexity
-($7.3$), ahead of learned ($9.6$), sinusoidal ($9.7$--$9.8$), and ALiBi ($9.9$--$10.0$), all
+($7.3$), ahead of learned ($9.6$), sinusoidal ($9.7$-- $9.8$), and ALiBi ($9.9$-- $10.0$), all
 of which improve on the byte-bigram baseline ($11.6$); NoPE remains at the
 bigram level in this small two-block model.
 
 At $n = 512$, the three schemes whose representations encounter out-of-range
-values degrade sharply: learned embeddings hit untrained rows ($128$--$511$),
+values degrade sharply: learned embeddings hit untrained rows ($128$-- $511$),
 sinusoidal slow columns take unseen values, and RoPE's low-frequency pairs
 rotate to angles never seen during training. ALiBi's perplexity remains flat
 at $9.9$. To see why, we measure the fraction of attention weight that ALiBi's
@@ -604,7 +602,7 @@ Unmasked self-attention is permutation equivariant, satisfying $f(\boldsymbol{\P
    the sinusoidal table [Eq. 10.4.1](#eq_sinusoidal-def) of width $d$, with the
    frequencies $\omega\_m = 1/10000^{2m/d}$.
     1. Show that
-       $$\mathbf{p}\_i^\top \mathbf{p}\_{i+\delta} = \sum\_{m=0}^{d/2-1} \cos(\delta\\,\omega\_m),$$
+       $\displaystyle \mathbf{p}\_i^\top \mathbf{p}\_{i+\delta} = \sum\_{m=0}^{d/2-1} \cos(\delta\\,\omega\_m),$
        derive $\\|\mathbf{p}\_i - \mathbf{p}\_{i+\delta}\\|^2$ from it, and
        conclude that both quantities depend on the offset $\delta$ alone.
     1. Conclude that $\mathbf{p}\_i = \mathbf{p}\_{i'}$ only if
@@ -683,7 +681,7 @@ Unmasked self-attention is permutation equivariant, satisfying $f(\boldsymbol{\P
    and let $\delta = j - i$ be the offset of the key position $j$ from the
    query position $i$.
     1. Show that the RoPE score [Eq. 10.4.4](#eq_rope-goal) equals
-       $$\sum\_{m=0}^{d\_h/2-1} \\|\mathbf{q}^{(m)}\\|\\, \\|\mathbf{k}^{(m)}\\| \cos(\delta\\,\omega\_m - \psi\_m),$$
+       $\displaystyle \sum\_{m=0}^{d\_h/2-1} \\|\mathbf{q}^{(m)}\\|\\, \\|\mathbf{k}^{(m)}\\| \cos(\delta\\,\omega\_m - \psi\_m),$
        where $\psi\_m$ is the angle from $\mathbf{k}^{(m)}$ to
        $\mathbf{q}^{(m)}$ (the $\varphi$ of Figure: Rotary embeddings rotate each two-dimensional feature pair of the…
        with the opposite sign).
@@ -1353,7 +1351,7 @@ windowed runtime scales linearly, reaching a $\gt  30\times$ speedup at $n =
 the tile count predicts. The count treats every visited tile as the same
 amount of work, so it is an upper bound on the gain and not an estimate of it.
 
-In FlexAttention every visited tile of a width-$b$ band is cut by the mask
+In FlexAttention every visited tile of a width- $b$ band is cut by the mask
 boundary (Figure: Tiles visited by a fused kernel, for $T = 16$ tile rows) and pays for elementwise masking,
 whereas the interior tiles of the causal triangle run unmasked.
 
@@ -1457,10 +1455,10 @@ chunk starting at $t\_0$ with pre-chunk state $(\mathbf{S}, \mathbf{z})$,
 
 $$
 \mathbf{o}\_t^\top = \frac{\phi(\mathbf{q}\_t)^\top \mathbf{S}
-  + \sum\_{t\_0 \le s \le t} \phi(\mathbf{q}\_t)^\top\phi(\mathbf{k}\_s)\\,
+  {} + \sum\_{t\_0 \le s \le t} \phi(\mathbf{q}\_t)^\top\phi(\mathbf{k}\_s)\\,
     \mathbf{v}\_s^\top}
   {\phi(\mathbf{q}\_t)^\top \mathbf{z}
-  + \sum\_{t\_0 \le s \le t} \phi(\mathbf{q}\_t)^\top\phi(\mathbf{k}\_s)},
+  {} + \sum\_{t\_0 \le s \le t} \phi(\mathbf{q}\_t)^\top\phi(\mathbf{k}\_s)},
 $$
 
 <p align="right">(10.6.3)</p>
@@ -1640,7 +1638,7 @@ Sliding-window attention restricts each query to the $w$ most recent keys, reduc
    elementwise, on $n = 512$ random queries and keys of width `d_h`.
     1. For each map, compute the causal linear-attention weight matrix
        with entries
-       $$\frac{\phi(\mathbf{q}\_t)^\top \phi(\mathbf{k}\_s)}{\sum\_{s' \leq t} \phi(\mathbf{q}\_t)^\top \phi(\mathbf{k}\_{s'})}, \qquad s \leq t,$$
+       $\displaystyle \frac{\phi(\mathbf{q}\_t)^\top \phi(\mathbf{k}\_s)}{\sum\_{s' \leq t} \phi(\mathbf{q}\_t)^\top \phi(\mathbf{k}\_{s'})}, \qquad s \leq t,$
        and measure its maximum absolute difference from the causal softmax
        weight matrix `d2l.masked_softmax(Q @ K.T / math.sqrt(d_h),
        d2l.causal_mask(n))`, and the mean entropy of its rows.
@@ -1659,7 +1657,7 @@ Sliding-window attention restricts each query to the $w$ most recent keys, reduc
 1. **An exact feature map.** ● The softmax kernel $K(\mathbf{q},
    \mathbf{k}) = \exp(\mathbf{q}^\top \mathbf{k} / \sqrt{d\_h})$ also
    factorizes, but only with infinitely many features.
-    1. Expand $K$ in its Taylor series, and show that the degree-$p$
+    1. Expand $K$ in its Taylor series, and show that the degree- $p$
        term equals $\phi\_p(\mathbf{q})^\top \phi\_p(\mathbf{k})$ for a
        feature map $\phi\_p$ of dimension $d\_h^p$ built from the $p$-fold
        tensor product of its argument.
@@ -1680,7 +1678,7 @@ Sliding-window attention restricts each query to the $w$ most recent keys, reduc
 
 1. <a id="ex_attention-at-scale-decaying-state" name="ex_attention-at-scale-decaying-state"></a>[code] **A decaying state.** ● Give the state of
    [Eq. 10.6.2](#eq_linear-attn-recurrence) a scalar decay $\gamma \in (0, 1)$,
-   $$\mathbf{S}\_t = \gamma\\, \mathbf{S}\_{t-1} + \phi(\mathbf{k}\_t)\\,\mathbf{v}\_t^\top, \qquad \mathbf{z}\_t = \gamma\\, \mathbf{z}\_{t-1} + \phi(\mathbf{k}\_t).$$
+   $\displaystyle \mathbf{S}\_t = \gamma\\, \mathbf{S}\_{t-1} + \phi(\mathbf{k}\_t)\\,\mathbf{v}\_t^\top, \qquad \mathbf{z}\_t = \gamma\\, \mathbf{z}\_{t-1} + \phi(\mathbf{k}\_t).$
     1. Show that the parallel form now weights the contribution of position
        $s$ to the output at $t$ by $\gamma^{t-s}$, and implement it by
        rescaling the cumulative sums of `linear_attention_parallel` with
@@ -1716,7 +1714,7 @@ subspace feature, or contribute a negligible vector.
 To understand what trained attention heads compute, we adopt the mechanistic
 circuit formulation of Elhage et al. (2021) on the
 attention-only language model `TinyCharLM` ([Section 10.4](#sec_positional-information)).
-Each head factors into two rank-$d\_h$ bilinear/linear operators on the
+Each head factors into two rank- $d\_h$ bilinear/linear operators on the
 *residual stream*: a *QK circuit* that determines which positions are
 attended to, and an *OV circuit* that determines how attended vectors alter
 output logits. Using this decomposition, we show why a one-layer model can
@@ -1790,7 +1788,7 @@ Studying the products $\mathbf{W}\_{\mathrm{QK}}$ and
 $\mathbf{W}\_{\mathrm{OV}}$ rather than the individual factors eliminates
 gauge freedom ($\mathbf{W}\_o \mathbf{G}^{-1}$ and $\mathbf{G}\mathbf{W}\_v$
 yield the exact same $\mathbf{W}\_{\mathrm{OV}}$ for any invertible
-$\mathbf{G} \in \mathbb{R}^{d\_h \times d\_h}$) and makes the rank-$d\_h$
+$\mathbf{G} \in \mathbb{R}^{d\_h \times d\_h}$) and makes the rank- $d\_h$
 subspace bottleneck explicit.
 
 #### Residual Representations Across Layers <a id="residual-representations-across-layers" name="residual-representations-across-layers"></a>
@@ -1826,9 +1824,7 @@ attention layers can express:
   semidefinite Gram matrix $\mathbf{E}\mathbf{E}^\top$ (Exercise [Tied bigrams](#ex_what-attention-computes-tied-bigrams)).
 * **One block ($N = 1$):**
 
-  $$
-  \mathbf{z}\_i = \mathbf{E}\\,\mathbf{e}\_{x\_i} + \sum\_{m=1}^{H} \sum\_{j \leq i} \alpha\_{ij}^{m}\\; \mathbf{E}\\,\mathbf{W}\_{\mathrm{OV}}^{m}\\,\mathbf{e}\_{x\_j}.
-  $$
+  $\displaystyle \mathbf{z}\_i = \mathbf{E}\\,\mathbf{e}\_{x\_i} + \sum\_{m=1}^{H} \sum\_{j \leq i} \alpha\_{ij}^{m}\\; \mathbf{E}\\,\mathbf{W}\_{\mathrm{OV}}^{m}\\,\mathbf{e}\_{x\_j}.$
 
   <p align="right">(10.7.3)</p>
 
@@ -1998,7 +1994,7 @@ for num_blks, model, hist in runs:
 ```
 
 All three two-block runs achieve more than $90\\%$ later-copy accuracy (losses of
-roughly $0.2$--$0.4$ nats), whereas the one-block model stalls above $3$ nats
+roughly $0.2$-- $0.4$ nats), whereas the one-block model stalls above $3$ nats
 ($\sim 10\\%$ accuracy, only boosting the unigram set of tokens present in the
 context). The first-copy loss ends slightly *above* the chance value $\log 64$
 in every run. All four models have learned to favor tokens that already
@@ -2251,7 +2247,7 @@ $$
 
 and $\approx 0.47$ on repeated tokens alone. Splitting test positions by
 $K = 1$ (unique) versus $K \gt  1$ (repeated) shows that the three runs reach
-$0.97$ or more on unique tokens and roughly $0.7$--$0.9$ on repeated tokens, well
+$0.97$ or more on unique tokens and roughly $0.7$-- $0.9$ on repeated tokens, well
 above the $0.47$ single-token baseline. A plausible reason, which we do not
 test here, is that the model also matches longer $n$-gram context and prefers
 certain RoPE offsets (Exercise [Paths through two blocks](#ex_what-attention-computes-paths)):
@@ -2447,7 +2443,7 @@ Each attention head acts on the residual stream through two matrices of rank at 
    of block 1 wrote into the stream.
     1. For every pair of head $m$ of block 1 and head $m'$ of block 2 of
        `model_two`, compute the $64 \times 64$ matrix
-       $$\mathbf{E}\\, \mathbf{W}\_{\mathrm{QK}}^{2m'}\\, \mathbf{W}\_{\mathrm{OV}}^{1m}\\, \mathbf{E}^\top,$$
+       $\displaystyle \mathbf{E}\\, \mathbf{W}\_{\mathrm{QK}}^{2m'}\\, \mathbf{W}\_{\mathrm{OV}}^{1m}\\, \mathbf{E}^\top,$
        whose entry $(a, b)$ scores a query token $a$ against a key whose
        predecessor was $b$. Measure the fraction of rows whose largest
        entry lies on the diagonal, as the copy test of

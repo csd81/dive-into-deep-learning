@@ -391,7 +391,7 @@ where $\mathbf{R}\_\theta$ is the $2 \times 2$ rotation matrix, and rotate
 the starting point alongside it, $\mathbf{x}\_0 = \mathbf{R}\_\theta (1, 1)^\top$,
 so that the initial point retains the same components along both curvature
 axes. At $\theta = \pi/4$, this gives
-$\mathbf{A} = \left(\begin{smallmatrix}500.5 & -499.5\\\\ -499.5 & 500.5\end{smallmatrix}\right)$.
+$\mathbf{A} = \left(\smallmatrix{500.5 & -499.5\\\\ -499.5 & 500.5}\right)$.
 The code below defines the valley, a loop that counts steps to reach the
 target tolerance, and the three optimizer updates.
 
@@ -739,7 +739,7 @@ weights ([Decoupled Weight Decay (AdamW)](15_chapter_optimization-02-adam-and-ad
 $\mathbf{x}$ for the weights). Inside Adam, however, those two mechanisms
 diverge. Feeding the penalized gradient into [Eq. 35.5.3](#eq_mdl-opt-adam) and
 isolating the decay term (setting $\beta\_1 = 0$ for clarity, so the update
-is $-\eta\\,(\mathbf{g}\_t + \lambda\mathbf{w}\_t)/(\sqrt{\hat{\mathbf{v}}\_t} + \epsilon)$),
+is $-\eta\\,(\mathbf{g}\_t + \lambda\mathbf{w}\_t)/(\sqrt{\hat{\mathbf{v}}\_t} + \epsilon)$​),
 the per-step shrinkage of coordinate $i$ becomes
 
 $$
@@ -892,7 +892,7 @@ maximum a posteriori (MAP) solution of a Gaussian prior on the weights
 ([Section 36.6](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-maximum_likelihood)), whereas AdamW turns $\lambda$ into
 the radius $1/\lambda$ of an $\ell\_\infty$ constraint box
 (Xie & Li, 2024). Exercise
-[AdamW's implicit $\ell\_\infty$ constraint](#ex_mdl-adaptive-stochastic-methods-adamw-linf) connects this box
+AdamW's implicit $\ell\_\infty$ constraint connects this box
 directly to constrained optimization.
 
 ### Warmup <a id="subsec_mdl-schedules-warmup" name="subsec_mdl-schedules-warmup"></a>
@@ -1226,7 +1226,7 @@ equalizing the singular directions of a layer's update.
    nonincreasing (Zinkevich, 2003).
     1. Prove that the regret satisfies
 
-       $$\sum\_{t=1}^{T} f\_t(\mathbf{x}\_t) - \min\_{\mathbf{x} \in \mathcal{C}} \sum\_{t=1}^{T} f\_t(\mathbf{x}) \\;\le\\; \frac{D^2}{2\eta\_T} + \frac{G^2}{2} \sum\_{t=1}^{T} \eta\_t.$$
+       $\displaystyle \sum\_{t=1}^{T} f\_t(\mathbf{x}\_t) - \min\_{\mathbf{x} \in \mathcal{C}} \sum\_{t=1}^{T} f\_t(\mathbf{x}) \\;\le\\; \frac{D^2}{2\eta\_T} + \frac{G^2}{2} \sum\_{t=1}^{T} \eta\_t.$
 
        Start from $f\_t(\mathbf{x}\_t) - f\_t(\mathbf{x}) \le \mathbf{g}\_t^\top(\mathbf{x}\_t - \mathbf{x})$
        and use that the projection does not increase distances to points
@@ -1316,7 +1316,7 @@ equalizing the singular directions of a layer's update.
     1. For an $m \times n$ layer, count the operations needed to invert the
        full $mn \times mn$ matrix and apply it, against inverting the two
        factors and applying them by [Eq. 35.5.9](#eq_mdl-opt-kronecker)
-       ($O(m^3 + n^3 + mn(m + n))$). Evaluate both counts at $m = n = 4096$
+       ($O(m^3 + n^3 + mn(m + n))$​). Evaluate both counts at $m = n = 4096$
        and at $m = 4096$, $n = 16384$.
     1. For a single gradient $\mathbf{G} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$,
        set $\mathbf{P}\_{\mathrm{l}} = \mathbf{G}\mathbf{G}^\top$ and

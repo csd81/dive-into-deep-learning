@@ -182,7 +182,7 @@ $\mathbf{1}^\top\mathbf{d} = \sum\_i d\_i\\, y\_i\tilde{\mathbf{w}}^{\star\top}\
 Thus an entire line segment of multiplier vectors is optimal, all yielding the
 same $\tilde{\mathbf{w}}^\star$ and the same dual value; projected ascent from
 $\mathbf{0}$ simply returns one point on that segment. At each endpoint of the
-segment, one of the four margin-$1$ points actually has $\alpha\_i = 0$
+segment, one of the four margin- $1$ points actually has $\alpha\_i = 0$
 (Exercise [Support vectors and the dual value](#ex_mdl-constrained-optimization-duality-offset-folded-svm-dual)c).
 Remember that complementary slackness runs in one direction: $\alpha\_i \gt  0$
 guarantees margin $1$, but margin $1$ does not force $\alpha\_i \gt  0$.
@@ -338,7 +338,7 @@ d2l.plot(lams, [q, np.full_like(lams, p_star)], 'lambda', 'value',
 
 Unlike the clipping curve, which rose smoothly to touch $p^\star$, this tent
 peaks at $-\tfrac12$, a full quarter below the primal optimum. Notice that a
-strictly feasible point certainly exists—$x = \tfrac14$ lies in the interior of
+strictly feasible point certainly exists— $x = \tfrac14$ lies in the interior of
 $\mathcal{D}$ with $g(\tfrac14) = -\tfrac14 \lt  0$—so the gap is caused entirely
 by the lack of convexity, not by a failure of Slater's condition. Returning to
 panel (b) of Figure: The supporting-line geometry of duality, the image curve
@@ -425,7 +425,7 @@ minimizing $-x^2$ on $[0, 1]$ subject to $x \le \tfrac12$.
 
 1. **A dual certificate for $\ell\_1$ minimization.** Basis pursuit,
 
-   $$\min\_{\mathbf{x}}\\; \\|\mathbf{x}\\|\_1 \quad \textrm{subject to} \quad \mathbf{A}\mathbf{x} = \mathbf{b},$$
+   $\displaystyle \min\_{\mathbf{x}}\\; \\|\mathbf{x}\\|\_1 \quad \textrm{subject to} \quad \mathbf{A}\mathbf{x} = \mathbf{b},$
 
    with $\mathbf{A} \in \mathbb{R}^{m \times n}$ and $m \lt  n$, selects a sparse
    solution of an underdetermined linear system. Its constraints are affine,
@@ -471,7 +471,7 @@ minimizing $-x^2$ on $[0, 1]$ subject to $x \le \tfrac12$.
        $\mathbf{G}\_S^\top$), and move $\boldsymbol{\alpha}^\star\_S + t\mathbf{d}$ in
        each direction until a coordinate reaches zero. Verify that both
        endpoints are dual feasible, have dual value $\tfrac{41}{98}$, and give
-       the same $\tilde{\mathbf{w}}^\star$. Which margin-$1$ point has
+       the same $\tilde{\mathbf{w}}^\star$. Which margin- $1$ point has
        $\alpha\_i = 0$ at each endpoint? What does this say about reading
        "support vector" off the multipliers? (You should find the endpoints
        $(0, 0.204, 0, 0, 0, 0.192, 0, 0.441)$ and
@@ -533,7 +533,7 @@ minimizing $-x^2$ on $[0, 1]$ subject to $x \le \tfrac12$.
    the cheapest plan $\boldsymbol{\Gamma}$ that moves the mass $\mathbf{p}$ to
    the mass $\mathbf{r}$,
 
-   $$\mathrm{OT} = \min\_{\boldsymbol{\Gamma} \ge 0}\\; \sum\_{i,j} C\_{ij} \Gamma\_{ij} \quad \textrm{subject to} \quad \boldsymbol{\Gamma} \mathbf{1} = \mathbf{p}, \\;\\; \boldsymbol{\Gamma}^\top \mathbf{1} = \mathbf{r},$$
+   $\displaystyle \mathrm{OT} = \min\_{\boldsymbol{\Gamma} \ge 0}\\; \sum\_{i,j} C\_{ij} \Gamma\_{ij} \quad \textrm{subject to} \quad \boldsymbol{\Gamma} \mathbf{1} = \mathbf{p}, \\;\\; \boldsymbol{\Gamma}^\top \mathbf{1} = \mathbf{r},$
 
    a linear program with $nm$ variables. Entropic regularization
    (Cuturi, 2013) adds $\varepsilon \sum\_{i,j} \Gamma\_{ij} (\log \Gamma\_{ij} - 1)$
@@ -549,7 +549,7 @@ minimizing $-x^2$ on $[0, 1]$ subject to $x \le \tfrac12$.
        $\Gamma\_{ij} \ge 0$ be left out of the Lagrangian?
     1. Show that the dual function is
 
-       $$q(\boldsymbol{\phi}, \boldsymbol{\psi}) = \mathbf{p}^\top \boldsymbol{\phi} + \mathbf{r}^\top \boldsymbol{\psi} - \varepsilon \sum\_{i,j} e^{(\phi\_i + \psi\_j - C\_{ij}) / \varepsilon},$$
+       $\displaystyle q(\boldsymbol{\phi}, \boldsymbol{\psi}) = \mathbf{p}^\top \boldsymbol{\phi} + \mathbf{r}^\top \boldsymbol{\psi} - \varepsilon \sum\_{i,j} e^{(\phi\_i + \psi\_j - C\_{ij}) / \varepsilon},$
 
        and that maximizing it exactly over $\boldsymbol{\phi}$ with
        $\boldsymbol{\psi}$ fixed gives the Sinkhorn update

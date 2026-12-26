@@ -410,7 +410,7 @@ form the *standard basis* of $\mathbb{R}^2$, though the slanted pair in
 Figure: Left: the span of a single nonzero vector $\mathbf{v}$ is the set of… is an equally good basis. A fundamental theorem of
 linear algebra (which we use without proof) states that every basis of a given
 subspace has the same number of vectors; that shared count is the subspace's
-*dimension*. This gives a crisp meaning to the $d$ in "$d$-dimensional space":
+*dimension*. This gives a crisp meaning to the $d$ in " $d$-dimensional space":
 $\mathbb{R}^d$ has dimension $d$ because $\mathbf{e}\_1, \ldots, \mathbf{e}\_d$
 is a basis. Likewise, our candidate line fits form a two-dimensional subspace
 of $\mathbb{R}^3$.
@@ -572,7 +572,7 @@ $$
 
 These are the matrix form of the $2 \times 2$ system we solved by hand:
 for the line fit, $\mathbf{A} = [\mathbf{1}\ \mathbf{t}]$ gives
-$\mathbf{A}^\top\mathbf{A} = \left(\begin{smallmatrix}3&3\\\\3&5\end{smallmatrix}\right)$
+$\mathbf{A}^\top\mathbf{A} = \left(\smallmatrix{3&3\\\\3&5}\right)$
 and $\mathbf{A}^\top\mathbf{y} = (6, 0)$. Whenever the columns of $\mathbf{A}$
 are linearly independent, $\mathbf{A}^\top\mathbf{A}$ is invertible and the
 optimal coefficients $\hat{\mathbf{x}}$ are unique. Even when the columns are
@@ -638,7 +638,7 @@ $$
 In matrix notation, this is $\mathbf{A} = \mathbf{Q}\mathbf{R}$, where
 $\mathbf{A} = [\mathbf{a}\_1\ \mathbf{a}\_2]$,
 $\mathbf{Q} = [\mathbf{q}\_1\ \mathbf{q}\_2]$, and
-$\mathbf{R} = \left(\begin{smallmatrix}5&0.6\\\\0&0.8\end{smallmatrix}\right)$
+$\mathbf{R} = \left(\smallmatrix{5&0.6\\\\0&0.8}\right)$
 collects the dot products $\mathbf{q}\_i\cdot\mathbf{a}\_j$. Notice why
 $\mathbf{R}$ is upper triangular: by construction, each $\mathbf{a}\_j$ depends
 only on $\mathbf{q}\_1, \ldots, \mathbf{q}\_j$.
@@ -985,7 +985,7 @@ $$
 &\iff -2\\,\mathbf{x}\cdot\bar{\mathbf{x}}\_1 + \\|\bar{\mathbf{x}}\_1\\|^2
       \lt  -2\\,\mathbf{x}\cdot\bar{\mathbf{x}}\_0 + \\|\bar{\mathbf{x}}\_0\\|^2 \\
 &\iff (\bar{\mathbf{x}}\_1 - \bar{\mathbf{x}}\_0)\cdot\mathbf{x}
-      - \tfrac12\bigl(\\|\bar{\mathbf{x}}\_1\\|^2 - \\|\bar{\mathbf{x}}\_0\\|^2\bigr) \gt  0.
+      {} - \tfrac12\bigl(\\|\bar{\mathbf{x}}\_1\\|^2 - \\|\bar{\mathbf{x}}\_0\\|^2\bigr) \gt  0.
 \end{aligned}
 $$
 
@@ -1132,7 +1132,7 @@ $(\mathbf{w}\_i - \mathbf{w}\_j)\cdot\mathbf{x} + (b\_i - b\_j) = 0$ where their
 two scores tie.
 
 To see this concretely, take our chapter's running matrix
-$\mathbf{A} = \left(\begin{smallmatrix}1&2\\\\-1&3\end{smallmatrix}\right)$ and
+$\mathbf{A} = \left(\smallmatrix{1&2\\\\-1&3}\right)$ and
 the input $\mathbf{x} = (2, -1)$. Row one yields $1\cdot 2 + 2\cdot(-1) = 0$,
 meaning $\mathbf{x}$ lies directly on the hyperplane through the origin with
 normal $(1, 2)$. Row two yields $-2 - 3 = -5$, placing $\mathbf{x}$ on the
@@ -1160,6 +1160,6 @@ with typical cosines of order $1/\sqrt{d}$, real image datasets are far from
 isotropic, so an observed cosine is meaningful only relative to unrelated pairs
 from the same distribution. Finally, the nearest-mean classifier defines a
 single hyperplane bisecting the two class means: it reaches about $92\\%$
-accuracy on t-shirts versus trousers, but drops to $72\\%$–$79\\%$ on visually
+accuracy on t-shirts versus trousers, but drops to $72\\%$– $79\\%$ on visually
 similar pairs where class spread along the boundary normal matters.
 

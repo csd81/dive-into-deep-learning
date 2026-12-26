@@ -13,7 +13,7 @@
 - [Attention Scoring and Masking](16_chapter_attention-01-queries-keys-and-values.md#sec_attention-scoring-functions)
   - [Dot-Product Attention](16_chapter_attention-01-queries-keys-and-values.md#dot-product-attention)
     - [A Worked Example](16_chapter_attention-01-queries-keys-and-values.md#subsec_attention-worked-example)
-    - [Score Variance and the $1/\sqrt{d}$ Factor](16_chapter_attention-01-queries-keys-and-values.md#score-variance-and-the-1-d-factor)
+    - Score Variance and the $1/\sqrt{d}$ Factor
   - [Masking](16_chapter_attention-01-queries-keys-and-values.md#masking)
     - [The Masked Softmax Operation](16_chapter_attention-01-queries-keys-and-values.md#the-masked-softmax-operation)
     - [Causal Masking](16_chapter_attention-01-queries-keys-and-values.md#causal-masking)

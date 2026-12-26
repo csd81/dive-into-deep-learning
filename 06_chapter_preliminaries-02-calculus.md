@@ -299,11 +299,11 @@ The derivative $f'(x) = \lim\_{h \to 0} \frac{f(x+h) - f(x)}{h}$ gives the slope
 
 1. [code] **Central differences versus forward differences.** ● The one-sided *forward difference* $\frac{f(x+h) - f(x)}{h}$ analyzed in this section has truncation error $O(h)$. The symmetric *central difference*
 
-   $$\frac{f(x+h) - f(x-h)}{2h}$$
+   $\displaystyle \frac{f(x+h) - f(x-h)}{2h}$
 
    evaluates $f$ at $x+h$ and $x-h$ so that the $O(h)$ quadratic terms cancel out. Write a central-difference version of `quotient_error` and evaluate it across our logarithmic grid of $h$ values in `float64`:
     1. For the quadratic loss $L(w) = 3w^2 - 4w + 2$ at $w = 1$, plot the forward-difference and central-difference error curves on the same log--log axes. Why does the central-difference error drop straight to machine epsilon ($\sim 10^{-16}$) even at large $h = 10^{-1}$ on a quadratic function?
-    1. Now repeat the comparison on a non-quadratic function, $f(x) = e^x$ at $x = 0$ (where $f'(0) = 1$). Compare the slope of the large-$h$ truncation branch of the central-difference curve against the slope-$1$ forward-difference branch, identify the optimal step size $h^\ast$ and minimum achievable error for each method, and explain both using the Taylor expansion $e^{\pm h} = 1 \pm h + \frac{h^2}{2} \pm \frac{h^3}{6} + \cdots$.
+    1. Now repeat the comparison on a non-quadratic function, $f(x) = e^x$ at $x = 0$ (where $f'(0) = 1$). Compare the slope of the large- $h$ truncation branch of the central-difference curve against the slope- $1$ forward-difference branch, identify the optimal step size $h^\ast$ and minimum achievable error for each method, and explain both using the Taylor expansion $e^{\pm h} = 1 \pm h + \frac{h^2}{2} \pm \frac{h^3}{6} + \cdots$.
 
 1. [code] **Gradient checking in `float64` versus `float32`.** ● Although finite differences are far too slow for training, central finite differences are the gold standard for unit-testing hand-derived or custom-kernel gradients.
     1. Write a function `central_gradient(f, x, h=1e-5)` that estimates $\nabla f(\mathbf{x})$ for $f: \mathbb{R}^n \to \mathbb{R}$ via central differences. Use it in `float64` to test the quadratic-form gradient identity $\nabla\_{\mathbf{x}}(\mathbf{x}^\top \mathbf{A} \mathbf{x}) = (\mathbf{A} + \mathbf{A}^\top)\mathbf{x}$ on a random *non-symmetric* $5 \times 5$ matrix $\mathbf{A}$ at a random vector $\mathbf{x} \in \mathbb{R}^5$, and report the maximum relative error across the five coordinates.
@@ -677,7 +677,7 @@ $$P(\mathcal{A} \cup \mathcal{B}) = P(\mathcal{A}) + P(\mathcal{B}) - P(\mathcal
 
 #### Random Variables and Distributions <a id="random-variables-and-distributions" name="random-variables-and-distributions"></a>
 
-A *random variable* $X$ maps outcomes in $\mathcal{S}$ to numerical values (for example, the number of heads in $100$ coin tosses maps $2^{100}$ sequences to $\\{0, \ldots, 100\\}$). A *discrete* random variable assigns probability mass $P(X = v)$ to each value $v$ (its *distribution* $P(X)$). A *continuous* random variable (such as a person's exact height) is described instead by a *probability density* $p(x)$ (Figure: A discrete random variable puts probability on individual values…), where the probability of landing in $[a, b]$ is the area under the density curve, $P(a \leq X \leq b) = \int\_a^b p(x)\\,dx$ ([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)).
+A *random variable* $X$ maps outcomes in $\mathcal{S}$ to numerical values (for example, the number of heads in $100$ coin tosses maps $2^{100}$ sequences to $\\{0, \ldots, 100\\}$). A *discrete* random variable assigns probability mass $P(X = v)$ to each value $v$ (its *distribution* $P(X)$​). A *continuous* random variable (such as a person's exact height) is described instead by a *probability density* $p(x)$ (Figure: A discrete random variable puts probability on individual values…), where the probability of landing in $[a, b]$ is the area under the density curve, $P(a \leq X \leq b) = \int\_a^b p(x)\\,dx$ ([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)).
 
 ![A discrete random variable puts probability on individual values (left). A continuous random variable has a density, and the probability of an interval is the area under the density (right).](img/probability-density.svg)
 
@@ -935,7 +935,7 @@ Probability reasons forward from a model to the likelihood of outcomes, whereas 
    healthy patients. Either test on its own has a false positive rate of
    10% and a false negative rate of 1%:
 
-   $$P(D\_i = 1 \mid H = 0) = 0.1, \quad P(D\_i = 0 \mid H = 1) = 0.01 \quad \textrm{for } i = 1, 2.$$
+   $\displaystyle P(D\_i = 1 \mid H = 0) = 0.1, \quad P(D\_i = 0 \mid H = 1) = 0.01 \quad \textrm{for } i = 1, 2.$
 
    For $H = 1$, the joint distribution factorizes as
    $P(D\_1, D\_2 \mid H = 1) = P(D\_1 \mid H = 1)\\, P(D\_2 \mid H = 1)$. For

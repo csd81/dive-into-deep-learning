@@ -49,7 +49,7 @@
     - [Matrix--Matrix Products](06_chapter_preliminaries-01-data-manipulation.md#matrix-matrix-products)
   - [Norms](06_chapter_preliminaries-01-data-manipulation.md#subsec_lin-algebra-norms)
     - [Euclidean Length and Angle](06_chapter_preliminaries-01-data-manipulation.md#euclidean-length-and-angle)
-    - [The $\ell\_1$, $\ell\_p$, and Frobenius Norms](06_chapter_preliminaries-01-data-manipulation.md#the-1-p-and-frobenius-norms)
+    - The $\ell\_1$, $\ell\_p$, and Frobenius Norms
   - [Eigenvectors and Eigenvalues](06_chapter_preliminaries-01-data-manipulation.md#subsec_lin-alg-eigenvalues)
   - [Summary](06_chapter_preliminaries-01-data-manipulation.md#summary-3)
   - [Exercises](06_chapter_preliminaries-01-data-manipulation.md#exercises-3)

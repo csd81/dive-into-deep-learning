@@ -159,7 +159,7 @@ loses nothing.
 
 Knowing the budget, we can now ask which codeword lengths minimize the
 expected length $\mathbb{E}[\ell] = \sum\_i p\_i \ell\_i$. Frequent symbols
-clearly deserve shorter codewords, yet assigning a length-$1$ codeword
+clearly deserve shorter codewords, yet assigning a length- $1$ codeword
 already consumes half of the entire Kraft budget.
 
 To find the ideal balance, let us temporarily relax the integer constraint
@@ -201,7 +201,7 @@ entropy, and Shannon lengths never exceed it by more than one bit. Both
 bounds follow from a single identity from
 [Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory), the cross-entropy decomposition,
 restated here in bits (where the subscript $2$ and superscript $(2)$ denote
-base-$2$ logarithms). The expected log-loss of a model $Q$ on data drawn
+base- $2$ logarithms). The expected log-loss of a model $Q$ on data drawn
 from $P$ splits into the entropy of $P$ and the Kullback–Leibler
 divergence from $P$ to $Q$:
 
@@ -287,7 +287,7 @@ carries only $\log\_2(1/0.9) = 0.15$ bits of surprisal. Still, every symbol
 code must spend at least one full bit on every `a`, more than six times its
 information content. If `a` occurs with probability $0.999$, the entropy
 drops to $0.011$ bits per symbol, yet any symbol code still spends $1$ bit.
-That "$+1$" penalty is the cost of rounding once per symbol. Coding blocks
+That " $+1$" penalty is the cost of rounding once per symbol. Coding blocks
 of $n$ symbols at a time amortizes it: treating an $n$-symbol block as a
 single symbol from a larger alphabet rounds up only once per block, driving
 the per-symbol overhead below $1/n$. Even coding *pairs* of `a`/`b` symbols
@@ -442,7 +442,7 @@ $$
 meaning the message is encoded in its total surprisal under the model plus
 at most two extra bits (for a known message length $n$). Rounding now
 happens once for the entire message rather than once per symbol. Moreover,
-codewords for different length-$n$ messages identify dyadic intervals
+codewords for different length- $n$ messages identify dyadic intervals
 inside disjoint message intervals, so by the first half of the Kraft proof
 they form a prefix code over messages. The entropy lower bound therefore
 applies to whole messages just as it did to single symbols: no matter what
@@ -511,7 +511,7 @@ practical file format adds minor framing overhead, and if the model itself
 is fixed in advance, both sides must already possess it.)
 
 The simplest model that learns on the fly is a counting model. An
-adaptive order-$m$ model predicts each character from the $m$ characters
+adaptive order- $m$ model predicts each character from the $m$ characters
 immediately preceding it, its *context* $s$, using
 
 $$
@@ -576,7 +576,7 @@ print(f'order 0 minus the letter-frequency entropy: {bits[0] - h_freq:.4f} '
 Adding context drops the code length from $4.08$ bits per character with no
 context down to $2.55$ bits per character with three characters of context,
 beating `zlib`'s $2.84$. Adding a fourth character, however, reverses the
-gain: the order-$4$ model climbs back up to $2.78$ bits per character. Most
+gain: the order- $4$ model climbs back up to $2.78$ bits per character. Most
 of its $27^4 \approx 530{,}000$ possible contexts appear too rarely in the
 novel for the model to learn their next-character probabilities, and every
 extra bit spent while those counts warm up goes directly into the file.
@@ -584,7 +584,7 @@ extra bit spent while those counts warm up goes directly into the file.
 By contrast, with no context at all there is very little to learn. The
 first line of output reports the entropy of the novel's empirical letter
 frequencies, $4.078$ bits per character, which is the rate a context-free coder would
-achieve if it knew those frequencies in advance. The order-$0$ model starts
+achieve if it knew those frequencies in advance. The order- $0$ model starts
 from scratch, and the final line measures the exact cost of learning them:
 just $0.0011$ bits per character, or $183$ bits across the entire book.
 Learning $26$ letter frequencies is cheap; learning half a million contexts
@@ -663,16 +663,16 @@ known as the *Bayesian information criterion*.
 In fact, our *The Time Machine* experiment was already applying MDL. An
 adaptive code length is a valid complete description of the data, with the
 cost of learning the model folded directly into the bit stream. For the
-order-$0$ model, that learning cost is tiny: charging
+order- $0$ model, that learning cost is tiny: charging
 $\tfrac12 \log\_2 n \approx 8.7$ bits for each of the $26$ free letter
 frequencies predicts about $226$ bits, reasonably close to the $183$ bits
 we actually observed (the criterion retains only the leading asymptotic
-term). For the order-$4$ model, learning a separate distribution for every
+term). For the order- $4$ model, learning a separate distribution for every
 observed context cost more bits than the fourth character of context saved,
 so the adaptive code length automatically favored order $3$.
 
 Notice that a naive parameter count would have missed the mark badly here.
-The order-$4$ model formally has $27^4 \cdot 26 \approx 14$ million free
+The order- $4$ model formally has $27^4 \cdot 26 \approx 14$ million free
 frequencies; at $8.7$ bits each, the Bayesian information criterion would
 assess a penalty of $120$ million bits for a novel that takes only $1.4$
 million bits uncompressed at eight bits per character. Parameter-counting
@@ -766,7 +766,7 @@ printed English and concluded that its entropy rate lies between roughly
 $0.6$ and $1.3$ bits per character (Shannon, 1951), far below the
 $\log\_2 27 = 4.75$ bits required for uniformly random letters and spaces.
 Notice that any working compressor establishes an *upper* bound on the
-entropy rate: our order-$3$ counting model's $2.55$ bits per character is
+entropy rate: our order- $3$ counting model's $2.55$ bits per character is
 one such upper bound, whereas no compressor can ever prove a lower bound.
 Returning to the chapter introduction, a language model with a loss of
 $1.2$ nats per character achieves $1.73$ bits per character, well below our
@@ -1029,7 +1029,7 @@ In short, no model can be less perplexed on average than the intrinsic
 randomness of the source permits. To get a sense of scale, suppose a text
 had an entropy rate of one bit per character, a value inside Shannon's
 range for English. Then no character-level model could beat an expected
-perplexity of $2$, one fair coin flip per letter, and our order-$3$
+perplexity of $2$, one fair coin flip per letter, and our order- $3$
 counting model's $5.84$ would sit far above the floor. For real text the
 floor is as uncertain as the entropy rate itself, which we know only
 through upper bounds.
@@ -1090,7 +1090,7 @@ an autoregressive language model, it compresses a sequence into its total
 surprisal plus at most two bits. Under a mismatched model $Q$, the expected
 code length is the cross-entropy $\textrm{CE}\_2(P, Q)$, and the KL
 divergence measures the overhead of using $Q$ instead of $P$. On
-*The Time Machine*, an adaptive order-$3$ counting model compresses the
+*The Time Machine*, an adaptive order- $3$ counting model compresses the
 text to $2.55$ bits per character and beats `zlib`, whereas order $4$ does
 worse because the bits spent learning its rarer contexts outweigh what the
 extra character saves, illustrating the minimum description length principle.
@@ -1174,7 +1174,7 @@ only after converting back to bits per character or bits per byte.
    networks.
     1. Extend the text's experiment to $m = 0, 1, \ldots, 8$. For each $m$,
        compare the adaptive code length with the per-character
-       cross-entropy of the order-$m$ model whose counts are taken from the
+       cross-entropy of the order- $m$ model whose counts are taken from the
        entire text, and with `zlib`.
     1. Explain why the adaptive code length has a minimum over $m$ while
        the cross-entropy of the fitted model keeps falling. Which order does
@@ -1238,7 +1238,7 @@ only after converting back to bits per character or bits per byte.
        well the chain compresses?
     1. [code] Simulate $10^5$ steps of the first chain and code them with
        the text's `adaptive_bits` at orders $0$, $1$ and $2$. Which orders
-       reach the rate, and what does the order-$0$ length converge to?
+       reach the rate, and what does the order- $0$ length converge to?
 
 1. <a id="ex_mdl-information-theory-typical-sets" name="ex_mdl-information-theory-typical-sets"></a>[code] **Typical and high-probability sets.** ● The code of
    [Typical Sequences](#subsec_mdl-aep) declares a binary string of length $n = 200$
@@ -1270,7 +1270,7 @@ only after converting back to bits per character or bits per byte.
    it depends on how a text is split into tokens.
     1. Show that $b^{\textrm{CE}\_b}$ is the same number for every log base
        $b$, where $\textrm{CE}\_b$ is the per-token cross-entropy in
-       base-$b$ units.
+       base- $b$ units.
     1. Two language models are evaluated on the same text of $10^6$
        characters. The tokenizer of model A splits it into
        $2.5 \times 10^5$ tokens, and A reaches a per-token perplexity of

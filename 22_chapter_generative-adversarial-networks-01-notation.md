@@ -14,7 +14,7 @@ Notation used in this chapter.
 |:--|:--|:--|:--|
 | $p$, $q$, $m = \tfrac12(p + q)$ | data, generator, and balanced mixture densities | [Section 16.1](#sec_basic_gan) | $p\_{\textrm{data}}$, $p\_g$ |
 | $x \sim p$, $x' \sim q$; $y \in \\{0, 1\\}$ | real sample, generated sample, and source label ($1$ = real) | [Section 16.1](#sec_basic_gan) | |
-| $z \in \mathbb{R}^{d\_z}$, $G$ | latent vector and generator network ($x' = G(z)$) | [Section 16.1](#sec_basic_gan) | |
+| $z \in \mathbb{R}^{d\_z}$, $G$ | latent vector and generator network ($x' = G(z)$​) | [Section 16.1](#sec_basic_gan) | |
 | $D$; $V(D)$ | critic/discriminator realness logit; minimax value function | [Section 16.1](#sec_basic_gan) | |
 | $\rho = p/q$, $\lambda = \log(p/q)$ | density ratio and log density ratio | [Section 16.1](#sec_basic_gan) | |
 | $w\_{\textrm{sat}}$, $w\_{\textrm{ns}}$, $w\_{\textrm{Rp}}$ | per-sample generator gradient weights (saturating, non-saturating, relativistic) | [Section 16.1](#sec_basic_gan), [Section 16.3](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_relativistic) | |
@@ -402,7 +402,7 @@ $$
 \begin{aligned}
 &D\_{\textrm{KL}}\big(\mathcal{N}(\mu\_0, \Sigma\_0) \\,\\|\\, \mathcal{N}(\mu\_1, \Sigma\_1)\big) \\
 &\qquad = \tfrac12 \Big[ \mathrm{tr}(\Sigma\_1^{-1} \Sigma\_0)
-+ (\mu\_1 - \mu\_0)^\top \Sigma\_1^{-1} (\mu\_1 - \mu\_0) \\
+{} + (\mu\_1 - \mu\_0)^\top \Sigma\_1^{-1} (\mu\_1 - \mu\_0) \\
 &\qquad\qquad - d\_x + \log \tfrac{\det \Sigma\_1}{\det \Sigma\_0} \Big].
 \end{aligned}
 $$
@@ -657,7 +657,7 @@ A generative adversarial network trains an implicit generator $x' = G(z)$ withou
     1. Conclude that $V(D^\star + b) \lt  V(D^\star)$ for every constant $b \neq 0$.
     1. Expand to second order in $b$ to show
 
-       $$V(D^\star + b) - V(D^\star) = -\frac{b^2}{2} \int \frac{p q}{p + q}\\, dx + O(b^3),$$
+       $\displaystyle V(D^\star + b) - V(D^\star) = -\frac{b^2}{2} \int \frac{p q}{p + q}\\, dx + O(b^3),$
 
        with coefficient in $[0, \tfrac12]$. When $p$ and $q$ are nearly disjoint, how tightly do finite samples pin down the additive constant of $D$?
 
@@ -686,7 +686,7 @@ A generative adversarial network trains an implicit generator $x' = G(z)$ withou
 
 1. <a id="ex_gan-finite-sample-critic" name="ex_gan-finite-sample-critic"></a>[extended] **Finite samples and critic capacity.** ●● When the sample size exceeds the number of critic parameters by a factor of $\tilde O(1/\epsilon^2)$, the empirical critic value concentrates within $\epsilon$ of its population value (Arora et al., 2017). Fix the generator to the true data distribution ($G(z) = z A + \mu\_p$, so $q = p$).
     1. Train 2-hidden-layer critics of width 4, 16, 128, and 1,024 on $n \in \\{100, 1000, 10000\\}$ fixed training points from $p$ (Adam at $10^{-3}$, 4,000 steps of batch size 256). Plot the generalization gap between the training loss and the population loss on fresh draws against parameter count.
-    1. The Fashion-MNIST critic in [Training an MLP GAN on Fashion-MNIST](#subsec_gan_fashion_mnist) has $\sim 530{,}000$ parameters and trains on 60,000 images. Design and run a test using the Fashion-MNIST test set to check whether its sub-$2\log 2$ loss reflects memorization of the training set or genuine discrepancy between $p$ and $q$.
+    1. The Fashion-MNIST critic in [Training an MLP GAN on Fashion-MNIST](#subsec_gan_fashion_mnist) has $\sim 530{,}000$ parameters and trains on 60,000 images. Design and run a test using the Fashion-MNIST test set to check whether its sub- $2\log 2$ loss reflects memorization of the training set or genuine discrepancy between $p$ and $q$.
 
 [Discussions](https://d2l.discourse.group/t/36808)
 
@@ -757,7 +757,7 @@ Each loss assigns a different nonnegative divergence to the same pair $(p, q)$ b
 
 #### The Bayes-Risk Gap <a id="the-bayes-risk-gap" name="the-bayes-risk-gap"></a>
 
-Symmetric classification losses apply a single margin payoff $\ell$ to $D(x)$ on real samples and to $-D(x')$ on generated samples ($\ell\_p(t) = \ell(t)$, $\ell\_q(t) = \ell(-t)$):
+Symmetric classification losses apply a single margin payoff $\ell$ to $D(x)$ on real samples and to $-D(x')$ on generated samples ($\ell\_p(t) = \ell(t)$, $\ell\_q(t) = \ell(-t)$​):
 
 $$
 V\_\ell(D) \\;=\\; \mathbb{E}\_{x \sim p}\big[\ell(D(x))\big] + \mathbb{E}\_{x' \sim q}\big[\ell(-D(x'))\big].
@@ -833,7 +833,7 @@ In LSGAN (Mao et al., 2017), the critic regresses onto targets $1$ (real) and $0
 
 #### The Fenchel–Young Variational Bound ($f$-GAN) <a id="the-fenchelyoung-variational-bound-f-gan" name="the-fenchelyoung-variational-bound-f-gan"></a>
 
-Because [Eq. 16.2.2](#eq_gan_margin) applies the same payoff to $D$ and $-D$, its Bayes risk satisfies $L(\eta) = L(1 - \eta)$, so every classification gap $\Delta\_\ell(p, q)$ is symmetric in $p$ and $q$ and bounded above by $L(\tfrac12)$ (Exercise [Symmetric $f$-divergences from classification losses](#ex_objectives-divergences-a-loss-can-reach)). Reaching asymmetric or unbounded $f$-divergences such as the forward KL divergence $D\_{\textrm{KL}}(p \\,\\|\\, q)$ requires asymmetric payoffs $\ell\_p \neq \ell\_q$.
+Because [Eq. 16.2.2](#eq_gan_margin) applies the same payoff to $D$ and $-D$, its Bayes risk satisfies $L(\eta) = L(1 - \eta)$, so every classification gap $\Delta\_\ell(p, q)$ is symmetric in $p$ and $q$ and bounded above by $L(\tfrac12)$ (Exercise Symmetric $f$-divergences from classification losses). Reaching asymmetric or unbounded $f$-divergences such as the forward KL divergence $D\_{\textrm{KL}}(p \\,\\|\\, q)$ requires asymmetric payoffs $\ell\_p \neq \ell\_q$.
 
 Let $f^\ast(t) = \sup\_u \\{ut - f(u)\\}$ be the *convex conjugate* of a convex divergence function $f$. By the Fenchel–Young inequality, $f(u) \geq ut - f^\ast(t)$ for all $u, t$, with equality when $t = f'(u)$. Setting $u = \rho(x) = p(x)/q(x)$ and $t = T(x)$ and taking the expectation under $q$ (using $\mathbb{E}\_q[\rho\\, T] = \mathbb{E}\_p[T]$) yields the variational lower bound of $f$-GAN (Nowozin et al., 2016) ([The Fenchel Conjugate and the Critic Bound](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-gan-dual)):
 
@@ -1389,9 +1389,7 @@ Every single-sample adversarial objective takes a supremum of expected payoffs o
 
 1. <a id="ex_objectives-divergences-a-loss-can-reach" name="ex_objectives-divergences-a-loss-can-reach"></a>**Symmetric $f$-divergences from classification losses.** ●● Every margin classification loss [Eq. 16.2.2](#eq_gan_margin) has a symmetric Bayes risk $L(\eta) = L(1 - \eta)$ and thus evaluates a symmetric $f$-divergence. Conversely (Nguyen et al. (2009), Corollary 3), let $f$ be convex on $(0, \infty)$ with $f(1) = 0$, $f(u) = u f(1/u)$, and $f(0) = \lim\_{u \to 0} f(u) \lt  \infty$, and define
 
-   $$
-   L(\eta) = 2 f(0) - 2 (1 - \eta)\\, f\\!\left( \frac{\eta}{1 - \eta} \right), \qquad 0 \lt  \eta \lt  1.
-   $$
+   $\displaystyle L(\eta) = 2 f(0) - 2 (1 - \eta)\\, f\\!\left( \frac{\eta}{1 - \eta} \right), \qquad 0 \lt  \eta \lt  1.$
 
     1. Show that $L(\eta)$ is concave, symmetric about $\tfrac12$, vanishes as $\eta \to 0$ or $1$, and has Bayes-risk gap $\Delta\_\ell(p, q) = D\_f(p \\,\\|\\, q)$.
     1. For differentiable $L$ and $\hat\eta = \sigma(t)$, define the real-sample loss $-\ell(t) = L(\hat\eta) + (1 - \hat\eta) L'(\hat\eta)$. Show that $-\ell(-t) = L(\hat\eta) - \hat\eta L'(\hat\eta)$, that the conditional risk is minimized at $\hat\eta = \eta$ with value $L(\eta)$, and that $-\ell(t) \geq 0$.

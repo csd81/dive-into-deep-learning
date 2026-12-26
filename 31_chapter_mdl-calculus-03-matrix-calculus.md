@@ -32,7 +32,7 @@ $2\delta\_1+4\delta\_2$, a row of two numbers that is the transpose of the colum
 gradient. Second, if the weight matrix moves by $\Delta\mathbf W\_1$, the output
 changes by $2\\,\Delta W\_{11}+2\\,\Delta W\_{12}$ and not at all through the
 second row, so the derivative with respect to a matrix is itself a matrix,
-$\left(\begin{smallmatrix}2&2\\\\0&0\end{smallmatrix}\right)$. Third, the hidden
+$\left(\smallmatrix{2&2\\\\0&0}\right)$. Third, the hidden
 layer $\mathbf x\mapsto\boldsymbol\varphi(\mathbf W\_1\mathbf x+\mathbf b)$ maps
 a vector to a vector. Neither a scalar slope nor a gradient vector describes
 its derivative, yet the output depends on $\mathbf W\_1$ only through that layer.
@@ -246,7 +246,7 @@ the same shape entry by entry and sums the products, just like the ordinary dot
 product of the matrices flattened into vectors. In words, the first-order
 change in $f$ is the sum over all entries of "sensitivity times nudge". In our
 opening example, $\nabla\_{\mathbf W\_1}g$ is the $2\times2$ matrix
-$\left(\begin{smallmatrix}2&2\\\\0&0\end{smallmatrix}\right)$, and
+$\left(\smallmatrix{2&2\\\\0&0}\right)$, and
 $\langle\nabla\_{\mathbf W\_1}g,\Delta\mathbf W\_1\rangle=2\\,\Delta W\_{11}+2\\,\Delta W\_{12}$
 recovers the change we found earlier. This gives a single sanity check for
 every formula in the section: a gradient always has the shape of its variable.
@@ -571,7 +571,7 @@ commute and equal their own transposes. The shape rule catches most transpose
 errors, though unfortunately not when the factor is square—the exact pitfall we
 warned about at the start of the section. For square factors, only a numerical
 check will catch the mistake. Take
-$\mathbf A=\left(\begin{smallmatrix}0&1\\\\0&0\end{smallmatrix}\right)$ and
+$\mathbf A=\left(\smallmatrix{0&1\\\\0&0}\right)$ and
 $\mathbf x=(1,2)$. Then $\mathbf x^\top\mathbf A\mathbf x=x\_1x\_2$, whose true
 gradient $(x\_2,x\_1)=(2,1)$ equals $(\mathbf A+\mathbf A^\top)\mathbf x$. The
 naive guess $2\mathbf A\mathbf x=(4,0)$, suggested by the scalar rule $2ax$,
@@ -716,7 +716,7 @@ $\bar g=1$, one layer at a time, at $\mathbf x=(1,1)$:
 2. The ReLU gives $\bar{\mathbf a}=\mathbf m\odot\bar{\mathbf h}=(2,0)$, and the
    bias gives $\bar{\mathbf b}=\bar{\mathbf a}=(2,0)$.
 3. The affine map $\mathbf a=\mathbf W\_1\mathbf x+\mathbf b$ gives
-   $\bar{\mathbf W}\_1=\bar{\mathbf a}\\,\mathbf x^\top=\left(\begin{smallmatrix}2&2\\\\0&0\end{smallmatrix}\right)$
+   $\bar{\mathbf W}\_1=\bar{\mathbf a}\\,\mathbf x^\top=\left(\smallmatrix{2&2\\\\0&0}\right)$
    and $\bar{\mathbf x}=\mathbf W\_1^\top\bar{\mathbf a}=(2,4)$.
 
 Notice that $\bar{\mathbf x}$ is the transpose of the Jacobian row $(2,4)$ we
@@ -1188,12 +1188,12 @@ numbers simply is the product rule.
 
 A skeptical reader may object that no number can be nonzero and still have a
 zero square. No real number can, of course, but a matrix easily can. Take
-$\varepsilon=\left(\begin{smallmatrix}0&1\\\\0&0\end{smallmatrix}\right)$. Then
+$\varepsilon=\left(\smallmatrix{0&1\\\\0&0}\right)$. Then
 $\varepsilon^2=\mathbf 0$, the dual number $a+b\varepsilon$ becomes the
 $2\times2$ matrix
-$\left(\begin{smallmatrix}a&b\\\\0&a\end{smallmatrix}\right)$, and ordinary
+$\left(\smallmatrix{a&b\\\\0&a}\right)$, and ordinary
 matrix multiplication
-$\left(\begin{smallmatrix}a&b\\\\0&a\end{smallmatrix}\right)\left(\begin{smallmatrix}c&d\\\\0&c\end{smallmatrix}\right)=\left(\begin{smallmatrix}ac&ad+bc\\\\0&ac\end{smallmatrix}\right)$
+$\left(\smallmatrix{a&b\\\\0&a}\right)\left(\smallmatrix{c&d\\\\0&c}\right)=\left(\smallmatrix{ac&ad+bc\\\\0&ac}\right)$
 reproduces [Eq. 34.5.2](#eq_mdl-dual-mul). Dual numbers are just as concrete as
 $2\times2$ matrices, much as complex numbers are as concrete as rotations and
 scalings of the plane.
@@ -2160,7 +2160,7 @@ solve at the converged solution.
 1. [code] **Hyperparameter gradient.** Ridge regression with one penalty
    $\lambda\_j\gt 0$ per feature fits
 
-   $$\mathbf w^\star(\boldsymbol\lambda)=\mathop{\mathrm{argmin}}\_{\mathbf w}\ \\|\mathbf X\mathbf w-\mathbf y\\|^2+\sum\_{j=1}^d\lambda\_jw\_j^2$$
+   $\displaystyle \mathbf w^\star(\boldsymbol\lambda)=\mathop{\mathrm{argmin}}\_{\mathbf w}\ \\|\mathbf X\mathbf w-\mathbf y\\|^2+\sum\_{j=1}^d\lambda\_jw\_j^2$
 
    on training data $(\mathbf X,\mathbf y)$, and its validation loss on
    data $(\mathbf X\_{\text{v}},\mathbf y\_{\text{v}})$ is
@@ -2237,7 +2237,7 @@ solve at the converged solution.
 1. [extended] **Equilibrium layer.** ●● A deep equilibrium layer
    (Bai et al., 2019) outputs the fixed point
 
-   $$\mathbf z^\star=\tanh(\mathbf W\mathbf z^\star+\mathbf c),$$
+   $\displaystyle \mathbf z^\star=\tanh(\mathbf W\mathbf z^\star+\mathbf c),$
 
    where $\mathbf c$ depends on the layer's input. Let the loss be
    $\ell=\tfrac12\\|\mathbf z^\star-\mathbf y\\|^2$, and write

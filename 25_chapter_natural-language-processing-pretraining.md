@@ -148,7 +148,7 @@ and each word corresponds to
 a different integer (index) from $0$ to $N-1$.
 To obtain the one-hot vector representation
 for any word with index $i$,
-we create a length-$N$ vector with all 0s
+we create a length- $N$ vector with all 0s
 and set the element at position $i$ to 1.
 In this way, each word is represented as a vector of length $N$, and it
 can be used directly by neural networks.
@@ -1760,11 +1760,11 @@ Word-word co-occurrence probabilities and their ratios from a large corpus (adap
 
 <a id="tab_glove" name="tab_glove"></a>
 
-|$w\_k$=|solid|gas|water|fashion|
+| $w\_k$=|solid|gas|water|fashion|
 |:--|:-|:-|:-|:-|
-|$p\_1=P(w\_k\mid \textrm{ice})$|0.00019|0.000066|0.003|0.000017|
-|$p\_2=P(w\_k\mid\textrm{steam})$|0.000022|0.00078|0.0022|0.000018|
-|$p\_1/p\_2$|8.9|0.085|1.36|0.96|
+| $p\_1=P(w\_k\mid \textrm{ice})$|0.00019|0.000066|0.003|0.000017|
+| $p\_2=P(w\_k\mid\textrm{steam})$|0.000022|0.00078|0.0022|0.000018|
+| $p\_1/p\_2$|8.9|0.085|1.36|0.96|
 
 We can observe the following from Table: Word-word co-occurrence probabilities and their ratios from a large…:
 

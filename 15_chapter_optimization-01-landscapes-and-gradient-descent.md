@@ -410,14 +410,14 @@ On a positive-definite quadratic with Hessian eigenvalues $\lambda\_{\min} \le \
     1. <a id="ex_gd-below-the-edge" name="ex_gd-below-the-edge"></a>On the 25-parameter network of [The Edge of Stability](#subsec_gd-edge-of-stability), predict the final sharpness of `gd_sharpness(0.5, P0)` before running it, then test $\eta = 0.1$ for $50{,}000$ steps ($2/\eta = 20$) and explain why runs that fit the data before reaching $2/\eta$ remain monotonic (`rising = 0%`).
 
 1. [code] **Diagonal preconditioning under rotation and Newton's convergence order.** ●
-    1. <a id="ex_gd-diagonal-preconditioning" name="ex_gd-diagonal-preconditioning"></a>Rotate the valley by angle $\theta$ via $\mathbf{H}\_\theta = \mathbf{R}\_\theta \mathrm{diag}(0.2, 4)\mathbf{R}\_\theta^\top$. Compute the condition number of the diagonally preconditioned Hessian $\mathbf{D}^{-1/2}\mathbf{H}\_\theta\mathbf{D}^{-1/2}$ (where $\mathbf{D} = \mathrm{diag}(\mathbf{H}\_\theta)$) as a function of $\theta$, and verify numerically at $\theta = 45^\circ$ that diagonal preconditioning reduces to a scalar learning-rate change with $\kappa = 20$.
+    1. <a id="ex_gd-diagonal-preconditioning" name="ex_gd-diagonal-preconditioning"></a>Rotate the valley by angle $\theta$ via $\mathbf{H}\_\theta = \mathbf{R}\_\theta \mathrm{diag}(0.2, 4)\mathbf{R}\_\theta^\top$. Compute the condition number of the diagonally preconditioned Hessian $\mathbf{D}^{-1/2}\mathbf{H}\_\theta\mathbf{D}^{-1/2}$ (where $\mathbf{D} = \mathrm{diag}(\mathbf{H}\_\theta)$​) as a function of $\theta$, and verify numerically at $\theta = 45^\circ$ that diagonal preconditioning reduces to a scalar learning-rate change with $\kappa = 20$.
     1. <a id="ex_gd-newton-order" name="ex_gd-newton-order"></a>Run 1D Newton's method $x\_{t+1} = x\_t - f'(x\_t)/f''(x\_t)$ on $f(x) = \cosh(0.5x)$ from $x\_0 = 10$, estimate the local convergence order $p$ in $|x\_{t+1}| \approx C|x\_t|^p$ near $0$, and derive $p = 3$ from the Taylor expansion of $x - 2\tanh(0.5x)$.
 
 [Discussions](https://d2l.discourse.group/t/351)
 
 ## Stochastic and Minibatch Gradient Descent <a id="sec_sgd" name="sec_sgd"></a>
 
-In [Section 9.1](#sec_gd), every parameter update used the exact gradient of the objective, which requires evaluating the loss across the entire training set on every step. In deep learning, full-batch gradient descent is computationally prohibitive: training ResNet-50 on the $1.28$ million images of ImageNet for $90$ epochs with minibatches of $256$ images takes $450{,}000$ updates (Goyal et al., 2017), whereas $450{,}000$ full-batch steps would require $450{,}000$ complete passes over the dataset—$5{,}000$ times as much computation.
+In [Section 9.1](#sec_gd), every parameter update used the exact gradient of the objective, which requires evaluating the loss across the entire training set on every step. In deep learning, full-batch gradient descent is computationally prohibitive: training ResNet-50 on the $1.28$ million images of ImageNet for $90$ epochs with minibatches of $256$ images takes $450{,}000$ updates (Goyal et al., 2017), whereas $450{,}000$ full-batch steps would require $450{,}000$ complete passes over the dataset— $5{,}000$ times as much computation.
 
 Instead, **stochastic gradient descent** (SGD) estimates the gradient from a single randomly sampled example or a small **minibatch** of $b$ examples ([Minibatch Stochastic Gradient Descent](07_chapter_linear-regression-01-linear-regression.md#subsec_linear-regression-minibatch-sgd)). This estimate is unbiased, and its variance decreases as $1/b$, but the sampling noise fundamentally alters the late-stage behavior of optimization: with a constant learning rate $\eta$, iterates do not converge to a point minimum but fluctuate inside a stationary **noise ball**.
 
@@ -522,7 +522,7 @@ $$\sum\_{t=1}^{\infty} \eta\_t = \infty \qquad \textrm{and} \qquad \sum\_{t=1}^{
 
 <a id="eq_sgd-robbins-monro" name="eq_sgd-robbins-monro"></a>
 
-The first condition ensures that the cumulative step budget is infinite so the iterate can reach the optimum from any initialization, while the second ensures that the cumulative injected noise variance $\propto \sum\_t \eta\_t^2$ remains finite. Polynomial schedules such as $\eta\_t = c / (t + t\_0)$ with $c \gt  1/(2\lambda\_{\min})$ satisfy both conditions and reduce the expected squared error at rate $\mathbb{E}[\\|\mathbf{x}\_t - \mathbf{x}^\star\\|^2] = O(1/t)$ ([Step-Size Decay](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-step-size-decay); Exercise [The constant of a $1/t$ schedule](#ex_sgd-one-over-t)). On a fixed training budget of $T$ steps, practical deep learning replaces asymptotic $1/t$ schedules with cosine, linear, or warmup–stable–decay schedules ([Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler)).
+The first condition ensures that the cumulative step budget is infinite so the iterate can reach the optimum from any initialization, while the second ensures that the cumulative injected noise variance $\propto \sum\_t \eta\_t^2$ remains finite. Polynomial schedules such as $\eta\_t = c / (t + t\_0)$ with $c \gt  1/(2\lambda\_{\min})$ satisfy both conditions and reduce the expected squared error at rate $\mathbb{E}[\\|\mathbf{x}\_t - \mathbf{x}^\star\\|^2] = O(1/t)$ ([Step-Size Decay](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-step-size-decay); Exercise The constant of a $1/t$ schedule). On a fixed training budget of $T$ steps, practical deep learning replaces asymptotic $1/t$ schedules with cosine, linear, or warmup–stable–decay schedules ([Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler)).
 
 ### Minibatches <a id="sec_minibatch_sgd" name="sec_minibatch_sgd"></a>
 
@@ -584,7 +584,7 @@ def get_airfoil(batch_size=10, n=1500):
     return data_iter, data.shape[1]-1
 ```
 
-For linear regression with squared loss (representing the bias as a $6$th weight on a constant feature), we compute the exact Hessian $\mathbf{H} = \frac{1}{n}\mathbf{X}^\top\mathbf{X}$, the closed-form minimizer $\mathbf{w}^\star$, the largest curvature $L = \lambda\_{\max}(\mathbf{H}) \approx 2.10$, and the per-example gradient variance $\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{w}^\star) \approx 3.24$:
+For linear regression with squared loss (representing the bias as a $6$​th weight on a constant feature), we compute the exact Hessian $\mathbf{H} = \frac{1}{n}\mathbf{X}^\top\mathbf{X}$, the closed-form minimizer $\mathbf{w}^\star$, the largest curvature $L = \lambda\_{\max}(\mathbf{H}) \approx 2.10$, and the per-example gradient variance $\mathrm{tr}\boldsymbol{\Sigma}(\mathbf{w}^\star) \approx 3.24$:
 
 <a id="sgd-where-the-model-stops-1" name="sgd-where-the-model-stops-1"></a>
 
@@ -1057,7 +1057,7 @@ def lr_sweep(make_model, make_optimizer, data, lrs, seed,  #@save
 
 ### Baseline Minibatch SGD Runs and Experimental Protocol <a id="baseline-minibatch-sgd-runs-and-experimental-protocol" name="baseline-minibatch-sgd-runs-and-experimental-protocol"></a>
 
-We now establish our baseline with constant-rate minibatch SGD ($2{,}000$ steps, no momentum or weight decay). On `TinyLM`, an untrained model starts slightly above the uniform-distribution cross-entropy $\ln 256 \approx 5.55$ nats/byte (at $\sim 5.71$ nats/byte due to initial logit variance; Exercise [Initial loss before training](#ex_test-models-initial-loss)). As reference landmarks on WikiText-103, a unigram byte-frequency table achieves $\sim 3.2$ nats/byte and a bigram byte-pair table achieves $\sim 2.5$ nats/byte (Exercise [Count-based $n$-gram landmarks](#ex_test-models-landmarks)). Figure: Loss landmarks for byte-level language modeling on WikiText-103 places these landmarks on one scale; every loss in this chapter can be read against it.
+We now establish our baseline with constant-rate minibatch SGD ($2{,}000$ steps, no momentum or weight decay). On `TinyLM`, an untrained model starts slightly above the uniform-distribution cross-entropy $\ln 256 \approx 5.55$ nats/byte (at $\sim 5.71$ nats/byte due to initial logit variance; Exercise [Initial loss before training](#ex_test-models-initial-loss)). As reference landmarks on WikiText-103, a unigram byte-frequency table achieves $\sim 3.2$ nats/byte and a bigram byte-pair table achieves $\sim 2.5$ nats/byte (Exercise Count-based $n$-gram landmarks). Figure: Loss landmarks for byte-level language modeling on WikiText-103 places these landmarks on one scale; every loss in this chapter can be read against it.
 
 ![Loss landmarks for byte-level language modeling on WikiText-103. Gray: the untrained `TinyLM` and the uniform guess. Blue: unigram and bigram byte tables. Orange: `TinyLM` after $2{,}000$ steps of SGD, measured below, and after the best tuned runs later in this chapter.](img/mdl-opt-loss-landmarks.svg)
 
@@ -1114,7 +1114,7 @@ Our empirical comparisons pair two complementary neural network benchmarks: `Tin
 
 1. <a id="ex_test-models-initial-loss" name="ex_test-models-initial-loss"></a>**Initial loss before training.**
     1. If logits $z\_1, \ldots, z\_V$ are drawn i.i.d. from $\mathcal{N}(0, s^2)$ independently of the target, use $\sum\_{i=1}^V e^{z\_i} \approx V \mathbb{E}[e^{z\_i}] = V e^{s^2/2}$ to show that the expected initial cross-entropy is approximately $\ln V + s^2 / 2$.
-    1. Given LayerNorm outputs of mean $0$ and variance $1$ and head weights/biases drawn from $\mathcal{U}(-1/\sqrt{128}, 1/\sqrt{128})$, show that $s^2 = 129/384 \approx 1/3$ and $\ln 256 + 1/6 \approx 5.71$ nats, matching the step-$1$ loss of `TinyLM`. What is the initial loss if the head weights and bias are initialized to zero?
+    1. Given LayerNorm outputs of mean $0$ and variance $1$ and head weights/biases drawn from $\mathcal{U}(-1/\sqrt{128}, 1/\sqrt{128})$, show that $s^2 = 129/384 \approx 1/3$ and $\ln 256 + 1/6 \approx 5.71$ nats, matching the step- $1$ loss of `TinyLM`. What is the initial loss if the head weights and bias are initialized to zero?
 
 1. <a id="ex_test-models-diagnosis" name="ex_test-models-diagnosis"></a>[code] **Diagnosing loss curves on `FashionCNN`.** Train `FashionCNN` with plain SGD across $\eta \in \\{0.003, 0.03, 0.3, 1.0\\}$ and plot the step losses on a logarithmic step axis against the uniform baseline $\ln 10 \approx 2.3026$. For the run that stalls near $\ln 10$, inspect the fraction of dead ReLU activations across a minibatch to explain why gradients vanish.
 
@@ -1123,7 +1123,7 @@ Our empirical comparisons pair two complementary neural network benchmarks: `Tin
 1. <a id="ex_test-models-range" name="ex_test-models-range"></a>[code] **Multi-seed spread and standard error.** ● Run $20$ seeds of `TinyLM` with AdamW ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)) at $\eta = 3 \times 10^{-3}$ (`weight_decay=0`), compare the sample standard deviation $\sigma$ of `final_loss` against the normal range estimator $\text{range}/3.7$, and compute how many seeds $k$ are required to detect a $0.005$-nat difference at two standard errors ($\sigma\sqrt{2/k}$).
 
 1. <a id="ex_test-models-held-out" name="ex_test-models-held-out"></a>[code] **Training loss vs. validation loss and overfitting small corpora.**
-    1. Explain why `final_loss` (averaged over the last $100$ training steps) is slightly higher ($0.02\text{--}0.03$ nats) than the post-step-$2000$ validation loss on `TinyLM`, and verify by evaluating the final checkpoint on held-out training windows.
+    1. Explain why `final_loss` (averaged over the last $100$ training steps) is slightly higher ($0.02\text{--}0.03$ nats) than the post-step- $2000$ validation loss on `TinyLM`, and verify by evaluating the final checkpoint on held-out training windows.
     1. Restrict the corpus to $100{,}000$ bytes via `WikiText103(batch_size=64, num_steps=64, num_train=100000)` ($\sim 80$ epochs in $2{,}000$ steps) and plot training vs. validation loss every $250$ steps (`every=250`).
 
 1. <a id="ex_test-models-landmarks" name="ex_test-models-landmarks"></a>[code] **Count-based $n$-gram landmarks.** Compute the empirical byte unigram entropy ($\sim 3.2$ nats) and add-one smoothed bigram ($\sim 2.5$ nats) and trigram cross-entropies from the first $10^7$ training bytes of `WikiText103` evaluated on the validation split, and compare them against the $2{,}000$-step SGD (about $2.1$ nats) and AdamW ($1.59$ nats, [Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)) losses of `TinyLM`.
@@ -1196,7 +1196,7 @@ d2l.show_trace_2d(f_valley, d2l.train_2d(momentum_2d, valley_grad, eta=0.6,
 Two limiting cases explain why momentum simultaneously accelerates the flat coordinate and stabilizes the steep one:
 
 * **Persistent gradients (flat floor):** When successive gradients remain nearly constant ($\mathbf{g}\_{t-k} \approx \mathbf{g}$), the velocity builds up to $\mathbf{v}\_t \approx (1 + \beta + \beta^2 + \cdots)\mathbf{g} = \frac{1}{1-\beta}\mathbf{g}$, yielding the **effective step size**
-  $$\eta\_\textrm{eff} = \frac{\eta}{1-\beta}.$$
+  $\displaystyle \eta\_\textrm{eff} = \frac{\eta}{1-\beta}.$
 * **Alternating gradients (steep walls):** When successive gradients alternate in sign ($\mathbf{g}\_{t-k} \approx (-1)^k \mathbf{g}$), the geometric series sums to $1 - \beta + \beta^2 - \cdots = \frac{1}{1+\beta}$, damped to an effective step size of $\frac{\eta}{1+\beta}$.
 
 Figure: The velocity $v\_t = \beta v\_{t-1} + g\_t$ (blue) for unit gradients… shows both cases for gradients of unit size.
@@ -1369,7 +1369,7 @@ for (name, beta), lrs in grids.items():
 Both predictions hold quantitatively:
 
 * On full-batch **softmax regression**, adding momentum $\beta = 0.9$ increases the optimal learning rate from $\eta = 0.125$ to $\eta = 0.4$ ($\eta\_{\text{eff}} = 4.0$, a $32\times$ larger effective step), cutting the steps needed to reach loss $0.5$ by more than $6\times$ ($625 \to 100$ steps) and lowering the final loss from $0.472$ to $0.365$.
-* On small-batch **`FashionCNN`** ($b = 32$), the run is noise-limited: the optimal learning rate drops from $\eta \approx 0.1$–$0.2$ at $\beta = 0$ to $\eta \approx 0.02$–$0.04$ at $\beta = 0.9$ (a factor of $5$–$10$ that keeps the effective step $\eta\_{\text{eff}}$ within one step of the factor-of-two grid of its $\beta = 0$ value), and both configurations reach loss $0.3$ and final losses of $0.26$–$0.30$ within the single-seed variation of [Section 9.3](#sec_test_models).
+* On small-batch **`FashionCNN`** ($b = 32$), the run is noise-limited: the optimal learning rate drops from $\eta \approx 0.1$– $0.2$ at $\beta = 0$ to $\eta \approx 0.02$– $0.04$ at $\beta = 0.9$ (a factor of $5$– $10$ that keeps the effective step $\eta\_{\text{eff}}$ within one step of the factor-of-two grid of its $\beta = 0$ value), and both configurations reach loss $0.3$ and final losses of $0.26$– $0.30$ within the single-seed variation of [Section 9.3](#sec_test_models).
 
 ### Nesterov Momentum <a id="nesterov-momentum" name="nesterov-momentum"></a>
 

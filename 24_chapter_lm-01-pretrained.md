@@ -1030,7 +1030,7 @@ the token that the tokenizer names as its end token, here `<|im_end|>`, to
 the stop tokens.
 
 Gemma 4 E2B ships the file and asks for sampling at temperature 1 with a
-top-$k$ of 64 and a top-$p$ of 0.95, so two calls with the same prompt
+top- $k$ of 64 and a top- $p$ of 0.95, so two calls with the same prompt
 usually return two different replies. These defaults combine two
 truncations, the case in which the two samplers differ, and an exercise
 measures how often they do. A comparison that leaves defaults in place
@@ -1481,8 +1481,8 @@ tokens the model then needs
 $$
 \begin{aligned}
 M(n, B) = bP &+ B \Big[ \sum\_{\textrm{full}} 2 H\_\textrm{kv} d\_h\\, b\\, n
-+ \sum\_{\textrm{sliding}} 2 H\_\textrm{kv} d\_h\\, b \min(n, w\_c)
-+ L\_l\\,(H\_v d\_k d\_v\\, s + C k\_c\\, b) \Big] \\
+{} + \sum\_{\textrm{sliding}} 2 H\_\textrm{kv} d\_h\\, b \min(n, w\_c)
+{} + L\_l\\,(H\_v d\_k d\_v\\, s + C k\_c\\, b) \Big] \\
 &+ \textrm{Act}(n, B) + B\\, n\_\textrm{out} V b
 \end{aligned}
 $$
@@ -2445,16 +2445,16 @@ thousands of kernel launches.
        happened to the others?
 
 1. [code] **Two rules for combined truncation.** Transformers applies
-   top-$k$ and then applies top-$p$ to the renormalized distribution. The
+   top- $k$ and then applies top- $p$ to the renormalized distribution. The
    `sample_next` function of [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding) computes both cutoffs on
    the full distribution and keeps the smaller count.
-    1. For the probabilities $(0.4, 0.3, 0.2, 0.1)$, a top-$k$ of 3 and a
-       top-$p$ of 0.75, how many tokens does each rule keep? Show that the
+    1. For the probabilities $(0.4, 0.3, 0.2, 0.1)$, a top- $k$ of 3 and a
+       top- $p$ of 0.75, how many tokens does each rule keep? Show that the
        sequential rule never keeps more tokens than the other one. For
        which distributions do the two keep the same set?
     1. Collect the next-token distributions of Qwen3.5-2B at 1,000
-       positions of *The Time Machine*. With Gemma's defaults, a top-$k$ of
-       64 followed by a top-$p$ of 0.95, at how many positions do the two
+       positions of *The Time Machine*. With Gemma's defaults, a top- $k$ of
+       64 followed by a top- $p$ of 0.95, at how many positions do the two
        rules keep different sets (Transformers' `TopKLogitsWarper` and
        `TopPLogitsWarper` implement the sequential one)? How much
        probability does the sequential rule discard at those positions?
@@ -3868,9 +3868,9 @@ comparison of the next subsection and come back when a later section calls
 `d2l.generate`.
 
 The sampler comes first. `truncated_probs` and `sample_logits` apply the
-temperature, top-$k$, top-$p$ and min-$p$ rules of [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding) to
+temperature, top- $k$, top- $p$ and min- $p$ rules of [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding) to
 a batch of logit rows. In one respect they follow Transformers and not our
-`sample_next`. Where top-$k$ and top-$p$ are combined, top-$p$ counts
+`sample_next`. Where top- $k$ and top- $p$ are combined, top- $p$ counts
 probability mass within the top $k$ ([Tokenizers and Generation](#subsec_lm_hf_generate)),
 because the sampling settings that ship with a checkpoint are written for
 that convention.
@@ -4194,8 +4194,8 @@ chat template, with the template's thinking mode switched off
 ([Section 18.1](#sec_lm_hf_models)). The model card recommends one set of sampling
 settings for replies with thinking and another for replies without. The
 defaults in the checkpoint's `generation_config.json` are the first set, so
-the cell passes the second itself: a temperature of 0.7, a top-$k$ of 20
-and a top-$p$ of 0.8.
+the cell passes the second itself: a temperature of 0.7, a top- $k$ of 20
+and a top- $p$ of 0.8.
 
 <a id="d2l-checkpoint-chat" name="d2l-checkpoint-chat"></a>
 
@@ -8964,7 +8964,7 @@ the two:
 $$
 \textrm{Var}\Bigl[\frac{1}{M} \sum\_{i=1}^{M} \hat U\_i\Bigr]
 = \frac{1}{M} \Bigl( \mathbb{E}\bigl[\textrm{Var}[\hat U\_i \mid p\_i]\bigr]
-+ \textrm{Var}\bigl[1 - (1-p\_i)^k\bigr] \Bigr).
+{} + \textrm{Var}\bigl[1 - (1-p\_i)^k\bigr] \Bigr).
 $$
 
 The first term is [Eq. 18.4.5](#eq_lm_passk_var) averaged over the problems. It is
@@ -14771,7 +14771,7 @@ is not. For $\mathbf{x} = 3 \mathbf{w}\_1$ and $\lambda = 1$ the code is 2,
 and the reconstruction $2 \mathbf{w}\_1$ misses the input by 1, although the
 dictionary holds the direction of the input exactly.
 
-Top-$k$ autoencoders (Gao et al., 2025) do without
+Top- $k$ autoencoders (Gao et al., 2025) do without
 the penalty. The encoder keeps the $k$ largest entries of $\mathbf{y}$ and
 sets all others to zero. Sparsity is then a setting, at most $k$ active
 features at every position, and nothing shrinks: the top-1 code of
@@ -14795,7 +14795,7 @@ window of text is left out.
 The class uses the parameter names and shapes of the released files that we
 load later, so that one class serves both: an encoder `W_enc` with bias
 `b_enc`, and a decoder `W_dec` with bias `b_dec`. With `center=True` the
-encoder first subtracts `b_dec` from its input, as Gao et al. do. Top-$k$
+encoder first subtracts `b_dec` from its input, as Gao et al. do. Top- $k$
 and the unit norm we have just met, and `topk_relu` and
 `normalize_decoder_` implement them. One more idea deserves a sentence,
 that of *dead* features. A feature that is never among the $k$ largest
@@ -15028,7 +15028,7 @@ else:
 A good dictionary takes far more data and care than we have spent, and
 research groups have begun to publish theirs, as they publish models.
 Qwen-Scope (Deng et al., 2026) is such a release for several
-Qwen models. Among its dictionaries is, for Qwen3-1.7B-Base, one top-$k$
+Qwen models. Among its dictionaries is, for Qwen3-1.7B-Base, one top- $k$
 SAE with 32,768 features and $k = 50$ for the stream after each of the 28
 blocks. Its model card carries a paragraph headed "Caution", which
 restricts what the SAEs may be used for. Terms of this kind are part of
@@ -16051,9 +16051,9 @@ its cost and with a random direction as the floor.
     1. Derive [Eq. 18.6.7](#eq_lm_sae_shrink) from [Eq. 18.6.6](#eq_lm_sae).
     1. Let $\mathbf{x} = \sum\_{j \in S} y\_j \mathbf{w}\_j$ with $|S| = k$
        and all $y\_j \gt  \lambda$. Show that the squared reconstruction error
-       of the L1 code is $k \lambda^2$, and that the top-$k$ code
+       of the L1 code is $k \lambda^2$, and that the top- $k$ code
        reconstructs $\mathbf{x}$ exactly.
-    1. Give an input for which the L1 code and the top-$k$ code have
+    1. Give an input for which the L1 code and the top- $k$ code have
        different sets of active features. Which of the two reconstructs it
        better, and which one would you call sparser?
 
@@ -16848,8 +16848,8 @@ $n\_\textrm{out}$ completion tokens costs
 
 $$
 \frac{(n\_\textrm{in} - n\_\textrm{cache})\\, r\_\textrm{in}
-+ n\_\textrm{cache}\\, r\_\textrm{cache}
-+ n\_\textrm{out}\\, r\_\textrm{out}}{10^6}
+{} + n\_\textrm{cache}\\, r\_\textrm{cache}
+{} + n\_\textrm{out}\\, r\_\textrm{out}}{10^6}
 $$
 
 <p align="right">(18.7.1)</p>

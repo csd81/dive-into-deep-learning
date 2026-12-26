@@ -23,7 +23,7 @@ Notation for the dynamics chapter.
 | $T$ | final time (horizon) | [Section 38.1](#sec_mdl-odes-solvers) |
 | $\mathbf A$; $\lambda\_j=a\_j+\mathrm i\\,b\_j$; $\mathbf V$, $\boldsymbol\Lambda$ | matrix of a linear field $\dot{\mathbf x}=\mathbf A\mathbf x$; its eigenvalues; matrix of eigenvectors, diagonal matrix of eigenvalues | [Section 38.1](#sec_mdl-odes-solvers) |
 | $\lambda$ | an eigenvalue of $\mathbf A$ or of a Jacobian; for the reverse-time samplers, the multiple $\lambda g$ of the noise amplitude that they inject | [Section 38.1](#sec_mdl-odes-solvers); [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow) |
-| $\mathbf K$ | matrix $\left(\begin{smallmatrix}0&-1\\\\1&0\end{smallmatrix}\right)$ of the rotation $\dot{\mathbf x}=\mathbf K\mathbf x$ | [Section 38.1](#sec_mdl-odes-solvers) |
+| $\mathbf K$ | matrix $\left(\smallmatrix{0&-1\\\\1&0}\right)$ of the rotation $\dot{\mathbf x}=\mathbf K\mathbf x$ | [Section 38.1](#sec_mdl-odes-solvers) |
 | $\mathbf J$ | Jacobian of $\mathbf f$ | [Section 38.1](#sec_mdl-odes-solvers) |
 | $\mathbf x^\star$ | fixed point of a field, $\mathbf f(\mathbf x^\star)=\mathbf 0$; for a gradient flow, a critical point of the loss | [Section 38.1](#sec_mdl-odes-solvers) |
 | $\mathbf u(t)$, $\mathbf B$ | an input and its matrix, in $\dot{\mathbf x}=\mathbf A\mathbf x+\mathbf B\mathbf u(t)$ | [Section 38.1](#sec_mdl-odes-solvers) |
@@ -569,10 +569,10 @@ $-0.5\pm\mathrm i$ are complex, but the product
 $\mathbf Ve^{\boldsymbol\Lambda t}\mathbf V^{-1}$ is real.
 
 A word of caution: when the two matrices do not commute, the split fails.
-For $\mathbf P=\left(\begin{smallmatrix}0&1\\\\0&0\end{smallmatrix}\right)$ and
+For $\mathbf P=\left(\smallmatrix{0&1\\\\0&0}\right)$ and
 $\mathbf Q=\mathbf P^\top$, which both square to zero,
 $e^{\mathbf P}e^{\mathbf Q}=(\mathbf I+\mathbf P)(\mathbf I+\mathbf Q)
-=\left(\begin{smallmatrix}2&1\\\\1&1\end{smallmatrix}\right)$,
+=\left(\smallmatrix{2&1\\\\1&1}\right)$,
 whereas $e^{\mathbf P+\mathbf Q}$ has $\cosh1\approx1.54$ in both diagonal
 entries.
 
@@ -1027,23 +1027,19 @@ trajectory when no formula exists.
        autonomous field with Lipschitz constant $L$. Differentiate
        $\\|\mathbf{x}(t) - \mathbf{y}(t)\\|^2$ and show that
 
-       $$
-       e^{-Lt}\\|\mathbf{x}(0) - \mathbf{y}(0)\\|
-       \le \\|\mathbf{x}(t) - \mathbf{y}(t)\\|
-       \le e^{Lt}\\|\mathbf{x}(0) - \mathbf{y}(0)\\| .
-       $$
+       $\displaystyle e^{-Lt}\\|\mathbf{x}(0) - \mathbf{y}(0)\\| \le \\|\mathbf{x}(t) - \mathbf{y}(t)\\| \le e^{Lt}\\|\mathbf{x}(0) - \mathbf{y}(0)\\| .$
 
        What does the lower bound imply for two trajectories that start at
        distinct points? What do the two bounds imply for the Lipschitz
        constants of $\Phi\_T$ and of its inverse?
 
 1. <a id="ex_mdl-odes-solvers-repeated-eigenvalue" name="ex_mdl-odes-solvers-repeated-eigenvalue"></a>**A repeated eigenvalue.** The matrix
-   $\mathbf A=\left(\begin{smallmatrix}\lambda&1\\\\0&\lambda\end{smallmatrix}\right)$
+   $\mathbf A=\left(\smallmatrix{\lambda&1\\\\0&\lambda}\right)$
    with real $\lambda$ has a single eigenvalue and only one eigendirection,
    so [Eq. 38.1.6](#eq_mdl-ode-matrix-exp-eig) does not apply to it.
     1. Write $\mathbf A=\lambda\mathbf I+\mathbf N$ and use
        $\mathbf N^2=\mathbf 0$ to show that
-       $e^{\mathbf At}=e^{\lambda t}\left(\begin{smallmatrix}1&t\\\\0&1\end{smallmatrix}\right)$.
+       $e^{\mathbf At}=e^{\lambda t}\left(\smallmatrix{1&t\\\\0&1}\right)$.
        Why may the exponential be split here?
     1. From $\mathbf x\_0=(0,1)$ the first coordinate is $te^{\lambda t}$. For
        $\lambda\lt 0$, find its peak and the time at which it occurs. For which
@@ -1051,7 +1047,7 @@ trajectory when no formula exists.
        $\lambda$ alone would give?
     1. Let the two eigenvalues of the matrix of
        [Transient Growth](#subsec_mdl-ode-transient-growth) approach each other. For
-       $\left(\begin{smallmatrix}-1&10\\\\0&-1-\varepsilon\end{smallmatrix}\right)$
+       $\left(\smallmatrix{-1&10\\\\0&-1-\varepsilon}\right)$
        and $\mathbf x\_0=(0,1)$, compute $x\_1(t)$ and its limit as
        $\varepsilon\to0$. What happens to the angle between the two
        eigendirections in this limit, and what does that say about a matrix
@@ -1080,7 +1076,7 @@ trajectory when no formula exists.
 1. <a id="ex_mdl-odes-solvers-transient-growth" name="ex_mdl-odes-solvers-transient-growth"></a>[code] **Transient growth and nonnormality.** ● The text shows one matrix
    with transient growth. This exercise finds how the growth depends on the
    angle between the eigenvectors, and meets it again in momentum.
-    1. For $\mathbf A\_\nu=\left(\begin{smallmatrix}-1&\nu\\\\0&-2\end{smallmatrix}\right)$
+    1. For $\mathbf A\_\nu=\left(\smallmatrix{-1&\nu\\\\0&-2}\right)$
        and $\mathbf x\_0=(0,1)$, show that $x\_1(t)=\nu(e^{-t}-e^{-2t})$ and find
        the peak of $x\_1$ and the time at which it occurs. Find numerically the
        smallest $\nu$ for which $\\|\mathbf x(t)\\|$ ever exceeds
@@ -1096,7 +1092,7 @@ trajectory when no formula exists.
        Exercise [Heavy ball as a discretized ODE](35_chapter_mdl-dynamics-02-numerical-solvers.md#ex_mdl-odes-solvers-heavy-ball-ode) of
        [Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta) derives from a damped oscillator.
        It is the linear map $(x\_{k+1},x\_k)=\mathbf M(x\_k,x\_{k-1})$ with
-       $\mathbf M=\left(\begin{smallmatrix}1+\beta-\eta\lambda&-\beta\\\\1&0\end{smallmatrix}\right)$.
+       $\mathbf M=\left(\smallmatrix{1+\beta-\eta\lambda&-\beta\\\\1&0}\right)$.
        Show that $\mathbf M$ is not normal, that is,
        $\mathbf M\mathbf M^\top\ne\mathbf M^\top\mathbf M$ (normal matrices
        have orthogonal eigenvectors and no transient growth,

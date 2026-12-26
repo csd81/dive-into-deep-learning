@@ -1361,7 +1361,7 @@ lasso with exact zeros that subgradient descent cannot attain.
        $\\{h = 0\\}$ with $\mathbf{x}(0) = \mathbf{x}^\star$ and
        $\dot{\mathbf{x}}(0) = \mathbf{v}$, show that
 
-       $$\left.\frac{d^2}{dt^2} f(\mathbf{x}(t))\right|\_{t=0} = \mathbf{v}^\top \nabla^2\_{\mathbf{x}} \mathcal{L}(\mathbf{x}^\star, \nu^\star)\\, \mathbf{v},$$
+       $\displaystyle \left.\frac{d^2}{dt^2} f(\mathbf{x}(t))\right|\_{t=0} = \mathbf{v}^\top \nabla^2\_{\mathbf{x}} \mathcal{L}(\mathbf{x}^\star, \nu^\star)\\, \mathbf{v},$
 
        with the Lagrangian [Eq. 35.6.2](#eq_mdl-opt-lagrangian-eq). Conclude that
        $\mathbf{v}^\top \nabla^2\_{\mathbf{x}} \mathcal{L}\\, \mathbf{v} \ge 0$
@@ -1432,7 +1432,7 @@ lasso with exact zeros that subgradient descent cannot attain.
    [Eq. 35.6.13](#eq_mdl-opt-ista) for $F = s + \psi$. With
    $\mathbf{v}\_1 = \mathbf{x}\_0$ and $t\_1 = 1$, it iterates for $k \ge 1$
 
-   $$\begin{aligned}\mathbf{x}\_k &= \mathrm{prox}\_{\eta \psi}\bigl(\mathbf{v}\_k - \eta \nabla s(\mathbf{v}\_k)\bigr), \\\\ t\_{k+1} &= \tfrac12\Bigl(1 + \sqrt{1 + 4t\_k^2}\Bigr), \\\\ \mathbf{v}\_{k+1} &= \mathbf{x}\_k + \frac{t\_k - 1}{t\_{k+1}}\\,(\mathbf{x}\_k - \mathbf{x}\_{k-1}).\end{aligned}$$
+   $\displaystyle \aligned{\mathbf{x}\_k &= \mathrm{prox}\_{\eta \psi}\bigl(\mathbf{v}\_k - \eta \nabla s(\mathbf{v}\_k)\bigr), \\\\ t\_{k+1} &= \tfrac12\Bigl(1 + \sqrt{1 + 4t\_k^2}\Bigr), \\\\ \mathbf{v}\_{k+1} &= \mathbf{x}\_k + \frac{t\_k - 1}{t\_{k+1}}\\,(\mathbf{x}\_k - \mathbf{x}\_{k-1}).}$
 
    With $\eta = 1/L$ its objective gap satisfies
    $F(\mathbf{x}\_k) - F^\star \le 2L\\|\mathbf{x}\_0 - \mathbf{x}^\star\\|^2/(k+1)^2$,

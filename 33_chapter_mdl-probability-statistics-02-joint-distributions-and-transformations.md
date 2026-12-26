@@ -916,7 +916,7 @@ uncorrelated, while in polar coordinates they become two independent variables.
        correlation $\rho$ between every pair, as the predictions of $n$
        ensemble members trained on the same data might. Show that
 
-       $$\textrm{Var}\Bigl(\frac1n\sum\_{i=1}^n Y\_i\Bigr) = \sigma^2\Bigl(\rho + \frac{1-\rho}{n}\Bigr).$$
+       $\displaystyle \textrm{Var}\Bigl(\frac1n\sum\_{i=1}^n Y\_i\Bigr) = \sigma^2\Bigl(\rho + \frac{1-\rho}{n}\Bigr).$
 
        What does averaging achieve as $n \to \infty$?
     1. Use $\mathbf{a}^\top \boldsymbol\Sigma\\, \mathbf{a} \ge 0$ for the
@@ -959,7 +959,7 @@ uncorrelated, while in polar coordinates they become two independent variables.
    layer of RealNVP (Dinh, 2017) maps $\mathbf{x} \in
    \mathbb{R}^2$ to
 
-   $$y\_1 = x\_1, \qquad y\_2 = x\_2\\, e^{s(x\_1)} + t(x\_1),$$
+   $\displaystyle y\_1 = x\_1, \qquad y\_2 = x\_2\\, e^{s(x\_1)} + t(x\_1),$
 
    where $s$ and $t$ are arbitrary functions, for example small neural
    networks.

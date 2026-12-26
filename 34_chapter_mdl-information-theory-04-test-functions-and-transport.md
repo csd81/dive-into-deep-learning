@@ -224,7 +224,7 @@ we obtain
 $$
 \textrm{MMD}^2(P, Q)
 = \mathbb{E}\_{x, x' \sim P}[k(x, x')] + \mathbb{E}\_{y, y' \sim Q}[k(y, y')]
-- 2\\, \mathbb{E}\_{x \sim P, y \sim Q}[k(x, y)].
+{} - 2\\, \mathbb{E}\_{x \sim P, y \sim Q}[k(x, y)].
 $$
 
 <p align="right">(37.4.3)</p>
@@ -688,7 +688,7 @@ more than uncrossing them, so on the line the monotone plan becomes the
 one-dimensional Gaussians with means $\mu\_1, \mu\_2$ and standard deviations
 $\sigma\_1, \sigma\_2$, it evaluates cleanly to
 $W\_2^2 = (\mu\_1 - \mu\_2)^2 + (\sigma\_1 - \sigma\_2)^2$ (Exercise
-[$W\_2$ between Gaussians and the Fréchet distance](#ex_mdl-test-functions-transport-w2-gaussians)a). The Fréchet inception
+$W\_2$ between Gaussians and the Fréchet distancea). The Fréchet inception
 distance is the multivariate counterpart of this formula applied to Gaussians
 fitted to image features, with covariance matrices replacing the variances.
 
@@ -809,7 +809,7 @@ at $\varepsilon = 2$ and about $190$ at $\varepsilon = 0.5$, but roughly
 $150{,}000$ at $\varepsilon = 0.1$. Cutting $\varepsilon$ by a factor of five
 increased the work by a factor of more than $800$. Sinkhorn iterations are fast
 only when you can afford a blurred transport plan (Exercise
-[Sinkhorn iterations at small $\varepsilon$](#ex_mdl-test-functions-transport-sinkhorn-iterations)b tracks this
+Sinkhorn iterations at small $\varepsilon$​b tracks this
 growth quantitatively).
 
 ### Fixed Kernels and Trained Critics <a id="fixed-kernels-and-trained-critics" name="fixed-kernels-and-trained-critics"></a>
@@ -971,10 +971,7 @@ with entropic regularization.
    transport LP of the six-point example by the divergence from the
    independent plan,
 
-   $$
-   \textrm{OT}\_\varepsilon(P, Q) = \min\_{\gamma}\\, \sum\_{i, j} \gamma\_{ij} C\_{ij}
-   + \varepsilon\\, D\_{\textrm{KL}}\big(\gamma \\,\\|\\, p\\, q^\top\big),
-   $$
+   $\displaystyle \textrm{OT}\_\varepsilon(P, Q) = \min\_{\gamma}\\, \sum\_{i, j} \gamma\_{ij} C\_{ij} + \varepsilon\\, D\_{\textrm{KL}}\big(\gamma \\,\\|\\, p\\, q^\top\big),$
 
    where $\gamma$ ranges over the plans with row sums $p$ and column sums
    $q$.
@@ -1179,7 +1176,7 @@ normalizing constant. If $q(\mathbf{x}) = \tilde{q}(\mathbf{x}) / Z$, then
 $$
 \nabla\_{\mathbf{x}} \log q(\mathbf{x})
 = \nabla\_{\mathbf{x}} \log \tilde{q}(\mathbf{x})
-- \nabla\_{\mathbf{x}} \log Z
+{} - \nabla\_{\mathbf{x}} \log Z
 = \nabla\_{\mathbf{x}} \log \tilde{q}(\mathbf{x}),
 $$
 
@@ -1317,7 +1314,7 @@ us expand the square in one dimension:
 
 $$
 D\_{\textrm{F}}(P\\|Q) = \tfrac{1}{2}\\, \mathbb{E}\_P\big[s\_P^2\big]
-- \mathbb{E}\_P\big[s\_P\\, s\_Q\big] + \tfrac{1}{2}\\, \mathbb{E}\_P\big[s\_Q^2\big].
+{} - \mathbb{E}\_P\big[s\_P\\, s\_Q\big] + \tfrac{1}{2}\\, \mathbb{E}\_P\big[s\_Q^2\big].
 $$
 
 <p align="right">(37.5.3)</p>
@@ -1377,7 +1374,7 @@ eliminating $s\_P$ entirely:
 
 $$
 D\_{\textrm{F}}(P\\|Q) = \mathbb{E}\_{x \sim P}\Big[ \tfrac{1}{2}\\, s\_Q(x)^2 + s\_Q'(x) \Big]
-+ \tfrac{1}{2}\\, \mathbb{E}\_P\big[s\_P^2\big].
+{} + \tfrac{1}{2}\\, \mathbb{E}\_P\big[s\_P^2\big].
 $$
 
 <p align="right">(37.5.5)</p>

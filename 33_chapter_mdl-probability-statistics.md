@@ -81,7 +81,7 @@
   - [Hypothesis Testing](33_chapter_mdl-probability-statistics-05-statistics.md#hypothesis-testing)
     - [Comparison of Two Models](33_chapter_mdl-probability-statistics-05-statistics.md#comparison-of-two-models)
     - [The Permutation Test](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-permutation-test)
-    - [The $z$-Test](33_chapter_mdl-probability-statistics-05-statistics.md#the-z-test)
+    - The $z$-Test
     - [Two Kinds of Error and Power](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-power)
     - [Sample Size](33_chapter_mdl-probability-statistics-05-statistics.md#sample-size)
     - [Paired Comparisons](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons)

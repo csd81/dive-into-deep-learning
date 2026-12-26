@@ -18,7 +18,7 @@
 
 Clear, consistent notation makes it much easier to connect mathematical ideas to code across a book that spans linear algebra, calculus, probability, optimization, and modern neural architectures. Throughout this book, we adhere to a uniform typographic hierarchy: lowercase italic letters ($x$) denote scalars, bold lowercase letters ($\mathbf{x}$) denote vectors, bold uppercase letters ($\mathbf{X}$) denote matrices, sans-serif uppercase letters ($\mathsf{X}$) denote higher-order tensors, calligraphic letters ($\mathcal{X}$) denote sets, and uppercase italic letters ($X$) denote random variables.
 
-In the reference lists below, the indefinite article *"a"* indicates a general typographic convention (for example, "$x$: a scalar" means that lowercase italic letters generally represent scalars), whereas the definite article *"the"* indicates a symbol with a specific fixed meaning, such as "$\mathbb{R}$: the set of real numbers".
+In the reference lists below, the indefinite article *"a"* indicates a general typographic convention (for example, " $x$: a scalar" means that lowercase italic letters generally represent scalars), whereas the definite article *"the"* indicates a symbol with a specific fixed meaning, such as " $\mathbb{R}$: the set of real numbers".
 
 Because the alphabet is finite, a few standard letters carry more than one meaning across subfields. In every case, the syntactic form and context of the symbol disambiguate it: for example, the sigmoid function $\sigma(\cdot)$ takes a parenthesized argument, a standard deviation $\sigma\_X$ carries a random variable as a subscript, a singular value $\sigma\_i(\mathbf{X})$ is indexed and applied to a matrix, and the noise schedule $\sigma\_t$ of a diffusion model is indexed by time $t$. We note potential ambiguities explicitly below. Chapters that introduce a larger domain-specific vocabulary also open with a dedicated notation table, including optimization (Table: Symbols of the optimization chapter), information theory (Table: Symbols of the information theory chapter), dynamics (Table: Notation for the dynamics chapter), reinforcement learning (Table: Symbols of the reinforcement-learning chapters), generative adversarial networks (Table: Notation used in this chapter), and diffusion models (Table: Notation of the diffusion chapter). The final sections of this chapter summarize the core notation for several advanced topics.
 
@@ -49,7 +49,7 @@ Because the alphabet is finite, a few standard letters carry more than one meani
 
 * $f(\cdot)$: a function
 * $\log(\cdot)$: the natural logarithm (base $e$)
-* $\log\_2(\cdot)$: the base-$2$ logarithm
+* $\log\_2(\cdot)$: the base- $2$ logarithm
 * $\exp(\cdot)$: the exponential function
 * $\sigma(\cdot)$: the logistic sigmoid function, $\sigma(x) = 1/(1 + e^{-x})$
 * $\mathrm{softmax}(\mathbf{o})$: the softmax vector with entries $\exp(o\_i) / \sum\_j \exp(o\_j)$
@@ -77,7 +77,7 @@ Because the alphabet is finite, a few standard letters carry more than one meani
 * $\mathrm{diag}(\mathbf{x})$: the diagonal matrix with the entries of vector $\mathbf{x}$ on its main diagonal
 * $\mathrm{rank}\mathbf{X}$, $\mathrm{tr}\mathbf{X}$, $\det\mathbf{X}$: the rank, trace, and determinant of matrix $\mathbf{X}$
 * $\lambda\_i$, $\lambda\_{\max}(\mathbf{X})$: an eigenvalue of a square matrix, and the largest eigenvalue of a symmetric matrix $\mathbf{X}$
-* $\sigma\_i(\mathbf{X})$: the $i^\textrm{th}$ largest singular value of matrix $\mathbf{X}$ (not to be confused with the sigmoid function $\sigma(\cdot)$)
+* $\sigma\_i(\mathbf{X})$: the $i^\textrm{th}$ largest singular value of matrix $\mathbf{X}$ (not to be confused with the sigmoid function $\sigma(\cdot)$​)
 * $\kappa(\mathbf{X})$: the condition number of matrix $\mathbf{X}$, equal to the ratio of its largest to its smallest nonzero singular value
 * $\rho(\mathbf{X})$: the spectral radius of a square matrix $\mathbf{X}$, equal to the largest absolute value (modulus) among its eigenvalues (not to be confused with the correlation coefficient $\rho(X, Y)$ below)
 * $\mathbf{X}\succeq 0$, $\mathbf{X}\succ 0$: the symmetric matrix $\mathbf{X}$ is positive semidefinite ($\mathbf{X}\succeq 0$) or positive definite ($\mathbf{X}\succ 0$)

@@ -836,7 +836,7 @@ variance, integrating by parts with $u=x$ and $dv=x\\,e^{-x^2/2}\\,dx$ gives
 $$
 \int\_{-\infty}^{\infty} x^2\\,\frac{e^{-x^2/2}}{\sqrt{2\pi}}\\,dx
 = \frac{1}{\sqrt{2\pi}}\Bigl(\bigl[-x\\,e^{-x^2/2}\bigr]\_{-\infty}^{\infty}
-+ \int\_{-\infty}^{\infty} e^{-x^2/2}\\,dx\Bigr) = 0 + 1 = 1 .
+{} + \int\_{-\infty}^{\infty} e^{-x^2/2}\\,dx\Bigr) = 0 + 1 = 1 .
 $$
 
 Thus the standard Gaussian has variance $1$. Shifting $Y$ by $\mu$ and scaling
@@ -1124,9 +1124,9 @@ Thus $p\_{\mathbf y}$ is the Gaussian density with the claimed mean and
 covariance. $\blacksquare$
 
 Invertibility is necessary here. If
-$\mathbf A=\left(\begin{smallmatrix}1&1\\\\1&1\end{smallmatrix}\right)$, the
+$\mathbf A=\left(\smallmatrix{1&1\\\\1&1}\right)$, the
 two output coordinates are always identical and
-$\mathbf A\boldsymbol\Sigma\mathbf A^\top=\left(\begin{smallmatrix}6&6\\\\6&6\end{smallmatrix}\right)$
+$\mathbf A\boldsymbol\Sigma\mathbf A^\top=\left(\smallmatrix{6&6\\\\6&6}\right)$
 is singular. The resulting random vector lives entirely along the line
 $y\_1=y\_2$ and has no two-dimensional density in the plane.
 
@@ -1214,7 +1214,7 @@ construction, the residual is uncorrelated with $\mathbf x\_2$:
 $\textrm{Cov}(\mathbf r,\mathbf x\_2)=\boldsymbol\Sigma\_{12}-\mathbf B\boldsymbol\Sigma\_{22}=\mathbf 0$.
 The linear map $\mathbf x\mapsto(\mathbf r,\mathbf x\_2)$ corresponds to the
 square block matrix
-$\left(\begin{smallmatrix}\mathbf I&-\mathbf B\\\\\\mathbf 0&\mathbf I\end{smallmatrix}\right)$,
+$\left(\smallmatrix{\mathbf I&-\mathbf B\\\\\\mathbf 0&\mathbf I}\right)$,
 whose determinant is $1$, so $(\mathbf r,\mathbf x\_2)$ is jointly Gaussian by
 our proposition on invertible linear maps. Since its off-diagonal covariance
 blocks vanish ($\textrm{Cov}(\mathbf r,\mathbf x\_2)=\mathbf 0$), its covariance
@@ -1347,7 +1347,7 @@ Cauchy in [Section 36.1](33_chapter_mdl-probability-statistics-01-random-variabl
 Student's $t$ in exercises
 [Gamma--Poisson mixture](#ex_mdl-distributions-gamma-poisson-mixture),
 [Exercise: Converse of memorylessness](#ex_mdl-distributions-memoryless-converse), and
-[Exercise: The Student-$t$ as a Gamma scale mixture](#ex_mdl-distributions-student-t).
+Exercise: The Student- $t$ as a Gamma scale mixture.
 
 A compact family of distributions models the labels and noise of most machine
 learning systems, and each distribution's negative log-probability yields a
@@ -1369,16 +1369,14 @@ linear regression.
        $\mathbb{E}[X]=\mathbb{E}\bigl[\mathbb{E}[X\mid\lambda]\bigr]$ and the law
        of total variance
 
-       $$
-       \textrm{Var}(X)=\mathbb{E}\bigl[\textrm{Var}(X\mid\lambda)\bigr]+\textrm{Var}\bigl(\mathbb{E}[X\mid\lambda]\bigr)
-       $$
+       $\displaystyle \textrm{Var}(X)=\mathbb{E}\bigl[\textrm{Var}(X\mid\lambda)\bigr]+\textrm{Var}\bigl(\mathbb{E}[X\mid\lambda]\bigr)$
 
        to compute $\mathbb{E}[X]$ and $\textrm{Var}(X)$. Write the variance in
        terms of the mean $m=\alpha/\beta$ and the shape $\alpha$. In which
        limit of $\alpha$ and $\beta$ does the Poisson reappear?
     1. Show that $X$ has the *negative binomial* pmf
 
-       $$P(X=k)=\frac{\Gamma(k+\alpha)}{k!\\,\Gamma(\alpha)}\Bigl(\frac{\beta}{1+\beta}\Bigr)^{\alpha}\Bigl(\frac{1}{1+\beta}\Bigr)^{k},\qquad k=0,1,2,\dots,$$
+       $\displaystyle P(X=k)=\frac{\Gamma(k+\alpha)}{k!\\,\Gamma(\alpha)}\Bigl(\frac{\beta}{1+\beta}\Bigr)^{\alpha}\Bigl(\frac{1}{1+\beta}\Bigr)^{k},\qquad k=0,1,2,\dots,$
 
        by integrating out $\lambda$ with the help of the Gamma normalizer.
     1. A count dataset has sample mean $2$ and sample variance $6$. Choose
@@ -1429,7 +1427,7 @@ linear regression.
        variance-to-mean ratio grows with $L$, and compare the prediction with
        your measurements.
 
-1. <a id="ex_mdl-distributions-student-t" name="ex_mdl-distributions-student-t"></a>**The Student-$t$ as a Gamma scale mixture.** ● A Gaussian whose precision
+1. <a id="ex_mdl-distributions-student-t" name="ex_mdl-distributions-student-t"></a>**The Student- $t$ as a Gamma scale mixture.** ● A Gaussian whose precision
    (inverse variance) is itself random has heavier tails than any Gaussian.
    The result is Student's $t$ distribution, which
    [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) uses for the mean of a small sample. Let $\tau\sim\mathrm{Gamma}(\nu/2,\nu/2)$ with the density
@@ -1437,7 +1435,7 @@ linear regression.
    and let $X\mid\tau\sim\mathcal N(\mu,1/\tau)$.
     1. Integrate $\tau$ out to show that $X$ has the density
 
-       $$p(x)=\frac{\Gamma\bigl(\frac{\nu+1}{2}\bigr)}{\sqrt{\pi\nu}\\,\Gamma\bigl(\frac{\nu}{2}\bigr)}\Bigl(1+\frac{(x-\mu)^2}{\nu}\Bigr)^{-(\nu+1)/2},$$
+       $\displaystyle p(x)=\frac{\Gamma\bigl(\frac{\nu+1}{2}\bigr)}{\sqrt{\pi\nu}\\,\Gamma\bigl(\frac{\nu}{2}\bigr)}\Bigl(1+\frac{(x-\mu)^2}{\nu}\Bigr)^{-(\nu+1)/2},$
 
        Student's $t$ distribution with $\nu$ degrees of freedom. *Hint:*
        $\int\_0^\infty\tau^{a-1}e^{-c\tau}\\,d\tau=\Gamma(a)/c^a$ for $a,c\gt 0$.
@@ -1447,9 +1445,7 @@ linear regression.
     1. Show that $\textrm{Var}(X)=\nu/(\nu-2)$ for $\nu\gt 2$ by the law of total
        variance,
 
-       $$
-       \textrm{Var}(X)=\mathbb{E}\bigl[\textrm{Var}(X\mid\tau)\bigr]+\textrm{Var}\bigl(\mathbb{E}[X\mid\tau]\bigr).
-       $$
+       $\displaystyle \textrm{Var}(X)=\mathbb{E}\bigl[\textrm{Var}(X\mid\tau)\bigr]+\textrm{Var}\bigl(\mathbb{E}[X\mid\tau]\bigr).$
 
     1. [code] Draw $10^5$ samples for $\nu=3$ and $\mu=0$ by the mixture
        recipe (first $\tau$, then $X$), and compare the fraction with
@@ -1458,7 +1454,7 @@ linear regression.
        $\sqrt{3/20}$.
 
 1. <a id="ex_mdl-distributions-two-factors" name="ex_mdl-distributions-two-factors"></a>**Two factors of one covariance.** ● Let
-   $\boldsymbol\Sigma=\left(\begin{smallmatrix}2&1\\\\1&2\end{smallmatrix}\right)$.
+   $\boldsymbol\Sigma=\left(\smallmatrix{2&1\\\\1&2}\right)$.
     1. Compute the Cholesky factor $\mathbf L$ by hand, and the eigen-factor
        $\mathbf M=\mathbf V\mathrm{diag}(\sqrt{\gamma\_1},\sqrt{\gamma\_2})$
        from the eigenvectors and eigenvalues found in the text.
@@ -1488,7 +1484,7 @@ linear regression.
        theorem that the sum of independent $\mathrm{Poisson}(\lambda\_1)$ and
        $\mathrm{Poisson}(\lambda\_2)$ counts is
        $\mathrm{Poisson}(\lambda\_1+\lambda\_2)$.
-    1. Each request of a rate-$\lambda$ process is logged independently with
+    1. Each request of a rate- $\lambda$ process is logged independently with
        probability $q$. Show that the logged requests form a Poisson process
        with rate $q\lambda$: condition on the number of requests and sum a
        binomial over a Poisson. With $\lambda=4$ per minute and $q=\tfrac14$,
@@ -1496,7 +1492,7 @@ linear regression.
     1. Given that exactly $n$ events fell in $[0,t]$, show that their times
        have the distribution of $n$ independent $U(0,t)$ draws, sorted. Use
        the slicing picture: every slice is equally likely to hold an event.
-    1. [code] Simulate a rate-$4$ process for $1{,}000$ minutes by exponential
+    1. [code] Simulate a rate- $4$ process for $1{,}000$ minutes by exponential
        gaps, thin it with $q=\tfrac14$, and check that the thinned counts per
        minute have mean and variance close to $1$. Collect the positions
        within the minute of the events in minutes with exactly three events,

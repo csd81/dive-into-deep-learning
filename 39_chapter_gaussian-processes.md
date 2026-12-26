@@ -61,6 +61,7 @@ The plot looks somewhat cleaner if we remove the posterior samples, simply visua
 ![Point predictions, and credible set.](img/gp-point-predictions.svg)
 
 The properties of the Gaussian process that we used to fit the data are strongly controlled by what's called a _covariance function_, also known as a _kernel_. The covariance function we used is called the _RBF (Radial Basis Function) kernel_, which has the form
+
 $$ k\_{\textrm{RBF}}(x,x') = \textrm{Cov}(f(x),f(x')) = a^2 \exp\left(-\frac{1}{2\ell^2}||x-x'||^2\right) $$
 
 The _hyperparameters_ of this kernel are interpretable. The _amplitude_ parameter $a$ controls the vertical scale over which the function is varying, and the _length-scale_ parameter
@@ -537,11 +538,17 @@ Typically in working with Gaussian processes, we follow a two-step procedure.
 2. Use the predictive mean as a point predictor, and 2 times the predictive standard deviation to form a 95\% credible set, conditioning on these learned hyperparameters $\hat{\theta}$.
 
 The log marginal likelihood is simply a log Gaussian density, which has the form:
+
 $$\log p(\mathbf{y} | \theta, X) = -\frac{1}{2}\mathbf{y}^{\top}[K\_{\theta}(X,X) + \sigma^2I]^{-1}\mathbf{y} - \frac{1}{2}\log|K\_{\theta}(X,X) + \sigma^2I| + c$$
 
 The predictive distribution has the form:
+
 $$p(y\_\ast | x\_\ast, \mathbf{y}, \theta) = \mathcal{N}(a\_\ast,v\_\ast)$$
+
+
 $$a\_\ast = K\_{\theta}(x\_\ast,X)[K\_{\theta}(X,X)+\sigma^2I]^{-1}(\mathbf{y}-\mu) + \mu$$
+
+
 $$v\_\ast = k\_{\theta}(x\_\ast,x\_\ast) - K\_{\theta}(x\_\ast,X)[K\_{\theta}(X,X)+\sigma^2I]^{-1}K\_{\theta}(X,x\_\ast)$$
 
 ### Interpreting Equations for Learning and Predictions <a id="interpreting-equations-for-learning-and-predictions" name="interpreting-equations-for-learning-and-predictions"></a>
@@ -589,6 +596,7 @@ d2l.plt.show()
 Here we see the noisy observations as circles, and the noise-free function in blue that we wish to find. 
 
 Now, let's specify a GP prior over the latent noise-free function, $f(x)\sim \mathcal{GP}(m,k)$. We'll use a mean function $m(x) = 0$, and an RBF covariance function (kernel)
+
 $$k(x\_i,x\_j) = a^2\exp\left(-\frac{1}{2\ell^2}||x-x'||^2\right).$$
 
 <a id="gp-inference-worked-example-from-scratch-2" name="gp-inference-worked-example-from-scratch-2"></a>
@@ -628,6 +636,8 @@ Before we make predictions, we should learn our kernel hyperparameters $\theta$ 
 $$
 \log p(y | X) = \log \int p(y | f, X)p(f | X)df
 $$
+
+
 $$
 \log p(y | X) = -\frac{1}{2}y^T(K(x, x) + \sigma^2 I)^{-1}y - \frac{1}{2}\log |K(x, x) + \sigma^2 I| - \frac{n}{2}\log 2\pi
 $$

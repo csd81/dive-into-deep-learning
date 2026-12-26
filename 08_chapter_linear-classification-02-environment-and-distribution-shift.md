@@ -21,7 +21,7 @@ from d2l import torch as d2l
 
 ### Types of Distribution Shift <a id="types-of-distribution-shift" name="types-of-distribution-shift"></a>
 
-Without *some* structural assumption connecting $p\_S(\mathbf{x}, y)$ and $p\_T(\mathbf{x}, y)$, adapting to an unlabeled target domain is mathematically impossible: if $p\_T(\mathbf{x}) = p\_S(\mathbf{x})$ stays identical while the labels of cats and dogs secretly swap overnight ($p\_T(y = \textrm{cat} \mid \mathbf{x}) = p\_S(y = \textrm{dog} \mid \mathbf{x})$), no algorithm looking only at unlabeled target images can ever detect the swap.
+Without *some* structural assumption connecting $p\_S(\mathbf{x}, y)$ and $p\_T(\mathbf{x}, y)$, adapting to an unlabeled target domain is mathematically impossible: if $p\_T(\mathbf{x}) = p\_S(\mathbf{x})$ stays identical while the labels of cats and dogs secretly swap overnight ($p\_T(y = \textrm{cat} \mid \mathbf{x}) = p\_S(y = \textrm{dog} \mid \mathbf{x})$​), no algorithm looking only at unlabeled target images can ever detect the swap.
 
 Every joint distribution factors in two ways:
 
@@ -61,7 +61,7 @@ Holding one conditional factor invariant while the marginal drifts defines the t
 
 #### Importance Weights <a id="importance-weights" name="importance-weights"></a>
 
-At deployment we want to minimize the *target risk* $R\_T[f] = \mathbb{E}\_{(\mathbf{x}, y) \sim p\_T}[l(f(\mathbf{x}), y)]$. Under covariate shift ($p\_T(y \mid \mathbf{x}) = p\_S(y \mid \mathbf{x}) = p(y \mid \mathbf{x})$), whenever the source support covers the target ($p\_S(\mathbf{x}) \gt  0$ wherever $p\_T(\mathbf{x}) \gt  0$), multiplying and dividing by $p\_S(\mathbf{x})$ rewrites the target risk as an expectation over the *source* distribution (Shimodaira, 2000):
+At deployment we want to minimize the *target risk* $R\_T[f] = \mathbb{E}\_{(\mathbf{x}, y) \sim p\_T}[l(f(\mathbf{x}), y)]$. Under covariate shift ($p\_T(y \mid \mathbf{x}) = p\_S(y \mid \mathbf{x}) = p(y \mid \mathbf{x})$​), whenever the source support covers the target ($p\_S(\mathbf{x}) \gt  0$ wherever $p\_T(\mathbf{x}) \gt  0$), multiplying and dividing by $p\_S(\mathbf{x})$ rewrites the target risk as an expectation over the *source* distribution (Shimodaira, 2000):
 
 $$
 \begin{aligned}
@@ -105,7 +105,7 @@ $$
 \end{aligned}
 $$
 
-Dropping the constant factor $n/m$ (which scales the objective without moving its minimizer), we simply weight each source example by $\beta\_i = \exp(h(\mathbf{x}^{(i)}))$ (or $\min(\exp(h(\mathbf{x}^{(i)})), c)$).
+Dropping the constant factor $n/m$ (which scales the objective without moving its minimizer), we simply weight each source example by $\beta\_i = \exp(h(\mathbf{x}^{(i)}))$ (or $\min(\exp(h(\mathbf{x}^{(i)})), c)$​).
 
 The domain classifier has a second use: it tells us whether there is any shift to correct. If $p\_T(\mathbf{x}) = p\_S(\mathbf{x})$, nothing separates source inputs from target inputs, and on pooled inputs that it was not trained on the domain classifier stays at chance ($1/2$ when $n = m$). An accuracy clearly above chance is therefore evidence that the inputs have shifted. This check is known as a *classifier two-sample test* (Lopez-Paz & Oquab, 2017). Label shift has an even cheaper check: run the deployed classifier on the unlabeled target inputs and compare how often it predicts each class with the same frequencies on source validation data. A deployed system should watch both numbers, since a shift has to be noticed before it can be corrected.
 
@@ -198,7 +198,7 @@ d2l.plt.xlabel('$x_1$'), d2l.plt.ylabel('$x_2$'), d2l.plt.ylim(-3, 5)
 d2l.plt.legend();
 ```
 
-Look at the result: on the shifted target cloud, unweighted training scores only $\sim 50\\%$–$60\\%$ (worse than always guessing the majority class at $\sim 70\\%$), whereas importance reweighting tilts the linear decision boundary along the right arm of the parabola and boosts target accuracy to $\sim 95\\%$ using *zero* target labels.
+Look at the result: on the shifted target cloud, unweighted training scores only $\sim 50\\%$– $60\\%$ (worse than always guessing the majority class at $\sim 70\\%$), whereas importance reweighting tilts the linear decision boundary along the right arm of the parabola and boosts target accuracy to $\sim 95\\%$ using *zero* target labels.
 
 It would be wrong to conclude that we should always reweight under covariate shift. Reweighting helped here because a line cannot follow a parabola: the model is misspecified and has to choose where to be accurate. A model flexible enough to fit $p(y \mid \mathbf{x})$ wherever the source has data gains nothing, since the weighted and the unweighted objective then share the same minimizer (Shimodaira, 2000). Deep networks are close to this regime. Once they are trained to a low training loss, the effect of importance weights fades (Byrd & Lipton, 2019), and on the WILDS collection of real-world shifts, methods designed for distribution shift rarely beat plain empirical risk minimization (Koh et al., 2021). In practice, covariate shift is handled mostly by training on broader data and by fine-tuning on a few labeled target examples.
 
@@ -274,7 +274,7 @@ print(f'target accuracy: {accuracy(O[tgt]):.3f} as trained, '
       f'{accuracy(O[tgt] + log_w):.3f} adapted to the estimated proportions')
 ```
 
-Even though the raw classifier predicts "shirt" on only $\sim 20\\%$–$40\\%$ of the target images (spilling the rest into look-alike tops), $\mathbf{C}^{-1}\boldsymbol{\mu}$ unscrambles that confusion to recover a shirt proportion near the true $0.50$ (typically within a few hundredths, occasionally off by almost a tenth), and adding $\log(\hat{\mathbf{p}}\_T / 0.1)$ to the logits lifts target accuracy by roughly 5 to 15 percentage points with zero target labels and zero gradient steps.
+Even though the raw classifier predicts "shirt" on only $\sim 20\\%$– $40\\%$ of the target images (spilling the rest into look-alike tops), $\mathbf{C}^{-1}\boldsymbol{\mu}$ unscrambles that confusion to recover a shirt proportion near the true $0.50$ (typically within a few hundredths, occasionally off by almost a tenth), and adding $\log(\hat{\mathbf{p}}\_T / 0.1)$ to the logits lifts target accuracy by roughly 5 to 15 percentage points with zero target labels and zero gradient steps.
 
 ### Concept Shift and Feedback <a id="concept-shift-and-feedback" name="concept-shift-and-feedback"></a>
 
@@ -363,7 +363,7 @@ Adapting to an unlabeled deployment environment is impossible without a structur
    $p\_S(y = 1 \mid x) = 1/(1 + \exp(-2x))$. Unlabeled target inputs follow
    the mixture
 
-   $$p\_T(x) = 0.8\\, \mathcal{N}(x; 1, 1) + 0.2\\, \mathcal{N}(x; -1, 1).$$
+   $\displaystyle p\_T(x) = 0.8\\, \mathcal{N}(x; 1, 1) + 0.2\\, \mathcal{N}(x; -1, 1).$
 
     1. Assume label shift. Give $p\_T(y = 1)$ and the threshold on $x$ of
        the Bayes-optimal target classifier.

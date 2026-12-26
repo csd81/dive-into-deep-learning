@@ -346,7 +346,7 @@ mass function $m$):
 $$
 \textrm{JS}(P, Q)
 = \frac{1}{2} D\_{\textrm{KL}}(P \\,\\|\\, M)
-+ \frac{1}{2} D\_{\textrm{KL}}(Q \\,\\|\\, M).
+{} + \frac{1}{2} D\_{\textrm{KL}}(Q \\,\\|\\, M).
 $$
 
 <p align="right">(37.3.3)</p>
@@ -727,7 +727,7 @@ inequality follows directly from the $\ell\_1$ formula (Exercise
 The supremum form gives TV a concrete statistical meaning. Imagine handing a
 tester a single sample, drawn with equal probability $\tfrac12$ from $P$ or
 from $Q$, and asking which distribution generated it. Any deterministic test
-answers "$P$" when the sample falls in some region $A$, and "$Q$" otherwise,
+answers " $P$" when the sample falls in some region $A$, and " $Q$" otherwise,
 succeeding with probability
 
 $$
@@ -738,7 +738,7 @@ $$
 with equality at $A = A^\star$. Every test takes this form for some $A$ (a
 randomized test merely averages deterministic ones and cannot do better), so
 even the optimal tester beats a fair coin flip by at most $\textrm{TV}/2$. On
-our running pair, the optimal test answers "$P$" on the first outcome and is
+our running pair, the optimal test answers " $P$" on the first outcome and is
 right $70\\%$ of the time. Both the discriminator of a GAN (trying to tell real
 data from generated samples) and a detector of machine-generated text are
 testers of this kind, and total variation sets a hard ceiling on how accurate
@@ -1153,7 +1153,7 @@ supports lie.
 1. <a id="ex_mdl-divergences-distances-prove-that-total-variation" name="ex_mdl-divergences-distances-prove-that-total-variation"></a>**Metrics among divergences.** The last column of
    Table: Common divergence functions records which divergences are
    metrics.
-    1. Prove the triangle inequality for TV from its half-$\ell\_1$ form.
+    1. Prove the triangle inequality for TV from its half- $\ell\_1$ form.
     1. Show that the Hellinger distance $d\_{\mathrm{H}} = \sqrt{d\_{\mathrm{H}}^2}$
        is the Euclidean distance between the vectors
        $\big(\sqrt{p(x)}\big)\_x$ and $\big(\sqrt{q(x)}\big)\_x$, so that

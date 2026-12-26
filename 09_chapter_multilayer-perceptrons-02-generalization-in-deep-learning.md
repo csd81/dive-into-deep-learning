@@ -126,7 +126,7 @@ d2l.plt.legend(['train, true labels', 'test, true labels',
 Look at what the two runs prove:
 
 - On **true labels**, training accuracy hits $100\\%$ within 60–90 epochs while test accuracy plateaus above $80\\%$ (even on just $1{,}000$ training images).
-- On **completely random labels**, the exact same architecture and optimizer still reach $100\\%$ training accuracy (taking slightly longer, $\sim 120$–$150$ epochs) while test accuracy remains at $10\\%$ random chance.
+- On **completely random labels**, the exact same architecture and optimizer still reach $100\\%$ training accuracy (taking slightly longer, $\sim 120$– $150$ epochs) while test accuracy remains at $10\\%$ random chance.
 
 #### Limits of Capacity Bounds and Inductive Bias <a id="limits-of-capacity-bounds-and-inductive-bias" name="limits-of-capacity-bounds-and-inductive-bias"></a>
 
@@ -290,7 +290,7 @@ Overparameterized neural networks can memorize completely random labels while ge
    $1 - \delta$ over the draw of $n$ training examples, every classifier
    $f$ in a class $\mathcal{F}$ satisfies
 
-    $$\epsilon(f) \leq \epsilon\_\mathcal{S}(f) + B(\mathcal{F}, n, \delta).$$
+    $\displaystyle \epsilon(f) \leq \epsilon\_\mathcal{S}(f) + B(\mathcal{F}, n, \delta).$
 
     Here $\epsilon(f)$ is the population error, $\epsilon\_\mathcal{S}(f)$ is
     the training error, and the term $B$ depends only on $\mathcal{F}$, $n$,
@@ -590,7 +590,7 @@ d2l.plot(list(range(1, 201)), [acc[0]['wrong labels'], acc[0.5]['wrong labels'],
 Look at the two trajectories:
 
 - **Without dropout ($p = 0$):** By epoch 100, the MLP memorizes $100\\%$ of the corrupted training labels, and validation accuracy degrades by $\sim 10$ percentage points from its early peak.
-- **With dropout ($p = 0.5$):** Memorization of wrong labels slows down. At epoch 200 the MLP reproduces roughly $70$–$85\\%$ of them instead of all, and validation accuracy over the final 10 epochs is **3 to 6 percentage points higher** than for the unregularized network. The wrong-label curve is still rising, though: dropout delays the damage rather than removing it, which is why it is combined with early stopping.
+- **With dropout ($p = 0.5$):** Memorization of wrong labels slows down. At epoch 200 the MLP reproduces roughly $70$– $85\\%$ of them instead of all, and validation accuracy over the final 10 epochs is **3 to 6 percentage points higher** than for the unregularized network. The wrong-label curve is still rising, though: dropout delays the damage rather than removing it, which is why it is combined with early stopping.
 
 In practice, dropout is most valuable precisely when parameter count dwarfs dataset size and training runs for many epochs (as in early-2010s vision classifiers like AlexNet in [Section 7.1](12_chapter_convolutional-modern.md#sec_alexnet)); in single-pass foundation-model pretraining or directly before batch normalization layers ([Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm), where dropout's $1/(1-p)$ training variance inflation creates a train--test variance shift (Li et al., 2019)), dropout is typically reduced or omitted.
 
@@ -653,7 +653,7 @@ Inverted dropout zeroes out each hidden activation independently with probabilit
    Show further that its softmax output equals the normalized weighted
    geometric mean
 
-    $$\tilde{y}\_j = \frac{\prod\_{\boldsymbol{\xi}} \hat{y}\_j(\boldsymbol{\xi})^{P(\boldsymbol{\xi})}}{\sum\_k \prod\_{\boldsymbol{\xi}} \hat{y}\_k(\boldsymbol{\xi})^{P(\boldsymbol{\xi})}}.$$
+    $\displaystyle \tilde{y}\_j = \frac{\prod\_{\boldsymbol{\xi}} \hat{y}\_j(\boldsymbol{\xi})^{P(\boldsymbol{\xi})}}{\sum\_k \prod\_{\boldsymbol{\xi}} \hat{y}\_k(\boldsymbol{\xi})^{P(\boldsymbol{\xi})}}.$
 
     Explain why neither equality holds in general once `dropout_1` is
     nonzero.
@@ -908,7 +908,7 @@ print(f'weight decay {best}: MLP minus linear, per fold',
       np.round(mlp[best][1] - linear[1], 3))
 ```
 
-The cross-validation curve traces a textbook U-shape: weak weight decay (`wd = 0.001`) overfits the training folds (training RMSE $\sim 0.09$, validation RMSE $\sim 0.15$–$0.18$, worse than linear regression), intermediate weight decay (`wd = 0.03` or `0.1`) hits the sweet spot at validation RMSE $\sim 0.13$–$0.14$ (beating the linear baseline on most folds), and excessive decay (`wd = 0.3`) underfits.
+The cross-validation curve traces a textbook U-shape: weak weight decay (`wd = 0.001`) overfits the training folds (training RMSE $\sim 0.09$, validation RMSE $\sim 0.15$– $0.18$, worse than linear regression), intermediate weight decay (`wd = 0.03` or `0.1`) hits the sweet spot at validation RMSE $\sim 0.13$– $0.14$ (beating the linear baseline on most folds), and excessive decay (`wd = 0.3`) underfits.
 
 ### Submitting Predictions <a id="subsec_kaggle_submission" name="subsec_kaggle_submission"></a>
 
@@ -931,7 +931,7 @@ submission.head()
 
 ### Summary <a id="summary-7" name="summary-7"></a>
 
-Real-world tabular regression hinges on disciplined, leakage-free preprocessing: dropping arbitrary row identifiers, recasting numeric category codes to strings, standardizing numerical columns with training-split means and standard deviations before zero-imputing missing entries, one-hot encoding categoricals with an explicit missingness indicator, and centering log-transformed targets around the training mean. Evaluating all candidate models on the same $K = 5$ cross-validation folds—each refitting its own preprocessor on its four training folds—cancels fold-sampling noise when comparing models head to head. On Ames Housing, tuning $\ell\_2$ weight decay moves a 22,000-parameter ReLU MLP from overfitting ($\sim 0.15$–$0.18$ log-RMSE) past the linear baseline ($\sim 0.15$) to $\sim 0.13$–$0.14$ log-RMSE, though gradient-boosted decision trees remain a strong competitor on heterogeneous tabular features (Exercise [Gradient-boosted trees](#ex_kaggle-house-trees)).
+Real-world tabular regression hinges on disciplined, leakage-free preprocessing: dropping arbitrary row identifiers, recasting numeric category codes to strings, standardizing numerical columns with training-split means and standard deviations before zero-imputing missing entries, one-hot encoding categoricals with an explicit missingness indicator, and centering log-transformed targets around the training mean. Evaluating all candidate models on the same $K = 5$ cross-validation folds—each refitting its own preprocessor on its four training folds—cancels fold-sampling noise when comparing models head to head. On Ames Housing, tuning $\ell\_2$ weight decay moves a 22,000-parameter ReLU MLP from overfitting ($\sim 0.15$– $0.18$ log-RMSE) past the linear baseline ($\sim 0.15$) to $\sim 0.13$– $0.14$ log-RMSE, though gradient-boosted decision trees remain a strong competitor on heterogeneous tabular features (Exercise [Gradient-boosted trees](#ex_kaggle-house-trees)).
 
 ### Exercises <a id="exercises-7" name="exercises-7"></a>
 
@@ -1036,7 +1036,7 @@ Real-world tabular regression hinges on disciplined, leakage-free preprocessing:
     1. Let $\log y$ be the true log price of the house. Show that the
        log-space average satisfies
 
-       $$\Bigl(\log y - \frac{1}{K}\sum\_{k=1}^K z\_k\Bigr)^2 \leq \frac{1}{K}\sum\_{k=1}^K \left(\log y - z\_k\right)^2.$$
+       $\displaystyle \Bigl(\log y - \frac{1}{K}\sum\_{k=1}^K z\_k\Bigr)^2 \leq \frac{1}{K}\sum\_{k=1}^K \left(\log y - z\_k\right)^2.$
 
        Determine whether the logarithm of the price-space average satisfies
        the same bound for all predictions $z\_1, \ldots, z\_K$.

@@ -247,29 +247,18 @@ Inside the static holding threshold ($\vartheta\_0 = 0.20$ and $0.40\text{ rad}$
 
 #### Linearizing Along a Trajectory <a id="linearizing-along-a-trajectory" name="linearizing-along-a-trajectory"></a>
 
-A single linearization at $(\mathbf{0}, 0)$ knows nothing about the nonlinear sin$(\vartheta)$ curvature along a swing from $\vartheta\_0 = \pi$. *Iterative Linear-Quadratic Regulation* (iLQR) (Li & Todorov, 2004), a Gauss–Newton variant of Differential Dynamic Programming (Mayne, 1966), instead linearizes around an entire nominal trajectory.
+A single linearization at $(\mathbf{0}, 0)$ knows nothing about the nonlinear sin $(\vartheta)$ curvature along a swing from $\vartheta\_0 = \pi$. *Iterative Linear-Quadratic Regulation* (iLQR) (Li & Todorov, 2004), a Gauss–Newton variant of Differential Dynamic Programming (Mayne, 1966), instead linearizes around an entire nominal trajectory.
 
 To enforce the torque bound $u\_t \in [-2, 2]$ smoothly without hard-clipping kinks, we parameterize $u\_t = 2\tanh(v\_t)$ via an unconstrained control variable $v\_t \in \mathbb{R}$. Given any nominal control sequence $\bar{v}\_{0:H-1}$ and its forward rollout $\bar{\mathbf{x}}\_{0:H}$ under the true nonlinear dynamics $\mathbf{x}\_{t+1} = f(\mathbf{x}\_t, v\_t)$ (without the velocity clip, which the swing-up below never reaches), each iteration of iLQR performs two passes:
 
 1. **Backward Riccati pass along $(\bar{\mathbf{x}}\_{0:H}, \bar{v}\_{0:H-1})$:** At each step $t = H-1, \ldots, 0$, compute the local Jacobians $\mathbf{A}\_t = \frac{\partial f}{\partial \mathbf{x}}(\bar{\mathbf{x}}\_t, \bar{v}\_t)$ and $\mathbf{B}\_t = \frac{\partial f}{\partial v}(\bar{\mathbf{x}}\_t, \bar{v}\_t)$, and form a second-order Taylor approximation of the action-value perturbation $\delta Q\_t(\delta\mathbf{x}\_t, \delta v\_t)$ from the stage cost gradients $(\boldsymbol{\ell}\_{\mathbf{x},t}, \ell\_{v,t})$, Hessians $(\mathbf{L}\_{\mathbf{x}\mathbf{x},t}, \ell\_{vv,t})$, and the next step's value gradient $\mathbf{v}\_{\mathbf{x},t+1}$ and Hessian $\mathbf{V}\_{\mathbf{x}\mathbf{x},t+1}$:
 
-   $$
-   \begin{aligned}
-   \mathbf{q}\_{\mathbf{x},t} &= \boldsymbol{\ell}\_{\mathbf{x},t} + \mathbf{A}\_t^\top \mathbf{v}\_{\mathbf{x},t+1}, \qquad q\_{v,t} = \ell\_{v,t} + \mathbf{B}\_t^\top \mathbf{v}\_{\mathbf{x},t+1}, \\
-   \mathbf{Q}\_{\mathbf{x}\mathbf{x},t} &= \mathbf{L}\_{\mathbf{x}\mathbf{x},t} + \mathbf{A}\_t^\top \mathbf{V}\_{\mathbf{x}\mathbf{x},t+1}\mathbf{A}\_t, \qquad \mathbf{q}\_{v\mathbf{x},t} = \mathbf{B}\_t^\top \mathbf{V}\_{\mathbf{x}\mathbf{x},t+1}\mathbf{A}\_t, \\
-   q\_{vv,t} &= \ell\_{vv,t} + \mu + \mathbf{B}\_t^\top \mathbf{V}\_{\mathbf{x}\mathbf{x},t+1}\mathbf{B}\_t,
-   \end{aligned}
-   $$
+   $\displaystyle \aligned{ \mathbf{q}\_{\mathbf{x},t} &= \boldsymbol{\ell}\_{\mathbf{x},t} + \mathbf{A}\_t^\top \mathbf{v}\_{\mathbf{x},t+1}, \qquad q\_{v,t} = \ell\_{v,t} + \mathbf{B}\_t^\top \mathbf{v}\_{\mathbf{x},t+1}, \\ \mathbf{Q}\_{\mathbf{x}\mathbf{x},t} &= \mathbf{L}\_{\mathbf{x}\mathbf{x},t} + \mathbf{A}\_t^\top \mathbf{V}\_{\mathbf{x}\mathbf{x},t+1}\mathbf{A}\_t, \qquad \mathbf{q}\_{v\mathbf{x},t} = \mathbf{B}\_t^\top \mathbf{V}\_{\mathbf{x}\mathbf{x},t+1}\mathbf{A}\_t, \\ q\_{vv,t} &= \ell\_{vv,t} + \mu + \mathbf{B}\_t^\top \mathbf{V}\_{\mathbf{x}\mathbf{x},t+1}\mathbf{B}\_t, }$
 
    where $\mu \gt  0$ is a Levenberg–Marquardt damping term. Minimizing over $\delta v\_t$ gives an open-loop feedforward step $k\_t = -q\_{v,t}/q\_{vv,t}$ and a local linear feedback gain $\mathbf{K}\_t = -\mathbf{q}\_{v\mathbf{x},t}/q\_{vv,t}$.
 2. **Forward rollout with backtracking line search:** Because the linear model is only accurate near $(\bar{\mathbf{x}}\_t, \bar{v}\_t)$, we roll out the *true nonlinear dynamics* with step size $\alpha \in \\{1, 1/2, 1/4, \ldots\\}$,
 
-   $$
-   \begin{aligned}
-   v\_t^{\textrm{new}} &= \bar{v}\_t + \alpha\\, k\_t + \mathbf{K}\_t(\mathbf{x}\_t^{\textrm{new}} - \bar{\mathbf{x}}\_t), \\
-   \mathbf{x}\_{t+1}^{\textrm{new}} &= f(\mathbf{x}\_t^{\textrm{new}}, v\_t^{\textrm{new}}),
-   \end{aligned}
-   $$
+   $\displaystyle \aligned{ v\_t^{\textrm{new}} &= \bar{v}\_t + \alpha\\, k\_t + \mathbf{K}\_t(\mathbf{x}\_t^{\textrm{new}} - \bar{\mathbf{x}}\_t), \\ \mathbf{x}\_{t+1}^{\textrm{new}} &= f(\mathbf{x}\_t^{\textrm{new}}, v\_t^{\textrm{new}}), }$
 
    <p align="right">(14.6.8)</p>
 
@@ -468,13 +457,13 @@ For linear dynamics $\mathbf{x}\_{t+1} = \mathbf{A}\mathbf{x}\_t + \mathbf{B}\ma
 1. **Completing the square in the Riccati backup.** Write $\mathbf{S}\_{t+1} = \mathbf{R} + \mathbf{B}^\top\mathbf{P}\_{t+1}\mathbf{B}$ and $\mathbf{K}\_t = \mathbf{S}\_{t+1}^{-1}\mathbf{B}^\top\mathbf{P}\_{t+1}\mathbf{A}$.
     1. Show by expanding the product that for every $\mathbf{x} \in \mathbb{R}^d$ and $\mathbf{u} \in \mathbb{R}^m$,
 
-       $$Q\_t(\mathbf{x}, \mathbf{u}) = \mathbf{x}^\top\mathbf{P}\_t\mathbf{x} + (\mathbf{u} + \mathbf{K}\_t\mathbf{x})^\top \mathbf{S}\_{t+1}(\mathbf{u} + \mathbf{K}\_t\mathbf{x}),$$
+       $\displaystyle Q\_t(\mathbf{x}, \mathbf{u}) = \mathbf{x}^\top\mathbf{P}\_t\mathbf{x} + (\mathbf{u} + \mathbf{K}\_t\mathbf{x})^\top \mathbf{S}\_{t+1}(\mathbf{u} + \mathbf{K}\_t\mathbf{x}),$
 
        where $\mathbf{P}\_t$ is given by [Eq. 14.6.5](#eq_riccati_recursion).
     1. Use $\mathbf{R} \succ \mathbf{0}$ and $\mathbf{P}\_{t+1} \succeq \mathbf{0}$ to conclude that $\mathbf{S}\_{t+1} \succ \mathbf{0}$, that $\mathbf{u}\_t^\ast = -\mathbf{K}\_t\mathbf{x}$ is the unique global minimizer of $Q\_t(\mathbf{x}, \mathbf{u})$, and that $\mathbf{P}\_t \succeq \mathbf{0}$.
     1. Verify the Joseph stabilized form
 
-       $$\mathbf{P}\_t = \mathbf{Q} + \mathbf{K}\_t^\top\mathbf{R}\mathbf{K}\_t + (\mathbf{A} - \mathbf{B}\mathbf{K}\_t)^\top\mathbf{P}\_{t+1}(\mathbf{A} - \mathbf{B}\mathbf{K}\_t),$$
+       $\displaystyle \mathbf{P}\_t = \mathbf{Q} + \mathbf{K}\_t^\top\mathbf{R}\mathbf{K}\_t + (\mathbf{A} - \mathbf{B}\mathbf{K}\_t)^\top\mathbf{P}\_{t+1}(\mathbf{A} - \mathbf{B}\mathbf{K}\_t),$
 
        and explain why every term on the right-hand side is manifestly positive semidefinite even when $\mathbf{K}\_t$ is replaced by an arbitrary feedback matrix $\mathbf{K}$.
 
@@ -498,7 +487,7 @@ For linear dynamics $\mathbf{x}\_{t+1} = \mathbf{A}\mathbf{x}\_t + \mathbf{B}\ma
 1. **Pontryagin costates and value gradients.** Let $\mathbf{x}\_{t+1} = f(\mathbf{x}\_t, \mathbf{u}\_t)$ be a smooth deterministic system and $J = \sum\_{t=0}^{H-1} c(\mathbf{x}\_t, \mathbf{u}\_t) + c\_H(\mathbf{x}\_H)$. Introduce Lagrange multipliers (called *costates* or *adjoints*) $\boldsymbol{\lambda}\_1, \ldots, \boldsymbol{\lambda}\_H \in \mathbb{R}^d$ for the constraints $\mathbf{x}\_{t+1} - f(\mathbf{x}\_t, \mathbf{u}\_t) = \mathbf{0}$.
     1. Differentiate the Lagrangian $\mathcal{L} = J + \sum\_{t=0}^{H-1} \boldsymbol{\lambda}\_{t+1}^\top (f(\mathbf{x}\_t, \mathbf{u}\_t) - \mathbf{x}\_{t+1})$ with respect to $\mathbf{x}\_t$ and $\mathbf{u}\_t$ to derive the backward adjoint equation
 
-       $$\boldsymbol{\lambda}\_H = \nabla\_{\mathbf{x}} c\_H(\mathbf{x}\_H), \qquad \boldsymbol{\lambda}\_t = \nabla\_{\mathbf{x}} c(\mathbf{x}\_t, \mathbf{u}\_t) + \mathbf{A}\_t^\top \boldsymbol{\lambda}\_{t+1},$$
+       $\displaystyle \boldsymbol{\lambda}\_H = \nabla\_{\mathbf{x}} c\_H(\mathbf{x}\_H), \qquad \boldsymbol{\lambda}\_t = \nabla\_{\mathbf{x}} c(\mathbf{x}\_t, \mathbf{u}\_t) + \mathbf{A}\_t^\top \boldsymbol{\lambda}\_{t+1},$
 
        and the gradient $\nabla\_{\mathbf{u}\_t} J = \nabla\_{\mathbf{u}} c(\mathbf{x}\_t, \mathbf{u}\_t) + \mathbf{B}\_t^\top \boldsymbol{\lambda}\_{t+1}$ (Pontryagin et al., 1962).
     1. Compare the backward adjoint recursion with the first-order vectors $\mathbf{v}\_{\mathbf{x},t}$ and $q\_{v,t}$ in the backward pass of `ilqr_swingup` (and with backpropagation through time in [Section 8.5](13_chapter_recurrent-neural-networks.md#sec_bptt)). What does iLQR's second-order Hessian recursion $\mathbf{V}\_{\mathbf{x}\mathbf{x},t}$ add beyond first-order backpropagation through time?
@@ -1026,7 +1015,7 @@ Policy gradient methods improve a parameterized policy $\pi\_\theta$ directly by
    $d^{\pi\_\theta}\_\gamma = (1 - \gamma)\rho\_\gamma$ in [Eq. 14.7.7](#eq_pg_theorem).
     1. Combine the occupancy form of [Eq. 14.7.7](#eq_pg_theorem) with
        [Eq. 14.7.2](#eq_softmax_score) to show that
-       $$\frac{\partial J}{\partial \theta\_{s,a'}} = \rho\_\gamma(s)\\, \pi\_\theta(a' \mid s) \big( Q^{\pi\_\theta}(s,a') - V^{\pi\_\theta}(s) \big).$$
+       $\displaystyle \frac{\partial J}{\partial \theta\_{s,a'}} = \rho\_\gamma(s)\\, \pi\_\theta(a' \mid s) \big( Q^{\pi\_\theta}(s,a') - V^{\pi\_\theta}(s) \big).$
     1. By problem [Policy evaluation as a linear system](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#ex_value-iter-linear-system)b of
        [Section 14.2](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_valueiter), $\rho\_\gamma^\top$ is the row of
        $(I - \gamma P\_{\pi\_\theta})^{-1}$ that belongs to $s\_0$. Compute
@@ -1069,7 +1058,7 @@ Policy gradient methods improve a parameterized policy $\pi\_\theta$ directly by
    off at the bias.
     1. At the parameters of `probe`, draw $M = 25{,}600$ estimates with
        `reinforce_estimate` at $n = 1$. Plot the error of the running
-       average relative to $\\|$`g_exact`$\\|$ against $M$ on logarithmic
+       average relative to the norm of `g_exact` against $M$ on logarithmic
        axes. Explain the slope of the curve.
     1. Repeat the measurement with an environment rebuilt with
        `max_episode_steps` lowered to $20$ and to $10$, passed to
@@ -1106,7 +1095,7 @@ Policy gradient methods improve a parameterized policy $\pi\_\theta$ directly by
    factor $\gamma^t$ from the trajectory form of [Eq. 14.7.7](#eq_pg_theorem),
    which gives the update field
 
-   $$F(\theta) = \mathbb{E}\_{\tau \sim P(\cdot;\\, \theta)} \Big[ \sum\_{t \geq 0} \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t)\ Q^{\pi\_\theta}(s\_t, a\_t) \Big].$$
+   $\displaystyle F(\theta) = \mathbb{E}\_{\tau \sim P(\cdot;\\, \theta)} \Big[ \sum\_{t \geq 0} \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t)\ Q^{\pi\_\theta}(s\_t, a\_t) \Big].$
 
    Nota & Thomas (2020) prove that $F$ need not be the gradient of any
    function, and they construct an MDP in which exact updates along $F$
@@ -1116,7 +1105,7 @@ Policy gradient methods improve a parameterized policy $\pi\_\theta$ directly by
     1. Following problem [The theorem in a table](#ex_policy-gradient-theorem-table)a, show
        that
 
-       $$F\_{s,a'}(\theta) = \rho\_1(s)\\, \pi\_\theta(a' \mid s) \big( Q^{\pi\_\theta}(s,a') - V^{\pi\_\theta}(s) \big),$$
+       $\displaystyle F\_{s,a'}(\theta) = \rho\_1(s)\\, \pi\_\theta(a' \mid s) \big( Q^{\pi\_\theta}(s,a') - V^{\pi\_\theta}(s) \big),$
 
        where $\rho\_1(s) = \sum\_{t \geq 0} \Pr(s\_t = s,\ t \lt  T)$ is the
        expected number of visits to $s$ before the episode ends. Compute

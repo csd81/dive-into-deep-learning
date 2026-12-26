@@ -36,7 +36,7 @@ In a dense $L$-block `GPT` of hidden width $d$ with standard multi-head attentio
 - Each `SwiGLU` FFN holds three matrices ($\mathbf{W}\_g, \mathbf{W}\_1 \in \mathbb{R}^{d \times \frac{8}{3}d}$ and $\mathbf{W}\_2 \in \mathbb{R}^{\frac{8}{3}d \times d}$): **$8 d^2$** parameters.
 - Each block therefore holds **$12 d^2$** matrix parameters (plus $2d$ `RMSNorm` gains), and $L$ blocks hold
 
-  $$N \\;=\\; 12 L d^2$$
+  $\displaystyle N \\;=\\; 12 L d^2$
 
   non-embedding matrix parameters, while the tied token embedding table adds $V d$ parameters:
 
@@ -203,7 +203,7 @@ $$
 
 <a id="eq_chinchilla_law" name="eq_chinchilla_law"></a>
 
-#### The Compute-Optimal Split ($N^\ast(C)$ and $D^\ast(C)$) <a id="the-compute-optimal-split-n-c-and-d-c" name="the-compute-optimal-split-n-c-and-d-c"></a>
+#### The Compute-Optimal Split ($N^\ast(C)$ and $D^\ast(C)$​) <a id="the-compute-optimal-split-n-c-and-d-c" name="the-compute-optimal-split-n-c-and-d-c"></a>
 
 Minimizing [Eq. 11.6.2](#eq_chinchilla_law) with respect to $N$ and $D$ subject to $C = 6 N D$ (substituting $D = C / (6N)$ and setting $\partial \mathcal{L} / \partial N = 0$) yields power-law scaling for both the optimal model size $N^\ast(C)$ and optimal token budget $D^\ast(C)$:
 
@@ -286,7 +286,7 @@ A dense $L$-layer Transformer of width $d$ with SwiGLU ($d\_{\textrm{ff}} \appro
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
-1. **Attention-score FLOP correction ($1 + T / (6d)$).** Equation [Eq. 11.6.1](#eq_six_nd) omits the attention score/value products $\mathbf{Q}\mathbf{K}^\top$ and $\mathbf{A}\mathbf{V}$, and the output head $\mathbf{H}^{(L)}\mathbf{E}^\top$.
+1. **Attention-score FLOP correction ($1 + T / (6d)$​).** Equation [Eq. 11.6.1](#eq_six_nd) omits the attention score/value products $\mathbf{Q}\mathbf{K}^\top$ and $\mathbf{A}\mathbf{V}$, and the output head $\mathbf{H}^{(L)}\mathbf{E}^\top$.
    1. Show that in an $L$-block model of width $d$ and window length $T$, the forward attention dot products perform $4 L T^2 d$ FLOPs per window ($4 L T d$ FLOPs per token), and forward + backward attention dot products perform $12 L T d$ FLOPs per token (or $6 L T d$ when causal symmetry is exploited by FlashAttention).
    2. Take the ratio of $6 L T d$ to $6 N = 72 L d^2$ to show that causal attention adds a relative FLOP fraction of $T / (12 d)$ (or $T / (6 d)$ without causal tile skipping). At what context length $T^\ast$ does attention match the linear-projection FLOPs of Llama 3 8B ($d = 4096$)?
 
@@ -299,7 +299,7 @@ A dense $L$-layer Transformer of width $d$ with SwiGLU ($d\_{\textrm{ff}} \appro
 5. <a id="ex_scaling-laws-training-for-inference" name="ex_scaling-laws-training-for-inference"></a>**Lifetime compute optimization with inference demand $D\_{\textrm{inf}}$.** A model of size $N$ trained on $D$ tokens and deployed to serve $D\_{\textrm{inf}}$ inference tokens consumes total lifetime FLOPs $C\_{\textrm{tot}}(N, D) = 6 N D + 2 N D\_{\textrm{inf}}$.
    1. Using Lagrange multipliers on $\mathcal{L}(N, D) = L\_\infty + A N^{-\alpha} + B D^{-\beta} = \mathcal{L}\_{\textrm{target}}$, show that at the lifetime-compute minimum $(N^\ast, D^\ast)$, the marginal ratio satisfies
 
-      $$\frac{\beta B (D^\ast)^{-\beta}}{\alpha A (N^\ast)^{-\alpha}} \\;=\\; \frac{6 N^\ast D^\ast}{6 N^\ast D^\ast + 2 N^\ast D\_{\textrm{inf}}} \\;=\\; \frac{1}{1 + \frac{D\_{\textrm{inf}}}{3 D^\ast}}.$$
+      $\displaystyle \frac{\beta B (D^\ast)^{-\beta}}{\alpha A (N^\ast)^{-\alpha}} \\;=\\; \frac{6 N^\ast D^\ast}{6 N^\ast D^\ast + 2 N^\ast D\_{\textrm{inf}}} \\;=\\; \frac{1}{1 + \frac{D\_{\textrm{inf}}}{3 D^\ast}}.$
 
    2. Verify that when $D\_{\textrm{inf}} = 0$ this recovers the Chinchilla balance $\alpha A (N^\ast)^{-\alpha} = \beta B (D^\ast)^{-\beta}$, and solve numerically for $(N^\ast, D^\ast)$ at $\mathcal{L}\_{\textrm{target}} = \mathcal{L}(70\textrm{B}, 1.4\textrm{T})$ when $D\_{\textrm{inf}} \in \\{10\textrm{T}, 100\textrm{T}, 500\textrm{T}\\}$ tokens.
 
@@ -311,7 +311,7 @@ A dense $L$-layer Transformer of width $d$ with SwiGLU ($d\_{\textrm{ff}} \appro
 
 In a dense Transformer ([Section 11.6](#sec_scaling-laws)), every token uses every parameter: doubling model capacity $N \approx 12 L d^2$ doubles the training cost ($6 N$ FLOPs/token) and doubles the inference compute ($2 N$ FLOPs/token). Can we grow a model's stored parameter capacity $N\_{\textrm{total}}$ without growing the active parameters $N\_{\textrm{active}}$ executed per token?
 
-Recall from [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block) that the feed-forward network holds two-thirds of a dense block's parameters ($8 d^2$ out of $12 d^2$) and acts **position-wise** on each token vector $\mathbf{x} \in \mathbb{R}^d$ independently. A **Sparse Mixture-of-Experts (MoE)** layer (Jacobs et al., 1991; Shazeer et al., 2017; Lepikhin et al., 2021; Fedus, 2022) exploits this independence (Figure: A mixture-of-experts layer with eight experts, two of which are…): it replaces a block's single FFN with a bank of $E$ parallel FFN **experts** $\\{\textrm{FFN}\_1, \dots, \textrm{FFN}\_E\\}$ and uses a lightweight linear **router** $\mathbf{W}\_r \in \mathbb{R}^{d \times E}$ to dispatch each token $\mathbf{x}$ to only its top-$k$ experts ($1 \le k \ll E$).
+Recall from [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block) that the feed-forward network holds two-thirds of a dense block's parameters ($8 d^2$ out of $12 d^2$) and acts **position-wise** on each token vector $\mathbf{x} \in \mathbb{R}^d$ independently. A **Sparse Mixture-of-Experts (MoE)** layer (Jacobs et al., 1991; Shazeer et al., 2017; Lepikhin et al., 2021; Fedus, 2022) exploits this independence (Figure: A mixture-of-experts layer with eight experts, two of which are…): it replaces a block's single FFN with a bank of $E$ parallel FFN **experts** $\\{\textrm{FFN}\_1, \dots, \textrm{FFN}\_E\\}$ and uses a lightweight linear **router** $\mathbf{W}\_r \in \mathbb{R}^{d \times E}$ to dispatch each token $\mathbf{x}$ to only its top- $k$ experts ($1 \le k \ll E$).
 
 <a id="moe-mixture-of-experts" name="moe-mixture-of-experts"></a>
 
@@ -363,9 +363,9 @@ Notice how $N\_{\textrm{total}}$ and $N\_{\textrm{active}}$ govern different sys
 
 ### A Mixture-of-Experts Layer <a id="a-mixture-of-experts-layer" name="a-mixture-of-experts-layer"></a>
 
-#### Top-$k$ Routing <a id="top-k-routing" name="top-k-routing"></a>
+#### Top- $k$ Routing <a id="top-k-routing" name="top-k-routing"></a>
 
-For each token $\mathbf{x} \in \mathbb{R}^d$, the router computes probabilities $\mathbf{p}(\mathbf{x}) = \textrm{softmax}(\mathbf{x}\mathbf{W}\_r) \in \Delta^{E-1}$, selects the set $T(\mathbf{x}) \subset \\{1, \dots, E\\}$ of $k$ highest-scoring experts, keeps their raw probabilities as weights, $g\_e(\mathbf{x}) = p\_e(\mathbf{x})$ (renormalizing them over $T(\mathbf{x})$ would leave a top-1 router without a gradient; Exercise [Router gradient under $k = 1$ vs. $k \gt  1$ renormalization](#ex_moe-router-gradient)), and forms the weighted sum:
+For each token $\mathbf{x} \in \mathbb{R}^d$, the router computes probabilities $\mathbf{p}(\mathbf{x}) = \textrm{softmax}(\mathbf{x}\mathbf{W}\_r) \in \Delta^{E-1}$, selects the set $T(\mathbf{x}) \subset \\{1, \dots, E\\}$ of $k$ highest-scoring experts, keeps their raw probabilities as weights, $g\_e(\mathbf{x}) = p\_e(\mathbf{x})$ (renormalizing them over $T(\mathbf{x})$ would leave a top-1 router without a gradient; Exercise Router gradient under $k = 1$ vs. $k \gt  1$ renormalization), and forms the weighted sum:
 
 $$
 \textrm{MoE}(\mathbf{x}) \\;=\\; \sum\_{e \in T(\mathbf{x})} g\_e(\mathbf{x}) \\, \textrm{FFN}\_e(\mathbf{x}).
@@ -483,15 +483,13 @@ print(f'{d2l.num_params(moe)} parameters stored, '
 
 #### Uneven Load and Positive Feedback <a id="subsec_moe-init-load" name="subsec_moe-init-load"></a>
 
-Even at initialization, random router weights send more tokens to some experts than others. During training without a load-balancing mechanism, a **positive-feedback loop** amplifies this asymmetry into **routing collapse** (Shazeer et al., 2017): whichever experts receive more tokens at step 1 receive larger gradient updates, reduce the language-modeling loss faster on step 2, get rewarded by $\nabla\_{\mathbf{W}\_r}\mathcal{L}$ with higher router logits on step 3. Left unchecked, the loop can end with a few experts holding most of the top-$k$ slots while the others receive too few tokens to learn anything.
+Even at initialization, random router weights send more tokens to some experts than others. During training without a load-balancing mechanism, a **positive-feedback loop** amplifies this asymmetry into **routing collapse** (Shazeer et al., 2017): whichever experts receive more tokens at step 1 receive larger gradient updates, reduce the language-modeling loss faster on step 2, get rewarded by $\nabla\_{\mathbf{W}\_r}\mathcal{L}$ with higher router logits on step 3. Left unchecked, the loop can end with a few experts holding most of the top- $k$ slots while the others receive too few tokens to learn anything.
 
 #### Two Solutions: Auxiliary Balancing Loss vs. Loss-Free Bias Controller <a id="two-solutions-auxiliary-balancing-loss-vs-loss-free-bias-controller" name="two-solutions-auxiliary-balancing-loss-vs-loss-free-bias-controller"></a>
 
 1. **Switch auxiliary load-balancing loss** (Fedus, 2022): Let $f\_e = \frac{1}{n k} \sum\_{t=1}^n \mathbb{I}[e \in T(\mathbf{x}\_t)]$ be the empirical fraction of routed slots dispatched to expert $e$ in a batch of $n$ tokens, and let $\bar{p}\_e = \frac{1}{n}\sum\_{t=1}^n p\_e(\mathbf{x}\_t)$ be the mean router probability assigned to expert $e$. Adding $\alpha \mathcal{L}\_{\textrm{aux}}$ to the training loss, where
 
-   $$
-   \mathcal{L}\_{\textrm{aux}} \\;=\\; E \sum\_{e=1}^{E} f\_e \\, \bar{p}\_e,
-   $$
+   $\displaystyle \mathcal{L}\_{\textrm{aux}} \\;=\\; E \sum\_{e=1}^{E} f\_e \\, \bar{p}\_e,$
 
    <p align="right">(11.7.2)</p>
 
@@ -499,11 +497,9 @@ Even at initialization, random router weights send more tokens to some experts t
 
    penalizes high probability $\bar{p}\_e$ on heavily loaded experts (large $f\_e$) and achieves its minimum $\mathcal{L}\_{\textrm{aux}} = 1$ when $f\_e = 1/E$ for all $e$.
 
-2. **Loss-free dynamic router bias control** (Wang et al. (2024), used in DeepSeek-V3 (Liu et al., 2024)): Because $\nabla \mathcal{L}\_{\textrm{aux}}$ pushes token representations toward uniform routing even when specialization would lower language-modeling loss, this method balances the load without an auxiliary gradient (DeepSeek-V3 keeps only a very small sequence-wise balance loss next to it). Instead, each expert maintains a non-differentiable selection bias $b\_e$ added *only* inside top-$k$ selection ($T(\mathbf{x}) = \textrm{argtop}\_k(\mathbf{p}(\mathbf{x}) + \mathbf{b})$, leaving the gating weights $g\_e(\mathbf{x})$ unbiased), updated after each step by a sign controller with rate $\eta\_b$:
+2. **Loss-free dynamic router bias control** (Wang et al. (2024), used in DeepSeek-V3 (Liu et al., 2024)): Because $\nabla \mathcal{L}\_{\textrm{aux}}$ pushes token representations toward uniform routing even when specialization would lower language-modeling loss, this method balances the load without an auxiliary gradient (DeepSeek-V3 keeps only a very small sequence-wise balance loss next to it). Instead, each expert maintains a non-differentiable selection bias $b\_e$ added *only* inside top- $k$ selection ($T(\mathbf{x}) = \textrm{argtop}\_k(\mathbf{p}(\mathbf{x}) + \mathbf{b})$, leaving the gating weights $g\_e(\mathbf{x})$ unbiased), updated after each step by a sign controller with rate $\eta\_b$:
 
-   $$
-   b\_e \\;\leftarrow\\; b\_e \\;+\\; \eta\_b \\, \textrm{sign}\\!\left(\frac{1}{E} - f\_e\right).
-   $$
+   $\displaystyle b\_e \\;\leftarrow\\; b\_e \\;+\\; \eta\_b \\, \textrm{sign}\\!\left(\frac{1}{E} - f\_e\right).$
 
    <p align="right">(11.7.3)</p>
 
@@ -709,7 +705,7 @@ The MoE model starts behind the dense model, overtakes it within the first 2,000
 
 Recent frontier MoE families (Table: Routed-expert configurations of released MoE language models) refine the coarse 8-expert Top-2 recipe of Mixtral 8x7B in two ways (Figure: Three ways to spend the same expert parameters):
 
-1. **Fine-grained expert segmentation:** Splitting each of $E$ full-width experts into $m$ experts of width $w / m$ and routing each token to $m k$ of the $m E$ leaves both stored and active parameter counts unchanged while expanding the number of distinct active expert combinations, for example from $\binom{16}{2} = 120$ to $\binom{64}{8} \approx 4.4 \times 10^9$ at $m = 4$. Released models go further, with $128$–$256$ experts of which $4$–$8$ are active, which also lowers the active fraction.
+1. **Fine-grained expert segmentation:** Splitting each of $E$ full-width experts into $m$ experts of width $w / m$ and routing each token to $m k$ of the $m E$ leaves both stored and active parameter counts unchanged while expanding the number of distinct active expert combinations, for example from $\binom{16}{2} = 120$ to $\binom{64}{8} \approx 4.4 \times 10^9$ at $m = 4$. Released models go further, with $128$– $256$ experts of which $4$– $8$ are active, which also lowers the active fraction.
 2. **Shared experts** (Dai et al., 2024): Dedicating $E\_{\textrm{shared}} \ge 1$ narrow experts that execute on *every* token without routing lets shared experts absorb common grammatical and formatting transformations so routed experts can specialize without redundancy.
 
 ![Three ways to spend the same expert parameters. Each box is an expert, its width proportional to its size, and the highlighted experts are the ones selected for one token. Top: 16 experts, of which a token uses 2. Middle: the same parameters as 64 experts of a quarter width, of which a token uses 8. Bottom: one of the narrow experts becomes a shared expert that every token uses, and each token selects 7 of the other 63. All three rows store and use the same number of parameters per token.](img/mdl-transformers-moe-fine.svg)
@@ -747,7 +743,7 @@ Routed-expert configurations of released MoE language models.
 
 5. <a id="ex_moe-data-regime" name="ex_moe-data-regime"></a>**Overfitting of MoE in the tiny-data regime.** Repeat the 6,000-step `dense` vs. `MoE` comparison ([MoE GPT vs. Dense GPT at Matched Active Parameters](#subsec_moe-gpt)), but restrict `data.train` to only its first $65{,}536$ bytes ($64\textrm{ KB}$) so the models pass over the same text hundreds of times. Plot both training loss and validation loss for `dense` and `MoE`: why does the $2.26\textrm{M}$-parameter MoE memorize the small corpus much faster and start overfitting earlier than the $0.43\textrm{M}$-parameter dense model even though both use the exact same FLOPs per token?
 
-6. <a id="ex_moe-granularity" name="ex_moe-granularity"></a>**Shared experts and fine-grained granularity at fixed budget.** Implement a `SharedMoELayer` that runs 1 always-active shared expert of width $w$ plus Top-$k$ of $E$ routed experts of width $w$, and compare three FFN configurations inside `small_gpt` at matched stored and active expert width ($16 \times 170$ stored, $2 \times 170$ active per block): (a) coarse $E = 8, k = 1, w = 340$, (b) medium $E = 16, k = 2, w = 170$, and (c) fine + shared $E\_{\textrm{shared}} = 1, E = 15, k = 1, w = 170$. Compare their validation losses after 800 steps.
+6. <a id="ex_moe-granularity" name="ex_moe-granularity"></a>**Shared experts and fine-grained granularity at fixed budget.** Implement a `SharedMoELayer` that runs 1 always-active shared expert of width $w$ plus Top- $k$ of $E$ routed experts of width $w$, and compare three FFN configurations inside `small_gpt` at matched stored and active expert width ($16 \times 170$ stored, $2 \times 170$ active per block): (a) coarse $E = 8, k = 1, w = 340$, (b) medium $E = 16, k = 2, w = 170$, and (c) fine + shared $E\_{\textrm{shared}} = 1, E = 15, k = 1, w = 170$. Compare their validation losses after 800 steps.
 
 [Discussions](https://d2l.discourse.group/t/36779)
 
@@ -763,13 +759,13 @@ Pre-norm (`RMSNorm` before each sublayer) is the default in most modern Transfor
 
 <a id="fig_norm-taxonomy" name="fig_norm-taxonomy"></a>
 
-- **Sublayer output normalization (Sandwich-LN / Peri-LN) and post-norm variants.** Normalizing both the input and the output of each sublayer ($x + \mathrm{Norm}(f(\mathrm{Norm}(x)))$) bounds the magnitude of each residual update while keeping the identity skip connection intact, a pattern used in CogView (Ding et al., 2021) and Gemma 2/3 (Gemma & Team, 2024; Gemma & Team, 2025). OLMo 2 (OLMo, 2025) instead moves the RMSNorm to the output of each sublayer ($x + \mathrm{Norm}(f(x))$) and combines it with QK-Norm, bounding residual stream growth without gating the identity path through a post-addition normalization.
+- **Sublayer output normalization (Sandwich-LN / Peri-LN) and post-norm variants.** Normalizing both the input and the output of each sublayer ($x + \mathrm{Norm}(f(\mathrm{Norm}(x)))$​) bounds the magnitude of each residual update while keeping the identity skip connection intact, a pattern used in CogView (Ding et al., 2021) and Gemma 2/3 (Gemma & Team, 2024; Gemma & Team, 2025). OLMo 2 (OLMo, 2025) instead moves the RMSNorm to the output of each sublayer ($x + \mathrm{Norm}(f(x))$​) and combines it with QK-Norm, bounding residual stream growth without gating the identity path through a post-addition normalization.
 - **Query--key normalization (QK-Norm).** Applying RMSNorm to queries and keys per head before computing $QK^\top / \sqrt{d\_h}$ ([Query--Key Normalization (QK-Norm)](17_chapter_transformers-01-the-transformer-block.md#subsec_qk-norm)) bounds the pre-softmax logits by Cauchy--Schwarz regardless of residual stream growth (Henry et al., 2020; Dehghani et al., 2023). It is standard in ViT-22B, Gemma 3, Qwen3, and OLMo 2.
-- **Depth-scaled post-norm and soft-capped logits.** DeepNorm (Wang et al., 2024) keeps the Post-LN block but up-weights its skip path by an explicit depth-dependent constant, $\mathrm{Norm}(\alpha x + f(x))$ with $\alpha = (2L)^{1/4}$, while down-scaling the initialization of the branch weights by $\beta = (8L)^{-1/4}$. Both make each update small relative to the stream, which stabilizes Post-LN Transformers to 1,000 layers. Alternatively, Gemma 2 bounds attention and final logits via smooth tanh soft-capping ($c \tanh(z / c)$), though QK-Norm largely supersedes attention logit soft-capping in newer models.
+- **Depth-scaled post-norm and soft-capped logits.** DeepNorm (Wang et al., 2024) keeps the Post-LN block but up-weights its skip path by an explicit depth-dependent constant, $\mathrm{Norm}(\alpha x + f(x))$ with $\alpha = (2L)^{1/4}$, while down-scaling the initialization of the branch weights by $\beta = (8L)^{-1/4}$. Both make each update small relative to the stream, which stabilizes Post-LN Transformers to 1,000 layers. Alternatively, Gemma 2 bounds attention and final logits via smooth tanh soft-capping ($c \tanh(z / c)$​), though QK-Norm largely supersedes attention logit soft-capping in newer models.
 
 ### Feed-Forward Networks and Activation Functions <a id="feed-forward-networks-and-activation-functions" name="feed-forward-networks-and-activation-functions"></a>
 
-The original Transformer used a two-matrix ReLU feed-forward network with intermediate width $d\_{\textrm{ff}} = 4d$ (Vaswani et al., 2017). GPT-2 and BERT replaced ReLU with GELU (Hendrycks & Gimpel, 2016). Following Shazeer (2020), almost all modern language models use gated linear units (Dauphin et al., 2017), either **SwiGLU** (SiLU gate) or **GeGLU** (GELU gate), with intermediate width $d\_{\textrm{ff}} \approx \frac{8}{3}d$ rounded to a hardware-friendly multiple of 128 or 256 so that the three projection matrices ($W\_{\textrm{gate}}, W\_{\textrm{up}}, W\_{\textrm{down}}$) match the $8d^2$ parameter and FLOP budget of an un-gated $4d$ FFN ([Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block)). At extreme widths, **parallel Transformer blocks** (PaLM (Chowdhery, 2022), ViT-22B (Dehghani et al., 2023)) compute attention and the FFN in parallel from the same normalized input ($x + \mathrm{Attn}(\mathrm{Norm}(x)) + \mathrm{FFN}(\mathrm{Norm}(x))$), allowing the input projections of attention and the FFN to be fused into a single large matrix multiplication.
+The original Transformer used a two-matrix ReLU feed-forward network with intermediate width $d\_{\textrm{ff}} = 4d$ (Vaswani et al., 2017). GPT-2 and BERT replaced ReLU with GELU (Hendrycks & Gimpel, 2016). Following Shazeer (2020), almost all modern language models use gated linear units (Dauphin et al., 2017), either **SwiGLU** (SiLU gate) or **GeGLU** (GELU gate), with intermediate width $d\_{\textrm{ff}} \approx \frac{8}{3}d$ rounded to a hardware-friendly multiple of 128 or 256 so that the three projection matrices ($W\_{\textrm{gate}}, W\_{\textrm{up}}, W\_{\textrm{down}}$) match the $8d^2$ parameter and FLOP budget of an un-gated $4d$ FFN ([Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block)). At extreme widths, **parallel Transformer blocks** (PaLM (Chowdhery, 2022), ViT-22B (Dehghani et al., 2023)) compute attention and the FFN in parallel from the same normalized input ($x + \mathrm{Attn}(\mathrm{Norm}(x)) + \mathrm{FFN}(\mathrm{Norm}(x))$​), allowing the input projections of attention and the FFN to be fused into a single large matrix multiplication.
 
 ### Long-Context Inference and Cache Compression <a id="long-context-inference-and-cache-compression" name="long-context-inference-and-cache-compression"></a>
 
@@ -787,6 +783,6 @@ Because decoding is memory-bandwidth bound ([Prefill vs. Decode on the Roofline]
 ### Scaling Laws and Mixture-of-Experts Design <a id="scaling-laws-and-mixture-of-experts-design" name="scaling-laws-and-mixture-of-experts-design"></a>
 
 - **Compute-optimal vs. inference-aware scaling.** Kaplan (2020) first established power-law scaling of language model cross-entropy loss with model size $N$, dataset size $D$, and compute $C$. Hoffmann (2022) (Chinchilla) showed via IsoFLOP curves that training loss is minimized at fixed pretraining compute when $N$ and $D$ scale in equal proportion ($D \approx 20 N$). Modern open-weights models (such as Llama 3 8B trained on 15T tokens, or Qwen3) deliberately over-train smaller models far beyond the Chinchilla ratio ([Section 11.6](#sec_scaling-laws)) to amortize training compute against total lifetime inference cost (Sardana et al., 2024).
-- **Sparse Mixture of Experts.** Building on Top-$K$ noisy gating (Shazeer et al., 2017), GShard (Lepikhin et al., 2021), and Switch Transformer (Fedus, 2022), modern MoE models differ mainly in granularity ([Section 11.7](#sec_moe)): Mixtral 8x7B (Jiang et al., 2024) routes each token to 2 of 8 full-width experts, whereas Qwen3 (Yang et al., 2025) and DeepSeek-V3 (Liu et al., 2024) select 8 of more than a hundred narrow ones. DeepSeek-V3 also adds an always-active shared expert (Dai et al., 2024) and balances its load mainly through dynamic per-expert router biases (Wang et al., 2024), with only a very small auxiliary penalty left. Dense checkpoints can also be converted into MoE models via **sparse upcycling** (Komatsuzaki et al., 2023), initializing each expert from the trained dense FFN before continuing pretraining.
+- **Sparse Mixture of Experts.** Building on Top- $K$ noisy gating (Shazeer et al., 2017), GShard (Lepikhin et al., 2021), and Switch Transformer (Fedus, 2022), modern MoE models differ mainly in granularity ([Section 11.7](#sec_moe)): Mixtral 8x7B (Jiang et al., 2024) routes each token to 2 of 8 full-width experts, whereas Qwen3 (Yang et al., 2025) and DeepSeek-V3 (Liu et al., 2024) select 8 of more than a hundred narrow ones. DeepSeek-V3 also adds an always-active shared expert (Dai et al., 2024) and balances its load mainly through dynamic per-expert router biases (Wang et al., 2024), with only a very small auxiliary penalty left. Dense checkpoints can also be converted into MoE models via **sparse upcycling** (Komatsuzaki et al., 2023), initializing each expert from the trained dense FFN before continuing pretraining.
 
 [Discussions](https://d2l.discourse.group/t/36853)

@@ -745,7 +745,7 @@ of $\psi$ at $(-1/\sqrt{2}, 0)$, which equals
 $e^{-1/2}\mathrm{diag}(2\sqrt{2}, \sqrt{2})$, while panel (b) shows its
 negative at $(+1/\sqrt{2}, 0)$. Panel (c) shows the origin of
 $x^4 + y^4 - 4xy$, whose Hessian is
-$\left(\begin{smallmatrix} 0 & -4 \\\\ -4 & 0 \end{smallmatrix}\right)$. Panel
+$\left(\smallmatrix{ 0 & -4 \\\\ -4 & 0 }\right)$. Panel
 (d) reuses the log-sum-exp Hessian [Eq. 34.2.7](#eq_mdl-lse-hessian) purely as an
 example matrix: log-sum-exp itself has no critical point, because its
 gradient, the softmax, never vanishes.
@@ -1026,7 +1026,7 @@ $\nabla f = \mathbf{0}$ with the Lagrange condition $\nabla f = \mu\nabla g$.
    Trained on whitened inputs ($\mathbb{E}[\mathbf{x}\mathbf{x}^\top] = \mathbf{I}$)
    with targets $\mathbf{A}\mathbf{x}$, half its expected squared error is
 
-   $$\ell(\mathbf{u}, \mathbf{v}) = \tfrac12 \\|\mathbf{A} - \mathbf{u}\mathbf{v}^\top\\|\_F^2.$$
+   $\displaystyle \ell(\mathbf{u}, \mathbf{v}) = \tfrac12 \\|\mathbf{A} - \mathbf{u}\mathbf{v}^\top\\|\_F^2.$
 
    Baldi & Hornik (1989) showed that the local minima of such linear
    networks are global. This problem derives the complete set of critical
@@ -1074,7 +1074,7 @@ $\nabla f = \mathbf{0}$ with the Lagrange condition $\nabla f = \mu\nabla g$.
     1. Show that $f(\mathbf{x}) = \mu$ at every constrained critical point.
        Why does a constrained maximum exist? Conclude that the maximum is
        $\lambda\_{\max}(\mathbf{A})$ and the minimum $\lambda\_{\min}(\mathbf{A})$.
-    1. For $\mathbf{A} = \left(\begin{smallmatrix} 2 & 1 \\\\ 1 & 2 \end{smallmatrix}\right)$
+    1. For $\mathbf{A} = \left(\smallmatrix{ 2 & 1 \\\\ 1 & 2 }\right)$
        find the maximizers and minimizers and their values, and check at a
        maximizer that the level set of $f$ through it is tangent to the unit
        circle.
@@ -1479,7 +1479,7 @@ respect to many parameters is always done backward.
 1. [code] **Backward pass for two tanh units.** A network with one input
    $x$, two hidden units, and one output computes, for a target $t$,
 
-   $$h\_i = \tanh(w\_i x + b\_i) \quad (i = 1, 2), \qquad f = v\_1 h\_1 + v\_2 h\_2, \qquad \ell = \tfrac12 (f - t)^2.$$
+   $\displaystyle h\_i = \tanh(w\_i x + b\_i) \quad (i = 1, 2), \qquad f = v\_1 h\_1 + v\_2 h\_2, \qquad \ell = \tfrac12 (f - t)^2.$
 
     1. Draw the dependency graph of $\ell$. In plain Python, write a forward
        pass that stores every intermediate value and a backward pass that

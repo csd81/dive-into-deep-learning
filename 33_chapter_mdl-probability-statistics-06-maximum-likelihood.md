@@ -514,7 +514,7 @@ $$
 \mathbf 0
   &= \nabla\_{\boldsymbol{\theta}} \int s(x;\boldsymbol{\theta})\\,p(x\mid\boldsymbol{\theta})\\,dx \\
   &= \int \nabla^2\_{\boldsymbol{\theta}} \log p(x\mid\boldsymbol{\theta})\\; p(x\mid\boldsymbol{\theta})\\,dx
-  + \int s(x;\boldsymbol{\theta})\\,\big(\nabla\_{\boldsymbol{\theta}}\\, p(x\mid\boldsymbol{\theta})\big)^\top dx.
+  {} + \int s(x;\boldsymbol{\theta})\\,\big(\nabla\_{\boldsymbol{\theta}}\\, p(x\mid\boldsymbol{\theta})\big)^\top dx.
 \end{aligned}
 $$
 
@@ -523,7 +523,7 @@ turns it into $\mathbb{E}\_{\boldsymbol{\theta}}[\\,s\\,s^\top]$, leaving
 
 $$
 \mathbb{E}\_{\boldsymbol{\theta}}\\!\big[\nabla^2\_{\boldsymbol{\theta}} \log p(x\mid\boldsymbol{\theta})\big]
-  + \mathbb{E}\_{\boldsymbol{\theta}}\\!\big[\\,s\\,s^\top\\,\big] = \mathbf 0,
+  {} + \mathbb{E}\_{\boldsymbol{\theta}}\\!\big[\\,s\\,s^\top\\,\big] = \mathbf 0,
 $$
 
 which rearranges directly to the last equality of [Eq. 36.6.5](#eq_mdl-fisher).
@@ -716,7 +716,7 @@ converges to the population NLL,
 $$
 \mathbb{E}\_{\boldsymbol{\theta}^\star}\big[-\log p(x\mid\boldsymbol{\theta})\big]
   = H(p\_{\boldsymbol{\theta}^\star})
-  + D\_{\textrm{KL}}\big(p\_{\boldsymbol{\theta}^\star}\\,\\|\\,p\_{\boldsymbol{\theta}}\big),
+  {} + D\_{\textrm{KL}}\big(p\_{\boldsymbol{\theta}^\star}\\,\\|\\,p\_{\boldsymbol{\theta}}\big),
 $$
 
 with differential entropy $h$ replacing $H$ for continuous densities
@@ -894,7 +894,7 @@ Cauchy--Schwarz inequality for covariances gives
 $1\le\textrm{Var}(\tilde\theta)\textrm{Var}(S\_n)=\textrm{Var}(\tilde\theta)\\,nI(\theta)$.
 $\blacksquare$
 
-Unbiasedness enters through the "$1$" on the left-hand side, while fixed
+Unbiasedness enters through the " $1$" on the left-hand side, while fixed
 support enters when we differentiate under the integral sign; Exercise
 [A support that moves](#ex_mdl-maximum-likelihood-moving-support) exhibits an unbiased
 estimator that beats the bound when the support moves with $\theta$. For a
@@ -1059,7 +1059,7 @@ $$
 \hat{\boldsymbol{\theta}}\_{\textrm{MAP}}
   = \mathop{\mathrm{argmin}}\_{\boldsymbol{\theta}}\\;
     \frac{1}{2\sigma^2}\sum\_{i}(y\_i-\hat y\_i)^2
-      + \frac{1}{2\tau^2}\lVert\boldsymbol{\theta}\rVert\_2^2 .
+      {} + \frac{1}{2\tau^2}\lVert\boldsymbol{\theta}\rVert\_2^2 .
 $$
 
 Multiplying through by the positive constant $\sigma^2/n$ leaves the minimizer
@@ -1228,7 +1228,7 @@ the MAP estimate still reduces the posterior to a single point.
        $\hat\sigma^2(\mathbf x)\gt 0$ for each input. Up to an additive
        constant, its NLL on the training set is
 
-       $$\sum\_{i=1}^n\Big[\frac{(y\_i-\hat y(\mathbf x\_i))^2}{2\hat\sigma^2(\mathbf x\_i)}+\frac12\log\hat\sigma^2(\mathbf x\_i)\Big].$$
+       $\displaystyle \sum\_{i=1}^n\Big[\frac{(y\_i-\hat y(\mathbf x\_i))^2}{2\hat\sigma^2(\mathbf x\_i)}+\frac12\log\hat\sigma^2(\mathbf x\_i)\Big].$
 
        Show that this objective is unbounded below if the network can fit
        one training point exactly while shrinking its variance. Which
@@ -1381,7 +1381,7 @@ the MAP estimate still reduces the posterior to a single point.
        theorem to $\tfrac{1}{\sqrt n}\sum\_i s(x\_i;\boldsymbol{\theta}^\dagger)$
        to argue that
 
-       $$\sqrt n\\,\big(\hat{\boldsymbol{\theta}}-\boldsymbol{\theta}^\dagger\big)\xrightarrow{d}\mathcal N\big(\mathbf 0,\ \mathbf A^{-1}\mathbf B\mathbf A^{-1}\big).$$
+       $\displaystyle \sqrt n\\,\big(\hat{\boldsymbol{\theta}}-\boldsymbol{\theta}^\dagger\big)\xrightarrow{d}\mathcal N\big(\mathbf 0,\ \mathbf A^{-1}\mathbf B\mathbf A^{-1}\big).$
 
        Why does $\mathbb{E}\big[s(x;\boldsymbol{\theta}^\dagger)\big]=\mathbf 0$
        hold although the model is wrong? Show that the covariance reduces to
@@ -1533,7 +1533,7 @@ Rather than forcing a hard choice, Bayes' rule splits the point $27\\%$ to
 $73\\%$ between the two components. Move the observation far to the right, say
 to $x = 3$, and the posterior becomes $99.8\\%$ certain it belongs to the right
 component; place it at the midpoint $x = 0$, and the split is an even
-$50\\%$--$50\\%$. The soft guess is confident where the data are clear and
+$50\\%$-- $50\\%$. The soft guess is confident where the data are clear and
 appropriately undecided where the components overlap
 (Figure: Soft assignment as a ratio of density heights, for two equally…).
 
@@ -1594,7 +1594,7 @@ support of the posterior $p(z\mid x,\boldsymbol{\theta})$,
 $$
 \log p(x\mid\boldsymbol{\theta})
   = \mathcal{L}(q,\boldsymbol{\theta})
-  + D\_{\textrm{KL}}\big(q(z)\\,\\|\\,p(z\mid x,\boldsymbol{\theta})\big).
+  {} + D\_{\textrm{KL}}\big(q(z)\\,\\|\\,p(z\mid x,\boldsymbol{\theta})\big).
 $$
 
 <p align="right">(36.7.3)</p>
@@ -1653,9 +1653,7 @@ alternates between these two coordinates (Dempster et al., 1977):
 * **M-step.** Hold the guesses $q\_i^{(t)}$ fixed and maximize over the
   parameters $\boldsymbol{\theta}$:
 
-  $$
-  \boldsymbol{\theta}^{(t+1)} = \mathop{\mathrm{argmax}}\_{\boldsymbol{\theta}} \sum\_i \mathbb{E}\_{q\_i^{(t)}}\big[\log p(x\_i, z\mid\boldsymbol{\theta})\big],
-  $$
+  $\displaystyle \boldsymbol{\theta}^{(t+1)} = \mathop{\mathrm{argmax}}\_{\boldsymbol{\theta}} \sum\_i \mathbb{E}\_{q\_i^{(t)}}\big[\log p(x\_i, z\mid\boldsymbol{\theta})\big],$
 
   where the entropy terms $H(q\_i^{(t)})$ drop out because they do not depend
   on $\boldsymbol{\theta}$. We are back to the easy complete-data objective,
@@ -1869,7 +1867,7 @@ an exact posterior to keep its monotonicity guarantee.
        if they were observed (compare [Section 36.6](#sec_mdl-maximum_likelihood)). Show
        that
 
-       $$M'(\hat\pi)=1-\frac{I\_{\textrm{obs}}}{I\_{\textrm{com}}}.$$
+       $\displaystyle M'(\hat\pi)=1-\frac{I\_{\textrm{obs}}}{I\_{\textrm{com}}}.$
 
        Express both sides in terms of the responsibilities and use
        $\sum\_i r\_i(\hat\pi)=n\hat\pi$. Dempster et al. (1977)

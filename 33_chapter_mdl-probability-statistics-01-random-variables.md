@@ -880,7 +880,7 @@ descends from it.
    inequality bounds one tail: for $X$ with mean $\mu$ and variance
    $\sigma^2$, and for every $t \gt  0$,
 
-   $$P(X - \mu \ge t) \le \frac{\sigma^2}{\sigma^2 + t^2}.$$
+   $\displaystyle P(X - \mu \ge t) \le \frac{\sigma^2}{\sigma^2 + t^2}.$
 
     1. For every $u \ge 0$, apply Markov's inequality [Eq. 36.1.12](#eq_mdl-markov)
        to $(X - \mu + u)^2$ to show that
@@ -929,7 +929,7 @@ descends from it.
        the $k$ largest of $m$ positive draws
        $X\_{(1)} \ge X\_{(2)} \ge \cdots \ge X\_{(m)}$ as
 
-       $$\hat\alpha\_k = \Bigl(\frac1k \sum\_{i=1}^k \log\frac{X\_{(i)}}{X\_{(k+1)}}\Bigr)^{-1}.$$
+       $\displaystyle \hat\alpha\_k = \Bigl(\frac1k \sum\_{i=1}^k \log\frac{X\_{(i)}}{X\_{(k+1)}}\Bigr)^{-1}.$
 
        Check it on $10^5$ Pareto draws for $\alpha \in \\{1.5, 3\\}$ and
        $k \in \\{10^2, 10^3, 10^4\\}$. Then train the softmax regression

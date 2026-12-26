@@ -36,7 +36,7 @@
 - [Momentum](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_momentum)
   - [The Momentum Method](15_chapter_optimization-01-landscapes-and-gradient-descent.md#the-momentum-method)
     - [Velocity and Effective Step Size](15_chapter_optimization-01-landscapes-and-gradient-descent.md#velocity-and-effective-step-size)
-    - [The Timescale of $\beta$ and Minibatch Noise](15_chapter_optimization-01-landscapes-and-gradient-descent.md#subsec_momentum-timescale)
+    - The Timescale of $\beta$ and Minibatch Noise
   - [Acceleration and Critical Damping](15_chapter_optimization-01-landscapes-and-gradient-descent.md#subsec_momentum_acceleration)
   - [Momentum on Data](15_chapter_optimization-01-landscapes-and-gradient-descent.md#momentum-on-data)
   - [Nesterov Momentum](15_chapter_optimization-01-landscapes-and-gradient-descent.md#nesterov-momentum)
@@ -48,9 +48,9 @@
     - [Adam and Bias Correction](15_chapter_optimization-02-adam-and-adamw.md#adam-and-bias-correction)
   - [Adam on a Language Model](15_chapter_optimization-02-adam-and-adamw.md#adam-on-a-language-model)
     - [Gradient Scales and Comparison with SGD on `TinyLM`](15_chapter_optimization-02-adam-and-adamw.md#subsec_adam-where-wins)
-    - [Role of $\epsilon$ and Limits of the Second-Moment Estimate](15_chapter_optimization-02-adam-and-adamw.md#subsec_adam-variance-estimate)
+    - Role of $\epsilon$ and Limits of the Second-Moment Estimate
   - [Decoupled Weight Decay (AdamW)](15_chapter_optimization-02-adam-and-adamw.md#sec_adamw)
-    - [Coupled $\ell\_2$ Regularization vs. Decoupled Weight Decay](15_chapter_optimization-02-adam-and-adamw.md#coupled-2-regularization-vs-decoupled-weight-decay)
+    - Coupled $\ell\_2$ Regularization vs. Decoupled Weight Decay
     - [The Timescale of Decay and Equilibrium Norm](15_chapter_optimization-02-adam-and-adamw.md#subsec_wd-at-scale)
     - [Parameters Exempt from Weight Decay and Optimizer State Memory](15_chapter_optimization-02-adam-and-adamw.md#subsec_adamw-what-not-to-decay)
     - [Optimizer State Memory](15_chapter_optimization-02-adam-and-adamw.md#subsec_adamw-memory)
@@ -90,11 +90,11 @@
   - [Learning Rate and Width Under Standard Parametrization](15_chapter_optimization-03-batch-size.md#learning-rate-and-width-under-standard-parametrization)
     - [A Family of Widths and Learning-Rate Drift](15_chapter_optimization-03-batch-size.md#subsec_scaling-sweep)
     - [Optimal Learning Rate Drift on the First Adam Step](15_chapter_optimization-03-batch-size.md#optimal-learning-rate-drift-on-the-first-adam-step)
-  - [Maximal Update Parametrization ($\mu\text{P}$)](15_chapter_optimization-03-batch-size.md#maximal-update-parametrization)
-    - [The $\mu\text{P}$ Scaling Rules](15_chapter_optimization-03-batch-size.md#the-scaling-rules)
+  - Maximal Update Parametrization ($\mu\text{P}$)
+    - The $\mu\text{P}$ Scaling Rules
     - [The Coordinate Check and Learning-Rate Transfer](15_chapter_optimization-03-batch-size.md#subsec_scaling-coord-check)
   - [Extensions to Transformers and Spectral Optimizers](15_chapter_optimization-03-batch-size.md#extensions-to-transformers-and-spectral-optimizers)
-    - [$\mu\text{P}$ Rules for a Transformer](15_chapter_optimization-03-batch-size.md#rules-for-a-transformer)
+    - $\mu\text{P}$ Rules for a Transformer
     - [The Spectral Scaling Condition and Muon](15_chapter_optimization-03-batch-size.md#the-spectral-scaling-condition-and-muon)
     - [Depth, Weight Decay, and Finite Size](15_chapter_optimization-03-batch-size.md#subsec_scaling-depth)
   - [Summary](15_chapter_optimization-03-batch-size.md#summary-9)

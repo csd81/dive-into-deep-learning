@@ -952,7 +952,7 @@ and the SDE share all time-marginals.
 **Proof.** By the existence and uniqueness theorem of
 [Existence and Uniqueness](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-ode-existence-uniqueness), a field that is Lipschitz with a
 constant independent of $t$ has exactly one trajectory through every point,
-forward and backward, so its time-$t$ map is a bijection of $\mathbb R^d$. Let
+forward and backward, so its time- $t$ map is a bijection of $\mathbb R^d$. Let
 $q\_t$ be the density of the ODE's state. There is no circle here: the field
 $\mathbf{u}\_t$ is built from $p$, not from $q$, so it is a known velocity and
 $q\_t$ obeys the continuity equation
@@ -1510,16 +1510,11 @@ only unknown is the score $\nabla\log p\_t$.
    $\int p\\,a\_{ij}\\,\partial\_i\partial\_j\phi=\int\phi\\,\partial\_i\partial\_j(a\_{ij}p)$,
    give $\partial\_tp=-\nabla\cdot\mathbf j$ with the current
 
-   $$
-   j\_i=f\_i\\,p-\tfrac12\sum\_k\partial\_k(a\_{ik}\\,p)
-   $$
+   $\displaystyle j\_i=f\_i\\,p-\tfrac12\sum\_k\partial\_k(a\_{ik}\\,p)$
 
    and, dividing by $p$, the probability-flow velocity
 
-   $$
-   \mathbf u=\mathbf f-\tfrac12\\,\mathbf a\\,\nabla\log p-\tfrac12\\,\nabla\cdot\mathbf a,
-   \qquad(\nabla\cdot\mathbf a)\_i=\sum\_k\partial\_ka\_{ik}.
-   $$
+   $\displaystyle \mathbf u=\mathbf f-\tfrac12\\,\mathbf a\\,\nabla\log p-\tfrac12\\,\nabla\cdot\mathbf a, \qquad(\nabla\cdot\mathbf a)\_i=\sum\_k\partial\_ka\_{ik}.$
 
    A constant matrix only replaces $g^2$ by $\mathbf a$ in the score term;
    a state-dependent $\mathbf a$ adds the last term. Now let
@@ -1543,7 +1538,7 @@ only unknown is the score $\nabla\log p\_t$.
    approximate the density in cell $i$. A conservative discretization of
    the OU equation assigns to each interior face $x\_{i+1/2}$ the current
 
-   $$j\_{i+1/2} = f(x\_{i+1/2})\\,\frac{p\_i + p\_{i+1}}{2} - \frac{g^2}{2}\\,\frac{p\_{i+1} - p\_i}{\delta},$$
+   $\displaystyle j\_{i+1/2} = f(x\_{i+1/2})\\,\frac{p\_i + p\_{i+1}}{2} - \frac{g^2}{2}\\,\frac{p\_{i+1} - p\_i}{\delta},$
 
    sets the current through the two outer faces to zero, and evolves
    $\dot{p}\_i = -(j\_{i+1/2} - j\_{i-1/2})/\delta$. This is a linear system
@@ -1583,7 +1578,7 @@ only unknown is the score $\nabla\log p\_t$.
        same marginals as the probability-flow ODE.
     1. Take the two-dimensional OU process at stationarity,
        $p\_t = \mathcal{N}(\mathbf{0}, \frac{g^2}{2\theta} \mathbf I)$ for
-       all $t$, and $\mathbf R = \left(\begin{smallmatrix}0&-1\\\\1&0\end{smallmatrix}\right)$.
+       all $t$, and $\mathbf R = \left(\smallmatrix{0&-1\\\\1&0}\right)$.
        Show that the probability-flow velocity vanishes, and describe the
        trajectories of the modified ODE.
     1. Now put the rotation into the SDE itself:
@@ -1612,7 +1607,7 @@ only unknown is the score $\nabla\log p\_t$.
    kernel [Eq. 38.5.1](#eq_mdl-dyn-ou-marginal).
     1. Use Gaussian conditioning to show that
 
-       $$X\_t \mid X\_{t+\tau} = y \\;\sim\\; \mathcal{N}\\!\left(\frac{\sigma\_\tau^2\\, m\_t + \alpha\_\tau v\_t\\, y}{v\_{t+\tau}},\\; \frac{\sigma\_\tau^2\\, v\_t}{v\_{t+\tau}}\right).$$
+       $\displaystyle X\_t \mid X\_{t+\tau} = y \\;\sim\\; \mathcal{N}\\!\left(\frac{\sigma\_\tau^2\\, m\_t + \alpha\_\tau v\_t\\, y}{v\_{t+\tau}},\\; \frac{\sigma\_\tau^2\\, v\_t}{v\_{t+\tau}}\right).$
 
        Here $v\_{t+\tau} = \alpha\_\tau^2 v\_t + \sigma\_\tau^2$ is the marginal
        variance at time $t + \tau$.

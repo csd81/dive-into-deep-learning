@@ -410,7 +410,7 @@ A Markov decision process writes a problem of acting over time as states, action
    `rng.integers(4)`. Under this policy $\pi$ the next state has the
    distribution
 
-   $$P\_\pi(s' \mid s) = \frac{1}{4} \sum\_{a \in \mathcal{A}} P(s' \mid s, a),$$
+   $\displaystyle P\_\pi(s' \mid s) = \frac{1}{4} \sum\_{a \in \mathcal{A}} P(s' \mid s, a),$
 
    which is `mdp.P.mean(axis=1)`.
     1. `from_gym` accumulates probabilities with `+=` because several of
@@ -457,7 +457,7 @@ A Markov decision process writes a problem of acting over time as states, action
        $\log(0.05) / \log(\gamma)$ steps and calls this about three effective
        horizons. Show that for every fraction $p \in (0, 1)$
 
-        $$\frac{\ln(1/p)}{\ln(1/\gamma)} \leq \frac{\ln(1/p)}{1 - \gamma},$$
+        $\displaystyle \frac{\ln(1/p)}{\ln(1/\gamma)} \leq \frac{\ln(1/p)}{1 - \gamma},$
 
        and that the ratio of the two sides tends to one as $\gamma \to 1$.
        Use the inequality to explain the step counts of
@@ -501,7 +501,7 @@ A Markov decision process writes a problem of acting over time as states, action
    (Kaelbling et al., 1998).
     1. Using the Markov property of the hidden states, derive the update
 
-        $$\beta\_{t+1}(s') \propto O(o\_{t+1} \mid s') \sum\_{s \in \mathcal{S}} P(s' \mid s, a\_t)\\, \beta\_t(s).$$
+        $\displaystyle \beta\_{t+1}(s') \propto O(o\_{t+1} \mid s') \sum\_{s \in \mathcal{S}} P(s' \mid s, a\_t)\\, \beta\_t(s).$
 
     1. Show that the belief is a Markov state: given $\beta\_t$ and $a\_t$, the
        distribution of $\beta\_{t+1}$ and the expected reward do not depend on
@@ -530,7 +530,7 @@ A Markov decision process writes a problem of acting over time as states, action
     1. Let rewards lie in $[0, r\_{\max}]$ and let $\gamma' \leq \gamma$.
        Show that for every policy $\pi$ and state $s$
 
-        $$0 \leq V^\pi\_\gamma(s) - V^\pi\_{\gamma'}(s) \leq \frac{(\gamma - \gamma')\\, r\_{\max}}{(1 - \gamma)(1 - \gamma')},$$
+        $\displaystyle 0 \leq V^\pi\_\gamma(s) - V^\pi\_{\gamma'}(s) \leq \frac{(\gamma - \gamma')\\, r\_{\max}}{(1 - \gamma)(1 - \gamma')},$
 
        and conclude that on the true model the policy that is optimal for
        $\gamma'$ loses at most this amount under $\gamma$.
@@ -1262,7 +1262,7 @@ Dynamic programming computes the best policy of a known MDP from the values of i
    $M\_{\pi'}$ be the matrix of problem [Policy evaluation as a linear system](#ex_value-iter-linear-system).
     1. Show that for any two policies $\pi$ and $\pi'$
 
-       $$V^{\pi'} - V^\pi = M\_{\pi'} \big( \mathcal{T}^{\pi'} V^\pi - V^\pi \big),$$
+       $\displaystyle V^{\pi'} - V^\pi = M\_{\pi'} \big( \mathcal{T}^{\pi'} V^\pi - V^\pi \big),$
 
        and that
        $(\mathcal{T}^{\pi'} V^\pi - V^\pi)(s) = \sum\_a \pi'(a \mid s)\\, \big[ Q^\pi(s, a) - V^\pi(s) \big]$.
@@ -1296,7 +1296,7 @@ Dynamic programming computes the best policy of a known MDP from the values of i
        `dist`, and average the shaped reward over the next state, which gives
        at every state
 
-        $$\tilde r(s, a) = r(s, a) + \sum\_{s'} P(s' \mid s, a)\\,[\gamma \Phi(s') - \Phi(s)].$$
+        $\displaystyle \tilde r(s, a) = r(s, a) + \sum\_{s'} P(s' \mid s, a)\\,[\gamma \Phi(s') - \Phi(s)].$
 
        Check that the values $\tilde V$ that `value_iteration` returns
        satisfy $\tilde V(s) = V^\ast(s) - \Phi(s)$ at every state, and that the
@@ -1933,7 +1933,7 @@ Q-learning replaces the expectation in the Bellman backup by one observed transi
     1. Double Q-learning (vanHasselt, 2010) keeps two tables $Q\_1$
        and $Q\_2$, acts $\epsilon$-greedily on $Q\_1 + Q\_2$, and flips a fair
        coin at each transition. On heads it updates
-       $$Q\_1(s, a) \leftarrow Q\_1(s, a) + \alpha \big( r + \gamma\\, Q\_2(s', \mathrm{argmax}\_{a'} Q\_1(s', a')) - Q\_1(s, a) \big),$$
+       $\displaystyle Q\_1(s, a) \leftarrow Q\_1(s, a) + \alpha \big( r + \gamma\\, Q\_2(s', \mathrm{argmax}\_{a'} Q\_1(s', a')) - Q\_1(s, a) \big),$
        and on tails it applies the same update with the two tables
        exchanged. Add its curve to the plot.
     1. Every reward reachable through *left* has a negative mean. Explain

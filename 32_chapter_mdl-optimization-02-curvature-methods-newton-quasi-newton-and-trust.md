@@ -754,7 +754,7 @@ accordingly.
        $\mathbf{g} = -(\mathbf{B} + \tau\mathbf{I})\mathbf{p}$.)
     1. For $\Delta = \tfrac12$ find $\tau \ge 1$ by bisection on
        $\\|(\mathbf{B} + \tau\mathbf{I})^{-1}\mathbf{g}\\| = \Delta$ (the answer
-       is $\tau \approx 1.65$, $\mathbf{p} \approx (-0.19, 0.46)$), and check
+       is $\tau \approx 1.65$, $\mathbf{p} \approx (-0.19, 0.46)$​), and check
        that the step increases the coordinate with negative curvature while
        the Newton step decreases it.
     1. Replace $\mathbf{g}$ by $(\tfrac12, 0)$. Show that
@@ -1197,7 +1197,7 @@ gives
 
 $$
 f(\mathbf{x} + t\mathbf{v}) = f(\mathbf{x}) + t\\, \nabla f(\mathbf{x})^\top\mathbf{v}
-+ \frac{t^2}{2}\\, \mathbf{v}^\top \nabla^2 f(\mathbf{x})\\, \mathbf{v} + o(t^2).
+{} + \frac{t^2}{2}\\, \mathbf{v}^\top \nabla^2 f(\mathbf{x})\\, \mathbf{v} + o(t^2).
 $$
 
 For sufficiently small $t \gt  0$, the negative quadratic term dominates the
@@ -1278,7 +1278,7 @@ yields the equivalent inequality
 
 $$
 f(\mathbf{y}) \\;\ge\\; f(\mathbf{x}) + \nabla f(\mathbf{x})^\top(\mathbf{y} - \mathbf{x})
-+ \frac{\mu}{2}\\, \\|\mathbf{y} - \mathbf{x}\\|^2
+{} + \frac{\mu}{2}\\, \\|\mathbf{y} - \mathbf{x}\\|^2
 \qquad \textrm{for all } \mathbf{x}, \mathbf{y}.
 $$
 

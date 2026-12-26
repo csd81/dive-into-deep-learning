@@ -8874,7 +8874,7 @@ bracket exceeds one, so $\Delta\_N$ must be larger in relation to
 $\Delta\_D$: the optimal model is smaller, concedes more loss to its size,
 and recovers it with tokens. This is the whole effect, and everything else
 in this section is a question of how large it is. (Exercise
-[Lifetime compute optimization with inference demand $D\_{\textrm{inf}}$](17_chapter_transformers-02-scaling-laws.md#ex_scaling-laws-training-for-inference) of
+Lifetime compute optimization with inference demand $D\_{\textrm{inf}}$ of
 [Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) reaches the same condition with a Lagrange
 multiplier.)
 

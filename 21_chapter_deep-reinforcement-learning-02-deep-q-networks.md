@@ -481,7 +481,7 @@ A network in place of the Q-table combines function approximation, bootstrapping
    states equally through `.mean(0)`. In matrix form, one sweep is
    $\mathbf{w} \leftarrow \mathbf{w} + \alpha A \mathbf{w}$ with $\alpha = 0.01$ and
 
-   $$A = \Phi^\top D (\gamma P - I) \Phi,$$
+   $\displaystyle A = \Phi^\top D (\gamma P - I) \Phi,$
 
    where $D$ is the diagonal matrix of the state weights and $P$ is the
    transition matrix of the evaluated policy, every row of which puts all
@@ -593,7 +593,7 @@ A network in place of the Q-table combines function approximation, bootstrapping
    one-step target [Eq. 15.4.1](#eq_dqn_target) by an $n$-step target, the
    $n$-step return of [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic) with a maximum at its end,
 
-   $$y^{(n)}\_t = \sum\_{i=0}^{n-1} \gamma^i r\_{t+i} + \gamma^n \max\_{a'} Q\_{w^-}(s\_{t+n}, a'),$$
+   $\displaystyle y^{(n)}\_t = \sum\_{i=0}^{n-1} \gamma^i r\_{t+i} + \gamma^n \max\_{a'} Q\_{w^-}(s\_{t+n}, a'),$
 
    written here for an episode that continues past step $t + n$.
     1. `ReplayBuffer.sample` returns isolated transitions. What must the
@@ -1451,7 +1451,7 @@ SAC maximizes reward plus entropy with an off-policy actor-critic. Soft policy e
    in `SquashedGaussianPolicy`.
     1. Use [Eq. 15.5.5](#eq_tanh_logdet) to show that
 
-       $$H(\pi) = \tfrac{1}{2} \log(2 \pi e \sigma^2) + \mathbb{E}\_u\big[\log(1 - \tanh^2 u)\big] + \log c.$$
+       $\displaystyle H(\pi) = \tfrac{1}{2} \log(2 \pi e \sigma^2) + \mathbb{E}\_u\big[\log(1 - \tanh^2 u)\big] + \log c.$
 
        At $\mu = 0$, which term grows with $\sigma$, and which one shrinks?
     1. Evaluate $H$ at $\mu = 0$ for $\sigma \in \\{0.1, 0.3, 1, 3\\}$ as an
@@ -2677,12 +2677,7 @@ Offline reinforcement learning learns a policy from a fixed log, which only off-
    $\mu(a \mid s)$ and raises them under the log's empirical action
    distribution $\hat{\pi}\_e(a \mid s) = n(s, a) / n(s)$, where
    $n(s) = \sum\_a n(s, a)$. In a table, one iteration chooses
-   $$
-   \begin{aligned}
-   \hat{Q}\_{k+1} &= \mathop{\mathrm{argmin}}\_Q\\; \alpha\_{\textrm{c}} \Big( \mathbb{E}\_{s \sim \mathcal{D},\\, a \sim \mu(\cdot \mid s)}\big[Q(s, a)\big] - \mathbb{E}\_{(s, a) \sim \mathcal{D}}\big[Q(s, a)\big] \Big) \\
-   &\quad + \frac{1}{2} \mathbb{E}\_{(s, a) \sim \mathcal{D}} \Big[ \big( Q(s, a) - \hat{\mathcal{T}} \hat{Q}\_k(s, a) \big)^2 \Big],
-   \end{aligned}
-   $$
+   $\displaystyle \aligned{ \hat{Q}\_{k+1} &= \mathop{\mathrm{argmin}}\_Q\\; \alpha\_{\textrm{c}} \Big( \mathbb{E}\_{s \sim \mathcal{D},\\, a \sim \mu(\cdot \mid s)}\big[Q(s, a)\big] - \mathbb{E}\_{(s, a) \sim \mathcal{D}}\big[Q(s, a)\big] \Big) \\ &\quad + \frac{1}{2} \mathbb{E}\_{(s, a) \sim \mathcal{D}} \Big[ \big( Q(s, a) - \hat{\mathcal{T}} \hat{Q}\_k(s, a) \big)^2 \Big], }$
    where $\mathbb{E}\_{\mathcal{D}}$ averages over the transitions of the log,
    $\alpha\_{\textrm{c}} \gt  0$ sets the strength of the penalty, and
    $\hat{\mathcal{T}} \hat{Q}\_k(s, a)$ averages the Q-learning target
@@ -2690,7 +2685,7 @@ Offline reinforcement learning learns a policy from a fixed log, which only off-
    $(s, a)$ in the log. Assume that $\mu(a \mid s) \gt  0$ only where
    $n(s, a) \gt  0$; otherwise the objective is unbounded below.
     1. Show that every pair with $n(s, a) \gt  0$ satisfies
-       $$\hat{Q}\_{k+1}(s, a) = \hat{\mathcal{T}} \hat{Q}\_k(s, a) - \alpha\_{\textrm{c}} \Big( \frac{\mu(a \mid s)}{\hat{\pi}\_e(a \mid s)} - 1 \Big).$$
+       $\displaystyle \hat{Q}\_{k+1}(s, a) = \hat{\mathcal{T}} \hat{Q}\_k(s, a) - \alpha\_{\textrm{c}} \Big( \frac{\mu(a \mid s)}{\hat{\pi}\_e(a \mid s)} - 1 \Big).$
        Which pairs does the penalty lower, and which does it raise?
     1. Let $\mu = \pi$ for some policy $\pi$. Show that one iteration lowers
        $\sum\_a \pi(a \mid s) \hat{Q}\_{k+1}(s, a)$ by
@@ -3047,7 +3042,7 @@ A response is a trajectory of tokens, and both views give one gradient. One term
     1. For responses of $T$ tokens, write $h\_t$ for the log-ratio of token
        $t$, and use [Eq. 15.8.1](#eq_seq_factorization) to show that
 
-       $$\nabla\_\theta D\_{\textrm{KL}}\big(\pi\_\theta(\cdot \mid x) \Vert \pi\_{\textrm{ref}}(\cdot \mid x)\big) = \mathbb{E}\Big[\sum\_{t=1}^{T} \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t) \sum\_{t'=t}^{T} h\_{t'}\Big].$$
+       $\displaystyle \nabla\_\theta D\_{\textrm{KL}}\big(\pi\_\theta(\cdot \mid x) \Vert \pi\_{\textrm{ref}}(\cdot \mid x)\big) = \mathbb{E}\Big[\sum\_{t=1}^{T} \nabla\_\theta \log \pi\_\theta(a\_t \mid s\_t) \sum\_{t'=t}^{T} h\_{t'}\Big].$
 
        Which terms does the sum of the per-token losses $k\_2$ miss? Why does
        folding the penalty into the reward, as `kl_group_step` does, avoid

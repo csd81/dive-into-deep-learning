@@ -16,10 +16,10 @@
   - [Exercises](#exercises)
 - [Blocks, Bottlenecks, and Branches: VGG, NiN, GoogLeNet](#sec_blocks)
   - [VGG: Blocks as the Unit of Design](#sec_vgg)
-    - [Stacks of $3 \times 3$ Convolutions](#subsec_vgg-blocks)
+    - Stacks of $3 \times 3$ Convolutions
     - [The VGG Network](#subsec_vgg-network)
     - [Training](#training)
-  - [NiN: $1 \times 1$ Convolutions and Global Average Pooling](#sec_nin)
+  - NiN: $1 \times 1$ Convolutions and Global Average Pooling
     - [NiN Blocks](#nin-blocks)
     - [Global Average Pooling](#global-average-pooling)
     - [Training NiN](#training-nin)
@@ -142,9 +142,9 @@ What did backpropagation discover on ImageNet that hand-crafted descriptors miss
 
 #### Data and Hardware <a id="data-and-hardware" name="data-and-hardware"></a>
 
-Models with 60 million parameters quickly memorize small benchmarks such as PASCAL VOC (~$10^4$ images). The 2012 ImageNet training split (Deng et al., 2009; Russakovsky, 2015) supplied 1.2 million labeled photographs across 1,000 categories, and AlexNet multiplied effective sample diversity via data augmentation—extracting random $224 \times 224$ crops and horizontal reflections from $256 \times 256$ images (up to $32 \cdot 32 \cdot 2 = 2{,}048$ views per photograph).
+Models with 60 million parameters quickly memorize small benchmarks such as PASCAL VOC (~ $10^4$ images). The 2012 ImageNet training split (Deng et al., 2009; Russakovsky, 2015) supplied 1.2 million labeled photographs across 1,000 categories, and AlexNet multiplied effective sample diversity via data augmentation—extracting random $224 \times 224$ crops and horizontal reflections from $256 \times 256$ images (up to $32 \cdot 32 \cdot 2 = 2{,}048$ views per photograph).
 
-Hardware supplied the second half of the breakthrough. Convolving a filter across every spatial location and channel executes millions of independent multiply-adds—the exact workload graphics processing units (GPUs) were built to run across hundreds of parallel cores connected to high-bandwidth memory. Each of the two NVIDIA GTX 580 GPUs used for AlexNet delivered ~1.6 TFLOPS and 192 GB/s of memory bandwidth, versus ~0.2 TFLOPS and 20 GB/s for a contemporary quad-core CPU. One forward pass of AlexNet on a $224 \times 224$ RGB image costs ~$10^9$ multiply-adds; counting a backward pass at twice the forward pass and 2 FLOPs per multiply-add, 90 epochs over 1.2 million images require
+Hardware supplied the second half of the breakthrough. Convolving a filter across every spatial location and channel executes millions of independent multiply-adds—the exact workload graphics processing units (GPUs) were built to run across hundreds of parallel cores connected to high-bandwidth memory. Each of the two NVIDIA GTX 580 GPUs used for AlexNet delivered ~1.6 TFLOPS and 192 GB/s of memory bandwidth, versus ~0.2 TFLOPS and 20 GB/s for a contemporary quad-core CPU. One forward pass of AlexNet on a $224 \times 224$ RGB image costs ~ $10^9$ multiply-adds; counting a backward pass at twice the forward pass and 2 FLOPs per multiply-add, 90 epochs over 1.2 million images require
 
 $$10^9 \cdot 3 \cdot 2 \cdot 1.2 \times 10^6 \cdot 90 \approx 6.5 \times 10^{17} \text{ FLOPs}$$
 
@@ -236,15 +236,15 @@ Parameters and multiply-adds per example of the layers of AlexNet, for one singl
 
 | layer | output | parameters | multiply-adds |
 |:--|:--|--:|--:|
-| $11\times11$ convolution, 1 to 96, stride 4 | 96@54×54 | $11{,}712$ | $33.9$M |
-| $5\times5$ convolution, 96 to 256 | 256@26×26 | $614{,}656$ | $415.3$M |
-| $3\times3$ convolution, 256 to 384 | 384@12×12 | $885{,}120$ | $127.4$M |
-| $3\times3$ convolution, 384 to 384 | 384@12×12 | $1{,}327{,}488$ | $191.1$M |
-| $3\times3$ convolution, 384 to 256 | 256@12×12 | $884{,}992$ | $127.4$M |
-| fully connected, 6400 to 4096 | 4096 | $26{,}218{,}496$ | $26.2$M |
-| fully connected, 4096 to 4096 | 4096 | $16{,}781{,}312$ | $16.8$M |
-| fully connected, 4096 to 10 | 10 | $40{,}970$ | $0.04$M |
-| total | | $46{,}764{,}746$ | $938.1$M |
+| $11\times11$ convolution, 1 to 96, stride 4 | 96@54×54 | $11{,}712$ | $33.9$​M |
+| $5\times5$ convolution, 96 to 256 | 256@26×26 | $614{,}656$ | $415.3$​M |
+| $3\times3$ convolution, 256 to 384 | 384@12×12 | $885{,}120$ | $127.4$​M |
+| $3\times3$ convolution, 384 to 384 | 384@12×12 | $1{,}327{,}488$ | $191.1$​M |
+| $3\times3$ convolution, 384 to 256 | 256@12×12 | $884{,}992$ | $127.4$​M |
+| fully connected, 6400 to 4096 | 4096 | $26{,}218{,}496$ | $26.2$​M |
+| fully connected, 4096 to 4096 | 4096 | $16{,}781{,}312$ | $16.8$​M |
+| fully connected, 4096 to 10 | 10 | $40{,}970$ | $0.04$​M |
+| total | | $46{,}764{,}746$ | $938.1$​M |
 
 The split between parameters and computation is even more lopsided than in
 LeNet. The five convolutional layers account for only 8% of AlexNet's 47
@@ -643,7 +643,7 @@ convolution followed by a ReLU applies only a thresholded linear filter to
 each local patch. To compute a richer nonlinear function of the same spatial
 window without enlarging the kernel, we can stack per-pixel channel-mixing
 layers—precisely the $1 \times 1$ convolutions introduced in
-[The $1\times 1$ Convolution](11_chapter_convolutional-neural-networks.md#subsec_1x1).
+The $1\times 1$ Convolution.
 
 #### NiN Blocks <a id="nin-blocks" name="nin-blocks"></a>
 
@@ -2158,7 +2158,7 @@ blk(X).shape
 #### DenseNet <a id="sec_densenet" name="sec_densenet"></a>
 
 Whereas a residual block sums its output into its input
-($\mathbf{x}\_k = \mathbf{x}\_{k-1} + g\_k(\mathbf{x}\_{k-1})$), keeping channel
+($\mathbf{x}\_k = \mathbf{x}\_{k-1} + g\_k(\mathbf{x}\_{k-1})$​), keeping channel
 width fixed and blending old and new features together, *DenseNet* (dense
 convolutional network) (Huang et al., 2017) instead
 *concatenates* each layer's output onto its input along the channel dimension:
@@ -2325,7 +2325,7 @@ Now push grouping all the way to its limit: $g = c\_\textrm{i} = c\_\textrm{o}$,
 so every group contains a single channel. This *depthwise convolution* applies
 one $k\times k$ spatial filter independently to each input channel with zero
 cross-channel mixing—the exact complement of a $1\times 1$ convolution
-([The $1\times 1$ Convolution](11_chapter_convolutional-neural-networks.md#subsec_1x1)), which mixes all channels at each pixel with zero
+(The $1\times 1$ Convolution), which mixes all channels at each pixel with zero
 spatial interaction. Chaining a depthwise $k\times k$ convolution and a
 *pointwise* $1\times 1$ convolution recovers both spatial filtering and
 channel mixing in two cheap steps, yielding a *depthwise-separable
@@ -2405,10 +2405,10 @@ depthwise $3 \times 3$ convolution followed by a pointwise $1 \times 1$
 convolution, each paired with batch normalization and ReLU. Spatial
 downsampling is handled directly by stride-2 depthwise convolutions (avoiding
 separate pooling layers), and the model ends with NiN's global average pooling
-and a single linear layer ([NiN: $1 \times 1$ Convolutions and Global Average Pooling](#sec_nin)). The ImageNet payoff was
+and a single linear layer (NiN: $1 \times 1$ Convolutions and Global Average Pooling). The ImageNet payoff was
 striking: MobileNet came within one percentage point of VGG-16 (70.6% vs.
 71.5% top-1 accuracy) using only 0.57 billion multiply-adds and 4.2 million
-parameters—$27\times$ less arithmetic and $33\times$ fewer parameters.
+parameters— $27\times$ less arithmetic and $33\times$ fewer parameters.
 
 ![A depthwise-separable block from $c\_\textrm{i}$ to $c\_\textrm{o}$ channels. The depthwise $3 \times 3$ convolution filters each input channel separately; the pointwise $1 \times 1$ convolution mixes the channels at each position; batch normalization and a ReLU follow each convolution.](img/arch-dws-block.svg)
 
@@ -2538,7 +2538,7 @@ num_params(model)
 separable block with an ordinary dense $3 \times 3$ convolution between the
 same widths would require
 $9 \sum\_l c\_{\textrm{i},l}\\, c\_{\textrm{o},l} = 4{,}663{,}296$ weights in the
-seven blocks alone—$8.8\times$ the 530,528 weights of our separable layers,
+seven blocks alone— $8.8\times$ the 530,528 weights of our separable layers,
 approaching the asymptotic $9\times$ ceiling as channel width reaches 512.
 
 #### Arithmetic, Accuracy, and Time <a id="arithmetic-accuracy-and-time" name="arithmetic-accuracy-and-time"></a>
@@ -2620,7 +2620,7 @@ macs, macs['VGG-style'] / macs['Mini-MobileNet']
 ```
 
 Despite matching in parameter count, `VGGSmall` executes 385 million
-multiply-adds per image while `MiniMobileNet` needs only 50 million—$7.7\times$
+multiply-adds per image while `MiniMobileNet` needs only 50 million— $7.7\times$
 less arithmetic. That gap reflects *where* each model places its weights:
 `VGGSmall` applies dense filters across high-resolution $96 \times 96$ to
 $24 \times 24$ feature maps, whereas nearly three-quarters of `MiniMobileNet`'s
@@ -2750,7 +2750,7 @@ scalar via global average pooling, passes that $c$-dimensional summary through
 a tiny two-layer bottleneck MLP (hidden width $c/r$ with ReLU, output width
 $c$ with sigmoid, the *excitation*), and scales every channel of the feature
 map by its predicted gate in $(0, 1)$. With reduction ratio $r$, the MLP adds
-only ~$2c^2/r$ parameters and operates on a single vector per image rather
+only ~ $2c^2/r$ parameters and operates on a single vector per image rather
 than every pixel, making its arithmetic cost negligible. Conceptually, SE
 acts as a simple channel-wise attention mechanism—foreshadowing the general
 attention layers of [Chapter 10](16_chapter_attention.md#chap_attention).
@@ -4013,7 +4013,7 @@ Starting from a standard ResNet-50, ConvNeXt applied Swin-inspired upgrades one 
 1. [code] **Layer scale versus stochastic depth.** Under the roadmap recipe of Table: Our roadmap on Fashion-MNIST beside the paper's, train `ConvNeXt` with layer-scale initialization $\gamma\_0 = 10^{-6}$ (default), with $\gamma\_0 = 1$, and with layer scale removed altogether, and compare their training curves. Both layer scale at $10^{-6}$ and stochastic depth ([Section 7.6](#sec_training_recipes)) make a deep network effectively shallower at the start of training: contrast how each mechanism works, when during training it is active, and whether it alters the evaluation-time network.
 
 1. <a id="ex_convnext-global-response-normalization" name="ex_convnext-global-response-normalization"></a>[code] **Global Response Normalization (ConvNeXt V2).** ConvNeXt V2 (Woo, 2023) removes layer scale and inserts Global Response Normalization (GRN) right after the GELU inside each block. For a feature map $\mathbf{X}$ with $C$ channels, let $g\_c = \\|\mathbf{X}\_c\\|\_2$ be the spatial $\ell\_2$ norm of channel $c$ and $\bar{g} = \frac{1}{C}\sum\_{c=1}^C g\_c$. GRN rescales each channel by its relative response with a learnable affine transform and residual:
-   $$\mathrm{GRN}(\mathbf{X})\_c = \gamma\_c \frac{g\_c}{\bar{g} + \epsilon} \mathbf{X}\_c + \beta\_c + \mathbf{X}\_c,$$
+   $\displaystyle \mathrm{GRN}(\mathbf{X})\_c = \gamma\_c \frac{g\_c}{\bar{g} + \epsilon} \mathbf{X}\_c + \beta\_c + \mathbf{X}\_c,$
    where $\epsilon = 10^{-6}$ and $\boldsymbol{\gamma}, \boldsymbol{\beta}$ are initialized to zero so GRN begins as the identity. Implement GRN in a few lines of code, insert it into `ConvNeXtBlock` in place of layer scale, and compare validation accuracy under the roadmap recipe of Table: Our roadmap on Fashion-MNIST beside the paper's.
 
 1. [code] **Depthwise kernel size sweep.** ● Under the recipe of Table: Our roadmap on Fashion-MNIST beside the paper's, train `ConvNeXt` with $3 \times 3$, $7 \times 7$, and $11 \times 11$ depthwise kernels (padding 1, 3, and 5) and compare parameter counts, multiply-adds, wall-clock time per epoch, and validation accuracy. Why does the wall-clock time per epoch grow much faster from $7 \times 7$ to $11 \times 11$ than the total multiply-add count would suggest?
@@ -4261,9 +4261,9 @@ coincide.
 Using this lens, Radosavovic et al. (2020) sampled 500
 networks per space at ~400 million multiply-adds (400 MFLOPs), trained each
 for 10 ImageNet epochs, and plotted the resulting CDFs in
-Figure: Error CDFs of design spaces, reproduced from Radosavovic et al, tightening the unconstrained AnyNetX$\_A$ space one
+Figure: Error CDFs of design spaces, reproduced from Radosavovic et al, tightening the unconstrained AnyNetX $\_A$ space one
 rule at a time. Sharing a single bottleneck ratio $b$ across all four stages
-(AnyNetX$\_B$) and then sharing a single group width $g$ (AnyNetX$\_C$) leaves
+(AnyNetX $\_B$) and then sharing a single group width $g$ (AnyNetX $\_C$) leaves
 the error distribution untouched (mean error ~49%)—a major win in its own
 right, eliminating 6 of the 16 free hyperparameters without accuracy loss. The dramatic
 breakthrough comes from constraining *stage widths*: requiring nondecreasing
@@ -4397,14 +4397,14 @@ complexity of the task they were discovered on.
 #### Design Principles <a id="design-principles" name="design-principles"></a>
 
 Combining the surviving constraints from ImageNet defines the compact
-AnyNetX$\_E$ design space:
+AnyNetX $\_E$ design space:
 
 * a single shared bottleneck ratio $b$ across all stages;
 * a single shared group width $g$ across all stages;
 * nondecreasing stage widths, $c\_{i} \leq c\_{i+1}$;
 * nondecreasing stage depths, $d\_{i} \leq d\_{i+1}$.
 
-Inspecting the top-performing networks inside AnyNetX$\_E$ reveals one further
+Inspecting the top-performing networks inside AnyNetX $\_E$ reveals one further
 striking pattern. Indexing blocks sequentially as $j = 0, 1, \ldots$ from
 bottom to top, optimal block widths follow a simple linear ramp,
 
@@ -4557,7 +4557,7 @@ Comparing *design spaces* shifts architectural analysis from single point estima
 1. <a id="ex_cnn-design-four-stages" name="ex_cnn-design-four-stages"></a>[code] **Four stages at matched budget.** `RegNetX32` uses two stages on $96 \times 96$ Fashion-MNIST. Extend it to the four stages of Figure: The AnyNet design space: a stem, a body of four stages, and a head, keeping widths and depths nondecreasing across stages and the total parameter count within 10% of `RegNetX32`. Compare validation accuracy and time per epoch against `RegNetX32`, and state the spatial feature-map resolution at which each of the four stages operates.
 
 1. <a id="ex_cnn-design-quantized-widths" name="ex_cnn-design-quantized-widths"></a>**Quantized linear widths.** Radosavovic et al. (2020) parameterize the block widths of a $d$-block network via the linear ramp $u\_j = u\_0 + a\\, j$ ($j = 0, \ldots, d-1$) of [RegNet](#subsec_regnet), then snap each block to a geometric grid with ratio $m$:
-   $$s\_j = \mathrm{round}\left(\frac{\log(u\_j / u\_0)}{\log m}\right), \qquad \tilde{u}\_j = u\_0\\, m^{s\_j},$$
+   $\displaystyle s\_j = \mathrm{round}\left(\frac{\log(u\_j / u\_0)}{\log m}\right), \qquad \tilde{u}\_j = u\_0\\, m^{s\_j},$
    grouping blocks with equal $\tilde{u}\_j$ into a single stage.
     1. Figure: Quantized linear widths for RegNetX-200MF, a network of 13 blocks shows the result for RegNetX-200MF. Repeat the computation for RegNetX-400MF, which has $d = 22$, $u\_0 = 24$, $a = 24.48$, and $m = 2.54$ (the paper's $w\_0, w\_a, w\_m$): compute the number of stages, the depth $d\_i$ of each stage, and the stage widths rounded to the nearest multiple of 8.
     1. How do the number of stages and the staircase approximation $\tilde{u}\_j \approx u\_j$ behave as $m \to 1$ versus as $m$ becomes large?
@@ -4567,7 +4567,7 @@ Comparing *design spaces* shifts architectural analysis from single point estima
     1. Build `RegNetY32` with the stage configuration of `RegNetX32`. Predict the added parameter count using the $2c^2/r$ formula and verify it against `d2l.num_params`.
     1. Train `RegNetY32` on $96 \times 96$ Fashion-MNIST and compare its validation accuracy and time per epoch against `RegNetX32`. Why does `SE` add measurable wall-clock time despite adding almost zero multiply-adds?
 
-1. <a id="ex_cnn-design-vionet" name="ex_cnn-design-vionet"></a>[code] **Breaking the RegNet rules.** ● Implement three variants of `RegNetX32` at roughly matched parameter counts that each violate one AnyNetX$\_E$ rule ([RegNet](#subsec_regnet)): (i) decreasing stage depths ($d\_1 \gt  d\_2$), (ii) unequal group widths across stages, and (iii) bottleneck compression $b\_i \gt  1$ that differs across stages. Train each variant three times on Fashion-MNIST, compare against `RegNetX32`, and contrast your findings with the population CDFs in Figure: Error CDFs of design spaces, reproduced from Radosavovic et al. Why does testing a single hand-picked network per violation provide weaker evidence than comparing two empirical CDFs?
+1. <a id="ex_cnn-design-vionet" name="ex_cnn-design-vionet"></a>[code] **Breaking the RegNet rules.** ● Implement three variants of `RegNetX32` at roughly matched parameter counts that each violate one AnyNetX $\_E$ rule ([RegNet](#subsec_regnet)): (i) decreasing stage depths ($d\_1 \gt  d\_2$), (ii) unequal group widths across stages, and (iii) bottleneck compression $b\_i \gt  1$ that differs across stages. Train each variant three times on Fashion-MNIST, compare against `RegNetX32`, and contrast your findings with the population CDFs in Figure: Error CDFs of design spaces, reproduced from Radosavovic et al. Why does testing a single hand-picked network per violation provide weaker evidence than comparing two empirical CDFs?
 
 1. <a id="ex_cnn-design-convnext-space" name="ex_cnn-design-convnext-space"></a>[extended] **A ConvNeXt design space.** ● Build a two-stage AnyNet design space using `ConvNeXtBlock` ([Section 7.7](#sec_convnext), adding the expansion ratio $t \in \\{2, 4\\}$ as an argument) together with `ConvNeXt`'s stem and downsampling layers, sampling stage depths $d\_i \in \\{1, 2, 4\\}$ and widths $c\_i \in \\{32, 64, 128\\}$.
     1. Which of AnyNet's four per-stage degrees of freedom ($d\_i, c\_i, g\_i, b\_i$) have a direct counterpart in `ConvNeXtBlock`, and which are fixed by depthwise separability?

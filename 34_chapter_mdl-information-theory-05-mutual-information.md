@@ -518,7 +518,7 @@ $I(X;Y,Z)=H(X)-H(X\mid Y,Z)$ gives
 
 $$
 I(X; Y, Z) = \underbrace{H(X) - H(X \mid Z)}\_{I(X;\\, Z)}
-+ \underbrace{H(X \mid Z) - H(X \mid Y, Z)}\_{I(X;\\, Y \mid Z)}.
+{} + \underbrace{H(X \mid Z) - H(X \mid Y, Z)}\_{I(X;\\, Y \mid Z)}.
 $$
 
 This identity is the *chain rule for mutual information*, and it holds in full
@@ -622,7 +622,7 @@ whatever it discards is unrelated to $X$. For example, the total number of
 heads in a sequence of coin flips preserves everything the sequence says about
 the coin's bias, because the order of the flips carries no information about
 that bias. Any summary $T(Y)$ with this property (so that $p(x \mid y)$ depends
-on $y$ only through $T(y)$, and therefore $I(X;T(Y))=I(X;Y)$) is called a
+on $y$ only through $T(y)$, and therefore $I(X;T(Y))=I(X;Y)$​) is called a
 *sufficient statistic*. The sufficient statistics of an exponential family
 ([Section 36.4](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#sec_mdl-exponential-family)) are precisely summaries of this kind,
 with $Y$ playing the role of the data and $X$ the parameter $\theta$ (equipped
@@ -633,7 +633,7 @@ densities. Because mutual information is a KL divergence, and no map of the
 data, random or deterministic, can increase a KL divergence
 ([Data Processing](34_chapter_mdl-information-theory-03-f-divergences.md#subsec_mdl-f-div-data-processing) proves this for countable sets, and
 it holds in full generality), Exercise
-[Data processing from $f$-divergences](#ex_mdl-mutual-information-dpi-from-f-divergence) turns that fact into a
+Data processing from $f$-divergences turns that fact into a
 general proof of the inequality. Applying the inequality once to an invertible
 map and once to its inverse also yields the reparameterization invariance of
 [Mutual Information and Correlation](#sec_mdl-mi-nonlinear-correlation) without needing smoothness.
@@ -1165,7 +1165,7 @@ from knowing nothing about $X$ to knowing $X$ exactly, and its label
 information rises from $0$ to the data-processing ceiling of $0.830$ nats.
 
 To visualize this trade-off directly, write $u=I(X;Z)$ for the rate (reserving
-$R$ for the rate–distortion function $R(D)$). Inverting
+$R$ for the rate–distortion function $R(D)$​). Inverting
 [Eq. 37.6.17](#eq_mdl-gaussian-ib-info) gives $\sigma^{-2}=e^{2u}-1$, hence
 $1/(1+\sigma^2)=1-e^{-2u}$, expressing label information directly as a function
 of rate:
@@ -1379,7 +1379,7 @@ rate penalty becomes the familiar KL regularizer of a variational autoencoder.
        and let $H\_{\mathcal{V}}(Y)$ be the same infimum over the predictors
        in $\mathcal{V}$ that ignore their input. The *usable information* is
 
-       $$I\_{\mathcal{V}}(X \to Y) = H\_{\mathcal{V}}(Y) - H\_{\mathcal{V}}(Y \mid X).$$
+       $\displaystyle I\_{\mathcal{V}}(X \to Y) = H\_{\mathcal{V}}(Y) - H\_{\mathcal{V}}(Y \mid X).$
 
        Let $\mathcal{V}$ be logistic regression on the given input. Show that
        $I\_{\mathcal{V}}(X \to Y) = 0$ and $I\_{\mathcal{V}}(Z \to Y) = \ln 2$.

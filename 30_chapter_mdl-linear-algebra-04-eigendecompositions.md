@@ -41,7 +41,7 @@ own as a scalar power $\lambda^k$.
 
 In [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra) we already met eigenvectors as the directions
 that a matrix only stretches: the symmetric matrix
-$\mathbf S=\left(\begin{smallmatrix}2&1\\\\1&2\end{smallmatrix}\right)$
+$\mathbf S=\left(\smallmatrix{2&1\\\\1&2}\right)$
 stretches $(1,1)$ by 3 and $(1,-1)$ by 1, and for any symmetric matrix we had
 $\mathbf A^k\mathbf x=\sum\_i c\_i\lambda\_i^k\mathbf v\_i$. Here we drop the
 symmetry requirement. We learn how to find the eigenvalues of an arbitrary
@@ -109,7 +109,7 @@ when an invertible $2\times2$ matrix acts on the unit circle.
 Figure: The unit circle (dashed) and its image (blue) shows why the two concepts are distinct. For
 the symmetric matrix $\mathbf S$, the eigenvectors do lie along the ellipse
 axes. For the upper-triangular matrix
-$\left(\begin{smallmatrix}1&1\\\\0&2\end{smallmatrix}\right)$, however, they do
+$\left(\smallmatrix{1&1\\\\0&2}\right)$, however, they do
 not: its eigenvectors are $(1,0)$ with $\lambda=1$ and $(1,1)$ with
 $\lambda=2$, whereas the ellipse axes point at $58^\circ$ and $-32^\circ$
 ([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank) shows how to compute them). The ellipse axes
@@ -216,7 +216,7 @@ Written side by side as columns, the two eigenvector equations
 $\mathbf P\mathbf v\_i=\lambda\_i\mathbf v\_i$ compactly read
 $\mathbf P\mathbf V=\mathbf V\boldsymbol\Lambda$. Because
 $\det\mathbf V=-1-2=-3\neq0$, the matrix $\mathbf V$ is invertible, with
-$\mathbf V^{-1}=\tfrac13\left(\begin{smallmatrix}1&1\\\\2&-1\end{smallmatrix}\right)$.
+$\mathbf V^{-1}=\tfrac13\left(\smallmatrix{1&1\\\\2&-1}\right)$.
 Multiplying on the right by $\mathbf V^{-1}$ yields
 
 $$
@@ -404,7 +404,7 @@ $\lambda^2-(\mathrm{tr})\lambda+\det$.
 In fact, both identities hold for *every* square matrix, diagonalizable or not,
 provided we count the eigenvalues over $\mathbb C$ with their multiplicities as
 roots. By the *fundamental theorem of algebra* (which we take as given), every
-degree-$n$ polynomial factors completely over $\mathbb C$:
+degree- $n$ polynomial factors completely over $\mathbb C$:
 
 $$
 \det(\mathbf A-\lambda\mathbf I)=\prod\_{i=1}^n(\lambda\_i-\lambda).
@@ -505,7 +505,7 @@ complex eigenvalue $\lambda$.
 
 For a real matrix to have a basis of *real* eigenvectors, all of its
 eigenvalues must also be real. The $90^\circ$ rotation
-$\mathbf R\_{90}=\left(\begin{smallmatrix}0&-1\\\\1&0\end{smallmatrix}\right)$
+$\mathbf R\_{90}=\left(\smallmatrix{0&-1\\\\1&0}\right)$
 shows why that extra requirement is essential: its eigenvalues $\pm i$ each
 satisfy $g=a=1$, so it has a full complex eigenbasis, yet no real eigenvector
 at all.
@@ -526,7 +526,7 @@ $$
 
 Its characteristic polynomial is $(1-\lambda)^2$, so $\lambda=1$ has algebraic
 multiplicity $2$. Yet $(\mathbf{T}-\mathbf{I})\mathbf{v}=\mathbf 0$ becomes
-$\left(\begin{smallmatrix}0&1\\\\0&0\end{smallmatrix}\right)\mathbf v=\mathbf 0$,
+$\left(\smallmatrix{0&1\\\\0&0}\right)\mathbf v=\mathbf 0$,
 which forces $v\_2=0$. The eigenspace is only the line spanned by $(1,0)$, so
 the geometric multiplicity is $1$. There is no eigenbasis, and the shear is not
 diagonalizable. Any matrix with $g(\lambda)\lt a(\lambda)$ for some eigenvalue is
@@ -542,7 +542,7 @@ preserves every direction.)
 <a id="fig_mdl-la-defective-shear" name="fig_mdl-la-defective-shear"></a>
 
 Iterating the shear shows how defectiveness changes the behavior of matrix
-powers: $\mathbf T^k=\left(\begin{smallmatrix}1&k\\\\0&1\end{smallmatrix}\right)$,
+powers: $\mathbf T^k=\left(\smallmatrix{1&k\\\\0&1}\right)$,
 so $\mathbf T^k\mathbf e\_2=(k,1)$ grows without bound even though the only
 eigenvalue is $1$. No pure eigen-expansion can produce that linear factor $k$.
 The next subsection explains where it comes from.
@@ -566,7 +566,7 @@ $$
 $$
 
 which are $m\times m$ blocks carrying a single eigenvalue $\lambda$ down the
-diagonal and $1$s on the superdiagonal immediately above it. This
+diagonal and $1$​s on the superdiagonal immediately above it. This
 factorization is the *Jordan normal form* (Horn & Johnson, 2012), which we
 use without proof. By [Eq. 33.3.6](#eq_mdl-similar-charpoly), it has the same
 eigenvalues as the original matrix.
@@ -580,7 +580,7 @@ Jordan block has size $1\times1$. The shear $\mathbf T$ of
 
 Under repeated application, a Jordan block does more than simply scale. Write
 $\mathbf{J}\_m(\lambda)=\lambda\mathbf{I}+\mathbf{N}$, where $\mathbf{N}$ has
-$1$s just above the diagonal and zeros everywhere else. Geometrically,
+$1$​s just above the diagonal and zeros everywhere else. Geometrically,
 $\mathbf N$ acts as a shift, sending each basis vector to the previous one, so
 $\mathbf N^m=\mathbf 0$ (any matrix with a vanishing power is called
 *nilpotent*). Because $\mathbf{I}$ and $\mathbf{N}$ commute, we can expand
@@ -682,7 +682,7 @@ scalar $\mu$. That would force $\mathbf A\mathbf w=\mu\mathbf w$, making
 $\lambda=\mu$ real and contradicting $b\neq0$. Placing $\mathbf{v}$ and
 $\mathbf{u}$ as the columns of $\mathbf{B}=[\mathbf{v}\\;\\;\mathbf{u}]$ turns
 the two identities into
-$\mathbf{A}\mathbf{B}=\mathbf{B}\left(\begin{smallmatrix}a & -b\\\\ b & \hspace{0.5em}a\end{smallmatrix}\right)$,
+$\mathbf{A}\mathbf{B}=\mathbf{B}\left(\smallmatrix{a & -b\\\\ b & \hspace{0.5em}a}\right)$,
 or equivalently,
 
 $$
@@ -707,8 +707,8 @@ $x+iy$, then the block maps $(x,y)$ to $(ax-by,\\,bx+ay)$, which is simply
 complex multiplication by $a+ib$.
 
 For our running matrix $\mathbf A$, we have
-$\mathbf B=\left(\begin{smallmatrix}-1&1\\\\0&1\end{smallmatrix}\right)$ and
-$\mathbf B^{-1}\mathbf A\mathbf B=\left(\begin{smallmatrix}2&-1\\\\1&2\end{smallmatrix}\right)$,
+$\mathbf B=\left(\smallmatrix{-1&1\\\\0&1}\right)$ and
+$\mathbf B^{-1}\mathbf A\mathbf B=\left(\smallmatrix{2&-1\\\\1&2}\right)$,
 which scales by $\sqrt5$ and rotates by $26.6^\circ$. One might expect every
 step to lengthen a vector by the factor $\sqrt5\approx2.24$. Let us compute
 the block from the eigenvector returned by `eig` and track the actual lengths
@@ -735,7 +735,7 @@ print(f'average rate ||A^20 x||^(1/20) = {np.linalg.norm(x20) ** (1 / 20):.3f}')
 ```
 
 Regardless of which eigenvector `eig` chooses, the resulting block is
-$\left(\begin{smallmatrix}2&-1\\\\1&2\end{smallmatrix}\right)$. Yet the vector
+$\left(\smallmatrix{2&-1\\\\1&2}\right)$. Yet the vector
 lengths do *not* grow by a steady factor of $2.24$ at each step. Along the
 trajectory $(1,0)\to(1,-1)\to(-1,-4)\to(-9,-11)\to(-31,-24)$, the per-step
 norm ratios swing between roughly $1.4$ and $3.5$. The reason is that the
@@ -898,7 +898,7 @@ and *positive definite* (PD), written $\mathbf{A}\succ0$, if the inequality
 is strict for every nonzero $\mathbf{x}$. For instance,
 $\mathbf x^\top\mathbf S\mathbf x=2x\_1^2+2x\_1x\_2+2x\_2^2=x\_1^2+x\_2^2+(x\_1+x\_2)^2$
 is strictly positive whenever $\mathbf x\neq\mathbf 0$, so $\mathbf S\succ0$,
-whereas $\left(\begin{smallmatrix}1&0\\\\0&-1\end{smallmatrix}\right)$ is
+whereas $\left(\smallmatrix{1&0\\\\0&-1}\right)$ is
 neither PD nor PSD because $\mathbf e\_2$ gives $-1$. Completing the square by
 hand quickly becomes impractical in higher dimensions, but the eigenvalues
 settle the question cleanly for any symmetric matrix.
@@ -1157,7 +1157,7 @@ above the upper bulk edge signal real structure.
    [Eq. 33.3.7](#eq_mdl-det-eig) and [Eq. 33.3.8](#eq_mdl-tr-eig) fix both eigenvalues of
    a $2\times2$ matrix through their sum and product.
     1. Find the eigenvalues of
-       $\left(\begin{smallmatrix}4&1\\\\1&4\end{smallmatrix}\right)$ from its
+       $\left(\smallmatrix{4&1\\\\1&4}\right)$ from its
        trace and determinant alone, without forming the characteristic
        polynomial. Then find its eigenvectors. Do the same for the surfer's
        matrix $\mathbf P$, whose trace is $5/4$ and determinant $1/4$.
@@ -1166,16 +1166,16 @@ above the upper bulk edge signal real structure.
        conditions on trace and determinant characterize positive
        semidefiniteness?
     1. Each of the matrices
-       $\left(\begin{smallmatrix}2&1\\\\1&2\end{smallmatrix}\right)$,
-       $\left(\begin{smallmatrix}1&2\\\\2&1\end{smallmatrix}\right)$, and
-       $\left(\begin{smallmatrix}1&1\\\\1&1\end{smallmatrix}\right)$ is the
+       $\left(\smallmatrix{2&1\\\\1&2}\right)$,
+       $\left(\smallmatrix{1&2\\\\2&1}\right)$, and
+       $\left(\smallmatrix{1&1\\\\1&1}\right)$ is the
        Hessian of the quadratic $f(\mathbf{x})=\tfrac12\mathbf{x}^\top\mathbf{A}\mathbf{x}$
        at its critical point $\mathbf{0}$. Use (b) to decide for each $f$
        whether the origin is a strict minimum, a minimum that is not strict,
        or a saddle point. For the saddle point, give a direction along which
        $f$ decreases.
     1. Show that the Cholesky factor $\mathbf{L}$ of
-       $\left(\begin{smallmatrix}a&b\\\\b&c\end{smallmatrix}\right)$ has the
+       $\left(\smallmatrix{a&b\\\\b&c}\right)$ has the
        diagonal entries $\sqrt a$ and $\sqrt{(ac-b^2)/a}$. Why do the
        conditions under which a factor with positive diagonal exists coincide
        with the test of (b)?
@@ -1184,7 +1184,7 @@ above the upper bulk edge signal real structure.
    diagonalizable matrix equals the number of its nonzero eigenvalues,
    counted with multiplicity.
     1. Find the rank and the eigenvalues of
-       $\mathbf{N}=\left(\begin{smallmatrix}0&1\\\\0&0\end{smallmatrix}\right)$.
+       $\mathbf{N}=\left(\smallmatrix{0&1\\\\0&0}\right)$.
        Which step of the argument for diagonalizable matrices fails for
        $\mathbf{N}$?
     1. Let $g\_0$ be the geometric multiplicity of the eigenvalue $0$ of an
@@ -1269,10 +1269,7 @@ above the upper bulk edge signal real structure.
    the largest eigenvalue of $\mathbf{C}=\tfrac1n\mathbf{X}^\top\mathbf{X}$
    converges to
 
-   $$
-   \lambda\_{\max}\to\begin{cases}(1+\sqrt c)^2, & \beta\le\sqrt c,\\
-   (1+\beta)\left(1+c/\beta\right), & \beta\gt \sqrt c.\end{cases}
-   $$
+   $\displaystyle \lambda\_{\max}\to\cases{(1+\sqrt c)^2, & \beta\le\sqrt c,\\ (1+\beta)\left(1+c/\beta\right), & \beta\gt \sqrt c.}$
 
     1. For $n=2000$ and $d=500$, compute the largest eigenvalue of
        $\mathbf{C}$ for $\beta\in\\{0,0.3,0.5,0.7,1,2\\}$, averaged over five

@@ -107,7 +107,7 @@ $$
 J\_{\mathrm{ESM}}(\boldsymbol{\theta})
 = \mathbb{E}\_{\mathbf{x} \sim p}
 \left[\\, \tfrac{1}{2} \\| \mathbf{s}\_{\boldsymbol{\theta}}(\mathbf{x}) \\|^2
-+ \nabla \cdot \mathbf{s}\_{\boldsymbol{\theta}}(\mathbf{x}) \right] + C,
+{} + \nabla \cdot \mathbf{s}\_{\boldsymbol{\theta}}(\mathbf{x}) \right] + C,
 $$
 
 <p align="right">(38.6.2)</p>
@@ -233,7 +233,7 @@ $$
 J\_{\mathrm{DSM}}(\boldsymbol{\theta})
 &= \tfrac12\\,\mathbb{E}\_{\mathbf{x} \sim p,\ \tilde{\mathbf{x}} \sim p\_\sigma(\cdot \mid \mathbf{x})} \\
 &\quad \left[\\, \left\\| \mathbf{s}\_{\boldsymbol{\theta}}(\tilde{\mathbf{x}})
-- \nabla\_{\tilde{\mathbf{x}}} \log p\_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x}) \right\\|^2 \right].
+{} - \nabla\_{\tilde{\mathbf{x}}} \log p\_\sigma(\tilde{\mathbf{x}} \mid \mathbf{x}) \right\\|^2 \right].
 \end{aligned}
 $$
 
@@ -256,7 +256,7 @@ $\mathbf{v}$ with $\mathbb{E}\\|\mathbf{v}(X)\\|^2 \lt  \infty$,
 $$
 \mathbb{E} \left\\| \mathbf{v}(X) - Y \right\\|^2
 = \mathbb{E} \left\\| \mathbf{v}(X) - \mathbf{m}(X) \right\\|^2
-+ \mathbb{E} \left\\| Y - \mathbf{m}(X) \right\\|^2.
+{} + \mathbb{E} \left\\| Y - \mathbf{m}(X) \right\\|^2.
 $$
 
 <p align="right">(38.6.5)</p>
@@ -633,7 +633,7 @@ $$
 $$
 
 So $q\_t \equiv p$ solves the equation with the initial density $p$.
-Uniqueness turns "$p$ solves the equation" into "the law of $\mathbf{X}\_t$ is
+Uniqueness turns " $p$ solves the equation" into "the law of $\mathbf{X}\_t$ is
 $p$". $\blacksquare$
 
 The drift transports mass up the log-density at exactly the rate at which
@@ -795,9 +795,7 @@ noise. The two processes differ only in these two numbers.
 * The **variance-preserving (VP)** SDE is an Ornstein–Uhlenbeck process with
   a time-dependent rate,
 
-  $$
-  d\mathbf{X} = -\tfrac12 \beta(t)\\, \mathbf{X}\\, dt + \sqrt{\beta(t)}\\; d\mathbf{W},
-  $$
+  $\displaystyle d\mathbf{X} = -\tfrac12 \beta(t)\\, \mathbf{X}\\, dt + \sqrt{\beta(t)}\\; d\mathbf{W},$
 
   with $\alpha\_t = e^{-\frac12 \int\_0^t \beta(r)\\, dr}$ and
   $\sigma\_t^2 = 1 - \alpha\_t^2$, so that unit-variance data keep unit
@@ -814,7 +812,7 @@ $$
 \mathcal{L}(\boldsymbol{\theta})
 = \tfrac12\\, \mathbb{E}\_{t}\\, w(t)\\; \mathbb{E}\_{\mathbf{x}\_0,\\, \boldsymbol{\epsilon}}
 \left[\\, \left\\| \mathbf{s}\_{\boldsymbol{\theta}}(\alpha\_t \mathbf{x}\_0 + \sigma\_t \boldsymbol{\epsilon}, t)
-+ \frac{\boldsymbol{\epsilon}}{\sigma\_t} \right\\|^2 \right],
+{} + \frac{\boldsymbol{\epsilon}}{\sigma\_t} \right\\|^2 \right],
 $$
 
 <p align="right">(38.6.10)</p>
@@ -944,8 +942,8 @@ Assume [Eq. 38.6.13](#eq_mdl-ddpm-marginal) at $t - 1$ and substitute it into
 $$
 \mathbf{x}\_t
 = \sqrt{(1 - \beta\_t) \bar{\alpha}\_{t-1}}\\; \mathbf{x}\_0
-+ \sqrt{(1 - \beta\_t) (1 - \bar{\alpha}\_{t-1})}\\; \boldsymbol{\epsilon}'
-+ \sqrt{\beta\_t}\\; \boldsymbol{\epsilon}\_t,
+{} + \sqrt{(1 - \beta\_t) (1 - \bar{\alpha}\_{t-1})}\\; \boldsymbol{\epsilon}'
+{} + \sqrt{\beta\_t}\\; \boldsymbol{\epsilon}\_t,
 $$
 
 with $\boldsymbol{\epsilon}'$ and $\boldsymbol{\epsilon}\_t$ independent
@@ -1052,7 +1050,7 @@ guess and the *same* noise estimate, with the coefficients of level $t'$:
 $$
 \mathbf{x}\_{t'}
 = \sqrt{\bar{\alpha}\_{t'}}\\; \hat{\mathbf{x}}\_0
-+ \sqrt{1 - \bar{\alpha}\_{t'}}\\; \boldsymbol{\epsilon}\_{\boldsymbol{\theta}}(\mathbf{x}\_t, t).
+{} + \sqrt{1 - \bar{\alpha}\_{t'}}\\; \boldsymbol{\epsilon}\_{\boldsymbol{\theta}}(\mathbf{x}\_t, t).
 $$
 
 <p align="right">(38.6.14)</p>
@@ -1324,7 +1322,7 @@ $\mathbf{x}$:
 $$
 \nabla\_{\mathbf{x}} \log p\_t(\mathbf{x} \mid y)
 = \nabla\_{\mathbf{x}} \log p\_t(\mathbf{x})
-+ \nabla\_{\mathbf{x}} \log p\_t(y \mid \mathbf{x}).
+{} + \nabla\_{\mathbf{x}} \log p\_t(y \mid \mathbf{x}).
 $$
 
 <p align="right">(38.6.16)</p>
@@ -1360,8 +1358,8 @@ network can supply ([Classifier-Free Guidance](23_chapter_diffusion-models-02-sa
 $$
 \tilde{\mathbf{s}}(\mathbf{x}, t)
 = \mathbf{s}\_{\boldsymbol{\theta}}(\mathbf{x}, t, \varnothing)
-+ \gamma \left[ \mathbf{s}\_{\boldsymbol{\theta}}(\mathbf{x}, t, y)
-- \mathbf{s}\_{\boldsymbol{\theta}}(\mathbf{x}, t, \varnothing) \right],
+{} + \gamma \left[ \mathbf{s}\_{\boldsymbol{\theta}}(\mathbf{x}, t, y)
+{} - \mathbf{s}\_{\boldsymbol{\theta}}(\mathbf{x}, t, \varnothing) \right],
 $$
 
 <p align="right">(38.6.17)</p>

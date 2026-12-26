@@ -50,7 +50,7 @@ Symbols of the information theory chapter. The binary entropy $H\_b(p)$ is a fun
 
 | Symbol | Meaning | Unit |
 |:--|:--|:--|
-| $I(x) = -\log p(x)$ | self-information (surprisal) of the outcome $x$ (by convention the letter is shared with the mutual information $I(X;Y)$) | nats |
+| $I(x) = -\log p(x)$ | self-information (surprisal) of the outcome $x$ (by convention the letter is shared with the mutual information $I(X;Y)$​) | nats |
 | $H(X)$, $H(P)$ | entropy of a discrete random variable or distribution; a subscript $2$, as in $H\_2$ and $\textrm{CE}\_2$, marks bits | nats |
 | $H\_b(p)$ | binary entropy of a coin with heads probability $p$ | nats |
 | $h(X)$ | differential entropy of a continuous random variable | nats, depends on the units of $X$ |
@@ -324,7 +324,7 @@ $$
 The quantity inside the expectation is
 $\log p(x) - \log q(x) = (-\log q(x)) - (-\log p(x))$, which is the surprisal of
 the believer in $Q$ minus the surprisal of the believer in $P$. It is positive
-where $Q$ underestimates an outcome ($q(x) \lt  p(x)$) and negative where $Q$
+where $Q$ underestimates an outcome ($q(x) \lt  p(x)$​) and negative where $Q$
 overestimates it. The KL divergence averages this difference under the true
 distribution $P$.
 
@@ -618,7 +618,7 @@ $$
 \begin{aligned}
 \mathbb{E}\_{(\mathbf{x}, y)}\big[-\log q(y \mid \mathbf{x})\big]
 &= \mathbb{E}\_{\mathbf{x}}\big[H(p(\cdot \mid \mathbf{x}))\big]
-+ \mathbb{E}\_{\mathbf{x}}\big[D\_{\textrm{KL}}\big(p(\cdot \mid \mathbf{x}) \\,\\|\\, q(\cdot \mid \mathbf{x})\big)\big] \\
+{} + \mathbb{E}\_{\mathbf{x}}\big[D\_{\textrm{KL}}\big(p(\cdot \mid \mathbf{x}) \\,\\|\\, q(\cdot \mid \mathbf{x})\big)\big] \\
 &\ge \mathbb{E}\_{\mathbf{x}}\big[H(p(\cdot \mid \mathbf{x}))\big],
 \end{aligned}
 $$
@@ -890,7 +890,7 @@ unscaled gradient shrinks like $1/\tau^2$:
 $$
 \frac{1}{\tau}\big(q\_j^{(\tau)} - p\_j^{(\tau)}\big)
 \\;\approx\\; \frac{1}{k\\,\tau^2}\Big(\big(z^{\textrm{stu}}\_j - \bar z^{\textrm{stu}}\big)
-- \big(z^{\textrm{tea}}\_j - \bar z^{\textrm{tea}}\big)\Big).
+{} - \big(z^{\textrm{tea}}\_j - \bar z^{\textrm{tea}}\big)\Big).
 $$
 
 Multiplying the loss by $\tau^2$ cancels this decay and keeps the gradient
@@ -1324,22 +1324,13 @@ cross-entropy remain invariant.
        $D\_{\textrm{KL}}(\mathbf{p} \\| \mathbf{q}) = -\sum\_j p\_j \log(1 + u\_j)$
        to second order to obtain
 
-       $$
-       D\_{\textrm{KL}}(\mathbf{p} \\| \mathbf{q}) =
-       \frac{1}{2}\sum\_j \frac{(q\_j - p\_j)^2}{p\_j}
-       + O\big(\\|\mathbf{q} - \mathbf{p}\\|^3\big).
-       $$
+       $\displaystyle D\_{\textrm{KL}}(\mathbf{p} \\| \mathbf{q}) = \frac{1}{2}\sum\_j \frac{(q\_j - p\_j)^2}{p\_j} + O\big(\\|\mathbf{q} - \mathbf{p}\\|^3\big).$
 
-       Combine this expansion with the large-$\tau$ approximation of
+       Combine this expansion with the large- $\tau$ approximation of
        $\mathrm{softmax}(\mathbf{z}/\tau)$ in
        [Knowledge Distillation](#subsec_mdl-distillation) to show that, as $\tau \to \infty$,
 
-       $$
-       \tau^2 D\_{\textrm{KL}}\big(\mathbf{p}^{(\tau)} \\,\\|\\, \mathbf{q}^{(\tau)}\big)
-       \to \frac{1}{2k} \sum\_{j=1}^k
-       \Big(\big(z^{\textrm{stu}}\_j - \bar z^{\textrm{stu}}\big)
-       - \big(z^{\textrm{tea}}\_j - \bar z^{\textrm{tea}}\big)\Big)^2.
-       $$
+       $\displaystyle \tau^2 D\_{\textrm{KL}}\big(\mathbf{p}^{(\tau)} \\,\\|\\, \mathbf{q}^{(\tau)}\big) \to \frac{1}{2k} \sum\_{j=1}^k \Big(\big(z^{\textrm{stu}}\_j - \bar z^{\textrm{stu}}\big) - \big(z^{\textrm{tea}}\_j - \bar z^{\textrm{tea}}\big)\Big)^2.$
 
     1. Evaluate $\tau^2 D\_{\textrm{KL}}(\mathbf{p}^{(\tau)} \\| \mathbf{q}^{(\tau)})$
        for $\tau = 1, 2, 5, 10, 100$ with the logits `z_tea` $= (5, 2, -1)$

@@ -1020,7 +1020,7 @@ Exercise [The optimum for other numbers of noise words](#ex_lm_we-toy-k).
 
 The best factorization of a given rank is known in closed form. By the
 Eckart--Young theorem ([Best Low-Rank Approximation](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-eckart-young)), the truncated
-SVD that keeps the $k$ largest singular values is the best rank-$k$
+SVD that keeps the $k$ largest singular values is the best rank- $k$
 approximation in the Frobenius norm. Its error is the square root of the
 sum of the squared singular values left out. As word vectors we take
 the left singular vectors scaled by the square roots of their singular
@@ -6544,11 +6544,11 @@ Measures of a ranked list for one question; the reported value is the mean over 
 
 | measure | value for one question | rewards |
 |:--|:--|:--|
-| Recall@$k$ | 1 if $r \le k$, else 0 | an answer among the first $k$ chunks |
+| Recall@ $k$ | 1 if $r \le k$, else 0 | an answer among the first $k$ chunks |
 | MRR@10 | $1/r$ if $r \le 10$, else 0 | the first relevant chunk near the top |
 | nDCG@10 | $\sum\_{i \le 10} \mathrm{rel}\_i / \log\_2(i + 1)$, divided by its value for the best order | every relevant chunk near the top |
 
-Recall@$k$, which the `trec_eval` tool calls success@$k$, matters most to a
+Recall@ $k$, which the `trec_eval` tool calls success@ $k$, matters most to a
 system that hands the first $k$ chunks to a language model; nDCG@10 matters
 to a reader who stops early. Recall@10 also grows with the size of a chunk,
 so it cannot compare chunkings.
@@ -7546,7 +7546,7 @@ together: two neighbors closer together than their quantization errors can
 swap places.
 
 A product quantizer compresses each vector as a low-rank approximation does
-([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)), but where a rank-$r$ approximation projects
+([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)), but where a rank- $r$ approximation projects
 every vector onto one shared subspace, the quantizer picks for each block one
 of finitely many points: its reconstructions form a grid, not a subspace.
 `ProductQuantizer` fits one codebook per block and stores each index in a
@@ -8983,7 +8983,7 @@ does with it. That property is what will let us locate a failure.
 
 #### Context Assembly and the Prompt <a id="context-assembly-and-the-prompt" name="context-assembly-and-the-prompt"></a>
 
-Recall@$k$, the share of questions with a relevant chunk among the first
+Recall@ $k$, the share of questions with a relevant chunk among the first
 $k$, cannot compare chunkings, since five section chunks hold more text than
 five windows. *Coverage at a budget* of $T$ tokens, `cov@T`, fixes the
 amount of text instead: take chunks in rank order until the next would pass
@@ -10420,7 +10420,7 @@ not bound them.
 Chunking comes first, because it can be measured before any answer is
 generated. Section chunks follow the book's headings and paragraphs. Fixed
 windows of 256 tokens, overlapping by 64, are cut without regard to the
-text. Which of the two covers more? Recall@$k$ cannot compare them fairly,
+text. Which of the two covers more? Recall@ $k$ cannot compare them fairly,
 since five section chunks hold more text than five windows. Coverage at a budget of $T$
 tokens, the `cov@T` of [The Pipeline and Its Measurements](#subsec_lm_rag_pipeline), fixes the amount of
 text instead: it is the share of answerable questions whose first chunks,
@@ -11381,7 +11381,7 @@ retrieval remains open.
        retriever is calibrated: $p(z \mid x)$ is the probability that $z$ is
        $z^\ast$. Show that the expectation of $1 - m\_k$ over questions equals
        the probability that $z^\ast$ is not in the top $k$, one minus
-       Recall@$k$.
+       Recall@ $k$.
     1. The baseline's five chunks hold a relevant one for 213 of the 220
        answerable questions, so Recall@5 $\approx 0.97$. What would the
        bound promise for RAG-Sequence over five documents if the retriever
@@ -11640,16 +11640,16 @@ How many different answers can one vector per document give? The smallest
 case shows the problem. Embed every document as a single number $x\_i$ and
 the question as a number $q$. The score $q x\_i$ ranks the documents by $x\_i$
 when $q \gt  0$ and by $-x\_i$ when $q \lt  0$, so however many documents there
-are, only two top-$k$ sets can ever be returned: the $k$ largest and the $k$
+are, only two top- $k$ sets can ever be returned: the $k$ largest and the $k$
 smallest. In two dimensions the ranking of $n$ documents changes only where
 the direction of $\mathbf{q}$ crosses a line perpendicular to some difference
 $\mathbf{x}\_i - \mathbf{x}\_j$, at most $n(n-1)$ times around the circle. That
-allows at most $n(n-1)$ rankings, while the number of possible top-$k$ sets,
+allows at most $n(n-1)$ rankings, while the number of possible top- $k$ sets,
 $\binom{n}{k}$, grows like $n^k$.
 
 Weller et al. (2026) prove a bound of this kind for any
 dimension, with results from learning theory. For embeddings of dimension
-$d$, the number of distinct top-$k$ sets of documents that some query can
+$d$, the number of distinct top- $k$ sets of documents that some query can
 return is limited by $d$. The limit shows already for top-two results, and
 even when free vectors are optimized directly on the test queries. On their
 LIMIT dataset, built from very simple queries, state-of-the-art embedders
