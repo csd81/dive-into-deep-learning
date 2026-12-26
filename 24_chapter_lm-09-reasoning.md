@@ -3619,6 +3619,12 @@ reported table for consistency and place a new reasoning result within the
 chapter's family of methods without re-deriving the stage's design from
 scratch.
 
+The section's numbers, its pipelines and its diagnostics form the
+training-time recipe for reasoning that the rest of the chapter builds on: the
+process supervision's step rewards refine the sparse verifier, and the
+parallel and sequential test-time methods spend inference tokens where this
+section spends training tokens.
+
 ### What the Notebook Measures <a id="reason-notebook" name="reason-notebook"></a>
 
 The notebook asks whether, at matched compute, SFT on teacher traces or RL
