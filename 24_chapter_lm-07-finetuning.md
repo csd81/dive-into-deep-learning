@@ -340,43 +340,247 @@ chosen on the test split.
 
 ## Supervised Instruction Tuning <a id="sec_lm_sft" name="sec_lm_sft"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "7.2 Supervised Instruction Tuning · T1").
-Blueprint: docs/llm/blueprints/ch07_finetuning.md section 7.2.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+Base Qwen3-0.6B continues a question with more questions: asked to classify a
+message or answer a question, it writes the next thing that looks like text in
+the corpus. Instruction tuning changes that by training the model on
+conversations where the assistant's part is written for it. A conversation is
+one string with role markers, and the opening cell renders a two-turn exchange,
+prints every token with its label and its loss mask, and shows that the
+training prefix of turn two is exactly the inference prompt of turn two. The
+question this section answers is how a conversation becomes a training example
+whose training prefix equals its inference prompt token for token; the question
+of where good conversations come from is left to
+[Instruction Data](#sec_lm_instruction_data).
 
-**Idea:** Instruction tuning is behaviour cloning on serialized conversations with the loss on the assistant's tokens only, and the serialization is part of the model.
-**Opening:** Base Qwen3-0.6B continues a question with more questions. A conversation is one string with role markers, and a cell renders a two-turn exchange, prints every token with its label and mask, and shows that the training prefix of turn two is exactly the inference prompt of turn two. The open question is where good conversations come from, which 7.3 answers.
-**Teaches:**
-- The part's template `d2l_chatml_v1` and `d2l.render_chat` as the only serializer (never `apply_chat_template` internally): roles, the generation prompt, end-of-turn against end-of-sequence, the three special tokens that already exist in the vocabulary.
-- Completion-only masks: supervise assistant content plus `<|im_end|>`; what goes wrong at inference if the newline after it is supervised (the model emits it and continues) or if neither is (the model cannot stop); full-sequence loss as a different objective, not a worse one.
-- Loss normalization over the effective batch (`num_items` is the supervised-token count of all micro-batches, computed before the first backward), the mean-of-means bias, and the per-sequence alternative.
-- Packing with best-fit-decreasing and a block-diagonal causal mask through 4.1's conventions: exactness with RoPE (position reset is needed by varlen kernels and padding-free paths, not for exactness), the fill ratio by strategy, and what an explicit-mask SDPA path does and does not save.
-- The prefix invariant as a test: for every assistant turn, the render with `add_generation_prompt=True` is an exact prefix of the render of the next turn.
-**Derivation:** The normalization identity. With $K$ micro-batches of $n_k$ supervised tokens and $N = \sum_k n_k$, the intended loss is $L = \tfrac1N \sum_k \sum_i \ell_{ki}$ while the mean of micro-batch means is $L' = \tfrac1K \sum_k \tfrac{1}{n_k} \sum_i \ell_{ki}$; they agree only when all $n_k$ are equal, and the gradient of $L'$ over-weights tokens of short micro-batches by $N / (K n_k)$. Smallest case: two micro-batches of 10 and 90 tokens, where $L'$ weights the short one's tokens 5 times and the long one's 0.56 times. The notebook checks `sft_loss(num_items=N)` against $\nabla L$ to `1e-6` in fp32 and prints the naive version's ratio.
-**Notebook:**
-1. Question: does the inference prompt equal the training prefix token by token, and what does the loss mask change in behaviour?
-2. Model and data: Qwen3-0.6B-Base on `lm-sft-mix-v0` (40,000 conversations sampled from `HuggingFaceTB/smol-smoltalk`, Apache-2.0, seed recorded), full fine-tuning, learning rate 1e-5, micro-batch of 8,000 packed tokens, about 2M supervised tokens per variant (sized to three minutes each). Variants: A the part's template with completion-only loss; B the same with full-sequence loss; C Qwen's shipped template for training with Qwen's default generation prompt at inference; D variant A without `<|im_end|>` supervision.
-3. Check: 14 fixtures against `fixtures.json` (single turn, multi-turn, system prompt, empty assistant answer, `<|im_end|>` as text, truncation, two consecutive user turns, unicode, content starting and ending with a newline, a BOS-like string, the generation-prompt case, three from the notebook); the prefix property on 200 validation conversations; supervised-token counts by role; packed against unpacked logits within `1e-4` with the leak above `1e-2`; `render_chat` equals `tokenizer.apply_chat_template(..., chat_template=CHATML_V1, tokenize=True)` on every fixture; TRL's `SFTTrainer` with shuffling off reproduces the step-0 loss within `1e-3` relative.
-4. Claim that survives noise: variant C's first-token loss and format-following are worse than A's (its template expects a think block the render never showed); variant D's end-of-turn rate within 512 new tokens is low; B against A is reported with its paired interval over 2,000 validation conversations and 300 completions and no direction is asserted.
-5. Reused: `d2l.PackedStream`'s conventions (4.1), `d2l.chunked_lm_loss`, `d2l.EvalSuite` on 200 GSM8K items for retention. Hosts A7 part 1 at the end of the section.
-**Figures:** `fig_lm_sft_mask` (a two-turn conversation as tokens, labels and mask); `fig_lm_sft_arms` (plot: validation loss on assistant tokens, end-of-turn rate and mean length for the four variants); `fig_lm_sft_fill` (plot: fill ratio for no packing, bucketing and best-fit at three row lengths).
-**Restate / forward:** `subsec_il_sft` (the context is the state, the next token the action, the curated responses the expert's demonstrations; the cross-entropy is behaviour cloning); 4.1's document masks and token-weighted loss; 3.6's reserved special ids (the reference model's template uses ids 2 and 3). Forward: 10.1 (tool calls as a fourth role in the same template).
-**Exercises:** 6 to 8. Derive: the loss-bearing fraction from the prompt and completion length distributions; the gradient weight of a token under per-sequence normalization. Measure: a missing end-of-turn token's effect on the stop rate; the cross-tokenizer edge case with the reference model's tokenizer. Open: weighting later turns of a long conversation.
-**Writer notes:**
-- The template is decided (ch07 §7.2, 2026-10-29) for four reasons the prose gives in one paragraph: Qwen's template renders think blocks only after the last user turn, so its training render is not an extension of its inference prefix; the three special tokens exist in the 151,936-row vocabulary, so no resize; the Jinja compares strings, so it works for the reference model; stop ids belong to `generation_config.json`. Pin the revision and print the template hash; TRL patches templates for known families (`assistant_only_loss=True` needs `{% generation %}` markers), so the training template may differ from the checkpoint's and the notebook diffs token ids on the fixtures.
-- Silent breakages: tokenizing prompt and completion separately (BPE merges `\n` across the boundary); supervising the post-`<|im_end|>` newline or the header; padding with `<|endoftext|>` while treating it as EOS; packing without the mask, or with the first label of each segment left unmasked (it must be `-100`); per-micro-batch means.
-- Under-trained `<|im_start|>` and `<|im_end|>` embeddings in the base model are a measured risk; the fallback (mean embedding plus noise) is reported as part of the recipe.
-- Reference implementations: TRL `SFTTrainer` (`completion_only_loss` or `assistant_only_loss`, `packing=True` with `packing_strategy` in {bfd, bfd_split, wrapped}, `padding_free` with flash-attn only), 20 steps with `shuffle_dataset=False`, batch 1, accumulation 4; then `packing=True`, reporting whether TRL's per-row normalization matches `sft_loss(num_items)` (to be measured).
-- The checkpoint `lm-sft-qwen3-0p6b` is trained on `lm-sft-mix-v0`; `lm-sft-qwen3-0p6b-v1` on 7.3's curated mixture has an identical contract. Chapter 8 may use either.
-- Do not re-teach: behaviour cloning and compounding error (`sec_imitation`), document masks (4.1), the BPE tokenizer and special tokens (`sec_text-sequence`). New here: the template as interface, the mask, normalization, the prefix test.
-- Blueprint: ch07 §7.2 (exports with signatures, D1 to D3, the four variants, the kernel table `tab_lm_sft_kernels`, the fixtures) and the chapter's A7 part 1 and Contract blocks.
-**Sources:**
-- Papers: [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) (supervised fine-tuning as the first stage); [Tulu 3](https://arxiv.org/abs/2411.15124) (a complete open SFT recipe with its serialization); [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388) (the chat template, thinking modes and the base and post-trained pairing).
-- Code and documentation: [Hugging Face chat templates](https://huggingface.co/docs/transformers/chat_templating) (the serialization contract); [TRL SFT trainer](https://huggingface.co/docs/trl/sft_trainer) (the oracle's masking and packing options); [smol-smoltalk](https://huggingface.co/datasets/HuggingFaceTB/smol-smoltalk) (the conversation set).
-- Courses, tutorials and blogs: [Hugging Face smol course](https://huggingface.co/learn/smol-course/en/unit0/1) (the library-first SFT path); [CS336 assignment 5](https://github.com/stanford-cs336/assignment5-alignment) (token-level masks as a graded check); [FlexAttention blog](https://pytorch.org/blog/flexattention/) (the packed-mask kernel path).
--->
+### The Template as Part of the Model <a id="sft-template" name="sft-template"></a>
+
+The part's serializer is `d2l_chatml_v1` and the function `d2l.render_chat`,
+which is the only place a conversation becomes token ids; the library's
+`apply_chat_template` is used only as a cross-check and never inside the
+training path. Each message is rendered as
+`<|im_start|>{role}\n{content}<|im_end|>\n`, the generation prompt is exactly
+`<|im_start|>assistant\n`, there is no `<think>` block and no default system
+prompt. The three special tokens already exist in the 151,936-row vocabulary,
+so no embedding resize is needed: `<|im_end|>` (id 151645) is end-of-turn and
+the stop token, `<|endoftext|>` (id 151643) is padding and the packing
+separator, and `<|im_start|>` is id 151644. `generation_config.json` carries
+`eos_token_id=[151645, 151643]` and `pad_token_id=151643`, so the stop ids
+belong to the checkpoint and not to a constant in the training script.
+
+The template was chosen for four reasons. Qwen's own template renders think
+blocks only after the last user turn, so its training render is not an
+extension of its inference prefix; the three special tokens exist in the
+vocabulary; the Jinja compares strings, so the same template works for the
+reference model, whose role tokens are ids 2 and 3; and the stop ids live in
+`generation_config.json`. A run pins the revision and prints the template hash.
+TRL patches templates for known families and needs `{% generation %}` markers
+for `assistant_only_loss=True`, so the training template can differ from the
+checkpoint's: the notebook diffs token ids on the fixtures rather than trusting
+the library.
+
+Instruction tuning is behaviour cloning on these strings, restated in one
+sentence from
+[Supervised Fine-Tuning as Behavior Cloning](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_sft):
+the context is the state, the next token is the action, the curated responses
+are the expert's demonstrations, and the cross-entropy is the behaviour-cloning
+loss. Compounding error over turns means a mistake early in a response is
+followed by tokens the expert would not have written; the loss on the
+assistant's own tokens is the objective this section makes exact.
+
+### Completion-Only Masks <a id="sft-mask" name="sft-mask"></a>
+
+The loss supervises the assistant's content and the closing `<|im_end|>` and
+nothing else: not the role header, not the newline after `<|im_end|>`, and no
+user or system token. The mask is built from the template offsets, not from a
+string search:
+
+```python
+mask = torch.zeros_like(ids, dtype=torch.bool)
+for start, end in assistant_spans:        # assistant content plus <|im_end|>
+    mask[start:end] = True
+labels = torch.where(mask, ids, -100)
+```
+
+What goes wrong when the mask is wrong is visible at inference. If the newline
+after `<|im_end|>` is supervised, the model learns to emit it and continue
+rather than stop; if neither the newline nor `<|im_end|>` is supervised, the
+model never learns to end a turn and does not stop. Supervising the role header
+teaches the model to write `<|im_start|>user`, which is not its turn. A
+full-sequence loss that includes the user's tokens is a different objective,
+not a worse one: it trains the model to predict questions and system prompts
+too, and variant B of the notebook measures what that costs on assistant
+tokens.
+
+Two silent breakages complete the list. Tokenizing the prompt and the
+completion separately lets the byte-pair tokenizer merge across their
+boundary — a newline at the end of the prompt and the first word of the answer
+become one token — so the prefix is no longer the prompt's ids. Padding with
+`<|endoftext|>` while treating every `<|endoftext|>` as end-of-sequence makes
+the model learn to stop at padding, or the loss average include pad positions.
+And packing without a mask, or leaving the first label of each segment
+unmasked, lets one conversation's tokens become the next one's target; the
+first label of each packed segment must be `-100`.
+
+The **prefix invariant** is the test that ties all of this together: for every
+assistant turn, the rendering of the conversation with
+`add_generation_prompt=True` is an exact prefix of the rendering that includes
+the next turn. If it is not, training and inference disagree about the tokens
+the model sees. The notebook checks it on 200 validation conversations, and
+the fixture tests pin it for edge cases.
+
+### Loss Normalization over the Effective Batch <a id="sft-loss" name="sft-loss"></a>
+
+With $K$ micro-batches carrying $n\_k$ supervised tokens each and
+$N = \sum\_k n\_k$, the intended loss is the sum of all token losses divided by
+the total supervised-token count,
+
+$$L = \frac{1}{N} \sum\_{k=1}^{K} \sum\_{i=1}^{n\_k} \ell\_{ki},$$
+
+whereas the usual mean of per-micro-batch means is
+
+$$L' = \frac{1}{K} \sum\_{k=1}^{K} \frac{1}{n\_k} \sum\_{i=1}^{n\_k} \ell\_{ki}.$$
+
+The two agree only when all $n\_k$ are equal, and the gradient of $L'$
+over-weights tokens of short micro-batches by $N / (K n\_k)$. With two
+micro-batches of 10 and 90 tokens, $L'$ weights the short one's tokens 5 times
+and the long one's 0.56 times. `d2l.sft_loss(model, batch, num_items)` takes
+`num_items` equal to the supervised-token count of the whole effective batch,
+computed before the first backward pass and all-reduced under DDP, and divides
+the summed token losses by it. The per-sequence alternative — averaging each
+sequence's mean loss — is a different objective with its own weighting of long
+and short answers; the notebook checks `sft_loss(num_items=N)` against the
+gradient of $L$ to $10^{-6}$ in fp32 and prints the naive version's ratio.
+
+### Packing and the Block-Diagonal Mask <a id="sft-packing" name="sft-packing"></a>
+
+Conversations are short and a training row is long, so several conversations
+are packed into one row. `d2l.pack_examples` places conversations, longest
+first when using best-fit-decreasing, into a row of fixed length;
+`d2l.block_causal_mask` builds the attention mask that allows attention within
+a conversation only and blocks it across conversation boundaries. The
+conventions are those of 4.1: document ids and position ids, with the mask
+computed from the document id rather than by resetting the cache by hand. With
+rotary positions, resetting positions per document is not needed for exactness:
+the attention scores depend on position differences within a document, so a
+continuous position sequence gives the same logits under a block-diagonal mask.
+Varlen kernels and padding-free paths require the position reset because their
+batching semantics use it, not because exactness needs it.
+
+Packing buys tokens per second. Without packing a row holds one conversation
+and the rest is padding; bucketing by length reduces the padding; best-fit
+decreasing reduces it further, and the notebook plots the fill ratio for the
+three strategies at three row lengths. An explicit-mask SDPA path still
+computes attention over the full row width, so masking prevents cross-document
+attention but does not skip the work over other documents; a block-sparse or
+FlexAttention kernel that skips masked blocks saves that work, and only that
+kernel does. The notebook checks packed against unpacked logits within
+$10^{-4}$; without the mask the leak shows above $10^{-2}$.
+
+### What the Notebook Measures <a id="sft-notebook" name="sft-notebook"></a>
+
+The notebook asks whether the inference prompt equals the training prefix
+token by token, and what the loss mask changes in behaviour. It fine-tunes
+Qwen3-0.6B-Base on `lm-sft-mix-v0`, 40,000 conversations sampled from
+`HuggingFaceTB/smol-smoltalk` (Apache-2.0, seed recorded), with full
+fine-tuning at learning rate $10^{-5}$ and a micro-batch of 8,000 packed
+tokens, about two million supervised tokens per variant (sized to three minutes
+each). The four variants are A, the part's template with completion-only loss;
+B, the same with full-sequence loss; C, Qwen's shipped template for training
+with Qwen's default generation prompt at inference; and D, variant A without
+`<|im_end|>` supervision.
+
+The checks come first. `render_chat` must match `fixtures.json` on 14
+fixtures — single turn, multi-turn, system prompt, empty assistant answer,
+`<|im_end|>` as text, truncation, two consecutive user turns, unicode, content
+starting and ending with a newline, a BOS-like string, the generation-prompt
+case and three from the notebook — and must equal
+`tokenizer.apply_chat_template(..., chat_template=CHATML_V1, tokenize=True)`
+on every one. The prefix property is checked on 200 validation conversations,
+the supervised-token counts by role are asserted, and the packed and unpacked
+logits must agree within $10^{-4}$ with the unmasked leak above $10^{-2}$.
+TRL's `SFTTrainer` with shuffling off reproduces the step-0 loss within
+$10^{-3}$ relative at 20 steps, batch 1, accumulation 4; with `packing=True`
+the notebook reports whether TRL's per-row normalization matches
+`sft_loss(num_items)`.
+
+The claims that survive the noise are three: variant C's first-token loss and
+format-following are worse than A's, because its template expects a think
+block that the render never showed; variant D's end-of-turn rate within 512
+new tokens is low; and B against A is reported with its paired interval over
+2,000 validation conversations and 300 completions with no direction asserted.
+The reused pieces are `d2l.PackedStream`'s conventions, `d2l.chunked_lm_loss`
+and `d2l.EvalSuite` on 200 GSM8K items for retention. Under-trained
+`<|im_start|>` and `<|im_end|>` embeddings in the base model are a measured
+risk, and the fallback — initializing them from the mean embedding plus noise
+— is reported as part of the recipe.
+
+The section hosts assignment A7 part 1 at its end: `render_chat` against the
+14 golden fixtures, the prefix invariant on 200 validation conversations, mask
+coverage by count, loss normalization under accumulation within $10^{-6}$,
+packing equivalence within $10^{-4}$ with the unmasked leak detected above
+$10^{-2}$, a validation-loss band around the median of three staff runs (never
+narrower than 0.05 nats), an end-of-turn rate of at least 98% on 500 greedy
+completions, retention within the paired-bootstrap half-width, and a checkpoint
+that loads with `d2l.load_hf`. The token budget, 8M supervised tokens by
+default and calibrated to 15 minutes, is the lever; a 2M-token fast path is
+allowed with a wider band.
+
+<!-- Figure slot: fig_lm_sft_mask: a two-turn conversation as tokens, labels and mask. -->
+<!-- Figure slot: fig_lm_sft_arms: validation loss on assistant tokens, end-of-turn rate and mean length for the four variants. -->
+<!-- Figure slot: fig_lm_sft_fill: fill ratio for no packing, bucketing and best-fit at three row lengths. -->
+
+### Summary <a id="summary-2" name="summary-2"></a>
+
+- `d2l_chatml_v1` and `d2l.render_chat` are the only serializer: roles as
+  `<|im_start|>{role}\n{content}<|im_end|>\n`, generation prompt
+  `<|im_start|>assistant\n`, no think block; `<|im_end|>` (151645) is
+  end-of-turn, `<|endoftext|>` (151643) padding and packing, and the stop ids
+  live in `generation_config.json`.
+- Completion-only masks supervise the assistant's content and the closing
+  `<|im_end|>` and nothing else; supervising the trailing newline breaks
+  stopping, omitting the end token prevents stopping, and a full-sequence loss
+  is a different objective.
+- The prefix invariant — the generation-prompt render is an exact prefix of
+  the full render — is checked on 200 validation conversations and pinned by
+  the 14 fixtures.
+- With $K$ micro-batches of $n\_k$ supervised tokens, the intended loss divides
+  all token losses by $N = \sum n\_k$, while the mean of means over-weights
+  short micro-batches by $N/(K n\_k)$: 5 times and 0.56 times for 10 and 90
+  tokens. `d2l.sft_loss` takes `num_items` before the first backward.
+- Packing with best-fit-decreasing and a block-diagonal causal mask is exact
+  with rotary positions without a position reset; the reset belongs to varlen
+  kernels and padding-free paths. An explicit mask blocks cross-document
+  attention but does not skip its arithmetic.
+- The notebook runs four variants on Qwen3-0.6B-Base and `lm-sft-mix-v0`:
+  template C is worse than A, missing end-of-turn supervision D lowers the stop
+  rate, and full-sequence loss B against A is reported with an interval and no
+  direction.
+- Assignment A7 part 1 lives at the end of the section, and the under-trained
+  special-token embeddings are a measured risk with a stated fallback.
+
+### Exercises <a id="exercises-2" name="exercises-2"></a>
+
+1. **(derive) The loss-bearing fraction.** From prompt and completion length
+   distributions, derive the fraction of tokens that carry loss under
+   completion-only masking, and evaluate it for a sample of the mixture.
+1. **(derive) Per-sequence normalization.** Derive the gradient weight of a
+   token under per-sequence normalization and compare it with `sft_loss` at
+   the same effective batch.
+1. **(measure) A missing end-of-turn token.** Train variant D and measure its
+   end-of-turn rate within 512 new tokens against variant A, separating the
+   rate of stopping from the rate of a well-formed turn.
+1. **(measure) The cross-tokenizer edge case.** Run the rendering checks with
+   the reference model's tokenizer (role ids 2 and 3) and report any fixture
+   where the byte-pair boundaries differ from Qwen3's.
+1. **(check) Packed against unpacked and the leak.** Check packed against
+   unpacked logits within $10^{-4}$, then remove the block-diagonal mask and
+   show the leak rises above $10^{-2}$.
+1. **(measure) Fill ratios.** Measure the fill ratio of no packing, length
+   bucketing and best-fit-decreasing at three row lengths, and say when the
+   best-fit bookkeeping pays for itself.
+1. **(open) Weighting later turns.** Design and test a weighting of later
+   turns in a long conversation against uniform assistant-token weighting,
+   reporting where the two disagree most.
 
 ## Instruction Data <a id="sec_lm_instruction_data" name="sec_lm_instruction_data"></a>
 
