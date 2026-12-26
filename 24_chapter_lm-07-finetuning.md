@@ -216,6 +216,885 @@ experiment measures where the two curves cross. Replaying the base model's own
 text beside the task data is the standard remedy, and [Section 24.7](#sec_lm_merging) measures how much
 replay restores the suite at what cost in task accuracy.
 
+### What Fine-Tuning Changes <a id="ft-why-finetune" name="ft-why-finetune"></a>
+
+Fine-tuning continues the pretrained model's training on task data with a
+supervised loss. Three things can change, and the recipes of this chapter
+differ in which of them they target. The **format** changes: the model learns
+to follow an instruction, to emit a template, to stop at an end-of-turn
+marker, or to answer in one word instead of continuing the text. The **task
+mapping** changes: the representation the model already has is mapped to the
+labels, either by a new head on the frozen features or by moving the features
+themselves toward the labels. The **knowledge** may change: training on
+in-domain text can add facts or vocabulary the base model lacks, though with a
+few thousand labelled examples the change is usually smaller than the
+practitioner hopes. The chapter's sections take the three in turn: the
+supervised instruction tuning of [Section 24.2](#sec_lm_sft) targets format and mapping, the
+instruction data of [Section 24.3](#sec_lm_instruction_data) asks which examples teach which, and the
+parameter-efficient methods of [Section 24.4](#sec_lm_lora) and [Section 24.5](#sec_lm_qlora) restrict where the mapping can
+move.
+
+The **frozen-feature baseline** is the reference point. A linear probe —
+features from the frozen backbone, a linear head trained on them — measures
+how much of the task is already linearly readable from the pretrained
+representation; the gap between the linear probe and the fully fine-tuned
+model is the part of the task that needs the features to move. The gap is
+small when the task is close to the pretraining distribution (topic,
+sentiment, well-formed intent classification) and large when the task needs a
+computation the pretrained features do not represent (a new output format, a
+domain with unfamiliar terms, a structured prediction the model never saw).
+The notebook's arms — {all, top 14, top 4, head only} blocks — trace the gap
+in between: the head-only arm is the linear probe's cousin and the fully
+unfrozen arm is the lower bound on the gap.
+
+The **objective** is empirical risk on labelled pairs: the model is given the
+input (the message, the prompt) and a loss is computed on the target (the
+label, the response). The section's classification setting uses cross entropy
+on the C class logits; the instruction-tuning setting of [Section 24.2](#sec_lm_sft) uses the
+token-level cross entropy on the completion tokens with a mask over the
+prompt. Both are the same object: a per-example loss that the optimizer
+descends on the training set, with the generalization error estimated on a
+held-out split. The difference between them is what the target is: a class
+index for the classifier, a token sequence for the generative model. The
+**data size** matters differently in the two: a classifier maps every example
+to one of C classes and needs enough examples per class; a generative model
+spreads the supervision over every completion token and needs fewer examples
+to learn the format but more to learn specific content.
+
+**When fine-tuning is the right tool** is a design question with three
+answers. Fine-tune when prompting, few-shot examples and retrieval already
+recover the answer and the remaining error is a task-mapping error the
+features can fix; fine-tune when the output format must be exact because a
+downstream parser consumes it; and fine-tune when the latency budget cannot
+afford a long prompt (a smaller fine-tuned model can replace a larger prompted
+one). The opposite cases are equally worth naming: a one-off classification
+with ten labelled examples is better served by a prompt with examples and a
+linear probe than by a full fine-tuning run; a task whose knowledge changes
+every week is better served by retrieval than by fine-tuning, because the
+weights are stale as soon as the next document arrives; and a task whose
+labels are noisy is a task where fine-tuning will fit the noise — the
+train-time gain can be real and the test-time gain zero.
+
+Fine-tuning has two costs the chapter measures on the same axes. The
+**memory** cost is the static training state of Section 24.1's ledger: the
+weights, gradients, master copies and optimizer moments of every parameter
+that moves. The **forgetting** cost is the loss of the base model's abilities
+on the evaluation suite: a model that moves all its weights toward the task
+also moves away from what it knew. The two costs point in opposite directions
+from the unfreezing depth: deeper (more blocks moving) raises the task
+accuracy and the forgetting, and lowers the memory saved by freezing. The
+section's claim is that the trade-off is monotone on both sides over the arms
+the notebook runs; [Section 24.7](#sec_lm_merging) measures how much replay or merging restores.
+
+The **data distribution** is the remaining lever. Fine-tuning on the same
+distribution as the test set is an i.i.d. supervised problem; fine-tuning on a
+narrow distribution (one intent's phrasings, one template) and testing on a
+broad one is a covariate shift the model may not bridge. The notebook splits
+by message, not by class; a class that appears only in training is counted in
+the training loss and not in the test accuracy; and the per-class accuracy
+table is reported for the arms so that a pooled accuracy cannot hide a class
+the model lost.
+
+### Unfreezing Depth in Detail <a id="ft-depth-detail" name="ft-depth-detail"></a>
+
+Qwen3-1.7B has 28 blocks, a hidden size of 2,048, 16 attention heads with 8
+key-value heads, an intermediate size of 6,144 and a vocabulary of 151,936. A
+block has about 50 million parameters — the attention projections about 12.6
+million and the gated MLP about 37.7 million — so the 28 blocks carry about
+1.4 billion of the 1.72 billion; the embedding and the tied output head carry
+the rest. The arms the notebook runs are therefore not arbitrary fractions:
+the top four blocks are about 201 million parameters, 11.7 percent of the
+model; the top 14 are about 705 million, 41 percent; the head-only arm moves
+the task head's 157,773 parameters and the frozen backbone's weights do not
+move at all.
+
+The **static memory** of each arm follows the ledger. The fully unfrozen arm
+is 1.7206 billion parameters at 16 bytes = 27.5 GB. The top-4 arm keeps the
+frozen 1.519 billion parameters in bf16 (3.04 GB) and carries the trainable
+201 million at 16 bytes (3.22 GB), about 6.3 GB in all. The top-14 arm keeps
+1.015 billion frozen (2.03 GB) and carries 705 million trainable (11.3 GB),
+about 13.3 GB. The head-only arm is the frozen backbone at bf16 (3.44 GB) plus
+a few megabytes. The same 40 GB card holds all four arms, and the fully
+unfrozen arm's 27.5 GB leaves room for activations only because the logits are
+chunked; the top-4 arm's 6.3 GB leaves room for larger micro-batches. The
+memory saving from freezing is therefore not the trainable fraction times 16
+bytes minus nothing: the frozen weights still occupy their bf16 bytes, and the
+saving is the trainable parameters' gradient, master and optimizer state,
+which is 14 of the 16 bytes per parameter.
+
+The **layer-wise learning rate** is a smooth alternative to choosing a depth.
+The schedule $\eta\_i = \eta \gamma^{L - 1 - i}$ gives the last block and the head the full rate and discounts
+each earlier block by a factor $\gamma$. At $\gamma = 0.5$ and L = 28 the discount on the
+first block is $2^{-27}$, about $7.5 \times 10^{-9}$, so its rate at $\eta = 10^{-3}$ is about $7.5 \times 10^{-12}$ — small enough
+that the early blocks are effectively frozen by the schedule, which is the
+point: the discount is a soft version of freezing, and the two are chosen by
+the same experiment. At $\gamma = 0.8$ the discount is $0.8^{27} \approx 0.0024$ (about one four-hundredth of
+the top rate); at $\gamma = 0.9$ it is $0.9^{27} \approx 0.058$ (about one seventeenth). The schedule applies
+to matrices; norms and biases keep $\gamma = 1$ because a multiplicative factor on a
+scale parameter is not a displacement of a feature and shrinking it would
+change the model's normalization rather than its direction.
+
+The **gradual unfreezing** procedure is the discrete version: train the last
+block for a few hundred steps, unfreeze the one before it, and continue until
+the desired depth is open. Its argument is that the randomly initialized head
+produces large gradients at the start, and letting those gradients reach the
+early blocks would disrupt them; opening the depth in stages lets the head
+settle first. The notebook's layer-wise schedule is the smooth version, and
+the two are compared on the same four arms: the claim is that the schedule
+matches the frozen-depth arms' accuracy at the same memory, not that it beats
+full fine-tuning. The parameter groups of `d2l.layerwise_lr_groups` are the mechanism: one group per
+decay level, so the optimizer's per-group state is allocated per level and a
+group can be inspected (its rate, its parameter count) as the run's
+configuration.
+
+The **depth's empirical shape** is what the notebook measures: task accuracy
+rises with the trainable fraction and flattens, while the retention delta
+falls with the trainable fraction and steepens. The top-4 arm is the
+interesting point — most of the accuracy of the full arm at a third of the
+memory and a fraction of the forgetting — and the notebook's claim is the
+paired difference between the fully unfrozen and the top-4 arm on the test
+items, with the retention difference beside it. Whether the same depth would
+suffice for a different task is not claimed: the depth is chosen per task on
+validation, and the test split is used once, for the reported comparison.
+
+The **time** cost per arm is the other half of the ledger: the frozen blocks'
+forward pass is still computed (their gradients are not), so a run with four
+trainable blocks costs the forward pass of all 28 blocks plus the backward
+pass of four. The backward pass for a frozen block's inputs is still needed if
+the block before it is trainable — the chain rule runs through it — so
+freezing a block saves the parameter gradients and the optimizer state, not
+the activation flow through it. The notebook reports step time per arm and
+confirms that the frozen arms are faster by the backward's share of the
+trainable blocks, not by the trainable fraction of the parameters.
+
+### The Task Head in Detail <a id="ft-head-detail" name="ft-head-detail"></a>
+
+The task head of `d2l.LastTokenClassifier` is a linear map from the hidden state of the last non-pad
+token to C logits. Three details are definitions rather than choices. The
+**index** of the last non-pad token comes from the attention mask: with left
+padding the last position is a pad, so indexing position −1 reads a pad vector
+and the classifier sees zeros. The **pooling position** is the last non-pad
+token of a causal model because that position has seen the whole message; mean
+pooling over the real tokens is the alternative and is not used here because
+the causal model's last position is the one the pretraining objective trained
+to summarize the prefix. The **head's parameters** are $2{,}048 \times 77 + 77 = 157{,}773$ for the 77 intents:
+the head is a rounding error against the 1.7206 billion backbone parameters
+and a fine-tuned head is the cheapest arm in the notebook.
+
+The **loss** is cross entropy over the message's class logits, averaged over
+the examples in the micro-batch. The label smoothing option moves a fraction
+of the target mass to the other classes, which limits the head's confidence;
+the notebook's default is no smoothing and its validation sweep includes a
+smoothed arm. The **learning rate** of the head is ten times the backbone's —
+the head starts from scratch and must move fast, the backbone is already
+trained — and the head's optimizer state is tiny beside the backbone's. With
+the head-only arm the frozen features never change, and the task is a linear
+probe of the last hidden state; the head's learning rate sweep on that arm is
+the linear probe's regularization sweep.
+
+The **initialization** matters for the head: a zero-initialized linear layer
+outputs a uniform distribution over the classes, which is the right start for
+a balanced classifier but hides the prior; a small random initialization
+breaks the symmetry. The class prior of the 77-intent set is not uniform, and
+a head trained to convergence reproduces the prior in the margins of its
+logits; calibration on validation measures how well. The **calibration**
+question — whether a predicted probability of 0.8 means 80 percent correct —
+is measured by `d2l.ece` on the validation split, with temperature scaling fitted on
+validation and reported beside the untempered numbers. The notebook reports
+the calibration table for the head arms so that an arm with a better accuracy
+and a worse calibration is not quietly preferred for downstream uses that need
+probabilities.
+
+The **metric** is not accuracy alone. The 77-intent set is unevenly populated,
+and a head that predicts the majority intent for every message can have a
+non-trivial accuracy; the notebook reports per-class recall, macro-F1 and the
+confusion matrix's largest off-diagonal cells beside the pooled accuracy. A
+class that appears only in training is reported as zero recall on the test and
+not hidden in the average. The generative arm's validity rate is the analogous
+diagnostic: an arm that cannot produce a valid label has a zero accuracy and a
+validity number that explains it.
+
+The **head against the generative answer** is the section's data-size
+question. At $n = 64$ labels the head has 64 examples per 77 classes — most classes
+have one or none — and the head cannot learn from that; the generative arm
+reads the label words' prior from the pretrained model and often leads. At $n = 1{,}024$
+the head has about 13 examples per class and the two meet; at $n = 9{,}000$ the head has
+about 117 per class and the discriminative arm's supervision per example is
+dense. The notebook's four-label sizes are chosen to cross the meeting point,
+and its claim is the paired difference per size with the "within noise" answer
+when the interval contains zero.
+
+### Generative Answering in Detail <a id="ft-gen-detail" name="ft-gen-detail"></a>
+
+The generative arm asks the model to write the label. The prompt is the
+message followed by an instruction naming the candidate label words; `d2l.score_choices` of
+[Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring) reads the next-token distribution restricted to those words, and the class
+with the largest probability is the prediction. Three quantities are reported.
+The **prediction** is the argmax over the label words; the **label mass** is
+the sum of their probabilities — the probability the model puts on the answer
+being one of the classes rather than on some other token; and the **validity
+rate** is the fraction of generated answers that parse to one of the classes
+when the model generates freely rather than being scored over the candidate
+list. The arm's accuracy is reported beside its validity rate because an arm
+that cannot produce a valid label has no accuracy to report.
+
+The **label words** are part of the model. A label like "refund" may be one
+token or several; a multi-token label is scored as the product of its tokens'
+probabilities given the prompt, with the length normalization variants of `d2l.score_choices`.
+The leading space matters: the tokenizer's " refund" and "refund" are
+different tokens with different probabilities, and the scoring function uses
+the label as the template renders it. The **order** of the candidate list in
+the prompt is a prompt-engineering choice; the classifier arm has no such
+choice, and the notebook fixes the order and reports the prompt in the
+appendix. A label word that is rare in pretraining has a low probability
+whatever the message; that is the arm's prior, and its label mass says how
+confident the prior is.
+
+The **data-size comparison** is the arm's point. The head arm learns a map
+from the hidden state to 77 classes and needs examples per class; the
+generative arm reads the pretrained model's probability of the label words,
+which is a prior available at zero labels. At $n = 64$ the head has almost nothing
+per class and the generative arm has the prior; the generative arm leads. As
+$n$ grows the head's supervised signal grows linearly in $n$ while the
+generative arm's prior saturates; the two meet around $n = 1{,}024$ in the notebook's
+arms, and the head leads beyond. The comparison is not "generative is better"
+or "discriminative is better"; it is the crossing point of two learning
+curves, and the notebook's claim is the paired difference per data size.
+
+The **label mass** is the calibration diagnostic. A message whose label mass
+is low is one where the model thinks the answer is probably not one of the
+classes; the arm's prediction there is the least unlikely label word. The
+notebook reports accuracy by label-mass decile, and the exercise asks for the
+label-mass threshold that would route low-mass messages to a human. The mass
+and the accuracy are correlated but not identical: a high mass with a wrong
+answer is a confident wrong label, the case calibration is about, and `d2l.ece` on
+the validation split measures it for both arms.
+
+The **validity** of free generation is a second failure mode. Scoring over the
+candidate list never produces an invalid label — the probability is computed
+for each candidate and one is chosen — so the validity rate applies to the
+free-generation variant that the notebook reports as a diagnostic. A model
+that writes "I think this is about a refund" instead of "refund" is invalid to
+a parser, and the validity rate is the fraction it happens. The scored variant
+is the arm the accuracy comparison uses because it cannot fail in that way;
+the free variant is the deployment's question, and the notebook reports its
+validity beside the scored accuracy.
+
+### The Memory Ledger in Detail <a id="ft-ledger-detail" name="ft-ledger-detail"></a>
+
+The ledger's static term is a sum over parameters, and each column is a
+decision the run makes. The **weight** column $b\_w$ is the storage of the
+weights themselves: 4 bytes in fp32, 2 in bf16, 2 in fp16. The **gradient**
+column $b\_g$ is the storage of the accumulated gradient: 4 bytes in fp32, 2 in
+bf16, 6 when the bf16 gradient is paired with an fp32 accumulator. The
+**master copy** column $b\_m$ is the fp32 copy of the weight kept when the weight
+is stored in low precision: 4 bytes in the bf16 rows, 0 in the fp32 row. The
+**optimizer** column $s b\_s$ is two moments of $b\_s$ bytes each for AdamW: 8 bytes
+in fp32, 4 in pure bf16, 2 for the 8-bit AdamW. Adding the columns gives the
+bytes per trainable parameter: 16 for fp32 or bf16 with an fp32 master, 20
+with the fp32 gradient accumulator, 8 for pure bf16, 10 with the 8-bit
+optimizer.
+
+The **tied tensors** are the accounting subtlety. A model with tied input
+embedding and output head stores one tensor used in two places; counting it
+twice would overstate the ledger by the embedding's size — 311 million
+parameters, 4.98 GB at 16 bytes for Qwen3-1.7B — and the ledger counts it
+once. `d2l.ft_memory` takes the tied flag and the check compares its parameter count with
+`sum(p.numel())` deduplicated by storage. When `d2l.freeze_until` freezes the embedding and the head is
+tied, freezing the embedding freezes the head's weights too; a model that must
+move the output head while keeping the embedding fixed needs untied weights,
+and the notebook's tie check says which case a checkpoint is in.
+
+The **frozen parameters** are charged the weight bytes only. The ledger of a
+frozen arm is the frozen weights at $b\_w$ (bf16, 2 bytes) plus the trainable
+parameters at the full 16 bytes; the savings come from the gradient,
+master-copy and optimizer columns, which a frozen parameter does not have. The
+**activations** are the second term: the saved tensors of the forward pass
+kept for the backward, roughly the batch times the sequence length times the
+hidden size times the number of saved tensors per layer. The notebook's
+estimate is measured by `max_memory_allocated` and compared with the ledger within 3 percent; the
+activation term is the difference between the static prediction and the
+measured peak, and its size is the reason the micro-batch is chosen to fit
+rather than to be large.
+
+The **logits term** is the third term and the one that surprises. For a
+micro-batch of $b s$ tokens — tokens, not sequences — and a vocabulary of
+151,936, the logits are $b s V$ numbers. A bf16 logit's 2 bytes make the logits
+alone $2 b s V$ bytes, and the cross entropy's backward keeps a second copy; at
+4,096 tokens the term is about 6.2 GB, more than the static state of the top-4
+arm and a fifth of the fully unfrozen arm. The section's response is `d2l.chunked_lm_loss`:
+compute the logits for a chunk of positions at a time and accumulate the loss
+and the gradient, so the live logits are one chunk rather than all $b s V$
+entries. The chunking is a condition for the headline run to fit on 40 GB, not
+an optimization, and its correctness is checked against the full cross entropy
+to $10^{-6}$ relative on three chunk sizes.
+
+The **ledger's uses** are three. Before a run, it predicts whether the
+configuration fits and which column to shrink: a model that fits in bf16
+weights but not with an fp32 master uses the fp32 master only if the
+absorption argument allows pure bf16 (Section 24.1's absorption subsection); a
+model that fits in memory but not in logits uses the chunked loss; a model
+that fits on one card only with the 8-bit optimizer uses `bitsandbytes`. During a run,
+the ledger's static prediction is compared with the measured peak; a gap
+larger than 3 percent is a leak (a parameter still allocated for a frozen
+block, an activation not freed). After a run, the ledger is the table's column
+that says which arm is comparable with which: a 16-byte arm and a 10-byte arm
+differ in memory and not in accuracy, and the table reports both numbers.
+
+### Logits, Chunking and the Loss Computation <a id="ft-logits-chunking" name="ft-logits-chunking"></a>
+
+The language-modeling loss is a softmax over the vocabulary for every
+position, and the logits tensor is the largest live tensor of the step. The
+full loss over $b s$ positions computes $b s V$ logits, normalizes them, and takes
+the cross entropy against the next-token labels; the gradient of the loss
+flows through the softmax into the hidden states and back through the model.
+The unchunked computation is the reference: `F.cross_entropy` with `reduction='sum'` over the shifted
+labels. Its memory is the logits plus the softmax's saved intermediate, which
+is the reason for the 6.2 GB number at 4,096 tokens.
+
+**Chunking** splits the $b s$ positions into chunks, computes the logits and the
+loss for one chunk at a time, accumulates the sum of the losses and the
+gradient into the hidden states, and frees the chunk's logits before the next
+chunk. The result is the same loss and the same gradient — a sum over
+positions does not care about the order the positions are summed in — with the
+live logits reduced from $b s V$ entries to `chunk` times $V$. The notebook's check is
+the relative difference against the unchunked loss, below $10^{-6}$, and a
+chunk-size sweep showing that the memory falls with the chunk size while the
+step time rises slightly. The chunked loss is the function the fully unfrozen
+arm runs with; the top-4 arm fits without it on 40 GB but uses it anyway for
+comparability of the step time.
+
+The **shift** is the other detail of the loss: the logits at position t
+predict the token at t + 1, so the labels are the input tokens shifted by one
+and the last position's logits have no label. A label mask restricts the loss
+to the supervised positions — for the classification task the loss is the
+class logits over the whole example; for instruction tuning of [Section 24.2](#sec_lm_sft) the loss is
+over the completion tokens only. The mask is a zero-one tensor aligned with
+the shifted labels; a mask that is off by one position trains the model to
+predict the last prompt token, a bug that the notebook's check (a one-example
+loss compared against a hand computation) catches.
+
+The **numerics of the chunked softmax** are the same as the unchunked one:
+subtract the row maximum before the exponential, sum the exponentials, take
+the log — the log-sum-exp trick — and the chunk boundary does not change the
+result because each position's softmax is independent of the others. The
+notebook's check computes the loss in float64 for a small batch and compares
+the float32 chunked result to it, and it reports the maximum absolute
+difference per chunk size; a chunk size that changes the loss beyond the
+float32 rounding is a bug, not a numerical choice.
+
+The **throughput** of the chunking is the trade the reader should know: the
+chunked loop runs the logits projection once per chunk, and the small chunks
+under-use the GPU's matrix units; the memory saving is bought with a modest
+slowdown. The notebook's table reports step time and peak memory for two or
+three chunk sizes, and the configuration's chunk size is the point where the
+memory fits with the least slowdown. On the small models the logits term is
+not binding and the chunking shows no gain; the fully unfrozen arm on the 1.7B
+model is the configuration the chunking was introduced for.
+
+### bf16 Arithmetic, the Master Copy and Stochastic Rounding <a id="ft-bf16-math" name="ft-bf16-math"></a>
+
+The low-precision formats differ in where they put the bits. fp32 has one sign
+bit, eight exponent bits and 23 mantissa bits; bf16 has one sign, eight
+exponent and seven mantissa bits; fp16 has one sign, five exponent and ten
+mantissa bits. bf16 keeps fp32's range and loses precision; fp16 keeps more
+precision and loses range. Training in bf16 is the chapter's default because
+the range of the gradients and the weights is the part that breaks in fp16,
+and because the exponent's eight bits make the conversion a truncation of the
+mantissa rather than a rescaling.
+
+The **spacing** of bf16 numbers near a magnitude is $\mathrm{ulp}(w) = 2^{\lfloor \log\_2 |w| \rfloor - 7}$: seven mantissa bits
+give 128 steps per power of two. Near $|w| = 1$ the spacing is $2^{-7}$, about 0.0078;
+near $|w| = 0.001$ it is $2^{-17}$, about 7.6 × 10⁻⁶; near $|w| = 0.01$ it is $2^{-14}$, about 6.1 × 10⁻⁵. An
+update rounded to bf16 changes the weight only if its magnitude is at least
+half the spacing: the **absorption** condition $|\Delta| \ge \frac{1}{2}\mathrm{ulp}(w)$. With an Adam-sized update
+$|\Delta| \approx \eta$, the update can change the weight when $|w| < 256\eta$ (sufficient) and cannot when
+$|w| \ge 512\eta$ (necessary). At $\eta = 10^{-5}$ the ones are $2.56 \times 10^{-3}$ and $5.12 \times 10^{-3}$: a pure-bf16 run at that
+rate cannot move weights above about 0.005, and the loss stalls after the
+first steps when the large weights stop moving.
+
+The **fp32 master copy** is the fix that costs four bytes per parameter. The
+weight is stored in bf16 for the forward and backward passes, but the update
+is applied to an fp32 master: the optimizer state and the update live in fp32,
+and the master is rounded back to bf16 once per step. The rounding error of
+the master copy is a relative error of $2^{-8}$ per step, small enough that the
+accumulated update is not absorbed; the weights that the underlying optimizer
+moves are the fp32 master's. The price is the four bytes in the ledger: 16
+bytes per parameter instead of 12 for a bf16 arm without the master.
+
+**Stochastic rounding** is the alternative that keeps the 12-byte ledger. A
+deterministic round maps an update to the nearer representable value, and the
+absorbed updates round back to the same value; stochastic rounding chooses the
+upper representable value with probability equal to the fractional part of the
+update's position in the grid. Its expectation is the exact update — $\mathbb{E}[\mathrm{SR}(x)] = x$ for
+an x between the neighbouring representables — so over many steps the weight's
+average trajectory is the fp32 one; the price is the noise, which adds to the
+gradient noise the optimizer already has. The notebook shows the changed
+fraction of a real projection's weights against the absorption prediction
+within one percentage point and shows stochastic rounding's mean matching the
+update to the fp32 precision.
+
+The **check's construction** matters: the changed fraction is measured on a
+real projection after a step, comparing the before and after bf16 weights, and
+the prediction is the fraction of weights below the absorption threshold $256\eta$
+(for the sufficient bound) or between the two thresholds (for the ambiguous
+band). A run whose measured changed fraction is far from the prediction is a
+run where the optimizer's update is not the assumed $\eta$-sized Adam update —
+for example a weight decay term that adds to the update — and the check's role
+is to catch that.
+
+### Forgetting, Replay and Retention in Detail <a id="ft-forgetting-detail" name="ft-forgetting-detail"></a>
+
+Fine-tuning moves the weights toward one task and, unless something prevents
+it, away from the base model's abilities. The section's **retention delta** is
+the measurement: the base model's score on the evaluation suite of [Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites) minus
+the fine-tuned model's score, paired over the same evaluation items with an
+interval from `d2l.paired_bootstrap`. The pairing is by item: the same questions are asked of the
+base and of the fine-tuned model, so the difference's variance is the
+item-level variance rather than the sum of two independent variances. A delta
+whose interval contains zero is reported as no change, not as a small loss.
+
+The **test is not the task test**. The task accuracy is measured on the task's
+test split; the retention delta is measured on the evaluation suite of the
+base model — the general abilities that the base was selected for. The two
+axes are the section's plot: unfreezing more blocks raises the task accuracy
+and lowers the suite score, and the arms trace the curve between the two. The
+**expectation** is monotonicity: deeper arms forget more. The notebook tests
+it, and the claim in the summary is the paired difference between the fully
+unfrozen and the top-4 arms on both axes; a non-monotone point is reported
+rather than smoothed.
+
+The **mechanism** is the same as the task gain: the gradient on the task moves
+every unfrozen parameter toward the task's features, and the base model's
+features for the other tasks are displaced. The early blocks hold the more
+general features and the late blocks hold the task-specific ones; that is why
+the top-4 arms forget less — they move the layers closest to the labels. The
+**learning rate** and the **epochs** are the second and third knobs: a smaller
+rate moves less, and fewer epochs move less; the notebook holds them fixed at
+the validation-chosen values for the depth comparison, and the reader should
+read the depth effect as the effect at those settings.
+
+**Replay** is the standard remedy: mix base-model-generated text into the task
+data, so the gradient on the replayed text pulls the model back toward its
+base behavior. The **replay fraction** is the share of the training tokens
+that are replay; zero is the base arm, a small fraction is the usual setting,
+and the notebook's exercise asks for the fraction that restores the suite to
+within its interval of the base at the top-4 depth, and the task accuracy that
+fraction costs. Replay is the phrase "replaying the base model's own text
+beside the task data" of the summary; [Section 24.7](#sec_lm_merging) measures how much merging recovers
+instead of replay.
+
+The **regularizers** are the parameter-space versions: an L2 penalty toward
+the base weights (weight-space decay) and a KL penalty between the fine-tuned
+and base next-token distributions (distillation to the base). Both are the
+same idea as replay — keep the model near its base — and both have the same
+trade: the constraint reduces task accuracy while it reduces forgetting. The
+notebook uses the depth arms plus replay and leaves the KL regularizer to the
+exercise.
+
+The **measurement's pitfalls** are worth listing: a suite item that leaked
+into the fine-tuning data shows a smaller delta than the model truly has; a
+suite whose score is noisy at the item level has wide intervals (the paired
+bootstrap is the reason the interval is not wider); and a base model whose own
+score was measured at a different precision or with a different prompt
+template is not comparable. The notebook's suite is run with the same template
+on both models, the same decoding settings, and the same item list; the only
+difference is the weights.
+
+### Worked Cases: Ledger, Absorption and Depth by Numbers <a id="ft-worked" name="ft-worked"></a>
+
+The section's numbers are small enough to check. **The ledger's base cases.**
+Qwen3-0.6B's 596,049,920 parameters at 16 bytes are 9.54 GB; Qwen3-1.7B's
+1,720,574,976 parameters at 16 bytes are 27.53 GB; Qwen3-8B's 8,190,735,360
+parameters at 16 bytes are 131.05 GB. In the 8-bit AdamW row, 1.7B at 10 bytes
+is 17.21 GB and 0.6B at 10 bytes is 5.96 GB. In pure bf16 (8 bytes), 1.7B is
+13.76 GB.
+
+**The depth arms.** Each block is about 50.3 million parameters: the attention
+projections 4.19 + 2.10 + 2.10 + 4.19 = 12.58 million and the gated MLP 12.58
+× 3 = 37.75 million. The top-4 arm is 201.3 million trainable, 11.7 percent of
+1.7206 billion; its static memory is 3.04 GB of frozen bf16 plus 3.22 GB of
+trainable at 16 bytes = 6.26 GB. The top-14 arm is 704.6 million trainable, 41
+percent, and 2.03 + 11.27 = 13.30 GB. The head-only arm is the 3.44 GB frozen
+model plus the task head's 157,773 parameters and 2.5 MB of state.
+
+**The absorption thresholds.** The sufficient threshold is $256 \times 10^{-5} = 2.56 \times 10^{-3}$ and the
+necessary threshold $512 \times 10^{-5} = 5.12 \times 10^{-3}$. At $\eta = 2 \times 10^{-5}$ they are 5.12 and 10.24 times $10^{-3}$; at $\eta = 5 \times 10^{-5}$ they
+are 1.28 × 10⁻² and 2.56 × 10⁻². The ulp at 1 is 0.0078; at 0.1 it is 2⁻¹¹ ≈
+4.9 × 10⁻⁴; at 0.001 it is 7.6 × 10⁻⁶. A weight of 0.01 has ulp 6.1 × 10⁻⁵ and
+half-ulp 3.0 × 10⁻⁵, so an update of 10⁻⁵ is absorbed at η = 10⁻⁵ and an
+update of 5 × 10⁻⁵ is not.
+
+**The layer-wise rates.** With L = 28 and γ = 0.5 the discount factor on block
+0 is $2^{-27} = 7.45 \times 10^{-9}$; at η = 10⁻³ block 0's rate is $7.45 \times 10^{-12}$. With γ = 0.9 the factor is $0.9^{27} = 0.058$,
+so the first block gets 5.8 percent of the top rate; with γ = 0.8 the factor
+is $0.8^{27} = 0.0024$. The rate is the factor times η, and the table's numbers are the
+factors, not the rates.
+
+**The logits term.** 4,096 positions × 151,936 vocabulary = 622,329,856
+entries; at 4 bytes each the logits are 2.49 GB, and the backward's saved copy
+plus the cross-entropy's intermediate take the total to about 6.2 GB. The
+chunked loss holds one chunk of positions at a time. The absorption check's
+tolerance is one percentage point of the changed fraction, and the
+chunked-loss check's tolerance is $10^{-6}$ relative on three chunk sizes.
+
+### Evaluation Protocol and Statistics for Fine-Tuning <a id="ft-eval-protocol" name="ft-eval-protocol"></a>
+
+The section's notebook has a protocol behind its four claims, and the protocol
+is the part a reader can copy.
+
+The **data split** is fixed before the arms: 10,003 training messages with
+1,003 carved out for validation and 3,080 for test, from the 77-intent banking
+classification set (CC-BY-4.0, citation printed). The split is by message and
+by problem, not by pair or by class: a class that appears only in training is
+counted in the training loss and reported as zero recall on the test. The
+**selection** is on validation: the learning rate is chosen by the sweep over
+{5, 10, 20, 50} × 10⁻⁶ on the validation split, and the test split is used
+once for the reported comparison. A config chosen on test would make the
+intervals too narrow and the differences too large.
+
+The **arms** are the unfreezing depths {all, top 14, top 4, head only} crossed
+with {head, generative} at $n \in \\{64, 256, 1{,}024, 9{,}000\\}$ labels, three seeds, with the head's learning
+rate ten times the backbone's. The reduced T1 configuration uses
+Qwen3-0.6B-Base, two seeds, one epoch at $n = 1{,}024$ and the arms {all, top 4}. The
+**training settings** are sequence length 128, micro-batch 32, three epochs,
+cosine decay with 3 percent warm-up, fp32 master weights; the batch size and
+sequence length are fixed across arms so that the step count per epoch is the
+same.
+
+The **statistics** are paired. The accuracy difference between two arms is
+computed per test item — the same 3,080 items for both arms, so the difference
+is within item — and the interval is `d2l.paired_bootstrap` over the items; the retention delta
+is paired the same way over the suite's items. Three seeds give the seed
+spread, used as the yardstick for the T2 comparison; an interval that excludes
+zero in one seed and straddles zero in another is reported as inconclusive.
+The **claim rule** is the four fields: a comparison (which two arms), a metric
+(accuracy, retention or memory), an interval (paired bootstrap) and the
+three-seed sign.
+
+The **memory claim** is not a sampling claim: the ledger predicts a static
+number and the measured `max_memory_allocated` checks it within 3 percent. The **implementation
+references** are the audit: the reference implementation is Transformers' `Trainer`
+with `bf16=True`, `optim='adamw_torch_fused'` and gradient checkpointing for 20 steps; it must reproduce the
+from-scratch loop's step-0 loss within $10^{-3}$ relative and its step-20 weights
+within bf16 tolerance once accumulation normalization, the master copy and the
+default weight decay are aligned. The defaults are a trap: `Trainer` applies weight
+decay 0.01 to norms and biases, which the from-scratch recipe does not, and
+the drift table lists the three sources.
+
+The **checks** bind the implementation: the parameter count of `d2l.ft_memory` equals `sum(numel)`
+with tied weights counted once; the chunked loss agrees with the full cross
+entropy to $10^{-6}$ relative; last-token pooling equals manual indexing on both
+left- and right-padded batches; `d2l.freeze_until` leaves exactly the expected parameter
+names trainable and the optimizer holds no state for frozen parameters. A
+reader reproducing the section runs the checks first — they are pure functions
+and fail fast — then the reduced T1 arm, then the full arms from the committed
+logs.
+
+### Related Methods and Contrasts <a id="ft-relations" name="ft-relations"></a>
+
+Full fine-tuning is the chapter's reference method; the other sections differ
+in which part of the model moves, in which precision, and on which data.
+
+**Against parameter-efficient fine-tuning.** The adapters of [Section 24.4](#sec_lm_lora) move only a
+low-rank delta of each projection; the trade is the same depth question in a
+different form: the low-rank delta has fewer trainable parameters, so its
+memory is small and its forgetting is small, and its accuracy is bounded by
+the rank's capacity. The QLoRA of [Section 24.5](#sec_lm_qlora) adds a quantized frozen base: the frozen
+weights are stored in four bits and dequantized inside the matmul, and the
+adapters train in sixteen. Full fine-tuning is the upper bound these methods
+are compared against.
+
+**Against linear probing and feature extraction.** The head-only arm is a
+linear probe; the literature's "fine-tune just the head" is the same arm at a
+different data size. The gap between the linear probe and the fully unfrozen
+arm is the task's feature-adaptation gap; the chapter's claim is that the gap
+is small on the intent task and that the top-4 arm sits near the full arm.
+
+**Against instruction tuning.** [Section 24.2](#sec_lm_sft) changes the objective from the class label
+to the completion tokens with a mask over the prompt, and changes the data
+from labelled pairs to instruction–response pairs. The memory ledger and the
+absorption argument are the same; the mask and the packing are new. The
+classification head is a special case of the generative objective in which the
+target is one token.
+
+**Against RL.** Reward-based training is [Chapter 25](24_chapter_lm-08-rl.md#chap_lm_rl): the objective is a reward rather
+than a label, and the data are the policy's own samples. Supervised
+fine-tuning is the behaviour-cloning special case of that chapter — the SFT
+stage of the reasoning pipelines — and the forgetting measured here is the
+same phenomenon the KL term of the RL chapters regularizes.
+
+**Against prompting and retrieval.** A prompt with examples changes no weights
+and cannot forget; it also cannot recover a task-mapping error the features do
+not contain, and its latency is the prompt's length. The chapter treats
+fine-tuning as the middle of the three: it can change the mapping, it costs
+weights and forgetting, and it is chosen when prompting's error is a mapping
+error.
+
+**Against memory-efficient training.** [Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp) derives the sharded training state
+that [Section 24.6](#sec_lm_ft_multi_gpu) runs without re-deriving: ZeRO-3 shards the parameters, gradients and
+optimizer states across ranks, and the ledger's columns are divided by the
+shard count for the sharded case. The offload arithmetic of [Section 24.6](#sec_lm_ft_multi_gpu) is the same
+ledger with the state on the CPU.
+
+### Limits of the Evidence <a id="ft-limits" name="ft-limits"></a>
+
+The section's evidence is one model, one task and one suite, and the claims
+are stated at that scope.
+
+The **model**: Qwen3-1.7B-Base is the headline model, with Qwen3-0.6B-Base for
+the T1 reduction and the 1.7B comparison at T2. The depth arms' numbers (the
+top-4 block count, the 6.3 GB, the 2.56 × 10⁻³ threshold) are Qwen3 numbers; a
+model with a different share of parameters in its blocks would have different
+fractions. The **task**: the 77-intent banking classification set is a
+well-formed intent task close to the pretraining distribution; a task further
+from it would show a larger feature-adaptation gap and a different depth
+curve. The **suite**: the retention delta is measured on the evaluation suite
+of [Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites); a different suite would give a different delta, and an item that
+leaked into the task data would give a smaller one.
+
+The **statistics**: 3,080 test items and three seeds give intervals on the
+paired differences; the claim is the interval excluding zero and the sign
+agreeing across seeds. The 64-label arm is one seed's worth of noise per class
+— most classes have one example or none — and the "generative leads at 64"
+claim is directional only, with "within noise" printed when the interval
+contains zero. The learning rate sweep is on validation; the test split is
+used once; a reader who re-runs the sweep on test will get sharper differences
+that are not the section's.
+
+The **check tolerances** are stated: the ledger within 3 percent, the chunked
+loss to $10^{-6}$ relative, the pooling exact, the `Trainer` alignment within $10^{-3}$ relative
+at step 0 and bf16 tolerance at step 20. A measured mismatch beyond tolerance
+is either a bug or a different configuration; the notebook's drift table names
+the three sources.
+
+The **absorption** result is a statement about an Adam-sized update at the
+given learning rate: the thresholds 256η and 512η are the sufficient and
+necessary bounds for an update of size η; an optimizer with a different update
+distribution (a large weight decay, a different β) shifts them. The
+**stochastic rounding** result is about the expectation, not the trajectory:
+the mean matches the update, the noise is real, and the section does not claim
+stochastic rounding is better than the master copy — it is the alternative at
+the smaller ledger.
+
+The **forgetting** measurement is a paired delta on the suite; it is not a
+decomposition of which capability was lost. A suite score that drops because
+the model answers in the fine-tuned format is a format effect, not a knowledge
+effect; the notebook's suite template is fixed across the two models, and the
+exercise's per-suite breakdown is the first step of the decomposition.
+
+### Open Questions: Full Fine-Tuning <a id="ft-open" name="ft-open"></a>
+
+The section's evidence leaves the questions the literature is still working
+on.
+
+The first is the **depth's transfer**. The notebook's depth choice is per task
+on validation; whether a depth that works on intent classification also works
+on a structured-prediction task, a code-generation task or a long-context task
+is not tested. The depth's effect is the feature-adaptation gap, and the gap
+is task-dependent by construction; a table of depths-per-task would be the
+evidence the section lacks.
+
+The second is the **learning-rate schedule and the optimizer states**. The
+layer-wise schedule is compared with the frozen-depth arms at the same memory;
+whether a schedule tuned jointly with the depth beats both, and whether the
+discount should follow depth or parameter type (attention versus MLP), is
+open. The section's schedule applies one discount per block; the
+attention-versus-MLP split is a natural extension.
+
+The third is the **forgetting decomposition**. The retention delta is one
+number over a suite; which capability is lost — the format, the language, a
+specific ability, the refusal behaviour — is not resolved by a single score.
+Per-suite and per-capability breakdowns, and probes that locate the lost
+feature, are the measurements that would turn the delta into a diagnosis.
+
+The fourth is the **replay fraction's optimality**. The exercise finds the
+replay fraction that restores the suite to within its interval; the fraction's
+dependence on the depth, on the task data's size and on the base model is not
+characterized. A replay schedule that adapts the fraction during training is
+the active version.
+
+The fifth is **the bf16 regime for large learning rates**. The absorption
+threshold rises with the learning rate, so a run at a larger rate is less
+absorbed; whether a pure-bf16 run at a carefully chosen rate matches the
+master-copy run on the task without the four bytes, and what the noise does to
+the retention, is an empirical question the notebook only touches.
+
+### A Checklist for a Fine-Tuning Run <a id="ft-checklist" name="ft-checklist"></a>
+
+A reader planning a fine-tuning run can use the section's protocol as a
+checklist, from the configuration to the report.
+
+1. **Fix the split before the arms.** Split by message, carve validation and
+   test before any training, and never choose a configuration on test: the
+   learning rate sweep lives on validation.
+2. **State the unfreezing arm.** Which blocks move, which are frozen, and
+   whether the tied embedding brings the head; the trainable parameter count
+   printed, not assumed.
+3. **Predict the memory before the run.** The ledger in bytes per parameter
+   (16 for fp32 or bf16 with an fp32 master, 20 with the accumulator, 8 for
+   pure bf16, 10 with 8-bit AdamW); the logits term at $b s V$; the chunked loss
+   when the logits do not fit.
+4. **Check the bf16 absorption.** Pure bf16 at a given learning rate cannot
+   move weights above 256η to 512η; either pay the fp32 master copy or choose
+   the rate by the absorption threshold.
+5. **Chunk the loss if the logits bind.** The check is against the full cross
+   entropy to $10^{-6}$ relative; the chunk size is the largest that fits.
+6. **Pick the head with the mask.** Last non-pad token from the attention
+   mask, never position −1; left and right padding tested; the head's learning
+   rate ten times the backbone's.
+7. **Compare the head and the generative answer at each data size.** Report
+   the validity rate and the label mass; the crossing point is the claim, not
+   the winner at one size.
+8. **Measure forgetting, not only accuracy.** The paired retention delta on
+   the suite, the same template on both models; a delta whose interval
+   contains zero is no change.
+9. **Align the reference implementation.** `Trainer` defaults differ in weight decay
+   and accumulation normalization; the drift table lists the three sources.
+10. **Report the four fields.** Comparison, metric, interval, seed sign; the
+    audit checks (ledger within 3 percent, chunked loss, pooling, freezing
+    names) before the claims.
+
+The checklist's order is the order of failure: a wrong split or a mischosen
+arm makes every later number meaningless, and the audit checks are cheap
+enough to run before the training starts. A reader who keeps the four fields
+of the claims — comparison, metric, interval and seed sign — beside the checks
+has the section's protocol in a page: the ledger and the absorption argument
+predict the memory and the precision; the split and the sweep pick the
+configuration; the paired intervals and the three seeds decide what is
+reported; and the drift table against the reference implementation says
+whether the run is the run the section describes.
+
+### What the Section Establishes <a id="ft-closing" name="ft-closing"></a>
+
+The section's exact content is the memory ledger, the bf16 absorption
+condition and the depth comparison. The static memory is $P(b\_w + b\_g + b\_m + s b\_s)$ plus activations
+and logits: 16 bytes per parameter for fp32 or bf16-with-master, 20 with the
+fp32 gradient accumulator, 8 for pure bf16, 10 with the 8-bit optimizer; 0.6B
+is 9.5 GB, 1.7B is 27.5 GB, 8B is 131 GB, and the top-4 arm of 1.7B is 6.3 GB
+of frozen bf16 plus trainable state. The logits term at 4,096 tokens and
+vocabulary 151,936 is about 6.2 GB and is the term the chunked loss removes.
+The absorption condition $|\Delta| \ge \frac{1}{2}\mathrm{ulp}(w)$ gives the thresholds 256η and 512η: at η = 10⁻⁵,
+a pure-bf16 run cannot move weights above about 0.005, and the fp32 master
+copy or stochastic rounding removes the threshold. The depth arms trade
+accuracy against forgetting: task accuracy rises with the trainable fraction
+and the retention delta falls with it, and the top-4 arm is the point the
+notebook favours — most of the accuracy, a third of the memory, a fraction of
+the forgetting.
+
+The section's claims are four: the fully unfrozen arm gains on the task and
+loses on the suite relative to the top-4 arm, with paired intervals over the
+3,080 test items and three seeds; memory and forgetting both fall
+monotonically with frozen depth; the head-only arm underperforms; and at $n = 64$
+the generative arm is ahead while at $n \ge 1{,}024$ the two meet. The notebook verifies
+the ledger within 3 percent, the chunked loss, the pooling masks, the freezing
+names and the `Trainer` alignment before it makes them. The reader who wants the
+larger claim — that full fine-tuning is worth its memory — should read the
+depth arm's numbers as the quantification: the last four blocks buy most of
+the task gain, and the rest of the model is what the ledger and the forgetting
+pay for.
+
+The section's practical rule is the one the ledger and the depth curve suggest
+together: freeze what does not need to move, keep the frozen weights in the
+smallest format they tolerate, pay the four bytes of the master copy for the
+parameters that do move, and measure the forgetting before deciding that the
+last blocks were not enough. The next section replaces the class label with
+the completion tokens and asks the same ledger questions with a mask in the
+loss; the answers about memory and absorption carry over unchanged.
+
+A reader replaying the section on a different model should recompute the
+ledger's shares before reusing its numbers: the block count, the hidden size
+and the vocabulary set the parameter arithmetic, and the 11.7 percent of the
+top four blocks is Qwen3-1.7B's share, not a constant. The method — count the
+tied tensors once, charge frozen weights two bytes and trainable parameters
+sixteen, add the logits term and the activations, check the total within three
+percent — is the portable part; the numbers in the table are the instance.
+
+### An Annotated Example: A Top-4 Fine-Tuning Step by the Numbers <a id="ft-example" name="ft-example"></a>
+
+A single step of the top-4 arm makes the ledger and the schedule concrete. The
+model is Qwen3-1.7B-Base with its last four blocks and a 77-class head
+trainable: 201.3 million block parameters plus 157,773 head parameters. The
+data are 1,024 labelled messages of at most 128 tokens, micro-batch 32, three
+epochs: 32 micro-batches per epoch and 96 steps in all, per seed. The learning
+rates are the backbone's η = 2 × 10⁻⁵ and the head's 2 × 10⁻⁴; the optimizer
+is AdamW with the fp32 master copy (16 bytes per trainable parameter).
+
+**The ledger for this step.** The frozen 1.519 billion parameters are bf16:
+3.04 GB. The trainable 201.3 million are at 16 bytes: 3.22 GB. The head's
+157,773 parameters at 16 bytes are 2.5 MB. The static total is 6.26 GB. The
+activations are the forward's saved tensors for 32 messages of 128 tokens
+through 28 blocks — the section's measured figure is the difference between
+the ledger and `max_memory_allocated` — and the output is 32 × 77 logits, a few kilobytes.
+Because the task is classification, the logits term that dominated the
+language-modeling ledger is absent: the vocabulary-sized logits belong to the
+instruction tuning of [Section 24.2](#sec_lm_sft), and this step's logits are the 77 classes.
+
+**The absorption check.** The trainable weights are spread over magnitudes
+between 0.001 and 0.1; their ulp runs from 7.6 × 10⁻⁶ (at 0.001) to 4.9 × 10⁻⁴
+(at 0.1). The backbone's update at η = 2 × 10⁻⁵ is above half the ulp at 0.001
+(3.8 × 10⁻⁶) and below half the ulp at 0.01 (3.0 × 10⁻⁵): the sufficient bound
+$256\eta = 5.1 \times 10^{-3}$ says weights below that move, and weights at 0.01 are in the band where
+the update is partly absorbed. The fp32 master copy is what makes the update
+stick; a pure-bf16 arm at the same rate would leave the weights above 5.1 ×
+10⁻³ unmoved, and its loss curve is the section's demonstration.
+
+**The layer count.** The forward pass runs all 28 blocks for every arm; the
+backward runs only the four trainable blocks' parameter gradients, though the
+gradient still flows to the frozen blocks' inputs as far as the head's loss
+requires it. The step time of the top-4 arm is therefore the forward's 28
+blocks plus a backward over the last four — the reason the notebook's step
+time table shows the top-4 arm faster than the full arm by the backward's
+share, not by the parameter fraction.
+
+**The head's calibration.** After the 96 steps the head's logits on the
+validation split feed `d2l.ece`: a validation temperature is fitted and the ECE is
+reported before and after, with the accuracy unchanged by the temperature
+(temperature scaling is monotone in the logits and cannot change an argmax).
+The calibration table is reported per arm: the head-only arm has the fewest
+parameters and the flattest confidence, the fully unfrozen arm the most
+confident; the temperature corrects the scale in both.
+
+**The generative arm at 64 labels.** The other arm of the same step count
+scores the label words with `d2l.score_choices`: the prompt is the message plus the candidate
+list, the next-token distribution is restricted to the 77 label words, and the
+argmax is the prediction. With 64 labels the head has 64 examples for 77
+classes — a majority of classes has one example or none — and the generative
+arm's prior is the pretrained model's; its label mass and validity are the
+diagnostics. The same 96-step budget for the head arm and a zero-training
+generative arm are not a step-matched comparison; the notebook compares them
+at the same labelled data size, not the same step count, and the crossing
+point is the claim.
+
+### Notation for This Section <a id="ft-notation" name="ft-notation"></a>
+
+The section's symbols are few. $P$ is the number of parameters with tied
+tensors counted once; $b\_w$, $b\_g$, $b\_m$ are the bytes per parameter of the weight,
+the gradient and the master copy; $s b\_s$ is the optimizer's state (two moments of
+$b\_s$ bytes); the columns' sum is the bytes per trainable parameter. $V$ is the
+vocabulary size (151,936), $b s$ the micro-batch times the sequence length — the
+number of positions whose logits are computed — and $L$ the number of blocks
+(28 for Qwen3-1.7B). $k$ is the number of trainable blocks in an arm, $\eta$ the
+backbone learning rate, $\eta\_i$ the rate of block i, and $\gamma$ the layer-wise
+discount. $\mathrm{ulp}(w)$ is the bf16 spacing at magnitude $|w|$; $\Delta$ the update; $\mu$
+does not appear in this section (it is the length price of [Section 26.6](24_chapter_lm-09-reasoning.md#sec_lm_sequential_tts)). $n$ is the
+number of labelled examples in the data-size arms, and 64, 256, 1,024 and
+9,000 are its four values.
+
+A symbol that appears in a table's caption but not in the text is defined in
+the notebook's data dictionary. The chapter keeps one symbol per object: the
+section's $V$ is the vocabulary size, and the test volume is never called V;
+the bias $b$ of a linear layer is not written, since the ledger's $b\_w$ and $b\_g$
+own the letter.
+
+Reading the tables with these symbols: the ledger's rows are the four columns
+summed, the depth arms are fractions of $P$, the absorption rows are
+thresholds in units of $\eta$, and the data-size arms are $n$. A table that
+reports a memory without saying which row of the ledger it is, or an accuracy
+without the arm, is ambiguous in the way the notation note exists to prevent.
+The committed tables carry the row and the arm in their headers for that
+reason, and the checker refuses a table missing its column labels.
+
 ### What the Notebook Measures <a id="ft-notebook" name="ft-notebook"></a>
 
 The notebook asks how task accuracy, retention and peak memory move with
@@ -286,6 +1165,38 @@ chosen on the test split.
   freezing names and the `Trainer` alignment, and tests accuracy, memory and
   retention over unfreezing depth and data size.
 
+- Fine-tuning changes format, task mapping and sometimes knowledge; the frozen
+  feature baseline is the linear probe, and the gap to fully unfrozen is the
+  feature-adaptation gap the depth arms trace: top four blocks are 201M
+  parameters (11.7 percent), top 14 are 41 percent, the head only 157,773
+  parameters.
+- The static memory ledger is $P(b\_w + b\_g + b\_m + s b\_s)$ plus activations and logits: 16 bytes per
+  parameter for fp32 or bf16 with an fp32 master, 20 with the accumulator, 8
+  for pure bf16, 10 with the 8-bit optimizer; 0.6B 9.5 GB, 1.7B 27.5 GB, 8B
+  131 GB, and 1.7B's top-4 arm 6.3 GB (frozen bf16 plus trainable state).
+- The logits term is $b s V$ entries — about 6.2 GB at 4,096 tokens and vocabulary
+  151,936 — and `d2l.chunked_lm_loss` is the condition for the full arm to fit, checked against
+  the full cross entropy to $10^{-6}$ relative.
+- A bf16 weight with spacing $2^{\lfloor \log\_2 |w| \rfloor - 7}$ changes only if $|\Delta| \ge \frac{1}{2}\mathrm{ulp}(w)$; at an Adam-sized update
+  of η the bounds are 256η and 512η (2.56 × 10⁻³ and 5.12 × 10⁻³ at η = 10⁻⁵),
+  so an fp32 master copy or stochastic rounding (unbiased, noisier) is needed
+  for the large weights to move.
+- The layer-wise schedule $\eta\_i = \eta \gamma^{L-1-i}$ discounts the early blocks: the first block's
+  factor is $2^{-27} \approx 7.5 \times 10^{-9}$ at γ = 0.5, 0.0024 at γ = 0.8 and 0.058 at γ = 0.9; norms and
+  biases keep γ = 1.
+- The task head reads the last non-pad token's hidden state from the attention
+  mask with cross entropy; the generative arm scores the label words with `d2l.score_choices`
+  and reports its validity rate and label mass; the generative arm leads at 64
+  labels and the two meet at $n \ge 1{,}024$.
+- Forgetting is the paired retention delta on the evaluation suite, falling
+  with frozen depth; replay of base text and weight-space or KL regularizers
+  trade task accuracy for retention, and [Section 24.7](#sec_lm_merging) measures merging against replay.
+- The protocol fixes the split by message, selects on validation, pairs the
+  intervals over the 3,080 test items with three seeds, aligns the
+  from-scratch loop with Transformers' `Trainer` (weight decay, accumulation
+  normalization and the master copy being the drift sources), and checks the
+  ledger within 3 percent before the four claims.
+
 ### Exercises <a id="exercises" name="exercises"></a>
 
 1. **(derive) The ledger at 8B under ZeRO-3.** Derive the memory per GPU for
@@ -310,6 +1221,36 @@ chosen on the test split.
    restores the evaluation suite to within its interval of the base model at
    the top-4 depth, and the task accuracy that fraction costs; this is the
    bridge to [Section 24.7](#sec_lm_merging).
+1. **(derive) The bf16 absorption bounds.** From $\mathrm{ulp}(w) = 2^{\lfloor \log\_2 |w| \rfloor - 7}$ and the condition $|\Delta| \ge \frac{1}{2}\mathrm{ulp}(w)$
+   with $|\Delta| \approx \eta$, derive the sufficient bound $|w| < 256\eta$ and the necessary bound $|w| < 512\eta$;
+   evaluate both at η = 10⁻⁵ and 5 × 10⁻⁵ and compute the ulp at 1, 0.1 and
+   0.001.
+1. **(derive) The layer-wise discount.** For L = 28 and $\eta\_i = \eta \gamma^{L-1-i}$, compute the first
+   block's factor at γ = 0.5, 0.8 and 0.9, and the rate at η = 10⁻³; explain
+   why the discount is a soft version of freezing the early blocks.
+1. **(derive) The static ledger per arm.** Using 50.3 million parameters per
+   block, compute the trainable fraction and the static memory of the top-4,
+   top-14 and head-only arms of Qwen3-1.7B at 16 bytes for the trainable
+   parameters plus 2 bytes for the frozen weights; compare 6.3, 13.3 and 3.44
+   GB.
+1. **(derive) The logits term.** Compute the entries $b s V$ for 4,096 tokens and
+   vocabulary 151,936 (622,329,856) and the bytes at 2 and 4 bytes per entry;
+   state what the chunked loss holds live and what the chunk size trades.
+1. **(measure) The replay fraction.** For each replay fraction of the training
+   tokens, measure the retention delta and the task accuracy at the top-4
+   depth; find the fraction that restores the suite to within its interval of
+   the base model and state the task accuracy it costs.
+1. **(measure) Calibration of the two arms.** Fit temperature scaling on the
+   validation split and report `d2l.ece` before and after for the head and the
+   generative arms at $n = 1{,}024$; say which arm is better calibrated and whether the
+   ordering changes with temperature.
+1. **(check) Chunked against full loss.** Compare `d2l.chunked_lm_loss` with `F.cross_entropy(reduction='sum')` at three chunk
+   sizes; report the relative difference (target below $10^{-6}$) and the peak
+   memory of each.
+1. **(open) Schedule against frozen depth.** Compare the layer-wise schedule
+   at γ = 0.5 with the frozen top-4 arm at the same memory: is the schedule's
+   accuracy within the paired interval of the frozen arm's, and what does its
+   retention delta do?
 
 ## Supervised Instruction Tuning <a id="sec_lm_sft" name="sec_lm_sft"></a>
 
