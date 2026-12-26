@@ -527,45 +527,290 @@ per category or requires `--gpu`; and exact enumeration is capped at 500 paths.
 
 ## Agent Loops and Harnesses <a id="sec_lm_agent_loops" name="sec_lm_agent_loops"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "10.3 Agent Loops and Harnesses · T1").
-Blueprint: docs/llm/blueprints/ch10_agents.md section 10.3.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+On a repair task that needs five commands in a row, the model of [Section 27.1](#sec_lm_tool_calling) redoes a
+step it has already finished, because the output of that step scrolled out of
+a context it never managed. The opening cell is a 12-line scripted agent that
+applies the gold patch and succeeds, and the live model over three seeds
+prints outcome, steps, summed prompt tokens and generated tokens, with the
+summed prompt tokens exceeding the final context length by a large factor.
+When the agent fails, is it the model's failure or the harness's? An agent is
+a loop of observe, think and act whose success depends as much on the
+interface it is given and the context it keeps as on the model inside it.
 
-**Idea:** An agent is a loop of observe, think and act whose success depends as much on the interface it is given and the context it keeps as on the model inside it.
-**Opening:** On a repair task that needs five commands in a row, 10.1's model redoes a step it has already finished, because the output of that step scrolled out of a context it never managed. The concrete example is the opening cell: a 12-line scripted agent that applies the gold patch succeeds, and the live model over three seeds prints outcome, steps, summed prompt tokens and generated tokens, with the summed prompt tokens exceeding the final context length by a large factor. The open question: when the agent fails, is it the model's failure or the harness's?
-**Teaches:**
-- The loop: the model emits an action, the harness executes it in a sandbox and returns an observation, the episode ends on submit, a step limit, a context overflow or a format limit; `tab_lm_al_notation` maps the loop's objects to `tab_rl_notation` (prompt, agent turns, observations, trajectory, policy, reward as the hidden-test outcome).
-- Code as the action space and the agent-computer interface: a bash-only interface, an interface with file viewing and editing commands (SWE-agent's ACI), and CodeAct (a Python program as the action); observations formatted to at most 2,000 characters (head and tail) with the exit code.
-- Long horizons: token cost with and without prefix caching (the quadratic sum against the linear one), truncation, observation masking (keep the last k observations verbatim), compaction (ask the model for a summary at half the budget), file memory and subagents (described, exercised); interleaved thinking, a tool call inside the reasoning trace, as 9.6's bridge arrives here.
-- Agent Skills: a `SKILL.md` folder with name and description loaded at startup, the full instructions loaded only when a task matches, bundled scripts loaded on execution; progressive disclosure as a context policy for procedural knowledge, with the token cost of each stage measured on the repair tasks.
-- A failure taxonomy (`tab_lm_al_failures`: format, action loop, context overflow, navigation, edit failure, wrong fix, regression, tampering, no submit) with hand-labeling agreement on 30 failed episodes; cost and latency accounting per episode.
-**Derivation:** Token cost over an episode of T steps with initial context c0, generated a_s and observed o_s tokens per step: without caching P equals T c0 plus the sum over s of (T minus s)(a_s plus o_s); with caching P equals c0 plus the sum of (a_s plus o_s); at constant u per step these are T c0 plus u T(T minus 1)/2 against c0 plus u(T minus 1). Smallest case: c0 800, 12 steps, 300 tokens each, giving 29,400 against 4,100. When compaction pays: replacing H history tokens by a summary of S tokens costing phi S saves tokens only for the remaining steps R above phi S/(H minus S) without caching, or (phi S plus c0 plus S)/(H minus S) with it; masking costs no generated tokens so its break-even is near zero. Check cells recompute the identity from logged lengths (exact for the full policy) and simulate the break-even for T 5 to 40 and phi in {1, 4} (within one step of the formula).
-**Notebook:**
-1. Question: interface or context policy: which moves success and cost more for a 4B agent on 30 repair tasks under a small context budget?
-2. Model and data: Qwen3.5-4B (text-only, non-thinking, temperature 0.7, top-p 0.8, at most 512 new tokens per step; Qwen3-4B as the fallback by the pilot rule), the book-authored `repair30` (ten Python modules of 40 to 80 lines, three injected bugs each, 4 visible and 4 to 8 hidden pytest tests; success is every fail-to-pass and pass-to-pass hidden test passing with no tampering) and `dev10` for calibration; `max_steps` 15; `max_ctx_tokens` chosen on `dev10` from {3,072, 4,096, 6,144, 8,192} as the smallest value at which the base configuration overflows in 15 to 40% of episodes, written into the notebook before the test run.
-3. Arms: ACI with full context, with observation masking (k 3) and with compaction, plus bash-only with full context; seeds 0 and 1, with a pre-registered rule adding seed 2 for all four cells only if a claimed contrast has an interval including zero while its point estimate exceeds the between-seed difference; 240 episodes (360 at most), run offline with vLLM (`run_grid.py`, committed) and analyzed from `lm-agent-runs-ablation`. A skills arm (ACI plus a build-and-test skill) is a fifth cell only if the budget allows; otherwise the skill's token cost is measured on `dev10` and the arm is the open exercise.
-4. Checks: `Sandbox.selftest()` prints CONTAINED or ESCAPED for ten threats (infinite loop, memory bomb, fork bomb, disk fill, many files, outbound connection, read and write outside the workdir, secrets in the environment, signals to other processes) and asserts agreement with `capabilities()`; the grader passes 30 of 30 gold patches, 0 of 30 unpatched, and flags tampering; a scripted oracle policy solves 30 of 30 under all three interfaces and a random-edit policy 0 of 30; policy unit tests (system prompt and first user message preserved; at most k observations verbatim after masking; compaction leaves the last two steps; prompts within budget or `ctx_overflow`, never silent truncation); replay determinism; the token identity.
-5. Claim that survives noise: the interface contrast (ACI minus bash) exceeds the task-cluster bootstrap interval and the seed spread; masking and compaction lower summed prompt tokens at equal or better success; masking matches compaction at lower cost (the direction of the cited result at much larger scale); a floor effect in the bash cell is reported, not tuned away. Metrics: success per task (mean over seeds), steps, summed prompt tokens (uncached convention stated), generated tokens, wall seconds split into tool and model, failure labels, status counts.
-6. Reused pieces: `d2l.ToolRegistry`, `d2l.tool_chat` and `d2l.parse_tool_calls` (10.1), `d2l.generate`, `d2l.paired_bootstrap(cluster=task_id)`, `d2l.config_memory` (the cache arithmetic for the chosen model).
-7. T1 configuration: the interactive cells run ten development tasks with one seed on two cells (bash with full, ACI with masking) through HF generation in at most 15 minutes; the grid is committed. Hosts A9.
-**Figures:** `fig_lm_agent_loop` (loop, sandbox, context policy, skill folder with its three disclosure stages); `fig_lm_al_grid` (success per cell with task-cluster intervals and the four paired contrasts) (plot); `fig_lm_al_cost` (success against mean summed prompt tokens with the frontier; reused in 10.5) (plot). Tables `tab_lm_al_notation`, `tab_lm_al_interfaces`, `tab_lm_al_failures`, `tab_lm_sbx_limits`, `tab_lm_repair30`.
-**Restate / forward:** `sec_mdp` (episode, horizon, a step limit as truncation, the context as the state); `sec_imitation` and `subsec_il_error_bounds` (compounding error, one paragraph, then measured as per-step hazard); `sec_kv-cache` (prefill against decode, not re-derived); `tab_rl_notation`. Forward: 10.5 (reliability over repeated trials).
-**Exercises:** 8. Derive: tokens per episode against horizon with and without caching; the compaction break-even with a cache hit rate h; the recovery horizon from the per-step hazard (success after m steps as (1 minus eta(1 minus r))^m). Measure: the mask window k in {1, 3, 6} on `dev10` with two seeds; whole-file rewrite against replace-by-lines as the edit tool; the fork bomb against `RLIMIT_NPROC`. Check: a test-running subagent that returns only the summary line. Open: a `SKILL.md` for the project's build and test procedure, with its progressive-disclosure token cost on the ten development tasks, against a notes file and a subagent.
-**Writer notes:**
-- Additions over the blueprint: Agent Skills as the harness mechanism for procedural knowledge (progressive disclosure is a context policy; teach it as one, with measured token cost per stage; cite the standard page and the Anthropic post, quote no client counts), interleaved thinking (one paragraph: a tool result inside the trace; Qwen3.8's `preserve_thinking` keeps earlier reasoning across turns), and assignment A9 (the grid's machine checks become the grader; the floor is committed with its noise margin after the first run). The agent is Qwen3.5-4B by Table 5; recompute the memory arithmetic and re-run the pilot rule on `dev10`.
-- The sandbox is accident-grade: each run is a fresh process with a replaced environment (no inherited `HF_TOKEN` or keys), resource limits (`RLIMIT_CPU`, `RLIMIT_AS` which is virtual size and not enforced on macOS, `RLIMIT_FSIZE`, `RLIMIT_NOFILE`, `RLIMIT_NPROC` which is per user), a wall timeout with a group kill, output capped at 20,000 bytes, a workdir watchdog; the isolation ladder is `bwrap` (network, PID and IPC unshared, read-only binds), then `unshare`, then limits only with a banner. Run the self-test on the actual host, never trust the design. Kernel exploits and side channels are out of scope (a gVisor container or a microVM is the adversary-grade answer).
-- Stateless bash: `cd` and variables do not persist between commands; say so in the interface description. Small tasks hide context problems, which is why the budget is lowered on purpose; state it. A scaffold change can move success as much as a model change; always report the harness with the model. Hidden tests exist to catch overfitting to visible ones, and an agent that edits `tests/` must not pass.
-- Summed prompt tokens depend on the caching convention; the cell flag states it. Qwen3's template drift breaks prefix caches silently; Qwen3.5 is prefix-stable (10.1), one reason the agent is Qwen3.5-4B.
-- Reference oracle: `mini-swe-agent` (bash-only, MIT) on `dev10` through a local vLLM endpoint serving the same model; SWE-agent for the ACI; smolagents for CodeAct (its restricted interpreter is not a security boundary). SWE-bench Verified is discussed (500 tasks, 12 repositories, Docker per task, about 120 GB) and not run.
-- Library additions: `d2l.Sandbox(workdir=None, cpu_s=10, mem_mb=2048, fsize_mb=10, nofile=64, extra_procs=64, timeout_s=20, max_out=20000, workdir_cap_mb=50, net='auto', fs='auto')` with `.run`, `.put`, `.capabilities()`, `.close()` and `Sandbox.selftest()`; `d2l.run_python(code, timeout=5.0)`; `d2l.Episode(task, registry, sandbox, system_prompt, policy='full', max_steps=15, max_ctx_tokens=4096)` with `.prompt_text`, `.observe`, `.done`, `.status`, `.stats`, `.messages`; `d2l.run_batch(episodes, gen_fn, max_new_tokens=512)` (lockstep); the three interface factories; `d2l.context_policy(name)` for `full`, `mask`, `compact` (add `skills` for the skills policy); `d2l.load_repair30(split)`, `d2l.grade_repair(task, workdir)`, `d2l.failure_labels`, `d2l.cost_report`. Artifacts `lm-repair30`, `lm-repair30-dev10` (MIT-0), `lm-agent-runs-ablation` (manifest with grid config, seeds, engine version, model revision, probe exit codes and the chosen rung).
-- Settle at authoring: whether the skills cell joins the grid or stays an exercise (budget); whether Docker or `bwrap` exists on the build host (answer not known; the ladder handles both). Detail: blueprint ch10 §10.3 (sandbox design, `repair30` construction, the stopping rule).
-**Sources:**
-- Papers: [ReAct](https://arxiv.org/abs/2210.03629) (reasoning and acting interleaved); [CodeAct](https://arxiv.org/abs/2402.01030) (code as the action space); [SWE-agent](https://arxiv.org/abs/2405.15793) (the agent-computer interface); [The Complexity Trap](https://arxiv.org/abs/2508.21433) (observation masking against summarization on SWE-bench Verified; the direction of H3); [MemGPT](https://arxiv.org/abs/2310.08560) (external memory and context paging); [SWE-smith](https://arxiv.org/abs/2504.21798) (bug injection for task construction; the model for `repair30`).
-- Code and documentation: [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent) (the oracle); [smolagents](https://github.com/huggingface/smolagents) (CodeAct); [SWE-bench](https://github.com/SWE-bench/SWE-bench) (the harness, MIT); [Agent Skills standard](https://agentskills.io/) (`SKILL.md` format and progressive disclosure; specification linked from the page); Python [resource](https://docs.python.org/3/library/resource.html) and [subprocess](https://docs.python.org/3/library/subprocess.html) documentation (the exact semantics of the limits).
-- Courses, tutorials and blogs: Anthropic, [Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents), [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), [Writing effective tools for AI agents](https://www.anthropic.com/engineering/writing-tools-for-agents) and [Equipping agents with Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills); Lilian Weng, [LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/); Chip Huyen, [Agents](https://huyenchip.com/2025/01/07/agents.html); [Berkeley LLM Agents (Fall 2024)](https://llmagents-learning.org/f24); [Hugging Face Agents Course](https://huggingface.co/learn/agents-course/unit0/introduction); [Qwen3.8 README](https://github.com/QwenLM/Qwen3.8) (`preserve_thinking`, the interleaved-thinking paragraph).
--->
+### The Loop and Its Notation <a id="al-loop" name="al-loop"></a>
+
+The model emits an action; the harness executes it in a sandbox and returns an
+observation; the loop repeats until the episode ends on `submit`, a step limit, a
+context overflow or a format limit. An episode is the MDP of [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp) at the token
+or turn level: the prompt is the start state, each agent turn $y^{(m)}$ is an
+action, each observation $o^{(m)}$ is what the environment returns, a step limit is
+truncation, and the context itself is the state. The hidden-test outcome is
+the reward, and the loop's objects map to the notation of `tab_rl_notation` as follows:
+
+| loop object | RL notation | meaning |
+|---|---|---|
+| prompt | $x$ | task instruction and system prompt |
+| agent turn $m$ | action $y^{(m)}$ | tool call or message written by the model |
+| observation | environment step | sandbox output returned as text |
+| trajectory | trajectory $\tau$ | prompt, turns and observations up to `submit` |
+| policy | $\pi\_\theta$ | the agent model |
+| reward | $r(\tau)$ | the hidden-test outcome, 0 or 1 |
+
+[Section 27.4](#sec_lm_agentic_rl) extends this table with $M$ turns, histories $h\_m$, turns $y^{(m)}$, observations
+$o^{(m)}$, the environment $P\_{\text{env}}$ and a loss mask $\kappa\_t$ in $\\{0, 1\\}$.
+
+The compounding-error paragraph of [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation) applies directly: with per-step
+disagreement $\varepsilon \le 1$ bounded on the expert's states (condition (i)) the shortfall
+can grow as $\varepsilon T(T+1)/2 \le \varepsilon T^2$, while bounded on the learner's own states (condition (ii)) it
+is at most $u\varepsilon T$ when one wrong step costs at most $u$ ([Quadratic and Linear Error Growth](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_error_bounds)). In an agent the
+context is the state the model acts from, so the per-step error is a hazard
+$\eta$: if a deviation is recovered with probability $r$, the chance that no
+unrecovered error remains after $m$ steps is $(1 - \eta(1 - r))^m$, and the notebook measures
+$\eta$ from the failure labels rather than assuming a constant. The prompt plus
+the accumulated turns and observations is the state passed to the policy at
+each step; the replay is deterministic and the token identity is checked.
+
+### Code as the Action Space <a id="al-interfaces" name="al-interfaces"></a>
+
+The action is code in three interfaces, each a different agent-computer
+interface (ACI):
+
+| interface | action space | tools and observation |
+|---|---|---|
+| bash-only | one shell command per turn | stateless shell; `cd` and variables do not persist; output capped at 2,000 characters head and tail plus the exit code |
+| ACI | shell plus file viewing, editing and search commands | the SWE-agent file viewer and editor; the same observation cap and exit code |
+| CodeAct | one Python program per action | executed in an interpreter; stdout returned; the restricted interpreter is not a security boundary |
+
+`d2l.bash_interface`, `d2l.aci_interface` and `d2l.codeact_interface` build the three, and each observation is formatted to at most
+2,000 characters, keeping head and tail, with the exit code beside it. The
+bash-only interface is stateless, and its description says so; a reader who
+expects `cd` to carry between commands misreads the action space. A scaffold
+change can move success as much as a model change, so every result reports the
+harness with the model. Hidden tests exist to catch overfitting to visible
+ones, and an agent that edits `tests/` must not pass.
+
+### Context over Long Horizons <a id="al-context" name="al-context"></a>
+
+The prompt is resent at every step, so its cost grows quadratically with the
+horizon unless the cache is reused. Let $c\_0$ be the initial prompt tokens, $T$
+the number of steps and $a\_s$ and $o\_s$ the generated and observed tokens at step
+$s$. Summing the prompts recomputed from scratch gives
+
+$$P\_{\text{full}} = T c\_0 + \sum\_{s=1}^{T-1} (T - s)(a\_s + o\_s),$$
+
+while with prefix caching each token is prefilled once and
+
+$$P\_{\text{cache}} = c\_0 + \sum\_{s=1}^{T-1} (a\_s + o\_s).$$
+
+At a constant $u$ tokens per step these are $T c\_0 + u T(T-1)/2$ against $c\_0 + u(T-1)$; with $c\_0 = 800$, $T = 12$ and
+$u = 300$ the two totals are $29{,}400$ and $4{,}100$. The cache reuses the keys and values of an
+unchanged prefix ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)), and prefill and decode differ as that section
+describes; the identity is checked against the logged lengths, exact for the
+full policy. Qwen3's template drift breaks prefix caches silently, while
+Qwen3.5 is prefix-stable ([Section 27.1](#sec_lm_tool_calling)), which is why the agent of this section is
+Qwen3.5-4B.
+
+The context policies trade what the model sees against tokens. **Full** keeps
+every turn and observation. **Observation masking** keeps the last $k$
+observations verbatim and replaces the older ones with a short placeholder; it
+costs no generated tokens, so its break-even is near zero. **Compaction** asks
+the model for a summary of the history at half the context budget; replacing
+$H$ history tokens by a summary of $S$ tokens that costs $\phi S$ generated tokens
+pays only when the remaining steps $R$ exceed $\phi S/(H - S)$ without caching, or $(\phi S + c\_0 + S)/(H - S)$ with
+it. **File memory and subagents** move state out of the prompt: a file written
+by the agent is memory it can read back, and a subagent runs a subtask in a
+separate context and returns only its report. **Interleaved thinking** is the
+other side of the same budget: a tool result arrives inside a reasoning trace,
+and Qwen3.8's `preserve_thinking` keeps earlier reasoning across turns, the bridge from the
+thinking models of [Section 26.6](24_chapter_lm-09-reasoning.md#sec_lm_sequential_tts).
+
+Observation masking keeps the last $k$ observations verbatim and no more; a
+test asserts at most $k$ observations survive and that compaction leaves the
+last two steps. A prompt within the budget is passed whole, or the episode
+ends with `ctx_overflow`, never with silent truncation. Truncation and context overflow
+are different endings and are counted separately.
+
+### Agent Skills and Progressive Disclosure <a id="al-skills" name="al-skills"></a>
+
+An Agent Skill is a folder with a `SKILL.md` file: its name and description are
+loaded at startup, the full instructions are loaded only when a task matches,
+and bundled scripts are read only when they are executed. That three-stage
+loading is **progressive disclosure**, a context policy for procedural
+knowledge: the startup cost is a line or two per skill, the full procedure is
+paid only on the tasks that need it, and a script is paid only at execution.
+The notebook measures the token cost of each stage on the repair tasks; when
+the skills cell joins the grid it is ACI plus a build-and-test skill, and
+otherwise a `SKILL.md` for the project's build and test procedure is the open
+exercise, with its token cost measured against a notes file and a subagent.
+
+### Failure Taxonomy and Cost Accounting <a id="al-failures" name="al-failures"></a>
+
+Failed episodes are labelled with one of nine labels:
+
+| label | what it is |
+|---|---|
+| format | the action does not parse as a tool call or a code block |
+| action loop | a command or action already issued is repeated |
+| context overflow | the prompt exceeds the context budget and the episode ends |
+| navigation | the agent cannot find the file or function to edit |
+| edit failure | the edit does not apply or leaves a syntax error |
+| wrong fix | tests run but the hidden tests fail |
+| regression | a test that passed before now fails |
+| tampering | tests or grader files are edited instead of the code |
+| no submit | the episode ends at a step, context or format limit without `submit` |
+
+Two hand labelers label 30 failed episodes and the agreement is reported with
+the per-label counts. Each episode also records cost and latency split into
+model and tool seconds, steps, generated tokens and summed prompt tokens; the
+summed-prompt convention is stated, because the cached and uncached counts
+differ by the quadratic factor above. Status counts (`submit`, `step_limit`, `ctx_overflow`, `format_limit`) are
+reported beside the labels; a cut generation is a valid prefix, not a valid
+output, and the exit code of every tool call is kept.
+
+### What the Notebook Measures <a id="al-notebook" name="al-notebook"></a>
+
+The notebook asks whether the interface or the context policy moves success
+and cost more for a 4B agent on 30 repair tasks under a small context budget.
+
+The model is Qwen3.5-4B (text-only, non-thinking, temperature 0.7, top-$p$
+0.8, at most 512 new tokens per step; Qwen3-4B is the fallback by the pilot
+rule). The tasks are the book-authored `repair30`: ten Python modules of 40 to 80
+lines, three injected bugs each, four visible and four to eight hidden pytest
+tests, with success defined as every fail-to-pass and pass-to-pass hidden test
+passing and no tampering; `dev10` is the ten-task calibration split. `max_steps` is 15,
+and `max_ctx_tokens` is chosen on `dev10` from $\\{3{,}072, 4{,}096, 6{,}144, 8{,}192\\}$ as the smallest value at which the base
+configuration overflows in 15 to 40% of episodes, written into the notebook
+before the test run.
+
+The arms are ACI with full context, with observation masking ($k = 3$) and with
+compaction, plus bash-only with full context; seeds 0 and 1 run, with a
+pre-registered rule adding seed 2 for all four cells only if a claimed
+contrast has an interval including zero while its point estimate exceeds the
+between-seed difference. That is 240 episodes (360 at most), run offline with
+vLLM (`run_grid.py`, committed) and analyzed from `lm-agent-runs-ablation`. A skills arm (ACI plus a
+build-and-test skill) is a fifth cell only if the budget allows; otherwise the
+skill's token cost is measured on `dev10` and the arm is the open exercise.
+
+The checks are: `Sandbox.selftest()` prints CONTAINED or ESCAPED for ten threats (infinite
+loop, memory bomb, fork bomb, disk fill, many files, outbound connection,
+reading outside the workdir, writing outside the workdir, secrets in the
+environment, signals to other processes) and asserts agreement with `capabilities()`; the
+grader passes 30 of 30 gold patches, 0 of 30 unpatched, and flags tampering; a
+scripted oracle policy solves 30 of 30 under all three interfaces and a
+random-edit policy 0 of 30; policy unit tests check that the system prompt and
+first user message are preserved, at most $k$ observations are verbatim after
+masking, compaction leaves the last two steps, and prompts stay within budget
+or end as `ctx_overflow`; replay is deterministic and the token identity holds.
+
+The claims that survive the noise are: the interface contrast (ACI minus bash)
+exceeds the task-cluster bootstrap interval and the seed spread; masking and
+compaction lower summed prompt tokens at equal or better success; masking
+matches compaction at lower cost, the direction of the cited result at much
+larger scale; and a floor effect in the bash cell is reported, not tuned away.
+Reported per cell are success per task (mean over seeds), steps, summed prompt
+tokens with the uncached convention stated, generated tokens, wall seconds
+split into tool and model, failure labels and status counts.
+
+The reused pieces are `d2l.ToolRegistry`, `d2l.tool_chat` and `d2l.parse_tool_calls` from [Section 27.1](#sec_lm_tool_calling), `d2l.generate`, `d2l.paired_bootstrap(cluster=task_id)` from [Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites), and `d2l.config_memory`
+for the cache arithmetic of the chosen model. The T1 configuration runs the
+interactive cells on ten development tasks with one seed on two cells (bash
+with full context and ACI with masking) through Hugging Face generation in at
+most 15 minutes; the grid is committed. The section hosts assignment A9.
+
+The sandbox is accident-grade, not adversary-grade, and says so in a banner.
+Each run is a fresh process with a replaced environment (no inherited `HF_TOKEN` or
+keys), resource limits, a wall timeout with a group kill, output capped at
+20,000 bytes and a workdir watchdog; the isolation ladder is `bwrap` (network, PID
+and IPC unshared, read-only binds), then `unshare`, then limits only with the
+banner. The self-test runs on the actual host, never trusting the design;
+kernel exploits and side channels are out of scope, and a gVisor container or
+a microVM is the adversary-grade answer. The limits and their mechanisms are:
+
+| limit | default | mechanism |
+|---|---|---|
+| CPU time | 10 s | `RLIMIT_CPU` |
+| address space | 2,048 MB | `RLIMIT_AS`, virtual size, not enforced on macOS |
+| file size | 10 MB | `RLIMIT_FSIZE` |
+| open files | 64 | `RLIMIT_NOFILE` |
+| extra processes | 64 | `RLIMIT_NPROC`, per user |
+| wall timeout | 20 s | group kill |
+| output | 20,000 bytes | cap on stdout and stderr |
+| workdir | 50 MB | watchdog |
+
+Reference oracles are `mini-swe-agent` (bash-only, MIT) on `dev10` through a local vLLM
+endpoint serving the same model, SWE-agent for the ACI and smolagents for
+CodeAct (its restricted interpreter is not a security boundary). SWE-bench
+Verified is discussed and not run: 500 tasks, 12 repositories, a Docker
+container per task, about 120 GB. The artifacts are `lm-repair30` and `lm-repair30-dev10` (MIT-0), with
+`lm-agent-runs-ablation` carrying the manifest of grid configuration, seeds, engine version, model
+revision, probe exit codes and the chosen rung. The notebook states that the
+context budget was lowered on purpose, because small tasks hide context
+problems, and that the model's template was chosen for prefix stability.
+
+<!-- Figure slot: fig_lm_agent_loop: the loop, sandbox, context policy and skill folder with its three disclosure stages. -->
+<!-- Figure slot: fig_lm_al_grid: success per cell with task-cluster intervals and the four paired contrasts. -->
+<!-- Figure slot: fig_lm_al_cost: success against mean summed prompt tokens with the frontier; reused in Section 27.5. -->
+
+### Summary <a id="summary-3" name="summary-3"></a>
+
+- An agent is a loop of observe, think and act: the model emits an action, the
+  sandbox returns an observation, and the episode ends on `submit`, a step limit, a
+  context overflow or a format limit; the loop's objects map to `tab_rl_notation`, with the
+  hidden-test outcome as reward.
+- Compounding error applies with the context as the state: condition (i) on
+  the expert's states can give $\varepsilon T^2$, condition (ii) on the learner's own states
+  at most $u\varepsilon T$, and with per-step hazard $\eta$ and recovery $r$ the error-free
+  chance after $m$ steps is $(1 - \eta(1 - r))^m$.
+- Code is the action space: bash-only is stateless, ACI adds file viewing and
+  editing, CodeAct executes a Python program; observations keep head and tail
+  to 2,000 characters with the exit code, and hidden tests defeat visible-test
+  overfitting.
+- Prompt cost is $T c_0 + \sum\_{s}(T-s)(a\_s+o\_s)$ without prefix caching against $c_0 + \sum\_s(a\_s+o\_s)$ with it (29,400
+  against 4,100 at $c_0 = 800$, $T = 12$, $u = 300$); masking, compaction, file memory, subagents
+  and interleaved thinking manage the horizon, with compaction break-even at
+  $\phi S/(H-S)$ or $(\phi S + c_0 + S)/(H-S)$.
+- Agent Skills load a name and description at startup, full instructions when
+  a task matches and bundled scripts on execution; progressive disclosure is a
+  context policy whose token cost is measured on the repair tasks.
+- Failed episodes carry one of nine labels (format, action loop, context
+  overflow, navigation, edit failure, wrong fix, regression, tampering, no
+  submit), with hand-labeler agreement on 30 episodes and cost split into
+  model and tool seconds.
+- The notebook compares ACI and bash interfaces and full, masking and
+  compaction contexts on `repair30` with Qwen3.5-4B, checks the sandbox, grader,
+  oracle policies, masks and determinism, and reports success, tokens, time,
+  labels and status counts.
+
+### Exercises <a id="exercises-3" name="exercises-3"></a>
+
+1. **(derive) Tokens per episode against the horizon.** Derive $P\_{\text{full}}$ and $P\_{\text{cache}}$
+   over an episode of $T$ steps, verify the $29{,}400$ and $4{,}100$ case at $c_0 = 800$ and $u = 300$,
+   and plot their ratio against $T$ at fixed $c_0$ and $u$.
+1. **(derive) Compaction with a cache hit rate.** Derive the compaction
+   break-even when only a fraction $h$ of the history's prefix cache survives
+   compaction, and check the $h = 0$ and $h = 1$ limits against the formulas in the
+   text.
+1. **(derive) The recovery horizon.** From the per-step hazard $\eta$ and
+   recovery probability $r$, derive success after $m$ steps as $(1 - \eta(1 - r))^m$; find the
+   $m$ at which it falls below one half for $\eta = 0.1$ and $r = 0.5$, and state which
+   assumption the independence of steps hides.
+1. **(measure) The mask window.** On `dev10` with two seeds, compare
+   observation-masking windows $k \in \\{1, 3, 6\\}$ for success, summed prompt tokens and
+   steps; state which window the cost and accuracy trade selects.
+1. **(measure) Whole-file rewrite against line edits.** Compare a whole-file
+   rewrite tool with a replace-by-lines edit tool on the same ACI tasks;
+   report edit failure rate, syntax error rate and tokens per successful edit.
+1. **(measure) The fork bomb against `RLIMIT_NPROC`.** Run the fork-bomb threat from `Sandbox.selftest()`
+   with `RLIMIT_NPROC` set at 16, 64 and unlimited, and report whether the sandbox
+   contains it, what the selftest prints and how `capabilities()` changes.
+1. **(check) A test-running subagent.** Implement a subagent that runs the
+   visible tests and returns only the summary line; check that the parent
+   context gains the summary without the test output, and that the subagent's
+   own tokens are charged to the episode cost.
+1. **(open) A `SKILL.md` for build and test.** Write a `SKILL.md` for the project's build
+   and test procedure and measure its progressive-disclosure token cost on the
+   ten development tasks; compare it with a notes file and a subagent on the
+   same tasks.
 
 ## Training Agents with Reinforcement Learning <a id="sec_lm_agentic_rl" name="sec_lm_agentic_rl"></a>
 
