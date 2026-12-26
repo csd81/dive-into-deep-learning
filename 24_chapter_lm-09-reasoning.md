@@ -178,6 +178,932 @@ exercise takes up with a vocabulary-agnostic sorted-probability loss
 either samples or distributions; the experiment below asks which is worth its
 storage.
 
+### What Distillation Transfers: Logits, Features and Samples <a id="kd-kinds" name="kd-kinds"></a>
+
+Knowledge distillation is the transfer of a teacher model's behaviour to a
+smaller student, and the transfer can happen through three kinds of signal.
+**Response-based** distillation uses the teacher's output for an input: either
+the sampled token sequence or the full distribution over the next token.
+**Feature-based** distillation matches intermediate representations — a hidden
+layer's activations, an attention map, a similarity matrix — with a projection
+when the student's width differs. **Relation-based** distillation matches the
+relationships among examples (the teacher's preference ordering or similarity
+structure) rather than a per-example label. The chapter's notebooks use the
+response-based signals because they need only a forward pass of the teacher
+and no architectural pairing; the feature-based forms are named as the
+alternative whose cost is an architectural decision (which layer, which
+projection, which loss weight) and whose benefit is the denser signal when the
+output alone is sparse.
+
+The black-box and white-box distinction is the access the teacher's interface
+gives. A teacher behind an API returns text: the student can use the
+sequence-level signal (its samples) and any ranking or log-probability the API
+exposes, but not the full logit distribution over the vocabulary. A teacher
+whose weights and tokenizer are local is a white-box teacher: the student can
+score the teacher's distribution at any prefix and use the token-level signals
+(top-$k$ logits, full vocabularies, sampled estimates). The chapter's
+Qwen3-1.7B teacher is white-box and the Qwen3.5-2B teacher's vocabulary
+differs, which is why the younger model's section includes a sequence-level
+fallback and a vocabulary-agnostic loss; the API teacher's only signal is the
+sample and, when offered, the returned log-probabilities of the sampled
+tokens. The teacher's output should be treated as a distribution over the same
+tokenization the student will use; when the tokenizers differ, the logit
+signal is not directly comparable, and the section's cross-tokenizer
+subsection derives the alternatives.
+
+Distillation is also different from RLHF and from ordinary SFT in what the
+signal is. SFT on human-written answers is hard-label supervised learning; the
+label is a sample from a human's distribution, and the loss is a forward
+cross-entropy whose optimum is the human distribution. Sequence-level
+distillation on the teacher's samples is SFT with the teacher as the human:
+the optimum is the teacher's distribution, and the sampled targets carry that
+distribution's noise. Token-level distillation on the teacher's logits is the
+same objective with the label distribution supplied exactly rather than
+sampled, which is the Rao-Blackwellization of the sequence-level objective:
+conditioning on the teacher's prefix, the variance of the label signal falls
+and the expectation is unchanged. RL with a reward model is a different
+objective with the reward as a scalar at the end of the response;
+distillation's signal is a distribution at every position with no scalar
+reward. A distillation loss can be written as a per-token KL to the teacher,
+which is the same form as an RLHF's KL term with the teacher as the reference
+and a zero reward, the link the later subsection makes.
+
+The three decisions of the method's table — who generates the prefixes, what
+labels each position, which divergence — are the axes on which the
+literature's names sit. *Distillation* very often means the teacher's own
+prefixes with full distributions; *sequence-level distillation* means the
+teacher's sampled sequences; *data-free* or *generative* distillation samples
+prompts and responses from the teacher with no task data; *self-distillation*
+makes the teacher and the student the same family (a later checkpoint, a
+different temperature, an ensemble's soft targets); *online* distillation
+scores with the teacher while the student trains. The chapter's comparison is
+at fixed student tokens and fixed prompts, and the axes are named with every
+arm so that a result is comparable to the literature's other settings.
+
+The teacher's quality is the ceiling of the student's target. A student's best
+fit to a teacher is the teacher's distribution; if the teacher is wrong on a
+question, the distillation objective pushes the student toward the teacher's
+wrong distribution, and the student's task accuracy can be below SFT on the
+human answers. The chapter's notebook includes SFT on human solutions as the
+control arm for exactly this reason: the comparison of a distribution arm with
+the sample arm at matched tokens is the distillation question, while the
+comparison with the human SFT is the teacher-quality question. A stronger
+teacher can be a better or a worse signal, and the difference is the teacher's
+own accuracy and calibration; the distillation's ceiling is the teacher's, and
+the student's capacity is the other ceiling.
+
+### Forward KL, the Chain Rule and the Expected Loss <a id="kd-forward-kl" name="kd-forward-kl"></a>
+
+The forward Kullback-Leibler divergence from a teacher distribution $P$ to a
+student $Q$ over the vocabulary at a position is $D\_{\text{KL}}(P \Vert Q) = \sum\_a P(a)\log(P(a)/Q(a))$, which equals the
+cross-entropy of $Q$ under $P$ minus the teacher's entropy $H(P)$. The entropy is
+a constant of the teacher and the position, so minimizing the forward KL is
+minimizing the cross-entropy with soft labels; the gradient with respect to
+the student's pre-softmax logit $z\_a$ is $q\_a - p\_a$ at $\kappa = 1$: the student's probability
+minus the teacher's. The full-vocabulary objective is the sum over positions
+and tokens of the per-position divergences with the teacher's prefixes.
+
+The chain rule that makes the token-level loss equal the sequence-level
+objective is the decomposition of the sequence KL by the product rule. For
+sequences $y$ and the teacher and student distributions over them, $P(y) = \prod\_t P(y\_t \mid y\_{<t})$ and
+$Q(y) = \prod\_t Q(y\_t \mid y\_{<t})$, so the log-ratio telescopes into a sum of per-token log-ratios. Taking
+the expectation with respect to $P$ gives $D\_{\text{KL}}(P \Vert Q) = \mathbb{E}\_{y \sim P}[\sum\_t \log P(y\_t\mid y\_{<t}) - \log Q(y\_t\mid y\_{<t})]$, and pushing the expectation
+inside the sum, at position $t$ the prefix is distributed as the teacher's
+prefix, so the term is the expected per-position KL $\mathbb{E}\_{y\_{<t} \sim P}[D\_{\text{KL}}(P(\cdot\mid y\_{<t}) \Vert Q(\cdot\mid y\_{<t}))]$. The per-position KL
+loss on the teacher's own prefixes with each prefix weighted by the teacher's
+likelihood is therefore the sequence KL exactly, and the empirical average
+over teacher-sampled prefixes is a Monte Carlo estimate of it.
+
+Two estimates of the same quantity are compared. The **sequence-level**
+estimate draws $m$ full sequences from the teacher and evaluates the log-ratio
+at those sequences: the estimator is unbiased and its variance is the variance
+of the sequence log-ratio, which is a sum of per-token terms and grows with
+the sequence length. The **token-level** estimate at the teacher's prefixes
+evaluates the per-position KL exactly at every position (the whole vocabulary
+is summed) and only the prefixes are sampled; its variance is the variance of
+the per-position KL across the teacher's prefixes, which is smaller because
+the within-position sum is exact. The Rao-Blackwellization is the difference
+between averaging the exact per-position function at sampled prefixes and
+averaging a one-sample estimate at sampled full sequences; the former has the
+same expectation and lower variance, and its cost is the teacher's forward
+pass at the prefix (which the sequence-level method also pays) and the storage
+of a distribution per position.
+
+The temperature appears inside the softmax: the teacher's and student's logits
+are divided by $\kappa$ before the softmax and the loss is computed on the scaled
+distributions. Scaling the logits by $1/\kappa$ is not a change of the objective's
+expectation only; it changes the distribution: the temperature $\kappa > 1$ flattens
+the teacher's distribution, exposing the relative probabilities of the
+low-probability tokens (the "dark knowledge"), and it changes the gradient
+with respect to the student's unscaled logits by the factor $1/\kappa$ from the
+softmax's derivative and another $1/\kappa$ from the cross-entropy's derivative with
+respect to the scaled logit — the $\kappa^2$ factor of the chapter. The gradient of
+the scaled loss with respect to the student's unscaled logits is $(q - p)/\kappa$, and a
+common practice multiplies the loss by $\kappa^2$ to restore the gradient's scale,
+which is why a temperature changes the effective learning rate of the logits.
+The notebook's check compares the gradient with $q - p$ at $\kappa = 1$ and the $\kappa^2$ factor
+at a small $\kappa$ against autograd.
+
+The forward KL's mass-covering behavior comes from the expectation over $P$:
+the loss sums over all tokens with the teacher's probabilities, so a token the
+teacher assigns probability $p$ but the student assigns a tiny $q$ contributes
+$p \log(p/q)$, which is large when $p$ is not tiny and $q$ is tiny; the student is
+pushed to give mass to every token the teacher gives mass. If the teacher
+assigns mass $p$ to a token the student's factorization cannot represent well
+(the toy's impossible-sequences case), the student must place mass there, and
+the mass comes from sequences the teacher does not emit. The mode-seeking
+reverse KL, by contrast, weights the log-ratio by $Q$, so it places mass where
+the student is, and its cost is coverage.
+
+The full-vocabulary loss's storage is the reason for the top-$k$ compression.
+The full forward KL at one position needs the teacher's whole distribution
+over the 151,936 vocabulary entries (303,872 bytes per token in bf16); the
+storage of a cache of positions is the product of the number of tokens and the
+bytes. The top-$k$ and tail-bucket approximations are the next subsection's
+subject; the exact forward KL is the reference the approximations bound, and
+the chapter's full-vocabulary arm on the T2 host is the reference measurement.
+
+### Reverse KL, Mode Seeking and the JSD Family <a id="kd-reverse-jsd" name="kd-reverse-jsd"></a>
+
+The reverse divergence $D\_{\text{KL}}(Q \Vert P) = \sum\_a Q(a)\log(Q(a)/P(a))$ weights the log-ratio by the student's
+probabilities, so a token the student places mass on but the teacher does not
+is expensive and a token the teacher has mass on but the student does not is
+free. Its optimum is mode-seeking: the student fits a mode of the teacher's
+distribution rather than covering all of it. The gradient with respect to the
+student's logit is $\partial D\_{\text{KL}}(Q \Vert P)/\partial z\_a = q\_a(\log q\_a - \log p\_a - D)$ in closed form if the student's logits are direct
+parameters (with $D$ the divergence's value), or in the score-function form
+when the student's distribution is a function of a parameter shared across the
+vocabulary; the chapter's `d2l.kd_loss` computes it by autograd through the softmax and
+the log-sum, and the score-function form is the one the on-policy distillation
+of [Section 26.2](#sec_lm_onpolicy_distillation) uses, since the samples are the student's.
+
+The toy of the earlier subsection is the smallest demonstration. The teacher
+puts 0.7 on $AA$ and 0.3 on $BB$; the student with one parameter $a$ puts $a^2$ on
+$AA$, $(1-a)^2$ on $BB$ and $a(1-a)$ on $AB$ and $BA$. The forward KL is minimized at $a = 0.7$
+and puts mass 0.42 on the two sequences the teacher never emits. The reverse
+KL is infinite at every interior $a$ because the student puts positive mass
+on $AB$ and $BA$ where the teacher's probability is zero; the only finite
+values are the boundary $a \in \\{0, 1\\}$, where the student's support is contained in the
+teacher's: at $a = 1$ the student puts all mass on $AA$ and the divergence is
+$\log(1/0.7) = 0.3567$, at $a = 0$ the mass on $BB$ gives $\log(1/0.3) = 1.2040$. The reverse-KL optimum picks the
+larger mode and matches it; the forward-KL optimum spreads across the modes
+and covers the impossible sequences. A student with a mixture parameterization
+or a temperature could cover the teacher's two modes without the impossible
+sequences; the factorization constraint is what makes the toy's message sharp.
+
+The **generalized Jensen-Shannon divergence** interpolates the two. With
+mixing weight $\alpha \in [0, 1]$, the divergence of GKD is $D\_{\text{JSD},\alpha}(P \Vert Q) = \alpha D\_{\text{KL}}(P \Vert M) + (1 - \alpha) D\_{\text{KL}}(Q \Vert M)$ with $M = \alpha P + (1 - \alpha) Q$ (the generalized
+JSD). At $\alpha = 1$ the weighting is on $P$ and the divergence tends to the forward
+KL; at $\alpha = 0$ it tends to the reverse KL; the intermediate values interpolate the
+mass-covering and mode-seeking behaviors. The generalized JSD is bounded,
+which is a numerical advantage over the unbounded KL when the student's
+support misses the teacher's. The gradient with respect to the student's
+logits can be computed by autograd through the mixture; the notebook's check
+divides the loss by $\alpha$ at $\alpha = 10^{-3}$ to recover the forward KL within 1% and at $1 - 10^{-3}$
+to recover the reverse within 1%. The chapter's arms include JSD with $\alpha = 0.5$; the
+choice of the mixing is the objective's design choice, not a consequence of
+the derivation.
+
+The divergence's direction is the same direction the RLHF KL penalty of [Section 25.2](24_chapter_lm-08-rl.md#sec_lm_rlhf_ppo)
+discusses. The forward KL is what an SFT on teacher samples realizes in
+expectation; the reverse KL is a mode-seeking regularizer whose gradients need
+the student's own samples; a loss written with the teacher's logits as the
+target (the logit-matching loss of the white-box method) can implement either
+direction depending on which distribution is the expectation's. The chapter's
+table records the direction of each method's divergence because a naming
+convention ("KL distillation") often hides which direction a library's `kl_div`
+call computes; the notebook's check of `F.kl_div` argument order is the practical
+guard.
+
+### Temperature, Soft Targets and Logit Scaling <a id="kd-temperature" name="kd-temperature"></a>
+
+Soft targets are the teacher's logits at a temperature $\kappa$: $p\_\kappa(a) = \mathrm{softmax}(z^{\text{teacher}}/\kappa)\_a$. The partition
+function $Z = \sum\_a e^{z\_a/\kappa}$ depends on $\kappa$; at $\kappa = 1$ the target is the teacher's ordinary
+distribution; at $\kappa > 1$ the distribution is flatter, the relative ordering of the
+top tokens is preserved but the tail's probabilities rise; at $\kappa < 1$ the
+distribution is sharper. The dark knowledge is in the tail: a teacher that
+puts 0.6 on the correct token and 0.01 on a near-synonym at $\kappa = 1$ puts more
+relative mass on the synonym at $\kappa$ large enough, and the student sees the
+teacher's similarity structure among the tokens. The temperature is thus a
+target-shaping parameter, and the effective choice is a sweep, not a
+derivation.
+
+The gradient's temperature factor is worth deriving for the logit-matching
+form. Let the student's logits be $z^s$, the scaled student logits $z^s/\kappa$ and the
+cross-entropy of the scaled student against the scaled teacher be $H(p\_\kappa, q\_\kappa) = -\sum\_a p\_\kappa(a)\log q\_\kappa(a)$. The
+derivative with respect to $z^s\_a$ is $(q\_\kappa(a) - p\_\kappa(a))/\kappa$; multiplying the loss by $\kappa^2$ (the common
+form when the loss is reported as the KL in nats, since the softmax
+normalizer's $\kappa$ contributes the second factor) gives $\kappa (q\_\kappa - p\_\kappa)$, which equals $(q - p)$ at
+$\kappa = 1$ and scales the gradient's magnitude by $\kappa$ at larger temperatures. The
+$\kappa^2$ factor is what the chapter's summary says: a temperature changes the
+effective learning rate of the logits, and a run that raises $\kappa$ without
+rescaling the loss or the learning rate is a run with a different step size.
+The notebook's check measures the gradient's norm against the $\kappa$ factor.
+
+The teacher's entropy under temperature changes with $\kappa$: $H(p\_\kappa) = -\sum p\_\kappa\log p\_\kappa$ rises with $\kappa$,
+and the cross-entropy's decomposition $H(p\_\kappa, q\_\kappa) = H(p\_\kappa) + D\_{\text{KL}}(p\_\kappa \Vert q\_\kappa)$ puts the teacher's entropy as a
+constant; the student's fit's gradient depends only on the divergence's part,
+and the gradient's scale is the temperature factor. The temperature's sweeps
+can also move the target's argmax's support (at $\kappa$ small the target is nearly
+one-hot and the distillation is SFT-like; at $\kappa$ large the target is
+near-uniform and the signal is weak). The teacher's temperature and the
+sampling temperature of the sequence-level arm are different knobs: the
+sampling temperature selects the samples' diversity, the distillation
+temperature shapes the distribution the student fits.
+
+The logits' scaling also matters for the mixed-precision numerics. The
+teacher's logits stored in bf16 have a relative error; the softmax of $z/\kappa$ at
+small $\kappa$ amplifies the differences and at large $\kappa$ compresses them. The
+top-$k$ cache's log-probabilities are stored after the softmax at a stated
+$\kappa$; a loss computed at a different $\kappa$ must recompute the softmax from the
+stored logits or rescale the stored log-probabilities (the latter is
+approximate). The chapter's cache stores the top-$k$ logits (not only the
+probabilities) so that the temperature sweep can recompute the target; the
+notebook's storage accounting charges the logits' bytes, and the top-$k$ table
+gives both the probability and the logit fields.
+
+### Top-k Compression, Tail Bucketing and Error Bounds <a id="kd-topk-math" name="kd-topk-math"></a>
+
+The full-vocabulary distribution at every position is the storage bottleneck,
+and the top-$k$ representation's error analysis is the section's practical
+core. With the teacher's distribution $P$ over $V$ tokens, the **tail-bucket**
+representation keeps the top $k$ probabilities $p\_1, \ldots, p\_k$ and a tail cell $p\_{\text{tail}} = 1 - \sum\_{i \le k} p\_i$, and
+defines the coarsened distribution $\tilde P$ by merging the tail tokens into one
+cell. The coarsening's divergence from the student $Q$ is $\tilde D\_k = \sum\_{i \le k} p\_i \log(p\_i/q\_i) + p\_{\text{tail}}\log(p\_{\text{tail}}/q\_{\text{tail}})$ where $q\_{\text{tail}} = 1 - \sum\_{i \le k} q\_i$ is the
+student's tail mass; the full divergence is $\tilde D\_k$ plus the within-tail
+contribution, which is nonnegative by Jensen's inequality — the
+coarse-graining of a distribution inside the KL is a conditional-expectation
+argument. Hence $\tilde D\_k \le D\_{\text{KL}}(P\Vert Q)$ for every $k$, and the tail-bucket loss is a lower bound
+of the full loss; its monotonicity in $k$ follows from the same
+data-processing inequality as the tail is split. The lower bound does not mean
+the top-$k$ loss is a good training objective at every $k$: the tail's mass
+is aggregated into one cell and the student's gradient is toward the
+aggregated tail, not the individual tokens; the monotone bound says the
+approximation approaches the full loss as $k$ grows.
+
+Renormalizing the top-$k$ entries is a different operation. Define $\hat P\_k(i) = p\_i / \sum\_{j \le k} p\_j$ for $i \le k$
+and zero for the tail; $\hat Q\_k$ similarly. The renormalized KL $\hat D\_k = \sum\_{i \le k} \hat p\_i \log(\hat p\_i/\hat q\_i)$ is a divergence
+between conditional distributions given the top set, not between the full
+distributions; it can be larger or smaller than the full KL. The three-token
+example in the chapter: $P = (0.5, 0.3, 0.2)$, $Q = (0.3, 0.5, 0.2)$, $k = 2$; the full KL is $0.5\log(5/3) + 0.3\log(3/5) = 0.2\log(5/3) \approx 0.102$ nats; the
+renormalized top-2 distributions are $\hat P = (0.625, 0.375)$, $\hat Q = (0.375, 0.625)$, and $\hat D\_2 = 0.25\log(5/3) \approx 0.128$ nats, above the full
+KL. A training objective that uses the renormalized form over-penalizes the
+top-set mismatch relative to the full loss and ignores the tail entirely; the
+tail-bucket form at least accounts for the tail's total mass.
+
+The storage arithmetic follows from the representation. A full bf16
+distribution is $2V$ bytes per token: for $V = 151,936$, $303,872$ bytes per token, about 304
+GB per million tokens. The top-32 cache's layout in the chapter is 32 int32
+indices (128 bytes), 32 fp16 log-probabilities (64 bytes) and one fp16 tail
+mass (2 bytes), 194 bytes per token; the ratio to the full cache is about
+1,566. The top-$k$'s accuracy curve against the fraction of the full KL
+captured is the `fig_lm_kd_topk` figure's data; the curve is measured on the committed
+cache, and the error's bound is the monotone one above. The sampling
+alternative — $m$ sampled tokens per position to estimate the full divergence
+— costs the samples' storage (indices plus a flag) and its variance is $1/m$
+times one sample's; the notebook's checks compare the sampled estimate's
+variance with the full.
+
+The cache is built once per prompt set and reused by every arm, which makes
+the teacher's forward cost a shared cost. The cache's construction requires
+the teacher's logits at each position; the teacher's forward pass is 2 N_ne
+per token (the ledger's 2 N_ne FLOPs); the storage is the 194 bytes per token;
+the cache's integrity (indices sorted, tail mass nonnegative, the top probs
+sum ≤ 1) is checked on load. The chapter's top-k arm uses $k = 32$ as the default
+because the curve's captured fraction is high at that $k$ on the committed
+cache; the chapter's claims about the distribution arms are on the top-32
+cache unless the full-vocabulary T2 arm is noted. The cache's compression also
+permits the full-vocabulary arm's memory to be avoided on the T1 host.
+
+The tail-bucket loss's implementation sums the top-$k$ terms and the one tail
+term; the student's tail mass is $1 - \sum\_{i \le k} q\_i$, which for a softmax student is computed
+from the same logits; the gradient flows to the top-$k$ tokens and to the
+tail's aggregate. A top-$k$ token list that is not sorted by the teacher's
+probability still works, but the tail cell's definition must be consistent
+between the cache and the loss; the notebook's checks assert the probability
+sum and the index uniqueness. The "top-$k$ logits" of the cache are stored in
+fp16; the log-softmax recomputation at a different temperature uses them; the
+rounding error of the fp16 probabilities is part of the cache's fidelity and
+is bounded by the 194-byte layout's representation.
+
+### Distillation Across Tokenizers <a id="kd-tokenizer" name="kd-tokenizer"></a>
+
+A teacher and a student with different tokenizers do not share a vocabulary;
+the teacher's probability over its token $t\_j$ is a probability over a string,
+and the student's probability over its token $s\_i$ is over another string. The
+token-level logit-matching loss is not defined across the two: the teacher's
+distribution's coordinates and the student's coordinates are different sets.
+The chapter's cross-tokenizer case is the Qwen3.5-2B teacher's vocabulary
+against the Qwen3-0.6B student's; the figure `fig_lm_kd_tokenizer` reports the fraction of Qwen3
+vocabulary strings present in the Qwen3.5 vocabulary, which is high but not
+one, and the missing strings are exactly the tokens for which the mapping is
+not exact.
+
+Three approximate losses are available. The **sorted-probability loss** (ULD)
+sorts the top-$k$ probabilities of each distribution by magnitude and compares
+the sorted lists with a loss; it ignores which string each probability belongs
+to, so it is vocabulary-agnostic only in the sense of comparing the shapes of
+the distributions. The **string-level coarsening** maps both vocabularies to a
+shared string space (the byte strings; the subwords of a common
+character-level segmentation) and compares the distributions over the shared
+units; the coarsening must be consistent (the same string's mass summed) and
+the KL is then a lower bound on the full string distribution's. The
+**sequence-level** method is tokenizer-agnostic by construction: the teacher's
+samples are text, the student is trained on the text; the sample's
+tokenization is the student's, and the teacher's internal distribution is not
+used. The chapter's ULD arm is the exercise; the sequence-level fallback is
+the main comparison and is the only option for an API teacher.
+
+The vocabulary-agnostic loss's trade is the same as the top-$k$'s: the
+sorted-probability lists ignore the identity of the tokens, so two
+distributions with the same shape but different content are matched, and the
+loss can be minimized by a student that learns the teacher's confidence
+profile without the teacher's content. The string-level coarsening is more
+faithful but requires a mapping and the capacity of the shared space; the
+sequence-level method is faithful to the sample's text and loses the dark
+knowledge. The notebook's cross-tokenizer exercise reports accuracy, cost and
+the coverage fraction; the chapter's claim about the cross-tokenizer
+comparison is not asserted, since the shared-vocabulary arms are the main
+evidence.
+
+The tokenizer's byte-level boundary is a separate detail. Qwen3's and
+Qwen3.5's tokenizers are both byte-pair; a token from one can contain the
+bytes of the other's boundary, and the string-level mapping must use byte
+strings and not decoded text for the mapping to be exact. The rendering also
+differs (the chat template of the student versus the teacher's template): a
+teacher's samples rendered with the teacher's template are not the same text
+as the student's rendering, which is why the chapter's sequence-level arm
+re-renders the teacher's text with the student's template and checks the first
+20 tokens' agreement. The template difference is the same prefix-stability
+issue as in [Section 27.1](24_chapter_lm-10-agents.md#sec_lm_tool_calling), applied here to the teacher's samples.
+
+### The Compute Ledger and the Cost of Teachers <a id="kd-ledger-math" name="kd-ledger-math"></a>
+
+The compute ledger charges a forward token $2 N\_{\text{ne}}$ FLOPs and a trained token $6 N\_{\text{ne}}$
+FLOPs, where $N\_{\text{ne}}$ is the model's non-embedding parameter count. The forward
+cost's $2$ is one multiply and one add per parameter per token; the trained
+cost's $6$ is the forward's $2$ plus the backward's $4$ (two for the input
+gradient and two for the weight gradient); the embedding and head parameters
+are excluded because their cost is a lookup and a single matrix product that
+the scaling chapter's formula treats separately, and attention's pairwise
+FLOPs are excluded and the exclusion stated. The ledger is approximate but it
+makes the arms' costs comparable: scoring a teacher's logits costs a forward
+pass; training the student costs a forward and backward; generating a
+teacher's or student's samples costs a decode pass per token whose FLOPs are
+the forward's $2 N\_{\text{ne}}$ but whose wall-clock is memory-bound and much slower than
+the prefill.
+
+The worked numbers show the balance. Scoring 1,000 tokens on the teacher's
+$N\_{\text{ne}} \approx 1.4 \times 10^9$: $2 \cdot 1.4 \cdot 10^9 \cdot 1{,}000 = 2.8 \times 10^{12}$ FLOPs; training the $0.6$B student on the same 1,000 tokens with $N\_{\text{ne}} \approx 0.44 \times 10^9$:
+$6 \cdot 0.44 \cdot 10^9 \cdot 1{,}000 = 2.64 \times 10^{12}$ FLOPs. The teacher's scoring and the student's training are of the same
+order for these sizes; a larger teacher or a smaller student shifts the
+balance. The sequence-level distillation's teacher sampling is a decode cost
+whose FLOPs per token are $2 N\_{\text{ne}}$ but whose wall-clock may exceed the student's
+entire training step per token because of the sequential decode; the chapter's
+rule that a token or FLOP axis is accompanied by wall-clock time is what
+catches that. The top-$k$ cache's construction is a one-time teacher's scoring
+cost amortized over the arms that use the cache; the ledger's "student tokens"
+column and its "all-in" column differ by the teacher's amortized cost.
+
+The cost's decomposition across the arms: SFT on the human solutions costs the
+student's 6 N_ne per token and no teacher; SFT on the teacher's samples costs
+the teacher's sampling (2 N_ne per generated token, memory-bound) plus the
+student's 6 N_ne per token; forward KL on the top-32 cache costs the cache's
+amortized teacher forward plus the student's 6 N_ne (plus the cache's loss
+computation, negligible); reverse KL costs the teacher's forward plus the
+student's 6 N_ne if it is computed on teacher prefixes (the two directions at
+the same prefixes have the same forward cost); the JSD's mixture adds the
+same. The full-vocabulary arm's loss computation is a little more than the
+top-$k$'s, and its storage is the 304 GB per million tokens which is why it
+runs only on the T2 host. The "all-in" cost including the teacher's generation
+is what a practitioner uses to compare distillation with training from the
+human data; the "student-only" cost is the algorithm comparison at fixed
+targets.
+
+The wall-clock versus FLOPs difference is the decode's memory-bound behavior.
+The teacher's generation of a million tokens at batch one is a million
+sequential decodes, each reading the model's weights; the ledger's $2 N\_{\text{ne}}$ per
+token counts the FLOPs but the time is the bytes over the bandwidth. The
+top-$k$ scoring of the same million tokens is a prefill (batch, tokens) which
+is compute-bound and much faster per token; the cache's construction is
+therefore far cheaper in wall-clock than the teacher's sampling of the same
+tokens. The chapter's claims do not compare the two on FLOPs alone; the
+wall-clock column is beside the FLOP axis. The ledger's `d2l.ComputeLedger` counts tokens and
+FLOPs, and the notebooks append the measured wall-clock from the phase timer.
+
+The memory cost is the second axis the ledger should be read with. The cache's
+194 bytes per token for the top-32 is the storage; a million tokens of cache
+is 194 MB; the full cache is 304 GB (not feasible on a single host); the
+teacher's weights (3.4 GB bf16 for 1.7B) are loaded only in the scoring and
+evaluation cells, which is the chapter's memory plan. The student's training
+memory is the LoRA run's, the 0.6B model's weights plus activations; the
+distillation loss's tensors are per-position distributions of the top-$k$
+size, not the full vocabulary. The ledger's storage column reports the cache's
+bytes and the run's peak memory; a distillation's memory is not its FLOPs.
+
+### Data Sources, Teacher Samples and Cache Construction <a id="kd-data" name="kd-data"></a>
+
+The prompt set is the distillation's data, and its choice is a design
+decision. The notebook uses 2,000 GSM8K-train prompts plus 1,000 generated `chain`
+prompts, trained for two epochs over the same sample file so that every arm
+sees identical student tokens. The prompts are the inputs on which the
+teacher's distributions are scored and on which the student is trained; the
+teacher's samples are the sequence-level arm's targets; the human solutions
+are the SFT-gold arm's targets. The mix of real GSM8K prompts and generated
+chain prompts is the coverage of the prompt distribution; the generated
+prompts are written to add template diversity, and the split by source is the
+same as the chapter's other data splits.
+
+The teacher's sampling parameters are part of the sample arm's distribution.
+The notebook's teacher samples at temperature 0.7, top-$p$ 0.8 and top-$k$ 20;
+the samples are the teacher's mode-ish outputs with some diversity, and the
+student's sequence-level arm fits those. A different sampling temperature
+changes the sequence-level arm's targets (a lower temperature makes the
+samples closer to the teacher's mode, a higher one broadens them) and the
+comparison with the distribution arms. The exercise's temperature sweep is the
+measurement; the chapter's claim compares the arms at the stated parameters
+and says so. The teacher's sampling of the sequence-level arm is a decode
+cost, the 2 N_ne per token with the memory-bound wall-clock, and the sample
+count is the data.
+
+The cache's construction is one teacher forward pass per prompt position. The
+teacher's logits at every position are computed in the scoring cell, the
+top-$k$ entries' indices and log-probabilities and the tail mass are stored,
+and the cache is written per prompt set. The cache's reproducibility requires
+the teacher's revision, its tokenizer's revision and the prompt rendering to
+be pinned; the notebook's check that the first 20 tokens of the teacher's and
+student's renderings agree is the guard against the template mismatch (Qwen3's
+non-thinking template inserts an empty `<think></think>` block that `d2l.CHATML_V1` does not). The
+teacher's samples are stored as text and re-rendered by the student's
+template; the cache's positions are the student's token positions, and the
+teacher's scoring must be computed at the same tokens. The tokenization
+equality is the cache's validity condition, and the check is before any arm
+trains.
+
+The cache's format is a data structure with integrity checks. The top-$k$
+indices are int32 and sorted or unique, the probabilities are fp16 and sum to
+at most one, the tail mass is the remainder; the notebook's load asserts the
+shapes, the index uniqueness and the mass bounds. The logits are stored (not
+only the probabilities) so that a temperature sweep can recompute the scaled
+softmax; the storage accounting counts both fields. The cache is a dataset
+artifact with its licence and revision in the manifest, as the chapter's other
+datasets are; the prompt set's licence (GSM8K's MIT-like terms and the
+generated prompts' book authorship) is recorded. The cache's re-use by the
+arms is what makes the teacher's forward cost a shared amortized cost.
+
+The data's leakage and coverage are checked as the chapter's other splits. The
+GSM8K test set is the evaluation, the train prompts are the prompts; the 1,000
+generated chain prompts are a coverage addition and their evaluation is on the
+test sets, not the generated set. The decontamination by the hashed $n$-grams
+of [Section 24.3](24_chapter_lm-07-finetuning.md#sec_lm_instruction_data) is the tool if the prompt set might overlap the test; the notebook's
+flags state the public test usage. The templates' split into the
+unseen-template test (`test_unseen_templates`) and the harder test (`test_harder`) is the generalization of
+the same pattern: the gallery's templates are the training, the unseen
+templates are the test.
+
+### Evaluating Distillation: Matched Tokens, Seeds and Claims <a id="kd-eval" name="kd-eval"></a>
+
+The comparison's fairness condition is matched student tokens. Every arm sees
+the same prompts, the same number of student tokens and the same optimization
+(the AdamW's constant rate after warm-up, chosen once on the SFT-gold arm and
+reused). The arms' only differences are the labels and the divergence: SFT on
+human solutions, SFT on teacher samples, forward KL, reverse KL and JSD on the
+top-32 cache, with the full-vocabulary forward KL on the T2 host. A comparison
+at matched tokens is a comparison of the signals; a comparison at matched
+GPU-hours would include the teacher's cost and is reported only in the all-in
+column. The chapter's claim is at matched student tokens and the all-in FLOPs
+are beside it.
+
+The evaluation's metric set has several axes because a distillation's quality
+is multi-dimensional. **Accuracy** on GSM8K test is the in-distribution
+outcome, greedy decoding on the 1,319 items, flagged public. The
+**unseen-template** and **harder** tests are the generalization's
+generalization: the accuracy on templates that the training did not have and
+on problems that are harder. The **teacher-forced held-out loss** is the fit
+to the held-out text's next token, a dense measure; the **reverse KL on
+student samples** is the mode-seeking measure of the student's own
+distribution's distance from the teacher's; **pass@8** is the sampling-based
+accuracy. The **compute ledger** and the wall-clock are the cost. The
+chapter's figure plots the accuracy against the all-in FLOPs per arm; the
+multiple metrics are the reason a single accuracy could hide a small student's
+mode collapse or a loss improvement that does not translate into answers.
+
+The statistical protocol uses three seeds and the paired interval. The seeds
+are the training seeds of the student's LoRA and data order; the same three
+seeds run for every arm. A distribution arm beats the sample arm only if the
+paired interval of the accuracy difference excludes zero and the seed ranges
+do not overlap; the ranking among the divergences is reported as "not
+resolved" unless the same test passes. A single seed's difference is not a
+claim; the three seeds give the between-seed spread. The intervals on the
+accuracy are paired over the same 1,319 test items; the template and harder
+tests are the 500-item sets. The claim's wording in the summary
+
+The confounders the design controls are the teacher's quality and the
+student's capacity. The SFT-gold arm is the human-label control; if a
+distillation arm is below the gold SFT with the same student, the teacher's
+ceiling or the student's capacity is the reason and the distribution's dark
+knowledge did not compensate. The student is the same Qwen3-0.6B-Base with the
+same rank-64 LoRA in every arm; the rank and the learning rate are the same,
+and the learning rate is chosen on the gold arm. The teacher is the same
+Qwen3-1.7B in every distribution arm; the API teacher's comparison is the
+exercise's. The pre-registered comparisons are the distribution arm against
+the sample arm and the divergences' ranking; the exploratory ones are the
+template and harder tests' patterns.
+
+The T1/T2 split is part of the protocol. The T1 configuration is the whole
+notebook on the cached teacher: the five arms on the top-32 cache with three
+seeds; the T2 host adds only the full-vocabulary arm. The cache is built once
+at T2 and committed, so the T1 run reads it rather than scoring the teacher;
+the teacher is loaded only in the scoring and evaluation cells. The teacher's
+memory (3.4 GB bf16) and the student's (the LoRA run's) are separate cells'
+peaks; the notebook's ledger reports each. The repeated runs' seed noise and
+the reproducibility of the cached teacher's revs are the manifest's fields.
+
+### Offline and Online Distillation; the Relation to RL <a id="kd-offline-online" name="kd-offline-online"></a>
+
+**Offline** distillation scores the teacher's distributions once and trains
+the student on the cache; the teacher's distribution is fixed, and the
+student's optimization is a supervised fit. **Online** distillation scores the
+teacher while the student trains, with the prefixes drawn from the current
+student (the on-policy form of [Section 26.2](#sec_lm_onpolicy_distillation)) or from the teacher (the fixed form this
+section's notebooks do). The distinction matters because the prefix
+distribution decides the objective's expectation: the forward KL's
+decomposition is an expectation under the teacher's prefixes, so the teacher's
+prefixes make the per-token loss the exact sequence KL; the student's prefixes
+are the reverse-KL/on-policy side. The section's notebooks use the teacher's
+prefixes, which is the offline/distillation prefix convention; the on-policy
+section takes the student's own prefixes and the DAgger argument.
+
+Distillation is also a KL-regularized objective with the teacher as the
+reference and a zero reward. The RLHF's objective of [Section 25.2](24_chapter_lm-08-rl.md#sec_lm_rlhf_ppo) is $\max\_\pi \mathbb{E}[r] - \beta D\_{\text{KL}}(\pi \Vert \pi\_{\text{ref}})$; set $r = 0$ and
+$\pi\_{\text{ref}} = P$ (the teacher): the objective is $-\beta D\_{\text{KL}}(\pi \Vert P)$, whose optimum is the teacher's
+distribution. Distillation's forward KL is the divergence with the teacher's
+expectation; the RLHF KL term is the reverse direction (the policy's
+expectation). The two are the same regularizer with a different direction and
+a different data; this is why the on-policy distillation of the next section
+can be written as an RL with a dense reward $\log P(y\_t \mid h\_t)$ and no critic. The chapter's
+table in the next section compares the two.
+
+The **GKD** mixing of the teacher's and student's prefixes is the
+interpolation. With probability $\lambda$ the prefix is the teacher's and the loss
+is the forward KL at that prefix; with probability $1 - \lambda$ the prefix is the
+student's and the loss is the forward KL (or reverse) at the student's prefix.
+The paper's scheduling of $\lambda$ from teacher to student is the curriculum: begin
+on the teacher's prefixes (the reliable grading) and move toward the student's
+(the on-policy correction); the mixing's choice is the objective's design, and
+the chapter's table lists the prefix/label/divergence combinations. The
+section's own on-policy method is the $\lambda = 0$ endpoint with the reverse
+divergence; the sequence-level GKD with teacher prefixes and the forward KL is
+this section's.
+
+The **sequence-level distillation** is the black-box form of the same family:
+the teacher's samples are the prefixes and the hard labels are the sampled
+tokens; its one-sample estimator of the forward KL's expectation is the SFT on
+samples. Its relationship to the token-level forward KL is the Monte Carlo's
+to the Rao-Blackwellized estimate: same expectation, more variance, less
+storage. The chapter's sample arm beats or loses to the distribution arm
+depending on the data and the temperature; the notebook's claim is only the
+comparison at matched tokens. The offline/online distinction then reappears in
+the evaluation: the sample arm's teacher samples are offline (generated once),
+and the on-policy arm's samples are online (the student's current policy); the
+section's on-policy section owns the online case.
+
+### Limits of Distillation: Capacity, Teacher Noise and Evaluation <a id="kd-limits" name="kd-limits"></a>
+
+The student's capacity is the first ceiling. The target is the teacher's
+distribution; the student's fit to it is limited by the student's parameter
+count and its architecture's ability to represent the teacher's function. A
+tiny student's distillation's accuracy can be far below the teacher's; the gap
+is the capacity, not the signal. The chapter's notebooks use a 0.6B student
+for a 1.7B teacher's signal; the student's LoRA rank 64 on all linear layers
+is the capacity's tuning. A larger student's improvement from the distillation
+is larger, and a distillation's scaling is a separate research area; the
+chapter's ledger makes the comparison at fixed student tokens, and the
+student's size is fixed.
+
+The teacher's errors are the second ceiling. The teacher's distribution is not
+the truth; the student's best fit is the teacher, and the teacher's wrong
+answers become the student's targets. The chapter's SFT-gold arm is the
+control: if a distillation arm is below the gold SFT, the teacher's quality
+(or the student's capacity's interaction) is the reason. The teacher's
+calibration matters as well: a teacher that is confident on wrong answers
+gives a sharp wrong target; the temperature's flattening is a mitigation that
+reduces the confidence, not the error's direction. The ensemble of teachers or
+a filtered teacher's data is the direction the exercise leaves open.
+
+The data's coverage is the third limit. The teacher's distribution is
+available only on the prompts the cache covers; the student's behavior on
+prompts outside the cache is whatever generalization it has. The 2,000 GSM8K
+prompts plus the 1,000 generated chain prompts are the coverage; the `test_unseen_templates` and
+`test_harder` sets measure the generalization's generalization. A distillation with
+narrow prompts produces a student with narrow coverage; the sequence-level
+arm's teacher samples are also on the same prompts. The data's decontamination
+and the test's public-flag are the reporting's part.
+
+The evaluation's limits are the fourth. The accuracy on a public test set can
+be memorized; the teacher-forced loss is dense but not the generation's; the
+reverse KL on student samples is a noisy Monte Carlo estimate; the pass@8 is a
+sampling measure; the all-in FLOPs is an accounting convention that excludes
+attention and embeddings. Each of these is a field of the report, and a claim
+from one without the others is a narrow claim. The chapter's claim rule uses
+the paired interval and the seeds; the ranking's "not resolved" is an honest
+outcome.
+
+The method's failure modes are the last limit. A distillation can **collapse**
+to the teacher's mode (reverse KL's mode-seeking on the student's samples, in
+the on-policy form) or **spread** over the teacher's impossible sequences
+(forward KL's mass-covering on the factorization's constraint), the toy's two
+failure modes. A distillation can **overfit the cache's prompts**; a
+**temperature** chosen on the validation set and reused on the test; a
+**teacher's template** mismatched; a **tokenizer's mismatch** silently mapping
+the wrong strings. The notebook's checks (the template's first-20 tokens, the
+cache's integrity, the toy's three numbers, the F.kl_div order) are the guards
+against the failure modes that produce a plausible but wrong number.
+
+### Worked Cases: The Toy, the Top-k and the Ledger <a id="kd-worked" name="kd-worked"></a>
+
+The toy's three numbers are the section's smallest carries. The teacher $P(AA) = 0.7$,
+$P(BB) = 0.3$; the student's factorized parameter $a$: $Q(AA) = a^2$, $Q(AB) = Q(BA) = a(1-a)$, $Q(BB) = (1-a)^2$. The forward KL
+$D\_{\text{KL}}(P \Vert Q) = 0.7\log(0.7/a^2) + 0.3\log(0.3/(1-a)^2) = 0.7\log 0.7 + 0.3\log 0.3 - 1.4\log a - 0.6\log(1-a)$, whose derivative in $a$ is $-1.4/a + 0.6/(1-a) = 0 \Rightarrow 0.6a = 1.4(1-a) \Rightarrow a = 1.4/2.0 = 0.7$. At $a = 0.7$, $Q(AB) = Q(BA) = 0.7 \cdot 0.3 = 0.21$, so the student's mass on
+the two impossible sequences is $0.42$. The reverse KL: $Q$'s mass on $AB$ or
+$BA$ is positive for any $a \in (0, 1)$ while $P$'s is zero, so the divergence is $+\infty$
+there; at $a = 1$ it is $\log(1/0.7) = 0.3567$ nats, at $a = 0$ it is $\log(1/0.3) = 1.2040$ nats. The check compares
+the numbers within $10^{-3}$ and $10^{-4}$.
+
+The top-$k$'s three numbers are the section's smallest divergence check. With
+$P = (0.5, 0.3, 0.2)$, $Q = (0.3, 0.5, 0.2)$: the full KL is $0.5\log(5/3) + 0.3\log(3/5) = 0.2\log(5/3) = 0.1022$ nats; the tail-bucket at $k = 2$ has $P$'s top two
+normalized to $(0.625, 0.375)$ and tail $0.2$, $Q$'s top two $(0.375, 0.625)$ with tail $0.2$; the
+renormalized top-2 KL is $0.625\log(5/3) + 0.375\log(3/5) = 0.25\log(5/3) = 0.1277$ nats; the tail-bucket's KL is $\sum\_{i \le 2} p\_i \log(p\_i/q\_i) + 0.2\log(0.2/0.2) = 0.5\log(5/3) + 0.3\log(3/5) = 0.2\log(5/3) = 0.1022$ nats — equal
+to the full KL here because the tails match. The example's lesson is that the
+renormalized form's 0.1277 exceeds the full 0.1022, while the tail-bucket
+equals it when the tail masses agree; in general the tail-bucket is a lower
+bound.
+
+The ledger's three numbers: the teacher's scoring of 1,000 tokens $2 \cdot 1.4 \cdot 10^9 \cdot 1{,}000 = 2.8 \cdot 10^{12}$ FLOPs;
+the student's training on 1,000 tokens $6 \cdot 0.44 \cdot 10^9 \cdot 1{,}000 = 2.64 \cdot 10^{12}$ FLOPs; the cache's storage at 194
+bytes per token is 194 KB for 1,000 tokens, against $303{,}872 \cdot 1{,}000 = 303{,}872{,}000$ bytes for the full
+vocabulary. The storage ratio is 1,566. The three numbers are the worked
+section's ledger; the chapter's figure's x-axis uses the all-in cost including
+the teacher's amortized share.
+
+The temperature's worked factor: at $\kappa = 2$, the softmax gradients' $\kappa$-factor
+multiplies the unscaled-logit gradient by $1/\kappa = 0.5$; the loss's $\kappa^2 = 4$ multiplier
+restores the product to $\kappa \cdot (q\_\kappa - p\_\kappa)$ at the scaled distribution. The student's learning
+rate's effective change is the factor; the notebook's check measures the
+gradient's norm at $\kappa \in \\{1, 2\\}$ against the formula. The number is small but it
+explains why a temperature's sweep without the rescaling compares different
+effective rates.
+
+### Places in the Literature: Distillation's Neighbors <a id="kd-literature" name="kd-literature"></a>
+
+Knowledge distillation was named by Hinton, Vinyals and Dean (2015), who
+trained a small student on a large teacher's softmax outputs with a
+temperature and called the small probabilities "dark knowledge". The original
+object was a classifier's logits on a fixed data set; the method's two
+ingredients — the soft targets and the temperature — are the ones this
+section's white-box token-level loss uses. The original paper's loss is the
+weighted sum of the soft-target cross-entropy (at temperature $\kappa$) and the
+hard-label cross-entropy, and the $\kappa^2$ rescaling of the soft part is the same
+factor derived here. The classifier's distillation has a fixed input
+distribution and a one-shot logit vector; the language-model's distillation
+has a per-position distribution and a sequence of positions, which is why the
+chain rule's decomposition and the cache's storage become the section's
+subject.
+
+**Sequence-level** distillation (Kim and Rush, 2016) trained a student on the
+teacher's sampled sequences and showed that the sequence-level objective can
+outperform the word-level one in machine translation; it is the black-box form
+of this section's sequence-level arm. The **reverse-KL** distillation
+(MiniLLM, Gu et al., 2024) replaced the forward divergence with the reverse
+one on the student's samples, with the mode-seeking and the coverage behavior
+this section's toy illustrates. **GKD** (Agarwal et al., 2024) generalized the
+on-policy and offline forms with a mixing of the student's and teacher's
+prefixes and the JSD family; the table's interpolation and the prefix mixing
+are its. The **ULD** loss (Boizard et al., 2024) is the vocabulary-agnostic
+sorted-probability loss of the cross-tokenizer exercise. **DistilBERT** and
+**TinyBERT** are the encoder-side applications with feature distillation's
+intermediate-layer losses; the decoder-side language-model's feature
+distillation is a smaller literature and the chapter names it without running
+it.
+
+The **teacher-assistant** literature (the "teacher assistant" and "born-again"
+lines) inserts intermediate models between a large teacher and a small
+student, or trains a model on its own earlier checkpoint's outputs. The
+motivation is the capacity gap: a very large teacher's distribution can be too
+sharp or its features too complex for a tiny student; an intermediate
+teacher's softened distribution is a better target. The chapter's exercise on
+the teacher's temperature and the student's size is the small version of the
+question; the teacher-assistant method's own evaluation is on the same axes
+(student size, teacher size, matched tokens). The **self-distillation**
+setting (the teacher is a later checkpoint, an ensemble or the same model at a
+higher temperature) is used for calibration and for ensembling; the chapter's
+sequence-level arm's samples are the teacher's, and the self-distillation's
+comparison is not in the notebooks.
+
+The **feature-based** distillation's loss is a distance between the student's
+intermediate activations or attention maps and the teacher's, typically with a
+learned linear projection when the widths differ. Its cost is the
+architectural pairing (which layer maps to which, what the projection is) and
+its benefit is the denser signal when the output is sparse (a classification's
+one-hot label or a language-model's next-token sample). In language models the
+hidden-state matching has been used in pretraining-time distillation for
+encoders and for some decoder compression; the chapter's white-box method
+stays at the response level because the logit distribution is already dense
+and the architectural pairing is a different design. The chapter notes
+feature-based distillation as the branch the response-based section does not
+cover, and the summary names it.
+
+The **data-free** or **generative** distillation samples prompts from the
+teacher or a generator rather than using a task data set. The chapter's 1,000
+generated `chain` prompts are a small version of the coverage addition; the
+data-free literature's methods generate the prompts and responses from the
+teacher's own distribution. The link to the synthetic data of [Section 20.5](24_chapter_lm-03-data.md#sec_lm_synthetic_data) is direct: a
+teacher's generated data is synthetic data with a known distribution, and its
+quality is the teacher's. The API-teacher case is black-box and sequence-level
+only; the open-weight white-box case is this section's.
+
+The chapter's own comparison's relation to the literature is the "at matched
+student tokens" rule. The original paper compared at matched student training
+steps; the GKD and MiniLLM comparisons vary the data and the prefixes; the
+chapter's ledger reports student tokens and all-in FLOPs. A literature number
+from a different prompt set, teacher, student or tokenizer is not comparable
+to this section's numbers; the section's task is the method's comparison on a
+controlled setting, and the literature names the neighbors, not a leaderboard.
+
+### Open Questions and Directions <a id="kd-open" name="kd-open"></a>
+
+The first open question is the scaling of distillation. A larger teacher's
+distribution gives a better target for a student of fixed size; a larger
+student can absorb more of the distribution; the trade between the teacher's
+size and the student's is a scaling law whose form is not settled. The
+chapter's ledger's 2 N_ne and 6 N_ne are the cost of the two sides, and the
+question is the marginal quality per FLOP of a bigger teacher versus a bigger
+student versus more student tokens. The section's one teacher-student pair
+(1.7B and 0.6B) cannot answer the scaling; the exercise's cross-tokenizer
+teacher and the literature's scaling curves are the pointers. A useful scaling
+would state the student's accuracy as a function of the teacher's loss, the
+student's parameters and the tokens; the chapter's reported axes are the
+inputs to such a form.
+
+The second question is the data's distribution. The teacher's distribution is
+available only on the prompts the cache covers; the prompts' diversity and
+their match to the deployment's distribution decide how far the student
+generalizes. The section's GSM8K and chain prompts are a small coverage; the
+on-policy prefix's distribution (the student's) is the [Section 26.2](#sec_lm_onpolicy_distillation) answer and the
+teacher's prefix is this section's. The open question of which prefix
+distribution is the right one for a student's final deployment: the teacher's
+prefixes give the exact sequence KL, the student's give the on-policy state
+distribution's correction, and the GKD-style mixing is an interpolation. The
+evaluation's `test_unseen_templates` and `test_harder` are the initial probes of the generalization.
+
+The third question is the divergence's direction and the capacity's
+interaction. The forward KL's mass-covering and the reverse KL's mode-seeking
+are the toy's clean extremes; for a real student on a real vocabulary, the
+choice interacts with the student's parameterization and the teacher's
+calibration. The JSD's interpolation is a knob without a derivation of the
+best $\alpha$; the GKD's $\alpha$ and $\lambda$ are hyperparameters chosen on development
+data. The question of a principled choice, from the student's capacity or the
+deployment's loss, is open. The chapter's table lists the directions and does
+not resolve them.
+
+The fourth question is the storage's trade. The top-$k$ cache with a tail
+bucket is a coarsening lower bound; the alternatives are sampled estimates,
+quantized logits, low-rank approximations of the teacher's distribution, or a
+re-scoring of the student's own prefixes only. The storage's marginal value at
+$k$ is the `fig_lm_kd_topk` curve; the question of the $k$ that is enough for a given
+accuracy is a deployment decision, and the chapter's $k = 32$ default is a choice
+on one cache. The top-$k$ distribution's error bound is monotone and loose; a
+tighter bound would let a smaller $k$ be certified.
+
+The fifth question is the relation to RL and to test-time compute.
+Distillation's teacher is a fixed distribution; RL's reward is a scalar; the
+on-policy distillation of the next section uses the teacher as a dense reward.
+The chapter's trajectory from SFT to distillation to RL (and to the reasoning
+chapters' pipelines) leaves open when a student should imitate a teacher's
+distribution, when it should optimize a verifier's reward, and when it should
+spend tokens at test time. The on-policy distillation's cost ledger and RL's
+cost ledger are the comparison's inputs; the section's claim is a measured
+comparison at matched tokens, not the repertoire's ordering.
+
+The last question is the evaluation's. A distillation's accuracy on a public
+test set, a dense loss, a reverse KL estimate and a pass@8 are four views; a
+student can be better on one and worse on another. The evaluation card of [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval)
+is the agent's analogue; the distillation's card is the multiple metrics and
+the matched-tokens cost. The question of the right summary for a
+distillation's quality — the accuracy at the deployment's distribution, the
+calibration, the diversity of the student's samples, the compute — is open,
+and the chapter's tables state all the axes without a single score. The open
+directions are the work beyond the section's measured comparison; the
+section's code and the committed cache are the reproducible starting point for
+measuring them.
+
+### Practical Choices: Optimizer, Rank, Epochs and Checkpoints <a id="kd-practice" name="kd-practice"></a>
+
+The distillation's hyperparameters are the student's ordinary training
+hyperparameters plus the teacher's target's. The student is Qwen3-0.6B-Base
+with a rank-64 LoRA on all linear layers; the optimizer is AdamW with a
+constant learning rate after a warm-up; the learning rate is chosen once on
+the SFT-gold arm from $\\{5 \times 10^{-5}, 10^{-4}, 2 \times 10^{-4}\\}$ by validation loss and then reused for every arm;
+the sequence length is 512; the batch is the token-matched batch; three seeds
+run per arm. The rank 64 and the full-linear target set are the student's
+capacity; the low-rank adapter is a design choice that keeps the student's
+memory small and the T1 runs feasible, and the full fine-tune's arms are the
+T2 host's option. The learning rate's reuse across arms is what makes the
+comparison a comparison of the labels; a per-arm learning-rate sweep would
+compare the tuned systems, not the objectives.
+
+The epochs' choice interacts with the distillation's overfitting. Two epochs
+over the same sample file means every arm sees the same tokens twice; the
+teacher's cache's positions are the same prompts, so the student's second pass
+sees the same soft targets. A distillation on the teacher's distribution can
+overfit the prompts' distribution faster than the hard labels (the soft target
+is a richer signal per token), so the validation's held-out loss is monitored
+and the checkpoint chosen by it. The checkpoint's choice is a decision: the
+final epoch's weights, the best-validation weights, or a weight-averaged
+checkpoint; the chapter's table reports the final-epoch's numbers with the
+validation's note. The early-stopping policy is the same for every arm; a
+checkpoint selected on the test is a test-tuning, and the notebook does not.
+
+The warm-up and the constant rate are the optimizer's schedule. The constant
+rate after a short warm-up is a simple schedule for a small fine-tune; a
+cosine decay is the alternative the SFT notebooks use; the choice is fixed
+across the arms. The gradient clipping and the weight decay are the same
+across the arms; the LoRA's parameters' weight decay is the adapter's. The
+temperature's $\kappa$ is a target's parameter, not the optimizer's; a sweep of $\kappa$
+at fixed loss scaling changes the effective learning rate, so the sweep's
+learning rate is adjusted with the $\kappa^2$ factor or the sweep compares effective
+rates. The notebook's check on the $\kappa$ factor is the guard.
+
+The evaluation's checkpoint choice and the test set's public flag are the
+reporting's part. GSM8K's test set is public and flagged; the teacher-forced
+held-out loss is on the held-out split of the training distribution; the `test_unseen_templates`
+and `test_harder` are the generalization sets. The model's checkpoint's revision and the
+tokenizer's revision are pinned; the teacher's revision and its template are
+pinned; the cache's hash is recorded. A distillation's result without the
+teacher's revision, the cache's $k$ and the student's rank is not comparable;
+the section's evaluation card carries those fields.
+
+The computational budget's tiers are the section's practical plan. The T1
+configuration is the whole notebook on the cached teacher: the five top-32
+arms, three seeds, Qwen3-0.6B with rank-64 LoRA, the training runs sized to
+the slot; the T2 host adds the full-vocabulary arm with `full_ft=True`. The cache's
+construction is a T2 one-time cost; the T1 run reads the cache. The
+sequence-level arm's teacher sampling is the T2's one-time cost; the T1's
+sample file is the committed text. The all-in ledger's teacher's cost is
+therefore the T2's amortized column; the student-only column is the T1's
+number. The split is stated because a T1 reader must know which costs are not
+in their run.
+
+The seeds and the claim's discipline are the last practical choice. Three
+seeds per arm; the paired interval over the 1,319 test items; the seed ranges'
+non-overlap; the claim's wording "not resolved" when the test fails. The three
+seeds' spread is the T1 envelope that the claims use; a single seed's
+improvement is the exploration's, not the report's. The section's claims are
+the distribution arm against the sample arm at matched tokens and the
+divergences' ranking; the template and harder tests' patterns are exploratory.
+The student's accuracy at the final step and the best-validation step are both
+reported; the choice between them is the checkpoint's choice, stated with the
+results.
+
+The section's open questions and its practical choices meet in the evaluation
+card. A card for a distillation arm carries the student (model, LoRA rank,
+target modules, seeds), the teacher (model, revision, sampling parameters,
+tokenizer), the data (prompt set, token count, epochs, sequence length), the
+cache (k, storage, temperature), the loss (divergence, temperature, scaling),
+the optimizer (learning rate, warm-up, schedule, weight decay), the evaluation
+(GSM8K test, unseen templates, harder set, held-out loss, student-sample
+reverse KL, pass@8), the cost ledger (teacher scoring, student training,
+all-in, wall-clock) and the claim's rule (paired interval, three seeds,
+non-overlap). A card without the teacher's revision or the cache's k cannot be
+compared with another card; a card with a single accuracy cannot show whether
+the student's mode-seeking or the loss's improvement is the reason. The
+section's figures and tables are the card's numbers, and the worked cases are
+the arithmetic a reader can use to check them.
+
+The section's practical rule is to run the section's arms before choosing a
+distillation. The five top-32 arms on the cached teacher, at matched student
+tokens and three seeds, are cheap enough to answer whether the distribution
+signal beats the sample signal for the student at hand, which divergence is
+resolvable, and how much of the teacher's distribution the top-$k$ cache must
+keep. A reader who stops at the toy's numbers has the mechanism; a reader who
+runs the arms has the evidence for a particular student-teacher pair and
+prompt set. The evidence's scope is the pair and set; the extrapolation to a
+different pair is a new run, not a claim.
+
+The reader's own distillation should state the pair, the prompt set and the
+budget before running the arms. The comparison's validity depends on the
+student's and teacher's sizes, the tokenizer and template agreement, the
+cache's size and the matched token budget; a result reported without these
+fields is a result about an unstated system. The section provides the fields,
+the worked cases and the code; the report's comparability begins with filling
+them in.
+
+The worked numbers are the reader's check: the toy's 0.42, 0.3567 and 1.2040;
+the top-$k$'s 0.1022, 0.1277 and the 194-byte cache; the ledger's $2.8 \times 10^{12}$ and $2.64 \times 10^{12}$
+FLOPs; the temperature's $\kappa$ factor. A reported distillation table that
+disagrees with one of these arithmetic checks has either a different
+convention or an error; the section's tables agree with all of them.
+
 ### What the Notebook Measures <a id="kd-notebook" name="kd-notebook"></a>
 
 The notebook asks whether, at matched student tokens, training on the teacher's
@@ -247,6 +1173,51 @@ only the full-vocabulary arm.
   tests the divergences and the toy, and reports accuracy, pass@8, held-out
   loss, student-sample reverse KL and all-in FLOPs with wall-clock time.
 
+- A distillation method chooses the prefix source (teacher, human corpus,
+  student), the label (hard sample, top-$k$ or full distribution), and the
+  divergence (forward KL, reverse KL, generalized JSD); response-based,
+  feature-based and relation-based are the three signal kinds, and white-box
+  teachers supply distributions while API teachers supply samples.
+- Forward KL is mass-covering with logit gradient $q - p$ at $\kappa = 1$; the sequence KL
+  decomposes into expected per-position KL under teacher prefixes, so
+  token-level forward KL on teacher prefixes is the Rao-Blackwellized sequence
+  objective; reverse KL is mode-seeking and needs student samples (finite only
+  at $a \in \\{0,1\\}$ in the toy, 0.3567 and 1.2040 nats); generalized JSD with mixing $\alpha$
+  interpolates, bounded, with $\alpha \to 1$ forward and $\alpha \to 0$ reverse.
+- Temperature divides logits by $\kappa$; the gradient of the scaled loss carries a
+  $1/\kappa$ (with a $\kappa^2$ rescaling restoring the scale, effectively multiplying by
+  $\kappa$) so temperature changes the effective learning rate; soft targets expose
+  dark knowledge in the tail.
+- Tail-bucket top-$k$ coarsening is a lower bound on the full KL, monotone in
+  $k$; renormalized top-$k$ is a different conditional objective and can
+  exceed the full KL (0.1277 vs 0.1022 on the toy); a full bf16 distribution
+  is 303,872 bytes/token (304 GB per million), the top-32 cache 194
+  bytes/token (ratio ≈ 1,566), built once per prompt set and reused across
+  arms.
+- The ledger charges $2 N\_{\text{ne}}$ per scored/generated token and $6 N\_{\text{ne}}$ per trained token
+  (attention excluded): 1,000 teacher tokens on 1.7B cost ≈2.8×10¹² FLOPs,
+  1,000 student tokens on 0.6B ≈2.64×10¹²; wall-clock is reported beside FLOPs
+  because decode is memory-bound and prefill compute-bound.
+- Cross-tokenizer teachers (Qwen3.5-2B vs Qwen3-0.6B) forbid direct logit
+  matching; options are sorted-probability ULD, string-level coarsening, or
+  sequence-level text with the student's template re-rendering and the
+  first-20-token check.
+- Dedicated data pipeline: 2,000 GSM8K-train + 1,000 generated chain prompts,
+  teacher sampling at temperature 0.7/top-p 0.8/top-k 20, top-32 cache with
+  logits stored (for temperature sweeps), integrity checks (unique sorted
+  indices, probabilities ≤ 1, tail mass), template/tokenizer equality check,
+  public test flagged.
+- Evaluation: matched student tokens, three seeds, paired intervals, SFT-gold
+  control, GSM8K 1,319 items (greedy), unseen-template and harder 500-item
+  sets, held-out teacher-forced loss, student-sample reverse KL, pass@8,
+  all-in vs student-only FLOPs and wall-clock; claims require interval
+  exclusion and seed non-overlap, otherwise "not resolved"; T1 top-32 arms, T2
+  full-vocabulary arm.
+- Distillation is the KL-regularized objective with a zero reward and the
+  teacher as reference; the forward direction with teacher prefixes differs
+  from RLHF's reverse KL; GKD's prefix mixing and the sequence-level black-box
+  form are the family's endpoints.
+
 ### Exercises <a id="exercises" name="exercises"></a>
 
 1. **(derive) Top-k bias.** Derive the renormalized and full KL on the
@@ -272,6 +1243,33 @@ only the full-vocabulary arm.
    teacher, whose vocabulary differs, with `d2l.uld_loss` over sorted
    probabilities, and compare its accuracy and cost with sequence-level
    distillation from the same teacher.
+
+1. **(derive) The chain rule for the sequence KL.** Show that $D\_{\text{KL}}(P\Vert Q)$ equals the
+   expected sum of per-position KLs under teacher prefixes, and state the
+   corresponding expression with student prefixes; explain which direction
+   requires sampling from the student.
+1. **(derive) The $\kappa^2$ gradient factor.** Differentiate the temperature-scaled
+   cross-entropy with respect to the student's unscaled logits and derive the
+   $\kappa$ and $\kappa^2$ factors; evaluate the gradient's norm at $\kappa = 2$ against $\kappa = 1$.
+1. **(derive) Tail-bucket lower bound and renormalized bias.** Prove the
+   tail-bucket KL is a lower bound on the full KL and nondecreasing in $k$;
+   compute the three-token example and check the renormalized 0.1277 against
+   the full 0.1022.
+1. **(measure) The temperature sweep.** Sweep the teacher's sampling
+   temperature and the distillation temperature $\kappa$ on the top-32 arms and
+   measure student accuracy and held-out loss at matched tokens; state which
+   comparison is the signal's and which is the effective-rate's.
+1. **(measure) The top-$k$ storage curve.** Measure the fraction of the full
+   forward KL captured by tail-bucket top-$k$ at $k \in \\{4, 8, 16, 32, 64\\}$ on the committed cache
+   and fit the storage–accuracy trade.
+1. **(check) The cache's integrity and template equality.** Run the cache's
+   checks (shape, unique indices, probability sum, tail mass) and the
+   first-20-token teacher/student template check; report the failure each is
+   designed to catch.
+1. **(open) Cross-tokenizer distillation.** Distill from Qwen3.5-2B with the
+   ULD sorted-probability loss and with sequence-level text, compare accuracy
+   and cost with the shared-vocabulary arms, and report the vocabulary
+   coverage fraction.
 
 ## On-Policy Distillation <a id="sec_lm_onpolicy_distillation" name="sec_lm_onpolicy_distillation"></a>
 
@@ -1064,7 +2062,7 @@ $K$.
 The sampling parameters are those of [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding): the non-thinking pools use
 temperature 0.7, top-$p$ 0.8 and top-$k$ 20, and the thinking pool uses the
 model card's temperature 0.6, top-$p$ 0.95, top-$k$ 20 and min-$p$ 0. Tokens
-convert to FLOPs at $2 N_{\text{ne}}$ per generated token ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)), but decode time is not
+convert to FLOPs at $2 N\_{\text{ne}}$ per generated token ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)), but decode time is not
 proportional to FLOPs because decode is memory-bound ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)); the frontier
 therefore reports both.
 
