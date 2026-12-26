@@ -559,7 +559,7 @@ where $\overline{|h|} = \frac{1}{n}\sum\_{j=1}^n |h\_j| = \Theta(1)$. Because $\
 
 #### The $\mu\text{P}$ Scaling Rules <a id="the-scaling-rules" name="the-scaling-rules"></a>
 
-Rather than forcing a single global learning rate across layers with different fan-in scaling, **Maximal Update Parametrization** ($\mu\text{P}$, Yang & Hu (2021); Yang et al. (2022)) scales each layer relative to a reference **base width** $n\_{\text{base}}$ via the **width multiplier** $m = n / n\_{\text{base}}$ ([Table: Maximal Update Parametrization ($\mu\text{P}$) rules for Adam…](#tab_mup-rules)):
+Rather than forcing a single global learning rate across layers with different fan-in scaling, **Maximal Update Parametrization** ($\mu\text{P}$, Yang & Hu (2021); Yang et al. (2022)) scales each layer relative to a reference **base width** $n\_{\text{base}}$ via the **width multiplier** $m = n / n\_{\text{base}}$ (Table: Maximal Update Parametrization ($\mu\text{P}$) rules for Adam…):
 
 1. **Input weights and 1D biases/norms (fixed fan-in):** Keep initial variance $1/\text{fan-in}$ and learning rate $\eta$ unchanged.
 2. **Hidden matrices (fan-in and fan-out $\propto n$):** Keep initial variance $1/\text{fan-in} = 1/n$ and scale the Adam learning rate as **$\eta / m$**, so that $(\eta / m)\\,n\\,\overline{|h|} = \eta\\,n\_{\text{base}}\\,\overline{|h|} = \Theta(1)$ at every width.
@@ -690,7 +690,7 @@ Under $\mu\text{P}$, the log–log slope of $\eta^\star(n)$ collapses from $-0.7
 
 #### $\mu\text{P}$ Rules for a Transformer <a id="rules-for-a-transformer" name="rules-for-a-transformer"></a>
 
-Applying $\mu\text{P}$ to a Transformer such as `TinyLM` ([The Language Model TinyLM](15_chapter_optimization-01-landscapes-and-gradient-descent.md#subsec_tinylm)) with model dimension $d$ and width multiplier $m = d / d\_{\text{base}}$ follows the exact same fan-in/fan-out classification, with one additional rule for attention logits ([Table: Maximal Update Parametrization ($\mu\text{P}$) rules for a…](#tab_mup-transformer)): because learned query and key vectors align during training, their dot product $\mathbf{q}^\top\mathbf{k}$ over head dimension $d\_k \propto d$ grows as $O(d\_k)$, requiring attention scaling by $1/d\_k$ (an extra factor of $1/\sqrt{m}$ relative to standard $1/\sqrt{d\_k}$ scaling (Yang et al., 2022)).
+Applying $\mu\text{P}$ to a Transformer such as `TinyLM` ([The Language Model TinyLM](15_chapter_optimization-01-landscapes-and-gradient-descent.md#subsec_tinylm)) with model dimension $d$ and width multiplier $m = d / d\_{\text{base}}$ follows the exact same fan-in/fan-out classification, with one additional rule for attention logits (Table: Maximal Update Parametrization ($\mu\text{P}$) rules for a…): because learned query and key vectors align during training, their dot product $\mathbf{q}^\top\mathbf{k}$ over head dimension $d\_k \propto d$ grows as $O(d\_k)$, requiring attention scaling by $1/d\_k$ (an extra factor of $1/\sqrt{m}$ relative to standard $1/\sqrt{d\_k}$ scaling (Yang et al., 2022)).
 
 Maximal Update Parametrization ($\mu\text{P}$) rules for a Transformer under Adam ($m = d/d\_{\textrm{base}}$).
 
@@ -738,9 +738,9 @@ Under standard parametrization (SP), a single Adam step changes the output of a 
 
 1. <a id="ex_scaling-base" name="ex_scaling-base"></a>[code] **Effect of the reference base width.** Rerun the $\mu\text{P}$ sweep with `base_width=128` across widths $\\{128, 512, 2048, 8192\\}$, verify that the log–log slope of $\eta^\star(n)$ remains near zero, and identify which constant ratio (input-to-hidden learning-rate ratio vs. initial logit scale) accounts for the loss difference at width $8{,}192$.
 
-1. <a id="ex_scaling-spectral" name="ex_scaling-spectral"></a>**Spectral norm condition across layers and optimizers.** ● Using [Eq. 9.9.2](#eq_spectral_condition), verify that the $\mu\text{P}$ rules of [Table: Maximal Update Parametrization ($\mu\text{P}$) rules for Adam…](#tab_mup-rules) give input, hidden, and output layers updates of spectral norm $\Theta(\sqrt{d\_{\text{out}}/d\_{\text{in}}})$ under a rank-$1$ Adam step, and derive the width scaling of $\eta$ required for Muon ([Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon)) on the four block matrices of `TinyLM`.
+1. <a id="ex_scaling-spectral" name="ex_scaling-spectral"></a>**Spectral norm condition across layers and optimizers.** ● Using [Eq. 9.9.2](#eq_spectral_condition), verify that the $\mu\text{P}$ rules of Table: Maximal Update Parametrization ($\mu\text{P}$) rules for Adam… give input, hidden, and output layers updates of spectral norm $\Theta(\sqrt{d\_{\text{out}}/d\_{\text{in}}})$ under a rank-$1$ Adam step, and derive the width scaling of $\eta$ required for Muon ([Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon)) on the four block matrices of `TinyLM`.
 
-1. <a id="ex_scaling-tinylm" name="ex_scaling-tinylm"></a>[code] **Implementing $\mu\text{P}$ and the coordinate check on `TinyLM`.** ● Apply [Table: Maximal Update Parametrization ($\mu\text{P}$) rules for a…](#tab_mup-transformer) to `d2l.TinyLM` across `d_model` $\in \\{64, 128, 256, 512, 1024\\}$ (`num_heads=2`, `base_width=64`) and verify with a one-step coordinate check at $\eta = 3 \times 10^{-3}$ that all sublayer output and logit magnitudes remain flat with width.
+1. <a id="ex_scaling-tinylm" name="ex_scaling-tinylm"></a>[code] **Implementing $\mu\text{P}$ and the coordinate check on `TinyLM`.** ● Apply Table: Maximal Update Parametrization ($\mu\text{P}$) rules for a… to `d2l.TinyLM` across `d_model` $\in \\{64, 128, 256, 512, 1024\\}$ (`num_heads=2`, `base_width=64`) and verify with a one-step coordinate check at $\eta = 3 \times 10^{-3}$ that all sublayer output and logit magnitudes remain flat with width.
 
 [Discussions](https://d2l.discourse.group/t/36766)
 
@@ -961,7 +961,7 @@ At a constant learning rate, the live weights jitter over a test-accuracy band o
 
 ### A Worked End-to-End Configuration <a id="a-worked-end-to-end-configuration" name="a-worked-end-to-end-configuration"></a>
 
-We now synthesize the entire chapter to configure a $3{,}000$-step training run for an untuned $4$-block, width-$256$, $4$-head `TinyLM` ($3.3$ million parameters). [Table: Published optimizer configurations for four large language model…](#tab_practice_recipes) summarizes the published optimizer configurations of four frontier pretraining runs, and [Table: Diagnosing optimization failures from logged metrics (loss, pre-clip…](#tab_practice_symptoms) provides a diagnostic lookup table mapping training log symptoms to their remedies.
+We now synthesize the entire chapter to configure a $3{,}000$-step training run for an untuned $4$-block, width-$256$, $4$-head `TinyLM` ($3.3$ million parameters). Table: Published optimizer configurations for four large language model… summarizes the published optimizer configurations of four frontier pretraining runs, and Table: Diagnosing optimization failures from logged metrics (loss, pre-clip… provides a diagnostic lookup table mapping training log symptoms to their remedies.
 
 Published optimizer configurations for four large language model pretraining runs.
 
@@ -987,7 +987,7 @@ Diagnosing optimization failures from logged metrics (loss, pre-clip gradient no
 | Loss plateaus early with high step-to-step variance | Stationary noise ball at current $\eta / b$ | Decay $\eta\_t \to 0$, evaluate weight EMA, or increase $b$ |
 | Loss descends smoothly at constant slope until final step | Under-budgeted cumulative travel $B\_T$ | Increase peak $\eta\_0$ or total steps $T$ |
 
-Following [Table: Published optimizer configurations for four large language model…](#tab_practice_recipes), we configure our $3.3\text{M}$-parameter `TinyLM` with:
+Following Table: Published optimizer configurations for four large language model…, we configure our $3.3\text{M}$-parameter `TinyLM` with:
 
 1. **Batch size:** $b = 256$ sequences (where hardware throughput saturates and comparable to the post-warmup gradient-noise scale $b\_{\text{noise}} \sim 100\text{--}200$).
 2. **Optimizer & guards:** AdamW with $(\beta\_1, \beta\_2) = (0.9, 0.95)$, decoupled weight decay $\lambda = 0.1$ applied exclusively to 2D hidden matrices ([Parameters Exempt from Weight Decay and Optimizer State Memory](15_chapter_optimization-02-adam-and-adamw.md#subsec_adamw-what-not-to-decay)), global-norm gradient clipping at $\theta = 1.0$, and a short-window weight EMA ($\alpha = 0.995$).

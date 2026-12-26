@@ -188,7 +188,7 @@ Now invert this perspective: fix the learning rate $\eta$ on a loss surface with
 * If $\lambda \lt  2/\eta$, then $|1 - \eta\lambda| \lt  1$ and the minimum is **linearly stable** (attracting nearby iterates).
 * If $\lambda \gt  2/\eta$, then $1 - \eta\lambda \lt  -1$ and the minimum is **unstable** (repelling any iterate that does not land on $x^\star$ exactly).
 
-Thus, the learning rate $\eta$ filters local minima by their **sharpness** rather than their depth: gradient descent can only converge to minima whose sharpness satisfies $\lambda\_{\max} \le 2/\eta$. We can observe this selection directly on $f(x) = x\cos(0.15\pi x)$, which has a deep, sharper minimum near $x = 7.27$ ($f'' \approx 1.81$) and a shallower, flatter minimum near $x = -1.83$ ($f'' \approx 0.98$), as summarized in [Table: Local curvature $f''$ and per-step displacement multiplier…](#tab_gd-minima-factors).
+Thus, the learning rate $\eta$ filters local minima by their **sharpness** rather than their depth: gradient descent can only converge to minima whose sharpness satisfies $\lambda\_{\max} \le 2/\eta$. We can observe this selection directly on $f(x) = x\cos(0.15\pi x)$, which has a deep, sharper minimum near $x = 7.27$ ($f'' \approx 1.81$) and a shallower, flatter minimum near $x = -1.83$ ($f'' \approx 0.98$), as summarized in Table: Local curvature $f''$ and per-step displacement multiplier….
 
 Local curvature $f''$ and per-step displacement multiplier $1 - \eta f''$ at the two minima of $f(x) = x \cos(0.15\pi x)$.
 
@@ -937,7 +937,7 @@ def evaluate_accuracy(model, batches):  #@save
 
 ### Training Harness and Evaluation Helpers <a id="training-harness-and-evaluation-helpers" name="training-harness-and-evaluation-helpers"></a>
 
-Both models map a minibatch to logits and minimize mean cross-entropy loss over a fixed step budget. [Table: Shared training and evaluation functions saved in `d2l`](#tab_test-models-helpers) summarizes the training loop and evaluation utilities saved in `d2l`.
+Both models map a minibatch to logits and minimize mean cross-entropy loss over a fixed step budget. Table: Shared training and evaluation functions saved in `d2l` summarizes the training loop and evaluation utilities saved in `d2l`.
 
 Shared training and evaluation functions saved in `d2l`.
 

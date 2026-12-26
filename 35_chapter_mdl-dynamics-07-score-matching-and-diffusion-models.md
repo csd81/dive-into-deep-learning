@@ -582,7 +582,7 @@ the section uses, the identity reads
 $\mathbf{u}\_t(\mathbf{x}) = -\big(\mathbf{x} + t\\, \nabla \log p\_t(\mathbf{x})\big)/(1 - t)$.
 
 The same posterior mean underlies the targets that networks are trained on in
-practice ([Table: Network targets on a Gaussian path](#tab_mdl-score-noise-velocity)).
+practice (Table: Network targets on a Gaussian path).
 
 Network targets on a Gaussian path. Each row gives the quantity a network predicts, the posterior mean it estimates, and its conversion from the score. The name $\mathbf{v}$-prediction comes from the literature; on the cosine path its target $\alpha\_t\boldsymbol\epsilon - \sigma\_t\mathbf{x}\_0$ is $2/\pi$ times the velocity target.
 
@@ -603,7 +603,7 @@ ends of the path (Exercise
 [Conditioning of prediction targets](#ex_mdl-flow-matching-transport-target-conditioning)). A noise
 predictor is therefore also a velocity field: the samplers of this section
 apply to it after the conversion of
-[Table: Network targets on a Gaussian path](#tab_mdl-score-noise-velocity).
+Table: Network targets on a Gaussian path.
 
 #### Example: Two Points in One Dimension <a id="subsec_mdl-fm-two-point" name="subsec_mdl-fm-two-point"></a>
 
@@ -1749,7 +1749,7 @@ data.
    [Eq. 38.7.4](#eq_mdl-gaussian-path) with one-dimensional data
    $x\_0 \sim \mathcal{N}(0, 1)$ and the cosine path.
     1. Compute, as functions of $t$, the variances of the sampled training
-       targets in [Table: Network targets on a Gaussian path](#tab_mdl-score-noise-velocity): the conditional
+       targets in Table: Network targets on a Gaussian path: the conditional
        score $-\epsilon/\sigma\_t$, the noise $\epsilon$, the clean point
        $x\_0$, the velocity $\dot{\alpha}\_t x\_0 + \dot{\sigma}\_t \epsilon$,
        and the $\mathbf{v}$-target $\alpha\_t \epsilon - \sigma\_t x\_0$.
@@ -1765,7 +1765,7 @@ data.
        and that the velocity implied by a noise prediction carries the error
        $\pi\delta/(2\alpha\_t)$. Which parameterizations keep the error bounded
        at both ends?
-    1. The conversions of [Table: Network targets on a Gaussian path](#tab_mdl-score-noise-velocity) hold for
+    1. The conversions of Table: Network targets on a Gaussian path hold for
        any data. Check [Eq. 38.7.5](#eq_mdl-score-velocity) numerically on the
        mixture $\tfrac12 \mathcal{N}(-2, 0.25) + \tfrac12 \mathcal{N}(2, 0.25)$
        on the cosine path at $t = 0.4$. On a grid of points $x$, compute the

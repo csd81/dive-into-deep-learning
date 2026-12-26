@@ -42,7 +42,7 @@ throughout**, matching the natural logarithm `log` used in numerical libraries
 and in reported training losses. Bits are more convenient when counting yes/no
 questions, so we mark quantities in bits with a subscript $2$, as in $H\_2$ for
 entropy. One bit equals $\ln 2 \approx 0.693$ nats.
-[Table: Symbols of the information theory chapter](#tab_mdl-it-notation) collects the symbols used across this chapter.
+Table: Symbols of the information theory chapter collects the symbols used across this chapter.
 
 Symbols of the information theory chapter. The binary entropy $H\_b(p)$ is a function of a number, not of a random variable. The mutual information $I(X;Y)$ and the last five rows are defined in later sections.
 

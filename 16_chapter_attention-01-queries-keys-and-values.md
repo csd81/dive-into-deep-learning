@@ -1352,7 +1352,7 @@ standard.
 
 #### Comparison with Convolution and Recurrence <a id="comparison-with-convolution-and-recurrence" name="comparison-with-convolution-and-recurrence"></a>
 
-Figure: Sequence-layer connectivity for five tokens and [Table: Per-layer cost of mapping $n$ tokens of dimension $d$ to $n$ tokens…](#tab_cnn-rnn-attn) compare
+Figure: Sequence-layer connectivity for five tokens and Table: Per-layer cost of mapping $n$ tokens of dimension $d$ to $n$ tokens… compare
 1D convolution ([Chapter 6](11_chapter_convolutional-neural-networks.md#chap_cnn)), recurrence ([Section 8.4](13_chapter_recurrent-neural-networks.md#sec_rnn)), and
 self-attention as sequence-to-sequence layers over $n$ tokens of width $d$.
 

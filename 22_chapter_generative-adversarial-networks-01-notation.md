@@ -4,7 +4,7 @@ Part 1 of 3 of [Generative Adversarial Networks](22_chapter_generative-adversari
 
 ## Notation <a id="notation" name="notation"></a>
 
-[Table: Notation used in this chapter](#tab_gan_notation) summarizes the notation used across this chapter. Divergences and entropies are measured in nats and follow [Chapter 37](34_chapter_mdl-information-theory.md#chap_mdl-information-theory): $D\_{\textrm{KL}}$ denotes the Kullback–Leibler divergence, $\mathrm{JS}$ the Jensen–Shannon divergence, $H$ differential or discrete entropy, and $H\_b(t)$ the binary entropy of a Bernoulli distribution with parameter $t$.
+Table: Notation used in this chapter summarizes the notation used across this chapter. Divergences and entropies are measured in nats and follow [Chapter 37](34_chapter_mdl-information-theory.md#chap_mdl-information-theory): $D\_{\textrm{KL}}$ denotes the Kullback–Leibler divergence, $\mathrm{JS}$ the Jensen–Shannon divergence, $H$ differential or discrete entropy, and $H\_b(t)$ the binary entropy of a Bernoulli distribution with parameter $t$.
 
 Notation used in this chapter.
 
@@ -730,7 +730,7 @@ $$
 
 Setting $\ell\_p(t) = \log \sigma(t)$ and $\ell\_q(t) = \log \sigma(-t)$ with $\mathcal{T}$ unconstrained recovers $2\\,\mathrm{JS}(p, q) - 2\log 2$. Throughout this section, the critic maximizes the sum of expected payoffs (equivalently, minimizes the negative payoffs, which we refer to as the critic loss).
 
-[Table: Taxonomy of adversarial objectives by critic input and function-class…](#tab_gan_objective_families) organizes the chapter's objectives along two axes: whether the critic scores individual samples or real–generated pairs, and whether the critic class $\mathcal{T}$ is unconstrained or regularized.
+Table: Taxonomy of adversarial objectives by critic input and function-class… organizes the chapter's objectives along two axes: whether the critic scores individual samples or real–generated pairs, and whether the critic class $\mathcal{T}$ is unconstrained or regularized.
 
 Taxonomy of adversarial objectives by critic input and function-class constraint.
 
@@ -816,7 +816,7 @@ Thus, every symmetric classification loss with an unconstrained critic evaluates
 
 #### Divergences of Common Classification Losses <a id="divergences-of-common-classification-losses" name="divergences-of-common-classification-losses"></a>
 
-[Table: Classification losses with an unconstrained critic: margin loss…](#tab_gan_loss_divergences) summarizes four standard classification losses, their conditional Bayes risks $L(\eta)$, Bayes-risk gaps $\Delta\_\ell(p, q)$, optimal critic links $D^\star(\lambda)$, and the practical generator losses used with them.
+Table: Classification losses with an unconstrained critic: margin loss… summarizes four standard classification losses, their conditional Bayes risks $L(\eta)$, Bayes-risk gaps $\Delta\_\ell(p, q)$, optimal critic links $D^\star(\lambda)$, and the practical generator losses used with them.
 
 Classification losses with an unconstrained critic: margin loss $-\ell(t)$, Bayes risk $L(\eta)$, Bayes-risk gap $\Delta\_\ell(p, q)$, optimal critic link $D^\star(\lambda)$, and practical generator loss on $D = D(x')$.
 
@@ -924,7 +924,7 @@ def make_critic():
     return D
 ```
 
-Each loss is stored as a pair, the critic's loss and the generator's loss of [Table: Classification losses with an unconstrained critic: margin loss…](#tab_gan_loss_divergences), both written on the critic's scores `r` of a real batch and `f` of a generated one.
+Each loss is stored as a pair, the critic's loss and the generator's loss of Table: Classification losses with an unconstrained critic: margin loss…, both written on the critic's scores `r` of a real batch and `f` of a generated one.
 
 <a id="objectives-loss-pairs" name="objectives-loss-pairs"></a>
 
@@ -1365,7 +1365,7 @@ All five objectives reduce $\mathrm{JS}(p, q\_t)$ from $0.53$ nats to a few thou
 
 ### Summary <a id="summary-2" name="summary-2"></a>
 
-Every single-sample adversarial objective takes a supremum of expected payoffs over a critic class $\mathcal{T}$ ([Eq. 16.2.1](#eq_gan_template)), making it convex in the distribution $q$ even though it remains nonconvex in the generator parameters $\theta$. With an unconstrained critic, symmetric margin classification losses evaluate the $f$-divergence determined by their Bayes-risk gap $\Delta\_\ell(p, q)$ ([Table: Classification losses with an unconstrained critic: margin loss…](#tab_gan_loss_divergences)), with optimal critics outputting monotone links of $\lambda = \log(p/q)$, while the Fenchel–Young variational bound ([Eq. 16.2.5](#eq_gan_fgan_bound)) extends this duality to asymmetric $f$-divergences. Replacing nonlinear payoffs with linear expectations over a constrained function class $\mathcal{F}$ instead defines integral probability metrics, notably Maximum Mean Discrepancy over an RKHS unit ball and Wasserstein-1 over 1-Lipschitz functions. When supports separate, $f$-divergences saturate whereas $W\_1$ maintains unit slope and $\mathrm{MMD}^2$ provides informative gradients up to the kernel bandwidth; in practice, finite neural critics interpolate smoothly across gaps whenever paired with a non-saturating generator loss.
+Every single-sample adversarial objective takes a supremum of expected payoffs over a critic class $\mathcal{T}$ ([Eq. 16.2.1](#eq_gan_template)), making it convex in the distribution $q$ even though it remains nonconvex in the generator parameters $\theta$. With an unconstrained critic, symmetric margin classification losses evaluate the $f$-divergence determined by their Bayes-risk gap $\Delta\_\ell(p, q)$ (Table: Classification losses with an unconstrained critic: margin loss…), with optimal critics outputting monotone links of $\lambda = \log(p/q)$, while the Fenchel–Young variational bound ([Eq. 16.2.5](#eq_gan_fgan_bound)) extends this duality to asymmetric $f$-divergences. Replacing nonlinear payoffs with linear expectations over a constrained function class $\mathcal{F}$ instead defines integral probability metrics, notably Maximum Mean Discrepancy over an RKHS unit ball and Wasserstein-1 over 1-Lipschitz functions. When supports separate, $f$-divergences saturate whereas $W\_1$ maintains unit slope and $\mathrm{MMD}^2$ provides informative gradients up to the kernel bandwidth; in practice, finite neural critics interpolate smoothly across gaps whenever paired with a non-saturating generator loss.
 
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 

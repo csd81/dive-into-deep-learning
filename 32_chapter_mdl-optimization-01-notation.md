@@ -5,7 +5,7 @@ Part 1 of 9 of [Optimization](32_chapter_mdl-optimization.md).
 ## Notation <a id="notation" name="notation"></a>
 
 Throughout this chapter, we follow the conventions summarized in
-[Table: Symbols of the optimization chapter](#tab_mdl-opt-notation). Each section restates the symbols it uses
+Table: Symbols of the optimization chapter. Each section restates the symbols it uses
 most, and notation specific to a single section is introduced where it first
 appears.
 

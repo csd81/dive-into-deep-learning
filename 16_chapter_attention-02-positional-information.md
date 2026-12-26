@@ -1104,7 +1104,7 @@ Dense self-attention requires $8nd^2 + 4n^2d$ FLOPs per layer, so its quadratic 
        changes it.
     1. Redo the limit for inputs and scores in a 16-bit format. Take the
        16-bit throughput and the memory bandwidth of an H100 or a B200 from
-       [Table: Four widely deployed GPUs](19_chapter_computational-performance.md#tab_gpu_specs), compute the ratio of operations per byte,
+       Table: Four widely deployed GPUs, compute the ratio of operations per byte,
        and decide whether attention with $d\_h = d\_v = 64$ is limited by
        arithmetic or by memory traffic on it.
 
@@ -2313,7 +2313,7 @@ mechanistic explanations:
   *attention sink*), whose OV vector has near-zero norm
   (Xiao et al., 2024; Gu et al., 2025).
 
-[Table: Evidence for the induction-head interpretation, by level](#tab_induction-evidence) summarizes the hierarchy of evidence used to
+Table: Evidence for the induction-head interpretation, by level summarizes the hierarchy of evidence used to
 validate the induction circuit.
 
 Evidence for the induction-head interpretation, by level.
@@ -2439,7 +2439,7 @@ Each attention head acts on the residual stream through two matrices of rank at 
        Compare the sum of the two single-head increases in later-copy loss
        with the increase when both heads are removed together. What does
        the comparison say about how the heads share the work?
-    1. Which limitations in [Table: Evidence for the induction-head interpretation, by level](#tab_induction-evidence) does mean
+    1. Which limitations in Table: Evidence for the induction-head interpretation, by level does mean
        ablation remove, and which remain?
 
 1. <a id="ex_what-attention-computes-k-composition" name="ex_what-attention-computes-k-composition"></a>[code] **K-composition in the weights.** ● The match of the induction

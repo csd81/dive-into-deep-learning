@@ -234,7 +234,7 @@ chip to rent. [Section 13.2](19_chapter_computational-performance.md#sec_hardwar
 described a GPU by its peak arithmetic rate $P$, its memory bandwidth $\beta$
 and its memory capacity $C$. It also explained why the first has outrun the
 second: arithmetic units fill the area of a die, while the wires that carry
-bytes must leave through its edge. Its table, [Table: Four widely deployed GPUs](19_chapter_computational-performance.md#tab_gpu_specs), held
+bytes must leave through its edge. Its table, Table: Four widely deployed GPUs, held
 four GPUs. The parts on offer today are more varied than that. There are
 data-center GPUs with stacked memory, consumer cards, chips that cloud
 providers design for their own racks, chips with no external memory at all,
@@ -408,7 +408,7 @@ illustrative. -->
 #### HBM, GDDR, LPDDR and SRAM <a id="subsec_lm_hw_memmenu" name="subsec_lm_hw_memmenu"></a>
 
 What to attach to the edge is a choice among a few kinds of memory.
-[Table: Kinds of memory an accelerator can use, with the values of the chips…](#tab_lm_hw_memmenu) lists them, with the DDR memory of a host for
+Table: Kinds of memory an accelerator can use, with the values of the chips… lists them, with the DDR memory of a host for
 comparison. None of them is best at everything. Each exists because it is
 best at one thing.
 
@@ -504,7 +504,7 @@ to zero. Our table holds *dense* rates only, and mixing the two is the
 commonest error in reading a datasheet. The second concerns links. Vendors
 state a link as the sum of both directions, so the 900 GB/s printed for the
 H100 is 450 GB/s each way. Our table stores what the vendor prints, while
-[Table: Four widely deployed GPUs](19_chapter_computational-performance.md#tab_gpu_specs) counts one direction. The third concerns $\beta$.
+Table: Four widely deployed GPUs counts one direction. The third concerns $\beta$.
 The memory bandwidth of a part with several dies is the sum over the dies:
 each die reads its own stacks at its share of that rate, and its neighbor's
 only through the link between the dies.
@@ -1168,7 +1168,7 @@ on an A100 are a prediction that one run will settle.
 
 1. <a id="ex_lm_hw_accel-directions" name="ex_lm_hw_accel-directions"></a>[code] **Both directions.** The column `scaleup_gbs` of
    `d2l.chip_specs()` stores the link bandwidth as the vendor prints it.
-    1. Check against [Table: Four widely deployed GPUs](19_chapter_computational-performance.md#tab_gpu_specs) that the figures of the H100
+    1. Check against Table: Four widely deployed GPUs that the figures of the H100
        and B200 rows are sums over both directions, and compute the link
        bytes per FLOP of both chips for one direction.
     1. Under tensor parallelism the chips add their partial results at least
@@ -3897,7 +3897,7 @@ it.
        your answer say about where the time goes?
     1. Divide the difference by the number of kernels of a step
        (`d2l.hf_step_kernels` counts them) and compare the result with the
-       host time per call of [Table: Rules of thumb: characteristic magnitudes across the widely deployed…](19_chapter_computational-performance.md#tab_rules_of_thumb) and with
+       host time per call of Table: Rules of thumb: characteristic magnitudes across the widely deployed… and with
        $\alpha\_k$.
     1. From the 2,189 kernels of Qwen3-8B and your host time per call,
        predict the eager step of Qwen3-8B at batch one, and compare it with
@@ -4557,7 +4557,7 @@ ids and not as one file per document.
 So much for the tiers. What has to live on them? A training job and a
 serving job keep a handful of kinds of bytes, and these differ in two
 respects that matter here: how many bytes there are, and how often the GPU
-needs each of them. [Table: The state of a training job and of a serving job, for Qwen3-8B ($N$ =…](#tab_lm_hw_placement) lists them for Qwen3-8B,
+needs each of them. Table: The state of a training job and of a serving job, for Qwen3-8B ($N$ =… lists them for Qwen3-8B,
 for which the number of parameters $N$ is 8.2 billion.
 
 The state of a training job and of a serving job, for Qwen3-8B ($N$ = 8.2 billion parameters, mixed precision): its size, and how often the GPU needs every byte of it.
@@ -5410,7 +5410,7 @@ board to *NVSwitch* chips that connect every module to every other. In the
 first form a GPU has one fast partner. In the second it has seven.
 
 The topology matrix names what the path between two devices has to
-traverse in this structure. [Table: Relation codes of `nvidia-smi topo -m`: what the path between two…](#tab_lm_hw_topo_codes) lists the codes,
+traverse in this structure. Table: Relation codes of `nvidia-smi topo -m`: what the path between two… lists the codes,
 from near to far, in the words of the tool's own legend. A warning about
 one word is in order. The word bridge does three jobs in this section, and
 only one of the three is a connector that you can hold in your hand. A host
@@ -5665,7 +5665,7 @@ ends, and it will not survive.
 #### Collectives on the Box <a id="subsec_lm_hw_box_collectives" name="subsec_lm_hw_box_collectives"></a>
 
 So much for pairs. Training runs *collectives*, operations in which every
-GPU of a group sends and receives at once. [Table: The collective operations behind data-parallel and sharded training](19_chapter_computational-performance.md#tab_collectives) listed
+GPU of a group sends and receives at once. Table: The collective operations behind data-parallel and sharded training listed
 the four that matter: the all-reduce, after which every GPU holds the sum
 of what all of them had; reduce-scatter and all-gather, which are its two
 halves; and the all-to-all, in which every GPU sends a different slice of
@@ -6152,7 +6152,7 @@ tolerates a tree, a pair of bridges, even a network card. Under *expert
 parallelism* the experts of a mixture of experts live on different GPUs,
 and the activations of every token travel to the GPU that holds its expert
 and back: two all-to-alls in every such layer, one out and one back
-([Table: The collective operations behind data-parallel and sharded training](19_chapter_computational-performance.md#tab_collectives)). Their traffic across the middle of the machine
+(Table: The collective operations behind data-parallel and sharded training). Their traffic across the middle of the machine
 grows with the number of GPUs, and only a switch with full bisection
 bandwidth carries it at the rate of the links.
 
@@ -7011,7 +7011,7 @@ will do here; an exercise asks for the details.
 Expert parallelism of degree $e$ sends each token to its experts and
 collects the results, forward and backward. These are four all-to-all
 exchanges per layer, in which every chip sends a different piece to every
-other ([Table: The collective operations behind data-parallel and sharded training](19_chapter_computational-performance.md#tab_collectives)). A token travels as $d\\, b\_\textrm{el}$
+other (Table: The collective operations behind data-parallel and sharded training). A token travels as $d\\, b\_\textrm{el}$
 bytes to each of its $K$ experts, and a fraction $1 - 1/e$ of the experts
 sit on another chip. The arithmetic to set against these bytes is that of
 the experts. An expert of inner width $d\_\textrm{ff}$ has
@@ -8332,7 +8332,7 @@ This promises a low latency at fifteen sixteenths of the full rate, and one
 may wonder why the other two protocols exist. The catch is the single store.
 A line of 128 bytes has to arrive whole and in order, which NVLink
 guarantees and PCIe does not. NCCL therefore enables LL128 only where the
-GPUs are joined by NVLink. [Table: NCCL's three protocols: what crosses the link, how much of it is…](#tab_lm_hw_protocols) puts the three side
+GPUs are joined by NVLink. Table: NCCL's three protocols: what crosses the link, how much of it is… puts the three side
 by side.
 
 NCCL's three protocols: what crosses the link, how much of it is data, and where NCCL enables the protocol.
@@ -9644,7 +9644,7 @@ an *assumption*, and the cell prints the age of each row in days. By the
 time you read this the quotes will be stale. Replace them and run the
 section again, since the formulas will not have aged. How the rental market
 works is described in [Section 39.3](37_chapter_appendix-tools-for-deep-learning.md#sec_cloud_instances), with a snapshot of
-prices by provider in [Table: GPU rental snapshot, on-demand, per GPU (November 2026)](37_chapter_appendix-tools-for-deep-learning.md#tab_cloud_prices), and what to consider when
+prices by provider in Table: GPU rental snapshot, on-demand, per GPU (November 2026), and what to consider when
 buying a machine in [Section 39.4](37_chapter_appendix-tools-for-deep-learning.md#sec_hardware_buyers).
 
 <a id="energy-cost-prices" name="energy-cost-prices"></a>

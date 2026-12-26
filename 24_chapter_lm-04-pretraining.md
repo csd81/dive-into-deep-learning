@@ -380,7 +380,7 @@ windows are repeats, close to the predicted quarter (Exercise
 the output belongs to the remedy, a stream that computes each batch from the
 step number: all ten batches are as planned, and nothing is repeated.
 
-We can now say what we ask of a data path. [Table: Three levels of exactness for a training run](#tab_lm_pdp_exactness)
+We can now say what we ask of a data path. Table: Three levels of exactness for a training run
 distinguishes three levels.
 
 Three levels of exactness for a training run.
@@ -456,7 +456,7 @@ The mask must know, for every token of a window, which document the token
 belongs to. The position encoding is told how far into its document the token
 is; whether it needs to be told is a question that we settle below. Both
 quantities can be read off the EOS tokens, once the conventions of
-[Table: Conventions for packed windows](#tab_lm_pdp_conventions) are fixed. They look pedantic. Each of them
+Table: Conventions for packed windows are fixed. They look pedantic. Each of them
 prevents a mistake that would never announce itself.
 
 Conventions for packed windows.
@@ -846,7 +846,7 @@ the number of valid targets separately and leaves the division to the caller,
 who alone knows the count of the whole step. Targets with the value $-100$
 are ignored. The stream writes this value into the target that *follows*
 every EOS, the first token of the next document, while the EOS itself remains
-a target ([Table: Conventions for packed windows](#tab_lm_pdp_conventions)). A data path that masks attention
+a target (Table: Conventions for packed windows). A data path that masks attention
 and forgets this target asks the model to guess the first word of one web
 page from the last position of another. The other two functions compute the
 same loss in pieces, and we come to them after the check of the weighting.
@@ -3915,7 +3915,7 @@ tokens and for sixty-four bad sequences, 2.5 to 5 times for eight, and
 nothing unusual for one.
 
 The replays also suggest a procedure, which
-[Table: Three causes of a loss that departs from what it should read, how…](#tab_lm_inst_diagnosis) summarizes. When a loss departs from what
+Table: Three causes of a loss that departs from what it should read, how… summarizes. When a loss departs from what
 it should read, return to a saved state and replay the steps twice, once as
 they were and once with the suspected batch replaced by another. If the
 departure goes when the batch goes, the cause is the data, and the batch is
@@ -3969,7 +3969,7 @@ once in 250 batches, and one bad sequence in a batch is the case that we
 could not even detect. A batch with eight of them belongs to a corpus that
 skipped such filtering.
 
-We began with three questions about a log. [Table: The columns of the training log, what each read in the healthy runs…](#tab_lm_ref_log)
+We began with three questions about a log. Table: The columns of the training log, what each read in the healthy runs…
 collects the answers: the columns that the log contained, what each read
 while a run was healthy, and what it read in the failures that we produced.
 
@@ -4134,7 +4134,7 @@ cores multiply at twice the rate ([Section 13.4](19_chapter_computational-perfor
 It is natural to ask whether the width of a number can be halved again, and
 the hardware suggests that it can. The GPUs that trained the reference model
 also multiply eight-bit floating-point numbers, fp8 for short, and their
-datasheet lists twice the bf16 rate for them ([Table: Four widely deployed GPUs](19_chapter_computational-performance.md#tab_gpu_specs)). The
+datasheet lists twice the bf16 rate for them (Table: Four widely deployed GPUs). The
 generation after them multiplies four-bit numbers. All of this is recent.
 The two fp8 formats were proposed in 2022
 (Micikevicius et al., 2022), and reports of large models
@@ -4263,7 +4263,7 @@ follows this assignment, and we return to it as soon as we have said how a
 scale is chosen.
 
 The operands are not the only tensors of a training step.
-[Table: Formats of the tensors in fp8 training](#tab_lm_lowp_where) lists those that are cast and those that are
+Table: Formats of the tensors in fp8 training lists those that are cast and those that are
 not.
 
 Formats of the tensors in fp8 training.
@@ -5040,7 +5040,7 @@ hardware does not. And the final loss of a native run should differ from
 that of the simulated run with the same seed by less than the half-width of
 the interval for one more seed that we compute below. Until somebody runs
 both tests on a Blackwell GPU this is a prediction, and we quote no speed
-for four bits. [Table: Where the formats of this section are multiplied natively](#tab_lm_lowp_hardware) summarizes what runs where.
+for four bits. Table: Where the formats of this section are multiplied natively summarizes what runs where.
 
 Where the formats of this section are multiplied natively. The GPUs of this chapter are of the Ada generation.
 
@@ -5058,7 +5058,7 @@ Where the formats of this section are multiplied natively. The GPUs of this chap
 
 We turn to the second question. The datasheet lists fp8 products at twice
 the rate of bf16 products, 330 against 165 TFLOP/s on the RTX 4090
-([Table: Four widely deployed GPUs](19_chapter_computational-performance.md#tab_gpu_specs)). A training step is not a GEMM, however, and there
+(Table: Four widely deployed GPUs). A training step is not a GEMM, however, and there
 are two separate reasons why a ratio of peak rates is not a speedup.
 
 The first reason is the casts. The operands arrive in bf16 and must be cast
@@ -5464,7 +5464,7 @@ and 6 that our rotated block ran into. It scales some blocks so that their
 largest entry lands on 4, and reports a loss closer to bf16
 (Cook et al., 2025).
 
-[Table: Low-precision training recipes of this section and of three published…](#tab_lm_lowp_recipes) sets the recipes of this section next to those
+Table: Low-precision training recipes of this section and of three published… sets the recipes of this section next to those
 of the published runs, whose rows were read from the cited reports. Three
 things are worth seeing in it. The embedding, the output head and
 normalization are left alone by DeepSeek-V3 and by the NVFP4 recipe alike,
@@ -6244,7 +6244,7 @@ the short solutions, MIT for GSM8K and MATH, ODC-By for FineWeb-Edu.
 
 All four arms start from the same weights and train for 305 steps of
 262,144 tokens, that is 128 windows of 2,048, which makes 80 million
-tokens. They differ in two settings ([Table: The four continued runs of Qwen3-0.6B-Base](#tab_lm_cpt_arms)). Arm A is
+tokens. They differ in two settings (Table: The four continued runs of Qwen3-0.6B-Base). Arm A is
 the plain continued run at a peak learning rate of $10^{-4}$. Arm B
 replaces a quarter of its windows by replay. Arm C keeps the data of A
 and lowers the rate tenfold, which is the simplest way to forget less
@@ -6839,14 +6839,14 @@ text and the rest papers, encyclopedia articles, instruction data and
 mathematics, while the rate decays linearly to zero (OLMo, 2025).
 The late stages of Olmo 3, Qwen3 and SmolLM3 are of the same kind
 (OLMo3, 2025; Yang et al., 2025; Bakouch et al., 2025),
-and [Table: Late pretraining stages of released models and the two arms of this…](#tab_lm_cpt_stages) lists them.
+and Table: Late pretraining stages of released models and the two arms of this… lists them.
 
 The second operation changes the format and the task. The *reasoning
 stage* of SmolLM3 takes the base model after all of the above and trains
 it on 35 billion tokens of reasoning traces, among them the collection
 from which our arms drew. It reads them four times over, in the chat
 format and with no general text at all. In the two properties that
-[Table: Late pretraining stages of released models and the two arms of this…](#tab_lm_cpt_stages) lists, it is our arm A with nearly two
+Table: Late pretraining stages of released models and the two arms of this… lists, it is our arm A with nearly two
 thousand times the tokens.
 
 Late pretraining stages of released models and the two arms of this section, by the two properties that decide what a stage costs on general text.
@@ -8785,7 +8785,7 @@ parameter, and we trained 138 million parameters on 22.7 tokens each. By
 the rule there was nothing to gain from another split. Llama 3 8B is a
 different matter. With about 15 trillion tokens for 8 billion parameters it
 stands at almost 1,900 tokens per parameter, close to a hundred times the
-rule's twenty. It is not an exception, as [Table: Training budgets of released models, from their reports and model…](#tab_lm_bud_released)
+rule's twenty. It is not an exception, as Table: Training budgets of released models, from their reports and model…
 shows.
 
 Training budgets of released models, from their reports and model cards, sorted by tokens per parameter. The report on Qwen3 states one token count for all sizes of the family.
@@ -9172,7 +9172,7 @@ Which of the two times is larger? Leave the cache aside for a moment. In
 bf16 a weight has $w = 2$ bytes, so a step at batch $b$ performs $2Nb$
 FLOPs on $2N$ bytes, which is $b$ FLOPs per byte. The RTX 4090 offers
 $P = 165$ TFLOP/s in bf16 and, by its datasheet, 1,008 GB/s of bandwidth
-([Table: Four widely deployed GPUs](19_chapter_computational-performance.md#tab_gpu_specs)), so it can perform 164 FLOPs in the time that one
+(Table: Four widely deployed GPUs), so it can perform 164 FLOPs in the time that one
 byte takes to arrive. At batch 1 the GPU does one operation for every byte
 that it reads, and it could have done 164. Decoding at small batch is bound
 by memory, and the cache only makes it more so.
@@ -9528,7 +9528,7 @@ is the subject of [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware).
 
 Every optimum of this section asks for more tokens than the rule did: 600
 per parameter in place of 79 in the worked case under Hoffmann's constants,
-and thousands in [Table: Training budgets of released models, from their reports and model…](#tab_lm_bud_released). Where do they come from?
+and thousands in Table: Training budgets of released models, from their reports and model…. Where do they come from?
 Good text is finite ([Chapter 20](24_chapter_lm-03-data.md#chap_lm_data)), and a run that needs more
 tokens than it has must read some of them again.
 [Temperature Sampling and Repetition](24_chapter_lm-03-data.md#subsec_lm_mix_temperature) introduced the estimate of
@@ -9591,7 +9591,7 @@ limit is expensive, too: the worth of ten epochs of fresh text takes 14.5
 epochs of repeated text.
 
 When does this bite? Suppose that a budget like the largest of
-[Table: Training budgets of released models, from their reports and model…](#tab_lm_bud_released), 36 trillion tokens, had to be drawn from a
+Table: Training budgets of released models, from their reports and model…, 36 trillion tokens, had to be drawn from a
 pool of 9 trillion, about the size of the pool described in
 [Curricula of Two Released Models](24_chapter_lm-03-data.md#subsec_lm_mix_cases). (The pairing is ours: the budget is one
 model's and the pool another's.) That is four epochs, and by

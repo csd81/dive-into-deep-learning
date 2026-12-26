@@ -42,7 +42,7 @@ Bellman gave this description its form in a 1957 paper on Markovian decision pro
 
 We work on a sixteen-cell frozen lake, small enough that every quantity can be checked by hand. It still has the feature that makes acting over time hard: on slippery ice the agent often slides somewhere other than where it meant to go. We read the lake's transition table out of a simulator and name its parts, then define the return an agent maximizes and the discount that keeps it finite. We ask what a state must contain, and we examine a bonus that looks helpful but pays the agent for going in circles. A second, even smaller example closes the section: a language model answering arithmetic questions, scored by a checker.
 
-The chapter uses the symbols of [Table: Symbols of the reinforcement-learning chapters](#tab_rl_notation). Those of this section are defined below; the others belong to later sections, which define each where it is first used.
+The chapter uses the symbols of Table: Symbols of the reinforcement-learning chapters. Those of this section are defined below; the others belong to later sections, which define each where it is first used.
 
 Symbols of the reinforcement-learning chapters. The rows from $V^\pi$ on belong to later sections, and those from $\lambda$ on to [Chapter 15](21_chapter_deep-reinforcement-learning.md#chap_deep_rl). The exploration rate $\epsilon$ and the per-step disagreement $\varepsilon$ are different symbols, and so are a response $y$ and a value target $y\_t$. A $\mu$ with a subscript or argument other than 0 is a mean (an arm's, a Gaussian's).
 

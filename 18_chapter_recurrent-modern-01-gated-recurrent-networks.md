@@ -1239,7 +1239,7 @@ Training increases the share of gates with half-life $\ge 7$ bytes ($g \gt  0.9$
 
 #### Work, Depth, and Memory <a id="work-depth-and-memory" name="work-depth-and-memory"></a>
 
-[Table: Cost of one layer of width $d$ on $T$ tokens, up to constant factors](#tab_linear-recurrence-cost) compares the asymptotic training work, sequential depth, and autoregressive generation state of one layer of width $d$ across $T$ tokens.
+Table: Cost of one layer of width $d$ on $T$ tokens, up to constant factors compares the asymptotic training work, sequential depth, and autoregressive generation state of one layer of width $d$ across $T$ tokens.
 
 Cost of one layer of width $d$ on $T$ tokens, up to constant factors.
 
@@ -1294,7 +1294,7 @@ d2l.plot(lengths, list(times.values()), 'sequence length',
          yscale='log', figsize=(4.5, 3))
 ```
 
-The empirical scaling curves match [Table: Cost of one layer of width $d$ on $T$ tokens, up to constant factors](#tab_linear-recurrence-cost):
+The empirical scaling curves match Table: Cost of one layer of width $d$ on $T$ tokens, up to constant factors:
 
 - **`GRU`:** slowest at every length, growing more than $15\times$ from $T = 512$ to $16{,}384$ because its $T$ sequential steps cannot be parallelized across time.
 - **`minGRU`:** nearly flat across the entire 32-fold increase in sequence length.

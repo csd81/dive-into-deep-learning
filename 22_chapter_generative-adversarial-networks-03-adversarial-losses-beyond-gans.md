@@ -267,7 +267,7 @@ This combination of a regression or perceptual anchor with an adversarial discri
 
 ### Comparing the Adversarial Objectives of This Chapter <a id="subsec_gan_beyond_verdict" name="subsec_gan_beyond_verdict"></a>
 
-[Table: Summary of the adversarial objectives analyzed in this chapter](#tab_gan_games) synthesizes the six adversarial formulations studied across this chapter along three dimensions: what the optimal critic estimates, how it scores inputs, and how the critic function class is regularized.
+Table: Summary of the adversarial objectives analyzed in this chapter synthesizes the six adversarial formulations studied across this chapter along three dimensions: what the optimal critic estimates, how it scores inputs, and how the critic function class is regularized.
 
 Summary of the adversarial objectives analyzed in this chapter.
 

@@ -19,7 +19,7 @@ To answer the first question with numbers, let the data distribution be
 $P = \mathcal{N}(0, 1)$ and the model be $Q = \mathcal{N}(d, 1)$, the same
 bell curve shifted by $d$ standard deviations, where $d$ is the model's single
 parameter. Below, after importing the libraries we need, we evaluate the five
-comparisons from [Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$](34_chapter_mdl-information-theory-03-f-divergences.md#tab_mdl-point-mass-table) on this pair along with
+comparisons from Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$ on this pair along with
 their slopes in $d$, which are the gradients the model would receive during
 training. The formulas used in the code are derived in the previous section
 and this one; for now, focus only on the printed numbers, which we will refer
@@ -282,7 +282,7 @@ $\textrm{MMD}^2 = 3^{-1/2} + 9^{-1/2} - 2 \cdot 6^{-1/2} \approx 0.094$. For
 the two shifted Gaussians of the opening table, the same integral gives
 $\tfrac{2}{\sqrt{3}}\big(1 - e^{-d^2/6}\big)$ (Exercise
 [MMD in closed form](#ex_mdl-divergences-distances-q-mathcaln-delta)a). For the point masses
-of [Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$](34_chapter_mdl-information-theory-03-f-divergences.md#tab_mdl-point-mass-table), there is no averaging to do at all, and
+of Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$, there is no averaging to do at all, and
 [Eq. 37.4.3](#eq_mdl-mmd2) immediately gives $1 + 1 - 2k(0, d) = 2 - 2e^{-d^2/2}$,
 matching the fourth row of that table. In both cases, only the cross term
 depends on $d$, and it decays rapidly once $d$ exceeds a few length scales.
@@ -945,7 +945,7 @@ with entropic regularization.
        $W\_2^2 = d^2$ for every $\sigma$, while the KL divergence between the
        two Gaussians is $d^2/(2\sigma^2)$. What do the two report as
        $\sigma \to 0$, when the Gaussians become the point masses of
-       [Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$](34_chapter_mdl-information-theory-03-f-divergences.md#tab_mdl-point-mass-table)?
+       Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$?
     1. In $\mathbb{R}^n$ the squared $W\_2$ between
        $\mathcal{N}(\boldsymbol{\mu}\_1, \boldsymbol{\Sigma}\_1)$ and
        $\mathcal{N}(\boldsymbol{\mu}\_2, \boldsymbol{\Sigma}\_2)$ is the
@@ -1693,7 +1693,7 @@ the model's score and therefore changes with $Q$.
 
 <a id="fig_mdl-divergence-taxonomy" name="fig_mdl-divergence-taxonomy"></a>
 
-[Table: Training objectives, ordered by what they need, and the divergences…](#tab_mdl-divergence-objectives) organizes the training objectives built
+Table: Training objectives, ordered by what they need, and the divergences… organizes the training objectives built
 on these comparisons. For each objective, the table lists what it requires from
 the model and the data, along with the divergence it minimizes in the ideal
 limit of exact expectations and, for adversarial objectives, an optimal critic

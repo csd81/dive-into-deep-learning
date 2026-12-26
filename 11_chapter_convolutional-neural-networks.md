@@ -2333,7 +2333,7 @@ convolutional layer with $c\_\textrm{i}$ input channels, $c\_\textrm{o}$ output
 channels, and a $k\times k$ kernel stores $c\_\textrm{i} c\_\textrm{o} k^2$
 weights plus $c\_\textrm{o}$ biases, and reuses every weight once per output
 spatial location. By contrast, a fully connected layer uses each weight only
-once per example. [Table: Parameters and multiply-adds per example of the layers of LeNet](#tab_lenet_cost) breaks down these figures across
+once per example. Table: Parameters and multiply-adds per example of the layers of LeNet breaks down these figures across
 LeNet.
 
 Parameters and multiply-adds per example of the layers of LeNet. Pooling and activation layers have no parameters.
@@ -2651,7 +2651,7 @@ advances one by one as networks scale up in depth, width, and resolution.
     [Neural Networks and Deep Learning](http://neuralnetworksanddeeplearning.com/chap6.html),
     Chapter 6.*
 
-5. [code] **The dense head.** ● [Table: Parameters and multiply-adds per example of the layers of LeNet](#tab_lenet_cost) shows that the
+5. [code] **The dense head.** ● Table: Parameters and multiply-adds per example of the layers of LeNet shows that the
    first fully connected layer holds 78% of LeNet's parameters.
     1. Replace the entire dense head, from the flatten through the output
        layer, by global average pooling followed by a single linear layer

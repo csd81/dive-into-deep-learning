@@ -603,7 +603,7 @@ require larger operations to avoid becoming overhead-bound.
 #### Diagnosis and Fixes <a id="diagnosis-and-fixes" name="diagnosis-and-fixes"></a>
 
 In a full training step the three regimes mix, and the dominant share names
-the step's regime (Figure: The three regimes, schematically). [Table: Symptoms and standard fixes of the three regimes](#tab_perf_regimes)
+the step's regime (Figure: The three regimes, schematically). Table: Symptoms and standard fixes of the three regimes
 summarizes the symptom and standard remedies for each regime.
 
 ![The three regimes, schematically. Where the time of a step goes, among
@@ -1087,7 +1087,7 @@ outliers, so hardware applies *microscaling*—one shared scale per block of 16
 
 #### Accelerator Specifications <a id="accelerator-specifications" name="accelerator-specifications"></a>
 
-[Table: Four widely deployed GPUs](#tab_gpu_specs) compares two data-center GPUs and two consumer cards.
+Table: Four widely deployed GPUs compares two data-center GPUs and two consumer cards.
 
 Four widely deployed GPUs. Dense tensor-core throughput with fp32 accumulation at boost clock, in TFLOP/s (TF). The fp8 and fp4 entries of the two consumer cards are nominal: fp8 is twice the bf16 rate, and the RTX 5090's fp4 entry follows the vendor's headline figure, not a measurement. Links count one direction.
 
@@ -1186,7 +1186,7 @@ $$
 When a model's weights fill a card's memory capacity $C$, the maximum
 single-stream decode rate is the inverse of the *memory sweep time* $C/\beta$:
 the time required to read every byte of GPU DRAM once. Across all four GPUs in
-[Table: Four widely deployed GPUs](#tab_gpu_specs), capacity and bandwidth vary by $7\text{--}8\times$,
+Table: Four widely deployed GPUs, capacity and bandwidth vary by $7\text{--}8\times$,
 yet $C/\beta$ stays near **20 ms** (24 ms on H100 and RTX 4090, 22.5 ms on
 B200, 18 ms on RTX 5090). Any dense model that fills its GPU therefore decodes
 a single stream at roughly 40–55 tokens/s, whether on a consumer card or a
@@ -1202,10 +1202,10 @@ sequence still reads its own KV cache ([Batched Decoding](17_chapter_transformer
 
 #### Rules of Thumb <a id="rules-of-thumb" name="rules-of-thumb"></a>
 
-[Table: Rules of thumb: characteristic magnitudes across the widely deployed…](#tab_rules_of_thumb) summarizes the key hardware constants used
+Table: Rules of thumb: characteristic magnitudes across the widely deployed… summarizes the key hardware constants used
 throughout the rest of this chapter.
 
-Rules of thumb: characteristic magnitudes across the widely deployed GPUs of [Table: Four widely deployed GPUs](#tab_gpu_specs) (the newest data-center parts exceed the upper ends), their values on our machine (four RTX 4090s without peer-to-peer access), and why each matters.
+Rules of thumb: characteristic magnitudes across the widely deployed GPUs of Table: Four widely deployed GPUs (the newest data-center parts exceed the upper ends), their values on our machine (four RTX 4090s without peer-to-peer access), and why each matters.
 
 <a id="tab_rules_of_thumb" name="tab_rules_of_thumb"></a>
 
@@ -1244,7 +1244,7 @@ tokens/s.
     1. Repeat the host-to-device measurement of [The Host](#subsec_hw-cpu) for transfers from 4 KB to 256 MB, and fit $\alpha$ and the asymptotic bandwidth.
 
 2. **Wires and rates.** [The Memory Hierarchy](#subsec_hw-bytes) writes bandwidth as the number of wires times the rate per wire.
-    1. A DDR5-6400 DIMM has 64 data wires at 6.4 Gb/s each. An HBM3e stack has 1,024 data wires, and a B200 carries eight stacks. Compute the bandwidth of one DIMM, the number of DIMMs needed for a 0.5 TB/s CPU socket, and the per-wire data rate implied by the B200's 8 TB/s in [Table: Four widely deployed GPUs](#tab_gpu_specs). Which factor accounts for the gap between the CPU socket and the B200?
+    1. A DDR5-6400 DIMM has 64 data wires at 6.4 Gb/s each. An HBM3e stack has 1,024 data wires, and a B200 carries eight stacks. Compute the bandwidth of one DIMM, the number of DIMMs needed for a 0.5 TB/s CPU socket, and the per-wire data rate implied by the B200's 8 TB/s in Table: Four widely deployed GPUs. Which factor accounts for the gap between the CPU socket and the B200?
     1. Each of the two dies of a B200 sits next to four of the eight HBM stacks. If the SMs on each die read both halves of memory equally often at a combined 8 TB/s, what bandwidth must the on-package bridge carry in each direction?
 
 3. **Starved input pipeline.** Suppose the GPU compute of a training job can
@@ -2312,7 +2312,7 @@ memory.
 
 ### Choosing a Memory Technique <a id="subsec_mp-ladder" name="subsec_mp-ladder"></a>
 
-[Table: Memory techniques by symptom, with their effect on Eq. 13.4.1 and…](#tab_mp-techniques) summarizes the memory techniques by the symptom
+Table: Memory techniques by symptom, with their effect on Eq. 13.4.1 and… summarizes the memory techniques by the symptom
 that calls for each.
 
 Memory techniques by symptom, with their effect on [Eq. 13.4.1](#eq_mp-budget) and their cost.
@@ -3687,7 +3687,7 @@ if d2l.num_gpus():
 In standard data parallelism, all $k$ GPUs hold identical copies of Adam's
 moment estimates and perform identical optimizer updates. The *ZeRO*
 (*Zero Redundancy Optimizer*) family (Rajbhandari et al., 2020)
-eliminates this redundancy in three cumulative stages ([Table: Training state per GPU at the end of the backward pass, with Adam in…](#tab_mgp-zero)):
+eliminates this redundancy in three cumulative stages (Table: Training state per GPU at the end of the backward pass, with Adam in…):
 
 * **ZeRO Stage 1** partitions only the optimizer state: each GPU holds Adam's
   two moments for $1/k$ of the parameters ($8 + 8/k$ bytes/parameter). Instead
@@ -3731,7 +3731,7 @@ gradients.](img/mdl-perf-fsdp-lifecycle.svg)
 Because FSDP performs two all-gathers (forward and backward) and one
 reduce-scatter of $S = 4N$ bytes per step—three collective phases where a ring
 allreduce performs two—it moves **$1.5\times$ the communication volume of data
-parallelism**. [Table: The collective operations behind data-parallel and sharded training](#tab_collectives) summarizes the four primary
+parallelism**. Table: The collective operations behind data-parallel and sharded training summarizes the four primary
 collectives used across parallel training, and Figure: The four collectives as data movement between two GPUs, before and…
 shows what each one moves between two GPUs.
 
@@ -3949,9 +3949,9 @@ GPUs to train a 36-block GPT whose 28.6 GiB state fits on neither card alone.
    of $S = 4N$, the bytes of one full set of fp32 weights or gradients.
     1. A variant of ZeRO Stage 3 keeps every gathered block in memory from its
        forward pass until its backward pass finishes. Which collective does
-       this eliminate, and how much memory saving from [Table: Training state per GPU at the end of the backward pass, with Adam in…](#tab_mgp-zero)
+       this eliminate, and how much memory saving from Table: Training state per GPU at the end of the backward pass, with Adam in…
        does it give up?
-    1. Mixed-precision FSDP all-gathers weights in bf16 and reduce-scatters gradients in bf16 while keeping each GPU's master weight and Adam shards in fp32. Compare its bytes transferred per step with fp32 data parallelism, and its memory per parameter with the last row of [Table: Training state per GPU at the end of the backward pass, with Adam in…](#tab_mgp-zero).
+    1. Mixed-precision FSDP all-gathers weights in bf16 and reduce-scatters gradients in bf16 while keeping each GPU's master weight and Adam shards in fp32. Compare its bytes transferred per step with fp32 data parallelism, and its memory per parameter with the last row of Table: Training state per GPU at the end of the backward pass, with Adam in….
     1. For the 36-block GPT on $k = 2$ GPUs at the measured
        $\beta\_\textrm{link}$, how many tokens per GPU would a step need for
        checkpointed compute ($8N$ FLOPs/token at 83 TFLOP/s) to match the
@@ -4675,7 +4675,7 @@ low-precision formats with the Muon optimizer ([Section 9.6](15_chapter_optimiza
 #### Other Accelerators <a id="other-accelerators" name="other-accelerators"></a>
 
 The roofline analysis applies unchanged to accelerators beyond
-[Table: Four widely deployed GPUs](#tab_gpu_specs). AMD's Instinct MI355X, Google's TPU7x, Intel's
+Table: Four widely deployed GPUs. AMD's Instinct MI355X, Google's TPU7x, Intel's
 Gaudi 3, and AWS's Trainium2 all pair stacked HBM with matrix units. Their
 bf16 ridge points range from about 230 FLOP/byte (Trainium2) to over 450
 (Gaudi 3), $1.4\times$ to $3\times$ the 164 FLOP/byte of our RTX 4090, making

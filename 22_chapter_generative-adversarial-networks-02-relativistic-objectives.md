@@ -2038,7 +2038,7 @@ A conditional generator can fail along three distinct axes:
 2. *Unrealistic images* (poor sample fidelity), or
 3. *Lack of within-class diversity* (mode dropping within each class).
 
-As summarized in [Table: Sensitivity of evaluation metrics to conditional generation failure…](#tab_gan_cond_failures), no single metric captures all three failure modes. We therefore combine a *referee classifier* (measuring class alignment) with marginal feature distances (FD and $\mathrm{MMD}^2$) and *per-class* $K$-NN precision and recall.
+As summarized in Table: Sensitivity of evaluation metrics to conditional generation failure…, no single metric captures all three failure modes. We therefore combine a *referee classifier* (measuring class alignment) with marginal feature distances (FD and $\mathrm{MMD}^2$) and *per-class* $K$-NN precision and recall.
 
 Sensitivity of evaluation metrics to conditional generation failure modes.
 
@@ -2194,7 +2194,7 @@ for name, (f, p) in sets.items():
           f'{prec:10.2f}{rec:8.2f}')
 ```
 
-As predicted in [Table: Sensitivity of evaluation metrics to conditional generation failure…](#tab_gan_cond_failures), the nearest-centroid prototypes achieve near-perfect alignment (about $0.9$, higher than random real images) and precision (about $0.97$), but suffer from severely degraded recall (under $0.4$ vs. about $0.85$) and worse FD (about $3$ vs. $0.43$) because their feature covariance is artificially contracted. BigGAN's *truncation trick* deliberately trades recall for higher precision and alignment by truncating the latent distribution $z$ toward zero (Exercise [The truncation trick and the precision–recall trade-off](#ex_conditional-biggan-s-truncation-trick)).
+As predicted in Table: Sensitivity of evaluation metrics to conditional generation failure…, the nearest-centroid prototypes achieve near-perfect alignment (about $0.9$, higher than random real images) and precision (about $0.97$), but suffer from severely degraded recall (under $0.4$ vs. about $0.85$) and worse FD (about $3$ vs. $0.43$) because their feature covariance is artificially contracted. BigGAN's *truncation trick* deliberately trades recall for higher precision and alignment by truncating the latent distribution $z$ toward zero (Exercise [The truncation trick and the precision–recall trade-off](#ex_conditional-biggan-s-truncation-trick)).
 
 ### Summary <a id="summary-6" name="summary-6"></a>
 

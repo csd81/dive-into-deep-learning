@@ -1602,7 +1602,7 @@ $$
 
 <a id="eq_dn-least-squares" name="eq_dn-least-squares"></a>
 
-where $(\mathbf{K}\_t^\top \mathbf{K}\_t)^{-1}$ is replaced by the pseudoinverse when $t \lt  d\_k$. Look at the two factors of [Eq. 12.7.6](#eq_dn-least-squares) ([Table: Memories as regressions on the pairs read so far](#tab_dn-regression)):
+where $(\mathbf{K}\_t^\top \mathbf{K}\_t)^{-1}$ is replaced by the pseudoinverse when $t \lt  d\_k$. Look at the two factors of [Eq. 12.7.6](#eq_dn-least-squares) (Table: Memories as regressions on the pairs read so far):
 
 - **Linear attention** keeps only the first factor, the unnormalized cross-moment $\mathbf{V}\_t^\top \mathbf{K}\_t = \sum\_{s \le t} \mathbf{v}\_s \mathbf{k}\_s^\top$, omitting the Gram inverse $(\mathbf{K}\_t^\top \mathbf{K}\_t)^{-1}$ that decorrelates overlapping keys.
 - **The delta rule** takes one online stochastic gradient step per token toward [Eq. 12.7.6](#eq_dn-least-squares), while **Gated DeltaNet** adds weight decay ($a\_t \lt  1$) before each step. Replacing the explicit gradient step by the proximal implicit step $\arg\min\_{\mathbf{S}} \frac{1}{2}\\|\mathbf{S} - \mathbf{S}\_{t-1}\\|^2 + \frac{\beta\_t}{2}\\|\mathbf{S}\mathbf{k}\_t - \mathbf{v}\_t\\|^2$ yields the normalized step size $\beta\_t / (1 + \beta\_t\\|\mathbf{k}\_t\\|^2)$ of Longhorn (Liu et al., 2024) (Exercise [The implicit step](#ex_dn-implicit)), while carrying $(\mathbf{K}\_t^\top \mathbf{K}\_t + \lambda\mathbf{I})^{-1}$ explicitly yields recursive least squares (Exercise [Recursive least squares](#ex_dn-rls)).

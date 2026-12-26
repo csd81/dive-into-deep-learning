@@ -923,7 +923,7 @@ post-trained checkpoints are the subject of [Section 18.3](#sec_lm_prompting).
 next token, choose a token, append it, and stop at a *stop token*, which is
 any token on a list that comes with the model. Its arguments are the
 settings of our `sample_next` under other names
-([Table: The sampling arguments of `generate` in Transformers and their…](#tab_lm_hf_sampling_map)).
+(Table: The sampling arguments of `generate` in Transformers and their…).
 
 The sampling arguments of `generate` in Transformers and their counterparts in the sampler of [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding).
 
@@ -1125,7 +1125,7 @@ cache of their own, 3 full and 12 sliding, and these two numbers enter every
 count of Gemma's memory below.
 
 Every printed field has its meaning, and the symbol that the formulas below
-use, in [Table: The configuration fields printed above, their symbols in this…](#tab_lm_hf_config). It is a table to look things up in, and
+use, in Table: The configuration fields printed above, their symbols in this…. It is a table to look things up in, and
 the rows we have not discussed can wait until a formula needs them.
 
 The configuration fields printed above, their symbols in this section, and where the book builds what they describe.
@@ -1182,14 +1182,14 @@ $$
 
 <a id="eq_lm_hf_params" name="eq_lm_hf_params"></a>
 
-parameters. [Table: The parameters of the attention part of a full-attention layer and of…](#tab_lm_hf_mixer) counts $A\_f$ and $A\_l$ part by part,
+parameters. Table: The parameters of the attention part of a full-attention layer and of… counts $A\_f$ and $A\_l$ part by part,
 so that every line can be checked by hand. Two widths in it are new. A
 recurrent layer projects its input to queries and keys for $H\_k$ heads of
 width $d\_k$ and to values for $H\_v$ heads of width $d\_v$, which together
 have the width $C = 2 H\_k d\_k + H\_v d\_v = 6{,}144$. It also projects its
 input to an output gate as wide as the values, $U = H\_v d\_v = 2{,}048$.
 
-The parameters of the attention part of a full-attention layer and of the Gated DeltaNet part of a recurrent layer, in the symbols of [Table: The configuration fields printed above, their symbols in this…](#tab_lm_hf_config) and as numbers for Qwen3.5-2B.
+The parameters of the attention part of a full-attention layer and of the Gated DeltaNet part of a recurrent layer, in the symbols of Table: The configuration fields printed above, their symbols in this… and as numbers for Qwen3.5-2B.
 
 <a id="tab_lm_hf_mixer" name="tab_lm_hf_mixer"></a>
 
@@ -1724,7 +1724,7 @@ if GPU:
 ```
 
 This GPU moves about 0.9 TB/s, a little less than the 1.0 TB/s of its
-datasheet ([Table: Four widely deployed GPUs](19_chapter_computational-performance.md#tab_gpu_specs)).
+datasheet (Table: Four widely deployed GPUs).
 
 Now the memory. We process a prompt in one pass and measure three things,
 and each can catch an error that the other two would miss.
@@ -2475,7 +2475,7 @@ thousands of kernel launches.
 1. **Crossover contexts.** ● The cache and state of Qwen3.5-2B fall below
    the cache of an all-attention model beyond 536 tokens.
     1. Express the crossover context $n^\ast$ through the symbols of
-       [Table: The configuration fields printed above, their symbols in this…](#tab_lm_hf_config) for a hybrid in which one layer in $r$ is
+       Table: The configuration fields printed above, their symbols in this… for a hybrid in which one layer in $r$ is
        full attention. Which fields move $n^\ast$, and in which direction?
     1. Compute $n^\ast$ from the configuration of Qwen3.5-4B with
        `d2l.config_memory`.
@@ -2488,7 +2488,7 @@ thousands of kernel launches.
 1. [code] **Prediction before the download.** Qwen3.5-4B had no part in
    this section's formulas. Do not load it until the last part.
     1. Count its parameters by hand from its configuration, with
-       [Eq. 18.1.1](#eq_lm_hf_params) and [Table: The parameters of the attention part of a full-attention layer and of…](#tab_lm_hf_mixer), and compare
+       [Eq. 18.1.1](#eq_lm_hf_params) and Table: The parameters of the attention part of a full-attention layer and of…, and compare
        with `d2l.config_params`. Read the head fields with care: they do
        not repeat the pattern of Qwen3.5-2B.
     1. Use `d2l.config_memory` to predict the memory of a prefill of 1 to
@@ -2679,7 +2679,7 @@ print(f'{len(ids)} prompts of {ids.shape[1]} tokens, {len(texts)} of them '
 
 ### The Qwen3 Block as a Diff <a id="subsec_lm_port_recipe_gaps" name="subsec_lm_port_recipe_gaps"></a>
 
-[Table: Architectures of seven open-weights model families, as reported in…](17_chapter_transformers-01-the-transformer-block.md#tab_modern-recipe) describes Qwen3 by its ingredients:
+Table: Architectures of seven open-weights model families, as reported in… describes Qwen3 by its ingredients:
 grouped-query attention, RMSNorm before each sublayer, QK-norm, RoPE, and a
 SwiGLU feed-forward network. Except for QK-norm, `d2l.GPT` has them all. A
 list of ingredients does not give shapes, however, and a checkpoint loads
@@ -2742,7 +2742,7 @@ the configuration file: the RoPE base, the $\epsilon$ of the norms, and
 whether the output layer is tied to the embedding. Two can be learned only
 from the source code of the reference implementation: where QK-norm is
 applied, and which coordinates RoPE rotates together.
-[Table: Settings in which Qwen3-0.6B differs from `d2l.GPT` built at the same…](#tab_lm_qwen3_gaps) lists both kinds. Here $d$ is the width of the
+Table: Settings in which Qwen3-0.6B differs from `d2l.GPT` built at the same… lists both kinds. Here $d$ is the width of the
 model, $H$ the number of query heads, $d\_h$ the width of one head, and
 $\theta$ the base of the RoPE frequencies $\omega\_i = \theta^{-2i/d\_h}$.
 
@@ -4913,10 +4913,10 @@ in fp32 against fp64, whatever precision it will run in.
        localize.
 
 1. [extended] **Another family.** ●● Choose a dense model family of
-   [Table: Architectures of seven open-weights model families, as reported in…](17_chapter_transformers-01-the-transformer-block.md#tab_modern-recipe) other than Qwen3 whose files you can
+   Table: Architectures of seven open-weights model families, as reported in… other than Qwen3 whose files you can
    access, and read the configuration and the file header of its smallest
    released checkpoint.
-    1. In the format of [Table: Settings in which Qwen3-0.6B differs from `d2l.GPT` built at the same…](#tab_lm_qwen3_gaps), list its differences
+    1. In the format of Table: Settings in which Qwen3-0.6B differs from `d2l.GPT` built at the same…, list its differences
        from `d2l.GPT`. Which rows are covered by the arguments of
        `Qwen3Attention` and `Qwen3GPT`, and which need a new argument or a
        new subclass?
@@ -5591,7 +5591,7 @@ are raw material for Exercise [A better prompt for the base model](#ex_lm_prompt
 To find out what in a prompt matters we need many prompts that differ in one
 respect at a time, all scored on the same test items. We build such a
 collection once, the *grid*, and read every later result from it. A *condition*
-is one setting of the factors in [Table: The factors of the grid, each varied for both models from the…](#tab_lm_prompt_grid). The reference
+is one setting of the factors in Table: The factors of the grid, each varied for both models from the…. The reference
 condition, for either model, has eight correctly labeled demonstrations in the
 plain layout and no instruction line.
 
@@ -5747,7 +5747,7 @@ SIGMA = {s: np.array(DERANGEMENTS[np.random.default_rng(2000 + s)
          for s in DRAWS}
 ```
 
-The function `conditions` writes [Table: The factors of the grid, each varied for both models from the…](#tab_lm_prompt_grid) out as a list of
+The function `conditions` writes Table: The factors of the grid, each varied for both models from the… out as a list of
 dictionaries that override fields of the reference `COND`. The fields `rho`
 and `derange` are the two ways of changing labels, `chat_default` is the chat
 layout without the think block, and `instr` numbers the instruction lines.
@@ -6861,7 +6861,7 @@ the second 0.33 nats, a geometric-mean probability of about 0.7 for the right
 token out of 151,643. Nothing but the context can tell the model what comes
 next.
 
-Among the levels of evidence in [Table: Evidence for the induction-head interpretation, by level](16_chapter_attention-02-positional-information.md#tab_induction-evidence) this is the
+Among the levels of evidence in Table: Evidence for the induction-head interpretation, by level this is the
 weakest, behavioral evidence: it shows that the model copies, and it names no
 component that does the copying. Exercise
 [Induction heads by ablation](#ex_lm_interp_induction) in [Section 18.6](#sec_lm_interpretability) looks for
@@ -12297,7 +12297,7 @@ deficits of 11 and 14 points. And these judgments have been public since
 2023, so a judge released later may have been trained on them, which is the
 contamination problem of [Contamination and Perturbed Variants](#subsec_lm_eval_contamination) in a new
 place. Agreement with people is behavioral evidence in the sense of
-[Table: Evidence for the induction-head interpretation, by level](16_chapter_attention-02-positional-information.md#tab_induction-evidence): it shows that the judge is useful on
+Table: Evidence for the induction-head interpretation, by level: it shows that the judge is useful on
 questions like these, and it identifies nothing about how the judge decides.
 
 #### Position and Length Biases <a id="subsec_lm_judge_biases" name="subsec_lm_judge_biases"></a>
@@ -12706,7 +12706,7 @@ We have seen a score move with the prompt ([Section 18.3](#sec_lm_prompting)), w
 the scoring convention ([Section 18.4](#sec_lm_scoring)), with the batch size and
 with the choice of the items, and we have seen its interval change with the
 way the items are resampled. A number that somebody else is to check must come
-with everything that it depends on. [Table: What a reported score must carry so that another lab can check it](#tab_lm_protocol) lists what a
+with everything that it depends on. Table: What a reported score must carry so that another lab can check it lists what a
 report should state. None of it is difficult to record at the time of the
 experiment, and most of it is impossible to reconstruct afterwards.
 
@@ -13052,7 +13052,7 @@ arrives at an answer.
 1. [extended] **A report that another lab can check.** ● Choose one
    published score of a model that you can run, and reproduce it by the
    recipe of [Reproducible Reports](#subsec_lm_reproduce_protocol). Write down the card
-   with every item of [Table: What a reported score must carry so that another lab can check it](#tab_lm_protocol), the interval and the MDE.
+   with every item of Table: What a reported score must carry so that another lab can check it, the interval and the MDE.
    List the items that the source leaves unstated. If the published value
    lies outside your interval, vary one unstated item at a time (the text
    changed several at once) and report by how much each moves the score,
@@ -13101,7 +13101,7 @@ forgotten what it was writing about is of little use, so we measure the
 damage beside the effect.
 
 The study of a network through its internal computations is called
-*mechanistic interpretability*. [Table: Evidence for the induction-head interpretation, by level](16_chapter_attention-02-positional-information.md#tab_induction-evidence) ordered
+*mechanistic interpretability*. Table: Evidence for the induction-head interpretation, by level ordered
 the evidence for the induction heads of a two-block model by strength, from
 behavior through activations and weights to interventions. This section
 goes through the same levels on a released model. It is long, and it holds
@@ -15932,8 +15932,8 @@ happened.
 
 #### Levels of Evidence <a id="subsec_lm_interp_evidence" name="subsec_lm_interp_evidence"></a>
 
-[Table: Evidence about Qwen3 gathered in this section, by level](#tab_lm_interp_evidence) arranges the checks of this section as
-[Table: Evidence for the induction-head interpretation, by level](16_chapter_attention-02-positional-information.md#tab_induction-evidence) arranged those of the induction heads, by
+Table: Evidence about Qwen3 gathered in this section, by level arranges the checks of this section as
+Table: Evidence for the induction-head interpretation, by level arranged those of the induction heads, by
 the level of evidence that each provides. Its last column is the one to
 read. Every check that only read activations left open whether the model
 uses what was read, and each time it took an intervention to say more.
@@ -17706,7 +17706,7 @@ The local model gets its price from the GPU. It needs about 1.3 GPU-seconds
 per correct answer with eight requests in flight, which is 0.37 GPU-hours
 for 1,000 correct answers. In November 2026 an RTX 4090, the 24 GB card that
 we used, rented for 0.30 to 0.50 dollars an hour
-([Table: GPU rental snapshot, on-demand, per GPU (November 2026)](37_chapter_appendix-tools-for-deep-learning.md#tab_cloud_prices)), so the 1,000 answers cost between 10 and 20
+(Table: GPU rental snapshot, on-demand, per GPU (November 2026)), so the 1,000 answers cost between 10 and 20
 cents. That is more than the flagship's 9 cents, and it is the price of the
 least accurate of the three models. A small model on a card of our own is
 not automatically the cheap option.
@@ -18040,7 +18040,7 @@ reply contains.
 The first limit is not technical. A prompt that is sent to a service leaves
 our machine, and the reply comes back under somebody's terms. Two documents
 govern every call: the license of the weights, and the terms of service of
-whoever runs them. [Table: Licenses and terms of service behind the recorded responses](#tab_lm_api_terms) records what these documents
+whoever runs them. Table: Licenses and terms of service behind the recorded responses records what these documents
 say about the responses that we stored with the book's data.
 
 Licenses and terms of service behind the recorded responses. We read the licenses on 14 November 2026 and the terms of service on 18 November 2026. Terms change; the dates in the table are those printed on the documents.

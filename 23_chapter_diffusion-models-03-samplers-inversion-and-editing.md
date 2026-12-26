@@ -1604,7 +1604,7 @@ One of these choices, the target, seems to have vanished in the previous part, w
 
 #### EDM's Table <a id="edm-s-table" name="edm-s-table"></a>
 
-In the columns of Karras et al., who call their own method EDM, three models of [Table: The models of this chapter: the target and path that train the…](23_chapter_diffusion-models-02-sampling-by-integration.md#tab_diffusion_models) and EDM itself read as follows:
+In the columns of Karras et al., who call their own method EDM, three models of Table: The models of this chapter: the target and path that train the… and EDM itself read as follows:
 
 | method | training: path, levels, weighting | network output | sampler |
 |---|---|---|---|

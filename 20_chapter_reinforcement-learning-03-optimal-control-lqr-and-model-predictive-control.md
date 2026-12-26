@@ -441,7 +441,7 @@ The three disturbance levels on our pendulum benchmark separate the three contro
 
 #### From Classical Control to Reinforcement Learning <a id="from-classical-control-to-reinforcement-learning" name="from-classical-control-to-reinforcement-learning"></a>
 
-[Table: The bridge between classical optimal control and reinforcement…](#tab_control_vs_rl) summarizes the dictionary between classical optimal control and reinforcement learning, and shows how the upcoming sections of this chapter and [Chapter 15](21_chapter_deep-reinforcement-learning.md#chap_deep_rl) relax each assumption of LQR and iLQR:
+Table: The bridge between classical optimal control and reinforcement… summarizes the dictionary between classical optimal control and reinforcement learning, and shows how the upcoming sections of this chapter and [Chapter 15](21_chapter_deep-reinforcement-learning.md#chap_deep_rl) relax each assumption of LQR and iLQR:
 
 The bridge between classical optimal control and reinforcement learning.
 

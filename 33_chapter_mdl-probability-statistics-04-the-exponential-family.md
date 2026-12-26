@@ -193,7 +193,7 @@ so $T(x)=(x,x^2)^\top$ and $h(x)=1/\sqrt{2\pi}$. Notice that the second
 natural parameter must be strictly negative: when $\eta\_2\lt 0$, the factor
 $e^{\eta\_2 x^2}$ supplies the Gaussian's rapid tail decay, whereas for
 $\eta\_2\ge0$ the normalizing integral for $A$ diverges.
-[Table: Members of the exponential family](#tab_mdl-exp-family-members) collects these and several other common
+Table: Members of the exponential family collects these and several other common
 members.
 
 Members of the exponential family. In each row the probability or density is $h(\mathbf x)\exp(\boldsymbol\eta^\top T(\mathbf x)-A(\boldsymbol\eta))$; the binomial requires a fixed number of trials $n$ and the Laplace a fixed location $\mu$.

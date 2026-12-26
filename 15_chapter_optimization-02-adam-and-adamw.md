@@ -560,7 +560,7 @@ $$
 
 <a id="eq_muon-ball" name="eq_muon-ball"></a>
 
-Different norm geometries yield fundamentally different update directions (Bernstein & Newhouse, 2024) (Figure: Steepest descent directions under three norm balls: Euclidean… and [Table: Steepest descent under three norm geometries](#tab_muon_norms)):
+Different norm geometries yield fundamentally different update directions (Bernstein & Newhouse, 2024) (Figure: Steepest descent directions under three norm balls: Euclidean… and Table: Steepest descent under three norm geometries):
 
 1. **Euclidean ball ($\\|\mathbf{d}\\|\_2 \le \eta$):** By Cauchy–Schwarz, the minimizer aligns with the negative gradient, $\mathbf{d}^\star = -\eta\\,\mathbf{g}/\\|\mathbf{g}\\|\_2$, decreasing the linearized objective by $\eta\\|\mathbf{g}\\|\_2$ (the direction of SGD).
 2. **Coordinate box ($\\|\mathbf{d}\\|\_\infty = \max\_i |d\_i| \le \eta$):** Minimizing $\sum\_i g\_i d\_i$ subject to $|d\_i| \le \eta$ pushes every coordinate to its boundary, $\mathbf{d}^\star = -\eta\\,\mathrm{sign}(\mathbf{g})$, decreasing the linearized objective by the dual $\ell\_1$ norm $\eta\\|\mathbf{g}\\|\_1$. This is sign descent, the zero-memory ($\beta\_1 = \beta\_2 = 0$) limit of Adam ([Section 9.5](#sec_adam)).

@@ -1409,7 +1409,7 @@ _, teacher, _ = d2l.train_regression(
     lambda: mix.sample(512), 20_000, cosine=True)
 ```
 
-Three students fill three cells of [Table](#tab_diffusion-flow-map-methods).
+Three students fill three cells of Table.
 All are `TimeMLP`s that see the start $t$ and the interval $t - s$,
 trained like the teacher, six times each (seeds 2 to 7), so that we can
 tell a property of a method from an accident of one run. The consistency

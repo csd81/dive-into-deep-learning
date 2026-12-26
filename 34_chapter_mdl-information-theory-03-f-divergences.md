@@ -20,7 +20,7 @@ The simplest possible example already reveals what can go wrong. Suppose the
 data sit at a single point, $P = \delta\_0$, while the model places all its mass
 at a single point a distance $d$ away, $Q = \delta\_d$. Intuitively, a model at
 $d = 0.01$ is nearly right and one at $d = 100$ is far off, so a useful loss
-should tell them apart. [Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$](#tab_mdl-point-mass-table) shows what five
+should tell them apart. Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$ shows what five
 standard comparisons report.
 
 Five comparisons of the point masses $\delta\_0$ and $\delta\_d$. The MMD row uses the RBF kernel with length scale $1$.
@@ -83,7 +83,7 @@ from d2l import torch as d2l
 from scipy import integrate, optimize
 ```
 
-We can check every entry of [Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$](#tab_mdl-point-mass-table) directly in code.
+We can check every entry of Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$ directly in code.
 The next cell represents $\delta\_0$ and $\delta\_d$ as the probability vectors
 $(1, 0)$ and $(0, 1)$ on the two-point support $\\{0, d\\}$ and evaluates each
 comparison from its definition. Three of these definitions follow in this
@@ -282,17 +282,17 @@ D\_f(\delta\_0 \\| \delta\_d) = f(0) + f'(\infty) \qquad \textrm{for every } d \
 $$
 
 Notice that $d$ has vanished from the right-hand side. This tells us something
-far stronger than [Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$](#tab_mdl-point-mass-table) alone showed: *every*
+far stronger than Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$ alone showed: *every*
 f-divergence is constant on disjoint supports. It cannot distinguish a near
 miss from a distant one, so a model trained on it gets zero gradient from the
 distance separating the supports. For KL, $f(u) = u \log u$ gives $f(0) = 0$
 and $f'(\infty) = \lim\_{t \to \infty} \log t = \infty$, reproducing the first
-row of [Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$](#tab_mdl-point-mass-table). The other two frozen rows follow as
+row of Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$. The other two frozen rows follow as
 soon as we write down their divergence functions.
 
 #### Common Divergence Functions <a id="common-divergence-functions" name="common-divergence-functions"></a>
 
-Each row of [Table: Common divergence functions](#tab_mdl-f-div-generators) corresponds to one choice of
+Each row of Table: Common divergence functions corresponds to one choice of
 $f$, and Figure: Six divergence functions, with the smooth curves shifted by… plots six of these curves side by
 side. The column $f''(1)$, recording the curvature at $u = 1$, will play a
 central role in the next subsection.
@@ -330,7 +330,7 @@ $\textrm{TV} = \tfrac12(0.4 + 0.2 + 0.2) = 0.4$. We will unpack what this
 number means for distinguishing $P$ from $Q$ in [Total Variation, Pinsker's Inequality, and Data Processing](#sec_mdl-tv-pinsker).
 On the point masses, its divergence function gives
 $f(0) + f'(\infty) = \tfrac12 + \tfrac12 = 1$, accounting for the third row of
-[Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$](#tab_mdl-point-mass-table).
+Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$.
 
 **Pearson's $\chi^2$ divergence** uses the parabola $f(u) = (u - 1)^2$, giving
 $\chi^2(P\\|Q) = \sum\_x q(x)\\,\big(p(x)/q(x) - 1\big)^2
@@ -362,7 +362,7 @@ metric (Endres & Schindelin, 2003). Writing [Eq. 37.3.3](#eq_mdl-js-def) in term
 of the ratio $u$ yields the divergence function in the table (Exercise
 [Divergence functions and argument order](#ex_mdl-divergences-distances-recover-kl-reverse-kl)c), which satisfies
 $f(0) = f'(\infty) = \tfrac12 \log 2$. Their sum is $\log 2$, the second row of
-[Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$](#tab_mdl-point-mass-table). Our single identity
+Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$. Our single identity
 $D\_f(\delta\_0\\|\delta\_d) = f(0) + f'(\infty)$ has now explained all three
 frozen rows.
 
@@ -535,7 +535,7 @@ explores how that changes its behavior as $P$ approaches $Q$.
 Maximum likelihood, the training criterion behind most models in this book,
 minimizes KL divergence with the data in the first argument. Variational
 inference minimizes KL divergence with the model in the first argument. Both
-orders appear as separate rows in [Table: Common divergence functions](#tab_mdl-f-div-generators), and when
+orders appear as separate rows in Table: Common divergence functions, and when
 we fit a model $Q\_{\boldsymbol{\theta}}$ (with density $q\_{\boldsymbol{\theta}}$)
 to a target $P$ that lies outside the model family, they push the model in
 opposite directions:
@@ -688,7 +688,7 @@ meaning on to KL divergence.
 #### Total Variation <a id="total-variation" name="total-variation"></a>
 
 The divergence function $\tfrac12|u - 1|$ is the simplest entry in
-[Table: Common divergence functions](#tab_mdl-f-div-generators): it penalizes only the absolute distance of
+Table: Common divergence functions: it penalizes only the absolute distance of
 the ratio from $1$. Its divergence, half the $\ell\_1$ distance between $p$ and
 $q$, admits a second, equivalent form that makes the number immediately
 interpretable. Total variation is the largest gap between the probabilities
@@ -910,7 +910,7 @@ behind the data-processing inequality for mutual information in
 An invertible transformation acts as a channel in both directions, forcing
 equality in [Eq. 37.3.8](#eq_mdl-f-div-dpi): every f-divergence is invariant to
 relabeling outcomes or rescaling the axes. By contrast, the last two rows of
-[Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$](#tab_mdl-point-mass-table) do change when you rescale the axis. What
+Table: Five comparisons of the point masses $\delta\_0$ and $\delta\_d$ do change when you rescale the axis. What
 those distances gain in geometric sensitivity to $d$, they give up in scale
 invariance.
 
@@ -1016,7 +1016,7 @@ $$
 The optimal critic $T^\star = f'(p/q) = \log\big(p/(p+q)\big)$ corresponds to
 the Bayes-optimal discriminator $D^\star = p/(p + q)$. Comparing with the
 Jensen--Shannon divergence function $f\_{\textrm{JS}}$ in
-[Table: Common divergence functions](#tab_mdl-f-div-generators), we find that
+Table: Common divergence functions, we find that
 $f(u) = 2 f\_{\textrm{JS}}(u) - (u - 1)\log 2 - \log 4$: twice the
 Jensen--Shannon function, plus a linear term in $u - 1$ (which changes no
 divergence) and the constant $f(1) = -\log 4$ (which only shifts the value). At
@@ -1119,7 +1119,7 @@ supports lie.
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
 1. <a id="ex_mdl-divergences-distances-recover-kl-reverse-kl" name="ex_mdl-divergences-distances-recover-kl-reverse-kl"></a>**Divergence functions and argument order.** Each row of
-   [Table: Common divergence functions](#tab_mdl-f-div-generators) is one choice of $f$ in the
+   Table: Common divergence functions is one choice of $f$ in the
    template [Eq. 37.3.2](#eq_mdl-f-div-def).
     1. For a divergence function $f$, define $f^\diamond(u) = u\\, f(1/u)$. Show that
        $f^\diamond$ is convex with $f^\diamond(1) = 0$ and that
@@ -1129,7 +1129,7 @@ supports lie.
     1. Adding $c\\,(u - 1)$ to $f$ does not change the divergence.
        Show that $D\_f$ is symmetric whenever
        $f^\diamond(u) = f(u) + c\\,(u - 1)$ for some constant $c$. Check this
-       condition for the rows of [Table: Common divergence functions](#tab_mdl-f-div-generators) that are
+       condition for the rows of Table: Common divergence functions that are
        marked symmetric, and show that
        $D\_{f\_\alpha}(Q\\|P) = D\_{f\_{1-\alpha}}(P\\|Q)$ for the
        function [Eq. 37.3.4](#eq_mdl-alpha-generator). Use this identity to
@@ -1137,7 +1137,7 @@ supports lie.
        column.
     1. Expand [Eq. 37.3.3](#eq_mdl-js-def) in terms of the ratio $u = p/q$ and
        recover the Jensen--Shannon
-       function of [Table: Common divergence functions](#tab_mdl-f-div-generators).
+       function of Table: Common divergence functions.
     1. *Rényi divergence.* For $\alpha \gt  0$, $\alpha \neq 1$, define
        $D\_\alpha(P\\|Q) = \frac{1}{\alpha - 1} \log \sum\_x p(x)^\alpha\\,
        q(x)^{1-\alpha}$ (Renyi, 1961). Show that
@@ -1151,7 +1151,7 @@ supports lie.
        $D\_{f\_\alpha}$ does?
 
 1. <a id="ex_mdl-divergences-distances-prove-that-total-variation" name="ex_mdl-divergences-distances-prove-that-total-variation"></a>**Metrics among divergences.** The last column of
-   [Table: Common divergence functions](#tab_mdl-f-div-generators) records which divergences are
+   Table: Common divergence functions records which divergences are
    metrics.
     1. Prove the triangle inequality for TV from its half-$\ell\_1$ form.
     1. Show that the Hellinger distance $d\_{\mathrm{H}} = \sqrt{d\_{\mathrm{H}}^2}$

@@ -2611,7 +2611,7 @@ class PooledClassifier(nn.Module):
 ```
 
 The same encoder serves all three tasks of this section. Only the input and
-the head change ([Table: One encoder, three heads](#tab_lm_bert_heads) and
+the head change (Table: One encoder, three heads and
 Figure: One pretrained encoder and three heads, each fine-tuned on its own…).
 
 One encoder, three heads. Every head starts with the dense layer, GELU and norm of the pretrained masked-token head.
@@ -3970,7 +3970,7 @@ decoder that caches its examples.
 
 #### Choice by Situation <a id="choice-by-situation" name="choice-by-situation"></a>
 
-[Table: A fine-tuned encoder or a prompted decoder, by situation](#tab_lm_bert_when) turns these measurements into advice.
+Table: A fine-tuned encoder or a prompted decoder, by situation turns these measurements into advice.
 
 A fine-tuned encoder or a prompted decoder, by situation.
 
@@ -5573,7 +5573,7 @@ apart passages lie in general. For unit vectors
 $\\|\mathbf{z} - \mathbf{z}'\\|^2 = 2 - 2\\,\mathbf{z}^\top \mathbf{z}'$, so
 two random passages lie at mean squared distance $2 - 2a$, with $a$ the
 anisotropy. The table sets the two distances side by side
-([Table: Mean squared distance between a question and its relevant passage…](#tab_lm_emb_distances)).
+(Table: Mean squared distance between a question and its relevant passage…).
 
 Mean squared distance between a question and its relevant passage (the alignment) and between two random passages ($2 - 2a$), and their ratio.
 
@@ -6535,7 +6535,7 @@ The questions and the measures are those of
 with chunks in place of passages: a chunk is relevant if it covers at least
 half of an answering span, or if at least half of the chunk lies inside one.
 Because the rule works both ways, it treats a short chunk inside a long span
-and a long chunk around a short span alike. [Table: Measures of a ranked list for one question; the reported value is the…](#tab_lm_ret_metrics)
+and a long chunk around a short span alike. Table: Measures of a ranked list for one question; the reported value is the…
 collects the measures for reference.
 
 Measures of a ranked list for one question; the reported value is the mean over questions. $r$ is the rank of the first relevant chunk, and $\mathrm{rel}\_i$ is 1 if the chunk at rank $i$ is relevant and 0 otherwise.
@@ -10640,7 +10640,7 @@ def classify_failure(result, item, judge_out, corpus, depth=50):
     return 'ignored' if true(judge_out['faithful']) else 'unsupported'
 ```
 
-Each class has its own repair ([Table: The failure classes, the stage each blames, and the fix written down…](#tab_lm_rag_fixes)), written into
+Each class has its own repair (Table: The failure classes, the stage each blames, and the fix written down…), written into
 `d2l.RAG_FIXES` with the configurations of [Section 19.5](#sec_lm_rag) before any
 class was counted.
 

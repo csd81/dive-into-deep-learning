@@ -845,7 +845,7 @@ register it as a *buffer* if checkpoints and device transfers need it without
 gradients, and keep it as an ordinary local variable if it lives only for one
 forward/backward pass (such as intermediate activations cached by
 backpropagation in [Section 4.3](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop)). Architectural constants like layer
-widths remain plain Python attributes. [Table: The four kinds of value in a layer, and what the optimizer, a…](#tab_bg_tensor_kinds) collects
+widths remain plain Python attributes. Table: The four kinds of value in a layer, and what the optimizer, a… collects
 these rules for later reference.
 
 The four kinds of value in a layer, and what the optimizer, a checkpoint and a device move do with each.

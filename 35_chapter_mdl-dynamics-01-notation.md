@@ -4,7 +4,7 @@ Part 1 of 8 of [Dynamics: Differential Equations and Generative Flows](35_chapte
 
 ## Notation <a id="notation" name="notation"></a>
 
-[Table: Notation for the dynamics chapter](#tab_mdl-dyn-notation) lists the symbols that recur from one section
+Table: Notation for the dynamics chapter lists the symbols that recur from one section
 to the next. Each section restates the ones it needs and defines the letters
 it uses only once. Where a letter in the table carries two meanings, its row
 says where each one holds.

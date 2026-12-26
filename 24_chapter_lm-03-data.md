@@ -1567,7 +1567,7 @@ takedown. We record them at two levels. Each document is a `d2l.Doc` holding
 its text, id, URL, date, language and score, its source (`src`: the WARC
 file, offset and length) and a log of what was done to it. The corpus as a
 whole is described by a *manifest*, a JSON file in the schema
-`d2l-corpus/1` ([Table: The corpus manifest, schema `d2l-corpus/1`](#tab_lm_crawl_manifest_schema)), which the rest of
+`d2l-corpus/1` (Table: The corpus manifest, schema `d2l-corpus/1`), which the rest of
 the chapter extends: filters in [Section 20.2](#sec_lm_quality_filtering),
 deduplication in [Section 20.3](#sec_lm_dedup), and the tokenizer, shard format and
 splits in [Section 20.6](#sec_lm_tokenizers).
@@ -2414,7 +2414,7 @@ line breaks per word. Its paper reports that the first three together remove
 about 22% of the tokens and that it dropped C4's rule that removes every line
 without terminal punctuation, which alone removed about 30%. Our thresholds
 are those of datatrove, the code that produced the corpus, and
-[Table: The heuristic rules, in the order `heuristic_filters` applies them](#tab_lm_quality_rules) lists the fifteen rules with their reason
+Table: The heuristic rules, in the order `heuristic_filters` applies them lists the fifteen rules with their reason
 codes.
 
 The heuristic rules, in the order `heuristic_filters` applies them. The thresholds are those of datatrove 0.10.1, the code FineWeb ran.
@@ -13233,7 +13233,7 @@ authors report, is a claim we cite here and do not test.
 Every model trained in the rest of this part reads text through one
 tokenizer, and the next chapter reads that text from token files written
 once. Changing either later would mean retraining every model built on
-them, so we fix both here, in [Table: The reference tokenizer and its shards (normative; the next chapter…](#tab_lm_tok_shard_format), and test
+them, so we fix both here, in Table: The reference tokenizer and its shards (normative; the next chapter…, and test
 them. The reference tokenizer is a byte-level BPE, so that any string can
 be encoded without an unknown token. It has 32,768 pieces, a power of two
 in the flat part of the English cost curve. It normalizes to NFC and

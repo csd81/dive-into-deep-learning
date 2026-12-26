@@ -1207,7 +1207,7 @@ This chapter and the next present many methods. Two questions locate each of the
 
 <a id="fig_rl_roadmap" name="fig_rl_roadmap"></a>
 
-[Table: The algorithm map of these two chapters. "Named in" marks methods…](#tab_rl_map) lists the algorithms of both chapters with what each estimates, which data it can use, and where it is introduced.
+Table: The algorithm map of these two chapters. "Named in" marks methods… lists the algorithms of both chapters with what each estimates, which data it can use, and where it is introduced.
 
 The algorithm map of these two chapters. "Named in" marks methods this book describes but does not implement.
 

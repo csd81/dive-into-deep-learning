@@ -501,7 +501,7 @@ Notebooks interleave prose, code, and results while keeping expensive state in m
    of these free GPUs if your machine has none.
     1. Compute the time the product needs at the dense throughput that your
        GPU's datasheet lists for this format, or, for an RTX 4090, at its
-       entry of [Table: Four widely deployed GPUs](19_chapter_computational-performance.md#tab_gpu_specs).
+       entry of Table: Four widely deployed GPUs.
     1. Time one call with `time.perf_counter()`, once with and once without
        a device synchronization before the timer stops. In both
        measurements, synchronize before the timer starts and exclude the
@@ -725,7 +725,7 @@ secret store, never in a cell.
 
 Either provider runs the book's notebooks. They differ in where your files
 and results live, and in how predictable their limits are, as
-[Table: Hosted notebook trade-offs (as of November 2026)](#tab_hosted_notebook_tradeoffs) summarizes.
+Table: Hosted notebook trade-offs (as of November 2026) summarizes.
 
 Hosted notebook trade-offs (as of November 2026)
 
@@ -1022,7 +1022,7 @@ hardware than in what surrounds it and who operates it
 #### A Dated Price Snapshot <a id="a-dated-price-snapshot" name="a-dated-price-snapshot"></a>
 
 Prices vary by region, availability, commitment and host.
-[Table: GPU rental snapshot, on-demand, per GPU (November 2026)](#tab_cloud_prices) illustrates the spread between tiers; check
+Table: GPU rental snapshot, on-demand, per GPU (November 2026) illustrates the spread between tiers; check
 current quotes before buying.
 
 GPU rental snapshot, on-demand, per GPU (November 2026)
@@ -1167,7 +1167,7 @@ Most of the book's notebooks require less than 8 GB of GPU memory and every sing
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
 1. <a id="ex_cloud-instances-peak-memory" name="ex_cloud-instances-peak-memory"></a>[code] **Peak memory and batch size.** Most of the book's notebooks stay
-   below 8 GB of GPU memory, so a 24 GB card in [Table: GPU rental snapshot, on-demand, per GPU (November 2026)](#tab_cloud_prices)
+   below 8 GB of GPU memory, so a 24 GB card in Table: GPU rental snapshot, on-demand, per GPU (November 2026)
    leaves room for a larger batch. Run the encoder fine-tuning of
    [Natural Language Inference: Fine-Tuning BERT](26_chapter_natural-language-processing-applications.md#sec_natural-language-inference-bert) on a GPU, for example in a hosted
    notebook ([Section 39.2](#sec_hosted_notebooks)), once with its batch size and
@@ -1210,7 +1210,7 @@ Most of the book's notebooks require less than 8 GB of GPU memory and every sing
     1. Leave out both engineering terms. Which `relative_speed` would the H100
        need to match the RTX 4090 on the invoice alone?
     1. Obtain today's on-demand prices for the three GPUs from one
-       marketplace of [Table: GPU rental snapshot, on-demand, per GPU (November 2026)](#tab_cloud_prices), note the date, and compute
+       marketplace of Table: GPU rental snapshot, on-demand, per GPU (November 2026), note the date, and compute
        the break-even fraction $f$ again. Does it move by more than a factor
        of two?
 
@@ -1490,7 +1490,7 @@ parallelism slows down.
 
 Against such a budget, price the alternative. The \$64,000 of four cards
 rents about 32,000 H100-hours at a marketplace rate of \$2 per hour
-([Table: GPU rental snapshot, on-demand, per GPU (November 2026)](#tab_cloud_prices)). A purchase breaks even after the number of
+(Table: GPU rental snapshot, on-demand, per GPU (November 2026)). A purchase breaks even after the number of
 productive hours whose rental would cost the purchase price:
 
 <a id="hardware-break-even" name="hardware-break-even"></a>
@@ -1595,7 +1595,7 @@ Hardware selection starts from the binding physical constraint: memory capacity 
    with 30 billion parameters of which 3 billion are active per token, and
    a dense 30B model, both with 4-bit weights. Ignore the KV cache.
     1. Use [Eq. 39.4.1](#eq_hardware-buyers-decode) to bound the decode rate of
-       both models on every machine in [Table: Unified-memory machines for local inference (as of November 2026)](#tab_unified_memory). Which
+       both models on every machine in Table: Unified-memory machines for local inference (as of November 2026). Which
        machines decode each model faster than 20 tokens/s, a common
        threshold for interactive use?
     1. A dense 3B model at 4 bits reads as many bytes per token as the
@@ -1632,13 +1632,13 @@ Hardware selection starts from the binding physical constraint: memory capacity 
     1. Evaluate $H$ for the RTX 5070 Ti desktop of
        [Discrete GPUs for Training](#subsec_hardware-buyers-training) at \$3,000, with a resale
        value of \$800 after three years and 450 W at the wall, against a
-       marketplace RTX 4090 of [Table: GPU rental snapshot, on-demand, per GPU (November 2026)](#tab_cloud_prices) at \$0.35 per
+       marketplace RTX 4090 of Table: GPU rental snapshot, on-demand, per GPU (November 2026) at \$0.35 per
        hour, with electricity at \$0.20 per kWh. Assume that the 5070 Ti
        completes 70% of the work of a 4090 per hour. How many years of
        eight productive hours per day does $H$ take?
     1. The code compares a 5090 box with an H100-class rental price, which
        counts an hour on either machine as the same amount of work. Use
-       [Table: Four widely deployed GPUs](19_chapter_computational-performance.md#tab_gpu_specs) to estimate how much more work an H100 does
+       Table: Four widely deployed GPUs to estimate how much more work an H100 does
        per hour in compute-bound training and in bandwidth-bound decode.
        Recompute $H$ for both workloads with the 5090 build of
        [Discrete GPUs for Training](#subsec_hardware-buyers-training) at the midpoint of its
@@ -1655,7 +1655,7 @@ Hardware selection starts from the binding physical constraint: memory capacity 
        request with a 500-token prompt and of a coding-agent request with a
        30,000-token prompt on both machines. By what factor is the DGX
        Spark faster for each request? The 128 GB Spark costs about twice as
-       much as a Strix Halo box ([Table: Unified-memory machines for local inference (as of November 2026)](#tab_unified_memory)). For which
+       much as a Strix Halo box (Table: Unified-memory machines for local inference (as of November 2026)). For which
        workload is the higher price easier to justify?
     1. Count 2 FLOPs per active parameter and token, for the 5.13B active
        parameters of gpt-oss-120b (OpenAI, 2025), and ignore the
@@ -2700,7 +2700,7 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
    model with $L = 36$ layers and $H\_\textrm{kv} = 8$ key--value heads of
    dimension $d\_h = 128$, whose bf16 weights occupy $B\_w = 16.4$ GB. Its
    cache is stored in bf16 as well. Serve it on an H100 SXM, whose memory bandwidth is $\beta = 3.35$ TB/s and whose dense
-   bf16 rate is 989 TFLOP/s ([Table: Four widely deployed GPUs](19_chapter_computational-performance.md#tab_gpu_specs)).
+   bf16 rate is 989 TFLOP/s (Table: Four widely deployed GPUs).
    A decode step reads the weights once for the whole batch and the cache
    of every active sequence. For $b$ sequences that each hold $n$ cached
    tokens, the step, and hence the time per output token of every
@@ -2721,7 +2721,7 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
        traffic.
     1. An interactive service promises a TPOT of at most 20 ms. What is
        the largest batch it can run? Which batch would an offline scoring
-       job of [Table: Serving workloads and example starting points (as of November 2026)](#tab_serving_workloads) choose instead, and why?
+       job of Table: Serving workloads and example starting points (as of November 2026) choose instead, and why?
     1. Let the engine use 72 GB of the card for weights and cache, and let
        the sequences hold 2,048 tokens on average. Before paged caches,
        servers reserved one contiguous region per request for its maximum

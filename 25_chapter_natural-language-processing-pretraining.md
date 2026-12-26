@@ -1751,7 +1751,7 @@ Throughout this section, the *first* index of $p$ denotes the
 conditioning *center* word and the *second* index the *context* word
 being generated; thus $p\_{ji}$ below means "probability of context $w\_i$
 given center $w\_j$".
-[Table: Word-word co-occurrence probabilities and their ratios from a large…](#tab_glove)
+Table: Word-word co-occurrence probabilities and their ratios from a large…
 lists several co-occurrence probabilities
 given words "ice" and "steam"
 and their ratios based on  statistics from a large corpus.
@@ -1766,7 +1766,7 @@ Word-word co-occurrence probabilities and their ratios from a large corpus (adap
 |$p\_2=P(w\_k\mid\textrm{steam})$|0.000022|0.00078|0.0022|0.000018|
 |$p\_1/p\_2$|8.9|0.085|1.36|0.96|
 
-We can observe the following from [Table: Word-word co-occurrence probabilities and their ratios from a large…](#tab_glove):
+We can observe the following from Table: Word-word co-occurrence probabilities and their ratios from a large…:
 
 * For a word $w\_k$ that is related to "ice" but unrelated to "steam", such as $w\_k=\textrm{solid}$, we expect a larger ratio of co-occurrence probabilities, such as 8.9.
 * For a word $w\_k$ that is related to "steam" but unrelated to "ice", such as $w\_k=\textrm{gas}$, we expect a smaller ratio of co-occurrence probabilities, such as 0.085.
@@ -1783,7 +1783,7 @@ to fit this ratio.
 For the ratio of co-occurrence probabilities
 ${p\_{ji}}/{p\_{ki}}$
 with $w\_j$ and $w\_k$ being the center words
-(played by "ice" and "steam" in [Table: Word-word co-occurrence probabilities and their ratios from a large…](#tab_glove))
+(played by "ice" and "steam" in Table: Word-word co-occurrence probabilities and their ratios from a large…)
 and $w\_i$ being the shared context word,
 we want to fit this ratio
 using some function $f$:
